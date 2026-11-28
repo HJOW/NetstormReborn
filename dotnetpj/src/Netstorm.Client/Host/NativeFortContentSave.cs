@@ -7,7 +7,7 @@ namespace Netstorm.Client.Host;
 public static class NativeFortContentSave
 {
     /// <summary>각 중첩 목록의 독립 finder를 만든다. 진단 뒤 head 재조회·반환 전 next 보관은 기존 원문 몸체가 수행한다.</summary>
-    private static FortContentSaveCursor Begin(ClientSurfaceGlobals surface, uint parent)
+    internal static FortContentSaveCursor Begin(ClientSurfaceGlobals surface, uint parent)
     {
         RawSurfaceStorage storage = surface.Storage;
         if (parent > ushort.MaxValue || parent >= storage.Pool.Capacity)

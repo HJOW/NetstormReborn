@@ -36,6 +36,8 @@ public delegate void FortSnapshotWriter(uint stream, ReadOnlySpan<byte> bytes);
 /// <remarks>2026-11-03 F2c-4에서 추가했다. 검사가 일부 장치를 빼고 호출하므로 속성은 읽고 쓸 수 있게 열었다.</remarks>
 public sealed class FortSnapshotBasicsHooks
 {
+    /// <summary>외부DWORD 상자/메모리의 현재 Template owner다. 생략하면 기존 in 참조를 사용하며 진단 뒤 원문 비교 위치에서만 읽는다.</summary>
+    public Func<uint>? CurrentTemplateOwner { get; set; }
     /// <summary>같은 this Template의 현재 manager DWORD를 읽는다.</summary>
     public Func<int, uint>? Manager { get; set; }
 
@@ -187,7 +189,7 @@ public static class RawFortSnapshotBasics
         {
             Need(hooks.Assertion)(FortSnapshotAssertion.MissingNamesTemplate);
         }
-        if (unchecked((uint)slot) != templateOwner)
+        if (unchecked((uint)slot) != (hooks.CurrentTemplateOwner?.Invoke() ?? templateOwner))
         {
             Need(hooks.Assertion)(FortSnapshotAssertion.NamesNotMine);
         }
