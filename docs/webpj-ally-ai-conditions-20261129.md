@@ -47,4 +47,19 @@ node tools/ally-ai-campaign-flow.cjs savetheisland 60000 80 lean-guard
 node tools/ally-ai-campaign-flow.cjs fragilefortune 60000 120 lean-guard
 ```
 
+## E1498 수집자 목표1 실제 관찰 — 완료, 두 승리는 미완료
+
+두 독립 Chromium 실행에서 원래 초기2000SP·기술/이름/동맹을 보존한 수집자 목표1·사제 채취 해제를 확인했다.
+
+| 미션·메뉴 대기 | 실제 종료 | 사제 관측 | 오류 |
+| --- | --- | --- | ---: |
+| 1-3·80프레임 | 36,000프레임·910.125초·실제 Failure 안내 | 아군 포획760.35초 → 희생910.1초 → 사망910.125초 | 0 |
+| 1-4·120프레임 | 60,000프레임·1512.175초 상한·SP1850 | 양쪽 생존·미포획, 완료 창 없음 | 0 |
+
+실제 시작은 각각 `(game=11.125, unix=946684811, random=2011760235)`·`(12.125, 946684812, random=198800556)`다. 아래 JSON의 원시 관측과 대조했다. 실제 승리 단언은 두 실행 모두 실패(종료1)했고 저장/새로고침/다음 미션 검사는 실행하지 않았다. 수집자 목표 변경이 승리를 보장하지 않았으며 두 승리·저장은 미완료다.
+
+증빙: [1-3 JSON](webpj-e1498-evidence/campaign1-3.json)·[화면](webpj-e1498-evidence/campaign1-3.png), [1-4 JSON](webpj-e1498-evidence/campaign1-4.json)·[화면](webpj-e1498-evidence/campaign1-4.png). 전체 로그는 Git 제외 `webpj/extracted/webpj-e1498-lean-campaign1-{3,4}.log`, 덤프는 `ally-flow-*-lean-guard-terminal.tsv`다. 실행 환경/최종 출력 방식은 E1496과 같고 제품 소스/번들 변경은 없다.
+
+사용자 선택대로 원래 행동 간격/성공 배치 반복 설정을 바꾼 후속 두 관찰을 진행한다([E1499 조건](webpj-ally-ai-economy-strategies-20261129.md)). 주기4번째 완료이므로 Node26 전체 회귀도 실행 중이다. 아직 전체 통과로 세지 않는다.
+
 원래 Kernel·Renderer·Screen 프레임은 모두 실행한다. 실제 Next Mission 안내가 있어야 승리→신규 저장→새로고침→다음 미션 해제 검사를 수행하며, 패배/상한/오류는 성공으로 표시하지 않는다.
