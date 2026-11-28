@@ -18,5 +18,6 @@ public sealed class MissionNetwork
     /// <summary>등록된 기존 메타 callback의 실제 전체 owner를 함께 pin한다.</summary>
     public object? Lifetime { get; init; }
 
-    // Editor 전송은 DN에 대응 장치가 없어 묶음에 두지 않는다. Editor 역할·LAN backend 인계는 R11에서 잇는다.
+    /// <summary>기존 Fort의 같은 실제 listener/client9 장치다. 새 내부 미션 전송으로 대체하지 않는다.</summary>
+    public EditorLocalTransport? Editor { get; init; }
 }

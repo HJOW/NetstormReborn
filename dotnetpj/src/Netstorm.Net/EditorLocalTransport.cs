@@ -69,6 +69,12 @@ public sealed partial class EditorLocalTransport : IDisposable
     private readonly Queue<byte[]> _toClient = new();
     /// <summary>최종 Source 반납 뒤 관리 객체의 재사용을 거부한다.</summary>
     private bool _disposed;
+    /// <summary>같은 장치의 외부 소유권과 실제 노드/배송/호출 대여를 함께 센다.</summary>
+    private readonly ConnectionDeviceLifetime _lifetime;
+    /// <summary>모든 실제 대여가 끝나 장치 최종 반납을 마쳤는지다.</summary>
+    public bool Released => _disposed;
+    /// <summary>BeginPoll부터 EndPoll까지 실제 coordinator 호출을 유지하는 대여다.</summary>
+    private ConnectionDevicePin? _pollPin;
     /// <summary>미flush 출력과 구별되는 실제 완성 프레임 수다.</summary>
     public int QueuedFrames => _toPending.Count + _toClient.Count;
 
@@ -80,6 +86,7 @@ public sealed partial class EditorLocalTransport : IDisposable
         Players = players; _serverMode = server; _hooks = hooks.Copy(); Registry = registry ?? new();
         _dispatcher = new(players, server, WrappedHooks(), Registry, registrations);
         RawConnectionRegistry.RegisterConnectPacketReceiver(Dispatch, Registry);
+        _lifetime = new(this, static owner => ((EditorLocalTransport)owner).ReleaseDevice());
     }
 
     /// <summary>감싼 대리자가 실제 필수 장치 부재를 숨기지 않게 한다.</summary>
@@ -138,6 +145,7 @@ public sealed partial class EditorLocalTransport : IDisposable
     /// <summary>로그인/Player 성공 쓰기 없이 listener를 먼저 만들고 현재 표의 client9만 연다.</summary>
     public void Open(uint port)
     {
+        using var owner = Pin();
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (port == 0 || port > 65535 || ListenerAlive || ClientAlive || PendingAlive || _polling || Dispatch.Registrations.ConnectionCallbackActive())
             throw new InvalidOperationException("Editor 로컬 포트/새 listener·client 수명 계약 오류");
@@ -168,11 +176,13 @@ public sealed partial class EditorLocalTransport : IDisposable
     /// <summary>listener만 외부 소멸/반납하며 두 끝의 별도 종료를 대신하지 않는다.</summary>
     public void CloseListener()
     {
+        using var owner = Pin();
         if (!ListenerAlive) return; Listener.Flags |= Closed; _hooks.Close!(Listener); _hooks.Release!(Listener); ListenerAlive = false;
     }
     /// <summary>자기 정상/음수 별칭만 번호 순서로 닫고 마지막에 listener를 반납한다.</summary>
     public void CloseOwnedConnections()
     {
+        using var owner = Pin();
         // 정상 끝은 실제 현재 표를 매 번호마다 다시 선택한다.
         for (int id = 0; id < 22; id++) if (Connection(id) is not null) Registry.Disconnect(id);
         // 수락 끝은 다른 Source가 쓰는 음수 칸을 건드리지 않는다.
@@ -184,6 +194,7 @@ public sealed partial class EditorLocalTransport : IDisposable
     /// <summary>현재 이 Source의 실제 수락 끝만 owner1~8로 재배치하며 buffered 장치를 켠다.</summary>
     public void AssignConnection(int pending, int owner)
     {
+        using var sourcePin = Pin();
         if (!_serverMode() || pending >= 0 || owner < 1 || owner > 8 || !ReferenceEquals(Connection(pending), Pending))
             throw new InvalidOperationException("Editor Source의 실제 pending 재배치 계약 오류");
         Registry.Assign(pending, owner, _serverMode() ? 1u : 0, token =>
@@ -192,11 +203,17 @@ public sealed partial class EditorLocalTransport : IDisposable
             Pending.Flags |= Buffered; _pendingOutput.Clear();
         });
     }
-    /// <summary>최종 Source 반납에서만 자기 남은 별칭을 잊는다. Native close/free 성공을 대신 만들지 않는다.</summary>
-    public void Dispose()
+    /// <summary>마지막 실제 참조 뒤 자기 별칭/큐를 반납한다. Native close/free 성공을 대신 만들지 않는다.</summary>
+    private void ReleaseDevice()
     {
         if (_disposed) return;
         if (_polling || (ClientAlive && Client.Depth != 0) || (PendingAlive && Pending.Depth != 0)) throw new InvalidOperationException("콜백 실행 중 Editor Source 최종 반납");
         Registry.Forget(_clientToken); Registry.Forget(_pendingToken); _dispatcher.Dispose(); _disposed = true;
     }
+    /// <summary>같은 실제 장치를 노드/배송/호출 범위에 빌린다.</summary>
+    internal ConnectionDevicePin Pin() => _lifetime.Pin();
+    /// <summary>현재 Editor 자체와 동일한 실제 묶음을 배송한다.</summary>
+    internal NativeBattleSource? Borrow() => _disposed ? null : new(this, new() { Editor = this }, Pin());
+    /// <summary>외부 소유권 하나만 반납한다. 노드/배송/실행 대여가 있으면 마지막 복귀까지 장치를 유지한다.</summary>
+    public void Dispose() => _lifetime.Dispose();
 }

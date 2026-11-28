@@ -53,7 +53,7 @@ public sealed class CompositeMissionTransport : IDisposable
     /// <summary>실제 노드/배송 호출이 같은 Source 수명을 선택한 동안만 대여한다.</summary>
     internal ConnectionDevicePin Pin() => _lifetime.Pin();
     /// <summary>배송값은 살아 있는 같은 실제 Source에서만 복구한다.</summary>
-    internal NativeBattleSource? Borrow() => _released ? null : new(this, Pin());
+    internal NativeBattleSource? Borrow() => _released ? null : new(this, SharedNetwork(), Pin());
     /// <summary>실제 같은 TCP/UDP/내부 coordinator를 배송 동안 인계한다. 0.967에서 추가됐다.</summary>
     /// <returns>현재 장치의 같은 실제 owner 묶음이다. 비어 있으면 새로 만든다.</returns>
     public MissionNetwork SharedNetwork() => new() { Composite = this, Lifetime = _globalsLifetime };
@@ -66,7 +66,7 @@ public sealed class CompositeMissionTransport : IDisposable
         if (network.Composite is not null && !ReferenceEquals(network.Composite, this)) return false;
         if (network.Composite is null && network.Tcp is null && network.Udp is null && network.Lifetime is null) return false;
         // DN 수송은 내부 backend만 보유하므로 TCP/UDP가 있으면 공유하지 않는다.
-        if (network.Tcp is not null || network.Udp is not null) return false;
+        if (network.Tcp is not null || network.Udp is not null || network.Editor is not null) return false;
         return ReferenceEquals(_globalsLifetime, network.Lifetime);
     }
     /// <summary>등록 반납 뒤 같은 coordinator/모든 기존 backend를 새 World 장치에 인계한다. 0.967에서 추가됐다.</summary>

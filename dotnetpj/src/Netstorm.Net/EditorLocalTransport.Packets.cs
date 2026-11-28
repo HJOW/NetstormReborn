@@ -13,6 +13,7 @@ public sealed partial class EditorLocalTransport
     /// <summary>번호와 고정 가상 this를 구별하고 observer 뒤 현재 노드/선언 길이를 다시 읽는다.</summary>
     private bool SendPacket(int destination, ReadOnlyMemory<byte> packet, Memory<byte>? writable, PacketConnection? direct = null)
     {
+        using var owner = Pin();
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (direct is null && (destination < -32 || destination > 21)) throw new ArgumentOutOfRangeException(nameof(destination), "Editor 현재 연결 번호 범위");
         if (direct is null && destination is >= 1 and < 9 && !RawPacketDispatch.PlayerActive(Players, _hooks.Players, (uint)destination)) return false;
@@ -43,6 +44,7 @@ public sealed partial class EditorLocalTransport
     /// <summary>현재 정상 ID에서 선택한 자기 끝의 실제 미flush 출력만 확정한다.</summary>
     public void FlushOne(int id)
     {
+        using var owner = Pin();
         if (id < 0 || id >= 22) throw new ArgumentOutOfRangeException(nameof(id), "Editor Source flush 정상 ID 범위");
         if (Connection(id) is { } node) FlushNode(node);
     }
@@ -101,6 +103,7 @@ public sealed partial class EditorLocalTransport
     /// <summary>현재 자기 주소의 직접 수신도 전체 Poll과 같은 guard를 유지한다.</summary>
     private TransportPollResult ReceiveNode(PacketConnection node)
     {
+        using var owner = Pin();
         if (!ReferenceEquals(node, Client) && !ReferenceEquals(node, Pending)) throw new InvalidOperationException("Editor 직접 수신의 실제 끝 주소 불일치");
         bool entered = !_polling; _polling = true;
         try { return Receive(ReferenceEquals(node, Pending)); } finally { if (entered) _polling = false; }
@@ -114,7 +117,8 @@ public sealed partial class EditorLocalTransport
     public void BeginPoll()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_polling) throw new InvalidOperationException("Editor 수신 callback 안의 중첩 폴링 금지"); _polling = true;
+        if (_polling) throw new InvalidOperationException("Editor 수신 callback 안의 중첩 폴링 금지");
+        _pollPin = Pin(); _polling = true;
     }
     /// <summary>현재 Poll 대여 안에서만 listener/client의 첫 수락을 실행한다.</summary>
     public void AcceptPending() { if (!_polling) throw new InvalidOperationException("Editor accept의 Poll 대여 누락"); Accept(); }
@@ -125,7 +129,10 @@ public sealed partial class EditorLocalTransport
         return Connection(id) is { } node ? ReceiveNode(node) : default;
     }
     /// <summary>정상/예외 복귀 모두 이번 backend의 폴링 대여만 끝낸다.</summary>
-    public void EndPoll() => _polling = false;
+    public void EndPoll()
+    {
+        _polling = false; ConnectionDevicePin? owner = _pollPin; _pollPin = null; owner?.Dispose();
+    }
     /// <summary>음수는 각 한 번, 정상0~21은 sentinel까지 같은 현재 표를 조회한다.</summary>
     public int Poll()
     {
