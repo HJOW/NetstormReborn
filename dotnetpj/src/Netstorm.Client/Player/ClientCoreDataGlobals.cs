@@ -90,7 +90,11 @@ public sealed class ClientCoreDataGlobals
     /// <param name="metamap">같은 현재 DWORD다.</param>
     /// <param name="hooks">진단 훅이다.</param>
     /// <returns>현재 CoreData 메모리다.</returns>
-    public Memory<byte> Read(PlayerWorldState player, uint metamap, PlayerCoreDataHooks hooks) => RawPlayerCoreData.ReadPlayerCoreData(Borrow(player, metamap), hooks);
+    public Memory<byte> Read(PlayerWorldState player, uint metamap, PlayerCoreDataHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(hooks);
+        return RawPlayerCoreData.ReadPlayerCoreData(Borrow(player, metamap), new() { Assertion = hooks.Assertion, Current = () => _current });
+    }
 
     /// <summary>호출자가 원문 위치에서 명시 요청할 때만 실제 선택·정리 본문을 실행한다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
     /// <param name="player">현재 월드 상태다.</param>

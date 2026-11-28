@@ -19,14 +19,20 @@ public sealed class ClientSpGlobals
     /// <summary>같은 실제 분산배열·순열·offset의 유일한 저장소다. 조회만으로 초기화하지 않는다.</summary>
     public RawSpStore Store { get; }
 
+    /// <summary>같은 게임 난수·CRT·모드·시각 장치를 사용하는 원문 seed 실행기다.</summary>
+    private readonly RawGameRandomSeed _seed;
+
+    /// <summary>원문004559d0을 실제 호출 위치에서 실행한다. SP 배열을 새로 초기화하지 않는다.</summary>
+    public uint Reseed() => _seed.Reseed();
+
     /// <summary>실제 장기 상태를 연결한다. 시각 읽기·난수 소비·SP 초기화는 수행하지 않는다.</summary>
     public ClientSpGlobals(GameRandom random, UIntBox crtState, UIntBox mode, Func<int> unixSeconds)
     {
         ArgumentNullException.ThrowIfNull(random); ArgumentNullException.ThrowIfNull(crtState);
         ArgumentNullException.ThrowIfNull(mode); ArgumentNullException.ThrowIfNull(unixSeconds);
         Random = random; CrtState = crtState;
-        var seed = new RawGameRandomSeed(random, crtState, mode, unixSeconds);
-        Store = new RawSpStore(random, seed.Reseed);
+        _seed = new RawGameRandomSeed(random, crtState, mode, unixSeconds);
+        Store = new RawSpStore(random, _seed.Reseed);
         Store.BindTrackingOffset(_tracking);
     }
 }

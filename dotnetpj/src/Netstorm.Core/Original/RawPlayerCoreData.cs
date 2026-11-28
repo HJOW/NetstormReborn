@@ -36,6 +36,8 @@ public sealed class PlayerCoreDataGlobals
 // 실제 원문 진단만 외부에 전달하는 훅 클래스다. 2026-11-07 F2d Player 이식에서 추가됐다.
 public sealed class PlayerCoreDataHooks
 {
+    /// <summary>실제 속성 기반 현재 포인터를 진단 전 비교와 정상 복귀 뒤 반환 위치에서 재조회한다.</summary>
+    public Func<Memory<byte>>? Current { get; set; }
     /// <summary>원문 진단 행 번호를 전달한다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
     public Action<uint>? Assertion { get; set; }
 }
@@ -83,7 +85,7 @@ public static class RawPlayerCoreData
     {
         ArgumentNullException.ThrowIfNull(globals);
         ArgumentNullException.ThrowIfNull(hooks);
-        if (globals.Metamap != 0u && !SameAddress(globals.Current, globals.Cached))
+        if (globals.Metamap != 0u && !SameAddress(hooks.Current?.Invoke() ?? globals.Current, globals.Cached))
         {
             if (hooks.Assertion is null)
             {
@@ -93,7 +95,7 @@ public static class RawPlayerCoreData
             hooks.Assertion(0x55u);
         }
 
-        return globals.Current;
+        return hooks.Current?.Invoke() ?? globals.Current;
     }
 
     /// <summary>

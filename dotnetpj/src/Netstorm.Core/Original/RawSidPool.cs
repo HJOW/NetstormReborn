@@ -128,6 +128,9 @@ public sealed partial class RawSidPool
     /// <summary>풀 전체의 슬롯 바이트를 읽기 전용으로 돌려준다(검사용).</summary>
     public ReadOnlySpan<byte> Bytes => _bytes;
 
+    /// <summary>같은 현재 슬롯 할당의 가변 메모리를 빌린다. 재확보 뒤에는 이전 뷰를 사용하지 않는다.</summary>
+    public Memory<byte> PhysicalMemory => _bytes;
+
     /// <summary>번호의 슬롯 바이트(판본별 폭)를 읽기 전용으로 돌려준다. 범위를 벗어난 번호는 예외다.</summary>
     /// <param name="sid">슬롯 번호.</param>
     public ReadOnlySpan<byte> Slot(int sid) => _bytes.AsSpan(Offset(sid), SlotStride);
