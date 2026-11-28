@@ -17,7 +17,9 @@ public sealed partial class RawGameAuxState
     public uint GeyserFrameFlag { get; set; }
 
     /// <summary>00595090의 값이다. 저장 상태 읽기의 현재 출력 주소 소스다.</summary>
-    public uint SavedGeyserCount { get; set; }
+    public uint SavedGeyserCount { get => SavedGeyserCountBox.Value; set => SavedGeyserCountBox.Value = value; }
+    /// <summary>저장 reader와 스펠 수가 공유하는 같은00595090 DWORD다. 현재 부분 read도 즉시 보인다.</summary>
+    public UIntBox SavedGeyserCountBox { get; } = new();
 
     /// <summary>005950b8의 게임 시각 별도 8바이트 기한이다.</summary>
     public double GeyserDeadline { get; set; }

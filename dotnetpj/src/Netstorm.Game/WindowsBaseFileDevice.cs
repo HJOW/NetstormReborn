@@ -44,6 +44,13 @@ public sealed class WindowsBaseFileDevice : IRawBaseFileDevice
         if (!MemoryMarshal.TryGetArray(bytes, out ArraySegment<byte> array) || array.Array is null) throw new ArgumentException("CRT 실제 배열 물리 미연결", nameof(bytes));
         var pin = GCHandle.Alloc(array.Array, GCHandleType.Pinned); try { invoke(nint.Add(pin.AddrOfPinnedObject(), array.Offset)); } finally { pin.Free(); }
     }
+    /// <summary>현재 Span/DWORD의 같은 주소를 호출 중에만 CRT에 빌린다. 부분 반환 뒤 이웃 BYTE를 건드리지 않는다.</summary>
+    private static unsafe void ReadSpan(nuint file, Span<byte> bytes, uint size, uint count)
+    {
+        if (size == 0 || count == 0) return;
+        if ((ulong)size * count > (ulong)bytes.Length) throw new ArgumentOutOfRangeException(nameof(bytes));
+        fixed (byte* pointer = bytes) { _ = fread((nint)pointer, size, count, unchecked((nint)file)); }
+    }
     /// <summary>완료된 key 할당의 같은 실제 범위를 빌린다.</summary>
     private Memory<byte> Key(nuint token, uint size) => token == 1 && size <= _key.Length ? _key.AsMemory(0, checked((int)size)) : throw new ArgumentOutOfRangeException(nameof(token), "CRT 키 토큰/물리 범위");
     /// <summary>원문 ColorMapFile처럼 상태를 구성하고 실제 CRT/키 장치를 준비한다.</summary>
@@ -55,6 +62,7 @@ public sealed class WindowsBaseFileDevice : IRawBaseFileDevice
             Open = (name, mode) => unchecked((nuint)_wfopen(Utf8.GetString(name.Span), mode)), Seek = (file, offset, origin) => { _ = fseek(unchecked((nint)file), offset, origin); }, Tell = file => ftell(unchecked((nint)file)), EofFlags = file => feof(unchecked((nint)file)) != 0 ? 0x10u : 0u,
             Close = file => { _ = fclose(unchecked((nint)file)); },
             Read = (file, bytes, size, count) => { if (size != 0 && count != 0) { if ((ulong)size * count > (ulong)bytes.Length) throw new ArgumentOutOfRangeException(nameof(bytes)); WithBytes(bytes, pointer => { _ = fread(pointer, size, count, unchecked((nint)file)); }); } },
+            ReadSpan = ReadSpan,
             Write = (file, bytes, size, count) => { if (size != 0 && count != 0) { if ((ulong)size * count > (ulong)bytes.Length) throw new ArgumentOutOfRangeException(nameof(bytes)); WithBytes(bytes, pointer => { _ = fwrite(pointer, size, count, unchecked((nint)file)); }); } },
             AllocateKey = size => { _key = new byte[checked((int)size)]; return 1; }, MutableKey = Key, Key = (token, size) => Key(token, size), FreeKey = token => { if (token != 1) throw new ArgumentOutOfRangeException(nameof(token)); _key = []; },
             Assertion = line => throw new InvalidOperationException("색표 BaseFile 원문 진단 " + line)

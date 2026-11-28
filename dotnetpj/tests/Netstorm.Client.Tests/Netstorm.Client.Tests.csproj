@@ -268,4 +268,7 @@
   <ItemGroup>
     <None Include="../../../cpppj/tests/fixtures/language-options-x86.tsv" Link="X86/language-options-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/SavedStateTestData.cs" Link="Shared/SavedStateTestData.cs" />
+  </ItemGroup>
 </Project>

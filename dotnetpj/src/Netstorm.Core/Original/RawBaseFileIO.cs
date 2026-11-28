@@ -1,5 +1,8 @@
 namespace Netstorm.Core.Original; // 원문 DWORD 산술과 실제 FILE/키 장치를 분리한다.
 
+/// <summary>현재 DWORD 필드나 배열의 실제 BYTE를 동기 fread에 빌린다. 반환 길이는 원문처럼 사용하지 않는다.</summary>
+public delegate void BaseFileReadSpan(nuint file, Span<byte> bytes, uint size, uint count);
+
 /// <summary>Source RawBaseFileState의 실제 여섯 필드이며24BYTE ABI로 직렬화하지 않는다.</summary>
 public sealed class RawBaseFileState
 {
@@ -40,6 +43,8 @@ public sealed class RawBaseFileIOHooks
     public Func<ReadOnlyMemory<byte>, string, nuint>? Open { get; set; }
     /// <summary>fread가 실제 작성한 접두 이외의 BYTE를 보존한다.</summary>
     public Action<nuint, Memory<byte>, uint, uint>? Read { get; set; }
+    /// <summary>복사본 없이 같은 DWORD/부분 뷰를 읽는 실제 장치다.</summary>
+    public BaseFileReadSpan? ReadSpan { get; set; }
     /// <summary>NUL을 포함한 키 실제 할당이다.</summary>
     public Func<uint, nuint>? AllocateKey { get; set; }
     /// <summary>현재 키 할당의 쓰기 물리다.</summary>
@@ -131,6 +136,7 @@ public static class RawBaseFileIO
     /// <summary>직접 읽기의 접두와 암호 읽기의 이전 작업 잔여를 그대로 보존한다.</summary>
     public static void ReadBaseFile(RawBaseFileState state, Memory<byte> bytes, int offset, RawBaseFileIOHooks hooks, Memory<byte> scratch = default)
     {
+        if (hooks.ReadSpan is not null) { ReadBaseFileSpan(state, bytes.Span, offset, hooks, scratch.Span); return; }
         if (offset != -1) { int position = (state.Flags & 1) != 0 ? unchecked(state.Offset + offset) : offset; Need(hooks.Seek)(state.File, position, 0); }
         if (state.Key == 0) { Need(hooks.Read)(state.File, bytes, (uint)bytes.Length, 1); return; }
         if (state.KeyLength == 0) Need(hooks.Assertion)(0x38b);
@@ -142,6 +148,25 @@ public static class RawBaseFileIO
             var block = scratch[..count]; Need(hooks.Read)(state.File, block, (uint)count, 1); uint length = state.KeyLength; var key = Need(hooks.Key)(state.Key, length);
             if (length == 0 || key.Length < length) throw new ArgumentOutOfRangeException(nameof(hooks), "BaseFile의 현재 읽기 키 물리/길이 범위");
             for (int index = 0; index < count; index++) { block.Span[index] ^= key.Span[(int)(keyIndex % length)]; keyIndex = unchecked(keyIndex + 1); } // 짧은 공급에서도 이전 scratch BYTE 전체를 다시 XOR한다.
+            block.CopyTo(bytes.Slice(used, count)); used += count;
+        }
+    }
+
+    /// <summary>원문 부분 위치/키/이전 scratch를 같은 실제 Span에 적용한다. DWORD ref도 사본 없이 읽힌다.</summary>
+    public static void ReadBaseFileSpan(RawBaseFileState state, Span<byte> bytes, int offset, RawBaseFileIOHooks hooks, Span<byte> scratch = default)
+    {
+        if (offset != -1) { int position = (state.Flags & 1) != 0 ? unchecked(state.Offset + offset) : offset; Need(hooks.Seek)(state.File, position, 0); }
+        if (state.Key == 0) { Need(hooks.ReadSpan)(state.File, bytes, (uint)bytes.Length, 1); return; }
+        if (state.KeyLength == 0) Need(hooks.Assertion)(0x38b);
+        bool subfile = (state.Flags & 1) != 0; int current = Need(hooks.Tell)(state.File); uint keyIndex = unchecked((uint)(subfile ? current - state.Offset : current)); int used = 0;
+        // 요청 폭 전체를 처리하며 부족 fread 뒤 이전 scratch를 그대로 다시 XOR한다.
+        while (used < bytes.Length)
+        {
+            int count = Math.Min(bytes.Length - used, 4096); if (scratch.Length < count) throw new ArgumentOutOfRangeException(nameof(scratch), "BaseFile의 암호 읽기 작업 물리 누락");
+            var block = scratch[..count]; Need(hooks.ReadSpan)(state.File, block, (uint)count, 1); uint length = state.KeyLength; var key = Need(hooks.Key)(state.Key, length);
+            if (length == 0 || key.Length < length) throw new ArgumentOutOfRangeException(nameof(hooks), "BaseFile의 현재 읽기 키 물리/길이 범위");
+            // 매 BYTE의 현재 키 주기와 위치 DWORD 감김을 보존한다.
+            for (int index = 0; index < count; index++) { block[index] ^= key.Span[(int)(keyIndex % length)]; keyIndex = unchecked(keyIndex + 1); }
             block.CopyTo(bytes.Slice(used, count)); used += count;
         }
     }

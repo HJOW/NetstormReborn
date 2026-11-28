@@ -2046,3 +2046,12 @@ cpppj/src/client/DialogScript.h	Netstorm.Client/ClientStateTransitionQueue.cs	22
 cpppj/src/client/CampaignGuideRelease.cpp	Netstorm.Client/Mission/CampaignGuideRelease.cs	3cea1b14a937109676b906df56dbac84187d91c8	port
 cpppj/src/client/CampaignGuideRelease.h	Netstorm.Client/Mission/CampaignGuideRelease.cs	3cea1b14a937109676b906df56dbac84187d91c8	port
 cpppj/src/client/CampaignGuideRelease.cpp	Netstorm.Game/ClientHostGame.MissionData.cs	3cea1b14a937109676b906df56dbac84187d91c8	session
+cpppj/src/o/RawStartupStateCheck.cpp	Netstorm.Core/Original/RawStartupStateCheck.cs	2ede402738f34e759293df90663c01f4efdd5604	port
+cpppj/src/o/RawStartupStateCheck.h	Netstorm.Core/Original/RawStartupStateCheck.cs	2ede402738f34e759293df90663c01f4efdd5604	port
+cpppj/src/client/SavedStateFileRead.cpp	Netstorm.Client/SavedStateFileRead.cs	caa70291999a5ba7faa788e17b8c64d922e3f80c	port
+cpppj/src/client/SavedStateFileRead.h	Netstorm.Client/SavedStateFileRead.cs	caa70291999a5ba7faa788e17b8c64d922e3f80c	port
+cpppj/src/client/ExistingEditorAfterCheckpoint.cpp	Netstorm.Client/ExistingEditorAfterCheckpoint.cs	14369776e91c9240f50e8a13d83875b6f363905c	port
+cpppj/src/client/ExistingEditorAfterCheckpoint.h	Netstorm.Client/ExistingEditorAfterCheckpoint.cs	14369776e91c9240f50e8a13d83875b6f363905c	port
+cpppj/src/client/UberEditor.inc	Netstorm.Client/StartupStateText.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
+cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.SavedStateRead.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	session
+cpppj/src/client/SavedStateFileRead.cpp	Netstorm.Game/ClientHostGame.SavedStateRead.cs	caa70291999a5ba7faa788e17b8c64d922e3f80c	session

@@ -1,6 +1,9 @@
 // 일반 전투의 !state.dat 쓰기와 저장 상태 파일/8Player 복원을 현재 전역·파일 장치에 연결한다.
 namespace Netstorm.Core.Original;
 
+/// <summary>현재 DWORD/부분 뷰의 같은 BYTE를 동기 read에 직접 빌린다. 원문은 반환 길이를 검사하지 않는다.</summary>
+public delegate void SavedStateDirectRead(uint file, Span<byte> bytes, uint offset);
+
 // 저장 상태 모듈을 담는 네임스페이스다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.
 
 // 파일 서명이다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.
@@ -96,11 +99,11 @@ public sealed class SavedStateReadGlobals
     /// <summary>현재 복구 owner와 같은 레코드에서만 파일 ID를 받는다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.</summary>
     public Func<UIntBox>? Subscriber { get; set; }
 
-    /// <summary>같은 NUL 출력 물리다. 새 Player 이름을 쓰기 전에 기존 이름을 복사한다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.</summary>
-    public Func<byte[]>? PreviousHandle { get; set; }
+    /// <summary>같은 NUL 출력 물리다. 새 Player 이름 전 기존 이름을 부분 Memory에도 직접 복사한다.</summary>
+    public Func<Memory<byte>>? PreviousHandle { get; set; }
 
-    /// <summary>현재 Player 배열을 매 레코드 7read 뒤 조회한다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.</summary>
-    public Func<byte[]>? Players { get; set; }
+    /// <summary>현재 Player 배열을 매 레코드 7read 뒤 조회한다. 부분 Memory도 복사 없이 빌린다.</summary>
+    public Func<Memory<byte>>? Players { get; set; }
 
     /// <summary>직접 read 출력인 세 전역이다. 읽기 짧음은 현재 상위 바이트를 유지한다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.</summary>
     public Func<UIntBox>?[] Tail { get; set; } = new Func<UIntBox>?[3];
@@ -120,6 +123,8 @@ public sealed class SavedStateReadHooks
 
     /// <summary>대상 물리/요청 폭이다. 버퍼의 지정 구간에 직접 쓰며 부분 복사만 하고 나머지를 초기화하지 않는다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.</summary>
     public Func<uint, byte[], int, int, uint, uint>? Read { get; set; }
+    /// <summary>실제 제품의 DWORD/부분 뷰를 그대로 전달한다. 설치 시 배열 검사 장치보다 우선한다.</summary>
+    public SavedStateDirectRead? ReadDirect { get; set; }
 
     /// <summary>같은 파일 object 해제다. 정상 꼬리 또는 실제 해당 선택 중단에서 한 번 호출한다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.</summary>
     public Action<uint, byte[]>? Close { get; set; }
@@ -338,12 +343,17 @@ public static class RawSavedState
         void ReadAt(byte[] array, int offset, int length)
         {
             At(array, offset, length);
+            if (hooks.ReadDirect is { } direct) { direct(file, array.AsSpan(offset, length), 0xffffffffu); return; }
             Need(hooks.Read, "저장상태 reader의 실제 선택 장치 누락")(file, array, offset, length, 0xffffffffu);
         }
 
         // 실제 고정 DWORD의 바이트 표현을 사본 없이 직접 read에 빌리는 읽기다. 중단 시에도 쓴 바이트는 DWORD에 남긴다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.
         void ReadBox(UIntBox box)
         {
+            if (hooks.ReadDirect is { } direct)
+            {
+                direct(file, System.Runtime.InteropServices.MemoryMarshal.AsBytes(System.Runtime.InteropServices.MemoryMarshal.CreateSpan(ref box.Storage, 1)), 0xffffffffu); return;
+            }
             byte[] buffer = BitConverter.GetBytes(box.Value);
             try
             {
@@ -407,27 +417,27 @@ public static class RawSavedState
                 uint number = GetDword(scratch, 4);
                 uint flags = GetDword(scratch, 0);
                 // 매 반복 같은 지역 초기화/일곱 read 뒤 현재 Player base를 조회한다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.
-                byte[] players = Need(globals.Players, "저장상태 reader의 실제 선택 장치 누락")();
+                Memory<byte> players = Need(globals.Players, "저장상태 reader의 실제 선택 장치 누락")();
                 int offset = unchecked((int)(number * (uint)SavedStateFormat.PlayerStride));
                 uint identity = GetDword(scratch, 8);
                 PutDword(scratch, 0, flags & 0xffffffbfu);
-                PutDword(players, offset + 0x2c, identity);
+                PutDword(players.Span, offset + 0x2c, identity);
                 if (GetDword(scratch, 4) == Need(globals.Owner, "저장상태 reader의 실제 선택 장치 누락")().Value)
                 {
                     // 새 이름 전 같은 이전 Player 이름을 보존하는 복사다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.
                     Need(globals.Subscriber, "저장상태 reader의 실제 선택 장치 누락")().Value = GetDword(scratch, 8);
-                    CopyRange(Need(globals.PreviousHandle, "저장상태 reader의 실제 선택 장치 누락")(), 0, players, offset + 0x0c);
+                    CopyRange(Need(globals.PreviousHandle, "저장상태 reader의 실제 선택 장치 누락")().Span, 0, players.Span, offset + 0x0c);
                 }
 
-                CopyRange(players, offset + 0x0c, scratch, 0x48);
-                CopyRange(players, offset + 0x30, scratch, 0x68);
-                PutDword(players, offset + 0x50, GetDword(scratch, 0));
-                PutDword(players, offset + 0x58, GetDword(scratch, 0x38));
-                PutDword(players, offset + 0x6c, GetDword(scratch, 0x24));
-                PutDword(players, offset + 0x70, GetDword(scratch, 0x28));
+                CopyRange(players.Span, offset + 0x0c, scratch, 0x48);
+                CopyRange(players.Span, offset + 0x30, scratch, 0x68);
+                PutDword(players.Span, offset + 0x50, GetDword(scratch, 0));
+                PutDword(players.Span, offset + 0x58, GetDword(scratch, 0x38));
+                PutDword(players.Span, offset + 0x6c, GetDword(scratch, 0x24));
+                PutDword(players.Span, offset + 0x70, GetDword(scratch, 0x28));
                 // 원문 Core는 4/4/2로 쓰며 2바이트 padding은 포함하지 않는 복사다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.
-                At(players, offset + 0x74, 2)[0] = scratch[0x2c];
-                At(players, offset + 0x74, 2)[1] = scratch[0x2d];
+                players.Span.Slice(offset + 0x74, 2)[0] = scratch[0x2c];
+                players.Span.Slice(offset + 0x74, 2)[1] = scratch[0x2d];
                 // 원문 인자 구조체의 같은 10바이트 값 복제다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.
                 byte[] core = scratch.AsSpan(0x24, 10).ToArray();
                 Need(hooks.Metadata, "저장상태 reader의 실제 선택 장치 누락")(GetDword(scratch, 4), GetDword(scratch, 8), core);
@@ -582,9 +592,9 @@ public static class RawSavedState
     /// <param name="bytes">쓸 바이트다.</param>
     /// <param name="at">쓸 위치다.</param>
     /// <param name="value">쓸 값이다.</param>
-    private static void PutDword(byte[] bytes, int at, uint value)
+    private static void PutDword(Span<byte> bytes, int at, uint value)
     {
-        Span<byte> field = At(bytes, at, 4);
+        Span<byte> field = bytes.Slice(at, 4);
         // 부분 전역과 나머지 Player는 그대로 두는 반복문이다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.
         for (int index = 0; index < 4; ++index)
         {
@@ -636,7 +646,7 @@ public static class RawSavedState
     /// <param name="output">쓸 위치다.</param>
     /// <param name="source">읽을 원본이다.</param>
     /// <param name="input">읽을 위치다.</param>
-    private static void CopyRange(byte[] destination, int output, byte[] source, int input)
+    private static void CopyRange(Span<byte> destination, int output, ReadOnlySpan<byte> source, int input)
     {
         // 원문처럼 읽기→한 바이트 쓰기→NUL 판정 순서인 반복문이다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.
         for (; ; )

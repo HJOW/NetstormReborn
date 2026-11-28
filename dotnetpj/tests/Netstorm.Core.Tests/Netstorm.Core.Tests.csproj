@@ -706,4 +706,8 @@
   <ItemGroup>
     <None Include="../../../cpppj/tests/fixtures/guntarget-x86.tsv" Link="X86/guntarget-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/SavedStateTestData.cs" Link="Shared/SavedStateTestData.cs" />
+    <None Include="../../../cpppj/tests/fixtures/startup-state-check-x86.tsv" Link="X86/startup-state-check-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

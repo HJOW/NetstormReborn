@@ -31,7 +31,7 @@ public static class RawBaseFileEnvironment
         };
         var devices = new RawBaseFileIOHooks
         {
-            Seek = io.Seek, Tell = io.Tell, EofFlags = io.EofFlags, Close = io.Close, FreeKey = io.FreeKey, Key = io.Key, Write = io.Write, Assertion = io.Assertion, Read = io.Read, AllocateKey = io.AllocateKey, MutableKey = io.MutableKey,
+            Seek = io.Seek, Tell = io.Tell, EofFlags = io.EofFlags, Close = io.Close, FreeKey = io.FreeKey, Key = io.Key, Write = io.Write, Assertion = io.Assertion, Read = io.Read, ReadSpan = io.ReadSpan, AllocateKey = io.AllocateKey, MutableKey = io.MutableKey,
             Open = (raw, selectedMode) =>
             {
                 var open = io.Open ?? throw new InvalidOperationException("BaseFile 환경의 실제 FILE 장치 미연결"); string path;
