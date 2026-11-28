@@ -1,0 +1,65 @@
+{
+  "source": "webpj\\extracted\\ally-wallet-savetheisland-wait0-guard-priest.json",
+  "sourceSha256": "15d89de2cefd17f9d4ab9cfb1997f21c2f520be22ee6038ac12920760b9f36d0",
+  "instrument": "webpj/extracted/ally-ai-wallet-trace.cjs",
+  "instrumentSha256": "9bf273fb9e6280c8e0648a87fb70fe3fa951b2824354ae1223d1750fe8118502",
+  "mission": "savetheisland",
+  "limit": 3000,
+  "condition": {
+    "menuFrames": 0,
+    "profile": "guard-priest"
+  },
+  "startingCondition": {
+    "game": 9.125,
+    "unix": 946684809,
+    "random": 2892766120
+  },
+  "activation": {
+    "profile": "guard-priest",
+    "abilities": 63487,
+    "money": 2000,
+    "preserved": {
+      "money": true,
+      "allies": true,
+      "name": true,
+      "technology": true
+    }
+  },
+  "trace": [
+    {
+      "time": 9.2,
+      "type": 133,
+      "name": "sunWalker",
+      "cost": 400,
+      "before": 2000,
+      "after": 1600,
+      "stack": "Error\n    at RawAiDeployment.charge (eval at evaluate (:370:30), <anonymous>:20:226)\n    at RawAiDeployment.place (http://localhost:9803/core/raw-ai-deployment.js:136:26)\n    at deploy (http://localhost:9803/core/raw-campaign-session-ai-production.js:81:96)\n    at RawAiCollectors.deployWithNotice (http://localhost:9803/core/raw-ai-collectors.js:165:59)\n    at RawAiCollectors.placeInHome (http://localhost:9803/core/raw-ai-collectors.js:183:22)\n    at RawAiCollectors.ensure (http://localhost:9803/core/raw-ai-collectors.js:213:18)\n    at collectors (http://localhost:9803/core/raw-campaign-session-motion-runtime.js:551:67)\n    at RawAiRuntime.actions (http://localhost:9803/core/raw-ai-runtime.js:74:31)\n    at RawAiRuntime.tick (http://localhost:9803/core/raw-ai-runtime.js:97:14)\n    at RawAiRuntime.frame (http://localhost:9803/core/raw-ai-runtime.js:113:32)"
+    },
+    {
+      "method": "credit",
+      "time": 14.875,
+      "amount": -800,
+      "before": 1600,
+      "after": 800,
+      "stack": "Error\n    at RawAiWallet.credit (eval at evaluate (:370:30), <anonymous>:13:171)\n    at http://localhost:9803/core/raw-campaign-session-ai.js:79:76\n    at #addWallet (http://localhost:9803/core/squid-reward.js:370:13)\n    at SquidReward.addSpBits (http://localhost:9803/core/squid-reward.js:407:24)\n    at SquidReward.addSp (http://localhost:9803/core/squid-reward.js:389:14)\n    at addSp (http://localhost:9803/core/raw-campaign-session-factories.js:52:127)\n    at RawFactoryUpgradeCommand.receive (http://localhost:9803/core/raw-factory-upgrade-command.js:89:59)\n    at upgradeReceive (http://localhost:9803/core/raw-campaign-session-factories.js:43:114)\n    at RawFactoryResearch.receive (http://localhost:9803/core/raw-factory-research.js:132:60)\n    at http://localhost:9803/core/raw-factory-research.js:62:97"
+    },
+    {
+      "method": "credit",
+      "time": 29.9,
+      "amount": -800,
+      "before": 0,
+      "after": -800,
+      "stack": "Error\n    at RawAiWallet.credit (eval at evaluate (:370:30), <anonymous>:13:171)\n    at http://localhost:9803/core/raw-campaign-session-ai.js:79:76\n    at #addWallet (http://localhost:9803/core/squid-reward.js:370:13)\n    at SquidReward.addSpBits (http://localhost:9803/core/squid-reward.js:407:24)\n    at SquidReward.addSp (http://localhost:9803/core/squid-reward.js:389:14)\n    at addLocalSp (http://localhost:9803/core/raw-campaign-session-ai-world.js:88:86)\n    at RawAiPreparation.update (http://localhost:9803/core/raw-ai-preparation.js:230:60)\n    at prepare (http://localhost:9803/core/raw-campaign-session-motion-runtime.js:549:65)\n    at RawAiRuntime.tick (http://localhost:9803/core/raw-ai-runtime.js:95:28)\n    at RawAiRuntime.frame (http://localhost:9803/core/raw-ai-runtime.js:113:32)"
+    }
+  ],
+  "terminal": {
+    "frame": 3000,
+    "time": 84.175,
+    "buttons": [],
+    "commands": [],
+    "sp": -800,
+    "won": false,
+    "reason": "프레임 상한"
+  },
+  "errors": []
+}

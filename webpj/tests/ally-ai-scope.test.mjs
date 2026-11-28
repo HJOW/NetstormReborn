@@ -37,6 +37,12 @@ test('아군 AI 조건: 메뉴 대기 범위와 사제 보호 전략의 전달·
   assert.equal(received.profile, 'guard-priest');
   await control.installAllyAi({ async evaluate(_body, input) { received = input; } }, 'FragileFortune', { profile: 'lean-guard' });
   assert.equal(received.profile, 'lean-guard');
+  // 추가 전략도 이름을 검증한 뒤 원래 생성기 인자로 전달한다. 실제 설정 효과는 Chromium에서 확인한다.
+  for (const profile of ['boosted']) {
+    await control.installAllyAi({ async evaluate(_body, input) { received = input; } }, 'SaveTheIsland', { profile });
+    assert.equal(received.profile, profile);
+  }
+  await assert.rejects(control.installAllyAi({ evaluate() { throw new Error('잘못된 난이도에서 페이지 접근'); } }, 'SaveTheIsland', { profile: 'boosted', preserveDifficulty: true }), /어려움·적 쉬움/);
   const page = { evaluate() { throw new Error('잘못된 전략에서 페이지 접근'); } };
   await assert.rejects(control.installAllyAi(page, 'SaveTheIsland', { profile: '../invalid' }), /검사 전략/);
   // 오류가 있는 조건은 Chromium 실행/파일명 작성에 도달하지 않아야 한다.

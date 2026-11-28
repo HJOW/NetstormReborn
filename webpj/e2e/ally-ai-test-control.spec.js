@@ -49,7 +49,7 @@ test('아군 AI 검사: 스커미시의 원래 개별 난이도를 보존한다'
 
 // 다시 허용된1-3/1-4에서 현재 Player 값을 유지한 실제 아군 AI로15초를 진행한다.
 // 각 미션은 독립 페이지에서 설치해 prototype 감싸기와 저장 상태를 공유하지 않는다.
-for (const [mission, profile] of [['savetheisland', 'default'], ['fragilefortune', 'default'], ['savetheisland', 'guard-priest'], ['savetheisland', 'lean-guard'], ['fragilefortune', 'lean-guard']]) {
+for (const [mission, profile] of [['savetheisland', 'default'], ['fragilefortune', 'default'], ['savetheisland', 'guard-priest'], ['savetheisland', 'lean-guard'], ['fragilefortune', 'lean-guard'], ['savetheisland', 'boosted'], ['fragilefortune', 'boosted']]) {
 test(`아군 AI 검사: ${mission} ${profile}의 실제 brain과 현재 Player 값을 보존한다`, async ({ page }) => {
   test.setTimeout(240000);
   const errors = [];
@@ -71,8 +71,18 @@ test(`아군 AI 검사: ${mission} ${profile}의 실제 brain과 현재 Player �
   const activated = await page.evaluate(() => window.netstormAllyTestState);
   expect(activated.owner).toBe(1); expect(activated.token).toBeGreaterThan(0); expect(activated.brain).toBe(activated.token);
   // 보호 전략은 사제 채취 능력, lean은 원래 설정 로더의 수집자 목표도 바꾼다.
-  if (profile !== 'default') expect(activated.abilities & 0x800).toBe(0);
+  if (profile === 'guard-priest' || profile === 'lean-guard') expect(activated.abilities & 0x800).toBe(0);
   expect(activated.collectors).toBe(profile === 'lean-guard' ? 1 : 3);
+  expect(activated.moveInterval).toBeCloseTo(profile === 'boosted' ? 0.15 : 1.5, 6);
+  if (profile === 'boosted') {
+    expect(activated.originalMoney).toBe(2000); expect(activated.money).toBe(1000000); expect(activated.startSpBonus).toBe(998000);
+    expect(activated.abilities).toBe(65535);
+    const ally = activated.cycles.find(cycle => cycle.owner === 1), enemy = activated.cycles.find(cycle => cycle.owner === 2);
+    expect(ally.difficulty).toBe(3); expect(ally.factor).toBe(0.1); expect(enemy.difficulty).toBe(1); expect(enemy.factor).toBe(10);
+    // 생성된 두 본체의 실제 주기만 배율대로 바뀌며 적 자금은 바뀌지 않아야 한다.
+    for (const cycle of [ally, enemy]) { expect(cycle.after).toEqual(cycle.before.map(rate => Math.fround(rate * cycle.factor))); expect(cycle.moneyAfter).toBe(cycle.money); expect(cycle.walletAfter).toBe(cycle.wallet); }
+    expect(enemy.wallet).toBe(mission === 'savetheisland' ? 2000 : 1000);
+  } else { expect(activated.startSpBonus).toBe(0); }
   expect(activated.money).toBe(activated.before.money); expect(activated.allies).toBe(activated.before.allies);
   expect(activated.name).toEqual(activated.before.name); expect(activated.technology).toEqual(activated.before.technology);
   // 모든 실제 Kernel/Renderer 프레임을 실행하며 수동 건설/공격이나 목표 값 변경은 하지 않는다.

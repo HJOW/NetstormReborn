@@ -82,10 +82,18 @@ async function run(){
   await clickLabel(page,'Play Mission');
   const activation=await page.evaluate(()=>window.netstormAllyTestState);
   expect(activation.money).toBe(activation.before.money);expect(activation.allies).toBe(activation.before.allies);expect(activation.name).toEqual(activation.before.name);expect(activation.technology).toEqual(activation.before.technology);
-  if(condition.profile!=='default')expect(activation.abilities&0x800,'사제 채취 능력 해제').toBe(0);
+  if(['guard-priest','lean-guard'].includes(condition.profile))expect(activation.abilities&0x800,'사제 채취 능력 해제').toBe(0);
   if(condition.profile==='lean-guard')expect(activation.collectors,'원래 설정의 수집자 목표').toBe(1);
+  if(condition.profile==='boosted'){
+   expect(activation.money,'사용자 요청의 아군 테스트 시작SP').toBe(1000000);
+   expect(activation.moveInterval).toBeCloseTo(0.15,6);
+   const ally=activation.cycles.find(cycle=>cycle.owner===1),enemy=activation.cycles.find(cycle=>cycle.owner===2);
+   expect(ally.difficulty).toBe(3);expect(ally.factor).toBe(0.1);expect(enemy.difficulty).toBe(1);expect(enemy.factor).toBe(10);
+   for(const cycle of [ally,enemy]){expect(cycle.after).toEqual(cycle.before.map(rate=>Math.fround(rate*cycle.factor)));expect(cycle.moneyAfter).toBe(cycle.money);expect(cycle.walletAfter).toBe(cycle.wallet);}
+   if(mission==='savetheisland'||mission==='fragilefortune')expect(enemy.wallet,'적은 원래 시나리오 시작 자금').toBe(mission==='savetheisland'?2000:1000);
+  }
   // 실제 시작 시각·난수와 생성 직후 능력 비트를 관찰값으로 남긴다.
-  console.log(JSON.stringify({mission,condition,startingCondition,abilities:activation.abilities,collectors:activation.collectors}));
+  console.log(JSON.stringify({mission,condition,startingCondition,abilities:activation.abilities,collectors:activation.collectors,moveInterval:activation.moveInterval}));
   // 최종 Canvas 출력만 미루며 Screen·Renderer·Kernel은 모두 매 프레임 실행한다.
   await page.evaluate(()=>{const app=window.netstorm;window.originalFlowPresent=app._presenter.present;app._presenter.present=()=>{};});
   let terminal=null;

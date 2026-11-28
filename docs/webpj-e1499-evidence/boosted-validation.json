@@ -1,0 +1,146 @@
+{
+  "nodeFocused": {
+    "tests": 7,
+    "pass": 7,
+    "fail": 0
+  },
+  "chromium": {
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "framesPerMission": 600
+  },
+  "lintExit": 0,
+  "missions": [
+    {
+      "mission": "savetheisland",
+      "profile": "boosted",
+      "originalMoney": 2000,
+      "startSpBonus": 998000,
+      "money": 1000000,
+      "preserved": {
+        "money": true,
+        "allies": true,
+        "name": true,
+        "technology": true
+      },
+      "cycles": [
+        {
+          "owner": 2,
+          "token": 536870912,
+          "enemy": true,
+          "difficulty": 1,
+          "factor": 10,
+          "before": [
+            24,
+            12,
+            16
+          ],
+          "after": [
+            240,
+            120,
+            160
+          ],
+          "money": 0,
+          "moneyAfter": 0,
+          "wallet": 2000,
+          "walletAfter": 2000
+        },
+        {
+          "owner": 1,
+          "token": 536892288,
+          "enemy": false,
+          "difficulty": 3,
+          "factor": 0.1,
+          "before": [
+            3,
+            1.5,
+            1.5
+          ],
+          "after": [
+            0.30000001192092896,
+            0.15000000596046448,
+            0.15000000596046448
+          ],
+          "money": 1000000,
+          "moneyAfter": 1000000,
+          "wallet": 1000000,
+          "walletAfter": 1000000
+        }
+      ],
+      "after": {
+        "mission": "savetheisland",
+        "token": 536892288,
+        "initialized": 1,
+        "stopped": 0,
+        "time": 24.15
+      }
+    },
+    {
+      "mission": "fragilefortune",
+      "profile": "boosted",
+      "originalMoney": 2000,
+      "startSpBonus": 998000,
+      "money": 1000000,
+      "preserved": {
+        "money": true,
+        "allies": true,
+        "name": true,
+        "technology": true
+      },
+      "cycles": [
+        {
+          "owner": 2,
+          "token": 536870912,
+          "enemy": true,
+          "difficulty": 1,
+          "factor": 10,
+          "before": [
+            24,
+            12,
+            8
+          ],
+          "after": [
+            240,
+            120,
+            80
+          ],
+          "money": 0,
+          "moneyAfter": 0,
+          "wallet": 1000,
+          "walletAfter": 1000
+        },
+        {
+          "owner": 1,
+          "token": 536892288,
+          "enemy": false,
+          "difficulty": 3,
+          "factor": 0.1,
+          "before": [
+            3,
+            1.5,
+            1.5
+          ],
+          "after": [
+            0.30000001192092896,
+            0.15000000596046448,
+            0.15000000596046448
+          ],
+          "money": 1000000,
+          "moneyAfter": 1000000,
+          "wallet": 1000000,
+          "walletAfter": 1000000
+        }
+      ],
+      "after": {
+        "mission": "fragilefortune",
+        "token": 536892288,
+        "initialized": 1,
+        "stopped": 0,
+        "time": 24.15
+      }
+    }
+  ],
+  "helperSha256": "6124c38d9f4f68108fa78fba3bb3af8cd788cc8496abc0722b70ac832176bcea",
+  "bundleSha256": "3cb6137503d6607ba918373351e8b2c1caeb24d58b85b6fcb4442d198b8690b3"
+}
