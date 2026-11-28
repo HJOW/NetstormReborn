@@ -1,0 +1,72 @@
+using Netstorm.Core.Original;
+using Netstorm.Net;
+
+// 같은 실제 Root의 State1/3 공통 정리와 Fort 진입 장치를 원문 순서로 연결한다.
+namespace Netstorm.Client.Host;
+
+/// <summary>UberEditor.inc::PrepareNativeFortState의 실제 Game 소유자와 공통 준비다.</summary>
+public sealed partial class ClientHostGame
+{
+    /// <summary>State가 생성한 로그인 없는 실제 listener/client9 장치다. 짧은 Session보다 오래 보관한다.</summary>
+    private EditorLocalTransport? _nativeEditorTransport;
+    /// <summary>현재 실제 장치만 관측한다. 조회로 생성/접속/수락을 실행하지 않는다.</summary>
+    public EditorLocalTransport? NativeEditorTransport => _nativeEditorTransport;
+
+    /// <summary>실제 현재 Chat 부모에 원문 숨김 사건만 보낸다. 없는 부모는 새로 만들지 않는다.</summary>
+    private void HideNativeCommandWindow()
+    {
+        uint current = NativeChatWindows.CurrentRoot;
+        if (current != 0) (_mainMenu ?? throw new InvalidOperationException("명령창 숨김의 실제 트리 없음")).Tree.Events.Bubble(current, 0x02000088, 0, 0);
+    }
+
+    /// <summary>이전 Battle14의 현재 실제 Session에서 로컬9 이탈 packet을 예약한다. flush/수신을 앞당기지 않는다.</summary>
+    private void SendNativeBattleLeaveForState()
+    {
+        if (_missionSession is null) throw new InvalidOperationException("Fort 진입 이전 Battle14의 실제 Session 없음");
+        _connections.Registry.SendMutableNative(9, RawBattleLeave.MakePacket(), _gameplay.PlayerRecords.Records, _surfaceGlobals.Storage.AssertDisplay);
+    }
+
+    /// <summary>기존 Editor의 실제 내부 전송 시계/종료를 연결한다. OS socket이 없는 양끝의 반납은 backend/Registry가 수행한다.</summary>
+    private PacketDispatchHooks NativeEditorPacketHooks() => new()
+    {
+        Now = () => unchecked((uint)_surfaceGlobals.WallSeconds()),
+        // CPP EditorRuntime::Hooks의 선택적 기록 장치는 빈 호출이며 송신 기록자는 설치하지 않는다.
+        Record = static (_, _, _) => { },
+        Terminate = node => _connections.Registry.Disconnect(unchecked((int)node.Sender)),
+        // CPP EditorRuntime::Hooks의 실제 빈 외부 OS close/free다. 내부 큐/존재/별칭은 각 Track wrapper가 반납한다.
+        Close = static _ => { }, Release = static _ => { },
+        Players = () => _gameplay.PlayerRecords.Records,
+    };
+
+    /// <summary>State1/3의 공통 prefix를 같은 실제 UI/Player/전송/Renderer/Chunk/옵션에 실행한다. State 요청/확정과 HUD 모드는 호출자가 수행한다.</summary>
+    public void PrepareNativeFortState(bool editing)
+    {
+        _ = _editor ?? throw new InvalidOperationException("실제 State1/3 공통 장기 장치 누락");
+        if (_nativeEditorTransport is { } current && current.Dispatch.Registrations.ConnectionCallbackActive())
+            throw new InvalidOperationException("실제 Editor 패킷 callback 실행 중 Fort 진입 금지");
+        if (editing)
+            NativeMainMenuState.PrepareNativeEditorEntryBytes(_localState.State, _localState.SourceType,
+                (_htmlWindows?.Parser ?? throw new InvalidOperationException("Editor 진입의 실제 HTML 배경 없음")).Globals.Background.AsSpan(),
+                _surfaceGlobals.Storage.OwnerMode.Battle, SendNativeBattleLeaveForState);
+        CleanupNativeWorld(0);
+        HideNativeCommandWindow();
+        _nativeEditorTransport?.CloseListener();
+        EditorLocalTransport? previous = _nativeEditorTransport;
+        _nativeEditorTransport = new(_gameplay.PlayerRecords.Records, () => _gameplay.Authority.Server, NativeEditorPacketHooks(), _connections.Registry);
+        previous?.Dispose();
+        _connections.PacketSources.Publish(_nativeEditorTransport);
+        InstallClientPacketDefaults(_nativeEditorTransport.Dispatch);
+        _nativeEditorTransport.Open(_gameplay.GameServerPort.Value);
+        var storage = _surfaceGlobals.Storage;
+        storage.OwnerMode.Fort = true; _gameplay.Player.FortMode = true;
+        if (editing)
+        {
+            _gameplay.World.Editor = 1; _gameplay.World.MissionPost = true;
+            _gameplay.FortKeepGenus.Value = uint.MaxValue; _gameplay.FullDeckBox.Value = 1;
+        }
+        _gameplay.Authority.Server = true; _gameplay.Authority.Boss = true;
+        _gameplay.CoreData.Select(_gameplay.Player, 0, 1, 1);
+        InitializeNativeRendererView(); storage.Chunks.Reset(); storage.Chunks.Mode = 1;
+        RawMissionBattleOptions.Reset(OriginalEdition.Patch1078, _gameplay.BattleOptions); _gameplay.StateAuxFC4.Value = 0;
+    }
+}

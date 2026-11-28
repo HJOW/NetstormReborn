@@ -27,6 +27,9 @@ public sealed partial class ClientHostGame
         _nativeRendererDevices = new(_gameplay, _surfaceGlobals, _startup.Cloud, () => NativeRenderer, NativeMapView);
         _nativeRendererDevices.InitializeCamera(_driver.Screen.Width, _driver.Screen.Height); _nativeRendererDevices.BindSurfaceDisplay();
     }
+    /// <summary>원문 State 진입 위치에서 같은 현재 카메라/크기/world/redraw/revision을 다시 초기화한다.</summary>
+    private void InitializeNativeRendererView() => (_nativeRendererDevices ?? throw new InvalidOperationException("State Renderer의 실제 장치 미설치"))
+        .InitializeCamera(_driver.Screen.Width, _driver.Screen.Height);
     /// <summary>Source의 선택된 실제 효과만 받고 빈 커서도 실제 Prepare를 실행한다. 누락 효과는 선택 위치에서 실패한다.</summary>
     public void CancelNativeCursorForState(CursorLifecycleHooks? selectedEffects = null) => (_nativeRendererDevices ?? throw new InvalidOperationException("현재Root커서Renderer장치미설치")).CancelCursor(selectedEffects ?? new());
     /// <summary>실제 장치를 반납하기 전에 opaque 연결과 압축 해제 캐시를 해제한다.</summary>

@@ -37,7 +37,7 @@ public sealed partial class ClientHostGame
     /// <remarks>2026-11-23 0.897·0.898에서 R4-6 전송·수신 묶음용으로 추가했다. 근거: R4-6 남음의 "공통 41h가 Root.ReceiveNativePacketChat을 부르는 전송 설치"와 "NativeLoginPacketReceivers의 실제 MonoGame Root 설치 호출"이다. 0.970에서 실제 기록 조회·열기를 묶어 1a/1b의 기록 갈래를 Root에 연결했고, 0.973에서 실제 설정 조회·진단 로그를 묶어 0x1d의 진단·버전 갈래를 Root에 연결했으며, 0.974에서 실제 송신 기록·Player 조회·지연 분포를 묶어 수송 팩토리와 같은 후크 모양으로 맞췄고, 0.981에서 실제 NSInfo 서버 목록·저장을 묶어 0x0f의 서버 목록 갈래를 Root에 연결했으며, 0.990에서 실제 메뉴 Tell을 묶어 0x0f·0x1d의 버전 안내 갈래를 Root에 연결했다(Tell 없음은 진단만 남긴다. Run은 세션 State 부모가 없어 후속). 종료·닫기·반납은 수송이 없어 명시 거부한다.</remarks>
     private void InstallClientPacketDispatch()
     {
-        _packetDispatch = ClientPacketDispatch.Build(
+        _packetDispatch = new RawPacketDispatch(Netstorm.Core.Original.OriginalEdition.Patch1078,
             new PacketDispatchHooks
             {
                 Now = () => unchecked((uint)_clientClock.Frame.Value.Number),
@@ -51,8 +51,15 @@ public sealed partial class ClientHostGame
                 Players = () => _gameplay.PlayerRecords.Records,
                 // 실제 Client 장기 분포/벽시각/CRT를 TCP/UDP Poll만 선택한다. 수송 backend가 붙기 전까지 호출되지 않는다.
                 Delay = _connections.PacketDelays(),
-            },
-            _gameplay, _connections, _surfaceGlobals, _chatWindowGlobals, ReceiveNativePacketChat,
+            });
+        InstallClientPacketDefaults(_packetDispatch);
+    }
+
+    /// <summary>이미 소유/공개한 실제 전송의 같은 분배기에 기존 Client 기본 표를 설치한다. 새 분배기/Source를 만들지 않는다.</summary>
+    private void InstallClientPacketDefaults(RawPacketDispatch packet)
+    {
+        _packetDispatch = packet;
+        ClientPacketDispatch.InstallDefaults(packet, _gameplay, _connections, _surfaceGlobals, _chatWindowGlobals, ReceiveNativePacketChat,
             (expression, file, line) => _surfaceGlobals.Storage.AssertDisplay(expression, file, line),
             new ConnectionActivityHooks
             {

@@ -70,7 +70,7 @@ public static class ClientPacketDispatch
     /// <param name="tell">버전 차이 Tell을 실제 UI에 알린다. 없으면 명시 실패한다.</param>
     /// <param name="nsInfo">같은 실제 NSInfo 서버 목록 owner다. 없으면 받는 즉시 명시 실패한다.</param>
     /// <param name="saveServers">현재 서버 목록을 사용자 홈에 저장한다. 없으면 명시 실패한다.</param>
-    internal static void InstallDefaults(
+    public static void InstallDefaults(
         RawPacketDispatch packet,
         ClientGameplayGlobals game,
         ClientConnectionGlobals connections,

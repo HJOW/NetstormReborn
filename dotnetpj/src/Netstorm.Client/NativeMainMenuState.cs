@@ -160,6 +160,16 @@ public static class NativeMainMenuState
         NotifyNativeFortEntryLeave(state, battle, leave);
     }
 
+    /// <summary>실제 HTML 파서의 같은80BYTE 배경 물리에 Editor 앞단을 실행한다. UTF-16 사본을 만들지 않는다.</summary>
+    public static void PrepareNativeEditorEntryBytes(LocalMissionStateStorage state, UIntBox sourceType, Span<byte> background, bool battle, Action? leave)
+    {
+        ArgumentNullException.ThrowIfNull(state); ArgumentNullException.ThrowIfNull(sourceType);
+        if (Word(state.Current, 0) != 1 && Word(state.Current, 0) != 2) throw new InvalidOperationException("Native Editor 앞단의 실제 current1/2 계약");
+        _ = ReadNativeFortEntrySource(Word(state.Phase, 0), sourceType);
+        if (background.IsEmpty) throw new ArgumentOutOfRangeException(nameof(background), "Native Editor 배경 첫BYTE 물리 부족");
+        background[0] = 0; NotifyNativeFortEntryLeave(state, battle, leave);
+    }
+
     /// <summary>모든 선택 효과가 정상 복귀한 경우만 공통 commit으로 반환한다. intro0은 실제 immediate39를 예약한다.</summary>
     /// <param name="globals">같은 전역/이름 물리다.</param>
     /// <param name="hooks">선택된 큰 하위 장치다.</param>

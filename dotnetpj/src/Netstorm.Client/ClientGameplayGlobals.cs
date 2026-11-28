@@ -26,6 +26,8 @@ public sealed partial class ClientGameplayGlobals
     public uint[] ProductionRestrictions { get; } = new uint[256];
     /// <summary>0054db14의 현재 전체 Deck 모드 DWORD다.</summary>
     public UIntBox FullDeckBox { get; } = new();
+    /// <summary>00542640의 현재 Fort 적재 genus 마스크다. 최초 PE 값이며 Editor 공통 진입이 전체 허용으로 쓴다.</summary>
+    public UIntBox FortKeepGenus { get; } = new() { Value = 0x40480002 };
     /// <summary>005453ac의 현재 다리 수명 숫자 표시 및 붕괴 갱신 진단 DWORD다.</summary>
     public UIntBox BridgeLifeNumbers { get; } = new();
     /// <summary>0052f964의 현재 signed 다리 대피 경계이며 최초7을 미션 교체 뒤에도 보존한다.</summary>
