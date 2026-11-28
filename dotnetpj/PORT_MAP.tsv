@@ -891,7 +891,7 @@ cpppj/src/o/DerivedConstructors.inc	Netstorm.Core/Original/OriginalConstructors.
 cpppj/src/o/FileSpecQuery.cpp	Netstorm.Assets/FileSpecQuery.Windows.cs	4edec13c531303dc1c51d3a91e33bf1cf7022f60	port
 cpppj/src/o/FileSpecQuery.cpp	Netstorm.Assets/FileSpecQuery.cs	4edec13c531303dc1c51d3a91e33bf1cf7022f60	port
 cpppj/src/o/FileSpecQuery.h	Netstorm.Assets/FileSpecQuery.cs	f8b20e8ffff45638ee2191854b3971655b2d82cd	port
-cpppj/src/o/FortSerializationGlobals.h	Netstorm.Core/Original/FortSerializationGlobals.cs	d48ea75609a1fe57db3acee4e28167de1723651b	port
+cpppj/src/o/FortSerializationGlobals.h	Netstorm.Core/Original/FortSerializationGlobals.cs	0d276d0d39018a8162d8d235d43c759e59bf3753	port
 cpppj/src/o/GameClock.cpp	Netstorm.Core/Original/RawGameClock.cs	3e9dc2c7a9b54a53d55eb7eadb1896ea2052d2ed	L1
 cpppj/src/o/GameClock.h	Netstorm.Core/Original/RawGameClock.cs	3e9dc2c7a9b54a53d55eb7eadb1896ea2052d2ed	L1
 cpppj/src/o/Graph.cpp	Netstorm.Core/Bridges/SurfaceGraph.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	L1
@@ -2025,3 +2025,5 @@ cpppj/src/client/ClientMain.h	Netstorm.Game/WindowsClientWindowOptions.cs	710b96
 cpppj/src/client/ScreenResolutions.h	Netstorm.Client/Host/HostOptions.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
 cpppj/src/client/ScreenResolutions.h	Netstorm.Client/Host/HostPopupMenu.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
 cpppj/src/client/NativeMetaDisplay.cpp	Netstorm.Client/NativeMetaDisplayCleanup.cs	aebe0f128aabbed592f132f57c5d8b87264ddacf	port
+cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshot.Objects.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port
+cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshot.Territory.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port

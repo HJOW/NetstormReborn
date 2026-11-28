@@ -27,6 +27,9 @@ public sealed class FortObjectsSaveGlobals
     /// <summary>00540cac: 현재 Template 선택이다. 고정 this 슬롯과 비교한다.</summary>
     public uint TemplateOwner { get; set; }
 
+    /// <summary>실제 메모리 속성인 현재 owner를 원문 isMine 읽기 위치에서 다시 조회한다.</summary>
+    public Func<uint>? CurrentTemplateOwner { get; set; }
+
     /// <summary>005c89c0: 시작에 2를 쓰고 각 새 stream에 현재 하위 바이트를 쓴다. 호출자가 소유한다.</summary>
     public Func<uint>? GetVersion { get; set; }
 
@@ -191,7 +194,7 @@ public static class RawFortObjectsSave
         {
             Need(hooks.Assertion)(FortObjectsSaveAssertion.MissingTemplate);
         }
-        if (unchecked((uint)slot) != globals.TemplateOwner)
+        if (unchecked((uint)slot) != (globals.CurrentTemplateOwner?.Invoke() ?? globals.TemplateOwner))
         {
             Need(hooks.Assertion)(FortObjectsSaveAssertion.NotMine);
         }

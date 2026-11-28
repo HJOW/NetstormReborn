@@ -4,7 +4,7 @@ using Netstorm.Core.Original;
 // 같은 장기 Template/Player/Pool의 원문 저장 자식을 동기 호출별 stream 수명에 연결한다.
 namespace Netstorm.Client.Host;
 
-/// <summary>cpppj/src/client/NativeFortSnapshot.cpp의 실제 장치 조립이다. 현재 TypeNames/Deck을 제공하며 나머지 전체 부모는 후속이다.</summary>
+/// <summary>cpppj/src/client/NativeFortSnapshot.cpp의 실제 장치 조립이다. 전체 Fort/Battle 부모는 후속이다.</summary>
 public sealed partial class NativeFortSnapshot
 {
     /// <summary>모든 현재 저장 조회에 사용하는 같은 장기 Surface다.</summary>
@@ -53,8 +53,17 @@ public sealed partial class NativeFortSnapshot
     /// <summary>새 Create의 실제 반환 수명을 현재 manager.current와 분리해 보관한다.</summary>
     private uint Create(uint slot, uint manager, string name)
     {
+        CheckManager(slot, manager);
+        return Remember(Templates.CreateSection(slot, name));
+    }
+    /// <summary>고정 슬롯의 현재 manager와 선택한 실제 저장소 별칭을 확인한다.</summary>
+    private void CheckManager(uint slot, uint manager)
+    {
         if (manager != Manager(unchecked((int)slot))) throw new InvalidOperationException("Native 저장 고정 슬롯 현재 manager 불일치");
-        TemplateWriteStream stream = Templates.CreateSection(slot, name);
+    }
+    /// <summary>Create/Select의 반환 당시 stream 수명을 같은 목록에 보관한다.</summary>
+    private uint Remember(TemplateWriteStream stream)
+    {
         if (stream.Manager == 0 || stream.Section == 0) return 0;
         _streams.Add(stream); return checked((uint)_streams.Count);
     }

@@ -120,4 +120,18 @@ public static class RawFortRegionSave
         ArgumentNullException.ThrowIfNull(hooks);
         SaveRegionChunks(stream, 0, 0, ref scope, hooks, false);
     }
+
+    /// <summary>같은 장기 DWORD의 실제 주소를 원문 Territory 본체에 빌린다. 사본 동기화를 하지 않는다.</summary>
+    public static void SaveFortTerritoryChunks(uint stream, uint owner, int region, UIntBox scope, FortRegionSaveHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        SaveFortTerritoryChunks(stream, owner, region, ref scope.Storage, hooks);
+    }
+
+    /// <summary>같은 장기 DWORD의 실제 주소를 원문 Chaff 본체에 빌린다.</summary>
+    public static void SaveFortChaffChunks(uint stream, UIntBox scope, FortRegionSaveHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        SaveFortChaffChunks(stream, ref scope.Storage, hooks);
+    }
 }

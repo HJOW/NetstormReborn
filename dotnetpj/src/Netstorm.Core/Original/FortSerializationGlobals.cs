@@ -12,6 +12,18 @@ public sealed class FortSerializationGlobals
     /// </summary>
     public uint Version { get; set; }
 
+    /// <summary>005c89b0의 같은 장기 DWORD다. Territory와 Chaff가 각각1과2를 쓴다.</summary>
+    public UIntBox ScopeBox { get; } = new();
+
+    /// <summary>현재 객체 저장 범위를 같은 주소에서 읽고 쓴다.</summary>
+    public uint Scope { get => ScopeBox.Value; set => ScopeBox.Value = value; }
+
+    /// <summary>00542644의 현재 소유자 저장 마스크다. Session 교체로 초기화하지 않는다.</summary>
+    public uint OwnerSavedMask { get; set; } = 0x5d77cf00u;
+
+    /// <summary>0054263c의 현재 전투 저장 마스크다. FortKeepGenus와 별개다.</summary>
+    public uint BattleSavedMask { get; set; } = 0x40480002u;
+
     /// <summary>실제 Template/Storage/World가 함께 읽고 쓰는005c89b8 로딩 깊이의 장기 owner다.</summary>
     public UIntBox LoadingDepthBox { get; } = new();
 

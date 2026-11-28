@@ -9,7 +9,7 @@ using static Netstorm.Client.Tests.TemplateStorageTestSupport;
 namespace Netstorm.Client.Tests;
 
 /// <summary>Runtime/loaded를 만들지 않고 실제 장기 소유자와 명시 입력만으로 저장을 검증한다.</summary>
-public sealed class NativeFortSnapshotTests
+public sealed partial class NativeFortSnapshotTests
 {
     /// <summary>원문 본체가 현재 필드/진단 변경을 읽는 실제 자료 장면이다.</summary>
     private sealed class Scene
