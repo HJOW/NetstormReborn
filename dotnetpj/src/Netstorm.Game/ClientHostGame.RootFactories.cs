@@ -129,9 +129,9 @@ public sealed partial class ClientHostGame
             StoreText = StoreString,
             TryRead = startup.Files.TryReadAllBytes,
             LogProbe = text => ErrorLog.Note(text),
-            ChangePalette = _ => throw new InvalidOperationException("메시지 팔레트 전체 부모는 R5 표시 연결에서 잇는다"),
-            Construct = (_, _) => throw new InvalidOperationException("메시지 배경 후단 생성은 R5 표시 연결에서 잇는다"),
-            MessageEvent = (_, _, _, _) => throw new InvalidOperationException("메시지 배경 사건은 R5 표시 연결에서 잇는다"),
+            ChangePalette = bytes => ChangeNativeFortPalette(bytes),
+            Construct = (token, name) => NativeBackgroundGifs.Backend.Construct(token, name),
+            MessageEvent = (token, code, first, second) => NativeBackgroundGifs.Backend.SetEvent(token, code, first, second),
         };
         var set = new HostRootFactorySet(menu.Tree, text, _nsInfoGlobals, _gameplay, storage, _staticStrings.FileNames(), new() { BaseDevices = baseDevices, Root = rootHooks, Message = messageHooks });
         created = set.Primary;

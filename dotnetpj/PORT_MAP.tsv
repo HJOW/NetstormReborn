@@ -2055,3 +2055,13 @@ cpppj/src/client/ExistingEditorAfterCheckpoint.h	Netstorm.Client/ExistingEditorA
 cpppj/src/client/UberEditor.inc	Netstorm.Client/StartupStateText.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	port
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.SavedStateRead.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	session
 cpppj/src/client/SavedStateFileRead.cpp	Netstorm.Game/ClientHostGame.SavedStateRead.cs	caa70291999a5ba7faa788e17b8c64d922e3f80c	session
+cpppj/src/client/GifFileRead.cpp	Netstorm.Client/Display/GifFileRead.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	port
+cpppj/src/client/GifFileRead.h	Netstorm.Client/Display/GifFileRead.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	port
+cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Client/Host/HostBackgroundGifs.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	port
+cpppj/src/client/RawBackgroundGifControls.h	Netstorm.Client/Host/HostBackgroundGifs.cs	b817a28a03b8ec41423d4e77d675f160346c2957	port
+cpppj/src/client/GifFileRead.cpp	Netstorm.Client/Display/ClientKencloudGlobals.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	port
+cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Game/ClientHostGame.BackgroundGifs.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	session
+cpppj/src/client/UberHud.inc	Netstorm.Game/ClientHostGame.BackgroundGifs.cs	16431ec18a3f7518d7aaa55929b280ab1cc6a8fb	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.BackgroundGifs.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
+cpppj/src/client/UberHud.inc	Netstorm.Game/ClientHostGame.RootFactories.cs	16431ec18a3f7518d7aaa55929b280ab1cc6a8fb	session
+cpppj/src/client/GifFileRead.cpp	Netstorm.Game/ClientHostGame.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	session

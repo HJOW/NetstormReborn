@@ -271,6 +271,7 @@ public sealed partial class ClientHostGame : Game
             _nativeEditorTransport?.Dispose(); _nativeEditorTransport = null;
             // 전체 HUD의 파생 분배와 소유 노드를 자식 공장보다 먼저 반납한다.
             ReleaseNativeUberRoot();
+            _nativeBackgroundGifs?.Dispose(); _nativeBackgroundGifs = null;
             // 임시 HUD 사건 연결을 공통 트리와 채팅창보다 먼저 반납한다.
             _missionHudRouting?.Dispose(); _missionHudRouting = null;
             // 미니맵의 노드와 월드 알림 대여를 세션 및 공통 트리보다 먼저 반납한다.
@@ -339,6 +340,7 @@ public sealed partial class ClientHostGame : Game
     private void InitializeNativeDomain()
     {
         if (_startup is null) return;
+        _startup.Cloud.BindNativeGifFiles(() => new WindowsBaseFileDevice());
         DrawStartupScreen();
         PrepareNativeRenderer();
         InitializeNativeMenuPrefix();
@@ -373,6 +375,7 @@ public sealed partial class ClientHostGame : Game
         InitializeNativeChatSubmit();
         InitializeNativeMinimap();
         InitializeNativeHudDock();
+        InitializeNativeBackgroundGifs();
         InitializeNativeUberRoot();
         _htmlFactory = new HostHtmlFactory(_mainMenu, _htmlWindows, _htmlMenus, _startup, _driver.Screen, _driver.Input,
             _scriptStrings, () => _clock.NowSeconds, _ => 0,

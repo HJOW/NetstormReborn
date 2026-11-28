@@ -43,7 +43,7 @@ public sealed class RawUberMessageProbe
     public const uint SavedMessage = 0x565e70u;
 
     /// <summary>원문 고정 팔레트 경로의 실제 9인자다. 0.905에서 추가됐다.</summary>
-    private static readonly uint[] FixedExpression = [0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffeu, SavedMessage, 0xfffffffeu, 0x51501cu, 0u];
+    private static readonly uint[] FixedExpression = [0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffdu, SavedMessage, 0xfffffffcu, 0x51501cu, 0u];
 
     /// <summary>같은 실제 파일 이름 작성기다. 0.905에서 추가됐다.</summary>
     private readonly RawFileName _fileNames;
@@ -145,7 +145,8 @@ public sealed class RawUberMessageProbe
     /// <param name="token">읽을 안정된 문자열 토큰이다.</param>
     public void VisitMessage(uint token)
     {
-        string text = Need(_hooks.StoredText)(token);
+        // 00565e70은 임시 경로 토큰이 아니라 HTML 파서의 같은 현재80BYTE 주소다.
+        string text = token == SavedMessage ? Need(_hooks.BackgroundName)() : Need(_hooks.StoredText)(token);
         // 원문처럼 끝 NUL을 포함한 바이트 포인터를 전달한다.
         Need(_hooks.ChangePalette)(Encoding.Latin1.GetBytes(text + '\0'));
     }

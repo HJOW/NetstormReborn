@@ -59,6 +59,13 @@ public sealed class RawUberMessageProbeTests
     {
         Assert.Equal(0x565e70u, RawUberMessageProbe.SavedMessage);
     }
+    /// <summary>같은 고정 주소는 임시 문자열 표가 아닌 매 호출의 현재 HTML 배경을 읽는다.</summary>
+    [Fact]
+    public void VisitSavedMessageReadsTheCurrentBackgroundAlias()
+    {
+        var scene = new Scene(); var probe = new RawUberMessageProbe(scene.Names, scene.Hooks()); scene.Background = "first"; probe.VisitMessage(RawUberMessageProbe.SavedMessage); scene.Background = "second"; probe.VisitMessage(RawUberMessageProbe.SavedMessage);
+        Assert.Equal("first\0"u8.ToArray(), scene.Palettes[0]); Assert.Equal("second\0"u8.ToArray(), scene.Palettes[1]); Assert.Empty(scene.Stored);
+    }
 
     /// <summary>주소 일치와 현재 배경 이름 일치를 함께 판정한다. 0.905에서 추가됐다.</summary>
     [Fact]
@@ -78,7 +85,7 @@ public sealed class RawUberMessageProbeTests
     {
         var scene = new Scene();
         var probe = new RawUberMessageProbe(scene.Names, scene.Hooks());
-        uint token = probe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffeu, 0x565e70u, 0xfffffffeu, 0x51501cu, 0u]);
+        uint token = probe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffdu, 0x565e70u, 0xfffffffcu, 0x51501cu, 0u]);
         Assert.Equal(@".\d\kencloud.col", scene.Stored[token]);
     }
 
@@ -88,7 +95,7 @@ public sealed class RawUberMessageProbeTests
     {
         var scene = new Scene();
         var probe = new RawUberMessageProbe(scene.Names, scene.Hooks());
-        Assert.Throws<ArgumentException>(() => probe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffeu, 0x565e70u, 0xfffffffeu, 0x51501cu]));
+        Assert.Throws<ArgumentException>(() => probe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffdu, 0x565e70u, 0xfffffffcu, 0x51501cu]));
         Assert.Throws<ArgumentException>(() => probe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffeu, 0x1234u, 0xfffffffeu, 0x51501cu, 0u]));
     }
 
@@ -98,7 +105,7 @@ public sealed class RawUberMessageProbeTests
     {
         var scene = new Scene();
         var probe = new RawUberMessageProbe(scene.Names, scene.Hooks());
-        uint token = probe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffeu, 0x565e70u, 0xfffffffeu, 0x51501cu, 0u]);
+        uint token = probe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffdu, 0x565e70u, 0xfffffffcu, 0x51501cu, 0u]);
         scene.FileBytes = [1, 2, 3];
         Assert.Equal(1u, probe.TestMessage(token));
         Assert.Contains(scene.Logs, line => line.Contains("exists True", StringComparison.Ordinal));
@@ -113,7 +120,7 @@ public sealed class RawUberMessageProbeTests
     {
         var scene = new Scene();
         var probe = new RawUberMessageProbe(scene.Names, scene.Hooks());
-        uint token = probe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffeu, 0x565e70u, 0xfffffffeu, 0x51501cu, 0u]);
+        uint token = probe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffdu, 0x565e70u, 0xfffffffcu, 0x51501cu, 0u]);
         probe.VisitMessage(token);
         byte[] expected = Encoding.Latin1.GetBytes(@".\d\kencloud.col" + '\0');
         Assert.Equal(expected, Assert.Single(scene.Palettes));
@@ -146,10 +153,10 @@ public sealed class RawUberMessageProbeTests
     {
         var scene = new Scene();
         Assert.Throws<InvalidOperationException>(() => new RawUberMessageProbe(scene.Names, new()).EqualText(0x565e70u, "kencloud"));
-        Assert.Throws<InvalidOperationException>(() => new RawUberMessageProbe(scene.Names, new()).FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffeu, 0x565e70u, 0xfffffffeu, 0x51501cu, 0u]));
+        Assert.Throws<InvalidOperationException>(() => new RawUberMessageProbe(scene.Names, new()).FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffdu, 0x565e70u, 0xfffffffcu, 0x51501cu, 0u]));
         var full = scene.Hooks();
         var probe = new RawUberMessageProbe(scene.Names, full);
-        uint token = probe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffeu, 0x565e70u, 0xfffffffeu, 0x51501cu, 0u]);
+        uint token = probe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffdu, 0x565e70u, 0xfffffffcu, 0x51501cu, 0u]);
         Assert.Throws<InvalidOperationException>(() => new RawUberMessageProbe(scene.Names, new UberMessageProbeHooks { BackgroundName = full.BackgroundName, StoredText = full.StoredText, StoreText = full.StoreText, TryRead = full.TryRead, ChangePalette = full.ChangePalette, Construct = full.Construct, MessageEvent = full.MessageEvent }).TestMessage(token));
         Assert.Throws<InvalidOperationException>(() => new RawUberMessageProbe(scene.Names, new UberMessageProbeHooks { BackgroundName = full.BackgroundName, StoredText = full.StoredText, StoreText = full.StoreText, TryRead = full.TryRead, LogProbe = full.LogProbe, Construct = full.Construct, MessageEvent = full.MessageEvent }).VisitMessage(token));
     }

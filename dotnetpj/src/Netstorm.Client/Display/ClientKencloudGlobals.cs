@@ -13,12 +13,19 @@ namespace Netstorm.Client.Display;
 /// </summary>
 /// <remarks>
 /// 0.381에서 추가했다(구름 L4a 차이 해소). C#에서 달라진 모양: ① cpppj의 <c>CurrentAllocationBytes</c>(실제 힙의 미초기화 내용 복사)는 결정적이지 않아
-/// 기본을 0으로 둔다(<paramref name="allocation"/>으로 채움을 바꿀 수 있다). ② 구름 파일 읽기는 cpppj의 <c>ReadBackgroundGifFile</c>(입력 길이 선계산·치수 선행 쓰기·Decode 중 파일 수명)
-/// 대신 <c>GameFileSystem</c> 전체 읽기 → <see cref="GifImage.DecodeBackgroundGif"/>로 옮겼다. 정상 경로의 색 번호·512 판정·반납 순서는 같고 부분 실패 경로의 중간 효과만 다르다.
+/// 기본을 0으로 둔다(<paramref name="allocation"/>으로 채움을 바꿀 수 있다). ② 실제 Game은 <see cref="BindNativeGifFiles"/>로 정확한 입력 길이·치수 선행쓰기·Decode 중 FILE/키 수명을 연결한다.
+/// 독립 값형 장면의 미결선 경로는 기존 GameFileSystem 전체 읽기를 유지한다. 이 독립 경로의 중간 실패 효과는 Native와 다르다.
 /// ③ 실제 Renderer는 BindRenderer의 opaque32 토큰으로 연결하고 전체 redraw는 같은 UIntBox를 직접 빌린다.
 /// </remarks>
 public sealed class ClientKencloudGlobals
 {
+    /// <summary>실제 Game의 현재 backing FILE을 사용하는 GIF 부모다. 독립 값형 장면은 기존 장치를 유지한다.</summary>
+    private Func<IRawBaseFileDevice>? _gifFileDevices;
+    /// <summary>첫 구름 File 이전에 같은 실제 플랫폼 장치를 한 번 연결한다. 할당/난수/캐시는 초기화하지 않는다.</summary>
+    public void BindNativeGifFiles(Func<IRawBaseFileDevice> devices)
+    {
+        ArgumentNullException.ThrowIfNull(devices); if (_gifFileDevices is not null) throw new InvalidOperationException("구름 실제 GIF 파일 장치 중복 연결"); _gifFileDevices = devices;
+    }
     /// <summary>원문의 현재 여덟 옵션 DWORD를 순서대로 식별한다.</summary>
     public enum Option
     {
@@ -239,6 +246,15 @@ public sealed class ClientKencloudGlobals
             Exists = path => files.Exists(Text(path)) ? 1U : 0U, // 원문 41ab10은 출처별 비영 코드를 돌려주며 구름 부모는 0 여부만 본다.
             Decode = (byte[] path, ref int width, ref int height) =>
             {
+                if (_gifFileDevices is { } devices)
+                    return checked((uint)GifFileRead.ReadNative(files, Text(path), ref width, ref height,
+                        size => { if (size == 0 || size > 16u * 1024 * 1024) throw new ArgumentOutOfRangeException(nameof(path), "구름 GIF 실제 할당 폭"); return Allocate(size); },
+                        (token, bytes, currentWidth, currentHeight) =>
+                        {
+                            var decoded = GifImage.DecodeBackgroundGif(bytes.Span);
+                            if ((uint)decoded.Width != currentWidth || (uint)decoded.Height != currentHeight || (ulong)decoded.Indices.Length != (ulong)currentWidth * currentHeight) throw new InvalidOperationException("구름 Native descriptor/decoder 치수 불일치");
+                            decoded.Indices.CopyTo(Memory(checked((uint)token)));
+                        }, devices));
                 var image = GifImage.DecodeBackgroundGif(files.ReadAllBytes(Text(path)));
                 width = image.Width;
                 height = image.Height;
