@@ -11,6 +11,28 @@ namespace Netstorm.Client.Tests;
 /// <summary>스크롤 이동 행의 창 이동·캐시 유지·재표시를 대조한다.</summary>
 public sealed class FortScrollRootTests
 {
+    /// <summary>기존 Edit 문자열/Native Memory/이름 조회가 같은 장기 UTF-8 할당을 양방향으로 공유한다.</summary>
+    [Fact]
+    public void EditorNamesBorrowNativeMemoryAndPreserveTails()
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        using var temp = new EditorTempRoot(); var startup = new HostStartupScene(data); var strings = new ScriptStringRing(); var names = new ClientFortGlobals();
+        using (var selection = new HostEditorSelection(startup, strings, _ => { }, workspace: new EditorCatalogWorkspace(startup.Files, temp.Work), fortNames: names))
+        {
+            Assert.Same(names, selection.FortNames); selection.CurrentName = "한글";
+            Assert.Equal("한글", names.Current()); byte[] before = names.CurrentMemory.ToArray();
+            selection.CurrentName = "x"; Assert.Equal((byte)'x', names.CurrentBytes()[0]); Assert.Equal(0, names.CurrentBytes()[1]);
+            Assert.Equal(before[2..], names.CurrentMemory.Span[2..].ToArray());
+            names.CurrentMemory.Span[0] = 0; Assert.Equal("", selection.CurrentName);
+            selection.State.Mode = 2; uint token = strings.Store("MapName");
+            Assert.True(selection.Dispatch(new(FortSelection.ReadFort, unchecked((int)token), unchecked((int)token))));
+            Assert.Equal("MapName", names.Pending()); names.PendingMemory.Span[0] = 0; Assert.Equal("", selection.PendingName);
+            before = names.CurrentMemory.ToArray();
+            Assert.Throws<ArgumentOutOfRangeException>(() => selection.CurrentName = new string('한', 86)); Assert.Equal(before, names.CurrentMemory.ToArray());
+            selection.CurrentName = "한\0무시"; Assert.Equal("한", names.Current());
+        }
+        Assert.Equal("한", names.Current());
+    }
     /// <summary>이동 행 인자를 돌려주는 해석 장치와 기록한 이동량을 만든다.</summary>
     private static (FortSelectionHooks Hooks, List<int> Deltas) ScrollHooks(string resolved)
     {

@@ -33,10 +33,8 @@ public sealed class NativeMainMenuStateTests
         Word(state.Current, 0, 3); Word(state.Phase, 0, phase);
         var source = new UIntBox(); var result = new UIntBox { Value = outcome }; var first = new UIntBox { Value = firstMenu };
         var calls = new List<string>(); var tells = new List<string>(); var musics = new List<string>(); string sent = "";
-        var globals = new NativeMainMenuStateGlobals(state, source, result, first, new char[80], new byte[256], [])
+        var globals = new NativeMainMenuStateGlobals(state, source, result, first, new byte[80], new byte[256], Memory<byte>.Empty, () => battle, () => editor ? 1u : 0u)
         {
-            Battle = battle,
-            Editor = editor,
             UserUpdated = () => 1u,
             TellTips = () => 1u,
         };
@@ -77,7 +75,7 @@ public sealed class NativeMainMenuStateTests
             Assert.Equal(row[2], sent());
             // outcome0·source0이면 음악 없이 제목 배경에 머물고 Blank만 알린다.
             Assert.Empty(musics);
-            Assert.Equal("titleMenu", new string(globals.Background.Slice(0, 9).ToArray()));
+            Assert.Equal("titleMenu", System.Text.Encoding.Latin1.GetString(globals.Background[..9]));
             Assert.Equal(["Blank"], tells);
             Assert.Equal(0u, globals.Outcome.Value);
         }
@@ -144,7 +142,7 @@ public sealed class NativeMainMenuStateTests
         Assert.Equal(LocalMissionParentResult.Commit, NativeMainMenuState.InstallNativeMainMenuState(globals, hooks));
         Assert.Equal(new[] { "delete", "delete" }, calls.Where(item => item == "delete").ToArray());
         Assert.Equal(new[] { "fanfare.mus", "fanfare.mus" }, musics.ToArray());
-        Assert.Equal("custom", new string(globals.Background.Slice(0, 6).ToArray()));
+        Assert.Equal("custom", System.Text.Encoding.Latin1.GetString(globals.Background[..6]));
         Assert.Equal(0u, globals.Outcome.Value);
         Assert.Equal(1, backgrounds);
     }

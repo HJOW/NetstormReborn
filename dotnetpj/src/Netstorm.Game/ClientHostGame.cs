@@ -392,7 +392,7 @@ public sealed partial class ClientHostGame : Game
         EditorCatalogWorkspace? editorWorkspace = null;
         try { editorWorkspace = new EditorCatalogWorkspace(_startup.Files, UserDataRoot.Resolve().CustomMaps()); }
         catch (InvalidOperationException) { }
-        _editor = new HostEditorSelection(_startup, _scriptStrings, _menuInput.ShowTell, workspace: editorWorkspace, sharedTemplates: _stateResources.Templates);
+        _editor = new HostEditorSelection(_startup, _scriptStrings, _menuInput.ShowTell, workspace: editorWorkspace, sharedTemplates: _stateResources.Templates, fortNames: _stateResources.FortNames);
         _htmlFactory.BindMapCatalog(_editor.Catalog, _htmlMenus, _scriptStrings, () => _editor.CurrentName, () => _editor.PendingName);
         _menuInput.BindEditor(_editor);
         var fortConfirmation = new HostFortNameConfirmation(_startup, _mainMenu, _textEntry, _driver.Input, _scriptStrings, _editor.Workspace, _menuInput.ShowTell);

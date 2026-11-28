@@ -18,15 +18,19 @@ public sealed class NativeMainMenuStateGlobals
     /// <summary>00542530의 현재 첫 메뉴다. 시작 분기 뒤 0으로 지운다.</summary>
     public UIntBox FirstMenu { get; }
     /// <summary>00594fbc의 현재 전투다. prefix 뒤 현재값을 읽는다.</summary>
-    public bool Battle { get; set; }
-    /// <summary>005c85a4의 현재 편집이다.</summary>
-    public bool Editor { get; set; }
+    public bool Battle => _battle();
+    /// <summary>005c85a4의 현재 전체 편집 DWORD다. Tell 뒤에도 같은 소유자를 다시 읽는다.</summary>
+    public uint Editor => _editor();
+    /// <summary>콜백 앞의 값 사본 대신 실제 현재 Battle을 읽는다.</summary>
+    private readonly Func<bool> _battle;
+    /// <summary>비영의 모든32비트를 보존하는 실제 현재 Editor를 읽는다.</summary>
+    private readonly Func<uint> _editor;
     /// <summary>00565e70의 현재 NUL 문자열 물리다. 첫BYTE 쓰기와 전체 이름 복사를 구별한다.</summary>
-    private readonly char[] _background;
+    private readonly Memory<byte> _background;
     /// <summary>0055b490/494의 실제 할당이다. pending NULL은 빈 span으로 표현한다.</summary>
-    private readonly byte[] _currentName;
+    private readonly Memory<byte> _currentName;
     /// <summary>0055b490/494의 실제 할당이다. pending NULL은 빈 span으로 표현한다.</summary>
-    private readonly byte[] _pendingName;
+    private readonly Memory<byte> _pendingName;
     /// <summary>0054da8c/0053190c의 현재 직접 읽기다. Config 재조회로 바꾸지 않는다.</summary>
     public Func<uint>? UserUpdated { get; set; }
     /// <summary>0054da8c/0053190c의 현재 직접 읽기다. Config 재조회로 바꾸지 않는다.</summary>
@@ -35,11 +39,11 @@ public sealed class NativeMainMenuStateGlobals
     public bool ReferenceValidationNotice { get; set; }
 
     /// <summary>배경 첫BYTE다.</summary>
-    public Span<char> Background => _background;
+    public Span<byte> Background => _background.Span;
     /// <summary>현재 Fort 이름 물리다.</summary>
-    public Span<byte> CurrentName => _currentName;
+    public Span<byte> CurrentName => _currentName.Span;
     /// <summary>대기 Fort 이름 물리다.</summary>
-    public Span<byte> PendingName => _pendingName;
+    public Span<byte> PendingName => _pendingName.Span;
 
     /// <summary>같은 전역·이름 물리를 빌린다. 이 부모는 별도 복원값을 소유하지 않는다.</summary>
     /// <param name="state">같은 다섯144BYTE다.</param>
@@ -49,15 +53,18 @@ public sealed class NativeMainMenuStateGlobals
     /// <param name="background">00565e70의 현재 NUL 문자열 물리다.</param>
     /// <param name="currentName">0055b490의 실제 할당이다.</param>
     /// <param name="pendingName">0055b494의 실제 할당이다. NULL이면 빈 배열이다.</param>
-    public NativeMainMenuStateGlobals(LocalMissionStateStorage state, UIntBox sourceType, UIntBox outcome, UIntBox firstMenu, char[] background, byte[] currentName, byte[] pendingName)
+    /// <param name="battle">현재 Battle 저장소의 직접 조회다.</param>
+    /// <param name="editor">현재 Editor DWORD 저장소의 직접 조회다.</param>
+    public NativeMainMenuStateGlobals(LocalMissionStateStorage state, UIntBox sourceType, UIntBox outcome, UIntBox firstMenu,
+        Memory<byte> background, Memory<byte> currentName, Memory<byte> pendingName, Func<bool> battle, Func<uint> editor)
     {
         State = state ?? throw new ArgumentNullException(nameof(state));
         SourceType = sourceType ?? throw new ArgumentNullException(nameof(sourceType));
         Outcome = outcome ?? throw new ArgumentNullException(nameof(outcome));
         FirstMenu = firstMenu ?? throw new ArgumentNullException(nameof(firstMenu));
-        _background = background ?? throw new ArgumentNullException(nameof(background));
-        _currentName = currentName ?? throw new ArgumentNullException(nameof(currentName));
-        _pendingName = pendingName ?? throw new ArgumentNullException(nameof(pendingName));
+        _background = background; _currentName = currentName; _pendingName = pendingName;
+        _battle = battle ?? throw new ArgumentNullException(nameof(battle));
+        _editor = editor ?? throw new ArgumentNullException(nameof(editor));
     }
 }
 
@@ -108,10 +115,12 @@ public static class NativeMainMenuState
     /// <summary>원문의 strcpy처럼 NUL까지만 쓰며 뒤의 기존 BYTE를 지우지 않는다.</summary>
     /// <param name="target">쓸 대상이다.</param>
     /// <param name="name">쓸 이름이다.</param>
-    private static void Background(Span<char> target, string name)
+    private static void Background(Span<byte> target, string name)
     {
         if (name.Length >= target.Length) throw new ArgumentOutOfRangeException(nameof(name), "Native State3 배경 이름 물리 부족");
-        name.CopyTo(target); target[name.Length] = '\0';
+        // HTML 파서와 같은 원시 Latin1 BYTE를 앞에서부터 쓰며 인접80BYTE 밖으로 확장하지 않는다.
+        for (int i = 0; i < name.Length; i++) target[i] = checked((byte)name[i]);
+        target[name.Length] = 0;
     }
 
     /// <summary>DWORD 블록의 원문 little endian 값을 읽는다.</summary>
@@ -184,7 +193,7 @@ public static class NativeMainMenuState
         uint source = ReadNativeFortEntrySource(Word(globals.State.Phase, 0), globals.SourceType);
         uint outcome = globals.Outcome.Value;
         if (globals.Background.IsEmpty) throw new ArgumentOutOfRangeException(nameof(globals), "Native State3 배경 첫BYTE 물리 부족");
-        globals.Background[0] = '\0';
+        globals.Background[0] = 0;
         if (outcome == 1) { Need(hooks.DeleteSavedState)(); Background(globals.Background, "victory"); Need(hooks.RequestMusic)("fanfare.mus"); }
         else if (outcome == 2) { Need(hooks.DeleteSavedState)(); Background(globals.Background, "defeat"); Need(hooks.RequestMusic)("defeat.mus"); }
         else Background(globals.Background, "titleMenu");
@@ -214,7 +223,7 @@ public static class NativeMainMenuState
             }
             globals.FirstMenu.Value = 0;
         }
-        if (globals.Editor) Need(hooks.EditorPlayers)();
+        if (globals.Editor != 0) Need(hooks.EditorPlayers)();
         Need(hooks.Tail)(); return LocalMissionParentResult.Commit;
     }
 }

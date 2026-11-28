@@ -56,6 +56,11 @@ public sealed class ClientFortGlobals
     /// <summary>0055b494의 별개 256바이트 대기 이름 버퍼다. 현재 이름에 복사하지 않는다.</summary>
     public Span<byte> PendingBytes() => _pending;
 
+    /// <summary>State가 같은 현재 이름 할당을 수명 동안 빌리는 가변 메모리다. 조회로 복사하거나 지우지 않는다.</summary>
+    public Memory<byte> CurrentMemory => _current;
+    /// <summary>State가 같은 별개 pending 이름 할당을 빌리는 가변 메모리다. 현재 이름과 합치지 않는다.</summary>
+    public Memory<byte> PendingMemory => _pending;
+
     /// <summary>현재 이름을 첫 NUL 앞까지 읽는다. 미종료 버퍼를 빈 문자열로 만들지 않고 거부한다.</summary>
     /// <exception cref="ArgumentOutOfRangeException">256바이트 안에 NUL이 없다.</exception>
     public string Current() => Name(_current);

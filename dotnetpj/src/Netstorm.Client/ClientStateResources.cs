@@ -12,6 +12,8 @@ public sealed class ClientStateResources
 {
     /// <summary>전체State와 실제 파일/메뉴 소비자가 공유할 현재9개manager 소유자다.</summary>
     public CampaignTemplateStorage Templates { get; } = new();
+    /// <summary>기존 Edit 선택과 Native State가 같은 현재/pending Fort 이름과 FileSpec을 장기 소유한다.</summary>
+    public ClientFortGlobals FortNames { get; } = new();
     /// <summary>Client의 현재 readOnlyForts DWORD다. State·Session 교체로 초기화하지 않으며 후속 파일 저장 관문도 이 같은 상자를 빌려야 한다.</summary>
     public UIntBox ReadOnlyForts { get; } = new();
     /// <summary>원본 CRT를 한 번 적용한 같은 Client의6160바이트 Badges 장부다. Session마다 만들거나 초기화하지 않는다.</summary>

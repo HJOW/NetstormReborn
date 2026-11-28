@@ -12,6 +12,19 @@ public sealed partial class ClientHostGame
     /// <summary>현재 실제 장치만 관측한다. 조회로 생성/접속/수락을 실행하지 않는다.</summary>
     public EditorLocalTransport? NativeEditorTransport => _nativeEditorTransport;
 
+    /// <summary>실제 State3가 빌릴 BYTE 배경/두 Fort 이름/음악 결과/현재 모드 뷰다. 생성은 파일·정리·음악·상태를 실행하지 않는다.</summary>
+    public NativeMainMenuStateGlobals BindNativeMainMenuStateGlobals()
+    {
+        _stateResources.RequireMusicOwner(NativeStateAudio.Scene);
+        var names = _stateResources.FortNames;
+        if (!ReferenceEquals(names, (_editor ?? throw new InvalidOperationException("State3의 실제 Edit 이름 owner 없음")).FortNames))
+            throw new InvalidOperationException("State3와 Edit의 실제 이름 owner 불일치");
+        return new(_localState.State, _localState.SourceType, _stateResources.Music.ResultStateBox, _localState.FirstMenuPending,
+            (_htmlWindows?.Parser ?? throw new InvalidOperationException("State3의 실제 HTML 배경 없음")).Globals.Background,
+            names.CurrentMemory, names.PendingMemory, () => _surfaceGlobals.Storage.OwnerMode.Battle, () => _gameplay.World.Editor)
+        { TellTips = () => _localState.TellTips.Value };
+    }
+
     /// <summary>실제 현재 Chat 부모에 원문 숨김 사건만 보낸다. 없는 부모는 새로 만들지 않는다.</summary>
     private void HideNativeCommandWindow()
     {

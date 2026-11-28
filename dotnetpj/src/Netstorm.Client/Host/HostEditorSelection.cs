@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 using Netstorm.Client.Scripting;
@@ -17,9 +18,11 @@ public sealed class HostEditorSelection : IDisposable
     /// <summary>같은 Client의 선택 전역과 향후 State 실행 블록이다.</summary>
     public FortSelectionGlobals State { get; }
     /// <summary>다음 파일 선택에 사용하는 실제 pending 이름이다.</summary>
-    public string PendingName { get; private set; } = "";
+    public string PendingName { get => FortNames.Pending(); private set => WriteName(FortNames.PendingMemory.Span, value); }
     /// <summary>월드 설치 시 바뀌는 현재 Fort 이름이다.</summary>
-    public string CurrentName { get; set; } = "";
+    public string CurrentName { get => FortNames.Current(); set => WriteName(FortNames.CurrentMemory.Span, value); }
+    /// <summary>Native State와 같은 두 이름 할당이다. 선택기를 반납해도 외부 Client 소유자는 유지된다.</summary>
+    public ClientFortGlobals FortNames { get; }
     /// <summary>월드 해제 후에도 남는 현재 사용자 이름이다.</summary>
     public string UserName { get; set; } = "";
     /// <summary>실제 맵 파일과 같은 Config를 쓰는 목록이다.</summary>
@@ -32,9 +35,10 @@ public sealed class HostEditorSelection : IDisposable
     /// 주어진 작업본의 소유권은 이 선택기가 넘겨받아 <see cref="Dispose"/>에서 반납한다.
     /// </summary>
     /// <param name="sharedTemplates">실제Client의직렬화버전/이름표를목록의두임시manager가함께빌린다. null인독립호출만자체owner를쓴다.</param>
-    public HostEditorSelection(HostStartupScene startup, ScriptStringRing strings, Action<string> tell, uint[]? next = null, EditorCatalogWorkspace? workspace = null, CampaignTemplateStorage? sharedTemplates = null)
+    /// <param name="fortNames">실제 Client 장기 이름 owner다. 독립 호출만 새 owner를 만든다.</param>
+    public HostEditorSelection(HostStartupScene startup, ScriptStringRing strings, Action<string> tell, uint[]? next = null, EditorCatalogWorkspace? workspace = null, CampaignTemplateStorage? sharedTemplates = null, ClientFortGlobals? fortNames = null)
     {
-        _startup = startup; _strings = strings; _tell = tell; State = new FortSelectionGlobals(next);
+        _startup = startup; _strings = strings; _tell = tell; State = new FortSelectionGlobals(next); FortNames = fortNames ?? new();
         Workspace = workspace ?? new EditorCatalogWorkspace(startup.Files);
         string language = startup.Configuration.Configuration.Get("currentLanguage") ?? "english";
         byte[]? bytes = startup.Files.TryReadAllBytes("d/xlat." + language);
@@ -61,6 +65,14 @@ public sealed class HostEditorSelection : IDisposable
     /// 실제 TYPE 표(<c>RiftTypeTable</c>, F1)가 들어오면 그 현재 개수로 바꾼다. (2026-11-02 TS6)
     /// </summary>
     private const int PatchTypeCount = 188;
+
+    /// <summary>기존 문자열 호환 API도 같은 UTF-8 이름에 NUL까지만 쓰고 뒤의 미작성 물리를 보존한다.</summary>
+    private static void WriteName(Span<byte> target, string value)
+    {
+        ArgumentNullException.ThrowIfNull(value); int nul = value.IndexOf('\0'); ReadOnlySpan<char> text = value.AsSpan(0, nul < 0 ? value.Length : nul);
+        if (Encoding.UTF8.GetByteCount(text) >= target.Length) throw new ArgumentOutOfRangeException(nameof(value), "Fort 이름256BYTE NUL 범위 초과");
+        int length = Encoding.UTF8.GetBytes(text, target); target[length] = 0;
+    }
 
     /// <summary>작업본 장부 잠금을 반납한다. 기록된 장부와 작업본은 보존한다.</summary>
     public void Dispose() => Workspace.Dispose();
