@@ -19,7 +19,7 @@ public sealed partial class NativeFortSnapshotTests
         /// <summary>Pool·TYPE·공장 목록과 같은 실제 표면이다.</summary>
         public readonly ClientSurfaceGlobals Surface;
         /// <summary>같은 manager/반환 stream/State를 보관한다.</summary>
-        public readonly CampaignTemplateStorage Templates = new();
+        public readonly CampaignTemplateStorage Templates;
         /// <summary>이번 동기 저장의 검사 대상이다.</summary>
         public readonly NativeFortSnapshot Save;
         /// <summary>현재 설정 조회가 원문 효과를 바꾸는 입력 경계다.</summary>
@@ -30,8 +30,9 @@ public sealed partial class NativeFortSnapshotTests
         public int Allocations;
 
         /// <summary>명시188 TYPE와 실제 Player/슬롯을 준비하고 저장 생성자의 무효과를 관측한다.</summary>
-        public Scene(bool players = true)
+        public Scene(bool players = true, ClientStateResources? resources = null)
         {
+            Templates = resources?.Templates ?? new();
             var local = new ClientLocalStateGlobals(Game, new());
             Surface = new(Game, new(local), new(), () => throw new IOException("저장 중 시각 조회 금지"));
             Surface.BindDisplayDiagnostics((text, file, line) => Assertion(text, file, line));

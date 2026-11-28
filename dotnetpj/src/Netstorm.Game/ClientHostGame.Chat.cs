@@ -26,6 +26,7 @@ public sealed partial class ClientHostGame
         var startup = _startup ?? throw new InvalidOperationException("Chat 공통 시작의 실제 설정 미설치");
         ClientChatRuntime.InitializeClientChatManager(_chatManagerGlobals, _dotCommandGlobals, _subscriberGlobals, _gameplay.CoreData.ActiveBox, startup.Configuration,
             line => ErrorLog.RecordAssertion("Chat 원문 진단", ".\\Chat.cpp", line));
+        _stateResources.FortBadges.ResetCounts(); // 원본 공통 시작의 Chat 다음 위치에서 count만 초기화한다.
     }
     /// <summary>실제 현재 Chat root의 장기 슬롯이며 나머지 창/공유 로그는 후속이다.</summary>
     private readonly ClientChatWindowGlobals _chatWindowGlobals = new();

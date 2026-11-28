@@ -14,6 +14,8 @@ public sealed class ClientStateResources
     public CampaignTemplateStorage Templates { get; } = new();
     /// <summary>Client의 현재 readOnlyForts DWORD다. State·Session 교체로 초기화하지 않으며 후속 파일 저장 관문도 이 같은 상자를 빌려야 한다.</summary>
     public UIntBox ReadOnlyForts { get; } = new();
+    /// <summary>원본 CRT를 한 번 적용한 같은 Client의6160바이트 Badges 장부다. Session마다 만들거나 초기화하지 않는다.</summary>
+    public FortBadgesGlobalsOwner FortBadges { get; } = new();
     /// <summary>마지막 도움말표식의 같은 명령DWORD/인자80BYTE다.</summary>
     public QuickHelpPopupState Popup { get; } = new();
     /// <summary>005c89b4의 실제전체DWORD다. 새Client만0이며State는lowWORD만지운다.</summary>

@@ -2028,3 +2028,7 @@ cpppj/src/client/NativeMetaDisplay.cpp	Netstorm.Client/NativeMetaDisplayCleanup.
 cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshot.Objects.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port
 cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshot.Territory.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port
 cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshot.Economy.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port
+cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshot.Parent.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port
+cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshotDevices.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port
+cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/NativeFortMissionSave.cs	fd8173a4188950135acb4a30eab2a53598f837d6	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientStateResources.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	port

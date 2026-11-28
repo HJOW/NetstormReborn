@@ -9,7 +9,12 @@ namespace Netstorm.Client.Mission;
 /// <summary>튜토리얼 초기화의 현재 이름과 80바이트 지역 저장소다.</summary>
 public sealed class TutorialInitState
 {
-    public string Name { get; set; } = "";
+    /// <summary>원문 c_str처럼 getter가 복제하지 않는 현재 NUL 포함 이름 버퍼다.</summary>
+    private byte[] _saveName = [0];
+    /// <summary>기존 Guide의1바이트 문자열 표기를 이름 지정 시 원시 버퍼로 준비하며 조회/저장 중에는 새로 인코딩하지 않는다.</summary>
+    public string Name { get => Encoding.Latin1.GetString(_saveName, 0, _saveName.Length - 1); set { ArgumentNullException.ThrowIfNull(value); _saveName = Encoding.Latin1.GetBytes(value + "\0"); } }
+    /// <summary>실제 저장 장치만 같은 현재 원시 문자열 수명을 빌린다.</summary>
+    internal byte[] SaveName => _saveName;
     public uint NamePrefix { get; set; }
     public byte[] Scratch { get; } = new byte[80];
     private readonly MissionStartState _start;

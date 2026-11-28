@@ -4,7 +4,7 @@ using Netstorm.Core.Original;
 // 같은 장기 Template/Player/Pool의 원문 저장 자식을 동기 호출별 stream 수명에 연결한다.
 namespace Netstorm.Client.Host;
 
-/// <summary>cpppj/src/client/NativeFortSnapshot.cpp의 실제 장치 조립이다. 전체 Fort/Battle 부모는 후속이다.</summary>
+/// <summary>cpppj/src/client/NativeFortSnapshot.cpp의 실제 장치와 전체 Fort/Battle 저장 부모 조립이다.</summary>
 public sealed partial class NativeFortSnapshot
 {
     /// <summary>모든 현재 저장 조회에 사용하는 같은 장기 Surface다.</summary>
@@ -17,18 +17,24 @@ public sealed partial class NativeFortSnapshot
     private readonly RawPlayerTemplateState _state;
     /// <summary>이번 저장 객체가 받은 실제 stream의 manager/노드/생성 수명이다.</summary>
     private readonly List<TemplateWriteStream> _streams = [];
+    /// <summary>전체 부모에 연결한 실제 장기 owner다. 독립 child 검사에서는 선택 전까지 필요하지 않다.</summary>
+    private readonly NativeFortSnapshotDevices? _devices;
 
     /// <summary>현재 owner만 빌리며 생성 시 저장·Player 초기화·Deck 할당·RNG·시각을 실행하지 않는다.</summary>
     public NativeFortSnapshot(ClientSurfaceGlobals surface, CampaignTemplateStorage templates, Func<string, int> configuration,
-        Action<Span<byte>>? allocation = null)
+        Action<Span<byte>>? allocation = null, NativeFortSnapshotDevices? devices = null)
     {
         ArgumentNullException.ThrowIfNull(templates);
+        if (devices is not null && !ReferenceEquals(devices.State.Templates, templates))
+            throw new ArgumentException("Native snapshot의 같은 실제 Template owner 필요", nameof(devices));
+        _devices = devices;
         Production = new(surface, configuration, allocation); Surface = surface; Templates = templates;
         _state = new(OriginalEdition.Patch1078, templates.Headers, templates.SelectState, templates.Name,
             () => templates.SerializationGlobals.LoadingDepth, value => templates.SerializationGlobals.LoadingDepth = value,
             () => surface.Storage.Links.Mission, StateAssertion, value => templates.SerializationGlobals.LoadingDepth = value);
         _state.BindInitialization(new() { Bytes = (_, bytes) => (allocation ?? ClientAllocationBytes.ReadCurrent)(bytes), Replace = templates.InitializeState });
         _state.BindMinimumSize(templates.EnsureStateSize);
+        _state.BindFileSave(NotifySave);
     }
 
     /// <summary>원본 Template.cpp의 State 진단을 중앙 장치에 원래 식/행으로 전달한다.</summary>
