@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Client.Display;
 using Netstorm.Client.Host;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Tests;
@@ -9,6 +10,26 @@ namespace Netstorm.Client.Tests;
 /// 기대값은 cpppj `--inspect-fort`의 thewarbegins 출력과 같다(0.390 베이스라인).</summary>
 public sealed class MissionFortLoadTests
 {
+    /// <summary>현재 대본의 수정된 Fort 선택과 Config 등록이 요새 판독 뒤에도 같은 수명으로 남는다.</summary>
+    [Fact]
+    public void BorrowedMissionKeepsItsCurrentFortSelectionAndRegistration()
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        using var script = new Netstorm.Client.Mission.MissionScript(startup.Configuration, "thewarbegins");
+        script.Set("loadFort", "surrounded");
+        int registrations = startup.Configuration.Registry.Objects.Count;
+        var types = MissionFortLoad.LoadTypeTable(startup.Files);
+        MissionFortLoadResult loaded = MissionFortLoad.Load(startup, script, types);
+        Assert.Equal("thewarbegins", loaded.Mission);
+        Assert.Equal("surrounded", loaded.FortName);
+        Assert.Equal("surrounded", script.Get("loadFort"));
+        Assert.Equal("surrounded", startup.Configuration.Configuration.Get("mission.loadFort"));
+        Assert.Equal(registrations, startup.Configuration.Registry.Objects.Count);
+        Assert.True(script.Loaded);
+        Assert.Equal(startup.Files.ReadAllBytes(loaded.FortPath), loaded.SourceImage!.Image);
+    }
+
     /// <summary>타입 번호별 빈 칸 제외 개수를 센다.</summary>
     private static Dictionary<string, int> CountByType(FortChunkSection section, RiftTypeTable types)
     {

@@ -66,8 +66,6 @@ public sealed partial class ClientHostGame : Game
 
     /// <summary>--mission 진입으로 조립한 현재 미션 세션이다. 없으면 메뉴만 돈다.</summary>
     private HostSession? _missionSession;
-    /// <summary>현재 미션 스크립트의 demo 값이다. 메뉴 데모 getter가 실제 owner로 읽는다. 0.901에서 RU-1용으로 추가됐다.</summary>
-    private uint _missionDemo;
     /// <summary>공통 패킷 분배기의 실제 소유자다. R11 송수신 펌프가 소비한다.</summary>
     private RawPacketDispatch? _packetDispatch;
     /// <summary>완성한 실제 세션/같은 물리/음향·표시·UI 전체를 보유하는 현재 Runtime이다.</summary>
@@ -223,7 +221,7 @@ public sealed partial class ClientHostGame : Game
             owner.BindNativeRootFirstDevices(
                 _spGlobals,
                 _gameRandom,
-                () => _missionDemo != 0,
+                () => (_missionGuide?.Gate.Demo ?? 0) != 0,
                 RefreshNativeStormPower,
                 (x, y, type) =>
                 {
@@ -286,6 +284,7 @@ public sealed partial class ClientHostGame : Game
             _sessionDump?.BindSession(null);
             _missionSession?.ReleasePlayerRecordViews();
             _missionRuntime?.Dispose(); _missionRuntime = null;
+            ReleaseCurrentMissionData();
             _missionBurning?.Dispose();
             _missionAudio?.Dispose();
             _editor?.Dispose();
@@ -479,18 +478,10 @@ public sealed partial class ClientHostGame : Game
         if (_startup is null) throw new InvalidOperationException("미션 진입에 시작 화면 없음");
         if (_missionRuntime is not null) throw new InvalidOperationException("기존 실제 Runtime 반납 전 미션 재시작");
         if (_surfaceGlobals.Storage.Borrowed()) throw new InvalidOperationException("장기 Surface 반납 전 일반 미션 초기화 금지");
-        using var script = new MissionScript(_startup.Configuration, mission);
-        // RU-1 현재 Menu 데모 getter용 실제 owner: 미션 스크립트의 demo 값을 같은 호스트에 보관한다.
-        // 근거: cpppj UberGump.cpp 226행의 missionRuntime_->gate.demo. DN 미션 Runtime은 gate를 아직 노출하지 않아 호스트가 보관한다.
-        // R4-7a 데모 진입은 cpppj UberGump.cpp 1716행의 StartDemo→BeginMission(이름, 1)과 같이 demo를 강제 지정한다.
-        {
-            string? demoText = script.Get("demo");
-            uint scripted = string.IsNullOrEmpty(demoText) ? 0u : unchecked((uint)Netstorm.Assets.ConfigNumbers.ParseLong(demoText));
-            _missionDemo = demo ?? scripted;
-        }
+        MissionScript script = CreateCurrentMissionData(mission, demo);
         HostAssetTables assets = AssetTables;
         RiftTypeTable types = assets.TypeTable;
-        MissionFortLoadResult fort = MissionFortLoad.Load(_startup, mission, types);
+        MissionFortLoadResult fort = MissionFortLoad.Load(_startup, script, types);
         MissionPlayers players = MissionPlayers.Load(key => script.Get(key), fort.Fort, types, 6500);
         // 독립 일반 월드의 fresh 설치에서만 정적 목록의 기존 배열을 초기화한다.
         _sidLists.PrepareGeneralWorld();

@@ -85,12 +85,20 @@ public static class MissionFortLoad
         ArgumentNullException.ThrowIfNull(startup);
         ArgumentException.ThrowIfNullOrEmpty(mission);
         using var script = new Netstorm.Client.Mission.MissionScript(startup.Configuration, mission);
-        if (!script.Loaded) throw new InvalidDataException("미션 스크립트가 없다: " + mission);
+        return Load(startup, script, sharedTypes);
+    }
+
+    /// <summary>현재 Game/Guide가 보유한 같은 대본으로 요새를 읽는다. 대본을 다시 등록하거나 호출 뒤 반납하지 않는다.</summary>
+    public static MissionFortLoadResult Load(HostStartupScene startup, Netstorm.Client.Mission.MissionScript script, RiftTypeTable? sharedTypes = null)
+    {
+        ArgumentNullException.ThrowIfNull(startup);
+        ArgumentNullException.ThrowIfNull(script);
+        if (!script.Loaded) throw new InvalidDataException("미션 스크립트가 없다: " + script.Name);
         string fortName = script.FortName();
         MissionFortSourceImage image = script.FortFileReader()(fortName);
         RiftTypeTable types = sharedTypes ?? LoadTypeTable(startup.Files);
         if (types.Edition != OriginalEdition.Patch1078) throw new ArgumentException("미션요새의10.78최초TYPE표필요", nameof(sharedTypes));
         FortTemplate fort = FortTemplate.Parse(image.Image, types);
-        return new MissionFortLoadResult(mission, fortName, image.FileName, script.MissionType(), fort) { SourceImage = image };
+        return new MissionFortLoadResult(script.Name, fortName, image.FileName, script.MissionType(), fort) { SourceImage = image };
     }
 }

@@ -35,6 +35,19 @@ public sealed class GuideMissionRuntime
     /// <param name="mode">초기 복귀 모드.</param><param name="token">새 수명 토큰.</param>
     internal GuideMissionRuntime(bool guided, uint demo, uint mode, uint token, string name)
     { Guided = guided; Gate.Demo = demo; Mode = mode; SaveToken = token; Init = new TutorialInitState(State, Gate) { Name = name }; }
+
+    /// <summary>같은 실제 대본의 형식을 판정해 초기 Runtime만 만든다. Init/Start/프레임 효과는 실행하지 않는다.</summary>
+    public static GuideMissionRuntime Create(MissionScript script, uint demo, uint mode, ref uint lastToken)
+    {
+        ArgumentNullException.ThrowIfNull(script);
+        if (!script.Loaded) throw new InvalidOperationException("미션 파일이 없다: " + script.Name);
+        string type = script.MissionType();
+        bool guided = string.Equals(type, "tutorial", StringComparison.OrdinalIgnoreCase);
+        if (!guided && !string.Equals(type, "battle", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("미구현 미션 형식: " + type);
+        if (lastToken == uint.MaxValue) throw new OverflowException("미션 수명 토큰 소진");
+        return new(guided, demo, mode, ++lastToken, script.Name);
+    }
 }
 
 /// <summary>Guide가 실제 호스트에 요청하는 화면과 지연 요청 수명 효과다.</summary>
@@ -124,12 +137,7 @@ public sealed class GuideMissionOwner
         if (_mission != null || Runtime != null) throw new InvalidOperationException("새 Guide 미션 생성 전에 기존 미션이 남아 있다");
         _mission = GuideMissionScriptLifetime.Create(_configuration, name, ref _globals.MissionMode, source);
         if (!_mission.Loaded) throw new InvalidOperationException("미션 파일이 없다: " + name);
-        string type = _mission.MissionType();
-        bool guided = string.Equals(type, "tutorial", StringComparison.OrdinalIgnoreCase);
-        if (!guided && !string.Equals(type, "battle", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("미구현 미션 형식: " + type);
-        if (_nextToken == uint.MaxValue) throw new OverflowException("미션 수명 토큰 소진");
-        Runtime = new GuideMissionRuntime(guided, demo, mode, ++_nextToken, name);
+        Runtime = GuideMissionRuntime.Create(_mission, demo, mode, ref _nextToken);
         Need(_hooks.Created)(Runtime);
     }
 

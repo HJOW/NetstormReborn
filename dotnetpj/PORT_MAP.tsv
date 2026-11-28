@@ -2032,3 +2032,5 @@ cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshot.
 cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshotDevices.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port
 cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/NativeFortMissionSave.cs	fd8173a4188950135acb4a30eab2a53598f837d6	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientStateResources.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	port
+cpppj/src/client/CampaignGuideRelease.cpp	Netstorm.Client/Mission/GuideMissionOwner.cs	3cea1b14a937109676b906df56dbac84187d91c8	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MissionData.cs	fd8173a4188950135acb4a30eab2a53598f837d6	port
