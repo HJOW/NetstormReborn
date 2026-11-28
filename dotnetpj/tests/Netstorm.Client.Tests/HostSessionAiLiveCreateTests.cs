@@ -9,7 +9,29 @@ namespace Netstorm.Client.Tests;
 // 미션 시작의 실제 AI 생성 live 결선과 brain 행 대조를 검사하는 클래스다. 2026-11-19 0.639에서 R4-5 미션 시작 CreateAiBrains live 연결용으로 추가했고 0.640에서 live 초기 갱신·시작 흐름 검사를 이었다.
 // 근거: cpppj src/client/RawCampaignSession.cpp 2807~2830행의 createHooks와 GameWorld.cpp 867~884행의 brain 행이다.
 public sealed class HostSessionAiLiveCreateTests
-{    /// <summary>thewarbegins 대본 조회 함수를 연다. 호출자가 닫는다.</summary>
+{
+    /// <summary>실제 AI 본체의 Guide 일반 반납은 현재 B0와 할당을 해제하고 State 증빙/원문 brain flag를 임의 변경하지 않는다.</summary>
+    [Fact]
+    public void GuideReleaseRemovesLiveBrainWithoutStateReturnPass()
+    {
+        var (startup, script) = OpenScript();
+        try
+        {
+            RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files); var definitions = MissionFortLoad.LoadTypeDefinitions(startup.Files);
+            var loaded = MissionFortLoad.Load(startup, "thewarbegins"); var players = MissionPlayers.Load(key => script.Get(key), loaded.Fort, table, 6500);
+            var session = new HostSession(new Kernel(), new GameRandom(), new CrtRandom());
+            session.PrepareAiSettings(players, key => script.Get(key)); session.StartPlayers(players, "Youpson");
+            var updated = new List<uint>(); session.CreateAiBrainsLive(players, table.Types, definitions, initialUpdate: (brain, _) => updated.Add(brain));
+            uint brain = session.AiBrains[2]; Assert.True(session.AiBrainMemory.Contains(brain)); Assert.Equal(new[] { brain }, updated);
+            session.RemoveCurrentGuideBrains();
+            Assert.Empty(session.AiBrains); Assert.False(session.AiBrainMemory.Contains(brain)); Assert.False(session.BrainReturnedForState(2));
+            Assert.Equal(0u, Get(session.PlayerRecords, 2 * 180 + 0xb0)); Assert.NotEqual(0u, Get(session.PlayerRecords, 2 * 180 + 0x50) & 0x20);
+            session.RemoveCurrentGuideBrains(); Assert.False(session.BrainReturnedForState(2));
+        }
+        finally { script.Dispose(); }
+    }
+
+    /// <summary>thewarbegins 대본 조회 함수를 연다. 호출자가 닫는다.</summary>
     /// <returns>시작 장면과 대본이다.</returns>
     private static (HostStartupScene Startup, Netstorm.Client.Mission.MissionScript Script) OpenScript()
     {

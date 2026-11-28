@@ -25,12 +25,16 @@ public sealed class GuideMissionScriptLifetimeTests
     }
 
     /// <summary>정상 반납 알림에서 스크립트 등록과 모드가 이미 반납됐고 빈 재반납은 무동작이다.</summary>
-    [Fact]
-    public void ReleasePublishesAfterDisposalAndIsIdempotent()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReleasePublishesAfterDisposalAndIsIdempotent(bool native)
     {
         ConfigInterface config = MakeConfig();
         var owner = new Owner();
-        owner.Mission = GuideMissionScriptLifetime.Create(config, "TEST", ref owner.Mode, _ => Encoding.Latin1.GetBytes("missionType=Tutorial\n"));
+        owner.Mission = native
+            ? GuideMissionScriptLifetime.CreateWithMode(config, "TEST", value => owner.Mode = value, _ => Encoding.Latin1.GetBytes("missionType=Tutorial\n"))
+            : GuideMissionScriptLifetime.Create(config, "TEST", ref owner.Mode, _ => Encoding.Latin1.GetBytes("missionType=Tutorial\n"));
         Assert.True(owner.Mode);
         Assert.Equal(1, config.GetInt("global.inMission"));
         int calls = 0;
@@ -42,41 +46,50 @@ public sealed class GuideMissionScriptLifetimeTests
             Assert.False(owner.Mode);
             Assert.Equal(0, config.GetInt("global.inMission"));
         };
-        GuideMissionScriptLifetime.Release(ref owner.Mission, ref owner.Mode, config);
-        GuideMissionScriptLifetime.Release(ref owner.Mission, ref owner.Mode, config);
+        // 두 원문 모드 접근 방식이 같은 슬롯/알림 순서를 지키는지 반복 반납으로 확인한다.
+        void Release() { if (native) GuideMissionScriptLifetime.ReleaseWithMode(ref owner.Mission, value => owner.Mode = value, config); else GuideMissionScriptLifetime.Release(ref owner.Mission, ref owner.Mode, config); }
+        Release(); Release();
         Assert.Equal(1, calls);
     }
 
     /// <summary>반납 알림 실패가 앞선 해제를 되돌리지 않고 다시 반납해도 추가 알림을 내지 않는다.</summary>
-    [Fact]
-    public void ReleaseNotificationFailureKeepsCompletedEffects()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReleaseNotificationFailureKeepsCompletedEffects(bool native)
     {
         ConfigInterface config = MakeConfig();
         var owner = new Owner();
-        owner.Mission = GuideMissionScriptLifetime.Create(config, "TEST", ref owner.Mode);
+        owner.Mission = native ? GuideMissionScriptLifetime.CreateWithMode(config, "TEST", value => owner.Mode = value) : GuideMissionScriptLifetime.Create(config, "TEST", ref owner.Mode);
         int calls = 0;
         config.OnChanged = () => { calls++; throw new InvalidOperationException("notification"); };
-        Assert.Throws<InvalidOperationException>(() => GuideMissionScriptLifetime.Release(ref owner.Mission, ref owner.Mode, config));
+        // 실제 Native setter도 알림 실패 뒤의 완료된 해제를 되돌리지 않는다.
+        void Release() { if (native) GuideMissionScriptLifetime.ReleaseWithMode(ref owner.Mission, value => owner.Mode = value, config); else GuideMissionScriptLifetime.Release(ref owner.Mission, ref owner.Mode, config); }
+        Assert.Throws<InvalidOperationException>(Release);
         Assert.Null(owner.Mission);
         Assert.Null(config.Registry.FindByName("mission"));
         Assert.False(owner.Mode);
         Assert.Equal(0, config.GetInt("global.inMission"));
-        GuideMissionScriptLifetime.Release(ref owner.Mission, ref owner.Mode, config);
+        Release();
         Assert.Equal(1, calls);
     }
 
     /// <summary>파일 읽기 실패는 생성 중 등록을 해제하고 모드를 건드리지 않는다. 생성 알림 실패도 지역 스크립트를 해제한다.</summary>
-    [Fact]
-    public void CreationFailureReleasesRegistrationAtBothBoundaries()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CreationFailureReleasesRegistrationAtBothBoundaries(bool native)
     {
         ConfigInterface config = MakeConfig();
         var owner = new Owner();
-        Assert.Throws<InvalidOperationException>(() => GuideMissionScriptLifetime.Create(config, "TEST", ref owner.Mode, _ => throw new InvalidOperationException("reader")));
+        // 생성 공장의 실제 Native 모드 접근도 읽기 실패와 공개 뒤 알림 실패를 각각 보존한다.
+        MissionScript Create(Func<string, byte[]?>? source = null) => native ? GuideMissionScriptLifetime.CreateWithMode(config, "TEST", value => owner.Mode = value, source) : GuideMissionScriptLifetime.Create(config, "TEST", ref owner.Mode, source);
+        Assert.Throws<InvalidOperationException>(() => Create(_ => throw new InvalidOperationException("reader")));
         Assert.Null(config.Registry.FindByName("mission"));
         Assert.False(owner.Mode);
         Assert.Equal(0, config.GetInt("global.inMission"));
         config.OnChanged = () => throw new InvalidOperationException("notification");
-        Assert.Throws<InvalidOperationException>(() => GuideMissionScriptLifetime.Create(config, "TEST", ref owner.Mode));
+        Assert.Throws<InvalidOperationException>(() => Create());
         Assert.Null(config.Registry.FindByName("mission"));
         Assert.True(owner.Mode);
         Assert.Equal(1, config.GetInt("global.inMission"));

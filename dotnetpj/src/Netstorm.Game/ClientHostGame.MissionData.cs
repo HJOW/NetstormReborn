@@ -6,38 +6,43 @@ namespace Netstorm.Client.Host;
 /// <summary>미션 자료의 공통 소유자와 원문 snapshot의 실제 Game 호출 입구다.</summary>
 public sealed partial class ClientHostGame
 {
-    /// <summary>현재 Config에 등록한 실제 대본이다. World 정리만으로 닫지 않는다.</summary>
-    private MissionScript? _missionScript;
-    /// <summary>이름·sequence·flags·demo를 함께 소유하는 현재 공통 미션 Runtime이다.</summary>
-    private GuideMissionRuntime? _missionGuide;
-    /// <summary>Game 수명에서 되감지 않는 Mission 저장 수명 토큰이다.</summary>
-    private uint _nextMissionSaveToken;
+    /// <summary>현재 Config/Guide/요청의 실제 소유 슬롯이다. World 정리만으로 닫지 않는다.</summary>
+    private readonly CampaignGuideMissionStorage _nativeGuide = new();
+    /// <summary>현재 Guide 전환도 사용할 실제 호스트 지연 큐다. Native 다섯 상태 블록과 구별한다.</summary>
+    private readonly ClientStateTransitionQueue _nativeTransitions = new();
+    /// <summary>다음 루프용 실제 전환 큐를 공개하며 조회로 소비하지 않는다.</summary>
+    public ClientStateTransitionQueue NativeTransitions => _nativeTransitions;
     /// <summary>현재 실제 대본을 읽는다. 조회로 미션을 만들거나 초기화하지 않는다.</summary>
-    public MissionScript? CurrentMissionScript => _missionScript;
+    public MissionScript? CurrentMissionScript => _nativeGuide.Script;
     /// <summary>저장과 향후 Init/Start/프레임 부모가 함께 쓸 현재 실제 필드다.</summary>
-    public GuideMissionRuntime? CurrentMissionGuide => _missionGuide;
+    public GuideMissionRuntime? CurrentMissionGuide => _nativeGuide.Runtime;
 
     /// <summary>기존 직접 진입의 대본을 보유하고 공통 Runtime 공장을 쓴다. 전체 Guide Begin/Init/State7은 별도 호출자에서 잇는다.</summary>
     private MissionScript CreateCurrentMissionData(string name, uint? demo)
     {
         var startup = _startup ?? throw new InvalidOperationException("현재 미션 자료의 실제 시작 설정 없음");
-        if (_missionScript is not null || _missionGuide is not null)
+        if (_nativeGuide.Script is not null || _nativeGuide.Runtime is not null)
             throw new InvalidOperationException("새 Mission 자료 생성 전 기존 대본/Runtime 반납 필요");
-        _missionScript = new MissionScript(startup.Configuration, name);
+        _nativeGuide.Script = GuideMissionScriptLifetime.CreateWithMode(startup.Configuration, name, value => _surfaceGlobals.Storage.Links.Mission = value);
         // 직접 진입의 기존 demo 선택을 같은 Runtime 필드에 보유한다. 원문 Init 연결 시 해당 소비 위치로 옮긴다.
-        string? configured = _missionScript.Get("demo");
+        string? configured = _nativeGuide.Script.Get("demo");
         uint scripted = string.IsNullOrEmpty(configured) ? 0u : unchecked((uint)Netstorm.Assets.ConfigNumbers.ParseLong(configured));
-        _missionGuide = GuideMissionRuntime.Create(_missionScript, demo ?? scripted, 0, ref _nextMissionSaveToken);
-        return _missionScript;
+        _nativeGuide.Runtime = GuideMissionRuntime.Create(_nativeGuide.Script, demo ?? scripted, 0, ref _nativeGuide.LastSaveToken);
+        return _nativeGuide.Script;
     }
 
     /// <summary>같은 현재 자료만 반납한다. World/Player/Kernel/HUD 반납을 대신 실행하지 않는다.</summary>
     private void ReleaseCurrentMissionData()
     {
-        _missionGuide = null;
-        MissionScript? script = _missionScript;
-        _missionScript = null;
-        script?.Dispose();
+        if (_startup is null && _nativeGuide.Script is null && _nativeGuide.Runtime is null && _nativeGuide.Request is null) return;
+        ReleaseNativeGuideMissionData();
+    }
+
+    /// <summary>공통 Guide 데이터/AI/Config 부모를 같은 실제 Client에 실행한다. 선택된 로딩 UI의 반납은 호출자가 앞에서 수행한다.</summary>
+    public void ReleaseNativeGuideMissionData()
+    {
+        var startup = _startup ?? throw new InvalidOperationException("Guide 반납의 실제 시작 설정 없음");
+        CampaignGuideRelease.Release(_surfaceGlobals, _nativeTransitions, startup.Configuration, _nativeGuide, _gameplay.ProductionRestrictions, _stateResources.Tutorial);
     }
 
     /// <summary>현재 장기 자료를 동기 저장 동안만 빌린다. 생성만으로 저장·난수·World 적재·파일 이관을 실행하지 않는다.</summary>
@@ -47,7 +52,7 @@ public sealed partial class ClientHostGame
         var editor = _editor ?? throw new InvalidOperationException("Native 저장의 실제 작업 파일 namespace 없음");
         return new(_surfaceGlobals, _stateResources.Templates,
             key => { int value = 0; startup.Configuration.ReadInt(key, ref value); return value; },
-            devices: new(_stateResources, _spGlobals, editor.Workspace.Files, NativeFortMissionSave.Make(() => _missionGuide)));
+            devices: new(_stateResources, _spGlobals, editor.Workspace.Files, NativeFortMissionSave.Make(() => _nativeGuide.Runtime)));
     }
 
     /// <summary>원문 Fort 저장 한 번에 새 동기 stream 수명을 사용한다.</summary>

@@ -37,9 +37,13 @@ public sealed class MissionStartGlobals
     /// <summary>현재 입력 getter 미연결 시 편집 모드다.</summary>
     public uint Editor { get; set; }
     /// <summary>회수 금지 설정의 원본 signed DWORD다.</summary>
-    public int DenySalvage { get; set; }
+    public int DenySalvage { get => SharedDenySalvage.Value; set => SharedDenySalvage.Value = value; }
     /// <summary>승천 금지 설정의 원본 signed DWORD다.</summary>
-    public int DenyAscend { get; set; }
+    public int DenyAscend { get => SharedDenyAscend.Value; set => SharedDenyAscend.Value = value; }
+    /// <summary>Start·메뉴·Tutorial 소멸이 빌릴 같은 signed DWORD다. 독립 호출만 자체 상자를 사용한다.</summary>
+    public IntBox SharedDenySalvage { get; init; } = new();
+    /// <summary>World 반납 뒤에도 유지되는 같은 승천 제한 DWORD다.</summary>
+    public IntBox SharedDenyAscend { get; init; } = new();
     /// <summary>실제 월드와 공유할 포획·간헐천 저장소다.</summary>
     public MissionStartAux Aux { get; init; } = new();
 }

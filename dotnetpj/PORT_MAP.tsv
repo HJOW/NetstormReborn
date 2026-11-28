@@ -2040,3 +2040,9 @@ cpppj/src/client/MissionNetwork.h	Netstorm.Net/MissionNetwork.cs	a76499e35e6792f
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.FortState.cs	68a9545e25b148e5d4910fe532c9ec4009be8702	session
 cpppj/src/client/NativeMainMenuState.cpp	Netstorm.Client/NativeMainMenuState.cs	499344b76b8c12164d6b92cc00c79255b8b1a3c7	session
 cpppj/src/client/NativeMainMenuState.h	Netstorm.Client/NativeMainMenuState.cs	499344b76b8c12164d6b92cc00c79255b8b1a3c7	session
+cpppj/src/client/State.cpp	Netstorm.Client/ClientStateTransitionQueue.cs	2bd2e80d703ad85bb3ca79a11642f8b5d179cb52	port
+cpppj/src/client/State.h	Netstorm.Client/ClientStateTransitionQueue.cs	2bd2e80d703ad85bb3ca79a11642f8b5d179cb52	port
+cpppj/src/client/DialogScript.h	Netstorm.Client/ClientStateTransitionQueue.cs	229a2c10297613ddd82e20eae907650a07216c27	port
+cpppj/src/client/CampaignGuideRelease.cpp	Netstorm.Client/Mission/CampaignGuideRelease.cs	3cea1b14a937109676b906df56dbac84187d91c8	port
+cpppj/src/client/CampaignGuideRelease.h	Netstorm.Client/Mission/CampaignGuideRelease.cs	3cea1b14a937109676b906df56dbac84187d91c8	port
+cpppj/src/client/CampaignGuideRelease.cpp	Netstorm.Game/ClientHostGame.MissionData.cs	3cea1b14a937109676b906df56dbac84187d91c8	session

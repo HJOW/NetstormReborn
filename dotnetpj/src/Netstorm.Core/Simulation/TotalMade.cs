@@ -95,7 +95,14 @@ public sealed class TotalMade
     /// 004c23c0: 0이 아니면 앞 255칸을 0(허용)으로, 0이면 1(금지)로 채운다. 허용 값은 금지 DWORD 로 뒤집어 저장한다.
     /// </summary>
     /// <param name="allowed">0이 아니면 모두 허용.</param>
-    public void AllowAll(int allowed) => Array.Fill(Restrictions, allowed == 0 ? 1U : 0U, 0, InitializedEntries);
+    public void AllowAll(int allowed) => SetAllowAll(Restrictions, allowed);
+
+    /// <summary>원문 SetTotalMadeAllowAll처럼 현재255DWORD만 쓰고 마지막 미초기화 칸을 보존한다.</summary>
+    public static void SetAllowAll(Span<uint> restrictions, int allowed)
+    {
+        if (restrictions.Length < InitializedEntries) throw new ArgumentException("Totalmade 허용 표 초기화 크기", nameof(restrictions));
+        restrictions[..InitializedEntries].Fill(allowed == 0 ? 1u : 0u);
+    }
 
     /// <summary>
     /// 004c23e0: 타입 유효성 검사 없이 물리 표의 해당 칸에 금지 값을 쓴다. 호스트 저장소 밖 쓰기는 원본의 무검사 접근 대신 거부한다.

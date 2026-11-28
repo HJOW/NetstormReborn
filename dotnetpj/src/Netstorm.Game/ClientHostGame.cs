@@ -221,7 +221,7 @@ public sealed partial class ClientHostGame : Game
             owner.BindNativeRootFirstDevices(
                 _spGlobals,
                 _gameRandom,
-                () => (_missionGuide?.Gate.Demo ?? 0) != 0,
+                () => (CurrentMissionGuide?.Gate.Demo ?? 0) != 0,
                 RefreshNativeStormPower,
                 (x, y, type) =>
                 {

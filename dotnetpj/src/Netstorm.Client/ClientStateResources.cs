@@ -14,6 +14,8 @@ public sealed class ClientStateResources
     public CampaignTemplateStorage Templates { get; } = new();
     /// <summary>기존 Edit 선택과 Native State가 같은 현재/pending Fort 이름과 FileSpec을 장기 소유한다.</summary>
     public ClientFortGlobals FortNames { get; } = new();
+    /// <summary>Guide Init/단계/소멸이 공유하며 World보다 오래 보관하는 실제005ca8e0 미션 번호다.</summary>
+    public TutorialMissionReleaseGlobals Tutorial { get; } = new();
     /// <summary>Client의 현재 readOnlyForts DWORD다. State·Session 교체로 초기화하지 않으며 후속 파일 저장 관문도 이 같은 상자를 빌려야 한다.</summary>
     public UIntBox ReadOnlyForts { get; } = new();
     /// <summary>원본 CRT를 한 번 적용한 같은 Client의6160바이트 Badges 장부다. Session마다 만들거나 초기화하지 않는다.</summary>

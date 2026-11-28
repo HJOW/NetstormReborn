@@ -97,6 +97,11 @@ public sealed class GuideFortRequestHooks
 /// <summary>원본 004b51e0 요새 요청과 로컬 Zone 패킷을 작성한다.</summary>
 public static class MissionFortRequest
 {
+    /// <summary>같은 Guide의 두 지연 로드 명령만 취소하고 현재 요청을 반납한다. 다른 배송이 빌린 Zone 이미지는 변경하지 않는다.</summary>
+    public static void ReleaseLoad(ClientStateTransitionQueue pending, ref MissionFortLoadRequest? request)
+    {
+        ArgumentNullException.ThrowIfNull(pending); pending.Cancel("LoadMissionFort"); pending.Cancel("LoadMissionWorld"); request = null;
+    }
     private static T Need<T>(T? value) where T : Delegate => value ?? throw new InvalidOperationException("Fort 요청 실제 효과 누락");
     private static void Put(byte[] buffer, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(buffer.AsSpan(offset, 4), value);
 

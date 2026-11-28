@@ -13,6 +13,10 @@ public sealed partial class ClientGameplayGlobals
 
     /// <summary>현재 서버와 boss를 같은 주소에서 읽고 쓰는 소유자다.</summary>
     public RawAuthorityState Authority { get; } = new();
+    /// <summary>00595078의 최초 BSS0 회수 제한 signed DWORD다. World 반납으로 초기화하지 않는다.</summary>
+    public IntBox DenySalvageBox { get; } = new();
+    /// <summary>0059507c의 최초 BSS0 승천 제한 signed DWORD다. Start/메뉴/Guide 소멸이 공유한다.</summary>
+    public IntBox DenyAscendBox { get; } = new();
 
     /// <summary>선택·강조·P/R 입력과 State 목록 정리가 공유하는 장기 실제 전역이다.</summary>
     public ClientUserSelectionGlobals Selection { get; } = new();

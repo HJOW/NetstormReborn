@@ -24,6 +24,12 @@ public sealed partial class HostSession
     /// <summary>AI 생성과 해제 및 반납이 공유하는 세션 참여 모듈이다. 0.641에서 작업별 참여 모듈의 수명을 하나로 모았다.</summary>
     private readonly PlayerParticipation _aiParticipation;
 
+    /// <summary>Guide의 일반 AI 소멸을 현재 Player에 실행한다. State reset/반납 증빙을 미리 만들지 않는다.</summary>
+    public void RemoveCurrentGuideBrains()
+    {
+        EnsureRuntimeCanRelease(); _aiParticipation.RemoveAllBrains(); AiBrains.Clear();
+    }
+
     /// <summary>각 AI에 할당을 수행한 생성기를 보관한다. 0.641에서 할당한 쪽에 해제도 맡기도록 추가했다.</summary>
     private readonly Dictionary<uint, RawAiBrainConstructor> _aiConstructors = [];
 

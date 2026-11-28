@@ -27,6 +27,14 @@ public static class RawTutorialMissionRelease
         ArgumentNullException.ThrowIfNull(gate);
         ArgumentNullException.ThrowIfNull(globals);
         ArgumentNullException.ThrowIfNull(players);
+        ReleaseUsingCurrentBrains(start, gate, globals, setAllowAll, players.RemoveAllBrains, releaseBaseMission);
+    }
+
+    /// <summary>현재 실제 Client/Session의 AI 반납을 선택 위치에서 호출한다. World 없는 원문 분기도 같은 여섯 직접 쓰기를 공유한다.</summary>
+    public static void ReleaseUsingCurrentBrains(MissionStartGlobals start, MissionFrameGateState gate, TutorialMissionReleaseGlobals globals,
+        Action<uint>? setAllowAll, Action? removeAllBrains, Action? releaseBaseMission)
+    {
+        ArgumentNullException.ThrowIfNull(start); ArgumentNullException.ThrowIfNull(gate); ArgumentNullException.ThrowIfNull(globals);
         try
         {
             (setAllowAll ?? throw new InvalidOperationException("튜토리얼 반납의 실제 허용 표 미연결"))(1);
@@ -36,7 +44,7 @@ public static class RawTutorialMissionRelease
             gate.TutorialNumber = 0;
             gate.Stage = 0;
             gate.StageDirty = 0;
-            players.RemoveAllBrains();
+            (removeAllBrains ?? throw new InvalidOperationException("튜토리얼 반납의 실제 현재 AI 소유자 미연결"))();
         }
         finally
         {
