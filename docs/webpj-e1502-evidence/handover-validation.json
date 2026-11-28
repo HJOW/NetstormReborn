@@ -1,0 +1,26 @@
+{
+  "protectedUnchanged": true,
+  "agentsSha256": "73c112aff596a6f538693c69cd91d507a3f49fadfe953329657c430a998d17da",
+  "overviewSha256": "9aab95f3a4370d8c6c06da74727b533c5a288d2ed705801d7aab1efeb95c1dfc",
+  "markdownFilesChecked": [
+    "LEFT_JOBS.webpj.md",
+    "README.md",
+    "README.en.md",
+    "docs/webpj-supported-autoplay-pause-20261129.md",
+    "docs/webpj-ally-ai-economy-strategies-20261129.md",
+    "docs/webpj-ally-ai-conditions-20261129.md"
+  ],
+  "missingLocalLinks": [],
+  "interruptedNode26": {
+    "log": "webpj/extracted/webpj-e1499-node26-boosted-final.log",
+    "completed": false,
+    "passLinesBeforeStop": 4430,
+    "failLinesBeforeStop": 0,
+    "inputFiles": 2280,
+    "inputChangedBeforeStop": 0
+  },
+  "bundleBytes": 5866967,
+  "bundleSha256": "3cb6137503d6607ba918373351e8b2c1caeb24d58b85b6fcb4442d198b8690b3",
+  "campaign1_3": "skipped_by_user_after_unwon_limit",
+  "campaign1_4": "skipped_by_user_after_unwon_limit"
+}

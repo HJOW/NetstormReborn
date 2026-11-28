@@ -60,6 +60,6 @@ node tools/ally-ai-campaign-flow.cjs fragilefortune 60000 120 lean-guard
 
 증빙: [1-3 JSON](webpj-e1498-evidence/campaign1-3.json)·[화면](webpj-e1498-evidence/campaign1-3.png), [1-4 JSON](webpj-e1498-evidence/campaign1-4.json)·[화면](webpj-e1498-evidence/campaign1-4.png). 전체 로그는 Git 제외 `webpj/extracted/webpj-e1498-lean-campaign1-{3,4}.log`, 덤프는 `ally-flow-*-lean-guard-terminal.tsv`다. 실행 환경/최종 출력 방식은 E1496과 같고 제품 소스/번들 변경은 없다.
 
-사용자 선택대로 원래 행동 간격/성공 배치 반복 설정을 바꾼 후속 두 관찰을 진행한다([E1499 조건](webpj-ally-ai-economy-strategies-20261129.md)). 주기4번째 완료이므로 Node26 전체 회귀도 실행 중이다. 아직 전체 통과로 세지 않는다.
+이후 사용자 지시로 아군 시작SP/가속·적 감속 지원 조건을 적용했지만 두 미션은 다시 상한 미승리였다. 사용자는 추가 테스트를 건너뛰고 목표 일시정지를 요청했다. 정기 Node26 전체도 중단했으며 전수 통과로 세지 않는다([E1502 결과/인계](webpj-supported-autoplay-pause-20261129.md)).
 
 원래 Kernel·Renderer·Screen 프레임은 모두 실행한다. 실제 Next Mission 안내가 있어야 승리→신규 저장→새로고침→다음 미션 해제 검사를 수행하며, 패배/상한/오류는 성공으로 표시하지 않는다.
