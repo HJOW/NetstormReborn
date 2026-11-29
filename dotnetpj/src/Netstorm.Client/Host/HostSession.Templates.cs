@@ -51,7 +51,9 @@ public sealed partial class HostSession
         if (_playerRecordsReleased) throw new InvalidOperationException("반납된Session의Template State소비");
         if (_templateState is not null) return _templateState;
         var state = new RawPlayerTemplateState(Pool.Edition, Templates.Headers, Templates.SelectState, Templates.Name,
-            () => _worldLoadingDepth, value => _worldLoadingDepth = value, () => _fortState?.Mission ?? false,
+            () => _worldLoadingDepth, value => _worldLoadingDepth = value,
+            // 실제 장기 Client의 미션 관문을 매 Notify에서 재조회한다. 독립 조합만 기존 적재 상태를 빌린다.
+            () => _surfaceStorage?.Links.Mission ?? _fortState?.Mission ?? false,
             assertion => throw new InvalidOperationException("실제Player Template State진단:" + assertion),
             _ => throw new InvalidOperationException("10.78 Template State의예상하지않은CD깊이효과"));
         state.BindInitialization(new()

@@ -2106,3 +2106,5 @@ cpppj/src/o/RawSubscriberIdGenerate.cpp	Netstorm.Core/Original/RawSubscriberIdGe
 cpppj/src/o/RawSubscriberIdGenerate.h	Netstorm.Core/Original/RawSubscriberIdGenerate.cs	f84da836b5a34a09f4a7270f018b36676bb2202c	L1
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Client/ClientFortSubscriberRegistration.cs	f84da836b5a34a09f4a7270f018b36676bb2202c	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorFile.cs	f84da836b5a34a09f4a7270f018b36676bb2202c	session
+cpppj/src/client/RawCampaignNewFort.inc	Netstorm.Client/Host/HostSession.NewFort.cs	5041d05ba021749bf876ebb402a5979160cb1973	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.NewFort.cs	5041d05ba021749bf876ebb402a5979160cb1973	session
