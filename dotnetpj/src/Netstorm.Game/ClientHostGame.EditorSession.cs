@@ -1,0 +1,80 @@
+using Netstorm.Core.Original;
+
+// 실제 Fort prefix가 준비한 Player/Core와 장기 장치를 같은 Editor Session/Runtime에 인계한다.
+namespace Netstorm.Client.Host;
+
+/// <summary>파일/checkpoint가 사용할 실제 기존 Editor Session의 무초기화 조립과 Game 소유권 공개다.</summary>
+public sealed partial class ClientHostGame
+{
+    /// <summary>같은 실제 prefix 뒤 단일 Session을 조립한다. 파일/World/후반 UI/최종 loaded는 실행하지 않는다. Game이 반환 Session과 Runtime의 수명을 소유한다.</summary>
+    public HostSession PrepareNativeExistingEditorSession()
+    {
+        if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 Editor 실제 표시/연소 장치는 Windows 전용이다");
+        var storage = _surfaceGlobals.Storage;
+        if (_missionSession is not null || _missionRuntime is not null || _gameplay.Borrowed() || storage.Borrowed())
+            throw new InvalidOperationException("Editor Session의 이전 실제 Runtime 반납 필요");
+        if (!storage.UsesNativeTransmissionDevices() || !storage.OwnerMode.Fort || storage.OwnerMode.Battle || storage.OwnerMode.Challenge
+            || storage.Links.Battle || storage.Links.Mission || !_gameplay.Player.FortMode || _gameplay.Player.PlayerKnown == 0
+            || _gameplay.Player.BattleOwner != 1 || _gameplay.Player.TemplateOwner != 1)
+            throw new InvalidOperationException("Editor Session의 실제 공통 Fort prefix 필요");
+        // CPP adoptPreparedWorld가 요구하는 실제 Player1의 Core10BYTE 별칭을 확인하며 선택/초기화를 다시 실행하지 않는다.
+        var players = _gameplay.PlayerRecords.Records;
+        if (players.Length != 9 * 180 || !_gameplay.CoreData.Players.Equals(players)
+            || !_gameplay.CoreData.Current.Equals(players.Slice(180 + 0x6c, 10)))
+            throw new InvalidOperationException("Editor Session의 같은 준비 Player/Core 별칭 필요");
+        var startup = _startup ?? throw new InvalidOperationException("Editor Session 실제 시작 자료 없음");
+        var menu = _mainMenu ?? throw new InvalidOperationException("Editor Session 실제 UI 없음");
+        var audio = _missionAudio ?? throw new InvalidOperationException("Editor Session 실제 장기 음향 없음");
+        HostAssetTables assets = AssetTables;
+        RawSurfaceStorage.Use? pendingSurface = storage.AcquirePrepared();
+        HostSession? session = null; HostMissionRuntime? runtime = null; HostMissionBurning? burning = null;
+        try
+        {
+            session = new HostSession(_kernel, _gameRandom, _crtRandom, sharedSp: _spGlobals.Store, sharedCrtBox: _spCrtBox,
+                sharedGameplay: _gameplay, sharedLists: _sidLists, pool: storage.Pool, sharedLocal: _localState, sharedConnections: _connections,
+                sharedPlayerRecords: _gameplay.PlayerRecords, adoptInitializedPlayers: true, sharedProcessTime: _clientClock.GameTime,
+                sharedPlayerProcesses: _surfaceGlobals.Processes, sharedTemplates: _stateResources.Templates,
+                sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals);
+            // 원문 ExistingEditor 생성 모드만 준비한다. prefix의 Player/World DWORD와 다섯 직렬화 전역은 덮지 않는다.
+            _surfaceGlobals.IslandModes.ChaffMode = true; _surfaceGlobals.IslandModes.Special = true; _surfaceGlobals.IslandModes.Fort = true;
+            session.PriestState.Regen.ModeBlocked = true;
+            session.BuildTerrainPopDevices(storage.Types, assets.Shapes, storage.FactoryExecutor(), storage.Hash, storage.Spots);
+            storage.BuildingSpaceState.IslandType = session.TerrainGlobals.IslandType;
+            session.BuildFortObjectDevices(storage.Types, assets.Frames, storage.FactoryExecutor(), storage.BuildingExecutor());
+            session.BuildIslandPostPopDevices(storage.Types, assets.Frames); session.BuildWorldGraphDevices(storage.Types);
+            session.WireTerrainPostPopGraph(); session.BuildPriestWorldDevices(audio.BindPriest(session));
+            burning = new(session, startup, _driver.Screen, storage.Types, assets.Definitions, assets.Shapes, assets.ShapeImage, audio);
+            var tree = menu.Tree;
+            session.BuildProductionWorldDevices(new()
+            {
+                ConfigInt = key => startup.Configuration.GetInt(key),
+                Gump = id => id < tree.Create.Entries.Length ? tree.Create.Entries[id] : throw new ArgumentOutOfRangeException(nameof(id), "Editor 생산 Gump 실제 등록ID 범위"),
+                Handle = (token, code, first, second) => (tree.EventHooks.Handle ?? throw new InvalidOperationException("Editor 생산 실제 Gump 가상 처리 없음"))(token, code, first, second),
+                Command = (code, first, second) => _driver.Input.PushCommand(code, unchecked((int)first), unchecked((int)second)),
+                Log = (kind, text) => WriteNativeDiagnosticLog(unchecked((int)kind), text), CancelCursor = session.CancelCursor,
+            });
+            HostRootFactorySet factories = EnsureRootFactories(storage);
+            session.TerrainDiagnostics.Context = reason => WriteNativeDiagnosticLog(0x1d, $"Editor 지형 context 진단:{reason}");
+            session.TerrainDiagnostics.Stamp = reason => WriteNativeDiagnosticLog(0x1d, $"Editor 지형 stamp 진단:{reason}");
+            session.BuildTerrainBinding(storage.Types, session.TerrainDiagnostics, new()
+            {
+                SetResidenceOwner = session.SetFortObjectOwner,
+                Assertion = reason => WriteNativeDiagnosticLog(0x1d, $"Editor 섬 진단:{reason}"),
+            });
+            session.BuildFarmPlacementDevices(storage.Types, assets.Definitions, assets.Shapes);
+            session.BuildRegionOwnershipDevices(storage.Types, () =>
+            {
+                int mode = 1; startup.Configuration.ReadInt("theammode", ref mode); return unchecked((uint)mode);
+            });
+            runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);
+            pendingSurface = null;
+            _missionRuntime = runtime; _missionSession = session; _missionBurning = burning;
+            return session;
+        }
+        catch
+        {
+            // 이번 조립의 실제 Host 자식을 장치/외곽 대여보다 먼저 반납하며 prefix의 앞선 값은 되돌리지 않는다.
+            session?.ReleasePlayerRecordViews(); burning?.Dispose(); runtime?.Dispose(); pendingSurface?.Dispose(); throw;
+        }
+    }
+}
