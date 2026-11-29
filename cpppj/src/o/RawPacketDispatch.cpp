@@ -15,6 +15,11 @@ bool PacketPlayerActive(std::span<const std::uint8_t> fallback,const std::functi
 namespace {
 // 단일 패킷 헤더의 선언 길이 WORD다. caller가 최소 4바이트를 확인한 뒤 읽는다.
 std::uint16_t Length(std::span<const std::uint8_t> packet) { return static_cast<std::uint16_t>(packet[2]|(static_cast<std::uint16_t>(packet[3])<<8)); }
+// NULL 직접 호출도 역참조 없이 별도 누계로 남기며 실제 F 호출은 이 함수 밖에 유지한다.
+void RecordReceiverEntry(const PacketDispatchHooks& hooks,std::uint32_t type,PacketConnection* connection,std::uint32_t nativeEntry) noexcept {
+    if(connection&&connection->execution.ledger)connection->execution.Record(PacketExecutionStage::Dispatched,type,nativeEntry);
+    else if(hooks.execution)hooks.execution->UnboundDispatch(type,nativeEntry);
+}
 }
 RawPacketDispatch::RawPacketDispatch(OriginalEdition edition,PacketDispatchHooks hooks,std::shared_ptr<PacketRegistrationTable> registrations)
     :registrations_(registrations ? std::move(registrations):std::make_shared<PacketRegistrationTable>(edition)),lastType_(edition==OriginalEdition::Patch1078 ? 137U : 126U),hooks_(std::move(hooks)) {
@@ -47,7 +52,7 @@ std::shared_ptr<const CanonicalPacketReceiver> RawPacketDispatch::SnapshotReceiv
 }
 void RawPacketDispatch::InvokeDirect(std::uint32_t type,std::uint32_t sender,PacketConnection* connection,std::span<const std::uint8_t> packet) const {
     CheckType(type);const auto& entry=registrations_->entries_[type];if (!entry.receive && !entry.directReceive) return;const auto pin=entry.Pin();const auto direct=entry.directReceive;
-    if (direct) { direct(sender,connection,packet);return; }const auto receive=entry.receive;if (!connection) throw std::invalid_argument("NULL 연결을 지원하지 않는 일반 수신기 직접 호출");if (receive) receive(sender,*connection,packet);
+    if (direct) { RecordReceiverEntry(hooks_,type,connection,entry.canonicalReceive?entry.canonicalReceive->nativeEntry:0);direct(sender,connection,packet);return; }const auto receive=entry.receive;if (!connection) throw std::invalid_argument("NULL 연결을 지원하지 않는 일반 수신기 직접 호출");if (receive) { RecordReceiverEntry(hooks_,type,connection,entry.canonicalReceive?entry.canonicalReceive->nativeEntry:0);receive(sender,*connection,packet); }
 }
 void RawPacketDispatch::Observe(std::uint32_t type,decltype(PacketRegistration::observer) observer) { CheckType(type);registrations_->Touch(type);registrations_->entries_[type].observer=std::move(observer);registrations_->entries_[type].packetObserver={}; }
 // 두 호스트 표현은 같은 원문 슬롯이므로 새 등록이 이전 장치를 완전히 교체한다.
@@ -83,9 +88,10 @@ bool RawPacketDispatch::Dispatch(PacketConnection& connection,std::span<const st
 // 지연 없는 내부/Editor는 기존 깊이/함수 사본을 사용하고 실제 소켓 큐는 고정F만 저장한다.
 std::int32_t RawPacketDispatch::DeliverReceiver(std::uint32_t type,PacketConnection& connection,std::span<const std::uint8_t> packet,std::int32_t delay) const {
     const auto& entry=Registration(type);if (!entry.receive && !entry.directReceive) return 0;
-    if (const auto queue=connection.delayQueue) return queue->Enqueue(connection,SnapshotReceiver(type),*this,packet,delay);
+    if (const auto queue=connection.delayQueue) return queue->Enqueue(connection,SnapshotReceiver(type),*this,packet,delay,type);
     if (connection.delayed) throw std::logic_error("지연 표시가 있는 연결의 실제 FIFO 미연결");
     const auto pin=entry.Pin();const auto receive=entry.receive;if (!receive) return 0;++connection.depth;
+    RecordReceiverEntry(hooks_,type,&connection,entry.canonicalReceive?entry.canonicalReceive->nativeEntry:0); // 이미 선택한 즉시F 진입만 세며 Canonical::Invoke에 중복 계수를 넣지 않는다.
     try { receive(connection.sender,connection,packet); }catch (...) { --connection.depth;throw; }--connection.depth;return 0;
 }
 void RegisterConstructionData(RawPacketDispatch& dispatch,RawConstructionData& data) {

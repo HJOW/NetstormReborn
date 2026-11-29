@@ -1,5 +1,6 @@
 // WB ModManager의 동기 네이티브 대응이다. 입력 실행은 AfterFrame 안에서 하지 않는다.
 #include "client/ModSessionRunner.h"
+#include "o/PacketExecutionLedger.h" // guest 호출 직전의 실제 시도만 고정 메모리에 기록한다.
 #include "client/ModInputBoundary.h"
 #include "platform/ModContract.h"
 #include "platform/ErrorLog.h"
@@ -98,6 +99,7 @@ struct ModSessionRunner::State {
         if (std::string_view(name) == "sessionStart" || std::string_view(name) == "sessionEnd") event.Set("mission", snapshot["state"]["mission"]);
         // 사건별 추가 값도 내부 Raw 참조 없이 복사한다.
         for (const auto& [key, value] : extra.Members()) event.Set(key, value);
+        if(std::string_view(name)=="sessionStart"&&host.execution)host.execution->GuestStart(); // 종료/오류가 나도 실제 dispatch 진입은 남는다.
         const auto result = item.runtime->Dispatch(event, snapshot);
         Output(index, result, ending);
     }
@@ -143,7 +145,7 @@ void ModSessionRunner::AfterFrame() {
         for (const auto& package : packages) {
             State::Item item; item.id = package.package["manifest"]["id"].AsString(); item.package = package.normalized;
             state.items.push_back(std::move(item)); const auto index = state.items.size() - 1;
-            try { state.items[index].runtime = api::CreateValidatedModRuntime(package, seed, sources); const auto result = state.items[index].runtime->Register(); state.Output(index, result); }
+            try { if(state.host.execution)state.host.execution->GuestCreate();state.items[index].runtime = api::CreateValidatedModRuntime(package, seed, sources);if(state.host.execution)state.host.execution->GuestRegister();const auto result = state.items[index].runtime->Register(); state.Output(index, result); } // 생성/등록 시도는 각각 실제 경계 직전에 기록한다.
             catch (const std::exception& error) { state.Fault(state.items[index], error.what()); }
         }
         // 같은 경계의 시작 사건은 모든 모드에 같은 값 사본을 보낸다.

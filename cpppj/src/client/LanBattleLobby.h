@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+namespace netstorm::o { class PacketExecutionLedger; } // Client 수명의 진입 계수만 빌리며 연결표를 공유하지 않는다.
+
 namespace netstorm::client { // 대기실 제어 연결은 Native 게임 Player/Ready/서버 권한을 쓰지 않는다.
 namespace modding { struct ModLanSnapshot; } // 불변 원문 사본의 장기 owner만 인계한다.
 class LanBattleRoutes; // MOD 없이도 현재 명단의 광고 포트를 다음 World에 보존한다.
@@ -31,7 +33,7 @@ struct LanLobbyBattle {
 // 별도 로컬 대기실 포트/등록표를 소유하고 기존 LocalTcpTransport의 실제 TCP 프레임·수명을 재사용한다.
 class LanBattleLobby final {
 public:
-    LanBattleLobby(std::span<const std::uint8_t> players,std::shared_ptr<void> lifetime,std::function<double()> wallSeconds,std::shared_ptr<const modding::ModLanSnapshot> mods={}); // 현재 Player9/owner와 선택 불변 MOD 구성을 빌린다. 생성은 소켓을 열지 않는다.
+    LanBattleLobby(std::span<const std::uint8_t> players,std::shared_ptr<void> lifetime,std::function<double()> wallSeconds,std::shared_ptr<const modding::ModLanSnapshot> mods={},std::shared_ptr<o::PacketExecutionLedger> execution={}); // 현재 Player9/owner와 불변 MOD 구성/선택 진단을 빌린다. 생성은 소켓을 열지 않는다.
     ~LanBattleLobby(); // 자기 대기실 socket/등록표만 닫으며 실제 게임의 연결표/Player를 반납하지 않는다.
     LanBattleLobby(const LanBattleLobby&)=delete; // 같은 socket/등록 callback을 복제하지 않는다.
     LanBattleLobby& operator=(const LanBattleLobby&)=delete; // 살아 있는 소유권의 대입을 금지한다.

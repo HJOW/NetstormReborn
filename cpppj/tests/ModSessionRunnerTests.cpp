@@ -1,6 +1,7 @@
 // 동일 정규화 사본/원래 FIFO로 모드 사건 phase·미션 수명·시계 보유와 다음 설정을 검사한다.
 #include "TestSupport.h"
 #include "client/ModSessionRunner.h"
+#include "o/PacketExecutionLedger.h" // guest 생성/등록/시작의 실제 경계를 확인한다.
 #include "client/ModGameClock.h"
 #include "client/ModInputBoundary.h"
 #include "platform/ModPackage.h"
@@ -73,6 +74,28 @@ struct HostProbe {
 };
 // staged 출력의 정규화된 첫 키다.
 std::string Key(const Json& output) { return output["commands"].Items().front()["args"]["key"].AsString(); }
+}
+
+// 실제 빈 미션/활성 미션/반납의 차이가 guest 생성·등록·시작 누계에 남는다.
+TEST_CASE(PacketExecution_ModRunnerGuestEntriesSurviveEndAndDispose) {
+    HostProbe host;const auto ledger=std::make_shared<netstorm::o::PacketExecutionLedger>();auto options=host.Host();options.execution=ledger;
+    ModSessionRunner runner(std::move(options));runner.SetNextPackages({},Sources());runner.AfterFrame();CHECK(ledger->Read().guestCreateEntered==0&&ledger->Read().guestRegisterEntered==0&&ledger->Read().guestStartEntered==0);
+    runner.SetNextPackages({Package("ledger.mod","export default ns => {};")},Sources());host.Session("session-2");runner.AfterFrame();CHECK(runner.ActiveCount()==1&&ledger->Read().guestCreateEntered==1&&ledger->Read().guestRegisterEntered==1&&ledger->Read().guestStartEntered==1);
+    runner.End("leave");runner.Dispose();CHECK(runner.ActiveCount()==0&&ledger->Read().guestCreateEntered==1&&ledger->Read().guestRegisterEntered==1&&ledger->Read().guestStartEntered==1);
+}
+
+// 등록/시작 직후 오류로 active0이 돼도 이미 진입한 guest를 부재로 오인하지 않는다.
+TEST_CASE(PacketExecution_ModRunnerFaultedRegistrationAndStartRemainVisible) {
+    HostProbe host;const auto ledger=std::make_shared<netstorm::o::PacketExecutionLedger>();auto options=host.Host();options.execution=ledger;ModSessionRunner runner(std::move(options));
+    runner.SetNextPackages({Package("register.mod","export default ns => { throw new Error('registration'); };")},Sources());runner.AfterFrame();CHECK(runner.ActiveCount()==0&&ledger->Read().guestCreateEntered==1&&ledger->Read().guestRegisterEntered==1&&ledger->Read().guestStartEntered==0);
+    runner.SetNextPackages({Package("start.mod","export default ns => { ns.on('sessionStart',()=>{ throw new Error('start'); }); };")},Sources());host.Session("session-2");runner.AfterFrame();CHECK(runner.ActiveCount()==0&&ledger->Read().guestCreateEntered==2&&ledger->Read().guestRegisterEntered==2&&ledger->Read().guestStartEntered==1);
+    runner.Dispose();CHECK(host.faults.size()==2&&ledger->Read().guestCreateEntered==2&&ledger->Read().guestRegisterEntered==2&&ledger->Read().guestStartEntered==1);
+}
+
+// 강제 꺼짐에서는 유효한 설치가 있어도 guest runtime 생성 자체에 진입하지 않는다.
+TEST_CASE(PacketExecution_ModRunnerForcedOffCannotEnterGuestRuntime) {
+    HostProbe host;const auto ledger=std::make_shared<netstorm::o::PacketExecutionLedger>();auto options=host.Host();options.execution=ledger;ModSessionRunner runner(std::move(options),true);
+    runner.SetNextPackages({Package("off.mod","export default ns => {};")},Sources());runner.AfterFrame();runner.Dispose();CHECK(ledger->Read().guestCreateEntered==0&&ledger->Read().guestRegisterEntered==0&&ledger->Read().guestStartEntered==0);
 }
 
 // 시작/결과/tick은 직접 입력을 실행하지 않고 다음 원래 입력 단계에만 전달한다.

@@ -1,0 +1,1144 @@
+{
+  "unit": 1424,
+  "productBuild": 1424,
+  "host": "HJOW-Athlon",
+  "decompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "gameplaySemanticsChanged": false,
+  "exeSha256": "483cf75857424405a5572fc0258f9ea641f5e4509d962d2b7c61eaf13ac42d9f",
+  "buildAttempts": [
+    {
+      "attempt": 1,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "passed": true
+    },
+    {
+      "attempt": 3,
+      "passed": true
+    }
+  ],
+  "focusedFirst": {
+    "total": 79,
+    "failedChecks": 2,
+    "scope": "새 fixture의 잘못된 미션 식별자"
+  },
+  "focusedSecondRunner": {
+    "total": 17,
+    "failedChecks": 1,
+    "scope": "새 fixture의 잘못된 종료 사유"
+  },
+  "focusedFinal": {
+    "ledgerAndNative": 19,
+    "admission": 23,
+    "lobby": 10,
+    "runner": 17,
+    "mcp": 10,
+    "total": 79,
+    "failedChecks": 0
+  },
+  "fixtureCorrections": [
+    "미션 식별자를 session-2로 교정",
+    "종료 사유를 leave로 교정"
+  ],
+  "independentReview": {
+    "tcpAndGuestScopePassed": true,
+    "allTransportReceiverAbsenceClaim": false,
+    "scopeClarification": "per rejected TCP generation; unbound only supplied dispatch paths; no UDP/internal global absence claim"
+  },
+  "actual": {
+    "mod-live": {
+      "result": {
+        "passed": true,
+        "exe": "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+        "exeSha256": "483cf75857424405a5572fc0258f9ea641f5e4509d962d2b7c61eaf13ac42d9f",
+        "peers": [
+          {
+            "role": "bot",
+            "exitCode": 0
+          },
+          {
+            "role": "host",
+            "exitCode": 0
+          }
+        ],
+        "lobbyNetworkOptions": [
+          {
+            "role": "host",
+            "simulconnect": 1,
+            "localGamePort": 16799,
+            "source": "setup.cfg"
+          },
+          {
+            "role": "bot",
+            "simulconnect": 1,
+            "localGamePort": 16801,
+            "source": "setup.cfg"
+          }
+        ],
+        "steadySeconds": 7.5706824000008055,
+        "identity": [
+          {
+            "owner": 1,
+            "subscriber": 6356993,
+            "name": "LocalHost",
+            "flags": 67
+          },
+          {
+            "owner": 2,
+            "subscriber": 6356994,
+            "name": "OpponentBot",
+            "flags": 67
+          }
+        ],
+        "world": [
+          [
+            "6835",
+            "0"
+          ]
+        ],
+        "networkOptions": [
+          {
+            "role": "host",
+            "simulconnect": 1,
+            "localGamePort": 16799,
+            "source": "setup.cfg",
+            "nativeTargetPort": 16799,
+            "tcp9TargetPort": 0,
+            "tcp9Address": "0.0.0.0"
+          },
+          {
+            "role": "bot",
+            "simulconnect": 1,
+            "localGamePort": 16801,
+            "source": "setup.cfg",
+            "nativeTargetPort": 16799,
+            "tcp9TargetPort": 16799,
+            "tcp9Address": "127.0.0.1"
+          }
+        ],
+        "modProbe": {
+          "battleId": 1802348161,
+          "configSha256": "9629efcabbbdb4bb67a8e61c323b5bf57b0249efe2f1d4e69a550c6928c9bc97",
+          "seed": 44228604,
+          "packages": [
+            {
+              "id": "lan.tcp-probe",
+              "version": "1.0.0",
+              "sha256": "b252e585dda8a7ed0864a6a8d8083ce665bfa7c314e751819829259a29472cf1"
+            }
+          ],
+          "runtimeSha256": "c3a4ba3a4b05928011de1cc5ecf2f74b2d90c429f374b2f6868bb9cd309871a9",
+          "peers": [
+            {
+              "role": "host",
+              "localOwner": 1,
+              "sessionId": "session-1",
+              "selected": 15000,
+              "selection": {
+                "health": 100,
+                "owner": 1,
+                "typeId": 158
+              },
+              "samples": [
+                1422941862,
+                1066841543,
+                1290406737
+              ],
+              "attempts": 2,
+              "queued": {
+                "eventSequence": 4,
+                "commandId": 1,
+                "status": "queued",
+                "code": null
+              }
+            },
+            {
+              "role": "bot",
+              "localOwner": 2,
+              "sessionId": "session-1",
+              "selected": 15003,
+              "selection": {
+                "health": 100,
+                "owner": 2,
+                "typeId": 158
+              },
+              "samples": [
+                1422941862,
+                1066841543,
+                1290406737
+              ],
+              "attempts": 2,
+              "queued": {
+                "eventSequence": 4,
+                "commandId": 1,
+                "status": "queued",
+                "code": null
+              }
+            }
+          ]
+        }
+      },
+      "observations": {
+        "host": {
+          "before": {
+            "capacity": 128,
+            "count": 0,
+            "dropped": 0,
+            "guestCreateEntered": 0,
+            "guestRegisterEntered": 0,
+            "guestStartEntered": 0,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "lobby": {
+            "capacity": 128,
+            "count": 1,
+            "dropped": 0,
+            "guestCreateEntered": 0,
+            "guestRegisterEntered": 0,
+            "guestStartEntered": 0,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [
+              {
+                "admissionReady": true,
+                "admissionRequired": true,
+                "channel": "lobby",
+                "closed": false,
+                "connectPacketStored": 0,
+                "dispatched": 2,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 1,
+                    "type": 135
+                  }
+                ],
+                "generation": 1,
+                "incoming": true,
+                "lastDispatchedEntry": 0,
+                "lastQueuedEntry": 0,
+                "nativeConnect": 1,
+                "queued": 0,
+                "queuedByType": [],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716544
+              }
+            ],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "game": {
+            "capacity": 128,
+            "count": 2,
+            "dropped": 0,
+            "guestCreateEntered": 1,
+            "guestRegisterEntered": 1,
+            "guestStartEntered": 1,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [
+              {
+                "admissionReady": true,
+                "admissionRequired": true,
+                "channel": "lobby",
+                "closed": true,
+                "connectPacketStored": 0,
+                "dispatched": 3,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 2,
+                    "type": 135
+                  }
+                ],
+                "generation": 1,
+                "incoming": true,
+                "lastDispatchedEntry": 0,
+                "lastQueuedEntry": 0,
+                "nativeConnect": 1,
+                "queued": 0,
+                "queuedByType": [],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716544
+              },
+              {
+                "admissionReady": true,
+                "admissionRequired": true,
+                "channel": "game",
+                "closed": false,
+                "connectPacketStored": 0,
+                "dispatched": 13,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 9,
+                    "type": 5
+                  },
+                  {
+                    "count": 1,
+                    "type": 39
+                  },
+                  {
+                    "count": 1,
+                    "type": 100
+                  },
+                  {
+                    "count": 1,
+                    "type": 110
+                  }
+                ],
+                "generation": 2,
+                "incoming": true,
+                "lastDispatchedEntry": 4988768,
+                "lastQueuedEntry": 4988768,
+                "nativeConnect": 1,
+                "queued": 13,
+                "queuedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 9,
+                    "type": 5
+                  },
+                  {
+                    "count": 1,
+                    "type": 39
+                  },
+                  {
+                    "count": 1,
+                    "type": 100
+                  },
+                  {
+                    "count": 1,
+                    "type": 110
+                  }
+                ],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716549
+              }
+            ],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "gameReport": "extracted\\cpp-packet-execution-1424\\mod-live\\host\\mod-probe-selected.tsv"
+        },
+        "bot": {
+          "before": {
+            "capacity": 128,
+            "count": 0,
+            "dropped": 0,
+            "guestCreateEntered": 0,
+            "guestRegisterEntered": 0,
+            "guestStartEntered": 0,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "lobby": {
+            "capacity": 128,
+            "count": 1,
+            "dropped": 0,
+            "guestCreateEntered": 0,
+            "guestRegisterEntered": 0,
+            "guestStartEntered": 0,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [
+              {
+                "admissionReady": true,
+                "admissionRequired": true,
+                "channel": "lobby",
+                "closed": false,
+                "connectPacketStored": 0,
+                "dispatched": 2,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 1,
+                    "type": 135
+                  }
+                ],
+                "generation": 1,
+                "incoming": false,
+                "lastDispatchedEntry": 0,
+                "lastQueuedEntry": 0,
+                "nativeConnect": 1,
+                "queued": 0,
+                "queuedByType": [],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716544
+              }
+            ],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "game": {
+            "capacity": 128,
+            "count": 2,
+            "dropped": 0,
+            "guestCreateEntered": 1,
+            "guestRegisterEntered": 1,
+            "guestStartEntered": 1,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [
+              {
+                "admissionReady": true,
+                "admissionRequired": true,
+                "channel": "lobby",
+                "closed": true,
+                "connectPacketStored": 0,
+                "dispatched": 3,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 2,
+                    "type": 135
+                  }
+                ],
+                "generation": 1,
+                "incoming": false,
+                "lastDispatchedEntry": 0,
+                "lastQueuedEntry": 0,
+                "nativeConnect": 1,
+                "queued": 0,
+                "queuedByType": [],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716544
+              },
+              {
+                "admissionReady": true,
+                "admissionRequired": true,
+                "channel": "game",
+                "closed": false,
+                "connectPacketStored": 0,
+                "dispatched": 88,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 9,
+                    "type": 5
+                  },
+                  {
+                    "count": 1,
+                    "type": 40
+                  },
+                  {
+                    "count": 1,
+                    "type": 41
+                  },
+                  {
+                    "count": 2,
+                    "type": 42
+                  },
+                  {
+                    "count": 5,
+                    "type": 43
+                  },
+                  {
+                    "count": 1,
+                    "type": 50
+                  },
+                  {
+                    "count": 25,
+                    "type": 63
+                  },
+                  {
+                    "count": 4,
+                    "type": 100
+                  },
+                  {
+                    "count": 1,
+                    "type": 103
+                  },
+                  {
+                    "count": 3,
+                    "type": 110
+                  },
+                  {
+                    "count": 1,
+                    "type": 114
+                  },
+                  {
+                    "count": 32,
+                    "type": 122
+                  },
+                  {
+                    "count": 1,
+                    "type": 129
+                  },
+                  {
+                    "count": 1,
+                    "type": 132
+                  }
+                ],
+                "generation": 2,
+                "incoming": false,
+                "lastDispatchedEntry": 4988768,
+                "lastQueuedEntry": 4988768,
+                "nativeConnect": 1,
+                "queued": 88,
+                "queuedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 9,
+                    "type": 5
+                  },
+                  {
+                    "count": 1,
+                    "type": 40
+                  },
+                  {
+                    "count": 1,
+                    "type": 41
+                  },
+                  {
+                    "count": 2,
+                    "type": 42
+                  },
+                  {
+                    "count": 5,
+                    "type": 43
+                  },
+                  {
+                    "count": 1,
+                    "type": 50
+                  },
+                  {
+                    "count": 25,
+                    "type": 63
+                  },
+                  {
+                    "count": 4,
+                    "type": 100
+                  },
+                  {
+                    "count": 1,
+                    "type": 103
+                  },
+                  {
+                    "count": 3,
+                    "type": 110
+                  },
+                  {
+                    "count": 1,
+                    "type": 114
+                  },
+                  {
+                    "count": 32,
+                    "type": 122
+                  },
+                  {
+                    "count": 1,
+                    "type": 129
+                  },
+                  {
+                    "count": 1,
+                    "type": 132
+                  }
+                ],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716547
+              }
+            ],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "gameReport": "extracted\\cpp-packet-execution-1424\\mod-live\\bot\\mod-probe-selected.tsv"
+        }
+      }
+    },
+    "off-live": {
+      "result": {
+        "passed": true,
+        "exe": "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+        "exeSha256": "483cf75857424405a5572fc0258f9ea641f5e4509d962d2b7c61eaf13ac42d9f",
+        "peers": [
+          {
+            "role": "bot",
+            "exitCode": 0
+          },
+          {
+            "role": "host",
+            "exitCode": 0
+          }
+        ],
+        "lobbyNetworkOptions": [
+          {
+            "role": "host",
+            "simulconnect": 0,
+            "localGamePort": 16799,
+            "source": "explicit"
+          },
+          {
+            "role": "bot",
+            "simulconnect": 0,
+            "localGamePort": 16801,
+            "source": "explicit"
+          }
+        ],
+        "steadySeconds": 4.054731199998059,
+        "identity": [
+          {
+            "owner": 1,
+            "subscriber": 6356993,
+            "name": "LocalHost",
+            "flags": 67
+          },
+          {
+            "owner": 2,
+            "subscriber": 6356994,
+            "name": "OpponentBot",
+            "flags": 67
+          }
+        ],
+        "world": [
+          [
+            "6012",
+            "0"
+          ]
+        ],
+        "networkOptions": [
+          {
+            "role": "host",
+            "simulconnect": 0,
+            "localGamePort": 16799,
+            "source": "explicit",
+            "nativeTargetPort": 16799,
+            "tcp9TargetPort": 0,
+            "tcp9Address": "0.0.0.0"
+          },
+          {
+            "role": "bot",
+            "simulconnect": 0,
+            "localGamePort": 16801,
+            "source": "explicit",
+            "nativeTargetPort": 16799,
+            "tcp9TargetPort": 16799,
+            "tcp9Address": "127.0.0.1"
+          }
+        ]
+      },
+      "observations": {
+        "host": {
+          "before": {
+            "capacity": 128,
+            "count": 0,
+            "dropped": 0,
+            "guestCreateEntered": 0,
+            "guestRegisterEntered": 0,
+            "guestStartEntered": 0,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "lobby": {
+            "capacity": 128,
+            "count": 1,
+            "dropped": 0,
+            "guestCreateEntered": 0,
+            "guestRegisterEntered": 0,
+            "guestStartEntered": 0,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [
+              {
+                "admissionReady": true,
+                "admissionRequired": true,
+                "channel": "lobby",
+                "closed": false,
+                "connectPacketStored": 0,
+                "dispatched": 2,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 1,
+                    "type": 135
+                  }
+                ],
+                "generation": 1,
+                "incoming": true,
+                "lastDispatchedEntry": 0,
+                "lastQueuedEntry": 0,
+                "nativeConnect": 1,
+                "queued": 0,
+                "queuedByType": [],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716544
+              }
+            ],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "game": {
+            "capacity": 128,
+            "count": 2,
+            "dropped": 0,
+            "guestCreateEntered": 0,
+            "guestRegisterEntered": 0,
+            "guestStartEntered": 0,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [
+              {
+                "admissionReady": true,
+                "admissionRequired": true,
+                "channel": "lobby",
+                "closed": true,
+                "connectPacketStored": 0,
+                "dispatched": 3,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 2,
+                    "type": 135
+                  }
+                ],
+                "generation": 1,
+                "incoming": true,
+                "lastDispatchedEntry": 0,
+                "lastQueuedEntry": 0,
+                "nativeConnect": 1,
+                "queued": 0,
+                "queuedByType": [],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716544
+              },
+              {
+                "admissionReady": true,
+                "admissionRequired": false,
+                "channel": "game",
+                "closed": false,
+                "connectPacketStored": 0,
+                "dispatched": 8,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 4,
+                    "type": 5
+                  },
+                  {
+                    "count": 1,
+                    "type": 39
+                  },
+                  {
+                    "count": 1,
+                    "type": 100
+                  },
+                  {
+                    "count": 1,
+                    "type": 110
+                  }
+                ],
+                "generation": 2,
+                "incoming": true,
+                "lastDispatchedEntry": 4988768,
+                "lastQueuedEntry": 4988768,
+                "nativeConnect": 1,
+                "queued": 8,
+                "queuedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 4,
+                    "type": 5
+                  },
+                  {
+                    "count": 1,
+                    "type": 39
+                  },
+                  {
+                    "count": 1,
+                    "type": 100
+                  },
+                  {
+                    "count": 1,
+                    "type": 110
+                  }
+                ],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716549
+              }
+            ],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "gameReport": "extracted\\cpp-packet-execution-1424\\off-live\\host\\steady.tsv"
+        },
+        "bot": {
+          "before": {
+            "capacity": 128,
+            "count": 0,
+            "dropped": 0,
+            "guestCreateEntered": 0,
+            "guestRegisterEntered": 0,
+            "guestStartEntered": 0,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "lobby": {
+            "capacity": 128,
+            "count": 1,
+            "dropped": 0,
+            "guestCreateEntered": 0,
+            "guestRegisterEntered": 0,
+            "guestStartEntered": 0,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [
+              {
+                "admissionReady": true,
+                "admissionRequired": true,
+                "channel": "lobby",
+                "closed": false,
+                "connectPacketStored": 0,
+                "dispatched": 2,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 1,
+                    "type": 135
+                  }
+                ],
+                "generation": 1,
+                "incoming": false,
+                "lastDispatchedEntry": 0,
+                "lastQueuedEntry": 0,
+                "nativeConnect": 1,
+                "queued": 0,
+                "queuedByType": [],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716544
+              }
+            ],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "game": {
+            "capacity": 128,
+            "count": 2,
+            "dropped": 0,
+            "guestCreateEntered": 0,
+            "guestRegisterEntered": 0,
+            "guestStartEntered": 0,
+            "invalid": 0,
+            "lastUnboundEntry": 0,
+            "nodes": [
+              {
+                "admissionReady": true,
+                "admissionRequired": true,
+                "channel": "lobby",
+                "closed": true,
+                "connectPacketStored": 0,
+                "dispatched": 3,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 2,
+                    "type": 135
+                  }
+                ],
+                "generation": 1,
+                "incoming": false,
+                "lastDispatchedEntry": 0,
+                "lastQueuedEntry": 0,
+                "nativeConnect": 1,
+                "queued": 0,
+                "queuedByType": [],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716544
+              },
+              {
+                "admissionReady": true,
+                "admissionRequired": false,
+                "channel": "game",
+                "closed": false,
+                "connectPacketStored": 0,
+                "dispatched": 80,
+                "dispatchedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 4,
+                    "type": 5
+                  },
+                  {
+                    "count": 1,
+                    "type": 40
+                  },
+                  {
+                    "count": 1,
+                    "type": 41
+                  },
+                  {
+                    "count": 2,
+                    "type": 42
+                  },
+                  {
+                    "count": 5,
+                    "type": 43
+                  },
+                  {
+                    "count": 1,
+                    "type": 50
+                  },
+                  {
+                    "count": 24,
+                    "type": 63
+                  },
+                  {
+                    "count": 2,
+                    "type": 100
+                  },
+                  {
+                    "count": 1,
+                    "type": 103
+                  },
+                  {
+                    "count": 3,
+                    "type": 110
+                  },
+                  {
+                    "count": 1,
+                    "type": 114
+                  },
+                  {
+                    "count": 32,
+                    "type": 122
+                  },
+                  {
+                    "count": 1,
+                    "type": 129
+                  },
+                  {
+                    "count": 1,
+                    "type": 132
+                  }
+                ],
+                "generation": 2,
+                "incoming": false,
+                "lastDispatchedEntry": 4988768,
+                "lastQueuedEntry": 4988768,
+                "nativeConnect": 1,
+                "queued": 81,
+                "queuedByType": [
+                  {
+                    "count": 1,
+                    "type": 1
+                  },
+                  {
+                    "count": 5,
+                    "type": 5
+                  },
+                  {
+                    "count": 1,
+                    "type": 40
+                  },
+                  {
+                    "count": 1,
+                    "type": 41
+                  },
+                  {
+                    "count": 2,
+                    "type": 42
+                  },
+                  {
+                    "count": 5,
+                    "type": 43
+                  },
+                  {
+                    "count": 1,
+                    "type": 50
+                  },
+                  {
+                    "count": 24,
+                    "type": 63
+                  },
+                  {
+                    "count": 2,
+                    "type": 100
+                  },
+                  {
+                    "count": 1,
+                    "type": 103
+                  },
+                  {
+                    "count": 3,
+                    "type": 110
+                  },
+                  {
+                    "count": 1,
+                    "type": 114
+                  },
+                  {
+                    "count": 32,
+                    "type": 122
+                  },
+                  {
+                    "count": 1,
+                    "type": 129
+                  },
+                  {
+                    "count": 1,
+                    "type": 132
+                  }
+                ],
+                "rejected": false,
+                "rejectionCode": "",
+                "rejectionId": "",
+                "token": 1828716547
+              }
+            ],
+            "overflow": false,
+            "typeCount": 138,
+            "unboundByType": [],
+            "unboundDispatched": 0,
+            "version": 1
+          },
+          "gameReport": "extracted\\cpp-packet-execution-1424\\off-live\\bot\\steady.tsv"
+        }
+      }
+    }
+  },
+  "protection": {
+    "protected": {
+      "count": 3232,
+      "changed": []
+    },
+    "game": {
+      "count": 1393,
+      "changed": []
+    }
+  },
+  "actualProcesses": {
+    "total": 4,
+    "normalExitZero": 4
+  },
+  "diagnosticFoundationComplete": true,
+  "wholeMismatchGateComplete": false,
+  "remaining": [
+    "5b3b2 실제 로비/게임 복구 TCP 네 불일치",
+    "5b3c 고정 원문/다음 설정/교체·삭제/로컬 오류 복구/결정론",
+    "5c 배포",
+    "CP-POST-MOD-1 DN 계획",
+    "CP-POST-MOD-2 한국어/영어 MOD 제작 문서"
+  ],
+  "documentVerification": {
+    "files": 31,
+    "relativeLinks": 197,
+    "utf8": true,
+    "whitespace": true,
+    "leftJobsCrlf": true
+  }
+}

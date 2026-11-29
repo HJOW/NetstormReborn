@@ -65,6 +65,7 @@ struct LanBattleLobby::Impl {
     std::optional<std::uint32_t> hostGamePort; // client의 로컬 listen과 구별한 실제 host 접속 대상이다.
     std::array<std::uint8_t,20> serverAddress{}; // 실제 client 접속 완료 때 캡처하며 host가 ACK 뒤 제어 연결을 닫아도 주소를 보존한다.
     std::shared_ptr<const modding::ModLanSnapshot> mods; // 다음 설정과 별개로 로컬의 고정 원문만 보유한다.
+    std::shared_ptr<o::PacketExecutionLedger> execution; // 로비 반납/다음 로비 생성 뒤에도 같은 Client 장부를 유지한다.
     std::optional<std::uint32_t> admittedBattle; // Welcome에서 합의한 식별자를 Roster/Start와 대조한다.
     std::string warning; // host는 개별 입장 거부 뒤에도 다른 정상 참가자를 기다린다.
     std::string name,error; // 현재 실제 사용자 이름과 실패 문장이다.
@@ -78,13 +79,14 @@ struct LanBattleLobby::Impl {
     std::shared_ptr<const LanBattleRoutes> frozenRoutes; // 같은 시작 명단의 광고 포트를 MOD 없이도 독립 보유한다.
     double deadline{}; // 접속/시작 합의의 실제 마감이며 정상 대기는 제한하지 않는다.
     // 장치 연결은 생성만 수행하고 Host/Join이 열기 전까지 소켓을 만들지 않는다.
-    Impl(std::span<const std::uint8_t> input,std::shared_ptr<void> owner,std::function<double()> wall,std::shared_ptr<const modding::ModLanSnapshot> frozen):players(input),lifetime(std::move(owner)),now(std::move(wall)),mods(std::move(frozen)) { if (players.size()!=9*180 || !lifetime || !now) throw std::invalid_argument("LAN 대기실의 실제 Player/장기 owner/벽시계 누락"); }
+    Impl(std::span<const std::uint8_t> input,std::shared_ptr<void> owner,std::function<double()> wall,std::shared_ptr<const modding::ModLanSnapshot> frozen,std::shared_ptr<o::PacketExecutionLedger> ledger):players(input),lifetime(std::move(owner)),now(std::move(wall)),mods(std::move(frozen)),execution(std::move(ledger)) { if (players.size()!=9*180 || !lifetime || !now) throw std::invalid_argument("LAN 대기실의 실제 Player/장기 owner/벽시계 누락"); }
     // 수명 callback이 참조하는 명단/시각을 반납하기 전에 TCP를 먼저 없앤다.
     ~Impl() { tcp.reset(); } // TCP 최종 소멸자는 callback 예외 없이 자기 노드/OS 핸들을 직접 반납한다.
     // 같은 실제 전송의 진단/등록을 대기실 전용 표에 연결한다.
     void Prepare() {
         if (tcp || open) throw std::logic_error("LAN 대기실 새 수명 필요");o::PacketDispatchHooks hooks;hooks.now=[this] { return static_cast<std::uint32_t>(now()); };
         hooks.record=[](auto&,auto,auto) {}; // 선택적 원문 기록 장치이며 제어 수신/게임 성공값을 만들지 않는다.
+        hooks.execution=execution;hooks.executionChannel=o::PacketExecutionChannel::Lobby; // 별도 로비 registry의 재사용 token도 새 세대로 구별한다.
         hooks.terminate=[this](auto& connection) { tcp->Close(std::bit_cast<std::int32_t>(connection.sender)); };hooks.close=[](auto&) {};hooks.release=[](auto&) {}; // 실제 OS/노드 반납은 TCP owner의 공통 장치가 수행한다.
         tcp=std::make_unique<LocalTcpTransport>(players,host,std::move(hooks),registry);
         if(mods){ // 전용 로비는 빈 구성도 선언해 Join 전에 목록 차이를 거부한다.
@@ -167,7 +169,7 @@ struct LanBattleLobby::Impl {
     }
 };
 // 같은 장기 물리를 빌리고 구현 객체 주소는 TCP callback 동안 이동하지 않는다.
-LanBattleLobby::LanBattleLobby(std::span<const std::uint8_t> players,std::shared_ptr<void> lifetime,std::function<double()> wallSeconds,std::shared_ptr<const modding::ModLanSnapshot> mods):impl_(std::make_unique<Impl>(players,std::move(lifetime),std::move(wallSeconds),std::move(mods))) {}
+LanBattleLobby::LanBattleLobby(std::span<const std::uint8_t> players,std::shared_ptr<void> lifetime,std::function<double()> wallSeconds,std::shared_ptr<const modding::ModLanSnapshot> mods,std::shared_ptr<o::PacketExecutionLedger> execution):impl_(std::make_unique<Impl>(players,std::move(lifetime),std::move(wallSeconds),std::move(mods),std::move(execution))) {}
 LanBattleLobby::~LanBattleLobby()=default; // Impl이 현재 실제 TCP를 먼저 반납한다.
 // 실제 host 자신만 등록한 뒤 별도 제어 listener를 연다.
 void LanBattleLobby::Host(std::uint32_t subscriber,std::string_view name,std::uint32_t lobbyPort,std::uint32_t gamePort,std::uint32_t zoneId) {

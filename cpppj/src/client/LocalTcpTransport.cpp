@@ -108,7 +108,7 @@ struct LocalTcpTransport::Node {
     std::int32_t initialPacketId = -1; // 입장 전에 보관한 양수 연결의 원래 슬롯이며 sender 재배치와 무관하다.
     std::uint32_t initialPacketToken = 0; // 취소 시 다른 세대의 복제를 지우지 않도록 정확한 버퍼 소유권을 기록한다.
     std::size_t connectionDepth = 0; // 정책 콜백의 같은 노드 직접 수신이 입장/Native1을 중첩하지 못하게 한다.
-    ~Node() { if (socket!=kInvalidSocket) closesocket(Socket(socket)); } // 최종 owner 정리/등록 실패의 남은 핸들만 반납한다.
+    ~Node() { if (socket!=kInvalidSocket) closesocket(Socket(socket));connection.execution.Record(o::PacketExecutionStage::Closed); } // 최종 owner 반납 뒤에도 진입 계수는 장부에 남는다.
 };
 
 // 생성 자체는 네트워크를 시작하지 않으며 기존 집합 분배기를 Open 없이 사용한다.
@@ -143,7 +143,7 @@ o::PacketDispatchHooks LocalTcpTransport::DispatchHooks() {
         auto* node=Find(connection);if (!node) throw std::logic_error("TCP free의 다른 연결 owner"); // 실제 노드 수거 전까지 retired 주소는 유지한다.
         if (node->retired) { if (registry_->Owns(node->token)) throw std::logic_error("반납한 TCP free 토큰의 잘못된 재등록");return; } // 이전 실제 Release의 완료를 확인한 경우만 생략한다.
         if (!registry_->Owns(node->token) || &registry_->Node(node->token)!=&connection) throw std::logic_error("TCP free의 다른 세대/주소");registry_->Release(node->token);
-    };return result;
+    };result.execution=hooks_.execution;result.executionChannel=hooks_.executionChannel;return result; // NULL 직접 호출도 같은 Client 장부를 사용한다.
 }
 // 같은 owner의 첫 명시 LAN 동작만 Winsock 참조를 얻는다.
 void LocalTcpTransport::StartSockets() {
@@ -172,6 +172,7 @@ LocalTcpTransport::Node& LocalTcpTransport::Adopt(std::uintptr_t socket,std::int
     SocketOwner guard{Socket(socket)};auto node=std::make_unique<Node>();node->socket=static_cast<std::uintptr_t>(guard.Release());node->connection.sender=std::bit_cast<std::uint32_t>(id);node->connection.address=address;node->connection.flags=4U|kConnecting|(buffered ? kBuffered:0U);node->connection.received=hooks_.now();node->connection.heartbeat=hooks_.now();node->connecting=connecting;node->connected=!connecting;node->incoming=id<0;node->admissionPolicy=admissionPolicy_;node->admissionDone=!node->admissionPolicy;if(node->admissionPolicy)node->admissionStarted=AdmissionMilliseconds(*node);auto* pointer=node.get();nodes_.push_back(std::move(node));
     try {
         pointer->token=registry_->Track(pointer->connection,[this,pointer] { const CallGuard callback(activeCalls_);CloseSocket(*pointer);hooks_.close(pointer->connection); },[this,pointer] { const CallGuard callback(activeCalls_);hooks_.release(pointer->connection);pointer->connection.delayQueue.reset();pointer->connection.delayed=false;pointer->retired=true; },[this,pointer](auto packet) { static_cast<void>(SendPacket(std::bit_cast<std::int32_t>(pointer->connection.sender),packet,packet,&pointer->connection)); },[this,pointer] { return SocketReadiness(*pointer); },[pointer] { pointer->connection.flags|=kBuffered;pointer->wire.clear();pointer->sent=0;pointer->aggregate.clear(); },[this,pointer] { const CallGuard callback(activeCalls_);Finalize(*pointer);Drain(*pointer); },[this,pointer] { const CallGuard callback(activeCalls_);bool consumed{};const auto again=ReceiveOne(*pointer,&consumed);Drain(*pointer);return o::TransportPollResult{consumed,again}; }); // 같은 실제 socket/가상 this이며 현재 Player/번호 gate를 반복하지 않는다. flush/수신도 이미 선택된 같은 노드의 partial 송수신을 이어간다.
+        if(hooks_.execution)pointer->connection.execution={hooks_.execution,hooks_.execution->Open(pointer->token,hooks_.executionChannel,pointer->incoming,bool(pointer->admissionPolicy))}; // Track 성공 뒤 공개/콜백 전에 생성 세대를 고정한다.
         if (id<0) pointer->connection.sender=std::bit_cast<std::uint32_t>(registry_->Accept(pointer->token));else if (publishConnect) registry_->PublishConnect(id,pointer->token);else registry_->Register(id,pointer->token);
     } catch (...) { registry_->Forget(pointer->token);nodes_.pop_back();throw; }
     return *pointer;
@@ -204,7 +205,7 @@ bool LocalTcpTransport::ConnectNew(std::string_view address,std::uint32_t port,s
     if (!LocalAddress(parsed)) throw std::invalid_argument("LAN TCP는 loopback/사설/link-local IPv4만 접속합니다");const auto endpoint=SocketAddress(parsed,port);StartSockets();SocketOwner socket{::socket(AF_INET,SOCK_STREAM,IPPROTO_TCP)};
     if (socket.socket==INVALID_SOCKET) { lastError_=WSAGetLastError();return false; }u_long nonblocking=1;if (ioctlsocket(socket.socket,FIONBIO,&nonblocking)==SOCKET_ERROR) { lastError_=WSAGetLastError();return false; }
     const auto result=connect(socket.socket,reinterpret_cast<const sockaddr*>(&endpoint),sizeof(endpoint));const auto error=result==SOCKET_ERROR ? WSAGetLastError():0;
-    if (error && error!=WSAEWOULDBLOCK && error!=WSAEINPROGRESS && error!=WSAEALREADY) { lastError_=error;return false; }auto& node=Adopt(static_cast<std::uintptr_t>(socket.Release()),id,error!=0,true,AddressBytes(endpoint),true);registry_->StoreConnectPacket(id,initialPacket,dispatcher_.Dispatch());if(node.admissionPolicy){node.initialPacketId=id;node.initialPacketToken=registry_->Cleanup().buffers[static_cast<std::size_t>(id)];if(node.retired||(node.connection.flags&kClosed))DiscardAdmissionPacket(node);}return true; // 새 노드 성공 뒤 칸을 직접 대체하고 별도 버퍼를 처리한다. 이전 노드를 먼저 닫지 않으며 뒤 실패를 되돌리지 않는다.
+    if (error && error!=WSAEWOULDBLOCK && error!=WSAEINPROGRESS && error!=WSAEALREADY) { lastError_=error;return false; }auto& node=Adopt(static_cast<std::uintptr_t>(socket.Release()),id,error!=0,true,AddressBytes(endpoint),true);registry_->StoreConnectPacket(id,initialPacket,dispatcher_.Dispatch());if(!initialPacket.empty())node.connection.execution.Record(o::PacketExecutionStage::ConnectPacketStored);if(node.admissionPolicy){node.initialPacketId=id;node.initialPacketToken=registry_->Cleanup().buffers[static_cast<std::size_t>(id)];if(node.retired||(node.connection.flags&kClosed))DiscardAdmissionPacket(node);}return true; // 새 노드 성공 뒤 칸을 직접 대체하고 별도 버퍼를 처리한다. 이전 노드를 먼저 닫지 않으며 뒤 실패를 되돌리지 않는다.
 }
 // 원문20BYTE 주소의network endian 포트/IP도 재사용 관문 뒤에만 읽는다.
 bool LocalTcpTransport::Connect(std::span<const std::uint8_t> address,std::uint32_t port,std::int32_t id,std::span<std::uint8_t> initialPacket) {
@@ -259,7 +260,7 @@ bool LocalTcpTransport::CompleteModAdmission(Node& node) {
         for(unsigned step=0;step<=8;++step){
             node.admission->Tick(AdmissionMilliseconds(node));
             if(node.admission->Failed()){const auto failure=node.admission->Failure();RejectModAdmission(node,failure.code,failure.id);return false;}
-            if(node.admission->Ready()){const auto accepted=node.admission->Accepted();const auto prefix=node.admission->TakeNativePrefix();node.input.insert(node.input.end(),prefix.begin(),prefix.end());node.admissionDone=true;const auto policy=node.admissionPolicy;if(policy->accepted)policy->accepted(node.incoming,accepted);return !node.retired&&!(node.connection.flags&kClosed);}
+            if(node.admission->Ready()){const auto accepted=node.admission->Accepted();const auto prefix=node.admission->TakeNativePrefix();node.input.insert(node.input.end(),prefix.begin(),prefix.end());node.admissionDone=true;node.connection.execution.Ready();const auto policy=node.admissionPolicy;if(policy->accepted)policy->accepted(node.incoming,accepted);return !node.retired&&!(node.connection.flags&kClosed);}
             if(step==8)return false; // 마지막 I/O의 Ready/Failed는 같은 호출에서 소비하되 아홉 번째 I/O는 하지 않는다.
             const auto outgoing=node.admission->Outgoing();
             if(!outgoing.empty()){
@@ -277,12 +278,12 @@ bool LocalTcpTransport::CompleteModAdmission(Node& node) {
 void LocalTcpTransport::RejectModAdmission(Node& node,std::string code,std::string id,std::int32_t error) {
     if(node.retired)return;if(node.admission&&!node.admission->Failure().code.empty()){code=node.admission->Failure().code;id=node.admission->Failure().id;}
     node.error=lastError_=error?error:WSAEACCES;lastAdmissionError_=code+(id.empty()?"":":"+id);node.connection.flags|=kClosed;DiscardAdmissionPacket(node);
-    if(!node.admissionRejected){node.admissionRejected=true;const auto policy=node.admissionPolicy;if(policy&&policy->rejected)policy->rejected(node.incoming,code,id);}
+    if(!node.admissionRejected){node.admissionRejected=true;node.connection.execution.Reject(code,id);const auto policy=node.admissionPolicy;if(policy&&policy->rejected)policy->rejected(node.incoming,code,id);}
     CloseReady(node);
 }
 // 원문 통지는 기존 입력 버퍼의 version BYTE를 유지하고 직접 분배한다.
 void LocalTcpTransport::Notify(Node& node,std::uint8_t type) {
-    std::array<std::uint8_t,4> bytes{node.version,type,4,0};static_cast<void>(dispatcher_.DispatchFrame(node.connection,bytes));
+    std::array<std::uint8_t,4> bytes{node.version,type,4,0};if(type==1)node.connection.execution.Record(o::PacketExecutionStage::NativeConnect);static_cast<void>(dispatcher_.DispatchFrame(node.connection,bytes)); // 실제 Native1 분배 직전의 시도만 기록한다.
 }
 // 한 번만 type2를 알리고 현재 depth0에서 같은 실제 close/free를 수행한다.
 void LocalTcpTransport::Fail(Node& node,std::int32_t error) {
@@ -294,7 +295,7 @@ void LocalTcpTransport::Fail(Node& node,std::int32_t error) {
 }
 // 실제 OS close 실패는 정상 반납으로 표시하지 않고 후속 정리에서 같은 핸들을 다시 선택할 수 있게 한다.
 void LocalTcpTransport::CloseSocket(Node& node) {
-    if (node.socket==kInvalidSocket) return;if (closesocket(Socket(node.socket))==SOCKET_ERROR) { node.error=lastError_=WSAGetLastError();throw SocketError("TCP close",node.error); }node.socket=kInvalidSocket;node.connected=false;node.connecting=false;
+    if (node.socket==kInvalidSocket) return;if (closesocket(Socket(node.socket))==SOCKET_ERROR) { node.error=lastError_=WSAGetLastError();throw SocketError("TCP close",node.error); }node.socket=kInvalidSocket;node.connected=false;node.connecting=false;node.connection.execution.Record(o::PacketExecutionStage::Closed);
 }
 // 거부 콜백 재진입 전에 자기 초기 복제를 반납하고 이후 새 버퍼를 다시 선택하지 않는다.
 void LocalTcpTransport::DiscardAdmissionPacket(Node& node) {

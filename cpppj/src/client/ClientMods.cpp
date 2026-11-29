@@ -2,6 +2,7 @@
 #include "client/ClientMods.h"
 #include "client/ModLanBattle.h"
 #include "client/ClientMain.h"
+#include "client/ClientConnectionGlobals.h" // guest 실행기의 반납과 별개인 Client 장부를 빌린다.
 #include "client/ClientRandomGlobals.h"
 #include "client/ClientTimeSource.h"
 #include "client/GameWorld.h"
@@ -28,6 +29,7 @@ std::uint32_t Dword(std::span<const std::uint8_t> bytes, std::size_t offset) {
 ClientMods::ClientMods(Client& client, std::function<ClientModView()> view) : client_(client), view_(std::move(view)), forcedOff_(client.ModsForcedOff() || FixedClientTimeEnabled()) {
     if (!view_) throw std::invalid_argument("실제 모드 World/UI 조회 장치 누락");
     ModSessionHost host;
+    host.execution=client_.ConnectionGlobals()->ExecutionLedger(); // 생성/등록/시작 누계는 현재 runner가 끝나도 보존한다.
     host.snapshot = [this] { return Snapshot(); };
     host.sessionSeed = [this] { return seed_; };
     host.beginInput = [this] { const auto current = client_.Poll(0); pointer_ = {current.x, current.y}; };

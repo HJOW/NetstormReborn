@@ -690,3 +690,6 @@ target_link_libraries(netstorm PUBLIC imm32)
 
 # S1: 시나리오 문서 모델과 Editor 전용 시나리오 UI·파일·Test Battle 연결이다(986 후보 병합, 1277).
 target_sources(netstorm PRIVATE client/ScenarioDocument.cpp client/ScenarioDocument.h client/EditorScenarioModel.cpp client/EditorScenarioModel.h client/EditorScenarioFiles.cpp client/EditorScenarioFiles.h client/EditorScenarioController.cpp client/EditorScenarioController.h client/UberScenario.inc)
+
+# cleanup 뒤 Native/guest 진입 부재를 입증할 Client 수명의 유계 계수다.
+target_sources(netstorm PRIVATE o/PacketExecutionLedger.cpp o/PacketExecutionLedger.h client/PacketExecutionDiagnostics.cpp client/PacketExecutionDiagnostics.h)

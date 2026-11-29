@@ -4100,3 +4100,9 @@ add_executable(netstorm_bridge_recovery_observation_tests FocusedTestMain.cpp Ra
 target_link_libraries(netstorm_bridge_recovery_observation_tests PRIVATE netstorm)
 target_compile_definitions(netstorm_bridge_recovery_observation_tests PRIVATE NETSTORM_BRIDGEDECAY_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/bridgedecay-x86.tsv")
 netstorm_apply_compiler_options(netstorm_bridge_recovery_observation_tests)
+
+# 고정 진단 장부와 실제 Native 큐/직접 수신/반납 보고의 경계를 검사한다.
+target_sources(netstorm_tests PRIVATE PacketExecutionLedgerTests.cpp PacketExecutionIntegrationTests.cpp)
+add_executable(netstorm_packet_execution_tests FocusedTestMain.cpp PacketExecutionLedgerTests.cpp PacketExecutionIntegrationTests.cpp)
+target_link_libraries(netstorm_packet_execution_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_packet_execution_tests)

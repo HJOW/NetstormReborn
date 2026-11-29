@@ -4,6 +4,7 @@
 #include "client/RawCameraPan.h"
 #include "client/HudChatGeometry.h" // 방향키는 현재 채팅 입력줄의 표시 여부를 먼저 확인한다.
 #include "client/ClientMods.h" // 모드 조회/예약은 실제 World와 원래 입력/시계에만 연결한다.
+#include "client/PacketExecutionDiagnostics.h" // World/로비가 사라진 뒤에도 Client 진입 장부를 그대로 보고한다.
 #include "client/MoveDialog.h" //HTML 명령의 같은 실제 모달 위치 처리를 사용한다.
 #include "client/RawEdgeScroll.h"
 #include "client/RawMinimapControls.h"
@@ -2366,6 +2367,7 @@ std::string UberGump::Report(bool cameraOnly) const {
     out<<"bridge_recovery\t"<<BridgeRecoveryDiagnostics().Dump()<<'\n'; // 지정 SID 관측만 순수 조회하며 슬롯이나 변수를 새로 읽지 않는다.
     out<<"mod_diag\t"<<(mods_?mods_->Diagnostics():platform::Json::MakeObject().Set("active",0).Set("sessionId","").Set("seed",0).Set("snapshot",platform::Json{}).Set("forcedOff",client_.ModsForcedOff())).Dump()<<'\n'; // 마지막 실행 사본만 읽는 보고이며 Snapshot을 새로 관측하지 않는다.
     out<<"mod_lan\t"<<(modLanBattle_?modLanBattle_->Diagnostics():platform::Json{}).Dump()<<'\n'; // 고정 선언/합의 seed/오류 중지의 값 복사다.
+    out<<"packet_execution\t"<<PacketExecutionDiagnostics(*client_.ConnectionGlobals()->ExecutionLedger()).Dump()<<'\n'; // 파일/시계/큐/VM을 다시 실행하지 않는 Client 수명 누계다.
 
     out<<"map_menu\t"<<rawButtons_->Menus()->HtmlMenuColumns()<<'\t'<<mapCatalog_->Cached().count<<'\t'<<mapCatalog_->Cached().dirty<<'\t'<<mapFileSpec_.Current()<<'\n'; // 실제 부착된 열과 캐시 상태만 관찰한다. 선택/로딩 성공을 합성하지 않는다.
     out<<"html_window_state\t"<<client_.HtmlWindowGlobals()->window.instances<<'\t'<<rawButtons_->DialogCount()<<'\t'<<rawButtons_->Menus()->HtmlWindowsOpen()<<'\n'; // Kill 뒤 인스턴스와 즉시 모달 반납을 구별하는 현재값이다.

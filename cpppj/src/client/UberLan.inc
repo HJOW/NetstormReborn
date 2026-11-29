@@ -46,7 +46,7 @@ void UberGump::StartLanLobby(bool host,bool startOnly) {
             if(modManager_||std::filesystem::exists(platform::modding::ModStatePath(*client_.UserData())))frozen=ModManager()->FreezeForLan();
             else frozen=modding::FreezeModLanSnapshot({},{}); // 저장 목록이 없으면 신뢰 자산 없이 명시 빈 구성을 고정한다.
         }
-        auto lobby=std::make_unique<LanBattleLobby>(client_.PlayerRecords()->Records(),client_.PlayerRecords(),[this] { return client_.WallSeconds(); },std::move(frozen));
+        auto lobby=std::make_unique<LanBattleLobby>(client_.PlayerRecords()->Records(),client_.PlayerRecords(),[this] { return client_.WallSeconds(); },std::move(frozen),client_.ConnectionGlobals()->ExecutionLedger()); // 현재/다음 로비 모두 같은 Client 진입 계수를 보존한다.
         if (host) lobby->Host(session.CurrentSubscriber(),session.CurrentHandle(),std::bit_cast<std::uint32_t>(lobbyPort),gamePort,ClientCurrentUnixSeconds()^session.CurrentSubscriber());
         else lobby->Join(session.CurrentSubscriber(),session.CurrentHandle(),LanServerAddress(client_.Configuration()),std::bit_cast<std::uint32_t>(lobbyPort),gamePort);
         lan_->lobby=std::move(lobby);ShowLanLobby();

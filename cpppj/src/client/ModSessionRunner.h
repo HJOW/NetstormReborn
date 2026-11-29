@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+namespace netstorm::o { class PacketExecutionLedger; } // 실제 guest 진입 사실만 Client 수명에 누계한다.
+
 namespace netstorm::client::modding { // 게임 객체 참조 대신 실제 호스트의 제한된 장치를 받는다.
 // 실제 Client가 제공하는 장치다. 모드에는 이 함수/큐/시계 참조를 공개하지 않는다.
 struct ModSessionHost {
@@ -16,6 +18,7 @@ struct ModSessionHost {
     std::function<void()> holdClock; // JS 처리 동안 게임 시계 한 깊이를 보유한다.
     std::function<void()> releaseClock; // 자기 시계 보유만 반납한다.
     std::function<void(const std::string&, const std::string&, const std::string&)> fault; // id/같은 실행 패키지 원문/오류를 관리 계층에 전달한다.
+    std::shared_ptr<o::PacketExecutionLedger> execution; // runner End/Dispose와 별개인 선택 진입 장부다.
 };
 // 한 Client의 미션 전환·구독·결과/tick 순서와 다음 입력 예약을 소유한다.
 class ModSessionRunner {

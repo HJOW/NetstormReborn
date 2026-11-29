@@ -54,9 +54,10 @@ struct Endpoint {
     std::function<void()> onRejected; // 거부 중 새 버퍼를 등록하는 재진입을 검사한다.
     std::uint32_t acceptedSeed=0; // 합의한 호스트 seed다.
     std::vector<std::string> trace; // Native 전후의 실제 순서다.
+    std::shared_ptr<netstorm::o::PacketExecutionLedger> ledger=std::make_shared<netstorm::o::PacketExecutionLedger>(); // TCP 반납 뒤에도 실제 진입 계수를 검사한다.
     std::shared_ptr<LocalTcpTransport> tcp; // 다른 관찰 값보다 먼저 반납한다.
     explicit Endpoint(bool role):server(role){tcp=std::make_shared<LocalTcpTransport>(players,server,Hooks());tcp->Dispatch().Register(1,[this](auto sender,auto&,auto){++connects;trace.emplace_back("native1");tcp->Registry()->SendConnectPacket(std::bit_cast<std::int32_t>(sender));});tcp->Dispatch().Version(0x63,1,0);tcp->Dispatch().Register(0x63,[this](auto,auto&,auto packet){CHECK(packet.size()==8&&packet[4]==77);++received;trace.emplace_back("native63");});} // 보관한 초기 packet도 실제 registry에서 송신한다.
-    netstorm::o::PacketDispatchHooks Hooks(){netstorm::o::PacketDispatchHooks h;h.now=[]{return 100U;};h.record=[this](auto&,auto packet,auto){trace.push_back("record:"+std::to_string(packet[1]));};h.terminate=[this](auto& connection){++terminated;connection.flags|=0x40;};h.close=[this](auto& connection){CHECK(connection.depth==0);++closed;};h.release=[this](auto&){++released;};return h;} // 기존 효과의 관찰 장치만 공급한다.
+    netstorm::o::PacketDispatchHooks Hooks(){netstorm::o::PacketDispatchHooks h;h.execution=ledger;h.now=[]{return 100U;};h.record=[this](auto&,auto packet,auto){trace.push_back("record:"+std::to_string(packet[1]));};h.terminate=[this](auto& connection){++terminated;connection.flags|=0x40;};h.close=[this](auto& connection){CHECK(connection.depth==0);++closed;};h.release=[this](auto&){++released;};return h;} // 기존 효과의 관찰 장치만 공급한다.
     void Policy(ModLanOffer offer,ModLanAdmissionRules rules={}){auto policy=std::make_shared<ModLanAdmissionPolicy>();policy->offer=[this,offer](bool)->std::optional<ModLanOffer>{++offerCalls;if(probeCallbacks)ProbeReceive();return sourceReady?std::optional(offer):std::nullopt;};policy->rules=rules;policy->milliseconds=[this]{return now;};policy->accepted=[this](bool incoming,const auto& value){++accepted;acceptedSeed=value.seed;trace.emplace_back("admitted");if(probeCallbacks)ProbeReceive();if(closeOnAccept)tcp->Close(incoming?-1:9);};policy->rejected=[this](bool,auto code,auto){++rejected;trace.emplace_back(code);if(onRejected)onRejected();};tcp->SetModAdmission(policy);} // 값과 현재 준비 여부만 참조하며 World를 빌리지 않는다.
     void ProbeReceive(){const auto before=connects;auto* connection=tcp->Connection(server?-1:9);CHECK(connection);if(connection){++nestedReceives;static_cast<void>(tcp->Registry()->ReceiveDirect(tcp->Registry()->TokenFor(*connection)));CHECK(connects==before);}} // 정책 콜백의 직접 수신은 Native1을 앞당기지 못한다.
     void Listen(){static unsigned next=47000+static_cast<unsigned>(GetTickCount64()%1000);for(unsigned attempt=0;attempt<100;++attempt){try{tcp->Listen(++next,"127.0.0.1");return;}catch(const std::runtime_error&){if(tcp->LastError()!=WSAEADDRINUSE)throw;}}throw std::runtime_error("No test port");} // 자기 loopback listener만 만든다.
@@ -174,4 +175,19 @@ TEST_CASE(ModLanBattle_RecoveryWaitsForLiveAgreementAndFaultObserverIsMonotone){
     unsigned changed=0;battle->OnFaultChanged([&]{++changed;throw std::runtime_error("observer fault");});const auto& package=frozen->packages.front();const auto id=frozen->config.packages.front().id;
     battle->MarkFault(id,"different");CHECK(changed==0);battle->MarkFault(id,package.normalized);battle->MarkFault(id,package.normalized);CHECK(changed==1&&battle->Faulted().contains(id)&&battle->SessionPackages().empty()&&!battle->Ready());
     const auto offer=*policy->offer(false);policy->accepted(false,offer);CHECK(battle->Ready()&&battle->Seed()==0&&battle->Faulted().contains(id));battle->Dispose();battle->MarkFault(id,package.normalized);CHECK(changed==1&&!battle->Ready());
+}
+
+// 실제 네 거부 뒤 transport를 반납해도 초기 복제와 Native receiver 부재가 구별돼 남는다.
+TEST_CASE(PacketExecution_RealTcpFourRejectionsRetainZeroNativeAndHostAcceptsNextPeer){
+    const std::array<std::string,4> codes{"modListMismatch","modVersionMismatch","modContentMismatch","modRuntimeMismatch"};
+    for(int kind=0;kind<4;++kind){ // 독립 실제 소켓의 각 불일치와 그 뒤 정상 상대를 검사한다.
+        Endpoint server(true),client(false);server.Policy(Offer());client.Policy(Other(kind),{true,false,true});server.Listen();auto initial=Initial();CHECK(client.tcp->Connect("127.0.0.1",server.tcp->ListeningPort(),9,initial));
+        Poll(client,server,[&]{return client.rejected==1&&server.rejected==1;});client.tcp.reset();
+        for(const auto& ledger:{client.ledger,server.ledger}){ // 양쪽 첫 생성 세대는 닫힘 뒤에도 Native1/실제 F 진입이 모두0이다.
+            const auto& snapshot=ledger->Read();CHECK(snapshot.count==1&&snapshot.dropped==0&&snapshot.invalid==0&&!snapshot.overflow);const auto& node=snapshot.nodes[0];CHECK(node.rejected&&node.closed&&!node.admissionReady&&std::string(node.rejectionCode.data())==codes[kind]);CHECK(node.nativeConnect==0&&node.queued==0&&node.dispatched==0);
+        }
+        CHECK(client.ledger->Read().nodes[0].connectPacketStored==1&&server.ledger->Read().nodes[0].connectPacketStored==0);
+        Endpoint good(false);good.Policy(Offer());auto next=Initial();CHECK(good.tcp->Connect("127.0.0.1",server.tcp->ListeningPort(),9,next));Poll(good,server,[&]{return server.received==1;});
+        const auto& snapshot=server.ledger->Read();CHECK(snapshot.count==2&&snapshot.nodes[0].rejected&&snapshot.nodes[0].nativeConnect==0&&snapshot.nodes[0].dispatched==0);CHECK(snapshot.nodes[1].admissionReady&&snapshot.nodes[1].nativeConnect==1&&snapshot.nodes[1].dispatchedByType[1]==1&&snapshot.nodes[1].dispatchedByType[0x63]==1);
+    }
 }

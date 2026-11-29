@@ -1,6 +1,7 @@
 // 패킷 등록·길이 검증·버전 정책·즉시/지연 수신기 선택을 원본 Zocket 몸체에서 복원한다.
 #pragma once
 #include "o/RawConstructionData.h"
+#include "o/PacketExecutionLedger.h" // 실제 연결과 지연 Entry의 장부/세대만 보유한다.
 #include <array>
 #include <memory>
 
@@ -17,6 +18,7 @@ struct PacketConnection {
     bool delayed{}; // +0x7c의 큐 설치 관측값이며 true이면 같은 실제 delayQueue가 있어야 한다.
     std::array<std::uint8_t,20> address{}; // +0x4c..5f의 현재 주소20BYTE다. 실제 로컬 두 끝의 생성 값을 보관한다.
     std::shared_ptr<RawPacketDelayQueue> delayQueue; // +74..88의 실제 소켓별 ring owner이며 내부 미션/Editor에는 임의 설치하지 않는다.
+    PacketExecutionMark execution; // 생성 때 고정한 진단 세대이며 원본 주소/flags/depth를 대신하지 않는다.
 };
 //원문 receiver 함수F의 코드 정체성과 장기 데이터만 담는 불변 본문값이다. 현재 타입표나 packet[1]로 G를 다시 선택하지 않는다.
 struct CanonicalPacketReceiver {
@@ -51,6 +53,8 @@ struct PacketDispatchHooks {
     std::function<void(PacketConnection&,std::span<const std::uint8_t>,std::uint16_t)> sent; //실제 가상 송신의 복사/쓰기 뒤 원문 방향1 기록이다. 수신 record와 구별하며 장치 없는 독립 전송은 비워 둔다.
     std::function<std::span<const std::uint8_t>()> players; //실제 Client는 Player 재할당 뒤에도 현재0059534c를 조회한다. 독립 고정뷰 장치는 기존 입력 span을 사용한다.
     std::shared_ptr<PacketDelayGlobals> delay; // 실제 Client 장기 분포/벽시각/CRT를 TCP/UDP Poll만 선택하며 World마다 초기화하지 않는다.
+    std::shared_ptr<PacketExecutionLedger> execution; // Client 수명의 보존 장부이며 미연결 독립 전송에는 비어 있다.
+    PacketExecutionChannel executionChannel=PacketExecutionChannel::Game; // 새 TCP Node의 실제 생성 경로만 표시한다.
 };
 bool PacketPlayerActive(std::span<const std::uint8_t> fallback,const std::function<std::span<const std::uint8_t>()>& current,std::uint32_t owner); //4e2dc0의 선택된 owner 기록+50 BYTE만 현재 실제 Player9에서 읽는다.
 // 004ded50/70/90·004df240·004df740·004df010 ↔ CD 00418bb0/bd0/bf0·004190a0·00419130·00418d40.

@@ -18,7 +18,7 @@ class RawPacketDelayQueue final { //4def40의100칸 ring과4df010/4df5e0의 순�
 public:
     explicit RawPacketDelayQueue(std::shared_ptr<PacketDelayGlobals> globals); //현재 선택 분포를 한 번 빌리고 해당 연결의 빈100칸을 만든다.
     ~RawPacketDelayQueue(); //반납 시 남은 packet/receiver를 해제하고 미처리 callback을 실행하지 않는다.
-    std::int32_t Enqueue(PacketConnection& connection,std::shared_ptr<const CanonicalPacketReceiver> receiver,const RawPacketDispatch& dispatch,std::span<const std::uint8_t> packet,std::int32_t delay); //현재 난수·observer1·선언 길이·주소를 원문 순서로 저장한다.
+    std::int32_t Enqueue(PacketConnection& connection,std::shared_ptr<const CanonicalPacketReceiver> receiver,const RawPacketDispatch& dispatch,std::span<const std::uint8_t> packet,std::int32_t delay,std::uint32_t selectedType=0); //현재 난수·observer1·선언 길이·주소를 원문 순서로 저장하며 선택 타입은 진단에만 쓴다.
     std::int32_t Pump(PacketConnection& connection); //선두 deadline<now만 배송하며 주소/깊이를 복구하고 닫히면-1로 멈춘다.
 private:
     struct Entry; //실제 원문30BYTE 노드의 논리 필드/packet owner다.
