@@ -1,6 +1,7 @@
 // 모드 한 개/미션 한 번의 QuickJS 실행 수명이다. CP-MOD-3 패키지 검증과 CP-MOD-4 실제 Session은 별도 계층이다.
 #pragma once
 #include "platform/Json.h"
+#include "platform/ModPackage.h"
 #include "platform/ScriptEngine.h"
 #include <memory>
 #include <string>
@@ -43,4 +44,6 @@ private:
     bool disabled_ = false; // 실패/종료/명시 반납이 현재 실행을 먼저 끈다.
     ModExecution lastFailure_; // UI/저장 계층에 전달할 진단 사본이다.
 };
+// 비실행 검증을 통과한 정규화 패키지만 실제 메모리 모듈 실행기로 연결한다. 아직 entry를 실행하지 않는다.
+std::unique_ptr<ModRuntime> CreateValidatedModRuntime(const ModPackageResult& package, std::uint32_t sessionSeed, std::string trustedApiSource);
 } // namespace netstorm::platform::modding

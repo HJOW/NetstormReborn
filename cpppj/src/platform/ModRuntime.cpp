@@ -5,6 +5,7 @@
 #include "platform/ErrorLog.h"
 #include <algorithm>
 #include <exception>
+#include <stdexcept>
 
 namespace netstorm::platform::modding { // 실제 Session/파일 기능을 소유하지 않는 독립 실행 계층이다.
 namespace { // 신뢰 실행기 모듈과 UTF-8 변환 보조 원문이다.
@@ -123,4 +124,15 @@ bool ModRuntime::Disabled() const { return disabled_; }
 std::size_t ModRuntime::MemoryUsedBytes() const { return engine_ ? engine_->MemoryUsedBytes() : 0; }
 // 이미 비활성화된 실행의 오류 사본을 읽는다.
 const ModExecution& ModRuntime::LastFailure() const { return lastFailure_; }
+
+// 검증 뒤 사본이 바뀌지 않았는지도 확인해 같은 미션 패키지의 정적 소스만 로더에 넘긴다.
+std::unique_ptr<ModRuntime> CreateValidatedModRuntime(const ModPackageResult& package, std::uint32_t sessionSeed, std::string trustedApiSource) {
+    const auto normalized = Json::Parse(package.normalized);
+    if (!package.succeeded || !normalized || normalized->Dump() != package.package.Dump()) throw std::invalid_argument("실행할 모드 패키지의 검증 결과가 없거나 변경되었습니다.");
+    const auto& manifest = (*normalized)["manifest"];
+    std::vector<ScriptModuleSource> modules;
+    // 실제 파일을 다시 읽지 않고 검증할 때 고정한 원문만 복사한다.
+    for (const auto& [name, source] : (*normalized)["modules"].Members()) modules.push_back({name, source.AsString()});
+    return std::make_unique<ModRuntime>(manifest["id"].AsString(), sessionSeed, std::move(trustedApiSource), std::move(modules), manifest["entry"].AsString());
+}
 } // namespace netstorm::platform::modding
