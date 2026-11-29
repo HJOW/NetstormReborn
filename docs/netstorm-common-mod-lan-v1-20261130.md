@@ -2,7 +2,7 @@
 
 이 확장은 단일 플레이 공통 [API0.1.0](netstorm-common-mod-api-v0-20261128.md)의 이름·인자·조회 값·원래 입력 의미를 유지하면서 LAN 입장/실행/복구 규칙을 별도로 정의한다. guest의 새 파일·네트워크·OS 기능을 추가하지 않는다. WB와 DN이 이 확장을 구현했다는 뜻은 아니다.
 
-**1411 상태:** 구성 바이트/해시와 불일치 분류는 C++ 구현·독립 벡터11검사를 통과했다. 게임 연결 입장 제어·전투 실행/복구·실제 TCP 검증은 CP-MOD-5b2/5b3의 미완료 작업이다. 현재 제품의 LAN 모드 실행은 계속 닫혀 있다. [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
+**1412 상태:** 구성11/11과 입장 전송 기반16/16·기존 전송30/30을 통과했다. 제한된 세 단계 합의와 실제 loopback의 Native1/63h 보류를 확인했다. 실제 앱/로비 정책 공급5b2a2·전투 실행/복구·게임 TCP 검증은 CP-MOD-5b2/5b3의 미완료 작업이다. 현재 제품의 LAN 모드 실행은 계속 닫혀 있다. [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
 
 ## 1. 구성 고정
 
@@ -43,7 +43,7 @@ LAN 상태의 미션 표기는 `LAN`으로 정한다. 로컬 sessionId/sequence�
 
 결정론은 같은 정규화 상태/사건/입력열을 주었을 때의 공통 결과로 검증한다. 실제 LAN은 기존 공유 월드/객체/SP 일치와 입력 전송으로 검증한다. 서로 다른 localOwner/UI를 같은 입력이라고 간주하지 않는다.
 
-## 4. 연결 입장 제어 설계 — 후속 구현 대상
+## 4. 연결 입장 제어 — 전송 기반과 앱 결선
 
 대기실의 NRL 제어 합의에서 목록/해시를 검사하고 전투의 고정 구성을 인계한다. 실제 게임 소켓에서도 Native 연결 type1 통지/로그인 전 입장 검사를 끝낸다. type1은 보관된 로그인/63h를 즉시 송신하므로 검사 완료까지 보류해야 한다.
 
@@ -52,6 +52,23 @@ LAN 상태의 미션 표기는 `LAN`으로 정한다. 로컬 sessionId/sequence�
 입장 완료는 OS 소켓 연결 상태와 구별한다. 기존 소켓/버퍼의 `RebindHooks` 인계에는 고정 구성/입장 상태도 따라간다. 실제 packet observer에서 닫는 것만으로 원본 receiver 실행을 막았다고 간주하지 않는다.
 
 대기실은 State7 전에 닫히고 Player span도 재할당된다. 이 수명의 로비 객체를 게임 내내 보관하지 않는다. 게임 소켓의 독립 입장 상태가 초기 접속과 기존 ID 복구에 공통으로 적용된다.
+
+1412의 `ModLanAdmission`/`LocalTcpTransport`는 선택 정책이 있는 새 소켓에만 이 기반을 적용한다. 실제 앱/로비의 정책 공급은5b2a2로 남는다. 정책이 없는 기존 전송 경로는 그대로다. magic8B는 `ff fe 4e 53 4d 4c 01 00`이며 두 번째 BYTE `fe`는 원본 마지막 패킷 타입89h 밖이라 Native 버전/타입과 혼동하지 않는다. 헤더16B는 magic8B·kind u32·payload 길이 u32이며 payload는 최대4108B다.
+
+| kind | payload |
+| --- | --- |
+| 1 Hello | battleId u32, seed u32, flags u32, 구성 wire |
+| 2 Welcome | battleId u32, seed u32, flags=0 u32, 구성 wire |
+| 3 Confirm | 구성 본문 SHA-256 raw32B, battleId u32, seed u32 |
+| 4 Reject | code text(최대32B), id text(최대64B) |
+
+Hello flags의 bit0은 seed 비교, bit1은 battleId 비교다. 수신자의 자체 비교 조건과 OR하므로 상대가 수신자의 복구 검사를 끌 수 없다. 구성 비교 뒤 전투/seed 조건을 확인한다. 서버는 Welcome 송신 뒤 유효한 Confirm 수신까지, 클라이언트는 Confirm 전체 송신까지 Native1을 보류한다. 거부 시 고정 코드/검증된 ASCII id만 허용한다. 구성 네 코드 외 `modBattleMismatch`·`modSeedMismatch`·`modProtocolRequired`·`modInvalidAdmission`·`modAdmissionTimeout`을 사용한다.
+
+서버는 최초2B가 `ff fe`가 아니면 빈 활성 구성일 때만 그2B를 Native 입력에 돌려주고 기존 경로를 허용한다. 활성 모드가 있으면 거부 응답을 보낸다. 빈 구성의 송신자는 기본으로 원래 경로를 사용하고, 확장 상대를 아는 경우 `sendEmptyProfile`로 빈 구성도 명시 합의할 수 있다. 통신 합의를 마친 상태와 OS 준비 상태를 구별하므로 기존 `ReuseConnect`의0/1/-1 의미는 유지된다.
+
+제한 시간15초는 OS connect·호스트 준비 대기·부분 I/O·거부 송신을 포함한 실제 단조 시각이며 게임 pause와 무관하다. `RebindHooks` 뒤에도 같은 노드의 정책/부분 버퍼/제한 시각을 유지한다. 거부는 Native2를 만들지 않는다. Native1 전에 취소된 양수 노드는 자신의 정확한 초기 패킷 토큰만 반납하고, 거부 콜백이 같은 슬롯에 새로 보관한 패킷은 보존한다.
+
+[독립 입장 벡터](../shared/modding/lan-v1/conformance/admission-vectors.json)는 Python struct로 요청/수락/확인/내용 거부의 네 프레임을 만든다. 이는 실제 게임의 로비 결선·MOD 실행·복구 검사 완료를 뜻하지 않는다.
 
 ## 5. 기존 ID 복구 설계 — 후속 구현 대상
 

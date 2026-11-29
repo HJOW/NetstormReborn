@@ -92,6 +92,11 @@ void RawConnectionRegistry::StoreConnectPacket(std::int32_t id,std::span<std::ui
     auto copy=DuplicateRawPacket(packet,0,{},dispatch);if (!copy.present) return;
     if (!nextToken_) throw std::overflow_error("접속 초기 패킷 opaque 토큰 소진");const auto token=nextToken_++;connectPackets_.emplace(token,std::move(copy.allocation));slot=token; //4dece0의 전체 복사가 끝난 뒤에만 현재 칸에 공개한다.
 }
+// 확장 입장이 Native1 전에 끝나면 송신하지 않은 자기 복제만 해제한다.
+void RawConnectionRegistry::DiscardConnectPacket(std::int32_t id,std::uint32_t expected) {
+    if (!expected || id<0 || id>=static_cast<std::int32_t>(buffers_.size())) return;
+    auto& slot=buffers_[static_cast<std::size_t>(id)];if (slot!=expected) return;Release(expected);slot=0; // 패킷 해제에는 사용자 콜백이 없으며 다른 세대의 칸은 건드리지 않는다.
+}
 // 송신 callback이 현재 버퍼 칸을 바꿔도 원문처럼 free 단계에서 다시 읽는다.
 void RawConnectionRegistry::SendConnectPacket(std::int32_t id) {
     if (id<0) return;if (id>=static_cast<std::int32_t>(buffers_.size())) throw std::out_of_range("접속 통지의 실제22칸 범위");auto& slot=buffers_[static_cast<std::size_t>(id)];if (!slot) return;const auto found=connectPackets_.find(slot);if (found==connectPackets_.end()) throw std::logic_error("접속 통지의 현재 복제 버퍼 물리 미연결");const auto packet=found->second;

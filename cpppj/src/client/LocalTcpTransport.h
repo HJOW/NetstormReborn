@@ -10,6 +10,7 @@
 #include <vector>
 
 namespace netstorm::client { // 원문 Ztrans/Zocket의 OS 경계만 Windows TCP 소유자로 옮긴다.
+namespace modding { struct ModLanAdmissionPolicy; } // 원본 게임 표 앞의 선택적 MOD 입장 정책이다.
 // IPv4 LAN의 TCP listener·accepted 노드·client9를 같은 장기 연결표와 원문 패킷 분배기에 보관한다.
 // 생성은 소켓을 열지 않는다. Listen/Connect를 명시 호출해야 하며 단독 미션/Edit의 내부 전송을 대체하지 않는다.
 class LocalTcpTransport final {
@@ -18,6 +19,9 @@ public:
     LocalTcpTransport(std::span<const std::uint8_t> players,const bool& server,o::PacketDispatchHooks hooks,std::shared_ptr<o::RawConnectionRegistry> registry={},std::shared_ptr<o::PacketRegistrationTable> registrations={}); // Player9와 현재 서버 권한/실제 진단 장치는 이 owner보다 오래 살아야 한다.
     ~LocalTcpTransport(); // 최종 owner 종료에서 자기 노드의 별칭과 OS 핸들을 반드시 반납한다. 정상 State cleanup은 CloseAll로 요청한다.
     void RebindHooks(o::PacketDispatchHooks hooks); //같은 현재 노드/등록표를 유지하고 새 World의 현재 Player/기록·수명 효과만 연결한다.
+    void SetModAdmission(std::shared_ptr<const modding::ModLanAdmissionPolicy> policy); // 소켓/리스너 생성 전에만 입장 정책을 고정한다. 빈 값은 기존 전송 그대로다.
+    bool ModAdmissionReady(std::int32_t id) const; // OS Status와 구별되는 현재 소켓의 입장 완료다.
+    const std::string& LastModAdmissionError() const; // 닫힌 노드도 마지막 고정 원인 코드/id를 진단할 수 있다.
     LocalTcpTransport(const LocalTcpTransport&)=delete; // 실제 socket/노드와 현재 등록표의 반납 권한을 복제하지 않는다.
     LocalTcpTransport& operator=(const LocalTcpTransport&)=delete; // 생존 연결의 고정 주소를 다른 전송으로 대입하지 않는다.
     LocalTcpTransport(LocalTcpTransport&&)=delete; // 등록된 callback의 this와 안정된 노드 주소를 이동하지 않는다.
@@ -72,6 +76,10 @@ private:
     std::int32_t SocketReadiness(Node& node) const; //004e1800의 TCP select writable/exception과 오류 시 socket 닫기만 수행하며 type1/2는 알리지 않는다.
     void Accept(); // 원문 pending31칸 상한 아래에서만 실제 accepted 소켓을 등록한다.
     bool CompleteConnection(Node& node); // 같은 socket 준비 조회 뒤 실제 Poll에서만 type1/2를 알린다.
+    bool CompleteModAdmission(Node& node); // Native type1/최초 프레임 전에 제어 부분 송수신을 진행한다.
+    void RejectModAdmission(Node& node,std::string code,std::string id={},std::int32_t error=0); // Native2/receiver를 부르지 않고 자기 노드를 반납한다.
+    void DiscardAdmissionPacket(Node& node); // Native1 이전에 취소된 노드가 소유한 초기 패킷 복제만 반납한다.
+    std::uint64_t AdmissionMilliseconds(const Node& node) const; // 게임 정지와 독립적인 단조 ms를 읽는다.
     bool ReceiveOne(Node& node,bool* consumed=nullptr); // 한 선언 프레임만 부분 수신하며 무효/sentinel이면 같은 Poll의 추가 분배를 멈춘다.
     bool SendPacket(std::int32_t destination,std::span<const std::uint8_t> packet,std::span<std::uint8_t> writable,o::PacketConnection* direct=nullptr); // 일반 번호 송신은 gate를 적용하고 이미 선택된 실제 가상 this만 직접 노드/큐를 사용한다.
     void SendNode(Node& node,std::span<const std::uint8_t> packet); // buffered는 미확정 집합에 추가하고 직접 송신은 wire에 넣는다.
@@ -90,6 +98,8 @@ private:
     std::shared_ptr<o::RawConnectionRegistry> registry_; // Local/Edit/State와 공유할 수 있는 실제 장기 연결표다.
     zacket::LocalMissionTransport dispatcher_; // Open하지 않고 같은 단일/집합 등록표와 분배 순서만 사용한다.
     std::list<std::unique_ptr<Node>> nodes_; // callback/Registry 대여 중 주소가 바뀌지 않는 자기 노드 owner다.
+    std::shared_ptr<const modding::ModLanAdmissionPolicy> admissionPolicy_; // 새 노드가 복사하는 정책이며 RebindHooks로 바꾸지 않는다.
+    std::string lastAdmissionError_; // 데이터 전체 대신 제한된 코드/id만 남긴다.
     std::uintptr_t listener_{kInvalidSocket}; // 실제 TCP listener 핸들이며 생성자에서는 열지 않는다.
     std::uint32_t port_{}; // 현재 listener가 성공한 실제 포트다.
     mutable std::int32_t lastError_{}; // 원문의 상태 조회도 갱신할 마지막 실제 Winsock 오류이며 정상값을 합성하지 않는다.

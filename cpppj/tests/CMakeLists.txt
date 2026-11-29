@@ -3993,6 +3993,12 @@ target_sources(netstorm_tests PRIVATE ModLanConfigTests.cpp)
 add_executable(netstorm_mod_lan_config_tests FocusedTestMain.cpp ModLanConfigTests.cpp)
 target_link_libraries(netstorm_mod_lan_config_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_mod_lan_config_tests)
+# MOD 제어 부분 I/O와 기존 TCP/registry의 실제 입장 순서를 창 없이 검사한다.
+set_source_files_properties(ModLanAdmissionTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_MOD_ADMISSION_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../..\"")
+target_sources(netstorm_tests PRIVATE ModLanAdmissionTests.cpp)
+add_executable(netstorm_mod_lan_admission_tests FocusedTestMain.cpp ModLanAdmissionTests.cpp)
+target_link_libraries(netstorm_mod_lan_admission_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_mod_lan_admission_tests)
 # 실제 Options/HTML/Windows 파일 선택·설치/취소/재실행/초기화를 검사하는 고정 목적 도구다.
 add_executable(netstorm_mod_management_live ClientModManagementLive.cpp)
 target_link_libraries(netstorm_mod_management_live PRIVATE netstorm)

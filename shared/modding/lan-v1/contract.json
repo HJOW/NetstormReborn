@@ -1,7 +1,7 @@
 {
   "extension": "netstorm-mod-lan",
   "version": 1,
-  "status": "configuration-fixed-transport-validation-pending",
+  "status": "configuration-fixed-admission-infrastructure-application-validation-pending",
   "apiVersion": "0.1.0",
   "mathProfile": "stdlib-fdlibm-js-v0",
   "execution": "peer-local-input-v1",
@@ -11,10 +11,79 @@
   "byteOrder": "little-endian",
   "textEncoding": "utf-8-byte-length-u32-prefix",
   "hash": "sha256-lowercase-hex",
-  "runtimeMaterial": ["text:NetStorm MOD runtime 1", "text:trusted-api-source", "text:trusted-math-source"],
-  "configMaterial": ["magic:4", "version:u32", "apiVersion:text", "mathProfile:text", "execution:text", "runtimeSha256:32", "activeCount:u32", "packages:id-ascii-sorted:id-text,version-text,normalizedPackageSha256-32"],
+  "runtimeMaterial": [
+    "text:NetStorm MOD runtime 1",
+    "text:trusted-api-source",
+    "text:trusted-math-source"
+  ],
+  "configMaterial": [
+    "magic:4",
+    "version:u32",
+    "apiVersion:text",
+    "mathProfile:text",
+    "execution:text",
+    "runtimeSha256:32",
+    "activeCount:u32",
+    "packages:id-ascii-sorted:id-text,version-text,normalizedPackageSha256-32"
+  ],
   "wire": "configMaterial + sha256(configMaterial):32",
   "emptyRuntimeSha256": "0000000000000000000000000000000000000000000000000000000000000000",
-  "comparisonOrder": ["modListMismatch", "modVersionMismatch", "modContentMismatch", "modRuntimeMismatch"],
-  "notes": "활성 모드만 전투별 원문 사본으로 고정한다. 원본 패킷/저장 형식은 유지하며 게임 연결 입장 제어와 실제 TCP/복구 검증은 후속 단계다."
+  "comparisonOrder": [
+    "modListMismatch",
+    "modVersionMismatch",
+    "modContentMismatch",
+    "modRuntimeMismatch"
+  ],
+  "notes": "활성 모드만 전투별 원문 사본으로 고정한다. 원본 패킷/저장 형식은 유지한다. 입장 전송 기반과 실제 앱 결선/게임 TCP·복구 완료를 구별한다.",
+  "admission": {
+    "magicHex": "fffe4e534d4c0100",
+    "headerBytes": 16,
+    "maxPayloadBytes": 4108,
+    "timeoutMilliseconds": 15000,
+    "header": [
+      "magic:8",
+      "kind:u32",
+      "payloadBytes:u32"
+    ],
+    "frames": {
+      "1:hello": [
+        "battleId:u32",
+        "seed:u32",
+        "flags:u32",
+        "configWire"
+      ],
+      "2:welcome": [
+        "battleId:u32",
+        "seed:u32",
+        "flags:u32=0",
+        "configWire"
+      ],
+      "3:confirm": [
+        "configSha256:32",
+        "battleId:u32",
+        "seed:u32"
+      ],
+      "4:reject": [
+        "code:text<=32",
+        "id:text<=64"
+      ]
+    },
+    "helloFlags": {
+      "1": "verifySeed",
+      "2": "verifyBattle"
+    },
+    "readiness": "outgoing: confirm fully sent; incoming: confirm received and verified; before Native1",
+    "legacy": "empty incoming profile accepts non-fffe Native prefix; empty outgoing is legacy unless sendEmptyProfile",
+    "failureCodes": [
+      "modListMismatch",
+      "modVersionMismatch",
+      "modContentMismatch",
+      "modRuntimeMismatch",
+      "modBattleMismatch",
+      "modSeedMismatch",
+      "modProtocolRequired",
+      "modInvalidAdmission",
+      "modAdmissionTimeout"
+    ]
+  }
 }

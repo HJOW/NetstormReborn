@@ -32,6 +32,7 @@ public:
     void FlushDirect(std::uint32_t token) const; //004e2920이 고른 현재 노드의 가상+0c를 같은 실제 owner에서 호출한다. 이전 미션의 살아 있는 노드도 새 coordinator의 소유 여부로 생략하지 않는다.
     TransportPollResult ReceiveDirect(std::uint32_t token) const; //현재 전역 ID가 선택한 이전 Source 노드도 실제 가상 수신으로 진행해 정상 종료 통지를 소비한다.
     void StoreConnectPacket(std::int32_t id,std::span<std::uint8_t> packet,RawPacketDispatch& dispatch); //004e2620의 성공 후 기존 버퍼free/0→비NULL의 observer1·길이 재조회·복제·현재 칸 공개다. 빈 span은 NULL이다.
+    void DiscardConnectPacket(std::int32_t id,std::uint32_t expected); // 확장 입장 전에 취소한 노드가 보관한 정확한 초기 패킷만 반납하며 새 세대의 버퍼는 보존한다.
     void SendConnectPacket(std::int32_t id); //004e2f00의 비음수 ID/비영 버퍼→현재 가상+4→현재 버퍼free→칸0 순서다.
     bool Owns(std::uint32_t token) const; //해제 후 노드를 다시 읽지 않는 순수 존재 조회다.
     PacketConnection& Node(std::uint32_t token) const; //같은 현재 생존 노드만 읽는다.

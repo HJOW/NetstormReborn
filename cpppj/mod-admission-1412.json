@@ -1,0 +1,29 @@
+{
+  "unit": 1412,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "72ca88aff11e94fef1d2bfbd99afb7e85a8368aed7343ce9deb820c9c7326d45",
+  "focused": {
+    "modLanAdmission": 16,
+    "localTransport": 30,
+    "modLanConfig": 11
+  },
+  "independentAdmissionFrames": 4,
+  "fixtureReproducible": true,
+  "gameRun": false,
+  "loopbackTcpTests": true,
+  "originalExeSha256": "a305414cfe0b94494bb32fef2b359e920e9daba225e0821b76aea1f9f8e7d236",
+  "logs": "extracted/cpp-mod-admission-1412",
+  "protectedFiles": 3232,
+  "protectedUnchanged": true,
+  "remaining": [
+    "5b2a2 actual lobby/application policy and frozen owner handoff",
+    "5b2b actual initial seed and LAN MOD runtime",
+    "5b2c native save bound recovery capsule and local fault state",
+    "5b3 actual game TCP bot/determinism/baseline",
+    "5c distribution",
+    "post1 DN plan sync",
+    "post2 KO/EN MOD developer documents"
+  ]
+}
