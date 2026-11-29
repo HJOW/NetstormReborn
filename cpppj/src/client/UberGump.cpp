@@ -3,6 +3,7 @@
 #include "client/SessionStateDump.h" // 검사 전용 Session 상태 덤프(2026-11-09 추가)다.
 #include "client/RawCameraPan.h"
 #include "client/HudChatGeometry.h" // 방향키는 현재 채팅 입력줄의 표시 여부를 먼저 확인한다.
+#include "client/ClientMods.h" // 모드 조회/예약은 실제 World와 원래 입력/시계에만 연결한다.
 #include "client/MoveDialog.h" //HTML 명령의 같은 실제 모달 위치 처리를 사용한다.
 #include "client/RawEdgeScroll.h"
 #include "client/RawMinimapControls.h"
@@ -520,7 +521,23 @@ UberGump::UberGump(Client& client) : client_(client),missionOptions_(client.Game
     Compose(); client_.ShowScene();
 }
 // 입력 참조를 먼저 없애고 메뉴가 소유한 월드를 이 구현 파일에서 제거한다.
-UberGump::~UberGump() { ClearWorld();ReleaseCurrentGuideMission(); }
+UberGump::~UberGump() { DisposeMods();ClearWorld();ReleaseCurrentGuideMission(); }
+// 기본 비활성 실행은 컨트롤러/JS/패키지를 만들거나 읽지 않는다.
+modding::ClientMods& UberGump::Mods() {
+    if (!mods_) mods_ = std::make_unique<modding::ClientMods>(client_, [this] {
+        const auto* menus = rawButtons_ ? rawButtons_->Menus() : nullptr;
+        const auto* chat = menus ? menus->ChatGeometryBackend() : nullptr;
+        return modding::ClientModView{world_, mission_ ? mission_->Name() : std::string{}, world_ && mission_ && missionRuntime_ && worldMissionToken_ == missionRuntime_->saveToken,
+            state_.phase != ClientPhase::Mission || !popup_.empty() || !rawButtons_ || rawButtons_->CurrentDialog() || rawButtons_->HasCapture() || !menus || menus->HelpOpen() || menus->HasMenus() || menus->HtmlWindowsOpen() || (chat && chat->InputVisible()) || client_.TextCompositionActive()};
+    });
+    return *mods_;
+}
+// 원래 큐의 현재 사람 입력 뒤에만 모드 예약을 확정한다.
+void UberGump::ModsBeforeInput() { if (mods_) mods_->BeforeInput(); }
+// 실제 프레임의 현재 World/Session 사본으로만 사건을 발행한다.
+void UberGump::ModsAfterFrame() { if (mods_) mods_->AfterFrame(); }
+// 초기화와 종료에서 늦은 오류 기록도 현재 저장소보다 먼저 닫는다.
+void UberGump::DisposeMods() { if (mods_) { mods_->Dispose(); mods_.reset(); } }
 // 먼저 Tutorial→Start 순서로 같은 Session의 참조를 닫고 미션의 실제 데이터와 Script는 Guide 해제까지 남긴다.
 void UberGump::DetachMissionWorldBindings() {
     if (missionRuntime_) { missionRuntime_->tutorial.reset();missionRuntime_->start.reset(); } //Tutorial이 빌리는 Start를 먼저 파괴하지 않는다. gate/state/guided는 이 경계에서 쓰지 않는다.
@@ -529,6 +546,7 @@ void UberGump::DetachMissionWorldBindings() {
 }
 // 같은 공용 소멸이 Tutorial 전역·실제 AI·기본 Config만 반납한다. 원문에는 World·입력·Resume·메뉴 음악 전환이 없다.
 void UberGump::ReleaseCurrentGuideMission() {
+    if (mods_) mods_->End("leave"); // Guide가 교체될 때 옛 World와 새 이름을 섞어 공개하지 않는다.
     if (world_ && world_->Connecting() && missionRuntime_ && worldMissionToken_==missionRuntime_->saveToken) rawButtons_->Menus()->CloseMissionLoading(); // 현재 미션의 진행 안내만 반납하며 World는 원래 State 정리 위치까지 유지한다.
     ReleaseCampaignGuideMission(client_,state_,mission_,missionRuntime_,missionFortRequest_,*missionRestrictions_,missionNumber_,worldMissionToken_,client_.SurfaceStorage()->links.mission);
 }
@@ -539,6 +557,7 @@ void UberGump::ClearWorld() {
     CloseScenarioUi(true); // Session을 빌리는 Scenario 모달/보류 문서를 기존 실제 World보다 먼저 반납한다.
     CloseLanLobby();lan_.reset();state_.Cancel("LoadLanBattleWorld"); // Player 주소를 다시 만들기 전에 제어 연결과 이전 일반 시작 요청을 반납한다.
     if ((world_ && world_->Session().ConnectionCallbackActive()) || (editor_ && editor_->metaWorld && editor_->metaWorld->ConnectionCallbackActive())) throw std::logic_error("패킷 콜백 실행 중 전체 World 정리 재진입"); // UI/공유 저장소를 일부 반납하기 전에 전체 정리를 거부한다.
+    if (mods_) mods_->End("leave"); // 실제 반납 가능한 World임을 확인하고 마지막 사본으로 종료한다.
     if (rawButtons_ && rawButtons_->Menus()) rawButtons_->Menus()->CloseSaveFortNameDialogs(); // 숫자 창도 현재 Session의 확정 장치를 반납한 뒤 월드를 해제한다.
     ClearPage(); // 현재 부모의 OnExit를 월드/미션 수명보다 먼저 같은 큐에 반납한다.
     if (rawButtons_ && rawButtons_->Menus()) rawButtons_->Menus()->CloseEditorIslandWindows(); // 창/루트 드래그의 실제 Session 대여를 월드보다 먼저 반납한다.
@@ -577,6 +596,7 @@ void UberGump::RetireWorldForState() {
     auto* session=world_ ? &world_->Session() : editor_ ? editor_->metaWorld.get() : nullptr;
     if (!session) throw std::logic_error("State Runtime 반납의 현재 게임/메타 Session 소유자 누락");
     if (session->ConnectionCallbackActive()) throw std::logic_error("패킷 콜백 실행 중 State Runtime 반납 재진입"); // 공유 Pool/Player를 사용하는 실행자가 남아 있으면 전체 부모가 시작되면 안 된다.
+    if (mods_) mods_->End("replace"); // 반납 중인 Session을 다시 읽지 않고 마지막 사본만 사용한다.
     CloseLanLobby(); // Native 자식/Player 반납 전에 제어 소켓을 닫되 같은 State7 요청의 장기 owner는 유지한다.
     if (rawButtons_ && rawButtons_->Menus()) rawButtons_->Menus()->CloseSaveFortNameDialogs(); // State 전환도 같은 숫자/이름 모달의 장치를 먼저 닫는다.
     if (world_) mapUserName_=session->CurrentHandle(); //메타 수명은 호스트 사용자 이름을 빈 게임 handle로 덮지 않는다. State7의 새 Guide 요청/Zone도 보존한다.
@@ -923,6 +943,7 @@ void UberGump::RefreshWindowTitle() {
 }
 // 원본 Begin의 현재 finish/release 뒤 새 빈 미션을 만든다. StartDemo의 직접 지정값도 설치 전에 공급한다.
 void UberGump::BeginMission(std::string name,std::uint32_t demo,std::uint32_t mode) {
+    if (mods_) mods_->End("replace"); // 새 Guide 생성 전에 옛 미션의 예약/구독을 닫는다.
     if (const auto parent=rawButtons_->MainMenuToken()) rawButtons_->KillGump(parent); //원본에 없는 --mission 예약은 첫 Native State3보다 앞일 수 있다. 실제 Begin 시 일반 메인 버튼 선택과 같은 부모 Kill을 예약해 Guide의 dialogsClear를 막지 않게 한다.
     auto source=mission_ ? mission_->FileSource() : o::ConfigInterface::FileReader{};if (IsSkirmishMissionName(name) && skirmishSource_) source=skirmishSource_; /* 12차: 생성 스커미시는 가상 파일을 읽는다. */ auto effects=MissionTransitionEffects();effects.create=[this,demo,mode,source=std::move(source)](std::string_view target) { CreateMission(std::string(target),demo,mode,source); }; //기존 Guide를 해제하기 전에 명시 namespace를 소유 복사하며 다음 공장이 같은 source를 사용한다.
     BeginGuideMission(name,effects);
@@ -1478,6 +1499,7 @@ void UberGump::Event(InputEvent event) {
         hooks.begin=[this](std::uint32_t token) { const std::string name(scriptStrings_.Resolve(token));BeginMission(name); }; // 고리가 해제되기 전에 실제 수명을 확인하고 이름을 소유 복사한다.
         hooks.restart=[this] {
             if (!mission_ || !missionRuntime_) throw std::logic_error("현재 미션 없는 Restart의 원본 선행 조건 위반");
+            if (mods_) mods_->End("restart"); // 실제 Guide 재시작 이전의 구독/예약/VM을 끝낸다.
             const auto request=CaptureMissionReload(mission_->Name(),missionRuntime_->mode64,missionRuntime_->gate.demo);RestartGuideMission(request,MissionTransitionEffects());
         };
         hooks.fork=[this](std::uint32_t parameter) { ForkGuideMission(parameter,MissionTransitionEffects()); };

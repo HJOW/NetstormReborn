@@ -91,6 +91,7 @@ struct ClientOptions {
     // edition: 판본별 필드 배치와 동작을 선택하는 원본 버전.
     o::OriginalEdition edition{o::OriginalEdition::Patch1078};
     bool forceWindow{};                    // 원본 명령줄 "window": 전체화면 설정을 무시한다.
+    bool forceModsOff{};                   // 고정 입력/오라클 검사는 모드 설정 읽기와 실행을 모두 생략한다.
     std::string settings;                  // 원본 명령줄의 설정 글(`키=값;키=값`).
     std::string mission;                   // 복원 검사용: 메뉴 목록이 없는 사용자 미션도 같은 브리핑/월드 경로로 시작한다.
     std::uint64_t frameLimit{};            // 새 옵션(검사용): 0이 아니면 그만큼 그린 뒤 창을 닫는다.
@@ -125,6 +126,8 @@ public:
     void ResetAllSettingsAndClose();
     // 초기화 뒤 종료까지 옛 설정 자동 저장을 막는 현재 상태다.
     bool SettingsResetPending() const { return settingsResetPending_; }
+    bool ModsForcedOff() const { return options_.forceModsOff; } // 검사 진입점의 강제 비활성 값이며 게임 설정으로 저장하지 않는다.
+    bool TextCompositionActive() const { return imeComposing_; } // 실제 IME 미완성 조합 중에는 모드 입력도 차단한다.
     // 메뉴/브리핑 UI가 보유한 게임 시간 정지만 변경한다. 같은 요청은 중첩하지 않고 다른 소유자의 정지를 해제하지 않는다.
     void Pause(bool paused);
     // 원본00460df0의 중첩 정지 한 깊이를 보유한다. 미션의 scriptPaused가 중복 요청을 막아야 한다.

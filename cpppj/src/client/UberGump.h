@@ -25,6 +25,7 @@
 #include <memory>
 
 namespace netstorm::client {
+namespace modding { class ClientMods; } // 실제 Client의 미션별 모드 실행기를 약한 World 조회로 연결한다.
 struct SkirmishWorldPlan; // 12차: 스커미시 시작 월드 계획이다(정의는 SkirmishSetup.h).
 class Client;
 struct RawSurfaceGumpBindings; // 실제 현재 UI 등록표와 저장소 pin을 Storage에 약하게 빌린다.
@@ -71,6 +72,10 @@ public:
     void PollMissionPackets(); // 정상 루프의 메시지 처리 전에 실제 로컬 큐를 폴링하고 같은 미션의 접속 완료만 UI에 공개한다. 외부 TCP/IP 폴링을 대신하지 않는다.
     // 원본 루프8번의 Guide 자리다. 현재0..6 단계와 실제 공통 프레임을 입력보다 먼저 실행한다.
     void MissionFrame();
+    modding::ClientMods& Mods(); // 신뢰된 관리 계층에서만 실제 모드 장치를 지연 생성한다.
+    void ModsBeforeInput(); // 사람 입력 뒤 원래 FIFO 소비 직전에 호출한다.
+    void ModsAfterFrame(); // 실제 게임 프레임 종료 경계의 값 사본/사건 발행이다.
+    void DisposeMods(); // Reset All/앱 종료는 오류 저장 콜백까지 먼저 반납한다.
     void PrepareKernelFrame(); // 같은 실제 GameWorld가 전역 Kernel 앞에서 프레임 입력만 준비한다.
     void FinishKernelFrame(); // 전역 Kernel 뒤 같은 월드의 표시 자료만 수집한다.
     // 커널이 월드를 진행한 직후 변경된 실제 장면을 제출한다.
@@ -338,6 +343,7 @@ private:
     std::uint32_t& menuConfigRevision_; // 이름 변경/설정/목록이 같은00542678 dirty를 직접 사용한다.
     std::uint32_t& commandGump_; // 실제00548740의 같은 Client Chat 현재 포인터이며 전체 공장이 이 슬롯을 갱신한다.
     std::shared_ptr<GameWorld> world_; // Kernel 밖의 실제 월드 전체를 소유하며 실행 중 패킷 콜백도 같은 표시/Session 수명을 유지한다.
+    std::unique_ptr<modding::ClientMods> mods_; // 현재 미션 VM과 다음 미션 설정을 소유하며 World보다 먼저 반납한다.
     // userInput_: 플레이 입력을 선택·카메라·명령 동작으로 전달하는 처리기 (std::unique_ptr<UserInput>).
     std::unique_ptr<UserInput> userInput_;
     // 실제 미션 설치 완료 시점의 월드 객체 수다. 선행 Fort 파싱을 만들지 않고 진단 mission 행에 사용한다.

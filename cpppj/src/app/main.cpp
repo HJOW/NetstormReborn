@@ -665,6 +665,7 @@ int RunClient(std::vector<std::string> arguments,std::shared_ptr<netstorm::o::Ra
     if (mcpMode) { mcp = std::make_unique<netstorm::app::McpServer>(); mcp->Start(); }
     if (fixedTime.frameMilliseconds) netstorm::client::EnableFixedClientTime(fixedTime); // Client 시계 원점보다 먼저 켠다.
     else if (fixedTime.unixSeconds!=netstorm::client::FixedClientTime{}.unixSeconds) throw std::invalid_argument("--fixed-unix-seconds는 --fixed-frame-ms와 함께만 사용");
+    options.forceModsOff = !uiScript.empty() || !view.empty(); // 고정 입력/오라클 관측은 모드 저장과 실행을 건너뛴다.
     netstorm::client::Client client(std::move(options));
     std::optional<netstorm::app::InspectView> inspect;
     if (!view.empty()) inspect.emplace(client, view);

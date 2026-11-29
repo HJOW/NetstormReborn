@@ -293,6 +293,7 @@ Client::Client(ClientOptions options)
 }
 // 월드/소리 프로세스→음악·음향→화면→GDI/창 순서로 참조 대상보다 사용자를 먼저 정리한다.
 Client::~Client() {
+    if (menu_) menu_->DisposeMods(); // 실제 연결/UI/시계 장치보다 먼저 마지막 사건과 VM을 반납한다.
     nativeStartupComplete_=0; // 호스트 최종 소멸의 부분 반납 뒤 합성 WM_DESTROY가 종료된 메뉴를 다시 정리하지 않게 한다.
     configuration_.onChanged = {}; // 부분 반납 중인 Client를 콜백으로 다시 읽지 않게 먼저 해제한다.
     connectionGlobals_->ShutdownDevices(); //최종App경계에서actual Node/Source순환을먼저끊는다.NativeState7/19의부분정리로대체하지않는다.
@@ -607,6 +608,7 @@ int Client::Run() {
             if (inputHookError) { try { beforeInput(*this); } catch (const std::exception& error) { inputHookError(error.what()); } } // 4차 MCP: 잘못된 입력 도구 호출은 응답 오류로 돌리고 게임은 계속한다.
             else beforeInput(*this);
         }
+        if (menu_) menu_->ModsBeforeInput(); // 사람/MCP 입력 뒤 원래 입력 소비 직전만 모드 예약을 확정한다.
         if ((input && input(*this)) || (!input && menu_ && menu_->Input())) {
             screen_->SetMode(ScreenMode::kFallbackWindowed, windowWidth_, windowHeight_, initWindowPos_);
             SendMessageA(window, WM_CLOSE, 0, 0);
@@ -638,6 +640,7 @@ int Client::Run() {
         Frame();
         if (trace_->heapTrace) WriteDiagnosticLog(29,"allocated = "+std::to_string(std::bit_cast<std::int32_t>(trace_->heapAllocated))+"\n"); //438dc0/4395df 공통 Frame 뒤다.437f0은 실제 단일RET이므로 새 힙 순회/집계를 합성하지 않는다.
         ConsumeChatInputToggle(chatWindowGlobals_->inputLineOff,[this] { if (menu_) menu_->ToggleChatInput(); }); //원문439b96: 양쪽 갱신 가지의 그리기 뒤/커서·Sleep 앞에서 한 번 전환하고0을 쓴다.
+        if (menu_) menu_->ModsAfterFrame(); // 실제 Kernel/표시/채팅 전환 뒤 같은 경계의 사건을 발행한다.
         if (afterFrame) afterFrame(*this);
         // 12. 커서 위치를 읽어 같은 자리에 다시 놓고(원본 그대로, 목적 미확인), 설정한 만큼 쉰다.
         POINT cursor{};
@@ -732,6 +735,7 @@ void Client::SaveOptions() {
 
 // 15차의 확정 동작은 파일 초기화 성공 뒤에만 자동 저장을 차단하고 기존 WM_CLOSE 종료 경로를 예약한다.
 void Client::ResetAllSettingsAndClose() {
+    if (menu_) menu_->DisposeMods(); // 저장 파일을 지우기 전에 늦은 모드 오류 저장부터 끊는다.
     if (!options_.userData) throw std::logic_error("설정 초기화에는 사용자 데이터 루트가 필요합니다");
     ResetAllUserSettings(*options_.userData);
     settingsResetPending_=true;
@@ -1446,6 +1450,7 @@ std::intptr_t Client::HandleMessage(NativeHandle windowHandle, unsigned message,
         }
         break;
     case WM_CLOSE:
+        if (menu_) menu_->DisposeMods(); // Native 종료 정리 이전에 destroy 사건과 늦은 오류 저장을 끝낸다.
         closing_ = true;
         if (screen_) screen_->Clear({0, 0, screenWidth_, screenHeight_}, 0);
         break;

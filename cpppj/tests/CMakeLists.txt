@@ -3959,6 +3959,11 @@ target_sources(netstorm_tests PRIVATE ModSessionRunnerTests.cpp)
 add_executable(netstorm_mod_session_tests FocusedTestMain.cpp ModSessionRunnerTests.cpp)
 target_link_libraries(netstorm_mod_session_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_mod_session_tests)
+# 실제 창/OS 시계/원래 입력으로 고정 probe의 미션 수명과 강제 꺼짐을 확인하는 개발 도구다.
+add_executable(netstorm_mod_client_live ClientModsLive.cpp)
+target_link_libraries(netstorm_mod_client_live PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_mod_client_live)
+target_compile_definitions(netstorm_mod_client_live PRIVATE "NETSTORM_MOD_LIVE_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../..\"")
 # 실제 zlocal 양끝(LocalMissionTransport)을 쓰는 연결 등록/활동/전투 이탈 시험만 통합 검사 없이 선택 실행한다. 서버 끝은 Poll의 accept에서 생긴다(단위1304).
 add_executable(netstorm_local_transport_tests FocusedTestMain.cpp LocalMissionTransportTests.cpp ConnectionRegistrationTests.cpp ConnectionActivityTransportTests.cpp BattleLeaveTests.cpp)
 target_sources(netstorm_local_transport_tests PRIVATE EditorLocalTransportTests.cpp) # 일반 Fort의 Source 반납/새 TCP 재사용 경계도 같은 창 없는 집중 대상으로 검사한다(1366).

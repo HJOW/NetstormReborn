@@ -1,0 +1,105 @@
+{
+  "unit": 1405,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "1225fed154b204cbddc4d9f65c87bc3ce1e2dc84ae921c94dd29becd6f284ea7",
+  "focused": {
+    "input": 10,
+    "session": 9,
+    "quickJs": 6,
+    "contract": 3
+  },
+  "live": [
+    {
+      "faults": [],
+      "forcedOff": false,
+      "frames": 1037,
+      "mode": "normal",
+      "queryChecks": 17,
+      "queryPure": true,
+      "selection": true,
+      "sessions": 3,
+      "stage": 3,
+      "exit": 0,
+      "events": 21,
+      "startMissions": [
+        "Tutorial1",
+        "Tutorial1",
+        "Tutorial2"
+      ],
+      "endMissions": [
+        "Tutorial1",
+        "Tutorial1",
+        "Tutorial2"
+      ],
+      "endReasons": [
+        "restart",
+        "replace",
+        "destroy"
+      ],
+      "queued": 3,
+      "blocked": 3,
+      "sequenceValid": true
+    },
+    {
+      "faults": [],
+      "forcedOff": true,
+      "frames": 120,
+      "mode": "forced",
+      "queryChecks": 2,
+      "queryPure": true,
+      "selection": false,
+      "sessions": 0,
+      "stage": 0,
+      "exit": 0,
+      "events": 0
+    },
+    {
+      "faults": [],
+      "forcedOff": true,
+      "frames": 120,
+      "mode": "fixed",
+      "queryChecks": 2,
+      "queryPure": true,
+      "selection": false,
+      "sessions": 0,
+      "stage": 0,
+      "exit": 0,
+      "events": 0
+    }
+  ],
+  "baseline": {
+    "cases": [
+      {
+        "case": "menu",
+        "exit": 0,
+        "stateSame": true,
+        "rawStateSame": true,
+        "logicalSame": true,
+        "logicalSha256": "aca05e2abf89f072e3150024373522be302df9d7c281b09346a1cac4eea0f3c6",
+        "stateRows": 7
+      },
+      {
+        "case": "tutorial1-active",
+        "exit": 0,
+        "stateSame": true,
+        "rawStateSame": false,
+        "logicalSame": true,
+        "logicalSha256": "6bdee8949f617dd835d337a84e8757b140d2ccb533a89c12c2c7d3dd4bd24a31",
+        "stateRows": 1965
+      }
+    ],
+    "installationFiles": 1413,
+    "installationUnchanged": true,
+    "protectedFiles": 1817,
+    "protectedChanged": [],
+    "normalization": "sp row reserved nonparticipant owner0 only; prior exe repeat also differs in this cell"
+  },
+  "remaining": [
+    "CP-MOD-4b2 surrogate log preservation and actual modal/chat/AI participant checks",
+    "CP-MOD-5a management/store",
+    "CP-MOD-5b shared LAN extension",
+    "CP-MOD-5c packaging"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "apiVersion": "0.1.0",
   "profile": "cpp",
-  "status": "pure-api-conformance-passed-game-binding-pending",
+  "status": "single-player-client-binding-verified-management-lan-pending",
   "decompilationHost": "HJOW-Athlon",
   "rootNames": ["apiVersion", "modId", "on", "off", "getState", "getPlayers", "getSelection", "randomInt", "log", "commands"],
   "eventNames": ["sessionStart", "tick", "sessionEnd", "commandResult"],
@@ -32,5 +32,6 @@
   "fixturePolicy": "force-disabled",
   "lanPolicy": "disabled-until-shared-extension",
   "directory": "Saved Games/Netstorm/Mods/<id>",
+  "clientAdapter": {"source": "cpppj/src/client/ClientMods.cpp", "symbols": ["ClientMods::Snapshot", "ClientMods::BeforeInput", "ClientMods::AfterFrame", "ClientMods::End"], "seed": "FortCoreSeed value copy; no game RNG consumption", "ready": "matching Guide token and weak World ownership; connection/SP initialized; not editor or LAN"},
   "engine": {"source": "cpppj/src/platform/ScriptEngine.h", "symbols": ["ScriptEngine", "ScriptEngineLimits"], "library": "NetstormQuickJs", "quickJsLibc": false}
 }
