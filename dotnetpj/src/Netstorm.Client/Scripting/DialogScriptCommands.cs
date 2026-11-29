@@ -15,7 +15,7 @@ public static class DialogScriptCommands
         for (int i = 0; i < key.Length; i++) if (key[i] is >= 'A' and <= 'Z') key[i] = (char)(key[i] + 32);
         uint command = new string(key) switch
         {
-            "tell" => 0x02000095, "donothing" => 0x02000089, "startdemo" => 0x020000c0,
+            "tell" => 0x02000095, "donothing" => 0x02000089, "startdemo" => 0x020000c0, "playintro" => RawIntroMenu.PlayIntroCommand,
             "config" => 0x0200006d, "warning" => 0x02000102, "viewspot" => 0x020000d9,
             "setowner" => 0x020000cc, "salvage" => 0x0200005d, "sendallbucks" => 0x02000118,
             "askeditfort" => 0x020000c9, "readfort" => 0x020000ca,

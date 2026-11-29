@@ -181,6 +181,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File cpppj\package-cpppj.ps1 D:\d
 
 Windows 빌드에는 .NET 10 SDK와 함께 CMake 3.21 이상, Visual Studio 2022 또는 Build Tools의 C++ 도구가 필요합니다. Smacker 영상 디코더는 기존 상류 C 소스에서 별도 `NetstormSmacker.dll`로 자동 빌드하며, 게시 출력에는 대응 소스·LGPL 라이선스도 포함합니다. 게임 실행 사용자에게 CMake/컴파일러는 필요하지 않습니다. 수동 디코더 빌드와 검증 범위는 [DN 1.247 기록](docs/dotnet-canon-1247-20261129.md)을 참고합니다.
 
+영어·독일어 인트로도 빌드/게시/ZIP에 포함합니다. `englishintro2x.smk`·`germanintro2x.smk`는 기본적으로 `assets/game-data/MOVIE` 또는 보호 CD의 `originalCD/MOVIE`에서 읽습니다. 다른 원천은 `dotnet build ... -p:MovieSourceDirectory="D:\NetstormMedia"` 또는 배포 스크립트의 `-MovieSourceDirectory "D:\NetstormMedia"`로 지정합니다. 완성된 `-PublishDir`에는 두 영상과 디코더의 대응 소스·라이선스가 있어야 합니다.
+
 ## 준비
 
 - **.NET 10 SDK**를 설치하고 `dotnet --version`으로 확인합니다. `dotnetpj/global.json`은 10.0.100 이상인 .NET 10 SDK의 최신 기능 버전을 허용합니다.

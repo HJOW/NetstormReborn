@@ -1,5 +1,6 @@
 using Netstorm.Client.Input;
 using Netstorm.Client.Scripting;
+using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Host; // 메인 메뉴의 실제 Gump와 일반 명령 큐를 분배한다.
 
@@ -7,6 +8,10 @@ namespace Netstorm.Client.Host; // 메인 메뉴의 실제 Gump와 일반 명령
 /// 근거: cpppj/src/client/UberGump.cpp의 ActivatePageAction·Event·Tick.</summary>
 public sealed class HostMenuInput
 {
+    /// <summary>PlayIntro가 예약하는 같은 실제 장기720BYTE다. 미선택 입력은 이 장치를 요구하지 않는다.</summary>
+    private LocalMissionStateStorage? _introState;
+    /// <summary>상태를 실행하거나 쓰지 않고 현재 장기 인트로 예약 저장소만 빌린다.</summary>
+    public void BindNativeIntro(LocalMissionStateStorage state) => _introState = state ?? throw new ArgumentNullException(nameof(state));
     /// <summary>공통 Gump 입력과 삭제 수명.</summary>
     private readonly HostMainMenu _menu;
     /// <summary>현재 전체 HTML 창 소유자.</summary>
@@ -64,7 +69,7 @@ public sealed class HostMenuInput
     /// <summary>메인 버튼 명령을 원본처럼 즉시 큐 또는 한 칸의 다음 Tick에 예약한다.</summary>
     public void Post(MainMenuAction action)
     {
-        if (action.Command is "AskEditFort" or "RequestQuitApp" or "ScreenModeAbsChange")
+        if (action.Command is "AskEditFort" or "RequestQuitApp" or "ScreenModeAbsChange" or "PlayIntro")
             ScriptCommand.QueueScriptCommand(action.Command + "," + action.Argument, _queue, _strings,
                 new() { Lookup = DialogScriptCommands.Lookup, Unknown = name => throw new InvalidOperationException("메뉴 명령 조회 실패: " + name) });
         else _pending ??= action;
@@ -105,6 +110,11 @@ public sealed class HostMenuInput
         if (_menu.Tree.LifeState.DialogCount == 0 && ChatToggleKey?.Invoke(input) == true) { _changed(); return false; } // 모달을 보존하면서 F3가 활성 채팅 입력줄에 갇히지 않게 한다.
         if (_menu.Route(input) != 0) { _changed(); return false; }
         if (_editor?.Dispatch(input) == true) { _changed(); return false; }
+        if ((input.Code & 0x03ffffff) == RawIntroMenu.PlayIntroCommand)
+        {
+            _ = RawIntroMenu.DispatchPlayIntroInput(input, _introState ?? throw new InvalidOperationException("PlayIntro의 실제 Native 상태 미연결"));
+            _changed(); return false;
+        }
         // 숨은 입력줄의 문자 Enter는 실제 Chat 창의 표시·열기가 먼저 소비한다. 표시 중이면 아래로 넘긴다.
         if (_chatEnter?.Invoke(input) == true) { _changed(); return false; }
         uint code = input.Code & 0x03ffffff; bool released = (input.Code & InputCode.Release) != 0;

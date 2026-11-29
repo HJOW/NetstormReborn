@@ -38,6 +38,8 @@ public sealed class HostMovieControls : IDisposable
         public readonly MovieLifecycleState Movie = new();
         /// <summary>현재 실제 압축 스트림과 비동기 PCM 소유자다.</summary>
         public WindowsSmackerDecoder? Decoder; public WindowsMoviePcmOutput? Pcm;
+        /// <summary>실제 OpenFile이 성공한 원래 경로 인자다. 재생 판단이나 파일 선택을 바꾸지 않는 관측이다.</summary>
+        public string? SourcePath;
         /// <summary>현재 공개 픽셀과 다음 준비 RGB다.</summary>
         public byte[] Buffer = []; public readonly byte[] Palette = new byte[768];
         /// <summary>원문의 현재 변경/시작/종료 판단이다.</summary>
@@ -63,6 +65,8 @@ public sealed class HostMovieControls : IDisposable
     public bool Active => _current != 0;
     /// <summary>다음 공개/소멸까지 유효한 현재 원시 표시 버퍼다.</summary>
     public ReadOnlyMemory<byte> CurrentPixels => _nodes.TryGetValue(_current, out var node) ? node.Buffer : ReadOnlyMemory<byte>.Empty;
+    /// <summary>현재 singleton이 실제 열기에 사용한 경로만 읽으며 파일·프레임·시계를 진행시키지 않는다.</summary>
+    public string? CurrentSourcePath => _nodes.TryGetValue(_current, out var node) ? node.SourcePath : null;
     /// <summary>같은 실제 트리에 자기 파생 가상 입력/idle/scalar/출력만 결합한다.</summary>
     public HostMovieControls(GumpButtonTree tree, HostMovieContext context)
     {
@@ -139,6 +143,7 @@ public sealed class HostMovieControls : IDisposable
         if (_current != 0) { if (!AtEnd(_nodes[_current])) return false; _tree.Lifetime.Kill(_current); _current = 0; }
         var node = new MovieNode(); uint token = _tree.AllocateNode(node); _nodes.Add(token, node); _tree.Factory.Construct(token, 0, 0, 0, 1); node.Vtable = 0x50d8d8; node.Command = 42; node.Flags |= 0x600;
         node.Decoder = WindowsSmackerDecoder.OpenFile(path); if (node.Decoder is null) { ErrorLog.Note("인트로 영상 열기 실패: " + path); _tree.Lifetime.Kill(token); return false; }
+        node.SourcePath = path;
         try
         {
             var info = node.Decoder.Info; node.Buffer = new byte[checked((int)((ulong)info.Width * info.Height))]; node.Pcm = new(_context.Audio, _context.Mute); node.Pcm.Prepare(info.Audio); node.Timer.Interval = checked((uint)Math.Round(info.MicrosecondsPerFrame / 10, MidpointRounding.AwayFromZero)); Prepare(node);

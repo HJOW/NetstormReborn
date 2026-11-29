@@ -11,7 +11,7 @@ namespace Netstorm.Client.Host;
 /// <param name="Command">원본 명령 이름.</param><param name="Argument">원본 명령 인자.</param>
 public readonly record struct MainMenuAction(string Command, string Argument);
 
-/// <summary>실제 자산과 공통 Gump 트리로 메인 메뉴의 여덟 돌 버튼을 표시한다.
+/// <summary>실제 자산과 공통 Gump 트리로 기본 여덟 돌 버튼과 최초 감지된 Intro 버튼을 표시한다.
 /// 근거: cpppj/src/client/UberGump.cpp의 메인 메뉴 배치와 RawButtonControls.cpp.</summary>
 public sealed class HostMainMenu : IUiControlLocator
 {
@@ -36,15 +36,23 @@ public sealed class HostMainMenu : IUiControlLocator
     /// <summary>같은 트리와 파일 자산의 HTML 장식 생성·출력 장치.</summary>
     public HostGumpDecoration Decoration { get; }
     /// <summary>메뉴 표시 순서에 대응하는 실제 버튼 토큰.</summary>
-    private readonly uint[] _buttons = new uint[8];
+    private readonly uint[] _buttons;
+    /// <summary>최초 영상 감지 결과로 한 번 선택한 같은 표시 순서다. 복원 시 파일을 재탐색하지 않는다.</summary>
+    private readonly string[] _labels;
+    /// <summary>실제 표시 순서와 같은 상위 명령이며 Intro는 원문 PlayIntro다.</summary>
+    private readonly MainMenuAction[] _actions;
 
     /// <summary>파일 팔레트를 적용한 논리 화면과 실제 자산으로 버튼 트리를 생성한다.</summary>
     /// <param name="startup">같은 파일 시스템과 Config를 보유한 시작 화면.</param>
     /// <param name="screen">이미 팔레트를 적용한 논리 화면.</param>
     /// <param name="hooks">실제 입력·시계·음향·부모 사건 장치.</param>
     /// <param name="activate">버튼에서 선택한 현재 상위 메뉴 명령 소비자.</param>
-    public HostMainMenu(HostStartupScene startup, Screen screen, GumpButtonTreeHooks hooks, Action<MainMenuAction>? activate = null)
+    /// <param name="introAvailable">원문 최초 감지 DWORD의 비영이다. true이면 Edit 뒤 Intro를 넣는다.</param>
+    public HostMainMenu(HostStartupScene startup, Screen screen, GumpButtonTreeHooks hooks, Action<MainMenuAction>? activate = null, bool introAvailable = false)
     {
+        _labels = introAvailable ? [.. Labels[..5], "Intro", .. Labels[5..]] : Labels;
+        _actions = introAvailable ? [.. Actions[..5], new("PlayIntro", "0"), .. Actions[5..]] : Actions;
+        _buttons = new uint[_labels.Length];
         ArgumentNullException.ThrowIfNull(startup); ArgumentNullException.ThrowIfNull(screen); ArgumentNullException.ThrowIfNull(hooks);
         _activate = activate;
         if (screen.PaletteLoaded == 0) throw new InvalidOperationException("메인 메뉴에는 실제 파일 팔레트가 필요하다");
@@ -68,20 +76,23 @@ public sealed class HostMainMenu : IUiControlLocator
         RestoreReleasedControls();
     }
 
-    /// <summary>State 정리로 해제된 여덟 메뉴 버튼만 같은 현재 트리·화면·스타일로 다시 만든다. 살아 있는 버튼/모달은 유지한다.</summary>
+    /// <summary>State 정리로 해제된 현재 여덟/아홉 메뉴 버튼만 같은 트리·화면·스타일로 다시 만든다. 살아 있는 버튼/모달은 유지한다.</summary>
     public void RestoreReleasedControls()
     {
         ForgetReleasedControls();
         int left = _tree.Create.ScreenWidth / 2 - 156, top = _tree.Create.ScreenHeight / 2 - 73;
-        // 원본 4열 2행의 순서와 폭·행 간격으로 실제 돌 버튼을 만든다.
+        // 원본 4열의 순서와 폭·행 간격으로 실제 돌 버튼을 만든다. Intro가 있으면 마지막 Quit는 셋째 행이다.
         // 버튼 높이는 20이다. cpppj 는 컨트롤 영역을 {x, y, x+75, y+kButtonHeight(19)+1}로 만들고(UberGump.cpp 2019행)
         // 돌 버튼을 그 영역의 크기(75×20)로 구성한다(RawButtonControls.cpp 294행). 높이 19로 만들면 아래 테두리가 한 줄 위에 그려져
         // 첫 L4a 비교(0.380)에서 버튼마다 3행씩 달랐다. 그 뒤 20으로 바로잡았다.
-        for (int index = 0; index < Labels.Length; index++)
+        for (int index = 0; index < _labels.Length; index++)
         {
             if (_buttons[index] != 0) continue;
-            byte[] label = Encoding.Latin1.GetBytes(Labels[index] + "\0");
+            byte[] label = Encoding.Latin1.GetBytes(_labels[index] + "\0");
             _buttons[index] = _tree.AddStone(75, 20, label, left + (index % 4) * 79, top + (index / 4) * 23);
+            // 원문 메인 가족은 container -80/돌 버튼 -83/배경 자식 -82다.
+            // 현재 루트가 State 정리로 바뀌어도 RawButtonControls::SetControls의 가족 깊이를 유지한다.
+            _tree.Tree.AddDepth(_buttons[index], unchecked((uint)-83 - _tree.Node(_buttons[index])!.Depth));
         }
         // 모달이 열리면 숨길 부품(버튼과 각 배경 자식)을 미리 모아 둔다. 배경은 별도 수집 항목이다.
         // 각 버튼의 실제 배경 자식을 순회해 같은 집합에 넣는다.
@@ -101,7 +112,7 @@ public sealed class HostMainMenu : IUiControlLocator
             for (int index = 0; index < _buttons.Length; index++)
             {
                 if (_tree.Node(_buttons[index])?.Serial != first) continue;
-                (_activate ?? throw new InvalidOperationException("메인 메뉴 상위 명령 소비자 미연결"))(Actions[index]);
+                (_activate ?? throw new InvalidOperationException("메인 메뉴 상위 명령 소비자 미연결"))(_actions[index]);
                 return 1;
             }
         }
@@ -128,9 +139,9 @@ public sealed class HostMainMenu : IUiControlLocator
     public ScreenPoint? ControlPoint(string label)
     {
         // 원본 제어 영역 순서로 첫 일치 항목을 선택한다.
-        for (int index = 0; index < Labels.Length; index++)
+        for (int index = 0; index < _labels.Length; index++)
         {
-            if (!string.Equals(Labels[index], label, StringComparison.Ordinal)) continue;
+            if (!string.Equals(_labels[index], label, StringComparison.Ordinal)) continue;
             if (_tree.Node(_buttons[index]) is null) return null;
             ScreenRect bounds = _tree.Collection.Bounds(_buttons[index]);
             return new(unchecked(bounds.Left + bounds.Right) / 2, unchecked(bounds.Top + bounds.Bottom) / 2);
@@ -145,9 +156,9 @@ public sealed class HostMainMenu : IUiControlLocator
     public ScreenRect? ControlBounds(string label)
     {
         // 원본 제어 영역 순서로 첫 일치 항목을 선택한다.
-        for (int index = 0; index < Labels.Length; index++)
+        for (int index = 0; index < _labels.Length; index++)
         {
-            if (!string.Equals(Labels[index], label, StringComparison.Ordinal)) continue;
+            if (!string.Equals(_labels[index], label, StringComparison.Ordinal)) continue;
             return _tree.Node(_buttons[index]) is null ? null : _tree.Collection.Bounds(_buttons[index]);
         }
         return null;

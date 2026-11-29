@@ -356,7 +356,7 @@ public sealed partial class ClientHostGame : Game
             Sound = _buttonSound.Play,
             Redraw = (_, _) => _menuDirty = true,
             HandleBase = (_, _, _, _) => 0
-        }, action => (_menuInput ?? throw new InvalidOperationException("메인 메뉴 입력 소유자 미연결")).Post(action));
+        }, action => (_menuInput ?? throw new InvalidOperationException("메인 메뉴 입력 소유자 미연결")).Post(action), introAvailable: _localState.IntroAvailable.Value != 0);
         InitializeNativeGumpForms();
         _htmlWindows = new HostHtmlWindows(_mainMenu, _driver.Input, () => _clock.NowSeconds,
             _ => throw new InvalidOperationException("HTML 링크 명령 소비자 미연결"));
@@ -389,6 +389,7 @@ public sealed partial class ClientHostGame : Game
         InstallClientPacketDispatch();
         _menuInput = new HostMenuInput(_mainMenu, _htmlWindows, _htmlFactory, _driver.Input, _scriptStrings,
             () => _menuDirty = true, action => throw new InvalidOperationException("메뉴 상위 명령 미연결: " + action));
+        _menuInput.BindNativeIntro(_localState.State);
         _menuInput.BindPopup(new HostPopupMenu(_mainMenu, _htmlWindows, _htmlMenus, _driver.Screen, _startup, () => _menuDirty = true, _buttonSound.ApplyOptions, _scriptStrings, () => !_options.MuteAudio, _stateResources.Popup)
             { CanEditDifficulty = () => _missionSession is null }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다.
         // RU-3c 숨은 입력줄의 문자 Enter를 실제 Chat 창의 표시·열기로 연결한다. 표시 중이면 아래로 넘긴다.

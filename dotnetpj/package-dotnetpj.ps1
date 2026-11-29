@@ -27,6 +27,10 @@
     .NET 런타임을 포함해 게시한다. 받는 PC 에 .NET 을 설치하지 않아도 실행되지만 용량이 커진다.
     -PublishDir 와 함께 쓰면 안내문과 검사 기준만 바뀐다(게시 결과는 그대로).
 
+.PARAMETER MovieSourceDirectory
+    직접 게시할 때 영어·독일어 SMK를 읽을 폴더다. 생략하면 게임 프로젝트의 관리 자료/MOVIE 또는 originalCD/MOVIE를 쓴다.
+    이미 완성된 -PublishDir에는 두 영상이 포함되어 있어야 하며 이 인자와 함께 사용하지 않는다.
+
 .PARAMETER DryRun
     게시도 압축도 하지 않고 계획만 보여 준다. -PublishDir 를 함께 주면 실제 포함 목록 요약까지 보여 준다.
 
@@ -44,6 +48,10 @@ param(
 
     # 이미 게시한 폴더다. 비어 있지 않으면 dotnet publish 를 건너뛰고 이 폴더를 묶는다. (2026-10-23 미리 만든 게시 결과를 쓰게 하려고 추가)
     [string] $PublishDir,
+
+    # 직접 게시에서만 사용하는 영상 원천이다. 보호 CD를 수정하지 않고 두 SMK만 읽는다.
+    [Alias('MovieSource')]
+    [string] $MovieSourceDirectory,
 
     # 켜면 .NET 런타임을 포함해 게시한다. 기본은 프레임워크 종속이다. (2026-10-23 런타임 설치가 어려운 환경용으로 추가)
     [switch] $SelfContained,
@@ -93,6 +101,11 @@ $ExcludedNamePatterns = @('*.pdb', 'Thumbs.db', 'desktop.ini')
 # game-data 세 파일은 Netstorm.Game.csproj 의 ValidateGameData 대상과 같고, SDL2/openal 은 MonoGame 이 쓰는 네이티브 라이브러리이다.
 # (2026-10-23 신규)
 $RequiredPublishEntries = @(
+    'NetstormSmacker.dll',
+    'game-data/MOVIE/englishintro2x.smk', 'game-data/MOVIE/germanintro2x.smk',
+    'sources/libsmacker/smacker.c', 'sources/libsmacker/smacker.h', 'sources/libsmacker/smk_malloc.h',
+    'sources/libsmacker/CMakeLists.txt', 'sources/libsmacker/COPYING', 'sources/libsmacker/README',
+    'sources/libsmacker/README.ko.md', 'sources/libsmacker/provenance.json',
     'Netstorm.exe', 'Netstorm.dll', 'Netstorm.deps.json', 'Netstorm.runtimeconfig.json',
     'SDL2.dll', 'openal.dll',
     'game-data/netstorm.tarc', 'game-data/d/_shapes.shp', 'game-data/d/GIFCLOUD.COL',
@@ -181,7 +194,19 @@ function Invoke-GamePublish {
     }
     $selfContainedText = if ($EmbedRuntime) { 'true' } else { 'false' }
     Write-Host ("dotnet publish: Release / ${RuntimeId} / self-contained=${selfContainedText}")
-    & $dotnet publish $GameProject -c Release -r $RuntimeId --self-contained $selfContainedText -o $Destination --nologo -v minimal
+    # 경로는 한 native 인자로 전달하고 MSBuild의 속성 구문 문자는 문자 그대로 보존한다.
+    $publishArguments = @('publish', $GameProject, '-c', 'Release', '-r', $RuntimeId, '--self-contained', $selfContainedText, '-o', $Destination, '--nologo', '-v', 'minimal')
+    if (-not [string]::IsNullOrWhiteSpace($MovieSourceDirectory)) {
+        # PowerShell 현재 위치 기준 실제 폴더와 필수 두 파일을 먼저 확인한다.
+        $movieRoot = (Resolve-Path -LiteralPath $MovieSourceDirectory).ProviderPath
+        foreach ($movieName in @('englishintro2x.smk', 'germanintro2x.smk')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $movieRoot $movieName) -PathType Leaf)) { throw "영상 원천에 필수 파일이 없습니다: ${movieName}" }
+        }
+        # 원천 이름의 특수 문자를 다른 MSBuild 속성이나 식으로 해석하지 않게 한다.
+        $escapedMovie = $movieRoot.Replace('%', '%25').Replace(';', '%3B').Replace('$', '%24').Replace('@', '%40').Replace('(', '%28').Replace(')', '%29').Replace("'", '%27')
+        $publishArguments += '-p:MovieSourceDirectory=' + $escapedMovie
+    }
+    & $dotnet @publishArguments
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet publish 에 실패했습니다(종료 코드 ${LASTEXITCODE}). NuGet 패키지를 처음 받는 경우 인터넷 연결이 필요합니다."
     }
@@ -291,6 +316,10 @@ function Get-ThirdPartyNotices {
     $lines.Add('[Font]')
     # 글꼴 고지문을 그대로 옮긴다.
     foreach ($line in $FontNoticeLines) { $lines.Add($line) }
+    $lines.Add('')
+    $lines.Add('[Native Smacker decoder]')
+    $lines.Add('NetstormSmacker.dll: libsmacker, GNU Lesser General Public License 2.1.')
+    $lines.Add('Corresponding source, build instructions and license: sources/libsmacker/.')
     $lines.Add('')
     $lines.Add('[NuGet packages]')
 
@@ -404,6 +433,8 @@ function New-ReadmeText {
         '  *.dll, *.json         게임 라이브러리와 실행 설정',
         '  SDL2.dll, openal.dll  MonoGame 이 쓰는 창/소리 라이브러리',
         '  game-data\            게임 데이터 (원본 Netstorm 10.78에서 옮긴 그래픽, 지도, 미션, 소리)',
+        '  game-data\MOVIE\      CD 영어·독일어 인트로 SMK (원본 바이트)',
+        '  sources\libsmacker\   교체 가능한 영상 디코더의 대응 소스/빌드 방법/라이선스',
         '  fonts\                외부 갈무리11 글꼴/라이선스 (한국어 화면 결선은 후속 작업)',
         '  licenses\             제3자 구성 요소 라이선스',
         '  BUILD_INFO.txt        이 배포판을 만든 소스와 실행 파일 정보',
@@ -553,6 +584,7 @@ try {
     $publishFolder = $null
     $publishedByScript = $false
     if (-not [string]::IsNullOrWhiteSpace($PublishDir)) {
+        if (-not [string]::IsNullOrWhiteSpace($MovieSourceDirectory)) { throw '-PublishDir에는 완성된 영상이 포함되어 있어야 합니다. -MovieSourceDirectory는 직접 게시할 때만 사용하세요.' }
         $publishFolder = [System.IO.Path]::GetFullPath($PublishDir)
         if (-not (Test-Path -LiteralPath $publishFolder -PathType Container)) {
             throw "게시 폴더를 찾을 수 없습니다: ${publishFolder}"
@@ -634,7 +666,13 @@ try {
     $infoLines.Add(('Executable   : {0}  {1:N0} bytes  built {2:yyyy-MM-dd HH:mm:ss}' -f $ExeName, $exeInfo.Length, $exeInfo.LastWriteTime))
     $infoLines.Add('Executable SHA256: ' + (Get-FileHash -LiteralPath $exePath -Algorithm SHA256).Hash)
     $infoLines.Add(('Game library : Netstorm.dll  version {0}  SHA256 {1}' -f $dllInfo.VersionInfo.FileVersion, (Get-FileHash -LiteralPath $dllPath -Algorithm SHA256).Hash))
-    $infoLines.Add(('Game data    : {0} files from assets/game-data (clone data source)' -f $gameDataCount))
+    $infoLines.Add(('Game data    : {0} files (managed game data and CD SMK)' -f $gameDataCount))
+    # 실제 게시에 들어간 두 영상과 동적 디코더를 각각 추적하며 사용자 원천 경로는 기록하지 않는다.
+    foreach ($movieName in @('englishintro2x.smk', 'germanintro2x.smk')) {
+        $movieFile = Join-Path $publishFolder ('game-data/MOVIE/' + $movieName)
+        $infoLines.Add(('Movie SHA256 : {0} {1}' -f $movieName, (Get-FileHash -LiteralPath $movieFile -Algorithm SHA256).Hash))
+    }
+    $infoLines.Add('Decoder SHA256: ' + (Get-FileHash -LiteralPath (Join-Path $publishFolder 'NetstormSmacker.dll') -Algorithm SHA256).Hash)
     $infoLines.Add(('Published    : {0} files, {1:N0} bytes, {2} excluded (debug symbols)' -f $publish.Items.Count, $publishBytes, $publish.Skipped.Count))
     $infoLines.Add($(if ($publishedByScript) { 'Publish dir  : generated by this script (temporary)' } else { 'Publish dir  : supplied by -PublishDir' }))
     Add-TextItem -Items $items -Entry ($PackageRootName + '/BUILD_INFO.txt') -Text (($infoLines -join "`r`n") + "`r`n")
@@ -690,7 +728,12 @@ try {
     }
     # 스크립트가 만든 임시 게시 폴더만 지운다. 접두어로 시작하는 폴더인지 한 번 더 확인한다.
     if ($stagingDir -and (Test-Path -LiteralPath $stagingDir) -and (Split-Path -Leaf $stagingDir).StartsWith($StagingPrefix)) {
-        Remove-Item -LiteralPath $stagingDir -Recurse -Force -ErrorAction SilentlyContinue
+        # 재귀 삭제는 실제 절대 경로가 임시 루트의 전용 GUID 폴더 안일 때만 수행한다.
+        $resolvedStaging = (Resolve-Path -LiteralPath $stagingDir).ProviderPath.TrimEnd('\', '/')
+        $temporaryPrefix = [System.IO.Path]::GetFullPath([System.IO.Path]::GetTempPath()).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
+        if ($resolvedStaging.StartsWith($temporaryPrefix, [System.StringComparison]::OrdinalIgnoreCase) -and (Split-Path -Leaf $resolvedStaging) -match ('^' + [regex]::Escape($StagingPrefix) + '[0-9a-f]{32}$')) {
+            Remove-Item -LiteralPath $resolvedStaging -Recurse -Force -ErrorAction SilentlyContinue
+        } else { Write-Warning '전용 임시 게시 경로 검증에 실패하여 자동 삭제를 생략했습니다.' }
     }
 }
 exit $exitCode
