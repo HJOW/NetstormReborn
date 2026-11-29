@@ -87,8 +87,8 @@ public sealed partial class ClientHostGame : Game
     /// <summary>상태 덤프가 읽는 게임 난수다. 시작 화면이 있으면 구름 생성이 소비한 같은 인스턴스를 쓴다(0.381). F3 세션이 생기면 같은 인스턴스를 세션에 넘긴다.</summary>
     private readonly GameRandom _gameRandom;
 
-    /// <summary>상태 덤프가 읽는 CRT 난수다. F3 세션이 생기면 같은 인스턴스를 세션에 넘긴다.</summary>
-    private readonly CrtRandom _crtRandom = new();
+    /// <summary>장기 SP/지형의 같은 holdrand DWORD를 빌린 CRT다. Subscriber·덤프·모든 Session이 같은 인스턴스를 쓴다.</summary>
+    private readonly CrtRandom _crtRandom;
 
     /// <summary>공유 SP 저장소의 재시드 모드 상자다. 클라이언트 시작 때 1회만 쓴다.</summary>
     /// <remarks>2026-11-12 0.464에서 cpppj ClientMain 349행의 실제 공통 SP 초기화와 같은 위치(호스트 시작 1회)로 옮기려고 추가했다. 원본 004391ed. 미션 시작 때는 다시 초기화하지 않는다(0.463 근본 원인 수정).</remarks>
@@ -189,6 +189,8 @@ public sealed partial class ClientHostGame : Game
         _chatGlobals = new(OriginalEdition.Patch1078, () => _subscriberGlobals.MySubscriber.Value);
         if (_startup is { } diagnosticStartup) _gameplay.AiDebug.ReadOptions(diagnosticStartup.Configuration);
         _gameRandom = startup?.Random ?? new GameRandom();
+        _nativeRandom = new(_gameRandom, _spCrtBox, _spModeBox, _stateResources.FortCoreSeed);
+        _crtRandom = _nativeRandom.Crt;
         _clock = clock ?? new HostTimeSource();
         _localState = new ClientLocalStateGlobals(_gameplay, _ambientSound);
         // 원본 옵션 해석에서 helpWord를 표시 바이트로 한 번 부호화해 같은 Client 캐시에 둔다.

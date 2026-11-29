@@ -2108,3 +2108,6 @@ cpppj/src/client/CampaignClientServices.cpp	Netstorm.Client/ClientFortSubscriber
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorFile.cs	f84da836b5a34a09f4a7270f018b36676bb2202c	session
 cpppj/src/client/RawCampaignNewFort.inc	Netstorm.Client/Host/HostSession.NewFort.cs	5041d05ba021749bf876ebb402a5979160cb1973	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.NewFort.cs	5041d05ba021749bf876ebb402a5979160cb1973	session
+cpppj/src/client/ClientRandomGlobals.h	Netstorm.Client/ClientRandomGlobals.cs	30d598f075bcf788b05a58185f0ad7e7da0f1e46	port
+cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/WindowsCrtClock.cs	30d598f075bcf788b05a58185f0ad7e7da0f1e46	port
+cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.NewFort.cs	30d598f075bcf788b05a58185f0ad7e7da0f1e46	session
