@@ -88,6 +88,9 @@ public sealed class FortTerritoryRecoverHooks
 
     /// <summary>004bd550이 반환한 같은 State 주소다. 부모는 첫 BYTE만 읽고 bit4를 지운다.</summary>
     public TerritoryStateLookup? State { get; set; }
+
+    /// <summary>같은 실제 State를 복사 없이 빌리는 메모리 뷰다. 지정하면 기존 배열 getter보다 우선하며 반환된 같은 첫BYTE에 쓴다.</summary>
+    public Func<uint, Memory<byte>>? StateMemory { get; set; }
 }
 
 /// <summary>
@@ -164,11 +167,14 @@ public static class RawFortTerritoryRecover
             }
         }
         NeedTerritory(hooks.Write)(NeedTerritory(hooks.Owner)(), records);
-        byte[]? state = NeedTerritory(hooks.State)(NeedTerritory(hooks.Owner)());
-        if (state is null || state.Length == 0)
+        Memory<byte> state;
+        if (hooks.StateMemory is { } memoryLookup) state = memoryLookup(NeedTerritory(hooks.Owner)());
+        else state = NeedTerritory(hooks.State)(NeedTerritory(hooks.Owner)()) ?? Memory<byte>.Empty;
+        if (state.Length == 0)
         {
             throw new ArgumentOutOfRangeException(nameof(hooks), "Territory 회복 State 첫 BYTE 물리 범위");
         }
-        state[0] = (byte)(state[0] & 0xfb);
+        Span<byte> stateBytes = state.Span; // 반환된 같은 메모리의 주소를 한 번 빌려 첫BYTE만 기록한다.
+        stateBytes[0] = (byte)(stateBytes[0] & 0xfb);
     }
 }

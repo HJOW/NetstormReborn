@@ -33,8 +33,8 @@ public sealed partial class HostSession
         });
     }
 
-    /// <summary>새 자료의 로컬120BYTE를 실제 Territory 부모와 같은 현재 manager/일반 writer에 저장한다.</summary>
-    private void WriteNewEditorTerritory(uint slot, ReadOnlySpan<byte> records)
+    /// <summary>현재 로컬120BYTE를 실제 Territory 부모와 같은 현재 manager/일반 writer에 저장한다. 신규 자료와 지역 회복이 공유한다.</summary>
+    private void WriteEditorTerritory(uint slot, ReadOnlySpan<byte> records)
     {
         List<TemplateWriteStream> streams = [];
         // Span 대리자의 로컬 배열은 외부에 공개되지 않으며 일반 writer의 동기 호출 동안만 보관한다.
@@ -42,20 +42,20 @@ public sealed partial class HostSession
         RawFortTerritoryRecover.WriteFortTerritoryRecords(slot, input, new()
         {
             Manager = EditorTemplateManager,
-            Assertion = line => throw new InvalidOperationException("신규 Territory 원문 Template 진단:" + line),
+            Assertion = line => throw new InvalidOperationException("Territory 원문 Template 진단:" + line),
             Create = (manager, name) =>
             {
-                if (manager != EditorTemplateManager(slot)) throw new InvalidOperationException("신규 Territory 현재 manager 불일치");
+                if (manager != EditorTemplateManager(slot)) throw new InvalidOperationException("Territory 현재 manager 불일치");
                 Templates.CreateSection(slot, name);
             },
             Current = manager =>
             {
-                if (manager != EditorTemplateManager(slot)) throw new InvalidOperationException("신규 Territory 현재 manager 불일치");
+                if (manager != EditorTemplateManager(slot)) throw new InvalidOperationException("Territory 현재 manager 불일치");
                 streams.Add(Templates.CurrentWriteStream(slot)); return checked((uint)streams.Count);
             },
             Write = (token, bytes, length) =>
             {
-                if (token == 0 || token > streams.Count) throw new ArgumentOutOfRangeException(nameof(token), "신규 Territory 실제 stream 범위");
+                if (token == 0 || token > streams.Count) throw new ArgumentOutOfRangeException(nameof(token), "Territory 실제 stream 범위");
                 Templates.AccessSection(streams[(int)token - 1], (fields, memory) =>
                     RawMemStream.Write(fields, bytes is null ? ReadOnlySpan<byte>.Empty : bytes, length, memory));
             },
@@ -87,7 +87,7 @@ public sealed partial class HostSession
                 new() { Assertion = line => throw new InvalidOperationException("신규 Fort 현재 Core 진단:" + line) }).Span,
             CoreWrite = slot => snapshot.CoreData(slot, sp, coreSeed), PrepareRandom = () => sp.Reseed(), NextRandom = Game.Next,
             Subscriber = (slot, id, handle) => WriteNewEditorSubscriber(slot, id, handle, registration),
-            Territory = WriteNewEditorTerritory, Money = slot => snapshot.Money(slot, Game),
+            Territory = WriteEditorTerritory, Money = slot => snapshot.Money(slot, Game),
             State = slot => CurrentPlayerTemplateState(slot).Span, Notify = NotifyPlayerTemplateState,
         });
     }
