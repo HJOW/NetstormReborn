@@ -22,6 +22,7 @@ import time
 
 from build_mod_lan_probe import LOG_PREFIX, PROBE_ID, load_probe_fixture
 from build_mod_lan_vectors import vector
+from bridge_recovery_evidence import BridgeEvidenceError, prove_bridge_recovery
 
 
 def prepare_mod_probe_user(user, probe):
@@ -501,6 +502,22 @@ def shared_world(report):
     return objects, connectors, bridges
 
 
+def compare_recovery_worlds(host_report, client_report, watched_sid=None):
+    """공유 상태는 엄격히 대조하며 관측 다리만 입증된 Native 사슬로 분리한다."""
+    host, client = shared_world(host_report), shared_world(client_report)  # 실제 보고를 복사하고 원문은 수정하지 않는다.
+    if watched_sid is None:
+        if host != client:
+            raise BridgeEvidenceError("관측 없는 공유 월드 불일치")
+        return None
+    proof = prove_bridge_recovery(host_report, client_report, watched_sid)  # 완전히 같은 현재값도 송수신/Pop 증거를 생략하지 않는다.
+    sid = str(watched_sid)  # 보고서에서 실제로 제공한 SID의 문자열 표현이다.
+    objects = [{key: value for key, value in world[0].items() if key != sid} for world in (host, client)]  # 나머지 모든 공유 객체 필드는 기존 기준 그대로다.
+    bridges = [[row for row in world[2] if row[0] != sid] for world in (host, client)]  # 증명한 한 다리 이외 WORD/flags는 전부 보존한다.
+    if objects[0] != objects[1] or host[1] != client[1] or bridges[0] != bridges[1]:
+        raise BridgeEvidenceError("입증한 한 다리 이외 공유 객체/로컬 표면/다리 필드 불일치")
+    return proof
+
+
 def mod_probe_running(report, owner, expected):
     """최초 전투와 같은 합의/seed로 실제 VM과 같은 세션의 공개 캐시가 살아 있는지 확인한다."""
     diagnostic = mod_report_json(report, "mod_diag")
@@ -580,18 +597,26 @@ def restart_peer(peers, args, mod_probe_start=None, bridge_watch=None):
         host.observe("bridge-observation")
         resumed.observe("bridge-observation")
     deadline = time.monotonic() + 30  # phase14 이후 도착하는 전체 월드도 실제로 다 받을 때까지 기다린다.
-    while time.monotonic() < deadline:  # 호스트는 움직이는 명령을 받지 않으므로 공유 상태가 안정되면 같아야 한다.
+    while time.monotonic() < deadline:  # 완전 수신과 유실 없는 관측 사슬을 모두 기다린다.
         current = [peer.report() for peer in (host, resumed)]
-        if shared_world(current[0]) == shared_world(current[1]) and fields(current[0], "raw_sp")[0][1:] == fields(current[1], "raw_sp")[0][1:]:
-            break
+        try:
+            compare_recovery_worlds(current[0], current[1], bridge_watch["sid"] if bridge_watch else None)
+            if fields(current[0], "raw_sp")[0][1:] == fields(current[1], "raw_sp")[0][1:]:
+                break
+        except BridgeEvidenceError:
+            pass  # 아직 수신 중일 수 있으나 최종 보고에서는 같은 실패를 반드시 반환한다.
         resumed.call("netstorm_wait_frames", frames=30)
     settled = [peer.observe("restart-settled") for peer in (host, resumed)]
     worlds = [shared_world(text) for text in settled]
     identities = [player_identity(text) for text in settled]
     sp = [list(map(int, fields(text, "raw_sp")[0][1:])) for text in settled]
-    if worlds[0] != worlds[1] or sp[0] != sp[1]:
+    try:
+        bridge_proof = compare_recovery_worlds(settled[0], settled[1], bridge_watch["sid"] if bridge_watch else None)
+        if sp[0] != sp[1]:
+            raise BridgeEvidenceError("공유 SP 불일치")
+    except BridgeEvidenceError as error:
         delta = [sid for sid in worlds[0][0].keys() | worlds[1][0].keys() if worlds[0][0].get(sid) != worlds[1][0].get(sid)]  # 실패한 실제 SID를 숨기지 않고 결과에 남긴다.
-        raise AssertionError(f"재시작 뒤 공유 월드/SP 불일치: SID={delta[:30]}, SP={sp}")
+        raise AssertionError(f"재시작 뒤 공유 월드/SP 증거 불일치: {error}, SID={delta[:30]}, SP={sp}") from error
     if identities[0] != identities[1] or any(row["flags"] != 0x43 for row in identities[0]):
         raise AssertionError("재시작 뒤 두 실제 참가자 ID/이름/로그인/Ready 불일치")
     if fields(settled[1], "raw_session")[0][0] != "2":
@@ -600,6 +625,8 @@ def restart_peer(peers, args, mod_probe_start=None, bridge_watch=None):
                   localDerivedObjects=sum(worlds[0][1].values()),
                   saved=dict(bytes=len(image), sha256=hashlib.sha256(image).hexdigest()),
                   roles=[fields(text, "raw_network_role") for text in settled])
+    if bridge_proof is not None:
+        result["bridgeRecovery"] = bridge_proof  # 권한 차이로 분리한 정확한 SID/원문/전후 사슬을 결과에도 보존한다.
     result["networkOptions"] = [check_network_options(peer, report, args.game_port) for peer, report in zip((host, resumed), settled)]  # 새 프로세스도 이전 로컬 포트/옵션과 같은 호스트 목표를 실제로 사용해야 한다.
     if previous.mod_probe is not None:
         for owner, report in enumerate(settled, 1):  # 전체 복구가 안정된 뒤 호스트/새 상대 VM도 함께 유지돼야 한다.
@@ -628,7 +655,7 @@ def main():
     parser.add_argument("--extra-build", action="store_true", help="골렘 생산 뒤 실제 썬 워크샾·단일 다리 건설을 추가 검증")
     parser.add_argument("--restart-peer", action="store_true", help="이전 참가자 정상 종료 후 같은 저장소의 새 프로세스에서 복구 안내·공유 월드/SP를 검증")
     parser.add_argument("--mod-probe", action="store_true", help="WB 검증 고정 모드를 새 사용자에 활성화하고 실제 LAN seed/RNG/p 사제 선택을 검사")
-    parser.add_argument("--trace-bridge-recovery", action="store_true", help="추가 건설한 다리의 Native 원문/수신/Pop/감소 관측과 복구 뒤 실제15초 대기(비교를 완화하지 않음)")
+    parser.add_argument("--trace-bridge-recovery", action="store_true", help="다리의 Native 송수신/Pop/감소를 관측하고 실제15초 뒤 입증한 단일 SID 권한 차이만 분리")
     args = parser.parse_args()  # 사용자 선택은 실제 포트·자산·출력 경로로만 제한한다.
     if args.peer_game_port is None:
         args.peer_game_port = args.game_port + 2 if args.game_port <= 65533 else args.game_port - 2  # 기본 자동 선택도 로비 충돌은 아래에서 거절한다.

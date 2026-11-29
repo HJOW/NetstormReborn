@@ -1,16 +1,25 @@
 # 다리 복구 관측 도구
 
-CPP1422의 개발용 관측이다. 게임의 전송/수명/RNG는 그대로 두고 명시 SID 한 개의 최근256사건을 게임 스레드 메모리에 기록한다. 기본 꺼짐이다.
+CPP1422의 개발용 관측과1423의 증거 비교기다. 게임의 전송/수명/RNG는 그대로 두고 명시 SID 한 개의 최근256사건을 게임 스레드 메모리에 기록한다. 기본 꺼짐이다.
 
 ## 실제 TCP 봇
 
 ```powershell
-python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.exe --game extracted/cpp-reset-all-1325/game --output extracted/cpp-bridge-observation-1422/off-traced --simulconnect 0 --produce-golem --extra-build --restart-peer --trace-bridge-recovery
+python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.exe --game extracted/cpp-reset-all-1325/game --output extracted/bridge-recovery-new --simulconnect 0 --produce-golem --extra-build --restart-peer --trace-bridge-recovery
 ```
 
-출력 경로는 새 경로여야 한다. 실제 창 세 개를 순서대로 실행하며 새 격리 사용자만 쓴다. 기존 게임 실행 규칙은 AGENTS.md를 따른다. 봇은 실제로 건설한 다리의 SID를 호스트에서 관측하고, 새 상대가 Yes로 복구하기 전에 같은 SID를 선택한다. 복구 완료 뒤 실제15초를 정상 프레임으로 진행하며 기존 엄격 객체/SP 비교를 유지한다. `bridge-watch-start`, `bridge-observation`, `restart-settled`, 실패 시 `failure` 보고와 화면을 보존한다. 정상 종료 직전 Native976B/별도 기록도 복사한다.
+출력 경로는 새 경로여야 한다. 실제 창 세 개를 순서대로 실행하며 새 격리 사용자만 쓴다. 기존 게임 실행 규칙은 AGENTS.md를 따른다. 봇은 실제로 건설한 다리의 SID를 호스트에서 관측하고, 새 상대가 Yes로 복구하기 전에 같은 SID를 선택한다. 복구 완료 뒤 실제15초를 정상 프레임으로 진행하고 아래 사슬을 증명한다. 다른 공유 객체/로컬 파생물/다리 필드와 SP는 엄격 비교한다. `bridge-watch-start`, `bridge-observation`, `restart-settled`, 실패 시 `failure` 보고와 화면을 보존한다. 정상 종료 직전 Native976B/별도 기록도 복사한다.
 
-이 옵션은 차이를 자동으로 제외하지 않는다. 엄격 비교 실패도 송신 시점·수신/Pop·호스트의 후속 수명 변화가 기록된 조사 자료일 수 있다. 전체 TCP 관문 통과와 구별해서 해석한다.
+1422의 기존 엄격 실패 자료는 보존한다.1423부터 이 옵션은 누락/덮어쓰기 없는 연속 관측으로 canonical 원문→수신→Pop의 전체 WORD/프레임 일치를 요구하고, 이후 host의 정상1단계 감소와 정확한35→37 Crack 전환만 재생한다. 같은 코드의 프레임38도 거부한다. 현재값이 같으면 `exact`, 입증한 후속 권한 차이만 있으면 `authority-local`이며 `result.json`의 `restart.bridgeRecovery`에 전후 사슬을 남긴다. 관측을 지정하지 않으면 기존 전체 엄격 비교다. 이 증명은 단일 상대·pattern0/quality2·관측 SID의 WORD/프레임 범위이며 다른 방향/삭제/추가 전송으로 일반화하지 않는다.
+
+## 기존 보고의 증명
+
+```powershell
+python -X utf8 tools/bridge_recovery_evidence.py --host extracted/bridge-recovery-new/host/restart-settled.tsv --client extracted/bridge-recovery-new/restarted/restart-settled.tsv --sid 15270 --output extracted/bridge-proof.json
+python -X utf8 -m unittest discover -s tools/tests -p 'test_*recovery*.py' -v
+```
+
+SID는 해당 실행에서 실제로 건설한 값으로 바꾼다. 첫 명령은 두 기존 보고만 읽고 게임을 실행하지 않는다. 이 작은 비교기는 해당 다리만 증명한다. 전체 봇은 나머지 모든 공유 상태와 SP/참가자/원래 포트/모드 합의도 함께 검사한다. 순서는 기록 sequence로 검증하며 서로 다른 프로세스의 시각이나 원본 시각 역행을 인과 순서로 쓰지 않는다.
 
 ## MCP
 

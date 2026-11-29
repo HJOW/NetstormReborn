@@ -82,3 +82,5 @@ python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.
 `cpppj/build/bin/Release/netstorm_client_lan_recovery_tests.exe`는 실제 Client/검증 사본/현재 전투·강제 꺼짐·삭제/초기화의 창 없는11사례이며 `--list`/`--filter`를 지원한다. 실제 게임 검사는 위 `--restart-peer`와 `--mod-probe --restart-peer`를 각각 사용한다. 전체 불일치/생산/건설 행렬은5b3로 구분한다.
 
 1421에서 `--mod-probe --produce-golem --extra-build --restart-peer`를 결합했다. MOD가 미리 사제를 선택했다면 실제 메뉴/선택 보고를 보고 첫 우클릭의 선택 해제와 두 번째 메뉴 열기를 구별한다. `--mod-probe --takeover`는 최초 구성/seed/같은 VM 세션도 검사한다. `--restart-peer`의 정상 종료 자료에는 `restart-state.dat`와 존재할 때 `restart-state.dat.lan`을 함께 보존한다. **전체5b3는 미완료**이며 off·simul=0 재시작에서 실제 다리 수명/금 간 표시 차이가 발견됐다. [결과·최초 실패·남은 관문](../exe/cpp-mod-tcp-positive-1421-20261130.md).
+
+1422~1423에서 그 다리 차이가 원본과 같은 host 후속 감소임을 관측하고, 유실 없는 원문→수신/Pop→정상 감소 사슬만 분리하는 비교기를 연결했다. 위 생산/건설/재시작 명령에 `--trace-bridge-recovery`를 붙이면 실제 SID 한 개의 증거를 요구하며 다른 공유 상태/SP 비교는 유지한다. MOD 기본simul=1/off 명시0의 생산·건설·복구와 두 서버 인수를 같은 제품1422로 재검증해 **5b3a를 완료**했다(10프로세스·정상8개 종료0/장애 host2개 강제 종료1). 전체5b3b/c·배포는 남아 있다. [사용법/범위](cpp-bridge-recovery-observation-guide.md)·[1423 검증](../exe/cpp-mod-tcp-proof-1423-20261130.md).
