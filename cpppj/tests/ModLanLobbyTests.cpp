@@ -62,7 +62,7 @@ struct ControlServer {
     std::unique_ptr<LocalTcpTransport> tcp; // callback 관찰 값보다 먼저 소멸한다.
     explicit ControlServer(bool badRoster):wrongRoster(badRoster){
         netstorm::o::PacketDispatchHooks hooks;hooks.now=[]{return 1U;};hooks.record=[](auto&,auto,auto){};hooks.terminate=[this](auto& connection){tcp->Close(std::bit_cast<std::int32_t>(connection.sender));};hooks.close=[](auto&){};hooks.release=[](auto&){};
-        tcp=std::make_unique<LocalTcpTransport>(players,server,std::move(hooks));auto policy=std::make_shared<ModLanAdmissionPolicy>();policy->rules={false,false,true};policy->offer=[this]()->std::optional<ModLanOffer>{return ModLanOffer{mods->config,42,0};};tcp->SetModAdmission(std::move(policy));
+        tcp=std::make_unique<LocalTcpTransport>(players,server,std::move(hooks));auto policy=std::make_shared<ModLanAdmissionPolicy>();policy->rules={false,false,true};policy->offer=[this](bool)->std::optional<ModLanOffer>{return ModLanOffer{mods->config,42,0};};tcp->SetModAdmission(std::move(policy));
         tcp->Dispatch().Version(0x87,1,0);tcp->Dispatch().RequireLength(0x87,0xffff);tcp->Dispatch().Register(0x87,[this](auto,auto& connection,auto packet){
             CHECK(packet.size()>=11);if(packet[8]==1){token=tcp->Registry()->TokenFor(connection);Send(2,wrongRoster?43:42);}else if(packet[8]==4)++acknowledgments;
         }); // 실제 Join 뒤에만 명단을 보내며 ACK는 별도로 센다.

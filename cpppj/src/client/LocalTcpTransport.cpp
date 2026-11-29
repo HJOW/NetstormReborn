@@ -254,7 +254,7 @@ bool LocalTcpTransport::CompleteModAdmission(Node& node) {
     try{
         const auto now=AdmissionMilliseconds(node);
         if(now-node.admissionStarted>=modding::kModAdmissionTimeout){RejectModAdmission(node,"modAdmissionTimeout",{},WSAETIMEDOUT);return false;}
-        if(!node.admission){const auto offer=node.admissionPolicy->offer();if(node.retired||(node.connection.flags&kClosed)||!offer)return false;node.admission=std::make_unique<modding::ModLanAdmission>(node.incoming,*offer,node.admissionPolicy->rules,node.admissionStarted);}
+        if(!node.admission){const auto offer=node.admissionPolicy->offer(node.incoming);if(node.retired||(node.connection.flags&kClosed)||!offer)return false;const auto rules=node.admissionPolicy->rulesFor?node.admissionPolicy->rulesFor(node.incoming):node.admissionPolicy->rules;if(node.retired||(node.connection.flags&kClosed))return false;node.admission=std::make_unique<modding::ModLanAdmission>(node.incoming,*offer,rules,node.admissionStarted);}
         // 한 Poll의 제어 I/O 횟수를 제한하여 느린 상대가 GUI/다른 노드를 독점하지 못하게 한다.
         for(unsigned step=0;step<=8;++step){
             node.admission->Tick(AdmissionMilliseconds(node));
@@ -277,7 +277,7 @@ bool LocalTcpTransport::CompleteModAdmission(Node& node) {
 void LocalTcpTransport::RejectModAdmission(Node& node,std::string code,std::string id,std::int32_t error) {
     if(node.retired)return;if(node.admission&&!node.admission->Failure().code.empty()){code=node.admission->Failure().code;id=node.admission->Failure().id;}
     node.error=lastError_=error?error:WSAEACCES;lastAdmissionError_=code+(id.empty()?"":":"+id);node.connection.flags|=kClosed;DiscardAdmissionPacket(node);
-    if(!node.admissionRejected){node.admissionRejected=true;const auto policy=node.admissionPolicy;if(policy&&policy->rejected)policy->rejected(code,id);}
+    if(!node.admissionRejected){node.admissionRejected=true;const auto policy=node.admissionPolicy;if(policy&&policy->rejected)policy->rejected(node.incoming,code,id);}
     CloseReady(node);
 }
 // 원문 통지는 기존 입력 버퍼의 version BYTE를 유지하고 직접 분배한다.
@@ -422,6 +422,8 @@ bool LocalTcpTransport::ModAdmissionReady(std::int32_t id)const{const auto* node
 const std::string& LocalTcpTransport::LastModAdmissionError()const{return lastAdmissionError_;} // Node를 반납한 뒤에도 제한 진단은 남는다.
 //004e2b70은 현재 socket 조회의0/1/-1을 그대로 반환하며 이전 error/connected 값을 캐시하지 않는다.
 std::int32_t LocalTcpTransport::Status(std::int32_t id) const { auto* node=Current(id);return node ? SocketReadiness(*node):0; }
+// 원래 State9의 한 번뿐인 로그인 송신이 합의 전 차단으로 유실되지 않게 한다.
+std::int32_t LocalTcpTransport::AdmissionStatus(std::int32_t id)const{const auto status=Status(id);const auto* node=Current(id);if(status!=1||!node||!node->admissionPolicy)return status;return ModAdmissionReady(id)?1:0;}
 // 원문20BYTE 또는0.0.0.0:0의 AF_INET/TCP 표기를 돌려준다.
 std::array<std::uint8_t,20> LocalTcpTransport::Address(std::int32_t id) const { const auto* node=Current(id);if (node) return node->connection.address;std::array<std::uint8_t,20> result{};Put(result,0,AF_INET,2);Put(result,16,kTcp);return result; }
 // listener는 접속 노드나 등록완료 flag와 별개다.

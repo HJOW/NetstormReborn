@@ -28,5 +28,5 @@ void ReceiveClientBattleStartPeer(Client& client,std::span<const std::uint8_t> p
 void InstallClientStateBattleStartReceivers(Client& client,o::RawPacketDispatch& dispatch); //004b4df0/4b8b20의 고정 F와 실제 기본 metadata를 장기 Client에 연결한다.
 void InstallClientConnectionEndedReceiver(Client& client,o::RawPacketDispatch& dispatch); //004b6660의 같은 장기 Client 본문을 Meta/일반/Editor에 공유하며 실제 저장·방송 하위만 현재 Runtime을 pin한다.
 // World 생성 뒤 로그인 시작 전에 호출한다. 같은 전역/Registry를 빌리며 생성 자체는 소켓을 열지 않는다.
-std::shared_ptr<CompositeMissionTransport> MakeClientCampaignTransport(Client& client,CompositeTransportRole role,const std::shared_ptr<GameWorld>& world,MissionNetwork network={},std::shared_ptr<MetaConnectionRuntime> meta={});
+std::shared_ptr<CompositeMissionTransport> MakeClientCampaignTransport(Client& client,CompositeTransportRole role,const std::shared_ptr<GameWorld>& world,MissionNetwork network={},std::shared_ptr<MetaConnectionRuntime> meta={},std::shared_ptr<const modding::ModLanAdmissionPolicy> modAdmission={});
 }

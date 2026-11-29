@@ -1,7 +1,7 @@
 {
   "extension": "netstorm-mod-lan",
   "version": 1,
-  "status": "lobby-wired-game-transport-runtime-recovery-pending",
+  "status": "game-tcp-and-runtime-wired-original-network-options-recovery-final-gates-pending",
   "apiVersion": "0.1.0",
   "mathProfile": "stdlib-fdlibm-js-v0",
   "execution": "peer-local-input-v1",
@@ -94,5 +94,7 @@
     "snapshotOwner": "TakeBattle -> GeneralBattleStartRequest",
     "hostIndividualRefusal": "warning; keep existing roster startable"
   },
-  "plannedGameSeedCapture": "copy host Game().State() after PrepareLocalConnectionForState returns and before outer State8 connect; never write Native RNG/FortCoreSeed"
+  "gameSeedCapture": "copy host Game().State() after PrepareLocalConnectionForState returns and before outer State8 connect; never write Native RNG/FortCoreSeed",
+  "nativeLoginReadiness": "AdmissionStatus gates State9 normal and pending IDs; Status/Registry reuse keep OS readiness",
+  "runtimePackages": "one-session frozen override; next configuration is unchanged; local fault IDs never alter admission declaration"
 }

@@ -47,7 +47,7 @@ CampaignTransportServices BindInternalCampaignTransport(std::shared_ptr<zacket::
 CampaignTransportServices BindTcpCampaignTransport(std::shared_ptr<LocalTcpTransport> transport) {
     auto services=Basic(transport);services.serve=[transport](auto port) { transport->Listen(port); };services.listen=services.serve;services.connect=[transport](auto address,auto port) { transport->Connect(address,port,9); };services.connectPeerText=[transport](auto address,auto port) { transport->ConnectPeerText(address,port,9); };
     services.assign=[transport](auto pending,auto owner) { transport->AssignConnection(pending,owner); };services.flush=[transport] { transport->Flush(); };services.peer=[transport](auto owner) { return transport->Peer(owner); };
-    services.connection=[transport](auto id) { return transport->Connection(id); };services.exists=[transport](auto id) { return transport->HasConnection(id); };services.isOpen=[transport](auto id) { return transport->IsOpen(id); };services.status=[transport](auto id) { return transport->Status(id); };return services;
+    services.connection=[transport](auto id) { return transport->Connection(id); };services.exists=[transport](auto id) { return transport->HasConnection(id); };services.isOpen=[transport](auto id) { return transport->IsOpen(id); };services.status=[transport](auto id) { return transport->AdmissionStatus(id); };return services; // 독립 TCP의 Native 로그인도 같은 합의 전 대기 장치를 사용한다.
 }
 // Editor에서 존재하지 않는 Login/할당/flush 동작을 빈 성공 callback으로 만들지 않는다.
 CampaignTransportServices BindEditorCampaignTransport(std::shared_ptr<EditorLocalTransport> transport) {

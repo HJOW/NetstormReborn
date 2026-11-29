@@ -39,6 +39,8 @@ CompositeMissionTransport::CompositeMissionTransport(CompositeTransportRole role
 CompositeMissionTransport::~CompositeMissionTransport()=default;
 //actual coordinator는 Runtime을 보유하지 않으므로 정상 State7 반납 중에도 같은 node/내부 끝을 인계할 수 있다.
 MissionNetwork CompositeMissionTransport::SharedNetwork() { return {tcp_,udp_,inheritedNetwork_,shared_from_this(),editor_}; }
+// 기존 노드의 정책을 덮지 않고 실제 하위 TCP의 생성 전 제한을 그대로 따른다.
+void CompositeMissionTransport::SetModAdmission(std::shared_ptr<const modding::ModLanAdmissionPolicy> policy){if(!tcp_)throw std::logic_error("MOD admission requires actual TCP transport");tcp_->SetModAdmission(std::move(policy));}
 bool CompositeMissionTransport::OwnsConnection(const o::PacketConnection& connection) const noexcept { return (tcp_ && tcp_->OwnsConnection(connection)) || (udp_ && udp_->OwnsConnection(connection)) || (internal_ && internal_->OwnsConnection(connection)) || (editor_ && editor_->OwnsConnection(connection)); } //retired Node도 실제 하위 owner가 외곽 수거까지 식별한다.
 void CompositeMissionTransport::BindMetaSource(const std::shared_ptr<MetaConnectionRuntime>& source) { if (source && !SharesNetwork(source->SharedNetwork())) throw std::logic_error("실제 Composite/Meta network 정체성 불일치");metaSource_=source; } //Native 경로에 없는 Meta를 만들거나 추정하지 않는다.
 std::shared_ptr<MetaConnectionRuntime> CompositeMissionTransport::MetaSource() const { return metaSource_.lock(); }
@@ -207,7 +209,7 @@ bool CompositeMissionTransport::IsOpen(std::int32_t id) const {
 }
 // TCP의 OS status와 내부 실제 즉시 완료를 구별하며 bit2는 사용하지 않는다.
 std::int32_t CompositeMissionTransport::Status(std::int32_t id) const {
-    switch (Select(id)) { case Backend::Missing:return 0;case Backend::Tcp:return tcp_->Status(id);case Backend::Udp:return udp_->Status(id);case Backend::Internal:return internal_->ConnectionStatus(id);case Backend::Editor:return IsOpen(id) ? 1:0;default:throw std::logic_error("다른 owner의 복합 연결 status 조회"); }
+    switch (Select(id)) { case Backend::Missing:return 0;case Backend::Tcp:return tcp_->AdmissionStatus(id);case Backend::Udp:return udp_->Status(id);case Backend::Internal:return internal_->ConnectionStatus(id);case Backend::Editor:return IsOpen(id) ? 1:0;default:throw std::logic_error("다른 owner의 복합 연결 status 조회"); } // MOD가 있는 실제 State9만 합의를 기다리고 원래 TCP 재사용 장치는 OS 상태를 유지한다.
 }
 // 반환형은 같은 원문20BYTE이며 IPv4/포트의 바이트 순서를 고치지 않는다.
 std::array<std::uint8_t,20> CompositeMissionTransport::Address(std::int32_t id) const { static_cast<void>(Connection(id));return registry_->Address(id); }

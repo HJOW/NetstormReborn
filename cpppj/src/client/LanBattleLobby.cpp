@@ -76,9 +76,9 @@ struct LanBattleLobby::Impl {
         tcp=std::make_unique<LocalTcpTransport>(players,host,std::move(hooks),registry);
         if(mods){ // 전용 로비는 빈 구성도 선언해 Join 전에 목록 차이를 거부한다.
             auto policy=std::make_shared<modding::ModLanAdmissionPolicy>();policy->rules={false,false,true};
-            policy->offer=[this]()->std::optional<modding::ModLanOffer>{return modding::ModLanOffer{mods->config,zoneId,0};}; // client는 Roster를 기다리지 않고 구성을 제시한다.
+            policy->offer=[this](bool)->std::optional<modding::ModLanOffer>{return modding::ModLanOffer{mods->config,zoneId,0};}; // client는 Roster를 기다리지 않고 구성을 제시한다.
             policy->accepted=[this](bool,const auto& offer){admittedBattle=offer.battleId;warning.clear();};
-            policy->rejected=[this](auto code,auto id){const auto message=std::string(code)+(id.empty()?"":":"+std::string(id));if(host)warning=message;else error=message;};
+            policy->rejected=[this](bool,auto code,auto id){const auto message=std::string(code)+(id.empty()?"":":"+std::string(id));if(host)warning=message;else error=message;};
             tcp->SetModAdmission(std::move(policy));
         }
         auto& dispatch=tcp->Dispatch();dispatch.Observe(kLobbyType,{});dispatch.Version(kLobbyType,1,0);dispatch.RequireLength(kLobbyType,0xffff);

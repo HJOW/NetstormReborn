@@ -313,7 +313,7 @@ void InstallClientPacketDefaults(Client& client,o::RawPacketDispatch& dispatch) 
     }); //실제장기세owner만보유하며수신payload/connection/phase/known을읽거나별도Session을붙잡지않는다.
 }
 // 같은 Client/Session의 물리를 검증하고 소켓을 열지 않는 실제 coordinator를 만든다.
-std::shared_ptr<CompositeMissionTransport> MakeClientCampaignTransport(Client& client,CompositeTransportRole role,const std::shared_ptr<GameWorld>& world,MissionNetwork network,std::shared_ptr<MetaConnectionRuntime> meta) {
+std::shared_ptr<CompositeMissionTransport> MakeClientCampaignTransport(Client& client,CompositeTransportRole role,const std::shared_ptr<GameWorld>& world,MissionNetwork network,std::shared_ptr<MetaConnectionRuntime> meta,std::shared_ptr<const modding::ModLanAdmissionPolicy> modAdmission) {
     if (!world || client.Edition()!=o::OriginalEdition::Patch1078 || !client.PlayerRecords()->Initialized() ||
         world->Session().PlayerRecords().data()!=client.PlayerRecords()->Records().data())
         throw std::invalid_argument("현재 Client/World/Player 물리의 복합 전송 수명 계약 오류");
@@ -338,7 +338,7 @@ std::shared_ptr<CompositeMissionTransport> MakeClientCampaignTransport(Client& c
     hooks.release=[](o::PacketConnection&) { std::clog<<"로컬 연결 반납\n"; }; // 실제 노드 owner가 free를 수행하는 같은 위치의 진단이다.
     auto transport=network.composite;
     if (transport) { if (transport->Registry()!=client.ConnectionGlobals() || !transport->SharesNetwork(network)) throw std::logic_error("일반 State7 재진입의 같은 실제 전송 owner 불일치");transport->RebindWorld(role,globals->players->Records(),globals->game->Server(),std::move(hooks),globals); }
-    else transport=CompositeMissionTransport::Create(role,globals->players->Records(),globals->game->Server(),std::move(hooks),client.ConnectionGlobals(),globals,std::move(network)); //첫 메타 인계와 기존 독립 경로는 원래 생성 위치를 유지한다.
+    else { const bool inheritedTcp=network.tcp!=nullptr;transport=CompositeMissionTransport::Create(role,globals->players->Records(),globals->game->Server(),std::move(hooks),client.ConnectionGlobals(),globals,std::move(network));if(modAdmission&&!inheritedTcp)transport->SetModAdmission(std::move(modAdmission)); } //기존 socket/노드는 고정 정책을 유지하고 실제 새 TCP에만 정책을 공급한다.
     transport->BindMetaSource(meta);client.ConnectionGlobals()->PacketSources()->Publish(transport); //실제 shared coordinator가 완성된 뒤 weak node 경로를 공개한다.
     InstallClientPacketDefaults(client,transport->Dispatch()); //호출자의 BindSession보다 먼저 같은 기본 표를 채워 임대 반납 때 원문 C3/관찰기/metadata가 복구되게 한다.
     return transport;

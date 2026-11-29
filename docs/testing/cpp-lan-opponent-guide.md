@@ -47,3 +47,18 @@ python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.
 1375에서 원본 epoch 시계·State13의 로컬 SP 복원·Residence의 실제 SavedGame 결선을 교정하고 위 전체 경로를 통과했다. 공유 객체 SID는 유지하고 로컬 player와 flags2로 생성한 island/islandStalag/bridgeConnector의 SID를 구별한다. 다리 frame/수명과 로컬 표면의 색/방향도 비교한다. 창 없는 관련 대상은 `netstorm_lan_clock_tests`25개·`netstorm_cd_presence_tests`14개·`netstorm_lan_residence_tests`91개이며 모두 통과했다. [근거/비교 범위](../exe/cpp-lan-restart-1375-20261127.md).
 
 1380에서 최신 제품1377/ZIP1378과 같은 실행 파일로 위 생산·추가 건설·기존 ID 복구 경로를 재확인했다. 공유 객체7,305/로컬 파생 표면51·양쪽 SP 일치·세 정상 종료를 확인했다. D9는 원본 범위 유지로 해소했으며 새 ID 중도 참가를 추가하지 않는다. [마감 근거](../exe/cpp-original-lan-scope-1380-20261127.md).
+
+
+## 고정 MOD 구성과 실제 입력 검사
+
+`--mod-probe`는 두 개의 새 격리 사용자에 `shared/modding/lan-v1/examples/tcp-probe.nsmod.json`을 설치·활성하고 실제 게임 TCP/VM/입력을 확인한다. 준비 단계는 저장소의 실제 WB 검증기와 고정 Acorn으로 UTF-8/AST/정규화 원문을 대조하므로 이 선택 검사에는 Node.js가 필요하다. 게임 자체와 기존 기본 봇에는 새 Node 의존을 추가하지 않는다. `python -X utf8 tools/build_mod_lan_probe.py --check`로 고정 예제만 검증할 수도 있다.
+
+```powershell
+python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.exe --game extracted/cpp-reset-all-1325/game --output extracted/lan-mod-new --mod-probe
+```
+
+같은 구성 SHA-256·battleId·합의 seed, 각 VM의 공개 미션 `LAN`·localOwner·sessionId·초기 RNG 표본을 검사한다. 패키지는 첫 tick에 `selectPriest()`를 요청하며 입력 차단일 때만 다시 시도한다. `queued` 결과와 별도로 실제 선택 SID가 소유 사제 객체/HP와 연결되는지 확인한다. 로그의 첫 RNG 표본은 Python의 독립 FNV-1a/xorshift32 계산과 대조한다. 두 참가자의 localOwner/선택/시각이 다르므로 전체 snapshot이 서로 같아야 한다고 요구하지 않는다.
+
+`mod_diag`와 `mod_lan`은 전체 MCP 보고의 탭 구분 JSON 행이다. 앞 행은 마지막 실행 경계의 snapshot·active/sessionId/seed를 복사하며 새 World/VM 관측을 시작하지 않는다. 뒤 행은 고정 구성·seed 준비 여부·로컬 오류 ID·합의 실패를 읽는다. 카메라 전용 보고에는 이 행을 넣지 않는다. `result.json`의 `modProbe`와 각 참가자의 원래 로그/보고를 근거로 보존한다. 모드 없는 기준은 별도 새 실행에서 기존 봇 성공 조건과 VM0/활성 전투 구성 부재를 확인한다.
+
+`--lobby-only`와 `--mod-probe`는 함께 쓰지 않는다. MOD 복구 관문은5b2c/5b3의 후속 작업이다. `--mod-probe --restart-peer`를 선택한 경우 Native Ready/월드/SP 외에도 같은 고정 구성/최초 seed와 재시작 VM을 반드시 요구하므로 VM0을 정상 복구로 통과시키지 않는다. 재시작은 기존 사용자/설치/복구 자료를 덮어 준비하지 않는다. 목록/버전/내용/신뢰 자료 불일치 행렬과 복구 손상/중도 교체는 전체5b3 관문에서 별도로 확인한다.

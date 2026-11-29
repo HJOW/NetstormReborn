@@ -7,6 +7,7 @@ target_sources(netstorm PRIVATE ClientMods.cpp ClientMods.h) # 같은 실제 Cli
 target_sources(netstorm PRIVATE ClientModManager.cpp ClientModManager.h) # Options 관리와 비실행 저장/다음 미션 설정을 연결한다.
 target_sources(netstorm PRIVATE ModLanAdmission.cpp ModLanAdmission.h) # 원본 TCP/type1 전의 분리된 MOD 합의와 부분 송수신 상태다.
 target_sources(netstorm PRIVATE ModLanSnapshot.cpp ModLanSnapshot.h) # 대기실의 검증 원문/신뢰 자료를 게임 요청까지 고정한다.
+target_sources(netstorm PRIVATE ModLanBattle.cpp ModLanBattle.h) # 실제 게임의 합의 seed/역할/로컬 오류 수명만 소유한다.
 target_link_libraries(netstorm PUBLIC comdlg32) # 명시 파일 가져오기에 Windows 기본 파일 선택기를 사용한다.
 target_sources(netstorm PRIVATE
     ResetAllSettings.cpp ResetAllSettings.h # 15차: 사용자 설정·진행의 명시 파일 초기화와 안전 경계다.

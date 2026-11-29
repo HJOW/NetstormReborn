@@ -55,6 +55,7 @@ public:
     bool HasConnection(std::int32_t id) const; // buffered/연결완료와 별개인 현재 자기 노드의 존재다.
     bool IsOpen(std::int32_t id) const; //004e2b10의 실제 socket 존재/상위 closed 미설정이다. 접속 진행 상태와 구별한다.
     std::int32_t Status(std::int32_t id) const; //004e2b70의 같은 현재 socket 준비 조회이며0/1/-1을 캐시/Packet flags로 대체하지 않는다.
+    std::int32_t AdmissionStatus(std::int32_t id) const; // Native 로그인은 정책이 있을 때 합의/Native1까지 기다리며 소켓 재사용 조회와 분리한다.
     std::array<std::uint8_t,20> Address(std::int32_t id) const; //004e2a50의 같은 peer20BYTE 또는 원문 zero IPv4 주소다.
     bool IsListening() const; // 실제 listener 핸들의 존재를 반환한다.
     std::uint32_t ListeningPort() const; // 성공한 Listen의 실제 포트이며 listener가 없으면0이다.

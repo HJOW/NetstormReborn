@@ -207,3 +207,27 @@ TEST_CASE(ModRunner_IndependentWebManagerTraceMatchesExactly) {
     CHECK(count == 7 && host.faults.empty() && host.depth == 0 && host.holds == host.releases);
     ErrorLog::ResetForTesting();
 }
+
+// 현재 고정 원문은 다음 설정을 바꿔도 유지되고 다음 세션은 새 설정을 사용한다.
+TEST_CASE(ModRunner_FrozenSessionOverrideKeepsNextConfigurationSeparate){
+    HostProbe host;ModSessionRunner runner(host.Host());const auto p=Package("test.mod","export default ns=>{ns.on('sessionStart',()=>ns.commands.pressKey('p'));};"),n=Package("test.mod","export default ns=>{ns.on('sessionStart',()=>ns.commands.pressKey('n'));ns.on('tick',()=>ns.commands.pressKey('n'));};"),h=Package("test.mod","export default ns=>{ns.on('sessionStart',()=>ns.commands.pressKey('h'));};");
+    runner.SetNextPackages({p},Sources());runner.SetSessionPackages("session-1",{n},Sources());runner.AfterFrame();runner.BeforeInput();CHECK(Key(host.commits.back())=="n");host.Drain();runner.SetNextPackages({h},Sources());host.Time(1.0);runner.AfterFrame();runner.BeforeInput();CHECK(Key(host.commits.back())=="n");host.Drain();
+    host.Session("session-2");runner.AfterFrame();runner.BeforeInput();CHECK(Key(host.commits.back())=="h"&&host.faults.empty());
+}
+// 전체 오류 중지의 빈 고정 설정은 기본 설정으로 대체하지 않고 다음 세션에서만 돌아간다.
+TEST_CASE(ModRunner_EmptyOrOtherSessionOverrideCannotLeakPackages){
+    HostProbe host;ModSessionRunner runner(host.Host());runner.SetNextPackages({Package("test.mod","export default ns=>ns.on('sessionStart',()=>ns.commands.pressKey('p')); ")},Sources());runner.SetSessionPackages("session-1",{},{});runner.AfterFrame();CHECK(runner.ActiveCount()==0&&host.seeds==0);runner.BeforeInput();CHECK(host.queue.Empty());
+    runner.SetSessionPackages("different-session",{},{});host.Session("session-2");runner.AfterFrame();runner.BeforeInput();CHECK(runner.ActiveCount()==1&&Key(host.commits.back())=="p");
+}
+// 새 관측의 설정을 준비한 뒤에도 이전 sessionEnd 오류는 이전 ID로 통지된다.
+TEST_CASE(ModRunner_FrozenOverrideSurvivesOldEndFaultAndReportsOldSession){
+    HostProbe host;auto hooks=host.Host();ModSessionRunner* current=nullptr;bool prepared=false;std::string faultSession;const auto frozen=Package("test.mod","export default ns=>ns.on('sessionStart',()=>ns.commands.pressKey('n')); ");
+    const auto original=hooks.snapshot;hooks.snapshot=[&]{auto value=original();if(value["state"]["sessionId"].AsString()=="session-2"&&!prepared){prepared=true;current->SetSessionPackages("session-2",{frozen},Sources());}return value;};
+    ModSessionRunner runner(std::move(hooks));current=&runner;runner.SetNextPackages({Package("test.mod","export default ns=>ns.on('sessionEnd',()=>{throw new Error('old end');});")},Sources());runner.AfterFrame();host.onFault=[&]{faultSession=runner.SessionId();runner.SetNextPackages({},{});};host.Session("session-2");runner.AfterFrame();runner.BeforeInput();CHECK(faultSession=="session-1"&&runner.ActiveCount()==1&&Key(host.commits.back())=="n");
+}
+// 보고용 값 복사는 새 관측/seed/시계/입력을 호출하거나 내부 값을 바꾸지 않는다.
+TEST_CASE(ModRunner_CachedSnapshotCopyIsPureAndIndependent){
+    HostProbe host;ModSessionRunner runner(host.Host());runner.SetNextPackages({Package("test.mod","export default ns=>{};")},Sources());runner.AfterFrame();const auto snapshots=host.snapshots,seeds=host.seeds,holds=host.holds;const auto original=runner.SnapshotCopy().Dump();
+    for(unsigned n=0;n<20;++n){auto copy=runner.SnapshotCopy();copy.Set("state",Json{});CHECK(runner.SnapshotCopy().Dump()==original);} // 별도 사본만 바꾸고 실제 호스트는 호출하지 않는다.
+    CHECK(host.snapshots==snapshots&&host.seeds==seeds&&host.holds==holds&&host.queue.Empty());runner.Dispose();bool failed=false;try{runner.SetSessionPackages("late",{},{});}catch(const std::logic_error&){failed=true;}CHECK(failed);
+}

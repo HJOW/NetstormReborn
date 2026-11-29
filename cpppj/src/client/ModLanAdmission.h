@@ -20,10 +20,11 @@ struct ModLanAdmissionRules {
 };
 // 소켓이 생성될 때 고정하여 World hook 교체 후에도 입장 수명을 유지한다.
 struct ModLanAdmissionPolicy {
-    std::function<std::optional<ModLanOffer>()> offer; // 실제 전투 초기화 전이면 빈 값으로 잠시 보류한다.
+    std::function<std::optional<ModLanOffer>(bool)> offer; // incoming 여부에 따라 초기화/호스트 seed 합의를 기다린다.
     ModLanAdmissionRules rules; // 새 소켓에 적용할 복구/호환 조건이다.
+    std::function<ModLanAdmissionRules(bool)> rulesFor; // 선택 장치는 offer가 준비된 같은 경계의 역할/seed 조건을 고정한다.
     std::function<void(bool, const ModLanOffer&)> accepted; // incoming 여부와 합의한 seed/구성의 값 사본이다.
-    std::function<void(std::string_view, std::string_view)> rejected; // 고정 원인 코드/검증한 id만 보고한다.
+    std::function<void(bool,std::string_view, std::string_view)> rejected; // incoming 여부와 고정 원인 코드/검증한 id만 보고한다.
     std::function<std::uint64_t()> milliseconds; // 기본은 GetTickCount64이며 검사는 별도 단조 시계를 공급한다.
 };
 // 부분 송수신을 소유하지만 실제 socket이나 원본 분배기는 호출하지 않는다.

@@ -22,6 +22,19 @@ public:
 private:
     ModSessionHost& host_; // 현재 실제 Client의 보유/반납 장치다.
 };
+// 다음 미션과 고정 전투 설정이 같은 비실행 원문/순서 검사를 사용한다.
+void PreparePackages(std::vector<api::ModPackageResult>& packages){
+    if (packages.size() > api::kMaxInstalledMods) throw std::invalid_argument("설치 모드 수 한도 초과");
+    // 실제 검증을 통과한 정규화 원문만 설정으로 받는다.
+    for (const auto& package : packages) {
+        const auto normalized = Json::Parse(package.normalized);
+        if (!package.succeeded || !normalized || normalized->Dump() != package.package.Dump()) throw std::invalid_argument("검증되지 않았거나 변경된 모드 설정");
+    }
+    std::sort(packages.begin(), packages.end(), [](const auto& left, const auto& right) { return left.package["manifest"]["id"].AsString() < right.package["manifest"]["id"].AsString(); }); // 공통 ASCII id 순서로 고정한다.
+    // 중복 id는 모듈 평가/상태 변경 전에 거절한다.
+    for (std::size_t index = 1; index < packages.size(); ++index) if (packages[index - 1].package["manifest"]["id"].AsString() == packages[index].package["manifest"]["id"].AsString()) throw std::invalid_argument("중복 모드 id");
+}
+
 }
 
 // 앱 수명의 설정과 한 미션의 실행 사본을 분리한다.
@@ -45,6 +58,13 @@ struct ModSessionRunner::State {
     bool closing = false; // 종료 뒤 오류 저장이나 새 scope를 만들지 않는다.
     std::vector<api::ModPackageResult> nextPackages; // 다음 미션용 설정이며 현재 실행과 별도다.
     api::ModRuntimeSources sources; // 다음 미션의 신뢰 API/수학이다.
+    // LAN/복구의 특정 새 세션만 사용하는 일회성 고정 설정이다.
+    struct SessionSettings {
+        std::string id; // 이 사본을 소비할 정확한 새 세션이다.
+        std::vector<api::ModPackageResult> packages; // 현재 설치/다음 설정과 독립인 원문이다.
+        api::ModRuntimeSources sources; // 같은 원문과 함께 합의한 신뢰 자료다.
+    };
+    std::optional<SessionSettings> sessionSettings; // 새 세션 시작 때만 소비하고 기본 next 설정은 바꾸지 않는다.
     std::string id; // 현재 공개 세션이다. 빈 문자열이면 미션이 없다.
     Json snapshot; // 같은 경계의 마지막 실제 값 사본이다.
     double nextTick = 0; // 현재 시각+1 방식의 다음 게임 시각이다.
@@ -94,16 +114,14 @@ ModSessionRunner::~ModSessionRunner() { Dispose(); }
 // 설치/교체 설정은 다음 미션부터 적용하고 현재 scope의 원문/VM은 그대로 둔다.
 void ModSessionRunner::SetNextPackages(std::vector<api::ModPackageResult> packages, api::ModRuntimeSources sources) {
     if (state_->closing) throw std::logic_error("모드 Session 실행기 수명이 끝났습니다.");
-    if (packages.size() > api::kMaxInstalledMods) throw std::invalid_argument("설치 모드 수 한도 초과");
-    // 실제 검증을 통과한 정규화 원문만 설정으로 받는다.
-    for (const auto& package : packages) {
-        const auto normalized = Json::Parse(package.normalized);
-        if (!package.succeeded || !normalized || normalized->Dump() != package.package.Dump()) throw std::invalid_argument("검증되지 않았거나 변경된 모드 설정");
-    }
-    std::sort(packages.begin(), packages.end(), [](const auto& left, const auto& right) { return left.package["manifest"]["id"].AsString() < right.package["manifest"]["id"].AsString(); }); // 공통 ASCII id 순서로 고정한다.
-    // 중복 id는 모듈 평가/상태 변경 전에 거절한다.
-    for (std::size_t index = 1; index < packages.size(); ++index) if (packages[index - 1].package["manifest"]["id"].AsString() == packages[index].package["manifest"]["id"].AsString()) throw std::invalid_argument("중복 모드 id");
+    PreparePackages(packages);
     state_->nextPackages = std::move(packages); state_->sources = std::move(sources);
+}
+
+// 지정 세션의 일회성 사본은 현재 실행이나 다음 미션 설정을 덮어쓰지 않는다.
+void ModSessionRunner::SetSessionPackages(std::string sessionId,std::vector<api::ModPackageResult> packages,api::ModRuntimeSources sources){
+    if(state_->closing||sessionId.empty())throw std::logic_error("Invalid/disposed frozen MOD session");PreparePackages(packages);
+    state_->sessionSettings=State::SessionSettings{std::move(sessionId),std::move(packages),std::move(sources)};
 }
 
 // 실제 프레임 완료 뒤 단일 상태 사본으로 네이티브 동기 사건 경계를 실행한다.
@@ -115,8 +133,10 @@ void ModSessionRunner::AfterFrame() {
         End("replace");
         if (id.empty()) return;
         state.id = id; state.snapshot = snapshot; state.nextTick = snapshot["state"]["gameSeconds"].AsDouble() + api::kTickGameSeconds;
-        if (state.nextPackages.empty()) return;
-        const auto packages = state.nextPackages; const auto sources = state.sources; // 오류 저장 callback이 다음 설정을 바꿔도 이번 미션의 원문은 고정한다.
+        auto packages=state.nextPackages;auto sources=state.sources;
+        if(state.sessionSettings&&state.sessionSettings->id==id){packages=std::move(state.sessionSettings->packages);sources=std::move(state.sessionSettings->sources);state.sessionSettings.reset();} // 같은 전투의 고정 원문만 한 번 소비한다.
+        else state.sessionSettings.reset(); // 다른 세션에 남은 사본은 이월하지 않는다.
+        if(packages.empty())return; // 오류 callback이 다음 설정을 바꿔도 아래의 현재 값 사본은 고정한다.
         const auto seed = state.host.sessionSeed();
         ClockScope pause(state.host);
         // 모든 등록을 id 순서로 끝낸 뒤에만 sessionStart phase를 시작한다.
@@ -177,9 +197,10 @@ void ModSessionRunner::End(std::string reason) {
 }
 
 // 종료 뒤 오류를 저장해 Reset All/삭제한 모드를 되살리지 않는다.
-void ModSessionRunner::Dispose() { if (!state_ || state_->closing) return; state_->closing = true; End("destroy"); state_->nextPackages.clear(); state_->sources = {}; state_->host = {}; }
+void ModSessionRunner::Dispose() { if (!state_ || state_->closing) return; state_->closing = true; End("destroy"); state_->nextPackages.clear(); state_->sources = {}; state_->sessionSettings.reset();state_->host = {}; }
 // 현재 VM을 소유한 생존 모드만 센다.
 std::size_t ModSessionRunner::ActiveCount() const { return static_cast<std::size_t>(std::count_if(state_->items.begin(), state_->items.end(), [](const auto& item) { return !item.disabled && item.runtime; })); }
 // 호스트/UI의 읽기 전용 진단 값이다.
 std::string ModSessionRunner::SessionId() const { return state_->id; }
+platform::Json ModSessionRunner::SnapshotCopy()const{return state_->snapshot;} // 보고는 host.snapshot/게임 RNG/시계를 호출하지 않는다.
 } // namespace netstorm::client::modding

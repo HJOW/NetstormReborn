@@ -6,6 +6,7 @@
 실제 창 두 개를 실행한다. AGENTS.md의 실행 허용 범위에서 사용한다.
 전용 사용자 루트와 새 Fort를 쓰며 원본/설치 자산과 실제 사용자 저장소를 수정하지 않는다.
 게임 프로토콜을 모방하거나 ACK/월드/참가자 상태를 주입하지 않는다.
+--mod-probe는 Node.js의 실제 WB/Acorn 정적 검증기를 사용하며 실제 게임의 모드 입력을 검사한다.
 """
 import argparse
 import base64
@@ -19,11 +20,58 @@ import subprocess
 import threading
 import time
 
+from build_mod_lan_probe import LOG_PREFIX, PROBE_ID, load_probe_fixture
+from build_mod_lan_vectors import vector
+
+
+def prepare_mod_probe_user(user, probe):
+    """새 격리 사용자에만 WB가 검증한 고정 원문/실제 파일/활성 목록을 준비한다."""
+    normalized, package = probe  # 실제 WB 출력 문자열과 그 값 사본이다.
+    if package["manifest"]["id"] != PROBE_ID or set(package["modules"]) != {"main.js"}:
+        raise AssertionError("고정 TCP 검사 패키지의 ID/모듈 불일치")
+    user.mkdir(exist_ok=False)  # 기존 사용자·재접속 저장소를 준비 단계에서 덮지 않는다.
+    saves, installed = user / "Saves", user / "Mods" / PROBE_ID  # 고정 파일명만 새 사용자 아래에 배치한다.
+    saves.mkdir()
+    installed.mkdir(parents=True)
+    (installed / "manifest.json").write_text(json.dumps(package["manifest"], ensure_ascii=False), encoding="utf8", newline="\n")
+    (installed / "main.js").write_text(package["modules"]["main.js"], encoding="utf8", newline="\n")
+    state = dict(version=1, mods=[dict(package=normalized, enabled=True, lastError=None)])  # 네이티브 Store가 시작 때 원문/AST/파일을 다시 확인한다.
+    (saves / "mods.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf8", newline="\n")
+
+
+def mod_probe_config(exe, normalized):
+    """실제 EXE와 같은 신뢰 자산을 읽고 독립 Python 구성 벡터로 예상 해시를 구한다."""
+    directory = exe.parent  # 현재 제품의 신뢰 자산 기준이며 --game/사용자 Mods와 다르다.
+    assets = directory / "modding" / "v0"
+    if not (assets / "mod-api.js").exists():
+        project = directory.parent.parent.parent  # 제품 개발 빌드에만 허용된 기존 fallback이다.
+        if project.name != "cpppj" or directory.parent.name != "bin" or directory.parent.parent.name != "build":
+            raise RuntimeError("실제 Netstorm.exe 옆 모드 실행 자료가 없습니다")
+        assets = project / "assets" / "modding" / "v0"
+    contract = json.loads((Path(__file__).resolve().parents[1] / "shared/modding/lan-v1/contract.json").read_text(encoding="utf8"))
+    return vector("actual-tcp-probe", [normalized], (assets / "mod-api.js").read_bytes().decode("utf8"),
+                  (assets / "mod-math.js").read_bytes().decode("utf8"), contract)
+
+
+def mod_probe_samples(seed):
+    """공통 FNV-1a/xorshift32를 독립 계산하여 로그 표본이 고정 초기 seed에서 왔는지 검사한다."""
+    state = 2166136261  # 공통 모드 ID/십진 seed 해시의 초기값이다.
+    for byte in f"{seed}\n{PROBE_ID}".encode("utf8"):  # 공개 API와 같은 UTF-8 원문만 해시한다.
+        state = ((state ^ byte) * 16777619) & 0xffffffff
+    state = state or 0x6d2b79f5
+    samples = []  # sessionStart가 실제로 소비하는 첫 세 난수 값이다.
+    for _ in range(3):  # 게임 RNG를 읽거나 진행하지 않는 별도 순수 계산이다.
+        state = (state ^ (state << 13)) & 0xffffffff
+        state = (state ^ (state >> 17)) & 0xffffffff
+        state = (state ^ (state << 5)) & 0xffffffff
+        samples.append(state % 2147483647)
+    return samples
+
 
 class Peer:
     """실제 Netstorm.exe 한 개와 제한 시간이 있는 MCP 입출력을 소유한다."""
 
-    def __init__(self, exe, game, output, role, lobby_port, game_port, trace=False, resume_user=None):
+    def __init__(self, exe, game, output, role, lobby_port, game_port, trace=False, resume_user=None, mod_probe=None):
         """새 사용자 또는 지정한 이전 격리 저장소로 시작하고 관측 파일을 역할별로 보존한다."""
         self.output = output / role  # 이 참가자의 관측·사용자 파일만 저장한다.
         self.output.mkdir()
@@ -33,6 +81,9 @@ class Peer:
         self.transcript = []  # 큰 이미지 본문을 제외한 도구/응답 요약이다.
         self.exit_code = None  # 최종 실제 프로세스 종료 코드다.
         self.user = resume_user or self.output / "user"  # 재시작은 이전 실제 Fort/복구 파일을 그대로 읽는다.
+        self.mod_probe = mod_probe  # 새 사용자 준비에만 쓰고 재시작 저장소는 그대로 둔다.
+        if mod_probe is not None and resume_user is None:
+            prepare_mod_probe_user(self.user, mod_probe)
         settings = (f"welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;edgeScroll=0;"
                     f"SCREENW=1024;SCREENH=768;currentLanguage=english;"
                     f"lanServerAddress=127.0.0.1;"
@@ -165,6 +216,88 @@ def battle_ready(report):
     inputs, sessions = fields(report, "raw_input"), fields(report, "raw_session")  # 화면 단계와 구별한 실제 Session 관측이다.
     return (any(len(row) > 2 and row[2] == "14" for row in inputs)
             and any(len(row) > 1 and int(row[0]) in range(1, 9) and int(row[1]) != 0 for row in sessions))
+
+
+def mod_report_json(report, key):
+    """전체 MCP 보고의 한 줄 JSON 진단을 정확히 하나만 읽으며 성공값을 보충하지 않는다."""
+    rows = fields(report, key)  # 네이티브 보고가 직접 만든 탭 열이다.
+    if len(rows) != 1 or len(rows[0]) != 1:
+        raise AssertionError(f"실제 MOD 보고 행 없음/중복/열 오류: {key}")
+    return json.loads(rows[0][0])
+
+
+def mod_probe_selected(report, owner):
+    """실제 선택 SID의 사제 객체와 같은 프레임에 캐시한 공개 선택의 owner/HP를 대조한다."""
+    diagnostic = mod_report_json(report, "mod_diag")
+    battle = mod_report_json(report, "mod_lan")
+    if not diagnostic or not battle or not battle["ready"] or diagnostic["active"] != 1:
+        return False
+    snapshot = diagnostic["snapshot"]  # 보고 조회 중 새 snapshot/RNG/VM을 만들지 않는 Runner 사본이다.
+    if not snapshot or snapshot["state"]["localOwner"] != owner:
+        return False
+    selection = snapshot["selection"]  # 명령이 queued여도 실제 선택이 아직 없으면 기다린다.
+    selected = fields(report, "selected")
+    if not selection or selection["owner"] != owner or len(selected) != 1:
+        return False
+    objects = [row for row in fields(report, "object") if row[0] == selected[0][0]]  # 원문 선택 SID의 실제 객체 행만 고른다.
+    return (len(objects) == 1 and objects[0][1].lower() == "priest" and int(objects[0][2]) == owner
+            and int(objects[0][13]) == selection["health"])
+
+
+def mod_probe_events(peer):
+    """현재 격리 사용자 로그의 고정 모드 표식 뒤 JSON만 읽으며 stderr를 로그로 대신하지 않는다."""
+    events = []  # 실제 ErrorLog가 파일로 쓴 고정 fixture 사건이다.
+    for path in sorted((peer.user / "logs").glob("*.log")):  # 해당 참가자의 사용자 폴더 밖 로그는 읽지 않는다.
+        for line in path.read_text(encoding="utf-8-sig").splitlines():  # UTF-8 BOM과 일반 줄 경계를 함께 처리한다.
+            if LOG_PREFIX in line:
+                events.append(json.loads(line.split(LOG_PREFIX, 1)[1]))
+    return events
+
+
+def check_mod_probe(peers, expected):
+    """같은 실제 LAN 구성/seed와 독립 RNG 표본·기존 p FIFO의 사제 선택 효과를 검사한다."""
+    reports = []  # 실제 두 참가자의 같은 관문 관측이며 전체 snapshot을 서로 동일하다고 가정하지 않는다.
+    for owner, peer in enumerate(peers, 1):  # 기본 Host/Join이 확정한 원본 owner1/2를 확인한다.
+        peer.wait(lambda text: mod_probe_selected(text, owner), "MOD p 입력 뒤 실제 소유 사제 선택", seconds=35)
+        reports.append(peer.observe("mod-probe-selected"))
+    diagnostics = [mod_report_json(report, "mod_diag") for report in reports]  # 순수 캐시 조회의 현재 실행 진단이다.
+    battles = [mod_report_json(report, "mod_lan") for report in reports]  # 게임 TCP가 고정한 구성/seed 진단이다.
+    identity = {(battle["battleId"], battle["configSha256"], battle["seed"]) for battle in battles}
+    if len(identity) != 1:
+        raise AssertionError("두 실제 LAN 모드 battleId/구성/초기 seed 불일치")
+    evidence = []  # 현재 입력/사건/로그의 증거를 결과 JSON에도 보존한다.
+    for owner, (peer, report, diagnostic, battle) in enumerate(zip(peers, reports, diagnostics, battles), 1):
+        # 각 참가자의 실행이 처음 합의한 활성 원문/신뢰 자산으로 계속 동작하는지 확인한다.
+        if (diagnostic["active"] != 1 or diagnostic["forcedOff"] or not diagnostic["sessionId"]
+                or not battle["seedKnown"] or not battle["ready"] or battle["disposed"]
+                or battle["failure"] or battle["faultedIds"] or battle["configSha256"] != expected["sha256"]
+                or type(battle["seed"]) is not int or not 0 <= battle["seed"] <= 0xffffffff
+                or diagnostic["seed"] != battle["seed"]):
+            raise AssertionError(f"{peer.role}: 실제 모드 VM/고정 구성/seed/오류 상태 불일치")
+        snapshot = diagnostic["snapshot"]  # 전체 공개 state는 localOwner/시각/선택이 참가자마다 다르다.
+        if (snapshot["state"]["sessionId"] != diagnostic["sessionId"] or snapshot["state"]["mission"] != "LAN"
+                or not mod_probe_selected(report, owner)):
+            raise AssertionError(f"{peer.role}: 캐시 snapshot과 실제 사제 선택 불일치")
+        events = mod_probe_events(peer)
+        starts = [event for event in events if event["event"] == "sessionStart"]  # 실제 시작 경계를 구별한다.
+        requests = [event for event in events if event["event"] == "request"]  # tick의 p 요청/재시도만 고른다.
+        results = [result for event in events if event["event"] == "commandResult" for result in event["results"]]  # 각 사건의 실제 명령 결과를 순서대로 편다.
+        selections = [event for event in events if event["event"] == "selection"]  # 큐 수용과 구별한 실제 선택 로그다.
+        queued = [result for result in results if result["status"] == "queued"]  # 성공 수용은 정확히 한 번이어야 한다.
+        # seed는 guest에 공개하지 않고 동일 초기값에서 나온 난수의 최초 세 표본을 독립 계산한다.
+        if (len(starts) != 1 or starts[0]["sessionId"] != diagnostic["sessionId"]
+                or starts[0]["localOwner"] != owner or starts[0]["samples"] != mod_probe_samples(battle["seed"])
+                or not requests or any(event["key"] != "p" for event in requests) or len(queued) != 1
+                or len(results) != len(requests) or len(selections) != 1
+                or selections[0]["localOwner"] != owner or selections[0]["selection"] != snapshot["selection"]):
+            raise AssertionError(f"{peer.role}: 실제 모드 시작/RNG/입력 결과/선택 로그 불일치")
+        if any(result["status"] != "queued" and (result["status"] != "rejected" or result["code"] != "inputBlocked") for result in results):
+            raise AssertionError(f"{peer.role}: 초기 모달 차단 이외의 모드 입력 거부")
+        evidence.append(dict(role=peer.role, localOwner=owner, sessionId=diagnostic["sessionId"],
+                             selected=int(fields(report, "selected")[0][0]), selection=snapshot["selection"],
+                             samples=starts[0]["samples"], attempts=len(requests), queued=queued[0]))
+    return dict(battleId=battles[0]["battleId"], configSha256=battles[0]["configSha256"], seed=battles[0]["seed"],
+                packages=expected["identities"], runtimeSha256=expected["runtimeSha256"], peers=evidence)
 
 
 def player_identity(report):
@@ -328,10 +461,30 @@ def shared_world(report):
     return objects, connectors, bridges
 
 
-def restart_peer(peers, args):
+def mod_probe_running(report, owner, expected):
+    """최초 전투와 같은 합의/seed로 실제 VM과 같은 세션의 공개 캐시가 살아 있는지 확인한다."""
+    diagnostic = mod_report_json(report, "mod_diag")
+    battle = mod_report_json(report, "mod_lan")
+    if not diagnostic or not battle or diagnostic["active"] != 1 or diagnostic["forcedOff"]:
+        return False
+    if (not battle["ready"] or battle["disposed"] or battle["failure"] or battle["faultedIds"]
+            or not battle["seedKnown"] or not diagnostic["sessionId"]
+            or diagnostic["seed"] != expected["seed"]):
+        return False
+    if any(battle[key] != expected[key] for key in ("battleId", "configSha256", "seed")):  # 기존 객체/SP 복구만으로 다른 모드 합의를 통과시키지 않는다.
+        return False
+    snapshot = diagnostic["snapshot"]  # 새 프로세스가 현재 VM에 실제로 전달한 마지막 공개 사본이다.
+    return bool(snapshot and snapshot["state"]["sessionId"] == diagnostic["sessionId"]
+                and snapshot["state"]["localOwner"] == owner)
+
+
+def restart_peer(peers, args, mod_probe_start=None):
     """기존 상대를 정상 종료한 뒤 같은 저장소의 새 프로세스에서 원본 복구 안내를 실제로 선택한다."""
     host, previous = peers  # 새 ID 중도 참가와 구별하여 이전 참가자의 가입 기록을 유지한다.
-    previous.observe("restart-before-close")
+    before_close = previous.observe("restart-before-close")
+    if previous.mod_probe is not None:
+        if mod_probe_start is None or not mod_probe_running(before_close, 2, mod_probe_start):
+            raise AssertionError("재시작 전 실제 VM/최초 LAN 모드 합의 불일치")
     previous.close()
     if previous.exit_code != 0:
         raise AssertionError("재시작 전 상대가 정상 종료하지 않았습니다")
@@ -344,7 +497,7 @@ def restart_peer(peers, args):
     if len(image) != 976:
         raise AssertionError("이전 참가자의 실제 복구 저장 크기 불일치")
     resumed = Peer(args.exe, args.game, args.output, "restarted", args.lobby_port, args.game_port,
-                   trace=True, resume_user=previous.user)  # 기존 cfg/Fort/저장 파일만 제품이 다시 읽는다.
+                   trace=True, resume_user=previous.user, mod_probe=previous.mod_probe)  # 기존 cfg/Fort/저장/모드 파일만 제품이 다시 읽는다.
     peers.append(resumed)
     resumed.request("initialize", dict(protocolVersion="2025-06-18", capabilities={}, clientInfo=dict(name="lan-opponent-restart", version="1")))
     resumed.wait(lambda text: any("Attempt to reconnect?" in row[-1] for row in fields(text, "raw_html_body")),
@@ -352,6 +505,9 @@ def restart_peer(peers, args):
     resumed.observe("restart-prompt")
     resumed.action("click", "Yes", 10)
     resumed.wait(battle_ready, "재시작 참가자의 실제 일반 로그인14/PlayerKnown", seconds=60)
+    if previous.mod_probe is not None:
+        resumed.wait(lambda text: mod_probe_running(text, 2, mod_probe_start),
+                     "재시작 뒤 최초 LAN 구성/seed와 실제 VM/세션 캐시 복구", seconds=30)
     deadline = time.monotonic() + 30  # phase14 이후 도착하는 전체 월드도 실제로 다 받을 때까지 기다린다.
     while time.monotonic() < deadline:  # 호스트는 움직이는 명령을 받지 않으므로 공유 상태가 안정되면 같아야 한다.
         current = [peer.report() for peer in (host, resumed)]
@@ -369,10 +525,18 @@ def restart_peer(peers, args):
         raise AssertionError("재시작 뒤 두 실제 참가자 ID/이름/로그인/Ready 불일치")
     if fields(settled[1], "raw_session")[0][0] != "2":
         raise AssertionError("재시작 참가자가 이전 owner2 슬롯을 복구하지 못했습니다")
-    return dict(identity=identities[0], sp=sp[0], sharedObjects=len(worlds[0][0]),
-                localDerivedObjects=sum(worlds[0][1].values()),
-                saved=dict(bytes=len(image), sha256=hashlib.sha256(image).hexdigest()),
-                roles=[fields(text, "raw_network_role") for text in settled])
+    result = dict(identity=identities[0], sp=sp[0], sharedObjects=len(worlds[0][0]),
+                  localDerivedObjects=sum(worlds[0][1].values()),
+                  saved=dict(bytes=len(image), sha256=hashlib.sha256(image).hexdigest()),
+                  roles=[fields(text, "raw_network_role") for text in settled])
+    if previous.mod_probe is not None:
+        for owner, report in enumerate(settled, 1):  # 전체 복구가 안정된 뒤 호스트/새 상대 VM도 함께 유지돼야 한다.
+            if not mod_probe_running(report, owner, mod_probe_start):
+                raise AssertionError("복구 월드 안정 뒤 실제 VM/최초 LAN 모드 합의 불일치")
+        result["modProbe"] = dict(battleId=mod_probe_start["battleId"], configSha256=mod_probe_start["configSha256"],
+                                  seed=mod_probe_start["seed"],
+                                  diagnostics=[mod_report_json(report, "mod_diag") for report in settled])  # 복구 이후 VM0을 통과시키지 않은 실제 캐시 증거다.
+    return result
 
 
 def main():
@@ -389,6 +553,7 @@ def main():
     parser.add_argument("--produce-golem", action="store_true", help="실제 Wind 신전과 골렘 생산/배치 뒤 양쪽 객체·SP·복구 저장을 대조")
     parser.add_argument("--extra-build", action="store_true", help="골렘 생산 뒤 실제 썬 워크샾·단일 다리 건설을 추가 검증")
     parser.add_argument("--restart-peer", action="store_true", help="이전 참가자 정상 종료 후 같은 저장소의 새 프로세스에서 복구 안내·공유 월드/SP를 검증")
+    parser.add_argument("--mod-probe", action="store_true", help="WB 검증 고정 모드를 새 사용자에 활성화하고 실제 LAN seed/RNG/p 사제 선택을 검사")
     args = parser.parse_args()  # 사용자 선택은 실제 포트·자산·출력 경로로만 제한한다.
     if not (0 < args.lobby_port < 65536 and 0 < args.game_port < 65536 and args.lobby_port != args.game_port):
         parser.error("서로 다른1~65535 포트가 필요합니다.")
@@ -402,13 +567,17 @@ def main():
         parser.error("추가 건설은 --produce-golem과 함께 선택해야 합니다.")
     if args.restart_peer and (args.lobby_only or args.takeover):
         parser.error("참가자 재시작은 일반 전투와 함께 사용해야 합니다.")
+    if args.mod_probe and args.lobby_only:
+        parser.error("모드 입력 검사는 실제 전투 시작과 함께 사용해야 합니다.")
     args.exe, args.game, args.output = args.exe.resolve(strict=True), args.game.resolve(strict=True), args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=False)
     peers = []  # 이 호출이 실행한 두 자식만 종료 대상으로 보관한다.
     result = dict(passed=False, exe=str(args.exe), exeSha256=hashlib.sha256(args.exe.read_bytes()).hexdigest(), peers=[])
     try:
+        probe = load_probe_fixture() if args.mod_probe else None  # 기본 봇은 Node/패키지/모드 저장소를 새로 조회하지 않는다.
+        expected_probe = mod_probe_config(args.exe, probe[0]) if probe is not None else None  # 같은 실제 실행 자료의 독립 해시 기준이다.
         for role in ("host", "bot"):  # 봇도 실제 두 번째 클라이언트/등록표/프로토콜을 사용한다.
-            peer = Peer(args.exe, args.game, args.output, role, args.lobby_port, args.game_port, trace=args.takeover)
+            peer = Peer(args.exe, args.game, args.output, role, args.lobby_port, args.game_port, trace=args.takeover, mod_probe=probe)
             peers.append(peer)
             peer.prepare()
         for peer in peers:  # 두 이름이 실제 수신된 명단에 함께 나타나야 한다.
@@ -434,12 +603,14 @@ def main():
                 raise AssertionError("두 초기 월드의 객체/타일 수 불일치")
             result["identity"] = identities[0]
             result["world"] = fields(steady[0], "world")
+            if args.mod_probe:
+                result["modProbe"] = check_mod_probe(peers, expected_probe)
             if args.produce_golem:
                 result["production"] = produce_golem(peers)
             if args.extra_build:
                 result["extraBuild"] = build_extra(peers)
             if args.restart_peer:
-                result["restart"] = restart_peer(peers, args)
+                result["restart"] = restart_peer(peers, args, result.get("modProbe"))
             if args.takeover:
                 host, bot = peers  # 이 호출이 직접 만든 실제 두 자식만 대상으로 삼는다.
                 if fields(steady[1], "raw_network_role") != [["0", "0"]]:

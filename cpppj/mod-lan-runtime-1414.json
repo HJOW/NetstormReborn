@@ -1,0 +1,204 @@
+{
+  "unit": 1414,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "fd6f14eda50d67e5fa59334d3913f60fccec6349a638b50505149da7b5dc9d0a",
+  "focused": {
+    "modSession": 13,
+    "modLanAdmissionAndBattle": 21,
+    "modLanLobby": 7,
+    "localTransport": 30,
+    "modManager": 12
+  },
+  "firstBuildAndTestsPassed": true,
+  "actualRuns": {
+    "matching": {
+      "passed": true,
+      "exe": "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+      "exeSha256": "fd6f14eda50d67e5fa59334d3913f60fccec6349a638b50505149da7b5dc9d0a",
+      "peers": [
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "steadySeconds": 7.5669714999967255,
+      "identity": [
+        {
+          "owner": 1,
+          "subscriber": 6356993,
+          "name": "LocalHost",
+          "flags": 67
+        },
+        {
+          "owner": 2,
+          "subscriber": 6356994,
+          "name": "OpponentBot",
+          "flags": 67
+        }
+      ],
+      "world": [
+        [
+          "6311",
+          "0"
+        ]
+      ],
+      "modProbe": {
+        "battleId": 1802331582,
+        "configSha256": "9629efcabbbdb4bb67a8e61c323b5bf57b0249efe2f1d4e69a550c6928c9bc97",
+        "seed": 1290712638,
+        "packages": [
+          {
+            "id": "lan.tcp-probe",
+            "version": "1.0.0",
+            "sha256": "b252e585dda8a7ed0864a6a8d8083ce665bfa7c314e751819829259a29472cf1"
+          }
+        ],
+        "runtimeSha256": "c3a4ba3a4b05928011de1cc5ecf2f74b2d90c429f374b2f6868bb9cd309871a9",
+        "peers": [
+          {
+            "role": "host",
+            "localOwner": 1,
+            "sessionId": "session-1",
+            "selected": 15000,
+            "selection": {
+              "health": 100,
+              "owner": 1,
+              "typeId": 158
+            },
+            "samples": [
+              1978025815,
+              479446001,
+              2035802472
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          },
+          {
+            "role": "bot",
+            "localOwner": 2,
+            "sessionId": "session-1",
+            "selected": 15002,
+            "selection": {
+              "health": 100,
+              "owner": 2,
+              "typeId": 158
+            },
+            "samples": [
+              1978025815,
+              479446001,
+              2035802472
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          }
+        ]
+      }
+    },
+    "offBaseline": {
+      "passed": true,
+      "exe": "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+      "exeSha256": "fd6f14eda50d67e5fa59334d3913f60fccec6349a638b50505149da7b5dc9d0a",
+      "peers": [
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "steadySeconds": 7.403892599999381,
+      "identity": [
+        {
+          "owner": 1,
+          "subscriber": 6356993,
+          "name": "LocalHost",
+          "flags": 67
+        },
+        {
+          "owner": 2,
+          "subscriber": 6356994,
+          "name": "OpponentBot",
+          "flags": 67
+        }
+      ],
+      "world": [
+        [
+          "5741",
+          "0"
+        ]
+      ]
+    }
+  },
+  "postRunEvidence": {
+    "observations": {
+      "matching": {
+        "modActive": [
+          1,
+          1
+        ],
+        "sharedWorldEqual": true,
+        "spEqual": true,
+        "sharedObjects": [
+          6264,
+          6264
+        ],
+        "localConnectors": [
+          46,
+          46
+        ]
+      },
+      "off-baseline": {
+        "modActive": [
+          0,
+          0
+        ],
+        "sharedWorldEqual": true,
+        "spEqual": true,
+        "sharedObjects": [
+          5692,
+          5692
+        ],
+        "localConnectors": [
+          48,
+          48
+        ]
+      }
+    },
+    "protectedFiles": 3232,
+    "protectedChanged": [],
+    "gameFiles": 1393,
+    "gameUnchanged": true
+  },
+  "originalExeSha256": "a305414cfe0b94494bb32fef2b359e920e9daba225e0821b76aea1f9f8e7d236",
+  "logs": "extracted/cpp-mod-runtime-1414",
+  "remaining": [
+    "5b2a2c restore original simulconnect default and per-peer local ports",
+    "5b2c native save bound capsule/trusted runtime/fault mask/reset",
+    "5b3 actual game TCP mismatch/recovery/determinism/off final gate",
+    "5c distribution",
+    "post1 DN plan sync",
+    "post2 KO/EN MOD developer documents"
+  ],
+  "preModInputSelected": [
+    0,
+    0
+  ]
+}

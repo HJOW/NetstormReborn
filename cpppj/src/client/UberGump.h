@@ -25,7 +25,7 @@
 #include <memory>
 
 namespace netstorm::client {
-namespace modding { class ClientMods; class ClientModManager; } // 실제 Client의 미션 실행기와 다음 미션 관리 장치다.
+namespace modding { class ClientMods;class ClientModManager;class ModLanBattle; } // 실제 Client의 미션 실행기와 다음 설정/실제 LAN 전투 수명이다.
 struct SkirmishWorldPlan; // 12차: 스커미시 시작 월드 계획이다(정의는 SkirmishSetup.h).
 class Client;
 struct RawSurfaceGumpBindings; // 실제 현재 UI 등록표와 저장소 pin을 Storage에 약하게 빌린다.
@@ -347,6 +347,7 @@ private:
     std::shared_ptr<GameWorld> world_; // Kernel 밖의 실제 월드 전체를 소유하며 실행 중 패킷 콜백도 같은 표시/Session 수명을 유지한다.
     std::unique_ptr<modding::ClientMods> mods_; // 현재 미션 VM과 다음 미션 설정을 소유하며 World보다 먼저 반납한다.
     std::shared_ptr<modding::ClientModManager> modManager_; // 원문 저장과 다음 미션 설정을 연결하며 실행기보다 먼저 닫는다.
+    std::shared_ptr<modding::ModLanBattle> modLanBattle_; // 현재 World의 고정 원문/합의 seed/오류 중지를 실제 Native 요청과 공유한다.
     bool startupModsChecked_ = false; // 강제 비활성 실행은 목록/배포 자료도 조회하지 않는다.
     // userInput_: 플레이 입력을 선택·카메라·명령 동작으로 전달하는 처리기 (std::unique_ptr<UserInput>).
     std::unique_ptr<UserInput> userInput_;

@@ -2,7 +2,7 @@
 
 이 확장은 단일 플레이 공통 [API0.1.0](netstorm-common-mod-api-v0-20261128.md)의 이름·인자·조회 값·원래 입력 의미를 유지하면서 LAN 입장/실행/복구 규칙을 별도로 정의한다. guest의 새 파일·네트워크·OS 기능을 추가하지 않는다. WB와 DN이 이 확장을 구현했다는 뜻은 아니다.
 
-**1413 상태:** 구성11/11(1412)·입장16/16·기존 전송30/30과 실제 로비7/7·관리12/12를 통과했다. 실제 앱의 고정 구성/로비 정책·Join 전 거부·Welcome/Zone ID 대조·요청 owner 인계까지 연결했다. 실제 게임 TCP 정책5b2a2b·전투 실행/복구·게임 봇 검증은 CP-MOD-5b2/5b3의 미완료 작업이다. 현재 제품의 LAN 모드 실행은 계속 닫혀 있다. [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
+**1414 상태:** 구성/입장/로비에 실제 게임 정책과 고정 원문/seed 실행을 연결했다. 집중83/83·실제 matching2프로세스/모드 없음2프로세스 종료0, 같은 구성/seed/RNG·선택0→실제 소유 사제·각 쌍 안의 공유 객체/접속부/SP 일치를 확인했다. 원본 기본 simulconnect 옵션/로컬 다중 포트 복원5b2a2c·별도 복구5b2c·전체 실제 TCP5b3/배포는 미완료다. [1414 근거](exe/cpp-mod-lan-runtime-1414-20261130.md). [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
 
 ## 1. 구성 고정
 
@@ -43,7 +43,7 @@ LAN 상태의 미션 표기는 `LAN`으로 정한다. 로컬 sessionId/sequence�
 
 구현할 캡처 위치는 `LoadGeneralBattleWorldBody`의 `PrepareLocalConnectionForState()`가 정상 반환한 직후, 외부 State7 부모가 State8 접속으로 넘어가기 전이다. 이때 호스트의 실제 `RandomGlobals()->Game().State()` DWORD를 한 번 복사한다. 원본에 별도 전투 seed 필드가 있었다는 주장이 아니라 새 확장의 명시 정책이다. `BeginGeneral`의 원래 밀도 초기화/RNG 소비를 먼저 끝내고 `State()`를 읽기만 한다. Native RNG/FortCoreSeed를 덮어쓰지 않는다.
 
-`FortCoreSeed.low16`은 State7 정리에서0이 되며 자기 Fort 수신 또는 로그인 완료의 CoreWrite에서 다시 정해질 수 있다. 비영 값이 될 때까지 입장을 막으면 로그인과 순환 의존이 생길 수 있다. `RawStateWorldCleanup.cpp`·`RawCampaignSessionLogin.inc`·`RawFortCoreWrite.cpp`와 원본005c89b4의 정리/재적재 흐름을 구별한다. 생성 때 설치한 정책의 offer는 캡처 전에는 보류하고, 수신자의 accepted가 합의 seed를 저장한 다음 Native1을 진행한다. 복구는 같은 최초 seed를 재사용한다. 이 결선은 다음5b2a2b/5b2b에서 구현한다.
+`FortCoreSeed.low16`은 State7 정리에서0이 되며 자기 Fort 수신 또는 로그인 완료의 CoreWrite에서 다시 정해질 수 있다. 비영 값이 될 때까지 입장을 막으면 로그인과 순환 의존이 생길 수 있다. `RawStateWorldCleanup.cpp`·`RawCampaignSessionLogin.inc`·`RawFortCoreWrite.cpp`와 원본005c89b4의 정리/재적재 흐름을 구별한다. 생성 때 설치한 정책의 offer는 캡처 전에는 보류하고, 수신자의 accepted가 합의 seed를 저장한 다음 Native1을 진행한다. 복구는 같은 최초 seed를 재사용한다. 1414에서 이 캡처/합의/실행 결선을 구현했다. 복구의 같은 최초 seed 재사용은5b2c에서 연결한다.
 
 결정론은 같은 정규화 상태/사건/입력열을 주었을 때의 공통 결과로 검증한다. 실제 LAN은 기존 공유 월드/객체/SP 일치와 입력 전송으로 검증한다. 서로 다른 localOwner/UI를 같은 입력이라고 간주하지 않는다.
 
@@ -53,11 +53,11 @@ LAN 상태의 미션 표기는 `LAN`으로 정한다. 로컬 sessionId/sequence�
 
 별도 preface 상태·부분 송신/수신·deadline·거부 이유를 transport에 둔다. 원본 게임 표/aggregate의 프레임을 처리하기 전에 끝내며, 기존 슬롯에 새 명령을 덮지 않는다. 활성 모드 서버는 입장 검사 없는 연결을 Native 처리 전에 거부한다. 빈 구성은 기존 모드 없는 연결 경로를 유지한다. 일치 ACK가 끝난 연결만 원래 네 바이트 Native 프레임으로 진행한다. 거부 응답은 송신 완료 뒤 닫는다.
 
-입장 완료는 OS 소켓 연결 상태와 구별한다. 기존 소켓/버퍼의 `RebindHooks` 인계에는 고정 구성/입장 상태도 따라간다. 실제 packet observer에서 닫는 것만으로 원본 receiver 실행을 막았다고 간주하지 않는다.
+입장 완료는 OS 소켓 연결 상태와 구별한다. Native State9의 정상9/음수 pending 준비 조회는 `AdmissionStatus`로 합의/Native1을 기다린다. 그렇지 않으면 한 번뿐인 로그인 송신이 차단돼 유실될 수 있다. 기존 `Status`/Registry socket 재사용은 원래 OS 의미를 유지한다. 기존 소켓/버퍼의 `RebindHooks` 인계에는 고정 구성/입장 상태도 따라간다. 실제 packet observer에서 닫는 것만으로 원본 receiver 실행을 막았다고 간주하지 않는다.
 
 대기실은 State7 전에 닫히고 Player span도 재할당된다. 이 수명의 로비 객체를 게임 내내 보관하지 않는다. 게임 소켓의 독립 입장 상태가 초기 접속과 기존 ID 복구에 공통으로 적용된다.
 
-1412의 `ModLanAdmission`/`LocalTcpTransport`는 선택 정책이 있는 새 소켓에만 이 기반을 적용한다. 1413에서 실제 앱/로비의 정책 공급과 고정 원문 인계까지 연결했다. 게임 TCP 공급은5b2a2b로 남는다. 정책이 없는 기존 전송 경로는 그대로다. magic8B는 `ff fe 4e 53 4d 4c 01 00`이며 두 번째 BYTE `fe`는 원본 마지막 패킷 타입89h 밖이라 Native 버전/타입과 혼동하지 않는다. 헤더16B는 magic8B·kind u32·payload 길이 u32이며 payload는 최대4108B다.
+1412의 `ModLanAdmission`/`LocalTcpTransport`는 선택 정책이 있는 새 소켓에만 이 기반을 적용한다. 1413에서 실제 앱/로비의 정책 공급과 고정 원문 인계까지 연결했다. 1414에서 새 실제 게임 TCP 정책 공급·host 준비/합의 seed 저장까지 연결했다. 정책이 없는 기존 전송 경로는 그대로다. magic8B는 `ff fe 4e 53 4d 4c 01 00`이며 두 번째 BYTE `fe`는 원본 마지막 패킷 타입89h 밖이라 Native 버전/타입과 혼동하지 않는다. 헤더16B는 magic8B·kind u32·payload 길이 u32이며 payload는 최대4108B다.
 
 | kind | payload |
 | --- | --- |

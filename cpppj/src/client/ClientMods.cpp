@@ -1,5 +1,6 @@
 // 실제 Client/Session 조회와 원래 FIFO만 사용하며 별도 게임 상태를 만들지 않는다.
 #include "client/ClientMods.h"
+#include "client/ModLanBattle.h"
 #include "client/ClientMain.h"
 #include "client/ClientRandomGlobals.h"
 #include "client/ClientTimeSource.h"
@@ -41,7 +42,7 @@ ClientMods::ClientMods(Client& client, std::function<ClientModView()> view) : cl
     };
     host.holdClock = [this] { client_.PushGamePause(); };
     host.releaseClock = [this] { client_.PopGamePause(); };
-    host.fault = [this](const auto& id, const auto& package, const auto& error) { if (!disposed_ && fault) fault(id, package, error); };
+    host.fault = [this](const auto& id, const auto& package, const auto& error) { if(disposed_)return;const auto found=sessionBattles_.find(runner_->SessionId());if(found!=sessionBattles_.end())if(const auto battle=found->second.lock())battle->MarkFault(id,package);if(fault)fault(id,package,error); }; // 다음 설정 저장 성공과 별개로 해당 전투의 같은 원문 오류를 먼저 보존한다.
     runner_ = std::make_unique<ModSessionRunner>(std::move(host), forcedOff_);
 }
 // 실행기의 마지막 사건도 실제 Client가 살아 있을 때 끝낸다.
@@ -58,7 +59,8 @@ platform::Json ClientMods::Snapshot() {
     if (!view.active || !world || SameOwner(view.world, retiredWorld_) || client_.Edition() != o::OriginalEdition::Patch1078) return snapshot;
     auto& session = world->Session();
     if (world->Connecting() || world->PreparingFort() || session.ConnectionCallbackActive() || !session.LocalConnectionReady() || !session.SpStore().Initialized() || session.Editor()) return snapshot;
-    if (!SameOwner(view.world, observedWorld_)) { observedWorld_ = view.world; sessionId_ = "session-" + std::to_string(++serial_); seed_ = client_.RandomGlobals()->FortCoreSeed(); }
+    if(view.lan&&!view.lan->Ready())return snapshot;
+    if (!SameOwner(view.world, observedWorld_)) { observedWorld_ = view.world; sessionId_ = "session-" + std::to_string(++serial_);if(view.lan){seed_=*view.lan->Seed();sessionBattles_[sessionId_]=view.lan;runner_->SetSessionPackages(sessionId_,view.lan->SessionPackages(),view.lan->Frozen()->sources);}else seed_ = client_.RandomGlobals()->FortCoreSeed(); } // LAN 고정 원문은 다음 미션 설정을 덮어쓰지 않는다.
     const auto rect = world->MapView(); const auto owner = session.LocalOwner();
     auto state = Json::MakeObject().Set("sessionId", sessionId_).Set("mission", view.mission).Set("gameSeconds", std::max(0.0, client_.Time().game)).Set("localOwner", owner >= 1 && owner <= 8 ? Json(owner) : Json{}).Set("paused", client_.Paused())
         .Set("logicalSize", Json::MakeObject().Set("width", width).Set("height", height)).Set("mapRect", Json::MakeObject().Set("left", rect.left).Set("top", rect.top).Set("right", rect.right).Set("bottom", rect.bottom));
@@ -83,13 +85,14 @@ platform::Json ClientMods::Snapshot() {
 // 정상 실행은 원래 입력 단계에서만 큐를 사용한다.
 void ClientMods::BeforeInput() { if (!disposed_) runner_->BeforeInput(); }
 // 모든 프레임의 실제 Kernel/표시 처리가 끝난 뒤 한 번 호출한다.
-void ClientMods::AfterFrame() { if (!disposed_) runner_->AfterFrame(); }
+void ClientMods::AfterFrame() { if (!disposed_) { runner_->AfterFrame();const auto current=runner_->SessionId();std::erase_if(sessionBattles_,[&](const auto& entry){return entry.first!=current&&entry.first!=sessionId_;}); } } // 이전 종료 사건의 오류 callback이 끝난 뒤에만 약한 매핑을 수거한다.
 // 반납 중인 실제 World를 다시 조회하지 않고 마지막 사본으로 끝낸다.
-void ClientMods::End(std::string reason) { if (!disposed_) { retiredWorld_ = observedWorld_; runner_->End(std::move(reason)); } }
+void ClientMods::End(std::string reason) { if (!disposed_) { retiredWorld_ = observedWorld_; runner_->End(std::move(reason));sessionBattles_.clear(); } }
 // 늦은 오류 저장은 실제 관리 저장소 반납보다 먼저 끊는다.
-void ClientMods::Dispose() { if (!disposed_) { disposed_ = true; runner_->Dispose(); fault = {}; view_ = {}; } }
+void ClientMods::Dispose() { if (!disposed_) { disposed_ = true; runner_->Dispose();sessionBattles_.clear(); fault = {}; view_ = {}; } }
 // 관리 UI와 고정 목적 검사만 실제 실행기의 읽기 전용 진단을 사용한다.
 ModSessionRunner& ClientMods::Runner() { return *runner_; }
 // 강제 비활성인 검사는 모드 파일/설정도 읽지 않는다.
 bool ClientMods::ForcedOff() const { return forcedOff_; }
+platform::Json ClientMods::Diagnostics()const{return platform::Json::MakeObject().Set("forcedOff",forcedOff_).Set("active",static_cast<std::uint32_t>(runner_->ActiveCount())).Set("sessionId",runner_->SessionId()).Set("seed",seed_).Set("snapshot",runner_->SnapshotCopy());} // MCP 보고는 원문/입력/새 세션을 실행하지 않는다.
 } // namespace netstorm::client::modding

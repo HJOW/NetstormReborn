@@ -25,12 +25,14 @@ public:
     ModSessionRunner(const ModSessionRunner&) = delete; // 현재 미션 실행의 단독 소유권을 복제하지 않는다.
     ModSessionRunner& operator=(const ModSessionRunner&) = delete; // 활성 JS/구독 수명을 대입하지 않는다.
     void SetNextPackages(std::vector<platform::modding::ModPackageResult> packages, platform::modding::ModRuntimeSources sources); // 현재 미션은 유지하고 다음 미션 설정만 바꾼다.
+    void SetSessionPackages(std::string sessionId,std::vector<platform::modding::ModPackageResult> packages,platform::modding::ModRuntimeSources sources); // 지정한 새 전투에만 고정 원문을 적용하고 다음 미션 설정은 보존한다.
     void AfterFrame(); // 실제 프레임 종료 경계에서 같은 사본으로 시작→결과→tick을 발행한다.
     void BeforeInput(); // 사람 입력 뒤·원래 Input 직전에만 예약을 확정한다.
     void End(std::string reason = "leave"); // 마지막 값 사본으로 종료하고 남은 요청/결과/VM을 반납한다.
     void Dispose(); // Reset All/앱 종료에서 늦은 오류 저장도 끊는다.
     std::size_t ActiveCount() const; // 현재 살아 있는 모드 수다.
     std::string SessionId() const; // 원문 SID와 무관한 현재 공개 세션 문자열이다.
+    platform::Json SnapshotCopy() const; // 마지막 실행 경계의 값만 복사하며 게임/세션을 관측하지 않는다.
 private:
     struct State; // 모드/미션/예약의 상세 소유 상태다.
     std::unique_ptr<State> state_; // JS 참조가 다른 호스트보다 먼저 반납되게 한다.

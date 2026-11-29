@@ -12,6 +12,7 @@ enum class CompositeTransportRole { InternalMission,Editor,LanHost,LanClient };
 class CompositeMissionTransport final:public std::enable_shared_from_this<CompositeMissionTransport> {
 public:
     MissionNetwork SharedNetwork(); //실제 같은 TCP/UDP/내부 coordinator만 배송 동안 인계한다.
+    void SetModAdmission(std::shared_ptr<const modding::ModLanAdmissionPolicy> policy); // 새 실제 TCP가 소켓을 열기 전에만 확장 입장 정책을 전달한다.
     bool OwnsConnection(const o::PacketConnection& connection) const noexcept; //실제 하위 Node 주소만 선택하고 현재 번호는 Source 추정에 쓰지 않는다.
     void BindMetaSource(const std::shared_ptr<MetaConnectionRuntime>& source); //있는 경우 실제 같은 network의 Meta owner만 weak로 식별한다.
     std::shared_ptr<MetaConnectionRuntime> MetaSource() const; //선택적 실제 Meta owner이며 없을 때 새 객체를 만들지 않는다.
