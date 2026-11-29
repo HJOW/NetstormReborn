@@ -71,11 +71,13 @@ def mod_probe_samples(seed):
 class Peer:
     """실제 Netstorm.exe 한 개와 제한 시간이 있는 MCP 입출력을 소유한다."""
 
-    def __init__(self, exe, game, output, role, lobby_port, game_port, trace=False, resume_user=None, mod_probe=None):
+    def __init__(self, exe, game, output, role, lobby_port, game_port, trace=False, resume_user=None, mod_probe=None, simulconnect=None):
         """새 사용자 또는 지정한 이전 격리 저장소로 시작하고 관측 파일을 역할별로 보존한다."""
         self.output = output / role  # 이 참가자의 관측·사용자 파일만 저장한다.
         self.output.mkdir()
         self.role = role  # 사람이 읽을 역할이며 게임 Player 번호를 대신하지 않는다.
+        self.game_port = game_port  # 다른 참가자의 접속 대상과 구별한 이 프로세스의 로컬 게임 포트다.
+        self.simulconnect = simulconnect  # None은 --set에 키를 넣지 않고 원본 setup.cfg 기본값을 읽게 한다.
         self.next_id = 0  # 현재 stdio 연결의 단조 증가 요청 번호다.
         self.replies = queue.Queue()  # 읽기 스레드가 받은 실제 응답 또는 EOF다.
         self.transcript = []  # 큰 이미지 본문을 제외한 도구/응답 요약이다.
@@ -95,6 +97,8 @@ class Peer:
             settings += ";startupStateCheck=1"  # 제품의 기존 시작 복구 안내를 켜며 저장 내용은 바꾸지 않는다.
         if trace:
             settings += ";tracelevel=29"  # 원문1d 결과 로그를 표준 필터 옵션으로 선택한다.
+        if simulconnect is not None:
+            settings += f";simulconnect={simulconnect}"  # 명시 선택만 덮어쓰며 원본 기본값 검사를 보존한다.
         command = [str(exe), "--run", str(game), "--mcp", "--window", "--no-audio", "--set", settings]  # 고정 시각/자동 전투 옵션을 사용하지 않는다.
         self.stderr = (self.output / "stderr.log").open("wb")  # 게임 진단 stdout은 MCP가 stderr로 분리한다.
         self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -216,6 +220,24 @@ def battle_ready(report):
     inputs, sessions = fields(report, "raw_input"), fields(report, "raw_session")  # 화면 단계와 구별한 실제 Session 관측이다.
     return (any(len(row) > 2 and row[2] == "14" for row in inputs)
             and any(len(row) > 1 and int(row[0]) in range(1, 9) and int(row[1]) != 0 for row in sessions))
+
+
+def check_network_options(peer, report, host_port=None):
+    """실제 simul/로컬 포트와 전투 진입 뒤 원문·TCP9의 호스트 접속 대상까지 확인한다."""
+    expected_simul = 1 if peer.simulconnect is None else peer.simulconnect  # 미지정은 원본 setup.cfg의 기본1이 실제 반영돼야 한다.
+    rows = fields(report, "raw_network_options")  # 원문 Simulconnect와 장기 GameServerPort의 읽기 전용 관측이다.
+    if rows != [[str(expected_simul), str(peer.game_port)]]:
+        raise AssertionError(f"{peer.role}: 실제 simul/로컬 게임 포트 불일치: {rows}")
+    result = dict(role=peer.role, simulconnect=expected_simul, localGamePort=peer.game_port,
+                  source="setup.cfg" if peer.simulconnect is None else "explicit")
+    if host_port is not None:
+        host = peer.role == "host"  # 최초 호스트의 zlocal 내부 접속에는 OS TCP9가 없다.
+        expected_target = [str(host_port), "0" if host else str(host_port), "0.0.0.0" if host else "127.0.0.1"]
+        target = fields(report, "raw_network_target")  # 실제 현재 State+7c와 공유 TCP9의 원문20BYTE 주소다.
+        if target != [expected_target]:
+            raise AssertionError(f"{peer.role}: 실제 원문/TCP 호스트 접속 대상 불일치: {target}")
+        result.update(nativeTargetPort=int(target[0][0]), tcp9TargetPort=int(target[0][1]), tcp9Address=target[0][2])
+    return result
 
 
 def mod_report_json(report, key):
@@ -496,8 +518,9 @@ def restart_peer(peers, args, mod_probe_start=None):
     (previous.output / "restart-state.dat").write_bytes(image)
     if len(image) != 976:
         raise AssertionError("이전 참가자의 실제 복구 저장 크기 불일치")
-    resumed = Peer(args.exe, args.game, args.output, "restarted", args.lobby_port, args.game_port,
-                   trace=True, resume_user=previous.user, mod_probe=previous.mod_probe)  # 기존 cfg/Fort/저장/모드 파일만 제품이 다시 읽는다.
+    resumed = Peer(args.exe, args.game, args.output, "restarted", args.lobby_port, previous.game_port,
+                   trace=True, resume_user=previous.user, mod_probe=previous.mod_probe,
+                   simulconnect=previous.simulconnect)  # 기존 cfg/Fort/저장/모드와 자기 로컬 포트/명시 옵션을 보존한다.
     peers.append(resumed)
     resumed.request("initialize", dict(protocolVersion="2025-06-18", capabilities={}, clientInfo=dict(name="lan-opponent-restart", version="1")))
     resumed.wait(lambda text: any("Attempt to reconnect?" in row[-1] for row in fields(text, "raw_html_body")),
@@ -529,6 +552,7 @@ def restart_peer(peers, args, mod_probe_start=None):
                   localDerivedObjects=sum(worlds[0][1].values()),
                   saved=dict(bytes=len(image), sha256=hashlib.sha256(image).hexdigest()),
                   roles=[fields(text, "raw_network_role") for text in settled])
+    result["networkOptions"] = [check_network_options(peer, report, args.game_port) for peer, report in zip((host, resumed), settled)]  # 새 프로세스도 이전 로컬 포트/옵션과 같은 호스트 목표를 실제로 사용해야 한다.
     if previous.mod_probe is not None:
         for owner, report in enumerate(settled, 1):  # 전체 복구가 안정된 뒤 호스트/새 상대 VM도 함께 유지돼야 한다.
             if not mod_probe_running(report, owner, mod_probe_start):
@@ -547,6 +571,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--lobby-port", type=int, default=16800)
     parser.add_argument("--game-port", type=int, default=16799)
+    parser.add_argument("--peer-game-port", type=int, help="상대 봇의 로컬 게임 포트(기본 호스트+2, 범위 초과 시 호스트-2)")
+    parser.add_argument("--simulconnect", type=int, choices=(0, 1), help="원본 동시 접속 옵션(미지정은 --set 없이 setup.cfg 기본값1 검사)")
     parser.add_argument("--lobby-only", action="store_true")
     parser.add_argument("--steady-seconds", type=float, default=4, help="두 참가자의 시작 후 실제 OS 시계 대기 초")
     parser.add_argument("--takeover", action="store_true", help="시작 검사 후 이 도구의 호스트만 강제 종료해 상대의 서버 인수를 검사")
@@ -555,8 +581,11 @@ def main():
     parser.add_argument("--restart-peer", action="store_true", help="이전 참가자 정상 종료 후 같은 저장소의 새 프로세스에서 복구 안내·공유 월드/SP를 검증")
     parser.add_argument("--mod-probe", action="store_true", help="WB 검증 고정 모드를 새 사용자에 활성화하고 실제 LAN seed/RNG/p 사제 선택을 검사")
     args = parser.parse_args()  # 사용자 선택은 실제 포트·자산·출력 경로로만 제한한다.
-    if not (0 < args.lobby_port < 65536 and 0 < args.game_port < 65536 and args.lobby_port != args.game_port):
-        parser.error("서로 다른1~65535 포트가 필요합니다.")
+    if args.peer_game_port is None:
+        args.peer_game_port = args.game_port + 2 if args.game_port <= 65533 else args.game_port - 2  # 기본 자동 선택도 로비 충돌은 아래에서 거절한다.
+    ports = (args.lobby_port, args.game_port, args.peer_game_port)  # 제어 listener와 실제 두 게임 listener가 서로 충돌하지 않아야 한다.
+    if any(port < 1 or port > 65535 for port in ports) or len(set(ports)) != 3:  # 범위 밖/중복 자동 선택을 다른 포트로 조용히 바꾸지 않는다.
+        parser.error("대기실·호스트 게임·상대 게임 포트는 서로 다른1~65535여야 합니다.")
     if not 0 <= args.steady_seconds <= 3600:
         parser.error("실시간 대기는0~3600초 범위여야 합니다.")
     if args.takeover and args.lobby_only:
@@ -577,12 +606,16 @@ def main():
         probe = load_probe_fixture() if args.mod_probe else None  # 기본 봇은 Node/패키지/모드 저장소를 새로 조회하지 않는다.
         expected_probe = mod_probe_config(args.exe, probe[0]) if probe is not None else None  # 같은 실제 실행 자료의 독립 해시 기준이다.
         for role in ("host", "bot"):  # 봇도 실제 두 번째 클라이언트/등록표/프로토콜을 사용한다.
-            peer = Peer(args.exe, args.game, args.output, role, args.lobby_port, args.game_port, trace=args.takeover, mod_probe=probe)
+            local_port = args.game_port if role == "host" else args.peer_game_port  # 상대의 접속 대상 포트를 자기 listener 설정으로 덮지 않는다.
+            peer = Peer(args.exe, args.game, args.output, role, args.lobby_port, local_port,
+                        trace=args.takeover, mod_probe=probe, simulconnect=args.simulconnect)
             peers.append(peer)
             peer.prepare()
+        result["lobbyNetworkOptions"] = []  # 로비 합의 전부터 실제 프로세스별 옵션을 관측한다.
         for peer in peers:  # 두 이름이 실제 수신된 명단에 함께 나타나야 한다.
             peer.wait(lambda text: "LocalHost" in text and "OpponentBot" in text, "두 참가자 로비 명단")
-            peer.observe("roster")
+            roster = peer.observe("roster")
+            result["lobbyNetworkOptions"].append(check_network_options(peer, roster))
         if not args.lobby_only:
             peers[0].action("click", "Start Battle", 10)
             for peer in peers:  # 실제 phase14/PlayerKnown과 게임 입력 설치를 확인한다.
@@ -603,6 +636,7 @@ def main():
                 raise AssertionError("두 초기 월드의 객체/타일 수 불일치")
             result["identity"] = identities[0]
             result["world"] = fields(steady[0], "world")
+            result["networkOptions"] = [check_network_options(peer, report, args.game_port) for peer, report in zip(peers, steady)]  # 각 로컬 포트는 유지하며 두 참가자의 원문 목표는 호스트 포트여야 한다.
             if args.mod_probe:
                 result["modProbe"] = check_mod_probe(peers, expected_probe)
             if args.produce_golem:
@@ -624,6 +658,7 @@ def main():
                 if not battle_ready(taken) or fields(taken, "raw_network_role") != [["1", "1"]]:
                     raise AssertionError("인수 후 실제 권한/로그인 불일치")
                 result["takeover"] = dict(role=fields(taken, "raw_network_role"), session=fields(taken, "raw_session"), world=fields(taken, "world"))
+                result["takeover"]["networkOptions"] = check_network_options(bot, taken)  # 권한 인수 뒤에도 자기 로컬 포트/명시 옵션이 유지돼야 한다.
         result["passed"] = True
     except Exception as error:
         result["error"] = repr(error)

@@ -3993,6 +3993,11 @@ target_sources(netstorm_tests PRIVATE ModLanConfigTests.cpp)
 add_executable(netstorm_mod_lan_config_tests FocusedTestMain.cpp ModLanConfigTests.cpp)
 target_link_libraries(netstorm_mod_lan_config_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_mod_lan_config_tests)
+# 원본 네트워크 옵션의 실제 bool/정수 설정과 simul 로그인 정상 분기를 창 없이 검사한다.
+target_sources(netstorm_tests PRIVATE ClientNetworkOptionsTests.cpp)
+add_executable(netstorm_network_options_tests FocusedTestMain.cpp ClientNetworkOptionsTests.cpp)
+target_link_libraries(netstorm_network_options_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_network_options_tests)
 # 실제 MOD 대기실의 명단/시작 전 거부와 원문 인계를 창 없이 검사한다.
 set_source_files_properties(ModLanLobbyTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_MOD_LOBBY_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../..\"")
 target_sources(netstorm_tests PRIVATE ModLanLobbyTests.cpp)

@@ -2,7 +2,7 @@
 
 이 확장은 단일 플레이 공통 [API0.1.0](netstorm-common-mod-api-v0-20261128.md)의 이름·인자·조회 값·원래 입력 의미를 유지하면서 LAN 입장/실행/복구 규칙을 별도로 정의한다. guest의 새 파일·네트워크·OS 기능을 추가하지 않는다. WB와 DN이 이 확장을 구현했다는 뜻은 아니다.
 
-**1414 상태:** 구성/입장/로비에 실제 게임 정책과 고정 원문/seed 실행을 연결했다. 집중83/83·실제 matching2프로세스/모드 없음2프로세스 종료0, 같은 구성/seed/RNG·선택0→실제 소유 사제·각 쌍 안의 공유 객체/접속부/SP 일치를 확인했다. 원본 기본 simulconnect 옵션/로컬 다중 포트 복원5b2a2c·별도 복구5b2c·전체 실제 TCP5b3/배포는 미완료다. [1414 근거](exe/cpp-mod-lan-runtime-1414-20261130.md). [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
+**1415 상태:** 구성/입장/로비·실제 게임 정책/고정 실행에 원본 simul 설정·참가자별 포트와 MOD 공개 시각 보정을 연결했다. 집중79/79·실제 기본1/명시0 MOD와 기본1 off6프로세스·튜토리얼3세션을 통과했다. 별도 복구5b2c·전체 실제 TCP5b3/배포는 미완료다. [1415 근거/최초 실패](exe/cpp-mod-network-1415-20261130.md). [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
 
 ## 1. 구성 고정
 
@@ -45,6 +45,8 @@ LAN 상태의 미션 표기는 `LAN`으로 정한다. 로컬 sessionId/sequence�
 
 `FortCoreSeed.low16`은 State7 정리에서0이 되며 자기 Fort 수신 또는 로그인 완료의 CoreWrite에서 다시 정해질 수 있다. 비영 값이 될 때까지 입장을 막으면 로그인과 순환 의존이 생길 수 있다. `RawStateWorldCleanup.cpp`·`RawCampaignSessionLogin.inc`·`RawFortCoreWrite.cpp`와 원본005c89b4의 정리/재적재 흐름을 구별한다. 생성 때 설치한 정책의 offer는 캡처 전에는 보류하고, 수신자의 accepted가 합의 seed를 저장한 다음 Native1을 진행한다. 복구는 같은 최초 seed를 재사용한다. 1414에서 이 캡처/합의/실행 결선을 구현했다. 복구의 같은 최초 seed 재사용은5b2c에서 연결한다.
 
+Native LAN 시간 보정은 합법적으로 게임 시각을 뒤로 움직일 수 있다. MOD 공개 `gameSeconds`는 로컬 세션 안에서 비음수 Native 관측값의 최대값을 사용하며, Native가 따라잡을 때까지 직전 공개 시각을 유지한다. 새 실제 World에서만 초기화한다. 사건/tick/직접 snapshot은 같은 공개 경계를 사용하고 Native 시계/delta/동기화/RNG는 수정하지 않는다. 순수 MCP 진단은 유지 관측 수를 읽기만 한다. 1415의 실제 명시0 실행에서 발견한 JS 단조 시각 오류를 이 방식으로 교정했다.
+
 결정론은 같은 정규화 상태/사건/입력열을 주었을 때의 공통 결과로 검증한다. 실제 LAN은 기존 공유 월드/객체/SP 일치와 입력 전송으로 검증한다. 서로 다른 localOwner/UI를 같은 입력이라고 간주하지 않는다.
 
 ## 4. 연결 입장 제어 — 전송 기반과 앱 결선
@@ -73,6 +75,8 @@ Hello flags의 bit0은 seed 비교, bit1은 battleId 비교다. 수신자의 자
 제한 시간15초는 OS connect·호스트 준비 대기·부분 I/O·거부 송신을 포함한 실제 단조 시각이며 게임 pause와 무관하다. `RebindHooks` 뒤에도 같은 노드의 정책/부분 버퍼/제한 시각을 유지한다. 거부는 Native2를 만들지 않는다. Native1 전에 취소된 양수 노드는 자신의 정확한 초기 패킷 토큰만 반납하고, 거부 콜백이 같은 슬롯에 새로 보관한 패킷은 보존한다.
 
 [독립 입장 벡터](../shared/modding/lan-v1/conformance/admission-vectors.json)는 Python struct로 요청/수락/확인/내용 거부의 네 프레임을 만든다. 이는 실제 게임의 로비 결선·MOD 실행·복구 검사 완료를 뜻하지 않는다.
+
+NRL1 envelope의 포트는 각 송신자의 자기 listen 포트다. host는 참가자별 광고를 명단에 보존하며 같은 연결의 후속 ACK에서 바뀐 포트를 거부한다. client는 최초 host 포트를 고정하고 자신의 로컬 listen 설정과 구별해 Native 목적지로 쓴다. 서로 다른 포트의 fresh 실행은1415에서 검증했으며, 원래 복구 후보의 포트 보정과 광고 route 저장은5b2c에서 연결한다.
 
 ## 5. 기존 ID 복구 설계 — 후속 구현 대상
 

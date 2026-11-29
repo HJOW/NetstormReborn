@@ -1,6 +1,8 @@
 // 실제 창/OS 시계/원래 입력으로 미션별 모드 수명을 확인하는 고정 목적 개발 도구다.
 #include "client/ClientMods.h"
 #include "client/ClientMain.h"
+#include "client/ClientLocalStateGlobals.h"
+#include "client/ClientGameplayGlobals.h"
 #include "client/ClientTimeSource.h"
 #include "client/MissionGuideInput.h"
 #include "client/UberGump.h"
@@ -48,7 +50,7 @@ int main(int argc, char** argv) {
         netstorm::platform::ErrorLog::Configure(user / "logs", "11.01 mod-live-1405");
         if (mode == "fixed") EnableFixedClientTime({16});
         api::ModRuntimeSources sources{Read(root / "cpppj/assets/modding/v0/mod-api.js"), Read(root / "cpppj/assets/modding/v0/mod-math.js")}; const auto probe = Probe(root, sources);
-        Json samples = Json::MakeArray(), faults = Json::MakeArray(); std::set<std::string> ids;
+        Json samples = Json::MakeArray(), faults = Json::MakeArray(), network = Json::MakeArray(); std::set<std::string> ids; // 세션 진입 때 실제 네트워크 옵션도 값으로 기록한다.
         bool installed = false, forcedOff = false, sawSelection = false, queryPure = true; unsigned stage = 0, frame = 0, pureChecks = 0; double start = 0; std::string id;
         {
             ClientOptions options; options.gameDirectory = std::filesystem::absolute(argv[1]); options.userData.emplace(user); options.noAudio = true; options.forceWindow = true; options.forceModsOff = mode == "forced"; options.frameLimit = mode == "normal" ? 2400 : 120; options.mission = "Tutorial1";
@@ -71,7 +73,7 @@ int main(int argc, char** argv) {
                 const auto before = frame % 60 == 0 ? current.Menu()->SessionStateDump() : std::string{};
                 const auto snapshot = mods.Snapshot(); const auto next = snapshot["state"]["sessionId"].AsString();
                 if (!before.empty()) { ++pureChecks; queryPure = queryPure && before == current.Menu()->SessionStateDump(); }
-                if (!next.empty() && next != id) { id = next; ids.insert(id); start = snapshot["state"]["gameSeconds"].AsDouble(); samples.Push(snapshot); }
+                if (!next.empty() && next != id) { id = next; ids.insert(id); start = snapshot["state"]["gameSeconds"].AsDouble(); samples.Push(snapshot);network.Push(Json::MakeObject().Set("sessionId",id).Set("simulconnect",current.LocalStateGlobals()->Simulconnect()).Set("localGamePort",current.GameplayGlobals()->GameServerPort())); } // 옵션을 덮어쓰지 않고 같은 실제 전역만 관측한다.
                 if (!snapshot["selection"].IsNull() && !sawSelection) { sawSelection = true; current.Capture(std::filesystem::path(argv[3]).parent_path() / "selected.bmp"); }
                 if (frame % 60 == 0) samples.Push(snapshot);
                 if (mode != "normal" || next.empty() || current.Paused() || snapshot["state"]["gameSeconds"].AsDouble() < start + 4) return;
@@ -81,7 +83,7 @@ int main(int argc, char** argv) {
             };
             const auto result = client.Run(); if (result) throw std::runtime_error("실제 Client 종료 코드 오류");
         }
-        const auto result = Json::MakeObject().Set("mode", mode).Set("forcedOff", forcedOff).Set("frames", frame).Set("sessions", static_cast<std::uint32_t>(ids.size())).Set("stage", stage).Set("selection", sawSelection).Set("queryPure", queryPure).Set("queryChecks", pureChecks).Set("faults", std::move(faults)).Set("samples", std::move(samples)).Set("log", netstorm::platform::ErrorLog::CurrentFile().string());
+        const auto result = Json::MakeObject().Set("mode", mode).Set("forcedOff", forcedOff).Set("frames", frame).Set("sessions", static_cast<std::uint32_t>(ids.size())).Set("stage", stage).Set("selection", sawSelection).Set("queryPure", queryPure).Set("queryChecks", pureChecks).Set("faults", std::move(faults)).Set("samples", std::move(samples)).Set("networkOptions",std::move(network)).Set("log", netstorm::platform::ErrorLog::CurrentFile().string());
         std::ofstream output(std::filesystem::path(argv[3]), std::ios::binary); output << result.Dump(); if (!output) throw std::runtime_error("실제 검사 결과 쓰기 실패");
         std::cout << "mod-live " << mode << " sessions=" << ids.size() << " stage=" << stage << " selection=" << sawSelection << '\n';
         return mode == "normal" ? (ids.size() == 3 && stage == 3 && sawSelection && queryPure && pureChecks ? 0 : 2) : (forcedOff && ids.empty() && queryPure ? 0 : 3);

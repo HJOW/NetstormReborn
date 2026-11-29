@@ -60,9 +60,9 @@ platform::Json ClientMods::Snapshot() {
     auto& session = world->Session();
     if (world->Connecting() || world->PreparingFort() || session.ConnectionCallbackActive() || !session.LocalConnectionReady() || !session.SpStore().Initialized() || session.Editor()) return snapshot;
     if(view.lan&&!view.lan->Ready())return snapshot;
-    if (!SameOwner(view.world, observedWorld_)) { observedWorld_ = view.world; sessionId_ = "session-" + std::to_string(++serial_);if(view.lan){seed_=*view.lan->Seed();sessionBattles_[sessionId_]=view.lan;runner_->SetSessionPackages(sessionId_,view.lan->SessionPackages(),view.lan->Frozen()->sources);}else seed_ = client_.RandomGlobals()->FortCoreSeed(); } // LAN 고정 원문은 다음 미션 설정을 덮어쓰지 않는다.
+    if (!SameOwner(view.world, observedWorld_)) { observedWorld_ = view.world; sessionId_ = "session-" + std::to_string(++serial_);clock_.Reset();if(view.lan){seed_=*view.lan->Seed();sessionBattles_[sessionId_]=view.lan;runner_->SetSessionPackages(sessionId_,view.lan->SessionPackages(),view.lan->Frozen()->sources);}else seed_ = client_.RandomGlobals()->FortCoreSeed(); } // LAN 고정 원문은 다음 미션 설정을 덮어쓰지 않는다.
     const auto rect = world->MapView(); const auto owner = session.LocalOwner();
-    auto state = Json::MakeObject().Set("sessionId", sessionId_).Set("mission", view.mission).Set("gameSeconds", std::max(0.0, client_.Time().game)).Set("localOwner", owner >= 1 && owner <= 8 ? Json(owner) : Json{}).Set("paused", client_.Paused())
+    auto state = Json::MakeObject().Set("sessionId", sessionId_).Set("mission", view.mission).Set("gameSeconds", clock_.Observe(client_.Time().game)).Set("localOwner", owner >= 1 && owner <= 8 ? Json(owner) : Json{}).Set("paused", client_.Paused())
         .Set("logicalSize", Json::MakeObject().Set("width", width).Set("height", height)).Set("mapRect", Json::MakeObject().Set("left", rect.left).Set("top", rect.top).Set("right", rect.right).Set("bottom", rect.bottom));
     auto players = Json::MakeArray(); const auto records = session.PlayerRecords(); const auto alliances = session.Alliances();
     // 현재 사람 참가 비트 또는 실제 Brain이 있는 소유자만 번호순으로 반환한다.
@@ -94,5 +94,5 @@ void ClientMods::Dispose() { if (!disposed_) { disposed_ = true; runner_->Dispos
 ModSessionRunner& ClientMods::Runner() { return *runner_; }
 // 강제 비활성인 검사는 모드 파일/설정도 읽지 않는다.
 bool ClientMods::ForcedOff() const { return forcedOff_; }
-platform::Json ClientMods::Diagnostics()const{return platform::Json::MakeObject().Set("forcedOff",forcedOff_).Set("active",static_cast<std::uint32_t>(runner_->ActiveCount())).Set("sessionId",runner_->SessionId()).Set("seed",seed_).Set("snapshot",runner_->SnapshotCopy());} // MCP 보고는 원문/입력/새 세션을 실행하지 않는다.
+platform::Json ClientMods::Diagnostics()const{return platform::Json::MakeObject().Set("forcedOff",forcedOff_).Set("active",static_cast<std::uint32_t>(runner_->ActiveCount())).Set("sessionId",runner_->SessionId()).Set("seed",seed_).Set("snapshot",runner_->SnapshotCopy()).Set("clockHeldObservations",clock_.HeldObservations()).Set("nativeGameSeconds",client_.Time().game);} // MCP 보고는 원문/입력/새 세션을 실행하지 않는다.
 } // namespace netstorm::client::modding

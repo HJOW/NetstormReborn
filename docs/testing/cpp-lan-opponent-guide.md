@@ -6,7 +6,7 @@
 python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.exe --game extracted/cpp-reset-all-1325/game --output extracted/lan-new-run --lobby-only
 ```
 
-출력 경로는 존재하지 않는 새 경로를 지정한다. 각 참가자의 `user` 하위에 설정·맵·캐시·로그가 저장되고 `.tsv`/`.png`/`mcp.json`/`stderr.log`와 최상위 `result.json`에 관측/결과가 남는다. 실제 사용자 저장소나 기존 원본/설치 파일을 고치지 않는다. 기본 대기실16800·게임16799포트는 `--lobby-port`/`--game-port`로 바꿀 수 있다. 상대 주소는127.0.0.1이며 외부 공식 서버를 사용하지 않는다.
+출력 경로는 존재하지 않는 새 경로를 지정한다. 각 참가자의 `user` 하위에 설정·맵·캐시·로그가 저장되고 `.tsv`/`.png`/`mcp.json`/`stderr.log`와 최상위 `result.json`에 관측/결과가 남는다. 실제 사용자 저장소나 기존 원본/설치 파일을 고치지 않는다. 기본 대기실16800·host 게임16799포트는 `--lobby-port`/`--game-port`로 바꿀 수 있다. peer의 자기 listen은 `--peer-game-port`이며 기본 host+2(65535 초과면-2)다. 세 포트는1..65535의 서로 다른 값이어야 한다. peer 로컬 설정과 host 접속 목적지를 구별한다. `--simulconnect`를 생략하면 원래 setup.cfg의1을 읽고 `--simulconnect 0`/`1`로 비교할 수 있다. 재시작은 같은 로컬 포트/설정을 유지한다. 상대 주소는127.0.0.1이며 외부 공식 서버를 사용하지 않는다.
 
 봇은 Multiplayer → 새 Fort/이름 입력 → Host/Join → 실제 양쪽 명단을 확인한다. `--lobby-only`는 여기서 정상 종료한다. 이 옵션이 없으면 Start Battle → 실제 phase14/PlayerKnown → 자연 대기 → 양쪽 명단/Ready·월드 규모·시작창 소멸과 정상 종료를 검사한다. `--steady-seconds 60`처럼 실제 OS 경과 대기를 선택할 수 있다(기본4초,0~3600초). 실제 프레임120개씩 기다리므로 요청 시간보다 약간 길 수 있다.
 
@@ -62,3 +62,9 @@ python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.
 `mod_diag`와 `mod_lan`은 전체 MCP 보고의 탭 구분 JSON 행이다. 앞 행은 마지막 실행 경계의 snapshot·active/sessionId/seed를 복사하며 새 World/VM 관측을 시작하지 않는다. 뒤 행은 고정 구성·seed 준비 여부·로컬 오류 ID·합의 실패를 읽는다. 카메라 전용 보고에는 이 행을 넣지 않는다. `result.json`의 `modProbe`와 각 참가자의 원래 로그/보고를 근거로 보존한다. 모드 없는 기준은 별도 새 실행에서 기존 봇 성공 조건과 VM0/활성 전투 구성 부재를 확인한다.
 
 `--lobby-only`와 `--mod-probe`는 함께 쓰지 않는다. MOD 복구 관문은5b2c/5b3의 후속 작업이다. `--mod-probe --restart-peer`를 선택한 경우 Native Ready/월드/SP 외에도 같은 고정 구성/최초 seed와 재시작 VM을 반드시 요구하므로 VM0을 정상 복구로 통과시키지 않는다. 재시작은 기존 사용자/설치/복구 자료를 덮어 준비하지 않는다. 목록/버전/내용/신뢰 자료 불일치 행렬과 복구 손상/중도 교체는 전체5b3 관문에서 별도로 확인한다.
+
+1415는 원본 simul 설정 읽기와 참가자별 fresh 포트를 복원했다. `raw_network_options`는 실제 bool/로컬 포트, `raw_network_target`은 Native 목적지·실제 TCP9 목적지 포트/IP를 보고한다. 로비와 게임에서 옵션을 대조하고 client는 host 목적지, host 내부9는 외부 TCP 없음(0)을 검사한다. `source=setup.cfg`는 현재 자료에 옵션 키가 없고 명시 override를 생략한 실행 조건을 뜻하며 구성 출처 계측 값은 아니다.
+
+`mod_diag.clockHeldObservations`는 실제 Native 시각 역행 동안 MOD 공개 최대 관측 시각을 유지한 호출 수이며 역행 사건 수는 아니다. `nativeGameSeconds`와 공개 snapshot 시각을 읽어도 시계 관측/VM을 다시 실행하지 않는다. MOD가 생성되지 않은 모드 없음 보고에는 이 두 진단 필드가 없을 수 있다. 실제 첫 명시0 실패와 교정 후 기본1/명시0/off 및 단일 플레이 결과는 [1415 근거](../exe/cpp-mod-network-1415-20261130.md)에 구분했다.
+
+서로 다른 로컬 포트의 기존 ID 복구는5b2c에서 광고 route 저장/선택을 연결할 때까지 완료로 세지 않는다. 원래 로그인은 수신 소켓의 ephemeral 주소로 명단을 갱신하고 복구는 자기 gamePort를 원격 목적지로 쓰므로 fresh 실행 성공만으로 복구를 보장하지 않는다.

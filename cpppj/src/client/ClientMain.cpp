@@ -784,6 +784,7 @@ void Client::InterpretMainMenuOptions() {
 }
 void Client::InterpretNetworkOptions() {
     auto value=std::bit_cast<std::int32_t>(gameplayGlobals_->GameServerPort());configuration_.ReadInt("gameServerPort",value);gameplayGlobals_->GameServerPort()=std::bit_cast<std::uint32_t>(value);
+    std::int32_t simul=localStateGlobals_->Simulconnect()?1:0;configuration_.ReadInt("simulconnect",simul);localStateGlobals_->Simulconnect()=simul!=0; // 원본00441270의 키 누락 보존/비0 분기를 같은 실제 bool에 반영한다.
     configuration_.ReadStringBytes("testBattleAddress",localStateGlobals_->TestBattleAddress()); //435220의 현재 BYTE/NUL 해석이며 누락 키는 기존 주소를 보존하고 접속을 시작하지 않는다.
     connectionGlobals_->PacketDelays()->SelectLag(configuration_.GetInt("lag")); //435220의1/2/3만 현재 선택 분포를 바꾸고 누락/다른 값은 보존한다.
 } //현재 DWORD를 signed ReadInt 임시값으로 전달하고 같은 비트를 쓰며 참조 별칭이나 누락 기본값 재설정을 만들지 않는다.

@@ -1,0 +1,945 @@
+{
+  "unit": 1415,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "f9eb7844ba11cf162b5450d125d682cfebc873f234e29ec7058036e9164fc886",
+  "focused": {
+    "networkOptions": 4,
+    "lobby": 10,
+    "admission": 21,
+    "localTransport": 30,
+    "modSession": 14
+  },
+  "preClockFocusedPassed": 65,
+  "firstActualFailure": {
+    "path": "extracted\\cpp-mod-network-1415\\mod-simul0",
+    "cause": "Native LAN 시계 역행을 JS 단조 시각 계약이 거부해 상대 MOD 중지",
+    "bothNativeProcessesExitZero": true,
+    "passed": false
+  },
+  "actualRuns": {
+    "mod-simul0-clock": {
+      "resultPath": "extracted\\cpp-mod-network-1415\\mod-simul0-clock\\result.json",
+      "passed": true,
+      "peers": [
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "networkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 0,
+          "localGamePort": 16799,
+          "source": "explicit",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 0,
+          "tcp9Address": "0.0.0.0"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 0,
+          "localGamePort": 16801,
+          "source": "explicit",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 16799,
+          "tcp9Address": "127.0.0.1"
+        }
+      ],
+      "sharedObjects": 6277,
+      "localConnectors": 46,
+      "sharedBridgeRows": 0,
+      "stormPower": [
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500"
+      ],
+      "clockHeldObservations": [
+        0,
+        13
+      ],
+      "nativeGameSeconds": [
+        3389374.0779999997,
+        3389374.359
+      ],
+      "publishedGameSeconds": [
+        3389374.0649999995,
+        3389374.3460000004
+      ],
+      "modProbe": {
+        "battleId": 1802334584,
+        "configSha256": "9629efcabbbdb4bb67a8e61c323b5bf57b0249efe2f1d4e69a550c6928c9bc97",
+        "seed": 668501754,
+        "packages": [
+          {
+            "id": "lan.tcp-probe",
+            "version": "1.0.0",
+            "sha256": "b252e585dda8a7ed0864a6a8d8083ce665bfa7c314e751819829259a29472cf1"
+          }
+        ],
+        "runtimeSha256": "c3a4ba3a4b05928011de1cc5ecf2f74b2d90c429f374b2f6868bb9cd309871a9",
+        "peers": [
+          {
+            "role": "host",
+            "localOwner": 1,
+            "sessionId": "session-1",
+            "selected": 15000,
+            "selection": {
+              "health": 100,
+              "owner": 1,
+              "typeId": 158
+            },
+            "samples": [
+              1495047516,
+              474798080,
+              1860169574
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          },
+          {
+            "role": "bot",
+            "localOwner": 2,
+            "sessionId": "session-1",
+            "selected": 15002,
+            "selection": {
+              "health": 100,
+              "owner": 2,
+              "typeId": 158
+            },
+            "samples": [
+              1495047516,
+              474798080,
+              1860169574
+            ],
+            "attempts": 1,
+            "queued": {
+              "eventSequence": 2,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          }
+        ]
+      }
+    },
+    "mod-default-clock": {
+      "resultPath": "extracted\\cpp-mod-network-1415\\mod-default-clock\\result.json",
+      "passed": true,
+      "peers": [
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "networkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 1,
+          "localGamePort": 16799,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 0,
+          "tcp9Address": "0.0.0.0"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 1,
+          "localGamePort": 16801,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 16799,
+          "tcp9Address": "127.0.0.1"
+        }
+      ],
+      "sharedObjects": 7204,
+      "localConnectors": 50,
+      "sharedBridgeRows": 0,
+      "stormPower": [
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500"
+      ],
+      "clockHeldObservations": [
+        0,
+        15
+      ],
+      "nativeGameSeconds": [
+        3389415.779,
+        3389416.0870000003
+      ],
+      "publishedGameSeconds": [
+        3389415.767,
+        3389416.0740000005
+      ],
+      "modProbe": {
+        "battleId": 1802334622,
+        "configSha256": "9629efcabbbdb4bb67a8e61c323b5bf57b0249efe2f1d4e69a550c6928c9bc97",
+        "seed": 825998125,
+        "packages": [
+          {
+            "id": "lan.tcp-probe",
+            "version": "1.0.0",
+            "sha256": "b252e585dda8a7ed0864a6a8d8083ce665bfa7c314e751819829259a29472cf1"
+          }
+        ],
+        "runtimeSha256": "c3a4ba3a4b05928011de1cc5ecf2f74b2d90c429f374b2f6868bb9cd309871a9",
+        "peers": [
+          {
+            "role": "host",
+            "localOwner": 1,
+            "sessionId": "session-1",
+            "selected": 15000,
+            "selection": {
+              "health": 100,
+              "owner": 1,
+              "typeId": 158
+            },
+            "samples": [
+              1457824911,
+              215061270,
+              1759438284
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          },
+          {
+            "role": "bot",
+            "localOwner": 2,
+            "sessionId": "session-1",
+            "selected": 15003,
+            "selection": {
+              "health": 100,
+              "owner": 2,
+              "typeId": 158
+            },
+            "samples": [
+              1457824911,
+              215061270,
+              1759438284
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          }
+        ]
+      }
+    },
+    "off-default-clock": {
+      "resultPath": "extracted\\cpp-mod-network-1415\\off-default-clock\\result.json",
+      "passed": true,
+      "peers": [
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "networkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 1,
+          "localGamePort": 16799,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 0,
+          "tcp9Address": "0.0.0.0"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 1,
+          "localGamePort": 16801,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 16799,
+          "tcp9Address": "127.0.0.1"
+        }
+      ],
+      "sharedObjects": 6147,
+      "localConnectors": 52,
+      "sharedBridgeRows": 0,
+      "stormPower": [
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500"
+      ],
+      "clockHeldObservations": [
+        null,
+        null
+      ],
+      "nativeGameSeconds": [
+        null,
+        null
+      ],
+      "publishedGameSeconds": [
+        null,
+        null
+      ],
+      "modProbe": null
+    }
+  },
+  "singlePlayer": {
+    "faults": [],
+    "forcedOff": false,
+    "frames": 1036,
+    "log": "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-mod-network-1415\\sp-clock-user\\logs\\20261130034206.log",
+    "mode": "normal",
+    "networkOptions": [
+      {
+        "localGamePort": 6799,
+        "sessionId": "session-1",
+        "simulconnect": true
+      },
+      {
+        "localGamePort": 6799,
+        "sessionId": "session-2",
+        "simulconnect": true
+      },
+      {
+        "localGamePort": 6799,
+        "sessionId": "session-3",
+        "simulconnect": true
+      }
+    ],
+    "queryChecks": 17,
+    "queryPure": true,
+    "samples": [
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": null,
+        "state": {
+          "gameSeconds": 3389488.448,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": true,
+          "sessionId": "session-1"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": null,
+        "state": {
+          "gameSeconds": 3389488.448,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": true,
+          "sessionId": "session-1"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": null,
+        "state": {
+          "gameSeconds": 3389489.231,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": false,
+          "sessionId": "session-1"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": {
+          "health": 100,
+          "owner": 1,
+          "typeId": 158
+        },
+        "state": {
+          "gameSeconds": 3389490.085000001,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": false,
+          "sessionId": "session-1"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": {
+          "health": 100,
+          "owner": 1,
+          "typeId": 158
+        },
+        "state": {
+          "gameSeconds": 3389490.9350000005,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": false,
+          "sessionId": "session-1"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": {
+          "health": 100,
+          "owner": 1,
+          "typeId": 158
+        },
+        "state": {
+          "gameSeconds": 3389491.788,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": false,
+          "sessionId": "session-1"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": null,
+        "state": {
+          "gameSeconds": 3389492.88,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": true,
+          "sessionId": "session-2"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": null,
+        "state": {
+          "gameSeconds": 3389492.88,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": true,
+          "sessionId": "session-2"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": null,
+        "state": {
+          "gameSeconds": 3389493.244,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": false,
+          "sessionId": "session-2"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": {
+          "health": 100,
+          "owner": 1,
+          "typeId": 158
+        },
+        "state": {
+          "gameSeconds": 3389494.0930000003,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": false,
+          "sessionId": "session-2"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": {
+          "health": 100,
+          "owner": 1,
+          "typeId": 158
+        },
+        "state": {
+          "gameSeconds": 3389494.94,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": false,
+          "sessionId": "session-2"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": {
+          "health": 100,
+          "owner": 1,
+          "typeId": 158
+        },
+        "state": {
+          "gameSeconds": 3389495.79,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": false,
+          "sessionId": "session-2"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 0
+          }
+        ],
+        "selection": {
+          "health": 100,
+          "owner": 1,
+          "typeId": 158
+        },
+        "state": {
+          "gameSeconds": 3389496.641,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial1",
+          "paused": false,
+          "sessionId": "session-2"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 10000
+          }
+        ],
+        "selection": null,
+        "state": {
+          "gameSeconds": 3389497.225,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial2",
+          "paused": true,
+          "sessionId": "session-3"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 10000
+          }
+        ],
+        "selection": null,
+        "state": {
+          "gameSeconds": 3389497.225,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial2",
+          "paused": true,
+          "sessionId": "session-3"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 10000
+          }
+        ],
+        "selection": null,
+        "state": {
+          "gameSeconds": 3389497.592,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial2",
+          "paused": false,
+          "sessionId": "session-3"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 10000
+          }
+        ],
+        "selection": {
+          "health": 100,
+          "owner": 1,
+          "typeId": 158
+        },
+        "state": {
+          "gameSeconds": 3389498.4380000005,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial2",
+          "paused": false,
+          "sessionId": "session-3"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 10000
+          }
+        ],
+        "selection": {
+          "health": 100,
+          "owner": 1,
+          "typeId": 158
+        },
+        "state": {
+          "gameSeconds": 3389499.301,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial2",
+          "paused": false,
+          "sessionId": "session-3"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 10000
+          }
+        ],
+        "selection": {
+          "health": 100,
+          "owner": 1,
+          "typeId": 158
+        },
+        "state": {
+          "gameSeconds": 3389500.1500000004,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial2",
+          "paused": false,
+          "sessionId": "session-3"
+        }
+      },
+      {
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 10000
+          }
+        ],
+        "selection": {
+          "health": 100,
+          "owner": 1,
+          "typeId": 158
+        },
+        "state": {
+          "gameSeconds": 3389500.997,
+          "localOwner": 1,
+          "logicalSize": {
+            "height": 600,
+            "width": 800
+          },
+          "mapRect": {
+            "bottom": 600,
+            "left": 85,
+            "right": 800,
+            "top": 0
+          },
+          "mission": "Tutorial2",
+          "paused": false,
+          "sessionId": "session-3"
+        }
+      }
+    ],
+    "selection": true,
+    "sessions": 3,
+    "stage": 3
+  },
+  "protection": {
+    "protectionFiles": 3232,
+    "protectionChanged": [],
+    "gameFiles": 1393,
+    "gameBeforeFiles": 1393,
+    "gameChanged": []
+  }
+}

@@ -1,6 +1,7 @@
 // 동일 정규화 사본/원래 FIFO로 모드 사건 phase·미션 수명·시계 보유와 다음 설정을 검사한다.
 #include "TestSupport.h"
 #include "client/ModSessionRunner.h"
+#include "client/ModGameClock.h"
 #include "client/ModInputBoundary.h"
 #include "platform/ModPackage.h"
 #include "platform/ErrorLog.h"
@@ -230,4 +231,14 @@ TEST_CASE(ModRunner_CachedSnapshotCopyIsPureAndIndependent){
     HostProbe host;ModSessionRunner runner(host.Host());runner.SetNextPackages({Package("test.mod","export default ns=>{};")},Sources());runner.AfterFrame();const auto snapshots=host.snapshots,seeds=host.seeds,holds=host.holds;const auto original=runner.SnapshotCopy().Dump();
     for(unsigned n=0;n<20;++n){auto copy=runner.SnapshotCopy();copy.Set("state",Json{});CHECK(runner.SnapshotCopy().Dump()==original);} // 별도 사본만 바꾸고 실제 호스트는 호출하지 않는다.
     CHECK(host.snapshots==snapshots&&host.seeds==seeds&&host.holds==holds&&host.queue.Empty());runner.Dispose();bool failed=false;try{runner.SetSessionPackages("late",{},{});}catch(const std::logic_error&){failed=true;}CHECK(failed);
+}
+
+// 실제 JS 시각 검증/다음 입력 결과는 Native 역행 중에도 계속되고 새 세션은0부터 시작한다.
+TEST_CASE(ModRunner_NativeClockRollbackDoesNotFaultOrMutateNativeTime){
+    HostProbe host;host.Time(10);auto hooks=host.Host();const auto original=hooks.snapshot;ModGameClock clock;
+    hooks.snapshot=[&]{auto value=original();auto state=value["state"];state.Set("gameSeconds",clock.Observe(state["gameSeconds"].AsDouble()));value.Set("state",std::move(state));return value;}; // Native fixture 값 대신 공개 사본만 보정한다.
+    ModSessionRunner runner(std::move(hooks));runner.SetNextPackages({Package("clock.mod","export default ns=>{ns.on('sessionStart',()=>ns.commands.pressKey('p'));ns.on('commandResult',()=>ns.commands.pressKey('n'));};")},Sources());runner.AfterFrame();
+    host.Time(9.5);runner.BeforeInput();CHECK(Key(host.commits.back())=="p");host.Drain();runner.AfterFrame();CHECK(runner.ActiveCount()==1&&host.faults.empty()&&host.snapshot["state"]["gameSeconds"].AsDouble()==9.5);CHECK(runner.SnapshotCopy()["state"]["gameSeconds"].AsDouble()==10&&clock.HeldObservations()>0);runner.BeforeInput();CHECK(Key(host.commits.back())=="n");host.Drain();
+    host.Time(11);runner.AfterFrame();CHECK(runner.SnapshotCopy()["state"]["gameSeconds"].AsDouble()==11&&host.snapshot["state"]["gameSeconds"].AsDouble()==11);CHECK(host.faults.empty());
+    clock.Reset();host.Session("session-2");runner.AfterFrame();CHECK(runner.ActiveCount()==1&&runner.SnapshotCopy()["state"]["gameSeconds"].AsDouble()==0&&clock.HeldObservations()==0&&host.depth==0&&host.holds==host.releases);
 }

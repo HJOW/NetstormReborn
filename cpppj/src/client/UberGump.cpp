@@ -2343,6 +2343,10 @@ std::string UberGump::Report(bool cameraOnly) const {
     out << "paused\t" << client_.Paused() << "\nsound\t" << client_.Configuration().GetInt("sound") << "\n";
     out<<"mouse_cursor\t"<<client_.GetCursor().Index()<<'\t'<<client_.Active()<<'\n'; // 검사 보고서는 실제 표시 장치의 커서 번호와 창 활성을 읽기만 한다. 선택/대상 판정은 바꾸지 않는다.
     if (cameraOnly) { out<<"current_dialog\t"<<rawButtons_->CurrentDialog()<<"\ngame_menu_bar\t"<<(gameMenuState_ ? gameMenuState_->menuSerial : 0U)<<'\t'<<GameMenuOpen()<<"\ncamera_runtime\t"<<(world_!=nullptr)<<'\t'<<client_.Time().game<<'\t'<<client_.Time().number<<'\t'<<client_.GetKernel().Size()<<'\n';return out.str(); } //실제 같은 프레임/장치 값만 읽어 Win32 입력 관측의 큰 파일 재쓰기를 줄인다.
+    out<<"raw_network_options\t"<<client_.LocalStateGlobals()->Simulconnect()<<'\t'<<client_.GameplayGlobals()->GameServerPort()<<'\n'; // 설정이 반영된 실제 bool/로컬 listen 포트만 읽는다.
+    std::array<std::uint8_t,20> tcpTarget{}; // 실제 TCP9가 없으면 내부/미연결을0 주소로 보고한다.
+    if(world_)if(const auto transport=world_->Session().SharedConnectionTransport()){const auto network=transport->SharedNetwork();if(network.tcp&&network.tcp->HasConnection(9))tcpTarget=network.tcp->Address(9);}
+    out<<"raw_network_target\t"<<client_.LocalStateGlobals()->State().current[31]<<'\t'<<(std::uint32_t(tcpTarget[2])*256U+tcpTarget[3])<<'\t'<<unsigned(tcpTarget[4])<<'.'<<unsigned(tcpTarget[5])<<'.'<<unsigned(tcpTarget[6])<<'.'<<unsigned(tcpTarget[7])<<'\n'; // Native 목표와 OS connect endpoint를 구별한 순수 값 사본이다.
     out<<"mod_diag\t"<<(mods_?mods_->Diagnostics():platform::Json::MakeObject().Set("active",0).Set("sessionId","").Set("seed",0).Set("snapshot",platform::Json{}).Set("forcedOff",client_.ModsForcedOff())).Dump()<<'\n'; // 마지막 실행 사본만 읽는 보고이며 Snapshot을 새로 관측하지 않는다.
     out<<"mod_lan\t"<<(modLanBattle_?modLanBattle_->Diagnostics():platform::Json{}).Dump()<<'\n'; // 고정 선언/합의 seed/오류 중지의 값 복사다.
 

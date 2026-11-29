@@ -22,7 +22,7 @@ struct LanLobbyBattle {
     bool host{}; // 이 대기실의 역할이며 Native server/boss 값을 대신하지 않는다.
     std::vector<std::uint8_t> zone; // host만 실제 명단의1a 이미지를 소유하고 client는 Zone 없이 서버에 접속한다.
     std::array<std::uint8_t,20> serverAddress{}; // client가 실제 접속한 서버 IPv4 주소이며 host의 내부 자기끝은 외부 부모가 선택한다.
-    std::uint32_t gamePort{}; // 실제 원격 게임 접속에 사용할 같은1..65535 포트다.
+    std::uint32_t gamePort{}; // host의 실제1..65535 접속 대상이며 client의 로컬 listen 포트와 구별한다.
     std::shared_ptr<const modding::ModLanSnapshot> mods; // 로컬 입장 때 고정한 원문이며 상대가 소스를 전송하지 않는다.
     std::uint32_t battleId{}; // 입장과 원문 Zone 명단이 함께 확인한 전투 식별자다.
 };

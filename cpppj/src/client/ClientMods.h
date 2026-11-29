@@ -2,6 +2,7 @@
 #pragma once
 #include "client/ModInputBoundary.h"
 #include "client/ModSessionRunner.h"
+#include "client/ModGameClock.h"
 #include <functional>
 #include <memory>
 #include <map>
@@ -44,6 +45,7 @@ private:
     std::string sessionId_; // 현재 관측 월드의 공개 식별자다.
     std::map<std::string,std::weak_ptr<ModLanBattle>> sessionBattles_; // 이전 sessionEnd 오류를 새 전투의 오류로 잘못 기록하지 않는다.
     std::uint32_t seed_ = 0; // 접속 완료 때의 FortCoreSeed 사본이며 RNG 호출이 아니다.
+    ModGameClock clock_; // Native 시간 보정의 역행을 MOD 사건/입력 사본에 전파하지 않는다.
     ModPointer pointer_; // 같은 입력 단계의 마지막 성공 좌표다.
     bool forcedOff_ = false; // 고정/오라클 모드의 강제 비활성 값이다.
     bool disposed_ = false; // 종료 뒤 실제 장치를 다시 조회하지 않는다.
