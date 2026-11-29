@@ -74,3 +74,5 @@ python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.
 별도 자료 검증1417의 `cpppj/build/bin/Release/netstorm_lan_recovery_capsule_tests.exe`는8사례와 `--list`/`--filter`를 지원한다. `python -X utf8 tools/build_lan_recovery_capsule_vectors.py --check`는 독립 벡터4개의 바이트 동일성만 검사한다. 이 단계는 파일 거래/실제 재접속을 연결하지 않았으며 [형식/검사 근거](../exe/cpp-lan-recovery-capsule-1417-20261130.md)를 따른다.
 
 열기 전 정책1418을 포함한 `netstorm_lan_recovery_foundation_tests.exe`는18사례다. guard 거절의 실제 open0/기존976B·복원 전역 보존·다음 허용·일반 예외/TLS·원문 조기 반환을 검사한다. 파일 거래에는 아직 연결하지 않았다. [1418 근거](../exe/cpp-lan-recovery-guard-1418-20261130.md).
+
+실제 파일 거래1419의 `cpppj/build/bin/Release/netstorm_lan_recovery_store_tests.exe`는16사례와 `--list`/`--filter`를 지원한다. 실제 Native/Win32 파일 실패를 검사하며 게임은 실행하지 않는다. 게임의 저장/reader/Reset All 호출부 연결은 아직5b2c3다. 원본 디스크 재시작27h와 같은 World의 State15 자체63h를 구별한다. [1419 근거](../exe/cpp-lan-recovery-store-1419-20261130.md).

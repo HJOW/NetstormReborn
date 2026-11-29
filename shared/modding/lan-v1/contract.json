@@ -1,7 +1,7 @@
 {
   "extension": "netstorm-mod-lan",
   "version": 1,
-  "status": "capsule-codec-and-pre-open-guard-ready-native-association-recovery-pending",
+  "status": "native-association-store-ready-game-recovery-binding-final-gates-pending",
   "apiVersion": "0.1.0",
   "mathProfile": "stdlib-fdlibm-js-v0",
   "execution": "peer-local-input-v1",
@@ -100,7 +100,7 @@
   "runtimePackages": "one-session frozen override; next configuration is unchanged; local fault IDs never alter admission declaration",
   "gameClockPublication": "maximum nonnegative Native observation in the current local World/session; hold during rollback; never write Native time/delta/RNG; diagnostic reads do not observe",
   "recovery": {
-    "status": "foundation and capsule codec ready; Native association/storage/loading/game recovery pending",
+    "status": "foundation/capsule/guard/store ready; game reader/reconnect/reset wiring and actual recovery pending",
     "nativeBytes": 976,
     "routes": "immutable subscriber -> advertised listen port; independent of MOD; apply only after original remote selection; absent route preserves native DWORD",
     "writerSuccess": "normal body return + actual open + complete fwrite + no ferror + fclose zero + exactly 976 captured bytes + healthy observers",
@@ -112,8 +112,25 @@
       "digest": "SHA256 of all preceding body bytes; raw32 at end",
       "packages": "LP exact WB normalized UTF-8 in config ASCII ID order; validate AST/normalization again using current EXE assets",
       "trustedJsStored": false,
-      "nativeAssociationImplemented": false
+      "nativeAssociationImplemented": true
     },
-    "preOpenGuard": "explicit false cancels before CRT open/truncate; advisory observer errors alone do not guard Native writes; other exceptions keep their original type"
+    "preOpenGuard": "explicit false cancels before CRT open/truncate; advisory observer errors alone do not guard Native writes; other exceptions keep their original type",
+    "store": {
+      "magic": "NSLREC01",
+      "version": 1,
+      "nativeBytes": 976,
+      "kinds": [
+        "pending",
+        "ordinary",
+        "lan-empty",
+        "lan-mods"
+      ],
+      "nonce": "OS CNG 16B; separate from Native/MOD RNG",
+      "artifacts": "any .lan.next/.lan.prev blocks recovery; never treat remaining artifacts as Legacy",
+      "completion": "same session + factory Binding/begin attempt + pending nonce + successful CRT observation + exact actual Native bytes",
+      "fortContentHashRequired": false,
+      "nativeFortPolicy": "logical name in Native digest; preserve independent original Fort updates; disk restore uses27h/live World; State15 self reconnect uses63h",
+      "gameWiringImplemented": false
+    }
   }
 }

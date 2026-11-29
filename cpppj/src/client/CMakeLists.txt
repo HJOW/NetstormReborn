@@ -426,3 +426,6 @@ target_sources(netstorm PRIVATE LanBattleRoutes.h LanBattleRoutes.cpp)
 
 # 원본 저장과 별개인 고정 guest/seed/오류/경로 자료를 제한된 정규 이진 형식으로 검증한다.
 target_sources(netstorm PRIVATE LanRecoveryCapsule.h LanRecoveryCapsule.cpp)
+
+# 실제 Native976B 저장의 pending/완료 세대와 원문 자료를 사용자 경로에서 결합한다.
+target_sources(netstorm PRIVATE LanRecoveryStore.h LanRecoveryStore.cpp)

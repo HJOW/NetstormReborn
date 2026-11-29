@@ -1,0 +1,23 @@
+{
+  "unit": 1419,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "d000cd2edd6e97279ac3e66b500e2e163bae28ac0a5fac7ef6bda4e28c8a6be7",
+  "focused": {
+    "store": 16,
+    "foundation": 18,
+    "capsule": 8
+  },
+  "successfulBuildsBeforeFirstTests": 2,
+  "firstRuntimeTestsPassed": true,
+  "staticCorrectionsBeforeFirstRuntimeTests": [
+    "Hooks factory/attempt binding owns exact transaction",
+    "expired owner completion releases own transaction",
+    "metadata deletion acquires transaction lock before deletion"
+  ],
+  "storeConnectedToGame": false,
+  "actualGameRuns": 0,
+  "protectedFiles": 3232,
+  "protectedChanged": []
+}

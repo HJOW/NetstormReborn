@@ -4081,3 +4081,9 @@ target_sources(netstorm_tests PRIVATE LanRecoveryCapsuleTests.cpp)
 add_executable(netstorm_lan_recovery_capsule_tests FocusedTestMain.cpp LanRecoveryCapsuleTests.cpp)
 target_link_libraries(netstorm_lan_recovery_capsule_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_lan_recovery_capsule_tests)
+
+# 실제 CRT Native writer/Win32 공유 위반/반납 세대로 파일 거래를 검사한다.
+target_sources(netstorm_tests PRIVATE LanRecoveryStoreTests.cpp)
+add_executable(netstorm_lan_recovery_store_tests FocusedTestMain.cpp LanRecoveryStoreTests.cpp)
+target_link_libraries(netstorm_lan_recovery_store_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_lan_recovery_store_tests)
