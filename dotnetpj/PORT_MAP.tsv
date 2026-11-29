@@ -2085,3 +2085,6 @@ cpppj/src/client/MoviePcmOutput.h	Netstorm.Game/WindowsMoviePcmOutput.cs	b545db1
 cpppj/src/client/RawMovieControls.cpp	Netstorm.Game/HostMovieControls.cs	b545db16ae5dca5e37e221907eef670f03b2cfc8	port
 cpppj/src/client/RawMovieControls.h	Netstorm.Game/HostMovieControls.cs	b545db16ae5dca5e37e221907eef670f03b2cfc8	port
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.Movies.cs	b545db16ae5dca5e37e221907eef670f03b2cfc8	session
+cpppj/src/client/ClientTitleBitmaps.cpp	Netstorm.Client/TitleBitmapFiles.cs	c6b38adcf6007ef2ce9104a386c90a626b2dcb5c	port
+cpppj/src/client/TitleBitmapLifetime.cpp	Netstorm.Client/TitleBitmapLifetime.cs	c6b38adcf6007ef2ce9104a386c90a626b2dcb5c	port
+cpppj/src/client/TitleBitmapLifetime.h	Netstorm.Client/TitleBitmapLifetime.cs	c6b38adcf6007ef2ce9104a386c90a626b2dcb5c	port

@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- 시작 타이틀 수명의 독립 x86 전체 효과열33행을 사본 없이 공유한다. -->
+    <None Include="../../../cpppj/tests/fixtures/title-bitmap-lifetime-x86.tsv" Link="X86/title-bitmap-lifetime-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- 실제 CD 영상의 독립 FFmpeg 전체 RGB/PCM 해시이며 x86 CPU 관측과 구별한다. -->
     <None Include="Fixtures/smacker-disc-ffmpeg.tsv" Link="X86/smacker-disc-ffmpeg.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
