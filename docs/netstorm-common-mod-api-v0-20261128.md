@@ -1,6 +1,8 @@
 # Netstorm 공통 모드 API v0.1.0
 
-2026-11-28 사용자 결정으로 **webpj가 명세와 기준 구현을 주도**한다. DN 구현은 사용자가 재개할 때까지 중지하며, 이 명세를 QuickJS 바인딩의 입력으로 쓴다. cpppj는 이번 모딩 대상에 넣지 않는다. 이 문서와 [기계 판독 계약](../shared/modding/v0/contract.json), [선언 스키마](../shared/modding/v0/manifest.schema.json)가 MOD-1의 확정 산출물이다. 구현 완료와 엔진 간 적합성 통과는 각각 별도 기록한다.
+2026-11-28 사용자 결정으로 **webpj가 명세와 기준 구현을 주도**한다. DN 구현은 사용자가 재개할 때까지 중지하며, 이 명세를 QuickJS 바인딩의 입력으로 쓴다. **2026-11-29 사용자 결정으로 cpppj에도 DN MOD-1~5에 대응하는 모딩 작업을 추가한다.** [CPP 적용 계획](exe/cpp-modding-plan-20261129.md)과 [CP-MOD-1~5](../LEFT_JOBS.md#cpp-modding)가 cpppj의 적용 범위/완료 기준이다. 2026-11-23/28의 cpppj 제외 기록을 대체하며 이번에는 문서만 반영했다. CPP 구현/적합성은 미착수이고 DN의 중지 상태와 WB 기준 구현은 유지한다. 이 문서와 [기계 판독 계약](../shared/modding/v0/contract.json), [선언 스키마](../shared/modding/v0/manifest.schema.json)가 MOD-1의 확정 산출물이다. 구현 완료와 엔진 간 적합성 통과는 각각 별도 기록한다.
+
+**CPP 적용 범위(2026-11-29 문서 반영).** 아래 WB/DN 공통 v0.1.0의 공개 이름·값·사건/입력 순서·패키지/선언·RNG/고정 JS 수학을 cpppj도 그대로 따른다. 네이티브 모드 위치는 Windows `%USERPROFILE%\Saved Games\Netstorm\Mods\<id>\`이고 게임 로직은 C++을 유지한다. 모드별 QuickJS runtime·16MiB/256KiB/1000ms와 파일/네트워크/OS 비노출을 적용 목표로 하되, `contract.json`의 현재 `profiles`에는 `web`/`dotnet`만 있다. CPP 프로필 등록/검사·실제 바인딩/격리·CPP-WB 대조는 CP-MOD-1~4의 미완료 작업이며 기존 JSON/fixture나 DN 결과를 CPP 완료로 간주하지 않는다. CP-MOD-5의 LAN 목록/버전/정규화 패키지 해시 대조·실행은 v0의 단일 플레이 계약과 구별해 공통 확장 명세에서 정한다. 임의 API 추가나 기존 v0 변경으로 LAN을 우회하지 않는다.
 
 ## 1. 범위와 버전
 
