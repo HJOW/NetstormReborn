@@ -1,0 +1,8 @@
+{
+  "apiVersion": "0.1.0",
+  "sources": {
+    "webpj/www/modding/mod-api.js": "69359fd3b1ee7e365dcf3ec6f54ffc90707020efcc381dcb2cb8c181c258e2ac",
+    "webpj/www/modding/mod-package.js": "90fe99d89ac5fbe5556d30c8fc0d3a5cdf01f42164233023ef5cb8cd97125a2f",
+    "webpj/node_modules/acorn/dist/acorn.mjs": "76254fc76529713b4dfd2532972d17a991ffd9aafeebb1f977445b5506b9fb0b"
+  }
+}

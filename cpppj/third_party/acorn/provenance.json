@@ -1,0 +1,7 @@
+{
+  "package": "acorn",
+  "version": "8.19.0",
+  "source": "https://github.com/acornjs/acorn",
+  "license": "MIT",
+  "sha256": "76254fc76529713b4dfd2532972d17a991ffd9aafeebb1f977445b5506b9fb0b"
+}

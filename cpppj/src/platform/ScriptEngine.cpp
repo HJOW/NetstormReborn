@@ -239,11 +239,13 @@ struct ScriptEngine::State {
     JSValue synchronousEntry = JS_UNDEFINED;
     // 실패한 로드도 다시 사용하지 않도록 시작 사실을 남긴다.
     bool moduleProgramStarted = false;
+    // 신뢰 호스트가 정한 JSON 입출력 상한이다. guest가 바꿀 수 없다.
+    std::size_t synchronousJsonBytes = 65536;
 
     // JSON 입력 하나로 C++에만 보관한 함수를 호출한다. 호출자는 같은 시간 예산 안에 있어야 한다.
     JSValue CallJson(std::string_view input) {
         if (!JS_IsFunction(context, synchronousEntry)) return JS_ThrowTypeError(context, "module program is not ready");
-        if (input.size() > 65536) return JS_ThrowRangeError(context, "mod JSON input exceeds 64KiB");
+        if (input.size() > synchronousJsonBytes) return JS_ThrowRangeError(context, "synchronous JSON input exceeds limit");
         const std::string json(input);
         JSValue argument = JS_ParseJSON(context, json.c_str(), json.size(), "<mod-input>");
         if (JS_IsException(argument)) return argument;
@@ -317,8 +319,8 @@ struct ScriptEngine::State {
         const bool converted = JS_IsString(json) && TryToUtf8(context, json, result.text);
         JS_FreeValue(context, json);
         if (!converted) { JS_ThrowTypeError(context, "mod result must be JSON"); return Failure(); }
-        // 64KiB는 공통 모드 메시지 상한이며 UTF-8 바이트 수로 판정한다.
-        if (result.text.size() > 65536 || JS_IsJobPending(runtime) || budget.refused || scope.Expired()) {
+        // 공통 모드는64KiB이며 신뢰 패키지 검증기만 별도 상한을 사용한다. 모두 UTF-8 바이트 수다.
+        if (result.text.size() > synchronousJsonBytes || JS_IsJobPending(runtime) || budget.refused || scope.Expired()) {
             JS_ThrowInternalError(context, "mod JSON message limit or pending job");
             return Failure();
         }
@@ -331,6 +333,7 @@ struct ScriptEngine::State {
 // (2026-11-11 14차 신규)
 ScriptEngine::ScriptEngine(const ScriptEngineLimits& limits) : state_(std::make_unique<State>()) {
     state_->timeLimitMilliseconds = limits.timeLimitMilliseconds;
+    state_->synchronousJsonBytes = limits.synchronousJsonBytes;
     state_->budget.limitBytes = limits.memoryBytes;
     state_->runtime = JS_NewRuntime2(&kBudgetAllocator, &state_->budget); // 메모리 한도는 할당자 콜백이 지킨다(JS_SetMemoryLimit은 쓰지 않는다).
     if (!state_->runtime) throw std::runtime_error("QuickJS 런타임을 만들지 못했습니다(메모리 부족 또는 한도 초과)");

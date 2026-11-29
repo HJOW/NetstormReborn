@@ -1,6 +1,6 @@
 // 게임에 넣은 JavaScript 엔진(QuickJS-ng)의 런타임·컨텍스트 하나를 소유하고 짧은 코드를 평가하는 장치와 시작 자체 검사다.
 // 원본 게임에는 대응 코드가 없는 새 장치다. 엔진 헤더(quickjs.h)는 ScriptEngine.cpp 안에만 두어 이 헤더를 포함하는 쪽이 엔진 구현에 묶이지 않게 한다.
-// 현재 범위는 "엔진 탑재"뿐이다. 게임 상태·파일·네트워크·OS 기능은 스크립트에 노출하지 않으며, 엔진도 quickjs-libc(std/os 모듈) 없이 언어 내장 객체만 가진다.
+// 일반 평가/자체 검사와 모드의 동기 메모리 모듈 실행을 제공한다. 파일·네트워크·OS 기능은 노출하지 않으며 quickjs-libc(std/os 모듈)를 연결하지 않는다.
 // (2026-11-11 AGENTS 14차 QuickJS 엔진 탑재로 신규. 연동 범위 확대는 LEFT_JOBS.md 결정 D7)
 #pragma once
 #include <cstddef>
@@ -25,6 +25,8 @@ struct ScriptEngineLimits {
     std::size_t stackBytes = 256u * 1024u;
     // Evaluate 한 번의 실행 시간 한도(밀리초)다. 넘으면 엔진 인터럽트로 "interrupted" 예외가 된다. 0이면 한도 없음이다.
     std::uint32_t timeLimitMilliseconds = 1000;
+    // 동기 JSON 입출력의 바이트 상한이다. 모드는64KiB, 신뢰 패키지 검증기만 원문 봉투 크기로 늘린다.
+    std::size_t synchronousJsonBytes = 65536;
 };
 
 // Evaluate 한 번의 결과다. 성공이면 결과 값을 문자열로 바꾼 UTF-8, 실패면 예외 문자열(+가능하면 JS 스택)이다.
