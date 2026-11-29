@@ -14,10 +14,14 @@ public sealed class HostExistingFortChildren
     private readonly Action<uint> _badges;
     /// <summary>현재 Technology의 원문 부모/stream/변환표/실제 UI 순서를 실행한다.</summary>
     private readonly Action<uint> _technology;
-    /// <summary>Session이 만든 실제 자식만 보유하며 각 closure/모듈이 빌리는 상태를 함께 유지한다.</summary>
-    internal HostExistingFortChildren(Action<uint> objects, Action<uint> money, Action<uint> badges, Action<uint> technology)
+    /// <summary>같은 Pool을 공유하는 다른 Session의 자식 혼합을 거부할 실제 owner다.</summary>
+    internal HostSession Owner { get; }
+    /// <summary>네 자식이 조립될 때 빌린 실제 Object 로더다.</summary>
+    internal RawFortObjectLoad ObjectLoader { get; }
+    /// <summary>현재 Session/Object와 네 실제 자식 수명을 함께 보유한다.</summary>
+    internal HostExistingFortChildren(HostSession owner, RawFortObjectLoad loader, Action<uint> objects, Action<uint> money, Action<uint> badges, Action<uint> technology)
     {
-        _objects = objects; _money = money; _badges = badges; _technology = technology;
+        Owner = owner; ObjectLoader = loader; _objects = objects; _money = money; _badges = badges; _technology = technology;
     }
     /// <summary>고정 슬롯의 실제 원시 Objects를 읽는다.</summary>
     public void LoadObjects(uint slot) => _objects(slot);
@@ -96,7 +100,7 @@ public sealed partial class HostSession
             state.Meta.TemplateSlot = unchecked((int)slot); state.Meta.LocalOwner = unchecked((int)MissionPlayer.TemplateOwner);
             state.Meta.HasTypeConversion = conversion.Current() != 0;
         }
-        return new(
+        return new(this, objects,
             slot => ReadFortObjectStreams(objects, slot, conversion),
             slot =>
             {

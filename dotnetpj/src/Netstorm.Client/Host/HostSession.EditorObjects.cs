@@ -10,10 +10,12 @@ public sealed class HostEditorFortObjects
     public RawFortObjectLoad Objects { get; }
     /// <summary>Template의 다섯 DWORD를 직접 빌리며 Editor 모드를 보유하는 같은 상태다.</summary>
     public FortObjectLoadState State { get; }
-    /// <summary>현재 Session이 조립한 실제 두 참조만 보유한다. World 적재는 실행하지 않는다.</summary>
-    internal HostEditorFortObjects(RawFortObjectLoad objects, FortObjectLoadState state)
+    /// <summary>다른 Session이 같은 Pool을 빌려도 모듈을 섞지 않도록 실제 생성 owner를 보관한다.</summary>
+    internal HostSession Owner { get; }
+    /// <summary>현재 Session과 실제 두 참조를 보유하며 적재를 실행하지 않는다.</summary>
+    internal HostEditorFortObjects(HostSession owner, RawFortObjectLoad objects, FortObjectLoadState state)
     {
-        Objects = objects; State = state;
+        Owner = owner; Objects = objects; State = state;
     }
 }
 
@@ -69,6 +71,6 @@ public sealed partial class HostSession
         var objects = new RawFortObjectLoad(Pool, surface.Storage.Hash, types, surface.Storage.Frames, Game, state, hooks);
         // 실제 Editor 준비의 세 모드는 같은 장기 섬/후처리에 쓰며 직렬화 DWORD는 다시 초기화하지 않는다.
         IslandModes.ChaffMode = true; IslandModes.Special = true; IslandModes.Fort = true;
-        return new(objects, state);
+        return new(this, objects, state);
     }
 }
