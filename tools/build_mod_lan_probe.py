@@ -71,13 +71,8 @@ process.stdout.write(JSON.stringify(pkg)); // WB가 정의한 필드/모듈 순�
 """  # shell 문자열 대신 Node 인자 하나로 전달하는 고정 검증 코드다.
 
 
-def normalized_probe():
-    """고정 선언/원문을 실제 WB 검증기에 전달하여 UTF-8 정규화 문자열을 반환한다."""
-    package = dict(format="netstorm-mod-package", formatVersion=1,
-                   manifest=dict(id=PROBE_ID, name="실제 TCP 모드 입력 검사", version="1.0.0",
-                                 apiVersion="0.1.0", entry="main.js",
-                                 description="LAN의 같은 구성·초기 난수와 각 참가자의 실제 사제 선택을 검사합니다."),
-                   modules={"main.js": SOURCE})  # 입력 JSON 순서가 아닌 아래 WB 출력이 정규화 기준이다.
+def normalize_package(package):
+    """검사 패키지를 실제 WB/Acorn에 전달하고 guest 비실행 정규화 원문만 반환한다."""
     node = shutil.which("node")  # --mod-probe/생성 검사에서만 필요한 신뢰 구문 분석 호스트다.
     if not node:
         raise RuntimeError("TCP 모드 패키지 검증에는 Node.js가 필요합니다")
@@ -87,6 +82,16 @@ def normalized_probe():
     if result.returncode:
         raise RuntimeError("WB TCP 모드 패키지 검증 실패: " + result.stderr.decode("utf8", errors="replace"))
     return result.stdout.decode("utf8", errors="strict")
+
+
+def normalized_probe():
+    """고정 선언/원문을 실제 WB 검증기에 전달하여 UTF-8 정규화 문자열을 반환한다."""
+    package = dict(format="netstorm-mod-package", formatVersion=1,
+                   manifest=dict(id=PROBE_ID, name="실제 TCP 모드 입력 검사", version="1.0.0",
+                                 apiVersion="0.1.0", entry="main.js",
+                                 description="LAN의 같은 구성·초기 난수와 각 참가자의 실제 사제 선택을 검사합니다."),
+                   modules={"main.js": SOURCE})  # WB 출력이 정규화 기준이며 새 불일치 도구도 같은 검증기를 사용한다.
+    return normalize_package(package)
 
 
 def load_probe_fixture():

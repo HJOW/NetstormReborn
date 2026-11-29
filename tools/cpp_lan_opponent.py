@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import subprocess
 import threading
 import time
@@ -26,12 +27,14 @@ from bridge_recovery_evidence import BridgeEvidenceError, prove_bridge_recovery
 
 
 def prepare_mod_probe_user(user, probe):
-    """새 격리 사용자에만 WB가 검증한 고정 원문/실제 파일/활성 목록을 준비한다."""
+    """새 격리 사용자에 WB가 검증한 기본/불일치용 단일 모듈 검사 패키지를 준비한다."""
     normalized, package = probe  # 실제 WB 출력 문자열과 그 값 사본이다.
-    if package["manifest"]["id"] != PROBE_ID or set(package["modules"]) != {"main.js"}:
-        raise AssertionError("고정 TCP 검사 패키지의 ID/모듈 불일치")
+    mod_id = package["manifest"]["id"]  # 단일 경로 성분만 허용하여 사용자 폴더 밖 파일을 만들지 않는다.
+    if (type(mod_id) is not str or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,63}", mod_id)
+            or set(package["modules"]) != {"main.js"} or json.loads(normalized) != package):
+        raise AssertionError("TCP 검사 패키지의 경로/모듈/정규화 사본 불일치")
     user.mkdir(exist_ok=False)  # 기존 사용자·재접속 저장소를 준비 단계에서 덮지 않는다.
-    saves, installed = user / "Saves", user / "Mods" / PROBE_ID  # 고정 파일명만 새 사용자 아래에 배치한다.
+    saves, installed = user / "Saves", user / "Mods" / mod_id  # 검증한 한 ID와 고정 main.js만 새 사용자 아래에 배치한다.
     saves.mkdir()
     installed.mkdir(parents=True)
     (installed / "manifest.json").write_text(json.dumps(package["manifest"], ensure_ascii=False), encoding="utf8", newline="\n")
@@ -40,8 +43,8 @@ def prepare_mod_probe_user(user, probe):
     (saves / "mods.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf8", newline="\n")
 
 
-def mod_probe_config(exe, normalized):
-    """실제 EXE와 같은 신뢰 자산을 읽고 독립 Python 구성 벡터로 예상 해시를 구한다."""
+def mod_runtime_assets(exe):
+    """실제 제품과 같은 배포 경로/개발 fallback의 신뢰 자산 디렉토리만 찾는다."""
     directory = exe.parent  # 현재 제품의 신뢰 자산 기준이며 --game/사용자 Mods와 다르다.
     assets = directory / "modding" / "v0"
     if not (assets / "mod-api.js").exists():
@@ -49,15 +52,21 @@ def mod_probe_config(exe, normalized):
         if project.name != "cpppj" or directory.parent.name != "bin" or directory.parent.parent.name != "build":
             raise RuntimeError("실제 Netstorm.exe 옆 모드 실행 자료가 없습니다")
         assets = project / "assets" / "modding" / "v0"
+    return assets
+
+
+def mod_probe_config(exe, normalized):
+    """실제 EXE와 같은 신뢰 자산을 읽고 독립 Python 구성 벡터로 예상 해시를 구한다."""
+    assets = mod_runtime_assets(exe)
     contract = json.loads((Path(__file__).resolve().parents[1] / "shared/modding/lan-v1/contract.json").read_text(encoding="utf8"))
     return vector("actual-tcp-probe", [normalized], (assets / "mod-api.js").read_bytes().decode("utf8"),
                   (assets / "mod-math.js").read_bytes().decode("utf8"), contract)
 
 
-def mod_probe_samples(seed):
+def mod_probe_samples(seed, mod_id=PROBE_ID):
     """공통 FNV-1a/xorshift32를 독립 계산하여 로그 표본이 고정 초기 seed에서 왔는지 검사한다."""
     state = 2166136261  # 공통 모드 ID/십진 seed 해시의 초기값이다.
-    for byte in f"{seed}\n{PROBE_ID}".encode("utf8"):  # 공개 API와 같은 UTF-8 원문만 해시한다.
+    for byte in f"{seed}\n{mod_id}".encode("utf8"):  # 공개 API와 같은 실제 검사 ID/UTF-8 원문만 해시한다.
         state = ((state ^ byte) * 16777619) & 0xffffffff
     state = state or 0x6d2b79f5
     samples = []  # sessionStart가 실제로 소비하는 첫 세 난수 값이다.
@@ -309,7 +318,7 @@ def check_mod_probe(peers, expected):
         queued = [result for result in results if result["status"] == "queued"]  # 성공 수용은 정확히 한 번이어야 한다.
         # seed는 guest에 공개하지 않고 동일 초기값에서 나온 난수의 최초 세 표본을 독립 계산한다.
         if (len(starts) != 1 or starts[0]["sessionId"] != diagnostic["sessionId"]
-                or starts[0]["localOwner"] != owner or starts[0]["samples"] != mod_probe_samples(battle["seed"])
+                or starts[0]["localOwner"] != owner or starts[0]["samples"] != mod_probe_samples(battle["seed"], expected["identities"][0]["id"])
                 or not requests or any(event["key"] != "p" for event in requests) or len(queued) != 1
                 or len(results) != len(requests) or len(selections) != 1
                 or selections[0]["localOwner"] != owner or selections[0]["selection"] != snapshot["selection"]):

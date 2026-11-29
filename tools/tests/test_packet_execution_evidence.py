@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""실제1424 보고 형식과 명시 반례로 Native/guest0 판정의 거부 경계를 검사한다."""
+import copy
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+TOOLS = Path(__file__).resolve().parents[1]  # 독립 unittest discover에서도 실제 제품 도구를 가져온다.
+ROOT = TOOLS.parent  # 커밋된 실제 보고만 fixture 원형으로 읽는다.
+sys.path.insert(0, str(TOOLS))
+from packet_execution_evidence import PacketEvidenceError, prove_rejected_attempt, prove_retained_attempt, read_execution
+from cpp_lan_opponent import prepare_mod_probe_user
+from build_mod_lan_probe import load_probe_fixture
+from mod_mismatch_cases import KINDS, variant_package
+
+
+def values():
+    """실제 빈 Client/양수 정상 node를 복사해 검사 전용 거부 입력을 명시적으로 만든다."""
+    data = json.loads((ROOT / "cpppj/packet-execution-1424.json").read_text(encoding="utf8"))["actual"]["mod-live"]["observations"]["host"]
+    empty, normal = copy.deepcopy(data["before"]), copy.deepcopy(data["game"])
+    node = copy.deepcopy(normal["nodes"][0])  # 원형은 실제 양수 정상 로비이며 아래 변형을 실제 거부 실행으로 부르지 않는다.
+    node.update(generation=1, admissionRequired=True, admissionReady=False, rejected=True, closed=True,
+                rejectionCode="modContentMismatch", rejectionId="lan.tcp-probe", nativeConnect=0,
+                connectPacketStored=1, queued=0, dispatched=0, queuedByType=[], dispatchedByType=[], lastQueuedEntry=0, lastDispatchedEntry=0)
+    rejected = copy.deepcopy(empty)
+    rejected.update(count=1, nodes=[node])
+    return empty, rejected, normal
+
+
+def report(data, active=0, seed=0, session=""):
+    """실제 보고의 필수 두 행만 직렬화하며 게임/패킷 성공값은 주입하지 않는다."""
+    return "packet_execution\t" + json.dumps(data) + "\nmod_diag\t" + json.dumps(dict(active=active, forcedOff=False, seed=seed, sessionId=session)) + "\n"
+
+
+class PacketExecutionEvidenceTests(unittest.TestCase):
+    """Node0 증명을 active0이나 Native 일부 타입 무시로 대체하지 못하는지 확인한다."""
+    def setUp(self):
+        """이 검사만 변경할 빈/거부/실제 양수 보고 사본을 준비한다."""
+        self.empty, self.bad, self.normal = values()  # 서로 공유하지 않는 독립 입력이다.
+
+    def prove(self, bad=None):
+        """새 incoming 로비 접속의 실제 전체 필드를 공개 API로 검사한다."""
+        return prove_rejected_attempt(report(self.empty), report(self.bad if bad is None else bad), "modContentMismatch", "lan.tcp-probe", "lobby", True)
+
+    def test_stored_copy_is_not_receiver_entry_and_reads_are_pure(self):
+        """보관1과 모든 Native0은 양립하며 반복 판정으로 보고가 변하지 않는다."""
+        before = copy.deepcopy(self.bad)
+        first = self.prove()
+        self.assertEqual(first["generations"], [1])
+        self.assertEqual(first["nodes"][0]["connectPacketStored"], 1)
+        self.assertEqual(self.prove(), first)
+        self.assertEqual(self.bad, before)
+
+    def test_any_native_attempt_or_receiver_type_refuses_absence(self):
+        """Native1과27h/63h를 포함한 단 한 F 진입도 거부한다."""
+        for key, kind in (("nativeConnect", 0), ("queued", 1), ("queued", 0x27), ("dispatched", 0x63), ("dispatched", 137)):  # 각각 별도의 유효 합계 보고를 만든다.
+            with self.subTest(key=key, kind=kind):
+                value = copy.deepcopy(self.bad)
+                node = value["nodes"][0]
+                node[key] = 1
+                if key != "nativeConnect":
+                    node[key + "ByType"] = [dict(type=kind, count=1)]
+                with self.assertRaises(PacketEvidenceError):
+                    self.prove(value)
+
+    def test_active_zero_after_guest_fault_never_proves_no_execution(self):
+        """현재 active0이어도 생성/등록/시작 중 어느 진입이 남으면 부재가 아니다."""
+        for counts in ((1, 0, 0), (1, 1, 0), (1, 1, 1)):  # 실제 오류로 즉시 사라질 수 있는 각 phase를 구별한다.
+            value = copy.deepcopy(self.bad)
+            value.update(zip(("guestCreateEntered", "guestRegisterEntered", "guestStartEntered"), counts))
+            with self.assertRaises(PacketEvidenceError):
+                self.prove(value)
+
+    def test_loss_and_wrong_scalar_types_are_refused(self):
+        """관측 손실이나 정수인 척한 bool/문자열도 성공0으로 바꾸지 않는다."""
+        for key, value in (("invalid", 1), ("dropped", 1), ("overflow", True), ("overflow", 0), ("version", True), ("count", "1"), ("guestCreateEntered", 0.0)):
+            with self.subTest(key=key):  # 한 장부 필드만 바꾸고 나머지 증거는 보존한다.
+                altered = copy.deepcopy(self.bad)
+                altered[key] = value
+                with self.assertRaises(PacketEvidenceError):
+                    self.prove(altered)
+
+    def test_wrong_admission_identity_and_missing_new_generation_are_refused(self):
+        """닫히지 않은/수락된/다른 원인/다른 방향의 접속을 원하는 거부로 분류하지 않는다."""
+        for key, value in (("closed", False), ("rejected", False), ("admissionReady", True), ("admissionRequired", False), ("incoming", False), ("channel", "game"), ("rejectionCode", "modRuntimeMismatch"), ("rejectionId", "other.mod"), ("token", 0), ("generation", 2), ("incoming", 1)):
+            with self.subTest(key=key):  # 각 상태/정체성의 반례를 별도로 검사한다.
+                altered = copy.deepcopy(self.bad)
+                altered["nodes"][0][key] = value
+                with self.assertRaises(PacketEvidenceError):
+                    self.prove(altered)
+        with self.assertRaises(PacketEvidenceError):
+            self.prove(self.empty)
+
+    def test_cannot_select_only_one_rejected_node_and_ignore_another_new_native(self):
+        """같은 시도에서 새로 생긴 다른 수락 노드도 검사해야 한다."""
+        added = copy.deepcopy(self.normal["nodes"][0])
+        added["generation"] = 2
+        self.bad["nodes"].append(added)
+        self.bad["count"] = 2
+        with self.assertRaises(PacketEvidenceError):
+            self.prove()
+
+    def test_retained_proof_allows_later_legitimate_vm_but_not_changed_rejection(self):
+        """정상 상대 시작 뒤 VM1은 허용하되 원래 거부 세대의 내용은 그대로여야 한다."""
+        proof = self.prove()
+        later = copy.deepcopy(self.bad)
+        added = copy.deepcopy(self.normal["nodes"][0])
+        added["generation"] = 2
+        later.update(count=2, nodes=later["nodes"] + [added], guestCreateEntered=1, guestRegisterEntered=1, guestStartEntered=1)
+        self.assertTrue(prove_retained_attempt(proof, report(later, 1, 9, "session-1"))["retained"])
+        later["nodes"][0]["connectPacketStored"] = 0
+        with self.assertRaises(PacketEvidenceError):
+            prove_retained_attempt(proof, report(later, 1, 9, "session-1"))
+
+    def test_running_host_uses_delta_and_same_vm_not_absolute_global_zero(self):
+        """이미 실행 중인 정상 F/VM을 지우지 않고 새 거부 node와 VM 증가0을 확인한다."""
+        before = self.normal
+        after = copy.deepcopy(before)
+        node = copy.deepcopy(self.bad["nodes"][0])
+        node.update(generation=3, channel="game")
+        after.update(count=3, nodes=after["nodes"] + [node])
+        args = ("modContentMismatch", "lan.tcp-probe", "game", True)
+        proof = prove_rejected_attempt(report(before, 1, 9, "session-1"), report(after, 1, 9, "session-1"), *args, guest="unchanged")
+        self.assertEqual(proof["generations"], [3])
+        for altered, active, seed, session in ((dict(after, guestCreateEntered=2), 1, 9, "session-1"), (after, 0, 9, "session-1"), (after, 1, 10, "session-1"), (after, 1, 9, "session-2")):
+            with self.subTest(active=active, seed=seed, session=session):  # VM 재시작/오류/seed 변경을 각각 거부한다.
+                with self.assertRaises(PacketEvidenceError):
+                    prove_rejected_attempt(report(before, 1, 9, "session-1"), report(altered, active, seed, session), *args, guest="unchanged")
+
+    def test_type_array_sum_order_and_utf8_rejection_fields_are_strict(self):
+        """전체 계수/타입 목록 모순이나 잘못된 고정 문자열을 허용하지 않는다."""
+        for key, value in (("queuedByType", [dict(type=1, count=1)]), ("lastQueuedEntry", 1), ("rejectionId", "x" * 65), ("rejectionCode", "\ud800"), ("rejectionId", "a\0b")):
+            with self.subTest(key=key):  # 문자열 인코딩 오류도 공개 증거 오류로 반환한다.
+                altered = copy.deepcopy(self.bad)
+                altered["nodes"][0][key] = value
+                with self.assertRaises(PacketEvidenceError):
+                    self.prove(altered)
+
+    def test_duplicate_or_missing_report_and_json_keys_are_refused(self):
+        """뒤의0 값으로 앞의 양수 키를 덮거나 필수 행을 보충할 수 없다."""
+        text = report(self.bad)
+        for altered in ("", text + text, text.replace('"guestCreateEntered": 0', '"guestCreateEntered": 1, "guestCreateEntered": 0', 1), text.replace('"forcedOff": false', '"forcedOff": true', 1)):
+            with self.subTest(altered=altered[:60]):  # 깨진 보고는 게임 성공 표식으로 대체하지 않는다.
+                with self.assertRaises(PacketEvidenceError):
+                    prove_rejected_attempt(report(self.empty), altered, "modContentMismatch", "lan.tcp-probe", "lobby", True)
+
+    def test_committed_actual_four_lobby_rejections_replay_without_success_flags(self):
+        """실제1425 보고 원문만 재생해 거부·Cancel·정상 상대 뒤 보존을 독립 판정한다."""
+        audit = json.loads((ROOT / "cpppj/mod-mismatch-lobby-1425.json").read_text(encoding="utf8"))
+        self.assertEqual(set(audit["reports"]), set(KINDS))
+        for kind in KINDS:  # audit의 passed 값을 읽지 않고 실제 필수 행과 사건 계수만 검증한다.
+            rows = audit["reports"][kind]
+            code = {"list": "modListMismatch", "version": "modVersionMismatch", "content": "modContentMismatch", "runtime": "modRuntimeMismatch"}[kind]
+            mid = "" if kind == "runtime" else "lan.tcp-probe"
+            host = prove_rejected_attempt(rows["hostBefore"], rows["hostRejected"], code, mid, "lobby", True)
+            bad = prove_rejected_attempt(rows["badBefore"], rows["badRejected"], code, mid, "lobby", False)
+            self.assertTrue(prove_retained_attempt(bad, rows["badCancelled"])["retained"])
+            self.assertTrue(prove_retained_attempt(host, rows["hostPositive"])["retained"])
+
+
+class ValidatedMismatchPackageTests(unittest.TestCase):
+    """실제 WB 정적 검증과 새 사용자 파일 준비의 경계를 검사한다."""
+    def test_four_variants_are_wb_valid_and_keep_the_original_fixture(self):
+        """공통 원문을 직접 변경하지 않고 각 차이를 실제 검증기로 정규화한다."""
+        base = load_probe_fixture()
+        original = copy.deepcopy(base)
+        for kind in KINDS:  # runtime은 패키지가 같으며 나머지는 정확한 선언/원문 차이가 있다.
+            normalized, package = variant_package(base, kind)
+            self.assertEqual(json.loads(normalized), package)
+            self.assertEqual(normalized == base[0], kind == "runtime")
+        self.assertEqual(base, original)
+
+    def test_new_user_keeps_actual_variant_and_refuses_path_escape(self):
+        """모드 ID가 기존 파일을 덮거나 새 사용자 밖 경로를 만들 수 없다."""
+        variant = variant_package(load_probe_fixture(), "list")
+        with tempfile.TemporaryDirectory(prefix="netstorm-mod-mismatch-") as name:
+            root = Path(name).resolve()  # 자동 정리 전에 실제 임시 경로가 지정한 temp 루트 안인지 확인한다.
+            self.assertTrue(root.is_relative_to(Path(tempfile.gettempdir()).resolve()))
+            user = root / "user"
+            prepare_mod_probe_user(user, variant)
+            self.assertEqual((user / "Mods/lan.tcp-other/main.js").read_text(encoding="utf8"), variant[1]["modules"]["main.js"])
+            package = copy.deepcopy(variant[1])
+            package["manifest"]["id"] = "../escape"
+            with self.assertRaises(AssertionError):
+                prepare_mod_probe_user(root / "bad", (json.dumps(package), package))
+            self.assertFalse((root / "escape").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
