@@ -133,7 +133,10 @@ public sealed partial class HostSession
             var contentState = new ContentFormState { ContentType = () => Gameplay.ContentFormTypeBox.Value,
                 Assertion = (text, file, line) => throw new InvalidOperationException($"내용물 부착 원본 진단: {text} {file}:{line}") };
             contentState.InBattleFlag.Bind(() => OwnerMode.Battle); contentState.CheckingLinksFlag.Bind(() => AiChecking.Read() != 0);
-            var forms = new RawContentFormHost(Pool, types, parentNotice.Notice, state: contentState); forms.BindCurrentTypes(types);
+            // Native는 같은 장기 Form/전송/Runtime pin을 빌린다. 지역 typed 모듈만 자체 Pop/Unpop을 연결한다.
+            RawSurfaceStorage? nativeFormsStorage = _surfaceStorage is { } shared && shared.UsesNativeTransmissionDevices() ? shared : null;
+            var forms = nativeFormsStorage?.ContentForms() ?? new RawContentFormHost(Pool, types, parentNotice.Notice, state: contentState);
+            if (nativeFormsStorage is null) forms.BindCurrentTypes(types);
             var detach = new RawSquidContainedUnpop(Pool, new()
             {
                 ContentFormType = Gameplay.ContentFormTypeBox, GumpFormType = Gameplay.GumpFormTypeBox, UiEvent = Gameplay.ContentRemovalEventBox,
@@ -144,9 +147,12 @@ public sealed partial class HostSession
                 SetPrevious = (sid, previous) => RawContainedLink.CommonContainedSetPrevious(Pool, sid, previous), ParentNotice = parentNotice.Notice,
                 Command = command, Assertion = contentState.Assertion,
             });
-            forms.Forms.BindUnpop(new() { Detach = detach.Detach, Assertion = contentState.Assertion });
-            forms.BindPop((sid, flags) => _fortFactory!.PopForm(sid, flags,
-                (form, requested) => (_worldTransmission ?? throw new InvalidOperationException("내용물 Form 실제 패킷 writer 미연결")).Pop(form, requested)));
+            if (nativeFormsStorage is null)
+            {
+                forms.Forms.BindUnpop(new() { Detach = detach.Detach, Assertion = contentState.Assertion });
+                forms.BindPop((sid, flags) => _fortFactory!.PopForm(sid, flags,
+                    (form, requested) => (_worldTransmission ?? throw new InvalidOperationException("내용물 Form 실제 패킷 writer 미연결")).Pop(form, requested)));
+            }
             var research = new RawFactoryResearch(Pool, types, new()
             {
                 LoadingDepth = () => _worldLoadingDepth, ProductionDirty = TerrainBookkeeping.ProductionDirtyBox,

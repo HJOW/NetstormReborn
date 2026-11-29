@@ -2119,3 +2119,4 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FortTyp
 cpppj/src/o/RawDeckRestore.cpp	Netstorm.Core/Original/RawDeckRestore.cs	fd5243c56248ca4466a8420526a48eb43607388a	L1
 cpppj/src/o/RawDeckRestore.h	Netstorm.Core/Original/RawDeckRestore.cs	fd5243c56248ca4466a8420526a48eb43607388a	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorDeck.cs	fd5243c56248ca4466a8420526a48eb43607388a	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FortContents.cs	56f30d0ebc5b8a150e970ac7d9c8781f411fba27	session

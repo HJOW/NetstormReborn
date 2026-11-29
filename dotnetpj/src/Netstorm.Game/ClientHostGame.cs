@@ -518,6 +518,8 @@ public sealed partial class ClientHostGame : Game
         HostSession? session = null;
         // 적재 실패에서도 이 호출이 만든 외부 연소장치만 반납한다.
         HostMissionBurning? pendingBurning = null;
+        // 첫 Native HUD 부착도 같은 실제 Runtime을 빌리며 전체 시작 실패 시 이 owner를 반납한다.
+        HostMissionRuntime? pendingRuntime = null;
         // 이 시작 호출이 설치한 미니맵 월드 알림만 실패 시 반납한다.
         bool minimapBound = false;
         try
@@ -754,6 +756,9 @@ public sealed partial class ClientHostGame : Game
             int difficultyValue = 0;
             _startup.Configuration.ReadInt(AiDifficulty.DifficultyConfigKey, ref difficultyValue);
             AiDifficultyLevel difficulty = AiDifficulty.FromValue(unchecked((uint)difficultyValue));
+            // 첫 AI 기술 내용물 부착 전에 같은 실제 장치/준비 대여를 공개한다. NativeLoaded는 변경하지 않는다.
+            pendingRuntime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, pendingBurning!, _missionAudio!, _mainMenu!, productionUi, _nativeChatWindows ?? throw new InvalidOperationException("미션 채팅의 실제 공장 없음"), rootFactories);
+            pendingSurface = null;
             session.CreateMissionAiBrains(
                 players, types, worldDefinitions,
                 () => System.Text.Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(_startup.Configuration.PathSpec("defaultAiName"))),
@@ -796,8 +801,8 @@ public sealed partial class ClientHostGame : Game
             AttachMissionChat();
             // 단일 미션의 첫 지역(+0x78)은 소용돌이→섬 소유자→첫 지역 사슬이 적재 중 기록한다(R6: 신전 Pop·postPop 표시와 함께).
             // 전투섬 배정 region 갈고리는 MP 전투 경로의 makeBattleIsland에서만 쓰므로 시작 흐름에서 직접 기록하지 않는다(0.477 정정).
-            _missionRuntime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, pendingBurning!, _missionAudio!, _mainMenu!, productionUi, _nativeChatWindows ?? throw new InvalidOperationException("미션 채팅의 실제 공장 없음"), rootFactories);
-            pendingSurface = null;
+            _missionRuntime = pendingRuntime;
+            pendingRuntime = null;
             _missionSession = session;
             _missionBurning = pendingBurning;
             return session;
@@ -811,6 +816,7 @@ public sealed partial class ClientHostGame : Game
             // 적재 중 예외에서도 같은 Host 프로세스를 장치보다 먼저 반납한다.
             session?.ReleasePlayerRecordViews();
             pendingBurning?.Dispose();
+            pendingRuntime?.Dispose();
             pendingSurface?.Dispose();
             throw;
         }
