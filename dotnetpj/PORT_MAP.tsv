@@ -2097,3 +2097,6 @@ cpppj/src/client/GameMenuCommands.cpp	Netstorm.Client/Scripting/DialogScriptComm
 cpppj/src/client/IntroMenu.cpp	Netstorm.Client/Host/HostMenuInput.cs	1f7df98bcfd3d49ba4ceb93606e5c8960f4d341a	session
 cpppj/src/o/RawEditorPlayers.cpp	Netstorm.Core/Original/RawEditorPlayers.cs	9c4ced3cb5fd705c9eae23d6c197441999dfd3ef	L1
 cpppj/src/o/RawEditorPlayers.h	Netstorm.Core/Original/RawEditorPlayers.cs	9c4ced3cb5fd705c9eae23d6c197441999dfd3ef	L1
+cpppj/src/o/RawEditorWorldFinish.cpp	Netstorm.Core/Original/RawEditorWorldFinish.cs	e74bf160bf1db8d8b3cb5b4bf365bcefdb1a9f85	L1
+cpppj/src/o/RawEditorWorldFinish.h	Netstorm.Core/Original/RawEditorWorldFinish.cs	e74bf160bf1db8d8b3cb5b4bf365bcefdb1a9f85	L1
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorWorldFinish.cs	e74bf160bf1db8d8b3cb5b4bf365bcefdb1a9f85	session
