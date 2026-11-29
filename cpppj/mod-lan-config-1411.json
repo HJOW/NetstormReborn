@@ -1,0 +1,28 @@
+{
+  "unit": 1411,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "db88ad381cb19e9e1d647280b21840c9ad2445fc0d0f285d6eb5137b9b6fe5d9",
+  "focused": {
+    "modLanConfig": 11
+  },
+  "independentValidVectors": 4,
+  "rehashedInvalidVectors": 17,
+  "truncatedPrefixes": 1147,
+  "fixtureReproducible": true,
+  "gameRun": false,
+  "originalExeSha256": "a305414cfe0b94494bb32fef2b359e920e9daba225e0821b76aea1f9f8e7d236",
+  "logs": "extracted/cpp-mod-lan-1411",
+  "remaining": [
+    "5b2a transport/lobby admission before Native1/63h",
+    "5b2b frozen packages/seed and actual LAN runtime",
+    "5b2c native save bound recovery capsule and local fault state",
+    "5b3 actual TCP bot/determinism/baseline gate",
+    "5c distribution",
+    "post1 DN plan sync",
+    "post2 KO/EN mod developer docs"
+  ],
+  "protectedFiles": 3232,
+  "protectedUnchanged": true
+}

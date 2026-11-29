@@ -5,6 +5,7 @@
 # 사용할 라이브러리는 아직 정하지 않았다 (../../docs/cpp-build.md 의 "정하지 않은 것").
 target_sources(netstorm PRIVATE
     ModStore.cpp ModStore.h # 모드 설치/활성/교체/삭제와 실패 복구/늦은 오류 쓰기를 직렬화한다.
+    ModLanConfig.cpp ModLanConfig.h # LAN 활성 구성/정규화 원문/신뢰 실행 자료의 공통 해시와 유계 바이트 형식이다.
     ScriptJson.cpp ScriptJson.h # JS UTF-16 문자열의 JSON/WTF-8 보존과 유효 UTF-8 로그 경계다.
     Console.cpp Console.h
     Bitmap.cpp Bitmap.h
@@ -21,6 +22,7 @@ target_sources(netstorm PRIVATE
 )
 
 target_link_libraries(netstorm PUBLIC advapi32) # RegOpenKeyA/RegQueryValueA와 성공한 키 반납의 실제 Windows 장치를 연결한다.
+target_link_libraries(netstorm PUBLIC bcrypt) # 게임 난수를 소비하지 않는 Windows CNG SHA-256이다.
 
 # 14차: QuickJS-ng 엔진(third_party/quickjs-ng)의 런타임·컨텍스트 생성/해제, 자원 한도와 시작 자체 검사다.
 # 엔진 헤더 경로는 ScriptEngine.cpp 한 파일에만 알린다. netstorm 대상 전체의 포함 경로를 바꾸면 모든 소스가 다시 컴파일된다.

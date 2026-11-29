@@ -1,0 +1,20 @@
+{
+  "extension": "netstorm-mod-lan",
+  "version": 1,
+  "status": "configuration-fixed-transport-validation-pending",
+  "apiVersion": "0.1.0",
+  "mathProfile": "stdlib-fdlibm-js-v0",
+  "execution": "peer-local-input-v1",
+  "maxConfigBytes": 4096,
+  "maxActiveMods": 8,
+  "magicHex": "4e534d4c",
+  "byteOrder": "little-endian",
+  "textEncoding": "utf-8-byte-length-u32-prefix",
+  "hash": "sha256-lowercase-hex",
+  "runtimeMaterial": ["text:NetStorm MOD runtime 1", "text:trusted-api-source", "text:trusted-math-source"],
+  "configMaterial": ["magic:4", "version:u32", "apiVersion:text", "mathProfile:text", "execution:text", "runtimeSha256:32", "activeCount:u32", "packages:id-ascii-sorted:id-text,version-text,normalizedPackageSha256-32"],
+  "wire": "configMaterial + sha256(configMaterial):32",
+  "emptyRuntimeSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "comparisonOrder": ["modListMismatch", "modVersionMismatch", "modContentMismatch", "modRuntimeMismatch"],
+  "notes": "활성 모드만 전투별 원문 사본으로 고정한다. 원본 패킷/저장 형식은 유지하며 게임 연결 입장 제어와 실제 TCP/복구 검증은 후속 단계다."
+}

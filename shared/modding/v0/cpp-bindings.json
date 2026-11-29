@@ -121,7 +121,7 @@
     "sessionEnd": "before-session-release"
   },
   "fixturePolicy": "force-disabled",
-  "lanPolicy": "disabled-until-shared-extension",
+  "lanPolicy": "disabled-until-admission-runtime-and-recovery-validated",
   "directory": "Saved Games/Netstorm/Mods/<id>",
   "clientAdapter": {
     "source": "cpppj/src/client/ClientMods.cpp",
@@ -154,5 +154,15 @@
     "forcedOff": "skip startup state lookup, trusted sources, manager and UI",
     "resetAll": "dispose callbacks then reset mod sources/settings/errors; preserve maps/logs",
     "verification": "9 manager checks; 17 actual GUI runs incl 6 languages, 10 native file dialogs, current/next mission, fault isolation/reload/reset; write-denied install 1437 files unchanged; forced/fixed with exclusive state lock and missing runtime assets"
+  },
+  "lanExtension": {
+    "version": 1,
+    "status": "configuration-fixed-transport-validation-pending",
+    "contract": "../lan-v1/contract.json",
+    "configImplementation": "platform/ModLanConfig",
+    "unit": 1411,
+    "focusedChecks": 11,
+    "nativeWireUnchanged": true,
+    "recovery": "original 976-byte save retained; frozen sources/seed/local fault state in separate user data; new local mod scope after native world restore"
   }
 }
