@@ -1,0 +1,3118 @@
+{
+  "provenance": {
+    "reference": "WB queueModOutput + InputQueue",
+    "node": "v26.13.0",
+    "sha256": {
+      "webpj/www/modding/mod-input.js": "b464cf014e84b36663c55eee94771fc2baf9366c553557eecbe5d541a9d2554d",
+      "webpj/www/core/input-queue.js": "f40a912b2c7c5f0920fac5bda9ea2a4d13580d36ea1acd2f3b7c00296016e0e0",
+      "webpj/www/modding/mod-api.js": "69359fd3b1ee7e365dcf3ec6f54ffc90707020efcc381dcb2cb8c181c258e2ac"
+    }
+  },
+  "cases": [
+    {
+      "name": "normal",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "click",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "x": 200,
+              "y": 300,
+              "button": "left"
+            }
+          },
+          {
+            "commandId": 2,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "ArrowLeft"
+            }
+          },
+          {
+            "commandId": 3,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "p"
+            }
+          },
+          {
+            "commandId": 4,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": true,
+                "control": false
+              },
+              "key": "n"
+            }
+          },
+          {
+            "commandId": 5,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "a"
+            }
+          },
+          {
+            "commandId": 6,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "d"
+            }
+          },
+          {
+            "commandId": 7,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "c"
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "prefill": 1,
+      "blocked": false,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 2,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 3,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 4,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 5,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 6,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 7,
+            "status": "queued",
+            "code": null
+          }
+        ],
+        "pointer": {
+          "x": 200,
+          "y": 300
+        },
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "code": 65536,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2147549184,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2424832,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2149908480,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 112,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2147483760,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 536871022,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2684354670,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 97,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2147483745,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 100,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2147483748,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 99,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2147483747,
+            "x": 200,
+            "y": 300
+          }
+        ]
+      }
+    },
+    {
+      "name": "full",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "click",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "x": 200,
+              "y": 300,
+              "button": "left"
+            }
+          },
+          {
+            "commandId": 2,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "ArrowLeft"
+            }
+          },
+          {
+            "commandId": 3,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "p"
+            }
+          },
+          {
+            "commandId": 4,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": true,
+                "control": false
+              },
+              "key": "n"
+            }
+          },
+          {
+            "commandId": 5,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "a"
+            }
+          },
+          {
+            "commandId": 6,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "d"
+            }
+          },
+          {
+            "commandId": 7,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "c"
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "prefill": 38,
+      "blocked": false,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "rejected",
+            "code": "queueFull"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 2,
+            "status": "rejected",
+            "code": "queueFull"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 3,
+            "status": "rejected",
+            "code": "queueFull"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 4,
+            "status": "rejected",
+            "code": "queueFull"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 5,
+            "status": "rejected",
+            "code": "queueFull"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 6,
+            "status": "rejected",
+            "code": "queueFull"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 7,
+            "status": "rejected",
+            "code": "queueFull"
+          }
+        ],
+        "pointer": null,
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "code": 104,
+            "x": 1,
+            "y": -1
+          },
+          {
+            "code": 104,
+            "x": 2,
+            "y": -2
+          },
+          {
+            "code": 104,
+            "x": 3,
+            "y": -3
+          },
+          {
+            "code": 104,
+            "x": 4,
+            "y": -4
+          },
+          {
+            "code": 104,
+            "x": 5,
+            "y": -5
+          },
+          {
+            "code": 104,
+            "x": 6,
+            "y": -6
+          },
+          {
+            "code": 104,
+            "x": 7,
+            "y": -7
+          },
+          {
+            "code": 104,
+            "x": 8,
+            "y": -8
+          },
+          {
+            "code": 104,
+            "x": 9,
+            "y": -9
+          },
+          {
+            "code": 104,
+            "x": 10,
+            "y": -10
+          },
+          {
+            "code": 104,
+            "x": 11,
+            "y": -11
+          },
+          {
+            "code": 104,
+            "x": 12,
+            "y": -12
+          },
+          {
+            "code": 104,
+            "x": 13,
+            "y": -13
+          },
+          {
+            "code": 104,
+            "x": 14,
+            "y": -14
+          },
+          {
+            "code": 104,
+            "x": 15,
+            "y": -15
+          },
+          {
+            "code": 104,
+            "x": 16,
+            "y": -16
+          },
+          {
+            "code": 104,
+            "x": 17,
+            "y": -17
+          },
+          {
+            "code": 104,
+            "x": 18,
+            "y": -18
+          },
+          {
+            "code": 104,
+            "x": 19,
+            "y": -19
+          },
+          {
+            "code": 104,
+            "x": 20,
+            "y": -20
+          },
+          {
+            "code": 104,
+            "x": 21,
+            "y": -21
+          },
+          {
+            "code": 104,
+            "x": 22,
+            "y": -22
+          },
+          {
+            "code": 104,
+            "x": 23,
+            "y": -23
+          },
+          {
+            "code": 104,
+            "x": 24,
+            "y": -24
+          },
+          {
+            "code": 104,
+            "x": 25,
+            "y": -25
+          },
+          {
+            "code": 104,
+            "x": 26,
+            "y": -26
+          },
+          {
+            "code": 104,
+            "x": 27,
+            "y": -27
+          },
+          {
+            "code": 104,
+            "x": 28,
+            "y": -28
+          },
+          {
+            "code": 104,
+            "x": 29,
+            "y": -29
+          },
+          {
+            "code": 104,
+            "x": 30,
+            "y": -30
+          },
+          {
+            "code": 104,
+            "x": 31,
+            "y": -31
+          },
+          {
+            "code": 104,
+            "x": 32,
+            "y": -32
+          },
+          {
+            "code": 104,
+            "x": 33,
+            "y": -33
+          },
+          {
+            "code": 104,
+            "x": 34,
+            "y": -34
+          },
+          {
+            "code": 104,
+            "x": 35,
+            "y": -35
+          },
+          {
+            "code": 104,
+            "x": 36,
+            "y": -36
+          },
+          {
+            "code": 104,
+            "x": 37,
+            "y": -37
+          }
+        ]
+      }
+    },
+    {
+      "name": "partial",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "click",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "x": 200,
+              "y": 300,
+              "button": "left"
+            }
+          },
+          {
+            "commandId": 2,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "ArrowLeft"
+            }
+          },
+          {
+            "commandId": 3,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "p"
+            }
+          },
+          {
+            "commandId": 4,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": true,
+                "control": false
+              },
+              "key": "n"
+            }
+          },
+          {
+            "commandId": 5,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "a"
+            }
+          },
+          {
+            "commandId": 6,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "d"
+            }
+          },
+          {
+            "commandId": 7,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "c"
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "prefill": 37,
+      "blocked": false,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 2,
+            "status": "rejected",
+            "code": "queueFull"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 3,
+            "status": "rejected",
+            "code": "queueFull"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 4,
+            "status": "rejected",
+            "code": "queueFull"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 5,
+            "status": "rejected",
+            "code": "queueFull"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 6,
+            "status": "rejected",
+            "code": "queueFull"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 7,
+            "status": "rejected",
+            "code": "queueFull"
+          }
+        ],
+        "pointer": {
+          "x": 200,
+          "y": 300
+        },
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "code": 104,
+            "x": 1,
+            "y": -1
+          },
+          {
+            "code": 104,
+            "x": 2,
+            "y": -2
+          },
+          {
+            "code": 104,
+            "x": 3,
+            "y": -3
+          },
+          {
+            "code": 104,
+            "x": 4,
+            "y": -4
+          },
+          {
+            "code": 104,
+            "x": 5,
+            "y": -5
+          },
+          {
+            "code": 104,
+            "x": 6,
+            "y": -6
+          },
+          {
+            "code": 104,
+            "x": 7,
+            "y": -7
+          },
+          {
+            "code": 104,
+            "x": 8,
+            "y": -8
+          },
+          {
+            "code": 104,
+            "x": 9,
+            "y": -9
+          },
+          {
+            "code": 104,
+            "x": 10,
+            "y": -10
+          },
+          {
+            "code": 104,
+            "x": 11,
+            "y": -11
+          },
+          {
+            "code": 104,
+            "x": 12,
+            "y": -12
+          },
+          {
+            "code": 104,
+            "x": 13,
+            "y": -13
+          },
+          {
+            "code": 104,
+            "x": 14,
+            "y": -14
+          },
+          {
+            "code": 104,
+            "x": 15,
+            "y": -15
+          },
+          {
+            "code": 104,
+            "x": 16,
+            "y": -16
+          },
+          {
+            "code": 104,
+            "x": 17,
+            "y": -17
+          },
+          {
+            "code": 104,
+            "x": 18,
+            "y": -18
+          },
+          {
+            "code": 104,
+            "x": 19,
+            "y": -19
+          },
+          {
+            "code": 104,
+            "x": 20,
+            "y": -20
+          },
+          {
+            "code": 104,
+            "x": 21,
+            "y": -21
+          },
+          {
+            "code": 104,
+            "x": 22,
+            "y": -22
+          },
+          {
+            "code": 104,
+            "x": 23,
+            "y": -23
+          },
+          {
+            "code": 104,
+            "x": 24,
+            "y": -24
+          },
+          {
+            "code": 104,
+            "x": 25,
+            "y": -25
+          },
+          {
+            "code": 104,
+            "x": 26,
+            "y": -26
+          },
+          {
+            "code": 104,
+            "x": 27,
+            "y": -27
+          },
+          {
+            "code": 104,
+            "x": 28,
+            "y": -28
+          },
+          {
+            "code": 104,
+            "x": 29,
+            "y": -29
+          },
+          {
+            "code": 104,
+            "x": 30,
+            "y": -30
+          },
+          {
+            "code": 104,
+            "x": 31,
+            "y": -31
+          },
+          {
+            "code": 104,
+            "x": 32,
+            "y": -32
+          },
+          {
+            "code": 104,
+            "x": 33,
+            "y": -33
+          },
+          {
+            "code": 104,
+            "x": 34,
+            "y": -34
+          },
+          {
+            "code": 104,
+            "x": 35,
+            "y": -35
+          },
+          {
+            "code": 104,
+            "x": 36,
+            "y": -36
+          },
+          {
+            "code": 65536,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2147549184,
+            "x": 200,
+            "y": 300
+          }
+        ]
+      }
+    },
+    {
+      "name": "noSession",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "click",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "x": 200,
+              "y": 300,
+              "button": "left"
+            }
+          },
+          {
+            "commandId": 2,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "ArrowLeft"
+            }
+          },
+          {
+            "commandId": 3,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "p"
+            }
+          },
+          {
+            "commandId": 4,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": true,
+                "control": false
+              },
+              "key": "n"
+            }
+          },
+          {
+            "commandId": 5,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "a"
+            }
+          },
+          {
+            "commandId": 6,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "d"
+            }
+          },
+          {
+            "commandId": 7,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "c"
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": null,
+          "mission": null,
+          "gameSeconds": 0,
+          "localOwner": null,
+          "paused": false,
+          "logicalSize": {
+            "width": 1,
+            "height": 1
+          },
+          "mapRect": {
+            "left": 0,
+            "top": 0,
+            "right": 1,
+            "bottom": 1
+          }
+        },
+        "players": [],
+        "selection": null
+      },
+      "prefill": 1,
+      "blocked": false,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "rejected",
+            "code": "noSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 2,
+            "status": "rejected",
+            "code": "noSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 3,
+            "status": "rejected",
+            "code": "noSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 4,
+            "status": "rejected",
+            "code": "noSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 5,
+            "status": "rejected",
+            "code": "noSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 6,
+            "status": "rejected",
+            "code": "noSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 7,
+            "status": "rejected",
+            "code": "noSession"
+          }
+        ],
+        "pointer": null,
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "stale",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "click",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "x": 200,
+              "y": 300,
+              "button": "left"
+            }
+          },
+          {
+            "commandId": 2,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "ArrowLeft"
+            }
+          },
+          {
+            "commandId": 3,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "p"
+            }
+          },
+          {
+            "commandId": 4,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": true,
+                "control": false
+              },
+              "key": "n"
+            }
+          },
+          {
+            "commandId": 5,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "a"
+            }
+          },
+          {
+            "commandId": 6,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "d"
+            }
+          },
+          {
+            "commandId": 7,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "c"
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": "session-2",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "prefill": 1,
+      "blocked": false,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "rejected",
+            "code": "staleSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 2,
+            "status": "rejected",
+            "code": "staleSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 3,
+            "status": "rejected",
+            "code": "staleSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 4,
+            "status": "rejected",
+            "code": "staleSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 5,
+            "status": "rejected",
+            "code": "staleSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 6,
+            "status": "rejected",
+            "code": "staleSession"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 7,
+            "status": "rejected",
+            "code": "staleSession"
+          }
+        ],
+        "pointer": null,
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "paused",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "click",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "x": 200,
+              "y": 300,
+              "button": "left"
+            }
+          },
+          {
+            "commandId": 2,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "ArrowLeft"
+            }
+          },
+          {
+            "commandId": 3,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "p"
+            }
+          },
+          {
+            "commandId": 4,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": true,
+                "control": false
+              },
+              "key": "n"
+            }
+          },
+          {
+            "commandId": 5,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "a"
+            }
+          },
+          {
+            "commandId": 6,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "d"
+            }
+          },
+          {
+            "commandId": 7,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "c"
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": true,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "prefill": 1,
+      "blocked": false,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 2,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 3,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 4,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 5,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 6,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 7,
+            "status": "rejected",
+            "code": "inputBlocked"
+          }
+        ],
+        "pointer": null,
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "blocked",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "click",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "x": 200,
+              "y": 300,
+              "button": "left"
+            }
+          },
+          {
+            "commandId": 2,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "ArrowLeft"
+            }
+          },
+          {
+            "commandId": 3,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "p"
+            }
+          },
+          {
+            "commandId": 4,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": true,
+                "control": false
+              },
+              "key": "n"
+            }
+          },
+          {
+            "commandId": 5,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "a"
+            }
+          },
+          {
+            "commandId": 6,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "d"
+            }
+          },
+          {
+            "commandId": 7,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "c"
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "prefill": 1,
+      "blocked": true,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 2,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 3,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 4,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 5,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 6,
+            "status": "rejected",
+            "code": "inputBlocked"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 7,
+            "status": "rejected",
+            "code": "inputBlocked"
+          }
+        ],
+        "pointer": null,
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "resize",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "click",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "x": 200,
+              "y": 300,
+              "button": "left"
+            }
+          },
+          {
+            "commandId": 2,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "ArrowLeft"
+            }
+          },
+          {
+            "commandId": 3,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "p"
+            }
+          },
+          {
+            "commandId": 4,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": true,
+                "control": false
+              },
+              "key": "n"
+            }
+          },
+          {
+            "commandId": 5,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "a"
+            }
+          },
+          {
+            "commandId": 6,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "d"
+            }
+          },
+          {
+            "commandId": 7,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "c"
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 128,
+            "height": 128
+          },
+          "mapRect": {
+            "left": 0,
+            "top": 0,
+            "right": 128,
+            "bottom": 128
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "prefill": 1,
+      "blocked": false,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "rejected",
+            "code": "invalidArgument"
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 2,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 3,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 4,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 5,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 6,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 7,
+            "status": "queued",
+            "code": null
+          }
+        ],
+        "pointer": null,
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "code": 2424832,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2149908480,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 112,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2147483760,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 536871022,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2684354670,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 97,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2147483745,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 100,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2147483748,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 99,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2147483747,
+            "x": 11,
+            "y": 22
+          }
+        ]
+      }
+    },
+    {
+      "name": "right-and-modifiers",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "click",
+            "args": {
+              "modifiers": {
+                "shift": true,
+                "control": true
+              },
+              "x": 200,
+              "y": 300,
+              "button": "right"
+            }
+          },
+          {
+            "commandId": 2,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "ArrowLeft"
+            }
+          },
+          {
+            "commandId": 3,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "p"
+            }
+          },
+          {
+            "commandId": 4,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": true,
+                "control": false
+              },
+              "key": "n"
+            }
+          },
+          {
+            "commandId": 5,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "a"
+            }
+          },
+          {
+            "commandId": 6,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "d"
+            }
+          },
+          {
+            "commandId": 7,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "modifiers": {
+                "shift": false,
+                "control": false
+              },
+              "key": "c"
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "prefill": 1,
+      "blocked": false,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 2,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 3,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 4,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 5,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 6,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 7,
+            "status": "queued",
+            "code": null
+          }
+        ],
+        "pointer": {
+          "x": 200,
+          "y": 300
+        },
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "code": 805437440,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2952921088,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2424832,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2149908480,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 112,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2147483760,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 536871022,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2684354670,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 97,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2147483745,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 100,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2147483748,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 99,
+            "x": 200,
+            "y": 300
+          },
+          {
+            "code": 2147483747,
+            "x": 200,
+            "y": 300
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-0",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "p",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 2,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "r",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 3,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "n",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 4,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "h",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 5,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "q",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 6,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "w",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 7,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "a",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 8,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "s",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "prefill": 1,
+      "blocked": false,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 2,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 3,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 4,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 5,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 6,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 7,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 8,
+            "status": "queued",
+            "code": null
+          }
+        ],
+        "pointer": null,
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "code": 805306480,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790128,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 805306482,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790130,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 805306478,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790126,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 805306472,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790120,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 805306481,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790129,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 805306487,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790135,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 805306465,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790113,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 805306483,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790131,
+            "x": 11,
+            "y": 22
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-8",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "z",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 2,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "x",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 3,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "e",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 4,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "d",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 5,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "c",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 6,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "ArrowLeft",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 7,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "ArrowRight",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          },
+          {
+            "commandId": 8,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "ArrowUp",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "prefill": 1,
+      "blocked": false,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 2,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 3,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 4,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 5,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 6,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 7,
+            "status": "queued",
+            "code": null
+          },
+          {
+            "eventSequence": 1,
+            "commandId": 8,
+            "status": "queued",
+            "code": null
+          }
+        ],
+        "pointer": null,
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "code": 805306490,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790138,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 805306488,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790136,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 805306469,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790117,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 805306468,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790116,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 805306467,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2952790115,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 807731200,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2955214848,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 807862272,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2955345920,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 807796736,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2955280384,
+            "x": 11,
+            "y": 22
+          }
+        ]
+      }
+    },
+    {
+      "name": "keys-16",
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "ArrowDown",
+              "modifiers": {
+                "shift": true,
+                "control": true
+              }
+            }
+          }
+        ],
+        "logs": [
+          {
+            "level": "info",
+            "text": "{\"names\":[\"apiVersion\",\"modId\",\"on\",\"off\",\"getState\",\"getPlayers\",\"getSelection\",\"randomInt\",\"log\",\"commands\"],\"commands\":[\"click\",\"pressKey\",\"selectPriest\",\"nextUnit\",\"produceBridge\",\"repeatProduction\",\"rotatePiece\"],\"state\":{\"sessionId\":\"session-1\",\"mission\":\"firstblood\",\"gameSeconds\":0,\"localOwner\":1,\"paused\":false,\"logicalSize\":{\"width\":1024,\"height\":768},\"mapRect\":{\"left\":85,\"top\":0,\"right\":1024,\"bottom\":768}},\"players\":[{\"owner\":1,\"stormPower\":1000,\"allies\":[2]},{\"owner\":2,\"stormPower\":500,\"allies\":[1]}],\"selection\":{\"typeId\":163,\"owner\":1,\"health\":100}}"
+          },
+          {
+            "level": "info",
+            "text": "{\"originalPower\":1000,\"random\":75}"
+          }
+        ]
+      },
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "prefill": 1,
+      "blocked": false,
+      "pointer": {
+        "x": 11,
+        "y": 22
+      },
+      "expected": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "queued",
+            "code": null
+          }
+        ],
+        "pointer": null,
+        "events": [
+          {
+            "code": 104,
+            "x": 0,
+            "y": 0
+          },
+          {
+            "code": 807927808,
+            "x": 11,
+            "y": 22
+          },
+          {
+            "code": 2955411456,
+            "x": 11,
+            "y": 22
+          }
+        ]
+      }
+    }
+  ]
+}
