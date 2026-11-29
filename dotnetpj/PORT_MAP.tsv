@@ -2135,3 +2135,5 @@ cpppj/src/client/RawSurfaceWorld.cpp	Netstorm.Core/Original/RawWorldLoadLifecycl
 cpppj/src/client/RawCampaignWorldRuntime.cpp	Netstorm.Client/Host/HostSession.EditorWorldLoad.cs	3fbc58a76cf00a4a2ebc7591c24bb8f8aa07a482	session
 cpppj/src/client/RawCampaignWorldRuntime.cpp	Netstorm.Client/Host/HostSession.ExistingEditorWorld.cs	888316e0a218cc1dd45aeaae0a022ca5696a60e2	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.ExistingEditorWorld.cs	888316e0a218cc1dd45aeaae0a022ca5696a60e2	session
+cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.FactoryRoles.cs	475e24736949cb99fb85bc0450791a567f2af905	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorPopulation.cs	475e24736949cb99fb85bc0450791a567f2af905	session

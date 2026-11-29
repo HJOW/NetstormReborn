@@ -2408,7 +2408,7 @@ public sealed partial class HostSession
         };
         hooks = RawFactoryPostPop.MakeFactoryPostPopHooks(Pool, frames, hooks);
         var body = new RawFactoryPostPop(Pool, hash, types, WorldFrames, terrainPostPop, carrier, state, hooks,
-            new() { CurrentFixedFrame = () => Gameplay.OutpostTypeBox.Value });
+            new() { CurrentFirstTimer = () => GameAux.FirstTimerFactoryTypeBox.Value, CurrentSecondTimer = () => GameAux.SecondTimerFactoryTypeBox.Value, CurrentFixedFrame = () => Gameplay.OutpostTypeBox.Value });
         _factoryPostPop = body;
         terrainPostPop.SetFactoryPostPop(body);
         _livePostPop?.SetFactoryPostPop(body);

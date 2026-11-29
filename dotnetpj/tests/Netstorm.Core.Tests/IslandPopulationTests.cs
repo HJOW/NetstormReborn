@@ -12,7 +12,7 @@ using Xunit;
 namespace Netstorm.Core.Tests;
 
 // RawIslandPopulation 및 RawIslandAdd를 검증하는 테스트 클래스다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
-public sealed class IslandPopulationTests
+public sealed partial class IslandPopulationTests
 {
     // 독립 원본 118회의 지도/난수/외부 효과/직접 frame·HP 쓰기를 전수 대조하는 테스트 메서드다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
     [Fact]

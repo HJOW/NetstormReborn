@@ -7,7 +7,7 @@ namespace Netstorm.Client.Host;
 public sealed partial class HostSession
 {
     /// <summary>현재 Native Surface·Editor Object·네 자식을 확인하고 실제 Territory/지형/Graph 부모를 만든다. 생성 자체는 적재를 실행하지 않는다.</summary>
-    public RawFortWorldLoad BuildExistingEditorWorld(ClientSurfaceGlobals surface, HostEditorFortObjects objects, HostExistingFortChildren children)
+    public RawFortWorldLoad BuildExistingEditorWorld(ClientSurfaceGlobals surface, HostEditorFortObjects objects, HostExistingFortChildren children, Action? refreshProduction = null, Action<uint, string>? log = null)
     {
         RequireEditorFileLifetime(); ArgumentNullException.ThrowIfNull(surface); ArgumentNullException.ThrowIfNull(objects); ArgumentNullException.ThrowIfNull(children);
         if (!ReferenceEquals(surface.Storage, _surfaceStorage) || !ReferenceEquals(surface.Gameplay, Gameplay)
@@ -34,8 +34,7 @@ public sealed partial class HostSession
             LoadingDepthChanged = SetWorldLoadingDepth,
             Generate = (builder, region) => terrain.GenerateOriginal(builder.Owner, builder.Bounds, region, Game, TerrainCrt,
                 BuildTerrainStampHooks(types), (area, selected, quantity) => PlaceFarm(area, selected, quantity)),
-            // 신규 Fort의0046e630은 별도 실제 population 결선 전까지 선택 위치에서 실패한다. 기존 파일은 이 분기를 선택하지 않는다.
-            PopulateIsland = (_, _) => throw new InvalidOperationException("Editor 새 Fort의 실제 섬 population 부모 미연결"),
+            PopulateIsland = (builder, _) => PopulateAlternateEditorFortIsland(surface, builder, refreshProduction, log),
             RebuildGraph = surface.Storage.GraphExecutor().Rebuild,
             DecoderDiagnostics = TerrainDiagnostics.DecoderDiagnostics,
         });

@@ -18,6 +18,33 @@ public enum IslandPopulationAssertion
 // 원문 00540bc4/00594fb8 및 5411bc/541174/54126c/5412d0의 현재 장기 전역을 담는 클래스다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
 public sealed class IslandPopulationGlobals
 {
+    /// <summary>현재 boss 권한을 빌리는 장기 원문 owner다. 독립 입력은 기존 필드를 사용한다.</summary>
+    private readonly RawAuthorityState? _authority;
+    /// <summary>현재 Fort/거주 구역 역할을 빌리는 같은 장기 섬 상태다.</summary>
+    private readonly FortFinishOwnerState? _modes;
+    /// <summary>현재 초기 후보/대체/사제 역할을 빌리는 같은 게임 보조 상태다.</summary>
+    private readonly RawGameAuxState? _roles;
+    /// <summary>기존 독립 raw 입력의 값 필드 계약을 유지한다.</summary>
+    public IslandPopulationGlobals() { }
+    /// <summary>실제 여섯 전역을 복사/초기화하지 않고 현재 owner로 연결한다.</summary>
+    public IslandPopulationGlobals(RawAuthorityState authority, FortFinishOwnerState modes, RawGameAuxState roles)
+    {
+        ArgumentNullException.ThrowIfNull(authority); ArgumentNullException.ThrowIfNull(modes); ArgumentNullException.ThrowIfNull(roles);
+        _authority = authority; _modes = modes; _roles = roles;
+    }
+    /// <summary>진단 callback 뒤에도 같은 현재 boss를 재조회한다.</summary>
+    public bool CurrentBoss() => _authority?.Boss ?? Boss;
+    /// <summary>교체 시각 seed를 선택하는 현재 Fort 모드를 읽는다.</summary>
+    public bool CurrentFort() => _modes?.Fort ?? Fort;
+    /// <summary>배치 직전 현재 거주 구역 역할을 읽는다.</summary>
+    public uint CurrentResidence() => _modes?.ResidenceType ?? Residence;
+    /// <summary>각 기본 시도 직전 현재 썬 아처 역할을 읽는다.</summary>
+    public uint CurrentPrimary() => _roles?.SunArcherTypeBox.Value ?? Primary;
+    /// <summary>각 대체 시도 직전 현재 사원 생산물 역할을 읽는다.</summary>
+    public uint CurrentFallback() => _roles?.TempleProductTypeBox.Value ?? Fallback;
+    /// <summary>기존 객체 삭제 뒤 현재 사제 생성 역할을 읽는다.</summary>
+    public uint CurrentReplacement() => _roles?.PriestTypeBox.Value ?? Replacement;
+
     // 원문 00540bc4의 현재 boss 권한 불리언 필드다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
     public bool Boss;
 
@@ -138,10 +165,10 @@ public sealed class RawIslandPopulation
     public void Residence(int region)
     {
         FortRandomRectangle area = Bounds(region);
-        if (!_globals.Boss)
+        if (!_globals.CurrentBoss())
         {
             Need(_hooks.Assertion)(IslandPopulationAssertion.ResidenceAuthority);
-            if (!_globals.Boss)
+            if (!_globals.CurrentBoss())
             {
                 return;
             }
@@ -155,10 +182,10 @@ public sealed class RawIslandPopulation
     {
         FortRandomRectangle area = Bounds(region);
         byte[] record = RawFortTerritorySave.FortTerritoryIslandRecord(_target, region);
-        if (!_globals.Boss)
+        if (!_globals.CurrentBoss())
         {
             Need(_hooks.Assertion)(IslandPopulationAssertion.PopulationAuthority);
-            if (!_globals.Boss)
+            if (!_globals.CurrentBoss())
             {
                 return;
             }
@@ -176,7 +203,7 @@ public sealed class RawIslandPopulation
         FortRandomRectangle rectangle = Center(area);
         byte[] record = RawFortTerritorySave.FortTerritoryIslandRecord(_world, region);
         GameRandom random = new((uint)record[3] * 103u);
-        if (_globals.Fort)
+        if (_globals.CurrentFort())
         {
             random.SetState(RawFortFinishOwner.TimeSeed(Need(_hooks.WallSeconds)()));
         }
@@ -185,7 +212,7 @@ public sealed class RawIslandPopulation
         // 기본 타입으로 최대 10회 무작위 배치를 시도하며 각 시도에 현재 값을 재조회하는 반복문이다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
         for (uint attempt = 0u; attempt < 10u && result == 0u; ++attempt)
         {
-            result = _placement.PlaceRandom(random, rectangle, region, 1u, _globals.Primary, 0u);
+            result = _placement.PlaceRandom(random, rectangle, region, 1u, _globals.CurrentPrimary(), 0u);
         }
 
         if (result == 0u)
@@ -193,7 +220,7 @@ public sealed class RawIslandPopulation
             // 기본 10회가 모두 0일 때만 대체 TYPE를 읽어 최대 10회 시도하는 반복문이다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
             for (uint attempt = 0u; attempt < 10u && result == 0u; ++attempt)
             {
-                result = _placement.PlaceRandom(random, rectangle, region, 1u, _globals.Fallback, 0u);
+                result = _placement.PlaceRandom(random, rectangle, region, 1u, _globals.CurrentFallback(), 0u);
             }
         }
 
@@ -204,7 +231,7 @@ public sealed class RawIslandPopulation
 
         (float posX, float posY) = Need(_hooks.Position)(Candidate(result));
         Need(_hooks.Destroy)(Candidate(result), 0u);
-        int created = Need(_hooks.Create)(_globals.Replacement, 0u);
+        int created = Need(_hooks.Create)(_globals.CurrentReplacement(), 0u);
         Span<byte> raw = _pool.AllocatedBytes(created);
         byte type = raw[10];
         BinaryPrimitives.WriteInt32LittleEndian(raw.Slice(36, 4), Need(_hooks.DefaultFrame)(type));
@@ -277,7 +304,7 @@ public sealed class RawIslandPopulation
     {
         byte[] record = RawFortTerritorySave.FortTerritoryIslandRecord(_world, region);
         GameRandom random = new((uint)record[3] * 103u);
-        _ = _placement.PlaceRandom(random, area, region, quantity, _globals.Residence, 0u);
+        _ = _placement.PlaceRandom(random, area, region, quantity, _globals.CurrentResidence(), 0u);
     }
 
     // 004324e0의 y/x 전체 순회와 마지막 생산 통지를 실행하는 메서드다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
