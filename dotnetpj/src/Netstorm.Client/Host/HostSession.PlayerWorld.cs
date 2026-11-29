@@ -91,7 +91,12 @@ public sealed partial class HostSession
         var owner = _playerOwner;
         var hash = _terrainHash;
         var display = _terrainDisplay;
-        var inner = TrackPostPopRuntime(new RawPostPop(Pool, types, TerrainBookkeeping));
+        // Native 공통 Pop도 같은 장기 Graph와 현재 섬/표면 접두를 사용한다. 사제·Player 전용 부모를 새로 만들거나 지형 Pop으로 우회하지 않는다.
+        var nativeGraph = _surfaceStorage is { } shared && shared.UsesNativeTransmissionDevices() ? shared.GraphExecutor() : null;
+        var inner = TrackPostPopRuntime(new RawPostPop(Pool, types, TerrainBookkeeping, nativeGraph,
+            sid => (_islandConnections ?? throw new InvalidOperationException("월드 공통 다리 연결 미연결")).Connect(sid)));
+        inner.SetIslandPrefix((sid, flags) => (_islandConnections ?? throw new InvalidOperationException("월드 공통 섬 접두 미연결")).IslandPostPopPrefix(sid, flags));
+        inner.SetSurfacePrefix((sid, flags) => (_islandPostPop ?? throw new InvalidOperationException("월드 공통 표면 접두 미연결")).Prefix(sid, flags));
         // 실제 호스트의 같은 현재 TYPE를 빌리되 최초 비용 snapshot은 별도로 보존한다.
         inner.BindCurrentTypes(types);
         // 전용 장치가 먼저 준비된 경우도 같은 실제 후처리 본체를 빌린다.

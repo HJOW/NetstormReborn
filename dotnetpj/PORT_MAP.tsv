@@ -2139,3 +2139,4 @@ cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.FactoryRole
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorPopulation.cs	475e24736949cb99fb85bc0450791a567f2af905	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorPlayers.cs	6880459eb0a33e1930cf7b3d8e5bfa379ce25613	session
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.EditorPlayers.cs	6880459eb0a33e1930cf7b3d8e5bfa379ce25613	session
+cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Client/Host/HostSession.PlayerWorld.cs	9e8ddc7aa402ef2299e94c19ec1c9d4891af3618	session
