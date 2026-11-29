@@ -165,6 +165,9 @@ public sealed class FortBadgesGlobalsOwner
         return records.AsSpan();
     }
 
+    /// <summary>장기 Meta reader가 복사 없이 같은 배열을 보유할 수 있는 가변 메모리 뷰다. 초기화/반납 책임은 이 Client에 남는다.</summary>
+    public Memory<byte> RecordsMemory() => records;
+
     /// <summary>
     /// 새 getter·writer가 같은 배열을 읽기만 빌리는 뷰다(C++ const 겹침).
     /// </summary>

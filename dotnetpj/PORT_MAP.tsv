@@ -1289,9 +1289,9 @@ cpppj/src/o/RawFortMetaLoad.h	Netstorm.Core/Original/FortStreamCursors.cs	9f4012
 cpppj/src/o/RawFortMetaLoad.h	Netstorm.Core/Original/RawFortMetaLoad.cs	ccf24cba565d7cfdc989a63041c7b5fcd0c2992a	L1
 cpppj/src/o/RawFortMissionSave.cpp	Netstorm.Core/Original/RawFortMissionSave.cs	aeb552a88c546fcaf76dca7be5b7469f831c4822	L1
 cpppj/src/o/RawFortMissionSave.h	Netstorm.Core/Original/RawFortMissionSave.cs	aeb552a88c546fcaf76dca7be5b7469f831c4822	L1
-cpppj/src/o/RawFortMoneyLoad.cpp	Netstorm.Core/Original/RawFortMoneyLoad.cs	9271152fe7274ad6fb45fcd37e4403995b0eb1cd	L1
+cpppj/src/o/RawFortMoneyLoad.cpp	Netstorm.Core/Original/RawFortMoneyLoad.cs	bceac1d4b2b6dae6cc2f901e0ff4c84bd78ca807	L1
 cpppj/src/o/RawFortMoneyLoad.h	Netstorm.Core/Original/FortStreamCursors.cs	1a3ccedb702c4fa8d5b61250237a43841d58b048	port
-cpppj/src/o/RawFortMoneyLoad.h	Netstorm.Core/Original/RawFortMoneyLoad.cs	9271152fe7274ad6fb45fcd37e4403995b0eb1cd	L1
+cpppj/src/o/RawFortMoneyLoad.h	Netstorm.Core/Original/RawFortMoneyLoad.cs	bceac1d4b2b6dae6cc2f901e0ff4c84bd78ca807	L1
 cpppj/src/o/RawFortMoneySave.cpp	Netstorm.Core/Original/RawFortMoneySave.cs	aeb552a88c546fcaf76dca7be5b7469f831c4822	L1
 cpppj/src/o/RawFortMoneySave.h	Netstorm.Core/Original/RawFortMoneySave.cs	aeb552a88c546fcaf76dca7be5b7469f831c4822	L1
 cpppj/src/o/RawFortObjectLoad.cpp	Netstorm.Core/Original/RawFortObjectLoad.cs	b9b13e7dd68797c8880ed1c8c5f78f2601b1bde3	L1
@@ -2120,3 +2120,5 @@ cpppj/src/o/RawDeckRestore.cpp	Netstorm.Core/Original/RawDeckRestore.cs	fd5243c5
 cpppj/src/o/RawDeckRestore.h	Netstorm.Core/Original/RawDeckRestore.cs	fd5243c56248ca4466a8420526a48eb43607388a	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorDeck.cs	fd5243c56248ca4466a8420526a48eb43607388a	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FortContents.cs	56f30d0ebc5b8a150e970ac7d9c8781f411fba27	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.ExistingFortChildren.cs	bceac1d4b2b6dae6cc2f901e0ff4c84bd78ca807	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.ExistingFortChildren.cs	bceac1d4b2b6dae6cc2f901e0ff4c84bd78ca807	session

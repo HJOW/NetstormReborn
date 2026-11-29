@@ -220,8 +220,7 @@ public sealed class RawFortMoneyLoad
     public void Load(FortMoneyCursor stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
-        stream.Position = 0;
-        LoadSelected(() => stream);
+        LoadSelected(() => { stream.Position = 0; return stream; });
     }
 
     /// <summary>
@@ -233,7 +232,7 @@ public sealed class RawFortMoneyLoad
     {
         ArgumentNullException.ThrowIfNull(select);
         bool patch = _edition == OriginalEdition.Patch1078;
-        if (patch && _reward.HalfHealthMode && !_state.EconomyBlocked)
+        if (patch && _reward.ReadHalfHealth() && !_state.EconomyBlocked)
         {
             _state.SpCheckCount = SpCheckCount;
         }
@@ -267,7 +266,7 @@ public sealed class RawFortMoneyLoad
         {
             _hooks.Assertion!(FortMoneyAssertion.StreamPastEnd);
         }
-        if (_reward.FixedSpA)
+        if (_reward.ReadFixedSpA())
         {
             if (patch)
             {
@@ -278,7 +277,7 @@ public sealed class RawFortMoneyLoad
                 _reward.CdLocalSp = CdFortSp;
             }
         }
-        if (_reward.HalfHealthMode && !_state.EconomyBlocked)
+        if (_reward.ReadHalfHealth() && !_state.EconomyBlocked)
         {
             if (patch)
             {
@@ -320,7 +319,7 @@ public sealed class RawFortMoneyLoad
             {
                 ClientActive = () => _state.ClientActive ? 1u : 0u,
                 LocalOwner = () => _players.LocalOwner,
-                Editor = () => _reward.FixedSpB ? 1u : 0u,
+                Editor = () => _reward.ReadFixedSpB() ? 1u : 0u,
             },
             _hooks.RefreshSp!);
     }

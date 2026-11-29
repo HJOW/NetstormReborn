@@ -93,7 +93,7 @@ public sealed class RawFortMetaLoad
     private readonly RawSidPool _pool;
 
     /// <summary>실제 type·count·중간 padding을 가진 28개 220BYTE 장기 기록이다.</summary>
-    private readonly byte[] _badges;
+    private readonly Memory<byte> _badges;
 
     /// <summary>Money·Template·사제와 공유하는 현재 DWORD를 읽고 쓴다.</summary>
     private readonly Func<uint> _getDepth;
@@ -119,9 +119,16 @@ public sealed class RawFortMetaLoad
     /// <exception cref="ArgumentException">부모·stream 원본 몸체보다 앞서 자료 크기·필수 하위 효과가 맞지 않는다.</exception>
     public RawFortMetaLoad(RawSidPool pool, byte[] badges, Func<uint> getDepth, Action<uint> setDepth,
         FortMetaLoadState state, FortMetaLoadHooks hooks)
+        : this(pool, pool is null ? throw new ArgumentNullException(nameof(pool))
+            : badges is null ? throw new ArgumentNullException(nameof(badges)) : badges.AsMemory(), getDepth, setDepth, state, hooks)
+    {
+    }
+
+    /// <summary>같은 Client의 실제 Badges 메모리를 복사하지 않고 빌린다. 기존 배열 입력과 같은 본체/검증을 사용한다.</summary>
+    public RawFortMetaLoad(RawSidPool pool, Memory<byte> badges, Func<uint> getDepth, Action<uint> setDepth,
+        FortMetaLoadState state, FortMetaLoadHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(pool);
-        ArgumentNullException.ThrowIfNull(badges);
         ArgumentNullException.ThrowIfNull(getDepth);
         ArgumentNullException.ThrowIfNull(setDepth);
         ArgumentNullException.ThrowIfNull(state);
@@ -284,7 +291,7 @@ public sealed class RawFortMetaLoad
         // 원본 DWORD 폭의 각 BYTE만 읽는다
         for (int index = 0; index < 4; index++)
         {
-            value |= (uint)_badges[offset + index] << (index * 8);
+            value |= (uint)_badges.Span[offset + index] << (index * 8);
         }
         return value;
     }
@@ -299,7 +306,7 @@ public sealed class RawFortMetaLoad
         // type·padding·이웃 기록은 쓰지 않는다
         for (int index = 0; index < 4; index++)
         {
-            _badges[offset + index] = (byte)(value >> (index * 8));
+            _badges.Span[offset + index] = (byte)(value >> (index * 8));
         }
     }
 
