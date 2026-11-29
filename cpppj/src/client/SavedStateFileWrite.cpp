@@ -23,6 +23,10 @@
 
 namespace netstorm::client { // 원문 파일 본문과 별도 확장 관찰을 분리한다.
 namespace { // 한 Session의 동기 File 대여만 소유한다.
+// 이 파일의 CRT 열기 직전 guard만 만들 수 있는 취소다. 일반 Native 예외와 혼동하지 않는다.
+struct SavedStateGuardCancelled final:std::exception {
+    const char* what()const noexcept override{return "Saved-state pre-open guard cancelled the write";} // 외부 직접 호출자도 std::exception으로 진단할 수 있다.
+};
 // 관찰자의 파일 작업/예외가 원문 CRT/Win32 오류 상태를 덮지 않게 한다.
 struct SavedStateErrorScope {
     int error = errno; // 진입 시점의 실제 CRT errno다.
@@ -54,14 +58,15 @@ template<class Callback> void IgnoreObservationFailure(const Callback& callback)
 struct SavedStateWriterFile {
     o::RawBaseFileState state{};o::RawBaseFileIOHooks io; // 현재 실제 FILE/키와 기존41a910/41b410의 장치다.
     SavedStateWriteObserver observer; // 시작/끝의 동기 값 관찰이며 임의 Native 장치를 전달하지 않는다.
+    SavedStateWriteGuard guard; // 반납한 lease/게시 실패의 명시 차단이며 빈 정책은 기존 열기를 유지한다.
     SavedStateWriteIoHooks devices; // 빈 인자에는 실제 CRT를 넣고 검사에서만 명시 대체한다.
     SavedStateWriteObservation report; // 현재 시도의 누적 결과이며 성공 때만 image가 실제 전체 파일과 같다.
     std::filesystem::path userPath; // 경로 고리를 앞당기지 않고 시작에 알 수 있는 명시 사용자 경로다.
     std::uint64_t nextAttempt = 0; // 같은 장치의 시도 진단 번호이며 전역 세대는 observer가 발급한다.
     std::size_t attemptDepth = 0; // observer 재진입도 원문 파일 효과는 허용하되 같은 관찰 결과를 초기화/성공 재사용하지 않는다.
     bool observing = false; // factory에 관찰자가 없으면 사본/추가 CRT 조회도 수행하지 않는다.
-    SavedStateWriterFile(SavedStateWriteObserver selected, SavedStateWriteIoHooks supplied, std::filesystem::path path)
-        : observer(std::move(selected)), devices(std::move(supplied)), userPath(std::move(path)) {
+    SavedStateWriterFile(SavedStateWriteObserver selected, SavedStateWriteIoHooks supplied, std::filesystem::path path,SavedStateWriteGuard gate)
+        : observer(std::move(selected)), guard(std::move(gate)), devices(std::move(supplied)), userPath(std::move(path)) {
         // 빈 장치에만 실제 CRT를 채워 기존 호출자의 파일 동작을 보존한다.
         if (!devices.open) devices.open=[](const auto& name,auto mode) {
 #ifdef _WIN32
@@ -76,6 +81,9 @@ struct SavedStateWriterFile {
         o::ConstructBaseFile(state);
         io.open=[this](auto name,auto mode) {
             const auto path=platform::PathFromUtf8(name);SetPath(path);
+            bool allowed=true; // guard가 없으면 기존 CRT 호출을 그대로 실행한다.
+            if(guard){const SavedStateErrorScope preserve;allowed=guard(path);} // 정책의 파일/진단 효과는 Native TLS 오류 상태를 덮지 않는다.
+            if(!allowed)throw SavedStateGuardCancelled{}; // 실제 FILE 생성/절삭 전에만 이 전용 취소가 발생한다.
             const auto file=devices.open(path,mode);
             if (observing && file) report.opened=true;
             return reinterpret_cast<std::uintptr_t>(file);
@@ -138,6 +146,10 @@ struct SavedStateWriterFile {
 void ObserveSavedStateWrite(const o::SavedStateWriteHooks& hooks,const std::function<void()>& body) {
     if (hooks.observationBegin) IgnoreObservationFailure(hooks.observationBegin);
     try { body(); }
+    catch (const SavedStateGuardCancelled&) {
+        if (hooks.observationEnd) IgnoreObservationFailure([&] { hooks.observationEnd(false); });
+        return; // 이전 Native 파일과 열기 뒤 복원 전역을 보존하며 성공으로 관측하지 않는다.
+    }
     catch (...) {
         if (hooks.observationEnd) IgnoreObservationFailure([&] { hooks.observationEnd(false); });
         throw;
@@ -145,10 +157,10 @@ void ObserveSavedStateWrite(const o::SavedStateWriteHooks& hooks,const std::func
     if (hooks.observationEnd) IgnoreObservationFailure([&] { hooks.observationEnd(true); });
 }
 // 경로 고리와 VFS 정책은 실제 open 위치에서 수행하고 이름/FILE을 미리 캐시하지 않는다.
-o::SavedStateWriteHooks MakeSavedStateFileWriteHooks(Client& client,SavedStateWriteObserver observer,SavedStateWriteIoHooks io) {
+o::SavedStateWriteHooks MakeSavedStateFileWriteHooks(Client& client,SavedStateWriteObserver observer,SavedStateWriteIoHooks io,SavedStateWriteGuard guard) {
     const bool observed=static_cast<bool>(observer);
     const auto path=observed ? client.UserSavedStateFile():std::filesystem::path{}; // 사용자 경로가 없으면 원래 open까지 경로 고리를 소비하지 않는다.
-    const auto file=std::make_shared<SavedStateWriterFile>(std::move(observer),std::move(io),path);o::SavedStateWriteHooks hooks;
+    const auto file=std::make_shared<SavedStateWriterFile>(std::move(observer),std::move(io),path,std::move(guard));o::SavedStateWriteHooks hooks;
     if (observed) { hooks.observationBegin=[file] { file->Begin(); };hooks.observationEnd=[file](bool normal) { file->End(normal); }; }
     hooks.currentFort=[&client] { return std::span<const std::uint8_t>(client.FortGlobals()->CurrentBytes()); };
     hooks.open=[&client,file](auto mode,auto create) {

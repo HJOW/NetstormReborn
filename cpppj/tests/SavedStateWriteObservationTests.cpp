@@ -70,8 +70,8 @@ struct ObservationFixture {
             {[] { return 0x11223344U; },[] { return 7U; },[] { return 99U; }},loginEnd};
     }
     // 실제 파일 factory에 SP/시각의 명시 고정 입력만 추가한다.
-    o::SavedStateWriteHooks Hooks(client::SavedStateWriteObserver observer={},client::SavedStateWriteIoHooks io={}) {
-        auto hooks=client::MakeSavedStateFileWriteHooks(*instance,std::move(observer),std::move(io));hooks.diagnose=[] {};hooks.wallSeconds=[] { return 123456.0; };hooks.localSp=[] { return 1234.75F; };return hooks;
+    o::SavedStateWriteHooks Hooks(client::SavedStateWriteObserver observer={},client::SavedStateWriteIoHooks io={},client::SavedStateWriteGuard guard={}) {
+        auto hooks=client::MakeSavedStateFileWriteHooks(*instance,std::move(observer),std::move(io),std::move(guard));hooks.diagnose=[] {};hooks.wallSeconds=[] { return 123456.0; };hooks.localSp=[] { return 1234.75F; };return hooks;
     }
     // 실제 Session과 같은 helper 안에서 원문 writer를 호출한다.
     void Run(const o::SavedStateWriteHooks& hooks) { client::ObserveSavedStateWrite(hooks,[&] { o::WriteSavedState(Globals(),hooks); }); }
@@ -180,4 +180,32 @@ TEST_CASE(SavedStateWriteObservation_ReentrantBeginCannotPublishInnerImageAsOute
     CHECK(end.writeCalls==130 && end.requestedBytes==1952 && end.image.size()==1952 && ObservationImage(fixture.user.SavedStateFile()).size()==976);
     reports.clear();fixture.Run(hooks); // 다음 독립 시도는 지난 중첩 상태를 재사용하지 않고 다시 정상 관찰한다.
     CHECK(reports.size()==2 && reports.front().attempt==2 && reports.back().success && reports.back().writeCalls==65 && reports.back().image==ObservationImage(fixture.user.SavedStateFile()));
+}
+
+// guard 거절은 기존 실제 파일을 절삭하지 않고 복원 전역을 작성하기 전에 취소한다.
+TEST_CASE(SavedStateWriteGuard_DenialPreservesExistingNativeFileAndGlobals){
+    ObservationFixture fixture;fixture.Run(fixture.Hooks());const auto original=ObservationImage(fixture.user.SavedStateFile());fixture.restoreOwner=99;fixture.restoreSubscriber=88;fixture.previous.fill(0x55);const auto previous=fixture.previous;
+    std::vector<client::SavedStateWriteObservation> reports;std::size_t guards=0,opens=0;client::SavedStateWriteIoHooks io;io.open=[&](const auto& path,auto)->FILE*{++opens;return ::_wfopen(path.c_str(),L"wb");}; // 호출 여부만으로 실제 열기 전 취소를 구별한다.
+    auto hooks=fixture.Hooks([&](const auto& value){reports.push_back(value);},std::move(io),[&](const auto& path){++guards;CHECK(path==fixture.user.SavedStateFile());errno=ERANGE;::SetLastError(123);return false;});fixture.Run(hooks);
+    CHECK(guards==1&&opens==0&&fixture.restoreOwner==99&&fixture.restoreSubscriber==88&&fixture.previous==previous&&ObservationImage(fixture.user.SavedStateFile())==original);CHECK(reports.size()==2);
+    if(reports.size()==2)CHECK(reports.back().finished&&!reports.back().normalReturn&&!reports.back().opened&&!reports.back().closed&&!reports.back().success&&reports.back().requestedBytes==0);
+}
+
+// 관측자가 없어도 guard는 적용되며 다음 허용 시도는 기존 Native976B를 정상 작성한다.
+TEST_CASE(SavedStateWriteGuard_NoObserverDenialThenPermitKeepsOriginalIo){
+    ObservationFixture fixture;std::size_t guards=0,errors=0;client::SavedStateWriteIoHooks io;io.error=[&](auto file){++errors;return std::ferror(file);};
+    auto hooks=fixture.Hooks({},std::move(io),[&](const auto&){return ++guards>1;});fixture.Run(hooks);CHECK(!std::filesystem::exists(fixture.user.SavedStateFile())&&fixture.restoreOwner==0&&errors==0);
+    fixture.Run(hooks);CHECK(guards==2&&errors==0&&fixture.restoreOwner==2&&ObservationImage(fixture.user.SavedStateFile()).size()==976);
+}
+
+// 일반 guard 예외를 전용 거절로 삼키지 않고 원래 타입/부분 관측과 TLS를 보존한다.
+TEST_CASE(SavedStateWriteGuard_OtherExceptionsAreNotCancellation){
+    ObservationFixture fixture;std::vector<client::SavedStateWriteObservation> reports;int guardError=0;DWORD guardLastError=0;auto hooks=fixture.Hooks([&](const auto& value){reports.push_back(value);},{},[&](const auto&)->bool{guardError=errno;guardLastError=::GetLastError();errno=ERANGE;::SetLastError(123);throw ObservationNativeStop{};}); // Native 경로 처리 뒤 정책 진입 시점의 오류를 기준으로 삼는다.
+    errno=EDOM;::SetLastError(777);bool caught=false;try{fixture.Run(hooks);}catch(const ObservationNativeStop&){caught=true;}
+    CHECK(caught&&errno==guardError&&::GetLastError()==guardLastError&&fixture.restoreOwner==0&&!std::filesystem::exists(fixture.user.SavedStateFile())&&reports.size()==2);if(reports.size()==2)CHECK(!reports.back().normalReturn&&!reports.back().opened&&!reports.back().success);
+}
+
+// post/미known의 원문 조기 반환은 명시 정책도 호출하지 않아 이전 저장 세대를 건드리지 않는다.
+TEST_CASE(SavedStateWriteGuard_NativeEarlyReturnsDoNotInvokePolicy){
+    ObservationFixture fixture;std::size_t calls=0;auto hooks=fixture.Hooks({}, {},[&](const auto&){++calls;return false;});fixture.missionPost=true;fixture.Run(hooks);fixture.missionPost=false;fixture.known=false;fixture.Run(hooks);CHECK(calls==0&&!std::filesystem::exists(fixture.user.SavedStateFile()));
 }

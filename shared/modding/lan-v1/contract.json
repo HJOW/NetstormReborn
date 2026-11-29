@@ -1,7 +1,7 @@
 {
   "extension": "netstorm-mod-lan",
   "version": 1,
-  "status": "capsule-codec-ready-native-association-recovery-final-gates-pending",
+  "status": "capsule-codec-and-pre-open-guard-ready-native-association-recovery-pending",
   "apiVersion": "0.1.0",
   "mathProfile": "stdlib-fdlibm-js-v0",
   "execution": "peer-local-input-v1",
@@ -113,6 +113,7 @@
       "packages": "LP exact WB normalized UTF-8 in config ASCII ID order; validate AST/normalization again using current EXE assets",
       "trustedJsStored": false,
       "nativeAssociationImplemented": false
-    }
+    },
+    "preOpenGuard": "explicit false cancels before CRT open/truncate; advisory observer errors alone do not guard Native writes; other exceptions keep their original type"
   }
 }

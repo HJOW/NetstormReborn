@@ -1,0 +1,18 @@
+{
+  "unit": 1418,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "8e32e7560ad382427a6662ad3bf62b1836bf9a38c02788f617b483a52e6081dd",
+  "focused": {
+    "foundation": 18,
+    "capsule": 8
+  },
+  "newGuardCases": 4,
+  "firstBuildAndTestsPassed": true,
+  "nativeSourceBoundary": "004b54e0 Netstorm.c:144270-144295; RawSavedStateWrite.cpp:30",
+  "guardConnectedToCapsuleStore": false,
+  "actualGameRuns": 0,
+  "protectedFiles": 3232,
+  "protectedChanged": []
+}

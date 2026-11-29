@@ -27,6 +27,8 @@ struct SavedStateWriteObservation {
 };
 // 동기 관찰자가 보존하려면 값 사본을 만들어야 한다. 호출 예외는 Native 저장/예외에 전파하지 않는다.
 using SavedStateWriteObserver = std::function<void(const SavedStateWriteObservation&)>;
+// 실제 CRT open/truncate 바로 전에만 호출한다. false는 본문을 취소하며 관측 예외와 별개의 명시 정책이다.
+using SavedStateWriteGuard = std::function<bool(const std::filesystem::path&)>;
 // 집중 검사에서만 명시 주입하는 CRT 경계다. 빈 장치는 같은 실제 CRT 기본값을 사용한다.
 struct SavedStateWriteIoHooks {
     std::function<FILE*(const std::filesystem::path&, std::string_view)> open; // Unicode CRT 파일 열기의 실제 경로/모드다.
@@ -34,8 +36,8 @@ struct SavedStateWriteIoHooks {
     std::function<int(FILE*)> error; // 살아 있는 FILE의 실제 ferror이며 파일 위치를 바꾸지 않는다.
     std::function<int(FILE*)> close; // fclose를 한 번 수행하고 실제 반환값을 제공한다.
 };
-// 실제 Session과 집중 검사가 같은 시작/완료 경계를 쓴다. body의 예외를 관찰 예외로 대체하지 않는다.
+// 실제 Session과 집중 검사가 같은 경계를 쓴다. 전용 guard 취소만 반납하고 다른 body 예외는 보존한다.
 void ObserveSavedStateWrite(const o::SavedStateWriteHooks& hooks, const std::function<void()>& body);
 // SP 진단/현재 잔액은 Session이 추가한다. 관찰자가 없으면 파일 사본/ferror 관찰도 생략한다.
-o::SavedStateWriteHooks MakeSavedStateFileWriteHooks(Client& client, SavedStateWriteObserver observer = {}, SavedStateWriteIoHooks io = {});
+o::SavedStateWriteHooks MakeSavedStateFileWriteHooks(Client& client, SavedStateWriteObserver observer = {}, SavedStateWriteIoHooks io = {}, SavedStateWriteGuard guard = {}); // guard 거절은 ObserveSavedStateWrite에서만 정상 취소로 소비한다.
 }
