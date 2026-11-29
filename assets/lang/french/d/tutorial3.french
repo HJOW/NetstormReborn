@@ -42,7 +42,7 @@ Vous aurez besoin de plus de puissance de tempête cette fois. Construisez un po
 <p>
 <I>Le tutoriel continuera lorsqu'un de vos Golems sera revenu au Temple avec son premier Cristal Tempête.</I>
 $Button=RETOUR,Tell,A.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [B.]
@@ -65,7 +65,7 @@ Indice : ne vous inquiétez pas de construire des ponts fissurés pour le momen
 <I>Le tutoriel continuera lorsque vous serez connecté à l'autre île.</I>
 
 $Button=RETOUR,Tell,B.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [C.]
 <h2>Construire des lanceurs de disques solaires</h2>
@@ -73,7 +73,7 @@ Parfait ! Maintenant que vous êtes connecté à l’île ennemie, vous pouvez c
 <p>
 <I><c>Clic droit</c> sur l'Atelier Soleil comme vous l'avez fait auparavant et choisissez <c>Mettre les connaissances en production</c>. Sélectionnez ensuite
 <c>Lanceur de disques solaires</c>.</I>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [D.]
 <h2>Générateurs, partie 1</h2>
@@ -96,7 +96,7 @@ Chaque générateur produit une unité de sa saveur d'énergie dans un cercle au
            <!"rainBattery.0">                              <!"windBattery.0">                                <!"thunderBattery.0"><br>
    "Générateur de pluie" "Générateur de vent" "Générateur de tonnerre"
 $Button=RETOUR,Tell,D.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [E.]
 <h2>Extension de l'énergie, partie 1</h2>
@@ -116,7 +116,7 @@ N'oubliez pas : vous ne pouvez construire des armes qu'aux extrémités des pon
 Astuce : vous devrez peut-être construire davantage de ponts à partir de ceux que vous possédez déjà afin d'amener les générateurs là où vous en avez besoin.
 
 $Button=RETOUR,Tell,E.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [F.]
 <h2>Neutraliser le prêtre ennemi</h2>
@@ -126,7 +126,7 @@ Lorsque le prêtre ennemi est à portée de vos lanceurs de disques solaires, il
 <p>
 <I>Le didacticiel continuera lorsque le prêtre sera frappé d'incapacité à cause des dégâts que vous lui infligez.</I>
 
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [G.]
 <h2>Capturer le prêtre ennemi</h2>

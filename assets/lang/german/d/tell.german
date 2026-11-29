@@ -132,7 +132,7 @@ Es ist unklug, zum jetzigen Zeitpunkt wichtige Gebäude zu retten. Die Bergung l
 <p>
 Es ist normalerweise der letzte Ausweg, der während Schlachten eingesetzt wird.
 <p>
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 
@@ -143,7 +143,7 @@ $Button=Okay,DoNothing,0
 {Text}~5{FragIcon}{FragName}{Accent}: {CText}{param.4}<br>
 {Text}{ShardIcon}{ShardName}{Accent}: {CText}{param.3}<a herf="cmd:Tell,CraftWarning({param.1},{param.2},{param.3},{param.4})"> {Accent}({Link}Bastelstein{Accent})</a>{Text}~5<br>
 {Text}{StoneIcon}{StoneName}{Accent}: {CText}{param.2}<br>
-$Button=Ok,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [CraftWarning]
@@ -156,7 +156,7 @@ Handwerk erfordert {ShardtoStone} {ShardName} und du hast nur {param.3} {ShardNa
 Das kannst du basteln!
 </?>
 $Button=Zurück,Tell,PlayerInfo({param.1},{param.2},{param.3},{param.4})
-$Button=Ok,DoNothing,0
+$Button=OK,DoNothing,0
 
 [PROFILE SYSTEM STARTS HERE]
 
@@ -228,7 +228,7 @@ $Button=Aktivieren,Tell,SetProfile({param.1})
 <h2>{H2}Profile</h2>
 <p>{Text}
 Ihr Profil wurde eingerichtet!
-$Button= Okay,DoNothing,0
+$Button= OK,DoNothing,0
 
 
 [SETSIZE]
@@ -284,7 +284,7 @@ $Input=Öffentliche MCast-Nachricht,1,McastReturn
 <h2>{H2}Zone eingeschränkt</h2>
 <p>{Text}
 Die Zone, die Sie betreten möchten, hat derzeit einen eingeschränkten Status und Sie haben derzeit keine Berechtigung zum Betreten dieser Zone.<br>
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 [***********************************************************]
 [UserNotUpdated]
 <h2>{H2}Nicht validiert</h2>
@@ -292,7 +292,7 @@ $Button=Okay,DoNothing,0
 Ihr Exemplar von Netstorm kann nicht als aktuell validiert werden, da Sie den automatischen Updater nicht ausgeführt haben oder der automatische Updater Ihre Version nicht mit den aktuellen Standards validieren konnte.
 <p>
 Sie dürfen nicht im Mehrspielermodus spielen, Sie können jedoch Einzelspieler oder LAN spielen.
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 [***********************************************************]
 [WELCOME]
 <background="nsisles">
@@ -302,7 +302,7 @@ Sie sind dabei, die Welt von Nimbus zu betreten – ein Reich aus Inselfestungen
 <p>
 Ihre Mission ist es, feindliche Hohepriester zu fangen und sie den Furien zu opfern, um Wissen und Macht zu erlangen.
 
-$Button=Okay,Tell,Welcome2
+$Button=OK,Tell,Welcome2
 
 
 [***********************************************************]
@@ -327,7 +327,7 @@ Version {version}
 <p>
 (c) 1997 Titanic Entertainment, Inc. und Activision Inc.<br>
 {gamemaster}.{gameminor} Patch von Ticonderoga Entertainment.<br>
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [NotImplemented]
@@ -336,7 +336,7 @@ $Button=Okay,DoNothing,0
 Leider ist diese Funktion noch nicht implementiert oder wurde aufgrund von Instabilität für die Demo vorübergehend deaktiviert.
 <br>
 Wenn Sie diese Meldung fälschlicherweise erhalten, lautet Ihre Versionsnummer {version}.
-$Button=Okay,Tell,{global.priorTell}
+$Button=OK,Tell,{global.priorTell}
 
 
 [***********************************************************]
@@ -346,7 +346,7 @@ $Button=Okay,Tell,{global.priorTell}
 Für das angegebene Konto wurden keine Informationen gefunden.
 <p>
 
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -416,7 +416,7 @@ Sie können erkennen, wie viel Sturmkraft Sie benötigen, indem Sie sich die Zah
 {Text}
 Auf diesem Computer existiert bereits eine Festung mit diesem Namen. Bitte wählen Sie einen eindeutigen Namen für Ihre Festung.
 <p>
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 
@@ -466,7 +466,7 @@ Sie versuchen, eine Verbindung zu einem Challenge-Server herzustellen, der über
 Wenn Sie Ihre Version aktualisieren müssen, finden Sie die Updates unter:<br>
 <a href="http://{UPDATEURL}">{Link}{UPDATEURL}</a>{Text}
 <p>
-$Button=Okay,SaveGoMain,0
+$Button=OK,SaveGoMain,0
 
 
 [***********************************************************]
@@ -478,7 +478,7 @@ Sie versuchen, eine Verbindung zu einem Spieleserver herzustellen, der über ein
 Wenn Sie Ihre Version aktualisieren müssen, finden Sie die Updates unter:<br>
 <a href="http://{UPDATEURL}">{Text}{UPDATEURL}</a>{Text}
 <p>
-$Button=Okay,SaveGoMain,0
+$Button=OK,SaveGoMain,0
 
 
 [***********************************************************]
@@ -579,7 +579,7 @@ Dieser Screenshot wurde in die Datei geschrieben
 {CText}<b>{InstallDir}{GifOutSpec}</b>{Text}
 <p>
 $Button=Ansicht,URL,file:///{InstallDir}{GifOutSpec}
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1166,7 +1166,7 @@ Zaphod ZarQuon Zealot zen Zergo	<br>
 Zero_Signal Zipoff-Zodiak Zorik Zuhkov	
 $Timeout=20,Tell,Blank
 $Button=Zurück,Tell,Credits12
-$Button=Okay,Tell,Blank
+$Button=OK,Tell,Blank
 
 
 
@@ -1181,7 +1181,7 @@ Dein Altar ist verbraucht! Dein Opfer ist angenommen! Die Furien sind barmherzig
 Sie können dieses Gerät von nun an verwenden!
 
 $Timeout=15,DoNothing,0
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [AltarUpgrade]
@@ -1190,7 +1190,7 @@ $Button=Okay,DoNothing,0
 Dein Altar wurde durch das Opfer des Priesters deines Feindes geheiligt und gestärkt. In deinem nächsten Kampf kannst du es nutzen, um mächtigeres Wissen zu erlangen.
 
 $Timeout=15,DoNothing,0
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [MultiplayerPriestDead]
@@ -1203,7 +1203,7 @@ Das Blut deines Priesters wurde auf dem Altar vergossen {CText}{param.1}.{Text}
 
 <?{param.2}>
 $Timeout=15,DoNothing,0
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 </?>
 <?!{param.2}>
 $Timeout=15,DoNothing,0
@@ -1221,7 +1221,7 @@ $Button=Beobachten Sie weiter,DoNothing,0
 Der Hohepriester von {CText}{param.1}{Text} wurde auf dem Altar getötet {CText}{param.2}.{Text} Die Furien sind sehr zufrieden.
 
 $Timeout=15,DoNothing,0
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [AlreadyUpgrading]
@@ -1234,7 +1234,7 @@ Sie müssen warten, bis das aktuelle Upgrade abgeschlossen ist, bevor Sie ein an
 <h2>{H2}Clientverbindung getrennt</h2>
 {Text}
 {param.1} hat die Verbindung zum Spiel getrennt.
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1266,7 +1266,7 @@ Sie haben einen Vollbildmodus angefordert, aber DirectDraw scheint nicht install
 <p>
 Ausstieg NetStorm und installieren Sie DirectX, um im Vollbildmodus abzuspielen.
 
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1280,7 +1280,7 @@ $Button=Vorheriger Tipp,TellTip,1
 </?>
 $Button=Nächster Tipp,TellTip,2
 $Button=Keine Tipps mehr,Config,tellTips=0
-$Button=Okay,TellTip,3
+$Button=OK,TellTip,3
 
 
 [***********************************************************]
@@ -1299,7 +1299,7 @@ Rufen Sie uns unter 800-477-3650 an oder besuchen Sie den nächstgelegenen Händ
 Den neuesten Demo-Download finden Sie hier <a href="http://www.titanic.com/netstorm/demo.html">http://www.titanic.com/netstorm/demo.html</a>
 .
 
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 <?{param.1}>
 $OnExit=X,Tell,Blank
@@ -1320,7 +1320,7 @@ Klicken Sie im Spiel auf F1, um Hilfe und technischen Support zu erhalten.
 <p>
 Viel Spaß!
 
-$Button=Okay,Tell,{param.1}
+$Button=OK,Tell,{param.1}
 
 [***********************************************************]
 [TipList]
@@ -1380,7 +1380,7 @@ $Button=Nein,DoNothing,0
 <h2>{H2}Allianzantrag abgelehnt</h2> 
 {Text} 
 Sie haben das Limit von überschritten {param.1} Allianzanfrage mit {param.2}{param.3}{Text}. Bitte versuchen Sie es später noch einmal.
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [AllianceComplete]
@@ -1389,7 +1389,7 @@ $Button=Okay,DoNothing,0
 Du und {CText}{param.1}{Text} sind jetzt gegenseitige Verbündete. Sie können beide auf den Brücken des anderen aufbauen und Ihre Kampfeinheiten zielen nicht aufeinander.
 <p>
 Beachten Sie, dass Sie immer noch mit dem Brückennetzwerk Ihres Verbündeten verbunden sein müssen, um darauf aufbauen zu können!
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [AllianceBroken]
@@ -1416,7 +1416,7 @@ $Menu=*TECHNISCHELISTE*,DoNothing,{param.1}
 Du hast Sturmkraft für die Opferung des Priesters deines Feindes erhalten!
 
 $Timeout=15,DoNothing,0
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 
@@ -1475,7 +1475,7 @@ $Checked=Parallaxenwolken,Tell,ToggleParallax,{global.ddParallax},{global.ddFour
 $Checked=Reduzieren Sie das Reißen,Tell,ToggleFlipping,{global.ddFlipping},1
 
 $Button=Hilfe,Tell,DirectDrawSupport
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1559,7 +1559,7 @@ Wenn Direct Draw auf Ihrem Computer nicht funktioniert, wenden Sie sich an den H
 
 <a href="http://www.microsoft.com">http://www.microsoft.com</a>
 
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1618,7 +1618,7 @@ Der vorherige Kampfmeister dieser Schlacht ist gegangen, was Sie zum Kampfmeiste
 <p>
 Sie können versuchen, die Diagnose erneut auszuführen oder an einem anderen Kampf teilzunehmen.
 <p>
-$Button=Ok,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [QueryForceJoinChalBattle]
@@ -1641,7 +1641,7 @@ Zuverlässigkeitsbewertung: {CText}{p.reliability}%{Text}
 (was bedeutet, dass {p.handle} unterbricht die Verbindung oder bricht Spiele vorzeitig ab
 {CText}{p.unreliability}%{Text} der Zeit).
 
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1657,7 +1657,7 @@ Zuverlässigkeitsbewertung: {CText}{p.reliability}%{Text}
 (was bedeutet, dass {p.handle} unterbricht die Verbindung oder bricht Spiele vorzeitig ab
 {CText}{p.unreliability}%{Text} der Zeit).
 
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1678,7 +1678,7 @@ Klicken Sie <a href="multiQuickHelp">{Link}hier</a>{Text} um das zu sehen <a hre
 </?>
 Schlag {CText}F8{Text} Sie können sich diese Box jederzeit noch einmal ansehen.
 <p>
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 <?{param.1}>
 $Button=Zeigen Sie dies nicht noch einmal,Config,noShowChalIntro=1
 </?>
@@ -1691,7 +1691,7 @@ Dieser Server wird heruntergefahren oder zurückgesetzt. Solange es sich in dies
 <p>
 Versuchen Sie in ein paar Minuten erneut, eine Verbindung herzustellen, oder versuchen Sie es mit einem anderen Server.
 <p>
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [asksend]
@@ -1788,7 +1788,7 @@ Entweder nehmen Sie nicht an einer Schlacht teil oder Sie sind nicht der Kampfme
 <p>{Text}
 Sie haben Ihren Altar auf einer anderen Insel als Ihrem Zuhause gebaut. Sie können diesen Altar nicht verbessern, da er nach dem Kampf nicht zu Ihnen zurückkehrt. Sie können an diesem Altar immer noch Priester für Wissen oder Sturmkraft opfern.
 <p>
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 $Button=Zeigen Sie dies nicht noch einmal,Config,noShowWarnCantUpgrade=1
 
 [***********************************************************]
@@ -1825,7 +1825,7 @@ oder besuchen Sie Ihren örtlichen Softwarehändler.
 <p>
 Sie erhalten 5.000 ~[IfortGump.3] für dieses Opfer.
 <p>
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [MetaKeepAliveTimeout]
@@ -1834,7 +1834,7 @@ $Button=Okay,DoNothing,0
 Vom Server hat man schon zu lange nichts mehr gehört.<br>
 Versuchen Sie, die Verbindung wiederherzustellen. Wenn Sie keine Verbindung herstellen können, ist der Server möglicherweise ausgefallen oder es liegen Probleme im Netzwerk zwischen Ihnen und dem Server vor.
 <p>
-$Button=Okay,LeaveBattle,2
+$Button=OK,LeaveBattle,2
 
 [***********************************************************]
 [TooManyPirates]
@@ -1842,7 +1842,7 @@ $Button=Okay,LeaveBattle,2
 <p>{Text}
 Die Hälfte oder mehr der Spieler in einem Gefecht müssen über ihre Spiel-CD verfügen, um spielen zu können.
 <p>
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1851,10 +1851,10 @@ $Button=Okay,DoNothing,0
 {Text}
 Ihr Direktzeichnungsmodus wurde geändert. 
 <p>
-Wenn für Sie alles gut aussieht, wählen Sie aus {CText}Okay{Text} Jetzt soll dieser Modus beibehalten werden. Andernfalls kehren Sie in 15 Sekunden zu Ihrem alten Modus zurück.
+Wenn für Sie alles gut aussieht, wählen Sie aus {CText}OK{Text} Jetzt soll dieser Modus beibehalten werden. Andernfalls kehren Sie in 15 Sekunden zu Ihrem alten Modus zurück.
 
 $Timeout=15,ScreenModeAbsChange,{param.1}
-$Button=Okay,AcceptScreenModeChange,1
+$Button=OK,AcceptScreenModeChange,1
 $Button=Abbrechen,ScreenModeAbsChange,{param.1}
 
 [***********************************************************]
@@ -1865,7 +1865,7 @@ Der Kampf kann nicht neu gestartet werden, da alle verbleibenden Spieler (einsch
 <p>
 Wenn Sie glauben, dass Sie nicht durch eine Firewall geschützt sind, können Sie die Diagnose jederzeit erneut ausführen, indem Sie „Netstorm Diagnostik“ aus dem NetStorm Ordner im Windows-Startmenü.
 <p>
-$Button=Okay,LeaveBattle,1
+$Button=OK,LeaveBattle,1
 
 [***********************************************************]
 [AskLaunchRootServer]
@@ -1887,7 +1887,7 @@ $Button=Abbrechen,LaunchRootServer,2
 {Text}
 NetStorm Benötigt jetzt die CD. Bitte legen Sie es in ein beliebiges CD-ROM-Laufwerk Ihres Computers ein.
 <p>
-$Button=Okay,RecheckCD,0
+$Button=OK,RecheckCD,0
 $Button=Spiel beenden,QuitApp,99
 
 [***********************************************************]
@@ -1900,7 +1900,7 @@ Wenn Sie sich nicht hinter einer Firewall befinden oder haben <a href="http://ww
 <p>
 Wenn Sie sich jedoch hinter einer Firewall befinden oder nicht die richtigen Ports weitergeleitet haben, lassen Sie diese Option bitte aktiviert, da dadurch sichergestellt wird, dass nur diejenigen zum Battle Master werden, die Spiele hosten können.
 <p>
-$Button=Okay,ChalForceJoinBattle,{param.1}
+$Button=OK,ChalForceJoinBattle,{param.1}
 $Button=Zeigen Sie dies nicht noch einmal,ChalJoinBattleNoWarning,{param.1}
 
 [old junk]
@@ -1920,7 +1920,7 @@ Das IPX/SPX-Protokoll unter Windows weist je nach verwendeter Netzwerkkarte und 
 Bitte beachten Sie das auch NetStorm kann nicht unter einem IPX-Emulator wie Kali(tm) ausgeführt werden.  NetStorm bietet ein eigenes TCP/IP-Netzwerk, das das Spielen von Kali(tm) (und ähnlichen IPX-Emulatoren) überflüssig macht NetStorm.
 
 <p>
-$Button=Okay,Config,useIPAsLanProtocol=0
+$Button=OK,Config,useIPAsLanProtocol=0
 $Button=Abbrechen,DoNothing,0
 
 [***********************************************************]

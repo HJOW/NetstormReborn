@@ -43,7 +43,7 @@ Mettez la "Tour de pierre" en production dans l'atelier déjà construit sur vot
 <I>Le didacticiel reprendra lorsque la Tour de Pierre sera sous le feu.</I>
 
 $Button=RETOUR,Tell,A.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [B.]
@@ -55,7 +55,7 @@ Pendant ce temps, vous devez mettre "Sun Disc Thrower", "Sun Cannon" et "Wind Ge
 Il y a de la place au sud-ouest de votre temple pour un autre atelier.
 <p>
 <I>Le didacticiel continuera lorsque vous aurez mis en production "Sun Disc Thrower", "Sun Cannon" et "Wind Generator".</I>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [C.]
@@ -82,7 +82,7 @@ Lors de cette attaque, au fur et à mesure de votre progression sur l'île ennem
 Allez inspecter l'île ennemie maintenant et <c>clic gauche</c> sur la base Whirligig. <I>Le didacticiel continuera quelques secondes après avoir sélectionné la base Whirligig.</I>
 
 $Button=RETOUR,Tell,C.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [D.]
 <h2>Se défendre contre un canon, partie 1</h2>
@@ -105,7 +105,7 @@ Bridge n’est pas visé par les armes à feu. Cependant, il peut être détruit
 <I>Le didacticiel continuera lorsque vous aurez détruit le Thunder Cannon et la base Whirligig sur l'île ennemie. C'est difficile, bonne chance !</I>
 
 $Button=RETOUR,Tell,D.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [E.]
@@ -120,7 +120,7 @@ Ordonnez à un Golem de marcher jusqu'à l'obélisque. Recherchez que le curseur
 <p>
        <!"buried.*"><br>
  "Obélisque"
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [F.]
@@ -149,7 +149,7 @@ sur l'autel lorsque le curseur se transforme en couteau.
 <I>Le didacticiel continuera lorsque vous aurez sacrifié le prêtre ennemi.</I>
 
 $Button=RETOUR,Tell,F.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [G.]
 <h2>Mission accomplie</h2>

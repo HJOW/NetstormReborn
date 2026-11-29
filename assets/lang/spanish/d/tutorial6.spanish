@@ -60,7 +60,7 @@ Una cosa más: un Taller Solar no puede construir unidades alineadas. Para const
 Construye un taller de viento ahora con tu sacerdote. Habilitar la producción del "Generador Eólico" y del "Barco Aéreo".  <I>El tutorial continuará cuando hayas construido un Air Ship.</I>
 
 $Button=VOLVER,Tell,A2.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [B.]
@@ -85,7 +85,7 @@ Pon la ballesta en producción ahora. Primero tendrás que actualizar tu Taller 
 <p>
     <!"windArcher.*"><br>
 "Ballesta"
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [D.] 
 <h2>Ballestas, Parte 2</h2>
@@ -97,7 +97,7 @@ Cuando construyes una ballesta, puedes <c>haga clic derecho</c> para cambiar en 
 Coloca una ballesta ahora en tu isla para defenderte de cualquier ataque de los Whirligigs. Practica girarlo antes de dejarlo caer. La Ballesta requiere una Energía Eólica y una Energía Solar. tambien cuesta {global.crossbowCost} Storm Power, por lo que deberás asegurarte de que tu Air Ship siga recuperando Storm Crystals mientras luchas.
 <p>
 <I>El tutorial continuará cuando hayas construido una ballesta.</I>
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [E.]
 <h2>barricadas</h2>
@@ -113,7 +113,7 @@ No te preocupes por capturar al Sacerdote para esta batalla. ¡Buena suerte!
 <p>
           <!"sunFence.*"><br>
     "Barricada del Sol"
-$Button=bien,Tell,C1.
+$Button=OK,Tell,C1.
 
 
 [F.]

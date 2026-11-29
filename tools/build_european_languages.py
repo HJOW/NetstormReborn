@@ -165,6 +165,12 @@ def ui_translate(value, table, collect=None, markup=False):
     return translated_parts(parts, table, collect)
 
 
+def write_generated_source(path, content):
+    """동일한 생성 코드는 다시 쓰지 않아 번역 본문만 바꿀 때 불필요한 재컴파일을 막는다."""
+    if not path.exists() or path.read_text(encoding='utf-8') != content:
+        path.write_text(content, encoding='utf-8')
+
+
 def main():
     """조사 뒤에만 번역을 수집하고 UTF-8 공통 자산과 파일별 재사용 근거를 생성한다."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -279,7 +285,7 @@ def main():
                 englishFallbackKeys=[]), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     if args.write:
         # 웹과 CP는 같은 공통 번역 JSON에서 만들어지며 외부 글꼴 바이트는 포함하지 않는다.
-        (ROOT / 'webpj/www/assets/european-ui.js').write_text('// 공통 ui.json에서 생성한 11.01 표시 문구다. 수정 후 생성 도구를 다시 실행한다.\nexport const EUROPEAN_UI = Object.freeze(' + json.dumps(ui_results, ensure_ascii=False, indent=2) + ');\n', encoding='utf-8')
+        write_generated_source(ROOT / 'webpj/www/assets/european-ui.js', '// 공통 ui.json에서 생성한 11.01 표시 문구다. 수정 후 생성 도구를 다시 실행한다.\nexport const EUROPEAN_UI = Object.freeze(' + json.dumps(ui_results, ensure_ascii=False, indent=2) + ');\n')
         native = '// 공통 ui.json의 CP 제품 본문·스커미시 문구다. 글꼴은 외부 파일을 사용한다.\n'
         for language, ui in ui_results.items():
             # raw 문자열의 종료 표식은 고정 자료에 존재하지 않는지 확인한다.
@@ -289,11 +295,11 @@ def main():
             native += f'constexpr std::string_view k{language.title()}CreditsLabel=' + json.dumps(ui['creditsLabel'], ensure_ascii=False) + '; // 세 번째 Credits 행이다.\n'
             native += f'constexpr std::string_view k{language.title()}AboutPatch=' + json.dumps(ui['aboutPatch'], ensure_ascii=False) + '; // 버전 창 패치 줄이다.\n'
             native += f'constexpr std::string_view k{language.title()}SkirmishLabel=' + json.dumps(ui['skirmish']['title'], ensure_ascii=False) + '; // 스커미시 메뉴 이름이다.\n'
-        (ROOT / 'cpppj/src/client/EuropeanProductCatalog.inc').write_text(native, encoding='utf-8')
+        write_generated_source(ROOT / 'cpppj/src/client/EuropeanProductCatalog.inc', native)
         words = '// 공통 ui.json의 스커미시 문구이며 Words 필드 순서를 보존한다.\n'
         for language, ui in ui_results.items():
             words += f'constexpr Words k{language.title()}' + '{' + ','.join(json.dumps(value, ensure_ascii=False) for value in ui['skirmish'].values()) + '}; // ' + language + ' 표시 문구다.\n'
-        (ROOT / 'cpppj/src/client/EuropeanSkirmishCatalog.inc').write_text(words, encoding='utf-8')
+        write_generated_source(ROOT / 'cpppj/src/client/EuropeanSkirmishCatalog.inc', words)
 
 
 if __name__ == '__main__':

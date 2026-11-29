@@ -31,7 +31,7 @@ ai7name="Man o'Wars"
 <p>Capturez le prêtre par la technologie qui vous intéresse.
 
 $Button=Technologie disponible,ShowTechnology,55
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 </?>
 
 [ai1templedead]

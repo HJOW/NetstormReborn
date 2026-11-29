@@ -52,7 +52,7 @@ Une fois que vous l'avez placé dans une zone légale, votre prêtre se rendra a
 <I>Essayez-le maintenant !</I>  (Utilisez <c>F8</c> si vous avez besoin de revoir ces instructions.)
 
 $Button=RETOUR,Tell,A1.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [B.]
 <h2>Temple terminé</h2>
@@ -72,7 +72,7 @@ Le curseur deviendra un <c>Atelier Soleil</c>. Vous pouvez le poser n'importe o�
 <I>Essayez-le maintenant !</I>
 
 $Button=RETOUR,Tell,B.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [C.]
 <h2>Fabrication</h2>
@@ -82,7 +82,7 @@ Les ateliers peuvent fabriquer des armes. Vous commencez avec la connaissance d'
 <p>
 Pour commencer à produire le Sun Disc Thrower, <c>clic droit</c> sur le Sun Workshop et sélectionnez <c>Mettez les connaissances en production</c>. En haut du menu, vous verrez qu'il y a deux emplacements de production <!"mana.17"><!"mana.17">
 disponible.  <I>Remplissez un emplacement en sélectionnant "Sun Disc Thrower".</I>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [D.]
@@ -104,7 +104,7 @@ signifie que l'unité reçoit l'énergie nécessaire à sa construction. Une ic�
 <p>
 Notez où vous pourriez et ne pourriez pas construire le lanceur de disques solaires.
 $Button=RETOUR,Tell,D.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [E.]
 <h2>Affichages d'armes</h2>
@@ -112,7 +112,7 @@ Pendant que vous faisiez glisser le lanceur de disques solaires, vous avez proba
 sur une arme déjà construite dans le monde.
 <p>
 <I>Essayez cela maintenant, puis construisez un autre lanceur de disques solaires à proximité du premier. Essayez de maximiser la zone cible couverte par les deux lanceurs de disques solaires.</I>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [F.]
@@ -147,7 +147,7 @@ Vous ne pouvez construire des unités qu'au <i>se termine</i> de ponts, pas n'im
 <p>
 <I>Le didacticiel continuera lorsque vous aurez construit deux autres lanceurs de disques solaires.</I>
 $Button=RETOUR,Tell,F.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [H.]
 <h2>Énergie, partie 4</h2>
@@ -166,7 +166,7 @@ Essayez-le maintenant. <c>Clic droit</c> sur l'un des lanceurs de disques solair
 <I>Le didacticiel continuera lorsque vous aurez récupéré quelque chose.</I>
 
 $Button=RETOUR,Tell,H.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [I.]
 <h2>Mission accomplie !</h2>

@@ -26,7 +26,7 @@ copyright = "(C) 1997 Titanic Entertainment, Inc. and Activision Inc. {version}"
 // which needs translation is 'OK'.
 // User Interface
 //--------------------------------------------------------------------
-OkButton = "$Button=bien,DoNothing,0"
+OkButton = "$Button=OK,DoNothing,0"
 WindowName = "NetStorm Juego multijugador `"{local.1}`" propietario: {fort.mySubHandle|Not Registered}"
 BlankWindowName = "NetStorm Menú principal"
 MissionWindowName = "NetStorm Misión `"{local.1}`""

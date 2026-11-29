@@ -57,7 +57,7 @@ $Button=Jugar misión,DoNothing,0
 <p>
 ¡Que se sepa ahora que sólo tú gobiernas en Nimbus! ¡Deja que todo el mundo esté a la sombra de tu poder supremo! ¡Deja que los Señores Oscuros se te acerquen boca abajo para suplicar por sus vidas! ¡Deja que las Furias cumplan tus órdenes para siempre!
 <$Config,Done{mission.fileName}=1>
-$Button=bien,MissionAbort,1
+$Button=OK,MissionAbort,1
 
 
 [Failed]

@@ -1,0 +1,73 @@
+{
+  "zip": "extracted\\cpp-languages-1394-final\\NetstormReborn-11.01-cpppj.zip",
+  "entries": 1618,
+  "verified": 1611,
+  "generated": 4,
+  "runtime": 3,
+  "directories": 0,
+  "mismatches": [],
+  "unmapped": [],
+  "missingRequired": [],
+  "forbidden": [],
+  "fontSignaturesInExe": [],
+  "buildInfo": {
+    "Netstorm.exe": {
+      "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f",
+      "recordedInBuildInfo": true
+    },
+    "R.exe": {
+      "sha256": "b9b0c393ea7d9b60c01d957f6b58eb6fb38de8633b2b32f245ce8cc4e3ea36c0",
+      "recordedInBuildInfo": true
+    }
+  },
+  "extract": {
+    "files": 1618,
+    "expectedFiles": 1618,
+    "bytes": 247395888,
+    "expectedBytes": 247395888
+  },
+  "passed": true,
+  "unit": 1394,
+  "host": "HJOW-Athlon",
+  "sourceCommit": "bcc0afedf",
+  "dataRefinement": "일반 확인 버튼 OK/Ok 표기 교정",
+  "guiRuntime": {
+    "results": [
+      {
+        "language": "german",
+        "width": 1024,
+        "height": 768,
+        "exit": 0,
+        "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+      },
+      {
+        "language": "french",
+        "width": 1024,
+        "height": 768,
+        "exit": 0,
+        "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+      },
+      {
+        "language": "spanish",
+        "width": 1024,
+        "height": 768,
+        "exit": 0,
+        "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+      }
+    ],
+    "protectionUnchanged": true
+  },
+  "commands": [
+    {
+      "argument": "--help",
+      "exit": 0
+    },
+    {
+      "argument": "--quickjs-selftest",
+      "exit": 0
+    }
+  ],
+  "installedFilesUnchanged": 1618,
+  "zipBytes": 206838226,
+  "zipSha256": "fadf66402d805981b36a6415260a0afb80e37e51828e3d48d31b559493a3fc34"
+}

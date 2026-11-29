@@ -52,7 +52,7 @@ Una vez que lo hayas colocado en un área legal, tu sacerdote caminará hasta el
 <I>¡Pruébalo ahora!</I>  (Usar <c>F8</c> si necesita ver estas instrucciones nuevamente.)
 
 $Button=VOLVER,Tell,A1.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [B.]
 <h2>Templo completo</h2>
@@ -72,7 +72,7 @@ El cursor se convertirá en un <c>Taller de sol</c>. Puedes colocarlo en cualqui
 <I>¡Pruébalo ahora!</I>
 
 $Button=VOLVER,Tell,B.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [C.]
 <h2>Producción</h2>
@@ -82,7 +82,7 @@ Los talleres pueden construir armas. Comienzas con el conocimiento de una sola a
 <p>
 Para comenzar a producir el Lanzador de Disco Solar, <c>haga clic derecho</c> en el Sun Workshop y seleccione <c>Poner el conocimiento en producción</c>. En la parte superior del menú verás que hay dos espacios de producción. <!"mana.17"><!"mana.17">
 disponible.  <I>Llene un espacio seleccionando "Lanzador de disco solar".</I>
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [D.]
@@ -104,7 +104,7 @@ significa que la unidad está recibiendo la energía necesaria para construirla.
 <p>
 Toma nota de dónde podrías y dónde no podrías construir el Lanzador de Disco Solar.
 $Button=VOLVER,Tell,D.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [E.]
 <h2>Exhibiciones de armas</h2>
@@ -112,7 +112,7 @@ Mientras arrastrabas el Lanzador de Disco Solar probablemente notaste que había
 sobre un arma que ya está construida en el mundo.
 <p>
 <I>Inténtalo ahora y luego construye otro lanzador de disco solar cerca del primero. Intente maximizar el área objetivo cubierta por los dos lanzadores de disco solar.</I>
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [F.]
@@ -147,7 +147,7 @@ Sólo puedes construir unidades en el <i>termina</i> de puentes, ¡no sólo en c
 <p>
 <I>El tutorial continuará cuando hayas construido dos lanzadores de disco solares más.</I>
 $Button=VOLVER,Tell,F.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [H.]
 <h2>Energía, Parte 4</h2>
@@ -166,7 +166,7 @@ Pruébalo ahora. <c>Haga clic derecho</c> en uno de los lanzadores de disco sola
 <I>El tutorial continuará cuando hayas recuperado algo.</I>
 
 $Button=VOLVER,Tell,H.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [I.]
 <h2>¡Misión Cumplida!</h2>

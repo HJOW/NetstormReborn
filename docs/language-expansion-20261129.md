@@ -20,7 +20,7 @@
 
 ## 공통 자료와 cpppj 제품 연결(1393)
 
-`assets/lang/{german,french,spanish}/`에 언어별 공식43본문·UI579키·11.01 UI·문장 캐시·출처 목록을 만들었다. 독일어는10.78의391개 동일 구조 구간과 UI492키를 우선 재사용했다. CD 자료와10.78 자료의 파일별 해시는 조사 JSON에 있으며, 재사용 구간/원천·새 번역/용어 교정 키 목록은 각 `provenance.json`에 있다. 프랑스어·스페인어의 시험 자료는 사용하지 않았다.
+`assets/lang/{german,french,spanish}/`에 언어별 공식43본문·UI579키·11.01 UI·문장 캐시·출처 목록을 만들었다. 독일어는10.78의391개 동일 구조 구간과 UI492키를 우선 재사용했다(1394의 OK 교정 뒤491키). CD 자료와10.78 자료의 파일별 해시는 조사 JSON에 있으며, 재사용 구간/원천·새 번역/용어 교정 키 목록은 각 `provenance.json`에 있다. 프랑스어·스페인어의 시험 자료는 사용하지 않았다.
 
 새 번역은 현행 영어의 표시 문장만 Google Translate로 처리하고 주요 메뉴·난이도·출력 모드 용어를 `european-overrides.json`에서 교정했다. `--translate` 개발 도구만 이 서비스에 접속하며 게임 실행에는 번역 서비스나 새 외부 접속을 추가하지 않았다. 사람의 문장 교정 완료를 뜻하지 않는다. 실행 명령·AI/기술/SP 초기값·진행 조건·치환자·그림·링크·서식 코드는 보호 원문과 독립 대조했다. 원본/CD 파일은 수정하지 않았다.
 
@@ -53,3 +53,14 @@ npm --prefix webpj run prepare-assets
 Release `NetstormCpp`·`NetstormRoot`와 관련 검사 빌드 종료0. 언어81/81·다른 관련483/483 사례가 통과했다. 새3언어×4:3/16:9/16:10의 메뉴·언어 선택·캠페인·Credits/About·Reset All·F1 도움말9회와 저장본 재실행3회가 모두 종료0이다. 마지막 바이너리 SHA-256은 `1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f`다. 원본/CD·fixture·AGENTS의 2809파일 이름/내용 해시는 불변이다. [기계 판독 결과](../cpppj/language-expansion-1393-20261129.json).
 
 [독일어6선택](screens/language-expansion-20261129/cpp-german-languages.png) · [프랑스어패치](screens/language-expansion-20261129/cpp-french-patch.png) · [스페인어도움말](screens/language-expansion-20261129/cpp-spanish-help.png). 원시는 Git 제외 `extracted/language-expansion/`와 `extracted/language-*.log`에 있다. 시작 인자는 저장된 선택으로 간주하지 않도록 실제 메뉴 선택으로 저장 검사를 고쳤으며 첫 실행기의 루프 라벨 재사용 오류도 교정했다. 제품의 저장 규칙이나 원문 fixture를 바꾸지 않았다.
+
+## 배포1394 최종 결과
+
+신규3언어의 일반 확인 단추 `OK`/`Ok`는 문맥 없는 형용사 번역 대신 표준 `OK`로 교정했다.129본문/579키 구조·출처 감사, 웹 관련41/41과 실제 F1 도움말3언어/세 화면비를 다시 통과했다. 독일어 도움말의 비활성 개발 메모 `[[ DO NOT TRANSLATE YET ]]`만 기존 영어 원문을 유지한다. 활성 도움말의 영어 대체를 번역 완료로 세지 않는다.
+
+- 최종 ZIP: `extracted/cpp-languages-1394-final/NetstormReborn-11.01-cpppj.zip`, 206838226바이트·SHA-256 `fadf66402d805981b36a6415260a0afb80e37e51828e3d48d31b559493a3fc34`. 제품 EXE는1393 최종 빌드와 같은 `1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f`다.
+- 정적1618항목 전수·CRC·원천SHA·필수129본문/3표/UI/출처·외부글꼴/허가·BUILD_INFO·금지 상태 파일·실행파일 내 글꼴 부재 검사를 통과했다. 한글 경로 압축 해제1618파일/247396564바이트가 일치한다.
+- 압축 해제본의 새3언어 실제 메뉴/F1·선택/저장3회와 같은 사용자 루트 재실행3회가 모두 종료0이다. `--help`·`--quickjs-selftest`도 각각 종료0이다. 실행 뒤 설치 폴더의1618파일/이름/내용은 ZIP과 같고 상태 파일은 분리 사용자 루트에만 생겼다. 보호 원본/CD·fixture·AGENTS는 불변이다.
+- [배포 결과 JSON](../cpppj/language-package-1394-20261129.json) · [최종 스페인어 F1](screens/language-expansion-20261129/cpp-package-spanish-help.png). 처음 만든 `extracted/cpp-languages-1394/` ZIP은 OK 교정 전이므로 최종 배포로 사용하지 않는다.
+
+CP-LANG-1~5의 AI 구현/제품·배포 검증 범위를 완료했다. 원본 전체 플레이/모국어 문장/물리 환경 검증은 기존 사용자 확인으로 남긴다. 마지막 디컴파일 PC는 HJOW-Athlon이며 재디컴파일은 하지 않았다.

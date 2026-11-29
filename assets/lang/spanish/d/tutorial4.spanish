@@ -36,7 +36,7 @@ Comience como lo hizo antes recolectando Storm Power con Golems. Ya hay un Templ
 <I>El tutorial continuará cuando tenga ambos en producción.</I>
 
 $Button=VOLVER,Tell,A.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [B.]
 <h2>Lanzador de disco solar contra cañón solar, parte 1</h2>
@@ -60,7 +60,7 @@ Pista: puedes <c>clic izquierdo</c> en Cañones y Lanzadores de Discos para ver 
 <I>El tutorial continuará cuando hayas destruido los cañones.</I>
 
 $Button=VOLVER,Tell,B.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [C.]
 <h2>Talleres de mejora, parte 1</h2>
@@ -77,7 +77,7 @@ Deberías agregar <c>Cañón solar</c> a la producción de tu Taller ahora. Sin 
 <p>
 <I>El tutorial continuará cuando hayas puesto en producción Sun Cannons en tu taller recién actualizado.</I>
 $Button=VOLVER,Tell,C.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [D.]
 <h2>Cañones solares versus lanzadores de discos solares</h2>
@@ -116,7 +116,7 @@ en el Golem y elige "Soltar".
 <I>El tutorial continuará cuando hayas capturado al Sacerdote enemigo con un Golem.</I>
 
 $Button=VOLVER,Tell,E.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [F.]

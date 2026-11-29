@@ -60,7 +60,7 @@ Encore une chose : un atelier Sun ne peut pas construire d'unités alignées. Af
 Construisez maintenant un atelier de vent avec votre prêtre. Permettre la production du « Générateur éolien » et du « Navire aérien ».  <I>Le didacticiel continuera lorsque vous aurez construit un Air Ship.</I>
 
 $Button=RETOUR,Tell,A2.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [B.]
@@ -85,7 +85,7 @@ Mettez l’arbalète en production maintenant. Vous devrez d'abord mettre à niv
 <p>
     <!"windArcher.*"><br>
 "Arbalète"
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [D.] 
 <h2>Arbalètes, partie 2</h2>
@@ -97,7 +97,7 @@ Lorsque vous construisez une arbalète, vous pouvez <c>clic droit</c> pour chang
 Posez maintenant une arbalète sur votre île pour vous défendre contre toute attaque des Whirligigs. Entraînez-vous à le faire pivoter avant de le laisser tomber. L'arbalète nécessite une énergie éolienne et une énergie solaire. Cela coûte aussi {global.crossbowCost} Storm Power, vous devrez donc vous assurer que votre Air Ship continue de récupérer des cristaux de tempête pendant que vous combattez.
 <p>
 <I>Le didacticiel continuera lorsque vous aurez construit une arbalète.</I>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [E.]
 <h2>Barricades</h2>
@@ -113,7 +113,7 @@ Ne vous inquiétez pas de capturer le prêtre pour cette bataille. Bonne chance!
 <p>
           <!"sunFence.*"><br>
     "Barricade solaire"
-$Button=D'accord,Tell,C1.
+$Button=OK,Tell,C1.
 
 
 [F.]

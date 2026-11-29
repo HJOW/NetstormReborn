@@ -5,7 +5,7 @@
   "files": [
     {
       "file": "bc1menu76.german",
-      "sha256": "ef267f2f8c45b86d783734198b222f879ec7470d8ce705d6c13dee686829540d",
+      "sha256": "424e0330c461f305a41a4ed2406a978385248c1d96bd07d741d94f489e21684b",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/bc1menu76.english"
@@ -1178,7 +1178,7 @@
     },
     {
       "file": "tell.german",
-      "sha256": "f186c73e5a493aa226930f5a95dbc12ea1205213d56c89f64dab994294527f91",
+      "sha256": "b3db788e1ead50539ccf16385fd4e97a5e95158d8a7ebe1e22f194f187f69761",
       "originalReusedBlocks": 111,
       "reusedSections": [
         {
@@ -2168,7 +2168,7 @@
     },
     {
       "file": "tutorial2.german",
-      "sha256": "32c1d19360d4120bcae2825db1a9c6a32ffeb1e1aae85f4c963e8c32a22c50b3",
+      "sha256": "2968ef05bdcfc5646ba4ad7ace1490950c6c692ae9bfcfa10dffd41ec648d732",
       "originalReusedBlocks": 16,
       "reusedSections": [
         {
@@ -2272,7 +2272,7 @@
     },
     {
       "file": "tutorial3.german",
-      "sha256": "e2f0a6690e7b3e62d136a50c70d143c33e461e0d729bbe393a937db290ae9b5f",
+      "sha256": "a15248f79ca95de2e2dba2b8444859060bb032bbc1266d9f5556cc59b5edbad4",
       "originalReusedBlocks": 14,
       "reusedSections": [
         {
@@ -2955,7 +2955,6 @@
     "%s to Build: <c>n/a</c>",
     "%s to Build: <c>None</c>",
     "Sacrifice",
-    "OK",
     "No help information available",
     "Type",
     "Chat Window",
@@ -3180,6 +3179,7 @@
     "Campaign",
     "Help",
     "Credits",
+    "OK",
     "Back",
     "Language",
     "Difficulty",

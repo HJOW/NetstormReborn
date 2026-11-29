@@ -135,7 +135,7 @@ Il n’est pas judicieux de sauver des bâtiments importants à l’heure actuel
 <p>
 Il s'agit généralement d'une option de dernier recours utilisée lors des batailles.
 <p>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 
@@ -146,7 +146,7 @@ $Button=D'accord,DoNothing,0
 {Text}~5{FragIcon}{FragName}{Accent}: {CText}{param.4}<br>
 {Text}{ShardIcon}{ShardName}{Accent}: {CText}{param.3}<a herf="cmd:Tell,CraftWarning({param.1},{param.2},{param.3},{param.4})"> {Accent}({Link}Pierre artisanale{Accent})</a>{Text}~5<br>
 {Text}{StoneIcon}{StoneName}{Accent}: {CText}{param.2}<br>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [CraftWarning]
@@ -159,7 +159,7 @@ L'artisanat nécessite {ShardtoStone} {ShardName} et tu n'as que {param.3} {Shar
 vous pouvez fabriquer ça !
 </?>
 $Button=Retour,Tell,PlayerInfo({param.1},{param.2},{param.3},{param.4})
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [PROFILE SYSTEM STARTS HERE]
 
@@ -231,7 +231,7 @@ $Button=Activer,Tell,SetProfile({param.1})
 <h2>{H2}Profils</h2>
 <p>{Text}
 Votre profil a été défini !
-$Button= D'accord,DoNothing,0
+$Button= OK,DoNothing,0
 
 
 [SETSIZE]
@@ -287,7 +287,7 @@ $Input=Message public MCast,1,McastReturn
 <h2>{H2}Zone restreinte</h2>
 <p>{Text}
 La zone dans laquelle vous essayez d'entrer a actuellement un statut restreint et vous n'êtes actuellement pas autorisé à entrer dans cette zone.<br>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 [***********************************************************]
 [UserNotUpdated]
 <h2>{H2}Non validé</h2>
@@ -295,7 +295,7 @@ $Button=D'accord,DoNothing,0
 Votre copie de Netstorm ne peut pas être validé comme étant à jour parce que vous avez choisi de ne pas exécuter le programme de mise à jour automatique ou que le programme de mise à jour automatique n'a pas réussi à valider votre version avec les standards actuels.
 <p>
 Vous ne serez pas autorisé à jouer en multijoueur, mais vous pourrez jouer en solo ou en LAN.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 [***********************************************************]
 
 [WELCOME]
@@ -306,7 +306,7 @@ Vous êtes sur le point d'entrer dans le monde de Nimbus, un royaume de forteres
 <p>
 Votre mission est de capturer les grands prêtres ennemis et de les sacrifier aux Furies pour acquérir des connaissances et du pouvoir.
 
-$Button=D'accord,Tell,Welcome2
+$Button=OK,Tell,Welcome2
 
 
 [***********************************************************]
@@ -331,7 +331,7 @@ Version {version}
 <p>
 (c) 1997 Titanic Entertainment, Inc. et Activision Inc.<br>
 {gamemaster}.{gameminor} Patch de Ticonderoga Entertainment.<br>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [NotImplemented]
@@ -340,7 +340,7 @@ $Button=D'accord,DoNothing,0
 Désolé, cette fonction n'a pas encore été implémentée ou a été temporairement désactivée pour la démo en raison d'une instabilité.
 <br>
 Si vous recevez ce message par erreur, votre numéro de version est {version}.
-$Button=D'accord,Tell,{global.priorTell}
+$Button=OK,Tell,{global.priorTell}
 
 
 [***********************************************************]
@@ -350,7 +350,7 @@ $Button=D'accord,Tell,{global.priorTell}
 Aucune information n'a été trouvée pour le compte donné.
 <p>
 
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -420,7 +420,7 @@ Vous pouvez déterminer la quantité de puissance de tempête nécessaire en reg
 {Text}
 Une forteresse portant ce nom existe déjà sur cet ordinateur. Veuillez choisir un nom unique pour votre forteresse.
 <p>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 
@@ -470,7 +470,7 @@ Vous essayez de vous connecter à un serveur de challenge dont la version est {p
 Si vous devez mettre à jour votre version, les mises à jour se trouvent à l'adresse :<br>
 <a href="http://{UPDATEURL}">{Link}{UPDATEURL}</a>{Text}
 <p>
-$Button=D'accord,SaveGoMain,0
+$Button=OK,SaveGoMain,0
 
 
 [***********************************************************]
@@ -482,7 +482,7 @@ Vous essayez de vous connecter à un serveur de jeu dont la version est {param.1
 Si vous devez mettre à jour votre version, les mises à jour se trouvent à l'adresse :<br>
 <a href="http://{UPDATEURL}">{Text}{UPDATEURL}</a>{Text}
 <p>
-$Button=D'accord,SaveGoMain,0
+$Button=OK,SaveGoMain,0
 
 
 [***********************************************************]
@@ -583,7 +583,7 @@ Cette capture d'écran a été écrite dans le fichier
 {CText}<b>{InstallDir}{GifOutSpec}</b>{Text}
 <p>
 $Button=Voir,URL,file:///{InstallDir}{GifOutSpec}
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1170,7 +1170,7 @@ Zaphod ZarQuon Zélote zen Zergo	<br>
 Zero_Signal zipoff zodiak Zorik Zuhkov	
 $Timeout=20,Tell,Blank
 $Button=Retour,Tell,Credits12
-$Button=D'accord,Tell,Blank
+$Button=OK,Tell,Blank
 
 
 
@@ -1185,7 +1185,7 @@ Votre Autel est consumé ! Votre sacrifice est reçu ! Les Furies sont miséric
 Vous pourrez désormais utiliser cet appareil !
 
 $Timeout=15,DoNothing,0
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [AltarUpgrade]
@@ -1194,7 +1194,7 @@ $Button=D'accord,DoNothing,0
 Votre autel a été sanctifié et fortifié par le sacrifice du prêtre de votre ennemi. Lors de votre prochaine bataille, vous pourrez l'utiliser pour acquérir des connaissances plus puissantes.
 
 $Timeout=15,DoNothing,0
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [MultiplayerPriestDead]
@@ -1207,7 +1207,7 @@ Le sang de votre prêtre a été versé sur l'autel de {CText}{param.1}.{Text}
 
 <?{param.2}>
 $Timeout=15,DoNothing,0
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 </?>
 <?!{param.2}>
 $Timeout=15,DoNothing,0
@@ -1225,7 +1225,7 @@ $Button=Continuez à regarder,DoNothing,0
 Le Grand Prêtre de {CText}{param.1}{Text} a été tué sur l'autel de {CText}{param.2}.{Text} Les Furies sont très contentes.
 
 $Timeout=15,DoNothing,0
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [AlreadyUpgrading]
@@ -1238,7 +1238,7 @@ Vous devez attendre que la mise à niveau en cours soit terminée avant d'en dé
 <h2>{H2}Client déconnecté</h2>
 {Text}
 {param.1} s'est déconnecté du jeu.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1270,7 +1270,7 @@ Vous avez demandé un mode plein écran, mais DirectDraw ne semble pas être ins
 <p>
 Quitter NetStorm et installez DirectX pour jouer en plein écran.
 
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1284,7 +1284,7 @@ $Button=Conseil préalable,TellTip,1
 </?>
 $Button=Conseil suivant,TellTip,2
 $Button=Plus de pourboires,Config,tellTips=0
-$Button=D'accord,TellTip,3
+$Button=OK,TellTip,3
 
 
 [***********************************************************]
@@ -1303,7 +1303,7 @@ en appelant le 800-477-3650 ou en visitant votre détaillant le plus proche.
 Pour le dernier téléchargement de démo, consultez <a href="http://www.titanic.com/netstorm/demo.html">http://www.titanic.com/netstorm/demo.html</a>
 .
 
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 <?{param.1}>
 $OnExit=X,Tell,Blank
@@ -1324,7 +1324,7 @@ Appuyez sur F1 dans le jeu pour obtenir de l'aide et un support technique.
 <p>
 Amusez-vous bien !
 
-$Button=D'accord,Tell,{param.1}
+$Button=OK,Tell,{param.1}
 
 [***********************************************************]
 [TipList]
@@ -1384,7 +1384,7 @@ $Button=Non,DoNothing,0
 <h2>{H2}Alliance demandée refusée</h2> 
 {Text} 
 Vous avez dépassé la limite de {param.1} demande d'alliances avec {param.2}{param.3}{Text}. Veuillez réessayer plus tard.
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [AllianceComplete]
@@ -1393,7 +1393,7 @@ $Button=D'accord,DoNothing,0
 Toi et {CText}{param.1}{Text} sont désormais des alliés mutuels. Vous pouvez tous les deux construire à partir des ponts de l'autre, et vos unités de combat ne se cibleront pas.
 <p>
 Notez que vous devez toujours être connecté au réseau de pont de votre Allié pour pouvoir construire à partir de celui-ci !
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [AllianceBroken]
@@ -1420,7 +1420,7 @@ $Menu=*LISTE TECHNIQUE*,DoNothing,{param.1}
 Vous avez gagné de la puissance de tempête en sacrifiant le prêtre de votre ennemi !
 
 $Timeout=15,DoNothing,0
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 
@@ -1479,7 +1479,7 @@ $Checked=Nuages de parallaxe,Tell,ToggleParallax,{global.ddParallax},{global.ddF
 $Checked=Réduire les déchirures,Tell,ToggleFlipping,{global.ddFlipping},1
 
 $Button=Aide,Tell,DirectDrawSupport
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1563,7 +1563,7 @@ Si Direct Draw ne fonctionne pas sur votre ordinateur, contactez le fabricant de
 
 <a href="http://www.microsoft.com">http://www.microsoft.com</a>
 
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1622,7 +1622,7 @@ Le précédent maître de bataille de cette bataille est parti, ce qui ferait de
 <p>
 Vous pouvez réessayer d'exécuter les diagnostics ou rejoindre une autre bataille.
 <p>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [QueryForceJoinChalBattle]
@@ -1645,7 +1645,7 @@ Cote de fiabilité : {CText}{p.reliability}%{Text}
 (ce qui veut dire que {p.handle} se déconnecte ou quitte les jeux plus tôt
 {CText}{p.unreliability}%{Text} de l'époque).
 
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1661,7 +1661,7 @@ Cote de fiabilité : {CText}{p.reliability}%{Text}
 (ce qui veut dire que {p.handle} se déconnecte ou quitte les jeux plus tôt
 {CText}{p.unreliability}%{Text} de l'époque).
 
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1682,7 +1682,7 @@ Cliquez <a href="multiQuickHelp">{Link}ici</a>{Text} pour voir le <a href="multi
 </?>
 Frapper {CText}F8{Text} à tout moment pour revoir cette boîte.
 <p>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 <?{param.1}>
 $Button=Ne montre plus ça,Config,noShowChalIntro=1
 </?>
@@ -1695,7 +1695,7 @@ Ce serveur est en cours d'arrêt ou de réinitialisation. Tant qu'il est dans ce
 <p>
 Essayez de vous reconnecter dans quelques minutes ou essayez un autre serveur.
 <p>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [asksend]
@@ -1792,7 +1792,7 @@ Soit vous n'êtes pas dans une bataille, soit vous n'êtes pas le maître de bat
 <p>{Text}
 Vous avez construit votre autel sur une île autre que votre maison. Vous ne pourrez pas améliorer cet autel, car il ne reviendra pas avec vous après la bataille. Vous pouvez toujours sacrifier des prêtres pour obtenir des connaissances ou de la puissance de tempête sur cet autel.
 <p>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 $Button=Ne montre plus ça,Config,noShowWarnCantUpgrade=1
 
 [***********************************************************]
@@ -1829,7 +1829,7 @@ ou en visitant votre revendeur de logiciels local.
 <p>
 Vous recevrez 5 000 ~[IfortGump.3] pour ce sacrifice.
 <p>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 [***********************************************************]
 [MetaKeepAliveTimeout]
@@ -1838,7 +1838,7 @@ $Button=D'accord,DoNothing,0
 Le serveur n'a plus eu de nouvelles depuis trop longtemps.<br>
 Essayez de vous reconnecter. Si vous ne parvenez pas à vous connecter, le serveur est peut-être en panne ou le réseau entre vous et le serveur rencontre peut-être des problèmes.
 <p>
-$Button=D'accord,LeaveBattle,2
+$Button=OK,LeaveBattle,2
 
 [***********************************************************]
 [TooManyPirates]
@@ -1846,7 +1846,7 @@ $Button=D'accord,LeaveBattle,2
 <p>{Text}
 La moitié ou plus des joueurs participant à une bataille doivent disposer de leur CD de jeu pour pouvoir jouer.
 <p>
-$Button=D'accord,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [***********************************************************]
@@ -1855,10 +1855,10 @@ $Button=D'accord,DoNothing,0
 {Text}
 Votre mode Direct Draw a été modifié. 
 <p>
-Si tout vous semble bien, sélectionnez {CText}D'accord{Text} maintenant pour garder ce mode. Sinon, vous reviendrez à votre ancien mode dans 15 secondes.
+Si tout vous semble bien, sélectionnez {CText}OK{Text} maintenant pour garder ce mode. Sinon, vous reviendrez à votre ancien mode dans 15 secondes.
 
 $Timeout=15,ScreenModeAbsChange,{param.1}
-$Button=D'accord,AcceptScreenModeChange,1
+$Button=OK,AcceptScreenModeChange,1
 $Button=Annuler,ScreenModeAbsChange,{param.1}
 
 [***********************************************************]
@@ -1869,7 +1869,7 @@ La bataille ne peut pas être relancée car tous les joueurs restants (y compris
 <p>
 Si vous pensez que vous n'êtes pas protégé par un pare-feu, vous pouvez à tout moment relancer le diagnostic en choisissant "Netstorm Diagnostics" du NetStorm Dossier dans le menu Démarrer de Windows.
 <p>
-$Button=D'accord,LeaveBattle,1
+$Button=OK,LeaveBattle,1
 
 [***********************************************************]
 [AskLaunchRootServer]
@@ -1891,7 +1891,7 @@ $Button=Annuler,LaunchRootServer,2
 {Text}
 NetStorm nécessite le CD maintenant. Veuillez l'insérer dans n'importe quel lecteur de CD-ROM de votre ordinateur.
 <p>
-$Button=D'accord,RecheckCD,0
+$Button=OK,RecheckCD,0
 $Button=Quitter le jeu,QuitApp,99
 
 [***********************************************************]
@@ -1904,7 +1904,7 @@ Si vous n'êtes pas derrière un pare-feu ou si vous avez <a href="http://www.ne
 <p>
 Toutefois, si vous êtes derrière un pare-feu ou si vous n'avez pas transféré les ports appropriés, veuillez laisser cette option cochée car cela garantira que seuls ceux qui peuvent héberger des jeux deviendront le Battle Master.
 <p>
-$Button=D'accord,ChalForceJoinBattle,{param.1}
+$Button=OK,ChalForceJoinBattle,{param.1}
 $Button=Ne montre plus ça,ChalJoinBattleNoWarning,{param.1}
 
 [old junk]
@@ -1924,7 +1924,7 @@ Le protocole IPX/SPX sous Windows présente diverses instabilités selon la cart
 Veuillez également noter que NetStorm ne peut pas fonctionner sous un émulateur IPX tel que Kali(tm).  NetStorm fournit son propre réseau TCP/IP qui rend Kali(tm) (et les émulateurs IPX similaires) inutile pour jouer NetStorm.
 
 <p>
-$Button=D'accord,Config,useIPAsLanProtocol=0
+$Button=OK,Config,useIPAsLanProtocol=0
 $Button=Annuler,DoNothing,0
 
 [***********************************************************]

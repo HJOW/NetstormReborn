@@ -42,7 +42,7 @@ Diesmal benötigen Sie mehr Sturmkraft. Bauen Sie eine Brücke zu einem Geysir, 
 <p>
 <I>Das Tutorial wird fortgesetzt, wenn einer Ihrer Golems mit seinem ersten Sturmkristall zum Tempel zurückgekehrt ist.</I>
 $Button=ZURÜCK,Tell,A.
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [B.]

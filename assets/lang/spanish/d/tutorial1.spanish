@@ -44,7 +44,7 @@ Por ahora, practica desplazándote por tu isla.
 <p>
 Golpear <c>F8</c> en cualquier momento para revisar las instrucciones.
 $Button=VOLVER,Tell,A.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [B.]
@@ -62,7 +62,7 @@ Tenga en cuenta que no puede conectar puentes a una isla donde hay vegetación c
 <I>Intente dejar caer algunos puentes.</I>
 <p>
 RECUERDA: Puedes presionar <c>F8</c> en cualquier momento para revisar las instrucciones.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [C.]
@@ -88,7 +88,7 @@ Los puentes que queden colgando sobre el cielo, desconectados de cualquier isla,
 (Intenta <c>haciendo clic derecho</c> para rotarlos!)
 
 $Button=VOLVER,Tell,C.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [D.]
 <h2>Poder de tormenta, parte 1</h2>
@@ -115,7 +115,7 @@ Sugerencia: presione <c>F2</c> para hacer que todos los objetos altos sean trans
        <!"geyser.*"><br>
 "Géiser de tormenta"
 $Button=VOLVER,Tell,D.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [E.]
@@ -132,7 +132,7 @@ Pista: <c>F5</c> centrará la pantalla en tu Sacerdote.
      <!"priest.*"><br>
      "Sacerdote"<br>
 
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [F.]
 <h2>El templo</h2>

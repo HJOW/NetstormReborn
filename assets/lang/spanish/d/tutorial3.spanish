@@ -42,7 +42,7 @@ Esta vez necesitarás más Storm Power. Construye un puente hacia un géiser, lu
 <p>
 <I>El tutorial continuará cuando uno de tus Golems haya regresado al Templo con su primer Storm Crystal.</I>
 $Button=VOLVER,Tell,A.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [B.]
@@ -65,7 +65,7 @@ Pista: No te preocupes por construir puentes agrietados por el momento, no habr�
 <I>El tutorial continuará cuando te hayas conectado a la otra isla.</I>
 
 $Button=VOLVER,Tell,B.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [C.]
 <h2>Construir lanzadores de discos solares</h2>
@@ -73,7 +73,7 @@ $Button=bien,DoNothing,0
 <p>
 <I><c>Haga clic derecho</c> en el Taller del Sol como lo has hecho antes y elige <c>Poner el conocimiento en producción</c>. Luego seleccione
 <c>Lanzador de disco solar</c>.</I>
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [D.]
 <h2>Generadores, Parte 1</h2>
@@ -96,7 +96,7 @@ Cada Generador produce una unidad de su sabor de Energía en un círculo a su al
            <!"rainBattery.0">                              <!"windBattery.0">                                <!"thunderBattery.0"><br>
    "Generador de lluvia" "Generador de viento" "Generador de truenos"
 $Button=VOLVER,Tell,D.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [E.]
 <h2>Extendiendo la energía, parte 1</h2>
@@ -116,7 +116,7 @@ Recuerda: sólo puedes construir armas en los extremos de los puentes o en una i
 Sugerencia: Es posible que necesites construir más puentes a partir de los que ya tienes para poder llevar los Generadores a donde los necesitas.
 
 $Button=VOLVER,Tell,E.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [F.]
 <h2>Incapacitar al sacerdote enemigo</h2>
@@ -126,7 +126,7 @@ Cuando el sacerdote enemigo esté dentro del alcance de tus lanzadores de disco 
 <p>
 <I>El tutorial continuará cuando el Sacerdote haya quedado incapacitado por el daño que le infliges.</I>
 
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [G.]
 <h2>Capturando al sacerdote enemigo</h2>

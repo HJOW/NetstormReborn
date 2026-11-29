@@ -82,7 +82,7 @@ Werkstätten können Waffen bauen. Sie beginnen mit dem Wissen über nur eine ei
 <p>
 Um mit der Produktion des Sonnenscheibenwerfers zu beginnen, <c>Rechtsklick</c> auf der Sun Workshop und wählen Sie <c>Setzen Sie Wissen in die Produktion um</c>. Oben im Menü sehen Sie, dass es zwei Produktionsslots gibt <!"mana.17"><!"mana.17">
 verfügbar.  <I>Füllen Sie einen Platz, indem Sie „Sonnenscheibenwerfer“ auswählen.</I>
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [D.]
@@ -104,7 +104,7 @@ bedeutet, dass die Einheit die für den Bau erforderliche Energie erhält. Ein g
 <p>
 Beachten Sie, wo Sie den Sonnenscheibenwerfer bauen könnten und wo nicht.
 $Button=ZURÜCK,Tell,D.
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 [E.]
 <h2>Anzeige der Kampfeinheiten</h2>
@@ -145,7 +145,7 @@ Sie können nur Einheiten bauen <i>endet</i> von Brücken, nicht nur irgendwo en
 <p>
 <I>Das Tutorial wird fortgesetzt, wenn Sie zwei weitere Sonnenscheibenwerfer gebaut haben.</I>
 $Button=ZURÜCK,Tell,F.
-$Button=Okay,DoNothing,0
+$Button=OK,DoNothing,0
 
 [H.]
 <h2>Energie, Teil 4</h2>

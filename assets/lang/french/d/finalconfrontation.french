@@ -57,7 +57,7 @@ $Button=Jouer à la mission,DoNothing,0
 <p>
 Faites savoir maintenant que vous seul dirigez Nimbus ! Laissez le monde entier se tenir dans l’ombre de votre pouvoir ultime ! Laissez les Seigneurs des Ténèbres vous approcher sur le ventre pour implorer leur vie ! Laissez les Furies faire ce que vous voulez pour toujours !
 <$Config,Done{mission.fileName}=1>
-$Button=D'accord,MissionAbort,1
+$Button=OK,MissionAbort,1
 
 
 [Failed]

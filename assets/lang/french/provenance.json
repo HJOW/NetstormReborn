@@ -5,7 +5,7 @@
   "files": [
     {
       "file": "bc1menu76.french",
-      "sha256": "6cdff1a033e62a715a5d565c48d790c2bd1ce5f2c88e515108c3aac61008e195",
+      "sha256": "c80ccf672d165bf530e16480c20fcd7d9e076f3b8d788a0252481aea508fe784",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/bc1menu76.english"
@@ -75,7 +75,7 @@
     },
     {
       "file": "config.french",
-      "sha256": "0b8a68a90df443fdde62acc1283cc240a01a46c026c7dc0968b633e149317251",
+      "sha256": "682c9ea9ed84ccbba553a4f59293fd20f2ff79a01eca7f4bfacb9a2360c1e1a1",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/config.english"
@@ -103,7 +103,7 @@
     },
     {
       "file": "finalconfrontation.french",
-      "sha256": "d0170d5e6fcada853f1c97cab01fbbd38b2f2bf171ab49a2b94bebea17050894",
+      "sha256": "2c7fa3736bdd8e52a36a390a15979cf261dd971cd6445a729399e122bc70e50a",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/finalconfrontation.english"
@@ -222,7 +222,7 @@
     },
     {
       "file": "tell.french",
-      "sha256": "b59293b916fc007ecd227e7d4d478ee85705519e45d448e30d4fb71423f9972f",
+      "sha256": "b7c4f91f92bebe868d61b33bc413e778e10df4f5620439033acccd80a2bc1675",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/tell.english"
@@ -257,42 +257,42 @@
     },
     {
       "file": "tutorial1.french",
-      "sha256": "d6d74681ea477e8482d985cb05edb09ba0ddf8c581029aae8f115ad494ab2c16",
+      "sha256": "815b76b5ce63615d65f65730b775d50c3218565e3633c608cc5b89176d2aa2d1",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/tutorial1.english"
     },
     {
       "file": "tutorial2.french",
-      "sha256": "35926e8849388c8ad1b0781d5966b1650058e5862d8ed1ef55134ab3474d05cd",
+      "sha256": "6ca3471396bd85522de95be160e1c1cb017f17f39840ec1acf090ff0eba58428",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/tutorial2.english"
     },
     {
       "file": "tutorial3.french",
-      "sha256": "b7d095ce6067c71155f726fb7429fb07218808069b2a6bb20d2d594911f559b4",
+      "sha256": "4d112b60709bedde57430f98f5bd018c8d1ea38d86ae8fb7ecc89aa0d00f1b17",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/tutorial3.english"
     },
     {
       "file": "tutorial4.french",
-      "sha256": "aab1ebf1a45b6f74d0c50b84bdb12d1ec3ce6fc39b98fd004aa1521304f5d88e",
+      "sha256": "9443dafa5368353fe5220285b7c9451b6190a5e69534d09f575c8aea3a7df269",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/tutorial4.english"
     },
     {
       "file": "tutorial5.french",
-      "sha256": "611367dc78f3bd9d55ae6933527cdce34322160d85bc12c6aa3bd2da636cf2c2",
+      "sha256": "965e9ec93bd25e15b97982f53f3f64fa8b11db287dd2fae738dde184152dff68",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/tutorial5.english"
     },
     {
       "file": "tutorial6.french",
-      "sha256": "cec40e10aa7bb05c6e5138b135d63925424c5eb94dafc43cdf78ac29daeeae77",
+      "sha256": "60e5a863f96dd0e0d15c65f92795af5fbae7fa25fa0cb6d7eecd252589c0d3e1",
       "originalReusedBlocks": 0,
       "reusedSections": [],
       "source": "originals/netstorm.tarc:d/tutorial6.english"
@@ -315,6 +315,7 @@
     "Campaign",
     "Help",
     "Credits",
+    "OK",
     "Back",
     "Language",
     "Difficulty",
@@ -601,7 +602,6 @@
     "%s to Build: <c>n/a</c>",
     "%s to Build: <c>None</c>",
     "Sacrifice",
-    "OK",
     "No help information available",
     "Type",
     "Chat Window",

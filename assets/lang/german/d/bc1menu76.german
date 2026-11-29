@@ -31,7 +31,7 @@ ai7name="Man o'Wars"
 <p>Fangen Sie den Priester mit der Technologie ein, die Sie interessiert.
 
 $Button=Technologie verfügbar,ShowTechnology,55
-$Button=Ok,DoNothing,0
+$Button=OK,DoNothing,0
 </?>
 
 [ai1templedead]

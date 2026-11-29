@@ -43,7 +43,7 @@ Pon en producción "Stone Tower" en el taller que ya está construido en tu isla
 <I>El tutorial se reanudará cuando la Torre de Piedra esté bajo fuego.</I>
 
 $Button=VOLVER,Tell,A.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [B.]
@@ -55,7 +55,7 @@ Mientras tanto, debes poner "Lanzador de disco solar", "Cañón solar" y "Genera
 Hay espacio al suroeste de tu templo para otro taller.
 <p>
 <I>El tutorial continuará cuando hayas puesto en producción "Sun Disc Thrower", "Sun Cannon" y "Wind Generator".</I>
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [C.]
@@ -82,7 +82,7 @@ Durante este ataque, a medida que avances en la isla enemiga, necesitarás usar 
 Ve a inspeccionar la isla enemiga ahora y <c>clic izquierdo</c> en la base Whirligig. <I>El tutorial continuará unos segundos después de que haya seleccionado la Base Whirligig.</I>
 
 $Button=VOLVER,Tell,C.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [D.]
 <h2>Defenderse de un cañón, parte 1</h2>
@@ -105,7 +105,7 @@ El puente no es blanco de armas de fuego. Sin embargo, se puede destruir. Los ge
 <I>El tutorial continuará cuando hayas destruido el Thunder Cannon y la Base Whirligig en la isla enemiga. Esto es difícil, ¡buena suerte!</I>
 
 $Button=VOLVER,Tell,D.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [E.]
@@ -120,7 +120,7 @@ Ordena a un Golem que camine hasta el obelisco. Busque que el cursor cambie a un
 <p>
        <!"buried.*"><br>
  "Obelisco"
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 
 [F.]
@@ -149,7 +149,7 @@ en el Altar cuando el cursor cambia a un cuchillo.
 <I>El tutorial continuará cuando hayas sacrificado al sacerdote enemigo.</I>
 
 $Button=VOLVER,Tell,F.
-$Button=bien,DoNothing,0
+$Button=OK,DoNothing,0
 
 [G.]
 <h2>Misión cumplida</h2>
