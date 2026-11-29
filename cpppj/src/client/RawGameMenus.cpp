@@ -152,7 +152,7 @@ std::uint32_t RawGameMenus::Options() const {
     Need(hooks_.separator)();Toggle("edgeScroll","Edge Scroll in Fullscreen");
     if (Global(0x594fbc) || Global(0x5c85a4)) Toggle("cursorSnapToGrid","Cursor Snap To Grid");
     Toggle("autoDemo","Auto-Demo");Toggle("tellTips","Tell Tips at Startup");
-    if (hooks_.postProcessOptions) { Toggle("antiAliasing","Anti-Aliasing");Toggle("fsr1","FSR 1.0 Upscaling"); } // 7차: 원문에 없는 선택 후처리이며 기본은 꺼짐(설정값 없음=0)이다.
+    if (hooks_.postProcessOptions) Toggle("antiAliasing","Anti-Aliasing"); // 안티앨리어싱만 직접 선택하며 FSR은 해상도에 따라 자동으로 켜고 끈다.
     if (Global(0x594fa4) || Global(0x5c85a4)) { label=Text("Pause - ~iShift-F9~.");Check(std::bit_cast<std::int32_t>(Global(0x55b4b0))>0,label,0x542a30); }
     Need(hooks_.separator)();
     if (!Global(0x594fb8) && !Global(0x594fc8)) Toggle("rotmode","Counterclockwise Piece Rotation - ~iC~.");

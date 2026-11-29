@@ -321,7 +321,7 @@ std::vector<GameMenuLanguage> DifficultyMenuChoices(std::int32_t current) {
     const auto level=o::AiDifficultyFromValue(static_cast<std::uint32_t>(current));
     return {{"Easy",1U,level==o::AiDifficulty::Easy},{"Normal",2U,level==o::AiDifficulty::Normal},{"Hard",3U,level==o::AiDifficulty::Hard}};
 }
-// 7차: 후처리 장치가 있으면 옵션 메뉴 훅에 FSR 해상도, 표시 크기 조회, Anti-Aliasing/FSR 토글을 연결한다. 장치가 없으면 원문 구성 그대로 둔다.
+// 후처리 장치가 있으면 옵션 메뉴 훅에 FSR 해상도와 Anti-Aliasing 토글을 연결한다. FSR 직접 선택은 없으며 표시 크기는 장치 여부와 무관하게 조회한다.
 }
 void UberGump::ConnectPostProcessMenu(GameMenusHooks& hooks) {
     hooks.presentSize=[this] { return std::array<std::uint32_t,2>{static_cast<std::uint32_t>(client_.PresentWidth()),static_cast<std::uint32_t>(client_.PresentHeight())}; };
@@ -1242,7 +1242,7 @@ GameMenusHooks UberGump::CurrentGameMenuHooks() {
     hooks.compatibilityLanguages=LanguageMenuChoices(client_.LanguageNumber()); // 6차: 옵션 메뉴 Language 하위 메뉴(영어/한국어)다.
     hooks.compatibilityDifficulty=DifficultyMenuChoices(client_.Configuration().GetInt(std::string(o::kDifficultyConfigKey))); // 11차: 옵션 메뉴 Difficulty 하위 메뉴(쉬움/보통/어려움)다.
     hooks.compatibilityFrameRates=FrameRateMenuChoices(client_.Configuration().GetInt("maxFPS")); // 후순위 F1: 옵션 메뉴 Frame Rate 하위 메뉴(60/75/120)다.
-    ConnectPostProcessMenu(hooks); // 7차: 후처리 장치가 있으면 FSR 해상도와 Anti-Aliasing/FSR 토글을 추가한다.
+    ConnectPostProcessMenu(hooks); // 후처리 장치가 있으면 FSR 해상도와 Anti-Aliasing 토글을 추가한다.
     return hooks;
 }
 // 원문004cebf0의 메인 Help/Options를 실제 클릭 버튼과 공통 메뉴/모달/명령 큐에 연결한다.
@@ -1431,7 +1431,7 @@ void UberGump::OpenMenu(std::string name) {
         add("Edge Scroll in Fullscreen", "Toggle", "edgeScroll", config.GetInt("edgeScroll") != 0);
         add("Auto-Demo", "Toggle", "autoDemo", config.GetInt("autoDemo") != 0);
         add("Tell Tips at Startup", "Toggle", "tellTips", config.GetInt("tellTips") != 0);
-        if (client_.PostProcessAvailable()) { add("Anti-Aliasing", "Toggle", "antiAliasing", config.GetInt("antiAliasing") != 0);add("FSR 1.0 Upscaling", "Toggle", "fsr1", config.GetInt("fsr1") != 0); } // 7차: 후처리 장치가 있을 때만 보인다.
+        if (client_.PostProcessAvailable()) add("Anti-Aliasing", "Toggle", "antiAliasing", config.GetInt("antiAliasing") != 0); // FSR은 해상도에서 자동 결정하므로 토글을 표시하지 않는다.
         add("Pass Server Diagnostic", "", "", false, false);
         if (!world_) add("Reset All","Tell","Patch1101.ResetAll"); // 15차: CD/호스트 보조 메인의 Options에서도 마지막 행은 같은 확인 Tell을 사용한다.
     } else if (popup_ == "resolution") {

@@ -142,7 +142,7 @@ public:
     void InterpretStateOptions(); //004b2df0 후반의 실제435220을 같은 현재 설정/장치에 재실행한다. State/미션 확정은 하지 않는다.
     // 원본 세 해상도의 창 모드 장치와 Renderer를 다시 만든다.
     void ChangeResolution(int width, int height);
-    // 7차 안티앨리어싱/FSR 1.0: 현재 설정(antiAliasing, fsr1)과 표시 해상도에 맞춰 Screen의 GPU 후처리 출력을 켜거나 끈다. 장치가 없으면 GDI 출력을 유지한다.
+    // 안티앨리어싱 설정과 실제 표시 해상도에 맞춰 GPU 후처리를 적용한다. FSR 저장값은 선택 해상도에 맞춰 자동 동기화한다.
     void ApplyPresentationOptions();
     // 7차: Direct3D 11 후처리 장치를 쓸 수 있는지다(처음 한 번만 확인한다). 환경변수 NETSTORM_NO_GPU=1이면 항상 거짓이다.
     bool PostProcessAvailable();
@@ -326,6 +326,7 @@ private:
     void SaveOptions();
     // 원본 FUN_00435220("Interpret Options")의 일부: 화면 크기·창 위치·프레임 제한 등 설정을 읽는다.
     void InterpretOptions();
+    void InterpretFsrOptions(); // 선택 해상도와 후처리 지원 여부에서 fsr1을 정하고 같은 Config에 재진입 없이 저장한다.
     void LoadNativeConfiguration(std::string_view commandLine,bool detectLanguage=false); //441790의 파일/CD/환경 재탐색과 설정 Load를 처음 시작/100h에서 공유한다.
     // 원본00435860의 현재 ReadInt만 재해석한다. 설정 변경 callback과 초기 해석이 공유한다.
     void InterpretFortFileOptions();

@@ -280,7 +280,7 @@ Client::Client(ClientOptions options)
     }
     if (g_client) throw std::logic_error("Only one client may exist");
     // 원본00558dd0의 Set 직후 동기 시점에 현재 복원된 설정 전역을 갱신한다.
-    configuration_.onChanged = [this] { configuration_.ReadInt("cs",gameplayGlobals_->GameAux()->SquidTransmission().compress);if (languageOptionsReady_) InterpretLanguageOptions();configuration_.ReadInt("highPriorityValue",highPriority_);InterpretCursorOptions();configuration_.ReadInt("inputLineOff",chatWindowGlobals_->inputLineOff);InterpretFortFileOptions();configuration_.ReadInt("tracelevel",trace_->log.level);InterpretMonitorOptions();InterpretScriptMenuOptions();kencloudGlobals_->ReadOptions(configuration_);rendererFrame_->ReadOptions();InterpretMainMenuOptions();InterpretNetworkOptions();InterpretOwnerColorOptions(); }; //같은 설정 변경에서 기존 옵션과 게임 포트의 현재값을 동기 반영하며 새 장치를 만들지 않는다.
+    configuration_.onChanged = [this] { configuration_.ReadInt("cs",gameplayGlobals_->GameAux()->SquidTransmission().compress);if (languageOptionsReady_) InterpretLanguageOptions();configuration_.ReadInt("highPriorityValue",highPriority_);InterpretCursorOptions();configuration_.ReadInt("inputLineOff",chatWindowGlobals_->inputLineOff);InterpretFortFileOptions();configuration_.ReadInt("tracelevel",trace_->log.level);InterpretMonitorOptions();InterpretScriptMenuOptions();kencloudGlobals_->ReadOptions(configuration_);rendererFrame_->ReadOptions();InterpretMainMenuOptions();InterpretNetworkOptions();InterpretOwnerColorOptions();InterpretFsrOptions(); }; //같은 설정 변경에서 기존 옵션과 게임 포트·해상도별 FSR의 현재값을 동기 반영한다.
     g_client = this;
 }
 // 월드/소리 프로세스→음악·음향→화면→GDI/창 순서로 참조 대상보다 사용자를 먼저 정리한다.
@@ -861,6 +861,7 @@ void Client::InterpretOptions() {
     const auto normalizedSize=NormalizeScreenResolution(width,height,PostProcessAvailable());
     width=static_cast<std::int32_t>(normalizedSize[0]);height=static_cast<std::int32_t>(normalizedSize[1]);
     configuration_.Configuration().Set("SCREENW",std::to_string(width));configuration_.Configuration().Set("SCREENH",std::to_string(height));
+    InterpretFsrOptions(); // 시작 시 적재한 옛 FSR 값도 복구된 해상도에 맞추고 논리 화면을 할당한다.
     const auto logicalSize = LogicalScreenSize(width, height);
     const int logicalWidth = static_cast<int>(logicalSize[0]), logicalHeight = static_cast<int>(logicalSize[1]);
     if (logicalWidth != screenWidth_ || logicalHeight != screenHeight_ || width != presentWidth_ || height != presentHeight_) {
@@ -1201,16 +1202,23 @@ bool Client::PostProcessAvailable() {
     }
     return *postProcessAvailable_;
 }
-// 7차: 설정 antiAliasing/fsr1과 표시 해상도가 요구하는 후처리를 Screen에 적용한다. 둘 다 필요 없으면 GDI 출력으로 되돌린다.
+// 선택된 표시 해상도의 FSR 필요 여부를 저장한다. Config 직접 쓰기는 현재 변경 알림으로 재진입하지 않으며 실제 화면 크기는 재시작까지 유지한다.
+void Client::InterpretFsrOptions() {
+    std::int32_t width=presentWidth_>0 ? presentWidth_:screenWidth_,height=presentHeight_>0 ? presentHeight_:screenHeight_; // 설정에 없는 축은 현재 표시 크기를 사용한다.
+    configuration_.ReadInt("SCREENW",width);configuration_.ReadInt("SCREENH",height);
+    const bool fsr=IsFsrScreenResolution(width,height) && PostProcessAvailable(); // 지원되는1280 초과 출력에서만 FSR을 켜며 미지원·기본 해상도에서는 끈다.
+    if (configuration_.GetInt("fsr1")!=static_cast<std::int32_t>(fsr)) configuration_.Configuration().Set("fsr1",fsr ? "1":"0");
+}
+// 안티앨리어싱 설정과 실제 표시 해상도로 후처리를 적용한다. 선택한 다음 실행의 해상도가 현재 화면에 FSR을 미리 적용하지 않게 한다.
 void Client::ApplyPresentationOptions() {
     { // 후순위 F1: 옵션에서 바꾼 maxFPS를 즉시 프레임 상한에 반영한다(없거나 범위 밖이면 현재 값을 유지한다).
         std::int32_t rate=maxFps_;
         if (configuration_.ReadInt("maxFPS",rate) && rate>=1 && rate<=1000) { maxFps_=rate;frameInterval_=FrameIntervalSeconds(maxFps_); }
     }
+    InterpretFsrOptions(); // 화면 생성 전에도 옛 수동 FSR 설정을 선택 해상도와 동기화한다.
     if (!screen_) return;
-    const bool fsrResolution = IsFsrScreenResolution(presentWidth_, presentHeight_); // FSR 해상도는 FSR이 자동으로 켜진다.
     const bool antiAliasing = configuration_.GetInt("antiAliasing") != 0;
-    const bool fsr = configuration_.GetInt("fsr1") != 0 || fsrResolution;
+    const bool fsr = IsFsrScreenResolution(presentWidth_, presentHeight_); // 현재 표시 폭이1280 이하이면 저장된 과거 토글과 무관하게 FSR을 끈다.
     if (!antiAliasing && !fsr) { screen_->SetPostProcess(false, false); return; }
     if (!PostProcessAvailable()) { std::clog << "후처리(안티앨리어싱/FSR) 장치를 쓸 수 없어 기존 GDI 출력을 유지한다.\n"; return; }
     std::string problem;
