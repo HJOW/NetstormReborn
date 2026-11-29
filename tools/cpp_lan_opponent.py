@@ -356,13 +356,31 @@ def select_legal_site(peer, expected_type, name):
     raise AssertionError(f"TYPE{expected_type} 실제 허용 배치 위치를 찾지 못했습니다")
 
 
+def open_priest_construct(peer, name):
+    """이미 선택한 유닛의 정상 우클릭 해제를 구별해 실제 사제 Construct 메뉴를 연다."""
+    before = peer.report()  # MOD 입력이 먼저 선택한 상태도 UI 보고에서만 관측한다.
+    selected = fields(before, "selected")
+    had_selection = bool(selected and int(selected[0][0]))
+    peer.action("right", "world:priest", 10)
+    report = peer.report()  # 첫 우클릭이 메뉴를 열었으면 추가 입력을 보내지 않는다.
+    visible = lambda text: any(row[5] == "1" and row[6] == "Construct" for row in fields(text, "raw_menu_item"))  # 현재 실제 메뉴 행만 판정한다.
+    if not visible(report) and had_selection and fields(report, "selected") == [["0"]]:
+        peer.observe(name + "-cleared-selection")
+        peer.action("right", "world:priest", 10)  # 선택 해제 이후의 별도 정상 우클릭으로만 메뉴를 연다.
+        report = peer.report()
+    if not visible(report):
+        peer.observe(name + "-missing")
+        raise AssertionError("실제 사제 Construct 메뉴가 열리지 않았습니다")
+    peer.observe(name)
+
+
 def produce_golem(peers):
     """실제 신전 건설과 생산 아이콘 입력으로 골렘 한 개를 배치하고 두 TCP 수신 결과를 대조한다."""
     host, bot = peers  # 호스트만 조작하며 상대는 실제 소켓으로 생산/배치 결과를 받는다.
     initial = host.observe("production-initial")
     if owned_objects(initial, "sunWalker"):
         raise AssertionError("새 Fort에 이미 골렘이 있어 신규 생산을 구별할 수 없습니다")
-    host.action("right", "world:priest", 10)
+    open_priest_construct(host, "production-priest-menu")
     host.action("click", "Construct", 10)
     host.action("click", "Temple", 10)
     menu = host.observe("production-temple-menu")
@@ -425,7 +443,7 @@ def build_extra(peers):
     before_sp = [list(map(int, fields(text, "raw_sp")[0][1:])) for text in initial]
     if before_sp[0] != before_sp[1] or before_sp[0][0] != 1100:
         raise AssertionError("추가 건설 전 실제 두 SP1100 불일치")
-    host.action("right", "world:priest", 10)
+    open_priest_construct(host, "extra-priest-menu")
     host.action("click", "Construct", 10)
     host.action("click", "Workshop", 10)
     menu = host.observe("extra-workshop-menu")
@@ -535,6 +553,9 @@ def restart_peer(peers, args, mod_probe_start=None):
     saved = previous.user / "Saves/!state.dat"
     image = saved.read_bytes()  # 실제 정상 종료가 남긴 복구 파일을 복사 관측만 한다.
     (previous.output / "restart-state.dat").write_bytes(image)
+    metadata = previous.user / "Saves/!state.dat.lan"
+    if metadata.exists():
+        (previous.output / "restart-state.dat.lan").write_bytes(metadata.read_bytes())  # 동일 정상 종료 checkpoint의 별도 기록도 원시 자료로 보존한다.
     if len(image) != 976:
         raise AssertionError("이전 참가자의 실제 복구 저장 크기 불일치")
     resumed = Peer(args.exe, args.game, args.output, "restarted", args.lobby_port, previous.game_port,
@@ -678,6 +699,14 @@ def main():
                     raise AssertionError("인수 후 실제 권한/로그인 불일치")
                 result["takeover"] = dict(role=fields(taken, "raw_network_role"), session=fields(taken, "raw_session"), world=fields(taken, "world"))
                 result["takeover"]["networkOptions"] = check_network_options(bot, taken)  # 권한 인수 뒤에도 자기 로컬 포트/명시 옵션이 유지돼야 한다.
+                diagnostic = mod_report_json(taken, "mod_diag")  # 인수 후 실제 VM을 다시 확인해 종료된 실행을 통과시키지 않는다.
+                if args.mod_probe:
+                    expected = result["modProbe"]
+                    if not mod_probe_running(taken, 2, expected) or diagnostic["sessionId"] != expected["peers"][1]["sessionId"]:
+                        raise AssertionError("서버 인수 후 최초 MOD 구성/seed/같은 VM 세션 유지 실패")
+                    result["takeover"]["modProbe"] = dict(diagnostic=diagnostic, battle=mod_report_json(taken, "mod_lan"))
+                elif diagnostic["active"] != 0 or mod_report_json(taken, "mod_lan") is not None:
+                    raise AssertionError("모드 없는 서버 인수에서 MOD 실행이 활성화됐습니다")
         result["passed"] = True
     except Exception as error:
         result["error"] = repr(error)

@@ -80,3 +80,5 @@ python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.
 1420부터 `--restart-peer`는 로그인 완료 직전의 끝DWORD1 저장을 복구 가능 저장으로 오인하지 않도록 Native976BYTE의 끝0·참여2명 이상을 읽기 전용으로 기다린 뒤 상대를 종료한다. 원본 완료 callback의 저장→로그인 기한0 순서와10초 정기 저장은 변경하지 않는다. 실제 `mod_recovery` 보고는 마지막 검증/저장 오류의 메모리 사본이며 파일/VM을 다시 관측하지 않는다.
 
 `cpppj/build/bin/Release/netstorm_client_lan_recovery_tests.exe`는 실제 Client/검증 사본/현재 전투·강제 꺼짐·삭제/초기화의 창 없는11사례이며 `--list`/`--filter`를 지원한다. 실제 게임 검사는 위 `--restart-peer`와 `--mod-probe --restart-peer`를 각각 사용한다. 전체 불일치/생산/건설 행렬은5b3로 구분한다.
+
+1421에서 `--mod-probe --produce-golem --extra-build --restart-peer`를 결합했다. MOD가 미리 사제를 선택했다면 실제 메뉴/선택 보고를 보고 첫 우클릭의 선택 해제와 두 번째 메뉴 열기를 구별한다. `--mod-probe --takeover`는 최초 구성/seed/같은 VM 세션도 검사한다. `--restart-peer`의 정상 종료 자료에는 `restart-state.dat`와 존재할 때 `restart-state.dat.lan`을 함께 보존한다. **전체5b3는 미완료**이며 off·simul=0 재시작에서 실제 다리 수명/금 간 표시 차이가 발견됐다. [결과·최초 실패·남은 관문](../exe/cpp-mod-tcp-positive-1421-20261130.md).

@@ -1,0 +1,1160 @@
+{
+  "unit": 1421,
+  "productBuild": 1420,
+  "host": "HJOW-Athlon",
+  "decompileHost": "HJOW-Athlon",
+  "gameSourceChanged": false,
+  "exeSha256": "2b540d4f85c371bf04c536f726926e6af6640b9dd4fa23410bf0db3e7d70b891",
+  "cases": {
+    "mod-production-restart": {
+      "passed": false,
+      "exe": "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+      "exeSha256": "2b540d4f85c371bf04c536f726926e6af6640b9dd4fa23410bf0db3e7d70b891",
+      "peers": [
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "lobbyNetworkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 1,
+          "localGamePort": 16799,
+          "source": "setup.cfg"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 1,
+          "localGamePort": 16801,
+          "source": "setup.cfg"
+        }
+      ],
+      "steadySeconds": 4.392700100004731,
+      "identity": [
+        {
+          "owner": 1,
+          "subscriber": 6356993,
+          "name": "LocalHost",
+          "flags": 67
+        },
+        {
+          "owner": 2,
+          "subscriber": 6356994,
+          "name": "OpponentBot",
+          "flags": 67
+        }
+      ],
+      "world": [
+        [
+          "7383",
+          "0"
+        ]
+      ],
+      "networkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 1,
+          "localGamePort": 16799,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 0,
+          "tcp9Address": "0.0.0.0"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 1,
+          "localGamePort": 16801,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 16799,
+          "tcp9Address": "127.0.0.1"
+        }
+      ],
+      "modProbe": {
+        "battleId": 1802342339,
+        "configSha256": "9629efcabbbdb4bb67a8e61c323b5bf57b0249efe2f1d4e69a550c6928c9bc97",
+        "seed": 3609637920,
+        "packages": [
+          {
+            "id": "lan.tcp-probe",
+            "version": "1.0.0",
+            "sha256": "b252e585dda8a7ed0864a6a8d8083ce665bfa7c314e751819829259a29472cf1"
+          }
+        ],
+        "runtimeSha256": "c3a4ba3a4b05928011de1cc5ecf2f74b2d90c429f374b2f6868bb9cd309871a9",
+        "peers": [
+          {
+            "role": "host",
+            "localOwner": 1,
+            "sessionId": "session-1",
+            "selected": 15000,
+            "selection": {
+              "health": 100,
+              "owner": 1,
+              "typeId": 158
+            },
+            "samples": [
+              1946811380,
+              631019439,
+              1514975099
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          },
+          {
+            "role": "bot",
+            "localOwner": 2,
+            "sessionId": "session-1",
+            "selected": 15002,
+            "selection": {
+              "health": 100,
+              "owner": 2,
+              "typeId": 158
+            },
+            "samples": [
+              1946811380,
+              631019439,
+              1514975099
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          }
+        ]
+      },
+      "error": "RuntimeError({'content': [{'text': '입력 실행 오류: UI control not found: Construct\\n{\"frame\":1293,\"page\":\"battle\",\"phase\":\"4\",\"screen\":{\"height\":768,\"width\":1024}}', 'type': 'text'}], 'isError': True})"
+    },
+    "mod-production-restart-menu": {
+      "passed": true,
+      "exe": "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+      "exeSha256": "2b540d4f85c371bf04c536f726926e6af6640b9dd4fa23410bf0db3e7d70b891",
+      "peers": [
+        {
+          "role": "restarted",
+          "exitCode": 0
+        },
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "lobbyNetworkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 1,
+          "localGamePort": 16799,
+          "source": "setup.cfg"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 1,
+          "localGamePort": 16801,
+          "source": "setup.cfg"
+        }
+      ],
+      "steadySeconds": 7.584187000000384,
+      "identity": [
+        {
+          "owner": 1,
+          "subscriber": 6356993,
+          "name": "LocalHost",
+          "flags": 67
+        },
+        {
+          "owner": 2,
+          "subscriber": 6356994,
+          "name": "OpponentBot",
+          "flags": 67
+        }
+      ],
+      "world": [
+        [
+          "6757",
+          "0"
+        ]
+      ],
+      "networkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 1,
+          "localGamePort": 16799,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 0,
+          "tcp9Address": "0.0.0.0"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 1,
+          "localGamePort": 16801,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 16799,
+          "tcp9Address": "127.0.0.1"
+        }
+      ],
+      "modProbe": {
+        "battleId": 1802342463,
+        "configSha256": "9629efcabbbdb4bb67a8e61c323b5bf57b0249efe2f1d4e69a550c6928c9bc97",
+        "seed": 2451370211,
+        "packages": [
+          {
+            "id": "lan.tcp-probe",
+            "version": "1.0.0",
+            "sha256": "b252e585dda8a7ed0864a6a8d8083ce665bfa7c314e751819829259a29472cf1"
+          }
+        ],
+        "runtimeSha256": "c3a4ba3a4b05928011de1cc5ecf2f74b2d90c429f374b2f6868bb9cd309871a9",
+        "peers": [
+          {
+            "role": "host",
+            "localOwner": 1,
+            "sessionId": "session-1",
+            "selected": 15000,
+            "selection": {
+              "health": 100,
+              "owner": 1,
+              "typeId": 158
+            },
+            "samples": [
+              1660075592,
+              310026138,
+              1890981022
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          },
+          {
+            "role": "bot",
+            "localOwner": 2,
+            "sessionId": "session-1",
+            "selected": 15002,
+            "selection": {
+              "health": 100,
+              "owner": 2,
+              "typeId": 158
+            },
+            "samples": [
+              1660075592,
+              310026138,
+              1890981022
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          }
+        ]
+      },
+      "production": {
+        "templeSite": [
+          600,
+          420
+        ],
+        "unitSite": [
+          450,
+          420
+        ],
+        "beforeSp": [
+          1500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500
+        ],
+        "afterSp": [
+          1100,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500
+        ],
+        "units": [
+          [
+            {
+              "sid": 15240,
+              "asset": "sunWalker",
+              "owner": 1,
+              "x": 118.0,
+              "y": 207.0,
+              "hp": 50
+            }
+          ],
+          [
+            {
+              "sid": 15240,
+              "asset": "sunWalker",
+              "owner": 1,
+              "x": 118.0,
+              "y": 207.0,
+              "hp": 50
+            }
+          ]
+        ],
+        "saved": {
+          "bytes": 976,
+          "owner": 1,
+          "sp": 1100,
+          "sha256": "e4abfb554ed099a378cb2f29a112343270123e798f2eb9c1e0f14faabef55f93"
+        }
+      },
+      "extraBuild": {
+        "workshopSite": [
+          480,
+          380
+        ],
+        "workshops": [
+          [
+            {
+              "sid": 15241,
+              "asset": "sunFactory",
+              "owner": 1,
+              "x": 123.0,
+              "y": 207.0,
+              "hp": 3000
+            }
+          ],
+          [
+            {
+              "sid": 15241,
+              "asset": "sunFactory",
+              "owner": 1,
+              "x": 123.0,
+              "y": 207.0,
+              "hp": 3000
+            }
+          ]
+        ],
+        "beforeSp": [
+          1100,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500
+        ],
+        "afterSp": [
+          300,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500
+        ],
+        "sourceBridge": [
+          "118",
+          "0",
+          "2",
+          "33972766",
+          "64"
+        ],
+        "bridges": [
+          [
+            [
+              "15243",
+              "bridge",
+              "1",
+              "-1",
+              "140",
+              "209",
+              "140",
+              "209",
+              "35",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            [
+              "15243",
+              "bridge",
+              "1",
+              "-1",
+              "140",
+              "209",
+              "140",
+              "209",
+              "35",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ]
+        ],
+        "saved": {
+          "bytes": 976,
+          "owner": 1,
+          "sp": 300,
+          "sha256": "484e3d3c3ee14ec4964815ce87ce06da96d1354d607807de27f69189baab5f6f"
+        }
+      },
+      "restart": {
+        "identity": [
+          {
+            "owner": 1,
+            "subscriber": 6356993,
+            "name": "LocalHost",
+            "flags": 67
+          },
+          {
+            "owner": 2,
+            "subscriber": 6356994,
+            "name": "OpponentBot",
+            "flags": 67
+          }
+        ],
+        "sp": [
+          300,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500
+        ],
+        "sharedObjects": 6715,
+        "localDerivedObjects": 48,
+        "saved": {
+          "bytes": 976,
+          "sha256": "3277d8e65b041eaad25e0e63cba8fed186d37898566b87cff0d9073e0608c32c"
+        },
+        "roles": [
+          [
+            [
+              "1",
+              "1"
+            ]
+          ],
+          [
+            [
+              "0",
+              "0"
+            ]
+          ]
+        ],
+        "networkOptions": [
+          {
+            "role": "host",
+            "simulconnect": 1,
+            "localGamePort": 16799,
+            "source": "setup.cfg",
+            "nativeTargetPort": 16799,
+            "tcp9TargetPort": 0,
+            "tcp9Address": "0.0.0.0"
+          },
+          {
+            "role": "restarted",
+            "simulconnect": 1,
+            "localGamePort": 16801,
+            "source": "setup.cfg",
+            "nativeTargetPort": 16799,
+            "tcp9TargetPort": 16799,
+            "tcp9Address": "127.0.0.1"
+          }
+        ],
+        "modProbe": {
+          "battleId": 1802342463,
+          "configSha256": "9629efcabbbdb4bb67a8e61c323b5bf57b0249efe2f1d4e69a550c6928c9bc97",
+          "seed": 2451370211,
+          "diagnostics": [
+            {
+              "active": 1,
+              "clockHeldObservations": 0,
+              "forcedOff": false,
+              "nativeGameSeconds": 3397314.5710000005,
+              "seed": 2451370211,
+              "sessionId": "session-1",
+              "snapshot": {
+                "players": [
+                  {
+                    "allies": [],
+                    "owner": 1,
+                    "stormPower": 300
+                  },
+                  {
+                    "allies": [],
+                    "owner": 2,
+                    "stormPower": 6500
+                  }
+                ],
+                "selection": null,
+                "state": {
+                  "gameSeconds": 3397314.5570000005,
+                  "localOwner": 1,
+                  "logicalSize": {
+                    "height": 768,
+                    "width": 1024
+                  },
+                  "mapRect": {
+                    "bottom": 768,
+                    "left": 85,
+                    "right": 1024,
+                    "top": 0
+                  },
+                  "mission": "LAN",
+                  "paused": false,
+                  "sessionId": "session-1"
+                }
+              }
+            },
+            {
+              "active": 1,
+              "clockHeldObservations": 3,
+              "forcedOff": false,
+              "nativeGameSeconds": 3397314.7830000003,
+              "seed": 2451370211,
+              "sessionId": "session-1",
+              "snapshot": {
+                "players": [
+                  {
+                    "allies": [],
+                    "owner": 1,
+                    "stormPower": 300
+                  },
+                  {
+                    "allies": [],
+                    "owner": 2,
+                    "stormPower": 6500
+                  }
+                ],
+                "selection": {
+                  "health": 100,
+                  "owner": 2,
+                  "typeId": 158
+                },
+                "state": {
+                  "gameSeconds": 3397314.768,
+                  "localOwner": 2,
+                  "logicalSize": {
+                    "height": 768,
+                    "width": 1024
+                  },
+                  "mapRect": {
+                    "bottom": 672,
+                    "left": 85,
+                    "right": 1024,
+                    "top": 0
+                  },
+                  "mission": "LAN",
+                  "paused": false,
+                  "sessionId": "session-1"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "off-production-restart-simul0": {
+      "passed": false,
+      "exe": "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+      "exeSha256": "2b540d4f85c371bf04c536f726926e6af6640b9dd4fa23410bf0db3e7d70b891",
+      "peers": [
+        {
+          "role": "restarted",
+          "exitCode": 0
+        },
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "lobbyNetworkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 0,
+          "localGamePort": 16799,
+          "source": "explicit"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 0,
+          "localGamePort": 16801,
+          "source": "explicit"
+        }
+      ],
+      "steadySeconds": 4.304515399999218,
+      "identity": [
+        {
+          "owner": 1,
+          "subscriber": 6356993,
+          "name": "LocalHost",
+          "flags": 67
+        },
+        {
+          "owner": 2,
+          "subscriber": 6356994,
+          "name": "OpponentBot",
+          "flags": 67
+        }
+      ],
+      "world": [
+        [
+          "6711",
+          "0"
+        ]
+      ],
+      "networkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 0,
+          "localGamePort": 16799,
+          "source": "explicit",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 0,
+          "tcp9Address": "0.0.0.0"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 0,
+          "localGamePort": 16801,
+          "source": "explicit",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 16799,
+          "tcp9Address": "127.0.0.1"
+        }
+      ],
+      "production": {
+        "templeSite": [
+          600,
+          420
+        ],
+        "unitSite": [
+          450,
+          420
+        ],
+        "beforeSp": [
+          1500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500
+        ],
+        "afterSp": [
+          1100,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500
+        ],
+        "units": [
+          [
+            {
+              "sid": 15249,
+              "asset": "sunWalker",
+              "owner": 1,
+              "x": 116.0,
+              "y": 204.0,
+              "hp": 50
+            }
+          ],
+          [
+            {
+              "sid": 15249,
+              "asset": "sunWalker",
+              "owner": 1,
+              "x": 116.0,
+              "y": 204.0,
+              "hp": 50
+            }
+          ]
+        ],
+        "saved": {
+          "bytes": 976,
+          "owner": 1,
+          "sp": 1100,
+          "sha256": "cf75ccdd6ce48d2236f6741798e0121280bae2dee86c816e0aff94d901805593"
+        }
+      },
+      "extraBuild": {
+        "workshopSite": [
+          480,
+          380
+        ],
+        "workshops": [
+          [
+            {
+              "sid": 15250,
+              "asset": "sunFactory",
+              "owner": 1,
+              "x": 121.0,
+              "y": 204.0,
+              "hp": 3000
+            }
+          ],
+          [
+            {
+              "sid": 15250,
+              "asset": "sunFactory",
+              "owner": 1,
+              "x": 121.0,
+              "y": 204.0,
+              "hp": 3000
+            }
+          ]
+        ],
+        "beforeSp": [
+          1100,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500
+        ],
+        "afterSp": [
+          300,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500,
+          6500
+        ],
+        "sourceBridge": [
+          "119",
+          "0",
+          "2",
+          "33973783",
+          "64"
+        ],
+        "bridges": [
+          [
+            [
+              "15252",
+              "bridge",
+              "1",
+              "-1",
+              "129",
+              "196",
+              "129",
+              "196",
+              "35",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ],
+          [
+            [
+              "15252",
+              "bridge",
+              "1",
+              "-1",
+              "129",
+              "196",
+              "129",
+              "196",
+              "35",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ]
+        ],
+        "saved": {
+          "bytes": 976,
+          "owner": 1,
+          "sp": 300,
+          "sha256": "b43eecc72f0216e072b9e755e9bb5f242267b5fcaaebe99f57d647d7847f3bcc"
+        }
+      },
+      "error": "AssertionError(\"재시작 뒤 공유 월드/SP 불일치: SID=['15252'], SP=[[300, 6500, 6500, 6500, 6500, 6500, 6500, 6500], [300, 6500, 6500, 6500, 6500, 6500, 6500, 6500]]\")"
+    },
+    "mod-takeover": {
+      "passed": true,
+      "exe": "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+      "exeSha256": "2b540d4f85c371bf04c536f726926e6af6640b9dd4fa23410bf0db3e7d70b891",
+      "peers": [
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 1
+        }
+      ],
+      "lobbyNetworkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 1,
+          "localGamePort": 16799,
+          "source": "setup.cfg"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 1,
+          "localGamePort": 16801,
+          "source": "setup.cfg"
+        }
+      ],
+      "steadySeconds": 7.4180062000014,
+      "identity": [
+        {
+          "owner": 1,
+          "subscriber": 6356993,
+          "name": "LocalHost",
+          "flags": 67
+        },
+        {
+          "owner": 2,
+          "subscriber": 6356994,
+          "name": "OpponentBot",
+          "flags": 67
+        }
+      ],
+      "world": [
+        [
+          "5906",
+          "0"
+        ]
+      ],
+      "networkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 1,
+          "localGamePort": 16799,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 0,
+          "tcp9Address": "0.0.0.0"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 1,
+          "localGamePort": 16801,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 16799,
+          "tcp9Address": "127.0.0.1"
+        }
+      ],
+      "modProbe": {
+        "battleId": 1802343022,
+        "configSha256": "9629efcabbbdb4bb67a8e61c323b5bf57b0249efe2f1d4e69a550c6928c9bc97",
+        "seed": 3467792021,
+        "packages": [
+          {
+            "id": "lan.tcp-probe",
+            "version": "1.0.0",
+            "sha256": "b252e585dda8a7ed0864a6a8d8083ce665bfa7c314e751819829259a29472cf1"
+          }
+        ],
+        "runtimeSha256": "c3a4ba3a4b05928011de1cc5ecf2f74b2d90c429f374b2f6868bb9cd309871a9",
+        "peers": [
+          {
+            "role": "host",
+            "localOwner": 1,
+            "sessionId": "session-1",
+            "selected": 15001,
+            "selection": {
+              "health": 100,
+              "owner": 1,
+              "typeId": 158
+            },
+            "samples": [
+              667159800,
+              1831904629,
+              1247350522
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          },
+          {
+            "role": "bot",
+            "localOwner": 2,
+            "sessionId": "session-1",
+            "selected": 15002,
+            "selection": {
+              "health": 100,
+              "owner": 2,
+              "typeId": 158
+            },
+            "samples": [
+              667159800,
+              1831904629,
+              1247350522
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          }
+        ]
+      },
+      "hostTermination": {
+        "requested": true,
+        "exitCode": 1
+      },
+      "takeover": {
+        "role": [
+          [
+            "1",
+            "1"
+          ]
+        ],
+        "session": [
+          [
+            "2",
+            "1"
+          ]
+        ],
+        "world": [
+          [
+            "5906",
+            "0"
+          ]
+        ],
+        "networkOptions": {
+          "role": "bot",
+          "simulconnect": 1,
+          "localGamePort": 16801,
+          "source": "setup.cfg"
+        },
+        "modProbe": {
+          "diagnostic": {
+            "active": 1,
+            "clockHeldObservations": 14,
+            "forcedOff": false,
+            "nativeGameSeconds": 3397819.3880000003,
+            "seed": 3467792021,
+            "sessionId": "session-1",
+            "snapshot": {
+              "players": [
+                {
+                  "allies": [],
+                  "owner": 2,
+                  "stormPower": 6500
+                }
+              ],
+              "selection": {
+                "health": 100,
+                "owner": 2,
+                "typeId": 158
+              },
+              "state": {
+                "gameSeconds": 3397819.3800000004,
+                "localOwner": 2,
+                "logicalSize": {
+                  "height": 768,
+                  "width": 1024
+                },
+                "mapRect": {
+                  "bottom": 768,
+                  "left": 85,
+                  "right": 1024,
+                  "top": 0
+                },
+                "mission": "LAN",
+                "paused": false,
+                "sessionId": "session-1"
+              }
+            }
+          },
+          "battle": {
+            "battleId": 1802343022,
+            "configSha256": "9629efcabbbdb4bb67a8e61c323b5bf57b0249efe2f1d4e69a550c6928c9bc97",
+            "disposed": false,
+            "failure": "",
+            "faultedIds": [],
+            "ready": true,
+            "seed": 3467792021,
+            "seedKnown": true
+          }
+        },
+        "acceptedLog": true
+      }
+    },
+    "off-takeover-simul0": {
+      "passed": true,
+      "exe": "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+      "exeSha256": "2b540d4f85c371bf04c536f726926e6af6640b9dd4fa23410bf0db3e7d70b891",
+      "peers": [
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 1
+        }
+      ],
+      "lobbyNetworkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 0,
+          "localGamePort": 16799,
+          "source": "explicit"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 0,
+          "localGamePort": 16801,
+          "source": "explicit"
+        }
+      ],
+      "steadySeconds": 4.26544930000091,
+      "identity": [
+        {
+          "owner": 1,
+          "subscriber": 6356993,
+          "name": "LocalHost",
+          "flags": 67
+        },
+        {
+          "owner": 2,
+          "subscriber": 6356994,
+          "name": "OpponentBot",
+          "flags": 67
+        }
+      ],
+      "world": [
+        [
+          "7050",
+          "0"
+        ]
+      ],
+      "networkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 0,
+          "localGamePort": 16799,
+          "source": "explicit",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 0,
+          "tcp9Address": "0.0.0.0"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 0,
+          "localGamePort": 16801,
+          "source": "explicit",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 16799,
+          "tcp9Address": "127.0.0.1"
+        }
+      ],
+      "hostTermination": {
+        "requested": true,
+        "exitCode": 1
+      },
+      "takeover": {
+        "role": [
+          [
+            "1",
+            "1"
+          ]
+        ],
+        "session": [
+          [
+            "2",
+            "1"
+          ]
+        ],
+        "world": [
+          [
+            "7050",
+            "0"
+          ]
+        ],
+        "networkOptions": {
+          "role": "bot",
+          "simulconnect": 0,
+          "localGamePort": 16801,
+          "source": "explicit"
+        },
+        "acceptedLog": true
+      }
+    }
+  },
+  "complete": false,
+  "remaining": [
+    "off 기존 ID 복구 뒤 bridge SID15252 수명/금 간 상태 불일치 원본 대조/교정",
+    "5b3b 실제 로비/게임 TCP의 네 불일치와 보존 계수",
+    "5b3c 고정 원문/다음 설정/로컬 오류 복구/최종 결정론 대조",
+    "CP-MOD-5c 배포",
+    "CP-POST-MOD-1 DN 계획",
+    "CP-POST-MOD-2 한영 MOD 개발 문서"
+  ],
+  "protection": {
+    "protected": {
+      "count": 3232,
+      "changed": []
+    },
+    "game": {
+      "count": 1393,
+      "changed": []
+    }
+  }
+}
