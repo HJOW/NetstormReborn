@@ -8,13 +8,15 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client.Tests;
 
 /// <summary>신규 Fort 부모가 원래 장기 저장소와 난수를 공유하는지 검사한다.</summary>
-public sealed class HostSessionNewFortTests
+public sealed partial class HostSessionNewFortTests
 {
     /// <summary>보호 자산은 읽기만 하고 새 manager·파일은 임시 작업 경로에 설치한다.</summary>
     private sealed class Scene : IDisposable
     {
         /// <summary>검사 작업본 경로의 수명이다.</summary>
         public readonly EditorTempRoot Temp = new();
+        /// <summary>같은 실제 이관 완료 장부/작업 namespace다.</summary>
+        public readonly EditorCatalogWorkspace Workspace;
         /// <summary>같은 실제 장기 SP와 게임 난수다.</summary>
         public readonly ClientSpGlobals Sp;
         /// <summary>검사 대상의 실제 Session이다.</summary>
@@ -32,7 +34,7 @@ public sealed class HostSessionNewFortTests
         /// <summary>제목 호출의 관측 횟수다.</summary>
         public int Titles;
         /// <summary>실제 자산/Pool/표/보상/SP와 빈 새 manager를 준비한다. World 적재를 합성하지 않는다.</summary>
-        public Scene(bool editor)
+        public Scene(bool editor, bool manager = true)
         {
             string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
             var startup = new HostStartupScene(data); var game = new ClientGameplayGlobals(new());
@@ -52,8 +54,10 @@ public sealed class HostSessionNewFortTests
             game.World.Editor = editor ? 1u : 0u; game.World.MissionPost = editor; game.CoreData.Select(game.Player, 0, 1, 1);
             game.CoreData.Current.Span.Fill(0xdd); Session.Sp.Set(1, BitConverter.SingleToUInt32Bits(750f));
             Directory.CreateDirectory(Temp.Work);
-            var files = new EditorFiles(Temp.Work, [Temp.Source]); Path = files.ResolvePath("new.fort");
-            NewFortManagerDevices.CreateNewEditorFortManager(templates, files, 1, Path, 0);
+            Directory.CreateDirectory(Temp.Source);
+            Workspace = new(new GameFileSystem(Temp.Source, []), Temp.Work, [Temp.Source]);
+            EditorFiles files = Workspace.Files; Path = files.ResolvePath("new.fort");
+            if (manager) NewFortManagerDevices.CreateNewEditorFortManager(templates, files, 1, Path, 0);
             Session.BindTemplateAllocationBytes((_, bytes) => bytes.Clear()); Session.BuildTemplateSaveDevices(surface.Storage.Types, files.Writer());
             Snapshot = new(surface, templates, _ => 0); Config.Set("registeredSubId", "731");
             Registration = ClientFortSubscriberRegistration.Build(Config, new(), Session.Crt,
@@ -68,7 +72,7 @@ public sealed class HostSessionNewFortTests
         /// <summary>제품 stream의 실제 현재 섹션 바이트다.</summary>
         public byte[] Section(string name) => Session.Templates.Template(1).Section(name).ToArray();
         /// <summary>실제 Player/프로세스 뷰를 반납한 뒤 작업 디렉토리를 제거한다.</summary>
-        public void Dispose() { Session.ReleasePlayerRecordViews(); Temp.Dispose(); }
+        public void Dispose() { Session.ReleasePlayerRecordViews(); Workspace.Dispose(); Temp.Dispose(); }
     }
 
     /// <summary>편집/일반 신규 자료가 현재 SP를 비우고 같은 Core·ID·120BYTE·Money/State를 기록한다.</summary>
