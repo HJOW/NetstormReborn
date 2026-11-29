@@ -2521,6 +2521,7 @@ docs/webpj-e1379-evidence/before-browser.log whitespace=cr-at-eol,-blank-at-eol
 cpppj/third_party/acorn/acorn.mjs -text
 cpppj/third_party/acorn/LICENSE -text
 cpppj/assets/modding/v0/*.js -text
+cpppj/assets/modding/v0/licenses/** -text
 docs/webpj-e1380-evidence/** whitespace=cr-at-eol
 docs/webpj-e1380-evidence/native-instrumentation.patch whitespace=cr-at-eol,-blank-at-eol
 docs/webpj-e1380-evidence/next-hud-app.patch whitespace=cr-at-eol,-blank-at-eol

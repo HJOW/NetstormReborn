@@ -1,0 +1,12 @@
+{
+  "profile": "stdlib-fdlibm-js-v0",
+  "apiVersion": "0.1.0",
+  "entry": "webpj/www/modding/mod-math.js",
+  "entrySha256": "5213402437ea6025226842c89e9beeac7a6934e5b1413fe2c8e120dcbc0ca03a",
+  "lock": "webpj/package-lock.json",
+  "lockSha256": "820437a03c1e31b8c46ccc86f6d0ad4ae31389a18626df10c5903562c4fd127f",
+  "webpack": "5.113.0",
+  "bytes": 308226,
+  "sha256": "8c7f004e8712643b8133bf928800963ce4d66e29ad2240cd4e63b79fa2706ae4",
+  "licensePackages": 172
+}

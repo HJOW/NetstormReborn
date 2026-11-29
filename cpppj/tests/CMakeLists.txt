@@ -3941,6 +3941,12 @@ target_sources(netstorm_tests PRIVATE ModFilesTests.cpp)
 add_executable(netstorm_mod_files_tests FocusedTestMain.cpp ModFilesTests.cpp)
 target_link_libraries(netstorm_mod_files_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_mod_files_tests)
+# CP-MOD-3c: 같은 고정 JS 수학285벡터와 공통 독립 RNG를 실제 QuickJS에 대조한다.
+set_source_files_properties(ModMathTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_MOD_MATH_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../..\"")
+target_sources(netstorm_tests PRIVATE ModMathTests.cpp)
+add_executable(netstorm_mod_math_tests FocusedTestMain.cpp ModMathTests.cpp)
+target_link_libraries(netstorm_mod_math_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_mod_math_tests)
 # 실제 zlocal 양끝(LocalMissionTransport)을 쓰는 연결 등록/활동/전투 이탈 시험만 통합 검사 없이 선택 실행한다. 서버 끝은 Poll의 accept에서 생긴다(단위1304).
 add_executable(netstorm_local_transport_tests FocusedTestMain.cpp LocalMissionTransportTests.cpp ConnectionRegistrationTests.cpp ConnectionActivityTransportTests.cpp BattleLeaveTests.cpp)
 target_sources(netstorm_local_transport_tests PRIVATE EditorLocalTransportTests.cpp) # 일반 Fort의 Source 반납/새 TCP 재사용 경계도 같은 창 없는 집중 대상으로 검사한다(1366).

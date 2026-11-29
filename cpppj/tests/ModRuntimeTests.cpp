@@ -27,10 +27,13 @@ Json ReadFixture(const char* name) {
     return json.value_or(Json{});
 }
 // API는 WB 기준 구현 원문 그대로다. 검사가 이를 복제하거나 문자열 치환하지 않는다.
-std::string ApiSource() { return ReadText(std::string(NETSTORM_MOD_RUNTIME_ROOT) + "/webpj/www/modding/mod-api.js"); }
+netstorm::platform::modding::ModRuntimeSources TrustedSources() {
+    const auto root = std::string(NETSTORM_MOD_RUNTIME_ROOT) + "/cpppj/assets/modding/v0/";
+    return {ReadText(root + "mod-api.js"), ReadText(root + "mod-math.js")};
+}
 // 작은 모드도 실제 모듈 평가/default 등록/공통 구독을 거친다.
 std::unique_ptr<ModRuntime> Runtime(std::string source, std::string id = "test.mod") {
-    return std::make_unique<ModRuntime>(std::move(id), 1, ApiSource(), std::vector<ScriptModuleSource>{{"main.js", std::move(source)}}, "main.js");
+    return std::make_unique<ModRuntime>(std::move(id), 1, TrustedSources(), std::vector<ScriptModuleSource>{{"main.js", std::move(source)}}, "main.js");
 }
 // 공통 첫 미션 경계를 별도 상태 주입 없이 같은 정규화 입력으로 공급한다.
 Json FirstCase() { return ReadFixture("core-trace.json")["cases"].Items().front(); }
@@ -46,7 +49,7 @@ TEST_CASE(ModRuntime_CommonPackageAndFiveBoundariesMatchWebReference) {
     std::vector<ScriptModuleSource> modules;
     // 패키지의 모든 원문을 이름/내용 그대로 공급한다.
     for (const auto& [name, source] : package["modules"].Members()) modules.push_back({name, source.AsString()});
-    ModRuntime runtime(package["manifest"]["id"].AsString(), static_cast<std::uint32_t>(trace["sessionSeed"].AsInt()), ApiSource(), std::move(modules), package["manifest"]["entry"].AsString());
+    ModRuntime runtime(package["manifest"]["id"].AsString(), static_cast<std::uint32_t>(trace["sessionSeed"].AsInt()), TrustedSources(), std::move(modules), package["manifest"]["entry"].AsString());
     const auto registered = runtime.Register();
     CheckSuccess(registered);
     CHECK(registered.output.Dump() == trace["registration"].Dump());
@@ -203,7 +206,7 @@ TEST_CASE(ModRuntime_SynchronousModuleCyclesUseNativeModuleSemantics) {
         {"main.js", "import {value} from './sub/value.js'; export const base = 3; export default ns => ns.log('info',String(value()));"},
         {"sub/value.js", "import {base} from '../main.js'; export function value() { return base + 4; }"}
     };
-    ModRuntime runtime("cycle.mod", 1, ApiSource(), std::move(modules), "main.js");
+    ModRuntime runtime("cycle.mod", 1, TrustedSources(), std::move(modules), "main.js");
     const auto result = runtime.Register();
     CheckSuccess(result);
     CHECK(result.output["logs"].Items().size() == 1 && result.output["logs"].Items().front()["text"].AsString() == "7");

@@ -33,6 +33,8 @@ for (const name of ['Date', 'performance', 'setTimeout', 'clearTimeout', 'setInt
     if (Object.hasOwn(globalThis, name)) delete globalThis[name];
 }
 Object.defineProperty(Math, 'random', { value: denied, writable: false, configurable: false });
+// 같은 WB 순수 JS 알고리즘을 적용한 뒤 고정한다. 게임 자체의 C++ 난수/수학은 바꾸지 않는다.
+globalThis.Math = createModMath(Math);
 // 플랫폼 로그 이외의 console/print 기능은 제공하지 않는다.
 Object.defineProperty(globalThis, 'console', { value: Object.freeze({
     // 보통 console.log를 공개 info 로그로 보낸다.

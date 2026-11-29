@@ -97,7 +97,8 @@ TEST_CASE(ModFiles_ValidatedSnapshotFeedsMemoryLoaderWithoutRereadingFiles) {
     const auto package = ReadModDirectory(UserDataRoot(base), "test.mod", validator);
     CHECK(package.succeeded);
     Write(directory / "main.js", "throw new Error('changed after validation'); export default () => {}; ");
-    auto runtime = CreateValidatedModRuntime(package, 1, Read(std::filesystem::path(NETSTORM_MOD_FILES_ROOT) / "cpppj/assets/modding/v0/mod-api.js"));
+    const auto assets = std::filesystem::path(NETSTORM_MOD_FILES_ROOT) / "cpppj/assets/modding/v0";
+    auto runtime = CreateValidatedModRuntime(package, 1, {Read(assets / "mod-api.js"), Read(assets / "mod-math.js")});
     const auto result = runtime->Register();
     CHECK(result.succeeded && result.output["logs"].Items().size() == 1);
     CHECK(result.output["logs"].Items().front()["text"].AsString() == "사제");
@@ -177,10 +178,10 @@ TEST_CASE(ModFiles_WriteSharingConflictRejectsAndAllHandlesRelease) {
 // 검증 실패/검증 뒤 바뀐 사본은 실행기 생성으로 우회하지 않는다.
 TEST_CASE(ModFiles_RuntimeFactoryRejectsUnvalidatedOrMutatedPackage) {
     bool failed = false;
-    try { static_cast<void>(CreateValidatedModRuntime({}, 1, "")); } catch (const std::invalid_argument&) { failed = true; }
+    try { static_cast<void>(CreateValidatedModRuntime({}, 1, {})); } catch (const std::invalid_argument&) { failed = true; }
     CHECK(failed);
     auto package = Validator().Validate(Package().Dump()); CHECK(package.succeeded);
     package.package.Set("unexpected", true); failed = false;
-    try { static_cast<void>(CreateValidatedModRuntime(package, 1, "")); } catch (const std::invalid_argument&) { failed = true; }
+    try { static_cast<void>(CreateValidatedModRuntime(package, 1, {})); } catch (const std::invalid_argument&) { failed = true; }
     CHECK(failed);
 }

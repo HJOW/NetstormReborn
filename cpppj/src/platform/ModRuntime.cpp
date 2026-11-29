@@ -17,8 +17,8 @@ constexpr std::string_view kApiModule = "netstorm:api";
 }
 
 // 원문을 보관할 뿐 실행하지 않는다. 실제 모듈 평가는 Register에서 한 번 일어난다.
-ModRuntime::ModRuntime(std::string id, std::uint32_t sessionSeed, std::string trustedApiSource, std::vector<ScriptModuleSource> modules, std::string entry)
-    : id_(std::move(id)), seed_(sessionSeed), apiSource_(std::move(trustedApiSource)), modules_(std::move(modules)), entry_(std::move(entry)) {}
+ModRuntime::ModRuntime(std::string id, std::uint32_t sessionSeed, ModRuntimeSources trustedSources, std::vector<ScriptModuleSource> modules, std::string entry)
+    : id_(std::move(id)), seed_(sessionSeed), trustedSources_(std::move(trustedSources)), modules_(std::move(modules)), entry_(std::move(entry)) {}
 
 // 엔진/context가 살아 있는 동안에만 구독이 존재한다.
 ModRuntime::~ModRuntime() { Dispose(); }
@@ -30,8 +30,9 @@ ModExecution ModRuntime::Register() {
     registered_ = true;
     try {
         auto sources = std::move(modules_);
-        sources.push_back({"netstorm:environment", std::string(kTextEncoderPrelude) + std::string(kModIsolationSource)});
-        sources.push_back({std::string(kApiModule), apiSource_});
+        sources.push_back({"netstorm:math", trustedSources_.math});
+        sources.push_back({"netstorm:environment", "import {createModMath} from 'netstorm:math';\n" + std::string(kTextEncoderPrelude) + std::string(kModIsolationSource)});
+        sources.push_back({std::string(kApiModule), trustedSources_.api});
         // 신뢰 bridge만 실제 runtime을 보유하고 guest에게는 동결된 공개 API만 전달한다.
         const std::string bridge = "import { withModLog } from 'netstorm:environment';\nimport { ModRuntime } from 'netstorm:api';\nimport registerMod from " + Json(entry_).Dump() + R"JS(;
 // 이 모드 인스턴스의 구독/사본/독립 RNG를 호스트 closure 안에 보관한다.
@@ -83,7 +84,7 @@ export default function invoke(request) {
         engine_ = std::make_unique<ScriptEngine>(ScriptEngineLimits{kQuickJsMemoryBytes, kQuickJsStackBytes, kTimeLimitMilliseconds});
         const auto request = Json::MakeObject().Set("op", "register").Set("modId", id_).Set("sessionSeed", seed_);
         auto result = engine_->LoadSynchronousModules(sources, kBridgeEntry, request.Dump());
-        apiSource_.clear(); modules_.clear();
+        trustedSources_ = {}; modules_.clear();
         return Finish(std::move(result));
     } catch (const std::exception& error) { return Fail("scriptError", error.what()); }
 }
@@ -133,7 +134,7 @@ ModExecution ModRuntime::Fail(std::string code, std::string message) {
 }
 
 // 독립 난수·구독·JS 참조는 runtime 파괴와 함께 반납된다. 재시작은 새 객체로만 한다.
-void ModRuntime::Dispose() { disabled_ = true; engine_.reset(); modules_.clear(); apiSource_.clear(); }
+void ModRuntime::Dispose() { disabled_ = true; engine_.reset(); modules_.clear(); trustedSources_ = {}; }
 // 실패/종료 여부를 UI/Session 관리자가 읽는다.
 bool ModRuntime::Disabled() const { return disabled_; }
 // 해제 뒤0을 돌려 반복 미션 전환의 자원 반납을 검사할 수 있다.
@@ -142,13 +143,13 @@ std::size_t ModRuntime::MemoryUsedBytes() const { return engine_ ? engine_->Memo
 const ModExecution& ModRuntime::LastFailure() const { return lastFailure_; }
 
 // 검증 뒤 사본이 바뀌지 않았는지도 확인해 같은 미션 패키지의 정적 소스만 로더에 넘긴다.
-std::unique_ptr<ModRuntime> CreateValidatedModRuntime(const ModPackageResult& package, std::uint32_t sessionSeed, std::string trustedApiSource) {
+std::unique_ptr<ModRuntime> CreateValidatedModRuntime(const ModPackageResult& package, std::uint32_t sessionSeed, ModRuntimeSources trustedSources) {
     const auto normalized = Json::Parse(package.normalized);
     if (!package.succeeded || !normalized || normalized->Dump() != package.package.Dump()) throw std::invalid_argument("실행할 모드 패키지의 검증 결과가 없거나 변경되었습니다.");
     const auto& manifest = (*normalized)["manifest"];
     std::vector<ScriptModuleSource> modules;
     // 실제 파일을 다시 읽지 않고 검증할 때 고정한 원문만 복사한다.
     for (const auto& [name, source] : (*normalized)["modules"].Members()) modules.push_back({name, source.AsString()});
-    return std::make_unique<ModRuntime>(manifest["id"].AsString(), sessionSeed, std::move(trustedApiSource), std::move(modules), manifest["entry"].AsString());
+    return std::make_unique<ModRuntime>(manifest["id"].AsString(), sessionSeed, std::move(trustedSources), std::move(modules), manifest["entry"].AsString());
 }
 } // namespace netstorm::platform::modding
