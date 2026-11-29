@@ -2,6 +2,7 @@
 #include "TestSupport.h"
 #include "platform/Json.h"
 #include "platform/ModContract.h"
+#include "platform/ModLanConfig.h" // 원래 입력 계약에 더한 실제 LAN 확장 버전을 대조한다.
 #include "platform/ScriptEngine.h"
 #include "client/InputEvent.h"
 #include <fstream>
@@ -82,5 +83,8 @@ TEST_CASE(ModContract_CppBindingsUseActualInputQueue) {
     CHECK(json["nativeInputBits"]["shift"].AsInt() == InputCode::kShift);
     CHECK(json["nativeInputBits"]["control"].AsInt() == InputCode::kControl);
     CHECK(json["fixturePolicy"].AsString() == "force-disabled");
-    CHECK(json["lanPolicy"].AsString() == "disabled-until-shared-extension");
+    CHECK(json["lanPolicy"].AsString() == "disabled-until-admission-runtime-and-recovery-validated");
+    CHECK(json["lanExtension"]["version"].AsInt() == contract::kModLanVersion);
+    CHECK(json["lanExtension"]["contract"].AsString() == "../lan-v1/contract.json");
+    CHECK(json["lanExtension"]["nativeWireUnchanged"].AsBool());
 }

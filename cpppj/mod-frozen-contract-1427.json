@@ -1,0 +1,269 @@
+{
+  "unit": 1427,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "product": 1426,
+  "exeSha256": "647fbfcb5451a1e54ecd8a86ae135554a335df62e651869e03e9001ea1427c3d",
+  "initial": {
+    "unit": 1427,
+    "host": "HJOW-Athlon",
+    "lastDecompileHost": "HJOW-Athlon",
+    "exeSha256": "647fbfcb5451a1e54ecd8a86ae135554a335df62e651869e03e9001ea1427c3d",
+    "tests": [
+      {
+        "target": "mod_contract",
+        "exitCode": 1,
+        "tests": 3,
+        "failedChecks": 1
+      },
+      {
+        "target": "mod_runtime",
+        "exitCode": 0,
+        "tests": 21,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_package",
+        "exitCode": 0,
+        "tests": 13,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_files",
+        "exitCode": 0,
+        "tests": 9,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_math",
+        "exitCode": 0,
+        "tests": 5,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_input",
+        "exitCode": 0,
+        "tests": 11,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_session",
+        "exitCode": 0,
+        "tests": 17,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_store",
+        "exitCode": 0,
+        "tests": 12,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_manager",
+        "exitCode": 0,
+        "tests": 13,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_lan_config",
+        "exitCode": 0,
+        "tests": 11,
+        "failedChecks": 0
+      },
+      {
+        "target": "lan_recovery_capsule",
+        "exitCode": 0,
+        "tests": 8,
+        "failedChecks": 0
+      },
+      {
+        "target": "lan_recovery_store",
+        "exitCode": 0,
+        "tests": 18,
+        "failedChecks": 0
+      },
+      {
+        "target": "client_lan_recovery",
+        "exitCode": 0,
+        "tests": 11,
+        "failedChecks": 0
+      }
+    ],
+    "total": 152,
+    "passed": false
+  },
+  "corrected": {
+    "target": "mod_contract",
+    "tests": 3,
+    "exitCode": 0,
+    "failedChecks": 0,
+    "oldExpectation": "disabled-until-shared-extension",
+    "currentExpectation": "disabled-until-admission-runtime-and-recovery-validated",
+    "extensionVersion": 1,
+    "nativeWireUnchanged": true
+  },
+  "latest": {
+    "total": 152,
+    "failedChecks": 0,
+    "tests": [
+      {
+        "target": "mod_contract",
+        "exitCode": 0,
+        "tests": 3,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_runtime",
+        "exitCode": 0,
+        "tests": 21,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_package",
+        "exitCode": 0,
+        "tests": 13,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_files",
+        "exitCode": 0,
+        "tests": 9,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_math",
+        "exitCode": 0,
+        "tests": 5,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_input",
+        "exitCode": 0,
+        "tests": 11,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_session",
+        "exitCode": 0,
+        "tests": 17,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_store",
+        "exitCode": 0,
+        "tests": 12,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_manager",
+        "exitCode": 0,
+        "tests": 13,
+        "failedChecks": 0
+      },
+      {
+        "target": "mod_lan_config",
+        "exitCode": 0,
+        "tests": 11,
+        "failedChecks": 0
+      },
+      {
+        "target": "lan_recovery_capsule",
+        "exitCode": 0,
+        "tests": 8,
+        "failedChecks": 0
+      },
+      {
+        "target": "lan_recovery_store",
+        "exitCode": 0,
+        "tests": 18,
+        "failedChecks": 0
+      },
+      {
+        "target": "client_lan_recovery",
+        "exitCode": 0,
+        "tests": 11,
+        "failedChecks": 0
+      }
+    ],
+    "method": "initial other149 plus corrected contract3; no full rerun"
+  },
+  "sharedFiles": {
+    "shared/modding/v0/conformance/core-probe.nsmod.json": "9e8ba7b94484de371230ce711ca5676fae33c50889b0265a33732eb05d6ef3b5",
+    "shared/modding/v0/conformance/core-trace.json": "aa8e0dc9fb8640c2bc2171662eb70f44fdde8c3e63117aa6dc19b3284bc7464b",
+    "shared/modding/v0/conformance/math-grid.json": "8b70d344b3236a645f405bded6afd9a900b1ad0eda1e0a484ac4e3ff1098907d",
+    "shared/modding/v0/conformance/math-vectors.json": "7876b2224860c86e8d512ba901828a8a7e7da64e8efc193a3cd4a7963ad1e715",
+    "shared/modding/v0/conformance/README.md": "11b018e88d47a6679560ece70830cfdb046e17b21c586578fd80ca886e404d4a",
+    "shared/modding/v0/conformance/rng-vectors.json": "f20dcc5d0973f3dfadf4ddbdbf6fe75c34719884e79d04cecf0543100a48af9c",
+    "shared/modding/v0/contract.json": "b1354b205d04fb3233ecf363a4f565504bcfff20ea6328d514f338dd29b46cfb",
+    "shared/modding/v0/cpp-bindings.json": "016f877dd9adbc1caef112df33c8a6d56f400e5aa63583097505c52e12a3582b",
+    "shared/modding/v0/examples/session-observer.nsmod.json": "5df6eb37a8fabaec51245f66079e5a84252f77e0c2c4d47010ebe4281230d476",
+    "shared/modding/v0/manifest.schema.json": "c2708f7a58b73fe8c2fb1d34ef4a80fe9d8d81921d781ddc0548ef2a0402ada1",
+    "shared/modding/lan-v1/conformance/admission-vectors.json": "4c2321efff650d7fa5cf3afd4a5542eedafacafe7148dae714a8f776aa4e19ae",
+    "shared/modding/lan-v1/conformance/config-vectors.json": "95261f523f2578c5a65ae10550f81b05326abfa9a83651fe23d0c85797c4beda",
+    "shared/modding/lan-v1/contract.json": "51eef7ef653f0795ee2c5cf6ba6e206da2c85b16bd18957eb2c447ad7a7ec936",
+    "shared/modding/lan-v1/examples/tcp-probe.nsmod.json": "e617c079f3d2ac26f3bc3c1cfb4c90a86898a18d6ccb6bb3e7ede7fd20bb9405"
+  },
+  "actualGameRuns": 0,
+  "pending": "5b3c2 real TCP management/fault recovery; then5c",
+  "scope": "5b3c1-windowless",
+  "passed": true,
+  "sharedBlobs": {
+    "shared/modding/v0/conformance/core-probe.nsmod.json": {
+      "head": "07639ea2d5578538820f9b2f3345d2c878a064e5",
+      "workingTreeAfterGitFilters": "07639ea2d5578538820f9b2f3345d2c878a064e5"
+    },
+    "shared/modding/v0/conformance/core-trace.json": {
+      "head": "f8e52a356b6c0aadad5e65fa56e151efc1a286f9",
+      "workingTreeAfterGitFilters": "f8e52a356b6c0aadad5e65fa56e151efc1a286f9"
+    },
+    "shared/modding/v0/conformance/math-grid.json": {
+      "head": "02e89c47dcb3b54de8b9c174b43f057087ea6811",
+      "workingTreeAfterGitFilters": "02e89c47dcb3b54de8b9c174b43f057087ea6811"
+    },
+    "shared/modding/v0/conformance/math-vectors.json": {
+      "head": "ce85cbffc1ac92f3a5648b24a7884ca39a79eb22",
+      "workingTreeAfterGitFilters": "ce85cbffc1ac92f3a5648b24a7884ca39a79eb22"
+    },
+    "shared/modding/v0/conformance/README.md": {
+      "head": "b9e9091f6dff44b647fe919844fad457a218b508",
+      "workingTreeAfterGitFilters": "b9e9091f6dff44b647fe919844fad457a218b508"
+    },
+    "shared/modding/v0/conformance/rng-vectors.json": {
+      "head": "e477f6bda1e41ca2d0eeff6730bcc30997b9460b",
+      "workingTreeAfterGitFilters": "e477f6bda1e41ca2d0eeff6730bcc30997b9460b"
+    },
+    "shared/modding/v0/contract.json": {
+      "head": "60a22bc1c6cd4511d35ae98b508cf2ed74e267bc",
+      "workingTreeAfterGitFilters": "60a22bc1c6cd4511d35ae98b508cf2ed74e267bc"
+    },
+    "shared/modding/v0/cpp-bindings.json": {
+      "head": "38fa64dd5aade0903fc72e25ed53aab8663483c4",
+      "workingTreeAfterGitFilters": "38fa64dd5aade0903fc72e25ed53aab8663483c4"
+    },
+    "shared/modding/v0/examples/session-observer.nsmod.json": {
+      "head": "aa46d385884b9f73b7d30daed0df8db3030168f5",
+      "workingTreeAfterGitFilters": "aa46d385884b9f73b7d30daed0df8db3030168f5"
+    },
+    "shared/modding/v0/manifest.schema.json": {
+      "head": "949e4679a332a9882938958094e9bdbe489386a5",
+      "workingTreeAfterGitFilters": "949e4679a332a9882938958094e9bdbe489386a5"
+    },
+    "shared/modding/lan-v1/conformance/admission-vectors.json": {
+      "head": "122b75bd26e8ee648a30cb8dcbe1bdbe7f83b015",
+      "workingTreeAfterGitFilters": "122b75bd26e8ee648a30cb8dcbe1bdbe7f83b015"
+    },
+    "shared/modding/lan-v1/conformance/config-vectors.json": {
+      "head": "4aaf474bc886b3a2b58e98f705879e0f4b6f6cef",
+      "workingTreeAfterGitFilters": "4aaf474bc886b3a2b58e98f705879e0f4b6f6cef"
+    },
+    "shared/modding/lan-v1/contract.json": {
+      "head": "01511b7dc60bc694b4f9408f9f202d1ac3a16d85",
+      "workingTreeAfterGitFilters": "01511b7dc60bc694b4f9408f9f202d1ac3a16d85"
+    },
+    "shared/modding/lan-v1/examples/tcp-probe.nsmod.json": {
+      "head": "c28c17303cc876edc245215afa5a892fc7a12065",
+      "workingTreeAfterGitFilters": "c28c17303cc876edc245215afa5a892fc7a12065"
+    }
+  },
+  "sharedWorkingTreeMatchesHeadAfterGitFilters": true
+}

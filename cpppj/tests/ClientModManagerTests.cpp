@@ -6,7 +6,10 @@
 #include "client/ClientMain.h"
 #include "client/ClientTimeSource.h"
 #include "client/RawGameMenus.h"
+#include "client/LanRecoveryCapsule.h" // 현재 설치와 독립적인 실제 고정 원문 직렬화 경계다.
+#include "client/ModLanBattle.h" // 최초 선언과 로컬 오류 중지의 분리 계약을 사용한다.
 #include "o/OriginalText.h"
+#include <array>
 #include <chrono>
 #include <fstream>
 #include <iterator>
@@ -97,6 +100,33 @@ TEST_CASE(ClientModManager_LanFreezeKeepsValidatedSourcesAfterRemoval) {
     const auto frozen=manager.FreezeForLan();CHECK(frozen->packages.size()==1&&frozen->config.packages.size()==1);CHECK(frozen->sources.api==sources.runtime.api&&frozen->sources.math==sources.runtime.math);
     static_cast<void>(manager.Handle("Patch1101.Mods(disable,test.mod)",0));static_cast<void>(manager.Handle("Patch1101.Mods(remove,test.mod)",0));static_cast<void>(manager.Handle("Patch1101.Mods(removeConfirm,test.mod)",0));
     CHECK(manager.FreezeForLan()->packages.empty());CHECK(frozen->packages.size()==1&&frozen->config.packages.front().id=="test.mod");CHECK(!frozen->sources.api.empty());
+}
+// 실제 교체/삭제 뒤 복구는 옛 원문/seed/오류를 유지하고 다음 실행만 새 원문을 사용한다.
+TEST_CASE(ClientModManager_LanRecoverySeparatesReplacementRemovalAndLateOldFault) {
+    const auto user=Scratch("lan-recovery-replace");const auto sources=Sources();const auto file=user.Root()/"choice.nsmod.json";Write(file,Package());
+    std::vector<ModPackageResult> next; // 실제 관리 성공 콜백이 넘긴 다음 세션의 값 사본이다.
+    ClientModManager manager(user,sources,[&](auto packages,auto){next=std::move(packages);},[&]{return std::optional(file);});
+    static_cast<void>(manager.Handle("Patch1101.Mods(import)",0));static_cast<void>(manager.Handle("Patch1101.Mods(enable,test.mod)",0));
+    const auto frozen=manager.FreezeForLan();CHECK(frozen->packages.size()==1&&next.size()==1);
+    const std::array<std::pair<std::uint32_t,std::uint32_t>,2> routes{{{0x610001,16799},{0x610002,16801}}}; // 두 실제 ID의 광고 포트를 같은 사본으로 저장한다.
+    client::LanRecoveryCapsule capsule;capsule.routes=std::make_shared<const client::LanBattleRoutes>(routes);capsule.frozen=frozen;capsule.battleId=77;capsule.seed=0;
+    const auto original=client::EncodeLanRecoveryCapsule(capsule); // 유효 seed0과 최초 원문을 교체 전에 고정한다.
+    Write(file,Package("2.0.0"));static_cast<void>(manager.Handle("Patch1101.Mods(import)",0));static_cast<void>(manager.Handle("Patch1101.Mods(replaceConfirm,test.mod)",0));CHECK(next.empty());
+    static_cast<void>(manager.Handle("Patch1101.Mods(enable,test.mod)",0));CHECK(next.size()==1&&next.front().package["manifest"]["version"].AsString()=="2.0.0");
+    CHECK(manager.FreezeForLan()->config.sha256!=frozen->config.sha256&&client::EncodeLanRecoveryCapsule(capsule)==original);
+    manager.Fault("test.mod",frozen->packages.front().normalized,"late old battle fault");CHECK(next.size()==1); // 옛 전투 오류로 새 설치를 끄지 않는다.
+    auto oldRuntime=CreateValidatedModRuntime(frozen->packages.front(),capsule.seed,sources.runtime);auto nextRuntime=CreateValidatedModRuntime(next.front(),capsule.seed,sources.runtime);
+    const auto oldOutput=oldRuntime->Register(),nextOutput=nextRuntime->Register();CHECK(oldOutput.succeeded&&nextOutput.succeeded);
+    CHECK(oldOutput.output["logs"].Items().front()["text"].AsString()=="1.0.0"&&nextOutput.output["logs"].Items().front()["text"].AsString()=="2.0.0");
+    capsule.faultedIds.insert("test.mod");const auto faulted=client::EncodeLanRecoveryCapsule(capsule); // 같은 전투의 로컬 오류는 다음 저장과 별도로 남는다.
+    static_cast<void>(manager.Handle("Patch1101.Mods(remove,test.mod)",0));static_cast<void>(manager.Handle("Patch1101.Mods(removeConfirm,test.mod)",0));CHECK(next.empty()&&manager.FreezeForLan()->packages.empty());
+    manager.Fault("test.mod",frozen->packages.front().normalized,"late removed fault");CHECK(next.empty()&&client::EncodeLanRecoveryCapsule(capsule)==faulted);
+    const auto restored=client::DecodeLanRecoveryCapsule(faulted,sources.validation,sources.runtime);CHECK(restored.seed==0&&restored.battleId==77&&restored.frozen->config.sha256==frozen->config.sha256&&restored.faultedIds.contains("test.mod"));
+    CHECK(restored.frozen->packages.front().normalized==frozen->packages.front().normalized&&restored.routes->Find(0x610002)==16801);
+    auto battle=std::make_shared<ModLanBattle>(restored.frozen,restored.battleId,false,restored.seed,true);battle->MarkFault("test.mod",restored.frozen->packages.front().normalized);
+    const auto policy=battle->Policy();const auto offer=policy->offer(false);CHECK(offer.has_value()&&!battle->Ready());policy->accepted(false,*offer);
+    CHECK(battle->Ready()&&battle->Seed()==0U&&battle->SessionPackages().empty()&&policy->offer(false)->config.sha256==frozen->config.sha256);
+    ModStore finalStore(user,sources.validation);finalStore.Load();CHECK(finalStore.List().empty()); // 제거한 설치를 복구 원문이나 늦은 오류가 되살리지 않는다.
 }
 // 초기 UI 로드가 실패해 빈 다음 설정을 보냈어도 LAN은 그 실패를 숨기지 않는다.
 TEST_CASE(ClientModManager_LanFreezeRejectsFailedOrDisposedStore) {
