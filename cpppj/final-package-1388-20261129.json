@@ -1,0 +1,199 @@
+{
+  "unit": 1388,
+  "product": 1387,
+  "version": "11.01",
+  "date": "2026-11-29",
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "decompilationChanged": false,
+  "productSourceCommit": "738ac924d8a7c22bf7d92d078837f829440239f1",
+  "packageScriptSha256": "4b4a30cef36eb4ed8d9411d6b796134dac3d10b2a5b2416a70cc12dc89fb8a6e",
+  "scope": "배포 ZIP 작성·빌드·정적 검사만 수행. 게임/GUI/플레이 테스트 실행 제외.",
+  "build": {
+    "targets": [
+      "NetstormCpp",
+      "NetstormRoot"
+    ],
+    "configuration": "Release",
+    "exitCode": 0,
+    "log": "extracted/cpp-final-1388/build.log"
+  },
+  "zip": {
+    "path": "extracted/cpp-final-1388/NetstormReborn-11.01-cpppj.zip",
+    "bytes": 206027561,
+    "sha256": "df74f70da39c0c8d4ae74995c9ef8d69124e295e0c174cacebac4dd2c27fd94c",
+    "duplicates": [],
+    "invalidPaths": []
+  },
+  "package": {
+    "zip": "extracted\\cpp-final-1388\\NetstormReborn-11.01-cpppj.zip",
+    "entries": 1480,
+    "verified": 1473,
+    "generated": 4,
+    "runtime": 3,
+    "directories": 0,
+    "mismatches": [],
+    "unmapped": [],
+    "missingRequired": [],
+    "forbidden": [],
+    "fontSignaturesInExe": [],
+    "buildInfo": {
+      "Netstorm.exe": {
+        "sha256": "a6ec6cb839b0f6dbbd14b9932639b6550dcdb42fbcf3d9e5c78b66cdda734b65",
+        "recordedInBuildInfo": true
+      },
+      "R.exe": {
+        "sha256": "64ec049d2cfceb8fba0d020b840e00daf73d1e70fb71324b091471dcf5d9aaa6",
+        "recordedInBuildInfo": true
+      }
+    },
+    "extract": {
+      "files": 1480,
+      "expectedFiles": 1480,
+      "bytes": 246004109,
+      "expectedBytes": 246004109
+    },
+    "passed": true
+  },
+  "pe": {
+    "R.exe": {
+      "machine": "0x8664",
+      "imports": [
+        "ADVAPI32.dll",
+        "IPHLPAPI.DLL",
+        "KERNEL32.dll",
+        "MSVCP140.dll",
+        "SHELL32.dll",
+        "USER32.dll",
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll",
+        "WINMM.dll",
+        "WS2_32.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "ole32.dll"
+      ],
+      "version": [
+        11,
+        1,
+        0,
+        0
+      ]
+    },
+    "Netstorm.exe": {
+      "machine": "0x8664",
+      "imports": [
+        "ADVAPI32.dll",
+        "D3DCOMPILER_47.dll",
+        "GDI32.dll",
+        "IMM32.dll",
+        "KERNEL32.dll",
+        "MMDevAPI.DLL",
+        "MSVCP140.dll",
+        "SHELL32.dll",
+        "USER32.dll",
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll",
+        "VERSION.dll",
+        "WINMM.dll",
+        "WS2_32.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll",
+        "d3d11.dll",
+        "dwmapi.dll",
+        "ole32.dll"
+      ],
+      "version": [
+        11,
+        1,
+        0,
+        0
+      ]
+    },
+    "msvcp140.dll": {
+      "machine": "0x8664",
+      "imports": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "VCRUNTIME140_1.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-environment-l1-1-0.dll",
+        "api-ms-win-crt-filesystem-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-locale-l1-1-0.dll",
+        "api-ms-win-crt-math-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll",
+        "api-ms-win-crt-time-l1-1-0.dll",
+        "api-ms-win-crt-utility-l1-1-0.dll"
+      ]
+    },
+    "vcruntime140.dll": {
+      "machine": "0x8664",
+      "imports": [
+        "KERNEL32.dll",
+        "api-ms-win-crt-convert-l1-1-0.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    "vcruntime140_1.dll": {
+      "machine": "0x8664",
+      "imports": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-string-l1-1-0.dll"
+      ]
+    },
+    "NetstormSmacker.dll": {
+      "machine": "0x8664",
+      "imports": [
+        "KERNEL32.dll",
+        "VCRUNTIME140.dll",
+        "api-ms-win-crt-heap-l1-1-0.dll",
+        "api-ms-win-crt-runtime-l1-1-0.dll",
+        "api-ms-win-crt-stdio-l1-1-0.dll"
+      ]
+    }
+  },
+  "missingImports": [],
+  "originalIconPayloads": 4,
+  "readmePolicyChecked": true,
+  "buildInfo": "NetStorm Reborn - cpppj distribution\r\nCreated      : 2026-11-29 12:28:02\r\nSource commit: e74bf160b (cpppj 에 커밋되지 않은 변경 있음)\r\nExecutable   : Netstorm.exe  16,134,144 bytes  built 2026-11-29 01:40:07\r\nExecutable SHA256: A6EC6CB839B0F6DBBD14B9932639B6550DCDB42FBCF3D9E5C78B66CDDA734B65\r\nRoot server  : R.exe  688,640 bytes  built 2026-11-29 01:40:01\r\nRoot server SHA256: 64EC049D2CFCEB8FBA0D020B840E00DAF73D1E70FB71324B091471DCF5D9AAA6\r\nGame data    : original 10.78 files from \"originals\"  (1356 files, 153,419,626 bytes, 4 excluded)\r\n인트로 영상  : \"H:\\Workspace\\git\\NetstormReborn\\originalCD\\MOVIE\" (2 SMK), 원본 CD 파일을 game\\MOVIE에 동봉\r\n영상 SHA256  : NetstormReborn-cpppj/game/MOVIE/englishintro2x.smk  BD180BEE684B72BD8B0C8BD1EABAC05A893BBA61ED9A2624C2054BC7B326DDB1\r\n영상 SHA256  : NetstormReborn-cpppj/game/MOVIE/germanintro2x.smk  DF3C0AC5935C4C8D689909468D14063400ED3B1FED8340E03A88B4DCF3DA8FEF\r\nRuntime      : msvcp140.dll  14.52.37029.0  (Visual Studio 14.52.37025)\r\nRuntime      : vcruntime140.dll  14.52.37029.0  (Visual Studio 14.52.37025)\r\nRuntime      : vcruntime140_1.dll  14.52.37029.0  (Visual Studio 14.52.37025)\r\nScript engine: QuickJS-ng v0.18.0 (commit d7215b0ad3fc2c562e8317fd9bca058fd4863804), static in Netstorm.exe, MIT (third-party\\quickjs-ng\\)\r\n",
+  "postExtractionComparison": {
+    "files": 1480,
+    "changed": []
+  },
+  "protection": {
+    "files": 2810,
+    "changed": []
+  },
+  "gameProcessesStarted": 0,
+  "gui": {
+    "status": "notRun",
+    "reason": "사용자 지시로 플레이 테스트 제외. 새 ZIP의 실제 GUI 검증은 미수행으로 유지."
+  },
+  "staticPassed": true
+}

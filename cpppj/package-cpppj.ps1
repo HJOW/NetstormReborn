@@ -450,7 +450,7 @@ function New-ReadmeText {
         '  third-party\fsr1\   AMD FidelityFX FSR 1.0 헤더/라이선스(MIT)와 출처 설명',
         '  third-party\quickjs-ng\  Netstorm.exe에 정적으로 들어간 QuickJS-ng JavaScript 엔진의 라이선스(MIT)와 출처',
         ('  fonts\              한국어 글꼴({0})과 라이선스' -f $KoreanFontSettings.family),
-        '  lang\               한국어 번역표와 본문44개(lang\korean). 옵션 > 언어(Language)에서 한국어를 고릅니다.',
+        '  lang\               한국어·일본어 번역표와 언어별 공식 본문43개. Options > Language에서 언어를 고릅니다.',
         '  game\               게임 데이터 (원본 Netstorm 10.78)',
         '    netstorm.tarc, d\, sound\, music\, MOVIE\ (영상 원천이 있을 때)',
         '    Admin.server, Update.server, Guild.server  로컬 서버 명령 페이지',
@@ -461,7 +461,9 @@ function New-ReadmeText {
         '',
         '[안티앨리어싱 / FSR 1.0]',
         '옵션 메뉴의 Anti-Aliasing, FSR 1.0 Upscaling 항목으로 각각 켤 수 있으며 기본은 꺼짐입니다.',
-        'Direct3D 11 장치가 있으면 해상도 목록에 2560 by 1440, 3840 by 2160도 나옵니다. 이 해상도는 1920x1080으로 그린 화면을 FSR 1.0으로 늘리며 FSR이 자동으로 켜집니다.',
+        '기본 최대 해상도는 화면비에 따라 1280x720(16:9), 1280x800(16:10), 1280x960(4:3), 1280x1024(5:4)입니다.',
+        'FSR 1.0 출력기를 사용할 수 있으면 너비1920, 2560, 3840의 같은 화면비 해상도도 선택할 수 있습니다.',
+        '이 해상도에서는 같은 화면비의 너비1280 화면을 확대하며 FSR이 자동으로 켜집니다(예: 1280x720 -> 1920x1080 / 2560x1440 / 3840x2160).',
         '장치를 쓸 수 없거나 환경변수 NETSTORM_NO_GPU=1이면 이 항목들은 숨겨지고 기존 출력이 유지됩니다.',
         '',
         '[설정 초기화]',
@@ -470,7 +472,8 @@ function New-ReadmeText {
         '[알림]',
         '- 첫 실행의 인트로는 동봉된 원본 언어별 SMK를 사용합니다. ESC/Space/좌우 클릭으로 건너뜁니다.',
         '- 원본의 CD 전용 영상은 이 배포본에서 game\MOVIE에 동봉됩니다. 영상 원천이 없으면 생략됩니다.',
-        '- 개발 중인 클론이라 원본의 모든 기능이 구현된 것은 아닙니다. 새 로컬 서버 R.exe가 포함되지만 멀티플레이 연결·플레이는 아직 개발 및 확인 중입니다.',
+        '- 로컬 TCP/IP 멀티플레이와 재빌드된 로컬 서버 R.exe를 지원합니다. 실물 LAN과 전체 시나리오 자연 완주는 사용자 확인이 남아 있습니다.',
+        '- 전투 중에는 기존 참가자 ID의 저장 복구만 지원하며 새 ID의 중도 참가는 지원하지 않습니다.',
         '',
         '[How to run]',
         '1. Extract the archive anywhere. Settings and saves go to %USERPROFILE%\Saved Games\Netstorm\, so the install folder may be read-only.',
@@ -479,9 +482,11 @@ function New-ReadmeText {
         '4. game\Netstorm.exe is the original executable. The clone only reads its icon/cursor resources; do not run it directly.',
         '5. Delete %USERPROFILE%\Saved Games\Netstorm\Saves\options.cfg and fullscreenStateFile.dat to reset settings.',
         ('6. Korean: fonts\ ({0}, regular and bold) and lang\korean\xlat.korean and all 43 Korean bodies are bundled; pick Options > Language > Korean.' -f $KoreanFontSettings.family),
-        '7. Optional Anti-Aliasing and AMD FidelityFX Super Resolution 1.0 (MIT, see third-party\fsr1\) are in Options (off by default); 2560x1440/3840x2160 appear when a Direct3D 11 device exists.',
-        '8. The rebuilt LAN server R.exe is bundled. Multiplayer remains under development and has not been verified.',
-        '9. The QuickJS-ng JavaScript engine (MIT, see third-party\quickjs-ng\) is built into Netstorm.exe. It currently only runs a startup self-check (Netstorm.exe --quickjs-selftest) and exposes no game, file or network access to scripts.')
+        '7. Japanese: the Noto Sans JP font, license, translation table and all 43 Japanese bodies are bundled; pick Options > Language > Japanese.',
+        '8. Optional Anti-Aliasing and AMD FidelityFX Super Resolution 1.0 (MIT, see third-party\fsr1\) are in Options (off by default). Native maximum sizes are 1280x720, 1280x800, 1280x960 and 1280x1024 for 16:9, 16:10, 4:3 and 5:4.',
+        '   When the FSR output device is available, widths 1920, 2560 and 3840 also appear for each aspect ratio. They automatically enable FSR and upscale from width 1280 at the same aspect ratio (for example, 1280x720 -> 3840x2160).',
+        '9. Local TCP/IP multiplayer and the rebuilt LAN server R.exe are supported. Physical LAN and complete scenario playthroughs still require user verification. An existing participant ID can restore its saved battle; new IDs cannot join a battle in progress.',
+        '10. The QuickJS-ng JavaScript engine (MIT, see third-party\quickjs-ng\) is built into Netstorm.exe. It currently only runs a startup self-check (Netstorm.exe --quickjs-selftest) and exposes no game, file or network access to scripts.')
     return (($lines -join "`r`n") + "`r`n")
 }
 
