@@ -65,19 +65,19 @@ public sealed partial class ClientHostGame
             {
                 LogState = value => ErrorLog.Note("Native State " + value),
                 Assertion = () => throw new InvalidOperationException("Native 즉시 요청의 기존 첫DWORD 비영"),
-                ParentState = selected => selected == 3 ? InstallNativeMainMenuState() : throw new InvalidOperationException("선택된 Native 상태 부모 미연결:" + selected),
+                ParentState = selected => selected is >= 39 and <= 42 ? InstallNativeIntroState() : selected == 3 ? InstallNativeMainMenuState() : throw new InvalidOperationException("선택된 Native 상태 부모 미연결:" + selected),
                 InvalidState = selected => throw new InvalidOperationException("선택된 Native 상태 미연결:" + selected),
             });
     }
 
-    /// <summary>현재예약3/같은메뉴의4만기존프레임Tick에서소비한다.일반미션/편집의미연결부모는이함수로훔쳐실행하지않는다.</summary>
+    /// <summary>현재 예약3/39~42와 같은 메뉴4만 실제 Tick에서 소비한다. 일반 미션/편집은 별도 부모를 유지한다.</summary>
     private void PollNativeMainMenuState()
     {
         uint next = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span);
-        if (next != 3 && !(next == 4 && _nativeStateDispatcher is not null)) return;
+        if (next != 3 && next is not (>= 39 and <= 42) && !(next == 4 && _nativeStateDispatcher is not null)) return;
         if (_nativeEditorTransport?.Dispatch.Registrations.ConnectionCallbackActive() == true) throw new InvalidOperationException("현재 Editor 패킷 callback 안의 Native Poll 금지");
         EnsureNativeStateDispatcher().Poll();
-        if (next == 3 && BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Phase.Span) == 3 && BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) == 4)
+        if (next != 4 && BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Phase.Span) == 3 && BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) == 4)
             PublishNativeMainMenuState();
     }
 

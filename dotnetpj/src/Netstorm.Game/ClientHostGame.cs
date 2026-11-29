@@ -268,6 +268,7 @@ public sealed partial class ClientHostGame : Game
             if (_missionRuntime is { } runtime && _gameplay.RuntimeCallActive(runtime.Session)) throw new InvalidOperationException("실제 Runtime 배송 종료 전 호스트 종료");
             // 영상의 End/PCM/scalar는 같은 화면·음향·정지 장치가 살아 있을 때 먼저 반납한다.
             _nativeMovies?.Dispose(); _nativeMovies = null;
+            _nativeTitleBitmaps?.Dispose(); _nativeTitleBitmaps = null; _nativeTitlePump?.Dispose(); _nativeTitlePump = null;
             ClearNativeThunderFlashes();
             _connections.ShutdownDevices();
             _nativeEditorTransport?.Dispose(); _nativeEditorTransport = null;
@@ -346,6 +347,8 @@ public sealed partial class ClientHostGame : Game
         DrawStartupScreen();
         PrepareNativeRenderer();
         InitializeNativeMenuPrefix();
+        // 원문439859는 초기42를 먼저 예약한다. 개발용 직접 미션 경로의 교체는 전체 Guide 부모에서 수행한다.
+        if (string.IsNullOrEmpty(_options.Mission)) TitleBitmapLifetime.Request(_localState.State.Next);
         _mainMenu = new HostMainMenu(_startup, _driver.Screen, new GumpButtonTreeHooks
         {
             Now = () => _clock.NowSeconds,
@@ -427,6 +430,8 @@ public sealed partial class ClientHostGame : Game
         _driver.BindSessionDump(_sessionDump.Write);
         _gumpDrawing.Draw();
         _menuDirty = false;
+        // 원문 Uber 생성자는 이미 예약된42를 보존하며 그 밖의 기본 시작만3으로 예약한다.
+        if (string.IsNullOrEmpty(_options.Mission) && System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) != 42) RequestNativeMainMenu();
     }
 
     /// <summary>미션 표를 장기 저장소에 독립 사본으로 넣어 공장 일원화의 바탕을 둔다. 풀 바이트는 바꾸지 않는다.</summary>
@@ -814,7 +819,8 @@ public sealed partial class ClientHostGame : Game
     /// <param name="gameTime">경과 시각.</param>
     protected override void Update(GameTime gameTime)
     {
-        _driver.BeginFrame(PrepareNativeFrameInput);
+        try { _driver.BeginFrame(PrepareNativeFrameInput); }
+        catch (NativeTitleQuit) { Exit(); return; } // 실제 창 닫기는 State41 후반을 합성하지 않고 프레임워크 정상 종료로 전달한다.
         PumpKeyboard();
         PumpMouse();
         if (_menuInput?.NotifyPointer(Poll(0xffff)) == 0) _cursor?.Set(GameCursor.Arrow);
@@ -884,6 +890,19 @@ public sealed partial class ClientHostGame : Game
     /// <param name="gameTime">경과 시각.</param>
     protected override void Draw(GameTime gameTime)
     {
+        DrawNativeOutput();
+        _driver.EndFrame();
+        if (_driver.ShouldExit(_options.Frames))
+        {
+            _driver.Finish();
+            Exit();
+        }
+        base.Draw(gameTime);
+    }
+
+    /// <summary>같은 현재 텍스처를 실제 backbuffer에 그린다. 타이틀 동기 출력도 번호/스크립트 관측 없이 이 본체를 공유한다.</summary>
+    private void DrawNativeOutput()
+    {
         GraphicsDevice.Clear(Color.Black);
         if (_batch is not null && _output is not null)
         {
@@ -896,13 +915,6 @@ public sealed partial class ClientHostGame : Game
             _batch.Draw(_output.Texture, destination, Color.White);
             _batch.End();
         }
-        _driver.EndFrame();
-        if (_driver.ShouldExit(_options.Frames))
-        {
-            _driver.Finish();
-            Exit();
-        }
-        base.Draw(gameTime);
     }
 
     /// <summary>그리기에 쓰는 정수 맞춤 사각형. 마우스 역변환과 같은 값을 쓴다.</summary>
@@ -933,10 +945,7 @@ public sealed partial class ClientHostGame : Game
                 if (key is Keys.LeftAlt or Keys.RightAlt) _pressedSince.Add(0x12);
                 if (key is Keys.LeftControl or Keys.RightControl) _pressedSince.Add(0x11);
                 _driver.Input.Push(HostInputMapper.KeyCode((int)key, released: false, shift, control, alt), 0, 0);
-                // SDL은 Escape의 TextInput을 보내지 않으므로 실제 영상에서만 원문 WM_CHAR27을 이어 예약한다.
-                if (key == Keys.Escape && _nativeMovies?.Active == true) _driver.Input.Push(HostInputMapper.CharCode((char)0x1b), 0, 0);
-                // Win32 WM_CHAR의 Escape를 SDL TextInput이 생략하므로 실제 영상에서만 같은 문자 사건을 보충한다.
-                if (key == Keys.Escape && _nativeMovies?.Active == true) _driver.Input.Push(HostInputMapper.CharCode((char)27), 0, 0);
+                // DesktopGL3.8.5.1은 제어 문자도 실제 TextInput으로 한 번 전달하므로 수동 Escape를 중복 예약하지 않는다.
             }
         }
         foreach (Keys key in _previousKeys.GetPressedKeys())
