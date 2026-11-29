@@ -1,28 +1,119 @@
 {
   "apiVersion": "0.1.0",
   "profile": "cpp",
-  "status": "single-player-api-conformance-passed-management-lan-pending",
+  "status": "single-player-management-wired-gui-lan-pending",
   "decompilationHost": "HJOW-Athlon",
-  "rootNames": ["apiVersion", "modId", "on", "off", "getState", "getPlayers", "getSelection", "randomInt", "log", "commands"],
-  "eventNames": ["sessionStart", "tick", "sessionEnd", "commandResult"],
+  "rootNames": [
+    "apiVersion",
+    "modId",
+    "on",
+    "off",
+    "getState",
+    "getPlayers",
+    "getSelection",
+    "randomInt",
+    "log",
+    "commands"
+  ],
+  "eventNames": [
+    "sessionStart",
+    "tick",
+    "sessionEnd",
+    "commandResult"
+  ],
   "values": {
-    "state": {"source": "cpppj/src/client/ClientMain.h", "symbols": ["Time", "GetScreen", "FrameClockOwner"]},
-    "session": {"source": "cpppj/src/client/RawCampaignSession.h", "symbols": ["LocalOwner", "LocalConnectionReady", "PlayerKnown"]},
-    "players": {"source": "cpppj/src/client/SessionStateDump.cpp", "symbols": ["players", "alliances", "spPools", "DecodeScrambledSp"]},
-    "selection": {"source": "cpppj/src/client/RawUserSelection.h", "symbols": ["selected", "UserSelectionState"]},
-    "random": {"source": "cpppj/src/client/ClientRandomGlobals.h", "symbols": ["Game", "CrtState"]}
+    "state": {
+      "source": "cpppj/src/client/ClientMain.h",
+      "symbols": [
+        "Time",
+        "GetScreen",
+        "FrameClockOwner"
+      ]
+    },
+    "session": {
+      "source": "cpppj/src/client/RawCampaignSession.h",
+      "symbols": [
+        "LocalOwner",
+        "LocalConnectionReady",
+        "PlayerKnown"
+      ]
+    },
+    "players": {
+      "source": "cpppj/src/client/SessionStateDump.cpp",
+      "symbols": [
+        "players",
+        "alliances",
+        "spPools",
+        "DecodeScrambledSp"
+      ]
+    },
+    "selection": {
+      "source": "cpppj/src/client/RawUserSelection.h",
+      "symbols": [
+        "selected",
+        "UserSelectionState"
+      ]
+    },
+    "random": {
+      "source": "cpppj/src/client/ClientRandomGlobals.h",
+      "symbols": [
+        "Game",
+        "CrtState"
+      ]
+    }
   },
-  "input": {"source": "cpppj/src/client/InputEvent.h", "symbols": ["InputQueue", "TryPushBatch", "FreeSlots"], "capacity": 39, "eventsPerCommand": 2, "stage": "before-original-input", "immediateGameMutation": false},
+  "input": {
+    "source": "cpppj/src/client/InputEvent.h",
+    "symbols": [
+      "InputQueue",
+      "TryPushBatch",
+      "FreeSlots"
+    ],
+    "capacity": 39,
+    "eventsPerCommand": 2,
+    "stage": "before-original-input",
+    "immediateGameMutation": false
+  },
   "commands": {
-    "click": {"left": 65536, "right": 131072},
-    "pressKey": {"ArrowLeft": 2424832, "ArrowRight": 2555904, "ArrowUp": 2490368, "ArrowDown": 2621440},
-    "selectPriest": {"key": "p"},
-    "nextUnit": {"key": "n", "addModifier": "shift"},
-    "produceBridge": {"keys": ["q", "w", "a", "s", "z", "x"]},
-    "repeatProduction": {"key": "d"},
-    "rotatePiece": {"key": "c"}
+    "click": {
+      "left": 65536,
+      "right": 131072
+    },
+    "pressKey": {
+      "ArrowLeft": 2424832,
+      "ArrowRight": 2555904,
+      "ArrowUp": 2490368,
+      "ArrowDown": 2621440
+    },
+    "selectPriest": {
+      "key": "p"
+    },
+    "nextUnit": {
+      "key": "n",
+      "addModifier": "shift"
+    },
+    "produceBridge": {
+      "keys": [
+        "q",
+        "w",
+        "a",
+        "s",
+        "z",
+        "x"
+      ]
+    },
+    "repeatProduction": {
+      "key": "d"
+    },
+    "rotatePiece": {
+      "key": "c"
+    }
   },
-  "nativeInputBits": {"release": 2147483648, "shift": 536870912, "control": 268435456},
+  "nativeInputBits": {
+    "release": 2147483648,
+    "shift": 536870912,
+    "control": 268435456
+  },
   "lifecycle": {
     "sessionStart": "actual-session-ready",
     "tick": "one-game-second-at-host-boundary",
@@ -32,6 +123,36 @@
   "fixturePolicy": "force-disabled",
   "lanPolicy": "disabled-until-shared-extension",
   "directory": "Saved Games/Netstorm/Mods/<id>",
-  "clientAdapter": {"source": "cpppj/src/client/ClientMods.cpp", "symbols": ["ClientMods::Snapshot", "ClientMods::BeforeInput", "ClientMods::AfterFrame", "ClientMods::End"], "seed": "FortCoreSeed value copy; no game RNG consumption", "ready": "matching Guide token and weak World ownership; connection/SP initialized; not editor or LAN"},
-  "engine": {"source": "cpppj/src/platform/ScriptEngine.h", "symbols": ["ScriptEngine", "ScriptEngineLimits"], "library": "NetstormQuickJs", "quickJsLibc": false}
+  "clientAdapter": {
+    "source": "cpppj/src/client/ClientMods.cpp",
+    "symbols": [
+      "ClientMods::Snapshot",
+      "ClientMods::BeforeInput",
+      "ClientMods::AfterFrame",
+      "ClientMods::End"
+    ],
+    "seed": "FortCoreSeed value copy; no game RNG consumption",
+    "ready": "matching Guide token and weak World ownership; connection/SP initialized; not editor or LAN"
+  },
+  "engine": {
+    "source": "cpppj/src/platform/ScriptEngine.h",
+    "symbols": [
+      "ScriptEngine",
+      "ScriptEngineLimits"
+    ],
+    "library": "NetstormQuickJs",
+    "quickJsLibc": false
+  },
+  "management": {
+    "unit": 1409,
+    "owner": "client/ClientModManager",
+    "storage": "Mods/<id> + Saves/mods.json",
+    "options": "main and in-game; six languages",
+    "changes": "next mission only; current runtime retains original copy",
+    "import": "GetOpenFileNameW; AST-only validation; default disabled; explicit same-id replacement",
+    "fault": "disable only same id/normalized source; ignore deleted/replaced/disposed",
+    "forcedOff": "skip startup state lookup, trusted sources, manager and UI",
+    "resetAll": "dispose callbacks then reset mod sources/settings/errors; preserve maps/logs",
+    "verification": "8 manager + 3 menu + 25 product UI + 6 reset checks; actual GUI gate 5a3 pending"
+  }
 }

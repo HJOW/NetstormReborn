@@ -28,6 +28,8 @@
 #include "client/QuickHelpFileRead.h" //최초Help파일만같은Client의필수전체읽기를사용한다.
 #include "client/HelpListDisk.h" //현재Client VFS/지역파일의 같은 Help목록writer다.
 #include "client/ProductPresentation.h"
+#include "client/ClientModManager.h"
+#include "platform/ErrorLog.h"
 #include "client/ExternalHelpClient.h" //원래 외부 Help 정책을 현재 Client/Windows 장치에 연결한다.
 #include "client/UrlInput.h"
 #include "client/ClientMetaPlayerMenu.h" //World없는NSInfo도현재Client의전체Player메뉴장치를사용한다.
@@ -326,6 +328,7 @@ std::vector<GameMenuLanguage> DifficultyMenuChoices(std::int32_t current) {
 // 후처리 장치가 있으면 옵션 메뉴 훅에 FSR 해상도와 Anti-Aliasing 토글을 연결한다. FSR 직접 선택은 없으며 표시 크기는 장치 여부와 무관하게 조회한다.
 }
 void UberGump::ConnectPostProcessMenu(GameMenusHooks& hooks) {
+    if (modding::ModManagementAllowed(client_)) hooks.modsOptionLabel=FontBytes(modding::ModManagementLabel(static_cast<std::uint32_t>(client_.LanguageNumber()))); // 원문 번역 훅이 읽는 글꼴 바이트로 전달하며 GPU 유무와 무관하다.
     hooks.presentSize=[this] { return std::array<std::uint32_t,2>{static_cast<std::uint32_t>(client_.PresentWidth()),static_cast<std::uint32_t>(client_.PresentHeight())}; };
     if (!client_.PostProcessAvailable()) return;
     hooks.fsrResolutions=kFsrScreenResolutionChoices;
@@ -535,9 +538,27 @@ modding::ClientMods& UberGump::Mods() {
 // 원래 큐의 현재 사람 입력 뒤에만 모드 예약을 확정한다.
 void UberGump::ModsBeforeInput() { if (mods_) mods_->BeforeInput(); }
 // 실제 프레임의 현재 World/Session 사본으로만 사건을 발행한다.
-void UberGump::ModsAfterFrame() { if (mods_) mods_->AfterFrame(); }
+void UberGump::ModsAfterFrame() { LoadStartupMods();if (mods_) mods_->AfterFrame(); }
 // 초기화와 종료에서 늦은 오류 기록도 현재 저장소보다 먼저 닫는다.
-void UberGump::DisposeMods() { if (mods_) { mods_->Dispose(); mods_.reset(); } }
+void UberGump::DisposeMods() { if (modManager_) { modManager_->Dispose();modManager_.reset(); } if (mods_) { mods_->Dispose(); mods_.reset(); } }
+// 정상 시작의 활성 패키지는 다음 실제 미션 생성 전에 한 번만 읽는다.
+void UberGump::LoadStartupMods() {
+    if (startupModsChecked_) return;startupModsChecked_=true;
+    if (!modding::ModManagementAllowed(client_)) return;
+    try { if (std::filesystem::exists(platform::modding::ModStatePath(*client_.UserData()))) ModManager()->Initialize(); }
+    catch (...) { platform::ErrorLog::RecordException("Startup mods",std::current_exception()); }
+}
+// 관리 장치를 약한 오류 콜백과 결합하여 반납 뒤 파일 쓰기를 막는다.
+std::shared_ptr<modding::ClientModManager> UberGump::ModManager() {
+    if (!modding::ModManagementAllowed(client_)) throw std::logic_error("Mod management is disabled for this client");
+    if (!modManager_) {
+        modManager_=std::make_shared<modding::ClientModManager>(*client_.UserData(),modding::LoadClientModSources(),
+            [this](auto packages,auto sources) { Mods().SetNextPackages(std::move(packages),std::move(sources)); },[this] { return modding::PickClientModFile(client_); });
+        const std::weak_ptr<modding::ClientModManager> weak=modManager_;
+        Mods().fault=[weak](const auto& id,const auto& package,const auto& error) { if (const auto manager=weak.lock()) manager->Fault(id,package,error); };
+    }
+    return modManager_;
+}
 // 먼저 Tutorial→Start 순서로 같은 Session의 참조를 닫고 미션의 실제 데이터와 Script는 Guide 해제까지 남긴다.
 void UberGump::DetachMissionWorldBindings() {
     if (missionRuntime_) { missionRuntime_->tutorial.reset();missionRuntime_->start.reset(); } //Tutorial이 빌리는 Start를 먼저 파괴하지 않는다. gate/state/guided는 이 경계에서 쓰지 않는다.
@@ -818,6 +839,14 @@ void UberGump::Tell(std::string target, bool briefing) {
 // 원본004cf730은 phase와 무관하게 현재 Mission의 설정에서 전체 target을 조회한다.
 bool UberGump::TryTell(std::string target,bool briefing,bool* windowCreated,std::uint32_t suppress) {
     if (windowCreated) *windowCreated=false;
+    std::optional<std::string> modBody; // 한 요청을 두 번 처리하지 않고 같은 실제 HTML 공장에 전달할 본문이다.
+    if (modding::IsModManagementTarget(target)) {
+        if (suppress || !modding::ModManagementAllowed(client_)) return true;
+        try { const auto manager=ModManager();modBody=manager->Handle(target,static_cast<std::uint32_t>(client_.LanguageNumber()));if (modBody->empty()) return true; }
+        catch (const std::exception&) { platform::ErrorLog::RecordException("Open mod management",std::current_exception());modBody=modding::ModManagementUnavailableBody(static_cast<std::uint32_t>(client_.LanguageNumber())); }
+        target="Patch1101.Mods"; // 동적 인자는 Config 치환 입력으로 쓰지 않고 고정 등록 섹션만 조회한다.
+    }
+    else if (modManager_) modManager_->CancelPending(); // 다른 Tell/닫기는 이전 교체 확인을 폐기한다.
     if (o::AsciiLower(target)!="patch1101.resetallconfirmed") { resetAllSubmission_.reset();resetAllConfirmationSerial_=0; } // 15차: 다른 Tell/취소는 이전 확인 창과 제출을 재사용하지 않는다.
     if (o::AsciiLower(target)=="blank") {
         popup_.clear();ClearPage(); //원문 Blank는 같은 HTML을 닫으며 Native 장치/연결/현재 State 분배기를 반납하지 않는다.
@@ -837,9 +866,9 @@ bool UberGump::TryTell(std::string target,bool briefing,bool* windowCreated,std:
     }
     const auto result=ShowTellInConfig(client_.HtmlWindowGlobals()->tell,FontBytes(target),suppress,client_.Configuration(),
         [this](auto section)->std::optional<std::string> { return mission_ ? mission_->Section(section) : std::nullopt; },
-        [this,&target](auto body,auto mode,auto width,auto height) { // 원문의 UTF-8 본문을 실제 좁은 HTML 공장에 한 번만 전달한다.
+        [this,&target,&modBody](auto body,auto mode,auto width,auto height) { // 원문의 UTF-8 본문을 실제 좁은 HTML 공장에 한 번만 전달한다.
             const auto screenWidth=client_.GetScreen().Width(),screenHeight=client_.GetScreen().Height();
-            return rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext({mission_ ? 85 : 0,0,screenWidth,screenHeight}),FontBytes(SkirmishOrProductBody(target,body)),mode,width,height); // 사용자 요청의 세 번째 항목도 같은 원문 HTML 창/메뉴/입력 장치를 사용한다.
+            return rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext({mission_ ? 85 : 0,0,screenWidth,screenHeight}),FontBytes(modBody ? *modBody : SkirmishOrProductBody(target,body)),mode,width,height); // 같은 HTML/메뉴/입력 장치를 사용한다.
         });
     if (!result.found) return false;rebuild_=true;
     if (!result.serial) return true; // 빈 부모/창 생략은 기존 표시 부모나 phase를 교체하지 않는다.
@@ -861,7 +890,11 @@ void UberGump::StoreSkirmishSettings(const SkirmishSettings& settings) {
 std::string UberGump::SkirmishOrProductBody(std::string_view target,std::string_view body) {
     const auto language=static_cast<std::uint32_t>(client_.LanguageNumber());
     const auto skirmish=ParseSkirmishTarget(target);
-    if (skirmish.kind==SkirmishScreen::None) return ProductTellBody(target,body,language);
+    if (skirmish.kind==SkirmishScreen::None) {
+        auto product=ProductTellBody(target,body,language);
+        if (o::AsciiLower(target)=="patch1101.resetall") { const auto buttons=product.find("$Button=");product.insert(buttons==product.npos ? product.size() : buttons,"<p>"+modding::ModResetNotice(language)+"<br>\n"); } // 확인 전에 모드 원문/활성/오류 삭제도 알린다.
+        return product;
+    }
     return BuildSkirmishScreen(skirmish,CurrentSkirmishSettings(),language,[this](std::string_view text) { return client_.Translate(std::string(text)); }); // 금지 유닛 이름은 기존 번역표로 번역한다.
 }
 namespace { // 스커미시 가상 파일의 경로 비교 도우미다.
@@ -1457,6 +1490,7 @@ void UberGump::OpenMenu(std::string name) {
         add("Tell Tips at Startup", "Toggle", "tellTips", config.GetInt("tellTips") != 0);
         if (client_.PostProcessAvailable()) add("Anti-Aliasing", "Toggle", "antiAliasing", config.GetInt("antiAliasing") != 0); // FSR은 해상도에서 자동 결정하므로 토글을 표시하지 않는다.
         add("Pass Server Diagnostic", "", "", false, false);
+        if (modding::ModManagementAllowed(client_)) add(modding::ModManagementLabel(static_cast<std::uint32_t>(client_.LanguageNumber())),"Tell","Patch1101.Mods"); // 보조 Options도 같은 관리 화면을 연다.
         if (!world_) add("Reset All","Tell","Patch1101.ResetAll"); // 15차: CD/호스트 보조 메인의 Options에서도 마지막 행은 같은 확인 Tell을 사용한다.
     } else if (popup_ == "resolution") {
         for (const auto& size:kScreenResolutionChoices) { // 두1280폭도 높이까지 대조하고 ESC와 같은 원본 경고→Yes/No→저장/종료 흐름을 사용한다.

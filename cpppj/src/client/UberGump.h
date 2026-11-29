@@ -25,7 +25,7 @@
 #include <memory>
 
 namespace netstorm::client {
-namespace modding { class ClientMods; } // 실제 Client의 미션별 모드 실행기를 약한 World 조회로 연결한다.
+namespace modding { class ClientMods; class ClientModManager; } // 실제 Client의 미션 실행기와 다음 미션 관리 장치다.
 struct SkirmishWorldPlan; // 12차: 스커미시 시작 월드 계획이다(정의는 SkirmishSetup.h).
 class Client;
 struct RawSurfaceGumpBindings; // 실제 현재 UI 등록표와 저장소 pin을 Storage에 약하게 빌린다.
@@ -228,6 +228,8 @@ private:
     void OpenMenu(std::string name);
     GameMenusHooks CurrentGameMenuHooks(); // 월드 유무와 관계없이 같은 Client의 현재 설정·화면·모드로 원문 메뉴를 작성한다.
     void ConnectPostProcessMenu(GameMenusHooks& hooks); // 7차: 후처리(안티앨리어싱/FSR 1.0) 장치가 있으면 FSR 해상도와 두 토글을 옵션 메뉴 훅에 연결한다.
+    std::shared_ptr<modding::ClientModManager> ModManager(); // 중첩 파일 선택 중 종료되어도 현재 처리의 소유권은 유지한다.
+    void LoadStartupMods(); // 정상 실행의 저장 목록만 최초 프레임에서 한 번 확인한다.
     void OpenMainMenuPopup(bool options); // 메인 버튼의 실제 기하와 원본 Help/Options 작성기를 공통 팝업 수명에 연결한다.
     void OpenGameMenu(bool playerList=false); // 기본값은004cc210 가로막대, true는004cbf10 중앙 Player List를 같은 Session/controlled 생성기로 작성한다.
     void ToggleGameMenu(); // ESC의현재serial조회→열기또는Kill/serial0/팝업닫기를실행한다.
@@ -344,6 +346,8 @@ private:
     std::uint32_t& commandGump_; // 실제00548740의 같은 Client Chat 현재 포인터이며 전체 공장이 이 슬롯을 갱신한다.
     std::shared_ptr<GameWorld> world_; // Kernel 밖의 실제 월드 전체를 소유하며 실행 중 패킷 콜백도 같은 표시/Session 수명을 유지한다.
     std::unique_ptr<modding::ClientMods> mods_; // 현재 미션 VM과 다음 미션 설정을 소유하며 World보다 먼저 반납한다.
+    std::shared_ptr<modding::ClientModManager> modManager_; // 원문 저장과 다음 미션 설정을 연결하며 실행기보다 먼저 닫는다.
+    bool startupModsChecked_ = false; // 강제 비활성 실행은 목록/배포 자료도 조회하지 않는다.
     // userInput_: 플레이 입력을 선택·카메라·명령 동작으로 전달하는 처리기 (std::unique_ptr<UserInput>).
     std::unique_ptr<UserInput> userInput_;
     // 실제 미션 설치 완료 시점의 월드 객체 수다. 선행 Fort 파싱을 만들지 않고 진단 mission 행에 사용한다.

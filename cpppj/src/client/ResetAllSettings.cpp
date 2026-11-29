@@ -1,6 +1,7 @@
 // 15차의 초기화는 사용자 Saves의 명시 파일만 대상으로 하며 원본 파일의 이름 탐색을 사용하지 않는다.
 #include "client/ResetAllSettings.h"
 #include "client/ClientOptionsDisk.h"
+#include "platform/ModStore.h"
 #include <array>
 #include <stdexcept>
 #include <system_error>
@@ -24,6 +25,7 @@ void ResetAllUserSettings(const platform::UserDataRoot& user) {
     const std::array<std::filesystem::path,3> discarded{user.SavedStateFile(),user.FullScreenStateFile(),user.Saves()/L"!rootservers.dat"}; // 재접속 진행·옛 화면 표식·사용자 서버 선택 캐시다.
     CheckResetPath(user.OptionsFile(),false);
     for (const auto& path:discarded) CheckResetPath(path,false); // 어느 경로가 디렉터리/링크인지 쓰기 전에 전부 확인한다.
+    platform::modding::ResetAllModData(user); // 모드 원문/활성/오류도 같은 명시 Reset All 확인 대상이다.
     platform::UserDataRoot::EnsureDirectory(user.Saves());
     WriteClientOptionsDisk(user.OptionsFile(),{}); // 같은 Unicode/매핑 호환 저장 경계로 현재 설정·진행 키를 모두 비운다.
     for (const auto& path:discarded) { // 명시한 일반 파일만 삭제하며 다른 Saves 파일이나 하위 폴더는 열거하지 않는다.

@@ -1,0 +1,27 @@
+{
+  "unit": 1409,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "97967a24c6c1bcf8b3e8d8fb442227c04d59803fdbd8e2071cf5410766c46d98",
+  "focused": {
+    "manager": 8,
+    "menus": 3,
+    "productUi": 25,
+    "resetAll": 6,
+    "quickJs": 6
+  },
+  "protectedFiles": 3232,
+  "protectedUnchanged": true,
+  "firstFailures": [
+    "result-collection build overlap LNK1104; final serial rebuild passed",
+    "wrong menu filter matched zero; corrected GameMenus_ passed 3"
+  ],
+  "logs": "extracted/cpp-mod-management-1409",
+  "gameRun": false,
+  "remaining": [
+    "CP-MOD-5a3 actual GUI/read-only install/restart gate",
+    "CP-MOD-5b LAN extension/TCP bots",
+    "CP-MOD-5c distribution"
+  ]
+}
