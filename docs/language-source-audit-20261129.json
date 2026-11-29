@@ -1,0 +1,1860 @@
+{
+  "encoding": "UTF-8",
+  "sources": [
+    {
+      "path": "originalCD/NETSTORM.TARC",
+      "sha256": "e7e8868553ec2ef40cc1cd97ea452c37454e9a147f21a67a1298945de9b637ff",
+      "entries": 258,
+      "languages": {
+        "english": [
+          {
+            "path": "\\d\\analysis.english",
+            "bytes": 10723,
+            "sha256": "196e5b43a2fd48dc5a7f01fc74c7b8c9d5957d8ceb4ef26a0d31aed328c66cbb",
+            "encoding": "Windows-1252",
+            "sections": 18,
+            "keys": 0,
+            "sample": "//\r\n// Analysis for the Setup diagnostics.\r\n//\r\n\r\n[Af1]\r\n-p-\r\nSetup could not find a .HTML file association in the registry\r\n-a-\r\nIt appears that you do not have a web browser installed.\r\n\r\nNetStorm understands how to use a web browser to display links to web sites on the internet.\r\nIf you do not have a web browser installed, some of the links in the on-line help will not work.\r\nHowever, these links are not critical to playing and enjoying the game.\r\n-s-\r\nInstall a web browser.\r\n\r\n[Af2]\r\n-p-\r\nSetup could not find the file associated with .HTML files in the registry.\r\n-a-\r\nIt appears that you had a web browser installed at one time, but the pr"
+          },
+          {
+            "path": "\\d\\breakingthrough.english",
+            "bytes": 1973,
+            "sha256": "9b034e31b3882ae926a4af7697d6f211007709860f30e7dfdeba4964e12186b7",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nloadFort = \"BreakingThrough\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 0\r\n\r\nmyStartMoney = 0\r\n// Very important to start your money at 0 so that you can't stop the priest's capture.\r\nmyTech = \"sunWalker;rainBattery;rainCannon;rainBlocker;rainWalker;sunArcher;sunAviary;sunBlocker\"\r\n\r\naiName = \"Prince of Wind\"\r\naiTech = \"sunWalker;windBattery;windArcher;windAviary;windBlocker\"\r\naiStartMoney = 4000\r\naiGeyserAttachments = 3\r\naiCollectors = 4\r\naiTimeBetweenMoves = 4\r\naiAbility = \"!SACRIFICE_ENEMY_PRIEST\"\r\n\r\ntitle=\"Breaking Through!\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Breaking Through!</h2>\r\n<i>\"Lay the hand of war upon your "
+          },
+          {
+            "path": "\\d\\config.english",
+            "bytes": 3165,
+            "sha256": "120a58677e566825f08dc7bf7befc01b2352c72fc09fe7bc27d5232c24c2b8ef",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "// Names for things\r\n// This were only useful when we were undecided as to the names of\r\n// things in the game.  Any time you see, enclosed in {} pairs, any of\r\n// the phrases on the left of the '=' below, you may replace them with\r\n// the phrase on the right.\r\n// E.g.  \"{a factory}\" may be replaced with \"a Workshop\".  Note the\r\n// lack of {} in the replacement.\r\n//---------------------------------------------------------------------\r\na factory = \"a Workshop\"\r\nfactory = \"Workshop\"\r\nfactories = \"Workshops\"\r\nvortex = \"Temple\"\r\nvortices = \"Temples\"\r\nstormpower = \"Storm Power\"\r\ntechnology = \"Knowledge\"\r\ntechnologies = \"Knowledge\"\r\nhelpWord = \"Abo"
+          },
+          {
+            "path": "\\d\\demostormrages.english",
+            "bytes": 838,
+            "sha256": "b57c7eaf2dccd55ba88c829d469af963041cd7de14bcf21cae09c7de41ed2e27",
+            "encoding": "Windows-1252",
+            "sections": 3,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2400\r\nmyTech = \"bulf;thunderBattery;thunderArcher;thunderCannon\"\r\n\r\nai1Tech = \"thunderArcher;thunderBattery;thunderCannon;bulf\"\r\nai1StartMoney = 30000\r\nai1GeyserAttachments = 0\r\nai1Collectors = 2\r\nai1TimeBetweenMoves = 2\r\n\r\nai2Tech = \"sunWalker;rainBattery;rainAviary;sunCannon;rainWalker\"\r\nai2StartMoney = 30000\r\nai2GeyserAttachments = 8\r\nai2Collectors = 5\r\nai2TimeBetweenMoves = 2\r\n\r\ndemoRestartTimer = 360\r\ndemo = 1\r\n\r\ntitle = \"The Storm Rages!\"\r\n\r\n[Demo]\r\n<h2>NetStorm Demo</h2>\r\n<p>\r\nThe Dark Prince of Rain has started a vicious assault on the \r\nDuke of Thunder.\r"
+          },
+          {
+            "path": "\\d\\dissolvedalliance.english",
+            "bytes": 2099,
+            "sha256": "fcc7fbbef99515c4ad660a11da18318e48bd63b5467b6aeedb6c51a16d1a06e5",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 4000\r\nmyTech = \"sunWalker;windArcher;windBlocker;windBattery;windWalker;windBalloon;windAviary;sunBlocker;sunAviary;sunCannon\"\r\n\r\nai1Name = \"Player\"\r\nai1Tech = \"sunWalker;windBattery;windBlocker;windWalker;windArcher;windBalloon;windAviary;sunBlocker;sunAviary;sunCannon\"\r\nai1TimeBetweenMoves = 3\r\n\r\nai2Name = \"Prince of Thunder\"\r\nai2Tech = \"sunWalker;sunArcher;thunderBattery;thunderCannon;thunderBlocker;sunAviary\"\r\nai2StartMoney = 6000\r\nai2TimeBetweenMoves = 5\r\nai2AllyList = \"3\"\r\n\r\nai3Name = \"Duke of Rain\"\r\nai3Tech = \"sunWalker;sunArcher;sunCannon\"\r\nai3S"
+          },
+          {
+            "path": "\\d\\enemyterritory.english",
+            "bytes": 2670,
+            "sha256": "683f827f3d20b8dd0f47586c4fc46d74d85388b5ac36d81e12c980d959cd48af",
+            "encoding": "Windows-1252",
+            "sections": 8,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nallowAnyCapture = 1\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunWalker;windBattery;windWalker;windArcher;sunBlocker;sunAviary;sunCannon\"\r\n\r\naiMoneyRechargeRate = 8    // One sun cannon per minute\r\n\r\n// The guy you're saving\r\nai2Name = \"The Traitor\"\r\nai2Tech = \"sunWalker\"\r\nai2StartMoney = 0\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"1\"\r\nai2Ability = \"!COLLECT_STORM_POWER;!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND\"\r\nai2Color = white\r\n\r\nai3Name = \"Duke of Wind\"\r\nai3Tech = \"sunWalker;sunArcher;sunCannon;windBattery;windAviary;windBlocker;windArcher\"\r\nai3StartMoney = 6000\r\nai3TimeBetweenMoves "
+          },
+          {
+            "path": "\\d\\finalconfrontation.english",
+            "bytes": 2424,
+            "sha256": "aea69984f4d5e932c2c62185388fde9bb0ba15ba694cf7ad917d8415bbd1eb26",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 1200\r\nmyTech = \"all\"\r\n\r\naiName = \"Player\"\r\naiMoneyRechargeRate = 8    // About 3 minutes to get from 0 to reasonable wealth.\r\naiTimeBetweenMoves = 2\r\naiCollectors = 3\r\naiGeyserAttachments = 3\r\naiAllyList = \"2;3;4;5\"\r\n\r\n// First enemy to the upper right\r\nai2Name = \"Lord of Thunder\"\r\nai2Tech = \"thunderBattery;bulf;thunderCannon;thunderBlocker;thunderArcher\"\r\nai2StartMoney = 0\r\n\r\n// Second enemy in the middle of the map\r\nai3Name = \"Lord of Rain\"\r\nai3Tech = \"rainBattery;rainWalker;rainCannon;rainAviary;rainBlocker;rainBalloon\"\r\nai3StartMoney = 0\r\n\r\n// Lower-right corner ene"
+          },
+          {
+            "path": "\\d\\fragilefortune.english",
+            "bytes": 1860,
+            "sha256": "7a43d369dfa86bb73b5e7fbc282a0e9506ca027885625d7efbafd13f570c1fdf",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;rainBattery;sunBlocker;sunCannon;sunBalloon\"\r\n\r\naiName = \"Prince of Wind\"\r\naiTech = \"sunArcher;sunWalker;windBattery\"\r\naiStartMoney = 1000\r\naiGeyserAttachments = 1\r\naiCollectors = 3\r\naiTimeBetweenMoves = 2\r\naiAbility=\"!STOP_COLLECTING_FROM_DANGEROUS_GEYSERS\"\r\n\r\n\r\ntitle=\"Fragile Fortune!\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Fragile Fortune!</h2>\r\n<i>\"Up from the mud!<br>\r\nAnd into the Tower!<br>\r\nHere is the day!<br>\r\nHere is the hour!\"<br>\r\n--Battle-cry of Althus of Wind, from a victory against impossible odds.</i>\r\n<p>\r\nThe scout island \"Pathfinder\" has"
+          },
+          {
+            "path": "\\d\\guardmyback.english",
+            "bytes": 3630,
+            "sha256": "5296e6b52312585f3beca8341b37fe26aedad60b19fca5dc21f6b464d452163e",
+            "encoding": "Windows-1252",
+            "sections": 9,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 1200\r\nmyTech = \"sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\n\r\n// This if for the demo ONLY.\r\nai1Name = \"Player\"\r\nai1Tech = \"sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\nai1TimeBetweenMoves = 3\r\nai1AllyList = \"2\"\r\n\r\n\r\n// This is your friend.\r\nai2Name = \"Minister of Sun\"\r\nai2Tech = \"sunWalker;windBattery;sunArcher;sunCannon;sunBlocker;sunAviary\"\r\nai2StartMoney = 8000\r\nai2GeyserAttachments = 2\r\nai2Collectors = 4\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"1\"\r\nai2Color = purple\r\n\r\n// This is your friend's enemy.\r\na"
+          },
+          {
+            "path": "\\d\\tell.english",
+            "bytes": 55160,
+            "sha256": "b14f639eb76ed6d1621b860898887bcd7e95e5ef9b08a3c786d3813833d14142",
+            "encoding": "Windows-1252",
+            "sections": 231,
+            "keys": 0,
+            "sample": "[COMMENTS]\r\n\r\n[*********]\r\n[***********************************************************]\r\n[WELCOME]\r\n<background=\"nsisles\">\r\n<h2>NetStorm</h2>\r\n<p>\r\nYou are about to enter the world of Nimbus - a realm \r\nof island fortresses floating high above the clouds.\r\n<p>\r\nYour mission is to capture enemy High Priests and sacrifice\r\nthem to the Furies to gain Knowledge and Power.\r\n\r\n$Button=OK,Tell,Welcome2\r\n\r\n\r\n[***********************************************************]\r\n[WELCOME2]\r\n<$config,welcomeGiven=1>\r\n<background=\"nsisles\">\r\n<h2>NetStorm</h2>\r\n<p>\r\nNetStorm is quite different from other Action-Strategy games.\r\nWe urge you to play through the e"
+          },
+          {
+            "path": "\\d\\guide1.english",
+            "bytes": 834,
+            "sha256": "f7042c82b6bdccb998ec9e5dee1d140962f84373b323b051faf274f9dcf2d200",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Early Missions\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>Early Missions</h2>\r\n<i>\"He who desires peace should prepare for war.\"  --Anonymous</i>\r\n<p>\r\nYou have been chosen to lead the people of Nimbus to\r\nvictory against their oppressors.  Are you prepared\r\nto fight with every ounce of your strength and will?\r\n\r\n$Checked=1 Bridge the Gap,MissionBegin,Tutorial1,{DoneTutorial1},1\r\n$Checked=2 Secret Workshop,MissionBegin,Tutorial2,{DoneTutorial2},{DoneTutorial1}\r\n$Checked=3 Capture The Priest,MissionBegin,Tutorial3,{DoneTutorial3},{DoneTutorial2}\r\n$Checked=4 Tactical Combat,MissionBegin,Tutorial4,{DoneTutorial4},{DoneTutorial3}\r\n$Chec"
+          },
+          {
+            "path": "\\d\\guide1sep.english",
+            "bytes": 13,
+            "sha256": "aa16dc5a3b94039076cc033f447fdb8a8b62fc27cd882e2ba5fcbe5d5d3feebb",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "title=\"---\"\r\n"
+          },
+          {
+            "path": "\\d\\guide2.english",
+            "bytes": 1136,
+            "sha256": "3498b1b7b1bcf1d85ce143dce4a486fec91b853216a331ceb638e4b0f164f643",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Struggle For Freedom\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>{Guide2.title}</h2>\r\n<p>\r\nThe good people of Nimbus are being enslaved by the Dark Lords\r\nof Wind, Rain and Thunder. One by one islands have been conquered,\r\nleaders slaughtered, and citizens bent to the will of the evil\r\nwar machine.\r\n<p>\r\nAs the sole guardian of justice in Nimbus, you must defeat the\r\nDark Lords and free the people of Nimbus from slavery.\r\n<p>\r\nYour goal is to gather allies to oppose the rising forces of darkness.\r\n\r\n$Checked=1 The War Begins!,MissionBegin,TheWarBegins,{DoneTheWarBegins},1\r\n$Checked=2 Master of Whirligigs,MissionBegin,MasterOfWhirligi"
+          },
+          {
+            "path": "\\d\\guide3.english",
+            "bytes": 630,
+            "sha256": "00e52bfe692c64751ccf32513f5cbf6a6df7d1c929ba5c5adbf9fd08cd30a09f",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"A Nation Rises\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>{Guide3.title}</h2>\r\n<p>\r\nYour island is strong. Now fight for the freedom of\r\nall good people in the skies of Nimbus.\r\n\r\n$Checked=1 The Noose,MissionBegin,TheNoose,{DoneTheNoose},{DoneDissolvedAlliance}\r\n$Checked=2 Rain Vs. Rain,MissionBegin,RainVsRain,{DoneRainVsRain},{DoneTheNoose}\r\n$Checked=3 Run For It!,MissionBegin,RunForIt,{DoneRunForIt},{DoneRainVsRain}\r\n$Checked=4 Guard My Back,MissionBegin,GuardMyBack,{DoneGuardMyBack},{DoneRunForIt}\r\n$Checked=5 Surrounded!,MissionBegin,Surrounded,{DoneSurrounded},{DoneGuardMyBack}\r\n\r\n$Button=Back,Tell,Campaign\r\n"
+          },
+          {
+            "path": "\\d\\guide4.english",
+            "bytes": 661,
+            "sha256": "05779e64807e5da5f8c54f9fd94355fe678e64da989682ae0c845d6e4da32558",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Complete Victory\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>{Guide4.title}</h2>\r\n<p>\r\nCan you crush the forces of darkness to claim the\r\nultimate victory?\r\n\r\n$Checked=1 Breaking Through,MissionBegin,BreakingThrough,{DoneBreakingThrough},{DoneSurrounded}\r\n$Checked=2 To The Rescue!,MissionBegin,ToTheRescue,{DoneToTheRescue},{DoneBreakingThrough}\r\n$Checked=3 Vicious,MissionBegin,Vicious,{DoneVicious},{DoneToTheRescue}\r\n$Checked=4 Enemy Territory,MissionBegin,EnemyTerritory,{DoneEnemyTerritory},{DoneVicious}\r\n$Checked=5 Final Confrontation,MissionBegin,FinalConfrontation,{DoneFinalConfrontation},{DoneEnemyTerritory}\r\n\r\n$Button=Back,Tell"
+          },
+          {
+            "path": "\\d\\help.english",
+            "bytes": 97440,
+            "sha256": "66e396ba85ec90e1c22765e0e555d6dceb32fba0bdabc4ea81c496f243eaedd4",
+            "encoding": "Windows-1252",
+            "sections": 2,
+            "keys": 0,
+            "sample": "<a name=\"sacrificeOutline\">\r\n<h2>How To Capture and Sacrifice</h2>\r\n<p>\r\n<q>A fevered fear.<br>\r\nA whetted bone.<br>\r\nA drop of blood.<br>\r\nA scream.<br>\r\nA moan.</q><br>\r\n<p>\r\nCapture the High Priest in Battle with one of your <a href=\"#transportHelp\">Transports</a>, and slaughter him on \r\nyour <a href=\"#altarType\">Altar</a> in exchange for new <a href=\"#technologyHelp\">Knowledge</a> (in <a href=\"#multiplayerHelp\">multiplayer mode</a>)\r\nor to win a mission (in the Campaign).\r\n<p>\r\n<B>The whole process:</B>\r\n<p>\r\n1. <a href=\"#immobileHelp\">Immobilize the Priest.</a><br>\r\n2. <a href=\"#pickupHelp\">Bring the Enemy Priest to your Altar.</a><br>\r\n"
+          },
+          {
+            "path": "\\d\\masterofwhirligigs.english",
+            "bytes": 1796,
+            "sha256": "d593d98bc598e0534d09fbb26b9cf05a17d679e6c878c6d841fff0646a626ab8",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;windBattery;sunArcher;sunCannon\"\r\n\r\naiName = \"Master of Whirligigs\"\r\naiTech = \"sunWalker;rainBattery;sunAviary\"\r\naiStartMoney = 2000\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 6\r\naiAbility=\"!CONCENTRATE_FIRE;!REPEAT_SUCCESSFUL_DROPS\"\r\n\r\ntitle=\"Master of Whirligigs\"\r\n\r\n[A.]\r\n<h2>Master of Whirligigs</h2>\r\n<p>\r\n<i>The ancestry and origin of warfare in Nimbus is warfare in Nimbus.\"\r\n--Galtruf Endiks, Historian</i>\r\n<p>\r\nThe Lords of Darkness believe that your island is weak. They\r\nhave sent the Master of Whirligigs to "
+          },
+          {
+            "path": "\\d\\rainvsrain.english",
+            "bytes": 1662,
+            "sha256": "223e339a4dbf469a598fd577b46fad0f76a02ac770c035e1b2537e463ac15719",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence\"\r\n\r\naiName = \"Prince of Rain\"\r\naiTech = \"sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence;sunBalloon\"\r\naiStartMoney = 6000\r\naiGeyserAttachments = 4\r\naiCollectors = 4\r\naiTimeBetweenMoves = 3\r\n\r\ntitle=\"Rain vs. Rain!\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Rain Vs. Rain!</h2>\r\n<i>\"And so, let the rain revive the garlands of your fearsome rage.\"<br>\r\n--Ambassador Halmuk Pelitan</i>\r\n<p>\r\nYou have come to the final confronta"
+          },
+          {
+            "path": "\\d\\runforit.english",
+            "bytes": 2014,
+            "sha256": "cf6a39a3b1091683cd258cb73553de6b61e6763a14f46e1187bf839b88b577b6",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 350\r\nmyTech = \"sunCannon;windWalker;windBattery;windAviary;windBlocker;sunBlocker\"\r\n\r\naiName = \"Lord of Rain\"\r\naiTech = \"sunWalker;rainBattery;rainAviary;rainBlocker;rainBalloon\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 2\r\naiCollectors = 3\r\naiTimeBetweenMoves = 2\r\n\r\ntitle=\"Run For It!\"\r\n\r\n[Init]\r\n<$ViewSpot,(139x88)>\r\n\r\n\r\n[A.]\r\n<h2>Run For It!</h2>\r\n<i>\"Expect your men to be brave, and they will be brave.<br>\r\nExpect them to live for ever, and they will never die.\"<br>\r\n--Colonel Hallsum Breks</i>\r\n<p>\r\nLow on food and Storm Power, your isle of Wind has"
+          },
+          {
+            "path": "\\d\\savetheisland.english",
+            "bytes": 1786,
+            "sha256": "0d46f6cee50b59c23f5367336304dab02754e44bef02d08aa46a4db67f4a5bbb",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SaveTheIsland\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;rainBattery;sunArcher;sunCannon;sunBlocker;sunAviary\"\r\n\r\naiName = \"Earl of Thunder\"\r\naiTech = \"sunWalker;thunderBattery;thunderCannon;sunArcher;thunderArcher;sunBalloon\"\r\naiStartMoney = 2000\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 4\r\n\r\ntitle=\"Save the Island!\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Save The Island!</h2>\r\n<i>\"We are not a savage people by nature, but by an unending circumstance of necessity.\"\r\n--General Abstek Voltikkin</i>\r\n<p>\r\nThe island of the Ambassador of Hydrus has come und"
+          },
+          {
+            "path": "\\d\\surrounded.english",
+            "bytes": 2360,
+            "sha256": "74994212d927be00eda6464e8963bb07c6180d50190f84d81b929df929fa1b55",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 5000\r\nmyTech = \"sunWalker;sunArcher;sunBlocker;sunBalloon;sunFence;sunAviary;sunCannon;rainBattery;windBattery;thunderBattery\"\r\n\r\nai2Name = \"Lord of Sun\"\r\nai2Tech = \"sunWalker;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\nai2StartMoney = 3000\r\nai2GeyserAttachments = 2\r\nai2Collectors = 3\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"3;4;5\"\r\nai2color = red\r\n\r\nai3Name = \"Lord of Thunder\"\r\nai3Tech = \"sunWalker;thunderBattery;thunderBlocker;thunderCannon;bulf;thunderArcher\"\r\nai3StartMoney = 3000\r\nai3GeyserAttachments = 2\r\nai3Collectors = 4\r\nai3TimeBetween"
+          },
+          {
+            "path": "\\d\\thenoose.english",
+            "bytes": 1954,
+            "sha256": "fa52604cf839320e2970eb4b06e66555ed8a70238c209402f2c5797446dee9f0",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunWalker;thunderBattery;sunFence;sunArcher;sunCannon;sunBlocker;thunderBlocker;bulf\"\r\n\r\naiName = \"Chamberlain of Rain\"\r\naiTech = \"sunCannon;rainBattery;thunderBattery;rainCannon;rainBlocker;rainBalloon;rainWalker;thunderCannon\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 2\r\naiCollectors = 4\r\naiTimeBetweenMoves = 2\r\n\r\ntitle = \"The Noose\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>The Noose</h2>\r\n<i>\"If you are not ruthless and cunning, \r\nyou must be ten times as brave and ten times as bold.\r\nBut even that is often not enough.\" --Trom Inskineld, Nimbian Strategist</i>\r\n<p>\r"
+          },
+          {
+            "path": "\\d\\thewarbegins.english",
+            "bytes": 1760,
+            "sha256": "9654dde34785e2a00c478da990ccfa52a6538fda732dfa17226729e8e483eb49",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 3000\r\nmyTech = \"sunWalker;rainBattery;sunAviary;sunCannon\"\r\n\r\naiName = \"The Jailer\"\r\naiTech = \"sunWalker;windBattery;sunArcher\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 6\r\naiAbility=\"!ENCIRCLE_ENEMY_ISLAND;!USE_PRIEST_TO_COLLECT\"\r\n\r\ntitle=\"The War Begins!\"\r\n\r\n[A.]\r\n<h2>The War Begins!</h2>\r\n<p>\r\n<i>\"Darkness and tyranny are the locks on our shackles.  Who shall have\r\nthe courage to be the key?\"\r\n--Lament of Light</i>\r\n<p>\r\nHaving conquered and enslaved the people of Nimbus, the Lords of Darkness \r\nare now the unchallenged"
+          },
+          {
+            "path": "\\d\\thunderingpower.english",
+            "bytes": 4899,
+            "sha256": "184b9a685cc38eb9c0a964b28201aadca2035bacb9a1109b39fb693dbe226f70",
+            "encoding": "Windows-1252",
+            "sections": 17,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2400\r\nmyTech = \"bulf;thunderBattery;thunderArcher;thunderCannon\"\r\n\r\nai1Name = \"Knight of Thunder\"\r\nai1Tech = \"sunWalker;thunderArcher;thunderBattery;thunderCannon;bulf\"\r\nai1StartMoney = 2000\r\nai1GeyserAttachments = 4\r\nai1Collectors = 5\r\nai1TimeBetweenMoves = 2\r\n\r\nai2Name = \"Marquis de Man o' War\"\r\nai2Tech = \"sunWalker;rainBattery;rainAviary;sunAviary;sunCannon;rainWalker\"\r\nai2StartMoney = 5000\r\nai2GeyserAttachments = 8\r\nai2Collectors = 5\r\nai2TimeBetweenMoves = 2\r\n\r\ntitle=\"Thundering Power!\"\r\n\r\n[A.]\r\n<h2>Thundering Power!</h2>\r\n<i>\"To keep the Thunder as your friend, you"
+          },
+          {
+            "path": "\\d\\totherescue.english",
+            "bytes": 2664,
+            "sha256": "7fb26a1aec310dffe0a63932ea709e33b56bdf06dbbd035091f6aa020345b962",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 4600\r\nmyTech = \"sunWalker;rainBattery;rainWalker;rainCannon;sunArcher;sunFence\"\r\n\r\n// Your beleaguered ally...\r\nai2Name = \"Governor Cherok\"\r\nai2Tech = \"sunWalker;rainBattery;rainBlocker;rainBalloon\"\r\nai2StartMoney = 0\r\nai2GeyserAttachments = 2\r\nai2Collectors = 3\r\nai2Ability = \"!COLLECT_STORM_POWER\"\r\nai2TimeBetweenMoves = 3\r\nai2AllyList = 1\r\nai2Color = purple\r\n\r\n// Lower-left enemy\r\nai3Name = \"Prince of Thunder\"\r\nai3Tech = \"sunWalker;thunderBattery;thunderCannon;thunderBlocker;sunBlocker\"\r\nai3StartMoney = 2000\r\nai3GeyserAttachments = 2\r\nai3Collectors = 3\r\nai3TimeBetweenM"
+          },
+          {
+            "path": "\\d\\tutorial1.english",
+            "bytes": 6337,
+            "sha256": "674c272ca68979e942be5d8cf61d75a21d4bc924ad4444da67d459c2a1593eb6",
+            "encoding": "Windows-1252",
+            "sections": 14,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"BridgeTheGap\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 1\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex\"\r\n\r\nmyStartMoney = 0\r\nmyTech = \"\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Bridge the Gap!\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>NetStorm!</h2>\r\n<i>\"He who desires peace should prepare for war.\" -Anonymous</i>\r\n<p>\r\nThe goal in NetStorm is simple: Capture enemy Priests and Sacrifice them\r\nto the Furies to gain secret Knowledge and Power.\r\n<p>\r\nNetStorm's controls are also simple:\r\n<p>\r\n<c>Left-click</c> to pick up and drop objects.\r\n<br>\r\n<c>Right-click</c> to get more op"
+          },
+          {
+            "path": "\\d\\tutorial2.english",
+            "bytes": 8637,
+            "sha256": "85869a8035998b4b9667dfa30b9e0e224e5a0219805a9932ac8aa83989e31aa7",
+            "encoding": "Windows-1252",
+            "sections": 20,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SecretWorkshop\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 2\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunArcher\"\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunArcher\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Secret Workshop\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Buildings, Part 1</h2>\r\n<i>\"Priests just chant a bunch of nonsense, and suddenly there's a big, \r\nperfect building.  No wonder people want to kill them.\"  --Nikro Huvaks, Unemployed Nimbian Carpenter\r\n</i>\r\n<p>\r\nYour Priest has the ability to transform Storm Power into several special\r\nkinds of buildings: Temples, Worksh"
+          },
+          {
+            "path": "\\d\\tutorial3.english",
+            "bytes": 7850,
+            "sha256": "02ef349bf63fc8caa0fe42791e6f89ed9cad291a585476f0e03639e94630d8be",
+            "encoding": "Windows-1252",
+            "sections": 15,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"CaptureThePriest\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 3\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunArcher;sunWalker;sunFactory;windBattery;sunCannon;altar\"\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunArcher;sunWalker\"\r\nmyProd = \"sunArcher\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Capture The Priest\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Capture The Priest!</h2>\r\n<i>\"There is no greater serenity than that which follows the sound cudgeling of an enemy.\"\r\n--Gen. Ebens Rilfenstor</i>\r\n<p>\r\nNow that you know how to build Workshops and assign \r\nProduction you can use the weap"
+          },
+          {
+            "path": "\\d\\tutorial4.english",
+            "bytes": 8501,
+            "sha256": "9c91d66cf0648e9fe8e4919d44205d840b183954514d0f0567409be8f7f6bc2c",
+            "encoding": "Windows-1252",
+            "sections": 16,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"TacticalCombat\"\r\ndenyAscend = 1\r\ntutorialNumber = 4\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;sunCannon;windBattery;sunBlocker\"\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunArcher;sunWalker;windBattery\"\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Tactical Combat\"\r\n\r\n[A.]\r\n<h2>Advanced Combat, Part 1</h2>\r\n<i>\"Those who advance blindly find trouble.  Victory always lurks in the corners.\"\r\n--General Dalik Marridelt</i>\r\n<p>\r\nAs always, your goal is to capture the enemy Priest.\r\nHowever, you will notice that now the enemy island is defended\r\nby Sun Cann"
+          },
+          {
+            "path": "\\d\\tutorial5.english",
+            "bytes": 8990,
+            "sha256": "a29220cfcb94e49cbf51b84ddf3d52456c097811d47df13278e48e0a79c4191f",
+            "encoding": "Windows-1252",
+            "sections": 16,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SubtleDefense\"\r\ndenyAscend = 1\r\ntutorialNumber = 5\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;windBattery;sunBlocker;sunCannon;dais\"\r\n\r\nmyStartMoney = 4000\r\nmyTech = \"sunArcher;sunWalker;sunCannon;sunBlocker;windBattery\"\r\n\r\naiOff = 1\r\n\r\ntitle = \"Subtle Defense\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Defense, Part 1</h2>\r\n<i>\"A Strategy is not enhanced by numbers.\" -- Tzu, Sun Warrior</i>\r\n<p>\r\nThis time, you are overwhelmed by superior fire-power.\r\n<p>\r\nThe enemy island has \"Thunder Cannons\" which have incredible range\r\nand damage.  The enemy also has"
+          },
+          {
+            "path": "\\d\\tutorial6.english",
+            "bytes": 7057,
+            "sha256": "f5980633d885cfca5f2ef4b5fbb3e904c2e66b77799460b6ae3a887f8b3052e6",
+            "encoding": "Windows-1252",
+            "sections": 11,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"RawPower\"\r\ndenyAscend = 1\r\ntutorialNumber = 6\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;windFactory;windBalloon;windWalker;windBattery;windArcher\"\r\n\r\nmyStartMoney = 7500\r\nmyTech = \"windBattery;windBalloon\"\r\n\r\naiOff = 1\r\n\r\ntitle = \"Raw Power!\"\r\n\r\n[A.]\r\n<h2>Themed Units</h2>\r\n<i>\"What sins have we committed to deserve such power?\"\r\n--Captain Villus Spakesmere, referring to a bloody victory</i>\r\n<p>\r\nThis time, you'll face a new class of defensive piece. But you'll have more \r\nadvanced weaponry at your disposal as well.\r\n<p>\r\nThe world of Nimbus is ruled by three Furies:"
+          },
+          {
+            "path": "\\d\\vicious.english",
+            "bytes": 1868,
+            "sha256": "88ad66c2db483ad3753e8a729049e2510c57224d7fd8f1f9ac05a673a9999732",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 7000\r\nmyTech = \"sunWalker;thunderBattery;rainBattery;rainFence;sunFence;sunCannon;thunderFence;thunderBlocker;thunderArcher\"\r\n\r\naiName = \"Duke of the Furies\"\r\naiTech = \"rainWalker;rainBattery;windBattery;thunderBattery;sunArcher;sunCannon;windArcher;rainCannon;thunderCannon\"\r\naiStartMoney = 10000\r\naiGeyserAttachments = 4\r\naiCollectors = 4\r\naiTimeBetweenMoves = 2\r\n\r\ntitle = \"Vicious!\"\r\n\r\n[A.]\r\n<h2>Vicious!</h2>\r\n<i>\"And the islands howled out their damage, up to the dark, deaf sky.\"<br>\r\n--Book of Nimbus</i>\r\n<p>\r\nThe enemy has created a terrible abomination which he cal"
+          },
+          {
+            "path": "\\d\\xlat.english",
+            "bytes": 37,
+            "sha256": "7357dff1648dc782003de393acd0001f679624d672ad779f2f6770823f050413",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "This file is a simple placeholder\r\n\r\n"
+          },
+          {
+            "path": "\\d\\huge.english",
+            "bytes": 790,
+            "sha256": "9cfd48ce8934b3dcc2a5f1d87a128949737e66f6b4f662a8ea0a97ac6b92ebe6",
+            "encoding": "Windows-1252",
+            "sections": 4,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 1000\r\nmyTech = \"all\"\r\n\r\nai19Tech = \"sunWalker;sunArcher;sunCannon;sunBlocker\"\r\nai19StartMoney = 30000\r\nai19GeyserAttachments = 0\r\nai19Collectors = 2\r\nai19TimeBetweenMoves = 2\r\n\r\nai2Tech = \"sunWalker;sunArcher;sunCannon;sunBlocker;rainBattery\"\r\nai2StartMoney = 10000\r\nai2GeyserAttachments = 8\r\nai2Collectors = 2\r\nai2TimeBetweenMoves = 2\r\nai2StuffRefreshRate = 2\r\n\r\n//demo = 1\r\n\r\ntitle = \"Test\"\r\n\r\n[Demo]\r\n<h2>NetStorm Demo</h2>\r\n<p>\r\nThe Dark Prince of Rain has started a vicious assault on the \r\nDuke of Thunder.\r\n<p>\r\nCan the Duke defend himself long enough to\r\nbring "
+          }
+        ],
+        "korean": [],
+        "japanese": [],
+        "german": [
+          {
+            "path": "\\d\\analysis.german",
+            "bytes": 14372,
+            "sha256": "ecba4db724b91cc570a9cb74ebab61ffc9d68b6555c6376556f08ff55b761eb8",
+            "encoding": "Windows-1252",
+            "sections": 18,
+            "keys": 0,
+            "sample": "//\r\n// Analysis for the Setup diagnostics.\r\n//\r\n\r\n[Af1]\r\n-p-\r\nDas Setup-Programm konnte in der Registrierungsdatei keine Verknüpfung zu einer .HTML-Datei finden.\r\n-a-\r\nAuf Ihrem System scheint kein Web-Browser installiert zu sein.\r\n\r\nNetStorm benötigt einen Web-Browser, um Links zu Internet-Web-Sites darstellen zu können.\r\nIst auf Ihrem System kein Web-Browser installiert, funktionieren einige der Links in der Online-Hilfe nicht. \r\nDer eigentliche Spielablauf und der Spielspaß werden dadurch jedoch nicht beeinträchtigt. \r\n-s-\r\nInstallieren Sie einen Web-Browser.\r\n\r\n[Af2]\r\n-p-\r\nDas Setup-Programm konnte die in der Registrierungsdatei mit den ."
+          },
+          {
+            "path": "\\d\\config.german",
+            "bytes": 3369,
+            "sha256": "394b342fe635a1275d1d0ea64bf781af424146dc70d00a63ad06246da36bdc98",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "// Names for things\r\n// This were only useful when we were undecided as to the names of\r\n// things in the game.  Any time you see, enclosed in {} pairs, any of\r\n// the phrases on the left of the '=' below, you may replace them with\r\n// the phrase on the right.\r\n// E.g.  \"{a factory}\" may be replaced with \"a Workshop\".  Note the\r\n// lack of {} in the replacement.\r\n//---------------------------------------------------------------------\r\na factory = \"eine Produktionsstätte\"\r\nfactory = \"Produktionsstätte\"\r\nfactories = \"Produktionsstätten\"\r\nvortex = \"Tempel\"\r\nvortices = \"Tempel\"\r\nstormpower = \"Sturmkraft\"\r\ntechnology = \"Wissen\"\r\ntechnologies = \"Wi"
+          },
+          {
+            "path": "\\d\\tell.german",
+            "bytes": 63035,
+            "sha256": "ca12831e93e19e64580073b1509d27d0e180825cc6a40b4636640c63f911fa08",
+            "encoding": "Windows-1252",
+            "sections": 232,
+            "keys": 0,
+            "sample": "[COMMENTS]\r\n\r\n[*********]\r\n[***********************************************************]\r\n[WELCOME]\r\n<background=\"nsisles\">\r\n<h2>NetStorm</h2>\r\n<p>\r\nSie betreten nun das Reich von Nimbus - ein Reich von\r\nInselfestungen, die hoch über den Wolken schweben.\r\n<p>\r\nIhre Aufgabe ist es, feindliche Hohepriester gefangenzunehmen\r\nund sie den Furien als Opfer darzubringen. Zum Dank werden Sie\r\nmit Wissen und Macht belohnt.\r\n\r\n$Button=OK,Tell,Welcome2\r\n\r\n\r\n[***********************************************************]\r\n[WELCOME2]\r\n<$config,welcomeGiven=1>\r\n<background=\"nsisles\">\r\n<h2>NetStorm</h2>\r\n<p>\r\nNetStorm unterscheidet sich in vielerlei Hinsicht "
+          },
+          {
+            "path": "\\d\\guide3.german",
+            "bytes": 704,
+            "sha256": "21adabc3bac2da21f7d950eaed6c732020ab1fed733e64a6c28d6aac28904a87",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Volkswiderstand\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>Volkswiderstand</h2>\r\n<p>\r\nIhre Insel ist gut gerüstet. Es ist nun an der Zeit, den Kampf um die Freiheit der rechtschaffenen Bevölkerung des Wolkenreichs von Nimbus aufzunehmen.\r\n\r\n$Checked=1 Galgenfrist,MissionBegin,TheNoose,{DoneTheNoose},{DoneDissolvedAlliance}\r\n$Checked=2 Kampf der Regenmächte,MissionBegin,RainVsRain,{DoneRainVsRain},{DoneTheNoose}\r\n$Checked=3 Sturmattacke,MissionBegin,RunForIt,{DoneRunForIt},{DoneRainVsRain}\r\n$Checked=4 Schulterschluß,MissionBegin,GuardMyBack,{DoneGuardMyBack},{DoneRunForIt}\r\n$Checked=5 Belagerung,MissionBegin,Surrounded,{DoneSurrounde"
+          },
+          {
+            "path": "\\d\\guide4.german",
+            "bytes": 719,
+            "sha256": "145448ac6a01997841f403e8bf67885f760c5266f0aedd181186faecc314e2e7",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Triumphaler Siegeszug\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>Triumphaler Siegeszug</h2>\r\n<p>\r\nKönnen Sie die Truppen der Finsternis vernichten und das Schlachtfeld als alleiniger Sieger verlassen?\r\n\r\n$Checked=1 Defensivschlag,MissionBegin,BreakingThrough,{DoneBreakingThrough},{DoneSurrounded}\r\n$Checked=2 Rettungsaktion,MissionBegin,ToTheRescue,{DoneToTheRescue},{DoneBreakingThrough}\r\n$Checked=3 Teufelskreis,MissionBegin,Vicious,{DoneVicious},{DoneToTheRescue}\r\n$Checked=4 Feindliches Gebiet,MissionBegin,EnemyTerritory,{DoneEnemyTerritory},{DoneVicious}\r\n$Checked=5 Entscheidende Begegnung,MissionBegin,FinalConfrontation,{DoneFinal"
+          },
+          {
+            "path": "\\d\\warcollege.german",
+            "bytes": 88,
+            "sha256": "da569eaf6528b5c216f7483ebec3961e017b1b38f497eb51b928befeac54fa8c",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Talker\"\r\ncancelCmd = \"DoNothing,0\"\r\nsectionName = \"INTRO\"\r\n\r\n\r\n"
+          },
+          {
+            "path": "\\d\\xlat.german",
+            "bytes": 55983,
+            "sha256": "ee59cb448960e0ace9250b8fb63ccb77ee0659896bfacc44d24d763b0085355f",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 856,
+            "sample": "CompXlat.pl output: file e:\\ns\\d\\xlat.german.new compared to file e:\\ns\\d\\xlat.german.ref\r\n\r\n+++++++++++ NEW TRANSLATIONS +++++++++++++\r\n\r\n+++++++++++ PRESERVED TRANSLATIONS +++++++++++++\r\n***\r\nLoading\r\n---\r\nLadevorgang\r\n===\r\n\r\n***\r\nPlease Wait\r\n---\r\nBitte warten\r\n===\r\n\r\n***\r\nWarning, you are low on virtual memory.  You may have problems running NetStorm.\r\nFree disk space on your hard drive to increase virtual memory.\r\n---\r\nAchtung: Es ist nicht genügend virtueller Arbeitsspeicher verfügbar, so daß beim Betrieb von NetStorm Probleme auftreten können. Schaffen Sie zusätzlichen Platz auf Ihrer Festplatte, um den verfügbaren Arbeitsspeicher zu v"
+          },
+          {
+            "path": "\\d\\totherescue.german",
+            "bytes": 2988,
+            "sha256": "d50a69b649affcf84508ee833ef1cffac9cac3ece1811853734ecd110a36c28c",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 4600\r\nmyTech = \"sunWalker;rainBattery;rainWalker;rainCannon;sunArcher;sunFence\"\r\n\r\n// Your beleaguered ally...\r\nai2Name = \"Governor Cherok\"\r\nai2Tech = \"sunWalker;rainBattery;rainBlocker;rainBalloon\"\r\nai2StartMoney = 0\r\nai2GeyserAttachments = 2\r\nai2Collectors = 3\r\nai2Ability = \"!COLLECT_STORM_POWER\"\r\nai2TimeBetweenMoves = 3\r\nai2AllyList = 1\r\nai2Color = purple\r\n\r\n// Lower-left enemy\r\nai3Name = \"Prince of Thunder\"\r\nai3Tech = \"sunWalker;thunderBattery;thunderCannon;thunderBlocker;sunBlocker\"\r\nai3StartMoney = 2000\r\nai3GeyserAttachments = 2\r\nai3Collectors = 3\r\nai3TimeBetweenM"
+          },
+          {
+            "path": "\\d\\breakingthrough.german",
+            "bytes": 2321,
+            "sha256": "81c26aad09a0495834c4a855d2f85fab8481cc14130069e1c05e055d3124fbca",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nloadFort = \"BreakingThrough\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 0\r\n\r\nmyStartMoney = 0\r\n// Very important to start your money at 0 so that you can't stop the priest's capture.\r\nmyTech = \"sunWalker;rainBattery;rainCannon;rainBlocker;rainWalker;sunArcher;sunAviary;sunBlocker\"\r\n\r\naiName = \"Prince of Wind\"\r\naiTech = \"sunWalker;windBattery;windArcher;windAviary;windBlocker\"\r\naiStartMoney = 4000\r\naiGeyserAttachments = 3\r\naiCollectors = 4\r\naiTimeBetweenMoves = 4\r\naiAbility = \"!SACRIFICE_ENEMY_PRIEST\"\r\n\r\ntitle=\"Defensivschlag\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Defensivschlag</h2>\r\n<i>\"Bekämpfe Deine Feinde, und tränke ih"
+          },
+          {
+            "path": "\\d\\thenoose.german",
+            "bytes": 2374,
+            "sha256": "8f3a6d764e85851a1469071fa15531e98fc78556cd7118dda86958aa7ec9e8f2",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunWalker;thunderBattery;sunFence;sunArcher;sunCannon;sunBlocker;thunderBlocker;bulf\"\r\n\r\naiName = \"Chamberlain of Rain\"\r\naiTech = \"sunCannon;rainBattery;thunderBattery;rainCannon;rainBlocker;rainBalloon;rainWalker;thunderCannon\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 2\r\naiCollectors = 4\r\naiTimeBetweenMoves = 2\r\n\r\ntitle = \"Galgenfrist\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Galgenfrist</h2>\r\n<i>\"Wenn Du nicht rücksichtslos und gerissen bist, mußt Du wenigstens zehnmal mutiger und verwegener sein. Aber selbst das ist oftmals noch nicht genug.\" --Trom Inskineld, Nimb"
+          },
+          {
+            "path": "\\d\\dissolvedalliance.german",
+            "bytes": 2288,
+            "sha256": "523c62b65ca77efa74cab8e2f1b4cb016c14d79b79fc041970d88ab878b5e282",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 4000\r\nmyTech = \"sunWalker;windArcher;windBlocker;windBattery;windWalker;windBalloon;windAviary;sunBlocker;sunAviary;sunCannon\"\r\n\r\nai1Name = \"Player\"\r\nai1Tech = \"sunWalker;windBattery;windBlocker;windWalker;windArcher;windBalloon;windAviary;sunBlocker;sunAviary;sunCannon\"\r\nai1TimeBetweenMoves = 3\r\n\r\nai2Name = \"Prince of Thunder\"\r\nai2Tech = \"sunWalker;sunArcher;thunderBattery;thunderCannon;thunderBlocker;sunAviary\"\r\nai2StartMoney = 6000\r\nai2TimeBetweenMoves = 5\r\nai2AllyList = \"3\"\r\n\r\nai3Name = \"Duke of Rain\"\r\nai3Tech = \"sunWalker;sunArcher;sunCannon\"\r\nai3S"
+          },
+          {
+            "path": "\\d\\guide1.german",
+            "bytes": 922,
+            "sha256": "0cd862f2ff7e67f7aa0fa89480fcdd06f7661eaaf8c2963c6221e96ce807e62f",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Übungsmissionen\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>Übungsmissionen</h2>\r\n<i>\"Wer nach Frieden strebt, muß zum Krieg rüsten.\"  --Verfasser unbekannt</i>\r\n<p>\r\nSie wurden auserwählt, das Volk von Nimbus im Kampf gegen seine Unterdrücker anzuführen. Sind Sie bereit, sich dieser Aufgabe unter Einsatz all Ihrer Kraft und Energie zu stellen?\r\n\r\n$Checked=1 Kunst des Brückenbaus,MissionBegin,Tutorial1,{DoneTutorial1},1\r\n$Checked=2 Geheimnisvolle Produktionsstätten,MissionBegin,Tutorial2,{DoneTutorial2},{DoneTutorial1}\r\n$Checked=3 Gefangennahme eines Priesters,MissionBegin,Tutorial3,{DoneTutorial3},{DoneTutorial2}\r\n$Checked=4 Taktisc"
+          },
+          {
+            "path": "\\d\\demostormrages.german",
+            "bytes": 884,
+            "sha256": "8c318c52db9768217f19b0264e9138de5cfc41ca603f0cbf456de73bbd80720f",
+            "encoding": "Windows-1252",
+            "sections": 3,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2400\r\nmyTech = \"bulf;thunderBattery;thunderArcher;thunderCannon\"\r\n\r\nai1Tech = \"thunderArcher;thunderBattery;thunderCannon;bulf\"\r\nai1StartMoney = 30000\r\nai1GeyserAttachments = 0\r\nai1Collectors = 2\r\nai1TimeBetweenMoves = 2\r\n\r\nai2Tech = \"sunWalker;rainBattery;rainAviary;sunCannon;rainWalker\"\r\nai2StartMoney = 30000\r\nai2GeyserAttachments = 8\r\nai2Collectors = 5\r\nai2TimeBetweenMoves = 2\r\n\r\ndemoRestartTimer = 360\r\ndemo = 1\r\n\r\ntitle = \"Verheerende Stürme\"\r\n\r\n[Demo]\r\n<h2>Demo: Verheerende Stürme</h2>\r\n<p>\r\nDer Finstere Prinz des Regens hat den Fürsten des Donners heimtücki"
+          },
+          {
+            "path": "\\d\\enemyterritory.german",
+            "bytes": 3061,
+            "sha256": "f6fa64c22c6368a5bae4942f8a965d73783fda70790ad64358081d1e9e72516f",
+            "encoding": "Windows-1252",
+            "sections": 8,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nallowAnyCapture = 1\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunWalker;windBattery;windWalker;windArcher;sunBlocker;sunAviary;sunCannon\"\r\n\r\naiMoneyRechargeRate = 8      // One sun cannon per minute\r\n\r\n// The guy you're saving\r\nai2Name = \"The Traitor\"\r\nai2Tech = \"sunWalker\"\r\nai2StartMoney = 0\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"1\"\r\nai2Ability = \"!COLLECT_STORM_POWER;!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND\"\r\nai2Color = white\r\n\r\nai3Name = \"Duke of Wind\"\r\nai3Tech = \"sunWalker;sunArcher;sunCannon;windBattery;windAviary;windBlocker;windArcher\"\r\nai3StartMoney = 6000\r\nai3TimeBetweenMove"
+          },
+          {
+            "path": "\\d\\finalconfrontation.german",
+            "bytes": 2707,
+            "sha256": "ed867019224b24e9058c1b97262791cb1a5b036e1447322210e81b9dc904f102",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 1200\r\nmyTech = \"all\"\r\n\r\naiName = \"Player\"\r\naiMoneyRechargeRate = 8    // About 3 minutes to get from 0 to reasonable wealth.\r\naiTimeBetweenMoves = 2\r\naiCollectors = 3\r\naiGeyserAttachments = 3\r\naiAllyList = \"2;3;4;5\"\r\n\r\n// First enemy to the upper right\r\nai2Name = \"Lord of Thunder\"\r\nai2Tech = \"thunderBattery;bulf;thunderCannon;thunderBlocker;thunderArcher\"\r\nai2StartMoney = 0\r\n\r\n// Second enemy in the middle of the map\r\nai3Name = \"Lord of Rain\"\r\nai3Tech = \"rainBattery;rainWalker;rainCannon;rainAviary;rainBlocker;rainBalloon\"\r\nai3StartMoney = 0\r\n\r\n// Lower-right corner ene"
+          },
+          {
+            "path": "\\d\\fragilefortune.german",
+            "bytes": 2181,
+            "sha256": "7a1783b7bc2298d30056bdba77a27e718b6bbfba94b7d685bd68ec25299fdc1f",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;rainBattery;sunBlocker;sunCannon;sunBalloon\"\r\n\r\naiName = \"Prince of Wind\"\r\naiTech = \"sunArcher;sunWalker;windBattery\"\r\naiStartMoney = 1000\r\naiGeyserAttachments = 1\r\naiCollectors = 3\r\naiTimeBetweenMoves = 2\r\naiAbility=\"!STOP COLLECTING FROM DANGEROUS GEYSERS\"\r\n\r\ntitle=\"Kraftprobe\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Kraftprobe</h2>\r\n<i>\"Erhebt Euch aus dem Schlamm<br>\r\nund erstürmt den Turm!<br>\r\nDie Stunde unseres Triumphes ist gekommen!<br>\r\nAuf zum Sieg!\"<br>\r\n--Schlachtruf von Althus vom Wind auf dem Weg zum Sieg gegen schier unbezwingbare Widrigkeite"
+          },
+          {
+            "path": "\\d\\guardmyback.german",
+            "bytes": 4153,
+            "sha256": "c5eb4c087a6f4d0ff01ca5115141487504fe9ed78f1e609a1c657f5ca737109f",
+            "encoding": "Windows-1252",
+            "sections": 9,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 1200\r\nmyTech = \"sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\n\r\n// This if for the demo ONLY.\r\nai1Name = \"Player\"\r\nai1Tech = \"sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\nai1TimeBetweenMoves = 3\r\nai1AllyList = \"2\"\r\n\r\n\r\n// This is your friend.\r\nai2Name = \"Minister of Sun\"\r\nai2Tech = \"sunWalker;windBattery;sunArcher;sunCannon;sunBlocker;sunAviary\"\r\nai2StartMoney = 8000\r\nai2GeyserAttachments = 2\r\nai2Collectors = 4\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"1\"\r\nai2Color = purple\r\n\r\n// This is your friend's enemy.\r\na"
+          },
+          {
+            "path": "\\d\\guide2.german",
+            "bytes": 1275,
+            "sha256": "3f4f7ba86f4ce9de93ee32ef0cbd877da21c6f1ddcd2587b229b1f88391e0412",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Kampf um Freiheit\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>Kampf um Freiheit</h2>\r\n<p>\r\nDie rechtschaffene Bevölkerung von Nimbus wurde von den Finsteren Fürsten des Windes, des Regens und des Donners versklavt. Sie eroberten eine Insel nach der anderen, metzelten die Anführer nieder und machten die Inselbewohner mit Hilfe grausamer Kriegsmaschinerie gefügig.\r\n<p>\r\nAls alleiniger Hüter von Recht und Ordnung in Nimbus ist es Ihre Aufgabe, die Finsteren Fürsten zu bezwingen und die Nimber aus der Sklaverei zu befreien.\r\n<p>\r\nRufen Sie Ihre Alliierten zusammen, und bekämpfen Sie mit vereinten Kräften die unheilvollen Mächte der Finst"
+          },
+          {
+            "path": "\\d\\masterofwhirligigs.german",
+            "bytes": 2169,
+            "sha256": "579480248ecb20d53753d6784baacfda355cd437d20b46dfbd9476b69ab84aab",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;windBattery;sunArcher;sunCannon\"\r\n\r\naiName = \"Master of Whirligigs\"\r\naiTech = \"sunWalker;rainBattery;sunAviary\"\r\naiStartMoney = 2000\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 6\r\naiAbility=\"!CONCENTRATE_FIRE;!REPEAT_SUCCESSFUL_DROPS\"\r\n\r\ntitle=\"Meister der Helibomber\"\r\n\r\n[A.]\r\n<h2>Meister der Helibomber</h2>\r\n<p>\r\n<i>\"Der Krieg von Nimbus ist sowohl die Wiege als auch die Triebkraft der Nimbischen Kriegskunst.\"\r\n--Galtruf Endiks, Historiker</i>\r\n<p>\r\nDie Fürsten der Finsternis betrachten Ihre Insel als leichte Beute "
+          },
+          {
+            "path": "\\d\\mission1.german",
+            "bytes": 1454,
+            "sha256": "4954d08229b8b228e37b7d16b0d4ed8aa200bdcb3e806ace278cefe1da246dcb",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Normal\"\r\nbuildCriteria = \"rainVortex\"\r\n\r\nloadFort = \"_War College\"\r\nsaveFort = \"War College\"\r\n\r\ntech = \"deny;all;allow;windVortex;rainVortex;thunderVortex\"\r\n\r\n[Options]\r\n\r\n[OBJECTIVE]\r\n<$config,welcomeGiven=1>\r\n<background=\"startcl\">\r\n<h2>Mission One</h2>\r\nWelcome to the War College!\r\n<p>\r\nThe Mayor of the island <i>\"Intrepid\"</i> has fallen ill! The people\r\nhave turned to you for guidance. Fill the Tribe's coffers by\r\ncollecting Storm Crystals.\r\n<p>\r\nWhen you right-click on a Storm Crystal and select \"Salvage\" you\r\nwill get Storm Power.  Storm Power will be used later to build\r\nimportant structures.\r\n<p>\r\nWhen you ha"
+          },
+          {
+            "path": "\\d\\mission2.german",
+            "bytes": 1218,
+            "sha256": "3decc222d23dbbfb81b740712027bef3b3a69ef567820037349a5dd316ee957f",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Normal\"\r\nbuildCriteria = \"sunArcher\"\r\n\r\ntech = deny;all;allow;rainVortex;sunFactory;sunArcher\"\r\n\r\nrun0 = AddRandom,windGem\r\n\r\n[OBJECTIVE]\r\n<background=\"startcl.gif\">\r\n<h2>Mission Two</h2>\r\n\"Build the Infrastructure\"\r\n<p>\r\nEncouraged by your performance as Mayor, a mob appears\r\none day on your doorstep. Pirates have been spotted passing\r\nin the distance and the people are nervous. They want \r\na Sun {factory} to build defenses.\r\n<p>\r\nLook for a Wind Gem, <!\"WindGem.0\">, on your island. You can click\r\non it to move it around. Use it to build your {factory}, then\r\nResearch and build Sun Disc Throwers for defense!\r\n<br>\r\n<"
+          },
+          {
+            "path": "\\d\\mission3.german",
+            "bytes": 1322,
+            "sha256": "945a9bbbaa23ae328509e7ed2e0a6a53136e5859f998781c2cdf4864d843720a",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Normal\"\r\nmoneyCriteria = 3000\r\n\r\ntech = \"deny;all;allow;rainVortex;sunFactory;sunArcher;sunWalker\"\r\n\r\nrun0 = CreateNugIsle,6\r\nrun1 = AddRandom,sunWalker\r\n\r\n[OBJECTIVE]\r\n<background=\"startcl.gif\">\r\n<h2>Mission Three</h2>\r\n\"Bridge the Void\"\r\n<p>\r\nThe honorable mayor has passed into the Beyond. Now it is\r\nup to you to lead the people of Nimbus.\r\n<p>\r\nNearby battles are causing Storm Crystals to appear on \r\nremote islands. You must build bridges through the sky \r\nto collect them before they drop away!\r\n<p>\r\nA Centipede will be made available to help us transport the\r\nCrystals back to our home island where we can salvage t"
+          },
+          {
+            "path": "\\d\\mission4.german",
+            "bytes": 1267,
+            "sha256": "e476ca67ee7a43bf23790d4d6618c99e817c9c5baa9c7ee23145842717bed7b0",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Normal\"\r\nmoneyCriteria = 3000\r\n\r\ntech = \"deny;all;allow;rainVortex;sunFactory;sunCannon;sunWalker;sunArcher\"\r\n\r\nrun0 = CreateNugIsle,5\r\nrun1 = AddRandom,sunWalker\r\n\r\n[OBJECTIVE]\r\n<background=\"startcl.gif\">\r\n<h2>Mission Four</h2>\r\n\"Bridge the Void\"\r\n<p>\r\nThe honorable mayor has passed into the Beyond. Now it is\r\nup to you to lead the people of Nimbus.\r\n<p>\r\nNearby battles are causing Storm Crystals to appear in the\r\nsky. We cannot fight yet, but the Storm Crystals can\r\nhelp us grow stronger. Build bridges out to their islands \r\nand collect them before they drop away!\r\n<p>\r\nA Centipede will be made available to help us "
+          },
+          {
+            "path": "\\d\\mission5.german",
+            "bytes": 781,
+            "sha256": "c9aac5ee1990c15e1266032f556a97ec248b3e95bf916fb282d14bbf8271ceab",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Normal\"\r\nmoneyCriteria = 3000\r\n\r\ntech = deny;all;allow;rainVortex;sunFactory;sunWalker\"\r\n\r\nhackCode = 5\r\n\r\n[OBJECTIVE]\r\n<background=\"startcl.gif\">\r\n<h2>Mission Five</h2>\r\n\"Pirate Attack!\"\r\n<p>\r\nA lone scout balloon was spotted high above the Fortress \r\nthis morning. The Nimbians know this means pirates!\r\n<p>\r\nYou must defend the Fort from attack by building Cannons\r\nand Sun Disc Throwers to stop the raid.\r\n<p>\r\n$Button=CONTINUE,DoNothing,0\r\n\r\n[SUCCESS]\r\n<h2>Success!</h2>\r\n<p>\r\nCheers rise up as the last pirate vessel explodes in shards!\r\n<p>\r\n\r\n$Button=CONTINUE,MissionBegin,Mission6\r\n\r\n[FAILURE]\r\n<h2>Failure!</h2>\r\nRe"
+          },
+          {
+            "path": "\\d\\rainvsrain.german",
+            "bytes": 1981,
+            "sha256": "19512f9db7a9fea1431a0130ded8e1e991f2d64cad9d42bf2c357b612bf1c609",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence\"\r\n\r\naiName = \"Prince of Rain\"\r\naiTech = \"sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence;sunBalloon\"\r\naiStartMoney = 6000\r\naiGeyserAttachments = 4\r\naiCollectors = 4\r\naiTimeBetweenMoves = 3\r\n\r\ntitle=\"Kampf der Regenmächte\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Kampf der Regenmächte</h2>\r\n<i>\"Und so möge der Regen den Keim Eurer fürchterlichen Wut stetig nähren.\"<br>\r\n--Botschafter Halmuk Pelitan</i>\r\n<p>\r\nEine entscheid"
+          },
+          {
+            "path": "\\d\\runforit.german",
+            "bytes": 2511,
+            "sha256": "de01d2b9765e5fdf60bcf6af987ec3e9cdd092148d6cd7c5e2c2ad94fee2290c",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 350\r\nmyTech = \"sunCannon;windWalker;windBattery;windAviary;windBlocker;sunBlocker\"\r\n\r\naiName = \"Lord of Rain\"\r\naiTech = \"sunWalker;rainBattery;rainAviary;rainBlocker;rainBalloon\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 2\r\naiCollectors = 3\r\naiTimeBetweenMoves = 2\r\n\r\ntitle=\"Sturmattacke\"\r\n\r\n[Init]\r\n<$ViewSpot,(139x88)>\r\n\r\n\r\n[A.]\r\n<h2>Sturmattacke</h2>\r\n<i>\"Verlangt von Euren Männern, daß sie Mut zeigen, und sie werden mutig sein.<br>\r\nVerlangt von ihnen, ewig zu leben, und sie werden niemals sterben.\"<br>\r\n--Colonel Hallsum Breks</i>\r\n<p>\r\nBereits seit v"
+          },
+          {
+            "path": "\\d\\savetheisland.german",
+            "bytes": 2197,
+            "sha256": "71bfb13e2debd12b7bae68faa26afe1b3ae0f167038470b3ce31738a3727c805",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SaveTheIsland\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;rainBattery;sunArcher;sunCannon;sunBlocker;sunAviary\"\r\n\r\naiName = \"Earl of Thunder\"\r\naiTech = \"sunWalker;thunderBattery;thunderCannon;sunArcher;thunderArcher;sunBalloon\"\r\naiStartMoney = 2000\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 4\r\n\r\ntitle=\"Befreiungseinsatz\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Befreiungseinsatz</h2>\r\n<i>\"Unser Volk ist nicht von Natur aus kriegerisch veranlagt, sondern entwickelte diese Wesensart aus einer nicht enden wollenden Notwendigkeit heraus.\"\r\n--General Abstek Volti"
+          },
+          {
+            "path": "\\d\\surrounded.german",
+            "bytes": 2617,
+            "sha256": "bb25a36b7fb8a404c6b4c253a8e755168a214e87ed99fea8b1c9acdb00de0f41",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 5000\r\nmyTech = \"sunWalker;sunArcher;sunBlocker;sunBalloon;sunFence;sunAviary;sunCannon;rainBattery;windBattery;thunderBattery\"\r\n\r\nai2Name = \"Lord of Sun\"\r\nai2Tech = \"sunWalker;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\nai2StartMoney = 3000\r\nai2GeyserAttachments = 2\r\nai2Collectors = 3\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"3;4;5\"\r\nai2Color = red\r\n\r\nai3Name = \"Lord of Thunder\"\r\nai3Tech = \"sunWalker;thunderBattery;thunderBlocker;thunderCannon;bulf;thunderArcher\"\r\nai3StartMoney = 3000\r\nai3GeyserAttachments = 2\r\nai3Collectors = 4\r\nai3TimeBetween"
+          },
+          {
+            "path": "\\d\\thewarbegins.german",
+            "bytes": 2079,
+            "sha256": "218e6e44ffe46a7fa37082cb23f68af31af6a78ebd8f3893619445eddf5d704d",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 3000\r\nmyTech = \"sunWalker;rainBattery;sunAviary;sunCannon\"\r\n\r\naiName = \"The Jailer\"\r\naiTech = \"sunWalker;windBattery;sunArcher\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 6\r\naiAbility=\"!ENCIRCLE_ENEMY_ISLAND;!USE_PRIEST_TO_COLLECT\"\r\n\r\ntitle=\"Kriegserklärung\"\r\n\r\n[A.]\r\n<h2>Kriegserklärung</h2>\r\n<p>\r\n<i>\"Dunkelheit und Tyrannei sind die Schlösser an unseren Fesseln. Wer wird genug Mut aufbringen, der Schlüssel zu sein?\"\r\n--Klagelied des Lichts</i>\r\n<p>\r\nDie Fürsten der Finsternis haben das Volk von Nimbus bezwungen und verskla"
+          },
+          {
+            "path": "\\d\\thunderingpower.german",
+            "bytes": 6169,
+            "sha256": "56a1e5054fa04638864877cb4354dc78334752340a766390fd53d696c5f4378e",
+            "encoding": "Windows-1252",
+            "sections": 17,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2400\r\nmyTech = \"bulf;thunderBattery;thunderArcher;thunderCannon\"\r\n\r\nai1Name = \"Knight of Thunder\"\r\nai1Tech = \"sunWalker;thunderArcher;thunderBattery;thunderCannon;bulf\"\r\nai1StartMoney = 2000\r\nai1GeyserAttachments = 4\r\nai1Collectors = 5\r\nai1TimeBetweenMoves = 2\r\n\r\nai2Name = \"Marquis de Man o' War\"\r\nai2Tech = \"sunWalker;rainBattery;rainAviary;sunAviary;sunCannon;rainWalker\"\r\nai2StartMoney = 5000\r\nai2GeyserAttachments = 8\r\nai2Collectors = 5\r\nai2TimeBetweenMoves = 2\r\n\r\ntitle=\"Donnernde Mächte\"\r\n\r\n[A.]\r\n<h2>Donnernde Mächte</h2>\r\n<i>\"Um sich den Donner zum Freund zu machen, "
+          },
+          {
+            "path": "\\d\\vicious.german",
+            "bytes": 2140,
+            "sha256": "e3a83c2e093a3c890785ccb999d98560ef0fcc5f02d294e543f3889aa68b1c16",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 7000\r\nmyTech = \"sunWalker;thunderBattery;rainBattery;rainFence;sunFence;sunCannon;thunderFence;thunderBlocker;thunderArcher\"\r\n\r\naiName = \"Duke of the Furies\"\r\naiTech = \"rainWalker;rainBattery;windBattery;thunderBattery;sunArcher;sunCannon;windArcher;rainCannon;thunderCannon\"\r\naiStartMoney = 10000\r\naiGeyserAttachments = 4\r\naiCollectors = 4\r\naiTimeBetweenMoves = 2\r\n\r\ntitle = \"Teufelskreis\"\r\n\r\n[A.]\r\n<h2>Teufelskreis</h2>\r\n<i>\"Und die Klageschreie der Inseln verklangen ungehört im dunklen Himmel.\"<br>\r\n--Die Schrift von Nimbus</i>\r\n<p>\r\nIhr Gegner hat ein gräßliches Gebilde"
+          },
+          {
+            "path": "\\d\\guide1sep.german",
+            "bytes": 13,
+            "sha256": "aa16dc5a3b94039076cc033f447fdb8a8b62fc27cd882e2ba5fcbe5d5d3feebb",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "title=\"---\"\r\n"
+          },
+          {
+            "path": "\\d\\help.german",
+            "bytes": 121616,
+            "sha256": "f2c167a22fa777d018197112b28b89c0fd651cebc35d25ea99ef3873ca988664",
+            "encoding": "Windows-1252",
+            "sections": 2,
+            "keys": 0,
+            "sample": "<a name=\"sacrificeOutline\">\r\n<h2>Gefangennahme und Opferung</h2>\r\n<p>\r\n<q>Panische Angst.<br>\r\nEiserne Ketten.<br>\r\nBlut wird vergossen.<br>\r\nEin Aufschrei ertönt.<br>\r\nDann herrscht nur noch eisiges Schweigen.</q><br>\r\n<p>\r\nNehmen Sie den Hohepriester während des Kampfes mit einem Ihrer <a href=\"#transportHelp\">Transportmedien</a> gefangen, und machen Sie ihm auf Ihrem <a href=\"#altarType\">Altar</a> den Garaus. Im Gegenzug erhalten Sie dafür neues <a href=\"#technologyHelp\">Wissen</a> (im <a href=\"#multiplayerHelp\">Mehrspieler-Modus</a>) bzw. gewinnen die jeweilige Mission (im Kampagnen-Modus).\r\n<p>\r\n<B>Die Vorgehensweise:</B>\r\n<p>\r\n1. <a hre"
+          },
+          {
+            "path": "\\d\\tutorial1.german",
+            "bytes": 8814,
+            "sha256": "0770b1cfec144d96b02691404d9d95babcdf548d6d5dfc969a8bf2f01e25b43c",
+            "encoding": "Windows-1252",
+            "sections": 14,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"BridgeTheGap\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 1\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex\"\r\n\r\nmyStartMoney = 0\r\nmyTech = \"\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Kunst des Brückenbaus\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>NetStorm!</h2>\r\n<i>\"Wer nach Frieden strebt, muß zum Krieg rüsten.\" -Verfasser unbekannt</i>\r\n<p>\r\nDie Zielsetzung in NetStorm ist denkbar einfach: Nehmen Sie die feindlichen Priester gefangen, und opfern Sie sie den Furien, um als Gegenleistung Wissen und Macht zu erlangen.\r\n<p>\r\nEbenso leicht verständlich ist die NetStorm-Spielsteuerung:"
+          },
+          {
+            "path": "\\d\\tutorial2.german",
+            "bytes": 11988,
+            "sha256": "d6abbadcdee5d79d3827a2fa01248abedaf54d3dc75e43430d1e1d84283390bd",
+            "encoding": "Windows-1252",
+            "sections": 20,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SecretWorkshop\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 2\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunArcher\"\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunArcher\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Geheimnisvolle Produktionsstätten\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Gebäude, Teil 1</h2>\r\n<i>\"Die Priester faseln bloß irgendein wirres Zeug, und schon entsteht ein riesiges Gebäude. Kein Wunder, daß die Leute Angst vor ihnen haben.\"  --Nikro Huvaks, Arbeitsloser Nimbischer Zimmermann \r\n</i>\r\n<p>\r\nIhr Priester besitzt die Fähigkeit, mit Hilfe von Sturmkraft besondere Ge"
+          },
+          {
+            "path": "\\d\\tutorial3.german",
+            "bytes": 10476,
+            "sha256": "b13c250a377ab13da39089577e1d9168b3b88216cdae661f34f45ba4acf80a47",
+            "encoding": "Windows-1252",
+            "sections": 15,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"CaptureThePriest\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 3\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunArcher;sunWalker;sunFactory;windBattery;sunCannon;altar\"\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunArcher;sunWalker\"\r\nmyProd = \"sunArcher\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Gefangennahme eines Priesters\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Gefangennahme eines Priesters</h2>\r\n<i>\"Es gibt kein schöneres Gefühl als das, was sich einstellt, nachdem man es dem Gegner so richtig gezeigt hat.\" --Gen. Ebens Rilfenstor</i>\r\n<p>\r\nNachdem Sie nun wissen, wie Sie Produktion"
+          },
+          {
+            "path": "\\d\\tutorial4.german",
+            "bytes": 11108,
+            "sha256": "bda80e4018f2fcadf0d070a9364af656737919b11dd278ea51e0fe5e80c84812",
+            "encoding": "Windows-1252",
+            "sections": 16,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"TacticalCombat\"\r\ndenyAscend = 1\r\ntutorialNumber = 4\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;sunCannon;windBattery;sunBlocker\"\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunArcher;sunWalker;windBattery\"\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Taktische Kriegsführung\"\r\n\r\n[A.]\r\n<h2>Fortgeschrittene Kampfkunst, Teil 1</h2>\r\n<i>\"Wer blindlings angreift, gerät in Schwierigkeiten. Nur taktisch wohlüberlegtes Vorgehen führt zum Sieg.\" --General Dalik Marridelt</i>\r\n<p>\r\nWie üblich ist das Hauptziel dieser Übungsmission einmal mehr die Gefangennahme des "
+          },
+          {
+            "path": "\\d\\tutorial5.german",
+            "bytes": 12404,
+            "sha256": "f1abcfb6bd3aa5fc37168143bb9cdf84a2f9e2c8389c82060d2d3cea64cf8874",
+            "encoding": "Windows-1252",
+            "sections": 16,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SubtleDefense\"\r\ndenyAscend = 1\r\ntutorialNumber = 5\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;windBattery;sunBlocker;sunCannon;dais\"\r\n\r\nmyStartMoney = 4000\r\nmyTech = \"sunArcher;sunWalker;sunCannon;sunBlocker;windBattery\"\r\n\r\naiOff = 1\r\n\r\ntitle = \"Subtile Verteidigung\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Verteidigung, Teil 1</h2>\r\n<i>\"Eine effektive Strategie basiert nicht ausschließlich auf der Anzahl der Waffen.\" -- Tzu, Sonnenkrieger</i>\r\n<p>\r\nDiesmal müssen Sie sich mit der Ihren Einheiten deutlich überlegenen Feuerkraft Ihres Gegners auseinander"
+          },
+          {
+            "path": "\\d\\tutorial6.german",
+            "bytes": 9286,
+            "sha256": "1d49c1df75f60ede47ef0000de137e99377982683ce2e442fbe385c256ff2bc5",
+            "encoding": "Windows-1252",
+            "sections": 11,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"RawPower\"\r\ndenyAscend = 1\r\ntutorialNumber = 6\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;windFactory;windBalloon;windWalker;windBattery;windArcher\"\r\n\r\nmyStartMoney = 7500\r\nmyTech = \"windBattery;windBalloon\"\r\n\r\naiOff = 1\r\n\r\ntitle = \"Rohe Gewalt\"\r\n\r\n[A.]\r\n<h2>Konforme Einheiten</h2>\r\n<i>\"Welche Sünden haben wir begangen, daß wir solche Gewalt erfahren?\"\r\n--Captain Villus Spakesmere über einen blutigen Sieg</i>\r\n<p>\r\nIn dieser letzten Übungsmission haben Sie es mit einer neuen Kategorie von Verteidigungseinheiten zu tun. Glücklicherweise stehen Ihnen aber auch leistungsfä"
+          }
+        ],
+        "french": [
+          {
+            "path": "\\d\\config.french",
+            "bytes": 1398,
+            "sha256": "5b6085df9c15d072b2617996cb2f792823ac7a708456764b98a386c29fe8f0d1",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "// Names for things\r\n//---------------------------------------------------------------------\r\na factory = \"fr:a Workshop\"\r\nfactory = \"fr:Workshop\"\r\nfactories = \"fr:Workshops\"\r\nvortex = \"fr:Temple\"\r\nvortices = \"fr:Temples\"\r\nstormpower = \"fr:Storm Power\"\r\nfocus = \"fr:Focus\"\r\nfocuses = \"fr:Focuses\"\r\na focus = \"fr:a Focus\"\r\ntechnology = \"fr:Knowledge\"\r\ntechnologies = \"fr:Knowledge\"\r\nbomb = \"fr:Bomb\"\r\nbombs = \"fr:Bombs\"\r\na bomb = \"fr:a Bomb\"\r\nhelpWord = \"fr:About\"\r\npriest = \"fr:High Priest\"\r\n\r\n// User Interface\r\n//--------------------------------------------------------------------\r\nOkButton = \"$Button=fr:OK,DoNothing,0\"\r\nWindowName = \"{progname} "
+          },
+          {
+            "path": "\\d\\xlat.french",
+            "bytes": 38991,
+            "sha256": "d263b0072b1625bc5afafc879734082d07f56619c35d7ddfbc37822b0c83cd6b",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 746,
+            "sample": "CompXlat.pl output: file e:\\ns\\d\\xlat.french.new compared to file e:\\ns\\d\\xlat.french.ref\r\n\r\n+++++++++++ NEW TRANSLATIONS +++++++++++++\r\n***\r\nLoading\r\n---\r\nles\r\n===\r\n\r\n***\r\nPlease Wait\r\n---\r\nsépare les\r\n===\r\n\r\n***\r\nYou may not run more than one copy of NetStorm simultaneously.\r\n---\r\npour présider au jour et à la nuit et pour séparer.\r\n===\r\n\r\n***\r\nError.\r\n---\r\nla.\r\n===\r\n\r\n***\r\nUnrecoverable Exception!\r\n---\r\nsépare les!\r\n===\r\n\r\n***\r\nNetStorm will now shutdown.\r\n---\r\nmultipliez et remplissez les.\r\n===\r\n\r\n***\r\nUnrecoverable Exception!\r\n---\r\nDieu appela!\r\n===\r\n\r\n***\r\nCost: ~i%d~[IfortGump.3]~.\r\n\r\n---\r\nAinsi: ~i%d~il.y~.\r\n\r\n===\r\n\r\n***\r\nSalvage for "
+          }
+        ],
+        "spanish": [
+          {
+            "path": "\\d\\config.spanish",
+            "bytes": 1398,
+            "sha256": "dc58523129740aa72802a0c1dd4c2b3433892edee5f3bb03101575cc433f4aaf",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "// Names for things\r\n//---------------------------------------------------------------------\r\na factory = \"sp:a Workshop\"\r\nfactory = \"sp:Workshop\"\r\nfactories = \"sp:Workshops\"\r\nvortex = \"sp:Temple\"\r\nvortices = \"sp:Temples\"\r\nstormpower = \"sp:Storm Power\"\r\nfocus = \"sp:Focus\"\r\nfocuses = \"sp:Focuses\"\r\na focus = \"sp:a Focus\"\r\ntechnology = \"sp:Knowledge\"\r\ntechnologies = \"sp:Knowledge\"\r\nbomb = \"sp:Bomb\"\r\nbombs = \"sp:Bombs\"\r\na bomb = \"sp:a Bomb\"\r\nhelpWord = \"sp:About\"\r\npriest = \"sp:High Priest\"\r\n\r\n// User Interface\r\n//--------------------------------------------------------------------\r\nOkButton = \"$Button=sp:OK,DoNothing,0\"\r\nWindowName = \"{progname} "
+          },
+          {
+            "path": "\\d\\xlat.spanish",
+            "bytes": 38944,
+            "sha256": "55f4e43a278aeb1a6e63afcdbff55f5e014815f3d8e4d5f2bdd4fe846436480d",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 746,
+            "sample": "CompXlat.pl output: file e:\\ns\\d\\xlat.spanish.new compared to file e:\\ns\\d\\xlat.spanish.ref\r\n\r\n+++++++++++ NEW TRANSLATIONS +++++++++++++\r\n***\r\nLoading\r\n---\r\nlos\r\n===\r\n\r\n***\r\nPlease Wait\r\n---\r\nque separe\r\n===\r\n\r\n***\r\nYou may not run more than one copy of NetStorm simultaneously.\r\n---\r\npara dominar en el Día y en la noche y para.\r\n===\r\n\r\n***\r\nError.\r\n---\r\nsobre.\r\n===\r\n\r\n***\r\nUnrecoverable Exception!\r\n---\r\nque separe!\r\n===\r\n\r\n***\r\nNetStorm will now shutdown.\r\n---\r\ny multiplicaos Llenad las.\r\n===\r\n\r\n***\r\nUnrecoverable Exception!\r\n---\r\nLlamó Dios!\r\n===\r\n\r\n***\r\nCost: ~i%d~[IfortGump.3]~.\r\n\r\n---\r\ndel: ~i%d~cuarto.Día~.\r\n\r\n===\r\n\r\n***\r\nSalvage for %d"
+          }
+        ]
+      }
+    },
+    {
+      "path": "originals/netstorm.tarc",
+      "sha256": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6",
+      "entries": 246,
+      "languages": {
+        "english": [
+          {
+            "path": "\\d\\analysis.english",
+            "bytes": 10723,
+            "sha256": "196e5b43a2fd48dc5a7f01fc74c7b8c9d5957d8ceb4ef26a0d31aed328c66cbb",
+            "encoding": "Windows-1252",
+            "sections": 18,
+            "keys": 0,
+            "sample": "//\r\n// Analysis for the Setup diagnostics.\r\n//\r\n\r\n[Af1]\r\n-p-\r\nSetup could not find a .HTML file association in the registry\r\n-a-\r\nIt appears that you do not have a web browser installed.\r\n\r\nNetStorm understands how to use a web browser to display links to web sites on the internet.\r\nIf you do not have a web browser installed, some of the links in the on-line help will not work.\r\nHowever, these links are not critical to playing and enjoying the game.\r\n-s-\r\nInstall a web browser.\r\n\r\n[Af2]\r\n-p-\r\nSetup could not find the file associated with .HTML files in the registry.\r\n-a-\r\nIt appears that you had a web browser installed at one time, but the pr"
+          },
+          {
+            "path": "\\d\\bc1menu76.english",
+            "bytes": 1064,
+            "sha256": "640fff04e2cbebffb0ca3706a48f0b3c85b234208104052401b195060516cb8f",
+            "encoding": "Windows-1252",
+            "sections": 11,
+            "keys": 0,
+            "sample": "[Header]\r\nmissiontype=\"tutorial\"\r\n\r\nmissionnumber=1\r\nmoregeysers=0\r\nallowAnyCapture=1\r\n\r\nmystartmoney=0\r\nmytech=\"\"\r\n\r\ntitle=\"Menu\"\r\n\r\nai2name=\"CrossBows\"\r\nai2ability=\"CAPTURE_ENEMY_PRIEST\"\r\nai2enemy=1\r\n\r\nai3name=\"Bridges\"\r\n\r\nai4name=\"Acid Bars\"\r\n\r\nai5name=\"Walkers\"\r\n\r\nai6name=\"Sun Barricade\"\r\n\r\nai7name=\"Man o'Wars\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Menu</h2>\r\n<p>Capture the priest by the technology that interests you.\r\n\r\n$Button=Technology available,ShowTechnology,55\r\n$Button=Ok,DoNothing,0\r\n</?>\r\n\r\n[ai1templedead]\r\n<h2>Secret</h2>\r\n<p>You have just uncovered a secret mission...\r\n<$Config,Done{mission.fileName}=1>\r\n$Button=Ready!,MissionBegin,bc9ssun"
+          },
+          {
+            "path": "\\d\\bc2bridging76.english",
+            "bytes": 2024,
+            "sha256": "eb5068188ccfcfacf2695b737da46be2055daccab1494574b161308424e18756",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissiontype=\"tutorial\"\r\n\r\nmissionnumber=2\r\nmoregeysers=0\r\n\r\nmystartmoney=3000\r\nmytech=\"windBattery;outpost\"\r\nmyallylist=\"\"\r\n\r\ntitle=\"Bridging\"\r\n\r\nai2name=\"Stray\"\r\nai2tech=\"\"\r\nai2startmoney=0\r\nai2geyserattachments=0\r\nai2collectors=0\r\nai2timebetweenmoves= 9\r\nai2allylist=\"\"\r\nai2color=Red\r\nai2bridgedrawrate= 1\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Bridging</h2>\r\n<i>~y\"If you have nothing left - BRIDGE!\"<br>\r\n-Broke Nimbian</i>\r\n<p>~wYou have got another priest in your grasp, however, just as you start thinking about a casual stroll to his island to pick him up, you notice he has set the island to move away, it will take 2 minutes before the island "
+          },
+          {
+            "path": "\\d\\bc3acid_bar76.english",
+            "bytes": 2434,
+            "sha256": "f497056515779ee213afe39d7f66bb59817411039448292f3ed058d825829387",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissiontype=\"tutorial\"\r\n\r\nmissionnumber=3\r\nmoregeysers=0\r\n\r\nmystartmoney=3000\r\nmytech=\"RainBattery;RainFence\"\r\nmyallylist=\"\"\r\n\r\ntitle=\"Acid Bars\"\r\n\r\nai2name=\"Jailer\"\r\nai2tech=\"thunderBattery;thunderCannon\"\r\nai2startmoney=3000\r\nai2geyserattachments=2\r\nai2collectors=3\r\nai2timebetweenmoves= 4\r\nai2allylist=\"\"\r\nai2color=Red\r\nai2bridgedrawrate= 7\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Acid Bars</h2>\r\n<i>~y\"Acid bars - they dont cost money, they MAKE money\"<br>\r\n-Nimbian salesman</i>\r\n<p>~wYou have been taken prisoner.  The only thing guarding your escape is a stronghold of man o wars.  All you technology has been stripped away from you, the only thing"
+          },
+          {
+            "path": "\\d\\bc4bow_rush76.english",
+            "bytes": 2163,
+            "sha256": "3d3d0cc881a8c6fba63f4db45eb41bcf186fcc0497175d7ae22ab57043f2f527",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissiontype=\"tutorial\"\r\n\r\nmissionnumber=4\r\nmoregeysers=0\r\n\r\nmystartmoney=3000\r\nmytech=\"windBattery;windArcher\"\r\nmyallylist=\"\"\r\n\r\ntitle=\"Bow Rushing\"\r\n\r\nai2name=\"Lord Ice\"\r\nai2tech=\"rainCannon;rainBattery\"\r\nai2startmoney=3000\r\nai2geyserattachments=3\r\nai2collectors=4\r\nai2timebetweenmoves= 4\r\nai2allylist=\"3;4\"\r\nai2color=lightblue\r\nai2bridgedrawrate= 1\r\n\r\nai3name=\"Count Thunder\"\r\nai3tech=\"thunderCannon;thunderBattery\"\r\nai3startmoney=3000\r\nai3geyserattachments=3\r\nai3collectors=4\r\nai3timebetweenmoves= 4\r\nai3allylist=\"2;4\"\r\nai3color=purple\r\nai3bridgedrawrate= 1\r\n\r\nai4name=\"Mr Sun\"\r\nai4tech=\"sunCannon;windBattery;sunArcher\"\r\nai4startmoney=3"
+          },
+          {
+            "path": "\\d\\bc5walkers76.english",
+            "bytes": 1927,
+            "sha256": "b46fb424c0bf2c5e4d0773972eab3f33efd77302fa251b8d5232f829dd4e3df1",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissiontype=\"tutorial\"\r\n\r\ndenysalvage=1\r\nmissionnumber=5\r\nmoregeysers=0\r\n\r\nmystartmoney=0\r\nmytech=\"\"\r\nmyallylist=\"\"\r\n\r\ntitle=\"Death Bridge\"\r\n\r\nai2name=\"Lord NoChance\"\r\nai2tech=\"\"\r\nai2startmoney=0\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Death Bridge</h2>\r\n<i>~y\"The ones you generally pick last may surprise you\"<br>\r\n-Bulf Sympathiser</i>\r\n<p>~wAfter a stuggle between you and an evil lord, you both have each other in a very precarious situation, however you have the advantage, as his priest gets immoblised... from inside the yellow sphere, you hear teh eveil lord laugh:\r\n<p>\r\n~o~B~E\"Hahah you will never get any of your walkers past my bridge defens"
+          },
+          {
+            "path": "\\d\\bc6mows76.english",
+            "bytes": 3040,
+            "sha256": "010cffb69d62addd03d64b3ae3dd05c8a4f24227f4be9687b37b2b03b96075cd",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissiontype=\"tutorial\"\r\n\r\nmissionnumber=6\r\nmoregeysers=1\r\n\r\nmytech=\"rainBattery;rainAviary;sunFence;outpost\"\r\nmystartmoney=3000\r\n\r\ntitle=\"Mows and Bars\"\r\n\r\nai2name=\"Lord Ice\"\r\nai2tech=\"rainCannon;rainBattery;rainBlocker;rainWalker\"\r\nai2startmoney=3000\r\nai2geyserattachments=2\r\nai2collectors=4\r\nai2timebetweenmoves= 5\r\nai2color=lightblue\r\nai2bridgedrawrate= 1\r\nai2allylist=\"3;4;5;6\"\r\n\r\nai3name=\"Count Thunder\"\r\nai3tech=\"thunderCannon;thunderBattery;bulf\"\r\nai3startmoney=3000\r\nai3geyserattachments=2\r\nai3collectors=4\r\nai3timebetweenmoves= 5\r\nai3color=Purple\r\nai3bridgedrawrate= 1\r\nai3stuffRefreshRate=1\r\nai3allylist=\"2;4;5;6\"\r\n\r\nai4name=\"Sir "
+          },
+          {
+            "path": "\\d\\bc7sun_bars76.english",
+            "bytes": 2485,
+            "sha256": "d512ec408471a7c5e0d1f9a6c7b2b48b492ff8f5e4789b8f0d0f9dd222285a9f",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissiontype=\"tutorial\"\r\n\r\nmissionnumber=7\r\nmoregeysers=1\r\n\r\nmystartmoney=20000\r\nmytech=\"windBattery;sunFence\"\r\nmyallylist=\"\"\r\n\r\ntitle=\"Sun Barricade\"\r\n\r\nai2name=\"Lord Ice\"\r\nai2tech=\"rainCannon;rainBattery\"\r\nai2startmoney=999999\r\nai2geyserattachments=0\r\nai2collectors=1\r\nai2timebetweenmoves= 2\r\nai2allylist=\"3;4;5\"\r\nai2color=lightblue\r\nai2bridgedrawrate= 2\r\nai2stuffRefreshRate=1\r\n\r\nai3name=\"Sir Vortex\"\r\nai3tech=\"windArcher;windBattery\"\r\nai3startmoney=999999\r\nai3geyserattachments=0\r\nai3collectors=1\r\nai3timebetweenmoves= 2\r\nai3allylist=\"2;4;5\"\r\nai3color=Green\r\nai3bridgedrawrate= 2\r\nai3stuffRefreshRate=1\r\n\r\nai4name=\"Count Thunder\"\r\nai4tec"
+          },
+          {
+            "path": "\\d\\bc8fury76.english",
+            "bytes": 3208,
+            "sha256": "8cf9f00538b69800e02cf329114eb39a32cec58b3ca0a0e0265e9aa34f3c697e",
+            "encoding": "Windows-1252",
+            "sections": 15,
+            "keys": 0,
+            "sample": "[Header]\r\nmissiontype=\"tutorial\"\r\n\r\nmissionnumber=8\r\nmoregeysers=1\r\n\r\nmytech=\"outpost;windBattery\"\r\nmystartmoney=5000\r\n\r\ntitle=\"Fury War\"\r\n\r\nai2name=\"Sir Vortex\"\r\nai2tech=\"windArcher;windBattery;windBlocker;windAviary;windballoon;windWalker;outpost\"\r\nai2startmoney=3000\r\nai2geyserattachments=3\r\nai2collectors=3\r\nai2timebetweenmoves= 2\r\nai2color=Green\r\nai2bridgedrawrate= 2\r\nai2stuffRefreshRate=6\r\nai2allylist=\"3;4;5\"\r\n\r\nai3name=\"Lord Ice\"\r\nai3tech=\"rainCannon;rainBattery;rainBlocker;rainAviary;rainballoon;rainWalker;rainFence;outpost\"\r\nai3startmoney=2000\r\nai3geyserattachments=3\r\nai3collectors=3\r\nai3timebetweenmoves= 2\r\nai3color=lightblue\r\nai3brid"
+          },
+          {
+            "path": "\\d\\bc9ssun_bars76.english",
+            "bytes": 1958,
+            "sha256": "8fb3b0f0ac6714d772f6164d236c078bc6514a0e6f151d8f9600861ae4cb89b8",
+            "encoding": "Windows-1252",
+            "sections": 8,
+            "keys": 0,
+            "sample": "[Header]\r\nmissiontype=\"tutorial\"\r\n\r\nmissionnumber=9\r\nmoregeysers=1\r\n\r\nmystartmoney=10000\r\nmytech=\"sunFence;windBattery;sunArcher\"\r\nmyallylist=\"\"\r\n\r\ntitle=\"Sun Barricade\"\r\n\r\nai2name=\"Duke Offense\"\r\nai2tech=\"windBattery;rainBattery;thunderBattery;windArcher;sunArcher;sunCannon;thunderCannon;rainCannon;thunderBlocker\"\r\nai2startmoney=10000\r\nai2GeysersAttachments=2\r\nai2Collectors=5\r\nai2TimeBetweenMoves=4\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Sun Barricades</h2>\r\n<i>~y\"Before you launch a good offensive, make sure you have good defense\"<br>\r\nSafe Nimbian</i>\r\n<p>~wYou got him! you circled your bridges around a immbolised priest, and they bridges cannot be dest"
+          },
+          {
+            "path": "\\d\\breakingthrough.english",
+            "bytes": 1973,
+            "sha256": "9b034e31b3882ae926a4af7697d6f211007709860f30e7dfdeba4964e12186b7",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nloadFort = \"BreakingThrough\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 0\r\n\r\nmyStartMoney = 0\r\n// Very important to start your money at 0 so that you can't stop the priest's capture.\r\nmyTech = \"sunWalker;rainBattery;rainCannon;rainBlocker;rainWalker;sunArcher;sunAviary;sunBlocker\"\r\n\r\naiName = \"Prince of Wind\"\r\naiTech = \"sunWalker;windBattery;windArcher;windAviary;windBlocker\"\r\naiStartMoney = 4000\r\naiGeyserAttachments = 3\r\naiCollectors = 4\r\naiTimeBetweenMoves = 4\r\naiAbility = \"!SACRIFICE_ENEMY_PRIEST\"\r\n\r\ntitle=\"Breaking Through!\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Breaking Through!</h2>\r\n<i>\"Lay the hand of war upon your "
+          },
+          {
+            "path": "\\d\\cidtest.english",
+            "bytes": 320,
+            "sha256": "d0d3605a9befb86d52f142cce33222fc0272802d15636e273d8a261ad8810d9a",
+            "encoding": "Windows-1252",
+            "sections": 2,
+            "keys": 0,
+            "sample": "[Header]\r\n// needed to make game work\r\nmissionType = \"Tutorial\" \r\n\r\n// this is mission 1 of X\r\nmissionNumber=1 \r\n\r\n// dont add anymore geysers\r\nmoreGeysers=0 \r\n\r\n// start money with 0 so you cant do anything\r\nmyStartMoney=0\r\n\r\n// start tec with nothing at this point\r\nmyTech =\"windBattery;outpost;sunFence\" \r\n\r\n\r\n[END]\r\n"
+          },
+          {
+            "path": "\\d\\config.english",
+            "bytes": 3165,
+            "sha256": "120a58677e566825f08dc7bf7befc01b2352c72fc09fe7bc27d5232c24c2b8ef",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "// Names for things\r\n// This were only useful when we were undecided as to the names of\r\n// things in the game.  Any time you see, enclosed in {} pairs, any of\r\n// the phrases on the left of the '=' below, you may replace them with\r\n// the phrase on the right.\r\n// E.g.  \"{a factory}\" may be replaced with \"a Workshop\".  Note the\r\n// lack of {} in the replacement.\r\n//---------------------------------------------------------------------\r\na factory = \"a Workshop\"\r\nfactory = \"Workshop\"\r\nfactories = \"Workshops\"\r\nvortex = \"Temple\"\r\nvortices = \"Temples\"\r\nstormpower = \"Storm Power\"\r\ntechnology = \"Knowledge\"\r\ntechnologies = \"Knowledge\"\r\nhelpWord = \"Abo"
+          },
+          {
+            "path": "\\d\\demostormrages.english",
+            "bytes": 798,
+            "sha256": "879f9aed148be6b6bcc71ee43743b6c6475a45201432d1577acdd21567cc6a0b",
+            "encoding": "Windows-1252",
+            "sections": 3,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2400\r\nremmyTech = \"all;\"\r\n\r\nai1Tech = \"thunderArcher;thunderBattery;thunderCannon;bulf\"\r\nai1StartMoney = 30000\r\nai1GeyserAttachments = 0\r\nai1Collectors = 2\r\nai1TimeBetweenMoves = 2\r\n\r\nai2Tech = \"sunWalker;rainBattery;rainAviary;sunCannon;rainWalker\"\r\nai2StartMoney = 30000\r\nai2GeyserAttachments = 8\r\nai2Collectors = 5\r\nai2TimeBetweenMoves = 2\r\n\r\ndemoRestartTimer = 360\r\ndemo = 1\r\n\r\ntitle = \"The Storm Rages!\"\r\n\r\n[Demo]\r\n<h2>NetStorm Demo</h2>\r\n<p>\r\nThe Dark Prince of Rain has started a vicious assault on the \r\nDuke of Thunder.\r\n<p>\r\nCan the Duke defend himself long e"
+          },
+          {
+            "path": "\\d\\dissolvedalliance.english",
+            "bytes": 2099,
+            "sha256": "fcc7fbbef99515c4ad660a11da18318e48bd63b5467b6aeedb6c51a16d1a06e5",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 4000\r\nmyTech = \"sunWalker;windArcher;windBlocker;windBattery;windWalker;windBalloon;windAviary;sunBlocker;sunAviary;sunCannon\"\r\n\r\nai1Name = \"Player\"\r\nai1Tech = \"sunWalker;windBattery;windBlocker;windWalker;windArcher;windBalloon;windAviary;sunBlocker;sunAviary;sunCannon\"\r\nai1TimeBetweenMoves = 3\r\n\r\nai2Name = \"Prince of Thunder\"\r\nai2Tech = \"sunWalker;sunArcher;thunderBattery;thunderCannon;thunderBlocker;sunAviary\"\r\nai2StartMoney = 6000\r\nai2TimeBetweenMoves = 5\r\nai2AllyList = \"3\"\r\n\r\nai3Name = \"Duke of Rain\"\r\nai3Tech = \"sunWalker;sunArcher;sunCannon\"\r\nai3S"
+          },
+          {
+            "path": "\\d\\enemyterritory.english",
+            "bytes": 2670,
+            "sha256": "683f827f3d20b8dd0f47586c4fc46d74d85388b5ac36d81e12c980d959cd48af",
+            "encoding": "Windows-1252",
+            "sections": 8,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nallowAnyCapture = 1\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunWalker;windBattery;windWalker;windArcher;sunBlocker;sunAviary;sunCannon\"\r\n\r\naiMoneyRechargeRate = 8    // One sun cannon per minute\r\n\r\n// The guy you're saving\r\nai2Name = \"The Traitor\"\r\nai2Tech = \"sunWalker\"\r\nai2StartMoney = 0\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"1\"\r\nai2Ability = \"!COLLECT_STORM_POWER;!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND\"\r\nai2Color = white\r\n\r\nai3Name = \"Duke of Wind\"\r\nai3Tech = \"sunWalker;sunArcher;sunCannon;windBattery;windAviary;windBlocker;windArcher\"\r\nai3StartMoney = 6000\r\nai3TimeBetweenMoves "
+          },
+          {
+            "path": "\\d\\finalconfrontation.english",
+            "bytes": 2424,
+            "sha256": "aea69984f4d5e932c2c62185388fde9bb0ba15ba694cf7ad917d8415bbd1eb26",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 1200\r\nmyTech = \"all\"\r\n\r\naiName = \"Player\"\r\naiMoneyRechargeRate = 8    // About 3 minutes to get from 0 to reasonable wealth.\r\naiTimeBetweenMoves = 2\r\naiCollectors = 3\r\naiGeyserAttachments = 3\r\naiAllyList = \"2;3;4;5\"\r\n\r\n// First enemy to the upper right\r\nai2Name = \"Lord of Thunder\"\r\nai2Tech = \"thunderBattery;bulf;thunderCannon;thunderBlocker;thunderArcher\"\r\nai2StartMoney = 0\r\n\r\n// Second enemy in the middle of the map\r\nai3Name = \"Lord of Rain\"\r\nai3Tech = \"rainBattery;rainWalker;rainCannon;rainAviary;rainBlocker;rainBalloon\"\r\nai3StartMoney = 0\r\n\r\n// Lower-right corner ene"
+          },
+          {
+            "path": "\\d\\fragilefortune.english",
+            "bytes": 1860,
+            "sha256": "7a43d369dfa86bb73b5e7fbc282a0e9506ca027885625d7efbafd13f570c1fdf",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;rainBattery;sunBlocker;sunCannon;sunBalloon\"\r\n\r\naiName = \"Prince of Wind\"\r\naiTech = \"sunArcher;sunWalker;windBattery\"\r\naiStartMoney = 1000\r\naiGeyserAttachments = 1\r\naiCollectors = 3\r\naiTimeBetweenMoves = 2\r\naiAbility=\"!STOP_COLLECTING_FROM_DANGEROUS_GEYSERS\"\r\n\r\n\r\ntitle=\"Fragile Fortune!\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Fragile Fortune!</h2>\r\n<i>\"Up from the mud!<br>\r\nAnd into the Tower!<br>\r\nHere is the day!<br>\r\nHere is the hour!\"<br>\r\n--Battle-cry of Althus of Wind, from a victory against impossible odds.</i>\r\n<p>\r\nThe scout island \"Pathfinder\" has"
+          },
+          {
+            "path": "\\d\\guardmyback.english",
+            "bytes": 3630,
+            "sha256": "5296e6b52312585f3beca8341b37fe26aedad60b19fca5dc21f6b464d452163e",
+            "encoding": "Windows-1252",
+            "sections": 9,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 1200\r\nmyTech = \"sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\n\r\n// This if for the demo ONLY.\r\nai1Name = \"Player\"\r\nai1Tech = \"sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\nai1TimeBetweenMoves = 3\r\nai1AllyList = \"2\"\r\n\r\n\r\n// This is your friend.\r\nai2Name = \"Minister of Sun\"\r\nai2Tech = \"sunWalker;windBattery;sunArcher;sunCannon;sunBlocker;sunAviary\"\r\nai2StartMoney = 8000\r\nai2GeyserAttachments = 2\r\nai2Collectors = 4\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"1\"\r\nai2Color = purple\r\n\r\n// This is your friend's enemy.\r\na"
+          },
+          {
+            "path": "\\d\\help.english",
+            "bytes": 120888,
+            "sha256": "faf16cdb210def79619ab5245688463c6fbd700b746069a59a44d7c7c9a31746",
+            "encoding": "Windows-1252",
+            "sections": 2,
+            "keys": 0,
+            "sample": "<a name=\"sacrificeOutline\">\r\n<h2>How To Capture and Sacrifice</h2>\r\n<p>\r\n<q>A fevered fear.<br>\r\nA whetted bone.<br>\r\nA drop of blood.<br>\r\nA scream.<br>\r\nA moan.</q><br>\r\n<p>\r\nCapture the High Priest in Battle with one of your <a href=\"#transportHelp\">Transports</a>, and slaughter him on \r\nyour <a href=\"#altarType\">Altar</a> in exchange for new <a href=\"#technologyHelp\">Knowledge</a> (in <a href=\"#multiplayerHelp\">multiplayer mode</a>)\r\nor to win a mission (in the Campaign).\r\n<p>\r\n<B>The whole process:</B>\r\n<p>\r\n1. <a href=\"#immobileHelp\">Immobilize the Priest.</a><br>\r\n2. <a href=\"#pickupHelp\">Bring the Enemy Priest to your Altar.</a><br>\r\n"
+          },
+          {
+            "path": "\\d\\huge.english",
+            "bytes": 790,
+            "sha256": "9cfd48ce8934b3dcc2a5f1d87a128949737e66f6b4f662a8ea0a97ac6b92ebe6",
+            "encoding": "Windows-1252",
+            "sections": 4,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 1000\r\nmyTech = \"all\"\r\n\r\nai19Tech = \"sunWalker;sunArcher;sunCannon;sunBlocker\"\r\nai19StartMoney = 30000\r\nai19GeyserAttachments = 0\r\nai19Collectors = 2\r\nai19TimeBetweenMoves = 2\r\n\r\nai2Tech = \"sunWalker;sunArcher;sunCannon;sunBlocker;rainBattery\"\r\nai2StartMoney = 10000\r\nai2GeyserAttachments = 8\r\nai2Collectors = 2\r\nai2TimeBetweenMoves = 2\r\nai2StuffRefreshRate = 2\r\n\r\n//demo = 1\r\n\r\ntitle = \"Test\"\r\n\r\n[Demo]\r\n<h2>NetStorm Demo</h2>\r\n<p>\r\nThe Dark Prince of Rain has started a vicious assault on the \r\nDuke of Thunder.\r\n<p>\r\nCan the Duke defend himself long enough to\r\nbring "
+          },
+          {
+            "path": "\\d\\lab1.english",
+            "bytes": 357,
+            "sha256": "da42cfad53f5b00610bb512afddd5661439b5ea7b7fcc73c171e94e99810b4fa",
+            "encoding": "Windows-1252",
+            "sections": 3,
+            "keys": 0,
+            "sample": "[Header]\r\n// needed to make game work\r\nmissionType = \"Tutorial\" \r\n\r\n// this is mission 1 of X\r\nmissionNumber=1 \r\n\r\n// dont add anymore geysers\r\nmoreGeysers=0 \r\n\r\n// start money with 0 so you cant do anything\r\nmyStartMoney=0\r\n\r\n// start tec with nothing at this point\r\nmyTech =\"windBattery;\" \r\n\r\n[A.]\r\nTHIS IS A 10.70 PATCH UNIT TEST FILE!\r\n\r\n\r\n\r\n\r\n\r\n[END]\r\n"
+          },
+          {
+            "path": "\\d\\masterofwhirligigs.english",
+            "bytes": 1796,
+            "sha256": "d593d98bc598e0534d09fbb26b9cf05a17d679e6c878c6d841fff0646a626ab8",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;windBattery;sunArcher;sunCannon\"\r\n\r\naiName = \"Master of Whirligigs\"\r\naiTech = \"sunWalker;rainBattery;sunAviary\"\r\naiStartMoney = 2000\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 6\r\naiAbility=\"!CONCENTRATE_FIRE;!REPEAT_SUCCESSFUL_DROPS\"\r\n\r\ntitle=\"Master of Whirligigs\"\r\n\r\n[A.]\r\n<h2>Master of Whirligigs</h2>\r\n<p>\r\n<i>The ancestry and origin of warfare in Nimbus is warfare in Nimbus.\"\r\n--Galtruf Endiks, Historian</i>\r\n<p>\r\nThe Lords of Darkness believe that your island is weak. They\r\nhave sent the Master of Whirligigs to "
+          },
+          {
+            "path": "\\d\\offical1.english",
+            "bytes": 835,
+            "sha256": "de42dab89e83b68b6ccbe3ee2953456dd81a651e2fc4c5f8b34765ca938a484a",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Early Missions\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>Early Missions</h2>\r\n<i>\"He who desires peace should prepare for war.\"  --Anonymous</i>\r\n<p>\r\nYou have been chosen to lead the people of Nimbus to\r\nvictory against their oppressors.  Are you prepared\r\nto fight with every ounce of your strength and will?\r\n\r\n$Checked=1 Bridge the Gap,MissionBegin,Tutorial1,{DoneTutorial1},1\r\n$Checked=2 Secret Workshop,MissionBegin,Tutorial2,{DoneTutorial2},{DoneTutorial1}\r\n$Checked=3 Capture The Priest,MissionBegin,Tutorial3,{DoneTutorial3},{DoneTutorial2}\r\n$Checked=4 Tactical Combat,MissionBegin,Tutorial4,{DoneTutorial4},{DoneTutorial3}\r\n$Chec"
+          },
+          {
+            "path": "\\d\\offical2.english",
+            "bytes": 1221,
+            "sha256": "4734be36e04e793a911a404df6434bc216f3da5ac55241ab3fa7f43d61b460c1",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Priest Training\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>Priest Training</h2>\r\n<p>As you will no doubt be wanting to play the multiplayer game at some stage, you might want to be prepared, there are a lot of skilled players out there who have been playing a while, these tutorials are here to help you practice on what to expect.\r\n\r\n<p>If you want a more visual indication on what you are picking, please choose the \"menu\" button.\r\n\r\n<p>~B~E~b-BlueCheese\r\n\r\n$Checked=Menu,MissionBegin,bc1menu76,{Donebc1menu76},1\r\n$Checked=Bridging,MissionBegin,bc2bridging76,{Donebc2bridging76},2\r\n$Checked=Acid Bars,MissionBegin,bc3acid_bar76,{Donebc3ac"
+          },
+          {
+            "path": "\\d\\offical2sep.english",
+            "bytes": 13,
+            "sha256": "aa16dc5a3b94039076cc033f447fdb8a8b62fc27cd882e2ba5fcbe5d5d3feebb",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "title=\"---\"\r\n"
+          },
+          {
+            "path": "\\d\\offical3.english",
+            "bytes": 1139,
+            "sha256": "957131a47d426161345d0bd52fe2575b61a24d4dfcb6ba1306711b3b90c73ae3",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Struggle For Freedom\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>{offical3.title}</h2>\r\n<p>\r\nThe good people of Nimbus are being enslaved by the Dark Lords\r\nof Wind, Rain and Thunder. One by one islands have been conquered,\r\nleaders slaughtered, and citizens bent to the will of the evil\r\nwar machine.\r\n<p>\r\nAs the sole guardian of justice in Nimbus, you must defeat the\r\nDark Lords and free the people of Nimbus from slavery.\r\n<p>\r\nYour goal is to gather allies to oppose the rising forces of darkness.\r\n\r\n$Checked=1 The War Begins!,MissionBegin,TheWarBegins,{DoneTheWarBegins},1\r\n$Checked=2 Master of Whirligigs,MissionBegin,MasterOfWhirli"
+          },
+          {
+            "path": "\\d\\offical4.english",
+            "bytes": 633,
+            "sha256": "36d17fa5ddc21913cd6f54087393db7c6882cb31146ce782ec91feb1b269739f",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"A Nation Rises\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>{offical4.title}</h2>\r\n<p>\r\nYour island is strong. Now fight for the freedom of\r\nall good people in the skies of Nimbus.\r\n\r\n$Checked=1 The Noose,MissionBegin,TheNoose,{DoneTheNoose},{DoneDissolvedAlliance}\r\n$Checked=2 Rain Vs. Rain,MissionBegin,RainVsRain,{DoneRainVsRain},{DoneTheNoose}\r\n$Checked=3 Run For It!,MissionBegin,RunForIt,{DoneRunForIt},{DoneRainVsRain}\r\n$Checked=4 Guard My Back,MissionBegin,GuardMyBack,{DoneGuardMyBack},{DoneRunForIt}\r\n$Checked=5 Surrounded!,MissionBegin,Surrounded,{DoneSurrounded},{DoneGuardMyBack}\r\n\r\n$Button=Back,Tell,UCampaign\r\n"
+          },
+          {
+            "path": "\\d\\offical5.english",
+            "bytes": 662,
+            "sha256": "bbfb5ccfc8c407f13fa20146c91d871315d17f2c862a931b6d65d2e9eae222fb",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Complete Victory\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>{offical5.title}</h2>\r\n<p>\r\nCan you crush the forces of darkness to claim the\r\nultimate victory?\r\n\r\n$Checked=1 Breaking Through,MissionBegin,BreakingThrough,{DoneBreakingThrough},{DoneSurrounded}\r\n$Checked=2 To The Rescue!,MissionBegin,ToTheRescue,{DoneToTheRescue},{DoneBreakingThrough}\r\n$Checked=3 Vicious,MissionBegin,Vicious,{DoneVicious},{DoneToTheRescue}\r\n$Checked=4 Enemy Territory,MissionBegin,EnemyTerritory,{DoneEnemyTerritory},{DoneVicious}\r\n$Checked=5 Final Confrontation,MissionBegin,FinalConfrontation,{DoneFinalConfrontation},{DoneEnemyTerritory}\r\n\r\n$Button=Back,Te"
+          },
+          {
+            "path": "\\d\\offical5sep.english",
+            "bytes": 13,
+            "sha256": "aa16dc5a3b94039076cc033f447fdb8a8b62fc27cd882e2ba5fcbe5d5d3feebb",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "title=\"---\"\r\n"
+          },
+          {
+            "path": "\\d\\offical6.english",
+            "bytes": 249,
+            "sha256": "68ec0749b24340d621215ec4347b912b123c9917c8ef618a1d74d4091574e0b5",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"User Made Campaigns\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>{offical6.title}</h2>\r\n<p>\r\nWhich section would you like to play?<br><br>\r\n$Timeout=120,Tell,Campaign\r\n$Menu=%{userSpec},Tell,{cur.file}.overview\r\n$Button=Back,Tell,UCampaign\r\n"
+          },
+          {
+            "path": "\\d\\rainvsrain.english",
+            "bytes": 1662,
+            "sha256": "223e339a4dbf469a598fd577b46fad0f76a02ac770c035e1b2537e463ac15719",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence\"\r\n\r\naiName = \"Prince of Rain\"\r\naiTech = \"sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence;sunBalloon\"\r\naiStartMoney = 6000\r\naiGeyserAttachments = 4\r\naiCollectors = 4\r\naiTimeBetweenMoves = 3\r\n\r\ntitle=\"Rain vs. Rain!\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Rain Vs. Rain!</h2>\r\n<i>\"And so, let the rain revive the garlands of your fearsome rage.\"<br>\r\n--Ambassador Halmuk Pelitan</i>\r\n<p>\r\nYou have come to the final confronta"
+          },
+          {
+            "path": "\\d\\runforit.english",
+            "bytes": 2014,
+            "sha256": "cf6a39a3b1091683cd258cb73553de6b61e6763a14f46e1187bf839b88b577b6",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 350\r\nmyTech = \"sunCannon;windWalker;windBattery;windAviary;windBlocker;sunBlocker\"\r\n\r\naiName = \"Lord of Rain\"\r\naiTech = \"sunWalker;rainBattery;rainAviary;rainBlocker;rainBalloon\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 2\r\naiCollectors = 3\r\naiTimeBetweenMoves = 2\r\n\r\ntitle=\"Run For It!\"\r\n\r\n[Init]\r\n<$ViewSpot,(139x88)>\r\n\r\n\r\n[A.]\r\n<h2>Run For It!</h2>\r\n<i>\"Expect your men to be brave, and they will be brave.<br>\r\nExpect them to live for ever, and they will never die.\"<br>\r\n--Colonel Hallsum Breks</i>\r\n<p>\r\nLow on food and Storm Power, your isle of Wind has"
+          },
+          {
+            "path": "\\d\\savetheisland.english",
+            "bytes": 1786,
+            "sha256": "0d46f6cee50b59c23f5367336304dab02754e44bef02d08aa46a4db67f4a5bbb",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SaveTheIsland\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;rainBattery;sunArcher;sunCannon;sunBlocker;sunAviary\"\r\n\r\naiName = \"Earl of Thunder\"\r\naiTech = \"sunWalker;thunderBattery;thunderCannon;sunArcher;thunderArcher;sunBalloon\"\r\naiStartMoney = 2000\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 4\r\n\r\ntitle=\"Save the Island!\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Save The Island!</h2>\r\n<i>\"We are not a savage people by nature, but by an unending circumstance of necessity.\"\r\n--General Abstek Voltikkin</i>\r\n<p>\r\nThe island of the Ambassador of Hydrus has come und"
+          },
+          {
+            "path": "\\d\\surrounded.english",
+            "bytes": 2360,
+            "sha256": "74994212d927be00eda6464e8963bb07c6180d50190f84d81b929df929fa1b55",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 5000\r\nmyTech = \"sunWalker;sunArcher;sunBlocker;sunBalloon;sunFence;sunAviary;sunCannon;rainBattery;windBattery;thunderBattery\"\r\n\r\nai2Name = \"Lord of Sun\"\r\nai2Tech = \"sunWalker;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\nai2StartMoney = 3000\r\nai2GeyserAttachments = 2\r\nai2Collectors = 3\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"3;4;5\"\r\nai2color = red\r\n\r\nai3Name = \"Lord of Thunder\"\r\nai3Tech = \"sunWalker;thunderBattery;thunderBlocker;thunderCannon;bulf;thunderArcher\"\r\nai3StartMoney = 3000\r\nai3GeyserAttachments = 2\r\nai3Collectors = 4\r\nai3TimeBetween"
+          },
+          {
+            "path": "\\d\\tell.english",
+            "bytes": 68635,
+            "sha256": "0c275987c5a576c5d838831cf47ff4d58822559f83b0fca566f5a169cc1ce02b",
+            "encoding": "Windows-1252",
+            "sections": 303,
+            "keys": 0,
+            "sample": "[COMMENTS]\r\n\r\n[*********]\r\n\r\n\r\n\r\n[GUILD SYSTEM WAS KILLED IT WAS A BAD IDEA!!!]\r\n\r\n[REVISED GUILD SYSTEM V 1.2]\r\n\r\n[ADMINZONE]\r\n$Input=Enter Zone To Add User Pass,0,ADMINZONE2\r\n\r\n[ADMINZONE2]\r\n<$adminsetzone,{param.1}>\r\n\r\n[ADMINGETTAG]\r\n$Input=Enter The Tag For Player,1,ADMINGETTAG2\r\n\r\n[ADMINGETTAG2]\r\n<$adminsetTag,{param.1}>\r\n\r\n[REGGUILD]\r\n$Input=Enter Your Guild Name,1,REGGUILD1\r\n\r\n[REGGUILD1]\r\n<$Config,GUILDPARAM1={param.1}>\r\n$Input=Enter Your Guild Password,1,REGGUILD2\r\n\r\n[REGGUILD2]\r\n<$Config,GUILDPARAM2={param.1}>\r\n<$Tell,REGGUILD3>\r\n\r\n[REGGUILD3]\r\nIs this information correct?\r\nGuild Name:{GUILDPARAM1}<br>\r\nGuild Password:{GUILDPARAM2}<"
+          },
+          {
+            "path": "\\d\\thenoose.english",
+            "bytes": 1954,
+            "sha256": "fa52604cf839320e2970eb4b06e66555ed8a70238c209402f2c5797446dee9f0",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunWalker;thunderBattery;sunFence;sunArcher;sunCannon;sunBlocker;thunderBlocker;bulf\"\r\n\r\naiName = \"Chamberlain of Rain\"\r\naiTech = \"sunCannon;rainBattery;thunderBattery;rainCannon;rainBlocker;rainBalloon;rainWalker;thunderCannon\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 2\r\naiCollectors = 4\r\naiTimeBetweenMoves = 2\r\n\r\ntitle = \"The Noose\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>The Noose</h2>\r\n<i>\"If you are not ruthless and cunning, \r\nyou must be ten times as brave and ten times as bold.\r\nBut even that is often not enough.\" --Trom Inskineld, Nimbian Strategist</i>\r\n<p>\r"
+          },
+          {
+            "path": "\\d\\thewarbegins.english",
+            "bytes": 1761,
+            "sha256": "db4fb183bc12c3b3f2f20e7a6c1ffb9d9ed0aac5401e6001372464c897ae9b96",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 3000\r\nmyTech = \"sunWalker;rainBattery;sunAviary;sunCannon\"\r\n\r\naiName = \"The Jailer\"\r\naiTech = \"sunWalker;windBattery;sunArcher\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 6\r\naiAbility=\"!ENCIRCLE_ENEMY_ISLAND;!USE_PRIEST_TO_COLLECT\"\r\n\r\ntitle=\"The War Begins!\"\r\n\r\n[A.]\r\n<h2>The War Begins!</h2>\r\n<p>\r\n<i>\"Darkness and tyranny are the locks on our shackles.  Who shall have\r\nthe courage to be the key?\"\r\n--Lament of Light</i>\r\n<p>\r\nHaving conquered and enslaved the people of Nimbus, the Lords of Darkness \r\nare now the unchallenged"
+          },
+          {
+            "path": "\\d\\thunderingpower.english",
+            "bytes": 4899,
+            "sha256": "184b9a685cc38eb9c0a964b28201aadca2035bacb9a1109b39fb693dbe226f70",
+            "encoding": "Windows-1252",
+            "sections": 17,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2400\r\nmyTech = \"bulf;thunderBattery;thunderArcher;thunderCannon\"\r\n\r\nai1Name = \"Knight of Thunder\"\r\nai1Tech = \"sunWalker;thunderArcher;thunderBattery;thunderCannon;bulf\"\r\nai1StartMoney = 2000\r\nai1GeyserAttachments = 4\r\nai1Collectors = 5\r\nai1TimeBetweenMoves = 2\r\n\r\nai2Name = \"Marquis de Man o' War\"\r\nai2Tech = \"sunWalker;rainBattery;rainAviary;sunAviary;sunCannon;rainWalker\"\r\nai2StartMoney = 5000\r\nai2GeyserAttachments = 8\r\nai2Collectors = 5\r\nai2TimeBetweenMoves = 2\r\n\r\ntitle=\"Thundering Power!\"\r\n\r\n[A.]\r\n<h2>Thundering Power!</h2>\r\n<i>\"To keep the Thunder as your friend, you"
+          },
+          {
+            "path": "\\d\\totherescue.english",
+            "bytes": 2664,
+            "sha256": "7fb26a1aec310dffe0a63932ea709e33b56bdf06dbbd035091f6aa020345b962",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 4600\r\nmyTech = \"sunWalker;rainBattery;rainWalker;rainCannon;sunArcher;sunFence\"\r\n\r\n// Your beleaguered ally...\r\nai2Name = \"Governor Cherok\"\r\nai2Tech = \"sunWalker;rainBattery;rainBlocker;rainBalloon\"\r\nai2StartMoney = 0\r\nai2GeyserAttachments = 2\r\nai2Collectors = 3\r\nai2Ability = \"!COLLECT_STORM_POWER\"\r\nai2TimeBetweenMoves = 3\r\nai2AllyList = 1\r\nai2Color = purple\r\n\r\n// Lower-left enemy\r\nai3Name = \"Prince of Thunder\"\r\nai3Tech = \"sunWalker;thunderBattery;thunderCannon;thunderBlocker;sunBlocker\"\r\nai3StartMoney = 2000\r\nai3GeyserAttachments = 2\r\nai3Collectors = 3\r\nai3TimeBetweenM"
+          },
+          {
+            "path": "\\d\\tutorial1.english",
+            "bytes": 6337,
+            "sha256": "674c272ca68979e942be5d8cf61d75a21d4bc924ad4444da67d459c2a1593eb6",
+            "encoding": "Windows-1252",
+            "sections": 14,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"BridgeTheGap\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 1\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex\"\r\n\r\nmyStartMoney = 0\r\nmyTech = \"\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Bridge the Gap!\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>NetStorm!</h2>\r\n<i>\"He who desires peace should prepare for war.\" -Anonymous</i>\r\n<p>\r\nThe goal in NetStorm is simple: Capture enemy Priests and Sacrifice them\r\nto the Furies to gain secret Knowledge and Power.\r\n<p>\r\nNetStorm's controls are also simple:\r\n<p>\r\n<c>Left-click</c> to pick up and drop objects.\r\n<br>\r\n<c>Right-click</c> to get more op"
+          },
+          {
+            "path": "\\d\\tutorial2.english",
+            "bytes": 8643,
+            "sha256": "4a78bb1ad9bb01dee0a0fef91db9efd36aa70bdcccaca165c1305c81188386ad",
+            "encoding": "Windows-1252",
+            "sections": 20,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SecretWorkshop\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 2\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunArcher\"\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunArcher\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Secret Workshop\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Buildings, Part 1</h2>\r\n<i>\"Priests just chant a bunch of nonsense, and suddenly there's a big, \r\nperfect building.  No wonder people want to kill them.\"  --Nikro Huvaks, Unemployed Nimbian Carpenter\r\n</i>\r\n<p>\r\nYour Priest has the ability to transform Storm Power into several special\r\nkinds of buildings: Temples, Worksh"
+          },
+          {
+            "path": "\\d\\tutorial3.english",
+            "bytes": 7851,
+            "sha256": "30c55191b0118da2d0c17d6f3c20da9184fefd7ef56f4cbfe77d565e0aa4da7f",
+            "encoding": "Windows-1252",
+            "sections": 15,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"CaptureThePriest\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 3\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunArcher;sunWalker;sunFactory;windBattery;sunCannon;altar\"\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunArcher;sunWalker\"\r\nmyProd = \"sunArcher\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Capture The Priest\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Capture The Priest!</h2>\r\n<i>\"There is no greater serenity than that which follows the sound cudgeling of an enemy.\"\r\n--Gen. Ebens Rilfenstor</i>\r\n<p>\r\nNow that you know how to build Workshops and assign \r\nProduction you can use the weap"
+          },
+          {
+            "path": "\\d\\tutorial4.english",
+            "bytes": 8501,
+            "sha256": "9c91d66cf0648e9fe8e4919d44205d840b183954514d0f0567409be8f7f6bc2c",
+            "encoding": "Windows-1252",
+            "sections": 16,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"TacticalCombat\"\r\ndenyAscend = 1\r\ntutorialNumber = 4\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;sunCannon;windBattery;sunBlocker\"\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunArcher;sunWalker;windBattery\"\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Tactical Combat\"\r\n\r\n[A.]\r\n<h2>Advanced Combat, Part 1</h2>\r\n<i>\"Those who advance blindly find trouble.  Victory always lurks in the corners.\"\r\n--General Dalik Marridelt</i>\r\n<p>\r\nAs always, your goal is to capture the enemy Priest.\r\nHowever, you will notice that now the enemy island is defended\r\nby Sun Cann"
+          },
+          {
+            "path": "\\d\\tutorial5.english",
+            "bytes": 8990,
+            "sha256": "a29220cfcb94e49cbf51b84ddf3d52456c097811d47df13278e48e0a79c4191f",
+            "encoding": "Windows-1252",
+            "sections": 16,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SubtleDefense\"\r\ndenyAscend = 1\r\ntutorialNumber = 5\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;windBattery;sunBlocker;sunCannon;dais\"\r\n\r\nmyStartMoney = 4000\r\nmyTech = \"sunArcher;sunWalker;sunCannon;sunBlocker;windBattery\"\r\n\r\naiOff = 1\r\n\r\ntitle = \"Subtle Defense\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Defense, Part 1</h2>\r\n<i>\"A Strategy is not enhanced by numbers.\" -- Tzu, Sun Warrior</i>\r\n<p>\r\nThis time, you are overwhelmed by superior fire-power.\r\n<p>\r\nThe enemy island has \"Thunder Cannons\" which have incredible range\r\nand damage.  The enemy also has"
+          },
+          {
+            "path": "\\d\\tutorial6.english",
+            "bytes": 7060,
+            "sha256": "0f386fd09f3d97afdb1eebe491c02adae3229df65741f4c131a5d02f6338e434",
+            "encoding": "Windows-1252",
+            "sections": 11,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"RawPower\"\r\ndenyAscend = 1\r\ntutorialNumber = 6\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;windFactory;windBalloon;windWalker;windBattery;windArcher\"\r\n\r\nmyStartMoney = 7500\r\nmyTech = \"windBattery;windBalloon\"\r\n\r\naiOff = 1\r\n\r\ntitle = \"Raw Power!\"\r\n\r\n[A.]\r\n<h2>Themed Units</h2>\r\n<i>\"What sins have we committed to deserve such power?\"\r\n--Captain Villus Spakesmere, referring to a bloody victory</i>\r\n<p>\r\nThis time, you'll face a new class of defensive piece. But you'll have more \r\nadvanced weaponry at your disposal as well.\r\n<p>\r\nThe world of Nimbus is ruled by three Furies:"
+          },
+          {
+            "path": "\\d\\update.english",
+            "bytes": 3478,
+            "sha256": "12ec1694a70a657177ca29645c45614a97587ab743e000dfed8c8d174f5c366d",
+            "encoding": "Windows-1252",
+            "sections": 10,
+            "keys": 0,
+            "sample": "[Updates]\r\n~[Iisle.35]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.38]<br>\r\n~[Iisle.17]              ~B~E~y10.70 Update List           ~[Iisle.26]<br>\r\n~[Iisle.42]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.0]~[Iisle.40]<br>\r\n<br>\r\n<br>\r\n~a---------<br>\r\n~[Iicon.12]<a herf=\"cmd:RequestMenu,Update4\"> ~w~B~ENetstorm 10.70 Alpha 4.6</a><br>\r\n~[Iicon.12]<a herf=\"cmd:RequestMenu,Update3\"> ~t~B~ENetstorm 10.70 Alpha 4.5</a><br>\r\n~[Iicon.12]<a herf=\"cmd:RequestMenu,Update2\"> ~t~B~ENetstorm 10.70 Alpha 4.4</a><br>\r\n~[Iicon.12]<a herf=\""
+          },
+          {
+            "path": "\\d\\vicious.english",
+            "bytes": 1868,
+            "sha256": "88ad66c2db483ad3753e8a729049e2510c57224d7fd8f1f9ac05a673a9999732",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 7000\r\nmyTech = \"sunWalker;thunderBattery;rainBattery;rainFence;sunFence;sunCannon;thunderFence;thunderBlocker;thunderArcher\"\r\n\r\naiName = \"Duke of the Furies\"\r\naiTech = \"rainWalker;rainBattery;windBattery;thunderBattery;sunArcher;sunCannon;windArcher;rainCannon;thunderCannon\"\r\naiStartMoney = 10000\r\naiGeyserAttachments = 4\r\naiCollectors = 4\r\naiTimeBetweenMoves = 2\r\n\r\ntitle = \"Vicious!\"\r\n\r\n[A.]\r\n<h2>Vicious!</h2>\r\n<i>\"And the islands howled out their damage, up to the dark, deaf sky.\"<br>\r\n--Book of Nimbus</i>\r\n<p>\r\nThe enemy has created a terrible abomination which he cal"
+          },
+          {
+            "path": "\\d\\weptest.english",
+            "bytes": 2327,
+            "sha256": "adab0f054991e41f1c417c05ed1348ea69cfa367ee1e4c534a4fd0815cdf268a",
+            "encoding": "Windows-1252",
+            "sections": 63,
+            "keys": 0,
+            "sample": "[Header]\r\n// needed to make game work\r\nmissionType = \"Tutorial\" \r\n\r\n// this is mission 1 of X\r\nmissionNumber=1 \r\n\r\n// dont add anymore geysers\r\nmoreGeysers=0 \r\n\r\n// start money with 0 so you cant do anything\r\nmyStartMoney=0\r\n\r\n// start tec with nothing at this point\r\nmyTech =\"windBattery;sunFence\" \r\n\r\n[A.]\r\nTHIS IS A 10.70 PATCH UNIT TEST FILE!\r\n\r\n\r\n\r\n[@1]\r\n<$DumpSquids,0>\r\nTime 1\r\n[@2]\r\n<$DumpSquids,0>\r\nTime 2\r\n[@3]\r\n<$DumpSquids,0>\r\nTime 3\r\n[@4]\r\n<$DumpSquids,0>\r\nTime 4\r\n[@5]\r\n<$DumpSquids,0>\r\nTime 5\r\n[@6]\r\n<$DumpSquids,0>\r\nTime 6\r\n[@7]\r\n<$DumpSquids,0>\r\nTime 7\r\n[@8]\r\n<$DumpSquids,0>\r\nTime 8\r\n[@9]\r\n<$DumpSquids,0>\r\nTime 9\r\n[@10]\r\n<$DumpSqui"
+          },
+          {
+            "path": "\\d\\xlat.english",
+            "bytes": 37,
+            "sha256": "7357dff1648dc782003de393acd0001f679624d672ad779f2f6770823f050413",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "This file is a simple placeholder\r\n\r\n"
+          }
+        ],
+        "korean": [],
+        "japanese": [],
+        "german": [
+          {
+            "path": "\\d\\analysis.german",
+            "bytes": 14372,
+            "sha256": "ecba4db724b91cc570a9cb74ebab61ffc9d68b6555c6376556f08ff55b761eb8",
+            "encoding": "Windows-1252",
+            "sections": 18,
+            "keys": 0,
+            "sample": "//\r\n// Analysis for the Setup diagnostics.\r\n//\r\n\r\n[Af1]\r\n-p-\r\nDas Setup-Programm konnte in der Registrierungsdatei keine Verknüpfung zu einer .HTML-Datei finden.\r\n-a-\r\nAuf Ihrem System scheint kein Web-Browser installiert zu sein.\r\n\r\nNetStorm benötigt einen Web-Browser, um Links zu Internet-Web-Sites darstellen zu können.\r\nIst auf Ihrem System kein Web-Browser installiert, funktionieren einige der Links in der Online-Hilfe nicht. \r\nDer eigentliche Spielablauf und der Spielspaß werden dadurch jedoch nicht beeinträchtigt. \r\n-s-\r\nInstallieren Sie einen Web-Browser.\r\n\r\n[Af2]\r\n-p-\r\nDas Setup-Programm konnte die in der Registrierungsdatei mit den ."
+          },
+          {
+            "path": "\\d\\breakingthrough.german",
+            "bytes": 2323,
+            "sha256": "5b9efdfaab2be2996daf73a67b7c5e2b0cf1fef2b6b427b3316fb6ef536105aa",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nloadFort = \"BreakingThrough\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 0\r\n\r\nmyStartMoney = 0\r\n// Very important to start your money at 0 so that you can't stop the priest's capture.\r\nmyTech = \"sunWalker;rainBattery;rainCannon;rainBlocker;rainWalker;sunArcher;sunAviary;sunBlocker\"\r\n\r\naiName = \"Prinz des Windes\"\r\naiTech = \"sunWalker;windBattery;windArcher;windAviary;windBlocker\"\r\naiStartMoney = 4000\r\naiGeyserAttachments = 3\r\naiCollectors = 4\r\naiTimeBetweenMoves = 4\r\naiAbility = \"!SACRIFICE_ENEMY_PRIEST\"\r\n\r\ntitle=\"Defensivschlag\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Defensivschlag</h2>\r\n<i>\"Bekämpfe Deine Feinde, und tränke "
+          },
+          {
+            "path": "\\d\\config.german",
+            "bytes": 3369,
+            "sha256": "bd271f2db02fdd1fcf19089cbd71c79e6efbf855e0595045dc912584b7373441",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "// Names for things\r\n// This were only useful when we were undecided as to the names of\r\n// things in the game.  Any time you see, enclosed in {} pairs, any of\r\n// the phrases on the left of the '=' below, you may replace them with\r\n// the phrase on the right.\r\n// E.g.  \"{a factory}\" may be replaced with \"a Workshop\".  Note the\r\n// lack of {} in the replacement.\r\n//---------------------------------------------------------------------\r\na factory = \"eine Produktionsstätte\"\r\nfactory = \"Produktionsstätte\"\r\nfactories = \"Produktionsstätten\"\r\nvortex = \"Tempel\"\r\nvortices = \"Tempel\"\r\nstormpower = \"Sturmkraft\"\r\ntechnology = \"Wissen\"\r\ntechnologies = \"Wi"
+          },
+          {
+            "path": "\\d\\demostormrages.german",
+            "bytes": 884,
+            "sha256": "8c318c52db9768217f19b0264e9138de5cfc41ca603f0cbf456de73bbd80720f",
+            "encoding": "Windows-1252",
+            "sections": 3,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2400\r\nmyTech = \"bulf;thunderBattery;thunderArcher;thunderCannon\"\r\n\r\nai1Tech = \"thunderArcher;thunderBattery;thunderCannon;bulf\"\r\nai1StartMoney = 30000\r\nai1GeyserAttachments = 0\r\nai1Collectors = 2\r\nai1TimeBetweenMoves = 2\r\n\r\nai2Tech = \"sunWalker;rainBattery;rainAviary;sunCannon;rainWalker\"\r\nai2StartMoney = 30000\r\nai2GeyserAttachments = 8\r\nai2Collectors = 5\r\nai2TimeBetweenMoves = 2\r\n\r\ndemoRestartTimer = 360\r\ndemo = 1\r\n\r\ntitle = \"Verheerende Stürme\"\r\n\r\n[Demo]\r\n<h2>Demo: Verheerende Stürme</h2>\r\n<p>\r\nDer Finstere Prinz des Regens hat den Fürsten des Donners heimtücki"
+          },
+          {
+            "path": "\\d\\dissolvedalliance.german",
+            "bytes": 2293,
+            "sha256": "8d6f62d31d13dcd79c0aa9c552d5f6917f93ad8c15da25dbfd07ec0d2dd7da2e",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 4000\r\nmyTech = \"sunWalker;windArcher;windBlocker;windBattery;windWalker;windBalloon;windAviary;sunBlocker;sunAviary;sunCannon\"\r\n\r\nai1Name = \"Spieler\"\r\nai1Tech = \"sunWalker;windBattery;windBlocker;windWalker;windArcher;windBalloon;windAviary;sunBlocker;sunAviary;sunCannon\"\r\nai1TimeBetweenMoves = 3\r\n\r\nai2Name = \"Prinz des Donners\"\r\nai2Tech = \"sunWalker;sunArcher;thunderBattery;thunderCannon;thunderBlocker;sunAviary\"\r\nai2StartMoney = 6000\r\nai2TimeBetweenMoves = 5\r\nai2AllyList = \"3\"\r\n\r\nai3Name = \"Fürst des Regens\"\r\nai3Tech = \"sunWalker;sunArcher;sunCannon\"\r"
+          },
+          {
+            "path": "\\d\\enemyterritory.german",
+            "bytes": 3072,
+            "sha256": "2a0157630f43cf7e4c6973f4a2aac85545d37e138cfdc21bc5418e8df40003ca",
+            "encoding": "Windows-1252",
+            "sections": 8,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nallowAnyCapture = 1\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunWalker;windBattery;windWalker;windArcher;sunBlocker;sunAviary;sunCannon\"\r\n\r\naiMoneyRechargeRate = 8      // One sun cannon per minute\r\n\r\n// The guy you're saving\r\nai2Name = \"Der Überläufer\"\r\nai2Tech = \"sunWalker\"\r\nai2StartMoney = 0\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"1\"\r\nai2Ability = \"!COLLECT_STORM_POWER;!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND\"\r\nai2Color = white\r\n\r\nai3Name = \"Fürst des Windes\"\r\nai3Tech = \"sunWalker;sunArcher;sunCannon;windBattery;windAviary;windBlocker;windArcher\"\r\nai3StartMoney = 6000\r\nai3TimeBetw"
+          },
+          {
+            "path": "\\d\\finalconfrontation.german",
+            "bytes": 2724,
+            "sha256": "720f26a80c2aa5cde48379fd3e05a7bb880d3feb80ab47ea10f484eec1c8b6dd",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 1200\r\nmyTech = \"all\"\r\n\r\naiName = \"Spieler\"\r\naiMoneyRechargeRate = 8    // About 3 minutes to get from 0 to reasonable wealth.\r\naiTimeBetweenMoves = 2\r\naiCollectors = 3\r\naiGeyserAttachments = 3\r\naiAllyList = \"2;3;4;5\"\r\n\r\n// First enemy to the upper right\r\nai2Name = \"Fürst des Donners\"\r\nai2Tech = \"thunderBattery;bulf;thunderCannon;thunderBlocker;thunderArcher\"\r\nai2StartMoney = 0\r\n\r\n// Second enemy in the middle of the map\r\nai3Name = \"Fürst des Regens\"\r\nai3Tech = \"rainBattery;rainWalker;rainCannon;rainAviary;rainBlocker;rainBalloon\"\r\nai3StartMoney = 0\r\n\r\n// Lower-right cor"
+          },
+          {
+            "path": "\\d\\fragilefortune.german",
+            "bytes": 2183,
+            "sha256": "c66e1025046544b743ec91a5248296e1af3f71d24e7ef4488eb274e511a3ee25",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;rainBattery;sunBlocker;sunCannon;sunBalloon\"\r\n\r\naiName = \"Prinz des Windes\"\r\naiTech = \"sunArcher;sunWalker;windBattery\"\r\naiStartMoney = 1000\r\naiGeyserAttachments = 1\r\naiCollectors = 3\r\naiTimeBetweenMoves = 2\r\naiAbility=\"!STOP COLLECTING FROM DANGEROUS GEYSERS\"\r\n\r\ntitle=\"Kraftprobe\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Kraftprobe</h2>\r\n<i>\"Erhebt Euch aus dem Schlamm<br>\r\nund erstürmt den Turm!<br>\r\nDie Stunde unseres Triumphes ist gekommen!<br>\r\nAuf zum Sieg!\"<br>\r\n--Schlachtruf von Althus vom Wind auf dem Weg zum Sieg gegen schier unbezwingbare Widrigkei"
+          },
+          {
+            "path": "\\d\\guardmyback.german",
+            "bytes": 4160,
+            "sha256": "a513a5449aa3a22bf32b25c61e52ea672174c0887862e8bcd9dfda40f752add1",
+            "encoding": "Windows-1252",
+            "sections": 9,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 1200\r\nmyTech = \"sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\n\r\n// This if for the demo ONLY.\r\nai1Name = \"Spieler\"\r\nai1Tech = \"sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\nai1TimeBetweenMoves = 3\r\nai1AllyList = \"2\"\r\n\r\n\r\n// This is your friend.\r\nai2Name = \"Minister der Sonne\"\r\nai2Tech = \"sunWalker;windBattery;sunArcher;sunCannon;sunBlocker;sunAviary\"\r\nai2StartMoney = 8000\r\nai2GeyserAttachments = 2\r\nai2Collectors = 4\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"1\"\r\nai2Color = purple\r\n\r\n// This is your friend's enemy"
+          },
+          {
+            "path": "\\d\\guide1.german",
+            "bytes": 922,
+            "sha256": "0cd862f2ff7e67f7aa0fa89480fcdd06f7661eaaf8c2963c6221e96ce807e62f",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Übungsmissionen\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>Übungsmissionen</h2>\r\n<i>\"Wer nach Frieden strebt, muß zum Krieg rüsten.\"  --Verfasser unbekannt</i>\r\n<p>\r\nSie wurden auserwählt, das Volk von Nimbus im Kampf gegen seine Unterdrücker anzuführen. Sind Sie bereit, sich dieser Aufgabe unter Einsatz all Ihrer Kraft und Energie zu stellen?\r\n\r\n$Checked=1 Kunst des Brückenbaus,MissionBegin,Tutorial1,{DoneTutorial1},1\r\n$Checked=2 Geheimnisvolle Produktionsstätten,MissionBegin,Tutorial2,{DoneTutorial2},{DoneTutorial1}\r\n$Checked=3 Gefangennahme eines Priesters,MissionBegin,Tutorial3,{DoneTutorial3},{DoneTutorial2}\r\n$Checked=4 Taktisc"
+          },
+          {
+            "path": "\\d\\guide1sep.german",
+            "bytes": 13,
+            "sha256": "aa16dc5a3b94039076cc033f447fdb8a8b62fc27cd882e2ba5fcbe5d5d3feebb",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "title=\"---\"\r\n"
+          },
+          {
+            "path": "\\d\\guide2.german",
+            "bytes": 1275,
+            "sha256": "3f4f7ba86f4ce9de93ee32ef0cbd877da21c6f1ddcd2587b229b1f88391e0412",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Kampf um Freiheit\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>Kampf um Freiheit</h2>\r\n<p>\r\nDie rechtschaffene Bevölkerung von Nimbus wurde von den Finsteren Fürsten des Windes, des Regens und des Donners versklavt. Sie eroberten eine Insel nach der anderen, metzelten die Anführer nieder und machten die Inselbewohner mit Hilfe grausamer Kriegsmaschinerie gefügig.\r\n<p>\r\nAls alleiniger Hüter von Recht und Ordnung in Nimbus ist es Ihre Aufgabe, die Finsteren Fürsten zu bezwingen und die Nimber aus der Sklaverei zu befreien.\r\n<p>\r\nRufen Sie Ihre Alliierten zusammen, und bekämpfen Sie mit vereinten Kräften die unheilvollen Mächte der Finst"
+          },
+          {
+            "path": "\\d\\guide3.german",
+            "bytes": 704,
+            "sha256": "21adabc3bac2da21f7d950eaed6c732020ab1fed733e64a6c28d6aac28904a87",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Volkswiderstand\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>Volkswiderstand</h2>\r\n<p>\r\nIhre Insel ist gut gerüstet. Es ist nun an der Zeit, den Kampf um die Freiheit der rechtschaffenen Bevölkerung des Wolkenreichs von Nimbus aufzunehmen.\r\n\r\n$Checked=1 Galgenfrist,MissionBegin,TheNoose,{DoneTheNoose},{DoneDissolvedAlliance}\r\n$Checked=2 Kampf der Regenmächte,MissionBegin,RainVsRain,{DoneRainVsRain},{DoneTheNoose}\r\n$Checked=3 Sturmattacke,MissionBegin,RunForIt,{DoneRunForIt},{DoneRainVsRain}\r\n$Checked=4 Schulterschluß,MissionBegin,GuardMyBack,{DoneGuardMyBack},{DoneRunForIt}\r\n$Checked=5 Belagerung,MissionBegin,Surrounded,{DoneSurrounde"
+          },
+          {
+            "path": "\\d\\guide4.german",
+            "bytes": 719,
+            "sha256": "145448ac6a01997841f403e8bf67885f760c5266f0aedd181186faecc314e2e7",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "title = \"Triumphaler Siegeszug\"\r\n\r\n[Overview]\r\n<background=\"nsstart\">\r\n<h2>Triumphaler Siegeszug</h2>\r\n<p>\r\nKönnen Sie die Truppen der Finsternis vernichten und das Schlachtfeld als alleiniger Sieger verlassen?\r\n\r\n$Checked=1 Defensivschlag,MissionBegin,BreakingThrough,{DoneBreakingThrough},{DoneSurrounded}\r\n$Checked=2 Rettungsaktion,MissionBegin,ToTheRescue,{DoneToTheRescue},{DoneBreakingThrough}\r\n$Checked=3 Teufelskreis,MissionBegin,Vicious,{DoneVicious},{DoneToTheRescue}\r\n$Checked=4 Feindliches Gebiet,MissionBegin,EnemyTerritory,{DoneEnemyTerritory},{DoneVicious}\r\n$Checked=5 Entscheidende Begegnung,MissionBegin,FinalConfrontation,{DoneFinal"
+          },
+          {
+            "path": "\\d\\help.german",
+            "bytes": 121668,
+            "sha256": "3b1b82b70b3516c8846594f81ebc2a6169d32e5bd4e2a4e41c7fa45a3e8075b8",
+            "encoding": "Windows-1252",
+            "sections": 2,
+            "keys": 0,
+            "sample": "<a name=\"sacrificeOutline\">\r\n<h2>Gefangennahme und Opferung</h2>\r\n<p>\r\n<q>Panische Angst.<br>\r\nEiserne Ketten.<br>\r\nBlut wird vergossen.<br>\r\nEin Aufschrei ertönt.<br>\r\nDann herrscht nur noch eisiges Schweigen.</q><br>\r\n<p>\r\nNehmen Sie den Hohepriester während des Kampfes mit einem Ihrer <a href=\"#transportHelp\">Transportmedien</a> gefangen, und machen Sie ihm auf Ihrem <a href=\"#altarType\">Altar</a> den Garaus. Im Gegenzug erhalten Sie dafür neues <a href=\"#technologyHelp\">Wissen</a> (im <a href=\"#multiplayerHelp\">Mehrspieler-Modus</a>) bzw. gewinnen die jeweilige Mission (im Kampagnen-Modus).\r\n<p>\r\n<B>Die Vorgehensweise:</B>\r\n<p>\r\n1. <a hre"
+          },
+          {
+            "path": "\\d\\masterofwhirligigs.german",
+            "bytes": 2171,
+            "sha256": "4986b0de3b8fb9588ee20731e989c6fa49f0bde4bcb45adf1de0061b332d5d6d",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;windBattery;sunArcher;sunCannon\"\r\n\r\naiName = \"Meister der Helibomber\"\r\naiTech = \"sunWalker;rainBattery;sunAviary\"\r\naiStartMoney = 2000\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 6\r\naiAbility=\"!CONCENTRATE_FIRE;!REPEAT_SUCCESSFUL_DROPS\"\r\n\r\ntitle=\"Meister der Helibomber\"\r\n\r\n[A.]\r\n<h2>Meister der Helibomber</h2>\r\n<p>\r\n<i>\"Der Krieg von Nimbus ist sowohl die Wiege als auch die Triebkraft der Nimbischen Kriegskunst.\"\r\n--Galtruf Endiks, Historiker</i>\r\n<p>\r\nDie Fürsten der Finsternis betrachten Ihre Insel als leichte Beut"
+          },
+          {
+            "path": "\\d\\mission1.german",
+            "bytes": 1454,
+            "sha256": "4954d08229b8b228e37b7d16b0d4ed8aa200bdcb3e806ace278cefe1da246dcb",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Normal\"\r\nbuildCriteria = \"rainVortex\"\r\n\r\nloadFort = \"_War College\"\r\nsaveFort = \"War College\"\r\n\r\ntech = \"deny;all;allow;windVortex;rainVortex;thunderVortex\"\r\n\r\n[Options]\r\n\r\n[OBJECTIVE]\r\n<$config,welcomeGiven=1>\r\n<background=\"startcl\">\r\n<h2>Mission One</h2>\r\nWelcome to the War College!\r\n<p>\r\nThe Mayor of the island <i>\"Intrepid\"</i> has fallen ill! The people\r\nhave turned to you for guidance. Fill the Tribe's coffers by\r\ncollecting Storm Crystals.\r\n<p>\r\nWhen you right-click on a Storm Crystal and select \"Salvage\" you\r\nwill get Storm Power.  Storm Power will be used later to build\r\nimportant structures.\r\n<p>\r\nWhen you ha"
+          },
+          {
+            "path": "\\d\\mission2.german",
+            "bytes": 1218,
+            "sha256": "3decc222d23dbbfb81b740712027bef3b3a69ef567820037349a5dd316ee957f",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Normal\"\r\nbuildCriteria = \"sunArcher\"\r\n\r\ntech = deny;all;allow;rainVortex;sunFactory;sunArcher\"\r\n\r\nrun0 = AddRandom,windGem\r\n\r\n[OBJECTIVE]\r\n<background=\"startcl.gif\">\r\n<h2>Mission Two</h2>\r\n\"Build the Infrastructure\"\r\n<p>\r\nEncouraged by your performance as Mayor, a mob appears\r\none day on your doorstep. Pirates have been spotted passing\r\nin the distance and the people are nervous. They want \r\na Sun {factory} to build defenses.\r\n<p>\r\nLook for a Wind Gem, <!\"WindGem.0\">, on your island. You can click\r\non it to move it around. Use it to build your {factory}, then\r\nResearch and build Sun Disc Throwers for defense!\r\n<br>\r\n<"
+          },
+          {
+            "path": "\\d\\mission3.german",
+            "bytes": 1322,
+            "sha256": "945a9bbbaa23ae328509e7ed2e0a6a53136e5859f998781c2cdf4864d843720a",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Normal\"\r\nmoneyCriteria = 3000\r\n\r\ntech = \"deny;all;allow;rainVortex;sunFactory;sunArcher;sunWalker\"\r\n\r\nrun0 = CreateNugIsle,6\r\nrun1 = AddRandom,sunWalker\r\n\r\n[OBJECTIVE]\r\n<background=\"startcl.gif\">\r\n<h2>Mission Three</h2>\r\n\"Bridge the Void\"\r\n<p>\r\nThe honorable mayor has passed into the Beyond. Now it is\r\nup to you to lead the people of Nimbus.\r\n<p>\r\nNearby battles are causing Storm Crystals to appear on \r\nremote islands. You must build bridges through the sky \r\nto collect them before they drop away!\r\n<p>\r\nA Centipede will be made available to help us transport the\r\nCrystals back to our home island where we can salvage t"
+          },
+          {
+            "path": "\\d\\mission4.german",
+            "bytes": 1267,
+            "sha256": "e476ca67ee7a43bf23790d4d6618c99e817c9c5baa9c7ee23145842717bed7b0",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Normal\"\r\nmoneyCriteria = 3000\r\n\r\ntech = \"deny;all;allow;rainVortex;sunFactory;sunCannon;sunWalker;sunArcher\"\r\n\r\nrun0 = CreateNugIsle,5\r\nrun1 = AddRandom,sunWalker\r\n\r\n[OBJECTIVE]\r\n<background=\"startcl.gif\">\r\n<h2>Mission Four</h2>\r\n\"Bridge the Void\"\r\n<p>\r\nThe honorable mayor has passed into the Beyond. Now it is\r\nup to you to lead the people of Nimbus.\r\n<p>\r\nNearby battles are causing Storm Crystals to appear in the\r\nsky. We cannot fight yet, but the Storm Crystals can\r\nhelp us grow stronger. Build bridges out to their islands \r\nand collect them before they drop away!\r\n<p>\r\nA Centipede will be made available to help us "
+          },
+          {
+            "path": "\\d\\mission5.german",
+            "bytes": 781,
+            "sha256": "c9aac5ee1990c15e1266032f556a97ec248b3e95bf916fb282d14bbf8271ceab",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Normal\"\r\nmoneyCriteria = 3000\r\n\r\ntech = deny;all;allow;rainVortex;sunFactory;sunWalker\"\r\n\r\nhackCode = 5\r\n\r\n[OBJECTIVE]\r\n<background=\"startcl.gif\">\r\n<h2>Mission Five</h2>\r\n\"Pirate Attack!\"\r\n<p>\r\nA lone scout balloon was spotted high above the Fortress \r\nthis morning. The Nimbians know this means pirates!\r\n<p>\r\nYou must defend the Fort from attack by building Cannons\r\nand Sun Disc Throwers to stop the raid.\r\n<p>\r\n$Button=CONTINUE,DoNothing,0\r\n\r\n[SUCCESS]\r\n<h2>Success!</h2>\r\n<p>\r\nCheers rise up as the last pirate vessel explodes in shards!\r\n<p>\r\n\r\n$Button=CONTINUE,MissionBegin,Mission6\r\n\r\n[FAILURE]\r\n<h2>Failure!</h2>\r\nRe"
+          },
+          {
+            "path": "\\d\\rainvsrain.german",
+            "bytes": 1983,
+            "sha256": "b8bc8fe2703e5b781cd0ef984e28bf062072e4fac57eb2975ec9bc43b71480a3",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence\"\r\n\r\naiName = \"Prinz des Regens\"\r\naiTech = \"sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence;sunBalloon\"\r\naiStartMoney = 6000\r\naiGeyserAttachments = 4\r\naiCollectors = 4\r\naiTimeBetweenMoves = 3\r\n\r\ntitle=\"Kampf der Regenmächte\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Kampf der Regenmächte</h2>\r\n<i>\"Und so möge der Regen den Keim Eurer fürchterlichen Wut stetig nähren.\"<br>\r\n--Botschafter Halmuk Pelitan</i>\r\n<p>\r\nEine entsche"
+          },
+          {
+            "path": "\\d\\runforit.german",
+            "bytes": 2515,
+            "sha256": "18c44817d7c5472bc2e92c9b83e7ec10855fe45f81f9e8e7ad13a542a328cc42",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 350\r\nmyTech = \"sunCannon;windWalker;windBattery;windAviary;windBlocker;sunBlocker\"\r\n\r\naiName = \"Fürst des Regens\"\r\naiTech = \"sunWalker;rainBattery;rainAviary;rainBlocker;rainBalloon\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 2\r\naiCollectors = 3\r\naiTimeBetweenMoves = 2\r\n\r\ntitle=\"Sturmattacke\"\r\n\r\n[Init]\r\n<$ViewSpot,(139x88)>\r\n\r\n\r\n[A.]\r\n<h2>Sturmattacke</h2>\r\n<i>\"Verlangt von Euren Männern, daß sie Mut zeigen, und sie werden mutig sein.<br>\r\nVerlangt von ihnen, ewig zu leben, und sie werden niemals sterben.\"<br>\r\n--Colonel Hallsum Breks</i>\r\n<p>\r\nBereits se"
+          },
+          {
+            "path": "\\d\\savetheisland.german",
+            "bytes": 2199,
+            "sha256": "1b4de49f6d018be7914a890807ddb6a9c42a18dd4df9f5855db34fe81ae67ab7",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SaveTheIsland\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunWalker;rainBattery;sunArcher;sunCannon;sunBlocker;sunAviary\"\r\n\r\naiName = \"Fürst des Donners\"\r\naiTech = \"sunWalker;thunderBattery;thunderCannon;sunArcher;thunderArcher;sunBalloon\"\r\naiStartMoney = 2000\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 4\r\n\r\ntitle=\"Befreiungseinsatz\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Befreiungseinsatz</h2>\r\n<i>\"Unser Volk ist nicht von Natur aus kriegerisch veranlagt, sondern entwickelte diese Wesensart aus einer nicht enden wollenden Notwendigkeit heraus.\"\r\n--General Abstek Vol"
+          },
+          {
+            "path": "\\d\\surrounded.german",
+            "bytes": 2631,
+            "sha256": "9db8b302b102996e26f5e4698e005b50acf74d419ca70b3f14df6153e12eab21",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\nmoreGeysers = 1\r\n\r\nmyStartMoney = 5000\r\nmyTech = \"sunWalker;sunArcher;sunBlocker;sunBalloon;sunFence;sunAviary;sunCannon;rainBattery;windBattery;thunderBattery\"\r\n\r\nai2Name = \"Baron der Sonne\"\r\nai2Tech = \"sunWalker;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon\"\r\nai2StartMoney = 3000\r\nai2GeyserAttachments = 2\r\nai2Collectors = 3\r\nai2TimeBetweenMoves = 4\r\nai2AllyList = \"3;4;5\"\r\nai2Color = red\r\n\r\nai3Name = \"Baron des Donners\"\r\nai3Tech = \"sunWalker;thunderBattery;thunderBlocker;thunderCannon;bulf;thunderArcher\"\r\nai3StartMoney = 3000\r\nai3GeyserAttachments = 2\r\nai3Collectors = 4\r\nai3TimeB"
+          },
+          {
+            "path": "\\d\\tell.german",
+            "bytes": 64930,
+            "sha256": "1148bf1f4cdacef7379508047c26178306c1296e588d78d2f7bd254ddee9b74e",
+            "encoding": "Windows-1252",
+            "sections": 242,
+            "keys": 0,
+            "sample": "[COMMENTS]\r\n\r\n[*********]\r\n[***********************************************************]\r\n[WELCOME]\r\n<background=\"nsisles\">\r\n<h2>NetStorm</h2>\r\n<p>\r\nSie betreten nun das Reich von Nimbus - ein Reich von\r\nInselfestungen, die hoch über den Wolken schweben.\r\n<p>\r\nIhre Aufgabe ist es, feindliche Hohepriester gefangenzunehmen\r\nund sie den Furien als Opfer darzubringen. Zum Dank werden Sie\r\nmit Wissen und Macht belohnt.\r\n\r\n$Button=OK,Tell,Welcome2\r\n\r\n\r\n[***********************************************************]\r\n[WELCOME2]\r\n<$config,welcomeGiven=1>\r\n<background=\"nsisles\">\r\n<h2>NetStorm</h2>\r\n<p>\r\nNetStorm unterscheidet sich in vielerlei Hinsicht "
+          },
+          {
+            "path": "\\d\\thenoose.german",
+            "bytes": 2372,
+            "sha256": "661162b379f4e93918c2ac4379344f8bad87078379008aa52bf9e0ee2fac45f9",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunWalker;thunderBattery;sunFence;sunArcher;sunCannon;sunBlocker;thunderBlocker;bulf\"\r\n\r\naiName = \"Herzog des Regens\"\r\naiTech = \"sunCannon;rainBattery;thunderBattery;rainCannon;rainBlocker;rainBalloon;rainWalker;thunderCannon\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 2\r\naiCollectors = 4\r\naiTimeBetweenMoves = 2\r\n\r\ntitle = \"Galgenfrist\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Galgenfrist</h2>\r\n<i>\"Wenn Du nicht rücksichtslos und gerissen bist, mußt Du wenigstens zehnmal mutiger und verwegener sein. Aber selbst das ist oftmals noch nicht genug.\" --Trom Inskineld, Nimbis"
+          },
+          {
+            "path": "\\d\\thewarbegins.german",
+            "bytes": 2076,
+            "sha256": "333dbbac69718914a420fc57daecc9dd6d36585a743a92e60a2da61eb8eac915",
+            "encoding": "Windows-1252",
+            "sections": 5,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 3000\r\nmyTech = \"sunWalker;rainBattery;sunAviary;sunCannon\"\r\n\r\naiName = \"Wächter\"\r\naiTech = \"sunWalker;windBattery;sunArcher\"\r\naiStartMoney = 0\r\naiGeyserAttachments = 1\r\naiCollectors = 1\r\naiTimeBetweenMoves = 6\r\naiAbility=\"!ENCIRCLE_ENEMY_ISLAND;!USE_PRIEST_TO_COLLECT\"\r\n\r\ntitle=\"Kriegserklärung\"\r\n\r\n[A.]\r\n<h2>Kriegserklärung</h2>\r\n<p>\r\n<i>\"Dunkelheit und Tyrannei sind die Schlösser an unseren Fesseln. Wer wird genug Mut aufbringen, der Schlüssel zu sein?\"\r\n--Klagelied des Lichts</i>\r\n<p>\r\nDie Fürsten der Finsternis haben das Volk von Nimbus bezwungen und versklavt."
+          },
+          {
+            "path": "\\d\\thunderingpower.german",
+            "bytes": 6172,
+            "sha256": "f5cd195be64d5919bdcd0c91ef527cd41b4520d5fc2dd684b11d25abfd35231b",
+            "encoding": "Windows-1252",
+            "sections": 17,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 2400\r\nmyTech = \"bulf;thunderBattery;thunderArcher;thunderCannon\"\r\n\r\nai1Name = \"Ritter des Donners\"\r\nai1Tech = \"sunWalker;thunderArcher;thunderBattery;thunderCannon;bulf\"\r\nai1StartMoney = 2000\r\nai1GeyserAttachments = 4\r\nai1Collectors = 5\r\nai1TimeBetweenMoves = 2\r\n\r\nai2Name = \"Marquis de Röhrenqualle\"\r\nai2Tech = \"sunWalker;rainBattery;rainAviary;sunAviary;sunCannon;rainWalker\"\r\nai2StartMoney = 5000\r\nai2GeyserAttachments = 8\r\nai2Collectors = 5\r\nai2TimeBetweenMoves = 2\r\n\r\ntitle=\"Donnernde Mächte\"\r\n\r\n[A.]\r\n<h2>Donnernde Mächte</h2>\r\n<i>\"Um sich den Donner zum Freund zu mache"
+          },
+          {
+            "path": "\\d\\totherescue.german",
+            "bytes": 2992,
+            "sha256": "82e1bac44ce5d5a2d2aac8ec58a0192d6fd98714edbb2e1e0724f628dd2fa56b",
+            "encoding": "Windows-1252",
+            "sections": 7,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 4600\r\nmyTech = \"sunWalker;rainBattery;rainWalker;rainCannon;sunArcher;sunFence\"\r\n\r\n// Your beleaguered ally...\r\nai2Name = \"Gouverneur Cherok\"\r\nai2Tech = \"sunWalker;rainBattery;rainBlocker;rainBalloon\"\r\nai2StartMoney = 0\r\nai2GeyserAttachments = 2\r\nai2Collectors = 3\r\nai2Ability = \"!COLLECT_STORM_POWER\"\r\nai2TimeBetweenMoves = 3\r\nai2AllyList = 1\r\nai2Color = purple\r\n\r\n// Lower-left enemy\r\nai3Name = \"Prinz des Donners\"\r\nai3Tech = \"sunWalker;thunderBattery;thunderCannon;thunderBlocker;sunBlocker\"\r\nai3StartMoney = 2000\r\nai3GeyserAttachments = 2\r\nai3Collectors = 3\r\nai3TimeBetwee"
+          },
+          {
+            "path": "\\d\\tutorial1.german",
+            "bytes": 8812,
+            "sha256": "2ea8649370ae01a8d47987f1a769ed265708b2dd311302a2af6e71b9d9d58662",
+            "encoding": "Windows-1252",
+            "sections": 14,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"BridgeTheGap\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 1\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex\"\r\n\r\nmyStartMoney = 0\r\nmyTech = \"\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Kunst des Brückenbaus\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>NetStorm!</h2>\r\n<i>\"Wer nach Frieden strebt, muß zum Krieg rüsten.\" -Verfasser unbekannt</i>\r\n<p>\r\nDie Zielsetzung in NetStorm ist denkbar einfach: Nehmen Sie die feindlichen Priester gefangen, und opfern Sie sie den Furien, um als Gegenleistung Wissen und Macht zu erlangen.\r\n<p>\r\nEbenso leicht verständlich ist die NetStorm-Spielsteuerung:"
+          },
+          {
+            "path": "\\d\\tutorial2.german",
+            "bytes": 11989,
+            "sha256": "3b0c8b744de4ed50fd99e25a9d39f1b4b53fa9f423da93755437bccc64a870a8",
+            "encoding": "Windows-1252",
+            "sections": 20,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SecretWorkshop\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 2\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunArcher\"\r\n\r\nmyStartMoney = 10000\r\nmyTech = \"sunArcher\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Geheimnisvolle Produktionsstätten\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Gebäude, Teil 1</h2>\r\n<i>\"Die Priester faseln bloß irgendein wirres Zeug, und schon entsteht ein riesiges Gebäude. Kein Wunder, daß die Leute Angst vor ihnen haben.\"  --Nikro Huvaks, Arbeitsloser Nimbischer Zimmermann \r\n</i>\r\n<p>\r\nIhr Priester besitzt die Fähigkeit, mit Hilfe von Sturmkraft besondere Ge"
+          },
+          {
+            "path": "\\d\\tutorial3.german",
+            "bytes": 10471,
+            "sha256": "94334493653283deee1387b65ae987697483369abf09fe6d68cc26c0ac13d07f",
+            "encoding": "Windows-1252",
+            "sections": 15,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"CaptureThePriest\"\r\ndenySalvage = 1\r\ndenyAscend = 1\r\ntutorialNumber = 3\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunArcher;sunWalker;sunFactory;windBattery;sunCannon;altar\"\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunArcher;sunWalker\"\r\nmyProd = \"sunArcher\"\r\n\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Gefangennahme eines Priesters\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Gefangennahme eines Priesters</h2>\r\n<i>\"Es gibt kein schöneres Gefühl als das, was sich einstellt, nachdem man es dem Gegner so richtig gezeigt hat.\" --Gen. Ebens Rilfenstor</i>\r\n<p>\r\nNachdem Sie nun wissen, wie Sie Produktion"
+          },
+          {
+            "path": "\\d\\tutorial4.german",
+            "bytes": 11108,
+            "sha256": "bda80e4018f2fcadf0d070a9364af656737919b11dd278ea51e0fe5e80c84812",
+            "encoding": "Windows-1252",
+            "sections": 16,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"TacticalCombat\"\r\ndenyAscend = 1\r\ntutorialNumber = 4\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;sunCannon;windBattery;sunBlocker\"\r\n\r\nmyStartMoney = 2000\r\nmyTech = \"sunArcher;sunWalker;windBattery\"\r\naiOff = 1\r\naiNoTemple = 1\r\n\r\ntitle = \"Taktische Kriegsführung\"\r\n\r\n[A.]\r\n<h2>Fortgeschrittene Kampfkunst, Teil 1</h2>\r\n<i>\"Wer blindlings angreift, gerät in Schwierigkeiten. Nur taktisch wohlüberlegtes Vorgehen führt zum Sieg.\" --General Dalik Marridelt</i>\r\n<p>\r\nWie üblich ist das Hauptziel dieser Übungsmission einmal mehr die Gefangennahme des "
+          },
+          {
+            "path": "\\d\\tutorial5.german",
+            "bytes": 12404,
+            "sha256": "f1abcfb6bd3aa5fc37168143bb9cdf84a2f9e2c8389c82060d2d3cea64cf8874",
+            "encoding": "Windows-1252",
+            "sections": 16,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"SubtleDefense\"\r\ndenyAscend = 1\r\ntutorialNumber = 5\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;windBattery;sunBlocker;sunCannon;dais\"\r\n\r\nmyStartMoney = 4000\r\nmyTech = \"sunArcher;sunWalker;sunCannon;sunBlocker;windBattery\"\r\n\r\naiOff = 1\r\n\r\ntitle = \"Subtile Verteidigung\"\r\n\r\n[Options]\r\n\r\n[A.]\r\n<h2>Verteidigung, Teil 1</h2>\r\n<i>\"Eine effektive Strategie basiert nicht ausschließlich auf der Anzahl der Waffen.\" -- Tzu, Sonnenkrieger</i>\r\n<p>\r\nDiesmal müssen Sie sich mit der Ihren Einheiten deutlich überlegenen Feuerkraft Ihres Gegners auseinander"
+          },
+          {
+            "path": "\\d\\tutorial6.german",
+            "bytes": 9286,
+            "sha256": "1d49c1df75f60ede47ef0000de137e99377982683ce2e442fbe385c256ff2bc5",
+            "encoding": "Windows-1252",
+            "sections": 11,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\naid=1\r\n\r\nloadFort = \"RawPower\"\r\ndenyAscend = 1\r\ntutorialNumber = 6\r\nmoreGeysers = 0\r\n\r\ntechAllowed = \"deny;all;allow;windVortex;windFactory;windBalloon;windWalker;windBattery;windArcher\"\r\n\r\nmyStartMoney = 7500\r\nmyTech = \"windBattery;windBalloon\"\r\n\r\naiOff = 1\r\n\r\ntitle = \"Rohe Gewalt\"\r\n\r\n[A.]\r\n<h2>Konforme Einheiten</h2>\r\n<i>\"Welche Sünden haben wir begangen, daß wir solche Gewalt erfahren?\"\r\n--Captain Villus Spakesmere über einen blutigen Sieg</i>\r\n<p>\r\nIn dieser letzten Übungsmission haben Sie es mit einer neuen Kategorie von Verteidigungseinheiten zu tun. Glücklicherweise stehen Ihnen aber auch leistungsfä"
+          },
+          {
+            "path": "\\d\\vicious.german",
+            "bytes": 2138,
+            "sha256": "f6f2fb0468bbfe1355b76d2b9a06c2923da41da52b547ba0ed27893e75e6e105",
+            "encoding": "Windows-1252",
+            "sections": 6,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Tutorial\"\r\n\r\nmissionNumber = 1\r\n\r\nmyStartMoney = 7000\r\nmyTech = \"sunWalker;thunderBattery;rainBattery;rainFence;sunFence;sunCannon;thunderFence;thunderBlocker;thunderArcher\"\r\n\r\naiName = \"Fürst der Furien\"\r\naiTech = \"rainWalker;rainBattery;windBattery;thunderBattery;sunArcher;sunCannon;windArcher;rainCannon;thunderCannon\"\r\naiStartMoney = 10000\r\naiGeyserAttachments = 4\r\naiCollectors = 4\r\naiTimeBetweenMoves = 2\r\n\r\ntitle = \"Teufelskreis\"\r\n\r\n[A.]\r\n<h2>Teufelskreis</h2>\r\n<i>\"Und die Klageschreie der Inseln verklangen ungehört im dunklen Himmel.\"<br>\r\n--Die Schrift von Nimbus</i>\r\n<p>\r\nIhr Gegner hat ein gräßliches Gebilde e"
+          },
+          {
+            "path": "\\d\\warcollege.german",
+            "bytes": 88,
+            "sha256": "da569eaf6528b5c216f7483ebec3961e017b1b38f497eb51b928befeac54fa8c",
+            "encoding": "Windows-1252",
+            "sections": 1,
+            "keys": 0,
+            "sample": "[Header]\r\nmissionType = \"Talker\"\r\ncancelCmd = \"DoNothing,0\"\r\nsectionName = \"INTRO\"\r\n\r\n\r\n"
+          },
+          {
+            "path": "\\d\\xlat.german",
+            "bytes": 58589,
+            "sha256": "18a6e93b1912055788aa44b81ab702b74381c0a7862a6e9d185659fccf06905a",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 871,
+            "sample": "oCompXlat.pl output: file e:\\ns\\d\\xlat.german.new compared to file e:\\ns\\d\\xlat.german.ref\r\n\r\n+++++++++++ NEW TRANSLATIONS +++++++++++++\r\n//Both of these are the title to a box asking the user to type in a name for\r\n//the fort they are renaming or saving, respectively.\r\n\r\n***\r\nEVERYONE\r\n---\r\nALLE\r\n===\r\n\r\n***\r\nALLIES\r\n---\r\nALLIERTE\r\n===\r\n\r\n***\r\nBATTLE\r\n---\r\nKAMPF\r\n===\r\n\r\n***\r\nSave Fortress As?\r\n---\r\nFestung speichern unter?\r\n===\r\n\r\n***\r\nNew Save-Game Name?\r\n---\r\nNeuer Spielstand?        \r\n===\r\n\r\n***\r\n%s (~rCORRUPT~.)\r\n---\r\n%s (~rKORRUPT~.)\r\n===\r\n\r\n***\r\nInstalling DirectX\r\n---\r\nDirectX wird installiert\r\n===\r\n\r\n// %s is replaced with the folder "
+          }
+        ],
+        "french": [
+          {
+            "path": "\\d\\config.french",
+            "bytes": 1398,
+            "sha256": "5b6085df9c15d072b2617996cb2f792823ac7a708456764b98a386c29fe8f0d1",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "// Names for things\r\n//---------------------------------------------------------------------\r\na factory = \"fr:a Workshop\"\r\nfactory = \"fr:Workshop\"\r\nfactories = \"fr:Workshops\"\r\nvortex = \"fr:Temple\"\r\nvortices = \"fr:Temples\"\r\nstormpower = \"fr:Storm Power\"\r\nfocus = \"fr:Focus\"\r\nfocuses = \"fr:Focuses\"\r\na focus = \"fr:a Focus\"\r\ntechnology = \"fr:Knowledge\"\r\ntechnologies = \"fr:Knowledge\"\r\nbomb = \"fr:Bomb\"\r\nbombs = \"fr:Bombs\"\r\na bomb = \"fr:a Bomb\"\r\nhelpWord = \"fr:About\"\r\npriest = \"fr:High Priest\"\r\n\r\n// User Interface\r\n//--------------------------------------------------------------------\r\nOkButton = \"$Button=fr:OK,DoNothing,0\"\r\nWindowName = \"{progname} "
+          },
+          {
+            "path": "\\d\\xlat.french",
+            "bytes": 38991,
+            "sha256": "d263b0072b1625bc5afafc879734082d07f56619c35d7ddfbc37822b0c83cd6b",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 746,
+            "sample": "CompXlat.pl output: file e:\\ns\\d\\xlat.french.new compared to file e:\\ns\\d\\xlat.french.ref\r\n\r\n+++++++++++ NEW TRANSLATIONS +++++++++++++\r\n***\r\nLoading\r\n---\r\nles\r\n===\r\n\r\n***\r\nPlease Wait\r\n---\r\nsépare les\r\n===\r\n\r\n***\r\nYou may not run more than one copy of NetStorm simultaneously.\r\n---\r\npour présider au jour et à la nuit et pour séparer.\r\n===\r\n\r\n***\r\nError.\r\n---\r\nla.\r\n===\r\n\r\n***\r\nUnrecoverable Exception!\r\n---\r\nsépare les!\r\n===\r\n\r\n***\r\nNetStorm will now shutdown.\r\n---\r\nmultipliez et remplissez les.\r\n===\r\n\r\n***\r\nUnrecoverable Exception!\r\n---\r\nDieu appela!\r\n===\r\n\r\n***\r\nCost: ~i%d~[IfortGump.3]~.\r\n\r\n---\r\nAinsi: ~i%d~il.y~.\r\n\r\n===\r\n\r\n***\r\nSalvage for "
+          }
+        ],
+        "spanish": [
+          {
+            "path": "\\d\\config.spanish",
+            "bytes": 1398,
+            "sha256": "dc58523129740aa72802a0c1dd4c2b3433892edee5f3bb03101575cc433f4aaf",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 0,
+            "sample": "// Names for things\r\n//---------------------------------------------------------------------\r\na factory = \"sp:a Workshop\"\r\nfactory = \"sp:Workshop\"\r\nfactories = \"sp:Workshops\"\r\nvortex = \"sp:Temple\"\r\nvortices = \"sp:Temples\"\r\nstormpower = \"sp:Storm Power\"\r\nfocus = \"sp:Focus\"\r\nfocuses = \"sp:Focuses\"\r\na focus = \"sp:a Focus\"\r\ntechnology = \"sp:Knowledge\"\r\ntechnologies = \"sp:Knowledge\"\r\nbomb = \"sp:Bomb\"\r\nbombs = \"sp:Bombs\"\r\na bomb = \"sp:a Bomb\"\r\nhelpWord = \"sp:About\"\r\npriest = \"sp:High Priest\"\r\n\r\n// User Interface\r\n//--------------------------------------------------------------------\r\nOkButton = \"$Button=sp:OK,DoNothing,0\"\r\nWindowName = \"{progname} "
+          },
+          {
+            "path": "\\d\\xlat.spanish",
+            "bytes": 38944,
+            "sha256": "55f4e43a278aeb1a6e63afcdbff55f5e014815f3d8e4d5f2bdd4fe846436480d",
+            "encoding": "Windows-1252",
+            "sections": 0,
+            "keys": 746,
+            "sample": "CompXlat.pl output: file e:\\ns\\d\\xlat.spanish.new compared to file e:\\ns\\d\\xlat.spanish.ref\r\n\r\n+++++++++++ NEW TRANSLATIONS +++++++++++++\r\n***\r\nLoading\r\n---\r\nlos\r\n===\r\n\r\n***\r\nPlease Wait\r\n---\r\nque separe\r\n===\r\n\r\n***\r\nYou may not run more than one copy of NetStorm simultaneously.\r\n---\r\npara dominar en el Día y en la noche y para.\r\n===\r\n\r\n***\r\nError.\r\n---\r\nsobre.\r\n===\r\n\r\n***\r\nUnrecoverable Exception!\r\n---\r\nque separe!\r\n===\r\n\r\n***\r\nNetStorm will now shutdown.\r\n---\r\ny multiplicaos Llenad las.\r\n===\r\n\r\n***\r\nUnrecoverable Exception!\r\n---\r\nLlamó Dios!\r\n===\r\n\r\n***\r\nCost: ~i%d~[IfortGump.3]~.\r\n\r\n---\r\ndel: ~i%d~cuarto.Día~.\r\n\r\n===\r\n\r\n***\r\nSalvage for %d"
+          }
+        ]
+      }
+    }
+  ],
+  "peResources": [
+    {
+      "path": "originalCD/3DCARD.DLL",
+      "languageIds": [],
+      "strings": []
+    },
+    {
+      "path": "originalCD/DSETUP.DLL",
+      "languageIds": [],
+      "strings": []
+    },
+    {
+      "path": "originalCD/DSETUP6E.DLL",
+      "format": "'Invalid NT Headers signature. Probably a NE file'",
+      "strings": [
+        "LÍ!This program requires Microsoft Windows.",
+        "THK3216_THUNKDATA16",
+        "DLLENTRYPOINT",
+        "___EXPORTEDSTUB",
+        "DSETUPINSTALLDEVICEDRIVER",
+        "dsetup16:Direct Setup Helper",
+        ",+t$,7t>þÈtF,",
+        "À3À¹ÿÿò®÷ÑÄ~",
+        "[@$þ+ÄsL÷Ø69",
+        "ü««GG3À««««_",
+        "Fð^_ÉË3À^_ÉËÈ",
+        "èºýë*ÿv$Wfÿ¶Úþ",
+        "dsetup6e.dll",
+        "thk3216_ThunkData32",
+        "[DriverSelect]",
+        "DirectXHardwareDescriptionQuery",
+        "CompatibleIDs",
+        "System\\CurrentControlSet\\Services\\Class\\",
+        "\\Drivers\\Wave",
+        "CtlGetLddPath",
+        "CtlSetLddPath",
+        "DiGetClassDevs",
+        "DiBuildCompatDrvList",
+        "DiCallClassInstaller",
+        "DriverDescMatchRequired",
+        "- stack overflow",
+        "- integer divide by 0",
+        "- not enough space for environment",
+        "- unexpected heap error",
+        "run-time error ",
+        "- floating-point support not loaded",
+        "ÁSetup has detected display drivers that have not been tested with DirectX.  To get the best game performance, Setup can replace your existing drivers.",
+        "Do you want Setup to replace the drivers?6Replace existing display drivers with DirectX drivers?¿Setup has detected audio drivers that have not been tested with DirectX.  To get the best game performance, Setup can replace your existing drivers.",
+        "Do you want Setup to replace the drivers?4Replace existing audio drivers with DirectX drivers?¹Setup has detected drivers that have not been tested with DirectX.  To get the best game performance, Setup can replace your existing drivers.",
+        "Do you want Setup to replace the drivers?.Replace existing drivers with DirectX drivers?",
+        "VS_VERSION_INFO",
+        "StringFileInfo",
+        "Microsoft Corporation",
+        "FileDescription",
+        "Direct driver setup Thunk Helper",
+        "InternalName",
+        "dsetup16.dll",
+        "LegalCopyright",
+        "Copyright © Microsoft Corp. 1994-1995",
+        "OriginalFilename",
+        "dsetup16.dll",
+        "Microsoft® DirectX for Windows®  95",
+        "ProductVersion"
+      ],
+      "scope": "NE/비PE 원시 문자열, PE 언어 리소스 없음"
+    },
+    {
+      "path": "originalCD/DSETUP6J.DLL",
+      "format": "'Invalid NT Headers signature. Probably a NE file'",
+      "strings": [
+        "LÍ!This program requires Microsoft Windows.",
+        "THK3216_THUNKDATA16",
+        "DLLENTRYPOINT",
+        "___EXPORTEDSTUB",
+        "DSETUPINSTALLDEVICEDRIVER",
+        "dsetup16:Direct Setup Helper",
+        ",+t$,7t>þÈtF,",
+        "À3À¹ÿÿò®÷ÑÄ~",
+        "[@$þ+ÄsL÷Ø69",
+        "ü««GG3À««««_",
+        "Fð^_ÉË3À^_ÉËÈ",
+        "èºýë*ÿv$Wfÿ¶Úþ",
+        "dsetup6j.dll",
+        "thk3216_ThunkData32",
+        "[DriverSelect]",
+        "DirectXHardwareDescriptionQuery",
+        "CompatibleIDs",
+        "System\\CurrentControlSet\\Services\\Class\\",
+        "\\Drivers\\Wave",
+        "CtlGetLddPath",
+        "CtlSetLddPath",
+        "DiGetClassDevs",
+        "DiBuildCompatDrvList",
+        "DiCallClassInstaller",
+        "DriverDescMatchRequired",
+        "- stack overflow",
+        "- integer divide by 0",
+        "- not enough space for environment",
+        "- unexpected heap error",
+        "run-time error ",
+        "- floating-point support not loaded",
+        "¢ÃÞ¨½ÌßÚ² ÄÞ×²ÊÞ",
+        "ÌÃÞ¨½ÌßÚ² ÄÞ×²ÊÞ",
+        "ð DirectX ÄÞ×²ÊÞ",
+        "¢µ°ÃÞ¨µ ÄÞ×²ÊÞ",
+        "Ìµ°ÃÞ¨µ ÄÞ×²ÊÞ",
+        "ð DirectX ÄÞ×²ÊÞ",
+        "ð DirectX ÄÞ×²ÊÞ",
+        "VS_VERSION_INFO",
+        "StringFileInfo",
+        "Microsoft Corporation",
+        "FileDescription",
+        "Direct driver setup Thunk Helper",
+        "InternalName",
+        "dsetup16.dll",
+        "LegalCopyright",
+        "Copyright (C) Microsoft Corp. 1994-1995",
+        "OriginalFilename",
+        "dsetup16.dll",
+        "Microsoft(R) DirectX for Windows(R)  95",
+        "ProductVersion"
+      ],
+      "scope": "NE/비PE 원시 문자열, PE 언어 리소스 없음"
+    },
+    {
+      "path": "originalCD/DSETUPE.DLL",
+      "languageIds": [
+        1033
+      ],
+      "strings": [
+        "DirectX Setup,DirectX currently does not work on WindowsNT/DirectX requires the final version of Windows95",
+        "DirectX requires Windows95",
+        "Can't open DIRECTX.INF",
+        "%d-%02d-%02d"
+      ]
+    },
+    {
+      "path": "originalCD/DSETUPJ.DLL",
+      "languageIds": [
+        1041
+      ],
+      "strings": [
+        "DirectX ｾｯﾄｱｯﾌﾟ&DirectX は、現在の時点では Windows NT 上で動作しません。 DirectX には、Windows 95 の製品版が必要です。",
+        "DirectX には、Windows95 が必要です。",
+        "DIRECTX.INF を開けません。",
+        "%d-%02d-%02d"
+      ]
+    },
+    {
+      "path": "originalCD/GETINFO.DLL",
+      "languageIds": [],
+      "strings": []
+    },
+    {
+      "path": "originalCD/HELP/HELP.EXE",
+      "languageIds": [
+        1033
+      ],
+      "strings": []
+    },
+    {
+      "path": "originalCD/NETRUN.EXE",
+      "languageIds": [
+        1033
+      ],
+      "strings": []
+    },
+    {
+      "path": "originalCD/NETSTORM.EXE",
+      "languageIds": [
+        1033
+      ],
+      "strings": []
+    },
+    {
+      "path": "originalCD/NSENGLISHRES.DLL",
+      "languageIds": [
+        1033
+      ],
+      "strings": [
+        "NetStorm",
+        "Uninstall completed.",
+        "Unable to find registry key.!Failed to load the logo resource.",
+        "An unspecified error occured.'Failed to load the splash screen bitmap",
+        "Installation directoryLWelcome to NetStorm.",
+        "This wizard will guide you through the install process.¾Diagnostics will deterime if your computer and Internet connection are capable of playing the game.  If there are any problems, you will be given an explanation after the tests are complete.",
+        "You appear to already have NetStorm installed.",
+        "Clicking Next below will allow you to reinstall NetStorm.",
+        "If you do not want to reinstall, click quit.",
+        "NetStorm removal completed",
+        "NetStorm removal was cancelled",
+        "NetStorm Uninstall0NSUTIL diagnose|uninstall",
+        "(called as \\\"%s %s\\\")",
+        "Usage:",
+        "NetStorm Install Error&An error with no description occurred.SAre you sure that that you want to remove the folder %s",
+        "and all of its sub-folders?Setup could not retrieve the operating system and therefore cannot determine if NetStorm will run on your computer.",
+        "Do you want to install anyway?",
+        "NetStorm Install WarningNetStorm has not been tested under Windows NT 4.0",
+        "Therefore it might not run correctly on your computer.",
+        "Do you want to install anyway?¤NetStorm cannot run under Windows NT 3.x or under Win32s.",
+        "Please contact Activision for more information about operating systems which are compatible with NetStorm.¾NetStorm is not compatible with Chinese, Japanese, or Korean versions of Windows.",
+        "Please contact Activision for more information about local versions which may work on your operating system.",
+        "Verify Delete"
+      ]
+    },
+    {
+      "path": "originalCD/NSGERMANRES.DLL",
+      "languageIds": [
+        1033
+      ],
+      "strings": [
+        "NetStorm",
+        "Deinstallation abgeschlossen.$Registrierungsnummer nicht gefunden.!Logo konnte nicht geladen werden./Es ist ein unspezifizierter Fehler aufgetreten.)Splash-Grafik konnte nicht geladen werden",
+        "InstallationsverzeichnisSWillkommen bei NetStorm.",
+        "Dieser Assistent führt Sie durch den Installationsvorgang.āMit Hilfe der Diagnosefunktion wird festgestellt, ob die Konfiguration Ihres Rechners und Ihre Internet-Anbindung für dieses Spiel geeignet sind. Sollten hierbei Probleme auftreten, erhalten Sie nach Abschluß aller Diagnoseläufe entsprechende Informationen.",
+        "ØNetStorm ist möglicherweise bereits auf Ihrem System installiert.",
+        "Klicken Sie auf die Schaltfläche \"Weiter\", um NetStorm neu zu installieren.",
+        "Wenn Sie keine Neuinstallation durchführen wollen, klicken Sie auf \"Ende\".(NetStorm wurde von Ihrem System entfernt-Die NetStorm-Deinstallation wurde abgebrochen",
+        "NetStorm Deinstallation:NSUTIL Diagnose|Deinstallation",
+        "(aufgerufen mit \\\"%s %s\\\")",
+        "Verwendung:",
+        "NetStorm-Installationsfehler*Es ist ein unbekannter Fehler aufgetreten.MWollen Sie wirklich das Verzeichnis %s",
+        "samt aller Unterverzeichnisse löschen?âDas Setup-Programm konnte das verwendete Betriebssystem nicht identifizieren und somit nicht feststellen, ob die Lauffähigkeit von NetStorm auf Ihrem Rechner gewährleistet ist.",
+        "Wollen Sie die Installation trotzdem durchführen?",
+        "NetStorm InstallationshinweisÊNetStorm wurde nicht für den Betrieb unter Windows NT 4.0 getestet,",
+        "so daß eine Lauffähigkeit des Programms auf Ihrem Rechner möglicherweise nicht gewährleistet ist.",
+        "Wollen Sie es trotzdem installieren?ÀNetStorm ist nicht für den Betrieb unter Windows NT 3.x und Win32 geeignet.",
+        "Nähere Informationen hinsichtlich der von NetStorm unterstützten Betriebssysteme erhalten Sie direkt von Activision.äNetStorm ist nicht für den Betrieb unter chinesischen, japanischen und koreanischen Windows-Versionen geeignet.",
+        "Nähere Informationen hinsichtlich der von NetStorm unterstützten Betriebssysteme erhalten Sie direkt von Activision.",
+        "Löschung prüfen"
+      ]
+    },
+    {
+      "path": "originalCD/nsutil.exe",
+      "languageIds": [
+        1033
+      ],
+      "strings": []
+    },
+    {
+      "path": "originalCD/R.EXE",
+      "languageIds": [],
+      "strings": []
+    },
+    {
+      "path": "originalCD/SETUP.EXE",
+      "languageIds": [
+        1033
+      ],
+      "strings": []
+    },
+    {
+      "path": "originalCD/SMACKW32.DLL",
+      "languageIds": [],
+      "strings": []
+    },
+    {
+      "path": "originalCD/SPLASHAPP.EXE",
+      "languageIds": [
+        1033
+      ],
+      "strings": []
+    },
+    {
+      "path": "originalCD/SYSINV.DLL",
+      "languageIds": [
+        1033
+      ],
+      "strings": []
+    },
+    {
+      "path": "originalCD/TESTCONN.EXE",
+      "languageIds": [],
+      "strings": []
+    },
+    {
+      "path": "originalCD/VALIDATE.EXE",
+      "languageIds": [],
+      "strings": []
+    }
+  ],
+  "looseLanguageFiles": [
+    "originalCD/D/lang.english"
+  ],
+  "decisions": {
+    "german": "CD/10.78의 실제 독일어 번역을 우선 재사용. 현행 영어의 명령/초기값은 유지하고 표시 문구만 대응한다.",
+    "french": "CD/10.78 config/xlat는 성서 문장 조각의 시험 자료. Loading→les, Please Wait→sépare les 등 의미 불일치로 재사용 거부.",
+    "spanish": "CD/10.78 config/xlat는 성서 문장 조각의 시험 자료. Loading→los, Please Wait→que separe 등 의미 불일치로 재사용 거부.",
+    "korean": "두 원본 아카이브에 없음. 현행 공통 assets/lang/korean 유지.",
+    "japanese": "두 원본 아카이브에 없음. 현행 공통 assets/lang/japanese 유지."
+  }
+}
