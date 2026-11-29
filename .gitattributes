@@ -2522,6 +2522,9 @@ cpppj/third_party/acorn/acorn.mjs -text
 cpppj/third_party/acorn/LICENSE -text
 cpppj/assets/modding/v0/*.js -text
 cpppj/assets/modding/v0/licenses/** -text
+# 상류 라이선스/생성 번들의 원문 끝 공백과 빈 줄도 출처 해시 그대로 보존한다.
+cpppj/assets/modding/v0/licenses/** whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
+cpppj/assets/modding/v0/mod-math.js whitespace=cr-at-eol,-blank-at-eol,-blank-at-eof
 docs/webpj-e1380-evidence/** whitespace=cr-at-eol
 docs/webpj-e1380-evidence/native-instrumentation.patch whitespace=cr-at-eol,-blank-at-eol
 docs/webpj-e1380-evidence/next-hud-app.patch whitespace=cr-at-eol,-blank-at-eol
