@@ -1,0 +1,58 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=2
+moregeysers=0
+
+mystartmoney=3000
+mytech="windBattery;outpost"
+myallylist=""
+
+title="puente"
+
+ai2name="Stray"
+ai2tech=""
+ai2startmoney=0
+ai2geyserattachments=0
+ai2collectors=0
+ai2timebetweenmoves= 9
+ai2allylist=""
+ai2color=Red
+ai2bridgedrawrate= 1
+
+[Options]
+
+[A.]
+<h2>puente</h2>
+<i>~y"Si no te queda nada - ¡PUENTE!"<br>
+-Rompió a Nimbian</i>
+<p>~wTienes a otro sacerdote a tu alcance, sin embargo, justo cuando empiezas a pensar en un paseo informal a su isla para recogerlo, notas que ha configurado la isla para que se aleje, pasarán 2 minutos antes de que la isla se mueva, ¡tendrás que capturarlo rápidamente!
+<p>~B~E~rObjetivo:~.~w  Conéctate a la isla en la parte superior y haz que el patinador de vela recoja al sacerdote enemigo en 2 minutos.
+<p>~o~B~EConsejos: ~.~B~wNo tienes que esperar hasta que un taller/puesto de avanzada haya dejado de construirse hasta que tu sacerdote se vaya. Puedes construir un puesto de avanzada en este juego, si lo deseas, haz clic derecho en tu sacerdote y selecciona "Construir puesto de avanzada". Las teclas de acceso rápido para puentes son ~iq, w, s, a, z ~wy ~ix ~w cuando se utilizan las seis ranuras del puente. ¡Buena suerte!
+<p><!"sunFactory.*">          <!"outpost.*">
+<p>   "Taller del Sol" "Puesto avanzado"
+
+$Button=Tecnología disponible,ShowTechnology,55
+$Button=¡Hagamos esto!,DoNothing,0
+</?>
+
+[succeeded][ai2priestcaptured]
+<h2>¡Felicitaciones!</h2>
+<p>¡Eres una persona veloz! Esta habilidad no sólo se puede aplicar para ir de A a B rápidamente, sino también para ~ibloquear ~w¡El enemigo hace puentes, por lo que no pueden avanzar!
+<$Config,Done{mission.fileName}=1>
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+$Button=Siguiente,MissionBegin,bc3acid_bar76
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[@120]
+<h2>Mmm...</h2>
+<p>Parece que fuiste demasiado lento, observas cómo la isla enemiga comienza a alejarse....
+
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>$Button=Reiniciar,Tell,TryAgain
+<p>$Button=Dejar Misiones,MissionAbort,0
+
+[END]

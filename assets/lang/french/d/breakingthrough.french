@@ -1,0 +1,65 @@
+﻿[Header]
+missionType = "Tutorial"
+
+loadFort = "BreakingThrough"
+
+missionNumber = 1
+moreGeysers = 0
+
+myStartMoney = 0
+// Very important to start your money at 0 so that you can't stop the priest's capture.
+myTech = "sunWalker;rainBattery;rainCannon;rainBlocker;rainWalker;sunArcher;sunAviary;sunBlocker"
+
+aiName = "Prince of Wind"
+aiTech = "sunWalker;windBattery;windArcher;windAviary;windBlocker"
+aiStartMoney = 4000
+aiGeyserAttachments = 3
+aiCollectors = 4
+aiTimeBetweenMoves = 4
+aiAbility = "!SACRIFICE_ENEMY_PRIEST"
+
+title="Percer!"
+
+[Options]
+
+[A.]
+<h2>Percer!</h2>
+<i>"Posez la main de la guerre sur votre ennemi. Oignez son corps avec le sang de son corps." --Caspar Grellin, grand prêtre de Nimbus
+</i>
+<p>
+Votre Grand Prêtre est en grand danger. Il est sur le point d'être fait prisonnier par le Prince Noir du Vent !
+<p>
+Les espions disent que des cris d'agonie ont été entendus depuis le Temple du Vent, et beaucoup parlent d'expériences maléfiques réalisées par le Prince Noir dans le passé.
+
+$Button=Plus,Tell,A1.
+
+[A1.]
+<h2>Percer!</h2>
+<p>
+Montrez à vos partisans qu'aucun prêtre ne peut être blessé pendant que vous dirigez.
+<p>
+Brisez les défenses ennemies et sauvez votre prêtre captif, puis détruisez le prêtre ennemi pour vous venger !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Votre prêtre est rendu sain et sauf à votre peuple ! Et les légions du Prince Noir sont en lambeaux. Tel est le sort de ceux qui voudraient agresser les saints hommes de votre empire !
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,ToTheRescue
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+Le Prince Noir a sacrifié votre prêtre. Votre peuple s'intéresse à son saint homme bien-aimé et vient bientôt vous chercher en promettant de se venger de votre insouciance.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

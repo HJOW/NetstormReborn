@@ -1,0 +1,26 @@
+{
+  "german": {
+    "Options": "Optionen", "Campaign": "Kampagne", "Language": "Sprache",
+    "Easy": "Leicht", "Normal": "Normal", "Hard": "Schwer",
+    "Basic": "Standard", "Enhanced": "Verbessert", "Enhanced (Locked)": "Verbessert (gesperrt)",
+    "Skirmish": "Scharmützel", "Start": "Starten", "Cancel": "Abbrechen", "Back": "Zurück",
+    "Help": "Hilfe", "Credits": "Mitwirkende", "Difficulty": "Schwierigkeitsgrad",
+    "Sound": "Sound", "Music": "Musik", "Reset All": "Alles zurücksetzen"
+  },
+  "french": {
+    "Options": "Options", "Campaign": "Campagne", "Language": "Langue",
+    "Easy": "Facile", "Normal": "Normale", "Hard": "Difficile",
+    "Basic": "Standard", "Enhanced": "Amélioré", "Enhanced (Locked)": "Amélioré (verrouillé)",
+    "Skirmish": "Escarmouche", "Start": "Démarrer", "Cancel": "Annuler", "Back": "Retour",
+    "Help": "Aide", "Credits": "Crédits", "Difficulty": "Difficulté",
+    "Sound": "Son", "Music": "Musique", "Reset All": "Tout réinitialiser"
+  },
+  "spanish": {
+    "Options": "Opciones", "Campaign": "Campaña", "Language": "Idioma",
+    "Easy": "Fácil", "Normal": "Normal", "Hard": "Difícil",
+    "Basic": "Básico", "Enhanced": "Mejorado", "Enhanced (Locked)": "Mejorado (bloqueado)",
+    "Skirmish": "Escaramuza", "Start": "Iniciar", "Cancel": "Cancelar", "Back": "Volver",
+    "Help": "Ayuda", "Credits": "Créditos", "Difficulty": "Dificultad",
+    "Sound": "Sonido", "Music": "Música", "Reset All": "Restablecer todo"
+  }
+}

@@ -37,7 +37,8 @@ REQUIRED = [
     'Netstorm.exe', 'R.exe', 'NetstormSmacker.dll', 'Netstorm.bat', 'Netstorm-SavedMode.bat', 'README.txt', 'BUILD_INFO.txt',
     *('fonts/' + KOREAN_FONT[key] for key in ('regular', 'bold', 'license')), 'lang/korean/xlat.korean',
     'fonts/NotoSansJP-VariableFont_wght.ttf', 'fonts/NotoSansJP-License.txt', 'lang/japanese/xlat.japanese',
-    *('lang/' + language + '/d/' + stem + '.' + language for language in ('korean', 'japanese') for stem in OFFICIAL_BODY_STEMS),
+    *('lang/' + language + '/d/' + stem + '.' + language for language in ('korean', 'japanese', 'german', 'french', 'spanish') for stem in OFFICIAL_BODY_STEMS),
+    *('lang/' + language + '/' + name for language in ('german', 'french', 'spanish') for name in ('xlat.' + language, 'ui.json', 'provenance.json')),
     'game/netstorm.tarc', 'game/Netstorm.exe', 'game/d/setup.cfg',
     # 14차: Netstorm.exe에 정적으로 넣은 QuickJS-ng 엔진의 MIT 라이선스와 출처(2026-11-11 추가).
     'third-party/quickjs-ng/LICENSE', 'third-party/quickjs-ng/provenance.json',

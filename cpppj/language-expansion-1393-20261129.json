@@ -1,0 +1,135 @@
+{
+  "results": [
+    {
+      "language": "german",
+      "width": 1024,
+      "height": 768,
+      "exit": 0,
+      "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+    },
+    {
+      "language": "german",
+      "width": 1280,
+      "height": 720,
+      "exit": 0,
+      "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+    },
+    {
+      "language": "german",
+      "width": 1280,
+      "height": 800,
+      "exit": 0,
+      "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+    },
+    {
+      "language": "french",
+      "width": 1024,
+      "height": 768,
+      "exit": 0,
+      "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+    },
+    {
+      "language": "french",
+      "width": 1280,
+      "height": 720,
+      "exit": 0,
+      "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+    },
+    {
+      "language": "french",
+      "width": 1280,
+      "height": 800,
+      "exit": 0,
+      "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+    },
+    {
+      "language": "spanish",
+      "width": 1024,
+      "height": 768,
+      "exit": 0,
+      "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+    },
+    {
+      "language": "spanish",
+      "width": 1280,
+      "height": 720,
+      "exit": 0,
+      "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+    },
+    {
+      "language": "spanish",
+      "width": 1280,
+      "height": 800,
+      "exit": 0,
+      "sha256": "1791ab11fd08ce0067966a02d71c19fc84ae4cec7f7f1371f95009ad2af2c06f"
+    }
+  ],
+  "protectionUnchanged": true,
+  "unit": 1393,
+  "version": "11.01",
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "reDecompiled": false,
+  "firstTests": [
+    {
+      "name": "language_options",
+      "exit": 0,
+      "result": "16 test(s), 0 failed check(s)"
+    },
+    {
+      "name": "language_request",
+      "exit": 1,
+      "result": "12 test(s), 2 failed check(s)"
+    },
+    {
+      "name": "korean_text",
+      "exit": 1,
+      "result": "53 test(s), 2 failed check(s)"
+    },
+    {
+      "name": "product_ui",
+      "exit": 0,
+      "result": "25 test(s), 0 failed check(s)"
+    },
+    {
+      "name": "skirmish_setup",
+      "exit": 0,
+      "result": "10 test(s), 0 failed check(s)"
+    },
+    {
+      "name": "tutorial_objective",
+      "exit": 0,
+      "result": "22 test(s), 0 failed check(s)"
+    },
+    {
+      "name": "main_popup",
+      "exit": 0,
+      "result": "170 test(s), 0 failed check(s)"
+    },
+    {
+      "name": "menu_session",
+      "exit": 0,
+      "result": "256 test(s), 0 failed check(s)"
+    }
+  ],
+  "correctiveTests": [
+    {
+      "name": "language_options",
+      "exit": 0,
+      "result": "16 test(s), 0 failed check(s)"
+    },
+    {
+      "name": "language_request",
+      "exit": 0,
+      "result": "12 test(s), 0 failed check(s)"
+    },
+    {
+      "name": "korean_text",
+      "exit": 0,
+      "result": "53 test(s), 0 failed check(s)"
+    }
+  ],
+  "scope": "선택/저장/재실행·메뉴/도움말/추가UI. 자연 플레이/승리·물리 입력/OS·모국어 교정은 별도.",
+  "restarts": 3,
+  "protectedFiles": 2809
+}

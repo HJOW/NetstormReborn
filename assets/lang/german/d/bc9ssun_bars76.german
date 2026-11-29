@@ -1,0 +1,61 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=9
+moregeysers=1
+
+mystartmoney=10000
+mytech="sunFence;windBattery;sunArcher"
+myallylist=""
+
+title="Sonnenbarrikade"
+
+ai2name="Duke Offense"
+ai2tech="windBattery;rainBattery;thunderBattery;windArcher;sunArcher;sunCannon;thunderCannon;rainCannon;thunderBlocker"
+ai2startmoney=10000
+ai2GeysersAttachments=2
+ai2Collectors=5
+ai2TimeBetweenMoves=4
+
+[Options]
+
+[A.]
+<h2>Sonnenbarrikaden</h2>
+<i>~y„Bevor Sie eine gute Offensive starten, stellen Sie sicher, dass Sie über eine gute Verteidigung verfügen.“<br>
+Sicheres Nimbian</i>
+<p>~wDu hast ihn! Sie haben Ihre Brücken um einen immbolisierten Priester herum umkreist, und diese Brücken können nicht zerstört werden. Allerdings haben Sie jetzt ein Problem: In der Eile haben Sie nicht alle Ihre Waffen sehr gut organisiert. Sie haben kaum etwas, wenn Sie die Brücke nur lange genug verteidigen könnten, damit ein Golem den Priester aufheben könnte.......
+<p>~B~E~rZiel:~.~B~w  Opfere den feindlichen Priester
+
+$Button=Technologie verfügbar,ShowTechnology,55
+$Button=Lasst uns das machen!,DoNothing,0
+</?>
+
+[ai2priestcaptured]
+<h2>Habe ihn!</h2>
+Manchmal reicht eine große Auswahl an Technik nicht gegen den cleveren Einsatz einfacherer Geräte aus.
+<p>Es ist nicht nötig, die Insel von Duke Offense zu zerstören (es sei denn, Sie haben das Gefühl, dass Sie sich durchsetzen müssen), und opfern Sie nach Belieben!
+
+[ai2templedead]
+<h2>!Tempel runter!</h2>
+<p>~wDie Welt von Nimbus erbebt zu Ihren Füßen. Die Art und Weise, wie Sie den Tempel mit stark eingeschränkter Technologie zerstört haben, wird Sie in Legenden verwandeln!
+
+[succeeded][badteamdead]
+<h2>Erfolg</h2>
+<p>~wSie haben das scheinbar Unmögliche geschafft, Sie haben sich dabei eine sehr nützliche Fähigkeit angeeignet!
+<$Config,Done{mission.fileName}=1>
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[Failed]
+<h2>Misserfolg</h2>
+<p>Ich schätze, der Feind war zu groß...
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[END]

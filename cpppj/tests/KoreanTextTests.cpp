@@ -244,7 +244,8 @@ TEST_CASE(KoreanFallback_MissingKoreanFilesUseTheEnglishFile) {
     CHECK(text(files.TryRead("d\\A.KOREAN")) == "EN-A"); // 대소문자/구분자 무시다.
     CHECK(text(files.TryRead("d/b.korean")) == "KO-B"); // 한국어가 있으면 그 파일이 우선이다.
     CHECK(text(files.TryRead("d/c.korean")) == "<없음>"); // 영어도 없으면 여전히 없다.
-    CHECK(text(files.TryRead("d/a.german")) == "<없음>"); // 다른 확장자는 대체하지 않는다.
+    CHECK(text(files.TryRead("d/a.german")) == "EN-A"); // 새 지원 언어도 같은 누락 파일 영어 대체를 사용한다.
+    CHECK(text(files.TryRead("d/a.portuguese")) == "<없음>"); // 지원하지 않는 언어는 대체하지 않는다.
     CHECK(files.Probe("d/a.korean") != 0 && files.Probe("d/c.korean") == 0);
     const auto lower = [](std::vector<std::string> names) { for (auto& name : names) std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); }); return names; };
     const auto korean = lower(files.MatchFinder("d/b*.korean"));

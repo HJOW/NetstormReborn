@@ -1,0 +1,57 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 10000
+myTech = "sunWalker;thunderBattery;sunFence;sunArcher;sunCannon;sunBlocker;thunderBlocker;bulf"
+
+aiName = "Chamberlain of Rain"
+aiTech = "sunCannon;rainBattery;thunderBattery;rainCannon;rainBlocker;rainBalloon;rainWalker;thunderCannon"
+aiStartMoney = 0
+aiGeyserAttachments = 2
+aiCollectors = 4
+aiTimeBetweenMoves = 2
+
+title = "Le nœud coulant"
+
+[Options]
+
+[A.]
+<h2>Le nœud coulant</h2>
+<i>"Si vous n'êtes pas impitoyable et rusé, vous devez être dix fois plus courageux et dix fois plus audacieux. Mais même cela ne suffit souvent pas." --Trom Inskineld, stratège nimbien</i>
+<p>
+Des sentinelles ont été postées hier soir, comme d'habitude. Leur soulagement les trouva tués dans leur sommeil, une île ennemie à tribord et notre île entourée d'un pont ennemi !
+<p>
+Au fur et à mesure que le soleil se lève, les Storm Geysers arriveront et leur attaque commencera. Nous <i>doit</i> franchissez leurs lignes!
+
+$Button=Plus,Tell,A1.
+
+[A1.]
+<h2>Le nœud coulant</h2>
+<p>
+Lorsque nous aurons brisé leur piège, nous devrons capturer leur prêtre et verser son sang sur notre autel. C'est seulement alors que les Princes des Ténèbres sauront que même la furtivité ne sert à rien contre nous !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Vos sentinelles tombées au combat sont vengées ! Vous avez pénétré le pont et submergé votre ennemi hautain. Même ses tactiques de surprise n’étaient pas à la hauteur de vos compétences supérieures en matière de dévastation !
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,RainVsRain
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+Vos sentinelles, tuées dans leur sommeil, ont eu la tâche facile. Le reste de vos forces a été cruellement massacré, submergé de toutes parts. Leurs cris résonnent dans votre tête alors que votre île subit son humiliation finale.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

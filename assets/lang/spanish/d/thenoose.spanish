@@ -1,0 +1,57 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 10000
+myTech = "sunWalker;thunderBattery;sunFence;sunArcher;sunCannon;sunBlocker;thunderBlocker;bulf"
+
+aiName = "Chamberlain of Rain"
+aiTech = "sunCannon;rainBattery;thunderBattery;rainCannon;rainBlocker;rainBalloon;rainWalker;thunderCannon"
+aiStartMoney = 0
+aiGeyserAttachments = 2
+aiCollectors = 4
+aiTimeBetweenMoves = 2
+
+title = "La soga"
+
+[Options]
+
+[A.]
+<h2>La soga</h2>
+<i>"Si no eres despiadado y astuto, debes ser diez veces más valiente y diez veces más audaz. Pero incluso eso a menudo no es suficiente". --Trom Inskineld, estratega nimbiano</i>
+<p>
+Anoche se apostaron centinelas como de costumbre. ¡Su alivio los encontró muertos mientras dormían, una isla enemiga a estribor y nuestra isla rodeada por un puente enemigo!
+<p>
+Cuando salga el sol, llegarán los Storm Geysers y comenzará su ataque. nosotros <i>debe</i> ¡Rompe sus líneas!
+
+$Button=Más,Tell,A1.
+
+[A1.]
+<h2>La soga</h2>
+<p>
+Cuando hayamos destrozado su trampa debemos capturar a su Sacerdote y derramar su sangre sobre nuestro Altar. ¡Solo entonces los Príncipes Oscuros sabrán que ni siquiera el sigilo sirve de nada contra nosotros!
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡Tus centinelas caídos están vengados! Has traspasado el puente y has abrumado a tu altivo enemigo. ¡Incluso sus tácticas sorpresa no fueron rival para tus superiores habilidades de devastación!
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,RainVsRain
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+Tus centinelas, asesinados mientras dormían, lo tuvieron fácil. El resto de vuestras fuerzas han sido cruelmente masacrados, abrumados por todos lados. Sus gritos resuenan en tu cabeza mientras tu isla sufre su humillación final.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

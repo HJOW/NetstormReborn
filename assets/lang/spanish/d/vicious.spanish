@@ -1,0 +1,58 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 7000
+myTech = "sunWalker;thunderBattery;rainBattery;rainFence;sunFence;sunCannon;thunderFence;thunderBlocker;thunderArcher"
+
+aiName = "Duke of the Furies"
+aiTech = "rainWalker;rainBattery;windBattery;thunderBattery;sunArcher;sunCannon;windArcher;rainCannon;thunderCannon"
+aiStartMoney = 10000
+aiGeyserAttachments = 4
+aiCollectors = 4
+aiTimeBetweenMoves = 2
+
+title = "¡Vicioso!"
+
+[A.]
+<h2>¡Vicioso!</h2>
+<i>"Y las islas aullaron sus daños, hasta el cielo oscuro y sordo".<br>
+--Libro de Nimbus</i>
+<p>
+El enemigo ha creado una terrible abominación a la que llama "Isla de las Tormentas". El viento, la lluvia y el trueno se han combinado allí para crear una fuerza imparable.
+<p>
+Esta fortaleza personifica todo lo que es cruel y dañino en cada alineación y que viene hacia ti.
+
+$Button=Más,Tell,A1.
+
+[A1.]
+<h2>¡Vicioso!</h2>
+<p>
+El ataque está dirigido al sitio previsto para nuestra nueva instalación de desarrollo de armas. Cuando construyas allí, la instalación estará ligeramente armada, por lo que deberás utilizar armamento prototipo para defenderte del atacante y destruir a su sacerdote.
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡Milagrosamente, has superado la Isla de las Tormentas! Ahora estás preparado para reinar en Nimbus. ¿Podrás ahora conquistar a los Señores Oscuros de una vez por todas?
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,EnemyTerritory
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+La Isla de las Tormentas ha devastado tus fuerzas y las ha dejado hechas jirones.
+<p>
+¡Han robado nuestros nuevos planes de armas y los pondrán en nuestra contra para destruir nuestro imperio!
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

@@ -129,9 +129,13 @@ std::optional<std::string> KoreanLeaf(std::string_view input,bool wildcard) {
     auto text=std::string(input.substr(0,input.find('\0')));std::replace(text.begin(),text.end(),'\\','/');text=o::AsciiLower(text);
     if (text.empty() || text.starts_with("//") || text.find(':')!=text.npos) return {};
     if (text.front()=='/') text.erase(0,1);if (!text.starts_with("d/")) return {};text.erase(0,2);
-    if (text.empty() || text.find('/')!=text.npos || text=="." || text==".." || (!text.ends_with(".korean") && !text.ends_with(".japanese"))) return {};
+    if (text.empty() || text.find('/')!=text.npos || text=="." || text=="..") return {};
+    const auto dot=text.find_last_of('.'); // 공식 언어 확장자만 바꾸고 사용자 맵 이름은 기존 허용목록으로 검사한다.
+    if (dot==text.npos) return {};
+    const auto language=text.substr(dot+1); // 본문과 설정이 공유하는 원문 언어 이름이다.
+    if (language!="korean" && language!="japanese" && language!="german" && language!="french" && language!="spanish") return {};
     if (!wildcard && text.find_first_of("*?")!=text.npos) return {};
-    const auto canonical=text.ends_with(".japanese") ? text.substr(0,text.size()-9)+".korean" : text; // 같은43개허용목록을공유하되실제요청의확장자는보존한다.
+    const auto canonical=text.substr(0,dot)+".korean"; // 같은43개허용목록을공유하되실제요청의확장자는보존한다.
     if (!wildcard && std::find(kBuiltinKoreanNames.begin(),kBuiltinKoreanNames.end(),canonical)==kBuiltinKoreanNames.end()) return {};
     return text;
 }
@@ -147,8 +151,10 @@ std::string KoreanStem(std::string_view path) {
 }
 }
 std::optional<std::filesystem::path> FindBuiltinKoreanFile(const o::BaseFileSystem& files,const std::vector<std::filesystem::path>& roots,std::string_view name) {
-    const auto leaf=KoreanLeaf(name,false);if (!leaf || files.ProbeExact(name)) return {}; // 사용자/설치/등록TAFF의정확한언어파일이항상우선한다.
-    const auto language=leaf->ends_with(".japanese") ? "japanese" : "korean"; // 실제본문확장자로읽기전용번들namespace를고른다.
+    const auto leaf=KoreanLeaf(name,false);if (!leaf) return {};
+    const auto language=leaf->substr(leaf->find_last_of('.')+1); // 실제 요청 언어로 번들 namespace를 고른다.
+    const bool european=language=="german" || language=="french" || language=="spanish"; // 원본 유럽어 아카이브의 시험 자료보다 검증 번들이 우선한다.
+    if (!european && files.ProbeExact(name)) return {}; // 기존 한국어/일본어 정확 파일의 우선순위는 보존한다.
     for (const auto& root:roots) for (const auto& prefix:{std::filesystem::path("lang")/language/"d",std::filesystem::path("assets")/"lang"/language/"d"}) { // 가까운배포번들다음개발저장소를읽기만한다.
         const auto candidate=root/prefix/(*leaf);std::error_code error;if (std::filesystem::is_regular_file(candidate,error)) return std::filesystem::absolute(candidate).lexically_normal();
     }
@@ -161,10 +167,10 @@ std::vector<std::string> MatchLocalizedGameFiles(const o::BaseFileSystem& files,
     auto result=files.MatchFinder(pattern);const auto mask=KoreanLeaf(pattern,true);if (!mask) return result; // 영어/절대사용자패턴은기존벡터를그대로반환한다.
     const auto separator=pattern.find_last_of("\\/");const auto prefix=std::string(pattern.substr(0,separator==pattern.npos ? 0:separator+1));
     for (const auto koreanName:kBuiltinKoreanNames) { // 같은공식stem의영어fallback만요청언어로바꾸고새번들만뒤에추가한다.
-        const auto name=mask->ends_with(".japanese") ? std::string(koreanName.substr(0,koreanName.size()-7))+".japanese" : std::string(koreanName); // 문자열수명은현재루프의경로조회/추가가끝날때까지유지한다.
+        const auto name=std::string(koreanName.substr(0,koreanName.size()-7))+mask->substr(mask->find_last_of('.')); // 같은 공식 stem에서 요청 언어 확장자만 바꾼다.
         if (!KoreanMatches(name,*mask)) continue;const auto logical=prefix+std::string(name);if (!FindBuiltinKoreanFile(files,roots,logical)) continue;
         const auto stem=KoreanStem(name);const auto found=std::find_if(result.begin(),result.end(),[&](const auto& old) { return KoreanStem(old)==stem; });
-        if (found==result.end()) result.push_back(logical);else if (o::AsciiLower(*found).ends_with(".english")) *found=logical;
+        if (found==result.end()) result.push_back(logical);else *found=logical; // 같은 stem의 원본/영어 항목을 검증 번들 경로로 한 번만 노출한다.
     }
     return result;
 }

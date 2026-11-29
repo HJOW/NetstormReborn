@@ -1,0 +1,70 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=3
+moregeysers=0
+
+mystartmoney=3000
+mytech="RainBattery;RainFence"
+myallylist=""
+
+title="Barres acides"
+
+ai2name="Jailer"
+ai2tech="thunderBattery;thunderCannon"
+ai2startmoney=3000
+ai2geyserattachments=2
+ai2collectors=3
+ai2timebetweenmoves= 4
+ai2allylist=""
+ai2color=Red
+ai2bridgedrawrate= 7
+
+[Options]
+
+[A.]
+<h2>Barres acides</h2>
+<i>~y"Les barres acides - elles ne coûtent pas d'argent, elles GAGNENT de l'argent"<br>
+-Vendeur nimbien</i>
+<p>~wVous avez été fait prisonnier. La seule chose qui garde votre évasion est un bastion d'hommes de guerre. Toute votre technologie vous a été retirée, la seule chose que vous avez pu conserver, ce sont des barres d'acide, cachées au plus profond de vous car vous n'auriez jamais pensé les utiliser. Mais ils ne peuvent pas vous aider à vous échapper… n’est-ce pas ?
+<p>Vous entendez des voix dehors :
+$Button=PLUS,Tell,A1.
+
+[A1.]
+<h2>Barres acides</h2>
+<p>~o~E« Nouveaux ordres, nous devons exécuter le prisonnier !
+<p>~.~B~wSi vous devez agir, il vaut mieux que ce soit maintenant !
+<p>~B~E~rObjectif :~.~b~w  Reliez les barres d'acide avec les unités ennemies sur leur passage afin de les détruire, lorsque vous en avez l'occasion, installez des barres d'acide pour que le prêtre ennemi tombe sur le chemin (il se cache peut-être parmi les bulfs) pour l'imboliser, le capturer et le sacrifier.
+<p>~B~E~oIndice :~.~b~w  Il y a déjà 1 acide installé à droite des canons tonnerre qui détruisent votre temple, posez une barre d'acide de liaison à gauche de ces canons sur le pont prévu.
+<p><!"rainfence.*">
+<p>"Barre acide"
+$Button=Technologie disponible,ShowTechnology,55
+$Button=Faisons ça !,DoNothing,0
+</?>
+
+[succeeded][badteamdead]
+<h2>Évadez-vous !</h2>
+<p>Vous l'avez fait ! Le geôlier ne l'a pas vu venir, vous regardez votre île s'éloigner, la « forteresse » neutralisée retombant au loin.
+
+<$Config,Done{mission.fileName}=1>
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+$Button=Suivant,MissionBegin,bc4bow_rush76
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[Failed]
+<h2>Échec...</h2>
+<p>Vous pouvez dire que vous avez fait de votre mieux, mais le geôlier a percé et vous a exécuté comme prévu, à travers votre cri mourant, vous entendez le geôlier rire :
+<p>~o« Des barres acides ? comme s'ils pouvaient faire des dégâts... hahahahahah"
+<p>~wPeut-être avait-il raison ?
+
+
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[END]

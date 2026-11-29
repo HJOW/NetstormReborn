@@ -1,0 +1,138 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=8
+moregeysers=1
+
+mytech="outpost;windBattery"
+mystartmoney=5000
+
+title="Wutkrieg"
+
+ai2name="Sir Vortex"
+ai2tech="windArcher;windBattery;windBlocker;windAviary;windballoon;windWalker;outpost"
+ai2startmoney=3000
+ai2geyserattachments=3
+ai2collectors=3
+ai2timebetweenmoves= 2
+ai2color=Green
+ai2bridgedrawrate= 2
+ai2stuffRefreshRate=6
+ai2allylist="3;4;5"
+
+ai3name="Lord Ice"
+ai3tech="rainCannon;rainBattery;rainBlocker;rainAviary;rainballoon;rainWalker;rainFence;outpost"
+ai3startmoney=2000
+ai3geyserattachments=3
+ai3collectors=3
+ai3timebetweenmoves= 2
+ai3color=lightblue
+ai3bridgedrawrate=2
+ai3stuffRefreshRate=5
+ai3allylist="2;4;5"
+
+ai4name="Count Thunder"
+ai4tech="thunderCannon;thunderBattery;outpost;thunderArcher;thunderBlocker;thunderFence;bulf"
+ai4startmoney=2000
+ai4geyserattachments=3
+ai4collectors=3
+ai4timebetweenmoves= 2
+ai4color=Purple
+ai4bridgedrawrate= 2
+ai4stuffRefreshRate=6
+ai4allylist="2;3;5"
+
+ai5name="Mr Sun"
+ai5tech="sunCannon;windBattery;sunArcher;sunAviary;sunBalloon;sunFence;sunBlocker;outpost"
+ai5startmoney=3000
+ai5geyserattachments=3
+ai5collectors=3
+ai5timebetweenmoves= 2
+ai5color=Yellow
+ai5bridgedrawrate= 2
+ai5stuffRefreshRate=4
+ai5allylist="2;3;4"
+
+[Options]
+
+[A.]
+<h2>WUTKRIEG</h2>
+<i>~y„Der Kampf der Furien hört nie auf“<br>
+-Großer Hohepriester</i>
+<p>~B~E~rZiel:~.~B~w  Zerstöre die Feinde, die dich gerade verprügelt haben, mit einer Wut deiner Wahl, oder beweise deinen Wert, indem du Sun einsetzt!
+<p>Sie werden Ihr ganzes Training brauchen, um sie zu besiegen!
+<p>~o~B~EHinweise:  ~.~B~wDer Außenposten steht Ihnen zur Verfügung.
+$Button=Lasst uns das machen!,DoNothing,0
+</?>
+
+[@1]
+<h2>Nachricht</h2>
+<p>Wählen Sie Ihre Technologie:
+<p><!"mana.8">                  <!"mana.9">                  <!"mana.10">                  <!"mana.11">
+
+$Button= Wind,tell,W
+$Button= Regen,tell,R
+$Button= Donner,tell,T
+$Button= Sonne,tell,S
+
+[W]
+<$CheatAllTechnology,0>
+
+[R]
+<$CheatAllTechnology,1>
+
+[T]
+<$CheatAllTechnology,2>
+
+[S]
+<$CheatAllTechnology,3>
+
+[ai2priestdead]
+<h2>~rDie Furien sind zufrieden!<h2>
+<p>~gSir Vortex wurde geopfert!
+<p>~wSeine Technologie gehört jetzt dir!
+<p><!"windarcher.*">
+<$CheatAllTechnology,0>
+
+[ai3priestdead]
+<h2>~rDie Furien sind zufrieden!<h2>
+<p>~lLord Ice wurde geopfert!
+<p>~wSeine Technologie gehört jetzt dir!
+<p><!"raincannon.*">
+<$CheatAllTechnology,1>
+
+[ai4priestdead]
+<h2>~rDie Furien sind zufrieden!<h2>
+<p>~mGraf Donner wurde geopfert!
+<p>~wSeine Technologie gehört jetzt dir!
+<p><!"thundercannon.*">
+<$CheatAllTechnology,2>
+
+[ai5priestdead]
+<h2>~rDie Furien sind zufrieden!<h2>
+<p>~yHerr Sun wurde geopfert!
+<p>~wSeine Technologie gehört jetzt dir!
+<p><!"sunarcher.*">
+<$CheatAllTechnology,3>
+
+[Failed]
+<h2>Fehler...</h2>
+<p>Ich hoffe, du hattest in der Zwischenzeit Spaß!
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[Success][badteamdead]
+<h2>SIEG!</h2>
+<p>Du bist wirklich ein Meister!
+<p>Ihre Schulung ist nun abgeschlossen.
+<$Config,Done{mission.fileName}=1>
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[END]

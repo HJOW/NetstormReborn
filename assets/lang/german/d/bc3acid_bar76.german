@@ -1,0 +1,70 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=3
+moregeysers=0
+
+mystartmoney=3000
+mytech="RainBattery;RainFence"
+myallylist=""
+
+title="Säureriegel"
+
+ai2name="Jailer"
+ai2tech="thunderBattery;thunderCannon"
+ai2startmoney=3000
+ai2geyserattachments=2
+ai2collectors=3
+ai2timebetweenmoves= 4
+ai2allylist=""
+ai2color=Red
+ai2bridgedrawrate= 7
+
+[Options]
+
+[A.]
+<h2>Säureriegel</h2>
+<i>~y„Säureriegel – sie kosten kein Geld, sie VERDIENEN Geld“<br>
+- Nimbian-Verkäufer</i>
+<p>~wDu wurdest gefangen genommen. Das Einzige, was Ihre Flucht bewacht, ist eine Festung der Kriegsmenschen. Ihre gesamte Technologie wurde Ihnen entzogen, das Einzige, was Sie behalten konnten, sind Säureriegel, tief versteckt, da Sie nie gedacht hätten, dass Sie sie jemals benutzen würden. Aber sie können dir unmöglich bei der Flucht helfen. Oder?
+<p>Draußen hört man Stimmen:
+$Button=MEHR,Tell,A1.
+
+[A1.]
+<h2>Säureriegel</h2>
+<p>~o~E„Neuer Befehl, wir sollen den Gefangenen hinrichten!“
+<p>~.~B~wWenn Sie Ihren Schritt machen wollen, sollte es jetzt besser sein!
+<p>~B~E~rZiel:~.~b~w  Verbinden Sie Säurebarren mit feindlichen Einheiten auf ihrem Weg, um sie zu vernichten. Wenn Sie die Gelegenheit dazu haben, stellen Sie Säurebarren auf, damit der feindliche Priester in den Weg fällt (er könnte sich zwischen den Kugeln verstecken), um ihn imbolisch zu machen, zu fangen und zu opfern.
+<p>~B~E~oHinweis:~.~b~w  Rechts von den Donnerkanonen, die Ihren Tempel zerstören, ist bereits 1 Säure aufgestellt. Platzieren Sie links von diesen Kanonen einen verbindenden Säurebalken auf der dafür vorgesehenen Brücke.
+<p><!"rainfence.*">
+<p>„Säureriegel“
+$Button=Technologie verfügbar,ShowTechnology,55
+$Button=Lasst uns das machen!,DoNothing,0
+</?>
+
+[succeeded][badteamdead]
+<h2>Flucht!</h2>
+<p>Du hast es geschafft! Der Gefängniswärter hat es nicht kommen sehen, Sie sehen zu, wie Ihre Insel davonschwebt und die neutralisierte „Festung“ in die Ferne zurückfällt.
+
+<$Config,Done{mission.fileName}=1>
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+$Button=Als nächstes,MissionBegin,bc4bow_rush76
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[Failed]
+<h2>Fehler...</h2>
+<p>Sie können sagen, dass Sie Ihr Bestes gegeben haben, aber der Gefängniswärter ist durchgebrochen und hat Sie wie geplant hingerichtet. Durch Ihren letzten Schrei hören Sie den Gefängniswärter lachen:
+<p>~o„Säureriegel? als ob sie Schaden anrichten könnten... hahahahahah"
+<p>~wVielleicht hatte er recht?
+
+
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[END]

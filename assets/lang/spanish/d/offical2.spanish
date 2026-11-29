@@ -1,0 +1,22 @@
+﻿title = "Entrenamiento de sacerdotes"
+
+[Overview]
+<background="nsstart">
+<h2>Entrenamiento de sacerdotes</h2>
+<p>Como sin duda querrás jugar al juego multijugador en algún momento, es posible que desees estar preparado; hay muchos jugadores expertos que han estado jugando durante un tiempo; estos tutoriales están aquí para ayudarte a practicar lo que puedes esperar.
+
+<p>Si desea una indicación más visual de lo que está eligiendo, elija el botón "menú".
+
+<p>~B~E~b-Queso Azul
+
+$Checked=Menú,MissionBegin,bc1menu76,{Donebc1menu76},1
+$Checked=puente,MissionBegin,bc2bridging76,{Donebc2bridging76},2
+$Checked=Barras ácidas,MissionBegin,bc3acid_bar76,{Donebc3acid_bar76},3
+$Checked=Arcos X,MissionBegin,bc4bow_rush76,{Donebc4bow_rush76},4
+$Checked=Puente de la Muerte,MissionBegin,bc5walkers76,{Donebc5walkers76},5
+$Checked=Hombre de guerras,MissionBegin,bc6mows76,{Donebc6mows76},6
+$Checked=Barricada del sol,MissionBegin,bc7sun_bars76,{Donebc7sun_bars76},7
+$Checked=Guerra de furia,MissionBegin,bc8fury76,{Donebc8fury76},{Donebc7sun_bars76}{Donebc6mows76}{Donebc5walkers76}{Donebc4bow_rush76}{Donebc3acid_bar76}{Donebc2bridging76}
+$Checked=secreto,MissionBegin,bc9ssun_bars76,{Donebc9ssun_bars76},{Donebc9ssun_bars76}
+
+$Button=Volver,Tell,UCampaign

@@ -1,0 +1,55 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+missionNumber = 1
+
+myStartMoney = 2000
+myTech = "sunWalker;windBattery;sunArcher;sunCannon"
+
+aiName = "Master of Whirligigs"
+aiTech = "sunWalker;rainBattery;sunAviary"
+aiStartMoney = 2000
+aiGeyserAttachments = 1
+aiCollectors = 1
+aiTimeBetweenMoves = 6
+aiAbility="!CONCENTRATE_FIRE;!REPEAT_SUCCESSFUL_DROPS"
+
+title="Maître des tourbillons"
+
+[A.]
+<h2>Maître des tourbillons</h2>
+<p>
+<i>L'ascendance et l'origine de la guerre à Nimbus sont la guerre à Nimbus. " - Galtruf Endiks, historien</i>
+<p>
+Les Seigneurs des Ténèbres croient que votre île est faible. Ils ont envoyé le Maître des Whirligigs pour prendre vos terres et asservir votre peuple.
+<p>
+Vos ennemis pensent que vous êtes incompétent. Prouvez-leur le contraire en capturant leur méchant Grand Prêtre et en le sacrifiant aux Furies.
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Vous avez brillamment défendu votre peuple contre cette attaque vicieuse et brutale ! Vous avez capturé et massacré le Grand Prêtre du soi-disant « Maître » des Whirligigs. N'est-il pas clair maintenant qui est le vrai Maître ?
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,SaveTheIsland
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+Vous n'avez pas capturé le prêtre ennemi dans cette bataille.
+<p>
+Le Maître des Whirligigs a décimé vos forces. Il semblerait que les Seigneurs des Ténèbres avaient raison à votre sujet après tout.
+<p>
+Vous deviendrez désormais un serviteur mineur dans l'empire des Seigneurs des Ténèbres et votre peuple passera ses journées enchaîné, maudissant votre nom pitoyable à chaque souffle.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

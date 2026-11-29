@@ -1,0 +1,102 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=6
+moregeysers=1
+
+mytech="rainBattery;rainAviary;sunFence;outpost"
+mystartmoney=3000
+
+title="Mähen und Balken"
+
+ai2name="Lord Ice"
+ai2tech="rainCannon;rainBattery;rainBlocker;rainWalker"
+ai2startmoney=3000
+ai2geyserattachments=2
+ai2collectors=4
+ai2timebetweenmoves= 5
+ai2color=lightblue
+ai2bridgedrawrate= 1
+ai2allylist="3;4;5;6"
+
+ai3name="Count Thunder"
+ai3tech="thunderCannon;thunderBattery;bulf"
+ai3startmoney=3000
+ai3geyserattachments=2
+ai3collectors=4
+ai3timebetweenmoves= 5
+ai3color=Purple
+ai3bridgedrawrate= 1
+ai3stuffRefreshRate=1
+ai3allylist="2;4;5;6"
+
+ai4name="Sir Vortex"
+ai4tech="windArcher;windBattery;windBlocker;windWalker;;"
+ai4startmoney=3000
+ai4geyserattachments=2
+ai4collectors=4
+ai4timebetweenmoves= 6
+ai4color=Green
+ai4bridgedrawrate= 1
+ai4allylist="2;3;5;6"
+
+ai5name="Baron Death"
+ai5tech="sunCannon;sunArcher;sunFence;sunBlocker;windArcher;windBattery;windBlocker;windWalker;thunderCannon;thunderBattery;bulf;rainCannon;rainBattery;rainBlocker;rainWalker"
+ai5startmoney=3000
+ai5geyserattachments=2
+ai5collectors=4
+ai5timebetweenmoves= 3
+ai5color=Red
+ai5bridgedrawrate= 1
+ai5stuffRefreshRate=1
+ai5allylist="2;3;4;6"
+
+ai6name="Mr Sun"
+ai6tech="sunCannon;windBattery;sunArcher;sunFence;sunBlocker"
+ai6startmoney=3000
+ai6geyserattachments=2
+ai6collectors=4
+ai6timebetweenmoves= 5
+ai6color=Yellow
+ai6bridgedrawrate= 1
+ai6stuffRefreshRate=1
+ai6allylist="2;3;4;5"
+
+[Options]
+
+[A.]
+<h2>Mann des Krieges</h2>
+<i>~y„Diese erstaunlichen Kreaturen entstehen aus einem Flüssigkeitsbecken und jagen ihre Feinde gnadenlos.“<br>
+-Nimbain-Wissenschaftler</i>
+<p>~wGestrandet in einem abgelegenen Teil der Welt, bist du von feindseligen Priestern umgeben. Sie verbünden sich gegen Sie, weil sie es als einen leichten Sieg betrachten. Zeigen Sie ihnen, dass es keine solche Bedeutung hat, wenn Sie gegen Sie kämpfen!
+<p>~B~E~rZiel:~.~B~w  Zerstöre die Feinde mit Man o' Wars, das von Sun Bars verteidigt wird
+<p>~B~E~oHinweis:~.~B~w Man o'Wars haben ein schwaches Laichbecken, lassen Sie es nicht unter Beschuss geraten, legen Sie zuerst die Sonnenriegel ab, bevor Sie die Man o'Wars dahinter platzieren.
+<p>Der Außenposten steht Ihnen zur Verfügung (Rechtsklick auf Priester, wählen Sie „Außenposten bauen“)
+<p><!"rainaviary.*"><!"rainflyer.*">                               <!"sunfence.*">
+<p>„Man o‘ War“ „Sun Barricade“
+$Button=Technologie verfügbar,ShowTechnology,55
+$Button=Lasst uns das machen!,DoNothing,0
+</?>
+
+[succeeded][badteamdead]
+<h2>Herzlichen Glückwunsch!</h2>
+<p>Du hast eine weitere nützliche Taktik in der Welt von Nimbus gemeistert!“
+<$Config,Done{mission.fileName}=1>
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+$Button=Als nächstes,MissionBegin,bc7sun_bars76
+
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[Failed]
+<h2>Fehler...</h2>
+<p>Der Feind lachte über deine Mäher, als er direkt durch deine Verteidigung und auf deine Insel stampfte …
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[END]

@@ -1,0 +1,62 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+moreGeysers = 1
+
+myStartMoney = 4000
+myTech = "sunWalker;windArcher;windBlocker;windBattery;windWalker;windBalloon;windAviary;sunBlocker;sunAviary;sunCannon"
+
+ai1Name = "Player"
+ai1Tech = "sunWalker;windBattery;windBlocker;windWalker;windArcher;windBalloon;windAviary;sunBlocker;sunAviary;sunCannon"
+ai1TimeBetweenMoves = 3
+
+ai2Name = "Prince of Thunder"
+ai2Tech = "sunWalker;sunArcher;thunderBattery;thunderCannon;thunderBlocker;sunAviary"
+ai2StartMoney = 6000
+ai2TimeBetweenMoves = 5
+ai2AllyList = "3"
+
+ai3Name = "Duke of Rain"
+ai3Tech = "sunWalker;sunArcher;sunCannon"
+ai3StartMoney = 2000
+ai3TimeBetweenMoves = 4
+ai3AllyList = "2"
+ai3Ability = "!STOP_COLLECTING_FROM_DANGEROUS_GEYSERS;!REPEAT_SUCCESSFUL_DROPS"
+
+demoRestartTimer = 360
+
+title="¡Alianza disuelta!"
+
+[Options]
+
+[A.]
+<h2>¡Alianza disuelta!</h2>
+<i>"Sus palabras eran más suaves que el aceite y, sin embargo, tenían púas. Y veneno". --Promos Ahbresk, poeta nimbio</i>
+<p>
+¡Tu aliado, el Duque de la Lluvia, se ha vuelto traidor en medio de una furiosa batalla contra el Príncipe Oscuro del Trueno! Ahora estás encerrado.
+<p>
+¡Cambia el rumbo de la batalla y aplasta al traidor Duke bajo el talón de tu bota! Luego enséñale al Príncipe Oscuro del Trueno que nada puede detener tu inevitable victoria.
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡El duque traidor ha sido aplastado! Has destrozado su mal concebida alianza con el Príncipe Oscuro del Trueno. ¡Que sea una lección para los traidores de todo tu imperio!
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,TheNoose
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+Has sufrido una derrota humillante a manos del Príncipe Oscuro del Trueno y su nuevo amigo, el Duque de la Lluvia. Sus tropas combinadas arrasan y saquean tu isla mientras tú observas, humillado e impotente.
+$Button=Continuar,Tell,TryAgain
+
+[END]
+																		 
+																		 

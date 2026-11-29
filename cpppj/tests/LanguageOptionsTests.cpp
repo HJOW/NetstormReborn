@@ -2,6 +2,7 @@
 #include "TestSupport.h"
 #include "client/LanguageOptions.h"
 #include "client/ClientMain.h"
+#include "client/ProductPresentation.h"
 #include <bit>
 #include <filesystem>
 #include <fstream>
@@ -54,4 +55,18 @@ TEST_CASE(LanguageOptions_ActualClientConfigAndScenarioPath) {
     config.Set("currentLanguage","french");CHECK(client.LanguageNumber()==2);config.Set("currentLanguage","French");CHECK(client.LanguageNumber()==0); //unknown 대소문자는 이전 프랑스어 번호를 유지하지 않는다.
     config.Set("currentLanguage","portuguese");CHECK(client.LanguageNumber()==6);config.Set("currentLanguage","");CHECK(client.LanguageNumber()==0);
     config.Set("languageTag","french");CHECK(config.PathSpec("missionSpec","TEST02")=="D/TEST02.french"); //UI 선택과 사용자가 명시한 시나리오 spec을 자동으로 덮지 않는다.
+}
+
+TEST_CASE(LanguageOptions_SixLanguageCommonTablesAndProductText) { // 실제 Client 설정/용어표와 추가 UI가 원본 시험 번역을 노출하지 않는지 검사한다.
+    ClientOptions options;options.gameDirectory=kLanguageRoot/"originals";options.noAudio=true;Client client(options);auto& config=client.Configuration(); // 창/네트워크를 열지 않는다.
+    config.Configuration().AppendArguments("LanguageSpec=\"D/config.{LOCAL.1}\";currentLanguage=english",{});client.InterpretLanguageOptions();
+    const std::array<std::string_view,3> names{"french","german","spanish"},cancel{"Annuler","Abbrechen","Cancelar"}; // 원문 번호2/3/4와 교정한 메뉴 용어다.
+    for (std::uint32_t index=0;index<names.size();++index) { // 기존 세 언어 번호와 유럽어의 설정 저장 이름을 보존한다.
+        config.Set("currentLanguage",std::string(names[index]));CHECK(client.LanguageNumber()==static_cast<int>(index+2));
+        CHECK(client.Translate("Cancel")==cancel[index]);CHECK(client.Translate("Missing 11.01 key")=="Missing 11.01 key");
+        CHECK(config.PathSpec("priest")!="priest");
+        const auto credits=ProductTellBody("Patch1101.Credits","",index+2);CHECK(credits.find("Copyright 2026 HJOW")!=credits.npos && credits.find("OpenAI Codex")!=credits.npos && credits.find("$Button=Back,")==credits.npos);
+        const auto reset=ProductTellBody("Patch1101.ResetAll","",index+2);CHECK(reset.find("Patch1101.ResetAllConfirmed")!=reset.npos && reset.find("Reset all settings and campaign progress?")==reset.npos);
+    }
+    config.Set("currentLanguage","english");CHECK(client.Translate("Cancel")=="Cancel");
 }

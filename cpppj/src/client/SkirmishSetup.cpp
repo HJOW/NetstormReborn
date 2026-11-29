@@ -52,7 +52,8 @@ constexpr Words kJapanese{"スカーミッシュ", "対戦相手を選んで<br>
     "AI {a}", "このAIの難易度と<br>陣営を選んでください。", "禁止ユニット", "誰も建てられない建物や<br>ユニットを最大5つまで<br>選びます。選んだ項目には<br>選択アイコンが付きます。",
     "易しい", "通常", "硬い", "敵", "同盟", "次のページ", "前のページ", "すべて解除", "禁止ユニットが5つです。<br>別のものを選ぶには<br>1つ解除してください。"};
 // 언어에 맞는 문구 묶음을 돌려준다.
-const Words& WordsFor(std::uint32_t language) { const auto lang = LangOf(language); return lang == Lang::Korean ? kKorean : lang == Lang::Japanese ? kJapanese : kEnglish; }
+#include "client/EuropeanSkirmishCatalog.inc"
+const Words& WordsFor(std::uint32_t language) { if (language==2U) return kFrench;if (language==3U) return kGerman;if (language==4U) return kSpanish;const auto lang = LangOf(language); return lang == Lang::Korean ? kKorean : lang == Lang::Japanese ? kJapanese : kEnglish; }
 // 문구의 {a}/{b}/{c}/{n} 자리를 값으로 바꾼다.
 std::string Fill(std::string_view text, std::string_view a = {}, std::string_view b = {}, std::string_view c = {}, std::string_view n = {}) {
     std::string result(text);

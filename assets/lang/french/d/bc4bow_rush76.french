@@ -1,0 +1,79 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=4
+moregeysers=0
+
+mystartmoney=3000
+mytech="windBattery;windArcher"
+myallylist=""
+
+title="Arc se précipitant"
+
+ai2name="Lord Ice"
+ai2tech="rainCannon;rainBattery"
+ai2startmoney=3000
+ai2geyserattachments=3
+ai2collectors=4
+ai2timebetweenmoves= 4
+ai2allylist="3;4"
+ai2color=lightblue
+ai2bridgedrawrate= 1
+
+ai3name="Count Thunder"
+ai3tech="thunderCannon;thunderBattery"
+ai3startmoney=3000
+ai3geyserattachments=3
+ai3collectors=4
+ai3timebetweenmoves= 4
+ai3allylist="2;4"
+ai3color=purple
+ai3bridgedrawrate= 1
+
+ai4name="Mr Sun"
+ai4tech="sunCannon;windBattery;sunArcher"
+ai4startmoney=3000
+ai4geyserattachments=3
+ai4collectors=4
+ai4timebetweenmoves= 4
+ai4allylist="2;3"
+ai4color=yellow
+ai4bridgedrawrate= 1
+
+[Options]
+
+[A.]
+<h2>Ruée vers l'arc</h2>
+<i>~y"CHARRRRRRRRRRRGEEE !!!"<br>
+-Général Nimbain</i>
+<p>~w3 ennemis vous ont piégé, et vous êtes dans une situation dangereuse !, vous n'avez que deux technologies à votre disposition, une éolienne et une arbalète, vous devrez vous déplacer vite pour les éliminer tous !!
+<p>~B~E~rObjectif :~.~B~w  Utilisez les arbalètes pour éliminer rapidement les ennemis avant qu'ils ne deviennent une menace.
+<p>~B~E~oIndice :~.~B~w Vous souhaiterez probablement d’abord attaquer l’ennemi qui serait considéré comme le plus menaçant s’il était laissé seul. Ne vous inquiétez pas si vous commencez à être attaqué, utilisez simplement les arbalètes pour les détruire efficacement et attaquer rapidement leur temple/atelier.
+<p><!"windarcher.*">
+<p>"Arc croisé"
+$Button=Technologie disponible,ShowTechnology,55
+$Button=Faisons ça !,DoNothing,0
+</?>
+
+[succeeded][badteamdead]
+<h2>Félicitations !</h2>
+<p>Vous avez appris cet art mortel. Laissez les gens crier votre nom avec peur.
+<$Config,Done{mission.fileName}=1>
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+$Button=Suivant,MissionBegin,bc5walkers76
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[Failed]
+<h2>Échec...</h2>
+<p>L'ennemi a réussi à passer à travers vos arbalètes et à vous vaincre, vous n'étiez visiblement pas prêt......
+
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[END]

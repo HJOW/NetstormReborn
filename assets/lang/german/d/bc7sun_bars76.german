@@ -1,0 +1,96 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=7
+moregeysers=1
+
+mystartmoney=20000
+mytech="windBattery;sunFence"
+myallylist=""
+
+title="Sonnenbarrikade"
+
+ai2name="Lord Ice"
+ai2tech="rainCannon;rainBattery"
+ai2startmoney=999999
+ai2geyserattachments=0
+ai2collectors=1
+ai2timebetweenmoves= 2
+ai2allylist="3;4;5"
+ai2color=lightblue
+ai2bridgedrawrate= 2
+ai2stuffRefreshRate=1
+
+ai3name="Sir Vortex"
+ai3tech="windArcher;windBattery"
+ai3startmoney=999999
+ai3geyserattachments=0
+ai3collectors=1
+ai3timebetweenmoves= 2
+ai3allylist="2;4;5"
+ai3color=Green
+ai3bridgedrawrate= 2
+ai3stuffRefreshRate=1
+
+ai4name="Count Thunder"
+ai4tech="thunderCannon;thunderBattery"
+ai4startmoney=999999
+ai4geyserattachments=0
+ai4collectors=1
+ai4timebetweenmoves= 2
+ai4allylist="2;3;5"
+ai4color=Purple
+ai4bridgedrawrate= 2
+ai4stuffRefreshRate=1
+
+ai5name="Mr Sun"
+ai5tech="sunCannon;windBattery;sunArcher"
+ai5startmoney=999999
+ai5geyserattachments=0
+ai5collectors=1
+ai5timebetweenmoves= 2
+ai5allylist="2;3;4"
+ai5color=Yellow
+ai5bridgedrawrate= 2
+ai5stuffRefreshRate=1
+
+[Options]
+
+[A.]
+<h2>Sonnenbarrikade</h2>
+<i>~y„Um eine gute Offensive machen zu können, muss man zunächst sicherstellen, dass man gut verteidigt ist.“<br>
+-Minister für nimbische Verteidigung</i>
+<p>~wEmpört über ihre Niederlage gruppieren sich Ihre Feinde schnell neu und greifen an. Du kannst Man o' War nicht mehr schaffen und bist umzingelt, du schickst einen Notruf nach Verbündeten, sie treffen ein, du musst nur hoffen, dass du bis dahin durchhältst ...
+<p>~B~E~rZiel:~.~B~w  Lassen Sie Ihren Tempel nicht 5 Minuten lang zerstören, indem Sie Sonnenbarrikaden als Verteidigung nutzen.
+<p>~B~E~oHinweis:~.~B~w  Sie können versuchen, dem Feind etwas zu geben, auf das er schießen kann, und dann eine Sonnenbarrikade davor errichten ...
+<p><!"sunfence.*">
+<p>„Sonnenbarrikade“
+
+$Button=Technologie verfügbar,ShowTechnology,55
+$Button=Lasst uns das machen!,DoNothing,0
+</?>
+
+[@300]
+<h2>Eingehende Nachricht</h2>
+<p>~yWir sind angekommen!
+<p>-Verbündete
+<p>~wDu hast die Herausforderung geschafft!
+<$Config,Done{mission.fileName}=1>
+$Button=Trainingsmenü,MissionBegin,BC1Menu
+<p>
+$Button=Neustart,Tell,TryAgain
+$Button=BEENDET SIE!,MissionBegin,BC8Fury76
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+
+[Failed][ai1templedead]
+<h2>Fehler...</h2>
+<p>Dem Feind ist es gelungen, Ihre Verteidigung zu durchbrechen. Ihre Verbündeten treffen ein und sehen eine zerstörte Insel und keinen Priester.
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[END]

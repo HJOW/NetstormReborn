@@ -818,7 +818,7 @@ void Client::InterpretLanguageOptions() {
 void Client::LoadKoreanTranslations() {
     koreanTranslations_.reset();
     ApplyExtendedFontForLanguage(); // 11차 일본어: 언어를 바꾸면 확장 글리프 글꼴도 그 언어의 외부 글꼴로 바꾼다.
-    if (!IsExtendedLanguageNumber(static_cast<std::uint32_t>(currentLanguage_))) return;
+    if (!UsesBundledLanguage(static_cast<std::uint32_t>(currentLanguage_))) return;
     auto text=ReadLanguageTranslationFile(CloneDataRoots(options_.gameDirectory,platform::CurrentExecutableFile().parent_path()),OriginalLanguageName(static_cast<std::uint32_t>(currentLanguage_))); // 휴대 배포의 lang 또는 개발 저장소의 assets/lang에서 찾는다(한국어/일본어 공통).
     if (text) koreanTranslations_.emplace(std::move(*text));
 }
@@ -1623,7 +1623,7 @@ double Client::GameSeconds() const { return clock_->GameSeconds(ClientMillisecon
 bool Client::Active() const { return active_; }
 // 번역표가 없거나 영어면 원문 그대로다.
 std::string Client::Translate(std::string_view text) const {
-    if (IsExtendedLanguageNumber(static_cast<std::uint32_t>(currentLanguage_))) return koreanTranslations_ ? koreanTranslations_->Translate(text,currentLanguage_) : std::string(text); // 6차 한국어: 클론 추가 번역표이며 없는 키/파일은 영어 원문이다.
+    if (UsesBundledLanguage(static_cast<std::uint32_t>(currentLanguage_))) return koreanTranslations_ ? koreanTranslations_->Translate(text,currentLanguage_) : std::string(text); // 6차 한국어: 클론 추가 번역표이며 없는 키/파일은 영어 원문이다.
     if (nativeTranslations_) {
         if (currentLanguage_==0 || currentLanguage_==1) return std::string(text); //원문5435b4를 읽으며 아직 갱신 전일 수 있는 공개542384를 쓰지 않는다.
         std::vector<std::uint8_t> bytes;
@@ -1637,7 +1637,7 @@ std::string Client::Translate(std::string_view text) const {
 std::uint64_t Client::TranslationIdentity(std::string_view text,std::uint32_t sourceAddress) const {
     constexpr std::uint64_t kOwnedText=std::uint64_t{1}<<63; //호스트번역포인터와보호PE의32비트원문주소영역을구별한다.
     const auto identity=[sourceAddress](std::string_view input,std::string_view output) { return input.data()==output.data() ? std::uint64_t(sourceAddress):kOwnedText|static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(output.data())); }; //폴백입력뷰의임시주소는외부에노출하지않는다.
-    if (IsExtendedLanguageNumber(static_cast<std::uint32_t>(currentLanguage_))) return koreanTranslations_ ? identity(text,koreanTranslations_->TranslateView(text,currentLanguage_)):sourceAddress;
+    if (UsesBundledLanguage(static_cast<std::uint32_t>(currentLanguage_))) return koreanTranslations_ ? identity(text,koreanTranslations_->TranslateView(text,currentLanguage_)):sourceAddress;
     if (nativeTranslations_) {
         if (currentLanguage_==0 || currentLanguage_==1) return sourceAddress;std::vector<std::uint8_t> bytes;
         try { bytes=o::EncodeOriginalText(text); }catch (const std::invalid_argument&) { return sourceAddress; }

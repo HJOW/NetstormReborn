@@ -1,0 +1,59 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+missionNumber = 1
+
+myStartMoney = 3000
+myTech = "sunWalker;rainBattery;sunAviary;sunCannon"
+
+aiName = "The Jailer"
+aiTech = "sunWalker;windBattery;sunArcher"
+aiStartMoney = 0
+aiGeyserAttachments = 1
+aiCollectors = 1
+aiTimeBetweenMoves = 6
+aiAbility="!ENCIRCLE_ENEMY_ISLAND;!USE_PRIEST_TO_COLLECT"
+
+title="La guerre commence !"
+
+[A.]
+<h2>La guerre commence !</h2>
+<p>
+<i>"Les ténèbres et la tyrannie sont les verrous de nos chaînes. Qui aura le courage d'en être la clé ?" --Lamentation de la Lumière</i>
+<p>
+Après avoir conquis et asservi le peuple de Nimbus, les Seigneurs des Ténèbres sont désormais les dirigeants incontestés des cieux.
+<p>
+Ils ont placé une garde sur votre île et enchaîné votre prêtre, mais un raid audacieux a libéré votre saint homme ! C'est maintenant votre chance de vous libérer et de porter un grand coup à tous les Nimbus !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Votre île est désormais libre !
+<p>
+La prochaine étape consiste à rassembler davantage d’îles épris de liberté sous votre bannière.
+<p>
+Ce n'est qu'avec de nombreux dirigeants derrière vous que les pouvoirs des Ténèbres pourront être renversés et détruits !
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,MasterOfWhirligigs
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+Votre attaque surprise a échoué !
+<p>
+Les puissances des Ténèbres ne seront pas aussi négligentes une seconde fois. Ils ordonnent qu'une femme sur trois soit expulsée de l'île et que chaque homme de moins de trente-cinq ans soit emmené comme esclave.
+<p>
+Votre seule chance de liberté vous a échappé comme une brise intouchable.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

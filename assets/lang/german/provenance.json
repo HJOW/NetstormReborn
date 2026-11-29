@@ -1,0 +1,3267 @@
+{
+  "language": "german",
+  "translation": "기존 독일어 우선 재사용; 누락은 Google Translate en_de 표시 문구 번역, 사람 교정 별도",
+  "sourceAudit": "docs/language-source-audit-20261129.json",
+  "files": [
+    {
+      "file": "bc1menu76.german",
+      "sha256": "ef267f2f8c45b86d783734198b222f879ec7470d8ce705d6c13dee686829540d",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/bc1menu76.english"
+    },
+    {
+      "file": "bc2bridging76.german",
+      "sha256": "261be905df00f4aa4a64733abca94ac04891d3c4082bb30b78112bea1f109764",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/bc2bridging76.english"
+    },
+    {
+      "file": "bc3acid_bar76.german",
+      "sha256": "77daf1c510f6ddbb3c8a23dee993bf367c7c465310708189ede4c13df6446ded",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/bc3acid_bar76.english"
+    },
+    {
+      "file": "bc4bow_rush76.german",
+      "sha256": "962e82ee8a43c18af0c48e74e2779e6e9622f1a2055e965c3b5bd617c653352b",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/bc4bow_rush76.english"
+    },
+    {
+      "file": "bc5walkers76.german",
+      "sha256": "964aeb97fb1dd67f373aafcfbee9a001698a1005f5cd8c4d425c5221601546be",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/bc5walkers76.english"
+    },
+    {
+      "file": "bc6mows76.german",
+      "sha256": "42d16639d93d7a8681275c2ee0f6abcd48b6be7cebaf033f21fb767a2d12929b",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/bc6mows76.english"
+    },
+    {
+      "file": "bc7sun_bars76.german",
+      "sha256": "f0f68675a0676ede6a8f95f3dff517f4c47a42b8ce9de74dd2111a2bb5c69268",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/bc7sun_bars76.english"
+    },
+    {
+      "file": "bc8fury76.german",
+      "sha256": "e8ffc1a8b36816b60cb349a439c963db22b95d811d6e67ea5aa6802a28a5a3d4",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/bc8fury76.english"
+    },
+    {
+      "file": "bc9ssun_bars76.german",
+      "sha256": "7f3f9148f4a358db0cac1914cbfeb9992d149167e4058ee406df985086dc267d",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/bc9ssun_bars76.english"
+    },
+    {
+      "file": "breakingthrough.german",
+      "sha256": "512fe8ac937be292313c64e36c94dd729d667045709377294f6c65d7a8c052bd",
+      "originalReusedBlocks": 5,
+      "reusedSections": [
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/breakingthrough.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/breakingthrough.german",
+          "englishSha256": "80c0aa5df884dfe11ae1326206104dacc6c7bfdb039fbc0e9444b296c86e8b22",
+          "translationSha256": "629f6a373f4e142dd9d0f6b4c3b895ad093acaf15b6e06ed737684310b27a5d0"
+        },
+        {
+          "section": "[A1.]",
+          "source": "originals/netstorm.tarc:d/breakingthrough.german",
+          "englishSha256": "6d151ee508b41c194e13a077b31652221d40d700d689116f9b1129c350bbf906",
+          "translationSha256": "84be6d7161f3430dc4b2f23c50019c5e97347938a0fcc210ba2fe1fe343b6ad3"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/breakingthrough.german",
+          "englishSha256": "cf06cf39dee08cd9d0e088abb55d077d8a63f75e5582b7c89b9207eef5289e50",
+          "translationSha256": "5ffe32b84e855618f77af26c859332d02ae46775d75c8e196d8da1a7f82e6aaf"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/breakingthrough.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/breakingthrough.english"
+    },
+    {
+      "file": "config.german",
+      "sha256": "100ac4cc966483ad6ca4bd761d8f1d59c91a5ba2808b4ead565332d577118e51",
+      "originalReusedBlocks": 1,
+      "reusedSections": [
+        {
+          "section": "@preamble",
+          "source": "originals/netstorm.tarc:d/config.german",
+          "englishSha256": "11e8f60c97363271ef44e3a803ed11e468a68eca4e4cf122ab505d5aff2183a5",
+          "translationSha256": "a8466c8f88b5a28eb316d00d742826d5aa6edff99c07628711bb24a20e7ac4d0"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/config.english"
+    },
+    {
+      "file": "demostormrages.german",
+      "sha256": "5d6dea8c59562ddcc0c01e51b330d479593d259d62590bddc8ecf9aace9bc8e9",
+      "originalReusedBlocks": 2,
+      "reusedSections": [
+        {
+          "section": "[Demo]",
+          "source": "originals/netstorm.tarc:d/demostormrages.german",
+          "englishSha256": "aace78e2cc200a62b35120f0b756a7cd2b3ac80829ef7537cb49baba543b3128",
+          "translationSha256": "258b9d06e383325cf0f3ba93b1b7a52e6185477ac8fd642ae009ac493ba6239b"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/demostormrages.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/demostormrages.english"
+    },
+    {
+      "file": "dissolvedalliance.german",
+      "sha256": "0a13edf2c88f3770c5025078397699dab2372877e164395cbe59003d2a5ca6d6",
+      "originalReusedBlocks": 5,
+      "reusedSections": [
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/dissolvedalliance.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/dissolvedalliance.german",
+          "englishSha256": "70af1e9c75f38fa0a35ea98ba74a1f7e1348772ff736d4769536a2713f34ef67",
+          "translationSha256": "56b22c2e0816cf77a5f61d7b91ad37d9e9316e6a34aa21a0cac262c50f0301a4"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/dissolvedalliance.german",
+          "englishSha256": "8c4eebdd886646973b5d08aa8b715293fbfbf5b9efb1792b435cae7017ca395f",
+          "translationSha256": "d7946ee9f191d8420d85f4139ea0223bf15a674b4017c898389105718adbcfe6"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/dissolvedalliance.german",
+          "englishSha256": "8fa55c1d6f3d65d25684bd5237134bf9a2b9820b7b03b0f0e014ca784f54d8ee",
+          "translationSha256": "be9bada20ede499addc1953f9fad2d29fd216485f74541b44d0b2331ae6c85a9"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/dissolvedalliance.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/dissolvedalliance.english"
+    },
+    {
+      "file": "enemyterritory.german",
+      "sha256": "8aa7e31a8ad6de235573a3c6af7f9e434a1ff10fc298eaf4db8b4407d3a9e65e",
+      "originalReusedBlocks": 7,
+      "reusedSections": [
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/enemyterritory.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/enemyterritory.german",
+          "englishSha256": "c37fe2da01b4abebae72dd0cb756c04b327083fbdd9318f8b4b63eb4864b72fd",
+          "translationSha256": "f80455d1e9788546920512f7e8ac1f0dcec69f7539bc496dc98d2e4eede8c5cc"
+        },
+        {
+          "section": "[Ai2PriestCaptured]",
+          "source": "originals/netstorm.tarc:d/enemyterritory.german",
+          "englishSha256": "23fe3f13ba7f2af367ba29508083ca1f2168a91ee6c5cfea170e2d8947d81aea",
+          "translationSha256": "4fbc370bc9bf46772a5e686ba6f850f79d445dd1e9e628a0bc1481579d7a0129"
+        },
+        {
+          "section": "[Succeeded][Ai2PriestSaved]",
+          "source": "originals/netstorm.tarc:d/enemyterritory.german",
+          "englishSha256": "dc6a1b374990eac437afb357782c0e9f5948e1b1f1fc8707f7972078da3ca8ce",
+          "translationSha256": "dea3507f1cba885bf70fbaede26f878d66c56e12c1415a84809995d01b7adc21"
+        },
+        {
+          "section": "[Ai2PriestDead]",
+          "source": "originals/netstorm.tarc:d/enemyterritory.german",
+          "englishSha256": "3f6c09c473865482009c1f7836c0b228806fc9569b79f638e8475791b3b0a76b",
+          "translationSha256": "177e337501381470456727f1b297570526e3a7f433ca8fa47cb0f585c4acfe6a"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/enemyterritory.german",
+          "englishSha256": "29d15be542bfe5946961d832e4703bf334000aa5974cb6b4d7baf19df9b1dbd5",
+          "translationSha256": "5f6534b0303a92e2d9b8b5522f2fca138e712f9f08f64c4b2bebe9da338f0acd"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/enemyterritory.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/enemyterritory.english"
+    },
+    {
+      "file": "finalconfrontation.german",
+      "sha256": "90b48820618ccdf687a530f81b8833758bc774bc704df3c5d30c100d09f96430",
+      "originalReusedBlocks": 4,
+      "reusedSections": [
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/finalconfrontation.german",
+          "englishSha256": "a80a64b84a6311dec2f438ff69af561f9a872030f677a15d1d229139ae89a36c",
+          "translationSha256": "0e0bfb76c1210e2ef7b6ade4906d35d545049413c04c3d9e94cd6c6eb2ed4409"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/finalconfrontation.german",
+          "englishSha256": "e0f44dd2fb330ae936971ea7ae8a60d3fc69ec7bdbcfc1b5d06fa78f3f3aedb8",
+          "translationSha256": "48f42f18bc31fa886782e1126dceb7f3cc3a24e157da3339f30641bf4d6745e7"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/finalconfrontation.german",
+          "englishSha256": "e026a63dc9cc8becf04f1a59dcf912108e715251cad93cb86f9729bcfc1d0032",
+          "translationSha256": "73891ec20338d9f1c6d3485f134cdb9e16bf80b3339af9386fc4339a81b5f40c"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/finalconfrontation.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/finalconfrontation.english"
+    },
+    {
+      "file": "fragilefortune.german",
+      "sha256": "4829023ded9d4cf6f9b10e378393abeac38ff48d3541d2d57c237c1f498a6ed6",
+      "originalReusedBlocks": 5,
+      "reusedSections": [
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/fragilefortune.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/fragilefortune.german",
+          "englishSha256": "474177a07d7455de6240ff95e54a17c6e4026572020b03201c0cb715d67e737a",
+          "translationSha256": "a2a673033f74c37d12cac2a8bb44ec89fbf188ba3ffcc9aca745019edfdc7021"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/fragilefortune.german",
+          "englishSha256": "2abd6c3e39ecd2d41716313cd0f003e31b2873efbb92f520dc33608c7c734a5b",
+          "translationSha256": "30e059afb1f24296b2f1bdcc529e33f71e16e968061dd12ea60eaef70cfb43c2"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/fragilefortune.german",
+          "englishSha256": "e6715847038afa7acf1bc7e6edf525358d3b95377f4777c84ee7dcdc341a7b3e",
+          "translationSha256": "1bfe18af81226ea84d01b125f1b0ad18f2ee0ecaca995d6f22d60f9aadc92ffe"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/fragilefortune.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/fragilefortune.english"
+    },
+    {
+      "file": "guardmyback.german",
+      "sha256": "aabba232e8afca9ee7c7508c882ef53ab10b7c04460f9cf2d574d79c14eb5544",
+      "originalReusedBlocks": 8,
+      "reusedSections": [
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/guardmyback.german",
+          "englishSha256": "9f600cafe46f46f83bb6c168ba565186b4cadf9738b4799fe2e354fb310af0b4",
+          "translationSha256": "c48736cbe3d58ca27fa121fca5d199ff032468f980bafeb1fb2e9697859a19bf"
+        },
+        {
+          "section": "[Ai2TempleHalf][Ai2PriestCaptured]",
+          "source": "originals/netstorm.tarc:d/guardmyback.german",
+          "englishSha256": "2742db23bd4f25bdc0f668c9daef1fb3c25a913b81f65c645ef4ff18a7b137de",
+          "translationSha256": "adb449703fb9d7e853cc583da02bd40a7c4080d26a508415c38ec72c69dc1ba0"
+        },
+        {
+          "section": "[Ai3TempleDead]",
+          "source": "originals/netstorm.tarc:d/guardmyback.german",
+          "englishSha256": "6a215bd8f72a007ea5993f902209539c59d2cd9bb7275b0634619ed77a239621",
+          "translationSha256": "b5103c791151529bb530100f0d7f4d05e949465763ae1b1452247d1ea7ee04b0"
+        },
+        {
+          "section": "[Ai4TempleDead]",
+          "source": "originals/netstorm.tarc:d/guardmyback.german",
+          "englishSha256": "f54cd28c4c23bca4710f01e7da6d5bf48d126644b3612b0bc26581c408791c62",
+          "translationSha256": "7393d28039da12308c74d384834fa35c860ef20651176517472b74d85b7ac92b"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/guardmyback.german",
+          "englishSha256": "22d1af5bb02724d3cd762dc068703d0ab332874c9b9adbcee22f6808e08915bf",
+          "translationSha256": "2ccda4af127ed20d5e0e925cf246ae238ab01fd9400a95be21244f762d03bfed"
+        },
+        {
+          "section": "[ai2PriestDead][Failed]",
+          "source": "originals/netstorm.tarc:d/guardmyback.german",
+          "englishSha256": "77a1e0cbfce7e3aa65bd78dd7fe3b9cfdd1fe5dff190f2f6d7965868a465e660",
+          "translationSha256": "2283c6d69b6427a7a79ec667a07acf0822475ac21a727d858002e9a0de47986e"
+        },
+        {
+          "section": "[Demo]",
+          "source": "originals/netstorm.tarc:d/guardmyback.german",
+          "englishSha256": "8e69b6f78aa5f63b6189c894f2d46ce06b73d83bf873b15a313ef472b2a4afe1",
+          "translationSha256": "13b8f31ba312abc54ec8f9ca3bafab29a883e8ff71d6510726830715e1e89acb"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/guardmyback.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/guardmyback.english"
+    },
+    {
+      "file": "help.german",
+      "sha256": "0e60a59cd4ccf9e499530ab436dbc67623bd44ed9fb7fc39652ed07ca652bb4b",
+      "originalReusedBlocks": 95,
+      "reusedSections": [
+        {
+          "section": "<a name=\"sacrificeOutline",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "9f46c205d62c83ec239161b55a9ab955300eab64308c5ad8476965276cbf9df6",
+          "translationSha256": "7065a3ce34f8d7f33dbaac43107b548f727d38b36c1dea3d0aab18979f855210"
+        },
+        {
+          "section": "<a name=\"immobileHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "a5eac47fd5720d3c2c3170a8df470f24e495e3b04a214673a4b863eb97a4017d",
+          "translationSha256": "bb11f2ec7a381e21bf93c1c9477c5004cf5a680d1008c55048d5cd68fad093e4"
+        },
+        {
+          "section": "<a name=\"pickupHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "d6b7cd4d98bdf3c001ed277a2c3f60ded182ed4b71b5a174870d3ec534d07ded",
+          "translationSha256": "6d763840cd4a275e6cb67b80f201b520f5dde9be31c1cc4c22bdd53f247b030d"
+        },
+        {
+          "section": "<a name=\"moveyourpriestHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "1e8a25e66b2ff0009cbe9bf7e3dc919619e3885804018bb6d615a175709bfe75",
+          "translationSha256": "e46a6ae561e6a2dee75a412d23eb8978704a5dd9c5546dffb832ec1a237ffa9d"
+        },
+        {
+          "section": "<a name=\"performsacrificeHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "e49563a60646c994ec2170839ea76528997a0e077fb35e2e7d1f2d4199a9c6d4",
+          "translationSha256": "3c4f279d230502d36a7da5e585dbdfb4f50a267284dd0b74d14ed5e15fc99973"
+        },
+        {
+          "section": "<a name=\"sphereHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "53ec1ca8ea681771eebdacb82cb12ff1f6a4acd85fc282ee7b8464c58df62a41",
+          "translationSha256": "b9601f51e34ae211663e7a4848a325bb68641d5702ebaa96d7ec1f9f8f07eba7"
+        },
+        {
+          "section": "<a name=\"map",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "dbb51d477ef808fa5b599d13cfc65c2bb1803e2c6cf6d438b53c69e52ada214c",
+          "translationSha256": "dbb51d477ef808fa5b599d13cfc65c2bb1803e2c6cf6d438b53c69e52ada214c"
+        },
+        {
+          "section": "<a name=\"deusphereHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "50b3ba0b670bf6e64c56f03d23a8bb6eee68a747b87b8b537732ce91685adce6",
+          "translationSha256": "f2841c11ddd151675216a9b6dcf2077ba78479cf58be4db45d7e2d21e0874d55"
+        },
+        {
+          "section": "<a name=\"serenisphereHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "44873e1590077fa92b6920bdd2537cf7e477a641f7295d99fcb5e4a75a38dea7",
+          "translationSha256": "9edad75a622484f0509f0d818a0202e3ff6d6db75d8ab6066350dad2ff3e0fad"
+        },
+        {
+          "section": "<a name=\"pyrosphereHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "bd50d2da48b130113fd2c2529056afcabf91ca554c3e65c18b735c01bf0b6717",
+          "translationSha256": "16e001c530a89a441f2f58e3d82e0408245c234d758a08eb20a4fa7ee297eded"
+        },
+        {
+          "section": "<a name=\"moneyGumpHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "a62ecd2cc3c0020c3e07cfcd9dc0464f8466a087a92f3f1d773bb3577853ca0e",
+          "translationSha256": "1620d3fdaf84618bfe057904bdf0d2049bb8e4e8264c1e488334476429de7917"
+        },
+        {
+          "section": "<a name=\"teleportViewHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "2ff9ee7c1249e29a290669422924d42c3e45b1373a7588a5099bb06321a61fed",
+          "translationSha256": "f989fc71ec04f57d877bcd4176a10136f80c9e6c791d89bcada042f21b8386c7"
+        },
+        {
+          "section": "<a name=\"minimapGumpHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "d4243af67dd70ee5388c5540a813050ffc9e491bbb411a1301aac555d495d173",
+          "translationSha256": "e29dad5ee40914dbb1d310cf9225e863a0eb978d94f34e14876b5553e24c1435"
+        },
+        {
+          "section": "<a name=\"tacticHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "5583133088af023fc7668bcadc554344b8820d25fa3f9e2e89ca514b0abbd238",
+          "translationSha256": "5583133088af023fc7668bcadc554344b8820d25fa3f9e2e89ca514b0abbd238"
+        },
+        {
+          "section": "<a name=\"tacticsHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "6ed187c6dafda17e7738f0d7bf96199fdc5992308a5ca2b862ead3ee6f87353c",
+          "translationSha256": "89bc4c6e07218d88b35996d06c67748874b320e8dec399e754f4c41e165ad74e"
+        },
+        {
+          "section": "<a name=\"salvageHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "a416213095bb18e42f00bf6324f28ee53053d44da4c81095c9536109e3911875",
+          "translationSha256": "c01446dd0d691ea4dab9b72cbee4b1dda9fd8d7036fb30c551e25267d490a00d"
+        },
+        {
+          "section": "<a name=\"daisType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "8bebc6c141c8c3827917a2fff72408dc8cd818c5b7a2bde00ee0f9ffd54464fd",
+          "translationSha256": "8bebc6c141c8c3827917a2fff72408dc8cd818c5b7a2bde00ee0f9ffd54464fd"
+        },
+        {
+          "section": "<a name=\"runeType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "17a021a31156c3e8247e8bbc2852d3187d02bb328b3ed824bbce171089269278",
+          "translationSha256": "17a021a31156c3e8247e8bbc2852d3187d02bb328b3ed824bbce171089269278"
+        },
+        {
+          "section": "<a name=\"priestType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "16a1e546a60ccf14cc5c59be2ae1973a819773ddc9a7801665cd64de1c319d1a",
+          "translationSha256": "c263ae52663aef92758bddd20f92179bbccc09fbe6a2924e4cf84b5d7858f875"
+        },
+        {
+          "section": "<a name=\"vesselPriestHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "52afb6d63c2e78a0981f72f21dbc6795cf822134e21bf2f7bde6e3fbf466c673",
+          "translationSha256": "c11a23e7d2c8eabc449269ab034b73c1ad35f4fbe918a0b189c1ecf3b3854a6c"
+        },
+        {
+          "section": "<a name=\"rainVortexType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "d5cac41c3e664b02d740718080b1be0320956551137c436a5a0aa4f2d2a0da25",
+          "translationSha256": "d5cac41c3e664b02d740718080b1be0320956551137c436a5a0aa4f2d2a0da25"
+        },
+        {
+          "section": "<a name=\"windVortexType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "b9982bb65b6e93a4266391a4a9b6a18f1229b841d4d71d52faef85b1660c5908",
+          "translationSha256": "b9982bb65b6e93a4266391a4a9b6a18f1229b841d4d71d52faef85b1660c5908"
+        },
+        {
+          "section": "<a name=\"thunderVortexType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "d49ba1e51d9656cec36c5faafe5ac16027b2e2107f0d67f18975d3eb416b4e84",
+          "translationSha256": "d49ba1e51d9656cec36c5faafe5ac16027b2e2107f0d67f18975d3eb416b4e84"
+        },
+        {
+          "section": "<a name=\"spVortexHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "77202d6d623369d1a7e687fe86768af57e9fd23f2c2d4779ac935176ba596645",
+          "translationSha256": "9391850ccf98ed5dbebdbc48148d955f495a927b757f0b36ffe8944f6bb78bab"
+        },
+        {
+          "section": "<a name=\"golemVortexHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "5e15496393a93071fe6808f86580ce3a6462782ddb29ed133e74ff3f954028b5",
+          "translationSha256": "f3ed16c00a2f9900c0a21df96f092caaa344564320075b4e8580cd8a354531f7"
+        },
+        {
+          "section": "<a name=\"influenceVortexHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "0a30defb2d72b33c980f2809a5225bf88465060090513c72b9e4777e8e4bf71c",
+          "translationSha256": "cdca51d299beb9dc5e9023857ee10a5621d492d36429fcbe3071a8c2669b3234"
+        },
+        {
+          "section": "<a name=\"serverHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "31cab53f8461077605b45a046135de3387761f79c323d7a9bb9789e716088b98",
+          "translationSha256": "5f8f1fef904b7cfd969acf8823d6a7342eaf1632ec79d94960e220761bc6fba6"
+        },
+        {
+          "section": "[[ DO NOT TRANSLATE YET ]]",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "37783109887a946f73c1df3a933ab5fc5dd76dc33937ce7f12e4688670873af4",
+          "translationSha256": "37783109887a946f73c1df3a933ab5fc5dd76dc33937ce7f12e4688670873af4"
+        },
+        {
+          "section": "[[CONTINUE TRANSLATING HERE.]]",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "30fa9ad7733ff50cc22af4c2f10c10e6c52be2dfe40ce9d1ca136065495abd18",
+          "translationSha256": "30fa9ad7733ff50cc22af4c2f10c10e6c52be2dfe40ce9d1ca136065495abd18"
+        },
+        {
+          "section": "<a name=\"obeliskType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "0387d27d048431050a150c3f19f676a1991aa6badc1f01d3a2b4c5fbd6b3b764",
+          "translationSha256": "0387d27d048431050a150c3f19f676a1991aa6badc1f01d3a2b4c5fbd6b3b764"
+        },
+        {
+          "section": "<a name=\"buriedType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "246e03cb8afd2323d5cfa0e2f9c9f3395acee1a62de2dc5b531c9cefcd18a033",
+          "translationSha256": "246e03cb8afd2323d5cfa0e2f9c9f3395acee1a62de2dc5b531c9cefcd18a033"
+        },
+        {
+          "section": "<a name=\"bombExplodeSmallType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "33bd29fb6e5632c2d78c8f5742e30a9d6b684e6bafb49fe116dd5d852eeaf8e2",
+          "translationSha256": "e6c68dd9ce59f87639dd42050e98e82a821bcdfad960fc43e1036e6f21f887b2"
+        },
+        {
+          "section": "<a name=\"bombExplodeMediumType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "e5dd2b3c7e8765d1139cdbc86ea14bebe6fbf435800804a6698f1b9206b54761",
+          "translationSha256": "e5dd2b3c7e8765d1139cdbc86ea14bebe6fbf435800804a6698f1b9206b54761"
+        },
+        {
+          "section": "<a name=\"bombSpecialOneType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "07455a0846c95b21841531e47379283bd5d7454592431ea8727b70850325f632",
+          "translationSha256": "fff7e02da182ad0fdf6f8aea8c51d3b4a862ed8eec8e69dc928cb403ea16ce89"
+        },
+        {
+          "section": "<a name=\"bombExplodeLargeType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "e7cba1b812870be268bf62a1b5942e48f8bc82e38ca6185e5aea10d79acfe1fa",
+          "translationSha256": "9f57951f2b8ad694c7b68cc16e7c9cbbd5ae7b66f36ac5dcd1f4e0627e36e18b"
+        },
+        {
+          "section": "<a name=\"bombHardenerType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "a1bade247eee250f5d4af87ea4450ec044fc585a38dcb9726dd99304988fef99",
+          "translationSha256": "4c3a44439909080c519be5910521a633e97d07cb7ceb358191a4f5f17a34d195"
+        },
+        {
+          "section": "<a name=\"bombHealType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "145d62bc1028d6d002fc81ccc33ddd817dcb28e54231b014c3fc9a72d5555c9b",
+          "translationSha256": "b361f264b0141a6591dfba7f996e4fbab58f924aa5f2525eacb11f2fde8b860f"
+        },
+        {
+          "section": "<a name=\"bombInvisibleType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "f84c8222eabcf29d51489b056fb8d63a69406a42290e1e776bc981f38a409d6a",
+          "translationSha256": "ad27dfbce4b6db719be3c2be73ca98f18ec8bd86548103b746c639e73cf58e15"
+        },
+        {
+          "section": "<a name=\"bombParalyzeType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "21366b6888d7ef71bf312ba4cabcc127b657be6c171998499c0af22d5ba04bcd",
+          "translationSha256": "431c764260b849e389d6a2698fc371f90ef0886ab64555176130273135a48631"
+        },
+        {
+          "section": "<a name=\"bombTreasonType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "4ae1cb65458b5227f3915d4d68d522548fed9f8c5710de302276330ce75ba5b5",
+          "translationSha256": "c33e182ef383bb3b40821c568f0914a4a8d50a3e9f963156f936bd4631ad654b"
+        },
+        {
+          "section": "<a name=\"factoryHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "8c0ffb450b08cf39501a31350aceda0864908524aba2d794892f3cc89e142415",
+          "translationSha256": "8c0ffb450b08cf39501a31350aceda0864908524aba2d794892f3cc89e142415"
+        },
+        {
+          "section": "<a name=\"sunFactoryType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "5afc76e5e0600824e30497c874bf638d20d4e938a1f78b977f1f4c4f509e0ec3",
+          "translationSha256": "5afc76e5e0600824e30497c874bf638d20d4e938a1f78b977f1f4c4f509e0ec3"
+        },
+        {
+          "section": "<a name=\"windFactoryType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "d757d454a9a6ac49df3764f70228edddc30aba30f359a77bc6e936787a0bd930",
+          "translationSha256": "d757d454a9a6ac49df3764f70228edddc30aba30f359a77bc6e936787a0bd930"
+        },
+        {
+          "section": "<a name=\"rainFactoryType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "05f69863cfb9ff1a979b1a8fd616a814fd11f8f2f0d7a0f6485153be05633d33",
+          "translationSha256": "05f69863cfb9ff1a979b1a8fd616a814fd11f8f2f0d7a0f6485153be05633d33"
+        },
+        {
+          "section": "<a name=\"thunderFactoryType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "fe70aa5db3031af8d9c228925f5ea4334c8171388af35e6ebe5d1b8e37858852",
+          "translationSha256": "d07b23f9dd182d830cf927771406bb591f6fe573f235694976038aaca0290a42"
+        },
+        {
+          "section": "<a name=\"upgradeHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "4711a904e92bf4d75fd35e505bc425e4ff72f6367568b32a750cdb74598a80f2",
+          "translationSha256": "ae719d94996437e1b70b4718de4b84021bd6b190460eceaf4c00ac702515234d"
+        },
+        {
+          "section": "<a name=\"researchHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "26274a5983a06df496177d2c98c0b340bd06a81f7674cdddb146e25b2ae350ae",
+          "translationSha256": "26274a5983a06df496177d2c98c0b340bd06a81f7674cdddb146e25b2ae350ae"
+        },
+        {
+          "section": "<a name=\"technologyHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "b9c4e2142cb7e6fed56bf6c1b38f8e2e599ad34d3a5669ecfdc0f708cc5c9029",
+          "translationSha256": "ab55b73b1a392476dc015f0d3545b2cb1d001d1e679f2c32565500b73f54d15b"
+        },
+        {
+          "section": "<a name=\"geyserType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "aa5e0e80c30ce1a80ea303f720d8cc35601f52547efa35805b0610341d09b9c5",
+          "translationSha256": "aa5e0e80c30ce1a80ea303f720d8cc35601f52547efa35805b0610341d09b9c5"
+        },
+        {
+          "section": "<a name=\"nuggetType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "ca95bf21ff68970769251d4fa635b24b590047f4a583857c20220f25c169c1c3",
+          "translationSha256": "fd3b26853da283f8100ea4365729db1439888cbdf05faace45e9a104d36d8869"
+        },
+        {
+          "section": "<a name=\"sunArcherType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "3ac1e813a0a6e7aa7bdb70719aa805eccb2b6ce85f0bd201a80a0b022e64f90d",
+          "translationSha256": "0622ae45e3ae2800fa9691b82cabc1c550decfe2e77cb316226fa58a9ba2a60e"
+        },
+        {
+          "section": "<a name=\"sunAviaryType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "91d965419b0290a9fb6c0113e5a599383bc5d3811b3307024ae749aae5d98af7",
+          "translationSha256": "1ced9605611a046798287840a33413aeecea1f9122def6b8b0328f288fc53d8e"
+        },
+        {
+          "section": "<a name=\"sunFlyerType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "a0fe15093cbf2d78798e141a0ee50428b7d1dd8b388ddf148566b5a98d1cdd0e",
+          "translationSha256": "e823bc7b8f0ee8f9c43fdc1bd97695a14d271f01531db98aeeccbdb2b010e3a1"
+        },
+        {
+          "section": "<a name=\"sunBlockerType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "13ddd48092994ba75a3146a403de9229106140f1870efa6f45896b1fe24bbdeb",
+          "translationSha256": "e44a9a78e1d7eb7f3170dd60ba98a82e237bb1284e490bd9f7721f1646953b15"
+        },
+        {
+          "section": "<a name=\"sunCannonType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "4a49714381205e37cb860d947d31a88ca5fa924d21bc798ca6fc9c7be5771299",
+          "translationSha256": "a7268dcdf5aca837d2ed4d4dd0646ddf146cc6323fe0f00f445f4149de004ac7"
+        },
+        {
+          "section": "<a name=\"sunBalloonType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "ee920ccc15d4fc921b71f365b261fb0928e82e206a980ccab2db466884c4d8a8",
+          "translationSha256": "127b8038c7d807fb73b0b411ef209d8d9677d21d1a67f5f706e55a08d7205bd4"
+        },
+        {
+          "section": "<a name=\"sunFenceType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "a5dc5ee5232b44f192ba24269fd2e3dfbae401a534f473171b44bfe04e7f044e",
+          "translationSha256": "68ffd6a58b487c7ca58dfe45c77912a61d9a8d156154a439829a55bc882e2d7c"
+        },
+        {
+          "section": "<a name=\"sunWalkerType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "48d47e5f792ad0c66cee51a6495ba7f8cc211171ba1e4a3e70da3774a5874696",
+          "translationSha256": "8291c07a7665d0522c5ff978ecff09d1d025c72619d91a394bd5dc0ff81643fc"
+        },
+        {
+          "section": "<a name=\"windArcherType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "e933d4f2d15154df37e69756a240e42714df6e21d4373260f65d24bae7284caa",
+          "translationSha256": "88a25e55c2234512622082dbf489bc4052931e7e9a2220c49da03be2e4111ed7"
+        },
+        {
+          "section": "<a name=\"windAviaryType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "722ffb158cda1ef102632c5284fd52138d06d24b824c07b7e7e3f2162ea841d0",
+          "translationSha256": "bc7e4935f5c7976bdd650d0d4c31cce2d53d8fd338862bc303986ec3202ffcc8"
+        },
+        {
+          "section": "<a name=\"windFlyerType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "162075f5a9845478fd478490ee0476287b80d1e181a05cc171641fba5db64ae6",
+          "translationSha256": "f4b92bb3ac1abac90dfc2968ef0826a258aba0297b2dbe260b162c044d8fe999"
+        },
+        {
+          "section": "<a name=\"windBlockerType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "d17076381668ae145e0507b8b5edb80779653a1056b4ddee4222aa715dac9673",
+          "translationSha256": "edd666195d1657b9d08843bd689d13866eaf8e1e0cc130ac4fd0b5f6af4e89de"
+        },
+        {
+          "section": "<a name=\"windBalloonType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "5f278484b102ad7935ae53b2ff3c6bde371ef92b36c37246c63128f168e1ef93",
+          "translationSha256": "0f89d1a3caa9456f751c2cc8d74399157993e5a5e0bd16aa4e52d668aa1720d0"
+        },
+        {
+          "section": "<a name=\"windWalkerType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "76b666f5a5436358e0a946446e20a49defbb16511b69f218a3aa256ac8ee08f3",
+          "translationSha256": "54af6607a7d4fca1b9f648f6a0aaaf093c314bbe181a0f95e664856e1775fafe"
+        },
+        {
+          "section": "<a name=\"thunderArcherType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "b4c3de2d853fb6ffda046d09e97bfd6b41fbd695a305f95b72795c215fa79553",
+          "translationSha256": "a00af6e9f0d6fe495bc64cf1a1de62692822647f12a37e6b2451251afee2471c"
+        },
+        {
+          "section": "<a name=\"thunderBlockerType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "1873127449a3312423a496a2ec3d8153852a29cfd7bd8a76b36646b37e88e67a",
+          "translationSha256": "a0b94ba081b04be0e24da1268f956ee98e9a2123eebbbb2a01edf1796ef92cd5"
+        },
+        {
+          "section": "<a name=\"thunderCannonType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "19c83e9199333e7a425c3f29fe77e16a18856b6fa4a5b249fbe7d72d8aae9443",
+          "translationSha256": "e129d3b3ada9243e6a379567c2c52edc04519879fcd4b6ed9959ab971b1e5102"
+        },
+        {
+          "section": "<a name=\"thunderFenceType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "8c57849e78c38310e061e93db1e30f5d1150daf0a4c89658d43dcdaf4c18eb60",
+          "translationSha256": "9a736ccfa6a18ed430246f0faed104ceeb3b82728937da48905c15452eaf97d1"
+        },
+        {
+          "section": "<a name=\"thunderWalkerType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "3c76c278071d274f756529d45e928a1e9ffe8559dccfd589383dac80460b3695",
+          "translationSha256": "3c76c278071d274f756529d45e928a1e9ffe8559dccfd589383dac80460b3695"
+        },
+        {
+          "section": "<a name=\"bulfType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "e9bc5f0c0d1c4654d4ea5a91cae68a87579348555b5051495239bda3eceb8e47",
+          "translationSha256": "d296121e90cd6748954fc1ae33e8bbb051dc9762bc2f75c682f29a3d669cb477"
+        },
+        {
+          "section": "<a name=\"rainAviaryType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "0f0d4f5f5b5756c1b0e5333662106d3a26d78e2b89134aab29a39b974edacba1",
+          "translationSha256": "f87ba51f3c313acce2d1b9f1922917b6e4e1abae14db60c77d2c420bdcb0eb2d"
+        },
+        {
+          "section": "<a name=\"rainCannonType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "787efcdc9fca11497faded7876b83a86ca126f3dc0a0e48cde430aeec7faa11b",
+          "translationSha256": "93904996f4ccaf14c96c79defb29e55d30c1377d4ab41dae3b94897593f8bab2"
+        },
+        {
+          "section": "<a name=\"rainBalloonType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "b2111266db78c5face727bcf65dd485610e2d8fcf26624d235ccfe622367ad13",
+          "translationSha256": "e5bbeee08844c5d1817c81e9941a1ceb99aff250e2455e3b002c821fa2f2bec0"
+        },
+        {
+          "section": "<a name=\"rainFenceType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "aa849baaef4f5f3fb2844d5f7117379d4c81628acfd450c0ce67c54bec98ea70",
+          "translationSha256": "4b793f5d08fbe063126e333ecd8487363e04c5cf39cba56b64e8c17d6c58035b"
+        },
+        {
+          "section": "<a name=\"rainWalkerType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "b9d4882f53b07304abf4b0635cda33ccb391d8fd2caba4c20bce303764eded22",
+          "translationSha256": "e26920faf081f425094fddb745ea57d216849cf44a84dd88691bb7f6776591aa"
+        },
+        {
+          "section": "<a name=\"transportHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "d0e64a08ee6d61b255943ee37ff106c4474b8aaa3293df4cc1785ae9ba9a5984",
+          "translationSha256": "d8fbebf318279b90475a87f70cc9e1d887c9c131a855db9b5f1b53f52b8dd9ef"
+        },
+        {
+          "section": "<a name=\"shooterHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "b0d2b61ea27452acd38c9abe5f82a0a44e459f1fef47fe2231fac4600c2a6ca5",
+          "translationSha256": "d77f156970946e51afbcdd3cc6e99cc8d6f20a32566f0838fa5cbc484b24f587"
+        },
+        {
+          "section": "<a name=\"unitHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "6271a932524c6a3543ff9aa28f3a65a8f9741971f9352a6b04b8fbfd95dcde08",
+          "translationSha256": "e1b5323c6127cc8e5673c9fb6b7b72975dca9ce9d9696cc005d7624a12d67e4e"
+        },
+        {
+          "section": "<a name=\"rainVortexType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "d5cac41c3e664b02d740718080b1be0320956551137c436a5a0aa4f2d2a0da25",
+          "translationSha256": "d5cac41c3e664b02d740718080b1be0320956551137c436a5a0aa4f2d2a0da25"
+        },
+        {
+          "section": "<a name=\"windVortexType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "b9982bb65b6e93a4266391a4a9b6a18f1229b841d4d71d52faef85b1660c5908",
+          "translationSha256": "b9982bb65b6e93a4266391a4a9b6a18f1229b841d4d71d52faef85b1660c5908"
+        },
+        {
+          "section": "<a name=\"thunderVortexType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "d49ba1e51d9656cec36c5faafe5ac16027b2e2107f0d67f18975d3eb416b4e84",
+          "translationSha256": "d49ba1e51d9656cec36c5faafe5ac16027b2e2107f0d67f18975d3eb416b4e84"
+        },
+        {
+          "section": "<a name=\"vortexHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "cf94f7a7155a01bba592e8a77cfed0e8a9ab5848e07cd252c52d9bebdccadad5",
+          "translationSha256": "348d85c33d19a48f3c6cb7d7737bfe3486403029bc6b814d384bdc91db3c1023"
+        },
+        {
+          "section": "<a name=\"spVortexHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "77202d6d623369d1a7e687fe86768af57e9fd23f2c2d4779ac935176ba596645",
+          "translationSha256": "9391850ccf98ed5dbebdbc48148d955f495a927b757f0b36ffe8944f6bb78bab"
+        },
+        {
+          "section": "<a name=\"golemVortexHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "f9b6d9c8946f0342e2cab146d4b81491ce8732a7011724de49b350d2a9ff430e",
+          "translationSha256": "f3ed16c00a2f9900c0a21df96f092caaa344564320075b4e8580cd8a354531f7"
+        },
+        {
+          "section": "<a name=\"influenceVortexHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "3b4fa2c4b3f1bca3aeef74f222a86e304d2f8e806d46fce76f52fdf56330bf07",
+          "translationSha256": "cdca51d299beb9dc5e9023857ee10a5621d492d36429fcbe3071a8c2669b3234"
+        },
+        {
+          "section": "<a name=\"moneyHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "8db50428203f7365b0cba0a17bf21fee52d5ef7917a505ef6bfaabc490941c01",
+          "translationSha256": "8db50428203f7365b0cba0a17bf21fee52d5ef7917a505ef6bfaabc490941c01"
+        },
+        {
+          "section": "<a name=\"stormPowerHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "aff23d9a0d78a7bacb82155f0871264aefb4ca55fe02e54cf9830e56aab788c9",
+          "translationSha256": "959dc53472bc3454376166a4756fecbaf34b67d952afce94e4292f22f3e0d40a"
+        },
+        {
+          "section": "<a name=\"outpostType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "2b8c5afbd9ec2a984b973b3dc392e9211d604fefba44687a7fc16b777bf406c2",
+          "translationSha256": "2b8c5afbd9ec2a984b973b3dc392e9211d604fefba44687a7fc16b777bf406c2"
+        },
+        {
+          "section": "<a name=\"campaignHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "7df49b2dfb696cc2f4f027d0cae5ea880772f0ca902faae7a0d687855105575d",
+          "translationSha256": "7df49b2dfb696cc2f4f027d0cae5ea880772f0ca902faae7a0d687855105575d"
+        },
+        {
+          "section": "<a name=\"multiplayerHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "3ff267e855caa0524c9547d9f36058325c4230c6d587814786f3180e991b01b3",
+          "translationSha256": "13b3f58531b68203e62b18b2612dee68eca1b50398b19aa4417be8921755b4d6"
+        },
+        {
+          "section": "<a name=\"reliabilityHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "8c6da80b88f3ebfd8fc505ddbc3a58bfcf6612978a023483a6e67c0dd19582d4",
+          "translationSha256": "9c3ffb5c89b1cbf42a2e9605cabf49d57b9f40da7d34608752dc4011042bb430"
+        },
+        {
+          "section": "<a name=\"zoneHelp",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "c6ad828a76f2c42729e2911d15d564fd8c13004d9c5cbaed6014b2bcf12a1a9d",
+          "translationSha256": "c6ad828a76f2c42729e2911d15d564fd8c13004d9c5cbaed6014b2bcf12a1a9d"
+        },
+        {
+          "section": "<a name=\"challengeIslandType",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "6333617760f3f247cbfa9c9a26a39c015ccb2b2295a0d30cdc18b6db8b8db5ad",
+          "translationSha256": "b591feef83e6404161b30bb264d3a5549ba8f923840d89033f31f5408c0dec42"
+        },
+        {
+          "section": "<a name=\"playerListView",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "7c6ac4b000b93d301040d5689e1dbcc3c851738dc1aeb9ec10ac5f3692fa0eff",
+          "translationSha256": "7c6ac4b000b93d301040d5689e1dbcc3c851738dc1aeb9ec10ac5f3692fa0eff"
+        },
+        {
+          "section": "<a name=\"battleStatusView",
+          "source": "originals/netstorm.tarc:d/help.german",
+          "englishSha256": "fb16ca801f88326a717505428776bab7f872b1587fe6466191b887e901857468",
+          "translationSha256": "fb16ca801f88326a717505428776bab7f872b1587fe6466191b887e901857468"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/help.english"
+    },
+    {
+      "file": "masterofwhirligigs.german",
+      "sha256": "afe628bde6773a1465d8fd12a91861fe8d5638d673728b682a920e01ccc5fc33",
+      "originalReusedBlocks": 4,
+      "reusedSections": [
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/masterofwhirligigs.german",
+          "englishSha256": "2f1837d8300ec4f497a014061174734682021a353321949f585e8113d2af9355",
+          "translationSha256": "52cb6e3a36b3d087188d5ebfaa9b516cfe4af8d4a02d82a9bd781390ca0c9902"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/masterofwhirligigs.german",
+          "englishSha256": "b5f36903c9f9a21fd35fed30ac84d2ac9d5467854b7d3ca048852245c99a4da1",
+          "translationSha256": "efca0c9ac46f67d0be60a0ac4314a87d8de8c45bb78b7ed88bd36ec2d3393e54"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/masterofwhirligigs.german",
+          "englishSha256": "9d6bb47f257a00ea76d25e08231a790e72b7262676c68f5643c0dff6c6091ce2",
+          "translationSha256": "435e6f45d2769331a2d765becbb1513ec70466cf0e78d2c8a4fb7b751236cdbc"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/masterofwhirligigs.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/masterofwhirligigs.english"
+    },
+    {
+      "file": "offical1.german",
+      "sha256": "bed5f104529cfcdc51fbe0c633ae72d68a356eda2ae0995c38ab65586d2d8083",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/offical1.english"
+    },
+    {
+      "file": "offical2.german",
+      "sha256": "036b2fc64a1792b4a953ea911c277b67df8909574bd01211c87c4d333c8fa211",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/offical2.english"
+    },
+    {
+      "file": "offical2sep.german",
+      "sha256": "d45d2f1d422415ec99ab2d03a7d8ca811a370689c11e93eb5b998aaacee61beb",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/offical2sep.english"
+    },
+    {
+      "file": "offical3.german",
+      "sha256": "edbb1e2c299c0eb93ac2a16b5e3a8b4abc61ec902c9b4e9aa7c64b843431e2ce",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/offical3.english"
+    },
+    {
+      "file": "offical4.german",
+      "sha256": "aec2659c094552e6be36905a0b05bbb33960445d86b45f02b458d51b25dd23d2",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/offical4.english"
+    },
+    {
+      "file": "offical5.german",
+      "sha256": "1156f8628af592159d34dc98d91c9419eca7adbb62fa3fec1a23d88239a513ba",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/offical5.english"
+    },
+    {
+      "file": "offical5sep.german",
+      "sha256": "d45d2f1d422415ec99ab2d03a7d8ca811a370689c11e93eb5b998aaacee61beb",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/offical5sep.english"
+    },
+    {
+      "file": "offical6.german",
+      "sha256": "f1e072c612de41933eaba196d80c52b12db329db7c860455d45bfe70d7dc6adc",
+      "originalReusedBlocks": 0,
+      "reusedSections": [],
+      "source": "originals/netstorm.tarc:d/offical6.english"
+    },
+    {
+      "file": "rainvsrain.german",
+      "sha256": "a967c54a8da8d16cb3c12d1a2138746abb503c84fafaf0595ebb5c3441b70c70",
+      "originalReusedBlocks": 5,
+      "reusedSections": [
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/rainvsrain.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/rainvsrain.german",
+          "englishSha256": "b061fe41ee7c8c26eea8066bd041af9be3fb0852951dc9acb7c6764dd28b3100",
+          "translationSha256": "ccd4b8bf89a83336708e56039aab408e4577a3c48db1f3cf8137f0464d36e0e6"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/rainvsrain.german",
+          "englishSha256": "2e428062cf39072803715c41a0dbd9592963315ce55f4de2f2d5f8c86caf3557",
+          "translationSha256": "cf9088b38b009345206a26848cf2a3dacb358ab7fc4f9ad61ce0feb0753bd329"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/rainvsrain.german",
+          "englishSha256": "ca2d78a85411b59b8233637c6f77a8083d8af73a3609e2cb49838c6a3fd8f126",
+          "translationSha256": "f844f97e4acbb01ab08570659f49771134b17f7292c62c327c40867f7c2bb11e"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/rainvsrain.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/rainvsrain.english"
+    },
+    {
+      "file": "runforit.german",
+      "sha256": "21a31a78234916be6edec8830de9b05e1668e916955e8b049a109bd7844d8499",
+      "originalReusedBlocks": 6,
+      "reusedSections": [
+        {
+          "section": "[Init]",
+          "source": "originals/netstorm.tarc:d/runforit.german",
+          "englishSha256": "09f2988f5f85222d4c7f955e5d0165ce3caf5982e19b2f489c7d4cd9c1396c05",
+          "translationSha256": "09f2988f5f85222d4c7f955e5d0165ce3caf5982e19b2f489c7d4cd9c1396c05"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/runforit.german",
+          "englishSha256": "9e0dfe3064c0f7df270c4448c85805ea773f475fabf0506c11aa6f63163cf387",
+          "translationSha256": "77e7c963d53e9042a64e6b0fcee3b4b358f6ce9238b22e1d5349a4bd2e939b51"
+        },
+        {
+          "section": "[A1.]",
+          "source": "originals/netstorm.tarc:d/runforit.german",
+          "englishSha256": "0560bf26932976ced6a306a93c105629e03fae1fcadb25f550b362deb8647a69",
+          "translationSha256": "86cb776a4fa1c56a81bc7b1ed0a420e0ed9aee6fbe4eac5232cc69c3c1225aee"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/runforit.german",
+          "englishSha256": "6a452053b0fdc662c74b2784f3d8a3671940a6fadd3ade443c7026784b3d1ceb",
+          "translationSha256": "081e9b62585bb0ab73cb62d28c728c6288fa5c868384aba157d44db0c591042a"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/runforit.german",
+          "englishSha256": "70002db2237e11af4b6a962d38be22809c8fb8d79f54f72008708ca306bf2467",
+          "translationSha256": "8bad8a9f3f192d52673ba6a2d75bf1abf691968a76f7ac12705ac946e16ecf3a"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/runforit.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/runforit.english"
+    },
+    {
+      "file": "savetheisland.german",
+      "sha256": "c34bbd9dcddbd5fbcef90709e596a93c0e0eee1f6babd06b7c0b830b5c70cf8e",
+      "originalReusedBlocks": 5,
+      "reusedSections": [
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/savetheisland.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/savetheisland.german",
+          "englishSha256": "aa7342093dbd2c951cd90d2d9f3751f0fbb65d446a5d64073b2f567fe490a129",
+          "translationSha256": "a389ad0cd5bba82c39c78c9ebeb7ff3423da0c65dac744243e5b92ee1820679f"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/savetheisland.german",
+          "englishSha256": "0ebb394e1fb71b21f23e0caf41c17196d1df0b7efd0eaf54f23265ce8e36b9c0",
+          "translationSha256": "6220dd87fb8cc2e5ef3171c77b75a4c40b7c9054c57d7d36dbdb231859e074c7"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/savetheisland.german",
+          "englishSha256": "308ea5412e4d9f730821b49bee07f402487e62e79dc798745a748599f25c17f8",
+          "translationSha256": "446ef6c5071aadaa4e961f8af40a8ae3d1e970607d69ed8c7ffe56a5f7ef3cfc"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/savetheisland.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/savetheisland.english"
+    },
+    {
+      "file": "surrounded.german",
+      "sha256": "d77f4c237aeb4396d367409443a63c1154d8fbcb2aef2934b5f24684b2c4c992",
+      "originalReusedBlocks": 5,
+      "reusedSections": [
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/surrounded.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/surrounded.german",
+          "englishSha256": "e48021aa54e817503f5e9dd44239766a318edaea08f24aa956a168c8ec75f8a4",
+          "translationSha256": "e7b19bc5e50486bc284a8e02dc62fc22312a1139873cb0e3b7744a1a5b886641"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/surrounded.german",
+          "englishSha256": "a8baf8b2d9e6ae7912f31214d8d196763e8e4a1347321dd3bf6ebd206f493edc",
+          "translationSha256": "cbb6894d37f882be2017b8ebf8805d14e6948f5b96dd77221f6e385f32f658d3"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/surrounded.german",
+          "englishSha256": "aec810aebcdc5f06077d9a989e113cc9a9861c3b192136580de316d4a060225b",
+          "translationSha256": "6ad77b7a1e1d422644ebd2e7c4000668b31575a657be677fd5b3821098840e02"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/surrounded.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/surrounded.english"
+    },
+    {
+      "file": "tell.german",
+      "sha256": "f186c73e5a493aa226930f5a95dbc12ea1205213d56c89f64dab994294527f91",
+      "originalReusedBlocks": 111,
+      "reusedSections": [
+        {
+          "section": "[COMMENTS]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "9c006aa6e7f91fee4a920c8492375f705c5d5937561fc1a713b9bc85b5b8b5c2",
+          "translationSha256": "9c006aa6e7f91fee4a920c8492375f705c5d5937561fc1a713b9bc85b5b8b5c2"
+        },
+        {
+          "section": "[*********]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "cecdd0cfa8346fb509ce7b5a97069c131f37e78518e2f01ca136e30cd98d2eb1",
+          "translationSha256": "7f530bcbde2709a669cfdabea03742fd5ea5aa9dbe7afd0fc6d19a2420cf4daa"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "8fb50c84b8697df6448db9bb234582c9d8c62082d4d949dcbacb15fcdba70855",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[DemoAi1TempleDead]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "5dac81f7b58b471f1f2887707faf5abf9c55347afa0f68d7801b599fb332efc7",
+          "translationSha256": "5dac81f7b58b471f1f2887707faf5abf9c55347afa0f68d7801b599fb332efc7"
+        },
+        {
+          "section": "[DemoGoodTeamDead]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "f7c9f03885a67b7b276ebf1a463adac3ca5a6f62fed9c74c828a1cf246dc7bbd",
+          "translationSha256": "f7c9f03885a67b7b276ebf1a463adac3ca5a6f62fed9c74c828a1cf246dc7bbd"
+        },
+        {
+          "section": "[DemoBadTeamDead]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "68d69e734076e693fea36706ebce51c2ecf52c863e3d00e98fce41ee9e077e02",
+          "translationSha256": "68d69e734076e693fea36706ebce51c2ecf52c863e3d00e98fce41ee9e077e02"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[DirectDrawManager2]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "ada08197eabd7078958bcbb008188d196f1f3c28dc12e5a78ba8af67b3e4f2be",
+          "translationSha256": "ada08197eabd7078958bcbb008188d196f1f3c28dc12e5a78ba8af67b3e4f2be"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[***********************************************************]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a",
+          "translationSha256": "676b6b394865156b1d4d7b8cb7cd13e4ddc3838a3f55c9f5933b521d4ce2373a"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/tell.german",
+          "englishSha256": "efd46f339dee00c23c4cc85a28aae15b40fd78903c3150c3e8e3f47a4445f58d",
+          "translationSha256": "efd46f339dee00c23c4cc85a28aae15b40fd78903c3150c3e8e3f47a4445f58d"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/tell.english"
+    },
+    {
+      "file": "thenoose.german",
+      "sha256": "456822dfe2ccd6d9de1f3fa6e22228d92c7edf5a497ce449f01d94f64f04c72c",
+      "originalReusedBlocks": 6,
+      "reusedSections": [
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/thenoose.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/thenoose.german",
+          "englishSha256": "f3e3c7b8d24cf9f237f47c5745595d60beecb67493c0d2c2db08a86f73064b68",
+          "translationSha256": "68fbb2a9c8bf8d983988e56fc2becde221db795dedb824372c053dc86a547ce9"
+        },
+        {
+          "section": "[A1.]",
+          "source": "originals/netstorm.tarc:d/thenoose.german",
+          "englishSha256": "a5748f075929842e10c6165b8b5cda9c49504f48539207e4a6e0bbd9915ef641",
+          "translationSha256": "aa5927672bac69e93c3b1b21e40fe43d21ccc89d9cd1069bf00e948d729258ff"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/thenoose.german",
+          "englishSha256": "4af30fddddac9de2f31a612ae385fc35164555bc88d1089db51e2d7a927acbfc",
+          "translationSha256": "8e50231cafd1f8be255f2c03d188d957e06c0987bf11511e591621d713126179"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/thenoose.german",
+          "englishSha256": "142a72faa8e0ec80eded0487a350b7aa3fc536c626c8ab0d0658eeae4d9a6e94",
+          "translationSha256": "d01ee81a2f245427e416927b9197d7c3a64a227b23930f8c8eb117afecbb6f8e"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/thenoose.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/thenoose.english"
+    },
+    {
+      "file": "thewarbegins.german",
+      "sha256": "db655785570b598a7774be0cfbafed23c6c92c7323f9b245db4192bf8c7b57b8",
+      "originalReusedBlocks": 4,
+      "reusedSections": [
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/thewarbegins.german",
+          "englishSha256": "57ba031d05dbf4aeef70c07811850847116caacbb1a58d40e5d81a9bfc2595ed",
+          "translationSha256": "5bda4300db31bd4a5a04d7574b4cb1ec4eeb55a27800b4efcc0ae028649cbe17"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/thewarbegins.german",
+          "englishSha256": "215f676ad35277b1c7331323980bc505ba2da33a58494258298650f9fc66972f",
+          "translationSha256": "52c039168f64c50a7530ea299924e791459ff8c5b7047c6b1bd6166710f6c6a0"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/thewarbegins.german",
+          "englishSha256": "12a2b803dcdb20fcddfbbc1bab6a9d711008148d017ebb45be47d632339c0c3a",
+          "translationSha256": "349ddbd017643ca6e1f9d95e978d03f8a53978d0b937da89e18b91fb62334630"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/thewarbegins.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/thewarbegins.english"
+    },
+    {
+      "file": "thunderingpower.german",
+      "sha256": "a619a03aa29b7abb3f47cd2fa495b2a4c66831b559ac543cef5c26a32528b3c9",
+      "originalReusedBlocks": 16,
+      "reusedSections": [
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "2c64a707608128ebd721b3dad56641f9ade0b1ad8ce410bf50bb076858b9bcc0",
+          "translationSha256": "b814e0c8541273ad382e69c07747e021cccc3020f680170579458879e3f32da4"
+        },
+        {
+          "section": "[A1.]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "daa518fa1b1b722463d4dbff6d571e20b859fee6d061b4ee1f8cbc5034818703",
+          "translationSha256": "f8045b49e72b222c6b203f6ab58dc06e419a3cb3172f2e8c643bfbde9896aaa5"
+        },
+        {
+          "section": "[@20]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "2069fe4c3bb6fa1c49a60c373020d6467550f6f25885957d9149460320a70b5b",
+          "translationSha256": "5857c1cc285e2bfd99075000e43e9f932eacb9b6e84e562828cd46cb85fb360a"
+        },
+        {
+          "section": "[@120]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "98edcd0d528ac4c001d01db346d1bb412271e50974326e0bc6950702f7429590",
+          "translationSha256": "8d0d1156ea94ece15991d632008ddc60f3b2f516f02d6d8df1a26b0cc3ee9692"
+        },
+        {
+          "section": "[@360]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "8d24aca647eca7c2d56894b0a22a4b2a2877467b4339e95121a7e5de1d522bec",
+          "translationSha256": "e74b98761abef9ca6dbdbd4dee6ef938db556d1bfea8adfac0e7809fa1fd4217"
+        },
+        {
+          "section": "[@500]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "90955c04562e51d8822f9b13692f739bb87930e019470e61c3314ba7086443ef",
+          "translationSha256": "03e09c33f444bf210653a66e5377873ef81d74d10b6e7e62913373d4fe29402d"
+        },
+        {
+          "section": "[Wife]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "f00e27acd779b3c4e1b5ee1115f6f2353221dd33c1e3ef88c57214bd76fcbe5c",
+          "translationSha256": "c614d88356dd0d2fdf88665602851e57e938e8189b8294ae8ca9704d35d8fbd3"
+        },
+        {
+          "section": "[@700]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "46f53771878117a2f6021b9d40f89616f1a68ff01d68aaa4c64ee879ed04bd23",
+          "translationSha256": "b1619b00e0fa3631773efa93191991970b7508cf6e7538b128126130433c63a0"
+        },
+        {
+          "section": "[@900]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "d4174030aa5064597824af75c6f01331db9e2349ea5d40508c657b72c601610c",
+          "translationSha256": "d98b4b9bf464e1692481bf8602d4d183cb76c76f382e55be4e62f23b18689e8e"
+        },
+        {
+          "section": "[Surrender]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "a7dfbcbcae3a01fd81b4ca8ec05d24e9dd6089867671ee6e8816dcebaf3e87bc",
+          "translationSha256": "af9a978c3a4505aa1ec2d88f3367e8cbadf8eb2bf1a62e07a3498f7ab5ed4abd"
+        },
+        {
+          "section": "[KillSoldier]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "02c0e485849ce36c7e33cd2942281685287db0e26ee2e5820ac3f103edfdd5fc",
+          "translationSha256": "e18d17bbf4b8ccb4fa1726e797c0ac7bef00ba786f8fc3aaa7fe9649b42dd917"
+        },
+        {
+          "section": "[FightAgain]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "e500257c975c6d059d2994c230d1b29856787a05ac982238b195f4d29555cbf5",
+          "translationSha256": "e481dad22e509d5a813395d64c1eb6281b16e02e2277a78d70b12200df370feb"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "bab6616fb30b1ecd49254595752b93730f28edb0918fa6654d876f1e9e8acdf8",
+          "translationSha256": "59f95c9722eaaad16af8825691792db3907262f57f39fa31ad6bc1707675af4f"
+        },
+        {
+          "section": "[VictoryNote]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "636eb79ee3e8fa24a2d09229ccedd58a4c3945d307ba9fbb707e6fc0c8ea66d7",
+          "translationSha256": "2f2959cb31e1cd31941910ffbb67e1c4ab1246c86eae374fddcaf62a6e0b2d32"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "d1cb3885936f3a7dcf80f7ff9eb0c60decb251537687a9ac84d89243bfbdf532",
+          "translationSha256": "5ce775bdf11e3bb544d56fafe88e2ccdcd85a457a3b101e166d6b569b4f4ae4c"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/thunderingpower.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/thunderingpower.english"
+    },
+    {
+      "file": "totherescue.german",
+      "sha256": "4e639fff96cc0411074476056f8297473a143cb98849f2fdd27bb0f63e332808",
+      "originalReusedBlocks": 6,
+      "reusedSections": [
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/totherescue.german",
+          "englishSha256": "e2faea196bd61324e4f1e8bf715263c27ba7e6301e215fed93a3119b21ed051d",
+          "translationSha256": "12659bc11563a0b638761bbc0da9588ed30a6219a6de34d9f04499642379d4d2"
+        },
+        {
+          "section": "[A1.]",
+          "source": "originals/netstorm.tarc:d/totherescue.german",
+          "englishSha256": "24afa1dfceea88098248c24374facc6b80b501a569542bfd520e67a80fb06fc4",
+          "translationSha256": "017f4fbb5ace748d87bd3420695bdf1c77cc7bbe7e17ebdd018cd959bbbd4eb4"
+        },
+        {
+          "section": "[@120]",
+          "source": "originals/netstorm.tarc:d/totherescue.german",
+          "englishSha256": "4303c2eb4a02de750f18b0922b42a980b2630bba0331e2558384b715d1bf0680",
+          "translationSha256": "2a1814d5259bd96502030ffbf469ca11dd2b0abcae603063ece79fb6dc3d6dc0"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/totherescue.german",
+          "englishSha256": "bc5aa03cfb0b05a686ca04240bf3ff332801e1e6c42c055c18f2f73559fd586e",
+          "translationSha256": "50f6426e5e8f30510b05584841e4d7739940bb16b2090642a5d3c20009259df2"
+        },
+        {
+          "section": "[Failed][Ai2PriestDead]",
+          "source": "originals/netstorm.tarc:d/totherescue.german",
+          "englishSha256": "d9293171844dc0be7738e30e253e59f66a1daacc231d075396eddf80f41102d7",
+          "translationSha256": "d2f213fda9d6e99173dff6d6e0513602f4395a929373dc04a9f7b0df35c37902"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/totherescue.german",
+          "englishSha256": "28503e0900050c3ab06295cf235865793a4bb8a3693be42ac7456374984bf71a",
+          "translationSha256": "28503e0900050c3ab06295cf235865793a4bb8a3693be42ac7456374984bf71a"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/totherescue.english"
+    },
+    {
+      "file": "tutorial1.german",
+      "sha256": "f887da3fe66ea62f21a110ca6b15ac5f455756ccdc3649b7cc7de38f02e523d2",
+      "originalReusedBlocks": 14,
+      "reusedSections": [
+        {
+          "section": "[Header]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "61cda27c779d8dcf8fba4d4d8479ed266ffa5ab6b7fc4aa98756c27c1b759170",
+          "translationSha256": "6021aff4ff091cd82e0f9bd985c6c244e9d9b53a5674ff00002804e737a73494"
+        },
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "51bcbc455a38e032fe93aa8aafb02944ba9a4b099a7cea631929f70f4d0fac22",
+          "translationSha256": "36e4a4afdfc2f803d2dbdf2e502eb582653f5372e08a5e9f96163f299a1a8afa"
+        },
+        {
+          "section": "[A1.]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "6178e5facb80b96328f74ceb5a3943871ede58e46a02aa3af36d594ab3f1da6d",
+          "translationSha256": "44438ef96dc31df95a40782c61aee2d084c5865dc78266fa113af9ac22add024"
+        },
+        {
+          "section": "[B.]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "7596aed5365f1d0a595409124f0fc90120e19eeea8ed990a522f168725db3a60",
+          "translationSha256": "6e9a8e48ae97ac1e449a5caca318a270ce8075f353b68333e07413dfa7ddad83"
+        },
+        {
+          "section": "[C.]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "39877329a140d359458dd82ab4b5acf2bc85772bb66368bc7531cd26aaa6c384",
+          "translationSha256": "79a8d348641bf32f8abfc102ba963b213dc71ae04f117a47b749bf0062a4dfcd"
+        },
+        {
+          "section": "[C1.]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "09a9503017350e0902b14617ea31a36b06beb443d23aaa336c538608d999b378",
+          "translationSha256": "e385ed85ce7d35758a5a75a89f417f545ea02388e240ba088e5c3fe1fc697264"
+        },
+        {
+          "section": "[D.]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "1d79e3ccf617c7744ccaa8e371fdff001cd1afc53480b75578ea343e6706c0dd",
+          "translationSha256": "d165cc8c92206b8d729a6c77101be1daa1712c6364bdd9bbe816ecf270e0fa45"
+        },
+        {
+          "section": "[D1.]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "0ce2fefbd9a690b586a8126f7353af077d3c85b120f1d69ee934b8e6c45dde5d",
+          "translationSha256": "772e5779625759cc9bbe8aff3068ec9445ef372884a221901464a47c4994d780"
+        },
+        {
+          "section": "[E.]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "20f68ace8c663b819e4fdc8f445228ef0c0955d4a09e46211ad9b1bd82592bd0",
+          "translationSha256": "1f9155f3fb49bb497049fef53badf839195d8cb373234b0c0389e61a726b91c2"
+        },
+        {
+          "section": "[F.]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "62d97c80d218440ec932b9fe0347b66f5a92fca34886058d77a2b26522425d07",
+          "translationSha256": "6aad9e59ae4176ea593ade57a98551d9fe50230c91cc8968f606e9084e171731"
+        },
+        {
+          "section": "[G.]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "ffae9f17c84230655ff971008a868456047ee5b2553e7cc23e0ec07d07642659",
+          "translationSha256": "f52f826a7452da8f91b4ebd18444fb299cf4b67142455ca73347e49b1e5f54cb"
+        },
+        {
+          "section": "[NoBridgeYet]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "09010109e27d81d44fbcb510ba1f9bd2ca755b46b9dd90cd96f6e76aee53cd90",
+          "translationSha256": "c97870225e4cdc0428a913065e1e07892f4061b758ba1028ae685a55dd8b3258"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/tutorial1.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/tutorial1.english"
+    },
+    {
+      "file": "tutorial2.german",
+      "sha256": "32c1d19360d4120bcae2825db1a9c6a32ffeb1e1aae85f4c963e8c32a22c50b3",
+      "originalReusedBlocks": 16,
+      "reusedSections": [
+        {
+          "section": "[Header]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "dabe9e6f1dc023b82e94ba93580cddadbddc1136df7253631742e9f6e73a7552",
+          "translationSha256": "d10be7867fdafe27c79ecdc691ab47bbd01a47e70aed58f5e090def487d27b17"
+        },
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "6b9b22b6b753806122f5fc714e18f8347a8a1316ad6e30cac244c464133f344f",
+          "translationSha256": "be1be5dc992ff2defb397f7f77d39f36472b5dc2d623836e830448c70e5339e9"
+        },
+        {
+          "section": "[A1.]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "48ec9810f6d272b04a2c2efd0bd66ed5206ab979049efa640ea8a35521d9f703",
+          "translationSha256": "745cba53550432f359934fe6eb6a6c5a6933660e9fd57318e1592076056c3daa"
+        },
+        {
+          "section": "[A2.]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "911874f9517178136b3eb459000e0b4a036c0f126a5f64283bb39d0450cedabb",
+          "translationSha256": "450dbdff83be43d2ac5e533426cc5ae62469e324efb56c89ab5592d191672abd"
+        },
+        {
+          "section": "[B.]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "1fbb839b98631f792e6c5391ba0ae6617dd16c55b568510e1d30301bb6af3262",
+          "translationSha256": "34c6da6157f70188d447aa3660fb5ccfec906e42c3a1bdec25d3e2fb78629d53"
+        },
+        {
+          "section": "[B1.]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "e3fe5575e813a719052707c0d11322f1ef7d8542aea90c8b73cfa0f285c4885d",
+          "translationSha256": "9b6c1fc07ba87ba325173509a84c7de4be918d8696840ec334fce09f5c8b940a"
+        },
+        {
+          "section": "[D.]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "853cea336b141775f18189b283cdb6d9a15b2fab072efce88d3822a033fb70e0",
+          "translationSha256": "84b3696a300002d10bac634692d8a27138e740f97da130910742a8dee7b8767e"
+        },
+        {
+          "section": "[E.]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "cf17ac0c7392ec302fadcb7a98ff7d01128d481982448db7db254297ce6e10d7",
+          "translationSha256": "dbc4fea5748e2b17e8263b0f81a2379ce72ee7534a023323ca9392ff4e6f9cf7"
+        },
+        {
+          "section": "[F1.]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "328f5901ed6feba7cf922dbd00f26d26315c39001b8cfe92d07d04a289fe7015",
+          "translationSha256": "baf1e79efd91cdd53b85505296298d67dd0deec858d0da3d84e1054a874014f2"
+        },
+        {
+          "section": "[H.]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "3e0d7f9c81c19e19b20a13687556184d54584cafe8f22feea4252e1f4f9a9aa1",
+          "translationSha256": "3f92b5b6f2d54cbb707c0987b6123414162d93e1ee554bd6d8549e615cdada48"
+        },
+        {
+          "section": "[H1.]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "17be1d19cf1117a363af8048f558ab52e9a2fdfec5e5b7659f54664647a22362",
+          "translationSha256": "d58a47e9215e83401c5dc97055c00dd220a3c732ebee387de88e04af01319ead"
+        },
+        {
+          "section": "[I.]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "310dfa8091c9ee701fea7e43affac741b66ae7ace978514594ff78c0ab36f011",
+          "translationSha256": "51b7226f17b88e669562a28e56ee271ec2902b25a072fca8ef15ba294b5ab3d9"
+        },
+        {
+          "section": "[NotVortex]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "5a934596e50e3acabf92622832097fb814f1666977c5b9efed247547bdb63c3c",
+          "translationSha256": "9ef3dc4ec89e6d90a6a7c86a87dfa41e4323ec02587cf0e288ce678d0cf1637e"
+        },
+        {
+          "section": "[NotFactory]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "2d6dec1e1fca1de7d97353903de24795a028b14c53d4eb5160c4d0b3f24ffc5a",
+          "translationSha256": "fc0f7d2e7674d0c3d28eeb46adc6ae7a5cefcf2d62be6e2f5983d552d119988b"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/tutorial2.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/tutorial2.english"
+    },
+    {
+      "file": "tutorial3.german",
+      "sha256": "e2f0a6690e7b3e62d136a50c70d143c33e461e0d729bbe393a937db290ae9b5f",
+      "originalReusedBlocks": 14,
+      "reusedSections": [
+        {
+          "section": "[Header]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "52e106289558dd74256da0902bc63db22c9aea0795c9ebd494bb39b8c069b3aa",
+          "translationSha256": "bec02e74eae9294e6682dd08f85f70b23808abbde4cdc669de83d65d26dc14e6"
+        },
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "b4d1c5ccc4da2959110d1b0f37d33d2241c9a874f94779bccad15cd980912ece",
+          "translationSha256": "ac5ec957935ee57d4708afb5bacc82ed8a557253c7714f3f75172b1f7944175e"
+        },
+        {
+          "section": "[B.]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "d3735525b17fda8a9dc29c0a9509938872afb0687d0e111be215639048138323",
+          "translationSha256": "cf949d285ecc27a626916d4ccf224720d4d1c2c8e9691f96686bdb2af90dee80"
+        },
+        {
+          "section": "[B1.]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "052f7eccf3f34502aad2b166ba0c526d5bb10d52ed62b5299fd68f8972bb2744",
+          "translationSha256": "90144af91119ac317e2abd21af11dbb29bcc627baad3ccb7dc8293441ac4e298"
+        },
+        {
+          "section": "[C.]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "fa474f71adb62f11c8268f34f838b645cc2d12cd2ce33fb16d2f8bca05aa48be",
+          "translationSha256": "f78fa1505b8a1e79fef0de330209505c7497fc79e4679b869bf83837b97fe76c"
+        },
+        {
+          "section": "[D.]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "fe19b77df591c0c2400c7e6c1390d8fb95e4f8b175299964423c4f16c0abbf49",
+          "translationSha256": "e58b273f309e09c30c79aba5b371c673868b44e85e3bd3cc0dcc45eba0ba907f"
+        },
+        {
+          "section": "[D1.]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "feecb248b9d5b4eec925bfea82b21b0516af6414b81537a38ef6e6b78d0d6d4c",
+          "translationSha256": "e96ba30a53ac0ee9766f77996721f68ec9e995bc90f091a599d76007c7fadad1"
+        },
+        {
+          "section": "[E.]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "24ba967955f8a824d07b83eb942edf879f32ba922e698d6c51a85849f85caa28",
+          "translationSha256": "468ce2e6f622a790442b6734dd9136b8bba26c62889300ef0dfc5d8e262b62c2"
+        },
+        {
+          "section": "[E1.]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "9cae9765cb8d5b4d8320fbd840f9a1097e6946385db355a00049ddf57a91fc75",
+          "translationSha256": "33ba35834835a860268b471e64d8df7d1a7433acd9451cc1fb04d56482f74e5f"
+        },
+        {
+          "section": "[F.]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "4a9fd9265126d57608b0625e00aa1f5137173a4b0384ca40d269efb3b9436f54",
+          "translationSha256": "1c74860b0b1e237631fea4e45055e5577bf7f3236e377bffd0b4551444b9d057"
+        },
+        {
+          "section": "[G.]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "112c51bcb4aab0615d13d8698dfdb55a5e3e1c716b937acd9253d85a6282ce18",
+          "translationSha256": "084122e7c4c179273c808312ef0874bc71830ce798b6452d9e01439f205dc4cd"
+        },
+        {
+          "section": "[H.]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "e33b2b433af78c92bb5c7a6b58e6a31f9abc79ddeff5ac43aa4871ffb421bd6c",
+          "translationSha256": "b9c3d276bf89a7c14d28f79ac3edd0895aec57c5b22d2945fb11176a0bac76b4"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/tutorial3.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/tutorial3.english"
+    },
+    {
+      "file": "tutorial4.german",
+      "sha256": "fb9b6ecc51f21755c55295afc0faf33e27ff114fdab2aa5241e2a5dc84918b6d",
+      "originalReusedBlocks": 16,
+      "reusedSections": [
+        {
+          "section": "[Header]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "97ba68dc32cef96ded806ee583946993c58d464a589383c0b13a8dcd99033429",
+          "translationSha256": "aae53be40b0ad4638611b538ba73c75abd0dc9e19104e5fcf8a51848745606c8"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "663f46e6825c5c36ddd25e575f9299c7547cbe0dc2e13cfabacfb2533be42c18",
+          "translationSha256": "f3e67f2529254429e501814fc42aef223d56d77fd152362f9fb83b90f48d4934"
+        },
+        {
+          "section": "[A1.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "b9062588f8e3144de8afdbe5e2ca6f78e32ccf75958b556409bb040c1aabaea9",
+          "translationSha256": "9e7cfdda82dee4645d3513056562e1f94287995854a88816cfed6ca5b8f560fe"
+        },
+        {
+          "section": "[B.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "e7e57c372ef49762379b2aec076c0fd09370983d0b02384898100dbbcb66eb5d",
+          "translationSha256": "045a670d8af08fe58a3575c36273ceb0454c8a58a74bbb2f30342211fbc8da28"
+        },
+        {
+          "section": "[B1.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "45628729a9f4d085100970293ca7a04707872a470a8e903d6c9aa887f8382eff",
+          "translationSha256": "fc6e60b88398fc3f99fafa332dec9519964d8e586048c34535c62a7cab1d4b29"
+        },
+        {
+          "section": "[C.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "a7dc4fab5baebc0a8bde4e6bc949ae6bea78f05a9df54944995f52600fda71e7",
+          "translationSha256": "039d1e4d1e444fc6ebf09be42938c876482498838c7d965e06e46005242a39db"
+        },
+        {
+          "section": "[C1.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "4f88fb71e01e33b27d15b668d09e94f1002ba09e36fbe3b7e891f42199ca36e4",
+          "translationSha256": "2e7b2c27d50b09f9cb2324054c70a3e5e544ca500def4bf484a746cd74bd717a"
+        },
+        {
+          "section": "[D.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "4e740ec8bad32c60f94b60c7886d23866845b9ccb7892746fb18b2471d7c481e",
+          "translationSha256": "0c046389bd7336d4d7ceefc00518a49cd5b71aa88769790f29f5d39e592637dd"
+        },
+        {
+          "section": "[E.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "ae8dce8269b35a2e9759e4b8b09dfbf882a7a1b6dfcf3f259522954af931a64f",
+          "translationSha256": "47b2f30a56fc06a9086292df1271142bd71cbabd46dc7b55130167fc634f9dab"
+        },
+        {
+          "section": "[E1.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "5a131d4dece59d31a43ab7a149360e32e8262d64d5704e7b19a65b3de19bb33d",
+          "translationSha256": "ffa3d8803421e5eb8d2d9894759b7809a776101be3c9227d92ce5a6650956d73"
+        },
+        {
+          "section": "[F.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "8dd6a667c7b3ede08386a7d92d790f5ae547d24b5c0d5f730153c76e1af775b7",
+          "translationSha256": "e806c088856b4bd4e278ea0a71b66be53ed173108fff505ad3c4dd107270d5da"
+        },
+        {
+          "section": "[G.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "eb339f34594291600af6b80fdfcdb8a885608e33b6803d69fc7a3f9ba7737a94",
+          "translationSha256": "5db7219ae7359f2ad4c5806d3b320227a9096d46da44d80a6936194e42f7acc5"
+        },
+        {
+          "section": "[H.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "e9a62450369aa5e70b9e25d9b3d0fbeec7e11e2b9ac11f9f2608d85141f9ee53",
+          "translationSha256": "cd44ca56445c43fd8b987d43e16849ba00d3deef36e4c987dc8e91f50d7b3145"
+        },
+        {
+          "section": "[I.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "1761bf9e36e62740613c4eb002555ec8062dfbe6611e28b4c8906b62fb5cae03",
+          "translationSha256": "ecd7c4519ceb05176cbd526b7dcc16602be3d52269556bae883ca49ffca9abcf"
+        },
+        {
+          "section": "[I1.]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "e236deb4835a9b2c19b4c29953fd1dde3fb131984aa72142070a8180cdcc5fba",
+          "translationSha256": "2beca96390fcf63172c61a60a7047b273f7acbe7970d4836e382b9f205f969ec"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/tutorial4.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/tutorial4.english"
+    },
+    {
+      "file": "tutorial5.german",
+      "sha256": "62e8605cdcad9032f723e2f8086fc061ee72bfaddcda53386d8edee85cb09e74",
+      "originalReusedBlocks": 16,
+      "reusedSections": [
+        {
+          "section": "[Header]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "e49d11275a84b72bd60fd8a49fae3afdc6e55a0f6622addcce8ac4b38b6b4e88",
+          "translationSha256": "447828d454f35109ca4526f2c787d8f6059f8145e546d8a1abb6a90c62c3b608"
+        },
+        {
+          "section": "[Options]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d",
+          "translationSha256": "1d2ba414708434827f600c1c28090850c28044f101c41b25f25a3762c1a4775d"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "70ccaaf7aad80e40f73aa8a0fb48e4e54f4c5066172d7c81649b97f8d5587f40",
+          "translationSha256": "5465d121e37aba37573675c35e6ef09ce1e77373161cf408493a187faaac3ac7"
+        },
+        {
+          "section": "[A1.]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "4d5fba99f0686ce2759392525c92f1576c9bcec59be30a5ee38d3cf483cbf6ad",
+          "translationSha256": "59557110afc53a9fa50d3ea468c2f5cbb9cb6575f6c0d8a15f839ad4791a24ca"
+        },
+        {
+          "section": "[B.]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "b6e2f10954723de15fabcf8489541118b511f9d3c454fc2786c6f488fc60d743",
+          "translationSha256": "209af468773e899979e3359e0639fe10e7eb4c62aafd85fe5fce0e179db58c59"
+        },
+        {
+          "section": "[C.]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "4948cba0a3923f19ae195589db6afaa0998383b8188b841bbc80ecd87a21452b",
+          "translationSha256": "b5879614ae4c7d3c2e03a0349edb0fac71cb43d4d37f45a46ce1482e5681e3b2"
+        },
+        {
+          "section": "[C1.]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "c9ffda00e896bcfc19acd587812d611028fc9e926eb2bdc1e5604e465e7919fc",
+          "translationSha256": "bd9fce9ef38b51ddd6fd315cc0afeb762325bd7eef6f020876a271925f99b8cd"
+        },
+        {
+          "section": "[D.]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "7c45ba247293ab97098c2c4b8c4c4bf166acd31157ffc900f927fa1d06191f73",
+          "translationSha256": "f5138a70cdf760da1df6a4cc76eab0b79d8c5c060a20944c3c973b08e98d0a5e"
+        },
+        {
+          "section": "[D1.]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "89f7d71cdd4efc1cf64e25fdbe210c54ca6bceac326e28662ae58ef0cec7852c",
+          "translationSha256": "4263c4e8eafc7052b1ecd63e3231dd3b91a1007db86d462638455616f076506e"
+        },
+        {
+          "section": "[E.]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "779a4459d6f62495839c89900a6ea5836c5337e11466866502ff403ea85c779e",
+          "translationSha256": "c0026e121db719f0dff841111a65febdd2b8f70595b5159d061be6f361d4bf63"
+        },
+        {
+          "section": "[F.]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "faf2be35995417e127e64186231f24704b509fbb27f69624a70d556be87fa745",
+          "translationSha256": "b7c3a69f28c050dd15c8e1be391b100bd1cb1bbbae8beb4fdb98d63a63c02c87"
+        },
+        {
+          "section": "[F1.]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "7b70003927c3b272b1df4d03083e02fbf4b843c17b1ba4f5ab99705e38a687c3",
+          "translationSha256": "5a349b7774dd26fa5dce1a88300d18fd7aa662c30b9a0048113d3c2d0902e6ae"
+        },
+        {
+          "section": "[G.]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "8562dd07344f24b77cd0b4d4f6e7ae9010840d3bea5307ba097e71fa9f499fdf",
+          "translationSha256": "a9e3d37a1d9b5d6176a738918dba35e6fa7257bb065227173b46b64be05986ac"
+        },
+        {
+          "section": "[VortexDestroyed]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "9648574164298a19c82a50c2ee00c77b1c63b6decd816c6b8b329b6ada398d26",
+          "translationSha256": "4ae73f4199a0ddf6876d254955e19aa0015bcf485b8fab4aa4b5f5dda2e23c10"
+        },
+        {
+          "section": "[FactoryDestroyed]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "83630e783097c33dffae3f2f6bc77747119d24e791deb3b29297e71f7135d25d",
+          "translationSha256": "cf5fcaea827c5f1c3c4a1041333b35ae74bdc21fc225f3f6f4d4afc9b3c6f27f"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/tutorial5.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/tutorial5.english"
+    },
+    {
+      "file": "tutorial6.german",
+      "sha256": "9acda9df236af50d0e9f1096a82f2b6871b07d2fdaf4baac0642d42660913a38",
+      "originalReusedBlocks": 10,
+      "reusedSections": [
+        {
+          "section": "[Header]",
+          "source": "originals/netstorm.tarc:d/tutorial6.german",
+          "englishSha256": "cb436a365dda70e6f7deee0afd327787ec4c0393439ca4ed10e234a780833078",
+          "translationSha256": "9f736be17b249fc5679a828946386851a1f607598779d1e57257daff0fba89b7"
+        },
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/tutorial6.german",
+          "englishSha256": "c5bd58da5272e2e2590e1c740ad7adae1f2d5aff66042e54668505c66d35c0fe",
+          "translationSha256": "e9acd280486b0982299b94c6e9cd2fae75b463ca6c3e6287428699bd0b50bb40"
+        },
+        {
+          "section": "[A1.]",
+          "source": "originals/netstorm.tarc:d/tutorial6.german",
+          "englishSha256": "652d3dd200ff4a9365b880c97e2ebfec4991dd4638e245f7e8aae17e5c3e1915",
+          "translationSha256": "5cd591861fac8dbcd9805a59cac13ff6b50ce84fb22830986890eb49e3be0d17"
+        },
+        {
+          "section": "[A3.]",
+          "source": "originals/netstorm.tarc:d/tutorial6.german",
+          "englishSha256": "63c447b1c6b6698382c9d59a104830fc70291c59bc512e270576be689aa96b55",
+          "translationSha256": "e7033637423821231850cbcbbf455e6ff7482eb290426805db4f52190c5aa8ea"
+        },
+        {
+          "section": "[B.]",
+          "source": "originals/netstorm.tarc:d/tutorial6.german",
+          "englishSha256": "6d0dd3fb6171ca52ac110bcfe38a81015aa6fae70cc9ae14f0f0bf4d886b9e2c",
+          "translationSha256": "80de582199ac99b4b0bc60c05d71677e0252445bbe8e2e13fbc0517fbbedb543"
+        },
+        {
+          "section": "[C.]",
+          "source": "originals/netstorm.tarc:d/tutorial6.german",
+          "englishSha256": "2a5bd546a97add9501c2fb9cbeb648f07803e6db8b3ab0677043bb5baa547d54",
+          "translationSha256": "e72a0d668e3fcbb4b5fbd992f0c1313dc9b358affbfba5a6f5b60b5b6212a4fc"
+        },
+        {
+          "section": "[D.]",
+          "source": "originals/netstorm.tarc:d/tutorial6.german",
+          "englishSha256": "9a0fa033fa78a0e204f416eaafb4de2ae3cf8b3df0149b2ba9a9ead438b4f30d",
+          "translationSha256": "c37b55828823068d51c5686a54be6ca54eacd5f5c763d09ae72f158aa186c449"
+        },
+        {
+          "section": "[E.]",
+          "source": "originals/netstorm.tarc:d/tutorial6.german",
+          "englishSha256": "c21c01fb0a708679fb5f8a1360f65544fcc799b5697ce343d33106064c591806",
+          "translationSha256": "a91193bc094cb55725ae5606d28c17724d49c807ba14fa3b30f8267bff2fed78"
+        },
+        {
+          "section": "[F.]",
+          "source": "originals/netstorm.tarc:d/tutorial6.german",
+          "englishSha256": "819db12781de93df38c622aa38cde119d73319f91c16bdb6e6ce10c3262a0b7d",
+          "translationSha256": "9721f4d89acc531dc24fe6584f38ef5f7f8bc8a76b1fb873e0b4250d4048e99c"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/tutorial6.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/tutorial6.english"
+    },
+    {
+      "file": "vicious.german",
+      "sha256": "750ab64d97857fa89db7238e6dfed4b6f0f83b179fcdf9dcf7abcf7efb5ccc68",
+      "originalReusedBlocks": 5,
+      "reusedSections": [
+        {
+          "section": "[A.]",
+          "source": "originals/netstorm.tarc:d/vicious.german",
+          "englishSha256": "77c8313123c13def0bfd09d4182cf90e814a87422cbdbeaefd3ae7f1a7a8455c",
+          "translationSha256": "f189e8ccee6fa66878e988c388510b345a859b79acb276d458e699f10c726671"
+        },
+        {
+          "section": "[A1.]",
+          "source": "originals/netstorm.tarc:d/vicious.german",
+          "englishSha256": "9a6f5f67b12af803d96e194d4e8e8612796898542e13841294efb167f6f32942",
+          "translationSha256": "3b78571192fb26f2a540eee6669affb60ac8386a86b4be20666a6686d3ef6976"
+        },
+        {
+          "section": "[Succeeded][BadTeamDead]",
+          "source": "originals/netstorm.tarc:d/vicious.german",
+          "englishSha256": "f4eb5d7b15dc4226e75ac25126d3c2bfabeffe4c61208e0b30ed26ac6f4c53b3",
+          "translationSha256": "cae74f0fa312ce67573be5822b4203d46e6e43892fa4a6862249b25f8be53e0b"
+        },
+        {
+          "section": "[Failed]",
+          "source": "originals/netstorm.tarc:d/vicious.german",
+          "englishSha256": "230bb55c8fc8a464a2304a2ae7ecc10eadd7c0b52f1c00edefef7fed447c4ac5",
+          "translationSha256": "1436a9af7cbf467f1ce98e5fb8303a696af95feabdf5efefdb5a87f7f39a8222"
+        },
+        {
+          "section": "[END]",
+          "source": "originals/netstorm.tarc:d/vicious.german",
+          "englishSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630",
+          "translationSha256": "cc2037299d6883bf3cd5eee9766f34fc16ae4f8bc39b67eca0bb18eed7ab0630"
+        }
+      ],
+      "source": "originals/netstorm.tarc:d/vicious.english"
+    }
+  ],
+  "xlatKeys": 579,
+  "originalXlatKeys": [
+    "EVERYONE",
+    "ALLIES",
+    "BATTLE",
+    "Save Fortress As?",
+    "New Save-Game Name?",
+    "%s (~rCORRUPT~.)",
+    "Loading",
+    "Please Wait",
+    "Warning, you are low on virtual memory.  You may have problems running NetStorm.\nFree disk space on your hard drive to increase virtual memory.",
+    "Low Memory",
+    "You may not run more than one copy of NetStorm simultaneously.",
+    "Sorry...",
+    "Activision and Titanic Entertainment Present: NetStorm",
+    "The game is not properly installed.\nPlease re-run setup.\n",
+    "Fatal Error",
+    "Unrecoverable Exception!",
+    "NetStorm will now shutdown.",
+    "Everyone",
+    "Allies",
+    "Friends",
+    "Battle",
+    "~y~ESend To:",
+    "Cost: ~i%d~[IfortGump.3]~.\n",
+    "~r~ENeed more Storm Power to Build!\n",
+    "Salvage for %d~[IfortGump.3]",
+    "Storm Power Available",
+    "Production Window",
+    "Priest can't get here.",
+    "Must be placed over constructing artifact",
+    "Cannot place here",
+    "Energy not satisfied",
+    "Only on Controlled Island",
+    " Level %s",
+    "None",
+    "Put Knowledge into Production",
+    "Knowledge Available\n",
+    "Production Slots Available: %s\n",
+    " Again",
+    "All Knowledge is in Production",
+    "Upgrade costs %s%d~[IfortGump.3]",
+    "Your Description Here",
+    "New battle description:",
+    "Please type in your player name.",
+    "New Player SubId?",
+    "Player %s\n",
+    "Status: ~iOnline~.\n",
+    "Status: ~r~EDISCONNECTED~.\n",
+    "Priest: ~i%s~.\n",
+    "Dead",
+    "Captured",
+    "Alive",
+    "Allied with ~i%s~.",
+    "(One-Way)",
+    "Allied with nobody.\n",
+    "Reliability: ~i%d%%~.\n",
+    "Games Played: ~i%d~.\n",
+    "View Player Info",
+    "Ignore chat",
+    "Find Priest!",
+    "Send %s1000~[IfortGump.3]",
+    "Un-mark as Friend",
+    "Mark as Friend",
+    "Break Alliance",
+    "Request Alliance",
+    "Hide/Show chat - ~iF3~.",
+    "Refresh Zones",
+    "Hide buildings - ~iF2~.",
+    "View Home Temple - ~iF4~.",
+    "View Your Priest - ~iF5~.",
+    "View Knowledge - ~iF6~.",
+    "Hide Island Ownership - ~iF7~.",
+    "Review Mission Objectives - ~iF8~.",
+    "View Player List - ~iF9~.",
+    "Find Local Server",
+    "~E~Select Server\n",
+    "Kickoff \"%s\"?\n",
+    "Failed",
+    "Add New Server...",
+    "Adjust Direct Draw",
+    "Window Mode",
+    "Direct Draw / Full Screen",
+    "Sound On",
+    "Play Music",
+    "Wind Noise",
+    "Speaker Swap L/R",
+    "Default",
+    "Low",
+    "Medium",
+    "High",
+    "Sound Quality",
+    "Volume 1",
+    "Volume 2",
+    "Volume 3",
+    "Volume 4",
+    "Volume 5",
+    "Sound Effect Volume",
+    "Music Volume",
+    "Edge Scroll in Fullscreen",
+    "Cursor Snap To Grid",
+    "Auto-Demo",
+    "Tell Tips at Startup",
+    "Pause - ~iShift-F9~.",
+    "Select Language",
+    "Zacket Record During Battle",
+    "Force server death",
+    "Allow Reconnect",
+    "Stall for 12 seconds",
+    "Stall for 15 seconds",
+    "%s (Level %d)",
+    "~y%s - not available in demo",
+    "Altar at Max Level",
+    "Upgrade Altar to Level %d",
+    "ADVANCE TO RANK %s!!",
+    "Get 5,000 ~[IfortGump.3]",
+    "Save as...",
+    "Add Island",
+    "Cracked",
+    "Test Battle",
+    "Main Menu",
+    "Return to Editing",
+    "Restart Demo",
+    "Exit Demo",
+    "Restart Mission",
+    "Leave Mission",
+    "Leave Battle In Shame",
+    "Leave Battle Honorably",
+    "Declare a Draw",
+    "Quit Game",
+    "Player List\n",
+    ", Level %d",
+    " - SERVER",
+    "Game",
+    "Edit",
+    "View",
+    "Players",
+    "General Help - ~iF1~.",
+    "Technical Help",
+    "Version",
+    "Debug",
+    "Cheat",
+    "Ignore Energy",
+    "Get 10,000",
+    "Font",
+    "Cheats ON",
+    "Get 10,000~[IfortGump.3]",
+    "Make me an AI",
+    "Set 0~[IfortGump.3]",
+    "Get Full Deck",
+    "Get a free island",
+    "Edit Local Config...",
+    "Telnet to Master...",
+    "Flag as Multiplayer",
+    "Flag as Mission",
+    "Flag as PlayerMade",
+    "~w~3~EMultiplayer Options",
+    "Connect!",
+    "~ySave Game: ~w%s",
+    "~yPlayer Name: ~w%s",
+    "~yServer: ~w%s",
+    "~yProtocol: ~w%s",
+    "Unnamed",
+    "Select LAN Protocol\n",
+    "New Server Address?",
+    "New Server Port Number?",
+    "New Server Nickname?",
+    "Multiplayer",
+    "Demo",
+    "Intro",
+    "Quit",
+    "~wServer not responding",
+    "~w%s not responding",
+    "~w%s has disconnected",
+    "~w%s is present",
+    "~w%s sent you Storm Power",
+    "~w%s wishes to declare a Draw",
+    "~w%s and %s are now Allies",
+    "~w%s and %s have broken their Alliance.",
+    "~wGame started!",
+    "~wGame completed!",
+    "~wGame Paused!",
+    "your game name here",
+    "Battle Island\n",
+    "Sail to here",
+    "Game Server disconnected.  Reconnecting to new Game Server.",
+    "Initializing.",
+    "Connecting to Game Server. %s",
+    "Game Server disconnected; reconnecting.",
+    "Reconnecting to Game Server %s",
+    "Contacting Game Server.",
+    "Connecting to Game Server %s",
+    "Server login failure.",
+    "Game Server disconnected; reconnecting. Countdown %d.",
+    "Reconnecting to Game Server %s - Countdown %d.",
+    "Contacting Game Server. Countdown %d.",
+    "Connecting to Game Server %s - Countdown %d.",
+    "Connection to Game Server lost.",
+    "Login to server denied.",
+    "Searching for local %s server.",
+    "Local %s server found.",
+    "Becoming local %s server.",
+    "Root Server login failure.",
+    "Failed to connect.",
+    "Contacting Root Server.",
+    "Root Server connected. Awaiting login reply.",
+    "Contacting Challenge Server.",
+    "Challenge Server login failure.",
+    "Challenge Server connected. Awaiting login reply.",
+    "Challenge server login denied:%s",
+    "Challenge Server connection lost.",
+    "Communicating with Challenge Server.",
+    "Creating Islands.",
+    "You",
+    "Battle can not be restarted because there is no one to reconnect to.",
+    "Yes",
+    "No",
+    "A battle was started %2.1f minutes ago, but was not cleanly exited.  Attempt to reconnect?%s",
+    "Starting Mission...",
+    "Reconnecting to new Game Server. Transferring.",
+    "Connected to server %s - Transferring.",
+    ": ~iReady~.",
+    ": ~iTransferring~.",
+    ": ~iDisconnected~.",
+    ": ~iPending~.",
+    ": ~iConnecting~.",
+    "\n\nThere may be Internet traffic, or the Server\nmay have a slow Internet connection which is\ntaking longer than expected. You can abort\nthis game, or continue waiting to get in. Most\ngames reconnect correctly even after long delays.\n$ButtonInstant=Abort,LeaveBattle,3\n",
+    "\n\nSome players are not connected and may\nnot make it back. Press Start to begin now.$ButtonInstant=Start,ServerForceBattleStart,0 ",
+    "~.~3%s~*~.\n\n%s\nTime Remaining: ~i%d~.%s",
+    "Becoming Server",
+    "Starting Game",
+    "(unknown)",
+    "(demo)",
+    "(beta)",
+    "Leave this Battle",
+    "View your Player Info",
+    "Change Description...",
+    "Incompatible",
+    "Challenge Area (id %d)\n",
+    "~yNum Players:~.%d\n",
+    "~yNum Friends:~.%d\n",
+    "Decend to this Level",
+    "About",
+    "Refresh Information",
+    "BATTLEMASTER\n",
+    "Players:%d  Avg Level:%d",
+    "Empty",
+    "Friends:%d",
+    "~r~EBATTLEMASTER",
+    "Start Battle",
+    "~w~E~3Exclude which unit:",
+    "~y~EExcluded Units:",
+    "Remove exclusion of %s?\n",
+    "~w~E%s\nPlayers in Zone %d\n",
+    "LAN Server",
+    "BATTLEMASTER\n\n",
+    "~w~E%s\nPlayers in Battle (Zone %d)\n",
+    "Battle Status Window",
+    "Player List Window",
+    "Dismiss",
+    "Place New Islands\n",
+    "To the Beyond",
+    "Alignment: <c>%s</c>",
+    "Alignment: <c>None</c>",
+    "Class: <c>%s</c>",
+    "Hits: <c>%d</c>",
+    "Hits: <c>Invulnerable</c>",
+    "Range: <c>%d</c>",
+    "Range: <c>n/a</c>",
+    "Damage: <c>%d</c>",
+    "Damage: <c>special</c>",
+    "Damage: <c>n/a</c>",
+    "Cost in Storm Power: <c>%d</c>~[IfortGump.3]",
+    "Cost in Storm Power: <c>n/a</c>",
+    "%s to Build: <c>%s</c>",
+    "%s to Build: <c>n/a</c>",
+    "%s to Build: <c>None</c>",
+    "Sacrifice",
+    "OK",
+    "No help information available",
+    "Type",
+    "Chat Window",
+    "Select chat view",
+    "Select help view",
+    "Select research view",
+    "Select friend status view",
+    "Current Production\n",
+    "No Production Yet.\n",
+    "View Current Production",
+    "Construct Building\n",
+    "%sTemple",
+    "Workshop",
+    "%sConstruct~.",
+    "Prayer\n",
+    "Pray for Devastation Spell",
+    "%sPray~.",
+    "View Learned Knowledge",
+    "%d Priest%s",
+    "~y~EExcluded",
+    "WIND",
+    "RAIN",
+    "THUN.",
+    "SUN",
+    "~0~w~ENot enough Storm Power to build this",
+    "~0~w~ENone in inventory",
+    "Sky Overview",
+    "Unspecified reason",
+    "Login successful",
+    "Initial info sent",
+    "Player already logged in",
+    "Name length is bad",
+    "The server is full",
+    "Unknown error",
+    "~g~3~E%s just arrived!\n",
+    "%s\n%s%s%sLevel %d\n",
+    "You have been kicked off!",
+    "ERROR: Invalid battle id",
+    "ERROR: Invalid battle slot id",
+    "That battle began before you got there",
+    "A NetStorm CD is required to play in that battle.",
+    "Salvage",
+    "Salvage gains %d~[IfortGump.3]",
+    "Salvage costs %d~[IfortGump.3]",
+    "Human Player",
+    "Player",
+    "Computer #%d",
+    "english",
+    "french",
+    "german",
+    "spanish",
+    "japanese",
+    "portuguese",
+    "Wind",
+    "Rain",
+    "Thunder",
+    "Sun",
+    "archer",
+    "cannon",
+    "blocker",
+    "aviary",
+    "flyer",
+    "battery",
+    "fence",
+    "walker",
+    "balloon",
+    "misc",
+    "CHEAT Set Owner",
+    "Nobody",
+    "Owner",
+    "Enemy",
+    "Ally",
+    "\nAlignment: ~i%s~.",
+    "\nClass: ~i%s~.",
+    "~y~[I%d.*]Invisible!~.\n",
+    "~y~[I%d.*]Paralyzed!~.\n",
+    "Meltdown!",
+    "NetStorm has failed an assertion and can't continue. Please submit this info to http://www.titanic.com/netstorm/bugreport.cgi\n(To copy, select with mouse, then hit Ctrl-ins. Then hit Shift-Ins in your web browser.)",
+    "NetStorm Assertion Failed",
+    "N",
+    "NE",
+    "E",
+    "SE",
+    "S",
+    "SW",
+    "W",
+    "NW",
+    " for %s%d~[IfortGump.3]",
+    "Build Level %d %s%s",
+    "Build %s%s",
+    "Create %s for %s%d~[IfortGump.3]",
+    "Clear away",
+    "~wNothing",
+    "~wUnknown",
+    "~r~E(Not while paralyzed)",
+    "~r~E(Not while flying)",
+    "~r~E(Not here)",
+    "for %s%d~[IfortGump.3]",
+    "%sCast~. ~i%s~.~[I%d.*] %s",
+    "About %s",
+    "Carrying: ~i%s~.\n",
+    "%sDrop~. ~i%s~. %s",
+    "~yCapturable!~.\n",
+    "~yNot Connected!~.\n",
+    "Storm Power: ~i%d~.\n",
+    "Slow",
+    "Fast",
+    "Individual",
+    "Shared",
+    "Short",
+    "Long",
+    "Bridge Slots",
+    "Unit Rate",
+    "Knowledge",
+    "Generator Range",
+    "Kill Reward",
+    "Breakable Alliances",
+    "~[IfortGump.3] per Geyser",
+    "%s Available\n",
+    "All %s is in Production",
+    "Put %s into Production",
+    "Aerial Attack",
+    "Aerial Transport",
+    "Air Attack Base",
+    "Altar",
+    "Bridge",
+    "Defense",
+    "Defensive Spell",
+    "Energy",
+    "Ground Transport",
+    "High Priest",
+    "Offensive Spell",
+    "Production",
+    "Residence",
+    "Shooter",
+    "Source of Energy",
+    "Spell",
+    "Source of Storm Power",
+    "Bridge Harden",
+    "Challenge Ring",
+    "Heal",
+    "Large Farm",
+    "Outpost",
+    "Paralysis",
+    "Small Farm",
+    "Treason",
+    "Tree",
+    "Water Wheel",
+    "Acid Barricade",
+    "Air Ship",
+    "Arc Spire",
+    "Artifact",
+    "Balloon",
+    "Banner",
+    "Bulf",
+    "Bulwark",
+    "City Gate",
+    "Cloud Floater",
+    "Crossbow",
+    "Crystal Crab",
+    "Decimation",
+    "Devastation",
+    "Devil Maker",
+    "Dust Devil",
+    "Edge Farm",
+    "Embassy",
+    "Empty Storm Geyser",
+    "Force Field",
+    "Fountain",
+    "Golem",
+    "Grove",
+    "Growing Ice Tower",
+    "Homestead",
+    "Ice Cannon",
+    "Ice Tower",
+    "Invisibility",
+    "Island",
+    "Man o'War Pool",
+    "Man o'War",
+    "Mansion",
+    "Nimbian",
+    "Obelisk",
+    "Player Stub",
+    "Point Blast",
+    "Rain Generator",
+    "Rain Temple",
+    "Rain Workshop",
+    "Rain {Focus}",
+    "River",
+    "Sail Skater",
+    "Stone Tower",
+    "Storm Crystal",
+    "Storm Geyser",
+    "Sun Barricade",
+    "Sun Cannon",
+    "Sun Disc Thrower",
+    "Sun Generator",
+    "Sun Workshop",
+    "Sun {Focus}",
+    "Thunder Cannon",
+    "Thunder Generator",
+    "Thunder Temple",
+    "Thunder Workshop",
+    "Thunder {Focus}",
+    "Trees",
+    "Vander Tower",
+    "Wall",
+    "Whirlibase",
+    "Whirligig",
+    "Wind Generator",
+    "Wind Temple",
+    "Wind Tower",
+    "Wind Workshop",
+    "Wind {Focus}",
+    "Platform"
+  ],
+  "correctedXlatKeys": [
+    "Cancel",
+    "Normal",
+    "Hard",
+    "Options",
+    "Campaign",
+    "Help",
+    "Credits",
+    "Back",
+    "Language",
+    "Difficulty",
+    "Easy",
+    "Reset All",
+    "Basic",
+    "Enhanced",
+    "Enhanced (Locked)"
+  ],
+  "machineXlatKeys": [
+    "Resolution",
+    "Anti-Aliasing",
+    "FSR 1.0 Upscaling",
+    "Pass Server Diagnostic ",
+    "Pass Server Diagnostic",
+    "Previous",
+    "Next",
+    "of",
+    "Frame Rate",
+    "Hide/Show Island Themes - ~iShift F3~.",
+    "View Netstorm Knowledge - ~iF6~.",
+    "Counterclockwise Piece Rotation - ~iC~.",
+    "Send Money",
+    "Send %s300~[IfortGump.3]",
+    "Send %s700~[IfortGump.3]",
+    "Send %s X~[IfortGump.3]",
+    "Send %s All~[IfortGump.3]",
+    "Whisper To",
+    " OBSERVER",
+    "Refresh Zones - ~iF9~.",
+    "Scenario...",
+    "640 by 480",
+    "800 by 600",
+    "1024 by 768",
+    "1280 by 720",
+    "1280 by 800",
+    "1366 by 768",
+    "1600 by 900",
+    "1920 by 1080",
+    "2560 by 1440",
+    "3840 by 2160",
+    "75 FPS (Original)",
+    "Press F4 to return to your island, or place a bridge.",
+    "Place a total of 8 bridges.",
+    "Place a total of 19 bridges.",
+    "Connect a Geyser to your Temple with bridges.",
+    "Reach 200 Storm Power.",
+    "Reach 600 Storm Power.",
+    "Finish building a Temple.",
+    "Finish building a Workshop.",
+    "Put the Sun Disc Thrower into production.",
+    "Build a total of 1 Sun Disc Thrower.",
+    "Build a total of 2 Sun Disc Throwers.",
+    "Select your Temple and wait 4 seconds.",
+    "Build a total of 4 Sun Disc Throwers.",
+    "Order a unit to Salvage, then wait 2 seconds.",
+    "Have a Golem bring a Storm Crystal to your Temple.",
+    "Connect your island to the enemy island with bridges.",
+    "Put a Wind, Rain, or Thunder Generator into production.",
+    "Extend your energy and build a Sun Disc Thrower on the enemy island.",
+    "Attack the enemy Priest until his health is below half.",
+    "Capture the enemy Priest with a Golem.",
+    "Put the Sun Disc Thrower and Wind Generator into production.",
+    "Destroy all enemy Sun Cannons.",
+    "Put the Sun Cannon into production.",
+    "Destroy all enemy Sun Disc Throwers.",
+    "Build an Altar with your Priest.",
+    "Bring the captured Priest to the center of your Altar.",
+    "Start the ritual with your Priest and wait for the sacrifice.",
+    "Build a Stone Tower in the Thunder Cannon line of fire so it takes a hit.",
+    "Put Sun Disc Throwers, Sun Cannons, Stone Towers, and Wind Generators into production.",
+    "Select the enemy Whirlibase and wait 5 seconds.",
+    "Destroy all enemy Thunder Cannons and Whirlibases.",
+    "Have a Golem learn a spell from an Obelisk.",
+    "Capture the enemy Priest and sacrifice him at your Altar.",
+    "Build an Air Ship and a Wind Generator.",
+    "Have an Air Ship bring a Storm Crystal to your Temple.",
+    "Put the Crossbow into production.",
+    "Build a Crossbow.",
+    "Destroy all enemy Sun Disc Throwers, Whirlibases, and Thunder Cannons.",
+    "Wait for the next tutorial message.",
+    "Frame Output"
+  ],
+  "englishFallbackKeys": []
+}

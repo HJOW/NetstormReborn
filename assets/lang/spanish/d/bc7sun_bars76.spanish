@@ -1,0 +1,96 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=7
+moregeysers=1
+
+mystartmoney=20000
+mytech="windBattery;sunFence"
+myallylist=""
+
+title="Barricada del sol"
+
+ai2name="Lord Ice"
+ai2tech="rainCannon;rainBattery"
+ai2startmoney=999999
+ai2geyserattachments=0
+ai2collectors=1
+ai2timebetweenmoves= 2
+ai2allylist="3;4;5"
+ai2color=lightblue
+ai2bridgedrawrate= 2
+ai2stuffRefreshRate=1
+
+ai3name="Sir Vortex"
+ai3tech="windArcher;windBattery"
+ai3startmoney=999999
+ai3geyserattachments=0
+ai3collectors=1
+ai3timebetweenmoves= 2
+ai3allylist="2;4;5"
+ai3color=Green
+ai3bridgedrawrate= 2
+ai3stuffRefreshRate=1
+
+ai4name="Count Thunder"
+ai4tech="thunderCannon;thunderBattery"
+ai4startmoney=999999
+ai4geyserattachments=0
+ai4collectors=1
+ai4timebetweenmoves= 2
+ai4allylist="2;3;5"
+ai4color=Purple
+ai4bridgedrawrate= 2
+ai4stuffRefreshRate=1
+
+ai5name="Mr Sun"
+ai5tech="sunCannon;windBattery;sunArcher"
+ai5startmoney=999999
+ai5geyserattachments=0
+ai5collectors=1
+ai5timebetweenmoves= 2
+ai5allylist="2;3;4"
+ai5color=Yellow
+ai5bridgedrawrate= 2
+ai5stuffRefreshRate=1
+
+[Options]
+
+[A.]
+<h2>Barricada del sol</h2>
+<i>~y"Para poder hacer una buena ofensiva, primero debes asegurarte de estar bien defendido"<br>
+-Ministro de Defensa de Nimbia</i>
+<p>~wIndignado por su derrota, tus enemigos rápidamente se reagrupan y atacan. Ya no puedes hacer Man o' War y estás rodeado, envías una llamada de socorro a los aliados, están llegando, solo tienes que esperar poder aguantar hasta entonces...
+<p>~B~E~rObjetivo:~.~B~w  No dejes que tu templo sea destruido durante 5 minutos usando barricadas solares como defensa.
+<p>~B~E~oPista:~.~B~w  Puedes intentar darle al enemigo algo a lo que disparar y luego colocar una barricada solar frente a él...
+<p><!"sunfence.*">
+<p>"Barricada del Sol"
+
+$Button=Tecnología disponible,ShowTechnology,55
+$Button=¡Hagamos esto!,DoNothing,0
+</?>
+
+[@300]
+<h2>Mensaje entrante</h2>
+<p>~y¡Hemos llegado!
+<p>-aliados
+<p>~w¡Has terminado el desafío!
+<$Config,Done{mission.fileName}=1>
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu
+<p>
+$Button=Reiniciar,Tell,TryAgain
+$Button=¡TERMINELOS!,MissionBegin,BC8Fury76
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+
+[Failed][ai1templedead]
+<h2>Fracaso...</h2>
+<p>El enemigo logró romper tu defensa. Ustedes, los aliados, llegan y ven una isla demolida y ningún sacerdote.
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[END]

@@ -1,0 +1,17 @@
+﻿title = "Misiones tempranas"
+
+[Overview]
+<background="nsstart">
+<h2>Misiones tempranas</h2>
+<i>"Quien desee la paz debe prepararse para la guerra." --Anónimo</i>
+<p>
+Has sido elegido para llevar al pueblo de Nimbus a la victoria contra sus opresores. ¿Estás preparado para luchar con cada gramo de tu fuerza y voluntad?
+
+$Checked=1 cerrar la brecha,MissionBegin,Tutorial1,{DoneTutorial1},1
+$Checked=2 taller secreto,MissionBegin,Tutorial2,{DoneTutorial2},{DoneTutorial1}
+$Checked=3 Capturar al sacerdote,MissionBegin,Tutorial3,{DoneTutorial3},{DoneTutorial2}
+$Checked=4 combate táctico,MissionBegin,Tutorial4,{DoneTutorial4},{DoneTutorial3}
+$Checked=5 defensa sutil,MissionBegin,Tutorial5,{DoneTutorial5},{DoneTutorial4}
+$Checked=6 poder bruto,MissionBegin,Tutorial6,{DoneTutorial6},{DoneTutorial5}
+
+$Button=Volver,Tell,UCampaign

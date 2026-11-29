@@ -1,0 +1,79 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=4
+moregeysers=0
+
+mystartmoney=3000
+mytech="windBattery;windArcher"
+myallylist=""
+
+title="Arco corriendo"
+
+ai2name="Lord Ice"
+ai2tech="rainCannon;rainBattery"
+ai2startmoney=3000
+ai2geyserattachments=3
+ai2collectors=4
+ai2timebetweenmoves= 4
+ai2allylist="3;4"
+ai2color=lightblue
+ai2bridgedrawrate= 1
+
+ai3name="Count Thunder"
+ai3tech="thunderCannon;thunderBattery"
+ai3startmoney=3000
+ai3geyserattachments=3
+ai3collectors=4
+ai3timebetweenmoves= 4
+ai3allylist="2;4"
+ai3color=purple
+ai3bridgedrawrate= 1
+
+ai4name="Mr Sun"
+ai4tech="sunCannon;windBattery;sunArcher"
+ai4startmoney=3000
+ai4geyserattachments=3
+ai4collectors=4
+ai4timebetweenmoves= 4
+ai4allylist="2;3"
+ai4color=yellow
+ai4bridgedrawrate= 1
+
+[Options]
+
+[A.]
+<h2>Fiebre del arco</h2>
+<i>~y"¡¡¡CHARRRRRRRRRRRGEEE!!!"<br>
+-General Nimbain</i>
+<p>~w¡3 enemigos te tienen atrapado y estás en una situación peligrosa! Solo tienes dos tecnologías disponibles, un generador de viento y una ballesta. ¡Tendrás que moverte rápido para eliminarlos a todos!
+<p>~B~E~rObjetivo:~.~B~w  Usa las ballestas para eliminar rápidamente a los enemigos antes de que se conviertan en una amenaza.
+<p>~B~E~oPista:~.~B~w Probablemente quieras atacar primero al enemigo que se consideraría más amenazante si lo dejaras solo. No te preocupes si empiezas a ser atacado, solo usa las ballestas para destruirlos de manera efectiva y atacar rápidamente su templo/taller.
+<p><!"windarcher.*">
+<p>"Arco cruzado"
+$Button=Tecnología disponible,ShowTechnology,55
+$Button=¡Hagamos esto!,DoNothing,0
+</?>
+
+[succeeded][badteamdead]
+<h2>¡Felicitaciones!</h2>
+<p>Has aprendido este arte mortal... deja que la gente grite tu nombre con miedo.
+<$Config,Done{mission.fileName}=1>
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+$Button=Siguiente,MissionBegin,bc5walkers76
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[Failed]
+<h2>Fracaso...</h2>
+<p>El enemigo ha logrado atravesar tus ballestas y derrotarte, obviamente no estabas listo...
+
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[END]

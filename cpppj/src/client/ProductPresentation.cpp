@@ -4,6 +4,7 @@
 
 namespace netstorm::client { // 원본 파일에 쓰지 않는 제품 전용 표시 경계다.
 namespace { // 추가 Credits의 고정 본문이며 기존 HTML 창 공장을 그대로 사용한다.
+#include "client/EuropeanProductCatalog.inc"
 constexpr std::string_view kPatchCredits=R"([Credits]
 <background="nsstart">
 <h2>{H2}NetStorm 11.01 Patch Credits</h2>
@@ -82,6 +83,16 @@ std::unique_ptr<o::Config> MakeProductCreditsConfig(o::ConfigRegistry& registry)
 // 원문 두 항목/Cancel을 유지하고 중복 확장도 피한다. 새 항목의 대소문자는 사용자 지정 표기다.
 std::string ProductTellBody(std::string_view target,std::string_view original,std::uint32_t language) {
     const bool korean=language==7U,japanese=language==5U; // 원문 언어 번호(LanguageOptions.h의 한국어 7, 일본어 5)다.
+    const bool european=language>=2U && language<=4U; // 기존 원문 번호의 유럽어는 공통 생성 자료를 쓴다.
+    const auto europeanBody=language==2U ? kFrenchProduct : language==3U ? kGermanProduct : kSpanishProduct; // 언어별 추가 Config이며 영어 동작 명령을 보존한다.
+    const auto creditsLabel=language==2U ? kFrenchCreditsLabel : language==3U ? kGermanCreditsLabel : kSpanishCreditsLabel; // 목록 이름이다.
+    const auto aboutPatch=language==2U ? kFrenchAboutPatch : language==3U ? kGermanAboutPatch : kSpanishAboutPatch; // 개발자와 저작권 줄을 분리한다.
+    const auto skirmishLabel=language==2U ? kFrenchSkirmishLabel : language==3U ? kGermanSkirmishLabel : kSpanishSkirmishLabel; // 스커미시 이름이다.
+    if (european) {
+        const auto lower=o::AsciiLower(target); // 실제 표시할 추가 섹션만 같은 Config 형식에서 고른다.
+        const auto header=lower=="patch1101.credits" ? "[Credits]\n" : lower=="patch1101.resetall" ? "[ResetAll]\n" : ""; // 다른 원본 섹션에는 적용하지 않는다.
+        if (*header) { const auto start=europeanBody.find(header)+std::char_traits<char>::length(header),end=europeanBody.find("\n[",start);return std::string(europeanBody.substr(start,end==europeanBody.npos ? end:end-start)); }
+    }
     if (korean && o::AsciiLower(target)==o::AsciiLower(kProductCreditsTarget)) return std::string(kPatchCreditsKorean); // 한국어의 새 항목 본문은 고정 번역본이다.
     if (japanese && o::AsciiLower(target)==o::AsciiLower(kProductCreditsTarget)) return std::string(kPatchCreditsJapanese); // 11차 일본어: 같은 구성의 고정 번역본이다.
     if (o::AsciiLower(target)=="patch1101.resetall") { // 15차: 원문 HTML 창·일반 Tell 링크를 세 UI 언어에서 공유한다.
@@ -93,17 +104,17 @@ std::string ProductTellBody(std::string_view target,std::string_view original,st
         // 버전 창은 원작 저작권/기존 패치 치환을 유지하고 확인 버튼 앞에 새 패치의 개발자와 저작권을 더한다.
         const std::string patch=korean ? "NetStorm 11.01 패치: HJOW.<br>\nCopyright 2026 HJOW<br>\n"
             : japanese ? "NetStorm 11.01 パッチ: HJOW。<br>\nCopyright 2026 HJOW<br>\n"
-            : "NetStorm 11.01 Patch by HJOW.<br>\nCopyright 2026 HJOW<br>\n"; // Patch Credits와 같은 개발자/연도이며 기존 10.78 작성자를 대체하지 않는다.
+            : european ? std::string(aboutPatch)+"\nCopyright 2026 HJOW<br>\n" : "NetStorm 11.01 Patch by HJOW.<br>\nCopyright 2026 HJOW<br>\n"; // Patch Credits와 같은 개발자/연도이며 기존 10.78 작성자를 대체하지 않는다.
         const auto buttons=body.find("$Button="); // 기존 번역본의 확인 버튼 이름과 명령은 그대로 남긴다.
         body.insert(buttons==body.npos ? body.size() : buttons,patch);
     }
     if (o::AsciiLower(target)=="ucampaign") { // 12차 스커미시: Campaign 목록에 Skirmish 항목을 더한다(원문 목록과 Back 버튼 사이).
-        const std::string entry=std::string("$Menu=")+(korean ? "스커미시" : japanese ? "スカーミッシュ" : "Skirmish")+",Tell,Patch1101.Skirmish\n";
+        const std::string entry=std::string("$Menu=")+std::string(korean ? std::string_view("스커미시") : japanese ? std::string_view("スカーミッシュ") : european ? skirmishLabel : std::string_view("Skirmish"))+",Tell,Patch1101.Skirmish\n";
         const auto back=body.find("$Button=");
         if (body.find("Patch1101.Skirmish")==body.npos) body.insert(back==body.npos ? body.size() : back,entry);
     }
     if (o::AsciiLower(target)=="credits" && original.find(kProductCreditsTarget)==original.npos)
-        body+=korean ? "\n$Menu=NetStorm 11.01 패치 크레딧,Tell,Patch1101.Credits\n" : japanese ? "\n$Menu=NetStorm 11.01 パッチ クレジット,Tell,Patch1101.Credits\n" : "\n$Menu=Netstorm 11.01 Patch Credits,Tell,Patch1101.Credits\n";
+        body+=korean ? "\n$Menu=NetStorm 11.01 패치 크레딧,Tell,Patch1101.Credits\n" : japanese ? "\n$Menu=NetStorm 11.01 パッチ クレジット,Tell,Patch1101.Credits\n" : european ? "\n$Menu="+std::string(creditsLabel)+",Tell,Patch1101.Credits\n" : "\n$Menu=Netstorm 11.01 Patch Credits,Tell,Patch1101.Credits\n";
     return body;
 }
 }

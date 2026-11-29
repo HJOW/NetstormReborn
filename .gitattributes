@@ -1,5 +1,12 @@
 # 셸 스크립트는 Windows 체크아웃(core.autocrlf=true)에서도 LF 를 유지해야 리눅스·WSL 에서 실행된다
 *.sh text eol=lf
+# 유럽어 공통 번들의 BOM/줄바꿈과 공개 복사본 SHA-256을 체크아웃 사이에도 보존한다.
+assets/lang/german/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+assets/lang/french/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+assets/lang/spanish/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+assets/lang/european-*.json text eol=lf
+cpppj/src/client/European*Catalog.inc text eol=lf
+webpj/www/assets/european-ui.js text eol=lf
 # 기존 게임 포맷의 인코딩·CRLF·공백을 보존해 Windows 체크아웃에서도 이관 해시와 데이터가 유지되게 한다.
 assets/game-data/** -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 # webpj 공개 루트의 원본 자산 복사본과 매니페스트도 바이트 그대로 보존해 원본과 같은 blob·매니페스트 SHA-256 을 유지한다.

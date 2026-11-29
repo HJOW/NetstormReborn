@@ -1,0 +1,10 @@
+﻿title = "Campañas creadas por usuarios"
+
+[Overview]
+<background="nsstart">
+<h2>{offical6.title}</h2>
+<p>
+¿Qué sección te gustaría tocar?<br><br>
+$Timeout=120,Tell,Campaign
+$Menu=%{userSpec},Tell,{cur.file}.overview
+$Button=Volver,Tell,UCampaign

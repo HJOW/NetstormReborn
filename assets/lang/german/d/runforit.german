@@ -1,0 +1,65 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+moreGeysers = 1
+
+myStartMoney = 350
+myTech = "sunCannon;windWalker;windBattery;windAviary;windBlocker;sunBlocker"
+
+aiName = "Lord of Rain"
+aiTech = "sunWalker;rainBattery;rainAviary;rainBlocker;rainBalloon"
+aiStartMoney = 0
+aiGeyserAttachments = 2
+aiCollectors = 3
+aiTimeBetweenMoves = 2
+
+title="Laufen Sie dafür!"
+
+[Init]
+<$ViewSpot,(139x88)>
+
+
+[A.]
+<h2>Sturmattacke</h2>
+<i>"Verlangt von Euren Männern, daß sie Mut zeigen, und sie werden mutig sein.<br>
+Verlangt von ihnen, ewig zu leben, und sie werden niemals sterben."<br>
+--Colonel Hallsum Breks</i>
+<p>
+Bereits seit vielen Tagen treibt Ihre Insel des Windes mit nur noch minimalen Lebensmittel- und Sturmkraftvorräten umher. Lediglich aufgrund ihres Zusammenhalts und ihrer Disziplin konnte die Mannschaft bisher überleben.
+<p>
+Mittlerweile ist die Insel unentdeckt in die Nähe einer feindlichen Festung gelangt. Einige Freiwillige haben seitlich der Festung eine Brücke errichtet und begeben sich nun auf eine gefährliche Mission.
+$Button=Weiter,Tell,A1.
+
+[A1.]
+<h2>Sturmattacke</h2>
+<p>
+Ihre Aufgabe ist es, genügend Sturmkraft abzubauen, um Ihre Produktion wieder in Schwung zu bringen, und möglichst auch den Feind zu bezwingen!
+<p>
+Sobald Ihr Segelmobil einen Sturmkristall aufnimmt, wird es vom Feind entdeckt! Sie müssen es schnellstmöglich auf Ihre Insel zurückbeordern und Ihre Truppen zum Kampf rüsten.
+
+$Button=Aktueller Wissensstand,ShowTechnology,55
+$Button=Mission beginnen,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Mission erfolgreich abgeschlossen!</h2>
+<p>
+Ihr findiger Priester ist mit dem Leben davongekommen, und Ihre Insel hat einen mutigen und überraschenden Sieg davongetragen! Sie besitzen nun genügend Ressourcen und Sturmkraft, um ein mehrere Tage andauerndes, rauschendes Fest feiern zu können.
+<$Config,Done{mission.fileName}=1>
+$Button=Mission beenden,MissionAbort,1
+$Button=Nächste Mission,MissionBegin,GuardMyBack
+
+
+[Failed]
+<h2>Missionsziel verfehlt!</h2>
+<p>
+Alles ist verloren! Wenngleich Ihre Mannschaft und Ihr Priester genügend Mut und Durchhaltevermögen besaßen, so wurden sie doch durch Ihre Unfähigkeit in die Verdammnis gestürzt.
+<p>
+Alles, was diesen mutigen und loyalen Kriegern noch bleibt, ist die Erlösung durch den Tod: Noch während sie ihre letzten Atemzüge tun, sprechen sie heftige Verwünschungen gegen Sie aus. 
+$Button=Weiter,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

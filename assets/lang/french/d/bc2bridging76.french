@@ -1,0 +1,58 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=2
+moregeysers=0
+
+mystartmoney=3000
+mytech="windBattery;outpost"
+myallylist=""
+
+title="Pontage"
+
+ai2name="Stray"
+ai2tech=""
+ai2startmoney=0
+ai2geyserattachments=0
+ai2collectors=0
+ai2timebetweenmoves= 9
+ai2allylist=""
+ai2color=Red
+ai2bridgedrawrate= 1
+
+[Options]
+
+[A.]
+<h2>Pontage</h2>
+<i>~y"Si tu n'as plus rien - BRIDGE !"<br>
+-Nimbien brisé</i>
+<p>~wVous avez un autre prêtre à votre portée, cependant, alors que vous commencez à penser à une promenade décontractée jusqu'à son île pour le récupérer, vous remarquez qu'il a réglé l'île pour qu'elle s'éloigne, cela prendra 2 minutes avant que l'île ne bouge, vous devrez le capturer rapidement !
+<p>~B~E~rObjectif :~.~w  Connectez-vous à l'île au sommet et demandez au voilier de récupérer le prêtre ennemi dans les 2 minutes.
+<p>~o~B~EConseils : ~.~B~wVous n'êtes pas obligé d'attendre qu'un atelier/avant-poste ait cessé de se construire jusqu'à ce que votre prêtre s'en aille. Vous pouvez construire un avant-poste dans ce jeu, si vous le souhaitez, faites un clic droit sur votre prêtre et sélectionnez "Construire un avant-poste". Les touches de raccourci pour les ponts sont ~iq, w, s, a, z ~wet ~ix ~w lorsque vous utilisez les six emplacements de pont. Bonne chance !
+<p><!"sunFactory.*">          <!"outpost.*">
+<p>   "Atelier Soleil" "Avant-poste"
+
+$Button=Technologie disponible,ShowTechnology,55
+$Button=Faisons ça !,DoNothing,0
+</?>
+
+[succeeded][ai2priestcaptured]
+<h2>Félicitations !</h2>
+<p>Vous êtes une personne rapide ! Cette compétence peut non seulement être appliquée pour passer rapidement d'un point A à un point B, mais aussi pour ~ibloquer ~wles ponts ennemis se détachent, ils ne peuvent donc pas progresser !
+<$Config,Done{mission.fileName}=1>
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+$Button=Suivant,MissionBegin,bc3acid_bar76
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[@120]
+<h2>Hum...</h2>
+<p>On dirait que vous avez été trop lent, vous regardez l'île ennemie commencer à s'éloigner....
+
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>$Button=Redémarrer,Tell,TryAgain
+<p>$Button=Quitter les missions,MissionAbort,0
+
+[END]

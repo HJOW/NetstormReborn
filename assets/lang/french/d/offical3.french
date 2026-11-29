@@ -1,0 +1,20 @@
+﻿title = "Lutte pour la liberté"
+
+[Overview]
+<background="nsstart">
+<h2>{offical3.title}</h2>
+<p>
+Les braves gens de Nimbus sont réduits en esclavage par les Seigneurs Noirs du Vent, de la Pluie et du Tonnerre. Une à une, les îles ont été conquises, les dirigeants massacrés et les citoyens soumis à la volonté de la méchante machine de guerre.
+<p>
+En tant que seul gardien de la justice à Nimbus, vous devez vaincre les Seigneurs des Ténèbres et libérer le peuple de Nimbus de l'esclavage.
+<p>
+Votre objectif est de rassembler des alliés pour vous opposer aux forces montantes des ténèbres.
+
+$Checked=1 La guerre commence !,MissionBegin,TheWarBegins,{DoneTheWarBegins},1
+$Checked=2Maître des tourbillons,MissionBegin,MasterOfWhirligigs,{DoneMasterOfWhirligigs},{DoneTheWarBegins}
+$Checked=3 Sauvez l'île !,MissionBegin,SaveTheIsland,{DoneSaveTheIsland},{DoneMasterOfWhirligigs}
+$Checked=4 Fortune fragile,MissionBegin,FragileFortune,{DoneFragileFortune},{DoneSaveTheIsland}
+$Checked=5Puissance tonitruante !,MissionBegin,ThunderingPower,{DoneThunderingPower},{DoneFragileFortune}
+$Checked=6Alliance dissoute,MissionBegin,DissolvedAlliance,{DoneDissolvedAlliance},{DoneThunderingPower}
+
+$Button=Retour,Tell,UCampaign

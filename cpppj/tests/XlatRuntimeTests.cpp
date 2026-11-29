@@ -69,9 +69,9 @@ TEST_CASE(XlatRuntime_IndependentActualTarcFiles) {
 // 실제 TARC의 세 언어를 Client 수명에 읽고 선택 변경 뒤 파일을 다시 읽지 않는 번역 경로를 확인한다.
 TEST_CASE(XlatRuntime_ActualClientArchiveAndLanguageChanges) {
     ClientOptions options;options.gameDirectory=kXlatRoot/"originals";options.noAudio=true;Client client(options);auto& config=client.Configuration();config.Configuration().AppendArguments("currentLanguage=german;LanguageSpec=\"d/language.{LOCAL.1}\"",{});client.InterpretLanguageOptions();
-    CHECK(client.Translate("Loading")=="Loading");client.InitializeNativeTranslations();CHECK(client.Translate("Loading")=="Ladevorgang");
+    CHECK(client.Translate("Loading")=="Ladevorgang");client.InitializeNativeTranslations();CHECK(client.Translate("Loading")=="Ladevorgang"); // 검증 공통 번역은 원문 다중 장부 초기화와 독립적으로 사용할 수 있다.
     config.Set("currentLanguage","portuguese");CHECK(client.LanguageNumber()==6 && client.Translate("Loading")=="los");const auto portuguese=client.Translate("Loading");
-    config.Set("currentLanguage","french");CHECK(client.LanguageNumber()==2 && client.Translate("Loading")=="Loading"); //원문 시작은 French 파일을 읽지 않는다. 존재하는 다른 표를 임의 추가하지 않는다.
+    config.Set("currentLanguage","french");CHECK(client.LanguageNumber()==2 && client.Translate("Loading")=="Chargement"); // 신규 지원 언어는 원본 시험 자료 대신 공통 확정 번역표를 쓴다.
     config.Set("currentLanguage","german");CHECK(client.Translate("Loading")=="Ladevorgang");config.Set("currentLanguage","english");CHECK(client.Translate("Loading")=="Loading");config.Set("currentLanguage","portuguese");CHECK(client.Translate("Loading")==portuguese);
     CHECK(client.Translate("사용자😀")=="사용자😀"); //원문 밖 UTF-8 이름은1252 표의 문자열로 잘못 디코딩하지 않는다.
 }

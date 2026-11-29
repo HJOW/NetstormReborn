@@ -1,0 +1,2246 @@
+﻿<a name="sacrificeOutline">
+<h2>Gefangennahme und Opferung</h2>
+<p>
+<q>Panische Angst.<br>
+Eiserne Ketten.<br>
+Blut wird vergossen.<br>
+Ein Aufschrei ertönt.<br>
+Dann herrscht nur noch eisiges Schweigen.</q><br>
+<p>
+Nehmen Sie den Hohepriester während des Kampfes mit einem Ihrer <a href="#transportHelp">Transportmedien</a> gefangen, und machen Sie ihm auf Ihrem <a href="#altarType">Altar</a> den Garaus. Im Gegenzug erhalten Sie dafür neues <a href="#technologyHelp">Wissen</a> (im <a href="#multiplayerHelp">Mehrspieler-Modus</a>) bzw. gewinnen die jeweilige Mission (im Kampagnen-Modus).
+<p>
+<B>Die Vorgehensweise:</B>
+<p>
+1. <a href="#immobileHelp">Paralysieren Sie den Priester.</a><br>
+2. <a href="#pickupHelp">Lassen Sie den feindlichen Priester zu Ihrem Altar transportieren.</a><br>
+3. <a href="#moveyourpriestHelp">Bewegen Sie Ihren eigenen Priester zum Altar.</a><br>
+4. <a href="#performsacrificeHelp">Führen Sie die Opferungszeremonie durch.</a><br>
+<p>
+<B>Hinweis: Wenn sich Ihr Priester im Paralysezustand befindet oder getötet wird, kann er die Opferungszeremonie nicht durchführen!</B>
+<p>
+Siehe auch: <a href="#vesselPriestHelp">Errichtung von Gebäuden und Einheiten durch einen Priester</a>
+<br>
+</a>
+
+<a name="immobileHelp">
+<h2>Paralysieren eines Priesters</h2>
+<p>
+Lassen Sie den gegnerischen Priester von Ihren <a href="#unitHelp">Kampfeinheiten</a> unter Beschuß nehmen. Sobald seine 
+<a href="#statsHelp">Statusanzeige</a> auf die Hälfte gesunken ist, wird er in den Paralysezustand versetzt, läßt alles, was er gerade transportiert, fallen und wird von einem dünnen Kraftfeld umgeben, das ihn am Leben erhält.
+<p>
+Solange sich ein Priester im Paralysezustand befindet, kann er keine <a href="#buriedType">Zaubersprüche</a> anwenden und auch keine 
+<a href="#vesselPriestHelp">Gebäude errichten</a>.
+<p>
+Beachten Sie bitte, daß ein Priester während der Paralyse kontinuierlich seinen Gesundheitsstatus regeneriert. Er sollte deshalb weiterhin angegriffen werden, damit er sich nicht so weit erholen kann, daß eine Flucht möglich ist.
+<p>
+Siehe auch: <a href="#pickupHelp">Feindlichen Priester mit Hilfe eines Transportmediums gefangennehmen und zum Altar transportieren</a>
+<br>
+</a>
+
+<a name="pickupHelp">
+<h2>Transport des feindlichen Priesters zum eigenen Altar</h2>
+<p>
+Sobald ein feindlicher Priester paralysiert wurde, können Sie ein <a href="#transportHelp">Transportmedium</a> damit beauftragen, ihn gefangenzunehmen. (Ausnahme: Priester können keine anderen Priester gefangennehmen.)
+<p>
+Der Gesundheitszustand des feindlichen Priesters muß dafür mindestens auf die Hälfte reduziert sein, da er sich ansonsten der Gefangennahme widersetzt.
+<p>
+Sobald das Transportmedium den eigenen Altar erreicht, wird der feindliche Priester innerhalb des heiligen Zirkels in Ketten gelegt.
+<p>
+Beachten Sie bitte, daß der gefangengenommene Priester der transportierenden Einheit neue Lebenskraft entzieht, so daß er vollständig gesundet und sich aus dem Paralysezustand befreit, sobald er von dem Transportmittel abgesetzt wird.
+<p>
+Siehe auch: <a href="#moveyourpriestHelp">Eigenen Priester zum Altar bewegen</a>
+<br>
+</a>
+
+<a name="moveyourpriestHelp">
+<h2>Eigenen Priester zum Altar bewegen</h2>
+<p>
+Opferungen feindlicher Priester können ausschließlich vom eigenen Priester durchgeführt werden.
+<p>
+Sie können Ihren Priester jederzeit zum <a href="#altarType">Altar</a> bewegen. Ist ein feindlicher Priester im heiligen Zirkel angekettet, wenn der eigene Priester am Altar eintrifft, kann die Opferungszeremonie beginnen. Um Ihren Priester zum Altar zu bewegen, klicken Sie ihn mit der linken Maustaste an, und klicken Sie dann ebenfalls mit der linken Maustaste auf den Altar. Ist dort ein feindlicher Priester angekettet, nimmt der Mauszeiger die Form eines Dolches an, sobald er über den Altar bewegt wird.  
+<p>
+Im Einzelspieler-Modus müssen Sie die Opferung eines feindlichen Priesters durchführen, um die Mission zu gewinnen. Im <a href="#multiQuickHelp">Mehrspieler</a>-Modus können Sie sich aussuchen, ob Sie zur Belohnung für die Opferung eines feindlichen Priesters neues <a href="#technologyHelp">Wissen</a> für Ihren nächsten Kampf erwerben oder Ihren Altar erweitern möchten, um bei der nächsten Opferung noch höheres Wissen erlangen zu können. 
+<p>
+Im Mehrspieler-Modus müssen Sie zu Beginn der Opferungszeremonie die gewünschte Belohnung der Furien auswählen.
+<p>
+Zum einen kann die Belohnung aus Wissen bestehen, mit dem die Furien Sie unmittelbar nach Beendigung der Opferungszeremonie erleuchten.
+<p>
+Zum anderen können Sie Ihren Altar zur Belohnung auch erweitern. Erweiterte Altäre bieten die Möglichkeit, höheres Wissen von den Furien zu erlangen. Beachten Sie bitte, daß nur solche Altäre, die sich auf Ihrer Heimatinsel befinden, erweitert werden können, da diese Insel als einzige konstant in allen Kämpfen vorhanden ist.
+<p>
+Siehe auch: <a href="#performsacrificeHelp">Opferungszeremonie durchführen</a>
+<br>
+</a>
+
+<a name="performsacrificeHelp">
+<h2>Opferungszeremonie durchführen</h2>
+<p>
+Ihr Priester muß zur Durchführung der Opferung fünf Runensteine beschwören. Wird Ihr Priester während der Zeremonie paralysiert, ist die Beschwörung damit unwirksam, und der feindliche Priester flieht. Dies gilt auch dann, wenn der Altar während der Zeremonie zu sehr beschädigt wird.
+<p>
+Sobald die Opferungszeremonie abgeschlossen ist, erhalten Sie Ihre Belohnung: Entweder, wie zuvor ausgewählt, neues Wissen oder eine Erweiterung Ihres Altars. Wenn Sie sich mit neuem Wissen belohnen lassen, wird Ihr Altar im Anschluß an die Opferungszeremonie automatisch zerstört. Für die nächste Opferung müssen Sie also einen neuen Altar errichten.  
+<p>
+Haben Sie sich hingegen für die Erweiterung Ihres Altars entschieden, konnten ihn aber im laufenden Kampf nicht mehr nutzen, bleibt der Altar auch während Ihres nächsten Online-Kampfes auf Ihrer Heimatinsel bestehen. Beachten Sie bitte, daß nur auf Ihrer Heimatinsel ein erweiterter Altar existieren kann, da diese Insel als einzige in allen Kämpfen vorhanden ist.
+<p>
+Wenn Sie sich als Belohnung für die Opferung neues Wissen ausgesucht haben, steht Ihnen dieses unmittelbar nach der Zeremonie zur Verfügung und kann mit Hilfe einer geeigneten Produktionsstätte sofort in Produktion geleitet werden. Um sich Ihren neuen Wissensstand anzeigen zu lassen, drücken Sie die Taste F6.  
+<p>
+Erwerben Sie dieses Wissen im <a href="multiQuickHelp">Mehrspieler-Modus</a>, bleibt es dauerhaft erhalten und steht Ihnen auch in zukünftigen Mehrspieler-Kämpfen zur Verfügung. Allerdings erscheint es in Ihren zukünftigen Kämpfen nicht automatisch im Produktionsfenster, sondern Sie müssen das Wissen zunächst in die Produktion einer <a href="#factoryHelp">Produktionsstätte</a> leiten, um die damit verbundenen Gebäude bzw. Einheiten errichten zu können.
+<p>
+Siehe auch: <a href="#sacrificeOutline">Gefangennahme und Opferung</a>
+<br>
+</a>
+
+<a name="sphereHelp">
+<h2>Nimbus</h2>
+<p>
+Das Reich von Nimbus besteht aus drei Sphären: der <a href="#serenisphereHelp">Serenisphäre</a>,
+der <a href="#pyrosphereHelp">Pyrosphäre</a> und der <a href="#deusphereHelp">Deusphäre</a>.
+<p>
+<c>*</c> In der <a href="#serenisphereHelp">Serenisphäre</a> fordern Sie Ihre Online-Gegner zum Kampf.
+<br>
+<c>*</c> In der <a href="#pyrosphereHelp">Pyrosphäre</a> finden die Kämpfe statt, deren oberstes Ziel die Gefangennahme feindlicher <a href="#priestType">Hohepriester</a> ist.
+<br>
+<c>*</c> In der <a href="#deusphereHelp">Deusphäre</a> tragen die Furien ihren ewigen Kampf aus und schleudern dabei ständig <a herf="#geyserType">Sturmgeysire</a> in die Pyrosphäre, die Sie wiederum als Energiequelle für Ihre Einheiten verwenden.
+<p>
+Siehe auch: <a href="#serenisphereHelp">Serenisphäre</a>...
+<br>
+</a>
+
+<a name="map">
+<!"buried.2">
+<br>
+</a>
+
+<a name="deusphereHelp">
+<h2>Deusphäre</h2>
+<p>
+In der Deusphäre bestreiten die Furien ihren ewigen Kampf.  
+<p>
+Die Deusphäre ist die innerste <a href="#sphereHelp">Sphäre von Nimbus</a>, in der sich die <a href="#themeHelp">Furien</a> in ihrer andauernden gegenseitigen Wut ergehen und dabei Teile der unter ihnen liegenden Planetenoberfläche in die Atmosphäre schleudern. Beten Sie, daß Sie niemals zwischen ihre Fronten geraten: Dies würde Ihren sofortigen, aber dennoch qualvollen Tod bedeuten.
+<p>
+Siehe auch: <a href="#themeHelp">Die Furien</a>
+<br>
+</a>
+
+<a name="serenisphereHelp">
+<h2>Serenisphäre</h2>
+<p>
+Die Serenisphäre ist die äußerste <a href="#sphereHelp">Sphäre von Nimbus</a>: Ein friedvoller Ort, in dem Sie andere Spieler zum Kampf in der darunterliegenden Pyrosphäre fordern.
+<p>
+In der Serenisphäre befinden sich die sogenannten <a href="#battleIslandType">Gefechtsringe</a>. Klicken Sie mit der <c>linken Maustaste</c> auf einen dieser Ringe, um sich dem dort jeweils stattfindenden Kampf anzuschließen.
+<p>
+Unter den Gefechtsringen finden Sie die <a href="zoneHelp">Zonen</a>. Sie beginnen jeden Kampf in einer Zone, die Ihrem aktuellen Wissensstand entspricht. Sollten Sie jedoch in einer anderen Zone kämpfen wollen, klicken Sie die gewünschte Zone mit der <c>rechten Maustaste</c> an, um sich dorthin zu begeben.
+<p>
+Um Ihre Insel an eine andere Stelle am Himmel zu bewegen, klicken Sie die gewünschte Position einfach mit der <c>linken Maustaste</c> an.
+<p>
+Wenn Sie als erster Spieler einen Gefechtsring eröffnen, sind Sie automatisch der <a href="#battleMasterHelp">Kampfmeister</a>. Der Kampfmeister legt die Regeln des Kampfes fest und kann andere Spieler aus dem Gefechtsring rausschmeißen. Wird ein Spieler rausgeschmissen, kann er sich dem Gefechtsring nicht mehr anschließen, bis der Kampfmeister den Ring verläßt.
+<p>
+Sobald sich auch alle anderen Spieler dem Kampf angeschlossen haben, aktiviert der Kampfmeister die Schaltfläche 'Kampf starten', um in die Pyrosphäre hinabzusteigen, wo dann letztendlich der Kampf stattfindet.  
+<p>
+Bevor der Kampf jedoch beginnen kann, müssen alle Spieler zunächst die farbigen Boxen neben ihren Namen anklicken. Die angezeigte Farbe ist auch die Farbe der eigenen Einheiten im Kampf.
+<p>
+Siehe auch: <a href="#pyrosphereHelp">Pyrosphäre</a>...
+<br>
+</a>
+
+<a name="pyrosphereHelp">
+<h2>Pyrosphäre</h2>
+<p>
+Die Pyrosphäre ist die mittlere <a href="#sphereHelp">Sphäre von Nimbus</a>. Hier findet der Kampf gegen Ihre Gegner statt.
+<p>
+Ihr Ziel ist es, die feindlichen <a href="#priestType">Hohepriester</a> gefangenzunehmen und den Furien als 
+<a href="#sacrificeOutline">Opfer</a> darzubringen.
+<p>
+Während der Kämpfe in der Pyrosphäre erscheinen auf kleinen, umherschwebenden Plattformen <a href="#buriedType">Obelisken</a>
+und <a herf="#geyserType">Sturmgeysire</a>, die aus der darunterliegenden Deusphäre hochgeschleudert wurden und nur darauf warten, ausgebeutet zu werden.
+<p>
+Je heftiger der Kampf, desto mehr dieser Plattformen erscheinen.
+<p>
+Siehe auch: <a href="#deusphereHelp">Deusphäre</a>...
+<br>
+</a>
+
+<a name="bountyislandHelp">
+<h2>Neutrale Inseln</h2>
+<p>
+Neutrale Inseln erscheinen in <a href="multiQuickHelp">Mehrspieler</a> Nur Kampf. Steigen Sie für zusätzliche Kosten ein
+<a href="#stormpowerHelp">Sturmkraft</a> oder um Ihren Transportern die Fähigkeit zu verleihen, mächtig zu wirken <a href="#buriedType">Zauber</a>. Zauber erscheinen auf neutralen Inseln in Form von <a href="#buriedType">Obelisken</a>. Neutrale Inseln können auch mit einem als Ihr Eigentum beansprucht werden <a href="#outpostType">Außenposten</a>.
+</a>
+
+<a name="F1Help">
+<h2>NetStorm Anweisungen</h2>
+<p>
+Klicken Sie auf ~lblau~. Text, um weitere Informationen zu erhalten. Klicken Sie auf und <c>ziehen</c> um ein Hilfefenster zu scrollen.
+<?{global.inMission}>
+Sie können zuschlagen ~iF8~. Missionsziele zu überprüfen.
+</?>
+<p>
+<b>SPIELHILFE</b>
+<br>
+<a href="#campaignHelp">* Kampagne vs. Mehrspielermodus</a>
+<br>
+<a href="#interfaceHelp">* Benutzeroberfläche</a>
+<br>
+<a href="#sphereHelp">* Die Welt von Nimbus</a>
+<br>
+<a href="#themeHelp">* Die drei Furien</a>
+<br>
+<a href="#priestType">* Hohepriester</a>
+<br>
+<a href="#unitHelp">* Einheitenübersicht</a>
+<br>
+<a href="#vesselpriestHelp">* Die Baubefugnisse des Priesters</a>
+<br>
+<a href="#sacrificeOutline">* Wie man fängt und opfert</a>
+<p>
+
+<b>SPIELUNTERSTÜTZUNG</b>
+<br>
+<a href="cmd:Tell,TechSupport">* Kundendienst / Technischer Support</a>
+<br>
+<a href="http://www.netstormhq.com">* Netstorm:HQs Website (Updates und Patches)</a>
+<br>
+<a href="http://te.netstormhq.com">* Website von Ticonderoga Entertainment (Der Ersteller der neuesten Patches)</a>
+<p>
+<b>SPIELINFORMATIONEN</b>
+<br>
+<a href="http://www.activision.com">* Website von Activision (Produzent von NetStorm, Bietet eingeschränkten Support)</a>
+<br>
+Titanic war der Schöpfer von NetStorm, leider gibt es sie nicht mehr.
+</a>
+
+<a name="interfaceHelp">
+<h2>NetStorm Benutzeroberfläche</h2>
+<p>
+<b><c>Linksklick</c></b> auf einer Einheit, um sie auszuwählen.
+<br>
+<b><c>Rechtsklick</c></b> auf ein Fenster oder eine Einheit, um ein Menü mit Befehlen zu erhalten.
+<br>
+<b><c>Halten Sie ALT gedrückt</c></b> um den Bildschirm in Richtung des Cursors zu scrollen. Um im Vollbildmodus zu scrollen (oder im Fenstermodus, wenn Ihr Desktop auf eine Auflösung von 640 x 480 eingestellt ist), bewegen Sie den Cursor einfach an den Rand des Bildschirms. (Hinweis: Bei der IntellimouseTM von MicroSoft entspricht das Halten der mittleren „Rad“-Taste dem Halten der ALT-Taste.)
+<br>
+<b><c>Flucht</c> Öffnet oben auf dem Bildschirm ein Optionsmenü.
+<p>
+<b><c>F1</c></c></b> Allgemeine Hilfe.
+<br>
+<b><c>F2</c></b> Verstecken Sie Gebäude, damit Sie hinter sie sehen können.
+<br>
+<b><c>F3</c></b> Verstecke und zeige das <a href="#chatViewHelp">Chat-Fenster</a>.
+<br>
+<b><c>F4</c> oder <c>H</c></b> Springe zu deinem Heimattempel.
+<br>
+<b><c>F5</c></b> Springe zu deinem Priester.
+<br>
+<b><c>F6</c></b> Zeigen Sie das Wissen, das Sie kontrollieren.
+<br>
+<b><c>F7</c></b> Inselfarben umschalten.
+<br>
+<b><c>F8</c></b> Überprüfen Sie die Missionsziele.
+<br>
+<b><c>F9</c></b> Zeigen Sie, wer online ist (in <a href="multiQuickHelp">Mehrspieler</a>).
+<br>
+<b><c>Umschalt-F3</c></b> Ein- und Ausblenden der Inselthemen.
+<br>
+<b><c>Umschalt-F7</c></b> Machen Sie einen Screenshot.
+<br>
+<b><c>Umschalt-F9</c> oder die <c>Pause</c> Taste</b> Unterbrechen Sie das Spiel.
+<br>
+<b><c>TAB</c></b> Gehen Sie die letzten fünf Einheiten durch, die Sie platziert haben.
+<br>
+<b><c>Strg-F5</c> oder <c>N</c></b> Gehen Sie alle Ihre Transporte durch und wählen Sie sie nacheinander aus.
+<br>
+<b><c>T</c></b> Spiel-Timer ein- und ausblenden.
+<br>
+<b><c>P</c> oder <c>R</c></b> Wählt Ihren Priester aus – drücken Sie zweimal, um zu Ihrem Priester zu gelangen und ihn auszuwählen.
+<br>
+<b><c>D</c></b> Ermöglicht Ihnen, die zuletzt ausgewählte Einheit zu greifen <a href="#teleportViewHelp">Produktionsfenster</a>.
+<br>
+<b><c>C</c></b> Ändert die Art und Weise, wie sich Ihre Einheiten und Brücken bewegen.
+<br>
+<b><c>U</c></b> Springen Sie zur Position Ihrer zuletzt verlorenen Einheit.
+<br>
+<b><c>E</c></b> Wählt den letzten verfügbaren Bridge-Steckplatz aus.
+<p>
+<b><c> Q  W</c></b>
+<br>
+<b><c> A  S</c></b>  Verwenden Sie diese Tasten, um Brückenteile direkt in Ihren Cursor zu greifen.
+<br>
+<b><c>(Z  X)</c></b>    (Z & X sind nur für Spiele mit 6 verfügbaren Brückenteilen relevant.)
+<p>
+Ein weiteres Feature: Wenn Sie die halten <c>Schicht</c> drücken Sie die Taste und geben Sie eine Zahl ein <c>0 bis 9</c>, NetStorm wird sich die Position auf dem Bildschirm merken. Um direkt zu dieser Bildschirmposition zurückzukehren, drücken Sie einfach die Zifferntaste.
+<p>
+Hinweis: Für viele der oben genannten Hotkeys benötigen Sie die <a href="#chatViewHelp">Chat-Fenster</a> versteckt.
+<p>
+Als Referenz sind hier die Symbole aufgeführt, die im Spiel zur Darstellung von Energie verwendet werden:<br>
+<!"mana.8"> - Wind<br>
+<!"mana.9"> - Regen<br>
+<!"mana.10"> - Donner<br>
+<!"mana.11"> - Sonne<br>
+<p>
+Um zu erfahren, was ein Fenster oder eine Einheit tut, klicken Sie einfach mit der rechten Maustaste darauf und wählen Sie „Info“ aus dem Menü. Wenn Sie noch lernen, wie man spielt, kann die Hilfe verwirrend erscheinen, schauen Sie sich also bitte die Demo an und spielen Sie <a href="#campaignHelp">Frühe Missionen</a>.
+<br>
+</a>
+
+<a name="chatViewHelp">
+<h2>Chat-Fenster</h2>
+<p>
+Sie können mit anderen Spielern sprechen, wenn Sie das Chat-Fenster durch Klicken auf aktivieren <c>F3</c>. Geben Sie Ihre Nachricht ein und klicken Sie <b>EINGEBEN</b> um es an die Chat-Fenster anderer Spieler zu senden!
+<p>
+Wenn Sie lieber nicht sehen möchten, was ein bestimmter Spieler eingibt, klicken Sie mit der rechten Maustaste auf die Insel oder Einheiten dieses Spielers und wählen Sie aus <c>Chat ignorieren</c>.
+<p>
+Normalerweise sieht jeder in der Nähe Ihre Chatnachrichten. Sie können einschränken, wer Ihre Nachrichten erhält, indem Sie den Namen gefolgt von einem Doppelpunkt (:) eingeben. Sie können auch tippen <c>Kampf:</c>
+um Nachrichten an alle in Ihrem zu senden <a href="#battleIslandType">Herausforderungsringe</a>, 
+<c>Verbündete:</c> um sie nur an Verbündete zu senden, oder wenn Sie Beobachter sind, können Sie tippen <c>Beobachter:</c> 
+und es wird nur an Beobachter gesendet.
+<p>
+Es gibt Möglichkeiten herauszufinden, ob jemand zu Ihnen, zu Ihnen und anderen oder zu einer Gruppe von Menschen flüstert. Sie können sehen, mit wem sie sprechen, indem Sie das Symbol vor ihrem Namen im Chat-Feld betrachten:<br>
+Mit mehr als einer Person zu flüstern wird sein ~[I93.113]<br>
+Einer Person zuzuflüstern wird sein ~[I93.111]<br>
+Den Beobachtern zuflüstern wird sein ~[I93.112]<br>
+Flüstern zur Schlacht wird haben ~[I93.109]<br>
+Den Verbündeten zuzuflüstern wird geschehen ~[I93.110]
+<p>
+Wenn Sie das treffen <c>TAB</c> Wenn Sie die Taste drücken, sucht das Spiel automatisch nach einem Namen, der dem, was Sie bereits eingegeben haben, am nächsten kommt. Wenn ich beispielsweise eine Nachricht an einen Spieler namens „OzTheGreatAndPowerful“ senden möchte, möchte ich auf keinen Fall seinen gesamten Namen eingeben! Also gebe ich einfach „oz“ ein und drücke <c>TAB</c> und sein vollständiger Name erscheint automatisch.
+<p>
+Mit dem können Sie Ihre Chat-Nachrichten markanter gestalten <a href="#formatCommandHelp">.format-Befehl</a> um die Farbe und den Stil Ihrer Nachricht zu ändern.
+<p>
+Weitere Informationen zu einigen Chat-Optionen finden Sie im <a href="#chathelperHelp">Chat-Helfer</a> Abschnitt. 
+<p>
+Sie können auch einen allgemeinen Text lesen <a href="#interfaceHelp">Schnittstellendiskussion</a>.
+<br>
+</a>
+
+<a name="moneyGumpHelp">
+<h2>Verfügbare Sturmkraft</h2>
+<p>
+<q>"Sturmkraft ist das Maß aller Dinge! Schöpfung und Zerstörung werden eins!" -Lehre des Zehnten Zirkels</q>
+<p>
+Die im "Verfügbare Sturmkraft-Fenster" angezeigte Zahl gibt an, wieviel <a href="#stormPowerHelp">Sturmkraft</a> Ihnen zur Errichtung von <a href="#unitHelp">Einheiten</a> und Gebäuden zur Verfügung steht.
+<p>
+Sollten Sie weniger als 2000<!"fortgump.3"> besitzen, wird die Ziffer in Gelb angezeigt (zum Beispiel <~y>1900<~.><!"fortgump.3">).
+Besitzen Sie weniger als 1000<!"fortgump.3">, wird die Ziffer in Rot angezeigt (zum Beispiel <~r>850<~.><!"fortgump.3">).
+<p>
+Mit dem Symbol <!"fortgump.3"> wird die Sturmkraftmenge angegeben. Wird die verfügbare Menge Sturmkraft in Rot angezeigt (zum Beispiel 
+"Kanone <~r>1000<~.><!"fortgump.3">"), besitzen Sie nicht genügend Sturmkraft, um die Errichtung des gewählten Gebäudes oder der gewählten Einheit durchzuführen.
+<p>
+Einheiten, für deren Errichtung zu wenig Sturmkraft zur Verfügung steht, werden im <a href="#teleportViewHelp">Produktionsfenster</a> rot eingefärbt. Sobald eine solche Einheit angewählt wird, blinkt die Sturmkraftanzeige.
+<p>
+Siehe auch: <a href="#interfaceHelp">Steuerung/Tastenbelegung</a>
+<br>
+</a>
+
+<a name="bridgeType">
+<h2>Brücke</h2>
+<p>
+<q>„Wir bauen keine Brücken, um Frieden zu schaffen.“ -General Jan Masaryk</q>
+<p>
+Im <a href="#pyrosphereHelp">Pyrosphäre</a> (d. h. im Kampf) wirst du Brücken von den Rändern deiner Insel aus bauen. 
+<p>
+Wenn Sie einen Tempel bauen, erscheinen Brückenteile im Tempel <a href="#teleportViewHelp">Produktionsfenster</a> oben links auf Ihrem Bildschirm. Wenn ein Brückenteil zum ersten Mal im Produktionsfenster erscheint, ist es gerissen, aber wenn das Teil einige Sekunden im Fenster bleibt, wird es stabiler. Die Implikationen und Feinheiten der Verwendung von rissigen Brückenteilen im Vergleich zu massiven Brückenteilen werden deutlich, wenn Sie im Kampf mit den einzelnen Teilen experimentieren.
+<p>
+Anstatt jede Brücke einzeln auszuwählen <a href="#teleportViewHelp">Produktionsfenster</a>, verwenden Sie einfach die Tasten Q, W, A, S, Z, X und E. Jeder Schlüssel entspricht einer benachbarten Brücke. Durch Drücken der E-Taste kann der Benutzer eine beliebige verfügbare Brückeneinheit auswählen. Um eine Brücke um 90 Grad zu drehen, klicken Sie einfach mit der rechten Maustaste und drücken Sie die C-Taste, um die umgekehrte Brückendrehung zu aktivieren. Ein Brückenteil wird rot, wenn es an einer bestimmten Stelle nicht zulässig ist, es abzulegen.
+<p>
+Verwenden Sie Brücken, um eine Verbindung zu Ressourcen herzustellen, feindliche Inseln anzugreifen und Gebiete zu schaffen, in denen Sie Ihre Truppen auslegen können <a href="#unitHelp">Einheiten</a>. Denken Sie daran, dass stationäre Einheiten an der Stelle platziert werden <i>Ende</i> von Brücken, niemals direkt darauf!
+<p>
+Zu beachtende Regeln: Es muss eine kontinuierliche Verbindung bestehen <a href="#vortexHelp">Tempel</a> 
+auf Ihrer Insel bis zur Brücke, die Sie bauen. Außerdem können Brücken nicht an eine Insel angeschlossen werden, wenn eine <a href="#edgeFarmType">Edge Farm</a> steht im Weg.
+<p>
+Im Mehrspielermodus können Sie verursachen <a href="generatorHelp">Generatoren</a> Mit „Meltdown“ können Sie feindlichen Einheiten leichten Schaden zufügen oder Brücken durchbrechen, indem Sie mit der rechten Maustaste auf die Einheit klicken und „Meltdown“ auswählen.
+<br>
+</a>
+
+<a name="teleportViewHelp">
+<h2>Produktionsfenster</h2>
+<p>
+Um <a href="unitHelp">Einheiten</a> aus dem Produktionsfenster aufzunehmen, klicken Sie sie mit der linken Maustaste an, und klicken Sie erneut die linke Maustaste, um sie auf einer Insel oder an einem Brückenende zu errichten.
+<p>
+Wenn Sie nicht genügend <a href="#stormPowerHelp">Sturmkraft</a> besitzen, um die Einheit zu errichten, wird sie im Produktionsfenster in Rot angezeigt.
+<p>
+Das <a href="#technologyHelp">Wissen</a>, das Sie in die Produktion einer <a href="#factoryHelp">Produktionsstätte</a> geleitet haben oder durch eine <a href="#sacrificeOutline">Opferung</a> erworben haben, wird ebenfalls in diesem Fenster angezeigt. 
+<p>
+Um sich nähere Informationen zu einer Einheit anzeigen zu lassen, klicken Sie sie im Produktionsfenster mit der rechten Maustaste an.
+<p>
+Siehe auch: <a href="#interfaceHelp">Steuerung/Tastenbelegung</a>
+<br>
+</a>
+
+<a name="minimapGumpHelp">
+<h2>Übersichtskarte</h2>
+<p>
+In der <a href="#pyrosphereHelp">Pyrosphäre</a> werden in der Übersichtskarte sowohl <a href="#bountyislandHelp">neutrale Inseln</a> als auch Inseln Ihrer Online-Gegner angezeigt.
+<p>
+In der Übersichtskarte werden lediglich Inseln (in Grün) und <a href="#bridgeType">Brücken</a> (in Gelb) angezeigt.
+<p>
+Klicken Sie die Übersichtskarte mit der linken Maustaste an, um sich einen bestimmten Teil des Wolkenreichs anzusehen, oder halten Sie die linke Maustaste gedrückt, und scrollen Sie über die Übersichtskarte. Diese Funktion kann im Kampf äußerst hilfreich sein, um sich einen Überblick über die aktuelle Kampfsituation zu verschaffen!
+<br>
+</a>
+
+<a name="formatCommandHelp">
+<h2>.Format-Befehl</h2>
+<p>
+Wenn Sie „.format“ in das Chat-Fenster eingeben und ihm Text folgen, wird dieser Text vor jeder Chat-Nachricht angezeigt, die Sie von nun an senden. Zum Beispiel im Chat-Fenstertyp
+<br>
+.format ~~y~~E
+<br>
+und schlagen <b>EINGEBEN</b>. Alle Ihre Chat-Nachrichten werden jetzt angezeigt ~y~Egelb und geprägt~N~.! Sie können für Farben auch andere Kleinbuchstaben verwenden, z
+<br>
+~b~~b Blau~.
+<br>
+~l~~l Hellblau~.
+<br>
+~d~~d Blaugrün~.
+<br>
+~r~~r Rot~.
+<br>
+~g~~g Grün~.
+<br>
+~u~~u Hellgrün~.
+<br>
+~k~~k Schwarz~.
+<br>
+~m~~m Magenta~.
+<br>
+~s~~s Dunkles Magenta~.
+<br>
+~o~~o Orange~.
+<br>
+~a~~ein helles Orange~.
+<br>
+~x~~x Braun~.
+<br>
+~q~~q Dunkles Tan~.
+<br>
+~j~~j Hellbraun~.
+<br>
+~p~~p Rosa~.
+<br>
+~y~~y Gelb~.
+<br>
+~i~~Ich hellgelb~.
+<br>
+~t~~t Silber~.
+<br>
+~~. Setzt die Farbe zurück. (Das ist Tilde + Punkt)
+<p>
+Einige Großbuchstaben haben beispielsweise auch eine Bedeutung, wenn Sie etwas eingeben
+<br>
+.format ~~E~~y
+<br>
+Ihre Chat-Nachrichten werden alle sein ~y~Egelb und geprägt~N~.. Andere Stile umfassen
+<br>
+~I~~Ich schreibe den Text kursiv.~N
+<br>
+~B~~B Fetter Text.~N
+<br>
+~E~~E Prägt Ihren gesamten Chattext.~N
+<br>
+~S~~S Streicht Ihren gesamten Chattext durch.~N
+<br>
+~U~~U Unterstreicht Ihren gesamten Chattext.~N
+<br>
+~~N Setzt Ihren gesamten Chattext wieder auf den Normalwert.
+<p>
+Weitere Farben und andere Befehlscodes finden Sie unter <a href="#chathelperHelp">Chat-Helfer</a> Weitere Hilfe zu Formaten finden Sie hier <a href="http://www.netstormhq.com">Netstorm:HQ</a>.
+<p>
+Hinweis: Sie können verwenden <c>.zurück</c> statt <c>.format</c> da es das Gleiche tun wird. Wenn Sie vor Ihrem Namen etwas ändern möchten, können Sie Folgendes verwenden: <c>.vorne</c> einfach so <c>.format</c>.
+<br>
+</a>
+<a name="chathelperHelp">
+<h2>Chat-Helfer</h2>
+<p>
+<h3>Was ist der Chat-Helfer?</h3>
+Der Chat-Helfer ist die kleine Schaltfläche links daneben <a href="#chatViewHelp">Chat-Fenster</a>. Wenn Sie darauf klicken, wird ein Menü mit Funktionen und Optionen angezeigt, mit denen Sie entscheiden können, was Sie im Chat-Fenster sehen können, und die Ihnen dabei helfen, Effekte für Ihren eigenen Text zu erstellen.
+<p>
+<h3>Formatieren</h3>
+Das Menü „Format“ bietet Ihnen zwei Optionen: <c>Bearbeiten Sie das Rückformat</c>, und <c>Frontformat bearbeiten</c>. <c>Bearbeiten Sie das Rückformat</c>
+Öffnet ein Textfeld, in das Sie den Text und die Codes eingeben können, die vor Ihrem Namen im Chatfenster angezeigt werden sollen. <c>Frontformat bearbeiten</c> Öffnet ebenfalls ein Textfeld, ermöglicht Ihnen aber stattdessen die Eingabe des Textes und der Codes, die vor Ihrem Namen im angezeigt werden sollen <a href="#chatViewHelp">Chat-Fenster</a>.<br>
+<br>
+Dies ist eine alternative Möglichkeit zur Verwendung der Befehle .back, .format und .front.
+<p>
+<h3>Chat-Effekte</h3>
+Im Menü „Chat-Effekte“ können Sie entscheiden, welche Effekte angezeigt werden und ob Töne abgespielt werden oder nicht, wenn Sie Text von anderen Benutzern mit diesen Codes erhalten. Es gibt vier Möglichkeiten:
+<p>
+<c>Chat-Sound zulassen:</c> Wenn Sie diese Option deaktivieren, wird verhindert, dass von anderen Benutzern gesendete Töne abgespielt werden.
+<p>
+<c>Hintergrundfarben zulassen:</c> Wenn Sie diese Option deaktivieren, werden die empfangenen Hintergrundfarben nicht mehr angezeigt. ~E~[B.3]So etwas wie dieses.
+<p>
+<c>Vordergrundfarben zulassen:</c> Wenn Sie diese Option deaktivieren, werden empfangene Vordergrundfarben nicht angezeigt, die das verwenden ~~[C.xxx]-Code, ~[C.52]so ~[C.156]als ~[C.223]diese~., aber es bleiben die regulären Farben, wie z ~y~~y~. und ~r~~r~..
+<p>
+<c>Geprägten Versatz zulassen:</c> Wenn Sie diese Option deaktivieren, werden keine angepassten Prägeeffekte angezeigt (diejenigen, die das verwenden). ~~[E.X#xY#] Befehl)
+<p>
+<h3>Chat-Steuerelemente</h3>
+Diese Optionen sind nur innerhalb eines Spiels verfügbar und ermöglichen es Ihnen zu entscheiden, von welchen Kanälen Sie Text empfangen können und welche Aktionen ausgeführt werden sollen, wenn eine neue Nachricht empfangen wird.
+<p>
+<h3>Kanalsteuerung</h3>
+<c>Allgemeiner Kanal anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie keine SMS, die an alle gesendet wird.
+<p>
+<c>Allies-Kanal anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie keinen Text, der über gesendet wird <c>VERBÜNDETE:</c> Kanal.
+<p>
+<c>Beobachterkanal anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie keinen Text, der über gesendet wird <c>BEOBACHTER:</c> Kanal.
+<p>
+<c>Flüsterkanal anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie keine SMS von jemandem, der Ihnen etwas zuflüstert.
+<p>
+<h3>Spielersteuerung</h3>
+<c>Verbündeten-Chat anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie innerhalb eines Spiels keine Textnachrichten von Ihren Verbündeten.
+<p>
+<c>Gegner-Chat anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie innerhalb eines Spiels keine Textnachrichten von Ihren Feinden.
+<p>
+<c>Beobachter-Chat anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie innerhalb eines Spiels keine Textnachrichten von den Beobachtern.
+<p>
+<h3>Andere Steuerelemente</h3>
+<c>Fenster zur Nachricht öffnen:</c> Wenn Sie dies deaktivieren, wird das Chat-Fenster nicht geöffnet, wenn eine Nachricht empfangen wird.
+<p>
+<c>Ton bei Nachricht abspielen:</c> Wenn Sie dies deaktivieren, werden keine Töne abgespielt, wenn eine Nachricht empfangen wird.
+<p>
+<h3>Einfügen</h3>
+Mit diesem Menü können Sie bestimmte Codes in das Chat-Fenster einfügen, die die Farben Ihres Textes ändern oder ihm bestimmte Effekte verleihen. Wie Sie diese verwenden, erfahren Sie im <a href="#formatCommandHelp">.format-Abschnitt</a>. Dies sind die Menüs:
+<p>
+<c>Textfarben:</c> In diesem Menü können Sie Farben aus den 255 verfügbaren Farben einfügen.
+<p>
+<c>Hintergrundfarben:</c> In diesem Menü können Sie Hintergrundfarben einfügen, die bei Verwendung in Verbindung mit dem hinter dem Text angezeigt werden ~~E-Befehl (geprägter Text).
+<p>
+<c>Symbole:</c> In diesem Menü können Sie Symbole aus den vielen Hunderten einfügen.
+<p>
+<c>Schlüsselwörter:</c> Diese stellen Ihnen einige Befehlsvorlagen zur Verfügung: Nachahmung, Töne, Symbole und Prägeversatz (die Positionierung der Hintergrundfarbe bei Verwendung mit ~~E-Befehl (geprägter Text).
+<p>
+<c>Stile:</c> In diesem Menü finden Sie die Codes der Formate, die den Stil und nicht die Farbe Ihres Textes ändern.
+<p>
+<c>Vorgefertigte Farben:</c> In diesem Menü erhalten Sie eine Liste der Grundfarben, die in verwendet werden
+Netstorm die nicht durch Deaktivieren der Option „Vordergrundfarben zulassen“ blockiert werden. Sie haben auch einfache Codes, z.B. ~y~~y~., oder ~b~~b~..
+<p>
+<c>Befehle:</c> In diesem Menü finden Sie Befehle, mit denen Sie ändern können, was vor und nach Ihrem Namen im Chatfenster angezeigt wird.
+<p>
+<h3>Kopieren</h3>
+Wenn Sie darauf klicken, wird der Text kopiert, den Sie am Ende der Seite eingefügt haben <a href="#chatViewHelp">Chat-Fenster</a> 
+in die Zwischenablage. Wenn kein Text markiert ist, wird der gesamte Text kopiert; Wenn ein Teil des Textes hervorgehoben ist, wird nur dieser Text in die Zwischenablage kopiert.
+<p>
+<h3>Einfügen</h3>
+Wenn Sie darauf klicken, wird der kopierte Text in die Textzeile von eingefügt <a href="#chatViewHelp">Chat-Fenster</a>, wo sich der Cursor befindet.
+<p>
+Hinweis: Weitere Hilfe zu Formaten finden Sie hier <a href="http://www.netstormhq.com">Netstorm:HQ</a>.
+</a>
+<a name="tacticHelp">
+<a name="tacticsHelp">
+<h2>Taktisches Vorgehen in NetStorm</h2>
+Es ist sozusagen 'lebenswichtig', daß Sie die Funktionsweise Ihrer <a href="unitHelp">Einheiten</a> im Kampf genauestens kennen, denn auch Ihre strategischen Überlegungen sollten davon abhängen. 
+<p>
+Alle Einheiten feuern grundsätzlich auf das naheliegendste Zielobjekt. Sobald ein Ziel erfaßt wurde, wird es so lange beschossen, bis es vernichtet ist. Bestimmte Verteidigungseinheiten, wie z.B. Türme, können in die Schußlinie zwischen Angreifer und Zielobjekt plaziert werden, so daß die angreifende Einheit gezwungen ist, ihre Geschosse auf das neue Ziel zu richten, nämlich den Turm. Es wird immer auf das am nächsten befindliche Zielobjekt gefeuert, <i>selbst dann, wenn das Zielobjekt nicht durch den Beschuß der angreifenden Einheit zerstört werden kann</i>!
+<p>
+Durch die Explosion einer Einheit werden gleichzeitig auch die benachbarten Brückenteile zerstört. Eine solide Brücke, die sich zur Zeit der Explosion gegenüber der Einheit befindet, wird dadurch rissig oder bekommt unbrauchbare Enden.
+<p>
+Sobald eine feuernde Einheit explodiert, können dadurch auch alle anderen in der Nähe befindlichen Einheiten beschädigt werden! Es kann auch vorkommen, daß die benachbarten Einheiten in einer Kettenreaktion mit explodieren. Dies gilt auch für Tempel.
+<p>
+Die <a href="salvageHelp">Selbstzerstörung</a> einer Einheit kann eine solche Beschädigung nicht verursachen, dennoch werden auch hierbei die benachbarten Brücken in Mitleidenschaft gezogen.
+<p>
+Sie können Ihre Einheiten 1. auf Ihrer Heimatinsel, 2. auf jeder unbewohnten Insel, die mittels einer Brückenverbindung mit Ihrer Heimatinsel verbunden ist, und 3. an den Enden Ihrer eigenen Brücken errichten.
+<p>
+Durch die Zerstörung einer feindlichen Einheit gewinnen Sie 25% des ursprünglichen Sturmkraftwerts hinzu. Beachten Sie bitte, daß Helibomber und Röhrenquallen nichts kosten, so daß Sie durch deren Vernichtung auch keine Sturmkraft hinzugewinnen. Lediglich die Zerstörung der zugehörigen Basisstationen bringt Ihnen Sturmkraft ein.
+<p>
+Sie sollten darauf achten, die Zielerfassung Ihrer Kampfeinheiten möglichst auf den <i>unteren Bereich</i> des Zielobjekts auszurichten. Wenn Ihre Angriffe auf den oberen Bereich des Zielobjekts ausgerichtet sind, können die Geschosse ihr Ziel durchaus auch verfehlen und so überhaupt keinen Schaden verursachen.
+</a>
+</a>
+
+<a name="salvageHelp">
+<h2>Selbstzerstörung</h2>
+<p>
+Sie können durch die Selbstzerstörung einer eigenen Einheit 25% des ursprünglichen Sturmkraftwerts zurückgewinnen.
+<p>
+Für die Selbstzerstörung einer bereits beschädigten <a href="unitHelp">Einheit</a> gewinnen Sie lediglich einen geringeren Sturmkraftanteil zurück. So erlangen Sie beispielsweise durch die Selbstzerstörung einer intakten Einheit, deren Errichtung 400<!"fortgump.3"> gekostet hat, wieder 100<!"fortgump.3"> zurück. War die Einheit zum Zeitpunkt der Selbstzerstörung jedoch zu einem Drittel beschädigt, erhalten Sie nur noch 66<!"fortgump.3"> zurück.
+<p>
+Noch eine letzte Anmerkung: Ist eine Einheit zu mehr als 50% beschädigt, kann durch ihre Selbstzerstörung keinerlei Sturmkraft mehr zurückgewonnen werden.
+</a>
+
+<a name="statsHelp">
+<h2>Informationen zur Einheit</h2>
+<p>
+<b><c>Ausrichtung:</c></b> Jeder <a href="unitHelp">Einheit</a> im Spiel ist mit einem der ausgerichtet <a href="#themeHelp">Furien</a>
+oder mit Sun. Die Gesinnung der Einheit bestimmt, was Fury gewährt <a href="#technologyHelp">Wissen</a> dafür, was <a href="#factoryHelp">Werkstatt</a>
+kann es produzieren und welche Art von <a href="#influenceHelp">Energie</a> ist erforderlich, um es zu bauen.
+<p>
+<b><c>Klasse:</c></b> Beschreibt, was das Gerät tut und wie es verwendet werden kann. Unten auf dieser Seite wird eine Liste der Kurse angezeigt.
+<p>
+<b><c>Treffer:</c></b> Gibt an, wie viel Schaden die Einheit absorbieren kann, bevor sie zerstört wird.
+<p>
+<b><c>Reichweite:</c></b> Wenn die Einheit einen Effekt abfeuert oder ausbreitet, gibt diese Zahl an, wie viele „Kacheln“ der Effekt erreicht. Zur Veranschaulichung: Die Größe eines Sonnenscheibenwerfers beträgt 3x3 „Kacheln“ und der Bildschirm ist vierzig Kacheln hoch.
+<p>
+<b><c>Schaden:</c></b> Beschreibt, wie viel Schaden die Einheit durchschnittlich pro Sekunde anrichtet. Denken Sie daran, dass es sich bei der Bewertung nicht um eine Bewertung pro Schuss handelt, sondern um eine absolute Skala, die Ihnen die Wirksamkeit der Einheit im Laufe der Zeit angibt.
+<p>
+<b><c>Kosten in Sturmkraft:</c></b> Gibt an, wie viel Sturmkraft Sie aufwenden müssen, um die Einheit zu bauen.
+<p>
+<b><c>Energie zum Aufbau:</c></b> Zeigt Ihnen, wie viel <a href="#influenceHelp">Energie</a> zur Erstellung der Einheit benötigt wird und welche Arten von Energie genau benötigt werden. 
+<p>
+Einheiten können sein <a href="salvageHelp">Geborgen</a> um einen Teil ihrer Sturmkraft zurückzugewinnen.
+<p>
+<b><c>KLASSEN:</c></b>
+<p>
+<c>Produktion:</c><br>
+   <a href="#windVortexType">Windtempel</a><br>
+   <a href="#rainVortexType">Regentempel</a><br>
+   <a href="#thunderVortexType">Donnertempel</a><br>
+   <a href="#sunFactoryType">Sonnenwerkstatt</a><br>
+   <a href="#windFactoryType">Windwerkstatt</a><br>
+   <a href="#rainFactoryType">Regen-Workshop</a><br>
+   <a href="#thunderFactoryType">Donner-Workshop</a><br>
+   <a href="#outpostType">Außenposten</a><br>
+<c>Heiliger Ort:</c><br>
+   <a href="#altarType">Altar</a><br>
+<c>Hohepriester:</c><br>
+   <a href="#priestType">Hohepriester</a><br>
+<c>Energiequelle:</c><br>
+   <a href="#windbatteryType">Windgenerator</a><br>
+   <a href="#rainbatteryType">Regengenerator</a><br>
+   <a href="#thunderbatteryType">Donnergenerator</a><br>
+<c>Quelle der Sturmkraft:</c><br>
+   <a href="#geyserType">Sturmgeysir</a><br>
+   <a href="#nuggetType">Sturmkristall</a><br>
+<c>Brücke:</c><br>
+   <a href="#bridgeType">Brücke</a><br>
+<c>Schütze:</c><br>
+   <a href="#suncannonType">Sonnenkanone</a><br>
+   <a href="#raincannonType">Eiskanone</a><br>
+   <a href="#thundercannonType">Donnerkanone</a><br>
+   <a href="#sunarcherType">Sonnenscheibenwerfer</a><br>
+   <a href="#windarcherType">Armbrust</a><br>
+   <a href="#thunderarcherType">Vander-Turm</a><br>
+<c>Luftangriff:</c><br>
+   <a href="#sunflyerType">Wirbelig</a><br>
+   <a href="#windflyerType">Staubteufel</a><br>
+   <a href="#rainflyerType">Mann des Krieges</a><br>
+<c>Luftangriffsbasis:</c><br>
+   <a href="#sunaviaryType">Whirlibase</a><br>
+   <a href="#windaviaryType">Teufelsmacher</a><br>
+   <a href="#rainaviaryType">Man o‘ War Pool</a><br>
+<c>Verteidigung:</c><br>
+   <a href="#sunblockerType">Steinturm</a><br>
+   <a href="#windblockerType">Windturm</a><br>
+   <a href="#rainblockerType">Eisturm</a><br>
+   <a href="#thunderblockerType">Bollwerk</a><br>
+   <a href="#sunfenceType">Barrikade</a><br>
+   <a href="#rainfenceType">Säurebarrikade</a><br>
+   <a href="#thunderfenceType">Bogenturm</a><br>
+   <a href="#edgefarmType">Edge Farm</a><br>
+<c>Bodentransport:</c><br>
+   <a href="#sunwalkerType">Golem</a><br>
+   <a href="#windwalkerType">Segelskater</a><br>
+   <a href="#rainwalkerType">Kristallkrabbe</a><br>
+   <a href="#bulfType">Bull</a><br>
+<c>Lufttransport:</c><br>
+   <a href="#sunballoonType">Ballon</a><br>
+   <a href="#windballoonType">Luftschiff</a><br>
+   <a href="#rainballoonType">Wolkenschweber</a><br>
+<c>Angriffszauber:</c><br>
+   <a href="#bombExplodeSmallType">Punktexplosion</a><br>
+   <a href="#bombExplodeMediumType">Verwüstung</a><br>
+   <a href="#bombExplodeLargeType">Dezimierung</a><br>
+   <a href="#bombTreasonType">Verrat</a><br>
+   <a href="#bombMeteorType">Bombardierung</a><br>
+   <a href="#bombGravitonType">Graviton</a><br>
+   <a href="#bombLightingwaveType">Gewitter</a><br>
+   <a href="#bombLightingZapType">Donnerschlag</a><br>
+<c>Verteidigungszauber:</c><br>
+   <a href="#bombHardenerType">Bridge Harden</a><br>
+   <a href="#bombHealType">Heilen</a><br>
+   <a href="#bombInvisibleType">Unsichtbarkeit</a><br>
+   <a href="#bombParalyzeType">Lähmung</a><br>
+<c>Beschwörungszauber:</c><br>
+   <a href="#bombTwisterType">Wirbelwind</a><br>
+   <a href="#bombIITwisterType">Twister</a><br>
+   <a href="#bombIIITwisterType">Wirbel</a><br>
+   <a href="#bombIManoType">Hydra</a><br>
+   <a href="#bombIIManoType">Hydra-Welle</a><br>
+   <a href="#bombIIIManoType">Hydra-Flut</a><br>
+<c>Wohnort:</c><br>
+   <a href="#residenceType">Wohnsitz</a><br>
+<br>
+
+
+
+
+
+
+
+
+
+</a>
+
+<a name="daisType">
+<a name="runeType">
+<a name="altarType">
+<info>
+<q>„Es ist ein Fenster zur größten aller Herrlichkeit,<br>
+und in die tiefste aller Vergessenheit.“ -Askeld Urvonnus, Hohepriester von Nimbus</q>
+<p>
+Benutzen Sie Ihren Altar, um <a href="#sacrificeOutline">Opfer</a> gefangen genommen <a href="#priestType>Priester</a> zum <a href="#themeHelp">Furien</a>.
+<p>
+Dein Priester kann einen Altar bauen. Jeder Altar hat fünf Runen – Sonne, Wind, Regen, Donner und Sturm – die gefüllt werden müssen, um ein Opfer zu vollenden. Wenn jede Rune gefüllt ist, verlässt eine der Stützbrücken die Mitte und wenn alle fünf verschwunden sind, stürzt der feindliche Priester in den Abgrund.
+<p>
+Im <a href="#campaignHelp">Kampagne</a> Wenn Sie alle feindlichen Priester opfern, endet die Mission normalerweise erfolgreich.
+<p>
+In <a href="multiplayerHelp">Mehrspieler</a> Modus Opfern hat eine andere Bedeutung. Du opferst, um Wissen von den Furien zu erhalten. Um höherstufige Einheiten zu erhalten, müssen Sie Ihren Altar aufrüsten (durch Opfer). Der verbesserte Altar (es gibt einen Altar der Stufe zwei und einen Altar der Stufe drei) bleibt von Spiel zu Spiel auf Ihrer Insel. (Beachten Sie, dass Sie keinen Altar verbessern können, der sich nicht auf Ihrer Heimatinsel befindet.) Die Stufe Ihres Altars muss mit der Stufe der Einheit übereinstimmen, die Sie von den Furien erhalten möchten. Hier ist ein <a href="unitHelp">Tisch</a> jeder Einheit und ihrer Ebene.
+<p>
+Beachten Sie, dass ein gefangener Priester freikommt, wenn ein Altar zerstört wird.
+<p>
+Klicken Sie hier, um mehr zu erfahren <a href="#sacrificeOutline">Wie man einen Priester gefangen nimmt und opfert</a>.
+</a>
+</a>
+</a>
+
+<a name="priestType">
+<info>
+<q>"Wer von Euch wird sich der Furie stellen?<br>
+Wer begegnet der Heiligkeit und der Furcht?<br> 
+Und wer läßt sich vernichten?" -Die Schrift von Nimbus</q>
+<p>
+Ihr Hohepriester ist der ultimative Träger des Wissens und der Macht der <a href="#themeHelp">Furien</a>.
+Er kann spezielle Gebäude und Altäre errichten und führt auch die Opferungen feindlicher Priester zu Ehren der Furien durch.
+<p>
+Ein Priester kann einzig und allein auf einem Altar vernichtet werden. Auch durch feindlichen Beschuß kann er nicht zerstört, sondern lediglich paralysiert werden. Solange der Priester einen <a href="#vortexHelp">Tempel</a> besitzt, heilen die Verwundungen, die er im Kampf erleidet, immer wieder von selbst.
+<p>
+Eine besondere Fähigkeit der Priester ist, daß Sie ein "Gebet" sprechen können, um mit dem <a href="#bombExplodeMediumType">Verwüstungszauber</a> erleuchtet zu werden, den sie anschließend für 100<!"fortgump.3"> anwenden können. Probieren Sie es einfach einmal aus, indem Sie Ihren Priester mit der rechten Maustaste anklicken und in dem folgenden Menü den Eintrag "Beten" auswählen (nur im Mehrspieler-Modus).
+<p>
+Drücken Sie die Taste <c>F5</c>, um während des Kampfes die Ansicht auf Ihren Hohepriester zu fokussieren.
+<p>
+<a href="#vesselPriestHelp">Errichtung von Gebäuden und Einheiten durch einen Priester</a><br>
+<a href="#sacrificeOutline">Opferung eines Priesters für neues Wissen</a><br>
+</a>
+
+<a name="vesselPriestHelp">
+<h2>Errichtung von Gebäuden und Einheiten durch einen Priester</h2>
+<p>
+Ihr Hohepriester ist in der Lage, <a href="#vortexHelp">Tempel</a>, <a href="#factoryHelp">Produktionsstätten</a> und <a href="#altarType">Altäre</a> sowie (im <a href="#multiplayerHelp">Mehrspieler</a>-Modus) <a href="#outpostType">Außenposten</a> auf jeder größeren Insel zu errichten - selbstverständlich einschließlich Ihrer eigenen Heimatinsel. Klicken Sie ihn dazu mit der rechten Maustaste an, und wählen Sie dann das gewünschte Gebäude aus. Es wird daraufhin im Mauszeiger angezeigt und kann im Spielfeld plaziert werden. (Beachten Sie bitte, daß sich der Bauplatz in Reichweite Ihres Priesters befinden muß.) Nachdem das Gebäude plaziert ist, bewegt sich der Priester auf die entsprechende Stelle zu und beginnt mit der Errichtung.
+<p>
+Solange sich Ihr Priester allerdings im <a href="#immobileHelp">Paralysezustand</a> befindet, kann er keine Gebäude errichten.
+<p>
+Wie ein <a href="#sunWalkerType">Golem</a> dient auch Ihr Priester als <a href="#transportHelp">Transportmedium</a>. Sie können ihn beauftragen, <a href="#buriedType">Zaubersprüche</a> zu erlernen und anzuwenden oder <a href="#nuggetType">Sturmkristalle</a> einzusammeln. Außerdem versucht ein Priester, der auf einer rissigen oder einsturzgefährdeten <a href="#bridgeType">Brücke</a> steht, automatisch, an einen sicheren Ort zu gelangen.
+<p>
+Siehe auch: <a href="#sacrificeOutline">Opferung eines Priester für neues Wissen</a><br>
+</a>
+
+<a name="themeHelp">
+<h2>Die drei Furien von Nimbus</h2>
+<p>
+Im Herzen von Nimbus tobt ein ständiger Sturm. Dort kämpfen die drei Furien Wind, Regen und Donner in einem nie endenden Konflikt um die Kontrolle über das <a href="#sphereHelp">Welt</a>.
+<p>
+Dieser Konflikt reißt riesige Teile des verborgenen Planeten in den Himmel. Auf diesen neugeborenen Inseln leben die Nimbianer, Ihr Volk.
+<p>
+Tod und Zerstörung erfreuen die Furien. Wenn Sie also eine feindliche Einheit zerstören, erhalten Sie ein Viertel des Sturmkraftwerts dieses Feindes <a href="#unitHelp">Einheit</a>– mit Ausnahme einzelner Luftangreifer, deren Bau eigentlich keine Sturmkraft kostet.  
+<p>
+Noch erfreulicher für die Furien ist das
+<a href="#sacrificeOutline">Opferung eines Priesters</a>. Solche Opfer veranlassen sie, die Gabe des Kampfes zu verleihen <a href="#technologyHelp">Wissen</a>.
+<p>
+Jede Wut hat ein Symbol für sie <a href="#influenceHelp">Energie</a>:<br>
+<!"mana.8"> - Wind<br>
+<!"mana.9"> - Regen<br>
+<!"mana.10"> - Donner<br>
+<p>
+Es gibt auch ein allgemeines Wissen namens „Sonne“, symbolisiert durch <!"mana.11">. <a href="#unitHelp">Sonneneinheiten</a> kann jede Art von verwenden <a href="#influenceHelp">Energie</a> sind aber relativ schwach.
+<p>
+Über das Sonnenwissen hinaus kann jede Furie spezielles Wissen liefern. This Knowledge tends to require the Energy of the particular Fury who bestowed it.
+<p>
+Mit der Windfurie verbunden sind:<br>
+<p>
+1<!"windVortex.*">  2<!"windfactory.*">  3<!"windbattery.*"><br>
+<p>
+1) Die <a href="#windVortexType">Tempel</a> wo der Wind verehrt wird.<br>
+2) Die <a href="#windFactoryType">Werkstatt</a> Herstellung windausgerichteter Einheiten.<br>
+3) Die <a href="#windBatteryType">Windgenerator</a> das Windenergie erzeugt.<br>
+4) Alle <a href="#unitHelp">Auf den Wind ausgerichtete Einheiten</a>.<br>
+<p>
+Mit der Rain Fury verbunden sind:<br>
+<p>
+1<!"RainVortex.*">  2<!"Rainfactory.*">  3<!"Rainbattery.*"><br>
+<p>
+1) Die <a href="#RainVortexType">Tempel</a> wo Regen verehrt wird.<br>
+2) Die <a href="#RainFactoryType">Werkstatt</a> Herstellung von Regen-ausgerichteten Einheiten.<br>
+3) Die <a href="#RainBatteryType">Regengenerator</a> das erzeugt Regenenergie.<br>
+4) Alle <a href="#unitHelp">Auf Regen ausgerichtete Einheiten</a>.<br>
+<p>
+Mit der Thunder Fury verbunden sind:<br>
+<p>
+1<!"ThunderVortex.*">  2<!"Thunderfactory.*">  3<!"Thunderbattery.*"><br>
+<p>
+1) Die <a href="#ThunderVortexType">Tempel</a> wo der Donner verehrt wird.<br>
+2) Die <a href="#ThunderFactoryType">Werkstatt</a> die Produktion von auf den Donner verbündeten Einheiten.<br>
+3) Die <a href="#ThunderBatteryType">Donnergenerator</a> das erzeugt Donnerenergie.<br>
+4) Alle <a href="#unitHelp">Auf den Donner ausgerichtete Einheiten</a>.<br>
+<p>
+Sonne, mit der keine Furie verbunden ist, wird dennoch von allen Furien versorgt. Somit gilt:<br>
+1<!"sunFactory.*"><br>
+<p>
+1) A <a href="#SunFactoryType">Werkstatt</a> Erzeugung unausgerichteter (Sonnen-)Einheiten.<br>
+2) Alle <a href="#unitHelp">Sonneneinheiten</a>.<br>
+<p>
+Erfahren Sie mehr über <a href="#sacrificeOutline">Einen Priester für neues Wissen opfern</a>...
+<br>
+</a>
+
+<a name="unitHelp">
+<h2>Kampfeinheiten</h2>
+Kampfeinheiten sind in vier Varianten unterteilt: Sonne, Wind, Regen und Donner. Einheiten können sein <a href="salvageHelp">Geborgen</a> ggf. Es gibt grundlegende <a href="tacticsHelp">Taktik</a>
+die alle Einheiten zum Angriff nutzen.
+
+<p>
+<h2>Sonneneinheiten</h2>
+Stufe eins<br>
+<a href="#sunWalkerType">* Golem</a>  / Bodentransport<br>
+<a href="#sunArcherType">* Sonnenscheibenwerfer</a>  / Schütze<br>
+<a href="#sunCannonType">* Sonnenkanone</a>  / Schütze<br>
+<a href="#sunBlockerType">* Steinturm</a>  / Verteidigung<br>
+<a href="#sunFenceType">* Sonnenbarrikade</a>  / Verteidigung<br>
+Stufe zwei<br>
+<a href="#sunFlyerType">* Wirbelig</a>  / Luftangriff<br>
+<a href="#sunAviaryType">* Whirlibase</a>  / Luftangriffsbasis<br>
+<a href="#sunBalloonType">* Ballon</a>  / Lufttransport<br>
+<p>
+<h2>Windeinheiten</h2>
+Stufe eins<br>
+<a href="#windBatteryType">* Windgenerator</a>  / Energiequelle<br>
+Stufe zwei<br>
+<a href="#windWalkerType">* Segelskater</a>  / Bodentransport<br>
+<a href="#windArcherType">* Armbrust</a>  / Schütze<br>
+<a href="#windBlocker">* Windturm</a>  / Verteidigung<br>
+Stufe drei<br>
+<a href="#windFlyerType">* Staubteufel</a>  / Luftangriff<br>
+<a href="#windAviaryType">* Teufelsmacher</a>  / Luftangriffsbasis<br>
+<a href="#windBalloonType">* Luftschiff</a>  / Lufttransport<br>
+
+<p>
+<h2>Regeneinheiten</h2>
+Stufe eins<br>
+<a href="#rainBatteryType">* Regengenerator</a>  / Energiequelle<br>
+<a href="#rainWalkerType">* Kristallkrabbe</a>  / Bodentransport<br>
+Stufe zwei<br>
+<a href="#rainCannonType">* Eiskanone</a>  / Schütze<br>
+<a href="#rainBlockerType">* Eisturm</a>  / Verteidigung<br>
+<a href="#rainFenceType">* Säurebarrikade</a>  / Verteidigung<br>
+Stufe drei<br>
+<a href="#rainFlyerType">* Mann des Krieges</a>  / Luftangriff<br>
+<a href="#rainAviaryType">* Man o‘ War Pool</a>  / Luftangriffsbasis<br>
+<a href="#rainBalloonType">* Wolkenschweber</a>  / Lufttransport<br>
+
+<p>
+<h2>Donnereinheiten</h2>
+Stufe eins<br>
+<a href="#thunderBatteryType">* Donnergenerator</a>  / Energiequelle<br>
+<a href="#bulfType">*Bulf</a>  / Bodentransport<br>
+<a href="#thunderFence">* Bogenturm</a>  / Verteidigung<br>
+Stufe zwei<br>
+<a href="#thunderCannonType">* Donnerkanone</a>  / Schütze<br>
+<a href="#thunderBlockerType">* Bollwerk</a>  / Verteidigung<br>
+Stufe drei<br>
+<a href="#thunderArcher">* Vander-Turm</a>  / Schütze<br>
+<p>
+<a href="#statsHelp">So lesen Sie Geräteinformationen.</a><br>
+<a href="#themeHelp">Andere Einheiten und ihre Ausrichtungen.</a>
+<br>
+</a>
+
+<a name="rainVortexType">
+<a name="windVortexType">
+<a name="thunderVortexType">
+<a name="vortexHelp">
+<info>
+<q>Das Blut heiliger Männer ist das Elixier des Schicksals.</q>
+<p>
+<a href="#rainVortexType">Regentempel</a><br>
+<a href="#windVortexType">Windtempel</a><br>
+<a href="#thunderVortexType">Donnertempel</a><br>
+<p>
+Der Tempel ist das ultimative Zentrum von <a href="#influenceHelp">Energie</a> auf jeder Insel. Tempel haben eine der drei oben aufgeführten Formen.
+<p>
+Solange dein Tempel steht, ist dein <a href="#priestType">Priester</a> wird während des Kampfes heilen. Sie bieten außerdem folgende Vorteile:
+<p>
+1. Sie dürfen bauen <a href="#bridgeType">Brücken</a> vor der Insel mit dem Tempel.
+<br>
+2. Die Insel ist gegen feindliche Bebauung geschützt. Kein Feind darf darauf bauen.
+<br>
+3. Transporte dürfen zurückkehren <a href="#nuggetType">Sturmkristalle</a> zum Tempel, um sie zu wenden <a href="#stormpowerHelp">Sturmkraft</a>.
+<br>
+4. Die Insel ändert sich entsprechend dem Thema des Tempels, den Sie bauen.
+<p>
+Diese Vorteile sind nahezu identisch mit denen <a href="outpostType">Außenposten</a>, eine Schlüsseleinheit in <a href="multiplayerHelp">Mehrspieler</a> spielen.
+<p>
+Schlag <c>F4</c> um während des Spiels zu deinem Tempel zu springen.
+<p>
+Informieren Sie sich über die Nutzung des Tempels für:<br>
+<a href="#spVortexHelp">Sturmkraft erwerben</a><br>
+<a href="#golemVortexHelp">Golems herstellen</a><br>
+<a href="#influenceVortexHelp">Energie erzeugen</a><br>
+</a>
+</a>
+</a>
+</a>
+
+<a name="spVortexHelp">
+<h2>Der Tempel:<br>Sturmkraftgewinnung</h2>
+<p>
+Während des Kampfes wird im Tempel <a href="#moneyHelp">Sturmkraft</a> erzeugt und in eine weiterverwendbare Form verarbeitet. Ohne einen Tempel ist die Erzeugung bzw. Verarbeitung von Sturmkraft nicht möglich.
+<p>
+Sturmkraft wird in Form von <a href="#nuggetType">Sturmkristallen</a> aus <a href="#geyserType">Sturmgeysiren</a> abgebaut.
+<p>
+Siehe auch: <a href="#golemVortexHelp">Herstellung von Golems</a><br>
+<br>
+</a>
+
+<a name="golemVortexHelp">
+<h2>Der Tempel:<br>Herstellung von Golems</h2>
+<p>
+Mit Hilfe der Tempel werden <a href="#sunWalkerType">Golems</a> produziert, die auf Ihrer neuen Insel als <a href="#transportHelp">Transportmedien</a> dienen.
+<p>
+Nachdem Sie in die <a href="#pyrosphereHelp">Pyrosphäre</a> hinabgestiegen sind, um sich in den Kampf zu begeben, wird in Ihrem <a href="#teleportViewHelp">Produktionsfenster</a> ein Golem angezeigt. Sofern Sie genügend <a href="#moneyHelp">Sturmkraft</a> besitzen, können Sie beliebig viele Golems produzieren.
+<p>
+Siehe auch: <a href="#influenceVortexHelp">Energieerzeugung</a><br>
+<br>
+</a>
+
+<a name="influenceVortexHelp">
+<h2>Der Tempel:<br>Energieerzeugung</h2>
+<p>
+Um in Nimbus jegliche Art von Gebäude oder Einheit errichten zu können, muß zunächst die Versorgung mit geeigneter <a href="#influenceHelp">Energie</a> gesichert sein. Der Tempel stellt eine von zwei Energiequellen dar. Er liefert die benötigte Energie für alle Gebäude und Einheiten, die Sie auf Ihrer Heimatinsel errichten wollen, seien es Golems, Produktionsstätten oder auch <a href="#unitHelp">Kampfeinheiten</a>.
+<p>
+Um sich seine Energiereichweite anzeigen zu lassen, klicken Sie Ihren Tempel mit der linken Maustaste an.
+<p>
+<a href="#vortexHelp">Zurück zur Tempel-Hilfe</a>
+</a>
+
+<a name="serverHelp">
+<h2>NetStorm-Server</h2>
+<p>
+
+[[ DO NOT TRANSLATE YET ]]
+
+Here is what a NetStorm server is:
+
+Here is how a local server works:
+
+Here is how an internet server works:
+
+If you have trouble use the troubleshooting guide.
+
+</a>
+
+[[CONTINUE TRANSLATING HERE.]]
+
+<a name="edgeFarmType">
+<info>
+<q>„In anderen Kulturen ist das Pflügen nicht so gefährlich.“ -Pavel Milyukov, nimbianischer Bauer</q>
+<p>
+Nein <a href="#bridgeType">Brücke</a> kann dort befestigt werden, wo eine Edge Farm wächst, so dass feindliche Enterversuche dort vereitelt werden – aber das kann auch Ihre Versuche vereiteln, Brücken von Ihrer eigenen Insel aus zu bauen.
+<p>
+Als <a href="#vortexHelp">Tempel</a> gebaut wird, wächst die Ausrichtung dieses Tempels in die Edge Farm selbst hinein.
+<p>
+Die Bewohner der Inseln bauen ihre Lebensmittel rund um die Insel an und lassen so den Innenraum für Entwicklung offen.
+<br>
+</a>
+
+<a name="obeliskType">
+<a name="buriedType">
+<a name="bombHelp">
+<h2>Zauber</h2>
+<p>
+<q>„Sie geben dem Gemetzel etwas Würze.“ -Oltor Hammershold, nimbianischer Schlachtkoch.</q>
+<p>
+Transporter können Zaubersprüche erwerben und wirken, die besondere Auswirkungen auf die Welt haben.
+<p>
+Zauber manifestieren sich in der Welt als Obelisken. Klicken Sie mit der linken Maustaste auf Ihr Transportmittel und positionieren Sie dann den Cursor über einem Obelisken. Klicken Sie erneut mit der linken Maustaste, wenn der Handcursor erscheint, und jetzt fährt Ihr Transporter zum Obelisken und erhält einen Zauber. Jeder Transporter kann einen Zauber besitzen. Ein Symbol für diesen Zauber erscheint dann über dem Transportmittel.
+<p>
+Sobald ein Transporter einen Zauber erhalten hat, kann er den Zauber unbegrenzt oft wirken, vorausgesetzt, der Spieler verfügt über ausreichend Sturmkraft. Der Transporter behält diesen Zauber, bis er zerstört wird oder bis er einen anderen Zauber erhält, der den vorherigen ersetzt. Klicken Sie mit der linken Maustaste auf das Transportmittel, um die Reichweite des Zaubers anzuzeigen. Klicken Sie mit der rechten Maustaste auf das Transportmittel, um den Zauber zu wirken.
+<p>
+Sobald Sie den Zauber gewirkt haben, bleibt Ihr Transporter an Ort und Stelle stehen, bis der Zauber gewirkt wird. Dies wird einige Sekunden dauern.  
+<p>
+Zauber sind häufiger in <a href="#multiplayerHelp">Mehrspieler</a> Modus als in der Kampagne.
+<p>
+Zauber wirken sich nicht auf den Zaubernden aus.
+<p>
+Die verschiedenen Arten von Zaubersprüchen:<br>
+<!"bombExplodeSmall.1"><a href="#bombExplodeSmallType">Punktexplosion</a><br>
+<!"bombExplodeMedium.1"><a href="#bombExplodeMediumType">Verwüstung</a><br>
+<!"bombExplodeLarge.1"><a href="#bombExplodeLargeType">Dezimierung</a><br>
+<!"bombHardener.1"><a href="#bombHardenerType">Bridge Harden</a><br>
+<!"bombHeal.1"><a href="#bombHealType">Heilen</a><br>
+<!"bombInvisible.1"><a href="#bombInvisibleType">Unsichtbarkeit</a><br>
+<!"bombParalyze.1"><a href="#bombParalyzeType">Lähmung</a><br>
+<!"bombTreason.1"><a href="#bombTreasonType">Verrat</a><br>
+<!"bombMeteor.1"><a href="#bombMeteorType">Bombardierung</a><br>
+<!"bombGraviton.1"><a href="#bombGravitonType">Graviton</a><br>
+<!"bombLightingwave.1"><a href="#bombLightingwaveType">Gewitter</a><br>
+<!"bombLightingZap.1"><a href="#bombLightingZapType">Donnerschlag</a><br>
+<!"bombTwister.1"><a href="#bombTwisterType">Wirbelwind</a><br>
+<!"bombIITwister.1"><a href="#bombIITwisterType">Twister</a><br>
+<!"bombIIITwister.1"><a href="#bombIIITwisterType">Wirbel</a><br>
+<!"bombIMano.1"><a href="#bombIManoType">Hydra</a><br>
+<!"bombIIMano.1"><a href="#bombIIManoType">Hydra-Welle</a><br>
+<!"bombIIIMano.1"><a href="#bombIIIManoType">Hydra-Flut</a><br>
+
+<br>
+</a>
+</a>
+</a>
+<a name="bombLightingZapType">
+<info>
+<q>„Der Himmel über Nimbus nimmt eine trostlose Schwärze an, während sich jedes Haar auf deinem Körper zu sträuben beginnt. Für einen kurzen Moment stellt sich eine bittersüße Ruhe ein ... dann brüllt der Himmel ein knochenbrechendes Brüllen aus, das von tausenden Donnerkanonen nicht übertroffen wird, während Blitze von oben herabregnen und alles verwüsten, was sich ihm in den Weg stellt ...“ – Flottenadmiral von Nimbus</q>
+<p>
+<!"bombLightingZap.1">
+<Br>
+A <a href="#buriedType">Zauber</a> das allem in seiner Reichweite eine zufällige Menge Schaden zufügt.<br>
+</a>
+
+<a name="bombLightingwaveType">
+<info>
+<q>„Geschmiedet von den Donnerfurien für diejenigen, die reinen Herzens sind.<br>
+Es kommt die Macht, Blitze zu beschwören und ihr Ziel zu erreichen.<br>
+Viele werden fliehen und noch mehr werden sich verstecken, während die Wolken im Inneren grau werden.<br>
+Doch Stromstärken werden ihre Körper überschwemmen und bald werden sie tot daliegen.“ – Kantate, 4 des 3. Donnerkerns</q>
+<p>
+<!"bombLightingwave.1>
+<Br>
+A <a href="#buriedType">Zauber</a> das alles Zerstörbare in seiner Reichweite zerstört.<br>
+</a>
+
+<a name="bombTwisterType">
+<info>
+<q>„Gefallener Teufel von oben, der Chaos anrichtet, bis er fertig ist.“ -DeaCon, Göttlicher Rat</q>
+<p>
+<!"bombTwister.1">
+<Br>
+A <a href="#buriedType">Zauber</a> das ruft zwei herbei <a href="#windFlyerType">Staubteufel</a> um feindliche Einheiten anzugreifen.<br>
+</a>
+
+<a name="bombIITwisterType">
+<info>
+<q>„In den Ländern der Blitze und des donnernden Gebrülls,<br>
+Die Winde des Todes begannen zu wehen,<br>
+Und als es wieder ruhig wurde,<br>
+Kein einziges Ding hatte keinen Schaden festgestellt.“ -DWMI, Nimbian Poet</q>
+<p>
+<!"bombIITwister.1">
+<Br>
+A <a href="#buriedType">Zauber</a> das ruft vier herbei <a href="#windFlyerType">Staubteufel</a> um feindliche Einheiten anzugreifen.<br>
+</a>
+
+<a name="bombIIITwisterType">
+<info>
+<q>„Es ist nicht der Wind, der wehtut … Wurden Sie jemals von einer fliegenden Brücke getroffen? – Papiere, Nimbian Safety Inspector“</q>
+<p>
+<!"bombIIITwister.1">
+<Br>
+A <a href="#buriedType">Zauber</a> das ruft sechs herbei <a href="#windFlyerType">Staubteufel</a> um feindliche Einheiten anzugreifen.<br>
+</a>
+
+<a name="bombIManoType">
+<info>
+<q>„Oft ist es notwendig, das Gift aus dem Geist zu entfernen, indem man es in Form der eigenen Angst verkörpert.“ -Lord Dwia, Hohepriester des XIIIBY</q>
+<p>
+<!"bombIMano.1">
+<Br>
+A <a href="#buriedType">Zauber</a> das ruft a <a href="#rainFlyerType">Mann des Krieges</a> um feindliche Einheiten anzugreifen.<br>
+</a>
+
+<a name="bombIIManoType">
+<info>
+<q>„Gerade wenn du denkst, dass du dich entspannen kannst, kommen die Bringer der Zerstörung.“ -Kenzo, erfahrener Bogenschütze</q>
+<p>
+<!"bombIIMano.1">
+<Br>
+A <a href="#buriedType">Zauber</a> das ruft zwei herbei <a href="#rainFlyerType">Mann des Krieges</a> um feindliche Einheiten anzugreifen<br>
+</a>
+
+<a name="bombIIIManoType">
+<info>
+<q>„Wo einer gut ist, sind drei besser.“ -Dwindlin, nimbianischer Mathematiker</q>
+<p>
+<!"bombIIIMano.1">
+<Br>
+A <a href="#buriedType">Zauber</a> das ruft drei herbei <a href="#rainFlyerType">Mann des Krieges</a> um feindliche Einheiten anzugreifen.<br>
+</a>
+
+<a name="bombGravitonType">
+<info>
+<q>„Flugfähige Geräte wurden so konzipiert, dass sie unter einer bestimmten Gravitationskonstante arbeiten; selbst eine geringfügige Änderung dieser Konstante wird zu einem katastrophalen Ausfall führen.“ -Ventusmori, Nimbian-Ingenieur</q>
+<p>
+<!"bombGraviton.1">
+<Br>
+A <a href="#buriedType">Zauber</a> das alle Lufteinheiten in seiner Reichweite zerstört.<br>
+</a>
+
+<a name="bombMeteorType">
+<info>
+<q>„Regen vom Himmel hat keine Verbündeten.“ -UnSpokenOne, Weiser Nimbian</q>
+<p>
+<!"bombMeteor.1">
+<Br>
+A <a href="#buriedType">Zauber</a> das allem in seiner Reichweite eine zufällige Menge Schaden zufügt.<br>
+</a>
+
+<a name="bombExplodeSmallType">
+<info>
+<q>"Ich glaube 'niedlich' ist nicht ganz der richtige Ausdruck dafür." -Ervin Grots, Lehrling</q>
+<p>
+<!"bombExplodeSmall.1">
+<br>
+Dieser <a href="#buriedType">Zauber</a> zerstört alles, was sich in seiner Reichweite befindet.<br>
+</a>
+
+<a name="bombExplodeMediumType">
+<a name="bombSpecialOneType">
+<info>
+<q>"Für das alltägliche Chaos ist er optimal geeignet." -Telsen Rott</q>
+<p>
+<!"bombExplodeMedium.1">
+<br>
+Dieser <a href="#buriedType">Zauber</a> zerstört alles, was sich in seiner Reichweite befindet.<br>
+</a>
+</a>
+
+<a name="bombExplodeLargeType">
+<info>
+<q>"Lauf! Schneller!" -Captain Knut Hamsun, Nimbisches Opfer</q>
+<p>
+<!"bombExplodeLarge.1">
+<br>
+Dieser <a href="#buriedType">Zauber</a> zerstört alles, was sich in seiner Reichweite befindet.<br>
+</a>
+
+<a name="bombHardenerType">
+<info>
+<q>"Der Mörtel entwickelt ein teuflisches Eigenleben." -Hule Gundersun, Steinmetzmeister</q>
+<p>
+<!"bombHardener.1">
+<br>
+Dieser <a href="#buriedType">Zauber</a> macht alle in Reichweite befindlichen <a href="#bridgeType">Brücken</a> unzerstörbar.<br>
+</a>
+
+<a name="bombHealType">
+<info>
+<q>"Und Deine Krankheit war eine Illusion.<br>  
+Und Dein Fieber war ein Traum." -Die Schrift von Nimbus</q>
+<p>
+<!"bombHeal.1">
+<br>
+Dieser <a href="#buriedType">Zauber</a> wirkt auf alle in Reichweite befindlichen Einheiten und setzt die Anzahl der Treffer, die diese Einheiten jeweils verkraften können, wieder auf die Ursprungswerte zurück. Des weiteren kann mit diesem Zauber die <a href="#bombParalyzeType">Paralyse</a> und auch der <a href="#bombInvisibleType">Unsichtbarkeitszauber</a> aufgehoben werden.<br>
+</a>
+
+<a name="bombInvisibleType">
+<info>
+<q>"Es handelt sich nicht um etwas, das Sie nicht sehen, sondern etwas, das Ihre Augen nicht wahrnehmen." -Luffor Haginit, Nimbischer Logiker</q>
+<p>
+<!"bombInvisible.1">
+<br>
+Dieser <a href="#buriedType">Zauber</a> macht alle Einheiten innerhalb seiner Reichweite unsichtbar. Beachten Sie bitte, daß unsichtbare Einheiten weder als Ziel erfaßt noch aufgenommen werden können. Unsichtbare Verteidigungseinheiten wehren eingehende Geschosse zwar nach wie vor ab, aber alle anderen Einheiten, die vorher als Ziel erfaßt waren, sind in unsichtbarem Zustand keine Zielobjekte mehr.<br>
+</a>
+
+<a name="bombParalyzeType">
+<info>
+<q>"Völlige Harmonie mit dem Kosmos." -Dag Haverlink, Nimbischer Stratege</q>
+<p>
+<!"bombParalyze.1">
+<br>
+Dieser <a href="#buriedType">Zauber</a> stoppt alle Bewegungen und Aktionen innerhalb seiner Reichweite. Keines der betroffenen <a href="#TransportHelp">Transportmedien</a> ist dadurch mehr in der Lage, seinen eigenen Zauberspruch anzuwenden. Paralysierte Einheiten können anhand des daneben angezeigten Zaubersymbols von anderen Einheiten unterschieden werden.<br>
+</a>
+
+<a name="bombTreasonType">
+<info>
+<q>"Der glanzvollste Sieg über jeden Feind ist es, seine rechte Hand dazu zu überreden, seine linke Hand abzuhacken." -General Greig Hamlinken</q>
+<p>
+<!"bombTreason.1">
+<br>
+Dieser <a href="#buriedType">Zauber</a> verschafft dem Anwender die Kontrolle über alle Einheiten, einschließlich der <a href="#bridgeType">Brücken</a>, die sich innerhalb der Reichweite des Zauberspruchs befinden. Dies gilt, abgesehen von den <a href="#PriestType">Priestern</a>, auch für alle <a href="#transportHelp">Transportmedien</a>.<br>
+</a>
+
+<a name="residenceType">
+<info>
+<q>„Es würde mir nichts ausmachen, oberirdisch zu leben, aber Kreuzfeuer im Kampf führt dazu, dass das Haus niederbrennt.“ -Damon Runyon, ganz normaler Typ</q>
+<p>
+Als <a href="#vortexHelp">Tempel</a> gebaut wird, wächst die Ausrichtung dieses Tempels in die Residenz hinein.
+<p>
+Nimbianer leben in überfluteten Häusern unter dem Chaos der Schlacht. Sie können einen Wohnsitz nicht verlegen oder zerstören. Und darauf kann man nicht aufbauen.
+<br>
+</a>
+
+<a name="influenceHelp">
+<h2>Energie</h2>
+<p>
+Energie ist das, was Ihnen beim Aufbau hilft <a href="#unitHelp">Einheiten</a> im Kampf. Es gibt drei Arten von Energie, die von bereitgestellt werden <a href="#vortexHelp">Tempel</a> 
+und „Generatoren“:<br>
+<!"mana.8"> - Windenergie von <!"windvortex.*"> und <!"windbattery.*"><br>
+<!"mana.9"> - Regenenergie von <!"rainvortex.*"> und <!"rainbattery.*"><br>
+<!"mana.10"> - Donnerenergie von <!"thundervortex.*"> und <!"thunderbattery.*"><br>
+<p>
+<b>Gebäudeeinheiten mit Energie</b>
+<p>
+Symbole neben jedem Objekt, das Sie bauen, zeigen Ihnen an, welche Energie zur Fertigstellung des Bauwerks benötigt wird. Zum Beispiel,
+<br>
+<!"mana.2"><!"thunderCannon.0">
+<p>
+sagt dir, dass diese Donnerkanone eine Donnerenergie benötigt – also einen Donnertempel oder einen <a href="#thunderbatteryType">Donnergenerator</a> muss in der Nähe sein, um den Energiebedarf der Kanone zu decken.
+<p>
+Wenn Sie sehen, dass eine Einheit Sonnenenergie benötigt – <!"mana.3"> - das bedeutet es <i>irgendein</i> welche Art von Energie ihren Anforderungen gerecht wird. Zum Beispiel,
+<br>
+<!"mana.3"><!"sunCannon.0">
+<p>
+sagt dir, dass diese Sonnenkanone eines davon akzeptieren wird <i>irgendein</i> Energie, sei es Regen, Wind oder Donner.
+<p>
+Klicken Sie mit der linken Maustaste auf Tempel und Generatoren, um die von ihnen bereitgestellte Energie anzuzeigen.
+<br>
+</a>
+
+<a name="factoryHelp">
+<a name="sunFactoryType">
+<a name="windFactoryType">
+<a name="rainFactoryType">
+<a name="thunderFactoryType">
+<info>
+<q>"Das Nimbische Talent für komplexe Mechanik ist einfach unübertroffen." -Nimbischer Mechaniker</q>
+<p>
+In Produktionsstätten werden <a href="#unitHelp">Kampfeinheiten</a> hergestellt.
+<p>
+Mit dem <a href="#technologyHelp">Wissen</a>, das Sie durch die Opferung feindlicher <a href="#priestType">Hohepriester</a> erworben haben, errichten Sie während des Kampfes entsprechende Produktionsstätten, in denen dann Kampfeinheiten gemäß der verfügbaren Wissensarten hergestellt werden. Das einmal erworbene Wissen behalten Sie auch über alle zukünftigen Kämpfe hinaus, so daß sich die Vielfalt und Leistungsfähigkeit Ihrer Einheiten im Laufe der Zeit steigert.
+<p>
+In jeder Produktionsstätte kann nur eine begrenzte Anzahl von Einheiten hergestellt werden. Sie sollten deshalb sorgfältig abwägen, welche Einheiten Sie produzieren!
+<p>
+Eine neue Level-I-Produktionsstätte verfügt über zwei "Produktionsplätze", von denen einer belegt wird, wenn Sie Wissen in die Produktion leiten. Wurde ein bestimmtes Wissen zwecks Herstellung der entsprechenden Einheit einmal in die Produktion geleitet, kann diese Auswahl im nachhinein nicht mehr geändert werden.
+<p>
+<I>Aber</I>: Mit jeder <a href="#upgradeHelp">Erweiterung</a> einer Produktionsstätte kommt ein Produktionsplatz hinzu. Eine Erweiterung kostet einen bestimmten Betrag an <a href="#moneyHelp">Sturmkraft</a>.
+<p>
+Nach der Plazierung einer Einheit auf dem Spielfeld sendet die Produktionsstätte einen Sturmkraftstrahl an die entsprechende Stelle aus. In dem Moment, wo der Strahl auf die für die Versorgung der Einheit passende <a href="#influenceHelp">Energieart</a> trifft, wird die Einheit schließlich errichtet. Wird währenddessen jedoch die Produktionsstätte zerstört, kann von dem, was sich zu diesem Zeitpunkt in Produktion befand, nichts mehr hergestellt werden, bis eine neue Produktionsstätte gebaut ist, um die alte zu ersetzen.
+<br>
+</a></a></a></a></a>
+
+<a name="upgradeHelp">
+<h2>Produktionsstätten erweitern</h2>
+<p>
+<q>"Mehr Kraft, mehr Geschwindigkeit. Noch mehr Kraft, Lichtgeschwindigkeit!" -Spen Lodel, Jünger der Sonne</q>
+<p>
+Durch die Erweiterung einer Produktionsstätte haben Sie die Möglichkeit, neue <a href="#unitHelp">Kampfeinheiten</a> herzustellen.
+<p>
+Wenn Sie eine Produktionsstätte erweitern, werden dort zusätzliche Produktionsplätze geschaffen. Um festzustellen, wieviel <a href="#moneyHelp">Sturmkraft</a> die Erweiterung kosten würde, klicken Sie die gewünschte <a href="#factoryHelp">Produktionsstätte</a> mit der rechten Maustaste an. 
+<p>
+Jede Produktionsstätte kann bis zu zweimal erweitert werden. 
+<br>
+</a>
+
+<a name="researchHelp">
+<a name="technologyHelp">
+<h2>Wissen</h2>
+<p>
+<q>"Man kann in ihren aufgeschlitzten Bäuchen lesen wie ein Elektriker in einem Schaltplan."<br>
+- Haldor Hurlmen, Nimbischer Hohepriester und Maschinenbauingenieur</q>
+<p>
+Wissen verleiht Ihnen die Fähigkeit, <a href="#unitHelp">Kampfeinheiten</a> zu bauen. Im <a href="multiQuickHelp">Mehrspieler</a>-Modus bleibt Ihr angesammeltes Wissen durch alle Online-Kämpfe hindurch erhalten.
+<p>
+Nachdem Sie durch die <a href="#sacrificeOutline">Opferung von Hohepriestern</a> Wissen erworben haben, können Sie es in die Produktion einer beliebigen <a href="#factoryHelp">Produktionsstätte</a> mit passender 
+<a href="#themeHelp">Konformität</a> leiten.
+<p>
+Zu Beginn des Spiels erhalten Sie das Wissen über die <a href="#sunarcherType">
+Sonnenscheibenwerfer</a> und die <a href="#suncannontype">Sonnenkanonen</a>, die Sie sogleich in die Produktion Ihrer ersten Produktionsstätte leiten können. Um weiteres Wissen zu erlangen, müssen Sie zunächst die <a href="#sacrificeOutline">Opferung</a> feindlicher Priester durchführen.  
+<p>
+Sobald Sie im Austausch für das gewünschte Wissen einige Priester geopfert haben, steht Ihnen dieses Wissen unmittelbar nach der Errichtung einer passenden Produktionsstätte zur Verfügung.  
+<p>
+Hier ein Beispiel: Sie opfern drei Priester im Austausch für das Wissen über Donnerkanonen. Sobald Sie jetzt eine Donnerproduktionsstätte errichten, können Sie einen Ihrer Produktionsplätze zur Produktion von Donnerkanonen nutzen.
+<p>
+Wenn Sie aber eine Windproduktionsstätte errichten, können Sie dort keine Donnerkanonen herstellen. In jeder Produktionsstätte können immer nur der jeweiligen Konformität entsprechende Einheiten hergestellt werden: Sonnen-konforme Einheiten in Sonnenproduktionsstätten, Donner-konforme Einheiten in Donnerproduktionsstätten etc.
+<p>
+Wenn alle verfügbaren Produktionsplätze einer Produktionsstätte belegt sind, ist es an der Zeit, entweder eine weitere Produktionsstätte zu errichten oder die existierende Produktionsstätte zu <a href="#upgradeHelp">erweitern</a>, um zusätzliche Produktionsplätze für neues Wissen zu schaffen.
+<p>
+Siehe auch: <a href="#factoryHelp">Produktionsstätten</a>
+<p>
+Siehe auch: <a href="#sacrificeOutline">Opferung von Priestern für neues Wissen</a>
+<br>
+</a>
+</a>
+
+<a name="geyserType">
+<a name="emptyGeyserType">
+<info>
+<q>Die Gerinnung des Geysirs in Kristallform ist, als würde man zusehen, wie sich weißes Feuer in Eis verwandelt.</q>
+<p>
+Sturmgeysire versorgen Sie mit <a href="#stormpowerHelp">Sturmkraft</a> in Form von <a href="#nuggetType">Sturmkristalle</a> 
+was dein <a href="#transportHelp">Transporte</a> kann für Sie abholen. Wenn Sie mit der rechten Maustaste auf einen Sturmgeysir klicken, werden die verfügbaren angezeigt <a href="#stormpowerHelp">Sturmkraft</a>.
+<p>
+Zu Beginn jeder Schlacht erscheinen mehrere Geysir-Inseln, und im Laufe der Schlacht werden weitere entstehen, während weiterhin Sturmkraft aus dem Geysir geschleudert wird <a href="#themeHelp">Wut</a> Kampf unten. Jedes Mal, wenn etwas zerstört wird, fällt ein Teil seiner Energie in diese Schlacht der Furien und erscheint als Geysirinseln wieder.
+<p>
+Wenn Sie eine senden <a href="#TransportHelp">Boden- oder Lufttransport</a> Wenn er zu einem Geyser fährt, begibt sich der Transporter in eine Schleife und sammelt Sturmkristalle, bis der Geyser erschöpft ist. Wenn ein Sturmgeysir zu erschöpfen beginnt, wird der Dampfausstoß kürzer.
+<br>
+</a>
+</a>
+
+<a name="nuggetType">
+<info>
+<q> Die Entstehung der Kristalle in einem Geysir zu beobachten, ist, als ob man zusieht, wie weißes Feuer zu Eis wird.</q>
+<p>
+Sturmkristalle, eine komprimierte Form von <a href="#stormpowerHelp">Sturmkraft</a>, werden von <a href="#geyserType">Sturmgeysiren</a> freigesetzt. 
+<p>
+Ein <a href="#TransportHelp">Boden- oder Lufttransportmedium</a>, das beauftragt wurde, Sturmkristalle aus einem Geysir abzubauen, führt diese Tätigkeit so lange aus, bis der Geysir leer ist.
+<br>
+</a>
+
+<a name="sunArcherType">
+<info>
+<q>"Die Dummen werden von den Sonnenscheibenwerfern enthauptet." -Major Tomas Rultoff</q>
+<p>
+Der Sonnenscheibenwerfer feuert innerhalb einer geringen Reichweite in alle Richtungen. Er eignet sich hervorragend zur Verteidigung gegen Luftangriffseinheiten.
+<p>
+Ein kraftvoller Rotorarm schleudert explosive Wurfscheiben äußerst zielgenau auf anfliegende Einheiten.
+</a>
+
+<a name="sunAviaryType">
+<info>
+<q>Nur ein Dach aus Gold könnte sich mit dem gleißenden Schein eines Helibombers messen.</q>
+<p>
+Im Helihangar werden <a href="#sunFlyerType">Helibomber</a> - effektive Luftangriffseinheiten - produziert und aufgetankt.  
+<p>
+Wird der Hangar zerstört, haben die Helibomber keine Möglichkeit mehr, sich zu regenerieren. Für jeden vernichteten Helibomber wird im Helihangar sogleich ein neuer produziert.
+<p>
+Hinweis: Eine Einheit kann von maximal drei Luftangriffseinheiten gleichzeitig angegriffen werden, Bodentransportmedien können sogar nur von jeweils einer Luftangriffseinheit unter Beschuß genommen werden.
+</a>
+
+<a name="sunFlyerType">
+<info>
+<q>"Dieses Gerät basiert auf seiner eigenen Unmöglichkeit, und so zerstört es durch die Kraft der Negation." -Jakob Hammersholt, Erfinder des Helibombers</q>
+<p>
+Helibomber fliegen in feindliches Territorium und greifen dort mit verheerender Zerstörkraft die feindlichen Einheiten aus der Luft an.
+<p>
+Nachdem die Helibomber vom <a href="#sunAviaryType">Helihangar</a> freigegeben wurden, vernichten sie ein Ziel nach dem anderen, so lange, bis sie selbst zerstört werden. Allerdings müssen Helibomber einmal pro Minute aufgetankt werden. Sie können nicht als Transportmedien eingesetzt werden.
+<p>
+Ein weiterer Hinweis: Ein Helibomber greift keine <a href="#transporthelp">Transportmedien</a> an.
+<p>
+Hinweis: Eine Einheit kann von maximal drei Luftangriffseinheiten gleichzeitig angegriffen werden, Bodentransportmedien können sogar nur von jeweils einer Luftangriffseinheit unter Beschuß genommen werden.
+</a>
+
+<a name="sunBlockerType">
+<info>
+<q>Steintürme schöpfen ihre Kraft aus ihrem Innern. Die Erbauer lassen ihre Stärke und ihren Mut in den Turm einfließen, indem sie in jede dritte Steinreihe den Körper eines mutigen Mannes einmauern.</q>
+<p>
+Der Steinturm ist eine Verteidigungseinheit. Wird er in die Schußlinie einer angreifenden Einheit plaziert, fängt er die eingehenden Geschosse ab.
+</a>
+
+<a name="sunCannonType">
+<info>
+<q>"Es gibt zwei Dinge im Leben, die man nicht ignorieren kann: zum einen eine Kanone und zum anderen eine Kanonenkugel." -Commander Petrik 'der Bomber' Lombard</q>
+<p>
+Die Sonnenkanone <a href="#shooterHelp">schießt</a> geradlinig nach Norden, Süden, Osten und Westen.  
+<p>
+Sie verursacht im Vergleich zu einem <a href="#sunArcherType">Sonnenscheibenwerfer</a> mehr Schaden und kann auch mehr Treffer verkraften, aber leider feuert sie langsamer. Um ein feindliches Ziel zu erfassen, muß sich die Sonnenkanone um die eigene Achse drehen.
+</a>
+
+<a name="sunBalloonType">
+<info>
+<q>"Lektion 1: Finde den wunden Punkt eines jungen Giganten der Lüfte..."<br> -Aus dem Handbuch der Ballonbauer von Halldor Laxness</q>
+<p>
+Der Ballon ist ein <a href="#transportHelp">Lufttransportmedium</a>, das sich ideal dazu eignet, <a href="#stormpowerhelp">Sturmkraft</a> abzubauen, <a href="#priestType">Hohepriester</a> gefangenzunehmen und <a href="#buriedType">Zaubersprüche</a> zu erlernen und anzuwenden.
+<p>
+Aufgrund seiner Flugfähigkeit braucht der Ballon keine <a href="#bridgeType">Brücken</a>, um sich fortbewegen zu können. Sie sollten ihn aber dennoch nur bedacht einsetzen: Schon wenige Treffer genügen, und er platzt wie eine Seifenblase.
+<p>
+Beachten Sie bitte: Transportmedien können nicht gleichzeitig einen Priester und einen Sturmkristall transportieren.
+</a>
+
+<a name="sunFenceType">
+<info>
+<q>"Zwischen Nimbus und dem Jenseits befindet sich eine endlose brennende Barriere." -Die Schrift von Nimbus</q>
+<p>
+Die Sonnenbarrikade wehrt eingehende feindliche Geschosse ab.
+<p>
+Zwei Barrikadeneinheiten, die in direkter horizontaler oder vertikaler Linie aufgestellt werden, erzeugen zwischen sich ein Kraftfeld, das eingehende Geschosse abfängt. Dahinter befindliche eigene <a href="#shooterHelp">Geschütze</a> können jedoch durch das Kraftfeld hindurch feuern.
+</a>
+
+<a name="sunWalkerType">
+<info>
+<q>"Golems sind schwerfällig, dumm, humorlos, und sie riechen streng. In Kriegszeiten sind sie allerdings die besten Freunde, die man sich nur wünschen kann." -Major Tane Russo</q>
+<p>
+Der Golem ist ein <a href="#transportHelp">Bodentransportmedium</a>, das sich ideal dazu eignet, <a href="#stormpowerhelp">Sturmkraft</a> abzubauen, <a href="#priestType"> Hohepriester</a> gefangenzunehmen und <a href="#buriedType">Zaubersprüche</a> zu erlernen und anzuwenden.
+<p>
+Dieser übernatürliche Befehlsempfänger wird vom Tempel produziert, um Ihnen zu dienen. Der Golem ist ein persönliches Geschenk der <a href="#themeHelp">Furien</a>.
+<p>
+Beachten Sie bitte: <a href="#sunWalkerType">Golems</a> sind dumm und laufen geradewegs über eine rissige, einsturzgefährdete Brücke hinüber. Alle anderen Transportmedien bleiben stehen bzw. bringen sich in Sicherheit, bevor sie in den Tod stürzen.
+<p>
+Beachten Sie bitte: Transportmedien können nicht gleichzeitig einen Priester und einen Sturmkristall transportieren.
+</a>
+
+<a name="windArcherType">
+<info>
+<q>"Bogengeschosse sollten hundert Pfund wiegen und gut ausbalanciert sein. Die Bogenspannung ist gut justiert, wenn der Bogen in den Nimbischen Wind gehalten wird und ein Fis-Ton über dem mittleren C erklingt." -Aus dem Sechsten Bogenschützenhandbuch</q>
+<p>
+Die Armbrust ist ein <a href="#shooterHelp">Geschütz</a> mit automatischer Zielerfassung.
+<p>
+Klicken Sie vor der Plazierung einer Armbrust die rechte Maustaste, um ihre Schußrichtung in eine der vier Himmelsrichtungen auszurichten. Die Armbrust zielt auf das in einem Bogenwinkel am nächsten gelegene Objekt. Sie ist eine wertvolle Luftabwehrwaffe mit großer Schußkraft.
+</a>
+
+<a name="windAviaryType">
+<info>
+<q>"Und wieder bin ich bei meinen Experimenten mit der Wirbelschleuder in eine Sackgasse geraten: Heute hat sie die gesamte Insel wie ein Federbett aufgewirbelt, Tiere und kleine Kinder erfaßt und in den Abgrund geschleudert. Ich muß die Konstruktion nochmals überdenken." -Tagebucheintrag, Dr. Dere Dulkus</q>
+<p>
+In der Wirbelschleuder werden unberechenbare <a href="#windFlyerType">Staubwirbel</a> - effektive Luftangriffseinheiten - generiert und gespeist.
+<p>
+Wenn Sie eine Wirbelschleuder zerstören, werden die daraus abgegebenen Staubwirbel funktionsunfähig. Ist die Wirbelschleuder allerdings intakt, wird für jeden zerstörten Staubwirbel sogleich ein neuer produziert.
+<p>
+Hinweis: Eine Einheit kann von maximal drei Luftangriffseinheiten gleichzeitig angegriffen werden, Bodentransportmedien können sogar nur von jeweils einer Luftangriffseinheit unter Beschuß genommen werden.
+</a>
+
+<a name="windFlyerType">
+<info>
+<q>"Inmitten des Geheuls eines Staubwirbels vernahm der Verdammte seinen Namen." -Nimbische Redewendung</q>
+<p>
+Staubwirbel wirbeln in feindliches Territorium und greifen dort mit verheerender Zerstörkraft die feindlichen Einheiten aus der Luft an.
+<p>
+Sobald sie sich über <a href="#bridgeType">Brücken</a> hinwegbewegen, bersten sie sie. Ein Staubwirbel rotiert zehn Sekunden lang und regeneriert sich alle zwanzig Sekunden in der <a href="#windAviaryType">Wirbelschleuder</a>. Staubwirbel können nicht als <a href="#transportHelp">Transportmedien</a> eingesetzt werden.
+<p>
+Hinweis: Eine Einheit kann von maximal drei Luftangriffseinheiten gleichzeitig angegriffen werden, Bodentransportmedien können sogar nur von jeweils einer Luftangriffseinheit unter Beschuß genommen werden.
+</a>
+
+<a name="windBatteryType">
+<info>
+<q>„Mit hundert Windgeneratoren könnte man einen Hurrikan antreiben.“ -Def Ilderless, nimbianischer Weiser.</q>
+<p>
+Ein Windgenerator verbreitet Wind <a href="#influenceHelp">Energie</a> im Umkreis darum herum.
+<p>
+Das Symbol für Windenergie ist <!"mana.8">.
+<p>
+Klicken Sie mit der linken Maustaste, um die erzeugte Energie anzuzeigen.
+<p>
+Zum Bauen benötigen Sie Windgeneratoren <a href="#unitHelp">Auf den Wind ausgerichtete Einheiten</a> im Kampf.
+<p>
+Im Mehrspielermodus können Sie Meltdown auslösen, um gegnerischen Einheiten leichten Schaden zuzufügen oder Brücken zu durchbrechen, indem Sie mit der rechten Maustaste auf die Einheit klicken und Meltdown auswählen.
+</a>
+
+<a name="windBlockerType">
+<info>
+<q>Das Universum besteht zu neunundneunzig Prozent aus Himmel und zu einem Prozent aus Inseln.<br>
+In den Wolken regiert der Wind.</q>
+<p>
+Ein Windturm ist eine Verteidigungseinheit. Plazieren Sie ihn zwischen Ihre Einheit und die darauf abgefeuerten feindlichen Geschosse. Die angreifende Einheit wird daraufhin den Windturm als Ziel erfassen.
+<p>
+Der Turm kann an drei Seiten beschädigt werden, seine abgerundete Rückenseite ist hingegen unzerstörbar. Gegen Luftangriffe ist der Windturm jedoch nicht resistent.
+<p>
+Bevor Sie einen Windturm plazieren, klicken Sie die rechte Maustaste, um die unzerstörbare Seite nach Norden, Süden, Osten oder Westen zu drehen.
+</a>
+
+<a name="windBalloonType">
+<info>
+<q>"Nichts in Nimbus ist prächtiger oder schöner." -Gilden Fraj, Nimbischer Dichter</q>
+<p>
+Das Luftschiff ist ein <a href="#transportHelp">Lufttransportmedium</a>, das sich hervorragend für den Abbau von <a href="#stormpowerhelp">Sturmkraft</a>, die Gefangennahme von <a href="#priestType">Hohepriestern</a> und das Erlernen und Anwenden von <a href="#buriedType">Zaubersprüchen</a> eignet.
+<p>
+Es ist bedeutend widerstandsfähiger und schneller als ein <a href="#sunballoontype">Ballon</a>.  
+<p>
+Aufgrund seiner Flugfähigkeit braucht das Luftschiff keine <a href="#bridgeType">Brücken</a>, um sich fortbewegen zu können. 
+<p>
+Beachten Sie bitte: Transportmedien können nicht gleichzeitig einen Priester und einen Sturmkristall transportieren.
+</a>
+
+<a name="windWalkerType">
+<info>
+<q>Die besten Piloten kennen die Geheimnisse, die die Brisen sich zuflüstern.</q>
+<p>
+Das Segelmobil ist ein <a href="#transportHelp">Bodentransportmedium</a>, das sich hervorragend für den Abbau von <a href="#stormpowerhelp">Sturmkraft</a>, die Gefangennahme von <a href="#priestType">Hohepriestern</a> und das Erlernen und Anwenden von <a href="#buriedType">Zaubersprüchen</a> eignet.
+<p>
+Das Segelmobil ist das schnellste verfügbare Bodentransportmedium.
+<p>
+Beachten Sie bitte: Transportmedien können nicht gleichzeitig einen Priester und einen Sturmkristall transportieren.
+</a>
+
+<a name="thunderArcherType">
+<info>
+<q>Wenn man ein rohes Kolossos-Ei vor einem Voltturm in die Luft wirft, wird es beim Auftreffen auf den Boden hartgekocht sein.</q>
+<p>
+Ein Voltturm ist ein <a href="#shooterHelp">Geschütz</a> mit geringer Reichweite, das ausschließlich Luftangriffseinheiten und <a href="#transportHelp">Lufttransportmedien</a> angreift.
+<p>
+Der Voltturm erzeugt eine elektrische Ladung und gibt sie in gebündelter Form als tödlichen Energieimpuls wieder ab. Er feuert in alle Richtungen.
+</a>
+
+<a name="thunderBatteryType">
+<info>
+<q>„Als die Nacht um uns hereinbrach<br>
+Wir kümmerten uns um unsere gefallenen Kohorten<br> 
+Durch das Leuchten des stroboskopischen Generators.<br>
+   -aus The Anthem of Thunder Ridge</q>
+<p>
+Ein Donnergenerator verbreitet Donner <a href="#influenceHelp">Energie</a> im Umkreis darum herum.
+<p>
+Das Symbol für Donnerenergie ist <!"mana.10">.
+<p>
+Klicken Sie mit der linken Maustaste, um die erzeugte Energie anzuzeigen.
+<p>
+Zum Bauen benötigen Sie Donnergeneratoren <a href="#unitHelp">Auf den Donner ausgerichtete Einheiten</a> im Kampf.
+<p>
+Im Mehrspielermodus können Sie Meltdown auslösen, um gegnerischen Einheiten leichten Schaden zuzufügen oder Brücken zu durchbrechen, indem Sie mit der rechten Maustaste auf die Einheit klicken und Meltdown auswählen.
+</a>
+
+<a name="thunderBlockerType">
+<info>
+<q>"Was ist der Unterschied zwischen einem Bollwerk und Deiner Mutter?" -Letzte Worte von Bernie Lovell, Nimbischer Komödiant</q>
+<p>
+Das Bollwerk ist eine Verteidigungseinheit. Plazieren Sie es zwischen Ihre Einheit und die darauf abgefeuerten feindlichen Geschosse. Die angreifende Einheit wird daraufhin das Bollwerk als Ziel erfassen.
+<p>
+Bollwerke sind die robustesten Nimbischen Einheiten. Luftangriffe können ihnen nichts anhaben, und auch gegen Bodenattacken behaupten sie sich bravourös. Ein Bollwerk saugt eingehende Geschosse förmlich auf, ist dafür aber auch nicht billig.
+</a>
+
+<a name="thunderCannonType">
+<info>
+<q>"Man muß darauf gefaßt sein, dauerhaft sein Gehör zu verlieren." -Erste Zeile des Zehnten Donnerartillerie-Handbuchs</q>
+<p>
+Die Donnerkanone ist das verheerendste Nimbische <a href="#shooterHelp">Geschütz</a>: Sie hat eine große Reichweite, verursacht enorme Schäden und kann selbst einige Treffer vertragen.
+<p>
+Andererseits schießt sie langsamer als andere Geschütze und kann nur geradlinig nach Norden, Süden Osten oder Westen feuern. Bevor Sie eine Donnerkanone endgültig plazieren, müssen Sie die gewünschte Schußrichtung festlegen. 
+<p>
+Klicken Sie die rechte Maustaste, um die Einheit in die gewünschte Richtung zu drehen.
+</a>
+
+<a name="thunderFenceType">
+<info>
+<q>"Wenn ein Kapitän vor sich einen Kugelturm sichtet und sein Schiff nicht sofort in Richtung Heimat beidreht, ist er entweder besonders mutig, extrem dumm, oder er hat absolut nichts zu verlieren." -Luftwaffenadmiral Heike Kamerlingh</q>
+<p>
+Mit Kugeltürmen lassen sich Barrikaden errichten, wobei zwischen zwei Kugeltürmen ein tödlicher Impulsstrahl erzeugt wird.
+<p>
+Der tödliche Impulsstrahl der Kugelturmbarrikade wird auf <i>jede</i> feindliche Einheit gerichtet, die zwischen die Barrikadeneinheiten gerät.
+</a>
+
+<a name="thunderWalkerType">
+<a name="bulfType">
+<info>
+<q>"Naturgemäß wird ein Kolossos nicht größer als eine Kanonenkugel, aber mit Hilfe einer strikten Diät aus Nickel und Kalkstein wächst er auf die hundertfache Größe an." -Feld-Journal, J. T. Kierken</q>
+<p>
+Ein Kolossos ist ein <a href="#transportHelp">Bodentransportmedium</a>, das ideal dazu geeignet ist, <a href="#stormpowerhelp">Sturmkraft</a> abzubauen, <a href="#priestType">Hohepriester</a> gefangenzunehmen und <a href="#buriedType">Zaubersprüche</a> zu erlernen und anzuwenden.
+<p>
+Er ist das robusteste Transportmedium in Nimbus, allerdings ist er ziemlich langsam.
+<p>
+Beachten Sie bitte: Transportmedien können nicht gleichzeitig einen Priester und einen Sturmkristall transportieren.
+</a>
+</a>
+
+<a name="rainAviaryType">
+<info>
+<q>Das Rezept stammt aus uralter Zeit: Die Hauptbestandteile sind fermentierter Regen und Giftsporen. Umrühren ist nicht erforderlich.</q>
+<p>
+Der Quallenspeier setzt <a href="#rainFlyerType">Röhrenquallen</a> - effektive Luftangriffseinheiten - frei.
+<p>
+Wird eine solche Röhrenqualle vernichtet, sendet der Speier sogleich eine neue aus.
+<p>
+Hinweis: Eine Einheit kann von maximal drei Luftangriffseinheiten gleichzeitig angegriffen werden, Bodentransportmedien können sogar nur von jeweils einer Luftangriffseinheit unter Beschuß genommen werden.
+</a>
+
+<a name="rainFlyerType">
+<info>
+<q>„Ich bringe meinen Männern bei, sich gegenseitig abzuschlachten, sobald sie es sehen.“ -Deisen Trow, Anführer der Bande von Seerin</q>
+<p>
+Erstellt von <a href="#rainAviaryType">Man o‘ War Pool</a>, fliegt der Kriegsmann in feindliches Gebiet und richtet von oben Chaos an.
+<p>
+Jeder lebt eine Minute lang und zielt auf beliebige Bodeneinheiten. Wenn es etwas anderes als a tötet <a href="#shooterHelp">Schütze</a>
+Die freigesetzte Sturmkraft nährt den Man o‘ War und wird mit weiteren fünfzehn Sekunden, die zu seiner verbleibenden Lebensdauer hinzugefügt werden, weitermachen.
+<p>
+Der Kriegsmann greift lieber an <a href="#transportHelp">Bodentransporte</a>, aber wenn keine verfügbar sind, wird die nächste Einheit angegriffen.
+<p>
+Jeder Man o' War ist etwa doppelt so zäh wie ein <a href="#sunballoontype">Ballon</a>. Es kann nicht verwendet werden <a href="#transportHelp">Fracht</a>.
+<p>
+Hinweis: Nichts kann jemals von mehr als drei Luftangreifern gleichzeitig angegriffen werden, und Bodentransporter werden jeweils nur von einem Luftangreifer angegriffen. 
+<br><br>
+Die Lebensdauer darf eine Minute nicht überschreiten, aber jede getötete Einheit außer einer <a href="#shooterHelp">Schütze</a>
+fügt fünfzehn Sekunden hinzu, bis die volle Minute wiederhergestellt ist.
+</a>
+
+<a name="rainBatteryType">
+<info>
+<q>„Im Jenseits gibt es ein Geräusch, das immer präsent ist: die ferne Musik fallenden Wassers.“ -Buch des Nimbus</q>
+<p>
+Ein Regengenerator verbreitet Regen <a href="#influenceHelp">Energie</a> im Umkreis darum herum.
+<p>
+Das Symbol für Regenenergie ist <!"mana.9">.
+<p>
+Klicken Sie mit der linken Maustaste, um die erzeugte Energie anzuzeigen.
+<p>
+Zum Bau benötigen Sie Regengeneratoren <a href="#unitHelp">Auf Regen ausgerichtete Einheiten</a> im Kampf.
+<p>
+Im Mehrspielermodus können Sie Meltdown auslösen, um gegnerischen Einheiten leichten Schaden zuzufügen oder Brücken zu durchbrechen, indem Sie mit der rechten Maustaste auf die Einheit klicken und Meltdown auswählen.
+</a>
+
+<a name="rainBlockerType">
+<info>
+<q>Der erste Schritt, um Wasser bergauf fließen zu lassen, besteht darin, das Eis dazu zu bringen, rückwärts zu schmelzen.</q>
+<p>
+Der Eisturm ist ein Schadensabsorber. Platzieren Sie es zwischen einer wertvollen Einheit und feindlichem Feuer. Die angreifende Einheit wird ihr Ziel ändern, um den Eisturm anzugreifen.
+<p>
+Der Eisturm ist schwächer als andere Schadensabsorber, wie z <a href="#thunderBlockerType">Bollwerk</a> und
+<a href="#sunBlockerType">Steinturm</a>, aber es regeneriert sich von selbst, wenn es zerstört wird.
+<p>
+Wenn es auf einer schwimmenden Insel gebaut wird, eine Offensive <a href="#buriedType">Zauber</a> kann seine Insel zerstören und den Eisturm dauerhaft zerstören.
+</a>
+
+<a name="growingrainBlockerType">
+<info>
+<q>Der erste Schritt, um Wasser bergauf fließen zu lassen, besteht darin, das Eis dazu zu bringen, rückwärts zu schmelzen.</q>
+<p>
+Der Eisturm ist schwächer als andere Schadensabsorber, wie z <a href="#thunderBlockerType">Bollwerk</a> und 
+<a href="#sunBlockerType">Steinturm</a>, aber es regeneriert sich von selbst, wenn es zerstört wird.
+<p>
+Als Schadensabsorber ist der Eisturm relativ schwach, regeneriert sich jedoch von selbst, wenn er zerstört wird.  
+<p>
+Wenn es auf einer schwimmenden Insel gebaut wird, eine Offensive <a href="#buriedType">Zauber</a> kann seine Insel zerstören und den Eisturm dauerhaft zerstören.
+</a>
+
+<a name="rainCannonType">
+<info>
+<q>Wie eine nette, kleine Schneeballschlacht mit rasiermesserscharfen Eiszapfen.</q>
+<p>
+Die Eiskanone ist ein <a href="#shooterHelp">Geschütz</a>, das sich ideal für den Angriff auf ganze Gruppen feindlicher Bodeneinheiten eignet.
+<p>
+Sie verursacht zwar nur einen verhältnismäßig geringen Schaden, setzt aber beim Aufprall Schrapnellsplitter frei und beschädigt so auch andere, in der Nähe befindliche Zielobjekte. Sie sollten sie aufgrund dieser Eigenschaft strategisch geschickt einsetzen.
+<p>
+Klicken Sie die Kanone vor der Plazierung mit der rechten Maustaste an, um die Schußrichtung nach Norden, Süden, Osten oder Westen auszurichten.  
+</a>
+
+<a name="rainBalloonType">
+<info>
+<q>Jedes Jahr gibt es einen zermürbenden Wettstreit zwischen den größten Regenwolken um die Ehre, die Gleiter antreiben zu dürfen. Ein verheerender Wettstreit: Nur eine Handvoll Wolken überstehen ihn.</q>
+<p>
+Der Wolkengleiter ist ein <a href="#transportHelp">Lufttransportmedium</a>, das sich ideal dazu eignet, <a href="#stormpowerhelp">Sturmkraft</a> abzubauen, <a href="#priestType">Hohepriester</a> gefangenzunehmen und <a href="#buriedType">Zaubersprüche</a> zu erlernen und anzuwenden.
+<p>
+Der Gleiter ist robust, aber auch teuer. Aufgrund seiner gasartigen Beschaffenheit ist ein Wolkengleiter nur schwer als Ziel zu erfassen, so daß er glücklicherweise nur selten von feindlichen Geschossen getroffen wird.
+<p>
+Aufgrund seiner Flugfähigkeit braucht der Wolkengleiter keine <a href="#bridgeType">Brücken</a>, um sich fortbewegen zu können. 
+<p>
+Beachten Sie bitte: Transportmedien können nicht gleichzeitig einen Priester und einen Sturmkristall transportieren.
+</a>
+
+<a name="rainFenceType">
+<info>
+<q>"Selbst Wasser kann manchmal wie Feuer brennen." -Die Schrift von Nimbus</q>
+<p>
+Die Säurebarrikade bietet von allen Barrikaden den effektivsten Schutz.
+<p>
+Zwischen zwei Barrikadeneinheiten, die in einer direkten horizontalen oder vertikalen Linie aufgestellt werden, wird eine mit Säure gefüllte Barriere errichtet. Jede feindliche Einheit, die in die Barrikade gerät, löst sich auf.
+<p>
+Eine Säurebarrikade wehrt keine eingehenden Geschosse ab.
+</a>
+
+<a name="rainWalkerType">
+<info>
+<q>"Sie mag ja bloß eine Maschine sein, aber dafür eine ziemlich hinterhältige." -Bertram Freilig, erster Nimber, der von einer Kristallkrabbe ausgenommen wurde</q>
+<p>
+Eine Kristallkrabbe ist ein <a href="#transportHelp">Bodentransportmedium</a>, das ideal für den Abbau von <a href="#stormpowerhelp">Sturmkraft</a>, die Gefangennahme von <a href="#priestType">Hohepriestern</a> und das Erlernen und Anwenden von <a href="#buriedType">Zaubersprüchen</a> geeignet ist.
+<p>
+Sie ist robust und schnell. Wenn eine Krabbe auf ein anderes Transportmedium trifft, versetzt sie es in Paralyse und klaut alles, was das Medium gerade mit sich führt - ob Priester oder Sturmkristall. Dies kann natürlich nur dann geschehen, wenn die Krabbe selbst zu diesem Zeitpunkt nicht paralysiert ist.
+<p>
+Außerdem ist sie clever genug, sich in Sicherheit zu bringen, wenn die <a href="#bridgeType">Brücke</a>, auf der Sie gerade steht, rissig oder einsturzgefährdet ist.
+<p>
+Beachten Sie bitte: Transportmedien können nicht gleichzeitig einen Priester und einen Sturmkristall transportieren.
+</a>
+
+<a name="transportHelp">
+<h2>Transportmedien</h2>
+<p>
+Hierzu gehört jede transportierende <a href="unitHelp">Einheit</a>, ob Luft- oder Bodeneinheit.
+<p>
+<h3>Transportmedium bewegen</h3>
+<p>
+Klicken Sie das Transportmedium mit der linken Maustaste an, und bewegen Sie den Mauszeiger umher. An Stellen, die für das Transportmedium nicht erreichbar sind, nimmt der Mauszeiger die Form eines durchgestrichenen Kreises an, während Stellen, die für das Medium zugänglich sind, durch ein Fadenkreuz gekennzeichnet werden. Klicken Sie in letzterem Fall die linke Maustaste, und das Transportmedium macht sich sofort auf den Weg dorthin.  
+<p>
+<h3>Objekte aufnehmen</h3>
+<p>
+Klicken Sie Ihr Transportmedium mit der linken Maustaste an, und bewegen Sie den Mauszeiger auf das aufzunehmende Objekt. Der Mauszeiger nimmt daraufhin die Form einer Hand an. Klicken Sie nun die linke Maustaste, und schon macht sich Ihr Transportmedium auf den Weg dorthin und nimmt das Objekt auf.
+<p>
+Aufnehmbare Objekte sind <a href="#nuggetType">Sturmkristalle</a>, <a href="#priestType">Hohepriester</a> und 
+<a href="#buriedType">Zaubersprüche</a>, die auf <a href="#buriedType">Obelisken</a> eingemeißelt sind.
+<p>
+Beachten Sie bitte: Transportmedien können nicht gleichzeitig einen Priester und einen Sturmkristall transportieren, und Priester können keine anderen Priester transportieren.
+<p>
+<h3>Transportgut ablegen</h3>
+<p>
+Klicken Sie das Transportmedium, das ein Objekt transportiert, mit der rechten Maustaste an, und wählen Sie den Eintrag "Ablegen ...". Beachten Sie bitte, daß Zaubersprüche nicht abgelegt werden können.
+<p>
+<h3>Zaubersprüche anwenden</h3>
+<p>
+Sobald ein Transportmedium einen Zauberspruch erlernt hat, kann es ihn beliebig oft anwenden, vorausgesetzt, der Spieler besitzt ausreichend Sturmkraft. Das Transportmedium behält den Zauberspruch so lange, bis es vernichtet wird oder einen anderen Zauberspruch erlernt, der den vorigen Zauber ersetzt. Wenn Sie Ihr Transportmedium mit der rechten Maustaste anklicken, können Sie den Zauberspruch gegen Zahlung der angezeigten Menge Sturmkraft anwenden.
+<p>
+<h3>Allgemeines</h3>
+<p>
+Transportmedien können immer nur einen Zauberspruch besitzen.  
+<p>
+Bodentransportmedien können sogar nur von jeweils einer Luftangriffseinheit unter Beschuß genommen werden - Gebäude und andere Einheiten können jeweils von bis zu drei Luftangriffseinheiten angegriffen werden.
+<p>
+<a href="#sunWalkerType">Golems</a> sind dumm und laufen geradewegs über eine rissige, einsturzgefährdete Brücke hinüber. Alle anderen Transportmedien bleiben stehen, bevor sie in den Tod stürzen.
+<p>
+Wenn sich ein <a href="#priestType">Priester</a> oder eine <a href="#rainWalkerType">Kristallkrabbe</a> auf einer rissigen, einsturzgefährdeten Brücke befinden, bringen Sie sich automatisch in Sicherheit.
+<p>
+Bitte beachten Sie:
+<br>Ihr eigener <a href="#priestType">Hohepriester</a> kann nicht von Ihren eigenen Transportmedien transportiert werden.
+<br>
+</a>
+
+<a name="shooterHelp">
+<h2>Geschütze</h2>
+<p>
+Die Nimbischen Geschütze erfassen automatisch immer das nächstgelegene feindliche Zielobjekt. Sie müssen ihnen also nie erst ein Zielobjekt zuweisen.
+<p>
+Klicken Sie ein Geschütz mit der linken Maustaste an, um sich seine Reichweite anzeigen zu lassen.
+<p>
+Beachten Sie bitte, daß Geschütze, die geradlinig feuern, sowohl Boden- als auch Lufttransportmedien als Ziele erfassen, allerdings verfehlen Sie sie häufig, da sich die <a href="#transportHelp">Transportmedien</a> weiterbewegen.
+</a>
+
+<a name="themeHelp">
+<h2>Die drei Furien von Nimbus</h2>
+<p>
+Im Herzen von Nimbus tobt ein ständiger Sturm. Da sind die drei <a href="#sphereHelp">Furien</a>, Wind, Regen und Donner, streben in einem nie endenden Konflikt um die Kontrolle über die Welt.
+<p>
+Dieser Konflikt reißt riesige Teile des verborgenen Planeten in den Himmel. Auf diesen neugeborenen Inseln leben die Nimbianer, Ihr Volk.
+<p>
+Tod und Zerstörung erfreuen die Furien. Wenn Sie also eine feindliche Einheit zerstören, erhalten Sie ein Viertel des Sturmkraftwerts dieses Feindes <a href="#unitHelp">Einheit</a>– mit Ausnahme einzelner Luftangreifer, deren Bau eigentlich keine Sturmkraft kostet.  
+<p>
+Noch erfreulicher für die Furien ist das
+<a href="#sacrificeOutline">Opferung eines Priesters</a>. Solche Opfer veranlassen sie, die Gabe des Kampfes zu verleihen <a href="#technologyHelp">Wissen</a>. 
+<p>
+Jede Wut hat ein Symbol für sie <a href="#influenceHelp">Energie</a>:<br>
+<!"mana.8"> - Wind<br>
+<!"mana.9"> - Regen<br>
+<!"mana.10"> - Donner<br>
+<p>
+Es gibt auch ein allgemeines Wissen namens „Sonne“, symbolisiert durch <!"mana.11">. <a href="#unitHelp">Sonneneinheiten</a> kann jede Art von verwenden <a href="#influenceHelp">Energie</a> sind aber relativ schwach.
+<p>
+Über das Sonnenwissen hinaus kann jede Furie spezielles Wissen liefern. This Knowledge tends to require the Energy of the particular Fury who bestowed it.
+<p>
+Mit der Windfurie verbunden sind:<br>
+<p>
+1<!"windVortex.*"> 2<!"windfactory.*"> 3<!"windbattery.*"><br>
+<p>
+1) Die <a href="#windVortexType">Tempel</a> wo der Wind verehrt wird.<br>
+2) Die <a href="#windFactoryType">Werkstatt</a> Herstellung windausgerichteter Einheiten.<br>
+3) Die <a href="#windBatteryType">Windgenerator</a> das Windenergie erzeugt.<br>
+4) Alle <a href="#unitHelp">Auf den Wind ausgerichtete Einheiten</a>.<br>
+<p>
+Mit der Rain Fury verbunden sind:<br>
+<p>
+1<!"RainVortex.*"> 2<!"Rainfactory.*"> 3<!"Rainbattery.*"><br>
+<p>
+1) Die <a href="#RainVortexType">Tempel</a> wo Regen verehrt wird.<br>
+2) Die <a href="#RainFactoryType">Werkstatt</a> Herstellung von Regen-ausgerichteten Einheiten.<br>
+3) Die <a href="#RainBatteryType">Regengenerator</a> das erzeugt Regenenergie.<br>
+4) Alle <a href="#unitHelp">Auf Regen ausgerichtete Einheiten</a>.<br>
+<p>
+Mit der Thunder Fury verbunden sind:<br>
+<p>
+1<!"ThunderVortex.*"> 2<!"Thunderfactory.*"> 3<!"Thunderbattery.*"><br>
+<p>
+1) Die <a href="#ThunderVortexType">Tempel</a> wo der Donner verehrt wird.<br>
+2) Die <a href="#ThunderFactoryType">Werkstatt</a> die Produktion von auf den Donner verbündeten Einheiten.<br>
+3) Die <a href="#ThunderBatteryType">Donnergenerator</a> das erzeugt Donnerenergie.<br>
+4) Alle <a href="#unitHelp">Auf den Donner ausgerichtete Einheiten</a>.<br>
+<p>
+Sonne, mit der keine Furie verbunden ist, wird dennoch von allen Furien versorgt. Somit gilt:<br>
+1<!"sunFactory.*"><br>
+<p>
+1) A <a href="#SunFactoryType">Werkstatt</a> Erzeugung unausgerichteter (Sonnen-)Einheiten.<br>
+2) Alle <a href="#unitHelp">Sonneneinheiten</a>.<br>
+<p>
+Erfahren Sie mehr über <a href="#sacrificeOutline">Einen Priester für neues Wissen opfern</a>...
+<br>
+</a>
+
+<a name="unitHelp">
+<h2> Kampfeinheiten</h2>
+Die in NetStorm verfügbaren Kampfeinheiten sind in vier Konformitätskategorien unterteilt: Sonne, Wind, Regen und Donner. Wenn nötig, können Einheiten durch <a href="salvageHelp">Selbstzerstörung</a> vernichtet werden. Es gibt ein paar <a href="tacticsHelp">Grundregeln</a>, die für alle angreifenden Einheiten gelten.
+<p>
+<h2>Sonneneinheiten</h2>
+Level I<br>
+<a href="#sunWalkerType">* Golem</a>  /  Bodentransportmedium<br>
+<a href="#sunArcherType">* Sonnenscheibenwerfer</a>  /  Geschütz<br>
+<a href="#sunCannonType">* Sonnenkanone</a>  /  Geschütz<br>
+<a href="#sunBlockerType">* Steinturm</a>  /  Verteidigung<br>
+Level II<br>
+<a href="#sunFlyerType">* Helibomber</a>  /  Luftangriff<br>
+<a href="#sunBalloonType">* Ballon</a>  /  Lufttransportmedium<br>
+Level III<br>
+<a href="#sunFenceType">* Sonnenbarrikade</a>  /  Verteidigung<br>
+<p>
+<h2>Windeinheiten</h2>
+Level I<br>
+<a href="#windBatteryType">* Windgenerator</a>  / Energiequelle<br>
+<a href="#windWalkerType">* Segelmobil</a>  /  Bodentransportmedium<br>
+Level II<br>
+<a href="#windArcherType">* Armbrust</a>  /  Geschütz<br>
+<a href="#windBlocker">* Windturm</a>  /  Verteidigung<br>
+Level III<br>
+<a href="#windFlyerType">* Staubwirbel</a>  /  Luftangriff<br>
+<a href="#windBalloonType">* Luftschiff</a>  /  Lufttransportmedium<br>
+
+<p>
+<h2>Regeneinheiten</h2>
+Level I<br>
+<a href="#rainBatteryType">* Regengenerator</a>  / Energiequelle<br>
+<a href="#rainFenceType">* Säurebarrikade</a>  /  Verteidigung<br>
+Level II<br>
+<a href="#rainWalkerType">* Kristallkrabbe</a>  /  Bodentransportmedium<br>
+<a href="#rainBlockerType">* Eisturm</a>  /  Verteidigung<br>
+<a href="#rainFlyerType">* Röhrenqualle</a>  /  Luftangriff<br>
+Level III<br>
+<a href="#rainCannonType">* Eiskanone</a>  /  Geschütz<br>
+<a href="#rainBalloonType">* Wolkengleiter</a>  /  Lufttransportmedium<br>
+
+<p>
+<h2>Donnereinheiten</h2>
+Level I<br>
+<a href="#thunderBatteryType">* Donnergenerator</a>  / Energiequelle<br>
+<a href="#bulfType">* Kolossos</a>  /  Bodentransportmedium<br>
+Level II<br>
+<a href="#thunderCannonType">* Donnerkanone</a>  /  Geschütz<br>
+<a href="#thunderFence">* Kugelturm</a>  /  Verteidigung<br>
+<a href="#thunderBlockerType">* Bollwerk</a>  /  Verteidigung<br>
+Level III<br>
+<a href="#thunderArcher">* Voltturm</a>  /  Geschütz<br>
+<p>
+<a href="#statsHelp">Informationen über Einheiten</a><br>
+<a href="#themeHelp">Andere Einheiten und deren Konformitäten</a>
+<br>
+</a>
+
+<a name="rainVortexType">
+<a name="windVortexType">
+<a name="thunderVortexType">
+<a name="vortexHelp">
+<info>
+<q>Das Blut der heiligen Männer ist das Elixier des Schicksals.</q>
+<p>
+<a href="#rainVortexType">Regentempel</a><br>
+<a href="#windVortexType">Windtempel</a><br>
+<a href="#thunderVortexType">Donnertempel</a><br>
+<p>
+Der Tempel ist die <a href="#influenceHelp">Energie</a>zentrale jeder Insel.  
+Wie oben angegeben, gibt es drei Arten von Tempeln.
+<p>
+Solange Ihr Tempel existiert, verheilen die Wunden, die Ihr <a href="#priestType">Priester</a> während des Kampfes erlitten hat, von selbst.
+<p>
+Drücken Sie die Taste <c>F4</c>, um während des Kampfes die Ansicht auf Ihren eigenen Tempel zu fokussieren.
+<p>
+Nähere Informationen zum Einsatz von Tempeln finden Sie unter:<br> 
+<a href="#spVortexHelp">Sturmkraftgewinnung</a><br>
+<a href="#golemVortexHelp">Herstellung von Golems</a><br>
+<a href="#influenceVortexHelp">Energieerzeugung</a><br>
+</a>
+</a>
+</a>
+</a>
+
+<a name="spVortexHelp">
+<h2>Der Tempel:<br>Sturmkraftgewinnung</h2>
+<p>
+Während des Kampfes wird im Tempel <a href="#moneyHelp">Sturmkraft</a> erzeugt und in eine weiterverwendbare Form verarbeitet. Ohne einen Tempel ist die Erzeugung bzw. Verarbeitung von Sturmkraft nicht möglich.
+<p>
+Sturmkraft wird in Form von <a href="#nuggetType">Sturmkristallen</a> aus <a href="#geyserType">Sturmgeysiren</a> abgebaut.
+<p>
+Siehe auch: <a href="#golemVortexHelp">Herstellung von Golems</a><br>
+<br>
+</a>
+
+<a name="golemVortexHelp">
+<h2>Der Tempel:<br>Herstellung von Golems</h2>
+<p>
+Mit Hilfe der Tempel werden <a href="#sunWalkerType">Golems</a> produziert, die auf Ihrer neuen Insel als <a href="#transportHelp">Transportmedien</a> dienen.
+<p>
+Nachdem Sie in die <a href="#pyrosphereHelp">Pyrosphäre</a> hinabgestiegen sind, um sich in den Kampf zu begeben, wird in Ihrem <a href="#teleportViewHelp">Produktionsfenster</a> ein Golem angezeigt. Sofern Sie genügend <a href="#moneyHelp">Sturmkraft</a> besitzen, können Sie beliebig viele Golems produzieren.
+<p>
+Siehe auch: <a href="#influenceVortexHelp">Energieerzeugung</a><br>
+<br>
+</a>
+
+<a name="influenceVortexHelp">
+<h2>Der Tempel:<br>Energieerzeugung</h2>
+<p>
+Um in Nimbus jegliche Art von Gebäude oder Einheit errichten zu können, muß zunächst die Versorgung mit geeigneter <a href="#influenceHelp">Energie</a> gesichert sein. Der Tempel stellt eine von zwei Energiequellen dar. Er liefert die benötigte Energie für alle Gebäude und Einheiten, die Sie auf Ihrer Heimatinsel errichten wollen, seien es Golems, Produktionsstätten oder auch <a href="#unitHelp">Kampfeinheiten</a>.
+<p>
+Um sich seine Energiereichweite anzeigen zu lassen, klicken Sie Ihren Tempel mit der linken Maustaste an.
+<p>
+<a href="#vortexHelp">Zurück zur Tempel-Hilfe</a>
+</a>
+
+<a name="edgeFarmType">
+<info>
+<q>„In anderen Kulturen ist das Pflügen nicht so gefährlich.“ -Pavel Milyukov, nimbianischer Bauer</q>
+<p>
+Nein <a href="#bridgeType">Brücke</a> kann dort befestigt werden, wo eine Edge Farm wächst, so dass feindliche Enterversuche dort vereitelt werden – aber das kann auch Ihre Versuche vereiteln, Brücken von Ihrer eigenen Insel aus zu bauen.
+<p>
+Als <a href="#vortexHelp">Tempel</a> gebaut wird, wächst die Ausrichtung dieses Tempels in die Edge Farm selbst hinein.
+<p>
+Die Bewohner der Inseln bauen ihre Lebensmittel rund um die Insel an und lassen so den Innenraum für Entwicklung offen.
+<br>
+</a>
+
+<a name="moneyHelp">
+<a name="stormPowerHelp">
+<h2>Sturmkraft</h2>
+<p>
+Sturmkraft dient als Zahlungsmittel: Die Errichtung aller <a href="#unitHelp">Einheiten</a> kostet einen gewissen Betrag an Sturmkraft - einzige Ausnahme sind die <a href="#bridgeType">Brücken</a>.
+<p>
+Ihre aktuell verfügbare Sturmkraft wird am oberen linken Bildschirmrand im <a href="#moneyGumpHelp">Verfügbare Sturmkraft-Fenster</a> angezeigt.
+<p>
+Sturmkraft ist eine undefinierbare Kombination aus Energie und Zeit. Sie ist der Hauptbestandteil von allem, was im Reich von <a href="#sphereHelp">Nimbus</a> hergestellt und vernichtet werden kann.
+<p>
+Mit Sturmkraft kann in Nimbus fast alles produziert werden. Beachten Sie aber bitte, daß für die Errichtung von Gebäuden und Einheiten zusätzlich auch <a href="#influenceHelp">Energie</a> erforderlich ist.
+<p>
+Sturmkraft wird in den <a href="#geyserType">Sturmgeysiren</a> des Reichs abgebaut: <!"geyser.*">  
+<br>
+Klicken Sie eines Ihrer <a href="#transportHelp">Transportmedien</a> mit der linken Maustaste an, und schicken Sie es zu einem Geysir. Das Medium bewegt sich daraufhin automatisch zwischen dem Geysir und Ihrem <a href="#vortexHelp">Tempel</a> hin und her und baut so lange Sturmkraft in Form von <a href="#nuggetType">Sturmkristallen</a> ab, bis der Geysir leer ist. (Sturmkristall: <!"nugget.*">)<br>
+Danach wendet sich das Transportmedium dem nächsten zugänglichen Geysir zu und setzt dort den Abbau von Sturmkristallen fort. Beobachten Sie, wie Ihr Sturmkraftbestand im <a href="#moneyGumpHelp">Verfügbare Sturmkraft-Fenster</a> stetig anwächst, sobald Ihre Transportmedien die Sturmkristalle im Tempel abliefern!
+<p>
+Auf der linken Seite des Bildschirms finden Sie das <a href="#teleportViewHelp">Produktionsfenster</a>, in dem die verfügbaren <a href="#unitHelp">Einheiten</a> in Rot dargestellt werden, wenn Sie nicht genügend Sturmkraft für die Errichtung dieser Einheiten besitzen. 
+<p>
+Durch die Vernichtung feindlicher Einheiten gewinnen Sie die Hälfte ihres ursprünglichen Sturmkraftwerts hinzu! Die andere Hälfte gelangt in das in der darunterliegenden Ebene tobende Kriegsgeschehen der <a href="#themehelp">Furien</a> zurück und wird später in Form von neuen <a href="#geyserType">Sturmgeysiren</a> wieder nach oben geschleudert.
+<br>
+</a>
+</a>
+
+<a name="outpostType">
+<a name="outpostHelp">
+<info>
+<q>Man kann fast spüren, wie die Macht die Insel erobert! - Sar Quinset</q>
+<p>
+Außenposten geben Ihnen die Kontrolle über eine Insel <a href="multiQuickHelp">Mehrspieler</a> spielen.
+<p>
+Benutzen Sie Ihre <a href="#priestType">Priester</a> um in Multiplayer-Spielen Außenposten auf Inseln zu errichten und diese zu übernehmen. Wenn ein Außenposten erstellt wird, erhalten Sie vier Vorteile:
+<p>
+1. Sie können Brücken von der Insel aus bauen, auf der sich der Außenposten befindet.
+<br>
+2. Die Insel ist gegen feindliche Bebauung geschützt. Kein Feind darf darauf bauen.
+<br>
+3. Transporter können Sturmkristalle zum Außenposten zurückbringen, um sie in Sturmkraft umzuwandeln.
+<br>
+4. Einheiten können direkt von einem Außenposten teleportiert werden, anstatt die gesamte Entfernung von Ihren Werkstätten aus zurücklegen zu müssen.
+<p>
+Für die Inselherrschaft gilt die Regel: Der Spieler mit den meisten Außenposten auf einer Insel dominiert. Wenn zwei Spieler gleichzeitig bauen, bleibt die Insel möglicherweise immer noch unbewohnt, bis ein Spieler dort einen weiteren Außenposten errichtet.
+<p>
+Außenposten sind nur in verfügbar <a href="multiplayerHelp">Mehrspieler</a> Spiele.
+<p>
+Hinweis: Die Insel, auf der Sie einen Außenposten errichten, spiegelt das Thema Ihres Außenpostens wider <a href="#vortexHelp">Tempel</a>.
+</a>
+</a>
+
+<a name="campaignHelp">
+<a name="multiplayerHelp">
+<h2>Kampagnen- und Mehrspieler-Modus</h2>
+<p>
+In NetStorm können mehrere Kampagnen-Missionen gespielt werden, und im Mehrspieler-Modus stehen uneingeschränkte Spielmöglichkeiten zur Verfügung. Sie sollten zunächst unbedingt die "Übungsmissionen" durchspielen, um sich mit den wesentlichen Elementen und der Steuerung des Spiels vertraut zu machen.
+<p>
+<b>Kampagne</b>
+<p>
+In einem Kampagnen-Spiel steht zu Beginn jeder Mission ein bestimmter Wissensstand zur Verfügung. Um die Mission erfolgreich abzuschließen, müssen Sie in der Regel den feindlichen <a href="#priestType">Hohepriester</a> zu Ehren der <a href="themeHelp">Furien</a> auf Ihrem Altar opfern. Nach Beendigung der Opferungszeremonie ist Ihr Feind endgültig besiegt, und Sie können mit der nächsten Mission fortfahren.
+<p>
+<b>Mehrspieler</b>
+<p>
+Im <a href="multiQuickHelp">Mehrspieler</a>-Modus gelten etwas andere Regeln. Ihre Nimbische Bevölkerung beginnt zunächst mit einem einfachen Wissensprofil. Durch jede <a href="#sacrificeOutline">Opferung</a> eines feindlichen Priesters erwerben Sie neues <a href="#technologyHelp">Wissen</a>, mit dem Sie Ihre Kampffähigkeiten verbessern können.
+<p>
+Die Mehrspieler-Spielfelder unterscheiden sich von den Spielfeldern im Kampagnen-Modus. Hier können im Verlauf des Kampfes mehrere kleine Inseln in Besitz genommen werden. Der <a href="#outpostType">Außenposten</a> (den es im Kampagnen-Modus nicht gibt) ist eines der Schlüsselelemente, um ein Mehrspieler-Spiel zu gewinnen.
+<p>
+Auch die <a href="#altarType">Altäre</a> erfüllen andere Funktionen als im Kampagnen-Modus. Weitere wichtige Bestandteile des Mehrspieler-Modus sind die <a href="#challengeIslandType">Zonen</a> und der <a href="#battlemasterHelp">Kampfmeister</a>, über dessen Funktion Sie sich eingehend informieren sollten. Wenn Sie die <a href="#chatViewHelp">Chat</a>-Funktion nutzen wollen, um sich mit anderen Spielern zu unterhalten, sollten Sie sich außerdem den Hilfetext zum <a href="#formatCommandHelp">.format-Befehl</a> durchlesen.
+</a>
+</a>
+
+<a name="multiQuickHelp">
+<h2>Multiplayer-Schnellstart</h2>
+<p>
+Möchten Sie sicherstellen, dass Ihnen ein supererfahrener Kerl nicht in den Hintern tritt? Schauen Sie sich das an <a href="#multiSafeHelp">Multiplayer-Überlebensleitfaden</a>.
+<p>
+Weitere Dinge, die Sie für das Multiplayer-Spielen lernen müssen:
+<p>
+* <a href="#chatViewHelp">Chatten</a> ermöglicht es Ihnen, mit anderen Spielern zu sprechen.
+<br>
+* <a href="#reliabilityHelp">Zuverlässigkeitsbewertungen</a> sagen Sie, ob Ihr Gegner ein Spiel beenden wird.
+<br>
+* <a href="#challengeIslandType">Zonen</a> Damit können Sie Spieler Ihres eigenen Levels finden.
+<br>
+* <a href="#battleIslandType">Herausforderungsringe</a> Lass dich Schlachten beginnen.
+<br>
+* <a href="#battlemasterHelp">Kampfmeisterung</a> ist eine Fähigkeit, die Sie haben möchten.
+<br>
+* <a href="#battleOptionsHelp">Kampfoptionen</a> Lassen Sie die Spielregeln ändern.
+<br>
+* <a href="#playerOptionsHelp">Spielereinstellungen</a> Hier können Sie die Einstellungen für jeden Spieler festlegen.
+<br>
+* <a href="#outpostType">Außenposten</a> werden zur Gebietseroberung eingesetzt.
+<br>
+* <a href="#altarType">Altäre</a> lass dich <a href="#sacrificeOutline">Opfer</a> zu gewinnen <a href="#technologyHelp">Wissen</a>.
+<br>
+* <a href="#rankHelp">Rang</a> ist Leistung im großen Stil.
+<p>
+* Klicken Sie <a href="#playerlistView">hier</a> für einen Schlüssel zu den Informationen in:<br> 
+<a href="#PlayerListView"><!"fortgump.L1"><!"fortgump.L0"><~y><~E><~B>1,43 devo12<~.></a>
+</a>
+
+<a name="rankHelp">
+<h2>Rang</h2>
+<p>
+Was unterscheidet die echten Veteranen von den Anfängern? Rank tut es.
+<p>
+Ein höherer Rang als ein anderer Spieler verschafft Ihnen keine Vorteile im Kampf – es ist lediglich eine Möglichkeit, Ihre Fähigkeiten zu zeigen und zu zeigen, wie viele Priester Sie geopfert haben.
+<p>
+Ein höherer Rang wird erreicht, wenn Sie viele Priester geopfert und jedes einzelne Stück Wissen erhalten haben, das die Furien verleihen können. In diesem Moment haben Sie bei Ihrem nächsten Opfer die Möglichkeit dazu
+<p>
+<c>Steigen Sie auf Rang X auf</c>
+<p>
+Das „X“ ist die Nummer Ihres neuen Rangs. Wenn Sie diese Option wählen, gehen alle Technologien verloren, die Sie beim Aufstieg auf Level 43 erworben haben, und Sie beginnen erneut mit dem Sonnenscheibenwerfer, der Sonnenkanone und einem Generator. Wenn Sie diese Option wählen, erhöht sich auch Ihr Rang um 1.
+<p>
+In früheren Versionen von Netstorm, Ränge verschafften den Spielern einen Vorteil im Kampf, indem sie ihren Einheiten mehr Gesundheit und eine stärkere Angriffskraft verliehen, aber das wurde als unfair angesehen. Dieses System stärkerer Einheiten wird jetzt im Handicap-System verwendet, dessen Vorteile von den Spielern bestimmt werden <a href="playerOptionsHelp">Spielereinstellungen</a>
+die <a href="#battlemasterHelp">Kampfmeister</a> einstellen kann.
+<p>
+<a href="multiQuickHelp">Zurück zum Multiplayer-Schnellstart</a>
+</a>
+
+
+<a name="multiSafeHelp">
+<h2>Multiplayer-Überlebensleitfaden</h2>
+<p>
+Sie müssen wissen, dass Spieler mit einem höheren Level als Ihrem schon länger spielen und mehr Schlachten gewonnen haben. Seien Sie vorsichtig, wenn sie einem Spiel beitreten, das Sie spielen.
+<p>
+Sogar Spieler mit niedrigem Level könnten Veteranen sein. Check out their Rank by looking next to their name. Ein Spieler mit einem höheren Rang verursacht mehr Schaden, je höher sein Rang ist, und erleidet weniger Schaden durch Spieler mit einem niedrigeren Rang.
+<p>
+Sie können auch prüfen, wie viele Spiele der Spieler gespielt hat. Um herauszufinden,
+<c>Rechtsklick</c> auf der Insel des Spielers und wähle <c>Spielerinformationen anzeigen</c>
+um Details über sie zu erfahren. Dies ist wahrscheinlich der beste Weg, um zu sagen, wie gut ein Spieler ist, denn die besten Spieler sind diejenigen, die am längsten spielen.
+<p>
+Wenn sie viel mehr Spiele gespielt haben als Sie, sind sie wahrscheinlich viel erfahrener als Sie. Wenn Sie nicht auf einem sind <a href="battleIslandType">Herausforderungsring</a> dann brauchen Sie sich keine Sorgen zu machen.
+<p>
+Wenn sie sich im selben Ring befinden wie Sie, haben Sie zwei Möglichkeiten, wenn Sie nicht mit ihnen spielen möchten. Zunächst können Sie den Challenge Ring einfach vorbeilassen
+<c>Linksklick</c> außerhalb des Rings. Zweitens, wenn Sie der sind 
+<a href="#battlemasterHelp">Kampfmeister</a> Sie können im linken Fenster mit der rechten Maustaste auf den Namen des Spielers klicken und ihn anstoßen. Es ist jedoch üblich, einen Spieler höflich zu bitten, das Spiel zu verlassen, bevor Sie diese Option nutzen.
+<p>
+Es ist auch ratsam, die eines Spielers zu überprüfen <a href="reliabilityHelp">Zuverlässigkeitsbewertung</a> vor dem Spielen.
+<p>
+<a href="multiQuickHelp">Zurück zum Multiplayer-Schnellstart</a>
+</a>
+
+<a name="reliabilityHelp">
+<h2>Zuverlässigkeitswert</h2>
+<p>
+Jedem Spieler wird ein Zuverlässigkeitswert zugeordnet, der Auskunft über die regulär abgeschlossenen Spiele gibt.
+<p>
+Auf den ersten Blick mag ein solcher Wert uninteressant erscheinen - aber bedenkt man, wie frustrierend es sein kann, wenn Ihr Gegner kurz vor Schluß den Kampf einfach verläßt, so daß Sie ihn nicht mehr schlagen können, erscheint diese statistische Information doch recht sinnvoll.
+<p>
+Aus eben diesem Grund gibt es in NetStorm diesen Zuverlässigkeitswert. Immer, wenn ein Spieler einen laufenden Kampf vorzeitig verläßt und nicht mehr zurückkehrt, wird dessen Zuverlässigkeitswert herabgesetzt. Bedenken Sie hierbei aber bitte auch, daß der Spieler den Kampf nicht zwangsläufig absichtlich abgebrochen haben muß. Es könnte natürlich auch sein, daß seine Verbindung zum Server schlicht und einfach unterbrochen wurde. Ein niedriger Zuverlässigkeitswert läßt also nicht unbedingt auf einen schlechten Verlierer, sondern im Zweifelsfall einfach auf eine instabile Internet-Anbindung schließen.
+<p>
+Sie können den Zuverlässigkeitswert eines Spielers einsehen, indem Sie die Insel des Spielers in der Kampfarena mit der <c>rechten Maustaste</c> anklicken. Der maximale Zuverlässigkeitswert beträgt 100%. Ein Zuverlässigkeitswert von 0% bedeutet, daß derjenige Spieler kein einziges Spiel zu Ende gebracht hat!
+<p>
+Sollte Ihr eigener Zuverlässigkeitswert unbeabsichtigt aber stetig sinken, sollten Sie in Erwägung ziehen, den Internet Service Provider zu wechseln.
+<p>
+<a href="multiQuickHelp">Zurück zum Mehrspieler-QuickStart</a>
+</a>
+
+<a name="battlemasterHelp">
+<h2>Kampfmeister</h2>
+<p>
+Der Battle Master kann das steuern <a href="battleOptionsHelp">Regeln</a> und <a href="playerOptionsHelp">Spielereinstellungen</a> eines Kampfes und wirf widerspenstige Spieler aus dem Feld <a href="battleIslandType">Herausforderungsring</a>
+bevor ein Kampf beginnt.
+<p>
+Die Regeln eines Kampfes werden unten im linken Fenster angezeigt und die Spielereinstellungen werden im oberen linken Fenster angezeigt. Klicken Sie auf eine Regel oder Einstellung, um sie zu ändern. Wenn eine Regel oder Einstellung geändert wird, wird die Kontrolle für Sie und alle anderen Spieler im Kampf aufgehoben. Dies ist eine Sicherheitsmaßnahme, um zu verhindern, dass Regel- und Einstellungsänderungen unentdeckt an Spieler weitergegeben werden. 
+<p>
+Als Battle Master haben Sie die Verantwortung, ein gutes Spiel für alle beteiligten Spieler zu schaffen. Wenn ein Spieler nicht zu Ihrem Spiel passt (vielleicht ist sein Level zu hoch), können Sie ihn aus dem Ring werfen. Einfach <c>Rechtsklick</c> Klicken Sie im Fenster auf seinen Namen und wählen Sie aus <c>Ja</c>. Wir bitten Sie jedoch, nett zu den Mitspielern zu sein und sie vor dem Kicken zum Gehen aufzufordern.
+<p>
+Wir bitten Sie dringend, die Wünsche anderer Spieler in Ihrem Ring bezüglich Regeländerungen zu berücksichtigen. Niemand wartet gerne lange auf den Beginn eines Kampfes, und solchen Bitten Beachtung zu schenken, kann alle glücklicher machen.
+<p>
+Es gibt noch eine weitere äußerst wichtige Rolle für Sie als Battle Master. Ihr Computer wird ausgewählt, um Informationen zwischen den anderen Spielern im Spiel weiterzuleiten. Wenn Sie eine langsame oder schlechte Verbindung haben, ist es eine gute Etikette, anderen zu erlauben, stattdessen ein Battle Master zu werden.
+<p>
+Ein weiterer Gesichtspunkt ist Ihre Verbindungsgeschwindigkeit. Wenn Sie ein Spiel mit fünf oder mehr Spielern veranstalten, fragen Sie vielleicht im Ring nach, wer die schnellste Verbindung hat. Ein schneller Battle Master macht das Spiel für alle zuverlässiger.
+<p>
+<a href="playerOptionsHelp">Überprüfen Sie die Player-Einstellungen</a>
+<br>
+<a href="battleOptionsHelp">Überprüfen Sie die Kampfoptionen</a>
+<p>
+<a href="multiQuickHelp">Zurück zum Multiplayer-Schnellstart</a>
+</a>
+
+
+
+<a name="battleIslandType">
+<h2>Herausforderungsringe</h2>
+<p>
+<c>Linksklick</c> auf einem Herausforderungsring, um diesem Ring beizutreten.
+<p>
+Wenn Sie der erste Spieler im Challenge Ring sind, werden Sie der <a href="#battlemasterHelp">Kampfmeister</a>, solange die Option „Serverdiagnose bestehen“ unter „Optionen“ und dann „Spiel“ ausgewählt ist. Pass Server Diagnostic ermöglicht Ihnen den Dienst. Wenn Sie sich jedoch hinter einer Firewall befinden oder eine langsame Verbindung haben, können Sie diese Option deaktivieren und es Ihnen nicht erlauben, ein Server zu werden <a href="#battlemasterHelp">Kampfmeister</a>. Wenn Sie nicht der erste Spieler im Ring sind, werden Sie einfach Mitglied dieses Kampfes.
+<p>  
+Wenn Sie sich hinter einer Firewall befinden, aber dennoch bedienen möchten NetStorm Spiele müssen Sie Ports öffnen/weiterleiten <c>6799</c> und <c>6800</c>. Weitere Hilfe zu diesem Thema finden Sie unter <a href="http://www.netstormhq.com">Netstorm:HQ</a>.  
+<p>
+<i>Ihr Standort auf dem Herausforderungsring ist Ihr Standort im Kampf!</i>
+<p>
+Wenn Sie dem Kampf beitreten, erscheint Ihr Name im linken Fenster mit einem farbigen Kästchen daneben und anderen <a href="playerOptionsHelp">Spielereinstellungen</a>. Ihr Name wird zunächst grau angezeigt, bis Sie eine Verbindung herstellen <a href="#battlemasterHelp">Kampfmeister</a>. Wenn Ihr Name grau bleibt, können Sie aus irgendeinem Grund keine Verbindung zum Battle Master herstellen. Sobald die graue Farbe verschwindet, ändert sich die Farbe der Box und Ihr Name ist die Farbe, die Sie im Kampf haben. Um anzuzeigen, dass Sie startbereit sind, klicken Sie auf das farbige Kästchen neben Ihrem Namen.
+<p>
+Sobald Sie auf das Kästchen geklickt haben, erscheint zunächst ein schwarzer Kreis im Kästchen:   <!"fortgump.L6">
+<p>
+Der Kreis sollte aufleuchten, wenn Ihr Name nicht grau ist. Wenn es aufleuchtet, bedeutet dies, dass Ihr Computer bestätigt hat, dass er eine Verbindung zum Battle Master herstellen kann:   <!"fortgump.L7">
+<p>
+Wenn der schwarze Kreis nie aufleuchtet und Ihr Name grau bleibt, können Sie diese Verbindung aus irgendeinem Grund nicht herstellen. Sie werden diesen Kampf verlassen und sich einem anderen anschließen wollen. In seltenen Fällen kann die Verbindung hergestellt werden, wenn Sie den Challenge Ring verlassen und wieder beitreten.
+<p>
+Du musst nicht an einem Kampf teilnehmen, wenn du nicht willst. Sie können einen Kampfring jederzeit verlassen. Die <a href="#battlemasterHelp">Kampfmeister</a>
+hat die Macht zu „treten“, es gehört jedoch zur Höflichkeit, einen Spieler höflich zu bitten, zu gehen, bevor man diese Option nutzt.
+<p>
+Wenn auf einem Ring gelber Text steht, bedeutet das, dass im Kampf eine Version verwendet wird, die sich so stark von Ihrer unterscheidet, dass Sie möglicherweise nicht zusammen spielen.
+<p>
+Hinweis: Die <a href="#battlemasterHelp">Kampfmeister</a> Sie können eine Beschreibung hinzufügen, indem Sie mit der rechten Maustaste auf die Mitte des Rings klicken und etwas in das Feld eingeben.
+<p>
+<a href="multiQuickHelp">Zurück zum Multiplayer-Schnellstart</a>
+
+</a>
+</a>
+
+
+<a name="zoneHelp">
+<a name="challengeIslandType">
+<h2>Zonen</h2>
+<p>
+NetStorm besitzt mehrere Spielzonen. Wenn Sie die Pyrosphäre zum ersten Mal betreten, gelangen Sie automatisch in eine Zone, die Ihrer Spielstufe entspricht. Sollte sich dort kein weiterer Spieler befinden, gelangen Sie in eine der nächsten Zonen, in der sich auch andere Spieler aufhalten.
+<p>
+In jeder Zone finden Sie <a href="#battleIslandType">Gefechtsringe</a> und weitere Zonen vor.
+<br>
+<!"battleIsland.*">
+"Gefechtsring"
+<br>
+<!"challengeIsland.*"> "Zone"
+<p>
+Wenn Sie eine andere Zone besuchen wollen, sollten Sie zunächst auf die Meldungen achten, die unterhalb der Zone angezeigt werden. Ist hier "Leer" angegeben, gibt es in dieser Zone keine anderen Spieler. Um eine andere Zone zu betreten, klicken Sie sie einfach mit der <c>linken Maustaste</c> an.
+<p>
+Innerhalb einer Zone können Sie im linken Fenster einen Spielernamen anklicken und so auf diesen Spieler zoomen. Klicken Sie mit der <c>linken Maustaste</c> in die Nähe des Spielers, und Ihre Insel bewegt sich auf den gerade ausgewählten neuen Standort zu.
+<p>
+<a href="multiQuickHelp">Zurück zum Mehrspieler-QuickStart</a>
+</a>
+</a>
+
+
+<a name="playerListView">
+<a name="playerListViewHelp">
+<h2>Fenster „Spielerliste“.</h2>
+<p>
+Wenn Sie frei in der Pyrosphäre schweben, sehen Sie die Namen aller Spieler, die sich in Ihrer Pyrosphäre befinden <a href="challengeIslandType">Zone</a>. Sie können auf den Namen eines Spielers klicken, um zu sehen, wo sich dieser Spieler befindet.
+<p>
+Bei jedem Spieler-Handle werden möglicherweise einige oder alle der folgenden Informationen angezeigt, die möglicherweise so aussehen:
+<!"fortgump.L1"><!"fortgump.L0"><~y><~E><~B>1,43 devo12<~.>
+<p>
+<!"fortgump.L1"> zeigt an, dass der Spieler als nicht in der Lage markiert ist 
+<a href="battleMasterHelp">Kampfmeister</a> d.h. der Server in einem Mehrspielerspiel. Kurz gesagt: Kämpfe werden umso härter, je weniger Spieler durch eine Firewall geschützt sind. Wenn Sie selbst über eine Firewall verfügen, suchen Sie nach Schlachten, bei denen sich die meisten Ihrer Gegner nicht befinden, z. B. auf dem Server in einem Mehrspielerspiel.
+<p>
+Wenn Sie das sehen <!"fortgump.L1"> Symbol neben Ihrem Namen, aber glauben Sie nicht, dass Sie tatsächlich durch eine Firewall geschützt sind. Sie können das Symbol entfernen, indem Sie die Esc-Taste drücken, auf „Optionen“ klicken, auf „Spiel“ klicken und die Option „Serverdiagnose bestehen“ auswählen. Das bedeutet, dass Sie zu Beginn eines Spiels ein Battle Master sein und die Rolle eines Battle Masters übernehmen können
+<a href="battleMasterHelp">Kampfmeister</a> mitten im Spiel, wenn der aktuelle Battle Master die Verbindung trennt.
+<p>
+Wenn Sie das nicht sehen <!"fortgump.L1"> Symbol neben Ihrem Namen, aber Sie wissen, dass Sie nicht in der Lage sind, gute Dienste zu leisten, dann können Sie sich selbst als Firewall markieren, indem Sie die im vorherigen Absatz erwähnte Option deaktivieren. Das bedeutet, dass Sie in einem Spiel nie zum Battle Master werden.
+<p>
+<!"fortgump.L0"> zeigt an, dass der Spieler das nicht hat NetStorm CD, die sich derzeit in seinem CD-ROM-Laufwerk befindet. Hinweis: Auf den meisten Servern wird dieses Symbol nicht angezeigt.
+<p>
+Die Zahlen vor dem Namen, Beispiel <c>1.43</c> sind die <a href="rankHelp">Rang</a> und Niveau. Also deshalb
+<c>1.43</c> wäre Rang 1, Stufe 43. Je höher die Stufe, desto mehr <a href="unitHelp">Einheiten</a> der Spieler hat. Je höher der Rang, desto länger spielt der Spieler.
+<p>
+<~y><~E><~B>devo12<~.> ist ein Beispiel für den Handle-Namen eines Spielers
+<p>
+Während in einem <a href="battleIslandType">Herausforderungsring</a> Möglicherweise bemerken Sie Symbole wie
+~[IfortGump.L9] ~[IfortGump.L11] <!"icon.B0">. Sie können diese Symbole im überprüfen
+<a href="playerOptionsHelp">Spielereinstellungen</a> Abschnitt.
+<p>
+Siehe die <a href="multiQuickHelp">Multiplayer-Schnellstart</a> für zusätzliche Informationen.
+</a>
+</a>
+
+<a name="battleStatusView">
+<a name="battleStatusViewHelp">
+<h2>Gefechtsstatusfenster</h2>
+<p>
+In der oberen Hälfte dieses Fensters werden alle Spieler in Ihrem Gefecht und dem aktuellen angezeigt <a href="#playeroptionshelp">Spielereinstellungen</a>.
+<p>
+Die untere Hälfte zeigt den Strom <a href="#battleoptionshelp">Kampfoptionen</a>.
+<p>
+Jeder Spieler muss vor dem Spiel auf das Kästchen neben seinem Namen klicken <a href="battlemasterhelp">Kampfmeister</a>
+kann den Kampf beginnen.
+<p>
+Wenn jemand beitritt und sein Name grau bleibt, bedeutet das, dass er keine Verbindung herstellen kann. Wenn die grau benannte Person auf ihren Pip klickt, bleibt sie dunkel, was bedeutet, dass sie keine Verbindung mit der Person herstellen kann <a href="battlemasterhelp">Kampfmeister</a> 
+und kann an diesem Spiel nicht teilnehmen. Manchmal verlässt man das <a href="#battleIslandType">Herausforderungsring</a> Durch erneutes Beitreten kann die Verbindung hergestellt werden.
+<br>
+<!"fortgump.L6"> Dark Pip (keine Verbindung möglich)<br>
+<!"fortgump.L7"> Light Pip (verbunden)
+<p>
+Klicken Sie <a href="#playerlistView">hier</a> für einen Schlüssel zu den Informationen in:<br>
+<a href="#playerlistView"><!"fortgump.L1"><!"fortgump.L0"><~y>devo12<~.></a>
+<p>
+<a href="multiQuickHelp">Zurück zum Multiplayer-Schnellstart</a>
+</a>
+</a>
+<a name="playerOptionsHelp">
+<h2>Spielereinstellungen</h2>
+<p>
+Player-Einstellungen sind Einstellungen <a href="battlemasterhelp">Kampfmeister</a> Sets für jeden Spieler.
+<p>
+<c>Beobachter</c> - bestimmt, ob die angegebene Person kämpft oder den Kampf beobachtet. A ~[IfortGump.L9] 
+stellt dar, dass die Person spielt, während a ~[IfortGump.L10] stellt dar, dass die Person beobachtet. Ein Beobachter wird im Spiel keine Insel, keinen Priester oder keine Sturmkraft haben. Der Battle Master kann diese Einstellung anpassen, indem er auf das Symbol klickt.
+<p>
+<c>Voreingestellte Teams</c> – Um ein voreingestelltes Team zu erstellen, kann der Kampfmeister auf die farbigen Schilde klicken, bis die Spieler desselben Teams passende Schilde haben. Wenn Sie mit der rechten Maustaste auf ein farbiges Schild klicken, wird diese Einstellung zurückgesetzt.
+<br>
+Die Schilde sind: ~[IfortGump.L11]~[IfortGump.L12]~[IfortGump.L13]~[IfortGump.L14]~[IfortGump.L15]~[IfortGump.L16]~[IfortGump.L17]~[IfortGump.L18]
+<p>
+<c>Behinderung</c> - Die Handicap-Option ermöglicht es dem Battle Master, die Einheiten eines bestimmten Spielers zu stärken. Wenn Sie mit der linken oder rechten Maustaste auf das Symbol klicken, ändert sich dieses. 
+<br>
+Die Symbole von eins bis zehn sind: <!"icon.B0"> <!"icon.B1"> <!"icon.B2"> <!"icon.B3"> <!"icon.B4"> <!"icon.B5"> <!"icon.B6"> <!"icon.B7"> <!"icon.B8"> <!"icon.B9">
+<br>
+Sobald der Rang hoch ist, wird es zwei Symbole haben und es funktioniert wie ein Zahlensystem. Je höher das Symbol, desto stärker sind die Spielereinheiten. Sie können das Handicap jederzeit im Kampf überprüfen, indem Sie drücken <c>F9</c> um die Spielerliste aufzurufen. Weitere Informationen hierzu finden Sie hier <a href="http://www.netstormhq.com">Netstorm:HQ</a>.
+<p>
+<a href="battleOptionsHelp">Überprüfen Sie die Kampfoptionen</a>
+<br>
+<a href="multiQuickHelp">Zurück zum Multiplayer-Schnellstart</a>
+</a>
+<a name="battleOptionsHelp">
+<h2>Kampfoptionen</h2>
+<p>
+Kampfoptionen ändern die Ausgangsbedingungen eines Kampfes.
+<p>
+
+<c>Spieloptionen></c> Wenn Sie auf diesen Text klicken, wird ein Dropdown-Menü angezeigt, das alle Kampfoptionen auflistet, die im Dropdown-Format geändert werden können.<p>
+
+<c>(Sortieren nach)</c> Sie können auf das Menü „Sortieren nach“ klicken, um einfach zwischen der Anzeige der Kampfoptionen zu wechseln.<br> 
+<p><c>Die Optionen „Alle anzeigen“.</c> hat das gleiche Aussehen wie die ältere Version von NS. Wenn Sie jedoch auf den weißen Text klicken, wird ein Dropdown-Feld angezeigt, in dem Sie den Wert der Option einfach ändern können. Wenn Sie auf den hellbraunen Text klicken, werden die Optionen wie in der vorherigen Version von um eins umgeschaltet Netstorm.<br>
+<p><c>Nur geänderte Optionen anzeigen</c>Diese Option zeigt nur die Kampfoptionen an, die gegenüber der ursprünglichen Standardeinstellung geändert wurden. Mit dieser Option können Sie die Option „Kampfmeister“ hinzufügen, ähnlich wie Sie ausgeschlossene Einheiten hinzufügen würden. Durch Klicken auf den weißen oder braunen Text wird die Kampfoption auf die Standardeinstellung zurückgesetzt und aus dem aktuellen Blickwinkel entfernt. <p>
+<p>
+
+<c>Spieltyp</c> - Netstorm Da sich ein Spiel im Laufe der Jahre in viele Zweige weiterentwickelt hat und sich mit jeder Einführung eines neuen Patches die Spieldynamik tendenziell ändert. Vor diesem Hintergrund wurde das Konzept der Game Types geboren. Im Allgemeinen können Sie mit Game Types ganz einfach zwischen verschiedenen Generationen von Kampfstilen wählen, die im Laufe der Jahre entwickelt wurden. Diese Option organisiert auch das Kampfmenü so, dass es leichter zu lesen und zu konfigurieren ist, und konfiguriert einige der Kampfoptionen automatisch, wodurch das Einrichten eines Spiels schneller und einfacher wird. Zum Beispiel <br>
+<p>
+<c>Netstorm Standard</c> wird als der aktuellste Spielstil eingestuft. Diese Auswahl verfügt über das neu implementierte Geysir-Verteilungssystem und umfasst Kampfoptionen, die traditionell mit Modern in Verbindung gebracht werden Netstorm Spielablauf.<br> 
+<p>
+<c> Netstorm Klassisch</c> ist eine Hochkultur zwischen Netstorm 10,64 und Netstorm 10.37 und nutzt das zufällige Karten-Geysir-Verteilungssystem, das häufig in älteren Versionen des Spiels zu finden ist.<br>
+<p>
+<c> Netstorm Flexibel</c> schaltet 95 % der konfigurierbaren Kampfoptionen frei und ist dem Layout von sehr ähnlich  Netstorm 10.70<br>
+<p>
+<c> Netstorm Geysirlos</c> ist ein radikal neues Konzept, das auf der Idee basiert, dass die Furien dem Spieler während des Spiels kleine Geldbeträge gewähren, anstatt dass sich der Spieler um das Sammeln kümmern muss. Dieser Spielstil ist sehr neu und kann ziemlich viel Spaß machen.<br>
+<p>
+<c> Spieler anpassbar</c> ermöglicht es dem Spieler, seinen eigenen Spielstil zu erstellen und nahezu jeden Aspekt des Spiels zu bearbeiten. Wer weiß, vielleicht kreieren Sie einen Spielstil, den jeder gerne spielen wird.
+<p>
+
+<c>Bridge-Slots</c> – bestimmt, wie viele Brücken während des Spiels in Ihrem Produktionsfenster erscheinen.
+<p>
+<c>Einheitspreis</c> – bestimmt, wie schnell Einheiten in Ihrem Produktionsfenster aktualisiert werden. Wenn Sie beispielsweise eine Einheit im Spiel platzieren, bleibt deren Bild im Produktionsfenster für eine Weile abgeblendet. Erhöhen Sie die Einheitsrate und es leuchtet schneller auf.
+<p>
+<c>Generatorbereich</c> – beschreibt, wie weit ein Generator seine Energie streut. Eine größere Reichweite bedeutet, dass es einfacher ist, hochstufige Einheiten einzusetzen (aber es gibt weniger Strategie im Spiel).
+<p>
+<c>Belohnung töten</c> - Wenn Sie eine feindliche Einheit zerstören, erhalten Sie normalerweise ein Viertel des Sturmkraftwerts dieser Einheit. Mit dieser Option können Sie den Belohnungswert ändern.
+<p>
+<c>Zerbrechliche Allianzen</c> - Dürfen Spieler Allianzen brechen, nachdem sie sie geschlossen haben? Normalerweise kann man Allianzen nicht brechen. Wenn Sie mehr Freiheit wünschen, können Sie dies ändern <c>Ja</c>.
+<p>
+<c>Senden zulassen</c> - Dürfen Spieler Storm Power an andere Spieler senden? Normalerweise können Sie Storm Power an andere Spieler senden. Wenn Sie dies nicht zulassen möchten, können Sie dies auf ändern <c>Nein</c>.
+<p>
+<c>Geld pro Geysir</c> - Wie viel Sturmkraft wird jeder Geysir produzieren?
+<p>
+<c>Startgeld</c> – bestimmt, mit wie viel Sturmkraft Sie beginnen. Dies ist normalerweise auf eingestellt <c>6500</c>Wenn Sie jedoch das Gefühl haben, dass Sie zu Beginn des Spiels mehr oder weniger benötigen, können Sie diese Option ändern.
+<p>
+<c>Geysirmenge</c> – bestimmt, wie viele Geysire im Spiel sind. Sie können dies ändern, um mehr oder weniger Geysire im Spiel zu haben.
+<p>
+<c>Zauber</c> - Möchtest du Zauber im Spiel haben? Normalerweise sind Zaubersprüche im Spiel. Wenn Sie Zauber nicht zulassen möchten, können Sie dies auf ändern <c>Nein</c>. Diese Option hat keinen Einfluss auf den Priester.
+<p>
+<c>Kartenmodus</c> – bestimmt, welche Art von Karte Sie wünschen. Dies ist normalerweise auf die traditionelle Multiplayer-Karte eingestellt
+<c>Archipel</c>, aber Sie können dies in a ändern <c>Einzelne Insel</c>.
+<p>
+<c>Kartengröße</c> - Wenn Sie diese Option ändern, wird die Karte größer oder kleiner.
+<p>
+<c>Kartendichte</c> – bestimmt die Größe und Anzahl der Inseln im Spiel. Höhere Dichten erhöhen die Wahrscheinlichkeit, dass mehr und größere Inseln auftauchen, während geringere Dichten diese Wahrscheinlichkeit verringern.
+<p>
+<c>Inseldynamik</c> – Wenn diese Option aktiv ist, werden auf der gesamten Karte zufällige Objekte wie Bäume, Ruinen und Denkmäler erstellt. 
+<p>
+<c>Platzierung der Geysire</c> – Diese Option schaltet zwischen dem Fehlen eines Geysirs beim Start oder dem Respawnen während des Spiels um, der alten Netstorm Geysir-Modus, in dem Geysire überall auf der Karte erscheinen können, und der neue Geysir-Modus, der Geysire gleichmäßig über die Karte verteilt.
+<p>
+<c>Geysire erscheinen wieder</c> - Diese Option legt fest, wie oft der Geysir wieder erscheinen kann. <p>
+<p>
+<c>Ressourceninjektionen</c> – Diese Option ermöglicht es den Furien, dir in diskreten Zeitabständen Sturmkraft zu senden. <p>
+<p>
+<c>Injektionswert</c> – Diese Option legt fest, wie viel Sturmkraft dir die Furien pro Injektion schicken. <p>
+<p>
+
+
+<c>Ausgeschlossene Einheiten</c> - Wenn Sie nicht zulassen möchten, dass eine bestimmte Einheit oder ein bestimmtes Gebäude während Ihres Kampfes gebaut wird, können Sie diese hier ausschließen. Auch das Ausschließen von Zaubersprüchen führt nicht dazu, dass ein bestimmter Zauberspruch auf der Karte erscheint.
+<p>
+<a href="playerOptionsHelp">Überprüfen Sie die Player-Einstellungen</a>
+<br>
+<a href="multiQuickHelp">Zurück zum Multiplayer-Schnellstart</a>
+
+

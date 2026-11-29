@@ -1,0 +1,61 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=9
+moregeysers=1
+
+mystartmoney=10000
+mytech="sunFence;windBattery;sunArcher"
+myallylist=""
+
+title="Barricade solaire"
+
+ai2name="Duke Offense"
+ai2tech="windBattery;rainBattery;thunderBattery;windArcher;sunArcher;sunCannon;thunderCannon;rainCannon;thunderBlocker"
+ai2startmoney=10000
+ai2GeysersAttachments=2
+ai2Collectors=5
+ai2TimeBetweenMoves=4
+
+[Options]
+
+[A.]
+<h2>Barricades solaires</h2>
+<i>~y"Avant de lancer une bonne offensive, assurez-vous d'avoir une bonne défense"<br>
+Nimbien en sécurité</i>
+<p>~wVous l'avez eu ! vous avez fait le tour de vos ponts autour d'un prêtre imbolisé, et ces ponts ne peuvent pas être détruits, cependant, vous avez maintenant un problème, dans la précipitation, vous n'avez pas très bien organisé toutes vos armes.. vous n'avez presque rien du tout, si seulement vous pouviez défendre le pont assez longtemps pour qu'un golem récupère le prêtre.......
+<p>~B~E~rObjectif :~.~B~w  Sacrifiez le prêtre ennemi
+
+$Button=Technologie disponible,ShowTechnology,55
+$Button=Faisons ça !,DoNothing,0
+</?>
+
+[ai2priestcaptured]
+<h2>Je l'ai eu !</h2>
+Parfois, un large choix de technologies n’est pas à la hauteur d’une utilisation intelligente d’unités plus simples.
+<p>Pas besoin de détruire l'île de Duke Offense (sauf si vous ressentez le besoin de vous affirmer) sacrifiez à volonté !
+
+[ai2templedead]
+<h2>!Temple en bas !</h2>
+<p>~wLe monde de Nimbus tremble à vos pieds, la façon dont vous avez détruit le temple avec une technologie très limitée vous inscrira dans les légendes !
+
+[succeeded][badteamdead]
+<h2>Succès</h2>
+<p>~wVous avez réalisé ce qui semble impossible, vous avez acquis une compétence très utile dans le processus !
+<$Config,Done{mission.fileName}=1>
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[Failed]
+<h2>Échec</h2>
+<p>Je suppose que l'ennemi était trop fort....
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[END]

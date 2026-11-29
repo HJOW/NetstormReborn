@@ -1,0 +1,22 @@
+﻿title = "Priesterausbildung"
+
+[Overview]
+<background="nsstart">
+<h2>Priesterausbildung</h2>
+<p>Da Sie zweifellos irgendwann das Multiplayer-Spiel spielen möchten, sollten Sie vorbereitet sein. Es gibt viele erfahrene Spieler, die schon eine Weile spielen. Diese Tutorials sollen Ihnen dabei helfen, zu üben, was Sie erwartet.
+
+<p>Wenn Sie eine visuellere Darstellung Ihrer Auswahl wünschen, wählen Sie bitte die Schaltfläche „Menü“.
+
+<p>~B~E~b-Blauschimmelkäse
+
+$Checked=Menü,MissionBegin,bc1menu76,{Donebc1menu76},1
+$Checked=Überbrückung,MissionBegin,bc2bridging76,{Donebc2bridging76},2
+$Checked=Säureriegel,MissionBegin,bc3acid_bar76,{Donebc3acid_bar76},3
+$Checked=X-Bögen,MissionBegin,bc4bow_rush76,{Donebc4bow_rush76},4
+$Checked=Todesbrücke,MissionBegin,bc5walkers76,{Donebc5walkers76},5
+$Checked=Mann der Kriege,MissionBegin,bc6mows76,{Donebc6mows76},6
+$Checked=Sonnenbarrikade,MissionBegin,bc7sun_bars76,{Donebc7sun_bars76},7
+$Checked=Wutkrieg,MissionBegin,bc8fury76,{Donebc8fury76},{Donebc7sun_bars76}{Donebc6mows76}{Donebc5walkers76}{Donebc4bow_rush76}{Donebc3acid_bar76}{Donebc2bridging76}
+$Checked=Geheimnis,MissionBegin,bc9ssun_bars76,{Donebc9ssun_bars76},{Donebc9ssun_bars76}
+
+$Button=Zurück,Tell,UCampaign

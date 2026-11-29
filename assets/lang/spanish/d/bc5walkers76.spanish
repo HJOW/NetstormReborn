@@ -1,0 +1,57 @@
+﻿[Header]
+missiontype="tutorial"
+
+denysalvage=1
+missionnumber=5
+moregeysers=0
+
+mystartmoney=0
+mytech=""
+myallylist=""
+
+title="Puente de la Muerte"
+
+ai2name="Lord NoChance"
+ai2tech=""
+ai2startmoney=0
+
+[Options]
+
+[A.]
+<h2>Puente de la Muerte</h2>
+<i>~y"Los que normalmente eliges en último lugar pueden sorprenderte"<br>
+-Simpatizante de Bulf</i>
+<p>~wDespués de una pelea entre tú y un señor malvado, ambos se encuentran en una situación muy precaria, sin embargo, tienes la ventaja, ya que su sacerdote queda inmovilizado... desde el interior de la esfera amarilla, escuchas reír al señor malvado:
+<p>
+~o~B~E"¡Jaja, nunca conseguirás que ninguno de tus caminantes pase la defensa de mi puente!"
+<p>
+~.~B~w¿puedes?
+<p>~B~E~rObjetivo:~.~B~w  Haz que los recolectores crucen el puente para recoger al sacerdote, esto es simplemente para que tengas una idea de lo que cada caminante es capaz de hacer.
+<p>~B~E~oPista:~.~B~w  Puedes enviarlos todos a la vez por ~jselección de turnos ~wellos, pero no puedes ordenarles que recojan al sacerdote así. Si los envía uno a la vez, queda más claro las fortalezas y debilidades de los coleccionistas.
+<p>     <!"sunwalker.*">          <!"bulf.*">        <!"windwalker.*">                     <!"rainwalker.*">
+<p>"Golem"<!"mana.11">     "Bulf"<!"mana.10">      "Patinador de vela"<!"mana.8">      "Cangrejo de cristal"<!"mana.9">
+$Button=Tecnología disponible,ShowTechnology,55
+$Button=¡Hagamos esto!,DoNothing,0
+</?>
+
+[succeeded][ai2priestcaptured]
+<h2>~oNOOOOOOOOOOO!!!!</h2>
+<p>~wEl malvado señor grita cuando logras caminar hacia él y capturar a su sacerdote, ¡nada es imposible!
+<$Config,Done{mission.fileName}=1>
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+$Button=Siguiente,MissionBegin,BC6Mows76
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[Failed]
+<h2>Ehhh</h2>
+<p>¡¿Cómo?!
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[END]

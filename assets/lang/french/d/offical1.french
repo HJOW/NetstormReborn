@@ -1,0 +1,17 @@
+﻿title = "Premières missions"
+
+[Overview]
+<background="nsstart">
+<h2>Premières missions</h2>
+<i>"Celui qui désire la paix doit se préparer à la guerre." --Anonyme</i>
+<p>
+Vous avez été choisi pour mener le peuple de Nimbus à la victoire contre ses oppresseurs. Êtes-vous prêt à vous battre avec chaque once de votre force et de votre volonté ?
+
+$Checked=1 Combler le fossé,MissionBegin,Tutorial1,{DoneTutorial1},1
+$Checked=2 Atelier secret,MissionBegin,Tutorial2,{DoneTutorial2},{DoneTutorial1}
+$Checked=3 Capturez le prêtre,MissionBegin,Tutorial3,{DoneTutorial3},{DoneTutorial2}
+$Checked=4Combat tactique,MissionBegin,Tutorial4,{DoneTutorial4},{DoneTutorial3}
+$Checked=5 Défense subtile,MissionBegin,Tutorial5,{DoneTutorial5},{DoneTutorial4}
+$Checked=6Puissance brute,MissionBegin,Tutorial6,{DoneTutorial6},{DoneTutorial5}
+
+$Button=Retour,Tell,UCampaign

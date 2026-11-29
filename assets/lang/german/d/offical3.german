@@ -1,0 +1,20 @@
+﻿title = "Kampf um die Freiheit"
+
+[Overview]
+<background="nsstart">
+<h2>{offical3.title}</h2>
+<p>
+Die guten Leute von Nimbus werden von den Dunklen Herrschern des Windes, des Regens und des Donners versklavt. Eine Insel nach der anderen wurde erobert, Anführer abgeschlachtet und die Bürger dem Willen der bösen Kriegsmaschine gehorcht.
+<p>
+Als alleiniger Hüter der Gerechtigkeit in Nimbus müssen Sie die Dunklen Lords besiegen und die Menschen in Nimbus aus der Sklaverei befreien.
+<p>
+Ihr Ziel ist es, Verbündete zu sammeln, um den aufstrebenden Mächten der Dunkelheit entgegenzutreten.
+
+$Checked=1 Der Krieg beginnt!,MissionBegin,TheWarBegins,{DoneTheWarBegins},1
+$Checked=2 Meister der Whirligigs,MissionBegin,MasterOfWhirligigs,{DoneMasterOfWhirligigs},{DoneTheWarBegins}
+$Checked=3 Rette die Insel!,MissionBegin,SaveTheIsland,{DoneSaveTheIsland},{DoneMasterOfWhirligigs}
+$Checked=4 Zerbrechliches Vermögen,MissionBegin,FragileFortune,{DoneFragileFortune},{DoneSaveTheIsland}
+$Checked=5 Donnernde Kraft!,MissionBegin,ThunderingPower,{DoneThunderingPower},{DoneFragileFortune}
+$Checked=6 Aufgelöste Allianz,MissionBegin,DissolvedAlliance,{DoneDissolvedAlliance},{DoneThunderingPower}
+
+$Button=Zurück,Tell,UCampaign

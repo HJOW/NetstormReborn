@@ -1,0 +1,65 @@
+﻿[Header]
+missionType = "Tutorial"
+
+loadFort = "BreakingThrough"
+
+missionNumber = 1
+moreGeysers = 0
+
+myStartMoney = 0
+// Very important to start your money at 0 so that you can't stop the priest's capture.
+myTech = "sunWalker;rainBattery;rainCannon;rainBlocker;rainWalker;sunArcher;sunAviary;sunBlocker"
+
+aiName = "Prince of Wind"
+aiTech = "sunWalker;windBattery;windArcher;windAviary;windBlocker"
+aiStartMoney = 4000
+aiGeyserAttachments = 3
+aiCollectors = 4
+aiTimeBetweenMoves = 4
+aiAbility = "!SACRIFICE_ENEMY_PRIEST"
+
+title="¡Rompiendo paso!"
+
+[Options]
+
+[A.]
+<h2>¡Rompiendo paso!</h2>
+<i>"Pon la mano de la guerra sobre tu enemigo. Unge su cuerpo con la sangre de su cuerpo". --Caspar Grellin, Sumo Sacerdote de Nimbus
+</i>
+<p>
+Su Sumo Sacerdote corre un gran peligro. ¡Está a punto de ser capturado por el Príncipe Oscuro del Viento!
+<p>
+Los espías dicen que se han escuchado gritos de agonía desde el Templo del Viento, y muchos hablan de experimentos malvados realizados por el Príncipe Oscuro en el pasado.
+
+$Button=Más,Tell,A1.
+
+[A1.]
+<h2>¡Rompiendo paso!</h2>
+<p>
+Muestra a tus seguidores que ningún sacerdote puede sufrir daños mientras gobiernas.
+<p>
+¡Rompe las defensas enemigas y rescata a tu sacerdote cautivo, luego destruye al sacerdote enemigo en venganza!
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡Tu sacerdote ha regresado sano y salvo a tu pueblo! Y las legiones del Príncipe Oscuro están hechas jirones. ¡Ese es el destino de aquellos que molestan a los hombres santos de vuestro imperio!
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,ToTheRescue
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+El Príncipe Oscuro ha sacrificado a tu sacerdote. Tu gente está ansiosa por su amado santo, y pronto vienen a buscarte prometiendo vengarte por tu descuido.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

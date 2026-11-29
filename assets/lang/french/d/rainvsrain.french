@@ -1,0 +1,51 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 2000
+myTech = "sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence"
+
+aiName = "Prince of Rain"
+aiTech = "sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence;sunBalloon"
+aiStartMoney = 6000
+aiGeyserAttachments = 4
+aiCollectors = 4
+aiTimeBetweenMoves = 3
+
+title="Pluie contre pluie !"
+
+[Options]
+
+[A.]
+<h2>Pluie contre. Pluie!</h2>
+<i>"Et alors, laisse la pluie raviver les guirlandes de ta redoutable rage."<br>
+--Ambassadeur Halmuk Pelitan</i>
+<p>
+Vous êtes arrivé à la confrontation finale : vous devez affronter votre Temple de la Pluie le plus puissant contre l'île natale du Prince Noir de la Pluie.
+<p>
+Dix mille âmes nimbiennes sont piégées dans son temple maléfique. Détruisez-le, sacrifiez son Grand Prêtre et vengez dix mille morts !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Vous avez massacré le Grand Prêtre du Prince Noir, anéanti son Temple et libéré dix mille âmes Nimbiennes dans le grand Au-delà. Ils chantent des louanges et une gratitude éternelles pour ton nom.
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,RunForIt
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+Vos courageuses et loyales forces nimbiennes ont été écrasées par le Prince Noir de la Pluie ! Leurs âmes – et la vôtre – ont été jetées dans son temple maléfique pour une éternité de tourments.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

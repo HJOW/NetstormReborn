@@ -73,9 +73,22 @@ TEST_CASE(KoreanIntegration_PortableNamespaceAndExactNativeFileTakePriority) { /
 
 TEST_CASE(KoreanIntegration_UnknownAbsoluteAndOtherLanguagesNeverSelectBuiltin) { // 사용자CustomMaps/절대/다른언어이름을공식번들로오인하지않는다.
     using namespace netstorm::client;const auto repo=KoreanRepo(),work=KoreanWork("filters");netstorm::o::BaseFileSystem files(work); // 검사고유경로다.
-    for (const std::string name:{"d/custom.korean","d/help.english","d/help.german","help.korean","d/../help.korean","d/sub/help.korean","//server/d/help.korean","C:/CustomMaps/d/help.korean"}) CHECK(!FindBuiltinKoreanFile(files,{repo},name)); // 공식43본문과정확한논리디렉터리만허용한다.
+    for (const std::string name:{"d/custom.korean","d/help.english","d/help.portuguese","help.korean","d/../help.korean","d/sub/help.korean","//server/d/help.korean","C:/CustomMaps/d/help.korean"}) CHECK(!FindBuiltinKoreanFile(files,{repo},name)); // 공식43본문과정확한논리디렉터리만허용한다.
     KoreanWrite(work/"d/custom.english","CUSTOM-EN");CHECK(KoreanBytes(ReadLocalizedGameFile(files,{repo},"d/custom.korean"))=="CUSTOM-EN"); // 미등록커스텀본문의영어대체는기존VFS가소유한다.
     KoreanWrite(work/"CustomMaps/d/help.korean","USER-ABS");const auto absolute=netstorm::platform::PathToUtf8(std::filesystem::absolute(work/"CustomMaps/d/help.korean"));CHECK(!FindBuiltinKoreanFile(files,{repo},absolute));CHECK(KoreanBytes(ReadLocalizedGameFile(files,{repo},absolute))=="USER-ABS");
+}
+
+TEST_CASE(EuropeanIntegration_All129BodiesOverrideArchiveAndPreserveBom) { // 실제 공통43본문과 원본 아카이브의 시험 자료 우선순위를 검사한다.
+    using namespace netstorm::client;const auto repo=KoreanRepo();netstorm::o::BaseFileSystem files(repo/"originals");std::size_t count{}; // 원본은 읽기만 한다.
+    for (const std::string language:{"german","french","spanish"}) { // 원문 내부 번호가 달라도 같은 공통 resolver를 쓴다.
+        for (const auto& entry:std::filesystem::directory_iterator(repo/"assets/lang"/language/"d")) { // 모든 공개 본문을 원본 TAFF와 함께 조회한다.
+            const auto name="d/"+entry.path().filename().string();const auto selected=FindBuiltinKoreanFile(files,{repo},name);CHECK(selected.has_value());
+            CHECK(ReadLocalizedGameFile(files,{repo},name)==std::optional(netstorm::o::ReadFileBytes(entry.path())));++count;
+        }
+        CHECK(MatchLocalizedGameFiles(files,{repo},"d\\offical*."+language).size()==8);
+        CHECK(!FindBuiltinKoreanFile(files,{repo},"d/custom."+language));
+    }
+    CHECK(count==129);
 }
 
 TEST_CASE(KoreanIntegration_GuideFinderUsesKoreanLogicalNamesAndKeepsEnglishOrder) { // 영어fallback행위치와같은공식한국어행을연결해실제제목로드가한국어로간다.

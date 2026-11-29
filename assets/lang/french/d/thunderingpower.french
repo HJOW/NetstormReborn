@@ -1,0 +1,170 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 2400
+myTech = "bulf;thunderBattery;thunderArcher;thunderCannon"
+
+ai1Name = "Knight of Thunder"
+ai1Tech = "sunWalker;thunderArcher;thunderBattery;thunderCannon;bulf"
+ai1StartMoney = 2000
+ai1GeyserAttachments = 4
+ai1Collectors = 5
+ai1TimeBetweenMoves = 2
+
+ai2Name = "Marquis de Man o' War"
+ai2Tech = "sunWalker;rainBattery;rainAviary;sunAviary;sunCannon;rainWalker"
+ai2StartMoney = 5000
+ai2GeyserAttachments = 8
+ai2Collectors = 5
+ai2TimeBetweenMoves = 2
+
+title="Puissance tonitruante !"
+
+[A.]
+<h2>Puissance tonitruante !</h2>
+<i>"Pour garder le Tonnerre comme ami, vous devez devenir le Foudre." --Proverbe nimbien</i>
+<p>
+Votre allié le Bon Duc du Tonnerre est attaqué par le Marquis De Man o' War.
+<p>
+Alors que vous vous rendez sur l'île du Duc pour gérer sa défense, une chose devient claire : perdre cet allié vous laisserait sans pouvoir dans l'alignement du Tonnerre et entraverait peut-être tout l'effort de guerre.
+
+$Button=Plus,Tell,A1.
+
+[A1.]
+<h2>Puissance tonitruante !</h2>
+<p>
+Vous avez déjà entendu parler de ce marquis. Il est également connu pour son mépris de votre capacité de combat et son esprit acéré.
+<p>
+C'est votre chance de lui couper la langue pour de bon !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[@20]
+Un mot arrive du marquis :
+<p>
+<i>
+Salutations et félicitations!
+<p>
+Je vois que vous avez réussi à tromper votre peuple en lui faisant croire que vous êtes un dirigeant capable.
+<p>
+En toute bonne foi, j'estime qu'il est de mon devoir en tant que citoyen de Nimbus de les désabuser de cette idée en vous frappant fermement.
+</i>
+$Button=Combattez,DoNothing,0
+
+[@120]
+Un mot arrive du marquis :
+<p>
+<i>
+Pensez aux familles de ceux qui mourront aujourd'hui. Ne faites pas des veuves des bonnes femmes de votre nation. Même sans leurs hommes, ils ne se tourneront toujours pas vers vous pour trouver du réconfort.
+<p>
+Allez-vous sauver ces précieuses vies ?
+</i>
+$Button=Se rendre,Tell,Surrender
+$Button=Continuer à se battre,DoNothing,0
+
+
+
+[@360]
+Un mot arrive du marquis :
+<p>
+<i>
+Vos tactiques sont aussi transparentes que les mensonges qui maintiennent la cohésion de votre empire.
+</i>
+$Button=Combattez,DoNothing,0
+
+[@500]
+Un mot arrive du marquis :
+<p>
+<i>
+Je vois que votre style de combat est similaire à votre honneur : lorsqu'un véritable défi se présente, il manque toujours.
+</i>
+$Button=Répondre,Tell,Wife
+$Button=Ignorer,DoNothing,0
+
+[Wife]
+Vous envoyez une réponse :
+<p>
+<i>
+Alors mon honneur doit être plus grand encore que celui de votre femme.
+</i>
+
+[@700]
+Un mot arrive du marquis :
+<p>
+<i>
+Nous pouvons résoudre cette bataille dès maintenant. Admettez que vous êtes un lâche lâche et je retirerai mes forces immédiatement.
+</i>
+$Button=je suis lâche,DoNothing,0
+$Button=Allez en enfer,DoNothing,0
+
+[@900]
+Un mot arrive du marquis :
+<p>
+<i>
+La bataille s’est clairement déroulée dans mon sens. Rendez-vous maintenant et je vous fournirai le plus beau mouchoir de soie dans lequel renifler.
+</i>
+$Button=Se rendre,Tell,Surrender
+$Button=Continuer à se battre,DoNothing,0
+
+
+
+[Surrender]
+Vous ordonnez la reddition et vos troupes cessent de se battre. Ils sont surpris pendant que vous avancez avec un drapeau blanc brandi haut.
+<p>
+Lorsque vous croisez le dernier soldat, il crache à vos pieds.
+<p>
+<i>"Lâche."</i>
+$Button=Partir en disgrâce,LeaveBattle,1
+$Button=Tuez ce soldat,Tell,KillSoldier
+$Button=Combattre,Tell,FightAgain
+
+[KillSoldier]
+Alors que vous levez la main vers le soldat, l'homme à côté de lui vous fait trébucher. Avant que vous ne vous en rendiez compte, ils sont tous contre vous, maudissant votre famille et votre nom.
+<p>
+On aurait lu le tombeau qu'ils n'érigeront jamais pour toi,
+<p>
+"Tué par ses propres hommes"
+$Button=Mourir pathétiquement,LeaveBattle,1
+
+[FightAgain]
+Tandis que vous lancez le drapeau blanc, vos troupes applaudissent avec un rugissement tonitruant.
+<p>
+Ils savaient que la reddition était un acte de miséricorde : les blessés des deux côtés ont été sortis sains et saufs du conflit.
+<p>
+Votre acte de gentillesse les a inspirés et ils se battent avec une intensité renouvelée.
+$Button=Combattez !,DoNothing,0
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Vous avez écrasé le Marquis !
+$Button=Envoyer une note au marquis,Tell,VictoryNote
+
+[VictoryNote]
+Vous envoyez un message au Marquis :
+<p>
+<i>
+J'ai entendu dire que l'homme qui a le plus à dire est celui qui a le moins d'amants.
+<p>
+Je vois que dans votre cas cela est vrai : car vous babillez comme si vous étiez mille hommes et n'aimez que vous-même.
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,DissolvedAlliance
+
+[Failed]
+Un mot arrive du marquis :
+<p>
+<i>
+C'est comme je l'ai dit, et maintenant je n'ai plus d'esprit à gaspiller avec vous. Je trouve toujours que la victoire rend ennuyeux le sport consistant à appâter mon adversaire.
+<p>
+Maintenant, je me suis dépensé pour toi, et tu ne m'es plus d'aucune utilité.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

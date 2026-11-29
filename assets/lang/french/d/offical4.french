@@ -1,0 +1,15 @@
+﻿title = "Une nation se lève"
+
+[Overview]
+<background="nsstart">
+<h2>{offical4.title}</h2>
+<p>
+Votre île est forte. Combattez maintenant pour la liberté de toutes les bonnes personnes dans les cieux de Nimbus.
+
+$Checked=1Le nœud coulant,MissionBegin,TheNoose,{DoneTheNoose},{DoneDissolvedAlliance}
+$Checked=deuxPluie contre. Pluie,MissionBegin,RainVsRain,{DoneRainVsRain},{DoneTheNoose}
+$Checked=3 Courez pour cela !,MissionBegin,RunForIt,{DoneRunForIt},{DoneRainVsRain}
+$Checked=4 garde mon dos,MissionBegin,GuardMyBack,{DoneGuardMyBack},{DoneRunForIt}
+$Checked=5 Entouré !,MissionBegin,Surrounded,{DoneSurrounded},{DoneGuardMyBack}
+
+$Button=Retour,Tell,UCampaign

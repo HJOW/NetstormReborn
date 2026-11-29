@@ -1,0 +1,22 @@
+﻿title = "Formation de prêtre"
+
+[Overview]
+<background="nsstart">
+<h2>Formation de prêtre</h2>
+<p>Comme vous aurez sans aucun doute envie de jouer au jeu multijoueur à un moment donné, vous voudrez peut-être être préparé, il y a beaucoup de joueurs expérimentés qui jouent depuis un certain temps, ces tutoriels sont là pour vous aider à vous entraîner sur ce à quoi vous attendre.
+
+<p>Si vous souhaitez une indication plus visuelle de ce que vous choisissez, veuillez choisir le bouton « menu ».
+
+<p>~B~E~b-Fromage Bleu
+
+$Checked=Menus,MissionBegin,bc1menu76,{Donebc1menu76},1
+$Checked=Pontage,MissionBegin,bc2bridging76,{Donebc2bridging76},2
+$Checked=Barres acides,MissionBegin,bc3acid_bar76,{Donebc3acid_bar76},3
+$Checked=X-Arcs,MissionBegin,bc4bow_rush76,{Donebc4bow_rush76},4
+$Checked=Pont de la mort,MissionBegin,bc5walkers76,{Donebc5walkers76},5
+$Checked=L'homme des guerres,MissionBegin,bc6mows76,{Donebc6mows76},6
+$Checked=Barricade solaire,MissionBegin,bc7sun_bars76,{Donebc7sun_bars76},7
+$Checked=Guerre de fureur,MissionBegin,bc8fury76,{Donebc8fury76},{Donebc7sun_bars76}{Donebc6mows76}{Donebc5walkers76}{Donebc4bow_rush76}{Donebc3acid_bar76}{Donebc2bridging76}
+$Checked=Secret,MissionBegin,bc9ssun_bars76,{Donebc9ssun_bars76},{Donebc9ssun_bars76}
+
+$Button=Retour,Tell,UCampaign

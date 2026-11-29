@@ -262,7 +262,7 @@ void BaseFileSystem::SetSecondaryDirectory(std::filesystem::path directory) {
 std::optional<std::string> EnglishFallbackName(std::string_view name) {
     if (suppressEnglishFallback) return std::nullopt; // 정확한 존재 검사 중에는 대체하지 않는다.
     name=name.substr(0,name.find('\0')); // 첫 NUL 뒤는 원문 C문자열 경계 밖이다.
-    for (const std::string_view extension:{std::string_view(".korean"),std::string_view(".japanese")}) { // 11차 일본어: 번역 본문이 없는 .japanese도 같은 영어 대체를 쓴다.
+    for (const std::string_view extension:{std::string_view(".korean"),std::string_view(".japanese"),std::string_view(".german"),std::string_view(".french"),std::string_view(".spanish")}) { // 지원하는 다섯 번역 언어의 누락 본문을 영어로 대체한다.
         if (name.size()>=extension.size() && AsciiLower(name.substr(name.size()-extension.size()))==extension) return std::string(name.substr(0,name.size()-extension.size()))+".english";
     }
     return std::nullopt;

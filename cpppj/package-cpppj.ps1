@@ -488,6 +488,7 @@ function New-ReadmeText {
         '5. Delete %USERPROFILE%\Saved Games\Netstorm\Saves\options.cfg and fullscreenStateFile.dat to reset settings.',
         ('6. Korean: fonts\ ({0}, regular and bold) and lang\korean\xlat.korean and all 43 Korean bodies are bundled; pick Options > Language > Korean.' -f $KoreanFontSettings.family),
         '7. Japanese: the Noto Sans JP font, license, translation table and all 43 Japanese bodies are bundled; pick Options > Language > Japanese.',
+        '   German, French and Spanish are also available under Options > Language. Each includes a UTF-8 translation table and all 43 official bodies in lang\. Original Latin bitmap glyphs are used; provenance.json records reused and machine-translated text.',
         '8. Anti-Aliasing is optional and off by default. AMD FidelityFX Super Resolution 1.0 (MIT, see third-party\fsr1\) is enabled automatically by the selected resolution. Native maximum sizes are 1280x720, 1280x800, 1280x960 and 1280x1024 for 16:9, 16:10, 4:3 and 5:4.',
         '   When the FSR output device is available, widths 1920, 2560 and 3840 also appear for each aspect ratio. They automatically enable FSR and upscale from width 1280 at the same aspect ratio (for example, 1280x720 -> 3840x2160).',
         '9. Frame Output offers Basic (default, original 10.78 timing) and Enhanced (interpolated intermediate frames). Numeric FPS selection is removed. Display performance depends on your hardware and refresh rate.',
@@ -920,6 +921,20 @@ try {
         foreach ($japaneseBody in $japaneseBodies) { # 원문수치/명령/BOM을바꾸지않고해당읽기전용언어번들에복사한다.
             if ($japaneseBody.BaseName -notin $officialBodyStems) { throw "미등록 일본어 본문: $($japaneseBody.Name)" }
             Add-FileItem -Items $items -Entry ($PackageRootName + '/lang/japanese/d/' + $japaneseBody.Name) -Source $japaneseBody.FullName
+        }
+    }
+
+    # 검증된 유럽어 공통 자산은 원본 TAFF의 시험 자료를 덮어쓰지 않고 별도 namespace로 배포한다.
+    foreach ($europeanLanguage in @('german', 'french', 'spanish')) {
+        $europeanDirectory = Join-Path $RepoRoot ('assets\lang\' + $europeanLanguage) # 공통 UTF-8 번들의 원천이다.
+        $europeanBodies = @(Get-ChildItem -LiteralPath (Join-Path $europeanDirectory 'd') -Filter ('*.' + $europeanLanguage) -File -ErrorAction Stop) # 공식 본문만 선택한다.
+        if ($europeanBodies.Count -ne 43) { throw "공식 $europeanLanguage 본문 43개가 필요합니다." }
+        foreach ($europeanBody in $europeanBodies) { # 기존 공식 stem/명령/초기값을 보존한 번들을 바이트 그대로 복사한다.
+            if ($europeanBody.BaseName -notin $officialBodyStems) { throw "미등록 유럽어 본문: $($europeanBody.Name)" }
+            Add-FileItem -Items $items -Entry ($PackageRootName + '/lang/' + $europeanLanguage + '/d/' + $europeanBody.Name) -Source $europeanBody.FullName
+        }
+        foreach ($europeanMetadata in @(('xlat.' + $europeanLanguage), 'ui.json', 'provenance.json')) { # 번역표와 출처/추가 UI를 함께 보존한다.
+            Add-FileItem -Items $items -Entry ($PackageRootName + '/lang/' + $europeanLanguage + '/' + $europeanMetadata) -Source (Join-Path $europeanDirectory $europeanMetadata)
         }
     }
 

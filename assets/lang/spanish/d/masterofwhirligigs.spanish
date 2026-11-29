@@ -1,0 +1,55 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+missionNumber = 1
+
+myStartMoney = 2000
+myTech = "sunWalker;windBattery;sunArcher;sunCannon"
+
+aiName = "Master of Whirligigs"
+aiTech = "sunWalker;rainBattery;sunAviary"
+aiStartMoney = 2000
+aiGeyserAttachments = 1
+aiCollectors = 1
+aiTimeBetweenMoves = 6
+aiAbility="!CONCENTRATE_FIRE;!REPEAT_SUCCESSFUL_DROPS"
+
+title="Maestro de los molinetes"
+
+[A.]
+<h2>Maestro de los molinetes</h2>
+<p>
+<i>La ascendencia y el origen de la guerra en Nimbus es la guerra en Nimbus." --Galtruf Endiks, Historiador</i>
+<p>
+Los Señores de las Tinieblas creen que tu isla es débil. Han enviado al Maestro de los Whirligigs para tomar tu tierra y esclavizar a tu pueblo.
+<p>
+Tus enemigos piensan que eres un incompetente. Demuestra que están equivocados capturando a su malvado Sumo Sacerdote y sacrificándolo a las Furias.
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡Has defendido brillantemente a tu pueblo contra este ataque cruel y brutal! Has capturado y asesinado al Sumo Sacerdote del llamado "Maestro" de los Whirligigs. ¿No está claro ahora quién es el verdadero Maestro?
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,SaveTheIsland
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+No capturaste al sacerdote enemigo en esta batalla.
+<p>
+El Maestro de los Whirligigs ha diezmado tus fuerzas. Parece que, después de todo, los Señores de las Tinieblas tenían razón contigo.
+<p>
+Ahora te convertirás en un siervo menor en el imperio de los Señores Oscuros y tu pueblo pasará sus días encadenado, maldiciendo tu lamentable nombre con cada aliento.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

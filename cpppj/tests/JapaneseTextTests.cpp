@@ -99,7 +99,7 @@ TEST_CASE(JapaneseText_BuiltinConfigCampaignsAndExactFilePriority) {
         const auto actual=ReadLocalizedGameFile(files,{repo},logical);CHECK(actual && *actual==netstorm::o::ReadFileBytes(repo/"assets/lang/japanese"/logical));
         if (actual) CHECK(actual->size()>=3 && (*actual)[0]==0xef && (*actual)[1]==0xbb && (*actual)[2]==0xbf);
     }
-    for (const auto invalid:{"d/custom.japanese","d/../config.japanese","d/sub/config.japanese","//server/d/config.japanese","C:/CustomMaps/d/config.japanese","d/config.german"}) CHECK(!FindBuiltinKoreanFile(files,{repo},invalid)); // 사용자/다른 언어/경로 우회를 번들로 바꾸지 않는다.
+    for (const auto invalid:{"d/custom.japanese","d/../config.japanese","d/sub/config.japanese","//server/d/config.japanese","C:/CustomMaps/d/config.japanese","d/config.portuguese"}) CHECK(!FindBuiltinKoreanFile(files,{repo},invalid)); // 사용자/미지원 언어/경로 우회를 번들로 바꾸지 않는다.
     netstorm::o::ConfigInterface config([&](auto name) { return ReadLocalizedGameFile(files,{repo},name); },files.FileNameOwner(),MakeConfigFileSearchHooks([&] { return work; }),MakeConfigFileReadHooks(files,[&](auto name) { return FindBuiltinKoreanFile(files,{repo},name); }));
     config.Configuration().Append("languageSpec=\"d/config.{local.1}\"\n");config.LoadLanguage("japanese");CHECK(config.Language().Get("factory")=="ワークショップ" && config.Language().Get("helpWord")=="バージョン情報");
     const auto campaigns=MatchLocalizedGameFiles(files,{repo},"d/offical*.japanese");CHECK(campaigns.size()==8);

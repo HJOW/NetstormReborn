@@ -1,0 +1,66 @@
+﻿[Header]
+missionType = "Tutorial"
+
+loadFort = "BreakingThrough"
+
+missionNumber = 1
+moreGeysers = 0
+
+myStartMoney = 0
+// Very important to start your money at 0 so that you can't stop the priest's capture.
+myTech = "sunWalker;rainBattery;rainCannon;rainBlocker;rainWalker;sunArcher;sunAviary;sunBlocker"
+
+aiName = "Prince of Wind"
+aiTech = "sunWalker;windBattery;windArcher;windAviary;windBlocker"
+aiStartMoney = 4000
+aiGeyserAttachments = 3
+aiCollectors = 4
+aiTimeBetweenMoves = 4
+aiAbility = "!SACRIFICE_ENEMY_PRIEST"
+
+title="Durchbruch!"
+
+[Options]
+
+[A.]
+<h2>Defensivschlag</h2>
+<i>"Bekämpfe Deine Feinde, und tränke ihre Körper mit ihrem eigenen Blut."
+--Caspar Grellin, Hohepriester von Nimbus
+</i>
+<p>
+Ihr Hohepriester befindet sich in großer Gefahr: Er soll in Kürze vom Finsteren Prinzen des Windes gefangengenommen werden!
+<p>
+Ihre Spione berichten von Schmerzensschreien, die aus dem Windtempel dringen. Viele erzählen außerdem von unheimlichen Experimenten, die der Finstere Prinz in der Vergangenheit durchgeführt haben soll.
+
+$Button=Weiter,Tell,A1.
+
+[A1.]
+<h2>Defensivschlag</h2>
+<p>
+Beweisen Sie Ihrem Gefolge, daß keinem Ihrer Priester auch nur ein Haar gekrümmt werden darf, solange Sie das Sagen haben.
+<p>
+Durchbrechen Sie die feindlichen Kampflinien, und retten Sie Ihren in Not geratenen Priester. Danach üben Sie Vergeltung, indem Sie den feindlichen Priester vernichten!
+
+$Button=Aktueller Wissensstand,ShowTechnology,55
+$Button=Mission starten,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Erfolg!</h2>
+<p>
+Ihr Priester ist sicher zu Ihrem Volk zurückgekehrt! Und die Legionen des Dunklen Prinzen liegen in Trümmern. Das ist das Schicksal derer, die die heiligen Männer Ihres Reiches belästigen würden!
+<$Config,Done{mission.fileName}=1>
+$Button=Missionen verlassen,MissionAbort,1
+$Button=Nächste Mission,MissionBegin,ToTheRescue
+
+
+[Failed]
+<h2>Missionsziel verfehlt!</h2>
+<p>
+Der Finstere Prinz hat die Opferung Ihres Priesters durchgeführt. Die Bevölkerung Ihres Reiches trauert um ihren geliebten heiligen Mann und wird Sie schon bald für Ihr unvorsichtiges Vorgehen zur Rechenschaft ziehen.
+$Button=Weiter,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

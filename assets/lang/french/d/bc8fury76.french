@@ -1,0 +1,138 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=8
+moregeysers=1
+
+mytech="outpost;windBattery"
+mystartmoney=5000
+
+title="Guerre de fureur"
+
+ai2name="Sir Vortex"
+ai2tech="windArcher;windBattery;windBlocker;windAviary;windballoon;windWalker;outpost"
+ai2startmoney=3000
+ai2geyserattachments=3
+ai2collectors=3
+ai2timebetweenmoves= 2
+ai2color=Green
+ai2bridgedrawrate= 2
+ai2stuffRefreshRate=6
+ai2allylist="3;4;5"
+
+ai3name="Lord Ice"
+ai3tech="rainCannon;rainBattery;rainBlocker;rainAviary;rainballoon;rainWalker;rainFence;outpost"
+ai3startmoney=2000
+ai3geyserattachments=3
+ai3collectors=3
+ai3timebetweenmoves= 2
+ai3color=lightblue
+ai3bridgedrawrate=2
+ai3stuffRefreshRate=5
+ai3allylist="2;4;5"
+
+ai4name="Count Thunder"
+ai4tech="thunderCannon;thunderBattery;outpost;thunderArcher;thunderBlocker;thunderFence;bulf"
+ai4startmoney=2000
+ai4geyserattachments=3
+ai4collectors=3
+ai4timebetweenmoves= 2
+ai4color=Purple
+ai4bridgedrawrate= 2
+ai4stuffRefreshRate=6
+ai4allylist="2;3;5"
+
+ai5name="Mr Sun"
+ai5tech="sunCannon;windBattery;sunArcher;sunAviary;sunBalloon;sunFence;sunBlocker;outpost"
+ai5startmoney=3000
+ai5geyserattachments=3
+ai5collectors=3
+ai5timebetweenmoves= 2
+ai5color=Yellow
+ai5bridgedrawrate= 2
+ai5stuffRefreshRate=4
+ai5allylist="2;3;4"
+
+[Options]
+
+[A.]
+<h2>GUERRE DE FUREUR</h2>
+<i>~y"Le combat des furies ne s'arrête jamais"<br>
+-Grand Grand Prêtre</i>
+<p>~B~E~rObjectif :~.~B~w  Détruisez les ennemis qui vous ont frappé il y a un instant, avec la fureur de votre choix, ou prouvez votre valeur en utilisant Sun !
+<p>Vous aurez besoin de tout votre entraînement pour les vaincre !
+<p>~o~B~EConseils :  ~.~B~wL'Avant-poste est à votre disposition.
+$Button=Faisons ça !,DoNothing,0
+</?>
+
+[@1]
+<h2>Message</h2>
+<p>Choisissez votre technologie :
+<p><!"mana.8">                  <!"mana.9">                  <!"mana.10">                  <!"mana.11">
+
+$Button= Vent,tell,W
+$Button= Pluie,tell,R
+$Button= Tonnerre,tell,T
+$Button= Soleil,tell,S
+
+[W]
+<$CheatAllTechnology,0>
+
+[R]
+<$CheatAllTechnology,1>
+
+[T]
+<$CheatAllTechnology,2>
+
+[S]
+<$CheatAllTechnology,3>
+
+[ai2priestdead]
+<h2>~rLes Furies sont contentes !<h2>
+<p>~gSir Vortex a été sacrifié !
+<p>~wSa technologie est désormais la vôtre !
+<p><!"windarcher.*">
+<$CheatAllTechnology,0>
+
+[ai3priestdead]
+<h2>~rLes Furies sont contentes !<h2>
+<p>~lLord Ice a été sacrifié !
+<p>~wSa technologie est désormais la vôtre !
+<p><!"raincannon.*">
+<$CheatAllTechnology,1>
+
+[ai4priestdead]
+<h2>~rLes Furies sont contentes !<h2>
+<p>~mLe Comte Tonnerre a été sacrifié !
+<p>~wSa technologie est désormais la vôtre !
+<p><!"thundercannon.*">
+<$CheatAllTechnology,2>
+
+[ai5priestdead]
+<h2>~rLes Furies sont contentes !<h2>
+<p>~yM. Sun a été sacrifié !
+<p>~wSa technologie est désormais la vôtre !
+<p><!"sunarcher.*">
+<$CheatAllTechnology,3>
+
+[Failed]
+<h2>Échec...</h2>
+<p>J'espère que vous vous êtes bien amusé en attendant !
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[Success][badteamdead]
+<h2>VICTOIRE!</h2>
+<p>Tu es vraiment un maître !
+<p>Votre formation est désormais terminée.
+<$Config,Done{mission.fileName}=1>
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[END]
