@@ -2131,3 +2131,5 @@ cpppj/src/o/FortSerializationGlobals.h	Netstorm.Core/Original/RawFortObjectLoad.
 cpppj/src/client/RawCampaignWorldRuntime.cpp	Netstorm.Client/Host/HostSession.EditorObjects.cs	2b2d16c70be94a61eb50ffc682c728605f73c109	session
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Client/Host/HostSession.PriestWorld.cs	2b2d16c70be94a61eb50ffc682c728605f73c109	session
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Client/Host/HostSession.SquidPackets.cs	2b2d16c70be94a61eb50ffc682c728605f73c109	session
+cpppj/src/client/RawSurfaceWorld.cpp	Netstorm.Core/Original/RawWorldLoadLifecycle.cs	3fbc58a76cf00a4a2ebc7591c24bb8f8aa07a482	session
+cpppj/src/client/RawCampaignWorldRuntime.cpp	Netstorm.Client/Host/HostSession.EditorWorldLoad.cs	3fbc58a76cf00a4a2ebc7591c24bb8f8aa07a482	session

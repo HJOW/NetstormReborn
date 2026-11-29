@@ -629,10 +629,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <returns>소비 전에 변경이 남았으면 true, 이미 소비했으면 false다.</returns>
     public bool TakeChanged()
     {
-        // 원본 std::exchange(impl_->changed, false)를 직역한다.
-        bool previous = _changed;
-        _changed = false;
-        return previous;
+        return RawWorldLoadLifecycle.TakeChanged(ref _changed);
     }
 
     /// <summary>같은 전역 TYPE의 수정 가능 범위를 원본 옵션 소비자에게만 빌린다. 새 사본을 만들지 않는다. 2026-11-07 F2d 월드 본체 MutableTypes 이식에서 추가됐다.</summary>
@@ -853,30 +850,13 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <summary>원본 Fort 순서대로 Create·필드 저장·Pop하는 로더의 시작이다. 적재 중 Graph·장부를 켠다. 2026-11-07 F2d 월드 본체 적재 구간 이식에서 추가됐고 0.254에서 초기 적재를 연결했다.</summary>
     public void BeginLoad()
     {
-        // 적재 중에도 noGraph 표면의 254 지정과 건물 점유 영역 무효화가 필요해 미리 켠다.
-        if (_loaded || _loading)
-        {
-            throw new InvalidOperationException("원본 월드 중복 적재 시작입니다.");
-        }
-
-        _bookkeeping.GraphsEnabled = true;
-        _loading = true;
-        SetLoadingDepth(1u);
+        RawWorldLoadLifecycle.Begin(_loaded, ref _loading, _bookkeeping, SetLoadingDepth);
     }
 
     /// <summary>실제 캠페인 부모가 Graph(false)를 이미 실행한 뒤 로딩 상태만 종료한다. Graph·풀·해시를 재구성하지 않는다. 2026-11-07 F2d 월드 본체 적재 구간 이식에서 추가됐다.</summary>
     public void FinishLoadAfterGraph()
     {
-        if (!_loading || _loaded)
-        {
-            throw new InvalidOperationException("원본 월드 적재 종료 순서가 잘못됐습니다.");
-        }
-
-        _bookkeeping.GraphsEnabled = true;
-        SetLoadingDepth(0u);
-        _loading = false;
-        _loaded = true;
-        _changed = true;
+        RawWorldLoadLifecycle.FinishAfterGraph(ref _loading, ref _loaded, ref _changed, _bookkeeping, SetLoadingDepth);
     }
 
     /// <summary>모든 실제 객체를 등록한 뒤 원본 Graph·장부를 활성화한다. 2026-11-07 F2d 월드 본체 그래프 적재 이식에서 추가됐다.</summary>
