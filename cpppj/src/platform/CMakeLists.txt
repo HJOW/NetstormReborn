@@ -4,6 +4,7 @@
 # o/ 와 client/ 의 다시 만든 코드는 OS API 를 직접 부르지 않고 이 계층만 쓴다.
 # 사용할 라이브러리는 아직 정하지 않았다 (../../docs/cpp-build.md 의 "정하지 않은 것").
 target_sources(netstorm PRIVATE
+    ModStore.cpp ModStore.h # 모드 설치/활성/교체/삭제와 실패 복구/늦은 오류 쓰기를 직렬화한다.
     ScriptJson.cpp ScriptJson.h # JS UTF-16 문자열의 JSON/WTF-8 보존과 유효 UTF-8 로그 경계다.
     Console.cpp Console.h
     Bitmap.cpp Bitmap.h

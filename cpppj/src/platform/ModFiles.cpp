@@ -117,6 +117,9 @@ std::string ReadBytes(HANDLE handle, std::size_t maximum) {
 ModPackageResult Failure(const FileFailure& error) { return {false, {}, {}, error.code, error.what()}; }
 }
 
+// 설치 쓰기와 읽기가 동일한 디렉터리 이름 규칙을 사용하게 한다.
+bool ModDirectoryIdAllowed(std::string_view id) { return ValidId(id); }
+
 // 실제 사용자 Mods 디렉터리를 핸들로 고정한 뒤 같은 manifest/modules 봉투로 정규화한다.
 ModPackageResult ReadModDirectory(const UserDataRoot& root, std::string_view id, const ModPackageValidator& validator) {
     if (!ValidId(id)) return {false, {}, {}, "permissionDenied", "모드 디렉터리 id 형식 오류"};

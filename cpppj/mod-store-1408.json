@@ -1,0 +1,48 @@
+{
+  "unit": 1408,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "c3d7c4b061557fa3c77c6894f641c3c3fd39bd324039d52f39fa4ed2db177f00",
+  "focused": {
+    "store": 12,
+    "files": 9,
+    "quickJs": 6
+  },
+  "realFailureRecovery": [
+    "replace",
+    "remove",
+    "setEnabled",
+    "resetAll"
+  ],
+  "junctions": [
+    "userRoot",
+    "Mods",
+    "Saves"
+  ],
+  "protectedFiles": 3232,
+  "protectedUnchanged": true,
+  "firstFailures": [
+    "test compile mixed auto declaration",
+    "first store run 11 pass 1 fail: missing lock fixture parent"
+  ],
+  "logs": {
+    "netstorm_mod_files_tests.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "netstorm_mod_files_tests.stdout.log": "400eb45d28d22cd2efd3a0df1875ca5622883ddf5cb1ec144dd3a7c4fc37c7bf",
+    "netstorm_mod_store_tests.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "netstorm_mod_store_tests.stdout.log": "ef41d0e84e3bcd7da6eca7ed939354ecde8377519fde6895e0a0a270ba7e3c1d",
+    "quickjs-final.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "quickjs-final.stdout.log": "f47365f77c04dfeb47d89500dcff4fc5991bb6c8cef5a3592df39591f27101c8",
+    "store-final.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "store-final.stdout.log": "ef41d0e84e3bcd7da6eca7ed939354ecde8377519fde6895e0a0a270ba7e3c1d",
+    "tests.stderr.log": "08583fa631d2875efec3d0e68e46e61f83273934ee21d98593d6f50c87930c79",
+    "tests.stdout.log": "6637b38e94af5beada3082ef9df6f8a27a2b71947a05ab951e71c9a5a0f8ded7"
+  },
+  "gameRun": false,
+  "remaining": [
+    "CP-MOD-5a2 management UI and runtime/reset wiring",
+    "CP-MOD-5a3 actual GUI/read-only install/restart checks",
+    "CP-MOD-5b shared LAN extension",
+    "CP-MOD-5c packaging"
+  ]
+}
