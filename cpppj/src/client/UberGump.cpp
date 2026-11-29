@@ -30,6 +30,8 @@
 #include "client/ProductPresentation.h"
 #include "client/ClientModManager.h"
 #include "client/ClientLanRecovery.h" // Native 저장/복구 검증은 같은 Client owner를 사용한다.
+#include "client/BridgeRecoveryDiagnostics.h" // 명시 관측의 고정 사본만 개발 보고에 공개한다.
+#include "o/RawBridgeObservation.h" // 프레임의 기존 시각/권한을 관측 문맥에 복사한다.
 #include "client/ModLanBattle.h"
 #include "client/LanBattleRoutes.h"
 #include "client/ClientRandomGlobals.h"
@@ -367,6 +369,7 @@ bool UberGump::PollCameraPan(const InputEvent& pointer) {
 }
 // 원본 GIF는 색 표의 RGB를 쓰지 않고 파일의 번호를 화면 팔레트에 바로 쓴다(00419ec0→004dae60).
 UberGump::UberGump(Client& client) : client_(client),missionOptions_(client.GameplayGlobals()->BattleOptionsOwner()),initLoginSubscriber_(client.SubscriberGlobals()->MySubscriber()),initialSubscriber_(client.SubscriberGlobals()->LoginSubscriber()),mapFileSpec_(client.FortGlobals()->FileSpec()),fortSelectionMode_(client.FortGlobals()->SelectionMode()),htmlGlobals_(client.HtmlWindowGlobals()->text),hideBuildings_(client.GameplayGlobals()->HideBuildings()),worldRedraw_(client.KencloudGlobals()->WorldRedraw()),menuConfigRevision_(client.FortGlobals()->Catalog().dirty),commandGump_(client.ChatWindowGlobals()->window.current) {
+    o::RawBridgeObservation::Watch(0); // 같은 스레드의 이전 Client 관측을 새 실행으로 넘기지 않는다.
     scripts_.emplace(std::string(kProductCreditsObject),MakeProductCreditsConfig(client_.Configuration().Registry())); // 원본 파일 대신 UI 수명의 등록 Config로 추가 Credits를 제공한다.
     textClipboard_=std::make_shared<TextClipboard>(Win32DisplayTextClipboardDevices(reinterpret_cast<std::uintptr_t>(client_.InputWindowHandle()))); //한글 선택만 Unicode로 복사하고 기본 BYTE 경로는 보존한다. 생성 중에는 OS를 열지 않는다.
     serializationGlobals_=std::make_shared<o::FortSerializationGlobals>(); // 원본BSS와같은한DWORD를모든manager/객체소비자보다오래소유한다.
@@ -528,7 +531,7 @@ UberGump::UberGump(Client& client) : client_(client),missionOptions_(client.Game
     Compose(); client_.ShowScene();
 }
 // 입력 참조를 먼저 없애고 메뉴가 소유한 월드를 이 구현 파일에서 제거한다.
-UberGump::~UberGump() { DisposeMods();ClearWorld();ReleaseCurrentGuideMission(); }
+UberGump::~UberGump() { DisposeMods();ClearWorld();ReleaseCurrentGuideMission();o::RawBridgeObservation::Watch(0); }
 // 기본 비활성 실행은 컨트롤러/JS/패키지를 만들거나 읽지 않는다.
 modding::ClientMods& UberGump::Mods() {
     if (!mods_) mods_ = std::make_unique<modding::ClientMods>(client_, [this] {
@@ -1980,6 +1983,7 @@ bool UberGump::Input() {
 }
 // 예약 명령은 메시지/입력보다 앞서 실행한다(원본 004b88c0 자리).
 void UberGump::Tick() {
+    o::RawBridgeObservation::Frame(client_.Time().game,client_.GameplayGlobals()->Authority()->boss,client_.GameplayGlobals()->Authority()->server); // 이미 존재하는 프레임 메모리만 복사하고 시계/RNG를 호출하지 않는다.
     if ((world_ && world_->Session().ConnectionCallbackActive()) || (editor_ && editor_->metaWorld && editor_->metaWorld->ConnectionCallbackActive()) || (editor_ && editor_->metaTransport && editor_->metaTransport->CallbackActive())) return; //재진입 Tick의 State/후속 명령 전체를 현재 수신 뒤 정상 Tick까지 유지한다.
     const auto action=state_.TakeAfterPoll([this] { if (client_.LocalStateGlobals()->State().next[0]==7 && NativeBattleStartPending()) PollEditorState();else if (!(world_ && world_->Session().PollLocalConnectionState())) PollEditorState(); }); //1ah의같은next7은현재World가있어도외부전체State7로처리하며Poll을두번소비하지않는다. 나머지기존미션/Guide/timeout순서는유지한다.
     const bool loading = state_.phase == ClientPhase::LoadingMission;
@@ -1991,6 +1995,7 @@ void UberGump::Tick() {
 }
 // 실제 로컬 큐는 일반 원문 슬롯4에서 진행하며 완료가 Guide/입력보다 먼저 현재 UI를 설치한다.
 void UberGump::PollMissionPackets() {
+    o::RawBridgeObservation::Frame(client_.Time().game,client_.GameplayGlobals()->Authority()->boss,client_.GameplayGlobals()->Authority()->server); // 수신이 Tick보다 먼저 실행되는 프레임도 같은 현재 시각/권한을 기록한다.
     PollLanLobby(); //대기실 callback은 기존과 같이 다음 Tick의 World 교체만 예약한다.
     const std::weak_ptr<GameWorld> previousWorld=world_;const auto meta=editor_ ? editor_->metaTransport:nullptr; //수신 중 실제 Source만 보유하며 이전 World는 control-block 정체성만 남긴다.
     const auto changedWorld=[this,&previousWorld] { const std::weak_ptr<GameWorld> current=world_;return previousWorld.owner_before(current) || current.owner_before(previousWorld); }; //주소 재사용도 다른 세대로 구별하며 old World를 strong으로 복구하지 않는다.
@@ -2358,6 +2363,7 @@ std::string UberGump::Report(bool cameraOnly) const {
     auto routes=platform::Json{};if(lanBattleRoutes_){routes=platform::Json::MakeArray();for(const auto& route:lanBattleRoutes_->Entries())routes.Push(platform::Json::MakeObject().Set("subscriber",route.subscriber).Set("port",std::uint32_t(route.port)));} // 고정 광고 목록만 순서대로 복사하며 Native 후보/소켓/시각을 관측하지 않는다.
     out<<"mod_recovery\t"<<(client_.ExistingLanRecovery()?client_.ExistingLanRecovery()->Diagnostics():platform::Json{}).Dump()<<'\n'; // cached 검증/오류 값만 읽고 파일을 다시 검사하지 않는다.
     out<<"lan_routes\t"<<routes.Dump()<<'\n'; // 복구 기반 진단이며 별도 파일 저장/복원 성공을 대신하지 않는다.
+    out<<"bridge_recovery\t"<<BridgeRecoveryDiagnostics().Dump()<<'\n'; // 지정 SID 관측만 순수 조회하며 슬롯이나 변수를 새로 읽지 않는다.
     out<<"mod_diag\t"<<(mods_?mods_->Diagnostics():platform::Json::MakeObject().Set("active",0).Set("sessionId","").Set("seed",0).Set("snapshot",platform::Json{}).Set("forcedOff",client_.ModsForcedOff())).Dump()<<'\n'; // 마지막 실행 사본만 읽는 보고이며 Snapshot을 새로 관측하지 않는다.
     out<<"mod_lan\t"<<(modLanBattle_?modLanBattle_->Diagnostics():platform::Json{}).Dump()<<'\n'; // 고정 선언/합의 seed/오류 중지의 값 복사다.
 

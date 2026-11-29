@@ -1,5 +1,6 @@
 // 원문 수신의 부분 효과와 콜백 뒤 재조회 순서를 유지한다.
 #include "o/RawSquidReceive.h"
+#include "o/RawBridgeObservation.h" // decoded35BYTE와 같은 Pop 뒤의 실제 슬롯을 별도로 관측한다.
 #include "o/RawSquidHitPoints.h"
 #include <bit>
 #include <array>
@@ -22,6 +23,7 @@ void ReceiveRawSquid(SidPool& pool,std::span<const std::uint8_t> packet,SquidRec
     const auto assertion=[&](std::string_view expression,std::uint32_t line) { NeedReceive(hooks.assertion)(expression,".\\Clientboard.cpp",line); }; // 현재 진단 정상 복귀 뒤에만 다음 명령을 실행한다.
     if (!state.verifySid) {
         const auto selectedType=packet[16];const auto oldState=pool.Slot(incoming)[11];state.typeWas=selectedType;
+        RawBridgeObservation::RecordPacket(BridgeObservationStage::Received,packet.first(35),0,oldState); // 검증 전용 분기에는 수신/Pop 성공을 기록하지 않는다.
         const auto object=NeedReceive(hooks.take)(selectedType,incoming);auto raw=ReceiveRaw(pool,object);
         ReceivePut(raw,14,ReceiveRead(packet,6));ReceivePut(raw,18,ReceiveRead(packet,10));
         ReceivePut(raw,22,ReceiveCoordinate(double(std::bit_cast<float>(ReceiveRead(raw,14)))*16.0+0.5),2);ReceivePut(raw,24,ReceiveCoordinate(double(std::bit_cast<float>(ReceiveRead(raw,18)))*11.0+0.5),2); // PE503358/50334c의16/11과503350의0.5를 적용한다.
@@ -41,8 +43,10 @@ void ReceiveRawSquid(SidPool& pool,std::span<const std::uint8_t> packet,SquidRec
             }
         }
         if (raw[11]&8U) assertion("!(s->isContained())",0xc5);
+        const auto observationStorage=RawBridgeObservation::Watching(object.value)?reinterpret_cast<std::uintptr_t>(pool.Bytes().data()):0; // 하위 Pop이 풀을 다시 확보하면 이전 span을 관측에서 재사용하지 않는다.
         if (!(raw[11]&8U)) NeedReceive(hooks.pop)(object,std::bit_cast<float>(ReceiveRead(packet,6)),std::bit_cast<float>(ReceiveRead(packet,10)),flags);
         else NeedReceive(hooks.containedPop)(object,Sid{static_cast<std::uint16_t>(ReceiveRead(packet,6)&0xffffU)},flags);
+        RawBridgeObservation::RecordPool(BridgeObservationStage::Popped,object.value,pool,observationStorage,0,flags); // 실제 현재 저장을 안전 재조회하고 교체/축소는 관측 오류로만 남긴다.
         state.typeWas=0;return;
     }
     if (incoming.value!=state.verifySid) assertion("zus->sid == sidToVerify",0x8d);

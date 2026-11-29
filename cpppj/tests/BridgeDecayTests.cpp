@@ -2,6 +2,8 @@
 #include "TestSupport.h"
 #include "o/Bridge.h"
 #include "o/RawBridgeDecay.h"
+#include "o/RawBridgeObservation.h" // 같은 x86 기대값에서 선택 관측의 실제 감소 경계도 대조한다.
+#include "o/RawAuthorityState.h" // 현재 권한 포인터의 boss/server 값을 직접 바꾸는 회귀 입력이다.
 #include "o/SquidFinder.h"
 #include <algorithm>
 #include <bit>
@@ -531,4 +533,29 @@ TEST_CASE(RawBridgeDecay_CheckingCurrentOwnerAndMissingDiagnostic) { //같은 �
     decay.Cell(Sid{6101});CHECK((RawDecayRead(scene.pool.Slot(Sid{6101}),12,2)&0x78U)==(6U<<3));
     RawDecayPut(RawDecayFixtureSlot(scene.pool,6101),12,9U<<3,2);checking=std::bit_cast<std::int32_t>(0x80000000U);scene.events.clear();CHECK(Throws([&] { decay.Cell(Sid{6101}); }));CHECK(RawDecayRead(scene.pool.Slot(Sid{6101}),12,2)==(9U<<3) && scene.events.empty()); //선택 진단이 미연결이면 수명 쓰기 전 실패한다.
     checking=0;decay.Cell(Sid{6101});CHECK((RawDecayRead(scene.pool.Slot(Sid{6101}),12,2)&0x78U)==(6U<<3));
+}
+
+// 독립 원본 fixture의 Crack 전환을 같은 Native 감소/관측 경계에서 확인한다.
+TEST_CASE(RawBridgeDecay_ObservationPreservesOriginalLifeAndCrackResult){
+    bool found=false;const auto codes=Frames("0");
+    for(const auto& row:Fixture()){ // 원본에서 수명5→4가 실제 프레임을 바꾼 첫 정상 행만 사용한다.
+        if(row[0]!="Life"||row[3]!="1"||row[6]!="1")continue;const auto inputs=Inputs(row[1]);if(inputs.size()!=1||((inputs[0].word&0x78U)>>3)!=5)continue;
+        const auto expected=Tuples(row[8]);if(expected.size()!=1||expected[0].size()!=4||expected[0][2]==inputs[0].frame||(expected[0][3]&2))continue;
+        RawDecayScene scene(inputs,codes,row[2],"-",{true,true,false,row[4]=="1",row[5]=="1"});RawBridgeDecay decay(scene.pool,scene.types,scene.frames,scene.surface,scene.spots,scene.graphs,scene.mode,scene.Hooks());
+        RawBridgeObservation::Watch(inputs[0].id);RawBridgeObservation::Frame(12.5,true,true);decay.ApplyLife(Sid{inputs[0].id},1);const auto copy=RawBridgeObservation::Read();RawBridgeObservation::Watch(0);
+        CHECK(scene.After(inputs)==row[8]&&copy.count==2);if(copy.count==2){CHECK(copy.events[0].stage==BridgeObservationStage::DecayBegin&&copy.events[0].word==inputs[0].word&&copy.events[0].frame==inputs[0].frame);CHECK(copy.events[1].stage==BridgeObservationStage::DecayEnd&&copy.events[1].word==expected[0][1]&&copy.events[1].frame==expected[0][2]&&copy.events[1].target==1&&copy.events[1].flags==3&&copy.events[1].gameSeconds==12.5);}
+        found=true;break;
+    }
+    CHECK(found);
+}
+
+// 원래 마지막 효과가 풀을 교체해도 관측만 invalid로 남고 Native 정상 반환을 바꾸지 않는다.
+TEST_CASE(RawBridgeDecay_ObservationSurvivesPoolReplacementAndUsesLiveAuthority){
+    const auto inputs=Inputs("6100,100,100,1,1,2048,4,0,35,0,0,1,40");const auto codes=Frames("0");
+    for(const bool destroy:{false,true}){ // 수명 감소의 마지막 carrier와 수명0 destroy를 각각 교체한다.
+        RawDecayScene scene(inputs,codes,"1,5,1","-",{true,true,false,false,false});auto hooks=scene.Hooks();if(destroy)hooks.destroy=[&](auto,auto){scene.pool.Reset(23003);};else hooks.carriers=[&](auto){scene.pool.Reset(23003);};
+        RawBridgeDecay decay(scene.pool,scene.types,scene.frames,scene.surface,scene.spots,scene.graphs,scene.mode,std::move(hooks));RawBridgeObservation::Watch(6100);decay.ApplyLife(Sid{6100},destroy?5:1);const auto observed=RawBridgeObservation::Read();RawBridgeObservation::Watch(0);CHECK(scene.pool.Capacity()==23003&&observed.count==1&&observed.invalid==1);
+    }
+    RawDecayScene scene(inputs,codes,"1,5,1","-",{true,true,false,false,false});RawAuthorityState authority;authority.boss=false;authority.server=true;RawBridgeDecay decay(scene.pool,scene.types,scene.frames,scene.surface,scene.spots,scene.graphs,scene.mode,scene.Hooks(),&authority);
+    RawBridgeObservation::Watch(6100);decay.ApplyLife(Sid{6100},1);const auto observed=RawBridgeObservation::Read();RawBridgeObservation::Watch(0);CHECK(observed.count==2);if(observed.count==2)CHECK(observed.events[0].flags==2&&observed.events[1].flags==2); // 초기 mode 사본보다 현재 authority의 boss/server를 보고한다.
 }

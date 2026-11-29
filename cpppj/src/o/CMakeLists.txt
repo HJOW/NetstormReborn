@@ -602,3 +602,6 @@ target_sources(netstorm PRIVATE RawChallengeState.h RawChallengeState.cpp)
 
 #69h의실제unsigned타입사용목록누적/현재기술표시수신과Client송신관찰기를등록한다.
 target_sources(netstorm PRIVATE RawTechnologyTypesPacket.cpp RawTechnologyTypesPacket.h)
+
+# Native 수명/전송을 변경하지 않는 명시 SID의 고정 메모리 관측이다.
+target_sources(netstorm PRIVATE RawBridgeObservation.h RawBridgeObservation.cpp)

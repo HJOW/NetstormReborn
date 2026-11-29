@@ -15,6 +15,8 @@ stdout은 MCP 전용으로 분리한다(게임의 CRT stdout 출력은 stderr로
 
 ## 도구
 
+후속1422에서 관측 전용 `netstorm_watch_bridge`를 추가했다. 정수 SID0..65535로 기본 꺼짐인 고정 메모리 관측만 설정하며, `netstorm_report`의 `bridge_recovery` 사본을 제공한다. 게임의 객체/수명/전송을 수정하지 않는다. [사용법·한도·창 없는 검사](../testing/cpp-bridge-recovery-observation-guide.md).
+
 | 도구 | 설명 |
 | --- | --- |
 | `netstorm_status` | 프레임 번호, 화면 크기, 단계(phase)/페이지(page) 요약 |

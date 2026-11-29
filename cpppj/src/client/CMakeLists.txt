@@ -432,3 +432,6 @@ target_sources(netstorm PRIVATE LanRecoveryStore.h LanRecoveryStore.cpp)
 
 # 실제 저장 사본의 검증/일반 전투 인계와 Client별 lease 수명을 연결한다.
 target_sources(netstorm PRIVATE ClientLanRecovery.h ClientLanRecovery.cpp)
+
+# 실제 다리 복구 관측의 순수 JSON 사본과 명시 SID 설정을 MCP에 제공한다.
+target_sources(netstorm PRIVATE BridgeRecoveryDiagnostics.h BridgeRecoveryDiagnostics.cpp)

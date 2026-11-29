@@ -4,6 +4,7 @@
 #include "client/DisplayTextInput.h" // UTF-8 text 동작을 실행 전에 전체 검증한다.
 #include "client/Screen.h"
 #include "client/UberGump.h"
+#include "client/BridgeRecoveryDiagnostics.h" // 진단 SID 설정은 게임 스레드에서만 수행한다.
 #include "platform/Png.h"
 #include <cctype>
 #include <chrono>
@@ -28,7 +29,7 @@ constexpr std::size_t kMaxActions = 200;                                        
 // 입력 도구가 허용하는 UI 스크립트 동작이다. 검사 전용(test-*)/상태 합성 동작은 노출하지 않는다.
 const std::set<std::string> kAllowedOperations{"click", "click-if", "down", "up", "up-if", "right", "outside", "pointer", "esc", "key", "keyup", "text", "script-command", "command"};
 // 도구 이름 목록이다(tools/list와 tools/call 검증이 같은 표를 쓴다).
-const std::set<std::string> kToolNames{"netstorm_status", "netstorm_report", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit"};
+const std::set<std::string> kToolNames{"netstorm_status", "netstorm_report", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit", "netstorm_watch_bridge"};
 
 // 속성 하나의 JSON 스키마 조각을 만든다.
 Json Property(const char* type, const char* description) { Json property; property.Set("type", type).Set("description", description); return property; }
@@ -60,6 +61,8 @@ Json McpProtocol::ToolsList() {
     tools.Push(Tool("netstorm_status", "현재 게임 상태 요약(프레임 번호, 화면 크기, 단계/페이지)을 돌려준다.", Json::MakeObject()));
     Json reportProperties; reportProperties.Set("camera_only", Property("boolean", "true이면 큰 월드 덤프를 생략한 간결한 카메라 관측만 돌려준다."));
     tools.Push(Tool("netstorm_report", "게임 내부 관측 보고서(메뉴/월드/카탈로그/카메라 등 탭 구분 텍스트)를 돌려준다.", std::move(reportProperties)));
+    Json bridgeProperties;bridgeProperties.Set("sid",Property("integer","관측할 SID1..65535, 0은 끄기. 기존 관측은 초기화하며 게임 객체/상태는 변경하지 않는다."));Json bridgeRequired=Json::MakeArray();bridgeRequired.Push("sid");
+    tools.Push(Tool("netstorm_watch_bridge","다리의 실제 원문/수신/Pop/후속 수명 변화를 고정 메모리에 관측한다. 보고는 netstorm_report의 bridge_recovery 행이다.",std::move(bridgeProperties),std::move(bridgeRequired)));
     Json screenshotProperties; screenshotProperties.Set("presented", Property("boolean", "true이면 논리 화면 대신 GPU 후처리(안티앨리어싱/FSR 1.0)가 실제로 표시한 클라이언트 영역 전체를 RGBA PNG로 돌려준다. 후처리가 꺼져 있으면 논리 화면이다."));
     tools.Push(Tool("netstorm_screenshot", "현재 게임 화면을 PNG 이미지로 돌려준다(기본은 논리 화면 버퍼, 원본 팔레트 색 그대로).", std::move(screenshotProperties)));
     Json action; action.Set("type", "object").Set("properties", Json::MakeObject().Set("op", Property("string", "동작: click, click-if, down, up, up-if, right, outside, pointer, esc, key, keyup, text, script-command, command")).Set("arg", Property("string", "동작 인자. click은 컨트롤 라벨 또는 screen:x,y, key는 문자/키 이름(예: enter, f5, shift+a), text는 UTF-8 확정 본문(제어문자 제외·최대39문자), script-command는 'Tell,Blank' 같은 원문 명령.")));
@@ -317,6 +320,7 @@ std::vector<std::pair<std::string, std::string>> McpServer::BeforeInput(client::
         try {
             if (call.name == "netstorm_status") Send(McpProtocol::TextResult(call.id, StatusJson(client).Dump()));
             else if (call.name == "netstorm_report") Send(McpProtocol::TextResult(call.id, client.Menu() ? client.Menu()->Report(call.arguments["camera_only"].AsBool()) : std::string("메뉴 없음")));
+            else if (call.name == "netstorm_watch_bridge") { if(!netstorm::client::SetBridgeRecoveryWatch(call.arguments["sid"]))Send(McpProtocol::TextResult(call.id,"sid는 정수0..65535여야 합니다",true));else Send(McpProtocol::TextResult(call.id,netstorm::client::BridgeRecoveryDiagnostics().Dump())); } // 게임 객체를 바꾸지 않는 관측 설정만 수행한다.
             else if (call.name == "netstorm_screenshot") { McpPending pending; pending.call = std::move(call); pending.screenshot = true; pending.completeFrame = frame; pending_.push_back(std::move(pending)); }
             else if (call.name == "netstorm_wait_frames") {
                 const auto frames = call.arguments["frames"].AsInt(0);

@@ -1,0 +1,503 @@
+{
+  "unit": 1422,
+  "productBuild": 1422,
+  "host": "HJOW-Athlon",
+  "decompileHost": "HJOW-Athlon",
+  "decompiledSourcesChanged": false,
+  "gameplaySemanticsChanged": false,
+  "exeSha256": "e076c654fe59c1a6b1b952710214f89d6d2c7a8fbab8d4baa2acc4b6baa96c48",
+  "buildAttempts": [
+    {
+      "attempt": 1,
+      "passed": true
+    },
+    {
+      "attempt": 2,
+      "passed": false,
+      "scope": "new test missing RawAuthorityState definition include",
+      "artifact": "extracted/cpp-bridge-observation-1422/build2-failure.txt"
+    },
+    {
+      "attempt": 3,
+      "passed": true
+    }
+  ],
+  "focusedFirst": {
+    "bridge": 23,
+    "mcp": 10,
+    "recovery": 11,
+    "total": 44,
+    "failed": 0
+  },
+  "focusedFinal": {
+    "bridge": 26,
+    "mcp": 10,
+    "recovery": 11,
+    "total": 47,
+    "failed": 0
+  },
+  "reviewFixes": [
+    "콜백 뒤 현재 풀 주소/전체 슬롯 범위 안전 재조회",
+    "현재 authority boss/server 진단"
+  ],
+  "actual": {
+    "passed": false,
+    "exe": "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+    "exeSha256": "e076c654fe59c1a6b1b952710214f89d6d2c7a8fbab8d4baa2acc4b6baa96c48",
+    "peers": [
+      {
+        "role": "restarted",
+        "exitCode": 0
+      },
+      {
+        "role": "bot",
+        "exitCode": 0
+      },
+      {
+        "role": "host",
+        "exitCode": 0
+      }
+    ],
+    "lobbyNetworkOptions": [
+      {
+        "role": "host",
+        "simulconnect": 0,
+        "localGamePort": 16799,
+        "source": "explicit"
+      },
+      {
+        "role": "bot",
+        "simulconnect": 0,
+        "localGamePort": 16801,
+        "source": "explicit"
+      }
+    ],
+    "steadySeconds": 5.994299799996952,
+    "identity": [
+      {
+        "owner": 1,
+        "subscriber": 6356993,
+        "name": "LocalHost",
+        "flags": 67
+      },
+      {
+        "owner": 2,
+        "subscriber": 6356994,
+        "name": "OpponentBot",
+        "flags": 67
+      }
+    ],
+    "world": [
+      [
+        "5400",
+        "0"
+      ]
+    ],
+    "networkOptions": [
+      {
+        "role": "host",
+        "simulconnect": 0,
+        "localGamePort": 16799,
+        "source": "explicit",
+        "nativeTargetPort": 16799,
+        "tcp9TargetPort": 0,
+        "tcp9Address": "0.0.0.0"
+      },
+      {
+        "role": "bot",
+        "simulconnect": 0,
+        "localGamePort": 16801,
+        "source": "explicit",
+        "nativeTargetPort": 16799,
+        "tcp9TargetPort": 16799,
+        "tcp9Address": "127.0.0.1"
+      }
+    ],
+    "production": {
+      "templeSite": [
+        600,
+        450
+      ],
+      "unitSite": [
+        600,
+        420
+      ],
+      "beforeSp": [
+        1500,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500
+      ],
+      "afterSp": [
+        1100,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500
+      ],
+      "units": [
+        [
+          {
+            "sid": 15267,
+            "asset": "sunWalker",
+            "owner": 1,
+            "x": 129.0,
+            "y": 205.0,
+            "hp": 50
+          }
+        ],
+        [
+          {
+            "sid": 15267,
+            "asset": "sunWalker",
+            "owner": 1,
+            "x": 129.0,
+            "y": 205.0,
+            "hp": 50
+          }
+        ]
+      ],
+      "saved": {
+        "bytes": 976,
+        "owner": 1,
+        "sp": 1100,
+        "sha256": "f9216f36766a2ede919a4fc1fd72f96db9eb7eb37f64ebb53474219d7349c99a"
+      }
+    },
+    "extraBuild": {
+      "workshopSite": [
+        440,
+        500
+      ],
+      "workshops": [
+        [
+          {
+            "sid": 15268,
+            "asset": "sunFactory",
+            "owner": 1,
+            "x": 122.0,
+            "y": 216.0,
+            "hp": 3000
+          }
+        ],
+        [
+          {
+            "sid": 15268,
+            "asset": "sunFactory",
+            "owner": 1,
+            "x": 122.0,
+            "y": 216.0,
+            "hp": 3000
+          }
+        ]
+      ],
+      "beforeSp": [
+        1100,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500
+      ],
+      "afterSp": [
+        300,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500,
+        6500
+      ],
+      "sourceBridge": [
+        "122",
+        "0",
+        "2",
+        "33995495",
+        "64"
+      ],
+      "bridges": [
+        [
+          [
+            "15270",
+            "bridge",
+            "1",
+            "-1",
+            "137",
+            "210",
+            "137",
+            "210",
+            "35",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        [
+          [
+            "15270",
+            "bridge",
+            "1",
+            "-1",
+            "137",
+            "210",
+            "137",
+            "210",
+            "35",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      ],
+      "saved": {
+        "bytes": 976,
+        "owner": 1,
+        "sp": 300,
+        "sha256": "11c9c13e13da732933fe1efde0d161a05501f4fffe3eacfbdeeb2a798dd557b2"
+      }
+    },
+    "bridgeWatch": {
+      "sid": 15270,
+      "seconds": 15
+    },
+    "error": "AssertionError(\"재시작 뒤 공유 월드/SP 불일치: SID=['15270'], SP=[[300, 6500, 6500, 6500, 6500, 6500, 6500, 6500], [300, 6500, 6500, 6500, 6500, 6500, 6500, 6500]]\")"
+  },
+  "causalEvidence": {
+    "sid": 15270,
+    "scope": "single observed bridge, one host and restarted peer; tracked WORD/frame only",
+    "strictTcpPassed": false,
+    "observationVerified": true,
+    "sourceFullSync": {
+      "flags": 1,
+      "frame": 35,
+      "frameBoss": true,
+      "frameServer": true,
+      "gameSeconds": 3399585.696,
+      "sequence": 3,
+      "sid": 15270,
+      "stage": "written",
+      "target": 0,
+      "word": 56
+    },
+    "received": {
+      "flags": 1,
+      "frame": 35,
+      "frameBoss": false,
+      "frameServer": false,
+      "gameSeconds": 3399586.245,
+      "sequence": 1,
+      "sid": 15270,
+      "stage": "received",
+      "target": 0,
+      "word": 56
+    },
+    "popped": {
+      "flags": 9,
+      "frame": 35,
+      "frameBoss": false,
+      "frameServer": false,
+      "gameSeconds": 3399586.245,
+      "sequence": 2,
+      "sid": 15270,
+      "stage": "popped",
+      "target": 0,
+      "word": 56
+    },
+    "hostAfterSyncDecayPairs": [
+      [
+        {
+          "flags": 3,
+          "frame": 35,
+          "frameBoss": true,
+          "frameServer": true,
+          "gameSeconds": 3399589.966,
+          "sequence": 4,
+          "sid": 15270,
+          "stage": "decayBegin",
+          "target": 1,
+          "word": 56
+        },
+        {
+          "flags": 3,
+          "frame": 35,
+          "frameBoss": true,
+          "frameServer": true,
+          "gameSeconds": 3399589.966,
+          "sequence": 5,
+          "sid": 15270,
+          "stage": "decayEnd",
+          "target": 1,
+          "word": 48
+        }
+      ],
+      [
+        {
+          "flags": 3,
+          "frame": 35,
+          "frameBoss": true,
+          "frameServer": true,
+          "gameSeconds": 3399599.974,
+          "sequence": 6,
+          "sid": 15270,
+          "stage": "decayBegin",
+          "target": 1,
+          "word": 48
+        },
+        {
+          "flags": 3,
+          "frame": 35,
+          "frameBoss": true,
+          "frameServer": true,
+          "gameSeconds": 3399599.974,
+          "sequence": 7,
+          "sid": 15270,
+          "stage": "decayEnd",
+          "target": 1,
+          "word": 40
+        }
+      ],
+      [
+        {
+          "flags": 3,
+          "frame": 35,
+          "frameBoss": true,
+          "frameServer": true,
+          "gameSeconds": 3399609.974,
+          "sequence": 8,
+          "sid": 15270,
+          "stage": "decayBegin",
+          "target": 1,
+          "word": 40
+        },
+        {
+          "flags": 3,
+          "frame": 37,
+          "frameBoss": true,
+          "frameServer": true,
+          "gameSeconds": 3399609.974,
+          "sequence": 9,
+          "sid": 15270,
+          "stage": "decayEnd",
+          "target": 1,
+          "word": 32
+        }
+      ],
+      [
+        {
+          "flags": 3,
+          "frame": 37,
+          "frameBoss": true,
+          "frameServer": true,
+          "gameSeconds": 3399619.981,
+          "sequence": 10,
+          "sid": 15270,
+          "stage": "decayBegin",
+          "target": 1,
+          "word": 32
+        },
+        {
+          "flags": 3,
+          "frame": 37,
+          "frameBoss": true,
+          "frameServer": true,
+          "gameSeconds": 3399619.981,
+          "sequence": 11,
+          "sid": 15270,
+          "stage": "decayEnd",
+          "target": 1,
+          "word": 24
+        }
+      ],
+      [
+        {
+          "flags": 3,
+          "frame": 37,
+          "frameBoss": true,
+          "frameServer": true,
+          "gameSeconds": 3399629.983,
+          "sequence": 12,
+          "sid": 15270,
+          "stage": "decayBegin",
+          "target": 1,
+          "word": 24
+        },
+        {
+          "flags": 3,
+          "frame": 37,
+          "frameBoss": true,
+          "frameServer": true,
+          "gameSeconds": 3399629.983,
+          "sequence": 13,
+          "sid": 15270,
+          "stage": "decayEnd",
+          "target": 1,
+          "word": 16
+        }
+      ]
+    ],
+    "cracks": [
+      {
+        "before": [
+          40,
+          35
+        ],
+        "after": [
+          32,
+          37
+        ]
+      }
+    ],
+    "hostCurrent": {
+      "word": 16,
+      "frame": 37,
+      "frameFlags": 32
+    },
+    "clientCurrent": {
+      "word": 56,
+      "frame": 35,
+      "frameFlags": 0
+    },
+    "invalid": 0,
+    "overwritten": 0,
+    "otherObjectFieldsEqual": true,
+    "sharedObjectCount": 5361,
+    "localDerivedCount": 55,
+    "allOtherSharedFieldsEqual": true
+  },
+  "strictTcpGateComplete": false,
+  "remaining": [
+    "사건 사슬이 증명한 원본 authority 차이를 분리하는 비교기와 실제 정상 TCP 관문",
+    "5b3b 실제 로비/게임 네 불일치와 Native/guest 보존 계수",
+    "5b3c 고정 원문/다음 설정/오류 복구/결정론 대조",
+    "5c 배포",
+    "CP-POST-MOD-1 DN 계획",
+    "CP-POST-MOD-2 한영 MOD 개발 문서"
+  ],
+  "protection": {
+    "protected": {
+      "count": 3232,
+      "changed": []
+    },
+    "game": {
+      "count": 1393,
+      "changed": []
+    }
+  },
+  "observationUnitComplete": true
+}

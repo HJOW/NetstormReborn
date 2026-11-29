@@ -535,7 +535,7 @@ def reconnect_checkpoint_ready(peer):
     return participants >= 2
 
 
-def restart_peer(peers, args, mod_probe_start=None):
+def restart_peer(peers, args, mod_probe_start=None, bridge_watch=None):
     """기존 상대를 정상 종료한 뒤 같은 저장소의 새 프로세스에서 원본 복구 안내를 실제로 선택한다."""
     host, previous = peers  # 새 ID 중도 참가와 구별하여 이전 참가자의 가입 기록을 유지한다.
     previous.wait(lambda text: battle_ready(text) and reconnect_checkpoint_ready(previous),
@@ -566,11 +566,19 @@ def restart_peer(peers, args, mod_probe_start=None):
     resumed.wait(lambda text: any("Attempt to reconnect?" in row[-1] for row in fields(text, "raw_html_body")),
                  "저장 파일의 실제 시작 복구 안내", seconds=30)
     resumed.observe("restart-prompt")
+    if bridge_watch is not None:
+        resumed.call("netstorm_watch_bridge", sid=bridge_watch["sid"])  # 새 프로세스의 Native 복구 전에 같은 SID 관측만 켠다.
     resumed.action("click", "Yes", 10)
     resumed.wait(battle_ready, "재시작 참가자의 실제 일반 로그인14/PlayerKnown", seconds=60)
     if previous.mod_probe is not None:
         resumed.wait(lambda text: mod_probe_running(text, 2, mod_probe_start),
                      "재시작 뒤 최초 LAN 구성/seed와 실제 VM/세션 캐시 복구", seconds=30)
+    if bridge_watch is not None:
+        hold = time.monotonic() + bridge_watch["seconds"]  # Native 후속 감소를 관찰할 실제 OS 대기이며 게임 시각은 변경하지 않는다.
+        while time.monotonic() < hold:
+            resumed.call("netstorm_wait_frames", frames=120)  # 정상 프레임을 진행하며 각 대기는 짧게 끝낸다.
+        host.observe("bridge-observation")
+        resumed.observe("bridge-observation")
     deadline = time.monotonic() + 30  # phase14 이후 도착하는 전체 월드도 실제로 다 받을 때까지 기다린다.
     while time.monotonic() < deadline:  # 호스트는 움직이는 명령을 받지 않으므로 공유 상태가 안정되면 같아야 한다.
         current = [peer.report() for peer in (host, resumed)]
@@ -620,6 +628,7 @@ def main():
     parser.add_argument("--extra-build", action="store_true", help="골렘 생산 뒤 실제 썬 워크샾·단일 다리 건설을 추가 검증")
     parser.add_argument("--restart-peer", action="store_true", help="이전 참가자 정상 종료 후 같은 저장소의 새 프로세스에서 복구 안내·공유 월드/SP를 검증")
     parser.add_argument("--mod-probe", action="store_true", help="WB 검증 고정 모드를 새 사용자에 활성화하고 실제 LAN seed/RNG/p 사제 선택을 검사")
+    parser.add_argument("--trace-bridge-recovery", action="store_true", help="추가 건설한 다리의 Native 원문/수신/Pop/감소 관측과 복구 뒤 실제15초 대기(비교를 완화하지 않음)")
     args = parser.parse_args()  # 사용자 선택은 실제 포트·자산·출력 경로로만 제한한다.
     if args.peer_game_port is None:
         args.peer_game_port = args.game_port + 2 if args.game_port <= 65533 else args.game_port - 2  # 기본 자동 선택도 로비 충돌은 아래에서 거절한다.
@@ -638,6 +647,8 @@ def main():
         parser.error("참가자 재시작은 일반 전투와 함께 사용해야 합니다.")
     if args.mod_probe and args.lobby_only:
         parser.error("모드 입력 검사는 실제 전투 시작과 함께 사용해야 합니다.")
+    if args.trace_bridge_recovery and not (args.extra_build and args.restart_peer):
+        parser.error("다리 복구 관측은 --extra-build --restart-peer와 함께 사용해야 합니다.")
     args.exe, args.game, args.output = args.exe.resolve(strict=True), args.game.resolve(strict=True), args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=False)
     peers = []  # 이 호출이 실행한 두 자식만 종료 대상으로 보관한다.
@@ -683,8 +694,13 @@ def main():
                 result["production"] = produce_golem(peers)
             if args.extra_build:
                 result["extraBuild"] = build_extra(peers)
+                if args.trace_bridge_recovery:
+                    watched_sid = int(result["extraBuild"]["bridges"][0][0][0])  # 실제 배치가 만든 SID만 읽어 관측하며 번호를 합성하지 않는다.
+                    peers[0].call("netstorm_watch_bridge", sid=watched_sid)
+                    peers[0].observe("bridge-watch-start")
+                    result["bridgeWatch"] = dict(sid=watched_sid, seconds=15)
             if args.restart_peer:
-                result["restart"] = restart_peer(peers, args, result.get("modProbe"))
+                result["restart"] = restart_peer(peers, args, result.get("modProbe"), result.get("bridgeWatch"))
             if args.takeover:
                 host, bot = peers  # 이 호출이 직접 만든 실제 두 자식만 대상으로 삼는다.
                 if fields(steady[1], "raw_network_role") != [["0", "0"]]:

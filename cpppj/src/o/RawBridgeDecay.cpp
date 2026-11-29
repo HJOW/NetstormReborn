@@ -1,5 +1,6 @@
 //논리 스냅샷을 일괄 반영하지 않고 원문의 직접 쓰기와 재진입 효과를 같은 슬롯에 적용한다.
 #include "o/RawBridgeDecay.h"
+#include "o/RawBridgeObservation.h" // 원본 감소/Crack을 그대로 두고 지정 SID의 전후 값만 복사한다.
 #include "o/RawAuthorityState.h"
 #include "o/RawCanonPlacementSurrounding.h"
 #include <algorithm>
@@ -64,9 +65,12 @@ BridgeDecayWalk RawBridgeDecay::Collect(Sid root) const {
 }
 //수명은 signed DWORD에서 빼고 음수면0으로 제한한다. 제거 분기는 WORD를 쓰지 않는다.
 void RawBridgeDecay::ApplyLife(Sid sid,std::int32_t reduction) const {
+    const auto observationFlags=[this]{return ((authority_?authority_->boss:mode_.authority)?1U:0U)|((authority_?authority_->server:mode_.server)?2U:0U);}; // 진단 경계마다 실제 현재 boss/server를 읽으며 게임 분기로 사용하지 않는다.
+    const auto observationStorage=RawBridgeObservation::Watching(sid.value)?reinterpret_cast<std::uintptr_t>(pool_.Bytes().data()):0; // 하위 효과의 재확보를 새 Native 예외나 무효 span 읽기로 바꾸지 않는다.
+    if(RawBridgeObservation::Watching(sid.value))RawBridgeObservation::RecordRaw(BridgeObservationStage::DecayBegin,sid.value,pool_.Slot(sid),reduction,observationFlags());
     const auto previous=static_cast<std::int32_t>((Read(pool_.Slot(sid),12,2)&0x78U)>>3);
     auto remaining=std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(previous)-std::bit_cast<std::uint32_t>(reduction));if (remaining<0) remaining=0;
-    if (!remaining && (authority_ ? authority_->server : mode_.server)) { const auto side=Code(sid).side;Need(hooks_.destroy)(sid,side=='J' || side=='K' ? kBridgePlankRemoval : 0U);return; }
+    if (!remaining && (authority_ ? authority_->server : mode_.server)) { const auto side=Code(sid).side;Need(hooks_.destroy)(sid,side=='J' || side=='K' ? kBridgePlankRemoval : 0U);if(RawBridgeObservation::Watching(sid.value))RawBridgeObservation::RecordPool(BridgeObservationStage::Destroyed,sid.value,pool_,observationStorage,reduction,observationFlags());return; }
     auto raw=Bytes(sid);Put(raw,12,(Read(raw,12,2)&~0x78U)|((static_cast<std::uint32_t>(remaining)*8U)&0x78U),2);Need(hooks_.notifySurface)(sid);
     if (remaining<kBridgeCrackLife && previous>=kBridgeCrackLife) {
         const auto current=pool_.Slot(sid);if (current[10]>=frames_.size()) throw std::out_of_range("다리 수명 통지 뒤의 현재 TYPE 범위");
@@ -74,6 +78,7 @@ void RawBridgeDecay::ApplyLife(Sid sid,std::int32_t reduction) const {
         if (frame!=-1) { Put(Bytes(sid),36,static_cast<std::uint32_t>(frame));Need(hooks_.refresh)(sid); }
     } else if (mode_.debugRedraw) Need(hooks_.refresh)(sid);
     if (remaining<=kBridgeCarrierLife) Need(hooks_.carriers)(sid);
+    if(RawBridgeObservation::Watching(sid.value))RawBridgeObservation::RecordPool(BridgeObservationStage::DecayEnd,sid.value,pool_,observationStorage,reduction,observationFlags()); // 정상 완료 이후의 유효한 저장만 관측하며 전송을 추가하지 않는다.
 }
 //각 방문의 삭제가 바꾼 dead/WORD는 다음 방문에서 다시 읽으며 전체를 사본으로 되돌리지 않는다.
 void RawBridgeDecay::Cell(Sid root) const {

@@ -1,5 +1,6 @@
 // PE004ad170의35BYTE 쓰기와00432fe0의압축을 복원하며 단독 캠페인에서도 writer를 생략하지 않는다.
 #include "o/RawSquidTransmission.h"
+#include "o/RawBridgeObservation.h" // 명시한 SID의 압축 전 원문만 복사하며 writer/전송 결과를 바꾸지 않는다.
 #include "o/SquidFactory.h"
 #include <algorithm>
 #include <bit>
@@ -27,6 +28,7 @@ std::int32_t RawSquidTransmission::Write(Sid sid,std::uint32_t writerArgument) c
     std::copy_n(raw.begin()+14,8,packet.begin()+6);std::copy_n(raw.begin()+12,2,packet.begin()+14);
     packet[16]=raw[10];packet[17]=raw[11];packet[18]=raw[34];
     std::copy_n(raw.begin()+42,8,packet.begin()+19);std::copy_n(raw.begin()+26,2,packet.begin()+27);packet[29]=raw[35];std::copy_n(raw.begin()+36,4,packet.begin()+30);packet[34]=raw[40];
+    RawBridgeObservation::RecordPacket(BridgeObservationStage::Written,std::span<const std::uint8_t>(packet).first(35),0,writerArgument); // 인자1은 전체 동기화 writer이며 선언 길이와 실제35BYTE를 구별한다.
     if (!state_.compress) return 35;
     std::array<std::uint8_t,35> saved{};std::copy_n(packet.begin(),saved.size(),saved.begin()); // 같은버퍼의압축출력전에원문35BYTE를보관한다.
     return Compress(saved);

@@ -4093,3 +4093,10 @@ target_sources(netstorm_tests PRIVATE ClientLanRecoveryTests.cpp ClientSavedStat
 add_executable(netstorm_client_lan_recovery_tests FocusedTestMain.cpp ClientLanRecoveryTests.cpp ClientSavedStateImageTests.cpp)
 target_link_libraries(netstorm_client_lan_recovery_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_client_lan_recovery_tests)
+
+# 선택 관측의 고정 메모리/실제 writer·reader/원본 다리 감소 기대값을 함께 검사한다.
+target_sources(netstorm_tests PRIVATE RawBridgeObservationTests.cpp BridgeRecoveryDiagnosticsTests.cpp)
+add_executable(netstorm_bridge_recovery_observation_tests FocusedTestMain.cpp RawBridgeObservationTests.cpp BridgeRecoveryDiagnosticsTests.cpp BridgeDecayTests.cpp)
+target_link_libraries(netstorm_bridge_recovery_observation_tests PRIVATE netstorm)
+target_compile_definitions(netstorm_bridge_recovery_observation_tests PRIVATE NETSTORM_BRIDGEDECAY_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/bridgedecay-x86.tsv")
+netstorm_apply_compiler_options(netstorm_bridge_recovery_observation_tests)

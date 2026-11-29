@@ -230,7 +230,7 @@ TEST_CASE(McpProtocol_InitializeListPingAndErrors) {
     CHECK(reply);
     std::vector<std::string> names;
     for (const auto& tool : (*reply)["result"]["tools"].Items()) { names.push_back(tool["name"].AsString()); CHECK(tool["inputSchema"]["type"].AsString() == "object" && !tool["description"].AsString().empty()); }
-    CHECK(names == (std::vector<std::string>{"netstorm_status", "netstorm_report", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit"}));
+    CHECK(names == (std::vector<std::string>{"netstorm_status", "netstorm_report", "netstorm_watch_bridge", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit"}));
     reply = protocol.Handle(*Json::Parse(R"({"jsonrpc":"2.0","id":5,"method":"no/such"})"), none);
     CHECK(reply && (*reply)["error"]["code"].AsInt() == -32601 && !(*reply).Has("result"));
     reply = protocol.Handle(Json(5), none);
