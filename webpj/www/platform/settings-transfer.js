@@ -18,7 +18,7 @@ export function validateSettingsTransfer(value) {
     if (!object(value) || value.format !== SETTINGS_TRANSFER_FORMAT || value.version !== SETTINGS_TRANSFER_VERSION || !object(value.settings) || !object(value.progress)) throw invalid('format');
     const settings = {}, progress = {}, seen = new Set(); // 적용 전 완전히 검증할 설정/진행 사본과 대소문자 중복 검사다.
     for (const key of Object.keys(value.settings)) { // 알 수 없는 키와 prototype 속성은 설정으로 받아들이지 않는다.
-        if (!Object.hasOwn(SETTING_DEFINITIONS, key)) throw invalid('settings');
+        if (key !== 'maxFPS' && !Object.hasOwn(SETTING_DEFINITIONS, key)) throw invalid('settings'); // 과거 백업의 폐기한 FPS 키만 이행 중 버린다.
     }
     for (const [key, definition] of Object.entries(SETTING_DEFINITIONS)) { // 빈 값/잘못된 음량 등을 조용히 기본값으로 덮지 않는다.
         const next = Object.hasOwn(value.settings, key) ? normalizeSetting(key, value.settings[key]) : definition.fallback; // 현재 키의 정규화 값이다.

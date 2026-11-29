@@ -1,47 +1,64 @@
-// 옵션 메뉴 Frame Rate(프레임 상한)의 값 해석·선택지·Tell 대상·프레임 처리 판단을 검사한다. 근거: cpppj `FrameRateOption.cpp`(후순위 F1). 게임을 실행하지 않는다. (2026-11-20 WB04-E1094)
+// 출력 모드와 실제 메뉴/저장/직접 명령 경계에서 웹의 향상 잠금과 원본 표시 주기를 확인한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FRAME_RATE_CHOICES, ORIGINAL_FRAME_RATE, frameDue, frameRateChoices, normalizeFrameRate, parseFrameRateTarget } from '../www/core/frame-rate-option.js';
+import { FRAME_QUALITY_CHOICES, ORIGINAL_FRAME_RATE, frameDue, frameQualityChoices, normalizeFrameQuality, parseFrameQualityTarget } from '../www/core/frame-rate-option.js';
 import { buildOptionsItems } from '../www/ui/option-menus.js';
-import { Settings } from '../www/platform/settings.js';
+import { Settings, SETTINGS_STORAGE_KEY } from '../www/platform/settings.js';
+import { parseSettingsTransfer, serializeSettingsTransfer } from '../www/platform/settings-transfer.js';
+import { Progress } from '../www/platform/progress.js';
+import { Netstorm } from '../www/netstorm.js';
 
-test('프레임 상한 값: 0·범위 밖·정수가 아닌 값은 원본 기본 75 이고 1~1000 은 그대로 인정한다', () => {
-    assert.deepEqual([...FRAME_RATE_CHOICES], [60, 75, 120]); assert.equal(ORIGINAL_FRAME_RATE, 75);
-    for (const value of [0, -1, 1001, 2000, 1.5, NaN, undefined, null, '60']) assert.equal(normalizeFrameRate(value), 75, String(value));
-    for (const value of [1, 30, 60, 75, 90, 120, 1000]) assert.equal(normalizeFrameRate(value), value);
+// 실제 저장 형식의 이행과 원문 삭제를 관찰할 메모리 저장소다.
+function storageWith(values) {
+    const map = new Map([[SETTINGS_STORAGE_KEY, JSON.stringify({ version: 1, values })], ['other', 'keep']]); // 이행 전 저장 원문과 무관한 키다.
+    return { map, getItem: (key) => map.get(key) ?? null, setItem: (key, text) => map.set(key, text) };
+}
+
+test('웹 출력 모드: 기본만 유효하고 향상/옛 FPS/무효 입력은 모두 기본이다', () => {
+    assert.deepEqual([...FRAME_QUALITY_CHOICES], [0, 1]); assert.equal(ORIGINAL_FRAME_RATE, 75);
+    for (const value of [0, 1, 60, 75, 120, -1, NaN, '1', undefined, null]) assert.equal(normalizeFrameQuality(value), 0); // 웹에서 임의 저장값으로 향상을 켤 수 없다.
+    assert.equal(parseFrameQualityTarget('Patch1101.SetFrameQuality(0)'), 0);
+    assert.equal(parseFrameQualityTarget('PATCH1101.SETFRAMEQUALITY(1)'), 1);
+    for (const value of ['Patch1101.SetFrameRate(120)', 'Patch1101.SetFrameQuality(01)', 'Patch1101.SetFrameQuality(+1)', 'Patch1101.SetFrameQuality(1 )', 'Patch1101.SetFrameQuality(2)', '']) assert.equal(parseFrameQualityTarget(value), null); // 모드가 아닌 숫자와 느슨한 명령 문법을 거부한다.
 });
 
-test('Tell 대상: 접두·닫는 괄호가 정확하고 선택지 안의 10진 정수만 값이며 대소문자는 무시한다', () => {
-    assert.equal(parseFrameRateTarget('Patch1101.SetFrameRate(60)'), 60); assert.equal(parseFrameRateTarget('patch1101.setframerate(120)'), 120); assert.equal(parseFrameRateTarget('PATCH1101.SETFRAMERATE(75)'), 75);
-    for (const bad of ['Patch1101.SetFrameRate(90)', 'Patch1101.SetFrameRate(060x)', 'Patch1101.SetFrameRate(-60)', 'Patch1101.SetFrameRate( 60)', 'Patch1101.SetFrameRate(60', 'Patch1101.SetFrameRate()', 'Patch1101.SetDifficulty(1)', 'SetFrameRate(60)', '', null, undefined]) assert.equal(parseFrameRateTarget(bad), null, String(bad));
+test('기본 출력 일정: 임의 FPS 인자를 받아도 원본 내부75 기준을 유지한다', () => {
+    assert.equal(frameDue(0, null), true); assert.equal(frameDue(11.8, 0), false); assert.equal(frameDue(11.9, 0), true); assert.equal(frameDue(16.7, 0), true);
+    for (const oldRate of [1, 60, 75, 120, 1000]) { // 옛 호출자의 세 번째 인자가 표시 속도를 바꾸지 않는다.
+        let last = 0, handled = 0; //144Hz 모니터의 실제 표시 기회와 처리한 원본 루프 수다.
+        for (let step = 1; step <= 144; step += 1) { const now = step * 1000 / 144; if (frameDue(now, last, oldRate)) { handled += 1; last = now; } } // 동일한 표시 기회 열을 재생한다.
+        assert.equal(handled, 72);
+    }
 });
 
-test('옵션 선택지: 원본 기본에만 Original 표시가 붙고 현재 상한에 체크가 붙는다', () => {
-    assert.deepEqual(frameRateChoices(0), [{ label: '60 FPS', number: 60, checked: false }, { label: '75 FPS (Original)', number: 75, checked: true }, { label: '120 FPS', number: 120, checked: false }]);
-    assert.deepEqual(frameRateChoices(120).map((choice) => choice.checked), [false, false, true]); assert.deepEqual(frameRateChoices(60).map((choice) => choice.checked), [true, false, false]);
-    // 선택지 밖의 수동 값(예: 90)은 체크가 없다(원본 비교 그대로).
-    assert.deepEqual(frameRateChoices(90).map((choice) => choice.checked), [false, false, false]);
+test('저장 이행: 숫자 FPS와 잠긴 향상을 버리고 나머지 사용자 설정을 보존한다', () => {
+    for (const maxFPS of [60, 75, 120, 1000]) { // 예전 제품의 수동 상한과 향상 저장본을 함께 복구한다.
+        const storage = storageWith({ maxFPS, frameQuality: 1, soundVolume: 2, language: 2 }), settings = new Settings({ storage }); // 실제 제품 설정 소유자다.
+        assert.equal(settings.get('frameQuality'), 0); assert.equal(settings.get('maxFPS'), undefined); assert.equal(settings.set('maxFPS', 120), false); assert.equal(settings.set('frameQuality', 1), false);
+        const saved = JSON.parse(storage.getItem(SETTINGS_STORAGE_KEY)).values; // 이행 결과가 메모리에만 머물지 않는지 확인한다.
+        assert.equal(saved.frameQuality, 0); assert.equal(Object.hasOwn(saved, 'maxFPS'), false); assert.equal(saved.soundVolume, 2); assert.equal(saved.language, 2); assert.equal(storage.map.get('other'), 'keep');
+        assert.equal(new Settings({ storage }).get('frameQuality'), 0);
+    }
 });
 
-test('프레임 처리 판단: 첫 프레임은 항상 처리하고 상한 간격(허용 1.5ms)보다 빨리 온 프레임은 건너뛴다', () => {
-    assert.equal(frameDue(0, null, 75), true); assert.equal(frameDue(5, undefined, 120), true);
-    // 75 FPS 간격은 13.33ms 이므로 11.83ms 미만은 건너뛴다. 60Hz 표시(16.7ms)는 매 프레임 처리된다.
-    assert.equal(frameDue(11.8, 0, 75), false); assert.equal(frameDue(11.9, 0, 75), true); assert.equal(frameDue(16.7, 0, 75), true);
-    // 144Hz 표시(6.94ms)에서는 한 프레임 걸러 처리해 약 72 FPS 로 돈다.
-    let last = 0, handled = 0; for (let step = 1; step <= 144; step += 1) { const now = step * 1000 / 144; if (frameDue(now, last, 75)) { handled += 1; last = now; } }
-    assert.ok(handled >= 70 && handled <= 76, `처리 ${handled}`);
-    // 상한 60 이면 120Hz 표시를 절반으로, 상한 120 이면 120Hz 표시를 모두 처리한다.
-    last = 0; handled = 0; for (let step = 1; step <= 120; step += 1) { const now = step * 1000 / 120; if (frameDue(now, last, 60)) { handled += 1; last = now; } } assert.equal(handled, 60);
-    last = 0; handled = 0; for (let step = 1; step <= 120; step += 1) { const now = step * 1000 / 120; if (frameDue(now, last, 120)) { handled += 1; last = now; } } assert.equal(handled, 120);
+test('설정 백업: 예전 maxFPS와 다른 플랫폼의 향상을 기본으로 이행하며 진행을 보존한다', () => {
+    const raw = JSON.parse(serializeSettingsTransfer(new Settings(), new Progress())); // 현재 유효 백업에 과거/다른 플랫폼 값만 더한다.
+    raw.settings.maxFPS = 120; raw.settings.frameQuality = 1; raw.progress.DoneTheWarBegins = '1';
+    const loaded = parseSettingsTransfer(JSON.stringify(raw)); // 저장 전에 실제 제품 검증기를 거친 결과다.
+    assert.equal(loaded.settings.frameQuality, 0); assert.equal(Object.hasOwn(loaded.settings, 'maxFPS'), false); assert.equal(loaded.progress.DoneTheWarBegins, '1');
 });
 
-test('메인 메뉴 Options: 웹 항목에는 Frame Rate 하위 목록이 있고 원본 비교 항목에는 없다', () => {
-    const settings = new Settings();
-    const web = buildOptionsItems(settings), first = web.find((item) => item.label === 'Frame Rate');
-    assert.equal(first.kind, 'submenu'); assert.equal(first.label, 'Frame Rate');
-    assert.deepEqual(first.items.map((item) => [item.label, item.checked, item.command.name, item.command.argument]),
-        [['60 FPS', false, 'Tell', 'Patch1101.SetFrameRate(60)'], ['75 FPS (Original)', true, 'Tell', 'Patch1101.SetFrameRate(75)'], ['120 FPS', false, 'Tell', 'Patch1101.SetFrameRate(120)']]);
-    // 설정을 바꾸면 체크가 따라가고, 원본 스크린샷 비교용 includeAll 항목에는 만들지 않는다.
-    settings.set('maxFPS', 120); assert.deepEqual(buildOptionsItems(settings).find((item) => item.label === 'Frame Rate').items.map((item) => item.checked), [false, false, true]);
-    assert.equal(buildOptionsItems(settings, { includeAll: true }).some((item) => item.label === 'Frame Rate'), false);
+test('직접 Tell: 옛 FPS와 향상 명령으로 출력/저장 잠금을 우회하지 못한다', () => {
+    const app = Object.create(Netstorm.prototype), settings = new Settings(); // 파일/대화창 생성에 도달하면 실패하도록 필요한 실제 설정 경계만 둔다.
+    Object.assign(app, { _settings: settings, _mainMenu: {}, _gameData: {}, _resources: {} });
+    for (const target of ['Patch1101.SetFrameRate(120)', 'PATCH1101.SETFRAMERATE(60)', 'Patch1101.SetFrameQuality(1)', 'Patch1101.SetFrameQuality(0)']) assert.equal(app._openTell(target), true); // 실제 앱의 명령 분배를 실행한다.
+    assert.equal(settings.get('frameQuality'), 0); assert.equal(settings.get('maxFPS'), undefined);
+});
+
+test('메인 Options: 기본 체크·향상 비활성 두 행만 있고 원본 비교 메뉴에는 추가하지 않는다', () => {
+    const settings = new Settings(), items = buildOptionsItems(settings), output = items.find((item) => item.label === 'Frame Output'); // 실제 메뉴 정의다.
+    assert.deepEqual(output.items.map((item) => [item.label, item.checked, item.enabled, item.command.argument]), [['Basic', true, true, 'Patch1101.SetFrameQuality(0)'], ['Enhanced (Locked)', false, false, 'Patch1101.SetFrameQuality(1)']]);
+    assert.deepEqual(frameQualityChoices().map((choice) => choice.number), [0, 1]);
+    assert.equal(items.some((item) => item.label === 'Frame Rate'), false);
+    assert.equal(buildOptionsItems(settings, { includeAll: true }).some((item) => item.label === 'Frame Output'), false);
 });

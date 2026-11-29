@@ -101,8 +101,8 @@ for (const dpr of [1.25, 2]) test.describe(`고DPI ${dpr}`, () => {
       for (let frames = 0; frames < 1200 && await page.evaluate(() => window.netstorm.state !== 'mainMenu'); frames += 20) await step(page, 20);
       expect(await page.evaluate(() => window.netstorm.state)).toBe('mainMenu'); await step(page);
       expect(await page.evaluate(() => devicePixelRatio)).toBe(dpr); await inspect(page, 'menu', evidence.rows);
-      await clickLabel(page, 'Options'); await clickLabel(page, 'Frame Rate'); await clickLabel(page, '60 FPS');
-      expect(await page.evaluate(() => window.netstorm._settings.get('maxFPS'))).toBe(60); await inspect(page, 'option-input', evidence.rows);
+      await clickLabel(page, 'Options'); await clickLabel(page, 'Frame Output'); await clickLabel(page, 'Basic');
+      expect(await page.evaluate(() => window.netstorm._settings.get('frameQuality'))).toBe(0); await inspect(page, 'option-input', evidence.rows);
       await installAllyAi(page, 'thewarbegins'); await page.evaluate(() => window.netstorm._beginCampaignFromDialog('TheWarBegins'));
       // 안내의 Play Mission을 누르기 전까지만 로그인/파일 읽기를 기다린다.
       for (let frames = 0; frames < 1500; frames += 5) {
@@ -180,10 +180,10 @@ for (const dpr of [1.25, 2]) test.describe(`한국어 고DPI ${dpr}`, () => {
       expect(evidence.font.faces.some((face) => face.status === 'loaded' && face.family.replace(/["'\s]/g, '').toLowerCase().includes('galmuri11'))).toBe(true);
       await inspect(page, 'korean-menu', evidence.rows); evidence.pointers.push(await pointer(page));
       // 번역된 실제 메뉴 라벨을 원래 제어점으로 찾아 누른다.
-      for (const key of ['Options', 'Frame Rate', '60 FPS']) {
+      for (const key of ['Options', 'Frame Output', 'Basic']) {
         const label = await page.evaluate((text) => window.netstorm._resources.translate(text), key); await clickLabel(page, label);
       }
-      expect(await page.evaluate(() => window.netstorm._settings.get('maxFPS'))).toBe(60); await inspect(page, 'korean-option-input', evidence.rows);
+      expect(await page.evaluate(() => window.netstorm._settings.get('frameQuality'))).toBe(0); await inspect(page, 'korean-option-input', evidence.rows);
       await installAllyAi(page, 'thewarbegins'); await page.evaluate(() => window.netstorm._beginCampaignFromDialog('TheWarBegins'));
       // 첫 안내가 준비되면 멈춘다. Play Mission/다음 안내 단추는 누르지 않는다.
       for (let frames = 0; frames < 1500; frames += 5) {

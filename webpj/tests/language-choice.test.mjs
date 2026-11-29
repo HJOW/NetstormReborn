@@ -30,9 +30,9 @@ test('저장된 선택: 설정 JSON 의 language 1·2 만 언어가 되고 자�
     assert.equal(savedLanguage(storage('{}', true)), null); assert.equal(savedLanguage(null), null); assert.equal(savedLanguage(undefined), null);
 });
 
-test('메인 메뉴 Options: Language 하위 목록이 Frame Rate 앞에 있고 현재 언어에 체크하며 원본 비교 항목에는 없다', () => {
+test('메인 메뉴 Options: Language 하위 목록이 Frame Output 앞에 있고 현재 언어에 체크하며 원본 비교 항목에는 없다', () => {
     const settings = new Settings(), items = buildOptionsItems(settings, { language: 'korean' });
-    assert.deepEqual(items.slice(0, 2).map((item) => item.label), ['Language', 'Frame Rate']);
+    assert.deepEqual(items.slice(0, 2).map((item) => item.label), ['Language', 'Frame Output']);
     assert.deepEqual(items[0].items.map((item) => [item.label, item.checked, item.command.name, item.command.argument]), [['English', false, 'Tell', 'Patch1101.SetLanguage(1)'], ['한국어', true, 'Tell', 'Patch1101.SetLanguage(2)'], ['Japanese', false, 'Tell', 'Patch1101.SetLanguage(3)']]);
     assert.deepEqual(buildOptionsItems(settings)[0].items.map((item) => item.label), ['English', 'Korean', 'Japanese']);
     assert.deepEqual(buildOptionsItems(settings)[0].items.map((item) => item.checked), [true, false, false]);

@@ -112,8 +112,8 @@ test('xlat.korean: UTF-8·중복 없음·메뉴 라벨 전부 번역', () => {
     collect(buildOptionsItems(settings));
     collect(buildHelpItems({ includeAll: true }));
     // 숫자만 있는 해상도 라벨(640 by 480 …)은 번역하지 않는다.
-    // 프레임 상한 항목('60 FPS' 등)은 cpppj 처럼 각 선택지 자신의 표기를 쓰고 번역하지 않는다(제목 'Frame Rate' 는 번역한다). 언어 이름('English'·'한국어')도 각 언어 자신의 표기라 번역하지 않는다(제목 'Language' 는 번역한다). (2026-11-20 WB04-E1094·E1095)
-    const untranslatable = new Set(['640 by 480', '800 by 600', '1024 by 768', '60 FPS', '75 FPS (Original)', '120 FPS', 'English', 'Korean', '한국어', 'Japanese', '日本語']);
+    // 출력 모드 문구는 번역하고 언어 이름과 숫자 해상도만 원래 표기를 유지한다.
+    const untranslatable = new Set(['640 by 480', '800 by 600', '1024 by 768', 'English', 'Korean', '한국어', 'Japanese', '日本語']);
     const missing = [...labels].filter((label) => !untranslatable.has(label) && !korean.translations.has(label));
     assert.deepEqual(missing, [], '번역이 없는 라벨');
     // 미션의 TYPE·분류 등은 원본 자산에서 동적으로 들어오므로 메뉴 집합으로 전체 번역표를 제한하지 않는다.
@@ -383,7 +383,7 @@ test('buildPopupItems: translate 로 Options·Help 라벨을 번역하고 구조
         assert.equal(item.checked, plain[index].checked);
     });
     assert.deepEqual(translated.filter((item) => item.kind !== 'separator').map((item) => item.label), [
-        '언어', '프레임 속도', '난이도', '소리 켜기', '음악 재생', '바람 소리', '스피커 좌우 바꾸기', '효과음 음량', '음악 음량', '전체 화면 가장자리 스크롤', '자동 데모', '시작 시 팁 표시', '모드 관리', '모두 초기화', '설정 불러오기', '설정 복사',
+        '언어', '프레임 출력', '난이도', '소리 켜기', '음악 재생', '바람 소리', '스피커 좌우 바꾸기', '효과음 음량', '음악 음량', '전체 화면 가장자리 스크롤', '자동 데모', '시작 시 팁 표시', '모드 관리', '모두 초기화', '설정 불러오기', '설정 복사',
     ]);
     // 하위 음량 목록도 번역되고 현재 단계 체크는 그대로다.
     const volume = translated.find((item) => item.kind === 'submenu' && item.label === '효과음 음량');
@@ -418,7 +418,7 @@ test('PopupMenu: 한국어 Options 메뉴 크기·그리기·명령 실행', () 
     popup.draw(surface);
     const before = surface.pixels.slice();
     assert.ok(before.some((value) => value !== 0));
-    // '소리 켜기' 행 가운데를 누르면 영어와 같은 명령이 실행된다(맨 앞은 하위 메뉴 Frame Rate 이므로 행 위치를 찾아서 누른다).
+    // '소리 켜기' 행 가운데를 누르면 영어와 같은 명령이 실행된다(맨 앞은 하위 메뉴 Frame Output 이므로 행 위치를 찾아서 누른다).
     const row = list.controlPoint('소리 켜기');
     popup.pointerDown(row.x, row.y);
     assert.deepEqual(commands.map((command) => [command.name, command.argument]), [['Toggle', 'sound']]);

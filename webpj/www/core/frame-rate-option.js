@@ -1,43 +1,35 @@
-// 옵션 메뉴 Frame Rate(프레임 상한) 선택지와 Tell 대상 해석을 옮긴 모듈이다(cpppj `client/FrameRateOption.cpp/.h` 후순위 F1, 원본 기본 상한 `DAT_005318d8 = 0x4b` = 75).
-// 사용:
-//   normalizeFrameRate(configured) → 설정 maxFPS 값(없으면 0)을 1~1000 이면 그대로, 아니면 원본 기본 75 로 바꾼다. 1~1000 사이의 임의 값도 수동 설정으로 인정한다.
-//   parseFrameRateTarget(target) → "Patch1101.SetFrameRate(60)" 같은 Tell 대상에서 선택지(60·75·120)에 있는 정수만 돌려주고 그 밖은 null 이다(대소문자 무시, 접두·닫는 괄호가 정확해야 한다).
-//   frameRateChoices(configured) → 옵션 메뉴 항목 { label, number, checked } 목록이다(원본 기본 75 에는 " (Original)" 을 붙이고 현재 상한에 체크한다).
-//   frameDue(now, last, rate) → rAF 시각(ms)이 마지막 처리 시각에서 상한 간격(1000/rate, 표시 주기 흔들림 허용 1.5ms)만큼 지났으면 true(그 프레임을 처리) 이다.
-// 이 모듈은 DOM 을 쓰지 않는다. (2026-11-20 WB04-E1094: 원본 75 FPS 상한과 60·120 선택을 웹 프레임 루프에 적용하기 위해 추가)
+// 출력 프레임의 기본/향상 계약이다. 웹은 원본 기준 기본만 실행하며 향상은 잠금 표시한다.
+// 원본의 내부75 상한은 표시 일정에만 사용하고 저장값/일반 명령으로 조절하지 않는다.
 
-// 옵션 메뉴가 제공하는 프레임 상한 선택지와 원본 기본값이다. (2026-11-20 WB04-E1094)
-export const FRAME_RATE_CHOICES = Object.freeze([60, 75, 120]);
+// 원본 10.78의 내부 화면 루프 상한이다. 대상별 애니메이션 타이머와 구별한다.
 export const ORIGINAL_FRAME_RATE = 75;
-// Tell 대상의 접두이다. 소문자로 비교한다. (2026-11-20 WB04-E1094)
-const TARGET_PREFIX = 'patch1101.setframerate(';
-// 표시 주기(rAF) 시각이 흔들려도 상한 근처의 프레임을 버리지 않게 하는 허용치(ms)이다. 60Hz 표시에서 75 상한(13.33ms)이 매 프레임 처리되도록 둔다. (2026-11-20 WB04-E1094)
+// 공통 저장 번호다. 웹의 유효 모드는 기본0뿐이며 향상1은 잠금 행을 표시할 때만 쓴다.
+export const FRAME_QUALITY_CHOICES = Object.freeze([0, 1]);
+// 모드 선택 Tell의 정확한 접두와 rAF 시각 흔들림 허용 밀리초다.
+const TARGET_PREFIX = 'patch1101.setframequality(';
 const JITTER_MS = 1.5;
 
-// 설정 값을 상한(fps)으로 바꾼다. 0·범위 밖·정수가 아닌 값은 원본 기본이다. (2026-11-20 WB04-E1094)
-export function normalizeFrameRate(configured) {
-    return Number.isInteger(configured) && configured >= 1 && configured <= 1000 ? configured : ORIGINAL_FRAME_RATE;
-}
+// 웹에서 받은 어떤 저장/직접 입력도 기본으로 정규화하여 잠금을 우회하지 못하게 한다.
+export function normalizeFrameQuality() { return 0; }
 
-// Tell 대상에서 선택지 안의 프레임 상한만 읽는다. 숫자는 10진 숫자만 받고 부호·공백·소수는 거부한다. (2026-11-20 WB04-E1094)
-export function parseFrameRateTarget(target) {
-    const lower = String(target ?? '').toLowerCase();
+// 공통 모드 명령의0/1 한 자리만 읽는다. 실제 웹 적용 가능 여부는 정규화에서 결정한다.
+export function parseFrameQualityTarget(target) {
+    const lower = String(target ?? '').toLowerCase(); // 원본 명령과 같은 대소문자 무시 비교다.
     if (!lower.startsWith(TARGET_PREFIX) || !lower.endsWith(')')) return null;
-    const digits = lower.slice(TARGET_PREFIX.length, -1);
-    if (!/^[0-9]+$/u.test(digits)) return null;
-    const value = Number(digits);
-    return FRAME_RATE_CHOICES.includes(value) ? value : null;
+    const digits = lower.slice(TARGET_PREFIX.length, -1); // 부호·공백·선행0을 받지 않는 저장 번호다.
+    return digits === '0' || digits === '1' ? Number(digits) : null;
 }
 
-// 옵션 메뉴 항목 목록을 만든다. configured 는 설정 maxFPS 값이다. (2026-11-20 WB04-E1094)
-export function frameRateChoices(configured) {
-    const current = normalizeFrameRate(configured);
-    // 선택지마다 항목을 만든다(원본 기본에는 Original 표시를 붙인다).
-    return FRAME_RATE_CHOICES.map((rate) => ({ label: `${rate} FPS${rate === ORIGINAL_FRAME_RATE ? ' (Original)' : ''}`, number: rate, checked: rate === current }));
+// 옛 FPS 선택은 아무 상태도 바꾸지 않고 소비하여 파일/대화창 요청으로도 이어지지 않게 한다.
+export function isLegacyFrameRateTarget(target) { return String(target ?? '').toLowerCase().startsWith('patch1101.setframerate('); }
+
+// 기본에는 체크·사용 가능, 향상에는 잠금 문구·사용 불가를 명시하여 마우스/키 입력을 모두 막는다.
+export function frameQualityChoices() {
+    return [{ label: 'Basic', number: 0, checked: true, enabled: true }, { label: 'Enhanced (Locked)', number: 1, checked: false, enabled: false }];
 }
 
-// 이번 rAF 프레임을 처리할지 정한다. last 가 null 이면(첫 프레임) 항상 처리한다. (2026-11-20 WB04-E1094)
-export function frameDue(now, last, rate) {
+// 이번 rAF가 원본 기준의 다음 표시 기회인지 확인한다. 사용자가 넘긴 FPS 인자는 사용하지 않는다.
+export function frameDue(now, last) {
     if (last === null || last === undefined) return true;
-    return now - last >= 1000 / rate - JITTER_MS;
+    return now - last >= 1000 / ORIGINAL_FRAME_RATE - JITTER_MS;
 }

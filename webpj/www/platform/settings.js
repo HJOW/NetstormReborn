@@ -37,8 +37,8 @@ export const SETTING_DEFINITIONS = Object.freeze({
     useBanners: Object.freeze({ kind: 'toggle', fallback: 0 }),
     // 반시계 방향 조각 회전(옵션 메뉴 Counterclockwise Piece Rotation·C 키)이다. 원본 options.cfg 의 rotmode 이며 키가 없으면 0(시계 방향)이다. 저장되지 않아 재시작하면 사라지던 것을 설정 키로 올렸다. (2026-11-21 WB04-E1151)
     rotmode: Object.freeze({ kind: 'toggle', fallback: 0 }),
-    // 프레임 상한(maxFPS, 60·75·120 선택)이다. 키가 없거나 0 이면 원본 기본 75 로 해석한다(core/frame-rate-option.js). (2026-11-20 WB04-E1094)
-    maxFPS: Object.freeze({ kind: 'integer', fallback: 0 }),
+    // 공통 출력 모드다. 웹은 기본0만 저장/사용하며 향상1·잘못된 값은 기본으로 복구한다.
+    frameQuality: Object.freeze({ kind: 'basic', fallback: 0 }),
     // 언어 선택이다. 0 은 자동(?lang, 없으면 브라우저 언어), 1 은 English, 2 는 한국어, 3 은 일본어이며 옵션 메뉴 Language 가 쓰고 다시 불러 적용한다(platform/language-choice.js). (2026-11-20 WB04-E1095)
     language: Object.freeze({ kind: 'integer', fallback: 0 }),
     // 적 AI 난이도다. 1 쉬움·2 보통·3 어려움이며 키가 없거나 0 이면 보통으로 해석한다(core/difficulty-option.js·ai-difficulty.js). 새 미션의 적 AI 생성 때 읽힌다. (2026-11-20 WB04-E1096)
@@ -69,6 +69,7 @@ export function findSettingKey(name) {
 export function normalizeSetting(key, value) {
     const definition = SETTING_DEFINITIONS[key];
     if (!definition) return null;
+    if (definition.kind === 'basic') return 0; // 저장·불러오기·직접 설정이 향상 잠금을 우회하지 않게 한다.
     if (definition.kind === 'toggle') {
         if (value === true || value === 1 || value === '1') return 1;
         if (value === false || value === 0 || value === '0') return 0;
@@ -149,6 +150,8 @@ export class Settings {
             if (value !== null) this.values[key] = value;
             else if (key in parsed.values) this.loadProblem = `저장된 '${key}' 값이 올바르지 않아 기본값을 씁니다`;
         }
+        // 옛 FPS 키를 저장소에서도 버리고 잠긴 향상/무효 모드는 기본으로 이행한다. 다른 설정·진행은 유지한다.
+        if (Object.hasOwn(parsed.values, 'maxFPS') || (Object.hasOwn(parsed.values, 'frameQuality') && parsed.values.frameQuality !== 0)) this.save();
     }
 
     // 현재 값을 저장소에 쓴다. 성공하면 true 이다(저장소가 없거나 쓰기가 막히면 false). (2026-10-29 WB03-F)

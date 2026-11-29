@@ -111,7 +111,7 @@ import { pauseMissionWorldEntry } from './core/mission-lifecycle.js';
 import { pauseMissionFrameForDialog } from './core/raw-mission-frame-gate.js';
 import { dispatchGameTimeKey, readGameTimeSeconds } from './core/game-time-display.js';
 import { idleMainMenuActivity } from './core/main-menu-activity.js';
-import { frameDue, frameRateChoices, normalizeFrameRate, parseFrameRateTarget } from './core/frame-rate-option.js';
+import { frameDue, frameQualityChoices, normalizeFrameQuality, parseFrameQualityTarget, isLegacyFrameRateTarget } from './core/frame-rate-option.js';
 import { dispatchScreenshotKey, encodeScreenshotGif, screenshotFileName, screenshotPrimaryPalette } from './core/screenshot-gif.js';
 import { languageChoices, languageOfChoice, parseLanguageTarget, savedLanguage, originalLanguageNumber } from './platform/language-choice.js';
 import { difficultyChoices, parseDifficultyTarget } from './core/difficulty-option.js';
@@ -1842,8 +1842,8 @@ export class Netstorm {
                 const stored = this._settings?.get(key); return stored !== undefined ? Number(stored) | 0 : this._gameData.readInt(key, key === 'theammode' ? 1 : 0).value | 0;
             },
             demo: () => Boolean(this._clientGuide?.current()?.runtime.gate.demo),
-            // 옵션 메뉴 Frame Rate 하위 항목(60·75·120 FPS)이다. (2026-11-20 WB04-E1094)
-            frameRates: () => frameRateChoices(this._settings?.get('maxFPS')), languages: () => languageChoices(this.options.language), difficulties: () => this._campaignWorld ? [] : difficultyChoices(this._settings?.get('difficulty')),
+            // 웹 출력은 기본만 허용하고 향상은 실제 비활성 행으로 제공한다.
+            frameQualities: () => frameQualityChoices(), languages: () => languageChoices(this.options.language), difficulties: () => this._campaignWorld ? [] : difficultyChoices(this._settings?.get('difficulty')),
             // 모드 관리는 웹 추가 기능이며 비교용 고정 오라클에는 제공하지 않는다.
             modMenuLabel: this.options.fixedFrameMs > 0 || this.options.originalComparison ? undefined : () => modPanelTexts(this._gameData?.language ?? this.options.language).menu,
             player: (owner) => this._clientPlayers.records().subarray(owner * 180, owner * 180 + 180),
@@ -3049,9 +3049,10 @@ export class Netstorm {
         if (resetTarget === SETTINGS_LOAD_TARGET.toLowerCase()) return this._openSettingsTransfer('load');
         if (resetTarget === SETTINGS_COPY_TARGET.toLowerCase()) return this._openSettingsTransfer('copy');
         if (!this._mainMenu || !this._gameData || !this._resources) return false;
-        // 옵션 메뉴 Frame Rate 항목의 대상(`Patch1101.SetFrameRate(n)`)은 창을 열지 않고 maxFPS 설정에 써서 바로 반영한다(cpppj 후순위 F1). (2026-11-20 WB04-E1094)
-        const frameRate = parseFrameRateTarget(name);
-        if (frameRate !== null) { this._settings?.set('maxFPS', frameRate); this._displayDirty = true; return true; }
+        // 폐기한 FPS 명령은 소비하고 직접 요청한 향상도 웹의 기본 모드로 정규화한다.
+        if (isLegacyFrameRateTarget(name)) return true;
+        const frameQuality = parseFrameQualityTarget(name); // 공통0/1 번호를 읽되 웹에서는1을 실행하지 않는다.
+        if (frameQuality !== null) { this._settings?.set('frameQuality', normalizeFrameQuality(frameQuality)); this._displayDirty = true; return true; }
         // 언어 선택(`Patch1101.SetLanguage(n)`)은 설정에 저장하고 페이지를 다시 불러 적용한다. 이미 그 언어이면 아무것도 하지 않는다. (2026-11-20 WB04-E1095)
         const languageChoice = parseLanguageTarget(name);
         if (languageChoice !== null) return this._chooseLanguage(languageChoice);
@@ -4235,7 +4236,7 @@ export class Netstorm {
             if (this._layout.devicePixelRatio !== dpr) this._applyLayout();
         }
         // 원본 프레임 상한(maxFPS, 기본 75)보다 빠르게 오는 표시 주기(rAF)는 건너뛰고 다음 기회에 처리한다. 60Hz 표시에서는 상한이 걸리지 않는다. (2026-11-20 WB04-E1094)
-        if (!frameDue(now, this._lastFrameStamp, normalizeFrameRate(this._settings?.get('maxFPS')))) { this._startFrameLoop(); return; }
+        if (!frameDue(now, this._lastFrameStamp)) { this._startFrameLoop(); return; }
         this._lastFrameStamp = now;
         // 비동기InitFullTime 중에는 실제Client 프레임/시계/RNG를 소비하지 않고 로딩화면만 진행한다.
         if (this._clientClockPreparing) { this._clock.tick(now); this._frameSeconds = now / 1000; this._render(now); this._startFrameLoop(); return; }

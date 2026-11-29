@@ -100,15 +100,15 @@ export class RawGameMenus {
             for (const level of levels) this.#check(level.checked, this.#text(level.label), C.tell, `Patch1101.SetDifficulty(${level.number})`);
             need(hooks.submenu, '게임 메뉴의 하위 작성 연결 누락')(this.#text('Difficulty'), hooks.take(), 1, 0);
         };
-        // 프레임 상한(Frame Rate) 하위 메뉴다. 선택은 Tell 대상 `Patch1101.SetFrameRate(n)` 이며 앱이 maxFPS 설정에 쓴다(cpppj 후순위 F1). 장치가 없으면 만들지 않는다. (2026-11-20 WB04-E1094)
-        if (typeof hooks.frameRates === 'function') {
+        // 출력 프레임 하위 메뉴다. 잠긴 향상은 실제 체크 항목의 enabled로 모든 입력을 막는다.
+        if (typeof hooks.frameQualities === 'function') {
             hooks.vertical();
-            // 라벨(`75 FPS (Original)` 등)도 현재 언어로 번역해 쓴다. 번역표에 없는 라벨(`60 FPS`)은 원문 그대로이다(cpppj 1329 의 `Text(rate.label)` 와 같다). (2026-11-23 WB04-E1290)
-            for (const rate of hooks.frameRates()) this.#check(rate.checked, this.#text(rate.label), C.tell, `Patch1101.SetFrameRate(${rate.number})`);
-            need(hooks.submenu, '게임 메뉴의 하위 작성 연결 누락')(this.#text('Frame Rate'), hooks.take(), 1, 0);
+            // 기본·향상 잠금 문구도 실제 현재 언어의 번역표로 출력한다.
+            for (const quality of hooks.frameQualities()) this.#check(quality.checked, this.#text(quality.label), C.tell, `Patch1101.SetFrameQuality(${quality.number})`, quality.enabled === false ? 0 : 1); // 공통 모드 번호와 웹 잠금을 작성기에 전달한다.
+            need(hooks.submenu, '게임 메뉴의 하위 작성 연결 누락')(this.#text('Frame Output'), hooks.take(), 1, 0);
         }
         difficultyMenu();
-        if (typeof hooks.frameRates === 'function' || typeof hooks.languages === 'function' || typeof hooks.difficulties === 'function') separator();
+        if (typeof hooks.frameQualities === 'function' || typeof hooks.languages === 'function' || typeof hooks.difficulties === 'function') separator();
         this.#toggle('sound', 'Sound On', G.soundDevice); this.#toggle('music', 'Play Music', G.soundDevice); this.#toggle('playWind', 'Wind Noise', G.soundDevice); this.#toggle('swapLeftRightSpeakers', 'Speaker Swap L/R', G.soundDevice);
         // 각 음량 하위는 현재 전역을 매 행 조회하고 제목 번역 뒤 현재 장치 활성을 읽는다.
         for (let channel = 0; channel < 2; channel += 1) {

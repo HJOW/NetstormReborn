@@ -17,9 +17,9 @@ test('Tell 대상: 1~3 의 10진 숫자만 받고 대소문자는 무시하며 �
     for (const bad of ['Patch1101.SetDifficulty(0)', 'Patch1101.SetDifficulty(4)', 'Patch1101.SetDifficulty(-1)', 'Patch1101.SetDifficulty(2', 'Patch1101.SetDifficulty( 2)', 'Patch1101.SetLanguage(1)', '', null, undefined]) assert.equal(parseDifficultyTarget(bad), null, String(bad));
 });
 
-test('메인 메뉴 Options: Difficulty 하위 목록이 Frame Rate 다음에 있고 설정을 따르며 원본 비교 항목에는 없다', () => {
+test('메인 메뉴 Options: Difficulty 하위 목록이 Frame Output 다음에 있고 설정을 따르며 원본 비교 항목에는 없다', () => {
     const settings = new Settings(), items = buildOptionsItems(settings);
-    assert.deepEqual(items.slice(0, 3).map((item) => item.label), ['Language', 'Frame Rate', 'Difficulty']);
+    assert.deepEqual(items.slice(0, 3).map((item) => item.label), ['Language', 'Frame Output', 'Difficulty']);
     const level = items[2];
     assert.deepEqual(level.items.map((item) => [item.label, item.checked, item.command.name, item.command.argument]),
         [['Easy', false, 'Tell', 'Patch1101.SetDifficulty(1)'], ['Normal', true, 'Tell', 'Patch1101.SetDifficulty(2)'], ['Hard', false, 'Tell', 'Patch1101.SetDifficulty(3)']]);

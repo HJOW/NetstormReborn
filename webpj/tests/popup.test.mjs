@@ -52,7 +52,7 @@ test('설정: 기본값·값 검증·토글·통지', () => {
     // (2026-11-20 WB04-E1102: 스커미시 설정 키 16개와 text 종류를 더했다.)
     const skirmish = { skirmishAiCount: 1, skirmishBans: '' };
     for (let owner = 2; owner <= 8; owner += 1) { skirmish[`skirmishAi${owner}Diff`] = 2; skirmish[`skirmishAi${owner}Ally`] = 0; }
-    assert.deepEqual(settings.snapshot(), { sound: 1, music: 1, playWind: 1, swapLeftRightSpeakers: 0, soundVolume: 5, musicVolume: 5, edgeScroll: 1, autoDemo: 1, tellTips: 1, useBanners: 0, rotmode: 0, maxFPS: 0, language: 0, difficulty: 0, welcomeGiven: 0, tipNumber: 0, ...skirmish });
+    assert.deepEqual(settings.snapshot(), { sound: 1, music: 1, playWind: 1, swapLeftRightSpeakers: 0, soundVolume: 5, musicVolume: 5, edgeScroll: 1, autoDemo: 1, tellTips: 1, useBanners: 0, rotmode: 0, frameQuality: 0, language: 0, difficulty: 0, welcomeGiven: 0, tipNumber: 0, ...skirmish });
     // text 종류는 영숫자·밑줄·쉼표만의 200자 이하 문자열을 받는다.
     assert.equal(normalizeSetting('skirmishBans', 'outpost,sunCannon'), 'outpost,sunCannon');
     assert.equal(normalizeSetting('skirmishBans', ''), '');
@@ -161,7 +161,7 @@ test('펼침 메뉴 항목: 웹 항목과 원본 전체 항목, 켜짐 표시', 
     const settings = new Settings();
     const labels = (items) => items.map((item) => (item.kind === 'separator' ? '---' : item.label));
     assert.deepEqual(labels(buildOptionsItems(settings)), [
-        'Language', 'Frame Rate', 'Difficulty', '---', 'Sound On', 'Play Music', 'Wind Noise', 'Speaker Swap L/R', 'Sound Effect Volume', 'Music Volume', '---', 'Edge Scroll in Fullscreen', 'Auto-Demo', 'Tell Tips at Startup', '---', 'Mods', 'Reset All', 'Load Settings', 'Copy Settings',
+        'Language', 'Frame Output', 'Difficulty', '---', 'Sound On', 'Play Music', 'Wind Noise', 'Speaker Swap L/R', 'Sound Effect Volume', 'Music Volume', '---', 'Edge Scroll in Fullscreen', 'Auto-Demo', 'Tell Tips at Startup', '---', 'Mods', 'Reset All', 'Load Settings', 'Copy Settings',
     ]);
     assert.deepEqual(labels(buildOptionsItems(settings, { includeAll: true })), [
         'Direct Draw / Full Screen', 'Resolution', '---', 'Sound On', 'Play Music', 'Wind Noise', 'Speaker Swap L/R', 'Sound Effect Volume', 'Music Volume', '---',

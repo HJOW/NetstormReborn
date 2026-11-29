@@ -44,8 +44,8 @@ export class ClientGameMenuBar {
             player: (owner) => devices.player(owner), refreshPriest: (owner) => devices.refreshPriest(owner), playerMenu: (subscriber) => devices.playerMenu(subscriber), enabled: (code) => devices.enabled(code), configEnabled: (key) => devices.configEnabled?.(key) ?? true,
             // 선택 장치: Player 이름 바이트를 표시 문자열로 바꾼다(한국어·일본어 확장 문자). (2026-11-21 WB04-E1166)
             ...(typeof devices.decodeName === 'function' ? { decodeName: (bytes) => devices.decodeName(bytes) } : {}) });
-        // 프레임 상한(Frame Rate) 하위 메뉴 항목 장치다. 없으면 하위 메뉴를 만들지 않는다. (2026-11-20 WB04-E1094)
-        if (typeof devices.frameRates === 'function') menus.frameRates = () => devices.frameRates();
+        // 기본/향상 잠금 하위 메뉴 장치다. 없으면 원본 비교 메뉴에는 항목을 추가하지 않는다.
+        if (typeof devices.frameQualities === 'function') menus.frameQualities = () => devices.frameQualities();
         // 언어(Language) 하위 메뉴 항목 장치다. 없으면 하위 메뉴를 만들지 않는다. (2026-11-20 WB04-E1095)
         if (typeof devices.languages === 'function') menus.languages = () => devices.languages();
         // 난이도(Difficulty) 하위 메뉴 항목 장치다. 없으면 하위 메뉴를 만들지 않는다. (2026-11-20 WB04-E1096)

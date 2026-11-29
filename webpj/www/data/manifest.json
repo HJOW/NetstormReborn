@@ -2329,8 +2329,8 @@
       "path": "d/xlat.korean",
       "source": "webpj/translations/xlat.korean",
       "bundle": "korean",
-      "size": 35440,
-      "sha256": "0b9dffc8f8fe7e5958f8a86afb4c9b792646f6d740e591dc60acc93afa047219",
+      "size": 35585,
+      "sha256": "7ea9d9dccd5f2762a5219ac6ae6b5233bc52fa101077104309b91832c750f414",
       "use": "한국어 UI 문자열 번역표(원본 xlat 형식, UTF-8): 메뉴·도움말 라벨과 미션 설치의 플레이어 이름"
     },
     {
@@ -2681,8 +2681,8 @@
       "path": "d/xlat.japanese",
       "source": "assets/lang/japanese/xlat.japanese",
       "bundle": "japanese",
-      "size": 39537,
-      "sha256": "b34d4522a197cac66ec43518b78f96a0cde1a4a433ae88853d87b920a19dce5d",
+      "size": 39720,
+      "sha256": "69d2b0e714b553fee081a8e02115c68617d92ae2840343a3a37fee1b2297bcd8",
       "use": "공용 일본어 UI/튜토리얼 안내39키 번역표(UTF-8)"
     },
     {
