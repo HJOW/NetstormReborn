@@ -2,7 +2,7 @@
 
 이 확장은 단일 플레이 공통 [API0.1.0](netstorm-common-mod-api-v0-20261128.md)의 이름·인자·조회 값·원래 입력 의미를 유지하면서 LAN 입장/실행/복구 규칙을 별도로 정의한다. guest의 새 파일·네트워크·OS 기능을 추가하지 않는다. WB와 DN이 이 확장을 구현했다는 뜻은 아니다.
 
-**1416 상태:** 구성/입장/게임 실행·원본 옵션/참가자별 포트·공개 시각에 불변 복구 route/원문 선택 후 포트 보정과 실제976B I/O 성공 관측 기반을 더했다. 집중93/93·실제 off/일치4프로세스 종료0·양쪽 route/공유 객체/SP·네 Native 저장976B를 확인했다. 별도 자료/새 프로세스 복구5b2c2/3·전체 TCP5b3/배포는 미완료다. [1416 기반](exe/cpp-lan-recovery-foundation-1416-20261130.md)·[1415 시각 최초 실패/교정](exe/cpp-mod-network-1415-20261130.md). [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
+**1417 상태:** 입장/실행·옵션/포트·공개 시각·복구 기반에 고정 원문 자료 검증을 더했다. 1417은 집중33/33·독립4벡터/잘린1,155접두어·guest 비실행을 확인했으며 실제 게임은 실행하지 않았다. 실제 off/일치4프로세스·route/공유/SP·Native976B는1416 근거다. 파일 거래5b2c2b/실제 복구5b2c3·전체 TCP5b3/배포는 미완료다. [1417 자료](exe/cpp-lan-recovery-capsule-1417-20261130.md)·[1416 기반](exe/cpp-lan-recovery-foundation-1416-20261130.md)·[1415 시각 교정](exe/cpp-mod-network-1415-20261130.md). [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 구성 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
 
 ## 1. 구성 고정
 

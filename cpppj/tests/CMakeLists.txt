@@ -4075,3 +4075,9 @@ target_sources(netstorm_tests PRIVATE LanBattleRoutesTests.cpp SavedStateWriteOb
 add_executable(netstorm_lan_recovery_foundation_tests FocusedTestMain.cpp LanBattleRoutesTests.cpp SavedStateWriteObservationTests.cpp)
 target_link_libraries(netstorm_lan_recovery_foundation_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_lan_recovery_foundation_tests)
+
+# 독립 Python 벡터와 현재 신뢰 Acorn으로 guest 비실행/원문 무결성을 확인한다.
+target_sources(netstorm_tests PRIVATE LanRecoveryCapsuleTests.cpp)
+add_executable(netstorm_lan_recovery_capsule_tests FocusedTestMain.cpp LanRecoveryCapsuleTests.cpp)
+target_link_libraries(netstorm_lan_recovery_capsule_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_lan_recovery_capsule_tests)

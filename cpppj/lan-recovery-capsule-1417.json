@@ -1,0 +1,27 @@
+{
+  "unit": 1417,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "bb05f9506a75abc5e4d12f22b1b4725cb7b2133be31b6062444760ae600e64e5",
+  "focused": {
+    "capsule": 8,
+    "foundation": 14,
+    "config": 11
+  },
+  "firstBuildAndTestsPassed": true,
+  "independentVectorLengths": [
+    219,
+    1155,
+    3040,
+    7323
+  ],
+  "fixtureSha256": "f739d6f8d7250932e35e2203220771f637d0c3e838178de49d3dccf8e8387823",
+  "rejectedTruncatedPrefixes": 1155,
+  "rehashedInvalidFields": 17,
+  "guestTopLevelThrowWasNotExecuted": true,
+  "capsulePersistenceConnected": false,
+  "actualGameRuns": 0,
+  "protectedFiles": 3232,
+  "protectedChanged": []
+}

@@ -1,7 +1,7 @@
 {
   "extension": "netstorm-mod-lan",
   "version": 1,
-  "status": "network-options-routes-save-observation-wired-recovery-final-gates-pending",
+  "status": "capsule-codec-ready-native-association-recovery-final-gates-pending",
   "apiVersion": "0.1.0",
   "mathProfile": "stdlib-fdlibm-js-v0",
   "execution": "peer-local-input-v1",
@@ -100,9 +100,19 @@
   "runtimePackages": "one-session frozen override; next configuration is unchanged; local fault IDs never alter admission declaration",
   "gameClockPublication": "maximum nonnegative Native observation in the current local World/session; hold during rollback; never write Native time/delta/RNG; diagnostic reads do not observe",
   "recovery": {
-    "status": "foundation-only; capsule storage/loading and actual recovery pending",
+    "status": "foundation and capsule codec ready; Native association/storage/loading/game recovery pending",
     "nativeBytes": 976,
     "routes": "immutable subscriber -> advertised listen port; independent of MOD; apply only after original remote selection; absent route preserves native DWORD",
-    "writerSuccess": "normal body return + actual open + complete fwrite + no ferror + fclose zero + exactly 976 captured bytes + healthy observers"
+    "writerSuccess": "normal body return + actual open + complete fwrite + no ferror + fclose zero + exactly 976 captured bytes + healthy observers",
+    "capsule": {
+      "magic": "NSLCAP01",
+      "version": 1,
+      "maxBytes": 8396800,
+      "integers": "u32 little endian",
+      "digest": "SHA256 of all preceding body bytes; raw32 at end",
+      "packages": "LP exact WB normalized UTF-8 in config ASCII ID order; validate AST/normalization again using current EXE assets",
+      "trustedJsStored": false,
+      "nativeAssociationImplemented": false
+    }
   }
 }

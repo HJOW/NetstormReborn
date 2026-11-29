@@ -423,3 +423,6 @@ target_sources(netstorm PRIVATE NativeJoinTestBattle.h NativeJoinTestBattle.cpp)
 
 # MOD 유무와 독립인 참가자별 광고 포트는 원문 복구 후보 선택 뒤에만 적용한다.
 target_sources(netstorm PRIVATE LanBattleRoutes.h LanBattleRoutes.cpp)
+
+# 원본 저장과 별개인 고정 guest/seed/오류/경로 자료를 제한된 정규 이진 형식으로 검증한다.
+target_sources(netstorm PRIVATE LanRecoveryCapsule.h LanRecoveryCapsule.cpp)

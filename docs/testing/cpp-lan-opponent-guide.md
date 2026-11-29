@@ -70,3 +70,5 @@ python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.
 서로 다른 로컬 포트의 기존 ID 복구는5b2c에서 광고 route 저장/선택을 연결할 때까지 완료로 세지 않는다. 원래 로그인은 수신 소켓의 ephemeral 주소로 명단을 갱신하고 복구는 자기 gamePort를 원격 목적지로 쓰므로 fresh 실행 성공만으로 복구를 보장하지 않는다.
 
 복구 기반1416의 `lan_routes` 행은 현재 World가 보유한 subscriber/port 배열이며 자료가 없으면 null이다. 고정 값만 복사하므로 복구 후보·시계·소켓·VM을 다시 관측하지 않는다. 별도 파일 보존/새 프로세스 복원 성공 표식은 아니다. 창 없는 `cpppj/build/bin/Release/netstorm_lan_recovery_foundation_tests.exe`는 광고 경로/실제3자 로비·원문 후보 통지와 실제 CRT 저장 성공/부분 실패를 검사한다. `--list`/`--filter`를 지원하며 실제 게임을 시작하지 않는다. [기반 근거](../exe/cpp-lan-recovery-foundation-1416-20261130.md).
+
+별도 자료 검증1417의 `cpppj/build/bin/Release/netstorm_lan_recovery_capsule_tests.exe`는8사례와 `--list`/`--filter`를 지원한다. `python -X utf8 tools/build_lan_recovery_capsule_vectors.py --check`는 독립 벡터4개의 바이트 동일성만 검사한다. 이 단계는 파일 거래/실제 재접속을 연결하지 않았으며 [형식/검사 근거](../exe/cpp-lan-recovery-capsule-1417-20261130.md)를 따른다.
