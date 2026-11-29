@@ -2095,3 +2095,5 @@ cpppj/src/client/ClientTitleBitmaps.h	Netstorm.Client/Host/HostTitleBitmaps.cs	9
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.Intro.cs	9b4b2c568208271f149e8539b1b20dbe53793a1a	session
 cpppj/src/client/GameMenuCommands.cpp	Netstorm.Client/Scripting/DialogScriptCommands.cs	1f7df98bcfd3d49ba4ceb93606e5c8960f4d341a	port
 cpppj/src/client/IntroMenu.cpp	Netstorm.Client/Host/HostMenuInput.cs	1f7df98bcfd3d49ba4ceb93606e5c8960f4d341a	session
+cpppj/src/o/RawEditorPlayers.cpp	Netstorm.Core/Original/RawEditorPlayers.cs	9c4ced3cb5fd705c9eae23d6c197441999dfd3ef	L1
+cpppj/src/o/RawEditorPlayers.h	Netstorm.Core/Original/RawEditorPlayers.cs	9c4ced3cb5fd705c9eae23d6c197441999dfd3ef	L1
