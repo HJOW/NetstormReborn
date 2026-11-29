@@ -1,7 +1,7 @@
 {
   "apiVersion": "0.1.0",
   "profile": "cpp",
-  "status": "single-player-client-binding-verified-management-lan-pending",
+  "status": "single-player-api-conformance-passed-management-lan-pending",
   "decompilationHost": "HJOW-Athlon",
   "rootNames": ["apiVersion", "modId", "on", "off", "getState", "getPlayers", "getSelection", "randomInt", "log", "commands"],
   "eventNames": ["sessionStart", "tick", "sessionEnd", "commandResult"],

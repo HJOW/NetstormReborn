@@ -1,0 +1,248 @@
+{
+  "unit": 1407,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "0aff0c35761684502502f5f34a161e062de85270de9c9f46a5e12e61bc94b058",
+  "focused": {
+    "rawMenu": 29,
+    "modInput": 11,
+    "quickJs": 6,
+    "contract": 3
+  },
+  "live": [
+    {
+      "mode": "controls",
+      "frames": 114,
+      "stage": 10,
+      "queryChecks": 3,
+      "queryPure": true,
+      "nativeProof": {
+        "brains": 0,
+        "humans": 1,
+        "players": [
+          {
+            "allies": [],
+            "owner": 1,
+            "stormPower": 10000
+          }
+        ]
+      },
+      "faults": [],
+      "transitions": [
+        {
+          "blocked": 88,
+          "chat": false,
+          "frame": 96,
+          "help": false,
+          "label": "help-opening",
+          "menu": false,
+          "next": 1,
+          "queued": 3,
+          "stage": 0,
+          "text": ""
+        },
+        {
+          "blocked": 0,
+          "chat": false,
+          "frame": 97,
+          "help": true,
+          "label": "help-active",
+          "menu": false,
+          "next": 2,
+          "queued": 1,
+          "stage": 1,
+          "text": ""
+        },
+        {
+          "blocked": 3,
+          "chat": false,
+          "frame": 100,
+          "help": true,
+          "label": "help-closing",
+          "menu": false,
+          "next": 3,
+          "queued": 0,
+          "stage": 2,
+          "text": ""
+        },
+        {
+          "blocked": 1,
+          "chat": false,
+          "frame": 101,
+          "help": false,
+          "label": "chat-opening",
+          "menu": false,
+          "next": 4,
+          "queued": 0,
+          "stage": 3,
+          "text": ""
+        },
+        {
+          "blocked": 0,
+          "chat": true,
+          "frame": 102,
+          "help": false,
+          "label": "chat-active",
+          "menu": false,
+          "next": 5,
+          "queued": 1,
+          "stage": 4,
+          "text": "70"
+        },
+        {
+          "blocked": 3,
+          "chat": true,
+          "frame": 105,
+          "help": false,
+          "label": "chat-closing",
+          "menu": false,
+          "next": 6,
+          "queued": 0,
+          "stage": 5,
+          "text": "70"
+        },
+        {
+          "blocked": 1,
+          "chat": false,
+          "frame": 106,
+          "help": false,
+          "label": "menu-opening",
+          "menu": false,
+          "next": 7,
+          "queued": 0,
+          "stage": 6,
+          "text": ""
+        },
+        {
+          "blocked": 0,
+          "chat": false,
+          "frame": 107,
+          "help": false,
+          "label": "menu-active",
+          "menu": true,
+          "next": 8,
+          "queued": 1,
+          "stage": 7,
+          "text": ""
+        },
+        {
+          "blocked": 3,
+          "chat": false,
+          "frame": 110,
+          "help": false,
+          "label": "menu-closing",
+          "menu": true,
+          "next": 9,
+          "queued": 0,
+          "stage": 8,
+          "text": ""
+        },
+        {
+          "blocked": 1,
+          "chat": false,
+          "frame": 114,
+          "help": false,
+          "label": "resumed",
+          "menu": false,
+          "next": 10,
+          "queued": 3,
+          "stage": 9,
+          "text": ""
+        }
+      ],
+      "events": 111,
+      "eventNames": {
+        "sessionStart": 1,
+        "commandResult": 109,
+        "sessionEnd": 1
+      },
+      "sequenceValid": true,
+      "endReason": "destroy"
+    },
+    {
+      "mode": "skirmish",
+      "frames": 271,
+      "stage": 10,
+      "queryChecks": 6,
+      "queryPure": true,
+      "nativeProof": {
+        "brains": 3,
+        "humans": 1,
+        "players": [
+          {
+            "allies": [
+              2
+            ],
+            "owner": 1,
+            "stormPower": 30000
+          },
+          {
+            "allies": [
+              1
+            ],
+            "owner": 2,
+            "stormPower": 5000
+          },
+          {
+            "allies": [],
+            "owner": 3,
+            "stormPower": 2000
+          }
+        ]
+      },
+      "faults": [],
+      "transitions": [],
+      "events": 4,
+      "eventNames": {
+        "sessionStart": 1,
+        "tick": 2,
+        "sessionEnd": 1
+      },
+      "sequenceValid": true,
+      "endReason": "destroy"
+    }
+  ],
+  "baselineReferenceCppUnit": 1404,
+  "baseline": [
+    {
+      "case": "menu",
+      "exit": 0,
+      "stateSame": true,
+      "logicalSame": true
+    },
+    {
+      "case": "tutorial1-active",
+      "exit": 0,
+      "stateSame": true,
+      "logicalSame": true
+    }
+  ],
+  "webInputOrder": {
+    "cases": 2,
+    "exact": true,
+    "reference": [
+      {
+        "path": "webpj/www/core/input-queue.js",
+        "sha256": "f40a912b2c7c5f0920fac5bda9ea2a4d13580d36ea1acd2f3b7c00296016e0e0"
+      },
+      {
+        "path": "webpj/www/modding/mod-input.js",
+        "sha256": "b464cf014e84b36663c55eee94771fc2baf9366c553557eecbe5d541a9d2554d"
+      },
+      {
+        "path": "webpj/www/netstorm.js",
+        "sha256": "a931f9ccef3bc8b18c352a65f57c49581625e9860c1784efc3f9f1d0c628bff1"
+      }
+    ]
+  },
+  "protectedFiles": 3232,
+  "protectedChanged": [],
+  "remaining": [
+    "CP-MOD-5a management/store",
+    "CP-MOD-5b shared LAN extension",
+    "CP-MOD-5c packaging"
+  ],
+  "protectedExtra": [],
+  "protectedUnchanged": true
+}

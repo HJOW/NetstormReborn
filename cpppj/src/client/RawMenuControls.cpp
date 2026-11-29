@@ -1165,6 +1165,10 @@ std::optional<ScreenPoint> RawMenuControls::Point(std::string_view label) const 
     if (const auto* root=s.common.life.dialogCount ? Find(s.saveFortRoots,s.common.life.dialogs[s.common.life.dialogCount-1]) : nullptr) {
         for (const auto token:{root->ok,root->cancel}) { const auto* node=Find(s.helpButtons,token);if (node && std::string_view(node->label.data())==label) { const auto rect=s.common.collection.Bounds(token);return ScreenPoint{(rect.left+rect.right)/2,(rect.top+rect.bottom)/2}; } } // 실제 최상위 모달의 두 버튼만 현재 공통 경계로 읽는다.
     }
+    if (const auto* root=Find(s.helpWindows,s.common.life.currentDialog);root && (root->flags&1U) && root->parent) {
+        // 현재 최상위 Help의 실제 버튼만 라벨로 찾으며 숨긴/반납된 창은 노출하지 않는다.
+        for (const auto token:{root->backButton,root->learnButton,root->cancelButton}) { const auto* node=Find(s.helpButtons,token);if (node && (node->flags&1U) && node->parent && std::string_view(node->label.data())==label) { const auto rect=s.common.collection.Bounds(token);return ScreenPoint{(rect.left+rect.right)/2,(rect.top+rect.bottom)/2}; } }
+    }
     // 가장 위의 실제 모달 HTML 부모에서 돌 버튼의 현재 공통 경계를 읽는다.
     if (const auto* root=s.common.life.dialogCount ? Find(s.htmlRoots,s.common.life.dialogs[s.common.life.dialogCount-1]) : nullptr) {
         for (std::uint32_t index=0;index<root->controlCount;++index) { const auto* node=Find(s.helpButtons,root->controls[index].child);if (node && std::string_view(node->label.data())==label) { const auto rect=s.common.collection.Bounds(root->controls[index].child);return ScreenPoint{(rect.left+rect.right)/2,(rect.top+rect.bottom)/2}; } } // 생성 순서의 실제 controlCount 안에서만 조회한다.

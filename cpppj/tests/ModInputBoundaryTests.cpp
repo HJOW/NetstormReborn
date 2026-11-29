@@ -44,6 +44,22 @@ void CheckRejected(const ModInputResult& result, const char* code) {
 }
 }
 
+// UI를 여는 사람 입력과 같은 묶음의 수용/다음 경계 차단을 실제 WB 큐 결과와 대조한다.
+TEST_CASE(ModInput_PrequeuedUiInputUsesCurrentBoundaryState) {
+    const auto fixture = ReadJson("cpppj/tests/fixtures/mod-input-order-web-20261129.json"); CHECK(fixture["cases"].Items().size() == 2);
+    // 경계마다 같은 원래 큐/정규화 출력으로 검증하며 사람 입력을 앞에서 꺼낸다.
+    for (const auto& row : fixture["cases"].Items()) {
+        InputQueue queue;
+        // 실제 입력 단계 전부터 있던 사람 누름/뗌을 먼저 넣는다.
+        for (const auto& human : row["human"].Items()) queue.Push(static_cast<std::uint32_t>(human["code"].AsInt()), static_cast<int>(human["x"].AsInt()), static_cast<int>(human["y"].AsInt()));
+        const auto result = QueueModOutput(row["output"], static_cast<std::uint64_t>(row["output"]["eventSequence"].AsInt()), row["snapshot"]["state"]["sessionId"].AsString(), row["snapshot"], queue, row["blocked"].AsBool(), {100, 100});
+        CHECK(result.results.Dump() == row["result"]["results"].Dump()); Json events = Json::MakeArray();
+        // 원래39칸 FIFO를 끝까지 읽어 순서/좌표/누름·뗌을 비교한다.
+        while (!queue.Empty()) { const auto event = queue.Pop(false); events.Push(Json::MakeObject().Set("code", event.code).Set("x", event.x).Set("y", event.y)); }
+        CHECK(events.Dump() == row["events"].Dump());
+    }
+}
+
 // 사람 입력을 추월하지 않고 같은7명령/결과를 실제 원래 큐에서 읽는다.
 TEST_CASE(ModInput_CommonSevenCommandsMatchWebResultsAndActualFifo) {
     InputQueue queue; queue.Push('h', 10, 20);

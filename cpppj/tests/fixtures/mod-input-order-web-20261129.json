@@ -1,0 +1,198 @@
+{
+  "reference": [
+    {
+      "path": "webpj/www/core/input-queue.js",
+      "sha256": "f40a912b2c7c5f0920fac5bda9ea2a4d13580d36ea1acd2f3b7c00296016e0e0"
+    },
+    {
+      "path": "webpj/www/modding/mod-input.js",
+      "sha256": "b464cf014e84b36663c55eee94771fc2baf9366c553557eecbe5d541a9d2554d"
+    },
+    {
+      "path": "webpj/www/netstorm.js",
+      "sha256": "a931f9ccef3bc8b18c352a65f57c49581625e9860c1784efc3f9f1d0c628bff1"
+    }
+  ],
+  "cases": [
+    {
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "output": {
+        "eventSequence": 1,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "p",
+              "modifiers": {
+                "shift": false,
+                "control": false
+              }
+            }
+          }
+        ],
+        "logs": []
+      },
+      "blocked": false,
+      "human": [
+        {
+          "code": 13,
+          "x": 100,
+          "y": 100
+        },
+        {
+          "code": 2147483661,
+          "x": 100,
+          "y": 100
+        }
+      ],
+      "result": {
+        "results": [
+          {
+            "eventSequence": 1,
+            "commandId": 1,
+            "status": "queued",
+            "code": null
+          }
+        ],
+        "pointer": null
+      },
+      "events": [
+        {
+          "code": 13,
+          "x": 100,
+          "y": 100
+        },
+        {
+          "code": 2147483661,
+          "x": 100,
+          "y": 100
+        },
+        {
+          "code": 112,
+          "x": 100,
+          "y": 100
+        },
+        {
+          "code": 2147483760,
+          "x": 100,
+          "y": 100
+        }
+      ]
+    },
+    {
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "output": {
+        "eventSequence": 2,
+        "commands": [
+          {
+            "commandId": 1,
+            "sessionId": "session-1",
+            "name": "pressKey",
+            "args": {
+              "key": "p",
+              "modifiers": {
+                "shift": false,
+                "control": false
+              }
+            }
+          }
+        ],
+        "logs": []
+      },
+      "blocked": true,
+      "human": [],
+      "result": {
+        "results": [
+          {
+            "eventSequence": 2,
+            "commandId": 1,
+            "status": "rejected",
+            "code": "inputBlocked"
+          }
+        ],
+        "pointer": null
+      },
+      "events": []
+    }
+  ]
+}

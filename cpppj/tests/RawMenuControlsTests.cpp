@@ -179,7 +179,9 @@ TEST_CASE(RawMenuControls_HelpActualHistoryButtonsAndReopen) {
     client.menus->OpenHelp(client.Topic("unitHelp"));const auto back=client.menus->Node(window->backButton)->serial;
     CHECK(client.buttons.HandleGump(token,0x0200002cU,back,0)==1);const auto* body=static_cast<HtmlBodyGumpNode*>(client.menus->Node(window->body));CHECK(body && std::string(body->body.data()).find("~5~w")!=std::string::npos);
     const auto* ok=client.menus->Node(window->learnButton);const ScreenPoint point{static_cast<int>(window->x+ok->x+ok->width/2),static_cast<int>(window->y+ok->y+ok->height/2)}; // 실제 부착 좌표로 누름/뗌을 보낸다.
+    const auto queried=client.menus->Point("OK");CHECK(queried && queried->x==point.x && queried->y==point.y);CHECK(client.menus->Point("Back")); // 진단 조회도 같은 실제 Help 버튼 경계여야 한다.
     client.Click(point);CHECK(client.buttons.HasCapture());client.poll={InputCode::kLeftButton|InputCode::kRelease,point.x,point.y};client.buttons.Event(client.poll);CHECK(!client.menus->HelpOpen());client.menus->CleanupFrame();CHECK(!client.menus->Node(token) && !client.menus->PopupState().command);
+    CHECK(!client.menus->Point("OK") && !client.menus->Point("Back")); // 반납한 Help의 이전 라벨을 조회하지 않는다.
     const auto reopened=client.menus->OpenHelp(0x61000001U);CHECK(reopened && reopened!=token && client.menus->HelpOpen());client.menus->CloseHelp();CHECK(!client.menus->HelpOpen() && !client.menus->Node(reopened));
 }
 // 실제 Sun Cannon 정보/도움말 전용 프레임이 메인 메뉴에서도 같은 트리/픽셀 처리기를 사용한다.

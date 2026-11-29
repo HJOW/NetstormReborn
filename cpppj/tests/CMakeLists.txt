@@ -3964,6 +3964,11 @@ add_executable(netstorm_mod_client_live ClientModsLive.cpp)
 target_link_libraries(netstorm_mod_client_live PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_mod_client_live)
 target_compile_definitions(netstorm_mod_client_live PRIVATE "NETSTORM_MOD_LIVE_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../..\"")
+# 실제 도움말/채팅/ESC 메뉴와 AI 참가자를 원래 입력/상태 덤프로 검사하는 고정 목적 도구다.
+add_executable(netstorm_mod_controls_live ClientModControlsLive.cpp)
+target_link_libraries(netstorm_mod_controls_live PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_mod_controls_live)
+target_compile_definitions(netstorm_mod_controls_live PRIVATE "NETSTORM_MOD_LIVE_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../..\"")
 # JS 전용 JSON의 대리 문자 왕복과 실제 검증 패키지/모듈 실행을 검사한다.
 set_source_files_properties(ScriptJsonTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_SCRIPT_JSON_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../..\"")
 target_sources(netstorm_tests PRIVATE ScriptJsonTests.cpp)
