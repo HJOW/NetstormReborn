@@ -1,0 +1,11 @@
+# 실제 보호 CD 영어 영상의 독립 FFmpeg 전체 RGB24/PCM16LE 관측이다. DN 결과로 생성하지 않는다.
+# 영상: ffmpeg -v error -i originalCD/MOVIE/englishintro2x.smk -map 0:v:0 -pix_fmt rgb24 -f hash -hash sha256 -
+# 소리: ffmpeg -v error -i originalCD/MOVIE/englishintro2x.smk -map 0:a:0 -c:a pcm_s16le -f s16le audio.pcm
+source_sha256	bd180bee684b72bd8b0c8bd1eabac05a893bba61ed9a2624c2054bc7b326ddb1
+width	640
+height	320
+frames	1890
+rgb_bytes	1161216000
+rgb_sha256	0ceca2bc30b6fe3403d9cb123e801c82e321a12ddd9f544b25d2e0b0c793ec30
+pcm_bytes	11112056
+pcm_sha256	d1f6ac7782ae2f1f5a8c3255ed8589ec6153c64761502c6da75fd31e8982f59a

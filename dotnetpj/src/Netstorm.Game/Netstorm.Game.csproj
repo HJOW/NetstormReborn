@@ -14,7 +14,20 @@
     <!-- DirectSound의 실제 Lock 구간을 복사 없는 Span으로 빌리는 좁은 플랫폼 경계에 사용한다. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GameDataSourceDirectory>$(MSBuildProjectDirectory)/../../../assets/game-data</GameDataSourceDirectory>
+    <!-- 원본32비트 SDK를 로드하지 않고 같은 LGPL C 디코더를 교체 가능한 DLL로 빌드한다. -->
+    <SmackerArchitecture Condition="'$(RuntimeIdentifier)' != 'win-arm64'">x64</SmackerArchitecture>
+    <SmackerArchitecture Condition="'$(RuntimeIdentifier)' == 'win-arm64'">ARM64</SmackerArchitecture>
+    <SmackerVendor>$(MSBuildProjectDirectory)/../../../cpppj/third_party/libsmacker</SmackerVendor>
+    <SmackerOutput>$(MSBuildProjectDirectory)/obj/smacker/$(SmackerArchitecture)/$(Configuration)</SmackerOutput>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- DLL은 동적 연결이며 동일한 대응 소스/라이선스로 배포자가 다시 빌드·교체할 수 있다. -->
+    <Content Include="$(SmackerOutput)/NetstormSmacker.dll" Link="NetstormSmacker.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="$([MSBuild]::IsOSPlatform('Windows'))" />
+    <Content Include="$(SmackerVendor)/smacker.c;$(SmackerVendor)/smacker.h;$(SmackerVendor)/smk_malloc.h;$(SmackerVendor)/CMakeLists.txt;$(SmackerVendor)/COPYING;$(SmackerVendor)/README;$(SmackerVendor)/README.ko.md;$(SmackerVendor)/provenance.json" Link="sources/libsmacker/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="BuildWindowsSmacker" BeforeTargets="PrepareForBuild" Condition="$([MSBuild]::IsOSPlatform('Windows'))" Inputs="$(MSBuildProjectDirectory)/../../build-smacker.ps1;$(SmackerVendor)/smacker.c;$(SmackerVendor)/smacker.h;$(SmackerVendor)/smk_malloc.h;$(SmackerVendor)/CMakeLists.txt" Outputs="$(SmackerOutput)/NetstormSmacker.dll">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/../../build-smacker.ps1&quot; -OutputDirectory &quot;$(SmackerOutput)&quot; -Architecture $(SmackerArchitecture) -Configuration $(Configuration)" />
+  </Target>
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" />
   </ItemGroup>
@@ -22,13 +35,14 @@
     <!-- 한국어 글꼴과 라이선스는 실행 파일에 내장하지 않고 외부 fonts에 배치한다. -->
     <None Include="../../../fonts/Galmuri11Bitmap-Regular-2.40.4.ttf;../../../fonts/Galmuri11Bitmap-Bold-2.40.4.ttf;../../../fonts/Galmuri11-LICENSE.txt" Link="fonts/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <!-- 분석 원본 대신 관리 게임 자료를 개발/배포 출력에 함께 복사한다. -->
-    <Content Include="$(GameDataSourceDirectory)/**/*" Link="game-data/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <ManagedGameData Include="$(GameDataSourceDirectory)/**/*" />
+    <Content Include="@(ManagedGameData)" Link="game-data/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <!-- 불완전한 데이터와 원본 실행 파일의 혼입을 빌드에서 거부한다. -->
   <Target Name="ValidateGameData" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('$(GameDataSourceDirectory)/netstorm.tarc') Or !Exists('$(GameDataSourceDirectory)/d/_shapes.shp') Or !Exists('$(GameDataSourceDirectory)/d/GIFCLOUD.COL')" Text="관리 게임 자료의 netstorm.tarc, d/_shapes.shp, d/GIFCLOUD.COL이 필요합니다." />
     <ItemGroup>
-      <UnexpectedGameExecutable Include="@(Content)" Condition="'%(Content.Extension)' == '.exe' Or '%(Content.Extension)' == '.dll' Or '%(Content.Extension)' == '.php'" />
+      <UnexpectedGameExecutable Include="@(ManagedGameData)" Condition="'%(ManagedGameData.Extension)' == '.exe' Or '%(ManagedGameData.Extension)' == '.dll' Or '%(ManagedGameData.Extension)' == '.php'" />
     </ItemGroup>
     <Error Condition="'@(UnexpectedGameExecutable)' != ''" Text="게임 자료에 실행 파일·라이브러리·서버 스크립트가 포함됐습니다: @(UnexpectedGameExecutable)" />
   </Target>

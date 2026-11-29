@@ -2070,3 +2070,13 @@ cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MainMenuState.cs	8a8e
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.WindowTitle.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	session
 cpppj/src/client/WindowTitle.cpp	Netstorm.Client/WindowTitle.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	port
 cpppj/src/client/WindowTitle.h	Netstorm.Client/WindowTitle.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	port
+cpppj/src/client/MovieLifecycle.cpp	Netstorm.Client/MovieLifecycle.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
+cpppj/src/client/MovieLifecycle.h	Netstorm.Client/MovieLifecycle.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
+cpppj/src/client/MoviePlayback.cpp	Netstorm.Client/MoviePlayback.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
+cpppj/src/client/MoviePlayback.h	Netstorm.Client/MoviePlayback.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
+cpppj/src/client/MovieTimer.cpp	Netstorm.Client/MovieTimer.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
+cpppj/src/client/MovieTimer.h	Netstorm.Client/MovieTimer.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
+cpppj/src/client/NativeIntroState.cpp	Netstorm.Client/NativeIntroState.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
+cpppj/src/client/NativeIntroState.h	Netstorm.Client/NativeIntroState.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
+cpppj/src/client/SmackerDecoder.cpp	Netstorm.Game/WindowsSmackerDecoder.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
+cpppj/src/client/SmackerDecoder.h	Netstorm.Game/WindowsSmackerDecoder.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port

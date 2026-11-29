@@ -1,5 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- 실제 CD 영상의 독립 FFmpeg 전체 RGB/PCM 해시이며 x86 CPU 관측과 구별한다. -->
+    <None Include="Fixtures/smacker-disc-ffmpeg.tsv" Link="X86/smacker-disc-ffmpeg.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- 인트로17·SDK시계14·재생59·화면수명59의 기존 독립 CPU 관측을 공유한다. -->
+    <None Include="../../../cpppj/tests/fixtures/native-intro-state-x86.tsv" Link="X86/native-intro-state-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/movie-timer-x86.tsv" Link="X86/movie-timer-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/movie-playback-x86.tsv" Link="X86/movie-playback-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/movie-lifecycle-x86.tsv" Link="X86/movie-lifecycle-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- 두 실제 PE의 제목 선택/설정/미션 getter 순서1,152관측을 공유한다. -->
     <None Include="../../../cpppj/tests/fixtures/window-title-x86.tsv" Link="X86/window-title-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

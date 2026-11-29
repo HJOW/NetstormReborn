@@ -179,6 +179,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File cpppj\package-cpppj.ps1 D:\d
 
 아래 명령은 프로젝트 루트(`NetstormReborn`)에서 실행합니다. 게임 본체는 C# / MonoGame DesktopGL이며 대상 프레임워크는 `net10.0`입니다. 실행 프로젝트는 `Netstorm.Game`(출력 `Netstorm.exe`)이며 현재는 메뉴·개발용 미션 적재까지 동작하고 월드 플레이는 아직입니다.
 
+Windows 빌드에는 .NET 10 SDK와 함께 CMake 3.21 이상, Visual Studio 2022 또는 Build Tools의 C++ 도구가 필요합니다. Smacker 영상 디코더는 기존 상류 C 소스에서 별도 `NetstormSmacker.dll`로 자동 빌드하며, 게시 출력에는 대응 소스·LGPL 라이선스도 포함합니다. 게임 실행 사용자에게 CMake/컴파일러는 필요하지 않습니다. 수동 디코더 빌드와 검증 범위는 [DN 1.247 기록](docs/dotnet-canon-1247-20261129.md)을 참고합니다.
+
 ## 준비
 
 - **.NET 10 SDK**를 설치하고 `dotnet --version`으로 확인합니다. `dotnetpj/global.json`은 10.0.100 이상인 .NET 10 SDK의 최신 기능 버전을 허용합니다.
