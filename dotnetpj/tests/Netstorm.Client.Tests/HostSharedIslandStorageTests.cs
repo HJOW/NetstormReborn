@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using Netstorm.Client.Host;
+using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
@@ -9,6 +10,68 @@ namespace Netstorm.Client.Tests;
 /// <summary>장기 섬 물리의 준비 대여·현재 표면 owner·정리 이후 재사용을 확인한다.</summary>
 public sealed partial class HostSharedSurfaceStorageTests
 {
+    /// <summary>현재 모드 변경을 이미 만든 섬 본체가 즉시 읽고 Session 교체 뒤에도 같은 상태를 빌린다.</summary>
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void IslandModesRemainCurrentAcrossExecutorsAndSessionReplacement(bool native)
+    {
+        var (surface, templates) = Owner(native);
+        surface.IslandModes.ChaffMode = true; surface.IslandModes.Fort = true;
+        surface.IslandModes.InvalidRegion = 91; surface.IslandModes.ResidenceType = 71;
+        surface.IslandModes.PlayerRegions[4] = 37; surface.WorldRedraw.Value = 17;
+        var session = new HostSession(surface.Kernel, new(17), new(23), sharedSurface: surface, sharedTemplates: templates);
+        Assert.Same(surface.IslandModes, session.IslandModes); Assert.Equal(91, session.IslandModes.InvalidRegion);
+        var islands = session.BuildIslands(new()
+        {
+            Assertion = _ => throw new IOException("유효 섬의 진단 선택 금지"),
+            SetResidenceOwner = (_, _) => throw new IOException("빈 목록의 거주 구역 선택 금지"),
+        });
+        islands.Add(3, 7); islands.Bounds(0, new(10, 10, 20, 20));
+        Assert.True(islands.Matches(0, 8, 7)); islands.Owner(0, 5);
+        Assert.Equal(3u, islands.Owner(0)); Assert.Equal(17u, surface.WorldRedraw.Value);
+        surface.IslandModes.ChaffMode = false; Assert.False(islands.Matches(0, 8, 7));
+        session.IslandModes.Special = true; Assert.True(surface.IslandModes.Special); Assert.True(islands.Matches(0, 8, 7));
+        islands.Owner(0, 5); Assert.Equal(5u, islands.Owner(0)); Assert.Equal(18u, surface.WorldRedraw.Value);
+        session.ReleasePlayerRecordViews();
+        var next = new HostSession(surface.Kernel, new(31), new(37), sharedSurface: surface, sharedTemplates: templates);
+        Assert.Same(session.IslandModes, next.IslandModes); Assert.True(next.IslandModes.Fort); Assert.True(next.IslandModes.Special);
+        Assert.Equal(71u, next.IslandModes.ResidenceType); Assert.Equal(37, next.IslandModes.PlayerRegions[4]); Assert.Equal(18u, next.IslandChanged);
+        next.ReleasePlayerRecordViews();
+    }
+
+    /// <summary>원문 owner 쓰기의 감김/부분 실패가 실제 Kencloud와 같은 주소에 즉시 보인다.</summary>
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void IslandRedrawSharesActualCloudAndPreservesPartialFailure(bool native)
+    {
+        var cloud = new ClientKencloudGlobals(); var (surface, templates) = Owner(native, cloud.WorldRedrawBox);
+        cloud.WorldRedraw = uint.MaxValue;
+        var session = new HostSession(surface.Kernel, new(17), new(23), sharedSurface: surface, sharedTemplates: templates);
+        Assert.Same(cloud.WorldRedrawBox, surface.WorldRedraw); Assert.Equal(uint.MaxValue, session.IslandChanged);
+        var islands = session.BuildIslands(new()
+        {
+            Assertion = reason => throw new IOException(reason.ToString()),
+            SetResidenceOwner = (_, _) => throw new IOException("빈 목록의 거주 구역 선택 금지"),
+        });
+        islands.Add(3, 7);
+        Assert.Equal("InvalidBounds", Assert.Throws<IOException>(() => islands.Owner(0, 5)).Message);
+        Assert.Equal(5u, islands.Owner(0)); Assert.Equal(0u, cloud.WorldRedraw); Assert.Equal(1u, session.Gameplay.MapRevision.Value);
+        islands.Bounds(0, new(10, 10, 20, 20)); cloud.WorldRedraw = 29; islands.Owner(0, 6);
+        Assert.Equal(30u, session.IslandChanged); Assert.Equal(30u, cloud.WorldRedraw);
+        session.IslandChanged = 41; Assert.Equal(41u, cloud.WorldRedraw);
+        session.ReleasePlayerRecordViews(); Assert.Equal(41u, cloud.WorldRedraw);
+    }
+
+    /// <summary>독립 조합 두 개는 기존 모드/다시 그리기 저장소를 서로 공유하지 않는다.</summary>
+    [Fact]
+    public void IndependentSessionsKeepSeparateIslandModesAndRedraw()
+    {
+        var first = new HostSession(new(), new(17), new(23)); var second = new HostSession(new(), new(31), new(37));
+        first.IslandModes.Special = true; first.IslandChanged = 41;
+        Assert.NotSame(first.IslandModes, second.IslandModes); Assert.False(second.IslandModes.Special); Assert.Equal(0u, second.IslandChanged);
+        first.ReleasePlayerRecordViews(); second.ReleasePlayerRecordViews();
+    }
+
     /// <summary>Session 생성/반납은 준비된 청크 mode/기록/해시/목록의 주소나 내용을 바꾸지 않는다.</summary>
     [Theory]
     [InlineData(false)] [InlineData(true)]

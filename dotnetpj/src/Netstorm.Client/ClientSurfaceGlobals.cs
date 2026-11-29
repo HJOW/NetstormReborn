@@ -16,6 +16,10 @@ public sealed partial class ClientSurfaceGlobals
     public Kernel Kernel { get; }
     /// <summary>미션 교체 때 새로 만들지 않는 Pool/공간/바람/자산 저장소다.</summary>
     public RawSurfaceStorage Storage { get; }
+    /// <summary>섬 조회와 Fort owner 후처리가 미션 교체 뒤에도 빌리는 같은 모드/역할 상태다.</summary>
+    public FortFinishOwnerState IslandModes { get; } = new();
+    /// <summary>0059a8b0의 같은 장기 다시 그리기 DWORD다. 제품은 실제 Kencloud 상자를 제공한다.</summary>
+    public UIntBox WorldRedraw { get; }
     /// <summary>같은 저장소의 장기 Host와 현재 Runtime 대여 슬롯이다.</summary>
     public RawProcessHostStorage Processes => Storage.Processes();
 
@@ -27,11 +31,13 @@ public sealed partial class ClientSurfaceGlobals
 
     /// <summary>현재 게임값을 초기화하지 않고 실제 권한/보조 전역과 Kernel/Frame/그래프 시각을 연결한다. 장기 장치를 설치한 뒤에만 Process 저장소를 만든다.</summary>
     /// <param name="installDevices">같은 Surface의 실제 장치를 첫 Process 생성 전에 설치한다. 콜백 실패는 뒷부분의 Host/시계 설치를 실행하지 않는다.</param>
-    public ClientSurfaceGlobals(ClientGameplayGlobals gameplay, ClientClockGlobals clock, Kernel kernel, Func<uint> milliseconds, RawSurfaceTransmissionDevices? transmission = null, Action<ClientSurfaceGlobals>? installDevices = null)
+    /// <param name="worldRedraw">같은 실제 화면 소유자의 다시 그리기 상자다. 독립 조합만 자체 상자를 만든다.</param>
+    public ClientSurfaceGlobals(ClientGameplayGlobals gameplay, ClientClockGlobals clock, Kernel kernel, Func<uint> milliseconds, RawSurfaceTransmissionDevices? transmission = null, Action<ClientSurfaceGlobals>? installDevices = null, UIntBox? worldRedraw = null)
     {
         ArgumentNullException.ThrowIfNull(gameplay); ArgumentNullException.ThrowIfNull(clock); ArgumentNullException.ThrowIfNull(kernel); ArgumentNullException.ThrowIfNull(milliseconds);
         if (!ReferenceEquals(clock.LocalState.Gameplay, gameplay)) throw new ArgumentException("Surface와 실제 Client 시계의 Gameplay 소유자 불일치", nameof(clock));
         Gameplay = gameplay; Clock = clock; Kernel = kernel; _milliseconds = milliseconds;
+        WorldRedraw = worldRedraw ?? new UIntBox();
         Storage = new RawSurfaceStorage(OriginalEdition.Patch1078, gameplay.Authority, gameplay.GameAux);
         Storage.BindChecking(new(() => gameplay.AiDebug.Checking.Value));
         if (transmission is not null) Storage.BindTransmissionDevices(transmission);

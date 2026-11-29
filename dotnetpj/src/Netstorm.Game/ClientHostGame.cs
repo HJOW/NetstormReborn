@@ -241,7 +241,7 @@ public sealed partial class ClientHostGame : Game
                     _ = sid;
                 });
             owner.BindNativeContentDevices(_connections, _driver.Input, CancelNativeContentCursor, PlayNativeContentSound);
-        });
+        }, worldRedraw: startup?.Cloud.WorldRedrawBox);
         _sidLists = _surfaceGlobals.Storage.SidLists;
         BindStateResourceOwners();
         if (startup is not null)

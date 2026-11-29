@@ -139,6 +139,8 @@ public sealed partial class HostSession
         World = _surfaceStorage?.Chunks ?? new ChunkMap();
         IslandRecords = _surfaceStorage?.Islands.Records ?? new byte[RawIslandStorage.Bytes];
         IslandHash = _surfaceStorage?.Hash ?? new RawSquidHash();
+        IslandModes = sharedSurface?.IslandModes ?? new FortFinishOwnerState();
+        _islandChanged = sharedSurface?.WorldRedraw ?? new UIntBox();
         sharedPlayerProcesses ??= sharedSurface?.Processes;
         // 같은 Surface의 장기 장치는 같은 Player base를 읽으므로 생략된 기록도 실제 owner를 빌린다.
         sharedPlayerRecords ??= sharedSurface?.Gameplay.PlayerRecords;
@@ -715,9 +717,8 @@ public sealed partial class HostSession
     /// <remarks>독립 조합만 자체 배열을 소유하며 Session 교체에서 빌린 주소/내용을 유지한다.</remarks>
     public byte[] IslandRecords { get; }
 
-    /// <summary>세션이 소유한 섬 런타임 모드 상태다. FortFinishOwner의 첫 지역·거주 구역 타입을 공유한다.</summary>
-    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 런타임 부모 연결은 다음 단위다.</remarks>
-    public FortFinishOwnerState IslandModes { get; } = new();
+    /// <summary>섬과 FortFinishOwner가 빌리는 같은 장기 모드/거주 구역 타입이다. 독립 조합만 자체 상태를 소유한다.</summary>
+    public FortFinishOwnerState IslandModes { get; }
 
     /// <summary>섬 owner 전파가 읽는 실제 거주 구역 목록이다. 장기 Client의 AssetPostPop/삭제/등록 초기화와 같은 헤더를 빌린다.</summary>
     /// <remarks>독립 조합만 기존 자체 목록을 유지하며 장기 목록의 개수·용량·항목을 복사하지 않는다.</remarks>
@@ -727,9 +728,11 @@ public sealed partial class HostSession
     /// <remarks>독립 조합의 기존 입력 지도는 별도로 유지하며 장기 해시를 사본으로 바꾸지 않는다.</remarks>
     public RawSquidHash IslandHash { get; }
 
-    /// <summary>세션이 소유한 지도 다시 그리기 공유 값이다. 섬 owner 변경이 증가시킨다.</summary>
-    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 런타임 갈고리 읽기로 쓴다.</remarks>
-    public uint IslandChanged { get; set; }
+    /// <summary>실제 장기 화면과 같은 다시 그리기 주소다. Session 생성/반납에서 값을 초기화하지 않는다.</summary>
+    private readonly UIntBox _islandChanged;
+
+    /// <summary>섬 owner 변경이 증가시키는 현재 지도 다시 그리기 값이다. 제품에서는 Kencloud와 직접 공유한다.</summary>
+    public uint IslandChanged { get => _islandChanged.Value; set => _islandChanged.Value = value; }
 
     /// <summary>세션이 소유한 지도 리비전 공유 값이다. 패치판 owner 변경이 1로 둔다.</summary>
     /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 런타임 갈고리 읽기로 쓴다.</remarks>

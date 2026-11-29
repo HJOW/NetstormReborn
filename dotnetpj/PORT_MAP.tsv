@@ -2126,3 +2126,5 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorT
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.EditorTerritory.cs	e6faa50a7a02a2bb7a12c75b3a6dcd4758278b75	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.cs	b95113aa8e742a6d3bd3c4bda48b7558b3b98989	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.cs	b95113aa8e742a6d3bd3c4bda48b7558b3b98989	session
+cpppj/src/client/ClientConstructionGlobals.h	Netstorm.Client/ClientSurfaceGlobals.cs	84d2cdab1c37ad64ef53ca54a067f2bae550ad86	session
+cpppj/src/client/ClientConstructionRegions.cpp	Netstorm.Client/Host/HostSession.cs	84d2cdab1c37ad64ef53ca54a067f2bae550ad86	session

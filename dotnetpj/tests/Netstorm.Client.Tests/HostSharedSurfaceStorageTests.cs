@@ -9,7 +9,7 @@ namespace Netstorm.Client.Tests;
 public sealed partial class HostSharedSurfaceStorageTests
 {
     /// <summary>실제 Template 깊이를 Process 생성 전에 연결하고 선택되지 않은 전송은 명시 실패하도록 둔다.</summary>
-    private static (ClientSurfaceGlobals Surface, CampaignTemplateStorage Templates) Owner(bool native = false)
+    private static (ClientSurfaceGlobals Surface, CampaignTemplateStorage Templates) Owner(bool native = false, UIntBox? worldRedraw = null)
     {
         var game = new ClientGameplayGlobals(); var local = new ClientLocalStateGlobals(game, new()); var templates = new CampaignTemplateStorage();
         var surface = new ClientSurfaceGlobals(game, new(local), new(), static () => 1000, installDevices: owner =>
@@ -25,7 +25,7 @@ public sealed partial class HostSharedSurfaceStorageTests
                 Send = (_, _) => throw new IOException("상태 대여에서 송신 선택 금지"),
             });
             owner.Storage.BindProcessDevices(new() { Selected = () => game.Selection.Selected.Value, ClearSelection = () => throw new IOException("상태 대여에서 선택 해제 금지") });
-        });
+        }, worldRedraw: worldRedraw);
         return (surface, templates);
     }
 
