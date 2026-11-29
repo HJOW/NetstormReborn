@@ -10,14 +10,28 @@ namespace Netstorm.Core.Original;
 /// <remarks>2026-11-03 F2c-2에서 추가했다. 원문의 참조·포인터 공유는 읽기·쓰기 대리자와 직접 필드로 옮겼다.</remarks>
 public sealed class FortObjectLoadState
 {
+    /// <summary>객체 로더가 빌리는 같은 Client의 다섯 직렬화 DWORD다. 독립 입력은 자체 owner를 소유한다.</summary>
+    private readonly FortSerializationGlobals _serialization;
+
+    /// <summary>기존 독립 입력의 초기값을 유지하며 별도 직렬화 상태를 소유한다.</summary>
+    public FortObjectLoadState() : this(new FortSerializationGlobals()) { }
+
+    /// <summary>Version/깊이/Scope/두 저장 마스크를 같은 장기 owner에서 직접 읽고 쓴다. 생성 시 기존 값을 초기화하지 않는다.</summary>
+    /// <param name="serialization">Template/Storage/저장 부모가 공유하며 이 상태보다 오래 살아야 하는 실제 owner다.</param>
+    public FortObjectLoadState(FortSerializationGlobals serialization)
+    {
+        ArgumentNullException.ThrowIfNull(serialization);
+        _serialization = serialization;
+    }
+
     /// <summary>005c89c0의 manager 생성 지연과 같은 실제 DWORD를 빌린다. 호출보다 오래 살아야 한다.</summary>
-    public uint Version { get; set; }
+    public uint Version { get => _serialization.Version; set => _serialization.Version = value; }
 
     /// <summary>005c89b8의 중첩 로딩 깊이(Terr1/Chaff2 구분 진입)다.</summary>
-    public uint LoadingDepth { get; set; }
+    public uint LoadingDepth { get => _serialization.LoadingDepth; set => _serialization.LoadingDepth = value; }
 
     /// <summary>005c89b0의 분기 영역이다.</summary>
-    public uint Scope { get; set; }
+    public uint Scope { get => _serialization.Scope; set => _serialization.Scope = value; }
 
     /// <summary>실제 PE의 다리 타입 영역이다.</summary>
     public uint BridgeType { get; set; } = 82;
@@ -32,7 +46,7 @@ public sealed class FortObjectLoadState
     public uint NoIslandType { get; set; } = 157;
 
     /// <summary>원본 PE 초기 mask다.</summary>
-    public uint OwnerSavedMask { get; set; } = 0x5d77cf00;
+    public uint OwnerSavedMask { get => _serialization.OwnerSavedMask; set => _serialization.OwnerSavedMask = value; }
 
     /// <summary>원본 PE 초기 mask다.</summary>
     public uint OwnerClearedMask { get; set; } = 0x10002000;
@@ -62,7 +76,7 @@ public sealed class FortObjectLoadState
     public int ChunksY { get; set; } = 16;
 
     /// <summary>0054263c의 실제 flags2와 비교하며 fortKeepMask와 다른 영역이다.</summary>
-    public uint BattleSavedMask { get; set; } = 0x40480002;
+    public uint BattleSavedMask { get => _serialization.BattleSavedMask; set => _serialization.BattleSavedMask = value; }
 
     /// <summary>선택한 054db14 값이 비어 있지 않으면 실제 owner가 저장 로더보다 오래 살아야 한다. null이면 내부 값을 쓴다.</summary>
     public Func<uint>? SharedFullDeck { get; set; }

@@ -10,7 +10,7 @@ namespace Netstorm.Core.Tests;
 /// Fort 객체·내용물 적재(<see cref="RawFortObjectLoad"/>)를 독립 원본 입력과 대조한다.
 /// cpppj <c>FortObjectLoadTests</c>의 장면 5종(패치·CD 전수 재생, 실제 생성자·소유자·HP·Pop·내용물, 누락·외부 풀 거부, 공유 FullDeck)을 옮겼다. (F2c-2, 2026-11-03)
 /// </summary>
-public sealed class FortObjectLoadTests
+public sealed partial class FortObjectLoadTests
 {
     /// <summary>고유 fixture 입력 칸 순서다. 상태·자료 입력만 공급하며 기대 owner·frame·함수는 계산하지 않는다.</summary>
     private enum Field
