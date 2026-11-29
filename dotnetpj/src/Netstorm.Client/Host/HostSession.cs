@@ -135,6 +135,10 @@ public sealed partial class HostSession
             throw new ArgumentException("동일188슬롯의실제프레임표필요", nameof(sharedWorldFrames));
         ValidateSharedSurface(sharedSurface, kernel, sharedGameplay, sharedLists, pool, sharedPlayerProcesses, sharedTemplates, sharedProcessTime, sharedLocal, sharedConnections);
         _surfaceStorage = sharedSurface?.Storage;
+        // 현재 Builder/섬/표면 조회는 장기 Storage와 같은 물리를 빌리며 준비된 내용을 초기화하지 않는다.
+        World = _surfaceStorage?.Chunks ?? new ChunkMap();
+        IslandRecords = _surfaceStorage?.Islands.Records ?? new byte[RawIslandStorage.Bytes];
+        IslandHash = _surfaceStorage?.Hash ?? new RawSquidHash();
         sharedPlayerProcesses ??= sharedSurface?.Processes;
         // 같은 Surface의 장기 장치는 같은 Player base를 읽으므로 생략된 기록도 실제 owner를 빌린다.
         sharedPlayerRecords ??= sharedSurface?.Gameplay.PlayerRecords;
@@ -201,6 +205,7 @@ public sealed partial class HostSession
             TerrainBookkeeping = _surfaceStorage?.PostPopState ?? new RawPostPopState(TotalMade);
             BindPlayerFactoryViews();
             SidLists = sharedLists ?? _surfaceStorage?.SidLists ?? new RawStateSidLists();
+            IslandResidences = _surfaceStorage?.SidLists.Residences ?? new RawPostPopList();
             // 원문 Client의 고정 용량 목록을 공통 후처리와 생산 재계산이 복제 없이 공유한다.
             if (_surfaceStorage is null)
             {
@@ -702,25 +707,25 @@ public sealed partial class HostSession
     /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다.</remarks>
     public const int WorldTemplateBytes = 180;
 
-    /// <summary>세션이 소유한 빌더 attach용 원본 ChunkMap이다. 월드 적재의 섬 배치·지형 생성이 공유한다.</summary>
-    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 부모·갈고리 연결은 다음 단위다.</remarks>
-    public ChunkMap World { get; } = new();
+    /// <summary>빌더·지역 소유·저장이 공유하는 원본 ChunkMap이다. 실제 Client는 장기 Storage의 같은 mode/지도를 빌린다.</summary>
+    /// <remarks>독립 조합만 자체 지도를 소유하며 빌린 준비 자료는 생성자에서 초기화하지 않는다.</remarks>
+    public ChunkMap World { get; }
 
-    /// <summary>세션이 소유한 섬 런타임 3204바이트 저장소다. 섬 목록의 count DWORD·100개 기록을 둔다.</summary>
-    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 런타임 부모 연결은 다음 단위다.</remarks>
-    public byte[] IslandRecords { get; } = new byte[RawIslandStorage.Bytes];
+    /// <summary>섬 런타임의 같은3204BYTE count/100기록이다. 실제 Client는 정리/저장도 사용하는 장기 물리를 빌린다.</summary>
+    /// <remarks>독립 조합만 자체 배열을 소유하며 Session 교체에서 빌린 주소/내용을 유지한다.</remarks>
+    public byte[] IslandRecords { get; }
 
     /// <summary>세션이 소유한 섬 런타임 모드 상태다. FortFinishOwner의 첫 지역·거주 구역 타입을 공유한다.</summary>
     /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 런타임 부모 연결은 다음 단위다.</remarks>
     public FortFinishOwnerState IslandModes { get; } = new();
 
-    /// <summary>세션이 소유한 섬 런타임 거주 목록이다. AssetPostPop의 실제 등록 목록을 둔다.</summary>
-    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 런타임 부모 연결은 다음 단위다.</remarks>
-    public RawPostPopList IslandResidences { get; } = new();
+    /// <summary>섬 owner 전파가 읽는 실제 거주 구역 목록이다. 장기 Client의 AssetPostPop/삭제/등록 초기화와 같은 헤더를 빌린다.</summary>
+    /// <remarks>독립 조합만 기존 자체 목록을 유지하며 장기 목록의 개수·용량·항목을 복사하지 않는다.</remarks>
+    public RawPostPopList IslandResidences { get; }
 
-    /// <summary>세션이 소유한 표면 조회용 현재 hash0 단어 지도다. 섬 런타임·빌더가 함께 읽는다.</summary>
-    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 런타임 부모 연결은 다음 단위다.</remarks>
-    public RawSquidHash IslandHash { get; } = new();
+    /// <summary>섬의 표면 owner 조회가 읽는 현재 Hash0이다. 실제 Client는 Pop/Unpop/정리와 같은 전체 해시를 빌린다.</summary>
+    /// <remarks>독립 조합의 기존 입력 지도는 별도로 유지하며 장기 해시를 사본으로 바꾸지 않는다.</remarks>
+    public RawSquidHash IslandHash { get; }
 
     /// <summary>세션이 소유한 지도 다시 그리기 공유 값이다. 섬 owner 변경이 증가시킨다.</summary>
     /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 런타임 갈고리 읽기로 쓴다.</remarks>
@@ -862,7 +867,7 @@ public sealed partial class HostSession
     private RawSquidFactory? _terrainFactory;
 
     /// <summary>지형 Pop 공간 등록에 쓰는 세션 소유 공간 해시다. BuildTerrainPopDevices로 연결하기 전에는 null이다.</summary>
-    /// <remarks>2026-11-12 0.466에서 추가했다. 섬 런타임의 IslandHash(경로 SurfaceAt 전용)와는 다른 오브젝트 체인 해시이며 cpppj core.hash와 같은 구실을 한다.</remarks>
+    /// <remarks>실제 Client에서는 IslandHash도 같은 Storage.Hash를 빌린다. 독립 조합의 기존 표면 입력 지도와는 구별한다.</remarks>
     private RawSquidHash? _terrainHash;
 
     /// <summary>지형 Pop 공간 등록에 쓰는 세션 소유 칸별 점유 바이트 65,536개다. BuildTerrainPopDevices로 연결하기 전에는 null이다.</summary>

@@ -6,7 +6,7 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client.Tests;
 
 /// <summary>장부·Graph·모드·로딩 깊이 및 Native 삭제 본체의 동일 소유자를 검증한다.</summary>
-public sealed class HostSharedSurfaceStorageTests
+public sealed partial class HostSharedSurfaceStorageTests
 {
     /// <summary>실제 Template 깊이를 Process 생성 전에 연결하고 선택되지 않은 전송은 명시 실패하도록 둔다.</summary>
     private static (ClientSurfaceGlobals Surface, CampaignTemplateStorage Templates) Owner(bool native = false)

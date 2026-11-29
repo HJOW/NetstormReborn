@@ -624,7 +624,7 @@ public sealed partial class ClientHostGame : Game
             session.TerrainDiagnostics.Stamp = _ => { };
             var terrainBinding = session.BuildTerrainBinding(storage.Types, session.TerrainDiagnostics, new IslandRuntimeHooks
             {
-                SetResidenceOwner = (_, _) => throw new InvalidOperationException("시작 흐름은 Residence owner를 요청하지 않는다"),
+                SetResidenceOwner = session.SetFortObjectOwner, // 현재 실제 거주 구역도 같은 가상 Owner 분배기를 사용한다.
                 Assertion = _ => throw new InvalidOperationException("시작 흐름의 Runtime 진단은 원본 분류와 불일치한다"),
             });
             // 농지 군집 배치 실결선. Generate 현장의 빈 place를 실제 파이프라인·단일·군집으로 잇는다.
@@ -642,7 +642,7 @@ public sealed partial class ClientHostGame : Game
             RawCampaignWorldLoad worldLoad = session.BuildWorldLoad(
                 new IslandRuntimeHooks
                 {
-                    SetResidenceOwner = (_, _) => throw new InvalidOperationException("시작 흐름은 Residence owner를 요청하지 않는다"),
+                    SetResidenceOwner = session.SetFortObjectOwner, // 현재 실제 거주 구역도 같은 가상 Owner 분배기를 사용한다.
                     Assertion = _ => throw new InvalidOperationException("시작 흐름의 Runtime 진단은 원본 분류와 불일치한다"),
                 },
                 new FortWorldLoadHooks

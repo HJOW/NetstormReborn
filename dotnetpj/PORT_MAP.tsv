@@ -2124,3 +2124,5 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Existin
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.ExistingFortChildren.cs	bceac1d4b2b6dae6cc2f901e0ff4c84bd78ca807	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorTerritory.cs	e6faa50a7a02a2bb7a12c75b3a6dcd4758278b75	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.EditorTerritory.cs	e6faa50a7a02a2bb7a12c75b3a6dcd4758278b75	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.cs	b95113aa8e742a6d3bd3c4bda48b7558b3b98989	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.cs	b95113aa8e742a6d3bd3c4bda48b7558b3b98989	session
