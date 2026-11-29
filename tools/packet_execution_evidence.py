@@ -103,8 +103,9 @@ def guest_diagnostic(report):
     return value
 
 
-def prove_rejected_attempt(before_report, after_report, code, mod_id, channel, incoming, guest="zero"):
+def prove_rejected_attempt(before_report, after_report, code, mod_id, channel, incoming, guest="zero", *, closed_followups=False):
     """새 TCP 세대의 명시 거부·모든 F0과 guest0/기존 VM 유지 범위를 증명한다."""
+    require(type(closed_followups) is bool and (not closed_followups or (channel == "game" and incoming is None)), "후속 닫힘은 실제 게임 복구의 양방향 관측에만 허용")
     before, after = read_execution(before_report), read_execution(after_report)
     require(after["count"] > before["count"], "새 실제 TCP 접속 증거 없음")
     for left, right in zip(before["nodes"], after["nodes"]):  # 이미 있던 세대를 삭제/재번호해 새 거부로 재사용하지 못한다.
@@ -114,11 +115,22 @@ def prove_rejected_attempt(before_report, after_report, code, mod_id, channel, i
         require(not left["closed"] or right["closed"], "기존 닫힘 기록 소실")
         require(not left["admissionReady"] or right["admissionReady"], "기존 합의 완료 기록 소실")
     added = after["nodes"][before["count"]:]  # 이 실패 시도의 새 접속만 선택한다.
+    primary, followups = [], []  # 최초 정확 거부와 그 뒤의 닫힌 미합의 연결을 모두 보존한다.
     for node in added:  # 하나만 골라 정상 진입한 다른 새 접속을 숨기지 않는다.
         require(node["channel"] == channel and (incoming is None or node["incoming"] is incoming), "새 접속의 실제 경로/방향 불일치")
-        require(node["admissionRequired"] and node["rejected"] and node["closed"] and not node["admissionReady"], "Native 이전 닫힌 명시 거부가 아님")
-        require(node["rejectionCode"] == code and node["rejectionId"] == mod_id, "실제 거부 원인/ID 불일치")
+        require(node["admissionRequired"] and node["closed"] and not node["admissionReady"], "Native 이전 닫힌 미합의 접속이 아님")
+        if node["rejected"] and node["rejectionCode"] == code and node["rejectionId"] == mod_id:
+            primary.append(node["generation"])
+        else:
+            require(closed_followups and primary, "실제 거부 원인/ID 불일치 또는 최초 거부 전 후속 접속")
+            eof = node["rejected"] and node["rejectionCode"] == "modAdmissionClosed" and node["rejectionId"] == ""  # 실제 recv EOF의 별도 거부만 허용한다.
+            cancelled = not node["rejected"] and node["rejectionCode"] == node["rejectionId"] == ""  # World 정리가 합의 전 반납한 연결이다.
+            require(eof or cancelled, "알 수 없는 후속 거부/취소 원인")
+            followups.append(dict(generation=node["generation"], disposition="admission-eof" if eof else "closed-unadmitted"))
+        if closed_followups:
+            require(node["connectPacketStored"] == 0, "게임 복구 거부/후속 접속에서 Native 접속 원문을 보관함")
         require(node["nativeConnect"] == node["queued"] == node["dispatched"] == 0, "거부 접속에서 Native1/receiver에 이미 진입함")
+    require(primary, "정확한 최초 MOD 불일치 거부 없음")
     old_vm, new_vm = guest_diagnostic(before_report), guest_diagnostic(after_report)
     if guest == "zero":
         require(all(before[key] == after[key] == 0 for key in GUEST) and old_vm["active"] == new_vm["active"] == 0, "guest runtime 생성/등록/시작 부재가 아님")
@@ -127,7 +139,7 @@ def prove_rejected_attempt(before_report, after_report, code, mod_id, channel, i
         require(type(old_vm.get("sessionId")) is str and old_vm["sessionId"] and all(old_vm.get(key) == new_vm.get(key) for key in ("sessionId", "seed")), "기존 host의 VM/seed 변경")
     else:
         raise PacketEvidenceError("지원하지 않는 guest 증명 범위")
-    return dict(classification="rejected-before-native", code=code, id=mod_id, channel=channel, generations=[node["generation"] for node in added], nodes=added, guestMode=guest, beforeGuest={key: before[key] for key in GUEST}, afterGuest={key: after[key] for key in GUEST})
+    return dict(classification="rejected-before-native", code=code, id=mod_id, channel=channel, generations=[node["generation"] for node in added], nodes=added, guestMode=guest, beforeGuest={key: before[key] for key in GUEST}, afterGuest={key: after[key] for key in GUEST}, primaryGenerations=primary, closedFollowups=followups)
 
 
 def prove_retained_attempt(proof, report):

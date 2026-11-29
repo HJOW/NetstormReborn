@@ -160,6 +160,96 @@ class PacketExecutionEvidenceTests(unittest.TestCase):
             self.assertTrue(prove_retained_attempt(host, rows["hostPositive"])["retained"])
 
 
+class RecoveryClosedFollowupTests(unittest.TestCase):
+    """실제 복구 거부의 뒤따른 연결도 모든 Native0과 정확한 최초 사유를 요구한다."""
+
+    def setUp(self):
+        """1426 최초 비교 실패의 실제 보고 원문을 읽고 매번 독립 사본으로 검사한다."""
+        self.rows = json.loads((ROOT / "cpppj/mod-mismatch-recovery-1426.json").read_text(encoding="utf8"))["comparisonFailure"]
+
+    def prove(self, before=None, after=None):
+        """신규 외래 프로세스의 실제 게임 거부와 미합의 반납 범위를 판정한다."""
+        return prove_rejected_attempt(self.rows["foreignBefore"] if before is None else before,
+            self.rows["foreignRejected"] if after is None else after, "modListMismatch", "lan.tcp-other", "game", None, closed_followups=True)
+
+    def test_actual_primary_and_all_closed_followups_are_retained(self):
+        """host EOF·외래 정리 반납을 최초 불일치와 구별하고 어느 세대도 버리지 않는다."""
+        foreign = self.prove()
+        host = prove_rejected_attempt(self.rows["hostBefore"], self.rows["hostRejected"], "modListMismatch", "lan.tcp-other", "game", None, guest="unchanged", closed_followups=True)
+        self.assertEqual(foreign["primaryGenerations"], [1])
+        self.assertEqual(foreign["closedFollowups"], [dict(generation=2, disposition="closed-unadmitted")])
+        self.assertEqual(host["primaryGenerations"], [3])
+        self.assertEqual(host["closedFollowups"], [dict(generation=4, disposition="admission-eof")])
+        self.assertEqual(len(foreign["nodes"]), 2)
+        self.assertEqual(len(host["nodes"]), 2)
+        with self.assertRaises(PacketEvidenceError):
+            prove_rejected_attempt(self.rows["foreignBefore"], self.rows["foreignRejected"], "modListMismatch", "lan.tcp-other", "game", None)
+
+    def test_followup_positive_native_or_admission_can_never_be_hidden(self):
+        """후속 세대의 한 진입·합의·열린 상태도 부재로 판정하지 않는다."""
+        original = read_execution(self.rows["foreignRejected"])
+        for key, value in (("nativeConnect", 1), ("connectPacketStored", 1), ("queued", 1), ("dispatched", 1), ("admissionReady", True), ("admissionRequired", False), ("closed", False)):
+            with self.subTest(key=key):  # 전체 새 세대를 검증하는지 양수 반례로 확인한다.
+                altered = copy.deepcopy(original)
+                node = altered["nodes"][1]
+                node[key] = value
+                if key in ("queued", "dispatched"):
+                    node[key + "ByType"] = [dict(type=0x27, count=1)]
+                with self.assertRaises(PacketEvidenceError):
+                    self.prove(after=report(altered))
+
+    def test_followup_without_exact_earlier_primary_is_refused(self):
+        """거부 코드/ID 불일치·최초 EOF·다른 오류를 후속 닫힘으로 숨길 수 없다."""
+        original = read_execution(self.rows["foreignRejected"])
+        for index, changes in ((0, dict(rejectionId="wrong")), (0, dict(rejected=False, rejectionCode="", rejectionId="")), (0, dict(rejectionCode="modAdmissionClosed", rejectionId="")), (1, dict(rejected=True, rejectionCode="modVersionMismatch", rejectionId="lan.tcp-other"))):
+            with self.subTest(index=index, changes=changes):  # 정확한 최초 거부가 있어야 제한된 두 후속 상태를 허용한다.
+                altered = copy.deepcopy(original)
+                altered["nodes"][index].update(changes)
+                with self.assertRaises(PacketEvidenceError):
+                    self.prove(after=report(altered))
+
+    def test_followup_mode_never_applies_to_lobby_or_a_single_direction(self):
+        """복구 전용 분류로 기존 로비의 엄격한 거부 계약을 넓히지 않는다."""
+        for channel, incoming in (("lobby", None), ("game", True), ("game", False)):
+            with self.subTest(channel=channel, incoming=incoming):  # 명시 실제 복구 양방향 범위만 허용한다.
+                with self.assertRaises(PacketEvidenceError):
+                    prove_rejected_attempt(self.rows["foreignBefore"], self.rows["foreignRejected"], "modListMismatch", "lan.tcp-other", channel, incoming, closed_followups=True)
+
+    def test_committed_four_recovery_reports_replay_without_success_flags(self):
+        """네 실제 복구 보고로 거부/전체 후속0/정리/Back/원래 B 복구를 독립 대조한다."""
+        audit = json.loads((ROOT / "cpppj/mod-mismatch-recovery-1426.json").read_text(encoding="utf8"))
+        self.assertEqual(set(audit["reports"]), set(KINDS))
+        for kind in KINDS:  # 결과의 passed 불리언 대신 커밋한 실제 행과 고정 구성 fixture를 읽는다.
+            rows = audit["reports"][kind]
+            code = {"list": "modListMismatch", "version": "modVersionMismatch", "content": "modContentMismatch", "runtime": "modRuntimeMismatch"}[kind]
+            mid = "" if kind == "runtime" else ("lan.tcp-other" if kind == "list" else "lan.tcp-probe")
+            host = prove_rejected_attempt(rows["hostBefore"], rows["hostRejected"], code, mid, "game", None, guest="unchanged", closed_followups=True)
+            foreign = prove_rejected_attempt(rows["foreignBefore"], rows["foreignRejected"], code, mid, "game", None, closed_followups=True)
+            for name in ("foreignCleaned", "foreignDismissed"):  # 같은 세대 전체가 World/오류 창 반납 뒤에도 남아야 한다.
+                self.assertTrue(prove_retained_attempt(foreign, rows[name])["retained"])
+                self.assertFalse(any(line.startswith("world\t") for line in rows[name].splitlines()))
+            self.assertIn("page\tmod-lan-error\n", rows["foreignCleaned"])
+            self.assertIn(code, "\n".join(line for line in rows["foreignCleaned"].splitlines() if line.startswith("raw_html_body\t")))
+            self.assertNotIn(code, "\n".join(line for line in rows["foreignDismissed"].splitlines() if line.startswith("raw_html_body\t")))
+            self.assertTrue(prove_retained_attempt(host, rows["hostPositive"])["retained"])
+            fixed = []  # 두 실제 참가자의 고정 전투 사본과 현재 VM을 순서대로 읽는다.
+            for owner, name in enumerate(("hostPositive", "recoveredPositive"), 1):
+                data = read_execution(rows[name])
+                self.assertEqual([data[key] for key in ("guestCreateEntered", "guestRegisterEntered", "guestStartEntered")], [1, 1, 1])
+                vm = json.loads(next(line.split("\t", 1)[1] for line in rows[name].splitlines() if line.startswith("mod_diag\t")))
+                lan = json.loads(next(line.split("\t", 1)[1] for line in rows[name].splitlines() if line.startswith("mod_lan\t")))
+                self.assertEqual(vm["active"], 1)
+                self.assertEqual(vm["snapshot"]["state"]["localOwner"], owner)
+                self.assertTrue(lan["ready"] and lan["seedKnown"])
+                self.assertEqual(vm["seed"], lan["seed"])
+                self.assertEqual(lan["configSha256"], audit["runs"][kind]["fixture"]["b"]["sha256"])
+                fixed.append(lan)
+            self.assertEqual(fixed[0], fixed[1])
+            sp = [next(line.split("\t")[2:] for line in rows[name].splitlines() if line.startswith("raw_sp\t")) for name in ("hostPositive", "recoveredPositive")]
+            self.assertEqual(sp[0], sp[1])
+            self.assertEqual(len(sp[0]), 8)
+
+
 class ValidatedMismatchPackageTests(unittest.TestCase):
     """실제 WB 정적 검증과 새 사용자 파일 준비의 경계를 검사한다."""
     def test_four_variants_are_wb_valid_and_keep_the_original_fixture(self):

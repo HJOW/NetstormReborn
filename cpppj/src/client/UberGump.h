@@ -290,7 +290,7 @@ private:
     void EnsureNativeStateDispatcher(); //같은 장기 State 분배기만 준비하며NativeState/접속/성공값은쓰지않는다.
     void RunMetaRequestedState(); //현재7은 같은 분배기의 RunStarting으로 동기 처리하고 다른 요청은 기존 Run으로 전달한다.
     void RunNativeBattleState(NativeBattleSource source); //1bh는실제Source만복귀까지보유하고이전World는원래정리에서반납하여같은현재7을동기실행한다.
-    void FinishLanBattleWorld(); // 실제 phase14/Player 참여 뒤에만 사용자 입력·커서·표시를 연다.
+    void FinishLanBattleWorld(); // 실제 phase14/Player 참여 뒤에만 사용자 입력 폴링·표시를 연다.
     std::uint32_t multiplayerOptionsToken_{}; // 현재 일반 옵션의 실제 Gump token이며 닫힌 창의 serial을 새 창으로 대신하지 않는다.
     std::shared_ptr<const TextClipboard> textClipboard_; //최초 Chat과 뒤 Save as의 두 callback이 같은 OS 장치 수명을 공유한다.
     std::shared_ptr<RawSurfaceGumpBindings> gumpUiRuntime_; // 실제 UI 등록표의 대여는 그 저장소 정리가 끝날 때까지 유지한다.

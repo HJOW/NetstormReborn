@@ -114,9 +114,11 @@ void UberGump::LoadGeneralBattleWorldBody(const std::shared_ptr<GeneralBattleSta
         if(modLanBattle_){const std::weak_ptr<LanRecoverySession> lease=recoveryLease;modLanBattle_->OnFaultChanged([lease]{if(const auto current=lease.lock())static_cast<void>(current->Refresh());});} // 로컬 오류는 같은 Native checkpoint의 metadata만 갱신한다.
     } // 고정 원문은 관리 목록을 다시 읽거나 재설치하지 않는다.
     world_->Session().BindConnectionTransport(MakeClientCampaignTransport(client_,host?CompositeTransportRole::LanHost:CompositeTransportRole::LanClient,world_,network,meta,modLanBattle_?modLanBattle_->Policy():nullptr),world_);world_->Session().BindFortFileSave(client_.ReadOnlyForts(),editor_->files);world_->PrepareLocalConnectionForState(); // State7 공통 확정/즉시8은 외부 부모로 반환한다.
+    // State7 후반에 생성된 실제 커서는 State8 접속/거부보다 먼저 화면 dirty 장치를 빌린다. 선택·입력 공개는 Finish에서만 연결한다.
+    world_->Session().Cursor().SetEffects(MakeCampaignCursorClientEffects(client_,*rawButtons_));
     if(host&&modLanBattle_&&!modLanBattle_->Seed())modLanBattle_->FreezeHostSeed(client_.RandomGlobals()->Game().State()); // 원래 밀도 초기화 뒤 실제 상태를 읽기만 하고 외부 State8 접속 전에 고정한다.
 }
-// 실제 일반 Login 완료 뒤 같은 커서/입력/HUD 표시만 공개한다. 별도 Ready/성공 플래그는 없다.
+// 실제 일반 Login 완료 뒤 입력 폴링/HUD 표시를 공개한다. 커서 정리 장치는 State7 준비 직후부터 연결되어 있다.
 void UberGump::FinishLanBattleWorld() {
     if (!world_ || missionRuntime_ || !world_->Session().LocalConnectionReady()) throw std::logic_error("LAN 실제 phase14/Player 참여 완료 계약");auto& session=world_->Session();auto effects=MakeCampaignCursorClientEffects(client_,*rawButtons_);BindCampaignUserInputServices(client_,*world_,effects.lifecycle.selectCursor,[this](auto section) { Tell(std::string(section)); });effects.send=[&session](auto target,auto packet) { session.SendLocalPacket(std::bit_cast<std::int32_t>(target),packet); };effects.lifecycle.highlight=[this](auto mode) { world_->Highlight(mode); };effects.drop.refresh=[this](auto sid,auto force,auto move) { if (force || move!=1) throw std::logic_error("LAN 커서 선택 인자 계약");world_->Select(sid); };session.Cursor().SetEffects(std::move(effects));session.Cursor().Display().SetExternal([this](auto token) { return rawButtons_->GumpDepth(token); },{});
     userInput_=std::make_unique<UserInput>(client_,*world_);world_->Resize(client_.GetScreen().Width(),client_.GetScreen().Height());world_->SetPalette(client_.GetScreen().Palette(),client_.ColorSortInput()->Logical(),&client_.ColorSortInput()->Maps());state_.phase=ClientPhase::Mission;pageName_="battle";page_={};popup_.clear();RebuildControls();
