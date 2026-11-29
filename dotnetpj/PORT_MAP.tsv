@@ -2065,3 +2065,8 @@ cpppj/src/client/UberHud.inc	Netstorm.Game/ClientHostGame.BackgroundGifs.cs	1643
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.BackgroundGifs.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
 cpppj/src/client/UberHud.inc	Netstorm.Game/ClientHostGame.RootFactories.cs	16431ec18a3f7518d7aaa55929b280ab1cc6a8fb	session
 cpppj/src/client/GifFileRead.cpp	Netstorm.Game/ClientHostGame.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	session
+cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.MainMenuState.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	session
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MainMenuState.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	session
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.WindowTitle.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	session
+cpppj/src/client/WindowTitle.cpp	Netstorm.Client/WindowTitle.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	port
+cpppj/src/client/WindowTitle.h	Netstorm.Client/WindowTitle.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	port

@@ -70,6 +70,8 @@ public static class HostNsInfoRootDevices
         return new HostNsInfoDevices
         {
             Read = baseDevices.Read,
+            Handle = baseDevices.Handle,
+            HandleOwned = baseDevices.HandleOwned,
             Translate = baseDevices.Translate,
             StoreText = baseDevices.StoreText,
             Text = baseDevices.Text,

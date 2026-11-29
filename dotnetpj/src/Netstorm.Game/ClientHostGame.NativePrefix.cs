@@ -13,6 +13,7 @@ public sealed partial class ClientHostGame
     {
         if (_clientClock.Initialized) _clientClock.CaptureFrame(_clock.Milliseconds);
         _missionAudio?.SetFrame(unchecked((uint)_clientClock.Frame.Value.Number));
+        PollNativeMainMenuState();
         _menuInput?.Tick();
         _editor?.Poll();
     }

@@ -12,6 +12,25 @@ namespace Netstorm.Client.Tests; // 설치 자산과 실제 공통 UI 장치의 
 /// <summary>실제 전체 생성/공통 수명과 아직 선택하지 않은 메타 후속의 경계를 확인한다.</summary>
 public sealed class HostNsInfoWindowsTests
 {
+    /// <summary>숨은 두 실제 NSInfo 루트도 각 owner로 원문 분배 뒤 원래 토큰/입력/반환을 기본 처리에 보존한다.</summary>
+    [Fact]
+    public void OwnedHiddenRootsPreserveTheirBaseInputToken()
+    {
+        using var scene = new Scene(); var challenge = new ClientChallengeGlobals();
+        var owners = new List<HostNsInfoWindows>(); var seen = new List<(uint, uint, uint, uint)>();
+        var devices = new HostNsInfoDevices
+        {
+            Read = address => address is 0x542790 or 0x54278c or 0x5429dc ? 0x2000100u : scene.Devices.Read(address),
+            Translate = scene.Devices.Translate, StoreText = scene.Devices.StoreText, Text = scene.Devices.Text, FormatZone = scene.Devices.FormatZone, Changed = scene.Devices.Changed,
+            HandleOwned = (owner, token, code, first, second) => { owners.Add(owner); return owner.HandleDispatch(token, code, first, second, challenge, (target, original, a, b) => { seen.Add((target, original, a, b)); return 0xfedcba98u; }); },
+        };
+        using var first = new HostNsInfoWindows(scene.Menu.Tree, scene.Text, scene.Globals, scene.Game, scene.Storage, devices);
+        using var second = new HostNsInfoWindows(scene.Menu.Tree, scene.Text, scene.Globals, scene.Game, scene.Storage, devices);
+        uint a = first.Create(), b = second.Create();
+        Assert.Equal(0xfedcba98u, scene.Menu.Tree.EventHooks.Handle!(a, 0x8200003d, 1, 0));
+        Assert.Equal(0xfedcba98u, scene.Menu.Tree.InputHooks.Handle!(b, 0x8200003d, 2, 0));
+        Assert.Equal(new[] { first, second }, owners); Assert.Equal(new[] { (a, 0x8200003du, 1u, 0u), (b, 0x8200003du, 2u, 0u) }, seen);
+    }
     /// <summary>창이나 음향을 열지 않고 원본 자산과 같은 장기 Gameplay/Surface를 빌린다.</summary>
     private sealed class Scene : IDisposable
     {

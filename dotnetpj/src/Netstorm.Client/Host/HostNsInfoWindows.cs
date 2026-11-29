@@ -24,6 +24,8 @@ public sealed class HostNsInfoDevices
     public Action<HudNsInfoChild, uint>? MetaChildLayout { get; init; }
     /// <summary>현재 NSInfo/Player/Battle의 실제 원문 입력 분배다.</summary>
     public Func<uint, uint, uint, uint, uint>? Handle { get; init; }
+    /// <summary>현재 토큰의 실제 NSInfo owner와 같은 CS를 잇는 전체 파생 입력 부모다. 추가 창도 자기 owner로 분배한다.</summary>
+    public Func<HostNsInfoWindows, uint, uint, uint, uint, uint>? HandleOwned { get; init; }
     /// <summary>현재 실제 특수 버튼의 원문 그림이다.</summary>
     public Action<uint, GumpPixelTarget, GumpGlyphColorState, GumpBackgroundDraw>? DrawPlayerButton { get; init; }
     /// <summary>같은 Pool의 실제 SID+22 BYTE다. 추가 active 필터는 없다. 0.921에서 추가됐다.</summary>
@@ -263,7 +265,7 @@ public sealed class HostNsInfoWindows : IDisposable
     /// <param name="first">원문 입력 첫 DWORD다.</param>
     /// <param name="second">원문 입력 둘째 DWORD다.</param>
     /// <param name="challenge">같은 실제 CS 참가자40·전투10 기록이다.</param>
-    public uint HandleRootInput(uint @event, uint first, uint second, ClientChallengeGlobals challenge)
+    public uint HandleRootInput(uint @event, uint first, uint second, ClientChallengeGlobals challenge, Func<uint, uint, uint, uint>? baseInput = null)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(challenge);
@@ -277,7 +279,7 @@ public sealed class HostNsInfoWindows : IDisposable
             Center = sid => Need(_devices.CenterOnSid)(sid),
             Status = fill => Need(_devices.StatusSend)(fill),
             KickoffSound = () => Need(_devices.KickoffSound)(),
-            Base = (@event, first, second) => Need(_devices.BaseInput)(@event, first, second),
+            Base = baseInput ?? ((@event, first, second) => Need(_devices.BaseInput)(@event, first, second)),
         };
         return NativeNsInfoInput.Handle(@event, first, second, hooks);
     }
@@ -347,7 +349,7 @@ public sealed class HostNsInfoWindows : IDisposable
     /// <param name="first">원문 입력 첫 DWORD다.</param>
     /// <param name="second">원문 입력 둘째 DWORD다.</param>
     /// <param name="challenge">같은 실제 CS 참가자40·전투10 기록이다.</param>
-    public uint HandleDispatch(uint token, uint @event, uint first, uint second, ClientChallengeGlobals challenge)
+    public uint HandleDispatch(uint token, uint @event, uint first, uint second, ClientChallengeGlobals challenge, Func<uint, uint, uint, uint, uint>? baseInput = null)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(challenge);
@@ -356,10 +358,10 @@ public sealed class HostNsInfoWindows : IDisposable
             IsRoot = _roots.Contains,
             IsPlayer = _players.Contains,
             IsBattle = _battles.Contains,
-            Root = (@event, first, second) => HandleRootInput(@event, first, second, challenge),
+            Root = (@event, first, second) => HandleRootInput(@event, first, second, challenge, baseInput is null ? null : (@event, first, second) => baseInput(token, @event, first, second)),
             Player = (@event, first, second) => HandlePlayerInput(token, @event, first, second, challenge),
             Battle = (@event, first, second) => HandleBattleInput(token, @event, first, second, challenge),
-            Base = (token, @event, first, second) => Need(_devices.BaseInput)(@event, first, second),
+            Base = baseInput ?? ((token, @event, first, second) => Need(_devices.BaseInput)(@event, first, second)),
         };
         return NativeNsInfoDispatch.Dispatch(token, @event, first, second, hooks);
     }
@@ -477,10 +479,12 @@ public sealed class HostNsInfoWindows : IDisposable
     {
         var attach = _tree.TreeHooks.Attach; var events = _tree.EventHooks.Handle; var input = _tree.InputHooks.Handle; var release = _releaseBase;
         _tree.TreeHooks.Attach = (token, x, y, parent, mode) => { if (resolve(token) is { } owner) { if (owner._roots.Contains(token)) owner._geometry.Attach(token, x, y, parent, mode); else if (owner._players.Contains(token)) owner._create.AttachPlayer(token, x, y, parent, mode); else owner._create.AttachBattle(token, x, y, parent, mode); } else Need(attach)(token, x, y, parent, mode); };
-        _tree.EventHooks.Handle = (token, code, first, second) => resolve(token) is { } owner ? Need(owner._devices.Handle)(token, code, first, second) : Need(events)(token, code, first, second);
-        _tree.InputHooks.Handle = (token, code, first, second) => resolve(token) is { } owner ? Need(owner._devices.Handle)(token, code, first, second) : Need(input)(token, code, first, second);
+        _tree.EventHooks.Handle = (token, code, first, second) => resolve(token) is { } owner ? owner.HandleOwnedInput(token, code, first, second) : Need(events)(token, code, first, second);
+        _tree.InputHooks.Handle = (token, code, first, second) => resolve(token) is { } owner ? owner.HandleOwnedInput(token, code, first, second) : Need(input)(token, code, first, second);
         _tree.LifetimeHooks.Release = token => { if (weak.TryGetTarget(out var owner)) { owner._roots.Remove(token); owner._players.Remove(token); owner._battles.Remove(token); owner._buttons.Remove(token); } release(token); };
     }
+    /// <summary>현재 실제 owner를 전달하는 입력 부모를 우선 선택하고 기존 명시 입력 장치도 유지한다.</summary>
+    private uint HandleOwnedInput(uint token, uint code, uint first, uint second) => _devices.HandleOwned is { } owned ? owned(this, token, code, first, second) : Need(_devices.Handle)(token, code, first, second);
     /// <summary>같은 실제 공통 owner의 전체 자식을 만들고 wrapper가 숨긴 현재 루트를 반환한다.</summary>
     public uint Create()
     {

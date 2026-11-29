@@ -78,8 +78,10 @@ public sealed partial class ClientHostGame
             _ => throw new InvalidOperationException("Root 바깥 UI 읽기 확장:" + address.ToString("x")),
             };
         }
+        var nsBase = menu.Tree.EventHooks.Handle ?? throw new InvalidOperationException("NSInfo의 실제 기본 Gump 입력 없음");
         var baseDevices = new HostNsInfoDevices
         {
+            HandleOwned = (owner, token, code, first, second) => owner.HandleDispatch(token, code, first, second, _challenge, nsBase),
             Read = ReadOuter,
             Translate = Translate,
             StoreText = StoreString,

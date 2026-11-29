@@ -178,7 +178,7 @@ public sealed class HostRootFactorySetTests
     public void MessageProbeFormatsWithSharedRing()
     {
         using var scene = new Scene();
-        uint token = scene.Set.MessageProbe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffeu, RawUberMessageProbe.SavedMessage, 0xfffffffeu, 0x51501cu, 0u]);
+        uint token = scene.Set.MessageProbe.FormatMessage([0xfffffffeu, 0x503c8bu, 0xfffffffeu, 0x508ab4u, 0xfffffffdu, RawUberMessageProbe.SavedMessage, 0xfffffffcu, 0x51501cu, 0u]);
         string path = scene.Strings[token];
         Assert.Equal(@".\d\testbg.col", path);
     }

@@ -1,0 +1,94 @@
+using System.Buffers.Binary;
+using System.Text;
+using Netstorm.Client.Mission;
+using Netstorm.Core.Original;
+
+// 같은 실제 Client 상태와 장치로 State3 부모를 실행한다.
+namespace Netstorm.Client.Host;
+
+/// <summary>UberEditor.inc의 State3 부모와 공통144BYTE 확정을 실제 Game에 연결한다.</summary>
+public sealed partial class ClientHostGame
+{
+    /// <summary>같은Client수명에서반복사용하는Native공통분배기다.조회나생성으로상태를바꾸지않는다.</summary>
+    private RawLocalMissionState? _nativeStateDispatcher;
+
+    /// <summary>실제 next 첫DWORD만3으로예약한다. current/phase/뒤140BYTE와인트로설정은바꾸지않는다.</summary>
+    public void RequestNativeMainMenu() => BinaryPrimitives.WriteUInt32LittleEndian(_localState.State.Next.Span, 3);
+
+    /// <summary>원문의실제GumpInput 현재HUD명령/모드/0/includeHidden1을같은루트트리로전달한다.</summary>
+    private void ApplyNativeHudMode(uint mode) => (_mainMenu ?? throw new InvalidOperationException("Native HUD의 실제 트리 없음")).Tree.Input.Route(_localState.HudModeCommand.Value, mode, 0, true);
+
+    /// <summary>같은장기분배기의실제State3를실행한다.선택된미이식Fort/인트로를정상복귀로위장하지않는다.</summary>
+    private LocalMissionParentResult InstallNativeMainMenuState()
+    {
+        var startup = _startup ?? throw new InvalidOperationException("Native State3의 실제 설정 없음");
+        var dispatcher = _nativeStateDispatcher ?? throw new InvalidOperationException("Native State3의 같은 분배기 없음");
+        return NativeMainMenuState.InstallNativeMainMenuState(BindNativeMainMenuStateGlobals(), new()
+        {
+            ConfigInt = key => startup.Configuration.GetInt(key), Request = dispatcher.Request,
+            DeleteSavedState = () => { _ = SavedStateFiles.DeleteSavedStateFile(startup.Files.BaseDirectory, _staticStrings.FileNames(), Path.Combine(UserDataRoot.Resolve().Saves(), "!state.dat")); },
+            RequestMusic = NativeStateAudio.RequestSceneMusic,
+            SourceBackground = type =>
+            {
+                var types = AssetTables.TypeTable.Types;
+                if (type >= types.Count) throw new ArgumentOutOfRangeException(nameof(type), "State3의 현재 TYPE 이름 범위");
+                string name = types[(int)type].Name; return startup.Files.TryReadAllBytes("d/" + name + ".gif") is null ? null : name;
+            },
+            LeaveBattle = SendNativeBattleLeaveForState, Prefix = () => PrepareNativeFortState(false), HudPrefix = () => ApplyNativeHudMode(1),
+            Title = RefreshNativeWindowTitle,
+            CloseGuide = () =>
+            {
+                if (_missionSession is not null) throw new InvalidOperationException("State3 정리 뒤 Guide 반납 앞의 실제 World 잔존");
+                ReleaseNativeGuideMissionData();
+            },
+            Tell = target => (_menuInput ?? throw new InvalidOperationException("State3의 실제 Tell 소비자 없음")).ShowTell(target), Startup = CheckNativeStartupState,
+            EditorPlayers = () =>
+            {
+                startup.Configuration.Set("lastEditFort", _stateResources.FortNames.Current());
+                throw new InvalidOperationException("State3 Tell 뒤 선택된 실제 EditorPlayers 설치 부모 미연결");
+            },
+            ChangedState = () => throw new InvalidOperationException("State3 제목 뒤 선택된 실제 Fort 적재 부모 미연결"),
+            Tail = () => ExistingEditorAfterCheckpoint.Apply(_localState, _driver.Input, new()
+            {
+                Hud = command => (_mainMenu ?? throw new InvalidOperationException("State3 후반의 실제 트리 없음")).Tree.Input.Route(command, 1, 0, true),
+                WallSeconds = _surfaceGlobals.WallSeconds, RequestMusic = NativeStateAudio.RequestSceneMusic,
+                FortPalette = () => ChangeNativeFortPalette(Encoding.UTF8.GetBytes(startup.Configuration.PathSpec("fortPal") + '\0')),
+            }),
+        });
+    }
+
+    /// <summary>원문Poll과같은장기720BYTE/모드/배경에분배기를처음한번결합한다.</summary>
+    private RawLocalMissionState EnsureNativeStateDispatcher()
+    {
+        return _nativeStateDispatcher ??= new(OriginalEdition.Patch1078, _localState.State,
+            CampaignMissionStarting.BindGlobals(_surfaceGlobals, (_htmlWindows?.Parser ?? throw new InvalidOperationException("Native Poll의 실제 배경 없음")).Globals.Background), new()
+            {
+                LogState = value => ErrorLog.Note("Native State " + value),
+                Assertion = () => throw new InvalidOperationException("Native 즉시 요청의 기존 첫DWORD 비영"),
+                ParentState = selected => selected == 3 ? InstallNativeMainMenuState() : throw new InvalidOperationException("선택된 Native 상태 부모 미연결:" + selected),
+                InvalidState = selected => throw new InvalidOperationException("선택된 Native 상태 미연결:" + selected),
+            });
+    }
+
+    /// <summary>현재예약3/같은메뉴의4만기존프레임Tick에서소비한다.일반미션/편집의미연결부모는이함수로훔쳐실행하지않는다.</summary>
+    private void PollNativeMainMenuState()
+    {
+        uint next = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span);
+        if (next != 3 && !(next == 4 && _nativeStateDispatcher is not null)) return;
+        if (_nativeEditorTransport?.Dispatch.Registrations.ConnectionCallbackActive() == true) throw new InvalidOperationException("현재 Editor 패킷 callback 안의 Native Poll 금지");
+        EnsureNativeStateDispatcher().Poll();
+        if (next == 3 && BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Phase.Span) == 3 && BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) == 4)
+            PublishNativeMainMenuState();
+    }
+
+    /// <summary>State3의정상공통확정뒤에만메뉴표시를복원하며실제Welcome/Tips모달은닫지않는다.</summary>
+    private void PublishNativeMainMenuState()
+    {
+        var state = _localState.State;
+        if (_missionSession is not null || BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span) != 3 || BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span) != 0
+            || BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span) != 0 || BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span) != 4)
+            throw new InvalidOperationException("실제 State3 공통 확정 뒤 메뉴 표시 계약");
+        NativeRenderer.SetScene([]); NativeRenderer.SetBackground(null); NativeRenderer.SetOverlay(null);
+        RefreshNativeWindowTitle(); (_mainMenu ?? throw new InvalidOperationException("메뉴 표시의 실제 트리 없음")).RestoreReleasedControls(); _menuDirty = true;
+    }
+}

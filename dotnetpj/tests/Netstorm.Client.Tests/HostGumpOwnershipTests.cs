@@ -13,6 +13,17 @@ namespace Netstorm.Client.Tests;
 /// <summary>새 소유권 경계를 실제 기존 호스트 장치와 함께 검증한다.</summary>
 public sealed class HostGumpOwnershipTests
 {
+    /// <summary>정리 뒤 같은 트리에서 여덟 버튼만 복원하고 재호출로 중복 노드나 새 트리를 만들지 않는다.</summary>
+    [Fact]
+    public void MainMenuRestoresReleasedButtonsOnce()
+    {
+        using var scene = new Scene(); var tree = scene.Tree;
+        Assert.NotNull(scene.Menu.ControlPoint("Campaign")); tree.KillStateGumps(); tree.Lifetime.Cleanup(); scene.Menu.ForgetReleasedControls();
+        Assert.Null(scene.Menu.ControlPoint("Campaign")); scene.Menu.RestoreReleasedControls();
+        var restored = scene.Menu.ControlBounds("Campaign"); Assert.NotNull(restored); Assert.NotNull(scene.Menu.ControlPoint("Quit"));
+        uint[] tokens = tree.Create.Entries.ToArray();
+        scene.Menu.RestoreReleasedControls(); Assert.Same(tree, scene.Menu.Tree); Assert.Equal(restored, scene.Menu.ControlBounds("Campaign")); Assert.Equal(tokens, tree.Create.Entries);
+    }
     /// <summary>창 없이 실제 설치 자산과 같은 공통 UI를 조립한다.</summary>
     private sealed class Scene : IDisposable
     {
