@@ -266,6 +266,8 @@ public sealed partial class ClientHostGame : Game
         if (disposing)
         {
             if (_missionRuntime is { } runtime && _gameplay.RuntimeCallActive(runtime.Session)) throw new InvalidOperationException("실제 Runtime 배송 종료 전 호스트 종료");
+            // 영상의 End/PCM/scalar는 같은 화면·음향·정지 장치가 살아 있을 때 먼저 반납한다.
+            _nativeMovies?.Dispose(); _nativeMovies = null;
             ClearNativeThunderFlashes();
             _connections.ShutdownDevices();
             _nativeEditorTransport?.Dispose(); _nativeEditorTransport = null;
@@ -931,6 +933,10 @@ public sealed partial class ClientHostGame : Game
                 if (key is Keys.LeftAlt or Keys.RightAlt) _pressedSince.Add(0x12);
                 if (key is Keys.LeftControl or Keys.RightControl) _pressedSince.Add(0x11);
                 _driver.Input.Push(HostInputMapper.KeyCode((int)key, released: false, shift, control, alt), 0, 0);
+                // SDL은 Escape의 TextInput을 보내지 않으므로 실제 영상에서만 원문 WM_CHAR27을 이어 예약한다.
+                if (key == Keys.Escape && _nativeMovies?.Active == true) _driver.Input.Push(HostInputMapper.CharCode((char)0x1b), 0, 0);
+                // Win32 WM_CHAR의 Escape를 SDL TextInput이 생략하므로 실제 영상에서만 같은 문자 사건을 보충한다.
+                if (key == Keys.Escape && _nativeMovies?.Active == true) _driver.Input.Push(HostInputMapper.CharCode((char)27), 0, 0);
             }
         }
         foreach (Keys key in _previousKeys.GetPressedKeys())

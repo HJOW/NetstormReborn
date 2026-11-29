@@ -7,6 +7,8 @@ namespace Netstorm.Client.Gump; // 현재 VFX 클립에 실제 버튼/그림/비
 /// C++ span의 빌린 표면은 Memory로 보유해 부분 버퍼와 guard도 복사 없이 사용할 수 있다.</summary>
 public sealed class GumpPixelTarget
 {
+    /// <summary>현재 잠긴 표면의 끝 제외 VFX 클립이다. 파생 원시 영상도 같은 실제 클립을 빌린다.</summary>
+    public ScreenRect CurrentClip => Clip();
     /// <summary>행 간격을 포함한 빌린 실제 출력 영역.</summary>
     private readonly Memory<byte> _pixels;
     /// <summary>한 행의 바이트 간격.</summary>

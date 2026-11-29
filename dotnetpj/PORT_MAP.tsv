@@ -2080,3 +2080,8 @@ cpppj/src/client/NativeIntroState.cpp	Netstorm.Client/NativeIntroState.cs	bd4df8
 cpppj/src/client/NativeIntroState.h	Netstorm.Client/NativeIntroState.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
 cpppj/src/client/SmackerDecoder.cpp	Netstorm.Game/WindowsSmackerDecoder.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
 cpppj/src/client/SmackerDecoder.h	Netstorm.Game/WindowsSmackerDecoder.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
+cpppj/src/client/MoviePcmOutput.cpp	Netstorm.Game/WindowsMoviePcmOutput.cs	b545db16ae5dca5e37e221907eef670f03b2cfc8	port
+cpppj/src/client/MoviePcmOutput.h	Netstorm.Game/WindowsMoviePcmOutput.cs	b545db16ae5dca5e37e221907eef670f03b2cfc8	port
+cpppj/src/client/RawMovieControls.cpp	Netstorm.Game/HostMovieControls.cs	b545db16ae5dca5e37e221907eef670f03b2cfc8	port
+cpppj/src/client/RawMovieControls.h	Netstorm.Game/HostMovieControls.cs	b545db16ae5dca5e37e221907eef670f03b2cfc8	port
+cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.Movies.cs	b545db16ae5dca5e37e221907eef670f03b2cfc8	session
