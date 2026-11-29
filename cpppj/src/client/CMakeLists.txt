@@ -2,6 +2,7 @@
 # (ClientMain·UserInput·Gump 계열·Screen·Renderer·Sound·State·Mission 등)
 # 다시 만든 파일을 아래 목록에 더한다. 파일 이름은 SOURCE_MAP.md 의 "cpppj 경로"를 따른다.
 target_sources(netstorm PRIVATE ModInputBoundary.cpp ModInputBoundary.h) # 공통 모드의 값 사본/출력을 원래 입력 FIFO에 검증해 넣는다.
+target_sources(netstorm PRIVATE ModSessionRunner.cpp ModSessionRunner.h) # 미션별 VM/사건 phase/다음 입력 예약과 시계 보유를 소유한다.
 target_sources(netstorm PRIVATE
     ResetAllSettings.cpp ResetAllSettings.h # 15차: 사용자 설정·진행의 명시 파일 초기화와 안전 경계다.
     NativeConstructionPacketReceivers.cpp NativeConstructionPacketReceivers.h #같은 실제 건설계8F의 장기 기본표와 Native Session 대여다.

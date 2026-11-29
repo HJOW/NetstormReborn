@@ -12,7 +12,7 @@
 
 ## 2. 단위별 작업과 완료 기준
 
-CP-MOD-1은1396에서 완료했고 CP-MOD-2a/2b는1397에서 완료했고 CP-MOD-3~5는 미완료다. 기존 엔진 탑재1301과 WB 계약 E1470의 완료 근거를 재사용하되 새 CPP 모드 실행·프로필·게임 바인딩은 별도로 구현/검증한다.
+CP-MOD-1은1396에서 완료했고 CP-MOD-2a/2b는1397에서 완료했고 CP-MOD-3은1398~1401에서 완료했고4a1/4b1은1403~1404에서 완료했다. 실제 조회/루프4a2/4b2와5는 미완료다. 기존 엔진 탑재1301과 WB 계약 E1470의 완료 근거를 재사용하되 새 CPP 모드 실행·프로필·게임 바인딩은 별도로 구현/검증한다.
 
 ### CP-MOD-1 공통 계약 적용
 
@@ -27,9 +27,9 @@ CP-MOD-1은1396에서 완료했고 CP-MOD-2a/2b는1397에서 완료했고 CP-MOD
 
 ### CP-MOD-3 모듈 로더·호스트 shim
 
-- [ ] **검증·로더.** Windows `%USERPROFILE%\Saved Games\Netstorm\Mods\<id>\`의 `manifest.json`과 상대 ES 모듈만 읽는다. `.nsmod.json`과 디렉터리를 같은 manifest+modules 내용으로 정규화한다. 설치 위치에는 쓰지 않으며 UTF-8·중복 키/경로·버전·크기·Windows 예약 이름/대소문자·심볼릭 링크/재분석 지점/실제 경로 탈출을 검사한다. 패키지 안 정적 상대 import/export와 순환만 허용하고 bare/URL/동적 import·async/await·import.meta를 거절한다. 단순 문자열 치환으로 문법을 판정하지 않는다.
-- [ ] **최소 전역·로그.** `console`/`print`를 제공할 때는 7차 로그로만 연결하고 계약의 모드 id/사건·횟수/길이 한도를 적용한다. 로그 경로는 `%USERPROFILE%\Saved Games\Netstorm\logs\yyyyMMddHHmmss.log`다. Date/performance/호스트 타이머·Math.random/crypto·eval/Function/Wasm 추가 컴파일과 비동기 핸들러/Promise·thenable을 차단한다. 외부 기능 부재를 이름 삭제만으로 판정하지 않는다.
-- [ ] **독립 난수·같은 JS 수학.** 게임 최초 seed와 modId로 초기화한 공통 FNV-1a32/xorshift32를 쓰고 게임 난수는 소비하지 않는다. WB의 `stdlib-fdlibm-js-v0` 고정 JS 구현과 lock 전이·Math shim을 신뢰 prelude로 먼저 적재한다. native libm/기본 QuickJS Math·float32 반올림/허용 오차로 비트 대조를 대신하지 않는다.
+- [x] **검증·로더(1398~1401).** Windows `%USERPROFILE%\Saved Games\Netstorm\Mods\<id>\`의 `manifest.json`과 상대 ES 모듈만 읽는다. `.nsmod.json`과 디렉터리를 같은 manifest+modules 내용으로 정규화한다. 설치 위치에는 쓰지 않으며 UTF-8·중복 키/경로·버전·크기·Windows 예약 이름/대소문자·심볼릭 링크/재분석 지점/실제 경로 탈출을 검사한다. 패키지 안 정적 상대 import/export와 순환만 허용하고 bare/URL/동적 import·async/await·import.meta를 거절한다. 단순 문자열 치환으로 문법을 판정하지 않는다.
+- [x] **최소 전역·로그(1398~1401).** `console`/`print`를 제공할 때는 7차 로그로만 연결하고 계약의 모드 id/사건·횟수/길이 한도를 적용한다. 로그 경로는 `%USERPROFILE%\Saved Games\Netstorm\logs\yyyyMMddHHmmss.log`다. Date/performance/호스트 타이머·Math.random/crypto·eval/Function/Wasm 추가 컴파일과 비동기 핸들러/Promise·thenable을 차단한다. 외부 기능 부재를 이름 삭제만으로 판정하지 않는다.
+- [x] **독립 난수·같은 JS 수학(1398~1401).** 게임 최초 seed와 modId로 초기화한 공통 FNV-1a32/xorshift32를 쓰고 게임 난수는 소비하지 않는다. WB의 `stdlib-fdlibm-js-v0` 고정 JS 구현과 lock 전이·Math shim을 신뢰 prelude로 먼저 적재한다. native libm/기본 QuickJS Math·float32 반올림/허용 오차로 비트 대조를 대신하지 않는다.
 - 완료 기준: 허용/거부 모듈·경로/권한 탈출·비동기·시간/크기 한도와 WB 공통 RNG 벡터·수학29+256벡터의 binary64 비트가 일치한다(부호0/Infinity 포함·NaN payload 제외). 실제 V8/Node의 `cos(0.1)`1ulp 차이를 고정 JS로 해결한 E1480 기준을 유지한다.
 
 ### CP-MOD-4 게임 API 바인딩

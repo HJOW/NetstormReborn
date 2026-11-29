@@ -3953,6 +3953,12 @@ target_sources(netstorm_tests PRIVATE ModInputBoundaryTests.cpp)
 add_executable(netstorm_mod_input_tests FocusedTestMain.cpp ModInputBoundaryTests.cpp)
 target_link_libraries(netstorm_mod_input_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_mod_input_tests)
+# CP-MOD-4 사건 실행기: 같은 입력 경계와 실제 QuickJS의 수명/phase/시계 보유를 검사한다.
+set_source_files_properties(ModSessionRunnerTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_MOD_RUNNER_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../..\"")
+target_sources(netstorm_tests PRIVATE ModSessionRunnerTests.cpp)
+add_executable(netstorm_mod_session_tests FocusedTestMain.cpp ModSessionRunnerTests.cpp)
+target_link_libraries(netstorm_mod_session_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_mod_session_tests)
 # 실제 zlocal 양끝(LocalMissionTransport)을 쓰는 연결 등록/활동/전투 이탈 시험만 통합 검사 없이 선택 실행한다. 서버 끝은 Poll의 accept에서 생긴다(단위1304).
 add_executable(netstorm_local_transport_tests FocusedTestMain.cpp LocalMissionTransportTests.cpp ConnectionRegistrationTests.cpp ConnectionActivityTransportTests.cpp BattleLeaveTests.cpp)
 target_sources(netstorm_local_transport_tests PRIVATE EditorLocalTransportTests.cpp) # 일반 Fort의 Source 반납/새 TCP 재사용 경계도 같은 창 없는 집중 대상으로 검사한다(1366).

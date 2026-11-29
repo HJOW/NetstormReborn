@@ -1,0 +1,467 @@
+{
+  "provenance": {
+    "reference": "WB ModManager + ModRuntime + InputQueue",
+    "node": "v26.13.0",
+    "sha256": {
+      "webpj/www/modding/mod-manager.js": "d00ac076d39a1a61ab23953b69eb663bdbfd56e701099384da79d38db4cf8772",
+      "webpj/www/modding/mod-api.js": "69359fd3b1ee7e365dcf3ec6f54ffc90707020efcc381dcb2cb8c181c258e2ac",
+      "webpj/www/modding/mod-input.js": "b464cf014e84b36663c55eee94771fc2baf9366c553557eecbe5d541a9d2554d"
+    }
+  },
+  "package": {
+    "format": "netstorm-mod-package",
+    "formatVersion": 1,
+    "manifest": {
+      "id": "conformance.runner",
+      "name": "공통 사건 경계",
+      "version": "1.0.0",
+      "apiVersion": "0.1.0",
+      "entry": "main.js"
+    },
+    "modules": {
+      "main.js": "// 같은 패키지를 CPP/WB의 순차 경계에 공급한다.\nexport default function registerMod(ns) {\n    // 사건별 값 사본과 지역 번호를 로그로 남긴 뒤 다음 입력을 요청한다.\n    for(const name of ['sessionStart','commandResult','tick','sessionEnd']) ns.on(name,event=>{\n        ns.log('info',JSON.stringify({name:event.name,sequence:event.sequence,mission:ns.getState().mission,clock:ns.getState().gameSeconds,...(name==='sessionEnd'?{reason:event.reason}:{})}));\n        if(name!=='sessionEnd') ns.commands.pressKey(name==='sessionStart'?'p':name==='commandResult'?'n':'h');\n    });\n}"
+    }
+  },
+  "frames": [
+    {
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "outputs": [
+        {
+          "eventSequence": 1,
+          "commands": [
+            {
+              "commandId": 1,
+              "sessionId": "session-1",
+              "name": "pressKey",
+              "args": {
+                "modifiers": {
+                  "shift": false,
+                  "control": false
+                },
+                "key": "p"
+              }
+            }
+          ],
+          "logs": [
+            {
+              "level": "info",
+              "text": "{\"name\":\"sessionStart\",\"sequence\":1,\"mission\":\"firstblood\",\"clock\":0}"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "code": 112,
+          "x": 11,
+          "y": 22
+        },
+        {
+          "code": 2147483760,
+          "x": 11,
+          "y": 22
+        }
+      ]
+    },
+    {
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 0.25,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "outputs": [
+        {
+          "eventSequence": 2,
+          "commands": [
+            {
+              "commandId": 1,
+              "sessionId": "session-1",
+              "name": "pressKey",
+              "args": {
+                "modifiers": {
+                  "shift": false,
+                  "control": false
+                },
+                "key": "n"
+              }
+            }
+          ],
+          "logs": [
+            {
+              "level": "info",
+              "text": "{\"name\":\"commandResult\",\"sequence\":2,\"mission\":\"firstblood\",\"clock\":0.25}"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "code": 110,
+          "x": 11,
+          "y": 22
+        },
+        {
+          "code": 2147483758,
+          "x": 11,
+          "y": 22
+        }
+      ]
+    },
+    {
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 1.25,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "outputs": [
+        {
+          "eventSequence": 3,
+          "commands": [
+            {
+              "commandId": 1,
+              "sessionId": "session-1",
+              "name": "pressKey",
+              "args": {
+                "modifiers": {
+                  "shift": false,
+                  "control": false
+                },
+                "key": "n"
+              }
+            }
+          ],
+          "logs": [
+            {
+              "level": "info",
+              "text": "{\"name\":\"commandResult\",\"sequence\":3,\"mission\":\"firstblood\",\"clock\":1.25}"
+            }
+          ]
+        },
+        {
+          "eventSequence": 4,
+          "commands": [
+            {
+              "commandId": 1,
+              "sessionId": "session-1",
+              "name": "pressKey",
+              "args": {
+                "modifiers": {
+                  "shift": false,
+                  "control": false
+                },
+                "key": "h"
+              }
+            }
+          ],
+          "logs": [
+            {
+              "level": "info",
+              "text": "{\"name\":\"tick\",\"sequence\":4,\"mission\":\"firstblood\",\"clock\":1.25}"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "code": 110,
+          "x": 11,
+          "y": 22
+        },
+        {
+          "code": 2147483758,
+          "x": 11,
+          "y": 22
+        },
+        {
+          "code": 104,
+          "x": 11,
+          "y": 22
+        },
+        {
+          "code": 2147483752,
+          "x": 11,
+          "y": 22
+        }
+      ]
+    },
+    {
+      "snapshot": {
+        "state": {
+          "sessionId": "session-1",
+          "mission": "firstblood",
+          "gameSeconds": 10,
+          "localOwner": 1,
+          "paused": false,
+          "logicalSize": {
+            "width": 1024,
+            "height": 768
+          },
+          "mapRect": {
+            "left": 85,
+            "top": 0,
+            "right": 1024,
+            "bottom": 768
+          }
+        },
+        "players": [
+          {
+            "owner": 1,
+            "stormPower": 1000,
+            "allies": [
+              2
+            ]
+          },
+          {
+            "owner": 2,
+            "stormPower": 500,
+            "allies": [
+              1
+            ]
+          }
+        ],
+        "selection": {
+          "typeId": 163,
+          "owner": 1,
+          "health": 100
+        }
+      },
+      "outputs": [
+        {
+          "eventSequence": 5,
+          "commands": [
+            {
+              "commandId": 1,
+              "sessionId": "session-1",
+              "name": "pressKey",
+              "args": {
+                "modifiers": {
+                  "shift": false,
+                  "control": false
+                },
+                "key": "n"
+              }
+            }
+          ],
+          "logs": [
+            {
+              "level": "info",
+              "text": "{\"name\":\"commandResult\",\"sequence\":5,\"mission\":\"firstblood\",\"clock\":10}"
+            }
+          ]
+        },
+        {
+          "eventSequence": 6,
+          "commands": [
+            {
+              "commandId": 1,
+              "sessionId": "session-1",
+              "name": "pressKey",
+              "args": {
+                "modifiers": {
+                  "shift": false,
+                  "control": false
+                },
+                "key": "h"
+              }
+            }
+          ],
+          "logs": [
+            {
+              "level": "info",
+              "text": "{\"name\":\"tick\",\"sequence\":6,\"mission\":\"firstblood\",\"clock\":10}"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "code": 110,
+          "x": 11,
+          "y": 22
+        },
+        {
+          "code": 2147483758,
+          "x": 11,
+          "y": 22
+        },
+        {
+          "code": 104,
+          "x": 11,
+          "y": 22
+        },
+        {
+          "code": 2147483752,
+          "x": 11,
+          "y": 22
+        }
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "kind": "log",
+      "detail": {
+        "modId": "conformance.runner",
+        "level": "info",
+        "text": "{\"name\":\"sessionStart\",\"sequence\":1,\"mission\":\"firstblood\",\"clock\":0}"
+      }
+    },
+    {
+      "kind": "log",
+      "detail": {
+        "modId": "conformance.runner",
+        "level": "info",
+        "text": "{\"name\":\"commandResult\",\"sequence\":2,\"mission\":\"firstblood\",\"clock\":0.25}"
+      }
+    },
+    {
+      "kind": "log",
+      "detail": {
+        "modId": "conformance.runner",
+        "level": "info",
+        "text": "{\"name\":\"commandResult\",\"sequence\":3,\"mission\":\"firstblood\",\"clock\":1.25}"
+      }
+    },
+    {
+      "kind": "log",
+      "detail": {
+        "modId": "conformance.runner",
+        "level": "info",
+        "text": "{\"name\":\"tick\",\"sequence\":4,\"mission\":\"firstblood\",\"clock\":1.25}"
+      }
+    },
+    {
+      "kind": "log",
+      "detail": {
+        "modId": "conformance.runner",
+        "level": "info",
+        "text": "{\"name\":\"commandResult\",\"sequence\":5,\"mission\":\"firstblood\",\"clock\":10}"
+      }
+    },
+    {
+      "kind": "log",
+      "detail": {
+        "modId": "conformance.runner",
+        "level": "info",
+        "text": "{\"name\":\"tick\",\"sequence\":6,\"mission\":\"firstblood\",\"clock\":10}"
+      }
+    },
+    {
+      "kind": "log",
+      "detail": {
+        "modId": "conformance.runner",
+        "level": "info",
+        "text": "{\"name\":\"sessionEnd\",\"sequence\":7,\"mission\":\"firstblood\",\"clock\":10,\"reason\":\"restart\"}"
+      }
+    }
+  ]
+}
