@@ -43,7 +43,10 @@ struct MissionFortLoadRequest {
     std::optional<o::LocalMissionStartingSnapshot> starting; // 실제 State7 앞단이 캡처한 정리 전 지역 값이다. 있으면 Login은 현재 Native 요청을 Init 캡처로 덮어쓰지 않는다.
 };
 // 일반 LAN State7은 미션용86BYTE 생성기를 사용하지 않고 실제 호스트 명단 또는 client의 Zone 부재를 인계한다.
+struct LanRecoveryCapsule; // 검증한 파일/전투 복구 값을 요청이 World 정리보다 오래 보관한다.
 struct GeneralBattleStartRequest {
+    std::shared_ptr<LanRecoveryCapsule> recovery; // Native 저장에서 검증한 원문/seed/로컬 오류/경로다.
+    std::shared_ptr<modding::ModLanBattle> recoverySource; // 이전 종료 사건의 같은 전투 오류만 정리 뒤 합친다.
     std::shared_ptr<const LanBattleRoutes> routes; // 이전 World 정리 전에 캡처한 모든 실제 참가자의 광고 포트다.
     std::shared_ptr<const modding::ModLanSnapshot> mods; // 대기실 종료/Player 재할당 뒤에도 현재 전투의 원문 사본을 유지한다.
     std::uint32_t modBattleId{}; // MOD 입장 선언과 원문 Zone이 일치한 식별자다.

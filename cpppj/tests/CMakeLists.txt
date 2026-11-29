@@ -4087,3 +4087,9 @@ target_sources(netstorm_tests PRIVATE LanRecoveryStoreTests.cpp)
 add_executable(netstorm_lan_recovery_store_tests FocusedTestMain.cpp LanRecoveryStoreTests.cpp)
 target_link_libraries(netstorm_lan_recovery_store_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_lan_recovery_store_tests)
+
+# 검증한 Native 이미지/실제 Client reader와 삭제/초기화 수명을 함께 확인한다.
+target_sources(netstorm_tests PRIVATE ClientLanRecoveryTests.cpp ClientSavedStateImageTests.cpp)
+add_executable(netstorm_client_lan_recovery_tests FocusedTestMain.cpp ClientLanRecoveryTests.cpp ClientSavedStateImageTests.cpp)
+target_link_libraries(netstorm_client_lan_recovery_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_client_lan_recovery_tests)

@@ -28,6 +28,7 @@
 #include "client/WarningMessages.h" // 일반 로그인/동맹의 실제 종류9/7 안내도 같은 MessageBoard를 사용한다.
 #include "client/RawBattleLeave.h" // 로그인 Abort도 같은 Native 상태 예약/부분 효과를 공유한다.
 #include "client/SavedStateFiles.h" // 실제 사용자 저장 namespace의!state.dat 삭제 장치다.
+#include "client/ClientLanRecovery.h" // 실제 writer는 Client별 세대/반납을 사용한다.
 #include "client/SavedStateFileWrite.h" // 일반 로그인 완료의!state.dat도 같은 사용자 경로/VFS 쓰기를 사용한다.
 #include "client/RawChatChannels.h"
 #include "client/DisplayTextInput.h" // 확장 AI 기본 이름은 Player의 고정 BYTE 칸에서 문자 단위로 제한한다.
@@ -333,6 +334,7 @@ RawCampaignSessionServices MakeCampaignClientServices(Client& client,RawButtonCo
     login.removeChat=[&client](auto subscriber,auto mask) { client.ChatChannels().RemoveFromChannel(subscriber,mask); }; // 일반2bh의실제이탈채널만제거하고이름/다른채널을남긴다.
     login.playerUiBusy=[&client,&controls] { if (client.Edition()!=o::OriginalEdition::Patch1078) return controls.Menus() && controls.Menus()->HasMenus();if (!client.SurfaceStorage()->ownerMode.battle || client.GameplayGlobals()->world.missionPost || client.LocalStateGlobals()->ScriptBreak()) return false;return client.GameplayGlobals()->RequireSession().BattleFinished(); }; // 패치는 원문449200 종료 관문을 사용하고 CD는 기존 어댑터를 유지한다. 역사적 필드명으로 동작을 추측하지 않는다.
     login.playerNotice=[&client](std::uint32_t kind,std::uint32_t owner,std::uint32_t value) { std::clog<<"Player UI "<<kind<<' '<<owner<<' '<<value<<'\n';client.GetRenderer().InvalidateAll(); };
+    services.recoverySession=client.LanRecovery().NewSession();if(services.recoverySession)login.reconnectFile=services.recoverySession->Hooks(client); // Client 없는 독립/구판은 원래 factory를 유지한다.
     login.log=[](std::string_view text) { std::clog<<text; };services.reconnectFile=login.reconnectFile;services.localLogin=std::move(login); //이미 구성한 같은 파일 장치를 메타의 비로그인 Session에도 보존하며 새 FILE을 열지 않는다.
     services.localLogin->queueAlliance=[&client](auto packed) { const auto value=std::bit_cast<std::int32_t>(packed);client.Input().PushCommand(0x02000122U,value,value); };
     services.localLogin->status=[&controls](auto kind,auto owner,auto parameter) { auto* messages=controls.Warnings();if (!messages) throw std::logic_error("일반 전투의 실제 MessageBoard 미연결");messages->BattleStatus(static_cast<std::int32_t>(kind),static_cast<std::int32_t>(owner),static_cast<std::int32_t>(parameter)); };

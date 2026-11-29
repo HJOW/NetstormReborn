@@ -1,7 +1,7 @@
 {
   "extension": "netstorm-mod-lan",
   "version": 1,
-  "status": "native-association-store-ready-game-recovery-binding-final-gates-pending",
+  "status": "game-recovery-ready-final-tcp-and-distribution-gates-pending",
   "apiVersion": "0.1.0",
   "mathProfile": "stdlib-fdlibm-js-v0",
   "execution": "peer-local-input-v1",

@@ -6,6 +6,7 @@
 #include "o/RawSquidRegion.h" // 같은 TYPE 진단과 raw 지역 WORD의 getter/setter를 공유한다.
 // 기존 원본 몸체의 단일 저장소 조립을 실제 클라이언트 세션이 소유한다.
 #include "client/RawCampaignSession.h"
+#include "client/LanRecoveryStore.h" // 실제 Native Session 반납은 같은 저장 lease도 닫는다.
 #include "client/SavedStateFileWrite.h" // 원문 저장 시도의 시작/정상/예외 관찰을 같은 실제 파일 장치에 통지한다.
 #include "client/ClientDiagnostics.h" // Regular 예외의 현재 객체/사건 문맥을 사용자 오류 파일에도 남긴다.
 #include "client/SkirmishSetup.h" // 12차: 스커미시 월드 계획(시작 섬 fort/중앙섬 기록)이다.
@@ -4335,6 +4336,7 @@ RawCampaignSession::RawCampaignSession(const GameAssets& assets,const BaseFileSy
 }
 // Impl이 Kernel을 비운 뒤 실제 모듈을 해제한다.
 RawCampaignSession::~RawCampaignSession() {
+    RetireRecovery(); // 자식/전송 정리에서 옛 저장 callback이 게시하지 못하게 한다.
     BindRuntimePin({}); //최종 소멸의 자기 Kernel/모듈 정리는 직접 수명을 사용하며 World와 건설 효과의 외곽 pin을 함께 반납한다.
     DetachConnectionTransport(); // 전역 분배기의 짧은 수신기를 실제 하위 모듈 해제보다 먼저 반납한다.
     impl_->ReleaseEditorCommandReceivers();bool stateReturned{}; //같은 실제 수신기를 먼저 닫은 뒤 자식 증빙을 검사한다.
@@ -6417,4 +6419,9 @@ bool netstorm::client::RawCampaignSession::DispatchAiDebugCommand(InputEvent eve
     state.player=[current](auto owner) { return std::span<const std::uint8_t>(current->players).subspan(owner*180,180); };state.body=[current](auto token) { return current->aiMemory.Bytes(token); };
     state.readDebug=[current](auto address) { return current->gameplayGlobals->ReadDebugWord(address); };state.writeDebug=[current](auto address,auto value) { current->gameplayGlobals->WriteDebugWord(address,value); };
     return DispatchAiDebugCommandInput(event,state);
+}
+
+// Native World의 실제 저장 세대만 반납하며 마지막 정상 파일은 유지한다.
+namespace netstorm::client {
+void RawCampaignSession::RetireRecovery(){if(impl_->services.recoverySession)impl_->services.recoverySession->Retire();}
 }

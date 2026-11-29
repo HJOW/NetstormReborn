@@ -2,7 +2,7 @@
 
 이 확장은 단일 플레이 공통 [API0.1.0](netstorm-common-mod-api-v0-20261128.md)의 이름·인자·조회 값·원래 입력 의미를 유지하면서 LAN 입장/실행/복구 규칙을 별도로 정의한다. guest의 새 파일·네트워크·OS 기능을 추가하지 않는다. WB와 DN이 이 확장을 구현했다는 뜻은 아니다.
 
-**1419 상태:** 입장/실행·복구 기반/자료 codec/guard에 Native976B/nonce·pending/완료·lease·잠금 삭제 저장소를 더했다. 1419은 빌드2회/첫집중42/42·정적 수명3건 교정, 실제 게임 실행은 없었다. 실제 off/일치4프로세스·route/공유/SP·Native976B는1416 근거다. 게임/reader/재접속/Reset All 결선5b2c3·전체 TCP5b3/배포는 미완료다. [1419 저장소/원본 권한](exe/cpp-lan-recovery-store-1419-20261130.md)·[1418 guard](exe/cpp-lan-recovery-guard-1418-20261130.md)·[1417 자료](exe/cpp-lan-recovery-capsule-1417-20261130.md). [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 구성 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
+**1420 상태:** 실제 Client의 저장/reader/Session lease·복구 요청·삭제/Reset All을 결선했다. 집중83/83·최종 reader11/11 반복·독립4벡터, 서로 다른 로컬 포트의 MOD/off 기존 ID 새 프로세스 복구6개와 손상 기록/Native digest 부팅 거절2개가 종료0이다. 최초 seed/구성·새 VM1·공유 객체/SP·기록/Native digest 결합을 확인했다. 전체 TCP5b3/배포는 미완료다. [1420 결선/최초 실패](exe/cpp-lan-recovery-wiring-1420-20261130.md)·[1419 저장소/원본 권한](exe/cpp-lan-recovery-store-1419-20261130.md)·[1418 guard](exe/cpp-lan-recovery-guard-1418-20261130.md)·[1417 자료](exe/cpp-lan-recovery-capsule-1417-20261130.md). [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 구성 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
 
 ## 1. 구성 고정
 

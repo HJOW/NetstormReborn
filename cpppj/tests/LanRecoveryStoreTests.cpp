@@ -4,6 +4,22 @@
 #include "client/ClientModManager.h"
 #include "client/ClientRandomGlobals.h"
 
+// Native 삭제 실패는 완료 자료를 보존하며 성공 시 잠금 close 뒤에도 Native 오류 상태를 유지한다.
+TEST_CASE(LanRecoveryStore_DeleteTransactionPreservesNativeResultAndErrors){
+    ObservationFixture fixture;const auto store=std::make_shared<client::LanRecoveryStore>(fixture.user.SavedStateFile());const auto session=store->NewSession();auto hooks=session->Hooks(*fixture.instance);hooks.diagnose=[]{};hooks.wallSeconds=[] {return 123456.0;};hooks.localSp=[] {return 1234.75F;};fixture.Run(hooks);
+    const auto paths=client::LanRecoveryStore::MetadataPaths(fixture.user.SavedStateFile());const auto record=ObservationImage(paths[0]);unsigned called=0;
+    const auto failed=client::LanRecoveryStore::DeleteCheckpoint(fixture.user.SavedStateFile(),[&]{++called;static_cast<void>(::_set_doserrno(55));errno=EACCES;::SetLastError(66);return -1;});unsigned long dos=0;static_cast<void>(::_get_doserrno(&dos));
+    CHECK(failed==-1&&called==1&&errno==EACCES&&dos==55&&::GetLastError()==66);CHECK(ObservationImage(paths[0])==record&&store->Read().kind==client::LanRecoveryReadKind::Ordinary);
+    const auto removed=client::LanRecoveryStore::DeleteCheckpoint(fixture.user.SavedStateFile(),[&]{++called;CHECK(std::filesystem::remove(fixture.user.SavedStateFile()));static_cast<void>(::_set_doserrno(77));errno=ERANGE;::SetLastError(88);return 0;});static_cast<void>(::_get_doserrno(&dos));
+    CHECK(removed==0&&called==2&&errno==ERANGE&&dos==77&&::GetLastError()==88);for(const auto& path:paths)CHECK(!std::filesystem::exists(path)); // 자기 잠금 파일도 반납됐고 이전 완료 자료가 다시 나타나지 않는다.
+}
+
+// 저장 중인 다른 거래의 잠금은 Native 삭제 callback 자체를 호출하기 전에 차단한다.
+TEST_CASE(LanRecoveryStore_DeleteTransactionCannotEnterWhileLocked){
+    ObservationFixture fixture;const auto paths=client::LanRecoveryStore::MetadataPaths(fixture.user.SavedStateFile());const auto lock=::CreateFileW(paths.back().c_str(),GENERIC_READ|GENERIC_WRITE,0,nullptr,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL|FILE_FLAG_DELETE_ON_CLOSE,nullptr);CHECK(lock!=INVALID_HANDLE_VALUE);unsigned called=0;bool rejected=false;
+    try{static_cast<void>(client::LanRecoveryStore::DeleteCheckpoint(fixture.user.SavedStateFile(),[&]{++called;return 0;}));}catch(const std::exception&){rejected=true;}CHECK(rejected&&called==0);if(lock!=INVALID_HANDLE_VALUE)::CloseHandle(lock);
+}
+
 namespace { // 모든 파일은 이 실행에서 새로 만든 fixture 루트에만 둔다.
 // Store가 공급한 실제 observer/guard에 기존 Native 진단/시각 fixture만 추가한다.
 o::SavedStateWriteHooks RecoveryHooks(ObservationFixture& fixture,const std::shared_ptr<client::LanRecoverySession>& session,client::SavedStateWriteIoHooks io={}){auto hooks=session->Hooks(*fixture.instance,std::move(io));hooks.diagnose=[] {};hooks.wallSeconds=[] {return 123456.0;};hooks.localSp=[] {return 1234.75F;};return hooks;}

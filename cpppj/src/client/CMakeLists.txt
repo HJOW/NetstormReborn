@@ -429,3 +429,6 @@ target_sources(netstorm PRIVATE LanRecoveryCapsule.h LanRecoveryCapsule.cpp)
 
 # 실제 Native976B 저장의 pending/완료 세대와 원문 자료를 사용자 경로에서 결합한다.
 target_sources(netstorm PRIVATE LanRecoveryStore.h LanRecoveryStore.cpp)
+
+# 실제 저장 사본의 검증/일반 전투 인계와 Client별 lease 수명을 연결한다.
+target_sources(netstorm PRIVATE ClientLanRecovery.h ClientLanRecovery.cpp)

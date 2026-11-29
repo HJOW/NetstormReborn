@@ -33,6 +33,7 @@ namespace netstorm::o { class PacketRegistrationTable; } //복제/지연관찰�
 namespace netstorm::client {
 struct StartupFileLocations; // 최초Native파일초기화의선택경로와설정Load까지유지할검색수명이다.
 class UberGump;
+class ClientLanRecovery; // Native 저장/검증 사본의 Client 수명 owner다.
 struct ClientTraceGlobals;struct TraceLogHooks; // 같은 장기 진단 owner와 현재 출력 장치를 선언한다.
 class ClientAudio;
 struct SoundView; // 10.78 위치 음향이 현재 snapshot·지도 영역을 값으로 읽는 입력이다.
@@ -246,6 +247,9 @@ public:
     void InitializeNativeSecondaryFiles(std::string_view directory); //00441790의 CD 탐색 뒤 보조 root/TAFF 등록을 같은 장기 VFS에 연결한다. 빈 결과는 기본 root이며 별도 목록은 만들지 않는다.
     StartupFileLocations InitializeNativeStartupFiles(const std::function<std::string()>& findCd); //10.78실제시작과창없는집중검사가같은설정탐색/CD/등록순서를호출한다. 반환검색객체는설정Load뒤반납한다.
     const std::optional<platform::UserDataRoot>& UserData() const { return options_.userData; } // 5차: 사용자 홈 저장 정책이 켜졌는지와 그 루트를 읽는다(없으면 설치 폴더 동작).
+    ClientLanRecovery& LanRecovery(); // 필요할 때만 복구 owner를 생성하며 생성 자체는 I/O가 없다.
+    const ClientLanRecovery* ExistingLanRecovery() const { return lanRecovery_.get(); } // MCP는 새 저장소/파일을 만들지 않는다.
+    void DisposeLanRecovery(); // Reset All/종료 뒤의 writer/검증 사본을 반납한다.
     std::filesystem::path UserSavedStateFile() const { return options_.userData ? options_.userData->SavedStateFile() : std::filesystem::path{}; } // 5차: !state.dat의 사용자 홈 위치이며 정책이 꺼져 있으면 빈 경로다.
     const std::filesystem::path& GameDirectory() const { return options_.gameDirectory; } //편집 작업본을 읽기 전용 게임 자산의 형제 디렉터리에 배치할 실제 입력 경로다.
     const GameAssets& Assets() const;
@@ -487,6 +491,8 @@ private:
     bool activatedByClick_{};          // DAT_0054dee4
     // nonClientClick_: 비 클라이언트 클릭 여부.
     bool nonClientClick_{};            // DAT_0054dee0
+    std::unique_ptr<ClientLanRecovery> lanRecovery_; // 짧은 World들의 같은 Native 사용자 저장 세대를 소유한다.
+    bool lanRecoveryClosed_{}; // 반납 뒤 늦은 getter가 저장소를 되살리지 않는다.
     bool settingsResetPending_{}; // Reset All 성공 뒤 종료까지 기존 메모리 설정을 디스크에 다시 쓰지 않는 관문이다.
     // closing_: 창 또는 프로세스 종료 처리를 진행 중인지.
     bool closing_{};                   // DAT_0054dee8

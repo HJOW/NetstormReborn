@@ -8,6 +8,8 @@
 #include "platform/Utf8Path.h"
 #include <algorithm>
 #include <array>
+#include <cerrno>
+#include <cstdlib>
 #include <mutex>
 #include <stdexcept>
 
@@ -154,6 +156,18 @@ void LanRecoveryStore::Dispose(){std::scoped_lock lock(state_->mutex);state_->di
 // 명시 Reset All/삭제만 사용하는 정확한 이름이다.
 std::vector<std::filesystem::path> LanRecoveryStore::MetadataPaths(const std::filesystem::path& native){if(!native.is_absolute()||native.filename().empty())throw std::invalid_argument("복구 삭제 경로는 절대 Native 파일이어야 합니다");return {Meta(native,L".lan"),Meta(native,L".lan.next"),Meta(native,L".lan.prev"),Meta(native,L".lan.lock")};}
 void LanRecoveryStore::RemoveMetadata(const std::filesystem::path& native){const auto paths=MetadataPaths(native);if(Attributes(native.parent_path())==INVALID_FILE_ATTRIBUTES)return;DiskLock disk(native);for(std::size_t index=0;index<3;++index)FileExists(paths[index]);for(std::size_t index=0;index<3;++index)Remove(paths[index]);} // 삭제보다 먼저 거래 잠금을 얻고 자기 lock 파일은 delete-on-close로만 반납한다.
+// 원래 CRT 삭제의 오류 상태를 메타데이터 조회/삭제가 덮지 않게 한다.
+std::int32_t LanRecoveryStore::DeleteCheckpoint(const std::filesystem::path& native,const std::function<std::int32_t()>& deleteNative){
+    if(!deleteNative)throw std::invalid_argument("Native 삭제 callback 없음");const auto paths=MetadataPaths(native);const int initialError=errno;const DWORD initialLast=::GetLastError();unsigned long initialDos=0;static_cast<void>(::_get_doserrno(&initialDos));
+    if(Attributes(native.parent_path())==INVALID_FILE_ATTRIBUTES){static_cast<void>(::_set_doserrno(initialDos));errno=initialError;::SetLastError(initialLast);return deleteNative();}
+    std::int32_t result=0;int error=0;DWORD last=0;unsigned long dos=0; // Native callback이 남긴 오류는 잠금 close 뒤 복원한다.
+    {
+        DiskLock disk(native);for(std::size_t index=0;index<3;++index)FileExists(paths[index]); // Native 삭제 전에 metadata 종류까지 모두 확인한다.
+        static_cast<void>(::_set_doserrno(initialDos));errno=initialError;::SetLastError(initialLast);result=deleteNative();error=errno;last=::GetLastError();static_cast<void>(::_get_doserrno(&dos));
+        if(!FileExists(native))for(std::size_t index=0;index<3;++index)Remove(paths[index]); // 실패하여 Native가 남으면 같은 복구 구성도 보존한다.
+    }
+    static_cast<void>(::_set_doserrno(dos));errno=error;::SetLastError(last);return result;
+}
 
 LanRecoverySession::LanRecoverySession(std::weak_ptr<LanRecoveryStore> owner,std::uint64_t serial,LanRecoveryCapture capture):state_(std::make_unique<State>(std::move(owner),serial,std::move(capture))){} // Store 등록 외의 생성은 허용하지 않는다.
 LanRecoverySession::~LanRecoverySession(){Retire();} // 디스크 잠금은 State 소멸에서 한 번 닫힌다.

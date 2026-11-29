@@ -350,6 +350,7 @@ private:
     std::shared_ptr<modding::ClientModManager> modManager_; // 원문 저장과 다음 미션 설정을 연결하며 실행기보다 먼저 닫는다.
     std::shared_ptr<modding::ModLanBattle> modLanBattle_; // 현재 World의 고정 원문/합의 seed/오류 중지를 실제 Native 요청과 공유한다.
     std::shared_ptr<const LanBattleRoutes> lanBattleRoutes_; // 소켓의 ephemeral 주소와 별개인 subscriber별 광고 포트이며 모드 없는 전투에도 보존한다.
+    std::uint32_t lanBattleId_=0; // 빈 MOD도 현재 전투와 다른 checkpoint를 복구하지 않게 고정 ID를 보존한다.
     bool startupModsChecked_ = false; // 강제 비활성 실행은 목록/배포 자료도 조회하지 않는다.
     // userInput_: 플레이 입력을 선택·카메라·명령 동작으로 전달하는 처리기 (std::unique_ptr<UserInput>).
     std::unique_ptr<UserInput> userInput_;

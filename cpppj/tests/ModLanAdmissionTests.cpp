@@ -167,3 +167,11 @@ TEST_CASE(ModLanBattle_ExpiredOrDisposedContextCannotAdmit){
     auto battle=std::make_shared<ModLanBattle>(FrozenBattle(),42,true,5);const auto policy=battle->Policy();const auto offer=*policy->offer(true);battle->Dispose();CHECK(!policy->offer(true));bool failed=false;try{policy->accepted(true,offer);}catch(const std::logic_error&){failed=true;}CHECK(failed);battle.reset();failed=false;try{policy->accepted(true,offer);}catch(const std::logic_error&){failed=true;}CHECK(failed&&!policy->offer(false));
     bool missing=false;try{static_cast<void>(std::make_shared<ModLanBattle>(FrozenBattle(),42,false,std::nullopt,true));}catch(const std::invalid_argument&){missing=true;}CHECK(missing);
 }
+
+// 복구 seed만 읽은 VM은 live 입장 합의 전에는 준비되지 않으며 로컬 오류는 한 번만 통지한다.
+TEST_CASE(ModLanBattle_RecoveryWaitsForLiveAgreementAndFaultObserverIsMonotone){
+    const auto frozen=FrozenBattle();auto battle=std::make_shared<ModLanBattle>(frozen,42,false,0,true);const auto policy=battle->Policy();CHECK(!battle->Ready()&&battle->Seed()==0&&policy->rulesFor(false).verifySeed);
+    unsigned changed=0;battle->OnFaultChanged([&]{++changed;throw std::runtime_error("observer fault");});const auto& package=frozen->packages.front();const auto id=frozen->config.packages.front().id;
+    battle->MarkFault(id,"different");CHECK(changed==0);battle->MarkFault(id,package.normalized);battle->MarkFault(id,package.normalized);CHECK(changed==1&&battle->Faulted().contains(id)&&battle->SessionPackages().empty()&&!battle->Ready());
+    const auto offer=*policy->offer(false);policy->accepted(false,offer);CHECK(battle->Ready()&&battle->Seed()==0&&battle->Faulted().contains(id));battle->Dispose();battle->MarkFault(id,package.normalized);CHECK(changed==1&&!battle->Ready());
+}

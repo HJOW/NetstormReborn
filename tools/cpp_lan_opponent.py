@@ -500,9 +500,28 @@ def mod_probe_running(report, owner, expected):
                 and snapshot["state"]["localOwner"] == owner)
 
 
+def reconnect_checkpoint_ready(peer):
+    """로그인 완료 직전의 임시 저장 대신 원본 정기 저장이 남긴 복구 가능976BYTE만 기다린다."""
+    try:
+        image = (peer.user / "Saves/!state.dat").read_bytes()  # 파일을 수정하거나 게임의 저장을 직접 호출하지 않는다.
+    except OSError:
+        return False
+    if len(image) != 976 or int.from_bytes(image[:4], "little") != 0xA004E or int.from_bytes(image[972:976], "little") != 0:
+        return False
+    participants = 0  # 실제 Native reader와 같은 참여 bit/제외 bit를 검사한다.
+    for owner in range(8):  # 저장된 고정8행의 flags만 읽으며 현재 게임 상태를 합성하지 않는다.
+        offset = 272 + owner * 86 + 68
+        flags = int.from_bytes(image[offset:offset + 4], "little")
+        if flags & 1 and not flags & 0x200:
+            participants += 1
+    return participants >= 2
+
+
 def restart_peer(peers, args, mod_probe_start=None):
     """기존 상대를 정상 종료한 뒤 같은 저장소의 새 프로세스에서 원본 복구 안내를 실제로 선택한다."""
     host, previous = peers  # 새 ID 중도 참가와 구별하여 이전 참가자의 가입 기록을 유지한다.
+    previous.wait(lambda text: battle_ready(text) and reconnect_checkpoint_ready(previous),
+                  "로그인 종료 뒤 실제 정기 복구 저장", seconds=30)  # 원본 완료 callback은 end=0을 쓰기 전에 저장하므로 다음10초 주기를 기다린다.
     before_close = previous.observe("restart-before-close")
     if previous.mod_probe is not None:
         if mod_probe_start is None or not mod_probe_running(before_close, 2, mod_probe_start):

@@ -2,6 +2,7 @@
 #include "client/ResetAllSettings.h"
 #include "client/ClientOptionsDisk.h"
 #include "platform/ModStore.h"
+#include "client/LanRecoveryStore.h" // 전체 초기화도 Native 파일의 동시 저장을 차단한다.
 #include <array>
 #include <stdexcept>
 #include <system_error>
@@ -25,6 +26,8 @@ void ResetAllUserSettings(const platform::UserDataRoot& user) {
     const std::array<std::filesystem::path,3> discarded{user.SavedStateFile(),user.FullScreenStateFile(),user.Saves()/L"!rootservers.dat"}; // 재접속 진행·옛 화면 표식·사용자 서버 선택 캐시다.
     CheckResetPath(user.OptionsFile(),false);
     for (const auto& path:discarded) CheckResetPath(path,false); // 어느 경로가 디렉터리/링크인지 쓰기 전에 전부 확인한다.
+    platform::UserDataRoot::EnsureDirectory(user.Saves());
+    static_cast<void>(LanRecoveryStore::DeleteCheckpoint(user.SavedStateFile(),[&]()->std::int32_t{ // Native와metadata가삭제중새로게시되지않게같은잠금을유지한다.
     platform::modding::ResetAllModData(user); // 모드 원문/활성/오류도 같은 명시 Reset All 확인 대상이다.
     platform::UserDataRoot::EnsureDirectory(user.Saves());
     WriteClientOptionsDisk(user.OptionsFile(),{}); // 같은 Unicode/매핑 호환 저장 경계로 현재 설정·진행 키를 모두 비운다.
@@ -33,5 +36,6 @@ void ResetAllUserSettings(const platform::UserDataRoot& user) {
         std::filesystem::remove(path,error);
         if (error) throw std::filesystem::filesystem_error("설정 초기화 파일 삭제 실패",path,error);
     }
+    return 0;}));
 }
 }

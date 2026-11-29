@@ -75,4 +75,8 @@ python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.
 
 열기 전 정책1418을 포함한 `netstorm_lan_recovery_foundation_tests.exe`는18사례다. guard 거절의 실제 open0/기존976B·복원 전역 보존·다음 허용·일반 예외/TLS·원문 조기 반환을 검사한다. 파일 거래에는 아직 연결하지 않았다. [1418 근거](../exe/cpp-lan-recovery-guard-1418-20261130.md).
 
-실제 파일 거래1419의 `cpppj/build/bin/Release/netstorm_lan_recovery_store_tests.exe`는16사례와 `--list`/`--filter`를 지원한다. 실제 Native/Win32 파일 실패를 검사하며 게임은 실행하지 않는다. 게임의 저장/reader/Reset All 호출부 연결은 아직5b2c3다. 원본 디스크 재시작27h와 같은 World의 State15 자체63h를 구별한다. [1419 근거](../exe/cpp-lan-recovery-store-1419-20261130.md).
+실제 파일 거래1419/삭제1420의 `cpppj/build/bin/Release/netstorm_lan_recovery_store_tests.exe`는18사례와 `--list`/`--filter`를 지원한다. 실제 Native/Win32 파일 실패를 검사하며 게임은 실행하지 않는다. 게임의 저장/reader/Reset All 호출부는1420에서 연결했다. 원본 디스크 재시작27h와 같은 World의 State15 자체63h를 구별한다. [1419 근거](../exe/cpp-lan-recovery-store-1419-20261130.md)·[1420 결선/실제 복구](../exe/cpp-lan-recovery-wiring-1420-20261130.md).
+
+1420부터 `--restart-peer`는 로그인 완료 직전의 끝DWORD1 저장을 복구 가능 저장으로 오인하지 않도록 Native976BYTE의 끝0·참여2명 이상을 읽기 전용으로 기다린 뒤 상대를 종료한다. 원본 완료 callback의 저장→로그인 기한0 순서와10초 정기 저장은 변경하지 않는다. 실제 `mod_recovery` 보고는 마지막 검증/저장 오류의 메모리 사본이며 파일/VM을 다시 관측하지 않는다.
+
+`cpppj/build/bin/Release/netstorm_client_lan_recovery_tests.exe`는 실제 Client/검증 사본/현재 전투·강제 꺼짐·삭제/초기화의 창 없는11사례이며 `--list`/`--filter`를 지원한다. 실제 게임 검사는 위 `--restart-peer`와 `--mod-probe --restart-peer`를 각각 사용한다. 전체 불일치/생산/건설 행렬은5b3로 구분한다.

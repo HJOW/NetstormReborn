@@ -16,6 +16,7 @@ public:
     std::uint32_t BattleId() const; // 같은 원본 Zone과 입장이 확인할 식별자다.
     const std::shared_ptr<const ModLanSnapshot>& Frozen() const; // 다음 설치 설정과 별개인 고정 원문이다.
     void MarkFault(std::string_view id,std::string_view normalized); // 고정 원문과 일치한 로컬 VM 오류만 누적한다.
+    void OnFaultChanged(std::function<void()> callback); // 같은 전투의 오류 추가를 같은 Session 저장 lease에 알린다.
     const std::set<std::string>& Faulted() const; // 복구 때 다시 실행하지 않을 로컬 ID 목록이다.
     std::vector<platform::modding::ModPackageResult> SessionPackages() const; // 선언은 유지하며 오류 중지한 VM만 실행에서 제외한다.
     std::optional<std::string> TakeFailure(); // 원격 접속 실패를 실제 callback 밖의 UI에 한 번만 넘긴다.
@@ -31,6 +32,8 @@ private:
     bool host_,recovery_,disposed_=false,reported_=false; // 원래 역할·복구·반납·진단 전달 여부다.
     std::optional<std::uint32_t> seed_; //0도 유효한 최초32비트 상태다.
     std::set<std::string> faulted_; // 다음 설치/활성 목록과 독립인 로컬 오류 중지다.
+    std::function<void()> faultChanged_; // 약한 lease를 사용하는 호스트 callback이며 guest에는 노출하지 않는다.
+    bool accepted_=false; // 복구 VM은 저장 seed만으로 시작하지 않고 live peer 합의를 기다린다.
     std::string failure_; // 실제 송신 입장 실패의 고정 코드/id다.
 };
 } // namespace netstorm::client::modding

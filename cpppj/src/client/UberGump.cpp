@@ -29,6 +29,7 @@
 #include "client/HelpListDisk.h" //현재Client VFS/지역파일의 같은 Help목록writer다.
 #include "client/ProductPresentation.h"
 #include "client/ClientModManager.h"
+#include "client/ClientLanRecovery.h" // Native 저장/복구 검증은 같은 Client owner를 사용한다.
 #include "client/ModLanBattle.h"
 #include "client/LanBattleRoutes.h"
 #include "client/ClientRandomGlobals.h"
@@ -544,7 +545,7 @@ void UberGump::ModsBeforeInput() { if (mods_) mods_->BeforeInput(); }
 // 실제 프레임의 현재 World/Session 사본으로만 사건을 발행한다.
 void UberGump::ModsAfterFrame() { LoadStartupMods();if (mods_) mods_->AfterFrame(); }
 // 초기화와 종료에서 늦은 오류 기록도 현재 저장소보다 먼저 닫는다.
-void UberGump::DisposeMods() { lanBattleRoutes_.reset();if(modLanBattle_){modLanBattle_->Dispose();modLanBattle_.reset();}if (modManager_) { modManager_->Dispose();modManager_.reset(); } if (mods_) { mods_->Dispose(); mods_.reset(); } }
+void UberGump::DisposeMods() { if(mods_)mods_->End("destroy");if(world_)world_->Session().RetireRecovery();if(editor_&&editor_->metaWorld)editor_->metaWorld->RetireRecovery();lanBattleRoutes_.reset();lanBattleId_=0;if(modLanBattle_){modLanBattle_->Dispose();modLanBattle_.reset();}if (modManager_) { modManager_->Dispose();modManager_.reset(); } if (mods_) { mods_->Dispose(); mods_.reset(); } }
 // 정상 시작의 활성 패키지는 다음 실제 미션 생성 전에 한 번만 읽는다.
 void UberGump::LoadStartupMods() {
     if (startupModsChecked_) return;startupModsChecked_=true;
@@ -583,8 +584,9 @@ void UberGump::ClearWorld() {
     CloseLanLobby();lan_.reset();state_.Cancel("LoadLanBattleWorld"); // Player 주소를 다시 만들기 전에 제어 연결과 이전 일반 시작 요청을 반납한다.
     if ((world_ && world_->Session().ConnectionCallbackActive()) || (editor_ && editor_->metaWorld && editor_->metaWorld->ConnectionCallbackActive())) throw std::logic_error("패킷 콜백 실행 중 전체 World 정리 재진입"); // UI/공유 저장소를 일부 반납하기 전에 전체 정리를 거부한다.
     if (mods_) mods_->End("leave"); // 실제 반납 가능한 World임을 확인하고 마지막 사본으로 종료한다.
+    if(world_)world_->Session().RetireRecovery();if(editor_&&editor_->metaWorld)editor_->metaWorld->RetireRecovery(); // 종료 사건 뒤 실제 저장 세대도 반납한다.
     if(modLanBattle_){modLanBattle_->Dispose();modLanBattle_.reset();} // 종료 사건의 같은 전투 오류 기록 뒤에만 확장 입장 수명을 닫는다.
-    lanBattleRoutes_.reset(); // 전체 이탈은 이전 전투의 광고 포트를 다음 전투에 재사용하지 않는다.
+    lanBattleRoutes_.reset();lanBattleId_=0; // 전체 이탈은 이전 전투의 광고 포트를 다음 전투에 재사용하지 않는다.
     if (rawButtons_ && rawButtons_->Menus()) rawButtons_->Menus()->CloseSaveFortNameDialogs(); // 숫자 창도 현재 Session의 확정 장치를 반납한 뒤 월드를 해제한다.
     ClearPage(); // 현재 부모의 OnExit를 월드/미션 수명보다 먼저 같은 큐에 반납한다.
     if (rawButtons_ && rawButtons_->Menus()) rawButtons_->Menus()->CloseEditorIslandWindows(); // 창/루트 드래그의 실제 Session 대여를 월드보다 먼저 반납한다.
@@ -624,8 +626,9 @@ void UberGump::RetireWorldForState() {
     if (!session) throw std::logic_error("State Runtime 반납의 현재 게임/메타 Session 소유자 누락");
     if (session->ConnectionCallbackActive()) throw std::logic_error("패킷 콜백 실행 중 State Runtime 반납 재진입"); // 공유 Pool/Player를 사용하는 실행자가 남아 있으면 전체 부모가 시작되면 안 된다.
     if (mods_) mods_->End("replace"); // 반납 중인 Session을 다시 읽지 않고 마지막 사본만 사용한다.
+    if(world_)world_->Session().RetireRecovery();if(editor_&&editor_->metaWorld)editor_->metaWorld->RetireRecovery(); // 종료 사건 뒤 실제 저장 세대도 반납한다.
     if(modLanBattle_){modLanBattle_->Dispose();modLanBattle_.reset();} // 이전 Native World의 약한 입장 콜백은 새 전투를 열지 못한다.
-    lanBattleRoutes_.reset(); // 복구/새 시작은 정리 전에 요청에 캡처한 사본만 다시 설치한다.
+    lanBattleRoutes_.reset();lanBattleId_=0; // 복구/새 시작은 정리 전에 요청에 캡처한 사본만 다시 설치한다.
     CloseLanLobby(); // Native 자식/Player 반납 전에 제어 소켓을 닫되 같은 State7 요청의 장기 owner는 유지한다.
     if (rawButtons_ && rawButtons_->Menus()) rawButtons_->Menus()->CloseSaveFortNameDialogs(); // State 전환도 같은 숫자/이름 모달의 장치를 먼저 닫는다.
     if (world_) mapUserName_=session->CurrentHandle(); //메타 수명은 호스트 사용자 이름을 빈 게임 handle로 덮지 않는다. State7의 새 Guide 요청/Zone도 보존한다.
@@ -1980,6 +1983,7 @@ void UberGump::Tick() {
     if ((world_ && world_->Session().ConnectionCallbackActive()) || (editor_ && editor_->metaWorld && editor_->metaWorld->ConnectionCallbackActive()) || (editor_ && editor_->metaTransport && editor_->metaTransport->CallbackActive())) return; //재진입 Tick의 State/후속 명령 전체를 현재 수신 뒤 정상 Tick까지 유지한다.
     const auto action=state_.TakeAfterPoll([this] { if (client_.LocalStateGlobals()->State().next[0]==7 && NativeBattleStartPending()) PollEditorState();else if (!(world_ && world_->Session().PollLocalConnectionState())) PollEditorState(); }); //1ah의같은next7은현재World가있어도외부전체State7로처리하며Poll을두번소비하지않는다. 나머지기존미션/Guide/timeout순서는유지한다.
     const bool loading = state_.phase == ClientPhase::LoadingMission;
+    if(!action&&!state_.Pending())if(const auto failure=client_.LanRecovery().TakeFailure())state_.Post({"ModRecoveryFailed",*failure}); // World 없는 부팅 거절도 Native poll 뒤에 받고 이미 꺼낸 명령은 유지한다.
     if (action) Execute(*action);
     else if (!state_.Pending() && loading && world_ && !world_->Connecting() && !(missionRuntime_ && missionRuntime_->guided)) AdvanceBriefing();
     SyncTellPresentation();
@@ -2102,6 +2106,7 @@ void UberGump::PaletteChanged() {
 }
 // 선택한 원본 명령의 작은 부분집합. 지원하지 않는 항목은 활성화하지 않는다.
 void UberGump::Execute(const DialogAction& action) {
+    if(o::AsciiLower(action.command)=="modrecoveryfailed"){MainMenu();const auto body="<h2>MOD LAN</h2><p>"+LanHtmlText(LanRecoveryFailureBody(client_.LanguageNumber()))+"\n$Button="+client_.Translate("Back")+",Tell,Blank\n";rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),FontBytes(body),0,440,0);state_.phase=ClientPhase::Dialog;pageName_="mod-recovery-error";RebuildControls();return;} // 세부 원인은 로그/개발 보고에서 확인한다.
     if(o::AsciiLower(action.command)=="modlanadmissionfailed"){MainMenu();const auto body="<h2>MOD LAN</h2><p>"+LanHtmlText(action.argument)+"\n$Button="+client_.Translate("Back")+",Tell,Blank\n";rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),FontBytes(body),0,440,0);state_.phase=ClientPhase::Dialog;pageName_="mod-lan-error";RebuildControls();return;} // Native1 전 거부는 원본 종료 패킷을 합성하지 않고 다음 호스트 Tick에서 정리한다.
     if (o::AsciiLower(action.command)=="loadlanbattleworld") { LoadLanBattleWorld();return; } // 실제 명단/State7 예약 뒤 다음 호스트 Tick에서만 World를 교체한다.
     if (o::AsciiLower(action.command)=="multiplayer") { if (client_.Edition()!=o::OriginalEdition::Patch1078) { Tell("NotImplemented");return; }client_.Input().PushCommand(0x020000c4U,0,0);return; } //10.78 메인 버튼은 원문 일반 Connect의 마지막 Fort 선택 경로를 사용하며 CD의 기존 보류 경계를 유지한다.
@@ -2351,6 +2356,7 @@ std::string UberGump::Report(bool cameraOnly) const {
     if(world_)if(const auto transport=world_->Session().SharedConnectionTransport()){const auto network=transport->SharedNetwork();if(network.tcp&&network.tcp->HasConnection(9))tcpTarget=network.tcp->Address(9);}
     out<<"raw_network_target\t"<<client_.LocalStateGlobals()->State().current[31]<<'\t'<<(std::uint32_t(tcpTarget[2])*256U+tcpTarget[3])<<'\t'<<unsigned(tcpTarget[4])<<'.'<<unsigned(tcpTarget[5])<<'.'<<unsigned(tcpTarget[6])<<'.'<<unsigned(tcpTarget[7])<<'\n'; // Native 목표와 OS connect endpoint를 구별한 순수 값 사본이다.
     auto routes=platform::Json{};if(lanBattleRoutes_){routes=platform::Json::MakeArray();for(const auto& route:lanBattleRoutes_->Entries())routes.Push(platform::Json::MakeObject().Set("subscriber",route.subscriber).Set("port",std::uint32_t(route.port)));} // 고정 광고 목록만 순서대로 복사하며 Native 후보/소켓/시각을 관측하지 않는다.
+    out<<"mod_recovery\t"<<(client_.ExistingLanRecovery()?client_.ExistingLanRecovery()->Diagnostics():platform::Json{}).Dump()<<'\n'; // cached 검증/오류 값만 읽고 파일을 다시 검사하지 않는다.
     out<<"lan_routes\t"<<routes.Dump()<<'\n'; // 복구 기반 진단이며 별도 파일 저장/복원 성공을 대신하지 않는다.
     out<<"mod_diag\t"<<(mods_?mods_->Diagnostics():platform::Json::MakeObject().Set("active",0).Set("sessionId","").Set("seed",0).Set("snapshot",platform::Json{}).Set("forcedOff",client_.ModsForcedOff())).Dump()<<'\n'; // 마지막 실행 사본만 읽는 보고이며 Snapshot을 새로 관측하지 않는다.
     out<<"mod_lan\t"<<(modLanBattle_?modLanBattle_->Diagnostics():platform::Json{}).Dump()<<'\n'; // 고정 선언/합의 seed/오류 중지의 값 복사다.

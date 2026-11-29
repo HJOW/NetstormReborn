@@ -28,6 +28,7 @@ public:
     void Dispose(); // Reset All/종료 전에 호출하며 이후 파일 생성/게시를 금지한다.
     static std::vector<std::filesystem::path> MetadataPaths(const std::filesystem::path& nativeFile); // 명시 record/next/previous/lock 경로만 반환한다.
     static void RemoveMetadata(const std::filesystem::path& nativeFile); // 반납 뒤 명시 메타데이터만 삭제하며 Native976B에는 손대지 않는다.
+    static std::int32_t DeleteCheckpoint(const std::filesystem::path& nativeFile,const std::function<std::int32_t()>& deleteNative); // 같은 잠금 아래 원래 삭제/Reset을 실행하고 Native 부재 때만 metadata를 지운다.
 private:
     friend class LanRecoverySession; // 같은 Store 세대만 guard/완료 게시를 수행한다.
     struct State; // Win32 파일 잠금/활성 세대/진단의 비공개 수명이다.

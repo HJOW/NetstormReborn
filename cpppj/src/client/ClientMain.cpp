@@ -39,6 +39,7 @@
 #include "client/ClientBuildReplay.h" // 현재 재생 전역을 메뉴/Session 생성 전에 구성한다.
 #include "client/ClientOptionsFile.h"
 #include "client/ClientOptionsDisk.h"
+#include "client/ClientLanRecovery.h" // 실제 Native 저장/reader/반납 세대를 같은 Client에 둔다.
 #include "client/ResetAllSettings.h" // 15차: 확인된 설정 초기화는 사용자 홈의 명시 파일만 변경한다.
 #include "client/StartupFiles.h"
 #include "platform/Utf8Path.h"
@@ -294,6 +295,7 @@ Client::Client(ClientOptions options)
 // 월드/소리 프로세스→음악·음향→화면→GDI/창 순서로 참조 대상보다 사용자를 먼저 정리한다.
 Client::~Client() {
     if (menu_) menu_->DisposeMods(); // 실제 연결/UI/시계 장치보다 먼저 마지막 사건과 VM을 반납한다.
+    DisposeLanRecovery(); // MOD 종료 사건 뒤에 저장 게시/늦은 callback을 닫는다.
     nativeStartupComplete_=0; // 호스트 최종 소멸의 부분 반납 뒤 합성 WM_DESTROY가 종료된 메뉴를 다시 정리하지 않게 한다.
     configuration_.onChanged = {}; // 부분 반납 중인 Client를 콜백으로 다시 읽지 않게 먼저 해제한다.
     connectionGlobals_->ShutdownDevices(); //최종App경계에서actual Node/Source순환을먼저끊는다.NativeState7/19의부분정리로대체하지않는다.
@@ -736,6 +738,7 @@ void Client::SaveOptions() {
 // 15차의 확정 동작은 파일 초기화 성공 뒤에만 자동 저장을 차단하고 기존 WM_CLOSE 종료 경로를 예약한다.
 void Client::ResetAllSettingsAndClose() {
     if (menu_) menu_->DisposeMods(); // 저장 파일을 지우기 전에 늦은 모드 오류 저장부터 끊는다.
+    DisposeLanRecovery(); // MOD 종료 사건 뒤에 저장 게시/늦은 callback을 닫는다.
     if (!options_.userData) throw std::logic_error("설정 초기화에는 사용자 데이터 루트가 필요합니다");
     ResetAllUserSettings(*options_.userData);
     settingsResetPending_=true;
@@ -1452,6 +1455,7 @@ std::intptr_t Client::HandleMessage(NativeHandle windowHandle, unsigned message,
         break;
     case WM_CLOSE:
         if (menu_) menu_->DisposeMods(); // Native 종료 정리 이전에 destroy 사건과 늦은 오류 저장을 끝낸다.
+    DisposeLanRecovery(); // MOD 종료 사건 뒤에 저장 게시/늦은 callback을 닫는다.
         closing_ = true;
         if (screen_) screen_->Clear({0, 0, screenWidth_, screenHeight_}, 0);
         break;
@@ -1693,4 +1697,11 @@ std::optional<std::vector<std::uint8_t>> Client::ReadLocalizedGameFile(std::stri
 std::vector<std::string> Client::MatchLocalizedGameFiles(std::string_view pattern) const {
     return netstorm::client::MatchLocalizedGameFiles(files_,CloneDataRoots(options_.gameDirectory,platform::CurrentExecutableFile().parent_path()),pattern); // 영어열거결과와명시작업namespace는바꾸지않는다.
 }
+}
+
+// 복구 owner는 Native 사용자 경로가 준비된 실제 요청 때만 만든다.
+namespace netstorm::client { // 실제 Client의 저장 검증 소유권을 지연 생성한다.
+// 닫힌 Client에서는 새 장치를 만들더라도 저장을 다시 허용하지 않는다.
+ClientLanRecovery& Client::LanRecovery(){if(!lanRecovery_){lanRecovery_=std::make_unique<ClientLanRecovery>(*this);if(lanRecoveryClosed_)lanRecovery_->Dispose();}return *lanRecovery_;}
+void Client::DisposeLanRecovery(){lanRecoveryClosed_=true;if(lanRecovery_)lanRecovery_->Dispose();} // 재생성/늦은 파일 쓰기를 함께 차단한다.
 }

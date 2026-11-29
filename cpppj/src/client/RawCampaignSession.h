@@ -63,6 +63,8 @@ namespace netstorm::o { class RawConnectionRegistry; } //실제 Client와 로컬
 namespace netstorm::o { class BombEffectTimerProcess; } // 기본 생성 결과의 실제 클래스이며 호출자는 사용 전에 본문 헤더를 포함한다.
 
 namespace netstorm::client {
+class LanRecoverySession; // 실제 Native 파일 거래/반납 세대이며 같은 Session의 hooks가 공유한다.
+
 struct SkirmishWorldPlan; // 12차: 스커미시 시작 월드 계획(시작 섬 fort/중앙섬 기록)이다. 정의는 SkirmishSetup.h에 있고 여기서는 포인터로만 쓴다.
 class CompositeMissionTransport; // 실제 Session 전체 owner를 빌리는 현재 ID 복합 전송이다.
 struct RitualChoiceInputHooks; //실제 Carrier.cpp의 같은선택제단과전송을일반입력에빌린다.
@@ -228,6 +230,7 @@ struct RawCampaignSessionServices {
     std::function<void()> refreshSp; // 같은 실제 Reward.AddSp의0043dad0 표시 요청이다. 장치 없는 독립 검사는 비워 둘 수 있다.
     o::NewTechnologyHooks newTechnology; // 이름/설정/지역 그림 서식/Tell의 실제 Client 장치다. 게임 조회/추가/저장은 Session이 덮어 연결한다.
     std::optional<CampaignLoginServices> localLogin; //실제Client는 원본 로컬로그인을 사용하며 독립 모듈 검사는 명시Load를 유지한다.
+    std::shared_ptr<LanRecoverySession> recoverySession; // 일반/미션/메타 writer가 같은 파일 거래 세대를 보유한다.
     std::optional<o::SavedStateWriteHooks> reconnectFile; //메타도 같은 사용자 홈/FILE 저장 장치를 빌리며 게임 Login을 생성하지 않는다. SP/현재 Player 진단은 Session 공통 writer가 결합한다.
     std::shared_ptr<EditorLocalTransport> editorTransport; // 준비된 기존 Editor만 동일 Player 물리의 로그인 없는 실제 송수신 큐를 빌린다. Session보다 긴 Client 수명을 허용한다.
     std::function<std::int32_t()> unixSeconds; // 실제 time32의 현재 Unix 초다.
@@ -582,6 +585,7 @@ public:
     bool CanPlaceEditorIsland(const o::ChunkMap& preview,std::span<const std::uint8_t,6> record); //0047d5f0의 같은 독립 preview/현재 TYPE·owner 검사이며 월드/record/난수를 변경하지 않는다.
     bool EditorIslandManagerAvailable() const; //0047f9b0의 현재 owner/manager 관문이며 dirty/이전 Image를 바꾸기 전에 조회한다.
     void SaveCurrentMap(); //004bfb50의 현재 owner/manager 존재/독립 Battle·Fort 선택으로 전체 저장을 실행한다.
+    void RetireRecovery(); // World/State 반납 직전에 Native 저장의 늦은 게시 권한을 닫는다.
     void BindFortFileSave(const std::uint32_t& readOnlyForts,const EditorFiles& files); // 두 참조는 Session보다 오래 살아야 하며 현재 manager 이름은 이미 준비한 작업본 경로여야 한다.
     o::FortCurrentNameHooks BindFortCurrentName(o::FortCurrentNameHooks hooks); // 같은 실제 Template/State/Notify와 독립 Battle/Fort snapshot을 연결한다.
     o::FortObjectLoadState& FortObjectSettings(); // 로드/저장 양쪽의 같은 현재 판본과 범위를 빌린다.

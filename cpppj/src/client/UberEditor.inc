@@ -132,7 +132,7 @@ o::LocalMissionParentResult UberGump::InstallBattleReturnNativeState(std::uint32
     if (selected!=6 || !editor_) throw std::logic_error("일반 복귀 State6의 실제 장기 부모 계약");auto& local=*client_.LocalStateGlobals();auto& surface=*client_.SurfaceStorage();
     editor_->multiplayerOptions=[this] { OpenMultiplayerOptions(); }; // 실제 옵션 공장을 현재 Uber/Client 수명에 연결하며 창 생성은 후반 원문 관문까지 지연한다.
     editor_->connectLan=[this] { OpenLanChoice(); }; // 공식 서버 화면 대신 실제 로컬 대기실 선택을 제공한다.
-    NativeBattleReturnHooks hooks;hooks.deleteSavedState=[this] { static_cast<void>(DeleteSavedStateFile(client_.GameDirectory(),client_.StaticStrings()->FileNames(),client_.UserSavedStateFile())); };
+    NativeBattleReturnHooks hooks;hooks.deleteSavedState=[this] { if(world_)world_->Session().RetireRecovery();if(editor_&&editor_->metaWorld)editor_->metaWorld->RetireRecovery();client_.LanRecovery().ClearPrepared();static_cast<void>(DeleteSavedStateFile(client_.GameDirectory(),client_.StaticStrings()->FileNames(),client_.UserSavedStateFile())); };
     hooks.requestMusic=[this](auto name) { client_.WorldAudio().RequestMusic(name); };
     hooks.sourceBackground=[this](auto type)->std::optional<std::string> { const auto types=client_.Assets().TypeTable().Types();if (type>=types.size()) throw std::out_of_range("일반 복귀 source TYPE 이름 범위");const auto name=types[type].name;if (!client_.Files().TryRead("d/"+name+".gif")) return std::nullopt;return name; };
     hooks.leaveBattle=[this] { if (!world_) throw std::logic_error("State6의 이전 Battle14 실제 Session 없음");SendBattleLeaveForState(world_->Session()); };hooks.prefix=[this] { PrepareNativeFortState(false); };
@@ -191,7 +191,7 @@ bool UberGump::MultiplayerOptionsEvent(const InputEvent& event) {
 o::StartupStateCheckHooks UberGump::EditorStartupStateHooks() {
     if (!editor_) throw std::logic_error("State1/3 startup 장기 장치 누락");o::StartupStateCheckHooks startup;
     startup.configInt=[this](auto name) { return client_.Configuration().GetInt(name); }; //선택된 saved-state reader의 누락을 옵션 강제0으로 숨기지 않는다.
-    startup.readSavedState=[this] { return ReadClientSavedState(client_); }; // 존재하는 실제 사용자 파일도 같은 Player/Core/복구 슬롯으로 읽는다.
+    startup.readSavedState=[this] { return client_.LanRecovery().ReadSaved(); }; // 존재하는 실제 사용자 파일도 같은 Player/Core/복구 슬롯으로 읽는다.
     struct StartupText { // 동기 Check 호출 동안 첫Yes/No/질문과 두 서식 결과의 별도 주소를 유지한다.
         std::array<std::string,3> translated;std::size_t next{}; // 원문의 번역 세 결과를 뒤 소비까지 보관한다.
         std::string buttons,warning; // 원문의 지역256BYTE 버튼과cf550에 넘기는 실제 질문 결과다.

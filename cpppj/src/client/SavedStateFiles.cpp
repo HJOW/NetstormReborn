@@ -1,5 +1,7 @@
 // 같은 현재 경로를 사용하고 실패 시 원문 CRT의 doserrno/errno 쓰기를 유지한다.
 #include "client/SavedStateFiles.h"
+#include "client/LanRecoveryStore.h" // Native 삭제와 별도 기록 삭제를 같은 거래 잠금으로 묶는다.
+#include "platform/ErrorLog.h"
 #include "o/Win32FileError.h"
 #include "o/RawFileName.h"
 #include <array>
@@ -19,8 +21,8 @@ std::filesystem::path SavedStateFilePath(const std::filesystem::path& gameDirect
 // 원본 ANSI DeleteFileA와 달리 Windows10/11 한글 설치 경로를 위해 W API를 사용한다. 디렉터리/readonly를 지우거나 속성을 바꾸지 않는다.
 std::int32_t DeleteSavedStateFile(const std::filesystem::path& gameDirectory,o::RawFileName& formatter,const std::filesystem::path& userFile) {
     const auto path=SavedStateFilePath(gameDirectory,formatter,userFile);
-    if (::DeleteFileW(path.c_str())) return 0;
-    const auto error=::GetLastError();if (!error) return 0; // 원문도 실패BOOL 뒤 OS오류0이면 매핑하지 않고0을 돌려준다.
-    static_cast<void>(::_set_doserrno(error));errno=o::Win32FileErrorCode(error);return -1;
+    const auto remove=[&]()->std::int32_t{if(::DeleteFileW(path.c_str()))return 0;const auto error=::GetLastError();if(!error)return 0;static_cast<void>(::_set_doserrno(error));errno=o::Win32FileErrorCode(error);return -1;}; // 원래0/-1·CRT 매핑을 그대로 보존한다.
+    if(userFile.empty())return remove();
+    try{return LanRecoveryStore::DeleteCheckpoint(path,remove);}catch(const std::exception& error){const auto code=::GetLastError();platform::ErrorLog::Record(platform::LogLevel::kError,"LAN recovery delete",error.what());static_cast<void>(::_set_doserrno(code));errno=code?o::Win32FileErrorCode(code):EIO;return -1;}
 }
 }
