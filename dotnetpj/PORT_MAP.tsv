@@ -2116,3 +2116,6 @@ cpppj/src/client/FortCoreDataLoad.cpp	Netstorm.Client/Host/FortCoreDataLoad.cs	5
 cpppj/src/client/FortCoreDataLoad.h	Netstorm.Client/Host/FortCoreDataLoad.cs	55f956e31f03af869a22d733622f9f9467eecef6	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorCoreData.cs	55f956e31f03af869a22d733622f9f9467eecef6	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FortTypeNames.cs	c7403ca56ed0c95c79df7f5ebae2cef91f222764	session
+cpppj/src/o/RawDeckRestore.cpp	Netstorm.Core/Original/RawDeckRestore.cs	fd5243c56248ca4466a8420526a48eb43607388a	L1
+cpppj/src/o/RawDeckRestore.h	Netstorm.Core/Original/RawDeckRestore.cs	fd5243c56248ca4466a8420526a48eb43607388a	L1
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorDeck.cs	fd5243c56248ca4466a8420526a48eb43607388a	session
