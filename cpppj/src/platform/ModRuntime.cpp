@@ -1,5 +1,6 @@
 // WB 순수 API를 수정하지 않고 같은 메모리 모듈 그래프에 연결한다. QuickJS 원시 핸들은 ScriptEngine 밖에 나오지 않는다.
 #include "platform/ModRuntime.h"
+#include "platform/ScriptJson.h" // JS의 짝 없는 코드 단위를 출력/로그 경계에서 보존한다.
 #include "platform/ModContract.h"
 #include "platform/ModPrelude.h"
 #include "platform/ModIsolation.h"
@@ -108,7 +109,7 @@ ModExecution ModRuntime::Finish(ScriptEvaluation result) {
         if (std::find(kErrorCodes.begin(), kErrorCodes.end(), code) == kErrorCodes.end()) code = "scriptError";
         return Fail(std::move(code), std::move(result.text));
     }
-    const auto json = Json::Parse(result.text);
+    const auto json = ParseScriptJson(result.text);
     if (!json || !json->IsObject() || !(*json)["commands"].IsArray() || !(*json)["logs"].IsArray()) return Fail("scriptError", "모드 출력 JSON 형식 오류");
     if ((*json)["commands"].Items().size() > kMaxCommandsPerEvent || (*json)["logs"].Items().size() > kMaxLogsPerEvent) return Fail("quotaExceeded", "모드 출력 개수 한도 초과");
     // 실패 사건의 로그는 이 지점까지 오지 않는다. 성공한 로그만7차 장치에 전달한다.
@@ -120,14 +121,14 @@ ModExecution ModRuntime::Finish(ScriptEvaluation result) {
     for (const auto& item : (*json)["logs"].Items()) {
         const auto level = item["level"].AsString();
         ErrorLog::Record(level == "info" ? LogLevel::kInfo : level == "warn" ? LogLevel::kWarning : LogLevel::kError,
-            "mod " + id_ + " event=" + std::to_string((*json)["eventSequence"].AsInt()), item["text"].AsString());
+            "mod " + id_ + " event=" + std::to_string((*json)["eventSequence"].AsInt()), EscapeScriptSurrogates(item["text"].AsString()));
     }
     return {true, *json, {}, {}};
 }
 
 // 같은 id/미션 실행의 진단만 보관하며 저장소 변경은 관리 계층에 맡긴다.
 ModExecution ModRuntime::Fail(std::string code, std::string message) {
-    lastFailure_ = {false, {}, std::move(code), std::move(message)};
+    lastFailure_ = {false, {}, std::move(code), EscapeScriptSurrogates(message)};
     Dispose();
     ErrorLog::Record(LogLevel::kError, "mod " + id_, lastFailure_.code + ": " + lastFailure_.message);
     return lastFailure_;

@@ -1,6 +1,7 @@
 // 실제 WB 순수 API/공통 패키지를 QuickJS에서 실행해 수명·격리·자원 한도와 오류 반납을 검사한다.
 #include "TestSupport.h"
 #include "platform/ModRuntime.h"
+#include "platform/ScriptJson.h" // 독립 WB 결과의 UTF-16 로그를 값 그대로 읽는다.
 #include "platform/ModContract.h"
 #include "platform/ErrorLog.h"
 #include <chrono>
@@ -256,6 +257,35 @@ TEST_CASE(ModRuntime_ConsoleAndPrintSharePublicLogQuota) {
     runtime = Runtime("export default ns => print('x'.repeat(1025));");
     const auto longResult = runtime->Register();
     CHECK(!longResult.succeeded && longResult.code == "invalidArgument");
+}
+
+// 짝 없는 코드 단위는 공통 JSON에 남고 사용자 로그 파일은 유효 UTF-8로 쓴다.
+TEST_CASE(ModRuntime_LoneSurrogatesArePreservedAndLoggedSafely) {
+    using netstorm::platform::ErrorLog;
+    const auto root = std::filesystem::path(NETSTORM_MOD_RUNTIME_ROOT) / "cpppj/build/test-data" / ("mod-surrogates-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    ErrorLog::ResetForTesting(); ErrorLog::Configure(root / "logs", "11.01");
+    auto runtime = Runtime("export default ns => ns.log('warn','\\ud800X\\udc00\\ud83d\\ude00');");
+    const auto result = runtime->Register(); CHECK(result.succeeded && !runtime->Disabled());
+    CHECK(result.output["logs"].Items().front()["text"].AsString() == std::string("\xed\xa0\x80X\xed\xb0\x80\xf0\x9f\x98\x80"));
+    const auto text = ReadText(ErrorLog::CurrentFile()); CHECK(text.find("\\ud800X\\udc00") != std::string::npos && text.find("\xed\xa0\x80") == std::string::npos);
+    runtime = Runtime("export default ns => ns.log('info','\\ud800'.repeat(1024));"); CHECK(runtime->Register().succeeded);
+    runtime = Runtime("export default ns => ns.log('info','\\ud800'.repeat(1025));"); const auto over = runtime->Register(); CHECK(!over.succeeded && over.code == "invalidArgument");
+    runtime = Runtime("export default ns => { throw new Error('\\ud800'); };"); const auto failed = runtime->Register();
+    CHECK(!failed.succeeded && failed.message.find("\\ud800") != std::string::npos && failed.message.find("\xed\xa0\x80") == std::string::npos);
+    ErrorLog::ResetForTesting();
+}
+
+// 실제 WB API의 독립 실행4경계와 코드 단위/한도 결과를 대조한다.
+TEST_CASE(ModRuntime_IndependentWebUnicodeOutputsMatch) {
+    const auto fixture = netstorm::platform::ParseScriptJson(ReadText(std::filesystem::path(NETSTORM_MOD_RUNTIME_ROOT) / "cpppj/tests/fixtures/mod-unicode-web-20261129.json")); CHECK(fixture);
+    CHECK((*fixture)["cases"].Items().size() == 4);
+    // 서로 다른 VM에서 같은 원문을 실행하며 이전 문자열/실패 상태를 넘기지 않는다.
+    for (const auto& row : (*fixture)["cases"].Items()) {
+        auto runtime = Runtime(row["source"].AsString(), "unicode.mod"); const auto result = runtime->Register();
+        CHECK(result.succeeded == row["succeeded"].AsBool());
+        if (result.succeeded) CHECK(result.output.Dump() == row["output"].Dump());
+        else CHECK(result.code == row["code"].AsString() && result.output.IsNull());
+    }
 }
 
 // 성공한 console/print만7차 로그에 id/사건 번호와 순서대로 기록한다.

@@ -1,0 +1,45 @@
+{
+  "unit": 1406,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "9f75b22416db43db1ef36f9cc4e7dc56b3a7ec3e21b2865a886d3b46cc6c5605",
+  "focused": {
+    "scriptJson": 7,
+    "runtime": 21,
+    "package": 13,
+    "session": 9,
+    "total": 50,
+    "quickJs": 6
+  },
+  "independentWeb": {
+    "reference": "webpj/www/modding/mod-api.js",
+    "sha256": "69359fd3b1ee7e365dcf3ec6f54ffc90707020efcc381dcb2cb8c181c258e2ac",
+    "cases": 4,
+    "exact": true
+  },
+  "baseline": [
+    {
+      "case": "menu",
+      "exit": 0,
+      "stateSame": true,
+      "logicalSame": true
+    },
+    {
+      "case": "tutorial1-active",
+      "exit": 0,
+      "stateSame": true,
+      "logicalSame": true
+    }
+  ],
+  "utf8LogsChecked": 2,
+  "utf8LogsValid": true,
+  "protectedFiles": 1817,
+  "protectedChanged": [],
+  "remaining": [
+    "CP-MOD-4b2 actual help/chat and AI participant checks",
+    "CP-MOD-5a management/store",
+    "CP-MOD-5b shared LAN extension",
+    "CP-MOD-5c packaging"
+  ]
+}

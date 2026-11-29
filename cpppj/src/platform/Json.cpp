@@ -1,5 +1,6 @@
 // 4차 로컬 MCP용 최소 JSON 구현이다. 깊이 제한이 있는 재귀 하강 파서와 결정적 직렬화기를 제공한다.
 #include "platform/Json.h"
+#include "platform/ScriptJson.h" // JS 문자열의 내부 WTF-8 대리 문자는 유효 JSON 이스케이프로 쓴다.
 #include <charconv>
 #include <cmath>
 #include <cstdio>
@@ -9,10 +10,12 @@ namespace { // 파서/직렬화기 내부 보조다.
 constexpr int kMaxDepth = 64; // 악의적/손상 입력의 스택 고갈을 막는 중첩 한도다.
 const Json kNullJson; // 없는 키 조회가 돌려주는 공유 null이다.
 
-// 문자열 하나를 JSON 규칙으로 이스케이프해 out에 덧붙인다. 큰따옴표/역슬래시/제어문자만 바꾸고 UTF-8은 그대로 둔다.
+// 문자열을 JSON으로 쓴다. 큰따옴표/역슬래시/제어 문자와 내부 WTF-8 대리 문자만 바꾸며 정상 UTF-8은 보존한다.
 void AppendString(std::string& out, const std::string& text) {
     out.push_back('"');
-    for (const unsigned char ch : text) { // 바이트 단위로 이스케이프가 필요한 문자만 바꾼다.
+    for (std::size_t index = 0; index < text.size(); ++index) { // 비ASCII UTF-8은 그대로 두고 내부 대리 문자/JSON 제어 문자만 바꾼다.
+        if (AppendScriptSurrogateEscape(out, text, index)) { index += 2; continue; }
+        const auto ch = static_cast<unsigned char>(text[index]);
         switch (ch) {
         case '"': out += "\\\""; break;
         case '\\': out += "\\\\"; break;
