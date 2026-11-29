@@ -8,6 +8,7 @@
 #include <string>
 
 namespace netstorm::client {
+namespace modding { struct ModLanSnapshot; } // 원본 Zone 형식 밖에서 선택 MOD 원문 수명을 보유한다.
 class State; // 호스트 지연 로드 큐를 요청 owner 해제 때만 함께 반납한다.
 // 요청 작성 시점의 원본 전역을 빌려 큰 효과 뒤 현재 값을 다시 읽는다.
 struct MissionFortRequestGlobals {
@@ -42,6 +43,8 @@ struct MissionFortLoadRequest {
 };
 // 일반 LAN State7은 미션용86BYTE 생성기를 사용하지 않고 실제 호스트 명단 또는 client의 Zone 부재를 인계한다.
 struct GeneralBattleStartRequest {
+    std::shared_ptr<const modding::ModLanSnapshot> mods; // 대기실 종료/Player 재할당 뒤에도 현재 전투의 원문 사본을 유지한다.
+    std::uint32_t modBattleId{}; // MOD 입장 선언과 원문 Zone이 일치한 식별자다.
     bool nativeState{}; //원문1a/1b의 동일 State7 요청이며 Source/Zone 유무와 별개로 표시한다.
     bool reconnect{}; // 실제 next+84의 저장 복구 요청이며 새 LAN과 달리 빈 현재 이름도 원문대로 보존한다.
     std::vector<std::uint8_t> zone; // 호스트가 작성한 가변 길이 Zone이며 참가자 기록은 원문71BYTE stride다. client는 비운다.

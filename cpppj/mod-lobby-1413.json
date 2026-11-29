@@ -1,0 +1,29 @@
+{
+  "unit": 1413,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "43645f1c1a2fe062d6207f7d54362ceeb5b946392de5e7f7d5bc6835c043aeaf",
+  "focused": {
+    "modLanLobby": 7,
+    "modManager": 12,
+    "modLanAdmission": 16,
+    "localTransport": 30
+  },
+  "gameRun": false,
+  "loopbackTcpTests": true,
+  "guiTest": false,
+  "originalExeSha256": "a305414cfe0b94494bb32fef2b359e920e9daba225e0821b76aea1f9f8e7d236",
+  "protectedFiles": 3232,
+  "protectedUnchanged": true,
+  "logs": "extracted/cpp-mod-lobby-1413",
+  "remaining": [
+    "5b2a2b actual game TCP policy with deferred initial seed",
+    "5b2b LAN MOD runtime and normalized deterministic input",
+    "5b2c recovery capsule/fault mask/reset",
+    "5b3 actual game TCP bot and baseline",
+    "5c distribution",
+    "post1 DN plan sync",
+    "post2 KO/EN MOD developer documents"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "extension": "netstorm-mod-lan",
   "version": 1,
-  "status": "configuration-fixed-admission-infrastructure-application-validation-pending",
+  "status": "lobby-wired-game-transport-runtime-recovery-pending",
   "apiVersion": "0.1.0",
   "mathProfile": "stdlib-fdlibm-js-v0",
   "execution": "peer-local-input-v1",
@@ -85,5 +85,14 @@
       "modInvalidAdmission",
       "modAdmissionTimeout"
     ]
-  }
+  },
+  "lobby": {
+    "sendEmptyProfile": true,
+    "verifyBattleInHello": false,
+    "seed": 0,
+    "welcomeBattleMustMatchZoneOffset": 10,
+    "snapshotOwner": "TakeBattle -> GeneralBattleStartRequest",
+    "hostIndividualRefusal": "warning; keep existing roster startable"
+  },
+  "plannedGameSeedCapture": "copy host Game().State() after PrepareLocalConnectionForState returns and before outer State8 connect; never write Native RNG/FortCoreSeed"
 }

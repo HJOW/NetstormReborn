@@ -40,8 +40,13 @@ void UberGump::StartLanLobby(bool host,bool startOnly) {
     if (!world_ || !editor_ || !client_.SurfaceStorage()->ownerMode.fort || client_.GameplayGlobals()->world.editor) throw std::logic_error("로컬 LAN 대기실의 실제 일반 Fort 필요");if (!lan_) lan_=std::make_unique<LanRuntime>();
     if (lan_->lobby) { if (!host || !lan_->lobby->IsHost()) throw std::logic_error("이미 열린 다른 역할의 LAN 대기실");lan_->lobby->Start();ShowLanLobby();return; }if (startOnly) throw std::logic_error("LAN Start의 실제 열린 host 대기실 없음");
     CloseLanLobby();auto& session=world_->Session();const auto& gamePort=client_.GameplayGlobals()->GameServerPort();std::int32_t lobbyPort=6800;client_.Configuration().ReadInt("lanLobbyPort",lobbyPort); //게임 포트는 같은 장기 DWORD이며 별도 LAN 대기실 포트와 구별한다.
-    auto lobby=std::make_unique<LanBattleLobby>(client_.PlayerRecords()->Records(),client_.PlayerRecords(),[this] { return client_.WallSeconds(); });
     try {
+        std::shared_ptr<const modding::ModLanSnapshot> frozen; // 오라클/고정 입력은 파일/신뢰 자료 조회를 생략한다.
+        if(modding::ModManagementAllowed(client_)){
+            if(modManager_||std::filesystem::exists(platform::modding::ModStatePath(*client_.UserData())))frozen=ModManager()->FreezeForLan();
+            else frozen=modding::FreezeModLanSnapshot({},{}); // 저장 목록이 없으면 신뢰 자산 없이 명시 빈 구성을 고정한다.
+        }
+        auto lobby=std::make_unique<LanBattleLobby>(client_.PlayerRecords()->Records(),client_.PlayerRecords(),[this] { return client_.WallSeconds(); },std::move(frozen));
         if (host) lobby->Host(session.CurrentSubscriber(),session.CurrentHandle(),std::bit_cast<std::uint32_t>(lobbyPort),gamePort,ClientCurrentUnixSeconds()^session.CurrentSubscriber());
         else lobby->Join(session.CurrentSubscriber(),session.CurrentHandle(),LanServerAddress(client_.Configuration()),std::bit_cast<std::uint32_t>(lobbyPort),gamePort);
         lan_->lobby=std::move(lobby);ShowLanLobby();
@@ -54,9 +59,11 @@ void UberGump::ShowLanLobby() {
         const auto name=o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(participant.name.data()),participant.name.size()});body+="<p>"+std::to_string(participant.slot+1)+". "+LanHtmlText(name)+" "+LanHtmlText(participant.address);
     }
     if (!lobby.Error().empty()) body+="<p>"+LanHtmlText(lobby.Error());
-    else if (lobby.Starting()) body+="<p>"+LanHtmlText(client_.Translate("Waiting for all players..."));
-    else if (lobby.IsHost()) body+="\n$Button="+client_.Translate("Start Battle")+",Connect,5\n";
-    else body+="<p>"+LanHtmlText(client_.Translate("Waiting for host..."));
+    if (!lobby.Failed()) { // 개별 거부 경고는 시작을 허용하고 전체 실패는 진행 중으로 표시하지 않는다.
+        if (lobby.Starting()) body+="<p>"+LanHtmlText(client_.Translate("Waiting for all players..."));
+        else if (lobby.IsHost()) body+="\n$Button="+client_.Translate("Start Battle")+",Connect,5\n";
+        else body+="<p>"+LanHtmlText(client_.Translate("Waiting for host..."));
+    }
     body+="\n$Button="+client_.Translate("Cancel")+",Connect,6\n";if (body==lan_->body && rawButtons_->SerialGump(lan_->serial)) return;
     if (lan_->serial) if (const auto token=rawButtons_->SerialGump(lan_->serial)) rawButtons_->KillGump(token);lan_->body=body;lan_->serial=rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),FontBytes(body),0,440,0);popup_.clear();page_={};state_.phase=ClientPhase::Dialog;pageName_="lan";RebuildControls();
 }
@@ -67,7 +74,7 @@ void UberGump::PollLanLobby() {
 // 로컬 명단 합의는 원문과 같은 next7/주소/포트/소유 Zone 표식에 인계한다.
 void UberGump::RequestLanBattle(LanLobbyBattle battle) {
     if (!lan_ || !world_ || mission_ || missionRuntime_ || state_.Pending()) throw std::logic_error("LAN 시작의 실제 일반 Fort/단일 호스트 요청 계약");
-    auto request=std::make_shared<GeneralBattleStartRequest>();request->handle=world_->Session().CurrentHandle();auto& local=*client_.LocalStateGlobals();request->storedZone=battle.host;if (battle.host) request->zoneToken=local.ZonePackets().Adopt(std::move(battle.zone));else request->zone=std::move(battle.zone);auto next=local.State().next; //현재 일반 LAN 호스트의 같은 byte 할당을 장기 저장소에 인계하고 client/복구의 기존 입력 계약은 유지한다.
+    auto request=std::make_shared<GeneralBattleStartRequest>();request->mods=battle.mods;request->modBattleId=battle.battleId;request->handle=world_->Session().CurrentHandle();auto& local=*client_.LocalStateGlobals();request->storedZone=battle.host;if (battle.host) request->zoneToken=local.ZonePackets().Adopt(std::move(battle.zone));else request->zone=std::move(battle.zone);auto next=local.State().next; //현재 일반 LAN 호스트의 같은 byte 할당을 장기 저장소에 인계하고 client/복구의 기존 입력 계약은 유지한다.
     auto bytes=std::span(reinterpret_cast<std::uint8_t*>(next.data()),sizeof(next));if (battle.host) { const std::array<std::uint8_t,9> address{'z','l','o','c','a','l',',','*',0};std::copy(address.begin(),address.end(),bytes.begin()+0x54); }else std::copy(battle.serverAddress.begin(),battle.serverAddress.end(),bytes.begin()+0x54);
     next[0]=7;next[31]=battle.gamePort;next[32]=request->zoneToken;next[33]=0;next[34]=0;local.State().next=next;local.ZonePending()=battle.host ? local.ZonePending()+1U : 0U; //State+80에는 실제 가변 할당의 token을 쓰며 특정 상수1이나 호스트 포인터 절삭으로 대체하지 않는다.
     CloseLanLobby();lan_->battle=std::move(battle);lan_->start=std::move(request);state_.Post({"LoadLanBattleWorld",{}});

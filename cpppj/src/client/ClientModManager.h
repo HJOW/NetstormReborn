@@ -2,6 +2,7 @@
 #pragma once
 #include "platform/ModStore.h"
 #include "platform/ModRuntime.h"
+#include "client/ModLanSnapshot.h"
 #include <functional>
 
 namespace netstorm::client { // 실제 Client와 별도로 검사할 수 있는 관리 화면 경계다.
@@ -26,6 +27,7 @@ public:
     using Picker = std::function<std::optional<std::filesystem::path>()>; // 실제 선택기 또는 검사 장치이며 취소는 빈 값이다.
     ClientModManager(platform::UserDataRoot user, ClientModSources sources, Configure configure, Picker picker); // 생성만으로 파일/JS를 읽지 않는다.
     void Initialize(); // 전체 검증 후 활성 원문을 전달하고 실패하면 실행을 비운다.
+    std::shared_ptr<const ModLanSnapshot> FreezeForLan(); // 실제 저장을 다시 검증하며 읽기 실패를 빈 구성으로 숨기지 않는다.
     std::string Handle(std::string_view target, std::uint32_t language); // 가져오기/확인/취소/상세/전환을 한 번 처리하고 안전한 본문을 만든다.
     void Fault(const std::string& id, const std::string& expected, const std::string& error); // 같은 실행 원문에 해당하는 오류만 저장한다.
     void CancelPending(); // 다른 창/닫기로 이동하면 이전 교체 확인을 재사용하지 않는다.

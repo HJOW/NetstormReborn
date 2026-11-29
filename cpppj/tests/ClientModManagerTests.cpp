@@ -89,3 +89,25 @@ TEST_CASE(ClientModManager_LatinNoticeWrapsAtWordBoundary) {
     const auto german=manager.Handle("Patch1101.Mods",3);CHECK(german.find("nächsten<br>Mission.")!=german.npos);CHECK(german.find("Mi<br>ssion")==german.npos);
     const auto spanish=manager.Handle("Patch1101.Mods",4);CHECK(spanish.find("la<br>siguiente misión.")!=spanish.npos);CHECK(spanish.find("siguen<br>te")==spanish.npos);
 }
+
+// 전투 원문/신뢰 자료는 다음 설정의 비활성화/삭제 뒤에도 유지된다.
+TEST_CASE(ClientModManager_LanFreezeKeepsValidatedSourcesAfterRemoval) {
+    const auto user=Scratch("lan-frozen");const auto sources=Sources();const auto file=user.Root()/"choice.nsmod.json";Write(file,Package());
+    ClientModManager manager(user,sources,{},[&]{return std::optional(file);});static_cast<void>(manager.Handle("Patch1101.Mods(import)",0));static_cast<void>(manager.Handle("Patch1101.Mods(enable,test.mod)",0));
+    const auto frozen=manager.FreezeForLan();CHECK(frozen->packages.size()==1&&frozen->config.packages.size()==1);CHECK(frozen->sources.api==sources.runtime.api&&frozen->sources.math==sources.runtime.math);
+    static_cast<void>(manager.Handle("Patch1101.Mods(disable,test.mod)",0));static_cast<void>(manager.Handle("Patch1101.Mods(remove,test.mod)",0));static_cast<void>(manager.Handle("Patch1101.Mods(removeConfirm,test.mod)",0));
+    CHECK(manager.FreezeForLan()->packages.empty());CHECK(frozen->packages.size()==1&&frozen->config.packages.front().id=="test.mod");CHECK(!frozen->sources.api.empty());
+}
+// 초기 UI 로드가 실패해 빈 다음 설정을 보냈어도 LAN은 그 실패를 숨기지 않는다.
+TEST_CASE(ClientModManager_LanFreezeRejectsFailedOrDisposedStore) {
+    const auto user=Scratch("lan-invalid");Write(ModStatePath(user),"broken");std::size_t next=99;
+    ClientModManager manager(user,Sources(),[&](auto packages,auto){next=packages.size();},{});manager.Initialize();CHECK(next==0);
+    bool failed=false;try{static_cast<void>(manager.FreezeForLan());}catch(const std::exception&){failed=true;}CHECK(failed);
+    manager.Dispose();failed=false;try{static_cast<void>(manager.FreezeForLan());}catch(const std::exception&){failed=true;}CHECK(failed);
+}
+// 이미 성공한 관리 캐시가 있어도 입장 직전의 손상된 저장을 재검증해 거부한다.
+TEST_CASE(ClientModManager_LanFreezeRevalidatesDiskAndEmptySkipsRuntime) {
+    const auto user=Scratch("lan-changed");ClientModManager manager(user,Sources(),{},{});const auto empty=manager.FreezeForLan();
+    CHECK(empty->packages.empty()&&empty->sources.api.empty()&&empty->sources.math.empty());Write(ModStatePath(user),"broken");
+    bool failed=false;try{static_cast<void>(manager.FreezeForLan());}catch(const std::exception&){failed=true;}CHECK(failed);CHECK(empty->config.packages.empty());
+}

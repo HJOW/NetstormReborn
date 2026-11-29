@@ -10,6 +10,7 @@
 #include <vector>
 
 namespace netstorm::client { // 대기실 제어 연결은 Native 게임 Player/Ready/서버 권한을 쓰지 않는다.
+namespace modding { struct ModLanSnapshot; } // 불변 원문 사본의 장기 owner만 인계한다.
 //004b4be0이 소비할71BYTE client 기록의 실제 사용자 선택값이다.
 struct LanLobbyParticipant {
     std::uint8_t slot{}; // 원문 Zone의0..7 번호이며 실제 Player는 State7에서 slot+1로 설치한다.
@@ -22,11 +23,13 @@ struct LanLobbyBattle {
     std::vector<std::uint8_t> zone; // host만 실제 명단의1a 이미지를 소유하고 client는 Zone 없이 서버에 접속한다.
     std::array<std::uint8_t,20> serverAddress{}; // client가 실제 접속한 서버 IPv4 주소이며 host의 내부 자기끝은 외부 부모가 선택한다.
     std::uint32_t gamePort{}; // 실제 원격 게임 접속에 사용할 같은1..65535 포트다.
+    std::shared_ptr<const modding::ModLanSnapshot> mods; // 로컬 입장 때 고정한 원문이며 상대가 소스를 전송하지 않는다.
+    std::uint32_t battleId{}; // 입장과 원문 Zone 명단이 함께 확인한 전투 식별자다.
 };
 // 별도 로컬 대기실 포트/등록표를 소유하고 기존 LocalTcpTransport의 실제 TCP 프레임·수명을 재사용한다.
 class LanBattleLobby final {
 public:
-    LanBattleLobby(std::span<const std::uint8_t> players,std::shared_ptr<void> lifetime,std::function<double()> wallSeconds); // 현재 Player9 읽기 주소와 장기 owner를 함께 빌린다. 생성은 소켓을 열지 않는다.
+    LanBattleLobby(std::span<const std::uint8_t> players,std::shared_ptr<void> lifetime,std::function<double()> wallSeconds,std::shared_ptr<const modding::ModLanSnapshot> mods={}); // 현재 Player9/owner와 선택 불변 MOD 구성을 빌린다. 생성은 소켓을 열지 않는다.
     ~LanBattleLobby(); // 자기 대기실 socket/등록표만 닫으며 실제 게임의 연결표/Player를 반납하지 않는다.
     LanBattleLobby(const LanBattleLobby&)=delete; // 같은 socket/등록 callback을 복제하지 않는다.
     LanBattleLobby& operator=(const LanBattleLobby&)=delete; // 살아 있는 소유권의 대입을 금지한다.
@@ -37,6 +40,7 @@ public:
     void Close(); // 현재 자기 socket만 닫고 이후 폴링을 멈춘다.
     bool IsHost() const; // 대기실 역할을 읽는다.
     bool Starting() const; // 고정 명단/시작 ACK 단계인지 읽는다.
+    bool Failed() const; // 개별 입장 경고와 구별한 대기실 전체의 실패다.
     std::span<const LanLobbyParticipant> Participants() const; // 현재 합의된 명단이며 Native Player 기록의 사본이라고 보고하지 않는다.
     std::string_view Error() const; // 실제 가입/연결/timeout 실패를 표시할 UTF-8 문장이다.
     std::optional<LanLobbyBattle> TakeBattle(); // 실제 ACK/송신 drain이 끝난 요청만 한 번 인계한다.

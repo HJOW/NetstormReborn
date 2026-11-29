@@ -136,6 +136,11 @@ void ClientModManager::Initialize() {
     try { store_.Load(); Synchronize(); }
     catch (const std::exception& exception) { error_ = exception.what(); if (configure_) configure_({}, sources_.runtime); platform::ErrorLog::RecordException("Mod management load", std::current_exception()); }
 }
+// 초기 UI 실패와 달리 LAN 입장 요청에는 검증 실패를 그대로 전달한다.
+std::shared_ptr<const ModLanSnapshot> ClientModManager::FreezeForLan() {
+    if(disposed_)throw std::logic_error("MOD manager is disposed");
+    store_.Load();auto snapshot=FreezeModLanSnapshot(store_.EnabledPackages(),sources_.runtime);initialized_=true;Synchronize();return snapshot;
+}
 void ClientModManager::Fault(const std::string& id, const std::string& expected, const std::string& error) {
     if (disposed_) return;
     try { if (store_.DisableIfPackage(id, expected, error)) Synchronize(); }

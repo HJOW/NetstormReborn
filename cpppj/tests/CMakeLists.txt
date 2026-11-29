@@ -3993,6 +3993,12 @@ target_sources(netstorm_tests PRIVATE ModLanConfigTests.cpp)
 add_executable(netstorm_mod_lan_config_tests FocusedTestMain.cpp ModLanConfigTests.cpp)
 target_link_libraries(netstorm_mod_lan_config_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_mod_lan_config_tests)
+# 실제 MOD 대기실의 명단/시작 전 거부와 원문 인계를 창 없이 검사한다.
+set_source_files_properties(ModLanLobbyTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_MOD_LOBBY_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../..\"")
+target_sources(netstorm_tests PRIVATE ModLanLobbyTests.cpp)
+add_executable(netstorm_mod_lobby_tests FocusedTestMain.cpp ModLanLobbyTests.cpp)
+target_link_libraries(netstorm_mod_lobby_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_mod_lobby_tests)
 # MOD 제어 부분 I/O와 기존 TCP/registry의 실제 입장 순서를 창 없이 검사한다.
 set_source_files_properties(ModLanAdmissionTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_MOD_ADMISSION_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}/../..\"")
 target_sources(netstorm_tests PRIVATE ModLanAdmissionTests.cpp)
