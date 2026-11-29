@@ -1,0 +1,36 @@
+{
+  "apiVersion": "0.1.0",
+  "profile": "cpp",
+  "status": "contract-adopted-runtime-pending",
+  "decompilationHost": "HJOW-Athlon",
+  "rootNames": ["apiVersion", "modId", "on", "off", "getState", "getPlayers", "getSelection", "randomInt", "log", "commands"],
+  "eventNames": ["sessionStart", "tick", "sessionEnd", "commandResult"],
+  "values": {
+    "state": {"source": "cpppj/src/client/ClientMain.h", "symbols": ["Time", "GetScreen", "FrameClockOwner"]},
+    "session": {"source": "cpppj/src/client/RawCampaignSession.h", "symbols": ["LocalOwner", "LocalConnectionReady", "PlayerKnown"]},
+    "players": {"source": "cpppj/src/client/SessionStateDump.cpp", "symbols": ["players", "alliances", "spPools", "DecodeScrambledSp"]},
+    "selection": {"source": "cpppj/src/client/RawUserSelection.h", "symbols": ["selected", "UserSelectionState"]},
+    "random": {"source": "cpppj/src/client/ClientRandomGlobals.h", "symbols": ["Game", "CrtState"]}
+  },
+  "input": {"source": "cpppj/src/client/InputEvent.h", "symbols": ["InputQueue", "TryPushBatch", "FreeSlots"], "capacity": 39, "eventsPerCommand": 2, "stage": "before-original-input", "immediateGameMutation": false},
+  "commands": {
+    "click": {"left": 65536, "right": 131072},
+    "pressKey": {"ArrowLeft": 2424832, "ArrowRight": 2555904, "ArrowUp": 2490368, "ArrowDown": 2621440},
+    "selectPriest": {"key": "p"},
+    "nextUnit": {"key": "n", "addModifier": "shift"},
+    "produceBridge": {"keys": ["q", "w", "a", "s", "z", "x"]},
+    "repeatProduction": {"key": "d"},
+    "rotatePiece": {"key": "c"}
+  },
+  "nativeInputBits": {"release": 2147483648, "shift": 536870912, "control": 268435456},
+  "lifecycle": {
+    "sessionStart": "actual-session-ready",
+    "tick": "one-game-second-at-host-boundary",
+    "commandResult": "after-next-original-input-stage",
+    "sessionEnd": "before-session-release"
+  },
+  "fixturePolicy": "force-disabled",
+  "lanPolicy": "disabled-until-shared-extension",
+  "directory": "Saved Games/Netstorm/Mods/<id>",
+  "engine": {"source": "cpppj/src/platform/ScriptEngine.h", "symbols": ["ScriptEngine", "ScriptEngineLimits"], "library": "NetstormQuickJs", "quickJsLibc": false}
+}

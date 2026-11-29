@@ -28,6 +28,7 @@
   "rng": {"algorithm": "xorshift32", "zeroSeedReplacement": 1831565813, "shifts": [13, 17, 5], "seedHash": "fnv1a32-utf8", "seedMaterial": "sessionSeed + LF + modId"},
   "profiles": {
     "web": {"isolation": "opaque-frame-dedicated-worker", "hardMemoryLimit": false, "hardStackLimit": false},
-    "dotnet": {"isolation": "quickjs-runtime-per-mod", "hardMemoryLimit": true, "hardStackLimit": true}
+    "dotnet": {"isolation": "quickjs-runtime-per-mod", "hardMemoryLimit": true, "hardStackLimit": true},
+    "cpp": {"isolation": "quickjs-runtime-per-mod", "hardMemoryLimit": true, "hardStackLimit": true}
   }
 }
