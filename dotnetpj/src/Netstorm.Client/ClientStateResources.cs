@@ -20,6 +20,8 @@ public sealed class ClientStateResources
     public UIntBox ReadOnlyForts { get; } = new();
     /// <summary>원본 CRT를 한 번 적용한 같은 Client의6160바이트 Badges 장부다. Session마다 만들거나 초기화하지 않는다.</summary>
     public FortBadgesGlobalsOwner FortBadges { get; } = new();
+    /// <summary>Objects/Technology/Deck이 함께 빌리는 현재255BYTE 변환표와 할당의 장기 Client 소유자다. Session 교체로 초기화하지 않는다.</summary>
+    public FortTypeConversionStorage FortTypeConversion { get; } = new();
     /// <summary>마지막 도움말표식의 같은 명령DWORD/인자80BYTE다.</summary>
     public QuickHelpPopupState Popup { get; } = new();
     /// <summary>005c89b4의 실제전체DWORD다. 새Client만0이며State는lowWORD만지운다.</summary>
