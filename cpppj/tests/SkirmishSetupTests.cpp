@@ -2,6 +2,7 @@
 #include "TestSupport.h"
 #include "client/ProductPresentation.h"
 #include "client/FrameRateOption.h"
+#include "client/ClientMain.h" // 일반 Config 변경 알림도 실제 제품과 같은 품질 정책을 적용하는지 확인한다.
 #include "client/SkirmishSetup.h"
 #include "client/HtmlWindowMetadata.h"
 #include <algorithm>
@@ -219,11 +220,23 @@ TEST_CASE(Skirmish_CheckedMetadataKeepsSelectionAndActionArguments) {
     }
 }
 
-// 후순위 F1: Frame Rate 옵션은 60/75/120만 받고 설정이 없으면 원본 기본 75로 본다.
-TEST_CASE(FrameRateOption_ParseAndNormalize) {
-    CHECK(ParseFrameRateTarget("Patch1101.SetFrameRate(120)") == 120 && ParseFrameRateTarget("patch1101.setframerate(60)") == 60 && ParseFrameRateTarget("Patch1101.SetFrameRate(75)") == 75);
-    CHECK(!ParseFrameRateTarget("Patch1101.SetFrameRate(90)") && !ParseFrameRateTarget("Patch1101.SetFrameRate(abc)") && !ParseFrameRateTarget("Patch1101.SetFrameRate(") && !ParseFrameRateTarget("Patch1101.Skirmish"));
-    CHECK(NormalizeFrameRate(0) == 75 && NormalizeFrameRate(-3) == 75 && NormalizeFrameRate(5000) == 75 && NormalizeFrameRate(120) == 120 && NormalizeFrameRate(60) == 60);
+// 모드 번호와 폐기한 FPS 명령을 구분하여 옛 저장/직접 입력으로 향상이 켜지지 않는지 확인한다.
+TEST_CASE(FrameQualityOption_ParseAndNormalize) {
+    CHECK(ParseFrameQualityTarget("Patch1101.SetFrameQuality(0)")==0 && ParseFrameQualityTarget("patch1101.setframequality(1)")==1);
+    CHECK(!ParseFrameQualityTarget("Patch1101.SetFrameQuality(60)") && !ParseFrameQualityTarget("Patch1101.SetFrameQuality(01)") && !ParseFrameQualityTarget("Patch1101.SetFrameQuality(+1)") && !ParseFrameQualityTarget("Patch1101.SetFrameQuality(1 ") && !ParseFrameQualityTarget("Patch1101.SetFrameRate(120)"));
+    CHECK(NormalizeFrameQuality(0)==0 && NormalizeFrameQuality(1)==1 && NormalizeFrameQuality(-1)==0 && NormalizeFrameQuality(60)==0 && NormalizeFrameQuality(120)==0);
+    CHECK(IsLegacyFrameRateTarget("PATCH1101.SETFRAMERATE(120)") && !IsLegacyFrameRateTarget("Patch1101.SetFrameQuality(1)"));
+}
+
+// 메뉴를 거치지 않은 Config 쓰기에서도 부분 숫자·옛 상한은 즉시 정규화한다. 창은 만들지 않는다.
+TEST_CASE(FrameQualityOption_ConfigChangesNormalizeBeforeScreenCreation) {
+    ClientOptions options;options.noAudio=true;Client client(std::move(options)); // 실제 변경 알림과 원본 장기 전역을 소유한다.
+    auto& config=client.Configuration();config.Configuration().AppendSection("END");
+    for (const auto& [value,expected]:std::array<std::pair<std::string_view,int>,7>{{{"1",1},{"0",0},{"1.5",0},{"1bad",0},{"120",0},{"-1",0},{"",0}}}) { // 같은 설정 키를 반복 변경해 무효 값이 직전 향상을 보존하지 않게 한다.
+        config.Set(kFrameQualityConfigKey,value);std::string actual;config.ReadString(kFrameQualityConfigKey,actual);
+        CHECK(actual==std::to_string(expected));
+    }
+    config.Set("maxFPS","120");CHECK(!config.Configuration().Get("maxFPS"));
 }
 
 // Campaign 목록(UCampaign)에는 Skirmish 항목이 Back 버튼 앞에 한 번만 들어가고 다른 대상은 건드리지 않는다.

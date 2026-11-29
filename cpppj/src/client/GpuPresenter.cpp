@@ -170,6 +170,8 @@ struct GpuPresenter::Impl {
     ComPtr<ID3D11RenderTargetView> finalView;
     ComPtr<ID3D11ShaderResourceView> finalSrv;
     ComPtr<ID3D11Texture2D> indexTexture, paletteTexture; // 논리 프레임 번호와 256색 표다(CPU가 매 프레임 갱신한다).
+    ComPtr<ID3D11Texture2D> colorTexture; // 향상 모드의 표시 전용 BGRA 입력이다. 원본 팔레트 변환 결과와 구별한다.
+    ComPtr<ID3D11ShaderResourceView> colorSrv; // 보간 색 입력을 AA/FSR에 읽기 전용으로 연결한다.
     ComPtr<ID3D11ShaderResourceView> indexSrv, paletteSrv;
     int sourceWidth{}, sourceHeight{};
     ComPtr<ID3D11Texture2D> decodedTexture, antiAliasedTexture; // 논리 크기의 RGB 그림이다.
@@ -276,6 +278,8 @@ void GpuPresenter::Impl::EnsureSourceTargets(int width, int height) {
     sourceWidth = width;
     sourceHeight = height;
     indexTexture = MakeTexture(width, height, DXGI_FORMAT_R8_UNORM, D3D11_BIND_SHADER_RESOURCE, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
+    colorTexture=MakeTexture(width,height,DXGI_FORMAT_B8G8R8A8_UNORM,D3D11_BIND_SHADER_RESOURCE,D3D11_USAGE_DYNAMIC,D3D11_CPU_ACCESS_WRITE);
+    Check(device->CreateShaderResourceView(colorTexture.Get(),nullptr,&colorSrv),"CreateShaderResourceView(frame color)");
     Check(device->CreateShaderResourceView(indexTexture.Get(), nullptr, &indexSrv), "CreateShaderResourceView(index)");
     if (!paletteTexture) {
         paletteTexture = MakeTexture(256, 1, DXGI_FORMAT_B8G8R8A8_UNORM, D3D11_BIND_SHADER_RESOURCE, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
@@ -375,9 +379,18 @@ const std::string& GpuPresenter::AdapterName() const { return impl_->adapterName
 const std::string& GpuPresenter::LastError() const { return impl_->lastError; }
 // 한 프레임을 후처리해 표시한다.
 bool GpuPresenter::Present(const std::uint8_t* pixels, int pitch, int width, int height, const std::uint32_t* palette256, GpuOutputRect output, const GpuPresentOptions& options) {
+    return PresentFrame(pixels,pitch,width,height,palette256,output,options,false);
+}
+// 직접 색도 원본과 같은 출력 사각형·AA/FSR·스왑 체인을 사용한다.
+bool GpuPresenter::PresentBgra(const std::uint32_t* pixels,int width,int height,GpuOutputRect output,const GpuPresentOptions& options) {
+    if (width<1 || width>16384) return false; // 행 바이트 수의 signed 곱셈도 유효 범위에서만 수행한다.
+    return PresentFrame(reinterpret_cast<const std::uint8_t*>(pixels),width*4,width,height,nullptr,output,options,true);
+}
+// 최종 색 해석을 마친 두 입력을 같은 후처리 몸체로 분배한다.
+bool GpuPresenter::PresentFrame(const std::uint8_t* pixels,int pitch,int width,int height,const std::uint32_t* palette256,GpuOutputRect output,const GpuPresentOptions& options,bool directColor) {
     auto& s = *impl_;
     try {
-        if (!pixels || !palette256 || width <= 0 || height <= 0 || pitch < width) throw std::invalid_argument("논리 프레임 인자가 올바르지 않다");
+        if (!pixels || (!directColor && !palette256) || width <= 0 || width>16384 || height <= 0 || height>16384 || pitch < width*(directColor ? 4 : 1)) throw std::invalid_argument("논리 프레임 인자가 올바르지 않다");
         RECT client{};
         GetClientRect(s.window, &client);
         if (client.right <= 0 || client.bottom <= 0) return true; // 최소화 등으로 그릴 영역이 없다.
@@ -387,12 +400,18 @@ bool GpuPresenter::Present(const std::uint8_t* pixels, int pitch, int width, int
         s.EnsureSourceTargets(width, height);
         // 1) 번호와 팔레트를 올린다.
         D3D11_MAPPED_SUBRESOURCE mapped{};
-        Check(s.context->Map(s.indexTexture.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped), "Map(index)");
-        for (int row = 0; row < height; ++row) std::memcpy(static_cast<std::uint8_t*>(mapped.pData) + static_cast<std::size_t>(row) * mapped.RowPitch, pixels + static_cast<std::size_t>(row) * pitch, static_cast<std::size_t>(width));
-        s.context->Unmap(s.indexTexture.Get(), 0);
-        Check(s.context->Map(s.paletteTexture.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped), "Map(palette)");
-        for (int index = 0; index < 256; ++index) static_cast<std::uint32_t*>(mapped.pData)[index] = palette256[index] | 0xff000000u; // 알파는 불투명으로 고정한다.
-        s.context->Unmap(s.paletteTexture.Get(), 0);
+        if (directColor) {
+            Check(s.context->Map(s.colorTexture.Get(),0,D3D11_MAP_WRITE_DISCARD,0,&mapped),"Map(frame color)");
+            for (int row=0;row<height;++row) std::memcpy(static_cast<std::uint8_t*>(mapped.pData)+static_cast<std::size_t>(row)*mapped.RowPitch,pixels+static_cast<std::size_t>(row)*pitch,static_cast<std::size_t>(width)*4); // BGRA의 실제 색을 채널 교환 없이 복사한다.
+            s.context->Unmap(s.colorTexture.Get(),0);
+        } else {
+            Check(s.context->Map(s.indexTexture.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped), "Map(index)");
+            for (int row = 0; row < height; ++row) std::memcpy(static_cast<std::uint8_t*>(mapped.pData) + static_cast<std::size_t>(row) * mapped.RowPitch, pixels + static_cast<std::size_t>(row) * pitch, static_cast<std::size_t>(width)); // 원본 줄 padding을 제외한 색 번호만 올린다.
+            s.context->Unmap(s.indexTexture.Get(), 0);
+            Check(s.context->Map(s.paletteTexture.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped), "Map(palette)");
+            for (int index = 0; index < 256; ++index) static_cast<std::uint32_t*>(mapped.pData)[index] = palette256[index] | 0xff000000u; // 알파는 불투명으로 고정한다.
+            s.context->Unmap(s.paletteTexture.Get(), 0);
+        }
         // 2) 상수를 채운다.
         ParamsBuffer params{};
         params.sourceSize[0] = static_cast<float>(width);
@@ -414,8 +433,8 @@ bool GpuPresenter::Present(const std::uint8_t* pixels, int pitch, int width, int
         }
         // 3) 패스를 순서대로 그린다.
         D3D11_VIEWPORT logical{0.0f, 0.0f, static_cast<float>(width), static_cast<float>(height), 0.0f, 1.0f};
-        s.Draw(s.decodedView.Get(), logical, s.decodePs.Get(), nullptr, params, true);
-        ID3D11ShaderResourceView* current = s.decodedSrv.Get();
+        if (!directColor) s.Draw(s.decodedView.Get(), logical, s.decodePs.Get(), nullptr, params, true);
+        ID3D11ShaderResourceView* current = directColor ? s.colorSrv.Get() : s.decodedSrv.Get(); // 8비트 번호만 팔레트로 해석하고 보간 색은 그대로 후처리한다.
         if (options.antiAliasing) {
             s.Draw(s.antiAliasedView.Get(), logical, s.antiAliasPs.Get(), current, params, false);
             current = s.antiAliasedSrv.Get();

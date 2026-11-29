@@ -522,6 +522,7 @@ target_sources(netstorm PRIVATE client/ProductPresentation.cpp client/ProductPre
 target_sources(netstorm PRIVATE client/SkirmishSetup.cpp client/SkirmishSetup.h client/SkirmishStartIslands.inc)
 # 후순위 F1: 옵션 메뉴 Frame Rate(60/75/120) 선택지와 Tell 대상 해석을 둔다.
 target_sources(netstorm PRIVATE client/FrameRateOption.cpp client/FrameRateOption.h)
+target_sources(netstorm PRIVATE client/FrameInterpolation.cpp client/FrameInterpolation.h) # 논리 상태를 바꾸지 않는 전체 출력 보간이다.
 
 #현재 Fort Subscriber 변경의 원문 관문·현재값 재조회 몸체다(713).
 target_sources(netstorm PRIVATE o/RawFortSubscriberChange.cpp o/RawFortSubscriberChange.h)

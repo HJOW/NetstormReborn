@@ -79,6 +79,7 @@ ScreenPoint InitialWindowPosition(int initWindowPos, int desktopWidth, int deskt
 // Win32 핸들(HWND·HDC·HMENU 등)을 헤더에서 <windows.h> 없이 넘기기 위한 형식.
 using NativeHandle = void*;
 class GpuPresenter; // 7차: 안티앨리어싱/FSR 1.0 후처리용 Direct3D 11 출력기다(client/GpuPresenter.h).
+struct IndexedImage; // 표시 전용 커서 그림은 원본 논리 화면과 분리하여 빌린다.
 
 // 원본 표면 객체(0x8c바이트, 생성 004a05a0). 종류 1 = DIB 섹션, 2 = 이미 있는 장치 문맥(창).
 // 종류 3·4·5(DirectDraw 주·보조·오프스크린 표면)는 옮기지 않았다.
@@ -179,6 +180,19 @@ public:
     void Clear(ScreenRect rect, std::uint8_t color);
     // 원본 FUN_004a1800의 창 모드 경로: 그리기 표면의 사각형을 창으로 복사한다.
     void Update(ScreenRect rect);
+    // 기본/향상 출력만 바꾼다. 논리 프레임/시계와 기존 설정의 커서 숨김 깊이는 유지한다.
+    void SetFrameQuality(bool enhanced);
+    // 한 논리 프레임 동안의 부분·팔레트 출력을 모아 완성 화면 한 장으로 준비한다.
+    void BeginFrameOutput();
+    bool PrepareFrameOutput();
+    // 준비한 중간/현재 BGRA만 표시한다. 게임 갱신·원본 그리기를 다시 실행하지 않는다.
+    void PresentFrameOutput(bool midpoint);
+    // 장면/해상도/모드 전환에서 과거 화면과 커서의 보간 이력을 버린다.
+    void ResetFrameOutput();
+    // 하드웨어 커서의 향상 표시를 논리 버퍼 밖에 합성한다. 그림은 현재 커서 소유자가 유지한다.
+    void SetFrameOutputCursor(const IndexedImage* image,ScreenPoint position);
+    // 현재 모드 기간의 원본 스냅샷·중간 표시·현재 표시 호출 횟수다. 실제 모니터 표시 횟수와 구별한다.
+    std::array<std::uint64_t,3> FrameOutputCounts() const;
     // 원본 FUN_004a40d0: 시스템 커서를 보이거나 숨긴다(숨김 횟수를 센다).
     void ShowCursor(bool show);
     void RestoreMovieCursor(); //004a4fc0의 숨김깊이1→ShowCursor(true)를 같은 실제 Screen에 적용한다.
@@ -201,6 +215,10 @@ public:
     // 창의 장치 문맥.
     NativeHandle WindowDc() const;
 private:
+    struct FrameOutputState; // 전체 화면 보간과 표시 통계의 소유자는 이 Screen이다.
+    std::unique_ptr<FrameOutputState> frameOutput_; // 기본 모드에는 만들지 않는 표시 전용 이력이다.
+    void PresentColorFrame(std::span<const std::uint32_t> pixels); // BGRA 보간을 같은 GDI/GPU 출력 비율로 표시한다.
+    void ApplyHardwareCursorVisibility(); // 논리 숨김 깊이와 향상 표시 커서에 맞춰 OS 표시 횟수만 조정한다.
     void ApplySavedPalette(o::OriginalEdition edition,std::uint32_t clear); // 값형/실제파일 입구가 같은 clear·Apply·색 표 후단을 공유한다.
     void WaitPaletteVerticalBlank(); //004a1fb0의GDI자연반환과미복원DirectDraw경계를구별한다.
     void RestoreWindowed(); // 원본과 다른 호환 창의 모양/위치/커서 제한을 전환/종료 때 되돌린다.

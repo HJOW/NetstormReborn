@@ -341,6 +341,7 @@ private:
     void PublishScreenMode(); // 현재 실제 장치 플래그를 같은 Client 설정 전역에 공개한다.
     // 원본 FUN_00436450: 프레임 제한 뒤 그리고 창으로 내보낸다.
     void Frame();
+    void WaitPresentation(double interval); // 직전 원본 출력 뒤의 표시 기한만 기다리며 시계/논리 프레임은 진행하지 않는다.
     void PresentScene(bool captureFrame); //Draw/Finish 뒤 일반 Frame만 수집한다. 로딩 즉시 출력은 수집하지 않는다.
     // 원본 FUN_00436020 / FUN_00436190: 키·글자 사건을 큐에 넣는다.
     void KeyEvent(NativeHandle window, unsigned message, std::uintptr_t wParam, std::intptr_t lParam);
@@ -468,6 +469,7 @@ private:
     std::int32_t initWindowPos_{};     // DAT_0054db40
     // maxFps_: 화면 갱신의 초당 최대 프레임 수.
     std::int32_t maxFps_{kDefaultMaxFps}; // DAT_005318d8
+    std::int32_t frameQuality_{}; // 기본0/향상1의 출력 모드이며 원본 갱신 주기·시계에는 사용하지 않는다.
     // frameInterval_: 화면 프레임 갱신의 최소 간격(초).
     double frameInterval_{};           // DAT_005318e0
     // sleepPerLoop_: 프레임 루프가 반복할 때 적용하는 대기 시간.

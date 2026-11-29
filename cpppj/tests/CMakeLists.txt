@@ -3902,6 +3902,10 @@ target_link_libraries(netstorm_ai_difficulty_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_ai_difficulty_tests)
 # 12차 스커미시: 설정/화면/대본/맵 선택 검사(창 없는 일반 검사, 1293).
 target_sources(netstorm_tests PRIVATE SkirmishSetupTests.cpp)
+target_sources(netstorm_tests PRIVATE FrameInterpolationTests.cpp) # 실제 전체 화면 보간의 위치/색/수명 불변을 검사한다.
+add_executable(netstorm_frame_interpolation_tests FocusedTestMain.cpp FrameInterpolationTests.cpp ../src/client/FrameInterpolation.cpp)
+target_include_directories(netstorm_frame_interpolation_tests PRIVATE ../src)
+netstorm_apply_compiler_options(netstorm_frame_interpolation_tests)
 add_executable(netstorm_skirmish_setup_tests FocusedTestMain.cpp SkirmishSetupTests.cpp)
 target_link_libraries(netstorm_skirmish_setup_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_skirmish_setup_tests)

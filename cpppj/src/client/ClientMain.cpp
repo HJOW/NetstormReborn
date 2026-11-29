@@ -5,6 +5,7 @@
 // 범위: 창 만들기, 설정 읽기, 화면 장치, 메시지·입력 큐, 프레임 제한과 내보내기까지.
 //       Renderer·원본 글꼴/커서·메뉴와 저장 미션의 기본 지형/객체·선택/이동을 연결했다. 건설/전투는 후속이다.
 #include "client/ClientMain.h"
+#include "client/FrameRateOption.h" // 원본 논리 주기와 기본/향상 출력 모드를 구별한다.
 #include "client/ClientTimeSource.h" // OS 밀리초는 단일 공급원에서 읽는다(기본 timeGetTime, 검사 전용 고정 시각 모드). 2026-11-09 추가.
 #include "client/ClientCursorStateCleanup.h" // Content 삭제의447390은 같은 원문 커서 취소 leaf만 호출한다.
 #include "client/CurrentAllocationBytes.h" // 원문 수입 예약의 미작성 다섯째 BYTE를 기존 호스트 입력으로 보존한다.
@@ -112,6 +113,13 @@
 
 namespace netstorm::client {
 namespace {
+// 새 품질 키는 정수 앞부분을 읽지 않고 정확한0/1만 인정하고 저장한다.
+int ReadFrameQuality(o::ConfigInterface& config) {
+    std::string value;config.ReadString(kFrameQualityConfigKey,value); // 원본 치환은 유지하되1.5·1bad를 향상으로 읽지 않는다.
+    const int quality=value=="1" ? 1 : 0; // 누락·무효 값은 기본이며 옛 숫자 상한은 향상으로 이행하지 않는다.
+    if (value!=std::to_string(quality)) config.Configuration().Set(kFrameQualityConfigKey,std::to_string(quality)); // 재진입 변경 알림 없이 현재 저장본도 정규화한다.
+    return quality;
+}
 // 원본 창 클래스 스타일 0x23: CS_VREDRAW | CS_HREDRAW | CS_OWNDC.
 constexpr UINT kWindowClassStyle = CS_VREDRAW | CS_HREDRAW | CS_OWNDC;
 // 원본이 CreateWindowExA에 넘기는 처음 창 크기(0x1c4 × 0x1d7). 곧 화면 크기에 맞춰 바뀐다.
@@ -280,7 +288,7 @@ Client::Client(ClientOptions options)
     }
     if (g_client) throw std::logic_error("Only one client may exist");
     // 원본00558dd0의 Set 직후 동기 시점에 현재 복원된 설정 전역을 갱신한다.
-    configuration_.onChanged = [this] { configuration_.ReadInt("cs",gameplayGlobals_->GameAux()->SquidTransmission().compress);if (languageOptionsReady_) InterpretLanguageOptions();configuration_.ReadInt("highPriorityValue",highPriority_);InterpretCursorOptions();configuration_.ReadInt("inputLineOff",chatWindowGlobals_->inputLineOff);InterpretFortFileOptions();configuration_.ReadInt("tracelevel",trace_->log.level);InterpretMonitorOptions();InterpretScriptMenuOptions();kencloudGlobals_->ReadOptions(configuration_);rendererFrame_->ReadOptions();InterpretMainMenuOptions();InterpretNetworkOptions();InterpretOwnerColorOptions();InterpretFsrOptions(); }; //같은 설정 변경에서 기존 옵션과 게임 포트·해상도별 FSR의 현재값을 동기 반영한다.
+    configuration_.onChanged = [this] { configuration_.ReadInt("cs",gameplayGlobals_->GameAux()->SquidTransmission().compress);if (languageOptionsReady_) InterpretLanguageOptions();configuration_.ReadInt("highPriorityValue",highPriority_);InterpretCursorOptions();configuration_.ReadInt("inputLineOff",chatWindowGlobals_->inputLineOff);InterpretFortFileOptions();configuration_.ReadInt("tracelevel",trace_->log.level);InterpretMonitorOptions();InterpretScriptMenuOptions();kencloudGlobals_->ReadOptions(configuration_);rendererFrame_->ReadOptions();InterpretMainMenuOptions();InterpretNetworkOptions();InterpretOwnerColorOptions();InterpretFsrOptions();ApplyPresentationOptions(); }; //같은 설정 변경에서 기존 옵션과 게임 포트·해상도별 FSR의 현재값을 동기 반영한다.
     g_client = this;
 }
 // 월드/소리 프로세스→음악·음향→화면→GDI/창 순서로 참조 대상보다 사용자를 먼저 정리한다.
@@ -574,6 +582,7 @@ int Client::Run() {
         const int current = GetThreadPriority(GetCurrentThread());
         const auto priority=PlanNativeThreadPriority(wanted,current);
         if (priority.change) SetNativeThreadPriority(priority.priority); //원문처럼 GetCurrentThread를 다시 조회하고 OS BOOL 반환은 검사하지 않는다.
+        screen_->BeginFrameOutput(); // 향상은 이번 원본 프레임의 팔레트/부분 출력을 완성 화면까지 모은다.
         // 1. 시각 고정(FUN_00460e90). 검사 전용 고정 시각 모드에서는 먼저 가상 시계를 한 프레임 전진한다(기본 OS 시계에서는 아무것도 하지 않는다, 2026-11-09 추가).
         AdvanceFixedClientTime();
         *time_ = clock_->Capture(ClientMilliseconds());
@@ -643,7 +652,7 @@ int Client::Run() {
 // 소리·음악 묶음이다. noAudio이거나 초기화 전이면 널이다.
 ClientAudio* Client::Audio() { return audio_.get(); }
 // 원문00435dc0의 같은 갱신 깊이를32비트로 가감하며 게임 시계와 합치지 않는다.
-void Client::PauseMovieUpdates(bool paused) { movieUpdatePauseDepth_=std::bit_cast<std::int32_t>(std::bit_cast<std::uint32_t>(movieUpdatePauseDepth_)+(paused ? 1U : 0xffffffffU)); }
+void Client::PauseMovieUpdates(bool paused) { movieUpdatePauseDepth_=std::bit_cast<std::int32_t>(std::bit_cast<std::uint32_t>(movieUpdatePauseDepth_)+(paused ? 1U : 0xffffffffU));if (screen_) screen_->ResetFrameOutput(); } // 영상 진입/이탈은 이전 장면과 보간하지 않는다.
 // 실제 현재 갱신 깊이를 관측하며 상태를 합성하지 않는다.
 std::int32_t Client::MovieUpdatePauseDepth() const { return movieUpdatePauseDepth_; }
 // 원문의 종료 음질3 재초기화도 같은 장기 음향/창/예약 음량으로 수행한다.
@@ -892,7 +901,8 @@ void Client::InterpretOptions() {
     configuration_.ReadInt("sleepPerLoop", sleepPerLoop_);
     kencloudGlobals_->ReadOptions(configuration_); // 원문435220의 cloudiness/speed/fury/spacer/recenter/algorithm/kenCloud 위치다.
     maxFps_ = kDefaultMaxFps;
-    configuration_.ReadInt("maxFPS", maxFps_);
+    configuration_.Configuration().RemoveKey("maxFPS"); // 옛 저장값/일반 --set 숫자가 원본 기준 갱신을 바꾸지 않게 폐기한다.
+    frameQuality_=ReadFrameQuality(configuration_); // 누락·무효는 기본이며 향상은 표시 경로만 바꾼다.
     frameInterval_ = FrameIntervalSeconds(maxFps_);
     InterpretScriptMenuOptions(); // 현재 복원된 설정 순회에서 프레임 옵션 뒤의 원문 치트 관문을 연결한다.
     InterpretNetworkOptions(); //최초/State 재해석도 같은 현재 게임 포트 ReadInt를 수행한다. 전체435220의 미복원 순서를 완료로 주장하지 않는다.
@@ -948,22 +958,26 @@ void Client::PaintLoadingLogical(NativeHandle dcHandle) {
 // 원본 00436450. 메뉴/검사 장면이 준비된 뒤 Renderer의 변경 영역만 그려 내보낸다.
 void Client::InitializeNativeRendererView() { gameplayGlobals_->Camera().InitializeNativeRenderer(screenWidth_,screenHeight_,gameplayGlobals_->WorldCells(),kencloudGlobals_->WorldRedraw(),gameplayGlobals_->MapRevision()); }
 
-// 현재 장치 화면과 논리 Native Renderer의 수명을 혼동하지 않는다.
-void Client::Frame() {
-    // [원본] 창이 비활성이고 전체화면이면 그리지 않는다(FUN_004977e0) — 전체화면을 옮기면 더한다.
-    if (!clock_->IsPaused()) {
-        // 대기: 직전 그리기 뒤로 1 / maxFPS 초가 지날 때까지 벽시계를 다시 읽는다.
-        // 검사 전용 고정 시각 모드는 프레임 사이에 가상 시계가 흐르지 않으므로 대기하지 않는다(2026-11-09 추가). 기본 OS 시계는 기존과 같다.
-        // 후순위 F2: 남은 시간이 3ms를 넘는 동안은 Sleep(1)로 CPU를 양보하고, 마지막 3ms만 기존처럼 벽시계를 다시 읽어 정밀하게 맞춘다(60/120프레임에서 한 코어 점유를 줄임).
-        static const FrameTimerResolution timerResolution; // 첫 프레임에서 1ms 타이머 해상도를 요청하고 프로세스 종료 때 되돌린다.
-        while (!FixedClientTimeEnabled()) {
-            const double remaining=frameInterval_-(clock_->WallSeconds(ClientMilliseconds())-lastDraw_);
-            if (!(remaining>0.0)) break;
-            if (remaining>0.003) Sleep(1);
-        }
+// 원본 한 프레임의 표시 기한을 기준으로 대기한다. 고정 시각 검사/게임 정지의 기존 무대기를 보존한다.
+void Client::WaitPresentation(double interval) {
+    if (FixedClientTimeEnabled() || (clock_->IsPaused() && frameQuality_!=1)) return; // 향상은 정지/영상 중에도 중간·현재 표본 사이의 표시 기한을 유지한다.
+    static const FrameTimerResolution timerResolution; // 최초 대기부터1ms 타이머를 요청하고 종료 때 되돌린다.
+    while (true) { // 시각을 새로 포착하거나 논리를 실행하지 않고 표시 기한만 기다린다.
+        const double remaining=interval-(clock_->WallSeconds(ClientMilliseconds())-lastDraw_);
+        if (!(remaining>0.0)) break;
+        if (remaining>0.003) Sleep(1);
     }
-    lastDraw_ = clock_->WallSeconds(ClientMilliseconds());
-    PresentScene(true);
+}
+// 원본 갱신/그리기는 한 번만 하고 향상에서는 그 완성 화면의 중간/현재 색 표본만 두 번 표시한다.
+void Client::Frame() {
+    if (frameQuality_==1) {
+        screen_->BeginFrameOutput();PresentScene(true);const bool prepared=sceneVisible_ && screen_->PrepareFrameOutput(); // 논리 장면·dirty 소비는 한 번뿐이며 독립 시작 그림을 덮지 않는다.
+        WaitPresentation(frameInterval_*0.5);if (prepared) screen_->PresentFrameOutput(true);
+        WaitPresentation(frameInterval_);lastDraw_=clock_->WallSeconds(ClientMilliseconds());if (prepared) screen_->PresentFrameOutput(false);
+        if (afterPresentation && sceneVisible_) afterPresentation(*this); // 검사도 실제 현재 출력이 끝난 뒤에만 관측한다.
+    } else {
+        WaitPresentation(frameInterval_);lastDraw_=clock_->WallSeconds(ClientMilliseconds());PresentScene(true); // 기본은 원본의 대기→그리기/출력 순서다.
+    }
     if (menu_) menu_->ApplyCameraFrame(); //499fe0 말미의 목표 제한/497960 적용은 화면 출력 뒤·마지막 snapshot 복사 앞이다.
     gameplayGlobals_->Camera().CopyRendererSnapshot(); //00436532: 프레임 말미 현재 논리 Renderer의16DWORD를 복사한다.
     ++frames_;
@@ -986,11 +1000,16 @@ void Client::PresentScene() {
 // 같은994b0/470ca0 뒤·499fe0 출력 앞에 일반 프레임 수집을 삽입한다.
 void Client::PresentScene(bool captureFrame) {
     if (sceneVisible_) {
+        if (frameQuality_==1) screen_->BeginFrameOutput(); // 로딩 즉시 표시도 원본 그리기 도중의 부분 출력은 합친다.
         if ((screen_->Flags() & ScreenMode::kSoftwareMouse) != 0) {
             const auto position = Poll(0); const auto hotspot = cursor_->Hotspot();
             renderer_->SetSoftwareCursor(active_ && screen_->CursorVisible() && (position.code & InputCode::kOutside) == 0 ? cursor_->SoftwareImage() : nullptr,
                 {position.x - hotspot.x, position.y - hotspot.y});
         } else renderer_->SetSoftwareCursor(nullptr,{}); // 호환 모드 복귀 때 이전 소프트웨어 커서 캐시를 지운다.
+        if (frameQuality_==1 && cursor_ && (screen_->Flags()&ScreenMode::kSoftwareMouse)==0) {
+            POINT point{};GetCursorPos(&point);ScreenToClient(static_cast<HWND>(window_),&point);const auto position=screen_->ToLogicalPoint({point.x,point.y});const auto hotspot=cursor_->Hotspot(); // 입력 큐를 소비하지 않고 현재 OS 표시 위치만 읽는다.
+            screen_->SetFrameOutputCursor(active_ && screen_->CursorVisible() ? cursor_->SoftwareImage() : nullptr,{position.x-hotspot.x,position.y-hotspot.y});
+        } else screen_->SetFrameOutputCursor(nullptr,{}); // 원본 소프트웨어 커서는 이미 논리 화면에 있으므로 중복 합성하지 않는다.
         const bool nativeFrame=rendererFrame_->Prepare();
         if (!nativeFrame && kencloudGlobals_->WorldRedraw()) renderer_->InvalidateAll(); //독립 표시/10.72는 기존 전체 갱신 경계를 유지한다.
         const auto drawing=nativeFrame ? std::optional<RendererWorldDrawing>{rendererFrame_->Drawing()} : std::nullopt;
@@ -1009,7 +1028,10 @@ void Client::PresentScene(bool captureFrame) {
             if (changed) screen_->Update({0,0,screenWidth_,screenHeight_}); // Windows10/11의 비정수 확대는 clip별 GDI 샘플 위상 차이를 피하도록 프레임당 전체 DIB를 한 번 출력한다.
         } else renderer_->Present([this](ScreenRect rect) { screen_->Update(rect); });
         kencloudGlobals_->WorldRedraw()=0; //499fe0은 출력/dirty clear 뒤 같은 전역을0으로 쓰며 뒤 카메라 zoom이 다시1을 쓸 수 있다.
-        if (afterPresentation) afterPresentation(*this); // 검사만 실제 표시한 버퍼를 읽는다. 원문의 Present→카메라 적용/다음 버퍼 준비 순서는 바꾸지 않는다.
+        if (frameQuality_==1 && !captureFrame) { // 로딩/파일 적재의 명시 즉시 출력도 다음 루프를 기다리지 않고 끝낸다.
+            if (screen_->PrepareFrameOutput()) { screen_->PresentFrameOutput(true);screen_->PresentFrameOutput(false); }screen_->BeginFrameOutput();
+        }
+        if (afterPresentation && (frameQuality_!=1 || !captureFrame)) afterPresentation(*this); // 향상 일반 프레임의 관측은 실제 출력 뒤 Frame에서 실행한다.
     }
 }
 void Client::SaveScreenshot() {
@@ -1123,7 +1145,7 @@ void Client::RebuildColorSortMaps() { static_cast<void>(colorSortInput_->Rebuild
 //현재명명색과같은초기ColorSort입력은별개로소비자에전달한다.
 void Client::RefreshPaletteConsumers() {
     if (audio_) audio_->SetSceneTints(screen_->Colors().weather);
-    if (cursor_ && (screen_->Flags()&ScreenMode::kSoftwareMouse)!=0) cursor_->BuildSoftware(screen_->Palette());
+    if (cursor_ && ((screen_->Flags()&ScreenMode::kSoftwareMouse)!=0 || frameQuality_==1)) cursor_->BuildSoftware(screen_->Palette());
     if (menu_) menu_->PaletteChanged();else if (renderer_) renderer_->InvalidateAll();
 }
 // 00470d40처럼 현재 Player의 기술 부모가 있을 때만 실제 TYPE55/flags0x10으로 부착한다.
@@ -1211,12 +1233,16 @@ void Client::InterpretFsrOptions() {
 }
 // 안티앨리어싱 설정과 실제 표시 해상도로 후처리를 적용한다. 선택한 다음 실행의 해상도가 현재 화면에 FSR을 미리 적용하지 않게 한다.
 void Client::ApplyPresentationOptions() {
-    { // 후순위 F1: 옵션에서 바꾼 maxFPS를 즉시 프레임 상한에 반영한다(없거나 범위 밖이면 현재 값을 유지한다).
-        std::int32_t rate=maxFps_;
-        if (configuration_.ReadInt("maxFPS",rate) && rate>=1 && rate<=1000) { maxFps_=rate;frameInterval_=FrameIntervalSeconds(maxFps_); }
-    }
+    maxFps_=kDefaultMaxFps;frameInterval_=FrameIntervalSeconds(maxFps_); // 두 품질 모두 원본 논리 주기를 보존한다.
+    configuration_.Configuration().RemoveKey("maxFPS"); // 일반 설정 명령으로 폐기한 상한이 다시 저장되지 않게 한다.
+    frameQuality_=ReadFrameQuality(configuration_);
     InterpretFsrOptions(); // 화면 생성 전에도 옛 수동 FSR 설정을 선택 해상도와 동기화한다.
     if (!screen_) return;
+    screen_->SetFrameQuality(frameQuality_==1); // 추가 표시는 원본 논리 DIB를 읽는 별도 이력에만 연결한다.
+    if (cursor_) {
+        if (frameQuality_==1) { if (!cursor_->SoftwareImage()) cursor_->BuildSoftware(screen_->Palette());SetCursor(nullptr); } // 향상 커서는 최종 색 복사본 위에만 그린다.
+        else cursor_->Apply(); // 기본 복귀는 원본 하드웨어 커서로 돌아간다.
+    }
     const bool antiAliasing = configuration_.GetInt("antiAliasing") != 0;
     const bool fsr = IsFsrScreenResolution(presentWidth_, presentHeight_); // 현재 표시 폭이1280 이하이면 저장된 과거 토글과 무관하게 FSR을 끈다.
     if (!antiAliasing && !fsr) { screen_->SetPostProcess(false, false); return; }
@@ -1260,6 +1286,7 @@ void Client::AcceptScreenMode() { if (screen_ && (screen_->Flags()&ScreenMode::k
 std::string Client::ScreenDiagnostics() const {
     std::ostringstream out;if (!screen_) return {};RECT window{},client{},clip{};GetWindowRect(static_cast<HWND>(window_),&window);GetClientRect(static_cast<HWND>(window_),&client);GetClipCursor(&clip);const auto output=screen_->PresentationRect();
     out<<"screen_mode\t"<<screen_->Flags()<<'\t'<<screenWidth_<<'\t'<<screenHeight_<<'\t'<<screen_->Pitch()<<'\t'<<active_<<'\n';
+    const auto counts=screen_->FrameOutputCounts();out<<"frame_output\t"<<frameQuality_<<'\t'<<maxFps_<<'\t'<<counts[0]<<'\t'<<counts[1]<<'\t'<<counts[2]<<'\n'; // 논리 프레임과 실제 표시 요청 수를 구별한다.
     out<<"screen_transition\t"<<localStateGlobals_->MetaRefresh()<<'\n'; //읽기 전용 진단이며 실제 공통 부모의 갱신 DWORD만 관측하고 설정 재해석을 실행하지 않는다.
     out<<"screen_window\t"<<window.left<<'\t'<<window.top<<'\t'<<window.right<<'\t'<<window.bottom<<'\t'<<client.right<<'\t'<<client.bottom<<'\t'<<GetWindowLongPtrA(static_cast<HWND>(window_),GWL_STYLE)<<'\n';
     out<<"screen_output\t"<<output.left<<'\t'<<output.top<<'\t'<<output.right<<'\t'<<output.bottom<<'\n';
@@ -1436,7 +1463,7 @@ std::intptr_t Client::HandleMessage(NativeHandle windowHandle, unsigned message,
         break;
     case WM_SETCURSOR:
         if (cursor_ && LOWORD(lParam) == HTCLIENT) {
-            if (screen_ && (screen_->Flags() & ScreenMode::kSoftwareMouse) != 0) SetCursor(nullptr);
+            if (screen_ && ((screen_->Flags() & ScreenMode::kSoftwareMouse) != 0 || frameQuality_==1)) SetCursor(nullptr);
             else cursor_->Apply();
             return TRUE;
         }

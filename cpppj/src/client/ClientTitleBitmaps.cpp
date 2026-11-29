@@ -31,12 +31,12 @@ void ClientTitleBitmaps::Copy(const TitleBitmapCopy& copy,bool front) { auto& sc
         copy.source.left==0 && copy.source.top==0 && copy.source.right==screen.Width() && copy.source.bottom==screen.Height() &&
         frameBytes>image.indices.size()) {
         // 원본은 작은 그림 밖 힙을 읽지만 현대 Windows 콜백에서는 예외로 종료된다. 같은 DIB의 완성된 화면을 다시 출력해 이미 그린 타이틀과 여백을 보존한다.
-        screen.Update({0,0,screen.Width(),screen.Height()});return;
+        if (client_.frameQuality_==1) screen.PresentPaletteClear();else screen.Update({0,0,screen.Width(),screen.Height()});return;
     }
     if (front) screen.Lock();
     try { screen.BlitBuffer(copy.x,copy.y,image.indices,copy.stride,copy.source); }
     catch (...) { if (front) screen.Unlock();throw; } //현대DIB잠금만반납하며원문전역/이미지/치수는rollback하지않는다.
-    if (front) { screen.Unlock();screen.Update({0,0,screen.Width(),screen.Height()}); } //원문windowedDIB→창복사를현행호환표면으로수행한다.독점DirectDrawfront표면을새로합성하지않는다.
+    if (front) { screen.Unlock();if (client_.frameQuality_==1) screen.PresentPaletteClear();else screen.Update({0,0,screen.Width(),screen.Height()}); } //원문windowedDIB→창복사를현행호환표면으로수행한다.독점DirectDrawfront표면을새로합성하지않는다.
 }
 TitleBitmapHooks ClientTitleBitmaps::Devices() { TitleBitmapHooks h;auto& screen=*client_.screen_;
     h.pump=[this] { if (!client_.PumpMessages()) throw TitleBitmapQuit(); };h.input=[this] { return client_.input_.Pop(true).code; }; //실제WM_QUIT은게임오류대화창대신Run정상반환이며입력큐의release처리는별도다.

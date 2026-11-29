@@ -1,17 +1,20 @@
-// 후순위 F1: 옵션 메뉴의 Frame Rate(프레임 상한) 선택지와 Tell 대상 해석이다.
-// 원본의 프레임 상한은 설정 maxFPS(기본 75)이며 여기서는 60/75/120 세 가지를 옵션 메뉴로 고르게 한다.
+// 출력 프레임의 기본/향상 선택과 저장값·Tell 대상 해석이다. 원본 논리 갱신 주기는 두 모드에서 같다.
 #pragma once
 #include <array>
 #include <optional>
 #include <string_view>
 
 namespace netstorm::client { // 게임 규칙·UI 없이 값 해석만 둔다.
-// 옵션 메뉴가 제공하는 프레임 상한 선택지다(원본 기본 75 포함).
-inline constexpr std::array<int, 3> kFrameRateChoices{60, 75, 120};
+// 기본0·향상1의 저장 번호다. 향상은 출력 보간만 추가하고 원본 갱신을 배속하지 않는다.
+inline constexpr std::array<int, 2> kFrameQualityChoices{0, 1};
+// 세 프로젝트가 공유하는 출력 품질 설정 키다.
+inline constexpr std::string_view kFrameQualityConfigKey="frameQuality";
 // 원본의 기본 프레임 상한이다(`DAT_005318d8 = 0x4b`).
 inline constexpr int kOriginalFrameRate = 75;
-// 설정 파일의 maxFPS 값을 선택 비교용 값으로 바꾼다. 값이 없거나(0) 범위 밖이면 원본 기본 75다.
-int NormalizeFrameRate(int configured);
-// "Patch1101.SetFrameRate(숫자)" 대상을 해석한다. 선택지 밖의 숫자나 다른 대상은 빈 값이다(대소문자 무시).
-std::optional<int> ParseFrameRateTarget(std::string_view target);
+// 향상1만 인정하며 누락·잘못된 값·옛 FPS 숫자는 기본0으로 복구한다.
+int NormalizeFrameQuality(int configured);
+// "Patch1101.SetFrameQuality(0|1)"만 해석한다. 접두/숫자/닫는 괄호가 다르면 빈 값이다.
+std::optional<int> ParseFrameQualityTarget(std::string_view target);
+// 폐기한 숫자 FPS Tell은 소비하여 옛 메뉴나 직접 명령이 파일 열기로 우회하지 않게 한다.
+bool IsLegacyFrameRateTarget(std::string_view target);
 }

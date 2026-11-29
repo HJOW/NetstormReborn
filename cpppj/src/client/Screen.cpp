@@ -7,12 +7,16 @@
 // Windows10/11 호환성: 원본 DirectDraw 전체화면/flip 대신 같은 DIB의 비율 유지 borderless 출력을 사용한다.
 #include "client/Screen.h"
 #include "client/ScreenPresentation.h"
+#include "client/FrameInterpolation.h" // 원본 DIB와 분리한 표시 전용 중간 그림을 소유한다.
+#include "client/ClientTimeSource.h" // 검사 고정 시각에는 실제 대기를 합성하지 않는다.
+#include "client/VFXDraw.h" // 최종 표시용 커서의 색 번호/투명도만 빌린다.
 #include "client/GpuPresenter.h" // 7차: 선택적 GPU 후처리 출력기다.
 #include "client/ScreenPaletteApply.h"
 #include "client/PaletteFileRead.h" // 같은 saved_에 현재 파일을 직접 읽고 기존 후단 끝에 닫는다.
 #include <algorithm>
 #include <bit>
 #include <cstdio>
+#include <chrono>
 #include <cstring>
 #include <stdexcept>
 #include <utility>
@@ -24,6 +28,15 @@
 #include <dwmapi.h>
 
 namespace netstorm::client {
+// Screen의 수명 안에서만 유효한 출력 이력이다. 논리 게임 객체/시계는 보유하지 않는다.
+struct Screen::FrameOutputState {
+    bool enhanced{},deferred{},prepared{}; // 향상 선택·부분 출력 묶음·완성 화면 준비 상태다.
+    FrameInterpolation frames; // 원본 두 시각과 그 사이의 표시 전용 BGRA다.
+    const IndexedImage* cursor{}; // 현재 Cursor 소유자의 표시용 그림이다. 다음 Prepare 전에 다시 지정한다.
+    ScreenPoint cursorPosition{}; // 커서 핫스폿을 뺀 논리 화면 위치다.
+    std::array<std::uint64_t,3> counts{}; // 원본 준비·중간 표시·현재 표시의 호출 횟수다.
+    std::chrono::steady_clock::time_point immediateSource{}; // 루프 밖 타이틀/팔레트 출력의 직전 실제 시각이다.
+};
 namespace {
 // 원본 표면의 복사 방식 기본값(+0x7c = 0xcc0020, SRCCOPY).
 constexpr DWORD kCopyRasterOperation = SRCCOPY;
@@ -167,6 +180,7 @@ Screen::Screen(NativeHandle window, NativeHandle windowDc, int width, int height
     : paletteLoaded_(paletteLoaded?*paletteLoaded:localPaletteLoaded_),window_(window), windowDc_(windowDc), width_(width), height_(height) {}
 // 표면을 먼저 없애고 GDI 객체를 푼다.
 Screen::~Screen() {
+    frameOutput_.reset(); // 향상 커서의 OS 숨김을 종료 복원 뒤에 남기지 않는다.
     flags_&=~ScreenMode::kFullScreen;RestoreWindowed(); // 원본과 다른 borderless 자원/커서 제한을 장치 반납 전에 복원한다.
     flags_&=~ScreenMode::kSoftwareMouse;cursorHidden_=1;ShowCursor(true); // 호환 전체화면 종료 때 하드웨어 커서 표시도 반납한다.
     dibSurface_.reset();
@@ -202,6 +216,7 @@ void Screen::InitDibSection() {
 }
 // 원본 004a4fe0의 창 모드 경로.
 bool Screen::SetMode(std::uint32_t flags, int windowWidth, int windowHeight, int initWindowPos) {
+    ResetFrameOutput(); // 이전 모드 화면과 새 장면을 보간하지 않는다.
     flags=ModernScreenMode(flags); // 원본과 다른 Windows10/11의 실제 DIB/비flip 모드로 정규화한다.
     lockDepth_ = 0;
     if (flags == flags_) return true;
@@ -456,6 +471,17 @@ void Screen::Update(ScreenRect rect) {
     rect = ClipScreenRect(rect, screen);
     clip_ = screen;
     if (rect.right<=rect.left || rect.bottom<=rect.top) return;
+    if (frameOutput_ && frameOutput_->enhanced) {
+        if (frameOutput_->deferred) return; // 부분 출력/팔레트 갱신은 원본 한 프레임 끝에서 합친다.
+        if (PrepareFrameOutput()) {
+            const auto now=std::chrono::steady_clock::now(); // 원본 시계/게임 시각과 구별한 표시 대기용 시각이다.
+            const auto interval=frameOutput_->immediateSource.time_since_epoch().count() ? std::chrono::duration<double>(now-frameOutput_->immediateSource).count():0.0;
+            frameOutput_->immediateSource=now;PresentFrameOutput(true);
+            const auto deadline=std::chrono::steady_clock::now()+std::chrono::duration<double>(std::clamp(interval*0.5,0.0,0.05)); // 장면 적재의 긴 공백은50ms까지만 기다린다.
+            while (!FixedClientTimeEnabled() && std::chrono::steady_clock::now()<deadline) Sleep(1); // 독립 출력도 두 표시를 한 번에 덮지 않되 논리/입력을 재실행하지 않는다.
+            PresentFrameOutput(false);return;
+        } // 로딩/독립 즉시 출력도 같은 보간 경계를 사용한다.
+    }
     if (gpu_ && dibSurface_ && PresentThroughGpu()) return; // 7차: 후처리가 켜져 있으면 변경 영역과 무관하게 완성 프레임 전체를 GPU로 표시한다. 실패하면 아래 GDI 경로로 계속한다.
     if (flags_&ScreenMode::kFullScreen) {
         const HWND window=static_cast<HWND>(window_);
@@ -475,6 +501,66 @@ void Screen::Update(ScreenRect rect) {
         SetDIBitsToDevice(dc,output.left,output.top,outputWidth,outputHeight,0,0,0,outputHeight,pixels.data(),reinterpret_cast<const BITMAPINFO*>(&bitmap),DIB_RGB_COLORS);return;
     }
     if (primarySurface_ && drawSurface_) primarySurface_->BlitFrom(rect.left, rect.top, *drawSurface_, rect.left, rect.top, rect.right, rect.bottom);
+}
+// 모드를 바꿀 때만 이력과 표시 통계를 초기화한다. 원본 커서 숨김 깊이는 건드리지 않는다.
+void Screen::SetFrameQuality(bool enhanced) {
+    if (!frameOutput_ && !enhanced) return;
+    if (!frameOutput_) frameOutput_=std::make_unique<FrameOutputState>();
+    if (frameOutput_->enhanced==enhanced) return;
+    frameOutput_->enhanced=enhanced;frameOutput_->counts.fill(0);ResetFrameOutput();frameOutput_->deferred=false;ApplyHardwareCursorVisibility();
+}
+// 다음 원본 프레임의 실제 그리기/팔레트 변경을 표시 전에 모은다.
+void Screen::BeginFrameOutput() { if (frameOutput_ && frameOutput_->enhanced) frameOutput_->deferred=true; }
+// 현재 DIB·현재 팔레트를 복사하고 표시 커서만 별도 합성한다. 어떤 원본 픽셀도 쓰지 않는다.
+bool Screen::PrepareFrameOutput() {
+    if (!frameOutput_ || !frameOutput_->enhanced || !dibSurface_) return false;
+    auto& output=*frameOutput_;std::array<std::uint32_t,256> palette{};std::memcpy(palette.data(),current_.data(),sizeof palette); // 해당 시각의 실제 BGRX다.
+    FrameOverlay overlay; // 하드웨어 커서를 향상 표시할 때만 원본 버퍼 밖에 추가한다.
+    if (output.cursor) overlay={output.cursor->indices,output.cursor->opacity,static_cast<int>(output.cursor->width),static_cast<int>(output.cursor->height),output.cursorPosition.x,output.cursorPosition.y};
+    output.frames.Push({dibSurface_->Pixels(),static_cast<std::size_t>(dibSurface_->Pitch())*height_},dibSurface_->Pitch(),width_,height_,palette,overlay);
+    output.deferred=false;output.prepared=true;++output.counts[0];return true;
+}
+// 중간/현재 표본의 표시만 수행하며 원본 그리기·dirty 소비·입력 처리는 실행하지 않는다.
+void Screen::PresentFrameOutput(bool midpoint) {
+    if (!frameOutput_ || !frameOutput_->enhanced || !frameOutput_->prepared) return;
+    PresentColorFrame(midpoint ? frameOutput_->frames.Midpoint() : frameOutput_->frames.Current());++frameOutput_->counts[midpoint ? 1 : 2];
+    if (!midpoint) frameOutput_->prepared=false;
+}
+// 장면 재생성은 누적 표시 횟수와 원본 프레임 진행을 초기화하지 않는다.
+void Screen::ResetFrameOutput() { if (frameOutput_) { frameOutput_->frames.Reset();frameOutput_->prepared=false;frameOutput_->cursor=nullptr;frameOutput_->immediateSource={}; } }
+// 그림과 위치는 다음 완성 화면을 복사할 때만 읽는다.
+void Screen::SetFrameOutputCursor(const IndexedImage* image,ScreenPoint position) { if (frameOutput_) { frameOutput_->cursor=image;frameOutput_->cursorPosition=position; } }
+// 관측용 사본이며 모니터가 실제 스캔한 횟수와 같다고 주장하지 않는다.
+std::array<std::uint64_t,3> Screen::FrameOutputCounts() const { return frameOutput_ ? frameOutput_->counts : std::array<std::uint64_t,3>{}; }
+// BGRA를 같은 AA/FSR 또는 픽셀 중심 최근접 GDI 경로로 출력한다. 레터박스·입력 역변환은 기존 사각형을 공유한다.
+void Screen::PresentColorFrame(std::span<const std::uint32_t> pixels) {
+    if (pixels.size()!=static_cast<std::size_t>(width_)*height_) throw std::invalid_argument("보간 출력 화면의 실제 색 크기 오류");
+    const HWND window=static_cast<HWND>(window_);if (!IsWindowVisible(window) || IsIconic(window) || ((flags_&ScreenMode::kFullScreen) && !active_)) return;
+    auto output=PresentationRect(); // 기존 논리→표시 비율과 같은 레터박스다.
+    if (gpu_) {
+        GpuPresentOptions options;options.fsr=gpuFsr_;options.antiAliasing=gpuAntiAliasing_;
+        if (gpu_->PresentBgra(pixels.data(),width_,height_,{output.left,output.top,output.right,output.bottom},options)) return;
+        std::fprintf(stderr,"보간 GPU 표시 실패로 GDI 출력으로 되돌린다: %s\n",gpu_->LastError().c_str());gpu_.reset();gpuFsr_=gpuAntiAliasing_=false;
+        output=PresentationRect(); // GPU가 사라진 뒤의 입력 역변환과 같은 GDI 사각형을 다시 사용한다.
+    }
+    const int width=output.right-output.left,height=output.bottom-output.top;if (width<=0 || height<=0) return;
+    const HDC dc=static_cast<HDC>(windowDc_);RECT client{};GetClientRect(window,&client);
+    const RECT bars[]={{0,0,client.right,output.top},{0,output.bottom,client.right,client.bottom},{0,output.top,output.left,output.bottom},{output.right,output.top,client.right,output.bottom}};
+    for (const auto& bar:bars) if (bar.right>bar.left && bar.bottom>bar.top) ::FillRect(dc,&bar,static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH))); // 논리 화면 밖의 띠만 지운다.
+    std::vector<std::uint32_t> scaled;const std::uint32_t* source=pixels.data(); //1:1에서는 추가 화면 복사를 만들지 않는다.
+    if (width!=width_ || height!=height_) {
+        scaled.resize(static_cast<std::size_t>(width)*height);
+        for (int y=0;y<height;++y) { // 기존8비트 확대와 같은 픽셀 중심의 최근접 행이다.
+            const auto sy=std::min(height_-1,static_cast<int>((static_cast<std::int64_t>(y)*2+1)*height_/(static_cast<std::int64_t>(height)*2)));
+            for (int x=0;x<width;++x) { // 각 열도 같은 위상으로 표본화하여 부분 출력 이음새를 만들지 않는다.
+                const auto sx=std::min(width_-1,static_cast<int>((static_cast<std::int64_t>(x)*2+1)*width_/(static_cast<std::int64_t>(width)*2)));
+                scaled[static_cast<std::size_t>(y)*width+x]=pixels[static_cast<std::size_t>(sy)*width_+sx];
+            }
+        }
+        source=scaled.data();
+    }
+    BITMAPINFO bitmap{};bitmap.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bitmap.bmiHeader.biWidth=width;bitmap.bmiHeader.biHeight=-height;bitmap.bmiHeader.biPlanes=1;bitmap.bmiHeader.biBitCount=32;bitmap.bmiHeader.biCompression=BI_RGB;
+    SetDIBitsToDevice(dc,output.left,output.top,width,height,0,0,0,height,source,&bitmap,DIB_RGB_COLORS);
 }
 // 7차: 현재 완성 논리 프레임(8비트 팔레트 DIB)과 현재 팔레트를 GPU 후처리 출력기에 넘겨 클라이언트 영역에 비율대로 표시한다.
 // 창이 숨김/최소화 상태면 그릴 곳이 없으므로 성공으로 본다. 출력기가 실패하면 이유를 진단 출력으로 남기고 출력기를 꺼서 GDI 경로로 복귀한다.
@@ -515,7 +601,11 @@ const std::string& Screen::PostProcessAdapter() const { static const std::string
 // 원본 004a40d0: 숨김 횟수에 맞춰 Windows의 커서 표시 횟수를 0(보임) 또는 -1(숨김)로 맞춘다.
 void Screen::ShowCursor(bool show) {
     cursorHidden_ += show ? -1 : 1;
-    if ((flags_ & ScreenMode::kSoftwareMouse) == 0 && cursorHidden_ < 1) {
+    ApplyHardwareCursorVisibility();
+}
+// 향상은 표시 복사본에 커서를 합성하므로 하드웨어 그림만 숨기고 논리 숨김 깊이는 보존한다.
+void Screen::ApplyHardwareCursorVisibility() {
+    if ((flags_ & ScreenMode::kSoftwareMouse) == 0 && !(frameOutput_ && frameOutput_->enhanced) && cursorHidden_ < 1) {
         // 보임: 표시 횟수를 1 이상으로 올렸다가 0까지 내린다.
         while (::ShowCursor(TRUE) < 1) {}
         // 정확히 0으로 맞춘다.

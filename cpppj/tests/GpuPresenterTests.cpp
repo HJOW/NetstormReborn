@@ -81,6 +81,29 @@ TEST_CASE(GpuPresenter_FsrAndAntiAliasingPathsRunAndPreserveFlatColors) {
 }
 
 // 클라이언트 크기가 바뀌면 스왑 체인이 새 크기로 다시 만들어지고 이후 읽기 크기도 따라간다.
+// 표시 보간의 팔레트 밖 RGB가 AA/FSR 네 조합과 인덱스 입력 왕복에서도 채널/레터박스를 유지한다.
+TEST_CASE(GpuPresenter_InterpolatedBgraUsesSamePostProcessing) {
+    if (!GpuPresenter::Probe()) return;
+    HWND window=MakeWindow(320,240);std::string error;auto presenter=GpuPresenter::Create(window,error); // 실제 D3D11 출력기와 읽기 대상이다.
+    CHECK(presenter!=nullptr);if (!presenter) { DestroyWindow(window);return; }
+    const std::vector<std::uint32_t> frame(32*18,0xff7f1f3fU);const GpuOutputRect output{0,30,320,210}; // 팔레트에 없는 중간 색과16:9 레터박스다.
+    std::vector<std::uint8_t> bgra;int width{},height{}; // 실제 스왑 체인에서 읽을 결과다.
+    for (const bool fsr:{false,true}) { // 원래 논리 크기와 FSR 출력 경로를 모두 확인한다.
+        for (const bool aa:{false,true}) { // 안티앨리어싱은 보간과 독립적으로 켜고 끈다.
+            GpuPresentOptions options;options.fsr=fsr;options.antiAliasing=aa;
+            CHECK(presenter->PresentBgra(frame.data(),32,18,output,options));CHECK(presenter->ReadBack(bgra,width,height));
+            const auto color=At(bgra,width,160,120);CHECK(std::abs(color[0]-127)<=2 && std::abs(color[1]-31)<=2 && std::abs(color[2]-63)<=2);
+            CHECK(At(bgra,width,160,5)==(std::array<int,3>{0,0,0}));
+        }
+    }
+    const std::vector<std::uint8_t> indexed(16*9,1);const auto palette=Palette(); // 원본8비트 입력으로 크기와 해석 모드를 왕복한다.
+    CHECK(presenter->Present(indexed.data(),16,16,9,palette.data(),output,{}));CHECK(presenter->PresentBgra(frame.data(),32,18,output,{}));
+    CHECK(presenter->ReadBack(bgra,width,height));CHECK(At(bgra,width,160,120)==(std::array<int,3>{127,31,63}));
+    CHECK(!presenter->PresentBgra(nullptr,32,18,output,{}));
+    presenter.reset();DestroyWindow(window);
+}
+
+// 클라이언트 크기가 바뀌면 스왑 체인이 새 크기로 다시 만들어지고 이후 읽기 크기도 따라간다.
 TEST_CASE(GpuPresenter_ResizesWithTheClientAreaAndRejectsBadArguments) {
     if (!GpuPresenter::Probe()) return;
     HWND window = MakeWindow(320, 200);
