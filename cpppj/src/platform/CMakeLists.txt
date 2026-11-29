@@ -24,6 +24,7 @@ target_link_libraries(netstorm PUBLIC advapi32) # RegOpenKeyA/RegQueryValueA와 
 # 엔진 헤더 경로는 ScriptEngine.cpp 한 파일에만 알린다. netstorm 대상 전체의 포함 경로를 바꾸면 모든 소스가 다시 컴파일된다.
 target_sources(netstorm PRIVATE ScriptEngine.cpp ScriptEngine.h)
 target_sources(netstorm PRIVATE ModRuntime.cpp ModRuntime.h ModContract.h) # 공통 API를 독립 runtime/context 수명으로 실행한다.
+target_sources(netstorm PRIVATE ModIsolation.h) # guest 실행 전 내장 객체/동적 컴파일 권한을 닫는다.
 target_sources(netstorm PRIVATE ModPackage.cpp ModPackage.h ModPrelude.h) # 사용자 원문을 실행하지 않는 공통 AST 검증기다.
 target_sources(netstorm PRIVATE ModFiles.cpp ModFiles.h) # 사용자 Mods 안의 실제 핸들/재분석 지점/경로를 검증한다.
 set_source_files_properties(ScriptEngine.cpp TARGET_DIRECTORY netstorm PROPERTIES INCLUDE_DIRECTORIES "${PROJECT_SOURCE_DIR}/third_party/quickjs-ng")

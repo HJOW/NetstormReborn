@@ -2,6 +2,7 @@
 #include "platform/ModRuntime.h"
 #include "platform/ModContract.h"
 #include "platform/ModPrelude.h"
+#include "platform/ModIsolation.h"
 #include "platform/ErrorLog.h"
 #include <algorithm>
 #include <exception>
@@ -29,11 +30,14 @@ ModExecution ModRuntime::Register() {
     registered_ = true;
     try {
         auto sources = std::move(modules_);
-        sources.push_back({std::string(kApiModule), std::string(kTextEncoderPrelude) + apiSource_});
+        sources.push_back({"netstorm:environment", std::string(kTextEncoderPrelude) + std::string(kModIsolationSource)});
+        sources.push_back({std::string(kApiModule), apiSource_});
         // 신뢰 bridge만 실제 runtime을 보유하고 guest에게는 동결된 공개 API만 전달한다.
-        const std::string bridge = "import { ModRuntime } from 'netstorm:api';\nimport registerMod from " + Json(entry_).Dump() + R"JS(;
+        const std::string bridge = "import { withModLog } from 'netstorm:environment';\nimport { ModRuntime } from 'netstorm:api';\nimport registerMod from " + Json(entry_).Dump() + R"JS(;
 // 이 모드 인스턴스의 구독/사본/독립 RNG를 호스트 closure 안에 보관한다.
 let runtime = null;
+// 현재 공개 log 함수도 호스트 closure 안에서만 보관한다.
+let log = null;
 // C++ Json의 키 정렬을 공개 레코드의 계약 순서로 되돌린다. 미지정 필드도 보존해 원래 검증이 거절하게 한다.
 function ordered(value, names) {
     if (value === null || typeof value !== 'object' || Array.isArray(value)) return value;
@@ -69,9 +73,9 @@ function orderedEvent(input) {
 export default function invoke(request) {
     if (request.op === 'register') {
         runtime = new ModRuntime({ modId: request.modId, sessionSeed: request.sessionSeed });
-        return runtime.register(registerMod);
+        return runtime.register(api => { log = api.log; return withModLog(log, () => registerMod(api)); });
     }
-    if (request.op === 'dispatch' && runtime) return runtime.dispatch(orderedEvent(request.event), orderedSnapshot(request.snapshot));
+    if (request.op === 'dispatch' && runtime) return withModLog(log, () => runtime.dispatch(orderedEvent(request.event), orderedSnapshot(request.snapshot)));
     throw new Error('모드 실행 요청 순서 오류');
 }
 )JS";
@@ -105,6 +109,18 @@ ModExecution ModRuntime::Finish(ScriptEvaluation result) {
     }
     const auto json = Json::Parse(result.text);
     if (!json || !json->IsObject() || !(*json)["commands"].IsArray() || !(*json)["logs"].IsArray()) return Fail("scriptError", "모드 출력 JSON 형식 오류");
+    if ((*json)["commands"].Items().size() > kMaxCommandsPerEvent || (*json)["logs"].Items().size() > kMaxLogsPerEvent) return Fail("quotaExceeded", "모드 출력 개수 한도 초과");
+    // 실패 사건의 로그는 이 지점까지 오지 않는다. 성공한 로그만7차 장치에 전달한다.
+    for (const auto& item : (*json)["logs"].Items()) {
+        const auto level = item["level"].AsString();
+        if (!item["text"].IsString() || (level != "info" && level != "warn" && level != "error")) return Fail("scriptError", "모드 로그 출력 형식 오류");
+    }
+    // 모든 로그의 형식을 확인한 뒤 순서대로 id/사건 번호와 함께 기록한다.
+    for (const auto& item : (*json)["logs"].Items()) {
+        const auto level = item["level"].AsString();
+        ErrorLog::Record(level == "info" ? LogLevel::kInfo : level == "warn" ? LogLevel::kWarning : LogLevel::kError,
+            "mod " + id_ + " event=" + std::to_string((*json)["eventSequence"].AsInt()), item["text"].AsString());
+    }
     return {true, *json, {}, {}};
 }
 

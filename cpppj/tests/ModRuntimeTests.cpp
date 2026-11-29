@@ -2,8 +2,10 @@
 #include "TestSupport.h"
 #include "platform/ModRuntime.h"
 #include "platform/ModContract.h"
+#include "platform/ErrorLog.h"
 #include <chrono>
 #include <fstream>
+#include <filesystem>
 #include <iterator>
 #include <memory>
 #include <string>
@@ -13,7 +15,7 @@ using netstorm::platform::Json; // 같은 제품 JSON 값으로 입력/출력을
 using netstorm::platform::ScriptModuleSource; // 메모리 안 ES 모듈 원문이다.
 using netstorm::platform::modding::ModRuntime; // 제품과 같은 모드별 실행기를 사용한다.
 // 원문을 바이너리로 읽어 WB 코드와 공통 fixture를 바꾸지 않는다.
-std::string ReadText(const std::string& path) {
+std::string ReadText(const std::filesystem::path& path) {
     std::ifstream input(path, std::ios::binary);
     CHECK(input.good());
     return {std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>()};
@@ -76,7 +78,7 @@ TEST_CASE(ModRuntime_RecordOrderingPreservesInvalidFieldsForValidation) {
 
 // 두 runtime의 전역 상태는 섞이지 않으며 새 미션은 같은 최초 seed/RNG에서 시작한다.
 TEST_CASE(ModRuntime_ContextsAndFreshMissionRandomAreIndependent) {
-    const std::string source = "globalThis.counter = (globalThis.counter || 0) + 1; export default ns => { ns.log('info', String(globalThis.counter) + ':' + ns.randomInt(1000000)); ns.on('sessionStart', () => ns.log('info', String(ns.randomInt(1000000)))); };";
+    const std::string source = "let counter = 1; export default ns => { ns.log('info', String(counter++) + ':' + ns.randomInt(1000000)); ns.on('sessionStart', () => ns.log('info', String(ns.randomInt(1000000)))); };";
     auto first = Runtime(source), second = Runtime(source);
     const auto a = first->Register(), b = second->Register();
     CheckSuccess(a); CheckSuccess(b);
@@ -205,4 +207,70 @@ TEST_CASE(ModRuntime_SynchronousModuleCyclesUseNativeModuleSemantics) {
     const auto result = runtime.Register();
     CheckSuccess(result);
     CHECK(result.output["logs"].Items().size() == 1 && result.output["logs"].Items().front()["text"].AsString() == "7");
+}
+
+// 시계·비동기·호스트 기능이 이름이나 다른 표준 전역으로 노출되지 않는다.
+TEST_CASE(ModRuntime_MinimalGlobalsAndRandomAreBlocked) {
+    auto runtime = Runtime("export default ns => { const names=['Date','performance','Promise','setTimeout','queueMicrotask','crypto','eval','Function','WebAssembly','Atomics','SharedArrayBuffer','WeakRef','FinalizationRegistry','Worker','fetch','std','os','process','require']; ns.log('info',String(names.every(name => typeof globalThis[name] === 'undefined'))); try { Math.random(); } catch(error) { ns.log('info',error.code); } };");
+    const auto result = runtime->Register(); CheckSuccess(result);
+    CHECK(result.output["logs"].Items().size() == 2);
+    CHECK(result.output["logs"].Items()[0]["text"].AsString() == "true");
+    CHECK(result.output["logs"].Items()[1]["text"].AsString() == "permissionDenied");
+}
+
+// Function 이름을 지우는 것뿐 아니라 함수/제너레이터/비동기 생성자 체인도 실제로 컴파일을 거절한다.
+TEST_CASE(ModRuntime_FunctionConstructorRecoveryCannotCompile) {
+    // 비동기 구문은 공개 패키지에서 먼저 거절되지만 실행기 자체의 우회 생성자도 별도로 검사한다.
+    for (const std::string expression : {"(()=>{}).constructor", "Object.constructor", "(function*(){}).constructor", "Object.getPrototypeOf(async function(){}).constructor", "Object.getPrototypeOf(async function*(){}).constructor", "Reflect.get(Array,'constructor').constructor"}) {
+        auto runtime = Runtime("export default ns => { try { const constructor = " + expression + "; constructor('return 123')(); ns.log('info','escaped'); } catch(error) { ns.log('info', error.code); } };");
+        const auto result = runtime->Register(); CheckSuccess(result);
+        CHECK(result.output["logs"].Items().size() == 1 && result.output["logs"].Items().front()["text"].AsString() == "permissionDenied");
+    }
+}
+
+// guest가 원래 공통 API가 쓰는 내장 객체/프로토타입을 바꾸지 못한다.
+TEST_CASE(ModRuntime_IntrinsicsAndGlobalObjectAreFrozen) {
+    // Function 전역은 의도적으로 없으므로 실제 함수 프로토타입을 통해 고정 상태를 조회한다.
+    auto runtime = Runtime("export default ns => { ns.log('info', String(Object.isFrozen(globalThis) && Object.isFrozen(Object.prototype) && Object.isFrozen(Array.prototype) && Object.isFrozen(Object.getPrototypeOf(()=>{})) && Object.isFrozen(Math) && Object.isFrozen(console))); try { Object.prototype.polluted = 1; } catch (_) {} try { JSON.stringify = () => 'forged'; } catch (_) {} ns.log('info',JSON.stringify({polluted:Object.hasOwn(Object.prototype,'polluted')})); };");
+    const auto result = runtime->Register(); CheckSuccess(result);
+    CHECK(result.output["logs"].Items().size() == 2);
+    CHECK(result.output["logs"].Items()[0]["text"].AsString() == "true");
+    CHECK(result.output["logs"].Items()[1]["text"].AsString() == "{\"polluted\":false}");
+}
+
+// 전역 console은 등록/사건 안에서만 쓸 수 있다. 모듈 최상위 실행에서의 호출은 허용하지 않는다.
+TEST_CASE(ModRuntime_TopLevelConsoleCannotBorrowFutureEventPermission) {
+    auto runtime = Runtime("console.log('outside'); export default ns => {}; ");
+    const auto result = runtime->Register();
+    CHECK(!result.succeeded && result.code == "permissionDenied" && runtime->Disabled());
+}
+
+// print/console/공개 log는 하나의 사건 로그8회 한도를 공유한다.
+TEST_CASE(ModRuntime_ConsoleAndPrintSharePublicLogQuota) {
+    auto runtime = Runtime("export default ns => { for(let index=0;index<4;index++) console.log('console'); for(let index=0;index<4;index++) print('print'); ns.log('info','ninth'); }; ");
+    const auto result = runtime->Register();
+    CHECK(!result.succeeded && result.code == "quotaExceeded" && result.output.IsNull() && runtime->Disabled());
+    runtime = Runtime("export default ns => print('x'.repeat(1025));");
+    const auto longResult = runtime->Register();
+    CHECK(!longResult.succeeded && longResult.code == "invalidArgument");
+}
+
+// 성공한 console/print만7차 로그에 id/사건 번호와 순서대로 기록한다.
+TEST_CASE(ModRuntime_ConsoleAndPrintUseOnlyPlatformLog) {
+    using netstorm::platform::ErrorLog;
+    const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+    const auto root = (std::filesystem::path(NETSTORM_MOD_RUNTIME_ROOT) / "cpppj/build/test-data" / ("mod-logs-" + std::to_string(stamp))).lexically_normal();
+    ErrorLog::ResetForTesting(); ErrorLog::Configure(root / "logs", "11.01");
+    auto runtime = Runtime("export default ns => { console.log('alpha',42); print('beta',true); console.warn('gamma'); ns.on('sessionStart', () => console.error('event message')); }; ");
+    const auto registered = runtime->Register(); CheckSuccess(registered);
+    CHECK(registered.output["logs"].Items().size() == 3);
+    const auto item = FirstCase(); CheckSuccess(runtime->Dispatch(item["event"], item["snapshot"]));
+    const auto path = ErrorLog::CurrentFile(); CHECK(path.parent_path() == root / "logs" && path.extension() == ".log");
+    const auto stem = path.stem().string();
+    CHECK(stem.size() == 14 && stem.find_first_not_of("0123456789") == std::string::npos);
+    const auto text = ReadText(path);
+    CHECK(text.find("mod test.mod event=0") != std::string::npos && text.find("mod test.mod event=1") != std::string::npos);
+    CHECK(text.find("alpha 42") < text.find("beta true") && text.find("beta true") < text.find("gamma"));
+    CHECK(text.find("event message") != std::string::npos);
+    ErrorLog::ResetForTesting();
 }
