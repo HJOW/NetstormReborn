@@ -2100,3 +2100,5 @@ cpppj/src/o/RawEditorPlayers.h	Netstorm.Core/Original/RawEditorPlayers.cs	9c4ced
 cpppj/src/o/RawEditorWorldFinish.cpp	Netstorm.Core/Original/RawEditorWorldFinish.cs	e74bf160bf1db8d8b3cb5b4bf365bcefdb1a9f85	L1
 cpppj/src/o/RawEditorWorldFinish.h	Netstorm.Core/Original/RawEditorWorldFinish.cs	e74bf160bf1db8d8b3cb5b4bf365bcefdb1a9f85	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorWorldFinish.cs	e74bf160bf1db8d8b3cb5b4bf365bcefdb1a9f85	session
+cpppj/src/o/RawExistingEditorInstallOuter.cpp	Netstorm.Core/Original/RawExistingEditorInstallOuter.cs	92ca2dff374c43c7393f497c09daedf5f0b2c0d9	L1
+cpppj/src/o/RawExistingEditorInstallOuter.h	Netstorm.Core/Original/RawExistingEditorInstallOuter.cs	92ca2dff374c43c7393f497c09daedf5f0b2c0d9	L1
