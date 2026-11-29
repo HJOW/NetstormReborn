@@ -1,6 +1,6 @@
 # 기본/향상 출력 프레임 — 제품1390
 
-2026-11-29, HJOW-Athlon. [사용자 계약](../../LEFT_JOBS.md#output-frame-quality)의 CP-FR-1~3과 CP-FR-4의 제품 검증을 구현했다. 배포 ZIP은 후속1391에서 기록한다. 마지막 디컴파일 PC도 HJOW-Athlon이며 원문 변경·재디컴파일은 없다. DN 구현은 재개하지 않았다.
+2026-11-29, HJOW-Athlon. [사용자 계약](../../LEFT_JOBS.md#output-frame-quality)의 CP-FR-1~3과 CP-FR-4의 제품 검증을 구현했다. 배포 ZIP은 [1391](cpp-frame-output-package-1391-20261129.md)에서 검증 완료했다. 마지막 디컴파일 PC도 HJOW-Athlon이며 원문 변경·재디컴파일은 없다. DN 구현은 재개하지 않았다.
 
 ## 설정과 원본 기준
 
@@ -49,6 +49,6 @@
 
 ## 후속과 배포
 
-제품 EXE SHA-256은 `6e02dc94f7516dceebefe80ea3fa9441a855047cd283ec4aeadfe8f63e018310`이다. 배포 안내도 기본/향상과 해상도별 FSR 자동 전환에 맞췄다. 새 ZIP/정적 검증·분리 경로 실행은1391에서 이 제품을 묶어 기록한다.
+제품 EXE SHA-256은 `6e02dc94f7516dceebefe80ea3fa9441a855047cd283ec4aeadfe8f63e018310`이다. 배포 안내도 기본/향상과 해상도별 FSR 자동 전환에 맞췄다. 새 ZIP/정적 검증·분리 경로 메뉴 실행은 [1391](cpp-frame-output-package-1391-20261129.md)에서 이 제품을 묶어 완료했다.
 
 WB E1503은 기본0만 사용하고 향상은 실제 비활성 잠금이다. 위 BGRA 보간은 웹에 활성화하지 않는다. DN은 [DN-FR](../../LEFT_JOBS.dotnetpj.md#dotnet-output-frame-quality)의 미구현 상태를 유지한다. 이 단위의 검사 결과를 DN 완료로 세지 않는다.

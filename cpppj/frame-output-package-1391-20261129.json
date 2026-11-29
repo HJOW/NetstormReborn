@@ -1,0 +1,48 @@
+{
+  "product": 1390,
+  "packageUnit": 1391,
+  "sourceCommit": "8e24aa528",
+  "zipPath": "extracted\\cpp-frame-output-1391\\NetstormReborn-11.01-cpppj.zip",
+  "zipBytes": 206363737,
+  "zipSha256": "4b2a7cad4063e4bcfb26248588cf2e021ed1bdb3f70786393247fa131320d327",
+  "verification": {
+    "zip": "extracted\\cpp-frame-output-1391\\NetstormReborn-11.01-cpppj.zip",
+    "entries": 1480,
+    "verified": 1473,
+    "generated": 4,
+    "runtime": 3,
+    "directories": 0,
+    "mismatches": [],
+    "unmapped": [],
+    "missingRequired": [],
+    "forbidden": [],
+    "fontSignaturesInExe": [],
+    "buildInfo": {
+      "Netstorm.exe": {
+        "sha256": "6e02dc94f7516dceebefe80ea3fa9441a855047cd283ec4aeadfe8f63e018310",
+        "recordedInBuildInfo": true
+      },
+      "R.exe": {
+        "sha256": "5918b911e6f3417dbdcb33caff1a2750d64c2498f81c8c39950a2113285ea067",
+        "recordedInBuildInfo": true
+      }
+    },
+    "extract": {
+      "files": 1480,
+      "expectedFiles": 1480,
+      "bytes": 246022557,
+      "expectedBytes": 246022557
+    },
+    "passed": true
+  },
+  "runtime": {
+    "passed": true,
+    "guiRuns": 2,
+    "helpExit": 0,
+    "quickjsExit": 0,
+    "exeSha256": "6e02dc94f7516dceebefe80ea3fa9441a855047cd283ec4aeadfe8f63e018310"
+  },
+  "afterGuiPayloadUnchanged": true,
+  "protectedUnchanged": true,
+  "protectedFiles": 2809
+}
