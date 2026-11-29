@@ -1,0 +1,65 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+moreGeysers = 1
+
+myStartMoney = 350
+myTech = "sunCannon;windWalker;windBattery;windAviary;windBlocker;sunBlocker"
+
+aiName = "Lord of Rain"
+aiTech = "sunWalker;rainBattery;rainAviary;rainBlocker;rainBalloon"
+aiStartMoney = 0
+aiGeyserAttachments = 2
+aiCollectors = 3
+aiTimeBetweenMoves = 2
+
+title="Courez pour cela !"
+
+[Init]
+<$ViewSpot,(139x88)>
+
+
+[A.]
+<h2>Courez pour cela !</h2>
+<i>" Attendez-vous à ce que vos hommes soient courageux, et ils le seront.<br>
+Attendez-vous à ce qu’ils vivent éternellement et ils ne mourront jamais. »<br>
+--Colonel Hallsum Breks</i>
+<p>
+À court de nourriture et de puissance de tempête, votre île du Vent dérive depuis plusieurs jours. Seules la loyauté et les compétences de l'équipage ont permis de les maintenir en vie.
+<p>
+Aujourd’hui, leur dérive silencieuse les amène, sans être détectés, à proximité d’une forteresse ennemie. En construisant un pont de flanc, des volontaires courageux s'aventurent dans une mission dangereuse.
+$Button=Plus,Tell,A1.
+
+[A1.]
+<h2>Courez pour cela !</h2>
+<p>
+La mission : voler suffisamment de puissance de tempête pour relancer la production et peut-être même vaincre l'ennemi !
+<p>
+Alors qu'il saisit un Storm Crystal, il est détecté ! Vous devez le ramener sur votre île et vous préparer au combat.
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Votre prêtre rusé s'est échappé avec sa vie et votre île a remporté une victoire courageuse et étonnante ! Vous disposez désormais des ressources et du pouvoir de tempête nécessaires pour organiser une fête de célébration qui dure plusieurs jours.
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,GuardMyBack
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+Tout est perdu ! Votre équipage et votre prêtre ont clairement eu le courage et la force de s'imposer, mais votre maladresse les a condamnés.
+<p>
+La mort est tout ce qui reste à ce groupe courageux et loyal : la mort, avec une malédiction pour vous sur leurs lèvres pâles. 
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

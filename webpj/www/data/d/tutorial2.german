@@ -1,0 +1,196 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "SecretWorkshop"
+denySalvage = 1
+denyAscend = 1
+tutorialNumber = 2
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;sunArcher"
+
+myStartMoney = 10000
+myTech = "sunArcher"
+
+aiOff = 1
+aiNoTemple = 1
+
+title = "Geheimnisvolle Produktionsstätten"
+
+[Options]
+
+[A.]
+<h2>Gebäude, Teil 1</h2>
+<i>"Die Priester faseln bloß irgendein wirres Zeug, und schon entsteht ein riesiges Gebäude. Kein Wunder, daß die Leute Angst vor ihnen haben."  --Nikro Huvaks, Arbeitsloser Nimbischer Zimmermann 
+</i>
+<p>
+Ihr Priester besitzt die Fähigkeit, mit Hilfe von Sturmkraft besondere Gebäude zu errichten: Tempel, Produktionsstätten und Altäre.
+$Button=WEITER,Tell,A1.
+
+[A1.]
+<h2>Gebäude, Teil 2</h2>
+Im <c>Tempel</c> werden die eingesammelten Sturmkristalle in Sturmkraft umgewandelt und Brückenteile produziert.<br>
+In einer <c>Produktionsstätte</c> werden Kampfeinheiten hergestellt.<br>
+<br>
+<!"windvortex.*">    <!"sunFactory.*">
+                    "Tempel"                          "Produktionsstätte"
+
+$Button=ZURÜCK,Tell,A.
+$Button=WEITER,Tell,A2.
+
+
+[A2.]
+<h2>Errichtung eines Tempels</h2>
+Sie besitzen nun genügend Sturmkraft, um einen Tempel errichten zu können.
+Klicken Sie Ihren Priester mit der <c>rechten Maustaste</c> an, und wählen Sie hier den Eintrag <c>Errichten</c>, dann <c>Tempel</c> und schließlich <c>Errichtung von Windtempel</c>.
+<p>
+Im Mauszeiger erscheint daraufhin der Umriß eines Windtempels, und Sie können ihn an irgendeiner Stelle auf der Insel positionieren, die für Ihren Priester zugänglich ist. Wird die ausgewählte Fläche in Rot angezeigt, kann der Tempel dort nicht gebaut werden, weil ein Hindernis im Weg ist. Sie können das Gebäude also nur auf Plätzen errichten, die nicht rot eingefärbt sind.
+<p>
+Nachdem Sie den Tempel schließlich an einem geeigneten Ort plaziert haben, geht Ihr Priester auf diese Stelle zu und beginnt mit der Errichtung.
+<p>
+<I>Probieren Sie es jetzt selbst einmal aus, und errichten Sie einen Tempel!</I> (Um sich die Beschreibung dieser Übungsmission nochmals anzeigen zu lassen, drücken Sie die Taste <c>F8</c>.)
+
+$Button=ZURÜCK,Tell,A1.
+$Button=OK,DoNothing,0
+
+[B.]
+<h2>Tempel fertiggestellt</h2>
+Vielleicht haben Sie schon bemerkt, daß sich die Randfarbe der Insel in dem Moment verändert hat, als der Tempel fertiggestellt war. Diese Verfärbung bedeutet, daß die Insel in Besitz genommen wurde (in diesem Fall von Ihnen), und die Farbe kennzeichnet den jeweiligen Besitzer. Sobald Sie eine Insel in Besitz genommen haben, können Sie dort weitere Einheiten errichten und auch abgehende Brückenteile anlegen.
+<p>
+(Mit F7 können Sie die Besitzerkennzeichnung der Inseln aus- bzw. einschalten.  Wenn Sie in dieser Mission keine Verfärbung des Inselrandes erkennen konnten, ist die Besitzerkennzeichnung möglicherweise ausgeschaltet.)
+$Button=WEITER,Tell,B1.
+
+[B1.]
+<h2>Errichtung einer Produktionsstätte</h2>
+Nachdem Sie einen Tempel gebaut haben, lassen Sie Ihren Priester nun eine Produktionsstätte errichten.
+<p>
+Genau wie zuvor beim Tempel klicken Sie dazu Ihren Priester mit der <c>rechten Maustaste</c> an, wählen in dem eingeblendeten Menü den Eintrag <c>Errichten</c>, dann <c>Produktionsstätte</c> und schließlich <c>Errichtung von Sonnenproduktionsstätte</c>.
+<p>
+Der Mauszeiger verwandelt sich in diesem Fall in den Umriß einer <c>Sonnenproduktionsstätte</c>, den Sie wieder auf eine Stelle positionieren, die für Ihren Priester erreichbar ist. Rote Flächenverfärbungen zeigen an, daß die Produktionsstätte hier nicht errichtet werden kann, weil ein Hindernis im Weg ist. Alle Gebäude können nur an Plätzen aufgestellt werden, die nicht rot eingefärbt sind.
+<p>
+<I>Versuchen Sie nun selbst einmal, eine Produktionsstätte zu errichten!</I>
+
+$Button=ZURÜCK,Tell,B.
+$Button=OK,DoNothing,0
+
+[C.]
+<h2>Produktion</h2>
+<i>„Die Begabung von Nimbian für komplexe Mechanik ist einfach unübertroffen.“ --Desil Prottus, nimbianischer Mechaniker.</i>
+<p>
+Werkstätten können Waffen bauen. Sie beginnen mit dem Wissen über nur eine einzige Waffe: den „Sonnenscheibenwerfer“. Diese Maschine schleudert Miniatursonnen auf Ihre Feinde. Du erhältst Kenntnisse über andere Waffen, wenn du Priester im Kampf gefangen nimmst und sie den Furien opferst! Aber im Moment müssen Sie sich einfach begnügen!
+<p>
+Um mit der Produktion des Sonnenscheibenwerfers zu beginnen, <c>Rechtsklick</c> auf der Sun Workshop und wählen Sie <c>Setzen Sie Wissen in die Produktion um</c>. Oben im Menü sehen Sie, dass es zwei Produktionsslots gibt <!"mana.17"><!"mana.17">
+verfügbar.  <I>Füllen Sie einen Platz, indem Sie „Sonnenscheibenwerfer“ auswählen.</I>
+$Button=OK,DoNothing,0
+
+
+[D.]
+<h2>Erste Kampfeinheit, Teil 1</h2>
+<i>"Die Dummen werden von den Sonnenscheibenwerfern enthauptet." -Major Tomas Rultoff</i>
+<p>
+In Ihrem Produktionsfenster ist nun eine runde Kampfeinheit abgebildet - der Sonnenscheibenwerfer.
+Um ihn im Wolkenreich zu plazieren, gehen Sie ähnlich wie bei den Brücken vor: Klicken Sie mit der <c>linken Maustaste</c> zunächst auf den Sonnenscheibenwerfer und dann auf die Stelle, an der er errichtet werden soll.
+<p>
+Wie bei allen anderen Gebäuden und Einheiten ist es auch in diesem Fall nicht möglich, den Sonnenscheibenwerfer auf einer rot eingefärbten Fläche aufzustellen.
+$Button=WEITER,Tell,D1.
+
+[D1.]
+<h2>Erste Waffe, Teil 2</h2>
+Beim Platzieren von Waffen gibt es noch eine weitere Einschränkung: Energie. Wenn Sie den Sonnenscheibenwerfer aufheben, sehen Sie daneben ein kleines Symbol. Ein beleuchtetes Symbol <!"mana.11">
+bedeutet, dass die Einheit die für den Bau erforderliche Energie erhält. Ein graues Symbol <!"mana.3"> bedeutet, dass es nicht so ist.
+<p>
+<I>Lassen Sie jetzt einen einzelnen Sonnenscheibenwerfer fallen und wir erklären Ihnen gleich mehr.</I>
+<p>
+Beachten Sie, wo Sie den Sonnenscheibenwerfer bauen könnten und wo nicht.
+$Button=ZURÜCK,Tell,D.
+$Button=OK,DoNothing,0
+
+[E.]
+<h2>Anzeige der Kampfeinheiten</h2>
+Sicher haben Sie bemerkt, daß der Sonnenscheibenwerfer von einer kreisförmigen Anzeige umgeben war, als Sie ihn umherbewegt haben. Hierbei handelt es sich um die Reichweite der Einheit. Nachdem eine Kampfeinheit errichtet wurde, können Sie sich jederzeit die zugehörige Reichweite einblenden lassen, indem Sie die Einheit mit der <c>linken Maustaste</c> anklicken.
+<p>
+<I>Blenden Sie nun die Reichweite Ihres Sonnenscheibenwerfers ein, und errichten Sie dann in seiner näheren Umgebung einen zweiten Werfer. Versuchen Sie dabei, die Gesamtreichweite der beiden Sonnenscheibenwerfer zu maximieren.</I>
+$Button=OK,DoNothing,0
+
+
+[F.]
+<h2>Energie, Teil 1</h2>
+<i>„Es gibt kein einziges Naturgesetz, das die Energie nicht zur Schau stellen und brechen kann.“ --Jan Kilterstern, Nimbian Energy Specialist.</i>
+<p>
+Wie bereits erwähnt, benötigen alle Waffen eine bestimmte Menge an Energie, um hergestellt zu werden. Es gibt drei Arten von Energie: Wind <!"mana.8>, Regen <!"mana.9> und Donner <!"mana.10>.
+<p>
+Einige Waffen, wie der Sonnenscheibenwerfer, können verwendet werden <i>irgendein</i> Art von Energie. Eine Anforderung von <i>irgendein</i> Energie heißt: „Sonne“ <!"mana.11">
+da ihm die Herrschaft einer der drei Sturmfurien fehlt.
+<p>
+Zum Beispiel etwas, das Windenergie erfordert <!"mana.8> muss mit einer Windenergie versorgt werden, um gebaut zu werden. Allerdings kann etwas, das eine Sonnenenergie erfordert, mit Wind, Regen oder Donner versorgt werden.
+$Button=MEHR,Tell,F1.
+
+
+[F1.]
+<h2>Energie, Teil 2</h2>
+Der Windtempel, den Sie auf Ihrer Insel errichtet haben, erzeugt Windenergie und verteilt diese innerhalb einer kreisförmigen Reichweite. Um sich die Reichweite anzeigen zu lassen, klicken Sie den Tempel mit der <c>linken Maustaste</c> an.
+<p>
+Blenden Sie nun die Reichweite des Tempels ein.
+<p>
+<I>Die Übungsmission wird wenige Sekunden nach dem Einblenden der Energiereichweite des Tempels automatisch fortgesetzt.</I>
+
+[G.]
+<h2>Energie, Teil 3</h2>
+Da Sie nun wissen, dass der Windtempel um ihn herum Energie liefert, können Sie erkennen, wo der Bau eines Sonnenscheibenwerfers legal und wo illegal ist. Der Sonnenscheibenwerfer benötigt eine beliebige Energieeinheit und der Windtempel erzeugt eine Einheit Windenergie.
+<p>
+Baue noch ein paar Sonnenscheibenwerfer. Try to build a bridge away from the island and build a Sun Disc Thrower at the <i>Ende</i> die Brücke. Beachten Sie, dass, wenn Sie zu weit weg sind, die <!"mana.11"> Das Symbol links vom Cursor verwandelt sich in ein <!"mana.3">.
+<p>
+Sie können nur Einheiten bauen <i>endet</i> von Brücken, nicht nur irgendwo entlang der Ränder!
+<p>
+<I>Das Tutorial wird fortgesetzt, wenn Sie zwei weitere Sonnenscheibenwerfer gebaut haben.</I>
+$Button=ZURÜCK,Tell,F.
+$Button=OK,DoNothing,0
+
+[H.]
+<h2>Energie, Teil 4</h2>
+Noch eine letzte Anmerkung zum Thema Energie.
+<p>
+Eine geeignete Energiezufuhr ist <i>ausschließlich</i> für die <i>Errichtung</i> einer Kampfeinheit erforderlich, nicht aber für deren Betrieb. Ist eine Einheit erst einmal aufgestellt, bleibt sie solange in Betrieb, bis Sie durch feindlichen Beschuß oder durch Selbstzerstörung vernichtet wird. Nach ihrer Errichtung verbraucht die Einheit weder Energie noch Sturmkraft.
+
+$Button=WEITER,Tell,H1.
+
+[H1.]
+<h2>Selbstzerstörung</h2>
+Durch die Selbstzerstörung einer existierenden Einheit können Sie einen Teil ihres ursprünglichen Sturmkraftwerts zurückgewinnen.
+<p>
+Probieren Sie es gleich einmal aus. Klicken Sie einen der soeben errichteten Sonnenscheibenwerfer mit der <c>rechten Maustaste</c> an, und wählen Sie den Menüpunkt <c>Selbstzerstörung</c>. Die dadurch zurückgewonnene Sturmkraftmenge steht in umgekehrt proportionalem Verhältnis zum aktuellen Beschädigungsgrad der Einheit.
+<p>
+<I>Führen Sie nun die Selbstzerstörung einer Ihrer Einheiten durch. Danach wird die Übungsmission automatisch fortgesetzt.</I>
+
+$Button=ZURÜCK,Tell,H.
+$Button=OK,DoNothing,0
+
+[I.]
+<h2>Mission erfolgreich abgeschlossen!</h2>
+Herzlichen Glückwunsch, Sie haben die zweite Übungsmission erfolgreich abgeschlossen.
+<p>
+In der nächsten Übungsmission werden Sie mit der Kampfweise im Wolkenreich von Nimbus vertraut gemacht!
+<$Config,Done{mission.fileName}=1>
+
+$Button=Übungsmission beenden,LeaveBattle,1
+$Button=Nächste Übungsmission,MissionBegin,Tutorial3
+
+
+[NotVortex]
+<h2>Hinweis</h2>
+Sie haben Ihren Windtempel angeklickt, in dem jedoch keine Kampfeinheiten hergestellt werden können. Um Ihr Wissen in Produktion leiten zu können, müssen Sie auf Ihre Sonnenproduktionsstätte klicken.
+<p>
+Wenn Sie sich die Beschreibung dieser Übungsmission noch einmal durchlesen möchten, drücken Sie die Taste <c>F8</c>.
+
+[NotFactory]
+<h2>Hinweis</h2>
+Sie haben Ihren Windtempel angeklickt, in dem jedoch keine Kampfeinheiten hergestellt werden können. Um Ihr Wissen in Produktion leiten zu können, müssen Sie auf Ihre Sonnenproduktionsstätte klicken.
+<p>
+Wenn Sie sich die Beschreibung dieser Übungsmission noch einmal durchlesen möchten, drücken Sie die Taste <c>F8</c>.
+
+
+
+[END]
+																		 
+																		 

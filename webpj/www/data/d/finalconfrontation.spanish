@@ -1,0 +1,71 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 1200
+myTech = "all"
+
+aiName = "Player"
+aiMoneyRechargeRate = 8    // About 3 minutes to get from 0 to reasonable wealth.
+aiTimeBetweenMoves = 2
+aiCollectors = 3
+aiGeyserAttachments = 3
+aiAllyList = "2;3;4;5"
+
+// First enemy to the upper right
+ai2Name = "Lord of Thunder"
+ai2Tech = "thunderBattery;bulf;thunderCannon;thunderBlocker;thunderArcher"
+ai2StartMoney = 0
+
+// Second enemy in the middle of the map
+ai3Name = "Lord of Rain"
+ai3Tech = "rainBattery;rainWalker;rainCannon;rainAviary;rainBlocker;rainBalloon"
+ai3StartMoney = 0
+
+// Lower-right corner enemy
+ai4Name = "Lord of Wind"
+ai4Tech = "windBattery;windWalker;windArcher;windAviary;windBlocker;windBalloon"
+ai4StartMoney = 0
+ai4Ability = "!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND"
+
+// Lower-right corner enemy
+ai5Name = "Storm Lord"
+ai5Tech = "sunWalker;thunderBlocker"
+ai5Collectors = 0
+ai5GeyserAttachments = 0
+ai5StartMoney = 0
+ai5Ability = "!COLLECT_STORM_POWER;!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND"
+
+title="Enfrentamiento final"
+
+[A.]
+<h2>Enfrentamiento final</h2>
+<i>"Todo estaba en calma a medida que nos acercábamos a las fortalezas, aunque el aire ya estaba de alguna manera cargado con la batalla que vendría y con el hedor de nuestras muertes inminentes".<br>
+--entrada de diario, Trin Hursperints</i>
+<p>
+En una maniobra audaz, tu isla se ha adentrado profundamente en territorio enemigo: ¡directo al corazón de su malvado imperio!
+<p>
+Ahora has descubierto las últimas fortalezas de los Príncipes Oscuros del Viento, la Lluvia y el Trueno. ¡Derrótalos en batalla y consigue la victoria definitiva!
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡Que se sepa ahora que sólo tú gobiernas en Nimbus! ¡Deja que todo el mundo esté a la sombra de tu poder supremo! ¡Deja que los Señores Oscuros se te acerquen boca abajo para suplicar por sus vidas! ¡Deja que las Furias cumplan tus órdenes para siempre!
+<$Config,Done{mission.fileName}=1>
+$Button=OK,MissionAbort,1
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+Eras la última esperanza para rescatar a Nimbus de la Oscuridad definitiva, pero fracasaste. Por tu insolencia, los Señores Oscuros han decretado que cada Nimbian vivirá una eternidad de pobreza, enfermedad y servidumbre. 
+$Button=Continuar,Tell,TryAgain
+
+[END]
+																		 
+																		 

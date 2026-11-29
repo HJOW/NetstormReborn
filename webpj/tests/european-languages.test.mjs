@@ -1,0 +1,81 @@
+// 실제 공개 자산·원본 미션 파서·원본 비트맵 글리프와 언어 설정 호환을 함께 검사한다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DATA_ROOT, REPO_ROOT, readDataMap } from './helpers.mjs';
+import { buildEuropeanSupport, EUROPEAN_LANGUAGES } from '../www/assets/european-assets.js';
+import { GameData } from '../www/assets/game-data.js';
+import { buildMenuResources } from '../www/assets/menu-assets.js';
+import { encodeWindows1252 } from '../www/assets/text-encoding.js';
+import { MissionScript } from '../www/core/mission-script.js';
+import { TUTORIAL_OBJECTIVES, TUTORIAL_WAITING } from '../www/core/tutorial-objective.js';
+import { languageChoices, languageOfChoice, originalLanguageNumber, savedLanguage } from '../www/platform/language-choice.js';
+import { normalizeLanguage, detectBrowserLanguage } from '../www/netstorm.js';
+import { productCreditsText } from '../www/assets/product.js';
+
+// 각 언어에서 원본 영어 자료와 같은 실행 입력을 사용한다.
+const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8'));
+const menuFiles = readDataMap(manifest.files.filter((entry) => entry.bundle === 'menu').map((entry) => entry.path));
+const english = GameData.build({ files: menuFiles, language: 'english', product: false });
+
+test('6개 언어 선택/자동감지/저장과 원문 번호는 기존 세 언어 설정을 보존한다', () => {
+    const names = ['english', 'korean', 'japanese', 'german', 'french', 'spanish'];
+    // 웹 저장 선택과 엔진의 원문 번호를 독립적인 기대값으로 대조한다.
+    assert.deepEqual(names.map(originalLanguageNumber), [0, 7, 5, 3, 2, 4]);
+    for (const [index, name] of names.entries()) {
+        assert.equal(languageOfChoice(index + 1), name);
+        assert.equal(savedLanguage({ getItem: () => JSON.stringify({ values: { language: index + 1 } }) }), name);
+        assert.equal(languageChoices(name).length, 6);
+        assert.deepEqual(languageChoices(name).filter((choice) => choice.checked).map((choice) => choice.language ?? choice.number), [index + 1]);
+    }
+    assert.deepEqual(['de-DE', 'de-AT', 'fr-CA', 'es-MX', 'pt-BR'].map(normalizeLanguage), ['german', 'german', 'french', 'spanish', 'english']);
+    assert.equal(normalizeLanguage(detectBrowserLanguage({ languages: ['fr-CA', 'en-US'] })), 'french');
+});
+
+for (const language of EUROPEAN_LANGUAGES) {
+    // 언어마다 다운로드 묶음/실제 파서/영어 대체/폰트를 독립 확인한다.
+    const entries = manifest.files.filter((entry) => entry.bundle === language);
+    const files = readDataMap(entries.map((entry) => entry.path));
+    const support = buildEuropeanSupport(files, language);
+    const resources = buildMenuResources(menuFiles, support);
+    const localized = GameData.build({ files: new Map([...menuFiles, ...support.languageFiles]), language, product: false });
+
+    test(`${language}:43본문과 번역표는 공통 원천과 바이트가 같고 UTF-8이다`, () => {
+        assert.equal(entries.length, 44);
+        for (const entry of entries) {
+            assert.deepEqual(Buffer.from(files.get(entry.path)), fs.readFileSync(path.join(REPO_ROOT, entry.source)), entry.path);
+            assert.doesNotThrow(() => new TextDecoder('utf-8', { fatal: true }).decode(files.get(entry.path)));
+        }
+    });
+
+    test(`${language}:32미션의 실행 헤더를 보존하고 누락 본문은 영어로 읽는다`, () => {
+        const missions = entries.filter(({ path: name }) => !/^d\/(?:offical|tell\.|config\.|help\.|xlat\.)/u.test(name));
+        assert.equal(missions.length, 32);
+        for (const { path: file } of missions) {
+            const name = path.basename(file, `.${language}`), actual = new MissionScript(localized, name), original = new MissionScript(english, name);
+            try {
+                for (const key of ['missionType', 'loadFort', 'tutorialNumber', 'myStartMoney', 'techAllowed', 'myTech', 'aiOff']) assert.equal(actual.get(key), original.get(key), `${name}.${key}`);
+            } finally { actual.dispose(); original.dispose(); }
+        }
+        // 원본 TAFF에 있는 프랑스/스페인 시험 자료 대신 느슨한 번들이 우선해야 한다.
+        assert.notEqual(localized.get('priest'), english.get('priest'));
+        const partial = new Map([...menuFiles, ...support.languageFiles]); partial.delete(`d/bc1menu76.${language}`);
+        const fallback = GameData.build({ files: partial, language, product: false });
+        assert.equal(fallback.readText(`d/bc1menu76.${language}`), english.readText('d/bc1menu76.english'));
+    });
+
+    test(`${language}:39조건안내·패치Credits·초기화와 라틴 글리프를 실제 자원으로 소비한다`, () => {
+        for (const key of new Set([...TUTORIAL_OBJECTIVES.map((row) => row.english), TUTORIAL_WAITING])) {
+            assert.ok(support.translations.has(key), key); assert.notEqual(resources.translate(key), key);
+        }
+        const product = productCreditsText(language);
+        assert.ok(product.includes('Copyright 2026 HJOW') && product.includes('Anthropic Claude Code') && product.includes('Patch1101.ResetAllConfirmed'));
+        assert.ok(!product.includes('Reset all settings and campaign progress?'));
+        for (const slot of [0, 1, 3, 4, 5, 6]) {
+            const font = resources.fonts.get(slot, 0);
+            for (const code of encodeWindows1252('äöüßéèêëàâçœñáíóúü¿¡')) assert.ok(font.glyph(code)?.image, `${slot}:${code}`);
+        }
+        assert.equal(resources.translate('A missing custom key'), 'A missing custom key');
+    });
+}

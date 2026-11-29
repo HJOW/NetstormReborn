@@ -1,0 +1,170 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 2400
+myTech = "bulf;thunderBattery;thunderArcher;thunderCannon"
+
+ai1Name = "Knight of Thunder"
+ai1Tech = "sunWalker;thunderArcher;thunderBattery;thunderCannon;bulf"
+ai1StartMoney = 2000
+ai1GeyserAttachments = 4
+ai1Collectors = 5
+ai1TimeBetweenMoves = 2
+
+ai2Name = "Marquis de Man o' War"
+ai2Tech = "sunWalker;rainBattery;rainAviary;sunAviary;sunCannon;rainWalker"
+ai2StartMoney = 5000
+ai2GeyserAttachments = 8
+ai2Collectors = 5
+ai2TimeBetweenMoves = 2
+
+title="¡Poder atronador!"
+
+[A.]
+<h2>¡Poder atronador!</h2>
+<i>"Para mantener al Trueno como tu amigo, debes convertirte en el Rayo". --Proverbio nimbiano</i>
+<p>
+Tu aliado, el Buen Duque del Trueno, está siendo atacado por el Marqués De Man o' War.
+<p>
+Mientras viajas a la isla del Duque para gestionar su defensa, una cosa queda clara: perder a este aliado te dejaría sin poder en la alineación del Trueno y posiblemente obstaculizaría todo el esfuerzo bélico.
+
+$Button=Más,Tell,A1.
+
+[A1.]
+<h2>¡Poder atronador!</h2>
+<p>
+Ya has oído hablar de este marqués antes. Es igualmente conocido por su desdén por tu capacidad de combate y su agudo ingenio.
+<p>
+¡Esta es tu oportunidad de detener su lengua para siempre!
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[@20]
+Llega una nota del Marqués:
+<p>
+<i>
+Saludos y felicidades!
+<p>
+Veo que has logrado engañar a tu pueblo haciéndole creer que eres un gobernante capaz.
+<p>
+De buena fe, creo que es mi deber como ciudadano de Nimbus desengañarlos de esta noción golpeándote contundentemente.
+</i>
+$Button=Sigue luchando,DoNothing,0
+
+[@120]
+Llega una nota del Marqués:
+<p>
+<i>
+Piense en las familias de quienes morirán hoy. No hagáis viudas a las buenas mujeres de vuestra nación. Incluso aunque sus hombres se hayan ido, seguirán sin recurrir a ti en busca de consuelo.
+<p>
+¿Salvarás esas preciosas vidas?
+</i>
+$Button=Rendirse,Tell,Surrender
+$Button=Continuar luchando,DoNothing,0
+
+
+
+[@360]
+Llega una nota del Marqués:
+<p>
+<i>
+Tus tácticas son tan transparentes como las mentiras que mantienen unido a tu imperio.
+</i>
+$Button=Sigue luchando,DoNothing,0
+
+[@500]
+Llega una nota del Marqués:
+<p>
+<i>
+Veo que su estilo de batalla es similar al de su señoría: cuando surge un verdadero desafío, siempre sale mal.
+</i>
+$Button=Responder,Tell,Wife
+$Button=ignorar,DoNothing,0
+
+[Wife]
+Envías una respuesta:
+<p>
+<i>
+Entonces mi honor debe ser mayor incluso que el de su esposa.
+</i>
+
+[@700]
+Llega una nota del Marqués:
+<p>
+<i>
+Podemos resolver esta batalla ahora mismo. Admite que eres un cobarde y retiraré mis fuerzas inmediatamente.
+</i>
+$Button=soy cobarde,DoNothing,0
+$Button=vete al infierno,DoNothing,0
+
+[@900]
+Llega una nota del Marqués:
+<p>
+<i>
+La batalla claramente ha ido a mi favor. Ríndete ahora y te proporcionaré el pañuelo de seda más fino para que sorbas.
+</i>
+$Button=Rendirse,Tell,Surrender
+$Button=Continuar luchando,DoNothing,0
+
+
+
+[Surrender]
+Ordenas la rendición y tus tropas dejan de luchar. Se quedan sorprendidos mientras avanzas con una bandera blanca en alto.
+<p>
+Cuando pasas al último soldado, te escupe a los pies.
+<p>
+<i>"Cobarde".</i>
+$Button=Partir en desgracia,LeaveBattle,1
+$Button=Mata a ese soldado,Tell,KillSoldier
+$Button=pelear,Tell,FightAgain
+
+[KillSoldier]
+Cuando levantas la mano contra el soldado, el hombre que está a su lado te hace tropezar. Antes de que te des cuenta, todos están sobre ti, maldiciendo a tu familia y tu nombre.
+<p>
+La tumba que nunca te levantarán habría leído:
+<p>
+"Asesinado por sus propios hombres"
+$Button=Morir patéticamente,LeaveBattle,1
+
+[FightAgain]
+Mientras arrojas la bandera blanca, tus tropas aplauden con un rugido atronador.
+<p>
+Sabían que la rendición era un acto de misericordia: los heridos de ambos bandos habían sido sacados sanos y salvos del conflicto.
+<p>
+Tu acto de bondad los ha inspirado y luchan con renovada intensidad.
+$Button=¡Sigue luchando!,DoNothing,0
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡Has aplastado al marqués!
+$Button=Enviar una nota al marqués,Tell,VictoryNote
+
+[VictoryNote]
+Le envías una nota al Marqués:
+<p>
+<i>
+He oído decir que el hombre que tiene más que decir es el que tiene menos amantes.
+<p>
+Veo que en tu caso esto es cierto: porque balbuceas como si fueras mil hombres y sólo te amas a ti mismo.
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,DissolvedAlliance
+
+[Failed]
+Llega una nota del Marqués:
+<p>
+<i>
+Es como dije, y ahora no tengo ningún ingenio que desperdiciar contigo. Siempre encuentro que la victoria vuelve aburrido el deporte de hostigar a mi oponente.
+<p>
+Ahora me he gastado en ti y ya no me sirves.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

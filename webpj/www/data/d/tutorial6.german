@@ -1,0 +1,141 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "RawPower"
+denyAscend = 1
+tutorialNumber = 6
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;windFactory;windBalloon;windWalker;windBattery;windArcher"
+
+myStartMoney = 7500
+myTech = "windBattery;windBalloon"
+
+aiOff = 1
+
+title = "Rohe Gewalt"
+
+[A.]
+<h2>Konforme Einheiten</h2>
+<i>"Welche Sünden haben wir begangen, daß wir solche Gewalt erfahren?"
+--Captain Villus Spakesmere über einen blutigen Sieg</i>
+<p>
+In dieser letzten Übungsmission haben Sie es mit einer neuen Kategorie von Verteidigungseinheiten zu tun. Glücklicherweise stehen Ihnen aber auch leistungsfähigere Kampfeinheiten zur Verfügung.
+<p>
+Das Wolkenreich von Nimbus wird von den drei Furien Wind, Regen und Donner beherrscht. In den bisherigen Übungsmissionen gab es keine Einheiten, die eine bestimmte Furien-Konformität besaßen, sondern lediglich universelle Einheiten, sogenannte "Sonneneinheiten".
+Sonneneinheiten sind vielseitig und einfach einzusetzen, aber nicht so leistungsfähig und spezialisiert wie Furien-konforme Einheiten.
+
+$Button=WEITER,Tell,A1.
+
+[A1.]
+<h2>Luftschiffe</h2>
+In dieser Übungsmission kommen Einheiten zum Einsatz, die in ihrer Konformität der Wind-Furie entsprechen. Als erstes lernen Sie in diesem Zusammenhang das "Luftschiff" kennen. Diese Einheit ist ein stark gepanzertes Lufttransportmedium, das Sturmkristalle einsammeln, Zaubersprüche erlernen und anwenden sowie feindliche Priester gefangennehmen kann, aber auch eine große Anzahl feindlicher Treffer verkraften kann.
+<p>
+In dieser Übungsmission stehen Ihnen keine Golems zur Verfügung. Setzen Sie statt dessen Luftschiffe ein, um Sturmkraft abzubauen. Als Lufttransportmedium benötigt ein Luftschiff keine Brücken, um die Geysire erreichen zu können!
+<p>
+<!"windBalloon.*"><br>
+            "Luftschiff"     
+$Button=ZURÜCK,Tell,A.
+$Button=WEITER,Tell,A2.
+
+[A2.]
+<h2>Ausgerichtete Energie, Teil 1</h2>
+Zusätzlich zu ihren hohen Sturmkraftkosten haben fortschrittliche Einheiten wie das Luftschiff einen höheren Energiebedarf.
+<p>
+Wie bereits erwähnt, ist Energie mit Wind, Regen oder Donner verbunden. Das Luftschiff benötigt beispielsweise zwei Windenergien und eine beliebige Art (z. B. „Sonne“). Wenn Sie das Luftschiff bauen, zeigt der Cursor zwei Windsymbole an <!"mana.8"><!"mana.8"> und eine Sonne <!"mana.11">. Während Sie den Cursor bewegen, leuchten die Symbole auf, wenn Sie die Anforderungen auf einer bestimmten Baustelle erfüllt haben. Jeder Generator und Tempel kann jeweils nur eine Energieeinheit liefern. Da das Luftschiff also zwei Wind- und eine Sonnenenergie benötigt, müssen Sie über mindestens drei Energievorräte verfügen; Beispielsweise würden zwei Windgeneratoren und ein Regentempel den Energiebedarf eines Luftschiffs decken.
+<p>
+Dies sind die Energiesymbole:<br>
+Unbeleuchtet:      <!"mana.0">            <!"mana.1">                 <!"mana.2">                  <!"mana.3"><br>
+Beleuchtet:          <!"mana.8">            <!"mana.9">                 <!"mana.10">                  <!"mana.11"><br>
+            „Wind“ „Regen“ „Donner“ „Sonne“  <br>
+
+$Button=ZURÜCK,Tell,A1.
+$Button=MEHR,Tell,A3.
+
+[A3.]
+<h2>Konforme Energie, Teil 2</h2>
+Denken Sie daran, daß Ihr Windtempel nur je eine Einheit Windenergie liefern kann. Um also die für die Errichtung eines Luftschiffes erforderliche Energieversorgung zu gewährleisten, müssen noch zwei Windgeneratoren aufgestellt werden.
+<p>
+Hinweis: In einer Sonnenproduktionsstätte können keine Furien-konformen Einheiten produziert werden. Für den Bau eines Luftschiffes muß eine Windproduktionsstätte vorhanden sein.
+<p>
+Lassen Sie nun von Ihrem Priester eine Windproduktionsstätte errichten, und geben Sie den "Windgenerator" sowie das "Luftschiff" in Produktion.
+<p>
+<I>Sobald das Luftschiff produziert wurde, wird die Übungsmission automatisch fortgesetzt.</I>
+
+$Button=ZURÜCK,Tell,A2.
+$Button=OK,DoNothing,0
+
+
+[B.]
+<h2>Lufttransportmedien</h2>
+<i>"Sicher, sie sind schneller. Sicher, sie sind problemloser. Aber meiner Meinung nach können sie dennoch nicht mit der guten alten Brücke konkurrieren." --Jameson Hoofa, Gründer der Gewerkschaft für Brückenbau</i>
+<p>
+Die Lufttransportmedien werden ähnlich gesteuert wie die Bodentransportmedien, z.B. Golems und Priester. Um ein Luftschiff damit zu beauftragen, Sturmkristalle abzubauen, klicken Sie zunächst das Luftschiff und anschließend den anzufliegenden Geysir mit der <c>linken Maustaste</c> an.
+<p>
+<I>Die Übungsmission wird fortgesetzt, nachdem Ihr Luftschiff den ersten Sturmkristall in Ihrem Tempel abgeliefert hat.</I>
+<p>
+Hinweis: Nehmen Sie sich vor den feindlichen Kampfeinheiten im Süden in Acht!
+
+[C.]
+<h2>Armbrüste, Teil 1</h2>
+In dieser Übungsmission besitzen Sie bereits das Wissen über die Wind-konforme "Armbrust". Diese Kampfeinheit hat eine weitaus größere Reichweite und Schußkraft als ein Sonnenscheibenwerfer, allerdings feuert sie nicht in alle Richtungen, sondern lediglich innerhalb eines bestimmten Winkels. 
+<p>
+Geben Sie nun eine Armbrust in Produktion. Da zur Zeit alle Produktionsplätze belegt sind, müssen Sie allerdings zunächst Ihre Windproduktionsstätte erweitern.
+<p>
+<I>Die Übungsmission wird automatisch fortgesetzt, sobald die Produktion einer Armbrust möglich ist.</I>
+<p>
+    <!"windArcher.*"><br>
+"Armbrust"
+$Button=OK,DoNothing,0
+
+[D.] 
+<h2>Armbrüste, Teil 2</h2>
+<i>"Wenn sie uns mehr bezahlen würden, könnten wir die Schußreichweite auf 360 Grad erweitern." --Unbekannter Armbrustschütze</i>
+<p>
+Vor ihrer Plazierung können Sie die Armbrust mit der <c>rechten Maustaste</c> anklicken, um festzulegen, in welchen Quadranten sie feuern soll. Anhand der Reichweitenanzeige können Sie die mögliche Zielerfassung feststellen.
+<p>
+Errichten Sie auf Ihrer Insel eine Armbrust, um sich gegen anfliegende Helibomber verteidigen zu können. Bevor sie die Armbrust endgültig plazieren, sollten Sie sie in die gewünschte Zielrichtung drehen.
+Zur Errichtung einer Armbrust werden eine Einheit Windenergie und eine Einheit Sonnenenergie benötigt. Der Bau einer Armbrust kostet {global.crossbowCost} Sturmkrafteinheiten. Sie sollten deshalb auf jeden Fall dafür sorgen, daß Ihr Luftschiff weiterhin kontinuierlich Sturmkristalle einsammelt.
+<p>
+<I>Die Übungsmission wird fortgesetzt, wenn Sie eine Armbrust errichtet haben.</I>
+$Button=OK,DoNothing,0
+
+[E.]
+<h2>Barrikaden</h2>
+<i>"Zwischen Nimbus und dem Rest des Universums befindet sich eine endlose brennende Barriere." -Die Schrift von Nimbus</i>
+<p>
+Ihr Gegner in dieser Übungsmission hat auf seiner Insel eine Sonnenbarrikade errichtet. Zwischen den vier Barrikadeneinheiten werden Kraftfelder erzeugt, die alle eingehenden Geschosse abwehren. Um den Kampf gewinnen zu können, müssen Sie diese Barrikaden vernichten.
+<p>
+Überraschenderweise reichen die Armbrüste vollkommen aus, um die feindlichen Einheiten zu besiegen. Sie müssen jedoch darauf achten, daß Sie Ihre Kampfeinheiten außerhalb der Schußlinie der feindlichen Donnerkanonen errichten, da Ihnen in dieser Übungsmission keine Verteidigungseinheiten zur Verfügung stehen, die Sie als Schutzschild einsetzen könnten!
+<p>
+<I>Sobald Sie alle feindlichen Donnerkanonen, Helihangars und Sonnenscheibenwerfer vernichtet haben, ist diese Übungsmission abgeschlossen.</I>
+<p>
+Ausnahmsweise brauchen Sie sich in diesem Kampf nicht um die Gefangennahme des feindlichen Priesters zu kümmern. Viel Glück!
+<p>
+          <!"sunFence.*"><br>
+    "Sonnenbarrikade"
+$Button=OK,Tell,C1.
+
+
+[F.]
+<h2>Mission erfolgreich abgeschlossen</h2>
+<i>
+"Ein nicht ausgebildeter Mann ist harmlos.
+Ein gut ausgebildeter Mann ist unschlagbar.
+Ein halbwegs gut ausgebildeter Mann ist lediglich gefährlich." --Verfasser unbekannt</i>
+<p>
+Gute Arbeit! Sie haben das Übungsprogramm erfolgreich absolviert und dürfen sich nun gemäß der oben genannten Faustregel als halbwegs gut ausgebildet betrachten. Um Ihre Ausbildung abzuschließen, müssen Sie Ihre neu erworbenen Fertigkeiten jedoch noch in den vielen NetStorm-Einzelspieler-Missionen unter Beweis stellen und perfektionieren.
+<p>
+Im Wolkenreich von Nimbus gibt es mehr als zwanzig einzigartige Kampfeinheiten, von denen jede ihre besonderen strategischen Vorteile hat. Nach und nach werden Sie all diese Einheiten in den Kampagnen-Missionen kennenlernen. Denken Sie daran, daß Sie nähere Informationen zu sämtlichen Einheiten abrufen können, indem Sie die betreffende Einheit mit der <c>rechten Maustaste</c> anklicken und dann den Menüpunkt <c>Info</c> auswählen.
+<p>
+Fahren Sie nun mit einer der zahlreichen Kampagnen-Missionen fort, oder spielen Sie online gegen andere Mitspieler.
+<p>
+Viel Spaß!
+<$Config,Done{mission.fileName}=1>
+$Button=Übungsmission beenden,LeaveBattle,1
+
+
+[END]
+																		 
+																		 

@@ -1,0 +1,1969 @@
+﻿[COMMENTS]
+
+[*********]
+
+
+
+[GUILD SYSTEM WAS KILLED IT WAS A BAD IDEA!!!]
+
+[REVISED GUILD SYSTEM V 1.2]
+
+[ADMINZONE]
+$Input=Entrez dans la zone pour ajouter un laissez-passer utilisateur,0,ADMINZONE2
+
+[ADMINZONE2]
+<$adminsetzone,{param.1}>
+
+[ADMINGETTAG]
+$Input=Entrez le tag pour le joueur,1,ADMINGETTAG2
+
+[ADMINGETTAG2]
+<$adminsetTag,{param.1}>
+
+[REGGUILD]
+$Input=Entrez votre nom de guilde,1,REGGUILD1
+
+[REGGUILD1]
+<$Config,GUILDPARAM1={param.1}>
+$Input=Entrez votre mot de passe de guilde,1,REGGUILD2
+
+[REGGUILD2]
+<$Config,GUILDPARAM2={param.1}>
+<$Tell,REGGUILD3>
+
+[REGGUILD3]
+Ces informations sont-elles correctes ? Nom de la guilde :{GUILDPARAM1}<br>
+Mot de passe de guilde :{GUILDPARAM2}<br>
+$Button=Oui,Tell,ZSEND(GUILDNEW,{GUILDPARAM1},{GUILDPARAM2})
+$Button=Non,Tell,REGGUILD
+$Button=Abandonner,DoNothing,1
+
+
+[GUILDLOGIN]
+<$Config,GUILDPARAM3={param.1}>
+$Input=Entrez votre nom de guilde,1,GUILDLOGIN2
+
+[GUILDLOGIN2]
+<$Config,GUILDPARAM1={param.1}>
+$Input=Entrez votre mot de passe de guilde,1,GUILDLOGIN3
+
+[GUILDLOGIN3]
+<$Config,GUILDPARAM2={param.1}>
+<$Tell,GUILDLOGIN4>
+
+[GUILDLOGIN4]
+<$Tell,ZSEND({GUILDPARAM3},{GUILDPARAM1},{GUILDPARAM2})>
+
+
+
+[GUILD SYSTEM V 1.0 Disbaneded]
+
+[SSSUPDATEZONE]
+<$RefreshPlayers>
+<$MenuJustClosed,0>
+
+[SSSGuildAdd]
+<$Config,GUILDADDLAST={param.1}>
+<$Tell,GuildAskPass>
+<$MenuJustClosed,0>
+
+[SSSGuildAskPass]
+$Input=Entrez votre mot de passe de guilde,1,GuildAskPass2
+<$MenuJustClosed,0>
+
+[SSSGuildAskPass2]
+<$Config,GUILDADDLASTP={param.1}>
+<$Tell,GuildSendData>
+<$MenuJustClosed,0>
+
+[SSSGuildSendData]
+$Zsend=GUILDADD,{GUILDADDLAST},{GUILDADDLASTP}
+<$MenuJustClosed,0>
+
+[SSSYourguildWasAdded]
+<$RequestMenu,GuildAdded>
+
+[SSSYourguildfail]
+<$RequestMenu,GuildAddedFail>
+
+
+[GENERAL SYSTEM]
+[SetIslands]
+<$config,theammode={param.1}>
+<$ReloadTheams,0>
+<$MenuJustClosed,0>
+
+
+[ NETWORK SYSTEM V1.0]
+
+[ZSEND]
+$Zsend={param.1},{param.2},{param.3}
+<$MenuJustClosed,0>
+
+
+[BattleOver6]
+<h2>{H2}Bataille terminée</h2>
+{Text}
+<$MoveDialog,br>
+$Button=Continuer,GoMultiplayer,1
+
+
+[ChangeFirewall]
+<h2>{H2}Basculer l'état de diagnostic du serveur</h2>
+{Text}Vous êtes sur le point de basculer l'état de diagnostic du serveur !<br>
+Pour que cette modification soit appliquée correctement, vous devrez vous déconnecter du serveur.<br>
+Êtes-vous sûr d'être prêt à vous déconnecter du serveur ?<br>
+$Button=Oui,Tell,ToggleMyFirewall
+$Button=Non,DoNothing,0
+
+[ToggleMyFirewall]
+<?{passedDiags}>
+	<$config,passedDiags=0>
+</?>
+<?!{passedDiags}>
+	<$config,passedDiags=1>
+</?>
+<$GoMultiplayer>
+<$MenuJustClosed,0>
+[New GAme system Starts Here]
+
+
+[DENYSALVAGE]
+<h2>{H2}Récupération refusée</h2>
+<p>{Text}
+Il n’est pas judicieux de sauver des bâtiments importants à l’heure actuelle. La récupération ne fournit que 25 % de la puissance de tempête du bâtiment que vous détruisez – le reste se dissipe dans l'environnement.
+<p>
+Il s'agit généralement d'une option de dernier recours utilisée lors des batailles.
+<p>
+$Button=OK,DoNothing,0
+
+
+
+
+[PlayerInfo]
+<h2>{H2}Gestionnaire de niveaux            </h2>
+
+{Text}~5{FragIcon}{FragName}{Accent}: {CText}{param.4}<br>
+{Text}{ShardIcon}{ShardName}{Accent}: {CText}{param.3}<a herf="cmd:Tell,CraftWarning({param.1},{param.2},{param.3},{param.4})"> {Accent}({Link}Pierre artisanale{Accent})</a>{Text}~5<br>
+{Text}{StoneIcon}{StoneName}{Accent}: {CText}{param.2}<br>
+$Button=OK,DoNothing,0
+
+
+[CraftWarning]
+<?l {param.3}={ShardtoStone}>
+<h2>{H2}Vous ne pouvez pas fabriquer pour le moment</h2>
+{Text}Vous n'en avez actuellement pas assez {ShardName} fabriquer un {StoneName} à ce moment.<br>
+L'artisanat nécessite {ShardtoStone} {ShardName} et tu n'as que {param.3} {ShardName} à ce moment<br>
+</?>
+<?l! {param.3}={ShardtoStone}>
+vous pouvez fabriquer ça !
+</?>
+$Button=Retour,Tell,PlayerInfo({param.1},{param.2},{param.3},{param.4})
+$Button=OK,DoNothing,0
+
+[PROFILE SYSTEM STARTS HERE]
+
+[LoadProfiles]
+<$tell,ShowProfileList({ProfileSpec})>
+
+
+
+[ShowProfileList]
+<h2>{H2}Profils</h2>
+<p>{Text}
+Sélectionnez le profil que vous souhaitez prévisualiser dans la liste ci-dessous.
+$Menu=#{param.1},Tell,PreiverProfile({cur.file})
+$Button=Annuler,DoNothing,0
+
+
+[PreiverProfile]
+<h2>{H2}Profil {{param.1}.Titre}</h2>
+<p>
+{Text}Auteur{Accent}:{Text} {{param.1}.Auteur}<br>
+{Text}Date{Accent}:{Text} {{param.1}.Date}<br>
+{Text}Site Internet{Accent}:{Text} <a herf="http://{{param.1}.WebSite}">{{param.1}.SiteWeb}<br>
+$Button=Retour,Tell,LoadProfiles
+$Button=Activer,Tell,SetProfile({param.1})
+
+[SetProfile]
+
+<$config,MenuTitleColor="{{param.1}.MenuTitleColor}">
+<$config,MenuTitleBGColor="{{param.1}.MenuTitleBGColor}">
+<$config,MenuHeaderColor="{{param.1}.MenuHeaderColor}">
+<$config,MenuHeaderBGColor="{{param.1}.MenuHeaderBGColor}">
+<$config,MenuColor="{{param.1}.MenuColor}">
+<$config,MenuBGColor="{{param.1}.MenuBGColor}">
+<$config,MenuCheckedColor="{{param.1}.MenuCheckedColor}">
+<$config,MenuCheckedBGColor="{{param.1}.MenuCheckedBGColor}">
+<$config,MenuSubColor="{{param.1}.MenuSubColor}">
+<$config,MenuSubBGColor="{{param.1}.MenuSubBGColor}">
+
+<$config,BE="{{param.1}.BE}">
+<$config,H1="{{param.1}.H1}">
+<$config,H2="{{param.1}.H2}">
+<$config,H3="{{param.1}.H3}">
+<$config,Text="{{param.1}.Text}">
+<$config,Link="{{param.1}.Link}">
+<$config,CText="{{param.1}.CText}">
+<$config,Accent="{{param.1}.Accent}">
+<$config,Alert="{{param.1}.Alert}">
+
+<$tell,ProfileDone>
+
+
+
+[this shit was killed]
+
+<$config,BattleIcon="{{param.1}.BattleIcon}">
+<$config,AlliesIcon="{{param.1}.AlliesIcon}">
+<$config,GeneralIcon="{{param.1}.GeneralIcon}">
+<$config,WhisperIcon="{{param.1}.WhisperIcon}">
+<$config,ObserverIcon="{{param.1}.ObserverIcon}">
+<$config,Count1Icon="{{param.1}.Count1Icon}">
+<$config,Count5Icon="{{{param.1}.Count5Icon}">
+<$config,Count10Icon="{{param.1}.Count10Icon}">
+[END OF DEAD SHIT]
+
+[saveingthis]
+<$config,="{{param.1}.}">
+
+[ProfileDone]
+<h2>{H2}Profils</h2>
+<p>{Text}
+Votre profil a été défini !
+$Button= OK,DoNothing,0
+
+
+[SETSIZE]
+<h1>{H1}~aAVERTISSEMENT !</h1>
+{BE}{Text}Vous êtes sur le point de changer la résolution de votre écran en ({CText}{param.1} {Text}par {CText}{param.2}{Text})<br><br> 
+Cela nécessite Netstorm à {Alert}redémarrer{Text} Êtes-vous sûr de vouloir faire cela à ce moment-là ?
+$Button=Oui,Tell,SetSize2({param.1},{param.2})
+$Button=Non,DoNothing,0
+
+
+
+
+[SetSize2]
+<$Config,SCREENW={param.1}>
+<$Config,SCREENH={param.2}>
+$OnExit=test,QuitApp,99
+<$MenuJustClosed,0>
+
+
+
+
+
+[SETSIZEold]
+<$Config,SCREENW={param.1}>
+<$Config,SCREENH={param.2}>
+<$MenuJustClosed,0>
+
+[PriestImmobile]
+<$Warning,"~B~E~yNotre prêtre a été immobilisé">
+
+[islandUnderAttack]
+<$Warning,"~B~E~yNotre île est attaquée">
+
+
+
+[AdminBcast]
+$Input=Message public diffusé à grande échelle,1,BcastReturn
+
+[BcastReturn]
+<$adminbcast,{param.1}>
+<$MenuJustClosed,0>
+
+
+[AdminMcast]
+$Input=Message public MCast,1,McastReturn
+
+[McastReturn]
+<$adminmcast,{param.1}>
+<$MenuJustClosed,0>
+
+[***********************************************************]
+[ZoneLocked]
+<h2>{H2}Zone restreinte</h2>
+<p>{Text}
+La zone dans laquelle vous essayez d'entrer a actuellement un statut restreint et vous n'êtes actuellement pas autorisé à entrer dans cette zone.<br>
+$Button=OK,DoNothing,0
+[***********************************************************]
+[UserNotUpdated]
+<h2>{H2}Non validé</h2>
+<p>{Text}
+Votre copie de Netstorm ne peut pas être validé comme étant à jour parce que vous avez choisi de ne pas exécuter le programme de mise à jour automatique ou que le programme de mise à jour automatique n'a pas réussi à valider votre version avec les standards actuels.
+<p>
+Vous ne serez pas autorisé à jouer en multijoueur, mais vous pourrez jouer en solo ou en LAN.
+$Button=OK,DoNothing,0
+[***********************************************************]
+
+[WELCOME]
+<background="nsisles">
+<h2>{H2}NetStorm</h2>
+<p>{Text}
+Vous êtes sur le point d'entrer dans le monde de Nimbus, un royaume de forteresses insulaires flottant au-dessus des nuages.
+<p>
+Votre mission est de capturer les grands prêtres ennemis et de les sacrifier aux Furies pour acquérir des connaissances et du pouvoir.
+
+$Button=OK,Tell,Welcome2
+
+
+[***********************************************************]
+[WELCOME2]
+<$config,welcomeGiven=1>
+<background="nsisles">
+<h2>{H2}NetStorm</h2>
+<p>{Text}
+NetStorm est assez différent des autres jeux d'action-stratégie. Nous vous invitons à jouer aux premières missions avant de passer aux jeux multijoueurs.
+<p>
+Les premières missions introduiront des concepts importants tels que l'énergie et la construction de ponts, qui sont essentiels au succès dans les scénarios solo et multijoueurs.
+<p>
+$Button=Jouez aux premières missions,MissionBegin,Tutorial1
+$Button=Menu principal,Tell,Blank
+
+
+[***********************************************************]
+[About]
+<h2>{H2}NetStorm</h2>
+<p>{Text}
+Version {version}
+<p>
+(c) 1997 Titanic Entertainment, Inc. et Activision Inc.<br>
+{gamemaster}.{gameminor} Patch de Ticonderoga Entertainment.<br>
+$Button=OK,DoNothing,0
+
+[***********************************************************]
+[NotImplemented]
+<h2>{H2}Pas encore mis en œuvre</h2>
+<p>{Text}
+Désolé, cette fonction n'a pas encore été implémentée ou a été temporairement désactivée pour la démo en raison d'une instabilité.
+<br>
+Si vous recevez ce message par erreur, votre numéro de version est {version}.
+$Button=OK,Tell,{global.priorTell}
+
+
+[***********************************************************]
+[PlayerSubIdNotFound]
+<h2>{H2}Aucune information pour le joueur #{p.handle}</h2>
+<p>{Text}
+Aucune information n'a été trouvée pour le compte donné.
+<p>
+
+$Button=OK,DoNothing,0
+
+
+[***********************************************************]
+[TechSupport]
+<h2>{H2}Assistance technique</h2>
+<p>{Text}
+Avant de nous contacter pour obtenir de l'aide, nous vous suggérons de consulter le fichier d'aide technique fourni avec ce jeu. Depuis votre Windows {CText}Démarrer{Text} sélection de menu {CText}Programmes{Text} / {CText}NetStorm{Text} / {CText}Aide technique{Text}
+pour voir plus d'informations. L'exécution de ce programme peut prendre vingt secondes ou plus, alors soyez patient.
+<p>
+Vous pouvez envoyer un e-mail {SUPPORTNAME} support technique à <a href="mailto:{EMAIL1}">{Link}{EMAIL1}</a>{Text}
+pour obtenir de l'aide.
+<p>
+
+
+[***********************************************************]
+[SETUP]
+<h2>{H2}Configuration</h2>
+<p>{Text}
+NetStormLe programme d'installation de est en cours de démarrage. Veuillez attendre que le programme apparaisse, puis entrez les informations requises.
+<p>
+Si vous vous inscrivez pendant que l'installation est en cours, cette forteresse prendra le pseudo avec lequel vous vous inscrivez.
+<p>
+Lorsque vous êtes prêt, quittez l'installation et cliquez sur le bouton ci-dessous.
+$Button=La configuration est terminée,AccountSetup,1
+
+
+[***********************************************************]
+[QUITABANDON]
+<h2>{H2}Quitter le programme</h2>
+<p>{Text}
+Il y a une bataille en cours. Êtes-vous certain de vouloir arrêter NetStorm et revenir au bureau maintenant ?
+<p>
+$Button=Quitter,QuitApp,99
+$Button=Continuez à jouer,DoNothing,0
+
+
+[***********************************************************]
+[BuildNoBucks]
+<h2>{H2}Puissance de tempête nécessaire</h2>
+<p>{Text}
+Tu n'en as pas assez <a href="stormPowerHelp">{Link}Puissance de tempête</a>{Text} pour créer ce bâtiment.
+<p>
+Vous pouvez déterminer la quantité de puissance de tempête nécessaire en regardant le nombre dans le menu de construction du Grand Prêtre dans le coin supérieur gauche de votre écran. Si le numéro apparaît en rouge, comme ceci 
+~r210{Text}<!"fortgump.3">, vous savez que vous avez besoin de plus de puissance de tempête.
+
+
+[***********************************************************]
+[NoTechTheme]
+<h2>{H2}Ne peut pas construire</h2>
+<p>{Text}
+Vous ne pouvez pas construire <a href="factoryHelp">{Link}un atelier</a>{Text} de cet alignement jusqu'à ce que vous contrôliez <a href="technologyHelp">{Link}Connaissance</a>{Text} du même alignement. En d’autres termes, un Rain Workshop ne peut être utilisé que pour créer <a href="unitHelp">{Link}Unités</a>{Text} qui sont orientés pluie.
+
+
+[***********************************************************]
+[UpgradeNoBucks]
+<h2>{H2}Puissance de tempête nécessaire</h2>
+<p>{Text}
+Tu n'en as pas assez <a href="stormPowerHelp">{Link}Puissance de tempête</a>{Text} pour améliorer cet atelier.
+<p>
+Vous pouvez déterminer la quantité de puissance de tempête nécessaire en regardant le nombre dans le menu de construction du Grand Prêtre dans le coin supérieur gauche de votre écran. Si le numéro apparaît en rouge, comme ceci 
+~r210{Text}<!"fortgump.3">, vous savez que vous avez besoin de plus de puissance de tempête.
+
+
+[***********************************************************]
+[NameRequired]
+<h2>{H2}Nom unique requis</h2>
+{Text}
+Une forteresse portant ce nom existe déjà sur cet ordinateur. Veuillez choisir un nom unique pour votre forteresse.
+<p>
+$Button=OK,DoNothing,0
+
+
+
+[***********************************************************]
+[DEMOVILLE]
+<background="nsisles">
+<h2>{H2}NetStorm</h2>
+<p>{Text}
+Veuillez choisir la démo que vous souhaitez voir :
+<p>
+
+$Timeout=120,Tell,Blank
+
+$Menu=La tempête fait rage,StartDemo,DemoStormRages
+$Menu=Démo de "Guard My Back",StartDemo,GuardMyBack
+$Menu=Démo de "Dissolved Alliance",StartDemo,DissolvedAlliance
+
+$Button=Annuler,Tell,Blank
+
+[***********************************************************]
+[DemoAi1TempleDead]
+<$MissionAbort,1>
+
+[DemoGoodTeamDead]
+<$MissionAbort,1>
+
+[DemoBadTeamDead]
+<$MissionAbort,1>
+
+[***********************************************************]
+[Demo]
+<h2>{H2}Démo de NetStorm</h2>
+<p>{Text}
+Cette démonstration montrera votre île en bataille, mais contrôlée par l'ordinateur.
+<p>
+Si vous le souhaitez, vous pouvez déposer des unités comme dans le jeu, pour aider votre île à remporter la victoire.
+
+$Timeout=15,DoNothing,0
+
+
+[***********************************************************]
+[MetaVerDiff]
+<h2>{H2}Différence de version</h2>
+<p>{Text}
+Vous essayez de vous connecter à un serveur de challenge dont la version est {param.1}. Votre jeu est en version {MAJOR_VERSION}.{MINOR_VERSION} qui est incompatible avec la version du serveur. Vous devez soit mettre à jour votre version, soit trouver un serveur de défi plus moderne.
+<p>
+Si vous devez mettre à jour votre version, les mises à jour se trouvent à l'adresse :<br>
+<a href="http://{UPDATEURL}">{Link}{UPDATEURL}</a>{Text}
+<p>
+$Button=OK,SaveGoMain,0
+
+
+[***********************************************************]
+[GameVerDiff]
+<h2>{H2}Différence de version</h2>
+<p>{Text}
+Vous essayez de vous connecter à un serveur de jeu dont la version est {param.1}. Votre jeu est en version {MAJOR_VERSION}.{MINOR_VERSION} ce qui est incompatible avec cette version du serveur de jeu. Vous devez soit mettre à jour votre version, soit jouer avec quelqu'un qui possède la même version que vous.
+<p>
+Si vous devez mettre à jour votre version, les mises à jour se trouvent à l'adresse :<br>
+<a href="http://{UPDATEURL}">{Text}{UPDATEURL}</a>{Text}
+<p>
+$Button=OK,SaveGoMain,0
+
+
+[***********************************************************]
+[PieceDump]
+{Text}
+La liste complète des pièces a été écrite dans le fichier HTML<br>
+<b> "<a href="file:NetStormPieceList.html">{Link}NetStormListe des pièces</a>"</b>{text}
+<br>
+dans le répertoire principal de votre jeu.
+
+
+[***********************************************************]
+[SalvageVortex]
+<h2>{H2}Avertissement</h2>
+<p>{Text}
+Si vous choisissez de récupérer ce temple, vous ne pourrez pas accumuler de puissance de tempête supplémentaire et vous ne pourrez pas construire de ponts.
+<p>
+Êtes-vous sûr de vouloir le récupérer ?
+<br>
+$Button=Récupérez-le,Salvage,{global.salvageSid}
+$Button=Annuler,DoNothing,0
+
+
+[***********************************************************]
+[SalvageInf]
+<h2>{H2}Avertissement</h2>
+<p>{Text}
+Si vous récupérez cela, vous risquez de perdre la capacité de produire une ou plusieurs unités de combat.
+<p>
+Êtes-vous sûr de vouloir le récupérer ?
+$Button=Récupérez-le !,Salvage,{global.salvageSid}
+$Button=Annuler,DoNothing,0
+
+
+[***********************************************************]
+[BeginCapture]
+<h2>{H2}Commencer la capture</h2>
+<p>{Text}
+Souhaitez-vous commencer à filmer un film maintenant ?
+$Button=Commencer la capture,Capture,1
+$Button=Annuler,DoNothing,0
+
+
+[***********************************************************]
+[EndCapture]
+<h2>{H2}Fin de la capture</h2>
+<p>{Text}
+La capture a été écrite dans les fichiers appelés {gifSequenceName}000.bmp et ainsi de suite.
+
+[PlacingIslands]
+{Text}
+À gauche, un aperçu de cette carte. Pour ajouter une nouvelle île, faites un clic gauche sur l'une des îles sous la fenêtre d'aperçu. Cliquez ensuite à nouveau pour déposer la nouvelle île sur la carte.
+<p>
+Pour annuler sans placer, cliquez à nouveau sur l'image de l'île en bas de la fenêtre.
+
+
+[***********************************************************]
+[CSLGenericFail]
+<h2>{H2}Échec de la connexion au défi !</h2>
+{Text}
+Votre tentative de connexion au serveur Challenge a échoué pour une raison inconnue.
+<p>
+Vérifier <a href="http://{UPDATEURL}">{Link}{UPDATEURL}</a> {Text} Pour information
+
+
+[***********************************************************]
+[CSLServerFull]
+<h2>{H2}Échec de la connexion au défi !</h2>
+{Text}
+Vous n'avez pas pu vous connecter au serveur Challenge car il n'y a plus de place pour les nouveaux joueurs.
+<p>
+Essayez un autre serveur ou réessayez plus tard.
+
+
+[***********************************************************]
+[CSLBadNameLen]
+<h2>{H2}Échec de la connexion au défi !</h2>
+{Text}
+La longueur du nom reçue par le serveur n'était pas valide.
+<p>
+Vérifier <a href="http://{UPDATEURL}">{Link}{UPDATEURL}</a> {Text} Pour information
+
+[***********************************************************]
+[CSLAlreadyHere]
+<h2>{H2}Échec de la connexion au défi !</h2>
+{Text}
+Vous n'avez pas pu vous connecter au serveur Challenge car un autre utilisateur est connecté avec le même numéro Fort ID que le vôtre.
+<p>
+Créez un nouveau Fort multijoueur et essayez de vous connecter à nouveau.<br>
+
+
+[***********************************************************]
+[TellGifWritten]
+<h2>{H2}Capture d'écran écrite</h2>
+{Br}
+Cette capture d'écran a été écrite dans le fichier
+<p>
+{CText}<b>{InstallDir}{GifOutSpec}</b>{Text}
+<p>
+$Button=Voir,URL,file:///{InstallDir}{GifOutSpec}
+$Button=OK,DoNothing,0
+
+
+[***********************************************************]
+[WarnPriestTaken]
+<$Warning,~B~E~a{param.5}{param.3} ~aLe prêtre a été capturé par {param.4}{param.2}~a!>
+
+[WarnYourPriestTaken]
+<$Warning,~B~E~a Votre prêtre a été capturé par {param.4}{param.2}~a!>
+
+
+[***********************************************************]
+[WarnNeutralPriestTaken]
+<$Warning,~B~E~a Un prêtre neutre a été capturé par {param.5}{param.2}~a!>
+
+[***********************************************************]
+[BecomingServer]
+<h2>{H2}Devenir serveur</h2>
+<p>{Text}
+La connexion au serveur de jeu a été perdue. Votre machine a été élue nouveau serveur. Vous pouvez rencontrer quelques retards pendant que les autres joueurs se reconnectent à votre machine.
+<p>
+Si votre machine est inaccessible aux autres, le jeu se terminera prématurément.
+
+
+[***********************************************************]
+[ConfirmRetreat]
+<h2>{H2}Quitter la bataille</h2>
+<p>{Text}
+Etes-vous certain de vouloir quitter cette bataille ?
+<p>
+Vous ne pourrez pas revenir si vous choisissez de le faire.
+
+$Button=Départ,LeaveBattle,1
+$Button=Rester,DoNothing,0
+
+
+[***********************************************************]
+[LoadEditable]
+<h2>{H2}Charger la carte de bataille</h2>
+<p>{Text}
+Sélectionnez la bataille que vous souhaitez charger dans la liste ci-dessous.
+$Menu=*SOLISTE*,DoNothing,0
+$Button=Créer une nouvelle carte,tell,LOADLOADFORT
+$Button=Annuler,Tell,Blank
+
+[LOADLOADFORT]
+<$tell,LoadEditable>
+<$NewFort,0>
+
+
+
+[***********************************************************]
+[LoadMultiplayer]
+<h2>{H2}Charger un jeu multi-joueurs</h2>
+<p>{Text}
+Sélectionnez la partie sauvegardée que vous souhaitez charger dans la liste ci-dessous.
+
+$Menu=*LISTEFORT*,DoNothing,0
+$Button=Créer un nouveau jeu,tell,LOADLOADFORT1
+$Button=Annuler,DoNothing,0
+
+[LOADLOADFORT1]
+<$tell,LoadMultiplayer>
+<$NewFort,0>
+[***********************************************************]
+[LeaveEditMode]
+<h2>{H2}Quitter le mode édition</h2>
+<p>{Text}
+Souhaitez-vous enregistrer cette carte maintenant ?
+
+$Button=Oui,SaveGoMain,1
+$Button=Non,SaveGoMain,0
+$Button=Annuler,DoNothing,0
+
+
+[***********************************************************]
+[QuitEditMode]
+<h2>{H2}Quitter NetStorm</h2>
+<p>{Text}
+Quitter maintenant sans enregistrer ?
+
+$Button=Oui,QuitApp,99
+$Button=Non,DoNothing,0
+
+[***********************************************************]
+[ABORT]
+<h2>{H2}Quitter la mission ?</h2>
+<p>{Text}
+Souhaitez-vous quitter cette mission et revenir au menu principal maintenant ?
+<p>
+$Button=Menu principal,LeaveBattle,1
+$Button=Rejouer la mission,MissionRestart,0
+$Button=Continuer la mission,DoNothing,0
+
+[***********************************************************]
+[TryAgain]
+{Text} 
+Souhaitez-vous tenter la mission {CText}{mission.title}{Text} encore ?
+<p>
+$Button=Rejouer la mission,MissionRestart,0
+$Button=Quitter les missions,MissionAbort,1
+
+[***********************************************************]
+[SetOwner]
+<h2>{H2}Définir le joueur</h2>
+<p>{Text}
+Rendre cette unité la propriété de quel joueur ?
+
+$Menu=~[C.84]Joueur humain,SetOwner,1
+$Menu=~[C.249]Ordinateur n°1,SetOwner,2
+$Menu=~[C.184]Ordinateur n°2,SetOwner,3
+$Menu=~[C.140]Ordinateur n°3,SetOwner,4
+$Menu=~[C.150]Ordinateur n°4,SetOwner,5
+$Menu=~[C.112]Ordinateur n°5,SetOwner,6
+$Menu=~[C.156]Ordinateur n°6,SetOwner,7
+$Menu=~[C.222]Ordinateur n°7,SetOwner,8
+$Button=Aucun propriétaire,SetOwner,0
+$Button=Annuler,DoNothing,0
+
+[***********************************************************]
+[Campaign]
+<$tell,offical6.Overview>
+[UCampaign]
+<background="nsstart">
+<h2>{H2}Campagne</h2>
+<p>{Text}
+Quelle section aimeriez-vous jouer ?<br>
+$Timeout=120,Tell,Blank
+
+$Menu=@{guideSpec},Tell,{cur.file}.overview
+
+$Button=Retour,Tell,Blank
+
+[***********************************************************]
+[Credits]
+<background="nsstart">
+<h2>{H2}NetStorm Crédits</h2>
+$Menu=Netstorm Crédits de mise à jour 10.72,Tell,CreditsNew
+$Menu=Netstorm Crédits originaux,Tell,Creditsold
+$Button=Annuler,Tell,Blank
+
+
+
+
+[CreditsNew]
+<background="nsstart">
+<h2>{H2}NetStorm Crédits de mise à jour 10.72</h2>
+<p>{Text}
+Patch développé par Ticonderoga Entertainment
+<p>
+{CText}Programmation{Text}<br>
+Fleet_Admiral, chef de projet et développeur principal.<br>
+Wishmaster, Assistant développeur.<br>
+Rangerone, logiciel de mise à jour automatique.<br>
+<br>
+{CText}Graphiques{Text}<br>
+DWMI, graphiques 3D et gestionnaire graphique.<br>
+Robban, graphiques 3D.<br>
+Cirrostratus, art conceptuel.<br> 
+Fleet_Admiral, art 2D et concepts généraux.<br>
+<br>
+{CText}Son{Text}<br>
+Dwia, technicienne du son.<br> 
+Dwindlin, technicien du son.<br>
+<br>
+$Timeout=20,Tell,CreditsNew1
+$Button=Plus,Tell,CreditsNew1
+$Button=Retour,Tell,Credits
+$Button=Annuler,Tell,Blank
+
+[CreditsNew1]
+<background="nsstart">
+<h2>{H2}NetStorm Crédits de mise à jour 10.72</h2>
+<p>{Text}
+{CText}Script{Text}<br>
+Fleet_Admiral, scénariste anglais en chef.<br>
+Samthemon, scénariste anglais.<br>
+AmericanEagle, rédacteur de fichiers d'aide.<br>
+Dwindlin, rédacteur de fichiers d'aide.<br>
+MrBig, rédacteur de fichiers d'aide.<br>
+Ventusmori, rédacteur de fichiers d'aide.<br>
+Whirlibulf, rédacteur de fichiers d'aide.<br>
+Kenzo, rédacteur de fichiers d'aide.<br>
+<br>
+{CText}Solde unitaire{Text}<br>
+MrBig, testeur principal et balance unitaire.<br> 
+Cliff, solde unitaire.<br>
+Kain, solde unitaire.<br>
+<br>
+{CText}D'autres{Text}<br>
+Coordinateur YellowEye, Darkskies et Activision.<br>
+<br>
+{CText}Un merci spécial à{Text}<br>
+Kaïn<br>
+Oeil jaune<br>
+NsMonde<br>
+Robban<br>
+ZBS<br>
+Ken<br>
+
+$Timeout=20,Tell,CreditsNew2
+$Button=Plus,Tell,CreditsNew2
+$Button=Retour,Tell,CreditsNew
+$Button=Annuler,Tell,Blank
+
+
+[CreditsNew2]
+<background="nsstart">
+<h2>{H2}NetStorm Crédits de mise à jour 10.72</h2>
+<p>{Text}
+{CText}Les gagnants du concours NSHQ Pip Icon{Text}<br>
+Première place, IV0.<br>
+Deuxième place, mig5.<br>
+Troisième place, Tas.<br>
+<br>
+{CText}Les participants au concours NSHQ Pip Icon{Text}<br>
+Tas<br>
+démon98765<br>
+DWMI<br>
+mig5<br>
+Ivre_Master<br>
+IV0<br>
+<br>
+{CText}Alpha-testeurs{Text}<br>
+Manifeste, CrispyCrab, Deacon, César<br> 
+Ventusmori, Darkwizzard, Dwindlin, Promesse<br>
+RickMcCrank, CoWsGoMoO, Dwiggy, AustralianDingo<br>
+Papiers, Mort_Soudaine, BlueCheese, AmericanEagle<br>
+KellJes, NsWorld, Chgirl, Whirliulf<br>
+$Timeout=20,Tell,CreditsNew3
+$Button=Plus,Tell,CreditsNew3
+$Button=Retour,Tell,CreditsNew1
+$Button=Annuler,Tell,Blank
+
+[CreditsNew3]
+<background="nsstart">
+<h2>{H2}NetStorm Crédits de mise à jour 10.72</h2>
+<p>{Text}
+{CText}Bêta-testeurs{Text}<br>
+Besroah, Dahonk, Ingwe, Jaron<br>
+Pierre de lune, Shoty, Sneakynewbie, stormer<br>
+Tas, Zazu<br> 
+
+{CText}Dédicace{Text}<br>
+Le Netstorm Le patch 10.70 est dédié à la mémoire de Ladybulf.<br> 
+Que votre dévouement à Nimbus ne soit jamais oublié !<br>
+
+$Timeout=20,Tell,Blank
+$Button=Retour,Tell,CreditsNew2
+$Button=Annuler,Tell,Blank
+
+
+
+[Creditsold]
+<background="nsstart">
+<h2>{H2}NetStorm Crédits</h2>
+<p>{Text}
+Développé par Titanic Entertainment
+<p>
+{CText}Titanic est, par ordre alphabétique :{Text}<br>
+Tony Bratton, chef Nerd<br>
+Ken Demarest, président et nerd<br>
+Beverly Garland, directrice artistique<br>
+Jim Greer, directeur des produits de contrôle mental<br>
+Steve Moore, père et auteur<br>
+Chip Patterson, artiste<br>
+Kelcey Privett, artiste<br>
+Zack Simpson, directeur général Nerd<br>
+
+$Timeout=20,Tell,Credits1
+$Button=Plus,Tell,Credits1
+$Button=Retour,Tell,Credits
+$Button=Annuler,Tell,Blank
+
+[***********************************************************]
+[Credits1]
+<h2>{H2}NetStorm Crédits</h2>
+<p>{Text}
+{CText}Assistance supplémentaire de :{Text}<br>
+Thomas Blom, Support Vidéo<br>
+Randy Buck, voix et effets sonores<br>
+Tom Byrne, talent vocal<br>
+John King, talent vocal<br>
+Richard (Dicko) Mather, art conceptuel<br>
+John Miles, code graphique<br>
+Mark Morgan, Musique<br>
+Morgan Ogburn, art conceptuel<br>
+Mike Privett, programmation supplémentaire<br>
+Logiciel Purple Frog, Conversion vers Html Boutros Boutros-Doggie, Sécurité<br>
+
+$Timeout=20,Tell,Credits2
+$Button=Retour,Tell,Creditsold
+$Button=Plus,Tell,Credits2
+$Button=Annuler,Tell,Blank
+
+[Credits2]
+<h2>{H2}NetStorm Crédits</h2>
+<p>{Text}
+{CText}Production d'Activision{Text}<br>
+Mitch Lasky, producteur exécutif<br>
+Jonathan Knight, producteur<br>
+Jason Kay, producteur<br>
+John Cibulski, coordinateur de production<br>
+Sandi Isaacs, Localisations<br>
+<p>
+{CText}Localisation allemande{Text}<br>
+Natascha Conrad, Activision Allemagne<br>
+Maren Bitzer, Service de bureau MB<br>
+M & S Music, enregistrements de discours allemands<br>
+Médias efficaces, tests d'assurance qualité allemands<br>
+
+$Timeout=20,Tell,Credits3
+$Button=Retour,Tell,Credits1
+$Button=Plus,Tell,Credits3
+$Button=Annuler,Tell,Blank
+
+
+
+[Credits3]
+<h2>{H2}NetStorm Crédits</h2>
+<p>{Text}
+{CText}Activision Marketing et Relations Publiques{Text}<br>
+Peter Karpas, chef de produit<br>
+Steve Perkins, chef de produit adjoint (stagiaire)<br>
+Kerstine Johnson, directrice des communications d'entreprise<br>
+Elizabeth Capps, journaliste junior<br>
+<p>
+{CText}Documentation d'Activision{Text}<br>
+Mark Walker, auteur<br>
+Mike Rivera, responsable de la documentation<br>
+Ronnie Lane, documentation d'aide technique<br>
+Belinda Van Sickle, rédactrice de documentation / artiste de production<br>
+<p>
+{CText}Services créatifs d'Activision{Text}<br>
+Ron Gould, directeur créatif<br>
+Veronica Milito, rédactrice principale<br>
+Jim Bridges, concepteur principal<br>
+
+$Timeout=20,Tell,Credits4
+$Button=Retour,Tell,Credits2
+$Button=Plus,Tell,Credits4
+$Button=Annuler,Tell,Blank
+
+
+
+[Credits4]
+<h2>{H2}NetStorm Crédits</h2>
+<p>{Text}
+{CText}Assurance qualité d'Activision{Text}<br>
+Dave Arnspiger, responsable de l'assurance qualité<br>
+Tim Vanlaw, chef de projet senior en assurance qualité<br>
+Mitchell Goldman, chef de projet<br>
+Aaron Casillas, testeur<br>
+Christian Campbell, testeur<br>
+Michael Brady, testeur<br>
+Chris Toft, testeur<br>
+Aaron Gray, testeur<br>
+Laurent Slutzky, Testeur<br>
+Matt Powers, testeur<br>
+<p>
+Et bien d’autres personnes importantes !<br>
+
+$Timeout=20,Tell,Credits5
+$Button=Retour,Tell,Credits3
+$Button=Plus,Tell,Credits5
+$Button=Annuler,Tell,Blank
+
+
+
+[Credits5]
+<h2>{H2}NetStorm Crédits</h2>
+<p>{Text}
+{CText}Remerciements particuliers à :{Text}<br>
+Bill Anker<br>
+Jamie Bafus<br>
+Tony Bowren<br>
+Christian Casparien<br>
+Scott Cronce<br>
+Scott Culbertson<br>
+Sean Dunn<br>
+Kelly Egan<br>
+Lydia Estrada<br>
+Kévin Gliner<br>
+Éric Johnson<br>
+Sean Kelley<br>
+Brian Kelly<br>
+Gary Chevalier<br>
+Bobby Kotick<br>
+$Timeout=20,Tell,Credits6
+$Button=Retour,Tell,Credits4
+$Button=Plus,Tell,Credits6
+$Button=Annuler,Tell,Blank
+
+[Credits6]
+<h2>{H2}NetStorm Crédits</h2>
+<p>{Text}
+{CText}Remerciements particuliers à :{Text}<br>
+Maryanne Lataïf<br>
+Julia Moore<br>
+David Petchey<br>
+Jean Powell<br>
+Paula Sandige<br>
+Wendy Scherdorf<br>
+Ron Scott<br>
+Michael Tracy<br> 
+Denise Walsh<br>
+David Vonderhaar<br>
+$Timeout=20,Tell,Credits7
+$Button=Retour,Tell,Credits5
+$Button=Plus,Tell,Credits7
+$Button=Annuler,Tell,Blank
+
+[Credits7]
+<h2>{H2}NetStorm Crédits</h2>
+<p>{Text}
+{CText}Nos bêta-testeurs officiels :{Text}<br>{Text}
+^ShahaB^ __Mike__ |}urne()ut Ace4 Acid^Warp Adso	<br>
+Agent-X Ahnold Aias AirdoG Airik AL GHU	<br>
+Alagrnn Alakhai Albertaco AltiDude Ando AngelMantis	<br>
+Antok Apocalypse Aquabat0 Aralan Arbitrage Arcanar Z	<br>
+ArcherRed Arctic argent Arithon arkaynne art1	<br>
+Artémus Asmodéas astérix AstroSpam aToMs Aurin	<br>
+Avatar Avenger Aviator B4IG0 Babs Contrecoup	<br>
+BAKup Bastage Batman BBlackFIre bec Ben Raines	<br>
+BennyJ Berman Bigred BigT bishdogg Bishop	<br>
+Lames BlackMagi Blasto Blastocyte sang clignotant Poète du sang BloodHawk/Nightstalker Bloodlust Bloodshock Bloodyeye bludlust	<br>
+Boingo bleu bravheart Brian Bruce Bruenor	<br>
+Beurre Bry Buck Bug BullsEye Bumpbash	<br>
+$Timeout=20,Tell,Credits8
+$Button=Retour,Tell,Credits6
+$Button=Plus,Tell,Credits8
+$Button=Annuler,Tell,Blank
+
+[Credits8]
+{Text}
+Cair chameau cancer homme Capnjim Capitaine Canuck CaptCPU	<br>
+Casper caramel Catch22 Cecil ~~SoC~~	
+Tronçonneuse CentSys	<br>
+Chance Cheeser Chewie Chrillel Christovich Chrisw15	<br>
+chrisw73 Chrono Chubbs chuckod Chucky Chut	<br>
+Employé de Claytonious cloverlief Clownboy CodeRed codezero	<br>
+ColdBlooded187 comdot Condor Confucius Conquer5 Coolspot	<br>
+Cougar Craigm CryogenIce Cutthroat CyborMan Cyrex	<br>
+Dague Cytopia Daax Dahrien Daika Dalamar	<br>
+Dan Danath danbeck Dandy Danor Dark Legacy	<br>
+Dark_Spawn Darkhat DarkHaven Darkhorse DarkOne DarkStar	<br>
+Données DataJosh Davet Dayzed Dea DeadEnd	<br>
+Death-3D Deatha coup mortel DeathDragon Deathstalker Decay Leurre	<br>
+déicide Dela Demon Stalker Dengar Desticato Devastater ~~SoC~~	<br>
+DeVioUS Diet*Crack dlavanty doc DogBeast Dogma	<br>
+Don Dougi Doyle Dr Gambit dragon500 DragonKnt	<br>
+dragonsfire Drakkeen Draven Dravus DRDOOM drdoug	<br>
+Dubak Dukat Dwer Dwiggs EarWart fait écho	<br>
+Electron EleKTRa Elessar Eliminator01 Elmo emmex	<br>
+Ender6 Enkidu Euphorique Mal Ernie Expert Extensis~~SoC~~	<br>
+Ez Fabio faucon Farman Destin Faustus	<br>
+$Timeout=20,Tell,Credits9
+$Button=Retour,Tell,Credits7
+$Button=Plus,Tell,Credits9
+$Button=Annuler,Tell,Blank
+
+[Credits9]
+{Text}
+FID Boule de feu boule de feu firefox Fizbane Flex	<br>
+flo Fonny FooBunny Fox Franz Frederik	<br>
+frénésie Fruithater Galadin Gargamel geminix fantôme	<br>
+ghostrider Ghostwheel Glace glitch Gluestick gogolie	<br>
+Carte d'or Goldy goof goosta Gorky GQ~~SoC~~	<br>
+Greebo Greengob Grey Deathstalker griffen8 Grignard grymm	<br>
+gulsukat gummer HackAway Hahnbon Hammerhead Haplo	<br>
+Happy Happyfunball Harlequinn hawkeye Hawkeye HEAT-SoC	<br>
+Hérisson Heidi Hellblazr Hellder Hellfire	<br>
+Hepner de la pruche Here2day herulian Heyhey233 Hikarr~~SoC~~	<br>
+HipCheck Hokies Hornet Hudatmon Hummer faimours	<br>
+Générateur d'idées Hunts IceMage ICE-MAN IcePic ignatu	<br>
+Immortal InfiniT Infominer IO IPFREELY IRex	<br>
+IronClaw Jack The Knife Jade Monkey Jalthi JaM Jammer	<br>
+Jarish Jaunt Jawz Jay Jayce ou Korda JeePers	<br>
+Jerky Junky (en quelque sorte) Jester jiant JimmDogg jinxter	<br>
+jjbean jkf3 JoDax	
+$Timeout=20,Tell,Credits10
+$Button=Retour,Tell,Credits8
+$Button=Plus,Tell,Credits10
+$Button=Annuler,Tell,Blank
+
+[Credits10]
+{Text}
+Joe John Joker	<br>
+Joly Jonak et jonboy Jonny_B Jorge Jorus	<br>
+jt Jthon Judge_Dead Juice junkman kabooby	<br>
+Kain Kaiser Sozia Kaitsak Kalgash Kali Kane13	<br>
+Kangster Kaphka Kaw-Liga Kenku Kero Kevin	<br>
+Kevlar-X Kevman Khaneric KHawke Khyron Tueur	<br>
+Klive KLR_1 chevalier ou chevalier loup21 Koala Kooldude	<br>
+Korvus kparkera Krafd kram Ksai Kudro	<br>
+Kwagga LAman LandeeJ Lanik LAR Lassk	<br>
+Latta LDespot Leadpipe LeChuck Leppard Lightbringer	<br>
+LightWing Lilandra Lionheart LiPPoPeR ljauteur Lochiel	<br>
+Connexion Loenni Loki loki Loomer Lord 360 Lord Alex	<br>
+LordAce Lurch Maallan machu Mad Killa Maddog	<br>
+MadDog MadMan Madrox Malor Mankind Marquette~~SoC~~	<br>
+Maître Rahl Matt Matthew0 Matthias Maverick Max	<br>
+Maxfield McBane Medic médina Megadeth mel	<br>
+melf Menace Merc Methos mike Mike	<br>
+Mirevin~~SOC~~	
+Mitch MLiq Monkytec MoonStryke Morph	<br>
+souris M. E M.Dog M.EEL MrScott MudMan~~SoC~~	<br>
+Mutsaers mykell MysticMan Mystico nachos Nagash	<br>
+Nat N-Dawg	
+$Timeout=20,Tell,Credits11
+$Button=Retour,Tell,Credits9
+$Button=Plus,Tell,Credits11
+$Button=Annuler,Tell,Blank
+
+[Credits11]
+{Text}
+NecroLyte Nedx neelu NeoN chiot !	<br>
+NexusOne nicadd NiceGuy Nick Nickolis Night Falcon	<br>
+Ninja NocturnaL nogs ou theprodigy aucun Nova nt	<br>
+oather Oberon Hautbois poulpe Ogreff jo	<br>
+Oracle oren Aïe Pac Paraco Palindrome Pete	<br>
+pETerCool Phantasm PhaZe171 Pheonix Phire Phil Phobos	<br>
+Phoenix Phook phoric Phred picklers Pimp523	<br>
+Ping PJP Pokey poopmasta sonde PrayerStorm générale	<br>
+Psaume de Pryde~~{69}	
+PUMA Punisher Puffy Pulse	<br>
+Pythonite Quidam Quoth Lapin Raff Rage	<br>
+Rakshas Randomizer Ranger Rick Ranma Rascal Rasher	<br>
+Rasputin Raven Razor RedCaseyB Rêne yeux rouges	<br>
+reinking Reliant reos repentordie Reptile Reverend	<br>
+Rhuell Rhynno Rich ridlrtim Riff Raff Rilian	<br>
+RingTail Ripper rkm rolice Rommel roy7	<br>
+RoyalHoser Rumruner Rune Rush Rutabaga Boy Ruthless Warrior SoC	<br>
+Ryanag Sabre Sadres~~Soc~~	
+Sage Sailor Star Fighter Sam Arnaque	<br>
+Sam Strohbehn SandWorm Sartre saskman SaXoN Scrag	<br>
+Scream Seamus Sean Seat Seath Seeker	<br>
+Sephiros Sephiroth SHADE Ombre	
+$Timeout=20,Tell,Credits12
+$Button=Retour,Tell,Credits10
+$Button=Plus,Tell,Credits12
+$Button=Annuler,Tell,Blank
+
+[Credits12]
+{Text}
+Ombre Ombre999	<br>
+Shadowvox ShAdOwZ chaman sans vergogne Shen-Lon Shlonglor	<br>
+Shyn Sickboy avec Sigis Sigmund Silvergene	<br>
+Simbad Sinnist Sir Court Jesster SirSoccer sk8r Patins	<br>
+Crâne SkinTech~~SoC~~	
+Slacker SLASH Slaughterama slayer33	<br>
+curseur Slowboat Slugger snafu Sneti SniperX	<br>
+Snoop6 Snowball Snowdown SnowyThing sac de football Sockum	<br>
+Sol'kanar Soltan Un gars Spambone Spanky Sparks	<br>
+Haut-parleur Spectre speedy Spektre spi SpiritWalker~~SoC~~	<br>
+Splash Sposh SquidS SRL S'Rothon Stalker	<br>
+Stark StarMax Statue SternMan stiletto Stix	<br>
+Stony Storm Strahd Strahd Straylight Strokah SurgeMan	<br>
+Logique surréaliste Syxx TAD TadiRan Talon Tech Master	<br>
+TecK Ted Teflon Macobb Terran Tha Pimp Thanatos	<br>
+L'Apostat Le Cuisinier Le Maxx Le_Prophète le_saint lenoir	<br>
+TheMan TheMaster Thexder Thin Thorn Thrawn	<br>
+Tiberium Tigerx Tim Timewarp Toad tomahawk	<br>
+Tommy le chat Toonces X Townsaver Tramii Trav Trilox	<br>
+truite trum Tortue ou crapaud Twiggy Tziinch UFOria	<br>
+UltraX UnIoNFliP Vader187 Vagabond	
+$Timeout=20,Tell,Credits13
+$Button=Retour,Tell,Credits11
+$Button=Plus,Tell,Credits13
+$Button=Annuler,Tell,Blank
+
+[Credits13]
+{Text}
+Valdier Valdin	<br>
+VanatTal vardi_y Varquai Vecteur Vengeance Vex	<br>
+Vipère~~SoC~~	
+Vision vlad Vodooman Voodoyou w00kie	<br>
+Wag waldo007 WallStreet Warhaven Warhawk WARHEADS	<br>
+webv Weedle Weedo whir whiteape Whitey	<br>
+Willard Winky Wintermute wiz473 Wizeman Wog	<br>
+Loup Wolfinjer Wonderer Wongo Wraith Wulf2	<br>
+Wylde Xénon Xerria Xerxes xmen xuric	<br>
+yakman yinjb Yopapa Zaijian Zantar	<br>
+Zaphod ZarQuon Zélote zen Zergo	<br>
+Zero_Signal zipoff zodiak Zorik Zuhkov	
+$Timeout=20,Tell,Blank
+$Button=Retour,Tell,Credits12
+$Button=OK,Tell,Blank
+
+
+
+[***********************************************************]
+[NewTech]
+<h2>{H2}Technologie gagnée !</h2>
+<p>{Text}
+Votre Autel est consumé ! Votre sacrifice est reçu ! Les Furies sont miséricordieuses. Votre peuple est imprégné de la connaissance du <i>{global.newTechName}</i>{Text}.
+<p>
+{global.newTechPic}
+<p>
+Vous pourrez désormais utiliser cet appareil !
+
+$Timeout=15,DoNothing,0
+$Button=OK,DoNothing,0
+
+[***********************************************************]
+[AltarUpgrade]
+<h2>{H2}Autel amélioré !</h2>
+<p>{Text}
+Votre autel a été sanctifié et fortifié par le sacrifice du prêtre de votre ennemi. Lors de votre prochaine bataille, vous pourrez l'utiliser pour acquérir des connaissances plus puissantes.
+
+$Timeout=15,DoNothing,0
+$Button=OK,DoNothing,0
+
+[***********************************************************]
+[MultiplayerPriestDead]
+<$Warning,"~B~E~yVotre prêtre a été sacrifié par {param.1}{param.2}">
+
+[AddWarningRemoved]
+<h2>{H2}Le prêtre est mort !</h2>
+<p>{Text}
+Le sang de votre prêtre a été versé sur l'autel de {CText}{param.1}.{Text}
+
+<?{param.2}>
+$Timeout=15,DoNothing,0
+$Button=OK,DoNothing,0
+</?>
+<?!{param.2}>
+$Timeout=15,DoNothing,0
+$Button=Quitter la bataille,LeaveBattle,1
+$Button=Continuez à regarder,DoNothing,0
+</?>
+
+[***********************************************************]
+[MultiplayerOtherPriestDead]
+<$Warning,"~B~E~y{param.1}{param.2}'s~y Le prêtre a été sacrifié par {param.3}{param.4}">
+
+[AddWarningRemoved]
+<h2>{H2}Sacrifice !</h2>
+<p>{Text}
+Le Grand Prêtre de {CText}{param.1}{Text} a été tué sur l'autel de {CText}{param.2}.{Text} Les Furies sont très contentes.
+
+$Timeout=15,DoNothing,0
+$Button=OK,DoNothing,0
+
+[***********************************************************]
+[AlreadyUpgrading]
+<h2>{H2}Déjà en cours de mise à niveau</h2>
+<p>{Text}
+Vous devez attendre que la mise à niveau en cours soit terminée avant d'en démarrer une autre.
+
+[***********************************************************]
+[ClientDisconnect]
+<h2>{H2}Client déconnecté</h2>
+{Text}
+{param.1} s'est déconnecté du jeu.
+$Button=OK,DoNothing,0
+
+
+[***********************************************************]
+[QueryDecendToChalLevel]
+<h2>{H2}Descendre vers la zone {param.1}?</h2>
+{Text}
+$Button=Oui,DecendToChalLevel,{param.1}
+$Button=Non,DoNothing,0
+
+[***********************************************************]
+[QueryLeaveChalBattle]
+<h2>{H2}Quitter la bataille en cours ?</h2>
+{Text}
+$Button=Oui,ChalSailPos,{param.1}
+$Button=Non,DoNothing,0
+
+[***********************************************************]
+[QueryLeaveJoinChalBattle]
+<h2>{H2}Quitter la bataille en cours ?</h2>
+{Text}
+$Button=Oui,ChalSailJoinBattle,{param.1}
+$Button=Non,DoNothing,0
+
+[***********************************************************]
+[NoDirectDraw]
+<h2>{H2}DirectDraw non installé</h2>
+<p>{Text}
+Vous avez demandé un mode plein écran, mais DirectDraw ne semble pas être installé. DirectDraw est requis pour jouer en mode plein écran.
+<p>
+Quitter NetStorm et installez DirectX pour jouer en plein écran.
+
+$Button=OK,DoNothing,0
+
+
+[***********************************************************]
+[Tips]
+<h2>{H2}Le saviez-vous ?</h2>
+<p>{Text}
+{@tell.tip{tipNumber}|Vous n'avez plus de pourboires !}
+<p>
+<?{tipNumber}>
+$Button=Conseil préalable,TellTip,1
+</?>
+$Button=Conseil suivant,TellTip,2
+$Button=Plus de pourboires,Config,tellTips=0
+$Button=OK,TellTip,3
+
+
+[***********************************************************]
+[NotInDemo][BreakingThroughMissing][MissingMission]
+[Remvoed]
+<h2>{H2}NetStorm!</h2>
+<p>{Text}
+Cette mission n'est pas dans le NetStorm démo.
+<p>
+Nous espérons que vous avez apprécié cette courte démo. Il y a beaucoup plus de missions dans la version finale, et si vous n'avez pas essayé le jeu multijoueur, essayez-le !
+<p>
+Vous pouvez acheter
+NetStorm directement de <a href="http://www.titanic.com/netstorm/buynetstormdirect.html">Activision</a>
+en appelant le 800-477-3650 ou en visitant votre détaillant le plus proche.
+<p>
+Pour le dernier téléchargement de démo, consultez <a href="http://www.titanic.com/netstorm/demo.html">http://www.titanic.com/netstorm/demo.html</a>
+.
+
+$Button=OK,DoNothing,0
+
+<?{param.1}>
+$OnExit=X,Tell,Blank
+</?>
+<?!{param.1}>
+$OnExit=X,Tell,Blank
+</?>
+
+[***********************************************************]
+[DemoNote]
+<h2>{H2}Démonstration</h2>
+<p>{Text}
+Il s'agit d'une démonstration de NetStorm, version {version}. 
+<p>
+Cette démo comprend trois missions, tous les didacticiels et vous permet de jouer en multijoueur en utilisant uniquement Sun Knowledge. Les sauvegardes des jeux créées lors de cette démo peuvent être poursuivies lorsque vous achetez le jeu !
+<p>
+Appuyez sur F1 dans le jeu pour obtenir de l'aide et un support technique.
+<p>
+Amusez-vous bien !
+
+$Button=OK,Tell,{param.1}
+
+[***********************************************************]
+[TipList]
+tip0="Visite <a href=`"http://www.netstormhq.com`">NetstormQG</a> pour vérifier les mises à jour, obtenir de l'aide, rencontrer de nouveaux amis ou discuter de vos stratégies préférées. Vous pouvez également participer à des tournois ! Veuillez visiter nos sponsors."
+tip1="Vous pouvez utiliser {CText}F2{Text} pour faciliter la connexion du pont."
+tip2="Vous pouvez {CText}clic droit{Text} sur n'importe quoi pour obtenir de l'aide - même les fenêtres de jeu !"
+tip3="Si vous n’y parvenez pas du premier coup, réessayez ! La seule façon de maîtriser Netstorm est de pratiquer. Certaines personnes jouent depuis des années et peuvent encore s’améliorer. Vous les battrez bientôt si vous vous entraînez dur !"
+tip4="Vous pouvez utiliser {CText}F5{Text} pour retrouver votre Prêtre à tout moment. En appuyant sur la touche {CText}P{Text} ou {CText}R{Text} sélectionnera le prêtre, appuyer deux fois sur la touche le trouvera et le sélectionnera également !"
+tip5="Vous pouvez vérifier la portée des unités ennemies en cliquant dessus."
+tip6="Lorsque vous placez une unité hors d'un pont, vous pouvez construire davantage de ponts à partir de l'île de cette unité !"
+tip7="Si vous construisez un pont directement vers un geyser, il est plus difficile de vous connecter que si vous vous approchez d'un côté."
+tip8="Vous devez toujours continuer à construire des ponts vers les Storm Geysers afin que vos Golems ne cessent jamais de récolter."
+tip9="Utilisation des raccourcis clavier dans Netstorm peut gagner de précieuses secondes au combat. Les clés {CText}Q W A S Z X{Text} vous permettent d'afficher des ponts sans avoir à déplacer votre souris ! En appuyant également {CText}U{Text} vous amène à la dernière unité que vous avez perdue."
+tip10="Lorsque vous formez un bras de pont pour l'attaque, vous pouvez alterner vos bras de branche vers l'intérieur et l'extérieur pour maximiser la mobilité, le positionnement offensif et défensif !"
+tip11="Les tours peuvent être utilisées pour protéger les unités d’attaque faibles !"
+tip12="Vous obtenez Storm Power chaque fois que vous détruisez une unité ennemie !"
+tip13="Une fois que vous êtes attaché à un geyser, vous possédez son île et pouvez construire un pont à partir de celle-ci !"
+tip14="Construire plus d'ateliers est plus efficace que mettre à niveau !"
+tip15="Il est souvent préférable de mélanger plusieurs armes plutôt que de se concentrer sur un seul type."
+tip16="Toutes les unités choisiront toujours la cible disponible la plus proche, même si elle est invulnérable à leur attaque !"
+tip17="Lorsque les transports arrivent à un geyser vide, ils choisissent toujours ensuite le geyser le plus proche de votre temple, même s'il se trouve en territoire ennemi !"
+tip18="Vous ne devriez pas regrouper vos unités de tir : si l'une d'entre elles explose, elles seront toutes endommagées !"
+tip19="Vous pouvez percer le pont ennemi en construisant une unité peu coûteuse juste à côté, puis en récupérant votre unité. La force destructrice provoquera la fissuration du pont normal et l’effondrement du pont fissuré !"
+tip20="En multijoueur, vous pouvez faire sauter les ponts ennemis en construisant un générateur à côté d'eux, en faisant un clic droit dessus et en choisissant « Meltdown » !"
+tip21="Si vous disposez d'une carte vidéo rapide, vous pourrez peut-être utiliser {CText}Options / Ajuster le tirage direct / Nuages de parallaxe{Text} en mode Tirage direct. C'est cool!!"
+tip22="Lorsque vous tirez sur une unité ennemie, visez la zone où elle touche le sol. Si vous essayez de le frapper en hauteur, vos tirs risquent de passer juste à côté !"
+tip23="Vous pouvez construire sur l'île et les ponts de vos alliés, si vos ponts se connectent."
+tip24="Vous pouvez récupérer ce que vous n'utilisez pas lorsque vous avez besoin de puissance de tempête supplémentaire."
+tip25="Puisque les unités choisissent toujours la cible la plus proche, vous pouvez souvent utiliser les tours pour détourner les tirs ennemis pendant que vous attaquez sous un autre angle !"
+tip26="Attention aux ponts cassés ! Les Golems peuvent quitter un pont s'il existait lorsqu'ils ont commencé à bouger !"
+tip27="Le prêtre peut prier pour un sort puissant dans les jeux multijoueurs !"
+tip28="Vous pouvez construire des avant-postes en mode multijoueur pour contrôler plus d'îles !"
+tip29="Les unités aériennes ne peuvent pas attaquer d'autres unités aériennes !"
+tip30="L'emplacement que vous choisissez dans un anneau de défi multijoueur détermine l'emplacement de votre île dans la bataille."
+tip31="La clé pour combattre les Whirligigs, les Dust Devils et les Man o' Wars est de tuer leurs bases – ne perdez jamais de temps avec les flyers eux-mêmes."
+tip32="Si vous ne voulez pas avoir à craindre de manquer d'argent, utilisez les unités Sun : elles sont bon marché !"
+tip33="Chaque transport présente des différences importantes - si vous savez les utiliser de manière créative !"
+tip34="Vous pouvez regrouper les armes de manière complémentaire. La faiblesse de l’un pourrait faire la force de l’autre !"
+tip35="En multijoueur, lorsque vous construisez votre temple, vous devez le placer à proximité du plus grand nombre de geysers, afin que vos golems n'aient pas à marcher si loin !"
+tip36="Vous pouvez construire plus de ponts même lorsque celui auquel vous vous connectez est encore sombre."
+tip37="En multijoueur, si vous commencez à saisir le nom d'un autre joueur dans la fenêtre de discussion et que vous appuyez sur TAB, le reste du nom sera rempli."
+tip38="Lorsque votre allié est à court d’argent, vous pouvez {CText}clic droit{Text} sur une unité qui leur appartient, allez à {CText}Joueur{Text}, cliquez {CText}Envoyer de l'argent{Text} et choisissez le montant que vous souhaitez envoyer."
+tip39="Vous n'avez plus de pourboires ! Vous pouvez trouver plus de conseils sur <a href=`"http://www.netstormhq.com`">NetstormQG</a>.<$Config,tipNumber=0>"
+[***********************************************************]
+[AllianceRequested]
+<h2>{H2}Alliance demandée</h2>
+{Text}
+{param.1}{param.2} {Text} aimerait former une alliance. Si vous êtes d'accord, vous pourrez construire les uns sur les autres et vos unités de combat ne se cibleront pas.
+
+<p>
+Êtes-vous d’accord avec l’Alliance ?
+$Button=Oui,ConfirmAlliance,{param.3}
+$Button=Non,DoNothing,0
+
+
+[AllianceSpam]
+<h2>{H2}Alliance demandée refusée</h2> 
+{Text} 
+Vous avez dépassé la limite de {param.1} demande d'alliances avec {param.2}{param.3}{Text}. Veuillez réessayer plus tard.
+$Button=OK,DoNothing,0
+
+[***********************************************************]
+[AllianceComplete]
+<h2>{H2}Alliance terminée</h2>
+{Text}
+Toi et {CText}{param.1}{Text} sont désormais des alliés mutuels. Vous pouvez tous les deux construire à partir des ponts de l'autre, et vos unités de combat ne se cibleront pas.
+<p>
+Notez que vous devez toujours être connecté au réseau de pont de votre Allié pour pouvoir construire à partir de celui-ci !
+$Button=OK,DoNothing,0
+
+[***********************************************************]
+[AllianceBroken]
+<$Warning,"~B~E~wAlliance rompue avec {param.2}{param.1}">
+
+[***********************************************************]
+[SacrificeMenu]
+<h2>{H2}Sacrifice !</h2>
+<p>{Text}
+Gloire aux Furies ! Vous pouvez choisir un niveau {param.2}
+unité comme votre 
+<?{param.3}>
+récompense, ou mise à niveau pour obtenir des unités de niveau supérieur.
+</?>
+<?!{param.3}>
+récompense.
+</?>
+$Timeout=15,RequestStormpower,0
+$Menu=*LISTE TECHNIQUE*,DoNothing,{param.1}
+[***********************************************************]
+[SacrificeForStormpower]
+<h2>{H2}Puissance de tempête gagnée !</h2>
+{Text}
+Vous avez gagné de la puissance de tempête en sacrifiant le prêtre de votre ennemi !
+
+$Timeout=15,DoNothing,0
+$Button=OK,DoNothing,0
+
+
+
+[***********************************************************]
+[DirectDrawManager]
+<?{workingFullScreenFlags}>
+<$ScreenModeAbsChange,{workingFullScreenFlags}>
+</?>
+
+<?!{workingFullScreenFlags}>
+<h2>{H2}Tirage direct</h2>
+<p>{Text}
+Ce jeu utilise la technologie « Direct Draw » de Microsoft pour vous offrir des performances de jeu rapides en plein écran. La plupart des jeux modernes utilisent DirectDraw. Cependant, pour des performances optimales NetStorm utilise quelques fonctionnalités DirectDraw que de nombreux autres jeux n'utilisent pas et qui peuvent ou non fonctionner sur toutes les cartes vidéo.
+<p>
+Par conséquent, nous avons proposé plusieurs options qui vous permettent de régler
+NetStorm à votre carte vidéo particulière. Lorsque vous basculez entre les options, il est possible que votre machine plante. Si cela se produit, redémarrez simplement et exécutez NetStorm encore une fois. NetStorm reviendra au dernier bon mode connu. Mais pour être sûr, vous devez fermer toutes les autres applications avant de sélectionner {CText}Démarrer le tirage direct{Text} ci-dessous.
+<p>
+{CText}Pour les utilisateurs de Windows Legacy, appuyez sur ALT-ENTRÉE à tout moment pour revenir à une fenêtre !{Text}<br>
+{CText}Pour les utilisateurs de Windows XP, pour passer en mode Windows, appuyez simplement sur CTRL-ALT-ENTER et maintenez-le enfoncé. Pour les autres systèmes d'exploitation, utilisez ALT-ENTER.{Text}
+
+<$Config,shownScreenExplain=1>
+
+$Button=Démarrer le tirage direct,Tell,DirectDrawManager2
+$Button=Assistance,Tell,DirectDrawSupport
+$Button=Annuler,DoNothing,0
+$Timeout=45,DoNothing,0
+
+</?>
+
+[***********************************************************]
+[DirectDrawManager2]
+
+<$ScreenModeAbsChange,139>
+<$DoNothing,0>
+<$Tell,AdjustDirectDraw>
+
+[***********************************************************]
+[AdjustDirectDraw]
+<h2>{H2}Tirage direct</h2>
+<p>{Text}
+Vous pouvez souvent améliorer considérablement les performances de NetStorm
+en modifiant certaines des options ci-dessous. Chaque option sera expliquée lorsque vous la sélectionnerez (avant qu'elle ne soit activée.)
+<p>
+N'oubliez pas que si votre carte vidéo ne prend pas en charge une fonctionnalité particulière, certaines de ces options peuvent bloquer votre machine. Il est recommandé de fermer toutes les autres applications avant de modifier ces options.
+<p>
+Au fur et à mesure que vous modifiez chaque fonctionnalité, NetStorm vous demandera d'accepter la modification et reviendra automatiquement dans 15 secondes si vous ne le faites pas.
+<p>
+En cas de panne de votre machine, redémarrez et NetStorm reviendra au dernier bon mode connu.
+<p>
+{CText}Si vous ne voyez pas votre souris, essayez d'appuyer sur F12 !{Text}<br>
+{CText}Appuyez sur ALT-ENTER à tout moment pour revenir à une fenêtre !{Text}
+
+$Checked=Mode sûr et lent,Tell,ToggleBackBufferDib,{global.ddBackBufferDib},1
+$Checked=Souris sûre et réactive,Tell,ToggleMouse,{global.ddSoftwareMouse},1
+$Checked=Nuages de parallaxe,Tell,ToggleParallax,{global.ddParallax},{global.ddFourPage}
+$Checked=Réduire les déchirures,Tell,ToggleFlipping,{global.ddFlipping},1
+
+$Button=Aide,Tell,DirectDrawSupport
+$Button=OK,DoNothing,0
+
+
+[***********************************************************]
+[ToggleBackBufferDib]
+<h2>{H2}Mode compatible mais plus lent</h2>
+<p>{Text}
+Le mode compatible devrait fonctionner sur presque toutes les cartes vidéo, mais il est souvent considérablement plus lent.
+<p>
+Il est fortement recommandé de tourner {CText}éteint{Text} Mode de compatibilité si possible. Heureusement, cela devrait fonctionner sur la grande majorité des cartes.
+<p>
+Le mode compatible mais plus lent est actuellement {CText}<?{global.ddBackBufferDib}>ACTIVÉ</?><?!{global.ddBackBufferDib}>DÉSACTIVÉ</?>{Text}.
+
+<?{global.ddBackBufferDib}>
+$Button=Éteindre,ScreenModeChange,2
+</?>
+<?!{global.ddBackBufferDib}>
+$Button=Allumer,ScreenModeChange,2
+</?>
+$Button=Annuler,Tell,AdjustDirectDraw
+
+[***********************************************************]
+[ToggleMouse]
+<h2>{H2}Souris compatible mais nerveuse</h2>
+<p>{Text}
+Si votre souris laisse une « corbeille » sur l'écran lorsque vous la déplacez, ou n'apparaît pas du tout, alors vous devez activer cette option.
+<p>
+L'activation de cette option ne ralentira pas beaucoup le jeu, mais fera "coller" et "sauter" la souris lorsque la fréquence d'images est faible.
+<p>
+Compatible mais Jumpy Mouse est actuellement {CText}<?{global.ddSoftwareMouse}>ACTIVÉ</?><?!{global.ddSoftwareMouse}>DÉSACTIVÉ</?>{Text}.
+
+<?{global.ddSoftwareMouse}>
+$Button=Éteindre,ScreenModeChange,64
+</?>
+<?!{global.ddSoftwareMouse}>
+$Button=Allumer,ScreenModeChange,64
+</?>
+$Button=Annuler,Tell,AdjustDirectDraw
+
+
+[***********************************************************]
+[ToggleFlipping]
+<h2>{H2}Réduire les déchirures</h2>
+<p>{Text}
+Si l'écran semble se déchirer lorsque vous faites défiler NetStorm, activez cette option. Cependant, cela peut ralentir considérablement le jeu sur de nombreuses cartes vidéo.
+<p>
+La réduction des déchirures est actuellement {CText}<?{global.ddFlipping}>ACTIVÉ</?><?!{global.ddFlipping}>DÉSACTIVÉ</?>{Text}.
+
+<?{global.ddFlipping}>
+$Button=Éteindre,ScreenModeChange,4
+</?>
+<?!{global.ddFlipping}>
+$Button=Allumer,ScreenModeChange,4
+</?>
+$Button=Annuler,Tell,AdjustDirectDraw
+
+[***********************************************************]
+[ToggleParallax]
+<h2>{H2}Nuages de parallaxe</h2>
+<p>{Text}
+Vous pouvez faire bouger les nuages comme s'ils étaient lointains, augmentant ainsi l'illusion d'altitude dans NetStorm. Si votre carte vidéo dispose de suffisamment de mémoire et est rapide, cela ne ralentira pas trop le jeu et aura une très belle apparence.
+<p>
+Les nuages de parallaxe sont actuellement {CText}<?{global.ddParallax}>ACTIVÉ</?><?!{global.ddParallax}>DÉSACTIVÉ</?>{Text}.
+
+<?{global.ddParallax}>
+$Button=Éteindre,ScreenModeChange,16
+</?>
+<?!{global.ddParallax}>
+$Button=Allumer,ScreenModeChange,16
+</?>
+$Button=Annuler,Tell,AdjustDirectDraw
+
+
+
+[***********************************************************]
+[DirectDrawSupport]
+<h2>{H2}Prise en charge du tirage direct</h2>
+<p>{Text}
+Direct Draw est la technologie de Microsoft, mais chaque fabricant de carte vidéo est responsable de faire fonctionner sa carte avec celle-ci.
+<p>
+Si Direct Draw ne fonctionne pas sur votre ordinateur, contactez le fabricant de votre carte graphique ou contactez Microsoft sur le Web à l'adresse<p>
+
+<a href="http://www.microsoft.com">http://www.microsoft.com</a>
+
+$Button=OK,DoNothing,0
+
+
+[***********************************************************]
+[BattleOver1]
+<h2>{H2}VICTOIRE!</h2>
+{Text}
+<$MoveDialog,br>
+$Button=Continuer,GoMultiplayer,1
+
+[BattleOver2]
+<h2>{H2}DÉFAITE !</h2>
+{Text}
+<$MoveDialog,br>
+$Button=Continuer,GoMultiplayer,1
+
+[BattleOver3]
+<h2>{H2}Bataille terminée</h2>
+{Text}
+<$MoveDialog,br>
+$Button=Continuer,GoMultiplayer,1
+
+[BattleOver4]
+<h2>{H2}Échec de connexion</h2>
+{Text}
+<p>
+Votre multijoueur NetStorm le jeu n'a pas pu démarrer car certains joueurs ne se sont jamais connectés au serveur.
+<p>
+$Button=Retour à la zone de défi,GoMultiplayer,1
+
+[BattleOver5]
+<h2>{H2}Dessiner</h2>
+{Text}
+<$MoveDialog,br>
+$Button=Continuer,GoMultiplayer,1
+
+
+[***********************************************************]
+[BattleVersionMismatch]
+<h2>{H2}Incompatibilité de version</h2>
+<p>{Text}
+Tous les joueurs d'une bataille donnée doivent utiliser des versions compatibles.
+<p>
+Nous sommes désolés, mais votre version n'est pas compatible avec le reste des joueurs participant à cette bataille. Cela peut être dû au fait qu'ils jouent à une version ultérieure ou au fait que vous utilisez une version plus récente qu'eux.
+<p>
+Vous pouvez télécharger les derniers correctifs depuis <a href="http://{UPDATEURL}">{Link}{UPDATEURL}</a> {Text}
+<p>
+$Button=Merde,DoNothing,0
+
+[***********************************************************]
+[BattleFailedDiags]
+<h2>{H2}Désolé</h2>
+<p>{Text}
+Vous ne pouvez pas devenir le maître de bataille si vous n'avez pas réussi les diagnostics.
+<p>
+Le précédent maître de bataille de cette bataille est parti, ce qui ferait de vous le maître de bataille. Mais vous n’avez pas réussi le diagnostic, ce qui vous rend inéligible.
+<p>
+Vous pouvez réessayer d'exécuter les diagnostics ou rejoindre une autre bataille.
+<p>
+$Button=OK,DoNothing,0
+
+[***********************************************************]
+[QueryForceJoinChalBattle]
+<h2>{H2}Vous pouvez être protégé par un pare-feu</h2>
+<p>{Text}
+Vous n'avez pas réussi les diagnostics de réception, indiquant que les autres joueurs ne pourront pas se connecter à votre ordinateur. Cette condition vous empêche d’être le maître d’une bataille, même si vous pouvez toujours rejoindre d’autres batailles.
+<p>
+Si vous pensez que la situation de votre réseau a changé depuis la dernière fois que vous avez exécuté des diagnostics, quittez NetStorm et exécutez-les à nouveau. Vous pouvez également vous forcer à vous attacher en tant que maître de bataille en cliquant sur "BattleMaster".
+<p>
+$Button=Maître de bataille,ChalForceJoinBattle,{param.1}
+$Button=Annuler,DoNothing,0
+
+[***********************************************************]
+[Player]
+<h2>{H2}Joueur "{p.handle}"</h2>
+<p>{Text}
+{p.handle} a joué {CText}{p.totalGames}{Text} jeux.
+<p>
+Cote de fiabilité : {CText}{p.reliability}%{Text}
+(ce qui veut dire que {p.handle} se déconnecte ou quitte les jeux plus tôt
+{CText}{p.unreliability}%{Text} de l'époque).
+
+$Button=OK,DoNothing,0
+
+
+[***********************************************************]
+[MetaPlayer]
+<h2>{H2}Joueur "{p.handle}"</h2>
+<p>{Text}
+Version client : {CText}{p.version}{Text}<br>
+Langue du client : {CText}{p.language}{Text}
+<p>
+{p.handle} a joué {CText}{p.totalGames}{Text} jeux.
+<p>
+Cote de fiabilité : {CText}{p.reliability}%{Text}
+(ce qui veut dire que {p.handle} se déconnecte ou quitte les jeux plus tôt
+{CText}{p.unreliability}%{Text} de l'époque).
+
+$Button=OK,DoNothing,0
+
+
+[***********************************************************]
+[ChalIntro]
+<h2>{H2}Sérénisphère</h2>
+{Text}
+Vous êtes entré dans la Sérénisphère où les tribus de Nimbus se rassemblent pour se battre pour la connaissance et le pouvoir !
+<p>
+Cliquez <a href="multiQuickHelp">{Link}ici</a>{Text} pour voir le <a href="multiQuickHelp">{Link}Démarrage rapide multijoueur</a>{Text}.
+<p>
+{CText}Clic gauche{Text} pour déplacer votre île.
+<br>
+{CText}Clic droit{Text} pour obtenir des informations sur <a href="battleIslandType">{Link}Anneaux de défi</a>{Text} et <a href="challengeIslandType">{Link}Zones</a>{Text}.
+<p>
+<?!{DoneTutorial4}>
+<i>{Text}Nous vous encourageons fortement à jouer aux « premières missions » afin de savoir comment vous battre dans une bataille multijoueur !</i>{Text}
+<p>
+</?>
+Frapper {CText}F8{Text} à tout moment pour revoir cette boîte.
+<p>
+$Button=OK,DoNothing,0
+<?{param.1}>
+$Button=Ne montre plus ça,Config,noShowChalIntro=1
+</?>
+
+[***********************************************************]
+[CSLShutdown]
+<h2>{H2}Arrêt du serveur</h2>
+{Text}
+Ce serveur est en cours d'arrêt ou de réinitialisation. Tant qu'il est dans cet état, il ne permet pas aux nouveaux joueurs de se connecter.
+<p>
+Essayez de vous reconnecter dans quelques minutes ou essayez un autre serveur.
+<p>
+$Button=OK,DoNothing,0
+
+[***********************************************************]
+[asksend]
+<h2>{h2}Envoyer tout</h2>
+<p>{Text}
+Êtes-vous sûr de vouloir envoyer toute votre puissance de tempête ?
+$Button=Oui,SendAllBucks,{param.1}
+$Button=Non,DoNothing,0
+
+[NewRank]
+<h2>{H2}Nouveau rang atteint</h2>
+<p>{Text}
+Félicitations !
+<p>
+Vous avez atteint le rang {param.1}! 
+<p>
+Les Furies détruisent vos connaissances et vous accordent à nouveau le lanceur de disques solaires et le canon solaire. 
+[***********************************************************]
+[ProdPending]
+<h2>{H2}Production occupée</h2>
+<p>{Text}
+La production est chargée.
+<p>
+Vous devez attendre que la Connaissance antérieure soit en production avant d'en démarrer une autre. La production devrait être prête dans un instant.
+
+[***********************************************************]
+[LeaveEarly]
+<h2>{H2}Quittez la bataille dans la honte</h2>
+<p>{Text}
+Vous pouvez quitter cette bataille maintenant, mais votre indice de fiabilité sera diminué et les autres joueurs ne souhaiteront peut-être pas jouer avec vous.
+<p>
+Vous pouvez partir honorablement lorsque :<br>
+* Un vainqueur est décidé ou un match nul déclaré.<br>
+* Votre prêtre est capturé ou mort.<br>
+* Votre temple est détruit et vous ne pouvez pas en construire un autre.<br>
+* Votre temple est détruit et votre prêtre est immobile.<br>
+<p>
+Etes-vous certain de vouloir quitter cette bataille ?
+
+$Button=Partir quand même,LeaveBattle,1
+$Button=Rester,DoNothing,0
+
+
+[***********************************************************]
+[LeaveNormal]
+<h2>{H2}Quittez la bataille honorablement</h2>
+<p>{Text}
+Votre prêtre a été capturé ou sacrifié, ou vous êtes seul dans une bataille. Il n’est pas nécessaire de rester dans cette bataille maintenant.
+<p>
+Si vous choisissez de partir maintenant, votre indice de fiabilité ne sera pas affecté.
+<p>
+$Button=Partir honorablement,LeaveBattle,9
+$Button=Rester,DoNothing,0
+
+[***********************************************************]
+[NoCaptureNotOnline]
+<h2>{H2}Non capturable !</h2>
+<p>{Text}
+Vous ne pouvez pas capturer le prêtre appartenant à "{param.1}" parce que ce joueur est déconnecté du jeu.
+<p>
+Si le joueur se reconnecte, son prêtre pourra à nouveau être capturé.
+
+[***********************************************************]
+[OnlyOneLeft]
+<h2>{H2}Il n'en reste qu'un !</h2>
+<p>{Text}
+Vous êtes le seul joueur encore connecté à ce jeu.
+<p>
+Vous pouvez continuer à jouer pour voir si d'autres joueurs se reconnectent.
+
+[***********************************************************]
+[EarlySacrifice]
+<h2>{H2}Trop tôt !</h2>
+<p>{Text}
+Les prêtres ne peuvent pas être sacrifiés dans les premières minutes de jeu.
+<p>
+Les Furies ne sont pas disposées à accorder des Connaissances pour des batailles brèves et faciles. Attendez encore un peu et peut-être seront-ils plus généreux !
+
+[***********************************************************]
+[DrawNotAccepted]
+<$Warning,~B~E~yTirage rejeté>
+
+[***********************************************************]
+[MayNotBattleUpdate]
+<h2>{H2}Désolé</h2>
+<p>{Text}
+Seul le BattleMaster peut modifier la description d'une bataille.
+<p>
+Soit vous n'êtes pas dans une bataille, soit vous n'êtes pas le maître de bataille.
+
+[***********************************************************]
+[WarnCantUpgradeAltarOffHomeIsland]
+<h2>{h2}Avertissement</h2>
+<p>{Text}
+Vous avez construit votre autel sur une île autre que votre maison. Vous ne pourrez pas améliorer cet autel, car il ne reviendra pas avec vous après la bataille. Vous pouvez toujours sacrifier des prêtres pour obtenir des connaissances ou de la puissance de tempête sur cet autel.
+<p>
+$Button=OK,DoNothing,0
+$Button=Ne montre plus ça,Config,noShowWarnCantUpgrade=1
+
+[***********************************************************]
+[NoProtocol]
+<h2>{H2}Aucun réseau détecté</h2>
+<p>{Text}
+NetStorm n'a pas trouvé de preuve de prise en charge des sockets TCP/IP ni IPX/SPX sur votre ordinateur. Au moins un de ces protocoles est requis pour jouer en multijoueur NetStorm.
+<p>
+Installez TCP/IP (pour la lecture sur Internet) ou IPX/SPX (pour la lecture en réseau local), ou les deux, puis exécutez NetStorm diagnostic. Si les diagnostics détectent les protocoles que vous avez installés, vous ne devriez pas voir ce message.
+<p>
+Si les diagnostics détectent les protocoles, mais que vous recevez toujours ce message, contactez le support client.
+<p>
+$Button=je vais,Tell,Blank
+
+[***********************************************************]
+[BridgesKilled]
+<h2>{H2}Manque d'espace</h2>
+<p>
+{Text}
+Le nombre de ponts actuellement sur la carte a dépassé la mémoire allouée autorisée dans le jeu. Afin que le jeu puisse continuer, tous les ponts ont été détruits.
+<p>
+
+[***********************************************************]
+[FinishedDemo]
+[Void]
+<h2>Démo terminée</h2>
+<p>
+Félicitations, vous avez acquis toutes les connaissances solaires ! Vous avez avancé aussi loin que possible dans cette démo de NetStorm. 
+<p>
+Vous pouvez commander le jeu sur notre 
+<a href="http://www.titanic.com/netstorm/buynetstormdirect.html">site internet</a>
+
+ou en visitant votre revendeur de logiciels local.
+<p>
+Vous recevrez 5 000 ~[IfortGump.3] pour ce sacrifice.
+<p>
+$Button=OK,DoNothing,0
+
+[***********************************************************]
+[MetaKeepAliveTimeout]
+<h2>{H2}Fermeture de la connexion au serveur</h2>
+<p>{Text}
+Le serveur n'a plus eu de nouvelles depuis trop longtemps.<br>
+Essayez de vous reconnecter. Si vous ne parvenez pas à vous connecter, le serveur est peut-être en panne ou le réseau entre vous et le serveur rencontre peut-être des problèmes.
+<p>
+$Button=OK,LeaveBattle,2
+
+[***********************************************************]
+[TooManyPirates]
+<h2>{H2}Trop de lecteurs sans CD</h2>
+<p>{Text}
+La moitié ou plus des joueurs participant à une bataille doivent disposer de leur CD de jeu pour pouvoir jouer.
+<p>
+$Button=OK,DoNothing,0
+
+
+[***********************************************************]
+[DirectDrawVerify]
+<h2>{H2}Confirmer le changement de mode</h2>
+{Text}
+Votre mode Direct Draw a été modifié. 
+<p>
+Si tout vous semble bien, sélectionnez {CText}OK{Text} maintenant pour garder ce mode. Sinon, vous reviendrez à votre ancien mode dans 15 secondes.
+
+$Timeout=15,ScreenModeAbsChange,{param.1}
+$Button=OK,AcceptScreenModeChange,1
+$Button=Annuler,ScreenModeAbsChange,{param.1}
+
+[***********************************************************]
+[NotRestart]
+<h2>{H2}Impossible de se connecter</h2>
+<p>{Text}
+La bataille ne peut pas être relancée car tous les joueurs restants (y compris vous-même) sont protégés par un pare-feu.
+<p>
+Si vous pensez que vous n'êtes pas protégé par un pare-feu, vous pouvez à tout moment relancer le diagnostic en choisissant "Netstorm Diagnostics" du NetStorm Dossier dans le menu Démarrer de Windows.
+<p>
+$Button=OK,LeaveBattle,1
+
+[***********************************************************]
+[AskLaunchRootServer]
+<h2>{H2}Lancer le serveur de défi ?</h2>
+{Text}
+Aucun serveur de challenge n'a été trouvé sur votre réseau local. Souhaitez-vous devenir serveur de challenge maintenant ?
+<p>
+Si vous ne faites rien, vous deviendrez serveur dans 10 secondes.
+<p>
+$Timeout=10,LaunchRootServer,1
+$Button=Devenez serveur,LaunchRootServer,1
+$Button=Continuez à chercher,LaunchRootServer,0
+$Button=Annuler,LaunchRootServer,2
+
+[***********************************************************]
+[InsertCD]
+[no cd requred]
+<h2>{H2}Insérer NetStorm CD</h2>
+{Text}
+NetStorm nécessite le CD maintenant. Veuillez l'insérer dans n'importe quel lecteur de CD-ROM de votre ordinateur.
+<p>
+$Button=OK,RecheckCD,0
+$Button=Quitter le jeu,QuitApp,99
+
+[***********************************************************]
+[WarnFailedDiags]
+<h2>{H2}Vous n'avez pas réussi le diagnostic</h2>
+{Text}
+Les joueurs qui n’ont pas réussi les diagnostics ne peuvent pas devenir Battle Masters.
+<p>
+Si vous n'êtes pas derrière un pare-feu ou si vous avez <a href="http://www.netstormhq.com/content.php?content.27">Ports transférés</a> <c>6799</c> et <c>6800</c>, vous pouvez désactiver la vérification des diagnostics en appuyant sur la touche <c>Touche d'échappement</c>, en cliquant sur le <c>Options</c> menu, puis en sélectionnant le <c>Jeu</c> et en choisissant l'onglet <c>Passer les diagnostics du serveur</c> choix. Cela vous permettra de devenir le Battle Master.
+<p>
+Toutefois, si vous êtes derrière un pare-feu ou si vous n'avez pas transféré les ports appropriés, veuillez laisser cette option cochée car cela garantira que seuls ceux qui peuvent héberger des jeux deviendront le Battle Master.
+<p>
+$Button=OK,ChalForceJoinBattle,{param.1}
+$Button=Ne montre plus ça,ChalJoinBattleNoWarning,{param.1}
+
+[old junk]
+
+Les joueurs qui n'ont pas réussi les diagnostics ne peuvent pas devenir BattleMasters.
+<p>
+Vous pouvez exécuter des diagnostics en sélectionnant "NetStorm Diagnostics" dans le sous-menu du menu Démarrer de la fenêtre dans lequel vous avez installé le NetStorm raccourcis.<br>
+Vous pouvez également exécuter des diagnostics à partir de la ligne de commande DOS en tapant "NSUTILdiagnostic" dans le répertoire dans lequel vous avez installé NetStorm.
+
+
+[***********************************************************]
+[IPXSucks]
+<h2>{H2}Avertissement IPX/SPX</h2>
+{Text}
+Le protocole IPX/SPX sous Windows présente diverses instabilités selon la carte réseau et le pilote utilisé. Vous pouvez rencontrer des difficultés, notamment des plantages et/ou l'impossibilité de vous connecter aux jeux. Si vous rencontrez l'un de ces problèmes, vous devez utiliser le protocole TCP/IP pour les jeux LAN si possible.
+<p>
+Veuillez également noter que NetStorm ne peut pas fonctionner sous un émulateur IPX tel que Kali(tm).  NetStorm fournit son propre réseau TCP/IP qui rend Kali(tm) (et les émulateurs IPX similaires) inutile pour jouer NetStorm.
+
+<p>
+$Button=OK,Config,useIPAsLanProtocol=0
+$Button=Annuler,DoNothing,0
+
+[***********************************************************]
+[ClientCheated]
+[zonked]
+<$Warning,~B~E~rAttention : joueur {param.1} a tenté de tricher et a été refusé.>
+
+
+[***********************************************************]
+[ServerCheated]
+[zonked]
+<$Warning,~B~E~rAttention :{param.1} a triché. Parce que lui ou son allié est serveur, il peut s'en sortir cette fois-ci.> 
+
+
+[***********************************************************]
+[ServerThinksYouCheated]
+[zonked]
+<$Warning,~B~E~rLe serveur dit que vous avez triché !!!>
+
+
+[***********************************************************]
+[PlayerNoMake]
+[zonked]
+<$Warning,~B~E~rAttention : joueur {param.1} crée le type d'unité "{param.2}" illégalement.>
+
+
+[***********************************************************]
+[LeaveCheaters]
+[zonked]
+<h2>{H2}Quittez la bataille honorablement</h2>
+<p>{Text}
+Quelqu'un a triché. Votre prêtre sera retiré du combat à votre départ.
+<p>
+Si vous choisissez de partir maintenant, votre indice de fiabilité ne sera pas affecté.
+<p>
+$Button=Partir honorablement,LeaveCheater,0
+$Button=Rester,DoNothing,0
+
+[END]
+
+
+

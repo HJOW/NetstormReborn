@@ -1,0 +1,61 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=9
+moregeysers=1
+
+mystartmoney=10000
+mytech="sunFence;windBattery;sunArcher"
+myallylist=""
+
+title="Barricada del sol"
+
+ai2name="Duke Offense"
+ai2tech="windBattery;rainBattery;thunderBattery;windArcher;sunArcher;sunCannon;thunderCannon;rainCannon;thunderBlocker"
+ai2startmoney=10000
+ai2GeysersAttachments=2
+ai2Collectors=5
+ai2TimeBetweenMoves=4
+
+[Options]
+
+[A.]
+<h2>Barricadas solares</h2>
+<i>~y"Antes de lanzar una buena ofensiva, asegúrate de tener una buena defensa"<br>
+Nimbiano seguro</i>
+<p>~w¡Lo tienes! rodeaste tus puentes alrededor de un sacerdote inmbolizado, y esos puentes no pueden ser destruidos, sin embargo, ahora tienes un problema, con las prisas, no organizaste muy bien todas tus armas... apenas tienes nada, si tan solo pudieras defender el puente el tiempo suficiente para que un golem recoja al sacerdote...
+<p>~B~E~rObjetivo:~.~B~w  Sacrificar al sacerdote enemigo.
+
+$Button=Tecnología disponible,ShowTechnology,55
+$Button=¡Hagamos esto!,DoNothing,0
+</?>
+
+[ai2priestcaptured]
+<h2>¡Lo tengo!</h2>
+A veces, una amplia selección de tecnología no es rival para el uso inteligente de unidades más simples.
+<p>¡No es necesario destruir la isla de Duke Offense (a menos que sientas que necesitas imponerte) y sacrificar a voluntad!
+
+[ai2templedead]
+<h2>¡Templo abajo!</h2>
+<p>~wEl mundo de Nimbus tiembla a tus pies, ¡la forma en que destruiste el templo con una tecnología muy limitada te convertirá en leyenda!
+
+[succeeded][badteamdead]
+<h2>Éxito</h2>
+<p>~wHas hecho lo que parece imposible, ¡has adquirido una habilidad muy útil en el proceso!
+<$Config,Done{mission.fileName}=1>
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[Failed]
+<h2>fracaso</h2>
+<p>Supongo que el enemigo era demasiado....
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[END]

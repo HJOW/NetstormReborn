@@ -1,0 +1,15 @@
+﻿title = "Vollständiger Sieg"
+
+[Overview]
+<background="nsstart">
+<h2>{offical5.title}</h2>
+<p>
+Can you crush the forces of darkness to claim the ultimate victory?
+
+$Checked=1 Durchbruch,MissionBegin,BreakingThrough,{DoneBreakingThrough},{DoneSurrounded}
+$Checked=2 Zur Rettung!,MissionBegin,ToTheRescue,{DoneToTheRescue},{DoneBreakingThrough}
+$Checked=3 Bösartig,MissionBegin,Vicious,{DoneVicious},{DoneToTheRescue}
+$Checked=4 Feindliches Territorium,MissionBegin,EnemyTerritory,{DoneEnemyTerritory},{DoneVicious}
+$Checked=5 Letzte Konfrontation,MissionBegin,FinalConfrontation,{DoneFinalConfrontation},{DoneEnemyTerritory}
+
+$Button=Zurück,Tell,UCampaign

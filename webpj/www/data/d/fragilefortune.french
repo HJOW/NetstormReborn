@@ -1,0 +1,56 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 2000
+myTech = "sunWalker;rainBattery;sunBlocker;sunCannon;sunBalloon"
+
+aiName = "Prince of Wind"
+aiTech = "sunArcher;sunWalker;windBattery"
+aiStartMoney = 1000
+aiGeyserAttachments = 1
+aiCollectors = 3
+aiTimeBetweenMoves = 2
+aiAbility="!STOP_COLLECTING_FROM_DANGEROUS_GEYSERS"
+
+
+title="Fortune fragile !"
+
+[Options]
+
+[A.]
+<h2>Fortune fragile !</h2>
+<i>« Sorti de la boue !<br>
+Et dans la Tour !<br>
+Voici le jour !<br>
+Voici l'heure !"<br>
+--Cri de guerre d'Althus du Vent, issu d'une victoire contre toute attente impossible.</i>
+<p>
+L'île éclaireuse "Pathfinder" est tombée sur une énorme cache de Storm Power. Malheureusement, le Prince Noir du Vent est déjà arrivé et a commencé la récolte. Vous devez l'empêcher de renforcer ses forces !
+<p>
+Nos éclaireurs signalent que l'ennemi emprunte un chemin vulnérable pour collecter de la puissance de tempête. Utilisez des canons pour détruire les Golems ennemis en route vers les Geysers !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Vous avez percé un trou dans les lignes de bataille du Prince Noir du Vent et récupéré suffisamment de puissance de tempête pour anéantir ses forces ! Pathfinder et son équipage rentrent chez eux pour une célébration massive et glorieuse. Petits et grands dansent dans les rues pendant des jours.
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,ThunderingPower
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+Le Prince Noir du Vent a étouffé vos efforts et le Pathfinder est perdu face à ses forces maléfiques. Pour se venger, le Prince Noir s'infiltre dans votre monde natal à bord du Pathfinder et étouffe votre empire en son centre.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

@@ -1,0 +1,198 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "SecretWorkshop"
+denySalvage = 1
+denyAscend = 1
+tutorialNumber = 2
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;sunArcher"
+
+myStartMoney = 10000
+myTech = "sunArcher"
+
+aiOff = 1
+aiNoTemple = 1
+
+title = "Atelier secret"
+
+[Options]
+
+[A.]
+<h2>Bâtiments, partie 1</h2>
+<i>"Les prêtres ne font que scander un tas d'absurdités, et soudain, un grand bâtiment parfait apparaît. Pas étonnant que les gens veuillent les tuer." --Nikro Huvaks, charpentier nimbien au chômage
+</i>
+<p>
+Votre prêtre a la capacité de transformer la puissance de tempête en plusieurs types spéciaux de bâtiments : temples, ateliers et autels.
+$Button=PLUS,Tell,A1.
+
+[A1.]
+<h2>Bâtiments, partie 2</h2>
+Le <c>Temple</c> transforme les cristaux de tempête en puissance de tempête et produit des ponts.<br>
+Le <c>Atelier</c> fabrique des unités de combat.<br>
+<br>
+<!"windvortex.*">    <!"sunFactory.*">
+                    "Temple" "Atelier"
+
+$Button=RETOUR,Tell,A.
+$Button=PLUS,Tell,A2.
+
+
+[A2.]
+<h2>Créer un temple</h2>
+Vous avez reçu suffisamment de puissance de tempête pour créer un temple.
+<c>Clic droit</c> sur votre prêtre et sélectionnez <c>Construire</c> puis choisissez <c>Temple</c> et puis <c>Construire le Temple du Vent</c>.
+<p>
+Le curseur deviendra un Temple du Vent. Vous pouvez le poser n'importe où votre prêtre peut marcher. Les zones rouges indiqueront où cela chevauche les choses. Vous ne pourrez le déposer que lorsqu’il ne restera plus de zones rouges.
+<p>
+Une fois que vous l'avez placé dans une zone légale, votre prêtre se rendra au lieu de construction et commencera la construction.
+<p>
+<I>Essayez-le maintenant !</I>  (Utilisez <c>F8</c> si vous avez besoin de revoir ces instructions.)
+
+$Button=RETOUR,Tell,A1.
+$Button=OK,DoNothing,0
+
+[B.]
+<h2>Temple terminé</h2>
+Vous avez peut-être remarqué que dès que le Temple fut terminé, la couleur du bord de l'île changea. En effet, le propriétaire de ce temple (dans ce cas, vous) contrôle désormais cette île. Une fois que vous contrôlez une île, vous pouvez construire d'autres unités sur cette île et également construire des ponts à partir de celle-ci.
+<p>
+(F7 active et désactive les couleurs de propriété. Si vous n'avez pas vu le changement de couleur, cet affichage peut être désactivé.)
+$Button=PLUS,Tell,B1.
+
+[B1.]
+<h2>Créer un atelier</h2>
+Maintenant que vous avez créé un Temple, utilisez le Prêtre pour créer un Atelier.
+<p>
+Tout comme tu l'as fait pour le Temple, <c>clic droit</c> sur votre prêtre et sélectionnez <c>Construire</c> puis choisissez <c>Atelier</c> et <c>Atelier Construire le Soleil</c>.
+<p>
+Le curseur deviendra un <c>Atelier Soleil</c>. Vous pouvez le poser n'importe où votre prêtre peut marcher. Les zones rouges indiqueront où l'atelier chevauche les choses. Vous ne pourrez le déposer que lorsqu’il ne restera plus de zones rouges.
+<p>
+<I>Essayez-le maintenant !</I>
+
+$Button=RETOUR,Tell,B.
+$Button=OK,DoNothing,0
+
+[C.]
+<h2>Fabrication</h2>
+<i>"L'aptitude nimbienne à la mécanique complexe est tout simplement inégalée." --Desil Prottus, mécanicien nimbien.</i>
+<p>
+Les ateliers peuvent fabriquer des armes. Vous commencez avec la connaissance d'une seule arme : le « lanceur de disques solaires ». Cette machine lance des soleils miniatures sur vos ennemis. Vous acquerrez la connaissance d'autres armes en capturant des prêtres au combat et en les sacrifiant aux Furies ! Mais pour l’instant, vous n’aurez qu’à vous débrouiller !
+<p>
+Pour commencer à produire le Sun Disc Thrower, <c>clic droit</c> sur le Sun Workshop et sélectionnez <c>Mettez les connaissances en production</c>. En haut du menu, vous verrez qu'il y a deux emplacements de production <!"mana.17"><!"mana.17">
+disponible.  <I>Remplissez un emplacement en sélectionnant "Sun Disc Thrower".</I>
+$Button=OK,DoNothing,0
+
+
+[D.]
+<h2>Première arme, partie 1</h2>
+<i>"Les lanceurs de disques solaires décapitent les maladroits." -Major Tomas Rultoff.</i>
+<p>
+Votre fenêtre de production contient désormais un appareil rond : le lanceur de disques solaires. Vous pouvez le placer dans le monde en <c>clic gauche</c> dessus et puis
+<c>clic gauche</c> encore une fois pour le laisser tomber (tout comme les ponts).
+<p>
+Notez qu'il devient rouge là où vous ne pouvez pas le laisser tomber, comme tout le reste.
+$Button=PLUS,Tell,D1.
+
+[D1.]
+<h2>Première arme, partie 2</h2>
+Placer des armes a une contrainte supplémentaire, appelée Énergie. Lorsque vous récupérez le lanceur de disques solaires, vous verrez une petite icône à côté. Une icône allumée <!"mana.11">
+signifie que l'unité reçoit l'énergie nécessaire à sa construction. Une icône grise <!"mana.3"> veut dire que ce n'est pas le cas.
+<p>
+<I>Déposez un seul Sun Disc Thrower maintenant et nous vous en expliquerons davantage dans un instant.</I>
+<p>
+Notez où vous pourriez et ne pourriez pas construire le lanceur de disques solaires.
+$Button=RETOUR,Tell,D.
+$Button=OK,DoNothing,0
+
+[E.]
+<h2>Affichages d'armes</h2>
+Pendant que vous faisiez glisser le lanceur de disques solaires, vous avez probablement remarqué qu'il y avait un anneau qui l'entourait. Cet anneau indique la portée de l'arme. Vous pouvez afficher cette plage à tout moment en <c>clic gauche</c>
+sur une arme déjà construite dans le monde.
+<p>
+<I>Essayez cela maintenant, puis construisez un autre lanceur de disques solaires à proximité du premier. Essayez de maximiser la zone cible couverte par les deux lanceurs de disques solaires.</I>
+$Button=OK,DoNothing,0
+
+
+[F.]
+<h2>Énergie, partie 1</h2>
+<i>"Il n'existe pas une seule loi de la nature que l'énergie ne puisse afficher et enfreindre." --Jan Kilterstern, spécialiste de l'énergie Nimbian.</i>
+<p>
+Comme nous l'avons mentionné précédemment, toutes les armes nécessitent une certaine quantité d'énergie pour être construites. Il existe trois types d'énergie : Éolienne <!"mana.8>, Pluie <!"mana.9> et le tonnerre <!"mana.10>.
+<p>
+Certaines armes, comme le Sun Disc Thrower, peuvent utiliser <i>n'importe quel</i> sorte d'énergie. Une exigence de <i>n'importe quel</i> L'énergie s'appelle : "Soleil" <!"mana.11">
+puisqu'il lui manque la domination d'aucune des trois Storm Furies.
+<p>
+Par exemple, quelque chose qui nécessite de l'énergie éolienne <!"mana.8> doit être alimenté par une énergie éolienne pour être construit. Cependant, quelque chose qui nécessite une énergie solaire peut être fourni par le vent, la pluie ou le tonnerre.
+$Button=PLUS,Tell,F1.
+
+
+[F1.]
+<h2>Énergie, partie 2</h2>
+Le Temple du Vent que vous avez construit sur votre île génère de l'énergie éolienne en cercle autour de lui. Vous pouvez <c>clic gauche</c>
+pour voir la gamme.
+<p>
+Cliquez dessus maintenant pour voir la gamme.
+<p>
+<I>Le didacticiel continuera quelques secondes après avoir affiché la plage d'énergie du Temple.</I>
+
+[G.]
+<h2>Énergie, partie 3</h2>
+Maintenant que vous savez que le Temple du Vent fournit de l'énergie autour de lui, vous pouvez voir où il est légal de construire un lanceur de disques solaires et où cela est illégal. Le lanceur de disques solaires nécessite une unité d'énergie et le temple du vent génère une unité d'énergie éolienne.
+<p>
+Construisez quelques lanceurs de disques solaires supplémentaires. Essayez de construire un pont loin de l'île et construisez un lanceur de disque solaire au <i>fin de</i> le pont. Notez que si vous êtes trop loin, le <!"mana.11"> L'icône à gauche du curseur se transformera en un <!"mana.3">.
+<p>
+Vous ne pouvez construire des unités qu'au <i>se termine</i> de ponts, pas n'importe où sur les bords !
+<p>
+<I>Le didacticiel continuera lorsque vous aurez construit deux autres lanceurs de disques solaires.</I>
+$Button=RETOUR,Tell,F.
+$Button=OK,DoNothing,0
+
+[H.]
+<h2>Énergie, partie 4</h2>
+Un dernier mot sur l'énergie.
+<p>
+L'énergie est <i>seulement</i> requis pour <i>construire</i> une arme, pas pour la faire fonctionner. Une fois qu'une unité a été construite, elle continuera à fonctionner jusqu'à ce qu'elle soit détruite par l'ennemi ou récupérée par vous. Il ne consomme ni énergie ni puissance de tempête après sa construction.
+
+$Button=PLUS,Tell,H1.
+
+[H1.]
+<h2>Récupération</h2>
+Une fois qu'une unité a été construite, vous pouvez la récupérer pour récupérer une fraction de sa valeur.
+<p>
+Essayez-le maintenant. <c>Clic droit</c> sur l'un des lanceurs de disques solaires que vous venez de fabriquer et choisissez <c>Récupération</c>. La quantité de puissance de tempête que vous recevrez est inversement proportionnelle aux dégâts que l'unité a reçus jusqu'à ce point.
+<p>
+<I>Le didacticiel continuera lorsque vous aurez récupéré quelque chose.</I>
+
+$Button=RETOUR,Tell,H.
+$Button=OK,DoNothing,0
+
+[I.]
+<h2>Mission accomplie !</h2>
+Félicitations, vous avez terminé le didacticiel 2.
+<p>
+Le prochain tutoriel présente les batailles !
+<$Config,Done{mission.fileName}=1>
+
+$Button=Quitter les tutoriels,LeaveBattle,1
+$Button=Tutoriel suivant,MissionBegin,Tutorial3
+
+
+[NotVortex]
+<h2>Correction</h2>
+Vous avez sélectionné le Temple du Vent. Ce n’est pas le bâtiment qui crée des armes de guerre. Au lieu de cela, vous devez sélectionner Sun Workshop pour mettre les connaissances en production.
+<p>
+Frapper <c>F8</c> si vous avez à nouveau besoin des instructions.
+
+[NotFactory]
+<h2>Correction</h2>
+Vous avez sélectionné le Temple du Vent. Ce n’est pas le bâtiment qui crée des armes de guerre. Au lieu de cela, vous devez sélectionner Sun Workshop pour mettre les connaissances en production.
+<p>
+Frapper <c>F8</c> si vous avez à nouveau besoin des instructions.
+
+
+
+[END]
+																		 
+																		 

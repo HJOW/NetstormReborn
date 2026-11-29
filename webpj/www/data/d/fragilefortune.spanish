@@ -1,0 +1,56 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 2000
+myTech = "sunWalker;rainBattery;sunBlocker;sunCannon;sunBalloon"
+
+aiName = "Prince of Wind"
+aiTech = "sunArcher;sunWalker;windBattery"
+aiStartMoney = 1000
+aiGeyserAttachments = 1
+aiCollectors = 3
+aiTimeBetweenMoves = 2
+aiAbility="!STOP_COLLECTING_FROM_DANGEROUS_GEYSERS"
+
+
+title="¡Fortuna frágil!"
+
+[Options]
+
+[A.]
+<h2>¡Fortuna frágil!</h2>
+<i>"¡Levántate del barro!<br>
+¡Y a la Torre!<br>
+¡Aquí está el día!<br>
+¡Aquí está la hora!"<br>
+--Grito de batalla de Althus of Wind, de una victoria contra probabilidades imposibles.</i>
+<p>
+La isla exploradora "Pathfinder" se ha topado con un enorme alijo de Storm Power. Desafortunadamente, el Príncipe Oscuro del Viento ya llegó y comenzó a cosechar. ¡Debes evitar que fortalezca sus fuerzas!
+<p>
+Nuestros exploradores informan que el enemigo está tomando un camino vulnerable para recolectar Storm Power. ¡Usa cañones para destruir a los Golems enemigos en su camino hacia los géiseres!
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡Has abierto un agujero en las líneas de batalla del Príncipe Oscuro del Viento y has conseguido suficiente poder de tormenta para destruir sus fuerzas! Pathfinder y su tripulación regresan a casa para una celebración gloriosa y masiva. Jóvenes y mayores bailan en las calles durante días.
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,ThunderingPower
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+El Príncipe Oscuro del Viento ha sofocado tus esfuerzos y el Pathfinder está perdido ante sus fuerzas malignas. Para vengarse, el Príncipe Oscuro se infiltra en tu mundo natal a bordo del Pathfinder y estrangula tu imperio desde su centro.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

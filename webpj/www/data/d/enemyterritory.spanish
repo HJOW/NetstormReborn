@@ -1,0 +1,92 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+allowAnyCapture = 1
+
+myStartMoney = 10000
+myTech = "sunWalker;windBattery;windWalker;windArcher;sunBlocker;sunAviary;sunCannon"
+
+aiMoneyRechargeRate = 8    // One sun cannon per minute
+
+// The guy you're saving
+ai2Name = "The Traitor"
+ai2Tech = "sunWalker"
+ai2StartMoney = 0
+ai2TimeBetweenMoves = 4
+ai2AllyList = "1"
+ai2Ability = "!COLLECT_STORM_POWER;!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND"
+ai2Color = white
+
+ai3Name = "Duke of Wind"
+ai3Tech = "sunWalker;sunArcher;sunCannon;windBattery;windAviary;windBlocker;windArcher"
+ai3StartMoney = 6000
+ai3TimeBetweenMoves = 4
+ai3AllyList = "4"
+ai3Ability = "!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND"
+ai3Color = red
+
+ai4Name = "Duke of Rain"
+ai4Tech = "sunWalker;sunArcher;sunCannon;rainBattery;rainCannon;rainAviary;rainBlocker"
+ai4StartMoney = 6000
+ai4TimeBetweenMoves = 4
+ai4AllyList = "3"
+ai4Ability = "!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND"
+ai4Color = orange
+
+title="¡Territorio enemigo!"
+
+[Options]
+
+[A.]
+<h2>¡Territorio enemigo!</h2>
+<i>"Mis únicos amigos son los enemigos de mis enemigos".<br>
+--Comandante Setin Hork</i>
+<p>
+¡Hay un sacerdote traidor entre el enemigo! Un siervo del Duque del Trueno desea ser rescatado del interior de las líneas enemigas. Su isla está cerca de la línea defensiva enemiga.
+<p>
+Rompe la línea y rescátalo de su pequeña isla. ¡Afirma conocer una ruta secreta y sin vigilancia hacia el corazón del imperio enemigo!
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+[Ai2PriestCaptured]
+<h2>¡Salvado!</h2>
+<p>
+<i>"Gracias a Dios que has llegado a mí a tiempo. ¡Llévame a un lugar seguro dejándome en tu isla y te revelaré los planes secretos!"
+</i>
+$Button=Continuar,DoNothing,0
+
+
+[Succeeded][Ai2PriestSaved]
+<h2>¡Éxito!</h2>
+<p>
+¡Has traído al traidor a tu isla!
+<p>
+Revela una ruta secreta a través del territorio enemigo que debería permitirte atacar justo en el corazón de ese Imperio Oscuro. ¡Tu victoria final puede estar cerca!
+
+<$Config,Done{mission.fileName}=1>
+
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,FinalConfrontation
+
+[Ai2PriestDead]
+<h2>¡Fracaso!</h2>
+<p>
+El enemigo ha matado al sacerdote traidor. ¡Sin su secreto nunca podrás llegar al corazón del oscuro imperio!
+$Button=Continuar,Tell,TryAgain
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+El enemigo ha aplastado tu isla y ha matado a tu sacerdote.
+<p>
+¡Nunca tendrás éxito sin la información vital que el traidor podría haberte proporcionado!
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

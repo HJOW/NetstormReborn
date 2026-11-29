@@ -1,0 +1,96 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 4600
+myTech = "sunWalker;rainBattery;rainWalker;rainCannon;sunArcher;sunFence"
+
+// Your beleaguered ally...
+ai2Name = "Governor Cherok"
+ai2Tech = "sunWalker;rainBattery;rainBlocker;rainBalloon"
+ai2StartMoney = 0
+ai2GeyserAttachments = 2
+ai2Collectors = 3
+ai2Ability = "!COLLECT_STORM_POWER"
+ai2TimeBetweenMoves = 3
+ai2AllyList = 1
+ai2Color = purple
+
+// Lower-left enemy
+ai3Name = "Prince of Thunder"
+ai3Tech = "sunWalker;thunderBattery;thunderCannon;thunderBlocker;sunBlocker"
+ai3StartMoney = 2000
+ai3GeyserAttachments = 2
+ai3Collectors = 3
+ai3TimeBetweenMoves = 3
+ai3AllyList = 4
+ai3Enemy = 2
+ai3Color = red
+
+ai4Name = "Duke of Thunder"
+ai4Tech = "sunWalker;sunBalloon;thunderBattery;thunderCannon;thunderBlocker;sunarcher"
+ai4StartMoney = 2000
+ai4GeyserAttachments = 2
+ai4Collectors = 2
+ai4TimeBetweenMoves = 3
+ai4AllyList = 3
+ai4Enemy = 2
+ai4Color = orange
+
+title="À la rescousse !"
+
+[A.]
+<h2>À la rescousse !</h2>
+<i>"Pour votre ami et pour votre dévotion, sortez de l'océan poussiéreux et entrez dans la mêlée sanglante." --Livre de Nimbus
+</i>
+<p>
+Un appel de détresse arrive par Balloon de votre gouverneur sur l'île Cherok,
+<p>
+<i>Nous sommes attaqués !
+<p>
+Alors que nous naviguions à la recherche de Storm Power, deux îles ennemies se sont abattues sur nous à l'abri du soleil.
+<p>
+Nos ressources sont faibles et beaucoup sont déjà mortes.
+
+$Button=Plus,Tell,A1.
+
+[A1.]
+<h2>À la rescousse !</h2>
+<p>
+Si l'île Cherok est détruite, d'autres gouverneurs pourraient avoir peur de vous suivre, voire même passer du côté de l'ennemi.
+<p>
+Évitez cette crise de confiance en pilonnant les attaquants et en sauvant l'île Cherok !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[@120]
+Un message arrive du gouverneur de l'île Cherok :
+<p>											    
+<i>
+Souvenez-vous des paroles du puissant roi Luther : « En fin de compte, nous ne nous souviendrons pas des actions de nos ennemis, mais de l'inaction de nos amis. »
+</i>
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+L'île Cherok est sauvée ! Le gouverneur vous accueille chaleureusement pour un banquet de victoire. Tous les gouverneurs de votre empire sont présents, vous promettant leur loyauté éternelle.
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,Vicious
+
+
+[Failed][Ai2PriestDead]
+<h2>Échec !</h2>
+<p>
+Votre tentative de sauvetage de l'île Cherok a échoué.
+<p>
+Les gouverneurs des autres îles de votre empire sont effrayés par votre incapacité à les protéger. Sans leur soutien, votre empire est transpercé et ravagé par l'ennemi.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 

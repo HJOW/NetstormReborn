@@ -1,0 +1,173 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "TacticalCombat"
+denyAscend = 1
+tutorialNumber = 4
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;sunCannon;windBattery;sunBlocker"
+
+myStartMoney = 2000
+myTech = "sunArcher;sunWalker;windBattery"
+aiOff = 1
+aiNoTemple = 1
+
+title = "Combate táctico"
+
+[A.]
+<h2>Combate avanzado, parte 1</h2>
+<i>"Aquellos que avanzan a ciegas encuentran problemas. La victoria siempre acecha en las esquinas." --General Dalik Marridelt</i>
+<p>
+Como siempre, tu objetivo es capturar al sacerdote enemigo. Sin embargo, notarás que ahora la isla enemiga está defendida por Sun Cannons y Sun Disc Throwers.
+<br>
+     <!"sunCannon.*"><br>
+"Cañón solar"
+<p>
+Los Sun Cannons tienen un largo alcance, pero tienen una seria limitación: sólo pueden disparar en línea recta Norte, Sur, Este y Oeste. Aprenderás cómo destruir estos cañones con tus lanzadores de disco solar a pesar del alcance superior del cañón.
+
+$Button=MÁS,Tell,A1.
+
+[A1.]
+<h2>Combate avanzado, parte 2</h2>
+Comience como lo hizo antes recolectando Storm Power con Golems. Ya hay un Templo del Viento y un Taller del Sol construidos para ti, pero aún necesitas poner en producción el Lanzador de Disco Solar y el Generador de Viento.
+<p>
+<I>El tutorial continuará cuando tenga ambos en producción.</I>
+
+$Button=VOLVER,Tell,A.
+$Button=OK,DoNothing,0
+
+[B.]
+<h2>Lanzador de disco solar contra cañón solar, parte 1</h2>
+Debes destruir los cañones solares del enemigo antes de tener la esperanza de capturar al sacerdote.
+<p>
+Si atacaras ingenuamente un Cañón Solar de frente con un Lanzador de Disco Solar, el alcance superior y la potencia de fuego del Cañón Solar destruirían el Lanzador de Disco mucho antes de que tuviera la oportunidad de infligir mucho daño.
+<p>
+Sin embargo, dado que los cañones sólo pueden disparar en línea recta, un lanzador de disco solar puede atacarlo con seguridad desde un ángulo diagonal.
+
+$Button=MÁS,Tell,B1.
+
+
+[B1.]
+<h2>Lanzador de disco solar contra cañón solar, parte 2</h2>
+Construye puentes hacia los cañones solares y ubícalos de modo que tengas espolones de puente en una ubicación diagonal a cada cañón. Sin embargo, no te acerques demasiado al borde de la isla, ya que querrás mantenerte fuera del alcance de los lanzadores de disco solar del sur.
+<p>
+Recuerde, es posible que tenga que construir generadores eólicos para ampliar su energía como lo ha hecho antes.
+<p>
+Pista: puedes <c>clic izquierdo</c> en Cañones y Lanzadores de Discos para ver su rango de ataque.
+<p>
+<I>El tutorial continuará cuando hayas destruido los cañones.</I>
+
+$Button=VOLVER,Tell,B.
+$Button=OK,DoNothing,0
+
+[C.]
+<h2>Talleres de mejora, parte 1</h2>
+Hay seis lanzadores de disco solar en la isla enemiga. Podrías intentar abrumar a estos lanzadores de discos con tus propios lanzadores de discos, pero no es muy eficiente. En su lugar, puedes construir tus propios cañones solares y destruir los lanzadores de discos desde fuera de su alcance.
+<p>
+Las islas multijugador comienzan con el Lanzador de disco solar y el Cañón solar en tu base de conocimientos.
+$Button=MÁS,Tell,C1.
+
+[C1.]
+<h2>Talleres de actualización, parte 2</h2>
+Deberías agregar <c>Cañón solar</c> a la producción de tu Taller ahora. Sin embargo, descubrirás que no tienes suficientes espacios de producción en tu taller para poner en producción Sun Cannons. Primero deberás "Actualizar" tu taller para poder obtener otro puesto de producción.
+<p>
+<c>Haga clic derecho</c> en tu Taller y selecciona <c>Actualizar</c>. Es posible que tengas que reunir más Storm Power para poder costear la actualización.
+<p>
+<I>El tutorial continuará cuando hayas puesto en producción Sun Cannons en tu taller recién actualizado.</I>
+$Button=VOLVER,Tell,C.
+$Button=OK,DoNothing,0
+
+[D.]
+<h2>Cañones solares versus lanzadores de discos solares</h2>
+Construye cañones solares fuera del alcance de los lanzadores de discos solares enemigos directamente en línea con ellos desde el norte, sur, este u oeste.
+<p>
+Los cañones tienen un poco de flexibilidad: no es necesario alinearlos perfectamente con su objetivo. Mientras el cañón de tu cañón esté alineado con <i>base</i> del objetivo, debería poder alcanzarlo, suponiendo que esté dentro del alcance.
+<p>
+Una cosa más: puedes notar que durante el combate obtienes Storm Power cada vez que destruyes una unidad enemiga. De hecho, a menudo puedes obtener más poder de tormenta destruyendo al enemigo que recolectando.
+<p>
+<I>El tutorial continuará cuando hayas destruido a los lanzadores de discos enemigos.</I>
+<p>
+Sugerencia: puedes alternar <c>Opciones/Ajustar cursor a la cuadrícula</c> y vea si eso le ayuda a dejar las cosas más fácilmente.
+
+[E.]
+<h2>Lanzadores de discos solares enemigos destruidos</h2>
+<i>"Con demasiada frecuencia, un hombre que se está ahogando derriba a sus posibles salvadores." --Anónimo
+</i>
+<p>
+Es posible que hayas descubierto que destruir los lanzadores de disco solar era más fácil de lo que esperabas. Esto se debe a que al explotar uno arrojó metralla que dañó a los demás.
+<p>
+Las unidades que disparan siempre explotan de esta manera y las reacciones en cadena pueden acabar con grupos muy compactos.
+<p>
+Asegúrate de tener esto en cuenta antes de atacar o construir un paquete denso de armas de tiro.
+
+$Button=MÁS,Tell,E1.
+
+[E1.]
+<h2>Sacerdotes sacrificados, parte 1</h2>
+Ve a capturar al Sacerdote como lo hiciste antes de usar un Golem. Cuando lo hayas hecho, podrás traerlo de regreso a tu isla y sacrificarlo a las Furias para que aprenda nuevos conocimientos.
+<p>
+Por cierto, normalmente puedes usar cualquier Transporte para capturar a un Sacerdote enemigo. Usarás un Golem para este ejemplo.
+<p>
+Una cosa más: un transportista como un Golem no puede transportar más de una cosa a la vez. cuando tu <c>clic izquierdo</c> en el Golem, el objeto que lleva parpadeará brevemente. Para recoger al sacerdote enemigo, deberás soltar los cristales de tormenta que pueda llevar el Golem.  <c>Haga clic derecho</c>
+en el Golem y elige "Soltar".
+<p>
+<I>El tutorial continuará cuando hayas capturado al Sacerdote enemigo con un Golem.</I>
+
+$Button=VOLVER,Tell,E.
+$Button=OK,DoNothing,0
+
+
+[F.]
+<h2>Sacerdotes sacrificados, parte 2</h2>
+Sacrificar al sacerdote enemigo a las Furias te permite adquirir nuevos conocimientos. Para comenzar el proceso de sacrificio, debes construir un Altar.  <c>Haga clic derecho</c>
+sobre tu sacerdote (no el que acabas de capturar) y ordénale que
+<c>construir altar</c>.
+<p>
+Quizás no tengas suficiente espacio en tu isla para construir un Altar. Si este es el caso, puedes "Recuperar" un Taller para obtener más espacio.  <c>Haga clic derecho</c> en el Taller y elige "Salvamento".
+<p>
+<I>El tutorial continuará cuando hayas construido el Altar.</I>
+
+
+[G.]
+<h2>Sacerdotes sacrificados, parte 3</h2>
+Ahora que tienes un Altar construido, debes llevar al Sacerdote enemigo al centro del mismo. Ordena al Golem que lleva al Sacerdote enemigo que vaya al centro del Altar. Atará al sacerdote enemigo y se irá una vez que llegue allí.
+<p>
+<I>El tutorial continuará cuando el Sacerdote enemigo esté atado al Altar.</I>
+
+
+[H.]
+<h2>Sacerdotes sacrificados, parte 4</h2>
+Ahora que el Sacerdote enemigo está atado al Altar, debes ordenarle a tu Sacerdote que comience el ritual que finalmente te otorgará nuevo Conocimiento.  <c>Haga clic izquierdo</c>
+en tu sacerdote entonces <c>clic izquierdo</c> en el Altar cuando el cursor ha cambiado a un cuchillo.
+<p>
+Tu Sacerdote caminará hasta el Templo y comenzará el ritual. Construirá cinco runas. ¡Cuando todos estén completos, el Altar se derrumbará y el Sacrificio estará completo!
+<p>
+<I>El tutorial continuará cuando se complete el ritual.</I>
+
+[I.]
+<h2>Multijugador vs. Un jugador</h2>
+Hay una ligera diferencia entre sacrificar un sacerdote en la arena multijugador y en las misiones para un jugador.
+<p>
+En las misiones para un jugador, se te otorga un perfil de Tecnología como parte del desafío de la misión, por lo que no obtienes Conocimiento al sacrificarte en una misión. En cambio, el sacrificio suele considerarse la "victoria".
+<p>
+Por otro lado, cuando juegas en la Arena multijugador, el conocimiento con el que juegas sobrevive de una batalla a otra. Por lo tanto, cuando sacrifiques a un sacerdote en una batalla multijugador, podrás elegir qué conocimiento deseas obtener.
+
+$Button=MÁS,Tell,I1.
+
+
+[I1.]
+<h2>¡Misión Cumplida!</h2>
+Esto completa el Tutorial Cuatro.
+<p>
+El siguiente tutorial describirá cómo usar Unidades defensivas para derrotar armas mucho más poderosas que las tuyas.
+<$Config,Done{mission.fileName}=1>
+$Button=VOLVER,Tell,I.
+$Button=Dejar tutoriales,LeaveBattle,1
+$Button=Siguiente tutorial,MissionBegin,Tutorial5
+
+
+[END]
+																		 
+																		 

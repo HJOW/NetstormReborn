@@ -1,0 +1,20 @@
+﻿title = "Lucha por la libertad"
+
+[Overview]
+<background="nsstart">
+<h2>{offical3.title}</h2>
+<p>
+La buena gente de Nimbus está siendo esclavizada por los Señores Oscuros del Viento, la Lluvia y el Trueno. Una por una, las islas han sido conquistadas, los líderes asesinados y los ciudadanos doblegados a la voluntad de la malvada máquina de guerra.
+<p>
+Como único guardián de la justicia en Nimbus, debes derrotar a los Señores Oscuros y liberar al pueblo de Nimbus de la esclavitud.
+<p>
+Tu objetivo es reunir aliados para oponerse a las crecientes fuerzas de la oscuridad.
+
+$Checked=1 ¡La guerra comienza!,MissionBegin,TheWarBegins,{DoneTheWarBegins},1
+$Checked=2 Maestro de los molinetes,MissionBegin,MasterOfWhirligigs,{DoneMasterOfWhirligigs},{DoneTheWarBegins}
+$Checked=3 ¡Salva la isla!,MissionBegin,SaveTheIsland,{DoneSaveTheIsland},{DoneMasterOfWhirligigs}
+$Checked=4 fortuna frágil,MissionBegin,FragileFortune,{DoneFragileFortune},{DoneSaveTheIsland}
+$Checked=5 ¡Poder atronador!,MissionBegin,ThunderingPower,{DoneThunderingPower},{DoneFragileFortune}
+$Checked=6 Alianza disuelta,MissionBegin,DissolvedAlliance,{DoneDissolvedAlliance},{DoneThunderingPower}
+
+$Button=Volver,Tell,UCampaign

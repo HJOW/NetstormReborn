@@ -4,12 +4,13 @@
 //   createSkirmishSettings() → 기본 설정(AI 1명·보통·적·금지 없음).   loadSkirmishSettings(get) / saveSkirmishSettings(set, settings) → get(key)→문자열, set(key, value) 로 왕복한다.
 //   parseSkirmishTarget(target) → Tell 대상 `Patch1101.Skirmish…(a,b)` 를 { kind, args } 로 해석한다(대소문자 무시, 아니면 kind 'none').
 //   applySkirmishAction(settings, args) → Set 대상의 동작(count/diff/ally/ban/clearbans)을 적용하고 다음에 보일 Tell 대상 문자열을 돌려준다.
-//   buildSkirmishScreen(target, settings, language, translate) → 화면 한 장의 Tell 본문이다. language 는 원문 언어 번호(0/1 영어, 5 일본어, 7 한국어)이다.
+//   buildSkirmishScreen(target, settings, language, translate) → 화면 한 장의 Tell 본문이다. language 는 원문 번호(0/1 영어·2 프랑스어·3 독일어·4 스페인어·5 일본어·7 한국어)다.
 //   buildSkirmishLaunch(settings, randomValue) → { script, islands, central, mapSize }: 같은 난수는 같은 자료이며 후보가 모자라면 islands 가 비어 있다.
 //   makeSkirmishEmptyWorldFort(baseFort) → Chaff/Territory/Terr 를 비운 가상 fort 바이트(잘못된 입력은 길이 0).   isSkirmishMissionName(name) → 생성 미션 이름인지(대소문자 무시).
 // 난수는 표준 mt19937 이다. 시작 섬 뽑기는 cpppj 의 std::shuffle 구현 의존 순서가 아니라 뒤에서부터의 Fisher–Yates 로 하므로 같은 씨앗의 정확한 결과는 cpppj 와 다를 수 있다(무작위 배치라 허용, 성질은 같은 시험으로 확인).
 // (2026-11-20 WB04-E1101: 12차 스커미시 설정·화면·시작 자료 이식)
 import { AiDifficulty, aiDifficultyFromValue, aiDifficultyToValue } from './ai-difficulty.js';
+import { EUROPEAN_UI } from '../assets/european-ui.js';
 import { TERRITORY_PATTERNS } from '../assets/territory-patterns.js';
 
 // BeginMission 이 이 이름이면 파일 대신 생성한 대본/fort 를 읽는 생성 미션 이름이다. (2026-11-20 WB04-E1101)
@@ -68,8 +69,8 @@ const JAPANESE = Object.freeze({
     enemy: '敵', ally: '同盟', next: '次のページ', previous: '前のページ', clear: 'すべて解除', maxNote: '禁止ユニットが5つです。<br>別のものを選ぶには<br>1つ解除してください。',
 });
 
-// 원문 언어 번호에 맞는 문구 묶음이다(7 한국어, 5 일본어, 그 밖은 영어). (2026-11-20 WB04-E1101)
-function wordsFor(language) { return language === 7 ? KOREAN : language === 5 ? JAPANESE : ENGLISH; }
+// 원문 번호에 맞는 여섯 언어 문구를 고르며 지원하지 않는 번호는 영어다.
+function wordsFor(language) { return ({ 2: EUROPEAN_UI.french.skirmish, 3: EUROPEAN_UI.german.skirmish, 4: EUROPEAN_UI.spanish.skirmish })[language] ?? (language === 7 ? KOREAN : language === 5 ? JAPANESE : ENGLISH); }
 // 문구의 {a}/{b}/{c}/{n} 자리를 이 순서대로 값으로 바꾼다. 같은 자리가 여러 번 나와도 모두 바꾸고 바뀐 값 안은 다시 찾지 않는다. (2026-11-20 WB04-E1101)
 function fill(text, a = '', b = '', c = '', n = '') {
     let result = String(text);

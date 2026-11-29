@@ -1,0 +1,170 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "TacticalCombat"
+denyAscend = 1
+tutorialNumber = 4
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;sunCannon;windBattery;sunBlocker"
+
+myStartMoney = 2000
+myTech = "sunArcher;sunWalker;windBattery"
+aiOff = 1
+aiNoTemple = 1
+
+title = "Taktische Kriegsführung"
+
+[A.]
+<h2>Fortgeschrittene Kampfkunst, Teil 1</h2>
+<i>"Wer blindlings angreift, gerät in Schwierigkeiten. Nur taktisch wohlüberlegtes Vorgehen führt zum Sieg." --General Dalik Marridelt</i>
+<p>
+Wie üblich ist das Hauptziel dieser Übungsmission einmal mehr die Gefangennahme des feindlichen Priesters. In diesem Fall ist die feindliche Insel allerdings durch Sonnenkanonen und Sonnenscheibenwerfer geschützt.
+<br>
+     <!"sunCannon.*"><br>
+"Sonnenkanone"
+<p>
+Die Sonnenkanonen besitzen zwar eine große Reichweite, aber auch eine Schwachstelle: Sie können nur geradlinig nach Norden, Süden, Osten und Westen feuern. Im Verlauf dieser Mission werden Sie erfahren, wie Sie die Kanonen trotz ihrer enormen Reichweite mit Hilfe Ihrer eigenen Sonnenscheibenwerfer vernichten können.
+
+$Button=WEITER,Tell,A1.
+
+[A1.]
+<h2>Fortgeschrittene Kampfkunst, Teil 2</h2>
+Beginnen Sie wieder damit, daß Sie einige Golems bauen und sie beauftragen, Sturmkraft abzubauen. Ihre Insel besitzt bereits ein Windtempel und eine Sonnenproduktionsstätte. Geben Sie nun nur noch die Sonnenscheibenwerfer und Windgeneratoren in Produktion.
+<p>
+<I>Die Übungsmission wird fortgesetzt, sobald sich diese beiden Einheiten in Produktion befinden.</I>
+
+$Button=ZURÜCK,Tell,A.
+$Button=OK,DoNothing,0
+
+[B.]
+<h2>Sonnenscheibenwerfer gegen Sonnenkanone, Teil 1</h2>
+Bevor Sie den feindlichen Priester gefangennehmen können, müssen Sie zunächst die feindlichen Sonnenkanonen unschädlich machen.
+<p>
+Sollten Sie versuchen, eine Sonnenkanone geradlinig, also entlang ihrer Schußlinie, mit einem Sonnenscheibenwerfer anzugreifen, wird Ihr Werfer durch den Beschuß der Sonnenkanone mit Sicherheit vernichtet sein, lange bevor er auch nur minimalen Schaden anrichten konnte.
+<p>
+Da die Sonnenkanonen jedoch nur in der Lage sind, geradlinig zu feuern, können Sie Ihre Sonnenscheibenwerfer gefahrlos von einer diagonalen Position aus angreifen lassen.
+
+$Button=WEITER,Tell,B1.
+
+
+[B1.]
+<h2>Sonnenscheibenwerfer gegen Sonnenkanone, Teil 2</h2>
+Bauen Sie Brückenwege auf die feindlichen Sonnenkanonen zu, und verzweigen Sie die Brücken dabei so, daß Sie zu jeder Kanone eine diagonale Stellung beziehen können. Sie sollten Ihre Einheiten allerdings nicht zu nah an der feindlichen Insel aufstellen, damit sie außerhalb der Reichweite der im Süden gelegenen feindlichen Sonnenscheibenwerfer bleiben.
+<p>
+Denken Sie daran, daß Sie wie in der vorigen Mission zunächst einige Windgeneratoren errichten müssen, um die Energieversorgung zu sichern.
+<p>
+Hinweis: Klicken Sie die Kanonen und Sonnenscheibenwerfer mit der <c>linken Maustaste</c> an, um sich die jeweilige Schußreichweite anzeigen zu lassen.
+<p>
+<I>Die Übungsmission wird automatisch fortgesetzt, nachdem Sie die feindlichen Sonnenkanonen vernichtet haben.</I>
+
+$Button=ZURÜCK,Tell,B.
+$Button=OK,DoNothing,0
+
+[C.]
+<h2>Erweiterung von Produktionsstätten, Teil 1</h2>
+Auf der feindlichen Insel befinden sich sechs Sonnenscheibenwerfer.
+Sie können versuchen, diese Einheiten mit Ihren eigenen Sonnenscheibenwerfern außer Gefecht zu setzen, allerdings ist diese Vorgehensweise nicht sonderlich effizient. Statt dessen sollten Sie eigene Sonnenkanonen errichten und die feindlichen Sonnenscheibenwerfer damit angreifen.
+<p>
+Im Mehrspieler-Modus besitzen Sie zu Beginn des Spiels das Wissen über die Sonnenscheibenwerfer und die Sonnenkanone.
+$Button=WEITER,Tell,C1.
+
+[C1.]
+<h2>Erweiterung von Produktionsstätten, Teil 2</h2>
+Sie sollten nun die <c>Sonnenkanone</c> in Produktion geben. Allerdings stehen in Ihrer Produktionsstätte keine weiteren Produktionsplätze mehr zur Verfügung, so daß Sie sie zunächst "erweitern" müssen, um einen zusätzlichen Produktionsplatz zu schaffen.
+<p>
+Klicken Sie dazu Ihre Produktionsstätte mit der <c>rechten Maustaste</c> an, und wählen Sie den Eintrag <c>Erweitern</c>. Gegebenenfalls müssen Sie zuvor noch weitere Sturmkraft einsammeln, damit Sie die Erweiterung bezahlen können.
+<p>
+<I>Die Übungsmission wird automatisch fortgesetzt, nachdem Sie Ihre Produktionsstätte erweitert und die Sonnenkanonen in Produktion gegeben haben.</I>
+$Button=ZURÜCK,Tell,C.
+$Button=OK,DoNothing,0
+
+[D.]
+<h2>Sonnenkanonen gegen Sonnenscheibenwerfer</h2>
+Errichten Sie außerhalb der Reichweite der feindlichen Sonnenscheibenwerfer ein paar Sonnenkanonen, die die Sonnenscheibenwerfer geradlinig in Richtung Norden, Süden, Osten oder Westen als Zielobjekte erfassen können.
+<p>
+Die Zielerfassung der Kanonen ist relativ flexibel - Sie müssen sie also nicht hundertprozentig auf Ihre Ziele ausrichten. Solange sich das Kanonenrohr der Einheit auf einer Linie mit dem <i>Sockel</i> des Zielobjekts befindet, ist eine Treffsicherheit gegeben - vorausgesetzt, das Ziel befindet sich innerhalb der Schußreichweite.
+<p>
+Hinweis: Sie haben möglicherweise bereits bemerkt, daß Sie durch die Vernichtung einer feindlichen Einheit im Kampf Sturmkraft hinzugewinnen. Nicht selten können Sie auf diese Weise mehr Sturmkraft erwirtschaften als durch den Abbau von Sturmkristallen aus den Geysiren.
+<p>
+<I>Nachdem Sie die feindlichen Sonnenscheibenwerfer vernichtet haben, wird die Übungsmission automatisch fortgesetzt.</I>
+<p>
+Hinweis: Durch Aktivierung des Menüpunkts <c>Optionen / Magnetisches Gitter</c> können Sie sich die genaue Plazierung Ihrer Einheiten vereinfachen.
+
+[E.]
+<h2>Feindliche Sonnenscheibenwerfer vernichtet</h2>
+<i>"Nicht selten zieht ein Ertrinkender seinen potentiellen Retter mit in die Tiefe." --Verfasser unbekannt</i>
+<p>
+Vermutlich war die Vernichtung der feindlichen Sonnenscheibenwerfer einfacher, als Sie es erwartet hatten, weil durch die Explosion der ersten feindlichen Einheit auch die benachbarten Einheiten von Schrapnells getroffen und so gleich mit zerstört wurden.
+<p>
+Dieser Effekt tritt bei allen explodierenden Angriffseinheiten gleichermaßen ein: Nah beieinanderstehende Gruppierungen können durch das Auslösen einer Kettenreaktion leicht ausgehoben werden.
+<p>
+Sie sollten diesen Umstand unbedingt berücksichtigen, wenn Sie eine feindliche Gruppe von Angriffseinheiten unter Beschuß nehmen und natürlich auch, wenn Sie Ihre eigenen Kampfeinheiten in Gruppen anordnen.
+
+$Button=WEITER,Tell,E1.
+
+[E1.]
+<h2>Opferung von Priestern, Teil 1</h2>
+Auf die gleiche Art und Weise, wie Sie es mit Hilfe eines Golems schon in der vorigen Übungsmission gemacht haben, nehmen Sie jetzt den feindlichen Priester gefangen. Anschließend bringen Sie ihn auf Ihre Insel und opfern ihn zu Ehren der Furien, die Sie im Gegenzug mit neuem Wissen belohnen.
+<p>
+Sie können jedes beliebige Transportmedium damit beauftragen, einen feindlichen Priester gefangenzunehmen. In diesem Fall setzen Sie zu diesem Zweck einen Golem ein.
+<p>
+Hinweis: Jedes Transportmedium, wie z.B. ein Golem, kann immer nur ein Objekt transportieren. Wenn Sie den Golem mit der <c>linken Maustaste</c> anklicken, blinkt das transportierte Objekt kurz auf. Wenn ein Golem, der bereits einen Sturmkristall transportiert, nun den feindlichen Priester gefangennehmen soll, muß er zunächst den Kristall ablegen. Klicken Sie dazu den Golem mit der <c>rechten Maustaste</c> an, und wählen Sie den Eintrag "Ablegen".
+<p>
+<I>Die Übungsmission wird fortgesetzt, sobald Ihr Golem den feindlichen Priester gefangengenommen hat.</I>
+
+$Button=ZURÜCK,Tell,E.
+$Button=OK,DoNothing,0
+
+
+[F.]
+<h2>Opferung von Priestern, Teil 2</h2>
+Als Gegenleistung für die Opferung feindlicher Priester zu Ehren der Furien erhalten Sie neues Wissen.
+Um die Opferungszeremonie durchführen zu können, müssen Sie zunächst einen Altar errichten. Klicken Sie dazu Ihren eigenen Priester mit der <c>rechten Maustaste</c> an, und wählen Sie im folgenden Fenster den Eintrag <c>Altar errichten</c>.
+<p>
+Sollte auf Ihrer Insel nicht mehr genügend Platz für einen Altar zur Verfügung stehen, zerstören Sie eine Ihrer Produktionsstätten, indem Sie sie mit der <c>rechten Maustaste</c> anklicken und den Eintrag "Selbstzerstörung" auswählen.
+<p>
+<I>Die Übungsmission wird fortgesetzt, sobald der Altar errichtet ist.</I>
+
+
+[G.]
+<h2>Opferung von Priestern, Teil 3</h2>
+Nun ist es an der Zeit, die Opferung des feindlichen Priesters durchzuführen. Beauftragen Sie den Golem, der den Priester transportiert, ihn in die Mitte des soeben errichteten Altars zu bringen. Er kettet den Priester dort an und zieht sich dann zurück.
+<p>
+<I>Sobald der feindliche Priester am Altar festgebunden ist, wird die Übungsmission automatisch fortgesetzt.</I>
+
+
+[H.]
+<h2>Opferung von Priestern, Teil 4</h2>
+Die Opferungszeremonie, nach deren Vollendung Sie mit neuem Wissen erleuchtet werden, kann nun beginnen. Beauftragen Sie Ihren Priester, das Opferungsritual durchzuführen, indem Sie ihn mit der <c>linken Maustaste</c> anklicken, den Mauszeiger dann auf den Altar bewegen und erneut die <c>linke Maustaste</c> klicken, sobald der Mauszeiger die Form eines Dolches annimmt.
+<p>
+Ihr Priester bewegt sich daraufhin auf den Altar zu und beschwört die fünf Runensteine. Wenn alle Runensteine aktiviert sind, bricht der Altar zusammen, und die Opferung ist damit abgeschlossen!
+<p>
+<I>Führen Sie nun die Opferungszeremonie durch. Die Übungsmission wird anschließend automatisch fortgesetzt.</I>
+
+[I.]
+<h2>Mehrspieler-Modus und Einzelspieler-Modus</h2>
+Zwischen einer Opferungszeremonie im Einzelspieler-Modus und einer Opferung im Mehrspieler-Modus gibt es ein paar Unterschiede.
+<p>
+In den Einzelspieler-Missionen erhalten Sie als Gegenleistung für eine durchgeführte Opferung automatisch ein vorgegebenes neues Wissen (Sie können sich also kein bestimmtes Wissen aussuchen), das in der nächsten Mission nicht mehr zur Verfügung steht. Die Opferung feindlicher Priester dient hierbei in erster Linie dazu, die Mission zu "gewinnen".
+<p>
+Im Mehrspieler-Modus behalten Sie das durch eine Opferung erworbene Wissen auch in allen weiteren Kämpfen bei. In diesem Fall hängt Ihr Überleben im Kampf gegen Ihre Feinde wesentlich von den zur Verfügung stehenden Wissensarten bzw. Technologien ab. Aus diesem Grund können Sie sich im Mehrspieler-Modus das Wissen, welches Sie als Belohnung für eine Opferung erhalten, selbst aussuchen.
+
+$Button=WEITER,Tell,I1.
+
+
+[I1.]
+<h2>Mission erfolgreich abgeschlossen!</h2>
+Sie haben die vierte Übungsmission erfolgreich abgeschlossen.
+<p>
+In der nächsten Übungsmission erfahren Sie, wie Sie Ihre Verteidigungseinheiten sinnvoll einsetzen, um sich gegen stärkere gegnerische Kampfeinheiten zur Wehr setzen zu können.
+<$Config,Done{mission.fileName}=1>
+$Button=ZURÜCK,Tell,I.
+$Button=Übungsmission beenden,LeaveBattle,1
+$Button=Nächste Übungsmission,MissionBegin,Tutorial5
+
+
+[END]
+																		 
+																		 

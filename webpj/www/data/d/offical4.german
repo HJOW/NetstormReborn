@@ -1,0 +1,15 @@
+﻿title = "Eine Nation erhebt sich"
+
+[Overview]
+<background="nsstart">
+<h2>{offical4.title}</h2>
+<p>
+Deine Insel ist stark. Kämpfe jetzt für die Freiheit aller guten Menschen im Himmel von Nimbus.
+
+$Checked=1 Die Schlinge,MissionBegin,TheNoose,{DoneTheNoose},{DoneDissolvedAlliance}
+$Checked=2 Regen vs. Regen,MissionBegin,RainVsRain,{DoneRainVsRain},{DoneTheNoose}
+$Checked=3 Lauf dafür!,MissionBegin,RunForIt,{DoneRunForIt},{DoneRainVsRain}
+$Checked=4 Beschütze meinen Rücken,MissionBegin,GuardMyBack,{DoneGuardMyBack},{DoneRunForIt}
+$Checked=5 Umzingelt!,MissionBegin,Surrounded,{DoneSurrounded},{DoneGuardMyBack}
+
+$Button=Zurück,Tell,UCampaign

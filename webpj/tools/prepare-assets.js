@@ -15,6 +15,8 @@ const crypto = require('crypto');
 const { KOREAN_FONT_PATHS } = require('../www/assets/korean-font-config.js');
 // 공용 일본어 번역 파일의 목록은 런타임과 같은 순수 설정에서 읽는다.
 const { JAPANESE_BUNDLE, JAPANESE_LANGUAGE_PATHS, JAPANESE_TRANSLATIONS_PATH } = require('../www/assets/japanese-asset-config.js');
+// 원본 비트맵 라틴 글리프를 사용하는 신규 세 언어다.
+const { EUROPEAN_LANGUAGES } = require('../www/assets/european-assets.js');
 
 // webpj 폴더의 절대 경로이다. (2026-10-23 WB03-M1)
 const WEBPJ_ROOT = path.resolve(__dirname, '..');
@@ -36,6 +38,7 @@ const MANIFEST_FORMAT = 1;
 
 // 용도 묶음 이름과 설명이다. 'menu' 는 메인 메뉴 표시 전에 필수, 'menu-music' 은 뒤에서 받는 음악이다. (2026-10-23 WB03-M1)
 const BUNDLES = Object.freeze({
+    ...Object.fromEntries(EUROPEAN_LANGUAGES.map((language) => [language, '공통 UTF-8 번역표와 공식43본문. 원본 라틴 비트맵 글리프 사용.'])),
     menu: '메인 메뉴 표시 전에 받아야 하는 필수 자산',
     'menu-music': '메인 메뉴 음악(크기가 커서 화면 표시를 막지 않고 뒤에서 받음)',
     'mission-sound': '미션 효과음 원본(메뉴에 포함된 두 효과음 제외, 미션 재생 준비용)',
@@ -141,6 +144,13 @@ const ASSET_FILES = Object.freeze([
     // 공용 번역은 변환 없이 복사한다. 글꼴 원본TTF는 웹 배포에 넣지 않는다.
     { path: JAPANESE_TRANSLATIONS_PATH, source: 'assets/lang/japanese/xlat.japanese', bundle: JAPANESE_BUNDLE, use: '공용 일본어 UI/튜토리얼 안내39키 번역표(UTF-8)' },
     ...JAPANESE_LANGUAGE_PATHS.map((assetPath) => ({ path: assetPath, source: `assets/lang/japanese/${assetPath}`, bundle: JAPANESE_BUNDLE, use: '공용 일본어 공식 미션/목록/Tell/용어/도움말(UTF-8), 원본 실행 명령 보존' })),
+    ...EUROPEAN_LANGUAGES.flatMap((language) => [
+        { path: `d/xlat.${language}`, source: `assets/lang/${language}/xlat.${language}`, bundle: language, use: '공통 UI/튜토리얼 조건 안내39키 번역표' },
+        ...JAPANESE_LANGUAGE_PATHS.map((original) => {
+            const assetPath = original.replace(/\.japanese$/u, `.${language}`); // 기존 공식 stem 목록만 재사용한다.
+            return { path: assetPath, source: `assets/lang/${language}/${assetPath}`, bundle: language, use: '공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조' };
+        }),
+    ]),
 ]);
 
 // 자산의 저장소 루트 기준 원본 경로를 돌려준다. source 가 없으면 assets/game-data 아래의 같은 경로이다. (2026-10-31 WB03-N)

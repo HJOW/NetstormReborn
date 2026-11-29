@@ -1,0 +1,92 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+allowAnyCapture = 1
+
+myStartMoney = 10000
+myTech = "sunWalker;windBattery;windWalker;windArcher;sunBlocker;sunAviary;sunCannon"
+
+aiMoneyRechargeRate = 8    // One sun cannon per minute
+
+// The guy you're saving
+ai2Name = "The Traitor"
+ai2Tech = "sunWalker"
+ai2StartMoney = 0
+ai2TimeBetweenMoves = 4
+ai2AllyList = "1"
+ai2Ability = "!COLLECT_STORM_POWER;!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND"
+ai2Color = white
+
+ai3Name = "Duke of Wind"
+ai3Tech = "sunWalker;sunArcher;sunCannon;windBattery;windAviary;windBlocker;windArcher"
+ai3StartMoney = 6000
+ai3TimeBetweenMoves = 4
+ai3AllyList = "4"
+ai3Ability = "!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND"
+ai3Color = red
+
+ai4Name = "Duke of Rain"
+ai4Tech = "sunWalker;sunArcher;sunCannon;rainBattery;rainCannon;rainAviary;rainBlocker"
+ai4StartMoney = 6000
+ai4TimeBetweenMoves = 4
+ai4AllyList = "3"
+ai4Ability = "!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND"
+ai4Color = orange
+
+title="Territoire ennemi !"
+
+[Options]
+
+[A.]
+<h2>Territoire ennemi !</h2>
+<i>"Mes seuls amis sont les ennemis de mes ennemis."<br>
+--Commandant Setin Hork</i>
+<p>
+Il y a un prêtre traître parmi l’ennemi ! Un serviteur du duc du Tonnerre souhaite être sauvé des lignes ennemies. Son île est proche de la ligne défensive ennemie.
+<p>
+Brisez la ligne et sauvez-le de sa petite île. Il prétend connaître une route secrète et non gardée menant au cœur de l’empire ennemi !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+[Ai2PriestCaptured]
+<h2>Sauvé !</h2>
+<p>
+<i>"Dieu merci, vous m'avez atteint à temps. Amenez-moi en sécurité en me déposant sur votre île et je révélerai les plans secrets !"
+</i>
+$Button=Continuer,DoNothing,0
+
+
+[Succeeded][Ai2PriestSaved]
+<h2>Succès !</h2>
+<p>
+Vous avez amené le traître sur votre île !
+<p>
+Il révèle une route secrète à travers le territoire ennemi qui devrait vous permettre de frapper en plein cœur de cet Empire Noir. Votre victoire ultime est peut-être à portée de main !
+
+<$Config,Done{mission.fileName}=1>
+
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,FinalConfrontation
+
+[Ai2PriestDead]
+<h2>Échec !</h2>
+<p>
+L'ennemi a tué le prêtre traître. Sans son secret, vous ne percerez jamais le cœur du sombre empire !
+$Button=Continuer,Tell,TryAgain
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+L'ennemi a écrasé votre île et tué votre prêtre.
+<p>
+Vous ne réussirez jamais sans les informations vitales que le traître aurait pu fournir !
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

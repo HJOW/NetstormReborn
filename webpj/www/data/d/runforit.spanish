@@ -1,0 +1,65 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+moreGeysers = 1
+
+myStartMoney = 350
+myTech = "sunCannon;windWalker;windBattery;windAviary;windBlocker;sunBlocker"
+
+aiName = "Lord of Rain"
+aiTech = "sunWalker;rainBattery;rainAviary;rainBlocker;rainBalloon"
+aiStartMoney = 0
+aiGeyserAttachments = 2
+aiCollectors = 3
+aiTimeBetweenMoves = 2
+
+title="¡Corre por ello!"
+
+[Init]
+<$ViewSpot,(139x88)>
+
+
+[A.]
+<h2>¡Corre por ello!</h2>
+<i>"Esperen que sus hombres sean valientes, y lo serán.<br>
+Espere que vivan para siempre y que nunca morirán".<br>
+--Coronel Hallsum Breks</i>
+<p>
+Con poca comida y poder tormentoso, tu isla de Viento ha estado a la deriva durante muchos días. Sólo la lealtad y la habilidad de la tripulación los han mantenido con vida.
+<p>
+Ahora su deriva silenciosa los ha llevado, sin ser detectados, cerca de una fortaleza enemiga. Al construir un puente flanqueante, valientes voluntarios se aventuran en una misión peligrosa.
+$Button=Más,Tell,A1.
+
+[A1.]
+<h2>¡Corre por ello!</h2>
+<p>
+La misión: ¡Robar suficiente Storm Power para reactivar la producción y tal vez incluso derrotar al enemigo!
+<p>
+¡Cuando agarra un cristal de tormenta, lo detectan! Debes apresurarlo de regreso a tu isla y prepararte para la batalla.
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡Tu astuto sacerdote ha escapado con vida y tu isla se ha alzado con una victoria valiente y sorprendente! Ahora tienes los recursos y el Storm Power para celebrar una fiesta que durará días.
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,GuardMyBack
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+¡Todo está perdido! Tu tripulación y tu sacerdote claramente tuvieron el coraje y la fuerza para prevalecer, pero tu torpeza los ha condenado.
+<p>
+La muerte es todo lo que le queda a esta valiente y leal banda: la muerte, con una maldición para ti en sus pálidos labios. 
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

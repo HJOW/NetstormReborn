@@ -1,0 +1,79 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+moreGeysers = 1
+
+myStartMoney = 5000
+myTech = "sunWalker;sunArcher;sunBlocker;sunBalloon;sunFence;sunAviary;sunCannon;rainBattery;windBattery;thunderBattery"
+
+ai2Name = "Lord of Sun"
+ai2Tech = "sunWalker;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon"
+ai2StartMoney = 3000
+ai2GeyserAttachments = 2
+ai2Collectors = 3
+ai2TimeBetweenMoves = 4
+ai2AllyList = "3;4;5"
+ai2color = red
+
+ai3Name = "Lord of Thunder"
+ai3Tech = "sunWalker;thunderBattery;thunderBlocker;thunderCannon;bulf;thunderArcher"
+ai3StartMoney = 3000
+ai3GeyserAttachments = 2
+ai3Collectors = 4
+ai3TimeBetweenMoves = 3
+ai3AllyList = "2;4;5"
+ai3Color = yellow
+
+ai4Name = "Lord of Wind"
+ai4Tech = "sunWalker;windBattery;windWalker;windAviary;windArcher;windBalloon;windBlocker"
+ai4StartMoney = 2000
+ai4GeyserAttachments = 2
+ai4Collectors = 4
+ai4TimeBetweenMoves = 4
+ai4AllyList = "2;3;5"
+ai4Color = orange
+
+ai5Name = "Lord of Rain"
+ai5Tech = "sunWalker;rainBattery;rainCannon;rainAviary;rainBalloon;rainBlocker;rainWalker"
+ai5StartMoney = 0
+ai5GeyserAttachments = 2
+ai5Collectors = 3
+ai5TimeBetweenMoves = 4
+ai5AllyList = "2;3;4"
+ai5Color = white
+
+title="Umzingelt!"
+
+[Options]
+
+[A.]
+<h2>Belagerung</h2>
+<i>"Aber wenn es zu einem dauerhaften Frieden in Nimbus kommen würde, was sollten wir dann bloß mit all unserer Zeit anfangen?"<br>
+--Intum Rukat, Kriegsminister</i>
+<p>
+Provoziert durch ihre ständigen Siegeszüge, haben die Finsteren Fürsten der Sonne, des Windes, des Regens und des Donners Sie überraschend angegriffen. Sie müssen all Ihr Können einsetzen, um sie zu vernichten!
+
+$Button=Aktueller Wissensstand,ShowTechnology,55
+$Button=Mission beginnen,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Mission erfolgreich abgeschlossen!</h2>
+<p>
+Dank Ihres militärischen Genies ist es Ihnen gelungen, das Unmögliche möglich zu machen! Sie haben einen gewaltigen Überraschungsangriff abgewehrt und einen überwältigenden Sieg davongetragen! Jeder soll wissen, wer im Wolkenreich von Nimbus das Sagen hat!
+<$Config,Done{mission.fileName}=1>
+$Button=Mission beenden,MissionAbort,1
+$Button=Nächste Mission,MissionBegin,BreakingThrough
+
+
+[Failed]
+<h2>Missionsziel verfehlt!</h2>
+<p>
+Die Finsteren Fürsten konnten Ihren stetigen Vorstoß zur Machtübernahme im Wolkenreich von Nimbus schließlich doch noch stoppen. Von nun an sind Sie ein Sklave der Finsternis und müssen den Befehlen der unberechenbaren und bösartigen Finsteren Fürsten Folge leisten.
+$Button=Weiter,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

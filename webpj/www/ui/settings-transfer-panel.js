@@ -1,11 +1,13 @@
 // 긴 설정 JSON을 편집/복사하는 메인 메뉴 전용 DOM 창이다. 입력 내용은 HTML로 해석하지 않는다.
 import { SETTINGS_TRANSFER_MAX_LENGTH } from '../platform/settings-transfer.js';
+import { EUROPEAN_UI } from '../assets/european-ui.js';
 
 // 원본 Tell 이름과 겹치지 않는 두 Options 명령 대상이다.
 export const SETTINGS_LOAD_TARGET = 'Patch1101.LoadSettings';
 export const SETTINGS_COPY_TARGET = 'Patch1101.CopySettings';
 // 각 언어의 제목·동작·오류 안내다.
 const TEXTS = Object.freeze({
+    ...Object.fromEntries(Object.entries(EUROPEAN_UI).map(([language, ui]) => [language, ui.transfer])),
     english: { load: 'Load Settings', copy: 'Copy Settings', note: 'Settings and campaign progress (JSON)', apply: 'Apply', cancel: 'Cancel', close: 'Close', copied: 'Copied to clipboard.', failed: 'Could not load settings. Check the JSON format and values.', copyFailed: 'Select the text and copy it with Ctrl+C.', storage: 'Could not save settings. Your current game is unchanged.' },
     korean: { load: '설정 불러오기', copy: '설정 복사', note: '설정 및 캠페인 진행상황 (JSON)', apply: '적용', cancel: '취소', close: '닫기', copied: '클립보드에 복사했습니다.', failed: '설정을 불러오지 못했습니다. JSON 형식과 값을 확인해 주세요.', copyFailed: '텍스트를 선택한 뒤 Ctrl+C로 복사해 주세요.', storage: '설정을 저장하지 못했습니다. 현재 게임은 유지됩니다.' },
     japanese: { load: '設定を読み込む', copy: '設定をコピー', note: '設定とキャンペーン進行状況 (JSON)', apply: '適用', cancel: 'キャンセル', close: '閉じる', copied: 'クリップボードにコピーしました。', failed: '設定を読み込めません。JSONの形式と値を確認してください。', copyFailed: 'テキストを選択してCtrl+Cでコピーしてください。', storage: '設定を保存できません。現在のゲームは維持されます。' },

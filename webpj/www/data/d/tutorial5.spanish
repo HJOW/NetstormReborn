@@ -1,0 +1,174 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "SubtleDefense"
+denyAscend = 1
+tutorialNumber = 5
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;windBattery;sunBlocker;sunCannon;dais"
+
+myStartMoney = 4000
+myTech = "sunArcher;sunWalker;sunCannon;sunBlocker;windBattery"
+
+aiOff = 1
+
+title = "Defensa sutil"
+
+[Options]
+
+[A.]
+<h2>Defensa, Parte 1</h2>
+<i>"Una estrategia no se mejora con números." -- Tzu, guerrero del sol</i>
+<p>
+Esta vez, estás abrumado por una potencia de fuego superior.
+<p>
+La isla enemiga tiene "Thunder Cannons" que tienen un alcance y daño increíbles. ¡El enemigo también tiene "Bases de Whirligigs" que pueden enviar Whirligigs voladores para atacarte desde arriba!
+<br>   <!"thunderCannon.*">                         <!"sunAviary.*">
+<br>  Base de torbellino de cañón de trueno
+
+$Button=MÁS,Tell,A1.
+
+[A1.]
+<h2>Defensa, Parte 2</h2>
+Mientras tanto, ¡ya estás bajo ataque!
+<p>
+El Thunder Cannon de la isla sur ya está atacando tu templo. Necesitas interponer rápidamente una pieza defensiva para detener este ataque.
+<p>
+Tienes conocimiento de una tecnología llamada "Torre de Piedra". Esta pieza puede absorber una gran cantidad de daño antes de desintegrarse y, por lo tanto, puede usarse como cobertura para otras unidades.
+<p>
+Pon en producción "Stone Tower" en el taller que ya está construido en tu isla. Luego construye una Torre de Piedra directamente en la línea de fuego del Cañón. ¡No tienes tiempo que perder!
+<p>
+<I>El tutorial se reanudará cuando la Torre de Piedra esté bajo fuego.</I>
+
+$Button=VOLVER,Tell,A.
+$Button=OK,DoNothing,0
+
+
+[B.]
+<h2>Construyendo talleres adicionales</h2>
+Excelente, ahora que has detenido el ataque a tu Templo, tienes unos momentos para preparar un contraataque. La Torre de Piedra no durará para siempre, pero cuando se derrumbe podrás reemplazarla por otra.
+<p>
+Mientras tanto, debes poner "Lanzador de disco solar", "Cañón solar" y "Generador de viento" en producción, pero solo te queda un espacio en tu taller. La última vez que te quedaste sin espacios en un Taller, actualizaste para aumentar su capacidad. Otra forma de aumentar la cantidad de espacios de producción disponibles es construir un taller adicional.
+<p>
+Hay espacio al suroeste de tu templo para otro taller.
+<p>
+<I>El tutorial continuará cuando hayas puesto en producción "Sun Disc Thrower", "Sun Cannon" y "Wind Generator".</I>
+$Button=OK,DoNothing,0
+
+
+[C.]
+<h2>La isla enemiga</h2>
+<i>"Si preguntas por qué el Templo protege su isla, inmediatamente no lo hará". --Libro de Nimbus
+</i>
+<p>
+En tutoriales anteriores, la isla enemiga no tenía un templo. Un Templo tiene el poder de proteger su isla de la intrusión enemiga impidiéndole construir piezas allí. Sin embargo, en este tutorial hay un templo en la isla enemiga. Entonces, tendrás que construir todas tus armas en puentes para esta misión.
+<p>
+Observe que el Thunder Cannon central está demasiado lejos del borde de la isla para ser atacado por Sun Disc Throwers. Tendrás que atacarlo con tu propio cañón, pero esto requerirá algunas defensas.
+
+$Button=MÁS,Tell,C1.
+
+[C1.]
+<h2>Defensa contra ataques aéreos</h2>
+<i>"La única manera de hacer que el concierto de Mud sea más irritante sería darle alas". --Gril Hegberk, dos años antes de que se perfeccionara el vuelo.</i>
+<p>
+El enemigo también tiene una "Base Whirligig" que puede lanzar aviones voladores para atacar a tus unidades. Los molinetes son muy poderosos porque pueden moverse fácilmente de un objetivo a otro. Sin embargo, tienen dos debilidades que puedes aprovechar.
+<p>
+En primer lugar, son vulnerables a los lanzadores de discos, ya que estos pueden dispararles mientras se mueven. En segundo lugar, los Whirligigs deben regresar a sus bases periódicamente para repostar combustible, lo que aumenta su exposición al fuego. Además, si su base es destruida, se quedarán sin combustible y morirán.
+<p>
+Durante este ataque, a medida que avances en la isla enemiga, necesitarás usar tus lanzadores de disco solar para cubrir tus cañones y torres de piedra de los Whirligigs aéreos.
+<p>
+Ve a inspeccionar la isla enemiga ahora y <c>clic izquierdo</c> en la base Whirligig. <I>El tutorial continuará unos segundos después de que haya seleccionado la Base Whirligig.</I>
+
+$Button=VOLVER,Tell,C.
+$Button=OK,DoNothing,0
+
+[D.]
+<h2>Defenderse de un cañón, parte 1</h2>
+<i>"Las torres de piedra se construyen de afuera hacia adentro... dentro de cada tercera capa de ladrillos se encuentra el cuerpo de un hombre valiente". --Desconocido</i>
+<p>
+Si usas una Torre de Piedra como escudo como lo hiciste antes, puedes disparar el Cañón del Trueno y construir Cañones solares detrás de la Torre y disparar el Cañón del Trueno.
+<p>
+Construye un puente hacia el Thunder Cannon. Construye una torre de piedra cerca de la isla enemiga y en la línea de fuego. Luego construye Sun Cannons detrás de la Torre de Piedra.
+<p>
+Hay un truco para esto: puedes construir puentes en la pequeña isla que está debajo de una unidad que construyes. Entonces, primero puedes construir la Torre de Piedra, luego agregar un segmento de puente corto detrás de ella y luego puedes construir un Cañón Solar a partir de ese puente. ¡Repite esto y podrás tener una línea completa de cañones atacando el mismo lugar!
+
+$Button=MÁS,Tell,D1.
+
+[D1.]
+<h2>Calidad del puente</h2>
+Cuando construyes puentes ahora, la calidad importa. Cuando una de tus piezas se destruye, el impacto provocará el colapso de los puentes agrietados adyacentes. Esto hará que tu ataque sea mucho más difícil. Intenta construir puentes intactos esta vez; Utilice los agrietados sólo como último recurso.
+<p>
+El puente no es blanco de armas de fuego. Sin embargo, se puede destruir. Los generadores tienen la capacidad de "fundirse" causando daños colaterales a los objetos y puentes cercanos. Por lo tanto, si descubres que necesitas despejar un puente (el tuyo o el de los enemigos), utiliza el <c>¡Derretimiento!</c> Opción de generador. (Solo multijugador)
+<p>
+<I>El tutorial continuará cuando hayas destruido el Thunder Cannon y la Base Whirligig en la isla enemiga. Esto es difícil, ¡buena suerte!</I>
+
+$Button=VOLVER,Tell,D.
+$Button=OK,DoNothing,0
+
+
+[E.]
+<h2>Hechizos</h2>
+<i>"Por su propia seguridad, anime a sus hijos a no leer nunca obeliscos extraños". --Antiguo proverbio paternal</i>
+<p>
+Observa que en la isla enemiga hay varios obeliscos. Estos son artefactos antiguos que contienen instrucciones para hechizos mágicos. Cuando uno de tus Golems lee las runas del obelisco, podrá lanzar ese hechizo. Muchos de estos hechizos son muy útiles.
+<p>
+Ordena a un Golem que camine hasta el obelisco. Busque que el cursor cambie a un icono de "mano" y luego <c>clic izquierdo</c>.
+<p>
+<I>El tutorial continuará cuando le hayas concedido un hechizo a cualquier Golem.</I>
+<p>
+       <!"buried.*"><br>
+ "Obelisco"
+$Button=OK,DoNothing,0
+
+
+[F.]
+<h2>Hechizo de devastación</h2>
+Has encontrado un "Hechizo de devastación". Ordena al Golem que se acerque al sacerdote enemigo. entonces <c>haga clic derecho</c> sobre el Golem y ordenarle que <c>Devastación del reparto</c>. ¡Eso debería llamar la atención del sacerdote!
+<p>
+Note que cuando usted <c>clic izquierdo</c> en el Golem, ves el radio del hechizo así como un ícono que te indica qué hechizo tiene este Golem.
+<p>
+<I>Usa el hechizo para ayudarte a capturar al sacerdote enemigo y, en última instancia, sacrificarlo.</I>
+
+$Button=MÁS,Tell,F1.
+
+[F1.]
+<h2>sacrificar al sacerdote</h2>
+Un repaso rápido sobre el sacrificio del sacerdote enemigo:
+<p>
+1. Haz que tu Sacerdote construya un Altar.
+<p>
+2. Lleva al Sacerdote enemigo capturado al centro del Altar.
+<p>
+3. Ordena a tu Sacerdote que comience el ritual. Ordenarle que camine hacia el Altar por <c>haciendo clic izquierdo</c> en tu sacerdote entonces <c>clic izquierdo</c>
+en el Altar cuando el cursor cambia a un cuchillo.
+<p>
+4. Espere mientras el Sacerdote realiza el ritual. (¡En un juego real, tendrías que estar atento al enemigo que intenta recuperar al Sacerdote robado!)
+<p>
+<I>El tutorial continuará cuando hayas sacrificado al sacerdote enemigo.</I>
+
+$Button=VOLVER,Tell,F.
+$Button=OK,DoNothing,0
+
+[G.]
+<h2>Misión cumplida</h2>
+Esto completa el Tutorial Cinco.
+<p>
+El próximo Tutorial presenta los Transportes Aéreos y las ventajas de utilizar unidades alineadas con Viento, Lluvia y Trueno.
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar tutoriales,LeaveBattle,1
+$Button=Siguiente tutorial,MissionBegin,Tutorial6
+
+
+[VortexDestroyed]
+<h2>¡Templo destruido!</h2>
+Tu templo ha sido destruido. No puedes procesar Storm Power ni construir puentes ahora, lo que hará que la misión sea muy difícil de completar. La próxima vez, asegúrate de estar atento a la Torre de Piedra que está destinada a proteger el Templo. Si deseas comenzar la misión nuevamente, presiona ESC y selecciona Reiniciar misión en el menú Juego.
+
+[FactoryDestroyed]
+<h2>¡Taller destruido!</h2>
+Tu taller fue destruido. No puedes construir algunas de tus unidades ahora. Si tienes suficiente Storm Power, puedes construir otro para reemplazar el anterior. Si no, reúne más o reinicia la misión.
+
+[END]
+																		 
+																		 

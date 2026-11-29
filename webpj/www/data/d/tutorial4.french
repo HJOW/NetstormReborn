@@ -1,0 +1,173 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "TacticalCombat"
+denyAscend = 1
+tutorialNumber = 4
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;sunCannon;windBattery;sunBlocker"
+
+myStartMoney = 2000
+myTech = "sunArcher;sunWalker;windBattery"
+aiOff = 1
+aiNoTemple = 1
+
+title = "Combat tactique"
+
+[A.]
+<h2>Combat avancé, partie 1</h2>
+<i>"Ceux qui avancent aveuglément trouvent des ennuis. La victoire se cache toujours dans les coins." --Général Dalik Marridelt</i>
+<p>
+Comme toujours, votre objectif est de capturer le prêtre ennemi. Cependant, vous remarquerez que désormais l'île ennemie est défendue par des canons solaires et des lanceurs de disques solaires.
+<br>
+     <!"sunCannon.*"><br>
+"Canon solaire"
+<p>
+Les Canons Solaires ont une longue portée, mais ils ont une sérieuse limitation : ils ne peuvent tirer qu'en lignes droites Nord, Sud, Est et Ouest. Vous apprendrez comment détruire ces canons avec vos lanceurs de disques solaires malgré la portée supérieure du canon.
+
+$Button=PLUS,Tell,A1.
+
+[A1.]
+<h2>Combat avancé, partie 2</h2>
+Commencez comme avant en collectant Storm Power avec des Golems. Il existe déjà un Temple du Vent et un Atelier du Soleil construits pour vous, mais vous devez encore mettre en production le Lanceur de Disque Solaire et le Générateur de Vent.
+<p>
+<I>Le didacticiel se poursuivra lorsque vous aurez les deux en production.</I>
+
+$Button=RETOUR,Tell,A.
+$Button=OK,DoNothing,0
+
+[B.]
+<h2>Lanceur de disques solaires contre Sun Cannon, partie 1</h2>
+Vous devez détruire les canons solaires ennemis avant d'avoir l'espoir de capturer le prêtre.
+<p>
+Si vous deviez naïvement attaquer de front un canon solaire avec un lanceur de disque solaire, la portée et la puissance de feu supérieures du canon solaire détruiraient le lanceur de disque bien avant qu'il n'ait la chance d'infliger beaucoup de dégâts.
+<p>
+Cependant, comme les canons ne peuvent tirer qu'en lignes droites, un lanceur de disque solaire peut l'attaquer en toute sécurité sous un angle diagonal.
+
+$Button=PLUS,Tell,B1.
+
+
+[B1.]
+<h2>Lanceur de disques solaires contre Sun Cannon, partie 2</h2>
+Construisez des ponts vers les canons solaires et placez-les de manière à avoir des éperons de pont en diagonale par rapport à chaque canon. Ne vous approchez pas trop du bord de l'île, vous voulez rester hors de portée des lanceurs de disques solaires au sud.
+<p>
+N'oubliez pas que vous devrez peut-être construire des éoliennes pour prolonger votre énergie comme vous l'avez fait auparavant.
+<p>
+Astuce : vous pouvez <c>clic gauche</c> sur les canons et les lanceurs de disques pour voir leur portée d'attaque.
+<p>
+<I>Le didacticiel continuera lorsque vous aurez détruit les canons.</I>
+
+$Button=RETOUR,Tell,B.
+$Button=OK,DoNothing,0
+
+[C.]
+<h2>Ateliers de mise à niveau, partie 1</h2>
+Il y a six lanceurs de disques solaires sur l'île ennemie. Vous pourriez tenter de submerger ces lanceurs de disques avec vos propres lanceurs de disques, mais ce n'est pas très efficace. Au lieu de cela, vous pouvez construire vos propres canons solaires et détruire les lanceurs de disques hors de leur portée.
+<p>
+Les îles multijoueurs commencent avec le Sun Disc Thrower et le Sun Cannon dans votre base de connaissances.
+$Button=PLUS,Tell,C1.
+
+[C1.]
+<h2>Ateliers de mise à niveau, partie 2</h2>
+Tu devrais ajouter <c>Canon solaire</c> à la production de votre Atelier dès maintenant. Cependant, vous constaterez que vous ne disposez pas de suffisamment d'emplacements de production dans votre atelier pour mettre les canons solaires en production. Vous devrez d'abord « Améliorer » votre atelier afin d'obtenir un autre emplacement de production.
+<p>
+<c>Clic droit</c> sur votre Atelier et sélectionnez <c>Mise à niveau</c>. Vous devrez peut-être rassembler plus de puissance de tempête pour pouvoir vous permettre la mise à niveau.
+<p>
+<I>Le didacticiel se poursuivra lorsque vous aurez mis en production les Sun Cannons dans votre atelier nouvellement mis à niveau.</I>
+$Button=RETOUR,Tell,C.
+$Button=OK,DoNothing,0
+
+[D.]
+<h2>Canons solaires vs lanceurs de disques solaires</h2>
+Construisez des canons solaires hors de portée des lanceurs de disques solaires ennemis, directement en ligne avec eux depuis le nord, le sud, l'est ou l'ouest.
+<p>
+Les canons ont un peu de flexibilité : vous n'êtes pas obligé de les aligner parfaitement avec leur cible. Tant que le canon de votre canon est aligné avec <i>base</i> de la cible, il devrait pouvoir la toucher, en supposant qu'elle soit à portée.
+<p>
+Encore une chose : vous remarquerez peut-être que pendant le combat, vous gagnez de la puissance de tempête à chaque fois que vous détruisez une unité ennemie. En effet, vous pouvez souvent gagner plus de puissance de tempête en détruisant l'ennemi qu'en récoltant.
+<p>
+<I>Le didacticiel continuera lorsque vous aurez détruit les lanceurs de disques ennemis.</I>
+<p>
+Astuce : vous pouvez basculer <c>Options / Alignement du curseur sur la grille</c> et voyez si cela vous aide à poser les choses plus facilement.
+
+[E.]
+<h2>Les lanceurs de disques solaires ennemis détruits</h2>
+<i>"Trop souvent, un homme qui se noie abat ses prétendus sauveurs." --Anonyme
+</i>
+<p>
+Vous avez peut-être découvert qu'il était plus facile de détruire les lanceurs de disques solaires que prévu. En effet, lorsque l'un d'entre eux a explosé, il a projeté des éclats d'obus qui ont endommagé les autres.
+<p>
+Les unités qui tirent explosent toujours de cette façon, et des réactions en chaîne peuvent anéantir des groupes serrés.
+<p>
+Assurez-vous de prendre cela en considération avant d’attaquer ou de construire un pack dense d’armes de tir.
+
+$Button=PLUS,Tell,E1.
+
+[E1.]
+<h2>Sacrifier les prêtres, partie 1</h2>
+Allez capturer le Prêtre comme vous l'avez fait avant d'utiliser un Golem. Lorsque ce sera fait, vous pourrez le ramener sur votre île et le sacrifier aux Furies pour apprendre de nouvelles connaissances.
+<p>
+Par ailleurs, vous pouvez normalement utiliser n'importe quel transport pour capturer un prêtre ennemi. Vous utiliserez un Golem pour cet exemple.
+<p>
+Encore une chose : un porteur tel qu'un Golem ne peut pas transporter plus d'une chose à la fois. Quand tu <c>clic gauche</c> sur le Golem, l'objet qu'il transporte clignotera brièvement. Afin de récupérer le prêtre ennemi, vous devrez lâcher tous les cristaux de tempête que le Golem pourrait transporter.  <c>Clic droit</c>
+sur le Golem et choisissez "Laisser tomber".
+<p>
+<I>Le didacticiel continuera lorsque vous aurez capturé le prêtre ennemi avec un Golem.</I>
+
+$Button=RETOUR,Tell,E.
+$Button=OK,DoNothing,0
+
+
+[F.]
+<h2>Sacrifier les prêtres, partie 2</h2>
+Sacrifier le Prêtre ennemi aux Furies permet d'acquérir de nouvelles connaissances. Pour commencer le processus sacrificiel, vous devez construire un autel.  <c>Clic droit</c>
+sur votre prêtre (pas celui que vous venez de capturer) et ordonnez-lui de
+<c>Construire un autel</c>.
+<p>
+Vous n'aurez peut-être pas assez de place sur votre île pour construire un autel. Si tel est le cas, vous pouvez « récupérer » un atelier pour obtenir plus d'espace.  <c>Clic droit</c> sur l'Atelier et choisissez "Récupération".
+<p>
+<I>Le didacticiel continuera lorsque vous aurez construit l'autel.</I>
+
+
+[G.]
+<h2>Sacrifier les prêtres, partie 3</h2>
+Maintenant que vous avez construit un autel, vous devez amener le prêtre ennemi au centre de celui-ci. Ordonnez au Golem qui transporte le prêtre ennemi de se rendre au centre de l'autel. Il attachera le prêtre ennemi et s'éloignera une fois arrivé là-bas.
+<p>
+<I>Le didacticiel continuera lorsque le prêtre ennemi sera lié à l'autel.</I>
+
+
+[H.]
+<h2>Sacrifier les prêtres, partie 4</h2>
+Maintenant que le prêtre ennemi est lié à l'autel, vous devez ordonner à votre prêtre de commencer le rituel qui vous accordera finalement de nouvelles connaissances.  <c>Clic gauche</c>
+sur ton prêtre alors <c>clic gauche</c> sur l'autel lorsque le curseur s'est transformé en couteau.
+<p>
+Votre prêtre se rendra au temple et commencera le rituel. Il construira cinq runes. Quand tout cela sera terminé, l’Autel s’effondrera et le Sacrifice sera complet !
+<p>
+<I>Le tutoriel continuera une fois le rituel terminé.</I>
+
+[I.]
+<h2>Multijoueur contre joueur unique</h2>
+Il y a une légère différence entre sacrifier un prêtre dans l'arène multijoueur et dans les missions solo.
+<p>
+Dans les missions solo, un profil Technologie vous est accordé dans le cadre du défi de la mission, vous n'acquérez donc pas de Connaissances en Sacrifiant dans une mission. Le sacrifice est plutôt généralement considéré comme la « victoire ».
+<p>
+En revanche, lorsque vous jouez dans l'arène multijoueur, les connaissances avec lesquelles vous jouez survivent d'une bataille à l'autre. Ainsi, lorsque vous sacrifiez un prêtre dans une bataille multijoueur, vous aurez le choix des connaissances que vous souhaitez acquérir.
+
+$Button=PLUS,Tell,I1.
+
+
+[I1.]
+<h2>Mission accomplie !</h2>
+Cela termine le didacticiel quatre.
+<p>
+Le prochain didacticiel décrira comment utiliser des unités défensives pour vaincre des armes bien plus puissantes que les vôtres.
+<$Config,Done{mission.fileName}=1>
+$Button=RETOUR,Tell,I.
+$Button=Quitter les tutoriels,LeaveBattle,1
+$Button=Tutoriel suivant,MissionBegin,Tutorial5
+
+
+[END]
+																		 
+																		 

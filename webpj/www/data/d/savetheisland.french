@@ -1,0 +1,57 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "SaveTheIsland"
+
+missionNumber = 1
+
+myStartMoney = 2000
+myTech = "sunWalker;rainBattery;sunArcher;sunCannon;sunBlocker;sunAviary"
+
+aiName = "Earl of Thunder"
+aiTech = "sunWalker;thunderBattery;thunderCannon;sunArcher;thunderArcher;sunBalloon"
+aiStartMoney = 2000
+aiGeyserAttachments = 1
+aiCollectors = 1
+aiTimeBetweenMoves = 4
+
+title="Sauvez l'île !"
+
+[Options]
+
+[A.]
+<h2>Sauvez l'île !</h2>
+<i>"Nous ne sommes pas un peuple sauvage par nature, mais par une nécessité incessante." --Général Abstek Voltikkin</i>
+<p>
+L'île de l'Ambassadeur d'Hydre a été soudainement attaquée. Les Golems furent rassemblés juste à temps pour ériger une barrière solaire et sauver l'île d'une dévastation certaine.
+<p>
+Avec peu de ressources et dos au mur, l'ambassadeur a fait appel à votre génie militaire pour le sauver en cas de besoin.
+<p>
+Si cette île peut être sauvée, l’Ambassadeur pourrait s’avérer un allié précieux !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Votre sens militaire entre désormais dans la légende ! En signe de sa gratitude éternelle, l'Ambassadeur vous adopte comme son fils et héritier.  
+<p>
+Son peuple vous promet sa fidélité pour toujours, et votre empire est né !
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,FragileFortune
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+De toute évidence, la confiance de l'ambassadeur en vous était mal placée ! Vous avez permis que son île soit envahie par un ennemi sauvage. Comme dernier acte de l'ambassadeur, il vous massacre lui-même.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

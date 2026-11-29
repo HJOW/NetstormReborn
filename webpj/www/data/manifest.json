@@ -4,6 +4,9 @@
   "source": "assets/game-data",
   "description": "webpj 공개 루트의 원본 자산 복사본 목록. 파일은 변환 없이 복사하며 크기·SHA-256 은 원본(각 항목의 source)과 같다.",
   "bundles": {
+    "german": "공통 UTF-8 번역표와 공식43본문. 원본 라틴 비트맵 글리프 사용.",
+    "french": "공통 UTF-8 번역표와 공식43본문. 원본 라틴 비트맵 글리프 사용.",
+    "spanish": "공통 UTF-8 번역표와 공식43본문. 원본 라틴 비트맵 글리프 사용.",
     "menu": "메인 메뉴 표시 전에 받아야 하는 필수 자산",
     "menu-music": "메인 메뉴 음악(크기가 커서 화면 표시를 막지 않고 뒤에서 받음)",
     "mission-sound": "미션 효과음 원본(메뉴에 포함된 두 효과음 제외, 미션 재생 준비용)",
@@ -3028,6 +3031,1062 @@
       "size": 2006,
       "sha256": "f925a495545b33fb5d38a7d56da6c2cf3b0699effbb61eaa03bce85f26af77a8",
       "use": "공용 일본어 공식 미션/목록/Tell/용어/도움말(UTF-8), 원본 실행 명령 보존"
+    },
+    {
+      "path": "d/xlat.german",
+      "source": "assets/lang/german/xlat.german",
+      "bundle": "german",
+      "size": 36993,
+      "sha256": "b29e5d562f18834203315898dd38e4674f7d805ad2922c75a0ddab15dabe31f9",
+      "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
+    },
+    {
+      "path": "d/bc1menu76.german",
+      "source": "assets/lang/german/d/bc1menu76.german",
+      "bundle": "german",
+      "size": 1116,
+      "sha256": "424e0330c461f305a41a4ed2406a978385248c1d96bd07d741d94f489e21684b",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc2bridging76.german",
+      "source": "assets/lang/german/d/bc2bridging76.german",
+      "bundle": "german",
+      "size": 2325,
+      "sha256": "261be905df00f4aa4a64733abca94ac04891d3c4082bb30b78112bea1f109764",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc3acid_bar76.german",
+      "source": "assets/lang/german/d/bc3acid_bar76.german",
+      "bundle": "german",
+      "size": 2740,
+      "sha256": "77daf1c510f6ddbb3c8a23dee993bf367c7c465310708189ede4c13df6446ded",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc4bow_rush76.german",
+      "source": "assets/lang/german/d/bc4bow_rush76.german",
+      "bundle": "german",
+      "size": 2379,
+      "sha256": "962e82ee8a43c18af0c48e74e2779e6e9622f1a2055e965c3b5bd617c653352b",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc5walkers76.german",
+      "source": "assets/lang/german/d/bc5walkers76.german",
+      "bundle": "german",
+      "size": 2151,
+      "sha256": "964aeb97fb1dd67f373aafcfbee9a001698a1005f5cd8c4d425c5221601546be",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc6mows76.german",
+      "source": "assets/lang/german/d/bc6mows76.german",
+      "bundle": "german",
+      "size": 3229,
+      "sha256": "42d16639d93d7a8681275c2ee0f6abcd48b6be7cebaf033f21fb767a2d12929b",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc7sun_bars76.german",
+      "source": "assets/lang/german/d/bc7sun_bars76.german",
+      "bundle": "german",
+      "size": 2684,
+      "sha256": "f0f68675a0676ede6a8f95f3dff517f4c47a42b8ce9de74dd2111a2bb5c69268",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc8fury76.german",
+      "source": "assets/lang/german/d/bc8fury76.german",
+      "bundle": "german",
+      "size": 3360,
+      "sha256": "e8ffc1a8b36816b60cb349a439c963db22b95d811d6e67ea5aa6802a28a5a3d4",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc9ssun_bars76.german",
+      "source": "assets/lang/german/d/bc9ssun_bars76.german",
+      "bundle": "german",
+      "size": 2233,
+      "sha256": "7f3f9148f4a358db0cac1914cbfeb9992d149167e4058ee406df985086dc267d",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/breakingthrough.german",
+      "source": "assets/lang/german/d/breakingthrough.german",
+      "bundle": "german",
+      "size": 2281,
+      "sha256": "512fe8ac937be292313c64e36c94dd729d667045709377294f6c65d7a8c052bd",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/config.german",
+      "source": "assets/lang/german/d/config.german",
+      "bundle": "german",
+      "size": 3379,
+      "sha256": "100ac4cc966483ad6ca4bd761d8f1d59c91a5ba2808b4ead565332d577118e51",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/demostormrages.german",
+      "source": "assets/lang/german/d/demostormrages.german",
+      "bundle": "german",
+      "size": 848,
+      "sha256": "5d6dea8c59562ddcc0c01e51b330d479593d259d62590bddc8ecf9aace9bc8e9",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/dissolvedalliance.german",
+      "source": "assets/lang/german/d/dissolvedalliance.german",
+      "bundle": "german",
+      "size": 2319,
+      "sha256": "0a13edf2c88f3770c5025078397699dab2372877e164395cbe59003d2a5ca6d6",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/enemyterritory.german",
+      "source": "assets/lang/german/d/enemyterritory.german",
+      "bundle": "german",
+      "size": 3087,
+      "sha256": "8aa7e31a8ad6de235573a3c6af7f9e434a1ff10fc298eaf4db8b4407d3a9e65e",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/finalconfrontation.german",
+      "source": "assets/lang/german/d/finalconfrontation.german",
+      "bundle": "german",
+      "size": 2721,
+      "sha256": "90b48820618ccdf687a530f81b8833758bc774bc704df3c5d30c100d09f96430",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/fragilefortune.german",
+      "source": "assets/lang/german/d/fragilefortune.german",
+      "bundle": "german",
+      "size": 2214,
+      "sha256": "4829023ded9d4cf6f9b10e378393abeac38ff48d3541d2d57c237c1f498a6ed6",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/guardmyback.german",
+      "source": "assets/lang/german/d/guardmyback.german",
+      "bundle": "german",
+      "size": 4200,
+      "sha256": "aabba232e8afca9ee7c7508c882ef53ab10b7c04460f9cf2d574d79c14eb5544",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/help.german",
+      "source": "assets/lang/german/d/help.german",
+      "bundle": "german",
+      "size": 142575,
+      "sha256": "0e60a59cd4ccf9e499530ab436dbc67623bd44ed9fb7fc39652ed07ca652bb4b",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/masterofwhirligigs.german",
+      "source": "assets/lang/german/d/masterofwhirligigs.german",
+      "bundle": "german",
+      "size": 2185,
+      "sha256": "afe628bde6773a1465d8fd12a91861fe8d5638d673728b682a920e01ccc5fc33",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical1.german",
+      "source": "assets/lang/german/d/offical1.german",
+      "bundle": "german",
+      "size": 897,
+      "sha256": "bed5f104529cfcdc51fbe0c633ae72d68a356eda2ae0995c38ab65586d2d8083",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical2.german",
+      "source": "assets/lang/german/d/offical2.german",
+      "bundle": "german",
+      "size": 1262,
+      "sha256": "036b2fc64a1792b4a953ea911c277b67df8909574bd01211c87c4d333c8fa211",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical2sep.german",
+      "source": "assets/lang/german/d/offical2sep.german",
+      "bundle": "german",
+      "size": 16,
+      "sha256": "d45d2f1d422415ec99ab2d03a7d8ca811a370689c11e93eb5b998aaacee61beb",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical3.german",
+      "source": "assets/lang/german/d/offical3.german",
+      "bundle": "german",
+      "size": 1251,
+      "sha256": "edbb1e2c299c0eb93ac2a16b5e3a8b4abc61ec902c9b4e9aa7c64b843431e2ce",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical4.german",
+      "source": "assets/lang/german/d/offical4.german",
+      "bundle": "german",
+      "size": 670,
+      "sha256": "aec2659c094552e6be36905a0b05bbb33960445d86b45f02b458d51b25dd23d2",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical5.german",
+      "source": "assets/lang/german/d/offical5.german",
+      "bundle": "german",
+      "size": 673,
+      "sha256": "1156f8628af592159d34dc98d91c9419eca7adbb62fa3fec1a23d88239a513ba",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical5sep.german",
+      "source": "assets/lang/german/d/offical5sep.german",
+      "bundle": "german",
+      "size": 16,
+      "sha256": "d45d2f1d422415ec99ab2d03a7d8ca811a370689c11e93eb5b998aaacee61beb",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical6.german",
+      "source": "assets/lang/german/d/offical6.german",
+      "bundle": "german",
+      "size": 270,
+      "sha256": "f1e072c612de41933eaba196d80c52b12db329db7c860455d45bfe70d7dc6adc",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/rainvsrain.german",
+      "source": "assets/lang/german/d/rainvsrain.german",
+      "bundle": "german",
+      "size": 1992,
+      "sha256": "a967c54a8da8d16cb3c12d1a2138746abb503c84fafaf0595ebb5c3441b70c70",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/runforit.german",
+      "source": "assets/lang/german/d/runforit.german",
+      "bundle": "german",
+      "size": 2546,
+      "sha256": "21a31a78234916be6edec8830de9b05e1668e916955e8b049a109bd7844d8499",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/savetheisland.german",
+      "source": "assets/lang/german/d/savetheisland.german",
+      "bundle": "german",
+      "size": 2216,
+      "sha256": "c34bbd9dcddbd5fbcef90709e596a93c0e0eee1f6babd06b7c0b830b5c70cf8e",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/surrounded.german",
+      "source": "assets/lang/german/d/surrounded.german",
+      "bundle": "german",
+      "size": 2642,
+      "sha256": "d77f4c237aeb4396d367409443a63c1154d8fbcb2aef2934b5f24684b2c4c992",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tell.german",
+      "source": "assets/lang/german/d/tell.german",
+      "bundle": "german",
+      "size": 74217,
+      "sha256": "b3db788e1ead50539ccf16385fd4e97a5e95158d8a7ebe1e22f194f187f69761",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/thenoose.german",
+      "source": "assets/lang/german/d/thenoose.german",
+      "bundle": "german",
+      "size": 2404,
+      "sha256": "456822dfe2ccd6d9de1f3fa6e22228d92c7edf5a497ce449f01d94f64f04c72c",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/thewarbegins.german",
+      "source": "assets/lang/german/d/thewarbegins.german",
+      "bundle": "german",
+      "size": 2102,
+      "sha256": "db655785570b598a7774be0cfbafed23c6c92c7323f9b245db4192bf8c7b57b8",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/thunderingpower.german",
+      "source": "assets/lang/german/d/thunderingpower.german",
+      "bundle": "german",
+      "size": 6254,
+      "sha256": "a619a03aa29b7abb3f47cd2fa495b2a4c66831b559ac543cef5c26a32528b3c9",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/totherescue.german",
+      "source": "assets/lang/german/d/totherescue.german",
+      "bundle": "german",
+      "size": 3004,
+      "sha256": "4e639fff96cc0411074476056f8297473a143cb98849f2fdd27bb0f63e332808",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial1.german",
+      "source": "assets/lang/german/d/tutorial1.german",
+      "bundle": "german",
+      "size": 8934,
+      "sha256": "f887da3fe66ea62f21a110ca6b15ac5f455756ccdc3649b7cc7de38f02e523d2",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial2.german",
+      "source": "assets/lang/german/d/tutorial2.german",
+      "bundle": "german",
+      "size": 11348,
+      "sha256": "2968ef05bdcfc5646ba4ad7ace1490950c6c692ae9bfcfa10dffd41ec648d732",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial3.german",
+      "source": "assets/lang/german/d/tutorial3.german",
+      "bundle": "german",
+      "size": 10429,
+      "sha256": "a15248f79ca95de2e2dba2b8444859060bb032bbc1266d9f5556cc59b5edbad4",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial4.german",
+      "source": "assets/lang/german/d/tutorial4.german",
+      "bundle": "german",
+      "size": 11233,
+      "sha256": "fb9b6ecc51f21755c55295afc0faf33e27ff114fdab2aa5241e2a5dc84918b6d",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial5.german",
+      "source": "assets/lang/german/d/tutorial5.german",
+      "bundle": "german",
+      "size": 12586,
+      "sha256": "62e8605cdcad9032f723e2f8086fc061ee72bfaddcda53386d8edee85cb09e74",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial6.german",
+      "source": "assets/lang/german/d/tutorial6.german",
+      "bundle": "german",
+      "size": 9006,
+      "sha256": "9acda9df236af50d0e9f1096a82f2b6871b07d2fdaf4baac0642d42660913a38",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/vicious.german",
+      "source": "assets/lang/german/d/vicious.german",
+      "bundle": "german",
+      "size": 2158,
+      "sha256": "750ab64d97857fa89db7238e6dfed4b6f0f83b179fcdf9dcf7abcf7efb5ccc68",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/xlat.french",
+      "source": "assets/lang/french/xlat.french",
+      "bundle": "french",
+      "size": 37193,
+      "sha256": "1e6441c6832a20e09bcc52930ce764252cfb9b5992efd725dda1b63fb0c3a12a",
+      "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
+    },
+    {
+      "path": "d/bc1menu76.french",
+      "source": "assets/lang/french/d/bc1menu76.french",
+      "bundle": "french",
+      "size": 1095,
+      "sha256": "c80ccf672d165bf530e16480c20fcd7d9e076f3b8d788a0252481aea508fe784",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc2bridging76.french",
+      "source": "assets/lang/french/d/bc2bridging76.french",
+      "bundle": "french",
+      "size": 2313,
+      "sha256": "2f523aae99ddd40b39b483dfca7be3f9aecd227c70be7f8a8903f9cc7be653c4",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc3acid_bar76.french",
+      "source": "assets/lang/french/d/bc3acid_bar76.french",
+      "bundle": "french",
+      "size": 2679,
+      "sha256": "73d9ed88302040b5801ef5c05c373c99ae5130598073e0a9dad6a015aa9b789b",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc4bow_rush76.french",
+      "source": "assets/lang/french/d/bc4bow_rush76.french",
+      "bundle": "french",
+      "size": 2373,
+      "sha256": "f3554919cb40603208a89953ed96dec293c1bc836f562b00ac5fdbda292f6006",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc5walkers76.french",
+      "source": "assets/lang/french/d/bc5walkers76.french",
+      "bundle": "french",
+      "size": 2162,
+      "sha256": "72aa5d2836006fb401bc2b1597bd14a3897c1add0f5ab9e63bd24ede4089c456",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc6mows76.french",
+      "source": "assets/lang/french/d/bc6mows76.french",
+      "bundle": "french",
+      "size": 3171,
+      "sha256": "dfb0f0ec3471d5d2d1ec4b72e44204ef44696f22fedef3f7ed160364b9e0e221",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc7sun_bars76.french",
+      "source": "assets/lang/french/d/bc7sun_bars76.french",
+      "bundle": "french",
+      "size": 2636,
+      "sha256": "0cc411b77aacec3eedcdd20c702456cab47b1ad01e4c4111b522e80dbb9c71e8",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc8fury76.french",
+      "source": "assets/lang/french/d/bc8fury76.french",
+      "bundle": "french",
+      "size": 3458,
+      "sha256": "a6b4693d24bd3fd7df98efe23dfd5693349cb667a37211e127b484035024fb2e",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc9ssun_bars76.french",
+      "source": "assets/lang/french/d/bc9ssun_bars76.french",
+      "bundle": "french",
+      "size": 2201,
+      "sha256": "88894f655aa1ae433ab0f2cf96b8413486c4087d055f5b20b443dc1691cf6b10",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/breakingthrough.french",
+      "source": "assets/lang/french/d/breakingthrough.french",
+      "bundle": "french",
+      "size": 2096,
+      "sha256": "62615030fef3e59d15d8c217df766af82b397859edbde2bba12cb53443757851",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/config.french",
+      "source": "assets/lang/french/d/config.french",
+      "bundle": "french",
+      "size": 3309,
+      "sha256": "682c9ea9ed84ccbba553a4f59293fd20f2ff79a01eca7f4bfacb9a2360c1e1a1",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/demostormrages.french",
+      "source": "assets/lang/french/d/demostormrages.french",
+      "bundle": "french",
+      "size": 818,
+      "sha256": "8fe33600aad89115d6b71bfd8555e5b1930613c87ddc79892ba1404333b0ef81",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/dissolvedalliance.french",
+      "source": "assets/lang/french/d/dissolvedalliance.french",
+      "bundle": "french",
+      "size": 2198,
+      "sha256": "f38a0bf44bbc281948e67d53846a76242b80f8342585bad2c1c2ec9583897431",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/enemyterritory.french",
+      "source": "assets/lang/french/d/enemyterritory.french",
+      "bundle": "french",
+      "size": 2755,
+      "sha256": "135a84e45372c296020e2dafad2f90a834a40c682924c3f3ec37348221f24fdf",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/finalconfrontation.french",
+      "source": "assets/lang/french/d/finalconfrontation.french",
+      "bundle": "french",
+      "size": 2574,
+      "sha256": "2c7fa3736bdd8e52a36a390a15979cf261dd971cd6445a729399e122bc70e50a",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/fragilefortune.french",
+      "source": "assets/lang/french/d/fragilefortune.french",
+      "bundle": "french",
+      "size": 2012,
+      "sha256": "f9cbf7774ea0409ffe1f984ed775c5d1bb73b0b826c8e0a9e6fc1c062e978b2d",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/guardmyback.french",
+      "source": "assets/lang/french/d/guardmyback.french",
+      "bundle": "french",
+      "size": 3831,
+      "sha256": "af5b449b161be983e89e44421671acb4c6e9e8a669a9474d507a68b76c8b498f",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/help.french",
+      "source": "assets/lang/french/d/help.french",
+      "bundle": "french",
+      "size": 138777,
+      "sha256": "98b6c92291605b5d0416b509b8c3cb287b2e5b21e46078079171db75f82b61e3",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/masterofwhirligigs.french",
+      "source": "assets/lang/french/d/masterofwhirligigs.french",
+      "bundle": "french",
+      "size": 1933,
+      "sha256": "1e155a16b5815c918e70223dc2fd175f48d775b28d15e9075018e81d6f297183",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical1.french",
+      "source": "assets/lang/french/d/offical1.french",
+      "bundle": "french",
+      "size": 889,
+      "sha256": "2d406bbbf5622a037db6f889e02c0c6a0fa1c2caef448e6a1138f2c62567fea5",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical2.french",
+      "source": "assets/lang/french/d/offical2.french",
+      "bundle": "french",
+      "size": 1331,
+      "sha256": "9f336a8c69ee956e38a0911677851c3cb8dcfdfdb6b891e3cedd66e3dc358e50",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical2sep.french",
+      "source": "assets/lang/french/d/offical2sep.french",
+      "bundle": "french",
+      "size": 16,
+      "sha256": "d45d2f1d422415ec99ab2d03a7d8ca811a370689c11e93eb5b998aaacee61beb",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical3.french",
+      "source": "assets/lang/french/d/offical3.french",
+      "bundle": "french",
+      "size": 1258,
+      "sha256": "efd5142057489b15785e9725672379f03bac506703cc6db3c83d652842349962",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical4.french",
+      "source": "assets/lang/french/d/offical4.french",
+      "bundle": "french",
+      "size": 688,
+      "sha256": "38af84bd51ba36b303e9c23d11465351bc21bf0e6842d232860fdcab685e3c36",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical5.french",
+      "source": "assets/lang/french/d/offical5.french",
+      "bundle": "french",
+      "size": 680,
+      "sha256": "16959eb9590484d472e423cbd06c0b4eb58e5970dd0216edb1cd071165bdb9ca",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical5sep.french",
+      "source": "assets/lang/french/d/offical5sep.french",
+      "bundle": "french",
+      "size": 16,
+      "sha256": "d45d2f1d422415ec99ab2d03a7d8ca811a370689c11e93eb5b998aaacee61beb",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical6.french",
+      "source": "assets/lang/french/d/offical6.french",
+      "bundle": "french",
+      "size": 273,
+      "sha256": "536a86c6ede929a431093e30889e4b214b2b7f7fb0f7d82aa2fc698511a97f4f",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/rainvsrain.french",
+      "source": "assets/lang/french/d/rainvsrain.french",
+      "bundle": "french",
+      "size": 1771,
+      "sha256": "988bbf65827a08f253cc8c464357deabbebe0e5333f6162c65f154a27089807e",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/runforit.french",
+      "source": "assets/lang/french/d/runforit.french",
+      "bundle": "french",
+      "size": 2360,
+      "sha256": "a6e584b9be916f8a24bcda314556f9dc621e6d250d11ef7789cc5f0eb589eac5",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/savetheisland.french",
+      "source": "assets/lang/french/d/savetheisland.french",
+      "bundle": "french",
+      "size": 1885,
+      "sha256": "db3c6443033ca7382c954101ad3e6522885384a1a2ecee0d9415a3588a834f3c",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/surrounded.french",
+      "source": "assets/lang/french/d/surrounded.french",
+      "bundle": "french",
+      "size": 2519,
+      "sha256": "d19590287169c51cc932ccfaa3461a075955e755f18a41b8a250b68d64e28671",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tell.french",
+      "source": "assets/lang/french/d/tell.french",
+      "bundle": "french",
+      "size": 74531,
+      "sha256": "b7c4f91f92bebe868d61b33bc413e778e10df4f5620439033acccd80a2bc1675",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/thenoose.french",
+      "source": "assets/lang/french/d/thenoose.french",
+      "bundle": "french",
+      "size": 2211,
+      "sha256": "2e4a2dbd41daf5b8f01af487ed7a44f52c4c45a8847c6948c03c15bf0b15ed0d",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/thewarbegins.french",
+      "source": "assets/lang/french/d/thewarbegins.french",
+      "bundle": "french",
+      "size": 1987,
+      "sha256": "de0a4abef2b36266b0000ffe480b6432a065b285186f21339bd8a6e07f2ca673",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/thunderingpower.french",
+      "source": "assets/lang/french/d/thunderingpower.french",
+      "bundle": "french",
+      "size": 5402,
+      "sha256": "f93f43cbc4a083c050ce79e6bdea076851816df8b660cebe1a6b535bc5aae76c",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/totherescue.french",
+      "source": "assets/lang/french/d/totherescue.french",
+      "bundle": "french",
+      "size": 2893,
+      "sha256": "398beaaf591c641f616e649181095c3eb2a7f071726398224d329f4a3234c2aa",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial1.french",
+      "source": "assets/lang/french/d/tutorial1.french",
+      "bundle": "french",
+      "size": 7446,
+      "sha256": "815b76b5ce63615d65f65730b775d50c3218565e3633c608cc5b89176d2aa2d1",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial2.french",
+      "source": "assets/lang/french/d/tutorial2.french",
+      "bundle": "french",
+      "size": 9985,
+      "sha256": "6ca3471396bd85522de95be160e1c1cb017f17f39840ec1acf090ff0eba58428",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial3.french",
+      "source": "assets/lang/french/d/tutorial3.french",
+      "bundle": "french",
+      "size": 9073,
+      "sha256": "4d112b60709bedde57430f98f5bd018c8d1ea38d86ae8fb7ecc89aa0d00f1b17",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial4.french",
+      "source": "assets/lang/french/d/tutorial4.french",
+      "bundle": "french",
+      "size": 9658,
+      "sha256": "9443dafa5368353fe5220285b7c9451b6190a5e69534d09f575c8aea3a7df269",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial5.french",
+      "source": "assets/lang/french/d/tutorial5.french",
+      "bundle": "french",
+      "size": 10135,
+      "sha256": "965e9ec93bd25e15b97982f53f3f64fa8b11db287dd2fae738dde184152dff68",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial6.french",
+      "source": "assets/lang/french/d/tutorial6.french",
+      "bundle": "french",
+      "size": 8356,
+      "sha256": "60e5a863f96dd0e0d15c65f92795af5fbae7fa25fa0cb6d7eecd252589c0d3e1",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/vicious.french",
+      "source": "assets/lang/french/d/vicious.french",
+      "bundle": "french",
+      "size": 2037,
+      "sha256": "35a2562f8da91d6a609b52f18b0354c4b76214ea2db032c774c1078b067a6808",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/xlat.spanish",
+      "source": "assets/lang/spanish/xlat.spanish",
+      "bundle": "spanish",
+      "size": 36772,
+      "sha256": "8820afc8dc90b2ad1c520c67b88f37a7731256a6cf84c39525db8b76847a9f1b",
+      "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
+    },
+    {
+      "path": "d/bc1menu76.spanish",
+      "source": "assets/lang/spanish/d/bc1menu76.spanish",
+      "bundle": "spanish",
+      "size": 1090,
+      "sha256": "3a70b55aa99eeaef20e87dfc722cc465a51db1c1736943f77360574f2003519d",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc2bridging76.spanish",
+      "source": "assets/lang/spanish/d/bc2bridging76.spanish",
+      "bundle": "spanish",
+      "size": 2190,
+      "sha256": "506b6c2fdc638576724c05ba4c6781d431db8abe59c66029fc99e5706b24de85",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc3acid_bar76.spanish",
+      "source": "assets/lang/spanish/d/bc3acid_bar76.spanish",
+      "bundle": "spanish",
+      "size": 2564,
+      "sha256": "9e93794f0355a6573be2587a3c900321da3706628240f4153c3b5944f6526d2f",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc4bow_rush76.spanish",
+      "source": "assets/lang/spanish/d/bc4bow_rush76.spanish",
+      "bundle": "spanish",
+      "size": 2272,
+      "sha256": "bda76f8ae50e50fcda903e375ade57334911fc6ce317696a035224fce845e084",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc5walkers76.spanish",
+      "source": "assets/lang/spanish/d/bc5walkers76.spanish",
+      "bundle": "spanish",
+      "size": 2084,
+      "sha256": "0523b0a6df1ba62ab0c5f088da5d36dcf2db0d1877c2d9d0decec4c6cf18db51",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc6mows76.spanish",
+      "source": "assets/lang/spanish/d/bc6mows76.spanish",
+      "bundle": "spanish",
+      "size": 3134,
+      "sha256": "b22da62957952591f4be9d349b097949c84040380ea3d43c611d6660df09cc72",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc7sun_bars76.spanish",
+      "source": "assets/lang/spanish/d/bc7sun_bars76.spanish",
+      "bundle": "spanish",
+      "size": 2553,
+      "sha256": "fb323608f413fca9cc65d9a25c0e042d64e89a797e36b125f8db013cf4e501b7",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc8fury76.spanish",
+      "source": "assets/lang/spanish/d/bc8fury76.spanish",
+      "bundle": "spanish",
+      "size": 3390,
+      "sha256": "30e7bb04911c7b5903bc5f25606f5af6f0d920435c6455bd8f2405e8ba83c3f7",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/bc9ssun_bars76.spanish",
+      "source": "assets/lang/spanish/d/bc9ssun_bars76.spanish",
+      "bundle": "spanish",
+      "size": 2065,
+      "sha256": "ae0286e846766eaa5abb1255ad32eb7bedc5dcda59c108ce9152f5fa2eb0dd86",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/breakingthrough.spanish",
+      "source": "assets/lang/spanish/d/breakingthrough.spanish",
+      "bundle": "spanish",
+      "size": 2084,
+      "sha256": "43c6d430d98ad57fd7a793600048cdb9150d896edad7d9c102b5a79be26883dd",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/config.spanish",
+      "source": "assets/lang/spanish/d/config.spanish",
+      "bundle": "spanish",
+      "size": 3315,
+      "sha256": "58e6ad506619976e1b9e664138d20d3df72bc8cfd39ee6edac315ab3cd1b0942",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/demostormrages.spanish",
+      "source": "assets/lang/spanish/d/demostormrages.spanish",
+      "bundle": "spanish",
+      "size": 831,
+      "sha256": "ddf9a154c832f01b043ddab3ab0f41c6348d9b95fcb9a3bd80c3e235efe21767",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/dissolvedalliance.spanish",
+      "source": "assets/lang/spanish/d/dissolvedalliance.spanish",
+      "bundle": "spanish",
+      "size": 2150,
+      "sha256": "66541cd7dbeff8691c69059668f0f9570c976f0f3a1d951fe98b0ca4cf14703e",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/enemyterritory.spanish",
+      "source": "assets/lang/spanish/d/enemyterritory.spanish",
+      "bundle": "spanish",
+      "size": 2739,
+      "sha256": "c31145916bf6e725f4ba3d4bf5eaea542b4d555f71bb53e9a9112e97d6de30f6",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/finalconfrontation.spanish",
+      "source": "assets/lang/spanish/d/finalconfrontation.spanish",
+      "bundle": "spanish",
+      "size": 2533,
+      "sha256": "c61fc62075792425d9164710799f8890b0994f2dba2c1917b3fe6029435890d9",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/fragilefortune.spanish",
+      "source": "assets/lang/spanish/d/fragilefortune.spanish",
+      "bundle": "spanish",
+      "size": 2004,
+      "sha256": "982590743f6dec3c0674fc91decf9247b4c4c7fce99851e18620727ea5587fd5",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/guardmyback.spanish",
+      "source": "assets/lang/spanish/d/guardmyback.spanish",
+      "bundle": "spanish",
+      "size": 3812,
+      "sha256": "67508ae31ec5e05aae87c6b317d078ef152e7373c9cbbecce188957dfc3e57ab",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/help.spanish",
+      "source": "assets/lang/spanish/d/help.spanish",
+      "bundle": "spanish",
+      "size": 131686,
+      "sha256": "e642a8474ba1b75c8845adc02aeb9086c1d69c37f33f3ebeebcf1bec85706694",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/masterofwhirligigs.spanish",
+      "source": "assets/lang/spanish/d/masterofwhirligigs.spanish",
+      "bundle": "spanish",
+      "size": 1863,
+      "sha256": "a865c226987408e04d4c43d454f1b49b6adb68dcf9a00cbf906791fc534493ef",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical1.spanish",
+      "source": "assets/lang/spanish/d/offical1.spanish",
+      "bundle": "spanish",
+      "size": 854,
+      "sha256": "18c5770b82e1f9eae3a5270be2ad863097146beb19433e94327af3c35c7bd3a2",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical2.spanish",
+      "source": "assets/lang/spanish/d/offical2.spanish",
+      "bundle": "spanish",
+      "size": 1286,
+      "sha256": "8b8f7f604777196c0de8cafb2e9673e769ddfc1977bdfa0a14ac61468d09a835",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical2sep.spanish",
+      "source": "assets/lang/spanish/d/offical2sep.spanish",
+      "bundle": "spanish",
+      "size": 16,
+      "sha256": "d45d2f1d422415ec99ab2d03a7d8ca811a370689c11e93eb5b998aaacee61beb",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical3.spanish",
+      "source": "assets/lang/spanish/d/offical3.spanish",
+      "bundle": "spanish",
+      "size": 1231,
+      "sha256": "a32ff155342423c95f601895dc56b4f331e3fa6709e9d197ec496ab7434b983f",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical4.spanish",
+      "source": "assets/lang/spanish/d/offical4.spanish",
+      "bundle": "spanish",
+      "size": 658,
+      "sha256": "57ca9902423ac667e1125768af06271df1779f2ee964dbae4b497cc607302830",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical5.spanish",
+      "source": "assets/lang/spanish/d/offical5.spanish",
+      "bundle": "spanish",
+      "size": 688,
+      "sha256": "c35130bd585b140a68e16100b0078dcbeb79fd7c96cb40c51bbd7795001061a7",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical5sep.spanish",
+      "source": "assets/lang/spanish/d/offical5sep.spanish",
+      "bundle": "spanish",
+      "size": 16,
+      "sha256": "d45d2f1d422415ec99ab2d03a7d8ca811a370689c11e93eb5b998aaacee61beb",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/offical6.spanish",
+      "source": "assets/lang/spanish/d/offical6.spanish",
+      "bundle": "spanish",
+      "size": 263,
+      "sha256": "f9d536c18e3f7e71e7268177b8a82fe1157c6a69f89613f93757f0e715e5e8c9",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/rainvsrain.spanish",
+      "source": "assets/lang/spanish/d/rainvsrain.spanish",
+      "bundle": "spanish",
+      "size": 1705,
+      "sha256": "cda8dd39a52648313e8db34156e3df4260eb39aba78d274e12875c5fda8e6848",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/runforit.spanish",
+      "source": "assets/lang/spanish/d/runforit.spanish",
+      "bundle": "spanish",
+      "size": 2163,
+      "sha256": "b340f171c04ca7ce5ac12c9e603419ebec04b61efa696012df773cc8b33a354d",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/savetheisland.spanish",
+      "source": "assets/lang/spanish/d/savetheisland.spanish",
+      "bundle": "spanish",
+      "size": 1824,
+      "sha256": "d8c65be7028af90e2febc8d7a3779b368d767f89d55e6ac3bb5bb6fe96a2139b",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/surrounded.spanish",
+      "source": "assets/lang/spanish/d/surrounded.spanish",
+      "bundle": "spanish",
+      "size": 2440,
+      "sha256": "3dda2a71123c4eed47302f4e4566e4e4d6f4fc627714045eb04d04b9b2b734e2",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tell.spanish",
+      "source": "assets/lang/spanish/d/tell.spanish",
+      "bundle": "spanish",
+      "size": 72085,
+      "sha256": "ed4c245a03d10cee0dbcf42f86f22d6be0c1057a5bf7279abed1fa6ce3e5bda8",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/thenoose.spanish",
+      "source": "assets/lang/spanish/d/thenoose.spanish",
+      "bundle": "spanish",
+      "size": 2056,
+      "sha256": "fcb521f8602befaf788c5ae346b1ab88245db76ba65f64b4c2ca1d1e2d2d29f7",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/thewarbegins.spanish",
+      "source": "assets/lang/spanish/d/thewarbegins.spanish",
+      "bundle": "spanish",
+      "size": 1881,
+      "sha256": "6cba22841357e218fd8a84961ba542cfaa615fb400cb7ae819261e18398072a7",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/thunderingpower.spanish",
+      "source": "assets/lang/spanish/d/thunderingpower.spanish",
+      "bundle": "spanish",
+      "size": 5024,
+      "sha256": "65f13615c43a45fee2c55278c520f9bdcaf0cc05fff65209bbbda880d97aefb2",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/totherescue.spanish",
+      "source": "assets/lang/spanish/d/totherescue.spanish",
+      "bundle": "spanish",
+      "size": 2767,
+      "sha256": "82b126511d4ad6ac620e20c01ffe32b59d609f40964b71dc06e0ec701952f41f",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial1.spanish",
+      "source": "assets/lang/spanish/d/tutorial1.spanish",
+      "bundle": "spanish",
+      "size": 6961,
+      "sha256": "e140e9b818c2aed42a778185c42ddb4a7692d6d952dbb1bb91f2ad242528902f",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial2.spanish",
+      "source": "assets/lang/spanish/d/tutorial2.spanish",
+      "bundle": "spanish",
+      "size": 9348,
+      "sha256": "88d46981049d0a4f3abf832d8cef00f7ad16d4a75f1ce785ebf30c1ce72b1d0f",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial3.spanish",
+      "source": "assets/lang/spanish/d/tutorial3.spanish",
+      "bundle": "spanish",
+      "size": 8364,
+      "sha256": "2c1631a8f9794e6381a92a0440174d1ad858ac50ca4e99619777b5be19a9b440",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial4.spanish",
+      "source": "assets/lang/spanish/d/tutorial4.spanish",
+      "bundle": "spanish",
+      "size": 9061,
+      "sha256": "d64a3ad42d41705fffb90624545567601112384b40f27057de09319ed5a9dd64",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial5.spanish",
+      "source": "assets/lang/spanish/d/tutorial5.spanish",
+      "bundle": "spanish",
+      "size": 9478,
+      "sha256": "b78e61c7b99ad6a3bae50f96a54cf747a1a26d33b87031315d7081a87a3afd2e",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/tutorial6.spanish",
+      "source": "assets/lang/spanish/d/tutorial6.spanish",
+      "bundle": "spanish",
+      "size": 7649,
+      "sha256": "09b70c79378c4e3d2306a1a8693f84ca8498adf54b7295628e1f18a419790c9e",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
+    },
+    {
+      "path": "d/vicious.spanish",
+      "source": "assets/lang/spanish/d/vicious.spanish",
+      "bundle": "spanish",
+      "size": 1985,
+      "sha256": "5b8a140779ff62ac300b1021bd7a9521874a52ee961c439b3b92296fab27163f",
+      "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
     }
   ]
 }

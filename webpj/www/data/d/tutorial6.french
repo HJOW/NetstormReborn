@@ -1,0 +1,138 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "RawPower"
+denyAscend = 1
+tutorialNumber = 6
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;windFactory;windBalloon;windWalker;windBattery;windArcher"
+
+myStartMoney = 7500
+myTech = "windBattery;windBalloon"
+
+aiOff = 1
+
+title = "Puissance brute !"
+
+[A.]
+<h2>Unités thématiques</h2>
+<i>"Quels péchés avons-nous commis pour mériter un tel pouvoir ?" --Capitaine Villus Spakesmere, faisant référence à une victoire sanglante</i>
+<p>
+Cette fois, vous affronterez une nouvelle classe de pièces défensives. Mais vous disposerez également d’armes plus avancées.
+<p>
+Le monde de Nimbus est gouverné par trois Furies : le Vent, la Pluie et le Tonnerre. Jusqu'à présent, toutes vos pièces n'ont été alignées sur aucune d'entre elles et sont donc appelées « Soleil ». Les unités Sun sont flexibles et faciles à utiliser, mais pas aussi spécialisées ou puissantes que les unités alignées.
+
+$Button=PLUS,Tell,A1.
+
+[A1.]
+<h2>Navires aériens</h2>
+Dans ce tutoriel, vous utiliserez des pièces alignées avec le Wind Fury. Vous utiliserez d’abord le « Air Ship ». Cette unité est un transport aérien lourdement blindé, capable de délivrer des cristaux de tempête, d'acquérir des sorts et de capturer des prêtres ennemis tout en résistant à des tirs hostiles considérables.
+<p>
+Vous n'avez pas de Golems pour cette mission. Utilisez plutôt le vaisseau aérien pour récolter la puissance de tempête. Parce qu'il vole, vous n'avez plus besoin de construire des ponts vers les geysers maintenant !
+<p>
+<!"windBalloon.*"><br>
+            "Navire aérien"     
+$Button=RETOUR,Tell,A.
+$Button=PLUS,Tell,A2.
+
+[A2.]
+<h2>Énergie alignée, partie 1</h2>
+En plus de leurs coûts élevés en puissance de tempête, les unités avancées comme l'Air Ship ont des besoins en énergie plus formidables.
+<p>
+Comme indiqué précédemment, l'énergie est alignée sur le vent, la pluie ou le tonnerre. L'Air Ship, par exemple, nécessite deux énergies éoliennes et une de n'importe quelle sorte (c'est-à-dire « Soleil »). Lorsque vous construisez l'Air Ship, le curseur affichera deux icônes de vent <!"mana.8"><!"mana.8"> et un soleil <!"mana.11">. Au fur et à mesure que vous déplacez le curseur, les icônes s'allumeront lorsque vous aurez satisfait aux exigences sur un chantier de construction donné. Chaque générateur et temple ne peuvent fournir qu'une seule unité d'énergie à la fois. Ainsi, puisque le Vaisseau Aérien nécessite deux Vents et un Soleil, vous devez disposer d'au moins trois réserves d'Énergie ; par exemple, deux générateurs éoliens et un temple de la pluie satisferaient les besoins énergétiques d'un vaisseau aérien.
+<p>
+Voici les icônes d'énergie :<br>
+Éteint :      <!"mana.0">            <!"mana.1">                 <!"mana.2">                  <!"mana.3"><br>
+Allumé :          <!"mana.8">            <!"mana.9">                 <!"mana.10">                  <!"mana.11"><br>
+            "Vent" "Pluie" "Tonnerre" "Soleil"  <br>
+
+$Button=RETOUR,Tell,A1.
+$Button=PLUS,Tell,A3.
+
+[A3.]
+<h2>Énergie alignée, partie 2</h2>
+N'oubliez pas que votre Temple du Vent génère une unité d'énergie éolienne autour de lui. Ainsi, pour construire un Air Ship, vous devrez construire deux générateurs éoliens afin de satisfaire aux exigences de construction de l'Air Ship.
+<p>
+Encore une chose : un atelier Sun ne peut pas construire d'unités alignées. Afin de construire un Air Ship, vous devrez construire un atelier éolien.
+<p>
+Construisez maintenant un atelier de vent avec votre prêtre. Permettre la production du « Générateur éolien » et du « Navire aérien ».  <I>Le didacticiel continuera lorsque vous aurez construit un Air Ship.</I>
+
+$Button=RETOUR,Tell,A2.
+$Button=OK,DoNothing,0
+
+
+[B.]
+<h2>Transports aériens</h2>
+<i>"Bien sûr, ils sont plus rapides. Bien sûr, ils sont plus faciles. Mais pour mon argent, il n'y a toujours rien de comparable au bon vieux Bridge." --Jameson Hoofa, fondateur du syndicat des constructeurs de ponts
+</i>
+<p>
+L'interface pour commander les transports aériens est similaire à celle pour déplacer les Golems et les prêtres (qui sont des transports terrestres). Pour envoyer votre Air Ship chercher des cristaux de tempête, <c>clic gauche</c> dessus et puis <c>clic gauche</c> à nouveau sur la destination Geyser.
+<p>
+<I>Le didacticiel continuera lorsque vous aurez utilisé votre vaisseau aérien pour ramener un cristal de tempête dans votre temple.</I>
+<p>
+Indice : faites attention à ces armes au sud !
+
+[C.]
+<h2>Arbalètes, partie 1</h2>
+Pour ce didacticiel, nous vous avons donné des connaissances sur l'unité alignée sur le vent "Arbalète". L'arbalète a une portée beaucoup plus longue et un coup de pied plus puissant qu'un lanceur de disques solaires.<p>
+Cependant, il ne peut pas tirer dans toutes les directions. Au lieu de cela, il présente un arc limité par rapport à la direction dans laquelle il est construit. 
+<p>
+Mettez l’arbalète en production maintenant. Vous devrez d'abord mettre à niveau votre atelier de vent.
+<p>
+<I>Le didacticiel continuera lorsque vous aurez activé la production de l'arbalète.</I>
+<p>
+    <!"windArcher.*"><br>
+"Arbalète"
+$Button=OK,DoNothing,0
+
+[D.] 
+<h2>Arbalètes, partie 2</h2>
+<i>"Quand ils nous paieront plus, peut-être que nous les ferons pivoter complètement." --Archer à l'arbalète anonyme
+</i>
+<p>
+Lorsque vous construisez une arbalète, vous pouvez <c>clic droit</c> pour changer le quadrant dans lequel il peut tirer. L'affichage de la portée vous montrera ce qui peut être touché.
+<p>
+Posez maintenant une arbalète sur votre île pour vous défendre contre toute attaque des Whirligigs. Entraînez-vous à le faire pivoter avant de le laisser tomber. L'arbalète nécessite une énergie éolienne et une énergie solaire. Cela coûte aussi {global.crossbowCost} Storm Power, vous devrez donc vous assurer que votre Air Ship continue de récupérer des cristaux de tempête pendant que vous combattez.
+<p>
+<I>Le didacticiel continuera lorsque vous aurez construit une arbalète.</I>
+$Button=OK,DoNothing,0
+
+[E.]
+<h2>Barricades</h2>
+<i>"Entre Nimbus et l'Au-delà se dresse une barrière infinie et brûlante." -Livre de Nimbus.
+</i>
+<p>
+Votre adversaire dans cette mission a érigé une barricade solaire sur son île. Quatre postes génèrent un champ de protection qui bloque tous les tirs d'armes à feu entre leurs extrémités. Vous ne pouvez pas réussir tant que vous n'avez pas détruit les barricades.
+<p>
+Étonnamment, l'arbalète suffit à elle seule pour vaincre l'île ennemie. Assurez-vous de rester en dehors de la ligne de tir directe des Thunder Cannons puisque vous n'avez pas de bloqueur à utiliser comme bouclier !
+<p>
+<I>Le didacticiel se terminera lorsque vous aurez détruit tous les canons tonnerres, les bases tourbillonnantes et les lanceurs de disques solaires ennemis.</I>
+Ne vous inquiétez pas de capturer le prêtre pour cette bataille. Bonne chance!
+<p>
+          <!"sunFence.*"><br>
+    "Barricade solaire"
+$Button=OK,Tell,C1.
+
+
+[F.]
+<h2>Mission accomplie</h2>
+<i>
+"Un homme sans instruction est inoffensif. Un homme bien instruit est imbattable. Un homme à moitié instruit est simplement dangereux." --Anonyme
+</i>
+<p>
+Bon travail ! Ceci termine le didacticiel. Considérez-vous à moitié instruit. Pour compléter vos études, vous devrez confronter vos nouvelles compétences à NetStormIl existe de nombreuses missions solo.
+<p>
+Le monde de Nimbus contient plus de vingt unités uniques que vous pouvez utiliser au combat, chacune ayant ses propres avantages stratégiques. Vous en apprendrez davantage sur chacun d'eux au fur et à mesure de votre progression dans les missions de campagne. N'oubliez pas de <c>clic droit</c> et sélectionnez <c>À propos</c> pour afficher des informations sur chaque nouvelle unité au fur et à mesure que vous la rencontrez.
+<p>
+Vous pouvez continuer les campagnes ou jouer en ligne dès maintenant.
+<p>
+Amusez-vous bien !
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les tutoriels,LeaveBattle,1
+
+
+[END]
+																		 
+																		 

@@ -1,0 +1,58 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=2
+moregeysers=0
+
+mystartmoney=3000
+mytech="windBattery;outpost"
+myallylist=""
+
+title="Überbrückung"
+
+ai2name="Stray"
+ai2tech=""
+ai2startmoney=0
+ai2geyserattachments=0
+ai2collectors=0
+ai2timebetweenmoves= 9
+ai2allylist=""
+ai2color=Red
+ai2bridgedrawrate= 1
+
+[Options]
+
+[A.]
+<h2>Überbrückung</h2>
+<i>~y„Wenn du nichts mehr hast – BRIDGE!“<br>
+-Nimbian kaputt</i>
+<p>~wSie haben einen weiteren Priester in Ihrer Gewalt, doch gerade als Sie über einen gemütlichen Spaziergang zu seiner Insel nachdenken, um ihn abzuholen, bemerken Sie, dass er die Insel so eingestellt hat, dass sie sich entfernt. Es wird 2 Minuten dauern, bis sich die Insel bewegt. Sie müssen ihn schnell fangen!
+<p>~B~E~rZiel:~.~w  Verbinden Sie sich mit der Insel oben und lassen Sie den Segelläufer innerhalb von 2 Minuten den feindlichen Priester abholen.
+<p>~o~B~EHinweise: ~.~B~wSie müssen nicht warten, bis eine Werkstatt/ein Außenposten mit dem Bau aufgehört hat, bis Ihr Priester weggeht. Sie können in diesem Spiel einen Außenposten bauen. Wenn Sie möchten, klicken Sie mit der rechten Maustaste auf Ihren Priester und wählen Sie „Außenposten bauen“. Die Hotkeys für Brücken sind ~iq, w, s, a, z ~wund ~ix ~w bei Nutzung aller sechs Bridge-Slots. Viel Glück!
+<p><!"sunFactory.*">          <!"outpost.*">
+<p>   „Sonnenwerkstatt“ „Außenposten“
+
+$Button=Technologie verfügbar,ShowTechnology,55
+$Button=Lasst uns das machen!,DoNothing,0
+</?>
+
+[succeeded][ai2priestcaptured]
+<h2>Herzlichen Glückwunsch!</h2>
+<p>Du bist ein schneller Mensch! Diese Fähigkeit kann nicht nur eingesetzt werden, um schnell von A nach B zu gelangen, sondern auch um ~iblockieren ~wDer Feind schlägt Brücken ab, sodass er nicht weiterkommen kann!
+<$Config,Done{mission.fileName}=1>
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+$Button=Als nächstes,MissionBegin,bc3acid_bar76
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[@120]
+<h2>Hm...</h2>
+<p>Sieht aus, als wärst du zu langsam gewesen, du siehst zu, wie die feindliche Insel anfängt, wegzudriften ...
+
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>$Button=Neustart,Tell,TryAgain
+<p>$Button=Missionen verlassen,MissionAbort,0
+
+[END]

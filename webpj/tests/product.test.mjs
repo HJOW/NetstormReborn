@@ -65,8 +65,8 @@ test('제품 상수: 11.01 표기와 Patch1101 대상', () => {
     // AGENTS.md 가 정한 영어 행 이름·창 제목(대소문자 그대로)이다.
     assert.equal(PRODUCT_CREDITS_LABELS.english, 'Netstorm 11.01 Patch Credits');
     assert.equal(PRODUCT_CREDITS_TITLES.english, 'NetStorm 11.01 Patch Credits');
-    assert.equal(productCreditsLabel('german'), PRODUCT_CREDITS_LABELS.english, '없는 언어는 영어');
-    assert.equal(productCreditsText('german'), productCreditsText('english'));
+    assert.equal(productCreditsLabel('portuguese'), PRODUCT_CREDITS_LABELS.english, '없는 언어는 영어');
+    assert.equal(productCreditsText('portuguese'), productCreditsText('english'));
     assert.ok(productCreditsText('english').startsWith('[Credits]'));
 });
 
@@ -94,7 +94,7 @@ test('버전 창: 단추 앞에 11.01 개발자·저작권 줄을 한 번만 넣
     assert.ok(korean.includes('NetStorm 11.01 패치: HJOW.<br>\nCopyright 2026 HJOW<br>\n$Button='));
     assert.equal(productTellBody('About', '<p>본문<br>\n', 'english'), '<p>본문<br>\nNetStorm 11.01 Patch by HJOW.<br>\nCopyright 2026 HJOW<br>\n', '단추가 없으면 끝에 붙는다');
     assert.equal(productTellBody('Aboutx', body, 'english'), body, '다른 섹션은 그대로');
-    assert.equal(productTellBody('About', body, 'german'), english, '없는 언어는 영어');
+    assert.equal(productTellBody('About', body, 'portuguese'), english, '없는 언어는 영어');
 });
 
 // 설정 층: 제품 버전 줄과 Patch1101 객체가 있고, 원문 Tell 조회(tellSection)는 바뀌지 않는다. 원본 대조용은 10.78·객체 없음이다.

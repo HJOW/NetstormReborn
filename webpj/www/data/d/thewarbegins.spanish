@@ -1,0 +1,59 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+missionNumber = 1
+
+myStartMoney = 3000
+myTech = "sunWalker;rainBattery;sunAviary;sunCannon"
+
+aiName = "The Jailer"
+aiTech = "sunWalker;windBattery;sunArcher"
+aiStartMoney = 0
+aiGeyserAttachments = 1
+aiCollectors = 1
+aiTimeBetweenMoves = 6
+aiAbility="!ENCIRCLE_ENEMY_ISLAND;!USE_PRIEST_TO_COLLECT"
+
+title="¡La guerra comienza!"
+
+[A.]
+<h2>¡La guerra comienza!</h2>
+<p>
+<i>"La oscuridad y la tiranía son los candados de nuestros grilletes. ¿Quién tendrá el coraje de ser la llave?" --Lamento de la Luz</i>
+<p>
+Después de haber conquistado y esclavizado al pueblo de Nimbus, los Señores de la Oscuridad son ahora los gobernantes indiscutibles de los cielos.
+<p>
+Han puesto guardia en tu isla y encadenado a tu sacerdote, ¡pero un atrevido ataque ha liberado a tu santo! ¡Ahora es tu oportunidad de liberarte y asestar un golpe a todos los Nimbus!
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡Tu isla ahora es gratis!
+<p>
+El siguiente paso es reunir más islas amantes de la libertad bajo tu bandera.
+<p>
+¡Sólo con muchos líderes detrás de ti podrás derrocar y destruir los poderes de la Oscuridad!
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,MasterOfWhirligigs
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+¡Tu ataque sorpresa ha fallado!
+<p>
+Los poderes de las Tinieblas no serán tan descuidados por segunda vez. Ordenan que una de cada tres mujeres sea expulsada de la isla y que todos los varones menores de treinta y cinco años sean llevados como esclavos.
+<p>
+Tu única oportunidad de libertad te ha pasado como una brisa intocable.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

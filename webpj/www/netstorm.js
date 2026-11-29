@@ -25,6 +25,8 @@ import {
 } from './assets/menu-assets.js';
 import { KOREAN_BUNDLE, buildKoreanSupport } from './assets/korean-assets.js';
 import { buildJapaneseSupport } from './assets/japanese-assets.js';
+import { buildEuropeanSupport, EUROPEAN_LANGUAGES } from './assets/european-assets.js';
+import { EUROPEAN_UI } from './assets/european-ui.js';
 import { JAPANESE_BUNDLE, JAPANESE_FONT_FAMILY } from './assets/japanese-asset-config.js';
 import { createJapaneseGlyphRasterizer } from './platform/japanese-font.js';
 import { KOREAN_FONT_FAMILY } from './assets/korean-font-config.js';
@@ -308,6 +310,8 @@ export function normalizeStartMinWaitMs(value, fallback = START_MIN_WAIT_MS) {
 // 웹 전용 화면(로딩·오류·클릭하여 시작)의 언어별 문구이다. 원본 메인 메뉴의 버튼 라벨은 원본 글꼴로 그리므로 여기에 없다.
 // 모르는 언어는 영어로 대체한다. (2026-10-23 WB01, 2026-10-23 WB03-M1: 임시 메뉴 문구 제거)
 const TEXTS = Object.freeze({
+    // 공통 ui.json의 웹 시작/오류 문구이며 기존 언어의 키는 보존한다.
+    ...Object.fromEntries(Object.entries(EUROPEAN_UI).map(([language, ui]) => [language, ui.boot])),
     english: Object.freeze({
         title: 'NetStorm',
         loading: 'Loading...',
@@ -492,7 +496,7 @@ export function clientToLogical(clientX, clientY, rect, logicalWidth, logicalHei
     };
 }
 
-// 문자열 언어 이름을 영어/한국어/일본어 키로 바꾼다. 나머지는영어로 대체한다.
+// 문자열 언어 이름/브라우저 코드를 지원하는 여섯 언어 키로 바꾸고 미지원 값은 영어로 대체한다.
 // ko/ko-KR/korean과 ja/ja-JP/japanese를 각각한국어/일본어로 본다. (2026-10-23 WB01)
 // 브라우저가 알려 주는 선호 언어를 읽는다: `navigator.languages` 의 첫 항목을 우선하고(없으면 `language`, 옛 `userLanguage`) 비어 있으면 undefined 이다.
 // 처음 방문처럼 저장된 선택이 없을 때 선호 언어를 정규화해 영어/한국어/일본어를 선택한다. (2026-11-24 WB04-E1300)
@@ -503,6 +507,9 @@ export function detectBrowserLanguage(navigatorLike = globalThis.navigator) {
 
 export function normalizeLanguage(value) {
     const text = String(value ?? '').toLowerCase();
+    if (text === 'german' || /^de(?:-|$)/u.test(text)) return 'german';
+    if (text === 'french' || /^fr(?:-|$)/u.test(text)) return 'french';
+    if (text === 'spanish' || /^es(?:-|$)/u.test(text)) return 'spanish';
     if (text === 'japanese' || /^ja(?:-|$)/u.test(text)) return 'japanese';
     return text === 'korean' || text.startsWith('ko') ? 'korean' : 'english';
 }
@@ -576,7 +583,7 @@ function readQueryParams() {
 
 // 게임 앱 클래스이다. 호스트 페이지는 `new Netstorm(옵션).init(루트요소)` 로 시작하고 `destroy()` 로 정리한다.
 // 옵션:
-//  - language: 'english' | 'korean' | 'japanese'. 기본은 ?lang, 없으면 브라우저 언어.
+//  - language: english/korean/japanese/german/french/spanish. 기본은 ?lang, 없으면 저장 선택/브라우저 언어.
 //  - aspect: 'auto' | '4:3' | '16:10' | '16:9'. 기본은 ?aspect, 없으면 auto.
 //  - debug: true 면 화면 구성·입력 정보를 겹쳐 그린다. 기본은 ?debug 유무.
 //  - fillWindow: true(기본)면 루트 요소를 브라우저 창 전체로 채운다. false 면 호스트가 정한 루트 크기를 따른다.
@@ -2610,7 +2617,7 @@ export class Netstorm {
                 await loader.loadManifest();
                 if (generation !== this._loadGeneration) return;
                 // 선택 언어의 추가 묶음을 메뉴 뒤에 받으므로 진행률의 전체 크기에 미리 더해 둔다. (2026-10-31 WB03-N)
-                const languageBundle = this.options.language === 'japanese' ? JAPANESE_BUNDLE : this.options.language === 'korean' ? KOREAN_BUNDLE : null;
+                const languageBundle = EUROPEAN_LANGUAGES.includes(this.options.language) ? this.options.language : this.options.language === 'japanese' ? JAPANESE_BUNDLE : this.options.language === 'korean' ? KOREAN_BUNDLE : null;
                 const languageTotal = languageBundle ? this._bundleBytes(loader, languageBundle) : 0;
                 let menuTotal = 0;
                 const files = await loader.loadBundle(MENU_BUNDLE, (loaded, total) => {
@@ -2618,7 +2625,7 @@ export class Netstorm {
                     if (generation === this._loadGeneration) this._loadProgress = { loaded, total: total + languageTotal };
                 });
                 if (generation !== this._loadGeneration) return;
-                const languageSupport = this.options.language === 'japanese' ? await this._loadJapanese(loader, menuTotal, languageTotal, generation) : this.options.language === 'korean' ? await this._loadKorean(loader, menuTotal, languageTotal, generation) : null;
+                const languageSupport = EUROPEAN_LANGUAGES.includes(this.options.language) ? await this._loadEuropean(loader, menuTotal, languageTotal, generation) : this.options.language === 'japanese' ? await this._loadJapanese(loader, menuTotal, languageTotal, generation) : this.options.language === 'korean' ? await this._loadKorean(loader, menuTotal, languageTotal, generation) : null;
                 if (generation !== this._loadGeneration) return;
                 this._resources = buildMenuResources(files, languageSupport);
                 // 설정 층에는 웹 사용자 설정(언어·음량)과 저장된 캠페인 진행 값을 원본 options.cfg 자리에 넣는다. 해상도·전체화면 값은 넣지 않는다.
@@ -2626,7 +2633,7 @@ export class Netstorm {
                 // 선택 언어 자료를 느슨한 파일로 합친다. 일본어 준비 실패는 제품 추가 문구도 영어로 대체한다. (2026-10-31 WB03-O)
                 this._gameData = GameData.build({
                     files: languageSupport?.languageFiles?.size ? new Map([...files, ...languageSupport.languageFiles]) : files,
-                    language: this.options.language === 'japanese' && !languageSupport ? 'english' : this.options.language,
+                    language: (this.options.language === 'japanese' || EUROPEAN_LANGUAGES.includes(this.options.language)) && !languageSupport ? 'english' : this.options.language,
                     options: { ...this._settings.snapshot(), ...this._progress.snapshot() },
                     onChange: (key, value) => this._onConfigWrite(key, value),
                     skirmish: this.options.skirmish,
@@ -2691,6 +2698,19 @@ export class Netstorm {
     // 매니페스트에서 묶음에 속한 파일의 전체 크기(바이트)를 구한다. 묶음이 없으면 0 이다. (2026-10-31 WB03-N)
     _bundleBytes(loader, bundle) {
         return loader.entries(bundle).reduce((sum, entry) => sum + entry.size, 0);
+    }
+
+    // 선택한 유럽어 묶음을 현재 세대에 연결한다. 누락/손상 때 저장된 선택을 보존하며 영어로 계속한다.
+    async _loadEuropean(loader, menuTotal, languageTotal, generation = this._loadGeneration) {
+        try {
+            const files = await loader.loadBundle(this.options.language, (loaded) => {
+                if (generation === this._loadGeneration) this._loadProgress = { loaded: menuTotal + loaded, total: menuTotal + languageTotal };
+            });
+            return generation === this._loadGeneration ? buildEuropeanSupport(files, this.options.language) : null;
+        } catch (error) {
+            if (generation === this._loadGeneration) reportGameError('european-assets', error, { language: this.options.language, generation });
+            return null;
+        }
     }
 
     // 일본어 자료/실제CDN 글꼴을 현재 세대에 연결한다. 실패하면 원래 영어 자원으로 계속한다.

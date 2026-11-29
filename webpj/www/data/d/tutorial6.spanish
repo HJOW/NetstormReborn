@@ -1,0 +1,138 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "RawPower"
+denyAscend = 1
+tutorialNumber = 6
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;windFactory;windBalloon;windWalker;windBattery;windArcher"
+
+myStartMoney = 7500
+myTech = "windBattery;windBalloon"
+
+aiOff = 1
+
+title = "¡Poder bruto!"
+
+[A.]
+<h2>Unidades temáticas</h2>
+<i>"¿Qué pecados hemos cometido para merecer tal poder?" --Capitán Villus Spakesmere, refiriéndose a una victoria sangrienta</i>
+<p>
+Esta vez te enfrentarás a una nueva clase de pieza defensiva. Pero también tendrás armamento más avanzado a tu disposición.
+<p>
+El mundo de Nimbus está gobernado por tres Furias: el viento, la lluvia y el trueno. Hasta ahora, todas tus piezas no han sido alineadas con ninguno de estos y por eso se las conoce como "Sol". Las unidades solares son flexibles y fáciles de usar, pero no tan especializadas ni potentes como las unidades alineadas.
+
+$Button=MÁS,Tell,A1.
+
+[A1.]
+<h2>Barcos aéreos</h2>
+En este tutorial usarás piezas alineadas con Wind Fury. Primero usarás el "Air Ship". Esta unidad es un transporte aéreo fuertemente blindado, capaz de lanzar cristales de tormenta, adquirir hechizos y capturar sacerdotes enemigos mientras resiste un fuego hostil considerable.
+<p>
+No tienes Golems para esta misión. En su lugar, utiliza el Air Ship para recolectar Storm Power. Como vuela, ¡ya no es necesario construir puentes hacia los géiseres!
+<p>
+<!"windBalloon.*"><br>
+            "Barco aéreo"     
+$Button=VOLVER,Tell,A.
+$Button=MÁS,Tell,A2.
+
+[A2.]
+<h2>Energía alineada, parte 1</h2>
+Además de sus altos costos de Storm Power, las unidades avanzadas como el Air Ship tienen requisitos de energía más formidables.
+<p>
+Como se mencionó anteriormente, la Energía está alineada con el Viento, la Lluvia o el Trueno. El Air Ship, por ejemplo, requiere dos Energías Eólicas y una de cualquier tipo (es decir, "Sol"). Cuando estés construyendo el Air Ship, el cursor mostrará dos iconos de viento. <!"mana.8"><!"mana.8"> y un sol <!"mana.11">. A medida que mueva el cursor, los íconos se iluminarán cuando haya cumplido con los requisitos en un sitio de construcción determinado. Cada Generador y Templo sólo puede suministrar una unidad de Energía a la vez. Por lo tanto, dado que el Air Ship requiere dos Vientos y un Sol, debes tener al menos tres suministros de Energía; por ejemplo, dos generadores eólicos y un templo de lluvia satisfarían los requisitos de energía de una nave aérea.
+<p>
+Estos son los iconos de Energía:<br>
+Apagado:      <!"mana.0">            <!"mana.1">                 <!"mana.2">                  <!"mana.3"><br>
+Iluminado:          <!"mana.8">            <!"mana.9">                 <!"mana.10">                  <!"mana.11"><br>
+            "Viento" "Lluvia" "Trueno" "Sol"  <br>
+
+$Button=VOLVER,Tell,A1.
+$Button=MÁS,Tell,A3.
+
+[A3.]
+<h2>Energía alineada, parte 2</h2>
+Recuerda que tu Templo del Viento genera una unidad de Energía Eólica a su alrededor. Por lo tanto, para construir un Air Ship, necesitarás construir dos generadores eólicos para satisfacer los requisitos de construcción del Air Ship.
+<p>
+Una cosa más: un Taller Solar no puede construir unidades alineadas. Para construir un barco aéreo, necesitarás construir un taller de viento.
+<p>
+Construye un taller de viento ahora con tu sacerdote. Habilitar la producción del "Generador Eólico" y del "Barco Aéreo".  <I>El tutorial continuará cuando hayas construido un Air Ship.</I>
+
+$Button=VOLVER,Tell,A2.
+$Button=OK,DoNothing,0
+
+
+[B.]
+<h2>Transportes Aéreos</h2>
+<i>"Claro que son más rápidos. Claro que son más fáciles. Pero por mi dinero, todavía no hay nada que se compare con el viejo Bridge". --Jameson Hoofa, fundador del Sindicato de Constructores de Puentes
+</i>
+<p>
+La interfaz para comandar Transportes Aéreos es similar a la que se utiliza para mover Golems y Sacerdotes (que son Transportes Terrestres). Para enviar su nave aérea a buscar cristales de tormenta, <c>clic izquierdo</c> en ello y luego <c>clic izquierdo</c> nuevamente en el destino Geyser.
+<p>
+<I>El tutorial continuará cuando hayas usado tu nave aérea para traer un cristal de tormenta de regreso a tu templo.</I>
+<p>
+Pista: ¡Cuidado con esas armas del sur!
+
+[C.]
+<h2>Ballestas, Parte 1</h2>
+Para este tutorial, le hemos brindado conocimientos sobre la unidad alineada con el viento "Ballesta". La ballesta tiene un alcance mucho mayor y una patada más poderosa que un lanzador de disco solar.<p>
+Sin embargo, no puede disparar en todas direcciones. En cambio, tiene un arco limitado desde la dirección en la que se construye. 
+<p>
+Pon la ballesta en producción ahora. Primero tendrás que actualizar tu Taller de Viento.
+<p>
+<I>El tutorial continuará cuando haya habilitado la producción de la Ballesta.</I>
+<p>
+    <!"windArcher.*"><br>
+"Ballesta"
+$Button=OK,DoNothing,0
+
+[D.] 
+<h2>Ballestas, Parte 2</h2>
+<i>"Cuando nos paguen más, tal vez les hagamos girar completamente". --Arquero con ballesta anónimo
+</i>
+<p>
+Cuando construyes una ballesta, puedes <c>haga clic derecho</c> para cambiar en qué cuadrante puede disparar. La pantalla de alcance le mostrará qué se puede alcanzar.
+<p>
+Coloca una ballesta ahora en tu isla para defenderte de cualquier ataque de los Whirligigs. Practica girarlo antes de dejarlo caer. La Ballesta requiere una Energía Eólica y una Energía Solar. tambien cuesta {global.crossbowCost} Storm Power, por lo que deberás asegurarte de que tu Air Ship siga recuperando Storm Crystals mientras luchas.
+<p>
+<I>El tutorial continuará cuando hayas construido una ballesta.</I>
+$Button=OK,DoNothing,0
+
+[E.]
+<h2>barricadas</h2>
+<i>"Entre Nimbus y el Más Allá se alza una barrera infinita y ardiente". -Libro de Nimbus.
+</i>
+<p>
+Tu oponente en esta misión ha erigido una Barricada Solar en su isla. Cuatro puestos están generando un campo de protección que bloquea todos los disparos entre sus puntos finales. No podrás tener éxito hasta que destruyas las barricadas.
+<p>
+Sorprendentemente, la ballesta por sí sola es suficiente para derrotar la isla enemiga. ¡Asegúrate de mantenerte fuera de la línea de fuego directa de los Thunder Cannons ya que no tienes un bloqueador para usar como escudo!
+<p>
+<I>El tutorial se completará cuando hayas destruido todos los Thunder Cannons, Whirlibases y Sun Disc Throwers enemigos.</I>
+No te preocupes por capturar al Sacerdote para esta batalla. ¡Buena suerte!
+<p>
+          <!"sunFence.*"><br>
+    "Barricada del Sol"
+$Button=OK,Tell,C1.
+
+
+[F.]
+<h2>Misión cumplida</h2>
+<i>
+"Un hombre sin educación es inofensivo. Un hombre bien educado es imbatible. Un hombre con poca educación es simplemente peligroso". --Anónimo
+</i>
+<p>
+¡Buen trabajo! Esto completa el tutorial. Considérate medio educado. Para completar tu educación, tendrás que comparar tus nuevas habilidades con NetStormHay muchas misiones para un jugador.
+<p>
+El mundo de Nimbus contiene más de veinte unidades únicas que puedes usar en la batalla, cada una con sus propias ventajas estratégicas. Aprenderás sobre cada uno de ellos a medida que continúes con las misiones de la Campaña. Recuerda <c>haga clic derecho</c> y seleccione <c>Acerca de</c> para ver información sobre cada nueva unidad a medida que la encuentras.
+<p>
+Puedes continuar con las Campañas o jugar online ahora.
+<p>
+¡Diviértete!
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar tutoriales,LeaveBattle,1
+
+
+[END]
+																		 
+																		 

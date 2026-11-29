@@ -1,0 +1,160 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "BridgeTheGap"
+denySalvage = 1
+denyAscend = 1
+tutorialNumber = 1
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex"
+
+myStartMoney = 0
+myTech = ""
+
+aiOff = 1
+aiNoTemple = 1
+
+title = "¡Cierre la brecha!"
+
+[Options]
+
+[A.]
+<h2>NetStorm!</h2>
+<i>"Quien desee la paz debe prepararse para la guerra." -Anónimo</i>
+<p>
+el objetivo en NetStorm es simple: capturar sacerdotes enemigos y sacrificarlos a las Furias para obtener conocimiento y poder secretos.
+<p>
+NetStormLos controles de también son simples:
+<p>
+<c>Haga clic izquierdo</c> para recoger y soltar objetos.
+<br>
+<c>Haga clic derecho</c> para obtener más opciones e información.
+<p>
+Desplácese por la pantalla moviendo el mouse hasta un borde de la pantalla (en pantalla completa y resolución de 640x480 en modo ventana) o manteniendo presionado el botón <c>ALTA</c> para desplazarse hacia el cursor (en cualquier modo).
+<p>
+el <c>escapar</c> La tecla muestra un menú de opciones en la parte superior de la pantalla.
+$Button=MÁS,Tell,A1.
+
+[A1.]
+<h2>Desplazamiento</h2>
+Por ahora, practica desplazándote por tu isla. 
+<I>Cuando presiones F4 para regresar a tu isla, el tutorial continuará.</I>
+<p>
+Golpear <c>F8</c> en cualquier momento para revisar las instrucciones.
+$Button=VOLVER,Tell,A.
+$Button=OK,DoNothing,0
+
+
+[B.]
+<h2>Puentes</h2>
+<i>"Que las islas se apoyen contra el puente,<br>
+Y los puentes se apoyan en el aire."<br>
+--Libro de Nimbus</i>
+<p>
+A su izquierda está la ventana de producción. Notarás que contiene piezas de puente de formas extrañas. tu puedes <c>clic izquierdo</c> uno para recogerlo. Muévelo por el mundo y luego <c>clic izquierdo</c> otra vez para soltarlo.
+<p>
+Los puentes deben unirse a la <i>borde</i> de una isla o al <i>abierto</i> final de otro puente. Si el puente está completamente rojo mientras lo arrastras, entonces no está conectado o podría estar bloqueado por algo debajo de él.
+<p>
+Tenga en cuenta que no puede conectar puentes a una isla donde hay vegetación colgando sobre el borde.
+<p>
+<I>Intente dejar caer algunos puentes.</I>
+<p>
+RECUERDA: Puedes presionar <c>F8</c> en cualquier momento para revisar las instrucciones.
+$Button=OK,DoNothing,0
+
+
+[C.]
+<h2>Puentes giratorios</h2>
+<i>"Si la distancia más corta entre dos puntos fuera una línea recta, no construiríamos puentes como este, ¿verdad?" --Euclidio, siglo IV.
+</i>
+<p>
+Si un puente no apunta en la dirección que usted desea, <c>haga clic derecho</c> para girarlo. <c>Haga clic izquierdo</c> como siempre para ponerlo en el mundo.
+<p>
+Si recoges un puente que no quieres, presiona <c>ESCAPAR</c> para regresarlo a la ventana de producción. También puede colocar el puente nuevamente en su lugar en la ventana de producción <c>haciendo clic izquierdo</c> allí.
+<p>
+Una cosa más: puedes usar las claves: <c>q</c>, <c>w</c>, <c>a</c>, y <c>s</c>
+para seleccionar puentes rápidamente.
+$Button=MÁS,Tell,C1.
+
+[C1.]
+<h2>Calidad del puente</h2>
+Cuando aparece un puente en la ventana de producción, inicialmente está roto. Si se deja en la ventana de producción por un tiempo, se solidificará. Los puentes agrietados son más débiles y tienden a romperse. Por lo tanto, si construye puentes demasiado rápido, la calidad de su trabajo será baja y es posible que pague el precio más adelante.
+<p>
+Los puentes que queden colgando sobre el cielo, desconectados de cualquier isla, se desmoronarán por su propio peso. ¡Todo lo que esté sobre el puente caerá!
+<p>
+<I>Este tutorial continuará una vez que hayas dejado caer algunas piezas más del puente.</I>
+(Intenta <c>haciendo clic derecho</c> para rotarlos!)
+
+$Button=VOLVER,Tell,C.
+$Button=OK,DoNothing,0
+
+[D.]
+<h2>Poder de tormenta, parte 1</h2>
+<i>"La coagulación del géiser en forma de cristal es como ver el fuego blanco convertirse en hielo". --Freiken Drupe, naturalista nimbio</i>
+<p>
+Encima de la ventana de producción hay un número que muestra tu Storm Power. Se requiere Storm Power para construir unidades de batalla en Nimbus; es la esencia de la creación y la destrucción, ¡y eso significa que quieres mucho de él!
+<p>
+Los géiseres contienen cristales de tormenta que se pueden recolectar para obtener poder de tormenta.
+<p>
+       <!"geyser.*">                          <!"nugget.*"><br>
+"Géiser de tormenta" "Cristal de tormenta"
+$Button=MÁS,Tell,D1.
+
+[D1.]
+<h2>Poder de tormenta, parte 2</h2>
+Construye un puente desde tu isla hasta un géiser. No te preocupes si tienes problemas para conectar tu puente al Geyser: solo requiere práctica; y, si esperas lo suficiente, un puente mal colocado se desmoronará de todos modos.
+<p>
+Tenga en cuenta que si ha colocado un puente en el lugar adecuado para conectarse con una isla, aparecerá una pequeña extensión al final del puente para cerrar el espacio. Utilízalo para ayudarte a determinar cuándo estás conectado al Geyser.
+<p>
+Sugerencia: presione <c>F2</c> para hacer que todos los objetos altos sean transparentes para que puedas ver a través de ellos. prensa <c>F2</c> nuevamente para regresarlo a la normalidad.
+<p>
+<I>El tutorial continuará una vez que te hayas conectado a un Geyser.</I>
+<p>
+       <!"geyser.*"><br>
+"Géiser de tormenta"
+$Button=VOLVER,Tell,D.
+$Button=OK,DoNothing,0
+
+
+[E.]
+<h2>Cosechando el poder de la tormenta</h2>
+Ahora que te has conectado a un géiser, puedes comenzar a recolectar los cristales de tormenta que produce.
+<p>
+<c>Haga clic izquierdo</c> en tu Sacerdote y luego <c>clic izquierdo</c> 
+en el géiser. Tu sacerdote comenzará a caminar hacia el géiser y regresará tan pronto como haya recuperado un cristal de tormenta.
+<p>
+Pista: <c>F5</c> centrará la pantalla en tu Sacerdote.
+<p>
+<I>Este tutorial continuará una vez que tu Sacerdote regrese al Templo con un Cristal de Tormenta.</I>
+<p>
+     <!"priest.*"><br>
+     "Sacerdote"<br>
+
+$Button=OK,DoNothing,0
+
+[F.]
+<h2>El templo</h2>
+El sacerdote irá al Storm Geyser para recolectar Storm Crystals. Cada vez que regresa al Templo entrega otro Cristal.
+<p>
+El Templo tiene la habilidad mágica de convertir Cristales en Poder de Tormenta; verás que el número encima de la Ventana de Producción aumenta.
+<p>
+Deja que el Sacerdote continúe reuniendo hasta que tengas 600 Storm Power. Mientras tanto, practica construyendo puentes hacia otros géiseres.
+
+
+[G.]
+<h2>¡Misión Cumplida!</h2>
+Felicitaciones, ha completado el primer Tutorial.
+<p>
+El próximo tutorial describirá cómo crear armas de guerra.
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar tutoriales,LeaveBattle,1
+$Button=Siguiente tutorial,MissionBegin,Tutorial2
+
+[NoBridgeYet]
+Simplemente practica desplazarte ahora. Golpear <c>F4</c> regresar a casa cuando esté listo para aprender sobre puentes.
+
+[END]
+																		 
+																		 

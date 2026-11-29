@@ -1,0 +1,157 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "CaptureThePriest"
+denySalvage = 1
+denyAscend = 1
+tutorialNumber = 3
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;sunArcher;sunWalker;sunFactory;windBattery;sunCannon;altar"
+
+myStartMoney = 2000
+myTech = "sunArcher;sunWalker"
+myProd = "sunArcher"
+
+aiOff = 1
+aiNoTemple = 1
+
+title = "Gefangennahme eines Priesters"
+
+[Options]
+
+[A.]
+<h2>Gefangennahme eines Priesters</h2>
+<i>"Es gibt kein schöneres Gefühl als das, was sich einstellt, nachdem man es dem Gegner so richtig gezeigt hat." --Gen. Ebens Rilfenstor</i>
+<p>
+Nachdem Sie nun wissen, wie Sie Produktionsstätten errichten und Wissen in Produktion leiten können, sind Sie bereit, die in den Produktionsstätten hergestellten Kampfeinheiten zum Angriff gegen feindliche Einheiten einzusetzen!
+<p>
+Um Ihnen diese Aufgabe ein wenig zu erleichtern, finden Sie auf Ihrer Insel bereits einen Windtempel und eine Sonnenproduktionsstätte vor. Im Spiel müssen Sie diese Gebäude selbst errichten.
+<p>
+Des weiteren können Sie in Ihrem Produktionsfenster erkennen, daß Sie nunmehr auch die Möglichkeit haben, Golems zu bauen. Golems sind besondere Diener des Tempels, die zum Abbau von Sturmkraft eingesetzt werden können.
+
+$Button=WEITER,Tell,A1.
+
+
+[A1.]
+<h2>Baue Golems</h2>
+Sie können Golems wie den Sonnenscheibenwerfer erschaffen. Sie benötigen eine Sonnenenergie <!"mana.11"> (d. h. ein Regen, Wind oder Donner).
+<p>
+Diesmal benötigen Sie mehr Sturmkraft. Bauen Sie eine Brücke zu einem Geysir, bauen Sie dann mehrere Golems und lassen Sie sie beginnen, Sturmkraft aus diesem Geysir zu gewinnen. Beachten Sie, dass die Golems beim Sammeln von Sturmkristallen viel effizienter sind als die Priester.
+<p>
+<I>Das Tutorial wird fortgesetzt, wenn einer Ihrer Golems mit seinem ersten Sturmkristall zum Tempel zurückgekehrt ist.</I>
+$Button=ZURÜCK,Tell,A.
+$Button=OK,DoNothing,0
+
+
+[B.]
+<h2>Gefangennahme feindlicher Priester, Teil 1</h2>
+<i>"Der einzige Unterschied zwischen einem gefangenen und einem toten Priester ist eine kleine Zeitspanne."  --Belkis Reveskis, Nimbischer Feldherr</i>
+<p>
+Südlich Ihrer Insel befindet sich eine feindliche Insel. Ihr Ziel ist es, den feindlichen Priester gefangenzunehmen.
+<p>
+Priester sind auf dem Schlachtfeld unsterblich, aber wenn sie eine Weile unter Beschuß genommen werden, fallen sie in einen Paralysezustand und können gefangengenommen werden. Anschließend können Sie sie auf Ihre Insel bringen und dort den Furien als Opfer darbringen, um sich mit neuem Wissen belohnen zu lassen.
+$Button=WEITER,Tell,B1.
+
+[B1.]
+<h2>Gefangennahme feindlicher Priester, Teil 2</h2>
+Stellen Sie eine Brückenverbindung zwischen Ihrer und der feindlichen Insel her. 
+<p>
+Brückenteile sind kostenfrei. Sollten Sie also an einer bestimmten Stelle des feindlichen Inselrandes Schwierigkeiten haben, ein Brückenteil anzulegen, verzweigen Sie Ihre Brücken ein wenig und versuchen es an einer anderen Stelle.
+<p>
+Hinweis: Im Augenblick brauchen Sie sich noch keine Sorgen über die Verwendung rissiger Brückenteile zu machen, denn es kommt in dieser Übungsmission nicht zu so vielen Explosionen, daß die Brücken zusammenbrechen würden. Konzentrieren Sie sich in diesem Fall einfach darauf, so schnell wie möglich eine Brückenverbindung zur feindlichen Insel herzustellen.
+<p>
+<I>Sobald Sie Ihre Brücke an der feindlichen Insel angelegt haben, wird die Übungsmission fortgesetzt.</I>
+
+$Button=ZURÜCK,Tell,B.
+$Button=OK,DoNothing,0
+
+[C.]
+<h2>Errichtung von Sonnenscheibenwerfern</h2>
+Sehr gut! Nachdem Sie sich nun Zugang zu der feindlichen Insel verschafft haben, können Sie mit den Angriffsvorbereitungen beginnen. Geben Sie zunächst die Sonnenscheibenwerfer in Produktion.
+<p>
+<I>Klicken Sie, wie gehabt, Ihre Sonnenproduktionsstätte mit der <c>rechten Maustaste</c> an, wählen Sie dann <c>Wissen in Produktion leiten</c> und anschließend <c>Sonnenscheibenwerfer</c>.</I>
+$Button=OK,DoNothing,0
+
+[D.]
+<h2>Generatoren, Teil 1</h2>
+<i>"Mit hundert dieser Generatoren sind alle Antriebsprobleme der Zukunft gelöst." --Berlis Smirtenk, Erfinder des Generators</i>
+<p>
+Mit Hilfe Ihrer Sonnenscheibenwerfer soll nun der feindliche Priester unter Beschuß genommen werden. Dazu müssen Sie zunächst einige Werfer auf der feindlichen Insel errichten!
+<p>
+Wenn Sie jetzt versuchen, einen Sonnenscheibenwerfer auf der feindlichen Insel aufzustellen, werden Sie feststellen, daß die Energiereichweite Ihres Tempels nicht ausreicht. Um die nötige Energieversorgung zu gewährleisten, müssen Sie sogenannte "Generatoren" einsetzen.
+
+$Button=WEITER,Tell,D1.
+
+[D1.]
+<h2>Generatoren, Teil 2</h2>
+Es gibt drei Typen von Generatoren, die den drei Energiearten entsprechen: Regen, Wind und Donner. Einen "Sonnengenerator" gibt es nicht, da es sich bei der "Sonne" um eine universelle Energieart handelt, die sowohl von Regen- als auch Wind- oder Donnerenergie gespeist werden kann.
+<p>
+Jeder Generator erzeugt eine Einheit der jeweils zugehörigen Energieart und verteilt diese, genau wie der Tempel, in einem kreisförmigen Radius.
+<p>
+<I>Klicken Sie Ihre Produktionsstätte an, und geben Sie den "Windgenerator" in Produktion. Die Übungsmission wird anschließend automatisch fortgesetzt.</I>
+<br>
+           <!"rainBattery.0">                              <!"windBattery.0">                                <!"thunderBattery.0"><br>
+   "Regengenerator"         "Windgenerator"         "Donnergenerator"
+$Button=ZURÜCK,Tell,D.
+$Button=OK,DoNothing,0
+
+[E.]
+<h2>Energiezufuhr erweitern, Teil 1</h2>
+Wie bereits erwähnt, verteilt ein Generator seine Energie in einem kreisförmigen Radius.
+<p>
+Für die Errichtung eine Generators ist eine Einheit Sonnenenergie (also eine Einheit einer beliebigen Energieart) erforderlich. Um die Energiezufuhr zu gewährleisten, müssen Sie Ihren ersten Generator in der Nähe bzw. innerhalb der Energiereichweite des Tempels aufstellen. Dieser neue Generator verteilt seine Energie wiederum kreisförmig in einem bestimmten Radius, so daß Sie innerhalb dieser Energiereichweite dann einen zweiten Generator aufstellen können, der seine Energie ebenfalls in einem kreisförmigen Radius verteilt usw. Auf diese Art und Weise können Sie eine Kette von Generatoren errichten, die Energiereichweite durch Überschneidung der Radien erweitern und so die Energieversorgung an jeder beliebigen Stelle im Wolkenreich gewährleisten.
+$Button=WEITER,Tell,E1.
+
+[E1.]
+<h2>Energiezufuhr erweitern, Teil 2</h2>
+Im Augenblick benötigen Sie eine Energieversorgung, die bis zur feindlichen Insel reicht, so daß Sie dort Ihre Sonnenscheibenwerfer errichten können. Stellen Sie ausgehend von Ihrer Insel entlang der Brücke (an den Enden der einzelnen Brückenteile) eine Kette von Windgeneratoren auf, bis die Energiezufuhr auf die feindliche Insel reicht.
+<p>
+<I>Nachdem Sie Ihren ersten Sonnenscheibenwerfer auf der feindlichen Insel errichtet haben, wird die Übungsmission automatisch fortgesetzt.</I>
+<p>
+Denken Sie daran, daß Kampfeinheiten immer nur auf einer Insel oder an den Enden von Brückenteilen, nicht aber entlang der Seiten einer Brücke errichtet werden können.
+<p>
+Hinweis: Möglicherweise müssen Sie noch weitere Brückenteile an Ihre bereits vorhandenen Brücken anlegen, um die Generatoren an den Stellen plazieren zu können, wo Sie sie brauchen.
+
+$Button=ZURÜCK,Tell,E.
+$Button=OK,DoNothing,0
+
+[F.]
+<h2>Feindliche Priester paralysieren</h2>
+<i>"Sie haben sie in der Zange, wenn jede Faser ihres Körpers regungslos bleibt, abgesehen von ihren Augen, die sich in wilder Panik hin und her bewegen." --Prut Nilduk über die Priester auf dem Schlachtfeld</i>
+<p>
+Sobald sich der feindliche Priester innerhalb der Reichweite Ihrer Sonnenscheibenwerfer befindet, wird er automatisch unter Beschuß genommen.
+Wenn sich der Priester jedoch außerhalb der Reichweite Ihrer Kampfeinheiten aufhält, müssen Sie weitere Sonnenscheibenwerfer errichten, bis er dem Beschuß nicht mehr ausweichen kann. Gegebenenfalls müssen Sie die Energiezufuhr weiter ins Innere der feindlichen Insel erweitern, um zusätzliche Sonnenscheibenwerfer errichten zu können.
+<p>
+<I>Die Übungsmission wird fortgesetzt, sobald der feindliche Priester durch den Beschuß Ihrer Einheiten paralysiert ist.</I>
+
+$Button=OK,DoNothing,0
+
+[G.]
+<h2>Gefangennahme des feindlichen Priesters</h2>
+Solange sich der Priester im Paralysezustand befindet (erkennbar daran, daß er einen Schutzschild in Form eines schimmernden Kreises um sich herum errichtet), können Sie einen Golem beauftragen, ihn gefangenzunehmen.  
+Klicken Sie Ihren Golem dazu mit der <c>linken Maustaste</c> an, und ziehen Sie anschließend den Mauszeiger auf den paralysierten Priester.
+<p>
+Sobald sich der Mauszeiger auf dem Priester befindet, nimmt er die Form einer Hand an.
+<p>
+Klicken Sie nun erneut die <c>linke Maustaste</c>. Der Golem bewegt sich daraufhin auf den Priester zu und nimmt ihn gefangen. Ein Priester kann ausschließlich dann gefangengenommen werden, wenn er sich im Paralysezustand befindet.
+<p>
+Ein Golem kann immer nur ein Objekt tragen. Wenn sich der Mauszeiger nicht in eine Hand verwandelt, könnte dies daran liegen, daß der Golem schon einen Sturmkristall transportiert. In diesem Fall müssen Sie vor der Gefangennahme des Priester Ihren Golem zunächst mit der <c>rechten Maustaste</c> anklicken und den Eintrag <c>Sturmkristall ablegen</c> auswählen.
+<p>
+<I>Sobald Ihr Golem den Priester in Gewahrsam genommen hat, wird die Übungsmission fortgesetzt.</I>
+
+[H.]
+<h2>Mission erfolgreich abgeschlossen!</h2>
+Sie haben den feindlichen Priester gefangengenommen. An dieser Stelle folgt normalerweise die Opferung zu Ehren der Furien. Diese Zeremonie wird in der nächsten Übungsmission ausführlich behandelt.
+<p>
+Damit ist die dritte Übungsmission abgeschlossen. 
+In der nächsten Übungsmission erfahren Sie, wie Sie mit Hilfe von Sonnenscheibenwerfern und Sonnenkanonen feindliche Einheiten dezimieren und die Opferung des feindlichen Priesters durchführen können, um als Gegenleistung neues Wissen zu erlangen.
+<$Config,Done{mission.fileName}=1>
+$Button=Übungsmission beenden,LeaveBattle,1
+$Button=Nächste Übungsmission,MissionBegin,Tutorial4
+
+
+[END]
+																		 
+																		 

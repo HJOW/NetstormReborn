@@ -113,7 +113,7 @@ test('xlat.korean: UTF-8·중복 없음·메뉴 라벨 전부 번역', () => {
     collect(buildHelpItems({ includeAll: true }));
     // 숫자만 있는 해상도 라벨(640 by 480 …)은 번역하지 않는다.
     // 출력 모드 문구는 번역하고 언어 이름과 숫자 해상도만 원래 표기를 유지한다.
-    const untranslatable = new Set(['640 by 480', '800 by 600', '1024 by 768', 'English', 'Korean', '한국어', 'Japanese', '日本語']);
+    const untranslatable = new Set(['640 by 480', '800 by 600', '1024 by 768', 'English', 'Korean', '한국어', 'Japanese', '日本語', 'German', 'Deutsch', 'French', 'Français', 'Spanish', 'Español']);
     const missing = [...labels].filter((label) => !untranslatable.has(label) && !korean.translations.has(label));
     assert.deepEqual(missing, [], '번역이 없는 라벨');
     // 미션의 TYPE·분류 등은 원본 자산에서 동적으로 들어오므로 메뉴 집합으로 전체 번역표를 제한하지 않는다.

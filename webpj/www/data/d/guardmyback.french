@@ -1,0 +1,132 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 1200
+myTech = "sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon"
+
+// This if for the demo ONLY.
+ai1Name = "Player"
+ai1Tech = "sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon"
+ai1TimeBetweenMoves = 3
+ai1AllyList = "2"
+
+
+// This is your friend.
+ai2Name = "Minister of Sun"
+ai2Tech = "sunWalker;windBattery;sunArcher;sunCannon;sunBlocker;sunAviary"
+ai2StartMoney = 8000
+ai2GeyserAttachments = 2
+ai2Collectors = 4
+ai2TimeBetweenMoves = 4
+ai2AllyList = "1"
+ai2Color = purple
+
+// This is your friend's enemy.
+ai3Name = "Marquis de Thunder
+ai3Tech = "sunWalker;thunderBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon"
+ai3StartMoney = 8000
+ai3GeyserAttachments = 2
+ai3Collectors = 3
+ai3TimeBetweenMoves = 4
+ai3AllyList = "4"
+ai3Enemy = 2
+ai3Color = orange
+
+// This is your enemy
+ai4Name = "Knight of Rain"
+ai4Tech = "sunWalker;rainBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon"
+ai4StartMoney = 4000
+ai4GeyserAttachments = 3
+ai4Collectors = 4
+ai4TimeBetweenMoves = 4
+ai4AllyList = "3"
+ai4Color = red
+
+demoRestartTimer = 360
+
+title="Garde mon dos"
+
+[A.]
+<h2>Garde mon dos</h2>
+<i>"Un homme n'est jamais plus craint qu'au combat, jamais plus seul.<br>
+Et pourtant, il n’est jamais plus courageux, jamais plus loyal et vrai. »<br>
+--Capitaine Lesis Gretteltem.</i>
+<p>
+Une gigantesque bataille de quarante îles a commencé. Une immense tempête se lève et soudain vous vous retrouvez à découvert avec seul le Grand Ministre du Soleil pour vous aider.
+<p>
+Maintenant, vous vous battez dos à dos. Votre ami est la seule chance de survie. Il envoie un message via Balloon,
+<p>
+<i>"Terminez l'ennemi rapidement
+<br>
+et ensemble nous élèverons
+<br>
+un verre à la Victoire!"</i>
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Ai2TempleHalf][Ai2PriestCaptured]
+<h2>Un message du ministre</h2>
+<p>
+<i>" Aide-moi mon ami !
+<br>
+j'ai un besoin urgent 
+<br>
+de votre aide!"
+</i>
+$Timeout=15,DoNothing,0
+
+[Ai3TempleDead]
+<h2>Un message du ministre</h2>
+<p>
+<i>« Notre ennemi du nord est écrasé !
+<br>
+Notre victoire est proche
+<br>
+mon courageux allié!"
+</i>
+$Timeout=15,DoNothing,0
+
+[Ai4TempleDead]
+<h2>Un message du ministre</h2>
+<p>
+<i>« Bien joué monsieur !
+<br>
+Encore un instant et toi
+<br>
+va écraser notre autre ennemi ! »
+</i>
+$Timeout=15,DoNothing,0
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Le Grand Ministre du Soleil arrive sur votre île au milieu de cris de louange assourdissants et de grandes cloches sonnant pour votre victoire commune ! Vous lui serrez la main en signe de loyauté éternelle, et votre peuple se déchaîne en approuvant cette alliance fraternelle.
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,Surrounded
+
+
+[ai2PriestDead][Failed]
+<h2>Échec !</h2>
+<p>
+Votre bref mais bon et fidèle ami, le Grand Ministre du Soleil, est perdu. Dans les derniers instants, son conseiller a maudit l'alliance qu'il avait conclue avec vous, mais le Ministre a percé le conseiller avec son épée, convaincu qu'il était de vos compétences au combat et de votre fidélité en tant qu'ami, mais vous l'avez laissé tomber, et maintenant votre heure de mourir est également venue.
+$Button=Continuer,Tell,TryAgain
+
+
+[Demo]
+<h2>Démo de NetStorm</h2>
+<p>
+Cette démonstration montrera deux îles combattant dos à dos leurs ennemis.
+<p>
+Vous pouvez déposer des unités comme dans le jeu, pour aider les îles à remporter la victoire.
+$Timeout=15,DoNothing,0
+
+
+
+[END]
+																		 
+																		 

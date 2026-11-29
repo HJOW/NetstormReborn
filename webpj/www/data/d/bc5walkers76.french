@@ -1,0 +1,57 @@
+﻿[Header]
+missiontype="tutorial"
+
+denysalvage=1
+missionnumber=5
+moregeysers=0
+
+mystartmoney=0
+mytech=""
+myallylist=""
+
+title="Pont de la mort"
+
+ai2name="Lord NoChance"
+ai2tech=""
+ai2startmoney=0
+
+[Options]
+
+[A.]
+<h2>Pont de la mort</h2>
+<i>~y"Ceux que vous choisissez généralement en dernier peuvent vous surprendre"<br>
+- Sympathisant de Bulf</i>
+<p>~wAprès une lutte entre vous et un seigneur maléfique, vous vous retrouvez tous les deux dans une situation très précaire, mais vous avez l'avantage, car son prêtre s'immobilise... de l'intérieur de la sphère jaune, vous entendez le seigneur maléfique rire :
+<p>
+~o~B~E" Hahah, aucun de vos marcheurs ne dépassera jamais la défense de mon pont ! "
+<p>
+~.~B~wpeux-tu ?
+<p>~B~E~rObjectif :~.~B~w  Faites traverser le pont aux collectionneurs pour récupérer le prêtre, c'est simplement pour vous donner une idée de ce dont chaque marcheur est capable.
+<p>~B~E~oIndice :~.~B~w  Vous pouvez les envoyer tous en même temps par ~jsélection par équipes ~weux, mais vous ne pouvez pas leur ordonner de prendre le prêtre comme ça. Si vous les envoyez un à la fois, les forces et les faiblesses des collectionneurs sont plus claires.
+<p>     <!"sunwalker.*">          <!"bulf.*">        <!"windwalker.*">                     <!"rainwalker.*">
+<p>"Golems"<!"mana.11">     "Bulf"<!"mana.10">      « Patineur à voile »<!"mana.8">      "Crabe de cristal"<!"mana.9">
+$Button=Technologie disponible,ShowTechnology,55
+$Button=Faisons ça !,DoNothing,0
+</?>
+
+[succeeded][ai2priestcaptured]
+<h2>~oNOOOOOOOOOOOOOOO!!!!</h2>
+<p>~wLe méchant seigneur hurle tandis que vous parvenez à vous approcher de lui et à capturer son prêtre, rien n'est impossible !"
+<$Config,Done{mission.fileName}=1>
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+$Button=Suivant,MissionBegin,BC6Mows76
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[Failed]
+<h2>Euhhh</h2>
+<p>Comment ?!
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[END]

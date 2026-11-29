@@ -1,0 +1,79 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=4
+moregeysers=0
+
+mystartmoney=3000
+mytech="windBattery;windArcher"
+myallylist=""
+
+title="Bogenrauschen"
+
+ai2name="Lord Ice"
+ai2tech="rainCannon;rainBattery"
+ai2startmoney=3000
+ai2geyserattachments=3
+ai2collectors=4
+ai2timebetweenmoves= 4
+ai2allylist="3;4"
+ai2color=lightblue
+ai2bridgedrawrate= 1
+
+ai3name="Count Thunder"
+ai3tech="thunderCannon;thunderBattery"
+ai3startmoney=3000
+ai3geyserattachments=3
+ai3collectors=4
+ai3timebetweenmoves= 4
+ai3allylist="2;4"
+ai3color=purple
+ai3bridgedrawrate= 1
+
+ai4name="Mr Sun"
+ai4tech="sunCannon;windBattery;sunArcher"
+ai4startmoney=3000
+ai4geyserattachments=3
+ai4collectors=4
+ai4timebetweenmoves= 4
+ai4allylist="2;3"
+ai4color=yellow
+ai4bridgedrawrate= 1
+
+[Options]
+
+[A.]
+<h2>Bogenrausch</h2>
+<i>~y„CHARRRRRRRRRRRGEEE!!!“<br>
+-Nimbain-General</i>
+<p>~w3 Feinde haben dich gefangen und du befindest dich in einer gefährlichen Situation! Dir stehen nur zwei Technologien zur Verfügung, ein Windgenerator und eine Armbrust. Du musst schnell sein, um sie alle auszuschalten!!
+<p>~B~E~rZiel:~.~B~w  Benutze die Armbrüste, um die Feinde schnell zu eliminieren, bevor sie zu einer Bedrohung werden.
+<p>~B~E~oHinweis:~.~B~w Sie möchten wahrscheinlich zuerst den Feind angreifen, der in Ruhe als die größte Bedrohung angesehen werden würde. Machen Sie sich keine Sorgen, wenn Sie angegriffen werden. Verwenden Sie einfach die Armbrüste, um sie effektiv zu zerstören und schnell ihren Tempel/ihre Werkstatt anzugreifen.
+<p><!"windarcher.*">
+<p>„Armbrust“
+$Button=Technologie verfügbar,ShowTechnology,55
+$Button=Lasst uns das machen!,DoNothing,0
+</?>
+
+[succeeded][badteamdead]
+<h2>Herzlichen Glückwunsch!</h2>
+<p>Du hast diese tödliche Kunst erlernt. Lass die Menschen vor Angst deinen Namen schreien.
+<$Config,Done{mission.fileName}=1>
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+$Button=Als nächstes,MissionBegin,bc5walkers76
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[Failed]
+<h2>Fehler...</h2>
+<p>Der Feind hat es geschafft, durch deine Armbrüste zu dringen und dich zu besiegen, du warst offensichtlich nicht bereit …
+
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[END]

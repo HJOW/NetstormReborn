@@ -1,0 +1,79 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+moreGeysers = 1
+
+myStartMoney = 5000
+myTech = "sunWalker;sunArcher;sunBlocker;sunBalloon;sunFence;sunAviary;sunCannon;rainBattery;windBattery;thunderBattery"
+
+ai2Name = "Lord of Sun"
+ai2Tech = "sunWalker;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon"
+ai2StartMoney = 3000
+ai2GeyserAttachments = 2
+ai2Collectors = 3
+ai2TimeBetweenMoves = 4
+ai2AllyList = "3;4;5"
+ai2color = red
+
+ai3Name = "Lord of Thunder"
+ai3Tech = "sunWalker;thunderBattery;thunderBlocker;thunderCannon;bulf;thunderArcher"
+ai3StartMoney = 3000
+ai3GeyserAttachments = 2
+ai3Collectors = 4
+ai3TimeBetweenMoves = 3
+ai3AllyList = "2;4;5"
+ai3Color = yellow
+
+ai4Name = "Lord of Wind"
+ai4Tech = "sunWalker;windBattery;windWalker;windAviary;windArcher;windBalloon;windBlocker"
+ai4StartMoney = 2000
+ai4GeyserAttachments = 2
+ai4Collectors = 4
+ai4TimeBetweenMoves = 4
+ai4AllyList = "2;3;5"
+ai4Color = orange
+
+ai5Name = "Lord of Rain"
+ai5Tech = "sunWalker;rainBattery;rainCannon;rainAviary;rainBalloon;rainBlocker;rainWalker"
+ai5StartMoney = 0
+ai5GeyserAttachments = 2
+ai5Collectors = 3
+ai5TimeBetweenMoves = 4
+ai5AllyList = "2;3;4"
+ai5Color = white
+
+title="¡Rodeado!"
+
+[Options]
+
+[A.]
+<h2>¡Rodeado!</h2>
+<i>"Pero si hubiera una paz duradera en Nimbus, ¿cómo podríamos pasar el tiempo?"<br>
+--Intum Rukat, Ministro de Guerra</i>
+<p>
+Enojados por vuestras continuas victorias, los Señores Oscuros del Sol, el Viento, la Lluvia y el Trueno han venido sobre vosotros en un ataque sorpresa. ¡Debes usar todo tu ingenio para destruirlos!
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡Tu genio militar te ha permitido lograr lo imposible! ¡Has defendido un enorme ataque sorpresa y has obtenido una fantástica victoria! ¡Que se sepa quién gobierna los cielos de Nimbus!
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,BreakingThrough
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+Los Señores Oscuros por fin han detenido tu increíble ascenso hacia la destreza en los cielos de Nimbus. De ahora en adelante serás un siervo de la Oscuridad, obligado a cumplir las órdenes de los enfermos y viciosos Señores Oscuros.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

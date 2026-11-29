@@ -1,0 +1,138 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=8
+moregeysers=1
+
+mytech="outpost;windBattery"
+mystartmoney=5000
+
+title="Guerra de furia"
+
+ai2name="Sir Vortex"
+ai2tech="windArcher;windBattery;windBlocker;windAviary;windballoon;windWalker;outpost"
+ai2startmoney=3000
+ai2geyserattachments=3
+ai2collectors=3
+ai2timebetweenmoves= 2
+ai2color=Green
+ai2bridgedrawrate= 2
+ai2stuffRefreshRate=6
+ai2allylist="3;4;5"
+
+ai3name="Lord Ice"
+ai3tech="rainCannon;rainBattery;rainBlocker;rainAviary;rainballoon;rainWalker;rainFence;outpost"
+ai3startmoney=2000
+ai3geyserattachments=3
+ai3collectors=3
+ai3timebetweenmoves= 2
+ai3color=lightblue
+ai3bridgedrawrate=2
+ai3stuffRefreshRate=5
+ai3allylist="2;4;5"
+
+ai4name="Count Thunder"
+ai4tech="thunderCannon;thunderBattery;outpost;thunderArcher;thunderBlocker;thunderFence;bulf"
+ai4startmoney=2000
+ai4geyserattachments=3
+ai4collectors=3
+ai4timebetweenmoves= 2
+ai4color=Purple
+ai4bridgedrawrate= 2
+ai4stuffRefreshRate=6
+ai4allylist="2;3;5"
+
+ai5name="Mr Sun"
+ai5tech="sunCannon;windBattery;sunArcher;sunAviary;sunBalloon;sunFence;sunBlocker;outpost"
+ai5startmoney=3000
+ai5geyserattachments=3
+ai5collectors=3
+ai5timebetweenmoves= 2
+ai5color=Yellow
+ai5bridgedrawrate= 2
+ai5stuffRefreshRate=4
+ai5allylist="2;3;4"
+
+[Options]
+
+[A.]
+<h2>GUERRA DE FURIA</h2>
+<i>~y"La batalla de las furias nunca cesa"<br>
+-Gran Sumo Sacerdote</i>
+<p>~B~E~rObjetivo:~.~B~w  ¡Destruye a esos enemigos que te atacaron hace un momento, con la furia que elijas, o demuestra tu valía usando Sun!
+<p>¡Necesitarás todo tu entrenamiento para derrotarlos!
+<p>~o~B~EConsejos:  ~.~B~wEl puesto avanzado está disponible para usted.
+$Button=¡Hagamos esto!,DoNothing,0
+</?>
+
+[@1]
+<h2>Mensaje</h2>
+<p>Elige tu tecnología:
+<p><!"mana.8">                  <!"mana.9">                  <!"mana.10">                  <!"mana.11">
+
+$Button= viento,tell,W
+$Button= Lluvia,tell,R
+$Button= Trueno,tell,T
+$Button= sol,tell,S
+
+[W]
+<$CheatAllTechnology,0>
+
+[R]
+<$CheatAllTechnology,1>
+
+[T]
+<$CheatAllTechnology,2>
+
+[S]
+<$CheatAllTechnology,3>
+
+[ai2priestdead]
+<h2>~r¡Las Furias están contentas!<h2>
+<p>~g¡Sir Vortex ha sido sacrificado!
+<p>~w¡Su tecnología ahora es tuya!
+<p><!"windarcher.*">
+<$CheatAllTechnology,0>
+
+[ai3priestdead]
+<h2>~r¡Las Furias están contentas!<h2>
+<p>~l¡Lord Ice ha sido sacrificado!
+<p>~w¡Su tecnología ahora es tuya!
+<p><!"raincannon.*">
+<$CheatAllTechnology,1>
+
+[ai4priestdead]
+<h2>~r¡Las Furias están contentas!<h2>
+<p>~m¡El Conde Trueno ha sido sacrificado!
+<p>~w¡Su tecnología ahora es tuya!
+<p><!"thundercannon.*">
+<$CheatAllTechnology,2>
+
+[ai5priestdead]
+<h2>~r¡Las Furias están contentas!<h2>
+<p>~y¡El señor Sun ha sido sacrificado!
+<p>~w¡Su tecnología ahora es tuya!
+<p><!"sunarcher.*">
+<$CheatAllTechnology,3>
+
+[Failed]
+<h2>Fracaso...</h2>
+<p>¡Espero que te hayas divertido mientras tanto!
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[Success][badteamdead]
+<h2>¡VICTORIA!</h2>
+<p>¡Realmente eres un maestro!
+<p>Tu entrenamiento ahora está completo.
+<$Config,Done{mission.fileName}=1>
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[END]

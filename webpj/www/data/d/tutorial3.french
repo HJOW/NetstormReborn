@@ -1,0 +1,157 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "CaptureThePriest"
+denySalvage = 1
+denyAscend = 1
+tutorialNumber = 3
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;sunArcher;sunWalker;sunFactory;windBattery;sunCannon;altar"
+
+myStartMoney = 2000
+myTech = "sunArcher;sunWalker"
+myProd = "sunArcher"
+
+aiOff = 1
+aiNoTemple = 1
+
+title = "Capturez le prêtre"
+
+[Options]
+
+[A.]
+<h2>Capturez le prêtre !</h2>
+<i>"Il n'y a pas de plus grande sérénité que celle qui suit les coups de bâton d'un ennemi." --Gén. Porte-fusil Ebens</i>
+<p>
+Maintenant que vous savez comment construire des ateliers et attribuer une production, vous pouvez utiliser les armes produites par ces ateliers pour attaquer l'ennemi !
+<p>
+Afin d'accélérer les choses, il existe déjà un Temple du Vent et un Atelier du Soleil construits pour vous. Normalement, vous devrez les construire vous-même.
+<p>
+Remarquez dans la fenêtre de production à gauche que vous avez désormais la possibilité de créer des Golems. Les Golems sont des serviteurs spéciaux du Temple et peuvent être utilisés pour récolter de la puissance de tempête.
+
+$Button=PLUS,Tell,A1.
+
+
+[A1.]
+<h2>Construire des Golems</h2>
+Vous pouvez créer des Golems comme vous l’avez fait avec le Sun Disc Thrower. Ils nécessitent une énergie solaire <!"mana.11"> (c'est-à-dire une pluie, un vent ou un tonnerre).
+<p>
+Vous aurez besoin de plus de puissance de tempête cette fois. Construisez un pont vers un geyser, puis construisez plusieurs Golems et demandez-leur de commencer à récolter la puissance de tempête de ce geyser. Notez que les Golems sont beaucoup plus efficaces que les prêtres pour collecter les cristaux de tempête.
+<p>
+<I>Le tutoriel continuera lorsqu'un de vos Golems sera revenu au Temple avec son premier Cristal Tempête.</I>
+$Button=RETOUR,Tell,A.
+$Button=OK,DoNothing,0
+
+
+[B.]
+<h2>Capturer les prêtres ennemis, partie 1</h2>
+<i>"La seule différence entre un prêtre captif et un prêtre mort, c'est le peu de temps." --Belkis Reveskis, chef de guerre nimbien.</i>
+<p>
+Au sud de votre île se trouve l'île de l'ennemi. Votre objectif est de capturer le prêtre ennemi.
+<p>
+Les prêtres sont immortels sur le champ de bataille. Cependant, lorsqu'ils sont abattus, ils deviennent incapables d'agir et peuvent être pris en otage. Vous pourrez ensuite les ramener sur votre île et les sacrifier aux Furies afin d'acquérir plus de Connaissances.
+$Button=PLUS,Tell,B1.
+
+[B1.]
+<h2>Capturer les prêtres ennemis, partie 2</h2>
+Construisez des ponts depuis votre île et attachez-vous à l'île ennemie. 
+<p>
+Les ponts sont gratuits, donc si vous avez du mal à vous connecter à l'île ennemie à un endroit, essayez de bifurquer et de vous connecter à un autre endroit.
+<p>
+Indice : ne vous inquiétez pas de construire des ponts fissurés pour le moment, il n'y aura pas beaucoup d'explosions qui pourraient les faire tomber. Entraînez-vous simplement à construire le pont aussi vite que possible pour le moment.
+<p>
+<I>Le tutoriel continuera lorsque vous serez connecté à l'autre île.</I>
+
+$Button=RETOUR,Tell,B.
+$Button=OK,DoNothing,0
+
+[C.]
+<h2>Construire des lanceurs de disques solaires</h2>
+Parfait ! Maintenant que vous êtes connecté à l’île ennemie, vous pouvez commencer l’assaut. Commencez par mettre en production les lanceurs de disques solaires.
+<p>
+<I><c>Clic droit</c> sur l'Atelier Soleil comme vous l'avez fait auparavant et choisissez <c>Mettre les connaissances en production</c>. Sélectionnez ensuite
+<c>Lanceur de disques solaires</c>.</I>
+$Button=OK,DoNothing,0
+
+[D.]
+<h2>Générateurs, partie 1</h2>
+<i>"Avec une centaine d'entre eux, vous pouvez alimenter l'avenir." --Berlis Smirtenk, inventeur du générateur</i>
+<p>
+Vous allez utiliser la puissance de feu des lanceurs de disques solaires pour attaquer le prêtre ennemi. Votre objectif est de les déposer sur l'île ennemie pour commencer la poursuite !
+<p>
+Lorsque vous essayez de larguer un lanceur de disques solaires sur l'île ennemie, vous constaterez que nulle part sur cette île l'énergie de votre temple n'atteint assez loin. Vous devez prolonger votre énergie à l'aide d'un appareil appelé « générateur ».
+
+$Button=PLUS,Tell,D1.
+
+[D1.]
+<h2>Générateurs, partie 2</h2>
+Il existe trois types de générateurs, tout comme il existe trois types d'énergie : la pluie, le vent et le tonnerre. Il n'y a pas de générateur « Soleil » car le « Soleil » est une énergie universelle qui peut être remplie par la pluie, le vent ou le tonnerre.
+<p>
+Chaque générateur produit une unité de sa saveur d'énergie dans un cercle autour de lui, tout comme le fait le temple.
+<p>
+<I>Le tutoriel continuera lorsque vous aurez ajouté "Wind Generator" à la production de votre Atelier.</I>
+<br>
+           <!"rainBattery.0">                              <!"windBattery.0">                                <!"thunderBattery.0"><br>
+   "Générateur de pluie" "Générateur de vent" "Générateur de tonnerre"
+$Button=RETOUR,Tell,D.
+$Button=OK,DoNothing,0
+
+[E.]
+<h2>Extension de l'énergie, partie 1</h2>
+Comme mentionné, un générateur rayonne de l'énergie dans un cercle qui l'entoure.
+<p>
+Notez que le générateur lui-même nécessite une unité d'énergie solaire (c'est-à-dire n'importe quelle). Ainsi, vous devez construire votre premier Générateur près du Temple. Ensuite, vous pouvez construire un autre générateur en utilisant l'énergie du premier. De cette façon, vous pouvez étendre votre énergie là où vous en avez besoin.
+$Button=PLUS,Tell,E1.
+
+[E1.]
+<h2>Extension de l'énergie, partie 2</h2>
+À l'heure actuelle, vous avez besoin d'énergie sur l'autre île pour pouvoir y construire des lanceurs de disques solaires. Construisez une série de générateurs de vent en partant de votre île et en traversant le pont jusqu'à ce que vous ayez étendu l'énergie jusqu'à l'île ennemie.
+<p>
+<I>Le didacticiel continuera lorsque vous aurez construit votre premier lanceur de disques solaires sur l'île ennemie.</I>
+<p>
+N'oubliez pas : vous ne pouvez construire des armes qu'aux extrémités des ponts ou sur une île ; vous ne pouvez pas construire sur le côté d’un pont.
+<p>
+Astuce : vous devrez peut-être construire davantage de ponts à partir de ceux que vous possédez déjà afin d'amener les générateurs là où vous en avez besoin.
+
+$Button=RETOUR,Tell,E.
+$Button=OK,DoNothing,0
+
+[F.]
+<h2>Neutraliser le prêtre ennemi</h2>
+<i>"Vous savez que vous les avez coincés lorsqu'ils deviennent complètement immobiles, à l'exception de leurs yeux qui s'agitent, fous de panique." --Prut Nilduk, faisant référence aux prêtres sur le champ de bataille.</i>
+<p>
+Lorsque le prêtre ennemi est à portée de vos lanceurs de disques solaires, il commencera automatiquement à tirer sur le prêtre. Si le prêtre n'est pas à portée, construisez d'autres lanceurs de disques solaires jusqu'à ce qu'il ne puisse plus s'échapper. Vous devrez peut-être étendre votre énergie sur une plus grande partie de l'île ennemie afin de construire plus de lanceurs de disques solaires.
+<p>
+<I>Le didacticiel continuera lorsque le prêtre sera frappé d'incapacité à cause des dégâts que vous lui infligez.</I>
+
+$Button=OK,DoNothing,0
+
+[G.]
+<h2>Capturer le prêtre ennemi</h2>
+Maintenant que le prêtre est immobile (on voit le champ de protection qui l'entoure), vous pouvez utiliser un Golem pour aller le capturer.  
+<c>Clic gauche</c> sur le Golem et ordonnez-lui de se déplacer à proximité du prêtre.
+<p>
+Notez que lorsque vous choisissez la destination du Golem, le curseur de la souris prend la forme d'une main lorsqu'il se trouve directement au-dessus du prêtre.
+<p>
+Si vous <c>clic gauche</c> lorsque le curseur est une icône de main, vous ordonnez au Golem de s'y rendre et de capturer le prêtre. Vous ne pouvez capturer le prêtre que lorsqu'il a été immobilisé.
+<p>
+Le Golem ne peut transporter qu'une seule chose à la fois. Si vous ne voyez pas le curseur en forme de main, c'est peut-être parce que votre Golem a déjà les mains pleines d'un Storm Crystal. Ordonne-lui de le déposer d'abord 
+<c>clic droit</c> sur lui et en choisissant <c>Lâcher du cristal de tempête</c>.
+<p>
+<I>Le didacticiel continuera lorsque votre Golem aura capturé le prêtre.</I>
+
+[H.]
+<h2>Mission accomplie !</h2>
+Vous avez capturé le prêtre ! Normalement, vous le sacrifieriez maintenant aux Furies, mais nous attendrons le prochain tutoriel pour le présenter.
+<p>
+Cela termine le troisième didacticiel. Le prochain didacticiel décrira comment utiliser les lanceurs de disques solaires et les canons solaires pour décimer vos ennemis et comment les sacrifier pour de nouvelles connaissances.
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les tutoriels,LeaveBattle,1
+$Button=Tutoriel suivant,MissionBegin,Tutorial4
+
+
+[END]
+																		 
+																		 

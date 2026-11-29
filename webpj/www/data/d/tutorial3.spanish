@@ -1,0 +1,157 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "CaptureThePriest"
+denySalvage = 1
+denyAscend = 1
+tutorialNumber = 3
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;sunArcher;sunWalker;sunFactory;windBattery;sunCannon;altar"
+
+myStartMoney = 2000
+myTech = "sunArcher;sunWalker"
+myProd = "sunArcher"
+
+aiOff = 1
+aiNoTemple = 1
+
+title = "Capturar al sacerdote"
+
+[Options]
+
+[A.]
+<h2>¡Captura al sacerdote!</h2>
+<i>"No hay mayor serenidad que la que sigue a un fuerte golpe a un enemigo." --Gen. Ebens Rilfenstor</i>
+<p>
+¡Ahora que sabes cómo construir Talleres y asignar Producción, puedes usar las armas que producen estos Talleres para atacar al enemigo!
+<p>
+Para acelerar las cosas, ya hay un Templo del Viento y un Taller del Sol construidos para ti. Normalmente, necesitarás construirlos tú mismo.
+<p>
+Observe en la ventana de producción a la izquierda que ahora tiene la capacidad de crear Golems. Los Golems son sirvientes especiales del Templo y pueden usarse para recolectar Storm Power.
+
+$Button=MÁS,Tell,A1.
+
+
+[A1.]
+<h2>Construir gólems</h2>
+Puedes crear Golems como lo hiciste con el Lanzador de Disco Solar. Requieren una energía solar <!"mana.11"> (es decir, una Lluvia, Viento o Trueno).
+<p>
+Esta vez necesitarás más Storm Power. Construye un puente hacia un géiser, luego construye varios Golems y haz que comiencen a recolectar Storm Power de ese géiser. Tenga en cuenta que los Golems son mucho más eficientes a la hora de recolectar cristales de tormenta que los sacerdotes.
+<p>
+<I>El tutorial continuará cuando uno de tus Golems haya regresado al Templo con su primer Storm Crystal.</I>
+$Button=VOLVER,Tell,A.
+$Button=OK,DoNothing,0
+
+
+[B.]
+<h2>Capturar sacerdotes enemigos, parte 1</h2>
+<i>"La única diferencia entre un sacerdote cautivo y uno muerto es un poco de tiempo". --Belkis Reveskis, señor de la guerra nimbio.</i>
+<p>
+Al sur de tu isla está la isla del enemigo. Tu objetivo es capturar al sacerdote enemigo.
+<p>
+Los sacerdotes son inmortales en el campo de batalla. Sin embargo, cuando les disparan, quedan incapacitados y pueden ser tomados como rehenes. Luego puedes traerlos de regreso a tu isla y sacrificarlos a las Furias para obtener más conocimiento.
+$Button=MÁS,Tell,B1.
+
+[B1.]
+<h2>Capturar sacerdotes enemigos, parte 2</h2>
+Construye puentes desde tu isla y conéctalos a la isla enemiga. 
+<p>
+Los puentes son gratuitos, por lo que si tienes dificultades para conectarte con la isla enemiga en un lugar, intenta bifurcarte y conectarte en otro lugar.
+<p>
+Pista: No te preocupes por construir puentes agrietados por el momento, no habrá muchas explosiones que los hagan caer. Por ahora, practica construyendo el puente lo más rápido que puedas.
+<p>
+<I>El tutorial continuará cuando te hayas conectado a la otra isla.</I>
+
+$Button=VOLVER,Tell,B.
+$Button=OK,DoNothing,0
+
+[C.]
+<h2>Construir lanzadores de discos solares</h2>
+¡Excelente! Ahora que te has conectado a la isla enemiga, puedes comenzar el asalto. Comience poniendo en producción los lanzadores de disco solares.
+<p>
+<I><c>Haga clic derecho</c> en el Taller del Sol como lo has hecho antes y elige <c>Poner el conocimiento en producción</c>. Luego seleccione
+<c>Lanzador de disco solar</c>.</I>
+$Button=OK,DoNothing,0
+
+[D.]
+<h2>Generadores, Parte 1</h2>
+<i>"Con cien de ellos se puede alimentar el futuro". --Berlis Smirtenk, inventor del generador</i>
+<p>
+Vas a utilizar el poder de fuego de los lanzadores de disco solar para atacar al sacerdote enemigo. ¡Tu objetivo es dejarlos en la isla enemiga para comenzar la persecución!
+<p>
+Cuando intentas lanzar un Lanzador de Disco Solar en la isla enemiga, encontrarás que en ninguna parte de esa isla la Energía de tu Templo llega lo suficientemente lejos. Necesitas ampliar tu Energía usando un dispositivo llamado "Generador".
+
+$Button=MÁS,Tell,D1.
+
+[D1.]
+<h2>Generadores, Parte 2</h2>
+Hay tres tipos de Generadores así como hay tres tipos de Energía: Lluvia, Viento y Trueno. No existe un generador de "Sol" porque el "Sol" es una energía universal que puede satisfacerse mediante la lluvia, el viento o el trueno.
+<p>
+Cada Generador produce una unidad de su sabor de Energía en un círculo a su alrededor tal como lo hace el Templo.
+<p>
+<I>El tutorial continuará cuando hayas añadido "Generador de Viento" a la producción de tu Taller.</I>
+<br>
+           <!"rainBattery.0">                              <!"windBattery.0">                                <!"thunderBattery.0"><br>
+   "Generador de lluvia" "Generador de viento" "Generador de truenos"
+$Button=VOLVER,Tell,D.
+$Button=OK,DoNothing,0
+
+[E.]
+<h2>Extendiendo la energía, parte 1</h2>
+Como se mencionó, un Generador irradia Energía en un círculo que lo rodea.
+<p>
+Tenga en cuenta que el generador en sí requiere una unidad de energía solar (es decir, cualquier unidad). Por lo tanto, debes construir tu primer Generador cerca del Templo. Luego, puedes construir otro Generador usando la Energía del primero. De esta manera, podrás extender tu Energía donde la necesites.
+$Button=MÁS,Tell,E1.
+
+[E1.]
+<h2>Extendiendo la energía, parte 2</h2>
+En este momento, necesitas energía en la otra isla para poder construir lanzadores de discos solares allí. Construye una serie de generadores eólicos comenzando desde tu isla y extendiéndose a través del puente hasta que hayas extendido la energía hasta la isla enemiga.
+<p>
+<I>El tutorial continuará cuando hayas construido tu primer Lanzador de Disco Solar en la isla enemiga.</I>
+<p>
+Recuerda: sólo puedes construir armas en los extremos de los puentes o en una isla; No se puede construir desde el costado de un puente.
+<p>
+Sugerencia: Es posible que necesites construir más puentes a partir de los que ya tienes para poder llevar los Generadores a donde los necesitas.
+
+$Button=VOLVER,Tell,E.
+$Button=OK,DoNothing,0
+
+[F.]
+<h2>Incapacitar al sacerdote enemigo</h2>
+<i>"Sabes que los tienes acorralados cuando se quedan completamente inmóviles excepto por los ojos, que se mueven rápidamente, locos de pánico". --Prut Nilduk, refiriéndose a los sacerdotes en el campo de batalla.</i>
+<p>
+Cuando el sacerdote enemigo esté dentro del alcance de tus lanzadores de disco solar, automáticamente comenzarán a dispararle. Si el Sacerdote no está dentro del alcance, construye más Lanzadores de Disco Solar hasta que no pueda escapar. Es posible que necesites extender tu energía a una mayor parte de la isla enemiga para poder construir más lanzadores de disco solar.
+<p>
+<I>El tutorial continuará cuando el Sacerdote haya quedado incapacitado por el daño que le infliges.</I>
+
+$Button=OK,DoNothing,0
+
+[G.]
+<h2>Capturando al sacerdote enemigo</h2>
+Ahora que el sacerdote está inmóvil (puedes ver el campo de protección que lo rodea), puedes usar un Golem para capturarlo.  
+<c>Haga clic izquierdo</c> sobre el Golem y ordenarle que se mueva hacia las proximidades del Sacerdote.
+<p>
+Tenga en cuenta que cuando elige el destino del Golem, el cursor del mouse cambiará a la forma de una mano cuando esté directamente sobre el sacerdote.
+<p>
+si tu <c>clic izquierdo</c> cuando el cursor es un ícono de mano, le estás ordenando al Golem que camine hasta allí y capture al Sacerdote. Sólo puedes capturar al Sacerdote cuando éste ha sido inmovilizado.
+<p>
+El Golem sólo puede llevar una cosa a la vez. Si no ves el cursor de la mano, puede ser porque tu Golem ya tiene las manos ocupadas con un Storm Crystal. Ordene que lo deje caer primero 
+<c>haciendo clic derecho</c> sobre él y eligiendo <c>Soltar cristal de tormenta</c>.
+<p>
+<I>El tutorial continuará cuando tu Golem haya capturado al Sacerdote.</I>
+
+[H.]
+<h2>¡Misión Cumplida!</h2>
+¡Has capturado al sacerdote! Normalmente, ahora lo sacrificarías a las Furias, pero esperaremos hasta el próximo tutorial para presentarlo.
+<p>
+Eso completa el Tutorial Tres. El siguiente tutorial describirá cómo usar los lanzadores de discos solares y los cañones solares para diezmar a tus enemigos y cómo sacrificarte por nuevos conocimientos.
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar tutoriales,LeaveBattle,1
+$Button=Siguiente tutorial,MissionBegin,Tutorial4
+
+
+[END]
+																		 
+																		 

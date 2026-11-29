@@ -1,0 +1,71 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 1200
+myTech = "all"
+
+aiName = "Player"
+aiMoneyRechargeRate = 8    // About 3 minutes to get from 0 to reasonable wealth.
+aiTimeBetweenMoves = 2
+aiCollectors = 3
+aiGeyserAttachments = 3
+aiAllyList = "2;3;4;5"
+
+// First enemy to the upper right
+ai2Name = "Lord of Thunder"
+ai2Tech = "thunderBattery;bulf;thunderCannon;thunderBlocker;thunderArcher"
+ai2StartMoney = 0
+
+// Second enemy in the middle of the map
+ai3Name = "Lord of Rain"
+ai3Tech = "rainBattery;rainWalker;rainCannon;rainAviary;rainBlocker;rainBalloon"
+ai3StartMoney = 0
+
+// Lower-right corner enemy
+ai4Name = "Lord of Wind"
+ai4Tech = "windBattery;windWalker;windArcher;windAviary;windBlocker;windBalloon"
+ai4StartMoney = 0
+ai4Ability = "!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND"
+
+// Lower-right corner enemy
+ai5Name = "Storm Lord"
+ai5Tech = "sunWalker;thunderBlocker"
+ai5Collectors = 0
+ai5GeyserAttachments = 0
+ai5StartMoney = 0
+ai5Ability = "!COLLECT_STORM_POWER;!ATTACH_TO_ENEMY_ISLAND;!ENCIRCLE_ENEMY_ISLAND"
+
+title="Confrontation finale"
+
+[A.]
+<h2>Confrontation finale</h2>
+<i>"Tout était calme alors que nous approchions des forteresses, même si l'air était déjà épais de la bataille à venir et de la puanteur de nos morts imminentes."<br>
+--entrée de journal, Trin Hursperints</i>
+<p>
+Dans une manœuvre audacieuse, votre île s'est enfoncée profondément en territoire ennemi : jusqu'au cœur de leur empire maléfique !
+<p>
+Vous avez maintenant découvert les derniers bastions des princes sombres du vent, de la pluie et du tonnerre. Battez-les au combat et remportez la victoire ultime !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Faites savoir maintenant que vous seul dirigez Nimbus ! Laissez le monde entier se tenir dans l’ombre de votre pouvoir ultime ! Laissez les Seigneurs des Ténèbres vous approcher sur le ventre pour implorer leur vie ! Laissez les Furies faire ce que vous voulez pour toujours !
+<$Config,Done{mission.fileName}=1>
+$Button=OK,MissionAbort,1
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+Vous étiez le dernier espoir de sauver Nimbus des Ténèbres ultimes, mais vous avez échoué. En raison de votre insolence, les Seigneurs des Ténèbres ont décrété que chaque Nimbien vivrait une éternité de pauvreté, de maladie et de servitude. 
+$Button=Continuer,Tell,TryAgain
+
+[END]
+																		 
+																		 

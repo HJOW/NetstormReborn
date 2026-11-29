@@ -1,0 +1,57 @@
+﻿[Header]
+missiontype="tutorial"
+
+denysalvage=1
+missionnumber=5
+moregeysers=0
+
+mystartmoney=0
+mytech=""
+myallylist=""
+
+title="Todesbrücke"
+
+ai2name="Lord NoChance"
+ai2tech=""
+ai2startmoney=0
+
+[Options]
+
+[A.]
+<h2>Todesbrücke</h2>
+<i>~y„Die, die Sie normalerweise zuletzt auswählen, werden Sie vielleicht überraschen.“<br>
+-Bulf-Sympathisant</i>
+<p>~wNach einem Streit zwischen Ihnen und einem bösen Lord geraten Sie beide in eine sehr prekäre Situation, doch Sie sind im Vorteil, da sein Priester bewegungsunfähig wird ... Aus dem Inneren der gelben Kugel hören Sie den bösen Lord lachen:
+<p>
+~o~B~E„Hahah, du wirst nie einen deiner Beißer an meiner Brückenverteidigung vorbeibringen!“
+<p>
+~.~B~wkannst du?
+<p>~B~E~rZiel:~.~B~w  Führen Sie die Sammler über die Brücke, um den Priester abzuholen. Dies dient lediglich dazu, Ihnen ein Gefühl dafür zu vermitteln, wozu jeder Wanderer fähig ist.
+<p>~B~E~oHinweis:~.~B~w  Sie können sie alle auf einmal per senden ~jSchichtkommissionierung ~wSie, aber man kann ihnen nicht befehlen, alle den Priester auf diese Weise abzuholen. Wenn Sie sie einzeln verschicken, werden die Stärken und Schwächen des Sammlers deutlicher
+<p>     <!"sunwalker.*">          <!"bulf.*">        <!"windwalker.*">                     <!"rainwalker.*">
+<p>„Golem“<!"mana.11">     „Bulf“<!"mana.10">      „Segelläufer“<!"mana.8">      „Kristallkrabbe“<!"mana.9">
+$Button=Technologie verfügbar,ShowTechnology,55
+$Button=Lasst uns das machen!,DoNothing,0
+</?>
+
+[succeeded][ai2priestcaptured]
+<h2>~oNEINOOOOOOOOOOOO!!!!</h2>
+<p>~wDer böse Lord schreit, als du es schaffst, direkt auf ihn zuzugehen und seinen Priester zu fangen, nichts ist unmöglich!“
+<$Config,Done{mission.fileName}=1>
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+$Button=Als nächstes,MissionBegin,BC6Mows76
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[Failed]
+<h2>Ähhh</h2>
+<p>Wie?!
+$Button=Trainingsmenü,MissionBegin,BC1Menu76
+<p>
+$Button=Neustart,Tell,TryAgain
+<p>
+$Button=Missionen verlassen,MissionAbort,0
+
+[END]

@@ -1,0 +1,51 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 2000
+myTech = "sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence"
+
+aiName = "Prince of Rain"
+aiTech = "sunWalker;sunArcher;rainBattery;rainAviary;rainCannon;rainBalloon;rainBlocker;rainWalker;rainFence;sunBalloon"
+aiStartMoney = 6000
+aiGeyserAttachments = 4
+aiCollectors = 4
+aiTimeBetweenMoves = 3
+
+title="¡Lluvia contra lluvia!"
+
+[Options]
+
+[A.]
+<h2>Lluvia vs. ¡Lluvia!</h2>
+<i>"Y así, deja que la lluvia reviva las guirnaldas de tu temible rabia".<br>
+--Embajador Halmuk Pelitan</i>
+<p>
+Has llegado al enfrentamiento final: debes llevar tu Templo de la Lluvia más fuerte contra la isla natal del Príncipe Oscuro de la Lluvia.
+<p>
+Diez mil almas nimbianas están atrapadas dentro de su malvado templo. ¡Destrúyelo, sacrifica a su Sumo Sacerdote y venga diez mil muertes!
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+Has masacrado al Sumo Sacerdote del Príncipe Oscuro, arrasado su Templo y liberado diez mil almas nimbianas al gran Más Allá. Cantan eternas alabanzas y agradecimientos a tu nombre.
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,RunForIt
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+¡Tus valientes y leales fuerzas nimbianas han sido aplastadas a manos del Príncipe Oscuro de la Lluvia! Sus almas (y las suyas) han sido arrojadas a su malvado Templo para una eternidad de tormento.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

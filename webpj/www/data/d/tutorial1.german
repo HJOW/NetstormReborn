@@ -1,0 +1,162 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "BridgeTheGap"
+denySalvage = 1
+denyAscend = 1
+tutorialNumber = 1
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex"
+
+myStartMoney = 0
+myTech = ""
+
+aiOff = 1
+aiNoTemple = 1
+
+title = "Kunst des Brückenbaus"
+
+[Options]
+
+[A.]
+<h2>NetStorm!</h2>
+<i>"Wer nach Frieden strebt, muß zum Krieg rüsten." -Verfasser unbekannt</i>
+<p>
+Die Zielsetzung in NetStorm ist denkbar einfach: Nehmen Sie die feindlichen Priester gefangen, und opfern Sie sie den Furien, um als Gegenleistung Wissen und Macht zu erlangen.
+<p>
+Ebenso leicht verständlich ist die NetStorm-Spielsteuerung:
+<p>
+Klicken Sie die <c>linke Maustaste</c>, um Objekte aufzunehmen oder abzulegen.
+<br>
+Klicken Sie die <c>rechte Maustaste</c>, um weitere Optionen und Informationen aufzurufen.
+<p>
+Um den Bildschirm zu scrollen, bewegen Sie den Mauszeiger auf bzw. über den Bildrand (im Vollbildmodus oder im Fenstermodus bei einer Auflösung von 640x480), oder halten Sie die <c>ALT</c>-Taste gedrückt, um entsprechend der Mauszeigerbewegung bzw. -position zu scrollen (in allen Bildschirmmodi).
+<p>
+Durch Betätigung der <c>ESC</c>-Taste wird das Optionen-Menü am oberen Bildschirmrand aktiviert.
+$Button=WEITER,Tell,A1.
+
+[A1.]
+<h2>Scrollen</h2>
+Probieren Sie zunächst einmal, über Ihre Insel zu scrollen. 
+<I>Nachdem Sie ein wenig umhergescrollt haben, drücken Sie die Taste F4, um die Ansicht wieder auf Ihre Insel zu fokussieren. Die Übungsmission wird anschließend automatisch fortgesetzt.</I>
+<p>
+Sie können jederzeit die Taste <c>F8</c> drücken, um sich die Beschreibung dieser Übungsmission nochmals einblenden zu lassen.
+$Button=ZURÜCK,Tell,A.
+$Button=OK,DoNothing,0
+
+
+[B.]
+<h2>Brücken</h2>
+<i>"Mögen die Inseln von den Brücken gehalten werden<br>
+und die Brücken von den Lüften."<br>
+--Verfasser unbekannt</i>
+<p>
+Auf der linken Seite des Bildschirms befindet sich das Produktionsfenster, in dem unterschiedlich geformte Brückenteile abgebildet sind. Klicken Sie eines davon mit der <c>linken Maustaste</c> an, um es aufzunehmen. Bewegen Sie das Brückenteil an eine beliebige Stelle am Rand Ihrer Insel, und klicken Sie schließlich erneut die <c>linke Maustaste</c>, um es dort abzulegen.
+<p>
+Brücken können nur an den <i>Rändern</i> einer Insel oder an den <i>freien</i> Enden anderer Brückenteile angelegt werden. 
+Wird das ausgewählte Brückenteil im Mauszeiger in roter Farbe angezeigt, kann es an der jeweiligen Stelle nicht abgelegt werden.
+<p>
+An manchen Stellen der Inselränder befindet sich Klippenvegetation. Hier können keine Brückenteile errichtet werden.
+<p>
+<I>Versuchen Sie nun, ein paar Brückenteile abzulegen.</I>
+<p>
+ZUR ERINNERUNG: Mit <c>F8</c> können Sie sich jederzeit die Beschreibung der aktuellen Übungsmission erneut einblenden lassen.
+$Button=OK,DoNothing,0
+
+
+[C.]
+<h2>Brückenteile drehen</h2>
+<i>"Wenn die kürzeste Entfernung zwischen zwei Punkten eine gerade Linie wäre, würden wir doch wohl kaum derartig verwinkelte Brücken bauen, oder?" --Euklidius, 4. Jahrhundert
+</i>
+<p>
+Wenn ein Brückenteil nicht wie gewünscht ausgerichtet ist, klicken Sie die <c>rechte Maustaste</c>, um es in eine andere Stellung zu drehen. Mit einem Klick auf die <c>linke Maustaste</c> legen Sie es wie gewohnt in der Landschaft ab.
+<p>
+Wenn Sie versehentlich ein falsches Brückenteil aufgenommen haben, drücken Sie einfach die <c>ESC</c>-Taste, um es wieder in das Produktionsfenster zurückzulegen. Alternativ können Sie den Mauszeiger auch wieder in das Produktionsfenster bewegen und dort die <c>linke Maustaste</c> klicken.
+<p>
+Hinweis: Statt die Maus zu benutzen, können Sie die Brückenteile entsprechend ihrer Positionen im Produktionsfenster auch schnell und bequem mit Hilfe der Tasten <c>q</c>, <c>w</c>, <c>a</c> und <c>s</c> auswählen. 
+$Button=WEITER,Tell,C1.
+
+[C1.]
+<h2>Beschaffenheit der Brückenteile</h2>
+Wenn ein Brückenteil im Produktionsfenster erscheint, hat es zunächst Risse. Lassen Sie es eine Weile unbenutzt dort liegen, und Sie werden feststellen, daß es sich nach und nach stabilisiert.
+Rissige Brückenteile sind instabil und brechen schnell. Dementsprechend leidet die Qualität der gesamten Brücke, wenn Sie ein Brückenteil zu früh anlegen, und Sie haben dann möglicherweise später das Nachsehen!
+<p>
+Frei schwebende Brückenteile, die nicht an irgendeiner Insel angelegt sind, brechen unter ihrem eigenen Gewicht zusammen. Alles, was sich zu diesem Zeitpunkt auf dem Brückenteil befindet, stürzt mit ihm in die Tiefe!
+<p>
+<I>Die Übungsmission wird automatisch fortgesetzt, nachdem Sie einige weitere Brückenteile plaziert haben.</I>
+(Probieren Sie, die Teile durch Anklicken der <c>rechten Maustaste</c> in verschiedene Stellungen zu drehen!)
+
+$Button=ZURÜCK,Tell,C.
+$Button=OK,DoNothing,0
+
+[D.]
+<h2>Sturmkraft, Teil 1</h2>
+<i>"Die Entstehung der Kristalle in einem Geysir zu beobachten, ist, als ob man zusieht, wie weißes Feuer zu Eis wird."
+--Freiken Drupe, Nimbischer Naturkundler</i>
+<p>
+Oberhalb des Produktionsfensters wird angezeigt, wieviel Sturmkraft Sie gerade besitzen. Die Sturmkraft dient im Wolkenreich von Nimbus in erster Linie als Zahlungsmittel: Ohne Sturmkraft können keinerlei Kampfeinheiten errichtet werden. Errichtung und Zerstörung stehen in direktem Zusammenhang mit der verfügbaren Sturmkraftmenge - und genau aus diesem Grund sollten Sie so viel Sturmkraft wie möglich ansammeln!
+<p>
+Aus den Geysiren können Sturmkristalle abgebaut werden, die in Sturmkraft umgewandelt werden.
+<p>
+       <!"geyser.*">                          <!"nugget.*"><br>
+"Sturmgeysir"       "Sturmkristall"
+$Button=WEITER,Tell,D1.
+
+[D1.]
+<h2>Sturmkraft, Teil 2</h2>
+Errichten Sie eine Brückenverbindung zwischen Ihrer Insel und einer Geysirplattform. Sollte es Ihnen nicht auf Anhieb gelingen, die Brücke am Geysir anzulegen, geben Sie nicht gleich auf - das zielgenaue Anlegen erfordert ein wenig Übung. Warten Sie eine Weile, bis die falsch plazierten Brückenteile zusammenbrechen, und versuchen Sie es dann mit einem anders geformten Teil noch einmal.
+<p>
+Sobald ein Brückenteil so plaziert ist, daß es bündig an der Insel anliegt, erscheint am Ende des Brückenteils eine kleine Verlängerung, die den verbleibenden Zwischenraum überbrückt. Auf diese Weise können Sie schnell und einfach feststellen, ob das Brückenteil korrekt am Geysir abschließt.
+<p>
+Hinweis: Damit das korrekte Anlegen von Brückenteilen an Plattformen oder Inseln etwas einfacher vonstatten geht, können Sie mit Hilfe der Taste <c>F2</c> alle Objekte ausblenden bzw. transparent darstellen lassen.
+Um die Objekte wieder einzublenden, drücken Sie erneut <c>F2</c>.
+<p>
+<I>Sobald Sie eine Brückenverbindung zu einem Geysir hergestellt haben, wird die Übungsmission automatisch fortgesetzt.</I>
+<p>
+       <!"geyser.*"><br>
+"Sturmgeysir"
+$Button=ZURÜCK,Tell,D.
+$Button=OK,DoNothing,0
+
+
+[E.]
+<h2>Abbau von Sturmkraft</h2>
+Nachdem Sie nun einen Zugang zu einem Geysir geschaffen haben, können Sie mit dem Abbau der darin befindlichen Sturmkristalle beginnen.
+<p>
+Klicken Sie mit der <c>linken Maustaste</c> zunächst auf Ihren Priester und dann auf den Geysir. Der Priester betritt daraufhin den Geysir, sammelt einen Sturmkristall ein und kommt wieder heraus.
+<p>
+Hinweis: Drücken Sie die Taste <c>F5</c>, um die Ansicht auf Ihren Priester zu fokussieren.
+<p>
+<I>Die Übungsmission wird fortgesetzt, sobald Ihr Priester mitsamt einem Sturmkristall zum Tempel zurückkehrt.</I>
+<p>
+     <!"priest.*"><br>
+     "Priester"<br>
+
+$Button=OK,DoNothing,0
+
+[F.]
+<h2>Der Tempel</h2>
+Der Priester pendelt nun ständig zwischen Geysir und Tempel hin und her und liefert bei jedem Besuch im Tempel einen eingesammelten Kristall ab.
+<p>
+Der Tempel besitzt die magische Fähigkeit, Sturmkristalle in Sturmkraft umzuwandeln; dementsprechend wächst Ihr oberhalb des Produktionsfensters angezeigter Sturmkraftbestand gemäß der abgelieferten Sturmkristalle an.
+<p>
+Lassen Sie Ihren Priester solange Sturmkristalle einsammeln, bis Sie 600 Sturmkrafteinheiten besitzen. In der Zwischenzeit sollten Sie weitere Brückenverbindungen zu anderen Geysiren errichten.
+
+
+[G.]
+<h2>Mission erfolgreich abgeschlossen!</h2>
+Herzlichen Glückwunsch, Sie haben die erste Übungsmission erfolgreich absolviert.
+<p>
+In der nächsten Übungsmission erfahren Sie, wie Kampfeinheiten errichtet werden.
+<$Config,Done{mission.fileName}=1>
+$Button=Übungsmission verlassen,LeaveBattle,1
+$Button=Nächste Übungsmission,MissionBegin,Tutorial2
+
+[NoBridgeYet]
+Üben Sie zunächst das Scrollen des Bildschirms. Drücken Sie danach die Taste <c>F4</c>, um zu Ihrer Insel zurückzukehren und anschließend mit dem Thema Brückenbau fortzufahren.
+
+[END]
+																		 
+																		 

@@ -1,0 +1,3591 @@
+﻿// 공통 번역표. 원문 독일어 우선 재사용, 누락 문구는 영어 기준 기계 번역 후 구조 검증.
+
+***
+EVERYONE
+---
+TODOS
+===
+
+***
+ALLIES
+---
+ALIADOS
+===
+
+***
+BATTLE
+---
+BATALLA
+===
+
+***
+Save Fortress As?
+---
+¿Guardar fortaleza como?
+===
+
+***
+New Save-Game Name?
+---
+¿Nuevo nombre para guardar partida?
+===
+
+***
+%s (~rCORRUPT~.)
+---
+%s (~rCORRUPTO~.)
+===
+
+***
+Loading
+---
+Cargando
+===
+
+***
+Please Wait
+---
+Por favor espera
+===
+
+***
+Warning, you are low on virtual memory.  You may have problems running NetStorm.
+Free disk space on your hard drive to increase virtual memory.
+---
+Advertencia, tienes poca memoria virtual. Es posible que tengas problemas para ejecutar NetStorm. Libere espacio en su disco duro para aumentar la memoria virtual.
+===
+
+***
+Low Memory
+---
+Memoria baja
+===
+
+***
+You may not run more than one copy of NetStorm simultaneously.
+---
+No puede ejecutar más de una copia de NetStorm simultáneamente.
+===
+
+***
+Sorry...
+---
+Lo siento...
+===
+
+***
+Activision and Titanic Entertainment Present: NetStorm
+---
+Activision y Titanic Entertainment presentan: NetStorm
+===
+
+***
+The game is not properly installed.
+Please re-run setup.
+
+---
+El juego no está instalado correctamente. Vuelva a ejecutar la configuración.
+
+===
+
+***
+Fatal Error
+---
+Error fatal
+===
+
+***
+Unrecoverable Exception!
+---
+¡Excepción irrecuperable!
+===
+
+***
+NetStorm will now shutdown.
+---
+NetStorm ahora se apagará.
+===
+
+***
+Everyone
+---
+todos
+===
+
+***
+Allies
+---
+Aliados
+===
+
+***
+Friends
+---
+Amigos
+===
+
+***
+Battle
+---
+batalla
+===
+
+***
+~y~ESend To:
+---
+~y~EEnviar a:
+===
+
+***
+Cost: ~i%d~[IfortGump.3]~.
+
+---
+Costo: ~i%d~[IfortGump.3]~.
+
+===
+
+***
+~r~ENeed more Storm Power to Build!
+
+---
+~r~E¡Necesitamos más poder de tormenta para construir!
+
+===
+
+***
+Salvage for %d~[IfortGump.3]
+---
+Salvamento para %d~[IfortGump.3]
+===
+
+***
+Storm Power Available
+---
+Energía de tormenta disponible
+===
+
+***
+Production Window
+---
+Ventana de producción
+===
+
+***
+Priest can't get here.
+---
+El sacerdote no puede llegar aquí.
+===
+
+***
+Must be placed over constructing artifact
+---
+Debe colocarse sobre el artefacto en construcción.
+===
+
+***
+Cannot place here
+---
+No se puede colocar aquí
+===
+
+***
+Energy not satisfied
+---
+Energía no satisfecha
+===
+
+***
+Only on Controlled Island
+---
+Sólo en Isla Controlada
+===
+
+***
+ Level %s
+---
+ Nivel %s
+===
+
+***
+None
+---
+Ninguno
+===
+
+***
+Put Knowledge into Production
+---
+Poner el conocimiento en producción
+===
+
+***
+Knowledge Available
+
+---
+Conocimiento disponible
+
+===
+
+***
+Production Slots Available: %s
+
+---
+Espacios de producción disponibles: %s
+
+===
+
+***
+ Again
+---
+ otra vez
+===
+
+***
+All Knowledge is in Production
+---
+Todo el conocimiento está en producción.
+===
+
+***
+Upgrade costs %s%d~[IfortGump.3]
+---
+Costos de actualización %s%d~[IfortGump.3]
+===
+
+***
+Cancel
+---
+Cancelar
+===
+
+***
+Your Description Here
+---
+Tu descripción aquí
+===
+
+***
+New battle description:
+---
+Nueva descripción de la batalla:
+===
+
+***
+Please type in your player name.
+---
+Por favor escribe tu nombre de jugador.
+===
+
+***
+New Player SubId?
+---
+¿SubID de nuevo jugador?
+===
+
+***
+Player %s
+
+---
+Jugador %s
+
+===
+
+***
+Status: ~iOnline~.
+
+---
+Estado: ~iEn línea~.
+
+===
+
+***
+Status: ~r~EDISCONNECTED~.
+
+---
+Estado: ~r~EDESCONECTADO~.
+
+===
+
+***
+Priest: ~i%s~.
+
+---
+Sacerdote: ~i%s~.
+
+===
+
+***
+Dead
+---
+muerto
+===
+
+***
+Captured
+---
+capturado
+===
+
+***
+Alive
+---
+vivo
+===
+
+***
+Allied with ~i%s~.
+---
+Aliado con ~i%s~.
+===
+
+***
+(One-Way)
+---
+(unidireccional)
+===
+
+***
+Allied with nobody.
+
+---
+Aliado con nadie.
+
+===
+
+***
+Reliability: ~i%d%%~.
+
+---
+Fiabilidad: ~i%d%%~.
+
+===
+
+***
+Games Played: ~i%d~.
+
+---
+Juegos jugados: ~i%d~.
+
+===
+
+***
+View Player Info
+---
+Ver información del jugador
+===
+
+***
+Ignore chat
+---
+Ignorar chat
+===
+
+***
+Find Priest!
+---
+¡Encuentra al sacerdote!
+===
+
+***
+Send %s1000~[IfortGump.3]
+---
+enviar %s1000~[IfortGump.3]
+===
+
+***
+Un-mark as Friend
+---
+Desmarcar como amigo
+===
+
+***
+Mark as Friend
+---
+Marcar como amigo
+===
+
+***
+Break Alliance
+---
+Romper alianza
+===
+
+***
+Request Alliance
+---
+Solicitar Alianza
+===
+
+***
+Hide/Show chat - ~iF3~.
+---
+Ocultar/Mostrar chat - ~iF3~.
+===
+
+***
+Refresh Zones
+---
+Actualizar zonas
+===
+
+***
+Hide buildings - ~iF2~.
+---
+Ocultar edificios - ~iF2~.
+===
+
+***
+View Home Temple - ~iF4~.
+---
+Ver el templo principal - ~iF4~.
+===
+
+***
+View Your Priest - ~iF5~.
+---
+Ver a su sacerdote - ~iF5~.
+===
+
+***
+View Knowledge - ~iF6~.
+---
+Ver conocimiento - ~iF6~.
+===
+
+***
+Hide Island Ownership - ~iF7~.
+---
+Ocultar propiedad de la isla - ~iF7~.
+===
+
+***
+Review Mission Objectives - ~iF8~.
+---
+Revisar los objetivos de la misión - ~iF8~.
+===
+
+***
+View Player List - ~iF9~.
+---
+Ver lista de jugadores - ~iF9~.
+===
+
+***
+Find Local Server
+---
+Buscar servidor local
+===
+
+***
+~E~Select Server
+
+---
+~E~Selegir servidor
+
+===
+
+***
+Kickoff "%s"?
+
+---
+Inicio "%s"?
+
+===
+
+***
+Failed
+---
+Fallido
+===
+
+***
+Add New Server...
+---
+Agregar nuevo servidor...
+===
+
+***
+Adjust Direct Draw
+---
+Ajustar dibujo directo
+===
+
+***
+Window Mode
+---
+Modo ventana
+===
+
+***
+Direct Draw / Full Screen
+---
+Dibujo directo / Pantalla completa
+===
+
+***
+Sound On
+---
+Sonido activado
+===
+
+***
+Play Music
+---
+Reproducir música
+===
+
+***
+Wind Noise
+---
+Ruido del viento
+===
+
+***
+Speaker Swap L/R
+---
+Intercambio de altavoces L/R
+===
+
+***
+Default
+---
+Predeterminado
+===
+
+***
+Low
+---
+Bajo
+===
+
+***
+Medium
+---
+Medio
+===
+
+***
+High
+---
+Alto
+===
+
+***
+Sound Quality
+---
+Calidad de sonido
+===
+
+***
+Volume 1
+---
+Volumen 1
+===
+
+***
+Volume 2
+---
+Volumen 2
+===
+
+***
+Volume 3
+---
+Volumen 3
+===
+
+***
+Volume 4
+---
+Volumen 4
+===
+
+***
+Volume 5
+---
+Volumen 5
+===
+
+***
+Sound Effect Volume
+---
+Volumen del efecto de sonido
+===
+
+***
+Music Volume
+---
+Volumen de música
+===
+
+***
+Edge Scroll in Fullscreen
+---
+Desplazamiento de borde en pantalla completa
+===
+
+***
+Cursor Snap To Grid
+---
+Ajuste del cursor a la cuadrícula
+===
+
+***
+Auto-Demo
+---
+Demostración automática
+===
+
+***
+Tell Tips at Startup
+---
+Consejos para el inicio
+===
+
+***
+Pause - ~iShift-F9~.
+---
+Pausa - ~iMayús-F9~.
+===
+
+***
+Select Language
+---
+Seleccionar idioma
+===
+
+***
+Zacket Record During Battle
+---
+Registro de Zacket durante la batalla
+===
+
+***
+Force server death
+---
+Forzar la muerte del servidor
+===
+
+***
+Allow Reconnect
+---
+Permitir reconectar
+===
+
+***
+Stall for 12 seconds
+---
+Detenerse durante 12 segundos
+===
+
+***
+Stall for 15 seconds
+---
+Detenerse durante 15 segundos
+===
+
+***
+%s (Level %d)
+---
+%s (Nivel %d)
+===
+
+***
+~y%s - not available in demo
+---
+~y%s - no disponible en demostración
+===
+
+***
+Altar at Max Level
+---
+Altar al nivel máximo
+===
+
+***
+Upgrade Altar to Level %d
+---
+Mejora el altar al nivel %d
+===
+
+***
+ADVANCE TO RANK %s!!
+---
+AVANZAR AL RANGO %s!!
+===
+
+***
+Get 5,000 ~[IfortGump.3]
+---
+Consigue 5000 ~[IfortGump.3]
+===
+
+***
+Save as...
+---
+Guardar como...
+===
+
+***
+Add Island
+---
+Agregar isla
+===
+
+***
+Cracked
+---
+agrietado
+===
+
+***
+Normal
+---
+Normal
+===
+
+***
+Hard
+---
+Difícil
+===
+
+***
+Test Battle
+---
+Batalla de prueba
+===
+
+***
+Main Menu
+---
+Menú principal
+===
+
+***
+Return to Editing
+---
+Volver a Edición
+===
+
+***
+Restart Demo
+---
+Reiniciar demostración
+===
+
+***
+Exit Demo
+---
+Salir de la demostración
+===
+
+***
+Restart Mission
+---
+Reiniciar misión
+===
+
+***
+Leave Mission
+---
+Dejar la misión
+===
+
+***
+Leave Battle In Shame
+---
+Deja la batalla avergonzada
+===
+
+***
+Leave Battle Honorably
+---
+Dejar la batalla honorablemente
+===
+
+***
+Declare a Draw
+---
+Declarar un empate
+===
+
+***
+Quit Game
+---
+Salir del juego
+===
+
+***
+Player List
+
+---
+Lista de jugadores
+
+===
+
+***
+, Level %d
+---
+, Nivel %d
+===
+
+***
+ - SERVER
+---
+ - SERVIDOR
+===
+
+***
+Game
+---
+juego
+===
+
+***
+Edit
+---
+Editar
+===
+
+***
+View
+---
+Ver
+===
+
+***
+Options
+---
+Opciones
+===
+
+***
+Players
+---
+Jugadores
+===
+
+***
+General Help - ~iF1~.
+---
+Ayuda general - ~iF1~.
+===
+
+***
+Technical Help
+---
+Ayuda técnica
+===
+
+***
+Version
+---
+Versión
+===
+
+***
+Debug
+---
+Depurar
+===
+
+***
+Cheat
+---
+hacer trampa
+===
+
+***
+Ignore Energy
+---
+Ignorar la energía
+===
+
+***
+Get 10,000
+---
+Consigue 10.000
+===
+
+***
+Font
+---
+fuente
+===
+
+***
+Cheats ON
+---
+Trucos activados
+===
+
+***
+Get 10,000~[IfortGump.3]
+---
+Consigue 10.000~[IfortGump.3]
+===
+
+***
+Make me an AI
+---
+Hazme una IA
+===
+
+***
+Set 0~[IfortGump.3]
+---
+Establecer 0~[IfortGump.3]
+===
+
+***
+Get Full Deck
+---
+Obtener mazo completo
+===
+
+***
+Get a free island
+---
+Consigue una isla gratis
+===
+
+***
+Edit Local Config...
+---
+Editar configuración local...
+===
+
+***
+Telnet to Master...
+---
+Telnet al maestro...
+===
+
+***
+Flag as Multiplayer
+---
+Marcar como multijugador
+===
+
+***
+Flag as Mission
+---
+Marcar como misión
+===
+
+***
+Flag as PlayerMade
+---
+Marcar como PlayerMade
+===
+
+***
+~w~3~EMultiplayer Options
+---
+~w~3~EOpciones multijugador
+===
+
+***
+Connect!
+---
+¡Conéctate!
+===
+
+***
+~ySave Game: ~w%s
+---
+~yGuardar juego: ~w%s
+===
+
+***
+~yPlayer Name: ~w%s
+---
+~yNombre del jugador: ~w%s
+===
+
+***
+~yServer: ~w%s
+---
+~yServidor: ~w%s
+===
+
+***
+~yProtocol: ~w%s
+---
+~yProtocolo: ~w%s
+===
+
+***
+Unnamed
+---
+Sin nombre
+===
+
+***
+Select LAN Protocol
+
+---
+Seleccione el protocolo LAN
+
+===
+
+***
+New Server Address?
+---
+¿Nueva dirección del servidor?
+===
+
+***
+New Server Port Number?
+---
+¿Nuevo número de puerto del servidor?
+===
+
+***
+New Server Nickname?
+---
+¿Nuevo apodo de servidor?
+===
+
+***
+Campaign
+---
+Campaña
+===
+
+***
+Multiplayer
+---
+Multijugador
+===
+
+***
+Demo
+---
+Demostración
+===
+
+***
+Help
+---
+Ayuda
+===
+
+***
+Intro
+---
+Introducción
+===
+
+***
+Credits
+---
+Créditos
+===
+
+***
+Quit
+---
+dejar de fumar
+===
+
+***
+~wServer not responding
+---
+~wEl servidor no responde
+===
+
+***
+~w%s not responding
+---
+~w%s no responder
+===
+
+***
+~w%s has disconnected
+---
+~w%s se ha desconectado
+===
+
+***
+~w%s is present
+---
+~w%s esta presente
+===
+
+***
+~w%s sent you Storm Power
+---
+~w%s te envió poder de tormenta
+===
+
+***
+~w%s wishes to declare a Draw
+---
+~w%s desea declarar un empate
+===
+
+***
+~w%s and %s are now Allies
+---
+~w%s y %s ahora son aliados
+===
+
+***
+~w%s and %s have broken their Alliance.
+---
+~w%s y %s han roto su Alianza.
+===
+
+***
+~wGame started!
+---
+~w¡El juego comenzó!
+===
+
+***
+~wGame completed!
+---
+~w¡Juego completado!
+===
+
+***
+~wGame Paused!
+---
+~w¡Juego en pausa!
+===
+
+***
+your game name here
+---
+tu nombre de juego aquí
+===
+
+***
+Battle Island
+
+---
+Isla de batalla
+
+===
+
+***
+Sail to here
+---
+Navega hasta aquí
+===
+
+***
+Game Server disconnected.  Reconnecting to new Game Server.
+---
+Servidor de juegos desconectado. Reconectándose al nuevo servidor de juegos.
+===
+
+***
+Initializing.
+---
+Inicializando.
+===
+
+***
+Connecting to Game Server. %s
+---
+Conexión al servidor de juegos. %s
+===
+
+***
+Game Server disconnected; reconnecting.
+---
+Servidor de juegos desconectado; reconectando.
+===
+
+***
+Reconnecting to Game Server %s
+---
+Reconectarse al servidor de juegos %s
+===
+
+***
+Contacting Game Server.
+---
+Contactando al servidor del juego.
+===
+
+***
+Connecting to Game Server %s
+---
+Conexión al servidor de juegos %s
+===
+
+***
+Server login failure.
+---
+Fallo de inicio de sesión en el servidor.
+===
+
+***
+Game Server disconnected; reconnecting. Countdown %d.
+---
+Servidor de juegos desconectado; reconectando. cuenta regresiva %d.
+===
+
+***
+Reconnecting to Game Server %s - Countdown %d.
+---
+Reconectarse al servidor de juegos %s - Cuenta regresiva %d.
+===
+
+***
+Contacting Game Server. Countdown %d.
+---
+Contactando al servidor del juego. cuenta regresiva %d.
+===
+
+***
+Connecting to Game Server %s - Countdown %d.
+---
+Conexión al servidor de juegos %s - Cuenta regresiva %d.
+===
+
+***
+Connection to Game Server lost.
+---
+Se perdió la conexión con el servidor de juegos.
+===
+
+***
+Login to server denied.
+---
+Acceso denegado al servidor.
+===
+
+***
+Searching for local %s server.
+---
+buscando locales %s servidor.
+===
+
+***
+Local %s server found.
+---
+locales %s servidor encontrado.
+===
+
+***
+Becoming local %s server.
+---
+Convertirse en local %s servidor.
+===
+
+***
+Root Server login failure.
+---
+Error de inicio de sesión en el servidor raíz.
+===
+
+***
+Failed to connect.
+---
+No se pudo conectar.
+===
+
+***
+Contacting Root Server.
+---
+Contactando al servidor raíz.
+===
+
+***
+Root Server connected. Awaiting login reply.
+---
+Servidor raíz conectado. Esperando respuesta de inicio de sesión.
+===
+
+***
+Contacting Challenge Server.
+---
+Contactando al servidor de desafío.
+===
+
+***
+Challenge Server login failure.
+---
+Fallo de inicio de sesión en el servidor de desafío.
+===
+
+***
+Challenge Server connected. Awaiting login reply.
+---
+Servidor de desafío conectado. Esperando respuesta de inicio de sesión.
+===
+
+***
+Challenge server login denied:%s
+---
+Inicio de sesión del servidor de desafío denegado:%s
+===
+
+***
+Challenge Server connection lost.
+---
+Se perdió la conexión al servidor de desafío.
+===
+
+***
+Communicating with Challenge Server.
+---
+Comunicándose con el servidor Challenge.
+===
+
+***
+Creating Islands.
+---
+Creando islas.
+===
+
+***
+You
+---
+tu
+===
+
+***
+Battle can not be restarted because there is no one to reconnect to.
+---
+La batalla no se puede reiniciar porque no hay nadie con quien volver a conectarse.
+===
+
+***
+Yes
+---
+si
+===
+
+***
+No
+---
+No
+===
+
+***
+A battle was started %2.1f minutes ago, but was not cleanly exited.  Attempt to reconnect?%s
+---
+Se inició una batalla %2.1f hace minutos, pero no salió limpiamente. ¿Intentar volver a conectarse?%s
+===
+
+***
+Starting Mission...
+---
+Misión inicial...
+===
+
+***
+Reconnecting to new Game Server. Transferring.
+---
+Reconectándose al nuevo servidor de juegos. Transferencia.
+===
+
+***
+Connected to server %s - Transferring.
+---
+Conectado al servidor %s - Transferencia.
+===
+
+***
+: ~iReady~.
+---
+: ~iListo~.
+===
+
+***
+: ~iTransferring~.
+---
+: ~iTransferencia~.
+===
+
+***
+: ~iDisconnected~.
+---
+: ~idesconectado~.
+===
+
+***
+: ~iPending~.
+---
+: ~iPendiente~.
+===
+
+***
+: ~iConnecting~.
+---
+: ~iConectando~.
+===
+
+***
+
+
+There may be Internet traffic, or the Server
+may have a slow Internet connection which is
+taking longer than expected. You can abort
+this game, or continue waiting to get in. Most
+games reconnect correctly even after long delays.
+$ButtonInstant=Abort,LeaveBattle,3
+
+---
+
+
+Es posible que haya tráfico de Internet o que el servidor tenga una conexión a Internet lenta que esté tardando más de lo esperado. Puedes cancelar este juego o continuar esperando para ingresar. La mayoría de los juegos se vuelven a conectar correctamente incluso después de largas demoras. $ButtonInstant=Abortar,DejarBatalla,3
+
+===
+
+***
+
+
+Some players are not connected and may
+not make it back. Press Start to begin now.$ButtonInstant=Start,ServerForceBattleStart,0 
+---
+
+
+Algunos jugadores no están conectados y es posible que no regresen. Presione Inicio para comenzar ahora.$ButtonInstant=Inicio,ServerForceBattleStart,0 
+===
+
+***
+~.~3%s~*~.
+
+%s
+Time Remaining: ~i%d~.%s
+---
+~.~3%s~*~.
+
+%s
+Tiempo restante: ~i%d~.%s
+===
+
+***
+Becoming Server
+---
+Convertirse en servidor
+===
+
+***
+Starting Game
+---
+Juego inicial
+===
+
+***
+(unknown)
+---
+(desconocido)
+===
+
+***
+(demo)
+---
+(demostración)
+===
+
+***
+(beta)
+---
+(beta)
+===
+
+***
+Leave this Battle
+---
+Deja esta batalla
+===
+
+***
+View your Player Info
+---
+Ver la información de tu jugador
+===
+
+***
+Change Description...
+---
+Cambiar descripción...
+===
+
+***
+Incompatible
+---
+incompatible
+===
+
+***
+Challenge Area (id %d)
+
+---
+Área de desafío (identificación %d)
+
+===
+
+***
+~yNum Players:~.%d
+
+---
+~yNúmero de jugadores:~.%d
+
+===
+
+***
+~yNum Friends:~.%d
+
+---
+~yNúmero de amigos:~.%d
+
+===
+
+***
+Decend to this Level
+---
+Desciende a este nivel
+===
+
+***
+About
+---
+Acerca de
+===
+
+***
+Refresh Information
+---
+Actualizar información
+===
+
+***
+BATTLEMASTER
+
+---
+MAESTRO DE BATALLA
+
+===
+
+***
+Players:%d  Avg Level:%d
+---
+Jugadores:%d  Nivel promedio:%d
+===
+
+***
+Empty
+---
+vacio
+===
+
+***
+Friends:%d
+---
+Amigos:%d
+===
+
+***
+~r~EBATTLEMASTER
+---
+~r~EMAESTRO DE BATALLA
+===
+
+***
+Start Battle
+---
+Iniciar batalla
+===
+
+***
+~w~E~3Exclude which unit:
+---
+~w~E~3Excluir qué unidad:
+===
+
+***
+~y~EExcluded Units:
+---
+~y~EUnidades excluidas:
+===
+
+***
+Remove exclusion of %s?
+
+---
+Eliminar la exclusión de %s?
+
+===
+
+***
+~w~E%s
+Players in Zone %d
+
+---
+~w~E%s
+Jugadores en zona %d
+
+===
+
+***
+LAN Server
+---
+Servidor LAN
+===
+
+***
+BATTLEMASTER
+
+
+---
+MAESTRO DE BATALLA
+
+
+===
+
+***
+~w~E%s
+Players in Battle (Zone %d)
+
+---
+~w~E%s
+Jugadores en batalla (zona %d)
+
+===
+
+***
+Battle Status Window
+---
+Ventana de estado de batalla
+===
+
+***
+Player List Window
+---
+Ventana de lista de jugadores
+===
+
+***
+Dismiss
+---
+Descartar
+===
+
+***
+Place New Islands
+
+---
+Lugar Nuevas Islas
+
+===
+
+***
+To the Beyond
+---
+Hacia el más allá
+===
+
+***
+Alignment: <c>%s</c>
+---
+Alineación: <c>%s</c>
+===
+
+***
+Alignment: <c>None</c>
+---
+Alineación: <c>Ninguno</c>
+===
+
+***
+Class: <c>%s</c>
+---
+Clase: <c>%s</c>
+===
+
+***
+Hits: <c>%d</c>
+---
+Visitas: <c>%d</c>
+===
+
+***
+Hits: <c>Invulnerable</c>
+---
+Visitas: <c>invulnerable</c>
+===
+
+***
+Range: <c>%d</c>
+---
+Rango: <c>%d</c>
+===
+
+***
+Range: <c>n/a</c>
+---
+Rango: <c>n/a</c>
+===
+
+***
+Damage: <c>%d</c>
+---
+Daño: <c>%d</c>
+===
+
+***
+Damage: <c>special</c>
+---
+Daño: <c>especial</c>
+===
+
+***
+Damage: <c>n/a</c>
+---
+Daño: <c>n/a</c>
+===
+
+***
+Cost in Storm Power: <c>%d</c>~[IfortGump.3]
+---
+Costo en poder de tormenta: <c>%d</c>~[IfortGump.3]
+===
+
+***
+Cost in Storm Power: <c>n/a</c>
+---
+Costo en poder de tormenta: <c>n/a</c>
+===
+
+***
+%s to Build: <c>%s</c>
+---
+%s para construir: <c>%s</c>
+===
+
+***
+%s to Build: <c>n/a</c>
+---
+%s para construir: <c>n/a</c>
+===
+
+***
+%s to Build: <c>None</c>
+---
+%s para construir: <c>Ninguno</c>
+===
+
+***
+Sacrifice
+---
+sacrificio
+===
+
+***
+OK
+---
+OK
+===
+
+***
+Back
+---
+Volver
+===
+
+***
+No help information available
+---
+No hay información de ayuda disponible
+===
+
+***
+Type
+---
+Tipo
+===
+
+***
+Chat Window
+---
+Ventana de conversación
+===
+
+***
+Select chat view
+---
+Seleccionar vista de chat
+===
+
+***
+Select help view
+---
+Seleccionar vista de ayuda
+===
+
+***
+Select research view
+---
+Seleccionar vista de investigación
+===
+
+***
+Select friend status view
+---
+Seleccionar vista de estado de amigo
+===
+
+***
+Current Production
+
+---
+Producción actual
+
+===
+
+***
+No Production Yet.
+
+---
+Aún no hay producción.
+
+===
+
+***
+View Current Production
+---
+Ver la producción actual
+===
+
+***
+Construct Building
+
+---
+construir edificio
+
+===
+
+***
+%sTemple
+---
+%stemplo
+===
+
+***
+Workshop
+---
+Taller
+===
+
+***
+%sConstruct~.
+---
+%sconstruir~.
+===
+
+***
+Prayer
+
+---
+Oración
+
+===
+
+***
+Pray for Devastation Spell
+---
+Orar por el hechizo de devastación
+===
+
+***
+%sPray~.
+---
+%sorar~.
+===
+
+***
+View Learned Knowledge
+---
+Ver conocimiento aprendido
+===
+
+***
+%d Priest%s
+---
+%d Sacerdote%s
+===
+
+***
+~y~EExcluded
+---
+~y~Eexcluido
+===
+
+***
+WIND
+---
+VIENTO
+===
+
+***
+RAIN
+---
+LLUVIA
+===
+
+***
+THUN.
+---
+THUN.
+===
+
+***
+SUN
+---
+SOL
+===
+
+***
+~0~w~ENot enough Storm Power to build this
+---
+~0~w~ENo hay suficiente Storm Power para construir esto
+===
+
+***
+~0~w~ENone in inventory
+---
+~0~w~ENinguno en el inventario
+===
+
+***
+Sky Overview
+---
+Descripción general del cielo
+===
+
+***
+Unspecified reason
+---
+Razón no especificada
+===
+
+***
+Login successful
+---
+Iniciar sesión exitosamente
+===
+
+***
+Initial info sent
+---
+Información inicial enviada
+===
+
+***
+Player already logged in
+---
+El jugador ya ha iniciado sesión
+===
+
+***
+Name length is bad
+---
+La longitud del nombre es mala.
+===
+
+***
+The server is full
+---
+El servidor esta lleno
+===
+
+***
+Unknown error
+---
+Error desconocido
+===
+
+***
+~g~3~E%s just arrived!
+
+---
+~g~3~E%s ¡recién llegado!
+
+===
+
+***
+%s
+%s%s%sLevel %d
+
+---
+%s
+%s%s%sNivel %d
+
+===
+
+***
+You have been kicked off!
+---
+¡Te han expulsado!
+===
+
+***
+ERROR: Invalid battle id
+---
+ERROR: ID de batalla no válida
+===
+
+***
+ERROR: Invalid battle slot id
+---
+ERROR: ID de espacio de batalla no válido
+===
+
+***
+That battle began before you got there
+---
+Esa batalla comenzó antes de que llegaras allí.
+===
+
+***
+A NetStorm CD is required to play in that battle.
+---
+A NetStorm Se requiere CD para jugar en esa batalla.
+===
+
+***
+Salvage
+---
+Salvamento
+===
+
+***
+Salvage gains %d~[IfortGump.3]
+---
+Ganancias de salvamento %d~[IfortGump.3]
+===
+
+***
+Salvage costs %d~[IfortGump.3]
+---
+Costos de salvamento %d~[IfortGump.3]
+===
+
+***
+Human Player
+---
+Jugador humano
+===
+
+***
+Player
+---
+Jugador
+===
+
+***
+Computer #%d
+---
+Computadora #%d
+===
+
+***
+english
+---
+ingles
+===
+
+***
+french
+---
+francés
+===
+
+***
+german
+---
+alemán
+===
+
+***
+spanish
+---
+español
+===
+
+***
+japanese
+---
+japonés
+===
+
+***
+portuguese
+---
+portugués
+===
+
+***
+Wind
+---
+viento
+===
+
+***
+Rain
+---
+Lluvia
+===
+
+***
+Thunder
+---
+Trueno
+===
+
+***
+Sun
+---
+sol
+===
+
+***
+archer
+---
+arquero
+===
+
+***
+cannon
+---
+cañón
+===
+
+***
+blocker
+---
+bloqueador
+===
+
+***
+aviary
+---
+aviario
+===
+
+***
+flyer
+---
+volante
+===
+
+***
+battery
+---
+bateria
+===
+
+***
+fence
+---
+valla
+===
+
+***
+walker
+---
+caminante
+===
+
+***
+balloon
+---
+globo
+===
+
+***
+misc
+---
+miscelánea
+===
+
+***
+CHEAT Set Owner
+---
+CHEAT Propietario del conjunto
+===
+
+***
+Nobody
+---
+nadie
+===
+
+***
+Owner
+---
+propietario
+===
+
+***
+Enemy
+---
+enemigo
+===
+
+***
+Ally
+---
+aliado
+===
+
+***
+
+Alignment: ~i%s~.
+---
+
+Alineación: ~i%s~.
+===
+
+***
+
+Class: ~i%s~.
+---
+
+Clase: ~i%s~.
+===
+
+***
+~y~[I%d.*]Invisible!~.
+
+---
+~y~[I%d.*]¡Invisibles!~.
+
+===
+
+***
+~y~[I%d.*]Paralyzed!~.
+
+---
+~y~[I%d.*]¡Paralizado!~.
+
+===
+
+***
+Meltdown!
+---
+¡Derretimiento!
+===
+
+***
+NetStorm has failed an assertion and can't continue. Please submit this info to http://www.titanic.com/netstorm/bugreport.cgi
+(To copy, select with mouse, then hit Ctrl-ins. Then hit Shift-Ins in your web browser.)
+---
+NetStorm ha fallado en una afirmación y no puede continuar. Por favor envíe esta información a http://www.titanic.com/netstorm/bugreport.cgi
+(Para copiar, seleccione con el mouse, luego presione Ctrl-ins. Luego presione Shift-Ins en su navegador web).
+===
+
+***
+NetStorm Assertion Failed
+---
+NetStorm Aserción fallida
+===
+
+***
+N
+---
+N
+===
+
+***
+NE
+---
+NE
+===
+
+***
+E
+---
+E
+===
+
+***
+SE
+---
+SE
+===
+
+***
+S
+---
+S
+===
+
+***
+SW
+---
+SW
+===
+
+***
+W
+---
+W
+===
+
+***
+NW
+---
+noroeste
+===
+
+***
+ for %s%d~[IfortGump.3]
+---
+ para %s%d~[IfortGump.3]
+===
+
+***
+Build Level %d %s%s
+---
+Nivel de construcción %d %s%s
+===
+
+***
+Build %s%s
+---
+construir %s%s
+===
+
+***
+Create %s for %s%d~[IfortGump.3]
+---
+crear %s para %s%d~[IfortGump.3]
+===
+
+***
+Clear away
+---
+Limpiar
+===
+
+***
+~wNothing
+---
+~wnada
+===
+
+***
+~wUnknown
+---
+~wDesconocido
+===
+
+***
+~r~E(Not while paralyzed)
+---
+~r~E(No mientras esté paralizado)
+===
+
+***
+~r~E(Not while flying)
+---
+~r~E(No mientras vuela)
+===
+
+***
+~r~E(Not here)
+---
+~r~E(No aquí)
+===
+
+***
+for %s%d~[IfortGump.3]
+---
+para %s%d~[IfortGump.3]
+===
+
+***
+%sCast~. ~i%s~.~[I%d.*] %s
+---
+%sElenco~. ~i%s~.~[I%d.*] %s
+===
+
+***
+About %s
+---
+Acerca de %s
+===
+
+***
+Carrying: ~i%s~.
+
+---
+Llevando: ~i%s~.
+
+===
+
+***
+%sDrop~. ~i%s~. %s
+---
+%ssoltar~. ~i%s~. %s
+===
+
+***
+~yCapturable!~.
+
+---
+~y¡Capturable!~.
+
+===
+
+***
+~yNot Connected!~.
+
+---
+~y¡No conectado!~.
+
+===
+
+***
+Storm Power: ~i%d~.
+
+---
+Poder de tormenta: ~i%d~.
+
+===
+
+***
+Slow
+---
+Lento
+===
+
+***
+Fast
+---
+Rápido
+===
+
+***
+Individual
+---
+individuo
+===
+
+***
+Shared
+---
+Compartido
+===
+
+***
+Short
+---
+corto
+===
+
+***
+Long
+---
+largo
+===
+
+***
+Bridge Slots
+---
+Ranuras de puente
+===
+
+***
+Unit Rate
+---
+Tarifa unitaria
+===
+
+***
+Knowledge
+---
+conocimiento
+===
+
+***
+Generator Range
+---
+Gama de generadores
+===
+
+***
+Kill Reward
+---
+Recompensa por matar
+===
+
+***
+Breakable Alliances
+---
+Alianzas rompibles
+===
+
+***
+~[IfortGump.3] per Geyser
+---
+~[IfortGump.3] por géiser
+===
+
+***
+%s Available
+
+---
+%s Disponible
+
+===
+
+***
+All %s is in Production
+---
+Todos %s está en producción
+===
+
+***
+Put %s into Production
+---
+poner %s en producción
+===
+
+***
+Aerial Attack
+---
+Ataque aéreo
+===
+
+***
+Aerial Transport
+---
+Transporte Aéreo
+===
+
+***
+Air Attack Base
+---
+Base de ataque aéreo
+===
+
+***
+Altar
+---
+Altar
+===
+
+***
+Bridge
+---
+puente
+===
+
+***
+Defense
+---
+Defensa
+===
+
+***
+Defensive Spell
+---
+Hechizo defensivo
+===
+
+***
+Energy
+---
+Energía
+===
+
+***
+Ground Transport
+---
+Transporte Terrestre
+===
+
+***
+High Priest
+---
+Sumo Sacerdote
+===
+
+***
+Offensive Spell
+---
+Hechizo ofensivo
+===
+
+***
+Production
+---
+Producción
+===
+
+***
+Residence
+---
+Residencia
+===
+
+***
+Shooter
+---
+tirador
+===
+
+***
+Source of Energy
+---
+Fuente de energía
+===
+
+***
+Spell
+---
+Hechizo
+===
+
+***
+Source of Storm Power
+---
+Fuente de poder de tormenta
+===
+
+***
+Bridge Harden
+---
+Puente endurecido
+===
+
+***
+Challenge Ring
+---
+Anillo de desafío
+===
+
+***
+Heal
+---
+sanar
+===
+
+***
+Large Farm
+---
+Granja Grande
+===
+
+***
+Outpost
+---
+Puesto de avanzada
+===
+
+***
+Paralysis
+---
+parálisis
+===
+
+***
+Small Farm
+---
+pequeña granja
+===
+
+***
+Treason
+---
+traición
+===
+
+***
+Tree
+---
+árbol
+===
+
+***
+Water Wheel
+---
+Rueda de agua
+===
+
+***
+Acid Barricade
+---
+Barricada ácida
+===
+
+***
+Air Ship
+---
+barco aéreo
+===
+
+***
+Arc Spire
+---
+Aguja del arco
+===
+
+***
+Artifact
+---
+artefacto
+===
+
+***
+Balloon
+---
+Globo
+===
+
+***
+Banner
+---
+pancarta
+===
+
+***
+Bulf
+---
+bulf
+===
+
+***
+Bulwark
+---
+baluarte
+===
+
+***
+City Gate
+---
+Puerta de la ciudad
+===
+
+***
+Cloud Floater
+---
+Flotador de nube
+===
+
+***
+Crossbow
+---
+Ballesta
+===
+
+***
+Crystal Crab
+---
+Cangrejo de cristal
+===
+
+***
+Decimation
+---
+Diezmado
+===
+
+***
+Devastation
+---
+Devastación
+===
+
+***
+Devil Maker
+---
+Creador del diablo
+===
+
+***
+Dust Devil
+---
+Diablo de polvo
+===
+
+***
+Edge Farm
+---
+Granja de borde
+===
+
+***
+Embassy
+---
+Embajada
+===
+
+***
+Empty Storm Geyser
+---
+Géiser de tormenta vacío
+===
+
+***
+Force Field
+---
+Campo de fuerza
+===
+
+***
+Fountain
+---
+fuente
+===
+
+***
+Golem
+---
+gólem
+===
+
+***
+Grove
+---
+arboleda
+===
+
+***
+Growing Ice Tower
+---
+Torre de hielo en crecimiento
+===
+
+***
+Homestead
+---
+Granja
+===
+
+***
+Ice Cannon
+---
+Cañón de hielo
+===
+
+***
+Ice Tower
+---
+Torre de Hielo
+===
+
+***
+Invisibility
+---
+Invisibilidad
+===
+
+***
+Island
+---
+isla
+===
+
+***
+Man o'War Pool
+---
+Piscina de Man o'War
+===
+
+***
+Man o'War
+---
+hombre de guerra
+===
+
+***
+Mansion
+---
+mansión
+===
+
+***
+Nimbian
+---
+nimbio
+===
+
+***
+Obelisk
+---
+Obelisco
+===
+
+***
+Player Stub
+---
+Trozo de jugador
+===
+
+***
+Point Blast
+---
+Explosión puntual
+===
+
+***
+Rain Generator
+---
+Generador de lluvia
+===
+
+***
+Rain Temple
+---
+Templo de la lluvia
+===
+
+***
+Rain Workshop
+---
+Taller de lluvia
+===
+
+***
+Rain {Focus}
+---
+Lluvia {Focus}
+===
+
+***
+River
+---
+río
+===
+
+***
+Sail Skater
+---
+patinador de vela
+===
+
+***
+Stone Tower
+---
+Torre de piedra
+===
+
+***
+Storm Crystal
+---
+Cristal de tormenta
+===
+
+***
+Storm Geyser
+---
+Géiser de tormenta
+===
+
+***
+Sun Barricade
+---
+Barricada del sol
+===
+
+***
+Sun Cannon
+---
+Cañón solar
+===
+
+***
+Sun Disc Thrower
+---
+Lanzador de disco solar
+===
+
+***
+Sun Generator
+---
+Generador solar
+===
+
+***
+Sun Workshop
+---
+Taller de sol
+===
+
+***
+Sun {Focus}
+---
+sol {Focus}
+===
+
+***
+Thunder Cannon
+---
+Cañón de trueno
+===
+
+***
+Thunder Generator
+---
+Generador de truenos
+===
+
+***
+Thunder Temple
+---
+Templo del Trueno
+===
+
+***
+Thunder Workshop
+---
+Taller de truenos
+===
+
+***
+Thunder {Focus}
+---
+Trueno {Focus}
+===
+
+***
+Trees
+---
+árboles
+===
+
+***
+Vander Tower
+---
+Torre Vander
+===
+
+***
+Wall
+---
+pared
+===
+
+***
+Whirlibase
+---
+Whirlibase
+===
+
+***
+Whirligig
+---
+perinola
+===
+
+***
+Wind Generator
+---
+Generador de viento
+===
+
+***
+Wind Temple
+---
+Templo del viento
+===
+
+***
+Wind Tower
+---
+Torre del viento
+===
+
+***
+Wind Workshop
+---
+Taller de viento
+===
+
+***
+Wind {Focus}
+---
+viento {Focus}
+===
+
+***
+Platform
+---
+Plataforma
+===
+
+***
+Language
+---
+Idioma
+===
+
+***
+Resolution
+---
+Resolución
+===
+
+***
+Anti-Aliasing
+---
+Antialiasing
+===
+
+***
+FSR 1.0 Upscaling
+---
+Mejora de FSR 1.0
+===
+
+***
+Pass Server Diagnostic 
+---
+Pasar diagnóstico del servidor 
+===
+
+***
+Pass Server Diagnostic
+---
+Pasar diagnóstico del servidor
+===
+
+***
+Previous
+---
+Anterior
+===
+
+***
+Next
+---
+Siguiente
+===
+
+***
+of
+---
+de
+===
+
+***
+Difficulty
+---
+Dificultad
+===
+
+***
+Easy
+---
+Fácil
+===
+
+***
+Frame Rate
+---
+Velocidad de fotogramas
+===
+
+***
+Reset All
+---
+Restablecer todo
+===
+
+***
+Hide/Show Island Themes - ~iShift F3~.
+---
+Ocultar/Mostrar temas de la isla - ~iMayús F3~.
+===
+
+***
+View Netstorm Knowledge - ~iF6~.
+---
+Ver Netstorm Conocimiento - ~iF6~.
+===
+
+***
+Counterclockwise Piece Rotation - ~iC~.
+---
+Rotación de piezas en sentido antihorario - ~iC~.
+===
+
+***
+Send Money
+---
+enviar dinero
+===
+
+***
+Send %s300~[IfortGump.3]
+---
+enviar %s300~[IfortGump.3]
+===
+
+***
+Send %s700~[IfortGump.3]
+---
+enviar %s700~[IfortGump.3]
+===
+
+***
+Send %s X~[IfortGump.3]
+---
+enviar %s X~[IfortGump.3]
+===
+
+***
+Send %s All~[IfortGump.3]
+---
+enviar %s Todos~[IfortGump.3]
+===
+
+***
+Whisper To
+---
+susurrar a
+===
+
+***
+ OBSERVER
+---
+ OBSERVADOR
+===
+
+***
+Refresh Zones - ~iF9~.
+---
+Actualizar zonas - ~iF9~.
+===
+
+***
+Scenario...
+---
+Escenario...
+===
+
+***
+640 by 480
+---
+640 por 480
+===
+
+***
+800 by 600
+---
+800 por 600
+===
+
+***
+1024 by 768
+---
+1024 por 768
+===
+
+***
+1280 by 720
+---
+1280 por 720
+===
+
+***
+1280 by 800
+---
+1280 por 800
+===
+
+***
+1366 by 768
+---
+1366 por 768
+===
+
+***
+1600 by 900
+---
+1600 por 900
+===
+
+***
+1920 by 1080
+---
+1920 por 1080
+===
+
+***
+2560 by 1440
+---
+2560 por 1440
+===
+
+***
+3840 by 2160
+---
+3840 por 2160
+===
+
+***
+75 FPS (Original)
+---
+75 FPS (Original)
+===
+
+***
+Press F4 to return to your island, or place a bridge.
+---
+Presiona F4 para regresar a tu isla o colocar un puente.
+===
+
+***
+Place a total of 8 bridges.
+---
+Coloca un total de 8 puentes.
+===
+
+***
+Place a total of 19 bridges.
+---
+Coloca un total de 19 puentes.
+===
+
+***
+Connect a Geyser to your Temple with bridges.
+---
+Conecta un géiser a tu templo con puentes.
+===
+
+***
+Reach 200 Storm Power.
+---
+Alcanza 200 de poder de tormenta.
+===
+
+***
+Reach 600 Storm Power.
+---
+Alcanza 600 de poder de tormenta.
+===
+
+***
+Finish building a Temple.
+---
+Termina de construir un templo.
+===
+
+***
+Finish building a Workshop.
+---
+Termina de construir un taller.
+===
+
+***
+Put the Sun Disc Thrower into production.
+---
+Ponga en producción el lanzador de disco solar.
+===
+
+***
+Build a total of 1 Sun Disc Thrower.
+---
+Construye un total de 1 lanzador de disco solar.
+===
+
+***
+Build a total of 2 Sun Disc Throwers.
+---
+Construye un total de 2 lanzadores de discos solares.
+===
+
+***
+Select your Temple and wait 4 seconds.
+---
+Selecciona tu Templo y espera 4 segundos.
+===
+
+***
+Build a total of 4 Sun Disc Throwers.
+---
+Construye un total de 4 lanzadores de discos solares.
+===
+
+***
+Order a unit to Salvage, then wait 2 seconds.
+---
+Ordene una unidad para rescatar, luego espere 2 segundos.
+===
+
+***
+Have a Golem bring a Storm Crystal to your Temple.
+---
+Haz que un Golem traiga un Cristal de Tormenta a tu Templo.
+===
+
+***
+Connect your island to the enemy island with bridges.
+---
+Conecta tu isla con la isla enemiga con puentes.
+===
+
+***
+Put a Wind, Rain, or Thunder Generator into production.
+---
+Poner en producción un generador de viento, lluvia o truenos.
+===
+
+***
+Extend your energy and build a Sun Disc Thrower on the enemy island.
+---
+Amplia tu energía y construye un lanzador de disco solar en la isla enemiga.
+===
+
+***
+Attack the enemy Priest until his health is below half.
+---
+Ataca al sacerdote enemigo hasta que su salud esté por debajo de la mitad.
+===
+
+***
+Capture the enemy Priest with a Golem.
+---
+Captura al sacerdote enemigo con un Golem.
+===
+
+***
+Put the Sun Disc Thrower and Wind Generator into production.
+---
+Poner en producción el lanzador de disco solar y el generador eólico.
+===
+
+***
+Destroy all enemy Sun Cannons.
+---
+Destruye todos los cañones solares enemigos.
+===
+
+***
+Put the Sun Cannon into production.
+---
+Poner en producción el Sun Cannon.
+===
+
+***
+Destroy all enemy Sun Disc Throwers.
+---
+Destruye a todos los lanzadores de discos solares enemigos.
+===
+
+***
+Build an Altar with your Priest.
+---
+Construye un altar con tu sacerdote.
+===
+
+***
+Bring the captured Priest to the center of your Altar.
+---
+Lleva al Sacerdote capturado al centro de tu Altar.
+===
+
+***
+Start the ritual with your Priest and wait for the sacrifice.
+---
+Comienza el ritual con tu Sacerdote y espera el sacrificio.
+===
+
+***
+Build a Stone Tower in the Thunder Cannon line of fire so it takes a hit.
+---
+Construye una torre de piedra en la línea de fuego de Thunder Cannon para que reciba un impacto.
+===
+
+***
+Put Sun Disc Throwers, Sun Cannons, Stone Towers, and Wind Generators into production.
+---
+Ponga en producción lanzadores de discos solares, cañones solares, torres de piedra y generadores eólicos.
+===
+
+***
+Select the enemy Whirlibase and wait 5 seconds.
+---
+Selecciona el Whirlibase enemigo y espera 5 segundos.
+===
+
+***
+Destroy all enemy Thunder Cannons and Whirlibases.
+---
+Destruye todos los Thunder Cannons y Whirlibases enemigos.
+===
+
+***
+Have a Golem learn a spell from an Obelisk.
+---
+Haz que un Golem aprenda un hechizo de un Obelisco.
+===
+
+***
+Capture the enemy Priest and sacrifice him at your Altar.
+---
+Captura al Sacerdote enemigo y sacrifícalo en tu Altar.
+===
+
+***
+Build an Air Ship and a Wind Generator.
+---
+Construye un avión y un generador eólico.
+===
+
+***
+Have an Air Ship bring a Storm Crystal to your Temple.
+---
+Haz que una nave aérea traiga un cristal de tormenta a tu templo.
+===
+
+***
+Put the Crossbow into production.
+---
+Pon la ballesta en producción.
+===
+
+***
+Build a Crossbow.
+---
+Construye una ballesta.
+===
+
+***
+Destroy all enemy Sun Disc Throwers, Whirlibases, and Thunder Cannons.
+---
+Destruye a todos los lanzadores de discos solares, Whirlibases y Thunder Cannons enemigos.
+===
+
+***
+Wait for the next tutorial message.
+---
+Espere el próximo mensaje del tutorial.
+===
+
+***
+Frame Output
+---
+Salida de cuadro
+===
+
+***
+Basic
+---
+Básico
+===
+
+***
+Enhanced
+---
+Mejorado
+===
+
+***
+Enhanced (Locked)
+---
+Mejorado (bloqueado)
+===

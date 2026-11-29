@@ -1,0 +1,160 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "BridgeTheGap"
+denySalvage = 1
+denyAscend = 1
+tutorialNumber = 1
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex"
+
+myStartMoney = 0
+myTech = ""
+
+aiOff = 1
+aiNoTemple = 1
+
+title = "Comblez le fossé !"
+
+[Options]
+
+[A.]
+<h2>NetStorm!</h2>
+<i>"Celui qui désire la paix doit se préparer à la guerre." -Anonyme</i>
+<p>
+Le but dans NetStorm est simple : capturez les prêtres ennemis et sacrifiez-les aux Furies pour acquérir des connaissances et un pouvoir secrets.
+<p>
+NetStormLes contrôles de sont également simples :
+<p>
+<c>Clic gauche</c> pour ramasser et déposer des objets.
+<br>
+<c>Clic droit</c> pour obtenir plus d’options et d’informations.
+<p>
+Faites défiler l'écran en déplaçant la souris vers un bord de l'écran (en plein écran et en résolution 640x480 en mode Fenêtre) ou en maintenant enfoncée la touche <c>ALT</c> pour faire défiler vers le curseur (dans n'importe quel mode).
+<p>
+Le <c>S'échapper</c> La touche affiche un menu d'options en haut de l'écran.
+$Button=PLUS,Tell,A1.
+
+[A1.]
+<h2>Défilement</h2>
+Pour l’instant, entraînez-vous à faire défiler votre île. 
+<I>Lorsque vous appuyez sur F4 pour retourner sur votre île, le didacticiel continue.</I>
+<p>
+Frapper <c>F8</c> à tout moment pour consulter les instructions.
+$Button=RETOUR,Tell,A.
+$Button=OK,DoNothing,0
+
+
+[B.]
+<h2>Ponts</h2>
+<i>"Que les îles s'appuient contre le pont,<br>
+Et les ponts s'appuient contre l'air."<br>
+--Livre de Nimbus</i>
+<p>
+À votre gauche se trouve la fenêtre de production. Vous remarquerez qu'il contient des pièces de pont de forme étrange. Vous pouvez <c>clic gauche</c> un pour le récupérer. Déplacez-le à travers le monde et ensuite <c>clic gauche</c> encore une fois pour le laisser tomber.
+<p>
+Les ponts doivent être attachés au <i>bord</i> d'une île ou à la <i>ouvert</i> bout d'un autre pont. Si le pont est complètement rouge pendant que vous le faites glisser, c'est qu'il n'est pas attaché ou qu'il est peut-être bloqué par quelque chose en dessous.
+<p>
+Notez que vous ne pouvez pas relier des ponts à une île où il y a de la végétation suspendue au-dessus du bord.
+<p>
+<I>Essayez de laisser tomber quelques ponts.</I>
+<p>
+N'OUBLIEZ PAS : Vous pouvez appuyer sur <c>F8</c> à tout moment pour consulter les instructions.
+$Button=OK,DoNothing,0
+
+
+[C.]
+<h2>Ponts rotatifs</h2>
+<i>"Si la distance la plus courte entre deux points était une ligne droite, nous ne construirions pas de ponts comme celui-ci, n'est-ce pas ?" --Euclide, 4e siècle.
+</i>
+<p>
+Si un pont ne pointe pas dans la direction souhaitée, <c>clic droit</c> pour le faire pivoter. <c>Clic gauche</c> comme d'habitude pour le mettre au monde.
+<p>
+Si vous prenez un pont dont vous ne voulez pas, appuyez sur <c>ÉVASION</c> pour le renvoyer à la fenêtre de production. Vous pouvez également remettre le pont à sa place dans la fenêtre de production en <c>clic gauche</c> là.
+<p>
+Encore une chose : vous pouvez utiliser les clés : <c>q</c>, <c>w</c>, <c>a</c>, et <c>s</c>
+pour sélectionner rapidement des ponts.
+$Button=PLUS,Tell,C1.
+
+[C1.]
+<h2>Qualité du pont</h2>
+Lorsqu'un pont apparaît dans la fenêtre de production, il est initialement fissuré. S'il reste dans la fenêtre de production pendant un certain temps, il deviendra solide. Les ponts fissurés sont plus faibles et ont tendance à se briser. Ainsi, si vous construisez des ponts trop rapidement, la qualité de votre travail sera faible et vous risquez d’en payer le prix plus tard !
+<p>
+Les ponts laissés suspendus au-dessus du ciel, sans lien avec aucune île, s’effondreront sous leur propre poids. Tout ce qui se trouve sur le pont tombera !
+<p>
+<I>Ce didacticiel se poursuivra une fois que vous aurez déposé quelques pièces de pont supplémentaires.</I>
+(Essayez <c>clic droit</c> pour les faire pivoter !)
+
+$Button=RETOUR,Tell,C.
+$Button=OK,DoNothing,0
+
+[D.]
+<h2>Puissance de tempête, partie 1</h2>
+<i>"La coagulation du Geyser sous forme de cristal, c'est comme regarder un feu blanc se transformer en glace." --Freiken Drupe, naturaliste nimbien</i>
+<p>
+Au-dessus de la fenêtre de production se trouve un numéro qui indique votre puissance de tempête. La puissance de tempête est nécessaire pour construire des unités de combat dans Nimbus - c'est l'essence de la création et de la destruction - et cela signifie que vous en voulez beaucoup !
+<p>
+Les geysers contiennent des cristaux de tempête qui peuvent être récoltés pour obtenir de la puissance de tempête.
+<p>
+       <!"geyser.*">                          <!"nugget.*"><br>
+"Geyser de tempête" "Cristal de tempête"
+$Button=PLUS,Tell,D1.
+
+[D1.]
+<h2>Puissance de tempête, partie 2</h2>
+Construisez un pont entre votre île et un geyser. Ne vous inquiétez pas si vous rencontrez des difficultés pour connecter votre pont au Geyser – cela demande juste de la pratique ; et si vous attendez assez longtemps, un pont égaré s'effondrera de toute façon.
+<p>
+Notez que si vous avez placé un pont au bon endroit pour vous connecter à une île, une petite extension apparaîtra à l'extrémité du pont pour combler l'écart. Utilisez-le pour vous aider à déterminer quand vous êtes connecté au Geyser.
+<p>
+Astuce : appuyez sur <c>F2</c> pour rendre transparents tous les objets hauts afin que vous puissiez voir à travers eux. Presse <c>F2</c> encore une fois pour le ramener à la normale.
+<p>
+<I>Le tutoriel continuera une fois que vous serez connecté à un Geyser.</I>
+<p>
+       <!"geyser.*"><br>
+"Geyser de tempête"
+$Button=RETOUR,Tell,D.
+$Button=OK,DoNothing,0
+
+
+[E.]
+<h2>Récolter la puissance des tempêtes</h2>
+Maintenant que vous êtes attaché à un Geyser, vous pouvez commencer à récolter les cristaux de tempête qu'il produit.
+<p>
+<c>Clic gauche</c> sur ton prêtre et ensuite <c>clic gauche</c> 
+sur le Geyser. Votre prêtre commencera à marcher vers le Geyser et reviendra dès qu'il aura récupéré un cristal de tempête.
+<p>
+Indice : <c>F5</c> centrera l’écran sur votre Priest.
+<p>
+<I>Ce didacticiel se poursuivra une fois que votre prêtre reviendra au Temple avec un cristal de tempête.</I>
+<p>
+     <!"priest.*"><br>
+     "Prêtre"<br>
+
+$Button=OK,DoNothing,0
+
+[F.]
+<h2>Le temple</h2>
+Le prêtre se rend au Storm Geyser pour collecter des cristaux de tempête. Chaque fois qu'il retourne au Temple, il livre un autre Cristal.
+<p>
+Le Temple a la capacité magique de transformer les cristaux en puissance de tempête – vous verrez le nombre au-dessus de la fenêtre de production augmenter.
+<p>
+Laissez le prêtre continuer à rassembler jusqu'à ce que vous ayez 600 puissance de tempête. En attendant, entraînez-vous à construire des ponts vers d’autres geysers.
+
+
+[G.]
+<h2>Mission accomplie !</h2>
+Félicitations, vous avez terminé le premier didacticiel.
+<p>
+Le prochain tutoriel décrira comment créer des armes de guerre.
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les tutoriels,LeaveBattle,1
+$Button=Tutoriel suivant,MissionBegin,Tutorial2
+
+[NoBridgeYet]
+Entraînez-vous simplement à faire défiler maintenant. Frapper <c>F4</c> rentrer chez vous quand vous serez prêt à en apprendre davantage sur les ponts.
+
+[END]
+																		 
+																		 

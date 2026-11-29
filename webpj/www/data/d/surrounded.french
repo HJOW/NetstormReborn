@@ -1,0 +1,79 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+moreGeysers = 1
+
+myStartMoney = 5000
+myTech = "sunWalker;sunArcher;sunBlocker;sunBalloon;sunFence;sunAviary;sunCannon;rainBattery;windBattery;thunderBattery"
+
+ai2Name = "Lord of Sun"
+ai2Tech = "sunWalker;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon"
+ai2StartMoney = 3000
+ai2GeyserAttachments = 2
+ai2Collectors = 3
+ai2TimeBetweenMoves = 4
+ai2AllyList = "3;4;5"
+ai2color = red
+
+ai3Name = "Lord of Thunder"
+ai3Tech = "sunWalker;thunderBattery;thunderBlocker;thunderCannon;bulf;thunderArcher"
+ai3StartMoney = 3000
+ai3GeyserAttachments = 2
+ai3Collectors = 4
+ai3TimeBetweenMoves = 3
+ai3AllyList = "2;4;5"
+ai3Color = yellow
+
+ai4Name = "Lord of Wind"
+ai4Tech = "sunWalker;windBattery;windWalker;windAviary;windArcher;windBalloon;windBlocker"
+ai4StartMoney = 2000
+ai4GeyserAttachments = 2
+ai4Collectors = 4
+ai4TimeBetweenMoves = 4
+ai4AllyList = "2;3;5"
+ai4Color = orange
+
+ai5Name = "Lord of Rain"
+ai5Tech = "sunWalker;rainBattery;rainCannon;rainAviary;rainBalloon;rainBlocker;rainWalker"
+ai5StartMoney = 0
+ai5GeyserAttachments = 2
+ai5Collectors = 3
+ai5TimeBetweenMoves = 4
+ai5AllyList = "2;3;4"
+ai5Color = white
+
+title="Entouré !"
+
+[Options]
+
+[A.]
+<h2>Entouré !</h2>
+<i>"Mais s'il y avait une paix durable à Nimbus, comment pourrions-nous passer le temps ?"<br>
+--Intum Rukat, ministre de la Guerre</i>
+<p>
+Irrités par vos victoires continues, les Seigneurs Noirs du Soleil, du Vent, de la Pluie et du Tonnerre se sont précipités sur vous dans une attaque surprise. Vous devez utiliser toute votre intelligence pour les détruire !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Votre génie militaire vous a permis de réaliser l'impossible ! Vous avez repoussé une énorme attaque surprise et remporté une victoire fantastique ! Faites savoir qui règne sur le ciel de Nimbus !
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,BreakingThrough
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+Les Seigneurs des Ténèbres ont enfin stoppé votre incroyable ascension vers les prouesses dans les cieux de Nimbus. Vous serez désormais un serviteur des Ténèbres, obligé d’exécuter les ordres des Seigneurs des Ténèbres malades et vicieux.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

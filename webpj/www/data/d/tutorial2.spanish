@@ -1,0 +1,198 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "SecretWorkshop"
+denySalvage = 1
+denyAscend = 1
+tutorialNumber = 2
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;sunArcher"
+
+myStartMoney = 10000
+myTech = "sunArcher"
+
+aiOff = 1
+aiNoTemple = 1
+
+title = "Taller secreto"
+
+[Options]
+
+[A.]
+<h2>Edificios, Parte 1</h2>
+<i>"Los sacerdotes simplemente cantan un montón de tonterías y, de repente, aparece un edificio grande y perfecto. No es de extrañar que la gente quiera matarlos". --Nikro Huvaks, carpintero nimbio desempleado
+</i>
+<p>
+Tu sacerdote tiene la capacidad de transformar Storm Power en varios tipos especiales de edificios: templos, talleres y altares.
+$Button=MÁS,Tell,A1.
+
+[A1.]
+<h2>Edificios, Parte 2</h2>
+el <c>templo</c> transforma Storm Crystals en Storm Power y produce puentes.<br>
+el <c>Taller</c> fabrica unidades de batalla.<br>
+<br>
+<!"windvortex.*">    <!"sunFactory.*">
+                    "Templo" "Taller"
+
+$Button=VOLVER,Tell,A.
+$Button=MÁS,Tell,A2.
+
+
+[A2.]
+<h2>crear un templo</h2>
+Se te ha dado suficiente poder de tormenta para crear un templo.
+<c>Haga clic derecho</c> en tu Sacerdote y selecciona <c>construir</c> y luego elegir <c>templo</c> y luego <c>construir templo del viento</c>.
+<p>
+El cursor se convertirá en un Templo del Viento. Puedes colocarlo en cualquier lugar donde tu Sacerdote pueda caminar. Las áreas rojas indicarán dónde se superponen las cosas. Sólo podrás soltarlo cuando no queden áreas rojas.
+<p>
+Una vez que lo hayas colocado en un área legal, tu sacerdote caminará hasta el lugar de construcción y comenzará la construcción.
+<p>
+<I>¡Pruébalo ahora!</I>  (Usar <c>F8</c> si necesita ver estas instrucciones nuevamente.)
+
+$Button=VOLVER,Tell,A1.
+$Button=OK,DoNothing,0
+
+[B.]
+<h2>Templo completo</h2>
+Es posible que hayas notado que tan pronto como se completó el Templo, el color del borde de la isla cambió. Esto se debe a que el dueño de este templo (en este caso, tú) ahora controla esta isla. Una vez que controlas una isla, puedes construir otras unidades en esa isla y también construir piezas de puente a partir de ella.
+<p>
+(F7 activa y desactiva los colores de propiedad. Si no vio el cambio de color, es posible que tenga esta pantalla desactivada).
+$Button=MÁS,Tell,B1.
+
+[B1.]
+<h2>Crear un taller</h2>
+Ahora que has creado un Templo, usa al Sacerdote para crear un Taller.
+<p>
+Tal como lo hiciste con el Templo, <c>haga clic derecho</c> en tu Sacerdote y selecciona <c>construir</c> y luego elegir <c>Taller</c> y <c>Taller de construcción de sol</c>.
+<p>
+El cursor se convertirá en un <c>Taller de sol</c>. Puedes colocarlo en cualquier lugar donde tu Sacerdote pueda caminar. Las áreas rojas indicarán dónde se superpone el Taller. Sólo podrás soltarlo cuando no queden áreas rojas.
+<p>
+<I>¡Pruébalo ahora!</I>
+
+$Button=VOLVER,Tell,B.
+$Button=OK,DoNothing,0
+
+[C.]
+<h2>Producción</h2>
+<i>"La aptitud de Nimbian para la mecánica compleja es sencillamente insuperable." --Desil Prottus, mecánico nimbio.</i>
+<p>
+Los talleres pueden construir armas. Comienzas con el conocimiento de una sola arma: el "lanzador de disco solar". Esta máquina lanza soles en miniatura a tus enemigos. ¡Obtendrás conocimiento de otras armas a medida que captures sacerdotes en batalla y los sacrifiques a las Furias! Pero por ahora, ¡tendrás que conformarte!
+<p>
+Para comenzar a producir el Lanzador de Disco Solar, <c>haga clic derecho</c> en el Sun Workshop y seleccione <c>Poner el conocimiento en producción</c>. En la parte superior del menú verás que hay dos espacios de producción. <!"mana.17"><!"mana.17">
+disponible.  <I>Llene un espacio seleccionando "Lanzador de disco solar".</I>
+$Button=OK,DoNothing,0
+
+
+[D.]
+<h2>Primera arma, parte 1</h2>
+<i>"Los lanzadores de disco solar decapitan a los torpes". -Mayor Tomás Rultoff.</i>
+<p>
+Su ventana de producción ahora contiene un dispositivo redondo: el lanzador de disco solar. Puedes colocarlo en el mundo por <c>haciendo clic izquierdo</c> en ello y luego
+<c>haciendo clic izquierdo</c> nuevamente para soltarlo (como los puentes).
+<p>
+Observa que se vuelve rojo donde no puedes soltarlo, como todo lo demás.
+$Button=MÁS,Tell,D1.
+
+[D1.]
+<h2>Primera arma, parte 2</h2>
+Colocar armas tiene una limitación más, llamada Energía. Cuando recojas el lanzador de disco solar, verás un pequeño icono al lado. Un icono iluminado <!"mana.11">
+significa que la unidad está recibiendo la energía necesaria para construirla. Un icono gris <!"mana.3"> significa que no lo es.
+<p>
+<I>Suelta un único lanzador de disco solar ahora y te explicaremos más en un momento.</I>
+<p>
+Toma nota de dónde podrías y dónde no podrías construir el Lanzador de Disco Solar.
+$Button=VOLVER,Tell,D.
+$Button=OK,DoNothing,0
+
+[E.]
+<h2>Exhibiciones de armas</h2>
+Mientras arrastrabas el Lanzador de Disco Solar probablemente notaste que había un anillo que lo rodeaba. Este anillo muestra el alcance del arma. Puede visualizar este rango en cualquier momento <c>haciendo clic izquierdo</c>
+sobre un arma que ya está construida en el mundo.
+<p>
+<I>Inténtalo ahora y luego construye otro lanzador de disco solar cerca del primero. Intente maximizar el área objetivo cubierta por los dos lanzadores de disco solar.</I>
+$Button=OK,DoNothing,0
+
+
+[F.]
+<h2>Energía, Parte 1</h2>
+<i>"No existe una sola ley de la naturaleza que la Energía no pueda hacer alarde y romper." --Jan Kilterstern, especialista en energía de Nimbian.</i>
+<p>
+Como mencionamos antes, todas las armas requieren una cierta cantidad de Energía para poder ser construidas. Hay tres sabores de Energía: Viento <!"mana.8>, Lluvia <!"mana.9> y trueno <!"mana.10>.
+<p>
+Algunas armas, como el Lanzador de Disco Solar, pueden usar <i>cualquiera</i> tipo de energía. Un requisito de <i>cualquiera</i> La energía se llama: "Sol" <!"mana.11">
+ya que carece del dominio de cualquiera de las tres Furias de la Tormenta.
+<p>
+Por ejemplo, algo que requiera Energía Eólica <!"mana.8> debe ser abastecido con una Energía Eólica para poder ser construido. Sin embargo, algo que requiere una Energía Solar puede ser abastecido con Viento, Lluvia o Trueno.
+$Button=MÁS,Tell,F1.
+
+
+[F1.]
+<h2>Energía, Parte 2</h2>
+El Templo del Viento que has construido en tu isla genera energía eólica en un círculo a su alrededor. tu puedes <c>clic izquierdo</c>
+para ver el rango.
+<p>
+Haga clic en él ahora para ver la gama.
+<p>
+<I>El tutorial continuará unos segundos después de que hayas mostrado el rango de Energía del Templo.</I>
+
+[G.]
+<h2>Energía, Parte 3</h2>
+Ahora que sabes que el Templo del Viento proporciona energía a su alrededor, puedes ver dónde es legal construir un Lanzador de Disco Solar y dónde es ilegal. El Lanzador de Disco Solar requiere una unidad de cualquier Energía y el Templo del Viento genera una unidad de Energía Eólica.
+<p>
+Construye algunos lanzadores de discos solares más. Intenta construir un puente lejos de la isla y construye un lanzador de disco solar en el <i>fin de</i> el puente. Tenga en cuenta que si está demasiado lejos, el <!"mana.11"> El icono a la izquierda del cursor se convertirá en un <!"mana.3">.
+<p>
+Sólo puedes construir unidades en el <i>termina</i> de puentes, ¡no sólo en cualquier lugar a lo largo de los bordes!
+<p>
+<I>El tutorial continuará cuando hayas construido dos lanzadores de disco solares más.</I>
+$Button=VOLVER,Tell,F.
+$Button=OK,DoNothing,0
+
+[H.]
+<h2>Energía, Parte 4</h2>
+Una última palabra sobre la Energía.
+<p>
+La energía es <i>solo</i> requerido para <i>construir</i> un arma, no para utilizarla. Una vez que se haya construido cualquier Unidad, continuará operando hasta que sea destruida por el enemigo o usted la recupere. No consume energía ni tormentas después de su construcción.
+
+$Button=MÁS,Tell,H1.
+
+[H1.]
+<h2>Salvar</h2>
+Una vez construida una unidad, puedes rescatarla para recuperar una fracción de su valor.
+<p>
+Pruébalo ahora. <c>Haga clic derecho</c> en uno de los lanzadores de disco solar que acabas de hacer y elige <c>Salvamento</c>. La cantidad de Storm Power que recibirás es inversamente proporcional al daño que la Unidad ha recibido hasta ese momento.
+<p>
+<I>El tutorial continuará cuando hayas recuperado algo.</I>
+
+$Button=VOLVER,Tell,H.
+$Button=OK,DoNothing,0
+
+[I.]
+<h2>¡Misión Cumplida!</h2>
+Felicitaciones, ha completado el Tutorial dos.
+<p>
+¡El próximo tutorial presenta las batallas!
+<$Config,Done{mission.fileName}=1>
+
+$Button=Dejar tutoriales,LeaveBattle,1
+$Button=Siguiente tutorial,MissionBegin,Tutorial3
+
+
+[NotVortex]
+<h2>Corrección</h2>
+Has seleccionado el Templo del Viento. Este no es el edificio que crea armas de guerra. En su lugar, debe seleccionar Sun Workshop para poner el conocimiento en producción.
+<p>
+Golpear <c>F8</c> si necesita las instrucciones nuevamente.
+
+[NotFactory]
+<h2>Corrección</h2>
+Has seleccionado el Templo del Viento. Este no es el edificio que crea armas de guerra. En su lugar, debe seleccionar Sun Workshop para poner el conocimiento en producción.
+<p>
+Golpear <c>F8</c> si necesita las instrucciones nuevamente.
+
+
+
+[END]
+																		 
+																		 

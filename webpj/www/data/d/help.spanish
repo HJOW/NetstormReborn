@@ -1,0 +1,2271 @@
+﻿<a name="sacrificeOutline">
+<h2>Cómo capturar y sacrificar</h2>
+<p>
+<q>Un miedo febril.<br>
+Un hueso afilado.<br>
+Una gota de sangre.<br>
+Un grito.<br>
+Un gemido.</q><br>
+<p>
+Captura al Sumo Sacerdote en batalla con uno de tus <a href="#transportHelp">Transportes</a>y masacralo en tu <a href="#altarType">Altar</a> a cambio de nuevo <a href="#technologyHelp">conocimiento</a> (en <a href="#multiplayerHelp">modo multijugador</a>) o para ganar una misión (en la Campaña).
+<p>
+<B>Todo el proceso:</B>
+<p>
+1. <a href="#immobileHelp">Inmovilizar al sacerdote.</a><br>
+2. <a href="#pickupHelp">Lleva al sacerdote enemigo a tu altar.</a><br>
+3. <a href="#moveyourpriestHelp">Envía tu propio Sacerdote al Altar.</a><br>
+4. <a href="#performsacrificeHelp">Realizar el Sacrificio.</a><br>
+<p>
+<B>Recuerde: ¡Si su Sacerdote queda incapacitado o es asesinado, no podrá realizar el Sacrificio!</B>
+<p>
+Más información sobre <a href="#vesselPriestHelp">Los poderes de construcción del sacerdote.</a>
+<br>
+</a>
+
+<a name="immobileHelp">
+<h2>Cómo inmovilizar al sacerdote</h2>
+<p>
+Pulveriza al sacerdote enemigo con tu <a href="#unitHelp">unidades de batalla</a>. Cuando lo hayas reducido a la mitad de su 
+<a href="#statsHelp">Puntos de vida</a>, dejará de moverse, dejará caer todo lo que lleve y se formará un fino campo de fuerza a su alrededor que lo mantendrá con vida.
+<p>
+Un Sacerdote no podrá lanzar un <a href="#buriedType">Hechizo</a> mientras esté inmovilizado ni podrá <a href="#vesselPriestHelp">construir edificios</a>.
+<p>
+Ten en cuenta que el Sacerdote está regenerando puntos de vida constantemente, así que asegúrate de mantener un bombardeo constante o puede que se regenere lo suficiente como para huir.
+<p>
+Siguiente: <a href="#pickupHelp">Usa un Transporte para recogerlo y llevarlo a tu Altar.</a>
+<br>
+</a>
+
+<a name="pickupHelp">
+<h2>Cómo llevar al sacerdote enemigo a tu altar</h2>
+<p>
+Una vez inmovilizado, puedes enviar un <a href="#transportHelp">Transporte</a> para recoger al Sacerdote. (Excepción: un Sacerdote no puede recoger a otro Sacerdote).
+<p>
+El Sacerdote debe estar dañado al menos en un cincuenta por ciento, de lo contrario se resistirá a ser capturado.
+<p>
+Cuando tu Transporte regrese al Altar, el Sacerdote enemigo será encadenado en el Círculo de Sacrificio.
+<p>
+Tenga en cuenta que el Sacerdote obtiene nueva fuerza vital de cualquier Transporte que lo lleve y, por lo tanto, quedará completamente curado y no paralizado cuando el Transporte lo libere.
+<p>
+Siguiente: <a href="#moveyourpriestHelp">Envía tu propio Sacerdote al Altar.</a>
+<br>
+</a>
+
+<a name="moveyourpriestHelp">
+<h2>Cómo enviar a tu propio sacerdote al altar</h2>
+<p>
+Necesitas un sacerdote para matar a un sacerdote.
+<p>
+En cualquier momento, puedes trasladar a tu Sacerdote a tu <a href="#altarType">Altar</a>. Si alguna vez está allí en un momento en que tienes un Sacerdote enemigo encadenado en el Círculo de Sacrificio, el Sacrificio comenzará. Para mover al Sacerdote al Altar, haga clic izquierdo en él y luego haga clic izquierdo en el Altar. Si un sacerdote enemigo está atado al Altar, observa que el cursor aparece como una daga cuando se coloca sobre el Altar.  
+<p>
+En el modo para un jugador, sacrificas a un sacerdote para ganar. En <a href="#multiQuickHelp">multijugador</a> modo, sacrificas un sacerdote para obtener nuevos <a href="#technologyHelp">conocimiento</a> para tu próxima batalla, o para mejorar tu Altar y tener la oportunidad de obtener un conocimiento aún mejor
+<p>
+En el modo multijugador, en el momento en que comienza el Sacrificio, deberás elegir un regalo de las Furias.
+<p>
+Tu regalo puede ser un nuevo Conocimiento que las Furias te otorgarán inmediatamente después de completar el Sacrificio.
+<p>
+Un regalo diferente te permite Mejorar tu Altar. Mejores Altares otorgan mejor Conocimiento de las Furias. Ten en cuenta que solo podrás mejorar un altar en tu isla de origen, porque es la única isla que persistirá de batalla en batalla.
+<p>
+Siguiente: <a href="#performsacrificeHelp">Realizar el Sacrificio.</a>
+<br>
+</a>
+
+<a name="performsacrificeHelp">
+<h2>Cómo realizar el sacrificio</h2>
+<p>
+Tu Sacerdote debe proteger cinco runas para completar el Sacrificio. Si queda inmóvil durante el Sacrificio, el Hechizo se romperá y el Sacerdote enemigo escapará. Del mismo modo, si el Altar sufre demasiado daño, el Sacerdote enemigo también escapará.
+<p>
+Cuando se complete el Sacrificio, se te otorgará tu regalo: Nuevo Conocimiento o un Altar Mejorado, según corresponda. Cuando se otorga nuevo Conocimiento, el Altar se consume. Necesitarás construir uno nuevo para Sacrificar nuevamente.  
+<p>
+Si optas por un Altar mejorado pero no tienes la oportunidad de usarlo en esta batalla, no temas: este Altar mejorado permanecerá en tu isla de origen para usarlo en tu próximo encuentro en línea. Ten en cuenta que solo podrás mejorar un altar en tu isla de origen, porque es la única isla que persistirá de batalla en batalla.
+
+<p>
+Tenga en cuenta que cuando se sacrifica por el conocimiento, éste estará disponible instantáneamente para usted, listo para ser puesto en producción en el taller adecuado. Presione F6 para revisar su nuevo conocimiento.  
+<p>
+Si obtienes este Conocimiento en <a href="multiQuickHelp">Modo multijugador</a>, es tuyo permanentemente y estará disponible en futuras batallas multijugador. Pero en futuras batallas, no aparecerá instantáneamente en tu Ventana de Producción: necesitarás poner este Conocimiento en producción en <a href="#factoryHelp">un taller</a> para que esté disponible.
+<p>
+Volver a <a href="#sacrificeOutline">Cómo capturar y sacrificar</a>
+<br>
+</a>
+
+<a name="sphereHelp">
+<h2>nimbo</h2>
+<p>
+El mundo de Nimbus se compone de tres esferas: la <a href="#serenisphereHelp">Serenisferio</a>, el <a href="#pyrosphereHelp">pirosfera</a> y el <a href="#deusphereHelp">Deusfera</a>.
+<p>
+<c>*</c> en el <a href="#serenisphereHelp">Serenisferio</a> Te enfrentarás a tus oponentes en línea.
+<br>
+<c>*</c> en el <a href="#pyrosphereHelp">pirosfera</a> lucharás para capturar al enemigo <a href="#priestType">Sumos Sacerdotes</a>.
+<br>
+<c>*</c> en el <a href="#deusphereHelp">Deusfera</a> las Furias mismas libran una batalla eterna, lanzando constantemente <a herf="#geyserType">Géiseres de tormenta</a> en la pirosfera para alimentar tus batallas.
+<p>
+Obtenga más información sobre el <a href="#serenisphereHelp">Serenisferio</a>...
+<br>
+</a>
+
+<a name="map">
+<!"buried.2">
+<br>
+</a>
+
+<a name="deusphereHelp">
+<h2>Deusfera</h2>
+<p>
+En el Deusfera, las propias Furias libran una batalla eterna.  
+<p>
+El Deusfera es el más interno. <a href="#sphereHelp">esfera de nimbus</a>: donde el 
+<a href="#themeHelp">furias</a> se enfurecen unos contra otros en una guerra constante, arrojando tierra desde el planeta de abajo. Orad para que nunca caigáis en su lucha: significaría una muerte instantánea y dolorosa.
+<p>
+Obtenga más información sobre el <a href="#themeHelp">furias</a>...
+<br>
+</a>
+
+<a name="serenisphereHelp">
+<h2>Serenisferio</h2>
+<p>
+El Serenisferio es el más exterior. <a href="#sphereHelp">esfera de nimbus</a>: un lugar tranquilo para enfrentarte a otros jugadores en la batalla en la pirosfera a continuación.
+<p>
+El Serenisferio contiene <a href="#battleIslandType">Anillos de desafío</a>. <c>Haga clic derecho</c> en un ring para unirte a la batalla. Te unirás en cualquier ubicación que hayas seleccionado.
+<p>
+A continuación verás <a href="zoneHelp">Zonas</a>. Comenzarás en una Zona que coincida aproximadamente con tu nivel de Conocimiento. Sin embargo, si deseas visitar otros lugares para comenzar batallas, puedes <c>haga clic derecho</c> en cualquier Zona para viajar allí.
+<p>
+También puedes navegar tu isla por el cielo <c>haciendo clic izquierdo</c> en otro lugar.
+<p>
+Si eres el primero en unirte a una batalla, serás el <a href="#battleMasterHelp">Maestro de batalla</a>. El BattleMaster decide las reglas de una batalla y también puede expulsar a otros del ring. Cualquier persona expulsada de un Challenge Ring no puede volver a unirse hasta que el BattleMaster se vaya.
+<p>
+Cuando todos los demás se hayan unido y estén listos para comenzar, el BattleMaster debe presionar "Iniciar batalla" para descender a la piroesfera para una batalla total.  
+<p>
+Antes de que pueda comenzar una batalla, todos los jugadores deben hacer clic en los cuadros de colores cerca de sus nombres. Tu color en la batalla será el mismo que el color de tu caja.
+<p>
+Obtenga más información sobre el <a href="#pyrosphereHelp">pirosfera</a>...
+<br>
+</a>
+
+<a name="pyrosphereHelp">
+<h2>pirosfera</h2>
+<p>
+La pirosfera es el centro <a href="#sphereHelp">esfera de nimbus</a>. Es aquí donde te enfrentarás a tus oponentes.
+<p>
+Tu objetivo es capturar <a href="#priestType">Sumos Sacerdotes</a> de tus oponentes y 
+<a href="#sacrificeOutline">sacrificio</a> a las Furias.
+<p>
+Mientras luchas en la pirosfera <a href="#buriedType">Obeliscos</a>
+y <a herf="#geyserType">Géiseres de tormenta</a> aparecerán en pequeñas islas flotantes, arrojadas desde el Deusfera y listas para el saqueo.
+<p>
+Cuanto más feroz es la batalla, más recursos aparecen.
+<p>
+Obtenga más información sobre el <a href="#deusphereHelp">Deusfera</a>...
+<br>
+</a>
+
+<a name="bountyislandHelp">
+<h2>Islas Neutrales</h2>
+<p>
+Las islas neutrales aparecen en <a href="multiQuickHelp">multijugador</a> solo batalla. Abordelos para obtener más
+<a href="#stormpowerHelp">Poder de tormenta</a> o para dotar a tus Transportes con la capacidad de lanzar poderosos <a href="#buriedType">Hechizos</a>. Los hechizos aparecen en islas neutrales en forma de <a href="#buriedType">Obeliscos</a>. Las islas neutrales también pueden reclamarse como propias con un <a href="#outpostType">Puesto de avanzada</a>.
+</a>
+
+<a name="F1Help">
+<h2>NetStorm Instrucciones</h2>
+<p>
+Haga clic en ~lazul~. envía un mensaje de texto para obtener más información. Haga clic y <c>arrastrar</c> para desplazarse por una ventana de ayuda.
+<?{global.inMission}>
+puedes golpear ~iF8~. para revisar los objetivos de la misión.
+</?>
+<p>
+<b>AYUDA DEL JUEGO</b>
+<br>
+<a href="#campaignHelp">* Modo campaña versus modo multijugador</a>
+<br>
+<a href="#interfaceHelp">* Interfaz de usuario</a>
+<br>
+<a href="#sphereHelp">* El mundo de Nimbus</a>
+<br>
+<a href="#themeHelp">* Las Tres Furias</a>
+<br>
+<a href="#priestType">* Sumos Sacerdotes</a>
+<br>
+<a href="#unitHelp">* Descripción general de la unidad</a>
+<br>
+<a href="#vesselpriestHelp">* Los poderes de construcción del sacerdote</a>
+<br>
+<a href="#sacrificeOutline">* Cómo capturar y sacrificar</a>
+<p>
+
+<b>SOPORTE DE JUEGO</b>
+<br>
+<a href="cmd:Tell,TechSupport">* Servicio al Cliente / Soporte Técnico</a>
+<br>
+<a href="http://www.netstormhq.com">* Netstorm: Sitio web de HQ (Actualizaciones y parches)</a>
+<br>
+<a href="http://te.netstormhq.com">* Sitio web de Ticonderoga Entertainment (el creador de los últimos parches)</a>
+<p>
+<b>INFORMACIÓN DEL JUEGO</b>
+<br>
+<a href="http://www.activision.com">* Sitio web de Activision (Productor de NetStorm, Ofrece soporte limitado)</a>
+<br>
+Titanic fueron los creadores de NetStorm, lamentablemente ya no existen.
+</a>
+
+<a name="interfaceHelp">
+<h2>NetStorm Interfaz de usuario</h2>
+<p>
+<b><c>Clic izquierdo</c></b> en una unidad para seleccionarla.
+<br>
+<b><c>Clic derecho</c></b> en una ventana o unidad para obtener un menú de comandos.
+<br>
+<b><c>Mantenga presionada la tecla ALT</c></b> para desplazar la pantalla hacia el cursor. Para desplazarse en modo de pantalla completa (o en modo Ventana si su escritorio está configurado con una resolución de 640 x 480), simplemente mueva el cursor al borde de la pantalla. (Nota: con IntellimouseTM de MicroSoft, mantener presionado el botón "Rueda" central equivale a mantener presionada la tecla ALT).
+<br>
+<b><c>escapar</c> Aparece un menú de opciones en la parte superior de la pantalla.
+<p>
+<b><c>F1</c></c></b> Ayuda general.
+<br>
+<b><c>F2</c></b> Oculta los edificios para que puedas ver detrás de ellos.
+<br>
+<b><c>F3</c></b> Ocultar y mostrar el <a href="#chatViewHelp">Ventana de conversación</a>.
+<br>
+<b><c>F4</c> o <c>H</c></b> Salta a tu templo local.
+<br>
+<b><c>F5</c></b> Salta hacia tu sacerdote.
+<br>
+<b><c>F6</c></b> Muestra el conocimiento que controlas.
+<br>
+<b><c>F7</c></b> Alternar colores de la isla.
+<br>
+<b><c>F8</c></b> Revisar los objetivos de la misión.
+<br>
+<b><c>F9</c></b> Mostrar quién está en línea (en <a href="multiQuickHelp">Multijugador</a>).
+<br>
+<b><c>Mayús-F3</c></b> Ocultar y mostrar los temas de la isla.
+<br>
+<b><c>Mayús-F7</c></b> Tome una captura de pantalla.
+<br>
+<b><c>Mayús-F9</c> o el <c>Pausa</c> botón</b> Pausa el juego.
+<br>
+<b><c>Pestaña</c></b> Recorre las últimas cinco unidades que has colocado.
+<br>
+<b><c>Ctrl-F5</c> o <c>N</c></b> Recorre todos tus transportes, seleccionando cada uno por turno.
+<br>
+<b><c>T</c></b> Ocultar y mostrar el cronómetro del juego.
+<br>
+<b><c>P</c> o <c>R</c></b> Selecciona a tu sacerdote: presiónalo dos veces para ir y seleccionar a tu sacerdote.
+<br>
+<b><c>D</c></b> Le permite tomar la última unidad que seleccionó en el <a href="#teleportViewHelp">Ventana de producción</a>.
+<br>
+<b><c>C</c></b> Cambia la forma en que giran tus unidades y puentes.
+<br>
+<b><c>U</c></b> Salta a la posición de tu unidad perdida más recientemente.
+<br>
+<b><c>E</c></b> Selecciona la última ranura de puente disponible.
+<p>
+<b><c> Q  W</c></b>
+<br>
+<b><c> A  S</c></b>  Utilice estas teclas para agarrar piezas del puente directamente en el cursor.
+<br>
+<b><c>(Z  X)</c></b>    (Z y X solo son relevantes para juegos con 6 piezas de puente disponibles).
+<p>
+Otra característica: si mantienes presionado el <c>turno</c> clave y escriba un número <c>0 a 9</c>, NetStorm recordará la ubicación de la pantalla. Para regresar directamente a esa ubicación de la pantalla, simplemente presione la tecla numérica.
+<p>
+Nota: muchas de las teclas de acceso rápido anteriores requieren que tengas la <a href="#chatViewHelp">Ventana de conversación</a> escondido.
+<p>
+Como referencia, estos son los símbolos utilizados en el juego para representar la Energía:<br>
+<!"mana.8"> - Viento<br>
+<!"mana.9"> - Lluvia<br>
+<!"mana.10"> - Trueno<br>
+<!"mana.11"> - sol<br>
+<p>
+Para saber qué hace cualquier ventana o unidad, simplemente haga clic derecho en ella y seleccione "Acerca de" en el menú. Si todavía estás aprendiendo a jugar, la ayuda puede parecer confusa, así que mira la demostración y juega. <a href="#campaignHelp">Misiones tempranas</a>.
+<br>
+</a>
+
+<a name="chatViewHelp">
+<h2>Ventana de conversación</h2>
+<p>
+Puedes hablar con otros jugadores cuando activas la ventana de chat presionando <c>F3</c>. Escribe tu mensaje y pulsa <b>ENTRAR</b> para enviarlo a las ventanas de chat de otros jugadores!
+<p>
+Si prefieres no ver lo que está escribiendo un determinado jugador, haz clic derecho en la isla o unidades de ese jugador y selecciona <c>Ignorar chat</c>.
+<p>
+Normalmente, todos los que están cerca ven tus mensajes de chat. Puede restringir quién recibe sus mensajes escribiendo su nombre seguido de dos puntos (:). También puedes escribir <c>batalla:</c>
+para enviar mensajes a todos en tu <a href="#battleIslandType">Anillos de desafío</a>, 
+<c>aliados:</c> para enviar solo a aliados, o si eres un observador, puedes escribir <c>Observador:</c> 
+y será enviado únicamente a observadores.
+<p>
+Hay formas de saber si alguien te está susurrando a ti, a ti y a otros, o a un grupo de personas. Puedes ver con quién están hablando mirando el ícono antes de su nombre en el cuadro de chat:<br>
+Susurrarle a más de una persona tendrá ~[I93.113]<br>
+Susurrarle a una persona tendrá ~[I93.111]<br>
+Susurrar a los observadores tendrá ~[I93.112]<br>
+Susurrar a la Batalla tendrá ~[I93.109]<br>
+Susurrar a los aliados tendrá ~[I93.110]
+<p>
+Si golpeas el <c>Pestaña</c> clave, el juego buscará automáticamente el nombre más cercano al que ya escribiste. Por ejemplo, si quisiera enviar un mensaje a un jugador llamado "OzTheGreatAndPowerful", ¡definitivamente no quiero escribir su nombre completo! Entonces simplemente escribo "oz" y presiono <c>Pestaña</c> y su nombre completo aparece automáticamente.
+<p>
+Puede hacer que sus mensajes de chat sean más distintivos utilizando el <a href="#formatCommandHelp">comando .formato</a> para cambiar el color y estilo de su mensaje.
+<p>
+Puedes leer más sobre algunas opciones de chat en el <a href="#chathelperHelp">Ayudante de chat</a> sección. 
+<p>
+También puedes leer un general. <a href="#interfaceHelp">discusión de interfaz</a>.
+<br>
+</a>
+
+<a name="moneyGumpHelp">
+<h2>Ventana de energía disponible para tormentas</h2>
+<p>
+<q>"¡El poder de la tormenta es la esencia! ¡La creación y la destrucción se vuelven una!" -Enseñanzas del Décimo Círculo</q>
+<p>
+Este número muestra tu disponibilidad <a href="#stormPowerHelp">Poder de tormenta</a>, usado para construir 
+<a href="#unitHelp">unidades</a> y Edificios.
+<p>
+si tienes menos de 2000<!"fortgump.3"> restante, el número se muestra en amarillo (por ejemplo, <~y>1900<~.><!"fortgump.3">). Si tienes menos de 1000<!"fortgump.3">, se muestra en rojo (por ejemplo, <~r>850<~.><!"fortgump.3">).
+<p>
+El icono <!"fortgump.3"> se utiliza para indicar cantidades de Storm Power. Si estás intentando construir algo y sus requisitos de Storm Power están dibujados en rojo (por ejemplo, "Cannon <~r>1000<~.><!"fortgump.3">") entonces no tienes suficiente Storm Power para construirlo.
+<p>
+en el <a href="#teleportViewHelp">Ventana de producción</a> Las unidades parpadearán si intentas construirlas pero careces de Storm Power.
+<p>
+También puedes leer un general. <a href="#interfaceHelp">discusión de interfaz</a>.
+<br>
+</a>
+
+<a name="bridgeType">
+<h2>puente</h2>
+<p>
+<q>"No construimos puentes para hacer la paz". -General Jan Masaryk</q>
+<p>
+en el <a href="#pyrosphereHelp">pirosfera</a> (es decir, en la batalla), construirás puentes desde los bordes de tu isla. 
+<p>
+Cuando construyes un templo, las piezas del puente aparecerán en el <a href="#teleportViewHelp">Ventana de producción</a> en la parte superior izquierda de su pantalla. Cuando una pieza de puente aparece por primera vez en la ventana de producción, está agrietada, pero si la pieza permanece en la ventana durante unos segundos se vuelve más sólida. Las implicaciones y sutilezas de usar piezas de puente agrietadas versus piezas sólidas quedarán claras a medida que experimentes con cada una en la batalla.
+<p>
+En lugar de seleccionar cada puente por separado en el <a href="#teleportViewHelp">Ventana de producción</a>, simplemente usa las teclas Q, W, A, S, Z, X y E. Cada clave corresponde a un puente adyacente. Al presionar la tecla E, el usuario puede seleccionar cualquier unidad puente disponible. Para rotar un puente 90 grados, simplemente haga clic derecho con el mouse y para activar la rotación inversa del puente, presione la tecla C. Una pieza de puente se pondrá roja si no es legal colocarla en un lugar determinado.
+<p>
+Usa puentes para conectarte a recursos, asaltar islas enemigas y crear territorio donde puedas establecer tu <a href="#unitHelp">unidades</a>. Recuerde que las unidades estacionarias se colocan en el <i>fin</i> de puentes, ¡nunca directamente sobre ellos!
+<p>
+Reglas para recordar: Debe haber un apego continuo desde el <a href="#vortexHelp">templo</a> 
+en tu isla hasta el puente que estás tendiendo. Además, no se pueden unir puentes a una isla si una <a href="#edgeFarmType">Granja de borde</a> se interpone en el camino.
+<p>
+En el modo multijugador puedes causar <a href="generatorHelp">Generadores</a> a Meltdown para dañar ligeramente a las unidades enemigas o atravesar puentes haciendo clic derecho en la unidad y seleccionando Meltdown.
+<br>
+</a>
+
+<a name="teleportViewHelp">
+<h2>Ventana de producción</h2>
+<p>
+recoger <a href="unitHelp">unidades</a> desde la ventana de producción haciendo clic izquierdo y haciendo clic izquierdo nuevamente para colocarlos en una isla o puente.
+<p>
+Las unidades se mostrarán en rojo en esta ventana si necesita más <a href="#stormPowerHelp">Poder de tormenta</a> para construirlos.
+<p>
+Cualquiera <a href="#technologyHelp">conocimiento</a> que has puesto en producción en un 
+<a href="#factoryHelp">Taller</a> o adquirido por <a href="#sacrificeOutline">sacrificio</a> aparecerá en esta ventana. 
+<p>
+Haga clic derecho en cualquier unidad en esta ventana para obtener más información sobre ella.
+<p>
+También puedes leer un general. <a href="#interfaceHelp">discusión de interfaz</a>.
+<br>
+</a>
+
+<a name="minimapGumpHelp">
+<h2>Descripción general del cielo</h2>
+<p>
+en el <a href="#pyrosphereHelp">pirosfera</a>, Sky Overview le muestra el 
+<a href="#bountyislandHelp">Islas Neutrales</a> y las islas de tus oponentes en línea.
+<p>
+La ventana Sky Overview muestra islas y <a href="#bridgeType">puentes</a> En sus colores correspondientes, los géiseres también destacan como puntos marrones.
+<p>
+Haga clic izquierdo en Sky Overview para ver una parte particular del cielo. También puede mantener presionado el botón izquierdo del mouse para arrastrar la vista. ¡Esto puede resultar útil durante las batallas cuando quieras obtener una buena vista aérea de la situación estratégica!
+<br>
+</a>
+
+<a name="formatCommandHelp">
+<h2>.Comando de formato</h2>
+<p>
+Cuando escribe .format en la ventana de chat y lo sigue con texto, ese texto aparecerá antes de cualquier mensaje de chat que envíe a partir de ese momento. Por ejemplo, en la ventana de chat escriba
+<br>
+.formato ~~y~~E
+<br>
+y golpear <b>ENTRAR</b>. Todos tus mensajes de chat ahora serán ~y~Eamarillo y en relieve~N~.! También puedes usar otras letras minúsculas para los colores, como
+<br>
+~b~~b azul~.
+<br>
+~l~~l azul claro~.
+<br>
+~d~~d verde azulado~.
+<br>
+~r~~rojo~.
+<br>
+~g~~g Verde~.
+<br>
+~u~~u verde claro~.
+<br>
+~k~~negro~.
+<br>
+~m~~mMagenta~.
+<br>
+~s~~Magenta oscuro~.
+<br>
+~o~~o naranja~.
+<br>
+~a~~un naranja claro~.
+<br>
+~x~~x Marrón~.
+<br>
+~q~~q Bronceado oscuro~.
+<br>
+~j~~j Bronceado claro~.
+<br>
+~p~~rosa~.
+<br>
+~y~~amarillo~.
+<br>
+~i~~yo amarillo claro~.
+<br>
+~t~~t Plata~.
+<br>
+~~. Restablece el color. (Eso es Tilde + Punto)
+<p>
+Algunas letras mayúsculas también tienen significado, por ejemplo, si escribe
+<br>
+.formato ~~E~~y
+<br>
+todos tus mensajes de chat serán ~y~Eamarillo y en relieve~N~.. Otros estilos incluyen
+<br>
+~I~~Pone el texto en cursiva.~N
+<br>
+~B~~B Texto en negrita.~N
+<br>
+~E~~E Relieve todo el texto de tu chat.~N
+<br>
+~S~~S Tacha todo el texto de tu chat.~N
+<br>
+~U~~U Subraya todo el texto del chat.~N
+<br>
+~~N Establece todo el texto de tu chat nuevamente en la normalidad.
+<p>
+Para más colores y otros códigos de comando puedes consultar el <a href="#chathelperHelp">Ayudante de chat</a> y para más ayuda sobre formatos puedes consultar <a href="http://www.netstormhq.com">Netstorm:HQ</a>.
+<p>
+Nota: Puedes usar <c>.volver</c> en lugar de <c>.formato</c> ya que hará lo mismo. Si desea cambiar algo delante de su nombre, puede usar <c>.frente</c> al igual que <c>.formato</c>.
+<br>
+</a>
+<a name="chathelperHelp">
+<h2>Ayudante de chat</h2>
+<p>
+<h3>¿Qué es el asistente de chat?</h3>
+El Chat Helper es el pequeño botón a la izquierda del <a href="#chatViewHelp">Ventana de conversación</a>. Al hacer clic en él, aparece un menú de funciones y opciones que le permitirán decidir qué puede ver en la ventana de chat y le ayudarán a crear efectos para su propio texto.
+<p>
+<h3>Formato</h3>
+El menú Formato le ofrece dos opciones: <c>Editar formato atrás</c>, y <c>Editar formato frontal</c>. <c>Editar formato atrás</c>
+Aparece un cuadro de texto en el que puede colocar el texto y los códigos que desea que aparezcan antes de su nombre en la ventana de chat. <c>Editar formato frontal</c> también muestra un cuadro de texto, pero en su lugar le permite ingresar el texto y los códigos que desea que aparezcan delante de su nombre en el <a href="#chatViewHelp">Ventana de conversación</a>.<br>
+<br>
+Esta es una forma alternativa de utilizar los comandos .back, .format y .front.
+<p>
+<h3>Efectos de chat</h3>
+El menú Efectos de chat le permite decidir qué efectos se mostrarán o no y si se reproducirán sonidos o no cuando reciba mensajes de texto de otros usuarios con estos códigos. Hay cuatro opciones:
+<p>
+<c>Permitir sonido de chat:</c> Desactivar esto evitará que se reproduzcan los sonidos enviados por otros usuarios.
+<p>
+<c>Permitir colores de fondo:</c> Desactivar esta opción impedirá que se muestren los colores de fondo recibidos. ~E~[B.3]como este.
+<p>
+<c>Permitir colores de primer plano:</c> Desactivar esta opción impedirá que se muestren los colores de primer plano recibidos que utilizan el ~~código [C.xxx], ~[C.52]tal ~[C.156]como ~[C.223]estos~., pero deja los colores habituales, como ~y~~y~. y ~r~~r~..
+<p>
+<c>Permitir desplazamiento en relieve:</c> Desactivar esto evitará que se muestren los efectos de relieve ajustados (aquellos que usan el ~~comando [E.X#xY#])
+<p>
+<h3>Controles de chat</h3>
+Estas opciones solo están disponibles dentro de un juego y te permiten decidir de qué canales puedes recibir mensajes de texto y qué acciones se deben realizar cuando se recibe un nuevo mensaje.
+<p>
+<h3>Controles de canal</h3>
+<c>Mostrar canal general:</c> Deshabilitar esto significa que no recibirás mensajes de texto que se envíen a todos.
+<p>
+<c>Mostrar canal aliados:</c> Deshabilitar esto significa que no recibirá el texto que se envía a través del <c>ALIADOS:</c> Canal.
+<p>
+<c>Mostrar canal del observador:</c> Deshabilitar esto significa que no recibirá el texto que se envía a través del <c>OBSERVADOR:</c> Canal.
+<p>
+<c>Mostrar canal de susurros:</c> Deshabilitar esto significa que no recibirás mensajes de texto de nadie que te susurre.
+<p>
+<h3>Controles del jugador</h3>
+<c>Mostrar chat de aliados:</c> Deshabilitar esto significa que no recibirás mensajes de texto de tus aliados dentro de un juego.
+<p>
+<c>Mostrar chat de enemigos:</c> Deshabilitar esto significa que no recibirás mensajes de texto de tus enemigos dentro de un juego.
+<p>
+<c>Mostrar chat de observadores:</c> Deshabilitar esto significa que no recibirás mensajes de texto de los observadores dentro de un juego.
+<p>
+<h3>Otros controles</h3>
+<c>Abrir ventana en mensaje:</c> Deshabilitar esto significa que la ventana de chat no se abre cuando se recibe un mensaje.
+<p>
+<c>Reproducir sonido en mensaje:</c> Deshabilitar esto significa que no se reproducen sonidos cuando se recibe un mensaje.
+<p>
+<h3>Insertar</h3>
+Este menú le permite insertar ciertos códigos en la ventana de chat que cambian los colores o le dan ciertos efectos a su texto. Puedes aprender a utilizarlos en el <a href="#formatCommandHelp">sección .formato</a>. Estos son los menús:
+<p>
+<c>Colores del texto:</c> Este menú le permite insertar colores de los 255 disponibles.
+<p>
+<c>Colores de fondo:</c> Este menú le permite insertar colores de fondo que se mostrarán detrás del texto cuando se utilicen junto con el ~~Comando E (texto en relieve).
+<p>
+<c>Iconos:</c> Este menú le permite insertar iconos entre cientos.
+<p>
+<c>Palabras clave:</c> Estos le brindan algunas plantillas de comandos para usar: Mimetización, Sonidos, Íconos y Desplazamiento de relieve (la posición del color de fondo cuando se usa con el ~~Comando E (texto en relieve).
+<p>
+<c>Estilos:</c> Este menú le brinda los códigos de los formatos que alteran el estilo, no el color, de su texto.
+<p>
+<c>Colores Prefabricados:</c> Este menú le ofrece una lista de los colores básicos utilizados en
+Netstorm que no se bloquean al desactivar la opción "Permitir colores de primer plano". También tienen códigos simples, p. ~y~~y~., o ~b~~b~..
+<p>
+<c>Comandos:</c> Este menú le brinda los comandos que pueden usarse para modificar lo que se muestra antes y después de su nombre en la ventana de chat.
+<p>
+<h3>Copiar</h3>
+Al hacer clic en esto, se copia el texto que ha colocado en la parte inferior del <a href="#chatViewHelp">Ventana de conversación</a> 
+al portapapeles. Si no hay ningún texto resaltado, se copia todo el texto; si parte del texto está resaltado, solo ese texto se copia al portapapeles.
+<p>
+<h3>Pegar</h3>
+Al hacer clic aquí, se pega cualquier texto copiado en la línea de texto de <a href="#chatViewHelp">Ventana de conversación</a>, donde está el cursor.
+<p>
+Nota: Para obtener más ayuda sobre los formatos, puede consultar <a href="http://www.netstormhq.com">Netstorm:HQ</a>.
+</a>
+<a name="tacticHelp">
+<a name="tacticsHelp">
+<h2>Tácticas en NetStorm</h2>
+Es crucial entender cómo su <a href="unitHelp">unidades</a> peleará en la batalla. Su estrategia dependerá de estos hechos.
+<p>
+Todas las unidades siempre elegirán el objetivo disponible más cercano. Una vez bloqueados, permanecerán así hasta que sean destruidos. Ciertas unidades defensivas, como las Torres, pueden interponerse para obligar al atacante a elegir un nuevo objetivo. Se elegirá el objetivo más cercano. <i>incluso si es invulnerable al atacante</i>!
+<p>
+Cuando una unidad explota, el puente agrietado cercano también se derrumbará. El puente normal que estaba adyacente a la unidad se agrietará o se convertirá en un extremo irregular.
+<p>
+¡Cuando las unidades que disparan explotan, también dañan a todas las demás unidades cercanas! Pueden explotar por ese daño en una reacción en cadena. Los templos también explotan de esta manera.
+<p>
+<a href="salvageHelp">Salvar</a> una unidad no causa tal explosión, pero el puente se ve afectado de la misma manera, como si la unidad hubiera explotado.
+<p>
+Puedes construir unidades 1) en tu isla de origen, 2) en cualquier isla que no sea de tu propiedad y que esté conectada por puentes a tu isla de origen, o 3) fuera de cualquier puente de tu propiedad.
+<p>
+Cuando destruyes una unidad enemiga obtienes el 25% de su valor de Storm Power. Recuerda que los Whirligigs y Man o' War no cuestan Storm Power adicionales para construir y, por lo tanto, no te devuelven nada cuando los destruyes. Sólo sus bases lo harán.
+<p>
+Cuando apuntes a un enemigo, recuerda que debes disparar al área donde se encuentra con el <i>suelo</i>. Si tus disparos impactan en las áreas superiores, entonces en realidad no lo estás disparando en absoluto.
+</a>
+</a>
+
+<a name="salvageHelp">
+<h2>Salvar</h2>
+<p>
+Puedes rescatar cualquier unidad y recuperar el 25 % del poder de tormenta que gastaste para construirla.
+<p>
+si el <a href="unitHelp">unidad</a> ha sido dañado, recuperarás menos Storm Power. Por ejemplo, si construyes una unidad por 400<!"fortgump.3"> puedes rescatarlo por 100<!"fortgump.3">. Sin embargo, si se acaba un tercio de sus puntos de vida, solo obtendrás 66<!"fortgump.3">.
+<p>
+Una última cosa que debes saber: si el daño supera la mitad de los puntos de vida de la unidad, no recuperarás ningún Storm Power.
+<p>
+Nota: Recuperar una unidad al lado de un puente hará que los puentes sólidos se agrieten y los puentes agrietados caigan.
+</a>
+
+<a name="statsHelp">
+<h2>Información de la unidad</h2>
+<p>
+<b><c>Alineación:</c></b> cada uno <a href="unitHelp">unidad</a> en el juego está alineado con uno de los <a href="#themeHelp">furias</a>
+o con sol. La alineación de la unidad determina lo que otorga Furia. <a href="#technologyHelp">conocimiento</a> por eso, que <a href="#factoryHelp">Taller</a>
+puede producirlo y qué tipo de <a href="#influenceHelp">Energía</a> se requiere para construirlo.
+<p>
+<b><c>Clase:</c></b> Describe lo que hace la unidad y cómo se puede utilizar. Una lista de clases aparece al final de esta página.
+<p>
+<b><c>Visitas:</c></b> Indica cuánto daño puede absorber la unidad antes de ser destruida.
+<p>
+<b><c>Rango:</c></b> Si la unidad dispara o propaga un efecto, este número indica cuántas 'fichas' alcanzará el efecto. Como referencia, el tamaño de un lanzador de disco solar es de 'mosaicos' de 3x3 y la pantalla tiene cuarenta mosaicos de alto.
+<p>
+<b><c>Daño:</c></b> Describe cuánto daño infligirá la unidad, en promedio, cada segundo. Recuerde, la calificación no es una calificación por disparo, sino una escala absoluta que le indica la efectividad de la unidad a lo largo del tiempo.
+<p>
+<b><c>Costo en poder de tormenta:</c></b> Indica cuánto Storm Power debes gastar para construir la unidad.
+<p>
+<b><c>Energía para construir:</c></b> Te muestra cuanto <a href="#influenceHelp">Energía</a> se requiere para crear la unidad y exactamente qué tipos de energía se necesitan. 
+<p>
+Las unidades pueden ser <a href="salvageHelp">rescatado</a> para recuperar parte de su poder de tormenta.
+<p>
+<b><c>CLASES:</c></b>
+<p>
+<c>Producción:</c><br>
+   <a href="#windVortexType">Templo del viento</a><br>
+   <a href="#rainVortexType">Templo de la lluvia</a><br>
+   <a href="#thunderVortexType">Templo del Trueno</a><br>
+   <a href="#sunFactoryType">Taller de sol</a><br>
+   <a href="#windFactoryType">Taller de viento</a><br>
+   <a href="#rainFactoryType">Taller de lluvia</a><br>
+   <a href="#thunderFactoryType">Taller de truenos</a><br>
+   <a href="#outpostType">Puesto de avanzada</a><br>
+<c>Lugar Santo:</c><br>
+   <a href="#altarType">Altar</a><br>
+<c>Sumo Sacerdote:</c><br>
+   <a href="#priestType">Sumo Sacerdote</a><br>
+<c>Fuente de energía:</c><br>
+   <a href="#windbatteryType">Generador de viento</a><br>
+   <a href="#rainbatteryType">Generador de lluvia</a><br>
+   <a href="#thunderbatteryType">Generador de truenos</a><br>
+<c>Fuente de poder de tormenta:</c><br>
+   <a href="#geyserType">Géiser de tormenta</a><br>
+   <a href="#nuggetType">Cristal de tormenta</a><br>
+<c>Puente:</c><br>
+   <a href="#bridgeType">puente</a><br>
+<c>Tirador:</c><br>
+   <a href="#suncannonType">Cañón solar</a><br>
+   <a href="#raincannonType">Cañón de hielo</a><br>
+   <a href="#thundercannonType">Cañón de trueno</a><br>
+   <a href="#sunarcherType">Lanzador de disco solar</a><br>
+   <a href="#windarcherType">Ballesta</a><br>
+   <a href="#thunderarcherType">Torre Vander</a><br>
+<c>Ataque aéreo:</c><br>
+   <a href="#sunflyerType">perinola</a><br>
+   <a href="#windflyerType">Diablo de polvo</a><br>
+   <a href="#rainflyerType">Hombre de guerra</a><br>
+<c>Base de ataque aéreo:</c><br>
+   <a href="#sunaviaryType">Whirlibase</a><br>
+   <a href="#windaviaryType">Creador del diablo</a><br>
+   <a href="#rainaviaryType">Piscina de hombre de guerra</a><br>
+<c>Defensa:</c><br>
+   <a href="#sunblockerType">Torre de piedra</a><br>
+   <a href="#windblockerType">Torre del viento</a><br>
+   <a href="#rainblockerType">Torre de Hielo</a><br>
+   <a href="#thunderblockerType">baluarte</a><br>
+   <a href="#sunfenceType">barricada</a><br>
+   <a href="#rainfenceType">Barricada ácida</a><br>
+   <a href="#thunderfenceType">Aguja del arco</a><br>
+   <a href="#edgefarmType">Granja de borde</a><br>
+<c>Transporte Terrestre:</c><br>
+   <a href="#sunwalkerType">gólem</a><br>
+   <a href="#windwalkerType">patinador de vela</a><br>
+   <a href="#rainwalkerType">Cangrejo de cristal</a><br>
+   <a href="#bulfType">bulf</a><br>
+<c>Transporte Aéreo:</c><br>
+   <a href="#sunballoonType">Globo</a><br>
+   <a href="#windballoonType">barco aéreo</a><br>
+   <a href="#rainballoonType">Flotador de nube</a><br>
+<c>Hechizo ofensivo:</c><br>
+   <a href="#bombExplodeSmallType">Explosión puntual</a><br>
+   <a href="#bombExplodeMediumType">Devastación</a><br>
+   <a href="#bombExplodeLargeType">Diezmado</a><br>
+   <a href="#bombTreasonType">traición</a><br>
+   <a href="#bombMeteorType">bombardeo</a><br>
+   <a href="#bombGravitonType">Gravitón</a><br>
+   <a href="#bombLightingwaveType">Tormenta</a><br>
+   <a href="#bombLightingZapType">Golpe de trueno</a><br>
+<c>Hechizo defensivo:</c><br>
+   <a href="#bombHardenerType">Puente endurecido</a><br>
+   <a href="#bombHealType">sanar</a><br>
+   <a href="#bombInvisibleType">Invisibilidad</a><br>
+   <a href="#bombParalyzeType">parálisis</a><br>
+<c>Hechizo de invocación:</c><br>
+   <a href="#bombTwisterType">torbellino</a><br>
+   <a href="#bombIITwisterType">tornado</a><br>
+   <a href="#bombIIITwisterType">Vórtice</a><br>
+   <a href="#bombIManoType">hidra</a><br>
+   <a href="#bombIIManoType">Ola de hidra</a><br>
+   <a href="#bombIIIManoType">Inundación de hidra</a><br>
+<c>Residencia:</c><br>
+   <a href="#residenceType">Residencia</a><br>
+<br>
+
+
+
+
+
+
+
+
+
+</a>
+
+<a name="daisType">
+<a name="runeType">
+<a name="altarType">
+<info>
+<q>"Es una ventana a la mayor de todas las glorias,<br>
+y al más profundo de todos los olvidos." -Askeld Urvonnus, Sumo Sacerdote de Nimbus</q>
+<p>
+Usa tu Altar para <a href="#sacrificeOutline">sacrificio</a> capturado <a href="#priestType>Sacerdotes</a> al <a href="#themeHelp">furias</a>.
+<p>
+Tu Sacerdote puede construir un Altar. Cada Altar tiene cinco runas (Sol, Viento, Lluvia, Trueno y Tormenta) que deben completarse para completar un Sacrificio. A medida que se llena cada runa, uno de los puentes de soporte abandona el centro y cuando los cinco desaparecen, el sacerdote enemigo se sumerge en el abismo.
+<p>
+en el <a href="#campaignHelp">Campaña</a> Cuando sacrificas a todos los sacerdotes enemigos, la misión normalmente terminará con éxito.
+<p>
+en <a href="multiplayerHelp">Multijugador</a> El modo de sacrificio tiene un significado diferente. Te sacrificas para obtener conocimiento de las furias. Para obtener unidades de mayor nivel, debes mejorar tu Altar (sacrificando). El Altar mejorado (hay un Altar de nivel dos y un Altar de nivel tres) permanecerá en tu isla de un juego a otro. (Ten en cuenta que no podrás mejorar un Altar que no esté en tu isla de origen). El nivel de tu Altar debe coincidir con el nivel de la unidad que estás intentando obtener de las Furias. Aquí hay un <a href="unitHelp">mesa</a> de cada unidad y su nivel.
+<p>
+Tenga en cuenta que cuando un Altar es destruido, un Sacerdote cautivo quedará libre.
+<p>
+Haga clic aquí para aprender <a href="#sacrificeOutline">Cómo capturar y sacrificar a un sacerdote</a>.
+</a>
+</a>
+</a>
+
+<a name="priestType">
+<info>
+<q>"¿Quién de vosotros se enfrentará a la Furia?<br>
+¿Quién sabrá de la santidad y del temor?<br> 
+¿Y quién será destruido?" -Libro de Nimbus</q>
+<p>
+Su Sumo Sacerdote es el recipiente supremo de Conocimiento y poder del <a href="#themeHelp">furias</a>. Tu Sacerdote puede construir edificios y altares especiales, y también realiza sacrificios de otros Sacerdotes a las Furias.
+<p>
+Un Sacerdote sólo puede ser destruido en un Altar. No puede ser asesinado por unidades de batalla, sólo incapacitado. Además, si el Sacerdote tiene <a href="#vortexHelp">templo</a> sus heridas sanarán gradualmente durante la batalla.
+<p>
+Los sacerdotes también pueden "Orar" para adquirir el 
+<a href="#bombExplodeMediumType">Hechizo de devastación</a> que luego pueden lanzar por 100<!"fortgump.3">. Haz clic derecho en tu Sacerdote y elige "Orar" para ver cómo funciona. (Solo multijugador)
+<p>
+Para ver a su Sumo Sacerdote simplemente presione <c>F5</c>. Si desea seleccionar su Sumo Sacerdote, presione <c>P</c> o <c>R</c> una vez, para verlo y seleccionarlo púlselo dos veces.
+<p>
+<a href="#vesselPriestHelp">Los poderes de construcción del sacerdote</a><br>
+<a href="#sacrificeOutline">Sacrificar a un sacerdote por nuevos conocimientos</a><br>
+</a>
+
+<a name="vesselPriestHelp">
+<h2>Los poderes de construcción del sacerdote</h2>
+<p>
+Usa tu Sumo Sacerdote para construir <a href="#vortexHelp">templos</a>, <a href="#factoryHelp">Talleres</a>, y <a href="#altarType">altares</a>, y (en <a href="#multiplayerHelp">multijugador</a> modo) <a href="#outpostType">Puestos de avanzada</a> en cualquier isla grande, incluida su primera isla. Haga clic derecho sobre él y seleccione la opción adecuada. El edificio irá a tu cursor, listo para ser colocado. (Tenga en cuenta que su sacerdote debe poder caminar hasta el lugar de construcción). Una vez que haya colocado el edificio, el sacerdote caminará hacia él y comenzará la construcción.
+<p>
+Tenga en cuenta que un sacerdote no puede construir edificios mientras <a href="#immobileHelp">inmovilizado</a>.
+<p>
+como el <a href="#sunWalkerType">gólem</a>, tu Sacerdote también sirve como <a href="#transportHelp">Transporte</a>. Puedes usarlo para adquirir y lanzar
+<a href="#buriedType">Hechizos</a> o para transportar <a href="#nuggetType">Cristales de tormenta</a>. Además, el Sacerdote intentará trasladarse a un lugar más seguro si el <a href="#bridgeType">puente</a> debajo de él se vuelve peligroso.
+<p>
+Más información sobre <a href="#sacrificeOutline">Sacrificar a un sacerdote por nuevos conocimientos</a><br>
+</a>
+
+<a name="themeHelp">
+<h2>Las tres furias de Nimbus</h2>
+<p>
+En el corazón de Nimbus azota una tormenta constante. Allí las tres Furias, el Viento, la Lluvia y el Trueno, luchan en un conflicto interminable por el control del <a href="#sphereHelp">mundo</a>.
+<p>
+Este conflicto desgarra enormes trozos del Planeta Oculto hacia el cielo. En estas islas recién nacidas viven los nimbianos, vuestro pueblo.
+<p>
+La muerte y la destrucción agradan a las Furias. Por lo tanto, cuando destruyes una unidad enemiga, se te otorga una cuarta parte del valor de Storm Power de ese enemigo. <a href="#unitHelp">unidad</a>--excepto los atacantes aéreos individuales cuya construcción en realidad no cuesta ningún poder de tormenta.  
+<p>
+Aún más agradable para las Furias es el
+<a href="#sacrificeOutline">Sacrificio de un sacerdote</a>. Tales sacrificios les hacen conceder el don de la batalla. <a href="#technologyHelp">conocimiento</a>.
+<p>
+Cada Furia tiene un símbolo para su <a href="#influenceHelp">Energía</a>:<br>
+<!"mana.8"> - Viento<br>
+<!"mana.9"> - Lluvia<br>
+<!"mana.10"> - Trueno<br>
+<p>
+También existe un Conocimiento común llamado "Sol", simbolizado por <!"mana.11">. <a href="#unitHelp">Unidades solares</a> puede utilizar cualquier tipo de <a href="#influenceHelp">Energía</a> pero son relativamente débiles.
+<p>
+Más allá del Conocimiento del Sol, cada Furia puede proporcionar Conocimiento especializado. Este Conocimiento tiende a requerir la Energía de la Furia particular que lo otorgó.
+<p>
+Asociados con Wind Fury están:<br>
+<p>
+1<!"windVortex.*">  2<!"windfactory.*">  3<!"windbattery.*"><br>
+<p>
+1) el <a href="#windVortexType">templo</a> donde se adora al viento.<br>
+2) el <a href="#windFactoryType">Taller</a> produciendo unidades alineadas con el viento.<br>
+3) el <a href="#windBatteryType">Generador de viento</a> que genera Energía Eólica.<br>
+4) todos <a href="#unitHelp">Unidades alineadas con el viento</a>.<br>
+<p>
+Asociados con Rain Fury están:<br>
+<p>
+1<!"RainVortex.*">  2<!"Rainfactory.*">  3<!"Rainbattery.*"><br>
+<p>
+1) el <a href="#RainVortexType">templo</a> donde se adora a la lluvia.<br>
+2) el <a href="#RainFactoryType">Taller</a> produciendo unidades alineadas con la lluvia.<br>
+3) el <a href="#RainBatteryType">Generador de lluvia</a> que genera Energía de Lluvia.<br>
+4) todos <a href="#unitHelp">Unidades alineadas con la lluvia</a>.<br>
+<p>
+Asociados con Thunder Fury están:<br>
+<p>
+1<!"ThunderVortex.*">  2<!"Thunderfactory.*">  3<!"Thunderbattery.*"><br>
+<p>
+1) el <a href="#ThunderVortexType">templo</a> donde se adora al Trueno.<br>
+2) el <a href="#ThunderFactoryType">Taller</a> produciendo unidades alineadas con Thunder.<br>
+3) el <a href="#ThunderBatteryType">Generador de truenos</a> que genera Thunder Energy.<br>
+4) todos <a href="#unitHelp">Unidades alineadas con el trueno</a>.<br>
+<p>
+El Sol, que no tiene ninguna Furia asociada, es abastecido por todas las Furias. Así tiene:<br>
+1<!"sunFactory.*"><br>
+<p>
+1) A <a href="#SunFactoryType">Taller</a> produciendo unidades no alineadas (Sol).<br>
+2) todos <a href="#unitHelp">Unidades solares</a>.<br>
+<p>
+Más información sobre <a href="#sacrificeOutline">Sacrificar a un sacerdote por nuevos conocimientos</a>...
+<br>
+</a>
+
+<a name="unitHelp">
+<h2>Unidades de batalla</h2>
+Las unidades de batalla se dividen en cuatro variedades: Sol, Viento, Lluvia y Trueno. Las unidades pueden ser <a href="salvageHelp">rescatado</a> si es necesario. Hay basicos <a href="tacticsHelp">Tácticas</a>
+que todas las unidades utilizan para atacar.
+
+<p>
+<h2>Unidades solares</h2>
+Nivel uno<br>
+<a href="#sunWalkerType">* Gólem</a>  / Transporte Terrestre<br>
+<a href="#sunArcherType">* Lanzador de disco solar</a>  / Tirador<br>
+<a href="#sunCannonType">* Cañón solar</a>  / Tirador<br>
+<a href="#sunBlockerType">* Torre de Piedra</a>  / Defensa<br>
+<a href="#sunFenceType">* Barricada del Sol</a>  / Defensa<br>
+Nivel dos<br>
+<a href="#sunFlyerType">* Perinola</a>  / Ataque aéreo<br>
+<a href="#sunAviaryType">* Whirlibase</a>  / Base de ataque aéreo<br>
+<a href="#sunBalloonType">* Globo</a>  / Transporte Aéreo<br>
+<p>
+<h2>Unidades de viento</h2>
+Nivel uno<br>
+<a href="#windBatteryType">* Generador de viento</a>  / Fuente de Energía<br>
+Nivel dos<br>
+<a href="#windWalkerType">* Patinador de vela</a>  / Transporte Terrestre<br>
+<a href="#windArcherType">* Ballesta</a>  / Tirador<br>
+<a href="#windBlocker">* Torre del Viento</a>  / Defensa<br>
+Nivel tres<br>
+<a href="#windFlyerType">* Diablo del polvo</a>  / Ataque aéreo<br>
+<a href="#windAviaryType">* Creador del diablo</a>  / Base de ataque aéreo<br>
+<a href="#windBalloonType">* Nave aérea</a>  / Transporte Aéreo<br>
+
+<p>
+<h2>Unidades de lluvia</h2>
+Nivel uno<br>
+<a href="#rainBatteryType">* Generador de lluvia</a>  / Fuente de Energía<br>
+<a href="#rainWalkerType">* Cangrejo de cristal</a>  / Transporte Terrestre<br>
+Nivel dos<br>
+<a href="#rainCannonType">* Cañón de hielo</a>  / Tirador<br>
+<a href="#rainBlockerType">* Torre de Hielo</a>  / Defensa<br>
+<a href="#rainFenceType">*Barricada ácida</a>  / Defensa<br>
+Nivel tres<br>
+<a href="#rainFlyerType">* Hombre de guerra</a>  / Ataque aéreo<br>
+<a href="#rainAviaryType">* Piscina de Hombre de Guerra</a>  / Base de ataque aéreo<br>
+<a href="#rainBalloonType">* Nube flotante</a>  / Transporte Aéreo<br>
+
+<p>
+<h2>Unidades de Trueno</h2>
+Nivel uno<br>
+<a href="#thunderBatteryType">* Generador de truenos</a>  / Fuente de Energía<br>
+<a href="#bulfType">* Bulto</a>  / Transporte Terrestre<br>
+<a href="#thunderFence">* Aguja del arco</a>  / Defensa<br>
+Nivel dos<br>
+<a href="#thunderCannonType">* Cañón de trueno</a>  / Tirador<br>
+<a href="#thunderBlockerType">* Baluarte</a>  / Defensa<br>
+Nivel tres<br>
+<a href="#thunderArcher">* Torre Vander</a>  / Tirador<br>
+<p>
+<a href="#statsHelp">Cómo leer la información de la unidad.</a><br>
+<a href="#themeHelp">Otras unidades y sus Alineaciones.</a>
+<br>
+</a>
+
+<a name="rainVortexType">
+<a name="windVortexType">
+<a name="thunderVortexType">
+<a name="vortexHelp">
+<info>
+<q>La sangre de los hombres santos es el elixir del destino.</q>
+<p>
+<a href="#rainVortexType">Templo de la lluvia</a><br>
+<a href="#windVortexType">Templo del viento</a><br>
+<a href="#thunderVortexType">Templo del Trueno</a><br>
+<p>
+El Templo es el centro supremo de <a href="#influenceHelp">Energía</a> en cada isla. Los templos toman una de las tres formas enumeradas anteriormente.
+<p>
+Mientras vuestro templo esté en pie, vuestro <a href="#priestType">Sacerdote</a> sanará durante la batalla. También confieren los siguientes beneficios:
+<p>
+1. Puedes construir <a href="#bridgeType">puentes</a> fuera de la isla que contiene el Templo.
+<br>
+2. La isla está protegida contra construcciones enemigas. Ningún enemigo podrá construir sobre él.
+<br>
+3. Los transportes podrán regresar <a href="#nuggetType">Cristales de tormenta</a> al Templo para convertirlos en <a href="#stormpowerHelp">Poder de tormenta</a>.
+<br>
+4. La isla cambiará para reflejar el tema del templo que construyas.
+<p>
+Estos beneficios son casi idénticos a los <a href="outpostType">Puesto de avanzada</a>, una unidad clave en <a href="multiplayerHelp">multijugador</a> jugar.
+<p>
+Golpear <c>F4</c> para saltar a tu templo durante el juego.
+<p>
+Infórmese sobre el uso del Templo para:<br>
+<a href="#spVortexHelp">Adquirir poder de tormenta</a><br>
+<a href="#golemVortexHelp">Hacer golems</a><br>
+<a href="#influenceVortexHelp">Generando energía</a><br>
+</a>
+</a>
+</a>
+</a>
+
+<a name="spVortexHelp">
+<h2>El templo:<br>Adquirir poder de tormenta</h2>
+<p>
+En la batalla, el Templo se convierte <a href="#moneyHelp">Poder de tormenta</a> en un recurso utilizable. Sin un templo no puedes recolectar ni procesar Storm Power.
+<p>
+Storm Power se obtiene de <a href="#geyserType">Géiseres de tormenta</a> en forma de <a href="#nuggetType">Cristales de tormenta</a>.
+<p>
+Más información sobre <a href="#golemVortexHelp">haciendo golems</a>...<br>
+<br>
+</a>
+
+<a name="golemVortexHelp">
+<h2>El templo:<br>Hacer golems</h2>
+<p>
+Los templos te permiten crear <a href="#sunWalkerType">Gólems</a> que sirven como 
+<a href="#transportHelp">Transportes</a> en tu nueva isla.
+<p>
+Un Golem aparecerá en tu
+<a href="#teleportViewHelp">Ventana de producción</a> cuando desciendes por primera vez al 
+<a href="#pyrosphereHelp">pirosfera</a> para la batalla. Puedes crear tantos de estos sirvientes como desees, siempre que tengas suficientes <a href="#moneyHelp">Poder de tormenta</a>.
+<p>
+Obtenga más información sobre cómo funciona el Vortex. <a href="#influenceVortexHelp">genera energía</a>...<br>
+<br>
+</a>
+
+<a name="influenceVortexHelp">
+<h2>El templo:<br>Generando energía</h2>
+<p>
+Para construir cualquier cosa en Nimbus, debes tener la capacidad adecuada. <a href="#influenceHelp">Energía</a>. Tu Templo es una de las dos fuentes de esta Energía. Mientras te preparas para construir cualquier cosa en tu isla natal, ya sea un Golem, un Taller o <a href="#unitHelp">unidades</a> Para la batalla, tu Templo te proporcionará la Energía que necesitas.
+<p>
+Haz clic izquierdo en tu Templo para ver el alcance de esta Energía.
+<p>
+<a href="#vortexHelp">Regresar a Ayuda del templo.</a>
+</a>
+
+<a name="serverHelp">
+<h2>NetStorm Servidores</h2>
+<p>
+
+[[ DO NOT TRANSLATE YET ]]
+
+Esto es lo que NetStorm servidor es:
+
+Así es como funciona un servidor local:
+
+Así es como funciona un servidor de Internet:
+
+Si tiene problemas, utilice la guía de solución de problemas.
+
+</a>
+
+[[CONTINUE TRANSLATING HERE.]]
+
+<a name="edgeFarmType">
+<info>
+<q>"En otras culturas, arar no es tan peligroso." -Pavel Milyukov, granjero nimbio</q>
+<p>
+No <a href="#bridgeType">puente</a> Puede estar adjunto donde crece una Edge Farm, por lo que los intentos de abordaje del enemigo se frustran allí, pero esto también puede frustrar tus intentos de construir puentes desde tu propia isla.
+<p>
+como un <a href="#vortexHelp">templo</a> Cuando se construye, la alineación de ese Templo crece hasta convertirse en la propia Edge Farm.
+<p>
+Los habitantes de las islas cultivan sus alimentos alrededor del perímetro de la isla, dejando espacio interior abierto para el desarrollo.
+<br>
+</a>
+
+<a name="obeliskType">
+<a name="buriedType">
+<a name="bombHelp">
+<h2>Hechizos</h2>
+<p>
+<q>"Añaden un poco de sabor a la carnicería". -Oltor Hammershold, cocinero de batalla nimbio.</q>
+<p>
+Los transportes pueden adquirir y lanzar hechizos que tienen efectos especiales en el mundo.
+<p>
+Los hechizos se manifiestan en el mundo como Obeliscos. Haz clic izquierdo en tu Transporte y luego coloca el cursor sobre un Obelisco. Haz clic izquierdo nuevamente cuando aparezca el cursor de mano, y ahora tu Transporte viajará al Obelisco y adquirirá un Hechizo. Cada transporte puede poseer un Hechizo. Un ícono para ese Hechizo aparecerá superpuesto en el Transporte.
+<p>
+Una vez que un Transporte ha adquirido un Hechizo, puede lanzarlo un número ilimitado de veces, siempre que el jugador tenga suficiente Poder de Tormenta. El Transporte conserva ese Hechizo hasta que sea destruido, o hasta que adquiera otro Hechizo, desplazando al anterior. Haz clic izquierdo en el Transporte para ver el alcance del hechizo. Haz clic derecho en el Transporte para lanzar el hechizo.
+<p>
+Una vez que lances el hechizo, tu transporte se detendrá en el lugar hasta que se lance el hechizo. Esto tardará un par de segundos.  
+<p>
+Los hechizos son más comunes en <a href="#multiplayerHelp">multijugador</a> modo que en la Campaña.
+<p>
+Los hechizos no afectan al lanzador.
+<p>
+Los distintos tipos de hechizos:<br>
+<!"bombExplodeSmall.1"><a href="#bombExplodeSmallType">Explosión puntual</a><br>
+<!"bombExplodeMedium.1"><a href="#bombExplodeMediumType">Devastación</a><br>
+<!"bombExplodeLarge.1"><a href="#bombExplodeLargeType">Diezmado</a><br>
+<!"bombHardener.1"><a href="#bombHardenerType">Puente endurecido</a><br>
+<!"bombHeal.1"><a href="#bombHealType">sanar</a><br>
+<!"bombInvisible.1"><a href="#bombInvisibleType">Invisibilidad</a><br>
+<!"bombParalyze.1"><a href="#bombParalyzeType">parálisis</a><br>
+<!"bombTreason.1"><a href="#bombTreasonType">traición</a><br>
+<!"bombMeteor.1"><a href="#bombMeteorType">bombardeo</a><br>
+<!"bombGraviton.1"><a href="#bombGravitonType">Gravitón</a><br>
+<!"bombLightingwave.1"><a href="#bombLightingwaveType">Tormenta</a><br>
+<!"bombLightingZap.1"><a href="#bombLightingZapType">Golpe de trueno</a><br>
+<!"bombTwister.1"><a href="#bombTwisterType">torbellino</a><br>
+<!"bombIITwister.1"><a href="#bombIITwisterType">tornado</a><br>
+<!"bombIIITwister.1"><a href="#bombIIITwisterType">Vórtice</a><br>
+<!"bombIMano.1"><a href="#bombIManoType">hidra</a><br>
+<!"bombIIMano.1"><a href="#bombIIManoType">Ola de hidra</a><br>
+<!"bombIIIMano.1"><a href="#bombIIIManoType">Inundación de hidra</a><br>
+
+<br>
+</a>
+</a>
+</a>
+<a name="bombLightingZapType">
+<info>
+<q>"Los cielos de Nimbus adquieren una negrura sombría a medida que cada vello de tu cuerpo comienza a erizarse. Por un breve momento emerge una tranquilidad agridulce... luego el cielo lanza un rugido desgarrador de huesos inigualable por mil cañones de trueno mientras rayos desde arriba caen apestando estragos sobre todo lo que se interpone en su camino..." -Almirante de la flota de Nimbus</q>
+<p>
+<!"bombLightingZap.1">
+<Br>
+A <a href="#buriedType">Hechizo</a> que causa una cantidad aleatoria de daño a todo lo que esté dentro de su alcance.<br>
+</a>
+
+<a name="bombLightingwaveType">
+<info>
+<q>"Forjado por las furias del trueno para los puros de corazón.<br>
+Llega el poder de invocar un rayo y hacerlo alcanzar su objetivo.<br>
+Muchos correrán y más se esconderán a medida que las nubes internas se vuelvan grises.<br>
+Sin embargo, amperios de corriente inundarán sus cuerpos y pronto quedarán muertos." -Cantata, 4 del 3er Núcleo del Trueno</q>
+<p>
+<!"bombLightingwave.1>
+<Br>
+A <a href="#buriedType">Hechizo</a> que destruye todo lo destructible a su alcance.<br>
+</a>
+
+<a name="bombTwisterType">
+<info>
+<q>"Diablo caído desde arriba, causando estragos hasta terminar". -Diácono, Consejo Divino</q>
+<p>
+<!"bombTwister.1">
+<Br>
+A <a href="#buriedType">Hechizo</a> que convoca a dos <a href="#windFlyerType">Diablos de polvo</a> para atacar a las unidades enemigas.<br>
+</a>
+
+<a name="bombIITwisterType">
+<info>
+<q>"En las tierras de los relámpagos y los rugidos atronadores,<br>
+Los vientos de la muerte comenzaron a soplar,<br>
+Y cuando todo volvió a la calma,<br>
+Ni una sola cosa había encontrado ningún daño." -DWMI, Poeta Nimbian</q>
+<p>
+<!"bombIITwister.1">
+<Br>
+A <a href="#buriedType">Hechizo</a> que convoca a cuatro <a href="#windFlyerType">Diablos de polvo</a> para atacar a las unidades enemigas.<br>
+</a>
+
+<a name="bombIIITwisterType">
+<info>
+<q>"No es el viento lo que duele... ¿Alguna vez te ha golpeado un puente volador? -Papers, Inspector de Seguridad de Nimbian"</q>
+<p>
+<!"bombIIITwister.1">
+<Br>
+A <a href="#buriedType">Hechizo</a> que convoca a seis <a href="#windFlyerType">Diablos de polvo</a> para atacar a las unidades enemigas.<br>
+</a>
+
+<a name="bombIManoType">
+<info>
+<q>"A menudo es necesario purgar el veneno de la mente encarnándolo en la forma del propio miedo". -Lord Dwia, Sumo Sacerdote del XIIIBY</q>
+<p>
+<!"bombIMano.1">
+<Br>
+A <a href="#buriedType">Hechizo</a> que convoca a un <a href="#rainFlyerType">Hombre de guerra</a> para atacar a las unidades enemigas.<br>
+</a>
+
+<a name="bombIIManoType">
+<info>
+<q>"Justo cuando crees que puedes relajarte, llegan los portadores de la destrucción". -Kenzo, arquero veterano</q>
+<p>
+<!"bombIIMano.1">
+<Br>
+A <a href="#buriedType">Hechizo</a> que convoca a dos <a href="#rainFlyerType">Hombre de guerra</a> atacar unidades enemigas<br>
+</a>
+
+<a name="bombIIIManoType">
+<info>
+<q>"Donde uno es bueno, tres son mejores". -Dwindlin, matemático nimbio</q>
+<p>
+<!"bombIIIMano.1">
+<Br>
+A <a href="#buriedType">Hechizo</a> que convoca a tres <a href="#rainFlyerType">Hombre de guerra</a> para atacar a las unidades enemigas.<br>
+</a>
+
+<a name="bombGravitonType">
+<info>
+<q>"Los aparatos con capacidad de vuelo fueron diseñados para funcionar bajo una constante gravitacional específica; incluso un ligero cambio en esta constante resultará en una falla catastrófica". -Ventusmori, ingeniero nimbio</q>
+<p>
+<!"bombGraviton.1">
+<Br>
+A <a href="#buriedType">Hechizo</a> que destruye todas las unidades aéreas a su alcance.<br>
+</a>
+
+<a name="bombMeteorType">
+<info>
+<q>"La lluvia del cielo no tiene aliados." -UnSpokenOne, Sabio Nimbian</q>
+<p>
+<!"bombMeteor.1">
+<Br>
+A <a href="#buriedType">Hechizo</a> que causa una cantidad aleatoria de daño a todo lo que esté dentro de su alcance.<br>
+</a>
+
+<a name="bombExplodeSmallType">
+<info>
+<q>"No creo que 'lindo' sea la palabra que estás buscando". -Ervin Grots, aprendiz</q>
+<p>
+<!"bombExplodeSmall.1">
+<br>
+A <a href="#buriedType">Hechizo</a> que destruye todo lo destructible a su alcance.<br>
+</a>
+
+<a name="bombExplodeMediumType">
+<a name="bombSpecialOneType">
+<info>
+<q>"Ideal para el caos del día a día." -Telsen Rott, </q>
+<p>
+<!"bombExplodeMedium.1">
+<br>
+A <a href="#buriedType">Hechizo</a> que destruye cualquier cosa destructible a su alcance.<br>
+</a>
+</a>
+
+<a name="bombExplodeLargeType">
+<info>
+<q>"Corre. Más rápido." -Capitán Knut Hamsun, baja de Nimbian.</q>
+<p>
+<!"bombExplodeLarge.1">
+<br>
+A <a href="#buriedType">Hechizo</a> que destruye cualquier cosa destructible a su alcance.<br>
+</a>
+
+<a name="bombHardenerType">
+<info>
+<q>"El propio mortero adquiere una obstinación infernal." -Hule Gundersun, maestro masón</q>
+<p>
+<!"bombHardener.1">
+<br>
+A <a href="#buriedType">Hechizo</a> eso hace <a href="#bridgeType">puentes</a> indestructible en su gama.<br>
+</a>
+
+<a name="bombHealType">
+<info>
+<q>"Y tu enfermedad era una ilusión.<br>  
+Y tu fiebre era un sueño." -Libro de Nimbus</q>
+<p>
+<!"bombHeal.1">
+<br>
+A <a href="#buriedType">Hechizo</a> eso restaura todas las unidades en su alcance con algunos de sus puntos de vida faltantes. tambien cura <a href="#bombParalyzeType">parálisis</a>, y, debido a la iridiscencia de su magia curativa, niega <a href="#bombInvisibleType">Invisibilidad</a>.<br>
+</a>
+
+<a name="bombInvisibleType">
+<info>
+<q>"No es que no veas, sino simplemente que tus ojos no perciben." -Luffor Haginit, lógico nimbio</q>
+<p>
+<!"bombInvisible.1">
+<br>
+A <a href="#buriedType">Hechizo</a> que vuelve temporalmente invisibles a todas las unidades dentro de su alcance. Tenga en cuenta que no se puede apuntar ni recoger nada mientras sea invisible. Los bloqueadores invisibles seguirán bloqueando, pero cualquier otra cosa previamente apuntada deja de ser objetivo cuando se vuelve invisible.<br>
+</a>
+
+<a name="bombParalyzeType">
+<info>
+<q>"Un punto muerto con el éter mismo". -Dag Haverlink, jugador nimbio</q>
+<p>
+<!"bombParalyze.1">
+<br>
+A <a href="#buriedType">Hechizo</a> que detiene todo movimiento y disparo en su alcance. Cualquier afectado 
+<a href="#TransportHelp">Transportes</a> no podrán lanzar sus hechizos. Las unidades paralizadas se pueden distinguir por el icono de hechizo que aparece junto a ellas.<br>
+</a>
+
+<a name="bombTreasonType">
+<info>
+<q>"La victoria más deliciosa sobre cualquier enemigo es persuadir a su mano derecha para que le corte la izquierda". -General Greig Hamlinken</q>
+<p>
+<!"bombTreason.1">
+<br>
+A <a href="#buriedType">Hechizo</a> que le otorga la propiedad de todas las unidades de su gama, incluidas
+<a href="#bridgeType">puentes</a> y todos los no-<a href="#PriestType">Sacerdote</a> <a href="#transportHelp">Transportes</a>.<br>
+</a>
+
+<a name="residenceType">
+<info>
+<q>"No me importaría vivir en la superficie, pero el fuego cruzado de batalla tiende a quemar tu casa". -Damon Runyon, chico normal.</q>
+<p>
+como un <a href="#vortexHelp">templo</a> Cuando se construye, la alineación de ese Templo crece hasta convertirse en la Residencia.
+<p>
+Los nimbianos viven en casas sumergidas bajo el caos de la batalla. No se puede mover ni destruir una residencia. Y no se puede construir encima de eso.
+<br>
+</a>
+
+<a name="influenceHelp">
+<h2>Energía</h2>
+<p>
+La energía es lo que te ayuda a construir. <a href="#unitHelp">unidades</a> en batalla. Hay tres tipos de energía proporcionada por <a href="#vortexHelp">templos</a> 
+y "Generadores":<br>
+<!"mana.8"> - Energía eólica de <!"windvortex.*"> y <!"windbattery.*"><br>
+<!"mana.9"> - Energía de lluvia de <!"rainvortex.*"> y <!"rainbattery.*"><br>
+<!"mana.10"> - Energía del Trueno de <!"thundervortex.*"> y <!"thunderbattery.*"><br>
+<p>
+<b>Construir unidades usando energía</b>
+<p>
+Los íconos al lado de cada cosa que construyes te indican qué energía se necesita para completar la estructura. Por ejemplo,
+<br>
+<!"mana.2"><!"thunderCannon.0">
+<p>
+te dice que este Cañón del Trueno necesitará una Energía del Trueno, es decir, un Templo del Trueno o un <a href="#thunderbatteryType">Generador de truenos</a> debe estar cerca para satisfacer el requisito de energía del cañón.
+<p>
+Cuando vea que una unidad requiere energía solar: <!"mana.3"> - significa que <i>cualquiera</i> tipo de energía satisfará sus necesidades. Por ejemplo,
+<br>
+<!"mana.3"><!"sunCannon.0">
+<p>
+te dice que este Sun Cannon aceptará uno de <i>cualquiera</i> Energía, ya sea lluvia, viento o truenos.
+<p>
+Haz clic izquierdo en Templos y Generadores para ver la Energía que proporcionan.
+<br>
+</a>
+
+<a name="factoryHelp">
+<a name="sunFactoryType">
+<a name="windFactoryType">
+<a name="rainFactoryType">
+<a name="thunderFactoryType">
+<info>
+<q>"La aptitud de Nimbian para la mecánica compleja es sencillamente insuperable." - Mecánico nimbio</q>
+<p>
+Los talleres construyen tu <a href="#unitHelp">unidades</a> para la batalla.
+<p>
+Construirás talleres en batalla para construir unidades de combate basadas en <a href="#technologyHelp">conocimiento</a> que has ganado al sacrificar <a href="#priestType">Sumos Sacerdotes</a>. Este Conocimiento se traslada de una batalla a otra para que la diversidad y el poder de las unidades puedan aumentar con el tiempo.
+<p>
+Cada taller solo puede construir unas pocas unidades, ¡así que elige con cuidado!
+<p>
+En un nuevo taller de nivel I, tendrás dos "espacios de producción". Cuando eliges un nuevo Conocimiento para desarrollar, estás llenando uno de los espacios. Una vez que hayas elegido lo que construirá un taller, no podrás cambiarlo.
+<p>
+<I>pero</I>, obtienes un espacio adicional cada vez que <a href="#upgradeHelp">Actualizar</a> un taller. Para poder Actualizar debes pagar una cierta cantidad de <a href="#moneyHelp">Poder de tormenta</a>.
+<p>
+Cuando un taller crea una unidad, una tormenta de energía fluye desde el taller hasta el lugar de construcción. Cuando se combina con la adecuada <a href="#influenceHelp">Energía</a> la unidad se creará en el acto. Sin embargo, si el Taller se destruye, perderás la capacidad de construir cualquier cosa que estuviera fabricando el Taller hasta que construyas otro Taller para reemplazarlo.
+<br>
+</a></a></a></a></a>
+
+<a name="upgradeHelp">
+<h2>Talleres de actualización</h2>
+<p>
+<q>"Más potencia, más velocidad. ¡Poder absoluto, velocidad de la luz!" - Spen Lodel, Discípulo del Sol</q>
+<p>
+Mejora un taller para construir nuevos tipos de <a href="#unitHelp">unidades</a> para la batalla.
+<p>
+Para obtener más espacios de producción en un taller, puedes actualizarlo pagando <a href="#moneyHelp">Poder de tormenta</a>. Haga clic derecho en el <a href="#factoryHelp">Taller</a> para saber cuánto Storm Power requiere para la actualización.  
+<p>
+Solo puedes Actualizar cada Taller tres veces. 
+<br>
+</a>
+
+<a name="researchHelp">
+<a name="technologyHelp">
+<h2>conocimiento</h2>
+<p>
+<q>"Puedes leer sus entrañas sangrantes como el plano de un dibujante".<br>
+- Haldor Hurlmen, Sumo Sacerdote e Ingeniero Mecánico de Nimbia</q>
+<p>
+El conocimiento te da la capacidad de construir. <a href="#unitHelp">unidades</a> en Batalla. en <a href="multiQuickHelp">Multijugador</a> En este modo, tu conocimiento acumulado persiste de cada batalla en línea a la siguiente.
+<p>
+Una vez que hayas adquirido Conocimiento mediante <a href="#sacrificeOutline">Sacrificar a los sumos sacerdotes</a>, puedes poner ese Conocimiento en producción en cualquier <a href="#factoryHelp">Taller</a> del apropiado 
+<a href="#themeHelp">Alineación de furia</a>.
+<p>
+Desde el principio, se te concede el Conocimiento para el <a href="#sunarcherType">
+Lanzadores de discos</a> y <a href="#suncannontype">Cañones solares</a> que luego podrás poner en producción con tu primer Taller. Todo lo demás te costará <a href="#sacrificeOutline">sacrificio</a> 
+de algún número de Sacerdotes.  
+<p>
+Una vez que hayas matado a algunos Sacerdotes a cambio del Conocimiento que deseas, ese Conocimiento estará disponible para ti cuando construyas el Taller apropiado.  
+<p>
+Por ejemplo, mato a tres sacerdotes a cambio de la capacidad de construir Thunder Cannons. Ahora, cuando construyo un Thunder Workshop, puedo elegir llenar uno de mis espacios con Thunder Cannons.
+<p>
+Pero si construyo un Taller de Viento, no podré construir mis Cañones de Trueno allí. Cada Taller sólo puede construir las unidades correspondientes a su alineamiento: unidades Sol en Talleres Sol, unidades Trueno en Talleres Trueno, etc.
+<p>
+Si has agotado todos los espacios disponibles para un taller, es hora de <a href="#upgradeHelp">Actualizar</a>, lo que aumentará la cantidad de espacios disponibles para conocimientos adicionales o tiempo para construir un taller adicional.
+<p>
+Más información sobre <a href="#factoryHelp">Talleres</a>...
+<p>
+Más información sobre <a href="#sacrificeOutline">Sacrificar sacerdotes por nuevos conocimientos</a>...
+<br>
+</a>
+</a>
+
+<a name="geyserType">
+<a name="emptyGeyserType">
+<info>
+<q>La coagulación del géiser en forma de cristal es como ver el fuego blanco convertirse en hielo.</q>
+<p>
+Storm Geysers te proporciona <a href="#stormpowerHelp">Poder de tormenta</a> en forma de <a href="#nuggetType">Cristales de tormenta</a> 
+cual tu <a href="#transportHelp">Transportes</a> podemos cobrar por usted. Al hacer clic derecho en un Storm Geyser se mostrarán los disponibles. <a href="#stormpowerHelp">Poder de tormenta</a>.
+<p>
+Varias islas Geyser aparecen al comienzo de cada batalla, y se generarán más a lo largo de la batalla a medida que Storm Power continúe siendo lanzado desde el <a href="#themeHelp">furia</a> batalla abajo. Cada vez que algo es destruido, parte de su energía cae en esta batalla de las Furias, y reaparece como islas Geyser.
+<p>
+Si envías un <a href="#TransportHelp">Transporte Terrestre o Aéreo</a> hacia un géiser, el transporte se pondrá en un bucle recogiendo cristales de tormenta hasta que el géiser se agote. A medida que un Storm Geyser comienza a agotarse, el vapor que arroja se acortará.
+<br>
+</a>
+</a>
+
+<a name="nuggetType">
+<info>
+<q>La coagulación del géiser en forma de cristal es como ver el fuego blanco convertirse en hielo.</q>
+<p>
+Los cristales de tormenta están condensados <a href="#stormpowerHelp">Poder de tormenta</a> arrojado por <a href="#geyserType">Géiseres de tormenta</a>.
+<p>
+Si envías un <a href="#TransportHelp">Transporte Terrestre o Aéreo</a> hacia un géiser, se pondrá en un bucle recogiendo cristales de tormenta hasta que el géiser se agote.
+<br>
+</a>
+
+<a name="sunArcherType">
+<info>
+<q>"Los lanzadores de disco solar decapitan a los torpes". -Mayor Tomás Rultoff.</q>
+<p>
+El lanzador de disco solar dispara en cualquier dirección a corta distancia. Es crucial para la defensa contra ataques aéreos.
+<p>
+Un enorme brazo rotor lanza los platillos explosivos con perfecta precisión.
+</a>
+
+<a name="sunAviaryType">
+<info>
+<q>Sólo un techo de oro podría contener la luz cegadora de la creación del Whirligig.</q>
+<p>
+El Whirlibase construye y reposta <a href="#sunFlyerType">Remolinos</a>--atacantes aerotransportados.  
+<p>
+Si lo destruyes, su Whirligig no tendrá lugar para repostar. Cada vez que se destruye un Whirligig, su base de operaciones creará una nueva.
+<p>
+Nota: Nada puede ser objetivo de más de tres atacantes aéreos a la vez.
+</a>
+
+<a name="sunFlyerType">
+<info>
+<q>"Este dispositivo se basa en su propia imposibilidad y, por lo tanto, destruye mediante los poderes de la negación". -Jakob Hammersholt, inventor del Whirligig.</q>
+<p>
+Los Whirligigs vuelan hacia territorio enemigo, causando estragos en las unidades enemigas desde arriba.  
+<p>
+Generado por <a href="#sunAviaryType">Whirlibases</a>, van de un objetivo a otro hasta que algo los derriba del cielo, pero necesitan repostar una vez cada minuto. Un Whirligig no se puede utilizar para carga.
+<p>
+Regla para recordar: un Whirligig nunca apuntará a un <a href="#transporthelp">Transporte</a>.
+<p>
+Nota: Nada puede ser objetivo de más de tres atacantes aéreos a la vez, y los transportes terrestres solo son objetivo de un atacante aéreo a la vez.
+</a>
+
+<a name="sunBlockerType">
+<info>
+<q>Las Torres de Piedra se construyen de afuera hacia adentro. Sus constructores dan su fuerza y coraje a la Torre, hasta el punto de que en cada tercera capa de ladrillos se encuentra el cuerpo de un hombre valiente.</q>
+<p>
+La Torre de Piedra absorbe daños. Colócalo entre una unidad valiosa y fuego hostil para bloquear los disparos entrantes.
+</a>
+
+<a name="sunCannonType">
+<info>
+<q>"No se pueden ignorar dos cosas en la vida: una es un cañón y la otra es una bala de cañón". -Comandante Petrik 'Bombardo' Lombard</q>
+<p>
+El cañón del sol <a href="#shooterHelp">dispara</a> recto al norte, sur, este u oeste.  
+<p>
+Inflige más daño por disparo que el <a href="#sunArcherType">Lanzador de disco solar</a>, y también puede sufrir más daño que un lanzador de disco solar, pero dispara con menos frecuencia. El cañón girará solo para apuntar a un enemigo.
+</a>
+
+<a name="sunBalloonType">
+<info>
+<q>"Paso 1: Encuentra la piel intacta de una joven ballena aérea..."<br>
+del edificio de globos de Halldor Laxness</q>
+<p>
+El globo es un <a href="#transportHelp">Transporte Aéreo</a> ideal para reuniones <a href="#stormpowerhelp">Poder de tormenta</a>, para capturar <a href="#priestType">Sumos Sacerdotes</a>, y para coleccionar y fundir <a href="#buriedType">Hechizos</a>.
+<p>
+Debido a que el globo está en el aire, no necesita
+<a href="#bridgeType">puentes</a> moverse, pero ten cuidado: unos pocos golpes enemigos lo harán estallar como una pompa de jabón.
+<p>
+Recuerde: los transportes no pueden transportar un sacerdote y un cristal de tormenta al mismo tiempo.
+</a>
+
+<a name="sunFenceType">
+<info>
+<q>"Entre Nimbus y el Más Allá se alza una barrera infinita y ardiente". -Libro de Nimbus.</q>
+<p>
+La barricada mantiene alejado el fuego enemigo.
+<p>
+Si colocas dos postes de barricada a lo largo de líneas rectas horizontales o verticales, crearás un campo de fuerza entre ellos que mantendrá alejado el fuego enemigo problemático, pero permitirá que el tuyo <a href="#shooterHelp">Tiradores</a> dispara a través. La valla de Sun Barricades representará el color de tu isla de origen.
+<p>
+Tus aliados pueden conectar su Sun Barricade con la tuya y viceversa. Además, colocar una barricada solar propia entre la valla de una barricada solar enemiga las desactivará.
+</a>
+
+<a name="sunWalkerType">
+<info>
+<q>"Los golems son tontos, torpes, sin humor y huelen mal.<br>  
+Y en tiempos de guerra, son los mejores amigos que jamás tendrás." -Mayor Tane Russo</q>
+<p>
+El Golem es un <a href="#transportHelp">Transporte Terrestre</a> que transporta carga. Es ideal para reuniones. <a href="#stormpowerhelp">Poder de tormenta</a>, para capturar <a href="#priestType">Sumos Sacerdotes</a>, y para coleccionar y fundir <a href="#buriedType">Hechizos</a>.
+<p>
+Un sirviente sobrenatural generado por el Templo para tu ayuda. Un regalo personal del <a href="#themeHelp">furias</a>.
+<p>
+Tenga en cuenta: <a href="#sunWalkerType">gólem</a> Son tontos y se caerán de un puente si se rompe. Todos los demás transportes se detienen antes de caer y morir.
+<p>
+Recuerde: los transportes no pueden transportar un sacerdote y un cristal de tormenta al mismo tiempo.
+</a>
+
+<a name="windArcherType">
+<info>
+<q>"Los pernos deben pesar cien libras y estar bien equilibrados. Sabrás que la cuerda de tu arco tiene la tensión perfecta cuando escuches los vientos de Nimbio resonar en fa sostenido por encima de do central". del manual del sexto arquero</q>
+<p>
+La ballesta es autodirigida. <a href="#shooterHelp">tirador</a>.
+<p>
+Mientras te preparas para construirlo, haz clic derecho para apuntarlo en una de las cuatro direcciones. La ballesta apuntará a la unidad más cercana en un arco. Crucial para defenderse de los ataques aéreos, la ballesta tiene un golpe preciso.
+</a>
+
+<a name="windAviaryType">
+<info>
+<q>"Otro punto muerto en los experimentos de Devil Maker: hoy, toda la isla hizo girar en sentido contrario como una peonza, arrojando a las mascotas y a los niños pequeños por el borde y al abismo. Debo reconsiderar el diseño". -entrada de diario, Dr. Dere Dulkus.</q>
+<p>
+El Devil Maker genera mal humor <a href="#windFlyerType">Diablos de polvo</a>--Atacantes aéreos.
+<p>
+Si lo destruyes, los Dust Devils se calmarán. Cada vez que se destruye un Dust Devil, su base de operaciones creará una nueva.
+<p>
+Nota: Nada puede ser objetivo de más de tres atacantes aéreos a la vez.
+</a>
+
+<a name="windFlyerType">
+<info>
+<q>"En medio del aullido de un demonio del polvo, un hombre condenado lo oye gritar su nombre." -Proverbio nimbiano</q>
+<p>
+Los Dust Devils vuelan hacia territorio enemigo, causando estragos desde arriba.
+<p>
+Se agrieta <a href="#bridgeType">puente</a> cuando pasa. El Dust Devil siempre dura veinte segundos y se regenera a partir de su <a href="#windAviaryType">Creador del diablo</a> cada treinta y dos segundos. No se puede utilizar para <a href="#transportHelp">carga</a>.
+<p>
+Nota: Nada puede ser objetivo de más de tres atacantes aéreos a la vez, y los transportes terrestres solo son objetivo de un atacante aéreo a la vez.
+</a>
+
+<a name="windBatteryType">
+<info>
+<q>"Con cien generadores eólicos se podría generar energía para un huracán". -Def Ilderless, sabio nimbio.</q>
+<p>
+Un generador eólico propaga el viento <a href="#influenceHelp">Energía</a> en un radio a su alrededor.
+<p>
+El símbolo de la energía eólica es <!"mana.8">.
+<p>
+Haz clic izquierdo para ver la energía que produce.
+<p>
+Necesitarás generadores eólicos para construir <a href="#unitHelp">Unidades alineadas con el viento</a> en batalla.
+<p>
+En el modo multijugador, puedes hacer que Meltdown dañe levemente a las unidades enemigas o atraviese puentes haciendo clic derecho en la unidad y seleccionando Meltdown.
+</a>
+
+<a name="windBlockerType">
+<info>
+<q>El universo es noventa y nueve por ciento cielo y uno por ciento isla.<br> 
+En el cielo manda el viento.</q>
+<p>
+La Torre del Viento es un amortiguador de daños. Colócalo entre una unidad valiosa y el fuego enemigo. La unidad atacante volverá a apuntar para atacar la Torre del Viento.
+<p>
+Por tres lados sufre daños normales, pero por su espalda curvada es completamente invulnerable. Todavía es vulnerable al ataque aéreo.
+<p>
+Mientras te preparas para construirlo, haz clic derecho para mirar hacia el lado invulnerable al norte, sur, este u oeste.
+</a>
+
+<a name="windBalloonType">
+<info>
+<q>"En Nimbus no hay nada más elegante y fino." -Gilden Fraj, poeta nimbio</q>
+<p>
+El Air Ship es un <a href="#transportHelp">Transporte Aéreo</a> ideal para reuniones <a href="#stormpowerhelp">Poder de tormenta</a>, para capturar <a href="#priestType">Sumos Sacerdotes</a>, y para coleccionar y fundir <a href="#buriedType">Hechizos</a>.
+<p>
+Comparado con el <a href="#sunballoontype">Globo</a>, es mucho más resistente y más rápido.  
+<p>
+Debido a que el Air Ship está en el aire, no necesita 
+<a href="#bridgeType">puentes</a> para moverse.
+<p>
+Recuerde: los transportes no pueden transportar un sacerdote y un cristal de tormenta al mismo tiempo.
+</a>
+
+<a name="windWalkerType">
+<info>
+<q>Los mejores pilotos conocen la brisa por los nombres con los que se llaman entre sí.</q>
+<p>
+El patinador de vela es un <a href="#transportHelp">Transporte Terrestre</a> ideal para reuniones <a href="#stormpowerhelp">Poder de tormenta</a>, para capturar <a href="#priestType">Sumos Sacerdotes</a>, y para coleccionar y fundir <a href="#buriedType">Hechizos</a>.
+<p>
+El Sail Skater es el más rápido de los transportes terrestres.
+<p>
+Recuerde: los transportes no pueden transportar un sacerdote y un cristal de tormenta al mismo tiempo.
+</a>
+
+<a name="thunderArcherType">
+<info>
+<q>Si arrojas un huevo Bulf crudo al aire frente a una Torre Vander, caerá al suelo duro. </q>
+<p>
+La Torre Vander es de gama media. <a href="#shooterHelp">tirador</a> que sólo apunta a atacantes aéreos o aerotransportados <a href="#transportHelp">Transportes</a>.
+<p>
+La Torre Vander genera una carga y luego la libera en un choque de energía violenta. Dispara en cualquier dirección.
+</a>
+
+<a name="thunderBatteryType">
+<info>
+<q>"Cuando la noche cayó a nuestro alrededor<br>
+Atendimos a nuestros cohortes caídos<br> 
+Por el brillo estroboscópico del Generador."<br>
+   -de El himno de Thunder Ridge</q>
+<p>
+Un generador de truenos propaga truenos <a href="#influenceHelp">Energía</a> en un radio a su alrededor.
+<p>
+El símbolo de la energía del trueno es <!"mana.10">.
+<p>
+Haz clic izquierdo para ver la energía que produce.
+<p>
+Necesitarás generadores de truenos para construir <a href="#unitHelp">Unidades alineadas con el trueno</a> en batalla.
+<p>
+En el modo multijugador, puedes hacer que Meltdown dañe levemente a las unidades enemigas o atraviese puentes haciendo clic derecho en la unidad y seleccionando Meltdown.
+</a>
+
+<a name="thunderBlockerType">
+<info>
+<q>"¿En qué se parece un Bulwark a tu madre?" -últimas palabras de Bernie Lovell, cómico de Nimbian.</q>
+<p>
+El Bulwark es un amortiguador de daños. Colócalo entre una unidad valiosa y el fuego hostil. La unidad atacante volverá a apuntar para atacar el Baluarte.
+<p>
+El Baluarte es el edificio más resistente de Nimbus. Es completamente invulnerable al ataque aéreo y muy resistente al fuego terrestre. Bulwark absorbe el daño como una esponja, pero no es barato.
+</a>
+
+<a name="thunderCannonType">
+<info>
+<q>"Espero quedarme permanentemente sordo". - primera línea del Manual de Artillería del Décimo Trueno</q>
+<p>
+El Thunder Cannon es el más malo. <a href="#shooterHelp">tirador</a> en Nimbus: de largo alcance, inflige mucho daño y puede recibir una paliza.
+<p>
+No dispara con tanta frecuencia como otros tiradores y solo puede disparar al norte, sur, este u oeste, y debes orientarlo en la dirección en la que deseas que dispare. 
+<p>
+Mientras se prepara para construirlo, haga clic derecho para rotar la unidad.
+</a>
+
+<a name="thunderFenceType">
+<info>
+<q>"Si un capitán ve un Arc Spire más adelante y no vira su barco hacia casa, significa que es muy valiente, muy estúpido o no tiene absolutamente nada que perder". -Almirante del aire Heike Kamerlingh</q>
+<p>
+Los Arc Spires forman barricadas. Coloca dos agujas y un pulso mortal entre ellas.
+<p>
+La carga del Arc Spire se cruzará <i>cualquiera</i> unidad enemiga entre sus polos.
+</a>
+
+<a name="thunderWalkerType">
+<a name="bulfType">
+<info>
+<q>"En su hábitat natural, el Bulf no crece más que una bala de cañón, pero con una dieta estricta de níquel y piedra caliza, explota hasta cien veces ese tamaño". -diario de campo, J. T. Kierken</q>
+<p>
+El Bulfo es un <a href="#transportHelp">Transporte Terrestre</a> ideal para reuniones <a href="#stormpowerhelp">Poder de tormenta</a>, para capturar <a href="#priestType">Sumos Sacerdotes</a>, y para coleccionar y fundir <a href="#buriedType">Hechizos</a>.
+<p>
+Es el transporte más difícil de Nimbus, pero bastante lento.
+<p>
+Recuerde: los transportes no pueden transportar un sacerdote y un cristal de tormenta al mismo tiempo.
+</a>
+</a>
+
+<a name="rainAviaryType">
+<info>
+<q>La receta es muy antigua y requiere principalmente lluvia fermentada y esporas de veneno. No es necesario revolver.</q>
+<p>
+El Man o' War Pool arranca <a href="#rainFlyerType">Hombre de guerra</a>--Atacantes aéreos.
+<p>
+Cada vez que se destruye un Man o' War, su grupo de origen creará uno nuevo.
+<p>
+Nota: Nada puede ser objetivo de más de tres atacantes aéreos a la vez.
+</a>
+
+<a name="rainFlyerType">
+<info>
+<q>"Entreno a mis hombres para que se maten unos a otros con solo verlo". -Deisen Trow, líder de la banda de Seerin</q>
+<p>
+Generado por <a href="#rainAviaryType">Piscina de hombre de guerra</a>, el Man o' War vuela hacia territorio enemigo, causando estragos desde arriba.
+<p>
+Cada uno vive durante un minuto apuntando a cualquier unidad terrestre. Si mata algo que no sea un <a href="#shooterHelp">tirador</a>
+El Storm Power liberado nutre al Man o' War y continuará con quince segundos adicionales agregados a su vida útil restante.
+<p>
+El Hombre de Guerra prefiere atacar <a href="#transportHelp">Transportes Terrestres</a>, pero si no hay ninguno disponible, atacará a la unidad más cercana.
+<p>
+Cada Hombre de Guerra es aproximadamente el doble de resistente que un <a href="#sunballoontype">Globo</a>. No se puede utilizar para <a href="#transportHelp">carga</a>.
+<p>
+Nota: Nada puede ser objetivo de más de tres atacantes aéreos a la vez, y los transportes terrestres solo son objetivo de un atacante aéreo a la vez. 
+<br><br>
+La vida útil no puede exceder un minuto, pero cada unidad que muere, excepto un <a href="#shooterHelp">tirador</a>
+agregará quince segundos hasta que se restablezca el minuto completo.
+</a>
+
+<a name="rainBatteryType">
+<info>
+<q>"En el Más Allá hay un sonido que siempre está presente: la música lejana del agua que cae." -Libro de Nimbo</q>
+<p>
+Un generador de lluvia esparce lluvia <a href="#influenceHelp">Energía</a> en un radio a su alrededor.
+<p>
+El símbolo de la energía de la lluvia es <!"mana.9">.
+<p>
+Haz clic izquierdo para ver la energía que produce.
+<p>
+Necesitarás generadores de lluvia para construir <a href="#unitHelp">Unidades alineadas con la lluvia</a> en batalla.
+<p>
+En el modo multijugador, puedes hacer que Meltdown dañe levemente a las unidades enemigas o atraviese puentes haciendo clic derecho en la unidad y seleccionando Meltdown.
+</a>
+
+<a name="rainBlockerType">
+<info>
+<q>El primer paso para lograr que el agua fluya cuesta arriba es atraer al hielo para que se derrita hacia atrás.</q>
+<p>
+La Torre de Hielo absorbe daños. Colócalo entre una unidad valiosa y el fuego hostil. La unidad atacante volverá a apuntar para atacar la Torre de Hielo.
+<p>
+La Torre de Hielo es más débil que otros absorbedores de daños, como el <a href="#thunderBlockerType">baluarte</a> y
+<a href="#sunBlockerType">Torre de piedra</a>, pero se regenera por sí solo si se destruye.
+<p>
+Si se construye en una isla flotante, una ofensiva <a href="#buriedType">Hechizo</a> Puede destruir su isla y matar la Torre de Hielo permanentemente.
+</a>
+
+<a name="growingrainBlockerType">
+<info>
+<q>El primer paso para lograr que el agua fluya cuesta arriba es atraer al hielo para que se derrita hacia atrás.</q>
+<p>
+La Torre de Hielo es más débil que otros absorbedores de daños, como el <a href="#thunderBlockerType">baluarte</a> y 
+<a href="#sunBlockerType">Torre de piedra</a>, pero se regenera por sí solo si se destruye.
+<p>
+Como amortiguador de daños, la Torre de Hielo es relativamente débil, pero se regenera por sí sola si se destruye.  
+<p>
+Si se construye en una isla flotante, una ofensiva <a href="#buriedType">Hechizo</a> Puede destruir su isla y matar la Torre de Hielo permanentemente.
+</a>
+
+<a name="rainCannonType">
+<info>
+<q>Como una pelea amistosa de bolas de nieve, con carámbanos afilados.</q>
+<p>
+El Cañón de Hielo es un <a href="#shooterHelp">tirador</a>, ideal para apuntar a unidades terrestres enemigas agrupadas.
+<p>
+Inflige daños leves. Debes orientarlo en la dirección en la que deseas que dispare. Pero lo bueno es que su fuego de artillería se fragmenta en metralla al impactar, dañando otros objetivos cercanos: hay que elaborar estrategias apropiadas.
+<p>
+Mientras te preparas para construirlo, haz clic derecho para girar el Cañón de Hielo hacia el norte, sur, este u oeste.  
+</a>
+
+<a name="rainBalloonType">
+<info>
+<q>Cada año hay una dura competencia entre las nubes de lluvia más espesas por el honor de impulsar a los Flotadores. La mayoría se disipa. Un puñado sobrevive.</q>
+<p>
+El Cloud Floater es un <a href="#transportHelp">Transporte Aéreo</a> ideal para reuniones <a href="#stormpowerhelp">Poder de tormenta</a>, para capturar <a href="#priestType">Sumos Sacerdotes</a>, y para coleccionar y fundir <a href="#buriedType">Hechizos</a>.
+<p>
+El Floater es bastante resistente, pero caro. El Cloud Floater es muy difícil de alcanzar debido a su naturaleza insustancial, y los disparos enemigos rara vez lo alcanzan.
+<p>
+Debido a que está en el aire, no necesita 
+<a href="#bridgeType">puentes</a> para moverse.
+<p>
+Recuerde: los transportes no pueden transportar un sacerdote y un cristal de tormenta al mismo tiempo.
+</a>
+
+<a name="rainFenceType">
+<info>
+<q>"A veces, incluso el agua puede arder como el fuego". -Libro de Nimbo</q>
+<p>
+La barricada ácida proporciona la protección más estricta de cualquier barricada.
+<p>
+Si alinea dos postes de barricada ácida a lo largo de líneas rectas horizontales o verticales, se crea una barrera ácida. La Barricada disuelve todas las unidades enemigas que se interponen entre los puestos.
+<p>
+La Barricada Ácida no protege contra el fuego enemigo.
+</a>
+
+<a name="rainWalkerType">
+<info>
+<q>"Tal vez sea simplemente una máquina, pero es mala". -Bertram Freilig, primer nimbio atropellado por un Cangrejo de Cristal</q>
+<p>
+El Cangrejo de Cristal es un <a href="#transportHelp">Transporte Terrestre</a> ideal para reuniones <a href="#stormpowerhelp">Poder de tormenta</a>, para capturar <a href="#priestType">Sumos Sacerdotes</a>, y para coleccionar y fundir <a href="#buriedType">Hechizos</a>.
+<p>
+Es resistente y rápido. Si se encuentra con otro Transporte que no sea un compañero Cangrejo, lo aturdirá y robará lo que lleva, ya sea Sacerdote o Cristal Tormenta.
+<p>
+También es lo suficientemente inteligente como para trasladarse a un lugar más seguro si el <a href="#bridgeType">puente</a> debajo se vuelve peligroso.
+<p>
+Recuerde: los transportes no pueden transportar un sacerdote y un cristal de tormenta al mismo tiempo.
+</a>
+
+<a name="transportHelp">
+<h2>Transportes</h2>
+<p>
+Cualquier carga <a href="unitHelp">unidad</a>, puede ser Aéreo o Terrestre.
+<p>
+<h3>Moviendo el transporte</h3>
+<p>
+Haga clic con el botón izquierdo en un transporte y, a medida que mueva el cursor por la pantalla, verá una cruz en cualquier lugar donde sea legal moverse y un círculo sin círculo en cualquier lugar que sea ilegal. Haga clic izquierdo en algún lugar legal y el Transporte se moverá allí.  
+<p>
+<h3>Recogiendo carga</h3>
+<p>
+Si haces clic izquierdo en tu Transporte y luego mueves el cursor sobre un objeto que puedes recoger, el cursor se convierte en una mano. Si haces clic izquierdo en ese objeto, tu Transporte irá a recogerlo por ti.
+<p>
+puedes recoger <a href="#nuggetType">Cristales de tormenta</a>, <a href="#priestType">Sumos Sacerdotes</a>, y 
+<a href="#buriedType">Hechizos</a> en forma de <a href="#buriedType">Obeliscos</a>.
+<p>
+Recuerde: los transportes no pueden transportar un sacerdote y un cristal de tormenta al mismo tiempo. Y un Sacerdote no puede llevar a otro Sacerdote.
+<p>
+<h3>Dejar caer la carga</h3>
+<p>
+Haga clic con el botón derecho en un transporte de carga y seleccione "Soltar...". Esto no se aplica a los hechizos que no se pueden soltar.
+<p>
+<h3>Lanzar hechizos</h3>
+<p>
+Una vez que un Transporte ha adquirido un Hechizo, puede lanzarlo un número ilimitado de veces, siempre que el jugador tenga suficiente Poder de Tormenta. El Transporte conserva ese Hechizo hasta que sea destruido, o hasta que adquiera otro Hechizo, suplantando al anterior. Ahora, cuando hagas clic derecho en tu Transporte, se te ofrecerá la opción de lanzar el Hechizo por la cantidad indicada de Storm Power.
+<p>
+<h3>generales</h3>
+<p>
+Los transportes sólo pueden transportar un hechizo a la vez.  
+<p>
+Los transportes terrestres solo atraerán a un atacante aéreo a la vez; los edificios y otras unidades atraen a tres a la vez.
+<p>
+<a href="#sunWalkerType">gólem</a> Son tontos y se caerán de un puente si se rompe. Todos los demás transportes se detienen antes de caer y morir.
+<p>
+si un <a href="#priestType">Sacerdote</a> o un <a href="#rainWalkerType">Cangrejo de cristal</a> está parado sobre un puente peligroso, intentará moverse automáticamente a una posición más segura.
+<p>
+Una regla para recordar: 
+<br>No puedes llevar el tuyo <a href="#priestType">Sumos Sacerdotes</a> en tus propios Transportes.
+<br>
+</a>
+
+<a name="shooterHelp">
+<h2>Tiradores</h2>
+<p>
+Los tiradores de Nimbus apuntan automáticamente a la unidad enemiga más cercana para que nunca tengas que decirles qué atacar.
+<p>
+Haz clic izquierdo en un tirador para ver su rango de ataque.
+<p>
+Recuerde que los tiradores que disparan en línea recta apuntarán a Tierra o Aéreo. <a href="#transportHelp">Transportes</a> pero a menudo se pierde cuando pasa el transporte.
+</a>
+
+<a name="themeHelp">
+<h2>Las tres furias de Nimbus</h2>
+<p>
+En el corazón de Nimbus azota una tormenta constante. ahí los tres <a href="#sphereHelp">furias</a>, Viento, Lluvia y Trueno, luchan en un conflicto interminable por el control del mundo.
+<p>
+Este conflicto desgarra enormes trozos del Planeta Oculto hacia el cielo. En estas islas recién nacidas viven los nimbianos, vuestro pueblo.
+<p>
+La muerte y la destrucción agradan a las Furias. Por lo tanto, cuando destruyes una unidad enemiga, se te otorga una cuarta parte del valor de Storm Power de ese enemigo. <a href="#unitHelp">unidad</a>--excepto los atacantes aéreos individuales cuya construcción en realidad no cuesta ningún poder de tormenta.  
+<p>
+Aún más agradable para las Furias es el
+<a href="#sacrificeOutline">Sacrificio de un sacerdote</a>. Tales sacrificios les hacen conceder el don de la batalla. <a href="#technologyHelp">conocimiento</a>. 
+<p>
+Cada Furia tiene un símbolo para su <a href="#influenceHelp">Energía</a>:<br>
+<!"mana.8"> - Viento<br>
+<!"mana.9"> - Lluvia<br>
+<!"mana.10"> - Trueno<br>
+<p>
+También existe un Conocimiento común llamado "Sol", simbolizado por <!"mana.11">. <a href="#unitHelp">Unidades solares</a> puede utilizar cualquier tipo de <a href="#influenceHelp">Energía</a> pero son relativamente débiles.
+<p>
+Más allá del Conocimiento del Sol, cada Furia puede proporcionar Conocimiento especializado. Este Conocimiento tiende a requerir la Energía de la Furia particular que lo otorgó.
+<p>
+Asociados con Wind Fury están:<br>
+<p>
+1<!"windVortex.*"> 2<!"windfactory.*"> 3<!"windbattery.*"><br>
+<p>
+1) el <a href="#windVortexType">templo</a> donde se adora al viento.<br>
+2) el <a href="#windFactoryType">Taller</a> produciendo unidades alineadas con el viento.<br>
+3) el <a href="#windBatteryType">Generador de viento</a> que genera Energía Eólica.<br>
+4) todos <a href="#unitHelp">Unidades alineadas con el viento</a>.<br>
+<p>
+Asociados con Rain Fury están:<br>
+<p>
+1<!"RainVortex.*"> 2<!"Rainfactory.*"> 3<!"Rainbattery.*"><br>
+<p>
+1) el <a href="#RainVortexType">templo</a> donde se adora a la lluvia.<br>
+2) el <a href="#RainFactoryType">Taller</a> produciendo unidades alineadas con la lluvia.<br>
+3) el <a href="#RainBatteryType">Generador de lluvia</a> que genera Energía de Lluvia.<br>
+4) todos <a href="#unitHelp">Unidades alineadas con la lluvia</a>.<br>
+<p>
+Asociados con Thunder Fury están:<br>
+<p>
+1<!"ThunderVortex.*"> 2<!"Thunderfactory.*"> 3<!"Thunderbattery.*"><br>
+<p>
+1) el <a href="#ThunderVortexType">templo</a> donde se adora al Trueno.<br>
+2) el <a href="#ThunderFactoryType">Taller</a> produciendo unidades alineadas con Thunder.<br>
+3) el <a href="#ThunderBatteryType">Generador de truenos</a> que genera Thunder Energy.<br>
+4) todos <a href="#unitHelp">Unidades alineadas con el trueno</a>.<br>
+<p>
+El Sol, que no tiene ninguna Furia asociada, es abastecido por todas las Furias. Así tiene:<br>
+1<!"sunFactory.*"><br>
+<p>
+1) A <a href="#SunFactoryType">Taller</a> produciendo unidades no alineadas (Sol).<br>
+2) todos <a href="#unitHelp">Unidades solares</a>.<br>
+<p>
+Más información sobre <a href="#sacrificeOutline">Sacrificar a un sacerdote por nuevos conocimientos</a>...
+<br>
+</a>
+
+<a name="unitHelp">
+<h2>Unidades de batalla</h2>
+Las unidades de batalla se dividen en cuatro variedades: Sol, Viento, Lluvia y Trueno. Las unidades pueden ser <a href="salvageHelp">rescatado</a> si es necesario. Hay basicos <a href="tacticsHelp">Tácticas</a>
+que todas las unidades utilizan para atacar.
+
+<p>
+<h2>Unidades solares</h2>
+Nivel uno<br>
+<a href="#sunWalkerType">* Gólem</a>  / Transporte Terrestre<br>
+<a href="#sunArcherType">* Lanzador de disco solar</a>  / Tirador<br>
+<a href="#sunCannonType">* Cañón solar</a>  / Tirador<br>
+<a href="#sunBlockerType">* Torre de Piedra</a>  / Defensa<br>
+Nivel dos<br>
+<a href="#sunFlyerType">* Perinola</a>  / Ataque aéreo<br>
+<a href="#sunBalloonType">* Globo</a>  / Transporte Aéreo<br>
+Nivel tres<br>
+<a href="#sunFenceType">* Barricada del Sol</a>  / Defensa<br>
+<p>
+<h2>Unidades de viento</h2>
+Nivel uno<br>
+<a href="#windBatteryType">* Generador de viento</a>  / Fuente de Energía<br>
+<a href="#windWalkerType">* Patinador de vela</a>  / Transporte Terrestre<br>
+Nivel dos<br>
+<a href="#windArcherType">* Ballesta</a>  / Tirador<br>
+<a href="#windBlocker">* Torre del Viento</a>  / Defensa<br>
+Nivel tres<br>
+<a href="#windFlyerType">* Diablo del polvo</a>  / Ataque aéreo<br>
+<a href="#windBalloonType">* Nave aérea</a>  / Transporte Aéreo<br>
+
+<p>
+<h2>Unidades de lluvia</h2>
+Nivel uno<br>
+<a href="#rainBatteryType">* Generador de lluvia</a>  / Fuente de Energía<br>
+<a href="#rainFenceType">*Barricada ácida</a>  / Defensa<br>
+Nivel dos<br>
+<a href="#rainWalkerType">* Cangrejo de cristal</a>  / Transporte Terrestre<br>
+<a href="#rainBlockerType">* Torre de Hielo</a>  / Defensa<br>
+<a href="#rainFlyerType">* Hombre de guerra</a>  / Ataque aéreo<br>
+Nivel tres<br>
+<a href="#rainCannonType">* Cañón de hielo</a>  / Tirador<br>
+<a href="#rainBalloonType">* Nube flotante</a>  / Transporte Aéreo<br>
+
+<p>
+<h2>Unidades de Trueno</h2>
+Nivel uno<br>
+<a href="#thunderBatteryType">* Generador de truenos</a>  / Fuente de Energía<br>
+<a href="#bulfType">* Bulto</a>  / Transporte Terrestre<br>
+Nivel dos<br>
+<a href="#thunderCannonType">* Cañón de trueno</a>  / Tirador<br>
+<a href="#thunderFence">* Aguja del arco</a>  / Defensa<br>
+<a href="#thunderBlockerType">* Baluarte</a>  / Defensa<br>
+Nivel tres<br>
+<a href="#thunderArcher">* Torre Vander</a>  / Tirador<br>
+<p>
+<a href="#statsHelp">Cómo leer la información de la unidad.</a><br>
+<a href="#themeHelp">Otras unidades y sus Alineaciones.</a>
+<br>
+</a>
+
+<a name="rainVortexType">
+<a name="windVortexType">
+<a name="thunderVortexType">
+<a name="vortexHelp">
+<info>
+<q>La sangre de los hombres santos es el elixir del destino.</q>
+<p>
+<a href="#rainVortexType">Templo de la lluvia</a><br>
+<a href="#windVortexType">Templo del viento</a><br>
+<a href="#thunderVortexType">Templo del Trueno</a><br>
+<p>
+El Templo es el centro supremo de <a href="#influenceHelp">Energía</a> en cada isla. Los templos toman una de las tres formas enumeradas anteriormente.
+<p>
+Mientras vuestro templo esté en pie, vuestro <a href="#priestType">Sacerdote</a> sanará durante la batalla.
+<p>
+Golpear <c>F4</c> para saltar a tu templo durante el juego.
+<p>
+Infórmese sobre el uso del Templo para:<br> 
+<a href="#spVortexHelp">Adquirir poder de tormenta</a><br>
+<a href="#golemVortexHelp">Hacer golems</a><br>
+<a href="#influenceVortexHelp">Generando energía</a><br>
+</a>
+</a>
+</a>
+</a>
+
+<a name="spVortexHelp">
+<h2>El templo:<br>Adquirir poder de tormenta</h2>
+<p>
+En la batalla, el Templo se convierte <a href="#moneyHelp">Poder de tormenta</a> en un recurso utilizable. Sin un templo no puedes recolectar ni procesar Storm Power.
+<p>
+Storm Power se obtiene de <a href="#geyserType">Géiseres de tormenta</a> en forma de <a href="#nuggetType">Cristales de tormenta</a>.
+<p>
+Más información sobre <a href="#golemVortexHelp">haciendo golems</a>...<br>
+<br>
+</a>
+
+<a name="golemVortexHelp">
+<h2>El templo:<br>Hacer golems</h2>
+<p>
+Los templos te permiten crear <a href="#sunWalkerType">Gólems</a> que sirven como 
+<a href="#transportHelp">Transportes</a> en tu nueva isla.
+<p>
+Un Golem aparecerá en tu
+<a href="#teleportViewHelp">Ventana de producción</a> cuando desciendes por primera vez al
+<a href="#pyrosphereHelp">pirosfera</a> para la batalla. Puedes crear tantos de estos sirvientes como desees, siempre que tengas suficientes <a href="#moneyHelp">Poder de tormenta</a>.
+<p>
+Obtenga más información sobre cómo funciona el Vortex. <a href="#influenceVortexHelp">genera energía</a>...<br>
+<br>
+</a>
+
+<a name="influenceVortexHelp">
+<h2>El templo:<br>Generando energía</h2>
+<p>
+Para construir cualquier cosa en Nimbus, debes tener la capacidad adecuada. <a href="#influenceHelp">Energía</a>. Tu Templo es una de las dos fuentes de esta Energía; la otra fuente son Generadores. Mientras te preparas para construir cualquier cosa en tu isla natal, ya sea un Golem, un Taller o <a href="#unitHelp">unidades</a> Para la batalla, tu Templo te proporcionará la Energía que necesitas.
+<p>
+Haz clic izquierdo en tu Templo para ver el alcance de esta Energía.
+<p>
+<a href="#vortexHelp">Regresar a Ayuda del templo.</a>
+</a>
+
+<a name="edgeFarmType">
+<info>
+<q>"En otras culturas, arar no es tan peligroso." -Pavel Milyukov, granjero nimbio</q>
+<p>
+No <a href="#bridgeType">puente</a> Puede estar adjunto donde crece una Edge Farm, por lo que los intentos de abordaje del enemigo se frustran allí, pero esto también puede frustrar tus intentos de construir puentes desde tu propia isla.
+<p>
+como un <a href="#vortexHelp">templo</a> Cuando se construye, la alineación de ese Templo crece hasta convertirse en la propia Edge Farm.
+<p>
+Los habitantes de las islas cultivan sus alimentos alrededor del perímetro de la isla, dejando espacio interior abierto para el desarrollo.
+<br>
+</a>
+
+<a name="moneyHelp">
+<a name="stormPowerHelp">
+<h2>Poder de tormenta</h2>
+<p>
+Storm Power es como moneda: lo gastas por cada <a href="#unitHelp">unidad</a> tú construyes, excepto <a href="#bridgeType">puentes</a>.
+<p>
+Su total actual se muestra en el <a href="#moneyGumpHelp">Ventana de energía disponible para tormentas</a> en la parte superior izquierda de la pantalla.
+<p>
+Storm Power es un estado inestable de la materia entre Energía y Tiempo. Es la esencia de todo lo que se crea o se destruye en <a href="#sphereHelp">nimbo</a>.
+<p>
+Puedes usarlo para construir casi cualquier cosa en el mundo de Nimbus. Recuerde, sin embargo, que todo también requiere <a href="#influenceHelp">Energía</a> para construir.
+<p>
+Storm Power aparece en el mundo como <a href="#geyserType">Géiseres de tormenta</a>: <!"geyser.*">  
+<br>
+Haga clic izquierdo en uno de sus <a href="#transportHelp">Transportes</a> y enviarlo a un Geyser. El Transporte ahora circulará automáticamente entre el Geyser y tu <a href="#vortexHelp">templo</a>, extrayendo el Storm Power en forma de <a href="#nuggetType">Cristales de tormenta</a>, hasta que se agote el géiser. (Cristal de tormenta:
+<!"nugget.*">)<br>
+Luego encontrará el siguiente géiser no agotado más cercano y hará lo mismo. Cuida tu 
+<a href="#moneyGumpHelp">Ventana de energía disponible para tormentas</a> ¡Gira mientras tus transportes recogen las mercancías!
+<p>
+en tu mano izquierda <a href="#teleportViewHelp">Ventana de producción</a>, <a href="#unitHelp">unidades</a> Aparecerá en rojo si no tienes suficiente Storm Power para construirlos. 
+<p>
+¡Destruir unidades enemigas en batalla te dará la mitad de su valor de Storm Power! La otra mitad cae en la guerra entre los <a href="#themehelp">furias</a> abajo, y finalmente se eleva nuevamente como <a href="#geyserType">Géiseres de tormenta</a>.
+<br>
+</a>
+</a>
+
+<a name="outpostType">
+<a name="outpostHelp">
+<info>
+<q>¡Casi puedes sentir el poder que se apodera de la isla! -Sar Quinset</q>
+<p>
+Los puestos avanzados te dan control sobre una isla en <a href="multiQuickHelp">Multijugador</a> jugar.
+<p>
+Usa tu <a href="#priestType">Sacerdote</a> para crear puestos de avanzada en islas en juegos multijugador y apoderarse de ellos. Cuando se crea un puesto de avanzada, obtienes cuatro beneficios:
+<p>
+1. Puedes construir puentes fuera de la isla que contiene el puesto avanzado.
+<br>
+2. La isla está protegida contra construcciones enemigas. Ningún enemigo podrá construir sobre él.
+<br>
+3. Los transportes pueden devolver los cristales de tormenta al puesto avanzado para convertirlos en poder de tormenta.
+<br>
+4. Las unidades se pueden teletransportar directamente desde un puesto avanzado, en lugar de tener que viajar toda la distancia desde tus talleres.
+<p>
+La regla para dominar la isla es: domina el jugador con más puestos de avanzada en una isla. Si dos jugadores construyen simultáneamente, la isla puede seguir sin dueño hasta que un jugador cree otro puesto avanzado allí.
+<p>
+Los puestos avanzados sólo están disponibles en <a href="multiplayerHelp">multijugador</a> juegos.
+<p>
+Nota: La isla en la que construyas un puesto avanzado reflejará el tema de tu <a href="#vortexHelp">templo</a>.
+</a>
+</a>
+
+<a name="campaignHelp">
+<a name="multiplayerHelp">
+<h2>Modo campaña versus modo multijugador</h2>
+<p>
+NetStorm tiene una serie de misiones de campaña para que juegues, así como un modo multijugador que puedes jugar indefinidamente. Si juegas las "Misiones Tempranas", recibirás instrucciones sobre el funcionamiento del juego.
+<p>
+<b>Campaña</b>
+<p>
+En la Campaña comienzas cada misión con un grupo específico de Conocimiento. Para ganar normalmente debes sacrificar el poder del enemigo. <a href="#priestType">Sumo Sacerdote</a> al <a href="themeHelp">furias</a>. Esta acción vence a tu enemigo y te permite avanzar a la siguiente misión.
+<p>
+<b>Multijugador</b>
+<p>
+en <a href="multiQuickHelp">Multijugador</a> modo las cosas son ligeramente diferentes. Tus Nimbianos comienzan con un perfil de conocimientos simple. Cada vez que tu <a href="#sacrificeOutline">sacrificio</a> un Sacerdote enemigo podrás obtener nuevos <a href="#technologyHelp">conocimiento</a> para mejorar tu capacidad de lucha.
+<p>
+Los mapas multijugador están configurados de forma diferente a los de la campaña. Verás que hay muchas islas pequeñas que controlar mientras intentas derrotar a tu enemigo. el
+<a href="#outpostType">Puesto de avanzada</a> (que no aparece en las campañas originales) es fundamental para ganar juegos multijugador.
+<p>
+el <a href="#altarType">Altar</a> también funciona de manera diferente y usted debe aprender acerca de <a href="#challengeIslandType">Zonas</a> y ser un <a href="#battlemasterHelp">Maestro de batalla</a>. Si quieres <a href="#chatViewHelp">charlar</a> con otros jugadores que podrían interesarte
+<a href="#formatCommandHelp">comando .formato</a>.
+</a>
+</a>
+
+<a name="multiQuickHelp">
+<h2>Inicio rápido multijugador</h2>
+<p>
+¿Quieres asegurarte de que un tipo con mucha experiencia no te patee el trasero? Mira el <a href="#multiSafeHelp">Guía de supervivencia multijugador</a>.
+<p>
+Otras cosas que debes aprender sobre el juego multijugador:
+<p>
+* <a href="#chatViewHelp">Charla</a> te permite hablar con otros jugadores.
+<br>
+* <a href="#reliabilityHelp">Calificaciones de confiabilidad</a> decirte si tu oponente terminará un juego.
+<br>
+* <a href="#challengeIslandType">Zonas</a> te permite encontrar jugadores de tu propio nivel.
+<br>
+* <a href="#battleIslandType">Anillos de desafío</a> te permite iniciar batallas.
+<br>
+* <a href="#battlemasterHelp">Dominio de batalla</a> es una habilidad que querrás tener.
+<br>
+* <a href="#battleOptionsHelp">Opciones de batalla</a> te permite cambiar las reglas del juego.
+<br>
+* <a href="#playerOptionsHelp">Configuración del reproductor</a> te permite establecer la configuración de cada jugador.
+<br>
+* <a href="#outpostType">Puestos de avanzada</a> Se utilizan para capturar territorio.
+<br>
+* <a href="#altarType">altares</a> dejarte <a href="#sacrificeOutline">sacrificio</a> ganar <a href="#technologyHelp">conocimiento</a>.
+<br>
+* <a href="#rankHelp">Rango</a> es un logro a gran escala.
+<p>
+* Haga clic <a href="#playerlistView">aquí</a> para obtener una clave de la información contenida en:<br> 
+<a href="#PlayerListView"><!"fortgump.L1"><!"fortgump.L0"><~y><~E><~B>1.43 devo12<~.></a>
+</a>
+
+<a name="rankHelp">
+<h2>Rango</h2>
+<p>
+¿Qué separa a los verdaderos veteranos de los principiantes? El rango sí.
+<p>
+Tener un rango más alto que otro jugador no te da ninguna ventaja en la batalla; es simplemente una forma de mostrar tu habilidad y cuántos sacerdotes has sacrificado.
+<p>
+Se logra un rango más alto cuando has sacrificado muchos sacerdotes y has obtenido cada conocimiento que las Furias pueden otorgar. En este momento, la próxima vez que realices un sacrificio tendrás la opción de
+<p>
+<c>AVANZAR AL RANGO X</c>
+<p>
+La 'X' será el número de tu nuevo Rango. Si eliges esta opción, todas las tecnologías que hayas obtenido mientras avanzabas al nivel 43 se perderán y empezarás de nuevo con el lanzador de disco solar, el cañón solar y un generador. Elegir esta opción también aumentará tu rango en 1.
+<p>
+En versiones anteriores de NetstormLos rangos daban a los jugadores una ventaja en la batalla, al darles a sus unidades más salud y mayor poder de ataque, pero esto se consideraba injusto. Este sistema de unidades más fuertes se utiliza ahora en el sistema Handicap, cuyas ventajas las decide el <a href="playerOptionsHelp">Configuración del reproductor</a>
+el <a href="#battlemasterHelp">Maestro de batalla</a> puede configurar.
+<p>
+<a href="multiQuickHelp">Volver al inicio rápido multijugador</a>
+</a>
+
+
+<a name="multiSafeHelp">
+<h2>Guía de supervivencia multijugador</h2>
+<p>
+Debes saber que los jugadores con un nivel superior al tuyo llevan más tiempo jugando y han ganado más batallas. Ten cuidado si se unen a un juego que estás jugando.
+<p>
+Incluso los jugadores con niveles bajos pueden ser veteranos. Consulta su clasificación mirando junto a su nombre. Un jugador con un rango más alto inflige más daño cuanto mayor sea su rango y sufre menos daño de los jugadores de menor rango.
+<p>
+También puedes examinar cuántos juegos ha jugado el jugador. Para descubrirlo,
+<c>haga clic derecho</c> en la isla del jugador y elige <c>Ver información del jugador</c>
+para obtener detalles sobre ellos. Esta es probablemente la mejor manera de saber qué tan bueno es un jugador, ya que los mejores jugadores son los que llevan más tiempo jugando.
+<p>
+Si han jugado muchos más juegos que tú, probablemente tengan mucha más experiencia que tú. Si no estás en un <a href="battleIslandType">Anillo de desafío</a> entonces no necesitas preocuparte.
+<p>
+Si están en el mismo Ring que tú, tienes dos opciones si no quieres jugar con ellos. Primero, puedes simplemente abandonar el Anillo de Desafío
+<c>haciendo clic izquierdo</c> fuera del ring. En segundo lugar, si eres el 
+<a href="#battlemasterHelp">Maestro de batalla</a> Puedes hacer clic derecho en su nombre en la ventana izquierda y expulsarlo; sin embargo, es una cortesía común pedirle cortésmente a un jugador que se vaya antes de usar esta opción.
+<p>
+También es aconsejable comprobar el estado de un jugador. <a href="reliabilityHelp">Calificación de confiabilidad</a> antes de jugar.
+<p>
+<a href="multiQuickHelp">Volver al inicio rápido multijugador</a>
+</a>
+
+<a name="reliabilityHelp">
+<h2>Calificaciones de confiabilidad</h2>
+<p>
+Cada jugador obtiene un índice de confiabilidad que indica con qué frecuencia termina los juegos.
+<p>
+Al principio esto puede parecer sin importancia, pero considera lo decepcionante que puede ser cuando tu enemigo se desconecta justo al final de una batalla, sólo para no vencerlo.
+<p>
+Ahí es donde entran en juego los índices de confiabilidad. Cada vez que alguien se desconecta de una batalla inacabada y nunca regresa, su índice de confiabilidad disminuye. Por supuesto, es imposible saber si se desconectaron intencionalmente o si su conexión a Internet es deficiente. Una desconexión es una desconexión. Por lo tanto, un índice de confiabilidad bajo podría simplemente significar que tienes una conexión a Internet deficiente, no que seas un mal perdedor.
+<p>
+Puedes ver el índice de confiabilidad de un jugador en el área de desafío haciendo clic en <c>haciendo clic derecho</c> en su isla. Una calificación de confiabilidad del 100% es lo mejor que hay. ¡Una calificación del 0 % significa que nunca han terminado ningún juego!
+<p>
+Si se encuentra con un índice de confiabilidad bajo, podría considerar cambiar de proveedor de servicios de Internet.
+<p>
+<a href="multiQuickHelp">Volver al inicio rápido multijugador</a>
+</a>
+
+<a name="battlemasterHelp">
+<h2>Maestro de batalla</h2>
+<p>
+El Maestro de Batalla puede controlar el <a href="battleOptionsHelp">reglas</a> y <a href="playerOptionsHelp">Configuración de jugadores</a> de una batalla y expulsar a los jugadores rebeldes del <a href="battleIslandType">Anillo de desafío</a>
+antes de que comience una batalla.
+<p>
+Las reglas de una batalla se muestran en la parte inferior de la ventana izquierda y la configuración del jugador se muestran en la ventana superior izquierda. Haga clic en una regla o configuración para cambiarla. Cuando se cambia una regla o configuración, tú y todos los demás jugadores en la batalla quedarán "desmarcados". Esta es una medida de seguridad para evitar que los cambios en las reglas y configuraciones pasen desapercibidos para los jugadores. 
+<p>
+Como Battle Master tienes la responsabilidad de crear un buen juego para todos los jugadores involucrados. Si un jugador no es apropiado para tu juego (quizás su nivel es demasiado alto), puedes echarlo del ring. solo <c>haga clic derecho</c> en su nombre en la ventana y seleccione <c>si</c>. Sin embargo, te pedimos que seas amable con tus compañeros e intentes pedirles que se vayan antes de patear.
+<p>
+Le instamos a que considere las solicitudes de otros jugadores en su ring con respecto a los cambios de reglas. A nadie le gusta esperar mucho tiempo para que comience una batalla, y atender esas solicitudes puede hacer que todos estén más felices.
+<p>
+Hay otro papel extremadamente importante para ti como Battle Master. Tu computadora será la elegida para enrutar la información entre los demás jugadores del juego. Si tienes una conexión lenta o deficiente, es una buena etiqueta permitir que otros se conviertan en maestros de batalla.
+<p>
+Otra consideración es la velocidad de su conexión. Si estás organizando una partida de cinco o más jugadores, puedes preguntar en el ring para ver quién tiene la conexión más rápida. Un Battle Master rápido hace que el juego sea más confiable para todos.
+<p>
+<a href="playerOptionsHelp">Revisar la configuración del reproductor</a>
+<br>
+<a href="battleOptionsHelp">Revisar las opciones de batalla</a>
+<p>
+<a href="multiQuickHelp">Volver al inicio rápido multijugador</a>
+</a>
+
+
+
+<a name="battleIslandType">
+<h2>Anillos de desafío</h2>
+<p>
+<c>Haga clic izquierdo</c> en un anillo de desafío para unirse a ese anillo.
+<p>
+Si eres el primer jugador en el Challenge Ring, te convertirás en el <a href="#battlemasterHelp">Maestro de batalla</a>, siempre que esté seleccionada la opción Pasar diagnóstico del servidor ubicada en Opciones y luego Juego. Pass Server Diagnostic le permite servir, sin embargo, si está detrás de un firewall o tiene una conexión lenta, puede optar por anular la selección de esta opción y no le permitirá convertirse en un <a href="#battlemasterHelp">Maestro de batalla</a>. Si no eres el primer jugador en el ring, simplemente te convertirás en miembro de esa batalla.
+<p>  
+Si está detrás de un firewall pero le gustaría poder servir NetStorm Juegos que necesitarás para abrir/reenviar puertos. <c>6799</c> y <c>6800</c>. Hay más ayuda sobre este tema en <a href="http://www.netstormhq.com">Netstorm:HQ</a>.  
+<p>
+<i>¡Tu ubicación en el ring de desafío es tu ubicación en la batalla!</i>
+<p>
+Cuando te unas a la batalla, tu nombre aparecerá en la ventana izquierda con un cuadro de color al lado y otros <a href="playerOptionsHelp">Configuración del reproductor</a>. Su nombre primero será de color gris hasta que se conecte al <a href="#battlemasterHelp">Maestro de batalla</a>. Si su nombre permanece en color gris, entonces, por alguna razón, no podrá conectarse con Battle Master. Una vez que el color gris desaparezca el color de la caja y tu nombre será el color que tendrás en la batalla. Para indicar que está listo para comenzar, haga clic en el cuadro de color junto a su nombre.
+<p>
+Una vez que haya hecho clic en el cuadro al principio, aparecerá un círculo negro en el cuadro:   <!"fortgump.L6">
+<p>
+El círculo debería iluminarse si su nombre no es gris. Si se enciende, significa que tu computadora ha confirmado que puede establecer una conexión con el Battle Master:   <!"fortgump.L7">
+<p>
+Si el círculo negro nunca se ilumina y su nombre permanece gris, no podrá realizar esta conexión por algún motivo. Querrás abandonar esta batalla y unirte a otra. En raras circunstancias, abandonar el Challenge Ring y volver a unirse permitirá que se establezca la conexión.
+<p>
+No tienes que unirte a una batalla si no quieres. Puedes abandonar un ring de batalla en cualquier momento. el <a href="#battlemasterHelp">Maestro de batalla</a>
+tiene el poder de "patear", sin embargo, es una cortesía común pedirle cortésmente a un jugador que se vaya antes de usar esta opción.
+<p>
+Si un anillo tiene texto amarillo, eso significa que la batalla está usando una versión que es lo suficientemente diferente a la tuya como para que no puedan jugar juntos.
+<p>
+Nota: El <a href="#battlemasterHelp">Maestro de batalla</a> Puede agregar una descripción haciendo clic derecho en el centro del anillo y escribiendo en el campo.
+<p>
+<a href="multiQuickHelp">Volver al inicio rápido multijugador</a>
+
+</a>
+</a>
+
+
+<a name="zoneHelp">
+<a name="challengeIslandType">
+<h2>Zonas</h2>
+<p>
+NetStorm tiene muchas zonas en las que puedes jugar. Cuando ingresas por primera vez a la piroesfera, te moverás automáticamente a una zona que coincida con tu nivel. Si la mejor zona para ti no tiene otros jugadores, probablemente aparecerás en una zona cercana con alguien en ella.
+<p>
+En cada zona verás <a href="#battleIslandType">Anillos de desafío</a> y más Zonas.
+<br>
+<!"battleIsland.*">
+"Anillo de desafío"
+<br>
+<!"challengeIsland.*"> "Zona"
+<p>
+Si desea visitar otra Zona, examine las palabras debajo de la Zona. Si dice "Vacío", entonces no hay otros jugadores en esa Zona. Sin embargo, si alguien se unió a la zona recientemente, es posible que no pueda saber si se unió a la zona. empujando <c>F9</c> Actualizará las zonas y le permitirá ver si alguien se unió a la zona recientemente. Si hay alguien en la zona dirá el número de jugadores en la zona y su nivel promedio. Para viajar a otra Zona, simplemente <c>clic izquierdo</c>
+la Zona.
+<p>
+Mientras estés en una zona, haz clic en el nombre del jugador en la ventana izquierda y tu pantalla se acercará a ese jugador. <c>Haga clic izquierdo</c> cerca de ese jugador y tu isla volará a la nueva ubicación que hayas elegido.
+<p>
+<a href="multiQuickHelp">Volver al inicio rápido multijugador</a>
+</a>
+</a>
+
+<a name="playerListView">
+<a name="playerListViewHelp">
+<h2>Ventana de lista de jugadores</h2>
+<p>
+Si estás flotando libremente en la Pirósfera, verás los nombres de todos los jugadores presentes en tu <a href="challengeIslandType">Zona</a>. Puedes hacer clic en el nombre de un jugador para ver dónde está ese jugador.
+<p>
+Con cada identificador de jugador, es posible que vea parte o toda la siguiente información, y podría verse así:
+<!"fortgump.L1"><!"fortgump.L0"><~y><~E><~B>1.43 devo12<~.>
+<p>
+<!"fortgump.L1"> indica que el jugador está marcado como no capaz de ser el 
+<a href="battleMasterHelp">Maestro de batalla</a> es decir, el servidor en un juego multijugador. En resumen, las batallas serán más intensas cuanto menos jugadores estén protegidos. Si estás bloqueado, busca batallas donde la mayoría de tus oponentes no lo estén, es decir, el servidor en un juego multijugador.
+<p>
+Si ves el <!"fortgump.L1"> icono al lado de su nombre, pero no crea que en realidad está protegido por un cortafuegos; puede deshacerse del icono presionando Esc, haciendo clic en Opciones, haciendo clic en Juego y seleccionando la opción Pasar diagnóstico del servidor. Esto significa que puedes ser un Maestro de batalla al comienzo de un juego y que puedes asumir el papel de
+<a href="battleMasterHelp">Maestro de batalla</a> en medio de un juego si el Battle Master actual se desconecta.
+<p>
+Si no ves el <!"fortgump.L1"> icono al lado de su nombre, pero sabe que no puede servir bien, entonces puede marcarse como protegido por firewall desmarcando la opción mencionada en el párrafo anterior. Esto significará que nunca te convertirás en Battle Master en un juego.
+<p>
+<!"fortgump.L0"> indica que el jugador no tiene la NetStorm CD actualmente en su unidad de CD-Rom. Nota: En la mayoría de los servidores no verá este icono.
+<p>
+Los números antes del nombre, ejemplo. <c>1.43</c> son los <a href="rankHelp">Rango</a> y nivel. Entonces por lo tanto
+<c>1.43</c> sería rango 1 nivel 43. Cuanto más alto sea el nivel, más <a href="unitHelp">Unidades</a> el jugador tiene. Cuanto mayor sea el rango, más tiempo lleva jugando el jugador.
+<p>
+<~y><~E><~B>devo12<~.> es un ejemplo del nombre de usuario de un jugador
+<p>
+mientras dentro de un <a href="battleIslandType">Anillo de desafío</a> es posible que observe iconos como
+~[IfortGump.L9] ~[IfortGump.L11] <!"icon.B0">. Puedes revisar estos íconos en el
+<a href="playerOptionsHelp">Configuración del reproductor</a> sección.
+<p>
+Ver el <a href="multiQuickHelp">Inicio rápido multijugador</a> para obtener información adicional.
+</a>
+</a>
+
+<a name="battleStatusView">
+<a name="battleStatusViewHelp">
+<h2>Ventana de estado de batalla</h2>
+<p>
+La mitad superior de esta ventana muestra todos los jugadores en tu batalla y el actual <a href="#playeroptionshelp">Configuración del reproductor</a>.
+<p>
+La mitad inferior muestra la actual <a href="#battleoptionshelp">Opciones de batalla</a>.
+<p>
+Cada jugador debe hacer clic en la casilla junto a su nombre antes del <a href="battlemasterhelp">Maestro de batalla</a>
+puede comenzar la batalla.
+<p>
+Si alguien se une y su nombre permanece gris, significa que no puede conectarse. Cuando la persona con nombre gris haga clic en su pip, permanecerá oscuro, lo que significa que no puede establecer una conexión con el <a href="battlemasterhelp">Maestro de batalla</a> 
+y no puedo jugar en ese juego. A veces dejando el <a href="#battleIslandType">Anillo de desafío</a> y volver a unirse permitirá que se establezca la conexión.
+<br>
+<!"fortgump.L6"> Dark Pip (no se puede conectar)<br>
+<!"fortgump.L7"> Pip de luz (conectado)
+<p>
+Haga clic <a href="#playerlistView">aquí</a> para obtener una clave de la información contenida en:<br>
+<a href="#playerlistView"><!"fortgump.L1"><!"fortgump.L0"><~y>devo12<~.></a>
+<p>
+<a href="multiQuickHelp">Volver al inicio rápido multijugador</a>
+</a>
+</a>
+<a name="playerOptionsHelp">
+<h2>Configuración del reproductor</h2>
+<p>
+Las configuraciones del reproductor son configuraciones que <a href="battlemasterhelp">Maestro de batalla</a> conjuntos para cada jugador.
+<p>
+<c>observador</c> - determina si la persona indicada está peleando u observando la batalla. un ~[IfortGump.L9] 
+representa que la persona está jugando, mientras que un ~[IfortGump.L10] representa que la persona está observando. Un observador no tendrá una isla, un sacerdote o Storm Power en el juego. El Battle Master puede ajustar esta configuración haciendo clic en el icono.
+<p>
+<c>Equipos preestablecidos</c> - Para crear un equipo preestablecido, el Battle Master puede hacer clic en los escudos de colores hasta que los jugadores del mismo equipo tengan escudos iguales. Al hacer clic derecho en un escudo de color, esta configuración volverá.
+<br>
+Los escudos son: ~[IfortGump.L11]~[IfortGump.L12]~[IfortGump.L13]~[IfortGump.L14]~[IfortGump.L15]~[IfortGump.L16]~[IfortGump.L17]~[IfortGump.L18]
+<p>
+<c>desventaja</c> - La opción Handicap permite al Battle Master fortalecer las unidades de un determinado jugador. Al hacer clic izquierdo y derecho en el icono, se fuerza a cambiar. 
+<br>
+Los iconos del uno al diez son: <!"icon.B0"> <!"icon.B1"> <!"icon.B2"> <!"icon.B3"> <!"icon.B4"> <!"icon.B5"> <!"icon.B6"> <!"icon.B7"> <!"icon.B8"> <!"icon.B9">
+<br>
+Una vez que el rango aumenta, tendrá dos íconos y funciona como un sistema numérico. Cuanto más alto sea el icono, más fuerza tendrán las unidades del jugador. Puedes verificar el hándicap en cualquier momento durante la batalla presionando <c>F9</c> para que aparezca la lista de jugadores. Para más información sobre esto puedes consultar <a href="http://www.netstormhq.com">Netstorm:HQ</a>.
+<p>
+<a href="battleOptionsHelp">Revisar las opciones de batalla</a>
+<br>
+<a href="multiQuickHelp">Volver al inicio rápido multijugador</a>
+</a>
+<a name="battleOptionsHelp">
+<h2>Opciones de batalla</h2>
+<p>
+Las opciones de batalla cambian las condiciones iniciales de una batalla.
+<p>
+
+<c>Opciones de juego></c> Al hacer clic en este texto, aparecerá un menú desplegable que enumerará todas las opciones de batalla que se pueden cambiar en formato desplegable.<p>
+
+<c>(Ordenar por)</c> puedes hacer clic en el menú ordenar por para alternar fácilmente entre las opciones de visualización de batalla.<br> 
+<p><c>Las opciones de Mostrar todas</c> tiene la misma apariencia que la versión anterior de NS, sin embargo, al hacer clic en el texto blanco aparecerá un cuadro desplegable que le permitirá cambiar el valor de la opción fácilmente, mientras que al hacer clic en el texto color canela se alternarán las opciones en una como se ve en la versión anterior de Netstorm.<br>
+<p><c>Mostrar sólo opciones modificadas</c>Esta opción mostrará solo las opciones de batalla que se han cambiado desde el valor predeterminado original. Esta opción le permite agregar la opción de maestro de batalla de la misma manera que agregaría unidades excluidas. Al hacer clic en el texto blanco o tostado se restablecerá la opción de batalla a su valor predeterminado y se eliminará del punto de vista actual. <p>
+<p>
+
+<c>Tipo de juego</c> - Netstorm Como juego, a lo largo de los años ha evolucionado en muchas ramas y con cada introducción de un nuevo parche, la dinámica del juego tiende a cambiar. Teniendo esto en cuenta, nació el concepto de Tipos de Juego. En general, Tipos de juego te permite seleccionar fácilmente entre diferentes generaciones de estilos de batalla que se han creado a lo largo de los años. Esta opción también organiza el menú de batalla en algo que es más fácil de leer y configurar, y configura automáticamente algunas de las opciones de batalla, lo que hace que la configuración de un juego sea más rápida y sencilla. por ejemplo <br>
+<p>
+<c>Netstorm Estándar</c> está clasificado como el estilo de juego más actual. Esta selección presenta el sistema de distribución de géiseres recientemente implementado e incluye opciones de batalla que tradicionalmente se asocian con Modern. Netstorm juego.<br> 
+<p>
+<c> Netstorm Clásico</c> es un mestizo entre Netstorm 10,64 y Netstorm 10.37 y utiliza el sistema de distribución aleatoria de géiseres de mapas que se encuentra comúnmente en versiones anteriores del juego.<br>
+<p>
+<c> Netstorm Flexibles</c> Desbloquea el 95% de las opciones de batalla que se pueden configurar y es muy similar al diseño de  Netstorm 10.70<br>
+<p>
+<c> Netstorm Sin géiser</c> es un concepto radicalmente nuevo que nace de la idea de que las furias otorgan al jugador pequeñas cantidades de dinero durante el juego en lugar de que el jugador tenga que preocuparse por recolectar. Este estilo de juego es muy nuevo y puede resultar bastante divertido.<br>
+<p>
+<c> Jugador personalizable</c> permite al jugador crear su propio estilo de juego y editar casi todos los aspectos del juego. Quién sabe, tal vez crees un estilo de juego que todos disfrutarán.
+<p>
+
+<c>Ranuras de puente</c> - determina cuántos puentes aparecerán en tu ventana de producción durante el juego.
+<p>
+<c>Tarifa unitaria</c> - determina la rapidez con la que se actualizan las unidades en su ventana de producción. Por ejemplo, cuando colocas una unidad en el juego, su imagen en la ventana de producción permanecerá atenuada por un tiempo. Aumente la tasa unitaria y se iluminará más rápidamente.
+<p>
+<c>Gama de generadores</c> - describe hasta dónde un generador proyectará su energía. Un alcance más largo significa que es más fácil desplegar unidades de alto nivel (pero hay menos estrategia en el juego).
+<p>
+<c>Recompensa por matar</c> - Cuando destruyes una unidad enemiga normalmente obtienes una cuarta parte del valor de Storm Power de esa unidad. Puede cambiar el valor de la recompensa con esta opción.
+<p>
+<c>Alianzas rompibles</c> - ¿Se permite a los jugadores romper alianzas una vez que las han hecho? Normalmente no se pueden romper alianzas. Si desea mayor libertad, puede cambiar esto a <c>si</c>.
+<p>
+<c>Permitir enviar</c> - ¿Se permite a los jugadores enviar Storm Power a otros jugadores? Normalmente puedes enviar Storm Power a otros jugadores. Si desea no permitir esto, puede cambiarlo a <c>No</c>.
+<p>
+<c>Dinero por géiser</c> - ¿Cuánta tormenta de energía producirá cada géiser?
+<p>
+<c>Efectivo inicial</c> - determina con cuánto Storm Power comienzas. Esto normalmente se establece en <c>6500</c>, sin embargo, si sientes que necesitas más o menos al comienzo del juego, puedes cambiar esta opción.
+<p>
+<c>Cantidad de géiser</c> - determina cuántos géiseres hay en el juego. Puedes cambiar esto para tener más o menos géiseres en el juego.
+<p>
+<c>Hechizo</c> - ¿Quieres hechizos en el juego? Normalmente hay hechizos en el juego. Si deseas no permitir hechizos, puedes cambiar esto a <c>No</c>. Esta opción no afecta al sacerdote.
+<p>
+<c>Modo mapa</c> - determina qué tipo de mapa desea. Normalmente está configurado en el mapa multijugador tradicional.
+<c>Archipiélago</c>, pero puedes cambiar esto a un <c>Isla única</c>.
+<p>
+<c>Tamaño del mapa</c> - Cambiar esta opción dará como resultado un tamaño de mapa mayor o menor.
+<p>
+<c>Densidad del mapa</c> - determina el tamaño y la cantidad de islas en el juego. Las densidades más altas aumentan las probabilidades de que aparezcan más islas y más grandes, mientras que las densidades más bajas disminuyen estas probabilidades.
+<p>
+<c>Dinámica de la isla</c> - Esta opción, si está activa, provoca que se creen elementos aleatorios como árboles, ruinas y monumentos en todo el mapa. 
+<p>
+<c>Colocación de géiseres</c> - Esta opción alterna entre no tener géiser al inicio o reaparecer durante el juego, la antigua Netstorm modo géiser donde los géiseres pueden aparecer en cualquier parte del mapa y el nuevo modo géiser que los distribuye uniformemente por todo el mapa.
+<p>
+<c>Los géiseres reaparecen</c> - Esta opción establece la frecuencia con la que el géiser podría reaparecer. <p>
+<p>
+<c>Inyecciones de recursos</c> - Esta opción permite que las furias te envíen energía de tormenta en intervalos de tiempo discretos. <p>
+<p>
+<c>Valor de inyección</c> - Esta opción establece cuánta potencia de tormenta te enviarán las furias por inyección. <p>
+<p>
+
+
+<c>Unidades excluidas</c> - Si no quieres permitir que se construya una determinada unidad o edificio durante tu batalla, puedes excluirlos aquí. Además, excluir hechizos no permitirá que un hechizo en particular aparezca en el mapa.
+<p>
+<a href="playerOptionsHelp">Revisar la configuración del reproductor</a>
+<br>
+<a href="multiQuickHelp">Volver al inicio rápido multijugador</a>
+
+

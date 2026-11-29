@@ -7,6 +7,7 @@
 // 이 모듈은 DOM 을 쓰지 않아 Node 에서도 불러와 검사할 수 있다.
 // (2026-11-05 WB03-AC: AGENTS.md 의 11.01 표기·세 번째 Patch Credits 요구를 webpj 에 적용하려고 추가)
 import { asciiLower } from './config.js';
+import { EUROPEAN_UI } from './european-ui.js';
 
 // 원본 자료와 판독 규칙이 따르는 판본(패치 10.78)이다. 제품 표기가 아니라 복원 기준을 나타낼 때만 쓴다. (2026-11-05 WB03-AC)
 export const ORIGINAL_DATA_EDITION = '10.78';
@@ -38,6 +39,7 @@ const ABOUT_SECTION = 'about';
 export const PRODUCT_COPYRIGHT_LINE = 'Copyright 2026 HJOW';
 // 언어별 버전 창의 11.01 개발자 줄이다. cpppj ProductTellBody 의 About 확장과 같은 문구이며 기존 10.78 작성자(Ticonderoga) 줄은 바꾸지 않는다. (2026-11-23 WB04-E1289)
 const ABOUT_PATCH_LINES = Object.freeze({
+    ...Object.fromEntries(Object.entries(EUROPEAN_UI).map(([language, ui]) => [language, ui.aboutPatch])),
     english: 'NetStorm 11.01 Patch by HJOW.<br>',
     korean: 'NetStorm 11.01 패치: HJOW.<br>',
     japanese: 'NetStorm 11.01 パッチ: HJOW。<br>',
@@ -45,7 +47,7 @@ const ABOUT_PATCH_LINES = Object.freeze({
 
 // 12차 스커미시: 설정 화면의 첫 Tell 대상(`Patch1101.Skirmish`)과 Campaign 목록(UCampaign)의 항목 이름이다. cpppj ProductTellBody 와 같다. (2026-11-20 WB04-E1102)
 export const PRODUCT_SKIRMISH_TARGET = `${PRODUCT_CREDITS_OBJECT}.Skirmish`;
-export const PRODUCT_SKIRMISH_LABELS = Object.freeze({ english: 'Skirmish', korean: '스커미시', japanese: 'スカーミッシュ' });
+export const PRODUCT_SKIRMISH_LABELS = Object.freeze({ ...Object.fromEntries(Object.entries(EUROPEAN_UI).map(([language, ui]) => [language, ui.skirmish.title])), english: 'Skirmish', korean: '스커미시', japanese: 'スカーミッシュ' });
 // Skirmish 항목을 덧붙일 원본 Tell 섹션 이름이다(메인 메뉴 Campaign 버튼의 대상, 대소문자 무시 비교). (2026-11-20 WB04-E1102)
 const CAMPAIGN_SECTION = 'ucampaign';
 // 스커미시 화면 Tell 섹션의 자리 틀이다. 실제 본문은 앱이 설정으로 만들지만 Tell 이름 조회(`Patch1101.SkirmishCount` 등)가 섹션을 찾도록 같은 이름의 섹션이 있어야 한다(cpppj kPatchCredits). (2026-11-20 WB04-E1102)
@@ -68,6 +70,7 @@ const RESET_ALL_SECTIONS = Object.freeze({
 // 제품 Credits 를 제공하는 언어(파일 확장자 이름)별 목록 행 이름이다. 영어는 AGENTS.md 가 정한 표기 그대로이고,
 // 한국어는 기존 한국어 Tell 의 "NetStorm 10.72 패치 크레딧" 번역 규칙을 따른다. 없는 언어는 영어를 쓴다. (2026-11-05 WB03-AC)
 export const PRODUCT_CREDITS_LABELS = Object.freeze({
+    ...Object.fromEntries(Object.entries(EUROPEAN_UI).map(([language, ui]) => [language, ui.creditsLabel])),
     english: 'Netstorm 11.01 Patch Credits',
     korean: 'NetStorm 11.01 패치 크레딧',
     japanese: 'NetStorm 11.01 パッチ クレジット',
@@ -75,6 +78,7 @@ export const PRODUCT_CREDITS_LABELS = Object.freeze({
 
 // 언어별 제품 Credits 창 제목이다. 영어는 AGENTS.md 가 정한 대소문자 그대로이다. (2026-11-05 WB03-AC)
 export const PRODUCT_CREDITS_TITLES = Object.freeze({
+    ...Object.fromEntries(Object.entries(EUROPEAN_UI).map(([language, ui]) => [language, ui.creditsLabel.replace('Netstorm', 'NetStorm')])),
     english: 'NetStorm 11.01 Patch Credits',
     korean: 'NetStorm 11.01 패치 크레딧',
     japanese: 'NetStorm 11.01 パッチ クレジット',
@@ -149,13 +153,14 @@ const PRODUCT_CREDITS_SECTIONS = Object.freeze({
 
 // 제품 표기를 제공하는 언어 이름으로 바꾼다. 목록에 없는 언어는 영어이다. (2026-11-05 WB03-AC)
 function productLanguage(language) {
-    return Object.hasOwn(PRODUCT_CREDITS_SECTIONS, language) ? language : 'english';
+    return Object.hasOwn(PRODUCT_CREDITS_SECTIONS, language) || Object.hasOwn(EUROPEAN_UI, language) ? language : 'english';
 }
 
 // 언어의 제품 Credits 섹션 원문(`[Credits]` 머리 포함)을 돌려준다. 등록 설정 객체 Patch1101 의 버퍼로 쓴다.
 // 사용: new Config(registry, PRODUCT_CREDITS_OBJECT).append(productCreditsText('korean')). (2026-11-05 WB03-AC)
 // 15차: 같은 등록 설정 객체에 Reset All 확인 창 섹션(`[ResetAll]`)도 둔다. Tell `Patch1101.ResetAll` 이 이 섹션을 찾는다. (2026-11-23 WB04-E1251)
 export function productCreditsText(language) {
+    if (Object.hasOwn(EUROPEAN_UI, language)) return EUROPEAN_UI[language].productWeb;
     return PRODUCT_CREDITS_SECTIONS[productLanguage(language)] + SKIRMISH_SECTIONS + RESET_ALL_SECTIONS[productLanguage(language)];
 }
 

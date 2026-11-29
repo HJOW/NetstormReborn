@@ -1,0 +1,57 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "SaveTheIsland"
+
+missionNumber = 1
+
+myStartMoney = 2000
+myTech = "sunWalker;rainBattery;sunArcher;sunCannon;sunBlocker;sunAviary"
+
+aiName = "Earl of Thunder"
+aiTech = "sunWalker;thunderBattery;thunderCannon;sunArcher;thunderArcher;sunBalloon"
+aiStartMoney = 2000
+aiGeyserAttachments = 1
+aiCollectors = 1
+aiTimeBetweenMoves = 4
+
+title="¡Salva la isla!"
+
+[Options]
+
+[A.]
+<h2>¡Salva la isla!</h2>
+<i>"No somos un pueblo salvaje por naturaleza, sino por una circunstancia interminable de necesidad." --General Abstek Voltikkin</i>
+<p>
+La isla del Embajador de Hydrus ha sido objeto de un ataque repentino. Los Golems se reunieron apenas a tiempo para erigir una Barrera Solar y salvar la isla de una devastación segura.
+<p>
+Con recursos escasos y su espalda contra la pared, el embajador ha pedido su brillantez militar para salvarlo en su hora de necesidad.
+<p>
+¡Si se puede salvar esta isla, el Embajador podría resultar un valioso aliado!
+
+$Button=Revisar conocimientos,ShowTechnology,55
+$Button=Jugar misión,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>¡Éxito!</h2>
+<p>
+¡Tu perspicacia militar es ahora materia de leyenda! Como muestra de su eterna gratitud, el Embajador le adopta como su hijo y heredero.  
+<p>
+¡Su pueblo te promete fidelidad para siempre y nace tu imperio!
+<$Config,Done{mission.fileName}=1>
+$Button=Dejar Misiones,MissionAbort,1
+$Button=Próxima misión,MissionBegin,FragileFortune
+
+
+[Failed]
+<h2>¡Fracaso!</h2>
+<p>
+¡Claramente la fe del Embajador en usted estaba fuera de lugar! Has permitido que su isla sea invadida por el enemigo salvaje. Como último acto del embajador, él mismo te masacrará.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

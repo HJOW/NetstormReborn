@@ -1,0 +1,15 @@
+﻿title = "Victoria completa"
+
+[Overview]
+<background="nsstart">
+<h2>{offical5.title}</h2>
+<p>
+¿Podrás aplastar las fuerzas de la oscuridad para conseguir la victoria definitiva?
+
+$Checked=1 Abriéndose paso,MissionBegin,BreakingThrough,{DoneBreakingThrough},{DoneSurrounded}
+$Checked=2 ¡Al rescate!,MissionBegin,ToTheRescue,{DoneToTheRescue},{DoneBreakingThrough}
+$Checked=3 vicioso,MissionBegin,Vicious,{DoneVicious},{DoneToTheRescue}
+$Checked=4 territorio enemigo,MissionBegin,EnemyTerritory,{DoneEnemyTerritory},{DoneVicious}
+$Checked=5 Confrontación final,MissionBegin,FinalConfrontation,{DoneFinalConfrontation},{DoneEnemyTerritory}
+
+$Button=Volver,Tell,UCampaign

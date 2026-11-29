@@ -1,0 +1,56 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=1
+moregeysers=0
+allowAnyCapture=1
+
+mystartmoney=0
+mytech=""
+
+title="Menú"
+
+ai2name="CrossBows"
+ai2ability="CAPTURE_ENEMY_PRIEST"
+ai2enemy=1
+
+ai3name="Bridges"
+
+ai4name="Acid Bars"
+
+ai5name="Walkers"
+
+ai6name="Sun Barricade"
+
+ai7name="Man o'Wars"
+
+[Options]
+
+[A.]
+<h2>Menú</h2>
+<p>Captura al sacerdote con la tecnología que te interese.
+
+$Button=Tecnología disponible,ShowTechnology,55
+$Button=OK,DoNothing,0
+</?>
+
+[ai1templedead]
+<h2>secreto</h2>
+<p>Acabas de descubrir una misión secreta...
+<$Config,Done{mission.fileName}=1>
+$Button=¡Listo!,MissionBegin,bc9ssun_bars76
+[ai2priestcaptured]
+$Button=Arcos X,MissionBegin,bc4bow_rush76
+[ai3priestcaptured]
+$Button=puente,MissionBegin,bc2bridging76
+[ai4priestcaptured]
+$Button=Barras ácidas,MissionBegin,bc3acid_bar76
+[ai5priestcaptured]
+$Button=caminantes,MissionBegin,bc5walkers76
+[ai7priestcaptured]
+$Button=Hombre de guerra,MissionBegin,BC6Mows76
+[ai6priestcaptured]
+$Button=Barricada del sol,MissionBegin,bc7Sun_bars76
+
+
+[END]

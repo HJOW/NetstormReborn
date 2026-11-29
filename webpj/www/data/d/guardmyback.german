@@ -1,0 +1,132 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 1200
+myTech = "sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon"
+
+// This if for the demo ONLY.
+ai1Name = "Player"
+ai1Tech = "sunWalker;windBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon"
+ai1TimeBetweenMoves = 3
+ai1AllyList = "2"
+
+
+// This is your friend.
+ai2Name = "Minister of Sun"
+ai2Tech = "sunWalker;windBattery;sunArcher;sunCannon;sunBlocker;sunAviary"
+ai2StartMoney = 8000
+ai2GeyserAttachments = 2
+ai2Collectors = 4
+ai2TimeBetweenMoves = 4
+ai2AllyList = "1"
+ai2Color = purple
+
+// This is your friend's enemy.
+ai3Name = "Marquis de Thunder
+ai3Tech = "sunWalker;thunderBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon"
+ai3StartMoney = 8000
+ai3GeyserAttachments = 2
+ai3Collectors = 3
+ai3TimeBetweenMoves = 4
+ai3AllyList = "4"
+ai3Enemy = 2
+ai3Color = orange
+
+// This is your enemy
+ai4Name = "Knight of Rain"
+ai4Tech = "sunWalker;rainBattery;sunArcher;sunBlocker;sunBalloon;sunAviary;sunCannon"
+ai4StartMoney = 4000
+ai4GeyserAttachments = 3
+ai4Collectors = 4
+ai4TimeBetweenMoves = 4
+ai4AllyList = "3"
+ai4Color = red
+
+demoRestartTimer = 360
+
+title="Beschütze meinen Rücken"
+
+[A.]
+<h2>Schulterschluß</h2>
+<i>"Ein Mann ist niemals verängstigter und einsamer als während eines Kampfes.<br>
+Und doch ist er auch zu keiner Zeit mutiger, loyaler und aufrichtiger."<br>
+--Captain Lesis Gretteltem.</i>
+<p>
+Es ist ein gigantischer Kampf zwischen vierzig Inseln ausgebrochen. Ein enormer Sturm zieht auf, und plötzlich stehen Sie allein auf weiter Flur. Lediglich der Großminister der Sonne leistet Ihnen noch Beistand.
+<p>
+Sie kämpfen nun also Seite an Seite. Ihr Freund ist Ihre einzige Chance, diesen Kampf zu überleben. Mit einem Ballon läßt er Ihnen eine Nachricht zukommen: 
+<p>
+<i>"Machen Sie kurzen Prozeß mit dem Feind, 
+<br>
+und lassen Sie uns dann gemeinsam
+<br>
+unsere Gläser auf den Sieg erheben!"</i>
+
+$Button=Aktueller Wissensstand,ShowTechnology,55
+$Button=Mission beginnen,DoNothing,0
+
+
+[Ai2TempleHalf][Ai2PriestCaptured]
+<h2>Eine Nachricht vom Minister:</h2>
+<p>
+<i>"Helfen Sie mir, mein Freund!
+<br>
+Ich brauche dringend 
+<br>
+Ihre Hilfe!"
+</i>
+$Timeout=15,DoNothing,0
+
+[Ai3TempleDead]
+<h2>Eine Nachricht vom Minister:</h2>
+<p>
+<i>"Die feindlichen Truppen im Norden sind vernichtet!
+<br>
+Unser Sieg rückt in greifbare Nähe, 
+<br>
+mein mutiger Verbündeter!"
+</i>
+$Timeout=15,DoNothing,0
+
+[Ai4TempleDead]
+<h2>Eine Nachricht vom Minister:</h2>
+<p>
+<i>"Gut gemacht, Sir!
+<br>
+In Kürze werden Sie auch unseren
+<br>
+zweiten Gegner vernichtet haben!"
+</i>
+$Timeout=15,DoNothing,0
+
+[Succeeded][BadTeamDead]
+<h2>Mission erfolgreich abgeschlossen!</h2>
+<p>
+Das Eintreffen des Großministers der Sonne auf Ihrer Insel wird mit ohrenbetäubendem Jubel gefeiert, und zu Ehren Ihres gemeinsamen Sieges werden sämtliche Glocken geläutet! Zum Zeichen ewiger Verbundenheit ergreifen Sie die Hand Ihres Freundes, und Ihr Volk bringt mit lautstarkem Applaus zum Ausdruck, daß es diese brüderliche Allianz voll und ganz befürwortet.
+<$Config,Done{mission.fileName}=1>
+$Button=Mission beenden,MissionAbort,1
+$Button=Nächste Mission,MissionBegin,Surrounded
+
+
+[ai2PriestDead][Failed]
+<h2>Missionsziel verfehlt!</h2>
+<p>
+Ihr neuer, gleichwohl aber auch guter und loyaler Freund, der Großminister der Sonne, ist verloren. Als sein Berater bereits im Sterben lag und es wagte, die Allianz mit Ihnen zu verfluchen, geriet der Minister vor Wut außer sich und erschlug ihn mit seinem Schwert, denn er war nach wie vor von Ihren Kampfkünsten und Ihrer freundschaftlichen Loyalität überzeugt. Doch Sie haben sein Vertrauen bitter enttäuscht, und nun hat auch Ihr letztes Stündlein geschlagen.
+$Button=Weiter,Tell,TryAgain
+
+
+[Demo]
+<h2>Demo von NetStorm</h2>
+<p>
+In dieser Demo kämpfen zwei Inseln Seite an Seite gegen ihre Feinde.
+<p>
+Wie im Spiel selbst können Sie auch in dieser Demo Einheiten errichten und so die Inseln auf ihrem Weg zum Sieg unterstützen.
+$Timeout=15,DoNothing,0
+
+
+
+[END]
+																		 
+																		 

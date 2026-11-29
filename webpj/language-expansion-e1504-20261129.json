@@ -1,0 +1,1011 @@
+{
+  "unit": "WB04-E1504",
+  "host": "HJOW-Athlon",
+  "os": "Microsoft Windows 10 Pro",
+  "cppCodeCommit": "bcc0afedf",
+  "cppPackageCommit": "3fbc58a76",
+  "assets": 509,
+  "bundles": {
+    "german": 44,
+    "french": 44,
+    "spanish": 44
+  },
+  "node26First": {
+    "tests": 7058,
+    "passCount": 7055,
+    "fail": 3,
+    "reason": "신규 모듈 등록/언어명 고유 표기 예외"
+  },
+  "node26Corrected": {
+    "tests": 41,
+    "passCount": 41,
+    "fail": 0
+  },
+  "node22": {
+    "tests": 7058,
+    "passCount": 7058,
+    "fail": 0,
+    "durationMs": 1133084.0277
+  },
+  "browserInitial": 8,
+  "browserHelpAfterPolish": 3,
+  "browserFinalLanguageCases": 3,
+  "browserFinalFirstBriefings": 93,
+  "browser": [
+    {
+      "language": "french",
+      "rows": [
+        {
+          "mission": "Tutorial1",
+          "language": "french",
+          "x": 274.5,
+          "width": 560,
+          "logicalWidth": 1024,
+          "maxLine": 491,
+          "visibleMaxLine": 488,
+          "bodyWidth": 500
+        },
+        {
+          "mission": "Tutorial2",
+          "language": "french",
+          "x": 364.5,
+          "width": 380,
+          "logicalWidth": 1024,
+          "maxLine": 321,
+          "visibleMaxLine": 318,
+          "bodyWidth": 320
+        },
+        {
+          "mission": "Tutorial3",
+          "language": "french",
+          "x": 324.5,
+          "width": 460,
+          "logicalWidth": 1024,
+          "maxLine": 361,
+          "visibleMaxLine": 358,
+          "bodyWidth": 360
+        },
+        {
+          "mission": "Tutorial4",
+          "language": "french",
+          "x": 304.5,
+          "width": 500,
+          "logicalWidth": 1024,
+          "maxLine": 399,
+          "visibleMaxLine": 396,
+          "bodyWidth": 400
+        },
+        {
+          "mission": "Tutorial5",
+          "language": "french",
+          "x": 344.5,
+          "width": 420,
+          "logicalWidth": 1024,
+          "maxLine": 320,
+          "visibleMaxLine": 317,
+          "bodyWidth": 320
+        },
+        {
+          "mission": "Tutorial6",
+          "language": "french",
+          "x": 314.5,
+          "width": 480,
+          "logicalWidth": 1024,
+          "maxLine": 416,
+          "visibleMaxLine": 413,
+          "bodyWidth": 420
+        },
+        {
+          "mission": "TheWarBegins",
+          "language": "french",
+          "x": 327,
+          "width": 455,
+          "logicalWidth": 1024,
+          "maxLine": 396,
+          "visibleMaxLine": 393,
+          "bodyWidth": 395
+        },
+        {
+          "mission": "MasterOfWhirligigs",
+          "language": "french",
+          "x": 327,
+          "width": 455,
+          "logicalWidth": 1024,
+          "maxLine": 385,
+          "visibleMaxLine": 382,
+          "bodyWidth": 395
+        },
+        {
+          "mission": "SaveTheIsland",
+          "language": "french",
+          "x": 327,
+          "width": 455,
+          "logicalWidth": 1024,
+          "maxLine": 352,
+          "visibleMaxLine": 349,
+          "bodyWidth": 355
+        },
+        {
+          "mission": "FragileFortune",
+          "language": "french",
+          "x": 297,
+          "width": 515,
+          "logicalWidth": 1024,
+          "maxLine": 412,
+          "visibleMaxLine": 409,
+          "bodyWidth": 415
+        },
+        {
+          "mission": "ThunderingPower",
+          "language": "french",
+          "x": 376.5,
+          "width": 356,
+          "logicalWidth": 1024,
+          "maxLine": 257,
+          "visibleMaxLine": 254,
+          "bodyWidth": 256
+        },
+        {
+          "mission": "DissolvedAlliance",
+          "language": "french",
+          "x": 327,
+          "width": 455,
+          "logicalWidth": 1024,
+          "maxLine": 395,
+          "visibleMaxLine": 392,
+          "bodyWidth": 395
+        },
+        {
+          "mission": "TheNoose",
+          "language": "french",
+          "x": 326.5,
+          "width": 456,
+          "logicalWidth": 1024,
+          "maxLine": 396,
+          "visibleMaxLine": 393,
+          "bodyWidth": 396
+        },
+        {
+          "mission": "RainVsRain",
+          "language": "french",
+          "x": 327,
+          "width": 455,
+          "logicalWidth": 1024,
+          "maxLine": 395,
+          "visibleMaxLine": 392,
+          "bodyWidth": 395
+        },
+        {
+          "mission": "RunForIt",
+          "language": "french",
+          "x": 316.5,
+          "width": 476,
+          "logicalWidth": 1024,
+          "maxLine": 417,
+          "visibleMaxLine": 414,
+          "bodyWidth": 416
+        },
+        {
+          "mission": "GuardMyBack",
+          "language": "french",
+          "x": 307,
+          "width": 495,
+          "logicalWidth": 1024,
+          "maxLine": 390,
+          "visibleMaxLine": 387,
+          "bodyWidth": 395
+        },
+        {
+          "mission": "Surrounded",
+          "language": "french",
+          "x": 347,
+          "width": 415,
+          "logicalWidth": 1024,
+          "maxLine": 353,
+          "visibleMaxLine": 350,
+          "bodyWidth": 355
+        },
+        {
+          "mission": "BreakingThrough",
+          "language": "french",
+          "x": 346.5,
+          "width": 416,
+          "logicalWidth": 1024,
+          "maxLine": 358,
+          "visibleMaxLine": 355,
+          "bodyWidth": 356
+        },
+        {
+          "mission": "ToTheRescue",
+          "language": "french",
+          "x": 376.5,
+          "width": 356,
+          "logicalWidth": 1024,
+          "maxLine": 258,
+          "visibleMaxLine": 255,
+          "bodyWidth": 256
+        },
+        {
+          "mission": "Vicious",
+          "language": "french",
+          "x": 386.5,
+          "width": 336,
+          "logicalWidth": 1024,
+          "maxLine": 238,
+          "visibleMaxLine": 235,
+          "bodyWidth": 236
+        },
+        {
+          "mission": "EnemyTerritory",
+          "language": "french",
+          "x": 347,
+          "width": 415,
+          "logicalWidth": 1024,
+          "maxLine": 356,
+          "visibleMaxLine": 353,
+          "bodyWidth": 355
+        },
+        {
+          "mission": "FinalConfrontation",
+          "language": "french",
+          "x": 317,
+          "width": 475,
+          "logicalWidth": 1024,
+          "maxLine": 409,
+          "visibleMaxLine": 406,
+          "bodyWidth": 415
+        },
+        {
+          "mission": "bc1menu76",
+          "language": "french",
+          "x": 376,
+          "width": 357,
+          "logicalWidth": 1024,
+          "maxLine": 259,
+          "visibleMaxLine": 256,
+          "bodyWidth": 297
+        },
+        {
+          "mission": "bc2bridging76",
+          "language": "french",
+          "x": 256,
+          "width": 597,
+          "logicalWidth": 1024,
+          "maxLine": 498,
+          "visibleMaxLine": 495,
+          "bodyWidth": 497
+        },
+        {
+          "mission": "bc3acid_bar76",
+          "language": "french",
+          "x": 324.5,
+          "width": 460,
+          "logicalWidth": 1024,
+          "maxLine": 360,
+          "visibleMaxLine": 357,
+          "bodyWidth": 360
+        },
+        {
+          "mission": "bc4bow_rush76",
+          "language": "french",
+          "x": 286,
+          "width": 537,
+          "logicalWidth": 1024,
+          "maxLine": 430,
+          "visibleMaxLine": 427,
+          "bodyWidth": 437
+        },
+        {
+          "mission": "bc5walkers76",
+          "language": "french",
+          "x": 246,
+          "width": 617,
+          "logicalWidth": 1024,
+          "maxLine": 519,
+          "visibleMaxLine": 516,
+          "bodyWidth": 517
+        },
+        {
+          "mission": "bc6mows76",
+          "language": "french",
+          "x": 216,
+          "width": 677,
+          "logicalWidth": 1024,
+          "maxLine": 575,
+          "visibleMaxLine": 574,
+          "bodyWidth": 577
+        },
+        {
+          "mission": "bc7sun_bars76",
+          "language": "french",
+          "x": 316,
+          "width": 477,
+          "logicalWidth": 1024,
+          "maxLine": 379,
+          "visibleMaxLine": 376,
+          "bodyWidth": 377
+        },
+        {
+          "mission": "bc8fury76",
+          "language": "french",
+          "x": 356.5,
+          "width": 396,
+          "logicalWidth": 1024,
+          "maxLine": 298,
+          "visibleMaxLine": 295,
+          "bodyWidth": 296
+        },
+        {
+          "mission": "bc9ssun_bars76",
+          "language": "french",
+          "x": 316,
+          "width": 477,
+          "logicalWidth": 1024,
+          "maxLine": 412,
+          "visibleMaxLine": 409,
+          "bodyWidth": 417
+        }
+      ],
+      "errors": [],
+      "network": [],
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+        "platform": "Win32",
+        "devicePixelRatio": 1,
+        "width": 1024,
+        "height": 768
+      }
+    },
+    {
+      "language": "german",
+      "rows": [
+        {
+          "mission": "Tutorial1",
+          "language": "german",
+          "x": 258.5,
+          "width": 592,
+          "logicalWidth": 1024,
+          "maxLine": 534,
+          "visibleMaxLine": 531,
+          "bodyWidth": 532
+        },
+        {
+          "mission": "Tutorial2",
+          "language": "german",
+          "x": 368.5,
+          "width": 372,
+          "logicalWidth": 1024,
+          "maxLine": 314,
+          "visibleMaxLine": 311,
+          "bodyWidth": 312
+        },
+        {
+          "mission": "Tutorial3",
+          "language": "german",
+          "x": 288.5,
+          "width": 532,
+          "logicalWidth": 1024,
+          "maxLine": 469,
+          "visibleMaxLine": 469,
+          "bodyWidth": 472
+        },
+        {
+          "mission": "Tutorial4",
+          "language": "german",
+          "x": 258.5,
+          "width": 592,
+          "logicalWidth": 1024,
+          "maxLine": 517,
+          "visibleMaxLine": 514,
+          "bodyWidth": 532
+        },
+        {
+          "mission": "Tutorial5",
+          "language": "german",
+          "x": 328.5,
+          "width": 452,
+          "logicalWidth": 1024,
+          "maxLine": 352,
+          "visibleMaxLine": 349,
+          "bodyWidth": 352
+        },
+        {
+          "mission": "Tutorial6",
+          "language": "german",
+          "x": 298.5,
+          "width": 512,
+          "logicalWidth": 1024,
+          "maxLine": 453,
+          "visibleMaxLine": 450,
+          "bodyWidth": 452
+        },
+        {
+          "mission": "TheWarBegins",
+          "language": "german",
+          "x": 348,
+          "width": 413,
+          "logicalWidth": 1024,
+          "maxLine": 315,
+          "visibleMaxLine": 312,
+          "bodyWidth": 313
+        },
+        {
+          "mission": "MasterOfWhirligigs",
+          "language": "german",
+          "x": 328,
+          "width": 453,
+          "logicalWidth": 1024,
+          "maxLine": 389,
+          "visibleMaxLine": 386,
+          "bodyWidth": 393
+        },
+        {
+          "mission": "SaveTheIsland",
+          "language": "german",
+          "x": 318,
+          "width": 473,
+          "logicalWidth": 1024,
+          "maxLine": 375,
+          "visibleMaxLine": 372,
+          "bodyWidth": 373
+        },
+        {
+          "mission": "FragileFortune",
+          "language": "german",
+          "x": 278,
+          "width": 553,
+          "logicalWidth": 1024,
+          "maxLine": 495,
+          "visibleMaxLine": 492,
+          "bodyWidth": 493
+        },
+        {
+          "mission": "ThunderingPower",
+          "language": "german",
+          "x": 319.5,
+          "width": 470,
+          "logicalWidth": 1024,
+          "maxLine": 412,
+          "visibleMaxLine": 409,
+          "bodyWidth": 410
+        },
+        {
+          "mission": "DissolvedAlliance",
+          "language": "german",
+          "x": 328,
+          "width": 453,
+          "logicalWidth": 1024,
+          "maxLine": 382,
+          "visibleMaxLine": 379,
+          "bodyWidth": 393
+        },
+        {
+          "mission": "TheNoose",
+          "language": "german",
+          "x": 319.5,
+          "width": 470,
+          "logicalWidth": 1024,
+          "maxLine": 412,
+          "visibleMaxLine": 409,
+          "bodyWidth": 410
+        },
+        {
+          "mission": "RainVsRain",
+          "language": "german",
+          "x": 328,
+          "width": 453,
+          "logicalWidth": 1024,
+          "maxLine": 355,
+          "visibleMaxLine": 352,
+          "bodyWidth": 353
+        },
+        {
+          "mission": "RunForIt",
+          "language": "german",
+          "x": 299.5,
+          "width": 510,
+          "logicalWidth": 1024,
+          "maxLine": 442,
+          "visibleMaxLine": 439,
+          "bodyWidth": 450
+        },
+        {
+          "mission": "GuardMyBack",
+          "language": "german",
+          "x": 348,
+          "width": 413,
+          "logicalWidth": 1024,
+          "maxLine": 312,
+          "visibleMaxLine": 309,
+          "bodyWidth": 313
+        },
+        {
+          "mission": "Surrounded",
+          "language": "german",
+          "x": 358,
+          "width": 393,
+          "logicalWidth": 1024,
+          "maxLine": 332,
+          "visibleMaxLine": 329,
+          "bodyWidth": 333
+        },
+        {
+          "mission": "BreakingThrough",
+          "language": "german",
+          "x": 339.5,
+          "width": 430,
+          "logicalWidth": 1024,
+          "maxLine": 368,
+          "visibleMaxLine": 368,
+          "bodyWidth": 370
+        },
+        {
+          "mission": "ToTheRescue",
+          "language": "german",
+          "x": 379.5,
+          "width": 350,
+          "logicalWidth": 1024,
+          "maxLine": 247,
+          "visibleMaxLine": 244,
+          "bodyWidth": 250
+        },
+        {
+          "mission": "Vicious",
+          "language": "german",
+          "x": 339.5,
+          "width": 430,
+          "logicalWidth": 1024,
+          "maxLine": 329,
+          "visibleMaxLine": 329,
+          "bodyWidth": 330
+        },
+        {
+          "mission": "EnemyTerritory",
+          "language": "german",
+          "x": 318,
+          "width": 473,
+          "logicalWidth": 1024,
+          "maxLine": 414,
+          "visibleMaxLine": 411,
+          "bodyWidth": 413
+        },
+        {
+          "mission": "FinalConfrontation",
+          "language": "german",
+          "x": 328,
+          "width": 453,
+          "logicalWidth": 1024,
+          "maxLine": 354,
+          "visibleMaxLine": 351,
+          "bodyWidth": 353
+        },
+        {
+          "mission": "bc1menu76",
+          "language": "german",
+          "x": 378,
+          "width": 353,
+          "logicalWidth": 1024,
+          "maxLine": 294,
+          "visibleMaxLine": 291,
+          "bodyWidth": 293
+        },
+        {
+          "mission": "bc2bridging76",
+          "language": "german",
+          "x": 266,
+          "width": 577,
+          "logicalWidth": 1024,
+          "maxLine": 479,
+          "visibleMaxLine": 476,
+          "bodyWidth": 477
+        },
+        {
+          "mission": "bc3acid_bar76",
+          "language": "german",
+          "x": 333.5,
+          "width": 442,
+          "logicalWidth": 1024,
+          "maxLine": 382,
+          "visibleMaxLine": 379,
+          "bodyWidth": 382
+        },
+        {
+          "mission": "bc4bow_rush76",
+          "language": "german",
+          "x": 316,
+          "width": 477,
+          "logicalWidth": 1024,
+          "maxLine": 377,
+          "visibleMaxLine": 374,
+          "bodyWidth": 377
+        },
+        {
+          "mission": "bc5walkers76",
+          "language": "german",
+          "x": 256,
+          "width": 597,
+          "logicalWidth": 1024,
+          "maxLine": 499,
+          "visibleMaxLine": 496,
+          "bodyWidth": 497
+        },
+        {
+          "mission": "bc6mows76",
+          "language": "german",
+          "x": 246,
+          "width": 617,
+          "logicalWidth": 1024,
+          "maxLine": 518,
+          "visibleMaxLine": 516,
+          "bodyWidth": 517
+        },
+        {
+          "mission": "bc7sun_bars76",
+          "language": "german",
+          "x": 306,
+          "width": 497,
+          "logicalWidth": 1024,
+          "maxLine": 399,
+          "visibleMaxLine": 396,
+          "bodyWidth": 397
+        },
+        {
+          "mission": "bc8fury76",
+          "language": "german",
+          "x": 394,
+          "width": 321,
+          "logicalWidth": 1024,
+          "maxLine": 219,
+          "visibleMaxLine": 216,
+          "bodyWidth": 221
+        },
+        {
+          "mission": "bc9ssun_bars76",
+          "language": "german",
+          "x": 316,
+          "width": 477,
+          "logicalWidth": 1024,
+          "maxLine": 413,
+          "visibleMaxLine": 410,
+          "bodyWidth": 417
+        }
+      ],
+      "errors": [],
+      "network": [],
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+        "platform": "Win32",
+        "devicePixelRatio": 1,
+        "width": 1024,
+        "height": 768
+      }
+    },
+    {
+      "language": "spanish",
+      "rows": [
+        {
+          "mission": "Tutorial1",
+          "language": "spanish",
+          "x": 275.5,
+          "width": 558,
+          "logicalWidth": 1024,
+          "maxLine": 496,
+          "visibleMaxLine": 493,
+          "bodyWidth": 498
+        },
+        {
+          "mission": "Tutorial2",
+          "language": "spanish",
+          "x": 355.5,
+          "width": 398,
+          "logicalWidth": 1024,
+          "maxLine": 328,
+          "visibleMaxLine": 325,
+          "bodyWidth": 338
+        },
+        {
+          "mission": "Tutorial3",
+          "language": "spanish",
+          "x": 355.5,
+          "width": 398,
+          "logicalWidth": 1024,
+          "maxLine": 295,
+          "visibleMaxLine": 292,
+          "bodyWidth": 298
+        },
+        {
+          "mission": "Tutorial4",
+          "language": "spanish",
+          "x": 315.5,
+          "width": 478,
+          "logicalWidth": 1024,
+          "maxLine": 378,
+          "visibleMaxLine": 375,
+          "bodyWidth": 378
+        },
+        {
+          "mission": "Tutorial5",
+          "language": "spanish",
+          "x": 305.5,
+          "width": 498,
+          "logicalWidth": 1024,
+          "maxLine": 397,
+          "visibleMaxLine": 394,
+          "bodyWidth": 398
+        },
+        {
+          "mission": "Tutorial6",
+          "language": "spanish",
+          "x": 325.5,
+          "width": 458,
+          "logicalWidth": 1024,
+          "maxLine": 395,
+          "visibleMaxLine": 392,
+          "bodyWidth": 398
+        },
+        {
+          "mission": "TheWarBegins",
+          "language": "spanish",
+          "x": 357,
+          "width": 395,
+          "logicalWidth": 1024,
+          "maxLine": 292,
+          "visibleMaxLine": 289,
+          "bodyWidth": 295
+        },
+        {
+          "mission": "MasterOfWhirligigs",
+          "language": "spanish",
+          "x": 347,
+          "width": 415,
+          "logicalWidth": 1024,
+          "maxLine": 310,
+          "visibleMaxLine": 307,
+          "bodyWidth": 315
+        },
+        {
+          "mission": "SaveTheIsland",
+          "language": "spanish",
+          "x": 357,
+          "width": 395,
+          "logicalWidth": 1024,
+          "maxLine": 297,
+          "visibleMaxLine": 294,
+          "bodyWidth": 295
+        },
+        {
+          "mission": "FragileFortune",
+          "language": "spanish",
+          "x": 357,
+          "width": 395,
+          "logicalWidth": 1024,
+          "maxLine": 295,
+          "visibleMaxLine": 292,
+          "bodyWidth": 295
+        },
+        {
+          "mission": "ThunderingPower",
+          "language": "spanish",
+          "x": 357,
+          "width": 395,
+          "logicalWidth": 1024,
+          "maxLine": 296,
+          "visibleMaxLine": 293,
+          "bodyWidth": 295
+        },
+        {
+          "mission": "DissolvedAlliance",
+          "language": "spanish",
+          "x": 347,
+          "width": 415,
+          "logicalWidth": 1024,
+          "maxLine": 352,
+          "visibleMaxLine": 349,
+          "bodyWidth": 355
+        },
+        {
+          "mission": "TheNoose",
+          "language": "spanish",
+          "x": 347,
+          "width": 415,
+          "logicalWidth": 1024,
+          "maxLine": 357,
+          "visibleMaxLine": 354,
+          "bodyWidth": 355
+        },
+        {
+          "mission": "RainVsRain",
+          "language": "spanish",
+          "x": 357,
+          "width": 395,
+          "logicalWidth": 1024,
+          "maxLine": 295,
+          "visibleMaxLine": 292,
+          "bodyWidth": 295
+        },
+        {
+          "mission": "RunForIt",
+          "language": "spanish",
+          "x": 327,
+          "width": 455,
+          "logicalWidth": 1024,
+          "maxLine": 395,
+          "visibleMaxLine": 392,
+          "bodyWidth": 395
+        },
+        {
+          "mission": "GuardMyBack",
+          "language": "spanish",
+          "x": 287,
+          "width": 535,
+          "logicalWidth": 1024,
+          "maxLine": 470,
+          "visibleMaxLine": 467,
+          "bodyWidth": 475
+        },
+        {
+          "mission": "Surrounded",
+          "language": "spanish",
+          "x": 367,
+          "width": 375,
+          "logicalWidth": 1024,
+          "maxLine": 313,
+          "visibleMaxLine": 310,
+          "bodyWidth": 315
+        },
+        {
+          "mission": "BreakingThrough",
+          "language": "spanish",
+          "x": 347,
+          "width": 415,
+          "logicalWidth": 1024,
+          "maxLine": 355,
+          "visibleMaxLine": 352,
+          "bodyWidth": 355
+        },
+        {
+          "mission": "ToTheRescue",
+          "language": "spanish",
+          "x": 387,
+          "width": 335,
+          "logicalWidth": 1024,
+          "maxLine": 237,
+          "visibleMaxLine": 234,
+          "bodyWidth": 235
+        },
+        {
+          "mission": "Vicious",
+          "language": "spanish",
+          "x": 407,
+          "width": 295,
+          "logicalWidth": 1024,
+          "maxLine": 194,
+          "visibleMaxLine": 191,
+          "bodyWidth": 195
+        },
+        {
+          "mission": "EnemyTerritory",
+          "language": "spanish",
+          "x": 347,
+          "width": 415,
+          "logicalWidth": 1024,
+          "maxLine": 356,
+          "visibleMaxLine": 353,
+          "bodyWidth": 355
+        },
+        {
+          "mission": "FinalConfrontation",
+          "language": "spanish",
+          "x": 327,
+          "width": 455,
+          "logicalWidth": 1024,
+          "maxLine": 397,
+          "visibleMaxLine": 394,
+          "bodyWidth": 395
+        },
+        {
+          "mission": "bc1menu76",
+          "language": "spanish",
+          "x": 384,
+          "width": 341,
+          "logicalWidth": 1024,
+          "maxLine": 254,
+          "visibleMaxLine": 251,
+          "bodyWidth": 281
+        },
+        {
+          "mission": "bc2bridging76",
+          "language": "spanish",
+          "x": 304,
+          "width": 501,
+          "logicalWidth": 1024,
+          "maxLine": 403,
+          "visibleMaxLine": 400,
+          "bodyWidth": 401
+        },
+        {
+          "mission": "bc3acid_bar76",
+          "language": "spanish",
+          "x": 345.5,
+          "width": 418,
+          "logicalWidth": 1024,
+          "maxLine": 357,
+          "visibleMaxLine": 357,
+          "bodyWidth": 358
+        },
+        {
+          "mission": "bc4bow_rush76",
+          "language": "spanish",
+          "x": 314,
+          "width": 481,
+          "logicalWidth": 1024,
+          "maxLine": 379,
+          "visibleMaxLine": 379,
+          "bodyWidth": 381
+        },
+        {
+          "mission": "bc5walkers76",
+          "language": "spanish",
+          "x": 254,
+          "width": 601,
+          "logicalWidth": 1024,
+          "maxLine": 500,
+          "visibleMaxLine": 500,
+          "bodyWidth": 501
+        },
+        {
+          "mission": "bc6mows76",
+          "language": "spanish",
+          "x": 244,
+          "width": 621,
+          "logicalWidth": 1024,
+          "maxLine": 521,
+          "visibleMaxLine": 520,
+          "bodyWidth": 521
+        },
+        {
+          "mission": "bc7sun_bars76",
+          "language": "spanish",
+          "x": 314,
+          "width": 481,
+          "logicalWidth": 1024,
+          "maxLine": 379,
+          "visibleMaxLine": 376,
+          "bodyWidth": 381
+        },
+        {
+          "mission": "bc8fury76",
+          "language": "spanish",
+          "x": 345.5,
+          "width": 418,
+          "logicalWidth": 1024,
+          "maxLine": 351,
+          "visibleMaxLine": 348,
+          "bodyWidth": 358
+        },
+        {
+          "mission": "bc9ssun_bars76",
+          "language": "spanish",
+          "x": 324,
+          "width": 461,
+          "logicalWidth": 1024,
+          "maxLine": 399,
+          "visibleMaxLine": 396,
+          "bodyWidth": 401
+        }
+      ],
+      "errors": [],
+      "network": [],
+      "environment": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Safari/537.36",
+        "platform": "Win32",
+        "devicePixelRatio": 1,
+        "width": 1024,
+        "height": 768
+      }
+    }
+  ],
+  "bundleBytes": 5883460,
+  "bundleSha256": "e68f45de95b4834017ac19ee2985566f8d4397778577c573a7cd5ece2c4dad66",
+  "scope": "선택/감지/저장·재실행·6언어·첫 안내/도움말 배치. 자연 목표/승리·모국어 교정은 별도."
+}

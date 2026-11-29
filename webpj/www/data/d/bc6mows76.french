@@ -1,0 +1,102 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=6
+moregeysers=1
+
+mytech="rainBattery;rainAviary;sunFence;outpost"
+mystartmoney=3000
+
+title="Tondeuses et barres"
+
+ai2name="Lord Ice"
+ai2tech="rainCannon;rainBattery;rainBlocker;rainWalker"
+ai2startmoney=3000
+ai2geyserattachments=2
+ai2collectors=4
+ai2timebetweenmoves= 5
+ai2color=lightblue
+ai2bridgedrawrate= 1
+ai2allylist="3;4;5;6"
+
+ai3name="Count Thunder"
+ai3tech="thunderCannon;thunderBattery;bulf"
+ai3startmoney=3000
+ai3geyserattachments=2
+ai3collectors=4
+ai3timebetweenmoves= 5
+ai3color=Purple
+ai3bridgedrawrate= 1
+ai3stuffRefreshRate=1
+ai3allylist="2;4;5;6"
+
+ai4name="Sir Vortex"
+ai4tech="windArcher;windBattery;windBlocker;windWalker;;"
+ai4startmoney=3000
+ai4geyserattachments=2
+ai4collectors=4
+ai4timebetweenmoves= 6
+ai4color=Green
+ai4bridgedrawrate= 1
+ai4allylist="2;3;5;6"
+
+ai5name="Baron Death"
+ai5tech="sunCannon;sunArcher;sunFence;sunBlocker;windArcher;windBattery;windBlocker;windWalker;thunderCannon;thunderBattery;bulf;rainCannon;rainBattery;rainBlocker;rainWalker"
+ai5startmoney=3000
+ai5geyserattachments=2
+ai5collectors=4
+ai5timebetweenmoves= 3
+ai5color=Red
+ai5bridgedrawrate= 1
+ai5stuffRefreshRate=1
+ai5allylist="2;3;4;6"
+
+ai6name="Mr Sun"
+ai6tech="sunCannon;windBattery;sunArcher;sunFence;sunBlocker"
+ai6startmoney=3000
+ai6geyserattachments=2
+ai6collectors=4
+ai6timebetweenmoves= 5
+ai6color=Yellow
+ai6bridgedrawrate= 1
+ai6stuffRefreshRate=1
+ai6allylist="2;3;4;5"
+
+[Options]
+
+[A.]
+<h2>Homme de guerre</h2>
+<i>~y"Ces créatures étonnantes naissent d'une mare liquide et traquent leurs ennemis sans pitié"<br>
+-Scientifique Nimbain</i>
+<p>~wBloqué dans une partie reculée du monde, vous vous retrouvez entouré de prêtres hostiles. Ils se liguent contre vous car ils voient cela comme une victoire facile. Montrez-leur que cela n'a aucun sens de se battre contre vous !
+<p>~B~E~rObjectif :~.~B~w  Détruisez les ennemis avec Man o' Wars défendu par Sun Bars
+<p>~B~E~oIndice :~.~B~w Man o' Wars a un faible « bassin de reproduction », ne le laissez pas être sous le feu, posez d'abord les barres solaires avant de mettre les Man o' War derrière lui.
+<p>L'avant-poste est à votre disposition (clic droit sur le prêtre, sélectionnez "Construire l'avant-poste")
+<p><!"rainaviary.*"><!"rainflyer.*">                               <!"sunfence.*">
+<p>"Man o' War" "Sun Barricade"
+$Button=Technologie disponible,ShowTechnology,55
+$Button=Faisons ça !,DoNothing,0
+</?>
+
+[succeeded][badteamdead]
+<h2>Félicitations !</h2>
+<p>Vous maîtrisez une autre tactique utile dans le monde de Nimbus ! »
+<$Config,Done{mission.fileName}=1>
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+$Button=Suivant,MissionBegin,bc7sun_bars76
+
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[Failed]
+<h2>Échec...</h2>
+<p>L'ennemi s'est moqué de vos tontes alors qu'ils traversaient votre défense et pénétraient sur votre île......
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[END]

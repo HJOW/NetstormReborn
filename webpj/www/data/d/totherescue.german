@@ -1,0 +1,99 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 4600
+myTech = "sunWalker;rainBattery;rainWalker;rainCannon;sunArcher;sunFence"
+
+// Your beleaguered ally...
+ai2Name = "Governor Cherok"
+ai2Tech = "sunWalker;rainBattery;rainBlocker;rainBalloon"
+ai2StartMoney = 0
+ai2GeyserAttachments = 2
+ai2Collectors = 3
+ai2Ability = "!COLLECT_STORM_POWER"
+ai2TimeBetweenMoves = 3
+ai2AllyList = 1
+ai2Color = purple
+
+// Lower-left enemy
+ai3Name = "Prince of Thunder"
+ai3Tech = "sunWalker;thunderBattery;thunderCannon;thunderBlocker;sunBlocker"
+ai3StartMoney = 2000
+ai3GeyserAttachments = 2
+ai3Collectors = 3
+ai3TimeBetweenMoves = 3
+ai3AllyList = 4
+ai3Enemy = 2
+ai3Color = red
+
+ai4Name = "Duke of Thunder"
+ai4Tech = "sunWalker;sunBalloon;thunderBattery;thunderCannon;thunderBlocker;sunarcher"
+ai4StartMoney = 2000
+ai4GeyserAttachments = 2
+ai4Collectors = 2
+ai4TimeBetweenMoves = 3
+ai4AllyList = 3
+ai4Enemy = 2
+ai4Color = orange
+
+title="Zur Rettung!"
+
+[A.]
+<h2>Rettungsaktion</h2>
+<i>"Euren Freunden und Idealen zuliebe 
+erhebt Euch aus dem Staub, 
+und stürzt Euch in den blutigen Kampf."
+--Die Schrift von Nimbus
+</i>
+<p>
+Ihr Gouverneur auf Cherok Isle sendet Ihnen per Ballon einen Hilferuf: 
+<p>
+<i>Wir werden angegriffen!
+<p>
+Als wir auf der Suche nach Sturmkraft umhersegelten, schwebten zwei feindliche Inseln von der Sonne auf uns herab.
+<p>
+Wir haben nur noch wenige Ressourcen. Viele sind bereits tot.
+
+$Button=Weiter,Tell,A1.
+
+[A1.]
+<h2>Rettungsaktion</h2>
+<p>
+Wenn Cherok Isle vernichtet wird, könnte dies für andere Gouverneure ein Grund sein, sich nicht Ihrem Reich anzuschließen - oder gar zum Feind überzulaufen.
+<p>
+Verhindern Sie, daß es zu einer derartigen Vertrauenskrise kommt, indem Sie den Angreifern den Garaus machen und Cherok Isle retten!
+
+$Button=Aktueller Wissensstand,ShowTechnology,55
+$Button=Mission beginnen,DoNothing,0
+
+
+[@120]
+Sie erhalten eine Nachricht vom Gouverneur von Cherok Isle:
+<p>
+<i>
+Denken Sie an die Worte des mächtigen Königs Luther: "Am Ende werden wir uns nicht an die Taten unserer Feinde erinnern, sondern an die Untätigkeit unserer Freunde."
+</i>
+
+
+[Succeeded][BadTeamDead]
+<h2>Mission erfolgreich abgeschlossen!</h2>
+<p>
+Cherok Isle ist gerettet! Der Gouverneur bereitet Ihnen mit einem Siegesbankett ein herzliches Willkommen. Alle Gouverneure Ihres Reiches nehmen daran teil und schwören Ihnen ewige Treue.
+<$Config,Done{mission.fileName}=1>
+$Button=Mission beenden,MissionAbort,1
+$Button=Nächste Mission,MissionBegin,Vicious
+
+
+[Failed][Ai2PriestDead]
+<h2>Missionsziel verfehlt!</h2>
+<p>
+Ihr Versuch, Cherok Isle zu retten, ist fehlgeschlagen.
+<p>
+Die Gouverneure der anderen Inseln Ihres Reiches sind entsetzt über Ihre Unfähigkeit, ihnen Schutz zu gewähren. Da sie Ihnen nun jede weitere Unterstützung versagen, haben Ihre Feinde leichtes Spiel und zerschlagen Ihr Reich.
+$Button=Weiter,Tell,TryAgain
+
+
+[END]
+																		 

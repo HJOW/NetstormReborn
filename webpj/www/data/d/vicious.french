@@ -1,0 +1,58 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 7000
+myTech = "sunWalker;thunderBattery;rainBattery;rainFence;sunFence;sunCannon;thunderFence;thunderBlocker;thunderArcher"
+
+aiName = "Duke of the Furies"
+aiTech = "rainWalker;rainBattery;windBattery;thunderBattery;sunArcher;sunCannon;windArcher;rainCannon;thunderCannon"
+aiStartMoney = 10000
+aiGeyserAttachments = 4
+aiCollectors = 4
+aiTimeBetweenMoves = 2
+
+title = "Vicieux !"
+
+[A.]
+<h2>Vicieux !</h2>
+<i>"Et les îles hurlaient leurs dégâts, jusqu'au ciel sombre et sourd."<br>
+--Livre de Nimbus</i>
+<p>
+L'ennemi a créé une terrible abomination qu'il appelle « l'île des Tempêtes ». Le vent, la pluie et le tonnerre y ont été combinés pour créer une force imparable.
+<p>
+Cette forteresse incarne tout ce qui est cruel et nuisible dans chaque alignement – et ce qui vient vers vous.
+
+$Button=Plus,Tell,A1.
+
+[A1.]
+<h2>Vicieux !</h2>
+<p>
+L'attaque est dirigée contre le site prévu de notre nouvelle installation de développement d'armes. Lorsque vous construirez là-bas, l'installation sera légèrement armée, vous devrez donc utiliser des prototypes d'armes pour repousser l'attaquant et détruire son prêtre !
+
+$Button=Examiner les connaissances,ShowTechnology,55
+$Button=Jouer à la mission,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Succès !</h2>
+<p>
+Miraculeusement, vous avez vaincu l'Île des Tempêtes ! Vous êtes désormais prêt à régner en maître sur Nimbus. Pouvez-vous maintenant vaincre les Seigneurs des Ténèbres une fois pour toutes ?
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les missions,MissionAbort,1
+$Button=Mission suivante,MissionBegin,EnemyTerritory
+
+
+[Failed]
+<h2>Échec !</h2>
+<p>
+L'Île des Tempêtes a ravagé vos forces et les a laissées en lambeaux.
+<p>
+Ils ont volé nos nouveaux plans d'armement et les retourneront contre nous pour détruire notre empire !
+$Button=Continuer,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

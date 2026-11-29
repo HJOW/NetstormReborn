@@ -1,0 +1,10 @@
+﻿title = "Vom Benutzer erstellte Kampagnen"
+
+[Overview]
+<background="nsstart">
+<h2>{offical6.title}</h2>
+<p>
+Welchen Abschnitt möchtest du spielen?<br><br>
+$Timeout=120,Tell,Campaign
+$Menu=%{userSpec},Tell,{cur.file}.overview
+$Button=Zurück,Tell,UCampaign

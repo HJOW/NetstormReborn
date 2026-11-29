@@ -1,9 +1,11 @@
 // 모드 설치/활성/오류를 관리하는 웹 전용 DOM 패널이다. 실제 저장·비실행 검증은 호스트가 주입한다.
+import { EUROPEAN_UI } from '../assets/european-ui.js';
 
 // 원본 Tell과 충돌하지 않는 웹 전용 Options 대상이다.
 export const MOD_PANEL_TARGET = 'Patch1101.Mods';
 // 지원 언어의 관리 문구다. 패키지 이름/설명/오류는 HTML로 해석하지 않는다.
 const TEXTS = Object.freeze({
+    ...Object.fromEntries(Object.entries(EUROPEAN_UI).map(([language, ui]) => [language, ui.mods])),
     english: Object.freeze({ menu: 'Mods', title: 'Mods', note: 'Changes apply when you start the next mission.', import: 'Import mod…', file: 'Mod package', reload: 'Reload list', close: 'Close', empty: 'No mods installed.', enabled: 'Enabled', remove: 'Delete', replace: 'Replace this mod', cancel: 'Cancel replacement', duplicate: 'A mod with this id is installed. Replace it explicitly:', imported: 'Imported. The new mod is off.', replaced: 'Replaced. The new mod is off.', saved: 'Saved for the next mission.', removed: 'Deleted.', refreshed: 'Reloaded.', busy: 'Working…', error: 'Could not complete this action.', unavailable: 'Saved mods could not be read. Reload the list to try again.', large: 'Choose a UTF-8 .nsmod.json package no larger than 1 MiB.' }),
     korean: Object.freeze({ menu: '모드 관리', title: '모드 관리', note: '변경 사항은 다음 미션을 시작할 때 적용됩니다.', import: '모드 가져오기…', file: '모드 패키지', reload: '목록 다시 읽기', close: '닫기', empty: '설치된 모드가 없습니다.', enabled: '사용', remove: '삭제', replace: '이 모드로 교체', cancel: '교체 취소', duplicate: '같은 id의 모드가 있습니다. 교체 여부를 선택하십시오:', imported: '가져왔습니다. 새 모드는 꺼져 있습니다.', replaced: '교체했습니다. 새 모드는 꺼져 있습니다.', saved: '다음 미션에 적용하도록 저장했습니다.', removed: '삭제했습니다.', refreshed: '다시 읽었습니다.', busy: '처리 중…', error: '작업을 완료하지 못했습니다.', unavailable: '저장된 모드를 읽지 못했습니다. 목록을 다시 읽어 보십시오.', large: '1 MiB 이하의 UTF-8 .nsmod.json 패키지를 선택하십시오.' }),
     japanese: Object.freeze({ menu: 'モッド', title: 'モッド管理', note: '変更は次のミッション開始時に適用されます。', import: 'モッドを読み込む…', file: 'モッドパッケージ', reload: '一覧を再読込', close: '閉じる', empty: 'モッドはありません。', enabled: '使用', remove: '削除', replace: 'このモッドに置換', cancel: '置換を取消', duplicate: '同じ id のモッドがあります。置換するか選んでください:', imported: '読み込みました。新しいモッドはオフです。', replaced: '置換しました。新しいモッドはオフです。', saved: '次のミッションに適用する設定を保存しました。', removed: '削除しました。', refreshed: '再読み込みしました。', busy: '処理中…', error: '操作を完了できませんでした。', unavailable: '保存したモッドを読めません。一覧を再読み込みしてください。', large: '1 MiB 以下の UTF-8 .nsmod.json パッケージを選んでください。' }),

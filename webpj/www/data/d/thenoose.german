@@ -1,0 +1,57 @@
+﻿[Header]
+missionType = "Tutorial"
+
+missionNumber = 1
+
+myStartMoney = 10000
+myTech = "sunWalker;thunderBattery;sunFence;sunArcher;sunCannon;sunBlocker;thunderBlocker;bulf"
+
+aiName = "Chamberlain of Rain"
+aiTech = "sunCannon;rainBattery;thunderBattery;rainCannon;rainBlocker;rainBalloon;rainWalker;thunderCannon"
+aiStartMoney = 0
+aiGeyserAttachments = 2
+aiCollectors = 4
+aiTimeBetweenMoves = 2
+
+title = "Die Schlinge"
+
+[Options]
+
+[A.]
+<h2>Galgenfrist</h2>
+<i>"Wenn Du nicht rücksichtslos und gerissen bist, mußt Du wenigstens zehnmal mutiger und verwegener sein. Aber selbst das ist oftmals noch nicht genug." --Trom Inskineld, Nimbischer Stratege</i>
+<p>
+Wie üblich wurden auch letzte Nacht Wachtposten aufgestellt. Die Ablösung fand sie am nächsten Morgen ermordet auf, sichtete an Steuerbord eine feindliche Insel, und mußte feststellen, daß unsere eigene Insel von einer feindlichen Brücke umgeben war!
+<p>
+Bei Sonnenaufgang werden die Sturmgeysire aufsteigen, und die feindlichen Truppen werden zum Angriff übergehen. Wir <i>müssen</i> ihre Kampflinien durchbrechen!
+
+$Button=Weiter,Tell,A1.
+
+[A1.]
+<h2>Galgenfrist</h2>
+<p>
+Wenn wir den Hinterhalt des Feindes zerschlagen haben, müssen wir seinen Priester gefangennehmen und ihn auf dem Altar opfern. Erst dann werden die Finsteren Prinzen erkennen, daß sie selbst mit List und Tücke nichts gegen uns ausrichten können!
+
+$Button=Aktueller Wissensstand,ShowTechnology,55
+$Button=Mission beginnen,DoNothing,0
+
+
+[Succeeded][BadTeamDead]
+<h2>Mission erfolgreich abgeschlossen!</h2>
+<p>
+Ihre gemeuchtelten Wachmänner sind gerächt! Sie haben die feindlichen Linien durchbrochen und Ihren überheblichen Feind bezwungen. Auch seine Überraschungstaktiken konnten nichts gegen Ihre geschickte Kampfstrategie ausrichten!
+<$Config,Done{mission.fileName}=1>
+$Button=Mission beenden,MissionAbort,1
+$Button=Nächste Mission,MissionBegin,RainVsRain
+
+
+[Failed]
+<h2>Missionsziel verfehlt!</h2>
+<p>
+Den Wachmännern, die im Schlaf niedergemetzelt wurden, erging es noch verhältnismäßig gut. Der Rest Ihrer Truppen wurde brutal und qualvoll abgeschlachtet, von allen Seiten überwältigt. Ihre Schmerzensschreie klingen Ihnen noch in den Ohren, als Ihre Insel dem letzten, vernichtenden Angriff zum Opfer fällt.
+$Button=Weiter,Tell,TryAgain
+
+
+[END]
+																		 
+																		 

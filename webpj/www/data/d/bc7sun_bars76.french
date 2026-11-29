@@ -1,0 +1,96 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=7
+moregeysers=1
+
+mystartmoney=20000
+mytech="windBattery;sunFence"
+myallylist=""
+
+title="Barricade solaire"
+
+ai2name="Lord Ice"
+ai2tech="rainCannon;rainBattery"
+ai2startmoney=999999
+ai2geyserattachments=0
+ai2collectors=1
+ai2timebetweenmoves= 2
+ai2allylist="3;4;5"
+ai2color=lightblue
+ai2bridgedrawrate= 2
+ai2stuffRefreshRate=1
+
+ai3name="Sir Vortex"
+ai3tech="windArcher;windBattery"
+ai3startmoney=999999
+ai3geyserattachments=0
+ai3collectors=1
+ai3timebetweenmoves= 2
+ai3allylist="2;4;5"
+ai3color=Green
+ai3bridgedrawrate= 2
+ai3stuffRefreshRate=1
+
+ai4name="Count Thunder"
+ai4tech="thunderCannon;thunderBattery"
+ai4startmoney=999999
+ai4geyserattachments=0
+ai4collectors=1
+ai4timebetweenmoves= 2
+ai4allylist="2;3;5"
+ai4color=Purple
+ai4bridgedrawrate= 2
+ai4stuffRefreshRate=1
+
+ai5name="Mr Sun"
+ai5tech="sunCannon;windBattery;sunArcher"
+ai5startmoney=999999
+ai5geyserattachments=0
+ai5collectors=1
+ai5timebetweenmoves= 2
+ai5allylist="2;3;4"
+ai5color=Yellow
+ai5bridgedrawrate= 2
+ai5stuffRefreshRate=1
+
+[Options]
+
+[A.]
+<h2>Barricade solaire</h2>
+<i>~y"Pour pouvoir faire une bonne offensive, il faut d'abord s'assurer d'être bien défendu"<br>
+-Ministre de la Défense Nimbienne</i>
+<p>~wOutrés par leur défaite, vos ennemis se regroupent rapidement et attaquent. Vous n'arrivez plus à faire Man o' War et vous êtes encerclé, vous lancez un appel de détresse aux alliés, ils arrivent, il ne vous reste plus qu'à espérer pouvoir tenir jusque-là....
+<p>~B~E~rObjectif :~.~B~w  Ne laissez pas votre temple être détruit pendant 5 minutes en utilisant des barricades solaires comme défense.
+<p>~B~E~oIndice :~.~B~w  Vous pouvez essayer de donner à l'ennemi quelque chose sur lequel tirer, puis placer une barricade solaire devant lui...
+<p><!"sunfence.*">
+<p>"Barricade solaire"
+
+$Button=Technologie disponible,ShowTechnology,55
+$Button=Faisons ça !,DoNothing,0
+</?>
+
+[@300]
+<h2>Message entrant</h2>
+<p>~yNous sommes arrivés !
+<p>-alliés
+<p>~wVous avez terminé le défi !
+<$Config,Done{mission.fileName}=1>
+$Button=Menu de formation,MissionBegin,BC1Menu
+<p>
+$Button=Redémarrer,Tell,TryAgain
+$Button=FINISSEZ-LES !,MissionBegin,BC8Fury76
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+
+[Failed][ai1templedead]
+<h2>Échec...</h2>
+<p>L'ennemi a réussi à percer votre défense. Vos alliés arrivent pour voir une île démolie et aucun prêtre.
+$Button=Menu de formation,MissionBegin,BC1Menu76
+<p>
+$Button=Redémarrer,Tell,TryAgain
+<p>
+$Button=Quitter les missions,MissionAbort,0
+
+[END]

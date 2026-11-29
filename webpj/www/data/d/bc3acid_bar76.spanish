@@ -1,0 +1,70 @@
+﻿[Header]
+missiontype="tutorial"
+
+missionnumber=3
+moregeysers=0
+
+mystartmoney=3000
+mytech="RainBattery;RainFence"
+myallylist=""
+
+title="Barras ácidas"
+
+ai2name="Jailer"
+ai2tech="thunderBattery;thunderCannon"
+ai2startmoney=3000
+ai2geyserattachments=2
+ai2collectors=3
+ai2timebetweenmoves= 4
+ai2allylist=""
+ai2color=Red
+ai2bridgedrawrate= 7
+
+[Options]
+
+[A.]
+<h2>Barras ácidas</h2>
+<i>~y"Barras ácidas: no cuestan dinero, GANAN dinero"<br>
+-Vendedor nimbiano</i>
+<p>~wHas sido hecho prisionero. Lo único que protege tu escape es una fortaleza de Man O Wars. Toda tu tecnología te ha sido despojada, lo único que pudiste retener son barras de ácido, escondidas en lo más profundo porque nunca pensaste que las usarías. Pero no es posible que te ayuden a escapar... ¿verdad?
+<p>Se oyen voces afuera:
+$Button=MÁS,Tell,A1.
+
+[A1.]
+<h2>Barras ácidas</h2>
+<p>~o~E"¡Nuevas órdenes, vamos a ejecutar al prisionero!"
+<p>~.~B~wSi vas a hacer tu movimiento, ¡será mejor que sea ahora!
+<p>~B~E~rObjetivo:~.~b~w  Une barras de ácido con unidades enemigas en su camino para destruirlas, cuando tengas la oportunidad, coloca barras de ácido para que el sacerdote enemigo caiga dentro del camino (podría estar escondido entre los bulfs) para inmovilizarlo, capturarlo y sacrificarlo.
+<p>~B~E~oPista:~.~b~w  Ya hay 1 ácido colocado a la derecha de los cañones de trueno que están destruyendo tu templo, coloca una barra de ácido de conexión a la izquierda de estos cañones en el puente provisto.
+<p><!"rainfence.*">
+<p>"Barra ácida"
+$Button=Tecnología disponible,ShowTechnology,55
+$Button=¡Hagamos esto!,DoNothing,0
+</?>
+
+[succeeded][badteamdead]
+<h2>¡Escapa!</h2>
+<p>¡Lo has hecho! El carcelero no lo vio venir, observas cómo tu isla se aleja flotando y la "fortaleza" neutralizada vuelve a caer en la distancia.
+
+<$Config,Done{mission.fileName}=1>
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+$Button=Siguiente,MissionBegin,bc4bow_rush76
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[Failed]
+<h2>Fracaso...</h2>
+<p>Puedes decir que hiciste lo mejor que pudiste, sin embargo, el carcelero se abrió paso y te ejecutó según lo planeado, a través de tu grito de muerte, escuchas al carcelero reír:
+<p>~o"¿Barras ácidas? como si pudieran hacer daño... jajajajajaja"
+<p>~w¿Quizás tenía razón?
+
+
+$Button=Menú de entrenamiento,MissionBegin,BC1Menu76
+<p>
+$Button=Reiniciar,Tell,TryAgain
+<p>
+$Button=Dejar Misiones,MissionAbort,0
+
+[END]

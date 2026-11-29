@@ -1,0 +1,174 @@
+﻿[Header]
+missionType = "Tutorial"
+aid=1
+
+loadFort = "SubtleDefense"
+denyAscend = 1
+tutorialNumber = 5
+moreGeysers = 0
+
+techAllowed = "deny;all;allow;windVortex;sunFactory;sunWalker;sunArcher;windBattery;sunBlocker;sunCannon;dais"
+
+myStartMoney = 4000
+myTech = "sunArcher;sunWalker;sunCannon;sunBlocker;windBattery"
+
+aiOff = 1
+
+title = "Défense subtile"
+
+[Options]
+
+[A.]
+<h2>Défense, partie 1</h2>
+<i>"Une stratégie ne s'améliore pas grâce aux chiffres." -- Tzu, Guerrier du Soleil</i>
+<p>
+Cette fois, vous êtes submergé par une puissance de feu supérieure.
+<p>
+L'île ennemie possède des "Thunder Cannons" qui ont une portée et des dégâts incroyables. L'ennemi dispose également de « bases Whirligig » qui peuvent envoyer des Whirligigs volants pour vous attaquer d'en haut !
+<br>   <!"thunderCannon.*">                         <!"sunAviary.*">
+<br>  Base tourbillonnante du canon-tonnerre
+
+$Button=PLUS,Tell,A1.
+
+[A1.]
+<h2>Défense, partie 2</h2>
+Pendant ce temps, vous êtes déjà attaqué !
+<p>
+Le Thunder Cannon au large de l’île du sud attaque déjà votre temple. Vous devez interposer rapidement une pièce défensive afin de stopper cette attaque.
+<p>
+Vous connaissez une technologie appelée « Tour de pierre ». Cette pièce peut absorber beaucoup de dégâts avant de se désintégrer et peut ainsi servir de couverture à d'autres unités.
+<p>
+Mettez la "Tour de pierre" en production dans l'atelier déjà construit sur votre île. Construisez ensuite une Tour de Pierre directement dans la ligne de tir du Canon. Vous n'avez pas de temps à perdre !
+<p>
+<I>Le didacticiel reprendra lorsque la Tour de Pierre sera sous le feu.</I>
+
+$Button=RETOUR,Tell,A.
+$Button=OK,DoNothing,0
+
+
+[B.]
+<h2>Construire des ateliers supplémentaires</h2>
+Excellent, maintenant que vous avez stoppé l'attaque de votre Temple, vous avez quelques instants pour préparer une contre-attaque. La Tour de Pierre ne durera pas éternellement, mais lorsqu'elle s'effondrera, vous pourrez la remplacer par une autre.
+<p>
+Pendant ce temps, vous devez mettre "Sun Disc Thrower", "Sun Cannon" et "Wind Generator" en production, mais il ne vous reste qu'un seul emplacement dans votre atelier. La dernière fois que vous avez manqué d'emplacements dans un atelier, vous avez effectué une mise à niveau pour augmenter sa capacité. Une autre façon d'augmenter le nombre d'emplacements de production disponibles est de construire un atelier supplémentaire.
+<p>
+Il y a de la place au sud-ouest de votre temple pour un autre atelier.
+<p>
+<I>Le didacticiel continuera lorsque vous aurez mis en production "Sun Disc Thrower", "Sun Cannon" et "Wind Generator".</I>
+$Button=OK,DoNothing,0
+
+
+[C.]
+<h2>L'île ennemie</h2>
+<i>"Si vous demandez pourquoi le Temple protège son île, il échouera immédiatement." --Livre de Nimbus
+</i>
+<p>
+Dans les tutoriels précédents, l’île ennemie ne contenait pas de temple. Un temple a le pouvoir de protéger son île de l’intrusion ennemie en interdisant à l’ennemi d’y construire des pièces. Cependant, dans ce tutoriel, il y a un Temple sur l'île ennemie. Vous devrez donc construire toutes vos armes sur des ponts pour cette mission.
+<p>
+Notez que le Thunder Cannon central est trop éloigné du bord de l’île pour être attaqué par les lanceurs de disques solaires. Vous devrez l’attaquer avec votre propre canon, mais cela nécessitera quelques défenses.
+
+$Button=PLUS,Tell,C1.
+
+[C1.]
+<h2>Se défendre contre les attaques aériennes</h2>
+<i>"La seule façon de rendre le Mud-gig plus irritant serait de lui donner des ailes." --Gril Hegberk, deux ans avant que le vol ne soit perfectionné.</i>
+<p>
+L'ennemi dispose également d'une "Base Whirligig" qui peut lancer des dépliants pour attaquer vos unités. Les Whirligigs sont très puissants car ils peuvent facilement se déplacer d'une cible à une autre. Cependant, ils présentent deux faiblesses que vous pouvez exploiter.
+<p>
+Tout d’abord, ils sont vulnérables aux lanceurs de disques puisque ceux-ci peuvent leur tirer dessus pendant qu’ils se déplacent. Deuxièmement, les Whirligigs doivent retourner périodiquement à leurs bases pour faire le plein, ce qui augmente leur exposition aux tirs d'armes à feu. De plus, si leur base est détruite, ils manquent de carburant et meurent.
+<p>
+Lors de cette attaque, au fur et à mesure de votre progression sur l'île ennemie, vous devrez utiliser vos lanceurs de disques solaires pour protéger vos canons et tours de pierre contre les tourbillons aériens.
+<p>
+Allez inspecter l'île ennemie maintenant et <c>clic gauche</c> sur la base Whirligig. <I>Le didacticiel continuera quelques secondes après avoir sélectionné la base Whirligig.</I>
+
+$Button=RETOUR,Tell,C.
+$Button=OK,DoNothing,0
+
+[D.]
+<h2>Se défendre contre un canon, partie 1</h2>
+<i>"Les tours de pierre sont construites de l'extérieur dans... dans une couche de briques sur trois se trouve le corps d'un homme courageux." --Inconnu</i>
+<p>
+Si vous utilisez une tour de pierre comme bouclier comme vous l'avez fait plus tôt, vous pouvez tirer le feu du canon tonnerre, construire des canons solaires derrière la tour et tirer avec le canon tonnerre.
+<p>
+Construisez un pont vers le Thunder Cannon. Construisez une tour de pierre près de l’île ennemie et dans la ligne de mire. Construisez ensuite des canons solaires derrière la tour de pierre.
+<p>
+Il y a une astuce à cela : vous pouvez construire des ponts à partir de la petite île qui se trouve sous une unité que vous construisez. Ainsi, vous pouvez d'abord construire la tour de pierre, puis ajouter un court segment de pont derrière elle, puis vous pouvez construire un canon solaire à partir de ce pont. Répétez cette opération et vous pourrez avoir toute une ligne de canons attaquant tous au même endroit !
+
+$Button=PLUS,Tell,D1.
+
+[D1.]
+<h2>Qualité du pont</h2>
+Lorsque vous construisez des ponts maintenant, la qualité compte. Lorsqu'une de vos pièces est détruite, le choc provoquera l'effondrement des ponts fissurés adjacents. Cela rendra votre attaque beaucoup plus difficile. Essayez de construire des ponts non fissurés cette fois-ci ; n'utilisez ceux fissurés qu'en dernier recours.
+<p>
+Bridge n’est pas visé par les armes à feu. Cependant, il peut être détruit. Les générateurs ont la capacité de « fondre », provoquant des dommages collatéraux aux objets et aux ponts à proximité. Ainsi, si vous constatez que vous devez nettoyer le pont (le vôtre ou celui des ennemis), utilisez le <c>Fusion!</c> option d'un générateur. (Multijoueur uniquement)
+<p>
+<I>Le didacticiel continuera lorsque vous aurez détruit le Thunder Cannon et la base Whirligig sur l'île ennemie. C'est difficile, bonne chance !</I>
+
+$Button=RETOUR,Tell,D.
+$Button=OK,DoNothing,0
+
+
+[E.]
+<h2>Sorts</h2>
+<i>"Pour leur propre sécurité, encouragez vos enfants à ne jamais lire d'obélisques étranges." --Ancien proverbe parental</i>
+<p>
+Notez que sur l'île ennemie se trouvent plusieurs obélisques. Ce sont des artefacts anciens qui contiennent les instructions pour les sorts magiques. Lorsqu'un de vos Golems lit les runes sur l'obélisque, il est capable de lancer ce sort. Beaucoup de ces sorts sont très utiles.
+<p>
+Ordonnez à un Golem de marcher jusqu'à l'obélisque. Recherchez que le curseur se transforme en icône "main", puis <c>clic gauche</c>.
+<p>
+<I>Le didacticiel continuera lorsque vous aurez accordé un sort à un Golem.</I>
+<p>
+       <!"buried.*"><br>
+ "Obélisque"
+$Button=OK,DoNothing,0
+
+
+[F.]
+<h2>Sort de dévastation</h2>
+Vous avez trouvé un « Sort de dévastation ». Ordonnez au Golem de se rapprocher du prêtre ennemi. Puis <c>clic droit</c> sur le Golem et lui ordonne de <c>Lancer Dévastation</c>. Cela devrait attirer l'attention du prêtre !
+<p>
+Remarquez que lorsque vous <c>clic gauche</c> sur le Golem, vous voyez le rayon du sort ainsi qu'une icône vous indiquant de quel sort dispose ce Golem.
+<p>
+<I>Utilisez le sort pour vous aider à capturer le prêtre ennemi et finalement le sacrifier.</I>
+
+$Button=PLUS,Tell,F1.
+
+[F1.]
+<h2>Sacrifier le prêtre</h2>
+Un aperçu rapide de Sacrifier le prêtre ennemi :
+<p>
+1. Demandez à votre prêtre de construire un autel.
+<p>
+2. Transportez le prêtre ennemi capturé au centre de l'autel.
+<p>
+3. Ordonnez à votre prêtre de commencer le rituel. Ordonne-lui de marcher jusqu'à l'autel en <c>clic gauche</c> sur ton prêtre alors <c>clic gauche</c>
+sur l'autel lorsque le curseur se transforme en couteau.
+<p>
+4. Attendez pendant que le prêtre exécute le rituel. (Dans un jeu réel, vous devrez être à l'affût de l'ennemi qui tente de récupérer le prêtre volé !)
+<p>
+<I>Le didacticiel continuera lorsque vous aurez sacrifié le prêtre ennemi.</I>
+
+$Button=RETOUR,Tell,F.
+$Button=OK,DoNothing,0
+
+[G.]
+<h2>Mission accomplie</h2>
+Cela termine le didacticiel cinq.
+<p>
+Le prochain didacticiel présente les transports aériens et les avantages de l'utilisation d'unités alignées Vent, Pluie et Tonnerre.
+<$Config,Done{mission.fileName}=1>
+$Button=Quitter les tutoriels,LeaveBattle,1
+$Button=Tutoriel suivant,MissionBegin,Tutorial6
+
+
+[VortexDestroyed]
+<h2>Temple détruit !</h2>
+Votre Temple a été détruit. Vous ne pouvez pas traiter Storm Power ou construire des ponts maintenant, ce qui rendra la mission très difficile à accomplir. La prochaine fois, n'oubliez pas de garder un œil sur la tour de pierre censée protéger le temple. Si vous souhaitez recommencer la mission, appuyez sur ESC et sélectionnez Redémarrer la mission dans le menu Jeu.
+
+[FactoryDestroyed]
+<h2>Atelier détruit !</h2>
+Votre atelier a été détruit. Vous ne pouvez pas construire certaines de vos unités maintenant. Si vous disposez de suffisamment de puissance de tempête, vous pouvez en construire un autre pour remplacer le précédent. Sinon, rassemblez-en davantage ou relancez la mission.
+
+[END]
+																		 
+																		 
