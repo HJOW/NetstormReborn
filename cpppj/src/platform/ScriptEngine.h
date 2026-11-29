@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -36,6 +37,16 @@ struct ScriptEvaluation {
     std::string text;
     // 이 평가 중 메모리 한도 때문에 엔진 할당을 거절한 적이 있으면 true다. 스크립트가 그 예외를 잡고 성공한 경우에도 true일 수 있다.
     bool memoryLimitReached = false;
+    // 모드 동기 호출에서 단조 시계 한도가 실제로 실행을 끊었는지다.
+    bool timeLimitReached = false;
+    // 동기 모드 호출의 계약 오류 코드다. 일반 Evaluate의 기존 결과 형식은 유지한다.
+    std::string errorCode;
+};
+
+// 호스트가 이미 확보한 ES 모듈 원문이다. 파일/URL을 읽는 기능을 엔진에 주지 않는다.
+struct ScriptModuleSource {
+    std::string name; // 패키지 상대 경로 또는 호스트 전용 모듈 이름이다.
+    std::string source; // UTF-8 모듈 원문이다. 검증은 모드 패키지 계층에서 담당한다.
 };
 
 // QuickJS-ng 런타임(JSRuntime)과 컨텍스트(JSContext) 한 쌍을 소유하는 RAII 객체다. 생성 때 만들고 소멸 때 해제한다.
@@ -56,6 +67,12 @@ public:
     // 전역 스크립트(엄격 모드) 하나를 평가하고, 이어서 대기 중인 Promise 작업을 시간 한도 안에서 모두 실행한다.
     // source는 UTF-8 JavaScript 원문, fileName은 오류 스택에 표시할 이름이다. 엔진 예외는 C++ 예외로 던지지 않고 결과로 돌려준다.
     ScriptEvaluation Evaluate(std::string_view source, std::string_view fileName = "<netstorm>");
+    // 메모리 안 모듈 그래프를 한 번 로드하고 entry의 default 함수만 C++ 상태에 보관한다.
+    // 동기 실행 전용이며 Promise 작업을 비우지 않는다. 실패한 인스턴스는 호출자가 반납한다.
+    // initialInput이 있으면 모듈 평가와 첫 등록 호출도 하나의 1000ms 예산을 공유한다.
+    ScriptEvaluation LoadSynchronousModules(std::span<const ScriptModuleSource> modules, std::string_view entry, std::string_view initialInput = {});
+    // 보관한 default 함수에 JSON 사본 하나를 넘기고 JSON 결과를 받는다. Promise/thenable/대기 작업은 거절한다.
+    ScriptEvaluation InvokeSynchronousJson(std::string_view input);
     // 엔진이 지금 CRT 힙에서 잡고 있는 바이트 수(할당자 콜백이 센 값)다. 진단/검사용이며 객체를 훑지 않아 비용이 작다.
     std::size_t MemoryUsedBytes() const;
     // 탑재한 엔진 이름과 버전이다(예: "QuickJS-ng 0.18.0"). 엔진을 만들지 않고도 호출할 수 있다.

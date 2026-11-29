@@ -11,6 +11,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
+#include <map>
 #include <stdexcept>
 
 #if defined(_MSC_VER)
@@ -34,13 +36,16 @@ struct EvaluationDeadline {
     bool active = false;
     // 이 시각이 지나면 실행을 끊는다.
     Clock::time_point at{};
+    // 인터럽트가 실제 제한을 감지했는지다. JS가 예외를 잡아도 모드 실행기는 반납한다.
+    bool expired = false;
 };
 
 // 엔진이 주기적으로 부르는 인터럽트 콜백이다. 마감이 지났으면 1을 돌려 실행을 "interrupted" 예외로 끝낸다.
 // (2026-11-11 14차 신규: 무한 반복 스크립트가 게임 스레드를 붙잡지 못하게 한다)
 int InterruptPastDeadline(JSContext*, void* opaque) {
-    const auto* deadline = static_cast<const EvaluationDeadline*>(opaque);
-    return deadline->active && Clock::now() >= deadline->at ? 1 : 0;
+    auto* deadline = static_cast<EvaluationDeadline*>(opaque);
+    if (deadline->active && Clock::now() >= deadline->at) { deadline->expired = true; return 1; }
+    return 0;
 }
 
 // 평가가 끝나면(예외 경로 포함) 마감을 끄는 범위 객체다.
@@ -51,6 +56,7 @@ public:
     DeadlineScope(EvaluationDeadline& deadline, std::uint32_t limitMilliseconds) : deadline_(deadline) {
         deadline_.at = Clock::now() + std::chrono::milliseconds(limitMilliseconds);
         deadline_.active = limitMilliseconds != 0;
+        deadline_.expired = false;
     }
     // 범위를 벗어나면 마감을 끈다.
     ~DeadlineScope() { deadline_.active = false; }
@@ -227,6 +233,98 @@ struct ScriptEngine::State {
     EvaluationDeadline deadline;
     // 할당자 콜백이 읽고 쓰는 메모리 예산이다. 런타임 해제(JS_FreeRuntime)의 free 콜백까지 살아 있어야 하므로 이 상태 안에 둔다.
     AllocatorBudget budget;
+    // 로더가 읽는 검증 전 메모리 사본이다. 파일/네트워크 접근은 없다.
+    std::map<std::string, std::string> modules;
+    // JS 전역에 공개하지 않은 호스트 진입 함수다. 컨텍스트보다 먼저 반납한다.
+    JSValue synchronousEntry = JS_UNDEFINED;
+    // 실패한 로드도 다시 사용하지 않도록 시작 사실을 남긴다.
+    bool moduleProgramStarted = false;
+
+    // JSON 입력 하나로 C++에만 보관한 함수를 호출한다. 호출자는 같은 시간 예산 안에 있어야 한다.
+    JSValue CallJson(std::string_view input) {
+        if (!JS_IsFunction(context, synchronousEntry)) return JS_ThrowTypeError(context, "module program is not ready");
+        if (input.size() > 65536) return JS_ThrowRangeError(context, "mod JSON input exceeds 64KiB");
+        const std::string json(input);
+        JSValue argument = JS_ParseJSON(context, json.c_str(), json.size(), "<mod-input>");
+        if (JS_IsException(argument)) return argument;
+        const JSValue value = JS_Call(context, synchronousEntry, JS_UNDEFINED, 1, &argument);
+        JS_FreeValue(context, argument);
+        return value;
+    }
+
+    // 메모리 안에 있는 모듈만 컴파일한다. C++ 예외가 엔진 C 콜백 경계를 넘지 않게 한다.
+    static JSModuleDef* LoadModule(JSContext* context, const char* name, void* opaque) {
+        try {
+            auto& state = *static_cast<State*>(opaque);
+            const auto found = state.modules.find(name);
+            if (found == state.modules.end()) { JS_ThrowReferenceError(context, "moduleNotFound: %s", name); return nullptr; }
+            const auto& source = found->second;
+            const JSValue compiled = JS_Eval(context, source.c_str(), source.size(), name, JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+            if (JS_IsException(compiled)) return nullptr;
+            auto* module = static_cast<JSModuleDef*>(JS_VALUE_GET_PTR(compiled));
+            JS_FreeValue(context, compiled);
+            return module;
+        } catch (...) { JS_ThrowInternalError(context, "module loader allocation failure"); return nullptr; }
+    }
+
+    // 현재 엔진 예외와 실제 예산/시간 제한을 계약 오류로 바꾼다. 모드 전체 반납은 상위 계층이 맡는다.
+    ScriptEvaluation Failure() {
+        ScriptEvaluation result;
+        result.memoryLimitReached = budget.refused;
+        result.timeLimitReached = deadline.expired || (deadline.active && Clock::now() >= deadline.at);
+        const JSValue exception = JS_GetException(context);
+        if (JS_IsObject(exception)) {
+            const JSValue code = JS_GetPropertyStr(context, exception, "code");
+            if (JS_IsException(code)) DiscardPendingException(context);
+            else if (JS_IsString(code) && !TryToUtf8(context, code, result.errorCode)) DiscardPendingException(context);
+            JS_FreeValue(context, code);
+        }
+        result.text = DescribeException(context, exception);
+        if (result.timeLimitReached) result.errorCode = "timeLimit";
+        else if (result.memoryLimitReached) { result.errorCode = "quotaExceeded"; result.text = "InternalError: out of memory\n" + result.text; }
+        else if (result.errorCode.empty()) result.errorCode = "scriptError";
+        return result;
+    }
+
+    // 컴파일/호출・thenable 판정・JSON 변환을 하나의 시간 예산 안에서 동기로 실행한다.
+    ScriptEvaluation RunSynchronous(const std::function<JSValue()>& call) {
+        JS_UpdateStackTop(runtime);
+        DeadlineScope scope(deadline, timeLimitMilliseconds);
+        budget.refused = false;
+        JSValue value = call();
+        if (JS_IsException(value)) return Failure();
+        // 반환 then 접근자도 JS 코드일 수 있으므로 같은 인터럽트 범위에서 검사한다.
+        if (JS_IsObject(value)) {
+            const JSValue then = JS_GetPropertyStr(context, value, "then");
+            const bool asynchronous = JS_PromiseState(context, value) != JS_PROMISE_NOT_A_PROMISE || JS_IsFunction(context, then);
+            const bool failed = JS_IsException(then);
+            JS_FreeValue(context, then);
+            if (failed || asynchronous) {
+                JS_FreeValue(context, value);
+                if (!failed) JS_ThrowTypeError(context, "mod callback must complete synchronously");
+                return Failure();
+            }
+        }
+        if (JS_IsJobPending(runtime) || budget.refused || scope.Expired()) {
+            JS_FreeValue(context, value);
+            JS_ThrowInternalError(context, "mod synchronous execution limit or pending job");
+            return Failure();
+        }
+        const JSValue json = JS_JSONStringify(context, value, JS_UNDEFINED, JS_UNDEFINED);
+        JS_FreeValue(context, value);
+        if (JS_IsException(json)) return Failure();
+        ScriptEvaluation result;
+        const bool converted = JS_IsString(json) && TryToUtf8(context, json, result.text);
+        JS_FreeValue(context, json);
+        if (!converted) { JS_ThrowTypeError(context, "mod result must be JSON"); return Failure(); }
+        // 64KiB는 공통 모드 메시지 상한이며 UTF-8 바이트 수로 판정한다.
+        if (result.text.size() > 65536 || JS_IsJobPending(runtime) || budget.refused || scope.Expired()) {
+            JS_ThrowInternalError(context, "mod JSON message limit or pending job");
+            return Failure();
+        }
+        result.succeeded = true;
+        return result;
+    }
 };
 
 // 예산 할당자로 런타임 → 한도(스택·인터럽트) → 컨텍스트 순서로 만든다. 실패하면 만든 것을 해제하고 std::runtime_error를 던진다.
@@ -250,6 +348,7 @@ ScriptEngine::ScriptEngine(const ScriptEngineLimits& limits) : state_(std::make_
 // (2026-11-11 14차 신규)
 ScriptEngine::~ScriptEngine() {
     if (!state_) return;
+    if (state_->context) JS_FreeValue(state_->context, state_->synchronousEntry);
     if (state_->context) JS_FreeContext(state_->context);
     if (state_->runtime) JS_FreeRuntime(state_->runtime);
     assert(state_->budget.usedBytes == 0 && "QuickJS 런타임 해제 뒤 할당자 사용량이 0이 아니다(계산 불일치 또는 누수)");
@@ -297,6 +396,48 @@ ScriptEvaluation ScriptEngine::Evaluate(std::string_view source, std::string_vie
     result.text = std::move(text);
     result.memoryLimitReached = state_->budget.refused;
     return result;
+}
+
+// 외부 장치 없이 메모리 모듈 그래프를 적재한다. 엔트리 함수는 전역 속성으로 내보내지 않는다.
+ScriptEvaluation ScriptEngine::LoadSynchronousModules(std::span<const ScriptModuleSource> modules, std::string_view entry, std::string_view initialInput) {
+    return state_->RunSynchronous([&]() -> JSValue {
+        if (state_->moduleProgramStarted) return JS_ThrowTypeError(state_->context, "module program already started");
+        state_->moduleProgramStarted = true;
+        // 이름 중복을 거절하며 소스 사본의 수명을 runtime보다 길게 유지한다.
+        for (const auto& module : modules) {
+            if (!state_->modules.emplace(module.name, module.source).second) return JS_ThrowTypeError(state_->context, "duplicate module name");
+        }
+        JS_SetModuleLoaderFunc(state_->runtime, nullptr, State::LoadModule, state_.get());
+        const auto found = state_->modules.find(std::string(entry));
+        if (found == state_->modules.end()) return JS_ThrowReferenceError(state_->context, "entry moduleNotFound");
+        JSValue compiled = JS_Eval(state_->context, found->second.c_str(), found->second.size(), found->first.c_str(), JS_EVAL_TYPE_MODULE | JS_EVAL_FLAG_COMPILE_ONLY);
+        if (JS_IsException(compiled)) return compiled;
+        auto* module = static_cast<JSModuleDef*>(JS_VALUE_GET_PTR(compiled));
+        JSValue evaluated = JS_EvalFunction(state_->context, compiled); // compiled의 소유권도 엔진이 가져간다.
+        if (JS_IsException(evaluated)) return evaluated;
+        const auto promise = JS_PromiseState(state_->context, evaluated);
+        if (promise == JS_PROMISE_REJECTED) {
+            const JSValue error = JS_PromiseResult(state_->context, evaluated);
+            JS_FreeValue(state_->context, evaluated);
+            return JS_Throw(state_->context, error);
+        }
+        JS_FreeValue(state_->context, evaluated);
+        if (promise == JS_PROMISE_PENDING || JS_IsJobPending(state_->runtime)) return JS_ThrowTypeError(state_->context, "asynchronous module is forbidden");
+        const JSValue space = JS_GetModuleNamespace(state_->context, module);
+        if (JS_IsException(space)) return space;
+        state_->synchronousEntry = JS_GetPropertyStr(state_->context, space, "default");
+        JS_FreeValue(state_->context, space);
+        if (JS_IsException(state_->synchronousEntry)) { state_->synchronousEntry = JS_UNDEFINED; return JS_EXCEPTION; }
+        if (!JS_IsFunction(state_->context, state_->synchronousEntry)) return JS_ThrowTypeError(state_->context, "default export must be a function");
+        return initialInput.empty() ? JS_NULL : state_->CallJson(initialInput);
+    });
+}
+
+// 호스트가 보관한 함수를 직접 부른다. 사용자 원문을 이어 붙여 평가하지 않는다.
+ScriptEvaluation ScriptEngine::InvokeSynchronousJson(std::string_view input) {
+    return state_->RunSynchronous([&]() -> JSValue {
+        return state_->CallJson(input);
+    });
 }
 
 // 할당자 콜백이 센 현재 사용량(AllocatorBudget::usedBytes)을 돌려준다.

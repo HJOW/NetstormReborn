@@ -2,6 +2,8 @@
 
 2026-11-29 CP1396에서 CPP도 같은 패키지/선언/입력을 채택했다. `../cpp-bindings.json`이 실제 값/원문 입력 대응표이며 `contract.json`의 `cpp` 프로필은 모드별 QuickJS runtime·강제 메모리/스택 한도다. `netstorm_mod_contract_tests`는 이름·한도·프로필·원문 FIFO 대응을 검사한다. 이는 계약 채택 검사이며 CPP의 실행/수학/5경계 적합성 완료는 아니다. DN 실행은 여전히 별도 재개 범위다.
 
+CP1397은 실제 WB `mod-api.js`와 같은 `core-probe.nsmod.json`·`core-trace.json`을 QuickJS에 공급해 등록/5경계 출력·문자열 로그 정확 일치를 확인했다(실행 수명/격리/한도 집중13/13). CPP의 사용자 패키지/최소 전역/수학은 CP-MOD-3, 실제 Session/입력 바인딩은 CP-MOD-4에서 별도 확인한다. 이를 CPP-WB 전체 적합성이나 DN 실행 통과로 세지 않는다. [구현/최초 실패/최종 결과](../../../../docs/exe/cpp-modding-1397-20261129.md).
+
 `core-probe.nsmod.json`을 **그대로** 두 플랫폼에서 실행한다. `core-trace.json`의 sessionSeed로 인스턴스를 만들고 엔트리 등록 뒤 cases의 event와 snapshot을 순서대로 공급한다. 등록/경계 출력의 JSON 값이 registration/expected와 같아야 한다. object key 순서 자체는 비교 대상이 아니지만 `JSON.stringify` 로그 문자열과 배열 순서는 계약 순서이므로 보존한다. 순수 API의 5경계이며 실제 게임·격리·입력 큐 관문은 별도로 실행해야 한다.
 
 `rng-vectors.json`은 Python 정수 연산으로 독립 계산한 FNV-1a32/xorshift32 벡터다. 수학 프로필은`stdlib-fdlibm-js-v0`이며`@stdlib/math-base-special-sin/cos/atan2/pow` 각0.3.1의 고정 JS 구현/lock 전이를 양쪽에서 사용한다. `math-vectors.json`은29개 경계 입력,`math-grid.json`은 고정32비트 정수열로 만든256개 부호/지수/서브노멀/큰 인수 입력이다. args는 십진 문자열이며`Number`로 해석한다. expected는 **big endian으로 적은 IEEE754 binary64 비트** 또는`NaN` 분류다. 부호0/Infinity는 정확 비트를 비교하고 NaN payload는 비교하지 않는다. 이는 고정 JS 구현의 기준 출력이며 전체 영역의 올바른 반올림 정확도를 독립 증명한 자료는 아니다.
