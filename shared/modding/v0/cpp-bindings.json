@@ -1,7 +1,7 @@
 {
   "apiVersion": "0.1.0",
   "profile": "cpp",
-  "status": "single-player-management-wired-gui-lan-pending",
+  "status": "single-player-management-gui-passed-lan-pending",
   "decompilationHost": "HJOW-Athlon",
   "rootNames": [
     "apiVersion",
@@ -144,7 +144,7 @@
     "quickJsLibc": false
   },
   "management": {
-    "unit": 1409,
+    "unit": 1410,
     "owner": "client/ClientModManager",
     "storage": "Mods/<id> + Saves/mods.json",
     "options": "main and in-game; six languages",
@@ -153,6 +153,6 @@
     "fault": "disable only same id/normalized source; ignore deleted/replaced/disposed",
     "forcedOff": "skip startup state lookup, trusted sources, manager and UI",
     "resetAll": "dispose callbacks then reset mod sources/settings/errors; preserve maps/logs",
-    "verification": "8 manager + 3 menu + 25 product UI + 6 reset checks; actual GUI gate 5a3 pending"
+    "verification": "9 manager checks; 17 actual GUI runs incl 6 languages, 10 native file dialogs, current/next mission, fault isolation/reload/reset; write-denied install 1437 files unchanged; forced/fixed with exclusive state lock and missing runtime assets"
   }
 }

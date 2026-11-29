@@ -47,11 +47,16 @@ std::string Literal(std::string_view value, std::size_t limit = 180) {
         for (std::size_t index = 1; valid && index < width; ++index) { const auto next=static_cast<unsigned char>(value[at+index]);valid=next>=0x80 && next<=0xbf; }
         if (valid && width >= 3) { const auto next=static_cast<unsigned char>(value[at+1]);valid=!(c==0xe0 && next<0xa0) && !(c==0xed && next>=0xa0) && !(c==0xf0 && next<0x90) && !(c==0xf4 && next>=0x90); }
         if (!valid) width = 1;
-        if (column >= 36) { result += "<br>"; column = 0; }
+        if (column >= 36 && c != ' ') { result += "<br>"; column = 0; }
         if (c == '<' || c == '>' || c == '$' || c == '~' || c == '{' || c == '}' || c == 0) {
             constexpr char hex[] = "0123456789ABCDEF"; // 명령 기호의 안전한 코드 표시용 숫자다.
             result += "[U+00"; result += hex[c >> 4]; result += hex[c & 15]; result += ']'; column += 8;
         } else if (c == '\n') { result += "<br>"; column = 0; }
+        else if (c == ' ') {
+            const auto end=value.find_first_of(" \r\n\t",at+1);const auto word=value.substr(at+1,end==value.npos ? value.size()-at-1:end-at-1);
+            const auto length=static_cast<std::size_t>(std::count_if(word.begin(),word.end(),[](unsigned char byte){return (byte&0xc0)!=0x80;})); // 다음 단어의 표시 문자 수를 센다.
+            if(column && column+1+length>36){result+="<br>";column=0;}else if(column){result+=' ';++column;} // 라틴 언어는 단어 중간 대신 앞 공백에서 줄을 바꾼다.
+        }
         else if (c < 0x20 || c == 0x7f) { result += ' '; ++column; }
         else { if (valid) result.append(value.substr(at, width)); else result+='?'; ++column; }
         at += width;

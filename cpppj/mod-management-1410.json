@@ -1,0 +1,169 @@
+{
+  "unit": 1410,
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "version": "11.01",
+  "exeSha256": "07ad9d7e6aa370bd4f6d1ac61aed275b7860f9eb434066167798ec888495f79f",
+  "liveHelperSha256": "4539b7fe3188c4af7ad2a64c29a4a12c9b6dd72964924abe0a22696233fc6c18",
+  "focused": {
+    "manager": 9
+  },
+  "guiRuns": [
+    {
+      "name": "list-en",
+      "mode": "list",
+      "language": 0,
+      "steps": 3,
+      "frames": 4,
+      "dialogs": 0
+    },
+    {
+      "name": "list-7",
+      "mode": "list",
+      "language": 7,
+      "steps": 3,
+      "frames": 4,
+      "dialogs": 0
+    },
+    {
+      "name": "list-5",
+      "mode": "list",
+      "language": 5,
+      "steps": 3,
+      "frames": 4,
+      "dialogs": 0
+    },
+    {
+      "name": "list-3",
+      "mode": "list",
+      "language": 3,
+      "steps": 3,
+      "frames": 4,
+      "dialogs": 0
+    },
+    {
+      "name": "list-2",
+      "mode": "list",
+      "language": 2,
+      "steps": 3,
+      "frames": 4,
+      "dialogs": 0
+    },
+    {
+      "name": "list-4",
+      "mode": "list",
+      "language": 4,
+      "steps": 3,
+      "frames": 4,
+      "dialogs": 0
+    },
+    {
+      "name": "import",
+      "mode": "import",
+      "language": 0,
+      "steps": 19,
+      "frames": 21,
+      "dialogs": 5
+    },
+    {
+      "name": "mission-idle",
+      "mode": "mission",
+      "language": 0,
+      "steps": 8,
+      "frames": 35,
+      "dialogs": 0
+    },
+    {
+      "name": "readonly-import",
+      "mode": "import",
+      "language": 0,
+      "steps": 19,
+      "frames": 46,
+      "dialogs": 5
+    },
+    {
+      "name": "readonly-mission",
+      "mode": "mission",
+      "language": 0,
+      "steps": 8,
+      "frames": 113,
+      "dialogs": 0
+    },
+    {
+      "name": "readonly-fault",
+      "mode": "fault",
+      "language": 0,
+      "steps": 5,
+      "frames": 103,
+      "dialogs": 0
+    },
+    {
+      "name": "readonly-reload",
+      "mode": "reload",
+      "language": 0,
+      "steps": 1,
+      "frames": 16,
+      "dialogs": 0
+    },
+    {
+      "name": "readonly-reset",
+      "mode": "reset",
+      "language": 0,
+      "steps": 6,
+      "frames": 22,
+      "dialogs": 0
+    },
+    {
+      "name": "forced",
+      "mode": "forced",
+      "language": 0,
+      "steps": 2,
+      "frames": 3,
+      "dialogs": 0
+    },
+    {
+      "name": "fixed",
+      "mode": "fixed",
+      "language": 0,
+      "steps": 2,
+      "frames": 3,
+      "dialogs": 0
+    },
+    {
+      "name": "list-3-final",
+      "mode": "list",
+      "language": 3,
+      "steps": 3,
+      "frames": 6,
+      "dialogs": 0
+    },
+    {
+      "name": "list-4-final",
+      "mode": "list",
+      "language": 4,
+      "steps": 3,
+      "frames": 9,
+      "dialogs": 0
+    }
+  ],
+  "successfulGuiRuns": 17,
+  "guiFrames": 401,
+  "nativeFileDialogs": 10,
+  "readOnlyInstall": {
+    "files": 1437,
+    "unchanged": true,
+    "createDenied": true,
+    "modifyDenied": true,
+    "denyMask": "WD,AD,WEA,WA",
+    "launcher": "ProcessStartInfo UseShellExecute=false",
+    "aclRestored": true,
+    "helperSha256": "acf265fe2e175fe9a399a51d92a32902bd22bca9ac5fe34076cd19b328a54935"
+  },
+  "protectedFiles": 3232,
+  "protectedUnchanged": true,
+  "logs": "extracted/cpp-mod-management-1410",
+  "remaining": [
+    "CP-MOD-5b shared LAN extension/admission/runtime/TCP bots/recovery",
+    "CP-MOD-5c distribution assets/licenses/examples/docs/ZIP"
+  ]
+}

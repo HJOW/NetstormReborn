@@ -84,3 +84,8 @@ TEST_CASE(ClientModManager_NativeOptionsLabelsAndForcedOffGate) {
     const auto user=Scratch("gate");client::ClientOptions options;options.userData=user;options.noAudio=true;{client::Client normal(options);CHECK(ModManagementAllowed(normal));}options.forceModsOff=true;{client::Client oracle(options);CHECK(!ModManagementAllowed(oracle));}options.forceModsOff=false;options.edition=o::OriginalEdition::Cd1072;{client::Client cd(options);CHECK(!ModManagementAllowed(cd));}options.edition=o::OriginalEdition::Patch1078;
     client::EnableFixedClientTime({16});{client::Client fixed(options);CHECK(!ModManagementAllowed(fixed));}client::DisableFixedClientTimeForTests();CHECK(!std::filesystem::exists(ModStatePath(user)));
 }
+TEST_CASE(ClientModManager_LatinNoticeWrapsAtWordBoundary) {
+    const auto user=Scratch("word-wrap");ClientModManager manager(user,Sources(),{},{});
+    const auto german=manager.Handle("Patch1101.Mods",3);CHECK(german.find("nächsten<br>Mission.")!=german.npos);CHECK(german.find("Mi<br>ssion")==german.npos);
+    const auto spanish=manager.Handle("Patch1101.Mods",4);CHECK(spanish.find("la<br>siguiente misión.")!=spanish.npos);CHECK(spanish.find("siguen<br>te")==spanish.npos);
+}
