@@ -1,0 +1,233 @@
+{
+  "unit": 1416,
+  "version": "11.01",
+  "host": "HJOW-Athlon",
+  "decompilationHost": "HJOW-Athlon",
+  "exeSha256": "f012e66a8b7ced3f640861457eaa68d8a6fb7284009f72403393873459ccdd01",
+  "focused": {
+    "foundationRoutes": 6,
+    "foundationNativeWriteObservation": 8,
+    "networkOptions": 4,
+    "lobby": 10,
+    "admissionAndBattle": 21,
+    "localTransport": 30,
+    "modSession": 14
+  },
+  "firstBuildAndTestsPassed": true,
+  "reviewCorrection": "최초 빌드 전 시작 observer 중첩의 내부 image 재사용을 attemptDepth로 차단",
+  "capsuleStorageAndRecoveryConnected": false,
+  "actualRuns": {
+    "fresh-off": {
+      "resultPath": "extracted\\cpp-lan-recovery-foundation-1416\\fresh-off\\result.json",
+      "passed": true,
+      "peers": [
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "routes": [
+        {
+          "port": 16799,
+          "subscriber": 6356993
+        },
+        {
+          "port": 16801,
+          "subscriber": 6356994
+        }
+      ],
+      "networkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 1,
+          "localGamePort": 16799,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 0,
+          "tcp9Address": "0.0.0.0"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 1,
+          "localGamePort": 16801,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 16799,
+          "tcp9Address": "127.0.0.1"
+        }
+      ],
+      "active": [
+        0,
+        0
+      ],
+      "sharedObjects": 5781,
+      "localConnectors": 52,
+      "stormPower": [
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500"
+      ],
+      "modProbe": null,
+      "nativeSavedFiles": [
+        {
+          "path": "extracted\\cpp-lan-recovery-foundation-1416\\fresh-off\\host\\user\\Saves\\!state.dat",
+          "bytes": 976,
+          "sha256": "59e85ade528db223e0227f599d833c4b9b7905b1bdbe93ede3823a6e29805c95"
+        },
+        {
+          "path": "extracted\\cpp-lan-recovery-foundation-1416\\fresh-off\\bot\\user\\Saves\\!state.dat",
+          "bytes": 976,
+          "sha256": "c57e38adc6690a4acdec72a5bad710cd4ae53e8570d181aff5361963eb6bcd2b"
+        }
+      ]
+    },
+    "fresh-matching": {
+      "resultPath": "extracted\\cpp-lan-recovery-foundation-1416\\fresh-matching\\result.json",
+      "passed": true,
+      "peers": [
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "routes": [
+        {
+          "port": 16799,
+          "subscriber": 6356993
+        },
+        {
+          "port": 16801,
+          "subscriber": 6356994
+        }
+      ],
+      "networkOptions": [
+        {
+          "role": "host",
+          "simulconnect": 1,
+          "localGamePort": 16799,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 0,
+          "tcp9Address": "0.0.0.0"
+        },
+        {
+          "role": "bot",
+          "simulconnect": 1,
+          "localGamePort": 16801,
+          "source": "setup.cfg",
+          "nativeTargetPort": 16799,
+          "tcp9TargetPort": 16799,
+          "tcp9Address": "127.0.0.1"
+        }
+      ],
+      "active": [
+        1,
+        1
+      ],
+      "sharedObjects": 8274,
+      "localConnectors": 44,
+      "stormPower": [
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500",
+        "6500"
+      ],
+      "modProbe": {
+        "battleId": 1802335989,
+        "configSha256": "9629efcabbbdb4bb67a8e61c323b5bf57b0249efe2f1d4e69a550c6928c9bc97",
+        "seed": 2090538483,
+        "packages": [
+          {
+            "id": "lan.tcp-probe",
+            "version": "1.0.0",
+            "sha256": "b252e585dda8a7ed0864a6a8d8083ce665bfa7c314e751819829259a29472cf1"
+          }
+        ],
+        "runtimeSha256": "c3a4ba3a4b05928011de1cc5ecf2f74b2d90c429f374b2f6868bb9cd309871a9",
+        "peers": [
+          {
+            "role": "host",
+            "localOwner": 1,
+            "sessionId": "session-1",
+            "selected": 15000,
+            "selection": {
+              "health": 100,
+              "owner": 1,
+              "typeId": 158
+            },
+            "samples": [
+              1331399081,
+              1941177727,
+              275251891
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          },
+          {
+            "role": "bot",
+            "localOwner": 2,
+            "sessionId": "session-1",
+            "selected": 15003,
+            "selection": {
+              "health": 100,
+              "owner": 2,
+              "typeId": 158
+            },
+            "samples": [
+              1331399081,
+              1941177727,
+              275251891
+            ],
+            "attempts": 2,
+            "queued": {
+              "eventSequence": 4,
+              "commandId": 1,
+              "status": "queued",
+              "code": null
+            }
+          }
+        ]
+      },
+      "nativeSavedFiles": [
+        {
+          "path": "extracted\\cpp-lan-recovery-foundation-1416\\fresh-matching\\host\\user\\Saves\\!state.dat",
+          "bytes": 976,
+          "sha256": "894009ed75bc677343e22bd651304580b51082d4f28b27c05f2af8300ed1da3f"
+        },
+        {
+          "path": "extracted\\cpp-lan-recovery-foundation-1416\\fresh-matching\\bot\\user\\Saves\\!state.dat",
+          "bytes": 976,
+          "sha256": "21c1c0fcb50718b7773322bbcbd1544ef60aaaedc70df433843fd24018072234"
+        }
+      ]
+    }
+  },
+  "protection": {
+    "protectedFiles": 3232,
+    "protectedChanged": [],
+    "gameFiles": 1393,
+    "gameChanged": []
+  }
+}

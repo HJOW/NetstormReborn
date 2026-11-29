@@ -420,3 +420,6 @@ target_sources(netstorm PRIVATE ClientChallengeGlobals.h ClientChallengeGlobals.
 
 # 개발자 전용 참가 입력은 같은 현재 전역/1bh 직접 본문을 공유한다.
 target_sources(netstorm PRIVATE NativeJoinTestBattle.h NativeJoinTestBattle.cpp)
+
+# MOD 유무와 독립인 참가자별 광고 포트는 원문 복구 후보 선택 뒤에만 적용한다.
+target_sources(netstorm PRIVATE LanBattleRoutes.h LanBattleRoutes.cpp)

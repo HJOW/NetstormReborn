@@ -68,3 +68,5 @@ python -X utf8 tools/cpp_lan_opponent.py --exe cpppj/build/bin/Release/Netstorm.
 `mod_diag.clockHeldObservations`는 실제 Native 시각 역행 동안 MOD 공개 최대 관측 시각을 유지한 호출 수이며 역행 사건 수는 아니다. `nativeGameSeconds`와 공개 snapshot 시각을 읽어도 시계 관측/VM을 다시 실행하지 않는다. MOD가 생성되지 않은 모드 없음 보고에는 이 두 진단 필드가 없을 수 있다. 실제 첫 명시0 실패와 교정 후 기본1/명시0/off 및 단일 플레이 결과는 [1415 근거](../exe/cpp-mod-network-1415-20261130.md)에 구분했다.
 
 서로 다른 로컬 포트의 기존 ID 복구는5b2c에서 광고 route 저장/선택을 연결할 때까지 완료로 세지 않는다. 원래 로그인은 수신 소켓의 ephemeral 주소로 명단을 갱신하고 복구는 자기 gamePort를 원격 목적지로 쓰므로 fresh 실행 성공만으로 복구를 보장하지 않는다.
+
+복구 기반1416의 `lan_routes` 행은 현재 World가 보유한 subscriber/port 배열이며 자료가 없으면 null이다. 고정 값만 복사하므로 복구 후보·시계·소켓·VM을 다시 관측하지 않는다. 별도 파일 보존/새 프로세스 복원 성공 표식은 아니다. 창 없는 `cpppj/build/bin/Release/netstorm_lan_recovery_foundation_tests.exe`는 광고 경로/실제3자 로비·원문 후보 통지와 실제 CRT 저장 성공/부분 실패를 검사한다. `--list`/`--filter`를 지원하며 실제 게임을 시작하지 않는다. [기반 근거](../exe/cpp-lan-recovery-foundation-1416-20261130.md).

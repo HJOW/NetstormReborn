@@ -52,6 +52,7 @@ class EditorFortFileDevices; // 최초 캠페인 편집 요청에서도 같은 �
 class EditorCatalogWorkspace; //목록/직접 Edit/이름 변경이 공유하는 장기 단일 namespace와 이관 장부다.
 class EditorScenarioFiles;class EditorScenarioController; // 실제 Editor 문서/사용자 파일과 별도 시나리오 UI owner다.
 struct LanLobbyBattle; // 대기실의 실제 명단/ACK 뒤 외부 State7으로 인계하는 요청이다.
+class LanBattleRoutes; // MOD 활성 여부와 무관한 현재 전투의 불변 광고 포트 목록이다.
 // 메뉴·브리핑·미션 페이지와 해당 UI 동작을 관리하는 처리기이다.
 class UberGump {
     friend class ClientRendererFrame; //같은 실제 Gump의 override/지도 clip만 현재 Frame에 빌린다.
@@ -279,7 +280,7 @@ private:
     void CloseLanLobby(); // 자기 대기실/창만 닫고 이미 인계한 State7 요청은 보존한다.
     void RequestLanBattle(LanLobbyBattle battle); // 실제 명단을 Native next7과 같은 요청 owner에 인계한다.
     void RequestBattleReconnect(bool reloadFile); //004b8cb0의 실제 reader/서버 선택과 동기15·다음7/3을 일반 입력에서 수행한다.
-    void QueueReconnectBattleWorld(); // 원문 next7/문자열40BYTE/복구 표식을 보존해 다음 Tick의 같은 일반 World 설치에 인계한다.
+    void QueueReconnectBattleWorld(std::uint32_t remoteSubscriber); // 원문 후보/복구 표식을 보존하고 알려진 광고 포트만 next31에 반영해 다음 Tick에 인계한다.
     void LoadLanBattleWorld(); // Client 수명의 State7 공통 부모가 이전/새 World를 끝까지 소유한다.
     void LoadLanBattleWorldBody(); // 실제 cleanup/전투 prefix와 일반 Session 후반을 연결한다.
     void LoadGeneralBattleWorldBody(const std::shared_ptr<GeneralBattleStartRequest>& request,NativeBattleSource source,std::optional<bool> lanHost); //기존 LAN과 메타가 같은 일반 World 본체를 사용하되 메타는 캡처 Zone 유무로 역할을 고른다.
@@ -348,6 +349,7 @@ private:
     std::unique_ptr<modding::ClientMods> mods_; // 현재 미션 VM과 다음 미션 설정을 소유하며 World보다 먼저 반납한다.
     std::shared_ptr<modding::ClientModManager> modManager_; // 원문 저장과 다음 미션 설정을 연결하며 실행기보다 먼저 닫는다.
     std::shared_ptr<modding::ModLanBattle> modLanBattle_; // 현재 World의 고정 원문/합의 seed/오류 중지를 실제 Native 요청과 공유한다.
+    std::shared_ptr<const LanBattleRoutes> lanBattleRoutes_; // 소켓의 ephemeral 주소와 별개인 subscriber별 광고 포트이며 모드 없는 전투에도 보존한다.
     bool startupModsChecked_ = false; // 강제 비활성 실행은 목록/배포 자료도 조회하지 않는다.
     // userInput_: 플레이 입력을 선택·카메라·명령 동작으로 전달하는 처리기 (std::unique_ptr<UserInput>).
     std::unique_ptr<UserInput> userInput_;

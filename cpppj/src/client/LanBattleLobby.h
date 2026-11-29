@@ -11,6 +11,7 @@
 
 namespace netstorm::client { // 대기실 제어 연결은 Native 게임 Player/Ready/서버 권한을 쓰지 않는다.
 namespace modding { struct ModLanSnapshot; } // 불변 원문 사본의 장기 owner만 인계한다.
+class LanBattleRoutes; // MOD 없이도 현재 명단의 광고 포트를 다음 World에 보존한다.
 //004b4be0이 소비할71BYTE client 기록의 실제 사용자 선택값이다.
 struct LanLobbyParticipant {
     std::uint8_t slot{}; // 원문 Zone의0..7 번호이며 실제 Player는 State7에서 slot+1로 설치한다.
@@ -25,6 +26,7 @@ struct LanLobbyBattle {
     std::uint32_t gamePort{}; // host의 실제1..65535 접속 대상이며 client의 로컬 listen 포트와 구별한다.
     std::shared_ptr<const modding::ModLanSnapshot> mods; // 로컬 입장 때 고정한 원문이며 상대가 소스를 전송하지 않는다.
     std::uint32_t battleId{}; // 입장과 원문 Zone 명단이 함께 확인한 전투 식별자다.
+    std::shared_ptr<const LanBattleRoutes> routes; // 실제 시작 명단 전체의 subscriber별 광고 listen 포트다.
 };
 // 별도 로컬 대기실 포트/등록표를 소유하고 기존 LocalTcpTransport의 실제 TCP 프레임·수명을 재사용한다.
 class LanBattleLobby final {

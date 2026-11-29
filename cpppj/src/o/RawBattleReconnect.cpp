@@ -26,10 +26,11 @@ bool ReconnectBattle(bool reloadFile,BattleReconnectGlobals g,const BattleReconn
     std::uint32_t attempt=reloadFile ? 0U:1U,index=serverOwner+attempt-1U; // 자동7후보/복구8후보의 서로 다른 최초 위치다.
     for (;attempt<8;++attempt,++index) { // 원문 owner1..8을 한 바퀴 이내로 순환하며 실패 때만 다음 후보를 읽는다.
         const auto owner=index%8+1;const auto row=Row(g,owner);const auto flags=Read(row,0x50);if (!(flags&1U) || (flags&0x200U) || (reloadFile && owner==g.restoreOwner)) continue;
-        if (Read(row,0x2c)==g.mySubscriber) { if (Need(h.checking)() && reloadFile) Need(h.assertion)("!reloadFile",0xf24);takeover();return false; }
+        const auto candidateSubscriber=Read(row,0x2c); // 자기 인수 비교에서 읽은 실제 후보 ID를 후행 통지에도 그대로 사용한다.
+        if (candidateSubscriber==g.mySubscriber) { if (Need(h.checking)() && reloadFile) Need(h.assertion)("!reloadFile",0xf24);takeover();return false; }
         g.mySubscriber=g.restoreSubscriber;Copy(g.handle,g.previousHandle);Need(h.setHandle)(Text(g.handle));
         auto bytes=std::span(reinterpret_cast<std::uint8_t*>(g.state.next.data()),sizeof(g.state.next));const auto address=row.subspan(0x30,30);Copy(bytes.subspan(0x54,40),address);g.state.next[31]=Need(h.gamePort)();g.state.next[0]=7;g.state.next[33]=1;g.state.next[34]=Truncate(Need(h.localSp)());
-        Need(h.log)("Server down, reconnecting to new server "+std::string(Text(address))+"\n");return true;
+        Need(h.log)("Server down, reconnecting to new server "+std::string(Text(address))+"\n");if(h.remoteSelected)h.remoteSelected(owner,candidateSubscriber);return true;
     }
     if (!reloadFile) { if (Need(h.serialAlive)(g.noRestartSerial)) return false;g.noRestartSerial=Need(h.tellNotRestart)(); }Need(h.deleteSaved)();return false; // 자동은 안내 신규 생성 때만, 수동은 후보 소진 때마다 삭제한다.
 }

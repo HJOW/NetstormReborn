@@ -6,6 +6,7 @@
 #include "o/RawSquidRegion.h" // 같은 TYPE 진단과 raw 지역 WORD의 getter/setter를 공유한다.
 // 기존 원본 몸체의 단일 저장소 조립을 실제 클라이언트 세션이 소유한다.
 #include "client/RawCampaignSession.h"
+#include "client/SavedStateFileWrite.h" // 원문 저장 시도의 시작/정상/예외 관찰을 같은 실제 파일 장치에 통지한다.
 #include "client/ClientDiagnostics.h" // Regular 예외의 현재 객체/사건 문맥을 사용자 오류 파일에도 남긴다.
 #include "client/SkirmishSetup.h" // 12차: 스커미시 월드 계획(시작 섬 fort/중앙섬 기록)이다.
 #include "client/NativeLoginPacketReceivers.h" //실제 Login/Editor의 같은 고정 F를 빌린다.
@@ -4111,7 +4112,7 @@ void RawCampaignSession::Impl::WriteReconnect(SavedStateWriteHooks hooks) {
         if (!sp.FirstPoolCurrent()) gameplayGlobals->PatchDiagnostic()=fallback;if (sp.Permutation()[0]==-1) gameplayGlobals->PatchDiagnostic()=fallback;
     };
     hooks.localSp=[this] { return playerState.playerKnown ? std::bit_cast<float>(sp.Get(playerState.battleOwner)):0.0F; }; //저장 DWORD는 현재 SP float의 정수부이며 게임시각으로 대신하지 않는다.
-    WriteSavedState(SavedStateWriteGlobals{[this] { return globals.missionPost; },[this] { return playerState.playerKnown; },[this] { return gunState.checking; },[this] { return playerState.battleOwner; },[this] { return globals.mySubscriber; },[this] { return std::span<const std::uint8_t>(handle); },[this] { return std::span<const std::uint8_t>(players); },localStateGlobals->RestoreOwner(),localStateGlobals->RestoreSubscriber(),localStateGlobals->PreviousHandle(),{[this] { return gameplayGlobals->GameAux()->SpellCount(); },[this] { return localStateGlobals->SourceType(); },[this] { return localStateGlobals->GameTicks(); }},loginEnd},hooks);
+    ObserveSavedStateWrite(hooks,[&] { WriteSavedState(SavedStateWriteGlobals{[this] { return globals.missionPost; },[this] { return playerState.playerKnown; },[this] { return gunState.checking; },[this] { return playerState.battleOwner; },[this] { return globals.mySubscriber; },[this] { return std::span<const std::uint8_t>(handle); },[this] { return std::span<const std::uint8_t>(players); },localStateGlobals->RestoreOwner(),localStateGlobals->RestoreSubscriber(),localStateGlobals->PreviousHandle(),{[this] { return gameplayGlobals->GameAux()->SpellCount(); },[this] { return localStateGlobals->SourceType(); },[this] { return localStateGlobals->GameTicks(); }},loginEnd},hooks); }); // Native의 조기 반환/부분 예외도 같은 시작/완료 경계를 통과하고 관찰 실패는 저장 결과를 바꾸지 않는다.
 }
 // 로컬 주소/등록/Player를 같은 현재 전송에서 조회하며 이미 반납한 Session 포인터를 외부에 남기지 않는다.
 ChatRelayHooks RawCampaignSession::Impl::ChatDevices() {

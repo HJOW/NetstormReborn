@@ -25,6 +25,8 @@ struct SavedStateWriteHooks { // 파일 장치와 실제 SP 진단/시간/현재
     std::function<double()> wallSeconds; //46 0d70의 현재 벽시각이며 프레임 게임시각이 아니다.
     std::function<float()> localSp; // 현재 PlayerKnown/owner를 다시 읽는40ee90이며 미known은0.0이다.
     std::function<void(std::string_view,std::uint32_t)> assertion; //State.cpp의f79/fa3 진단 뒤 계속 실행한다.
+    std::function<void()> observationBegin; // Session wrapper가 자연 조기 반환을 포함한 저장 시도 전에 선택적으로 통지한다. 원문 본문은 호출하지 않는다.
+    std::function<void(bool)> observationEnd; // Session wrapper가 원문 정상 반환 여부를 통지한다. 관찰 예외로 원문 반환/예외를 바꾸지 않는다.
 };
 //004b54e0: post 또는 미known이면 장치 없이 반환하며 부분 쓰기를 전체 트랜잭션으로 되돌리지 않는다.
 void WriteSavedState(const SavedStateWriteGlobals& globals,const SavedStateWriteHooks& hooks);

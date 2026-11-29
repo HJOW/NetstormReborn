@@ -4069,3 +4069,9 @@ target_sources(netstorm_tests PRIVATE ClientErrorContextTests.cpp)
 add_executable(netstorm_error_context_tests FocusedTestMain.cpp ClientErrorContextTests.cpp ErrorLogTests.cpp)
 target_link_libraries(netstorm_error_context_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_error_context_tests)
+
+# 복구 경로와 Native 저장의 실제 I/O 성공 관측을 창 없이 검사한다.
+target_sources(netstorm_tests PRIVATE LanBattleRoutesTests.cpp SavedStateWriteObservationTests.cpp)
+add_executable(netstorm_lan_recovery_foundation_tests FocusedTestMain.cpp LanBattleRoutesTests.cpp SavedStateWriteObservationTests.cpp)
+target_link_libraries(netstorm_lan_recovery_foundation_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_lan_recovery_foundation_tests)

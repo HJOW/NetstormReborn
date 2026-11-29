@@ -19,6 +19,7 @@ struct BattleReconnectHooks {
     std::function<std::uint32_t()> gamePort;std::function<float()> localSp; // 원격 후보가 선택된 시점의 현재 포트/SP다.
     std::function<void(std::string_view,std::uint32_t)> assertion; // 진단이 정상 복귀하면 서버 인수로 계속한다.
     std::function<bool(std::uint32_t)> serialAlive;std::function<std::uint32_t()> tellNotRestart; // 이미 살아 있는 안내에서는 파일을 다시 지우지 않는다.
+    std::function<void(std::uint32_t,std::uint32_t)> remoteSelected; // 원문 원격 next7/로그 정상 완료 뒤 선택한 owner/subscriber만 통지하며 후보를 다시 선택하지 않는다.
 };
 bool ReconnectBattle(bool reloadFile,BattleReconnectGlobals globals,const BattleReconnectHooks& hooks); // 자동/복구 후보를 고르고 실제 원격 next7을 작성했을 때만 참이다. 입력 관문 복귀를 새 시작으로 오해하지 않는다.
 }

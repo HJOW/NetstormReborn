@@ -1,7 +1,7 @@
 {
   "extension": "netstorm-mod-lan",
   "version": 1,
-  "status": "game-tcp-and-runtime-wired-original-network-options-recovery-final-gates-pending",
+  "status": "network-options-routes-save-observation-wired-recovery-final-gates-pending",
   "apiVersion": "0.1.0",
   "mathProfile": "stdlib-fdlibm-js-v0",
   "execution": "peer-local-input-v1",
@@ -92,9 +92,17 @@
     "seed": 0,
     "welcomeBattleMustMatchZoneOffset": 10,
     "snapshotOwner": "TakeBattle -> GeneralBattleStartRequest",
-    "hostIndividualRefusal": "warning; keep existing roster startable"
+    "hostIndividualRefusal": "warning; keep existing roster startable",
+    "advertisedPort": "sender local listen port; pin per participant; client Native target uses host port without changing local config"
   },
   "gameSeedCapture": "copy host Game().State() after PrepareLocalConnectionForState returns and before outer State8 connect; never write Native RNG/FortCoreSeed",
   "nativeLoginReadiness": "AdmissionStatus gates State9 normal and pending IDs; Status/Registry reuse keep OS readiness",
-  "runtimePackages": "one-session frozen override; next configuration is unchanged; local fault IDs never alter admission declaration"
+  "runtimePackages": "one-session frozen override; next configuration is unchanged; local fault IDs never alter admission declaration",
+  "gameClockPublication": "maximum nonnegative Native observation in the current local World/session; hold during rollback; never write Native time/delta/RNG; diagnostic reads do not observe",
+  "recovery": {
+    "status": "foundation-only; capsule storage/loading and actual recovery pending",
+    "nativeBytes": 976,
+    "routes": "immutable subscriber -> advertised listen port; independent of MOD; apply only after original remote selection; absent route preserves native DWORD",
+    "writerSuccess": "normal body return + actual open + complete fwrite + no ferror + fclose zero + exactly 976 captured bytes + healthy observers"
+  }
 }

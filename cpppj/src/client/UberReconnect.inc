@@ -1,6 +1,8 @@
 // 실제 일반 입력/Poll 경계에서만 저장 reader와 서버 선택을 실행한다.
 void UberGump::RequestBattleReconnect(bool reloadFile) {
     if (world_ && world_->Session().ConnectionCallbackActive()) throw std::logic_error("재접속 부모는 연결 callback 밖에서 실행해야 함");auto& local=*client_.LocalStateGlobals();auto& subscribers=*client_.SubscriberGlobals();o::BattleReconnectHooks hooks;
+    std::uint32_t remoteSubscriber{}; // 원문이 정상으로 선택한 후보 ID만 저장하며 주소/Player를 재검색하지 않는다.
+    hooks.remoteSelected=[&remoteSubscriber](auto,auto subscriber) { remoteSubscriber=subscriber; }; // 선택 통지에서는 원문 상태/연결을 변경하지 않는다.
     hooks.battleFinished=[this] { return world_ && world_->Session().BattleFinished(); };hooks.closeAll=[this] { client_.ConnectionGlobals()->CloseAll(); };hooks.readSaved=[this] { static_cast<void>(ReadClientSavedState(client_)); };
     hooks.takeServer=[this] { if (!world_) throw std::logic_error("현재15 서버 인수의 실제 World 없음");world_->Session().TakeServerForState(); };
     hooks.deleteSaved=[this] { static_cast<void>(DeleteSavedStateFile(client_.GameDirectory(),client_.StaticStrings()->FileNames(),client_.UserSavedStateFile())); };
@@ -14,13 +16,14 @@ void UberGump::RequestBattleReconnect(bool reloadFile) {
         if (!result.found) client_.WriteDiagnosticLog(0x1d,"TELL cannot find \"NotRestart\".\n");rebuild_=true;return result.serial;
     };
     const auto remote=o::ReconnectBattle(reloadFile,{local.State(),local.AbortPending(),local.ScriptBreak(),local.SourceType(),subscribers.MySubscriber(),local.RestoreOwner(),local.RestoreSubscriber(),local.PreviousHandle(),subscribers.Handle(),local.NoRestartSerial(),[this] { return std::span<const std::uint8_t>(client_.PlayerRecords()->Records()); }},hooks);
-    if (remote) QueueReconnectBattleWorld(); // 원문이 이 호출에서 실제 작성한 요청만 다음 호스트 Tick에 인계한다.
+    if (remote) QueueReconnectBattleWorld(remoteSubscriber); // 원문이 이 호출에서 실제 작성한 요청만 다음 호스트 Tick에 인계한다.
 }
 // 기존 대기실 시작을 반납한 뒤에도 원문이 작성한 전체 다음 상태/Zone 값은 보존한다.
-void UberGump::QueueReconnectBattleWorld() {
-    if (!lan_) lan_=std::make_unique<LanRuntime>();auto& local=*client_.LocalStateGlobals();const auto next=local.State().next;const auto zonePending=local.ZonePending();CloseLanLobby();local.State().next=next;local.ZonePending()=zonePending;if (state_.Pending()) throw std::logic_error("다른 호스트 전환 대기 중 복구State7 인계");
-    auto request=std::make_shared<GeneralBattleStartRequest>();request->reconnect=true;const auto& handle=client_.SubscriberGlobals()->Handle();const auto end=std::find(handle.begin(),handle.end(),0);if (end==handle.end()) throw std::logic_error("복구 현재 이름의 실제 NUL 누락");request->handle.assign(reinterpret_cast<const char*>(handle.data()),static_cast<std::size_t>(end-handle.begin()));
-    LanLobbyBattle battle;battle.gamePort=next[31];lan_->battle=std::move(battle);lan_->start=std::move(request);state_.Post({"LoadLanBattleWorld",{}}); // 새 명단/이미지/주소/Zone 표식을 합성하지 않고 실제 saved 문자열을 State8이 읽는다.
+void UberGump::QueueReconnectBattleWorld(std::uint32_t remoteSubscriber) {
+    const auto routes=lanBattleRoutes_; // 다음 State7 정리가 현재 World의 소유권을 반납하기 전에 불변 사본을 캡처한다.
+    if (!lan_) lan_=std::make_unique<LanRuntime>();auto& local=*client_.LocalStateGlobals();auto next=local.State().next;const auto zonePending=local.ZonePending();CloseLanLobby();if(routes)next[31]=routes->Resolve(remoteSubscriber,next[31]);local.State().next=next;local.ZonePending()=zonePending;if (state_.Pending()) throw std::logic_error("다른 호스트 전환 대기 중 복구State7 인계"); // 경로가 없으면 원문의 포트와 후보/주소를 그대로 유지한다.
+    auto request=std::make_shared<GeneralBattleStartRequest>();request->routes=routes;request->reconnect=true;const auto& handle=client_.SubscriberGlobals()->Handle();const auto end=std::find(handle.begin(),handle.end(),0);if (end==handle.end()) throw std::logic_error("복구 현재 이름의 실제 NUL 누락");request->handle.assign(reinterpret_cast<const char*>(handle.data()),static_cast<std::size_t>(end-handle.begin()));
+    LanLobbyBattle battle;battle.routes=routes;battle.gamePort=next[31];lan_->battle=std::move(battle);lan_->start=std::move(request);state_.Post({"LoadLanBattleWorld",{}}); // 새 명단/이미지/주소/Zone 표식을 합성하지 않고 실제 saved 문자열을 State8이 읽는다.
 }
 // 영상 갱신 잠금 없는 Client 프레임에서 같은 수신표/현재 role을 읽으며 World 교체는 다음 Tick에 맡긴다.
 void UberGump::PollConnectionHealth() {

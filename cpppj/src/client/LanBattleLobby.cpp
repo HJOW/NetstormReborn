@@ -1,5 +1,6 @@
 // 원문 Zone1a/71BYTE 명단을 재사용하되 공식 매칭/인터넷 접속은 로컬 대기실 합의로 교체한다.
 #include "client/LanBattleLobby.h"
+#include "client/LanBattleRoutes.h"
 #include "client/LocalTcpTransport.h"
 #include "client/ModLanAdmission.h"
 #include "client/ModLanSnapshot.h"
@@ -42,6 +43,15 @@ std::vector<std::uint8_t> Envelope(LobbyCommand command,std::uint32_t port,std::
 }
 // 실제 peer IPv4와 참가자가 선택한 게임 포트를 원문 주소 문자열로 작성한다.
 std::string Peer(std::span<const std::uint8_t> address,std::uint32_t port) { return std::to_string(address[4])+'.'+std::to_string(address[5])+'.'+std::to_string(address[6])+'.'+std::to_string(address[7])+':'+std::to_string(port); }
+// 합의 명단의 주소 문자열에서는 광고 listen 포트만 읽고 Native socket의 ephemeral 포트를 조회하지 않는다.
+std::uint32_t AdvertisedPort(std::string_view address) {
+    const auto colon=address.rfind(':');if(colon==address.npos||colon+1==address.size())throw std::invalid_argument("Missing LAN advertised port");
+    std::uint32_t port{}; // 각 숫자 뒤 상한을 확인하여 긴 문자열도 정수 감김 없이 거부한다.
+    for(const auto digit:address.substr(colon+1)) { // 원문 IPv4:port 문자열의 마지막 십진수만 소비한다.
+        if(digit<'0'||digit>'9')throw std::invalid_argument("Invalid LAN advertised port");port=port*10U+static_cast<unsigned>(digit-'0');if(port>65535)throw std::invalid_argument("LAN advertised port is out of range");
+    }
+    if(!port)throw std::invalid_argument("LAN advertised port is zero");return port;
+}
 }
 // 현재 대기실의 단일 명단/실제 연결과 비동기 제어 상태다.
 struct LanBattleLobby::Impl {
@@ -65,6 +75,7 @@ struct LanBattleLobby::Impl {
     std::set<std::uint32_t> rejecting; // 거부 사유의 실제 partial 송신을 끝낸 뒤 닫을 pending token만 보관한다.
     std::map<std::uint32_t,double> pendingSince; // 미인증 pending의 실제 최초 관측 벽시각이다.
     std::vector<std::uint8_t> frozenZone; // Start가 고정한 원문 Zone 이미지이며 후속 가입/이탈로 바꾸지 않는다.
+    std::shared_ptr<const LanBattleRoutes> frozenRoutes; // 같은 시작 명단의 광고 포트를 MOD 없이도 독립 보유한다.
     double deadline{}; // 접속/시작 합의의 실제 마감이며 정상 대기는 제한하지 않는다.
     // 장치 연결은 생성만 수행하고 Host/Join이 열기 전까지 소켓을 만들지 않는다.
     Impl(std::span<const std::uint8_t> input,std::shared_ptr<void> owner,std::function<double()> wall,std::shared_ptr<const modding::ModLanSnapshot> frozen):players(input),lifetime(std::move(owner)),now(std::move(wall)),mods(std::move(frozen)) { if (players.size()!=9*180 || !lifetime || !now) throw std::invalid_argument("LAN 대기실의 실제 Player/장기 owner/벽시계 누락"); }
@@ -111,6 +122,19 @@ struct LanBattleLobby::Impl {
     }
     // 가입/이탈 뒤 현재 명단을 실제 연결된 모든 참가자에게 보낸다.
     void Publish() { const auto zone=Zone();for (const auto& [slot,token]:tokens) { static_cast<void>(slot);Send(token,LobbyCommand::Roster,zone); } } // 현재 원격 슬롯만 순회하며 연결/Ready를 합성하지 않는다.
+    // 자기/host의 빈 Native 주소는 실제 로컬 값과 제어 envelope의 포트로 보충한다.
+    std::shared_ptr<const LanBattleRoutes> FreezeRoutes() const {
+        std::vector<std::pair<std::uint32_t,std::uint32_t>> routes;routes.reserve(participants.size()); // 명단/소켓 수명과 독립인 넓은 검증 입력이다.
+        for(const auto& participant:participants) { // 다른 참가자의 Native 주소가 덮이기 전에 광고 값만 복사한다.
+            std::uint32_t port=gamePort; // 자기 subscriber는 이 대기실에서 실제 광고한 로컬 listen 포트다.
+            if(participant.subscriber!=subscriber) {
+                if(participant.slot==0) { if(!hostGamePort)throw std::invalid_argument("Missing LAN host advertised port");port=*hostGamePort; }
+                else port=AdvertisedPort(participant.address);
+            }
+            routes.emplace_back(participant.subscriber,port);
+        }
+        return std::make_shared<const LanBattleRoutes>(routes);
+    }
     // 실제 제어 프레임은 역할과 단계별로만 소비한다. 명단 합의 실패를 게임 Login 성공으로 바꾸지 않는다.
     void Receive(o::PacketConnection& connection,std::span<const std::uint8_t> bytes) {
         const auto token=registry->TokenFor(connection);const auto id=std::bit_cast<std::int32_t>(connection.sender);
@@ -131,7 +155,7 @@ struct LanBattleLobby::Impl {
             if(hostGamePort&&*hostGamePort!=advertisedPort)throw std::invalid_argument("LAN host game port changed after roster");hostGamePort=advertisedPort; // host 대상 포트는 최초 제어 뒤 유지하며 로컬 설정을 덮지 않는다.
             if (command==LobbyCommand::Reject) { error=Text(payload,0,payload.size());return; }
             if (command==LobbyCommand::Roster && !starting) { ReadZone(payload);deadline=0;return; }
-            if (command==LobbyCommand::Start && !starting) { ReadZone(payload);starting=true;frozenZone.assign(payload.begin(),payload.end());std::array<std::uint8_t,4> ack{};Put(ack,0,zoneId);Send(token,LobbyCommand::Acknowledge,ack);ackSent=true;deadline=now()+20.0;return; }
+            if (command==LobbyCommand::Start && !starting) { ReadZone(payload);frozenRoutes=FreezeRoutes();starting=true;frozenZone.assign(payload.begin(),payload.end());std::array<std::uint8_t,4> ack{};Put(ack,0,zoneId);Send(token,LobbyCommand::Acknowledge,ack);ackSent=true;deadline=now()+20.0;return; }
         }
         tcp->Close(id); // 다른 역할/시점의 제어 프레임은 게임 분배기로 넘기지 않는다.
     }
@@ -155,7 +179,7 @@ void LanBattleLobby::Join(std::uint32_t subscriber,std::string_view name,std::st
 }
 // 원문 Zone 이미지 자체를 고정하고 실제 모든 client의 ACK를 요구한다.
 void LanBattleLobby::Start() {
-    auto& s=*impl_;if (!s.open || !s.host || s.starting || !s.error.empty()) throw std::logic_error("LAN 시작의 정상 host 대기실 필요");s.frozenZone=s.Zone();s.starting=true;s.deadline=s.now()+20.0;
+    auto& s=*impl_;if (!s.open || !s.host || s.starting || !s.error.empty()) throw std::logic_error("LAN 시작의 정상 host 대기실 필요");s.frozenZone=s.Zone();s.frozenRoutes=s.FreezeRoutes();s.starting=true;s.deadline=s.now()+20.0;
     for (const auto& [slot,token]:s.tokens) { static_cast<void>(slot);s.Send(token,LobbyCommand::Start,s.frozenZone); } // 현재 실제 가입한 원격 연결에만 고정 명단을 전달한다.
 }
 // TCP callback 바깥에서만 완료/실패를 관측하므로 같은 수신 중 게임 World를 반납하지 않는다.
@@ -183,6 +207,6 @@ std::span<const LanLobbyParticipant> LanBattleLobby::Participants() const { retu
 std::string_view LanBattleLobby::Error() const { return impl_->error.empty()?impl_->warning:impl_->error; } // 실패를 성공으로 숨기지 않는다.
 // 실제 ACK와 송신 drain이 완료된 같은 요청을 한 번만 공개한다.
 std::optional<LanLobbyBattle> LanBattleLobby::TakeBattle() {
-    auto& s=*impl_;if (!s.ready || s.taken || !s.error.empty()) return std::nullopt;if(!s.host&&!s.hostGamePort)throw std::logic_error("LAN start has no host game port");LanLobbyBattle result;result.host=s.host;result.gamePort=s.host?s.gamePort:*s.hostGamePort;result.mods=s.mods;result.battleId=s.zoneId;if (s.host) result.zone=s.frozenZone;else result.serverAddress=s.serverAddress;s.taken=true;return result;
+    auto& s=*impl_;if (!s.ready || s.taken || !s.error.empty()) return std::nullopt;if((!s.host&&!s.hostGamePort)||!s.frozenRoutes)throw std::logic_error("LAN start has no host game port/routes");LanLobbyBattle result;result.host=s.host;result.gamePort=s.host?s.gamePort:*s.hostGamePort;result.mods=s.mods;result.battleId=s.zoneId;result.routes=s.frozenRoutes;if (s.host) result.zone=s.frozenZone;else result.serverAddress=s.serverAddress;s.taken=true;return result;
 }
 }
