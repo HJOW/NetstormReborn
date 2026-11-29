@@ -8,7 +8,7 @@ namespace Netstorm.Client.Tests;
 public sealed partial class HostSharedSurfaceStorageTests
 {
     /// <summary>같은 Pool/지도/섬과120BYTE 입력을 쓰는 원문 Fort 부모다. 선택된 순서/실패만 관측한다.</summary>
-    private static RawFortWorldLoad EditorLoadParent(HostSession session, List<string> order, string? fail = null)
+    internal static RawFortWorldLoad EditorLoadParent(HostSession session, List<string> order, string? fail = null)
     {
         var islands = session.BuildIslands(new()
         {
