@@ -472,7 +472,6 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Mission/RawCampaignSessi
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Core/Original/RawDaisTransmission.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Core/Original/RawDeveloperCommandInput.cs	29f2ebcd6988df6ccf4f07fe008f6d634ca5dd72	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Core/Original/RawPlainBuildingCapture.cs	59ed435c26d274be5bc028572c4fc15b592cfd29	port
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.cs	543dd3759d26080786af3855b9796fe8a99582a5	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/HostMissionAudio.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/HostMissionBurning.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/HostMissionShrapnel.cs	5bfd5c8df4aa5a8645ddfdf286fe168e16cd155f	port
@@ -2129,3 +2128,6 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.cs	b95113aa
 cpppj/src/client/ClientConstructionGlobals.h	Netstorm.Client/ClientSurfaceGlobals.cs	84d2cdab1c37ad64ef53ca54a067f2bae550ad86	session
 cpppj/src/client/ClientConstructionRegions.cpp	Netstorm.Client/Host/HostSession.cs	84d2cdab1c37ad64ef53ca54a067f2bae550ad86	session
 cpppj/src/o/FortSerializationGlobals.h	Netstorm.Core/Original/RawFortObjectLoad.cs	218ae5454be5d042b4b9a0d71cbc00fe10b17597	session
+cpppj/src/client/RawCampaignWorldRuntime.cpp	Netstorm.Client/Host/HostSession.EditorObjects.cs	2b2d16c70be94a61eb50ffc682c728605f73c109	session
+cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Client/Host/HostSession.PriestWorld.cs	2b2d16c70be94a61eb50ffc682c728605f73c109	session
+cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Client/Host/HostSession.SquidPackets.cs	2b2d16c70be94a61eb50ffc682c728605f73c109	session

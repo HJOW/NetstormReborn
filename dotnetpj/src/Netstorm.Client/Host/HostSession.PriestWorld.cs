@@ -119,6 +119,13 @@ public sealed partial class HostSession
             Types = types, Checking = new RawCheckingFlag(() => AiChecking.Read()),
             Metamap = () => OwnerMode.Challenge, Trace = Trace, Assertion = Assertion,
         });
+        // 실제 Native는 같은 장기 writer/현재 Runtime 대여를 사용한다. 독립 미션의 진단용 방송으로 바꾸지 않는다.
+        if (_surfaceStorage is { } storage && storage.UsesNativeTransmissionDevices())
+        {
+            _worldTransmission = storage.TransmissionExecutor();
+            _livePop.BindTransmission(storage.TransmitPop);
+            return;
+        }
         _worldTransmission = new RawSquidTransmission(Pool, GameAux.SquidTransmission, new()
         {
             Type = number => new SquidPopTypeReference(() => types[number]),

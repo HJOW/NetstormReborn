@@ -11,7 +11,8 @@ namespace Netstorm.Client.Tests;
 public sealed partial class HostPriestWorldLiveTests
 {
     /// <summary>제품 흐름과 같은 순서로 사제·패킷 장치를 연결한 세션을 만든다.</summary>
-    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types, ClientSurfaceGlobals Surface) WorldDeletionRootScene(bool sharedNative = false)
+    /// <param name="transmitted">실제 Native 방송 장치에 도달한 원시 패킷을 복사/관측하는 선택적 검사 장치다.</param>
+    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types, ClientSurfaceGlobals Surface) WorldDeletionRootScene(bool sharedNative = false, Action<ReadOnlyMemory<byte>>? transmitted = null)
     {
         // 전체 Native 자산 가상 삭제는 Native 전송·선택 계약을 요구한다. typed 경로의 DefaultProcessAssetHooks는 거부한다.
         // 근거: RawSurfaceStorage.EmitDefaultAssetEffect의 UsesNativeTransmissionDevices 관문과
@@ -28,7 +29,7 @@ public sealed partial class HostPriestWorldLiveTests
         {
             if (templates is not null) owner.Storage.BindSerializationGlobals(templates.SerializationGlobals);
             if (templates is not null) { owner.Storage.EnablePatchDestroyDiagnostics(); owner.Storage.BindGraphTrace((_, _) => { }); }
-            owner.Storage.BindTransmissionDevices(new RawSurfaceTransmissionDevices { Broadcast = _ => { }, Connected = _ => false, Send = (_, _) => { } });
+            owner.Storage.BindTransmissionDevices(new RawSurfaceTransmissionDevices { Broadcast = packet => transmitted?.Invoke(packet), Connected = _ => false, Send = (_, _) => { } });
             if (templates is not null) owner.Storage.BindGumpType(game.GumpFormTypeBox);
             owner.Storage.BindProcessDevices(new RawSurfaceProcessDevices { Selected = () => 0, ClearSelection = () => { } });
             if (templates is not null) owner.Storage.BindDisplayDevices(new() { View = () => new() { Zoom = 65536 }, Suppressed = () => false, Invalidate = (_, _) => { } });

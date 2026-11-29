@@ -138,7 +138,11 @@ public sealed partial class HostSession
         {
             Assertion = storage.AssertDisplay, Genus = type => SquidPacketType(type).Flags2, ContentType = () => Gameplay.ContentFormTypeBox.Value,
             NotifyUi = selected => FixedPacketNeed(_worldContentDetach ?? _squidPacketUi).NotifyUi(selected), PostPop = () => FixedPacketNeed(_livePostPop),
-            Transmit = (selected, value) => FixedPacketNeed(_worldTransmission).Pop(selected, value),
+            Transmit = (selected, value) =>
+            {
+                if (storage.UsesNativeTransmissionDevices()) storage.TransmitPop(selected, value);
+                else FixedPacketNeed(_worldTransmission).Pop(selected, value);
+            },
         });
         storage.NoteChanged();
     }
