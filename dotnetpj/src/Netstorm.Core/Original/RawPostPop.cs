@@ -300,7 +300,7 @@ public sealed partial class RawPostPop : IRawPopPostPop
     /// 실제 등록된 전체 몸체와 원문 표면 접두를 조회하고 아직 없는 파생은 허용하지 않는다.
     /// </summary>
     /// <param name="sid">오브젝트 슬롯 번호.</param>
-    public bool HandlesDerived(int sid) => HandlesBridge(sid) || HandlesIsland(sid) || HandlesSurface(sid)
+    public bool HandlesDerived(int sid) => HandlesBomb(sid) || HandlesBridge(sid) || HandlesIsland(sid) || HandlesSurface(sid)
         || HandlesPlayer(sid) || HandlesPriest(sid) || HandlesForcefield(sid)
         || HandlesCarrier(sid) || HandlesDamageable(sid) || HandlesAsset(sid) || HandlesFactory(sid) || HandlesFence(sid) || HandlesFlyer(sid) || HandlesDude(sid);
 

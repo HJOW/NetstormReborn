@@ -55,6 +55,7 @@ bomb-effect-timer-x86.tsv	c10c47747f592ce756894ce5b3cd74e358467ba7572f76ba8fd6c2
 bomb-effect-x86.tsv	44f9032ce5e96488e4bfb5e5c425a129308debed96e2995b46930c8fcb9fd3a1	1676	cpppj	Core
 bomb-gravity-regular-x86.tsv	c02b1d7a2c98ef49711142d9a6a3ca8ac08d898e6d9511a8d482e51ccf2cbf76	122	cpppj	Core
 bomb-hardener-x86.tsv	daa6e66fe349781ec147fd13dcf8b8fc102f9f4159f5656fa4769bb6a6b6daa1	21	cpppj	Core
+bomb-postpop-x86.tsv	392fd34c28870eec31ad5c1104ce2ea397ca6b0d5df57f788666095c46a25725	432	cpppj	Core
 bomb-predestroy-x86.tsv	e095dac1311425f16bc3ae3c76a8f8f8f48fdb86690d7ca6aff1b1453e44ecd3	96	cpppj	Core
 bomb-regular-x86.tsv	29af05b0f7761c8c9b66ae98966a7549bb1e35f38adef062276e17e104849c0c	741	cpppj	Core
 bomb-status-flare-x86.tsv	c76b875ab7dabd2f099d6170dc5ddd431b0cb75b7cb08dbfaf4348f611c8365a	60	cpppj	Core

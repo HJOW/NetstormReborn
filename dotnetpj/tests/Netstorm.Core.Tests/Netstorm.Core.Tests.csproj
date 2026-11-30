@@ -788,4 +788,8 @@
     <!-- Meltdown의 독립 원문442입력/전체220BYTE를 사본 없이 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/meltdown-x86.tsv" Link="X86/meltdown-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 세 주문 효과 최초 예약의 독립 원문432행을 사본 없이 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/bomb-postpop-x86.tsv" Link="X86/bomb-postpop-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

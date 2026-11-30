@@ -29,6 +29,8 @@ public sealed partial class RawSurfaceStorage
                 if (Source() is { } source) post.BindLoadedCosts(source.LoadedTypes ?? throw new InvalidOperationException("실제 최초 자산 TYPE 표 누락"));
             }
             post.BindManaDiagnostics(new() { Checking = new(() => Checking().Read()), Assertion = AssertDisplay });
+            // 실제 선택 위치에서만 Native 자원/주문 후처리를 구성한다.
+            if (UsesNativeTransmissionDevices()) post.BindDefaultResourcePostPop(DispatchNativeResourcePostPop);
             post.SetIslandPrefix((sid, flags) => ConnectionsExecutor().IslandPostPopPrefix(sid, flags)); post.SetSurfacePrefix((sid, flags) => SurfaceExecutor().Prefix(sid, flags));
             _postPopExecutor = post;
         }

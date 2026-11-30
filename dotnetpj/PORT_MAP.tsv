@@ -2201,3 +2201,7 @@ cpppj/src/o/RawMeltdown.cpp	Netstorm.Core/Original/RawMeltdown.cs	40c3dbb2fdc6c0
 cpppj/src/o/RawMeltdown.h	Netstorm.Core/Original/RawMeltdown.cs	40c3dbb2fdc6c0168ab2a6635a592afbb7d692aa	L1
 cpppj/src/client/RawSurfaceBomb.cpp	Netstorm.Core/Original/RawSurfaceStorage.BombTypes.cs	0edab691857c1fced6b7685463e2912c2a0dd246	session
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.BombTypes.cs	0edab691857c1fced6b7685463e2912c2a0dd246	session
+cpppj/src/o/RawBombPostPop.cpp	Netstorm.Core/Original/RawBombPostPop.cs	d7ad54aa286ff8807086d6d4ea78cce597e9d9e4	L1
+cpppj/src/o/RawBombPostPop.h	Netstorm.Core/Original/RawBombPostPop.cs	d7ad54aa286ff8807086d6d4ea78cce597e9d9e4	L1
+cpppj/src/client/RawSurfaceBomb.cpp	Netstorm.Core/Original/RawSurfaceStorage.BombPostPop.cs	d7ad54aa286ff8807086d6d4ea78cce597e9d9e4	session
+cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.BombPostPop.cs	d7ad54aa286ff8807086d6d4ea78cce597e9d9e4	session
