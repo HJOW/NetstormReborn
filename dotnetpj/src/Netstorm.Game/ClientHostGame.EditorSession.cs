@@ -75,6 +75,8 @@ public sealed partial class ClientHostGame
             session.BuildWorldDeletionRootDevices();
             // 이후 Damageable 드롭이 같은 실제 Dude 생성/Pop/Regular 장치를 사용하도록 적재 전에 조립한다.
             session.BuildDudeSpawnTaskDevices();
+            // 지면 충돌의 주변 반응도 같은 현재 자산/Regular·연소/대피 장치를 빌린다.
+            session.BuildDudeNoticeWorldDevices(assets.Definitions);
             // Damageable 폭발이 요구하는 실제 anim 생성/정기/삭제를 같은 적재 전 Session에 준비한다.
             session.BuildGunImpactDevices();
             // 사제 파생 전처리도 같은 실제 장기 Damageable 몸체를 사용한다.

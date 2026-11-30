@@ -263,6 +263,8 @@ public sealed partial class RawGameAuxState
 
     /// <summary>005410d0의현재24이며 Dude 이동/정기/통지가 같은 장기 주소를 빌린다.</summary>
     public UIntBox DudePathTypeBox { get; } = new() { Value = 24u };
+    /// <summary>0055a4fc의 signed 공급원 순환 DWORD이며 Session 생성/반납으로 초기화하지 않는다.</summary>
+    public UIntBox DudeProviderIndexBox { get; } = new();
 
     /// <summary>00541280의 현재 더스트 데빌 TYPE이며 비행/드롭 판정이 함께 읽는다. 0.576에서 추가됐다.</summary>
     public UIntBox WindFlyerTypeBox { get; } = new() { Value = 138u };

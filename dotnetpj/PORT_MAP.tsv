@@ -2305,3 +2305,9 @@ cpppj/src/o/RawBridgeEvents.cpp	Netstorm.Client/Host/HostSession.BridgeEvents.cs
 cpppj/src/o/RawDudeBehavior.cpp	Netstorm.Core/Original/RawDudeBehavior.cs	a8320dff801a2d800f3054bc60b969c6e1317418	port
 cpppj/src/o/RawDudeBehavior.h	Netstorm.Core/Original/RawDudeBehavior.cs	a8320dff801a2d800f3054bc60b969c6e1317418	port
 cpppj/src/o/RawStateSidLists.cpp	Netstorm.Core/Original/RawDudeBehavior.cs	a8320dff801a2d800f3054bc60b969c6e1317418	port
+cpppj/src/client/RawSurfaceDudeRegular.cpp	Netstorm.Core/Original/RawSurfaceStorage.DudeRegular.cs	28135afb1277a4ca660e2ef909d4da67bf467484	port
+cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawSurfaceStorage.DudeRegular.cs	28135afb1277a4ca660e2ef909d4da67bf467484	port
+cpppj/src/client/RawSurfaceDudeRegular.cpp	Netstorm.Client/ClientSurfaceGlobals.Dude.cs	28135afb1277a4ca660e2ef909d4da67bf467484	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.DudeNotice.cs	28135afb1277a4ca660e2ef909d4da67bf467484	session
+cpppj/src/client/RawCampaignHitBindings.cpp	Netstorm.Client/Host/HostSession.DudeNotice.cs	28135afb1277a4ca660e2ef909d4da67bf467484	port
+cpppj/src/o/RawDudeNotice.cpp	Netstorm.Client/Host/HostSession.DudeNotice.cs	28135afb1277a4ca660e2ef909d4da67bf467484	port
