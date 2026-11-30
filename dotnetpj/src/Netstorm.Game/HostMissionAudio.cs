@@ -75,6 +75,13 @@ public sealed partial class HostMissionAudio : IDisposable
     /// <summary>같은 Client 프레임 카운터를 연결된 소리 상태에 반영한다.</summary>
     public void SetFrame(uint frame) { if (_processState is not null) _processState.Frame = frame; }
 
+    /// <summary>같은 현재 음향 Session/이름표와 실제 정지 판정을 비행 Frame에 빌린다.</summary>
+    public void BindFlyerWorld(HostSession session, Func<bool> paused)
+    {
+        if (!ReferenceEquals(session, _soundSession) || _soundProcesses is null) throw new InvalidOperationException("비행 소리의 같은 실제 미션 필요");
+        session.BuildFlyerWorldDevices(_list, (x, y, token) => _player.PlayOnceAt(x, y, token, 0, 0), paused);
+    }
+
     /// <summary>실제 연소가 소유한 비영 소리만 같은 원문 재생기로 정지한다.</summary>
     public void StopEffect(uint sound) { if (sound != 0) _player.Stop(sound); }
 

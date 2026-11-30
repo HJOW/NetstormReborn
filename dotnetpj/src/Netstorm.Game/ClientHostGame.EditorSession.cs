@@ -95,6 +95,8 @@ public sealed partial class ClientHostGame
             session.BuildBombTreasonWorldDevices();
             // 장기 Wind/후속 비행도 같은 현재 실제 표적·방향/Player 자료를 사용한다.
             session.BuildGunTargetWorldDevices(assets.Definitions);
+            // 비행 제어/검색·피격도 기존 공통 본체/Host·실제 장기 소리와 현재 정지를 빌린다.
+            audio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);
