@@ -828,5 +828,6 @@
     <None Include="../../../cpppj/tests/fixtures/carrier-drop-x86.tsv" Link="X86/carrier-drop-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/carrier-drop-point-x86.tsv" Link="X86/carrier-drop-point-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/object-command-x86.tsv" Link="X86/object-command-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/carrier-pickup-x86.tsv" Link="X86/carrier-pickup-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
