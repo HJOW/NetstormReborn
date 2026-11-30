@@ -2355,3 +2355,10 @@ cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.Stat
 cpppj/src/client/ClientConstructionGlobals.cpp	Netstorm.Client/ClientConstructionGlobals.Bounds.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	session
 cpppj/src/client/ClientConstructionGlobals.h	Netstorm.Client/ClientConstructionGlobals.Bounds.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RootFirstDevices.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	session
+cpppj/src/client/ClientConstructionPlacement.cpp	Netstorm.Client/ClientConstructionGlobals.Placement.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	session
+cpppj/src/client/ClientConstructionGlobals.h	Netstorm.Client/ClientConstructionGlobals.Placement.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.EditorSession.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	session
+cpppj/src/o/RawPlayerPlacementAnchor.h	Netstorm.Core/Original/RawPlayerPlacementAnchor.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	L1
+cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.Construction.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	L1
+cpppj/src/o/RawCanonPlacementPipeline.h	Netstorm.Core/Original/RawCanonPlacementPipeline.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	L1
+cpppj/src/client/PriestPlacementAssets.h	Netstorm.Core/Original/RawPriestPlacementShape.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	L1

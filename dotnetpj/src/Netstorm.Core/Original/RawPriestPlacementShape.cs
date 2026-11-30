@@ -24,6 +24,13 @@ public readonly record struct PriestPlacementPixelShape(PriestPlacementRect Boun
 /// <summary>기하판정과 픽셀 모양에 공유하는 현재 타입 전역과 decoder 진단이다. 기하 본체는 별도다.</summary>
 public sealed class PriestPlacementGeometryState
 {
+    /// <summary>독립 기하 소비자의 기존 진단 owner를 만든다.</summary>
+    public PriestPlacementGeometryState() { }
+    /// <summary>패턴 배열은 따로 두고 같은 장기 Canon 진단 owner만 공유한다.</summary>
+    public PriestPlacementGeometryState(CanonDecoderDiagnostics diagnostics)
+    {
+        ArgumentNullException.ThrowIfNull(diagnostics); DecoderDiagnostics = diagnostics;
+    }
     /// <summary>puzzlePiece/bridge/island/noIsland/네 전투 타입 순서인 고정8 현재 전역이다.</summary>
     public uint[] PatternTypes { get; } = new uint[8];
     /// <summary>반복자 생성이 빌리는 같은 현재 checking/단언 장치다.</summary>

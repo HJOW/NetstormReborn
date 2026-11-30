@@ -4,6 +4,8 @@ namespace Netstorm.Core.Original;
 /// <summary>RawGameAuxState.h의 건설 관련 현재 DWORD다. 일반 월드 준비가 값을 초기화하지 않는다.</summary>
 public sealed partial class RawGameAuxState
 {
+    /// <summary>00541290의 현재142이며 일반 배치 여덟째 패턴 역할이다.</summary>
+    public UIntBox WindBlockerTypeBox { get; } = new() { Value = 142 };
     /// <summary>0054db84의 최초BSS0이며 로딩 깊이와 별개인 섬 정리 억제 DWORD다.</summary>
     public UIntBox IslandDropBlockedBox { get; } = new();
     /// <summary>005411d8의 최초96이며 섬 정리 때마다 읽는 그루터기 TYPE다.</summary>

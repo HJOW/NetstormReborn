@@ -11,6 +11,10 @@ namespace Netstorm.Core.Original;
 /// <remarks>2026-11-18 0.610에서 R4-2 농지 잔여의 MayPlace 실결선용으로 추가했다. R6-3 I 영역의 3단위 중 파이프라인이다.</remarks>
 public sealed class CanonPlacementPipelineState
 {
+    /// <summary>기존 독립 파이프라인의 상태와 진단 owner를 생성한다.</summary>
+    public CanonPlacementPipelineState() { }
+    /// <summary>같은 장기 진단만 공유하며 파이프라인의 패턴/관계/미리보기는 별도로 보유한다.</summary>
+    public CanonPlacementPipelineState(CanonDecoderDiagnostics diagnostics) => Geometry = new(diagnostics);
     /// <summary>최종 배치 허용 여부를 판정하는 처리기 또는 상태다.</summary>
     public PriestPlacementState Placement { get; } = new();
 

@@ -59,7 +59,7 @@ public sealed class PlayerPlacementAnchorTests
 
     /// <summary>같은 raw/type/목록/지도 입력에서 C++ 반환·후보 순서·읽기 전용 자료를 대조한다.</summary>
     /// <param name="name">판본 이름이다. originals·originalCD·original1037 중 하나다.</param>
-    private static void Replay(string name)
+    private static void Replay(string name, bool currentDeck = false)
     {
         OriginalEdition edition = name == "originals" ? OriginalEdition.Patch1078 : OriginalEdition.Cd1072;
         bool patch = edition == OriginalEdition.Patch1078;
@@ -103,6 +103,7 @@ public sealed class PlayerPlacementAnchorTests
             state.GraphReady = Number(row[4]);
             state.InvalidGraph = Number(row[5]);
             state.IgnoreRestrictions = Number(row[6]);
+            if (currentDeck) state.SharedFullDeck = () => state.IgnoreRestrictions;
             uint owner = Number(row[2]);
             List<uint> workshops = Numbers(row[12]), extras = Numbers(row[13]);
             bookkeeping.OwnerFactories[owner].Entries = workshops.ToArray();
@@ -175,6 +176,12 @@ public sealed class PlayerPlacementAnchorTests
 
         Assert.Equal(Rows, count);
     }
+
+    /// <summary>실제 현재 전체 덱 getter를 연결해도 두 판본의 원문1598행 전체 후보/반환이 일치한다.</summary>
+    [Theory]
+    [InlineData("originals")]
+    [InlineData("originalCD")]
+    public void CurrentDeckMatchesFrozenOriginal(string edition) => Replay(edition, true);
 
     /// <summary>패치 전체 collector·실제 거리/그래프/contained 반환을 대조한다.</summary>
     [Fact]

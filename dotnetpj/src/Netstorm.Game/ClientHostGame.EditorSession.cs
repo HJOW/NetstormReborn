@@ -121,6 +121,8 @@ public sealed partial class ClientHostGame
             session.BuildKernelWorldDevices(WriteNativeDiagnosticLog);
             // CarrierDrop이 위임할 공통 명령은 같은 현재 소유권/피해/삭제 본체를 빌린다.
             session.BuildObjectCommandWorldDevices();
+            // 전체 게임 배치도 같은 Client의 현재 Player/Canon·장부와 별도 추가목록으로 준비한다.
+            _ = _surfaceGlobals.Construction.PlacementPipeline();
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

@@ -30,12 +30,15 @@ public sealed class PlayerPlacementAnchorState
     /// <summary>실제0054db14 owner를 빌리며 상태 값 복사도 같은 주소의 현재 값을 소비한다.</summary>
     public uint[]? SharedFullDeckSource { get; set; }
 
+    /// <summary>연결 시 후보의 종속 조회 뒤 같은 실제 Client의 현재 전체 덱 DWORD를 읽는다.</summary>
+    public Func<uint>? SharedFullDeck { get; set; }
+
     /// <summary>00462bc0의 mySid 진단이 복귀하면 원문대로 0을 반환한다.</summary>
     public Action<string, string, uint>? GraphAssertion { get; set; }
 
     /// <summary>후보별 종속 조회 뒤 DWORD 전체를 정규화 없이 다시 읽는다.</summary>
     /// <returns>공유 전체 덱이 있으면 그 값, 없으면 독립 값이다.</returns>
-    public uint IgnoreRestrictionsValue => SharedFullDeckSource is { Length: > 0 } source ? source[0] : IgnoreRestrictions;
+    public uint IgnoreRestrictionsValue => SharedFullDeck is { } read ? read() : SharedFullDeckSource is { Length: > 0 } source ? source[0] : IgnoreRestrictions;
 }
 
 /// <summary>

@@ -1,0 +1,70 @@
+using System.Buffers.Binary;
+using Netstorm.Core.Original;
+
+// 원문 ClientConstructionPlacement.cpp의 전체 게임 배치를 같은 장기 Client 물리에 연결한다.
+namespace Netstorm.Client;
+
+/// <summary>농지 적재용과 구별한 실제 게임 상태·기준점/추가목록과 전체 배치 본체다.</summary>
+public sealed partial class ClientConstructionGlobals
+{
+    /// <summary>첫 장기 결합에서 보유하고 현재 거부/미리보기 상태를 유지한다.</summary>
+    private CanonPlacementPipelineState? _placementState;
+    /// <summary>현재 외부 그래프/전체 덱과 TYPE를 같은 본체에 복사할 기준점 상태다.</summary>
+    private PlayerPlacementAnchorState? _placementAnchor;
+    /// <summary>공통 공장·아웃포스트 목록과 별개인 원문의 장기 추가목록이다.</summary>
+    private readonly RawPostPopList _placementAdditional = new();
+    /// <summary>매 MayPlace 진입에 실제100행의 제한/존재를 다시 읽는 같은 배열이다.</summary>
+    private readonly CanonPlacementIslandRegion[] _placementRegions = new CanonPlacementIslandRegion[100];
+    /// <summary>장기 상태/실제 지도·자산이 모두 준비된 뒤 공개하는 전체 본체다.</summary>
+    private RawCanonPlacementPipeline? _placementPipeline;
+    /// <summary>원문 최초 Graph/useAlliances1을 한 번만 설치하고 게임값은 초기화하지 않는다.</summary>
+    private void BindPlacementGlobals()
+    {
+        if (_placementState is not null) return;
+        ClientGameplayGlobals gameplay = _boundsGameplay ?? throw new InvalidOperationException("게임 배치의 실제 Client backing 미결합");
+        SurfacePlacementAssets metadata = _storage.PlacementAssets(); var state = new CanonPlacementPipelineState(metadata.Geometry.DecoderDiagnostics);
+        Array.Copy(metadata.Geometry.PatternTypes, state.Geometry.PatternTypes, state.Geometry.PatternTypes.Length);
+        state.Placement.SharedForcePlacement = () => _storage.GameAux().MissionSettings[1];
+        state.Collision.SharedIgnoredGenus = () => _storage.GameAux().ConstructionDisplaceGenusBox.Value; state.Collision.SharedServer = () => gameplay.Authority.Server;
+        state.Permission.UseAlliances = 1;
+        _placementAnchor = new() { GraphReady = 1, FenceType = 90, WindArcherType = 140, SharedFullDeck = () => gameplay.FullDeckBox.Value, GraphAssertion = _storage.AssertDisplay };
+        _placementState = state;
+    }
+    /// <summary>현재 거부/미리보기 상태를 빌리며 조회가 기존 상태를 초기화하지 않는다.</summary>
+    public CanonPlacementPipelineState PlacementState() { BindPlacementGlobals(); return _placementState!; }
+    /// <summary>후속 도착/건설도 공유할 같은 실제 그래프 기준점 상태다.</summary>
+    public PlayerPlacementAnchorState PlacementAnchor() { BindPlacementGlobals(); return _placementAnchor!; }
+    /// <summary>첫 Client 뒤 World 교체에서도 주소와 내용을 보존하는 별도 목록이다.</summary>
+    public RawPostPopList PlacementAdditional() { BindPlacementGlobals(); return _placementAdditional; }
+    /// <summary>전체 기하·픽셀·충돌·지형·관계·기준점을 같은 풀/장부/현재 finder에 연결한다.</summary>
+    public RawCanonPlacementPipeline PlacementPipeline()
+    {
+        CanonPlacementPipelineState state = PlacementState(); if (_placementPipeline is not null) return _placementPipeline;
+        var metadata = _storage.PlacementAssets(); ClientGameplayGlobals gameplay = _boundsGameplay!;
+        return _placementPipeline = new(_storage.Pool, _storage.Hash, new()
+        {
+            Types = _storage.Types, Frames = metadata.Frames, Shapes = _storage.Shapes, Hotspots = metadata.Hotspots,
+            Spots = _storage.Spots, Islands = _storage.Hash.BorrowEntries(0), Regions = _placementRegions,
+        }, _storage.PostPopState, _placementAdditional, gameplay.ProductionFinder, state);
+    }
+    /// <summary>현재 실제 전역/100개 섬을 읽은 뒤 원문 전체 MayPlace를 실행한다.</summary>
+    public bool MayPlace(CanonPlacementQuery query)
+    {
+        CanonPlacementPipelineState state = PlacementState(); ClientGameplayGlobals gameplay = _boundsGameplay!; PlayerPlacementAnchorState anchor = PlacementAnchor();
+        state.Placement.LocalPlayer = unchecked((int)gameplay.Player.BattleOwner); state.Permission.Editor = gameplay.World.Editor;
+        state.Permission.GraphReady = anchor.GraphReady; Array.Copy(gameplay.PlayerRecords.Alliances, state.Permission.Alliances, state.Permission.Alliances.Length);
+        state.Anchor.GraphReady = anchor.GraphReady; state.Anchor.InvalidGraph = anchor.InvalidGraph; state.Anchor.IgnoreRestrictions = anchor.IgnoreRestrictions;
+        state.Anchor.FenceType = anchor.FenceType; state.Anchor.WindArcherType = anchor.WindArcherType; state.Anchor.SharedFullDeckSource = anchor.SharedFullDeckSource;
+        state.Anchor.SharedFullDeck = anchor.SharedFullDeck; state.Anchor.GraphAssertion = anchor.GraphAssertion;
+        state.Collision.ClientMode = gameplay.Authority.Server ? 1u : 0; state.Collision.IgnoredGenus = _storage.GameAux().ConstructionDisplaceGenusBox.Value;
+        RawGameAuxState aux = _storage.GameAux(); uint[] patterns = [aux.PuzzlePieceType, _storage.Links.BridgeType, _storage.Links.IslandType, _storage.Links.NoIslandType, aux.ThunderCannonTypeBox.Value, aux.RainCannonTypeBox.Value, aux.WindArcherTypeBox.Value, aux.WindBlockerTypeBox.Value];
+        Array.Copy(patterns, state.Geometry.PatternTypes, patterns.Length); ReadOnlySpan<byte> records = _storage.Islands.Records;
+        state.Relations.IslandCount = BinaryPrimitives.ReadUInt32LittleEndian(records);
+        // 실제100행의 현재 제한/존재만 읽으며 이전 미션의 사본을 사용하지 않는다.
+        for (int index = 0; index < _placementRegions.Length; index++)
+        {
+            _placementRegions[index] = new() { Restricted = BinaryPrimitives.ReadUInt32LittleEndian(records[(4 + index * 32)..]), Exists = BinaryPrimitives.ReadUInt32LittleEndian(records[(8 + index * 32)..]) };
+        }
+        return PlacementPipeline().MayPlace(query);
+    }
+}
