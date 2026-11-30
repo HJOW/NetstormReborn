@@ -119,6 +119,8 @@ public sealed partial class ClientHostGame
             session.BuildGemRewardWorldDevices(_surfaceGlobals.Construction);
             // 같은 Kernel/Host의 전체 초기 사슬 뒤 원문 최외곽 실패 문맥을 등록한다.
             session.BuildKernelWorldDevices(WriteNativeDiagnosticLog);
+            // CarrierDrop이 위임할 공통 명령은 같은 현재 소유권/피해/삭제 본체를 빌린다.
+            session.BuildObjectCommandWorldDevices();
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

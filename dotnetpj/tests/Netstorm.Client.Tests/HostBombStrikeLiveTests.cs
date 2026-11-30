@@ -29,12 +29,12 @@ public sealed partial class HostPriestWorldLiveTests
         public Screen Screen { get; } = new(1024, 768);
         /// <summary>외부 thunderCrack 요청 위치를 관측하며 같은 실제 음향도 실행한다.</summary>
         public List<(float X, float Y)> Sounds { get; } = [];
-        /// <summary>선택적 설치로 준비 전 거부도 확인한다. 실제 전송 선택 시 첫 Host 전에 같은 연결표/Source를 설치한다.</summary>
+        /// <summary>선택적 설치로 준비 전 거부도 확인한다. 첫 Host 전에 같은 Source를 설치하고 사제 안내는 값 복사 전에 실제 설정 장치로 연결할 수 있다.</summary>
         [SupportedOSPlatform("windows")]
-        public BombStrikeContext(bool prepare = true, bool actualTransmission = false)
+        public BombStrikeContext(bool prepare = true, bool actualTransmission = false, Action<HostStartupScene, RawPriestWorldEffects>? configurePriestEffects = null)
         {
             string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data); var startup = new HostStartupScene(data); Audio = new(startup, () => 0); Audio.PushMute();
-            (Session, Types, Surface) = WorldDeletionRootScene(sharedNative: true, bindPackets: false, actualSelectionRecheck: true, priestEffects: Audio.BindPriest,
+            (Session, Types, Surface) = WorldDeletionRootScene(sharedNative: true, bindPackets: false, actualSelectionRecheck: true, priestEffects: session => { var effects = Audio.BindPriest(session); configurePriestEffects?.Invoke(startup, effects); return effects; },
                 firstDevices: owner => owner.BindNativeDamageableDevices(Audio.PlayDamageableSound), actualTransmission: actualTransmission);
             Session.WireTerrainPostPopGraph(); Session.BuildWorldDeletionRootDevices();
             Session.BuildTerrainBinding(Types, Session.TerrainDiagnostics, new() { SetResidenceOwner = Session.SetFortObjectOwner, Assertion = reason => throw new InvalidOperationException($"직접 피해 지형 진단:{reason}") }); Session.BuildRegionOwnershipDevices(Types);
