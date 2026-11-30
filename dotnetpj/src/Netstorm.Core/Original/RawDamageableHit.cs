@@ -298,7 +298,7 @@ public sealed class RawDamageableHit
         {
             throw new InvalidOperationException("일반 피해 실제 가상 방어 판정 누락");
         }
-        if (_state.Levels.Invulnerable)
+        if (_state.Levels.GetInvulnerable())
         {
             damage = 0;
         }

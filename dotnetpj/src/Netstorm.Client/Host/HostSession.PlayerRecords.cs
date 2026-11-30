@@ -81,6 +81,7 @@ public sealed partial class HostSession
     {
         EnsureRuntimeCanRelease(); if (_playerRecordsReleased) return;
         BindRuntimePin(null);
+        ReleaseDamageOwnerWorld();
         ReleaseMissionAiBrains();
         ReleaseConstructionWorld();
         ReleasePlayerProcesses();

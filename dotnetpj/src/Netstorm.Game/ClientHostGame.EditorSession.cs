@@ -79,6 +79,8 @@ public sealed partial class ClientHostGame
             session.BuildGunImpactDevices();
             // 사제 파생 전처리도 같은 실제 장기 Damageable 몸체를 사용한다.
             session.BindNativeDamageableWorld();
+            // 사제/일반 피해의 같은 현재 전역과 Player AI 통지를 실제 Session에 준비한다.
+            session.BuildDamageOwnerWorldDevices(WriteNativeDiagnosticLog);
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

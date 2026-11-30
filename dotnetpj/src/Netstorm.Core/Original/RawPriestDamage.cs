@@ -5,7 +5,7 @@ namespace Netstorm.Core.Original;
 /// <summary>
 /// 원본 플레이어 레벨 보정과 피격 권한 전역을 같은 월드에서 공유하는 상태(원본 PriestDamageState).
 /// </summary>
-public sealed class PriestDamageState
+public sealed partial class PriestDamageState
 {
     /// <summary>원본 NoDamage 전역. 참이면 피격량을 0 으로 만든다.</summary>
     public bool Invulnerable { get; set; }
@@ -178,7 +178,7 @@ public sealed class RawPriestDamage
     public static int Adjust(int damage, uint attackerOwner, uint victimOwner, PriestDamageState state, bool patch = true)
     {
         ArgumentNullException.ThrowIfNull(state);
-        if (state.LevelCorrectionDisabled || attackerOwner == 0 || victimOwner == 0)
+        if (state.GetLevelCorrectionDisabled() || attackerOwner == 0 || victimOwner == 0)
         {
             return damage;
         }
@@ -260,7 +260,7 @@ public sealed class RawPriestDamage
         {
             throw new InvalidOperationException("사제 피격 필수 하위 효과 누락");
         }
-        if (_state.Invulnerable)
+        if (_state.GetInvulnerable())
         {
             damage = 0;
         }
