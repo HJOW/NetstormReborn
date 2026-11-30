@@ -2274,3 +2274,5 @@ cpppj/src/o/RawFlyerFrame.cpp	Netstorm.Core/Original/RawFlyerFrame.cs	ca0e047259
 cpppj/src/o/RawCheckingDiagnostics.h	Netstorm.Core/Original/RawFlyerFrame.cs	ca0e047259ba191a9365a18dc24fc064e6b51d6b	port
 cpppj/src/o/RawFlyerTarget.cpp	Netstorm.Core/Original/RawFlyerTarget.cs	bef33f58a98c2d45897fd7fc678a5ba2a6741043	port
 cpppj/src/o/RawFlyerTarget.h	Netstorm.Core/Original/RawFlyerTarget.cs	bef33f58a98c2d45897fd7fc678a5ba2a6741043	port
+cpppj/src/o/RawWindFlyer.cpp	Netstorm.Core/Original/RawWindFlyer.cs	37c7e34d66ae8846510223093739b07268be86a8	port
+cpppj/src/o/RawWindFlyer.h	Netstorm.Core/Original/RawWindFlyer.cs	37c7e34d66ae8846510223093739b07268be86a8	port
