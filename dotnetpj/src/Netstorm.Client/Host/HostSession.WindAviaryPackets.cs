@@ -66,6 +66,7 @@ public sealed partial class HostSession
     /// <summary>실제104BYTE nullable할당과현재속도로같은Flyer예약을기본부착뒤Wind전문화한다.</summary>
     private void CreateWindFlyerProcess(ushort sid, ushort home)
     {
+        if (_worldFlyerPostPop is not null) { CreateWorldWindFlyerProcess(sid, home); return; }
         byte[]? allocation = FixedPacketNeed(_squidPacketEffects?.FlyerAllocation)(104); if (allocation is null) return;
         if (allocation.Length != 104) throw new ArgumentException("Wind 실제104BYTE 할당이미지 필요");
         var fields = new FlyerProcessFields(); allocation.CopyTo(fields.Bytes, 0);

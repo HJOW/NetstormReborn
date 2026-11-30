@@ -20,6 +20,8 @@ public sealed partial class HostSession
     private GunHitType[]? _worldGunHitTypes;
     /// <summary>재진입 가능한 finder 교체에서도 현재 단일 커서를 보존한다.</summary>
     private RawSquidFinder? _worldFlyerFinder;
+    /// <summary>후처리도 같은 실제 장기 이름표만 사용하도록 정체성을 보관한다.</summary>
+    private IRawSurfaceAttackSoundNames? _worldFlyerSoundNames;
     /// <summary>원문 Session의 의존 TYPE1 주소이며 일반 준비에서 다시 쓰지 않는다.</summary>
     private readonly UIntBox _worldFlyerDependType = new() { Value = 1 };
     /// <summary>005412e4의 Session 소유 훨리기그 폭탄163 역할이다.</summary>
@@ -71,6 +73,7 @@ public sealed partial class HostSession
         _ = WorldLightning; _ = WorldShrapnel; _ = WorldDependencies; RawSoundProcessState soundState = WorldSoundState;
         // 같은 실제 이름표 정체성을 검사하며 기존 토큰/stamp는 보존한다.
         storage.BindAttackSound(names, sound);
+        _worldFlyerSoundNames = names;
         IReadOnlyList<OriginalTypeRecord> types = _terrainPopTypes!;
         var hitTypes = new GunHitType[types.Count]; var frames = new FlyerFrameType[types.Count]; var bombs = new SunFlyerFrameType[types.Count]; var ranges = new float[types.Count];
         // 원문 보충 vector를 같은 TYPE 번호에서 값 복사하고 내장 타입도 빠뜨리지 않는다.
@@ -152,5 +155,5 @@ public sealed partial class HostSession
         RainAviaryBody.FlyerDied(process.Fields, Game, fields => { if (PlayerProcesses.FromForm(fields.Form()) is not RainAviaryProcess current || !ReferenceEquals(current.Fields, fields)) throw new InvalidOperationException("Rain 홈 현재 Host/raw 이미지 불일치"); PlayerProcesses.RefreshForm(current); });
     }
     /// <summary>Host 자식 정리 뒤 비행 장치의 비소유 참조만 지운다.</summary>
-    private void ReleaseFlyerWorld() { _worldFlyerFinder = null; _worldFlyerTarget = null; _worldSunFlyerFrame = null; _worldFlyerFrame = null; _worldGunHit = null; _worldGunHitTypes = null; }
+    private void ReleaseFlyerWorld() { _worldFlyerFinder = null; _worldFlyerTarget = null; _worldSunFlyerFrame = null; _worldFlyerFrame = null; _worldGunHit = null; _worldGunHitTypes = null; _worldFlyerSoundNames = null; }
 }

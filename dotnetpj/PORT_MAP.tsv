@@ -2290,3 +2290,7 @@ cpppj/src/o/RawGunHit.cpp	Netstorm.Client/Host/HostSession.FlyerWorld.cs	68d9328
 cpppj/src/o/RawFlyerFrame.cpp	Netstorm.Client/Host/HostSession.FlyerWorld.cs	68d932853412cdc330c3293f7921d18ff6b0dae1	port
 cpppj/src/o/RawFlyerTarget.cpp	Netstorm.Client/Host/HostSession.FlyerWorld.cs	68d932853412cdc330c3293f7921d18ff6b0dae1	port
 cpppj/src/o/RawSunFlyerFrame.cpp	Netstorm.Client/Host/HostSession.FlyerWorld.cs	68d932853412cdc330c3293f7921d18ff6b0dae1	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FlyerPostPop.cs	ee8995af7c3190693dbd4fe141986852f649382e	session
+cpppj/src/o/RawFlyerProcess.cpp	Netstorm.Client/Host/HostSession.FlyerPostPop.cs	ee8995af7c3190693dbd4fe141986852f649382e	port
+cpppj/src/o/SquidPostPop.cpp	Netstorm.Client/Host/HostSession.FlyerPostPop.cs	ee8995af7c3190693dbd4fe141986852f649382e	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Audio/SoundProcess.cs	ee8995af7c3190693dbd4fe141986852f649382e	session

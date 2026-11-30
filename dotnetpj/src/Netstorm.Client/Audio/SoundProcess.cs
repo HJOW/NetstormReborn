@@ -48,17 +48,30 @@ public sealed class SoundProcess : SquidProcess
     /// <summary>원본+0xc의 현재 재생 항목이다.</summary>
     private uint _current;
     /// <summary>원본 기본 소리 항목이다.</summary>
-    private readonly uint _sound;
+    private uint _sound;
     /// <summary>원본 대체 소리 항목이다.</summary>
-    private readonly uint _alternate;
+    private uint _alternate;
     /// <summary>생성 시 저장한 원본 전체DWORD 플래그다.</summary>
-    private readonly uint _flags;
+    private uint _flags;
+    /// <summary>실제 할당 관문이 확보했으며 아직 원문 생성자 인수를 쓰지 않은 객체다.</summary>
+    private bool _reserved;
     /// <summary>원본+0x20의 최초0.0 double 시작 시각이다.</summary>
     private double _startTime;
     /// <summary>같은 장기 시스템을 빌리고 원문 필드 초기값을 보존한다.</summary>
     public SoundProcess(SoundProcessSystem system, uint sound, uint alternate, uint flags)
     {
         ArgumentNullException.ThrowIfNull(system); _system = system; _sound = sound; _alternate = alternate; _flags = flags;
+    }
+    /// <summary>원문 placement 생성 이전의 실제 관리 객체를 확보하며 Host에는 붙이지 않는다.</summary>
+    internal SoundProcess(SoundProcessSystem system)
+    {
+        ArgumentNullException.ThrowIfNull(system); _system = system; _reserved = true;
+    }
+    /// <summary>확보한 같은 객체에 생성 인수를 한 번 쓰고 기존 Host 부착으로 넘긴다.</summary>
+    internal void InitializeReserved(uint sound, uint alternate, uint flags)
+    {
+        if (!_reserved || Host() is not null) throw new InvalidOperationException("같은 실제 Sound47 미부착 예약 필요");
+        _sound = sound; _alternate = alternate; _flags = flags; _reserved = false;
     }
     /// <summary>재생 효과 이후 현재 부모 TYPE와 현재 프레임을 다시 읽어 기록한다.</summary>
     private void MarkTypeFrame() => _system.State.TypeFrames[_system.Host.Pool().Slot(Parent())[10]] = _system.State.Frame;
@@ -67,6 +80,7 @@ public sealed class SoundProcess : SquidProcess
     /// <summary>소리선택→벽시계→저장한타입프레임→현재진단→현재좌표→재생→선택삭제 순서다.</summary>
     public override void RunFrame()
     {
+        if (_reserved) throw new InvalidOperationException("Sound47 실제 생성자 인수 미초기화");
         SquidProcessHost? host = Host(); if (host is null) return;
         RawSoundProcessState state = _system.State; SoundProcessHooks hooks = _system.Hooks; bool patch = host.Pool().Edition == OriginalEdition.Patch1078;
         ReadOnlySpan<byte> raw = host.Pool().Slot(Parent()); uint sound = _sound;
