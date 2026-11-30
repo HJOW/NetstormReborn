@@ -2269,3 +2269,6 @@ cpppj/src/client/RawCampaignDevastation.inc	Netstorm.Client/Host/HostSession.Bom
 cpppj/src/o/RawBombStrike.cpp	Netstorm.Client/Host/HostSession.BombStrike.cs	84d7cb7eed65599f0957accae1e75f5503302945	port
 cpppj/src/client/RawCampaignDevastation.inc	Netstorm.Client/Host/HostSession.BombTreason.cs	e11c5579caac4728bfc7ffc393711ebd53b1f04d	session
 cpppj/src/o/RawBombTreason.cpp	Netstorm.Client/Host/HostSession.BombTreason.cs	e11c5579caac4728bfc7ffc393711ebd53b1f04d	port
+cpppj/src/o/RawFlyerFrame.h	Netstorm.Core/Original/RawFlyerFrame.State.cs	ca0e047259ba191a9365a18dc24fc064e6b51d6b	port
+cpppj/src/o/RawFlyerFrame.cpp	Netstorm.Core/Original/RawFlyerFrame.cs	ca0e047259ba191a9365a18dc24fc064e6b51d6b	port
+cpppj/src/o/RawCheckingDiagnostics.h	Netstorm.Core/Original/RawFlyerFrame.cs	ca0e047259ba191a9365a18dc24fc064e6b51d6b	port
