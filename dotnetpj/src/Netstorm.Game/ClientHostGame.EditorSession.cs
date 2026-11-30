@@ -73,6 +73,8 @@ public sealed partial class ClientHostGame
             session.BuildWorldDeletionRootDevices();
             // 이후 Damageable 드롭이 같은 실제 Dude 생성/Pop/Regular 장치를 사용하도록 적재 전에 조립한다.
             session.BuildDudeSpawnTaskDevices();
+            // Damageable 폭발이 요구하는 실제 anim 생성/정기/삭제를 같은 적재 전 Session에 준비한다.
+            session.BuildGunImpactDevices();
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);
             pendingSurface = null;
             _missionRuntime = runtime; _missionSession = session; _missionBurning = burning;

@@ -16,37 +16,37 @@ public sealed partial class HostSession
     private RawDudeDrop? _worldDudeDrop;
 
     /// <summary>실제 프로세스/고정 Player 대여가 반납된 뒤 이전 Dude 장치의 재사용을 거부한다.</summary>
-    private void RequireDudeSpawnTaskLifetime()
+    private void RequireWorldEffectLifetime()
     {
-        if (_playerRecordsReleased || ProcessBindingsReturned() || _playerProcessRuntime is null) throw new ObjectDisposedException(nameof(HostSession), "Dude 생성/task의 실제 World 반납 뒤 호출");
+        if (_playerRecordsReleased || ProcessBindingsReturned() || _playerProcessRuntime is null) throw new ObjectDisposedException(nameof(HostSession), "월드 효과의 실제 World 반납 뒤 호출");
     }
     /// <summary>실제 생성기의 현재 차단/타입과 같은 population owner를 읽는다. 조회로 생성하지 않는다.</summary>
     public DudeSpawnState WorldDudeSpawnState
     {
-        get { RequireDudeSpawnTaskLifetime(); return _worldDudeSpawnState ?? throw new InvalidOperationException("Dude 생성 상태 미설치"); }
+        get { RequireWorldEffectLifetime(); return _worldDudeSpawnState ?? throw new InvalidOperationException("Dude 생성 상태 미설치"); }
     }
     /// <summary>설치된 실제 생성기만 빌린다. 조회로 새 Pool이나 대체 생성기를 만들지 않는다.</summary>
     public RawDudeSpawn WorldDudeSpawn
     {
-        get { RequireDudeSpawnTaskLifetime(); return _worldDudeSpawn ?? throw new InvalidOperationException("Dude 생성기 미설치"); }
+        get { RequireWorldEffectLifetime(); return _worldDudeSpawn ?? throw new InvalidOperationException("Dude 생성기 미설치"); }
     }
     /// <summary>설치된 실제 작업 설정기만 빌린다.</summary>
     public RawDudeTask WorldDudeTask
     {
-        get { RequireDudeSpawnTaskLifetime(); return _worldDudeTask ?? throw new InvalidOperationException("Dude 작업 설정기 미설치"); }
+        get { RequireWorldEffectLifetime(); return _worldDudeTask ?? throw new InvalidOperationException("Dude 작업 설정기 미설치"); }
     }
 
     /// <summary>현재 Session의 두 실제 배출 부모를 호출한다. 반납 뒤 이전 저장소를 변경하지 않는다.</summary>
     public void DropWorldDude(int source, int index, bool random)
     {
-        RequireDudeSpawnTaskLifetime();
+        RequireWorldEffectLifetime();
         (_worldDudeDrop ?? throw new InvalidOperationException("Dude 배출 부모 미설치")).Drop(source, index, random);
     }
 
     /// <summary>같은 실제 장치만 설치하며 생성·난수·시계·목록을 초기화하거나 진행하지 않는다.</summary>
     public void BuildDudeSpawnTaskDevices()
     {
-        RequireDudeSpawnTaskLifetime();
+        RequireWorldEffectLifetime();
         if (_worldDudeSpawn is not null || _worldDudeTask is not null || _worldDudeDrop is not null) throw new InvalidOperationException("Dude 생성/task 중복 설치");
         var factory = _fortFactory ?? throw new InvalidOperationException("Dude 생성 실제 공장 미연결");
         var owner = _playerOwner ?? throw new InvalidOperationException("Dude 생성 실제 소유자 미연결");
@@ -55,7 +55,7 @@ public sealed partial class HostSession
         if (_dudePostPop is null) BuildDudePostPopDevices(types);
         var state = new DudeSpawnState { Population = SidLists.Dudes };
         var spawn = new RawDudeSpawn(Pool, factory, owner, state, (sid, x, y, flags) =>
-        { RequireDudeSpawnTaskLifetime(); PopWorldObject(sid, x, y, flags); });
+        { RequireWorldEffectLifetime(); PopWorldObject(sid, x, y, flags); });
         bool native = _surfaceStorage?.UsesNativeTransmissionDevices() == true;
         var task = new RawDudeTask(Pool, new() { Clock = PlayerProcessClock, BridgeType = BridgeState.BridgeType, Native = native },
             RawDudeTask.MakeHostHooks(Pool, PlayerProcesses, new()
@@ -63,10 +63,10 @@ public sealed partial class HostSession
                 NotifySurface = building.NotifySurface,
                 Assertion = () => (_surfaceStorage ?? throw new InvalidOperationException("Dude task 원문 진단 미연결"))
                     .AssertDisplay("task == taskFALL", @".\Dude.cpp", 156),
-                SetWord = (sid, word) => { RequireDudeSpawnTaskLifetime(); RawSquidWord.Set(Pool, sid, unchecked((ushort)word), () => BridgeState.BridgeType, building.NotifySurface); },
+                SetWord = (sid, word) => { RequireWorldEffectLifetime(); RawSquidWord.Set(Pool, sid, unchecked((ushort)word), () => BridgeState.BridgeType, building.NotifySurface); },
             }));
         var drop = new RawDudeDrop(Pool, types, spawn, task, Game, sid =>
-        { RequireDudeSpawnTaskLifetime(); return RawDudeNotice.ResidencePointCurrent(Pool, types, sid); });
+        { RequireWorldEffectLifetime(); return RawDudeNotice.ResidencePointCurrent(Pool, types, sid); });
         _worldDudeSpawnState = state; _worldDudeSpawn = spawn; _worldDudeTask = task; _worldDudeDrop = drop;
     }
 }
