@@ -2172,3 +2172,5 @@ cpppj/src/o/RawBombRegular.cpp	Netstorm.Core/Original/RawBombRegular.cs	1f0bb676
 cpppj/src/o/RawBombRegular.h	Netstorm.Core/Original/RawBombRegular.cs	1f0bb67681a5082f8522d3bf4ffaad6911e1bf4d	L1
 cpppj/src/o/RawBombActivation.cpp	Netstorm.Core/Original/RawBombActivation.cs	00c2c118bc8b415113a172b8b5c8fb4a608e2d95	L1
 cpppj/src/o/RawBombActivation.h	Netstorm.Core/Original/RawBombActivation.cs	00c2c118bc8b415113a172b8b5c8fb4a608e2d95	L1
+cpppj/src/o/RawBombTargets.cpp	Netstorm.Core/Original/RawBombTargets.cs	9777f460deba4731d064e406d269ab63ded0663f	L1
+cpppj/src/o/RawBombTargets.h	Netstorm.Core/Original/RawBombTargets.cs	9777f460deba4731d064e406d269ab63ded0663f	L1
