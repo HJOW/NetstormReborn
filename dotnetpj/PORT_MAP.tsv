@@ -2344,3 +2344,7 @@ cpppj/src/o/RawObjectCommand.h	Netstorm.Core/Original/RawObjectCommand.cs	304b27
 cpppj/src/client/RawCampaignCarrierDrop.inc	Netstorm.Client/Host/HostSession.ObjectCommand.cs	304b27f0e6662e8c78951052c72cb4754474eaf9	session
 cpppj/src/o/RawCarrierPickup.cpp	Netstorm.Core/Original/RawCarrierPickup.cs	a413d3261f38d23cabba908b794272c847391bdb	L1
 cpppj/src/o/RawCarrierPickup.h	Netstorm.Core/Original/RawCarrierPickup.cs	a413d3261f38d23cabba908b794272c847391bdb	L1
+cpppj/src/o/RawPlayerGeyserBounds.cpp	Netstorm.Core/Original/RawPlayerGeyserBounds.cs	4d4206ce414912459353fc1c3cf8a4a20b943687	L1
+cpppj/src/o/RawPlayerGeyserBounds.h	Netstorm.Core/Original/RawPlayerGeyserBounds.cs	4d4206ce414912459353fc1c3cf8a4a20b943687	L1
+cpppj/src/o/RawNuggetReplenish.cpp	Netstorm.Core/Original/RawNuggetReplenish.cs	4d4206ce414912459353fc1c3cf8a4a20b943687	L1
+cpppj/src/o/RawNuggetReplenish.h	Netstorm.Core/Original/RawNuggetReplenish.cs	4d4206ce414912459353fc1c3cf8a4a20b943687	L1
