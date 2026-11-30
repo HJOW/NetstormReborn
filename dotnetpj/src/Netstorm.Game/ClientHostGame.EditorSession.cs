@@ -91,6 +91,8 @@ public sealed partial class ClientHostGame
             session.BuildBombHealingWorldDevices();
             // 네 직접 피해도 같은 현재 공장·가상 피해와 실제 빔/화면/음향을 빌린다.
             session.BuildBombStrikeWorldDevices((x, y) => audio.PlayEffectAt(x, y, "thunderCrack.wav", 0));
+            // 트리즌도 현재 소유권·펜스·받침/이웃·플레어 본체를 같은 Session에 연결한다.
+            session.BuildBombTreasonWorldDevices();
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);
