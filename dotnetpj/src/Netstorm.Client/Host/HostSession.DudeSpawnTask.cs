@@ -57,7 +57,7 @@ public sealed partial class HostSession
         var spawn = new RawDudeSpawn(Pool, factory, owner, state, (sid, x, y, flags) =>
         { RequireWorldEffectLifetime(); PopWorldObject(sid, x, y, flags); });
         bool native = _surfaceStorage?.UsesNativeTransmissionDevices() == true;
-        var task = new RawDudeTask(Pool, new() { Clock = PlayerProcessClock, BridgeType = BridgeState.BridgeType, Native = native },
+        var task = native ? _surfaceStorage!.DudeTask() : new RawDudeTask(Pool, new() { Clock = PlayerProcessClock, BridgeType = BridgeState.BridgeType, Native = native },
             RawDudeTask.MakeHostHooks(Pool, PlayerProcesses, new()
             {
                 NotifySurface = building.NotifySurface,

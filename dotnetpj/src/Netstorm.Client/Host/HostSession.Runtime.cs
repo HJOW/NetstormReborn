@@ -23,6 +23,7 @@ public sealed partial class HostSession
     private RawPostPop TrackPostPopRuntime(RawPostPop body)
     {
         ArgumentNullException.ThrowIfNull(body); _runtimePostPops.Add(new(body));
+        if (_worldFlyerPostPop is not null) body.SetFlyerPostPop(_worldFlyerPostPop);
         Func<IDisposable>? pin = _runtimePin; body.BindRuntimePin(pin is null ? null : () => pin()); return body;
     }
     /// <summary>실제 outer owner 공개 뒤 현재 pin 장치만 연결하며 조회/초기화는 하지 않는다.</summary>

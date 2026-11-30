@@ -9,7 +9,11 @@ public sealed class DudeRegularState
     /// <summary>00592f84/8c/90의 기존 에너지 공급자 목록이다.</summary>
     public RawPostPopList Providers { get; }
     /// <summary>0055a4fc의 같은 signed 순환 값이다. 몸체가 이동 때마다 갱신한다.</summary>
-    public int ProviderIndex { get; set; }
+    public int ProviderIndex { get => SharedProviderIndex is { } box ? unchecked((int)box.Value) : _providerIndex; set { if (SharedProviderIndex is { } box) box.Value = unchecked((uint)value); else _providerIndex = value; } }
+    /// <summary>독립 구성만 소유하는 기존 signed 순환 값이다.</summary>
+    private int _providerIndex;
+    /// <summary>Native 장기0055a4fc의 같은 현재 DWORD를 읽고 쓴다.</summary>
+    public UIntBox? SharedProviderIndex { get; set; }
     /// <summary>005326c0의 현재 사건이다.</summary>
     public uint PollEvent { get; set; } = 0x1a2b;
     /// <summary>005410d0의 현재 경로 종류다.</summary>

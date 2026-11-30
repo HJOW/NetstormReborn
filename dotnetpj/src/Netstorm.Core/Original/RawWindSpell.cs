@@ -6,7 +6,7 @@ namespace Netstorm.Core.Original;
 /// <summary>고정한 주문TYPE의 현재 signed spawns와 현재 생성 역할을 빌린다.</summary>
 public sealed class WindSpellState
 {
-    /// <summary>같은 GameAux의 현재59 역할 상자다.</summary>
+    /// <summary>원문 Session의 현재59 역할 상자다. GameAux의 생산 역할과 별개다.</summary>
     public UIntBox ProcessType { get; }
     /// <summary>541304/308/30c의 현재 세 주문DWORD다.</summary>
     public uint[] Spells { get; } = [171, 172, 173];

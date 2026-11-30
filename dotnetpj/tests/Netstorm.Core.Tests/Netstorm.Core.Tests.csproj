@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- Dude 정지/공간/도착/목록의 원문410입력을 사본 없이 공유한다. -->
+    <None Include="../../../cpppj/tests/fixtures/dude-behavior-x86.tsv" Link="X86/dude-behavior-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- 양쪽 PE 충돌 효과2274행을 같은 재생 소비자에 사본 없이 공유한다. -->
     <None Include="../../../cpppj/tests/fixtures/gunimpact-x86.tsv" Link="X86/gunimpact-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
@@ -816,5 +820,10 @@
     <None Include="../../../cpppj/tests/fixtures/lightning-path-x86.tsv" Link="X86/lightning-path-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- 빔 프레임/선 출력의 독립 원문 250행을 같은 소비자에서 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/lightning-frame-x86.tsv" Link="X86/lightning-frame-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/flyer-frame-x86.tsv" Link="X86/flyer-frame-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/flyer-target-x86.tsv" Link="X86/flyer-target-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/wind-flyer-x86.tsv" Link="X86/wind-flyer-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/sun-flyer-clear-x86.tsv" Link="X86/sun-flyer-clear-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/sun-flyer-frame-x86.tsv" Link="X86/sun-flyer-frame-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

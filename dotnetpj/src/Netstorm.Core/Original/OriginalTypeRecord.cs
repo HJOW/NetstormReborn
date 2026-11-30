@@ -109,6 +109,15 @@ public sealed class OriginalTypeRecord
     /// <summary>현재 사거리(TYPE+44, 칸 단위 float). 펜스 이웃이 방향 검색 범위를 만들 때 읽는다. 0.588에서 추가됐다. (R4-1 펜스 이웃)</summary>
     public float Range { get; set; }
 
+    /// <summary>현재 TYPE+48의 hpPerSec float이며 Native 공격이 선택 지점에서 다시 읽는다.</summary>
+    public float DamagePerSecond { get; set; }
+
+    /// <summary>PATCH TYPE+1b0의 signed useairdamage이며 비영값을 bool로 축약하지 않는다. CD는 초기0이다.</summary>
+    public int UseAirDamage { get; set; }
+
+    /// <summary>PATCH TYPE+1b4의 airdamage float이며 CD는 초기0이다.</summary>
+    public float AirDamagePerSecond { get; set; }
+
     /// <summary>현재 값의 복사본을 만든다. 삭제 수명주기가 타입 입력을 고정할 때 쓴다(추가: W03 삭제·수명 셋째 조각, 2026-10-21).</summary>
     public OriginalTypeRecord Clone()
     {
@@ -143,6 +152,9 @@ public sealed class OriginalTypeRecord
             ContentListFlags = ContentListFlags,
             FromAsset = FromAsset,
             Range = Range,
+            DamagePerSecond = DamagePerSecond,
+            UseAirDamage = UseAirDamage,
+            AirDamagePerSecond = AirDamagePerSecond,
         };
     }
 }

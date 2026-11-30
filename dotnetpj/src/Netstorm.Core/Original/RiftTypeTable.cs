@@ -559,6 +559,21 @@ public sealed class RiftTypeTable
                 }
                 type.DamageEffect = ToInt(number.Value);
             }
+            else if (Is("hpPerSec"))
+            {
+                if (number is null) throw new ArgumentException("hpPerSec는 숫자여야 합니다");
+                type.DamagePerSecond = (float)number.Value;
+            }
+            else if (edition == OriginalEdition.Patch1078 && Is("useairdamage"))
+            {
+                if (number is null) throw new ArgumentException("useairdamage는 숫자여야 합니다");
+                type.UseAirDamage = ToInt(number.Value);
+            }
+            else if (edition == OriginalEdition.Patch1078 && Is("airdamage"))
+            {
+                if (number is null) throw new ArgumentException("airdamage는 숫자여야 합니다");
+                type.AirDamagePerSecond = (float)number.Value;
+            }
             else if (Is("techBit"))
             {
                 if (number is null)

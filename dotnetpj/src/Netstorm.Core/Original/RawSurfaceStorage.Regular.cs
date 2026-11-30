@@ -17,6 +17,8 @@ public sealed partial class RawSurfaceStorage
     public float HandleDefaultRegular(int sid, uint @event, uint count, float payload)
     {
         uint table = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));
+        if (table == 0x5034c8) return BridgeRegular().Handle(sid, @event, count, payload);
+        if (table == 0x508cc8) return DudeRegular().Handle(checked((ushort)sid), @event, count, payload);
         if (table == 0x509758) return ImpactRegular(sid, @event, count, payload);
         if (table == 0x50b570) return DiscRegular(sid, @event, count, payload);
         if (table == 0x50cc08) return RawSpriteRegular.Run(Pool, Frames, FrameExecutor(), sid, payload);
@@ -27,6 +29,7 @@ public sealed partial class RawSurfaceStorage
             Damageable = ResourceDamageableRegular,
         });
         if (table == 0x50e888) return IceTower().Handle(sid, @event, count, payload);
+        if (table == 0x50a050) return WindFlyer().Handle((ushort)sid, @event, count, payload);
         if (HasBombRegular(sid)) return BombRegular().Handle(sid, @event, count, payload);
         if (table == 0x509470) return FenceRegular().Handle(sid, @event, count, payload);
         if (Array.IndexOf(DamageableRegularVtables, table) >= 0) return ResourceDamageableRegular(sid, @event, count, payload);

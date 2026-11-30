@@ -15,7 +15,8 @@ public sealed partial class HostPriestWorldLiveTests
     /// <param name="transmitted">실제 Native 방송 장치에 도달한 원시 패킷을 복사/관측하는 선택적 검사 장치다.</param>
     /// <param name="bindPackets">거짓이면 적재 전 Editor처럼 패킷 수신기를 아직 설치하지 않는다.</param>
     /// <param name="actualSelectionRecheck">참이면 빈 대체 대신 제품의 실제 현재 선택 재판정 부모를 빌린다.</param>
-    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types, ClientSurfaceGlobals Surface) WorldDeletionRootScene(bool sharedNative = false, Action<ReadOnlyMemory<byte>>? transmitted = null, bool bindPackets = true, Func<HostSession, RawPriestWorldEffects>? priestEffects = null, bool actualSelectionRecheck = false)
+    /// <param name="firstDevices">첫 Session 전에 실제 장기 장치를 추가로 설치하는 선택 경계다.</param>
+    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types, ClientSurfaceGlobals Surface) WorldDeletionRootScene(bool sharedNative = false, Action<ReadOnlyMemory<byte>>? transmitted = null, bool bindPackets = true, Func<HostSession, RawPriestWorldEffects>? priestEffects = null, bool actualSelectionRecheck = false, Action<ClientSurfaceGlobals>? firstDevices = null)
     {
         // 전체 Native 자산 가상 삭제는 Native 전송·선택 계약을 요구한다. typed 경로의 DefaultProcessAssetHooks는 거부한다.
         // 근거: RawSurfaceStorage.EmitDefaultAssetEffect의 UsesNativeTransmissionDevices 관문과
@@ -46,6 +47,7 @@ public sealed partial class HostPriestWorldLiveTests
                 owner.Storage.BindContentDevices(new() { Cursor = game.Cursor.PreviewBox, LocalOwner = game.Player.BattleOwnerBox, ContentType = game.ContentFormTypeBox,
                     Effects = new() { CancelCursor = () => game.Cursor.Preview = 0, LocalNotice = _ => { }, RemoteNotice = _ => { }, Sound = (_, _) => { } } });
             }
+            firstDevices?.Invoke(owner);
         });
         var (session, types) = Scene(surface, initializeSurfaceAssets: true, sharedTemplates: templates);
         // 실제 음향이 필요한 장면은 사제 본체의 첫 설치에 같은 제품 효과를 제공한다.

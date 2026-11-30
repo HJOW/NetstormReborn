@@ -6,7 +6,7 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client.Audio;
 
 /// <summary>원본 bigSoundList의0x8000BYTE 이름/머리/복제 사슬 저장소다.</summary>
-public sealed class SoundList
+public sealed class SoundList : Netstorm.Core.Original.IRawSurfaceAttackSoundNames
 {
     /// <summary>보고 줄/기존 이름 견고성 검사가 선택하는 판본이다.</summary>
     private readonly OriginalEdition _edition;

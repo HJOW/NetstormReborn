@@ -376,17 +376,7 @@ public sealed partial class RawSurfaceStorage
     /// <param name="flags">삭제에 적용되는 플래그 비트다.</param>
     public void DudePostDestroy(int sid, uint flags)
     {
-        if (_edition != OriginalEdition.Patch1078)
-        {
-            throw new ArgumentException("Native Dude 후처리 판본 오류", nameof(sid));
-        }
-
-        if ((Pool.Slot(sid)[40] & 9u) == 0)
-        {
-            SidLists.Dudes.RemoveAll(unchecked((uint)sid));
-        }
-
-        CommonDeletion().PostDestroy(sid, flags);
+        RawDudeBehavior.PostDestroyNative(Pool, SidLists.Dudes, sid, flags, (parent, mode) => CommonDeletion().PostDestroy(parent, mode));
     }
 
     /// <summary>두 실제 VT의 그림자 생성·표시·삭제와 공통 깊이를 같은 본체에 연결한다. 0.584에서 추가됐다.</summary>

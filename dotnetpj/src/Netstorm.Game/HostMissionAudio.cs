@@ -18,8 +18,8 @@ public sealed partial class HostMissionAudio : IDisposable
     private readonly SoundPlayer _player;
     /// <summary>소리 프로세스의 원문 벽시계 공급이다.</summary>
     private readonly Func<double> _wallSeconds;
-    /// <summary>미션마다 새 프로세스 상태를 빌리되 마지막 연결만 현재 프레임을 갱신한다.</summary>
-    private SoundProcessState? _processState;
+    /// <summary>같은 Client의 장기 장부를 빌리며 마지막 미션 연결만 현재 프레임을 갱신한다.</summary>
+    private RawSoundProcessState? _processState;
     /// <summary>현재 미션의 보호막과 건설이 공유하는 실제 소리 프로세스 생성기다.</summary>
     private SoundProcessSystem? _soundProcesses;
     /// <summary>다른 세션의 소리 프로세스를 빌리지 않도록 현재 실제 미션을 식별한다.</summary>
@@ -39,11 +39,9 @@ public sealed partial class HostMissionAudio : IDisposable
     public RawPriestWorldEffects BindPriest(HostSession session)
     {
         ArgumentNullException.ThrowIfNull(session); _ = session.BuildPlayerWorldHooks();
-        _processState = new SoundProcessState
-        {
-            SharedProcessType = session.GameAux.SoundProcessTypeBox,
-            Debug = new RawCheckingFlag(() => session.AiChecking.Read()),
-        };
+        _processState = session.WorldSoundState;
+        // 같은 실제 이름표와 단발 위치음만 장기 Wind에 빌리며 토큰/stamp를 초기화하지 않는다.
+        _ = session.BindWorldAttackSound(_list, (x, y, token) => _player.PlayOnceAt(x, y, token, 0, 0));
         var system = new SoundProcessSystem(session.PlayerProcesses, _processState,
             SoundProcessSystem.MakeSoundProcessHooks(_player, _wallSeconds));
         _soundProcesses = system; _soundSession = session;
@@ -76,6 +74,19 @@ public sealed partial class HostMissionAudio : IDisposable
 
     /// <summary>같은 Client 프레임 카운터를 연결된 소리 상태에 반영한다.</summary>
     public void SetFrame(uint frame) { if (_processState is not null) _processState.Frame = frame; }
+
+    /// <summary>같은 현재 음향 Session/이름표와 실제 정지 판정을 비행 Frame에 빌린다.</summary>
+    public void BindFlyerWorld(HostSession session, Func<bool> paused)
+    {
+        if (!ReferenceEquals(session, _soundSession) || _soundProcesses is null) throw new InvalidOperationException("비행 소리의 같은 실제 미션 필요");
+        session.BuildFlyerWorldDevices(_list, (x, y, token) => _player.PlayOnceAt(x, y, token, 0, 0), paused);
+        session.BuildFlyerPostPopWorldDevices(_list, _soundProcesses);
+    }
+    /// <summary>같은 현재 벽시계를 실제 주문 소환의 사용하지 않는 지역 seed 계산에 빌린다.</summary>
+    public void BindBombSummons(HostSession session)
+    {
+        if (!ReferenceEquals(session, _soundSession)) throw new InvalidOperationException("주문 소환의 같은 실제 음향 Session 필요"); session.BuildBombSummonsWorldDevices(_wallSeconds);
+    }
 
     /// <summary>실제 연소가 소유한 비영 소리만 같은 원문 재생기로 정지한다.</summary>
     public void StopEffect(uint sound) { if (sound != 0) _player.Stop(sound); }

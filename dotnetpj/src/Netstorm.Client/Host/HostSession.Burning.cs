@@ -92,6 +92,7 @@ public sealed partial class HostSession
     public void ReleaseBurningWorld()
     {
         EnsureRuntimeCanRelease();
+        ReleaseLightningWorld();
         ReleaseDropIslandWorld();
         ReleaseShrapnelWorld();
         ReleaseConstructionWorld();

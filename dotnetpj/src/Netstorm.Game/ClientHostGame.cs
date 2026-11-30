@@ -243,6 +243,8 @@ public sealed partial class ClientHostGame : Game
             // 공통 삭제 다음에 실제 장기 finder/피해 효과를 연결하며 큰 효과는 선택 시 현재 Runtime을 유지한다.
             owner.BindNativeDamageableDevices(sound =>
                 (_missionAudio ?? throw new InvalidOperationException("피해 삭제 소리의 실제 장기 음향 장치 미연결")).PlayDamageableSound(sound));
+            // 순수 Dude 본문은 장기에 두고 큰 이동만 현재 Session/Runtime을 대여한다.
+            owner.BindNativeDudeDevices();
             // 같은 장기 목록/Player를 쓰는 신전 삭제도 첫 Session 대여 전에 준비한다.
             owner.BindNativeRegionLifecycle(RefreshNativeProduction);
             owner.BindNativeSurfaceLifetime((x, y, name, flags) =>

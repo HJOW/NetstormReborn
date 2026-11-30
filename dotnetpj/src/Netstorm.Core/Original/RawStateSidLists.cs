@@ -7,6 +7,18 @@ namespace Netstorm.Core.Original;
 /// </summary>
 public sealed class RawStateSidLists
 {
+    /// <summary>0040ea00의 현재 signed count 아래 항목만 안정 압축하며 꼬리/용량을 보존한다.</summary>
+    public static void Remove(RawPostPopList list, uint sid)
+    {
+        uint removed = 0;
+        // 음수 count는 배열/용량을 읽지 않고 각 정상 반복은 현재 배열과 count를 다시 빌린다.
+        for (int index = 0; index < unchecked((int)list.Count); index++)
+        {
+            Span<uint> entries = list.Storage; if (index >= entries.Length) throw new ArgumentOutOfRangeException(nameof(list), "SID 목록 제거의 현재 물리 범위");
+            uint value = entries[index]; if (value == sid) removed++; else list.Storage[checked(index - (int)removed)] = value;
+        }
+        list.Count = unchecked(list.Count - removed);
+    }
     /// <summary>실제 정적 생성 순서대로 등록하는 Native 헤더 주소 9개.</summary>
     private static readonly uint[] Headers =
     [

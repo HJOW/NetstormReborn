@@ -27,13 +27,13 @@ public sealed partial class HostSession
     private void DiagnoseFlyerBody(uint line)
     {
         string expression = line switch { 0x2e3 or 0x41d => "server", 0x904 or 0x8ee => "flyer.getGenus() & gFLYER", 0x8f5 => "processSid", _ => throw new ArgumentOutOfRangeException(nameof(line), "비행의 다른 진단 위치") };
-        FixedPacketNeed(_squidPacketStorage).AssertDisplay(expression, @"\Ns\O\Flyer.cpp", line);
+        FixedPacketNeed(_squidPacketStorage ?? _surfaceStorage).AssertDisplay(expression, @"\Ns\O\Flyer.cpp", line);
     }
     /// <summary>같은 현재 서버/시각/TYPE/checking과 실제 Host 조회만 빌리며 큰 장치는 미리 실행하지 않는다.</summary>
     private void BindFlyerProcessDevices()
     {
         if (_flyerProcess is not null) return;
-        RawSurfaceStorage storage = FixedPacketNeed(_squidPacketStorage); FlyerProcessHooks input = _squidPacketEffects?.Flyer?.Copy() ?? new();
+        RawSurfaceStorage storage = FixedPacketNeed(_squidPacketStorage ?? _surfaceStorage); FlyerProcessHooks input = _squidPacketEffects?.Flyer?.Copy() ?? new();
         _flyerProcessLookup = new(Pool, DestroyWorldObject);
         var globals = new FlyerProcessGlobals(() => Gameplay.Authority.Server, () => PlayerProcessClock.Now, GameAux.FlyerProcessTypeBox) { Checking = new(() => AiChecking.Read()) };
         _flyerProcess = new(Pool, FixedPacketNeed(_terrainPopTypes), globals, new()
@@ -41,8 +41,10 @@ public sealed partial class HostSession
             Assertion = DiagnoseFlyerBody, FindProcess = (parent, type) => (ushort)FixedPacketNeed(_flyerProcessLookup).Find(parent, type),
             Fields = form => (PlayerProcesses.FromForm(form) as FlyerProcess ?? throw new InvalidOperationException("비행 Form의 현재 PID/원문 미연결")).Fields,
             Attach = AttachReservedFlyerProcess,
-            Frame = fields => FixedPacketNeed(input.Frame)(fields), Notify = (fields, message, first, second) => FixedPacketNeed(input.Notify)(fields, message, first, second),
-            ParentDying = fields => FixedPacketNeed(input.ParentDying)(fields), Pieces = parent => FixedPacketNeed(input.Pieces)(parent), Destroy = (parent, flags) => DestroyWorldObject(parent, flags),
+            Frame = fields => { if (_worldFlyerFrame is not null) RunWorldFlyerFrame(fields); else FixedPacketNeed(input.Frame)(fields); },
+            Notify = (fields, message, first, second) => { if (_worldFlyerFrame is not null) WorldFlyerFrame.Notify(fields, message, first, second); else FixedPacketNeed(input.Notify)(fields, message, first, second); },
+            ParentDying = fields => { if (_worldFlyerFrame is null) FixedPacketNeed(input.ParentDying)(fields); else if (BinaryPrimitives.ReadUInt32LittleEndian(fields.Bytes) == 0x509f24) WorldSunFlyerFrame.ParentDying(fields); else WorldFlyerFrame.ParentDying(fields); },
+            Pieces = parent => { if (_worldFlyerFrame is not null) _ = AddWorldShrapnel(parent, ShrapnelKind.Explosion); else FixedPacketNeed(input.Pieces)(parent); }, Destroy = (parent, flags) => DestroyWorldObject(parent, flags),
         });
         BindFlyerPacketTransmission(storage);
     }
@@ -116,7 +118,7 @@ public sealed partial class HostSession
     private FlyerProcessFields CurrentFlyerProcess(uint parent, uint line)
     {
         uint type = GameAux.FlyerProcessTypeBox.Value; int parentSid = FlyerParentSid(parent); int form = FixedPacketNeed(_flyerProcessLookup).Find(parentSid, type);
-        if (form == 0) FixedPacketNeed(_squidPacketStorage).AssertDisplay("processSid", @"\Ns\O\Flyer.cpp", line);
+        if (form == 0) FixedPacketNeed(_squidPacketStorage ?? _surfaceStorage).AssertDisplay("processSid", @"\Ns\O\Flyer.cpp", line);
         return (PlayerProcesses.FromForm(form) as FlyerProcess ?? throw new InvalidOperationException("비행 명령의 현재Form PID에 대한 실제 outer 미연결")).Fields;
     }
     /// <summary>00426490은 먼저command DWORD만 읽고1/2/3에서만parent를 읽어 현재 기한을 변경한다.</summary>

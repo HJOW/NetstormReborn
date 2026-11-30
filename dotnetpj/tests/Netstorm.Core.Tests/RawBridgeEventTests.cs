@@ -343,4 +343,15 @@ public sealed class RawBridgeEventTests
         // 다리 슬롯은 지워지되 새 객체의 표면 알림은 다리 타입일 때만 나간다
         Assert.Contains("N:60", scene.Events);
     }
+
+    /// <summary>현재 세 주소가 반대인 독립 기본값보다 우선하고 TYPE는 낮은BYTE로 줄이지 않는다.</summary>
+    [Theory]
+    [InlineData(true)] [InlineData(false)]
+    public void CurrentStateReadsFullRoleAndEachAuthorityDebugValue(bool matching)
+    {
+        var scene = new Scene { Neighbor = 70 }; bool authority = true, debug = false; uint type = matching ? BridgeType : 0x1000052;
+        RawBridgeEvents body = scene.Events_(new BridgeEventState { Authority = false, DebugKeep = true, BridgeType = BridgeType }); body.BindCurrentState(() => authority, () => debug, () => type);
+        body.ConvertEnd(Bridge, 20, 100); Assert.Contains("N:50", scene.Events); Assert.Equal(matching, scene.Events.Contains("N:60")); scene.Events.Clear();
+        authority = false; body.ConvertEnd(Bridge, 20, 100); Assert.Empty(scene.Events); authority = true; debug = true; body.ConvertEnd(Bridge, 20, 100); Assert.Empty(scene.Events);
+    }
 }

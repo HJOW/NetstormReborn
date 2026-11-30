@@ -75,6 +75,8 @@ public sealed partial class ClientHostGame
             session.BuildWorldDeletionRootDevices();
             // 이후 Damageable 드롭이 같은 실제 Dude 생성/Pop/Regular 장치를 사용하도록 적재 전에 조립한다.
             session.BuildDudeSpawnTaskDevices();
+            // 지면 충돌의 주변 반응도 같은 현재 자산/Regular·연소/대피 장치를 빌린다.
+            session.BuildDudeNoticeWorldDevices(assets.Definitions);
             // Damageable 폭발이 요구하는 실제 anim 생성/정기/삭제를 같은 적재 전 Session에 준비한다.
             session.BuildGunImpactDevices();
             // 사제 파생 전처리도 같은 실제 장기 Damageable 몸체를 사용한다.
@@ -89,6 +91,20 @@ public sealed partial class ClientHostGame
             session.BuildBombStatusWorldDevices((expression, file, line) => WriteNativeDiagnosticLog(29, $"{expression} {file}:{line:x}"));
             // 같은 실제 힐/하드너와 버스트가 현재 HP/프레임·난수/Host를 빌린다.
             session.BuildBombHealingWorldDevices();
+            // 네 직접 피해도 같은 현재 공장·가상 피해와 실제 빔/화면/음향을 빌린다.
+            session.BuildBombStrikeWorldDevices((x, y) => audio.PlayEffectAt(x, y, "thunderCrack.wav", 0));
+            // 트리즌도 현재 소유권·펜스·받침/이웃·플레어 본체를 같은 Session에 연결한다.
+            session.BuildBombTreasonWorldDevices();
+            // 장기 Wind/후속 비행도 같은 현재 실제 표적·방향/Player 자료를 사용한다.
+            session.BuildGunTargetWorldDevices(assets.Definitions);
+            // 비행 제어/검색·피격도 기존 공통 본체/Host·실제 장기 소리와 현재 정지를 빌린다.
+            audio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());
+            // Wind/맨 오 워 자격의 실제 소환도 현재 장기 spawns·생성/Host와 같은 벽시계를 빌린다.
+            audio.BindBombSummons(session);
+            // World 정기 사슬에도 같은 장기 다리 사건·끝 칸 변환을 연결한다.
+            session.BuildBridgeEventWorldDevices();
+            // 주변 Dude의 대피는 실제 현재 속도·정지/도착·음향과 같은 로컬 경로를 사용한다.
+            audio.BindDudeMotion(session, assets.Definitions);
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

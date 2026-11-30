@@ -395,7 +395,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
                     SetOwner = (sid, owner) => SetAssetOwner(sid, owner),
                     Pop = (sid, x, y, flags) => Pop(sid, x, y, flags),
                 };
-                _events = new RawBridgeEvents(_storage.Pool, _eventState, eventHooks);
+                _events = _storage.UsesNativeTransmissionDevices() ? _storage.BridgeRegular() : new RawBridgeEvents(_storage.Pool, _eventState, eventHooks);
                 // 감시 쌍은 같은 풀·공통 삭제·Form 분배 훅으로 독립 관찰 계약을 유지한다. 원본 Impl 독립 typed 경로의 감시 쌍 생성을 직역한다. 2026-11-10 F2d 월드 본체 조립 감시 쌍 이식에서 추가됐다.
                 RawSquidDestroy dependDestroy = baseDestroy;
                 SquidDestroyHooks dependFallback = _formDispatch.Hooks();

@@ -157,6 +157,25 @@ public sealed class RawBridgeEvents
     /// <summary>외부 효과 연결 지점.</summary>
     private readonly BridgeEventHooks _hooks;
 
+    /// <summary>Native의 같은 현재 권한을 소비 위치에서 읽는다.</summary>
+    private Func<bool>? _currentAuthority;
+    /// <summary>같은 현재 디버그 유지 모드를 읽는다.</summary>
+    private Func<bool>? _currentDebugKeep;
+    /// <summary>같은 현재 다리 TYPE의 전체 DWORD를 읽는다.</summary>
+    private Func<uint>? _currentBridgeType;
+    /// <summary>원문 BindCurrentState의 세 주소를 값 초기화 없이 결합한다.</summary>
+    public void BindCurrentState(Func<bool> authority, Func<bool> debugKeep, Func<uint> bridgeType)
+    {
+        ArgumentNullException.ThrowIfNull(authority); ArgumentNullException.ThrowIfNull(debugKeep); ArgumentNullException.ThrowIfNull(bridgeType);
+        _currentAuthority = authority; _currentDebugKeep = debugKeep; _currentBridgeType = bridgeType;
+    }
+    /// <summary>현재 Native 주소 또는 기존 독립 상태를 읽는다.</summary>
+    private bool Authority() => _currentAuthority?.Invoke() ?? _state.Authority;
+    /// <summary>현재 Native 디버그 주소 또는 기존 독립 상태를 읽는다.</summary>
+    private bool DebugKeep() => _currentDebugKeep?.Invoke() ?? _state.DebugKeep;
+    /// <summary>현재 Native 전체 TYPE 주소 또는 기존 독립 상태를 읽는다.</summary>
+    private uint BridgeType() => _currentBridgeType?.Invoke() ?? _state.BridgeType;
+
     /// <summary>
     /// 풀·상태·효과를 받아 다리 사건 처리기를 만든다. 참조 대상은 이 객체보다 오래 살아야 한다.
     /// </summary>
@@ -196,7 +215,7 @@ public sealed class RawBridgeEvents
         if (eventCode == DestroyEvent)
         {
             // 권한이 없으면 아무것도 하지 않고 끝난다
-            if (!_state.Authority)
+            if (!Authority())
             {
                 return EventEnd;
             }
@@ -205,7 +224,7 @@ public sealed class RawBridgeEvents
         }
         if (eventCode == FallEvent)
         {
-            if (!_state.Authority)
+            if (!Authority())
             {
                 return EventEnd;
             }
@@ -228,7 +247,7 @@ public sealed class RawBridgeEvents
     public void ConvertEnd(int bridge, float x, float y)
     {
         // 진단 플래그가 켜져 있거나 권한이 없으면 그대로 둔다
-        if (_state.DebugKeep || !_state.Authority)
+        if (DebugKeep() || !Authority())
         {
             return;
         }
@@ -342,7 +361,7 @@ public sealed class RawBridgeEvents
     {
         Put(_pool.AllocatedBytes(sid), WordOffset, word, 2);
         // 다리 타입일 때만 표면 알림을 부른다
-        if (_pool.Slot(sid)[TypeOffset] == _state.BridgeType)
+        if (_pool.Slot(sid)[TypeOffset] == BridgeType())
         {
             _hooks.NotifySurface!(sid);
         }

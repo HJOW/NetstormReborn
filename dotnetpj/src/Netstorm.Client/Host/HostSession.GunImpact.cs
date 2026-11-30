@@ -30,7 +30,7 @@ public sealed partial class HostSession
         var impact = new RawGunImpact(Pool, WorldFrames, frame, Game, state, RawGunImpact.MakeRuntimeHooks(Pool, factory, Kernel, PlayerProcesses, new()
         {
             Pop = (sid, x, y, flags) => { RequireWorldEffectLifetime(); PopWorldObject(sid, x, y, flags); },
-            Destroy = (sid, flags) => { RequireWorldEffectLifetime(); DestroyWorldObject(sid, flags); }, NotifyDudes = notifyDudes,
+            Destroy = (sid, flags) => { RequireWorldEffectLifetime(); DestroyWorldObject(sid, flags); }, NotifyDudes = notifyDudes ?? ((x, y) => WorldDudeNotice.Around(x, y)),
         }));
         RegularHandler? previous = PlayerProcesses.Regular();
         // 현재 World의 Regular는 장기 기본 분배보다 우선하므로 anim을 명시적으로 같은 Native 본체에 연결한다.
