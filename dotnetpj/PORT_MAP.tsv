@@ -2232,3 +2232,12 @@ cpppj/src/o/RawPriestDamage.cpp	Netstorm.Client/Host/HostSession.PriestDamage.cs
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PriestDamage.cs	c051bdd4b68b047c2309669c343bba80eee34575	session
 cpppj/src/client/MessageBoard.cpp	Netstorm.Client/Gump/MessageBoard.cs	a2f7e7e49ab1ba22d8b8c33d6428cf5e93ce020d	L1
 cpppj/src/client/MessageBoard.h	Netstorm.Client/Gump/MessageBoard.cs	a2f7e7e49ab1ba22d8b8c33d6428cf5e93ce020d	port
+cpppj/src/client/MessageGump.cpp	Netstorm.Client/Gump/MessageGump.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	L1
+cpppj/src/client/MessageGump.h	Netstorm.Client/Gump/MessageGump.Types.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port
+cpppj/src/client/MessageGump.cpp	Netstorm.Client/Gump/MessageTextFormat.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port
+cpppj/src/client/WarningMessages.cpp	Netstorm.Client/Host/HostWarningMessages.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port
+cpppj/src/client/WarningMessages.h	Netstorm.Client/Host/HostWarningMessages.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port
+cpppj/src/client/GameTimeDisplay.cpp	Netstorm.Client/ClientGameplayGlobals.MessageClock.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	L1
+cpppj/src/client/ClientGameplayGlobals.h	Netstorm.Client/ClientGameplayGlobals.MessageClock.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port
+cpppj/src/client/ClientChallengeGlobals.cpp	Netstorm.Client/ClientChallengeGlobals.MessageName.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.WarningMessages.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port

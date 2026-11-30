@@ -8,7 +8,7 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client.Tests; // 실제 자산/공통 트리로 생산 부모의 전체 초기 생성과 수명을 검사한다.
 
 /// <summary>Source ProductionInitialContext의 실제8노드/현재 예산/부분 실패를 재현한다.</summary>
-public sealed class HostProductionWindowsTests
+public sealed partial class HostProductionWindowsTests
 {
     /// <summary>직접 부착한 객체 메뉴를 중복 부착하지 않고 이전 sticky 팝업을 정리한다.</summary>
     [Fact]

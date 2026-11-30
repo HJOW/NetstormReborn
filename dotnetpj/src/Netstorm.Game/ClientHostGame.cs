@@ -291,6 +291,7 @@ public sealed partial class ClientHostGame : Game
             // 생산 Form과 UI 노드는 해당 물리와 세션을 반납하기 전에 정리한다.
             _missionProduction?.Dispose(); _missionProduction = null;
             _nativeChatWindows?.Dispose();
+            _nativeWarnings?.Dispose(); _nativeWarnings = null;
             _htmlWindows?.CloseAll();
             _gumpFormRuntime?.Dispose(); _gumpFormRuntime = null;
             // 객체 출력기는 빌린 세션·색표보다 먼저 반납한다.
@@ -374,6 +375,7 @@ public sealed partial class ClientHostGame : Game
         _htmlText = new HostHtmlText(_mainMenu, _htmlWindows, _driver.Screen, Poll, (_, _) => _menuDirty = true,
             cursor => _cursor.Set((GameCursor)cursor), _buttonSound.PlayByName);
         _htmlText.Bind(_htmlWindows);
+        InitializeNativeWarningMessages();
         InitializeNativeTextPictures();
         InitializeNativeProductionContext();
         BindNativeMapView(() => (_mainMenu ?? throw new InvalidOperationException("현재 지도 영역의 실제 메뉴 owner 미설치")).CurrentMapView);
