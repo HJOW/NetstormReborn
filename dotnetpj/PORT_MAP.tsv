@@ -2259,3 +2259,4 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BombHea
 cpppj/src/o/RawBombHeal.cpp	Netstorm.Client/Host/HostSession.BombHealing.cs	d07c93b25c399b99b511bc5940e76f7bd7f39b1e	port
 cpppj/src/o/RawBombHardener.cpp	Netstorm.Client/Host/HostSession.BombHealing.cs	d07c93b25c399b99b511bc5940e76f7bd7f39b1e	port
 cpppj/src/o/SquidPostPop.cpp	Netstorm.Client/Host/HostSession.BombHealing.cs	d07c93b25c399b99b511bc5940e76f7bd7f39b1e	port
+cpppj/src/o/RawLightningPath.cpp	Netstorm.Core/Original/RawLightningPath.cs	85f61b4855c3c5672a16cdbe413ca2894c415fc0	L1
