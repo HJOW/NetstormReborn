@@ -1,8 +1,8 @@
-// 건설 취소의 실제 환불·SP 조회·가산을 복원한다. 배치/비용 부족 부모는 후속 이식이다.
+// 건설 취소의 실제 환불·SP 조회·가산을 복원한다. 비용 부족 본체는 같은 모듈의 분할 파일에 둔다.
 namespace Netstorm.Core.Original;
 
 /// <summary>cpppj/src/o/RawConstructionPlace.h의 환불에서 소비하는 현재 전역이다.</summary>
-public sealed class ConstructionPlaceState
+public sealed partial class ConstructionPlaceState
 {
     /// <summary>독립 입력의 로컬 Player 번호다.</summary>
     public uint LocalPlayer { get; set; }
@@ -38,7 +38,7 @@ public readonly record struct ConstructionMoneyNotice
 }
 
 /// <summary>건설 환불과 SP 조회가 호출하는 실제 장부/통지 함수 값이다.</summary>
-public sealed record ConstructionPlaceHooks
+public sealed partial record ConstructionPlaceHooks
 {
     /// <summary>현재 Player의 SP 저장소를 읽는다.</summary>
     public Func<uint, float>? StoredSp { get; init; }
@@ -50,8 +50,8 @@ public sealed record ConstructionPlaceHooks
     public Action<uint, ConstructionMoneyNotice>? SendMoney { get; init; }
 }
 
-/// <summary>cpppj/src/o/RawConstructionPlace.cpp의 Refund/Money/AddMoney 본체다. Place/Reject/Charge는 아직 제공하지 않는다.</summary>
-public sealed class RawConstructionPlace
+/// <summary>cpppj/src/o/RawConstructionPlace.cpp의 환불·SP와 비용 부족 본체다. 조각 배치는 후속 이식한다.</summary>
+public sealed partial class RawConstructionPlace
 {
     /// <summary>원문 x87 signed64 정수 변환의 배타적 절댓값 상한이다.</summary>
     private const double FtolLimit = 9223372036854775808.0;

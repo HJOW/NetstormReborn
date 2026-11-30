@@ -1140,8 +1140,8 @@ cpppj/src/o/RawConstructionLifetime.h	Netstorm.Core/Original/RawConstructionLife
 cpppj/src/o/RawConstructionLifetime.h	Netstorm.Core/Original/RawRenderRegistry.cs	3e6286eb8bab56d6cbf26b35d567ab410ac1afde	L1
 cpppj/src/o/RawConstructionLocal.h	Netstorm.Core/Original/RawAiDeployment.cs	3a0459751adcd933f0d8009b224a4b45f1c6fc65	port
 cpppj/src/o/RawConstructionPacket.cpp	Netstorm.Client/ClientVariablePacketObservers.cs	77a0c3a47d5e54547da7fb0bb242161c3cd8020b	port
-cpppj/src/o/RawConstructionPlace.cpp	Netstorm.Core/Original/RawConstructionPlace.cs	ed29febb166d93babcd8d0ba4efc01616dc6aea8	port
-cpppj/src/o/RawConstructionPlace.h	Netstorm.Core/Original/RawConstructionPlace.cs	ed29febb166d93babcd8d0ba4efc01616dc6aea8	port
+cpppj/src/o/RawConstructionPlace.cpp	Netstorm.Core/Original/RawConstructionPlace.cs	397b93b3fdafb068f8615beb438f8bef4e7018b1	port
+cpppj/src/o/RawConstructionPlace.h	Netstorm.Core/Original/RawConstructionPlace.cs	397b93b3fdafb068f8615beb438f8bef4e7018b1	port
 cpppj/src/o/RawConstructionProcess.cpp	Netstorm.Core/Original/RawConstructionProcess.cs	c649f855d7f19a87fe78fb5abd14d0024db57544	port
 cpppj/src/o/RawConstructionProcess.h	Netstorm.Core/Original/RawConstructionProcess.cs	c649f855d7f19a87fe78fb5abd14d0024db57544	port
 cpppj/src/o/RawConstructionVisual.cpp	Netstorm.Core/Original/RawConstructionVisual.cs	aeb716130615169471daa2a03227af9e97f643c9	L1
@@ -2378,3 +2378,5 @@ cpppj/src/o/RawConstructionConfirm.h	Netstorm.Core/Original/RawConstructionConfi
 cpppj/src/o/RawConstructionConfirm.cpp	Netstorm.Core/Original/CanonDecoder.cs	04e5aa1a2bcdfdf83dc8af63de3f2850efb1d710	L1
 cpppj/src/o/RawConstructionRequest.cpp	Netstorm.Core/Original/RawConstructionRequest.cs	2874712bb5631ff2944fa86e3e69ffb1ff0b5862	L1
 cpppj/src/o/RawConstructionRequest.h	Netstorm.Core/Original/RawConstructionRequest.cs	2874712bb5631ff2944fa86e3e69ffb1ff0b5862	L1
+cpppj/src/o/RawConstructionPlace.cpp	Netstorm.Core/Original/RawConstructionPlace.Financial.cs	397b93b3fdafb068f8615beb438f8bef4e7018b1	port
+cpppj/src/o/RawConstructionPlace.h	Netstorm.Core/Original/RawConstructionPlace.Financial.cs	397b93b3fdafb068f8615beb438f8bef4e7018b1	port
