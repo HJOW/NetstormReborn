@@ -69,6 +69,8 @@ public sealed partial class ClientHostGame
             {
                 int mode = 1; startup.Configuration.ReadInt("theammode", ref mode); return unchecked((uint)mode);
             });
+            // 신규 일반 Fort의 population이 고르는 임시 객체 삭제를 World 적재 전에 같은 전체 가상 분배에 연결한다.
+            session.BuildWorldDeletionRootDevices();
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);
             pendingSurface = null;
             _missionRuntime = runtime; _missionSession = session; _missionBurning = burning;

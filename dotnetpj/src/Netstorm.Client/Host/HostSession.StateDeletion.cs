@@ -37,7 +37,8 @@ public sealed partial class HostSession
     public RawSquidFormDispatch BuildWorldDeletionRootDevices()
     {
         SquidProcessHost processes = PlayerProcesses ?? throw new InvalidOperationException("월드 전체 삭제의 실제 프로세스 Runtime 미연결");
-        RawSurfaceStorage storage = FixedPacketNeed(_squidPacketStorage);
+        // 적재 중 population도 수신기 설치 전에 삭제하므로 같은 Session이 빌린 실제 Surface를 우선한다.
+        RawSurfaceStorage storage = _surfaceStorage ?? FixedPacketNeed(_squidPacketStorage);
         RawSquidFormDispatch dispatch = new(Pool, processes.Destroy(), storage.DefaultProcessAssetHooks(), AssetDestroyFull);
         dispatch.Bind(processes);
         dispatch.Bind(_worldDependencies ?? BuildDependencyWorldDevices());

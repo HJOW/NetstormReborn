@@ -12,7 +12,8 @@ public sealed partial class HostPriestWorldLiveTests
 {
     /// <summary>제품 흐름과 같은 순서로 사제·패킷 장치를 연결한 세션을 만든다.</summary>
     /// <param name="transmitted">실제 Native 방송 장치에 도달한 원시 패킷을 복사/관측하는 선택적 검사 장치다.</param>
-    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types, ClientSurfaceGlobals Surface) WorldDeletionRootScene(bool sharedNative = false, Action<ReadOnlyMemory<byte>>? transmitted = null)
+    /// <param name="bindPackets">거짓이면 적재 전 Editor처럼 패킷 수신기를 아직 설치하지 않는다.</param>
+    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types, ClientSurfaceGlobals Surface) WorldDeletionRootScene(bool sharedNative = false, Action<ReadOnlyMemory<byte>>? transmitted = null, bool bindPackets = true)
     {
         // 전체 Native 자산 가상 삭제는 Native 전송·선택 계약을 요구한다. typed 경로의 DefaultProcessAssetHooks는 거부한다.
         // 근거: RawSurfaceStorage.EmitDefaultAssetEffect의 UsesNativeTransmissionDevices 관문과
@@ -48,8 +49,26 @@ public sealed partial class HostPriestWorldLiveTests
         session.BuildPriestWorldDevices();
         surface.Storage.BindDisplayDiagnostics(new(), (text, file, line) => throw new InvalidOperationException($"객체 패킷 진단:{text} {file}:{line:x}"));
         session.BuildIslandPostPopDevices(types, session.WorldFrames);
-        session.BindSquidPacketDevices(surface.Storage, SquidPacketNames(session, types), new() { FormPacket = _ => { } });
+        if (bindPackets) session.BindSquidPacketDevices(surface.Storage, SquidPacketNames(session, types), new() { FormPacket = _ => { } });
         return (session, types, surface);
+    }
+
+    /// <summary>Native World 적재 전에는 패킷 수신기 없이도 같은 실제 Surface의 Form 가상 삭제를 수행한다.</summary>
+    [Fact]
+    public void NativeWorldDeletionRootWorksBeforePacketReceivers()
+    {
+        var (session, _, surface) = WorldDeletionRootScene(sharedNative: true, bindPackets: false);
+        try
+        {
+            RawSquidFormDispatch dispatch = session.BuildWorldDeletionRootDevices();
+            Assert.Same(surface.Storage.Pool, dispatch.Pool);
+            int parent = session.BuildPlayerWorldHooks().Create!(152, 2), calls = 0;
+            var observed = new ObservedWorldDeletionProcess(_ => calls++);
+            session.PlayerProcesses.Attach(observed, 10, parent, 0x50);
+            int form = observed.Form(); session.DestroyWorldObject(form, 0);
+            Assert.Equal(1, calls); Assert.NotEqual(0, session.Pool.Slot(form)[11] & RawSidPool.FreeBit);
+        }
+        finally { session.ReleasePlayerRecordViews(); }
     }
 
     /// <summary>좌표·타입·소유자·가상표를 직접 채운 원시 슬롯을 만든다.</summary>
