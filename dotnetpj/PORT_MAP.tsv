@@ -2325,3 +2325,5 @@ cpppj/src/o/RawBombEffect.cpp	Netstorm.Client/Host/HostSession.BombEffect.cs	732
 cpppj/src/client/RawSurfaceBomb.cpp	Netstorm.Client/ClientSurfaceGlobals.Bomb.cs	8257bf3e1b4ffdafa4834129a7d7e81d5e5df0cb	port
 cpppj/src/client/RawCampaignDevastation.inc	Netstorm.Client/Host/HostSession.BombRegular.cs	8257bf3e1b4ffdafa4834129a7d7e81d5e5df0cb	session
 cpppj/src/client/RawSurfaceBomb.cpp	Netstorm.Client/Host/HostSession.BombRegular.cs	8257bf3e1b4ffdafa4834129a7d7e81d5e5df0cb	session
+cpppj/src/o/RawGemReward.cpp	Netstorm.Core/Original/RawGemReward.cs	77a7c3fa984c93f5f94536c37366caf702a4aa29	L1
+cpppj/src/o/RawGemReward.h	Netstorm.Core/Original/RawGemReward.cs	77a7c3fa984c93f5f94536c37366caf702a4aa29	L1
