@@ -404,8 +404,9 @@ public sealed partial class RawSurfaceStorage
     {
         if (_virtualDestroy is null)
         {
-            // 단일 미션 전투의 기본 실행 상태(서버·권한 있음, 편집기 아님)를 빌린다.
-            _virtualDestroy = new RawSquidDestroyDispatch(BaseDestroy(), NeighborsExecutor(), BridgeDecayMode.SinglePlayer, GraphExecutor());
+            // 같은 장기 디버그 모드를 빌리고 실제 Native 권한/editor는 선택 소비 위치에서 읽는다.
+            _virtualDestroy = new RawSquidDestroyDispatch(BaseDestroy(), NeighborsExecutor(), () => NativeDestroyMode, GraphExecutor());
+            if (UsesNativeTransmissionDevices()) _virtualDestroy.BindCurrentModes(Authority, () => (_rewardDevices.Editor ?? throw new InvalidOperationException("장기 가상 삭제의 현재 Native editor owner 미연결")).Value);
         }
 
         return _virtualDestroy;

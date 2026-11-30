@@ -2299,3 +2299,6 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BombSum
 cpppj/src/o/RawWindSpell.cpp	Netstorm.Client/Host/HostSession.BombSummons.cs	8e3bc39f008a23ed0e6b806b5e41f41d37cf8e94	port
 cpppj/src/o/RawManoSpell.cpp	Netstorm.Client/Host/HostSession.BombSummons.cs	8e3bc39f008a23ed0e6b806b5e41f41d37cf8e94	port
 cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.ManoSpell.cs	8e3bc39f008a23ed0e6b806b5e41f41d37cf8e94	port
+cpppj/src/client/RawSurfaceLifetime.cpp	Netstorm.Core/Original/RawSurfaceStorage.BridgeRegular.cs	4a3edde03e27f0cef431dda912fa8a51ba14117e	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BridgeEvents.cs	4a3edde03e27f0cef431dda912fa8a51ba14117e	session
+cpppj/src/o/RawBridgeEvents.cpp	Netstorm.Client/Host/HostSession.BridgeEvents.cs	4a3edde03e27f0cef431dda912fa8a51ba14117e	port
