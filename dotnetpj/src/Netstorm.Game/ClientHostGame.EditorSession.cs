@@ -83,6 +83,8 @@ public sealed partial class ClientHostGame
             session.BuildDamageOwnerWorldDevices(WriteNativeDiagnosticLog);
             // 실제 사제 피격도 같은 현재 Frame/HP·감시·연소 owner를 빌린다.
             session.BuildPriestDamageWorldDevices();
+            // 실제 일반/건설 신전 피격도 같은 방어·삭제·연소·경고 UI를 빌린다.
+            BindNativeGeneralDamageWorld(session);
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

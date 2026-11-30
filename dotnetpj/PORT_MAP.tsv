@@ -2241,3 +2241,8 @@ cpppj/src/client/GameTimeDisplay.cpp	Netstorm.Client/ClientGameplayGlobals.Messa
 cpppj/src/client/ClientGameplayGlobals.h	Netstorm.Client/ClientGameplayGlobals.MessageClock.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port
 cpppj/src/client/ClientChallengeGlobals.cpp	Netstorm.Client/ClientChallengeGlobals.MessageName.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.WarningMessages.cs	c874afdc35e3590493034cc44d0d7212af5fa9bd	port
+cpppj/src/client/RawCampaignHitBindings.cpp	Netstorm.Client/Host/HostSession.GeneralDamage.cs	371d683ff3cb46f98370621a6c0161d02520227e	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralDamage.cs	371d683ff3cb46f98370621a6c0161d02520227e	session
+cpppj/src/o/RawSpecialDamage.cpp	Netstorm.Client/Host/HostSession.GeneralDamage.cs	371d683ff3cb46f98370621a6c0161d02520227e	port
+cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.GeneralDamage.cs	371d683ff3cb46f98370621a6c0161d02520227e	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.GeneralDamage.cs	371d683ff3cb46f98370621a6c0161d02520227e	session
