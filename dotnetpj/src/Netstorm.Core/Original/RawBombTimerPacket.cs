@@ -57,6 +57,13 @@ public static class RawBombTimerPacket
         }
         fields.EndTime = BitConverter.UInt64BitsToDouble(ReadValue(packet, 8, 8));
     }
+    /// <summary>독립 typed 송신의 실제40b390 엄격 관문으로 현재 WORD count의 길이만 확정한다.</summary>
+    public static void FinalizePacket(Span<byte> packet, bool writing)
+    {
+        if (!writing) return; uint count = (uint)ReadValue(packet, 16, 2);
+        if (count == ushort.MaxValue) throw new InvalidOperationException("원본 상태 타이머 대상 수 진단bda");
+        int offset = Bound(packet.Length, 2, 2); BinaryPrimitives.WriteUInt16LittleEndian(packet[offset..], unchecked((ushort)((count + 11) * 2)));
+    }
     /// <summary>상태 필터 없이 현재 목록에서 genus40000000인 첫 물리 SID를 선택한다.</summary>
     public static int Parent(RawSidPool pool, IReadOnlyList<OriginalTypeRecord> types, ReadOnlySpan<uint> members)
     {

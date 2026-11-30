@@ -761,4 +761,10 @@
     <None Include="../../../cpppj/tests/fixtures/bomb-timer-constructor-x86.tsv" Link="X86/bomb-timer-constructor-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/bomb-timer-packet-x86.tsv" Link="X86/bomb-timer-packet-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 원문 폭발2082/추상64·상태 주문612입력을 사본 없이 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/bomb-blast-x86.tsv" Link="X86/bomb-blast-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/bomb-blast-dais-x86.tsv" Link="X86/bomb-blast-dais-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/bomb-status-x86.tsv" Link="X86/bomb-status-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
