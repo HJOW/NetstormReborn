@@ -751,4 +751,8 @@
     <!-- 원문 두 x87 정밀도의 실제 네 해시 주문 대상300입력을 사본 없이 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/bomb-targets-x86.tsv" Link="X86/bomb-targets-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 원문 두 x87 정밀도의 주문 효과 수신1676입력을 사본 없이 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/bomb-effect-x86.tsv" Link="X86/bomb-effect-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
