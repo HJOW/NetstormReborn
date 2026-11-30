@@ -140,4 +140,17 @@ public sealed class RawBombBlastTests
         scene.Pool.RawSlot(60)[10] = 158; scene.Pool.RawSlot(60)[34] = 255; Assert.Throws<ArgumentOutOfRangeException>(() => body.Apply(50, 60));
         Assert.Throws<ArgumentException>(() => new RawBombBlast(new(24000), scene.Types, scene.Frames, scene.Coordinates, scene.State, new()));
     }
+    /// <summary>반경 효과 뒤 현재 권한을 다시 읽고 반대인 독립 기본값으로 대신하지 않는다.</summary>
+    [Fact]
+    public void NativeCurrentAuthorityIsReadAfterRadiusEffect()
+    {
+        var scene = new Scene(); uint[] input = new uint[23]; input[1] = 70; input[2] = 4; input[8] = 65535; input[9] = 51; input[10] = 1; input[11] = 2; input[14] = B(50); input[15] = B(60); input[16] = B(70); input[17] = B(60); scene.Prepare(string.Join(',', input)); uint current = 0, next = 1; scene.State.Boss = 0; scene.State.CurrentBoss = () => current; BombBlastHooks hooks = scene.Hooks(); hooks.Radius = (_, _) => { current = next; return 0; }; var body = new RawBombBlast(scene.Pool, scene.Types, scene.Frames, scene.Coordinates, scene.State, hooks);
+        body.Apply(50, 51); Assert.Single(scene.Trace); Assert.StartsWith("edge:", scene.Trace[0]); scene.Trace.Clear(); scene.State.Boss = 1; next = 0; body.Apply(50, 51); Assert.Empty(scene.Trace);
+    }
+    /// <summary>특별 TYPE는 현재 전체 DWORD로 비교하고 낮은BYTE만 같은 다른 역할을 허용하지 않는다.</summary>
+    [Fact]
+    public void NativeCurrentSpecialRoleKeepsFullDword()
+    {
+        var scene = new Scene(); uint[] input = new uint[23]; input[1] = 150; input[9] = 51; scene.Prepare(string.Join(',', input)); uint current = 150; scene.State.CurrentGrowingRainBlockerType = () => current; var body = new RawBombBlast(scene.Pool, scene.Types, scene.Frames, scene.Coordinates, scene.State, new()); Assert.True(body.MayTarget(51)); current = 0x1000096; Assert.False(body.MayTarget(51));
+    }
 }

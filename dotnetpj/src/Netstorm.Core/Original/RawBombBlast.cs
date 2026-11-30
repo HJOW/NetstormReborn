@@ -8,12 +8,24 @@ public sealed class BombBlastState
 {
     /// <summary>원문540bc4의 현재 권한 DWORD다.</summary>
     public uint Boss { get; set; }
+    /// <summary>실제 Native 권한의 현재 DWORD를 소비 위치에서 읽는다.</summary>
+    public Func<uint>? CurrentBoss { get; set; }
     /// <summary>현재 성장 중인 레인 블러커 TYPE다.</summary>
     public uint GrowingRainBlockerType { get; set; } = 150;
+    /// <summary>실제 Native 성장 중인 레인 블러커의 전체 DWORD 역할이다.</summary>
+    public Func<uint>? CurrentGrowingRainBlockerType { get; set; }
     /// <summary>현재 사제 TYPE다.</summary>
     public uint PriestType { get; set; } = 158;
+    /// <summary>실제 Native 사제의 전체 DWORD 역할이다.</summary>
+    public Func<uint>? CurrentPriestType { get; set; }
     /// <summary>owner*9+owner로 읽는81DWORD의 현재 동맹 자료다.</summary>
     public uint[] Alliances { get; set; } = new uint[81];
+    /// <summary>현재 Native 권한 또는 독립 관측 입력을 선택한다.</summary>
+    public uint ReadBoss() => CurrentBoss?.Invoke() ?? Boss;
+    /// <summary>현재 Native 특별 대상 또는 독립 관측 입력을 선택한다.</summary>
+    public uint ReadGrowingRainBlockerType() => CurrentGrowingRainBlockerType?.Invoke() ?? GrowingRainBlockerType;
+    /// <summary>현재 Native 사제 또는 독립 관측 입력을 선택한다.</summary>
+    public uint ReadPriestType() => CurrentPriestType?.Invoke() ?? PriestType;
 }
 
 /// <summary>같은 실제 월드의 가상 반경/피해/삭제·지면 효과/다리 끝 칸 변환이다.</summary>
@@ -105,7 +117,7 @@ public sealed class RawBombBlast
             if (frame < 0 || frame >= codes.Count) throw new ArgumentOutOfRangeException(nameof(target), "Bomb 보호 프레임 범위");
             return (codes[frame].Flags & Protected) == 0;
         }
-        if (Read(target, 10, 1) == _state.GrowingRainBlockerType) return true;
+        if (Read(target, 10, 1) == _state.ReadGrowingRainBlockerType()) return true;
         return HasHitPoints(target) && (genus & AllowedGenus) != 0;
     }
     /// <summary>자격과 독립된 실제 효과로 free/dead/현재 HP 관문을 추가하지 않는다.</summary>
@@ -119,14 +131,14 @@ public sealed class RawBombBlast
             int radius = Need(_hooks.Radius)(parent, Read(parent, 0)); float sum = (float)((double)radius + halfWidth);
             double dx = (double)center.X - victim.X, dy = (double)center.Y - victim.Y, distance = Math.Sqrt(dx * dx + dy * dy), limit = (double)sum - 1.0;
             if (!(limit < distance)) Need(_hooks.Destroy)(target, Read(target, 0), 0x100048);
-            else if (_state.Boss != 0) Need(_hooks.Edge)(target, center.X, center.Y);
+            else if (_state.ReadBoss() != 0) Need(_hooks.Edge)(target, center.X, center.Y);
             return;
         }
         var position = TargetCenter(target); uint kindNow = Read(target, 10, 1);
-        if (kindNow == _state.PriestType && Allied(Read(parent, 34, 1), Read(target, 34, 1))) return;
-        if (kindNow == _state.GrowingRainBlockerType)
+        if (kindNow == _state.ReadPriestType() && Allied(Read(parent, 34, 1), Read(target, 34, 1))) return;
+        if (kindNow == _state.ReadGrowingRainBlockerType())
         {
-            if (_state.Boss != 0) Need(_hooks.Destroy)(target, Read(target, 0), 0x8100008);
+            if (_state.ReadBoss() != 0) Need(_hooks.Destroy)(target, Read(target, 0), 0x8100008);
         }
         else Need(_hooks.Damage)(target, Read(target, 0), 1000, (byte)Read(parent, 34, 1), parent);
         Need(_hooks.Ground)(position.X, position.Y);
