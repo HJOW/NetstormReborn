@@ -2281,3 +2281,7 @@ cpppj/src/o/RawSunFlyerFrame.h	Netstorm.Core/Original/RawSunFlyerFrame.cs	422e99
 cpppj/src/client/SoundProcess.h	Netstorm.Core/Original/RawSoundProcessState.cs	2332c5811e6100c008549995508f16c922d5c74c	port
 cpppj/src/client/RawSurfaceAttack.cpp	Netstorm.Core/Original/RawSurfaceStorage.SoundState.cs	2332c5811e6100c008549995508f16c922d5c74c	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.SoundState.cs	2332c5811e6100c008549995508f16c922d5c74c	session
+cpppj/src/client/RawSurfaceAttack.cpp	Netstorm.Core/Original/RawSurfaceStorage.Attack.cs	946f283d735ba437ed5b44e66576edc69f992faa	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GunTargetWorld.cs	946f283d735ba437ed5b44e66576edc69f992faa	session
+cpppj/src/o/RawGunTarget.cpp	Netstorm.Client/Host/HostSession.GunTargetWorld.cs	946f283d735ba437ed5b44e66576edc69f992faa	port
+cpppj/src/client/RawSurfaceAttack.cpp	Netstorm.Client/ClientSurfaceGlobals.Attack.cs	946f283d735ba437ed5b44e66576edc69f992faa	session

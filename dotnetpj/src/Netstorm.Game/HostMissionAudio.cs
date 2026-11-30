@@ -40,6 +40,8 @@ public sealed partial class HostMissionAudio : IDisposable
     {
         ArgumentNullException.ThrowIfNull(session); _ = session.BuildPlayerWorldHooks();
         _processState = session.WorldSoundState;
+        // 같은 실제 이름표와 단발 위치음만 장기 Wind에 빌리며 토큰/stamp를 초기화하지 않는다.
+        _ = session.BindWorldAttackSound(_list, (x, y, token) => _player.PlayOnceAt(x, y, token, 0, 0));
         var system = new SoundProcessSystem(session.PlayerProcesses, _processState,
             SoundProcessSystem.MakeSoundProcessHooks(_player, _wallSeconds));
         _soundProcesses = system; _soundSession = session;

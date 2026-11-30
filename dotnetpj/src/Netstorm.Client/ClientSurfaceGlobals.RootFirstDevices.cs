@@ -30,6 +30,8 @@ public sealed partial class ClientSurfaceGlobals
         ArgumentNullException.ThrowIfNull(refreshSp);
         ArgumentNullException.ThrowIfNull(rememberPlacement);
         ArgumentNullException.ThrowIfNull(unitLost);
+        // 장기 Wind는 같은 현재 전체 Runtime의 실제 표적/피해만 선택 위치에서 빌린다.
+        BindNativeAttackDevices();
 
         // PostPop 선택 재검사·실제 AI 통지는 같은 현재 Player/기억 선택을 읽는다.
         // 근거: cpppj ClientMain.cpp 448~455행.
