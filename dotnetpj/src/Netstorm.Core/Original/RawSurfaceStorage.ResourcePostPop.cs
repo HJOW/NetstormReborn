@@ -74,9 +74,9 @@ public sealed partial class RawSurfaceStorage
     public void BindBuriedResource(GameRandom random, Func<uint, uint> choose)
     {
         ArgumentNullException.ThrowIfNull(random); ArgumentNullException.ThrowIfNull(choose);
-        if (!UsesNativeTransmissionDevices() || _resourceDevices.Random is null || !ReferenceEquals(random, _resourceDevices.Random()) || _buriedChoose is not null || _resourceBuriedPostPop is not null)
+        if (!UsesNativeTransmissionDevices() || _resourceDevices.Random is null || !ReferenceEquals(random, _resourceDevices.Random()) || _buriedChoose is not null || _resourceBuriedPostPop is not null || _buriedRegular is not null)
             throw new InvalidOperationException("buried의 실제 최초 게임 난수/보상 선택 계약");
-        _buriedChoose = choose;
+        _buriedChoose = choose; _buriedRandom = random;
     }
     /// <summary>실제 직렬화 로딩 owner를 요구하고 선택 시점의 권한/보상/Bridge를 읽는다.</summary>
     public RawBuriedPostPop BuriedPostPop()

@@ -12,6 +12,31 @@ namespace Netstorm.Client.Tests;
 /// <summary>첫 Process 생성 뒤·첫 메뉴/World 전에 설치하는 실제 장치의 계약이다.</summary>
 public sealed class ClientSurfaceRootFirstDevicesTests
 {
+    /// <summary>보상 첫 설치는 자산/World 이전에 같은 owner만 결합하고 현재 게임값을 변경하지 않는다.</summary>
+    [Fact]
+    public void GemFirstInstallationKeepsSameClientAndRandomWithoutAssets()
+    {
+        using var scene = new Scene(); uint random = scene.Random.State(), free = scene.Surface.Storage.Pool.FreeCount; byte[] players = scene.Game.PlayerRecords.Records.ToArray();
+        Assert.Throws<InvalidOperationException>(() => scene.Surface.Construction); scene.InstallFirst(); ClientConstructionGlobals owner = scene.Surface.Construction;
+        scene.Surface.BindNativeGemRewardDevices(scene.Random); Assert.Same(owner, scene.Surface.Construction); Assert.Throws<ArgumentException>(() => scene.Surface.BindNativeGemRewardDevices(new(17)));
+        Assert.Equal(random, scene.Random.State()); Assert.Equal(free, scene.Surface.Storage.Pool.FreeCount); Assert.Equal(players, scene.Game.PlayerRecords.Records); Assert.Empty(scene.Surface.Storage.Types); Assert.Equal(0, scene.Surface.Kernel.Size()); Assert.False(scene.Game.Borrowed());
+        Assert.Equal(0u, owner.ConstructionExcludedTypes.Count); Assert.Equal(188, owner.GemState.TypeCount); Assert.Equal(112u, owner.GemState.BuriedType);
+    }
+    /// <summary>실제 보호 TYPE/할당 바이트/Client 시계의 Deck이 같은 현재 제외 목록과 난수 한 번을 소비한다.</summary>
+    [Fact]
+    public void GemActualDeckReadsCurrentExcludedBytesAndSameGameRandom()
+    {
+        using var scene = new Scene(); scene.InstallFirst(); _ = new HostAssetTables(new HostStartupScene(GameDataLocator.FindDataDirectory() ?? throw new DirectoryNotFoundException("보호 자산 경로 미발견")), scene.Surface.Storage);
+        var owner = scene.Surface.Construction; RawGemReward reward = owner.GemReward(); Assert.Same(reward, owner.GemReward()); Assert.Same(scene.Surface.Storage.Pool, reward.Pool);
+        uint[] eligible = scene.Surface.Storage.Types.Select((type, index) => (type, index)).Where(row => (row.type.Flags2 & 0x100) != 0 && row.type.Level is >= 0 and <= 3 && row.index != 0).Select(row => (uint)row.index).ToArray(); Assert.True(eligible.Length > 1);
+        // 같은 목록 객체를 갱신해도 이미 만든 보상 본체가 다음 추첨에서 낮은BYTE를 다시 읽는다.
+        foreach (uint chosen in eligible.Take(2))
+        {
+            uint[] excluded = eligible.Where(type => type != chosen).Select(type => type | 0x12340000u).ToArray(); owner.ConstructionExcludedTypes.Entries = excluded; owner.ConstructionExcludedTypes.Count = (uint)excluded.Length;
+            var expected = new GameRandom(scene.Random.State()); _ = expected.Next(10000); Assert.Equal(chosen, reward.Choose()); Assert.Equal(expected.State(), scene.Random.State());
+        }
+        Assert.False(scene.Game.Borrowed());
+    }
     /// <summary>제품 첫 장치 설치 뒤 만들어지는 공통 실행기도 같은 Native Host에서 실제 주문 예약을 수행한다.</summary>
     [Fact]
     public void InstalledFirstDevicesReachLazyNativePostPop()

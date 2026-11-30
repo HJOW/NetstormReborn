@@ -18,6 +18,7 @@ public sealed partial class RawSurfaceStorage
     {
         uint table = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));
         if (table == 0x5034c8) return BridgeRegular().Handle(sid, @event, count, payload);
+        if (table == 0x50a748) return BuriedRegular().Handle(sid, @event, count, payload);
         if (table == 0x508cc8) return DudeRegular().Handle(checked((ushort)sid), @event, count, payload);
         if (table == 0x509758) return ImpactRegular(sid, @event, count, payload);
         if (table == 0x50b570) return DiscRegular(sid, @event, count, payload);

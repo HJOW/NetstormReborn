@@ -3406,6 +3406,8 @@ public sealed partial class HostSession
     {
         if (RawBuriedRegular.Handles(Pool, sid))
         {
+            // Native는 세션마다 본체를 만들지 않고 첫 Client의 실제 장기 난수/프레임을 빌린다.
+            if (_surfaceStorage?.UsesNativeTransmissionDevices() == true) return _surfaceStorage.BuriedRegular().Handle(sid, ev, count, payload);
             SquidFrame frames = _terrainFrames ?? throw new InvalidOperationException("매몰 정기 프레임 미연결");
             return new RawBuriedRegular(Pool, WorldFrames, frames, Game).Handle(sid, ev, count, payload);
         }

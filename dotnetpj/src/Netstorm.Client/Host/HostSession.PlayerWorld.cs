@@ -235,6 +235,7 @@ public sealed partial class HostSession
             if (_playerProcessUse is not null) _playerProcessUse.DrainOwnedForShutdown();
             else if (PlayerProcesses is not null) Kernel.DrainOwnedForShutdown(PlayerProcesses.Owns);
         }
+        ReleaseGemRewardWorld();
         ReleaseBombRegularWorld();
         ReleaseBombEffectWorld();
         ReleaseBombActivationWorld();

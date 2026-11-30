@@ -92,6 +92,9 @@ public sealed partial class ClientSurfaceGlobals
             },
         });
 
+        // 같은 첫 게임 난수/현재 제외 목록을 첫 buried 후처리 구성 전에 결합한다.
+        BindNativeGemRewardDevices(random);
+
         // 보상 SP/editor/표시와 실제 AI 지갑 가산을 같은 owner로 묶는다.
         // 근거: cpppj ClientMain.cpp 484~487행.
         RawAiWallet wallet = CreateAiWallet(demo);

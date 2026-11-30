@@ -115,6 +115,8 @@ public sealed partial class ClientHostGame
             audio.BindBombEffectWorld(session, assets.Definitions);
             // 실제 World 정기에 같은 Native 장기 주문 시전 본체를 합성한다.
             session.BuildBombRegularWorldDevices();
+            // 보상/오벨리스크도 첫 Client의 현재 제외 목록·장기 난수와 실제 후처리를 빌린다.
+            session.BuildGemRewardWorldDevices(_surfaceGlobals.Construction);
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

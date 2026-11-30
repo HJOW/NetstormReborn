@@ -161,7 +161,7 @@ public sealed partial class RawPostPop
     {
         _runtimePin = null; _aiNotice = null; _selectionRecheck = null; _localOwner = null; _teleportPrefix = null;
         _priestPostPop = null; _forcefieldPostPop = null; _carrierPostPop = null; _assetPostPop = null; _factoryPostPop = null; _fencePostPop = null; _dudePostPop = null; _playerPostPop = null; _flyerPostPop = null;
-        _bombPostPop = null;
+        _bombPostPop = null; _buriedPostPop = null;
     }
     /// <summary>선택한 실제 가상 몸체 전체를 현재 Runtime pin 안에서 실행한다. 미구현 몸체는 도달 위치에서 실패한다.</summary>
     private void DispatchPostPop(int sid, uint flags)
@@ -180,6 +180,8 @@ public sealed partial class RawPostPop
             // 전체 파생 몸체는 내부 공통 부모가 깊이를 한 번 줄이므로 여기서 다시 호출하지 않는다.
             if (HandlesFlyer(sid)) { RawFlyerPostPop selected = _flyerPostPop!; selected.PostPop((ushort)sid, flags); return; }
             if (HandlesPlayer(sid)) { RawPlayerWorld selected = _playerPostPop!; selected.PostPop(sid, flags); return; }
+            // buried의 QA/독립 두 예약 뒤 공통 장부는 실제 몸체에서 한 번 실행한다.
+            if (HandlesBuried(sid)) { RawBuriedPostPop selected = _buriedPostPop!; selected.PostPop(sid, flags); return; }
             // Dude는 idle·population·I 프레임 뒤 자기 전체 몸체에서 공통 장부를 한 번 호출한다.
             // 1.038에서 WP-4b Dude 전용 PostPop용으로 추가했다. 근거: cpppj o/SquidPostPop.cpp 333~338행이다.
             if (HandlesDude(sid)) { RawDudePostPop selected = _dudePostPop!; selected.PostPop(sid, flags); return; }
