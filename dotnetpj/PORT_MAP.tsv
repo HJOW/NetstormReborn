@@ -2159,3 +2159,6 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GunImpa
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.DamageableDevices.cs	da5ce8a0fbf7a580f52eed2b249d37fde8f5b78b	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.DamageableEffects.cs	da5ce8a0fbf7a580f52eed2b249d37fde8f5b78b	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/HostMissionAudio.cs	da5ce8a0fbf7a580f52eed2b249d37fde8f5b78b	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FortPriests.cs	483e81239dbb3968c7385acc6e9d92eeed1fe580	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Core/Original/RawGameAuxState.FortPriests.cs	483e81239dbb3968c7385acc6e9d92eeed1fe580	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.FortPriests.cs	483e81239dbb3968c7385acc6e9d92eeed1fe580	session

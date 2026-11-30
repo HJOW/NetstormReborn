@@ -10,6 +10,48 @@ public sealed class FortPriestPreparationTests
     /// <summary>검사 풀 용량이다. 2026-11-07 R4 지형·섬 생성 2차 이식에서 추가됐다.</summary>
     private const int Capacity = 30000;
 
+    /// <summary>기술 콜백이 장기 모드·구독자를 바꾸면 네 번째 테마와 후반 관문이 현재 값을 읽는다.</summary>
+    [Fact]
+    public void LiveModeAndSubscriberAreReadAfterTechnologyCallbacks()
+    {
+        bool post = false; uint subscriber = 0; List<uint> types = [];
+        var globals = new FortPriestPreparationGlobals
+        {
+            MissionPost = true, Subscriber = 1,
+            CurrentMissionPost = () => post, CurrentEditor = () => 0,
+            CurrentSubscriber = () => subscriber,
+        };
+        new RawFortPriestPreparation(new(Capacity), new(), globals, new()
+        {
+            BaseType = index => index + 100, ThemeType = theme => 200 + theme,
+            Technology = () => 1, Contains = (parent, type) => 0,
+            CreateTechnology = (parent, type) => { types.Add(type); subscriber = 5; post = true; },
+        }).Run();
+        Assert.Equal(new uint[] { 100, 101, 102, 202 }, types);
+    }
+
+    /// <summary>헤더·State·Territory·지역 소유자 각각이 앞 콜백 뒤의 같은 장기 값을 다시 읽는다.</summary>
+    [Fact]
+    public void LiveOwnersAreReadAtEachTemplateAndTerritoryConsumption()
+    {
+        uint templateOwner = 3, playerOwner = 7; List<string> events = [];
+        var globals = new FortPriestPreparationGlobals
+        {
+            CurrentMissionPost = () => false, CurrentEditor = () => 0,
+            CurrentTemplateOwner = () => templateOwner, CurrentPlayerOwner = () => playerOwner,
+        };
+        new RawFortPriestPreparation(new(Capacity), new(), globals, new()
+        {
+            BaseType = index => index + 100, ThemeType = theme => theme + 200,
+            Technology = () => 1, Contains = (parent, type) => type,
+            TemplatePresent = owner => { events.Add("header:" + owner); templateOwner = 4; return true; },
+            State = owner => { events.Add("state:" + owner); templateOwner = 5; return new byte[28]; },
+            Territory = (owner, bytes) => { events.Add("territory:" + owner); bytes[1] = bytes[7] = 1; },
+            Island = (owner, index) => { events.Add("island:" + owner); playerOwner++; return 127; },
+        }).Run();
+        Assert.Equal(new[] { "header:3", "state:4", "territory:5", "island:7", "island:8" }, events);
+    }
+
     /// <summary>지정 폭의 원시 필드만 변경한다. 2026-11-07 R4 지형·섬 생성 2차 이식에서 추가됐다.</summary>
     /// <param name="raw">쓸 슬롯이다.</param>
     /// <param name="at">쓸 위치다.</param>

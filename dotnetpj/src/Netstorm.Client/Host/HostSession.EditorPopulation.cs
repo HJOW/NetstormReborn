@@ -37,15 +37,26 @@ public sealed partial class HostSession
         if (cell.Left == -1 || cell.Top == -1 || cell.Right == -1 || cell.Bottom == -1)
             throw new InvalidOperationException("Editor Fort 섬 채우기 원문 진단:cRect.isValid()");
         RawFortFinishOwner finish = EditorPopulationPlacement(surface, log);
-        var islands = TerrainBinding!.Islands;
         uint created = RawAddRandom.AddRandomObjects(GameAux.SecondTimerFactoryTypeBox.Value, 1, new()
         {
             WallSeconds = surface.WallSeconds, Local = () => MissionPlayer.BattleOwner,
             Island = (owner, region) => RawFortTerritorySave.FindFortTerritoryIsland(IslandRecords, OwnerMode.Fort, unchecked((int)owner), region),
             Place = finish.PlaceRandom,
         });
+        CreateEditorIslandPopulation(surface, finish, refreshProduction).Populate(0);
+        if (created != 0)
+        {
+            if (created > ushort.MaxValue || created >= Pool.Capacity)
+                throw new ArgumentOutOfRangeException(nameof(created), "Editor population 임시 객체 현재 SID 물리 범위");
+            DestroyWorldObject((int)created, 0);
+        }
+    }
+
+    /// <summary>현재 실제 World/섬/HP/공장/프레임/가상 소유자·공간을 같은 population 본체에 연결한다.</summary>
+    private RawIslandPopulation CreateEditorIslandPopulation(ClientSurfaceGlobals surface, RawFortFinishOwner finish, Action? refreshProduction)
+    {
         RawSquidReward hp = surface.Storage.Reward();
-        var population = new RawIslandPopulation(Pool, World, World, islands, finish,
+        return new RawIslandPopulation(Pool, World, World, TerrainBinding!.Islands, finish,
             new(Gameplay.Authority, IslandModes, GameAux), new()
             {
                 Assertion = reason => throw new InvalidOperationException($"Editor Fort 섬 채우기 원문 population 진단:{reason}"),
@@ -59,12 +70,14 @@ public sealed partial class HostSession
                 SetOwner = SetFortObjectOwner, Pop = PopWorldObject,
                 RefreshProduction = () => (refreshProduction ?? throw new InvalidOperationException("Editor population 실제 생산 통지 미연결"))(),
             });
-        population.Populate(0);
-        if (created != 0)
-        {
-            if (created > ushort.MaxValue || created >= Pool.Capacity)
-                throw new ArgumentOutOfRangeException(nameof(created), "Editor population 임시 객체 현재 SID 물리 범위");
-            DestroyWorldObject((int)created, 0);
-        }
+    }
+
+    /// <summary>0040d900의 DWORD 감김16배→float 저장 뒤0040e2b0의 실제 사제 초기 배치를 실행한다.</summary>
+    public void PopulateInitialEditorFortPriest(ClientSurfaceGlobals surface, int region, Action? refreshProduction, Action<uint, string>? log)
+    {
+        RawFortFinishOwner finish = EditorPopulationPlacement(surface, log); ChunkRect rect = World.Bounds(region);
+        CreateEditorIslandPopulation(surface, finish, refreshProduction).ReplaceInitial(new(
+            (float)unchecked(rect.Left << 4), (float)unchecked(rect.Top << 4),
+            (float)unchecked(rect.Right << 4), (float)unchecked(rect.Bottom << 4)), region);
     }
 }

@@ -22,6 +22,27 @@ public sealed class FortPriestPreparationGlobals
 
     /// <summary>현재 플레이어 소유자와 지역 조회에 쓰는 소유자다. 2026-11-07 R4 지형·섬 생성 2차 이식에서 추가됐다.</summary>
     public uint PlayerOwner;
+
+    /// <summary>실제 장기 미션 후 관문을 소비 위치에서 조회한다. 독립 호출은 기존 필드를 사용한다.</summary>
+    public Func<bool>? CurrentMissionPost { get; init; }
+    /// <summary>실제 장기 Editor DWORD의 현재 조회다.</summary>
+    public Func<uint>? CurrentEditor { get; init; }
+    /// <summary>기술 테마를 고르는 현재 Subscriber 조회다.</summary>
+    public Func<uint>? CurrentSubscriber { get; init; }
+    /// <summary>각 Template 선택이 빌릴 현재 소유자 조회다.</summary>
+    public Func<uint>? CurrentTemplateOwner { get; init; }
+    /// <summary>각 지역 처리의 현재 Player 소유자 조회다.</summary>
+    public Func<uint>? CurrentPlayerOwner { get; init; }
+    /// <summary>콜백 뒤에도 같은 현재 미션 후 관문을 읽는다.</summary>
+    public bool ReadMissionPost() => CurrentMissionPost?.Invoke() ?? MissionPost;
+    /// <summary>현재 편집기 관문을 읽는다.</summary>
+    public uint ReadEditor() => CurrentEditor?.Invoke() ?? Editor;
+    /// <summary>현재 구독자 번호를 읽는다.</summary>
+    public uint ReadSubscriber() => CurrentSubscriber?.Invoke() ?? Subscriber;
+    /// <summary>현재 Template 슬롯을 읽는다.</summary>
+    public uint ReadTemplateOwner() => CurrentTemplateOwner?.Invoke() ?? TemplateOwner;
+    /// <summary>현재 Player 소유자를 읽는다.</summary>
+    public uint ReadPlayerOwner() => CurrentPlayerOwner?.Invoke() ?? PlayerOwner;
 }
 
 // Fort 사제 준비가 바깥에 요구하는 경계 묶음이다. 2026-11-07 R4 지형·섬 생성 2차 이식에서 추가됐다.
@@ -130,12 +151,12 @@ public sealed class RawFortPriestPreparation
     /// </summary>
     public void Run()
     {
-        if (!_globals.MissionPost)
+        if (!_globals.ReadMissionPost())
         {
             // 타입은 먼저, 현재 기술 부모는 그 다음에 읽으며 네 번째만 현재 구독자를 쓰는 반복문이다. 2026-11-07 R4 지형·섬 생성 2차 이식에서 추가됐다.
             for (uint index = 0; index < 4; ++index)
             {
-                uint type = index < 3 ? Need(_hooks.BaseType)(index) : Need(_hooks.ThemeType)(_globals.Subscriber % 3u);
+                uint type = index < 3 ? Need(_hooks.BaseType)(index) : Need(_hooks.ThemeType)(_globals.ReadSubscriber() % 3u);
                 uint parent = Need(_hooks.Technology)();
                 if (Need(_hooks.Contains)(parent, type) == 0u)
                 {
@@ -144,14 +165,14 @@ public sealed class RawFortPriestPreparation
             }
         }
 
-        if (_globals.Editor != 0u || _globals.MissionPost)
+        if (_globals.ReadEditor() != 0u || _globals.ReadMissionPost())
         {
             return;
         }
 
-        if (Need(_hooks.TemplatePresent)(_globals.TemplateOwner))
+        if (Need(_hooks.TemplatePresent)(_globals.ReadTemplateOwner()))
         {
-            byte[] state = Need(_hooks.State)(_globals.TemplateOwner);
+            byte[] state = Need(_hooks.State)(_globals.ReadTemplateOwner());
             if (state.Length < 18)
             {
                 throw new ArgumentOutOfRangeException(nameof(state), "Fort 사제 준비 State+17 물리 범위");
@@ -164,7 +185,7 @@ public sealed class RawFortPriestPreparation
         }
 
         byte[] records = new byte[TerritoryBytes];
-        Need(_hooks.Territory)(_globals.TemplateOwner, records);
+        Need(_hooks.Territory)(_globals.ReadTemplateOwner(), records);
         // 사본 지역 기록의 각 바이트1 비트0만 판정하고 조회 소유자는 그 시점의 현재값을 쓰는 반복문이다. 2026-11-07 R4 지형·섬 생성 2차 이식에서 추가됐다.
         for (uint index = 0; index < (uint)TerritoryCount; ++index)
         {
@@ -173,7 +194,7 @@ public sealed class RawFortPriestPreparation
                 continue;
             }
 
-            int region = Need(_hooks.Island)(_globals.PlayerOwner, index);
+            int region = Need(_hooks.Island)(_globals.ReadPlayerOwner(), index);
             if (region == NoRegion)
             {
                 continue;
@@ -192,7 +213,7 @@ public sealed class RawFortPriestPreparation
                 if (selected == 0u)
                 {
                     selected = entries[0];
-                    Need(_hooks.SetOwner)(selected, _globals.PlayerOwner);
+                    Need(_hooks.SetOwner)(selected, _globals.ReadPlayerOwner());
                 }
 
                 uint remaining = 0u;
