@@ -92,19 +92,18 @@ public sealed class HostSessionLoadPublishTests
         Assert.False(session.EditorPrefixUiInstalling);
     }
 
-    /// <summary>후반 UI 범위는 정상 복귀만 tail 완료를 기록하고 실패해도 scope는 닫는다.</summary>
+    /// <summary>checkpoint 없는 빈 콜백으로 후반 UI 완료를 만들 수 없고 앞선 상태를 보존한다.</summary>
     [Fact]
     public void EditorInstallScopeRecordsTailOnlyOnSuccess()
     {
         var session = Session();
-        session.WithEditorInstallUi(() => { Assert.True(session.EditorUiInstalling); });
+        bool called = false;
+        Assert.Throws<InvalidOperationException>(() => session.WithEditorInstallUi(session.LocalState, new(), new(), new(), () => called = true));
+        Assert.False(called);
         Assert.False(session.EditorUiInstalling);
-        Assert.True(session.EditorUiTailReady);
-        var tail = Session();
-        Assert.Throws<InvalidOperationException>(() => tail.WithEditorInstallUi(() => throw new InvalidOperationException("후반 UI 실패")));
-        Assert.False(tail.EditorUiInstalling);
-        Assert.False(tail.EditorUiTailReady);
-        Assert.False(tail.NativeLoaded);
+        Assert.False(session.EditorUiTailReady); Assert.False(session.EditorUiPrepared);
+        Assert.Empty(session.EditorUiRequest.ToArray()); Assert.Empty(session.EditorUiPreviousPhase.ToArray());
+        Assert.False(session.NativeLoaded);
     }
 
     /// <summary>공개 뒤 편집기 진입과 편집 중 캠페인 적재를 모두 거부한다.</summary>
@@ -114,7 +113,7 @@ public sealed class HostSessionLoadPublishTests
         var loaded = Session();
         loaded.Load(RecordingHooks([]));
         Assert.Throws<InvalidOperationException>(() => loaded.WithEditorPrefixUi(() => { }));
-        Assert.Throws<InvalidOperationException>(() => loaded.WithEditorInstallUi(() => { }));
+        Assert.Throws<InvalidOperationException>(() => loaded.WithEditorInstallUi(loaded.LocalState, new(), new(), new(), () => { }));
         var editing = Session();
         var order = new List<string>();
         editing.WithEditorPrefixUi(() => { });

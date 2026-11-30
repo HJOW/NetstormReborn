@@ -74,21 +74,4 @@ public sealed partial class HostSession
         finally { _editorPrefixUiInstalling = false; }
     }
 
-    /// <summary>실제 checkpoint 정상 복귀 뒤 후반 UI 생성의 한정 동기 범위를 한 번 연다. 정상 복귀만 tail 완료를 기록한다.</summary>
-    /// <param name="prepareUi">실제 후반 UI 준비다.</param>
-    /// <remarks>2026-11-25 0.997에서 RU-6용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 4418~4426행의 WithExistingEditorInstallUi. scope만 반납하고 이미 생긴 효과는 되돌리지 않는다. 최종 공개는 R9에서 잇는다.</remarks>
-    public void WithEditorInstallUi(Action prepareUi)
-    {
-        ArgumentNullException.ThrowIfNull(prepareUi);
-        if (_nativeLoaded) throw new InvalidOperationException("공개된 세션의 편집기 후반 UI 진입");
-        if (_editorUiStarted) throw new InvalidOperationException("편집기 후반 UI 한 번 설치 중복");
-        _editorUiStarted = true;
-        _editorUiInstalling = true;
-        try
-        {
-            prepareUi();
-            _editorUiTailReady = true;
-        }
-        finally { _editorUiInstalling = false; }
-    }
 }
