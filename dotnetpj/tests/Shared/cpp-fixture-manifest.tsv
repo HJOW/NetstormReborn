@@ -532,6 +532,8 @@ state-zone-reset-x86.tsv	eeac9e9bc3f6741d7193ac582956496f2ade0133fd8cdc2c1d31c70
 subscriber-id-generate-x86.tsv	1955ae6371f73b1213b5f81b38da18b36b65fe35bc62bed4b8dabaa988ed29ee	1024	cpppj	Core
 sun-aviary-notice-x86.tsv	a29498cf3a5305910f1c41f516facaa0b6febb8c91739bfab6711fd1a43bd21d	128	cpppj	Core
 sun-aviary-x86.tsv	e64841e232f3ea3b79eba3fba4d21656277a9b4dd05766f1ff1e77414cb6d0db	1735	cpppj	Core
+sun-flyer-clear-x86.tsv	fdd6b87b20e60b765830b3d2114a3c4a1a002914f58ade557019e87ff42ca307	30	cpppj	Core
+sun-flyer-frame-x86.tsv	aa3a4fd3f4e69b528f63dd070bdcd20e009ac77404a6f28d66c7d9bd8820c5f4	410	cpppj	Core
 sun-flyer-postpop-x86.tsv	c7693afd860973b51efad4321894bbfddec6eb058dea041dac0e56307ca22bda	391	cpppj	Core
 support-capture-x86.tsv	507e26dcc4eca8d731180b9713a14c91b7eb12285ad092095cd2bf6c62d6dfc2	162	cpppj	Client
 surface-neighbor-current-x86.tsv	4c7f9b9acf48f18129a2fcc7d3131443828cf0428b489d3a868727cf32e9ea1a	32	cpppj	Core
