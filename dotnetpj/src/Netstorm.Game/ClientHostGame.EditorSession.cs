@@ -35,6 +35,9 @@ public sealed partial class ClientHostGame
                 sharedPlayerRecords: _gameplay.PlayerRecords, adoptInitializedPlayers: true, sharedProcessTime: _clientClock.GameTime,
                 sharedPlayerProcesses: _surfaceGlobals.Processes, sharedTemplates: _stateResources.Templates,
                 sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals);
+            // 파일 재선택의 이름 변경/Notify가 첫 저장을 선택하기 전에 같은 실제 작업 namespace writer를 설치한다.
+            var editor = _editor ?? throw new InvalidOperationException("Editor Session 실제 작업 장부 없음");
+            session.BuildTemplateSaveDevices(storage.Types, editor.Workspace.Files.Writer(), () => _stateResources.ReadOnlyForts.Value);
             // 원문 ExistingEditor 생성 모드만 준비한다. prefix의 Player/World DWORD와 다섯 직렬화 전역은 덮지 않는다.
             _surfaceGlobals.IslandModes.ChaffMode = true; _surfaceGlobals.IslandModes.Special = true; _surfaceGlobals.IslandModes.Fort = true;
             session.PriestState.Regen.ModeBlocked = true;
