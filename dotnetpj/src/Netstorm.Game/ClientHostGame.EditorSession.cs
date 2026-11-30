@@ -89,6 +89,8 @@ public sealed partial class ClientHostGame
             session.BuildBombStatusWorldDevices((expression, file, line) => WriteNativeDiagnosticLog(29, $"{expression} {file}:{line:x}"));
             // 같은 실제 힐/하드너와 버스트가 현재 HP/프레임·난수/Host를 빌린다.
             session.BuildBombHealingWorldDevices();
+            // 네 직접 피해도 같은 현재 공장·가상 피해와 실제 빔/화면/음향을 빌린다.
+            session.BuildBombStrikeWorldDevices((x, y) => audio.PlayEffectAt(x, y, "thunderCrack.wav", 0));
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

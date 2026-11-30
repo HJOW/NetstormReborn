@@ -2265,3 +2265,5 @@ cpppj/src/o/RawLightningLifetime.cpp	Netstorm.Core/Original/RawLightningLifetime
 cpppj/src/o/LightningVisualSystem.cpp	Netstorm.Core/Original/LightningVisualSystem.cs	fcb796dc0a425955584f3515593464d58323c1e3	port
 cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Client/Host/HostSession.Lightning.cs	fcb796dc0a425955584f3515593464d58323c1e3	session
 cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Game/HostMissionLightning.cs	fcb796dc0a425955584f3515593464d58323c1e3	port
+cpppj/src/client/RawCampaignDevastation.inc	Netstorm.Client/Host/HostSession.BombStrike.cs	84d7cb7eed65599f0957accae1e75f5503302945	session
+cpppj/src/o/RawBombStrike.cpp	Netstorm.Client/Host/HostSession.BombStrike.cs	84d7cb7eed65599f0957accae1e75f5503302945	port
