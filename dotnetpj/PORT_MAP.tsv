@@ -2316,3 +2316,5 @@ cpppj/src/client/RawCampaignMotionBindings.cpp	Netstorm.Game/HostMissionAudio.Du
 cpppj/src/client/RawCampaignDevastation.inc	Netstorm.Client/Host/HostSession.BombTargets.cs	ca7366dd1ba6b367f90f784865aa6cb2127c3b17	session
 cpppj/src/client/RawBombBlastBindings.cpp	Netstorm.Client/Host/HostSession.BombTargets.cs	ca7366dd1ba6b367f90f784865aa6cb2127c3b17	session
 cpppj/src/o/RawBombTargets.cpp	Netstorm.Client/Host/HostSession.BombTargets.cs	ca7366dd1ba6b367f90f784865aa6cb2127c3b17	port
+cpppj/src/client/RawCampaignMeltdown.inc	Netstorm.Client/Host/HostSession.Meltdown.cs	40a6a9ca3ee9da07a8fab3fce9ae2bab938932d1	session
+cpppj/src/o/RawMeltdown.cpp	Netstorm.Client/Host/HostSession.Meltdown.cs	40a6a9ca3ee9da07a8fab3fce9ae2bab938932d1	session

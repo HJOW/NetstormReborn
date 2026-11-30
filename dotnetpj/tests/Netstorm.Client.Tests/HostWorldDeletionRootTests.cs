@@ -16,7 +16,8 @@ public sealed partial class HostPriestWorldLiveTests
     /// <param name="bindPackets">거짓이면 적재 전 Editor처럼 패킷 수신기를 아직 설치하지 않는다.</param>
     /// <param name="actualSelectionRecheck">참이면 빈 대체 대신 제품의 실제 현재 선택 재판정 부모를 빌린다.</param>
     /// <param name="firstDevices">첫 Session 전에 실제 장기 장치를 추가로 설치하는 선택 경계다.</param>
-    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types, ClientSurfaceGlobals Surface) WorldDeletionRootScene(bool sharedNative = false, Action<ReadOnlyMemory<byte>>? transmitted = null, bool bindPackets = true, Func<HostSession, RawPriestWorldEffects>? priestEffects = null, bool actualSelectionRecheck = false, Action<ClientSurfaceGlobals>? firstDevices = null)
+    /// <param name="actualTransmission">참이면 관측 방송 대신 같은 실제 Client 연결표/Source 장치를 첫 Host 전에 설치한다.</param>
+    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types, ClientSurfaceGlobals Surface) WorldDeletionRootScene(bool sharedNative = false, Action<ReadOnlyMemory<byte>>? transmitted = null, bool bindPackets = true, Func<HostSession, RawPriestWorldEffects>? priestEffects = null, bool actualSelectionRecheck = false, Action<ClientSurfaceGlobals>? firstDevices = null, bool actualTransmission = false)
     {
         // 전체 Native 자산 가상 삭제는 Native 전송·선택 계약을 요구한다. typed 경로의 DefaultProcessAssetHooks는 거부한다.
         // 근거: RawSurfaceStorage.EmitDefaultAssetEffect의 UsesNativeTransmissionDevices 관문과
@@ -24,6 +25,7 @@ public sealed partial class HostPriestWorldLiveTests
         var game = new ClientGameplayGlobals();
         game.Authority.Server = true;
         var local = new ClientLocalStateGlobals(game, new());
+        var connections = actualTransmission ? new ClientConnectionGlobals(local) : null;
         var clock = new ClientClockGlobals(local);
         var kernel = new Kernel();
         var templates = sharedNative ? new CampaignTemplateStorage() : null;
@@ -33,9 +35,10 @@ public sealed partial class HostPriestWorldLiveTests
         {
             if (templates is not null) owner.Storage.BindSerializationGlobals(templates.SerializationGlobals);
             if (templates is not null) { owner.Storage.EnablePatchDestroyDiagnostics(); owner.Storage.BindGraphTrace((_, _) => { }); }
-            owner.Storage.BindTransmissionDevices(new RawSurfaceTransmissionDevices { Broadcast = packet => transmitted?.Invoke(packet), Connected = _ => false, Send = (_, _) => { } });
-            if (templates is not null) owner.Storage.BindGumpType(game.GumpFormTypeBox);
-            owner.Storage.BindProcessDevices(new RawSurfaceProcessDevices { Selected = () => 0, ClearSelection = () => { } });
+            if (connections is not null) owner.BindNativeTransmission(connections, owner.RecheckCurrentSelection);
+            else owner.Storage.BindTransmissionDevices(new RawSurfaceTransmissionDevices { Broadcast = packet => transmitted?.Invoke(packet), Connected = _ => false, Send = (_, _) => { } });
+            if (templates is not null && connections is null) owner.Storage.BindGumpType(game.GumpFormTypeBox);
+            if (connections is null) owner.Storage.BindProcessDevices(new RawSurfaceProcessDevices { Selected = () => 0, ClearSelection = () => { } });
             if (templates is not null) owner.Storage.BindDisplayDevices(new() { View = () => new() { Zoom = 65536 }, Suppressed = () => false, Invalidate = (_, _) => { } });
             if (templates is not null)
             {
@@ -49,7 +52,7 @@ public sealed partial class HostPriestWorldLiveTests
             }
             firstDevices?.Invoke(owner);
         });
-        var (session, types) = Scene(surface, initializeSurfaceAssets: true, sharedTemplates: templates);
+        var (session, types) = Scene(surface, initializeSurfaceAssets: true, sharedTemplates: templates, sharedConnections: connections);
         // 실제 음향이 필요한 장면은 사제 본체의 첫 설치에 같은 제품 효과를 제공한다.
         session.BuildPriestWorldDevices(priestEffects?.Invoke(session));
         surface.Storage.BindDisplayDiagnostics(new(), (text, file, line) => throw new InvalidOperationException($"객체 패킷 진단:{text} {file}:{line:x}"));

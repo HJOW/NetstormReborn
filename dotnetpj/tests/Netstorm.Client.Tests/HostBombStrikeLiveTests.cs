@@ -29,13 +29,13 @@ public sealed partial class HostPriestWorldLiveTests
         public Screen Screen { get; } = new(1024, 768);
         /// <summary>외부 thunderCrack 요청 위치를 관측하며 같은 실제 음향도 실행한다.</summary>
         public List<(float X, float Y)> Sounds { get; } = [];
-        /// <summary>선택적 설치로 준비 전 거부도 확인하며 월드값을 임의 초기화하지 않는다.</summary>
+        /// <summary>선택적 설치로 준비 전 거부도 확인한다. 실제 전송 선택 시 첫 Host 전에 같은 연결표/Source를 설치한다.</summary>
         [SupportedOSPlatform("windows")]
-        public BombStrikeContext(bool prepare = true)
+        public BombStrikeContext(bool prepare = true, bool actualTransmission = false)
         {
             string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data); var startup = new HostStartupScene(data); Audio = new(startup, () => 0); Audio.PushMute();
             (Session, Types, Surface) = WorldDeletionRootScene(sharedNative: true, bindPackets: false, actualSelectionRecheck: true, priestEffects: Audio.BindPriest,
-                firstDevices: owner => owner.BindNativeDamageableDevices(Audio.PlayDamageableSound));
+                firstDevices: owner => owner.BindNativeDamageableDevices(Audio.PlayDamageableSound), actualTransmission: actualTransmission);
             Session.WireTerrainPostPopGraph(); Session.BuildWorldDeletionRootDevices();
             Session.BuildTerrainBinding(Types, Session.TerrainDiagnostics, new() { SetResidenceOwner = Session.SetFortObjectOwner, Assertion = reason => throw new InvalidOperationException($"직접 피해 지형 진단:{reason}") }); Session.BuildRegionOwnershipDevices(Types);
             byte[] shp = startup.Files.ReadAllBytes("d/_shapes.shp"); IReadOnlyList<RiftTypeDefinition> definitions = MissionFortLoad.LoadTypeDefinitions(startup.Files); var logical = new uint[256];
