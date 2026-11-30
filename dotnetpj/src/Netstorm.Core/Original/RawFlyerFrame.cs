@@ -19,15 +19,15 @@ public sealed class RawFlyerFrame
     /// <summary>같은 번호의 사거리·소리 값 사본이다.</summary>
     private readonly FlyerFrameType[] _details;
     /// <summary>TYPE별 같은 프레임 재생을 억제하는 공유 장부다.</summary>
-    private readonly uint[] _soundFrames;
+    private readonly Memory<uint> _soundFrames;
     /// <summary>각 효과 뒤 다시 읽는 같은 전역 owner다.</summary>
     private readonly FlyerFrameGlobals _globals;
     /// <summary>선택 위치에서만 요구하는 함수 값 사본이다.</summary>
     private readonly FlyerFrameHooks _hooks;
     /// <summary>PATCH188 자료와 같은 장부만 빌리고 원문의 두 vector를 복사한다.</summary>
-    public RawFlyerFrame(RawSidPool pool, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<FlyerFrameType> details, uint[] soundFrames, FlyerFrameGlobals globals, FlyerFrameHooks hooks)
+    public RawFlyerFrame(RawSidPool pool, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<FlyerFrameType> details, Memory<uint> soundFrames, FlyerFrameGlobals globals, FlyerFrameHooks hooks)
     {
-        ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(details); ArgumentNullException.ThrowIfNull(soundFrames); ArgumentNullException.ThrowIfNull(globals); ArgumentNullException.ThrowIfNull(hooks);
+        ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(details); ArgumentNullException.ThrowIfNull(globals); ArgumentNullException.ThrowIfNull(hooks);
         if (pool.Edition != OriginalEdition.Patch1078 || types.Count != 188 || details.Count != 188 || soundFrames.Length != 188) throw new ArgumentException("비행 Frame의 PATCH188 자료/장부 필요");
         Pool = pool; _types = types.Select(type => type.Clone()).ToArray(); _details = details.ToArray(); _soundFrames = soundFrames; _globals = globals.Copy(); _hooks = hooks.Copy();
     }
@@ -209,7 +209,7 @@ public sealed class RawFlyerFrame
         if (Read(Pool.Slot(parent), 36) == 6 && Target(fields) != 0 && Read(fields.Bytes, Attack) != 0)
         {
             Need(_hooks.Launch)(fields.Parent(), Target(fields), 0); byte type = Pool.Slot(parent)[10];
-            if (_soundFrames[type] != _globals.Frame()) { _soundFrames[Pool.Slot(parent)[10]] = _globals.Frame(); var position = Position(Pool.Slot(parent)); Need(_hooks.Sound)(position.X, position.Y, _details[Pool.Slot(parent)[10]].Sound); }
+            if (_soundFrames.Span[type] != _globals.Frame()) { _soundFrames.Span[Pool.Slot(parent)[10]] = _globals.Frame(); var position = Position(Pool.Slot(parent)); Need(_hooks.Sound)(position.X, position.Y, _details[Pool.Slot(parent)[10]].Sound); }
         }
         int frame = unchecked((int)Read(Pool.Slot(fields.Parent()), 36)), count = Need(_hooks.RunCount)(fields.Parent());
         if (count == 0) throw new DivideByZeroException("원본 비행 프레임 signed 나머지0"); int next = unchecked(frame + 1); if (next == int.MinValue && count == -1) throw new OverflowException("원본 비행 idiv 오버플로"); return next % count;

@@ -18,8 +18,8 @@ public sealed partial class HostMissionAudio : IDisposable
     private readonly SoundPlayer _player;
     /// <summary>소리 프로세스의 원문 벽시계 공급이다.</summary>
     private readonly Func<double> _wallSeconds;
-    /// <summary>미션마다 새 프로세스 상태를 빌리되 마지막 연결만 현재 프레임을 갱신한다.</summary>
-    private SoundProcessState? _processState;
+    /// <summary>같은 Client의 장기 장부를 빌리며 마지막 미션 연결만 현재 프레임을 갱신한다.</summary>
+    private RawSoundProcessState? _processState;
     /// <summary>현재 미션의 보호막과 건설이 공유하는 실제 소리 프로세스 생성기다.</summary>
     private SoundProcessSystem? _soundProcesses;
     /// <summary>다른 세션의 소리 프로세스를 빌리지 않도록 현재 실제 미션을 식별한다.</summary>
@@ -39,11 +39,7 @@ public sealed partial class HostMissionAudio : IDisposable
     public RawPriestWorldEffects BindPriest(HostSession session)
     {
         ArgumentNullException.ThrowIfNull(session); _ = session.BuildPlayerWorldHooks();
-        _processState = new SoundProcessState
-        {
-            SharedProcessType = session.GameAux.SoundProcessTypeBox,
-            Debug = new RawCheckingFlag(() => session.AiChecking.Read()),
-        };
+        _processState = session.WorldSoundState;
         var system = new SoundProcessSystem(session.PlayerProcesses, _processState,
             SoundProcessSystem.MakeSoundProcessHooks(_player, _wallSeconds));
         _soundProcesses = system; _soundSession = session;

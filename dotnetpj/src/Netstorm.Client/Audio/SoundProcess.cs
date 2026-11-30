@@ -4,22 +4,8 @@ using Netstorm.Core.Original;
 // 원문 부모 부착 소리의 현재 타입/프레임·벽시계·재생·삭제 수명을 보존한다.
 namespace Netstorm.Client.Audio;
 
-/// <summary>소리 프로세스가 읽고 쓰는 같은 Client 장기 전역이다.</summary>
-public sealed class SoundProcessState
-{
-    /// <summary>현재 프레임 카운터의 전체DWORD다.</summary>
-    public uint Frame { get; set; }
-    /// <summary>독립 원본 입력의 소리 프로세스 TYPE다.</summary>
-    public uint ProcessType { get; set; } = 47;
-    /// <summary>실제 GameAux의 같은 현재 역할DWORD를 빌린다.</summary>
-    public UIntBox? SharedProcessType { get; set; }
-    /// <summary>부착 시점의 현재 전체 역할DWORD다.</summary>
-    public uint CurrentProcessType() => SharedProcessType?.Value ?? ProcessType;
-    /// <summary>PATCH 진단이 두 보고 사이에서도 다시 읽는 현재 checking 뷰다.</summary>
-    public RawCheckingFlag Debug { get; set; } = new();
-    /// <summary>다른 소리 요청과 공유하는 타입별 최근 재생 프레임DWORD다.</summary>
-    public uint[] TypeFrames { get; } = new uint[256];
-}
+/// <summary>기존 독립 음향 입력 API이며 실제 자료는 공통Core 장부와 같은 구조다.</summary>
+public sealed class SoundProcessState : RawSoundProcessState { }
 
 /// <summary>소리 프로세스의 벽시계·위치/전역 재생·정지/상태·선택 보고 효과다.</summary>
 public sealed class SoundProcessHooks
@@ -82,7 +68,7 @@ public sealed class SoundProcess : SquidProcess
     public override void RunFrame()
     {
         SquidProcessHost? host = Host(); if (host is null) return;
-        SoundProcessState state = _system.State; SoundProcessHooks hooks = _system.Hooks; bool patch = host.Pool().Edition == OriginalEdition.Patch1078;
+        RawSoundProcessState state = _system.State; SoundProcessHooks hooks = _system.Hooks; bool patch = host.Pool().Edition == OriginalEdition.Patch1078;
         ReadOnlySpan<byte> raw = host.Pool().Slot(Parent()); uint sound = _sound;
         if ((_flags & UseAlternate) != 0 && (raw[12] | raw[13]) != 0) sound = _alternate;
         double now = hooks.WallSeconds!(); if (patch ? !(now >= _startTime) : _startTime > now) return;
@@ -141,11 +127,11 @@ public sealed class SoundProcessSystem
     /// <summary>모든 소리 프로세스가 공유하는 실제 같은 Host다.</summary>
     internal SquidProcessHost Host { get; }
     /// <summary>같은 Client의 현재 타입/프레임/진단을 빌린다.</summary>
-    internal SoundProcessState State { get; }
+    internal RawSoundProcessState State { get; }
     /// <summary>생성 때 값 복사한 실제 재생/정지 효과다.</summary>
     internal SoundProcessHooks Hooks { get; }
     /// <summary>report를 제외한 필수 여섯 장치를 구성 시 확인한다.</summary>
-    public SoundProcessSystem(SquidProcessHost host, SoundProcessState state, SoundProcessHooks hooks)
+    public SoundProcessSystem(SquidProcessHost host, RawSoundProcessState state, SoundProcessHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(host); ArgumentNullException.ThrowIfNull(state); ArgumentNullException.ThrowIfNull(hooks);
         if (hooks.WallSeconds is null || hooks.PlayLoopAt is null || hooks.PlayOnceAt is null || hooks.Play is null || hooks.Stop is null || hooks.IsPlaying is null)

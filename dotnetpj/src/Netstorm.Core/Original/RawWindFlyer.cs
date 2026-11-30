@@ -40,7 +40,7 @@ public sealed class RawWindFlyer
     /// <summary>후보의 현재genus를 읽는 같은 TYPE참조다.</summary>
     private readonly IReadOnlyList<OriginalTypeRecord> _types;
     /// <summary>현재TYPE별 같은 프레임 소리 억제 장부다.</summary>
-    private readonly uint[] _soundFrames;
+    private readonly Memory<uint> _soundFrames;
     /// <summary>같은TYPE의 현재activeSound 토큰 참조다.</summary>
     private readonly IReadOnlyList<uint> _activeSounds;
     /// <summary>같은Kernel의 현재 게임 시각이다.</summary>
@@ -52,9 +52,9 @@ public sealed class RawWindFlyer
     /// <summary>각 원문 소비 위치에서 요구하는 함수 값 사본이다.</summary>
     private readonly WindFlyerHooks _hooks;
     /// <summary>같은PATCH188 자료·장부와 현재 전역 owner만 빌린다.</summary>
-    public RawWindFlyer(RawSidPool pool, RawSquidHash hash, IReadOnlyList<OriginalTypeRecord> types, uint[] soundFrames, IReadOnlyList<uint> activeSounds, Func<double> now, Func<bool> boss, Func<uint> frame, WindFlyerHooks hooks)
+    public RawWindFlyer(RawSidPool pool, RawSquidHash hash, IReadOnlyList<OriginalTypeRecord> types, Memory<uint> soundFrames, IReadOnlyList<uint> activeSounds, Func<double> now, Func<bool> boss, Func<uint> frame, WindFlyerHooks hooks)
     {
-        ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(hash); ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(soundFrames); ArgumentNullException.ThrowIfNull(activeSounds); ArgumentNullException.ThrowIfNull(now); ArgumentNullException.ThrowIfNull(boss); ArgumentNullException.ThrowIfNull(frame); ArgumentNullException.ThrowIfNull(hooks);
+        ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(hash); ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(activeSounds); ArgumentNullException.ThrowIfNull(now); ArgumentNullException.ThrowIfNull(boss); ArgumentNullException.ThrowIfNull(frame); ArgumentNullException.ThrowIfNull(hooks);
         if (pool.Edition != OriginalEdition.Patch1078 || types.Count != 188 || soundFrames.Length != 188 || activeSounds.Count != 188) throw new ArgumentException("더스트 데빌 PATCH188 자료 불일치");
         Pool = pool; _hash = hash; _types = types; _soundFrames = soundFrames; _activeSounds = activeSounds; _now = now; _boss = boss; _frame = frame; _hooks = hooks.Copy();
     }
@@ -99,7 +99,7 @@ public sealed class RawWindFlyer
         if (signedCount % 40 == 0)
         {
             byte type = Pool.Slot(sid)[10];
-            if (_soundFrames[type] != _frame()) { _soundFrames[Pool.Slot(sid)[10]] = _frame(); float x = Float(Pool.Slot(sid), 14), y = Float(Pool.Slot(sid), 18); Need(_hooks.Sound)(x, y, _activeSounds[Pool.Slot(sid)[10]]); }
+            if (_soundFrames.Span[type] != _frame()) { _soundFrames.Span[Pool.Slot(sid)[10]] = _frame(); float x = Float(Pool.Slot(sid), 14), y = Float(Pool.Slot(sid), 18); Need(_hooks.Sound)(x, y, _activeSounds[Pool.Slot(sid)[10]]); }
         }
         return .25f;
     }
