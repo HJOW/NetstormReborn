@@ -52,10 +52,14 @@ public sealed class RawBombEffectTimer
     /// <summary>초기100칸에서 목록을 잘라 복사하고 signed 지연을 현재 double 시각에 더한다.</summary>
     public BombEffectTimerFields Construct(int delay, ReadOnlySpan<uint> members, uint flags)
     {
-        var result = new BombEffectTimerFields { Members = new(100), EndTime = (double)delay + _now(), Flags = flags };
+        var result = ConstructEmpty(); Initialize(result, delay, members, flags); return result;
+    }
+    /// <summary>확보된 같은100칸/필드에 실제 생성 시각·목록을 초기화하며 새 타이머를 대신 만들지 않는다.</summary>
+    public void Initialize(BombEffectTimerFields result, int delay, ReadOnlySpan<uint> members, uint flags)
+    {
+        ArgumentNullException.ThrowIfNull(result); result.EndTime = (double)delay + _now(); result.Flags = flags; result.Capacity = 100; result.Members.Clear();
         // 원문의100칸까지만 복사하며 중복/비활성 대상을 미리 제외하지 않는다.
         for (int i = 0; i < Math.Min(100, members.Length); i++) result.Members.Add(members[i]);
-        return result;
     }
     /// <summary>손상된 DWORD를 WORD로 줄이기 전에 실제 물리 SID 범위를 검사한다.</summary>
     private int Target(uint member) => member < _pool.Capacity && member <= ushort.MaxValue ? (int)member : throw new ArgumentOutOfRangeException(nameof(member), "상태 효과 목록의 물리 SID 범위");
@@ -107,6 +111,12 @@ public sealed class BombEffectTimerProcess : SquidProcess
     public BombEffectTimerProcess(RawSidPool pool, IReadOnlyList<OriginalTypeRecord> types, Func<double> now, int delay, ReadOnlySpan<uint> members, uint flags, BombEffectTimerHooks hooks)
     {
         _logic = new(pool, types, now, hooks); Fields = _logic.Construct(delay, members, flags);
+    }
+    /// <summary>원문 확보 뒤 같은 미부착 객체를 실제 현재 시각/목록으로 생성한다.</summary>
+    public void InitializeReserved(int delay, ReadOnlySpan<uint> members, uint flags)
+    {
+        if (HostLink is not null || Form() != 0) throw new InvalidOperationException("부착된 상태 타이머 예약 재초기화 불가");
+        _logic.Initialize(Fields, delay, members, flags);
     }
     /// <summary>만료 시 기존 실제 Host에 자기 삭제를 맡기며 삭제 뒤 필드/자신을 다시 읽지 않는다.</summary>
     public override void RunFrame() => _logic.Frame(Fields, () => (Host() ?? throw new InvalidOperationException("상태 효과 타이머 Host 미부착")).Kill(this, 0));

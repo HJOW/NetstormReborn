@@ -111,6 +111,8 @@ public sealed partial class ClientHostGame
             audio.BindMeltdownWorld(session);
             // 공통 주문 활성화도 같은 현재 SP/비용과 실제61번 정기 예약을 빌린다.
             session.BuildBombActivationWorldDevices();
+            // 공통 효과 수신도 실제 대상 메모리/타이머·현재 자원/TYPE와 장기 음향을 빌린다.
+            audio.BindBombEffectWorld(session, assets.Definitions);
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

@@ -12,6 +12,10 @@ public sealed partial class RawSurfaceStorage
     private readonly int[] _bombSpawns = new int[188];
     /// <summary>실제 spawns 최초 읽기가 정상 복귀했는지 구분한다.</summary>
     private bool _bombSpawnsLoaded;
+    /// <summary>현재188TYPE+1cc의 실제 signed 효과 시간이며 Session 교체 때 보존한다.</summary>
+    private readonly int[] _bombEffectTimes = new int[188];
+    /// <summary>effecttime 최초 적재가 정상 반환했는지다.</summary>
+    private bool _bombEffectTimesLoaded;
 
     /// <summary>첫 성공 때만 실제 casttime을 읽고 이후 같은 수정 가능한 현재188DWORD를 빌린다.</summary>
     public int[] BombCastTimes()
@@ -26,6 +30,13 @@ public sealed partial class RawSurfaceStorage
         IRawSurfaceSpellAssetSource source = RequireBombTypeSource();
         if (!_bombSpawnsLoaded) { LoadBombTypeNumbers(source, "spawns", _bombSpawns); _bombSpawnsLoaded = true; }
         return _bombSpawns;
+    }
+    /// <summary>실제 자산 effecttime을 최초 한 번 읽고 이후 같은 현재188DWORD를 빌린다.</summary>
+    public int[] BombEffectTimes()
+    {
+        IRawSurfaceSpellAssetSource source = RequireBombTypeSource();
+        if (!_bombEffectTimesLoaded) { LoadBombTypeNumbers(source, "effecttime", _bombEffectTimes); _bombEffectTimesLoaded = true; }
+        return _bombEffectTimes;
     }
     /// <summary>Native PATCH/현재188TYPE와 명시 실제 정의 owner 없이 빈 표를 합성하지 않는다.</summary>
     private IRawSurfaceSpellAssetSource RequireBombTypeSource()

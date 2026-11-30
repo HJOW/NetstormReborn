@@ -178,4 +178,28 @@ public sealed class RawBombEffectTests
         };
         new RawBombEffect(scene.Pool, scene.Types, scene.State, hooks).Receive(scene.Packet); Assert.Equal(2, allocations); Assert.Equal(1, attach); Assert.Equal(1, releases);
     }
+    /// <summary>현재 비용/권한·효과시간/예약역할과 실제 대여 배열을 각 원문 소비 위치에서 읽는다.</summary>
+    [Fact]
+    public void CurrentNativeAliasesAndReservedTargetMemoryKeepReadOrder()
+    {
+        var scene = new Scene(); scene.Prepare("0,0,51,117,0,3,0,0,1065353216,0,1"); uint boss = 0, processType = 57; float cost = 1; int delay = 9, allocations = 0, releases = 0, attached = 0; uint[] memory = [900, 901, 902];
+        scene.State.CurrentBoss = () => boss; scene.State.CurrentProcessType = () => processType; scene.Types[117].CurrentCost = () => cost; scene.Types[117].CurrentDelay = () => delay;
+        new RawBombEffect(scene.Pool, scene.Types, scene.State, new()
+        {
+            StopCast = _ => cost = 7.75f, Allocate = bytes => { Assert.Equal(++allocations == 1 ? 12u : 40u, bytes); delay = -7; return true; }, TargetBuffer = () => memory,
+            Apply = (_, _, _) => boss = 1,
+            Construct = (currentDelay, capacity, members, kind) => { Assert.Equal(-7, currentDelay); Assert.Equal(3u, capacity); Assert.Equal(new uint[] { 60, 61, 62 }, members.ToArray()); memory[0] = 888; Assert.Equal(888u, members[0]); Assert.Equal(1u, kind); return 4; },
+            Argument = (_, _) => { processType = 91; return 777; }, Attach = (token, type, parent, a, b) => { Assert.Equal(4u, token); Assert.Equal(91u, type); Assert.Equal(777u, parent); attached++; },
+            Sound = (_, _, _, _, _, _) => { }, Destroy = (_, _, _) => { }, Release = () => releases++,
+        }).Receive(scene.Packet);
+        Assert.Equal(7u, scene.State.SpentCounter); Assert.Equal(1, attached); Assert.Equal(2, allocations); Assert.Equal(1, releases); Assert.Equal(new uint[] { 888, 61, 62 }, memory);
+    }
+    /// <summary>실제 확보 배열이 최초 용량보다 작으면 효과를 실행하기 전에 같은 예약을 반납한다.</summary>
+    [Fact]
+    public void ShortReservedTargetMemoryReleasesWithoutApplying()
+    {
+        var scene = new Scene(); scene.Prepare("0,4,51,168,0,3,0,0,1065353216,0,1"); int releases = 0, applied = 0;
+        var body = new RawBombEffect(scene.Pool, scene.Types, scene.State, new() { Allocate = _ => true, TargetBuffer = () => new uint[2], Apply = (_, _, _) => applied++, Release = () => releases++ });
+        Assert.Throws<ArgumentException>(() => body.Receive(scene.Packet)); Assert.Equal(0, applied); Assert.Equal(1, releases);
+    }
 }

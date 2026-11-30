@@ -96,4 +96,12 @@ public sealed class RawBombEffectTimerTests
         process.ReadPacket(packet); Assert.Equal(new uint[] { 60, 60 }, process.Fields.Members); process.RunFrame(); Assert.Equal(1, kernel.Size());
         now = 11; process.RunFrame(); Assert.Equal(0, kernel.Size()); Assert.Equal(free + 1, pool.FreeCount); Assert.NotEqual(0, pool.Slot(form)[11] & 1); Assert.Equal(0, BinaryPrimitives.ReadUInt16LittleEndian(pool.Slot(parent)[6..]));
     }
+    /// <summary>실제 미부착 예약은 같은 필드/100칸 목록을 보존하고 생성 시점의 현재 시각만 읽는다.</summary>
+    [Fact]
+    public void ReservedProcessInitializesSameFieldsAndListAtCurrentTime()
+    {
+        var pool = new RawSidPool(24000); double now = 7; int reads = 0; var process = new BombEffectTimerProcess(pool, Types(), () => { reads++; return now; }, new());
+        BombEffectTimerFields fields = process.Fields; List<uint> members = fields.Members; Assert.Equal(0, reads); now = 14.5; process.InitializeReserved(-3, [60, 60, 62], 2);
+        Assert.Same(fields, process.Fields); Assert.Same(members, fields.Members); Assert.Equal(new uint[] { 60, 60, 62 }, fields.Members); Assert.Equal(11.5, fields.EndTime); Assert.Equal(2u, fields.Flags); Assert.Equal(100u, fields.Capacity); Assert.Equal(1, reads); Assert.Equal(0, process.Form());
+    }
 }

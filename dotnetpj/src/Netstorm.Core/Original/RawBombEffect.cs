@@ -12,6 +12,14 @@ public sealed class BombEffectType
     public uint Sound { get; set; }
     /// <summary>TYPE+1cc의 signed 지연 시간이다.</summary>
     public int Delay { get; set; }
+    /// <summary>Native의 현재 TYPE 비용을 소비할 때 읽고 독립 입력만 Cost를 사용한다.</summary>
+    public Func<float>? CurrentCost { get; set; }
+    /// <summary>같은 장기 TYPE+1cc 효과 시간을 소비 위치에서 읽는다.</summary>
+    public Func<int>? CurrentDelay { get; set; }
+    /// <summary>선택한 현재 비용 조회기를 사용하며 초기 사본으로 대체하지 않는다.</summary>
+    public float ReadCost() => CurrentCost?.Invoke() ?? Cost;
+    /// <summary>현재 효과 시간 또는 독립 입력의 signed 지연을 반환한다.</summary>
+    public int ReadDelay() => CurrentDelay?.Invoke() ?? Delay;
 }
 
 /// <summary>외부 효과 뒤 같은 원문 위치에서 다시 읽는 현재 전역이다.</summary>
@@ -29,6 +37,14 @@ public sealed class BombEffectState
     public uint SpentCounter { get; set; }
     /// <summary>Reward/Login과 같은 실제 signed 자원 DWORD다.</summary>
     public IntBox? SharedSpentCounter { get; set; }
+    /// <summary>Native 현재 권한을 외부 효과 뒤 소비 위치에서 읽는다.</summary>
+    public Func<uint>? CurrentBoss { get; set; }
+    /// <summary>실제 예약 직전 같은 타이머 역할 DWORD를 읽는다.</summary>
+    public Func<uint>? CurrentProcessType { get; set; }
+    /// <summary>현재 권한 또는 독립 입력의 전체DWORD를 반환한다.</summary>
+    public uint ReadBoss() => CurrentBoss?.Invoke() ?? Boss;
+    /// <summary>현재 타이머 역할 또는 독립 입력을 반환한다.</summary>
+    public uint ReadProcessType() => CurrentProcessType?.Invoke() ?? ProcessType;
     /// <summary>외부 효과 뒤 현재 자원 DWORD를 unsigned 비트로 읽는다.</summary>
     public uint ReadSpentCounter() => SharedSpentCounter is { } shared ? unchecked((uint)shared.Value) : SpentCounter;
     /// <summary>같은 물리 DWORD에 가산 wrap 비트를 보존한다.</summary>
@@ -49,6 +65,8 @@ public sealed class BombEffectHooks
     public Action<int>? StopCast { get; set; }
     /// <summary>대상 DWORD 배열 또는 지연 객체40BYTE의 실제 확보 성공 여부다.</summary>
     public Func<uint, bool>? Allocate { get; set; }
+    /// <summary>최초 확보한 같은 DWORD 배열이다. 독립 입력만 본체의 지역 배열을 사용한다.</summary>
+    public Func<Memory<uint>>? TargetBuffer { get; set; }
     /// <summary>현재 부모 가상 표+c0의 실제 대상 효과다.</summary>
     public Action<int, uint, int>? Apply { get; set; }
     /// <summary>확보된 지연 객체의 실제 생성이다.</summary>
@@ -110,29 +128,30 @@ public sealed class RawBombEffect
         if ((Read(carrier, 11, 1) & 7) == 0)
         {
             Need(_hooks.StopCast)(carrier);
-            _state.StoreSpentCounter(unchecked(_state.ReadSpentCounter() + CostLow(Type(Read(parent, 10, 1)).Cost)));
+            _state.StoreSpentCounter(unchecked(_state.ReadSpentCounter() + CostLow(Type(Read(parent, 10, 1)).ReadCost())));
         }
         uint capacity = Bytes(packet, 6, 4);
         if (unchecked((int)capacity) < 0 || capacity > (packet.Length - 10) / 2) throw new ArgumentException("Bomb 효과 최초 대상 목록 범위", nameof(packet));
         if (!Need(_hooks.Allocate)(unchecked(capacity * 4))) throw new OutOfMemoryException("Bomb 효과 대상 배열 확보 실패");
         try
         {
-            uint[] targets = new uint[(int)capacity]; uint saved = 0;
+            Memory<uint> targets = _hooks.TargetBuffer?.Invoke() ?? new uint[(int)capacity]; uint saved = 0;
+            if (targets.Length < capacity) throw new ArgumentException("Bomb 효과 실제 확보 대상 배열 범위");
             // 현재 패킷 count는 매번 다시 읽으며 최초 capacity만 저장 한도로 사용한다.
             for (uint index = 0; unchecked((int)index) < unchecked((int)Bytes(packet, 6, 4)); index++)
             {
                 int target = (ushort)Bytes(packet, 10 + 2L * index, 2);
                 if ((Read(target, 11, 1) & 3) != 0) continue;
                 Need(_hooks.Apply)(parent, Read(parent, 0, 4), target);
-                if (saved < capacity) targets[saved++] = (uint)target;
+                if (saved < capacity) targets.Span[(int)saved++] = (uint)target;
             }
-            if (_state.Boss != 0 && (Read(parent, 10, 1) == _state.FirstType || Read(parent, 10, 1) == _state.SecondType))
+            if (_state.ReadBoss() != 0 && (Read(parent, 10, 1) == _state.FirstType || Read(parent, 10, 1) == _state.SecondType))
             {
                 BombEffectType first = Type(_state.FirstType), second = Type(_state.SecondType);
                 bool secondEffect = Read(parent, 10, 1) != _state.FirstType; uint process = 0;
-                if (Need(_hooks.Allocate)(40)) process = Need(_hooks.Construct)(secondEffect ? second.Delay : first.Delay, capacity, targets.AsSpan(0, (int)saved), secondEffect ? 2u : 1u);
+                if (Need(_hooks.Allocate)(40)) process = Need(_hooks.Construct)(secondEffect ? second.ReadDelay() : first.ReadDelay(), capacity, targets.Span[..(int)saved], secondEffect ? 2u : 1u);
                 uint argument = Need(_hooks.Argument)(0, 0);
-                Need(_hooks.Attach)(process, _state.ProcessType, argument, 0, 0);
+                Need(_hooks.Attach)(process, _state.ReadProcessType(), argument, 0, 0);
             }
             Need(_hooks.Sound)(Type(Read(parent, 10, 1)).Sound, 0, 0, 0, 1, 0);
             Need(_hooks.Destroy)(parent, Read(parent, 0, 4), 0x100048);

@@ -94,6 +94,13 @@ public sealed partial class HostMissionAudio : IDisposable
         if (!ReferenceEquals(session, _soundSession)) throw new InvalidOperationException("Meltdown의 같은 실제 음향 Session 필요"); session.BuildMeltdownWorldDevices(PlayGlobal);
     }
 
+    /// <summary>같은 실제 미션의 효과음 토큰과 원문 여섯 인수를 현재 전역 재생기에 연결한다.</summary>
+    public void BindBombEffectWorld(HostSession session, IReadOnlyList<RiftTypeDefinition> definitions)
+    {
+        if (!ReferenceEquals(session, _soundSession)) throw new InvalidOperationException("주문 효과의 같은 실제 음향 Session 필요");
+        session.BuildBombEffectWorldDevices(definitions, _list.Lookup, (sound, loop, volume, pan, priority, limit) => { _ = _player.Play(sound, loop, unchecked((int)volume), unchecked((int)pan), priority, unchecked((int)limit)); });
+    }
+
     /// <summary>실제 연소가 소유한 비영 소리만 같은 원문 재생기로 정지한다.</summary>
     public void StopEffect(uint sound) { if (sound != 0) _player.Stop(sound); }
 
