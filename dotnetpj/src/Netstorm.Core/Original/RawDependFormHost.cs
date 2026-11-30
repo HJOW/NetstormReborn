@@ -24,9 +24,10 @@ public readonly record struct DependFormPair(int WatchedForm, int WatcherForm);
 /// 두 Form 이 서로를 참조하므로 삭제 재진입에서 상대의 dead 비트를 먼저 확인하고, 상대 링크는 효과가 끝난 뒤 다시 읽는다.
 /// 다른 타입의 Form·자산 분배는 fallback 훅으로 넘긴다.
 /// 생성은 양판본 현재 공장을 사용하며 Native 가상 삭제·검색 진단은 명시 바인딩한 경우에만 선택한다.
+/// 사제 HP1의 의존 감시 인터페이스도 같은 Notify/Watcher/Remove 본체를 그대로 사용한다.
 /// 근거: cpppj/src/o/DependFormHost.cpp와 RawDependCreate.cpp.
 /// </summary>
-public sealed class RawDependFormHost
+public sealed class RawDependFormHost : IPriestDependentHost
 {
     /// <summary>슬롯 안 다음 종속 번호(16비트)의 위치.</summary>
     private const int NextOffset = 4;

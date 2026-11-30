@@ -71,6 +71,7 @@ public sealed partial class HostSession
     /// <summary>실제 Player 고정뷰 반납 전에 이 Session의 피해 참조만 지운다.</summary>
     private void ReleaseDamageOwnerWorld()
     {
+        ReleasePriestDamageWorld();
         _worldPlayerDamageNotice = null; _worldAiDamage = null; _worldGeneralDamageState = null; _worldPriestDamageState = null;
     }
 }

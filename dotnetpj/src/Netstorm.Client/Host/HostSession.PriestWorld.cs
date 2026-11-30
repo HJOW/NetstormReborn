@@ -196,6 +196,7 @@ public sealed partial class HostSession
     /// <summary>실제 커널의 이 Host 프로세스를 먼저 비운 뒤 가상 등록·Player9 대여를 반납한다.</summary>
     private void ReleasePriestWorld()
     {
+        ReleasePriestDamageWorld();
         if (_priests is null) return;
         if (!ProcessBindingsReturned()) PlayerProcesses.SetRegularHandler(_beforePriestRegular);
         _priests.Dispose(); _priests = null; _beforePriestRegular = null;

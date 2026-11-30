@@ -2227,3 +2227,6 @@ cpppj/src/o/RawPlayerDamageNotice.cpp	Netstorm.Core/Original/RawPlayerDamageNoti
 cpppj/src/o/RawPlayerDamageNotice.h	Netstorm.Core/Original/RawPlayerDamageNotice.cs	b2820afc73c4a63853b3ce2ad914e7e92c042068	L1
 cpppj/src/o/RawPriestDamage.cpp	Netstorm.Core/Original/PriestDamageState.Current.cs	b2820afc73c4a63853b3ce2ad914e7e92c042068	port
 cpppj/src/o/RawPriestDamage.h	Netstorm.Core/Original/PriestDamageState.Current.cs	b2820afc73c4a63853b3ce2ad914e7e92c042068	port
+cpppj/src/client/RawCampaignHitBindings.cpp	Netstorm.Client/Host/HostSession.PriestDamage.cs	c051bdd4b68b047c2309669c343bba80eee34575	port
+cpppj/src/o/RawPriestDamage.cpp	Netstorm.Client/Host/HostSession.PriestDamage.cs	c051bdd4b68b047c2309669c343bba80eee34575	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PriestDamage.cs	c051bdd4b68b047c2309669c343bba80eee34575	session
