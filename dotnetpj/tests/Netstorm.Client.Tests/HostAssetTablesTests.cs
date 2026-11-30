@@ -8,6 +8,22 @@ namespace Netstorm.Client.Tests;
 /// <summary>게임 창 없이 실제 TYPE/SHP 입력과 장기 저장소의 수명 경계를 검증한다.</summary>
 public sealed class HostAssetTablesTests
 {
+    /// <summary>실제 파일 정의가 Native 주문 두 숫자 배열의 최초 owner이며 이후 현재 변경을 유지한다.</summary>
+    [Fact]
+    public void ActualDefinitionsFeedSameNativeSpellArraysWithoutReloading()
+    {
+        var storage = new RawSurfaceStorage(); var assets = new HostAssetTables(Startup(), storage);
+        storage.BindTransmissionDevices(new() { Broadcast = _ => throw new InvalidOperationException("숫자 조회의 뜻밖 송신"), Connected = _ => throw new InvalidOperationException("숫자 조회의 뜻밖 접속 조회"), Send = (_, _) => throw new InvalidOperationException("숫자 조회의 뜻밖 송신") });
+        var source = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(storage.Source()); Assert.Same(assets.Definitions, source.Definitions); byte[] pool = storage.Pool.Bytes.ToArray();
+        int[] spawns = storage.BombSpawns(), times = storage.BombCastTimes(); Assert.Equal(188, spawns.Length); Assert.Equal(188, times.Length);
+        // 실제 로딩 순서의 모든 파일을 Native block+70 매핑과 대조한다.
+        for (int block = 0; block < assets.Definitions.Count; block++)
+        {
+            Assert.Equal((int)(assets.Definitions[block].Number("spawns") ?? 0), spawns[70 + block]); Assert.Equal((int)(assets.Definitions[block].Number("casttime") ?? 0), times[70 + block]);
+        }
+        Assert.Equal(new[] { 2, 4, 6 }, new[] { spawns[assets.TypeTable.Find("bombTwister")], spawns[assets.TypeTable.Find("bombIITwister")], spawns[assets.TypeTable.Find("bombIIITwister")] }); Assert.Equal(pool, storage.Pool.Bytes.ToArray());
+        spawns[171] = 7; times[171] = -9; using (storage.AcquirePrepared()) { Assert.Same(spawns, storage.BombSpawns()); Assert.Same(times, storage.BombCastTimes()); } Assert.Equal(7, storage.BombSpawns()[171]); Assert.Equal(-9, storage.BombCastTimes()[171]);
+    }
     /// <summary>실제 자산 설치가 안내 대본에 쓰는 크로스보우 가격을 global 등록부에 공개한다.</summary>
     [Fact]
     public void TutorialCrossbowPriceUsesActualLoadedCost()

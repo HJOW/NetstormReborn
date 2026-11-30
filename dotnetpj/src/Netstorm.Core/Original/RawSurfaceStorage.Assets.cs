@@ -8,6 +8,13 @@ public interface IRawSurfaceAssetSource
     IReadOnlyList<OriginalTypeRecord> LoadedTypes { get; }
 }
 
+/// <summary>실제 자산 로딩 순서의 TYPE70 이후 정의를 제공하는 주문 숫자용 초기 owner다.</summary>
+public interface IRawSurfaceSpellAssetSource : IRawSurfaceAssetSource
+{
+    /// <summary>MissionFortLoad가 실제 파일에서 읽은 같은 최초 정의이며 index+70이 실제TYPE다.</summary>
+    IReadOnlyList<RiftTypeDefinition> Definitions { get; }
+}
+
 /// <summary>수정 가능한 TYPE/프레임/셰이프 값 사본과 원래 자산 정체성을 별도로 유지한다.</summary>
 public sealed partial class RawSurfaceStorage
 {

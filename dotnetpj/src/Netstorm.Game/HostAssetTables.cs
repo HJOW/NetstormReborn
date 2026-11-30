@@ -5,7 +5,7 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client.Host;
 
 /// <summary>GameAssets/MakeRawSurfaceStorage의TYPE·Frame·SHP소유자연결이다. 화면/Runtime/Player를생성하지않는다.</summary>
-public sealed class HostAssetTables : IRawSurfaceAssetSource
+public sealed class HostAssetTables : IRawSurfaceSpellAssetSource
 {
     /// <summary>같은Client의실제장기저장소다.</summary>
     private readonly RawSurfaceStorage _storage;

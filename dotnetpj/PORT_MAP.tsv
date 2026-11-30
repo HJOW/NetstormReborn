@@ -2199,3 +2199,5 @@ cpppj/src/o/RawManoSpell.cpp	Netstorm.Core/Original/RawManoSpell.cs	5e03a01e5ff9
 cpppj/src/o/RawManoSpell.h	Netstorm.Core/Original/RawManoSpell.cs	5e03a01e5ff963db552eddba907c6dfbe1280766	port
 cpppj/src/o/RawMeltdown.cpp	Netstorm.Core/Original/RawMeltdown.cs	40c3dbb2fdc6c0168ab2a6635a592afbb7d692aa	L1
 cpppj/src/o/RawMeltdown.h	Netstorm.Core/Original/RawMeltdown.cs	40c3dbb2fdc6c0168ab2a6635a592afbb7d692aa	L1
+cpppj/src/client/RawSurfaceBomb.cpp	Netstorm.Core/Original/RawSurfaceStorage.BombTypes.cs	0edab691857c1fced6b7685463e2912c2a0dd246	session
+cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.BombTypes.cs	0edab691857c1fced6b7685463e2912c2a0dd246	session
