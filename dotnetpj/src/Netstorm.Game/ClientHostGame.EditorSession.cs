@@ -71,6 +71,8 @@ public sealed partial class ClientHostGame
             });
             // 신규 일반 Fort의 population이 고르는 임시 객체 삭제를 World 적재 전에 같은 전체 가상 분배에 연결한다.
             session.BuildWorldDeletionRootDevices();
+            // 이후 Damageable 드롭이 같은 실제 Dude 생성/Pop/Regular 장치를 사용하도록 적재 전에 조립한다.
+            session.BuildDudeSpawnTaskDevices();
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);
             pendingSurface = null;
             _missionRuntime = runtime; _missionSession = session; _missionBurning = burning;

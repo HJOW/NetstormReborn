@@ -2143,3 +2143,9 @@ cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Client/Host/HostSession.PlayerWo
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.EditorSession.cs	7ba553f6b9ad48756446235f78c86eac95a504d1	session
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorFiles.cs	4bd0bd9c2147ce0160554dbfb037a46f00d4b7d0	session
 cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/HostEditorSelection.cs	6f20afd32fb38f1f2a06a63d632f69aaa730172a	session
+cpppj/src/o/RawDudeSpawn.cpp	Netstorm.Core/Original/RawDudeSpawn.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	port
+cpppj/src/o/RawDudeSpawn.h	Netstorm.Core/Original/RawDudeSpawn.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	port
+cpppj/src/o/RawDudeSpawn.cpp	Netstorm.Core/Original/RawDudePostPop.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	port
+cpppj/src/o/RawDudeTask.cpp	Netstorm.Core/Original/RawDudeTask.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	port
+cpppj/src/o/RawDudeTask.h	Netstorm.Core/Original/RawDudeTask.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.DudeSpawnTask.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	session
