@@ -4,7 +4,7 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client;
 
 /// <summary>ClientConstructionGlobals 중 보상 상태·목록·실제 Deck/물리 경계의 장기 소유자다.</summary>
-public sealed class ClientConstructionGlobals
+public sealed partial class ClientConstructionGlobals
 {
     /// <summary>보상 생성/Pop/가상 삭제와 같은 실제 장기 저장소다.</summary>
     private readonly RawSurfaceStorage _storage;

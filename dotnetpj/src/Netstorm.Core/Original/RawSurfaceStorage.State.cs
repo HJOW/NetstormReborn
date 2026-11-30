@@ -4,6 +4,8 @@ namespace Netstorm.Core.Original;
 /// <summary>현재 Native/독립 World가 빌리는 공통 상태와 초기 대여 장치다.</summary>
 public sealed partial class RawSurfaceStorage
 {
+    /// <summary>0053181c의 같은 현재9DWORD이며 World 대여/반납에서 초기화하지 않는 Player 방향표다.</summary>
+    public uint[] GeyserPlayerDirections { get; } = [16448, 4, 0, 6, 2, 7, 3, 5, 1];
     /// <summary>같은 세 통계표·정적 공급원/공장·비용·깊이를 모든 World가 빌리는 장기 본체다.</summary>
     public RawPostPopState PostPopState { get; }
     /// <summary>같은 손실 좌표와 Graph 재구성 정책을 빌리는 장기 삭제 상태다.</summary>

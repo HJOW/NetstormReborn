@@ -2348,3 +2348,10 @@ cpppj/src/o/RawPlayerGeyserBounds.cpp	Netstorm.Core/Original/RawPlayerGeyserBoun
 cpppj/src/o/RawPlayerGeyserBounds.h	Netstorm.Core/Original/RawPlayerGeyserBounds.cs	4d4206ce414912459353fc1c3cf8a4a20b943687	L1
 cpppj/src/o/RawNuggetReplenish.cpp	Netstorm.Core/Original/RawNuggetReplenish.cs	4d4206ce414912459353fc1c3cf8a4a20b943687	L1
 cpppj/src/o/RawNuggetReplenish.h	Netstorm.Core/Original/RawNuggetReplenish.cs	4d4206ce414912459353fc1c3cf8a4a20b943687	L1
+cpppj/src/client/PriestPlacementAssets.cpp	Netstorm.Core/Original/RawSurfaceStorage.PlacementAssets.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	L1
+cpppj/src/client/PriestPlacementAssets.h	Netstorm.Core/Original/RawSurfaceStorage.PlacementAssets.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	L1
+cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.PlacementAssets.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	L1
+cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.State.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	session
+cpppj/src/client/ClientConstructionGlobals.cpp	Netstorm.Client/ClientConstructionGlobals.Bounds.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	session
+cpppj/src/client/ClientConstructionGlobals.h	Netstorm.Client/ClientConstructionGlobals.Bounds.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RootFirstDevices.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	session

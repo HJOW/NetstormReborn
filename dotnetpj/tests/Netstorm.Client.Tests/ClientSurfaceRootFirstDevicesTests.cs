@@ -10,7 +10,7 @@ using Netstorm.Core.Simulation;
 namespace Netstorm.Client.Tests;
 
 /// <summary>첫 Process 생성 뒤·첫 메뉴/World 전에 설치하는 실제 장치의 계약이다.</summary>
-public sealed class ClientSurfaceRootFirstDevicesTests
+public sealed partial class ClientSurfaceRootFirstDevicesTests
 {
     /// <summary>보상 첫 설치는 자산/World 이전에 같은 owner만 결합하고 현재 게임값을 변경하지 않는다.</summary>
     [Fact]
