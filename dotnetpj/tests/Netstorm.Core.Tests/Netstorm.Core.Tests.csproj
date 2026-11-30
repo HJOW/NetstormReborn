@@ -831,5 +831,7 @@
     <None Include="../../../cpppj/tests/fixtures/carrier-pickup-x86.tsv" Link="X86/carrier-pickup-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/player-geyser-bounds-x86.tsv" Link="X86/player-geyser-bounds-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/nugget-replenish-x86.tsv" Link="X86/nugget-replenish-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 원문 세 PE의 예측 조각 정리1020행을 단일 Core 소비자에서 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/constructionclear-x86.tsv" Link="X86/constructionclear-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
