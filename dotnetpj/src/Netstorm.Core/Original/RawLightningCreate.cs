@@ -18,9 +18,17 @@ public enum LightningCreateStatus
 /// <typeparam name="T">호출자가명시적으로공급하는실제생성객체타입이다.</typeparam>
 public readonly record struct LightningCreateResult<T>(LightningCreateStatus Status, ushort SkippedTarget, T? Process) where T : class;
 
-/// <summary>RawLightningLifetime.cpp의앞두생성wrapper만이식하며큰실제생성자는외부공급한다.</summary>
+/// <summary>RawLightningLifetime.cpp의 빔/화면 생성 wrapper이며 실제 생성자는 외부에서 공급한다.</summary>
 public static class RawLightningCreate
 {
+    /// <summary>00472770: 현재 카메라를 signed DWORD 감김으로 먼저 더하고 실제 확보/생성에 전달한다.</summary>
+    public static T? CreateAtScreen<T>(ushort parent, (int X, int Y) from, (int X, int Y) to, float life, int cameraX, int cameraY,
+        Func<ushort, (int X, int Y), (int X, int Y), float, string, T?>? create) where T : class
+    {
+        if (create is null) throw new ArgumentException("화면빔 실제확보/생성 경계누락");
+        from = (unchecked(from.X + cameraX), unchecked(from.Y + cameraY)); to = (unchecked(to.X + cameraX), unchecked(to.Y + cameraY));
+        return create(parent, from, to, life, "shortZap.wav");
+    }
     /// <summary>실제표적생존검사뒤에만nullable생성자를요구하고같은반환객체를보존한다.</summary>
     public static LightningCreateResult<T> Create<T>(RawSidPool pool, ushort parent, ushort target, string? sound, Func<ushort, ushort, string?, T?>? create) where T : class
     {

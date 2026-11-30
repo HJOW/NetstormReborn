@@ -814,5 +814,7 @@
   <ItemGroup>
     <!-- 빔 경로의 독립 원문 216행을 복사본 없이 연결한다. -->
     <None Include="../../../cpppj/tests/fixtures/lightning-path-x86.tsv" Link="X86/lightning-path-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 빔 프레임/선 출력의 독립 원문 250행을 같은 소비자에서 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/lightning-frame-x86.tsv" Link="X86/lightning-frame-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
