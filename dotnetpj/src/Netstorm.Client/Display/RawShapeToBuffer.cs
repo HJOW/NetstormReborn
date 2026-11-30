@@ -16,6 +16,8 @@ public sealed class ShapeToBufferState
 
     /// <summary>현재 타입별 색표 토큰. 색표가 있으면 실제 mapped 경로가 필요하다. 비어 있으면 소유자 경로는 미연결 진단이다.</summary>
     public uint[] OwnerTypeMaps { get; set; } = [];
+    /// <summary>실제 장기 owner의 현재 토큰 표를 복사 없이 읽는다. 독립 검사는 OwnerTypeMaps를 사용한다.</summary>
+    public Func<ReadOnlyMemory<uint>>? CurrentOwnerTypeMaps { get; set; }
 
     /// <summary>현재 타입·owner로 실제 색 번호를 선택한 256바이트 표. null이면 plain 경로를 쓴다.</summary>
     public Func<uint, uint, byte[]?>? OwnerColors { get; set; }
@@ -158,11 +160,12 @@ public sealed class RawShapeToBuffer
         // mapped일 때만 현재 실제 소유자 색표를 선택한다
         if (owner != 0)
         {
-            if (type >= (uint)_state.OwnerTypeMaps.Length)
+            ReadOnlySpan<uint> ownerMaps = (_state.CurrentOwnerTypeMaps?.Invoke() ?? _state.OwnerTypeMaps).Span;
+            if (type >= (uint)ownerMaps.Length)
             {
                 throw new InvalidOperationException("ShapeToBuffer 현재 소유자 색표 미연결");
             }
-            if (_state.OwnerTypeMaps[type] != 0)
+            if (ownerMaps[(int)type] != 0)
             {
                 if (_state.OwnerColors is null)
                 {

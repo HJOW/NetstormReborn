@@ -41,40 +41,39 @@ public sealed class HostMissionBurning : IDisposable
     [SupportedOSPlatform("windows")]
     public HostMissionBurning(HostSession session, HostStartupScene startup, Screen screen,
         IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions,
-        IReadOnlyList<SquidDisplayShape> shapes, byte[] shp, HostMissionAudio audio)
+        IReadOnlyList<SquidDisplayShape> shapes, byte[] shp, HostMissionAudio audio, OwnerColorTableState ownerTables)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(startup); ArgumentNullException.ThrowIfNull(screen);
         ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(definitions); ArgumentNullException.ThrowIfNull(shapes);
-        ArgumentNullException.ThrowIfNull(shp); ArgumentNullException.ThrowIfNull(audio);
+        ArgumentNullException.ThrowIfNull(shp); ArgumentNullException.ThrowIfNull(audio); ArgumentNullException.ThrowIfNull(ownerTables);
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 연소 팔레트 메모리는 Windows 전용이다");
         _memory = new(); _session = session; _screen = screen; Dirty = new(screen.Width, screen.Height);
-        var tokens = new uint[types.Count];
-        // cpppj 실제 장치 없는 보조표와 같은 일반12종의 등록이다.
-        foreach (int type in new[] { 82, 155, 158, 164, 135, 133, 156, 73, 170, 146, 144, 126 }) tokens[type] = 1;
-        // 전용 표는 일반 항등/색띠로 대신하지 않는다. 실제 Client 공통색표 owner가 후속 연결된다.
-        foreach (int type in new[] { 82, 155, 111, 141, 137, 94, 97 }) tokens[type] = 2;
-        var colors = OwnerColorMapBuilder.BuildStandardOwnerColorMaps(0, session.BridgeState.BridgeType);
         var factory = new RawFactoryDraw(session.Pool, session.WorldFrames);
+        var bridge = new RawBridgeDraw(session.Pool, () => session.Gameplay.BridgeLifeNumbers.Value);
         var database = new Netstorm.Client.Display.ShapeDatabase(shp);
         var captureState = new ShapeToBufferState
         {
-            AddTypeHotspot = true, OwnerTypeMaps = tokens,
+            AddTypeHotspot = true, CurrentOwnerTypeMaps = () => ownerTables.Tokens,
             OwnerColors = (type, owner) =>
             {
                 int color = session.BridgeState.OwnerColors[checked((int)owner)];
                 if (color < 0 || color > 8) throw new ArgumentOutOfRangeException(nameof(owner), "연소 현재 소유자 색 범위");
-                if (tokens[type] != 1) throw new InvalidOperationException("연소 캡처의 실제 전용 소유자 색표 owner 미연결(R5)");
-                return colors.Tables[color];
+                return ownerTables.Color(type, (uint)color);
             },
             MainFrame = sid =>
             {
                 ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
+                if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(raw) == RawBridgeDraw.Vtable) return bridge.MainFrame(sid);
                 if (factory.Handles(sid)) return factory.MainFrame(sid);
                 if (!RawPlainUnitCapture.Matches(raw) && !RawPlainBuildingCapture.Matches(raw)) throw new InvalidOperationException("연소 다른 파생의 실제 주그림 캡처 미연결(R5)");
                 return definitions[raw[10] - 70].SpecialFrames.BaseFrame;
             },
             Additional = (sid, image, x, y) =>
             {
+                if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(session.Pool.Slot(sid)) == RawBridgeDraw.Vtable)
+                {
+                    bridge.Additional(sid, x, y); return;
+                }
                 if (factory.Handles(sid))
                 {
                     factory.Additional(sid, x, y, (px, py, type, frame) =>

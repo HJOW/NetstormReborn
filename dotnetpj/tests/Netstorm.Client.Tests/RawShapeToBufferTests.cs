@@ -10,6 +10,18 @@ namespace Netstorm.Tests;
 /// </summary>
 public sealed class RawShapeToBufferTests
 {
+    /// <summary>장기 토큰의 내용 변경과 현재 배열 교체가 다음 실제 mapped 캡처에 즉시 반영된다.</summary>
+    [Fact]
+    public void CurrentOwnerTokensUseLiveContentsAndCurrentBacking()
+    {
+        var pool = new RawSidPool(32768); int sid = PreparePatchSlot(pool); pool.AllocatedBytes(sid)[34] = 1;
+        uint[] current = new uint[71]; byte[] colors = Enumerable.Range(0, 256).Select(value => unchecked((byte)(value + 30))).ToArray();
+        var state = new ShapeToBufferState { CurrentOwnerTypeMaps = () => current, OwnerColors = (_, _) => colors };
+        var capture = new RawShapeToBuffer(pool, TypeTable(188), ShapeTable(188), TwoPixelDatabase(), state);
+        Assert.Equal(new byte[] { 5, 6 }, capture.Capture(sid).Pixels);
+        current[70] = 1; Assert.Equal(new byte[] { 35, 36 }, capture.Capture(sid).Pixels);
+        current = new uint[71]; Assert.Equal(new byte[] { 5, 6 }, capture.Capture(sid).Pixels);
+    }
     /// <summary>합성 2픽셀 SHP를 만드는 원본 VFX 바이트. 0번 블록·0번 프레임에 [5, 6]이 들어 있다.</summary>
     private static ShapeDatabase TwoPixelDatabase()
     {

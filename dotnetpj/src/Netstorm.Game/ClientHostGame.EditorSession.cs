@@ -46,7 +46,7 @@ public sealed partial class ClientHostGame
             session.BuildFortObjectDevices(storage.Types, assets.Frames, storage.FactoryExecutor(), storage.BuildingExecutor());
             session.BuildIslandPostPopDevices(storage.Types, assets.Frames); session.BuildWorldGraphDevices(storage.Types);
             session.WireTerrainPostPopGraph(); session.BuildPriestWorldDevices(audio.BindPriest(session));
-            burning = new(session, startup, _driver.Screen, storage.Types, assets.Definitions, assets.Shapes, assets.ShapeImage, audio);
+            burning = new(session, startup, _driver.Screen, storage.Types, assets.Definitions, assets.Shapes, assets.ShapeImage, audio, ColorSortInput.OwnerTables);
             var tree = menu.Tree;
             session.BuildProductionWorldDevices(new()
             {

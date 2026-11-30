@@ -44,7 +44,16 @@ public sealed partial class HostPriestWorldLiveTests
             Definitions = MissionFortLoad.LoadTypeDefinitions(startup.Files);
             byte[] shp = startup.Files.ReadAllBytes("d/_shapes.shp");
             SourceShapes = new(shp); var shapes = TerrainDisplayShapes.Build(Definitions, SourceShapes);
-            Visuals = new(Session, startup, Screen, Types, Definitions, shapes, shp, Audio);
+            var logical = new uint[256];
+            // 제품과 같은 보호 팔레트 RGBX로 실제 primary와 전용/일반 소유자 표를 준비한다.
+            for (int index = 0; index < logical.Length; index++)
+            {
+                PaletteColor color = startup.Palette.Color((byte)index);
+                logical[index] = color.Red | ((uint)color.Green << 8) | ((uint)color.Blue << 16);
+            }
+            var input = new ClientColorSortInput(); input.CaptureWithPrimary(logical);
+            input.OwnerTables.Initialize(input.Primary, Types.Count, Session.BridgeState.BridgeType, new());
+            Visuals = new(Session, startup, Screen, Types, Definitions, shapes, shp, Audio, input.OwnerTables);
             Screen.SetClip(0, 0, Screen.Width, Screen.Height);
         }
         /// <summary>이 장면이 소유하는 실제 Host/외부장치만 반납한다.</summary>

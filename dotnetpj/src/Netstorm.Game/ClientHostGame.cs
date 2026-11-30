@@ -607,7 +607,7 @@ public sealed partial class ClientHostGame : Game
             if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("현재 미션 연소 장치는 Windows 전용이다");
             session.BuildPriestWorldDevices(_missionAudio.BindPriest(session));
             // 건설 진행음도 같은 미션의 Sound47을 빌리므로 음향/사제 장치 설치 뒤 표시 장치를 조립한다.
-            pendingBurning = new HostMissionBurning(session, _startup, _driver.Screen, storage.Types, worldDefinitions, popShapes, shpRaw, _missionAudio);
+            pendingBurning = new HostMissionBurning(session, _startup, _driver.Screen, storage.Types, worldDefinitions, popShapes, shpRaw, _missionAudio, ColorSortInput.OwnerTables);
             // 연구/기술 표시도 같은 실제 내용물·SP·Player Deck과 현재 Gump/입력 장치를 사용한다.
             var productionUi = (_mainMenu ?? throw new InvalidOperationException("미션 생산의 실제 Gump 소유자 미연결")).Tree;
             session.BuildProductionWorldDevices(new()
