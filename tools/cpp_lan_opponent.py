@@ -81,7 +81,7 @@ def mod_probe_samples(seed, mod_id=PROBE_ID):
 class Peer:
     """실제 Netstorm.exe 한 개와 제한 시간이 있는 MCP 입출력을 소유한다."""
 
-    def __init__(self, exe, game, output, role, lobby_port, game_port, trace=False, resume_user=None, mod_probe=None, simulconnect=None):
+    def __init__(self, exe, game, output, role, lobby_port, game_port, trace=False, resume_user=None, mod_probe=None, simulconnect=None, mission=None):
         """새 사용자 또는 지정한 이전 격리 저장소로 시작하고 관측 파일을 역할별로 보존한다."""
         self.output = output / role  # 이 참가자의 관측·사용자 파일만 저장한다.
         self.output.mkdir()
@@ -110,6 +110,8 @@ class Peer:
         if simulconnect is not None:
             settings += f";simulconnect={simulconnect}"  # 명시 선택만 덮어쓰며 원본 기본값 검사를 보존한다.
         command = [str(exe), "--run", str(game), "--mcp", "--window", "--no-audio", "--set", settings]  # 고정 시각/자동 전투 옵션을 사용하지 않는다.
+        if mission is not None:
+            command += ["--mission", mission]  # 배포 사본 검사는 같은 제품 CLI의 단일 미션 진입만 추가한다.
         self.stderr = (self.output / "stderr.log").open("wb")  # 게임 진단 stdout은 MCP가 stderr로 분리한다.
         self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                         stderr=self.stderr, env=dict(os.environ, NETSTORM_USER_DATA=str(self.user)),

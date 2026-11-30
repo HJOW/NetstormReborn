@@ -1,0 +1,241 @@
+{
+  "unit": 1429,
+  "product": 1428,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "exeSha256": "f23741a0202aa3e2a8a7670a407cc5285d74b8a48697a06f363759dafcea035a",
+  "package": {
+    "path": "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-mod-package-1429\\NetstormReborn-11.01-cpppj-final.zip",
+    "bytes": 207994265,
+    "sha256": "b04007bbcb9d9d1b3bcfda4bedcba69fcbe71350d8aeb3abf4e4a115cce52cbd",
+    "entries": 2133,
+    "allEntrySizeAndSha256Verified": true,
+    "mathLicensePackages": 172,
+    "acornVersion": "8.19.0",
+    "runtimeUnchangedFromTestedUnpacked": true,
+    "nonRuntimeDifferences": [
+      "BUILD_INFO.txt",
+      "examples/modding/README.txt",
+      "modding/v0/cpp-bindings.json"
+    ]
+  },
+  "installFilesUnchanged": 2133,
+  "protectedFilesUnchanged": 3232,
+  "priorGameFilesUnchanged": 1393,
+  "cli": {
+    "help": 0,
+    "quickjsSelftest": 0,
+    "blankInputCancel": 0,
+    "firstMistypedSelftest": 2
+  },
+  "checks": {
+    "contract": 3,
+    "pythonPacketEvidence": 20
+  },
+  "runs": {
+    "off": {
+      "passed": true,
+      "peers": [
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ]
+    },
+    "observer": {
+      "passed": true,
+      "guestEntries": {
+        "guestCreateEntered": 1,
+        "guestRegisterEntered": 1,
+        "guestStartEntered": 1
+      },
+      "elapsedGameSeconds": 3.245999999344349,
+      "exitCode": 0,
+      "logPolicy": "info-buffered-until-warning-or-error"
+    },
+    "removed": {
+      "passed": true,
+      "peers": [
+        {
+          "role": "recovered",
+          "exitCode": 0
+        },
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "recovery": {
+        "identity": [
+          {
+            "owner": 1,
+            "subscriber": 6356993,
+            "name": "LocalHost",
+            "flags": 67
+          },
+          {
+            "owner": 2,
+            "subscriber": 6356994,
+            "name": "OpponentBot",
+            "flags": 67
+          }
+        ],
+        "sp": [
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500"
+        ],
+        "sharedObjects": 6147,
+        "localDerivedObjects": 48,
+        "networkOptions": [
+          {
+            "role": "host",
+            "simulconnect": 1,
+            "localGamePort": 18799,
+            "source": "setup.cfg",
+            "nativeTargetPort": 18799,
+            "tcp9TargetPort": 0,
+            "tcp9Address": "0.0.0.0"
+          },
+          {
+            "role": "recovered",
+            "simulconnect": 1,
+            "localGamePort": 18801,
+            "source": "setup.cfg",
+            "nativeTargetPort": 18799,
+            "tcp9TargetPort": 18799,
+            "tcp9Address": "127.0.0.1"
+          }
+        ],
+        "modProbe": {
+          "battleId": 1802357406,
+          "configSha256": "9629efcabbbdb4bb67a8e61c323b5bf57b0249efe2f1d4e69a550c6928c9bc97",
+          "seed": 2795168459,
+          "packages": [
+            {
+              "id": "lan.tcp-probe",
+              "version": "1.0.0",
+              "sha256": "b252e585dda8a7ed0864a6a8d8083ce665bfa7c314e751819829259a29472cf1"
+            }
+          ],
+          "runtimeSha256": "c3a4ba3a4b05928011de1cc5ecf2f74b2d90c429f374b2f6868bb9cd309871a9",
+          "peers": [
+            {
+              "role": "host",
+              "localOwner": 1,
+              "sessionId": "session-1",
+              "selected": 15000,
+              "selection": {
+                "health": 100,
+                "owner": 1,
+                "typeId": 158
+              },
+              "samples": [
+                969923462,
+                357573114,
+                1015439503
+              ],
+              "attempts": 2,
+              "queued": {
+                "eventSequence": 4,
+                "commandId": 1,
+                "status": "queued",
+                "code": null
+              }
+            },
+            {
+              "role": "bot",
+              "localOwner": 2,
+              "sessionId": "session-1",
+              "selected": 15003,
+              "selection": {
+                "health": 100,
+                "owner": 2,
+                "typeId": 158
+              },
+              "samples": [
+                969923462,
+                357573114,
+                1015439503
+              ],
+              "attempts": 2,
+              "queued": {
+                "eventSequence": 4,
+                "commandId": 1,
+                "status": "queued",
+                "code": null
+              }
+            }
+          ]
+        }
+      }
+    },
+    "fault": {
+      "passed": true,
+      "peers": [
+        {
+          "role": "recovered",
+          "exitCode": 0
+        },
+        {
+          "role": "bot",
+          "exitCode": 0
+        },
+        {
+          "role": "host",
+          "exitCode": 0
+        }
+      ],
+      "recovery": {
+        "identity": [
+          {
+            "owner": 1,
+            "subscriber": 6356993,
+            "name": "LocalHost",
+            "flags": 67
+          },
+          {
+            "owner": 2,
+            "subscriber": 6356994,
+            "name": "OpponentBot",
+            "flags": 67
+          }
+        ],
+        "sp": [
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500",
+          "6500"
+        ],
+        "sharedObjects": 7317,
+        "localDerivedObjects": 44,
+        "nextEnabled": true,
+        "recoveredGuestEntries": 0
+      }
+    }
+  },
+  "firstFailures": [
+    "observer1: pre-session snapshot null, harness corrected",
+    "observer2: INFO file expectation contradicted ErrorLog buffering; harness corrected",
+    "first CLI selftest flag misspelled, exit2; correct --quickjs-selftest exit0"
+  ],
+  "noNativeBuild": true,
+  "userModsCollected": false
+}

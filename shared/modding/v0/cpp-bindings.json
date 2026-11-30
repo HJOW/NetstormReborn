@@ -1,7 +1,7 @@
 {
   "apiVersion": "0.1.0",
   "profile": "cpp",
-  "status": "single-player-and-local-lan-validated-distribution-pending",
+  "status": "single-player-and-local-lan-validated-distributed",
   "decompilationHost": "HJOW-Athlon",
   "rootNames": [
     "apiVersion",

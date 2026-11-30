@@ -449,6 +449,9 @@ function New-ReadmeText {
         '  Netstorm-SavedMode.bat  저장된 화면 모드로 실행',
         '  third-party\fsr1\   AMD FidelityFX FSR 1.0 헤더/라이선스(MIT)와 출처 설명',
         '  third-party\quickjs-ng\  Netstorm.exe에 정적으로 들어간 QuickJS-ng JavaScript 엔진의 라이선스(MIT)와 출처',
+        '  modding\v0\         신뢰 API/고정 수학/정적 검증기와 전체 라이선스·출처',
+        '  third-party\acorn\   고정 Acorn 분석기의 라이선스/출처',
+        '  examples\modding\    설치 예제와 한국어/영어 실행 안내',
         ('  fonts\              한국어 글꼴({0})과 라이선스' -f $KoreanFontSettings.family),
         '  lang\               한국어·일본어 번역표와 언어별 공식 본문43개. Options > Language에서 언어를 고릅니다.',
         '  game\               게임 데이터 (원본 Netstorm 10.78)',
@@ -471,6 +474,14 @@ function New-ReadmeText {
         '기본은 원본10.78의 대상별 주기를 유지하며, 향상은 원본 표시 사이의 중간 프레임을 보간합니다.',
         '게임 진행 속도는 유지합니다. 실제 표시 속도와 보간 품질은 장치 성능과 화면 주사율의 영향을 받습니다.',
         '',
+        '[모드]',
+        '메인/게임 중 Options > Manage Mods에서 Import File로 examples\modding의 .nsmod.json을 선택합니다.',
+        '새 설치와 같은 ID 교체는 기본 꺼짐입니다. Enable로 켜면 다음 미션/전투부터 실행합니다.',
+        '현재 전투는 최초 원문을 유지합니다. 오류는 해당 모드만 중지하며 다음 설정 재활성도 현재 오류를 해제하지 않습니다.',
+        'LAN에서는 참가자의 활성 목록/버전/정규화 원문/신뢰 실행 자료가 같아야 합니다. 새 ID 중도 참가는 지원하지 않습니다.',
+        '조회와 원래 플레이 입력만 공개하며 직접 SP/피해 변경, 파일/네트워크/OS 기능은 공개하지 않습니다.',
+        '자세한 설치/예제는 examples\modding\README.txt, 기계 판독 계약은 modding\v0\contract.json을 참고하세요.',
+        '',
         '[설정 초기화]',
         '%USERPROFILE%\Saved Games\Netstorm\Saves\options.cfg 와 fullscreenStateFile.dat 를 지우면 기본 설정으로 돌아갑니다.',
         '',
@@ -492,9 +503,66 @@ function New-ReadmeText {
         '8. Anti-Aliasing is optional and off by default. AMD FidelityFX Super Resolution 1.0 (MIT, see third-party\fsr1\) is enabled automatically by the selected resolution. Native maximum sizes are 1280x720, 1280x800, 1280x960 and 1280x1024 for 16:9, 16:10, 4:3 and 5:4.',
         '   When the FSR output device is available, widths 1920, 2560 and 3840 also appear for each aspect ratio. They automatically enable FSR and upscale from width 1280 at the same aspect ratio (for example, 1280x720 -> 3840x2160).',
         '9. Frame Output offers Basic (default, original 10.78 timing) and Enhanced (interpolated intermediate frames). Numeric FPS selection is removed. Display performance depends on your hardware and refresh rate.',
-        '9. Local TCP/IP multiplayer and the rebuilt LAN server R.exe are supported. Physical LAN and complete scenario playthroughs still require user verification. An existing participant ID can restore its saved battle; new IDs cannot join a battle in progress.',
-        '10. The QuickJS-ng JavaScript engine (MIT, see third-party\quickjs-ng\) is built into Netstorm.exe. It currently only runs a startup self-check (Netstorm.exe --quickjs-selftest) and exposes no game, file or network access to scripts.')
+        '10. Local TCP/IP multiplayer and the rebuilt LAN server R.exe are supported. Physical LAN and complete scenario playthroughs still require user verification. An existing participant ID can restore its saved battle; new IDs cannot join a battle in progress.',
+        '11. QuickJS-ng runs optional API 0.1.0 mods in single-player and matching local TCP/IP battles. Game logic and the original input queue remain native; scripts have no file, network or OS access.',
+        '12. Options > Manage Mods > Import File installs examples\modding\*.nsmod.json disabled. Enable applies to the next mission/battle; current battles retain their frozen source and local fault state.',
+        '    See examples\modding\README.txt for installation and samples, modding\v0\ for the runtime/contracts/licenses, and third-party\acorn\ for parser provenance.')
     return (($lines -join "`r`n") + "`r`n")
+}
+
+# 공통 예제를 실제 관리 화면에 설치하는 방법만 설명한다. 개발자용 전체 API 문서는 후속 작업으로 별도 작성한다.
+function New-ModExamplesText {
+    $lines = @(
+        'NetStorm 11.01 MOD 예제 / MOD samples (API 0.1.0)',
+        '',
+        'session-observer.nsmod.json: 공개 세션 상태·게임 시각·독립 난수를 로그로 읽는 기본 예제입니다.',
+        'tcp-probe.nsmod.json: LAN seed 기반 독립 난수와 실제 사제 선택 입력을 확인하는 예제입니다.',
+        '두 예제는 자동 설치되지 않습니다. Options > Manage Mods > Import File에서 이 파일을 선택하세요.',
+        '가져오기와 교체는 기본 꺼짐이며 Enable 후 다음 미션/전투를 시작합니다. 설치 중 모듈은 실행하지 않습니다.',
+        '단일 플레이 기본 확인은 튜토리얼에 진입해 잠시 기다리면 됩니다. 이 예제는 승리/포획/희생을 자동 수행하지 않습니다.',
+        '사용자 설치: %USERPROFILE%\Saved Games\Netstorm\Mods\<id>, 상태: Saves\mods.json, 로그: logs\.',
+        'INFO는 정상 실행 중 메모리에 보관되며 경고/오류가 발생하면 최근 기록과 함께 파일에 기록됩니다.',
+        '현재 전투의 원문/seed는 설정 변경·교체·삭제와 분리됩니다. 오류 모드는 같은 전투 복구에서도 중지 상태를 유지합니다.',
+        'LAN은 모든 참가자의 활성 목록·버전·정규화 원문·신뢰 API/수학 자료가 정확히 같아야 시작합니다.',
+        '원본 비교/고정 입력 실행은 모드를 강제로 끕니다. Reset All 확인을 확정하면 설치 모드/설정/진행도 초기화됩니다.',
+        '',
+        'Samples are not auto-installed. Choose Options > Manage Mods > Import File and select a .nsmod.json file here.',
+        'Import/replacement starts disabled. Enable it, then start the next mission or battle. Installation never evaluates the module.',
+        'session-observer logs public state; tcp-probe checks independent seeded RNG and requests priest selection through normal input.',
+        'Enter a tutorial and wait briefly for a basic single-player check. These samples do not automate victories, capture or sacrifice.',
+        'Installed sources/settings/logs live under %USERPROFILE%\Saved Games\Netstorm\, not in this install folder.',
+        'INFO is buffered in memory until a warning/error opens the log file and writes recent activity.',
+        'Current battles retain frozen source/seed and local faults even after changing the next settings or restoring an existing ID.',
+        'LAN peers must match active IDs, versions, normalized packages and trusted API/math bytes. New IDs cannot join an active battle.',
+        'Mods cannot directly change SP/health or access files/network/OS. Reset All confirmation also removes installed mods and progress.',
+        'Runtime and machine contracts: modding\v0\ and modding\lan-v1\. QuickJS-ng/Acorn/math license notices are bundled separately.'
+    )
+    return (($lines -join "`r`n") + "`r`n")
+}
+
+# 저장소의 신뢰 실행 자산/고정 분석기/고지/공통 예제만 넣는다. 사용자 Saved Games/Mods는 탐색하지 않는다.
+function Add-ModdingItems {
+    param($Items)
+    $modAssetRoot = Join-Path $CppRoot 'assets/modding/v0' # 배포 실행기가 EXE 옆에서 읽을 실제 신뢰 자산의 원천이다.
+    foreach ($required in @('mod-api.js','mod-math.js','mod-package.js','sources.json','math-sources.json','licenses/math/index.json')) { # 필수 실행/출처/라이선스 색인이 없으면 불완전한 배포를 중단한다.
+        if (-not (Test-Path -LiteralPath (Join-Path $modAssetRoot $required) -PathType Leaf)) { throw "MOD 필수 자산 없음: $required" }
+    }
+    foreach ($modAssetFile in (Get-ChildItem -LiteralPath $modAssetRoot -Recurse -File | Sort-Object FullName)) { # 생성 번들의 모든 상류 고지를 원문 바이트로 보존한다.
+        $modRelative = $modAssetFile.FullName.Substring($modAssetRoot.Length).TrimStart('\', '/').Replace('\', '/')
+        Add-FileItem -Items $Items -Entry ($PackageRootName + '/modding/v0/' + $modRelative) -Source $modAssetFile.FullName
+    }
+    $acornRoot = Join-Path $CppRoot 'third_party/acorn' # 사용자 코드 평가 없이 AST만 생성하는 고정 분석기다.
+    Add-FileItem -Items $Items -Entry ($PackageRootName + '/modding/v0/acorn.mjs') -Source (Join-Path $acornRoot 'acorn.mjs')
+    foreach ($acornNotice in @('LICENSE','README.ko.md','provenance.json')) { # 분석기 MIT 본문과 출처를 같은 배포에 넣는다.
+        Add-FileItem -Items $Items -Entry ($PackageRootName + '/third-party/acorn/' + $acornNotice) -Source (Join-Path $acornRoot $acornNotice)
+    }
+    foreach ($contractName in @('contract.json','manifest.schema.json','cpp-bindings.json')) { # 공개 이름/선언/검증된 CPP 상태의 값 사본이다.
+        Add-FileItem -Items $Items -Entry ($PackageRootName + '/modding/v0/' + $contractName) -Source (Join-Path $RepoRoot ('shared/modding/v0/' + $contractName))
+    }
+    Add-FileItem -Items $Items -Entry ($PackageRootName + '/modding/lan-v1/contract.json') -Source (Join-Path $RepoRoot 'shared/modding/lan-v1/contract.json')
+    Add-FileItem -Items $Items -Entry ($PackageRootName + '/examples/modding/session-observer.nsmod.json') -Source (Join-Path $RepoRoot 'shared/modding/v0/examples/session-observer.nsmod.json')
+    Add-FileItem -Items $Items -Entry ($PackageRootName + '/examples/modding/tcp-probe.nsmod.json') -Source (Join-Path $RepoRoot 'shared/modding/lan-v1/examples/tcp-probe.nsmod.json')
+    Add-TextItem -Items $Items -Entry ($PackageRootName + '/examples/modding/README.txt') -Text (New-ModExamplesText) -UseBom $true
 }
 
 # 목록에 파일 항목을 추가한다. 압축할 때 원본 파일을 스트림으로 읽는다.
@@ -689,7 +757,10 @@ function Test-ZipPackage {
         try {
             $actual = @{}
             # 압축파일 안의 항목을 이름 -> 크기 표로 만든다.
-            foreach ($entry in $zip.Entries) { $actual[$entry.FullName] = $entry.Length }
+            foreach ($entry in $zip.Entries) {
+                if ($actual.ContainsKey($entry.FullName)) { $problems.Add('ZIP 항목 이름 중복: ' + $entry.FullName) }
+                $actual[$entry.FullName] = $entry.Length
+            }
             if ($zip.Entries.Count -ne $Items.Count) {
                 $problems.Add(('항목 수가 다릅니다: 계획 {0}개, 실제 {1}개' -f $Items.Count, $zip.Entries.Count))
             }
@@ -700,6 +771,23 @@ function Test-ZipPackage {
                 } elseif ([long]$actual[$item.Entry] -ne [long]$item.Length) {
                     $problems.Add(('크기 불일치: {0} (계획 {1}, 실제 {2})' -f $item.Entry, $item.Length, $actual[$item.Entry]))
                 }
+            }
+            # 모든 항목의 압축 해제 바이트와 계획의 파일/생성 텍스트를 비교해 같은 크기 손상도 거부한다.
+            foreach ($item in $Items) {
+                if (-not $actual.ContainsKey($item.Entry)) { continue }
+                $entryStream = $zip.GetEntry($item.Entry).Open()
+                $digestAlgorithm = [System.Security.Cryptography.SHA256]::Create()
+                try {
+                    $entryDigest = [System.BitConverter]::ToString($digestAlgorithm.ComputeHash($entryStream))
+                    if ($null -ne $item.Bytes) {
+                        $expectedDigest = [System.BitConverter]::ToString($digestAlgorithm.ComputeHash([byte[]]$item.Bytes))
+                    } else {
+                        $expectedDigest = Get-PackageFileHash -FilePath $item.Source
+                    }
+                    if ($entryDigest.Replace('-', '').ToLowerInvariant() -ne $expectedDigest.Replace('-', '').ToLowerInvariant()) {
+                        $problems.Add('내용 SHA256 불일치: ' + $item.Entry)
+                    }
+                } finally { $digestAlgorithm.Dispose(); $entryStream.Dispose() }
             }
             # 새 서버가 반드시 하나 포함되고 ZIP 안의 실제 바이트도 계획한 재빌드 R.exe와 같은지 확인한다. 서버를 실행하지 않는다.
             $rootEntryName = $PackageRootName + '/' + $RootExeName
@@ -713,10 +801,23 @@ function Test-ZipPackage {
                 finally { $algorithm.Dispose(); $rootStream.Dispose() }
                 if ($rootHash -ne (Get-PackageFileHash -FilePath $rootPlan[0].Source)) { $problems.Add('ZIP의 새 R.exe SHA256이 원본 빌드 산출물과 다릅니다.') }
             }
+            # 실행 자산·고지·공통 계약·예제가 실제 배포 경로에 있는지 확인한다.
+            foreach ($requiredModEntry in @(
+                'modding/v0/mod-api.js', 'modding/v0/mod-math.js', 'modding/v0/mod-package.js',
+                'modding/v0/acorn.mjs', 'modding/v0/sources.json', 'modding/v0/math-sources.json',
+                'modding/v0/licenses/math/index.json', 'modding/v0/contract.json',
+                'modding/v0/manifest.schema.json', 'modding/v0/cpp-bindings.json',
+                'modding/lan-v1/contract.json', 'third-party/acorn/LICENSE',
+                'examples/modding/session-observer.nsmod.json', 'examples/modding/tcp-probe.nsmod.json',
+                'examples/modding/README.txt')) {
+                if (-not $actual.ContainsKey($PackageRootName + '/' + $requiredModEntry)) {
+                    $problems.Add('MOD 필수 배포 항목 누락: ' + $requiredModEntry)
+                }
+            }
             # 사용자별 상태 파일이나 서버 잔재가 섞였는지 이름으로 확인한다.
             foreach ($name in $actual.Keys) {
                 $leaf = $name.Substring($name.LastIndexOf('/') + 1)
-                if ($name -like '*/d/options.cfg' -or $leaf -like 'fullscreenStateFile.dat' -or $leaf -like '*.php') {
+                if ($name -like '*/d/options.cfg' -or $leaf -like 'fullscreenStateFile.dat' -or $leaf -like '*.php' -or $name -like '*/Mods/*' -or $leaf -eq 'mods.json' -or $name -like '*/logs/*') {
                     $problems.Add('들어가면 안 되는 파일: ' + $name)
                 }
             }
@@ -885,6 +986,7 @@ try {
         if (-not (Test-Path -LiteralPath $quickJsFile -PathType Leaf)) { throw "QuickJS-ng 자료를 찾을 수 없습니다: ${quickJsFile}" }
         Add-FileItem -Items $items -Entry ($PackageRootName + '/third-party/quickjs-ng/' + $quickJsName) -Source $quickJsFile
     }
+    Add-ModdingItems -Items $items # MOD 실행 자산/예제와 전체 라이선스는 기본 게임 데이터와 별개로 명시 수집한다.
     # 공통 JSON의 일반/굵은 한국어 글꼴과 라이선스를 exe 옆 fonts/에 넣는다. 글꼴 바이트는 exe에 내장하지 않는다.
     $fontsDir = Join-Path $RepoRoot 'fonts'
     foreach ($koreanFontName in @($KoreanFontSettings.regular, $KoreanFontSettings.bold, $KoreanFontSettings.license)) { # 실제 두 굵기와 허가 문서가 모두 있어야 배포한다.
@@ -984,6 +1086,8 @@ try {
     # 14차: 실행 파일에 정적으로 넣은 QuickJS-ng 엔진의 고정 릴리스와 커밋을 provenance.json에서 읽어 적는다(문서와 어긋나지 않게). (2026-11-11 신규)
     $quickJsProvenance = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'third_party/quickjs-ng/provenance.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $infoLines.Add(('Script engine: QuickJS-ng {0} (commit {1}), static in {2}, MIT (third-party\quickjs-ng\)' -f $quickJsProvenance.release, $quickJsProvenance.commit, $ExeName))
+    $infoLines.Add('Mods         : API 0.1.0; optional single-player/local TCP LAN-v1; frozen config/seed/local faults; next settings only')
+    $infoLines.Add('Mod assets   : modding/v0 (trusted API/math/Acorn; complete math licenses); third-party/acorn; examples/modding (not auto-installed)')
     Add-TextItem -Items $items -Entry ($PackageRootName + '/BUILD_INFO.txt') -Text ((($infoLines -join "`r`n")) + "`r`n") -UseBom $true
 
     $totalBytes = [long]0
