@@ -87,6 +87,8 @@ public sealed partial class ClientHostGame
             BindNativeGeneralDamageWorld(session);
             // 같은 Native 상태/타이머가 실제 공간·플레어·펜스와 현재 진단을 빌린다.
             session.BuildBombStatusWorldDevices((expression, file, line) => WriteNativeDiagnosticLog(29, $"{expression} {file}:{line:x}"));
+            // 같은 실제 힐/하드너와 버스트가 현재 HP/프레임·난수/Host를 빌린다.
+            session.BuildBombHealingWorldDevices();
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

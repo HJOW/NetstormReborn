@@ -2254,3 +2254,8 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BombSta
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.FenceDevices.cs	1ca5743753f545595f1582a4e5d0f3ae4f35ee00	port
 cpppj/src/client/RawSurfaceFence.cpp	Netstorm.Client/ClientSurfaceGlobals.FenceDevices.cs	1ca5743753f545595f1582a4e5d0f3ae4f35ee00	port
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.PriestEffects.cs	1ca5743753f545595f1582a4e5d0f3ae4f35ee00	port
+cpppj/src/client/RawCampaignDevastation.inc	Netstorm.Client/Host/HostSession.BombHealing.cs	d07c93b25c399b99b511bc5940e76f7bd7f39b1e	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BombHealing.cs	d07c93b25c399b99b511bc5940e76f7bd7f39b1e	session
+cpppj/src/o/RawBombHeal.cpp	Netstorm.Client/Host/HostSession.BombHealing.cs	d07c93b25c399b99b511bc5940e76f7bd7f39b1e	port
+cpppj/src/o/RawBombHardener.cpp	Netstorm.Client/Host/HostSession.BombHealing.cs	d07c93b25c399b99b511bc5940e76f7bd7f39b1e	port
+cpppj/src/o/SquidPostPop.cpp	Netstorm.Client/Host/HostSession.BombHealing.cs	d07c93b25c399b99b511bc5940e76f7bd7f39b1e	port
