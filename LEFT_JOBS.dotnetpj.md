@@ -1,6 +1,6 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**2026-11-29 사용자 요청으로 목표 일시 중지 · 제품1.274 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · 다음 순서: [0.1](#now) 1번 H-1a~g → H-2 → H-3 → R5-4c3c → R5-4c4 → R5-4d → R5-3 → R5-5 → R6 · 정기1.272(8,191통과·실패0·음향2미실행), 정기 이후2/4·다음1.276 · L2 1.175 0/34 · fixture543/PORT_MAP2,138행 · cpppj 제품1410·ZIP1394(DN 이식 기준1323 유지) · DN 미구현 후속: 튜토리얼 안내 DN-TUT-1~4·해상도/FSR DN-RES-1~4·출력 프레임 DN-FR-1~4·6개 언어 DN-LANG-1~4·모딩 MOD-2~5**
+**2026-11-29 사용자 요청으로 목표 일시 중지 · 제품1.274 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · 다음 순서: [0.1](#now) 1번 H-1a~g → H-2 → H-3 → R5-4c3c → R5-4c4 → R5-4d → R5-3 → R5-5 → R6 · 정기1.272(8,191통과·실패0·음향2미실행), 정기 이후2/4·다음1.276 · L2 1.175 0/34 · fixture543/PORT_MAP2,138행 · cpppj 제품1428·ZIP1429(DN 이식 기준1323 유지; MOD 계획 동기화1430) · DN 미구현 후속: 튜토리얼 안내 DN-TUT-1~4·해상도/FSR DN-RES-1~4·출력 프레임 DN-FR-1~4·6개 언어 DN-LANG-1~4·모딩 MOD-2~5**
 
 현행 인계는 이 문서가 기준이다. 정리 직전 전문과 1.230~1.274에 쌓인 문장(0절 검사 기준선 이력·단위별 bullet 5개, 0.1의 H-1 완료 연쇄·재개 이력, 요약표의 큰 셀)은 [1.274 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261129-through-1274)에, 1.080~1.229의 단위·중지 기록 문단은 [1.229 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261129-through-1229)에, 1.079까지는 [1.079/중단 기록 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261127-through-1079-checkpoint1080)에 보존했다. 단위 근거는 `docs/dotnet-canon-0NNN-*.md`·`docs/dotnet-canon-1NNN-*.md`(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md)), 이전 보관본은 [6절](#dotnet-archive-log)을 따른다. cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
@@ -343,7 +343,7 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 | 11 난이도 | Options 행과 AI 배율 부품 선행. 기본은 보통(원본), 쉬움은 적 AI의 다리·생산 주기 ×4와 채취 유닛 절반(최소 1), 어려움은 적 AI의 주기 ×½. 동맹 판정 포함. [cpppj 난이도](docs/exe/cpp-difficulty-d-20261111.md) |
 | 12 스커미시 | Campaign에서 시작/취소, 적 수·AI별 난이도/동맹, 금지 유닛 최대 5개(Outpost 포함). 멀티플레이 규칙의 임의 섬·간헐천. **2026-11-29 사용자 표시 요구:** 선택 표시는 `*` 문자열 대신 기존 Options와 같은 `$Checked=라벨,명령,인자,선택값,활성값` → `MenuGumpControls.AddChecked` → `MenuGumpDraw`의 선택 아이콘을 재사용한다. 현재 DN에는 Campaign의 `Patch1101.Skirmish` 항목 삽입만 있고 해당 설정 화면·선택 표시 생성기가 없어 이번에 교체할 구현은 없었다. 화면 구현 시 AI 수·개별 난이도·동맹·금지 유닛 모두 이 계약으로 확인한다. [조사 근거](docs/dotnet-skirmish-selection-scope-20261129.md) · [cpppj 스커미시](docs/exe/cpp-skirmish-sk-20261111.md) |
 | 13 기타 언어 | 일본어와 신규 독일어·프랑스어·스페인어를 포함해 영어·한국어와 총6개 언어를 목표로 한다. **CP1392~1394·WB E1504 완료, DN 구현 미착수.** 일본어 UI·공식43본문/help128주제와 신규3개 언어 모두 cpppj가 확정한 공통 자료(`assets/lang/`)를 적용한다. 외부 글꼴·영어 대체·선택/저장/재실행을 [DN-LANG-1~4](#dotnet-language-expansion)에서 검증한다. [공통 계획](LEFT_JOBS.md#language-expansion) |
-| 14 QuickJS | quickjs-ng 엔진 탑재·자체 검사·라이선스 동봉. **2026-11-23 사용자 결정: 모딩 지원** — webpj 이름 체계의 공통 모드 API를 QuickJS로 제공하고 게임 로직은 C#을 유지한다. cpppj도2026-11-29 결정으로 CP-MOD-1~5 대상이며1~4/5a는 제품1410에서 완료했다(5b/5c 미완료). 결정·세부 단위는 [3.1](#dotnet-modding). [cpppj 엔진 계약](docs/exe/cpp-quickjs-engine-20261111.md) |
+| 14 QuickJS | quickjs-ng 엔진 탑재·자체 검사·라이선스 동봉. **2026-11-23 사용자 결정: 모딩 지원** — webpj 이름 체계의 공통 모드 API를 QuickJS로 제공하고 게임 로직은 C#을 유지한다. cpppj도2026-11-29 결정으로 CP-MOD-1~5 대상이며제품1428·배포1429에서1~5 전체를 완료했다. 결정·세부 단위는 [3.1](#dotnet-modding). [cpppj 엔진 계약](docs/exe/cpp-quickjs-engine-20261111.md) |
 | **15 Reset All** | **미착수.** Options 맨 아래에 Reset All을 제공한다. 취소 시 현재 설정·진행을 보존하고 확인 시 `options.cfg`를 포함한 설정·게임 진행을 초기화한 뒤 종료한다. 다시 실행해 최초 상태를 검증한다. cpppj1325에서 확인/취소·초기화·종료와 최초 상태 복원을 구현했다(2026-11-22). DN은 해당 Source를 옮길 때 대조한다. [AGENTS.md](AGENTS.md) |
 
 **공통 완료 사항.** 기존 배포의 `Netstorm.exe` 이름과 압축 스크립트, 11.01·Credits 3항목·HJOW/AI 크레딧 및 카피라이트(0.150·0.342), 폐기 클라이언트 유효성 검사 비활성·외부 접속 문서화(0.151). 0.807에서 직역 호스트가 `Netstorm.exe` 이름을 승계하고 원본 아이콘을 EXE/ZIP에 적용했다(창 표시 확인은 [0.4](#exe-icon)). 새 소비자가 생기면 외부 접속 목록을 갱신한다. [배포 스크립트](dotnetpj/package-dotnetpj.ps1) · [외부 접속](docs/dotnet-external-endpoints-20261103.md)
@@ -355,12 +355,12 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 **결정.**
 - dotnetpj에 QuickJS(quickjs-ng, cpppj와 같은 v0.18.0 소스·provenance `cpppj/third_party/quickjs-ng`)를 탑재해 다른 사용자가 기능을 더하는 모딩을 지원한다.
 - 모드 API는 webpj의 함수·클래스 이름 체계를 따른다. webpj 내부 모듈(`Raw*`·원문 주소식 이름 등)을 그대로 노출하지 않고, 이름·형태를 webpj에 맞춘 얇은 공개 계약을 정한다. webpj가 기준 구현이고(브라우저 JS라 엔진 불필요) dotnetpj는 같은 계약을 QuickJS 바인딩으로 제공한다. 계약 설계 뒤 webpj도 맞춰 바뀔 수 있다([WB 모딩 API](LEFT_JOBS.webpj.md#modding-api)).
-- 게임 로직은 C#을 유지한다(로직을 JS로 옮겨 webpj 코드를 재사용하는 안은 채택하지 않음). cpppj에도 2026-11-29 사용자 결정으로 같은 계약의 CP-MOD-1~5를 적용한다(1~4/5a는 제품1410에서 완료·5b/5c 미완료이며 D7의 추가 연동 보류를 대체, [LEFT_JOBS.md 0.10](LEFT_JOBS.md#cpp-modding)·[계획](docs/exe/cpp-modding-plan-20261129.md)). CP 진행을 DN MOD-2~5 완료로 세지 않는다.
+- 게임 로직은 C#을 유지한다(로직을 JS로 옮겨 webpj 코드를 재사용하는 안은 채택하지 않음). cpppj에도 2026-11-29 사용자 결정으로 같은 계약의 CP-MOD-1~5를 적용한다(제품1428·배포1429에서1~5 전체 완료이며 D7의 추가 연동 보류를 대체, [LEFT_JOBS.md 0.10](LEFT_JOBS.md#cpp-modding)·[계획](docs/exe/cpp-modding-plan-20261129.md)). CP 진행을 DN MOD-2~5 완료로 세지 않는다.
 - **2026-11-28 사용자 변경:** DN 구현은 중지한다. WB가 공통 명세를 먼저 설계해 [공통 API v0.1.0](docs/netstorm-common-mod-api-v0-20261128.md)으로 확정했다(E1470). MOD-1은 이 산출물로 완료이며 WB가 기준 구현을 계속한다. DN 재개 후 MOD-2/3 → R6 해당 기능 결선 → MOD-4/5 순서로 적용한다. 이 문서 반영을 DN 엔진/게임 구현 완료로 세지 않는다.
 
-**2026-11-30 사용자 후속 예약.** CPP의 CP-MOD-5 전체 완료 직후 공통 작업 [CP-POST-MOD-1](LEFT_JOBS.md#cpp-mod-post)에서 CPP 구현 단계를 이 MOD-1~5 계획에 세분화해 반영한다. 이어 CP-POST-MOD-2에서 MOD 제작자용 한국어·영어 문서를 각각 작성한다. DN은 현재 제품1.274에서 사용자 요청으로 중지 중이며, 구현 재개 시점과 우선순위는 기존 사용자 지시를 따른다.
+**2026-11-30 후속 CP-POST-MOD-1/공통1430 계획 반영 완료.** CPP CP-MOD-5c1429 완료 뒤 [최종 CPP→DN 대응/선행 조건/완료 기준](docs/dotnet-modding-port-plan-20261130.md)을 작성하고 아래 단위를 세분화했다. 다음 CP-POST-MOD-2에서 제작자용 한국어·영어 문서를 작성한다. DN 제품1.274의 사용자 중지·이식 기준1323/오라클1322·기존 복원 순서를 유지한다. 이번 문서 갱신은 DN 구현/빌드/실행/적합성 검증이 아니다.
 
-- [ ] **MOD-PLAN-CP 최종 CPP 단계/검증 근거 동기화.** CP-MOD-5 완료를 선행 조건으로 엔진/비실행 검증·로더/격리·고정 수학·조회/입력/미션 수명·관리/저장/오류·LAN/기존 ID 복구·배포를 DN 세부 단위와 검증 계획에 대응시킨다. 현재 MOD-1 완료/MOD-2~5 미완료와 이식 기준1323은 유지한다. CPP 최종 소스/fixture/실제 GUI/TCP/배포 근거를 링크하고 DN 재개 시 소비할 순서를 명시하면 계획 동기화 완료다.
+- [x] **MOD-PLAN-CP 최종 CPP 단계/검증 근거 동기화(공통1430).** CP1396~1429의 최종 단계→아래 DN 단위와 [상세 대응표](docs/dotnet-modding-port-plan-20261130.md)를 연결했다. 네이티브 ABI/한도·비실행 AST/파일·격리/고정 수학·실제 조회/입력/세션·저장/GUI·LAN 구성/입장/실행/기존 ID 복구·실제 TCP 봇/배포 관문의 선행 조건과 완료 기준을 기록했다. DN MOD-1만 기존 완료이며 아래 구현은 미완료다.
 
 **검토 근거(2026-11-23 측정, scratchpad 임시 실행기·헤드리스 Chromium).**
 - QuickJS-ng 0.18(cpppj Release 정적 라이브러리)이 webpj 실제 ES 모듈(상대 import 포함)을 고치지 않고 불러 실행했다.
@@ -373,6 +373,20 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 - [ ] **MOD-3 모듈 로더·호스트 shim.** 모드 폴더 안 ES 모듈만 불러오는 로더, `console`/`print` → 7차 로그, 계약이 요구하는 최소 전역, `Math.sin/cos/atan2/pow`의 고정 JS 구현 주입. E1480 실제 브라우저/Node의`cos(0.1)`1ulp 차이로 native V8 기준을 교정했다. 공통`stdlib-fdlibm-js-v0` 프로필(`@stdlib/math-base-special-sin/cos/atan2/pow` 각0.3.1·WB lock 전이)을 동일 신뢰 JS prelude로 묶어 QuickJS에 먼저 적재할 수 있다. 기본 libm/다른 fdlibm 포트를 이름만으로 같다고 간주하지 않는다. 완료 기준: 공통29+256수학 벡터와 WB가 비트 일치, 모드 폴더 밖/동적/URL import 거부. 공통 패키지 정규화·모드별 RNG·동기 핸들러·전역 차단·시계/명령 장벽도 명세를 따른다. 문서 반영만 했고 구현은 미착수다.
 - [ ] **MOD-4 API 바인딩.** E1471의 [같은 패키지/상태·사건/기준 출력·RNG·수학 벡터](shared/modding/v0/conformance/README.md)를 소비한다(WB 순수API 검증이며 DN 실행 아님). E1477 보강(로그인 또는 실제 AI 참가자 조회, 모드별 sequence, 경계당 결과사건1회/최대16결과·tick1회, 요청별 명령8개)을 포함한 계약 v0의 이벤트·조회·명령을 DN Client/Core에 연결한다(명령은 원본 입력 큐 경유, 원본 호출 순서 보존). 완료 기준: 공통 적합성 시험 모드 스크립트가 DN과 webpj에서 같은 결과를 낸다.
 - [ ] **MOD-5 모드 관리·멀티플레이.** Options에서 모드 목록·켜기/끄기(기본 꺼짐), 모드 오류 시 그 모드만 끄고 로그, LAN(R11)에서는 참가자 모드 목록·해시 일치 검사. WB E1483의 [관리 화면/저장 경계](docs/webpj-mod-options-20261128.md)를 기준으로 새 설치/명시 교체는 꺼짐, 변경은 다음 미션, 설치 중 entry 비실행을 따른다. 옛 실행의 오류는 직렬 저장 단계에서 현재 정규화 패키지 원문을 비교해 같은 설치만 끄며 이미 교체/삭제한 항목을 덮지 않는다. Reset All에는 설치 모드도 포함한다. 완료 기준: 실제 GUI에서 켜기·끄기·오류 격리·교체 경합·초기화와 해시 불일치 시 접속 거부 확인. 인계만 갱신했고 구현은 미착수다.
+
+
+**CPP 최종 단계에 따른 DN 세부 작업(1430 계획만 완료).** 각 행의 소스/검사/완료 기준은 [상세 계획](docs/dotnet-modding-port-plan-20261130.md#단계-대응과-완료-기준)에 있다. 재개 지시 후 기존 R4/R5 복원 순서를 유지하며 MOD-2/3 → R6 실제 소비자 → MOD-4/5a → R11 실제 TCP/복구 → MOD-5b/5c 순서로 진행한다. 기존 엔진 탑재·CPP 통과 수를 새 DN 성공으로 세지 않는다.
+
+- [ ] **MOD-1-CP** 최종 공통 계약/CPP 대응표 재대조와 DN 실제 소비자 대응(기존 MOD-1 완료 유지).
+- [ ] **MOD-2a/2b** 같은 QuickJS0.18.0 DLL·C ABI/PInvoke 소유/반납·자체 검사 → 모드별 VM/미션 수명·16MiB/256KiB/1,000ms 강제 한도와 오류 격리.
+- [ ] **MOD-3a/3b/3c** guest 비실행 패키지/AST·경로/파일·메모리 로더 → 최소 전역/컴파일·비동기 차단/UTF16·JSON → 동일 고정JS수학285비트 벡터/독립RNG·전체 고지.
+- [ ] **MOD-4a/4b/4c** R6 실제 값 사본/사건·공개 시계·미션 반납 → 원래39칸 FIFO/입력 재검증·지연 결과 → WB-DN 적합성·MOD off/원본 fixture 불변·실제 진입/대기.
+- [ ] **MOD-5a1/5a2/5a3** 사용자 저장/원문 동일성·늦은 오류/실패 거래 → 지원 언어 관리UI/Reset All → 실제 파일 선택기/교체·취소/재실행·쓰기 거부 설치 관문.
+- [ ] **MOD-5b1/5b2/5b3** R11 활성 목록/정확 버전/정규화·신뢰 자산 해시 → Native 앞 합의/로비/인계 → 실제 고정 원문/seed·로컬 입력 VM/기본simul/참가자별 포트·월드/SP.
+- [ ] **MOD-5b4a/5b4b/5b5** Native976B 결합 별도 고정원문/seed/로컬fault/route codec → 열기 전 guard·pending/완료·reader/lease·Reset All → DN 상대 봇 실제 TCP 정상/off·로비/게임 네 불일치·기존 ID 복구/인수·삭제/오류 고정 관문. 새 ID 중도 참가 추가 안 함.
+- [ ] **MOD-5c** DLL/실행 자산·예제/한국어·영어 안내·172상류 고지 포함 ZIP 전수 해시/압축 해제본·MOD/off/오류/복구·설치/보호 불변·인계/로컬 커밋.
+
+초기 native Math 교체 제안은 최종 CP1401과 같은 `stdlib-fdlibm-js-v0` 신뢰 JS 번들 주입으로 구체화한다. float32/오차 허용으로 binary64 대조를 대신하지 않는다. INFO는 경고/오류 전까지 메모리 보관이다. 제작자 안내와 DN 배포에 이 정책을 명시한다. CP-MOD-5 최종 [배포1429](docs/exe/cpp-mod-distribution-1429-20261130.md)는 CPP 검증이며 DN은 위 관문을 별도로 수행한다.
 
 <a id="dotnet-resolution-1280"></a>
 
@@ -419,7 +433,7 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 
 ## 4. cpppj 동기화와 이식 목록
 
-- **cpppj 현행은 제품1410/11.01(단일 플레이 MOD 관리5a 완료)·최신 ZIP1394(제품1393:6개 언어·기본/향상 출력1390·자동 FSR1389 포함)다.** DN 이식 기준1323/오라클1322를 임의로 올리지 않는다.1328~1330 추가 요구는0.1, 일본어43본문/help128주제는 R8 13차, 1345의 확장 AI 이름31BYTE 제한은 언어 무관 후속, 도움말/LAN1363~1375는 DN-MP-01~08, 튜토리얼1371~1372는 [DN-TUT-1~4](#tutorial-objective-port), 로그1377은 R8 7차/해당 소비자 재대조, 정지 커서1382·튜토리얼 가격/난이도1383은 DN1.215에서 반영, 1280 해상도1384·FSR 자동 전환/토글 제거1389는 [3.2 DN-RES](#dotnet-resolution-1280), 생산 격자1386은 DN1.230, 스커미시 선택 표시1387은 R8 12차, 출력 프레임1390~1391은 [3.3 DN-FR](#dotnet-output-frame-quality), 6개 언어1392~1394는 [3.4 DN-LANG](#dotnet-language-expansion)에서 확인한다. cpppj 모딩 CP-MOD-1~5는 등록만 됐고(구현 미착수) DN은 [3.1](#dotnet-modding)을 따른다. 기존 변경 파일/base별 상세는 [정리 전4절](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261127-through-1079-checkpoint1080)에 있다. 현재 재대조를 수행한 것으로 세지 않으며 각 소비자·fixture·검사까지 확인한 뒤 PORT_MAP base를 올린다. CP1380 사용자 결정대로 전투 중 새 ID 참가는 추가하지 않는다. [공통 현행](LEFT_JOBS.md)
+- **cpppj 현행은 제품1428/11.01·최신 ZIP1429(6개 언어·CP-MOD-1~5 전체 완료)다.** DN 이식 기준1323/오라클1322를 임의로 올리지 않는다.1328~1330 추가 요구는0.1, 일본어43본문/help128주제는 R8 13차, 1345의 확장 AI 이름31BYTE 제한은 언어 무관 후속, 도움말/LAN1363~1375는 DN-MP-01~08, 튜토리얼1371~1372는 [DN-TUT-1~4](#tutorial-objective-port), 로그1377은 R8 7차/해당 소비자 재대조, 정지 커서1382·튜토리얼 가격/난이도1383은 DN1.215에서 반영, 1280 해상도1384·FSR 자동 전환/토글 제거1389는 [3.2 DN-RES](#dotnet-resolution-1280), 생산 격자1386은 DN1.230, 스커미시 선택 표시1387은 R8 12차, 출력 프레임1390~1391은 [3.3 DN-FR](#dotnet-output-frame-quality), 6개 언어1392~1394는 [3.4 DN-LANG](#dotnet-language-expansion)에서 확인한다. cpppj 모딩 CP-MOD-1~5는1429에서 전체 완료했고,1430의 최종 단계 계획 동기화에 따라 DN은 [3.1](#dotnet-modding)을 따른다. 기존 변경 파일/base별 상세는 [정리 전4절](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261127-through-1079-checkpoint1080)에 있다. 현재 재대조를 수행한 것으로 세지 않으며 각 소비자·fixture·검사까지 확인한 뒤 PORT_MAP base를 올린다. CP1380 사용자 결정대로 전투 중 새 ID 참가는 추가하지 않는다. [공통 현행](LEFT_JOBS.md)
 - **기존 재대조 규칙.** CPP 소스는 커밋된 HEAD를 사용한다. 해당 소비자를 옮길 때 바뀐 cpp 소스·fixture·검사를 함께 확인하고, cpppj 테스트 자동 플레이와 관전 경계는 R5/R6에서 잇는다. [오라클 자동 플레이](docs/testing/cpp-autoplay-test-guide.md)
 - **현재 집계(2026-11-29 재집계, 1.274 기준).** PORT_MAP 물리2,143줄/자료2,138행(port1,528·L1 496·session114), fixture543개다. `port_inventory.py`의 실제 관측은 CPP1,247단위170,811줄 중 DN 대응741단위122,471줄·미대응506단위48,340줄이다. 일부 결선을 전체 CPP 부모 이식 완료로 세지 않는다. [근거](docs/dotnet-canon-1274-20261129.md)
 - **PORT_MAP base 재대조 대기(2026-11-29 재집계).** 행의 base 뒤 cpp가 바뀐 행은378행/cpp146파일이다(고유 base564개마다 `git diff --name-only <base> HEAD -- cpppj/src` 한 번씩). 지난 정리(`0fc72ed53`) 뒤 CP1386·1387·1389·1390·1393이 바꾼 cpppj/src 23파일 중 대응표에 있는 것은10파일이다: `ClientMain.cpp`(49행 모두 미갱신)·`ClientMain.h`(25)·`UberGump.cpp`(10)·`Screen.cpp`(6)·`RawProductionControls.cpp`(6행 중5)·`BaseFile.cpp`(3)·`Screen.h`(2)·`ClientTitleBitmaps.cpp`(2)·`LanguageOptions.h`(1)·`ProductPresentation.cpp`(1). 대응표 밖13파일은 `FrameInterpolation`·`FrameRateOption`·`GpuPresenter`(각 .cpp/.h, DN-FR)·`RawGameMenus`(.cpp/.h)·`SkirmishSetup.cpp`·`KoreanResources.cpp`·`EuropeanProductCatalog.inc`·`EuropeanSkirmishCatalog.inc`(DN-LANG)·`CMakeLists.txt`다. 전체에서 미갱신 행이 많은 파일은 `ClientMain.cpp`49·`RawCampaignSession.cpp`43/62·`ClientMain.h`25·`RawSurfaceWorld.cpp`14/16·`RawMenuControls.cpp`13/14·`RawCampaignSession.h`11/25이고 `TutorialInit.cpp`(1행)도 CP1383 뒤 그대로다. 해당 소비자를 옮길 때 재대조한다.
