@@ -2,14 +2,51 @@
 // cpppj/src/client/ClientMain.cpp 447~455·468~488·525행의 PostPop·Resource·Reward·Deletion·PlayerRecords 조립을 이식한다.
 // 0.901에서 RU-1 실제 owner 조립용으로 추가됐다.
 using Netstorm.Assets;
+using System.Buffers.Binary;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
 
 namespace Netstorm.Client.Tests;
 
 /// <summary>첫 Process 생성 뒤·첫 메뉴/World 전에 설치하는 실제 장치의 계약이다.</summary>
 public sealed class ClientSurfaceRootFirstDevicesTests
 {
+    /// <summary>장기 전처리가 같은 현재 finder/사제 타입과 허용 genus owner를 읽으며 Session 없는 자연 경로를 보존한다.</summary>
+    [Fact]
+    public void DamageableFirstDevicesShareCurrentFinderAndAllowedGenus()
+    {
+        using var scene = new Scene(); scene.InstallFirst(); var sounds = new List<DamageableSoundEvent>();
+        scene.Surface.BindNativeDamageableDevices(sounds.Add);
+        Assert.Throws<ArgumentException>(() => scene.Surface.BindNativeDamageableDevices(sounds.Add));
+        Assert.Same(scene.Game.FortKeepGenus, scene.Surface.Storage.DamageableReleaseGlobals().SharedAllowedGenus);
+        scene.Game.FortKeepGenus.Value = 0x12345678; Assert.Equal(0x12345678u, scene.Surface.Storage.DamageableReleaseGlobals().ReadAllowedGenus());
+        Assert.Same(scene.Game.GameAux.PriestTypeBox, scene.Surface.Storage.DamageablePreGlobals().SharedPriestType);
+        // 공통 Native 삭제/보상은 최초 로딩 비용표까지 요구하므로 제품과 같은 보호 자산 로더를 사용한다.
+        _ = new HostAssetTables(new HostStartupScene(GameDataLocator.FindDataDirectory() ?? throw new DirectoryNotFoundException("보호 자산 경로 미발견")), scene.Surface.Storage);
+        scene.EnsureAssetTables(); scene.Game.Authority.Boss = false;
+        var pool = scene.Surface.Storage.Pool; int parent = pool.Allocate(SidAllocation.Client), child = pool.Allocate(SidAllocation.Client);
+        Span<byte> raw = pool.AllocatedBytes(parent); raw.Clear(); raw[10] = 89; BinaryPrimitives.WriteUInt32LittleEndian(raw, 0x501ea0);
+        BinaryPrimitives.WriteUInt16LittleEndian(raw[6..], (ushort)child); BinaryPrimitives.WriteSingleLittleEndian(raw[14..], 20); BinaryPrimitives.WriteSingleLittleEndian(raw[18..], 20);
+        raw = pool.AllocatedBytes(child); raw.Clear(); raw[10] = 6; raw[11] = 8; BinaryPrimitives.WriteUInt16LittleEndian(raw[18..], (ushort)scene.Game.GameAux.PriestTypeBox.Value);
+        scene.Surface.Storage.Spots[20 * 256 + 20] = 6; scene.Game.ProductionFinder.ContainedType = 7;
+        scene.Surface.Storage.DamageablePre().PreDestroy(parent, 0); Assert.Empty(sounds);
+        scene.Game.ProductionFinder.ContainedType = 6; scene.Surface.Storage.DamageablePre().PreDestroy(parent, 0);
+        Assert.Equal(new DamageableSoundEvent(DamageableSound.PriestFree, 0, 0), Assert.Single(sounds));
+        Assert.False(scene.Game.Borrowed());
+    }
+
+    /// <summary>큰 효과가 선택됐을 때 실제 현재 Runtime이 없으면 효과/소리 성공으로 대체하지 않는다.</summary>
+    [Fact]
+    public void DamageableSelectedCollapseRequiresActualCurrentRuntime()
+    {
+        using var scene = new Scene(); scene.InstallFirst(); var sounds = new List<DamageableSoundEvent>();
+        scene.Surface.BindNativeDamageableDevices(sounds.Add); scene.EnsureAssetTables();
+        int sid = scene.Surface.Storage.Pool.Allocate(SidAllocation.Client); Span<byte> raw = scene.Surface.Storage.Pool.AllocatedBytes(sid); raw.Clear(); raw[10] = 89;
+        Assert.Throws<InvalidOperationException>(() => scene.Surface.Storage.DamageablePre().PreDestroy(sid, 0x200000));
+        Assert.Empty(sounds); Assert.False(scene.Game.Borrowed());
+    }
+
     /// <summary>같은 장기 Template 깊이와 실제 Client 시계/Surface를 첫 Host 전에 준비한다.</summary>
     private sealed class Scene : IDisposable
     {

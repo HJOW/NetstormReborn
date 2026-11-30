@@ -43,7 +43,13 @@ public sealed partial class HostSession
         int rawX = BinaryPrimitives.ReadInt32LittleEndian(packet.Span.Slice(4, 4));
         uint owner = BinaryPrimitives.ReadUInt32LittleEndian(packet.Span.Slice(16, 4)), flags = BinaryPrimitives.ReadUInt32LittleEndian(packet.Span.Slice(12, 4));
         float x = (float)((double)rawX * (1.0 / 65536.0)), y = (float)((double)BinaryPrimitives.ReadInt32LittleEndian(packet.Span.Slice(8, 4)) * (1.0 / 65536.0));
-        RawConstructionEffects effects = _dropIslandEffects ?? throw new InvalidOperationException("섬 정리 수신의 실제 건설 효과 미설치");
+        DropDamageableIsland(x, y, flags, owner);
+    }
+    /// <summary>패킷/피해 후처리가 같은 현재 건설 시각·소유자·동맹을 준비하고 실제 섬 정리를 실행한다.</summary>
+    public void DropDamageableIsland(float x, float y, uint flags, uint owner)
+    {
+        RequireWorldEffectLifetime();
+        RawConstructionEffects effects = _dropIslandEffects ?? throw new InvalidOperationException("섬 정리의 실제 건설 효과 미설치");
         ConstructionProcessState building = WorldConstructionProgressState; building.Now = PlayerProcessClock.Now; building.LocalPlayer = MissionPlayer.BattleOwner;
         _dropIslandState!.Alliances = Alliances.ToArray(); effects.DropIsland(x, y, flags, owner);
     }

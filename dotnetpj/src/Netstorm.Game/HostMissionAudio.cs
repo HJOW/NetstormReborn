@@ -92,6 +92,13 @@ public sealed partial class HostMissionAudio : IDisposable
     /// <summary>Chat 등 위치 없는 전역 요청을 같은 장기 이름표/원문 재생기에 우선순위0으로 전달한다.</summary>
     public void PlayGlobal(string name) => _player.Play(_list.Lookup(name), 0, 0, 0, 0, 0);
 
+    /// <summary>피해 삭제의 사제 해방은 전역 우선순위1, 붕괴/폭발은 원문 위치 단발 재생으로 보낸다.</summary>
+    public void PlayDamageableSound(DamageableSoundEvent sound)
+    {
+        if (sound.Sound == DamageableSound.PriestFree) { _player.Play(_list.Lookup("priestFree.wav"), 0, 0, 0, 1, 0); return; }
+        PlayEffectAt(sound.X, sound.Y, sound.Sound == DamageableSound.Collapse ? "collapse.wav" : "explosion.wav", 0);
+    }
+
     /// <summary>주변음의 이름·반복·음량·좌우·우선순위·한도를 같은 장기 재생기에 전달한다. 음소거·장치 없음이면 0이다.</summary>
     /// <param name="name">재생할 소리 이름이다.</param>
     /// <param name="loop">반복 재생이면 0이 아니다.</param>
