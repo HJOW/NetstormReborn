@@ -98,6 +98,13 @@ public sealed partial class ClientSurfaceGlobals
         Construction.BindPlayerBounds(Gameplay);
         // 실제 단일 배치도 같은 현재 지면/농지 역할만 결합하며 난수/자산을 조회하지 않는다.
         _ = Construction.RandomPlacementState();
+        // 첫 Carrier 본체 전에 실제 장기 보충 부모를 결합하고 선택된 호출 동안만 owner를 보유한다.
+        var construction = new WeakReference<ClientConstructionGlobals>(Construction);
+        Storage.BindCarrierReplenishment(() =>
+        {
+            if (!construction.TryGetTarget(out ClientConstructionGlobals? current)) throw new InvalidOperationException("장기 Carrier의 실제 건설 owner 반납 뒤 보충 호출");
+            current.ReplenishNuggets();
+        });
 
         // 보상 SP/editor/표시와 실제 AI 지갑 가산을 같은 owner로 묶는다.
         // 근거: cpppj ClientMain.cpp 484~487행.

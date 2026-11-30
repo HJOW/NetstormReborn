@@ -50,6 +50,8 @@ public sealed partial class HostPriestWorldLiveTests
                 owner.Storage.BindContentDevices(new() { Cursor = game.Cursor.PreviewBox, LocalOwner = game.Player.BattleOwnerBox, ContentType = game.ContentFormTypeBox,
                     Effects = new() { CancelCursor = () => game.Cursor.Preview = 0, LocalNotice = _ => { }, RemoteNotice = _ => { }, Sound = (_, _) => { } } });
             }
+            // Native 사제가 빌리는 장기 삭제 부모도 제품과 같은 실제 장치를 먼저 보유한다.
+            if (templates is not null && firstDevices is null) owner.BindNativeDamageableDevices(_ => throw new InvalidOperationException("이 삭제 검사에서 선택되지 않아야 하는 실제 음향"));
             firstDevices?.Invoke(owner);
         });
         var (session, types) = Scene(surface, initializeSurfaceAssets: true, sharedTemplates: templates, sharedConnections: connections);

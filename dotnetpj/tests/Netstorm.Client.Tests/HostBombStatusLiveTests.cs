@@ -32,7 +32,7 @@ public sealed partial class HostPriestWorldLiveTests
             (Session, Types, Surface) = WorldDeletionRootScene(sharedNative: true, bindPackets: false, actualSelectionRecheck: true, priestEffects: session =>
             {
                 var effects = _audio.BindPriest(session); effects.Shield.Translate = key => key; effects.Shield.Tell = Messages.Add; return effects;
-            });
+            }, firstDevices: owner => owner.BindNativeDamageableDevices(_audio.PlayDamageableSound));
             Session.WireTerrainPostPopGraph(); Session.BuildWorldDeletionRootDevices();
             // 제품의 공통 후처리/펜스 분배 부모도 사제/상태 적용 전에 같은 Session에 설치한다.
             Session.BuildTerrainBinding(Types, Session.TerrainDiagnostics, new()
