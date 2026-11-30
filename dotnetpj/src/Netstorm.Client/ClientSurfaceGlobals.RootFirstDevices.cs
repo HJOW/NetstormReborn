@@ -39,6 +39,8 @@ public sealed partial class ClientSurfaceGlobals
             LocalOwner = () => Gameplay.Player.BattleOwner,
             RecheckSelection = RecheckCurrentSelection,
         });
+        // Factory의 가상80도 현재 VT로 재분배하는 실제 Client 조회기를 빌린다.
+        Storage.BindFactoryPostPopLevel(new Audio.SceneMusicVirtualCount(this).Count);
 
         // 자원 일곱 항목은 실제 현재 게임 난수와 선택된 큰 하위만 같은 전체 Runtime에서 호출한다.
         // 근거: cpppj ClientMain.cpp 468~478행.

@@ -12,6 +12,19 @@ namespace Netstorm.Client.Tests;
 /// <summary>첫 Process 생성 뒤·첫 메뉴/World 전에 설치하는 실제 장치의 계약이다.</summary>
 public sealed class ClientSurfaceRootFirstDevicesTests
 {
+    /// <summary>제품 첫 장치 설치 뒤 만들어지는 공통 실행기도 같은 Native Host에서 실제 주문 예약을 수행한다.</summary>
+    [Fact]
+    public void InstalledFirstDevicesReachLazyNativePostPop()
+    {
+        using var scene = new Scene(); scene.InstallFirst(); scene.EnsureAssetTables();
+        var storage = scene.Surface.Storage; storage.OwnerMode.Challenge = true;
+        int sid = storage.FactoryExecutor().Create(174); storage.PostPopState.Depth = 1;
+        try
+        {
+            storage.PostPopExecutor().PostPopVirtual(sid, 1); Assert.Equal(0u, storage.PostPopState.Depth); Assert.NotNull(storage.Processes().Host().FindEvent(sid, 1)); Assert.Equal(1, storage.Processes().Kernel().Size());
+        }
+        finally { storage.Processes().Kernel().DrainOwnedForShutdown(); }
+    }
     /// <summary>장기 전처리가 같은 현재 finder/사제 타입과 허용 genus owner를 읽으며 Session 없는 자연 경로를 보존한다.</summary>
     [Fact]
     public void DamageableFirstDevicesShareCurrentFinderAndAllowedGenus()

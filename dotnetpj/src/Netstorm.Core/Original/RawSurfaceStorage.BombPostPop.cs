@@ -23,11 +23,24 @@ public sealed partial class RawSurfaceStorage
         }
         return _bombPostPop;
     }
-    /// <summary>현재 Native 자산 분배의 세 효과 접두 뒤 공통 깊이를 한 번 줄인다. 나머지 분기는 미연결이다.</summary>
+    /// <summary>현재 Native 가상표의 실제 자원 몸체를 선택하며 접두만 있는 몸체 뒤 공통 깊이는 한 번 줄인다.</summary>
     private void DispatchNativeResourcePostPop(int sid, uint flags)
     {
         uint table = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));
+        if (table is 0x509148 or 0x509210) { FactoryPostPop().PostPop(sid, flags); return; }
+        if (table is 0x503d80 or 0x503e50 or 0x50e568) { ResourceCarrierPostPop().PostPop(sid, flags); return; }
+        if (table is 0x5040c0 or 0x504198) { BalloonBody().PostPop(sid, flags); return; }
+        if (table is 0x50a820 or 0x50a8e8) { ResourceCarrierPostPop().DamageablePostPop(sid, flags); return; }
+        if (table == 0x50a748) { BuriedPostPop().PostPop(sid, flags); return; }
+        if (table == 0x50e888) { IceTower().PostPop(sid, flags); return; }
+        if (table == 0x509470) { FencePostPop().PostPop(sid, flags); return; }
+        if (table == 0x50dc30) { ResourceNuggetPostPop().PostPop(sid, flags); return; }
+        if (table == 0x508cc8) { DudePostPop().PostPop(sid, flags); return; }
         if (table is 0x502c38 or 0x502cf0 or 0x502db0) { BombPostPop().Prefix(sid, flags); PostPopExecutor().PostPopBase(sid, flags); return; }
+        if (table == 0x50f540 && (flags & 1) == 0) { PostPopExecutor().PostPopBase(sid, flags); return; }
+        if (table == 0x50da88) { ResourceAssetPostPop().GeyserPostPop(sid, flags); return; }
+        if (table is 0x501ea0 or 0x50b570 or 0x50e668 or 0x50e738) { ResourceAssetPostPop().PostPop(sid, flags); return; }
+        if (table == 0x507770) { ForcefieldPostPop().Prefix(sid, flags); PostPopExecutor().PostPopBase(sid, flags); return; }
         throw new InvalidOperationException("Native 자산 전용 후처리의 선택 몸체 미연결");
     }
 }

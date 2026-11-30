@@ -8,4 +8,6 @@ public sealed partial class RawGameAuxState
     public UIntBox FirstTimerFactoryTypeBox { get; } = new() { Value = 85 };
     /// <summary>최초87이며 Factory event1과 새 Fort 임시 배치가 함께 읽는 현재 TYPE다.</summary>
     public UIntBox SecondTimerFactoryTypeBox { get; } = new() { Value = 87 };
+    /// <summary>005412c8이며 공장 프레임 보정에서 제외할 현재 아웃포스트 TYPE다.</summary>
+    public UIntBox OutpostTypeBox { get; } = new() { Value = 126 };
 }
