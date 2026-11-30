@@ -20,6 +20,9 @@
 #include "client/RawProductionControls.h"
 #include "client/ClientGameplayGlobals.h"
 #include "client/MultiplayerOptionsWindow.h" // 실제 일반 옵션의 자식/재부착 수명을 검사한다.
+#include "o/OriginalText.h" // 실제 렌더러와 같은 표시 바이트로 UTF-8 보고 회귀를 구성한다.
+#include "client/KoreanResources.h" // 제품과 같은 외부 Galmuri 파일 탐색을 검사에서도 사용한다.
+#include "client/KoreanFontSettings.h" // 제품과 같은 한글 family 상수를 사용한다.
 #include <filesystem>
 #include <sstream>
 #include <unordered_set>
@@ -556,4 +559,22 @@ TEST_CASE(RawMenuControls_StaticHelpTokensResolveWithoutScriptRing) {
         MenuClient client;client.EnableHelp();const auto token=client.menus->OpenHelp(staticToken);
         CHECK(token!=0 && client.menus->HelpOpen());
     }
+}
+
+// 원본 글꼴의 한글 확장/1252 문자가 보고서와 MCP 문자열에는 실제 UTF-8로 나와야 한다.
+TEST_CASE(RawMenuControls_HtmlDiagnosticTextUsesUtf8AndPreservesUi) {
+    MenuClient client;const std::vector<std::filesystem::path> roots{client.root.parent_path()};
+    client.fonts.SetExtendedFace(kKoreanFontFamily,FindKoreanFontFile(roots),FindKoreanFontFile(roots,true)); // 실제 게임처럼 외부 한글 글리프를 사용한다.
+    client.helpGlobals.extendedText=true; // Client 초기화와 같은 표시 토큰 보존이며 원문 fixture 기본false는 다른 검사에 유지한다.
+    client.Resize(640,480);const auto bytes=netstorm::o::EncodeDisplayText("<h2>모드 · café</h2>\n$Button=닫기é,Tell,Blank\n");
+    const auto serial=client.menus->ShowHtmlWindow(client.LoadingContext({0,0,640,480}),std::string(bytes.begin(),bytes.end()),0,440,0);CHECK(serial!=0);
+    const auto first=client.menus->Report();
+    if (first.find("모드 · café")==first.npos || first.find("닫기é")==first.npos) {
+        std::istringstream rows(first);std::string line;
+        while (std::getline(rows,line)) { // 실패 원인을 원래 보고의 관련 짧은 행으로만 보존한다.
+            if (line.starts_with("raw_html_")) std::printf("%.*s\n",static_cast<int>(std::min<std::size_t>(line.size(),512)),line.data());
+        }
+    }
+    CHECK(first.find("raw_html_body\t")!=first.npos&&first.find("모드 · café")!=first.npos);CHECK(first.find("raw_html_button\t")!=first.npos&&first.find("닫기é")!=first.npos);
+    CHECK(client.menus->Report()==first); // 진단 변환은 실제 UI/조각/상태를 변경하지 않는다.
 }

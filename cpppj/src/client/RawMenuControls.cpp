@@ -77,6 +77,11 @@
 
 namespace netstorm::client {
 namespace {
+// 원본 글꼴 바이트를 UTF-8 표시 문자열로 복원한 뒤 TSV의 줄/칸 경계만 정리한다.
+std::string MenuReportText(std::string_view bytes) {
+    auto text=o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(bytes.data()),bytes.size()});
+    std::replace(text.begin(),text.end(),'\n',' ');std::replace(text.begin(),text.end(),'\r',' ');std::replace(text.begin(),text.end(),'\t',' ');return text;
+}
 // 안정된 map의 파생 포인터만 반환한다. 기본 노드 복사본을 만들지 않는다.
 template<class T> T* Find(const std::map<std::uint32_t,std::unique_ptr<T>>& nodes,std::uint32_t token) {
     const auto it=nodes.find(token);return it==nodes.end() ? nullptr : it->second.get();
@@ -1282,7 +1287,7 @@ std::string RawMenuControls::Report() const {
             for (auto head:buffer.hardLines) { // 완료/미완료 줄의 현재 소유 조각만 문자열로 읽는다.
                 for (auto part=head;part;part=s.fragments.fragments.at(part).next) { const auto& bytes=s.fragments.fragments.at(part).text;label.append(bytes.begin(),std::find(bytes.begin(),bytes.end(),'\0')); } // 실제 그림/서식은 글자 진단으로 대체하지 않는다.
             }
-            std::replace(label.begin(),label.end(),'\n',' ');std::replace(label.begin(),label.end(),'\t',' ');out<<"raw_nsinfo_caption\t"<<token<<'\t'<<buffer.lineCount<<'\t'<<label<<'\n';
+            label=MenuReportText(label);out<<"raw_nsinfo_caption\t"<<token<<'\t'<<buffer.lineCount<<'\t'<<label<<'\n';
         }
     }
     if (s.htmlContext) { // 실제 모달/부모 입력을 원본과 대조할 때도 같은 공통 저장소만 읽는다.
@@ -1297,12 +1302,12 @@ std::string RawMenuControls::Report() const {
             bool visible=node->parent!=0 && button->parent!=0;
             for (auto current=entry.child;visible && current;current=s.common.node(current)->parent) { const auto flags=s.common.node(current)->flags;if (!(flags&1U) || (flags&0x10000U)) visible=false; } // Kill/미부착/숨긴 조상을 실제 트리에서 구별한다.
             const auto bounds=s.common.collection.Bounds(entry.child);std::string label(button->label.begin(),std::find(button->label.begin(),button->label.end(),'\0'));
-            std::replace(label.begin(),label.end(),'\n',' ');std::replace(label.begin(),label.end(),'\t',' ');
+            label=MenuReportText(label);
             out<<"raw_html_button\t"<<token<<'\t'<<index<<'\t'<<entry.child<<'\t'<<entry.command<<'\t'<<entry.parameter<<'\t'<<button->serial<<'\t'<<bounds.left<<'\t'<<bounds.top<<'\t'<<bounds.right<<'\t'<<bounds.bottom<<'\t'<<visible<<'\t'<<label<<'\n';
         }
         if (const auto* body=Find(s.titles,node->body);body && body->buffer) { const auto& buffer=*s.buffers->Binding(body->buffer).state;std::string text;
             for (const auto head:buffer.hardLines) for (auto part=head;part;part=s.fragments.fragments.at(part).next) { const auto& bytes=s.fragments.fragments.at(part).text;text.append(bytes.begin(),std::find(bytes.begin(),bytes.end(),'\0')); } // 실제 스타일/그림은 바꾸지 않고 진단 문자열만 이어 붙인다.
-            std::replace(text.begin(),text.end(),'\n',' ');std::replace(text.begin(),text.end(),'\t',' ');out<<"raw_html_body\t"<<token<<'\t'<<node->body<<'\t'<<buffer.lineCount<<'\t'<<text<<'\n';
+            text=MenuReportText(text);out<<"raw_html_body\t"<<token<<'\t'<<node->body<<'\t'<<buffer.lineCount<<'\t'<<text<<'\n';
         }
     }
     out<<"raw_gump_help_strings\t"<<s.helpStrings.size()<<'\n'; // 같은 공통 scalar가 반납한 실제 도움말 문자열 수를 읽기만 한다.
@@ -1314,7 +1319,7 @@ std::string RawMenuControls::Report() const {
     // 같은 전용 노드/자식/이력과 실제 링크 토큰을 후속 통합 플레이에서 읽는다.
     for (const auto& [token,node]:s.helpWindows) out<<"raw_help\t"<<token<<'\t'<<node->serial<<'\t'<<node->flags<<'\t'<<node->body<<'\t'<<node->information<<'\t'<<node->picture<<'\t'<<node->backButton<<'\t'<<node->learnButton<<'\t'<<s.helpHistory.Topics().size()<<'\n';
     // 출력 원문은 변경하지 않고 진단 행에서만 줄바꿈/탭을 공백으로 표시한다.
-    for (const auto& [token,node]:s.helpBodies) { auto body=std::string(node->body.data());std::replace(body.begin(),body.end(),'\n',' ');std::replace(body.begin(),body.end(),'\t',' ');out<<"raw_help_body\t"<<token<<'\t'<<node->text<<'\t'<<body<<'\n'; }
+    for (const auto& [token,node]:s.helpBodies) { auto body=std::string(node->body.data());body=MenuReportText(body);out<<"raw_help_body\t"<<token<<'\t'<<node->text<<'\t'<<body<<'\n'; }
     // 현재 유효 링크는 NUL 경계 순서로 읽는다. 이전 주제의 뒤쪽 보존 바이트는 새 링크로 보고하지 않는다.
     for (const auto& [body,links]:s.helpLinks) for (std::size_t offset=0;offset<links.cursor;) { const auto text=ResolveHtmlLink(links,links.base+static_cast<std::uint32_t>(offset));out<<"raw_help_link\t"<<body<<'\t'<<links.base+offset<<'\t'<<text<<'\n';offset+=text.size()+1; }
     out<<"raw_menu_input\t"<<s.lastInput[0]<<'\t'<<s.lastInput[1]<<'\t'<<s.lastInput[2]<<'\t'<<s.lastInput[3]<<'\n';
@@ -1331,7 +1336,7 @@ std::string RawMenuControls::Report() const {
         for (auto head:buffer.hardLines) { std::string label;
             // 그림/서식은 출력에 남기고 저장된 문자 조각만 진단에 넣는다.
             for (auto part=head;part;part=s.fragments.fragments.at(part).next) { const auto& bytes=s.fragments.fragments.at(part).text;label.append(bytes.begin(),std::find(bytes.begin(),bytes.end(),'\0')); }
-            std::replace(label.begin(),label.end(),'\t',' ');std::replace(label.begin(),label.end(),'\n',' ');if (head) out<<"raw_menu_heading\t"<<token<<'\t'<<node->title<<'\t'<<line<<'\t'<<label<<'\n';++line;
+            label=MenuReportText(label);if (head) out<<"raw_menu_heading\t"<<token<<'\t'<<node->title<<'\t'<<line<<'\t'<<label<<'\n';++line;
         }
     }
     // 사용자 검사도 실제 현재 StyleText/명령/배치와 모든 부모의 표시 상태만 읽는다.
@@ -1346,7 +1351,7 @@ std::string RawMenuControls::Report() const {
                 // 그림/서식은 픽셀 출력에 남기고 실제 문자열 조각만 자동 검사 라벨로 읽는다.
                 for (auto part=item.styled;part;part=s.fragments.fragments.at(part).next) { const auto& bytes=s.fragments.fragments.at(part).text;label.append(bytes.begin(),std::find(bytes.begin(),bytes.end(),'\0')); }
             } else label.assign(item.label.begin(),std::find(item.label.begin(),item.label.end(),'\0'));
-            std::replace(label.begin(),label.end(),'\t',' ');std::replace(label.begin(),label.end(),'\n',' ');
+            label=MenuReportText(label);
             out<<"raw_menu_item\t"<<token<<'\t'<<index<<'\t'<<item.flags<<'\t'<<item.command<<'\t'<<item.parameter<<'\t'<<visible<<'\t'<<label<<'\n';
         }
     }

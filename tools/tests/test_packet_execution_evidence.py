@@ -10,8 +10,9 @@ import unittest
 TOOLS = Path(__file__).resolve().parents[1]  # 독립 unittest discover에서도 실제 제품 도구를 가져온다.
 ROOT = TOOLS.parent  # 커밋된 실제 보고만 fixture 원형으로 읽는다.
 sys.path.insert(0, str(TOOLS))
-from packet_execution_evidence import PacketEvidenceError, prove_rejected_attempt, prove_retained_attempt, read_execution
-from cpp_lan_opponent import prepare_mod_probe_user
+from packet_execution_evidence import PacketEvidenceError, prove_rejected_attempt, prove_retained_attempt, read_execution, guest_diagnostic
+from cpp_lan_opponent import prepare_mod_probe_user, fields, player_identity
+from cpp_mod_frozen_recovery import visible_button
 from build_mod_lan_probe import load_probe_fixture
 from mod_mismatch_cases import KINDS, variant_package
 
@@ -248,6 +249,85 @@ class RecoveryClosedFollowupTests(unittest.TestCase):
             sp = [next(line.split("\t")[2:] for line in rows[name].splitlines() if line.startswith("raw_sp\t")) for name in ("hostPositive", "recoveredPositive")]
             self.assertEqual(sp[0], sp[1])
             self.assertEqual(len(sp[0]), 8)
+
+
+class FrozenRecoveryAuditTests(unittest.TestCase):
+    """최종1428 실제 행으로 관리 삭제/로컬 오류 뒤 고정 복구를 독립 판정한다."""
+
+    def setUp(self):
+        """성공 표식 대신 실제 보고 행/설정/독립 구성 벡터를 읽는다."""
+        self.audit = json.loads((ROOT / "cpppj/mod-frozen-recovery-1428.json").read_text(encoding="utf8"))  # 실제 관측 원문을 보유한다.
+
+    def value(self, report, key):
+        """단일 JSON 보고 행의 개수와 실제 내용을 대조한다."""
+        values = fields(report, key)
+        self.assertEqual(len(values), 1)
+        return json.loads(values[0][0])
+
+    def frozen(self, kind, report, faults):
+        """최초 전투/seed와 독립 구성 해시는 유지하고 로컬 오류 부분집합만 구별한다."""
+        first = self.value(self.audit["reports"][kind]["initialHost"], "mod_lan")
+        current = self.value(report, "mod_lan")
+        for key in ("battleId", "configSha256", "seed"):  # 다음 설정 때문에 최초 사본을 재계산할 수 없다.
+            self.assertEqual(current[key], first[key])
+        self.assertEqual(current["configSha256"], self.audit["runs"][kind]["config"]["sha256"])
+        self.assertTrue(current["ready"] and current["seedKnown"] and not current["disposed"])
+        self.assertEqual(current["failure"], "")
+        self.assertEqual(current["faultedIds"], faults)
+
+    def guest(self, report, count, active):
+        """현재 active0만으로 실행 부재를 주장하지 않고 Client 누적 진입을 모두 읽는다."""
+        ledger, vm = read_execution(report), guest_diagnostic(report)
+        self.assertEqual([ledger[key] for key in ("guestCreateEntered", "guestRegisterEntered", "guestStartEntered")], [count] * 3)
+        self.assertEqual(vm["active"], active)
+
+    def final_players_and_sp(self, rows):
+        """두 실제 기존 ID/이름/flags와8칸 SP의 정상 복구를 확인한다."""
+        required = [dict(owner=1, subscriber=0x610001, name="LocalHost", flags=0x43), dict(owner=2, subscriber=0x610002, name="OpponentBot", flags=0x43)]  # 실제 초기 두 Fort의 정체성이다.
+        for name in ("finalHost", "finalRecovered"):  # 어느 참가자 한쪽의 오래된 목록만 읽지 않는다.
+            self.assertEqual(player_identity(rows[name]), required)
+        self.assertEqual(fields(rows["finalRecovered"], "raw_session")[0][0], "2")
+        values = [fields(rows[name], "raw_sp")[0][1:] for name in ("finalHost", "finalRecovered")]
+        self.assertEqual(values[0], values[1])
+        self.assertEqual(len(values[0]), 8)
+
+    def test_removed_store_keeps_current_and_recovered_guest_with_original_config(self):
+        """실제 비활성/삭제 뒤 최초 원문은 살아 있고 복구가 삭제 설치를 되살리지 않는다."""
+        rows = self.audit["reports"]["removed"]
+        self.assertTrue(visible_button(rows["detailBot"], "Disable"))
+        self.assertTrue(visible_button(rows["disabledBot"], "Enable"))
+        body_text = "\n".join(value[-1] for value in fields(rows["detailBot"], "raw_html_body"))  # 실제 표시 문자열은 UTF-8이며 글꼴 제어열을 노출하지 않는다.
+        self.assertIn("실제 TCP", body_text)
+        self.assertIn("·", body_text)
+        self.assertNotIn(chr(0x1F), body_text)
+        for name in ("initialBot", "disabledBot", "removedBot", "checkpointBot", "finalHost", "finalRecovered"):  # 현재/새 VM의 실제 진입과 고정 사본을 모두 대조한다.
+            self.guest(rows[name], 1, 1)
+            self.frozen("removed", rows[name], [])
+        self.assertEqual(self.audit["settings"]["removed"]["state"]["mods"], [])
+        self.assertEqual(self.audit["settings"]["removed"]["managedFiles"], [])
+        self.final_players_and_sp(rows)
+
+    def test_reenabled_next_config_never_recreates_faulted_guest_in_same_battle(self):
+        """다음 활성 설치가 있어도 같은 전투의 새 프로세스는 guest 생성/등록/시작0이다."""
+        rows = self.audit["reports"]["fault"]
+        self.guest(rows["initialBot"], 1, 1)
+        for name in ("faultBot", "enabledBot", "checkpointBot"):  # 오류 직후부터 재활성/정상 저장까지 이미 실행한 이력1을 유지한다.
+            self.guest(rows[name], 1, 0)
+            self.frozen("fault", rows[name], ["lan.tcp-probe"])
+        self.assertTrue(visible_button(rows["enabledBot"], "Disable"))
+        self.guest(rows["resumePrompt"], 0, 0)
+        self.guest(rows["finalRecovered"], 0, 0)
+        self.frozen("fault", rows["finalRecovered"], ["lan.tcp-probe"])
+        self.guest(rows["finalHost"], 1, 1)
+        self.frozen("fault", rows["finalHost"], [])
+        self.assertEqual(len(self.audit["settings"]["fault"]["state"]["mods"]), 1)
+        self.assertIs(self.audit["settings"]["fault"]["state"]["mods"][0]["enabled"], True)
+        self.assertIsNone(self.audit["settings"]["fault"]["state"]["mods"][0]["lastError"])
+        self.assertTrue(self.audit["runs"]["fault"]["faultErrorRecords"])
+        for record in self.audit["runs"]["fault"]["faultErrorRecords"]:  # 시각/예산 오류 대신 의도한 공개 tick 오류였는지 실제 로그로 확인한다.
+            self.assertIn("[ERROR] [mod lan.tcp-probe]", record["line"])
+            self.assertIn("frozen-recovery-owner2-fault", record["line"])
+        self.final_players_and_sp(rows)
 
 
 class ValidatedMismatchPackageTests(unittest.TestCase):

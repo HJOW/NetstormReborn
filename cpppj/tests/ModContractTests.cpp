@@ -83,8 +83,11 @@ TEST_CASE(ModContract_CppBindingsUseActualInputQueue) {
     CHECK(json["nativeInputBits"]["shift"].AsInt() == InputCode::kShift);
     CHECK(json["nativeInputBits"]["control"].AsInt() == InputCode::kControl);
     CHECK(json["fixturePolicy"].AsString() == "force-disabled");
-    CHECK(json["lanPolicy"].AsString() == "disabled-until-admission-runtime-and-recovery-validated");
+    CHECK(json["lanPolicy"].AsString() == "lan-v1-peer-local-input-with-matching-frozen-config");
     CHECK(json["lanExtension"]["version"].AsInt() == contract::kModLanVersion);
     CHECK(json["lanExtension"]["contract"].AsString() == "../lan-v1/contract.json");
     CHECK(json["lanExtension"]["nativeWireUnchanged"].AsBool());
+    CHECK(json["lanExtension"]["status"].AsString() == "admission-runtime-and-recovery-validated");
+    CHECK(json["lanExtension"]["execution"].AsString() == contract::kModLanExecution);
+    CHECK(!json["lanExtension"]["newIdMidJoin"].AsBool(true) && json["lanExtension"]["frozenSourcesAndLocalFaults"].AsBool());
 }

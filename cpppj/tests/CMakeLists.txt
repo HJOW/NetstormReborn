@@ -4106,3 +4106,9 @@ target_sources(netstorm_tests PRIVATE PacketExecutionLedgerTests.cpp PacketExecu
 add_executable(netstorm_packet_execution_tests FocusedTestMain.cpp PacketExecutionLedgerTests.cpp PacketExecutionIntegrationTests.cpp)
 target_link_libraries(netstorm_packet_execution_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_packet_execution_tests)
+
+# 실제 Session의 MP Players 조회와 원문 메뉴/막대 관측만 별도 창 없이 검사한다.
+add_executable(netstorm_campaign_game_menu_tests FocusedTestMain.cpp CampaignGameMenuTests.cpp GameMenusTests.cpp GameMenuBarTests.cpp)
+target_link_libraries(netstorm_campaign_game_menu_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_campaign_game_menu_tests)
+target_compile_definitions(netstorm_campaign_game_menu_tests PRIVATE ${_netstorm_menu_session_definitions})

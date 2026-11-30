@@ -2,7 +2,7 @@
 
 이 확장은 단일 플레이 공통 [API0.1.0](netstorm-common-mod-api-v0-20261128.md)의 이름·인자·조회 값·원래 입력 의미를 유지하면서 LAN 입장/실행/복구 규칙을 별도로 정의한다. guest의 새 파일·네트워크·OS 기능을 추가하지 않는다. WB와 DN이 이 확장을 구현했다는 뜻은 아니다.
 
-**1420 상태:** 실제 Client의 저장/reader/Session lease·복구 요청·삭제/Reset All을 결선했다. 집중83/83·최종 reader11/11 반복·독립4벡터, 서로 다른 로컬 포트의 MOD/off 기존 ID 새 프로세스 복구6개와 손상 기록/Native digest 부팅 거절2개가 종료0이다. 최초 seed/구성·새 VM1·공유 객체/SP·기록/Native digest 결합을 확인했다. 전체 TCP5b3/배포는 미완료다. [1420 결선/최초 실패](exe/cpp-lan-recovery-wiring-1420-20261130.md)·[1419 저장소/원본 권한](exe/cpp-lan-recovery-store-1419-20261130.md)·[1418 guard](exe/cpp-lan-recovery-guard-1418-20261130.md)·[1417 자료](exe/cpp-lan-recovery-capsule-1417-20261130.md). [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 구성 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
+**1428 상태:** CPP의 구성/입장/실행·기존 ID 복구와 실제 TCP5b 관문을 완료했다. 정상 입력/생산/건설/복구/인수1421~1423, 보존 계수/로비·게임 네 불일치1424~1426, 공통 적합성/관리 삭제·로컬 오류 복구1427~1428을 각 원시/검사 범위로 확인했다. 최신1428은 최초 원문/seed·다음 설정/로컬 오류를 분리한 최종6프로세스 종료0이다. 배포5c와 사용자 실물 LAN 확인은 남아 있다. [1428 근거/최초 실패](exe/cpp-mod-frozen-recovery-1428-20261130.md)·[1426 네 복구 불일치](exe/cpp-mod-mismatch-recovery-1426-20261130.md)·[1425 로비](exe/cpp-mod-mismatch-lobby-1425-20261130.md)·[1423 정상 TCP](exe/cpp-mod-tcp-proof-1423-20261130.md). 저장/reader/guard의 선행 근거는 [1420](exe/cpp-lan-recovery-wiring-1420-20261130.md)·[1419](exe/cpp-lan-recovery-store-1419-20261130.md)·[1418](exe/cpp-lan-recovery-guard-1418-20261130.md)·[1417](exe/cpp-lan-recovery-capsule-1417-20261130.md)이다. [기계 판독 형식](../shared/modding/lan-v1/contract.json)·[독립 구성 벡터](../shared/modding/lan-v1/conformance/config-vectors.json).
 
 ## 1. 구성 고정
 
@@ -102,4 +102,4 @@ Native 월드를 복원한 뒤 새 로컬 MOD scope를 시작한다. JS heap·�
 | 게임 표의 기존0x87 | `ClientCampaignTransport.cpp`; 원본0x87은274B, PATCH 마지막 타입0x89 |
 | type1 이전 송신 장벽 | `LocalTcpTransport::CompleteConnection`→`RawConnectionRegistry::SendConnectPacket` |
 
-남은 완료 기준은 목록/버전/내용/신뢰 자료 불일치의 시작·로그인 전 거부, 일치 구성의 실제 LAN MOD 입력/기존 객체·SP 일치, 원래 ID의 새 프로세스 복구, 고정 원문/다음 설정 분리·오류/손상/Reset All, 동일 정규화 입력의 결정론 대조다. [기존 상대 봇](testing/cpp-lan-opponent-guide.md)의 실제 TCP 경로를 확장해 확인한다. 사용자 실물 LAN 확인은 기존 보류 범위를 유지한다.
+위 시작/로그인 전 네 불일치·일치 구성 실제 입력/공유 객체/SP·기존 ID 새 프로세스 복구·고정 원문/다음 설정·오류/손상/Reset All·정규화 결정론을1428까지 검증했다. 결과의 단위/버전·실제 실행/창 없는 검사를 혼합하지 않는다. [기존 상대 봇](testing/cpp-lan-opponent-guide.md)과 [최종 고정 복구 도구](exe/cpp-mod-frozen-recovery-1428-20261130.md)의 실행 안내를 따른다. 새 ID 중도 참가와 사용자 실물 LAN 확인의 기존 제외는 유지하며 다음은 배포5c다.

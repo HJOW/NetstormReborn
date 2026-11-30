@@ -278,6 +278,8 @@
 #include "o/RawDaisRegular.h"
 #include "o/RawDaisProcessData.h" //6ah의 실제40BYTE 프로세스이며 Regular 사건과 구별한다.
 #include "o/RawPlayerNotification.h" //프레임말 대기 결과도 같은 실제 Player/기술/기록을 사용한다.
+#include "o/RawBattleOptionSlots.h" // Players 메뉴가 같은 현재 전투 옵션의 랭크를 읽는다.
+#include "o/RawChatManagerPrefix.h" // Players와 Chat이 같은 icon B/C 랭크 원문 서식을 사용한다.
 #include "o/RawDaisDraw.h"
 #include "o/RawPriestSacrificeRequest.h"
 #include "o/RawPriestTakenNotice.h"
@@ -4789,6 +4791,29 @@ GameMenusHooks RawCampaignSession::BindGameMenus(GameMenusHooks hooks) {
         if (type>=current->core.types.size()) throw std::out_of_range("게임메뉴현재신전TYPE범위");return current->core.types[type].cost;
     };
     hooks.refreshPriest=[current](std::uint32_t owner) { current->priestParticipation->Refresh(owner); };
+    // 비미션 Players 하위도 매 조회에서 같은 전투 옵션/Player Core/현재 TYPE를 읽는다.
+    hooks.rank=[current](std::uint32_t slot) { return o::BattleSlotRank(current->battleOptions,std::bit_cast<std::int32_t>(slot)); };
+    hooks.level=[current](std::uint32_t owner)->std::int32_t {
+        if (owner>=9) throw std::out_of_range("게임 메뉴 레벨의 현재 Player0..8 범위");
+        o::CoreTechnologyWeightHooks weight;weight.count=[current] { return static_cast<std::int32_t>(current->core.types.size()); };
+        weight.type=[current](std::int32_t index) { if (index<0 || static_cast<std::size_t>(index)>=current->core.types.size()) throw std::out_of_range("게임 메뉴 기술 합계의 현재 TYPE 범위");const auto& type=current->core.types[static_cast<std::size_t>(index)];return o::CoreTechnologyWeightType{type.techBitIndex,type.level}; };
+        return o::CoreTechnologyWeight(std::span<const std::uint8_t>(current->players).subspan(owner*180U+0x6cU,10),weight);
+    };
+    // 현재 icon TYPE의 B/C 개수와 기존42f480 본체로 소유 문자열을 만든다.
+    hooks.rankPicture=[current](std::int32_t rank) {
+        const auto count=[current](char letter) { const auto type=current->assets.game.Find("icon").block+o::kFirstAssetTypeNumber;if (type>=current->core.frames.size()) throw std::out_of_range("게임 메뉴 랭크 icon TYPE 범위");return current->core.frames[type].Run(letter).count; };
+        o::ChatManagerPrefixHooks prefix;prefix.minorCount=[count] { return count('B'); };
+        prefix.maximumRank=[count] { const auto minor=static_cast<std::uint32_t>(count('B')),major=static_cast<std::uint32_t>(count('C'));return std::bit_cast<std::int32_t>(minor*major-1U); };
+        prefix.assertion=[](auto line) { std::clog<<"게임 메뉴 랭크 원문 진단:"<<line<<'\n'; };
+        std::array<std::uint8_t,o::kChatRankOutputBytes> output{},temporary{}; // 원문의 두256BYTE 지역 버퍼이며 반환 문자열은 첫NUL까지만 사용한다.
+        const auto result=o::ChatPrefixIcons(output,temporary,rank,prefix);const auto end=std::find(result.begin(),result.end(),std::uint8_t{});
+        if (end==result.end()) throw std::length_error("게임 메뉴 랭크 서식의 실제 NUL 누락");return std::string(reinterpret_cast<const char*>(result.data()),static_cast<std::size_t>(end-result.begin()));
+    };
+    // 번역된 원본 바이트와 signed 숫자를 같은256BYTE CRT 경계에 공급한다.
+    hooks.format=[](std::string_view pattern,std::int32_t value) {
+        const std::string format(pattern);std::array<char,256> output{};const auto length=std::snprintf(output.data(),output.size(),format.c_str(),value);
+        if (length<0 || static_cast<std::size_t>(length)>=output.size()) throw std::length_error("게임 메뉴 숫자 서식의256BYTE 범위");return std::string(output.data(),static_cast<std::size_t>(length));
+    };
     return hooks;
 }
 // 원문 입력 부모의 Editor/missionPost 관문 뒤 같은 현재 월드의 전체 다리 품질을 바꾼다.

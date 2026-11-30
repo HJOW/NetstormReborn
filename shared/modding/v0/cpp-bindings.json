@@ -1,7 +1,7 @@
 {
   "apiVersion": "0.1.0",
   "profile": "cpp",
-  "status": "single-player-management-gui-passed-lan-pending",
+  "status": "single-player-and-local-lan-validated-distribution-pending",
   "decompilationHost": "HJOW-Athlon",
   "rootNames": [
     "apiVersion",
@@ -121,7 +121,7 @@
     "sessionEnd": "before-session-release"
   },
   "fixturePolicy": "force-disabled",
-  "lanPolicy": "disabled-until-admission-runtime-and-recovery-validated",
+  "lanPolicy": "lan-v1-peer-local-input-with-matching-frozen-config",
   "directory": "Saved Games/Netstorm/Mods/<id>",
   "clientAdapter": {
     "source": "cpppj/src/client/ClientMods.cpp",
@@ -131,8 +131,8 @@
       "ClientMods::AfterFrame",
       "ClientMods::End"
     ],
-    "seed": "FortCoreSeed value copy; no game RNG consumption",
-    "ready": "matching Guide token and weak World ownership; connection/SP initialized; not editor or LAN"
+    "seed": "single-player FortCoreSeed copy; LAN frozen initial post-density native seed copy; no extra native RNG consumption",
+    "ready": "single-player matching Guide token/current World; LAN admitted frozen config/seed plus native phase14/PlayerKnown; never editor"
   },
   "engine": {
     "source": "cpppj/src/platform/ScriptEngine.h",
@@ -157,12 +157,24 @@
   },
   "lanExtension": {
     "version": 1,
-    "status": "configuration-fixed-transport-validation-pending",
+    "status": "admission-runtime-and-recovery-validated",
     "contract": "../lan-v1/contract.json",
     "configImplementation": "platform/ModLanConfig",
     "unit": 1411,
     "focusedChecks": 11,
     "nativeWireUnchanged": true,
-    "recovery": "original 976-byte save retained; frozen sources/seed/local fault state in separate user data; new local mod scope after native world restore"
+    "recovery": "original 976-byte save retained; frozen sources/seed/local fault state in separate user data; new local mod scope after native world restore",
+    "validationUnit": 1428,
+    "validationUnits": [
+      1420,
+      1423,
+      1425,
+      1426,
+      1427,
+      1428
+    ],
+    "execution": "peer-local-input-v1",
+    "newIdMidJoin": false,
+    "frozenSourcesAndLocalFaults": true
   }
 }

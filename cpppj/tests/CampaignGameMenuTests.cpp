@@ -57,6 +57,20 @@ TEST_CASE(CampaignGameMenus_CurrentWorldReaders) {
     const auto logged=hooks.loggedIn();Put(records,8*180+0x2c,808);Put(records,8*180+0x50,3);CHECK(hooks.loggedIn()==logged+1);Put(records,8*180+0x2c,0);CHECK(hooks.loggedIn()==logged);
     hooks.refreshPriest(1);CHECK(session.Priests().Priests().OwnerState()[1]==0); // 같은원본사제목록의갱신결과를직접읽는다.
 }
+// MP Players가 요구하는 네 장치가 실제 현재 옵션/Core/TYPE와 원본 아이콘/CRT에 연결되어야 한다.
+TEST_CASE(CampaignGameMenus_LiveRankCoreWeightAndTextFormat) {
+    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);GameMenuSessionServices devices;
+    auto services=devices.Make();auto options=std::make_shared<std::array<std::uint8_t,87>>();services.missionOptions=options;
+    auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());RawCampaignSession session(assets.game,assets.files,std::move(fort),"thewarbegins",std::move(services));session.Load();
+    const auto hooks=session.BindGameMenus({});CHECK(hooks.rank&&hooks.level&&hooks.rankPicture&&hooks.format);
+    (*options)[0x4f]=23;CHECK(hooks.rank(0)==100);(*options)[0x4f]=11;CHECK(hooks.rank(0)==15);CHECK(hooks.rank(8)==0); // 같은 옵션의 변경과 원문 slot 관문이다.
+    auto core=session.PlayerRecords().subspan(2U*180U+0x6cU,10);std::array<std::uint8_t,10> original{};std::copy(core.begin(),core.end(),original.begin());
+    std::fill(core.begin(),core.end(),std::uint8_t{});core[5]=7;CHECK(hooks.level(2)==7);
+    const auto storage=session.World().Storage();const auto oldType=storage->types[0];storage->types[0].techBitIndex=0;storage->types[0].level=4;Put(core,6,1);CHECK(hooks.level(2)==12); // 현재 첫 기술의 level+1과 Core+5를 독립 명시값으로 대조한다.
+    storage->types[0].level=9;CHECK(hooks.level(2)==17);storage->types[0]=oldType;std::copy(original.begin(),original.end(),core.begin()); // 검사 사본의 물리만 복원해 같은 실제 정리 수명을 유지한다.
+    CHECK(!hooks.rankPicture(0).empty()&&hooks.rankPicture(-1).empty());CHECK(hooks.format(", Level %d",200)==", Level 200");
+    bool overflow=false;try { static_cast<void>(hooks.format(std::string(255,'x')+"%d",9)); }catch(const std::length_error&) { overflow=true; }CHECK(overflow);
+}
 // 실제 메뉴 소비자가 같은 보호 프레임/현재 모드/장기 난수에 연결되고 공간 등록을 재생성하지 않는지 확인한다.
 TEST_CASE(CampaignGameMenus_EditorBridgeQualityUsesLiveAssetsAndSharedRandom) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);GameMenuSessionServices devices;
