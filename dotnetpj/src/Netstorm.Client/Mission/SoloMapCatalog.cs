@@ -31,6 +31,9 @@ public sealed class SoloMapCatalogEffects
     /// <summary>각 PathSpec 직전의 현재 키다. 생략하면 이 목록 수명의 기본 키(<see cref="SoloMapCatalog.FileSpec"/>)를 쓴다.</summary>
     public Func<string>? FileSpecKey { get; init; }
 
+    /// <summary>목록 선택과 파일/이름 경계가 함께 바꾸는 실제 9BYTE 키 owner다. 독립 호출만 자체 키를 만든다.</summary>
+    public SoloMapFileSpec? FileSpec { get; init; }
+
     /// <summary>분류·메타 두 임시 저장소도 같은 Client의 005c89c0을 쓴다. 생략하면 목록 수명에 한 개를 만든다.</summary>
     public FortSerializationGlobals? SerializationGlobals { get; init; }
 
@@ -80,7 +83,7 @@ public sealed class SoloMapCatalog
     private MapProbe? _current;
 
     /// <summary>별도 Client 전역을 공급하지 않은 호출도 이 목록보다 짧지 않은 기본 키 버퍼를 빌린다.</summary>
-    public SoloMapFileSpec FileSpec { get; } = new();
+    public SoloMapFileSpec FileSpec { get; }
 
     /// <summary>같은 Client 수명의 50칸 캐시다. 실제 Client가 제공한 상태가 있으면 그것을 빌린다.</summary>
     public SoloMapListState State { get; }
@@ -103,6 +106,7 @@ public sealed class SoloMapCatalog
         ArgumentNullException.ThrowIfNull(effects);
         _config = config;
         _effects = effects;
+        FileSpec = effects.FileSpec ?? new SoloMapFileSpec();
         _enumerate = effects.EnumeratePaths ?? files.MatchDisk;
         _read = effects.ReadFile ?? files.TryReadAllBytes;
         _serializationGlobals = effects.SerializationGlobals ?? new FortSerializationGlobals();

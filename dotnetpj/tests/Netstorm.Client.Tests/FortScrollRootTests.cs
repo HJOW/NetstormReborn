@@ -11,6 +11,27 @@ namespace Netstorm.Client.Tests;
 /// <summary>스크롤 이동 행의 창 이동·캐시 유지·재표시를 대조한다.</summary>
 public sealed class FortScrollRootTests
 {
+    /// <summary>이름 owner에서 무효화한 캐시를 실제 목록이 다시 만들고 HTML의 키 선택도 같은 9BYTE에 전달한다.</summary>
+    [Fact]
+    public void EditorCatalogUsesNameOwnersDirtyCacheAndFileSpec()
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        using var temp = new EditorTempRoot(); var startup = new HostStartupScene(data); var names = new ClientFortGlobals();
+        startup.Configuration.Set("fortSpec", "missing-owner-test/{local.1}.fort");
+        using var selection = new HostEditorSelection(startup, new ScriptStringRing(), _ => { },
+            workspace: new EditorCatalogWorkspace(startup.Files, temp.Work), fortNames: names);
+        Assert.Same(names.Catalog, selection.Catalog.State); Assert.Same(names.FileSpec, selection.Catalog.FileSpec);
+        names.Catalog.Names[0] = "Cached"; names.Catalog.Count = 1; names.Catalog.Dirty = 0;
+        Assert.Equal(1, selection.Catalog.List.Refresh(2)); Assert.Equal("Cached", names.Catalog.Names[0]);
+        // 이름 변경과 같은 장기 dirty 쓰기가 다음 목록 조회에서 오래된 캐시를 제거해야 한다.
+        names.Catalog.Dirty++;
+        Assert.Equal(0, selection.Catalog.List.Refresh(2)); Assert.Equal(0, names.Catalog.Count); Assert.Equal(0u, names.Catalog.Dirty);
+        ReadOnlyMemory<byte> key = names.FileSpec.Buffer;
+        selection.Catalog.SelectFileSpec(true); Assert.Equal("SOLOSpec", names.SelectedFileSpec());
+        selection.Catalog.SelectFileSpec(false); Assert.Equal("fortSpec", names.SelectedFileSpec());
+        Assert.Equal(key, selection.Catalog.FileSpec.Buffer); Assert.Equal(int.MaxValue, names.Catalog.Limit);
+    }
+
     /// <summary>기존 Edit 문자열/Native Memory/이름 조회가 같은 장기 UTF-8 할당을 양방향으로 공유한다.</summary>
     [Fact]
     public void EditorNamesBorrowNativeMemoryAndPreserveTails()

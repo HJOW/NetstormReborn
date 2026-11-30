@@ -47,6 +47,10 @@ public sealed class HostEditorSelection : IDisposable
         {
             SerializationGlobals = sharedTemplates?.SerializationGlobals,
             SectionNames = sharedTemplates?.SectionNamesOwner,
+            // 이름 변경의 dirty와 HTML 목록의 키 선택을 같은 장기 Client 물리에 연결한다.
+            ListState = FortNames.Catalog,
+            FileSpec = FortNames.FileSpec,
+            FileSpecKey = FortNames.SelectedFileSpec,
             TypeCount = () => PatchTypeCount,
             AllocationBytes = ClientAllocationBytes.ReadCurrent,
             UserName = () => UserName,

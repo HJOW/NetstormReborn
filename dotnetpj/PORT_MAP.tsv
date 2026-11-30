@@ -2142,3 +2142,4 @@ cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.EditorP
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Client/Host/HostSession.PlayerWorld.cs	9e8ddc7aa402ef2299e94c19ec1c9d4891af3618	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.EditorSession.cs	7ba553f6b9ad48756446235f78c86eac95a504d1	session
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorFiles.cs	4bd0bd9c2147ce0160554dbfb037a46f00d4b7d0	session
+cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/HostEditorSelection.cs	6f20afd32fb38f1f2a06a63d632f69aaa730172a	session
