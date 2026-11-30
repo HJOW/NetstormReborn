@@ -2185,3 +2185,7 @@ cpppj/src/o/RawBombBlast.cpp	Netstorm.Core/Original/RawBombBlast.cs	79d57bf8ab79
 cpppj/src/o/RawBombBlast.h	Netstorm.Core/Original/RawBombBlast.cs	79d57bf8ab7978fc49356d514457d678ef7a6fb9	L1
 cpppj/src/o/RawBombStatus.cpp	Netstorm.Core/Original/RawBombStatus.cs	79d57bf8ab7978fc49356d514457d678ef7a6fb9	L1
 cpppj/src/o/RawBombStatus.h	Netstorm.Core/Original/RawBombStatus.cs	79d57bf8ab7978fc49356d514457d678ef7a6fb9	L1
+cpppj/src/o/RawBombHeal.cpp	Netstorm.Core/Original/RawBombHeal.cs	aac37660e583b8cc664b9ec96aa584e66e13a18a	L1
+cpppj/src/o/RawBombHeal.h	Netstorm.Core/Original/RawBombHeal.cs	aac37660e583b8cc664b9ec96aa584e66e13a18a	L1
+cpppj/src/o/RawBombHardener.cpp	Netstorm.Core/Original/RawBombHardener.cs	aac37660e583b8cc664b9ec96aa584e66e13a18a	L1
+cpppj/src/o/RawBombHardener.h	Netstorm.Core/Original/RawBombHardener.cs	aac37660e583b8cc664b9ec96aa584e66e13a18a	L1
