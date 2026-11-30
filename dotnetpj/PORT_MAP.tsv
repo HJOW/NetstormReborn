@@ -2168,3 +2168,5 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RegionLifec
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/ClientSurfaceGlobals.SurfaceLifetime.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
 cpppj/src/o/RawBridgeDraw.h	Netstorm.Core/Original/RawBridgeDraw.cs	2b77c726f7076227e66f461f9c9afdea502f9eb4	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorUi.cs	df15841f4fb751eb0d94b5e1c67998ac781b6b7b	session
+cpppj/src/o/RawBombRegular.cpp	Netstorm.Core/Original/RawBombRegular.cs	1f0bb67681a5082f8522d3bf4ffaad6911e1bf4d	L1
+cpppj/src/o/RawBombRegular.h	Netstorm.Core/Original/RawBombRegular.cs	1f0bb67681a5082f8522d3bf4ffaad6911e1bf4d	L1
