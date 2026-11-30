@@ -796,4 +796,11 @@
     <!-- buried 최초 후처리의 독립 원문580행을 사본 없이 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/buried-postpop-x86.tsv" Link="X86/buried-postpop-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 기본 방어48·불워크492·특수 피해432/공격자0의216 원문 입력을 사본 없이 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/squiddefense-x86.tsv" Link="X86/squiddefense-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/bulwark-hit-x86.tsv" Link="X86/bulwark-hit-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/special-damage-x86.tsv" Link="X86/special-damage-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/wind-tower-zero-x86.tsv" Link="X86/wind-tower-zero-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

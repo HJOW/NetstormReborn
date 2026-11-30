@@ -2212,3 +2212,9 @@ cpppj/src/o/RawBuriedPostPop.cpp	Netstorm.Core/Original/RawBuriedPostPop.cs	06b7
 cpppj/src/o/RawBuriedPostPop.h	Netstorm.Core/Original/RawBuriedPostPop.cs	06b7a6e2b358f7319b5aed74a4b118bce2964af5	L1
 cpppj/src/client/RawSurfaceBomb.cpp	Netstorm.Core/Original/RawSurfaceStorage.BombRegular.cs	0f4518732b49f4517ca3b510289b821fb2313d5a	session
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.BombRegular.cs	0f4518732b49f4517ca3b510289b821fb2313d5a	session
+cpppj/src/o/RawBulwarkHit.cpp	Netstorm.Core/Original/RawBulwarkHit.cs	fba45275a61298cd5e61d2404c0c9aa5f5b31c5d	L1
+cpppj/src/o/RawBulwarkHit.h	Netstorm.Core/Original/RawBulwarkHit.cs	fba45275a61298cd5e61d2404c0c9aa5f5b31c5d	L1
+cpppj/src/o/RawSpecialDamage.cpp	Netstorm.Core/Original/RawSpecialDamage.cs	fba45275a61298cd5e61d2404c0c9aa5f5b31c5d	L1
+cpppj/src/o/RawSpecialDamage.h	Netstorm.Core/Original/RawSpecialDamage.cs	fba45275a61298cd5e61d2404c0c9aa5f5b31c5d	L1
+cpppj/src/o/RawSquidDefense.cpp	Netstorm.Core/Original/RawSquidDefense.cs	fba45275a61298cd5e61d2404c0c9aa5f5b31c5d	L1
+cpppj/src/o/RawSquidDefense.h	Netstorm.Core/Original/RawSquidDefense.cs	fba45275a61298cd5e61d2404c0c9aa5f5b31c5d	L1
