@@ -780,4 +780,8 @@
     <!-- 트리즌 소유권/지지면 전파의 독립 원문157입력을 사본 없이 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/bomb-treason-x86.tsv" Link="X86/bomb-treason-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 세 Wind 주문의 독립 원문300입력/전체80BYTE를 사본 없이 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/wind-spell-x86.tsv" Link="X86/wind-spell-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

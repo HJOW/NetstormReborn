@@ -565,4 +565,5 @@ wind-aviary-frame-x86.tsv	5210995c295e336c4efc45eb9d4d40ec3be546f31ee55603fff807
 wind-aviary-state-x86.tsv	9de1895040c7b643dfbd30e48ec8ff0b4b8be174c43398f24d223fcb3c79a273	1895	cpppj	Core
 wind-circle-frame-x86.tsv	213cd92056e7700bb505a3a65bdcda1895f0742c70def5e5d80e8c1f2c9561f4	288	cpppj	Core
 wind-circle-point-x86.tsv	10148eb52d02372c31c404c811279d25c1bc08c3bd2b35f017c2ca9b2fbd119c	232	cpppj	Core
+wind-spell-x86.tsv	d76c1e931e38c3c880fdbeb5a8a4de3ba47dbbe0536d970a301032b7da9080c2	300	cpppj	Core
 window-title-x86.tsv	60bbb56a8094273045859212dc60ac06d4e00e320b12f0be0ebccfabb0b898ef	1152	cpppj	Client
