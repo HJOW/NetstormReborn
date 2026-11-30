@@ -34,6 +34,14 @@ public sealed class RawSurfacePopBindings
 /// <summary>같은 장기 물리/TYPE/공장·전송 상태를 한 writer에서 사용한다.</summary>
 public sealed partial class RawSurfaceStorage
 {
+    /// <summary>실제 자산 패킷 전체 배열을 복사 없이 Native mutable 방송에 전달한다.</summary>
+    public void BroadcastAssetPacket(Memory<byte> packet)
+    {
+        var send = _transmissionDevices.Broadcast ?? throw new InvalidOperationException("장기 자산의 실제 Native mutable 방송 미연결");
+        if (!System.Runtime.InteropServices.MemoryMarshal.TryGetArray((ReadOnlyMemory<byte>)packet, out ArraySegment<byte> segment) || segment.Array is null || segment.Offset != 0 || segment.Count != segment.Array.Length)
+            throw new ArgumentException("Native 자산 방송은 같은 전체 패킷 배열 필요", nameof(packet));
+        send(segment.Array);
+    }
     /// <summary>실제 Client가 첫 실행기 전에 설치하는 함수 값 사본이다.</summary>
     private RawSurfaceTransmissionDevices _transmissionDevices = new();
     /// <summary>현재 World의 실제 대여이며 World를 장기 소유하지 않는다.</summary>

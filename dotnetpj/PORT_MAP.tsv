@@ -2210,3 +2210,5 @@ cpppj/src/client/RawSurfaceFactoryRegular.cpp	Netstorm.Core/Original/RawSurfaceS
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.ResourcePostPop.cs	06b7a6e2b358f7319b5aed74a4b118bce2964af5	session
 cpppj/src/o/RawBuriedPostPop.cpp	Netstorm.Core/Original/RawBuriedPostPop.cs	06b7a6e2b358f7319b5aed74a4b118bce2964af5	L1
 cpppj/src/o/RawBuriedPostPop.h	Netstorm.Core/Original/RawBuriedPostPop.cs	06b7a6e2b358f7319b5aed74a4b118bce2964af5	L1
+cpppj/src/client/RawSurfaceBomb.cpp	Netstorm.Core/Original/RawSurfaceStorage.BombRegular.cs	0f4518732b49f4517ca3b510289b821fb2313d5a	session
+cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.BombRegular.cs	0f4518732b49f4517ca3b510289b821fb2313d5a	session
