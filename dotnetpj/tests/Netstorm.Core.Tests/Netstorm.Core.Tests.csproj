@@ -772,4 +772,8 @@
     <None Include="../../../cpppj/tests/fixtures/bomb-hardener-x86.tsv" Link="X86/bomb-hardener-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/bomb-gravity-regular-x86.tsv" Link="X86/bomb-gravity-regular-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 네 직접 피해 주문의 독립 원문1420입력을 사본 없이 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/bomb-strike-x86.tsv" Link="X86/bomb-strike-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
