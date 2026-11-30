@@ -2333,3 +2333,5 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.Gem.cs	5426
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.BuriedRegular.cs	5426b9f7bc14fa22801090c18469a1b930e7db9f	port
 cpppj/src/o/SquidPostPop.cpp	Netstorm.Core/Original/RawPostPop.Buried.cs	5426b9f7bc14fa22801090c18469a1b930e7db9f	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GemReward.cs	5426b9f7bc14fa22801090c18469a1b930e7db9f	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.KernelRegistration.cs	bc1a99656d222a33de468acd1ae162761ce796ca	session
+cpppj/src/client/ClientDiagnostics.cpp	Netstorm.Client/Host/HostSession.KernelRegistration.cs	bc1a99656d222a33de468acd1ae162761ce796ca	session
