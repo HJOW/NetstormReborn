@@ -2218,3 +2218,7 @@ cpppj/src/o/RawSpecialDamage.cpp	Netstorm.Core/Original/RawSpecialDamage.cs	fba4
 cpppj/src/o/RawSpecialDamage.h	Netstorm.Core/Original/RawSpecialDamage.cs	fba45275a61298cd5e61d2404c0c9aa5f5b31c5d	L1
 cpppj/src/o/RawSquidDefense.cpp	Netstorm.Core/Original/RawSquidDefense.cs	fba45275a61298cd5e61d2404c0c9aa5f5b31c5d	L1
 cpppj/src/o/RawSquidDefense.h	Netstorm.Core/Original/RawSquidDefense.cs	fba45275a61298cd5e61d2404c0c9aa5f5b31c5d	L1
+cpppj/src/client/RawCampaignHitBindings.cpp	Netstorm.Client/Mission/RawCampaignHitBindings.Damage.cs	576422e5b5308972064dd3935f348dbcf4ff3375	port
+cpppj/src/client/RawCampaignHitBindings.h	Netstorm.Client/Mission/RawCampaignHitBindings.Damage.cs	576422e5b5308972064dd3935f348dbcf4ff3375	port
+cpppj/src/o/CampaignDamageVtables.inc	Netstorm.Client/Mission/CampaignDamageVtables.cs	576422e5b5308972064dd3935f348dbcf4ff3375	L1
+cpppj/src/o/RawPriestDamage.cpp	Netstorm.Client/Mission/RawCampaignHitBindings.Damage.cs	576422e5b5308972064dd3935f348dbcf4ff3375	port
