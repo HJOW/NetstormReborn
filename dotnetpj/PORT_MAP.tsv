@@ -2371,3 +2371,5 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/HostMissionAudio.CarrierCo
 cpppj/src/client/RawCampaignCarrierDrop.inc	Netstorm.Client/Host/HostSession.CarrierDropPoint.cs	a35178828b96e15f88427deb8f2f935d5402fef8	session
 cpppj/src/o/RawConstructionClear.cpp	Netstorm.Core/Original/RawConstructionClear.cs	5191048a11b8f4f2f3d9faf14df7d8cdc8d008ad	L1
 cpppj/src/o/RawConstructionClear.h	Netstorm.Core/Original/RawConstructionClear.cs	5191048a11b8f4f2f3d9faf14df7d8cdc8d008ad	L1
+cpppj/src/o/RawConstructionPacket.cpp	Netstorm.Core/Original/RawConstructionPacket.cs	8288e0354dfb7c8d1c2ac15f7c38d83f064bf616	L1
+cpppj/src/o/RawConstructionPacket.h	Netstorm.Core/Original/RawConstructionPacket.cs	8288e0354dfb7c8d1c2ac15f7c38d83f064bf616	L1
