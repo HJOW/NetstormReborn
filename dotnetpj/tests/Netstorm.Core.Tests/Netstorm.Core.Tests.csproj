@@ -825,5 +825,6 @@
     <None Include="../../../cpppj/tests/fixtures/wind-flyer-x86.tsv" Link="X86/wind-flyer-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/sun-flyer-clear-x86.tsv" Link="X86/sun-flyer-clear-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/sun-flyer-frame-x86.tsv" Link="X86/sun-flyer-frame-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/carrier-drop-x86.tsv" Link="X86/carrier-drop-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

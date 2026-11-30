@@ -2335,3 +2335,5 @@ cpppj/src/o/SquidPostPop.cpp	Netstorm.Core/Original/RawPostPop.Buried.cs	5426b9f
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GemReward.cs	5426b9f7bc14fa22801090c18469a1b930e7db9f	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.KernelRegistration.cs	bc1a99656d222a33de468acd1ae162761ce796ca	session
 cpppj/src/client/ClientDiagnostics.cpp	Netstorm.Client/Host/HostSession.KernelRegistration.cs	bc1a99656d222a33de468acd1ae162761ce796ca	session
+cpppj/src/o/RawCarrierDrop.cpp	Netstorm.Core/Original/RawCarrierDrop.cs	8b23dfc669505111ce05d7dc8fc9792f0685407d	L1
+cpppj/src/o/RawCarrierDrop.h	Netstorm.Core/Original/RawCarrierDrop.cs	8b23dfc669505111ce05d7dc8fc9792f0685407d	L1
