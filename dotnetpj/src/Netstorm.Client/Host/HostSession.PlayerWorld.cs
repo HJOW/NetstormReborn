@@ -237,6 +237,7 @@ public sealed partial class HostSession
         }
         ReleaseObjectCommandWorld();
         ReleaseCarrierPickupWorld();
+        ReleaseCarrierDropPointWorld();
         ReleaseCarrierContentEffectsWorld();
         ReleaseKernelWorld();
         ReleaseGemRewardWorld();

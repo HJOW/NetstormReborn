@@ -453,7 +453,7 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GunPack
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Load.cs	c26dc5f3d4c3c6d02a5c25ed26271c30edd5da09	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PathCleanup.cs	baf141ebe8d2893459a1b18ea74a6caa88504468	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PlayerRecords.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	port
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PlayerWorld.cs	5176b28b6610247e144f7a35a3a42ddf2c63773e	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PlayerWorld.cs	a35178828b96e15f88427deb8f2f935d5402fef8	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PriestWorld.cs	aba670c66e0475f43bb845cf029b23a93c863685	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Production.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.ProductionSync.cs	baf141ebe8d2893459a1b18ea74a6caa88504468	port
@@ -2140,7 +2140,7 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorP
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorPlayers.cs	6880459eb0a33e1930cf7b3d8e5bfa379ce25613	session
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.EditorPlayers.cs	6880459eb0a33e1930cf7b3d8e5bfa379ce25613	session
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Client/Host/HostSession.PlayerWorld.cs	9e8ddc7aa402ef2299e94c19ec1c9d4891af3618	session
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.EditorSession.cs	5176b28b6610247e144f7a35a3a42ddf2c63773e	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.EditorSession.cs	a35178828b96e15f88427deb8f2f935d5402fef8	session
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorFiles.cs	4bd0bd9c2147ce0160554dbfb037a46f00d4b7d0	session
 cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/HostEditorSelection.cs	6f20afd32fb38f1f2a06a63d632f69aaa730172a	session
 cpppj/src/o/RawDudeSpawn.cpp	Netstorm.Core/Original/RawDudeSpawn.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	port
@@ -2368,3 +2368,4 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Carrier
 cpppj/src/client/NativeCarrierPacketReceivers.cpp	Netstorm.Client/Host/HostSession.CarrierConstructionPackets.cs	f62cfe81474a61a2c9aca28da961adf8af385132	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierContentEffects.cs	5176b28b6610247e144f7a35a3a42ddf2c63773e	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/HostMissionAudio.CarrierContent.cs	5176b28b6610247e144f7a35a3a42ddf2c63773e	session
+cpppj/src/client/RawCampaignCarrierDrop.inc	Netstorm.Client/Host/HostSession.CarrierDropPoint.cs	a35178828b96e15f88427deb8f2f935d5402fef8	session
