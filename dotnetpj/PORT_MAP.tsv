@@ -2170,3 +2170,5 @@ cpppj/src/o/RawBridgeDraw.h	Netstorm.Core/Original/RawBridgeDraw.cs	2b77c726f707
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorUi.cs	df15841f4fb751eb0d94b5e1c67998ac781b6b7b	session
 cpppj/src/o/RawBombRegular.cpp	Netstorm.Core/Original/RawBombRegular.cs	1f0bb67681a5082f8522d3bf4ffaad6911e1bf4d	L1
 cpppj/src/o/RawBombRegular.h	Netstorm.Core/Original/RawBombRegular.cs	1f0bb67681a5082f8522d3bf4ffaad6911e1bf4d	L1
+cpppj/src/o/RawBombActivation.cpp	Netstorm.Core/Original/RawBombActivation.cs	00c2c118bc8b415113a172b8b5c8fb4a608e2d95	L1
+cpppj/src/o/RawBombActivation.h	Netstorm.Core/Original/RawBombActivation.cs	00c2c118bc8b415113a172b8b5c8fb4a608e2d95	L1

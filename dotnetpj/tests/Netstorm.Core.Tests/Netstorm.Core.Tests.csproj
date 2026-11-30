@@ -743,4 +743,8 @@
     <!-- 원문 두 x87 정밀도의 주문 Regular741입력을 사본 없이 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/bomb-regular-x86.tsv" Link="X86/bomb-regular-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 원문 두 x87 정밀도의 주문 활성화434입력을 사본 없이 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/bomb-activation-x86.tsv" Link="X86/bomb-activation-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
