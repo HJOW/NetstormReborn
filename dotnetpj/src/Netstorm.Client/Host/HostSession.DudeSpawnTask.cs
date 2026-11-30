@@ -12,6 +12,8 @@ public sealed partial class HostSession
     private RawDudeSpawn? _worldDudeSpawn;
     /// <summary>같은 Host의 현재 Regular를 조회/예약하는 작업 설정기다.</summary>
     private RawDudeTask? _worldDudeTask;
+    /// <summary>같은 현재 난수·생성·작업·출입구를 사용하는 두 배출 부모다.</summary>
+    private RawDudeDrop? _worldDudeDrop;
 
     /// <summary>실제 프로세스/고정 Player 대여가 반납된 뒤 이전 Dude 장치의 재사용을 거부한다.</summary>
     private void RequireDudeSpawnTaskLifetime()
@@ -34,15 +36,23 @@ public sealed partial class HostSession
         get { RequireDudeSpawnTaskLifetime(); return _worldDudeTask ?? throw new InvalidOperationException("Dude 작업 설정기 미설치"); }
     }
 
+    /// <summary>현재 Session의 두 실제 배출 부모를 호출한다. 반납 뒤 이전 저장소를 변경하지 않는다.</summary>
+    public void DropWorldDude(int source, int index, bool random)
+    {
+        RequireDudeSpawnTaskLifetime();
+        (_worldDudeDrop ?? throw new InvalidOperationException("Dude 배출 부모 미설치")).Drop(source, index, random);
+    }
+
     /// <summary>같은 실제 장치만 설치하며 생성·난수·시계·목록을 초기화하거나 진행하지 않는다.</summary>
     public void BuildDudeSpawnTaskDevices()
     {
         RequireDudeSpawnTaskLifetime();
-        if (_worldDudeSpawn is not null || _worldDudeTask is not null) throw new InvalidOperationException("Dude 생성/task 중복 설치");
+        if (_worldDudeSpawn is not null || _worldDudeTask is not null || _worldDudeDrop is not null) throw new InvalidOperationException("Dude 생성/task 중복 설치");
         var factory = _fortFactory ?? throw new InvalidOperationException("Dude 생성 실제 공장 미연결");
         var owner = _playerOwner ?? throw new InvalidOperationException("Dude 생성 실제 소유자 미연결");
         var building = _fortBuilding ?? throw new InvalidOperationException("Dude task 실제 표면 통지 미연결");
-        if (_dudePostPop is null) BuildDudePostPopDevices(_terrainPopTypes ?? throw new InvalidOperationException("Dude 생성 실제 TYPE 미연결"));
+        var types = _terrainPopTypes ?? throw new InvalidOperationException("Dude 생성 실제 TYPE 미연결");
+        if (_dudePostPop is null) BuildDudePostPopDevices(types);
         var state = new DudeSpawnState { Population = SidLists.Dudes };
         var spawn = new RawDudeSpawn(Pool, factory, owner, state, (sid, x, y, flags) =>
         { RequireDudeSpawnTaskLifetime(); PopWorldObject(sid, x, y, flags); });
@@ -55,6 +65,8 @@ public sealed partial class HostSession
                     .AssertDisplay("task == taskFALL", @".\Dude.cpp", 156),
                 SetWord = (sid, word) => { RequireDudeSpawnTaskLifetime(); RawSquidWord.Set(Pool, sid, unchecked((ushort)word), () => BridgeState.BridgeType, building.NotifySurface); },
             }));
-        _worldDudeSpawnState = state; _worldDudeSpawn = spawn; _worldDudeTask = task;
+        var drop = new RawDudeDrop(Pool, types, spawn, task, Game, sid =>
+        { RequireDudeSpawnTaskLifetime(); return RawDudeNotice.ResidencePointCurrent(Pool, types, sid); });
+        _worldDudeSpawnState = state; _worldDudeSpawn = spawn; _worldDudeTask = task; _worldDudeDrop = drop;
     }
 }

@@ -1,5 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- Dude 원문 독립 관측을 사본 없이 현재 재생 소비자에 공유한다. -->
+    <None Include="../../../cpppj/tests/fixtures/dudenotice-x86.tsv" Link="X86/dudenotice-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- 일반 Dude 작업 setter의 두 보호 PE 관측을 사본 없이 공유한다. -->
     <None Include="../../../cpppj/tests/fixtures/dudetask-x86.tsv" Link="X86/dudetask-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

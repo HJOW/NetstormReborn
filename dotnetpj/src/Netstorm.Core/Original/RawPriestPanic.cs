@@ -1,17 +1,6 @@
 namespace Netstorm.Core.Original;
 
 /// <summary>
-/// TYPE+e0의 현재 속도. 경로 요청 동안 2배가 되고 이후 원래 값의 정수 절삭으로 복원한다.
-/// 원본 <c>o/RawDudeNotice.h</c>의 <c>DudeNoticeTypeData</c>이며, Dude 통지 본체를 옮길 때 그 파일로 옮긴다.
-/// 근거: cpppj/src/o/RawDudeNotice.h (R0-4 신규 이식, 2026-10-28).
-/// </summary>
-public sealed class DudeNoticeTypeData
-{
-    /// <summary>현재 월드의 mutable 이동 속도. 읽기용 타입 표와 별도 공유한다.</summary>
-    public float Speed { get; set; }
-}
-
-/// <summary>
 /// 사제 panic 이동의 외부 동작 연결(원본 <c>PriestPanicHooks</c>).
 /// 현재 신전·HP·지면·영역·난수와 경로 시작만 큰 하위로 연결한다.
 /// 도달한 실제 하위가 없으면 명시 오류로 멈춘다.

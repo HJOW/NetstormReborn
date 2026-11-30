@@ -2148,4 +2148,8 @@ cpppj/src/o/RawDudeSpawn.h	Netstorm.Core/Original/RawDudeSpawn.cs	f3ff9a49f1409b
 cpppj/src/o/RawDudeSpawn.cpp	Netstorm.Core/Original/RawDudePostPop.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	port
 cpppj/src/o/RawDudeTask.cpp	Netstorm.Core/Original/RawDudeTask.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	port
 cpppj/src/o/RawDudeTask.h	Netstorm.Core/Original/RawDudeTask.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	port
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.DudeSpawnTask.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.DudeSpawnTask.cs	55d486ac9c30a185fdaa7a63a945fd3482d37214	session
+cpppj/src/o/RawDudeNotice.cpp	Netstorm.Core/Original/RawDudeNotice.cs	55d486ac9c30a185fdaa7a63a945fd3482d37214	port
+cpppj/src/o/RawDudeNotice.h	Netstorm.Core/Original/RawDudeNotice.cs	55d486ac9c30a185fdaa7a63a945fd3482d37214	port
+cpppj/src/o/RawDudeDrop.cpp	Netstorm.Core/Original/RawDudeDrop.cs	55d486ac9c30a185fdaa7a63a945fd3482d37214	port
+cpppj/src/o/RawDudeDrop.h	Netstorm.Core/Original/RawDudeDrop.cs	55d486ac9c30a185fdaa7a63a945fd3482d37214	port
