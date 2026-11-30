@@ -2195,3 +2195,5 @@ cpppj/src/o/RawBombTreason.cpp	Netstorm.Core/Original/RawBombTreason.cs	fcb47456
 cpppj/src/o/RawBombTreason.h	Netstorm.Core/Original/RawBombTreason.cs	fcb474560e33aa045f9f6fdde97c265d0c9b2f3a	L1
 cpppj/src/o/RawWindSpell.cpp	Netstorm.Core/Original/RawWindSpell.cs	603f00a502eeceb807eb8b06fe5573be8615cb71	L1
 cpppj/src/o/RawWindSpell.h	Netstorm.Core/Original/RawWindSpell.cs	603f00a502eeceb807eb8b06fe5573be8615cb71	L1
+cpppj/src/o/RawManoSpell.cpp	Netstorm.Core/Original/RawManoSpell.cs	5e03a01e5ff963db552eddba907c6dfbe1280766	port
+cpppj/src/o/RawManoSpell.h	Netstorm.Core/Original/RawManoSpell.cs	5e03a01e5ff963db552eddba907c6dfbe1280766	port
