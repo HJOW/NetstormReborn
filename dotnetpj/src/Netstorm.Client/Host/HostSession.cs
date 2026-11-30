@@ -2319,6 +2319,9 @@ public sealed partial class HostSession
             // 썬 바리케이드 전용 후처리는 같은 세션의 펜스 본체로 위임한다. 근거: cpppj o/RawAssetPostPop.cpp의 SunFenceKind 분기와 client/RawSurfaceFence.cpp의 FencePostPop 조립이다.
             // 2026-11-19 0.636에서 R4-4 펜스 Pop용으로 추가했다. 펜스 본체는 뒤에 연결되므로 호출 시점에 조회한다.
             SunFencePostPop = (sid, flags) => (_fencePostPop ?? throw new InvalidOperationException("펜스 후처리 미연결(R6)")).PostPop(sid, flags),
+            // Native 세션의 전용 자산 분배도 같은 장기 너겟/Host·난수·Damageable 부모를 호출한다.
+            NuggetPostPop = _surfaceStorage is { } nativeNuggetStorage && nativeNuggetStorage.UsesNativeTransmissionDevices()
+                ? (sid, flags) => nativeNuggetStorage.ResourceNuggetPostPop().PostPop(sid, flags) : null,
             // cpppj PostHooks의 setOwner는 같은 소유자 지정 분배다. 도장 갈고리와 달리 가상 Owner를 거친다.
             SetOwner = SetFortObjectOwner,
         };
