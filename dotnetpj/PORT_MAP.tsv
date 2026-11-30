@@ -2322,3 +2322,6 @@ cpppj/src/client/RawCampaignDevastation.inc	Netstorm.Client/Host/HostSession.Bom
 cpppj/src/o/RawBombActivation.cpp	Netstorm.Client/Host/HostSession.BombActivation.cs	ce4ddb065e52924115e4cbf0074cf2c002cd8d8c	session
 cpppj/src/client/RawCampaignDevastation.inc	Netstorm.Client/Host/HostSession.BombEffect.cs	732452b0554f70b15660957deaf6a5d81020a2ce	session
 cpppj/src/o/RawBombEffect.cpp	Netstorm.Client/Host/HostSession.BombEffect.cs	732452b0554f70b15660957deaf6a5d81020a2ce	session
+cpppj/src/client/RawSurfaceBomb.cpp	Netstorm.Client/ClientSurfaceGlobals.Bomb.cs	8257bf3e1b4ffdafa4834129a7d7e81d5e5df0cb	port
+cpppj/src/client/RawCampaignDevastation.inc	Netstorm.Client/Host/HostSession.BombRegular.cs	8257bf3e1b4ffdafa4834129a7d7e81d5e5df0cb	session
+cpppj/src/client/RawSurfaceBomb.cpp	Netstorm.Client/Host/HostSession.BombRegular.cs	8257bf3e1b4ffdafa4834129a7d7e81d5e5df0cb	session

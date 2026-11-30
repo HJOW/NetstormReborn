@@ -69,10 +69,10 @@ public sealed class RawSurfaceBombRegularTests
         int sid = Parent(storage); var runtime = new RawSurfaceBombBindings
         {
             Pin = () => new Lease(() => released++),
-            Targets = (_, targets) => { Assert.Equal(100, targets.Length); Assert.Equal(1, storage.BombSearchReservations()); targets[0] = 0x1ffff; targets[1] = 3; return 2; },
+            Targets = (_, targets) => { Assert.Equal(100, targets.Length); Assert.Equal(1, storage.BombSearchReservations()); Memory<uint> memory = storage.BombSearchBuffer(); Assert.True(memory.Span.Overlaps(targets, out int offset)); Assert.Equal(0, offset); memory.Span[0] = 0x1ffff; Assert.Equal(0x1ffffu, targets[0]); targets[1] = 3; Assert.Equal(3u, memory.Span[1]); return 2; },
             Receive = (player, connection, packet) => { received++; Assert.Equal(owner, player); Assert.Equal(0u, connection); Assert.True(MemoryMarshal.TryGetArray(packet, out ArraySegment<byte> segment)); Assert.Same(sent, segment.Array); Assert.Equal(14, BinaryPrimitives.ReadUInt16LittleEndian(packet.Span[2..])); Assert.Equal(7, packet.Span[209]); storage.Pool.RawSlot(sid)[11] |= 1; },
         };
-        storage.BindBombRuntime(runtime); Assert.Equal(-1f, storage.HandleDefaultRegular(sid, 255, 1, 0.25f)); Assert.Equal(1, received); Assert.Equal(2, released); Assert.Equal(0, storage.BombSearchReservations()); GC.KeepAlive(runtime);
+        storage.BindBombRuntime(runtime); Assert.Equal(-1f, storage.HandleDefaultRegular(sid, 255, 1, 0.25f)); Assert.Equal(1, received); Assert.Equal(2, released); Assert.Equal(0, storage.BombSearchReservations()); Assert.Throws<InvalidOperationException>(() => storage.BombSearchBuffer()); GC.KeepAlive(runtime);
     }
     /// <summary>권한이 꺼진 미선택 후단은 불필요하며 선택된 누락/예외는 확보한 실제 배열을 반납한다.</summary>
     [Fact]

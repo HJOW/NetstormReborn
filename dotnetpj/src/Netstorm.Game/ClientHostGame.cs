@@ -245,6 +245,8 @@ public sealed partial class ClientHostGame : Game
                 (_missionAudio ?? throw new InvalidOperationException("피해 삭제 소리의 실제 장기 음향 장치 미연결")).PlayDamageableSound(sound));
             // 순수 Dude 본문은 장기에 두고 큰 이동만 현재 Session/Runtime을 대여한다.
             owner.BindNativeDudeDevices();
+            // 장기 주문도 현재 실제 Session/전체 Runtime의 플레어·대상/효과 수신만 빌린다.
+            owner.BindNativeBombDevices();
             // 같은 장기 목록/Player를 쓰는 신전 삭제도 첫 Session 대여 전에 준비한다.
             owner.BindNativeRegionLifecycle(RefreshNativeProduction);
             owner.BindNativeSurfaceLifetime((x, y, name, flags) =>

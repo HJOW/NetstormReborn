@@ -3,7 +3,7 @@ using System.Buffers.Binary;
 // RawSurfaceBomb.cpp의 현재 권한·실제 검색 메모리·약한 Runtime과 장기 정기를 연결한다.
 namespace Netstorm.Core.Original;
 
-/// <summary>현재 World가 소유하는 실제 플레어/대상 검색/수신과 전체 Runtime 보유 경계다.</summary>
+/// <summary>실제 플레어/대상 검색/수신과 전체 Runtime 보유 경계다. Native Client는 장기 소유하며 현재 Session을 조회한다.</summary>
 public sealed class RawSurfaceBombBindings
 {
     /// <summary>현재 사제의 실제 시전 플레어 본체다.</summary>
@@ -61,6 +61,8 @@ public sealed partial class RawSurfaceStorage
     public bool HasBombRegular(int sid) => Pool.Edition == OriginalEdition.Patch1078 && Array.IndexOf(ConnectedBombTables, BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid))) >= 0;
     /// <summary>누락/예외 후 실제 미반납 검색 배열의 개수다.</summary>
     public int BombSearchReservations() => _bombSearchMemory.Count;
+    /// <summary>방금 실제 확보한 같은100DWORD를 빌린다. 호출자 Span과의 별칭을 유지하며 복사하지 않는다.</summary>
+    public Memory<uint> BombSearchBuffer() => _bombSearchMemory.Count > 0 ? _bombSearchMemory[^1] : throw new InvalidOperationException("장기 Bomb의 실제 확보 검색 배열 미연결");
     /// <summary>선택한 실제 시전 플레어와 전체 owner를 복귀까지 보유한다.</summary>
     private void BombNotice(int sid, uint count, uint ev)
     {
@@ -101,7 +103,7 @@ public sealed partial class RawSurfaceStorage
                     if (bytes != 400) throw new InvalidOperationException("장기 Bomb의 원문 검색 할당 크기 불일치");
                     try { _bombSearchMemory.Add(new uint[100]); return true; } catch (OutOfMemoryException) { return false; }
                 },
-                TargetBuffer = () => _bombSearchMemory.Count > 0 ? _bombSearchMemory[^1] : throw new InvalidOperationException("장기 Bomb의 실제 확보 검색 배열 미연결"),
+                TargetBuffer = BombSearchBuffer,
                 Targets = BombTargets, Broadcast = BroadcastAssetPacket, Receive = BombReceive,
                 Release = bytes =>
                 {
