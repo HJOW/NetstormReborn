@@ -2311,3 +2311,5 @@ cpppj/src/client/RawSurfaceDudeRegular.cpp	Netstorm.Client/ClientSurfaceGlobals.
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.DudeNotice.cs	28135afb1277a4ca660e2ef909d4da67bf467484	session
 cpppj/src/client/RawCampaignHitBindings.cpp	Netstorm.Client/Host/HostSession.DudeNotice.cs	28135afb1277a4ca660e2ef909d4da67bf467484	port
 cpppj/src/o/RawDudeNotice.cpp	Netstorm.Client/Host/HostSession.DudeNotice.cs	28135afb1277a4ca660e2ef909d4da67bf467484	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/HostMissionAudio.DudeMotion.cs	d4df7372a9dccf7359a03819bb23a7bf8881fbbd	port
+cpppj/src/client/RawCampaignMotionBindings.cpp	Netstorm.Game/HostMissionAudio.DudeMotion.cs	d4df7372a9dccf7359a03819bb23a7bf8881fbbd	session

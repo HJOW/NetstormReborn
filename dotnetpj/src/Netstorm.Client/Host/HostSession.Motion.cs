@@ -53,7 +53,7 @@ public sealed partial class HostSession
         if (_pathStart is not null || _pathPriestHalt is not null || _pathCarrierArrival is not null || _pathPriestArrival is not null || _motionTerrain is not null) throw new InvalidOperationException("Motion 실제 부모 중복 설치");
         if (!ReferenceEquals(islands.Pool(), Pool) || !ReferenceEquals(anchor.Pool, Pool) || frames.Count != WorldFrames.Length || effects.VirtualDestroy is null) throw new ArgumentException("Motion 같은 실제 풀/프레임/전체 가상 삭제 연결 누락");
         _ = PathSearch; _ = PriestWorld; _ = ConstructionRefund;
-        _ = FixedPacketNeed(_squidPacketStorage);
+        _ = PathStorage();
         var terrain = new RawCanonPlacementTerrain(Pool, FixedPacketNeed(_terrainPopTypes), frames, FixedPacketNeed(_terrainHash).BorrowEntries(0), state.Terrain, new()
         {
             CandidatePermission = (_, _) => throw new InvalidOperationException("도착 getter의 배치 권한 미연결"),
@@ -130,7 +130,9 @@ public sealed partial class HostSession
                 {
                     uint type = Pool.Slot(sid)[RawSidPool.TypeOffset];
                     RiftTypeDefinition definition = definitions[(int)type - 70];
-                    return new RawPathStartType((float)definition.Number("speed")!.Value, (float)definition.Number("turningSpeed")!.Value, definition.SpecialFrames.DefaultFrame);
+                    // 대피가 임시로 두 배로 바꾼 같은70/158 보충 속도를 원문처럼 읽는다.
+                    float speed = _worldDudeSpeeds is { } speeds && type is 70 or 158 ? speeds[type].Speed : (float)definition.Number("speed")!.Value;
+                    return new RawPathStartType(speed, (float)definition.Number("turningSpeed")!.Value, definition.SpecialFrames.DefaultFrame);
                 },
                 SoundId = _ => 0u,
                 StepSound = (_, _, _, _) => throw Missing("발소리 재생"),
@@ -159,16 +161,19 @@ public sealed partial class HostSession
         };
     }
 
-    /// <summary>제품 Root 미션 흐름에 실제 Motion 전체 부모를 한 번 설치한다. 입력·음향 갈고리는 명시 거부다.</summary>
+    /// <summary>제품 Root 미션 흐름에 실제 Motion 부모를 한 번 설치한다. 선택 효과는 호출자의 실제 장치를 사용한다.</summary>
     /// <param name="definitions">같은 순서의 실제 자산 정의다. 경로 Metadata와 프레임 표를 만든다.</param>
+    /// <param name="effects">실제 하위 장치 묶음이며 생략하면 기존 Root의 명시 미연결 경계를 유지한다.</param>
     /// <returns>같은 실제 Pool/시계/공간의 시작 본체다. 입력이 없으면 게임 효과를 내지 않는다.</returns>
     /// <remarks>2026-11-25 1.035에서 WP-2 제품 Root Path/Start/Motion 설치용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3806~3807행의 anchorState와 3929행의 motion 조립이다. 그래프 준비·펜스·바람 사냥꾼 TYPE은 원문 상수와 같고 추가 목록·내용물 조회는 세션 공유 상태를 쓴다.</remarks>
-    public RawPathStart BuildMotionRootDevices(IReadOnlyList<RiftTypeDefinition> definitions)
+    public RawPathStart BuildMotionRootDevices(IReadOnlyList<RiftTypeDefinition> definitions, HostMotionEffects? effects = null)
     {
         ArgumentNullException.ThrowIfNull(definitions);
+        // Native 준비 Session의 로컬 경로는 전체 패킷 수신 등록보다 먼저 같은 검색/환불을 구성한다.
+        if (_squidPacketStorage is null && _surfaceStorage is { } storage && storage.UsesNativeTransmissionDevices()) { BindPathSearchDevices(storage); BindConstructionRefundDevices(); }
         RawIslandRuntime islands = TerrainBinding?.Islands ?? throw new InvalidOperationException("Motion 설치 전 지형 바인딩 미연결");
         var anchor = new RawPlayerPlacementAnchor(Pool, FixedPacketNeed(_terrainPopTypes), FixedPacketNeed(_terrainHash).BorrowEntries(0), TerrainBookkeeping, SidLists.Outposts, ProductionFinder, new PlayerPlacementAnchorState { GraphReady = _worldGraph is not null ? 1u : 0u, FenceType = 90, WindArcherType = 140 });
         PriestPlainCanonType[] frames = WorldFrames.Select((frames, index) => new PriestPlainCanonType { Frames = frames, DefaultFrame = index < 70 || index - 70 >= definitions.Count ? 0 : definitions[index - 70].SpecialFrames.DefaultFrame }).ToArray();
-        return BuildMotionWorldDevices(islands, anchor, frames, new HostMotionState(), BuildMotionRootEffects(definitions));
+        return BuildMotionWorldDevices(islands, anchor, frames, new HostMotionState(), effects ?? BuildMotionRootEffects(definitions));
     }
 }

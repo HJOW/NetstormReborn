@@ -63,6 +63,8 @@ public sealed partial class HostSession
     public RawPathStartState PathStartState => FixedPacketNeed(_pathStartState);
     /// <summary>같은 실제 프레임/Prepare 전역을 빌린다.</summary>
     public RawPathProcessState PathProcessState => FixedPacketNeed(_pathProcessState);
+    /// <summary>수신기 설치 전 Native 로컬 경로도 같은 장기 물리를 빌리고 독립 경로는 기존 패킷 계약을 유지한다.</summary>
+    private RawSurfaceStorage PathStorage() => _squidPacketStorage ?? (_surfaceStorage is { } storage && storage.UsesNativeTransmissionDevices() ? storage : throw new InvalidOperationException("경로의 실제 물리 owner 미연결"));
     /// <summary>원문 필수 metadata/음향/겹침/재탐색을 효과 전에 확인한다.</summary>
     private static void ValidatePathEffects(HostPathEffects effects)
     {
@@ -74,10 +76,12 @@ public sealed partial class HostSession
         EnsureRuntimeCanRelease(); ValidatePathEffects(effects);
         if (_pathStart is not null) throw new InvalidOperationException("캠페인 경로 중복 설치");
         _ = PathSearch; _ = PathPriestHalt; _ = PathPriestArrival; _ = PathCarrierArrival;
-        RawSurfaceStorage storage = FixedPacketNeed(_squidPacketStorage);
+        RawSurfaceStorage storage = PathStorage();
         SquidProcessState clock = PlayerProcessClock;
         start ??= new(clock, priestType: GameAux.PriestTypeBox, geyserType: GameAux.GeyserTypeBox);
         process ??= new(clock);
+        // 같은 Native 배치/건설과 경로가 현재 충돌 genus DWORD를 공유한다.
+        if (storage.UsesNativeTransmissionDevices()) process.SharedBlockingGenus = GameAux.ConstructionDisplaceGenusBox;
         if (!ReferenceEquals(cleanup.Pool, Pool) || !ReferenceEquals(start.Clock, clock) || !ReferenceEquals(process.Clock, clock) || start.PriestType != 158 || process.PriestType != 158 || process.PriestProcess != 54) throw new ArgumentException("경로의 같은 실제 Pool/시계/54 역할 불일치");
         var copy = effects with { }; var lookup = new RawContainedLookup(Pool, (_, _) => throw new InvalidOperationException("현재 경로 조회의 삭제는 실제 가상 분배를 사용해야 합니다"));
         var starter = new RawPathStart(Pool, FixedPacketNeed(_terrainHash), FixedPacketNeed(_terrainPopTypes), PlayerProcesses, lookup, FixedPacketNeed(_liveFrame), start, new()
@@ -96,7 +100,7 @@ public sealed partial class HostSession
     /// <summary>현재 작성된 같은 공통 버퍼를 실제 Native 또는 명시 typed 전송 장치로 전달한다.</summary>
     private void BroadcastPathPacket(int length)
     {
-        RawSurfaceStorage storage = FixedPacketNeed(_squidPacketStorage);
+        RawSurfaceStorage storage = PathStorage();
         if (storage.UsesNativeTransmissionDevices()) { storage.BroadcastProcessForm(length); return; }
         byte[] buffer = GameAux.SquidTransmission.Buffer; if (length < 0 || length > buffer.Length) throw new ArgumentOutOfRangeException(nameof(length));
         FixedPacketNeed(_squidPacketEffects?.FormPacket)(buffer.AsMemory(0, length));
