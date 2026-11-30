@@ -2176,3 +2176,8 @@ cpppj/src/o/RawBombTargets.cpp	Netstorm.Core/Original/RawBombTargets.cs	9777f460
 cpppj/src/o/RawBombTargets.h	Netstorm.Core/Original/RawBombTargets.cs	9777f460deba4731d064e406d269ab63ded0663f	L1
 cpppj/src/o/RawBombEffect.cpp	Netstorm.Core/Original/RawBombEffect.cs	6645144c94f33e2b9b6894c7f7a386a615882b6b	L1
 cpppj/src/o/RawBombEffect.h	Netstorm.Core/Original/RawBombEffect.cs	6645144c94f33e2b9b6894c7f7a386a615882b6b	L1
+cpppj/src/o/RawBombEffectTimer.cpp	Netstorm.Core/Original/RawBombEffectTimer.cs	fe202986855a01ca0f12e64223299d561e83286b	L1
+cpppj/src/o/RawBombEffectTimer.h	Netstorm.Core/Original/RawBombEffectTimer.cs	fe202986855a01ca0f12e64223299d561e83286b	L1
+cpppj/src/o/RawBombTimerPacket.cpp	Netstorm.Core/Original/RawBombTimerPacket.cs	fe202986855a01ca0f12e64223299d561e83286b	L1
+cpppj/src/o/RawBombTimerPacket.h	Netstorm.Core/Original/RawBombTimerPacket.cs	fe202986855a01ca0f12e64223299d561e83286b	L1
+cpppj/src/client/RawCampaignFactoryDisplay.cpp	Netstorm.Client/Host/HostSession.SpriteRules.cs	fe202986855a01ca0f12e64223299d561e83286b	session

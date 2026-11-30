@@ -23,7 +23,7 @@ public sealed partial class HostSession
     /// <param name="hash">현재 월드의 실제 공간 해시다.</param>
     /// <param name="types">같은 공장에서 선택할 현재 TYPE 표다.</param>
     /// <returns>픽셀·가상 그림과 함께 조립할 실제 조회 장치다.</returns>
-    /// <remarks>cpppj RawCampaignFactoryDisplay::Draw의 현재 프로세스 조회와 누락된 상태 효과 오류를 따른다.</remarks>
+    /// <remarks>cpppj RawCampaignFactoryDisplay::Draw의 현재 프로세스/실제 상태 타이머 필드 조회를 따른다.</remarks>
     public SpriteDrawHooks BuildSpriteWorldRules(RawSquidHash hash, IReadOnlyList<OriginalTypeRecord> types)
     {
         ArgumentNullException.ThrowIfNull(hash);
@@ -66,13 +66,16 @@ public sealed partial class HostSession
             },
             StatusProcesses = () =>
             {
+                List<SpriteStatusProcess> slots = [new()];
                 // 원본은 예약 슬롯 0을 건너뛰고 현재 Kernel 순서의 상태 효과를 방문한다.
                 for (uint pid = 1; pid <= Kernel.Capacity(); pid++)
                 {
                     if (Kernel.Get(pid) is not SquidProcess process || Pool.Slot(process.Form())[10] != 57) continue;
-                    throw new InvalidOperationException("객체 표시 실제 상태 효과 타이머 미연결");
+                    if (process is not BombEffectTimerProcess timer) throw new InvalidOperationException("객체 표시 상태57의 실제 타이머 필드 미연결");
+                    BombEffectTimerFields fields = timer.Fields;
+                    slots.Add(new() { Type = 57, Flags = fields.Flags, Members = fields.Members, EndTime = fields.EndTime });
                 }
-                return [new SpriteStatusProcess()];
+                return slots;
             },
         };
     }
