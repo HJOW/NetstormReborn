@@ -19,11 +19,11 @@ public sealed partial class ClientConstructionGlobals
     /// <summary>다음 반복/공개 변환이 다시 읽는 현재 TYPE 개수와 buried 역할이다.</summary>
     public GemRewardState GemState { get; } = new();
     /// <summary>장기 owner 정체성만 결합하며 TYPE·난수·시각·World를 조회하지 않는다.</summary>
-    public ClientConstructionGlobals(RawSurfaceStorage storage, GameRandom random, Func<double> wallSeconds)
+    public ClientConstructionGlobals(RawSurfaceStorage storage, GameRandom random, Func<double> wallSeconds, FortFinishOwnerState? finishOwnerState = null)
     {
         ArgumentNullException.ThrowIfNull(storage); ArgumentNullException.ThrowIfNull(random); ArgumentNullException.ThrowIfNull(wallSeconds);
         if (!storage.UsesNativeTransmissionDevices()) throw new ArgumentException("보상 장기 소유자의 실제 Native 저장소 필요", nameof(storage));
-        _storage = storage; _random = random; _wallSeconds = wallSeconds;
+        _storage = storage; _random = random; _wallSeconds = wallSeconds; _finishOwnerState = finishOwnerState ?? new();
     }
     /// <summary>재결합 요청이 같은 첫 게임 난수인지 조회만 한다.</summary>
     public bool MatchesRandom(GameRandom random) => ReferenceEquals(_random, random);

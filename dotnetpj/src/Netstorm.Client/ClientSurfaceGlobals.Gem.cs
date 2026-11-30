@@ -19,7 +19,7 @@ public sealed partial class ClientSurfaceGlobals
             if (!_nativeConstruction.MatchesRandom(random)) throw new ArgumentException("보상의 다른 게임 난수 재결합 금지", nameof(random));
             return;
         }
-        var owner = new ClientConstructionGlobals(Storage, random, WallSeconds);
+        var owner = new ClientConstructionGlobals(Storage, random, WallSeconds, IslandModes);
         Storage.BindBuriedResource(random, limit => owner.GemReward().Choose(limit)); _nativeConstruction = owner;
     }
 }

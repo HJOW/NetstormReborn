@@ -115,7 +115,7 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientClockGlobals.cs	635906357c
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientNsInfoGlobals.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientStaticStrings.cs	fca7f52127165cf67c20a8dafd7e56182839de30	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.Ai.cs	68fa942631ca0c71da8b135339ac5bffc5aaa24f	port
-cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RootFirstDevices.cs	98663aa77353cb08f2c72bf13bff58630a0c95ec	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RootFirstDevices.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RootSupplyDevices.cs	372f6b4d759cde2ce935df93b3d3609882ba84bf	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.Transmission.cs	a04251d110150f31d67362f2ef244ddfc44deecc	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
@@ -684,7 +684,7 @@ cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.Regu
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.Resources.cs	bd2941f45080bdd3254baaa727a14ac4137d64cf	port
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.Reward.cs	bd2941f45080bdd3254baaa727a14ac4137d64cf	port
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.Space.cs	b1742e6dfd522500cb2433fed1bc3b76da49e41c	port
-cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.State.cs	b57e654b8740e2abfb692750cd85a1128be12a03	port
+cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.State.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	port
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.SurfaceLifetime.cs	bd2941f45080bdd3254baaa727a14ac4137d64cf	port
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.Transmission.cs	f55ae26e38d0a1676eb7c343470949b4e80d6924	port
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.Types.cs	bd2941f45080bdd3254baaa727a14ac4137d64cf	port
@@ -1069,7 +1069,7 @@ cpppj/src/o/RawCanonPlacementGeometry.h	Netstorm.Core/Original/RawCanonPlacement
 cpppj/src/o/RawCanonPlacementPermission.cpp	Netstorm.Core/Original/RawCanonPlacementPermission.cs	d541ed4dae3bc91226f609b1b955b2925dece0ec	L1
 cpppj/src/o/RawCanonPlacementPermission.h	Netstorm.Core/Original/RawCanonPlacementPermission.cs	d541ed4dae3bc91226f609b1b955b2925dece0ec	L1
 cpppj/src/o/RawCanonPlacementPipeline.cpp	Netstorm.Core/Original/RawCanonPlacementPipeline.cs	5244a3695ea3a95d3652b9372d0ba2c1f86cc495	L1
-cpppj/src/o/RawCanonPlacementPipeline.h	Netstorm.Core/Original/RawCanonPlacementPipeline.cs	5244a3695ea3a95d3652b9372d0ba2c1f86cc495	L1
+cpppj/src/o/RawCanonPlacementPipeline.h	Netstorm.Core/Original/RawCanonPlacementPipeline.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	L1
 cpppj/src/o/RawCanonPlacementPreview.cpp	Netstorm.Core/Original/RawCanonPlacementPreview.cs	6af09bc8d04543a1ac767a93d5c32f80b699736a	L1
 cpppj/src/o/RawCanonPlacementPreview.h	Netstorm.Core/Original/RawCanonPlacementPreview.cs	6af09bc8d04543a1ac767a93d5c32f80b699736a	L1
 cpppj/src/o/RawCanonPlacementRelations.cpp	Netstorm.Core/Original/RawCanonPlacementRelations.cs	d541ed4dae3bc91226f609b1b955b2925dece0ec	L1
@@ -1305,8 +1305,8 @@ cpppj/src/o/RawFortPaletteTransition.cpp	Netstorm.Core/Original/RawFortPaletteTr
 cpppj/src/o/RawFortPaletteTransition.h	Netstorm.Core/Original/RawFortPaletteTransition.cs	5cb5ba372b883b48f19a7df0dabda68cd5548795	L1
 cpppj/src/o/RawFortPriestPreparation.cpp	Netstorm.Core/Original/RawFortPriestPreparation.cs	b8ce42c7db0f762d0b836c50d557cc4556e04a52	L1
 cpppj/src/o/RawFortPriestPreparation.h	Netstorm.Core/Original/RawFortPriestPreparation.cs	b8ce42c7db0f762d0b836c50d557cc4556e04a52	L1
-cpppj/src/o/RawFortRandomPlacement.cpp	Netstorm.Core/Original/RawFortRandomPlacement.cs	da27e191b1459279170608224c4f60fdd84c3343	L1
-cpppj/src/o/RawFortRandomPlacement.h	Netstorm.Core/Original/RawFortRandomPlacement.cs	da27e191b1459279170608224c4f60fdd84c3343	L1
+cpppj/src/o/RawFortRandomPlacement.cpp	Netstorm.Core/Original/RawFortRandomPlacement.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	L1
+cpppj/src/o/RawFortRandomPlacement.h	Netstorm.Core/Original/RawFortRandomPlacement.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	L1
 cpppj/src/o/RawFortRegionSave.cpp	Netstorm.Core/Original/RawFortRegionSave.cs	aeb552a88c546fcaf76dca7be5b7469f831c4822	L1
 cpppj/src/o/RawFortRegionSave.h	Netstorm.Core/Original/RawFortRegionSave.cs	aeb552a88c546fcaf76dca7be5b7469f831c4822	L1
 cpppj/src/o/RawFortSnapshotBasics.cpp	Netstorm.Core/Original/RawFortSnapshotBasics.cs	aeb552a88c546fcaf76dca7be5b7469f831c4822	L1
@@ -1334,7 +1334,7 @@ cpppj/src/o/RawFrameAdvance.h	Netstorm.Core/Original/RawFrameAdvance.cs	73e3b8ba
 cpppj/src/o/RawFrameChoose.cpp	Netstorm.Core/Original/RawFrameChoose.cs	df7902e70c389c825a65b8ba70a48de6891905ad	L1
 cpppj/src/o/RawFrameChoose.h	Netstorm.Core/Original/RawFrameChoose.cs	df7902e70c389c825a65b8ba70a48de6891905ad	L1
 cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.Aviary.cs	2c7ac45db4210bb8146952ae4517363962c26aea	port
-cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.Construction.cs	cc18cc6ba27bffffe2cbb1330ad087e5a0f5f427	port
+cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.Construction.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	port
 cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.Creation.cs	8defb347c7c894599f1c9ebf1ad7d55c98f35df0	port
 cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.Flare.cs	f42a384847f203b5739da79358504baf78ab5b44	port
 cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.Flyer.cs	a44b76be436c542d24865bbffe690b4e5c6bdb64	port
@@ -1562,7 +1562,7 @@ cpppj/src/o/RawPlayerLinksCleanup.h	Netstorm.Core/Original/RawPlayerLinksCleanup
 cpppj/src/o/RawPlayerParticipation.cpp	Netstorm.Core/Original/RawPlayerParticipation.cs	3cea1b14a937109676b906df56dbac84187d91c8	L1
 cpppj/src/o/RawPlayerParticipation.h	Netstorm.Core/Original/RawPlayerParticipation.cs	76e3c4531cc94206f4342e8c16db948eb4917cef	L1
 cpppj/src/o/RawPlayerPlacementAnchor.cpp	Netstorm.Core/Original/RawPlayerPlacementAnchor.cs	5244a3695ea3a95d3652b9372d0ba2c1f86cc495	L1
-cpppj/src/o/RawPlayerPlacementAnchor.h	Netstorm.Core/Original/RawPlayerPlacementAnchor.cs	5244a3695ea3a95d3652b9372d0ba2c1f86cc495	L1
+cpppj/src/o/RawPlayerPlacementAnchor.h	Netstorm.Core/Original/RawPlayerPlacementAnchor.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	L1
 cpppj/src/o/RawPlayerRegular.cpp	Netstorm.Core/Original/RawPlayerRegular.cs	f7262ff00279349518698b151f7bc1173d8ae25a	port
 cpppj/src/o/RawPlayerRegular.h	Netstorm.Core/Original/RawPlayerRegular.cs	f7262ff00279349518698b151f7bc1173d8ae25a	port
 cpppj/src/o/RawPlayerTechnology.cpp	Netstorm.Core/Original/RawPlayerTechnology.cs	f3a5c821f1fbff3cc1d0885730cba40a2709fbd4	L1
@@ -2140,7 +2140,7 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorP
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorPlayers.cs	6880459eb0a33e1930cf7b3d8e5bfa379ce25613	session
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.EditorPlayers.cs	6880459eb0a33e1930cf7b3d8e5bfa379ce25613	session
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Client/Host/HostSession.PlayerWorld.cs	9e8ddc7aa402ef2299e94c19ec1c9d4891af3618	session
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.EditorSession.cs	7ba553f6b9ad48756446235f78c86eac95a504d1	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.EditorSession.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	session
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorFiles.cs	4bd0bd9c2147ce0160554dbfb037a46f00d4b7d0	session
 cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/HostEditorSelection.cs	6f20afd32fb38f1f2a06a63d632f69aaa730172a	session
 cpppj/src/o/RawDudeSpawn.cpp	Netstorm.Core/Original/RawDudeSpawn.cs	f3ff9a49f1409bf25df516c8161e68eca399c2ee	port
@@ -2329,7 +2329,7 @@ cpppj/src/o/RawGemReward.cpp	Netstorm.Core/Original/RawGemReward.cs	77a7c3fa984c
 cpppj/src/o/RawGemReward.h	Netstorm.Core/Original/RawGemReward.cs	77a7c3fa984c93f5f94536c37366caf702a4aa29	L1
 cpppj/src/client/ClientConstructionGem.cpp	Netstorm.Client/ClientConstructionGlobals.cs	5426b9f7bc14fa22801090c18469a1b930e7db9f	port
 cpppj/src/client/ClientConstructionGlobals.h	Netstorm.Client/ClientConstructionGlobals.cs	5426b9f7bc14fa22801090c18469a1b930e7db9f	port
-cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.Gem.cs	5426b9f7bc14fa22801090c18469a1b930e7db9f	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.Gem.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	port
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.BuriedRegular.cs	5426b9f7bc14fa22801090c18469a1b930e7db9f	port
 cpppj/src/o/SquidPostPop.cpp	Netstorm.Core/Original/RawPostPop.Buried.cs	5426b9f7bc14fa22801090c18469a1b930e7db9f	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GemReward.cs	5426b9f7bc14fa22801090c18469a1b930e7db9f	session
@@ -2351,14 +2351,14 @@ cpppj/src/o/RawNuggetReplenish.h	Netstorm.Core/Original/RawNuggetReplenish.cs	4d
 cpppj/src/client/PriestPlacementAssets.cpp	Netstorm.Core/Original/RawSurfaceStorage.PlacementAssets.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	L1
 cpppj/src/client/PriestPlacementAssets.h	Netstorm.Core/Original/RawSurfaceStorage.PlacementAssets.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	L1
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.PlacementAssets.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	L1
-cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.State.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	session
 cpppj/src/client/ClientConstructionGlobals.cpp	Netstorm.Client/ClientConstructionGlobals.Bounds.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	session
 cpppj/src/client/ClientConstructionGlobals.h	Netstorm.Client/ClientConstructionGlobals.Bounds.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	session
-cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RootFirstDevices.cs	466f9bcea6c399d3199cfd6045a7a8bdf067860e	session
 cpppj/src/client/ClientConstructionPlacement.cpp	Netstorm.Client/ClientConstructionGlobals.Placement.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	session
 cpppj/src/client/ClientConstructionGlobals.h	Netstorm.Client/ClientConstructionGlobals.Placement.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	session
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.EditorSession.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	session
-cpppj/src/o/RawPlayerPlacementAnchor.h	Netstorm.Core/Original/RawPlayerPlacementAnchor.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	L1
-cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.Construction.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	L1
-cpppj/src/o/RawCanonPlacementPipeline.h	Netstorm.Core/Original/RawCanonPlacementPipeline.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	L1
 cpppj/src/client/PriestPlacementAssets.h	Netstorm.Core/Original/RawPriestPlacementShape.cs	332cb01ecaa11dc9aefcebbde96943d1ad68fb79	L1
+cpppj/src/o/RawBattleNuggetPlacement.cpp	Netstorm.Core/Original/RawBattleNuggetPlacement.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	L1
+cpppj/src/o/RawBattleNuggetPlacement.h	Netstorm.Core/Original/RawBattleNuggetPlacement.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	L1
+cpppj/src/o/RawIslandRuntime.cpp	Netstorm.Core/Original/RawIslandRecordQueries.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	L1
+cpppj/src/o/RawIslandRuntime.h	Netstorm.Core/Original/RawIslandRecordQueries.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	L1
+cpppj/src/client/ClientConstructionRandomPlacement.cpp	Netstorm.Client/ClientConstructionGlobals.RandomPlacement.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	session
+cpppj/src/client/ClientConstructionGlobals.h	Netstorm.Client/ClientConstructionGlobals.RandomPlacement.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	session

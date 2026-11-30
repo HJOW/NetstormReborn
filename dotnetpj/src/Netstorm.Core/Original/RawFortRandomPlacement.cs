@@ -46,6 +46,15 @@ public sealed class FortRandomPlacementState
 
     /// <summary>00544ce0·CD 005187b8의 값이다. 0이면 지역 owner·force0 규칙을 유지한다.</summary>
     public uint OwnerOverride { get; set; }
+
+    /// <summary>연결 시 각 모서리 조회에서 같은 실제 지면 TYPE를 읽는다.</summary>
+    public Func<uint>? SharedIslandType { get; set; }
+    /// <summary>연결 시 앞선 효과 뒤 Retype에서도 현재 가장자리 농지 TYPE를 읽는다.</summary>
+    public Func<uint>? SharedEdgeFarmType { get; set; }
+    /// <summary>실제 Native 지면 역할 또는 기존 독립 입력이다.</summary>
+    public uint ReadIslandType() => SharedIslandType is { } read ? read() : IslandType;
+    /// <summary>실제 Native 가장자리 농지 역할 또는 기존 독립 입력이다.</summary>
+    public uint ReadEdgeFarmType() => SharedEdgeFarmType is { } read ? read() : EdgeFarmType;
 }
 
 /// <summary>
@@ -298,7 +307,7 @@ public sealed class RawFortRandomPlacement
             return false;
         }
         int sid = _hash.Entries(0)[y * 256 + x];
-        return sid != 0 && _pool.Slot(sid)[TypeOffset] == _state.IslandType;
+        return sid != 0 && _pool.Slot(sid)[TypeOffset] == _state.ReadIslandType();
     }
 
     /// <summary>북서→북동→남동→남서의 원본 단락 평가를 유지한다.</summary>
@@ -413,7 +422,7 @@ public sealed class RawFortRandomPlacement
         {
             return 0;
         }
-        if (Find(request.X, request.Y, _state.EdgeFarmType, false) != 0)
+        if (Find(request.X, request.Y, _state.ReadEdgeFarmType(), false) != 0)
         {
             return 0;
         }
@@ -442,7 +451,7 @@ public sealed class RawFortRandomPlacement
                     return 1;
                 }
                 Need(_hooks.Unpop)(ground, 0);
-                Retype(ground, _state.EdgeFarmType);
+                Retype(ground, _state.ReadEdgeFarmType());
                 HitPoints(ground);
                 Need(_hooks.Repop)(ground, 64);
                 return unchecked((uint)ground);

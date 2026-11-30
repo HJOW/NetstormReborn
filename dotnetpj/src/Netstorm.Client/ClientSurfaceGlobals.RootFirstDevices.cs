@@ -96,6 +96,8 @@ public sealed partial class ClientSurfaceGlobals
         BindNativeGemRewardDevices(random);
         // 같은 Player/옵션 owner만 결합하고 큰 Canon 자산과 현재 base 조회는 지연한다.
         Construction.BindPlayerBounds(Gameplay);
+        // 실제 단일 배치도 같은 현재 지면/농지 역할만 결합하며 난수/자산을 조회하지 않는다.
+        _ = Construction.RandomPlacementState();
 
         // 보상 SP/editor/표시와 실제 AI 지갑 가산을 같은 owner로 묶는다.
         // 근거: cpppj ClientMain.cpp 484~487행.
