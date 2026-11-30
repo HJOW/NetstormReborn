@@ -2191,3 +2191,5 @@ cpppj/src/o/RawBombHardener.cpp	Netstorm.Core/Original/RawBombHardener.cs	aac376
 cpppj/src/o/RawBombHardener.h	Netstorm.Core/Original/RawBombHardener.cs	aac37660e583b8cc664b9ec96aa584e66e13a18a	L1
 cpppj/src/o/RawBombStrike.cpp	Netstorm.Core/Original/RawBombStrike.cs	3b9da7ebaadd42b7ef574f97298421a3f1700670	L1
 cpppj/src/o/RawBombStrike.h	Netstorm.Core/Original/RawBombStrike.cs	3b9da7ebaadd42b7ef574f97298421a3f1700670	L1
+cpppj/src/o/RawBombTreason.cpp	Netstorm.Core/Original/RawBombTreason.cs	fcb474560e33aa045f9f6fdde97c265d0c9b2f3a	L1
+cpppj/src/o/RawBombTreason.h	Netstorm.Core/Original/RawBombTreason.cs	fcb474560e33aa045f9f6fdde97c265d0c9b2f3a	L1
