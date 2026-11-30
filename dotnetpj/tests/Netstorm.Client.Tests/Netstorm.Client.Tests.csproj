@@ -304,4 +304,8 @@
     <!-- 보호10.78 PE의83VT/166개 정적 DWORD 관측을 이식표와 대조한다. -->
     <None Update="Fixtures/campaign-damage-vtables-pe.tsv" TargetPath="X86/campaign-damage-vtables-pe.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 원문 메시지20칸·기한/idle254관측을 사본 없이 단일 소비자에 연결한다. -->
+    <None Include="../../../cpppj/tests/fixtures/warnings-x86.tsv" Link="X86/warnings-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
