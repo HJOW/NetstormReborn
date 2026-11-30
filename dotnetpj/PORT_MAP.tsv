@@ -2294,3 +2294,8 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FlyerPo
 cpppj/src/o/RawFlyerProcess.cpp	Netstorm.Client/Host/HostSession.FlyerPostPop.cs	ee8995af7c3190693dbd4fe141986852f649382e	port
 cpppj/src/o/SquidPostPop.cpp	Netstorm.Client/Host/HostSession.FlyerPostPop.cs	ee8995af7c3190693dbd4fe141986852f649382e	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Audio/SoundProcess.cs	ee8995af7c3190693dbd4fe141986852f649382e	session
+cpppj/src/client/RawCampaignDevastation.inc	Netstorm.Client/Host/HostSession.BombSummons.cs	8e3bc39f008a23ed0e6b806b5e41f41d37cf8e94	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.BombSummons.cs	8e3bc39f008a23ed0e6b806b5e41f41d37cf8e94	session
+cpppj/src/o/RawWindSpell.cpp	Netstorm.Client/Host/HostSession.BombSummons.cs	8e3bc39f008a23ed0e6b806b5e41f41d37cf8e94	port
+cpppj/src/o/RawManoSpell.cpp	Netstorm.Client/Host/HostSession.BombSummons.cs	8e3bc39f008a23ed0e6b806b5e41f41d37cf8e94	port
+cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.ManoSpell.cs	8e3bc39f008a23ed0e6b806b5e41f41d37cf8e94	port

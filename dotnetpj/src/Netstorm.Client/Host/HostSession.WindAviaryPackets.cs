@@ -39,11 +39,11 @@ public sealed partial class HostSession
     private void BindWindAviaryProcessDevices()
     {
         if (_windAviaryProcess is not null) return;
-        RawSurfaceStorage storage = FixedPacketNeed(_squidPacketStorage); WindAviaryHooks input = _squidPacketEffects?.WindAviary?.Copy() ?? new(); _windAviaryLookup = new(Pool, DestroyWorldObject);
+        RawSurfaceStorage storage = FixedPacketNeed(_squidPacketStorage ?? _surfaceStorage); WindAviaryHooks input = _squidPacketEffects?.WindAviary?.Copy() ?? new(); _windAviaryLookup = new(Pool, DestroyWorldObject);
         var globals = new WindAviaryGlobals(() => Gameplay.Player.FortMode, () => Gameplay.Authority.Server, () => Gameplay.Authority.Boss, () => Gameplay.World.Editor, () => PlayerProcessClock.Now, GameAux.WindAviaryProcessTypeBox, GameAux.WindFlyerTypeBox, WindAviaryAssetType) { FriendlyFire = new(() => GameAux.MissionSettings[3]), Checking = new(() => AiChecking.Read()) };
         _windAviaryProcess = new(Pool, globals, new()
         {
-            FindProcess = (parent, type) => (ushort)FixedPacketNeed(_windAviaryLookup).Find(parent, type), Allocate = () => FixedPacketNeed(input.Allocate)(),
+            FindProcess = (parent, type) => (ushort)FixedPacketNeed(_windAviaryLookup).Find(parent, type), Allocate = () => input.Allocate is { } selected ? selected() : _worldWindSpell is not null ? AllocateWorldWindState() : FixedPacketNeed(input.Allocate)(),
             Attach = (fields, parent, type) => { if (fields is null) throw new OutOfMemoryException("Wind NULL inner 부착의원본경계"); _ = PlayerProcesses.Attach(new WindAviaryProcess(WindAviaryBody, fields), type, parent, 8); },
             Damageable = (parent, flags) => { if (input.Damageable is { } selected) selected(parent, flags); else FixedPacketNeed(_vortexAssetCarrier).DamageablePostPop(parent, flags); },
             Assertion = line =>

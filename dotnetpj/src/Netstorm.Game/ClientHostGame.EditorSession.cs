@@ -97,6 +97,8 @@ public sealed partial class ClientHostGame
             session.BuildGunTargetWorldDevices(assets.Definitions);
             // 비행 제어/검색·피격도 기존 공통 본체/Host·실제 장기 소리와 현재 정지를 빌린다.
             audio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());
+            // Wind/맨 오 워 자격의 실제 소환도 현재 장기 spawns·생성/Host와 같은 벽시계를 빌린다.
+            audio.BindBombSummons(session);
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

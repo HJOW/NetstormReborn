@@ -82,6 +82,11 @@ public sealed partial class HostMissionAudio : IDisposable
         session.BuildFlyerWorldDevices(_list, (x, y, token) => _player.PlayOnceAt(x, y, token, 0, 0), paused);
         session.BuildFlyerPostPopWorldDevices(_list, _soundProcesses);
     }
+    /// <summary>같은 현재 벽시계를 실제 주문 소환의 사용하지 않는 지역 seed 계산에 빌린다.</summary>
+    public void BindBombSummons(HostSession session)
+    {
+        if (!ReferenceEquals(session, _soundSession)) throw new InvalidOperationException("주문 소환의 같은 실제 음향 Session 필요"); session.BuildBombSummonsWorldDevices(_wallSeconds);
+    }
 
     /// <summary>실제 연소가 소유한 비영 소리만 같은 원문 재생기로 정지한다.</summary>
     public void StopEffect(uint sound) { if (sound != 0) _player.Stop(sound); }
