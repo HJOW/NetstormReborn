@@ -784,4 +784,8 @@
     <!-- 세 Wind 주문의 독립 원문300입력/전체80BYTE를 사본 없이 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/wind-spell-x86.tsv" Link="X86/wind-spell-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Meltdown의 독립 원문442입력/전체220BYTE를 사본 없이 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/meltdown-x86.tsv" Link="X86/meltdown-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
