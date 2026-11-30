@@ -343,6 +343,9 @@ public sealed partial class CanonDecoder
     /// <returns>유효 칸이 있으면 true.</returns>
     public bool Valid() => _valid;
 
+    /// <summary>같은 프레임/패턴·진단 owner를 빌리고 순회 위치만 독립 복사한다. 건설 확정의 사전 칸 수 탐색에 사용한다.</summary>
+    internal CanonDecoder Copy() => (CanonDecoder)MemberwiseClone();
+
     /// <summary>선택한 원문 진단을 보고한다. 장치 누락은 해당 위치에서 예외로 거부한다 (2026-11-07 F2c-12 이식).</summary>
     /// <param name="expression">원문 단언 식 문자열.</param>
     /// <param name="line">원문 소스 행 번호.</param>

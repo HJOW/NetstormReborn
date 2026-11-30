@@ -2373,3 +2373,6 @@ cpppj/src/o/RawConstructionClear.cpp	Netstorm.Core/Original/RawConstructionClear
 cpppj/src/o/RawConstructionClear.h	Netstorm.Core/Original/RawConstructionClear.cs	5191048a11b8f4f2f3d9faf14df7d8cdc8d008ad	L1
 cpppj/src/o/RawConstructionPacket.cpp	Netstorm.Core/Original/RawConstructionPacket.cs	8288e0354dfb7c8d1c2ac15f7c38d83f064bf616	L1
 cpppj/src/o/RawConstructionPacket.h	Netstorm.Core/Original/RawConstructionPacket.cs	8288e0354dfb7c8d1c2ac15f7c38d83f064bf616	L1
+cpppj/src/o/RawConstructionConfirm.cpp	Netstorm.Core/Original/RawConstructionConfirm.cs	04e5aa1a2bcdfdf83dc8af63de3f2850efb1d710	L1
+cpppj/src/o/RawConstructionConfirm.h	Netstorm.Core/Original/RawConstructionConfirm.cs	04e5aa1a2bcdfdf83dc8af63de3f2850efb1d710	L1
+cpppj/src/o/RawConstructionConfirm.cpp	Netstorm.Core/Original/CanonDecoder.cs	04e5aa1a2bcdfdf83dc8af63de3f2850efb1d710	L1

@@ -835,5 +835,7 @@
     <None Include="../../../cpppj/tests/fixtures/constructionclear-x86.tsv" Link="X86/constructionclear-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- 건설 통지의 원문86입력 전체512BYTE를 단일 Core 소비자에서 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/construction-packet-x86.tsv" Link="X86/construction-packet-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 건설 확정의 세 PE1300입력을 두 실제/typed 경로에서 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/constructionconfirm-x86.tsv" Link="X86/constructionconfirm-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

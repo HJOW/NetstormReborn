@@ -9,7 +9,7 @@ namespace Netstorm.Core.Tests;
 public sealed class RawConstructionClearTests
 {
     /// <summary>원문 실행기의 방향 A~P/번호0~12/품질·역순 프레임 입력을 만든다.</summary>
-    private static RiftTypeFrames InputFrames(uint profile)
+    internal static RiftTypeFrames InputFrames(uint profile)
     {
         var codes = new List<RiftFrameCode>(); byte basis = profile == 2 ? (byte)0x80 : (byte)0;
         // 방향마다 같은 번호/품질 프레임을 원문 입력 순서대로 추가한다.
