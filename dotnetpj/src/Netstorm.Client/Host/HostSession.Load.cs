@@ -54,7 +54,7 @@ public sealed partial class HostSession
     {
         ArgumentNullException.ThrowIfNull(hooks);
         if (_nativeLoaded) throw new InvalidOperationException("이미 공개된 세션 적재 중복");
-        if (_editorPrefixUiStarted || _editorUiStarted) throw new InvalidOperationException("편집기 설치 경로의 캠페인 적재 거부");
+        if (_editorPrefixUiStarted || _editorUiStarted || _editorCheckpointStarted) throw new InvalidOperationException("편집기 설치 경로의 캠페인 적재 거부");
         Action[] steps = [NeedLoadStep(hooks.Building), NeedLoadStep(hooks.Motion), NeedLoadStep(hooks.RuntimeLoad), NeedLoadStep(hooks.Devastation), NeedLoadStep(hooks.CarrierDrop), NeedLoadStep(hooks.PriestPrayer), NeedLoadStep(hooks.Builder), NeedLoadStep(hooks.Placement), NeedLoadStep(hooks.Cursor)];
         foreach (Action step in steps) step();
         _nativeLoaded = true;
@@ -67,7 +67,7 @@ public sealed partial class HostSession
     {
         ArgumentNullException.ThrowIfNull(prepareUi);
         if (_nativeLoaded) throw new InvalidOperationException("공개된 세션의 편집기 prefix 진입");
-        if (_editorPrefixUiStarted) throw new InvalidOperationException("편집기 prefix 한 번 설치 중복");
+        if (_editorPrefixUiStarted || _editorCheckpointStarted) throw new InvalidOperationException("편집기 prefix 한 번 설치 중복/이미 시작한 checkpoint");
         _editorPrefixUiStarted = true;
         _editorPrefixUiInstalling = true;
         try { prepareUi(); }

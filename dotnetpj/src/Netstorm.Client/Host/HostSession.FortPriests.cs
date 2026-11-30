@@ -21,6 +21,9 @@ public sealed partial class HostSession
         return unchecked((int)terrain.RegionAt(Integer((float)Integer((double)x + .99999f)), Integer((float)Integer((double)y + .99999f))));
     }
 
+    /// <summary>신전 삭제와 사제 준비가 같은0046f530 좌표 변환/현재 지면 지역을 사용한다.</summary>
+    public int ExistingFortRegionAt(float x, float y) => FortPriestRegion(x, y);
+
     /// <summary>World/Deck 뒤 실제 기본 기술·지역 사제 후반을 실행한다. Editor/post 생략은 원문 본체가 판정한다.</summary>
     public void PrepareExistingFortPriests(ClientSurfaceGlobals surface, Action<uint>? tellPriests, Action? refreshProduction, Action<uint, string>? log)
     {

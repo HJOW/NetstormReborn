@@ -9,6 +9,11 @@ public sealed partial class ClientHostGame
     /// <summary>현재 Game의 실제 장기 자료와 UI를 사용해 기존 Fort World를 조립한다. 파일 선택과 World 시작은 실행하지 않는다.</summary>
     public RawFortWorldLoad BuildNativeExistingEditorWorld(HostSession session)
     {
+        RequireNativeEditorFileSession(session);
+        var burning = _missionBurning ?? throw new InvalidOperationException("Fort 적재 전 실제 효과/캡처 없음");
+        var map = NativeMapView();
+        burning.PrepareFrame(_clientClock.Frame.Value.Game, unchecked((uint)_clientClock.Frame.Value.Number));
+        burning.BindCurrentView(new(map.Left, map.Top, map.Right, map.Bottom));
         HostEditorFortObjects objects = BuildNativeEditorFortObjects(session);
         HostExistingFortChildren children = BuildNativeExistingFortChildren(session, objects.Objects);
         return session.BuildExistingEditorWorld(_surfaceGlobals, objects, children, RefreshNativeProduction,

@@ -77,6 +77,8 @@ public sealed partial class ClientHostGame
             session.BuildGunImpactDevices();
             // 사제 파생 전처리도 같은 실제 장기 Damageable 몸체를 사용한다.
             session.BindNativeDamageableWorld();
+            // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
+            BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);
             pendingSurface = null;
             _missionRuntime = runtime; _missionSession = session; _missionBurning = burning;

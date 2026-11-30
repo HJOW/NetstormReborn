@@ -37,15 +37,22 @@ public sealed partial class ClientHostGame
     private void ApplyMissionCameraFrame(HostSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
-        ScreenRect map = NativeMapView();
-        var viewport = new RawCameraCommitViewport(map.Left, map.Top, map.Right - map.Left, map.Bottom - map.Top);
         ClientCameraGlobals camera = session.Gameplay.Camera;
         int[] before = [(int)camera.RendererView.Pixels[0], (int)camera.RendererView.Pixels[1]];
-        session.CameraViewport = new RawCameraCommitGlobals(_driver.Screen.Flags, camera.Denominator.Current,
-            _driver.Screen.Width, _driver.Screen.Height, viewport, map,
-            new ScreenPoint(session.Gameplay.Cursor.ScreenX, session.Gameplay.Cursor.ScreenY));
+        ConfigureMissionCameraViewport(session);
         session.PresentCameraNow(session.Gameplay.PatchDiagnostic.Value);
         // 실제 view가 바뀌었을 때만 다시 합성한다. 월드 그리기는 R5 본편에서 잇는다.
         if (before[0] != camera.RendererView.Pixels[0] || before[1] != camera.RendererView.Pixels[1]) _menuDirty = true;
+    }
+
+    /// <summary>프레임/동기 checkpoint가 같은 실제 지도 영역과 현재 포인터로 Commit 입력을 준비한다.</summary>
+    private void ConfigureMissionCameraViewport(HostSession session)
+    {
+        ScreenRect map = NativeMapView();
+        var viewport = new RawCameraCommitViewport(map.Left, map.Top, map.Right - map.Left, map.Bottom - map.Top);
+        ClientCameraGlobals camera = session.Gameplay.Camera;
+        session.CameraViewport = new RawCameraCommitGlobals(_driver.Screen.Flags, camera.Denominator.Current,
+            _driver.Screen.Width, _driver.Screen.Height, viewport, map,
+            new ScreenPoint(session.Gameplay.Cursor.ScreenX, session.Gameplay.Cursor.ScreenY));
     }
 }

@@ -173,6 +173,22 @@ public sealed class RawVortexPreDestroyTests
         Assert.Equal(before, scene.Players);
     }
 
+    /// <summary>하위 효과가 현재 Player backing과 적재 깊이를 바꾸면 후반은 새 물리/깊이를 소비한다.</summary>
+    [Fact]
+    public void CurrentPlayersAndLoadingAreReadAfterDamageableCallback()
+    {
+        var scene = new Scene(); byte[] next = (byte[])scene.Players.Clone(); byte[] current = scene.Players;
+        uint loading = 0; var hooks = scene.Hooks();
+        hooks.DamageablePre = (_, _) => { current = next; loading = 1; };
+        new RawVortexPreDestroy(scene.Pool, () => current, scene.Temples, scene.Residences, scene.Outposts,
+            new() { CurrentLoading = () => loading }, hooks).PreDestroy(50, 0);
+        Assert.DoesNotContain("refresh", scene.Events);
+        Assert.Equal(50u, Get(scene.Players, 0xb4 + 0x7c));
+        Assert.Equal(50u, Get(scene.Players, 0xb4 + 0x84));
+        Assert.Equal(0u, Get(next, 0xb4 + 0x7c)); Assert.Equal(0u, Get(next, 0xb4 + 0x80));
+        Assert.Equal(0u, Get(next, 0xb4 + 0x84)); Assert.Equal(0u, Get(next, 0xb4 + 0x88));
+    }
+
     /// <summary>PATCH Player 저장소 크기가 아니면 생성자에서 거부한다.</summary>
     [Fact]
     public void BadPlayerStorageRejected()

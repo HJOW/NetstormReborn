@@ -8,6 +8,10 @@ public sealed class VortexPreDestroyState
 {
     /// <summary>현재 로딩 깊이. 0 이면 로딩 중이 아니어서 생산 갱신 대상이다.</summary>
     public uint Loading { get; set; }
+    /// <summary>실제 장기 적재 깊이를 소비 위치에서 읽는다. 독립 검사는 Loading 필드를 쓴다.</summary>
+    public Func<uint>? CurrentLoading { get; init; }
+    /// <summary>하위 효과 뒤에도 같은 현재 적재 깊이를 조회한다.</summary>
+    public uint ReadLoading() => CurrentLoading?.Invoke() ?? Loading;
 }
 
 /// <summary>
@@ -99,7 +103,7 @@ public sealed class RawVortexPreDestroy
     private readonly RawSidPool _pool;
 
     /// <summary>원본 9×0xb4 의 같은 Player 기록. 정리 단계에서 현재 값을 직접 고친다.</summary>
-    private readonly byte[] _players;
+    private readonly Func<byte[]> _players;
 
     /// <summary>현재 신전 등록 목록. 앞방향 압축으로 삭제 번호를 모두 뺀다.</summary>
     private readonly RawPostPopList _temples;
@@ -129,6 +133,17 @@ public sealed class RawVortexPreDestroy
     public RawVortexPreDestroy(RawSidPool pool, byte[] players, RawPostPopList temples,
         RawPostPopList residences, RawPostPopList outposts, VortexPreDestroyState state,
         VortexPreDestroyHooks hooks)
+        : this(pool, () => players, temples, residences, outposts, state, hooks)
+    {
+        ArgumentNullException.ThrowIfNull(players);
+        if (players.Length != OwnerCount * PlayerStride)
+            throw new ArgumentException("신전 삭제의 실제 PATCH/Player 저장소 오류", nameof(players));
+    }
+
+    /// <summary>장기 Player owner의 현재 backing을 각 주소 소비 때 조회한다. 생성으로 Player를 초기화하지 않는다.</summary>
+    public RawVortexPreDestroy(RawSidPool pool, Func<byte[]> players, RawPostPopList temples,
+        RawPostPopList residences, RawPostPopList outposts, VortexPreDestroyState state,
+        VortexPreDestroyHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(pool);
         ArgumentNullException.ThrowIfNull(players);
@@ -137,11 +152,6 @@ public sealed class RawVortexPreDestroy
         ArgumentNullException.ThrowIfNull(outposts);
         ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(hooks);
-        // 원본 PATCH 의 실제 Player 저장소 크기와 다르면 진입 전에 거부한다
-        if (players.Length != OwnerCount * PlayerStride)
-        {
-            throw new ArgumentException("신전 삭제의 실제 PATCH/Player 저장소 오류", nameof(players));
-        }
         _pool = pool;
         _players = players;
         _temples = temples;
@@ -149,6 +159,15 @@ public sealed class RawVortexPreDestroy
         _outposts = outposts;
         _state = state;
         _hooks = hooks;
+    }
+
+    /// <summary>원문 Player 주소를 소비할 때 현재 실제9×180BYTE 배열만 빌린다.</summary>
+    private byte[] Players()
+    {
+        byte[] bytes = _players();
+        if (bytes is null || bytes.Length != OwnerCount * PlayerStride)
+            throw new ArgumentException("신전 삭제의 현재 PATCH/Player 저장소 오류");
+        return bytes;
     }
 
     /// <summary>이 몸체가 쓰는 슬롯 풀. 연결 어댑터가 참조 대상을 확인할 때 쓴다.</summary>
@@ -205,7 +224,7 @@ public sealed class RawVortexPreDestroy
         }
         Need(_hooks.DamageablePre, "실제 하위와 공통 사전 파괴").Invoke(sid, flags);
         // 로딩 중이 아니고 가림 비트가 없으면 생산 표시 갱신을 부른다
-        if (_state.Loading == 0 && (_pool.Slot(sid)[ExtraOffset] & SkipMask) == 0)
+        if (_state.ReadLoading() == 0 && (_pool.Slot(sid)[ExtraOffset] & SkipMask) == 0)
         {
             Need(_hooks.RefreshProduction, "생산 표시 갱신").Invoke();
         }
@@ -213,18 +232,18 @@ public sealed class RawVortexPreDestroy
         if (_pool.Slot(sid)[OwnerOffset] != 0)
         {
             // 첫 번째 참조가 삭제 번호면 지우고 표시 필드에 같은 값을 복사한다
-            if (Read(_players, Field(sid, PlayerFieldFirst)) == (uint)sid)
+            if (Read(Players(), Field(sid, PlayerFieldFirst)) == (uint)sid)
             {
-                Put(_players, Field(sid, PlayerFieldFirst), 0);
-                uint value = Read(_players, Field(sid, PlayerFieldFirst));
-                Put(_players, Field(sid, PlayerFieldFirstMirror), value);
+                Put(Players(), Field(sid, PlayerFieldFirst), 0);
+                uint value = Read(Players(), Field(sid, PlayerFieldFirst));
+                Put(Players(), Field(sid, PlayerFieldFirstMirror), value);
             }
             // 두 번째 참조가 삭제 번호면 지우고 표시 필드에 같은 값을 복사한다
-            if (Read(_players, Field(sid, PlayerFieldSecond)) == (uint)sid)
+            if (Read(Players(), Field(sid, PlayerFieldSecond)) == (uint)sid)
             {
-                Put(_players, Field(sid, PlayerFieldSecond), 0);
-                uint value = Read(_players, Field(sid, PlayerFieldSecond));
-                Put(_players, Field(sid, PlayerFieldSecondMirror), value);
+                Put(Players(), Field(sid, PlayerFieldSecond), 0);
+                uint value = Read(Players(), Field(sid, PlayerFieldSecond));
+                Put(Players(), Field(sid, PlayerFieldSecondMirror), value);
             }
         }
     }

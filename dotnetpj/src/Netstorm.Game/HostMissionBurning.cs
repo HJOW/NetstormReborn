@@ -149,12 +149,25 @@ public sealed class HostMissionBurning : IDisposable
     /// <summary>R5가 실제 카메라/월드viewport를 준비한 뒤 호출한다. 전체화면 크기를 임의 월드뷰로 쓰지 않는다.</summary>
     public void SetView(float cameraX, float cameraY, DisplayRect viewport, bool inset = false)
     {
+        AssignView(cameraX, cameraY, viewport, inset);
+        // 같은 snapshot의 픽셀/월드/float 사본을 실제497490 본체로 함께 갱신한다.
+        RawCameraView.SetPixels(_session.Gameplay.Camera.Snapshot, unchecked((int)cameraX), unchecked((int)cameraY));
+    }
+
+    /// <summary>적재 중 캡처는 기존 실제 snapshot을 읽고 viewport만 결합한다. 카메라/시계 값을 새로 쓰지 않는다.</summary>
+    public void BindCurrentView(DisplayRect viewport)
+    {
+        var camera = _session.Gameplay.Camera.Snapshot;
+        AssignView(camera.Pixels[0], camera.Pixels[1], viewport, false);
+    }
+
+    /// <summary>같은 실제 캡처·연소·건설·파편 장치가 공유하는 view 입력을 갱신한다.</summary>
+    private void AssignView(float cameraX, float cameraY, DisplayRect viewport, bool inset)
+    {
         ObjectDisposedException.ThrowIf(_disposed, this);
         FrameState.CameraX = cameraX; FrameState.CameraY = cameraY; FrameState.Viewport = viewport; FrameState.InsetViewport = inset; _viewBound = true;
         Construction.FrameState.CameraX = cameraX; Construction.FrameState.CameraY = cameraY;
         Shrapnel.FrameState.CameraX = cameraX; Shrapnel.FrameState.CameraY = cameraY;
-        // 같은 snapshot의 픽셀/월드/float 사본을 실제497490 본체로 함께 갱신한다.
-        RawCameraView.SetPixels(_session.Gameplay.Camera.Snapshot, unchecked((int)cameraX), unchecked((int)cameraY));
     }
     /// <summary>수집한 공통 효과를 현재 dirty 클립에 출력하고 이전 화면 클립을 복원한다.</summary>
     /// <param name="token">같은 공통 등록소의 현재 효과 토큰이다.</param>

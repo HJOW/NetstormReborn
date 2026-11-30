@@ -243,6 +243,10 @@ public sealed partial class ClientHostGame : Game
             // 공통 삭제 다음에 실제 장기 finder/피해 효과를 연결하며 큰 효과는 선택 시 현재 Runtime을 유지한다.
             owner.BindNativeDamageableDevices(sound =>
                 (_missionAudio ?? throw new InvalidOperationException("피해 삭제 소리의 실제 장기 음향 장치 미연결")).PlayDamageableSound(sound));
+            // 같은 장기 목록/Player를 쓰는 신전 삭제도 첫 Session 대여 전에 준비한다.
+            owner.BindNativeRegionLifecycle(RefreshNativeProduction);
+            owner.BindNativeSurfaceLifetime((x, y, name, flags) =>
+                (_missionAudio ?? throw new InvalidOperationException("다리 삭제의 실제 장기 음향 없음")).PlayEffectAt(x, y, name, flags));
             owner.BindNativeContentDevices(_connections, _driver.Input, CancelNativeContentCursor, PlayNativeContentSound);
         }, worldRedraw: startup?.Cloud.WorldRedrawBox);
         _sidLists = _surfaceGlobals.Storage.SidLists;

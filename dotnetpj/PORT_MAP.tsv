@@ -2162,3 +2162,7 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Game/HostMissionAudio.cs	da5ce8a0fbf7a5
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FortPriests.cs	483e81239dbb3968c7385acc6e9d92eeed1fe580	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Core/Original/RawGameAuxState.FortPriests.cs	483e81239dbb3968c7385acc6e9d92eeed1fe580	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.FortPriests.cs	483e81239dbb3968c7385acc6e9d92eeed1fe580	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorCheckpoint.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
+cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorCheckpoint.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RegionLifecycle.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/ClientSurfaceGlobals.SurfaceLifetime.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
