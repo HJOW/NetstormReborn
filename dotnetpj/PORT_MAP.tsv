@@ -2262,3 +2262,6 @@ cpppj/src/o/SquidPostPop.cpp	Netstorm.Client/Host/HostSession.BombHealing.cs	d07
 cpppj/src/o/RawLightningPath.cpp	Netstorm.Core/Original/RawLightningPath.cs	85f61b4855c3c5672a16cdbe413ca2894c415fc0	L1
 cpppj/src/o/RawLightningFrame.cpp	Netstorm.Core/Original/RawLightningFrame.cs	1d393341e8f1948896069fedbec6df664c801a64	L1
 cpppj/src/o/RawLightningLifetime.cpp	Netstorm.Core/Original/RawLightningLifetime.cs	1d393341e8f1948896069fedbec6df664c801a64	L1
+cpppj/src/o/LightningVisualSystem.cpp	Netstorm.Core/Original/LightningVisualSystem.cs	fcb796dc0a425955584f3515593464d58323c1e3	port
+cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Client/Host/HostSession.Lightning.cs	fcb796dc0a425955584f3515593464d58323c1e3	session
+cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Game/HostMissionLightning.cs	fcb796dc0a425955584f3515593464d58323c1e3	port
