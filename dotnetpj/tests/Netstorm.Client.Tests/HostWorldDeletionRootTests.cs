@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using Netstorm.Client.Host;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
@@ -13,7 +14,8 @@ public sealed partial class HostPriestWorldLiveTests
     /// <summary>제품 흐름과 같은 순서로 사제·패킷 장치를 연결한 세션을 만든다.</summary>
     /// <param name="transmitted">실제 Native 방송 장치에 도달한 원시 패킷을 복사/관측하는 선택적 검사 장치다.</param>
     /// <param name="bindPackets">거짓이면 적재 전 Editor처럼 패킷 수신기를 아직 설치하지 않는다.</param>
-    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types, ClientSurfaceGlobals Surface) WorldDeletionRootScene(bool sharedNative = false, Action<ReadOnlyMemory<byte>>? transmitted = null, bool bindPackets = true)
+    /// <param name="actualSelectionRecheck">참이면 빈 대체 대신 제품의 실제 현재 선택 재판정 부모를 빌린다.</param>
+    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types, ClientSurfaceGlobals Surface) WorldDeletionRootScene(bool sharedNative = false, Action<ReadOnlyMemory<byte>>? transmitted = null, bool bindPackets = true, Func<HostSession, RawPriestWorldEffects>? priestEffects = null, bool actualSelectionRecheck = false)
     {
         // 전체 Native 자산 가상 삭제는 Native 전송·선택 계약을 요구한다. typed 경로의 DefaultProcessAssetHooks는 거부한다.
         // 근거: RawSurfaceStorage.EmitDefaultAssetEffect의 UsesNativeTransmissionDevices 관문과
@@ -39,14 +41,15 @@ public sealed partial class HostPriestWorldLiveTests
                 owner.Storage.BindRewardDevices(new() { Sp = sp!.Store, Editor = game.World.EditorBox, RefreshSp = () => { }, CreditWallet = (_, _) => { } });
                 // 제품의 공통 삭제 경계를 준비하고 검사에서 예상하지 않은 UI·소리 효과는 거부한다.
                 owner.Storage.BindDeletionDevices(new() { RememberPlacement = (_, _, _) => throw new InvalidOperationException("예상 밖 배치 기억"), UnitLost = _ => throw new InvalidOperationException("예상 밖 손실 소리") });
-                owner.Storage.BindPostPopDevices(new() { AiNotice = (who, sid, added) => owner.NotifyAiObject(who, sid, added), LocalOwner = () => game.Player.BattleOwner, RecheckSelection = () => throw new InvalidOperationException("예상 밖 선택 갱신") });
+                owner.Storage.BindPostPopDevices(new() { AiNotice = (who, sid, added) => owner.NotifyAiObject(who, sid, added), LocalOwner = () => game.Player.BattleOwner, RecheckSelection = () => { if (actualSelectionRecheck) owner.RecheckCurrentSelection(); else throw new InvalidOperationException("예상 밖 선택 갱신"); } });
                 owner.BindPlayerRecords(game.PlayerRecords);
                 owner.Storage.BindContentDevices(new() { Cursor = game.Cursor.PreviewBox, LocalOwner = game.Player.BattleOwnerBox, ContentType = game.ContentFormTypeBox,
                     Effects = new() { CancelCursor = () => game.Cursor.Preview = 0, LocalNotice = _ => { }, RemoteNotice = _ => { }, Sound = (_, _) => { } } });
             }
         });
         var (session, types) = Scene(surface, initializeSurfaceAssets: true, sharedTemplates: templates);
-        session.BuildPriestWorldDevices();
+        // 실제 음향이 필요한 장면은 사제 본체의 첫 설치에 같은 제품 효과를 제공한다.
+        session.BuildPriestWorldDevices(priestEffects?.Invoke(session));
         surface.Storage.BindDisplayDiagnostics(new(), (text, file, line) => throw new InvalidOperationException($"객체 패킷 진단:{text} {file}:{line:x}"));
         session.BuildIslandPostPopDevices(types, session.WorldFrames);
         if (bindPackets) session.BindSquidPacketDevices(surface.Storage, SquidPacketNames(session, types), new() { FormPacket = _ => { } });

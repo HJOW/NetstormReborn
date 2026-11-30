@@ -236,6 +236,7 @@ public sealed partial class HostSession
             else if (PlayerProcesses is not null) Kernel.DrainOwnedForShutdown(PlayerProcesses.Owns);
         }
         ReleaseGeneralDamageWorld();
+        ReleaseBombStatusWorld();
         ReleaseDependencyWorld();
         ReleaseFlareWorld();
         ReleaseBurningWorld();

@@ -115,7 +115,7 @@ public sealed partial class ClientSurfaceGlobals
     }
 
     /// <summary>장부 뒤 현재 mouseType/기억점/selected 재검사다. 0.901에서 추가됐다.</summary>
-    private void RecheckCurrentSelection()
+    internal void RecheckCurrentSelection()
     {
         // 원문 da650의 실제 선택 필요 위치만 현재 UI/전체 World를 보유하며 미선택은 원문 그대로 자연 반환한다.
         // 근거: cpppj ClientMain.cpp 452~454행.

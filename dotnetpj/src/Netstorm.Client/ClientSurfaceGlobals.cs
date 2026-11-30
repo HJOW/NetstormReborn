@@ -42,6 +42,8 @@ public sealed partial class ClientSurfaceGlobals
         Storage.BindChecking(new(() => gameplay.AiDebug.Checking.Value));
         if (transmission is not null) Storage.BindTransmissionDevices(transmission);
         installDevices?.Invoke(this);
+        // 첫 Native Host 전에 같은 실제 펜스 장치만 연결하고 선택된 호출은 지연한다.
+        if (Storage.UsesNativeTransmissionDevices()) BindNativeFenceDevices();
         Storage.BindGraphClock(GameSeconds);
         Processes.BindDevices(kernel, clock.Frame);
     }

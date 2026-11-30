@@ -47,7 +47,7 @@ public sealed partial class ClientHostGame
             storage.BuildingSpaceState.IslandType = session.TerrainGlobals.IslandType;
             session.BuildFortObjectDevices(storage.Types, assets.Frames, storage.FactoryExecutor(), storage.BuildingExecutor());
             session.BuildIslandPostPopDevices(storage.Types, assets.Frames); session.BuildWorldGraphDevices(storage.Types);
-            session.WireTerrainPostPopGraph(); session.BuildPriestWorldDevices(audio.BindPriest(session));
+            session.WireTerrainPostPopGraph(); session.BuildPriestWorldDevices(MakeNativePriestEffects(audio, session));
             burning = new(session, startup, _driver.Screen, storage.Types, assets.Definitions, assets.Shapes, assets.ShapeImage, audio, ColorSortInput.OwnerTables);
             var tree = menu.Tree;
             session.BuildProductionWorldDevices(new()
@@ -85,6 +85,8 @@ public sealed partial class ClientHostGame
             session.BuildPriestDamageWorldDevices();
             // 실제 일반/건설 신전 피격도 같은 방어·삭제·연소·경고 UI를 빌린다.
             BindNativeGeneralDamageWorld(session);
+            // 같은 Native 상태/타이머가 실제 공간·플레어·펜스와 현재 진단을 빌린다.
+            session.BuildBombStatusWorldDevices((expression, file, line) => WriteNativeDiagnosticLog(29, $"{expression} {file}:{line:x}"));
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

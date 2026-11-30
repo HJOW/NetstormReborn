@@ -807,4 +807,8 @@
     <!-- 실제 Player→AI 피해 통지 래퍼의 원문144행을 사본 없이 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/player-damage-notice-x86.tsv" Link="X86/player-damage-notice-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 펜스 두 타입 부모의 독립 원문432행을 사본 없이 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/fence-type-parent-x86.tsv" Link="X86/fence-type-parent-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

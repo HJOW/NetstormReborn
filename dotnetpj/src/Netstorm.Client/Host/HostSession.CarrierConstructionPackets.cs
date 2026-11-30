@@ -18,6 +18,8 @@ public sealed partial class HostSession
         // 검토한 15행만 받으며 각 본체는 후속에서 잇는다.
         switch (entry)
         {
+            case 0x0041e320:
+                ReceiveWorldBombTimer(packet); return;
             case 0x0048f7f0:
             case 0x0048f8f0:
             case 0x004900e0:
@@ -28,7 +30,6 @@ public sealed partial class HostSession
             case 0x0048bfe0:
             case 0x0041e860:
             case 0x00420bf0:
-            case 0x0041e320:
             case 0x00448e90:
             case 0x00493f80:
             case 0x004205f0:

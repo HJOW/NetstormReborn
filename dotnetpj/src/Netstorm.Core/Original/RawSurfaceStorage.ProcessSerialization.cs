@@ -11,6 +11,11 @@ public sealed partial class RawSurfaceStorage
     /// <summary>실제 파생 클래스로 선택하고 현재 헤더/식별자/미작성 tail을 보존한다. 미이식 파생은 실패한다.</summary>
     public int SerializeProcessForm(SquidProcess process, Memory<byte> buffer, bool parentChanged, uint force)
     {
+        if (process is BombEffectTimerProcess timer)
+        {
+            byte[] header = GameAux().BombTimerHeader;
+            return checked((int)timer.WritePacket(buffer.Span, GameAux().BombTimerInitialLengthBox.Value, header[1], header[0]));
+        }
         if (process is DaisProcess dais)
         {
             byte[] header = GameAux().DaisProcessHeader;
