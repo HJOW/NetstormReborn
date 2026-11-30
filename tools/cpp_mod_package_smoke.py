@@ -23,13 +23,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)  # 원본/개발 자산 경로를 받지 않는 실행 인자다.
     parser.add_argument("--package", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--example", choices=("session-observer", "hello-observer"), default="session-observer")  # 배포된 두 고정 관찰 예제만 선택한다.
     args = parser.parse_args()  # 모든 실행 자료는 이 압축 해제 디렉토리 아래에서 찾는다.
     package, output = args.package.resolve(strict=True), args.output.resolve()  # 기존 검사 결과를 덮어쓰지 않는다.
     output.mkdir(exist_ok=False)
     for leaf in ("Netstorm.exe", "modding/v0/mod-api.js", "modding/v0/mod-math.js", "modding/v0/acorn.mjs"):
         if not (package / leaf).is_file():
             raise RuntimeError("배포 실행 자료 누락: " + leaf)
-    example = json.loads((package / "examples/modding/session-observer.nsmod.json").read_text(encoding="utf8"))  # ZIP의 실제 예제 원문이다.
+    example = json.loads((package / "examples/modding" / (args.example + ".nsmod.json")).read_text(encoding="utf8"))  # ZIP의 실제 예제 원문이다.
     normalized = normalize_package(example)  # WB/Acorn 정적 검사이며 guest를 실행하지 않는다.
     peer = None  # 예외에서도 이 검사 자신이 만든 프로세스만 정리한다.
     result = dict(passed=False, package=str(package), normalized=normalized)  # 최종 관측과 종료 결과를 보존한다.
@@ -71,10 +72,12 @@ def main():
             peer.close()
             result["exitCode"] = peer.exit_code
             logs = b"\n".join(path.read_bytes() for path in (peer.user / "logs").glob("*.log"))  # 정상 종료 후 flush된 실제 로그만 확인한다.
-            result["logSession"] = b'"mission":' in logs and b"example.session-observer" in logs
-            result["logTick"] = b'"second":' in logs and b'"sample":' in logs
+            result["logSession"] = b'"mission":' in logs and example["manifest"]["id"].encode("utf8") in logs
+            result["logTick"] = b'"sample":' in logs
             result["logPolicy"] = "info-buffered-until-warning-or-error"  # 정상 INFO만으로 디스크 로그 생성을 요구하지 않는다.
             result["passed"] = "error" not in result and peer.exit_code == 0 and "guestEntries" in result
+            if args.example == "hello-observer":
+                result["passed"] = result["passed"] and result["logSession"] and result["logTick"]  # 시작 경고가 연 파일에 후속 INFO도 기록되어야 한다.
         (output / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf8")
     print(json.dumps({key: value for key, value in result.items() if key not in ("normalized", "diagnostic")}, ensure_ascii=False))
     return 0 if result["passed"] else 1

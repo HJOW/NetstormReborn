@@ -1,0 +1,76 @@
+{
+  "unit": 1431,
+  "scope": "CP-POST-MOD-2",
+  "product": 1428,
+  "host": "HJOW-Athlon",
+  "lastDecompileHost": "HJOW-Athlon",
+  "noNativeBuild": true,
+  "dotnetPausedAt": "1.274",
+  "inventory": {
+    "entries": 2136,
+    "package": "H:\\Workspace\\git\\NetstormReborn\\extracted\\cpp-mod-guides-1431\\unpacked-한글\\NetstormReborn-cpppj",
+    "zipBytes": 208012387,
+    "zipSha256": "d5e4d7b85c0d65d13f2940667af3ce298f43850f27ec552362c4008c84aa53cc",
+    "distributionGuideLinks": 20,
+    "exeSha256": "f23741a0202aa3e2a8a7670a407cc5285d74b8a48697a06f363759dafcea035a"
+  },
+  "sourceGuideValidation": {
+    "codeFencesIdentical": true,
+    "anchors": 11,
+    "contractCoverage": true,
+    "cases": [
+      {
+        "case": "hello",
+        "exitCode": 0
+      },
+      {
+        "case": "static-no-evaluation",
+        "exitCode": 0
+      },
+      {
+        "case": "async",
+        "exitCode": 1
+      },
+      {
+        "case": "duplicate-key",
+        "exitCode": 1
+      },
+      {
+        "case": "no-overwrite",
+        "exitCode": 1
+      }
+    ],
+    "matchingCodeFences": 2,
+    "sourceGuideLinks": 32
+  },
+  "contractChecks": 14,
+  "live": {
+    "passed": true,
+    "guestEntries": {
+      "guestCreateEntered": 1,
+      "guestRegisterEntered": 1,
+      "guestStartEntered": 1
+    },
+    "elapsedGameSeconds": 3.1990000000223517,
+    "exitCode": 0,
+    "logSession": true,
+    "logTick": true,
+    "logPolicy": "info-buffered-until-warning-or-error"
+  },
+  "normalizedExampleSha256": "1bd9ad8bf39dd07c799df6e6c54b6dfd8c03376c5397a19eaac6663c8013181a",
+  "installFilesUnchanged": 2136,
+  "protectedFilesUnchanged": 3232,
+  "priorGameFilesUnchanged": 1393,
+  "newDistributionFiles": [
+    "docs/modding/mod-development.en.md",
+    "docs/modding/mod-development.ko.md",
+    "examples/modding/hello-observer.nsmod.json"
+  ],
+  "changedPriorDistributionFiles": [
+    "BUILD_INFO.txt",
+    "README.txt",
+    "examples/modding/README.txt",
+    "modding/lan-v1/contract.json"
+  ],
+  "lanWireAndExecutionSourcesUnchanged": true
+}

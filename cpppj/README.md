@@ -2,6 +2,8 @@
 
 2026-11-30 제품1428·배포1429는 QuickJS API0.1.0 MOD의 단일 플레이/일치하는 로컬 TCP 실행과 기존 ID 복구를 지원합니다. Options → Manage Mods에서 `.nsmod.json`을 가져온 뒤 Enable로 켜면 다음 미션/전투에 적용됩니다. 배포에는 신뢰 실행 자산·전체 라이선스·공통 예제와 한국어/영어 기본 안내가 포함됩니다. [배포 검증·제약·도구](../docs/exe/cpp-mod-distribution-1429-20261130.md)와 [현재 모딩 계획](../LEFT_JOBS.md#cpp-modding)을 참고하세요.
 
+MOD 제작은 [한국어 안내](../docs/modding/mod-development.ko.md)·[English guide](../docs/modding/mod-development.en.md)에서 시작하세요. 실행 가능한 `hello-observer.nsmod.json`과 소스 체크아웃용 정적 검사 `node tools/validate_mod_package.mjs <패키지>`를 제공하며, [배포1431](../docs/exe/cpp-mod-author-guides-1431-20261130.md)에 두 안내와 실제 검증한 예제를 동봉합니다.
+
 2026-11-29 제품1393은 영어·한국어·일본어·독일어·프랑스어·스페인어를 지원합니다. Options → Language에서 선택하며 공식 본문/도움말과11.01 추가 UI를 포함합니다. [원천·번역·검증](../docs/language-expansion-20261129.md)과 [현행 인계](../LEFT_JOBS.md)를 기준으로 보십시오. 아래1326 검증 요약은 이전 관문 기록입니다.
 
 **2026-11-22 현재 제품1326 / 표시 버전11.01. 자동 진행 잔여와 최종 M8 관문1327을 완료했다.** [현행 인계](../LEFT_JOBS.md)·[최종 보고](../docs/exe/cpp-m8-final-gate-1327-20261122.md)가 기준이다.

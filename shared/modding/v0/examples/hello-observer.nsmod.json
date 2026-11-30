@@ -1,0 +1,15 @@
+{
+  "format": "netstorm-mod-package",
+  "formatVersion": 1,
+  "manifest": {
+    "id": "example.hello-observer",
+    "name": "Hello observer",
+    "version": "1.0.0",
+    "apiVersion": "0.1.0",
+    "entry": "main.js",
+    "description": "Reads public state and opens a diagnostic log without changing game input."
+  },
+  "modules": {
+    "main.js": "// 미션마다 새 API와 별도 난수 상태를 받는다.\nexport default function registerMod(netstorm) {\n    // 경고 한 번으로 진단 파일을 열고 현재 미션/참가자 사본을 기록한다.\n    netstorm.on('sessionStart', () => netstorm.log('warn', JSON.stringify({ state: netstorm.getState(), players: netstorm.getPlayers() })));\n    // 1게임초 사건의 조회와 독립 난수를 기록하며 입력은 요청하지 않는다.\n    netstorm.on('tick', () => netstorm.log('info', JSON.stringify({ state: netstorm.getState(), selection: netstorm.getSelection(), sample: netstorm.randomInt(100) })));\n}\n"
+  }
+}

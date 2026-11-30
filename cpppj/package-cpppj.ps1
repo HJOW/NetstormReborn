@@ -481,6 +481,7 @@ function New-ReadmeText {
         'LAN에서는 참가자의 활성 목록/버전/정규화 원문/신뢰 실행 자료가 같아야 합니다. 새 ID 중도 참가는 지원하지 않습니다.',
         '조회와 원래 플레이 입력만 공개하며 직접 SP/피해 변경, 파일/네트워크/OS 기능은 공개하지 않습니다.',
         '자세한 설치/예제는 examples\modding\README.txt, 기계 판독 계약은 modding\v0\contract.json을 참고하세요.',
+        'MOD 제작 안내: docs\modding\mod-development.ko.md / mod-development.en.md.',
         '',
         '[설정 초기화]',
         '%USERPROFILE%\Saved Games\Netstorm\Saves\options.cfg 와 fullscreenStateFile.dat 를 지우면 기본 설정으로 돌아갑니다.',
@@ -516,6 +517,7 @@ function New-ModExamplesText {
         'NetStorm 11.01 MOD 예제 / MOD samples (API 0.1.0)',
         '',
         'session-observer.nsmod.json: 공개 세션 상태·게임 시각·독립 난수를 로그로 읽는 기본 예제입니다.',
+        'hello-observer.nsmod.json: 시작 경고로 로그 파일을 열어 조회·난수를 확인하는 제작 안내 예제입니다.',
         'tcp-probe.nsmod.json: LAN seed 기반 독립 난수와 실제 사제 선택 입력을 확인하는 예제입니다.',
         '두 예제는 자동 설치되지 않습니다. Options > Manage Mods > Import File에서 이 파일을 선택하세요.',
         '가져오기와 교체는 기본 꺼짐이며 Enable 후 다음 미션/전투를 시작합니다. 설치 중 모듈은 실행하지 않습니다.',
@@ -529,6 +531,7 @@ function New-ModExamplesText {
         'Samples are not auto-installed. Choose Options > Manage Mods > Import File and select a .nsmod.json file here.',
         'Import/replacement starts disabled. Enable it, then start the next mission or battle. Installation never evaluates the module.',
         'session-observer logs public state; tcp-probe checks independent seeded RNG and requests priest selection through normal input.',
+        'hello-observer opens a log with one initial warning, then logs public queries and independent RNG. Author guides: docs/modding/.',
         'Enter a tutorial and wait briefly for a basic single-player check. These samples do not automate victories, capture or sacrifice.',
         'Installed sources/settings/logs live under %USERPROFILE%\Saved Games\Netstorm\, not in this install folder.',
         'INFO is buffered in memory until a warning/error opens the log file and writes recent activity.',
@@ -538,6 +541,33 @@ function New-ModExamplesText {
         'Runtime and machine contracts: modding\v0\ and modding\lan-v1\. QuickJS-ng/Acorn/math license notices are bundled separately.'
     )
     return (($lines -join "`r`n") + "`r`n")
+}
+
+# 제작 안내의 배포 자산 링크를 실제 ZIP 경로로 바꾼다. 미동봉 소스 참조는 저장소 경로 설명으로 남긴다.
+function New-ModGuideText {
+    param([string] $GuidePath)
+    $guideText = [System.IO.File]::ReadAllText($GuidePath, [System.Text.Encoding]::UTF8) # 코드 예제 원문은 바꾸지 않는다.
+    $guideLinkMap = @{ # 두 안내가 ZIP 안에서 참조할 수 있는 실제 동봉 파일만 연결한다.
+        'mod-development.ko.md' = 'mod-development.ko.md'
+        'mod-development.en.md' = 'mod-development.en.md'
+        '../../shared/modding/v0/examples/hello-observer.nsmod.json' = '../../examples/modding/hello-observer.nsmod.json'
+        '../../shared/modding/v0/examples/session-observer.nsmod.json' = '../../examples/modding/session-observer.nsmod.json'
+        '../../shared/modding/lan-v1/examples/tcp-probe.nsmod.json' = '../../examples/modding/tcp-probe.nsmod.json'
+        '../../shared/modding/v0/contract.json' = '../../modding/v0/contract.json'
+        '../../shared/modding/v0/manifest.schema.json' = '../../modding/v0/manifest.schema.json'
+        '../../shared/modding/v0/cpp-bindings.json' = '../../modding/v0/cpp-bindings.json'
+        '../../cpppj/third_party/quickjs-ng/provenance.json' = '../../third-party/quickjs-ng/provenance.json'
+        '../../cpppj/third_party/acorn/provenance.json' = '../../third-party/acorn/provenance.json'
+        '../../cpppj/assets/modding/v0/math-sources.json' = '../../modding/v0/math-sources.json'
+    }
+    return [regex]::Replace($guideText, '\[([^\]]+)\]\(([^)]+)\)', {
+        param($guideMatch) # Markdown 링크의 표시 이름과 대상만 치환한다.
+        $guideLabel = $guideMatch.Groups[1].Value # 예제 JSON/JS를 건드리지 않는 표시 문자열이다.
+        $guideTarget = $guideMatch.Groups[2].Value # 소스 체크아웃 기준 상대 경로다.
+        if ($guideLinkMap.ContainsKey($guideTarget)) { return '[' + $guideLabel + '](' + $guideLinkMap[$guideTarget] + ')' }
+        if ($guideTarget -match '^[a-z]+://' -or $guideTarget.StartsWith('#')) { return $guideMatch.Value }
+        return $guideLabel + ' (source checkout: `' + $guideTarget + '`)' # 원천 근거를 깨진 로컬 링크로 배포하지 않는다.
+    })
 }
 
 # 저장소의 신뢰 실행 자산/고정 분석기/고지/공통 예제만 넣는다. 사용자 Saved Games/Mods는 탐색하지 않는다.
@@ -561,8 +591,13 @@ function Add-ModdingItems {
     }
     Add-FileItem -Items $Items -Entry ($PackageRootName + '/modding/lan-v1/contract.json') -Source (Join-Path $RepoRoot 'shared/modding/lan-v1/contract.json')
     Add-FileItem -Items $Items -Entry ($PackageRootName + '/examples/modding/session-observer.nsmod.json') -Source (Join-Path $RepoRoot 'shared/modding/v0/examples/session-observer.nsmod.json')
+    Add-FileItem -Items $Items -Entry ($PackageRootName + '/examples/modding/hello-observer.nsmod.json') -Source (Join-Path $RepoRoot 'shared/modding/v0/examples/hello-observer.nsmod.json')
     Add-FileItem -Items $Items -Entry ($PackageRootName + '/examples/modding/tcp-probe.nsmod.json') -Source (Join-Path $RepoRoot 'shared/modding/lan-v1/examples/tcp-probe.nsmod.json')
     Add-TextItem -Items $Items -Entry ($PackageRootName + '/examples/modding/README.txt') -Text (New-ModExamplesText) -UseBom $true
+    foreach ($guideLanguage in @('ko', 'en')) { # 제작자용 두 언어 안내를 동봉하고 자산 링크를 배포 경로에 맞춘다.
+        $guideName = 'mod-development.' + $guideLanguage + '.md' # 두 파일은 같은 디렉토리에서 서로 연결된다.
+        Add-TextItem -Items $Items -Entry ($PackageRootName + '/docs/modding/' + $guideName) -Text (New-ModGuideText -GuidePath (Join-Path $RepoRoot ('docs/modding/' + $guideName))) -UseBom $true
+    }
 }
 
 # 목록에 파일 항목을 추가한다. 압축할 때 원본 파일을 스트림으로 읽는다.
@@ -809,6 +844,8 @@ function Test-ZipPackage {
                 'modding/v0/manifest.schema.json', 'modding/v0/cpp-bindings.json',
                 'modding/lan-v1/contract.json', 'third-party/acorn/LICENSE',
                 'examples/modding/session-observer.nsmod.json', 'examples/modding/tcp-probe.nsmod.json',
+                'examples/modding/hello-observer.nsmod.json',
+                'docs/modding/mod-development.ko.md', 'docs/modding/mod-development.en.md',
                 'examples/modding/README.txt')) {
                 if (-not $actual.ContainsKey($PackageRootName + '/' + $requiredModEntry)) {
                     $problems.Add('MOD 필수 배포 항목 누락: ' + $requiredModEntry)
