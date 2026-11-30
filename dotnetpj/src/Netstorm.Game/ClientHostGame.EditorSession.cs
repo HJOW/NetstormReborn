@@ -52,6 +52,7 @@ public sealed partial class ClientHostGame
             var tree = menu.Tree;
             session.BuildProductionWorldDevices(new()
             {
+                CarrierContent = audio.CarrierContentHooks(session),
                 ConfigInt = key => startup.Configuration.GetInt(key),
                 Gump = id => id < tree.Create.Entries.Length ? tree.Create.Entries[id] : throw new ArgumentOutOfRangeException(nameof(id), "Editor 생산 Gump 실제 등록ID 범위"),
                 Handle = (token, code, first, second) => (tree.EventHooks.Handle ?? throw new InvalidOperationException("Editor 생산 실제 Gump 가상 처리 없음"))(token, code, first, second),
