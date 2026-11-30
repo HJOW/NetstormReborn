@@ -454,7 +454,7 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Load.cs
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PathCleanup.cs	baf141ebe8d2893459a1b18ea74a6caa88504468	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PlayerRecords.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PlayerWorld.cs	b43574aea7f7f56a6d761b0fd50846017c84cd5a	port
-cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PriestWorld.cs	9b6e770b4d364cab5ff6107634b9504699c0e6ea	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PriestWorld.cs	aba670c66e0475f43bb845cf029b23a93c863685	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Production.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.ProductionSync.cs	baf141ebe8d2893459a1b18ea74a6caa88504468	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.RainAviaryPackets.cs	1f9e94a4b10c21fa18d8798978756e3caefd1845	port
@@ -631,7 +631,7 @@ cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Path.cs	14fd017c3b6ca87880374e044e3ac00bf0575c2e	port
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Process.cs	bd2941f45080bdd3254baaa727a14ac4137d64cf	port
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.ProcessSerialization.cs	1ca5743753f545595f1582a4e5d0f3ae4f35ee00	port
-cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Regular.cs	9e6082105193408483a51b8cb8f82a6ac3fbd992	port
+cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Regular.cs	aba670c66e0475f43bb845cf029b23a93c863685	port
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Resources.cs	bd2941f45080bdd3254baaa727a14ac4137d64cf	port
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.Space.cs	b1742e6dfd522500cb2433fed1bc3b76da49e41c	port
 cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.State.cs	b57e654b8740e2abfb692750cd85a1128be12a03	port
@@ -2362,3 +2362,5 @@ cpppj/src/o/RawIslandRuntime.cpp	Netstorm.Core/Original/RawIslandRecordQueries.c
 cpppj/src/o/RawIslandRuntime.h	Netstorm.Core/Original/RawIslandRecordQueries.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	L1
 cpppj/src/client/ClientConstructionRandomPlacement.cpp	Netstorm.Client/ClientConstructionGlobals.RandomPlacement.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	session
 cpppj/src/client/ClientConstructionGlobals.h	Netstorm.Client/ClientConstructionGlobals.RandomPlacement.cs	ac8d9e2d8e570ba4d505c7d785ad629c7ae090b4	session
+cpppj/src/client/RawSurfaceRitual.cpp	Netstorm.Core/Original/RawSurfaceStorage.ForcefieldRegular.cs	aba670c66e0475f43bb845cf029b23a93c863685	L1
+cpppj/src/o/RawDaisDeletion.cpp	Netstorm.Core/Original/RawSurfaceStorage.ForcefieldRegular.cs	aba670c66e0475f43bb845cf029b23a93c863685	L1

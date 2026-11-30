@@ -339,6 +339,9 @@ public sealed class RawPriestWorldBindings : IDisposable
     public RawPriestForcefield Forcefield { get; }
     /// <summary>이동·도착·삭제가 공유하는 실제 Carrier다.</summary>
     public RawCarrierPreDestroy Carrier { get; }
+
+    /// <summary>Native 저장소와 같은 실제 보호막 정기 본체를 후속 장치가 초기화 없이 빌린다.</summary>
+    public RawForcefieldRegular ForcefieldRegularBody => _fieldRegular;
     /// <summary>Halt·후처리와 같은 지면 검사다.</summary>
     public RawCarrierCheck CarrierCheck { get; }
     /// <summary>미션 결과까지 같은 목록과 소유자 상태다.</summary>

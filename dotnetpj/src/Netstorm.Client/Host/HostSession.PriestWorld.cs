@@ -75,6 +75,7 @@ public sealed partial class HostSession
         {
             // Native 삭제와 사제 소비자가 같은 현재 finder/권한·목록/보호막 조회 본체를 빌린다.
             live.SharedCarrier ??= nativeStorage.CarrierPre(); live.SharedForcefield ??= nativeStorage.PriestForcefield(); live.SharedPriestPre ??= nativeStorage.PriestPre();
+            live.SharedForcefieldRegular ??= nativeStorage.ForcefieldRegular();
         }
 
         PriestState.Carrier.SharedLoadingDepth = () => _worldLoadingDepth;
