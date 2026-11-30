@@ -1140,8 +1140,8 @@ cpppj/src/o/RawConstructionLifetime.h	Netstorm.Core/Original/RawConstructionLife
 cpppj/src/o/RawConstructionLifetime.h	Netstorm.Core/Original/RawRenderRegistry.cs	3e6286eb8bab56d6cbf26b35d567ab410ac1afde	L1
 cpppj/src/o/RawConstructionLocal.h	Netstorm.Core/Original/RawAiDeployment.cs	3a0459751adcd933f0d8009b224a4b45f1c6fc65	port
 cpppj/src/o/RawConstructionPacket.cpp	Netstorm.Client/ClientVariablePacketObservers.cs	77a0c3a47d5e54547da7fb0bb242161c3cd8020b	port
-cpppj/src/o/RawConstructionPlace.cpp	Netstorm.Core/Original/RawConstructionPlace.cs	397b93b3fdafb068f8615beb438f8bef4e7018b1	port
-cpppj/src/o/RawConstructionPlace.h	Netstorm.Core/Original/RawConstructionPlace.cs	397b93b3fdafb068f8615beb438f8bef4e7018b1	port
+cpppj/src/o/RawConstructionPlace.cpp	Netstorm.Core/Original/RawConstructionPlace.cs	792ede4ad3953e7cfd614ba8ea444ac8d12232a2	port
+cpppj/src/o/RawConstructionPlace.h	Netstorm.Core/Original/RawConstructionPlace.cs	792ede4ad3953e7cfd614ba8ea444ac8d12232a2	port
 cpppj/src/o/RawConstructionProcess.cpp	Netstorm.Core/Original/RawConstructionProcess.cs	c649f855d7f19a87fe78fb5abd14d0024db57544	port
 cpppj/src/o/RawConstructionProcess.h	Netstorm.Core/Original/RawConstructionProcess.cs	c649f855d7f19a87fe78fb5abd14d0024db57544	port
 cpppj/src/o/RawConstructionVisual.cpp	Netstorm.Core/Original/RawConstructionVisual.cs	aeb716130615169471daa2a03227af9e97f643c9	L1
@@ -1885,8 +1885,8 @@ cpppj/src/o/SquidProcess.h	Netstorm.Core/Original/RawSquidProcessHost.Devices.cs
 cpppj/src/o/SquidProcess.h	Netstorm.Core/Original/RawSquidProcessHost.cs	02b00b124e9a6d5de4314878926ede9135b5b4bb	port
 cpppj/src/o/SquidProcess.h	Netstorm.Core/Original/RawSquidProcessState.cs	02b00b124e9a6d5de4314878926ede9135b5b4bb	port
 cpppj/src/o/SquidReward.cpp	Netstorm.Core/Original/RawHitPoints.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	L1
-cpppj/src/o/SquidReward.cpp	Netstorm.Core/Original/RawSquidReward.cs	3d038e510444a9c7448b6d4c88cc84f78446d395	L1
-cpppj/src/o/SquidReward.h	Netstorm.Core/Original/RawSquidReward.cs	bd2941f45080bdd3254baaa727a14ac4137d64cf	port
+cpppj/src/o/SquidReward.cpp	Netstorm.Core/Original/RawSquidReward.cs	792ede4ad3953e7cfd614ba8ea444ac8d12232a2	L1
+cpppj/src/o/SquidReward.h	Netstorm.Core/Original/RawSquidReward.cs	792ede4ad3953e7cfd614ba8ea444ac8d12232a2	port
 cpppj/src/o/SquidReward.h	Netstorm.Core/Original/RawSurfaceStorage.Types.cs	bd2941f45080bdd3254baaa727a14ac4137d64cf	port
 cpppj/src/o/SquidSpatial.cpp	Netstorm.Core/Rules/SpotMap.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	L1
 cpppj/src/o/SquidUnpop.cpp	Netstorm.Core/Original/OriginalUnpopDisplay.cs	7bf9248b30d9e56b1169b4ae157a71f0f117f4c4	L1
@@ -2378,5 +2378,7 @@ cpppj/src/o/RawConstructionConfirm.h	Netstorm.Core/Original/RawConstructionConfi
 cpppj/src/o/RawConstructionConfirm.cpp	Netstorm.Core/Original/CanonDecoder.cs	04e5aa1a2bcdfdf83dc8af63de3f2850efb1d710	L1
 cpppj/src/o/RawConstructionRequest.cpp	Netstorm.Core/Original/RawConstructionRequest.cs	2874712bb5631ff2944fa86e3e69ffb1ff0b5862	L1
 cpppj/src/o/RawConstructionRequest.h	Netstorm.Core/Original/RawConstructionRequest.cs	2874712bb5631ff2944fa86e3e69ffb1ff0b5862	L1
-cpppj/src/o/RawConstructionPlace.cpp	Netstorm.Core/Original/RawConstructionPlace.Financial.cs	397b93b3fdafb068f8615beb438f8bef4e7018b1	port
-cpppj/src/o/RawConstructionPlace.h	Netstorm.Core/Original/RawConstructionPlace.Financial.cs	397b93b3fdafb068f8615beb438f8bef4e7018b1	port
+cpppj/src/o/RawConstructionPlace.cpp	Netstorm.Core/Original/RawConstructionPlace.Financial.cs	792ede4ad3953e7cfd614ba8ea444ac8d12232a2	port
+cpppj/src/o/RawConstructionPlace.h	Netstorm.Core/Original/RawConstructionPlace.Financial.cs	792ede4ad3953e7cfd614ba8ea444ac8d12232a2	port
+cpppj/src/o/RawConstructionPlace.cpp	Netstorm.Core/Original/RawConstructionPlace.Placement.cs	792ede4ad3953e7cfd614ba8ea444ac8d12232a2	L1
+cpppj/src/o/RawConstructionPlace.h	Netstorm.Core/Original/RawConstructionPlace.Placement.cs	792ede4ad3953e7cfd614ba8ea444ac8d12232a2	L1

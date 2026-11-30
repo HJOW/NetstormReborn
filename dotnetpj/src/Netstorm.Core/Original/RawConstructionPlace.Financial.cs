@@ -64,8 +64,7 @@ public sealed partial class RawConstructionPlace
     {
         RequirePatch();
         Memory<byte> selected = _currentFinancialPlayers is not null ? FinancialPlayers() : _financialPlayers;
-        if (type >= _types.Count || type > byte.MaxValue) throw new ArgumentOutOfRangeException(nameof(type), "건설 비용 TYPE 범위");
-        float cost = _types[(int)type].Cost;
+        float cost = ConstructionType(type).Cost;
         if (player > 8) throw new ArgumentOutOfRangeException(nameof(player), "건설 비용 Player 번호 범위");
         int offset = checked((int)player * 180);
         uint flags = selected.IsEmpty ? _state.PlayerFlags[player] : BinaryPrimitives.ReadUInt32LittleEndian(selected.Span[(offset + 0x54)..]);

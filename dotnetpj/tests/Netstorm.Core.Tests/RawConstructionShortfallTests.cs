@@ -128,7 +128,7 @@ public sealed class RawConstructionShortfallTests
     /// <summary>현재 Player의 비정렬 비용 부족 DWORD를 읽는다.</summary>
     private static uint Flags(byte[] raw, int player) => BinaryPrimitives.ReadUInt32LittleEndian(raw.AsSpan(player * 180 + 0x54));
     /// <summary>원문 실행기의 사건 문자열과7/11BYTE 통지를 만드는 명시 경계를 준비한다.</summary>
-    private static ConstructionPlaceHooks Hooks(List<string> events) => new()
+    internal static ConstructionPlaceHooks Hooks(List<string> events) => new()
     {
         StoredSp = _ => throw new InvalidOperationException("직접 비용 부족은 잔액을 조회하지 않는다"),
         AddLocalSp = delta => events.Add($"L:{BitConverter.SingleToUInt32Bits(delta)}"),

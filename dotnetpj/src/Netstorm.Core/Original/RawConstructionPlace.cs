@@ -50,7 +50,7 @@ public sealed partial record ConstructionPlaceHooks
     public Action<uint, ConstructionMoneyNotice>? SendMoney { get; init; }
 }
 
-/// <summary>cpppj/src/o/RawConstructionPlace.cpp의 환불·SP와 비용 부족 본체다. 조각 배치는 후속 이식한다.</summary>
+/// <summary>cpppj/src/o/RawConstructionPlace.cpp의 배치·환불·SP와 비용 부족 본체다.</summary>
 public sealed partial class RawConstructionPlace
 {
     /// <summary>원문 x87 signed64 정수 변환의 배타적 절댓값 상한이다.</summary>
@@ -74,8 +74,7 @@ public sealed partial class RawConstructionPlace
     /// <summary>현재 TYPE 비용을 signed64로 절삭한 낮은 DWORD를 환불한다. CD는 양수 통지만 보낸다.</summary>
     public void Refund(uint type, uint player)
     {
-        if (type >= _types.Count || type > byte.MaxValue) throw new ArgumentOutOfRangeException(nameof(type), "건설 환불 TYPE 범위");
-        OriginalTypeRecord record = _types[(int)type]; bool patch = Pool.Edition == OriginalEdition.Patch1078;
+        OriginalTypeRecord record = ConstructionType(type); bool patch = Pool.Edition == OriginalEdition.Patch1078;
         if (patch && type == _state.CurrentNuggetType()) return;
         double cost = record.Cost;
         int amount = !double.IsFinite(cost) || Math.Abs(cost) >= FtolLimit ? 0 : unchecked((int)(long)cost);

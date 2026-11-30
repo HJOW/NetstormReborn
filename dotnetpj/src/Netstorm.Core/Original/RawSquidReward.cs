@@ -429,16 +429,17 @@ public sealed class RawSquidReward
         });
     }
 
-    /// <summary>객체가 HP 를 갖는지 확인한다. 받침(dais)은 abstract 비트가 정한다.</summary>
+    /// <summary>객체가 HP를 갖는지 확인한다. 받침은 PATCH+40/CD+35의 abstract 비트가 정한다.</summary>
     /// <param name="sid">대상 슬롯 번호.</param>
     public bool HasHitPoints(int sid)
     {
         ReadOnlySpan<byte> raw = Raw(sid);
         OriginalTypeRecord type = CurrentTypes[raw[TypeOffset]];
-        return (type.Flags2 & DaisKind) != 0 ? (raw[ExtraOffset] & 1) != 0 : (type.Flags1 & HasHitPointBit) != 0;
+        int extra = _pool.Edition == OriginalEdition.Patch1078 ? ExtraOffset : 35;
+        return (type.Flags2 & DaisKind) != 0 ? (raw[extra] & 1) != 0 : (type.Flags1 & HasHitPointBit) != 0;
     }
 
-    /// <summary>객체의 최대 HP. 받침은 abstract 면 0, 아니면 제단 타입 HP 다.</summary>
+    /// <summary>객체의 최대 HP다. 받침은 판본별 abstract 비트가 켜져 있으면 제단 HP, 꺼져 있으면0이다.</summary>
     /// <param name="sid">대상 슬롯 번호.</param>
     public int MaxHitPoints(int sid)
     {
@@ -448,7 +449,8 @@ public sealed class RawSquidReward
         {
             return TypeHitPoints(raw[TypeOffset]);
         }
-        return (raw[ExtraOffset] & 1) != 0 ? TypeHitPoints(_state.ReadAltarType()) : 0;
+        int extra = _pool.Edition == OriginalEdition.Patch1078 ? ExtraOffset : 35;
+        return (raw[extra] & 1) != 0 ? TypeHitPoints(_state.ReadAltarType()) : 0;
     }
 
     /// <summary>
