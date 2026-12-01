@@ -23,6 +23,8 @@ export function makeSessionEditorCheckpoint(owner, installState) {
     const world = makeExistingEditorWorldLoad(owner, installState, () => state.alternate); // 신규 자료 정상 복귀 뒤에만 바뀐 alternate를 읽는다.
     return {
         state, world,
+        // 후속 UI가 다른 Session의 완료 표식을 잘못 빌리지 않게 실제 수명 소유자를 확인한다.
+        owns: (current) => current === owner,
         install: (effects, readOnlyForts, files) => {
             if (!installState.configured || !installState.bound || owner.loaded || state.started || world.state.started) throw new Error('편집 checkpoint의 실제 지연 조립/한 번 설치 계약');
             state.started = true; state.running = true;
