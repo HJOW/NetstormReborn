@@ -62,6 +62,6 @@ export function editorCheckpointScene(t, kind = 'existing', additionalServices =
         load: devices.bindLoad({ wrongName: () => { throw new Error('현재 이름 불일치'); }, tooManyTypes: () => { throw new Error('현재 TYPE 수 범위'); }, rejectFile: (name) => { events.push('reject'); files.remove(decodeEditorManagerName(name)); } }),
         invalid: { log: (...args) => { events.push(args); }, isDefaultName: () => names.current === 'Default', erase: (name) => files.remove(name) }, startup: { configInt: (key) => configParseLong(config.get(key)) },
     };
-    const checkpoint = makeSessionEditorCheckpoint(owner, selectedExtension.state); return { owner, session, checkpoint, effects, files, file, sourceRoot, original, config, names, events, playerRecords, inputQueue };
+    const checkpoint = makeSessionEditorCheckpoint(owner, selectedExtension.state); return { owner, session, checkpoint, effects, files, file, sourceRoot, original, config, names, events, playerRecords: owner.playerRecords, inputQueue };
 }
 

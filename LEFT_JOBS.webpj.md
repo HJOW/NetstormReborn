@@ -6,7 +6,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-02 재개, 마지막 편집 단위 WB04-E1576·같은 Client 준비 월드 대여)
+### 0.1 현재 값 (2026-12-02 재개, 마지막 편집 단위 WB04-E1577·실제 Native Fort 준비 부모)
 
 - **webpj 실행·플레이**
   - **화면·메뉴:** 브라우저 ‘클릭하여 시작’(첫 적재 뒤 최소 6초, E1308), 시작 title 그림, 메인 메뉴·캠페인/데모 목록·도움말·옵션·Credits와 개발용 지형 미리보기가 동작한다. 옵션에는 Reset All 게임 안 확인 창, 6개 언어 선택(E1504), 프레임 출력 기본·향상(잠김)(E1503), 모드 관리(E1483), 설정·진행 JSON 복사/불러오기(E1487)가 있다. 메인 메뉴 중앙 타이틀은 원래 비율로 화면 높이에 맞춰 가로 중앙에 그리고 클릭 시작 화면도 같은 배경을 쓴다(E1541, 네 판본 공통 사용자 요청, 버튼·입력·인트로 순서 유지, [근거](docs/main-menu-full-height-20261201.md)). Campaign ▸ Skirmish 구분선과 선택 아이콘은 원본 자료로 맞췄다(E1489, [근거](docs/webpj-skirmish-selection-icons-20261129.md)).
@@ -31,7 +31,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **미완성:** 다중 모니터 물리 확인(EL-5c3)·업스케일(EL-6)·MCP(EL-7)·편집 Session 이후(EL-8b2d5~e)·LAN/로컬 서버(EL-9)·10차 버그(EL-10)·ARM64 실제 실행/리눅스·맥 배포(EL-11b3·c·d)·CSP 등 보안 검사(EL-12)·문서(EL-13).
 - **elecpj 원본과의 동일성:** 게임 코어는 webpj의 L2·L3 판정을 공유한다(플랫폼 주입 뒤 웹 기본값 L2 세 화면비0픽셀 E1508, Electron 두 실행의 90/130프레임 화면·덤프 동일 E1516). cpppj와 직접 맞춘 것은 `options.cfg` 왕복(E1513)·해상도 표(E1520)·로그 규칙(E1517)·전체화면 설정 왕복(E1521)이고, Edit 부모 대부분은 원본 x86 관측 입력으로 대조했다(E1527·E1530~E1533·E1535·E1537~E1539). Electron 창의 cpppj 오라클 L2 대조와 fort 파일 cpppj 교차 열기(EL-8c2)는 후속이다.
 - **기준 값(2026-12-02 정리 재확인)**
-  - **마지막 완료 단위:** E1576 같은 실제 Client 준비 월드/Player/Core 대여·기존/신규 checkpoint(관련64·Electron전체254·양쪽lint/빌드, [근거](docs/elecpj-session-prepared-world-20261202.md)). E1575 Client 공통12 장기 기본 F도 완료했다([근거](docs/webpj-client-default-canonical-20261202.md)). E1574 최종50게임/3공통 수신·E1573 시나리오 파일·E1572 같은 Session 전송도 완료했다. Native 기본값 묶음/실제 DOM·편집 입력·재접속/질문UI·Guide 미션 요청·준비 대여·제품 명령은 후속이다.
+  - **마지막 완료 단위:** E1577 실제 Native Fort 준비 부모·전체 정리/새 전송·같은 TEST01 checkpoint(집중5·Electron전체259·lint/빌드, [근거](docs/elecpj-native-fort-state-20261202.md)). E1576 같은 Client 준비 대여도 완료했다([근거](docs/elecpj-session-prepared-world-20261202.md)). E1575 Client 공통12 장기 기본 F도 완료했다([근거](docs/webpj-client-default-canonical-20261202.md)). E1574 최종50게임/3공통 수신·E1573 시나리오 파일·E1572 같은 Session 전송도 완료했다. Native 기본값 묶음/실제 DOM·편집 입력·재접속/질문UI·Guide 미션 요청·준비 대여·제품 명령은 후속이다.
   - **최신 cpppj:** 제품1435·배포 ZIP1431(제품1428, 1433·1435 수정 미포함). 웹 이식 기준선 `225553df`(제품 1313)와 고정 오라클은 자동 교체하지 않으며 16:9 1280 확인용 CP1384 오라클(`3f12a2bd4`)만 따로 있다. **웹 판정 필요0(2026-12-02 정리 재실행도0): E1511 판정20행·제외13행, CP1435 메뉴 타이틀3행은 E1541에서 ② 재반영(base `44e79e4dc`). Electron LAN 반영은 EL-9f에 남는다([3.6](#cpp-delta)).**
   - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,907,579바이트(E1576, 크기 관문9,900,000바이트), Electron 번들5,927,755바이트(E1576 빌드, Git 제외), 공개 자산 매니페스트509파일(E1504), fixture manifest1,340항목.
   - **작업 지시(2026-12-02 goal 재개):** 이 문서의 잔여 작업을 모두 진행한다. 단위별 문서 갱신·로컬 커밋, 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 나머지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 1-3/1-4는 사용자 완주와 기존 자동 관찰 기록을 보존한다([당시 인계](docs/webpj-supported-autoplay-pause-20261129.md)). 사람 검수·물리 환경·외부 자료 대기는 새 결과 없이 완료로 바꾸지 않는다.
@@ -47,7 +47,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 #### 다음 작업
 
-- **재개 상태(2026-12-02 사용자 goal):** E1560 실제 checkpoint·E1561 UI 모듈/State 확정 뒤 loaded·E1562~1565 실제 Client 저장 상태·E1564 이름/Guide·E1566 보호 파일 IPC와 실제 checkpoint를 완료했다. 실제 DOM/편집 입력·재접속/질문UI·Guide 미션 요청·준비 대여와 제품 명령은 남는다. E1565 새 공유 소스의 Node26 전체7,101건도 통과했다. E1567 공용 접속 복제/고정 F·장기 baseline 기반을 완료했고, E1568 실제 EditorLocalTransport 양끝도 완료했다. E1572 같은 Session 전송과 E1574 최종 실제 수신 등록도 완료했다. E1575 공통 Client 기본값·E1576 준비 대여를 완료했다. 다음은 Native cleanup/prefix의 실제 부모·State1·4 프레임과 EL-8b3 제품 진입/입력 연결이다. 물리 다중 모니터·ARM64는 대기한다.
+- **재개 상태(2026-12-02 사용자 goal):** E1560 실제 checkpoint·E1561 UI 모듈/State 확정 뒤 loaded·E1562~1565 실제 Client 저장 상태·E1564 이름/Guide·E1566 보호 파일 IPC와 실제 checkpoint를 완료했다. 실제 DOM/편집 입력·재접속/질문UI·Guide 미션 요청·준비 대여와 제품 명령은 남는다. E1565 새 공유 소스의 Node26 전체7,101건도 통과했다. E1567 공용 접속 복제/고정 F·장기 baseline 기반을 완료했고, E1568 실제 EditorLocalTransport 양끝도 완료했다. E1572 같은 Session 전송과 E1574 최종 실제 수신 등록도 완료했다. E1575 공통 Client 기본값·E1576 준비 대여를 완료했다. E1577 Native cleanup/prefix 부모도 같은 실제 자식에 연결했다. 다음은 최종 UI 공개/packet-source coordinator·State1·4 프레임과 EL-8b3 제품 진입/입력 연결이다. 물리 다중 모니터·ARM64는 대기한다.
 
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다. 끝낸 단위는 [완료 이력 요약](#e951-e1081)에 있다.
 
@@ -94,6 +94,7 @@ webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따
 - 실제 Session State Notify 파일 저장 연결 E1558([근거](docs/elecpj-session-fort-file-save-20261202.md))
 - 시작 상태 검사 부모 E1559(원본390관측, [근거](docs/elecpj-startup-state-check-20261202.md))
 - 실제 외곽 Session의 기존/신규 checkpoint 조립 E1560(전체TEST01·부재/손상·실패/반납·미션 조기 반환, [근거](docs/elecpj-session-editor-checkpoint-20261202.md))
+- 실제 Native Fort 준비 부모 E1577(전체 정리·Player/전송/기본F·카메라/청크/옵션과 TEST01 checkpoint, [근거](docs/elecpj-native-fort-state-20261202.md)); 제품 coordinator·DOM/입력은 후속이다.
 - 같은 실제 Client 준비 World·Player/Core 대여 E1576(관련64·Electron전체254·양쪽lint/빌드, [근거](docs/elecpj-session-prepared-world-20261202.md)); 실제 Native cleanup/prefix·제품 DOM/입력은 후속이다.
 - 사용자 webpj 캠페인2-4·2-5·3-1 직접 플레이 완주 보고 반영 E1550(2026-12-02, [근거](docs/webpj-manual-play-results-20261201.md)); 코드/회귀 주기는 바꾸지 않았다.
 - 전체 회귀 E1397~E1504(이력은 위 보관본 표의 ‘전체 회귀’ 행)·E1508·E1510·E1512·E1514·E1518·E1520·E1522·E1526·E1528·E1530·E1534·E1536·E1538(0.1 전체 회귀)
@@ -486,6 +487,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
             - UI 모듈/State 확정 연결 완료(E1561): 같은 실제 checkpoint 뒤 커서/배치와 후처리를 준비하고 실제 Native State ret/다음4 증빙 뒤 loaded를 한 번 공개한다. 실제 DOM·편집 입력/IPC와 준비 대여는 후속이다. [근거](docs/elecpj-session-editor-install-ui-20261202.md)
             - 실제 Client 이름/Guide 연결 완료(E1564): 같은 현재/예약 이름·Config/dirty와 전체 snapshot/Notify·보호 rename, 실제 kind0 대상의 Guide/미션 전역 해제와 기본 이름을 검증했다. Guide 미션 요청·준비 대여/제품 UI는 후속이다. [근거](docs/elecpj-session-editor-fort-names-20261202.md)
             - 준비된 같은 Client 대여 완료(E1576): 실제 Gameplay/Surface/Player/Core/SP/Kernel과 먼저 열린 전송/큐를 재초기화 없이 빌리고 기존 TEST01/신규 checkpoint·실패를 검사했다. 실제 Native cleanup/prefix 부모와 제품 DOM/입력은 후속이다. [근거](docs/elecpj-session-prepared-world-20261202.md)
+            - Native Fort 준비 부모 완료(E1577): 실제 전체 State 정리 뒤 같은 새 Player/Core/EditorLocalTransport·Client 기본값·카메라/청크/옵션을 구성하고 TEST01 checkpoint에 직접 이어 주었다. packet-source coordinator·최종 UI/제품 입력은 후속이다. [근거](docs/elecpj-native-fort-state-20261202.md)
           - [ ] EL-8b2d5c 신규 맵 접합 — b1 `RawNewFort`·b2c 장치를 같은 저장소에 연결한다. 완료 기준: 새 맵 준비와 실패·반납 검사.
             - 초기 자료 연결 완료(E1555): 같은 Client ID/handle/Core/seed·분산SP/게임난수·Subscriber/Territory/Money/State. 신규 manager/alternate/재읽기와 전체 checkpoint는 후속이다. [근거](docs/elecpj-session-new-fort-data-20261202.md)
             - 신규 전체 checkpoint 내부 완료(E1560): 실제 manager/State/자료/Subscriber 재읽기·alternate1·World/snapshot/Player와 저장을 검증했다. 비영 SavedState·실제 GUI/준비 대여는 후속이다. [근거](docs/elecpj-session-editor-checkpoint-20261202.md)
