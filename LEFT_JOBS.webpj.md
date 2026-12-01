@@ -38,15 +38,15 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **모딩 진행 범위:** WB가 공통 계약을 주도한다. WB 구현·자동 검증(E1470~E1484)과 cpppj CP-MOD-1~5(1396~1429, CPP–WB 대조 일치)는 끝났고 DN MOD-2~4 결과와의 적합성 대조만 남았다([3.7절](#modding-api)). elecpj는 webpj JS 모드 API를 그대로 쓴다(AGENTS 14차).
   - **재적용 금지:** CP 오류 문맥/Residence/epoch 초안은 E1390~E1392 제품에 반영했다. `webpj/extracted/cpp-post1381-plan-20261127.json`의 clock 판정은 E1392로 대체됐다.
 - **전체 회귀**
-  - **최신 전체 통과:** E1552 정기 Node22.23.5가 E1557 최종 공유 소스로 **7,098/7,098**(1,065.200초, `extracted/webpj-e1552-node22-tests.log`)을 통과했다. Node26 최신 전체 통과는 E1548 **7,093/7,093**(947.562초)이며 E1552는수정중번들1실패/7,096 뒤 관련14건 통과, E1556 Node26을 순차 실행 중이다. [메뉴 비교 보완](docs/webpj-historical-menu-oracle-20261202.md)
-  - **주기:** E1552 Node26은7,095/7,096·수정 중 번들1실패(1,277.887초), 최종 관련14건 통과다. E1557 최종 빌드 뒤 Node22 7,098/7,098 완료 → E1556 Node26 진행 중(`extracted/webpj-e1556-node26-tests.log`)이다. E1560 Node26·Node22 묶음은 현재 실행 뒤 순차 대기이며, 다음 새 주기는E1564 Node26·E1568 Node26/22다. elecpj 전체/lint는 단위마다 통과시킨다.
+  - **최신 전체 통과:** E1556 Node26.13.0 **7,098/7,098**(647.333초, `extracted/webpj-e1556-node26-tests.log`), 앞서 순차 완료한 E1552 Node22.23.5도 E1557 최종 공유 소스로 **7,098/7,098**(1,065.200초, `webpj-e1552-node22-tests.log`)이다. 실패/취소/미실행0. E1552 Node26 수정 중 번들1실패는 최종 재빌드와 관련14건·이 두 전체 회귀로 해소됐다.
+  - **주기:** E1552 Node22 → E1556 Node26 각7,098건을 순차 완료했다. E1560 정기 묶음 Node26 → Node22를 순차 실행 중(`extracted/webpj-e1560-node26-tests.log`·`webpj-e1560-node22-tests.log`)이다. 다음 새 주기는E1564 Node26·E1568 Node26/22다. elecpj 전체/lint는 단위마다 통과시킨다.
   - **Chromium:** E1313 전 미션 시작 상태 옵트인 전체 32/32 통과. 기존 전체 e2e는 E1312 199건 중 186 통과·12 옵트인 미실행·한국어 브리핑 1건 부하 중 시간 초과(단독·3회 반복 통과)다. 고정 시각 L2·L3 e2e와 단위별 검사 목록은 [E1327 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261124-through-wb04-e1327)과 각 단위 문서를 따른다.
 
 <a id="next"></a>
 
 #### 다음 작업
 
-- **재개 상태(2026-12-02 사용자 goal):** E1560에서 실제 외곽 Session의 기존 전체fort/신규/손상 복구·실패/반납과 미션 조기 반환 checkpoint를 검증했다(Electron178/178). 실제 SavedState/재접속·활성 Guide/이름·준비 대여/후반 UI/최종 loaded 및 제품 명령/IPC는 남는다. Node22 정기 전체7,098건 통과 뒤 E1556 Node26 실행 중이며 E1560 정기 묶음은 뒤에 순차 대기다. 다음은 이 미연결 경계와 EL-8b3 실제 편집 진입이다. 물리 다중 모니터·ARM64는 대기한다.
+- **재개 상태(2026-12-02 사용자 goal):** E1560에서 실제 외곽 Session의 기존 전체fort/신규/손상 복구·실패/반납과 미션 조기 반환 checkpoint를 검증했다(Electron178/178). 실제 SavedState/재접속·활성 Guide/이름·준비 대여/후반 UI/최종 loaded 및 제품 명령/IPC는 남는다. Node22와 E1556 Node26 정기 전체 각7,098건을 순차 완료했고 E1560 Node26→Node22 묶음을 순차 실행 중이다. 다음은 이 미연결 경계와 EL-8b3 실제 편집 진입이다. 물리 다중 모니터·ARM64는 대기한다.
 
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다. 끝낸 단위는 [완료 이력 요약](#e951-e1081)에 있다.
 
