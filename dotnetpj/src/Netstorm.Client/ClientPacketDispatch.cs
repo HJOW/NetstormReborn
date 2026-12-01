@@ -111,6 +111,7 @@ public static class ClientPacketDispatch
         NativeGameplayPacketReceivers.InstallGun(game, packet);
         NativeGameplayPacketReceivers.InstallFlyer(game, packet);
         NativeGameplayPacketReceivers.InstallArcherAnimation(game, packet);
+        NativeGameplayPacketReceivers.InstallTell(game, surface.Storage, packet);
         // 원문 InstallClientPacketDefaults 순서(gameplay26F→carrier15F→construction8F→chat41h…)에서
         // carrier/construction은 chat 뒤가 아닌 gameplay 직후에 둔다. DN 기본 18행·41h 선행 순서는 유지한다.
         // 0x3f/0x5f/0x7d 송신 관찰기는 ClientVariablePacketObservers와 식이 같아 마지막 쓰기가 이긴다.
