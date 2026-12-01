@@ -73,6 +73,15 @@ class EditorFiles {
     read(configured) { if (!this.#status(configured)) return null; return this.#io.readFileSync(this.resolvePath(configured)); }
     // 현재 실제 파일의 존재만 조회하며 링크·잘못된 종류 오류는 전파한다.
     exists(configured) { return this.#status(configured) !== null; }
+    // 원문 fopen rb 존재 조회다. 자기 fd를 즉시 닫고 파일 부재/읽기 권한 실패만0으로 돌려준다.
+    existsReadable(configured) {
+        const file = this.resolvePath(configured); let descriptor;
+        try { if (!this.#status(configured)) return 0; descriptor = this.#io.openSync(file, 'r'); return 5; }
+        catch (error) { if (['ENOENT', 'EACCES', 'EPERM'].includes(error.code)) return 0; throw error; }
+        finally { if (descriptor !== undefined) this.#io.closeSync(descriptor); }
+    }
+    // 원문 TryRead의 파일 부재/권한 실패만 null이며 보호 경로/손상/다른 장치 오류는 숨기지 않는다.
+    tryRead(configured) { try { return this.read(configured); } catch (error) { if (['ENOENT', 'EACCES', 'EPERM'].includes(error.code)) return null; throw error; } }
     // OS 권한 비트를 조회한다. 읽기 전용 설치 정책은 실제 파일 속성과 별개다.
     readOnly(configured) { const status = this.#status(configured); if (!status) throw new Error('편집 파일이 없습니다.'); return this.#readOnly || (status.mode & 0o200) === 0; }
     // 쓰기 루트 안 필요한 폴더만 만들고 생성 직후 같은 경계를 다시 검사한다.

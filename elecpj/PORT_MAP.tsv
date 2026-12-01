@@ -23,7 +23,7 @@ cpppj/src/client/ClientMetaSpriteDraw.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/ClientMetaSpriteRefresh.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/ClientPacketRecord.cpp	host		af1fbf6c1	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-9: 패킷 기록/Win32 LAN 시작 메시지는 내장 TCP 서버와 메인 IPC·사용자 Diagnostics로 연결한다. 구현 대기.
 cpppj/src/client/EditorFiles.cpp	edit	elecpj/main/editor-files.js	f87106ad1da480f6f3c1d483023d869a60f8b596	partial	[exclude-edit] WB04-E1526: 보호된 파일 장치·배타 복사·원자 저장·Template tail·무제한 열거. RawFileName/권한/저장 부모와 제품 IPC·UI 결선은 EL-8a2·a3·c에 남음. WB04-E1529: native 실제 표기/Windows 별칭의 폴더 재열거 제거·실제 목록 IPC 검증.
-cpppj/src/client/EditorFortFileDevices.cpp	edit			todo	[exclude-edit]
+cpppj/src/client/EditorFortFileDevices.cpp	edit	src/editor/editor-fort-file-devices.js;main/editor-files.js	ece89fffe518e69e3740fc70fb8a01ef4f41d96d	adapt	[exclude-edit] WB04-E1534: 현재 이름/고정 키/실제 Config·ASCII 게임 경로·명시 준비/완료 삭제·rb 존재5/0·stat 진단·작업본만 읽기·같은 Template UTF-8 LoadFile·header valid를 Node 파일/문자열 scratch로 적응. CRT 파일명 고리/원시 주소 ABI는 복제하지 않음. 제품 Session/IPC는 EL-8b3.
 cpppj/src/client/EditorIslandBitmap.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/EditorIslandDialog.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/EditorIslandDrag.cpp	edit			todo	[exclude-edit]
@@ -89,7 +89,7 @@ cpppj/src/client/NativeMetaState.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeNsInfoInput.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativePlayerInfoInput.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeSpring3d.cpp	mp			todo	[exclude-mp]
-cpppj/src/client/NewFortManagerDevices.cpp	edit			todo	[exclude-edit]
+cpppj/src/client/NewFortManagerDevices.cpp	edit	src/editor/new-fort-manager-devices.js;main/editor-files.js	a328ac1f977f47e9e983c34813466755a0491f04	port	[exclude-edit] WB04-E1534: 같은 Template/보호 namespace의 rb 존재·실제 임시 manager/삭제/소멸/반납·최종35섹션·원문 prefix와UTF-8 경로. 권한 실패0은 기존 파일을 삭제하지 않는다. 제품 Session/IPC는 EL-8b3.
 cpppj/src/client/ObjectDumpDisk.cpp	host		b9b13e7dd	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-4/EL-7: 할당/프로세스 종료와 객체·프로세스 덤프는 JS 예외/렌더러 감시·사용자 logs/Diagnostics로 연결한다. 구현 대기.
 cpppj/src/client/QuickHelpList.cpp	host		c42b1c5a9	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-7: 연속 BMP/도움말 HTML 파일·캡처 명령은 Canvas PNG/GIF/WebM·사용자 Captures/Diagnostics 저장으로 연결한다. 구현 대기.
 cpppj/src/client/RawCampaignEditorIsland.inc	edit			todo	[exclude-edit]
