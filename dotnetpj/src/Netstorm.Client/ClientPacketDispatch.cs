@@ -105,13 +105,19 @@ public static class ClientPacketDispatch
         ClientMissionPacketDefaults.InstallVersionReply(packet, game, connections, surface);
         ClientTechnologyPacketDefaults.Install(packet, game, surface.Storage);
         ClientVariablePacketObservers.Install(packet, surface.Storage);
-        NativeGameplayPacketReceivers.InstallWindAviary(game, packet);
-        NativeGameplayPacketReceivers.InstallSunAviary(game, packet);
-        NativeGameplayPacketReceivers.InstallRainAviary(game, packet);
-        NativeGameplayPacketReceivers.InstallGun(game, packet);
-        NativeGameplayPacketReceivers.InstallFlyer(game, packet);
-        NativeGameplayPacketReceivers.InstallArcherAnimation(game, packet);
-        NativeGameplayPacketReceivers.InstallTell(game, surface.Storage, packet);
+        // Native는 같은 현재 Session/Runtime을 빌리는 원본 gameplay 26개 고정 수신을 설치한다.
+        if (surface.Storage.UsesNativeTransmissionDevices()) NativeGameplayPacketReceivers.Install(packet, game, surface.Storage);
+        else
+        {
+            // 비Native 독립 조립은 기존에 지원한 개별 수신과 관찰기를 그대로 유지한다.
+            NativeGameplayPacketReceivers.InstallWindAviary(game, packet);
+            NativeGameplayPacketReceivers.InstallSunAviary(game, packet);
+            NativeGameplayPacketReceivers.InstallRainAviary(game, packet);
+            NativeGameplayPacketReceivers.InstallGun(game, packet);
+            NativeGameplayPacketReceivers.InstallFlyer(game, packet);
+            NativeGameplayPacketReceivers.InstallArcherAnimation(game, packet);
+            NativeGameplayPacketReceivers.InstallTell(game, surface.Storage, packet);
+        }
         // 원문 InstallClientPacketDefaults 순서(gameplay26F→carrier15F→construction8F→chat41h…)에서
         // carrier/construction은 chat 뒤가 아닌 gameplay 직후에 둔다. DN 기본 18행·41h 선행 순서는 유지한다.
         // 0x3f/0x5f/0x7d 송신 관찰기는 ClientVariablePacketObservers와 식이 같아 마지막 쓰기가 이긴다.

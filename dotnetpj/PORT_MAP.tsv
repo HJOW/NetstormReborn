@@ -2453,3 +2453,5 @@ cpppj/src/client/RawCampaignConstructionBindings.cpp	Netstorm.Client/Host/HostSe
 cpppj/src/client/FloatingSpGump.cpp	Netstorm.Client/Gump/FloatingSpGump.cs	365dbe814d420df145d365522b25b5866f936b2c	L1
 cpppj/src/client/FloatingSpGump.h	Netstorm.Client/Gump/FloatingSpGump.cs	365dbe814d420df145d365522b25b5866f936b2c	L1
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/Host/HostFloatingSpGump.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	session
+cpppj/src/client/NativeGameplayPacketReceivers.cpp	Netstorm.Client/NativeGameplayPacketReceivers.All.cs	5851f6fa06bab6fb3553af020191fe84f1bca135	port
+cpppj/src/client/NativeGameplayPacketReceivers.h	Netstorm.Client/NativeGameplayPacketReceivers.All.cs	5851f6fa06bab6fb3553af020191fe84f1bca135	port

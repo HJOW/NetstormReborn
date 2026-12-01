@@ -29,9 +29,9 @@ public sealed class ClientPacketDispatchParentTests
         /// <summary>외부 표시 진단의 실제 선택 줄 번호다.</summary>
         public readonly List<uint> Assertions = [];
         /// <summary>실제 공통 소유자만 만들고 창/소리/네트워크는 열지 않는다.</summary>
-        public Scene()
+        public Scene(bool native = false)
         {
-            Game = new(Subscribers); Local = new(Game, new()); Connections = new(Local); Surface = new(Game, new(Local), new Kernel(), () => 1000); Surface.BindDisplayDiagnostics((_, _, line) => Assertions.Add(line));
+            Game = new(Subscribers); Local = new(Game, new()); Connections = new(Local); Surface = new(Game, new(Local), new Kernel(), () => 1000, native ? new() { Broadcast = _ => { }, Connected = _ => false, Send = (_, _) => { } } : null); Surface.BindDisplayDiagnostics((_, _, line) => Assertions.Add(line));
         }
     }
     /// <summary>실제 현재 물리의 DWORD/WORD/BYTE만 기록한다.</summary>
@@ -158,6 +158,19 @@ public sealed class ClientPacketDispatchParentTests
         Assert.Equal(0x0044dc20u, dispatch.SnapshotReceiver(0x32)!.NativeEntry);
         Assert.Equal(0x0045e4f0u, dispatch.SnapshotReceiver(0x74)!.NativeEntry);
         Assert.Empty(scene.Assertions);
+    }
+    /// <summary>실제 Native 전송 부모는 26행을 고정 본문으로 설치하고 기존 설정 수신은 보존한다.</summary>
+    [Fact]
+    public void ParentInstallsFullGameplayOnlyForNativeSurface()
+    {
+        var scene = new Scene(native: true);
+        var dispatch = Build(scene, _ => { });
+        Assert.Equal(0x00433c30u, dispatch.SnapshotReceiver(0x2c)!.NativeEntry);
+        Assert.Equal(0x004a71c0u, dispatch.SnapshotReceiver(0x33)!.NativeEntry);
+        Assert.Equal(0x00433120u, dispatch.SnapshotReceiver(0x62)!.NativeEntry);
+        Assert.Equal(0x00434080u, dispatch.SnapshotReceiver(0x7a)!.NativeEntry);
+        Assert.Equal(0x0044dc20u, dispatch.SnapshotReceiver(0x32)!.NativeEntry);
+        Assert.NotNull(dispatch.Registration(0x62).PacketObserver); Assert.Equal(35, dispatch.Registration(0x2c).Length);
     }
     /// <summary>부모는 네 미션 송신 관찰기를 같은 분배기에 설치한다. 순수 관찰기만 두고 수신 F는 바꾸지 않는다. 0.935에서 추가됐다.</summary>
     [Fact]
