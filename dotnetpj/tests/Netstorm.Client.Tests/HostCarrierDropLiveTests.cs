@@ -3,6 +3,7 @@ using System.Runtime.Versioning;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
+using Netstorm.Net;
 
 // 같은 Native 내용물·실제 Source와 메뉴 부모의 Cast/Drop 요청을 검사한다.
 namespace Netstorm.Client.Tests;
@@ -66,9 +67,9 @@ public sealed partial class HostPriestWorldLiveTests
         int born = Enumerable.Range(5, session.Pool.Capacity - 5).First(sid => session.Pool.Slot(sid)[10] == type && (session.Pool.Slot(sid)[11] & 7) == 0);
         Assert.Equal(parent, BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(born)[12..])); Assert.Equal(1, session.Pool.Slot(born)[34]); Assert.NotNull(session.PlayerProcesses.FindEvent(born, 0)); Assert.NotNull(session.PlayerProcesses.FindEvent(parent, 0x493));
     }
-    /// <summary>일반 내용물의 서버 수신이 실제 건설 요청·통지·내용물 삭제까지 진행한다.</summary>
-    [Fact, SupportedOSPlatform("windows")]
-    public void NativeCarrierDropOrdinaryReceiveUsesActualConstructionRequest()
+    /// <summary>일반 내용물의 직접 및 고정 패킷 수신이 실제 건설 요청·통지·내용물 삭제까지 진행한다.</summary>
+    [Theory, InlineData(false), InlineData(true), SupportedOSPlatform("windows")]
+    public void NativeCarrierDropOrdinaryReceiveUsesActualConstructionRequest(bool canonical)
     {
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new BombStrikeContext(); HostSession session = scene.Session; var owner = PreparePickupDependencies(scene); var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
@@ -78,7 +79,13 @@ public sealed partial class HostPriestWorldLiveTests
         int refreshes = 0; session.BuildConstructionNoticeWorldDevices(owner, () => refreshes++); session.BuildConstructionConfirmWorldDevices(owner, new()); session.BuildConstructionRequestWorldDevices(owner);
         using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage); int parent = PlacePriest(session, scene.Types, 0, 9); session.Gameplay.Player.BattleOwner = 1; session.Gameplay.Authority.Server = true; session.Gameplay.Authority.Boss = true; session.GameAux.MissionSettings[1] = 1; session.GameAux.ConstructionDisplaceGenusBox.Value = 0;
         uint type = session.GameAux.NuggetType; session.SetWorldLoadingDepth(1); int content = session.WorldContentCreate.Create(parent, type, 77, 0x20, 0, 0); session.SetWorldLoadingDepth(0); byte[] packet = [1, 0x50, 9, 0, 0, 0, 0, 0, 0]; BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(4), (ushort)parent); BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(6), (ushort)content);
-        session.ReceiveWorldCarrierDrop(1, packet); Assert.Equal(new[] { type }, queued); Assert.Equal(1, refreshes); Assert.NotEqual(0, session.Pool.Slot(content)[11] & 3);
+        if (canonical)
+        {
+            var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, ProductionPacketHooks(session, [])); NativeCarrierPacketReceivers.Install(dispatch, session.Gameplay, scene.Surface.Storage);
+            Assert.NotNull(dispatch.SnapshotReceiver(0x50)); dispatch.InvokeDirect(0x50, 1, null, packet); Assert.False(session.Gameplay.RuntimeCallActive(session));
+        }
+        else session.ReceiveWorldCarrierDrop(1, packet);
+        Assert.Equal(new[] { type }, queued); Assert.Equal(1, refreshes); Assert.NotEqual(0, session.Pool.Slot(content)[11] & 3);
         int sid = Assert.Single(Enumerable.Range(5, session.Pool.Capacity - 5), id => session.Pool.Slot(id)[10] == type && (session.Pool.Slot(id)[11] & 7) == 0); Assert.Equal(77, BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[12..]));
     }
 }

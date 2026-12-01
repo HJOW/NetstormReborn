@@ -22,11 +22,12 @@ public sealed partial class HostSession
                 ReceiveWorldBombTimer(packet); return;
             case 0x00426520:
                 ReceiveWorldCarrierPickup(sender, 0, packet.Span); return;
+            case 0x00444bc0:
+                ReceiveWorldCarrierDrop(sender, packet.Span); return;
             case 0x0048f7f0:
             case 0x0048f8f0:
             case 0x004900e0:
             case 0x00428570:
-            case 0x00444bc0:
             case 0x004267c0:
             case 0x0048bfe0:
             case 0x0041e860:
