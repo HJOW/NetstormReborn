@@ -17,7 +17,8 @@ const directory = path.resolve(process.argv[2] || ''), verified = verifyPackage(
 const output = path.resolve(process.argv[3] || fs.mkdtempSync(path.join(root, 'out', 'package-smoke-'))), userRoot = path.join(output, 'UserData');
 assert.equal(fs.existsSync(userRoot), false, '새 검사 결과 폴더를 지정하십시오.'); fs.mkdirSync(output, { recursive: true });
 const store = new OptionsFileStore(userRoot); // 실제 사용자/설치 폴더를 수정하지 않는 격리 cfg다.
-store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language: 1 } }));
+const korean = process.env.NETSTORM_TEST_LANGUAGE === 'korean'; // 독립 프로세스/사용자 폴더로 각 언어를 실제 적재한다.
+store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language: korean ? 2 : 1 } }));
 // 선택한 편집 목록 시험은 실제 원본의 사본70개를 이번 사용자 폴더에만 준비한다.
 const testEditor = process.env.NETSTORM_TEST_EDITOR_CATALOG === '1', customDirectory = path.join(userRoot, 'CustomMaps', 'd');
 if (testEditor) {
@@ -97,6 +98,31 @@ try {
         report.editor.invalidFort = await page.evaluate(() => { try { window.netstormHost.editorCatalog.list({}); return null; } catch (error) { return error.message; } }); assert.match(report.editor.invalidFort, /섹션 길이.*IPCInvalidLength/u);
         assert.equal(path.dirname(broken), customDirectory); fs.unlinkSync(broken); // 이번에 만든 격리 시험의 단일 파일만 지운다.
         const recovered = await page.evaluate(() => ({ result: window.netstormHost.editorCatalog.list({}), state: window.netstorm.state })); assert.equal(recovered.result.total, fresh.total); assert.equal(recovered.state, 'mainMenu'); report.editor.recovered = true;
+    }
+    if (process.env.NETSTORM_TEST_EDITOR_UI === '1') {
+        // 실제 메인 메뉴/대화상자의 포인터 입력으로 페이지를 넘긴다. ReadFort/새 편집 세션은 후속 검사의 범위다.
+        await clickButton(page, korean ? '편집' : 'Edit');
+        await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.menu?.columns));
+        const snapshot = () => page.evaluate(() => { const app = window.netstorm, dialog = app._mainMenu.dialog; return { rows: dialog.menu.items.filter((row) => row.command?.name === 'ReadFort').map((row) => row.command.argument), columns: dialog.menu.columns.map((column) => column.items.length), bounds: { x: dialog.x, y: dialog.y, width: dialog.width, height: dialog.height }, screen: { width: app._layout.logicalWidth, height: app._layout.logicalHeight }, navigation: dialog.menu.items.filter((row) => row.command?.name === 'ScrollMapList').map((row) => ({ label: row.label.replaceAll('~o', ''), delta: row.command.argument })) }; });
+        report.editorUI = { first: await snapshot(), pages: [] }; assert.equal(report.editorUI.first.rows.length, 50); assert.equal(report.editorUI.first.columns.length, 2);
+        await page.screenshot({ path: path.join(output, 'edit-first.png') });
+        let current = report.editorUI.first;
+        for (let step = 0; step < 30; step++) { // 수백 행의 마지막 페이지까지 실제 다음 행을 누른다.
+            const next = current.navigation.find((row) => row.delta === '50'); if (!next) break;
+            await clickButton(page, next.label); await page.waitForFunction((old) => window.netstorm._mainMenu.dialog.menu.items.find((row) => row.command?.name === 'ReadFort').command.argument !== old, current.rows[0]); current = await snapshot(); assert.equal(current.rows.length, 50); report.editorUI.pages.push(current.rows);
+        }
+        assert.ok(report.editorUI.pages.length > 1); assert.equal(current.navigation.some((row) => row.delta === '50'), false); report.editorUI.last = current;
+        await page.screenshot({ path: path.join(output, 'edit-last.png') });
+        await clickButton(page, current.navigation.find((row) => row.delta === '-50').label); await page.waitForFunction((old) => window.netstorm._mainMenu.dialog.menu.items.find((row) => row.command?.name === 'ReadFort').command.argument !== old, current.rows[0]); report.editorUI.previous = await snapshot(); assert.notDeepEqual(report.editorUI.previous.rows, current.rows);
+        await clickButton(page, korean ? '취소' : 'Cancel'); await page.waitForFunction(() => window.netstorm._mainMenu.dialog === null);
+        await clickButton(page, korean ? '편집' : 'Edit'); await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.menu)); assert.deepEqual((await snapshot()).rows, report.editorUI.first.rows); await clickButton(page, korean ? '취소' : 'Cancel'); await page.waitForFunction(() => window.netstorm._mainMenu.dialog === null);
+        await page.evaluate(() => window.netstorm._applyDisplaySize(640, 480)); await page.waitForFunction(() => window.netstorm._layout.logicalWidth === 640);
+        await clickButton(page, korean ? '편집' : 'Edit'); await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.menu?.slider));
+        report.editorUI.small = await snapshot(); const small = report.editorUI.small; assert.ok(small.bounds.y >= 0 && small.bounds.y + small.bounds.height <= small.screen.height);
+        for (let step = 0; step < 20; step++) await page.mouse.wheel(0, 100); // 실제 휠 사건으로 아래 행/페이지 이동 행에 접근한다.
+        await page.waitForFunction(() => { const slider = window.netstorm._mainMenu.dialog.menu.slider; return slider.position === slider.maximum - slider.page; }); await page.screenshot({ path: path.join(output, 'edit-640-scroll.png') });
+        await clickButton(page, small.navigation.find((row) => row.delta === '50').label); await page.waitForFunction((old) => window.netstorm._mainMenu.dialog.menu.items.find((row) => row.command?.name === 'ReadFort').command.argument !== old, small.rows[0]);
+        await clickButton(page, korean ? '취소' : 'Cancel'); await page.waitForFunction(() => window.netstorm._mainMenu.dialog === null); await page.evaluate(() => window.netstorm._applyDisplaySize(1024, 768));
     }
     report.favicon = await page.evaluate(async () => { const link = document.querySelector('link[rel="icon"]'); if (!link) throw new Error('favicon 연결 없음'); const response = await fetch(link.href); if (!response.ok) throw new Error('favicon 응답 실패'); return { url: link.href, bytes: Array.from(new Uint8Array(await response.arrayBuffer())) }; });
     assert.deepEqual(Buffer.from(report.favicon.bytes), fs.readFileSync(path.join(root, 'app', 'favicon.ico'))); delete report.favicon.bytes;

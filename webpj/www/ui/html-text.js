@@ -254,7 +254,10 @@ export function extractDirectives(source, hooks = {}) {
             const lower = label.toLowerCase();
             const resolved = makeCommand(command, argument);
             if (lower === '*sololist*' || lower === '*fortlist*' || lower === '*techlist*' || lower === '*themetechlist*') {
-                hooks.onUnsupported?.(`메뉴 목록 ${label}`, match[0]);
+                // 연결된 호스트의 특수 목록만 확장한다. 기본 웹은 기존 미지원 경로를 유지한다.
+                const items = hooks.expandSpecialMenu?.(label, command, argument);
+                if (items) result.menuItems.push(...items);
+                else hooks.onUnsupported?.(`메뉴 목록 ${label}`, match[0]);
             } else if (label.startsWith('@') || label.startsWith('#')) {
                 const items = hooks.expandMenu?.(label, command, argument);
                 if (items) result.menuItems.push(...items);

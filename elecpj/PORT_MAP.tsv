@@ -117,7 +117,7 @@ cpppj/src/client/SmackerDecoder.cpp	host		3f740317a	skip	[exclude-host]; WB04-E1
 cpppj/src/client/SoloMapCatalog.cpp	edit	elecpj/src/editor/solo-map-catalog.js;elecpj/main/editor-catalog-ipc.js;elecpj/src/host/editor-catalog-codec.js	1b7e1b02a30be49c25e03d912b7dbcd2f3789e64	port	[exclude-edit] WB04-E1527: 공유 Template/State 부모로 원본433 fort 종류 일치, 분류/메타 별도 수명·현재 키 재조회. I/O E1528·실제 IPC E1529 연결. UI는 EL-8a3b.
 cpppj/src/client/TechnicalHelp.cpp	host		bf7b7cfc9	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-13: 기존 별도 기술지원 실행기 대신 앱 내부 기술 정보/도움말로 대체한다. 임의 실행 파일을 렌더러에서 실행하지 않는다. 구현 대기.
 cpppj/src/client/TechnicalHelpClient.cpp	host		8d2f81a15	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-13: 기존 별도 기술지원 실행기 대신 앱 내부 기술 정보/도움말로 대체한다. 임의 실행 파일을 렌더러에서 실행하지 않는다. 구현 대기.
-cpppj/src/client/TellMapMenus.cpp	edit			todo	[exclude-edit]
+cpppj/src/client/TellMapMenus.cpp	edit	src/editor/tell-map-menus.js;src/editor/menu-columns.js;src/platform/editor-catalog.js	350641c48ec28ffc566d124732a857744e81c1b9	port	[exclude-edit] WB04-E1530: 원본 독립 x86 관측 전체 호출 순서·현재 count/키/dirty·열 분할과 5차50행 스크롤/마지막 창 겹침을 보존한다. 실제 목록 IPC를 LoadEditable 특수 메뉴와 연결하며 편집 세션/ReadFort 저장은 EL-8b 이후다.
 cpppj/src/client/UberEditor.inc	edit			todo	[exclude-edit]
 cpppj/src/client/UberLan.inc	mp			todo	[exclude-mp]
 cpppj/src/client/UberMeta.inc	mp			todo	[exclude-mp]

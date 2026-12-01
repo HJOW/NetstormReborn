@@ -134,7 +134,7 @@ for (const id of cases) {
         application = await launch(userRoot, record);
         page = await start(application, record);
         record.menu = await page.evaluate(() => window.netstorm._mainMenu.buttons.map((button) => ({ label: button.label, width: button.width, height: button.height })));
-        assert.equal(record.menu.length, 6); assert.equal(record.menu.at(-1).label, 'Quit'); assert.ok(record.menu.every((button) => button.width === (language === 'korean' ? 84 : 75) && button.height === 20));
+        assert.equal(record.menu.length, 7); assert.equal(record.menu.at(-1).label, 'Quit'); assert.ok(record.menu.every((button) => button.width === (language === 'korean' ? 84 : 75) && button.height === 20));
         await page.screenshot({ path: path.join(output, id, 'main-menu.png') });
         // 실제 사용자 설정과 승리로 세지 않는 합성 저장 키다.
         await page.evaluate(() => { window.netstorm._settings.set('soundVolume', 3); window.netstorm._progress.set('DoneElectronQuitProbe', 1); });

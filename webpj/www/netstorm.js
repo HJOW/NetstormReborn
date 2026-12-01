@@ -2869,6 +2869,7 @@ export class Netstorm {
                 // 원본 비교 모드는 원본 8버튼 배치를 쓴다. (2026-11-07 WB02-H)
                 includeAllButtons: this.options.originalComparison,
                 canQuit: this._canQuit(),
+                canEdit: this._canEdit(),
                 translate: (key) => this._menuLabel(key),
                 // 메인 메뉴 배경은 팔레트 전환이 만든 Kencloud 구름 캐시이다(원본 DrawKencloud). 캐시가 없으면 메뉴가 구름 GIF 를 깐다. (2026-11-24 WB04-E1298)
                 cloudSource: () => this._clientKencloud?.cacheImage() ?? null,
@@ -2922,11 +2923,15 @@ export class Netstorm {
             return;
         }
         if (command.type === 'quit' && this._canQuit()) { this._queueQuitCommand(0x02000094, 0, 0); return; }
+        if (command.type === 'edit' && this._canEdit()) { this.platform.extensions.invoke('editor.openList', () => false, this); return; }
         console.info(`Netstorm: 메인 메뉴 '${label}' 실행(다음 화면은 아직 구현되지 않음)`, command);
     }
 
     // 종료 가능 선언과 실제 제공자가 모두 있어야 단추/명령을 활성화한다. 기본 웹에는 없다.
     _canQuit() { return this.platform.capabilities.canQuit && this.platform.extensions.has('application.quit'); }
+
+    // 목록 기능 선언과 제공자가 함께 있어야 Edit를 표시한다. 기본 웹은 제공하지 않는다.
+    _canEdit() { return this.platform.capabilities.hasEditor && this.platform.extensions.has('editor.openList'); }
 
     // 실제 표시 제공자의 메뉴만 공개한다. 웹에는 해상도 선택을 추가하지 않는다.
     _displayResolutions() { return this.platform.capabilities.hasDisplayModes ? this.platform.extensions.invoke('display.resolutions', () => []) : []; }
@@ -3051,6 +3056,8 @@ export class Netstorm {
 
     // 기존 스커미시/초기화 본문을 유지하면서 호스트가 원문 종료 확인 섹션만 현지화할 수 있게 한다.
     _presentTellBody(target, presented) {
+        // 실제 호스트의 편집 목록 본문을 기존 Tell 파서에 전달한다.
+        presented = this.platform.extensions.invoke('presentation.editor', (body) => body, presented, String(target), this._gameData?.language);
         const skirmish = this._skirmishScreenBody(target), name = String(target).toLowerCase(); // 실제 전체 대상 이름과 스커미시 전용 본문이다.
         if (skirmish !== null && skirmish !== undefined) return skirmish;
         if (name === PRODUCT_RESET_ALL_TARGET.toLowerCase()) return this.platform.extensions.invoke('presentation.resetAll', (body) => body, presented, this._gameData?.language);
@@ -3279,6 +3286,7 @@ export class Netstorm {
         const view = this._campaignDisplayActive() ? this._campaignWorld.mapView() : null;
         const tellScreen = view ? { left: view.left, top: view.top, width: view.right - view.left, height: view.bottom - view.top } : { width: this._mainMenu.width, height: this._mainMenu.height };
         const result = createTellWindow({
+            hooks: this.platform.extensions.invoke('editor.tellHooks', () => ({}), this, String(name)),
             bodyFor: (target, presented) => this._presentTellBody(target, presented),
             gameData: this._gameData,
             resources: this._resources,
@@ -3330,6 +3338,8 @@ export class Netstorm {
     // 아직 연결하지 않은 명령은 안내만 한다. 실행했으면 true 이다. (2026-10-30 WB03-J)
     _runScriptCommand(command) {
         const name = String(command.name).toLowerCase();
+        // 호스트 편집 명령은 동일한 본문/단추 경계에서 실행한다.
+        if (this.platform.extensions.invoke('editor.command', () => false, this, command)) return true;
         // 모드 안내 본문의 명령도 단추와 같은 실제 제공자를 사용한다.
         if (['screenmodeabschange', 'screenmodechange', 'acceptscreenmodechange'].includes(name) && this._dispatchHostScreenMode({ code: gameMenuScriptCode(name), y: Number.parseInt(command.argument, 10) })) return true;
         if (name === 'config' && this._gameData) {
@@ -3576,6 +3586,8 @@ export class Netstorm {
     // `briefing` 은 이 명령을 낸 창이 Briefing 단계였는지이며 `Tell` 명령이 다음 창에 그대로 넘긴다. (2026-11-23 WB04-E1264)
     _runDialogCommand(command, briefing = false) {
         const name = String(command.name).toLowerCase();
+        // 목록 이동은 닫힌 Tell을 캐시로 다시 열고 그 밖의 명령은 기존 경로로 보낸다.
+        if (this.platform.extensions.invoke('editor.command', () => false, this, command)) return;
         if (['screenmodeabschange', 'screenmodechange', 'acceptscreenmodechange'].includes(name) && this._dispatchHostScreenMode({ code: gameMenuScriptCode(name), y: Number.parseInt(command.argument, 10) })) return;
         // QuitAbandon/QuitEditMode의 기존 QuitApp,99와 취소를 같은 명령 계약으로 연결한다.
         if (this._canQuit() && ['quitapp', 'requestquitapp'].includes(name)) { const value = Number.parseInt(String(command.argument ?? ''), 10) | 0; this._queueQuitCommand(gameMenuScriptCode(name), value, value); return; }

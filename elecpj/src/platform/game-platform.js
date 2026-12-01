@@ -15,6 +15,8 @@ import { createDisplayExtensions } from './display-modes.js';
 import { createScreenModeExtensions } from './screen-mode.js';
 // 전체화면 비트64에 대응하는 원본 RGBA 소프트웨어 커서 표시 장치다.
 import { createSoftwareCursorExtensions } from './software-cursor.js';
+// 실제 목록 제공자가 연결된 배포판에만 Edit 메뉴를 주입한다.
+import { createEditorCatalogExtensions } from './editor-catalog.js';
 
 // 글꼴 요청은 앱 주소의 fonts로만 간다. 메인 프로세스가 개발/배포판의 외장 fonts 폴더에 대응시킨다.
 const JAPANESE_FONT_FILE = 'data/fonts/NotoSansJP-VariableFont_wght.ttf';
@@ -34,5 +36,5 @@ export async function createLocalJapaneseGlyphRasterizer({ document }) {
 // 연결된 해상도·종료·파일 저장·확인된 초기화를 제공한다. 전체화면·Edit·LAN은 각 후속 단계에서 켠다.
 export function createElectronPlatform(host = electronHost()) {
     if (!host) throw new Error('Electron 호스트 연결이 없습니다.');
-    return { kind: 'electron', capabilities: { canQuit: true, hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions() }, createColorMapFiles: () => createColorMapFiles(host) };
+    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...createEditorCatalogExtensions(host) }, createColorMapFiles: () => createColorMapFiles(host) };
 }

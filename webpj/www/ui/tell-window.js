@@ -70,7 +70,7 @@ const f32 = Math.fround;
 export class TellWindow {
     // resources 는 메인 메뉴 자원 묶음(fonts·colors·panel 등 포함), content 는 prepareDialogContent 의 결과, screen 은 논리 화면 크기이다.
     // requested 는 호출자가 바라는 폭·높이이며 Tell 은 0(내용 맞춤)이다. nowSeconds 는 Timeout 기한을 계산할 현재 시각(초)이다.
-    constructor({ resources, content, screen, requested = { width: 0, height: 0 }, nowSeconds = 0, links = null, now = () => 0, onCommand = null, onLink = null, onSound = null, onUnsupported = null, onTrace = null }) {
+    constructor({ resources, content, screen, requested = { width: 0, height: 0 }, nowSeconds = 0, links = null, now = () => 0, onCommand = null, onLink = null, onSound = null, onUnsupported = null, onTrace = null, createMenu = null }) {
         // 그리기 자원 묶음이다.
         this.resources = resources;
         // 준비한 본문 정보(스타일 문자열·지시문·배경 이름)이다.
@@ -135,7 +135,9 @@ export class TellWindow {
         // 선택 목록이다. 항목이 없으면 null.
         this.menu = null;
         const menuItems = content.directives?.menuItems ?? [];
-        if (menuItems.length > 0) {
+        // 호스트가 다중 열 계약을 제공할 때만 그 장치를 쓰며 일반 Tell은 단일 목록을 쓴다.
+        if (menuItems.length > 0 && createMenu) this.menu = createMenu({ fonts, colors, items: menuItems, now, onSound: () => this.onSound?.('button') });
+        else if (menuItems.length > 0) {
             this.menu = new MenuList({ fonts, colors });
             // 지시문 순서대로 항목을 추가한다.
             for (const item of menuItems) {
@@ -246,6 +248,8 @@ export class TellWindow {
         let controlsY = ftol(body.baseHeight + CONTROLS_GAP_BELOW_BODY);
         this.menuLocal = null;
         if (this.menu) {
+            // 선택적 호스트 목록은 본문/단추를 뺀 화면 안에 자체 뷰포트를 둘 수 있다.
+            this.menu.fitAvailable?.({ width: this.screen.width - PADDING_WIDTH, height: this.screen.height - this.baseHeight - MENU_BOTTOM_GAP - 8 });
             const menuHalf = ftol(this.menu.baseWidth * 0.5);
             const menuHeight = ftol(this.menu.baseHeight);
             let menuX = (halfWidth - menuHalf) | 0;
@@ -412,6 +416,7 @@ export class TellWindow {
         if (this.closed) return false;
         let activated = null;
         let changed = this.body.slider?.pointerUp(x, y) ?? false;
+        if (this.menu?.pointerUp?.(x, y)) changed = true;
         if (this.dragY !== null) {
             this.dragY = null;
             changed = true;
@@ -429,6 +434,7 @@ export class TellWindow {
     // 진행 중인 누름·끌기를 실행 없이 취소한다(포커스 상실·화면 크기 변경). 그림이 바뀌었으면 true.
     cancel() {
         let changed = this.body.slider?.cancel() ?? false;
+        if (this.menu?.cancel?.()) changed = true;
         if (this.dragY !== null) {
             this.dragY = null;
             changed = true;
@@ -448,6 +454,7 @@ export class TellWindow {
 
     // 마우스 휠을 처리한다(웹 적응, 원본에 없음). 스크롤바가 있을 때 deltaY 가 양수면 아래로, 음수면 위로 본문 세 줄(45픽셀)만큼 스크롤한다. 처리했으면 true. (2026-10-31 WB03-K)
     wheel(deltaY) {
+        if (!this.closed && this.menu?.wheel?.(deltaY)) return true;
         if (this.closed || deltaY === 0 || !this.body.slider) return false;
         this.body.scrollBy(deltaY > 0 ? WHEEL_STEP : -WHEEL_STEP);
         return true;
@@ -457,6 +464,7 @@ export class TellWindow {
     update(nowSeconds) {
         if (this.closed) return false;
         let changed = this.body.slider?.update() ?? false;
+        if (this.menu?.update?.(nowSeconds)) changed = true;
         if (this.timeout && nowSeconds >= this.timeout.deadline) {
             const { command } = this.timeout;
             this.timeout = null;
@@ -530,7 +538,7 @@ export function createTellWindow({ bodyFor = null, gameData, resources, name, sc
         }
         const content = prepareDialogContent(body, { substitute: (text) => gameData.substitute(text), okButton: gameData.get('OkButton') ?? undefined, hooks: mergedHooks });
         if (content.empty) return { window: null, empty: true, missing: false, blank: false, inlineCommands };
-        const window = new TellWindow({ resources, content, screen, nowSeconds, links, now, onCommand, onLink, onSound, onUnsupported, onTrace });
+        const window = new TellWindow({ resources, content, screen, nowSeconds, links, now, onCommand, onLink, onSound, onUnsupported, onTrace, createMenu: mergedHooks.createMenu });
         window.fit();
         window.place();
         return { window, empty: false, missing: false, blank: false, inlineCommands };
