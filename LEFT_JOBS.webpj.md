@@ -6,7 +6,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-02 재개, 마지막 편집 단위 WB04-E1547, E1544 정기 회귀 완료)
+### 0.1 현재 값 (2026-12-02 재개, 마지막 편집 단위 WB04-E1548·Subscriber 접합, Node26 정기 진행 중)
 
 - **webpj 실행·플레이**
   - **화면·메뉴:** 브라우저 ‘클릭하여 시작’(첫 적재 뒤 최소 6초, E1308), 시작 title 그림, 메인 메뉴·캠페인/데모 목록·도움말·옵션·Credits와 개발용 지형 미리보기가 동작한다. 옵션에는 Reset All 게임 안 확인 창, 6개 언어 선택(E1504), 프레임 출력 기본·향상(잠김)(E1503), 모드 관리(E1483), 설정·진행 JSON 복사/불러오기(E1487)가 있다. 메인 메뉴 중앙 타이틀은 원래 비율로 화면 높이에 맞춰 가로 중앙에 그리고 클릭 시작 화면도 같은 배경을 쓴다(E1541, 네 판본 공통 사용자 요청, 버튼·입력·인트로 순서 유지, [근거](docs/main-menu-full-height-20261201.md)). Campaign ▸ Skirmish 구분선과 선택 아이콘은 원본 자료로 맞췄다(E1489, [근거](docs/webpj-skirmish-selection-icons-20261129.md)).
@@ -31,7 +31,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **미완성:** 다중 모니터 물리 확인(EL-5c3)·업스케일(EL-6)·MCP(EL-7)·편집 Session 이후(EL-8b2d5~e)·LAN/로컬 서버(EL-9)·10차 버그(EL-10)·ARM64 실제 실행/리눅스·맥 배포(EL-11b3·c·d)·CSP 등 보안 검사(EL-12)·문서(EL-13).
 - **elecpj 원본과의 동일성:** 게임 코어는 webpj의 L2·L3 판정을 공유한다(플랫폼 주입 뒤 웹 기본값 L2 세 화면비0픽셀 E1508, Electron 두 실행의 90/130프레임 화면·덤프 동일 E1516). cpppj와 직접 맞춘 것은 `options.cfg` 왕복(E1513)·해상도 표(E1520)·로그 규칙(E1517)·전체화면 설정 왕복(E1521)이고, Edit 부모 대부분은 원본 x86 관측 입력으로 대조했다(E1527·E1530~E1533·E1535·E1537~E1539). Electron 창의 cpppj 오라클 L2 대조와 fort 파일 cpppj 교차 열기(EL-8c2)는 후속이다.
 - **기준 값(2026-12-02 정리 재확인)**
-  - **마지막 완료 단위:** 편집은E1547(Territory 회복과 실제 Session owner 접합, [근거](docs/elecpj-fort-territory-recover-20261202.md)). E1542 호출 대조·E1543/1545 덱 부모·E1546 덱 접합도 완료했다. E1544 메뉴 비교 보완/정기 회귀는 Node26·Node22 각7,093/7,093으로 완료했다([근거](docs/webpj-historical-menu-oracle-20261202.md)). 전체 편집 Session/GUI 연결은 후속이다.
+  - **마지막 완료 단위:** E1548(실제 Session의 Subscriber 읽기/등록/쓰기, [근거](docs/elecpj-session-fort-subscriber-20261202.md)). E1542 호출 대조·E1543/1545 덱 부모·E1546 덱 접합·E1547 Territory 회복/접합도 완료했다. E1544 메뉴 비교 보완의 Node26·Node22 전체 각7,093건은 통과했다. 전체 ExistingEditor 설치/GUI는 후속이다.
   - **최신 cpppj:** 제품1435·배포 ZIP1431(제품1428, 1433·1435 수정 미포함). 웹 이식 기준선 `225553df`(제품 1313)와 고정 오라클은 자동 교체하지 않으며 16:9 1280 확인용 CP1384 오라클(`3f12a2bd4`)만 따로 있다. **웹 판정 필요0(2026-12-02 정리 재실행도0): E1511 판정20행·제외13행, CP1435 메뉴 타이틀3행은 E1541에서 ② 재반영(base `44e79e4dc`). Electron LAN 반영은 EL-9f에 남는다([3.6](#cpp-delta)).**
   - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,900,611바이트(E1541, 크기 관문9,900,000바이트), Electron 번들5,920,787바이트(E1541 빌드, Git 제외), 공개 자산 매니페스트509파일(E1504), fixture manifest1,340항목.
   - **작업 지시(2026-12-02 goal 재개):** 이 문서의 잔여 작업을 모두 진행한다. 단위별 문서 갱신·로컬 커밋, 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 나머지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 1-3/1-4는 사용자 완주와 기존 자동 관찰 기록을 보존한다([당시 인계](docs/webpj-supported-autoplay-pause-20261129.md)). 사람 검수·물리 환경·외부 자료 대기는 새 결과 없이 완료로 바꾸지 않는다.
@@ -39,14 +39,14 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **재적용 금지:** CP 오류 문맥/Residence/epoch 초안은 E1390~E1392 제품에 반영했다. `webpj/extracted/cpp-post1381-plan-20261127.json`의 clock 판정은 E1392로 대체됐다.
 - **전체 회귀**
   - **최신 전체 통과:** E1544 Node26.13.0 **7,093/7,093**(904.251초, `extracted/webpj-e1544-node26-tests.log`), 순차 실행한Node22.23.5도 **7,093/7,093**(947.681초, `webpj-e1544-node22-tests.log`). 실패/취소/미실행0이다. E1542 역사적 메뉴2실패는 비교 조건 보완으로 해소했다. [근거](docs/webpj-historical-menu-oracle-20261202.md)
-  - **주기:** E1544 정기 기준 다음 v26 전체는E1548, 다음 v22 전체는E1552다. 두 전체 회귀는 순차 실행한다. elecpj 검사는 단위마다 돌린다(0.5절).
+  - **주기:** E1548 Node26 정기 전체를 E1544 Node22 종료 뒤 실행 중이다(`extracted/webpj-e1548-node26-tests.log`). 다음 정기 차례는E1552에서 Node26·Node22 순차다. elecpj 검사는 단위마다 돌린다(0.5절).
   - **Chromium:** E1313 전 미션 시작 상태 옵트인 전체 32/32 통과. 기존 전체 e2e는 E1312 199건 중 186 통과·12 옵트인 미실행·한국어 브리핑 1건 부하 중 시간 초과(단독·3회 반복 통과)다. 고정 시각 L2·L3 e2e와 단위별 검사 목록은 [E1327 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261124-through-wb04-e1327)과 각 단위 문서를 따른다.
 
 <a id="next"></a>
 
 #### 다음 작업
 
-- **재개 상태(2026-12-02 사용자 goal):** E1542 호출 대조·E1543/1545 덱 부모·E1546 덱 접합·E1547 Territory/실제 Runtime·State 접합(Electron150/150)을 완료했다. E1544 비교 조건 보완 뒤 Node26·Node22 전체 각7,093/7,093을 통과했다. 현재 Edit는 목록/스크롤까지이고 ReadFort/CreateNewMap의 제품 Session/GUI 연결은 후속이다. 다음 E1548은 Subscriber 연결, 이후 CoreData/일반 Session 설치 모드와 기존 저장소 접합이다. EL-5c3 다중 모니터·EL-11b3 ARM64 실제 장치 확인은 대기한다.
+- **재개 상태(2026-12-02 사용자 goal):** E1542 호출 대조·E1543/1545 덱 부모·E1546 덱 접합·E1547 Territory/실제 Runtime·State 접합·E1548 Subscriber/실제 Client CRT·ID/handle 접합(Electron153/153)을 완료했다. E1544 Node26·Node22 전체 각7,093건 통과 후 E1548 Node26 정기 전체를 실행 중이다. Edit는 목록/스크롤까지이고 제품 편집 Session/GUI 연결은 후속이다. 다음 E1549는 CoreData 읽기, 이후 일반 Fort World child·실제 설치 모드/월드/checkpoint와 신규 자료 접합이다. EL-5c3 다중 모니터·EL-11b3 ARM64 실제 장치 확인은 대기한다.
 
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다. 끝낸 단위는 [완료 이력 요약](#e951-e1081)에 있다.
 
@@ -81,6 +81,7 @@ webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따
 - 실제 Session owner 덱 접합 E1546(EL-8b2d5b 선행, 같은 Template/Player/변환표/난수와 원래 생산 갱신, [근거](docs/elecpj-session-fort-deck-20261202.md))
 - Territory 회복·같은 실제 Runtime/Template/State 접합 E1547(EL-8b2d5b 선행, 원본974행, [근거](docs/elecpj-fort-territory-recover-20261202.md))
 - 과거 메뉴 오라클 표시 조건 보완·Node26/22 정기 각7,093건 E1544([근거](docs/webpj-historical-menu-oracle-20261202.md))
+- 실제 Session Subscriber 읽기/등록/신규쓰기 E1548(같은 Template/handle/ID/Client CRT, 원본 실제CRT720행, [근거](docs/elecpj-session-fort-subscriber-20261202.md))
 - 전체 회귀 E1397~E1504(이력은 위 보관본 표의 ‘전체 회귀’ 행)·E1508·E1510·E1512·E1514·E1518·E1520·E1522·E1526·E1528·E1530·E1534·E1536·E1538(0.1 전체 회귀)
 
 ### 0.2 webpj 단계 진행판
@@ -414,7 +415,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-5 | 해상도·전체화면·종료 | 일부(a·b·c1·c2 완료 E1519~1522, c3 물리 확인 남음) |
 | EL-6 | 업스케일링(8차)·안티앨리어싱(후순위) | 미착수 |
 | EL-7 | 4차 MCP(WebMCP, 미지원 시 electron-mcp-server) | 미착수·대안 확정(E1515) |
-| EL-8 | Edit(5차 맵 목록·9차 시나리오) | 진행 중(a 목록 E1526~1530, b1·b2a~b2d4·c1 부모/장치 E1531~1540、b2d5a 호출 대조 E1542 완료, b2d5b 기존 저장소 접합부터) |
+| EL-8 | Edit(5차 맵 목록·9차 시나리오) | 진행 중(목록·부모 E1526~1540, 호출 대조 E1542, b2d5b 선행 덱/지형/Subscriber 실제 owner 접합 E1543~1548, 전체 설치·제품 입력은 남음) |
 | EL-9 | LAN 멀티(3차·로컬 서버) | 미착수 |
 | EL-10 | 10차 멀티·Edit 관련 버그 | 미착수 |
 | EL-11 | 배포 스크립트·패키징 | 일부(a·b1·b2·e E1523~1525 완료, b3 ARM64 실제 실행·c·d 남음) |
@@ -454,6 +455,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
           - [ ] EL-8b2d5b 기존 맵 접합 — d1~d4 부모를 같은 Template/Player(`ClientPlayerRecords`)/Session에 연결한다. 완료 기준: 실제 기존 fort 설치와 손상/실패·반납 검사.
             - 선행 덱 연결 완료: E1543 RawDeckRestore·원본860+230행, E1545 RawFortDeckLoad·원본1020행, E1546 실제 Session owner의 Template/Player 덱/TypeNames/난수·생산 갱신 접합. 전체 ExistingEditor 모드·World/checkpoint·제품 입력은 남는다. [복원](docs/elecpj-deck-restore-20261202.md) · [읽기](docs/elecpj-fort-deck-load-20261202.md) · [접합](docs/elecpj-session-fort-deck-20261202.md)
             - Territory 회복 연결 완료(E1547): 원본974행과 같은 실제 Session Runtime/Template/현재owner/State 연결. [근거](docs/elecpj-fort-territory-recover-20261202.md)
+            - Subscriber 연결 완료(E1548): 같은 실제 Session의 Template/handle/Client ID/CRT·현재 등록과 캡처ID 쓰기. 전체 checkpoint/신규자료는 남는다. [근거](docs/elecpj-session-fort-subscriber-20261202.md)
           - [ ] EL-8b2d5c 신규 맵 접합 — b1 `RawNewFort`·b2c 장치를 같은 저장소에 연결한다. 완료 기준: 새 맵 준비와 실패·반납 검사.
     - [ ] EL-8b3 편집 Session·상태·입력 — UberEditor·State1/4·기존/신규 편집 월드 설치·편집 모드/팔레트/입력 연결. 완료 기준: 실제 기존 맵 열기·새 맵 진입/종료와 같은 Session 확인.
       - [ ] EL-8b3a 진입·종료 — Edit 목록 선택·새 맵에서 UberEditor·State1/4로 들어가고 나온다(ReadFort/CreateNewMap 제품 연결). 완료 기준: 실제 창의 기존 맵 열기·새 맵 진입/종료.

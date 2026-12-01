@@ -138,8 +138,8 @@ cpppj/src/o/RawEditorWorldFinish.cpp	edit	src/editor/editor-world-finish.js	a9af
 cpppj/src/o/RawExistingEditorInstallOuter.cpp	edit	src/editor/existing-editor-install-outer.js	e003de1a6853f98b49f2d7f2a6b3c418babd0e6b	port	[exclude-edit] E1537 기존/부재/손상 파일 반복·현재 owner/State/이름·미션 조기 반환·편집 checkpoint 순서; 원본258 중 선택148/범위외110·기본 이름252 전부; 실제 Session/Player/월드 하위 연결은 EL-8b2d/b3
 cpppj/src/o/RawFortDeckLoad.cpp	edit	src/editor/raw-fort-deck-load.js;src/editor/session-fort-deck.js	a9af29da799a51ce936892efba004b978b2c71ee	port	[exclude-edit] E1545 원본1020행 두stream 전체/현재5DWORD/trace/별도cleanup; E1546 CPP Session(c7cc50ab)과 같은 실제owner의Template/Player덱/변환표/난수 접합·TypeNames/생산 갱신/손상/반납 검사. 전체 ExistingEditor 설치·제품 입력은후속
 cpppj/src/o/RawFortSubscriberChange.cpp	edit	src/editor/raw-fort-subscriber.js	e003de1a6853f98b49f2d7f2a6b3c418babd0e6b	port	[exclude-edit] WB04-E1533: 원본54관측의 manager/fort 관문·현재 handle/owner·ID·설정/제목/저장/통지 순서 일치. 설정/writer/물리 실패의 부분 효과 보존. Client 실제 저장 연결은 EL-8b2b2.
-cpppj/src/o/RawFortSubscriberLoad.cpp	edit	src/editor/raw-fort-subscriber.js	a9af29da799a51ce936892efba004b978b2c71ee	port	[exclude-edit] WB04-E1533: 원본694관측의 현재 ID·두 stream·출력512BYTE·signed 길이/pos/end·전방 부분복사·등록 ReadInt/생성/원문 오탈자 설정식과 전체 trace 일치.
-cpppj/src/o/RawFortSubscriberWrite.cpp	edit	src/editor/raw-fort-subscriber.js	c4b75d7aa941ee533279874ae486a8f43fa71992	port	[exclude-edit] WB04-E1533: 원본90관측의 캡처 ID/물리 이름·등록 뒤 manager·실제 공통 문자열/MemStream·두 전체 물리출력/trace 일치. 실제 Template 빌림 변경 뒤 같은 stream 저장도 확인.
+cpppj/src/o/RawFortSubscriberLoad.cpp	edit	src/editor/raw-fort-subscriber.js;src/editor/session-fort-subscriber.js	a9af29da799a51ce936892efba004b978b2c71ee	port	[exclude-edit] E1533 원본694관측 전체 ID/stream/출력/trace; E1548 실제 Session의 같은Template/handle/Client ID·CRT/현재등록 연결(실제CRT 원본720행·부분복사실패); 전체편집설치/제품입력은후속
+cpppj/src/o/RawFortSubscriberWrite.cpp	edit	src/editor/raw-fort-subscriber.js;src/editor/session-fort-subscriber.js	c4b75d7aa941ee533279874ae486a8f43fa71992	port	[exclude-edit] E1533 원본90관측 전체출력/trace·Template 빌림 변경; E1548 실제 Session의 등록/캡처ID/물리이름·현재manager/Create반환stream 쓰기 연결; 전체신규자료/제품입력은후속
 cpppj/src/o/RawIslandAdd.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawIslandPlacement.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawLocalServerDiscovery.cpp	mp			todo	[exclude-mp]
@@ -153,7 +153,7 @@ cpppj/src/o/RawSavedStateWrite.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawSoloMapList.cpp	edit	elecpj/src/editor/raw-solo-map-list.js	1b7e1b02a30be49c25e03d912b7dbcd2f3789e64	port	[exclude-edit] WB04-E1527: 원본 x86 216입력의 캐시/행/호출 순서 일치, 사용자 정책 무제한127개·긴 이름. 제품 UI는 EL-8a3.
 cpppj/src/o/RawStartupStateCheck.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawStateBattleStart.cpp	mp			todo	[exclude-mp]
-cpppj/src/o/RawSubscriberIdGenerate.cpp	edit	src/editor/raw-subscriber-id-generate.js	a9af29da799a51ce936892efba004b978b2c71ee	port	[exclude-edit] WB04-E1532: 독립 x86 1024입력의 실제 공유 CRT·연속 호출·현재 플래그·signed rand/후보/소진·외부 중단/전체 trace 일치. 등록/파일/Session 연결은 EL-8b2b 이후다.
+cpppj/src/o/RawSubscriberIdGenerate.cpp	edit	src/editor/raw-subscriber-id-generate.js;src/editor/session-fort-subscriber.js	a9af29da799a51ce936892efba004b978b2c71ee	port	[exclude-edit] E1532 독립x86 1024입력 전체CRT/호출/중단; E1548 실제 Session 파일읽기/등록에서 동일Client CRT/초기화DWORD와720행 연속ID/시각/상태 일치; 제품입력은후속
 cpppj/src/o/SquidSpatial.cpp	legacy			-	[exclude-legacy]
 cpppj/src/o/Win32FileError.cpp	host	elecpj/main/storage-ipc.js;elecpj/main/key-value-store.js	cbd925dc4	adapt	[exclude-host]; WB04-E1510: adapt 완료: Win32→MSVCRT errno 표 대신 Node 파일 오류를 제한된 IPC 오류로 전달한다(E1509). 공통 파일 로그는 EL-4.
 cpppj/src/root/AddressCodec.cpp	root			todo	[root-server]
