@@ -24,6 +24,18 @@ public static class ClientMissionPacketDefaults
         dispatch.Observe(0x32, static _ => { }); dispatch.Version(0x32, 1, 0); dispatch.RequireLength(0x32, 32);
         dispatch.RegisterCanonicalDirect(0x32, 0x0044dc20, (_, _, packet) => RawMissionSettingsPacket.ReceiveCurrent(aux.MissionSettings, packet));
     }
+    /// <summary>현재 장기 32h가 있으면 같은 고정 F만 대여하고, 없으면 Session의 현재 설정 수신을 등록한다.</summary>
+    public static void BindSessionSettings(RawPacketDispatch dispatch, ClientGameplayGlobals game)
+    {
+        ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(game);
+        CanonicalPacketReceiver? current = dispatch.Registration(0x32).CanonicalReceive;
+        if (current is not null && current.NativeEntry == 0x0044dc20)
+        {
+            dispatch.RegisterCanonical(0x32, current); return;
+        }
+        dispatch.Observe(0x32, null); dispatch.Version(0x32, 1, 0); dispatch.RequireLength(0x32, 32);
+        dispatch.Register(0x32, (_, _, packet) => RawMissionSettingsPacket.ReceiveCurrent(game.GameAux.MissionSettings, packet));
+    }
     /// <summary>현재0ch 생성 전역과 실제 Registry 송신을0bh 버전 조회 F에 연결한다. 설치에서 Player/연결을 조회하지 않는다.</summary>
     public static void InstallVersionReply(RawPacketDispatch dispatch, ClientGameplayGlobals game, ClientConnectionGlobals connections, ClientSurfaceGlobals surface)
     {
