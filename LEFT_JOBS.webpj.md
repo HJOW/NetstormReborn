@@ -6,7 +6,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-02 재개, 마지막 완료 단위 WB04-E1542·편집 Session 호출 순서 대조)
+### 0.1 현재 값 (2026-12-02 재개, 마지막 완료 단위 WB04-E1543·편집 덱 복원)
 
 - **webpj 실행·플레이**
   - **화면·메뉴:** 브라우저 ‘클릭하여 시작’(첫 적재 뒤 최소 6초, E1308), 시작 title 그림, 메인 메뉴·캠페인/데모 목록·도움말·옵션·Credits와 개발용 지형 미리보기가 동작한다. 옵션에는 Reset All 게임 안 확인 창, 6개 언어 선택(E1504), 프레임 출력 기본·향상(잠김)(E1503), 모드 관리(E1483), 설정·진행 JSON 복사/불러오기(E1487)가 있다. 메인 메뉴 중앙 타이틀은 원래 비율로 화면 높이에 맞춰 가로 중앙에 그리고 클릭 시작 화면도 같은 배경을 쓴다(E1541, 네 판본 공통 사용자 요청, 버튼·입력·인트로 순서 유지, [근거](docs/main-menu-full-height-20261201.md)). Campaign ▸ Skirmish 구분선과 선택 아이콘은 원본 자료로 맞췄다(E1489, [근거](docs/webpj-skirmish-selection-icons-20261129.md)).
@@ -31,7 +31,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **미완성:** 다중 모니터 물리 확인(EL-5c3)·업스케일(EL-6)·MCP(EL-7)·편집 Session 이후(EL-8b2d5~e)·LAN/로컬 서버(EL-9)·10차 버그(EL-10)·ARM64 실제 실행/리눅스·맥 배포(EL-11b3·c·d)·CSP 등 보안 검사(EL-12)·문서(EL-13).
 - **elecpj 원본과의 동일성:** 게임 코어는 webpj의 L2·L3 판정을 공유한다(플랫폼 주입 뒤 웹 기본값 L2 세 화면비0픽셀 E1508, Electron 두 실행의 90/130프레임 화면·덤프 동일 E1516). cpppj와 직접 맞춘 것은 `options.cfg` 왕복(E1513)·해상도 표(E1520)·로그 규칙(E1517)·전체화면 설정 왕복(E1521)이고, Edit 부모 대부분은 원본 x86 관측 입력으로 대조했다(E1527·E1530~E1533·E1535·E1537~E1539). Electron 창의 cpppj 오라클 L2 대조와 fort 파일 cpppj 교차 열기(EL-8c2)는 후속이다.
 - **기준 값(2026-12-02 정리 재확인)**
-  - **마지막 완료 단위:** E1542(EL-8b2d5a 편집 Session 호출 순서 대조, [근거](docs/elecpj-editor-session-call-map-20261202.md)). 게임 코드의 마지막 변경은 E1541(메뉴 높이·시작 배경)이며, 편집 Session/GUI 연결은 후속이다. 단위 번호는 [완료 이력 요약](#e951-e1081), E1500·E1501은 당시 중단한 관찰 기록이다.
+  - **마지막 완료 단위:** E1543(기존 맵 접합 선행 덱 복원, [근거](docs/elecpj-deck-restore-20261202.md)). E1542에서 EL-8b2d5a 호출 순서를 대조했다. 편집 Session/GUI 연결은 후속이다. 단위 번호는 [완료 이력 요약](#e951-e1081), E1500·E1501은 당시 중단한 관찰 기록이다.
   - **최신 cpppj:** 제품1435·배포 ZIP1431(제품1428, 1433·1435 수정 미포함). 웹 이식 기준선 `225553df`(제품 1313)와 고정 오라클은 자동 교체하지 않으며 16:9 1280 확인용 CP1384 오라클(`3f12a2bd4`)만 따로 있다. **웹 판정 필요0(2026-12-02 정리 재실행도0): E1511 판정20행·제외13행, CP1435 메뉴 타이틀3행은 E1541에서 ② 재반영(base `44e79e4dc`). Electron LAN 반영은 EL-9f에 남는다([3.6](#cpp-delta)).**
   - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,900,611바이트(E1541, 크기 관문9,900,000바이트), Electron 번들5,920,787바이트(E1541 빌드, Git 제외), 공개 자산 매니페스트509파일(E1504), fixture manifest1,340항목.
   - **작업 지시(2026-12-02 goal 재개):** 이 문서의 잔여 작업을 모두 진행한다. 단위별 문서 갱신·로컬 커밋, 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 나머지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 1-3/1-4는 사용자 완주와 기존 자동 관찰 기록을 보존한다([당시 인계](docs/webpj-supported-autoplay-pause-20261129.md)). 사람 검수·물리 환경·외부 자료 대기는 새 결과 없이 완료로 바꾸지 않는다.
@@ -46,7 +46,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 #### 다음 작업
 
-- **재개 상태(2026-12-02 사용자 goal):** E1542에서 편집 Session 호출 순서·훅별 웹 대응과 미연결 목록을 확정했다. 현재 Edit는 목록/스크롤까지이며 ReadFort/CreateNewMap의 제품 Session 연결은 없고, 실제 Session/GUI 검증을 끝낸 것으로 세지 않는다. 다음은 E1543부터 EL-8b2d5b 기존 맵 접합과 선행 덱 복원/읽기·현재 저장소 연결이다. Node26 정기 전체는 E1542에서 실행한다. EL-5c3는 DISPLAY1 하나, EL-11b3는 ARM64 실제 장치 확인을 대기한다.
+- **재개 상태(2026-12-02 사용자 goal):** E1542 호출 순서 대조·E1543 덱 복원(원본860+230행、Electron141/141)을 마쳤다. 현재 Edit는 목록/스크롤까지이며 ReadFort/CreateNewMap의 제품 Session 연결은 없고, 실제 Session/GUI 검증을 끝낸 것으로 세지 않는다. E1542 Node26 전체에서 E1541 타이틀 확대에 따른 역사적 메뉴 오라클2건 실패를 재현했다. 다음 E1544는 비교 조건 보완과 Node22 정기 전체이며, 이후 EL-8b2d5b 선행 Deck 읽기·현재 저장소 연결을 계속한다. EL-5c3는 DISPLAY1 하나, EL-11b3는 ARM64 실제 장치 확인을 대기한다.
 
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다. 끝낸 단위는 [완료 이력 요약](#e951-e1081)에 있다.
 
@@ -76,6 +76,7 @@ webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따
 - elecpj Edit 목록 E1526~E1530(EL-8a1~a3b) · 편집 부모·파일/등록 장치 E1531~E1540(EL-8b1·b2a~b2d4·c1, 근거는 7.4절 링크)
 - 네 판본 메인 메뉴 타이틀 높이 확대·웹 시작 배경 E1541(CP1435·DN1.415와 함께, [근거](docs/main-menu-full-height-20261201.md))
 - 편집 Session 호출 순서·실제 저장소 접합 경계 대조 E1542(EL-8b2d5a, [근거](docs/elecpj-editor-session-call-map-20261202.md))
+- 편집 덱 복원 E1543(EL-8b2d5b·c2 선행、원본860+230행, [근거](docs/elecpj-deck-restore-20261202.md))
 - 전체 회귀 E1397~E1504(이력은 위 보관본 표의 ‘전체 회귀’ 행)·E1508·E1510·E1512·E1514·E1518·E1520·E1522·E1526·E1528·E1530·E1534·E1536·E1538(0.1 전체 회귀)
 
 ### 0.2 webpj 단계 진행판
@@ -388,7 +389,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 - `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·IPC·권한/외부 링크 정책·문자열 파일 저장·사용자 루트·options.cfg·색표 캐시·오류 로그·종료 게이트·화면/전체화면 IPC·Edit 파일 장치와 목록 IPC, Electron 프로필을 사용자 데이터 루트의 `ElectronProfile`로), `elecpj/preload`(sandbox, `window.netstormHost`의 kind·info·quit·닫기 요청과 제한된 storage·colorCache·log·display·screenMode·editorCatalog·resetAll API만 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import, `platform/`·`host/`·`editor/` 이식 모듈), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools`(대응표 `port-map-seed.mjs`·경계·패키징·실제 창 smoke 도구)와 Windows 배포 bat 둘.
 - 번들은 webpj의 webpack·Terser·ESLint 관문·모드 실행기 플러그인을 빌려 써서 webpack 인스턴스를 하나로 맞춘다. elecpj 번들은 Git에 넣지 않는다(D-EL-1).
-- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). 현재 상태는 todo172·partial0·port16(목록3·선택/신규2·Subscriber4·NewFortManagerDevices1·RawDataManagerFileSave1·FortSubscriberClient1·기존 설치 외곽1·EditorPlayers1·EditorWorldFinish1·ExistingEditorAfterCheckpoint1)·skip12·adapt9(호스트6행·EditorMapCatalogFiles·EditorFortFileDevices·EditorFiles)·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
+- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). 현재 상태는 todo171·partial0·port17(기존16행과E1543 RawDeckRestore)·skip12·adapt9(호스트6행·EditorMapCatalogFiles·EditorFortFileDevices·EditorFiles)·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
 - **경계 검사:** `webpj/tests/elecpj-separation.test.mjs`(webpj 전체 회귀에 포함)가 `webpj/www`의 elecpj import·require를 막고 webpj 번들 진입·출력을 고정한다.
 
 <a id="elecpj-board"></a>
@@ -445,6 +446,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
         - [ ] EL-8b2d5 실제 저장소 접합 — 위 부모를 현재 Template/Player/Session에 연결해 신규/기존 설치·실패·반납을 검사한다. 제품 입력/IPC 공개는b3.
           - [x] EL-8b2d5a 호출 순서 대조(E1542) — CPP `RawCampaignSession.cpp`의 `InstallExistingEditorCheckpoint`·`LoadExistingEditorWorld`·`InstallExistingEditorPlayers`와 공유 웹 Session API를 대조했다. 훅별 웹 대응·미연결 목록과 실패/반납 계약을 [단위 문서](docs/elecpj-editor-session-call-map-20261202.md)에 남겼다. 실제 Session/GUI 설치는 후속이다.
           - [ ] EL-8b2d5b 기존 맵 접합 — d1~d4 부모를 같은 Template/Player(`ClientPlayerRecords`)/Session에 연결한다. 완료 기준: 실제 기존 fort 설치와 손상/실패·반납 검사.
+            - 선행 덱 복원 완료(E1543): RawDeckRestore의Open/Append/FullDeck·원본860+230행 대조. RawFortDeckLoad·실제 Session Deck 읽기/접합은 남는다. [근거](docs/elecpj-deck-restore-20261202.md)
           - [ ] EL-8b2d5c 신규 맵 접합 — b1 `RawNewFort`·b2c 장치를 같은 저장소에 연결한다. 완료 기준: 새 맵 준비와 실패·반납 검사.
     - [ ] EL-8b3 편집 Session·상태·입력 — UberEditor·State1/4·기존/신규 편집 월드 설치·편집 모드/팔레트/입력 연결. 완료 기준: 실제 기존 맵 열기·새 맵 진입/종료와 같은 Session 확인.
       - [ ] EL-8b3a 진입·종료 — Edit 목록 선택·새 맵에서 UberEditor·State1/4로 들어가고 나온다(ReadFort/CreateNewMap 제품 연결). 완료 기준: 실제 창의 기존 맵 열기·새 맵 진입/종료.
