@@ -73,4 +73,25 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Equal(session.PathStartState.TeleportType, session.Pool.Slot(builder)[10]); Assert.Equal(1, session.Pool.Slot(builder)[34]);
         Assert.NotNull(session.CurrentPathRuntime(builder)); Assert.Equal(effectType == 12 ? 1 : 0, session.WorldStreak.Size); Assert.Equal(effectType == 11 ? 1 : 0, session.WorldFieryTail.Size);
     }
+
+    /// <summary>실제 건설 사제 경로의 도착이 같은 서버 대상 진행을 시작하고 사제를 반납한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeBuilderPathArrivalStartsActualConstructionProgress()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session; ClientConstructionGlobals owner = PrepareNativeBuilder(scene);
+        var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions; session.BuildConstructionBuilderWorldDevices(owner, definitions); using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage); StampDudeMotionGround(scene);
+        int anchor = scene.Surface.Storage.Hash.Cell(0, 50, 60); session.Pool.AllocatedBytes(anchor)[34] = 1; scene.Surface.Storage.PostPopState.OwnerFactories[1].Append(anchor);
+        scene.Surface.Storage.Types[85].Flags1 |= 0x8000; scene.Surface.Storage.Types[85].FootX = scene.Surface.Storage.Types[85].FootY = 1;
+        int target = session.BuildPlayerWorldHooks().Create!(85, 0); session.BuildPlayerWorldHooks().SetOwner!(target, 1); session.Pool.AllocatedBytes(target)[40] |= 1;
+        session.SetWorldLoadingDepth(1); session.PopWorldObject(target, 54, 60, 9); session.SetWorldLoadingDepth(0); Assert.Equal(0, session.Pool.Slot(target)[11] & 4); uint originalFlags = scene.Surface.Storage.Types[85].Flags2; scene.Surface.Storage.Types[85].Flags2 |= 6; RawHp(session, target, 0); scene.Visuals.SetView(0, 0, new(0, 0, 1024, 768));
+        int builder = session.Pool.FirstFree(true); session.PlayerProcessClock.Now = 10; session.ProcessTime.Value = 10; scene.Visuals.PrepareFrame(10, 1); double arrival = session.WorldConstructionBuilder.Move(1, target, 0, 0); Assert.NotEqual(5, arrival); scene.Surface.Storage.Types[85].Flags2 = originalFlags;
+        int form = new RawContainedLookup(session.Pool, (_, _) => throw new InvalidOperationException("도착 검사 조회에서 삭제" )).Find(builder, session.PathProcessState.TeleportProcess); RawPathProcess path = Assert.IsType<RawPathProcess>(session.PlayerProcesses.FromForm(form));
+        // 실제 경로 프레임을 현재 시각에 맞춰 도착까지 진행한다.
+        for (int tick = 0; tick < 1000 && (session.Pool.Slot(builder)[11] & 3) == 0; tick++) { session.PlayerProcessClock.Now += .02; session.ProcessTime.Value = session.PlayerProcessClock.Now; path.RunFrame(); }
+        Assert.NotEqual(0, session.Pool.Slot(builder)[11] & 3); Assert.Null(session.PlayerProcesses.FromForm(form));
+        ConstructionProcess progress = Progress(session); Assert.Equal(target, progress.Parent()); Assert.Equal((double).6f, progress.Fields.End - progress.Fields.Start, 6); Assert.Equal(1, session.WorldConstruction.Size); Assert.Equal(0, session.WorldStreak.Size);
+        session.Gameplay.Authority.Boss = true; session.ProcessTime.Value = progress.Fields.End; scene.Visuals.PrepareFrame(progress.Fields.End, 2); progress.RunFrame();
+        Assert.Equal(0, session.Pool.Slot(target)[40] & 1); Assert.Equal(session.Reward.MaxHitPoints(target), System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(target)[26..]));
+    }
 }

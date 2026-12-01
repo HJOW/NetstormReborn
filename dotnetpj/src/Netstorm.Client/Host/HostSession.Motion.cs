@@ -86,7 +86,7 @@ public sealed partial class HostSession
     /// <summary>제품 Root 미션 흐름의 실제 Motion 효과 묶음을 만든다. 입력·음향·포획·회피·CD 갈고리는 명시 거부한다.</summary>
     /// <param name="definitions">같은 순서의 실제 자산 정의다. 경로 Metadata의 속도·회전·기본 프레임을 읽는다.</param>
     /// <returns>같은 세션 장치와 연결한 Motion 조립 효과다. 정리 예약·의식·가상 삭제·벌프 난수·의식 목표점은 실제 장치다.</returns>
-    /// <remarks>2026-11-25 1.035에서 WP-2 제품 Root Path/Start/Motion 설치용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3899~3928행의 effects 조립이다. Metadata·벌프 난수·의식 목표점은 실제 장치를 읽고 Cd*·PlayAt·Robust는 원문 FillMissing처럼 명시 거부한다. 포획·회피·귀환·귀환 선택·벌룬·크랩·Dude·건설 도착과 시작/도착 막힘·재탐색·발소리·위치 소리는 입력·음향·AI와 함께 R6에서 잇는다.</remarks>
+    /// <remarks>cpppj src/client/RawCampaignSession.cpp의 현재 경로 조립에 대응한다. 건설 도착은 같은 건설 진행·Streak 삭제에 연결하며 포획·회피·귀환·시작/도착 막힘 등 미복원 효과는 명시 거부한다.</remarks>
     public HostMotionEffects BuildMotionRootEffects(IReadOnlyList<RiftTypeDefinition> definitions)
     {
         ArgumentNullException.ThrowIfNull(definitions);
@@ -95,6 +95,13 @@ public sealed partial class HostSession
         static InvalidOperationException Missing(string name) => new("Motion 실제 효과 미연결(R6): " + name);
         static InvalidOperationException Unported(string name) => new("Motion 효과 미연결: " + name);
         RawTempleRitual ritual = TempleRitual;
+        var arrivalState = new ConstructionArrivalState { Checking = new(() => AiChecking.Read()), SharedStreakProcessType = GameAux.StreakProcessTypeBox };
+        var contained = new RawContainedLookup(Pool, destroy);
+        var constructionArrival = new RawConstructionArrival(Pool, FixedPacketNeed(_terrainHash), FixedPacketNeed(_terrainPopTypes), arrivalState, new()
+        {
+            Start = (sid, duration) => WorldConstructionProgress.Start(sid, duration),
+            RemoveContained = (sid, type) => { _ = contained.Find(sid, type, 0, true); }, Destroy = destroy,
+        });
         return new HostMotionEffects
         {
             Cleanup = new() { ReserveShared = rootCleanup.ReserveShared, Ritual = rootCleanup.Ritual },
@@ -149,7 +156,7 @@ public sealed partial class HostSession
                 CrabHalt = _ => throw Missing("크랩 정지"),
                 DudeHalt = _ => throw Missing("Dude 정지"),
                 DudeArrival = _ => throw Missing("Dude 도착"),
-                ConstructionArrival = (_, _, _) => throw Missing("건설 도착"),
+                ConstructionArrival = (sid, _, _) => { _ = PathStarter; return constructionArrival.Arrive(sid); },
                 Assertion = (expression, file, line) => throw new InvalidOperationException($"Motion 원본 진단: {expression} {file}:{line}"),
                 StagePoint = (temple, stage) =>
                 {
