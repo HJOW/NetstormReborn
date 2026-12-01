@@ -1,5 +1,5 @@
 // 지연 로그인 캠페인의 GameWorld 앞단을 같은 Session·카메라·자산 표시기와 묶는다.
-// 사용: new CampaignGameWorld(assets, files, fort, mission, services, { x, y }) → startLocalConnection() → 같은 session의 로그인 진행 → dispose().
+// 사용: new CampaignGameWorld(assets, files, fort, mission, services, { x, y }) → startLocalConnection() → 같은 session의 로그인 진행 → dispose(). 명시 deferInstallation은 준비된 같은 Client/전송의 설치를 기다리고 completeDeferredInstallation(commit)으로만 연다.
 // 화면 이벤트와 브라우저 앱 수명은 후속이며 이 생성자만으로 플레이할 수 없다.
 import { ClientGameplayGlobals } from './client-gameplay-globals.js';
 import { FIRST_ASSET_TYPE_NUMBER } from '../assets/type-table.js';
@@ -31,6 +31,8 @@ export class CampaignGameWorld {
     #gameplay; #session = null; #factoryDisplay = null; #width; #height; #services; #cameraHome = createCameraHomeState();
     // 로그인 대기·화면 변경 및 외곽 반납 상태다.
     #connecting = false; #changed = false; #disposed = false;
+    // 명시 부모가 준비한 물리의 최종 UI/State 공개 대기다. 미션의 로그인 대기와 구별한다.
+    #preparingInstallation = false;
     // 독립 Step과 외부 시계의 마지막 실제 프레임 시각이다.
     #surfaceTime = { game: 0, wall: 0, delta: 0, number: 0 };
     // 현재 실제 자산 보기와 그 보기를 구성하는 같은 자산 저장소다.
@@ -45,6 +47,7 @@ export class CampaignGameWorld {
     // 화면 크기와 자산을 확인하고 실제 Session과 표시기를 만든다. 로그인은 호출자가 나중에 시작한다.
     constructor(assets, files, fort, mission, services, viewport) {
         if (!viewport || !(viewport.x > 0) || !(viewport.y > 0)) throw new RangeError('실제 캠페인 설치 전 화면 크기 누락');
+        if (services?.deferInstallation && (!services.adoptPreparedWorld || typeof services.packetTransport !== 'function' || services.localLogin)) throw new TypeError('명시 지연 설치의 준비된 실제 World/전송·비로그인 계약');
         this.#width = viewport.x; this.#height = viewport.y; this.#services = { ...services }; this.#assets = assets;
         const storage = services?.surfaceStorage;
         this.#gameplay = services?.gameplayGlobals ?? new ClientGameplayGlobals(services?.subscriberGlobals, storage?.authority, storage?.gameAux);
@@ -72,7 +75,8 @@ export class CampaignGameWorld {
             const colors = services?.colorSortInput;
             this.#palette = palette.slice(); this.#colorSortLogical = colors?.mapsReady ? colors.logical : []; this.#colorSortMaps = colors?.mapsReady ? colors.maps : null;
             this.#factoryDisplay.setPalette(palette, this.#colorSortLogical, this.#colorSortMaps);
-            if (!services?.localLogin) throw new Error('실제 Client 지연 로그인 장치 누락');
+            if (services?.deferInstallation) { this.#connecting = true; this.#preparingInstallation = true; }
+            else if (!services?.localLogin) throw new Error('실제 Client 지연 로그인 장치 누락');
         } catch (error) {
             this.#factoryDisplay = null;
             try { this.#session?.dispose(); }
@@ -140,6 +144,16 @@ export class CampaignGameWorld {
         if (this.#pendingPalette) { session.cursor().setPalette(this.#pendingPalette, this.#colorSortLogical, this.#colorSortMaps); this.#pendingPalette = null; }
         this.refreshCampaignObjects(); this.#connecting = false; return true;
     }
+    // 실제 최종 UI/State commit과 Session 공개가 정상 복귀한 뒤에만 현재 표시와 게임 프레임을 연다.
+    completeDeferredInstallation(commit) {
+        const session = this.#live();
+        if (!this.#preparingInstallation || !this.#connecting || typeof commit !== 'function') throw new Error('실제 World 지연 설치 대여/정상 완료 장치 계약');
+        const result = commit();
+        if (result && typeof result.then === 'function') throw new Error('World 지연 설치 완료는 동기 호출만 허용한다');
+        if (!session.installationReady()) throw new Error('World의 같은 Session 실제 설치 완료 필요');
+        if (this.#pendingPalette) { session.cursor().setPalette(this.#pendingPalette, this.#colorSortLogical, this.#colorSortMaps); this.#pendingPalette = null; }
+        this.refreshCampaignObjects(); this.#preparingInstallation = false; this.#connecting = false;
+    }
     // 접속이 끝난 뒤 실제 전송과 Session Kernel을 같은 프레임에 실행한다.
     runFrame() {
         const session = this.#live(); if (this.#connecting) return;
@@ -163,9 +177,9 @@ export class CampaignGameWorld {
         this.#surfaceTime = { ...this.#services.frameTime() }; this.#surfaceView();
         session.prepareFrame(this.#surfaceTime, Boolean(this.#services.paused?.()));
     }
-    // 원문 PollBattleResources는 캠페인 로그인 중에도 기한을 예약한다. PreparingFort는 웹에서 제외한 Edit 설치 관문이며 connecting과 다르다.
+    // 원문 PollBattleResources는 캠페인 로그인 중에도 기한을 예약한다. 명시 설치 부모의 준비 대기만 여기서 막으며 로그인 connecting과 구별한다.
     // 사용: Client 주 루프에서 로그인 여부와 관계없이 한 번 호출한다. (WB04-E1313)
-    runBattleResources() { this.#live().runBattleResources(); }
+    runBattleResources() { const session = this.#live(); if (!this.#preparingInstallation) session.runBattleResources(); }
     // 단일 Kernel 뒤 현재 객체 보기만 다시 읽는다.
     finishKernelFrame() { this.#live(); if (!this.#connecting) this.refreshCampaignObjects(); }
     // 독립 실행에서는 시간차를 누적하고 실제 로그인 전송·Session Kernel을 진행한다.
@@ -350,6 +364,8 @@ export class CampaignGameWorld {
     objects() { this.#live(); return this.#objects.map((view) => ({ ...view, cell: { ...view.cell } })); }
     // 완료 공개 전의 로그인 대기 여부이며 Session Ready와 구별한다.
     get connecting() { this.#live(); return this.#connecting; }
+    // 호스트가 명시 설치 중인 같은 World를 정상 게임 프레임으로 보고하지 않게 하는 순수 조회다.
+    get preparingInstallation() { this.#live(); return this.#preparingInstallation; }
     // 화면 변경을 한 번 읽고 원본처럼 지운다.
     takeChanged() { this.#live(); const changed = this.#changed; this.#changed = false; return changed; }
     // 표시기를 Session보다 먼저 놓고 같은 외곽 수명을 반납한다.

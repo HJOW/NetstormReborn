@@ -15,7 +15,7 @@ export function makePreparedEditorClientServices(context, base = {}) {
     const extension = makeExistingEditorWorldInstall({ adoptPrepared: true }); // 이 서비스만 소비할 실제 한 번의 설치 수명이다.
     return {
         ...base,
-        adoptPreparedWorld: true, adoptInitializedPlayers: true, localLogin: undefined, worldInstall: extension,
+        adoptPreparedWorld: true, adoptInitializedPlayers: true, deferInstallation: true, localLogin: undefined, worldInstall: extension,
         gameplayGlobals: gameplay, surfaceStorage: storage, localStateGlobals: local, subscriberGlobals: context.subscribers, playerRecords: players, coreDataGlobals: coreData,
         randomGlobals: random, spGlobals, processKernel: kernel, templateStorage: templates, missionOptions: context.missionOptions, kencloudGlobals: kencloud, connectionRegistry: connections, connectionActivityGlobals: activity, chatGlobals: chat,
         // 실제 외곽 Player 준비 뒤 호출되어도 조립 때 선택한 같은 물리/전송만 돌려준다.

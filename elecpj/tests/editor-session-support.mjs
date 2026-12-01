@@ -31,7 +31,8 @@ const { EditorFiles } = createRequire(import.meta.url)('../main/editor-files.js'
 // UI의 NUL 문자열만 관측/서식화하며 게임 계산은 실제 모듈에 맡긴다.
 const encode = (text) => new TextEncoder().encode(text + '\0'), decode = (value) => typeof value === 'string' ? value : new TextDecoder().decode(value.subarray(0, value.indexOf(0)));
 // 실제 Client/Config·파일 namespace·전체 외곽 생성자와 checkpoint 장치를 구성한다.
-export function editorCheckpointScene(t, kind = 'existing', additionalServices = {}) {
+// constructSession은 같은 생성자 인자를 실제 GameWorld가 소유하는 Session에 연결할 때만 교체한다.
+export function editorCheckpointScene(t, kind = 'existing', additionalServices = {}, constructSession = (...args) => new RawCampaignSession(...args)) {
     const parent = path.resolve(os.tmpdir()), root = fs.mkdtempSync(path.join(parent, 'netstorm-editor-checkpoint-')), sourceRoot = path.join(root, 'protected'), workRoot = path.join(root, '작업본'); fs.mkdirSync(sourceRoot); fs.mkdirSync(workRoot);
     t.after(() => { assert.equal(path.dirname(root), parent); assert.ok(path.basename(root).startsWith('netstorm-editor-checkpoint-')); fs.rmSync(root, { recursive: true }); });
     const original = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url)); fs.writeFileSync(path.join(sourceRoot, 'original.fort'), original);
@@ -45,7 +46,7 @@ export function editorCheckpointScene(t, kind = 'existing', additionalServices =
     const selectedServices = typeof additionalServices === 'function' ? additionalServices({ game, randomGlobals, subscriberGlobals, playerRecords, coreDataGlobals }) : additionalServices;
     const selectedExtension = selectedServices.worldInstall ?? extension, selectedConfigure = selectedExtension.configureOwner;
     selectedExtension.configureOwner = (current) => { selectedConfigure(current); owner = current; };
-    const session = new RawCampaignSession(game, { read: () => { throw new Error('checkpoint 밖 VFS 읽기'); } }, { sections: [] }, 'thewarbegins', {
+    const session = constructSession(game, { read: () => { throw new Error('checkpoint 밖 VFS 읽기'); } }, { sections: [] }, 'thewarbegins', {
         worldInstall: extension, unixSeconds: () => 1700000000, soundNames: new SoundList(), randomGlobals, subscriberGlobals, playerRecords, coreDataGlobals, fortTypeConversion: new FortTypeConversionStorage(), fortBadges: new RawFortBadgesGlobals(),
         templateStateBytes: (bytes) => { bytes.fill(0); }, fortMission: { current: () => 0 }, fortTechnologyUi: () => { events.push('rank'); }, refreshSp: () => { events.push('sp'); },
         editorPlayerUi: { translate: encode, format: (capacity, text, number) => { assert.equal(capacity, 30); return encode(decode(text).replace('%d', String(number))); } },
