@@ -2457,3 +2457,6 @@ cpppj/src/client/NativeGameplayPacketReceivers.cpp	Netstorm.Client/NativeGamepla
 cpppj/src/client/NativeGameplayPacketReceivers.h	Netstorm.Client/NativeGameplayPacketReceivers.All.cs	5851f6fa06bab6fb3553af020191fe84f1bca135	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/NativeSessionPacketReceivers.cs	4c2439a1f0700bcf514b575ed94b2e0298072188	port
 cpppj/src/o/RawMissionSettingsPacket.cpp	Netstorm.Client/ClientMissionPacketDefaults.cs	4c2439a1f0700bcf514b575ed94b2e0298072188	port
+cpppj/src/o/RawRitualChoice.cpp	Netstorm.Core/Original/RawRitualChoice.cs	e951ffa99a840d7778361450519dd103f10e1f9c	L1
+cpppj/src/o/RawRitualChoice.h	Netstorm.Core/Original/RawRitualChoice.cs	e951ffa99a840d7778361450519dd103f10e1f9c	L1
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierConstructionPackets.cs	e951ffa99a840d7778361450519dd103f10e1f9c	session

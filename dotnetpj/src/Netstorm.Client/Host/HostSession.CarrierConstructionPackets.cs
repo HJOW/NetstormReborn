@@ -1,3 +1,5 @@
+using Netstorm.Core.Original;
+
 // 고정 Carrier/건설 F가 호출 시점의 실제 Session 본문을 직접 선택하는 실제 Host 부분이다.
 // cpppj/src/client/NativeCarrierPacketReceivers.cpp 와 NativeConstructionPacketReceivers.cpp 의
 // ReceiveFixedCarrierPacket/ReceiveFixedConstructionPacket 호출 자리를 이식한다.
@@ -32,13 +34,15 @@ public sealed partial class HostSession
                 ReceiveWorldMeltdownEffect(packet.Span); return;
             case 0x004207a0:
                 ReceiveWorldMeltdownRequest(packet.Span); return;
+            case 0x00448e90:
+                RequireWorldEffectLifetime();
+                RawRitualChoice.Receive(Pool, SessionContainedFinder, WorldContentCreate, packet, DestroyWorldObject); return;
             case 0x0048f7f0:
             case 0x0048f8f0:
             case 0x004900e0:
             case 0x00428570:
             case 0x004267c0:
             case 0x0048bfe0:
-            case 0x00448e90:
             case 0x00493f80:
                 throw new InvalidOperationException($"고정 Carrier 수신 본체 미연결(0x{entry:x})");
             default: throw new ArgumentOutOfRangeException(nameof(entry), "미등록 고정 Carrier 실제 본문");
