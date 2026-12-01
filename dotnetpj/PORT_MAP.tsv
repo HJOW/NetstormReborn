@@ -2420,3 +2420,5 @@ cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Client/Host/HostSession.Fiery
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.FieryTail.cs	249927974cd73af48c4dc08fa2d8593bfeccfc4c	session
 cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Game/HostMissionFieryTail.cs	579f8fea69f2d6c8b687c79b53eb0e36bcd05d05	port
 cpppj/src/client/RawCampaignParticles.h	Netstorm.Game/HostMissionFieryTail.cs	579f8fea69f2d6c8b687c79b53eb0e36bcd05d05	port
+cpppj/src/o/RawConstructionArrival.cpp	Netstorm.Core/Original/RawConstructionArrival.cs	e80cfcbac4ce8e06589340c9894411b001c1b4c5	L1
+cpppj/src/o/RawConstructionArrival.h	Netstorm.Core/Original/RawConstructionArrival.cs	e80cfcbac4ce8e06589340c9894411b001c1b4c5	L1
