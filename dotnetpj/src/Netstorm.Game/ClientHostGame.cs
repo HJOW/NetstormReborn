@@ -787,6 +787,8 @@ public sealed partial class ClientHostGame : Game
             // 입력·음향·포획 갈고리는 명시 거부하며 미션 진입·대기 덤프에는 닿지 않는다.
             // 근거: cpppj RawCampaignSession.cpp 3806~3807행의 anchorState와 3929행의 motion 조립이다.
             session.BuildMotionRootDevices(worldDefinitions);
+            // 일반 미션의 운반체 도착도 같은 현재 Motion과 공간의 회피를 사용한다.
+            session.BuildCarrierEscapeWorldDevices();
             // WP-3 MetaZone 전체 Native World 자산 가상 삭제 분배 설치. MetaZone 마커 삭제가 이 분배를 사용한다.
             // 근거: cpppj src/client/RawSurfaceWorld.cpp 373행의 BindDeletion이다.
             // 감시 쌍·프로세스와 같은 장기 Gump·내용물 Form을 등록한다.
