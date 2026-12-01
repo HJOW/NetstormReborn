@@ -11,3 +11,5 @@ CPP 단위 시험의 명시 입력/고정 trace를 기반으로 초기 시각/�
 제품의 ReadFort/CreateNewMap·State4 프레임·같은 Session의 편집 명령 등록/입력 연결은 후속이다. 실제 GUI/플레이 또는 TCP 교차 전송 시험은 하지 않았다. Node/소켓 API를 렌더러에 추가하지 않았고 보호 원본/CD는 변경하지 않았다.
 
 최종 Node26 집중14/14(1.613초, `elecpj/out/e1568-focused-final.log`)·Node22 집중14/14(1.576초, `e1568-node22-focused-final.log`)·Electron 전체223/223(103.703초, 실패/취소/미실행0, `e1568-electron-tests-final.log`)·lint를 통과했다. 기본 접속 복제 검사를 추가하기 전 전체222/222(94.859초)도 기록으로 남긴다. 대응표210행은port23/todo165/adapt9/skip12/-1이며 새 모듈은 제품 bootstrap 연결 전이다. 공유 웹 소스와 두 배포 번들은E1567 이후 바꾸지 않았다. 정기 웹 Node26→Node22 전체 검사는E1568 묶음으로 진행 중이며 종료 결과는 인계의 전체 회귀 항목에 추가한다.
+
+E1571 시점에 같은 E1567 공유 소스/번들에서 정기 웹 Node26 전체7,108/7,108(727.925초, `extracted/webpj-e1568-node26-tests.log`)→그 종료 뒤 Node22 전체7,108/7,108(736.719초, `webpj-e1568-node22-tests.log`)을 순차 완료했다. 양쪽 실패/취소/미실행0이다. 그 사이 새 작업은 Electron 전용 소스/검사·문서에 한정했다. 다음 정기는E1572 Node26·E1576 Node26/22다.
