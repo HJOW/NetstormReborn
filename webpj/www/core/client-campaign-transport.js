@@ -12,7 +12,7 @@
 //   ① — `shared_ptr` 수명 보유(TransportGlobals 의 세 소유권)와 `PacketSources().Publish`(Source 경로 공개)는 GC 가 대신함.
 //   웹 제외 — 훅 `delay`(`PacketDelays`, 실소켓 지연 FIFO)·`MissionNetwork`/Meta 인자(`network`·`meta`)·`RebindWorld` 재진입·Meta 계열 수신기(0x0f 루트 응답·0x1d 도전 로그인·0x26 지오메트리·0x66 서버 탐색·0x71 전투 설명·0x7c 게임 로그인·0x7b 주소 수신기·0x1a/0x1b 전투 시작).
 //   ③ 4-D / 후속 — 고정 Native 수신기를 장기 기본 표에 설치하는 묶음(`InstallNative{Login,Gameplay,Carrier,Construction}PacketReceivers` 14·26·15·12F)은
-//   대응표 밖 신규 파일이거나 아직 옮기지 않은 모듈이 필요해 이 단위에서 설치하지 않는다(PORT_MAP 메모의 "남음"). 원문에서 고정 Native 수신기로 등록하는 빈 C3 수신기(004437f0)는 웹에 canonical 등록이 없어 일반 직접 수신기(`registerDirect`)로 등록한다.
+//   대응표 밖 신규 파일이거나 아직 옮기지 않은 모듈이 필요해 이 단위에서 설치하지 않는다(PORT_MAP 메모의 "남음"). 이미 이식한 장기 공통 본문/빈 C3 수신기는 원본 주소를 갖는 canonical 값으로 등록한다(E1575).
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-12 WB04-E328: 4-C ClientCampaignTransport 1단계 이식)
 import { CompositeMissionTransport } from './composite-mission-transport.js';
 import { observeMissionClientPacket } from './raw-mission-client-packets.js';
@@ -169,7 +169,7 @@ export function installClientPacketDefaults(client, dispatch) {
     dispatch.observe(0x32, () => {});
     dispatch.version(0x32, 1, 0);
     dispatch.requireLength(0x32, 32);
-    dispatch.registerDirect(0x32, (sender, connection, packet) => { receiveCurrentMissionSettingsPacket(aux.missionSettings(), packet); });
+    dispatch.registerCanonicalDirect(0x32, 0x0044dc20, (sender, connection, packet) => { receiveCurrentMissionSettingsPacket(aux.missionSettings(), packet); });
     // 빈 목록은 Session을 요구하지 않고 표시할 각 타입마다 현재 Runtime 전체를 복귀까지 보유한다.
     registerTechnologyTypesPacket(dispatch, aux.typeUse(), (type) => {
         const session = game.requireSession(), pin = game.pinCurrentRuntime(session);
@@ -210,14 +210,14 @@ export function installClientPacketDefaults(client, dispatch) {
         }
         dispatch.version(entry.type, 1, 0);
         dispatch.requireLength(entry.type, entry.length);
-        // 4437f0 의 실제 ret 이며 ACK/반환 성공값/게임 State 를 합성하지 않는다(웹은 canonical 등록이 없어 일반 직접 수신기로 등록).
-        if (entry.c3Receiver) dispatch.registerDirect(entry.type, () => {});
+        // 4437f0 의 실제 ret이며 ACK/반환 성공값/게임 State를 합성하지 않는 고정 본문이다.
+        if (entry.c3Receiver) dispatch.registerCanonicalDirect(entry.type, 0x004437f0, () => {});
     }
     // 0x0b: 409fe0 은 수신 필드를 읽지 않고 송신 때만 현재 extraDataLen/선언 WORD 를 처리한다. Client 40b4b0 의 실제 버전 조회 등록이다.
     dispatch.observePacket(0x0b, (packet, sending) => { observeClientPacketDefault(0x0b, packet, sending, (expression, file, line) => { storage.assertDisplay(expression, file, line); }); });
     dispatch.version(0x0b, 1, 0);
     dispatch.requireLength(0x0b, 0xffff);
-    dispatch.registerDirect(0x0b, versionQueryReceiver(client));
+    dispatch.registerCanonicalDirect(0x0b, 0x004b3af0, versionQueryReceiver(client));
 }
 
 // 같은 Client/Session 의 물리를 검증하고 연결을 열지 않는 실제 복합 조정자를 만든 뒤 Client 기본 패킷 등록을 채운다. 검증: 단독 판본 10.78·초기화된 Player 기록·World 세션의 Player 배열이 Client 의 같은 배열인지. (2026-11-12 WB04-E328)

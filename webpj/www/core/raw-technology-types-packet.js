@@ -72,11 +72,11 @@ export function observeTechnologyTypesPacket(packet, sending, assertion) {
     packet[3] = (length >>> 8) & 0xff;
 }
 
-// 69h 등록: 직접 호출(null 연결 허용)과 framed 수신이 같은 callable 을 쓰고 sender/연결은 본문에서 읽지 않는다. typeUse/indicate 는 등록 수명 동안 유지한다. (2026-11-15 WB04-E560)
+// 69h 등록: 원본004b49e0의 같은 고정 본문을 직접/프레임 호출이 공유하며 sender/연결은 읽지 않는다. typeUse/indicate의 장기 수명은 caller가 보장한다.
 export function registerTechnologyTypesPacket(dispatch, typeUse, indicate, assertion) {
     if (typeUse.length !== TYPE_USE_BYTES) throw new TypeError('69h 타입 사용 목록은 256바이트여야 합니다.');
     dispatch.observePacket(PACKET_TYPE, (packet, sending) => observeTechnologyTypesPacket(packet, sending, assertion));
     dispatch.version(PACKET_TYPE, 1, 0);
     dispatch.requireLength(PACKET_TYPE, 0xffff);
-    dispatch.registerDirect(PACKET_TYPE, (sender, connection, packet) => receiveTechnologyTypesPacket(packet, typeUse, indicate));
+    dispatch.registerCanonicalDirect(PACKET_TYPE, 0x004b49e0, (sender, connection, packet) => receiveTechnologyTypesPacket(packet, typeUse, indicate));
 }

@@ -31,5 +31,5 @@ export function installClientChatPacketReceiver(client, dispatch) {
     };
     dispatch.version(0x41, 1, 0); dispatch.requireLength(0x41, 0xffff);
     dispatch.observePacket(0x41, (packet, sending) => observeChatPacket(packet, sending, hooks.assertion));
-    dispatch.registerDirect(0x41, (sender, _connection, packet) => relayChatPacket(sender, packet, mask, hooks));
+    dispatch.registerCanonicalDirect(0x41, 0x0042dc90, (sender, _connection, packet) => relayChatPacket(sender, packet, mask, hooks));
 }

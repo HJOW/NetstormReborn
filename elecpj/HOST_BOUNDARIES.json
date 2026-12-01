@@ -24,7 +24,7 @@
     },
     {
       "module": "webpj/www/core/client-campaign-transport.js",
-      "sha256": "6a32388ec3937148f412564197da510025fe7140a0254716a62a72eaa09fcc22"
+      "sha256": "1ec91274d7cd27b20922697baa07afb488c2bfc4c7fbea17431ceee4648fa48c"
     },
     {
       "module": "webpj/www/core/client-chat-runtime.js",

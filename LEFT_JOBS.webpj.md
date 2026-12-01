@@ -6,7 +6,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-02 재개, 마지막 편집 단위 WB04-E1574·최종 State 뒤 실제 수신 등록)
+### 0.1 현재 값 (2026-12-02 재개, 마지막 편집 단위 WB04-E1575·Client 공통12 장기 기본 F)
 
 - **webpj 실행·플레이**
   - **화면·메뉴:** 브라우저 ‘클릭하여 시작’(첫 적재 뒤 최소 6초, E1308), 시작 title 그림, 메인 메뉴·캠페인/데모 목록·도움말·옵션·Credits와 개발용 지형 미리보기가 동작한다. 옵션에는 Reset All 게임 안 확인 창, 6개 언어 선택(E1504), 프레임 출력 기본·향상(잠김)(E1503), 모드 관리(E1483), 설정·진행 JSON 복사/불러오기(E1487)가 있다. 메인 메뉴 중앙 타이틀은 원래 비율로 화면 높이에 맞춰 가로 중앙에 그리고 클릭 시작 화면도 같은 배경을 쓴다(E1541, 네 판본 공통 사용자 요청, 버튼·입력·인트로 순서 유지, [근거](docs/main-menu-full-height-20261201.md)). Campaign ▸ Skirmish 구분선과 선택 아이콘은 원본 자료로 맞췄다(E1489, [근거](docs/webpj-skirmish-selection-icons-20261129.md)).
@@ -31,14 +31,14 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **미완성:** 다중 모니터 물리 확인(EL-5c3)·업스케일(EL-6)·MCP(EL-7)·편집 Session 이후(EL-8b2d5~e)·LAN/로컬 서버(EL-9)·10차 버그(EL-10)·ARM64 실제 실행/리눅스·맥 배포(EL-11b3·c·d)·CSP 등 보안 검사(EL-12)·문서(EL-13).
 - **elecpj 원본과의 동일성:** 게임 코어는 webpj의 L2·L3 판정을 공유한다(플랫폼 주입 뒤 웹 기본값 L2 세 화면비0픽셀 E1508, Electron 두 실행의 90/130프레임 화면·덤프 동일 E1516). cpppj와 직접 맞춘 것은 `options.cfg` 왕복(E1513)·해상도 표(E1520)·로그 규칙(E1517)·전체화면 설정 왕복(E1521)이고, Edit 부모 대부분은 원본 x86 관측 입력으로 대조했다(E1527·E1530~E1533·E1535·E1537~E1539). Electron 창의 cpppj 오라클 L2 대조와 fort 파일 cpppj 교차 열기(EL-8c2)는 후속이다.
 - **기준 값(2026-12-02 정리 재확인)**
-  - **마지막 완료 단위:** E1574 최종 State ret 뒤50게임/3공통 실제 수신 등록·편집 SP 계산/표시·충돌/부분 실패/반납(관련69·Electron전체251·양쪽lint/빌드, [근거](docs/elecpj-session-editor-packets-20261202.md)). E1573 시나리오 파일·E1572 같은 Session 전송·E1571 보존형 문서·E1570 Test Battle 부모도 완료했다. Client 기본값/실제 DOM·편집 입력·재접속/질문UI·Guide 미션 요청·준비 대여·제품 명령은 후속이다.
+  - **마지막 완료 단위:** E1575 Client 공통 기본12 canonical F·같은 장기 데이터/다음 Runtime(관련35·Electron전체251·양쪽lint/빌드, [근거](docs/webpj-client-default-canonical-20261202.md)). E1574 최종50게임/3공통 수신·E1573 시나리오 파일·E1572 같은 Session 전송도 완료했다. Native 기본값 묶음/실제 DOM·편집 입력·재접속/질문UI·Guide 미션 요청·준비 대여·제품 명령은 후속이다.
   - **최신 cpppj:** 제품1435·배포 ZIP1431(제품1428, 1433·1435 수정 미포함). 웹 이식 기준선 `225553df`(제품 1313)와 고정 오라클은 자동 교체하지 않으며 16:9 1280 확인용 CP1384 오라클(`3f12a2bd4`)만 따로 있다. **웹 판정 필요0(2026-12-02 정리 재실행도0): E1511 판정20행·제외13행, CP1435 메뉴 타이틀3행은 E1541에서 ② 재반영(base `44e79e4dc`). Electron LAN 반영은 EL-9f에 남는다([3.6](#cpp-delta)).**
   - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,906,557바이트(E1574, 크기 관문9,900,000바이트), Electron 번들5,926,733바이트(E1574 빌드, Git 제외), 공개 자산 매니페스트509파일(E1504), fixture manifest1,340항목.
   - **작업 지시(2026-12-02 goal 재개):** 이 문서의 잔여 작업을 모두 진행한다. 단위별 문서 갱신·로컬 커밋, 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 나머지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 1-3/1-4는 사용자 완주와 기존 자동 관찰 기록을 보존한다([당시 인계](docs/webpj-supported-autoplay-pause-20261129.md)). 사람 검수·물리 환경·외부 자료 대기는 새 결과 없이 완료로 바꾸지 않는다.
   - **모딩 진행 범위:** WB가 공통 계약을 주도한다. WB 구현·자동 검증(E1470~E1484)과 cpppj CP-MOD-1~5(1396~1429, CPP–WB 대조 일치)는 끝났고 DN MOD-2~4 결과와의 적합성 대조만 남았다([3.7절](#modding-api)). elecpj는 webpj JS 모드 API를 그대로 쓴다(AGENTS 14차).
   - **재적용 금지:** CP 오류 문맥/Residence/epoch 초안은 E1390~E1392 제품에 반영했다. `webpj/extracted/cpp-post1381-plan-20261127.json`의 clock 판정은 E1392로 대체됐다.
 - **전체 회귀**
-  - **최신 전체 통과:** E1572 새 공유 소스/번들에서 Node26.13.0 **7,112/7,112**(577.992초, `extracted/webpj-e1572-node26-tests.log`)을 완료했다. 앞선 Node22 전체는E1572/1574 변경 전 E1568 **7,108/7,108**(736.719초, `webpj-e1568-node22-tests.log`)이며 Node26→Node22를 순차 실행했다. E1574 Node22 관련69건도 통과했다. 양쪽 실패/취소/미실행0([최종 기록](docs/webpj-session-packet-transport-20261202.md)).
+  - **최신 전체 통과:** E1572 새 공유 소스/번들에서 Node26.13.0 **7,112/7,112**(577.992초, `extracted/webpj-e1572-node26-tests.log`)을 완료했다. 앞선 Node22 전체는E1572 이후 변경 전 E1568 **7,108/7,108**(736.719초, `webpj-e1568-node22-tests.log`)이며 Node26→Node22를 순차 실행했다. E1574 Node22 관련69건·E1575 관련35건도 통과했다. 양쪽 실패/취소/미실행0([최종 기록](docs/webpj-session-packet-transport-20261202.md)).
   - **E1567 공용 기반:** Node26/22 관련각38건·기존 미션 전송20건, 양쪽lint/빌드·최종Electron전체209/209(101.624초) 통과. 첫 전체의 경계 목록 갱신 경합1실패는 재실행으로 해소했고 기록을 보존한다([근거](docs/webpj-connect-packet-baseline-20261202.md)).
   - **주기:** E1568 Node26→Node22 각7,108건·E1572 Node26 전체7,112건을 완료했다. 다음 정기는E1576 Node26→Node22다. elecpj 전체/lint는 단위마다 통과시킨다.
   - **Chromium:** E1313 전 미션 시작 상태 옵트인 전체 32/32 통과. 기존 전체 e2e는 E1312 199건 중 186 통과·12 옵트인 미실행·한국어 브리핑 1건 부하 중 시간 초과(단독·3회 반복 통과)다. 고정 시각 L2·L3 e2e와 단위별 검사 목록은 [E1327 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261124-through-wb04-e1327)과 각 단위 문서를 따른다.
@@ -494,6 +494,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
         - 실제 로컬 양끝 완료(E1568): 같은 Registry/등록표·listener/client9/현재 accepted·비동기 큐/접속 복제·sentinel/반납·owner buffered/flush를 연결했다. 집중14건·Electron전체223건 통과. 실제 Session/제품 명령과 TCP 교차는 후속이다. [근거](docs/elecpj-editor-local-transport-20261202.md)
         - 같은 Session 선택 전송 완료(E1572): 실제 Player/Registry/분배기와 등록 대여·생성 전반의 이동 송신 값 복사·원본/mutable/건설 중계·최종 State 뒤 Poll·반납/실패를 연결했다. 전체 실제 수신 등록·제품 UI/준비 대여는 후속이다. [근거](docs/webpj-session-packet-transport-20261202.md)
         - 최종 수신 등록 완료(E1574): 같은 실제 State ret 뒤 loaded 전에50게임/3공통 typed 수신기를 등록하고 실제 편집 SP 고정/표시 갱신을 확인했다. 같은 표의 동기 범위·충돌/실패 복구·장기 F/노드 반납도 검증했다. Native Client 기본값/준비 대여·제품 GUI는 후속이다. [근거](docs/elecpj-session-editor-packets-20261202.md)
+        - 공통 Client 기본 F 완료(E1575): 이미 이식한12장기 공통 본문을 원본 주소/canonical로 등록해 대여/충돌 검사와 다음 현재 Runtime을 보존했다. Native14/26/15/12F·준비 대여/제품 연결은 후속이다. [근거](docs/webpj-client-default-canonical-20261202.md)
       - [ ] EL-8b3b 편집 입력 — 편집 모드·팔레트·입력 큐 연결. 완료 기준: 같은 Session의 편집 입력 처리 검사.
     - [ ] EL-8b4 섬·다리 조작 — Editor island UI/bitmap/drag/layout·RawIslandAdd/Placement·RawBridgeEditor. 완료 기준: 실제 새 맵의 섬/다리 배치·이동·삭제 검사.
   - [ ] EL-8c 저장 — NativeFortSnapshot·RawDataManagerFileSave·RawFortSubscriber*·RawDeckRestore, 신규 맵은 사용자 `CustomMaps`. 완료 기준: elecpj가 저장한 fort를 cpppj가 열고 cpppj fort를 elecpj가 연다.

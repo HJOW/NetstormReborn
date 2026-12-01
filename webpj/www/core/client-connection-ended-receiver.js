@@ -26,5 +26,5 @@ export function installClientConnectionEndedReceiver(client, dispatch) {
         disconnect: (sender) => registry.disconnect(sender),
         broadcastPlayer: (owner) => callSession('broadcastConnectionPlayer', owner),
     };
-    dispatch.registerDirect(2, (sender, connection) => receiveConnectionEnded(sender | 0, connection ? registry.tokenFor(connection) : 0, globals, hooks));
+    dispatch.registerCanonicalDirect(2, 0x004b6660, (sender, connection) => receiveConnectionEnded(sender | 0, connection ? registry.tokenFor(connection) : 0, globals, hooks));
 }

@@ -588,3 +588,52 @@ test('Client 캠페인 전송 생성기: terminate 훅은 닫힘 표시와 진�
     assert.ok(scene.log.includes('로컬 미션 연결 종료'));
     assert.equal((transport.connection(1)?.flags ?? 0x40) & 0x40, 0x40);
 });
+
+// 원본 주소/고정 F를 공통12개에 보존하며 빈 C3는 실제4437f0 ret 본문이다.
+test('Client 공통 기본값:12장기 수신기의 canonical 원본 주소와 nullable 입구', () => {
+    const { client } = makeClient(), dispatch = new RawPacketDispatch({ now: () => 1, record: () => {}, terminate: () => {}, close: () => {}, release: () => {} });
+    installClientPacketDefaults(client, dispatch);
+    const expected = CLIENT_PACKET_DEFAULTS.filter((entry) => entry.c3Receiver).map((entry) => [entry.type, 0x004437f0]);
+    expected.push([2, 0x004b6660], [0x41, 0x0042dc90], [0x32, 0x0044dc20], [0x69, 0x004b49e0], [0x0b, 0x004b3af0]);
+    assert.equal(expected.length, 12);
+    // 장기 본문의 정체성과 현재 수신기의 표식만 비교한다. 전용 World/LAN 전체 등록으로 세지 않는다.
+    for (const [type, address] of expected) {
+        const fixed = dispatch.snapshotReceiver(type), entry = dispatch.registration(type);
+        assert.equal(fixed.nativeEntry, address); assert.equal(Object.isFrozen(fixed), true); assert.equal(entry.leased, false);
+        if (address === 0x004437f0) assert.doesNotThrow(() => fixed.invoke(0xffffffff, null, new Uint8Array(0)));
+    }
+});
+
+// 저장 F는 현재 G/Session 대여와 독립이며 같은 장기7DWORD만 현재 packet으로 갱신한다.
+test('Client 공통 기본값: 저장32h F와 Session 반납 뒤 실제 기본 표 복원', () => {
+    const { client, settings } = makeClient(), dispatch = new RawPacketDispatch({ now: () => 1, record: () => {}, terminate: () => {}, close: () => {}, release: () => {} });
+    installClientPacketDefaults(client, dispatch);
+    const fixed = dispatch.snapshotReceiver(0x32), lease = dispatch.registrations.bindSession({}), calls = [];
+    dispatch.registerDirect(0x32, () => calls.push('G')); dispatch.version(0x32, 99, 8);
+    const packet = new Uint8Array(32), view = new DataView(packet.buffer);
+    // 실제 수신 payload 순서에 서로 다른 DWORD를 설치한다.
+    for (let index = 0; index < 7; index += 1) view.setUint32(4 + index * 4, 0x100 + index, true);
+    fixed.invoke(0xffffffff, null, packet); assert.deepEqual(Array.from(settings), [256, 257, 258, 259, 260, 261, 262]);
+    dispatch.invokeDirect(0x32, 9, null, packet); assert.deepEqual(calls, ['G']);
+    lease.detach(); assert.equal(dispatch.snapshotReceiver(0x32), fixed);
+    assert.deepEqual([dispatch.registration(0x32).version, dispatch.registration(0x32).mismatch, dispatch.registration(0x32).length], [1, 0, 32]);
+    view.setUint32(4, 0x777, true); dispatch.invokeDirect(0x32, 9, null, packet); assert.equal(settings[0], 0x777);
+});
+
+// 장기69h F는 지난 Session을 보유하지 않고 각 호출의 실제 현재 Runtime을 선택한다.
+test('Client 공통 기본값: 같은 저장69h F가 다음 현재 Session/Runtime을 선택', () => {
+    const scene = makeClient(), game = new ClientGameplayGlobals(), use = game.acquire(), calls = [];
+    scene.client.gameplayGlobals = () => game;
+    const dispatch = new RawPacketDispatch({ now: () => 1, record: () => {}, terminate: () => {}, close: () => {}, release: () => {} });
+    installClientPacketDefaults(scene.client, dispatch);
+    const fixed = dispatch.snapshotReceiver(0x69);
+    const first = { bindRuntimePin: () => {}, indicateTechnology: (type) => { assert.equal(game.runtimeCallActive(first), true); calls.push(['first', type]); } };
+    const second = { bindRuntimePin: () => {}, indicateTechnology: (type) => { assert.equal(game.runtimeCallActive(second), true); calls.push(['second', type]); } };
+    let active = null; // 실제 게시/반납이 성공한 임시 Session만 정리 대상으로 기록한다.
+    try {
+        use.publish(first); active = first; game.bindRuntimeOwner(first, {}); fixed.invoke(9, null, Uint8Array.of(1, 0x69, 7, 0, 2, 128, 0)); use.withdraw(first); active = null;
+        use.publish(second); active = second; game.bindRuntimeOwner(second, {}); fixed.invoke(9, null, Uint8Array.of(1, 0x69, 7, 0, 2, 129, 0)); use.withdraw(second); active = null;
+        assert.deepEqual(calls, [['first', 128], ['second', 128], ['second', 129]]); assert.equal(game.runtimeCallActive(second), false);
+        game.gameAux().typeUse().fill(0); assert.doesNotThrow(() => fixed.invoke(9, null, Uint8Array.of(1, 0x69, 6, 0, 1, 0)));
+    } finally { if (active) use.withdraw(active); use.release(); }
+});
