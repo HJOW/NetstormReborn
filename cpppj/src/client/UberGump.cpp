@@ -2206,7 +2206,7 @@ void UberGump::Compose() {
     };
     const bool nativeHud=rawButtons_->UberRoot() && rawButtons_->UberRoot()->Current(); //원문 전체 루트가 현재이면 World 생성 전에도 폐기된 호스트 MainMenu 버튼을 그리지 않는다.
     if ((state_.phase==ClientPhase::MainMenu && (!world_ || !nativeHud)) || (!mission_ && !popup_.empty())) {
-        Paste(*canvas, title_, (width - 640) / 2, (height - 480) / 2, all);
+        if (!nativeFrame) { const auto title=FitGifToHeight(title_,height);Paste(*canvas,title,(width-static_cast<int>(title.width))/2,0,all); } // 호스트 합성도 비율을 유지해 높이를 채우며 10.78은 실제 GIF 노드의 캐시를 사용한다.
         const int x = width / 2 - 156, y = height / 2 - 73;
         const std::string campaign = client_.Assets().Edition()==o::OriginalEdition::Patch1078 ? "UCampaign" : Script("tell").Section("UCampaign") ? "UCampaign" : "Campaign"; // 원문10.78 MainMenu의 고정 target이며 영구 tell Config를 새로 등록하지 않는다.
         // 원본 10.78의 기본8개·감지 성공 시 Intro를 포함한9개 버튼이다. 원문 순서대로 두 행에 배치한다.
@@ -2250,7 +2250,7 @@ void UberGump::Compose() {
                     if (const auto bytes = client_.Files().TryRead(client_.Configuration().PathSpec("BackgroundGifSpec", background)))
                         it = decorations_.emplace(background, DecodeGif(*bytes)).first;
                 }
-                if (it != decorations_.end()) Paste(*canvas, it->second, (width - static_cast<int>(it->second.width)) / 2, (height - static_cast<int>(it->second.height)) / 2, all);
+                if (it != decorations_.end()) { const auto image=background=="titleMenu" ? FitGifToHeight(it->second,height) : it->second;Paste(*canvas,image,(width-static_cast<int>(image.width))/2,(height-static_cast<int>(image.height))/2,all); } // 메뉴 위의 대화창도 같은 확대 배경을 유지한다.
             }
             if (!nativeFrame && !controls && !nativeHud) { rawButtons_->Menus()->Draw(canvas->indices,width,height,client_.GetScreen().Colors(),client_.GetScreen().ShadeMaps());commonDrawSubmitted=true; } //10.78 브리핑도 같은 단일 목록에서 현재 Refresh 결과를 출력한다.
         } else if (!nativeFrame && state_.phase == ClientPhase::LoadingMission && !controls && !nativeHud) {

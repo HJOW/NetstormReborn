@@ -7,4 +7,6 @@ namespace netstorm::client {
 IndexedImage DecodeGif(std::span<const std::uint8_t> bytes);
 // 원문407171/406ef7처럼 첫 이미지의 폭·높이와 행만 해독하며 논리 화면/좌상단 오프셋은 사용하지 않는다.
 IndexedImage DecodeBackgroundGif(std::span<const std::uint8_t> bytes);
+// 그림의 비율·색 번호·투명도를 유지하며 지정한 화면 높이로 최근접 확대/축소한다. 메뉴 타이틀에 사용한다.
+IndexedImage FitGifToHeight(const IndexedImage& image, int height);
 }

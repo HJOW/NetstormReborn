@@ -6,6 +6,21 @@
 #include <stdexcept>
 
 namespace netstorm::client {
+// 세로를 정확히 맞추고 가로는 같은 배율을 반올림한다. 픽셀 중심을 표본으로 삼아 세 판본의 표시를 맞춘다.
+IndexedImage FitGifToHeight(const IndexedImage& image, int height) {
+    if (!image.width || !image.height || height<=0) throw std::invalid_argument("타이틀 확대의 유효한 그림/화면 높이 필요");
+    if (image.height==static_cast<std::size_t>(height)) return image;
+    const auto width=std::max<std::size_t>(1,(image.width*static_cast<std::size_t>(height)+image.height/2)/image.height); // 비율 유지 뒤 가장 가까운 정수 폭이다.
+    IndexedImage result{width,static_cast<std::size_t>(height),std::vector<std::uint8_t>(width*height),std::vector<std::uint8_t>(width*height)}; // 원본을 바꾸지 않는 표시용 픽셀이다.
+    for (std::size_t y=0;y<result.height;++y) { // 출력 행의 중심과 가장 가까운 원본 행을 선택한다.
+        const auto sourceY=(2*y+1)*image.height/(2*result.height); // 원본 행 번호다.
+        for (std::size_t x=0;x<width;++x) { // 각 열의 색 번호와 투명도를 같은 원본 픽셀에서 복사한다.
+            const auto source=sourceY*image.width+(2*x+1)*image.width/(2*width),target=y*width+x; // 원본/출력의 선형 위치다.
+            result.indices[target]=image.indices[source];result.opacity[target]=image.opacity[source];
+        }
+    }
+    return result;
+}
 namespace {
 // 원본 자료보다 큰 손상 파일의 무제한 할당을 막는 이미지 픽셀 한도.
 constexpr std::size_t kMaxGifPixels = 16 * 1024 * 1024;
