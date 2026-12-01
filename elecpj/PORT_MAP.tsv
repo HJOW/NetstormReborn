@@ -106,7 +106,7 @@ cpppj/src/client/RecheckCdInput.cpp	host		8dad32398	skip	[exclude-host]; WB04-E1
 cpppj/src/client/RegisteredMessages.cpp	host		9b2a0580c	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-9: 패킷 기록/Win32 LAN 시작 메시지는 내장 TCP 서버와 메인 IPC·사용자 Diagnostics로 연결한다. 구현 대기.
 cpppj/src/client/RootServerEndpoint.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/RootServerListDisk.cpp	mp			todo	[exclude-mp]
-cpppj/src/client/SavedStateFileRead.cpp	mp	main/saved-state-file.js;src/editor/saved-state-file-reader.js	452b8a9d4122f8104060daeb6d202a639041b463	partial	[exclude-mp] E1563 사용자단일파일 실제fd/부분읽기·제한IPC/preload·파일명고리; 같은Client전역 연결/검증된이미지reader/실제재접속은후속
+cpppj/src/client/SavedStateFileRead.cpp	mp	main/saved-state-file.js;src/editor/saved-state-file-reader.js;src/editor/client-saved-state-reader.js	452b8a9d4122f8104060daeb6d202a639041b463	port	[exclude-mp] E1563 고정사용자파일/제한IPC·고리; E1565 실제Client State/Player/Core144/pending/이전handle/직접DWORD·검증976이미지/입출력겹침/부분실패·startup1부재; 실제재접속/질문UI는EL-9e
 cpppj/src/client/SavedStateFiles.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/SavedStateFileWrite.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/ScenarioDocument.cpp	edit			todo	[exclude-edit]

@@ -18,19 +18,24 @@ export const SUBSCRIBER_HANDLE_BYTES = 64;
 // 부호 없는 32비트 DWORD 한 칸을 `{ value }` 상자로 노출하는 클래스이다. 쓰기는 `>>> 0` 으로 DWORD 폭에 맞추고 읽기는 현재 값을 그대로 돌려준다.
 // 사용: const box = new DwordBox(1); box.value = 0x80000000; 같은 객체를 여러 소비자가 받아 같은 칸을 읽고 쓴다(C++ `std::uint32_t&` 대응). (2026-11-12 WB04-E325)
 export class DwordBox {
-    // 현재 DWORD 값이다.
-    #value;
+    // 숫자 접근과 Native 파일의 직접 부분 읽기가 공유하는 같은 little endian4BYTE다.
+    #bytes = new Uint8Array(4);
+    // BYTE와 별도 숫자 사본을 만들지 않는 같은 DWORD 뷰다.
+    #view = new DataView(this.#bytes.buffer);
 
     // 초기값을 DWORD 로 맞춰 둔다. (2026-11-12 WB04-E325)
     constructor(initial = 0) {
-        this.#value = initial >>> 0;
+        this.#view.setUint32(0, initial >>> 0, true);
     }
 
     // 현재 값을 읽는다. 호출 위치에서 매번 새로 조회하며 사본을 만들지 않는다. (2026-11-12 WB04-E325)
-    get value() { return this.#value; }
+    get value() { return this.#view.getUint32(0, true); }
 
     // 새 값을 DWORD 로 감아 저장한다. (2026-11-12 WB04-E325)
-    set value(next) { this.#value = next >>> 0; }
+    set value(next) { this.#view.setUint32(0, next >>> 0, true); }
+
+    // 같은 현재 DWORD 물리를 직접 빌린다. 부분 읽기의 남은 상위 BYTE와 callback의 숫자 쓰기가 즉시 서로 보인다.
+    bytes() { return this.#bytes; }
 }
 
 // Client 수명의 Subscriber 두 DWORD 와 현재 이름 버퍼의 소유자이다. 각 접근자는 호출마다 같은 객체를 돌려준다(주소 고정). (2026-11-12 WB04-E325)

@@ -28,3 +28,6 @@ test('물리 밖 Player/NUL 실패는 앞선 pending/부분 읽기와 파일 반
     const invalid = savedStateReadScene('1,0,2,0,1,976,1,none'); putSavedDword(invalid.data, 272, 9); assert.throws(() => readSavedState(invalid.scratch, invalid.globals, invalid.hooks), RangeError); assert.equal(invalid.pending(), Buffer.from('SavedBattle').toString('hex')); assert.equal(invalid.calls.close, 1); assert.equal(invalid.calls.metadata, undefined); assert.equal(invalid.state().split(',')[6], '358');
     const missing = savedStateReadScene('1,0,2,0,1,976,0,none'); missing.data.fill(65, 4, 260); assert.throws(() => readSavedState(missing.scratch, missing.globals, missing.hooks), RangeError); assert.equal(missing.pending(), Buffer.from('BeforeSaved').toString('hex')); assert.equal(missing.calls.close, 1);
 });
+test('Buffer scratch에서도 metadata의 Core10 값 인자는 원문 지역 변경과 별도 사본이다', () => {
+    const s = savedStateReadScene('1,0,2,0,1,976,0,none', true), metadata = s.hooks.metadata; s.hooks.metadata = (owner, subscriber, core) => { const before = Uint8Array.from(core); s.scratch.fill(0xff, 0x24, 0x2e); assert.deepEqual(core, before); metadata(owner, subscriber, core); }; assert.equal(readSavedState(s.scratch, s.globals, s.hooks), 1);
+});

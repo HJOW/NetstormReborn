@@ -33,7 +33,7 @@ export function readSavedState(scratch, globals, hooks) {
             if (get(scratch, 4) === get(need(globals, 'owner'))) { put(need(globals, 'subscriber'), 0, get(scratch, 8)); copy(need(globals, 'previousHandle'), 0, players, offset + 0x0c); }
             copy(players, offset + 0x0c, scratch, 0x48); copy(players, offset + 0x30, scratch, 0x68); put(players, offset + 0x50, get(scratch)); put(players, offset + 0x58, get(scratch, 0x38)); put(players, offset + 0x6c, get(scratch, 0x24)); put(players, offset + 0x70, get(scratch, 0x28));
             const coreTail = physical(scratch, 0x2c, 2), playerTail = physical(players, offset + 0x74, 2); playerTail[0] = coreTail[0]; playerTail[1] = coreTail[1];
-            need(hooks, 'metadata', get(scratch, 4), get(scratch, 8), physical(scratch, 0x24, 10).slice()); const currentFlags = get(scratch); if ((currentFlags & 1) && !(currentFlags & 0x200)) participants++;
+            need(hooks, 'metadata', get(scratch, 4), get(scratch, 8), Uint8Array.from(physical(scratch, 0x24, 10))); const currentFlags = get(scratch); if ((currentFlags & 1) && !(currentFlags & 0x200)) participants++;
             put(scratch, 0x30, get(scratch, 0x30) - 1);
         } while (get(scratch, 0x30));
         for (const current of globals.tail) read(physical(current(), 0, 4)); // 세 고정 전역의 직접 부분 읽기다.

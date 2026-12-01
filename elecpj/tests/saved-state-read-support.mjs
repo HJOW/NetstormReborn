@@ -15,8 +15,8 @@ export function savedStateImage(profile = 0, participants = 2, tail = 0, time = 
     putSavedDword(bytes, 960, 0x11223344); putSavedDword(bytes, 964, 0x55667788); putSavedDword(bytes, 968, 0x99aabbcc); putSavedDword(bytes, 972, tail); return bytes;
 }
 // 두 현재 Player 물리·지정 stack/전역·선택 중단을 가진 최초 수집기의 외부 장면이다.
-export function savedStateReadScene(input) {
-    const [present, profile, participants, tail, time, length, initial, mutation] = input.split(','), scratch = new Uint8Array(392).fill(+initial ? 0xa5 : 0), players = [new Uint8Array(1620), new Uint8Array(1620)], cache = new Uint8Array(144).fill(0x91), handle = new Uint8Array(256), path = new Uint8Array(256), words = Array.from({ length: 5 }, () => new Uint8Array(4)), calls = {}, trace = [], data = savedStateImage(+profile, +participants, +tail, +time).subarray(0, +length);
+export function savedStateReadScene(input, useBuffer = false) {
+    const [present, profile, participants, tail, time, length, initial, mutation] = input.split(','), scratch = (useBuffer ? Buffer.alloc(392) : new Uint8Array(392)).fill(+initial ? 0xa5 : 0), players = [new Uint8Array(1620), new Uint8Array(1620)], cache = new Uint8Array(144).fill(0x91), handle = new Uint8Array(256), path = new Uint8Array(256), words = Array.from({ length: 5 }, () => new Uint8Array(4)), calls = {}, trace = [], data = savedStateImage(+profile, +participants, +tail, +time).subarray(0, +length);
     let activeBase = 1, position = 0, cleanup = 0, stopped = false, pending = 'BeforeSaved'; // 출력 전역과 파일 cursor의 수명이다.
     putSavedDword(scratch, 4, 1); putSavedDword(scratch, 8, 0x22334455); putSavedDword(scratch, 0, 0x201); putSavedDword(scratch, 0x3c, 0x80000000); putSavedDword(scratch, 0x40, +initial ? 0xa004e : 0);
     for (const [at, text, width] of [[0x48, 'StackA', 32], [0x68, 'StackB', 32], [0x88, 'StackFort', 256]]) { scratch.fill(0, at, at + width); scratch.set(ascii(text), at); } // 고정 stack 문자열/잔여만 작성한다.
