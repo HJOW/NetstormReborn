@@ -72,6 +72,16 @@ public sealed class MenuVersionTellTests
         Assert.True(scene.MenuInput.TryShowTell("MetaVerDiff(9.0)"));
     }
 
+    /// <summary>건설 비용 안내는 실제 Tell 자료의 섹션과 인자로 HTML 창을 만든다.</summary>
+    [Theory]
+    [InlineData("ClientCheated(Alice)")]
+    [InlineData("ServerCheated(Alice)")]
+    [InlineData("ServerThinksYouCheated")]
+    public void ConstructionShortfallTellResolves(string target)
+    {
+        using var scene = new Scene(); Assert.True(scene.MenuInput.TryShowTell(target));
+    }
+
     /// <summary>있는 Tell은 실제 HTML 창을 연다.</summary>
     [Fact]
     public void TryShowTellExistingOpensWindow()

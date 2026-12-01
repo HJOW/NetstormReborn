@@ -750,11 +750,10 @@ public sealed partial class ClientHostGame : Game
                     Language = () => ClientSurfaceGlobals.RootLanguageNumber(rootLanguage),
                     Substitute = bytes => ExtendedText.EncodeDisplayText(_startup.Configuration.SubstituteLocal(ExtendedText.DecodeDisplayText(bytes.Span))),
                 });
-                var tellMessages = new List<byte[]>();
                 var formPackets = new List<byte[]>();
                 session.BindSquidPacketDevices(storage, rootNames, new HostSquidPacketEffects
                 {
-                    Tell = bytes => { tellMessages.Add(bytes.ToArray()); ErrorLog.Note("객체 수신 Tell: " + ExtendedText.DecodeDisplayText(bytes.Span)); },
+                    Tell = bytes => ShowNativeConstructionTell(System.Text.Encoding.Latin1.GetString(bytes.Span)),
                     Log = (level, text) => ErrorLog.Note($"원본 로그 {level}: {text}"),
                     Command = (code, first, second) => _driver.Input.PushCommand(code, unchecked((int)first), unchecked((int)second)),
                     ScreenSize = () => ClientSurfaceGlobals.RootScreenSize(_driver.Screen),
@@ -762,6 +761,10 @@ public sealed partial class ClientHostGame : Game
                     ConstructionMoney = (player, notice) => ClientConstructionPacketSender.SendMoney(_gameplay, _surfaceGlobals, _connections, player, notice),
                     ConstructionFinancial = new()
                     {
+                        Format = (pattern, name) => MessageTextFormat.Warning(pattern, System.Text.Encoding.Latin1.GetBytes(name)),
+                        TellOthers = (player, text) => ClientConstructionPacketSender.SendTell(_gameplay, _surfaceGlobals, _connections, player, System.Text.Encoding.Latin1.GetBytes(text), true),
+                        TellPlayer = (player, text) => ClientConstructionPacketSender.SendTell(_gameplay, _surfaceGlobals, _connections, player, System.Text.Encoding.Latin1.GetBytes(text), false),
+                        Tell = ShowNativeConstructionTell,
                         SendReject = (player, notice) => ClientConstructionPacketSender.SendReject(_gameplay, _surfaceGlobals, _connections, player, notice),
                     },
                     // WP-4a 파생 수신·변경·원격 삭제는 같은 Host의 전체 가상 삭제 분배로 보낸다. 일반 삭제 Pre/Post로 대신하지 않는다.

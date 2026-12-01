@@ -15,6 +15,16 @@ public static class ClientConstructionPacketSender
     public static void SendReject(ClientGameplayGlobals game, ClientSurfaceGlobals surface, ClientConnectionGlobals connections, uint player, ConstructionRejectNotice notice)
         => Send(game, surface, connections, player, RawConstructionFailurePackets.WriteReject(notice));
 
+    /// <summary>원문 70h 예약을 한 번 만들고 대상 또는 나머지 Player에게 같은 가변 패킷을 보낸다.</summary>
+    public static void SendTell(ClientGameplayGlobals game, ClientSurfaceGlobals surface, ClientConnectionGlobals connections, uint player, ReadOnlyMemory<byte> section, bool others)
+    {
+        ArgumentNullException.ThrowIfNull(surface);
+        byte[] packet = RawRemoteTellPacket.Write(section, surface.Storage.AssertDisplay, others ? 0x4fbu : 0x4efu);
+        if (!others) { Send(game, surface, connections, player, packet); return; }
+        // 앞 대상의 관찰기가 바꾼 같은 패킷을 다음 현재 대상에도 전달한다.
+        for (uint recipient = 1; recipient < 9; recipient++) if (recipient != player) Send(game, surface, connections, recipient, packet);
+    }
+
     /// <summary>같은 실제 Source를 호출 동안 유지하고 현재 Player 및 Registry 관문을 통과한다.</summary>
     private static void Send(ClientGameplayGlobals game, ClientSurfaceGlobals surface, ClientConnectionGlobals connections, uint player, byte[] packet)
     {

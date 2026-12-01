@@ -2398,3 +2398,4 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Constru
 cpppj/src/client/NativeConstructionPacketReceivers.cpp	Netstorm.Client/Host/HostSession.CarrierConstructionPackets.cs	5920ad91bfd87dc7903381399f3856c9eba7b7ee	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/ClientConstructionPacketSender.cs	d501eacea2e2d62431740a3d700030e191d94b92	session
 cpppj/src/client/NativeGameplayPacketReceivers.cpp	Netstorm.Client/NativeGameplayPacketReceivers.Tell.cs	00ae52e324cce9430b9a1a565fa1e08214fed517	session
+cpppj/src/client/ClientConstructionDevices.cpp	Netstorm.Game/ClientHostGame.ConstructionTell.cs	9909eaec36d2a0e3557f90ce9646181a6a7e94d4	session

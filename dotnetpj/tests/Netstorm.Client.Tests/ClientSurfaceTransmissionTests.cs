@@ -153,6 +153,29 @@ public sealed class ClientSurfaceTransmissionTests
         Assert.Equal(2, observed); Assert.Equal(2, scene.Sent.Count);
     }
 
+    /// <summary>다른 Player에 보내는 Tell은 실제 70h 관찰기와 같은 가변 버퍼를 순서대로 사용한다.</summary>
+    [Fact]
+    public void ConstructionTellReusesPacketAcrossCurrentRecipients()
+    {
+        using var scene = new Scene(); scene.Active(2, true); scene.Active(3, true);
+        var source = scene.Open(); NativeGameplayPacketReceivers.InstallTell(scene.Game, scene.Surface.Storage, source.Dispatch);
+        scene.Connections.Registry.Cleanup().Transceivers[3] = scene.Connections.Registry.TokenFor(source.InternalTransport.Client);
+        var observer = source.Dispatch.Registration(0x70).PacketObserver!; byte[]? first = null; int calls = 0;
+        source.Dispatch.ObservePacket(0x70, (packet, sending) =>
+        {
+            Assert.True(MemoryMarshal.TryGetArray((ReadOnlyMemory<byte>)packet, out var segment));
+            if (first is null) first = segment.Array; else Assert.Same(first, segment.Array);
+            observer(packet, sending); packet.Span[8]++; calls++;
+        });
+        ClientConstructionPacketSender.SendTell(scene.Game, scene.Surface, scene.Connections, 1, "Alice"u8.ToArray(), true);
+        Assert.Equal(2, calls); Assert.Equal(2, scene.Sent.Count);
+        Assert.Equal("Blice\0"u8.ToArray(), scene.Sent[0][8..]); Assert.Equal("Clice\0"u8.ToArray(), scene.Sent[1][8..]);
+        Assert.All(scene.Sent, packet => Assert.Equal(14, packet.Length));
+        scene.Active(2, false); scene.Active(3, false);
+        ClientConstructionPacketSender.SendTell(scene.Game, scene.Surface, scene.Connections, 2, "x"u8.ToArray(), false);
+        Assert.Equal(2, calls);
+    }
+
     /// <summary>활성 Player의 NULL 연결도 Source나 Runtime을 요구하지 않고 자연 반환한다.</summary>
     [Fact]
     public void NullConnectionsAndInactiveTargetsNeedNoSourceOrRuntime()
