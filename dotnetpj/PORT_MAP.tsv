@@ -2402,3 +2402,5 @@ cpppj/src/client/ClientConstructionDevices.cpp	Netstorm.Game/ClientHostGame.Cons
 cpppj/src/client/RawCampaignConstructionBindings.cpp	Netstorm.Client/Host/HostSession.ConstructionPlace.cs	ee18bbf4ce60ae77eb9349d27a4fe93359065b34	session
 cpppj/src/o/RawBoardApproach.cpp	Netstorm.Core/Original/RawBoardApproach.cs	d49bf7a60e6e05c151732bada9b035f222fe6489	L1
 cpppj/src/o/RawBoardApproach.h	Netstorm.Core/Original/RawBoardApproach.cs	d49bf7a60e6e05c151732bada9b035f222fe6489	L1
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.ConstructionNotice.cs	3c8e7c7c6927e04cdce3467eda17d47c2e827442	session
+cpppj/src/client/RawCampaignConstructionBindings.cpp	Netstorm.Client/Host/HostSession.ConstructionNotice.cs	3c8e7c7c6927e04cdce3467eda17d47c2e827442	session

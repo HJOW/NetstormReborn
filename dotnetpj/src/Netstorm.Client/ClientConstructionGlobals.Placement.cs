@@ -17,6 +17,17 @@ public sealed partial class ClientConstructionGlobals
     private readonly CanonPlacementIslandRegion[] _placementRegions = new CanonPlacementIslandRegion[100];
     /// <summary>장기 상태/실제 지도·자산이 모두 준비된 뒤 공개하는 전체 본체다.</summary>
     private RawCanonPlacementPipeline? _placementPipeline;
+    /// <summary>배치·통지의 Graph 조회가 빌리는 같은 장기 기준점이다.</summary>
+    private RawPlayerPlacementAnchor? _currentAnchor;
+    /// <summary>AI 배치 요청 동안 같은 Client가 공유하는 로컬 건설 사제 이동 플래그다.</summary>
+    public bool MoveLocalBuilder { get; set; }
+    /// <summary>현재 장기 기준점과 표면·목록을 그대로 빌려 Graph를 읽는다.</summary>
+    public uint GraphAt(float x, float y)
+    {
+        PlayerPlacementAnchorState state = PlacementAnchor();
+        _currentAnchor ??= new(_storage.Pool, _storage.Types, _storage.Hash.BorrowEntries(0), _storage.PostPopState, _placementAdditional, _boundsGameplay!.ProductionFinder, state);
+        return _currentAnchor.GraphAt(x, y);
+    }
     /// <summary>원문 최초 Graph/useAlliances1을 한 번만 설치하고 게임값은 초기화하지 않는다.</summary>
     private void BindPlacementGlobals()
     {

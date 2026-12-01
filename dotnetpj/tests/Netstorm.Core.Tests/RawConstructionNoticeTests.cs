@@ -129,6 +129,20 @@ public sealed class RawConstructionNoticeTests
         new RawConstructionNotice(pool, types, state, hooks).ActualHandle(packet); Assert.Equal(new[] { "Clear", "Place", "Builder", "Refresh" }, trace); Assert.Equal(0u, shared.Index);
     }
 
+    /// <summary>실제 배치가 바꾼 같은 AI 이동 플래그를 로컬 분기에서만 다시 읽는다.</summary>
+    [Fact]
+    public void ActualReadsCurrentSharedBuilderFlagAfterPlacement()
+    {
+        var pool = new RawSidPool(24000, false); var types = Types(); types[100].Flags1 = 0x8010;
+        bool enabled = false, next = true; int reads = 0, moves = 0;
+        var state = new ConstructionNoticeState { SharedLocalPlayer = () => 3, SharedMoveLocalBuilder = () => { reads++; return enabled; } };
+        var hooks = Quiet() with { ActualPlace = (_, _, _) => enabled = next, MoveBuilder = (_, _, _, _) => moves++ };
+        var body = new RawConstructionNotice(pool, types, state, hooks); byte[] packet = Packet(Basic());
+        body.ActualHandle(packet); Assert.Equal(1, reads); Assert.Equal(1, moves);
+        next = false; body.ActualHandle(packet); Assert.Equal(2, reads); Assert.Equal(1, moves);
+        packet[15] = 4; body.ActualHandle(packet); Assert.Equal(2, reads); Assert.Equal(2, moves);
+    }
+
     /// <summary>실제 사제 두 조회의 현재 owner/TYPE와 재시도 좌표·처음 대상의 현재 환불을 구별한다.</summary>
     [Fact]
     public void ActualPriestRequeriesOwnerAndCoordinatesThenRefundsCapturedTarget()

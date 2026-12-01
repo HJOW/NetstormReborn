@@ -24,6 +24,8 @@ public sealed class ConstructionNoticeState
     public uint HistoryCounter { get; set; }
     /// <summary>배치 효과 뒤 현재 서버 권한을 읽는다.</summary>
     public Func<bool>? SharedAuthority { get; set; }
+    /// <summary>AI 배치가 요청 중 변경하는 같은 장기 건설 사제 이동 플래그다.</summary>
+    public Func<bool>? SharedMoveLocalBuilder { get; set; }
     /// <summary>실제 Client/카메라와 같은40BYTE·Tab 순번 owner다.</summary>
     public ConstructionHistoryState? SharedHistory { get; set; }
     /// <summary>실제 wire 처리의 소비 위치마다 현재 전체 로컬 번호를 읽는다.</summary>
@@ -38,6 +40,8 @@ public sealed class ConstructionNoticeState
     public uint CurrentHistoryCounter { get => SharedHistory?.Index ?? HistoryCounter; set { if (SharedHistory is { } shared) shared.Index = value; else HistoryCounter = value; } }
     /// <summary>현재 서버 권한을 선택한다.</summary>
     public bool CurrentAuthority() => SharedAuthority?.Invoke() ?? Authority;
+    /// <summary>현재 AI 배치의 로컬 건설 사제 이동 플래그를 선택한다.</summary>
+    public bool CurrentMoveLocalBuilder() => SharedMoveLocalBuilder?.Invoke() ?? MoveLocalBuilder;
     /// <summary>현재 전체 로컬 번호를 선택한다.</summary>
     public uint CurrentLocalPlayer() => SharedLocalPlayer?.Invoke() ?? LocalPlayer;
     /// <summary>현재 다이스 TYPE를 선택한다.</summary>
@@ -185,7 +189,7 @@ public sealed class RawConstructionNotice
         {
             if (needsBuilder)
             {
-                if (wire.Player() != _state.CurrentLocalPlayer() || _state.MoveLocalBuilder)
+                if (wire.Player() != _state.CurrentLocalPlayer() || _state.CurrentMoveLocalBuilder())
                 {
                     uint high = wire.TimeHigh(), low = wire.TimeLow(); int first = wire.SidAt(0); uint owner = wire.Player(); _hooks.MoveBuilder!(owner, first, low, high); _hooks.Refresh!(); return;
                 }
