@@ -83,10 +83,10 @@ public sealed partial class HostSession
         }
     }
 
-    /// <summary>제품 Root 미션 흐름의 실제 Motion 효과 묶음을 만든다. 입력·음향·포획·회피·CD 갈고리는 명시 거부한다.</summary>
+    /// <summary>제품 Root 미션 흐름의 실제 Motion 효과 묶음을 만든다. 입력·음향·포획·CD 갈고리는 명시 거부한다.</summary>
     /// <param name="definitions">같은 순서의 실제 자산 정의다. 경로 Metadata의 속도·회전·기본 프레임을 읽는다.</param>
     /// <returns>같은 세션 장치와 연결한 Motion 조립 효과다. 정리 예약·의식·가상 삭제·벌프 난수·의식 목표점은 실제 장치다.</returns>
-    /// <remarks>cpppj src/client/RawCampaignSession.cpp의 현재 경로 조립에 대응한다. 건설 도착은 같은 건설 진행·Streak 삭제에 연결하며 포획·회피·귀환·시작/도착 막힘 등 미복원 효과는 명시 거부한다.</remarks>
+    /// <remarks>cpppj src/client/RawCampaignSession.cpp의 현재 경로 조립에 대응한다. 건설 도착은 같은 건설 진행·Streak 삭제에 연결하며 포획·귀환·시작/도착 막힘 등 미복원 효과는 명시 거부하고 회피는 같은 Session에 연결한다.</remarks>
     public HostMotionEffects BuildMotionRootEffects(IReadOnlyList<RiftTypeDefinition> definitions)
     {
         ArgumentNullException.ThrowIfNull(definitions);
@@ -113,7 +113,7 @@ public sealed partial class HostSession
             Carrier = new()
             {
                 Pickup = _ => throw Missing("포획 요청"),
-                Escape = (_, _, _) => throw Missing("회피"),
+                Escape = EscapeWorldCarrier,
                 ChooseReturn = _ => throw Missing("귀환 선택"),
                 ChooseGeyser = _ => throw Missing("간헐천 선택"),
                 GoReturn = (_, _) => throw Missing("귀환 이동"),

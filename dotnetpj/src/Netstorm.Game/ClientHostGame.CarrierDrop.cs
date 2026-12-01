@@ -19,8 +19,6 @@ public sealed partial class ClientHostGame
         session.BuildConstructionConfirmWorldDevices(_surfaceGlobals.Construction, new ConstructionReplayEffects());
         session.BuildConstructionRequestWorldDevices(_surfaceGlobals.Construction);
         session.BuildConstructionCommandWorldDevices();
-        // 회피도 현재 이동 경로와 실제 공간을 빌린다.
-        session.BuildCarrierEscapeWorldDevices();
         // 서버 주문은 실제 입력 큐에 넣고 선택은 같은 살아 있는 선택 객체로 보낸다.
         session.BuildCarrierDropWorldDevices(new CarrierDropPresentation
         {

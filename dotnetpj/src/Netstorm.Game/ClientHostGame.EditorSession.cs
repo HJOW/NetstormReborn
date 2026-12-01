@@ -106,6 +106,8 @@ public sealed partial class ClientHostGame
             session.BuildBridgeEventWorldDevices();
             // 주변 Dude의 대피는 실제 현재 속도·정지/도착·음향과 같은 로컬 경로를 사용한다.
             audio.BindDudeMotion(session, assets.Definitions);
+            // 도착과 운반물 투하가 같은 현재 Motion/공간의 회피를 공유한다.
+            session.BuildCarrierEscapeWorldDevices();
             // 공통16VT 대상 검색과 폭발도 현재 반경/가상 피해·실제 지면/다리 변환을 빌린다.
             session.BuildBombTargetWorldDevices();
             // Meltdown도 실제 연결표/Source와 같은 피해·시각/전역 음향을 빌린다.
