@@ -59,6 +59,7 @@ public sealed partial class HostSession
             case 0x00444af0:
                 ReceiveWorldConstructionCommand(sender, packet); return;
             case 0x004427b0:
+                WorldConstructionData.Receive(packet); return;
             case 0x00453d70:
             case 0x004436f0:
             case 0x004dc050:

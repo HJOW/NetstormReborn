@@ -12,10 +12,14 @@ public sealed partial class HostSession
     private RawConstructionEffects? _constructionDisplacement;
     /// <summary>현재 시각/역할/진단이 연결된 실제 진행 상태다.</summary>
     private ConstructionProcessState? _constructionProgressState;
+    /// <summary>같은 실제 진행 본체와 Host의 건설 상태 수신기다.</summary>
+    private RawConstructionData? _constructionData;
     /// <summary>같은 실제30번 진행 본체를 건설 요청/업그레이드가 호출한다.</summary>
     public RawConstructionProcess WorldConstructionProgress => _constructionProgress ?? throw new InvalidOperationException("호스트 건설 진행 미연결");
     /// <summary>독립 사본 대신 실제 세션이 사용하는 상태를 진단 소비자에 빌린다.</summary>
     public ConstructionProcessState WorldConstructionProgressState => _constructionProgressState ?? throw new InvalidOperationException("호스트 건설 진행 상태 미연결");
+    /// <summary>현재 실제 진행 본체의 건설 상태 수신기를 빌린다.</summary>
+    public RawConstructionData WorldConstructionData => _constructionData ?? throw new InvalidOperationException("호스트 건설 상태 수신 미연결");
 
     /// <summary>외부 화면/음향만 입력받고 같은 실제 표시·Host·HP·현재 역할·공간·밀어내기를 연결한다.</summary>
     public RawConstructionProcess BuildConstructionProgressWorldDevices(ConstructionProcessHooks devices)
@@ -58,7 +62,9 @@ public sealed partial class HostSession
             QuickVortex = new(() => GameAux.QuickVortexBox.Value),
         };
         var progress = new RawConstructionProcess(Pool, _terrainPopTypes!, state, actual, PlayerProcesses);
-        _constructionDisplacement = effects; _constructionProgressState = state; _constructionProgress = progress; return progress;
+        var data = new RawConstructionData(Pool, state, progress, PlayerProcesses,
+            (expression, file, line) => (_surfaceStorage ?? throw new InvalidOperationException("건설 상태의 실제 진단 owner 미연결")).AssertDisplay(expression, file, line));
+        _constructionDisplacement = effects; _constructionProgressState = state; _constructionProgress = progress; _constructionData = data; return progress;
     }
 
     /// <summary>현재 완료 발자국의 실제 유닛/경로/공간 이동을 다른 건설 소비자도 공유한다.</summary>
@@ -80,6 +86,6 @@ public sealed partial class HostSession
                 PlayerProcesses.Kill(process, 0x10); found = true; break;
             }
         } while (found);
-        _constructionProgress = null; _constructionProgressState = null; _constructionDisplacement = null;
+        _constructionData = null; _constructionProgress = null; _constructionProgressState = null; _constructionDisplacement = null;
     }
 }
