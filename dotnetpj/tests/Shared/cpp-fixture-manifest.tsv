@@ -548,6 +548,7 @@ state-bridge-reset-x86.tsv	ff0b91cb76c5b4a2abc52abecb5921445621391b76abc5c7b8b3b
 state-sid-lists-x86.tsv	bf6e68d182afe25e18e47ee39b004c93a720f720445b9e9ec3f211bf31736e13	66	cpppj	Core
 state-world-cleanup-x86.tsv	edf74df13e372875515cd78a92cf6d9bbf5644a5d121428c8dfad7f0b3ccd152	294	cpppj	Core
 state-zone-reset-x86.tsv	eeac9e9bc3f6741d7193ac582956496f2ade0133fd8cdc2c1d31c708ac4c9eef	10	cpppj	Core
+streak-lifetime-x86.tsv	0bb4a0361ae204b9995b9c377f8d0a0159d8ce6c2afe2b757b11faed7c320b16	8	cpppj	Core
 subscriber-id-generate-x86.tsv	1955ae6371f73b1213b5f81b38da18b36b65fe35bc62bed4b8dabaa988ed29ee	1024	cpppj	Core
 sun-aviary-notice-x86.tsv	a29498cf3a5305910f1c41f516facaa0b6febb8c91739bfab6711fd1a43bd21d	128	cpppj	Core
 sun-aviary-x86.tsv	e64841e232f3ea3b79eba3fba4d21656277a9b4dd05766f1ff1e77414cb6d0db	1735	cpppj	Core
