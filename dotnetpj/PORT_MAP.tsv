@@ -2429,3 +2429,4 @@ cpppj/src/o/RawManaBoltRegular.cpp	Netstorm.Core/Original/RawManaBoltRegular.cs	
 cpppj/src/o/RawManaBoltRegular.h	Netstorm.Core/Original/RawManaBoltRegular.cs	8cbc8e6d340ab878487f44feb9c8a600b2ab9f12	L1
 cpppj/src/client/RawSurfaceMana.cpp	Netstorm.Core/Original/RawSurfaceStorage.Mana.cs	46aa61fbd97010cd4f80cab90965ea0d4481665c	port
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.Mana.cs	46aa61fbd97010cd4f80cab90965ea0d4481665c	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.Mana.cs	ab669dcafd4b6b3f46d557112b4eaf5bc85dab05	port

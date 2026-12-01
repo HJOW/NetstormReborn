@@ -70,6 +70,14 @@ public static class RawCameraView
         source.WorldBits.CopyTo(destination.WorldBits, 0); source.CellPixels.CopyTo(destination.CellPixels, 0); source.BaseCellPixels.CopyTo(destination.BaseCellPixels, 0); destination.Zoom = source.Zoom;
         source.Pixels.CopyTo(destination.Pixels, 0); source.CellFloatBits.CopyTo(destination.CellFloatBits, 0); source.BaseCellFloatBits.CopyTo(destination.BaseCellFloatBits, 0); destination.ZoomFloatBits = source.ZoomFloatBits; source.PixelFloatBits.CopyTo(destination.PixelFloatBits, 0);
     }
+    /// <summary>4971e0의 정수 감김과 단정도 역배율을 사용해 현재 카메라 월드 위치로 역투영한다.</summary>
+    public static (float X, float Y) ScreenToWorld(RawCameraViewState view, int x, int y)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        float worldY = (float)((double)unchecked(y + 11) * InverseY + BitConverter.UInt32BitsToSingle(view.WorldBits[1]));
+        float worldX = (float)((double)unchecked(x + 16) * 0.0625f + BitConverter.UInt32BitsToSingle(view.WorldBits[0]));
+        return (worldX, worldY);
+    }
     /// <summary>각 축 ftol 뒤 같은 현재 snapshot의 signed 픽셀 원점을 DWORD 감김으로 뺀다.</summary>
     public static ScreenPoint Project(RawCameraViewState view, float x, float y) => new(unchecked(FtolLow((double)x * 16 + 0.5) - view.Pixels[0]), unchecked(FtolLow((double)y * 11 + 0.5) - view.Pixels[1]));
 }

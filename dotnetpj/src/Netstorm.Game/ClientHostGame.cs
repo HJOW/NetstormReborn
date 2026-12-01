@@ -251,6 +251,9 @@ public sealed partial class ClientHostGame : Game
             owner.BindNativeRegionLifecycle(RefreshNativeProduction);
             owner.BindNativeSurfaceLifetime((x, y, name, flags) =>
                 (_missionAudio ?? throw new InvalidOperationException("다리 삭제의 실제 장기 음향 없음")).PlayEffectAt(x, y, name, flags));
+            // 마나 볼트는 같은 현재 카메라 snapshot과 실제 위치 음향을 첫 미션 전에 연결한다.
+            owner.BindNativeManaDevices((x, y, name) =>
+                (_missionAudio ?? throw new InvalidOperationException("마나 볼트의 실제 장기 음향 없음")).PlayEffectAt(x, y, name, 0));
             owner.BindNativeContentDevices(_connections, _driver.Input, CancelNativeContentCursor, PlayNativeContentSound);
         }, worldRedraw: startup?.Cloud.WorldRedrawBox);
         _sidLists = _surfaceGlobals.Storage.SidLists;

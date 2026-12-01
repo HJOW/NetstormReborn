@@ -95,13 +95,31 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Equal(0, session.Pool.Slot(target)[40] & 1); Assert.Equal(session.Reward.MaxHitPoints(target), System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(target)[26..]));
     }
 
-    /// <summary>마나 볼트 도착은 전용 본체 결합 전까지 사제의 도착으로 처리하지 않는다.</summary>
+    /// <summary>마나 볼트는 건설 사제 대신 장기 도착 본체와 실제 Host 예약을 사용한다.</summary>
     [Fact, SupportedOSPlatform("windows")]
-    public void NativeManaBoltArrivalDoesNotUseBuilderArrival()
+    public void NativeManaBoltArrivalUsesActualHostAndCurrentDevices()
     {
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new BombStrikeContext(); HostSession session = scene.Session; _ = PrepareNativeBuilder(scene);
-        var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions; int bolt = session.BuildPlayerWorldHooks().Create!(session.PathStartState.ManaBoltType, 2); byte[] before = session.Pool.Slot(bolt).ToArray();
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.BuildMotionRootEffects(definitions).Path.ConstructionArrival!(bolt, 0, 0)); Assert.Contains("마나 볼트 도착", error.Message); Assert.Equal(before, session.Pool.Slot(bolt).ToArray());
+        var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
+        int bolt = session.BuildPlayerWorldHooks().Create!(session.PathStartState.ManaBoltType, 2);
+        byte[] before = session.Pool.Slot(bolt).ToArray();
+        HostMotionEffects effects = session.BuildMotionRootEffects(definitions);
+        InvalidOperationException missing = Assert.Throws<InvalidOperationException>(() => effects.Path.ConstructionArrival!(bolt, 0, 0));
+        Assert.Contains("마나 볼트 실제 장기 장치", missing.Message); Assert.Equal(before, session.Pool.Slot(bolt).ToArray());
+        var sounds = new List<string>(); scene.Surface.BindNativeManaDevices((x, y, name) => { sounds.Add(name); scene.Audio.PlayEffectAt(x, y, name, 0); });
+        int target = session.BuildPlayerWorldHooks().Create!(85, 2);
+        Span<byte> boltRaw = session.Pool.AllocatedBytes(bolt), targetRaw = session.Pool.AllocatedBytes(target);
+        boltRaw[34] = targetRaw[34] = 1; targetRaw[40] |= 1;
+        System.Buffers.Binary.BinaryPrimitives.WriteSingleLittleEndian(boltRaw[14..], 190.75f);
+        System.Buffers.Binary.BinaryPrimitives.WriteSingleLittleEndian(boltRaw[18..], 190.75f);
+        System.Buffers.Binary.BinaryPrimitives.WriteSingleLittleEndian(targetRaw[14..], 190.5f);
+        System.Buffers.Binary.BinaryPrimitives.WriteSingleLittleEndian(targetRaw[18..], 190.5f);
+        scene.Surface.Storage.Hash.Bucket(1, 190.5f, 190.5f) = (ushort)target;
+        session.ProcessTime.Value = 12.5; scene.Surface.Storage.ManaInterval.Value = .125f;
+        Assert.Equal(1000u, effects.Path.ConstructionArrival!(bolt, 0, 0));
+        RegularProcess process = Assert.IsType<RegularProcess>(scene.Surface.Processes.Host().FindEvent(bolt, 1));
+        Assert.Equal(.125f, process.Payload()); Assert.Equal(12.5, process.Time());
+        Assert.Equal(new[] { "sunCannonRaiseLower5.wav" }, sounds);
     }
 }

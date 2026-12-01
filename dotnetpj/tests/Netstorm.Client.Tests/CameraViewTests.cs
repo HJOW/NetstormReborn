@@ -105,4 +105,15 @@ public sealed class CameraViewTests
         using (var runtime = HostMissionRuntime.Create(session, storage)) { Assert.Same(camera, game.Camera); RawCameraView.SetWorld(camera.Snapshot, 6, 6); }
         game.ResetCursorForGeneralWorld(); Assert.Same(pixels, game.ContentScreenOrigin); Assert.Equal(96, game.CursorGlobals.Placement.CurrentOriginX()); Assert.Equal(66, game.ContentScreenOrigin[1]); Assert.Equal(0x80000000u, camera.ConstructionHistory.Index); Assert.Equal(17.25f, camera.ConstructionHistory.Points[4].X); Assert.Equal(27.5f, camera.SavedPositions.Points[9].Y);
     }
+    /// <summary>역투영은 같은 현재 월드 비트와 정수 오버플로를 사용한다.</summary>
+    [Fact]
+    public void ScreenToWorldReadsCurrentSnapshotAndWrapsSignedPixels()
+    {
+        var view = new RawCameraViewState();
+        Assert.Equal((1f, 1f), RawCameraView.ScreenToWorld(view, 0, 0));
+        view.WorldBits[0] = BitConverter.SingleToUInt32Bits(12.5f); view.WorldBits[1] = BitConverter.SingleToUInt32Bits(-3f);
+        Assert.Equal((13.5f, -2f), RawCameraView.ScreenToWorld(view, 0, 0));
+        var wrapped = RawCameraView.ScreenToWorld(view, int.MaxValue, 0);
+        Assert.True(wrapped.X < 0); Assert.Equal(-2f, wrapped.Y);
+    }
 }
