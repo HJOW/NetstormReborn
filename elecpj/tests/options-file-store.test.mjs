@@ -1,0 +1,73 @@
+// 독립 native 바이트 예제·중간 JSON 이행·그룹 보존과 원자 교체 실패를 검사한다.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import * as codec from '../src/host/options-codec.js';
+import { Config, ConfigRegistry } from '../../webpj/www/assets/config.js';
+import { decodeOriginalText } from '../../webpj/www/assets/text-encoding.js';
+
+// 순수 변환기를 주입하므로 검사 때 배포 번들을 만들거나 Electron을 실행하지 않는다.
+const require = createRequire(import.meta.url);
+const { OptionsFileStore } = require('../main/options-file-store.js');
+const { FileKeyValueStore } = require('../main/key-value-store.js');
+
+// 실제 파일 검사는 고유 임시 폴더에만 쓴다. 삭제 직전 절대 부모/접두를 확인한다.
+function fixture(t) {
+    const parent = os.tmpdir(), root = fs.mkdtempSync(path.join(parent, 'netstorm-elec-options-'));
+    t.after(() => { assert.equal(path.dirname(root), parent); assert.ok(path.basename(root).startsWith('netstorm-elec-options-')); fs.rmSync(root, { recursive: true, force: true }); });
+    return root;
+}
+
+// 고정 XOR 키를 독립적으로 적용한다. codec의 인코더로 입력 기대값을 만들지 않는다.
+function nativeBytes(text) { const key = Buffer.from('mydoghasfleas'); return Buffer.from(text, 'utf8').map((byte, index) => byte ^ key[index % key.length]); }
+
+test('native currentLanguage와 Done*를 읽고 미지 키/주석을 보존한다', (t) => {
+    const root = fixture(t), file = path.join(root, 'Saves', 'options.cfg'); fs.mkdirSync(path.dirname(file));
+    fs.writeFileSync(file, nativeBytes('mQdsT\r\n// preserve\r\ncurrentLanguage = "korean"\r\nsoundVolume = "3"\r\nDoneTutorial1 = "1"\r\nUnknownNative = "keep"\r\n'));
+    const store = new OptionsFileStore(root, { codec });
+    assert.equal(JSON.parse(store.getItem('netstorm.settings')).values.language, 2);
+    assert.equal(JSON.parse(store.getItem('netstorm.settings')).values.soundVolume, 3);
+    assert.equal(JSON.parse(store.getItem('netstorm.progress')).values.DoneTutorial1, '1');
+    store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 6, musicVolume: 2 } }));
+    const config = new Config(new ConfigRegistry()); config.loadBytes(fs.readFileSync(file), decodeOriginalText);
+    assert.equal(config.getRaw('currentLanguage'), 'spanish'); assert.equal(config.getRaw('DoneTutorial1'), '1'); assert.equal(config.getRaw('UnknownNative'), 'keep');
+    assert.ok(config.text.includes('// preserve')); config.dispose();
+    store.removeItem('netstorm.progress');
+    assert.deepEqual(JSON.parse(store.getItem('netstorm.progress')).values, {});
+    assert.equal(JSON.parse(store.getItem('netstorm.settings')).values.musicVolume, 2);
+});
+
+test('중간 JSON의 두 그룹을 함께 이행하고 native 존재 후 옛 값을 다시 읽지 않는다', (t) => {
+    const root = fixture(t), legacy = new FileKeyValueStore(root);
+    legacy.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { soundVolume: 4 } }));
+    legacy.setItem('netstorm.progress', JSON.stringify({ version: 1, values: { DoneMigrationProbe: '1' } }));
+    legacy.setItem('netstorm.mods.v0', 'mode-data');
+    const store = new OptionsFileStore(root, { codec });
+    assert.equal(JSON.parse(store.getItem('netstorm.settings')).values.soundVolume, 4);
+    assert.equal(JSON.parse(store.getItem('netstorm.progress')).values.DoneMigrationProbe, '1');
+    store.removeItem('netstorm.settings'); store.removeItem('netstorm.progress');
+    const restarted = new OptionsFileStore(root, { codec });
+    assert.deepEqual(JSON.parse(restarted.getItem('netstorm.settings')).values, {});
+    assert.deepEqual(JSON.parse(restarted.getItem('netstorm.progress')).values, {});
+    assert.equal(restarted.getItem('netstorm.mods.v0'), 'mode-data');
+});
+
+test('UTF-8 BOM 폴백과 CP1252를 구분하고 잘못된 JSON/쓰기 실패는 원본을 보존한다', (t) => {
+    // 원문과 같은 CP1252 café/유로 바이트다. UTF-8 바이트로 바꾸면 이 기대값을 통과할 수 없다.
+    const plain = Buffer.from('mQdsT\r\nName="caf\xe9 \x80"\r\n', 'latin1'), key = Buffer.from('mydoghasfleas');
+    const expected = plain.map((byte, index) => byte ^ key[index % key.length]);
+    assert.deepEqual(Buffer.from(codec.encodeOptionsText('mQdsT\r\nName="café €"\r\n')), expected);
+    const utf8 = codec.encodeOptionsText('mQdsT\r\nInstallDir="한글😀"\r\n');
+    const decoded = Buffer.from(utf8).map((byte, index) => byte ^ key[index % key.length]);
+    assert.deepEqual([...decoded.subarray(5, 8)], [239, 187, 191]);
+    const root = fixture(t), store = new OptionsFileStore(root, { codec });
+    store.setItem('netstorm.progress', JSON.stringify({ version: 1, values: { DoneSafe: '1' } }));
+    const file = path.join(root, 'Saves', 'options.cfg'), before = fs.readFileSync(file);
+    assert.throws(() => store.setItem('netstorm.settings', '{')); assert.deepEqual(fs.readFileSync(file), before);
+    const failing = new OptionsFileStore(root, { codec, io: { ...fs, renameSync: () => { throw new Error('replace-denied'); } } });
+    assert.throws(() => failing.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { sound: 0 } })), /replace-denied/);
+    assert.deepEqual(fs.readFileSync(file), before); assert.deepEqual(fs.readdirSync(path.dirname(file)), ['options.cfg']);
+});

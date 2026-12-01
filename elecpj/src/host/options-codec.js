@@ -1,0 +1,91 @@
+// C++ options.cfg와 웹 Settings/Progress 문자열 사이의 순수 변환이다. 디스크/Node API는 메인 저장소가 맡는다.
+// 사용: readOptions(bytes, 저장키), writeOptions(bytes, 저장키, JSON값). 기존 Config 해석과 인코딩을 공유한다.
+import { Config, ConfigRegistry, CONFIG_SIGNATURE } from '../../../webpj/www/assets/config.js';
+import { decodeOriginalText, encodeOriginalText } from '../../../webpj/www/assets/text-encoding.js';
+import { xorDecode } from '../../../webpj/www/assets/taff.js';
+import { SETTING_DEFINITIONS, SETTINGS_VERSION, normalizeSetting } from '../../../webpj/www/platform/settings.js';
+import { PROGRESS_VERSION, isProgressKey, normalizeProgressValue } from '../../../webpj/www/platform/progress.js';
+
+// 웹 선택 번호와 native currentLanguage 문자열의 명시 대응이다. 자동0은 빈 native 선택이다.
+const LANGUAGE_NAMES = Object.freeze(['', 'english', 'korean', 'japanese', 'german', 'french', 'spanish']);
+// 저장소에서 이 변환이 맡는 두 키다. 모드 패키지는 별도 JSON에 둔다.
+const SETTINGS_KEY = 'netstorm.settings';
+const PROGRESS_KEY = 'netstorm.progress';
+
+// 없거나 빈 cfg는 서명과 빈 첫 줄에서 시작한다. 기존 서명 바로 뒤 첫 줄이 가려지는 원문 규칙을 보존한다.
+function configuration(bytes) {
+    const config = new Config(new ConfigRegistry());
+    if (bytes?.length) config.loadBytes(bytes, decodeOriginalText);
+    else config.assign(CONFIG_SIGNATURE + '\r\n');
+    return config;
+}
+
+// native 파일에 실제로 쓰인 진행 키를 대소문자 무시/첫 일치 규칙으로 모은다. 원문 Config가 값의 주석/따옴표를 해석한다.
+function progressValues(config) {
+    const values = {}, seen = new Set();
+    // 각 줄에서 키만 모으며 중복 값 해석은 기존 Config에 위임한다.
+    for (const line of (config.text || '').split('\n')) {
+        const key = /^[\t ]*([^=\t \r]+)[\t ]*=/u.exec(line)?.[1];
+        if (!isProgressKey(key) || seen.has(key.toLowerCase())) continue;
+        seen.add(key.toLowerCase());
+        const value = normalizeProgressValue(config.getRaw(key)?.trim());
+        if (value !== null) values[key] = value;
+    }
+    return values;
+}
+
+// native 키의 값을 읽고 웹 저장 계약의 버전 있는 JSON으로 변환한다. 모르는 native 키는 파일 안에 남는다.
+export function readOptions(bytes, key) {
+    const config = configuration(bytes);
+    try {
+        if (key === PROGRESS_KEY) return JSON.stringify({ version: PROGRESS_VERSION, values: progressValues(config) });
+        if (key !== SETTINGS_KEY) throw new Error('설정 변환이 지원하지 않는 저장 키입니다.');
+        const values = {};
+        // 알려진 옵션만 공개한다. 디스플레이/경로 등 다른 native 키는 렌더러에 전달하지 않는다.
+        for (const name of Object.keys(SETTING_DEFINITIONS)) {
+            const raw = name === 'language' ? LANGUAGE_NAMES.indexOf(config.getRaw('currentLanguage')?.trim()) : config.getRaw(name)?.trim();
+            if (raw === undefined || (name === 'language' && raw < 0)) continue;
+            const value = normalizeSetting(name, raw);
+            if (value !== null) values[name] = value;
+        }
+        return JSON.stringify({ version: SETTINGS_VERSION, values });
+    } finally { config.dispose(); }
+}
+
+// C++ EncodeClientOptions와 같이 CP1252를 우선하고 표현 불가 문자가 있을 때 서명 뒤 UTF-8 BOM을 쓴다.
+export function encodeOptionsText(text) {
+    let bytes;
+    try { bytes = encodeOriginalText(text); }
+    catch (error) {
+        if (!text.startsWith(CONFIG_SIGNATURE) || /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(text)) throw error;
+        bytes = new TextEncoder().encode(CONFIG_SIGNATURE + '\uFEFF' + text.slice(CONFIG_SIGNATURE.length).replace(/^\uFEFF/u, ''));
+    }
+    return xorDecode(bytes);
+}
+
+// JSON은 버전/알려진 키/값을 모두 검사한 후에만 cfg를 바꾼다. null은 그 그룹만 지우며 다른 그룹과 미지 키는 보존한다.
+export function writeOptions(bytes, key, json) {
+    if (key !== SETTINGS_KEY && key !== PROGRESS_KEY) throw new Error('설정 변환이 지원하지 않는 저장 키입니다.');
+    const parsed = json === null ? { version: 1, values: {} } : JSON.parse(json);
+    if (!parsed || parsed.version !== 1 || !parsed.values || typeof parsed.values !== 'object' || Array.isArray(parsed.values)) throw new Error('설정/진행 JSON 형식이 올바르지 않습니다.');
+    const entries = [];
+    // 쓰기 전에 입력 전체를 검사하므로 일부 키만 반영된 cfg를 만들지 않는다.
+    for (const [name, raw] of Object.entries(parsed.values)) {
+        const validKey = key === SETTINGS_KEY ? Object.hasOwn(SETTING_DEFINITIONS, name) : isProgressKey(name);
+        const value = key === SETTINGS_KEY ? normalizeSetting(name, raw) : normalizeProgressValue(raw);
+        if (!validKey || value === null || (name === 'language' && !Object.hasOwn(LANGUAGE_NAMES, value))) throw new Error('설정/진행 값이 올바르지 않습니다: ' + name);
+        entries.push([name === 'language' ? 'currentLanguage' : name, name === 'language' ? LANGUAGE_NAMES[value] : String(value)]);
+    }
+    const config = configuration(bytes);
+    try {
+        if (json === null) {
+            const names = key === SETTINGS_KEY ? Object.keys(SETTING_DEFINITIONS).map((name) => name === 'language' ? 'currentLanguage' : name) : Object.keys(progressValues(config));
+            // 제거는 해당 그룹의 알려진 키만 대상으로 한다.
+            for (const name of names) config.removeKey(name);
+        }
+        // 입력한 값만 교체하며 미지 키·주석·다른 그룹은 유지한다.
+        for (const [name, value] of entries) config.set(name, value);
+        const text = config.text.startsWith(CONFIG_SIGNATURE) ? config.text : CONFIG_SIGNATURE + '\r\n' + config.text;
+        return encodeOptionsText(text);
+    } finally { config.dispose(); }
+}

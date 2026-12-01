@@ -3,7 +3,7 @@
 // 보안 원칙(AGENTS elecpj): 렌더러와 모드 실행 환경에는 Node.js API 를 노출하지 않는다(contextIsolation·sandbox·nodeIntegration 꺼짐).
 //   렌더러가 쓰는 호스트 기능은 preload 가 공개하는 window.netstormHost 의 작은 API 뿐이며, 그 처리는 이 파일의 IPC 처리기가 맡는다.
 //   Electron 의 자동 업데이트·충돌 보고 업로드 모듈은 쓰지 않는다(외부 접속 금지).
-// 아직 연결하지 않은 것: 파일 저장(EL-3), 로그 파일(EL-4), 해상도·전체화면·종료 메뉴(EL-5), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
+// 아직 연결하지 않은 것: 초기화 후 종료(EL-3c), 로그 파일(EL-4), 해상도·전체화면·종료 메뉴(EL-5), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
@@ -12,7 +12,10 @@ const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell } = require('electron');
 const { APP_SCHEME, APP_HOST, contentRoots, resolveRequestFile, isAppUrl, userDataRoot } = require('./app-paths.js');
-const { FileKeyValueStore } = require('./key-value-store.js');
+// 설정/진행은 native cfg, 모드는 제한된 JSON으로 저장하는 호환 어댑터다.
+const { OptionsFileStore } = require('./options-file-store.js');
+// 렌더러의 파일 저장은 사용자 루트의 Captures 아래로만 받는다.
+const { makeDownloadHandler } = require('./download-policy.js');
 const { makeStorageRequestHandler } = require('./storage-ipc.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
@@ -62,6 +65,7 @@ function registerAppProtocol(roots) {
 // 렌더러의 권한 요청을 허용 목록으로 판정한다. (2026-12-01 WB04-E1506)
 function registerPermissionPolicy() {
     session.defaultSession.setPermissionRequestHandler((contents, permission, callback) => callback(ALLOWED_PERMISSIONS.has(permission)));
+    session.defaultSession.on('will-download', makeDownloadHandler({ root: path.dirname(app.getPath('userData')), isTrusted: (contents) => Boolean(contents && isAppUrl(contents.getURL())), onError: (error) => console.error('[elecpj] 캡처 파일 저장 실패:', error) }));
 }
 
 // 허용한 프로토콜의 링크만 OS 기본 프로그램으로 열고 나머지는 기록만 한다. 앱 창 안에서 외부 페이지를 열지 않는다. (2026-12-01 WB04-E1506)
@@ -80,7 +84,7 @@ function isTrustedSender(event) {
 
 // 렌더러가 부르는 호스트 기능을 등록한다. 지금은 실행 환경 조회와 게임 종료 두 가지다. (2026-12-01 WB04-E1506)
 function registerIpcHandlers() {
-    const store = new FileKeyValueStore(path.dirname(app.getPath('userData')));
+    const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
     ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender }));
     ipcMain.handle(IPC_HOST_INFO, (event) => {
         if (!isTrustedSender(event)) throw new Error('허용하지 않은 호출자입니다.');

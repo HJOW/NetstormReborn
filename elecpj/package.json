@@ -7,8 +7,9 @@
   "type": "commonjs",
   "main": "main/main.js",
   "scripts": {
-    "build": "node ../webpj/node_modules/webpack-cli/bin/cli.js --config webpack.config.js --mode production",
-    "build:dev": "node ../webpj/node_modules/webpack-cli/bin/cli.js --config webpack.config.js --mode development",
+    "build": "node ../webpj/node_modules/webpack-cli/bin/cli.js --config webpack.config.js --mode production && npm run build:host",
+    "build:dev": "node ../webpj/node_modules/webpack-cli/bin/cli.js --config webpack.config.js --mode development && npm run build:host",
+    "build:host": "node ../webpj/node_modules/webpack-cli/bin/cli.js --config webpack.host.config.js",
     "lint": "node ../webpj/node_modules/eslint/bin/eslint.js . --max-warnings 0",
     "test": "node --test \"tests/*.test.mjs\"",
     "test:shell": "node tools/smoke-electron.mjs",

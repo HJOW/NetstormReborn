@@ -99,6 +99,16 @@ try {
         assert.ok(report.logs.some((line) => line.includes('shell-session-start')));
     }
     assert.deepEqual(report.game.node, { process: 'undefined', require: 'undefined' });
+    // 게임의 실제 GIF 내보내기를 실행하고 다운로드 완료 경로를 메인 이벤트로 관찰한다.
+    const capture = application.evaluate(({ session }) => new Promise((resolve) => {
+        const timer = setTimeout(() => resolve({ state: 'timeout', file: '' }), 15000);
+        session.defaultSession.once('will-download', (event, item) => item.once('done', (doneEvent, state) => { clearTimeout(timer); resolve({ state, file: item.getSavePath() }); }));
+    }));
+    await page.evaluate(() => window.netstorm._saveScreenshot());
+    report.capture = await capture;
+    assert.equal(report.capture.state, 'completed');
+    assert.equal(path.dirname(report.capture.file), path.join(dataRoot, 'Captures'));
+    assert.equal(fs.readFileSync(report.capture.file).subarray(0, 6).toString('ascii'), 'GIF87a');
     report.mainRequests = await application.evaluate(() => globalThis.netstormSmokeRequests);
     report.externalRequests = [...new Set([...report.requests, ...report.mainRequests])].filter((url) => /^https?:/i.test(url));
     assert.deepEqual(report.externalRequests, []);
@@ -116,6 +126,8 @@ try {
     assert.equal(report.restartedStorage.volume, 4); assert.equal(report.restartedStorage.progress, '1');
     if (!storageOnly) assert.equal(report.restartedStorage.mods[0].enabled, true);
     assert.equal(report.restartedStorage.localSettings, null); assert.equal(report.restartedStorage.localProgress, null); assert.equal(report.restartedStorage.localMods, null);
+    report.nativeOptions = fs.existsSync(path.join(dataRoot, 'Saves', 'options.cfg'));
+    assert.equal(report.nativeOptions, true);
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []);
     report.ok = true;
 } catch (error) {

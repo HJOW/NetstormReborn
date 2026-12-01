@@ -59,7 +59,8 @@ try {
     assert.equal(report.game.ok, true);
     assert.deepEqual(snapshot(install), before, '설치 파일이 바뀌었습니다.');
     report.installFiles = Object.keys(before).length;
-    assert.ok(fs.existsSync(path.join(output, 'Run', 'UserData', 'Saves', 'electron-user-state.json')));
+    report.storageFiles = ['options.cfg', 'electron-user-state.json'].filter((file) => fs.existsSync(path.join(output, 'Run', 'UserData', 'Saves', file)));
+    assert.ok(report.storageFiles.length > 0);
     report.ok = true;
 } catch (error) {
     report.failure = error.stack || String(error); process.exitCode = 1;
