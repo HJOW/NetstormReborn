@@ -1,0 +1,53 @@
+using System.Buffers.Binary;
+using System.Runtime.Versioning;
+using Netstorm.Client.Host;
+using Netstorm.Client.Input;
+using Netstorm.Core.Original;
+
+// 같은 Native 내용물·실제 Source와 메뉴 부모의 Cast/Drop 요청을 검사한다.
+namespace Netstorm.Client.Tests;
+
+/// <summary>실제 Session 조립과 현재 전역으로 요청을 보내는 경계다.</summary>
+public sealed partial class HostPriestWorldLiveTests
+{
+    /// <summary>이미 실제 집기·공통 명령을 준비하고 UI만 명시한다.</summary>
+    private static void PrepareCarrierDropRequest(BombStrikeContext scene, CarrierDropPresentation presentation)
+    {
+        var owner = PreparePickupDependencies(scene); scene.Session.BuildCarrierPickupWorldDevices(owner, new InputQueue()); scene.Session.BuildObjectCommandWorldDevices(); scene.Session.BuildCarrierDropWorldDevices(presentation);
+    }
+    /// <summary>조립은 기존 실제 상태를 보존하고 같은 현재 Player와 반납 경계를 읽는다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeCarrierDropPreparationAndCurrentMenu()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session; var selected = new List<uint>(); PrepareCarrierDropRequest(scene, new() { Select = (sid, _, _) => selected.Add(sid) });
+        Assert.Throws<InvalidOperationException>(() => session.BuildCarrierDropWorldDevices(new())); using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage); int parent = PlacePriest(session, scene.Types, 0, 9);
+        session.Gameplay.Player.BattleOwner = 1; session.Gameplay.WorldCells.Value = 192; Assert.Equal(1u, session.CommandWorldCarrierDrop(parent, 0x03000073, parent)); Assert.Equal(new[] { (uint)parent }, selected); Assert.Equal(1u, session.WorldCarrierDropState.LocalOwner); Assert.Equal(192, session.WorldCarrierDropState.MapLimit);
+        session.Gameplay.Player.BattleOwner = 2; Assert.Equal(0u, session.CommandWorldCarrierDrop(parent, 0x03000073, parent)); Assert.Single(selected); Assert.Equal(2u, session.WorldCarrierDropState.LocalOwner);
+        runtime.Dispose(); session.ReleasePlayerRecordViews(); Assert.Throws<ObjectDisposedException>(() => session.CommandWorldCarrierDrop(parent, 0x03000073, parent));
+    }
+    /// <summary>실제 내용물 요청은 같은 9번 Source에 정확한 9바이트를 보낸다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeCarrierDropRequestUsesActualContentAndSource()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(actualTransmission: true); HostSession session = scene.Session; PrepareCarrierDropRequest(scene, new()); using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage);
+        int parent = PlacePriest(session, scene.Types, 0, 9); uint type = session.GameAux.NuggetType; Assert.Equal(0u, scene.Types[(int)type].Flags2 & 0x100); session.SetWorldLoadingDepth(1); int content = session.WorldContentCreate.Create(parent, type, 77, 0x20, 0, 0); session.SetWorldLoadingDepth(0);
+        var sent = new List<byte[]>(); using var source = MeltdownSource(session, sent); sent.Clear(); session.RequestWorldCarrierDrop(parent, content); byte[] packet = Assert.Single(sent);
+        Assert.Equal(9, packet.Length); Assert.Equal(1, packet[0]); Assert.Equal(0x50, packet[1]); Assert.Equal(9, BinaryPrimitives.ReadUInt16LittleEndian(packet.AsSpan(2))); Assert.Equal(parent, BinaryPrimitives.ReadUInt16LittleEndian(packet.AsSpan(4))); Assert.Equal(content, BinaryPrimitives.ReadUInt16LittleEndian(packet.AsSpan(6))); Assert.Equal(session.Pool.Slot(content)[22] == 0 ? 0 : 1, packet[8]); Assert.Equal(0, session.Pool.Slot(content)[11] & 3);
+    }
+    /// <summary>주문 요청은 현재 비용·실제 SP·공유 정기와 선택을 원문 순서로 사용한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeCarrierDropSpellRequestUsesActualSpTimerAndPresentation()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(actualTransmission: true); HostSession session = scene.Session; var popups = new List<(int Cost, int X, int Y)>(); var selected = new List<uint>();
+        PrepareCarrierDropRequest(scene, new() { Popup = (cost, x, y, _) => popups.Add((cost, x, y)), Select = (sid, _, _) => selected.Add(sid) });
+        using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage); int parent = PlacePriest(session, scene.Types, 0, 9);
+        uint type = (uint)Enumerable.Range(70, scene.Types.Count - 70).First(i => (scene.Types[i].Flags2 & 0x100) != 0); scene.Types[(int)type].Cost = 100; int cost = session.Reward.TypeCostUnits(type);
+        session.SetWorldLoadingDepth(1); int content = session.WorldContentCreate.Create(parent, type, 0, 1, 0, 0); session.SetWorldLoadingDepth(0); session.Gameplay.Player.BattleOwner = 1; session.Sp.Set(1, BitConverter.SingleToUInt32Bits(5000));
+        var sent = new List<byte[]>(); using var source = MeltdownSource(session, sent); sent.Clear(); session.RequestWorldCarrierDrop(parent, content);
+        Assert.Equal(5000f - cost, BitConverter.UInt32BitsToSingle(session.Sp.Get(1))); Assert.Equal(new[] { 0u }, selected); Assert.Equal(cost, Assert.Single(popups).Cost);
+        RegularProcess timer = Assert.IsType<RegularProcess>(session.PlayerProcesses.FindEvent(parent, 0x493)); Assert.Equal(.1f, timer.Payload()); Assert.Equal(0x50, Assert.Single(sent)[1]);
+    }
+}
