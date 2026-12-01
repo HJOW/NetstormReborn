@@ -53,8 +53,9 @@ public sealed partial class HostSession
         {
             case 0x004332c0:
                 ReceiveWorldConstructionReject(packet); return;
-            case 0x00444af0:
             case 0x004441b0:
+                WorldConstructionNotice.ActualHandle(packet); return;
+            case 0x00444af0:
             case 0x004427b0:
             case 0x00453d70:
             case 0x004436f0:

@@ -2443,3 +2443,5 @@ cpppj/src/client/VFXEllipse.h	Netstorm.Client/Display/VfxEllipse.cs	eff42b88361b
 cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Game/HostMissionEvilRay.cs	e1c80f09b4f842011a990e7b78d7690fac9fe212	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/HostMissionEvilRay.cs	e1c80f09b4f842011a990e7b78d7690fac9fe212	session
 cpppj/src/client/RawCampaignCarrierDrop.inc	Netstorm.Client/Host/HostSession.CarrierDrop.cs	61c12473e55d0184959a3c531c68a5ee42fde46d	session
+cpppj/src/client/RawCampaignConstructionBindings.cpp	Netstorm.Client/Host/HostSession.ConstructionConfirm.cs	b6ec1cb703a672f662300d1cbd3293817dd1b7e1	session
+cpppj/src/client/ClientConstructionGlobals.cpp	Netstorm.Client/ClientConstructionGlobals.Confirm.cs	b6ec1cb703a672f662300d1cbd3293817dd1b7e1	session
