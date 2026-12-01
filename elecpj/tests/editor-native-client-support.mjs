@@ -24,6 +24,7 @@ import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-
 import { Kernel } from '../../webpj/www/core/kernel.js';
 import { RawChatChannels } from '../../webpj/www/core/raw-chat-channels.js';
 import { QuickHelpPopupState } from '../../webpj/www/ui/quick-help-popup-state.js';
+import { clientPacketSources } from '../src/editor/client-packet-sources.js';
 
 // 보호 자산은 한 번 읽으며 각 Client는 독립된 실제 물리를 소유한다.
 const capture = realCaptureAssets(), game = new GameAssets(capture.table, capture.database, GamePalette.parse(readData('d/GIFCLOUD.COL')));
@@ -51,8 +52,10 @@ export function nativeEditorClientScene(t, sourceGame = game) {
     };
     const devices = {
         cleanup: { cancelInitialCursor: () => { events.push('cursor'); }, refreshSp: () => { events.push('sp'); }, selectCursor: () => { events.push('selectCursor'); }, killGumps: () => { events.push('kill'); }, cleanupGumps: () => { events.push('cleanup'); }, replaceUber: () => { events.push('uber'); } },
-        commandGump: () => command.current, bubbleGump: (...args) => { events.push(['bubble', ...args]); }, publishPacketSource: (source) => { assert.equal(context.editor.transport, source); assert.equal(source.clientAlive, false); events.push('publish'); },
+        commandGump: () => command.current, bubbleGump: (...args) => { events.push(['bubble', ...args]); },
     };
+    const sources = clientPacketSources(connections), publish = sources.publishEditor.bind(sources); // 실제 장부에 공개한 순서만 감싸서 관측한다.
+    sources.publishEditor = (source) => { assert.equal(context.editor.transport, source); assert.equal(source.clientAlive, false); events.push('publish'); publish(source); };
     t.after(() => { context.editor.transport?.closeOwnedConnections(); context.editor.transport?.closeListener(); context.editor.transport?.dispose(); assert.equal(storage.borrowed, false); storage.dispose(); });
-    return { context, devices, events, command, spGlobals, game: sourceGame };
+    return { context, devices, events, sources: sources, command, spGlobals, game: sourceGame };
 }

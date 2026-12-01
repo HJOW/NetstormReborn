@@ -11,8 +11,8 @@ test('Native Editor 공통 준비는 실제 전체 정리 뒤 새 Player/기본 
     const s = nativeEditorClientScene(t), c = s.context, g = c.gameplay, oldPlayers = c.players.records(), background = c.html.text.background;
     c.local.state().current[0] = 1; c.local.state().phase[0] = 14; c.local.sourceType().value = 0x87654321; background.fill(0x55); c.storage.ownerMode.battle = true; s.command.current = { actual: 'chat-parent' };
     s.devices.leaveBattle = () => { assert.equal(c.players.records(), oldPlayers); assert.equal(background[0], 0); s.events.push('leave'); };
-    const publish = s.devices.publishPacketSource;
-    s.devices.publishPacketSource = (source) => { publish(source); assert.equal(source.dispatch.snapshotReceiver(0x41), null); };
+    const publish = s.sources.publishEditor.bind(s.sources);
+    s.sources.publishEditor = (source) => { publish(source); assert.equal(source.dispatch.snapshotReceiver(0x41), null); };
     prepareNativeFortState(true, c, s.devices);
     assert.notEqual(c.players.records(), oldPlayers); assert.equal(c.players.records().length, 1620); assert.equal(c.players.initialized(), true); assert.equal(g.borrowed(), false); assert.equal(c.storage.borrowed, false);
     assert.equal(s.events[0], 'leave'); assert.ok(s.events.indexOf('options') < s.events.indexOf('publish')); assert.deepEqual(s.events.find((event) => Array.isArray(event) && event[0] === 'bubble'), ['bubble', s.command.current, 0x02000088, 0, 0]);
@@ -51,8 +51,8 @@ test('Native State3 공통 준비는 Editor 전용 앞단을 실행하지 않고
 test('Native Editor 입구의 잘못된 State와 선택 하위 실패는 실제 앞선 효과/부분 전송을 보존한다', (t) => {
     const s = nativeEditorClientScene(t), c = s.context, original = c.players.records(); c.local.state().current[0] = 4;
     assert.throws(() => prepareNativeFortState(true, c, s.devices), /current1\/2/); assert.equal(c.players.records(), original); assert.deepEqual(s.events, []);
-    c.local.state().current[0] = 2; c.local.sourceType().value = 9; c.local.state().phase[0] = 0x80000000; delete s.devices.publishPacketSource;
-    assert.throws(() => prepareNativeFortState(true, c, s.devices), /선택된 실제 장치 누락/); assert.equal(c.local.sourceType().value, 0); assert.notEqual(c.players.records(), original); assert.ok(s.events.includes('options')); assert.equal(c.editor.transport.clientAlive, false); assert.equal(c.storage.ownerMode.fort, false); assert.equal(c.gameplay.world.editor, 0);
+    c.local.state().current[0] = 2; c.local.sourceType().value = 9; c.local.state().phase[0] = 0x80000000; s.sources.publishEditor = () => { throw new Error('실제 Source 공개 중단'); };
+    assert.throws(() => prepareNativeFortState(true, c, s.devices), /실제 Source 공개 중단/); assert.equal(c.local.sourceType().value, 0); assert.notEqual(c.players.records(), original); assert.ok(s.events.includes('options')); assert.equal(c.editor.transport.clientAlive, false); assert.equal(c.storage.ownerMode.fort, false); assert.equal(c.gameplay.world.editor, 0);
 });
 
 test('Native 준비의 늦은 포트·화면·옵션 실패는 각 원문 위치까지만 실행한다', (t) => {

@@ -4,12 +4,13 @@ import { prepareNativeEditorEntry } from '../../../webpj/www/core/native-main-me
 import { installClientPacketDefaults } from '../../../webpj/www/core/client-campaign-transport.js';
 import { resetMissionBattleOptions } from '../../../webpj/www/core/raw-mission-battle-options.js';
 import { EditorLocalTransport } from './editor-local-transport.js';
+import { clientPacketSources } from './client-packet-sources.js';
 
 // 선택된 외부 UI/packet-source 장치는 실제 도달 위치에서만 요구한다. 앞선 정리나 파일 효과를 되돌리지 않는다.
 function need(device) { if (typeof device !== 'function') throw new Error('Native Fort 준비의 선택된 실제 장치 누락'); return device; }
 
 // context는 공통 cleanup의 실제 Client owner들과 editor{transport,hooks()}·html·missionOptions를 빌린다.
-// devices는 cleanup 장치와 현재 commandGump/bubbleGump·publishPacketSource·선택된 이전 Battle 통지다.
+// devices는 cleanup 장치와 현재 commandGump/bubbleGump·선택된 이전 Battle 통지다. Source 장부는 같은 실제 연결표에 직접 공개한다.
 export function prepareNativeFortState(editing, context, devices = {}) {
     if (!context.editor) throw new Error('실제 State1/3 공통 장기 편집 장치 누락');
     const { gameplay, storage, local, players, coreData, connections, client } = context;
@@ -20,7 +21,7 @@ export function prepareNativeFortState(editing, context, devices = {}) {
     const editor = context.editor; // cleanup의 루트 교체 뒤 현재 편집 장치를 다시 읽는다.
     if (editor.transport) editor.transport.closeListener();
     editor.transport = new EditorLocalTransport(players.records(), gameplay.server(), need(editor.hooks)(), connections);
-    need(devices.publishPacketSource)(editor.transport);
+    clientPacketSources(connections).publishEditor(editor.transport);
     installClientPacketDefaults(client, editor.transport.dispatch);
     editor.transport.open(gameplay.gameServerPort().value);
     storage.ownerMode.fort = true; gameplay.player.fortMode = true;
