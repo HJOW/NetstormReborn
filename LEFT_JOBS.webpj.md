@@ -6,7 +6,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-02 재개, 마지막 편집 단위 WB04-E1567·접속 초기 패킷/고정 수신기 기반)
+### 0.1 현재 값 (2026-12-02 재개, 마지막 편집 단위 WB04-E1568·Editor 실제 로컬 양끝)
 
 - **webpj 실행·플레이**
   - **화면·메뉴:** 브라우저 ‘클릭하여 시작’(첫 적재 뒤 최소 6초, E1308), 시작 title 그림, 메인 메뉴·캠페인/데모 목록·도움말·옵션·Credits와 개발용 지형 미리보기가 동작한다. 옵션에는 Reset All 게임 안 확인 창, 6개 언어 선택(E1504), 프레임 출력 기본·향상(잠김)(E1503), 모드 관리(E1483), 설정·진행 JSON 복사/불러오기(E1487)가 있다. 메인 메뉴 중앙 타이틀은 원래 비율로 화면 높이에 맞춰 가로 중앙에 그리고 클릭 시작 화면도 같은 배경을 쓴다(E1541, 네 판본 공통 사용자 요청, 버튼·입력·인트로 순서 유지, [근거](docs/main-menu-full-height-20261201.md)). Campaign ▸ Skirmish 구분선과 선택 아이콘은 원본 자료로 맞췄다(E1489, [근거](docs/webpj-skirmish-selection-icons-20261129.md)).
@@ -40,14 +40,14 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 - **전체 회귀**
   - **최신 전체 통과:** E1565 새 공유 소스의 Node26.13.0 **7,101/7,101**(666.666초, `extracted/webpj-e1565-node26-tests.log`)을 완료했다. 앞선 E1560 Node22.23.5 전체는 E1565 변경 전 **7,098/7,098**(1,068.281초, `webpj-e1560-node22-tests.log`)이고 E1565 Node22 관련89건도 통과했다. 실패/취소/미실행0. E1552 번들1실패도 후속 회귀로 해소됐다.
   - **E1567 공용 기반:** Node26/22 관련각38건·기존 미션 전송20건, 양쪽lint/빌드·최종Electron전체209/209(101.624초) 통과. 첫 전체의 경계 목록 갱신 경합1실패는 재실행으로 해소했고 기록을 보존한다([근거](docs/webpj-connect-packet-baseline-20261202.md)).
-  - **주기:** E1560 Node26 → Node22 → E1564 Node26 → E1565 추가 Node26을 순차 완료했다. 다음 정기는E1568 Node26/22다. elecpj 전체/lint는 단위마다 통과시킨다.
+  - **주기:** E1560 Node26 → Node22 → E1564 Node26 → E1565 추가 Node26을 순차 완료했다. E1568 정기 Node26 전체 실행 중이며 완료 뒤 Node22를 순차 실행한다. 공유 소스는E1567에서 고정하고 그 사이 Electron 전용 단위를 진행한다. elecpj 전체/lint는 단위마다 통과시킨다.
   - **Chromium:** E1313 전 미션 시작 상태 옵트인 전체 32/32 통과. 기존 전체 e2e는 E1312 199건 중 186 통과·12 옵트인 미실행·한국어 브리핑 1건 부하 중 시간 초과(단독·3회 반복 통과)다. 고정 시각 L2·L3 e2e와 단위별 검사 목록은 [E1327 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261124-through-wb04-e1327)과 각 단위 문서를 따른다.
 
 <a id="next"></a>
 
 #### 다음 작업
 
-- **재개 상태(2026-12-02 사용자 goal):** E1560 실제 checkpoint·E1561 UI 모듈/State 확정 뒤 loaded·E1562~1565 실제 Client 저장 상태·E1564 이름/Guide·E1566 보호 파일 IPC와 실제 checkpoint를 완료했다. 실제 DOM/편집 입력·재접속/질문UI·Guide 미션 요청·준비 대여와 제품 명령은 남는다. E1565 새 공유 소스의 Node26 전체7,101건도 통과했다. E1567 공용 접속 복제/고정 F·장기 baseline 기반을 완료했고, 다음은 EditorLocalTransport의 실제 비동기 양끝과 EL-8b3 편집 진입/입력 연결이다. 물리 다중 모니터·ARM64는 대기한다.
+- **재개 상태(2026-12-02 사용자 goal):** E1560 실제 checkpoint·E1561 UI 모듈/State 확정 뒤 loaded·E1562~1565 실제 Client 저장 상태·E1564 이름/Guide·E1566 보호 파일 IPC와 실제 checkpoint를 완료했다. 실제 DOM/편집 입력·재접속/질문UI·Guide 미션 요청·준비 대여와 제품 명령은 남는다. E1565 새 공유 소스의 Node26 전체7,101건도 통과했다. E1567 공용 접속 복제/고정 F·장기 baseline 기반을 완료했고, E1568 실제 EditorLocalTransport 양끝도 완료했다. 다음은 같은 Session의 전송/편집 명령·State4 프레임과 EL-8b3 편집 진입/입력 연결이다. 물리 다중 모니터·ARM64는 대기한다.
 
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다. 끝낸 단위는 [완료 이력 요약](#e951-e1081)에 있다.
 
@@ -491,6 +491,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
       - [ ] EL-8b3a 진입·종료 — Edit 목록 선택·새 맵에서 UberEditor·State1/4로 들어가고 나온다(ReadFort/CreateNewMap 제품 연결). 완료 기준: 실제 창의 기존 맵 열기·새 맵 진입/종료.
         - 선행 파일 IPC 완료(E1566): 같은 목록 workspace/장부/lease와 제한 preload·renderer 파일 어댑터로 실제 전체TEST01 checkpoint를 설치했다. Native `\D\...` root도 대응한다. 제품 화면/명령 연결은 후속이다. [근거](docs/elecpj-editor-files-ipc-20261202.md)
         - 선행 공용 접속 기반 완료(E1567): 실제 복제 버퍼/004e2f00 통지와 고정 F·명시적 장기 baseline을 연결했다. 기존 웹 미션 전송은 유지하며 EditorLocalTransport/제품 연결은 후속이다. [근거](docs/webpj-connect-packet-baseline-20261202.md)
+        - 실제 로컬 양끝 완료(E1568): 같은 Registry/등록표·listener/client9/현재 accepted·비동기 큐/접속 복제·sentinel/반납·owner buffered/flush를 연결했다. 집중14건·Electron전체223건 통과. 실제 Session/제품 명령과 TCP 교차는 후속이다. [근거](docs/elecpj-editor-local-transport-20261202.md)
       - [ ] EL-8b3b 편집 입력 — 편집 모드·팔레트·입력 큐 연결. 완료 기준: 같은 Session의 편집 입력 처리 검사.
     - [ ] EL-8b4 섬·다리 조작 — Editor island UI/bitmap/drag/layout·RawIslandAdd/Placement·RawBridgeEditor. 완료 기준: 실제 새 맵의 섬/다리 배치·이동·삭제 검사.
   - [ ] EL-8c 저장 — NativeFortSnapshot·RawDataManagerFileSave·RawFortSubscriber*·RawDeckRestore, 신규 맵은 사용자 `CustomMaps`. 완료 기준: elecpj가 저장한 fort를 cpppj가 열고 cpppj fort를 elecpj가 연다.
