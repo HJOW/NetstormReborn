@@ -137,9 +137,9 @@ cpppj/src/o/RawEditorPlayers.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawEditorWorldFinish.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawExistingEditorInstallOuter.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawFortDeckLoad.cpp	edit			todo	[exclude-edit]
-cpppj/src/o/RawFortSubscriberChange.cpp	edit			todo	[exclude-edit]
-cpppj/src/o/RawFortSubscriberLoad.cpp	edit			todo	[exclude-edit]
-cpppj/src/o/RawFortSubscriberWrite.cpp	edit			todo	[exclude-edit]
+cpppj/src/o/RawFortSubscriberChange.cpp	edit	src/editor/raw-fort-subscriber.js	e003de1a6853f98b49f2d7f2a6b3c418babd0e6b	port	[exclude-edit] WB04-E1533: 원본54관측의 manager/fort 관문·현재 handle/owner·ID·설정/제목/저장/통지 순서 일치. 설정/writer/물리 실패의 부분 효과 보존. Client 실제 저장 연결은 EL-8b2b2.
+cpppj/src/o/RawFortSubscriberLoad.cpp	edit	src/editor/raw-fort-subscriber.js	a9af29da799a51ce936892efba004b978b2c71ee	port	[exclude-edit] WB04-E1533: 원본694관측의 현재 ID·두 stream·출력512BYTE·signed 길이/pos/end·전방 부분복사·등록 ReadInt/생성/원문 오탈자 설정식과 전체 trace 일치.
+cpppj/src/o/RawFortSubscriberWrite.cpp	edit	src/editor/raw-fort-subscriber.js	c4b75d7aa941ee533279874ae486a8f43fa71992	port	[exclude-edit] WB04-E1533: 원본90관측의 캡처 ID/물리 이름·등록 뒤 manager·실제 공통 문자열/MemStream·두 전체 물리출력/trace 일치. 실제 Template 빌림 변경 뒤 같은 stream 저장도 확인.
 cpppj/src/o/RawIslandAdd.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawIslandPlacement.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawLocalServerDiscovery.cpp	mp			todo	[exclude-mp]
