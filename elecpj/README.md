@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계: **EL-0 구조 완료(WB04-E1506).** 실제 창 실행(EL-1)은 아직 하지 않았다. Electron 창을 띄우는 시험은 AGENTS.md의 "별도 창이 뜨는 작업" 실행 확인 규칙을 따른다.
+> 현재 단계: **EL-0~EL-4 완료, EL-5 일부(a 종료·b 해상도 즉시 적용, WB04-E1520).** 2026-12-01 사용자 요청으로 일시 중지했다. 단계별 진행과 다음 순서는 [LEFT_JOBS.webpj.md 7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창을 띄우는 시험은 AGENTS.md의 "별도 창이 뜨는 작업" 실행 확인 규칙을 따른다.
 
 ## 폴더 구조
 
