@@ -7,7 +7,7 @@ namespace Netstorm.Client.Host;
 public sealed partial class ClientHostGame
 {
     /// <summary>정상 완료된 checkpoint의 같은 세션에 건설 확정·요청과 CarrierDrop을 순서대로 설치한다.</summary>
-    /// <remarks>선택·비용 창·회피 및 재생 객체는 별도 실제 UI/재생 단계에서 연결한다.</remarks>
+    /// <remarks>선택은 같은 현재 수명 연결을 빌리며 비용 창·회피 및 재생 객체는 별도 단계에서 연결한다.</remarks>
     public void PrepareNativeCarrierDropWorld()
     {
         HostSession session = _missionSession ?? throw new InvalidOperationException("운반물 준비의 실제 Session 미설치");
@@ -19,10 +19,11 @@ public sealed partial class ClientHostGame
         session.BuildConstructionConfirmWorldDevices(_surfaceGlobals.Construction, new ConstructionReplayEffects());
         session.BuildConstructionRequestWorldDevices(_surfaceGlobals.Construction);
         session.BuildConstructionCommandWorldDevices();
-        // 서버의 주문 명령은 같은 실제 입력 큐로 보내며 나머지 UI 효과는 선택될 때까지 명시 경계로 둔다.
+        // 서버 주문은 실제 입력 큐에 넣고 선택은 같은 살아 있는 선택 객체로 보낸다.
         session.BuildCarrierDropWorldDevices(new CarrierDropPresentation
         {
             Queue = (command, type, flags) => _driver.Input.PushCommand(command, unchecked((int)type), unchecked((int)flags)),
+            Select = (sid, force, activate) => { _ = session.SelectViaActiveSelection(sid, force, activate); },
         });
     }
 }
