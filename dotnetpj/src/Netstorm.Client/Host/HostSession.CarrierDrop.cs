@@ -68,7 +68,11 @@ public sealed partial class HostSession
             Pop = (sid, point, flags) => { RequireCarrierDropWorld(); PopWorldObject(sid, point.X, point.Y, flags); },
             Activate = (_, _, packet) => { RequireCarrierDropWorld(); ReceiveWorldBombActivation(packet.Span); },
             Broadcast = packet => { RequireCarrierDropWorld(); storage.BroadcastAssetPacket(packet.ToArray()); },
-            Place = (_, _, _, _, _, _, _, _) => throw new InvalidOperationException("Cast/Drop 실제 건설 요청 미연결"),
+            Place = (type, point, owner, argument, direction, flags, time, quality) =>
+            {
+                RequireCarrierDropWorld(); ulong bits = BitConverter.DoubleToUInt64Bits(time);
+                return RequestWorldConstruction(new(type, point.X, point.Y, owner, argument, direction, flags, unchecked((uint)bits), unchecked((uint)(bits >> 32)), quality));
+            },
             Standing = sid => { RequireCarrierDropWorld(); uint owner = Pool.Slot(sid)[34]; if (owner >= 9) throw new ArgumentOutOfRangeException(nameof(sid), "Cast/Drop 현재 Player 범위"); return owner != 0 && BinaryPrimitives.ReadUInt32LittleEndian(PlayerRecords.AsSpan((int)owner * 180 + 0xb0)) != 0; },
             Escape = (sid, delay, ev) => { RequireCarrierDropWorld(); (presentation.Escape ?? throw new InvalidOperationException("Cast/Drop 실제 회피 미연결"))(sid, delay, ev); },
         });

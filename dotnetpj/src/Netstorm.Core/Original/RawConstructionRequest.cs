@@ -24,6 +24,8 @@ public sealed class ConstructionRequestState
     public UIntBox? SharedDisplaceGenus { get; set; }
     /// <summary>밀어내기 뒤 선택하는 현재 island 타입 DWORD다.</summary>
     public UIntBox? SharedIslandType { get; set; }
+    /// <summary>현재 island 역할을 공유 상자 대신 기존 Client 전역에서 읽는다.</summary>
+    public Func<uint>? SharedIslandTypeRead { get; set; }
     /// <summary>후보/받침 확정 위치마다 다시 읽는 현재 noIsland 타입 DWORD다.</summary>
     public UIntBox? SharedNoIslandType { get; set; }
     /// <summary>MayPlace 정상 복귀 뒤 decoder에 공급하는 현재 여덟 역할이다.</summary>
@@ -35,7 +37,7 @@ public sealed class ConstructionRequestState
     /// <summary>현재 밀어내기 부류 마스크를 조회한다.</summary>
     public uint CurrentDisplaceGenus() => SharedDisplaceGenus?.Value ?? DisplaceGenus;
     /// <summary>현재 island 발자국의 타입을 조회한다.</summary>
-    public uint CurrentIslandType() => SharedIslandType?.Value ?? PatternTypes[2];
+    public uint CurrentIslandType() => SharedIslandTypeRead?.Invoke() ?? SharedIslandType?.Value ?? PatternTypes[2];
     /// <summary>현재 noIsland 후보 제외/받침 타입을 조회한다.</summary>
     public uint CurrentNoIslandType() => SharedNoIslandType?.Value ?? PatternTypes[3];
     /// <summary>decoder 생성에 필요한 현재 여덟 역할만 한 번 선택한다.</summary>
