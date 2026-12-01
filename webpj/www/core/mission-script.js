@@ -3,7 +3,7 @@
 //    `configuration.appendConfigArguments`) → ③ `missionSpec` 경로의 스크립트 읽기(명시 source 면 그 읽기만, 아니면 `configuration.loadFile`) → ④ 읽혔으면 `fileName` 쓰기. 명시 source 는 추가 설정 파일·언어 스크립트·Fort 에
 //    같은 수명으로 쓰이며 전역 reader 를 바꾸거나 우회하지 않는다(부재도 전역 자산으로 대체하지 않는다).
 //  - get(key) = 객체 접두어 `mission.` 를 붙인 조회(스크립트를 못 읽었으면 null). **기준선 뒤 +12줄 반영:** 표시 제목 `title` 만 현재 언어의 스크립트가 다른 경로이면 그 파일(익명 임시 Config)의 `title` 을 먼저 읽는다(AI/SP 같은
-//    실행 키는 처음 읽은 스크립트를 유지하고, 표시 언어가 바뀌어도 현재 월드의 실행 대본을 교체하지 않는다). section(name)도 같은 방식으로 현재 언어 파일의 섹션을 먼저 찾고 없으면 처음 읽은 스크립트의 섹션을 쓴다.
+//    실행 키는 처음 읽은 스크립트를 유지하고, 표시 언어가 바뀌어도 현재 월드의 실행 대본을 교체하지 않는다). section(name)도 현재 언어 파일을 우선하며 사제 훈련 1·2단계의 성공 안내에는 공식 완료 키 기록을 보완한다(E1505).
 //  - fortName(): `mission.loadFort`(없거나 빈 값이면 미션 이름), fortPath(): `fortSpec` 경로. readFortImage(선택한 이름)은 현재 `fortSpec` 으로 해석한 경로를 이 미션의 source 에서 읽는다(부재·예외는 전역 자산으로 우회하지 않고
 //    `Game file not found: <경로>` 또는 읽기 예외 그대로). 빈 파일은 정상 값이다. fortReader()/fortFileSelector(fileName)/fortFileReader(fileName)은 source 의 소유 복사를 닫아 두어 스크립트와 설정이 사라진 뒤에도 같은
 //    파일을 읽는다. fortFileSelector 는 I/O 없이 그 순간의 `fortSpec` 경로(와 호출자가 준 이름 변환)를 고정한 `{ fileName, read }` 만 돌려준다.
@@ -12,7 +12,7 @@
 //    releaseGuideMissionScript(missionBox, modeBox, configuration): 현재 미션이 있을 때만 스크립트를 먼저 내리고(등록부 반납) 모드 상자를 false, `global.inMission` 을 "0" 으로 쓴다(없으면 효과 없음).
 //  configuration 은 `pathSpec(key, 인자)`·`registry`·`reader()`·`loadFile(config, path)`·`appendConfigArguments(config, text)`·`set(key, value)` 를 가진 설정 인터페이스(GameData)이다. source 와 reader 는
 //  경로 → `Uint8Array`(빈 파일 포함) 또는 `null`/`undefined`(부재)를 돌려주고 I/O 실패는 던진다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-12 WB04-E342: 4-D B 구획 Mission 이식)
-import { Config } from '../assets/config.js';
+import { Config, asciiLower } from '../assets/config.js';
 import { decodeOriginalText } from '../assets/text-encoding.js';
 import { createMissionFortFileSelection, createMissionFortSourceImage } from './mission-fort-source.js';
 
@@ -35,6 +35,15 @@ function readFortPath(source, path) {
 // 최초 설치와 기존 로그인 reader 도 같은 현재 `fortSpec` 을 한 번 선택한다. (2026-11-12 WB04-E342)
 function readFortSource(configuration, source, selectedFort) {
     return readFortPath(source, configuration.pathSpec('fortSpec', selectedFort));
+}
+
+// 사제 훈련의 성공 안내에 공식 목록용 완료 명령을 보완한다. 조회 자체는 설정을 쓰지 않고 실제 Tell의 기존 Config 경로로 저장한다(cpppj1433, WB04-E1505).
+function priestTrainingProgressBody(missionName, sectionName, body) {
+    const mission = asciiLower(missionName), section = asciiLower(sectionName); // 원본 파일명·사건명의 대소문자 무시 규칙이다.
+    let key = ''; // 구판 별칭으로 시작해도 10.78 공식 목록과 같은 완료 키를 사용한다.
+    if (['bc1menu76', 'bc1menu'].includes(mission) && /^ai[2-7]priestcaptured$/u.test(section)) key = 'Donebc1menu76';
+    else if (['bc2bridging76', 'bc2bridging'].includes(mission) && ['ai2priestcaptured', 'succeeded'].includes(section)) key = 'Donebc2bridging76';
+    return key ? `<$Config,${key}=1>${body}` : body; // 태그 제거 뒤 원래 줄바꿈과 버튼·본문 배치를 유지한다.
 }
 
 // 미션 스크립트 한 개이다. 등록부에 `mission` 설정 객체를 올리므로 쓰고 나면 dispose() 로 내려야 한다. (2026-11-12 WB04-E342)
@@ -178,12 +187,13 @@ export class MissionScript {
         if (display) {
             try {
                 const body = display.section(name);
-                if (body !== null) return body;
+                if (body !== null) return priestTrainingProgressBody(this.#name, name, body);
             } finally {
                 display.dispose();
             }
         }
-        return this.#script.section(name);
+        const body = this.#script.section(name); // 없는 사건을 새 성공 안내로 만들지 않는다.
+        return body === null ? null : priestTrainingProgressBody(this.#name, name, body);
     }
 
     // 현재 미션 Config 의 `[접두어…` 섹션 이름 목록(`이름;` 연결)이다. Start 의 tellAtList 작성과 같은 객체를 쓴다. (2026-11-12 WB04-E342)

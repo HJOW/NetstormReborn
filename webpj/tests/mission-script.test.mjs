@@ -38,6 +38,36 @@ const missionObjects = (data) => data.registry.objects.filter((object) => object
 // 시험 공통 경로 설정이다. (2026-11-12 WB04-E342)
 const SPECS = 'missionSpec="d/{local.1}.english"\nfortSpec="d/{local.1}.fort"\n[END]\n';
 
+test('사제 훈련 1·2단계의 성공 안내는 공식 목록의 완료 키를 명시하고 실패·브리핑은 유지한다', () => {
+    // 구판 이름으로 시작해도 공식 10.78 목록에서 같은 완료 기록을 읽어야 한다.
+    for (const [name, section, key] of [
+        ['bc1menu76', 'AI2PriestCaptured', 'Donebc1menu76'], ['BC1Menu', 'ai7priestcaptured', 'Donebc1menu76'],
+        ['bc2bridging76', 'AI2PriestCaptured', 'Donebc2bridging76'], ['BC2Bridging', 'Succeeded', 'Donebc2bridging76'],
+    ]) {
+        const data = makeData(SPECS);
+        const body = '$Button=Next,MissionBegin,bc3acid_bar76\n'; // 명령만 있는 안내도 완료 기록을 남겨야 한다.
+        const mission = new MissionScript(data, name, '', () => bytesOf(`[Header]\nmissionType=tutorial\n[${section}]\n${body}[A.]\nBriefing\n[@120]\nToo slow\n[DemoAI2PriestCaptured]\nDemo\n[END]\n`));
+        assert.equal(mission.section(section), `<$Config,${key}=1>${body}`);
+        assert.equal(mission.section('A.'), 'Briefing\n');
+        assert.equal(mission.section('@120'), 'Too slow\n');
+        assert.equal(mission.section('DemoAI2PriestCaptured'), 'Demo\n');
+        assert.equal(mission.section('Missing'), null);
+        assert.equal(data.get(key), null); // 본문 조회만으로 완료 처리하지 않는다.
+        mission.dispose();
+    }
+});
+
+test('사제 훈련 완료 보완은 현재 언어 본문에도 적용하고 다른 미션의 동명 사건은 바꾸지 않는다', () => {
+    const data = makeData(SPECS);
+    const mission = new MissionScript(data, 'bc1menu76', '', (path) => bytesOf(`[Header]\nmissionType=tutorial\n[AI3PriestCaptured]\n${path.endsWith('.korean') ? 'Korean' : 'English'}\n[END]\n`));
+    data.set('missionSpec', 'd/{local.1}.korean');
+    assert.equal(mission.section('AI3PriestCaptured'), '<$Config,Donebc1menu76=1>Korean\n');
+    mission.dispose();
+    const other = new MissionScript(data, 'CustomTraining', '', () => bytesOf('[Header]\nmissionType=tutorial\n[AI3PriestCaptured]\nUnchanged\n[END]\n'));
+    assert.equal(other.section('AI3PriestCaptured'), 'Unchanged\n');
+    other.dispose();
+});
+
 test('cpppj MissionFortSelection: 선택은 I/O 없이 이름을 고정하고 읽기는 선택한 경로만 읽는다', () => {
     const reads = [];
     const mapped = [];
