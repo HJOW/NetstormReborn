@@ -11,6 +11,7 @@
     "build:dev": "node ../webpj/node_modules/webpack-cli/bin/cli.js --config webpack.config.js --mode development",
     "lint": "node ../webpj/node_modules/eslint/bin/eslint.js . --max-warnings 0",
     "test": "node --test \"tests/*.test.mjs\"",
+    "test:shell": "node tools/smoke-electron.mjs",
     "port-map": "node tools/port-map-seed.mjs --check",
     "start": "electron ."
   },

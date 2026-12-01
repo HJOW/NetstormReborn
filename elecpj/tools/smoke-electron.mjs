@@ -1,0 +1,112 @@
+// 실제 Electron 창의 시작·자료·음향·격리 모드를 검증한다. 실행 전 AGENTS.md의 창 실행 확인/예외 규칙을 적용한다.
+// 사용: node elecpj/tools/smoke-electron.mjs [결과 폴더]. 검사 저장소와 화면/보고서는 결과 폴더에만 쓴다.
+/* global window, document, devicePixelRatio */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+// 저장소 경로와 webpj가 이미 설치한 실제 Electron 자동화 API다.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(path.join(root, '..', 'webpj', 'package.json'));
+const { _electron: electron } = require('playwright');
+const executablePath = createRequire(path.join(root, 'package.json'))('electron');
+const output = path.resolve(process.argv[2] || path.join(root, 'out', `shell-${Date.now()}`));
+const dataRoot = path.join(output, 'UserData');
+const report = { platform: process.platform, node: process.version, output, errors: [], consoleErrors: [], requests: [], failedRequests: [], logs: [] };
+fs.mkdirSync(output, { recursive: true });
+
+// APPDATA 바로 아래의 새 앱 폴더를 관찰한다. 기존 다른 프로그램의 파일은 변경하지 않는다.
+function appDataFolders() { return process.env.APPDATA ? fs.readdirSync(process.env.APPDATA).sort() : []; }
+const foldersBefore = appDataFolders();
+let application, page;
+
+// 게임이 제공한 단추 좌표를 실제 마우스 입력으로 누른다. 게임 상태/승패를 직접 바꾸지 않는다.
+async function clickLabel(label) {
+    const point = await page.evaluate((text) => {
+        const app = window.netstorm, point = app._mainMenu.controlPoint(text), rect = app.canvas.getBoundingClientRect();
+        if (!point) throw new Error('단추 없음: ' + text);
+        return { x: rect.left + point.x * rect.width / app._layout.logicalWidth, y: rect.top + point.y * rect.height / app._layout.logicalHeight };
+    }, label);
+    await page.mouse.click(point.x, point.y);
+}
+
+try {
+    application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: dataRoot }, timeout: 60000 });
+    page = await application.firstWindow();
+    page.setDefaultTimeout(120000);
+    page.on('pageerror', (error) => report.errors.push(error.stack ?? error.message));
+    page.on('console', (message) => { if (message.type() === 'error') report.consoleErrors.push(message.text()); else if (message.text().includes('[mod:')) report.logs.push(message.text()); });
+    page.on('request', (request) => report.requests.push(request.url()));
+    page.on('requestfailed', (request) => report.failedRequests.push({ url: request.url(), error: request.failure() }));
+    // 메인 프로세스의 요청도 관찰해 Chromium 내부 외부 요청을 놓치지 않는다.
+    await application.evaluate(({ session }) => {
+        globalThis.netstormSmokeRequests = [];
+        session.defaultSession.webRequest.onBeforeRequest((details, callback) => { globalThis.netstormSmokeRequests.push(details.url); callback({}); });
+    });
+    await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
+    await page.evaluate(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0 } })));
+    await page.goto('netstorm-app://game/index.html?title=1&lang=korean&aspect=4:3');
+    await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
+    await page.screenshot({ path: path.join(output, 'click-to-start.png') });
+    await page.locator('canvas').click();
+    await page.waitForFunction(() => window.netstorm?.state === 'title');
+    await page.screenshot({ path: path.join(output, 'title.png') });
+    await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
+    await page.screenshot({ path: path.join(output, 'main-menu.png') });
+    // 채팅 붙여넣기가 쓰는 실제 읽기 권한만 확인한다. 클립보드를 쓰거나 내용을 보고서에 남기지 않는다.
+    report.clipboardRead = await page.evaluate(async () => { try { await navigator.clipboard.readText(); return true; } catch { return false; } });
+    assert.equal(report.clipboardRead, true);
+    report.host = await page.evaluate(() => window.netstormHost.info());
+    report.runtime = await application.evaluate(({ app }) => ({ versions: process.versions, paths: { userData: app.getPath('userData'), sessionData: app.getPath('sessionData'), crashDumps: app.getPath('crashDumps') }, locale: app.getLocale() }));
+    assert.equal(report.runtime.paths.userData, path.join(dataRoot, 'ElectronProfile'));
+    // 실제 설치/검증 Worker를 사용한다. entry는 Node API가 없는지 검사하고 사건 로그만 남긴다.
+    await page.evaluate(async () => {
+        const pkg = { format: 'netstorm-mod-package', formatVersion: 1, manifest: { id: 'test.electron-shell', name: 'Electron shell', version: '1.0.0', apiVersion: '0.1.0', entry: 'main.js' }, modules: { 'main.js': "export default function(api){api.log('info','authority:'+typeof process+':'+typeof require);api.on('sessionStart',()=>api.log('info','shell-session-start'));api.on('tick',()=>api.log('info','shell-tick'));}" } };
+        await window.netstorm._mods.store.install(JSON.stringify(pkg));
+        await window.netstorm._mods.store.setEnabled(pkg.manifest.id, true);
+        window.netstorm._beginCampaignFromDialog('Tutorial1');
+    });
+    await page.waitForFunction(() => window.netstorm._campaignDisplayActive() && window.netstorm._campaignWorld?.session().localConnectionReady());
+    await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.controlPoint('다음')));
+    await page.screenshot({ path: path.join(output, 'tutorial1-briefing.png') });
+    await clickLabel('다음');
+    await page.waitForFunction(() => window.netstorm._campaignDisplayActive());
+    await page.waitForFunction(() => window.netstorm._mods.store.list()[0]?.lastError !== null || document.querySelectorAll('iframe[sandbox]').length > 0);
+    // 게임 장벽이 끝난 뒤 실제 Session 시작 결과를 관찰한다. 다음 안내창의 게임 정지는 해제하지 않는다.
+    await page.waitForFunction(() => !window.netstorm._mods.pending && window.netstorm._gameClock.gameSeconds() > 15);
+    report.game = await page.evaluate(() => {
+        const app = window.netstorm;
+        return { state: app.state, mission: app._campaignRequest?.fort, language: app._gameData.language, fontReady: document.fonts.check('12px Galmuri11'), fonts: [...document.fonts].map((font) => ({ family: font.family, status: font.status })), audio: { status: app.audioStatus, context: app._audioContext?.state, sounds: app._audio?.sounds.size, music: app._audio?.music.size, currentMusic: app._audio?.currentMusic, musicSource: Boolean(app._audio?.musicSource) }, mods: app._mods.store.list(), sandboxFrames: [...document.querySelectorAll('iframe[sandbox]')].map((frame) => frame.getAttribute('sandbox')), node: { process: typeof window.process, require: typeof window.require }, screen: { width: app._layout.logicalWidth, height: app._layout.logicalHeight, dpr: devicePixelRatio }, webMcp: typeof navigator.modelContext };
+    });
+    await page.screenshot({ path: path.join(output, 'tutorial1.png') });
+    assert.equal(report.game.fontReady, true);
+    assert.equal(report.game.audio.context, 'running');
+    assert.ok(report.game.audio.sounds > 0);
+    assert.ok(report.game.audio.music > 0);
+    assert.equal(report.game.mods[0].lastError, null);
+    assert.ok(report.logs.some((line) => line.includes('authority:undefined:undefined')));
+    assert.ok(report.logs.some((line) => line.includes('shell-session-start')));
+    assert.deepEqual(report.game.node, { process: 'undefined', require: 'undefined' });
+    report.mainRequests = await application.evaluate(() => globalThis.netstormSmokeRequests);
+    report.externalRequests = [...new Set([...report.requests, ...report.mainRequests])].filter((url) => /^https?:/i.test(url));
+    assert.deepEqual(report.externalRequests, []);
+    assert.deepEqual(report.errors, []);
+    assert.deepEqual(report.consoleErrors, []);
+    report.ok = true;
+} catch (error) {
+    report.ok = false; report.failure = error.stack ?? String(error);
+    if (page && !page.isClosed()) {
+        await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});
+        report.failureState = await page.evaluate(() => ({ state: window.netstorm?.state, dialog: window.netstorm?._mainMenu?.dialog?.title, loadError: String(window.netstorm?._loadError ?? ''), mods: window.netstorm?._mods?.store.list() })).catch(() => null);
+    }
+    process.exitCode = 1;
+} finally {
+    if (application) await application.close();
+    report.newAppDataFolders = appDataFolders().filter((name) => !foldersBefore.includes(name));
+    report.hostname = os.hostname();
+    fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+    console.log(JSON.stringify({ ok: report.ok, failure: report.failure, output, errors: report.errors, consoleErrors: report.consoleErrors, game: report.game, newAppDataFolders: report.newAppDataFolders }, null, 2));
+}

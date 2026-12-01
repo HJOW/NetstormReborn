@@ -9,6 +9,7 @@
 
 const os = require('node:os');
 const path = require('node:path');
+const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell } = require('electron');
 const { APP_SCHEME, APP_HOST, contentRoots, resolveRequestFile, isAppUrl, userDataRoot } = require('./app-paths.js');
@@ -37,7 +38,11 @@ protocol.registerSchemesAsPrivileged([{ scheme: APP_SCHEME, privileges: { standa
 // Electron 자체 프로필(Chromium 캐시·저장소·충돌 덤프 폴더)을 AGENTS 5차의 사용자 데이터 루트 아래로 옮긴다.
 // 게임 구동 때 자동으로 생기는 모든 파일이 Saved Games\Netstorm(리눅스·맥은 $HOME/.netstorm) 아래에 있어야 하기 때문이다. app 준비 전에 불러야 한다. (2026-12-01 WB04-E1506)
 function applyUserDataPaths() {
-    const profile = path.join(userDataRoot({ platform: process.platform, homedir: os.homedir() }), 'ElectronProfile');
+    // cpppj와 같은 명시적 검사 루트로 실제 사용자 설정을 분리한다. 상대 경로는 실행 위치에 따라 달라지므로 거부한다.
+    const override = process.env.NETSTORM_USER_DATA;
+    if (override && !path.isAbsolute(override)) throw new Error('NETSTORM_USER_DATA는 절대 경로여야 합니다.');
+    const profile = path.join(override || userDataRoot({ platform: process.platform, homedir: os.homedir() }), 'ElectronProfile');
+    fs.mkdirSync(profile, { recursive: true });
     app.setPath('userData', profile);
     app.setPath('sessionData', profile);
     app.setPath('crashDumps', path.join(profile, 'Crashpad'));
@@ -76,7 +81,7 @@ function isTrustedSender(event) {
 function registerIpcHandlers() {
     ipcMain.handle(IPC_HOST_INFO, (event) => {
         if (!isTrustedSender(event)) throw new Error('허용하지 않은 호출자입니다.');
-        return { kind: 'electron', platform: process.platform, arch: process.arch, electron: process.versions.electron, chrome: process.versions.chrome, userDataRoot: userDataRoot({ platform: process.platform, homedir: os.homedir() }) };
+        return { kind: 'electron', platform: process.platform, arch: process.arch, electron: process.versions.electron, chrome: process.versions.chrome, userDataRoot: path.dirname(app.getPath('userData')) };
     });
     ipcMain.handle(IPC_QUIT, (event) => {
         if (!isTrustedSender(event)) throw new Error('허용하지 않은 호출자입니다.');
