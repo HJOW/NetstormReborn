@@ -24,18 +24,22 @@ public sealed partial class HostSession
                 ReceiveWorldCarrierPickup(sender, 0, packet.Span); return;
             case 0x00444bc0:
                 ReceiveWorldCarrierDrop(sender, packet.Span); return;
+            case 0x0041e860:
+                ReceiveWorldBombActivation(packet.Span); return;
+            case 0x00420bf0:
+                ReceiveWorldBombEffect(packet.Span); return;
+            case 0x004205f0:
+                ReceiveWorldMeltdownEffect(packet.Span); return;
+            case 0x004207a0:
+                ReceiveWorldMeltdownRequest(packet.Span); return;
             case 0x0048f7f0:
             case 0x0048f8f0:
             case 0x004900e0:
             case 0x00428570:
             case 0x004267c0:
             case 0x0048bfe0:
-            case 0x0041e860:
-            case 0x00420bf0:
             case 0x00448e90:
             case 0x00493f80:
-            case 0x004205f0:
-            case 0x004207a0:
                 throw new InvalidOperationException($"고정 Carrier 수신 본체 미연결(0x{entry:x})");
             default: throw new ArgumentOutOfRangeException(nameof(entry), "미등록 고정 Carrier 실제 본문");
         }
