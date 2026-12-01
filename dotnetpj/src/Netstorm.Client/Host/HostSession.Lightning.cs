@@ -49,6 +49,6 @@ public sealed partial class HostSession
     /// <summary>외부 색/출력과 공통 목록이 살아 있을 때 실제 빔 Form을 먼저 반납한다.</summary>
     public void ReleaseLightningWorld()
     {
-        EnsureRuntimeCanRelease(); ReleaseFieryTailWorld(); _worldLightning?.Dispose(); _worldLightning = null; _worldLightningLifetime.Palette = 0;
+        EnsureRuntimeCanRelease(); ReleaseEvilRayWorld(); ReleaseFieryTailWorld(); _worldLightning?.Dispose(); _worldLightning = null; _worldLightningLifetime.Palette = 0;
     }
 }

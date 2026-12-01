@@ -122,4 +122,24 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Equal(.125f, process.Payload()); Assert.Equal(12.5, process.Time());
         Assert.Equal(new[] { "sunCannonRaiseLower5.wav" }, sounds);
     }
+    /// <summary>실제 Teleport 생성자 선택과 EvilRay 부착 TYPE·원천의 현재 주소를 구별한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeBuilderSelectsEvilRayConstructorAndCurrentOwners()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session; ClientConstructionGlobals owner = PrepareNativeBuilder(scene);
+        var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
+        session.BuildConstructionBuilderWorldDevices(owner, definitions);
+        var frame = new FieryTailFrameState(); var palette = new FieryTailFramePalette { Count = 3, Readable = new uint[] { 17, 18, 19 } };
+        session.BuildEvilRayWorldDevices(frame, palette, new() { Lifetime = new() { Reserve = _ => true, CreatePalette = () => 1, BuildPalette = _ => { }, Assertion = (_, _, _) => { } }, Frame = new() { Invalidate = _ => { } }, Release = _ => { } });
+        using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage); StampDudeMotionGround(scene);
+        int anchor = scene.Surface.Storage.Hash.Cell(0, 50, 60); session.Pool.AllocatedBytes(anchor)[34] = 1; scene.Surface.Storage.PostPopState.OwnerFactories[1].Append(anchor);
+        scene.Surface.Storage.Types[85].Flags2 |= 6; scene.Surface.Storage.Types[85].FootX = scene.Surface.Storage.Types[85].FootY = 1;
+        int target = session.BuildPlayerWorldHooks().Create!(85, 0); LightningPosition(session, target, 54, 60); int builder = session.Pool.FirstFree(true);
+        scene.Surface.Storage.Types[57].ConstructorAddress = 0x4536a0; session.GameAux.StreakProcessTypeBox.Value = 57; session.GameAux.EvilRayProcessTypeBox.Value = 10; session.GameAux.ParticleSourceBox.Value = 0x12345678;
+        Assert.NotEqual(5, session.WorldConstructionBuilder.Move(1, target, 0, 0)); Assert.Equal(1, session.WorldEvilRay.Size);
+        EvilRayVisualProcess effect = Assert.IsType<EvilRayVisualProcess>(Enumerable.Range(1, checked((int)session.Kernel.Capacity())).Select(i => session.Kernel.Get((uint)i)).First(p => p is EvilRayVisualProcess));
+        Assert.Equal(builder, effect.Parent()); Assert.Equal(10, session.Pool.Slot(effect.Form())[10]); Assert.Equal(0x12345678u, effect.Fields.Source); Assert.Equal(50, effect.Fields.Particles.Length);
+        session.GameAux.ParticleSourceBox.Value = 77; session.GameAux.EvilRayProcessTypeBox.Value = 12; EvilRayVisualProcess next = Assert.IsType<EvilRayVisualProcess>(session.AddWorldEvilRay(builder)); Assert.Equal(77u, next.Fields.Source); Assert.Equal(12, session.Pool.Slot(next.Form())[10]); Assert.Equal(0x12345678u, effect.Fields.Source);
+    }
 }

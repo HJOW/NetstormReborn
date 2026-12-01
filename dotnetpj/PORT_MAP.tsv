@@ -2436,3 +2436,5 @@ cpppj/src/o/RawEvilRayFrame.cpp	Netstorm.Core/Original/RawEvilRayFrame.cs	8f7778
 cpppj/src/o/RawEvilRayFrame.h	Netstorm.Core/Original/RawEvilRayFrame.cs	8f7778f15654b52c61311e515b2b14a59982cbe6	L1
 cpppj/src/o/EvilRayVisualSystem.cpp	Netstorm.Core/Original/EvilRayVisualSystem.cs	44f8b8a05112aee4161e2149bc0c4d7f55485b03	port
 cpppj/src/o/EvilRayVisualSystem.h	Netstorm.Core/Original/EvilRayVisualSystem.cs	44f8b8a05112aee4161e2149bc0c4d7f55485b03	port
+cpppj/src/client/RawCampaignParticles.cpp	Netstorm.Client/Host/HostSession.EvilRay.cs	e92f8764edf6e4e0d57e5f4550bcc1853177ccb2	session
+cpppj/src/o/RawGameAuxState.h	Netstorm.Client/Host/HostSession.EvilRay.cs	e92f8764edf6e4e0d57e5f4550bcc1853177ccb2	session

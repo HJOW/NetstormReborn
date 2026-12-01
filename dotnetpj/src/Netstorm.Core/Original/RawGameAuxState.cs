@@ -205,6 +205,10 @@ public sealed partial class RawGameAuxState
 
     /// <summary>소리 프로세스와 부착이 같은 주소로 빌리는 현재 역할DWORD다.</summary>
     public UIntBox SoundProcessTypeBox { get; } = new() { Value = 47u };
+    /// <summary>EvilRay 생성자가 등록 앞에 읽는 장기 프로세스 TYPE다.</summary>
+    public UIntBox EvilRayProcessTypeBox { get; } = new() { Value = 10u };
+    /// <summary>입자 생성자가 공통 부착 뒤 읽는 장기 원천 DWORD다.</summary>
+    public UIntBox ParticleSourceBox { get; } = new();
     /// <summary>불꽃 표시 생성자가 매번 읽는 장기 프로세스 TYPE다.</summary>
     public UIntBox FieryTailProcessTypeBox { get; } = new() { Value = 11u };
     /// <summary>건설 Streak 생성과 도착 삭제가 공유하는 장기 프로세스 TYPE다.</summary>

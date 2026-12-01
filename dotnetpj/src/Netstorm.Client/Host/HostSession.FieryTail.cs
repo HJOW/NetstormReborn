@@ -53,6 +53,7 @@ public sealed partial class HostSession
         if (type >= types.Count) throw new ArgumentOutOfRangeException(nameof(type), "Teleport 현재 TYPE 물리 범위 오류"); uint address = types[(int)type].ConstructorAddress;
         if (address == 0x458760) { _ = AddWorldStreak(sid); return; }
         if (address == 0x458700) { _ = AddWorldFieryTail(sid); return; }
+        if (address == 0x4536a0) { _ = AddWorldEvilRay(sid); return; }
         uint form = address switch { 0x4ae760 => 1u, 0x4ae3d0 => 2u, 0x4ae9f0 => 3u, 0x4aea40 => 6u, _ => 0u };
         if (form != 0) { new RawSquidForms(Pool).ConstructVtableAt(form, sid); return; }
         if (address is 0x470b00 or 0x487ef0)
