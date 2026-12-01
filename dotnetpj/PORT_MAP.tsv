@@ -2337,6 +2337,8 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.KernelR
 cpppj/src/client/ClientDiagnostics.cpp	Netstorm.Client/Host/HostSession.KernelRegistration.cs	bc1a99656d222a33de468acd1ae162761ce796ca	session
 cpppj/src/o/RawCarrierDrop.cpp	Netstorm.Core/Original/RawCarrierDrop.cs	8b23dfc669505111ce05d7dc8fc9792f0685407d	L1
 cpppj/src/o/RawCarrierDrop.h	Netstorm.Core/Original/RawCarrierDrop.cs	8b23dfc669505111ce05d7dc8fc9792f0685407d	L1
+cpppj/src/o/RawCarrierEscape.cpp	Netstorm.Core/Original/RawCarrierEscape.cs	bf4e6a6eb43dec9f20fbdcade9584e7aaf39fa45	L1
+cpppj/src/o/RawCarrierEscape.h	Netstorm.Core/Original/RawCarrierEscape.cs	bf4e6a6eb43dec9f20fbdcade9584e7aaf39fa45	L1
 cpppj/src/client/RawCarrierDropPoint.cpp	Netstorm.Core/Original/RawCarrierDropPoint.cs	f1aea3322c02f9ab189912fae52012770254665d	L1
 cpppj/src/client/RawCarrierDropPoint.h	Netstorm.Core/Original/RawCarrierDropPoint.cs	f1aea3322c02f9ab189912fae52012770254665d	L1
 cpppj/src/o/RawObjectCommand.cpp	Netstorm.Core/Original/RawObjectCommand.cs	304b27f0e6662e8c78951052c72cb4754474eaf9	L1
