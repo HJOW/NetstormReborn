@@ -2949,6 +2949,16 @@ export class Netstorm {
     // (2026-11-19 WB04-E863, 2026-11-23 WB04-E1251: confirm() 을 게임 안 확인 창으로 교체)
     _resetAll() {
         const view = this._view();
+        // 등록한 호스트의 전체 초기화는 파일 처리/종료를 맡는다. 웹의 저장 삭제/재로딩 경로는 기본값이다.
+        if (this.platform.extensions.has('settings.resetAll')) {
+            if (this._hostResetPending) return;
+            // 같은 확인을 여러 번 받거나 늦은 비동기 결과가 중복 종료를 요청하지 않게 한다.
+            this._hostResetPending = true;
+            return Promise.resolve().then(() => this.platform.extensions.invoke('settings.resetAll', () => { throw new Error('전체 초기화 제공자가 해제됐습니다.'); })).catch((error) => {
+                this._hostResetPending = false;
+                reportGameError('reset-storage', error, { state: this._state }); view.alert(this.texts.resetFailed);
+            });
+        }
         try {
             resetGameStorage(getPlatformStorage(this.platform, view));
         } catch (error) {
@@ -3096,7 +3106,7 @@ export class Netstorm {
         const view = this._campaignDisplayActive() ? this._campaignWorld.mapView() : null;
         const tellScreen = view ? { left: view.left, top: view.top, width: view.right - view.left, height: view.bottom - view.top } : { width: this._mainMenu.width, height: this._mainMenu.height };
         const result = createTellWindow({
-            bodyFor: (target, presented) => this._skirmishScreenBody(target) ?? presented,
+            bodyFor: (target, presented) => this._skirmishScreenBody(target) ?? (String(target).toLowerCase() === PRODUCT_RESET_ALL_TARGET.toLowerCase() ? this.platform.extensions.invoke('presentation.resetAll', (body) => body, presented, this._gameData?.language) : presented),
             gameData: this._gameData,
             resources: this._resources,
             name,

@@ -11,6 +11,8 @@ const IPC_HOST_INFO = 'netstorm:host-info';
 const IPC_QUIT = 'netstorm:quit';
 // 메인 프로세스가 허용한 세 게임 키에 대한 동기 문자열 저장 통로다.
 const IPC_STORAGE = 'netstorm:storage';
+// 경로/인수를 받지 않는 확인된 전체 초기화 통로다.
+const IPC_RESET_ALL = 'netstorm:reset-all';
 
 // 실제 디스크 게시 결과를 확인한 뒤 반환한다. 임의 채널/파일 경로를 렌더러에 제공하지 않는다.
 function storageRequest(op, key, value) {
@@ -20,11 +22,13 @@ function storageRequest(op, key, value) {
     return result.value;
 }
 
-// 렌더러에 공개하는 호스트 API 다. kind 로 Electron 판임을 알리고, info() 는 실행 환경, quit() 는 게임 종료를 요청한다. (2026-12-01 WB04-E1506)
+// 렌더러에 공개하는 제한된 환경/저장/초기화/종료 API다. 임의 파일·채널·Node 객체를 넘기지 않는다.
 const netstormHost = Object.freeze({
     kind: 'electron',
     info: () => ipcRenderer.invoke(IPC_HOST_INFO),
     quit: () => ipcRenderer.invoke(IPC_QUIT),
+    // 성공 여부만 돌려받는다. 파일 처리가 실패하면 quit을 호출하는 플랫폼 제공자에게 오류를 전달한다.
+    resetAll: () => { const result = ipcRenderer.sendSync(IPC_RESET_ALL); if (!result || result.ok !== true) throw new Error(result?.error || '전체 초기화 응답을 받지 못했습니다.'); },
     // 웹 저장소와 같은 문자열 API만 공개한다. 파일명·디렉터리 열거·Node 객체는 넘기지 않는다.
     storage: Object.freeze({ getItem: (key) => storageRequest('getItem', key), setItem: (key, value) => { storageRequest('setItem', key, value); }, removeItem: (key) => { storageRequest('removeItem', key); } }),
 });

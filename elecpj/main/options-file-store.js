@@ -8,6 +8,8 @@ const { FileKeyValueStore, KEY_LIMITS } = require('./key-value-store.js');
 
 // 정상 cfg의 상한이다. 원래 설정/진행보다 넉넉하지만 무제한 파일 읽기를 허용하지 않는다.
 const MAX_OPTIONS_BYTES = 4 * 1024 * 1024;
+// 확인된 전체 초기화가 삭제하는 사용자 Saves의 고정 파일이다. 커스텀 맵/캡처/로그는 포함하지 않는다.
+const RESET_FILES = Object.freeze(['electron-user-state.json', '!state.dat', 'fullscreenStateFile.dat', '!rootservers.dat', '!state.dat.lan', '!state.dat.lan.next', '!state.dat.lan.prev']);
 
 // 키와 값의 종류/크기를 디스크 접근 전에 검사한다. 임의 경로·이름은 IPC에서 받지 않는다.
 function validate(key, value) {
@@ -19,6 +21,8 @@ function validate(key, value) {
 class OptionsFileStore {
     // 사용자 cfg 고정 경로, 모드/옛 JSON 저장소, 순수 변환기와 실제 파일 장치다.
     #file; #legacy; #codec; #io;
+    // 전체 초기화 성공 뒤 늦은 모드/설정 저장이 예전 값을 되살리지 못하게 하는 프로세스 수명 가드다.
+    #reset = false;
     // codec/io 주입은 독립 검사용이다. 제품은 빌드한 공유 Config 변환기와 Node fs를 쓴다.
     constructor(root, { codec = null, io = fs } = {}) {
         this.#file = path.resolve(root, 'Saves', 'options.cfg');
@@ -70,15 +74,38 @@ class OptionsFileStore {
     }
     // 공유 저장 계약의 동기 완료를 유지한다. JSON 검증 실패 때 기존 cfg는 그대로다.
     setItem(key, value) {
+        if (this.#reset) throw new Error('전체 초기화 뒤에는 저장할 수 없습니다.');
         validate(key, value);
         if (key === 'netstorm.mods.v0') { this.#legacy.setItem(key, value); return; }
         const bytes = this.#codec.writeOptions(this.#read(), key, value); this.#write(bytes);
     }
     // 그룹만 제거하고 빈 cfg도 남긴다. 옛 설치/중간 JSON의 자동 재이행을 막는 초기화 표지다.
     removeItem(key) {
+        if (this.#reset) throw new Error('전체 초기화 뒤에는 저장할 수 없습니다.');
         validate(key);
         if (key === 'netstorm.mods.v0') { this.#legacy.removeItem(key); return; }
         this.#write(this.#codec.writeOptions(this.#read(), key, null));
+    }
+    // 모든 경로 종류를 먼저 확인한 뒤 빈 cfg 표지와 명시 파일만 초기화한다. 성공 뒤 이 인스턴스의 쓰기를 닫는다.
+    resetAll() {
+        if (this.#reset) return;
+        const directory = path.dirname(this.#file), root = path.dirname(directory);
+        const files = [this.#file, ...RESET_FILES.map((name) => path.join(directory, name))];
+        // 링크/폴더를 따라 지우지 않으며 어느 경로가 잘못됐어도 쓰기 전에 실패한다.
+        for (const [file, isDirectory] of [[root, true], [directory, true], ...files.map((file) => [file, false])]) {
+            let status;
+            try { status = this.#io.lstatSync(file); } catch (error) { if (error.code === 'ENOENT') continue; throw error; }
+            if (status.isSymbolicLink() || (isDirectory ? !status.isDirectory() : !status.isFile())) throw new Error('초기화 경로 종류가 올바르지 않습니다: ' + file);
+        }
+        // C++가 현재 복구 저장을 소유한 동안에는 그 체크포인트를 지우지 않는다.
+        try { this.#io.lstatSync(path.join(directory, '!state.dat.lan.lock')); throw new Error('다른 프로세스가 복구 저장 파일을 사용하고 있습니다.'); }
+        catch (error) { if (error.code !== 'ENOENT') throw error; }
+        this.#reset = true;
+        try {
+            this.#write(Buffer.alloc(0));
+            // 파일 부재는 정상이며 나머지 삭제 실패는 성공으로 숨기지 않는다.
+            for (const file of files.slice(1)) { try { this.#io.unlinkSync(file); } catch (error) { if (error.code !== 'ENOENT') throw error; } }
+        } catch (error) { this.#reset = false; throw error; }
     }
 }
 

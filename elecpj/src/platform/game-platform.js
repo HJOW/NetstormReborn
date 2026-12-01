@@ -3,6 +3,8 @@ import { createRegisteredGlyphRasterizer } from '../../../webpj/www/platform/gly
 import { JAPANESE_FONT_FAMILY } from '../../../webpj/www/assets/japanese-asset-config.js';
 import { electronHost } from './host-bridge.js';
 import { createFileStorage } from './file-storage.js';
+// 파일 초기화/종료와 같은 확인 창 문구를 호스트 확장으로 제공한다.
+import { createResetExtensions } from './reset-all.js';
 
 // 글꼴 요청은 앱 주소의 fonts로만 간다. 메인 프로세스가 개발/배포판의 외장 fonts 폴더에 대응시킨다.
 const JAPANESE_FONT_FILE = 'data/fonts/NotoSansJP-VariableFont_wght.ttf';
@@ -19,8 +21,8 @@ export async function createLocalJapaneseGlyphRasterizer({ document }) {
     } catch (error) { document.fonts.delete(face); throw error; }
 }
 
-// 현재 연결된 종료·파일 저장만 광고한다. 표시 모드·Edit·LAN은 각 후속 단계에서 켠다.
+// 연결된 종료·파일 저장·확인된 초기화를 제공한다. 표시 모드·Edit·LAN은 각 후속 단계에서 켠다.
 export function createElectronPlatform(host = electronHost()) {
     if (!host) throw new Error('Electron 호스트 연결이 없습니다.');
-    return { kind: 'electron', capabilities: { canQuit: true, hasDisplayModes: false, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer };
+    return { kind: 'electron', capabilities: { canQuit: true, hasDisplayModes: false, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: createResetExtensions(host) };
 }

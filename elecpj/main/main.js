@@ -3,7 +3,7 @@
 // 보안 원칙(AGENTS elecpj): 렌더러와 모드 실행 환경에는 Node.js API 를 노출하지 않는다(contextIsolation·sandbox·nodeIntegration 꺼짐).
 //   렌더러가 쓰는 호스트 기능은 preload 가 공개하는 window.netstormHost 의 작은 API 뿐이며, 그 처리는 이 파일의 IPC 처리기가 맡는다.
 //   Electron 의 자동 업데이트·충돌 보고 업로드 모듈은 쓰지 않는다(외부 접속 금지).
-// 아직 연결하지 않은 것: 초기화 후 종료(EL-3c), 로그 파일(EL-4), 해상도·전체화면·종료 메뉴(EL-5), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
+// 아직 연결하지 않은 것: 로그 파일(EL-4), 해상도·전체화면·종료 메뉴(EL-5), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
@@ -17,6 +17,8 @@ const { OptionsFileStore } = require('./options-file-store.js');
 // 렌더러의 파일 저장은 사용자 루트의 Captures 아래로만 받는다.
 const { makeDownloadHandler } = require('./download-policy.js');
 const { makeStorageRequestHandler } = require('./storage-ipc.js');
+// 사용자 확인 뒤 고정 저장 항목만 초기화하는 동기 IPC 처리기다.
+const { makeResetRequestHandler } = require('./reset-ipc.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -30,6 +32,8 @@ const IPC_HOST_INFO = 'netstorm:host-info';
 const IPC_QUIT = 'netstorm:quit';
 // 문자열 저장 연산만 받는 동기 통로다. 공유 Settings/Progress의 즉시 저장 계약을 유지한다.
 const IPC_STORAGE = 'netstorm:storage';
+// 초기화 완료 응답 뒤에만 기존 quit을 요청한다.
+const IPC_RESET_ALL = 'netstorm:reset-all';
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
@@ -82,17 +86,19 @@ function isTrustedSender(event) {
     return Boolean(frame && frame.parent === null && isAppUrl(frame.url));
 }
 
-// 렌더러가 부르는 호스트 기능을 등록한다. 지금은 실행 환경 조회와 게임 종료 두 가지다. (2026-12-01 WB04-E1506)
+// 실행 환경 조회·제한된 문자열 저장·확인된 전체 초기화·게임 종료의 고정 IPC 기능을 등록한다.
 function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
     ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender }));
+    ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store, isTrustedSender }));
     ipcMain.handle(IPC_HOST_INFO, (event) => {
         if (!isTrustedSender(event)) throw new Error('허용하지 않은 호출자입니다.');
         return { kind: 'electron', platform: process.platform, arch: process.arch, electron: process.versions.electron, chrome: process.versions.chrome, userDataRoot: path.dirname(app.getPath('userData')) };
     });
     ipcMain.handle(IPC_QUIT, (event) => {
         if (!isTrustedSender(event)) throw new Error('허용하지 않은 호출자입니다.');
-        app.quit();
+        // 호출 응답을 먼저 보낸 뒤 종료해 성공한 초기화가 IPC 응답 유실 오류로 보이지 않게 한다.
+        setImmediate(() => app.quit());
     });
 }
 
