@@ -4,7 +4,7 @@
 //   dispatch.dispatch(connection, packet) 은 닫힌 연결/버전 종료/콜백 뒤 소멸이면 false, 무시한 패킷/성공이면 true 를 돌려준다. 콜백에 전달한 버퍼는 호출 동안만 유효하다.
 // 등록 API 는 변경 전에 등록 표의 `touch(type)` 로 현재 대여의 변경 칸을 기록한다(PacketRegistrationTable). 같은 표를 여러 backend 가 공유하며 시계·기록·연결 수명 효과(hooks)는 backend 고유이다.
 // 기준선 뒤 cpppj 에서 늘어난 즉시 직접 호출(`registerDirect`/`invokeDirect`: NULL 연결을 허용하는 내부 호출)과 선택 장치(`sent` 송신 기록, `players` 현재 Player9 조회)·`packetPlayerActive` 를 옮겼다.
-// 타입 4 집합은 공통 RawPacketFrame에서 처리한다. 고정 Native 수신기(CanonicalPacketReceiver)는 후속이며 소켓 지연 FIFO는 웹 범위 밖이다.
+// 타입 4 집합은 공통 RawPacketFrame에서 처리한다. 고정 Native 수신기는 주소/본문을 보존하며 소켓 지연 FIFO는 별도 전송이 맡는다.
 // 지연 표시가 있는 연결에 수신기가 있으면 거부한다. CD(10.72)는 옮기지 않았다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E306: 4-C RawPacketDispatch 이식)
 import { PacketRegistrationTable } from './packet-registration-table.js';
 
@@ -61,6 +61,22 @@ export function packetPlayerActive(fallback, current, owner) {
     return (players[owner * PLAYER_STRIDE + PLAYER_ACTIVE_OFFSET] & 1) !== 0;
 }
 
+// 원본 함수 주소와 선택된 실제 본문을 불변 값으로 보유한다. 현재 표가 바뀌어도 invoke는 같은 F를 호출한다.
+export class CanonicalPacketReceiver {
+    // nativeEntry는 원본 함수 주소 표식이며 receive(sender, connection|null, packet)는 실제 장기 본문이다.
+    constructor(nativeEntry, receive) {
+        if (!Number.isInteger(nativeEntry) || nativeEntry <= 0 || nativeEntry > 0xffffffff || typeof receive !== 'function') throw new TypeError('고정 Native receiver 정체성/본문 누락');
+        this.nativeEntry = nativeEntry;
+        this.receive = receive;
+        Object.freeze(this);
+    }
+
+    // 등록표를 재조회하지 않고 이 객체에 저장된 본문만 호출한다.
+    invoke(sender, connection, packet) {
+        this.receive(sender, connection, packet);
+    }
+}
+
 // 단일 검증/기록과 즉시 수신기 선택을 수행하는 분배기이다. (2026-11-11 WB04-E306)
 export class RawPacketDispatch {
     // 공유 등록 표와 backend 고유 시계·기록·연결 수명 효과이다.
@@ -98,6 +114,7 @@ export class RawPacketDispatch {
         const entry = this.#registrations.entry(type);
         entry.receive = receive ?? null;
         entry.directReceive = null;
+        entry.canonicalReceive = null;
     }
 
     // NULL 연결을 허용하는 직접 수신기를 등록한다: 일반 프레임 분배는 실제 연결을, 직접 호출은 선택한 연결(null 가능)을 넘기며 두 입구가 같은 함수 상태를 쓴다. 빈 값이면 두 입구를 모두 지운다. (2026-11-11 WB04-E306)
@@ -105,6 +122,7 @@ export class RawPacketDispatch {
         this.#check(type);
         this.#registrations.touch(type);
         const entry = this.#registrations.entry(type);
+        entry.canonicalReceive = null;
         if (!receive) {
             entry.receive = null;
             entry.directReceive = null;
@@ -114,6 +132,35 @@ export class RawPacketDispatch {
         // 모든 래퍼를 먼저 만든 뒤 같은 항목에 한꺼번에 교체한다.
         entry.directReceive = (sender, connection, packet) => shared(sender, connection, packet);
         entry.receive = (sender, connection, packet) => shared(sender, connection, packet);
+    }
+
+    // 원본 함수 주소와 실제 장기 본문을 묶어 같은 표의 직접/프레임 입구에 등록한다.
+    registerCanonicalDirect(type, nativeEntry, receive) {
+        this.registerCanonical(type, new CanonicalPacketReceiver(nativeEntry, receive));
+    }
+
+    // 이미 선택한 고정 F를 현재 표에 등록한다. 같은 슬롯을 인자로 줘도 기존 F를 먼저 보유한다.
+    registerCanonical(type, receive) {
+        this.#check(type);
+        if (receive !== null && !(receive instanceof CanonicalPacketReceiver)) throw new TypeError('고정 Native receiver 필요');
+        const selected = receive;
+        this.registerDirect(type, selected ? (sender, connection, packet) => selected.invoke(sender, connection, packet) : null);
+        this.#registrations.entry(type).canonicalReceive = selected;
+    }
+
+    // 실제 장기 등록을 현재 세대의 반환 baseline에 보존한다.
+    persistCanonicalBaseline(type) {
+        this.#check(type);
+        this.#registrations.persistCanonicalBaseline(type);
+    }
+
+    // 지연 호출에 필요한 고정 F만 반환한다. Session closure를 장기 본문으로 포장하지 않는다.
+    snapshotReceiver(type) {
+        this.#check(type);
+        const entry = this.#registrations.entry(type);
+        if (!entry.receive && !entry.directReceive) return null;
+        if (!entry.canonicalReceive) throw new Error('지연 receiver의 장기 고정본문 전환 미완료');
+        return entry.canonicalReceive;
     }
 
     // 해당 타입의 관찰기 표만 바꾼다. 단일 분배는 등록된 관찰기를 호출하지 않는다. 새 방향 전용 등록은 이전 패킷 관찰기를 완전히 교체한다. observer(sending). (2026-11-11 WB04-E306)

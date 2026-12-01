@@ -5,10 +5,17 @@
 // 숫자 토큰은 연결 객체 주소가 아니라 이 등록소가 발급하는 재사용하지 않는 식별자(0x6d000000 부터)이며, 표와 장치는 해제된 노드를 다시 읽지 않는다.
 // 정리·등록·재배치의 store 순서는 `raw-connection-cleanup.js`·`raw-connection-registration.js`(원본 관측 fixture 로 검증)의 자유 함수가 맡고, 이 클래스는 토큰 → 실제 연결/장치 해석과 수명만 더한다.
 // 웹 범위 판정(LEFT_JOBS 3.6절): 기준선 뒤 추가분 중 ① 장치 소유자 고정(C++ shared_ptr 수명 보유: BindDevicePin/PinBinding/ReleaseDevicePins/deviceOwner)은 GC 가 대신하므로 옮기지 않음,
-//   ③ 접속 통지(StoreConnectPacket/SendConnectPacket/RegisterConnectPacketReceiver, 004e2620·004e2f00: 실제 TCP 접속의 초기 패킷 복제)는 대응표 밖 신규 파일 RawPacketCopy 와 고정 Native 수신기에 기대며 LAN 전용이라 재기준선 때(4-D) 판정한다.
+//   접속 초기 패킷 복제/통지는 공용 RawPacketCopy와 고정 수신기로 지원한다(2026-12-02 E1567). 실제 소켓 생성은 각 플랫폼 전송이 맡는다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E308: 4-C RawConnectionRegistry 이식)
 import { createConnectionCleanupGlobals, closeAllPendingConnections, closeAllTransceivers, deferConnectionClose, disconnectTransceiver, endPlayerConnections } from './raw-connection-cleanup.js';
 import { assignPendingConnection, registerTransceiver } from './raw-connection-registration.js';
+import { duplicateRawPacket } from './raw-packet-copy.js';
+
+// 각 backend의 접속 통지에 같은 Registry를 연결한다. 기존 bootstrap/사용자 type1 수신기는 교체하지 않는다.
+export function registerConnectPacketReceiver(dispatch, registry) {
+    if (!(registry instanceof RawConnectionRegistry)) throw new TypeError('접속 통지의 실제 Registry 없음');
+    if (!dispatch.registration(1).receive) dispatch.registerCanonicalDirect(1, 0x004e2f00, (sender) => registry.sendConnectPacket(sender | 0));
+}
 
 // 등록소가 발급하는 첫 숫자 토큰이며 호스트 식별자이다(원문 주소 아님, 재사용하지 않음). (2026-11-11 WB04-E308)
 export const FIRST_CONNECTION_TOKEN = 0x6d000000;
@@ -46,6 +53,8 @@ function optionalDevice(device, name) {
 
 // 연결 숫자 토큰·고정 표·수명 장치의 등록소이다. 실제 Client 가 선택한 Native 경로와 독립 typed 경로가 같은 본체를 쓴다. (2026-11-11 WB04-E308)
 export class RawConnectionRegistry {
+    // 연결과 같은 발급기를 쓰는 초기 패킷의 실제 소유 바이트 장부이다. 칸 지우기는 Native 호출 부모가 맡는다.
+    #connectPackets = new Map();
     // 사용: 독립 전송의 첫 BSS 0 표와 발급기만 만든다(복제·이동 없음: 같은 객체를 빌린다). 동기화 토큰은 외부에서 빌리기 전까지 이 등록소의 독립 상자이다. (2026-11-11 WB04-E308)
     constructor() {
         // 22 연결·22 송신버퍼·32 pending 표와 pending 개수 상자이다(동기화 상자는 아래 별도로 둔다).
@@ -156,6 +165,43 @@ export class RawConnectionRegistry {
         binding.send(packet);
     }
 
+    // 004e2620 성공 뒤의 초기 패킷 복제이다. 기존 복제를 먼저 반납하고 observer/전체 복사가 끝난 뒤 칸을 공개한다.
+    storeConnectPacket(id, packet, dispatch) {
+        const previous = entry(this.globals.buffers, id);
+        if (previous) {
+            this.release(previous);
+            this.globals.buffers[id] = 0;
+        }
+        const copy = duplicateRawPacket(packet, 0, null, dispatch);
+        if (!copy.present) return;
+        if (!this.nextToken) throw new RangeError('접속 초기 패킷 opaque 토큰 소진');
+        const token = this.nextToken;
+        this.nextToken = (token + 1) >>> 0;
+        this.#connectPackets.set(token, copy.allocation);
+        this.globals.buffers[id] = token;
+    }
+
+    // Native1 전에 입장을 반납하면 아직 같은 세대인 자기 복제만 해제한다.
+    discardConnectPacket(id, expected) {
+        if (!expected || !Number.isInteger(id) || id < 0 || id >= this.globals.buffers.length) return;
+        if (this.globals.buffers[id] !== expected) return;
+        this.release(expected);
+        this.globals.buffers[id] = 0;
+    }
+
+    // 004e2f00: 선택한 실제 복제를 직접 보내고 callback 뒤 현재 칸을 다시 읽어 해제한다. 음수 통지는 자연 반환한다.
+    sendConnectPacket(id) {
+        if (id < 0) return;
+        const token = entry(this.globals.buffers, id);
+        if (!token) return;
+        const packet = this.#connectPackets.get(token);
+        if (!packet) throw new Error('접속 통지의 현재 복제 버퍼 물리 미연결');
+        this.sendDirect(this.globals.transceivers[id], packet);
+        const current = this.globals.buffers[id];
+        if (current) this.release(current);
+        this.globals.buffers[id] = 0;
+    }
+
     // 같은 등록표에 남은 이전 Source의 고정 노드도 선택한 실제 가상 flush로 보낸다(1320 재반영).
     flushDirect(token) {
         const binding = this.bindings.get(token);
@@ -240,6 +286,7 @@ export class RawConnectionRegistry {
 
     // 004e4354: 실제 free 장치를 부르고 성공한 뒤에만 별칭(정리 부모 안에서는 부모가 직접 store 하므로 생략)과 등록을 지운다. (2026-11-11 WB04-E308)
     release(token) {
+        if (this.#connectPackets.delete(token)) return;
         const binding = this.bindings.get(token);
         if (!binding) throw new RangeError('현재 연결/송신버퍼 free 장치 누락');
         binding.release();

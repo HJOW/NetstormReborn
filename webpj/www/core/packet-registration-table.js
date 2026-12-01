@@ -2,8 +2,8 @@
 // 사용: const table = new PacketRegistrationTable(); const lease = table.bindSession(owner); (RawPacketDispatch 가 등록 API 마다 table.touch(type) 로 변경 칸을 기록하고 entry(type) 을 고친다.)
 //   lease.detach() 는 이 대여가 바꾼 칸만 대여 시작 때의 값으로 되돌린다. lease.pin() 은 수신기/관찰기 호출 동안 쓰는 활동 표식(release 로 반납)이며 활동 중에는 새 대여와 전체 초기화가 거부된다.
 // 웹에는 소멸자와 약한 참조가 없다: C++ 에서 `Session 이 사라지면 대여가 스스로 반납`되던 일은 호출자가 `lease.detach()` 를 명시 호출한다(소유 Session 이 사라진 뒤 남은 등록이 호출되던 오류 경로는 도달할 수 없다).
-// 기준선 뒤 cpppj 에서 늘어난 `Registration(type)`(0..last 읽기)·`ResetCallbacks()`(R00482b60 의 함수/버전 비우기)는 옮겼다. `PersistCanonicalBaseline`/`canonicalReceive`(장기 고정 수신기 승격)는
-// 실제 Native 장기 등록 4-D 몫이라 옮기지 않았다(3.6절 ③). CD(10.72)는 웹 범위 밖이라 옮기지 않았다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E305: 4-C PacketRegistrationTable 이식)
+// Registration/ResetCallbacks와 장기 고정 수신기 baseline을 지원한다. baseline 승격은 실제 장기 receiver/observer를 등록한 호출자가 명시한다.
+// CD(10.72)는 웹 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E305, 2026-12-02 E1567)
 import { PATCH_PACKET_LENGTHS, VARIABLE_PACKET_LENGTH } from './raw-packet-lengths.js';
 
 // 등록 슬롯 수(원문 호스트 물리 폭)와 10.78 의 마지막 지원 타입이다. (2026-11-11 WB04-E305)
@@ -22,6 +22,8 @@ export class PacketRegistration {
     // 처리기(일반 receive 와, NULL 연결을 허용하는 내부 직접 호출 directReceive)·관찰기 두 종류·길이(0xffff 가변)·버전 BYTE·불일치 정책 BYTE 이다.
     receive = null;
     directReceive = null;
+    // 원본 함수 주소와 고정 본문을 보유하는 장기 수신기이며 일반 재등록 시 비운다.
+    canonicalReceive = null;
     observer = null;
     packetObserver = null;
     length = VARIABLE_PACKET_LENGTH;
@@ -130,6 +132,21 @@ export class PacketRegistrationTable {
         entry.leased = false;
     }
 
+    // 현재 장기 수신기 항목을 Session 반납 때 복원할 baseline에도 저장한다. 관찰기/버전/길이를 함께 보존한다.
+    persistCanonicalBaseline(type) {
+        const entry = this.entry(type);
+        if (!entry.canonicalReceive) throw new Error('장기 고정 F가 없는 baseline 승격 거부');
+        const current = this.#current;
+        if (current && !current.active) throw new Error('반납 중 등록 baseline 변경 금지');
+        if (!current && this.connectionCallbackActive()) throw new Error('반납된 callback 중 baseline 변경 금지');
+        const selected = entry.clone();
+        selected.registrationLease = null;
+        selected.leased = false;
+        const previous = selected.clone();
+        if (current) current._persistBaseline(type, previous);
+        Object.assign(entry, selected);
+    }
+
     // 분배기가 읽고 고치는 변경 가능한 항목이다(0..255 정수). 읽기 전용 조회는 `registration` 을 쓴다. (2026-11-11 WB04-E305)
     entry(type) {
         if (!Number.isInteger(type) || type < 0 || type >= SLOT_COUNT) throw new RangeError('패킷 등록 슬롯 범위 오류');
@@ -150,6 +167,7 @@ export class PacketRegistrationTable {
             const entry = this.#entries[type];
             entry.receive = null;
             entry.directReceive = null;
+            entry.canonicalReceive = null;
             entry.observer = null;
             entry.packetObserver = null;
             entry.version = 0;
@@ -218,5 +236,11 @@ export class PacketRegistrationLease {
     // 활동 수를 내린다. (2026-11-11 WB04-E305)
     _leave() {
         this.calls -= 1;
+    }
+
+    // 표가 준비한 장기 항목을 이 대여의 반환 snapshot에만 넣는다. 새 등록이나 콜백을 실행하지 않는다.
+    _persistBaseline(type, previous) {
+        this.#previous[type] = previous;
+        this.touched.add(type);
     }
 }

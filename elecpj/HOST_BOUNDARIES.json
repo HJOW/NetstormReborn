@@ -60,7 +60,7 @@
     },
     {
       "module": "webpj/www/core/packet-registration-table.js",
-      "sha256": "2a5bc516536b49561bdad9ac29d704bfd2f0b339d119bcd43b5dd6680e928a1d"
+      "sha256": "d50a89c968a124ac1284696efd184b16b5f194eb5368245ca0a534b9cd2e592b"
     },
     {
       "module": "webpj/www/core/raw-add-random.js",
@@ -100,7 +100,7 @@
     },
     {
       "module": "webpj/www/core/raw-connection-registry.js",
-      "sha256": "3661d510a2c4c13e2dd0ff55b382116455608cee6ae2d45bd7794393a2ea4f14"
+      "sha256": "f1dc8a4231bc8304c9366fac30c47d2563678bc89b99a0b9618b83f3c0bfb49d"
     },
     {
       "module": "webpj/www/core/raw-cursor-position.js",
@@ -145,10 +145,6 @@
     {
       "module": "webpj/www/core/raw-outpost-lifecycle.js",
       "sha256": "0ffe5cb80718c8e540ade56d253710bdd1ce1bd3bc033bfee631405390ba69e2"
-    },
-    {
-      "module": "webpj/www/core/raw-packet-dispatch.js",
-      "sha256": "e8944613431db1d2229cd8c5dd5b86ecae253c3a2445ac971ede108432d14090"
     },
     {
       "module": "webpj/www/core/raw-packet-frame.js",
