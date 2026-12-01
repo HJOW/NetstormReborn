@@ -128,6 +128,9 @@ try {
     assert.equal(report.restartedStorage.localSettings, null); assert.equal(report.restartedStorage.localProgress, null); assert.equal(report.restartedStorage.localMods, null);
     report.nativeOptions = fs.existsSync(path.join(dataRoot, 'Saves', 'options.cfg'));
     assert.equal(report.nativeOptions, true);
+    // 게임을 거치며 생성한 native 색표도 설치 폴더 바깥 사용자 Cache의 원본9표 크기다.
+    report.colorCacheBytes = fs.statSync(path.join(dataRoot, 'Cache', '!color.dat')).size;
+    assert.equal(report.colorCacheBytes, 2304);
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []);
     report.ok = true;
 } catch (error) {

@@ -19,6 +19,8 @@ const { makeDownloadHandler } = require('./download-policy.js');
 const { makeStorageRequestHandler } = require('./storage-ipc.js');
 // 사용자 확인 뒤 고정 저장 항목만 초기화하는 동기 IPC 처리기다.
 const { makeResetRequestHandler } = require('./reset-ipc.js');
+// 사용자 Cache의 단일 색표 파일만 제공하는 고정 바이너리 IPC다.
+const { ColorCacheFile, makeColorCacheHandler } = require('./color-cache.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -34,6 +36,8 @@ const IPC_QUIT = 'netstorm:quit';
 const IPC_STORAGE = 'netstorm:storage';
 // 초기화 완료 응답 뒤에만 기존 quit을 요청한다.
 const IPC_RESET_ALL = 'netstorm:reset-all';
+// 파일명 없이 단일 캐시의 읽기/쓰기만 받는다.
+const IPC_COLOR_CACHE = 'netstorm:color-cache';
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
@@ -91,6 +95,7 @@ function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
     ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender }));
     ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store, isTrustedSender }));
+    ipcMain.on(IPC_COLOR_CACHE, makeColorCacheHandler({ cache: new ColorCacheFile(path.dirname(app.getPath('userData'))), isTrustedSender }));
     ipcMain.handle(IPC_HOST_INFO, (event) => {
         if (!isTrustedSender(event)) throw new Error('허용하지 않은 호출자입니다.');
         return { kind: 'electron', platform: process.platform, arch: process.arch, electron: process.versions.electron, chrome: process.versions.chrome, userDataRoot: path.dirname(app.getPath('userData')) };

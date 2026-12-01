@@ -13,12 +13,21 @@ const IPC_QUIT = 'netstorm:quit';
 const IPC_STORAGE = 'netstorm:storage';
 // 경로/인수를 받지 않는 확인된 전체 초기화 통로다.
 const IPC_RESET_ALL = 'netstorm:reset-all';
+// 단일 !color.dat만 다루므로 임의 경로나 파일명 인수는 없다.
+const IPC_COLOR_CACHE = 'netstorm:color-cache';
 
 // 실제 디스크 게시 결과를 확인한 뒤 반환한다. 임의 채널/파일 경로를 렌더러에 제공하지 않는다.
 function storageRequest(op, key, value) {
     const request = op === 'setItem' ? { op, key, value } : { op, key };
     const result = ipcRenderer.sendSync(IPC_STORAGE, request);
     if (!result || result.ok !== true) throw new Error(result?.error || '파일 저장 응답을 받지 못했습니다.');
+    return result.value;
+}
+
+// 바이트 복사본과 연산 이름만 전송한다. 오류의 이름/메시지를 이용해 가짜 캐시 miss를 만들지 않는다.
+function colorCacheRequest(op, bytes) {
+    const result = ipcRenderer.sendSync(IPC_COLOR_CACHE, op === 'append' ? { op, bytes } : { op });
+    if (!result || result.ok !== true) throw new Error(result?.error || '색표 캐시 응답을 받지 못했습니다.');
     return result.value;
 }
 
@@ -31,6 +40,8 @@ const netstormHost = Object.freeze({
     resetAll: () => { const result = ipcRenderer.sendSync(IPC_RESET_ALL); if (!result || result.ok !== true) throw new Error(result?.error || '전체 초기화 응답을 받지 못했습니다.'); },
     // 웹 저장소와 같은 문자열 API만 공개한다. 파일명·디렉터리 열거·Node 객체는 넘기지 않는다.
     storage: Object.freeze({ getItem: (key) => storageRequest('getItem', key), setItem: (key, value) => { storageRequest('setItem', key, value); }, removeItem: (key) => { storageRequest('removeItem', key); } }),
+    // 실제 파일 위치/Node 객체를 공개하지 않는 고정 색표 바이트 API다.
+    colorCache: Object.freeze({ read: () => colorCacheRequest('read'), create: () => { colorCacheRequest('create'); }, append: (bytes) => { colorCacheRequest('append', bytes); } }),
 });
 
 contextBridge.exposeInMainWorld('netstormHost', netstormHost);
