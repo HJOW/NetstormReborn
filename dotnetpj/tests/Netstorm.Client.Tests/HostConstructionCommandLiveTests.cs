@@ -55,6 +55,33 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Single(messages); Assert.StartsWith("ServerCheated(%s):", messages[0]); Assert.Equal(free, session.Pool.FreeCount);
     }
 
+    /// <summary>배치 불가 요청은 실제 잔액을 환불한 뒤 같은 원본 좌표와 인자로 취소를 전송한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeConstructionCommandRejectedRequestUsesActualRefundAndCancel()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session; var owner = PrepareConstructionFailure(scene);
+        scene.Surface.Storage.BindFactoryPostPopLevel(new Audio.SceneMusicVirtualCount(scene.Surface).Count);
+        session.BuildConstructionFailureWorldDevices(owner); var money = new List<(uint Player, ConstructionMoneyNotice Notice)>(); var rejects = new List<(uint Player, ConstructionRejectNotice Notice)>();
+        session.BuildConstructionPlaceWorldDevices(owner, new()
+        {
+            SendMoney = (player, notice) => money.Add((player, notice)), Format = (_, _) => throw new IOException("예상 밖 비용 부족 서식"),
+            TellOthers = (_, _) => throw new IOException("예상 밖 다른 안내"), TellPlayer = (_, _) => throw new IOException("예상 밖 원격 안내"),
+            Tell = _ => throw new IOException("예상 밖 비용 부족 안내"), SendReject = (player, notice) => rejects.Add((player, notice)),
+        });
+        session.BuildConstructionNoticeWorldDevices(owner, () => throw new IOException("배치 불가 요청의 통지 금지"));
+        session.BuildConstructionConfirmWorldDevices(owner, new()); session.BuildConstructionRequestWorldDevices(owner); session.BuildConstructionCommandWorldDevices();
+        using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage);
+        session.Gameplay.Authority.Boss = false; session.WorldGlobals.MissionPost = true; session.MissionPlayer.BattleOwner = 1;
+        session.Sp.Set(2, BitConverter.SingleToUInt32Bits(0)); scene.Surface.Storage.Types[85].Cost = 100;
+        byte[] packet = new byte[25]; RawConstructionCommand.Write(new(85, 50, 60, 0x1234, 7, 0), packet);
+        Assert.False(owner.MayPlace(new(85, 0x1234, 50, 60, 7, 2, 0)));
+        uint free = session.Pool.FreeCount; session.ReceiveFixedConstructionPacket(0x00444af0, 2, packet);
+        Assert.Equal(100f, BitConverter.UInt32BitsToSingle(session.Sp.Get(2))); Assert.Equal(2u, Assert.Single(money).Player);
+        var rejected = Assert.Single(rejects); Assert.Equal(2u, rejected.Player); Assert.Equal(85, rejected.Notice.Type); Assert.Equal(0x34, rejected.Notice.Argument);
+        Assert.Equal(7, rejected.Notice.Direction); Assert.Equal(50, rejected.Notice.X); Assert.Equal(60, rejected.Notice.Y); Assert.Equal(free, session.Pool.FreeCount);
+    }
+
     /// <summary>고정 직접 수신과 장기 수신기의 대여가 같은 실제 배치·통지 경로를 실행한다.</summary>
     [Theory, InlineData(false), InlineData(true), SupportedOSPlatform("windows")]
     public void NativeConstructionCommandFixedReceiverUsesActualPlacement(bool canonical)
