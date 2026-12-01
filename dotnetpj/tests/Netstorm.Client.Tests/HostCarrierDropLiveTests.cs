@@ -50,4 +50,20 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Equal(5000f - cost, BitConverter.UInt32BitsToSingle(session.Sp.Get(1))); Assert.Equal(new[] { 0u }, selected); Assert.Equal(cost, Assert.Single(popups).Cost);
         RegularProcess timer = Assert.IsType<RegularProcess>(session.PlayerProcesses.FindEvent(parent, 0x493)); Assert.Equal(.1f, timer.Payload()); Assert.Equal(0x50, Assert.Single(sent)[1]);
     }
+    /// <summary>서버 주문 수신은 실제 좌표·공장·Pop과 활성화 정기를 사용한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeCarrierDropSpellReceiveUsesActualCreationAndActivation()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session; var queued = new List<(uint Code, uint Type, uint Flags)>(); PrepareCarrierDropRequest(scene, new() { Queue = (code, type, flags) => queued.Add((code, type, flags)) });
+        var owner = scene.Surface.Construction; _ = owner.PlacementPipeline(); var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
+        session.BuildGunTargetWorldDevices(definitions); session.BuildCarrierDropPointWorldDevices(owner); session.BuildBombActivationWorldDevices(); using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage);
+        int parent = PlacePriest(session, scene.Types, 0, 9); session.Gameplay.Player.BattleOwner = 1; session.Gameplay.Authority.Server = true; session.Sp.Set(1, BitConverter.SingleToUInt32Bits(5000));
+        uint type = (uint)Enumerable.Range(70, scene.Types.Count - 70).First(i => (scene.Types[i].Flags2 & 0x100) != 0 && OriginalConstructors.Recipe(scene.Types[i].ConstructorAddress)?.Vtable == 0x502370);
+        session.SetWorldLoadingDepth(1); int content = session.WorldContentCreate.Create(parent, type, 0, 1, 0, 0); session.SetWorldLoadingDepth(0);
+        byte[] packet = [1, 0x50, 9, 0, 0, 0, 0, 0, 0]; BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(4), (ushort)parent); BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(6), (ushort)content);
+        session.ReceiveWorldCarrierDrop(1, packet); Assert.Equal((0x030000b2u, type, 0u), Assert.Single(queued));
+        int born = Enumerable.Range(5, session.Pool.Capacity - 5).First(sid => session.Pool.Slot(sid)[10] == type && (session.Pool.Slot(sid)[11] & 7) == 0);
+        Assert.Equal(parent, BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(born)[12..])); Assert.Equal(1, session.Pool.Slot(born)[34]); Assert.NotNull(session.PlayerProcesses.FindEvent(born, 0)); Assert.NotNull(session.PlayerProcesses.FindEvent(parent, 0x493));
+    }
 }

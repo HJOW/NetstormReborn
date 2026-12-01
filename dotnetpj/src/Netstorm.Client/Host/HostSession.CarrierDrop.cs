@@ -12,6 +12,10 @@ public sealed record CarrierDropPresentation
     public Action<int, int, int, uint>? Popup { get; init; }
     /// <summary>현재 실제 선택·강제·활성화다.</summary>
     public Action<uint, uint, uint>? Select { get; init; }
+    /// <summary>서버 수신이 현재 실제 입력 큐에 넣는 명령이다.</summary>
+    public Action<uint, uint, uint>? Queue { get; init; }
+    /// <summary>일반 내용물 배치 뒤 현재 운반체의 실제 회피다.</summary>
+    public Action<int, float, int>? Escape { get; init; }
 }
 
 /// <summary>현재 Session의 Native 운반물 요청·메뉴 조립이다.</summary>
@@ -47,6 +51,26 @@ public sealed partial class HostSession
             Send = SendWorldCarrierPickupRequest,
             Pickup = RequestWorldCarrierPickup,
             BaseMenu = (parent, code, _) => { RequireCarrierDropWorld(); return WorldObjectCommand.Command(parent, code); },
+            Assertion = line => { RequireCarrierDropWorld(); storage.AssertDisplay(line == 0x4cf ? "server" : "type", @".\Carrier.cpp", line); },
+            DropPoint = FindWorldCarrierDropPoint,
+            Queue = (command, type, flags) => { RequireCarrierDropWorld(); (presentation.Queue ?? throw new InvalidOperationException("Cast/Drop 실제 입력 큐 미연결"))(command, type, flags); },
+            BadOwner = (type, owner) => { RequireCarrierDropWorld(); WorldConstructionPlace.Refund(type, owner); },
+            Money = owner => { RequireCarrierDropWorld(); return BitConverter.UInt32BitsToSingle(Sp.Get(owner)); },
+            Refund = (type, owner, point, argument, direction) => { RequireCarrierDropWorld(); WorldConstructionPlace.ChargeShortfall(type, owner, point.X, point.Y, argument, direction); },
+            Movement = type => { RequireCarrierDropWorld(); return PriestWorld.MovementProcessType(type); },
+            RemoveMovement = (parent, type, ordinal, remove) => { RequireCarrierDropWorld(); var lookup = new RawContainedLookup(Pool, (sid, flags) => { _ = storage.DestroyAsset(sid, flags); }); _ = lookup.Find(parent, type, ordinal, remove != 0); },
+            Detach = (sid, flags) => { RequireCarrierDropWorld(); UnpopWorldObject(sid, flags); },
+            Unpop = (sid, flags) => { RequireCarrierDropWorld(); RepopWorldObject(sid, flags); },
+            Destroy = (sid, flags) => { RequireCarrierDropWorld(); _ = storage.DestroyAsset(sid, flags); },
+            Create = (type, flags) => { RequireCarrierDropWorld(); return storage.CreateAsset(type, flags); },
+            Owner = (sid, owner) => { RequireCarrierDropWorld(); SetWorldObjectOwner(sid, owner); },
+            Argument = (sid, value) => { RequireCarrierDropWorld(); BinaryPrimitives.WriteUInt16LittleEndian(Pool.AllocatedBytes(sid)[12..], unchecked((ushort)value)); },
+            Pop = (sid, point, flags) => { RequireCarrierDropWorld(); PopWorldObject(sid, point.X, point.Y, flags); },
+            Activate = (_, _, packet) => { RequireCarrierDropWorld(); ReceiveWorldBombActivation(packet.Span); },
+            Broadcast = packet => { RequireCarrierDropWorld(); storage.BroadcastAssetPacket(packet.ToArray()); },
+            Place = (_, _, _, _, _, _, _, _) => throw new InvalidOperationException("Cast/Drop 실제 건설 요청 미연결"),
+            Standing = sid => { RequireCarrierDropWorld(); uint owner = Pool.Slot(sid)[34]; if (owner >= 9) throw new ArgumentOutOfRangeException(nameof(sid), "Cast/Drop 현재 Player 범위"); return owner != 0 && BinaryPrimitives.ReadUInt32LittleEndian(PlayerRecords.AsSpan((int)owner * 180 + 0xb0)) != 0; },
+            Escape = (sid, delay, ev) => { RequireCarrierDropWorld(); (presentation.Escape ?? throw new InvalidOperationException("Cast/Drop 실제 회피 미연결"))(sid, delay, ev); },
         });
         _worldCarrierDropState = state; _worldCarrierDrop = body;
     }
@@ -69,6 +93,8 @@ public sealed partial class HostSession
     public void RequestWorldCarrierDrop(int parent, int content = 0) { PrepareCarrierDropWorld(); _worldCarrierDrop!.Request(parent, content); }
     /// <summary>현재 소유자에 맞는 메뉴와 공통 부모 명령을 실행한다.</summary>
     public uint CommandWorldCarrierDrop(int parent, uint code, int listParent) { PrepareCarrierDropWorld(); return _worldCarrierDrop!.Command(parent, code, listParent); }
+    /// <summary>현재 권한·지도 접두 뒤 실제 서버 수신을 실행한다.</summary>
+    public void ReceiveWorldCarrierDrop(uint sender, ReadOnlySpan<byte> packet) { PrepareCarrierDropWorld(); _worldCarrierDrop!.Receive(sender, packet); }
     /// <summary>준비 전이나 반납 뒤 현재 세션을 빌리지 못하게 한다.</summary>
     private void RequireCarrierDropWorld() { RequireWorldEffectLifetime(); if (_worldCarrierDrop is null) throw new InvalidOperationException("실제 Cast/Drop 미설치"); }
     /// <summary>Host 자식 반납 뒤 현재 요청 본체와 상태를 지운다.</summary>
