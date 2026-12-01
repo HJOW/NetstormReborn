@@ -12,6 +12,8 @@ class ProductionPanelNode extends GumpCreateNode {
 export class ClientProductionPanel {
     // 현재 소유자·실제 장치·전역과 생성한 루트다.
     #root; #context; #parts; #globals; #panel; #token = 0; #used = false;
+    // 기본 화면은 기존 직접 설치 순서를 사용한다. Native 준비 부모만 같은 패널의 명령 분배를 명시적으로 켠다.
+    #routeHudMode = false;
     // 이미 생성된 생산 유지 상태와 같은 Client 구성 요소를 빌린다.
     constructor(root, context, parts, globals, panel) {
         if (!root || !context?.storage || !context.gameplay || !context.options || context.options.length < 2 || !parts?.grid || !parts?.background || !parts?.divider || !parts?.budget || !parts?.selection || !globals || !panel || typeof parts.now !== 'function' || typeof parts.technology !== 'function' || typeof parts.changed !== 'function') throw new TypeError('생산 패널의 실제 구성 요소 누락');
@@ -20,10 +22,11 @@ export class ClientProductionPanel {
     // 실제 루트와 현재 자식 필드를 호출자에게 빌린다.
     token() { return this.#token; }
     node() { return this.#root.node(this.#token); }
-    // 원본 선택 명령과 다리 슬롯 명령만 생산 처리기에 전달한다.
+    // 원본 선택·HUD 모드·다리 슬롯 명령을 현재 생산 처리기에 전달한다. HUD는0을 반환해 상위 분배를 이어간다.
     #handle(event, first, second) {
         const code = event & 0x03ffffff;
         if (code === 0x02000008) return this.#parts.selection.choose(first, second);
+        if (code === 0x0200003d && this.#routeHudMode) { this.handleHudMode(first); return 0; }
         if (code === 0x020000f4) return this.#parts.selection.shortcut(first);
         return 0;
     }
@@ -72,6 +75,8 @@ export class ClientProductionPanel {
         root.bindObject(n.bridge, technology); root.bindObject(n.teleport, technology);
         if (first === 1) synchronizeProductionControlContents(this.#context);
     }
+    // 준비된 같은 HUD의 원본 명령 분배를 선택한다. 기본 직접 설치/보통 캠페인의 순서는 호출자가 유지한다.
+    routeHudModeCommands(enabled) { this.#routeHudMode = Boolean(enabled); }
     // Uber HUD가 도킹을 끝낸 뒤 설치된 현재 내용물을 실제 격자로 다시 부착한다(원본 `Open`의 마지막 단계). (2026-11-20 WB04-E1082)
     finishInstall() { this.handleHudMode(3); this.refresh(3); }
     // 독립 호출자를 위한 같은 원본 80폭·하단 80 예약 크기로 열고 실제 기술 내용물을 연결한다(원본 `Open`: 생성 → 루트 부착 → 모드 1 → 격자 재부착).

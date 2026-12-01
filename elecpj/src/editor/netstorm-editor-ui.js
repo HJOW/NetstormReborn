@@ -4,6 +4,7 @@ import { CampaignUserInput } from '../../../webpj/www/core/campaign-user-input.j
 import { makeCampaignCursorClientEffects } from '../../../webpj/www/core/campaign-cursor-client-effects.js';
 import { traceClientObject } from '../../../webpj/www/core/client-diagnostics.js';
 import { makeSessionEditorInstallUi } from './session-editor-install-ui.js';
+import { withSessionEditorPrefixUi } from './session-editor-prefix-ui.js';
 
 // 같은 앱/World의 원래 선택·강조·운반 입력을 동기 UI 구성 범위에서 한 번 만든다.
 function bindEditorInput(app, world) {
@@ -47,8 +48,11 @@ export function makeNetstormEditorUi(app, owner, checkpoint) {
     const world = app._campaignWorld, session = world?.session();
     if (!world || owner.gameplayGlobals !== app._clientGameplay || session.world() !== owner.world || owner.localStateGlobals !== app._clientLocal) throw new Error('편집 앱 UI의 같은 실제 게시 World/Client 계약');
     const ui = makeSessionEditorInstallUi(owner, checkpoint);
+    app._campaignProduction.ui.routeHudModeCommands(true); // 준비된 Native HUD만 파일 전/후 명령 분배를 사용한다.
     return {
         state: ui.state,
+        // 파일/Template 설치 전에 현재 명령으로 Native HUD1을 분배하고 같은 Deck의 생산 동기화만 허용한다.
+        preparePrefix: () => withSessionEditorPrefixUi(owner, checkpoint, () => app._clientGump.input().route(app._clientLocal.hudModeCommand().value, 1, 0, true)),
         prepare: (additional = () => {}) => ui.prepare(app._clientLocal, app._clientInputQueue, {
             hud: (command) => app._clientGump.input().route(command, 1, 0, true), wallSeconds: () => app._gameClock.wallSeconds(),
             requestMusic: (name) => { if (!app._sceneMusic) app._beginSceneMusic(); app._sceneMusic?.request(name); },

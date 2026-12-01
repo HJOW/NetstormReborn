@@ -2,7 +2,7 @@
 // 사용: new RawCampaignSession(game, files, fort, mission, services) → 후속 Load → dispose.
 // 생성 자체는 미션을 시작하거나 loaded를 켜지 않는다. Login/State 반납 증빙은 후속이다.
 import { RawCampaignSessionOwners } from './raw-campaign-session-owners.js';
-import { campaignUiInstallationAllowed } from './raw-campaign-ui-installation.js';
+import { campaignUiInstallationAllowed, campaignProductionInstallationAllowed } from './raw-campaign-ui-installation.js';
 import { bindCampaignPacketTransport, campaignInstallingPacketRegistrationAllowed } from './raw-campaign-packet-transport.js';
 import { RawBattleCompletion } from './raw-battle-completion.js';
 import { learnCampaignNewTechnology, runCampaignBattleResources, notifyCampaignPlayerResults } from './raw-campaign-callbacks.js';
@@ -451,7 +451,7 @@ export class RawCampaignSession {
     gumpFormHost() { const o = this.#live(); if (!o.gumpForms) throw new Error('Session의 실제 GumpForm 미설치'); return o.gumpForms; }
     // 현재 Session의 같은 Deck과 내용물 동기화를 설치 관문 뒤 직접 실행한다.
     synchronizeProductionContents() {
-        const o = this.#live(); if (!o.loaded || !o.productionSync) throw new Error('설치 전 생산 패널 갱신'); o.productionSync.synchronize();
+        const o = this.#live(); if ((!o.loaded && !campaignUiInstallationAllowed(o) && !campaignProductionInstallationAllowed(o)) || !o.productionSync) throw new Error('설치 전 생산 패널 갱신'); o.productionSync.synchronize();
     }
     // 실제 내용물을 같은 Session의 생성·부착 경로로 만든다.
     createContained(parent, type, argument, flags, attachFlags, quality) {

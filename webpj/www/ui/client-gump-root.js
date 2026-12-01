@@ -140,8 +140,9 @@ export class ClientGumpRoot {
         if (!node) throw new Error('Client Gump 객체 부착의 현재 수명 오류');
         if (!object) return;
         const host = this.#formHost;
-        if (!host || (node.flags & 0x40)) throw new Error('Client Gump 객체 부착의 현재 수명 오류');
+        if (!host) throw new Error('Client Gump 객체 부착의 현재 수명 오류');
         if (!Number.isInteger(object) || object < 0 || object > 0xffff || object >= host.pool.capacity) throw new RangeError('Client Gump 객체 SID 범위');
+        // 원문 Bind는 기존 연결을 먼저 지우지 않고 새 Form을 추가한다. 이전 Form의 반납은 같은 객체/World 수명이 맡는다.
         const form = host.create(2); host.setOwner(form, node.id); host.attach(form, object, 0);
         node.flags = (node.flags | 0x40) >>> 0; node.object = object; node.form = form;
     }
