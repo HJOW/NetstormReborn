@@ -2,7 +2,7 @@
 // 사용: new RawCampaignSession(game, files, fort, mission, services) → 후속 Load → dispose.
 // 생성 자체는 미션을 시작하거나 loaded를 켜지 않는다. Login/State 반납 증빙은 후속이다.
 import { RawCampaignSessionOwners } from './raw-campaign-session-owners.js';
-import { bindCampaignPacketTransport } from './raw-campaign-packet-transport.js';
+import { bindCampaignPacketTransport, campaignInstallingPacketRegistrationAllowed } from './raw-campaign-packet-transport.js';
 import { RawBattleCompletion } from './raw-battle-completion.js';
 import { learnCampaignNewTechnology, runCampaignBattleResources, notifyCampaignPlayerResults } from './raw-campaign-callbacks.js';
 import { refreshLocalRitualData } from './raw-ritual-refresh.js';
@@ -383,7 +383,7 @@ export class RawCampaignSession {
     localConnectionPackets() { this.#live(); return this.#login ? this.#login.wireTypes.slice() : []; }
     // 설치된 같은 Session의 연구 본체를 현재 분배기에 등록한다.
     registerFactoryResearchCommands(dispatch) {
-        const o = this.#live(); if (!o.loaded || !o.factoryResearch) throw new Error('미설치 Session의 연구 수신 등록');
+        const o = this.#live(); if ((!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) || !o.factoryResearch) throw new Error('미설치 Session의 연구 수신 등록');
         registerFactoryResearchCommand(dispatch, o.factoryResearch);
     }
     // 공통 객체 명령(원본 가상 6c 입력)이다(cpppj RawCampaignSession::CommandObject). 순서: 네 신전 VT 의 4dbac0(WipeOut·Ascend·Descend)을 공통 부모보다 먼저, 제네레이터(VT 501ea0)의
@@ -549,7 +549,7 @@ export class RawCampaignSession {
     }
     // 설치된 건설·회수·승천·취소·SP 수신을 같은 실제 Session 분배 표에 등록한다.
     registerConstructionCommands(dispatch) {
-        const o = this.#live(); if (!o.loaded) throw new Error('미설치 Session의 건설 수신 등록');
+        const o = this.#live(); if (!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) throw new Error('미설치 Session의 건설 수신 등록');
         o.construction.register(dispatch, () => o.assetModules.prepareConstruction());
         if (!o.buildingData) throw new Error('실제 건설 상태 수신 본체 미설치');
         dispatch.requireLength(0x37, 0xffff); registerConstructionData(dispatch, o.buildingData);
@@ -588,7 +588,7 @@ export class RawCampaignSession {
     }
     // Carrier 등록의 첫 77h·79h·6fh를 같은 Player와 현재 협상 장치에 연결한다.
     registerAllianceNegotiationCommands(dispatch) {
-        const o = this.#live(); if (!o.loaded) throw new Error('미설치 Session의 동맹 수신 등록');
+        const o = this.#live(); if (!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) throw new Error('미설치 Session의 동맹 수신 등록');
         // 원문 순서대로 동일한 6BYTE 직접 수신 metadata를 기록한다.
         for (const type of [0x77, 0x79, 0x6f]) {
             dispatch.observe(type, () => {}); dispatch.version(type, 1, 0); dispatch.requireLength(type, 6);
@@ -802,7 +802,7 @@ export class RawCampaignSession {
 
     // Carrier 등록의 전체 typed 수신기를 원본 순서대로 등록한다. 기존 공개 이름은 호출자 호환을 위해 유지한다.
     registerCarrierCommandPrefix(dispatch) {
-        const o = this.#live(); if (!o.loaded) throw new Error('미설치 Session의 Carrier 수신 등록');
+        const o = this.#live(); if (!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) throw new Error('미설치 Session의 Carrier 수신 등록');
         this.registerAllianceNegotiationCommands(dispatch);
         registerDeveloperCommandPacket(dispatch, (text) => {
             this.#live(); if (typeof o.executeDeveloperCommand !== 'function') throw new Error('실제 개발자 명령 해석기 미연결'); o.executeDeveloperCommand(text);

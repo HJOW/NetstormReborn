@@ -2,6 +2,23 @@
 import { RawPacketDispatch } from './raw-packet-dispatch.js';
 import { RawConnectionRegistry } from './raw-connection-registry.js';
 
+// 정상 World/UI 뒤의 동기 등록에서만 같은 owner의 실제 분배기에 설치 전 수신 등록을 허용한다.
+const INSTALLING_REGISTRATIONS = new WeakMap();
+
+// 공개 loaded 관문을 바꾸지 않고 실제 선택 전송/World/UI에 한정한 동기 등록 범위를 빌린다.
+export function withCampaignInstallingPacketRegistration(owner, dispatch, body) {
+    if (!owner || owner.loaded || !owner.packetTransport?.active || owner.packetTransport.dispatch !== dispatch || !owner.installModules?.ready || !owner.runtime?.ready || owner.runtime.pool !== owner.core?.pool || !owner.cursor || !owner.gameplayPipeline || !owner.buildingMover || INSTALLING_REGISTRATIONS.has(owner) || typeof body !== 'function') throw new Error('설치 수신 등록의 같은 실제 전송/정상 World/UI 동기 범위 계약');
+    INSTALLING_REGISTRATIONS.set(owner, dispatch);
+    try {
+        const result = body();
+        if (result && typeof result.then === 'function') throw new Error('설치 수신 등록 범위는 동기 호출만 허용한다');
+        return result;
+    } finally { INSTALLING_REGISTRATIONS.delete(owner); }
+}
+
+// 현재 범위와 같은 실제 분배기만 허용한다. 다른 표나 범위 밖 공개 API의 loaded 관문은 유지한다.
+export function campaignInstallingPacketRegistrationAllowed(owner, dispatch) { return INSTALLING_REGISTRATIONS.has(owner) && INSTALLING_REGISTRATIONS.get(owner) === dispatch; }
+
 // 서로 다른 뷰도 같은 실제 Player9 물리 주소/폭이면 같은 저장소로 판정한다.
 function samePlayers(first, second) {
     return first instanceof Uint8Array && second instanceof Uint8Array && first.length === 1620 && second.length === first.length && first.buffer === second.buffer && first.byteOffset === second.byteOffset;
@@ -43,6 +60,11 @@ class CampaignPacketTransport {
 
     // 자기 등록 대여만 한 번 반납한다. Client 장기 wire의 Native close/free는 실행하지 않는다.
     detach() { if (this.#detached) return; this.#lease.detach(); this.#detached = true; }
+
+    // 선택된 같은 분배기의 정체성을 설치 등록 장치에 제공한다.
+    get dispatch() { return this.#wire.dispatch; }
+    // 자기 등록 대여를 아직 반납하지 않았는지 확인한다.
+    get active() { return !this.#detached; }
 }
 
 // Player 초기화 뒤 다른 생성 모듈이 송신 함수를 값 복사하기 전에 호출한다. 기본 웹 캠페인은 공장이 없어서 기존 경로를 유지한다.

@@ -1,5 +1,6 @@
 // 실제 checkpoint 뒤 커서/배치 준비·후처리와 State 정상 확정 뒤의 최종 공개를 분리한다.
 import { applyExistingEditorAfterCheckpoint } from './existing-editor-after-checkpoint.js';
+import { registerSessionEditorPackets } from './session-editor-packets.js';
 
 // 다섯 블록의 인접 stale DWORD까지 같은 실제36칸을 비교한다.
 function same(first, second, start = 0) { return first.length === second.length && first.every((value, index) => index < start || value === second[index]); }
@@ -30,6 +31,7 @@ export function makeSessionEditorInstallUi(owner, checkpoint) {
             live(); const blocks = current.state();
             if (globals !== current || owner.localStateGlobals !== current || owner.loaded || state.committed || !checkpoint.state.ready || !checkpoint.world.state.ready || checkpoint.state.running || !state.prepared || state.installing || !state.tailReady || !owner.cursor || !owner.gameplayPipeline || !owner.buildingMover) throw new Error('편집 최종 공개의 같은 checkpoint/UI/tail 수명 계약');
             if (!entry(request[0]) || blocks.current[0] || blocks.immediate[0] || blocks.next[0] !== 4 || !same(blocks.phase, request) || !same(blocks.old, previousPhase) || !same(blocks.current, request, 1)) throw new Error('편집 최종 공개의 실제 State 공통 확정/다음4 계약');
+            if (owner.packetTransport) registerSessionEditorPackets(owner);
             owner.loaded = true; state.committed = true; // 임시 loaded 우회 없이 실제 UI/tail과 State ret 확인 뒤 이 한 곳에서 공개한다.
         },
     };

@@ -13,3 +13,5 @@ Session 반납은 자기 패킷 등록 대여만 돌려주고 Client wire의 노
 Node26 관련60/60(6.677초, `elecpj/out/e1572-focused-final.log`)·Node22 같은60/60(8.498초, `e1572-node22-focused.log`)·양쪽 lint 통과다. 기존 Construction/Login 전송53건을 함께 실행했다. 실제 게임 창은 실행하지 않았다. 실제 Client 패킷 기본값·전체 게임 수신기 등록을 최종 공개 전에 연결하는 범위, 준비 World 대여, 제품 ReadFort/CreateNewMap/State4 입력은 후속이다.
 
 Electron 전체239/239(109.184초, 실패/취소/미실행0, `elecpj/out/e1572-electron-tests.log`)·양쪽 빌드·웹 대응표1160행 오류0·Electron210행/경계57파일/실제throw29곳·`git diff --check`도 통과했다. 새 번들은 웹5,906,173BYTE·Electron5,926,349BYTE다. 마지막 웹 빌드가 끝난 소스/번들을 고정해 정기 Node26 전체 검사를 시작했다(`extracted/webpj-e1572-node26-tests.log`). 전체 결과는 완료 후 인계에 갱신한다. 그 동안 공유 소스는 바꾸지 않는다.
+
+E1574 착수 전에 E1572 정기 웹 Node26 전체7,112/7,112(577.992초, 같은 로그)이 완료됐다. 실패/취소/미실행0이다. 그 사이 E1573은 Electron 전용 코드·시험·문서만 바꾸었고 공유 소스/번들은 고정했다. 다음 정기는E1576 Node26→Node22다.

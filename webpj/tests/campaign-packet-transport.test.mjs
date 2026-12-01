@@ -1,7 +1,7 @@
 // 선택 전송의 공장/실제 Player·Registry·등록표/Session 대여 계약만 검사한다. 게임 계산을 대신하지 않는다.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bindCampaignPacketTransport } from '../www/core/raw-campaign-packet-transport.js';
+import { bindCampaignPacketTransport, campaignInstallingPacketRegistrationAllowed } from '../www/core/raw-campaign-packet-transport.js';
 import { RawPacketDispatch } from '../www/core/raw-packet-dispatch.js';
 import { RawConnectionRegistry } from '../www/core/raw-connection-registry.js';
 
@@ -16,6 +16,7 @@ function scene() {
 test('선택 전송: 기본 공장 부재는 서비스/등록표를 변경하지 않는다', () => {
     const { owner } = scene(), before = { ...owner.services };
     assert.equal(bindCampaignPacketTransport(owner, {}), null); assert.deepEqual(owner.services, before);
+    assert.equal(campaignInstallingPacketRegistrationAllowed(owner, undefined), false);
 });
 
 test('선택 전송: 같은 물리의 별도 뷰·현재 서버·원본 패킷/반환과 loaded Poll 관문', () => {
