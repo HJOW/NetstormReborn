@@ -19,6 +19,8 @@ public sealed partial class ClientHostGame
         EnsureNativeUserSelection(session, _surfaceGlobals.Storage.Types, _surfaceGlobals.Storage);
         // 마나 표시 논리를 같은 현재 Session에 설치한다. 선택의 마나 표시 요청이 실제 프로세스로 이어진다.
         session.BuildCursorManaWorldDevices();
+        // 사정거리 표시 논리를 같은 현재 Session에 설치한다. 선택의 사정거리 표시 요청이 실제 프로세스로 이어진다.
+        session.BuildCursorRangeWorldDevices((color, text) => WriteNativeDiagnosticLog(unchecked((int)color), text));
         // 동맹 장치를 먼저 자동 설치한다. 무시 목록은 같은 장기 Chat 목록, Tell은 같은 현재 메뉴, 방송은 같은 전송 장치, 상태는 같은 메시지 UI를 사용한다.
         HostWarningMessages warnings = _nativeWarnings ?? throw new InvalidOperationException("동맹 상태의 실제 메시지 UI 미설치");
         session.InstallNativeAllianceDevices(
