@@ -30,8 +30,9 @@ public sealed partial class RawGameAuxState
     /// <summary>005950c8의 b8과 별개인 게임 프레임 기한이다.</summary>
     public double SecondaryGeyserDeadline { get; set; }
 
-    /// <summary>00595358의 그리기·받침 부모가 읽는 별도 게임 기한이다.</summary>
-    public double ScheduledDrawDeadline { get; set; }
+    /// <summary>00595358의 그리기·받침 부모가 읽는 별도 게임 기한이다. 무승부 수신이 같은 저장소를 직접 갱신하므로 필드로 둔다.</summary>
+    /// <remarks>고정 0x6f가 같은 현재 값을 바꾸므로 임시 사본 복사·복원을 하지 않는다. 2026-12-01 H-1f1b21b1에서 속성에서 필드로 바꿨다.</remarks>
+    public double ScheduledDrawDeadline;
 
     /// <summary>0059508c의 실제 Pop·소멸 집계 부호 있는 비용 DWORD다.</summary>
     public int TotalCost { get => TotalCostBox.Value; set => TotalCostBox.Value = value; }

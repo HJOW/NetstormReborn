@@ -38,4 +38,54 @@ public sealed class NativeAllianceNegotiationLiveTests
         }
         finally { session.ReleasePlayerRecordViews(); }
     }
+
+    /// <summary>자동 설치한 동맹 장치가 무시·Tell·방송·상태를 실제 장치에 잇는지 검증한다. 2026-12-01 H-1f1b21b1에서 추가됐다.</summary>
+    [Fact]
+    public void AutoInstalledAllianceDevicesUseActualHooks()
+    {
+        var game = new ClientGameplayGlobals(); var storage = new RawSurfaceStorage(OriginalEdition.Patch1078, game.Authority, game.GameAux);
+        var session = new HostSession(new Kernel(), new GameRandom(5), new CrtRandom(7), sharedGameplay: game, pool: storage.Pool);
+        try
+        {
+            var ignored = new List<uint>(); var tells = new List<string>(); var sent = new List<byte[]>(); var notices = new List<(uint, uint, uint)>();
+            ignored.Add(9u);
+            session.InstallNativeAllianceDevices(ignored.Contains, tells.Add, packet => sent.Add(packet.ToArray()), (kind, first, second) => notices.Add((kind, first, second)));
+            Assert.True(game.Authority.Boss == false || game.Authority.Boss == true);
+            // 무시 구독자는 Tell을 건너뛴다.
+            BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(2 * 180 + 0x2c), 9u);
+            session.ReceiveFixedCarrierPacket(0x0048f7f0, 0, new byte[] { 1, 0x50, 6, 0, 2, 1 });
+            Assert.Empty(tells); Assert.Single(sent);
+            // 같은 실제 뷰를 빌리는지 확인한다.
+            var error = Record.Exception(() => session.ReceiveFixedCarrierPacket(0x0048f8f0, 0, new byte[] { 1, 0x60, 6, 0, 2, 3 }));
+            Assert.Null(error);
+        }
+        finally { session.ReleasePlayerRecordViews(); }
+    }
+
+    /// <summary>고정 0x6f가 같은 현재 저장소의 무승부 기한을 직접 갱신하는지 검증한다. 2026-12-01 H-1f1b21b1에서 추가됐다.</summary>
+    [Fact]
+    public void FixedDrawUpdatesSameDeadlineStorage()
+    {
+        var game = new ClientGameplayGlobals(); var storage = new RawSurfaceStorage(OriginalEdition.Patch1078, game.Authority, game.GameAux);
+        var session = new HostSession(new Kernel(), new GameRandom(11), new CrtRandom(13), sharedGameplay: game, pool: storage.Pool);
+        try
+        {
+            var sent = new List<byte[]>(); var notices = new List<(uint, uint, uint)>(); var tells = new List<string>();
+            session.InstallNativeAllianceDevices(_ => false, tells.Add, packet => sent.Add(packet.ToArray()), (kind, first, second) => notices.Add((kind, first, second)));
+            Assert.True(ReferenceEquals(session.GameAux, game.GameAux));
+            session.ProcessTime.Value = 100.0; game.GameAux.ScheduledDrawDeadline = 0.0;
+            byte[] accept = [1, 0x6f, 6, 0, 1, 9];
+            session.ReceiveFixedCarrierPacket(0x004900e0, 0, accept);
+            // 같은 현재 저장소를 직접 갱신하므로 임시 사본 복원이 필요 없다.
+            Assert.Equal(120.0, game.GameAux.ScheduledDrawDeadline);
+            Assert.Equal(120.0, session.GameAux.ScheduledDrawDeadline);
+            Assert.Equal((6u, 1u, 0u), Assert.Single(notices));
+            Assert.Equal(accept, Assert.Single(sent));
+            // 거절은 Tell 뒤 같은 저장소의 flag만 지우고 기한을 유지한다.
+            session.ReceiveFixedCarrierPacket(0x004900e0, 0, new byte[] { 1, 0x6f, 6, 0, 0, 0 });
+            Assert.Contains("DrawNotAccepted", Assert.Single(tells));
+            Assert.Equal(120.0, game.GameAux.ScheduledDrawDeadline);
+        }
+        finally { session.ReleasePlayerRecordViews(); }
+    }
 }

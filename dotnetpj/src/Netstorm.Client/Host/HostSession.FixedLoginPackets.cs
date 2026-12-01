@@ -60,6 +60,28 @@ public sealed partial class HostSession
             || !participation.Hidden.Equals(HiddenPlayers)) throw new ArgumentException("고정동맹의실제Player/방향표/숨김부분뷰불일치", nameof(participation));
         _fixedAllianceParticipation = participation; _fixedAllianceEffects = effects with { };
     }
+    /// <summary>같은 실제 Player 기록으로 동맹 장치를 만들고 현재 소유자·모드 조회에 묶는다.</summary>
+    /// <param name="ignored">실제 무시 구독자 조회다. 같은 장기 목록을 읽는다.</param>
+    /// <param name="tell">실제 Tell 장치다. 같은 현재 메뉴에 전달한다.</param>
+    /// <param name="broadcast">실제 방송이다. 같은 전송 장치를 사용한다.</param>
+    /// <param name="status">실제 MessageBoard 효과다. Login이 없으면 Editor 상태 표시에 쓴다.</param>
+    /// <remarks>사용법은 Game 준비 단계에서 같은 완료 checkpoint 뒤 한 번 호출해 고정 0x77·0x79·0x6f 수신을 잇는 것이다. 재생성해도 같은 실제 뷰를 빌리므로 중복 호출은 덮어쓴다. 2026-12-01 H-1f1b21b1에서 Game 자동 설치용으로 추가했다.</remarks>
+    public void InstallNativeAllianceDevices(Func<uint, bool> ignored, Action<string> tell, Action<ReadOnlyMemory<byte>> broadcast, Action<uint, uint, uint> status)
+    {
+        ArgumentNullException.ThrowIfNull(ignored); ArgumentNullException.ThrowIfNull(tell); ArgumentNullException.ThrowIfNull(broadcast); ArgumentNullException.ThrowIfNull(status);
+        if (_playerRecordsReleased) throw new ObjectDisposedException(nameof(HostSession), "동맹 장치 설치의 Player 뷰가 반납됨");
+        // 단일·편집은 서버 9번이 없으므로 동맹 마스크 송신은 빈 몸체로 둔다. 로컬 네트워크 전송은 R11에서 잇는다.
+        var participation = new RawPlayerParticipation(OriginalEdition.Patch1078, PlayerRecords, Alliances, HiddenPlayers, new PlayerParticipationState(), new PlayerParticipationHooks { SendAlliance = (_, _, _) => { } });
+        participation.BindCurrentInputs(new PlayerParticipationReads
+        {
+            LocalOwner = () => MissionPlayer.BattleOwner, PlayerKnown = () => MissionPlayer.PlayerKnown,
+            Battle = () => OwnerMode.Battle, Metamap = () => OwnerMode.Challenge, LocalTransport = () => false,
+        });
+        BindFixedAlliancePackets(participation, new HostAlliancePacketEffects
+        {
+            Boss = () => Gameplay.Authority.Boss, IgnoredSubscriber = ignored, Tell = tell, Broadcast = broadcast, Status = status,
+        });
+    }
     /// <summary>선택된실제큰하위만요구하고앞선메모리/방송효과를보존한다.</summary>
     private static T FixedPacketNeed<T>(T? effect) where T : class => effect ?? throw new InvalidOperationException("고정수신의실제선택본문/효과미연결");
     /// <summary>동맹두본문은현재Login없이도실행하며현재Login은최초선택해끝까지보유한다.</summary>
@@ -83,7 +105,7 @@ public sealed partial class HostSession
         }
         throw new ArgumentException("미등록고정동맹Native엔트리", nameof(entry));
     }
-    /// <summary>동맹 요청·파기는 같은 현재 Player와 선택된 안내·방송 장치를 사용한다.</summary>
+    /// <summary>동맹 요청·파기·무승부는 같은 현재 Player와 선택된 안내·방송 장치를 사용한다. 무승부 기한은 같은 현재 저장소를 직접 갱신한다.</summary>
     private void ReceiveFixedAllianceNegotiation(uint entry, ReadOnlyMemory<byte> packet)
     {
         if (_playerRecordsReleased) throw new ObjectDisposedException(nameof(HostSession), "동맹 수신의 Player 뷰가 반납됨");
@@ -94,9 +116,11 @@ public sealed partial class HostSession
             Boss = effects.Boss, IgnoredSubscriber = effects.IgnoredSubscriber, Tell = effects.Tell,
             Broadcast = _ => FixedPacketNeed(effects.Broadcast)(packet),
             Status = (kind, owner, target) => FixedPacketNeed(_fixedLoginModules is { } current ? current.Status : effects.Status)(kind, owner, target),
+            GameSeconds = () => ProcessTime.Value,
         };
         if (entry == 0x0048f7f0) participant.ReceiveAllianceRequest(packet.Span, hooks);
         else if (entry == 0x0048f8f0) participant.ReceiveBrokenAlliance(packet.Span, hooks);
+        else if (entry == 0x004900e0) participant.ReceiveDraw(packet.Span, ref GameAux.ScheduledDrawDeadline, hooks);
         else throw new ArgumentOutOfRangeException(nameof(entry), "알 수 없는 동맹 협상 수신 코드");
     }
     /// <summary>저장된불변F가선택한Native엔트리로현재실제본문을호출한다. nullable연결/원문버퍼를그대로전달한다.</summary>

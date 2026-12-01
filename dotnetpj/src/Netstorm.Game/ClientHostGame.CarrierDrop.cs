@@ -7,7 +7,7 @@ namespace Netstorm.Client.Host;
 public sealed partial class ClientHostGame
 {
     /// <summary>정상 완료된 checkpoint의 같은 세션에 건설 확정·요청과 CarrierDrop을 순서대로 설치한다.</summary>
-    /// <remarks>선택과 회피는 같은 현재 세션을, 비용 표시는 같은 장기 Gump owner를 빌린다. 재생 객체는 별도 단계에서 연결한다.</remarks>
+    /// <remarks>선택과 회피는 같은 현재 세션을, 비용 표시는 같은 장기 Gump owner를 빌린다. 동맹 장치는 같은 Player·무시 목록·Tell·방송·상태 표시로 자동 설치한다. 재생 객체는 별도 단계에서 연결한다.</remarks>
     public void PrepareNativeCarrierDropWorld()
     {
         HostSession session = _missionSession ?? throw new InvalidOperationException("운반물 준비의 실제 Session 미설치");
@@ -15,6 +15,13 @@ public sealed partial class ClientHostGame
             || !session.EditorCheckpointReady || session.EditorCheckpointRunning || !session.EditorWorldLoaded)
             throw new InvalidOperationException("운반물 준비의 같은 완료 checkpoint와 Runtime 필요");
 
+        // 동맹 장치를 먼저 자동 설치한다. 무시 목록은 같은 장기 Chat 목록, Tell은 같은 현재 메뉴, 방송은 같은 전송 장치, 상태는 같은 메시지 UI를 사용한다.
+        HostWarningMessages warnings = _nativeWarnings ?? throw new InvalidOperationException("동맹 상태의 실제 메시지 UI 미설치");
+        session.InstallNativeAllianceDevices(
+            _chatWindowGlobals.Ignored.Contains,
+            ShowNativeConstructionTell,
+            packet => _surfaceGlobals.Storage.BroadcastAssetPacket(packet.ToArray()),
+            (kind, owner, target) => warnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)target)));
         // 건설 통지의 실제 owner를 공유하고 요청 전에 확정 본체를 설치한다.
         session.BuildConstructionConfirmWorldDevices(_surfaceGlobals.Construction, new ConstructionReplayEffects());
         session.BuildConstructionRequestWorldDevices(_surfaceGlobals.Construction);
