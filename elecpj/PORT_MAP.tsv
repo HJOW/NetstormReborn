@@ -40,7 +40,7 @@ cpppj/src/client/ExistingEditorAfterCheckpoint.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/FontFaceEncoding.cpp	host	elecpj/src/platform/game-platform.js;webpj/www/platform/glyph-rasterizer.js	759d11f2a	adapt	[exclude-host]; WB04-E1510: adapt 완료: Windows ACP 글꼴명 대신 FontFace/Unicode를 사용한다(E1508). 외장 글꼴/취소 수명 검증.
 cpppj/src/client/FortCoreDataLoad.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/FortSelection.cpp	edit	src/editor/fort-selection.js	f4493776a781121067e3a5781d2c9831ed332111	port	[exclude-edit] WB04-E1531: 독립 x86 3672입력의 pending/next·현재 슬롯/owner·State 부분쓰기·효과 순서와 실제80문자열/40입력 고리를 보존했다. 실제 편집 설치는 EL-8b2·b3에 남는다.
-cpppj/src/client/FortSubscriberClient.cpp	edit			todo	[exclude-edit]
+cpppj/src/client/FortSubscriberClient.cpp	edit	src/editor/fort-subscriber-client.js	f261f530a7ebb0b4b811108519d63d4535d57a3e	port	[exclude-edit] E1536 같은 Client 등록 ID/CRT/Config/Template/RawPlayerTemplateState·보호 writer; 실제 저장/억제/부분 실패/Session 부재 검사; 제품 Edit Session 연결은 EL-8b3
 cpppj/src/client/FsrConstants.cpp	host		909e2363d	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-6: D3D/HLSL 대신 WebGL2 또는 준하는 업스케일 표시 경로로 연결한다. 구현 대기.
 cpppj/src/client/GpuPresenter.cpp	host		8e24aa528	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-6: D3D/HLSL 대신 WebGL2 또는 준하는 업스케일 표시 경로로 연결한다. 구현 대기.
 cpppj/src/client/HelpListDisk.cpp	host		c42b1c5a9	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-7: 연속 BMP/도움말 HTML 파일·캡처 명령은 Canvas PNG/GIF/WebM·사용자 Captures/Diagnostics 저장으로 연결한다. 구현 대기.
