@@ -2434,3 +2434,5 @@ cpppj/src/o/RawEvilRayLifetime.cpp	Netstorm.Core/Original/RawEvilRayLifetime.cs	
 cpppj/src/o/RawEvilRayLifetime.h	Netstorm.Core/Original/RawEvilRayLifetime.cs	6f0c1fe4f0e1da856e510393083a923663d8c326	L1
 cpppj/src/o/RawEvilRayFrame.cpp	Netstorm.Core/Original/RawEvilRayFrame.cs	8f7778f15654b52c61311e515b2b14a59982cbe6	L1
 cpppj/src/o/RawEvilRayFrame.h	Netstorm.Core/Original/RawEvilRayFrame.cs	8f7778f15654b52c61311e515b2b14a59982cbe6	L1
+cpppj/src/o/EvilRayVisualSystem.cpp	Netstorm.Core/Original/EvilRayVisualSystem.cs	44f8b8a05112aee4161e2149bc0c4d7f55485b03	port
+cpppj/src/o/EvilRayVisualSystem.h	Netstorm.Core/Original/EvilRayVisualSystem.cs	44f8b8a05112aee4161e2149bc0c4d7f55485b03	port
