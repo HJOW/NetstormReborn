@@ -844,5 +844,7 @@
     <!-- 실제 서버 건설 요청의 송신64/수신144입력을 단일 Core 소비자에서 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/construction-command-write-x86.tsv" Link="X86/construction-command-write-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/construction-command-receive-x86.tsv" Link="X86/construction-command-receive-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 건설 확정 통지의 세 PE1611입력을 단일 Core 소비자에서 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/constructionnotice-x86.tsv" Link="X86/constructionnotice-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
