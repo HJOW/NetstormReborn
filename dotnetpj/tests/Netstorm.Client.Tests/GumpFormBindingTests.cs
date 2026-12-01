@@ -1,6 +1,8 @@
 using System.Buffers.Binary;
+using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
 
 namespace Netstorm.Tests; // 실제 메뉴 객체 연결과 공용 SID/Form/자식 우선 지연 수명을 결합한다.
 
@@ -62,5 +64,19 @@ public sealed class GumpFormBindingTests
     public void ActualPoolAndSidContractsKeepFallback()
     {
         var s = new Scene(); uint free = s.Pool.FreeCount; s.Ui.State.ObjectFormType = 4; Assert.Throws<ArgumentException>(() => s.Ui.Widgets.Reference(40, 90)); Assert.Equal(free, s.Pool.FreeCount); Assert.Throws<ArgumentOutOfRangeException>(() => s.Ui.Hooks.FormOwner!(65536, 7)); int parent = s.Asset(); s.Ui.Scene.LifetimeHooks.DeleteForm!((uint)parent, 77); Assert.Equal(((uint)parent, 77U), Assert.Single(s.OtherForms)); var cd = new MenuWidgetScene(OriginalEdition.Cd1072); Assert.Throws<ArgumentException>(() => GumpFormBinding.BindMenuGumpForms(cd.Scene.Create, cd.State, cd.Hooks, s.Forms)); Assert.Equal(0U, cd.State.ObjectFormType); Assert.Throws<ArgumentOutOfRangeException>(() => s.Ui.Scene.LifetimeHooks.DeleteForm!(65536, 0));
+    }
+    /// <summary>객체 좌표와 카메라 원점을 매 호출 현재 값으로 읽고 판본·SID 경계를 지킨다.</summary>
+    [Fact]
+    public void NativeGumpProjectionReadsCurrentObjectAndCamera()
+    {
+        var pool = new RawSidPool(24000, false); int sid = pool.Allocate(SidAllocation.Client); Span<byte> raw = pool.AllocatedBytes(sid);
+        BinaryPrimitives.WriteSingleLittleEndian(raw[14..], 2.5f); BinaryPrimitives.WriteSingleLittleEndian(raw[18..], 3.5f);
+        var camera = new RawCameraViewState(); camera.Pixels[0] = 11; camera.Pixels[1] = 7;
+        Assert.Equal(new ScreenPoint(29, 32), GumpFormBinding.ProjectGumpObject(pool, camera, (uint)sid));
+        BinaryPrimitives.WriteSingleLittleEndian(raw[14..], 3.25f); camera.Pixels[0] = 20;
+        Assert.Equal(new ScreenPoint(32, 32), GumpFormBinding.ProjectGumpObject(pool, camera, (uint)sid));
+        Assert.Throws<ArgumentOutOfRangeException>(() => GumpFormBinding.ProjectGumpObject(pool, camera, 65536));
+        var cd = new RawSidPool(24000, false, edition: OriginalEdition.Cd1072);
+        Assert.Throws<ArgumentException>(() => GumpFormBinding.ProjectGumpObject(cd, camera, 1));
     }
 }

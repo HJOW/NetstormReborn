@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Gump; // 실제 메뉴 객체 부착/지연 수명을 공용 SID 풀의 GumpForm에 연결한다.
@@ -7,6 +9,14 @@ public static class GumpFormBinding
 {
     /// <summary>원본 WORD SID 표현 범위를 확인하고 조용한 절단 없이 전달한다.</summary>
     private static int Sid(uint value) => value <= ushort.MaxValue ? (int)value : throw new ArgumentOutOfRangeException(nameof(value), "GumpForm SID 표현 범위 초과");
+    /// <summary>현재 원본 객체 좌표와 카메라를 매번 읽어 월드 부착 Gump를 투영한다.</summary>
+    public static ScreenPoint ProjectGumpObject(RawSidPool pool, RawCameraViewState camera, uint objectId)
+    {
+        ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(camera);
+        if (pool.Edition != OriginalEdition.Patch1078) throw new ArgumentException("월드 부착 Gump의 10.78 객체 투영 필요");
+        ReadOnlySpan<byte> raw = pool.Slot(Sid(objectId));
+        return RawCameraView.Project(camera, BinaryPrimitives.ReadSingleLittleEndian(raw[14..]), BinaryPrimitives.ReadSingleLittleEndian(raw[18..]));
+    }
     /// <summary>알림 때마다 현재 실제 등록 ID→Gump 토큰을 조회한다.소유0 생략은 Form.Notify의 책임이다.</summary>
     public static GumpFormNotice MakeGumpFormNotice(GumpCreateState state, Action<uint, int> releaseObject)
     { ArgumentNullException.ThrowIfNull(state); ArgumentNullException.ThrowIfNull(releaseObject); return (owner, parent) => { if (owner >= state.Entries.Length) throw new ArgumentOutOfRangeException(nameof(owner)); uint token = state.Entries[owner]; if (token == 0) throw new InvalidOperationException("GumpForm 소유 UI 등록 없음"); releaseObject(token, parent); }; }
