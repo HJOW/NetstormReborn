@@ -69,7 +69,7 @@ E1499 테스트 전용 도구는 아군100만SP·어려움/행동 주기0.1배, 
 
 ## Electron 판(elecpj)의 최신 상태
 
-2026-12-01 신설 뒤 E1506~E1520에서 구조·실제 창 실행 셸(EL-0~1), 공유 소스의 플랫폼 확장 지점과 로컬 일본어 글꼴(EL-2), 사용자 저장 루트·cpppj 형식 `Saves/options.cfg` 왕복·읽기 전용 설치·확인 뒤 Reset All 후 종료(EL-3), 상세 로그 파일(EL-4), 게임 종료와 7개 해상도 즉시 적용(EL-5a·b)을 마쳤습니다. 렌더러에는 sandbox preload의 `window.netstormHost`만 공개하고 Node.js API는 노출하지 않으며, 웹 판 기본값의 화면·덤프는 기존 오라클과 같습니다. 2026-12-01 사용자 요청으로 일시 중지했고 재개 순서는 전체화면(EL-5c) → 패키징·Windows 배포 스크립트·favicon/아이콘(EL-11a·b·e) → Edit(EL-8) → LAN·내장 로컬 서버(EL-9) → FSR(EL-6) → MCP(EL-7)입니다. AGENTS.md의 글꼴 CDN 문구 충돌(현행은 로컬 `fonts/`)과 인트로 영상 포함 여부는 사용자 결정을 기다립니다. [elecpj 계획](docs/elecpj-plan-20261201.md)·[WB 인계 7절](LEFT_JOBS.webpj.md#elecpj).
+2026-12-01 신설 뒤 E1506~E1520에서 구조·실제 창 실행 셸(EL-0~1), 공유 소스의 플랫폼 확장 지점과 로컬 일본어 글꼴(EL-2), 사용자 저장 루트·cpppj 형식 `Saves/options.cfg` 왕복·읽기 전용 설치·확인 뒤 Reset All 후 종료(EL-3), 상세 로그 파일(EL-4), 게임 종료와 7개 해상도 즉시 적용(EL-5a·b)을 마쳤습니다. 렌더러에는 sandbox preload의 `window.netstormHost`만 공개하고 Node.js API는 노출하지 않으며, 웹 판 기본값의 화면·덤프는 기존 오라클과 같습니다. 2026-12-01 사용자 요청으로 일시 중지했고 재개 순서는 전체화면(EL-5c) → 패키징·Windows 배포 스크립트·favicon/아이콘(EL-11a·b·e) → Edit(EL-8) → LAN·내장 로컬 서버(EL-9) → FSR(EL-6) → MCP(EL-7)입니다. 2026-12-01 사용자 결정에 따라 글꼴은 오프라인에서도 쓸 수 있도록 모두 배포판 `fonts/`에 내장하고(Google Fonts CDN 대체는 webpj만), 인트로 영상은 당분간 넣지 않으며, 로컬 서버를 게임에 내장하므로 `Netstorm.exe` 외 실행 파일은 만들지 않습니다. [elecpj 계획](docs/elecpj-plan-20261201.md)·[WB 인계 7절](LEFT_JOBS.webpj.md#elecpj).
 
 # 프로젝트 구성과 개발 목표
 

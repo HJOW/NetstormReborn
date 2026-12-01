@@ -368,7 +368,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 - **공유·분리:** webpj 소스를 공유한다. 전용 소스·빌드 산출물은 `elecpj/`에 두고, `webpj/www`에는 elecpj 코드를 두지 않으며 webpj 배포물에 포함하지 않는다. 공유 소스 수정은 양쪽 검사를 모두 통과해야 하고 webpj 동작이 바뀌면 안 된다. Edit·멀티는 cpppj를 분석해 이식한다(디컴파일 불필요).
 - **차수별 적용:** 4차 로컬 MCP는 webpj의 WebMCP 방식을 쓰고 electron-mcp-server 사용을 검토한다(`29286ba26`; WebMCP 미지원 시 사용은 사용자 지시로 확정, D-EL-3). 와이드 해상도는 cpppj와 같다. 5·7·9·15차는 cpppj 방식(설정·진행·커스텀 맵·로그 파일 저장, 초기화 후 종료)이고 리눅스·맥은 `$HOME/.netstorm`, Windows는 cpppj와 같은 경로라 같은 파일(options.cfg·커스텀 맵 등)을 cpppj와 같은 형식으로 읽고 쓴다. 8차는 FSR 1.0(WebGL2 등 셰이더 이식) 또는 준하는 업스케일링으로 기본 꺼짐·옵션 선택이며, 해상도 목록은 cpppj와 같다(실질 최대 1280×720·800·960·1024, 1920×1080·2560×1440·3840×2160 선택 시 실질 1280×720을 자동 업스케일). 안티앨리어싱은 후순위. 10차는 멀티·Edit 관련 버그 포함. 14차는 webpj JS 모드 API(QuickJS 없음). 그 밖의 webpj 기능(6·11·12·13차 포함)은 모두 포함.
-- **화면·글꼴·아이콘:** “클릭하여 시작” 화면은 유지한다. 글꼴은 CDN 없이 배포판 `fonts`(맥 `Netstorm.app/Contents/Resources/fonts`)만 쓴다(공통 글꼴 줄과의 문구 충돌은 7.5절 D-EL-4). 원본 실행 파일 아이콘을 favicon으로 탑재한다(`3d4fe4701`).
+- **화면·글꼴·아이콘:** “클릭하여 시작” 화면은 유지한다. 글꼴은 CDN 없이 배포판 `fonts`(맥 `Netstorm.app/Contents/Resources/fonts`)만 쓴다(공통 글꼴 줄의 elecpj CDN 문구보다 우선하는 사용자 결정, 7.5절 D-EL-4). 원본 실행 파일 아이콘을 favicon으로 탑재한다(`3d4fe4701`).
 - **멀티:** TCP/IP 로컬 네트워크만. 로컬 서버(cpppj `R.exe`)도 elecpj 안에 구현해 모든 OS에서 별도 실행 파일 없이 연다. TCP가 어려울 때만 대체 통신(외부 서버 없이 로컬 네트워크, elecpj끼리).
 - **보안·외부 접속:** 자동 업데이트·충돌 보고 업로드 등 외부 접속 기능을 쓰지 않고, 렌더러·모드 실행 환경에 Node.js API를 직접 노출하지 않는다. 로컬 서버 접속 외 외부 접속 기능은 문서화한다(공통 규칙, EL-12c).
 - **배포:** Windows bat, 리눅스·맥 sh. 매개변수·저장 위치 입력·빈 값 취소·압축 해제 후 실행 규칙은 cpppj/dotnetpj와 같다. 맥 스크립트는 macOS에서 실행하고 공증 없이 ad-hoc 서명. Windows 실행 파일은 `Netstorm.exe`, 아이콘은 원본과 같다. 버전 표기 11.01.
@@ -464,10 +464,10 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 ### 7.5 사용자 결정과 남은 대기
 
 - **D-EL-1** elecpj 렌더러 번들의 Git 미추적(E1506 기본값). 추적하려면 `.gitignore`와 신선도 검사를 추가한다.
-- **D-EL-2** 인트로 영상: cpppj에는 있고 webpj는 제외했다(E1202). AGENTS elecpj 항목에 언급이 없어 지금은 제외로 둔다.
+- **D-EL-2 확정(2026-12-01 사용자 결정): 인트로 영상은 당분간 제외한다.** cpppj에는 있고 webpj는 제외했다(E1202). AGENTS elecpj 항목에도 언급이 없으며, 다시 넣으라는 지시가 있을 때 재검토한다.
 - **D-EL-3 확정(E1515, 2026-12-01 사용자 지시).** Electron45에서 WebMCP 미지원이면 [electron-mcp-server](https://github.com/ohah/electron-mcp-server)를 사용한다. 선택 대기를 끝냈으며 구현/검증은 EL-7a~c다. [근거](docs/elecpj-webmcp-fallback-20261201.md)
-- **D-EL-4 글꼴 CDN 문구 충돌(사용자 판단 대기).** AGENTS 공통 글꼴 줄(`3d4fe4701`)은 webpj·elecpj 모두 woff2 없는 글꼴을 Google Fonts CDN으로 대신하라고 하고, elecpj 항목은 CDN 없이 배포판 fonts만 쓰라고 한다. E1508은 elecpj 항목을 따라 일본어를 로컬 `fonts/NotoSansJP-VariableFont_wght.ttf`로 읽는다(웹은 CDN 유지). 답이 오기 전까지 현행(로컬)을 유지한다.
-- **AGENTS 남은 줄(사용자 수정 영역):** `3d4fe4701`로 주석 규칙·작업 전 읽을 문서·진행 요약·디컴파일 불필요·favicon 대상에 elecpj가 들어갔다. 남은 것은 ‘Netstorm.exe 외 실행 파일 사용법 문서화’ 대상(cpppj·dotnetpj만)과 버전 표기 줄의 `wepbj` 오타다. 배포 스크립트 규칙은 elecpj 항목이 cpppj·dotnetpj 규칙을 따른다고 적어 해결됐다.
+- **D-EL-4 확정(2026-12-01 사용자 결정): webpj는 CDN, elecpj는 로컬 내장.** webpj는 인터넷으로 접속해 쓰므로 woff2가 없는 글꼴을 Google Fonts CDN으로 대신하고, elecpj는 오프라인에서도 쓸 수 있어야 하므로 모든 글꼴을 배포판 `fonts/`에 내장하고 CDN을 쓰지 않는다. AGENTS 공통 글꼴 줄(`3d4fe4701`)이 elecpj도 CDN 대체 대상으로 적은 부분보다 이 결정이 우선한다(AGENTS.md는 수정하지 않는다). E1508의 로컬 `fonts/NotoSansJP-VariableFont_wght.ttf` 적재가 이 결정과 맞으며, 배포(EL-11)는 사용하는 글꼴 파일을 모두 동봉해야 한다.
+- **AGENTS 남은 줄 — 해소(2026-12-01 사용자 결정):** `3d4fe4701`로 주석 규칙·작업 전 읽을 문서·진행 요약·디컴파일 불필요·favicon 대상에 elecpj가 들어갔다. ‘Netstorm.exe 외 실행 파일 사용법 문서화’ 대상이 cpppj·dotnetpj뿐인 것은 의도다: Electron에서는 R.exe 같은 별도 실행 파일을 만들 수 없어 로컬 서버를 본 게임에 내장하므로 elecpj는 `Netstorm.exe` 외 실행 파일을 만들지 않는다(EL-9a 로컬 서버도 게임 안). 버전 표기 줄의 `wepbj` 오타는 사용자가 고쳤다. 배포 스크립트 규칙은 elecpj 항목이 cpppj·dotnetpj 규칙을 따른다고 적어 해결됐다.
 
 ## 8. 정리 기록
 
@@ -475,5 +475,6 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - **옮긴 것:** 0.1 elecpj 단위별 문단 12개·마지막 단위 나열, 다음 작업의 E1518 체크·끝난 순서 1·3, 3.6 E1511 판정 체크 6줄, 7.4 EL-1~3 하위 완료 체크 10개와 EL-0~5b 상세, 8절 E1505 뒤 기록.
 - **새로 넣은·바로잡은 것:** AGENTS `3d4fe4701`·`29286ba26` 반영(7.1 4차·8차·favicon·공통 규칙, 7.5 AGENTS 남은 줄), elecpj favicon 미연결(0.6·EL-11e), D-EL-4 글꼴 문구 충돌, elecpj 대응표 host adapt3/todo22 → adapt4/todo21(E1520). 완료됐으나 표시되지 않은 항목은 없었다.
 - **나눈 것:** EL-5c → c1~c3, EL-6a → a1~a3, EL-10 → a·b, EL-12·EL-13 → a~c, EL-11e 추가, EL-8·EL-9 세부에 완료 기준.
+- **정리 직후 사용자 결정 반영:** D-EL-4 확정(webpj CDN·elecpj 로컬 내장), D-EL-2 확정(인트로 제외 유지), AGENTS 남은 줄 해소(elecpj는 `Netstorm.exe`만, `wepbj` 오타 사용자 수정).
 
 **이전 정리.** 2026-12-01 E1505 뒤([보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261201-through-wb04-e1505-elecpj))·2026-11-30([보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261130-through-wb04-e1504-m4))·2026-11-29 E1504 뒤([보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261129-through-wb04-e1504))·E1488 뒤([보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261129-through-wb04-e1488))·2026-11-27 정리1381([E1380 전문](LEFT_JOBS.webpj.old.md#archive-webpj-20261127-through-wb04-e1380), [정리/검증 근거](docs/handoff-cleanup-1381-20261127.md))와 그 앞의 기록은 보관본의 날짜별 원문 7·8절에서 확인한다. AGENTS.md 기준은 `faecb9cb`(15차)·`2c8ca3bf`(글꼴)·`d047bf9a`(실행 파일 아이콘)·`11b16b77`(favicon)·`1fc63cb1`(정리 규칙)·`33aae129`(4차 와이드·8차 FSR)·`5920ad91b`(elecpj 신설)·`3d4fe4701`(elecpj 보완)·`29286ba26`(elecpj 4차 MCP)까지 반영했다. 그 뒤 `407527a9a`·`e831e3a09`·`b597a149e`는 dotnetpj 16차라 WB 변화가 없다.
