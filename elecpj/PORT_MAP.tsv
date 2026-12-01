@@ -114,7 +114,7 @@ cpppj/src/client/ScreenModeTransition.cpp	host	main/screen-mode.js;src/platform/
 cpppj/src/client/ScreenMouseKey.cpp	host	main/screen-mode.js;src/platform/screen-mode.js;src/platform/software-cursor.js;src/bootstrap-electron.js	a5e785c00	adapt	[exclude-host]; WB04-E1510: adapt 계획 EL-5: Win32 화면 모드/F12/해상도 표를 BrowserWindow와 공유 논리 화면/입력으로 연결한다. WB04-E1522: 전체화면 F12의 현재 비트64 반전·마지막 확인 설정 보존과 원본 RGBA 커서의 소프트웨어/하드웨어 전환을 연결했다. 실제 영어/한국어 새 프로세스·모니터 끝 스크롤/옵션 꺼짐·동일 World/Session·종료0을 확인했다.
 cpppj/src/client/ScreenResolutions.h	host	src/platform/screen-resolutions.js;src/platform/display-modes.js;src/host/options-codec.js;main/display-ipc.js	3f12a2bd4	adapt	[exclude-host]; WB04-E1510: adapt 계획 EL-5: Win32 화면 모드/F12/해상도 표는 BrowserWindow와 공유 논리 화면/입력 경계로 연결한다. WB04-E1520: 일반7/업스케일12 목록·32비트 설정/정규화·화면비별 논리 크기를 대조했다. 사용자 결정에 따라 일반7은 두 메뉴에서 재실행 없이 창/논리 크기/저장을 적용한다. 업스케일12 활성화는 EL-6, 전체화면/F12는 EL-5c 소비 경계다.
 cpppj/src/client/SmackerDecoder.cpp	host		3f740317a	skip	[exclude-host]; WB04-E1510: skip: D-EL-2의 기존 인트로 제외 결정을 유지한다. 영상/Smacker/PCM 전용 경계.
-cpppj/src/client/SoloMapCatalog.cpp	edit			todo	[exclude-edit]
+cpppj/src/client/SoloMapCatalog.cpp	edit	elecpj/src/editor/solo-map-catalog.js	1b7e1b02a30be49c25e03d912b7dbcd2f3789e64	port	[exclude-edit] WB04-E1527: 공유 Template/State 부모로 원본433 fort 종류 일치, 분류/메타 별도 수명·현재 키 재조회. I/O 이관/UI는 EL-8a2b·a3.
 cpppj/src/client/TechnicalHelp.cpp	host		bf7b7cfc9	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-13: 기존 별도 기술지원 실행기 대신 앱 내부 기술 정보/도움말로 대체한다. 임의 실행 파일을 렌더러에서 실행하지 않는다. 구현 대기.
 cpppj/src/client/TechnicalHelpClient.cpp	host		8d2f81a15	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-13: 기존 별도 기술지원 실행기 대신 앱 내부 기술 정보/도움말로 대체한다. 임의 실행 파일을 렌더러에서 실행하지 않는다. 구현 대기.
 cpppj/src/client/TellMapMenus.cpp	edit			todo	[exclude-edit]
@@ -150,7 +150,7 @@ cpppj/src/o/RawProcessSummary.cpp	host		7be35b467	todo	[exclude-host]; WB04-E151
 cpppj/src/o/RawRootLoginReply.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawSavedStateRead.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawSavedStateWrite.cpp	mp			todo	[exclude-mp]
-cpppj/src/o/RawSoloMapList.cpp	edit			todo	[exclude-edit]
+cpppj/src/o/RawSoloMapList.cpp	edit	elecpj/src/editor/raw-solo-map-list.js	1b7e1b02a30be49c25e03d912b7dbcd2f3789e64	port	[exclude-edit] WB04-E1527: 원본 x86 216입력의 캐시/행/호출 순서 일치, 사용자 정책 무제한127개·긴 이름. 제품 UI는 EL-8a3.
 cpppj/src/o/RawStartupStateCheck.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawStateBattleStart.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawSubscriberIdGenerate.cpp	edit			todo	[exclude-edit]
