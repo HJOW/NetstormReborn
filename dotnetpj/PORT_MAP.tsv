@@ -2464,3 +2464,10 @@ cpppj/src/o/RawCarrierSteal.cpp	Netstorm.Core/Original/RawCarrierStealReceive.cs
 cpppj/src/o/RawCarrierSteal.h	Netstorm.Core/Original/RawCarrierStealReceive.cs	a64503c7a816b29abe3befc9c086685bd8467993	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierStealReceive.cs	a64503c7a816b29abe3befc9c086685bd8467993	session
 cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/HostStartupScene.cs	44e79e4dc	port
+cpppj/src/o/RawAcidZap.cpp	Netstorm.Core/Original/RawAcidZap.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port
+cpppj/src/o/RawAcidZap.h	Netstorm.Core/Original/RawAcidZap.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port
+cpppj/src/o/RawSalvageCommand.cpp	Netstorm.Core/Original/RawSalvageCommand.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port
+cpppj/src/o/RawSalvageCommand.h	Netstorm.Core/Original/RawSalvageCommand.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port
+cpppj/src/o/RawCarrierMove.cpp	Netstorm.Core/Original/RawCarrierMove.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port
+cpppj/src/o/RawVortexDeparture.cpp	Netstorm.Core/Original/RawVortexDeparture.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port
+cpppj/src/o/RawVortexDeparture.h	Netstorm.Core/Original/RawVortexDeparture.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port

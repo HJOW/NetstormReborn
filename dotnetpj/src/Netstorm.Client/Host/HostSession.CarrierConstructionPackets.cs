@@ -44,9 +44,11 @@ public sealed partial class HostSession
             case 0x004900e0:
                 ReceiveFixedAllianceNegotiation(entry, packet); return;
             case 0x00428570:
+                ReceiveWorldCarrierMove(sender, packet); return;
             case 0x0048bfe0:
+                ReceiveWorldAcidZap(sender, 0, packet); return;
             case 0x00493f80:
-                throw new InvalidOperationException($"고정 Carrier 수신 본체 미연결(0x{entry:x})");
+                ReceiveWorldPriestPrayer(packet); return;
             default: throw new ArgumentOutOfRangeException(nameof(entry), "미등록 고정 Carrier 실제 본문");
         }
     }
@@ -73,9 +75,11 @@ public sealed partial class HostSession
             case 0x00453d70:
                 WorldResearch.Receive(sender, packet); return;
             case 0x004436f0:
+                ReceiveWorldSalvage(sender, packet); return;
             case 0x004dc050:
+                ReceiveWorldVortexDeparture(unchecked((int)sender), packet); return;
             case 0x004d56f0:
-                throw new InvalidOperationException($"고정 건설/연구 수신 본체 미연결(0x{entry:x})");
+                ReceiveWorldMoneyNotice(packet); return;
             default: throw new ArgumentOutOfRangeException(nameof(entry), "미등록 고정 건설/연구 실제 본문");
         }
     }
