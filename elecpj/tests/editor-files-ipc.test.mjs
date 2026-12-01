@@ -2,26 +2,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
-import { createEditorFiles } from '../src/platform/editor-files.js';
 import { EditorFortFileDevices } from '../src/editor/editor-fort-file-devices.js';
 import { decodeEditorManagerName } from '../src/editor/new-fort-manager-devices.js';
 import { editorCheckpointScene } from './editor-session-support.mjs';
+import { editorFileIpcScene as scene } from './editor-files-ipc-support.mjs';
 
 // Electron 창 없이 실제 메인 장치와 요청 검증을 사용한다.
-const require = createRequire(import.meta.url), { EditorCatalogDevice } = require('../main/editor-catalog-ipc.js'), { makeEditorFilesHandler, normalizeEditorFileRequest } = require('../main/editor-files-ipc.js'), { MAX_EDITOR_FILE_BYTES } = require('../main/editor-files.js');
-// 실제 원본은 읽기만 하고 시험 복사본을 보호 source에 둔다.
-function scene(t) {
-    const parent = path.resolve(os.tmpdir()), base = fs.mkdtempSync(path.join(parent, 'netstorm-editor-file-ipc-')), sourceRoot = path.join(base, 'install'), workRoot = path.join(base, '사용자', 'CustomMaps'), metadataRoot = path.join(base, '사용자', 'Editor'), original = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url)); fs.mkdirSync(path.join(sourceRoot, 'd'), { recursive: true }); fs.writeFileSync(path.join(sourceRoot, 'd/TEST01.fort'), original);
-    const device = new EditorCatalogDevice({ sourceRoot, workRoot, metadataRoot }), handler = makeEditorFilesHandler({ getCatalog: () => device, isTrustedSender: (event) => event.trusted }); let host;
-    const ipcRenderer = { sendSync: (channel, input) => { assert.equal(channel, 'netstorm:editor-files'); const event = { trusted: true }; handler(event, structuredClone(input)); return structuredClone(event.returnValue); } }; // 실제 IPC처럼 realm을 바꾸고 Buffer를 Uint8Array로 복사한다.
-    vm.runInNewContext(fs.readFileSync(new URL('../preload/preload.js', import.meta.url), 'utf8'), { require: () => ({ ipcRenderer, contextBridge: { exposeInMainWorld: (name, value) => { assert.equal(name, 'netstormHost'); host = value; } } }), console });
-    const files = createEditorFiles(host); t.after(() => { device.dispose(); assert.equal(path.dirname(base), parent); assert.ok(path.basename(base).startsWith('netstorm-editor-file-ipc-')); fs.rmSync(base, { recursive: true }); }); return { base, sourceRoot, workRoot, metadataRoot, original, device, host, files };
-}
-
+const require = createRequire(import.meta.url), { makeEditorFilesHandler, normalizeEditorFileRequest } = require('../main/editor-files-ipc.js'), { MAX_EDITOR_FILE_BYTES } = require('../main/editor-files.js');
 test('경로 조회는 파일/장부를 만들지 않고 Native 게임 root와 source 절대 경로를 같은 사용자 작업본으로 대응한다', (t) => {
     const s = scene(t); assert.equal(s.files.work.root, s.workRoot); s.files.resolve(path.join(s.sourceRoot, 'd/TEST01.fort')); s.files.resolve('\\D\\TEST01.fort'); assert.equal(fs.existsSync(s.workRoot), false); assert.equal(fs.existsSync(s.metadataRoot), false);
     const working = s.files.prepare('\\D\\TEST01.fort'); assert.deepEqual(s.files.work.read(working), Uint8Array.from(s.original)); assert.equal(Buffer.isBuffer(s.files.work.read(working)), false); assert.equal(s.files.resolve(path.join(s.sourceRoot, 'd/TEST01.fort')), working); assert.deepEqual(fs.readFileSync(path.join(s.sourceRoot, 'd/TEST01.fort')), s.original); assert.equal(Object.isFrozen(s.host.editorFiles), true);
