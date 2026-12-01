@@ -110,11 +110,15 @@ class EditorFiles {
             finally { if (created && !complete) this.#io.unlinkSync(this.resolvePath(configured)); }
         }
     }
-    // 명시된 다른 파일 장치에서 읽은 원문만 최초 복사한다. 원본 장치에는 쓰기 요청을 보내지 않는다.
+    // 명시된 다른 파일 장치의 원문/권한을 배타 복사한다. 원본에는 쓰기 요청을 보내지 않고 기존 작업본을 보존한다.
     copyMissing(source, sourceName, configured = sourceName) {
         this.#writable(); if (!(source instanceof EditorFiles)) throw new TypeError('편집 원본 파일 장치가 필요합니다.');
         if (this.exists(configured)) return this.resolvePath(configured);
-        const bytes = source.read(sourceName); if (bytes === null) throw new Error('복사할 편집 원본 파일이 없습니다.'); return this.prepare(configured, bytes);
+        if (!source.#status(sourceName)) throw new Error('복사할 편집 원본 파일이 없습니다.');
+        this.ensureDirectory(path.dirname(configured));
+        try { this.#io.copyFileSync(source.resolvePath(sourceName), this.resolvePath(configured), fs.constants.COPYFILE_EXCL); }
+        catch (error) { if (error.code !== 'EEXIST' || !this.exists(configured)) throw error; }
+        return this.resolvePath(configured);
     }
     // 같은 폴더의 고유 임시 파일을 flush/닫기 뒤 교체한다. 실패하면 기존 대상은 보존한다.
     writeAtomic(configured, bytes) {

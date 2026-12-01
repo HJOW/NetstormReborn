@@ -30,7 +30,7 @@ cpppj/src/client/EditorIslandDrag.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/EditorIslandLayout.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/EditorIslandWindow.h	edit			todo	[exclude-edit]
 cpppj/src/client/EditorLocalTransport.cpp	edit			todo	[exclude-edit]
-cpppj/src/client/EditorMapCatalogFiles.cpp	edit			todo	[exclude-edit]
+cpppj/src/client/EditorMapCatalogFiles.cpp	edit	elecpj/main/editor-catalog-workspace.js;elecpj/main/editor-files.js	68a9545e25b148e5d4910fe532c9ec4009be8702	adapt	[exclude-edit] WB04-E1528: 최초 이관/완료 삭제/Pending/실제 work 순서/archive-only 계약을 Electron 전용 UTF-8 JSON 장부와 PID·토큰 lease로 적응. readonly 배타 복사·집중9/Electron83/Node22 7092 통과. 제품 IPC/UI는 EL-8a3.
 cpppj/src/client/EditorSaveGoMain.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/EditorScenarioController.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/EditorScenarioFiles.cpp	edit			todo	[exclude-edit]
