@@ -45,7 +45,7 @@ export function nativeEditorClientScene(t, sourceGame = game) {
         chatWindowGlobals: () => chatGlobals, currentSubscriber: () => 0, menu: () => { throw new Error('선택되지 않은 실제 Chat UI'); }, screenWidth: () => 1280, screenHeight: () => 720,
     };
     const context = {
-        subscribers, gameplay, local, activity, connections, players, coreData, random, kernel, storage, currentStorage: storage, client, sp: spGlobals.store(), templates: new CampaignTemplateStorage(),
+        subscribers, gameplay, local, activity, connections, players, coreData, random, spGlobals, kernel, storage, currentStorage: storage, client, sp: spGlobals.store(), templates: new CampaignTemplateStorage(),
         chat: new RawChatChannels(new Uint8Array(4800), () => 0), html: new ClientHtmlWindowGlobals(), popupState: new QuickHelpPopupState(), nsInfo: new ClientNsInfoGlobals(), kencloud: new ClientKencloudGlobals(), gameTime: () => clock.game,
         audio: { popMute: () => { events.push('mute'); }, writeSongEndBits: (bits) => { events.push(['song', bits]); }, startScene: (battle) => { events.push(['music', battle]); }, sounds: () => ({ stopLoops: () => { events.push('stop'); } }) },
         editor: { transport: null, hooks: () => ({ now: () => 42, record: () => { events.push('record'); }, terminate: () => { events.push('terminate'); }, close: () => { events.push('close'); }, release: () => { events.push('release'); } }) }, missionOptions: new Uint8Array(87).fill(0xa5),
