@@ -259,4 +259,11 @@ public static class ParticleGradients
         double[] blue = [0, 0, 1], white = [1, 1, 1], gray = [128.0 / 255, 128.0 / 255, 128.0 / 255];
         return Merge(Build(palette, blue, white, 8), Build(palette, white, gray, 3));
     }
+    /// <summary>원본 EvilRay의 binary64 시작·끝 RGB로 세 색을 만든다.</summary>
+    public static uint[] EvilRay(ReadOnlySpan<uint> palette)
+    {
+        double[] from = [BitConverter.UInt64BitsToDouble(0x3fe0303030303030), BitConverter.UInt64BitsToDouble(0x3fe3535353535353), BitConverter.UInt64BitsToDouble(0x3fd4545454545454)];
+        double[] to = [BitConverter.UInt64BitsToDouble(0x3febfbfbfbfbfbfc), BitConverter.UInt64BitsToDouble(0x3ff1414141414141), BitConverter.UInt64BitsToDouble(0x3fe3535353535353)];
+        return Merge(Build(palette, from, to, 3));
+    }
 }
