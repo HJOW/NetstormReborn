@@ -257,7 +257,7 @@ M1 → 4-D L2 → M2 → M3 → M4 → M5 순으로 진행했다. 9단계(M5)는
 
 **유지되는 사용자 결정(끝남).** 2026-11-24 채팅 로그 앱 수명 유지·DestroyPatch 진단 표시 후 계속·16:10 1280×800·고해상도 글자 층 미도입과 보통체 유지, 2026-11-25 사제 포획/희생 L3 대조 건너뜀(사용자 확인), 2026-11-26 일반 프레임 예외는 기록 후 다음 프레임 진행(E1338)·검사 helper의 실제 Session AI 활성화(E1349), 2026-11-29 출력 프레임 기본/향상 잠금·6개 언어·1-3/1-4 자동 테스트 건너뜀·cpppj 모딩 적용, **2026-12-01 elecpj 신설(webpj 소스 공유, 7절)·WebMCP 미지원 시 electron-mcp-server(E1515)·해상도 재실행 없이 즉시 적용(E1520)·네 판본 메인 메뉴 타이틀 화면 높이 확대와 웹 시작 화면 같은 배경(E1541)**. 결정 문장 원문은 [E1339 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261126-through-wb04-e1339)·[E1505 뒤 정리 전 전문](LEFT_JOBS.webpj.old.md#archive-webpj-20261201-through-wb04-e1505-elecpj) 3.5절에 있다.
 
-**결정 대기 — webpj 글꼴 문구(AGENTS `309ffd034`, 2026-12-02 정리 때 확인).** 공통 글꼴 줄이 ‘webpj, elecpj는 woff2 파일이 없는 글꼴은 Google Fonts CDN’에서 ‘webpj는 Google Fonts CDN을 대신 이용, elecpj는 fonts의 웹폰트’로 바뀌었다. 현재 webpj는 갈무리11 woff2(일반·굵은)를 공개 데이터 `www/data/fonts`에서 제공하고 일본어 Noto Sans JP만 CDN(`www/assets/japanese-asset-config.js`)을 쓴다. 한국어 글꼴 줄은 fonts 경로의 갈무리11 사용을 정하고 있어 현행을 유지하며, 갈무리11까지 CDN으로 바꾸라는 지시가 있을 때만 단위를 연다.
+**결정 완료 — webpj 글꼴 문구는 현행 유지(AGENTS `309ffd034`, 2026-12-02 사용자 결정).** 공통 글꼴 줄이 ‘webpj, elecpj는 woff2 파일이 없는 글꼴은 Google Fonts CDN’에서 ‘webpj는 Google Fonts CDN을 대신 이용, elecpj는 fonts의 웹폰트’로 바뀌었다. 현재 webpj는 갈무리11 woff2(일반·굵은)를 공개 데이터 `www/data/fonts`에서 제공하고 일본어 Noto Sans JP만 CDN(`www/assets/japanese-asset-config.js`)을 쓴다. 2026-12-02 사용자 결정으로 이 현행(갈무리11 woff2 직접 제공·일본어 CDN)을 유지하며 변경 단위를 열지 않는다.
 
 <a id="cpp-delta"></a>
 
@@ -492,7 +492,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 **2026-12-02 정리(E1541 뒤, 세 인계 문서 동시 정리 요청).** 정리 직전 전문을 [E1541 뒤 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261202-through-wb04-e1541)에 바이트 수(92,210)·SHA-256과 함께 보관했다. 직전 정리 `9712f6e13` 뒤 WB 커밋 21개(E1521~E1540, `3fb6e070d` E1521 근거 보존 포함)와 CM `a2d33142d`(사용자 결정)·`e868f1e98`(E1541)를 반영했다.
 - **옮긴 것:** 0.1의 E1541 별도 요청 문단·goal 진행/중지 인계 문단·E1521~E1540 단위별 완료 줄 20개, 7.4의 끝난 세부 체크(EL-5a~c2·EL-8a 하위 7개·EL-8b1/b2a~b2d4·EL-8c1·EL-11a·b1·b2·e) 상세, 8절 E1520 뒤 기록.
-- **바로잡은 것:** 최신 cpppj 1433 → 1435(CP1435 3행 E1541 반영)·마지막 완료 단위 E1540 → E1541, 번들 5,899,478 → 5,900,611바이트·Electron 5,919,654 → 5,920,787바이트, AGENTS `4b9eb5a34`·`309ffd034` 반영(7.1·0.7·D-EL-4 해소, 3.5 webpj 글꼴 문구 결정 대기), 7.3 EL-8 상태, EL-13b README 범위. 완료됐으나 표시되지 않은 항목은 없었다.
+- **바로잡은 것:** 최신 cpppj 1433 → 1435(CP1435 3행 E1541 반영)·마지막 완료 단위 E1540 → E1541, 번들 5,899,478 → 5,900,611바이트·Electron 5,919,654 → 5,920,787바이트, AGENTS `4b9eb5a34`·`309ffd034` 반영(7.1·0.7·D-EL-4 해소, 3.5 webpj 글꼴 문구는 정리 직후 사용자 결정으로 현행 유지), 7.3 EL-8 상태, EL-13b README 범위. 완료됐으나 표시되지 않은 항목은 없었다.
 - **나눈 것:** EL-8b2d5 → a~c, EL-8b3 → a·b.
+- **정리 직후 사용자 결정(2026-12-02):** webpj 글꼴 현행 유지(3.5), 이번에 나눈 EL-8b2d5a~c·EL-8b3a·b 유지.
 
 **이전 정리.** 2026-12-01 E1520 뒤([보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261201-through-wb04-e1520))·E1505 뒤([보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261201-through-wb04-e1505-elecpj))·2026-11-30([보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261130-through-wb04-e1504-m4))·2026-11-29 E1504 뒤([보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261129-through-wb04-e1504))·E1488 뒤([보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261129-through-wb04-e1488))·2026-11-27 정리1381([E1380 전문](LEFT_JOBS.webpj.old.md#archive-webpj-20261127-through-wb04-e1380), [정리/검증 근거](docs/handoff-cleanup-1381-20261127.md))와 그 앞의 기록은 보관본의 날짜별 원문 7·8절에서 확인한다. AGENTS.md 기준은 `faecb9cb`(15차)·`2c8ca3bf`(글꼴)·`d047bf9a`(실행 파일 아이콘)·`11b16b77`(favicon)·`1fc63cb1`(정리 규칙)·`33aae129`(4차 와이드·8차 FSR)·`5920ad91b`(elecpj 신설)·`3d4fe4701`(elecpj 보완)·`29286ba26`(elecpj 4차 MCP)·`4b9eb5a34`(버전 줄 오타)·`309ffd034`(글꼴 문구)까지 반영했다. 그 뒤 `407527a9a`·`e831e3a09`·`b597a149e`는 dotnetpj 16차라 WB 변화가 없다.
