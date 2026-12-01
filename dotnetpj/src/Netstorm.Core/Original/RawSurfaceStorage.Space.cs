@@ -8,6 +8,13 @@ public sealed partial class RawSurfaceStorage
 {
     /// <summary>같은 깊이/비용/생산 장부와 실제 현재 접두를 사용하는 후처리다.</summary>
     private RawPostPop? _postPopExecutor;
+    /// <summary>실제 Teleport 생성 접두를 지연 생성 전후로 같은 함수에 연결한다.</summary>
+    private Action<int, uint>? _teleportPostPop;
+    /// <summary>현재 및 이후의 장기 PostPop이 같은 Teleport 접두를 사용하게 한다.</summary>
+    public void BindTeleportPostPop(Action<int, uint>? prefix)
+    {
+        _teleportPostPop = prefix; _postPopExecutor?.SetTeleportPrefix(prefix);
+    }
     /// <summary>같은 Hash/spot/표시/후처리와 현재 전송을 사용하는 등록기다.</summary>
     private RawPop? _popExecutor;
     /// <summary>같은 표시/Unpop/Pop을 원문 순서로 사용하는 프레임 실행기다.</summary>
@@ -29,6 +36,7 @@ public sealed partial class RawSurfaceStorage
                 if (Source() is { } source) post.BindLoadedCosts(source.LoadedTypes ?? throw new InvalidOperationException("실제 최초 자산 TYPE 표 누락"));
             }
             post.BindManaDiagnostics(new() { Checking = new(() => Checking().Read()), Assertion = AssertDisplay });
+            post.SetTeleportPrefix(_teleportPostPop);
             // 첫 Client 장치 등록 뒤에 생성되는 본체에도 같은 장치를 전달한다.
             if (_postPopDevices.AiNotice is not null && _edition == OriginalEdition.Patch1078)
             {

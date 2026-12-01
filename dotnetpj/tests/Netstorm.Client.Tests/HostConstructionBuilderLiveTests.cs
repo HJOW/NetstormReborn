@@ -42,9 +42,13 @@ public sealed partial class HostPriestWorldLiveTests
         session.ReleasePlayerRecordViews(); Assert.Throws<ObjectDisposedException>(() => body.Move(1, target, 0, 0)); Assert.Throws<ObjectDisposedException>(() => session.WorldConstructionBuilder);
     }
 
-    /// <summary>Teleport 표시 후처리가 없을 때 실제 생성 접두를 유지하고 경로 성공으로 취급하지 않는다.</summary>
-    [Fact, SupportedOSPlatform("windows")]
-    public void NativeBuilderPreservesCreatedPrefixWhenTeleportPostPopIsMissing()
+    /// <summary>실제 기준점에서 현재 생성자별 표시와 사제 경로 도착 시각을 반환한다.</summary>
+    [Theory, SupportedOSPlatform("windows")]
+    [InlineData(11)]
+    [InlineData(12)]
+    [InlineData(13)]
+    [InlineData(uint.MaxValue)]
+    public void NativeBuilderCreatesSelectedTailAndConstructionPath(uint effectType)
     {
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new BombStrikeContext(); var session = scene.Session; var owner = PrepareNativeBuilder(scene);
@@ -55,8 +59,18 @@ public sealed partial class HostPriestWorldLiveTests
         scene.Surface.Storage.Types[85].Flags2 |= 6; scene.Surface.Storage.Types[85].FootX = 1; scene.Surface.Storage.Types[85].FootY = 1;
         int target = session.BuildPlayerWorldHooks().Create!(85, 0); LightningPosition(session, target, 54, 60);
         Assert.Equal((uint)anchor, owner.LocateAnchor(1, 85, 54, 60)); int builder = session.Pool.FirstFree(true); session.PlayerProcessClock.Now = 10;
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.WorldConstructionBuilder.Move(1, target, 0, 0));
-        Assert.Contains("Teleport 선택 생성 접두 미연결", error.Message); Assert.Equal(session.PathStartState.TeleportType, session.Pool.Slot(builder)[10]); Assert.Equal(1, session.Pool.Slot(builder)[34]);
-        Assert.Null(session.CurrentPathRuntime(builder));
+        session.GameAux.StreakProcessTypeBox.Value = effectType;
+        if (effectType == 13)
+        {
+            scene.Surface.Storage.Types[13].ConstructorAddress = 0x12345678; InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.WorldConstructionBuilder.Move(1, target, 0, 0));
+            Assert.Contains("12345678", error.Message); Assert.Null(session.CurrentPathRuntime(builder)); Assert.Equal(0, session.WorldStreak.Size); Assert.Equal(0, session.WorldFieryTail.Size); return;
+        }
+        if (effectType == uint.MaxValue)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => session.WorldConstructionBuilder.Move(1, target, 0, 0)); Assert.Null(session.CurrentPathRuntime(builder)); Assert.Equal(0, session.WorldStreak.Size); Assert.Equal(0, session.WorldFieryTail.Size); return;
+        }
+        double arrival = session.WorldConstructionBuilder.Move(1, target, 0, 0); Assert.NotEqual(5, arrival);
+        Assert.Equal(session.PathStartState.TeleportType, session.Pool.Slot(builder)[10]); Assert.Equal(1, session.Pool.Slot(builder)[34]);
+        Assert.NotNull(session.CurrentPathRuntime(builder)); Assert.Equal(effectType == 12 ? 1 : 0, session.WorldStreak.Size); Assert.Equal(effectType == 11 ? 1 : 0, session.WorldFieryTail.Size);
     }
 }
