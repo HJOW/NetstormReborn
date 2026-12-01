@@ -5,7 +5,7 @@
 ## 1. 배경과 요구
 
 - **배경.** webpj 는 31미션·데모3·스커미시를 플레이할 수 있고 사용자가 캠페인1-1~2-3을 완주했다. 웹 범위에서 뺀 것은 Edit·멀티플레이·게임 종료·해상도/전체화면·파일 저장 등이다. elecpj 는 webpj 소스를 공유하면서 이것들을 더해 Windows·리눅스·맥 데스크톱 판을 만든다.
-- **AGENTS 요구 요약.** webpj 소스 공유, 전용 소스·산출물은 `elecpj/`, webpj 배포물에 elecpj 코드 금지, 공유 소스 수정은 양쪽 검사 통과. 4차는 WebMCP 방식, 5·7·9·15차는 cpppj 방식(파일 저장·로그·시나리오 편집·초기화 후 종료), 리눅스·맥은 `$HOME/.netstorm`, Windows 는 cpppj 와 같은 경로·같은 파일 형식. 8차는 FSR 1.0(WebGL2 셰이더 이식) 또는 준하는 업스케일링(기본 꺼짐, 1920/2560/3840 자동, 실질 1280), 안티앨리어싱은 후순위. 10차는 멀티·Edit 관련 버그 포함, 14차는 webpj JS 모드 API. 클릭하여 시작 화면 유지, 글꼴은 배포판 `fonts`(맥은 `Contents/Resources/fonts`), CDN 금지. 멀티는 TCP/IP 로컬만, 로컬 서버(cpppj `R.exe`)도 elecpj 안에 구현, TCP 불가 때만 대체 통신(외부 서버 금지, elecpj 끼리). 자동 업데이트·충돌 보고 업로드 금지, 렌더러·모드에 Node API 금지. 배포 스크립트는 Windows bat·리눅스/맥 sh, 매개변수·입력·빈 값 취소·압축 해제 후 실행 규칙은 cpppj/dotnetpj 와 같음, 맥은 macOS 에서 ad-hoc 서명. 실제 창 시험은 실행 확인 규칙 대상.
+- **AGENTS 요구 요약.** webpj 소스 공유, 전용 소스·산출물은 `elecpj/`, webpj 배포물에 elecpj 코드 금지, 공유 소스 수정은 양쪽 검사 통과. 4차는 WebMCP 우선·Electron45 미지원 시 [electron-mcp-server](https://github.com/ohah/electron-mcp-server) 사용(E1515 사용자 확정), 5·7·9·15차는 cpppj 방식(파일 저장·로그·시나리오 편집·초기화 후 종료), 리눅스·맥은 `$HOME/.netstorm`, Windows 는 cpppj 와 같은 경로·같은 파일 형식. 8차는 FSR 1.0(WebGL2 셰이더 이식) 또는 준하는 업스케일링(기본 꺼짐, 1920/2560/3840 자동, 실질 1280), 안티앨리어싱은 후순위. 10차는 멀티·Edit 관련 버그 포함, 14차는 webpj JS 모드 API. 클릭하여 시작 화면 유지, 글꼴은 배포판 `fonts`(맥은 `Contents/Resources/fonts`), CDN 금지. 멀티는 TCP/IP 로컬만, 로컬 서버(cpppj `R.exe`)도 elecpj 안에 구현, TCP 불가 때만 대체 통신(외부 서버 금지, elecpj 끼리). 자동 업데이트·충돌 보고 업로드 금지, 렌더러·모드에 Node API 금지. 배포 스크립트는 Windows bat·리눅스/맥 sh, 매개변수·입력·빈 값 취소·압축 해제 후 실행 규칙은 cpppj/dotnetpj 와 같음, 맥은 macOS 에서 ad-hoc 서명. 실제 창 시험은 실행 확인 규칙 대상.
 
 ## 2. 구조 (EL-0, 이번 단위)
 
@@ -41,7 +41,7 @@
 | EL-4 | 로그 파일(7차) `logs/yyyyMMddHHmmss.log` | 렌더러 오류·프레임 예외·렌더러 프로세스 종료가 파일에 남음 |
 | EL-5 | 해상도 목록·전체화면·종료 메뉴·전체화면 가장자리 스크롤 | cpppj 와 같은 목록, 전체화면 재실행 오류 없음 |
 | EL-6 | 업스케일링(8차, a FSR 1.0 이식 또는 준하는 방식) · b 안티앨리어싱(후순위) | 기본 꺼짐, 1920/2560/3840 자동, 미지원 환경 처리 |
-| EL-7 | 4차 MCP(WebMCP 방식) | Electron 의 Chromium 에서 WebMCP 지원 확인, 미지원이면 사용자 결정(D-EL-3) |
+| EL-7 | 4차 MCP(WebMCP 우선·미지원 시 electron-mcp-server) | 지원 판정 → 선택한 경로 연결 → 실제 조작/캡처/소리 포함 녹화·사용법(EL-7a~c) |
 | EL-8 | Edit(5차 맵 목록·9차 시나리오): a 목록·파일 · b 편집 세션 · c 저장 · d Test Battle·english 자동 생성 · e 시나리오 편집 UI | cpppj 와 같은 fort/english 파일 왕복, Test Battle 진입·복귀 |
 | EL-9 | LAN 멀티(3차): a 로컬 서버 · b TCP 전송 · c LAN UI·로비 · d 메타 장면 · e 전투 시작·재접속·저장 · f CP 변경·LAN 신규 파일 판정 · g 실물 검증 | elecpj 두 실행본 LAN 전투(사용자 확인), cpppj 와의 교차 접속은 추가 확인 |
 | EL-10 | 10차 중 멀티·Edit 관련 버그 재판정 | webpj 제외 13건의 elecpj 판정 기록 |
@@ -53,14 +53,14 @@
 
 - **리눅스 압축본 실행:** ZIP 은 `chrome-sandbox` 의 SUID 권한을 보존하지 않고, 비특권 user namespace 를 막는 배포판(예: Ubuntu 24.04)에서는 그대로 실행되지 않을 수 있다. EL-11c 에서 대응(실행 스크립트 옵션·AppImage 등)을 정한다.
 - **맥 서명:** 패키징하면 원래 서명이 깨지므로 macOS 에서 ad-hoc 서명을 다시 해야 한다. 공증하지 않으므로 사용자가 처음 실행할 때 경고를 해제해야 한다.
-- **WebMCP:** webpj 의 WebMCP 검증(E1372)은 Document API 를 지원하는 Chromium 에서 했다. Electron 45.5.0 의 Chromium 지원 여부는 EL-7 에서 확인한다.
+- **WebMCP:** webpj 의 WebMCP 검증(E1372)은 Document API 를 지원하는 Chromium 에서 했다. Electron45.5.0의 지원/활성 가능 여부를 EL-7a에서 확인하고 미지원이면 지정된 electron-mcp-server를 쓴다(E1515).
 - **CSP:** 모드 실행기는 sandbox srcdoc iframe 안에서 Blob Worker 를 만든다. 상위 문서 CSP 가 iframe 에 상속되므로, CSP 는 이 경로와 함께 검증하는 EL-12 에서 넣는다.
 
-## 6. 사용자 결정 대기
+## 6. 사용자 결정과 남은 대기
 
 - **D-EL-1** elecpj 렌더러 번들을 Git 에 넣지 않는다(이번 단위 기본값). webpj 처럼 추적하려면 `.gitignore` 와 신선도 검사를 추가한다.
 - **D-EL-2** 인트로 영상: cpppj 에는 있고 webpj 는 제외(E1202)했다. AGENTS elecpj 항목에 언급이 없어 지금은 제외로 둔다.
-- **D-EL-3** Electron 에서 WebMCP 를 쓸 수 없을 때의 대안(메인 프로세스가 같은 도구를 로컬 MCP 로 노출 등).
+- **D-EL-3 확정(E1515).** 수정 AGENTS.md `29286ba26`와 2026-12-01 사용자 지시에 따라 Electron45 WebMCP 미지원 시 electron-mcp-server를 사용한다. 로컬 설치/동봉·Netstorm 전용 CDP 대상·Node 격리와 실제 소리 포함 녹화까지 EL-7a~c에서 검증한다. [결정 근거](elecpj-webmcp-fallback-20261201.md)
 - **AGENTS 남은 줄:** 별도 실행 파일 문서화(182줄)·`wepbj` 오타(183줄)·주석 규칙 대상(195줄)·작업 전 읽을 문서에 LEFT_JOBS.webpj.md 누락(196줄)·배포 스크립트 규칙 대상(206줄)·진행 요약 대상(213줄)에 elecpj 가 아직 없다. 이 단위는 elecpj 코드에도 주석 규칙을 적용했다.
 
 ## 7. 검증 (E1506)
