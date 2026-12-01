@@ -2414,3 +2414,5 @@ cpppj/src/o/RawFieryTailLifetime.cpp	Netstorm.Core/Original/RawFieryTailLifetime
 cpppj/src/o/RawFieryTailLifetime.h	Netstorm.Core/Original/RawFieryTailLifetime.cs	39410e50728a51015136a6b74355435bf506c719	L1
 cpppj/src/o/RawFieryTailFrame.cpp	Netstorm.Core/Original/RawFieryTailFrame.cs	9dae7c1a58a8051bf8bf499eedf6dd0064354b8f	L1
 cpppj/src/o/RawFieryTailFrame.h	Netstorm.Core/Original/RawFieryTailFrame.cs	9dae7c1a58a8051bf8bf499eedf6dd0064354b8f	L1
+cpppj/src/o/FieryTailVisualSystem.cpp	Netstorm.Core/Original/FieryTailVisualSystem.cs	29286ba267739c1e2aa0df44e1d6b2211325a95e	port
+cpppj/src/o/FieryTailVisualSystem.h	Netstorm.Core/Original/FieryTailVisualSystem.cs	29286ba267739c1e2aa0df44e1d6b2211325a95e	port
