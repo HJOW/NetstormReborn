@@ -17,4 +17,3 @@ export function editorFileIpcScene(t) {
     vm.runInNewContext(fs.readFileSync(new URL('../preload/preload.js', import.meta.url), 'utf8'), { require: () => ({ ipcRenderer, contextBridge: { exposeInMainWorld: (name, value) => { assert.equal(name, 'netstormHost'); host = value; } } }), console });
     const files = createEditorFiles(host); t.after(() => { device.dispose(); assert.equal(path.dirname(base), parent); assert.ok(path.basename(base).startsWith('netstorm-editor-file-ipc-')); fs.rmSync(base, { recursive: true }); }); return { base, sourceRoot, workRoot, metadataRoot, original, device, host, files };
 }
-

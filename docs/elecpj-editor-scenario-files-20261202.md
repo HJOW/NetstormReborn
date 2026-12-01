@@ -13,3 +13,5 @@ Save는 최초 전체 바이트와 현재 파일을 비교한 뒤 atomic 전체 
 Node26 관련13/13(16.621초, `elecpj/out/e1573-focused.log`)·Node22 같은13/13(24.521초, `e1573-node22-focused.log`)·lint 통과다. 제품 Scenario UI/모델·실제 미션 reader/Test Battle 진입 연결은 후속이다. 실제 게임 창·대본 명령은 실행하지 않았으며 원본/CD·공유 웹 소스/번들은 변경하지 않았다. E1572 정기 웹 Node26 전체 검사 동안 공유 소스는 그대로 유지했다.
 
 Electron 전체246/246(107.290초, 실패/취소/미실행0, `elecpj/out/e1573-electron-tests.log`)·대응표210행(port27/todo161)·경계57파일/직접throw29곳·`git diff --check`도 통과했다. 공유 두 번들은E1572와 같다.
+
+신규 공통 support의 stage 검사에서 발견한 끝 빈 줄1개 경고는 직후 공백 정리로 해소했다. 코드 동작은 바뀌지 않았으며 정리 뒤 stage 포함 `git diff --check`를 다시 통과시켰다.
