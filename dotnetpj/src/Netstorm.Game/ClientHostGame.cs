@@ -759,14 +759,7 @@ public sealed partial class ClientHostGame : Game
                     ScreenSize = () => ClientSurfaceGlobals.RootScreenSize(_driver.Screen),
                     FormPacket = buffer => formPackets.Add(buffer.ToArray()),
                     ConstructionMoney = (player, notice) => ClientConstructionPacketSender.SendMoney(_gameplay, _surfaceGlobals, _connections, player, notice),
-                    ConstructionFinancial = new()
-                    {
-                        Format = (pattern, name) => MessageTextFormat.Warning(pattern, System.Text.Encoding.Latin1.GetBytes(name)),
-                        TellOthers = (player, text) => ClientConstructionPacketSender.SendTell(_gameplay, _surfaceGlobals, _connections, player, System.Text.Encoding.Latin1.GetBytes(text), true),
-                        TellPlayer = (player, text) => ClientConstructionPacketSender.SendTell(_gameplay, _surfaceGlobals, _connections, player, System.Text.Encoding.Latin1.GetBytes(text), false),
-                        Tell = ShowNativeConstructionTell,
-                        SendReject = (player, notice) => ClientConstructionPacketSender.SendReject(_gameplay, _surfaceGlobals, _connections, player, notice),
-                    },
+                    ConstructionFinancial = NativeConstructionFinancial(),
                     // WP-4a 파생 수신·변경·원격 삭제는 같은 Host의 전체 가상 삭제 분배로 보낸다. 일반 삭제 Pre/Post로 대신하지 않는다.
                     // 근거: cpppj RawCampaignSession.cpp의 고정 수신 2d/2e/65·53h·62h와 개발자 destroy·간헐천 채집 삭제가 같은 세션 분배를 쓴다.
                     // 호출 시점에 WP-3 분배가 설치되어 있으므로 지연 조회로 잇는다.

@@ -26,6 +26,8 @@ public sealed partial class ConstructionPlaceState
     public UIntBox? SharedNoIslandType { get; set; }
     /// <summary>같은 장기 다리 TYPE owner다.</summary>
     public UIntBox? SharedBridgeType { get; set; }
+    /// <summary>상자가 아닌 현재 다리 역할을 각 소비 위치에서 읽는다.</summary>
+    public Func<uint>? SharedBridgeTypeRead { get; set; }
     /// <summary>같은 장기 다리 수명 owner다.</summary>
     public IntBox? SharedBridgeLife { get; set; }
     /// <summary>실제 배치의 진단 복귀 뒤 현재 패턴 역할을 선택한다.</summary>
@@ -37,7 +39,7 @@ public sealed partial class ConstructionPlaceState
     /// <summary>현재 받침 TYPE를 읽는다.</summary>
     public uint CurrentNoIslandType() => SharedNoIslandType?.Value ?? NoIslandType;
     /// <summary>현재 다리 TYPE를 읽는다.</summary>
-    public uint CurrentBridgeType() => SharedBridgeType?.Value ?? BridgeType;
+    public uint CurrentBridgeType() => SharedBridgeTypeRead?.Invoke() ?? SharedBridgeType?.Value ?? BridgeType;
     /// <summary>현재 다리 수명을 읽는다.</summary>
     public int CurrentBridgeLife() => SharedBridgeLife?.Value ?? BridgeLife;
     /// <summary>실제 decoder 생성 위치에서 현재 여덟 역할을 읽는다.</summary>
@@ -107,6 +109,7 @@ public sealed partial class RawConstructionPlace
     /// <summary>조각 개수를 사전 대조한 뒤 비용→abstract/HP/프레임/단어→소유자/Pop 순서로 놓는다.</summary>
     public void Place(ConstructionPlaceRequest request)
     {
+        _state.LifetimeCheck?.Invoke();
         RequirePlacement(); ConstructionType(request.Type);
         if (request.Player == 9) throw new InvalidOperationException("건설 배치 Player가 서버 번호다(playerId != GAME_SERVER_ID)");
         PriestPlainCanonType meta = _frames![(int)request.Type]; CanonDecoder decoder = PlacementDecoder(request, meta, _state.PatternTypes); int pieces = 0;
@@ -158,6 +161,7 @@ public sealed partial class RawConstructionPlace
     /// <summary>선언 개수와 별개로 실제 decoder 칸의 현재 SID를 늦게 읽고 후행 진단까지 수행한다.</summary>
     public void ActualPlace(ConstructionPlaceRequest request, uint declaredCount, Func<uint, ushort> sidReader)
     {
+        _state.LifetimeCheck?.Invoke();
         RequirePatch(); RequirePlacement(); ArgumentNullException.ThrowIfNull(sidReader);
         if (request.Type >= _types.Count) throw new ArgumentOutOfRangeException(nameof(request), "실제 건설 TYPE 물리 범위");
         OriginalTypeRecord selectedType = _types[(int)request.Type];

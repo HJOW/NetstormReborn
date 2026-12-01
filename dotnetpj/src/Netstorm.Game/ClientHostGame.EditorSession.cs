@@ -130,6 +130,7 @@ public sealed partial class ClientHostGame
             session.BuildCarrierDropPointWorldDevices(_surfaceGlobals.Construction);
             // 취소 수신도 같은 장기 Canon/지도와 실제 전체 가상 삭제를 사용한다.
             session.BuildConstructionFailureWorldDevices(_surfaceGlobals.Construction);
+            session.BuildConstructionPlaceWorldDevices(_surfaceGlobals.Construction, NativeConstructionFinancial());
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);

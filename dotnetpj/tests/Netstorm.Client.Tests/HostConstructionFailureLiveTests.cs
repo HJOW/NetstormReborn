@@ -57,4 +57,33 @@ public sealed partial class HostPriestWorldLiveTests
         runtime.Dispose(); session.ReleasePlayerRecordViews();
         Assert.Throws<ObjectDisposedException>(() => clear.Clear(new(84, 50, 60, 0, 0, 1)));
     }
+
+    /// <summary>실제 배치는 같은 SP·소유권·Pop을 사용하고 반납 뒤 이전 본체를 거부한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeConstructionPlaceUsesActualSpOwnerAndPop()
+    {
+        using var scene = new BombStrikeContext(); var session = scene.Session; var owner = PrepareConstructionFailure(scene);
+        scene.Surface.Storage.BindFactoryPostPopLevel(new Audio.SceneMusicVirtualCount(scene.Surface).Count);
+        session.BuildConstructionFailureWorldDevices(owner);
+        var presentation = new ConstructionPlaceHooks
+        {
+            SendMoney = (_, _) => throw new IOException("미선택 환불"), Format = (_, _) => throw new IOException("미선택 서식"),
+            TellOthers = (_, _) => throw new IOException("미선택 안내"), TellPlayer = (_, _) => throw new IOException("미선택 안내"),
+            Tell = _ => throw new IOException("미선택 안내"), SendReject = (_, _) => throw new IOException("미선택 취소"),
+        };
+        session.BuildConstructionPlaceWorldDevices(owner, presentation); RawConstructionPlace place = session.WorldConstructionPlace;
+        Assert.Same(session.Pool, place.Pool); Assert.Throws<InvalidOperationException>(() => session.BuildConstructionPlaceWorldDevices(owner, presentation));
+        using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage); NuggetGround(scene);
+        session.Gameplay.Authority.Server = true; session.MissionPlayer.BattleOwner = 1; session.WorldGlobals.MissionPost = false;
+        scene.Surface.Storage.Types[85].Cost = 10; session.Sp.Set(2, BitConverter.SingleToUInt32Bits(25));
+        int sid = session.BuildPlayerWorldHooks().Create!(85, 0);
+        var request = new ConstructionPlaceRequest(85, 50, 60, 0, 0, 2, ReadOnlyMemory<ushort>.Empty, 0, 0);
+        place.ActualPlace(request, 1, _ => checked((ushort)sid));
+        Assert.Equal(15f, BitConverter.UInt32BitsToSingle(session.Sp.Get(2))); Assert.Equal(2, session.Pool.Slot(sid)[34]);
+        Assert.Equal(0, session.Pool.Slot(sid)[40] & 1);
+        Assert.Equal(0, session.Pool.Slot(sid)[11] & RawSidPool.VoidBit);
+        runtime.Dispose(); session.ReleasePlayerRecordViews();
+        Assert.Throws<ObjectDisposedException>(() => place.ActualPlace(request, 1, _ => checked((ushort)sid)));
+        Assert.Throws<ObjectDisposedException>(() => place.Refund(session.GameAux.NuggetTypeBox.Value, 2));
+    }
 }

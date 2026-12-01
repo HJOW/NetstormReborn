@@ -16,6 +16,8 @@ public sealed partial class ConstructionPlaceState
     public Func<uint>? SharedPlayerKnown { get; set; }
     /// <summary>같은 장기 너겟 TYPE owner를 빌린다.</summary>
     public UIntBox? SharedNuggetType { get; set; }
+    /// <summary>실제 Session이 빌린 본체의 사용 가능 수명을 확인한다. 독립 입력은 생략한다.</summary>
+    public Action? LifetimeCheck { get; set; }
     /// <summary>현재 로컬 번호이며 초기 사본을 만들지 않는다.</summary>
     public uint CurrentLocalPlayer() => SharedLocalPlayer?.Invoke() ?? LocalPlayer;
     /// <summary>현재 PlayerKnown의 비영 또는 독립 bool이다.</summary>
@@ -74,6 +76,7 @@ public sealed partial class RawConstructionPlace
     /// <summary>현재 TYPE 비용을 signed64로 절삭한 낮은 DWORD를 환불한다. CD는 양수 통지만 보낸다.</summary>
     public void Refund(uint type, uint player)
     {
+        _state.LifetimeCheck?.Invoke();
         OriginalTypeRecord record = ConstructionType(type); bool patch = Pool.Edition == OriginalEdition.Patch1078;
         if (patch && type == _state.CurrentNuggetType()) return;
         double cost = record.Cost;
@@ -84,6 +87,7 @@ public sealed partial class RawConstructionPlace
     /// <summary>전투 표시 중의 현재 로컬 Player는 범위 검사 없이 읽고 나머지는1~8만 읽는다.</summary>
     public float Money(uint player)
     {
+        _state.LifetimeCheck?.Invoke();
         RequirePatch();
         if (_state.CurrentBattleShown() && player == _state.CurrentLocalPlayer()) return _hooks.StoredSp!(_state.CurrentLocalPlayer());
         int number = unchecked((int)player); return number > 0 && number < 9 ? _hooks.StoredSp!(player) : 0f;
@@ -91,6 +95,7 @@ public sealed partial class RawConstructionPlace
     /// <summary>현재 로컬 여부에 따라 원문 로컬 또는 지정 Player 가산 함수를 선택한다.</summary>
     public void AddMoney(uint player, float delta)
     {
+        _state.LifetimeCheck?.Invoke();
         RequirePatch(); if (player == _state.CurrentLocalPlayer()) _hooks.AddLocalSp!(delta); else _hooks.AddPlayerSp!(player, delta);
     }
     /// <summary>CD에 존재하지 않는 SP 조회/가산의 직접 호출을 거부한다.</summary>

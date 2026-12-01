@@ -62,6 +62,7 @@ public sealed partial class RawConstructionPlace
     /// <summary>비용 부족 비트를 먼저 켠 뒤 권한별 안내·환불 또는 차감을 원문 순서로 실행한다.</summary>
     public void ChargeShortfall(uint type, uint player, float x, float y, uint argument, uint direction)
     {
+        _state.LifetimeCheck?.Invoke();
         RequirePatch();
         Memory<byte> selected = _currentFinancialPlayers is not null ? FinancialPlayers() : _financialPlayers;
         float cost = ConstructionType(type).Cost;
@@ -85,6 +86,7 @@ public sealed partial class RawConstructionPlace
     /// <summary>환불의 현재 TYPE/상태 재조회가 끝난 뒤 원래 좌표와 하위 BYTE 인자를 취소 통지한다.</summary>
     public void Reject(uint type, uint player, float x, float y, uint argument, uint direction)
     {
+        _state.LifetimeCheck?.Invoke();
         RequirePatch(); Refund(type, player);
         NeedFinancial(_hooks.SendReject)(player, new() { X = x, Y = y, Type = unchecked((byte)type), Argument = unchecked((byte)argument), Direction = unchecked((byte)direction) });
     }
