@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계: **EL-0~EL-4, EL-5a·b·c1·c2, EL-11a·b1·b2·e 완료(WB04-E1525).** Windows x64 ZIP 압축 해제 실행, ARM64 ZIP 정적 검사, 원본 창 아이콘을 확인했다. 단계별 진행과 다음 순서는 [LEFT_JOBS.webpj.md 7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창을 띄우는 시험은 AGENTS.md의 "별도 창이 뜨는 작업" 실행 확인 규칙을 따른다.
+> 현재 단계: **EL-0~EL-4, EL-5a·b·c1·c2, EL-11a·b1·b2·e, EL-8 파일/목록/이관/IPC 완료(WB04-E1529).** Edit 메뉴·실제 편집 세션은 연결 중이다. 단계별 진행과 다음 순서는 [LEFT_JOBS.webpj.md 7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창을 띄우는 시험은 AGENTS.md의 "별도 창이 뜨는 작업" 실행 확인 규칙을 따른다.
 
 ## 폴더 구조
 
@@ -79,6 +79,8 @@ elecpj\package-windows-arm64.bat "H:\배포\Netstorm-arm64.zip"
 x64 ZIP 압축 해제 후 실제 실행과 ARM64 ZIP 압축 해제 정적 검사를 마쳤다. ARM64 실제 실행은 대상 장치 확인으로 남는다. [Windows 배포 검증](../docs/elecpj-windows-distribution-20261201.md)
 
 ## 실행 경로와 저장
+
+- 편집용 기존 loose 맵/시나리오는 배포판 `resources/editor-maps/d`(개발은 보호된 `originals/d`)에서 읽고 사용자 `CustomMaps/d`에 최초 이관한다. 일반 미션 자료 `resources/data`와 분리돼 있다. 목록 IPC·이관 장부/삭제 표식과 종료 때 lease 반납까지 확인했으며 메뉴 연결은 후속이다. [목록 IPC 검증](../docs/elecpj-editor-catalog-ipc-20261201.md)
 
 - 원본 ICO를 favicon과 Windows 창16/32픽셀 아이콘으로 사용한다. 실제 배포 창의 두 아이콘은 원본과 차이0픽셀이며 다른 플랫폼의 창은 원본32픽셀 PNG를 사용한다. [검증](../docs/elecpj-icons-20261201.md)
 

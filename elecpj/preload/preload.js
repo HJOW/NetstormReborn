@@ -24,6 +24,8 @@ const IPC_REQUEST_CLOSE = 'netstorm:request-close';
 const IPC_DISPLAY = 'netstorm:display';
 // 전체화면만 제어하는 고정 통로다. 창이나 임의 IPC는 노출하지 않는다.
 const IPC_SCREEN_MODE = 'netstorm:screen-mode';
+// 파일 경로 없이 맵 목록 표시 값만 전송한다.
+const IPC_EDITOR_CATALOG = 'netstorm:editor-catalog';
 // 한 구독의 늦은 반납이 다른 정상 종료 구독의 준비 상태를 지우지 않게 한다.
 let closeSubscriptions = 0;
 
@@ -53,6 +55,8 @@ function displayRequest(request) {
 const netstormHost = Object.freeze({
     kind: 'electron',
     info: () => ipcRenderer.invoke(IPC_HOST_INFO),
+    // API는 목록 하나뿐이다. 메인에서 caller·필드·크기와 보호 파일 namespace를 검증한다.
+    editorCatalog: Object.freeze({ list: (input = {}) => { const result = ipcRenderer.sendSync(IPC_EDITOR_CATALOG, input); if (!result?.ok) throw new Error(result?.error || '편집 맵 목록 응답 실패'); return result.value; } }),
     // 창 크기와 파일 게시가 모두 성공한 뒤 변경된 두 축을 돌려준다.
     display: Object.freeze({ read: () => displayRequest({ op: 'read' }), apply: (width, height) => displayRequest({ op: 'apply', width, height }) }),
     // 현재 모드는 동기로 읽고 실제 전환은 OS 사건을 기다리는 비동기 요청으로 처리한다.

@@ -54,6 +54,7 @@ class EditorCatalogWorkspace {
     }
     // Linux/macOS에서도 원본 ASCII 대소문자 별칭을 현재 실제 파일에 대응시킨다. 중복 별칭은 임의 선택하지 않는다.
     #physical(files, key) {
+        if (process.platform === 'win32') return path.relative(files.root, files.resolvePath(key.split('/').join(path.sep))) || '.'; // Windows native 실제 표기로 대응해 파일마다 폴더 전체를 다시 열거하지 않는다.
         let current = '.';
         for (const part of key.split('/')) { // 각 부모와 선택한 항목을 파일 장치의 링크 검사에 다시 통과시킨다.
             let names;

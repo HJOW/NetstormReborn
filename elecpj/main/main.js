@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
 const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell } = require('electron');
-const { APP_SCHEME, APP_HOST, contentRoots, resolveRequestFile, isAppUrl, userDataRoot } = require('./app-paths.js');
+const { APP_SCHEME, APP_HOST, REPO_ROOT, contentRoots, resolveRequestFile, isAppUrl, userDataRoot } = require('./app-paths.js');
 // 설정/진행은 native cfg, 모드는 제한된 JSON으로 저장하는 호환 어댑터다.
 const { OptionsFileStore } = require('./options-file-store.js');
 // 렌더러의 파일 저장은 사용자 루트의 Captures 아래로만 받는다.
@@ -33,6 +33,8 @@ const { createQuitGate } = require('./quit-gate.js');
 const { makeDisplayHandler } = require('./display-ipc.js');
 // 비동기 전체화면 전환과 확인된 C++ 호환 저장을 소유한다.
 const { createScreenModeController } = require('./screen-mode.js');
+// 보호된 맵 목록만 제공하고 파일/Node 권한은 메인에 남긴다.
+const { EditorCatalogDevice, editorCatalogRoots, makeEditorCatalogHandler } = require('./editor-catalog-ipc.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -59,6 +61,8 @@ const IPC_REQUEST_CLOSE = 'netstorm:request-close';
 const IPC_DISPLAY = 'netstorm:display';
 // 읽기와 제한된 비동기 모드 변경/상태 알림만 제공한다.
 const IPC_SCREEN_MODE = 'netstorm:screen-mode';
+// 맵 목록의 갱신/표시 입력만 받는 고정 통로다.
+const IPC_EDITOR_CATALOG = 'netstorm:editor-catalog';
 
 // 사용자 루트를 한 번만 확정해 프로필/저장/로그가 같은 위치를 사용한다.
 const USER_DATA_ROOT = userDataRoot();
@@ -74,6 +78,8 @@ let mainWindow = null;
 let currentDisplay = { width: INITIAL_WIDTH, height: INITIAL_HEIGHT };
 // 단일 창이 소유하는 전체화면 전환 장치다. 창 반납 때 타이머도 반납한다.
 let screenMode = null;
+// 첫 유효한 Edit 목록 요청에서만 만들고 앱 수명에 이관 장부/lease를 공유한다.
+let editorCatalog = null;
 const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await screenMode?.prepareQuit(); session.defaultSession.flushStorageData(); }, quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
@@ -127,11 +133,18 @@ function isTrustedSender(event) {
     return Boolean(frame && frame.parent === null && isAppUrl(frame.url));
 }
 
+// 자기 목록 owner만 한 번 반납하고 실패 원인도 기존 공통 로그에 남긴다.
+function disposeEditorCatalog() {
+    const current = editorCatalog; editorCatalog = null;
+    try { current?.dispose(); } catch (error) { errorLog.record('error', 'editor-catalog.dispose', '편집 목록 파일 장치 반납 실패', { error }); }
+}
+
 // 실행 환경 조회·제한된 문자열 저장·확인된 전체 초기화·게임 종료의 고정 IPC 기능을 등록한다.
 function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
     currentDisplay = store.getDisplay();
     screenMode = createScreenModeController({ store, getWindow: () => mainWindow, changed: (state) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_SCREEN_MODE, state); }, onError: (error) => errorLog.record('error', 'screen-mode.rollback', '화면 모드 자동 복구 실패', { error }) });
+    ipcMain.on(IPC_EDITOR_CATALOG, makeEditorCatalogHandler({ getCatalog: () => editorCatalog ??= new EditorCatalogDevice(editorCatalogRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, repositoryRoot: REPO_ROOT, userRoot: USER_DATA_ROOT })), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'editor-catalog.request', '편집 맵 목록 요청 실패', { error }) }));
     ipcMain.on(IPC_SCREEN_MODE, (event, ...args) => { event.returnValue = isTrustedSender(event) && args.length === 0 ? { ok: true, value: screenMode.read() } : { ok: false, error: '허용하지 않은 화면 모드 조회입니다.' }; });
     ipcMain.handle(IPC_SCREEN_MODE, async (event, ...args) => {
         try { if (!isTrustedSender(event) || args.length !== 1) throw new Error('허용하지 않은 화면 모드 호출입니다.'); return { ok: true, value: await screenMode.request(args[0]) }; }
@@ -176,7 +189,7 @@ async function createMainWindow() {
     mainWindow = window;
     // cpppj WM_CLOSE처럼 별도 게임 확인 없이 정리한다. 부팅 전에는 일반 창 닫기 경로를 허용한다.
     window.on('close', (event) => { if (quitGate.request(window.webContents)) event.preventDefault(); });
-    window.on('closed', () => { screenMode.dispose(); if (mainWindow === window) mainWindow = null; });
+    window.on('closed', () => { screenMode.dispose(); disposeEditorCatalog(); if (mainWindow === window) mainWindow = null; });
     // 부팅 전 콘솔·렌더러 프로세스 종료도 JS 전역 핸들러에 의존하지 않고 기록한다.
     window.webContents.on('console-message', makeConsoleLogHandler(errorLog));
     window.webContents.on('render-process-gone', (event, details) => {
@@ -211,6 +224,7 @@ app.whenReady().then(async () => {
 
 // 게임은 창 하나로 동작하므로 창이 모두 닫히면 맥을 포함한 모든 OS 에서 종료한다. (2026-12-01 WB04-E1506)
 app.on('window-all-closed', () => app.quit());
+app.on('will-quit', disposeEditorCatalog);
 // GPU/유틸리티 자식 종료와 정상 종료 직전 활동도 같은 프로세스 로그에 남긴다.
 app.on('child-process-gone', (event, details) => errorLog.record(details.reason === 'clean-exit' || (quitting && details.reason === 'killed') ? 'info' : 'error', 'child.gone', 'Electron 자식 프로세스 종료', { context: details }));
 app.on('before-quit', (event) => {

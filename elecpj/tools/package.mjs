@@ -60,7 +60,7 @@ export function packageLayout(directory, platform) {
 // 현재 빌드의 제한된 파일만 새로운 고유 스테이지로 준비한다. 기존 출력이나 사용자 저장을 지우지 않는다.
 export function stageApplication(parent = path.join(ROOT, 'out')) {
     fs.mkdirSync(parent, { recursive: true });
-    const stage = fs.mkdtempSync(path.join(path.resolve(parent), 'package-')), application = path.join(stage, 'application'), data = path.join(stage, 'data');
+    const stage = fs.mkdtempSync(path.join(path.resolve(parent), 'package-')), application = path.join(stage, 'application'), data = path.join(stage, 'data'), editorMaps = path.join(stage, 'editor-maps');
     fs.mkdirSync(application);
     // CommonJS 호스트와 preload는 모두 자체 파일/Node 내장 API만 사용한다.
     for (const directory of ['main', 'preload']) copyTree(path.join(ROOT, directory), path.join(application, directory));
@@ -73,14 +73,21 @@ export function stageApplication(parent = path.join(ROOT, 'out')) {
     fs.writeFileSync(path.join(application, 'package.json'), JSON.stringify({ name: 'netstorm-elecpj', productName: 'Netstorm', version: manifest.version, description: manifest.description, main: 'main/main.js', type: 'commonjs', author: 'HJOW' }, null, 2) + '\n');
     const dataRoot = path.join(REPOSITORY, 'webpj', 'www', 'data'); // fonts는 실행 파일 옆 별도 폴더로 한 번만 복사한다.
     copyTree(dataRoot, data, (source) => path.relative(dataRoot, source).split(path.sep)[0] !== 'fonts');
-    return { stage, application, data, electronVersion: manifest.devDependencies.electron };
+    // 편집용 loose 자료는 게임 data와 분리한다. 기존 캠페인/튜토리얼이 다른 fort로 덮이지 않아야 한다.
+    const legacyMaps = path.join(REPOSITORY, 'originals', 'd'), languages = new Set(['.fort', '.english', '.korean', '.japanese', '.german', '.french', '.spanish']);
+    fs.mkdirSync(path.join(editorMaps, 'd'), { recursive: true });
+    for (const entry of fs.readdirSync(legacyMaps, { withFileTypes: true })) { // 원본 폴더에서 일반 맵/언어 파일만 읽고 기존 공개 자산은 덮지 않는다.
+        if (!entry.isFile() || !languages.has(path.extname(entry.name).toLowerCase())) continue;
+        fs.copyFileSync(path.join(legacyMaps, entry.name), path.join(editorMaps, 'd', entry.name), fs.constants.COPYFILE_EXCL);
+    }
+    return { stage, application, data, editorMaps, electronVersion: manifest.devDependencies.electron };
 }
 
 // 실제 실행 폴더의 필수 자료·아이콘·외장 글꼴과 개발 파일 비포함을 검증한다.
 export function verifyPackage(directory, platform, arch) {
     const layout = packageLayout(directory, platform), application = path.join(layout.resources, 'app');
     // 필수 실행 파일/코어/원본 자료/두 언어 글꼴이 빠지면 성공으로 보고하지 않는다.
-    for (const file of [layout.executable, path.join(application, 'main', 'main.js'), path.join(application, 'preload', 'preload.js'), path.join(application, 'app', 'dist', 'netstorm-electron.bundle.js'), path.join(application, 'app', 'dist', 'options-host.cjs'), path.join(layout.resources, 'data', 'manifest.json'), path.join(layout.resources, 'data', 'netstorm.tarc'), path.join(layout.fonts, 'Galmuri11.woff2'), path.join(layout.fonts, 'NotoSansJP-VariableFont_wght.ttf'), path.join(directory, 'licenses', 'manifest.json')]) {
+    for (const file of [layout.executable, path.join(application, 'main', 'main.js'), path.join(application, 'preload', 'preload.js'), path.join(application, 'app', 'dist', 'netstorm-electron.bundle.js'), path.join(application, 'app', 'dist', 'options-host.cjs'), path.join(application, 'app', 'dist', 'editor-host.cjs'), path.join(layout.resources, 'data', 'manifest.json'), path.join(layout.resources, 'data', 'netstorm.tarc'), path.join(layout.resources, 'editor-maps', 'd', 'TEST01.fort'), path.join(layout.resources, 'editor-maps', 'd', 'TEST01.english'), path.join(layout.fonts, 'Galmuri11.woff2'), path.join(layout.fonts, 'NotoSansJP-VariableFont_wght.ttf'), path.join(directory, 'licenses', 'manifest.json')]) {
         if (!fs.statSync(file).isFile()) throw new Error('배포판 필수 파일이 없습니다: ' + file);
     }
     if (!fs.readFileSync(path.join(application, 'app', 'favicon.ico')).equals(fs.readFileSync(path.join(REPOSITORY, 'webpj', 'www', 'favicon.ico')))) throw new Error('원본 favicon 바이트가 다릅니다.');
@@ -117,7 +124,7 @@ export async function buildPackage({ platform = process.platform, arch = process
         asar: false, prune: false, overwrite: false, appVersion: '11.1.0', buildVersion: '11.1.0.0', appCopyright: 'Copyright 2026 HJOW',
         icon: path.join(ROOT, 'app', platform === 'win32' ? 'favicon.ico' : platform === 'darwin' ? 'icon.icns' : 'icon.png'),
         win32metadata: { CompanyName: 'HJOW', FileDescription: 'NetStorm 11.01', ProductName: 'NetStorm 11.01', OriginalFilename: 'Netstorm.exe' },
-        extraResource: [input.data],
+        extraResource: [input.data, input.editorMaps],
     });
     if (paths.length !== 1) throw new Error('배포판 출력 수가 올바르지 않습니다.');
     const directory = paths[0], layout = packageLayout(directory, platform);

@@ -22,7 +22,7 @@ function actualPath(value, io) {
             if (error.code !== 'ENOENT') throw error;
             present = false;
         }
-        if (present) return path.join(io.realpathSync(current), ...missing.reverse()); // 끊어진 링크의 realpath 실패를 없는 일반 경로로 바꾸지 않는다.
+        if (present) return path.join((io.realpathSync.native ?? io.realpathSync)(current), ...missing.reverse()); // native 실제 표기로 기존 폴더의 대소문자도 보존한다. 끊어진 링크 실패는 부재로 숨기지 않는다.
         const parent = path.dirname(current); if (parent === current) throw new Error('편집 경로의 실제 부모가 없습니다.');
         missing.push(path.basename(current)); current = parent;
     }
@@ -60,7 +60,7 @@ class EditorFiles {
         for (const protectedRoot of this.#protected) { // 루트 생성 뒤 원본을 향하도록 경로가 바뀌어도 다시 거부한다.
             if (contains(protectedRoot, actual)) throw new Error('편집 파일이 보호 루트 안에 있습니다.');
         }
-        return candidate;
+        return actual;
     }
     // 부재만 null이다. 디렉터리·링크·권한·과대 파일을 정상 부재로 처리하지 않는다.
     #status(configured) {

@@ -18,6 +18,12 @@ const output = path.resolve(process.argv[3] || fs.mkdtempSync(path.join(root, 'o
 assert.equal(fs.existsSync(userRoot), false, '새 검사 결과 폴더를 지정하십시오.'); fs.mkdirSync(output, { recursive: true });
 const store = new OptionsFileStore(userRoot); // 실제 사용자/설치 폴더를 수정하지 않는 격리 cfg다.
 store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language: 1 } }));
+// 선택한 편집 목록 시험은 실제 원본의 사본70개를 이번 사용자 폴더에만 준비한다.
+const testEditor = process.env.NETSTORM_TEST_EDITOR_CATALOG === '1', customDirectory = path.join(userRoot, 'CustomMaps', 'd');
+if (testEditor) {
+    fs.mkdirSync(customDirectory, { recursive: true });
+    for (let index = 0; index < 70; index++) fs.copyFileSync(path.join(root, '..', 'originals', 'd', 'TEST01.fort'), path.join(customDirectory, `IPC${String(index).padStart(3, '0')}.fort`)); // 원본은 읽고 격리된 작업본에만 쓴다.
+}
 const report = { verified, output, errors: [], ok: false }; // 실패도 같은 결과 파일에 보존한다.
 
 // Inspector의 Worker 자동 부착 없이 Runtime 읽기만 수행한다. 모드 Worker 준비 뒤 Playwright를 연결한다.
@@ -78,6 +84,20 @@ try {
     report.host = await page.evaluate(() => window.netstormHost.info());
     report.isolation = await page.evaluate(() => ({ require: typeof window.require, process: typeof window.process, url: location.href }));
     assert.equal(report.isolation.require, 'undefined'); assert.equal(report.isolation.process, 'undefined'); assert.equal(report.host.userDataRoot, userRoot);
+    if (testEditor) { // 실제 preload→자기 최상위 main IPC→보호 workspace→순수 목록 모델을 확인한다.
+        report.editor = { rejected: await page.evaluate(() => { try { window.netstormHost.editorCatalog.list({ path: '../outside.fort' }); return null; } catch (error) { return error.message; } }) };
+        assert.match(report.editor.rejected, /허용하지 않은/u); assert.equal(fs.existsSync(path.join(userRoot, 'Editor')), false);
+        const first = await page.evaluate(() => window.netstormHost.editorCatalog.list({ current: 'IPC069' }));
+        report.editor.first = { total: first.total, sample: first.rows.filter((row) => row.name.startsWith('IPC')).slice(0, 3).map((row) => row.name) };
+        assert.ok(first.total >= 70); assert.equal(first.rows.filter((row) => /^IPC\d{3}$/u.test(row.name)).length, 70); assert.equal(first.rows.find((row) => row.name === 'IPC069').checked, true);
+        fs.copyFileSync(path.join(root, '..', 'originals', 'd', 'TEST01.fort'), path.join(customDirectory, 'IPCLate.fort'));
+        const cached = await page.evaluate(() => window.netstormHost.editorCatalog.list({ refresh: false })), fresh = await page.evaluate(() => window.netstormHost.editorCatalog.list({}));
+        assert.equal(cached.total, first.total); assert.equal(fresh.total, first.total + 1); report.editor.counts = { first: first.total, cached: cached.total, fresh: fresh.total }; report.editor.selected = 'IPC069';
+        const broken = path.join(customDirectory, 'IPCInvalidLength.fort'); fs.writeFileSync(broken, Buffer.from([70, 0, 255, 255]), { flag: 'wx' });
+        report.editor.invalidFort = await page.evaluate(() => { try { window.netstormHost.editorCatalog.list({}); return null; } catch (error) { return error.message; } }); assert.match(report.editor.invalidFort, /섹션 길이.*IPCInvalidLength/u);
+        assert.equal(path.dirname(broken), customDirectory); fs.unlinkSync(broken); // 이번에 만든 격리 시험의 단일 파일만 지운다.
+        const recovered = await page.evaluate(() => ({ result: window.netstormHost.editorCatalog.list({}), state: window.netstorm.state })); assert.equal(recovered.result.total, fresh.total); assert.equal(recovered.state, 'mainMenu'); report.editor.recovered = true;
+    }
     report.favicon = await page.evaluate(async () => { const link = document.querySelector('link[rel="icon"]'); if (!link) throw new Error('favicon 연결 없음'); const response = await fetch(link.href); if (!response.ok) throw new Error('favicon 응답 실패'); return { url: link.href, bytes: Array.from(new Uint8Array(await response.arrayBuffer())) }; });
     assert.deepEqual(Buffer.from(report.favicon.bytes), fs.readFileSync(path.join(root, 'app', 'favicon.ico'))); delete report.favicon.bytes;
     if (process.platform === 'win32') { // 부모 검사만 Windows 창을 읽는다. 게임의 렌더러 권한은 늘리지 않는다.
@@ -95,7 +115,9 @@ try {
     await page.evaluate(() => window.netstorm.quit()).catch((error) => { if (!/closed|destroyed/u.test(error.message)) throw error; });
     await browser.close(); browser = null;
     report.exit = await Promise.race([exited, new Promise((resolve) => { const timer = setTimeout(() => resolve({ timeout: true }), 30000); exited.then(() => clearTimeout(timer)); })]);
-    assert.equal(report.exit.code, 0); assert.equal(JSON.parse(store.getItem('netstorm.settings')).values.soundVolume, 3); assert.deepEqual(report.errors, []); report.ok = true;
+    assert.equal(report.exit.code, 0); assert.equal(JSON.parse(store.getItem('netstorm.settings')).values.soundVolume, 3); assert.deepEqual(report.errors, []);
+    if (testEditor) { report.editor.leaseReleased = !fs.existsSync(path.join(userRoot, 'Editor', 'electron-catalog.lock')); assert.equal(report.editor.leaseReleased, true); }
+    report.ok = true;
 } catch (error) { report.error = error.stack ?? String(error); process.exitCode = 1; }
 finally {
     if (child.exitCode === null) child.kill(); await exited; await browser?.close().catch(() => {}); report.stderr = stderr;
