@@ -36,6 +36,12 @@ public sealed class EnergySupplyState
 /// <summary>Session이 이미 소유한 전역은 해당 읽기 위치에서 조회한다. 독립 원문 검사는 값형 상태를 사용한다.</summary>
 public sealed class EnergySupplyReads
 {
+    /// <summary>실제 Session을 반납한 뒤 기존 공급 본체의 재진입을 막는다.</summary>
+    public Action? LifetimeCheck { get; set; }
+    /// <summary>현재 지도 한계의 같은 정수 저장소다.</summary>
+    public Func<int>? MapLimit { get; set; }
+    /// <summary>실제 Client의 현재 치트 DWORD다.</summary>
+    public Func<uint>? UserCheat { get; set; }
     /// <summary>실제 편집 저장소의 현재 DWORD다.</summary>
     public Func<uint>? Editor { get; set; }
     /// <summary>실제 특수 저장소의 현재 DWORD다.</summary>
@@ -179,7 +185,7 @@ public sealed class RawEnergySupply
 
     /// <summary>이전 호출의 우회 결과를 저장하지 않는다.</summary>
     /// <returns>공급 검사를 우회하면 참이다.</returns>
-    private bool Override() => (Read(_state.Special, _reads.Special) != 0 || (Read(_state.Mission, _reads.Mission) != 0 && _state.UserCheat != 0)) && _state.Ignore != 0;
+    private bool Override() => (Read(_state.Special, _reads.Special) != 0 || (Read(_state.Mission, _reads.Mission) != 0 && Read(_state.UserCheat, _reads.UserCheat) != 0)) && _state.Ignore != 0;
 
     /// <summary>실제 TYPE를 다른 번호/그림 블록으로 치환하지 않는다.</summary>
     /// <param name="type">조회할 번호다.</param>
@@ -200,7 +206,7 @@ public sealed class RawEnergySupply
     {
         OriginalTypeRecord type = Type(number);
         float lowX = (float)((double)x - (type.FootX - 1)), lowY = (float)((double)y - (type.FootY - 1));
-        float limit = _mapLimit;
+        float limit = _reads.MapLimit?.Invoke() ?? _mapLimit;
         lowX = Math.Clamp(lowX, 1f, 255f); lowY = Math.Clamp(lowY, 1f, 255f);
         bool valid = x > 0 && y > 0 && x < limit && y < limit;
         return valid ? [Math.Min(x, lowX), Math.Min(y, lowY), Math.Max(x, lowX), Math.Max(y, lowY)] : [lowX, lowY, lowX, lowY];
@@ -214,6 +220,7 @@ public sealed class RawEnergySupply
     /// <returns>덮으면 참이다.</returns>
     public bool Covers(int provider, float centerX, float centerY, float sizeSquared)
     {
+        _reads.LifetimeCheck?.Invoke();
         ReadOnlySpan<byte> raw = Raw(provider);
         uint table = BinaryPrimitives.ReadUInt32LittleEndian(raw);
         uint entry = _hooks.ProviderEntry is { } providerEntry ? providerEntry(table) : throw new InvalidOperationException("에너지공급가상진입점미연결");
@@ -234,6 +241,7 @@ public sealed class RawEnergySupply
     /// <returns>공급 문자다.</returns>
     public string Collect(float x, float y, uint type, uint owner, int theme = -1)
     {
+        _reads.LifetimeCheck?.Invoke();
         float[] bounds = Bounds(type, x, y);
         float centerX = (float)(((double)bounds[0] + bounds[2]) * 0.5), centerY = (float)(((double)bounds[1] + bounds[3]) * 0.5);
         const float diagonal = 0.7071067690849304f;
@@ -278,6 +286,7 @@ public sealed class RawEnergySupply
     /// <returns>모두 대응하면 1이다.</returns>
     public uint Match(ref string available, string required, out string remainder, int theme = -1)
     {
+        _reads.LifetimeCheck?.Invoke();
         ArgumentNullException.ThrowIfNull(available); ArgumentNullException.ThrowIfNull(required);
         string free = CString(available); string wants = CString(required);
         if (free.Length > 255) throw new ArgumentOutOfRangeException(nameof(available), "에너지원본256바이트임시문자열범위오류");
@@ -313,6 +322,7 @@ public sealed class RawEnergySupply
     /// <returns>빈 요구는 1, 나머지는 대응 성공 시 수집 문자열의 원래 길이다.</returns>
     public uint Evaluate(float x, float y, uint type, uint owner, out string output)
     {
+        _reads.LifetimeCheck?.Invoke();
         if (Override()) { output = ""; return 1; }
         string collected = Collect(x, y, type, owner); uint length = unchecked((uint)collected.Length);
         string required = _hooks.Requirement is { } requirement ? requirement(type) : throw new InvalidOperationException("에너지TYPE요구문자열미연결");
@@ -326,6 +336,7 @@ public sealed class RawEnergySupply
     /// <returns>첫 비영 DWORD며 없으면 0이다. 목록의 count를 줄이지 않는다.</returns>
     public uint TakeSource()
     {
+        _reads.LifetimeCheck?.Invoke();
         if (unchecked((int)_selected.Count) <= 0) return 0;
         Span<uint> entries = _selected.Storage;
         for (uint index = 0; index < _selected.Count; index++)
@@ -342,6 +353,7 @@ public sealed class RawEnergySupply
     /// <param name="y">기준 Y다.</param>
     public void SortSources(string demand, float x, float y)
     {
+        _reads.LifetimeCheck?.Invoke();
         ArgumentNullException.ThrowIfNull(demand);
         uint[] kept = new uint[RawEnergySupplyLimits.SortKept]; int keptCount = 0;
         void Report(EnergySortDiagnostic diagnostic)

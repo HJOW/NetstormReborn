@@ -7,6 +7,22 @@ namespace Netstorm.Tests;
 // 2026-11-26 1.054에서 SL-3a 전체 EnergySupply용으로 추가했다.
 public sealed class RawEnergySupplyTests
 {
+    /// <summary>같은 본체가 현재 지도 한계와 미션 치트를 다시 읽고 특수 모드는 치트 조회를 건너뛴다.</summary>
+    [Fact]
+    public void SharedMapLimitAndCheatAreReadAtEachUse()
+    {
+        var pool = new RawSidPool(24000, false); var types = Enumerable.Range(0, 188).Select(_ => new OriginalTypeRecord()).ToArray();
+        types[50].FootX = 5; types[50].FootY = 1; types[50].Theme = 0;
+        var providers = new RawPostPopList { Entries = new uint[256] }; var selected = new RawPostPopList { Entries = new uint[30] };
+        var state = new EnergySupplyState { RadiusSquared = .1f, Mission = 1, Ignore = 1 }; int limit = 200, reads = 0; uint cheat = 0;
+        var supply = new RawEnergySupply(pool, types, providers, selected, new uint[81], 256, state,
+            new() { ProviderEntry = RawEnergySupply.EnergyProviderEntry, Requirement = _ => "w" },
+            new() { MapLimit = () => limit, UserCheat = () => { reads++; return cheat; } });
+        PlaceProvider(pool, 100, 0x00501ea0, 50, 111.5f, 60.5f, 1); providers.Append(100);
+        Assert.Equal("w", supply.Collect(110, 60, 50, 1)); limit = 100; Assert.Equal("", supply.Collect(110, 60, 50, 1));
+        cheat = 1; Assert.Equal(1u, supply.Evaluate(20, 20, 50, 1, out _)); cheat = 0; Assert.Equal(0u, supply.Evaluate(20, 20, 50, 1, out _));
+        int prior = reads; state.Special = 1; Assert.Equal(1u, supply.Evaluate(20, 20, 50, 1, out _)); Assert.Equal(prior, reads);
+    }
     /// <summary>188TYPE·공급 목록·30칸 선택·9×9 동맹·상태·갈고리로 본체를 묶는다.</summary>
     /// <returns>풀·본체·공급 목록·선택 목록이다.</returns>
     private static (RawSidPool Pool, RawEnergySupply Supply, RawPostPopList Providers, RawPostPopList Selected) Scene(

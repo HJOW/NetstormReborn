@@ -128,6 +128,8 @@ public sealed partial class ClientHostGame
             session.BuildCarrierPickupWorldDevices(_surfaceGlobals.Construction, _driver.Input);
             // Drop 좌표도 현재 지도 한계·전체 배치와 같은 실제 총 중심을 빌린다.
             session.BuildCarrierDropPointWorldDevices(_surfaceGlobals.Construction);
+            // 실제 에너지도 같은 장기 공급 상태·현재 지도/역할과 보호 TYPE 정의를 빌린다.
+            session.BuildNativeEnergyWorldDevices(assets.Definitions);
             // 취소 수신도 같은 장기 Canon/지도와 실제 전체 가상 삭제를 사용한다.
             session.BuildConstructionFailureWorldDevices(_surfaceGlobals.Construction);
             session.BuildConstructionPlaceWorldDevices(_surfaceGlobals.Construction, NativeConstructionFinancial());
