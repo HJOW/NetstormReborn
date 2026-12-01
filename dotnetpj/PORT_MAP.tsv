@@ -2412,3 +2412,5 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Energy.
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.ConstructionBuilder.cs	9b6a61ca7c673515640a88fcee4a07ff881dcf22	session
 cpppj/src/o/RawFieryTailLifetime.cpp	Netstorm.Core/Original/RawFieryTailLifetime.cs	39410e50728a51015136a6b74355435bf506c719	L1
 cpppj/src/o/RawFieryTailLifetime.h	Netstorm.Core/Original/RawFieryTailLifetime.cs	39410e50728a51015136a6b74355435bf506c719	L1
+cpppj/src/o/RawFieryTailFrame.cpp	Netstorm.Core/Original/RawFieryTailFrame.cs	9dae7c1a58a8051bf8bf499eedf6dd0064354b8f	L1
+cpppj/src/o/RawFieryTailFrame.h	Netstorm.Core/Original/RawFieryTailFrame.cs	9dae7c1a58a8051bf8bf499eedf6dd0064354b8f	L1
