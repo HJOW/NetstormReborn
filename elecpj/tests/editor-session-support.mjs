@@ -39,9 +39,12 @@ export function editorCheckpointScene(t, kind = 'existing', additionalServices =
     config.set('fortSpec', 'd/{local.1}.fort'); config.set('startupStateCheck', 0); config.set('registeredSubId', 12345);
     const devices = new EditorFortFileDevices(files, source, config, { currentName: () => names.current, selectFileSpec: () => {}, fileSpecKey: () => 'fortSpec', assertion: (line) => { throw new Error('경로 진단:' + line); } });
     const file = devices.currentPath(); if (kind === 'existing') files.prepare(file, original); else if (kind === 'invalid') files.prepare(file, Uint8Array.of(1, 2, 3, 4));
-    const inputQueue = new InputQueue(), extension = makeExistingEditorWorldInstall(), configure = extension.configureOwner, randomGlobals = new ClientRandomGlobals(), subscriberGlobals = new ClientSubscriberGlobals(), playerRecords = new ClientPlayerRecords(), coreDataGlobals = new ClientCoreDataGlobals(); playerRecords.bindCoreData(coreDataGlobals); let owner;
-    extension.configureOwner = (current) => { configure(current); owner = current; }; // 신뢰한 설치 훅이 같은 실제 owner를 내부 조립에만 빌린다.
+    const inputQueue = new InputQueue(), extension = makeExistingEditorWorldInstall(), randomGlobals = new ClientRandomGlobals(), subscriberGlobals = new ClientSubscriberGlobals(), playerRecords = new ClientPlayerRecords(), coreDataGlobals = new ClientCoreDataGlobals(); playerRecords.bindCoreData(coreDataGlobals); let owner;
     const setConfig = (key, value) => { events.push(['config', key]); config.set(key, decode(value)); };
+    // 함수형 추가 입력은 실제 Client를 먼저 준비해 같은 owner들을 외곽 생성자에 전달하는 시험에 사용한다.
+    const selectedServices = typeof additionalServices === 'function' ? additionalServices({ game, randomGlobals, subscriberGlobals, playerRecords, coreDataGlobals }) : additionalServices;
+    const selectedExtension = selectedServices.worldInstall ?? extension, selectedConfigure = selectedExtension.configureOwner;
+    selectedExtension.configureOwner = (current) => { selectedConfigure(current); owner = current; };
     const session = new RawCampaignSession(game, { read: () => { throw new Error('checkpoint 밖 VFS 읽기'); } }, { sections: [] }, 'thewarbegins', {
         worldInstall: extension, unixSeconds: () => 1700000000, soundNames: new SoundList(), randomGlobals, subscriberGlobals, playerRecords, coreDataGlobals, fortTypeConversion: new FortTypeConversionStorage(), fortBadges: new RawFortBadgesGlobals(),
         templateStateBytes: (bytes) => { bytes.fill(0); }, fortMission: { current: () => 0 }, fortTechnologyUi: () => { events.push('rank'); }, refreshSp: () => { events.push('sp'); },
@@ -51,7 +54,7 @@ export function editorCheckpointScene(t, kind = 'existing', additionalServices =
         production: { allocationBytes: (bytes) => { bytes.fill(0); }, effects: { configInt: (key) => configParseLong(config.get(key) ?? '0') } }, construction: { refresh: () => { events.push('construction'); } }, deletion: { selected: () => 0 }, player: { log: (...args) => { events.push(args); } },
         assets: { postPop: { playImpactSound: (...args) => { events.push(['impact', ...args]); } }, queueCommand: (command, first, second) => inputQueue.pushCommand(command, first, second) },
         sound: { wallSeconds: () => 0, play: (sound) => sound, playOnceAt: (x, y, sound) => sound, playLoopAt: (x, y, current, sound) => current || sound, stop: () => {}, isPlaying: () => 0 },
-        ...additionalServices,
+        ...selectedServices,
     });
     const effects = {
         fort: { currentName: () => names.current, pendingName: () => names.pending, compare: (a, b) => a !== b, missionName: () => false, closeGuide: () => { owner.core.bridgeState.mission = false; }, setName: (name) => { names.current = name; }, defaultName: () => { names.current = names.pending = 'Default'; }, setConfig },
@@ -59,6 +62,6 @@ export function editorCheckpointScene(t, kind = 'existing', additionalServices =
         load: devices.bindLoad({ wrongName: () => { throw new Error('현재 이름 불일치'); }, tooManyTypes: () => { throw new Error('현재 TYPE 수 범위'); }, rejectFile: (name) => { events.push('reject'); files.remove(decodeEditorManagerName(name)); } }),
         invalid: { log: (...args) => { events.push(args); }, isDefaultName: () => names.current === 'Default', erase: (name) => files.remove(name) }, startup: { configInt: (key) => configParseLong(config.get(key)) },
     };
-    const checkpoint = makeSessionEditorCheckpoint(owner, extension.state); return { owner, session, checkpoint, effects, files, file, sourceRoot, original, config, names, events, playerRecords, inputQueue };
+    const checkpoint = makeSessionEditorCheckpoint(owner, selectedExtension.state); return { owner, session, checkpoint, effects, files, file, sourceRoot, original, config, names, events, playerRecords, inputQueue };
 }
 

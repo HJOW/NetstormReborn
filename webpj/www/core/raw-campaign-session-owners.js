@@ -1,7 +1,7 @@
 // RawCampaignSession::Impl의 캠페인 소유 자료를 실제 하위 생성자로 구성한다(225553df, WB04-E574).
 // 사용: owner 생성 → initializePlayersAndSp → connectPlayerTablesAndPackets → connectIslandsAndPriests → connectPlayersAndOwnership → connectBodiesAndTypeTables → connectGunAndCursorViews → connectHitBodies → connectGunBodies → connectParticles → connectTeleport → connectCombat → connectVortex → connectAssets → connectWorldRuntimeHooks → connectContentNotices → connectContentLifetime → connectProduction → connectFactories → connectFlare → connectConstruction → connectDamageable → connectIceTower → connectCarrierSteal → connectBombPostPop → connectAcidZap → connectAcidFence → connectCarrierRegular → connectSunAviary → connectWindAviary → connectRainAviary → 나머지 모듈/Load.
 // 이 클래스는 Impl 부품이다. connectTerrain은 World 내부 훅만 게시하고 외곽 공개는 raw-campaign-session.js가 맡는다. Load는 후속이다.
-// Editor/LAN/메타/Native 장치는 이 캠페인 분기에 섞지 않는다. 반납은 하위 모듈을 정리한 부모가 마지막에 dispose로 한다.
+// 플랫폼별 설치는 명시 worldInstall에 맡기고, 준비된 물리는 같은 Client owner/Kernel 계약으로만 빌린다. 반납은 하위 모듈을 정리한 부모가 마지막에 dispose로 한다.
 import { GameAssets } from '../assets/game-assets.js';
 import { FrameCodeTable } from '../assets/terrain-tiles.js';
 import { buildTypeRecords } from '../assets/type-flags.js';
@@ -102,11 +102,14 @@ function campaignLinks() { return Object.assign(new BridgeConnectState(), { brid
 function gameplayOwner(input) {
     if (input.packetTransport !== undefined && (typeof input.packetTransport !== 'function' || input.localLogin)) throw new TypeError('Session 패킷 전송의 명시 공장/로그인 배제 계약');
     if (input.installMode !== undefined && input.installMode !== 'campaign') throw new TypeError('캠페인 소유 자료의 설치 모드 불일치');
-    if (input.adoptPreparedWorld || input.editorTransport || input.deferExistingEditorFile || input.generalBattleStart) throw new TypeError('캠페인의 준비된 Editor/LAN/메타 대여는 지원하지 않습니다');
+    if (input.editorTransport || input.deferExistingEditorFile || input.generalBattleStart) throw new TypeError('플랫폼별 Editor/LAN 설치는 명시 World 확장으로 연결해야 하며 직접 대여는 지원하지 않습니다');
+    // 준비된 대여는 기존 초기화를 생략하므로 독립 기본값으로 빠질 수 있는 모든 장기 owner를 앞서 요구한다.
+    if (input.adoptPreparedWorld && (!input.adoptInitializedPlayers || !input.gameplayGlobals || !input.surfaceStorage || !input.localStateGlobals || !input.playerRecords || !input.coreDataGlobals || !input.randomGlobals || !input.spGlobals || !input.processKernel || typeof input.worldInstall?.configureOwner !== 'function' || input.localLogin)) throw new TypeError('준비된 World의 같은 실제 전역/표면/State/Player/Core/SP/Kernel·명시 설치 대여 계약 불일치');
     const gameplay = input.gameplayGlobals; const storage = input.surfaceStorage;
     if (gameplay && gameplay.subscribers() !== (input.subscriberGlobals ?? null)) throw new TypeError('Session의 실제 현재 전역/Subscriber 소유자 불일치');
     if (gameplay && storage && gameplay.authority() !== storage.authority) throw new TypeError('Session의 실제 현재 전역/표면 권한 소유자 불일치');
     if (gameplay && storage && gameplay.gameAux() !== storage.gameAux) throw new TypeError('Session의 실제 게임 보조 owner 불일치');
+    if (input.adoptPreparedWorld && !storage.processes.usesKernel(input.processKernel)) throw new TypeError('준비된 World의 같은 실제 Client Kernel 불일치');
     return gameplay ?? new ClientGameplayGlobals(input.subscriberGlobals ?? null, storage?.authority ?? null, storage?.gameAux ?? null);
 }
 
@@ -347,7 +350,7 @@ export class RawCampaignSessionOwners {
 
     // 원문990..1008의 기반 소유 순서다. 예외에는 완성된 World→Player→게임 전역 대여만 역순으로 반납한다.
     constructor(game, files, mission, input = {}) {
-        this.gameplayGlobals = gameplayOwner(input); this.gameplayUse = this.gameplayGlobals.acquire();
+        this.gameplayGlobals = gameplayOwner(input); this.gameplayUse = input.adoptPreparedWorld ? this.gameplayGlobals.acquirePrepared() : this.gameplayGlobals.acquire();
         try {
             this.coreDataGlobals = input.coreDataGlobals ?? new ClientCoreDataGlobals();
             this.playerRecords = input.playerRecords ?? new ClientPlayerRecords(); this.playerUse = this.playerRecords.acquire();
@@ -367,7 +370,7 @@ export class RawCampaignSessionOwners {
             if (input.surfaceStorage && input.surfaceStorage.source !== game) throw new TypeError('Session의 실제 Client 월드 자산 불일치');
             const aux = this.gameplayGlobals.gameAux(); const inputDepth = this.templateStorage.serializationGlobals;
             this.world = new RawSurfaceWorld(this.assets.types, this.assets.frames, this.metadata.shapes, campaignLinks(), aux.terrainType, {
-                storage: input.surfaceStorage ?? null, processKernel: input.processKernel ?? null, sharedSavedGame: this.localStateGlobals.savedGame(),
+                storage: input.surfaceStorage ?? null, processKernel: input.processKernel ?? null, adoptPrepared: Boolean(input.adoptPreparedWorld), sharedSavedGame: this.localStateGlobals.savedGame(),
                 authority: this.gameplayGlobals.authority(), gameAux: aux,
                 loadingDepth: { get value() { return inputDepth.loadingDepth; }, set value(value) { inputDepth.loadingDepth = value; } },
             });
@@ -430,7 +433,9 @@ export class RawCampaignSessionOwners {
         this.level = new RawSquidLevel(this.core.pool, this.core.types, makeSquidLevelAssertion((expression) => {
             if (typeof services.ai?.assertion !== 'function') throw new Error('Squid level 실제 진단 장치 미연결'); services.ai.assertion(expression);
         }));
-        this.finishState.chaffMode = true; this.objectState.mission = true; this.objectState.chaffMode = true; this.playerState.playerKnown = 1;
+        this.finishState.chaffMode = true; this.objectState.mission = true; this.objectState.chaffMode = true;
+        // 실제 준비 prefix의 현재 known은 다시 쓰지 않는다. 독립/기본 캠페인만 기존1을 설정한다.
+        if (!services.adoptPreparedWorld) this.playerState.playerKnown = 1;
         this.state.bindDiagnostics();
         // 명시 설치 부모는 Player/SP 준비 뒤 첫 파생 모듈 전에 같은 현재 모드/Core를 구성한다. 기본 캠페인은 이 장치를 주지 않는다.
         const configure = services.worldInstall?.configureOwner;

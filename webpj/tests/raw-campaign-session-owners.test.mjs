@@ -182,6 +182,44 @@ test('Session 채택 거부: 초기화하지 않은 Player를 완료 기록으�
     try { assert.throws(() => o.initializePlayersAndSp(), /초기화 완료/); assert.equal(o.playersReady, false); assert.equal(o.players.length, 0); assert.equal(o.playerRecords.base(), 0); assert.equal(o.sp.initialized, false); } finally { o.dispose(); }
 });
 
+// 준비 대여의 필수 장기 자료를 실제 같은 Client 물리로 구성한다. Native State cleanup을 대신했다는 증거는 아니다.
+function preparedServices() {
+    const surfaceStorage = storageFor(), gameplayGlobals = new ClientGameplayGlobals(null, surfaceStorage.authority, surfaceStorage.gameAux);
+    const playerRecords = new ClientPlayerRecords(), coreDataGlobals = new ClientCoreDataGlobals(), randomGlobals = new ClientRandomGlobals(); playerRecords.bindCoreData(coreDataGlobals); playerRecords.initialize(() => {});
+    const spGlobals = new ClientSpGlobals(randomGlobals, () => 1700000000); spGlobals.store().initialize();
+    return services({ adoptPreparedWorld: true, adoptInitializedPlayers: true, surfaceStorage, gameplayGlobals, playerRecords, coreDataGlobals, randomGlobals, spGlobals, localStateGlobals: new ClientLocalStateGlobals(), processKernel: surfaceStorage.processes.kernel, worldInstall: { configureOwner: () => {} } });
+}
+
+test('준비된 Session 대여는 같은 물리·현재 known·커서·Graph를 보존하고 Core를 검증한다', () => {
+    const input = preparedServices(), storage = input.surfaceStorage, gameplay = input.gameplayGlobals, records = input.playerRecords.records();
+    gameplay.player.playerKnown = 0; gameplay.cursor.lockDepth = 17; gameplay.world.editor = 7; storage.gameAux.freeTechnologyType = 181; storage.graph.stack[3] = 91; storage.links.mission = true; input.coreDataGlobals.current = records.subarray(288, 298);
+    const pointer = input.coreDataGlobals.current, before = records.slice(), seed = input.randomGlobals.game.state;
+    const o = new RawCampaignSessionOwners(game, files, 'prepared', input);
+    try {
+        o.initializePlayersAndSp(); assert.equal(o.playerState.playerKnown, 0); assert.equal(gameplay.cursor.lockDepth, 17); assert.equal(gameplay.world.editor, 7); assert.equal(storage.gameAux.freeTechnologyType, 181); assert.equal(storage.graph.stack[3], 91); assert.equal(storage.links.mission, true); assert.equal(o.players, records); assert.deepEqual(records, before); assert.equal(input.randomGlobals.game.state, seed);
+        o.connectPlayerTablesAndPackets(); assert.equal(input.coreDataGlobals.current, pointer); assert.equal(o.world.storage, storage);
+    } finally { o.dispose(); }
+    assert.equal(storage.borrowed, false); assert.equal(gameplay.world.editor, 7); assert.equal(gameplay.cursor.lockDepth, 17); storage.dispose();
+});
+
+test('준비 대여의 필수 owner·같은 Kernel 누락은 물리를 쓰기 전에 거부한다', () => {
+    const input = preparedServices(), storage = input.surfaceStorage, gameplay = input.gameplayGlobals; gameplay.world.editor = 71;
+    try {
+        // 각 장기 owner와 명시 준비 계약을 하나씩 누락해 fresh 기본값으로 빠지지 않는지 확인한다.
+        for (const key of ['adoptInitializedPlayers', 'surfaceStorage', 'gameplayGlobals', 'localStateGlobals', 'playerRecords', 'coreDataGlobals', 'randomGlobals', 'spGlobals', 'processKernel', 'worldInstall']) {
+            assert.throws(() => new RawCampaignSessionOwners(game, files, 'rejected', { ...input, [key]: null }), /대여 계약/); assert.equal(storage.generation, 0); assert.equal(gameplay.world.editor, 71);
+        }
+        assert.throws(() => new RawCampaignSessionOwners(game, files, 'rejected', { ...input, processKernel: {} }), /Kernel 불일치/); assert.equal(storage.generation, 0);
+    } finally { storage.dispose(); }
+});
+
+test('준비된 잘못된 Core 선택은 실제 값 보존 뒤 테이블 결선에서 거부한다', () => {
+    const input = preparedServices(); input.coreDataGlobals.current = input.playerRecords.records().subarray(0x6c, 0x76); const pointer = input.coreDataGlobals.current;
+    const o = new RawCampaignSessionOwners(game, files, 'wrong-core', input);
+    try { o.initializePlayersAndSp(); assert.throws(() => o.connectPlayerTablesAndPackets(), /prefix Core 선택 불일치/); assert.equal(input.coreDataGlobals.current, pointer); assert.equal(o.loaded, false); }
+    finally { o.dispose(); input.surfaceStorage.dispose(); }
+});
+
 test('Session 레벨 진단: 현재 실제 모듈은 같은 원문 식을 실제 장치에 전달한다', () => {
     const events = []; const o = new RawCampaignSessionOwners(game, files, 'x', services({ ai: { assertion: (expression) => events.push(expression) } }));
     try { o.initializePlayersAndSp(); const sid = o.core.pool.allocate(2); o.core.pool.allocated(sid)[10] = 71; o.level.set(sid, 9); assert.equal(o.level.get(sid), 1); assert.deepEqual(events, ['0 <= n && n < 8']); } finally { o.dispose(); }

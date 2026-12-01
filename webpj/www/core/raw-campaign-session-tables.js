@@ -2,6 +2,7 @@
 // 사용: owner.initializePlayersAndSp() 뒤 owner.connectPlayerTablesAndPackets(). 전체 Session 공개/Load는 별도다.
 import { RawBattleBroadcast } from './raw-battle-broadcast.js';
 import { RawFormPacket } from './raw-form-packet.js';
+import { samePointer } from './raw-player-core-data.js';
 
 // 현재 DWORD를 복제하지 않고 실제 소유자의 속성 슬롯을 상자로 빌린다.
 function reference(owner, key) { return { get value() { return owner[key]; }, set value(value) { owner[key] = value; } }; }
@@ -26,7 +27,10 @@ export class RawCampaignSessionTables {
         const o = this.#owner; const s = o.state; const services = o.services;
         if (!o.playersReady || this.#started) throw new Error('Session Player 테이블의 초기화 전/반복 결선');
         this.#started = true;
-        if (services.coreDataGlobals) o.coreDataGlobals.select(o.playerState, Number(o.core.ownerMode.challenge), 1, 1);
+        // 준비 대여는 앞선 prefix가 고른 같은 Player1의10BYTE를 검증하며 잘못된 Core를 다시 선택해 숨기지 않는다.
+        if (services.adoptPreparedWorld) {
+            if (o.coreDataGlobals.current?.length !== 10 || o.coreDataGlobals.players?.length !== 1620 || !samePointer(o.coreDataGlobals.current, o.players.subarray(180 + 0x6c, 180 + 0x6c + 10)) || !samePointer(o.coreDataGlobals.players, o.players)) throw new Error('준비된 World의 실제 prefix Core 선택 불일치');
+        } else if (services.coreDataGlobals) o.coreDataGlobals.select(o.playerState, Number(o.core.ownerMode.challenge), 1, 1);
         // 장기 상태에 짧은 Session 주소를 남기지 않고 실제 장기 전역 owner만 보관한다.
         const gameplay = o.gameplayGlobals;
         s.constructionState.command.chargeBlockedRead = s.constructionState.place.chargeBlockedRead = () => gameplay.world.missionPost;
