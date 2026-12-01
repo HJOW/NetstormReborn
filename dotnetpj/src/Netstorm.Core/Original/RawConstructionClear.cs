@@ -14,6 +14,8 @@ public sealed class ConstructionClearState
     public uint BridgeType { get; set; } = 82;
     /// <summary>후보의 프레임 비교 위치에서 읽는 실제 다리 역할 DWORD다.</summary>
     public UIntBox? SharedBridgeType { get; set; }
+    /// <summary>상자가 아닌 같은 장기 다리 역할을 각 후보 비교에서 읽는다.</summary>
+    public Func<uint>? SharedBridgeTypeRead { get; set; }
     /// <summary>독립 입력의 puzzle/bridge/island/noIsland·네 전투 타입이다.</summary>
     public uint[] PatternTypes { get; } = [107, 82, 94, 157, 131, 129, 140, 142];
     /// <summary>decoder 생성 위치에서 현재 여덟 역할만 선택하는 실제 뷰다.</summary>
@@ -23,7 +25,7 @@ public sealed class ConstructionClearState
     /// <summary>앞선 삭제 효과 뒤의 현재 권한을 다시 읽는다.</summary>
     public bool CurrentAuthority() => SharedAuthority?.Invoke() ?? Authority;
     /// <summary>앞선 검색/삭제 효과 뒤의 전체 다리 타입을 다시 읽는다.</summary>
-    public uint CurrentBridgeType() => SharedBridgeType?.Value ?? BridgeType;
+    public uint CurrentBridgeType() => SharedBridgeTypeRead?.Invoke() ?? SharedBridgeType?.Value ?? BridgeType;
     /// <summary>decoder 생성에 필요한 현재 여덟 역할을 한 번 선택한다.</summary>
     public ReadOnlySpan<uint> CurrentPatternTypes() => PatternTypesRead is { } read ? read().Span : PatternTypes;
 }

@@ -39,4 +39,22 @@ public sealed partial class HostPriestWorldLiveTests
         byte[] packet = RawConstructionFailurePackets.WriteReject(new() { Type = 85, X = 50, Y = 60 }); session.ReceiveFixedConstructionPacket(0x004332c0, uint.MaxValue, packet);
         Assert.NotEqual(0, session.Pool.Slot(target)[11] & RawSidPool.FreeBit); Assert.Null(session.PlayerProcesses!.FindEventMasked(target, 0, 0)); Assert.Equal(processes, session.Kernel.Size());
     }
+
+    /// <summary>예측 정리는 같은 실제 로컬 조각·현재 권한과 전체 가상 삭제를 사용한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeConstructionClearUsesCurrentAuthorityAndActualDeletion()
+    {
+        using var scene = new BombStrikeContext(); var session = scene.Session; var owner = PrepareConstructionFailure(scene);
+        session.BuildConstructionFailureWorldDevices(owner); RawConstructionClear clear = session.WorldConstructionClear;
+        using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage); NuggetGround(scene);
+        int target = session.BuildPlayerWorldHooks().Create!(85, 2); session.SetFortObjectOwner(target, 1);
+        session.Pool.AllocatedBytes(target)[40] |= 1; RawHp(session, target, 0); session.PopWorldObject(target, 50, 60, 2);
+        Assert.True(target < session.Pool.ServerFirstValue); Assert.Equal(0, session.Pool.Slot(target)[11] & RawSidPool.VoidBit);
+        session.Gameplay.Authority.Boss = true; clear.Clear(new(84, 50, 60, 0, 0, 1));
+        Assert.Equal(0, session.Pool.Slot(target)[11] & RawSidPool.FreeBit);
+        session.Gameplay.Authority.Boss = false; clear.Clear(new(84, 50, 60, 0, 0, 1));
+        Assert.NotEqual(0, session.Pool.Slot(target)[11] & RawSidPool.FreeBit);
+        runtime.Dispose(); session.ReleasePlayerRecordViews();
+        Assert.Throws<ObjectDisposedException>(() => clear.Clear(new(84, 50, 60, 0, 0, 1)));
+    }
 }
