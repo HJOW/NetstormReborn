@@ -15,7 +15,9 @@ export function prepareNativeFortState(editing, context, devices = {}) {
     if (!context.editor) throw new Error('실제 State1/3 공통 장기 편집 장치 누락');
     const { gameplay, storage, local, players, coreData, connections, client } = context;
     if (editing) prepareNativeEditorEntry(local.state(), local.sourceType(), context.html.text.background, () => storage.ownerMode.battle, devices.leaveBattle);
-    cleanupClientStateWorld(0, context, devices.cleanup);
+    // 제품 앱은 모드/UI 부대 수명까지 정리하는 같은 실제 상위 부모를 제공하고 독립 경로는 공통 부모를 직접 사용한다.
+    if (devices.cleanupWorld !== undefined) need(devices.cleanupWorld)(0);
+    else cleanupClientStateWorld(0, context, devices.cleanup);
     const command = need(devices.commandGump)(); // 전체 cleanup 뒤의 현재 Chat 부모만 선택한다.
     if (command) need(devices.bubbleGump)(command, 0x02000088, 0, 0);
     const editor = context.editor; // cleanup의 루트 교체 뒤 현재 편집 장치를 다시 읽는다.
