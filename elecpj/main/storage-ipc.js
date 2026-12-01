@@ -13,12 +13,15 @@ function performStorageRequest(store, request) {
 }
 
 // sender의 최상위 앱 문서 확인을 저장소 접근보다 먼저 수행한다. 호출자는 Electron ipcMain.on에 그대로 등록한다.
-function makeStorageRequestHandler({ store, isTrustedSender }) {
+function makeStorageRequestHandler({ store, isTrustedSender, onError = null }) {
     return (event, request) => {
         try {
             if (!isTrustedSender(event)) throw new Error('허용하지 않은 저장 호출자입니다.');
             event.returnValue = { ok: true, value: performStorageRequest(store, request) };
-        } catch (error) { event.returnValue = { ok: false, error: String(error?.message ?? error).slice(0, 2048) }; }
+        } catch (error) {
+            try { onError?.(error); } catch { /* 로그 실패가 원래 저장 오류를 가리지 않는다. */ }
+            event.returnValue = { ok: false, error: String(error?.message ?? error).slice(0, 2048) };
+        }
     };
 }
 

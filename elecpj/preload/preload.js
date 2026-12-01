@@ -15,6 +15,8 @@ const IPC_STORAGE = 'netstorm:storage';
 const IPC_RESET_ALL = 'netstorm:reset-all';
 // 단일 !color.dat만 다루므로 임의 경로나 파일명 인수는 없다.
 const IPC_COLOR_CACHE = 'netstorm:color-cache';
+// 로그 레코드만 주고받으며 메인의 로그 파일 위치는 공개하지 않는다.
+const IPC_LOG = 'netstorm:log';
 
 // 실제 디스크 게시 결과를 확인한 뒤 반환한다. 임의 채널/파일 경로를 렌더러에 제공하지 않는다.
 function storageRequest(op, key, value) {
@@ -35,6 +37,8 @@ function colorCacheRequest(op, bytes) {
 const netstormHost = Object.freeze({
     kind: 'electron',
     info: () => ipcRenderer.invoke(IPC_HOST_INFO),
+    // 비동기 진단 전송 실패는 호출자가 원래 오류와 구분해 처리한다.
+    log: async (record) => { const result = await ipcRenderer.invoke(IPC_LOG, record); if (!result || result.ok !== true) throw new Error(result?.error || '로그 응답을 받지 못했습니다.'); },
     quit: () => ipcRenderer.invoke(IPC_QUIT),
     // 성공 여부만 돌려받는다. 파일 처리가 실패하면 quit을 호출하는 플랫폼 제공자에게 오류를 전달한다.
     resetAll: () => { const result = ipcRenderer.sendSync(IPC_RESET_ALL); if (!result || result.ok !== true) throw new Error(result?.error || '전체 초기화 응답을 받지 못했습니다.'); },

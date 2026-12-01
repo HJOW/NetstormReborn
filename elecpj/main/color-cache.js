@@ -44,7 +44,7 @@ class ColorCacheFile {
 }
 
 // 최상위 앱의 고정 read/create/append만 허용한다. core에 전달할 수 있는 오류를 IPC 값으로 돌려준다.
-function makeColorCacheHandler({ cache, isTrustedSender }) {
+function makeColorCacheHandler({ cache, isTrustedSender, onError = null }) {
     return (event, request) => {
         try {
             if (!isTrustedSender(event)) throw new Error('허용하지 않은 색표 캐시 호출자입니다.');
@@ -55,7 +55,10 @@ function makeColorCacheHandler({ cache, isTrustedSender }) {
             else if (request.op === 'create') { cache.create(); event.returnValue = { ok: true }; }
             else if (request.op === 'append') { cache.append(request.bytes); event.returnValue = { ok: true }; }
             else throw new Error('허용하지 않은 색표 캐시 연산입니다.');
-        } catch (error) { event.returnValue = { ok: false, error: String(error?.message ?? error).slice(0, 2048) }; }
+        } catch (error) {
+            try { onError?.(error); } catch { /* 진단 실패가 캐시 오류를 가리지 않는다. */ }
+            event.returnValue = { ok: false, error: String(error?.message ?? error).slice(0, 2048) };
+        }
     };
 }
 

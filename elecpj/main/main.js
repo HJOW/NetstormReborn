@@ -3,12 +3,14 @@
 // 보안 원칙(AGENTS elecpj): 렌더러와 모드 실행 환경에는 Node.js API 를 노출하지 않는다(contextIsolation·sandbox·nodeIntegration 꺼짐).
 //   렌더러가 쓰는 호스트 기능은 preload 가 공개하는 window.netstormHost 의 작은 API 뿐이며, 그 처리는 이 파일의 IPC 처리기가 맡는다.
 //   Electron 의 자동 업데이트·충돌 보고 업로드 모듈은 쓰지 않는다(외부 접속 금지).
-// 아직 연결하지 않은 것: 로그 파일(EL-4), 해상도·전체화면·종료 메뉴(EL-5), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
+// 아직 연결하지 않은 것: 해상도·전체화면·종료 메뉴(EL-5), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
 const path = require('node:path');
 const fs = require('node:fs');
+// 실행 환경을 오류 로그 머리말에 기록하는 OS 경계다.
+const os = require('node:os');
 const { pathToFileURL } = require('node:url');
 const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell } = require('electron');
 const { APP_SCHEME, APP_HOST, contentRoots, resolveRequestFile, isAppUrl, userDataRoot } = require('./app-paths.js');
@@ -21,6 +23,10 @@ const { makeStorageRequestHandler } = require('./storage-ipc.js');
 const { makeResetRequestHandler } = require('./reset-ipc.js');
 // 사용자 Cache의 단일 색표 파일만 제공하는 고정 바이너리 IPC다.
 const { ColorCacheFile, makeColorCacheHandler } = require('./color-cache.js');
+// 최근 활동/상세 예외/메인 종료와 renderer 로그의 공통 경계다.
+const { ErrorLog } = require('./error-log.js');
+const { makeLogRequestHandler, makeConsoleLogHandler } = require('./log-ipc.js');
+const { installCrashLogging } = require('./crash-logging.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -38,6 +44,17 @@ const IPC_STORAGE = 'netstorm:storage';
 const IPC_RESET_ALL = 'netstorm:reset-all';
 // 파일명 없이 단일 캐시의 읽기/쓰기만 받는다.
 const IPC_COLOR_CACHE = 'netstorm:color-cache';
+// 제한된 구조화 로그만 받고 파일명/경로는 받지 않는다.
+const IPC_LOG = 'netstorm:log';
+
+// 사용자 루트를 한 번만 확정해 프로필/저장/로그가 같은 위치를 사용한다.
+const USER_DATA_ROOT = userDataRoot();
+// 정상 시작은 메모리에만 남기고 경고 이상에서 파일을 만드는 공통 로그다.
+const errorLog = new ErrorLog({ root: USER_DATA_ROOT, metadata: { platform: process.platform, arch: process.arch, os: os.release(), host: os.hostname(), versions: process.versions, executable: process.execPath, cwd: process.cwd() } });
+installCrashLogging({ log: errorLog, exit: (code) => app.exit(code) });
+errorLog.note('startup', 'Electron 시작', { userDataRoot: USER_DATA_ROOT, argv: process.argv });
+// 정상 종료 중의 의도된 자식 종료와 실행 중 충돌을 구별한다.
+let quitting = false;
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
@@ -53,7 +70,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: APP_SCHEME, privileges: { standa
 // 게임 구동 때 자동으로 생기는 모든 파일이 Saved Games\Netstorm(리눅스·맥은 $HOME/.netstorm) 아래에 있어야 하기 때문이다. app 준비 전에 불러야 한다. (2026-12-01 WB04-E1506)
 function applyUserDataPaths() {
     // OS 알려진 폴더와 명시 재정의를 cpppj와 같은 우선순위로 해석한다. 상대 재정의도 절대 경로로 정규화한다.
-    const profile = path.join(userDataRoot(), 'ElectronProfile');
+    const profile = path.join(USER_DATA_ROOT, 'ElectronProfile');
     fs.mkdirSync(profile, { recursive: true });
     app.setPath('userData', profile);
     app.setPath('sessionData', profile);
@@ -66,14 +83,14 @@ function registerAppProtocol(roots) {
         const file = resolveRequestFile(request.url, roots);
         if (file === null) return new Response('Not Found', { status: 404 });
         try { return await net.fetch(pathToFileURL(file).toString()); }
-        catch { return new Response('Not Found', { status: 404 }); }
+        catch (error) { errorLog.record('error', 'protocol.file', '로컬 자산 응답 실패', { error, context: { url: request.url, file } }); return new Response('Not Found', { status: 404 }); }
     });
 }
 
 // 렌더러의 권한 요청을 허용 목록으로 판정한다. (2026-12-01 WB04-E1506)
 function registerPermissionPolicy() {
     session.defaultSession.setPermissionRequestHandler((contents, permission, callback) => callback(ALLOWED_PERMISSIONS.has(permission)));
-    session.defaultSession.on('will-download', makeDownloadHandler({ root: path.dirname(app.getPath('userData')), isTrusted: (contents) => Boolean(contents && isAppUrl(contents.getURL())), onError: (error) => console.error('[elecpj] 캡처 파일 저장 실패:', error) }));
+    session.defaultSession.on('will-download', makeDownloadHandler({ root: USER_DATA_ROOT, isTrusted: (contents) => Boolean(contents && isAppUrl(contents.getURL())), onError: (error) => errorLog.record('error', 'capture', '캡처 파일 저장 실패', { error }) }));
 }
 
 // 허용한 프로토콜의 링크만 OS 기본 프로그램으로 열고 나머지는 기록만 한다. 앱 창 안에서 외부 페이지를 열지 않는다. (2026-12-01 WB04-E1506)
@@ -93,9 +110,10 @@ function isTrustedSender(event) {
 // 실행 환경 조회·제한된 문자열 저장·확인된 전체 초기화·게임 종료의 고정 IPC 기능을 등록한다.
 function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
-    ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender }));
-    ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store, isTrustedSender }));
-    ipcMain.on(IPC_COLOR_CACHE, makeColorCacheHandler({ cache: new ColorCacheFile(path.dirname(app.getPath('userData'))), isTrustedSender }));
+    ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'storage', '파일 저장 요청 실패', { error }) }));
+    ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'reset', '전체 초기화 실패', { error }) }));
+    ipcMain.on(IPC_COLOR_CACHE, makeColorCacheHandler({ cache: new ColorCacheFile(path.dirname(app.getPath('userData'))), isTrustedSender, onError: (error) => errorLog.record('error', 'color-cache', '색표 파일 요청 실패', { error }) }));
+    ipcMain.handle(IPC_LOG, makeLogRequestHandler({ log: errorLog, isTrustedSender }));
     ipcMain.handle(IPC_HOST_INFO, (event) => {
         if (!isTrustedSender(event)) throw new Error('허용하지 않은 호출자입니다.');
         return { kind: 'electron', platform: process.platform, arch: process.arch, electron: process.versions.electron, chrome: process.versions.chrome, userDataRoot: path.dirname(app.getPath('userData')) };
@@ -128,6 +146,14 @@ function createMainWindow() {
             spellcheck: false,
         },
     });
+    // 부팅 전 콘솔·렌더러 프로세스 종료도 JS 전역 핸들러에 의존하지 않고 기록한다.
+    window.webContents.on('console-message', makeConsoleLogHandler(errorLog));
+    window.webContents.on('render-process-gone', (event, details) => {
+        const fatal = details.reason !== 'clean-exit' && !(quitting && details.reason === 'killed');
+        errorLog.record(fatal ? 'fatal' : 'info', 'renderer.gone', 'renderer 프로세스 종료', { context: details });
+        if (fatal) app.exit(1); // 복구할 수 없는 빈 게임 창을 남기지 않고 기록 반영 뒤 종료한다.
+    });
+    window.webContents.on('did-finish-load', () => errorLog.note('navigation', '앱 문서 준비', { url: window.webContents.getURL() }));
     window.once('ready-to-show', () => window.show());
     window.webContents.setWindowOpenHandler(({ url }) => { openExternalIfAllowed(url); return { action: 'deny' }; });
     window.webContents.on('will-navigate', (event, url) => {
@@ -151,3 +177,6 @@ app.whenReady().then(() => {
 
 // 게임은 창 하나로 동작하므로 창이 모두 닫히면 맥을 포함한 모든 OS 에서 종료한다. (2026-12-01 WB04-E1506)
 app.on('window-all-closed', () => app.quit());
+// GPU/유틸리티 자식 종료와 정상 종료 직전 활동도 같은 프로세스 로그에 남긴다.
+app.on('child-process-gone', (event, details) => errorLog.record(details.reason === 'clean-exit' || (quitting && details.reason === 'killed') ? 'info' : 'error', 'child.gone', 'Electron 자식 프로세스 종료', { context: details }));
+app.on('before-quit', () => { quitting = true; errorLog.note('shutdown', '게임 종료 요청'); });
