@@ -2384,3 +2384,5 @@ cpppj/src/o/RawConstructionPlace.cpp	Netstorm.Core/Original/RawConstructionPlace
 cpppj/src/o/RawConstructionPlace.h	Netstorm.Core/Original/RawConstructionPlace.Placement.cs	792ede4ad3953e7cfd614ba8ea444ac8d12232a2	L1
 cpppj/src/o/RawConstructionLocal.cpp	Netstorm.Core/Original/RawConstructionLocal.cs	c17bb569f9034c78346f661c298e1132b00a3157	L1
 cpppj/src/o/RawConstructionLocal.h	Netstorm.Core/Original/RawConstructionLocal.cs	c17bb569f9034c78346f661c298e1132b00a3157	L1
+cpppj/src/o/RawConstructionCommand.cpp	Netstorm.Core/Original/RawConstructionCommand.cs	6378ac58c65b1ff1b36f663268a42be6045b55f8	L1
+cpppj/src/o/RawConstructionCommand.h	Netstorm.Core/Original/RawConstructionCommand.cs	6378ac58c65b1ff1b36f663268a42be6045b55f8	L1
