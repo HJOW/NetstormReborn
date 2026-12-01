@@ -77,7 +77,7 @@ export function stageApplication(parent = path.join(ROOT, 'out')) {
 }
 
 // 실제 실행 폴더의 필수 자료·아이콘·외장 글꼴과 개발 파일 비포함을 검증한다.
-export function verifyPackage(directory, platform) {
+export function verifyPackage(directory, platform, arch) {
     const layout = packageLayout(directory, platform), application = path.join(layout.resources, 'app');
     // 필수 실행 파일/코어/원본 자료/두 언어 글꼴이 빠지면 성공으로 보고하지 않는다.
     for (const file of [layout.executable, path.join(application, 'main', 'main.js'), path.join(application, 'preload', 'preload.js'), path.join(application, 'app', 'dist', 'netstorm-electron.bundle.js'), path.join(application, 'app', 'dist', 'options-host.cjs'), path.join(layout.resources, 'data', 'manifest.json'), path.join(layout.resources, 'data', 'netstorm.tarc'), path.join(layout.fonts, 'Galmuri11.woff2'), path.join(layout.fonts, 'NotoSansJP-VariableFont_wght.ttf'), path.join(directory, 'licenses', 'manifest.json')]) {
@@ -91,7 +91,9 @@ export function verifyPackage(directory, platform) {
         if (bytes.length !== entry.size || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) throw new Error('배포 자산 바이트가 다릅니다: ' + entry.path);
     }
     if (platform === 'win32') {
-        const icons = NtExecutableResource.from(NtExecutable.from(fs.readFileSync(layout.executable))).entries.filter((entry) => entry.type === 3).map((entry) => Buffer.from(entry.bin));
+        const executable = fs.readFileSync(layout.executable); // x64와ARM64를 이름만 바꾼 같은 실행 파일로 배포하지 않도록 PE Machine도 검증한다.
+        if (arch && executable.readUInt16LE(executable.readUInt32LE(0x3c) + 4) !== ({ x64: 0x8664, arm64: 0xaa64 })[arch]) throw new Error('배포 실행 파일의 Windows 아키텍처가 다릅니다.');
+        const icons = NtExecutableResource.from(NtExecutable.from(executable)).entries.filter((entry) => entry.type === 3).map((entry) => Buffer.from(entry.bin));
         const source = fs.readFileSync(path.join(REPOSITORY, 'assets', 'Netstorm.ico')), count = source.readUInt16LE(4); // 원본 ICO의 실제 RT_ICON payload를 직접 비교한다.
         if (icons.length !== count) throw new Error('실행 파일의 원본 아이콘 프레임 수가 다릅니다.');
         for (let index = 0; index < count; index++) { // 32/16픽셀4비트 원본 DIB·색표·투명 마스크까지 모두 일치해야 한다.
@@ -100,7 +102,7 @@ export function verifyPackage(directory, platform) {
         }
     }
     for (const name of ['node_modules', 'out', 'tests', 'tools', 'src']) if (fs.existsSync(path.join(application, name))) throw new Error('개발 파일이 배포판에 포함됐습니다: ' + name); // 실행에 필요 없는 디렉터리를 차단한다.
-    return { directory, platform, ...layout };
+    return { directory, platform, ...(arch ? { arch } : {}), ...layout };
 }
 
 // 고유 스테이지와 출력 폴더를 사용한다. 배포 중 패키지 다운로드는 고정 Electron 버전이며 실행 중 자동 다운로드는 없다.
@@ -123,7 +125,7 @@ export async function buildPackage({ platform = process.platform, arch = process
     fs.copyFileSync(path.join(REPOSITORY, 'LICENSE'), path.join(directory, 'LICENSE-Netstorm.txt'), fs.constants.COPYFILE_EXCL); // Electron의 LICENSE를 보존하고 게임 복원 코드의 허가문도 별도로 둔다.
     copyLicenseNotices(directory);
     if (platform === 'win32') await resedit(layout.executable, { fileVersion: '11.01', productVersion: '11.01' }); // 고정 정수 버전과 사용자에게 보이는 버전 문자열을 함께 설정한다.
-    return verifyPackage(directory, platform);
+    return verifyPackage(directory, platform, arch);
 }
 
 // 정해진 옵션 이름과 값 한 쌍만 처리한다. 빈 입력/알 수 없는 인수는 잘못된 출력 경로를 만들기 전에 거부한다.

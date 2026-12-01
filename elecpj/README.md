@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계: **EL-0~EL-4, EL-5a·b·c1·c2, EL-11a·e 완료(WB04-E1524).** 전체화면 입력·저장과 Windows x64 패키지 실행·원본 창 아이콘을 확인했다. 단계별 진행과 다음 순서는 [LEFT_JOBS.webpj.md 7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창을 띄우는 시험은 AGENTS.md의 "별도 창이 뜨는 작업" 실행 확인 규칙을 따른다.
+> 현재 단계: **EL-0~EL-4, EL-5a·b·c1·c2, EL-11a·b1·b2·e 완료(WB04-E1525).** Windows x64 ZIP 압축 해제 실행, ARM64 ZIP 정적 검사, 원본 창 아이콘을 확인했다. 단계별 진행과 다음 순서는 [LEFT_JOBS.webpj.md 7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창을 띄우는 시험은 AGENTS.md의 "별도 창이 뜨는 작업" 실행 확인 규칙을 따른다.
 
 ## 폴더 구조
 
@@ -65,7 +65,18 @@ node elecpj/tools/package.mjs --platform win32 --arch x64
 
 지원 조합은 `win32/x64`, `win32/arm64`, `linux/x64`, `linux/arm64`, `darwin/arm64`다. 맥 패키지는 macOS에서 만든다. 마지막 JSON의 `directory`가 `elecpj/out/packages/build-*/Netstorm-대상-아키텍처` 폴더를 가리킨다. 기존 폴더는 덮어쓰지 않는다. Windows에서는 폴더 전체를 옮겨 `Netstorm.exe`를 실행한다. `resources/data`와 실행 파일 옆 `fonts`도 필요하다(맥은 `Netstorm.app/Contents/Resources/fonts`). `licenses`·`LICENSE-Netstorm.txt`·Electron 고지와 글꼴 허가문을 함께 배포한다.
 
-도구는 자산 매니페스트 509개 파일의 크기·SHA-256, 글꼴 위치, 원본 ICO의 두 프레임과 Windows 실행 파일의 아이콘 바이트, 개발 의존성 비포함을 검사한다. Windows x64의 실제 메뉴·1-1 진입·저장·종료를 확인했다. 다른 OS/아키텍처의 실제 실행과 ZIP 배포 스크립트는 후속 단계다. [검증 기록](../docs/elecpj-packaging-20261201.md)
+도구는 자산 매니페스트 509개 파일의 크기·SHA-256, 글꼴 위치, 원본 ICO의 두 프레임과 Windows 실행 파일의 아이콘 바이트, PE 아키텍처, 개발 의존성 비포함을 검사한다. Windows x64의 실제 메뉴·1-1 진입·저장·종료를 확인했다. 다른 OS/아키텍처의 실제 실행은 후속 단계다. [검증 기록](../docs/elecpj-packaging-20261201.md)
+
+Windows ZIP은 다음 bat로 만든다. 파일명까지 포함한 저장 경로를 인수로 주거나, 인수 없이 실행해 입력한다. 입력이 비어 있으면 취소한다. 같은 이름의 파일이 있으면 보존하고 실패한다. 빌드 실패·패키징 실패·압축 실패도 종료코드1이다.
+
+```powershell
+elecpj\package-windows-x64.bat "H:\배포\Netstorm-x64.zip"
+elecpj\package-windows-arm64.bat "H:\배포\Netstorm-arm64.zip"
+```
+
+두 스크립트는 웹·Electron 운영 번들을 순서대로 빌드하고 아키텍처에 맞는 Electron을 묶는다. ZIP 전체를 새 폴더에 압축 해제한 뒤 그 안의 `Netstorm.exe`를 실행한다. 별도 Node.js 설치는 필요하지 않으며 `fonts`·`resources`·런타임 DLL 등 동봉 파일 전체를 유지한다. 저장은 설치 폴더가 아닌 사용자 Saved Games 경로로 간다.
+
+x64 ZIP 압축 해제 후 실제 실행과 ARM64 ZIP 압축 해제 정적 검사를 마쳤다. ARM64 실제 실행은 대상 장치 확인으로 남는다. [Windows 배포 검증](../docs/elecpj-windows-distribution-20261201.md)
 
 ## 실행 경로와 저장
 
