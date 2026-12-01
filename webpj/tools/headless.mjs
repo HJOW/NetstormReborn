@@ -85,9 +85,10 @@ function fakeDocument() {
 }
 
 // 무브라우저 앱 하나를 만들어 메인 메뉴까지 연다. 반환: { app, openedLinks, frame(n), click(label), down/up(label), key(name), snapshot(), report() }.
-// options: { language('english'), screen({ width, height }), originalComparison(true), settings(설정 키 → 값), dataRoot }.
+// options: { language('english'), screen({ width, height }), originalComparison(true), historicalTitleSize(false), settings(설정 키 → 값), dataRoot }.
+// historicalTitleSize:true는 과거 오라클의 원본 크기 타이틀만 재현한다. 기본값은 현행 화면 높이 확대다.
 // settings 의 키는 웹 설정(Settings: welcomeGiven·tellTips 등, 대소문자 무시)·진행 값(Done*)·cpppj 전용 키(CPP_ONLY_SETTING_KEYS) 중 하나여야 하며, 그 밖이면 Error 이다. (2026-11-07 WB02-H)
-export async function createHeadless({ language = 'english', screen = { width: 1024, height: 768 }, originalComparison = true, settings = {}, dataRoot = DEFAULT_DATA_ROOT } = {}) {
+export async function createHeadless({ language = 'english', screen = { width: 1024, height: 768 }, originalComparison = true, historicalTitleSize = false, settings = {}, dataRoot = DEFAULT_DATA_ROOT } = {}) {
     if (language !== 'english') throw new Error('무브라우저 실행은 아직 영어만 지원한다(한국어 글리프 래스터라이저는 Canvas 2D 가 필요).');
     // 바깥 링크는 실제 탭을 열지 않고 열려던 주소만 이 목록에 기록한다(반환 값의 openedLinks). (2026-11-07 WB03-AD)
     const openedLinks = [];
@@ -119,6 +120,7 @@ export async function createHeadless({ language = 'english', screen = { width: 1
     if (app.state !== AppState.CLICK_TO_START) throw app._loadError ?? new Error(`자산 적재 뒤 상태 ${app.state}`);
     app._activate();
     if (app.state !== AppState.MAIN_MENU) throw new Error(`시작 입력 뒤 상태 ${app.state}`);
+    if (historicalTitleSize) { app.mainMenu.titleImage = app.mainMenu.resources.title; app.mainMenu.dirty = true; } // 저장된 옛 화면 비교에서만 원본 타이틀 크기를 명시한다.
     const pointerEvent = (point, buttons) => ({ clientX: point.x + 0.5, clientY: point.y + 0.5, button: 0, buttons, pointerId: 1, pointerType: 'mouse' });
     // 라벨 또는 screen:x,y 를 논리 좌표로 바꾼다. 없는 조작이면 cpppj 와 같이 오류이다.
     const resolve = (argument) => {
@@ -185,7 +187,7 @@ export async function createHeadless({ language = 'english', screen = { width: 1
 
 // 시나리오 하나를 실행한다. shared 는 시나리오 묶음 파일의 공통 칸({ language, screen, settings })이다.
 // 반환: { snapshots: { 이름: RGB 그림 }, reports: { 라벨: 문자열 }, background: 구름 배경만 그린 RGB 그림 }. 단계는 프레임 오름차순이어야 하며 지원하지 않는 동작은 Error 이다. (2026-11-07 WB02-H)
-export async function runScenario(scenario, shared = {}, { dataRoot = DEFAULT_DATA_ROOT } = {}) {
+export async function runScenario(scenario, shared = {}, { dataRoot = DEFAULT_DATA_ROOT, historicalTitleSize = false } = {}) {
     const steps = scenario.steps.map(([frame, operation, argument = '']) => ({ frame, operation, argument }));
     // 프레임 번호는 양수이고 오름차순이어야 한다(cpppj ReadUiSteps 와 같은 조건).
     steps.forEach((step, index) => {
@@ -195,7 +197,7 @@ export async function runScenario(scenario, shared = {}, { dataRoot = DEFAULT_DA
         language: shared.language ?? 'english',
         screen: shared.screen ?? { width: 1024, height: 768 },
         settings: { ...(shared.settings ?? {}), ...(scenario.settings ?? {}) },
-        dataRoot,
+        dataRoot, historicalTitleSize,
     });
     const snapshots = {};
     const reports = {};

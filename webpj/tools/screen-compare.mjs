@@ -5,8 +5,9 @@
 // 메인 메뉴 스냅샷으로 '구름 차이'를 정밀 분류해 expected[스냅샷].background({ pixels, reason })와 맞춘다(backgroundClassifier 설명 참조).
 // 보고서는 cpppj `--ui-report` 의 같은 라벨 구간에서 COMPARED_REPORT_KEYS 칸만 웹 보고서와 비교한다. 원인을 기록한 차이는 expected[라벨].report 에 적는다.
 // 사용:
-//   node webpj/tools/screen-compare.mjs [--oracle webpj/tests/fixtures/cpppj/candidate-225553df/m1] [--id campaign] [--diff <폴더>]
+//   node webpj/tools/screen-compare.mjs [--oracle webpj/tests/fixtures/cpppj/candidate-225553df/m1] [--id campaign] [--diff <폴더>] [--historical-title-size]
 //     → 시나리오마다 웹을 무브라우저로 실행해 저장된 오라클과 비교하고 결과를 출력한다. --diff 를 주면 차이 그림(같은 픽셀은 어둡게, 다른 픽셀은 자홍)을 PNG 로 쓴다.
+// 과거 원본크기 M1 오라클에만 --historical-title-size를 명시한다. 기본값은 현행 화면높이 확대이며 기대영역/픽셀수는 변경하지 않는다.
 // 이 도구는 cpppj 를 실행하지 않는다. 오라클 수집은 tools/cpp-oracle.mjs 가 한다.
 // (2026-11-07 WB02-H: LEFT_JOBS.webpj.md 3.2절 순서2 ③의 화면/보고서 비교 요구로 추가)
 import fs from 'node:fs';
@@ -118,13 +119,13 @@ export function parseWebReport(text) {
 const backgroundCache = new Map();
 
 // 시나리오 묶음의 background 칸({ scenario, snapshot }: 기준 메인 메뉴 스냅샷)으로 구름 배경 분류 자료를 만든다. 칸이 없으면 null 이다. (2026-11-07 WB02-H)
-export async function loadBackground(oracleDir, data) {
+export async function loadBackground(oracleDir, data, { historicalTitleSize = false } = {}) {
     if (!data.background) return null;
-    const key = `${oracleDir}|${data.background.scenario}|${data.background.snapshot}`;
+    const key = `${oracleDir}|${data.background.scenario}|${data.background.snapshot}|historicalTitleSize=${historicalTitleSize}`; // 과거/현행 타이틀 비교의 구름 분류를 섞지 않는다.
     if (!backgroundCache.has(key)) {
         const reference = data.scenarios.find((entry) => entry.id === data.background.scenario);
         if (!reference) throw new Error(`구름 기준 시나리오 없음: ${data.background.scenario}`);
-        const web = await runScenario(reference, data);
+        const web = await runScenario(reference, data, { historicalTitleSize });
         const cppMain = readPng(fs.readFileSync(path.join(oracleDir, reference.id, `${data.background.snapshot}.png`)));
         backgroundCache.set(key, backgroundClassifier(web.snapshots[data.background.snapshot], web.background, cppMain));
     }
@@ -133,9 +134,9 @@ export async function loadBackground(oracleDir, data) {
 
 // 오라클 폴더의 시나리오 하나를 웹으로 실행해 비교한다. 반환: { id, snapshots: [{ name, result, regions, background }], reports: [{ label, key, cpp, web, expected }] }.
 // background 는 expected[스냅샷].background({ pixels, reason }) 기록이다. diffDir 를 주면 차이가 있는 스냅샷의 차이 그림을 쓴다. (2026-11-07 WB02-H)
-export async function compareScenario(oracleDir, data, scenario, { diffDir = null } = {}) {
-    const classifier = await loadBackground(oracleDir, data);
-    const web = await runScenario(scenario, data);
+export async function compareScenario(oracleDir, data, scenario, { diffDir = null, historicalTitleSize = false } = {}) {
+    const classifier = await loadBackground(oracleDir, data, { historicalTitleSize });
+    const web = await runScenario(scenario, data, { historicalTitleSize });
     const expected = scenario.expected ?? {};
     const snapshots = [];
     // 스냅샷마다 오라클 PNG 와 비교한다.
@@ -191,7 +192,7 @@ async function main(argv) {
     let failed = 0;
     // 고른 시나리오를 차례로 비교한다.
     for (const scenario of data.scenarios.filter((entry) => !only || entry.id === only)) {
-        const comparison = await compareScenario(oracleDir, data, scenario, { diffDir });
+        const comparison = await compareScenario(oracleDir, data, scenario, { diffDir, historicalTitleSize: argv.includes('--historical-title-size') });
         for (const { name, result } of comparison.snapshots) console.log(`${scenario.id}/${name}\t전체 ${result.total}\t구름 ${result.background}\t영역 밖 ${result.outside}\t${JSON.stringify(result.outsideBox)}\t영역 ${JSON.stringify(result.regions)}`);
         for (const row of comparison.reports) if (row.cpp !== row.web) console.log(`${scenario.id}/${row.label}\t보고 ${row.key}\tcpp=${JSON.stringify(row.cpp)}\tweb=${JSON.stringify(row.web)}`);
         const problems = judge(comparison);

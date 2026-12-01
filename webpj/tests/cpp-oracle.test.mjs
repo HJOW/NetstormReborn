@@ -76,12 +76,12 @@ test('cpppj 오라클: 메타·기준선 커밋·파일 해시', () => {
 });
 
 // M1 비교: 기록한 원인 밖의 차이가 없다.
-test('cpppj 오라클: M1 메인 메뉴 화면·보고서가 기록과 일치', async () => {
+test('cpppj 오라클: M1 역사적 원본 크기 메뉴 화면·보고서가 기록과 일치', async () => {
     const data = readScenarios(SCENARIOS_PATH);
     const problems = [];
     // 시나리오마다 웹을 실행해 비교하고 판정한다.
-    for (const scenario of data.scenarios) problems.push(...judge(await compareScenario(ORACLE_DIR, data, scenario)));
-    assert.deepEqual(problems, [], '차이가 고쳐졌거나 새로 생겼다: node webpj/tools/screen-compare.mjs --diff <폴더> 로 확인한 뒤 원인을 기록하거나 고친다');
+    for (const scenario of data.scenarios) problems.push(...judge(await compareScenario(ORACLE_DIR, data, scenario, { historicalTitleSize: true })));
+    assert.deepEqual(problems, [], '차이가 고쳐졌거나 새로 생겼다: node webpj/tools/screen-compare.mjs --historical-title-size --diff <폴더> 로 확인한 뒤 원인을 기록하거나 고친다');
     // 원인을 기록한 차이는 모두 사유 문장을 가진다.
     for (const scenario of data.scenarios) {
         for (const entry of Object.values(scenario.expected ?? {})) {
@@ -89,6 +89,14 @@ test('cpppj 오라클: M1 메인 메뉴 화면·보고서가 기록과 일치', 
             for (const row of Object.values(entry.report ?? {})) assert.ok(row.reason, `${scenario.id}: 보고서 기록`);
         }
     }
+});
+
+// 같은 오라클 폴더라도 과거 크기 선택을 현행 기본 실행과 구름 캐시에 전파하지 않는다.
+test('과거 메뉴 비교는 명시 선택이며 현행 확대 화면의 차이를 숨기지 않는다', async () => {
+    const data = readScenarios(SCENARIOS_PATH), scene = data.scenarios.find((entry) => entry.id === 'main-menu');
+    assert.deepEqual(judge(await compareScenario(ORACLE_DIR, data, scene, { historicalTitleSize: true })), []);
+    const current = await compareScenario(ORACLE_DIR, data, scene); assert.ok(current.snapshots[0].result.outside > 0); assert.ok(judge(current).some((problem) => problem.includes('기록 영역 밖')));
+    assert.deepEqual(judge(await compareScenario(ORACLE_DIR, data, scene, { historicalTitleSize: true })), []);
 });
 
 // 도구: 그림 왕복과 차이 집계, 보고서 해석.

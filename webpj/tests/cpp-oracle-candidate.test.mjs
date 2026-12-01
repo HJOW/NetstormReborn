@@ -19,7 +19,7 @@ function digest(file, text = false) {
     return crypto.createHash('sha256').update(bytes).digest('hex');
 }
 
-test('제품 1313 후보 오라클의 입력·자료·8장면 해시와 기록된 화면 차이가 일치한다', async () => {
+test('제품 1313 후보 오라클의 입력·자료·8장면 해시와 역사적 원본 크기 화면 차이가 일치한다', async () => {
     const meta = JSON.parse(fs.readFileSync(path.join(ORACLE, 'oracle.json'), 'utf8'));
     const scenarios = readScenarios(SCENARIOS);
     assert.equal(meta.cpppjCommit, '225553df');
@@ -39,7 +39,7 @@ test('제품 1313 후보 오라클의 입력·자료·8장면 해시와 기록�
         for (const expected of Object.values(scenario.expected ?? {})) {
             for (const region of expected.regions ?? []) assert.ok(region.reason && region.rect.length === 4 && Number.isInteger(region.pixels));
         }
-        problems.push(...judge(await compareScenario(ORACLE, scenarios, scenario)));
+        problems.push(...judge(await compareScenario(ORACLE, scenarios, scenario, { historicalTitleSize: true })));
     }
     assert.deepEqual(problems, []);
 });
