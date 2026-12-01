@@ -216,7 +216,7 @@ cpppj/src/client/FortSelection.h	Netstorm.Client/Mission/FortSelection.cs	fdb9a2
 cpppj/src/client/FortTypeConversionStorage.cpp	Netstorm.Client/Host/FortTypeConversionStorage.cs	108f76cc814769142a03e6923cb59966d76216b4	port
 cpppj/src/client/FortTypeConversionStorage.h	Netstorm.Client/Host/FortTypeConversionStorage.cs	108f76cc814769142a03e6923cb59966d76216b4	port
 cpppj/src/client/GifImage.cpp	Netstorm.Assets/GifImage.cs	a168082548e090f2f191e4b83106e7351fbc00ba	L1
-cpppj/src/client/GifImage.cpp	Netstorm.Client/Display/GifImage.cs	44e79e4dc	L1
+cpppj/src/client/GifImage.cpp	Netstorm.Client/Display/GifImage.cs	44e79e4dcee7f1ccf80dd601468a740628e3255d	L1
 cpppj/src/client/GifImage.h	Netstorm.Client/Display/GifImage.cs	a168082548e090f2f191e4b83106e7351fbc00ba	L1
 cpppj/src/client/GuideMissionTransitions.cpp	Netstorm.Client/Mission/GuideMissionTransitions.cs	d406adf81b616b6529483c012629208a7dff13fb	L1
 cpppj/src/client/GuideMissionTransitions.h	Netstorm.Client/Mission/GuideMissionTransitions.cs	d406adf81b616b6529483c012629208a7dff13fb	L1
@@ -2056,7 +2056,7 @@ cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.SavedStateRead.cs	6
 cpppj/src/client/SavedStateFileRead.cpp	Netstorm.Game/ClientHostGame.SavedStateRead.cs	caa70291999a5ba7faa788e17b8c64d922e3f80c	session
 cpppj/src/client/GifFileRead.cpp	Netstorm.Client/Display/GifFileRead.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	port
 cpppj/src/client/GifFileRead.h	Netstorm.Client/Display/GifFileRead.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	port
-cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Client/Host/HostBackgroundGifs.cs	44e79e4dc	port
+cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Client/Host/HostBackgroundGifs.cs	44e79e4dcee7f1ccf80dd601468a740628e3255d	port
 cpppj/src/client/RawBackgroundGifControls.h	Netstorm.Client/Host/HostBackgroundGifs.cs	b817a28a03b8ec41423d4e77d675f160346c2957	port
 cpppj/src/client/GifFileRead.cpp	Netstorm.Client/Display/ClientKencloudGlobals.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	port
 cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Game/ClientHostGame.BackgroundGifs.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	session
@@ -2164,6 +2164,7 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Core/Original/RawGameAuxState.F
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.FortPriests.cs	483e81239dbb3968c7385acc6e9d92eeed1fe580	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorCheckpoint.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorCheckpoint.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
+cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorInstallUi.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RegionLifecycle.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/ClientSurfaceGlobals.SurfaceLifetime.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
 cpppj/src/o/RawBridgeDraw.h	Netstorm.Core/Original/RawBridgeDraw.cs	2b77c726f7076227e66f461f9c9afdea502f9eb4	port
@@ -2463,7 +2464,7 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Carrier
 cpppj/src/o/RawCarrierSteal.cpp	Netstorm.Core/Original/RawCarrierStealReceive.cs	a64503c7a816b29abe3befc9c086685bd8467993	L1
 cpppj/src/o/RawCarrierSteal.h	Netstorm.Core/Original/RawCarrierStealReceive.cs	a64503c7a816b29abe3befc9c086685bd8467993	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierStealReceive.cs	a64503c7a816b29abe3befc9c086685bd8467993	session
-cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/HostStartupScene.cs	44e79e4dc	port
+cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/HostStartupScene.cs	44e79e4dcee7f1ccf80dd601468a740628e3255d	port
 cpppj/src/o/RawAcidZap.cpp	Netstorm.Core/Original/RawAcidZap.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port
 cpppj/src/o/RawAcidZap.h	Netstorm.Core/Original/RawAcidZap.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port
 cpppj/src/o/RawSalvageCommand.cpp	Netstorm.Core/Original/RawSalvageCommand.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port

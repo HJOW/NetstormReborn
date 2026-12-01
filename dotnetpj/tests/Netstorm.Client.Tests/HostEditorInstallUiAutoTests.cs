@@ -1,0 +1,71 @@
+// 제품 Editor 설치 UI의 CarrierDrop 단계가 checkpoint 뒤 실제 Game 준비를 원문 위치에서 부르는지 검증한다.
+using Netstorm.Client.Display;
+using Netstorm.Client.Host;
+using Netstorm.Client.Input;
+using Netstorm.Core.Original;
+
+namespace Netstorm.Client.Tests;
+
+// H-1f1b21b3 UI 준비 자동 호출을 검사한다. 2026-12-02 H-1f1b21b3에서 추가됐다.
+public sealed class HostEditorInstallUiAutoTests
+{
+    private static ClientHostGame MinimalGame()
+    {
+        var screen = new Screen(4, 2);
+        var driver = new HostFrameDriver(screen, new InputQueue());
+        var options = HostOptions.Parse([]);
+        var game = new ClientHostGame(driver, options);
+        return game;
+    }
+
+    private static HostEditorUiPreparationHooks Others(List<string> trace) => new()
+    {
+        Devastation = () => trace.Add("devastation"), CarrierDrop = () => trace.Add("carrier-stub"),
+        PriestPrayer = () => trace.Add("prayer"), Builder = () => trace.Add("builder"),
+        Placement = () => trace.Add("placement"), Cursor = () => trace.Add("cursor"),
+    };
+
+    /// <summary>다섯 장치는 그대로 두고 CarrierDrop만 실제 Game 준비로 잇는다.</summary>
+    [Fact]
+    public void ProductDevicesKeepFiveStepsAndWrapCarrierDrop()
+    {
+        using var game = MinimalGame();
+        var trace = new List<string>();
+        var others = Others(trace);
+        var built = game.BuildNativeEditorInstallUiDevices(others);
+        Assert.Same(others.Devastation, built.Devastation); Assert.Same(others.PriestPrayer, built.PriestPrayer);
+        Assert.Same(others.Builder, built.Builder); Assert.Same(others.Placement, built.Placement); Assert.Same(others.Cursor, built.Cursor);
+        Assert.NotSame(others.CarrierDrop, built.CarrierDrop);
+    }
+
+    /// <summary>감싼 CarrierDrop은 탐침의 명시 호출 없이 같은 실제 Game 준비 가드에 닿는다.</summary>
+    [Fact]
+    public void WrappedCarrierDropReachesActualGamePreparationGuard()
+    {
+        using var game = MinimalGame();
+        var trace = new List<string>();
+        var built = game.BuildNativeEditorInstallUiDevices(Others(trace));
+        var direct = Assert.Throws<InvalidOperationException>(() => game.PrepareNativeCarrierDropWorld());
+        var wrapped = Assert.Throws<InvalidOperationException>(() => built.CarrierDrop!());
+        Assert.Equal(direct.Message, wrapped.Message);
+        Assert.Equal("운반물 준비의 실제 Session 미설치", wrapped.Message);
+        Assert.Empty(trace);
+    }
+
+    /// <summary>전체 설치 경로는 같은 Game 소유 검사를 먼저 통과해야 원문 UI 부모에 닿는다.</summary>
+    [Fact]
+    public void InstallPathRequiresSameGameOwnedSessionFirst()
+    {
+        using var game = MinimalGame();
+        var session = new HostSession(new Kernel(), new GameRandom(1), new CrtRandom(2));
+        try
+        {
+            var trace = new List<string>();
+            var error = Assert.Throws<InvalidOperationException>(() => game.InstallNativeEditorInstallUi(
+                session, session.LocalState, new InputQueue(), new ExistingEditorAfterCheckpointEffects(), Others(trace), () => trace.Add("ui")));
+            Assert.Equal("Editor 파일의 같은 실제 Game 소유 설치 전 Session 필요", error.Message);
+            Assert.Empty(trace);
+        }
+        finally { session.ReleasePlayerRecordViews(); }
+    }
+}
