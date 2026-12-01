@@ -315,4 +315,8 @@
     <None Include="../../../cpppj/tests/fixtures/game-time-message-x86.tsv" Link="X86/game-time-message-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/warning-message-x86.tsv" Link="X86/warning-message-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- 비용 표시의 독립 원본426행을 Client 한 곳에서 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/floating-sp-x86.tsv" Link="X86/floating-sp-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
