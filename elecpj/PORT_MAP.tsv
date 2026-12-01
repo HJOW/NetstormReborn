@@ -22,7 +22,7 @@ cpppj/src/client/ClientMetaPointerInput.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/ClientMetaSpriteDraw.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/ClientMetaSpriteRefresh.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/ClientPacketRecord.cpp	host		af1fbf6c1	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-9: 패킷 기록/Win32 LAN 시작 메시지는 내장 TCP 서버와 메인 IPC·사용자 Diagnostics로 연결한다. 구현 대기.
-cpppj/src/client/EditorFiles.cpp	edit			todo	[exclude-edit]
+cpppj/src/client/EditorFiles.cpp	edit	elecpj/main/editor-files.js	f87106ad1da480f6f3c1d483023d869a60f8b596	partial	[exclude-edit] WB04-E1526: 보호된 파일 장치·배타 복사·원자 저장·Template tail·무제한 열거. RawFileName/권한/저장 부모와 제품 IPC·UI 결선은 EL-8a2·a3·c에 남음.
 cpppj/src/client/EditorFortFileDevices.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/EditorIslandBitmap.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/EditorIslandDialog.cpp	edit			todo	[exclude-edit]
