@@ -1,6 +1,7 @@
 // 미션 파일 선택이 I/O 없이 이름을 고정하고 같은 source의 지연 읽기를 보유하는지 검사한다.
 #include "TestSupport.h"
 #include "client/Mission.h"
+#include "o/OriginalText.h"
 #include <memory>
 #include <stdexcept>
 
@@ -9,6 +10,34 @@ using namespace netstorm::o;
 namespace { // 실제 Config 치환을 사용하고 파일 장치는 명시 메모리 입력으로 제한한다.
 template<class Function> std::string SelectionFailure(Function function) { // 지연 파일 부재와 reader 예외가 선택 시점의 성공과 구별되는지 진단 문자열로 확인한다.
     try { function(); }catch (const std::exception& error) { return error.what(); }return {};
+}
+
+TEST_CASE(PriestTrainingProgress_SuccessRecordsCanonicalMenuKeysWithoutChangingOtherSections) { // 성공 사건만 공식 목록 키를 기록하며 구판 이름·대소문자와 언어 변경에도 같은 계약을 적용한다.
+    // 첫 단계의 여섯 포획 분기와 둘째 단계의 성공 별칭을 각각 검사한다.
+    for (const auto name: {"bc1menu76","BC1Menu","bc2bridging76","BC2Bridging"}) {
+        ConfigInterface config(ConfigInterface::FileReader{});config.Configuration().Assign("missionSpec=\"d/{local.1}.english\"\n[END]\n");
+        const bool menu=AsciiLower(name).find("bc1menu")==0; // 공식 파일명과 구판 별칭을 독립 기대값의 두 그룹으로 나눈다.
+        const std::string key=menu ? "Donebc1menu76" : "Donebc2bridging76"; // 공식 캠페인 목록이 조회하는 완료 키다.
+        const std::string source="[Header]\nmissionType=tutorial\n[A.]\nBriefing\n[@120]\nToo slow\n[DemoAI2PriestCaptured]\nDemo\n[Succeeded]\nSuccess\n[AI2PriestCaptured]\nNext\n[AI3PriestCaptured]\nNext\n[AI4PriestCaptured]\nNext\n[AI5PriestCaptured]\nNext\n[AI6PriestCaptured]\nNext\n[AI7PriestCaptured]\nNext\n[END]\n"; // 원본과 같은 사건 이름을 가진 독립 본문이다.
+        MissionScript mission(config,name,{},[&](auto)->std::optional<std::vector<std::uint8_t>> { return std::vector<std::uint8_t>(source.begin(),source.end()); });
+        CHECK(mission.Section("AI2PriestCaptured")=="<$Config,"+key+"=1>Next\n");
+        if (menu) { // 첫 단계는 어느 기술의 사제를 포획해도 통과한다.
+            for (const auto section: {"ai3priestcaptured","AI4PriestCaptured","AI5PriestCaptured","AI6PriestCaptured","AI7PriestCaptured"}) CHECK(mission.Section(section)=="<$Config,"+key+"=1>Next\n");
+        } else CHECK(mission.Section("Succeeded")=="<$Config,"+key+"=1>Success\n");
+        CHECK(mission.Section("A.")=="Briefing\n" && mission.Section("@120")=="Too slow\n" && mission.Section("DemoAI2PriestCaptured")=="Demo\n" && !mission.Section("Missing"));
+        CHECK(config.GetInt(key)==0); // 본문을 조회한 것만으로 저장 상태를 바꾸면 안 된다.
+    }
+}
+
+TEST_CASE(PriestTrainingProgress_LocalizedBodyAndUnrelatedMissionStaySeparate) { // 표시 언어가 바뀌어도 완료 명령을 유지하고 사용자 미션의 동명 사건에는 삽입하지 않는다.
+    ConfigInterface config(ConfigInterface::FileReader{});config.Configuration().Assign("missionSpec=\"d/{local.1}.english\"\n[END]\n");
+    MissionScript mission(config,"bc1menu76",{},[](std::string_view path)->std::optional<std::vector<std::uint8_t>> {
+        const std::string source="[Header]\nmissionType=tutorial\n[AI3PriestCaptured]\n"+std::string(path.ends_with(".korean") ? "Korean" : "English")+"\n[END]\n"; // 언어별 다른 본문을 같은 명시 reader에서 반환한다.
+        return std::vector<std::uint8_t>(source.begin(),source.end());
+    });
+    config.Configuration().Set("missionSpec","d/{local.1}.korean");CHECK(mission.Section("AI3PriestCaptured")=="<$Config,Donebc1menu76=1>Korean\n");
+    MissionScript other(config,"CustomTraining",{},[](auto)->std::optional<std::vector<std::uint8_t>> { const std::string source="[Header]\nmissionType=tutorial\n[AI3PriestCaptured]\nUnchanged\n[END]\n";return std::vector<std::uint8_t>(source.begin(),source.end()); }); // 같은 사건 이름을 가진 다른 미션이다.
+    CHECK(other.Section("AI3PriestCaptured")=="Unchanged\n");
 }
 }
 

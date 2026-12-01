@@ -2,6 +2,7 @@
 // 범위: `mission` 설정 객체 만들기, 추가 설정과 스크립트 읽기, `mission.loadFort`·`mission.missionType` 조회,
 //       `fortSpec` 경로 계산까지. 그 뒤의 미션 종류 표 검색과 미션 객체 생성(+4 이름, +0x5c 설정)은 옮기지 않았다.
 #include "client/Mission.h"
+#include "o/OriginalText.h"
 #include <stdexcept>
 #include <utility>
 
@@ -17,6 +18,14 @@ std::vector<std::uint8_t> ReadFortPath(const o::ConfigInterface::FileReader& sou
 //최초 설치와 기존 로그인 reader도 같은 현재 fortSpec을 한 번 선택한다.
 std::vector<std::uint8_t> ReadFortSource(o::ConfigInterface& configuration,const o::ConfigInterface::FileReader& source,std::string_view selectedFort) {
     return ReadFortPath(source,configuration.PathSpec("fortSpec",selectedFort));
+}
+// 사제 훈련의 성공 안내에 공식 목록용 완료 명령을 보완한다. 조회 자체는 설정을 쓰지 않으며 실제 Tell의 기존 Config 경로에서 저장한다(11.01 결함 수정1433).
+std::string PriestTrainingProgressBody(std::string_view missionName,std::string_view sectionName,std::string_view body) {
+    const auto mission=o::AsciiLower(missionName),section=o::AsciiLower(sectionName); // 파일명·사건명은 원본처럼 대소문자를 구별하지 않는다.
+    std::string_view key; // 구판 별칭으로 시작해도 10.78의 공식 목록이 읽는 같은 완료 키를 사용한다.
+    if ((mission=="bc1menu76" || mission=="bc1menu") && section.size()==17 && section.starts_with("ai") && section[2]>='2' && section[2]<='7' && section.substr(3)=="priestcaptured") key="Donebc1menu76";
+    else if ((mission=="bc2bridging76" || mission=="bc2bridging") && (section=="ai2priestcaptured" || section=="succeeded")) key="Donebc2bridging76";
+    return key.empty() ? std::string(body) : "<$Config,"+std::string(key)+"=1>"+std::string(body); // 태그 제거 뒤 원래 줄바꿈과 버튼·본문 배치를 유지한다.
 }
 }
 
@@ -72,11 +81,11 @@ MissionFortFileReader MissionScript::FortFileReader(std::function<std::string(st
 o::ConfigInterface::FileReader MissionScript::FileSource() const { return explicitSource_ ? source_ : o::ConfigInterface::FileReader{}; }
 // 없으면 빈 문자열이다.
 std::string MissionScript::MissionType() { return Get("missionType").value_or(std::string()); }
-// Section은 등록 객체의 접두어를 붙이지 않는 원본 본문 조회다.
+// Section은 접두어 없이 현재 언어의 본문을 조회하고 사제 훈련 1·2단계의 성공 기록만 보완한다.
 std::optional<std::string> MissionScript::Section(std::string_view name) const {
-    if (auto display=LocalizedDisplayScript()) if (const auto body=display->Section(name)) return std::string(*body); // 명시CustomMaps reader도그대로사용하고부재는기존본문으로돌아간다.
+    if (auto display=LocalizedDisplayScript()) if (const auto body=display->Section(name)) return PriestTrainingProgressBody(name_,name,*body); // 표시 언어와 무관하게 같은 성공 기록을 보완하며 부재는 기존 본문으로 돌아간다.
     const auto section = script_.Section(name);
-    return section ? std::optional<std::string>(std::string(*section)) : std::nullopt;
+    return section ? std::optional<std::string>(PriestTrainingProgressBody(name_,name,*section)) : std::nullopt;
 }
 // 스크립트 본문의 원래 섹션 순서와 끝 세미콜론을 그대로 반환한다.
 std::string MissionScript::SectionNames(std::string_view prefix) const { return script_.SectionNames(prefix); }
