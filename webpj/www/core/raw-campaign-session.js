@@ -111,7 +111,7 @@ export class RawCampaignSession {
             o.initializePlayersAndSp();
             // source 생성자의 실제 조립 순서를 유지하며 초기화 누락을 성공으로 넘기지 않는다.
             for (const name of CONSTRUCTOR_STEPS) o[`connect${name}`]();
-            o.connectWorldInstall(fort); o.connectOutcome(); o.connectAiBrains(); o.connectAiWorld(); o.connectAiProduction();
+            o.connectWorldInstall(fort, input.worldInstall ?? null); o.connectOutcome(); o.connectAiBrains(); o.connectAiWorld(); o.connectAiProduction();
             o.learnNewTechnology = (type) => this.learnNewTechnology(type);
             o.vortexSnapshot = () => this.#snapshotCurrent();
             o.writeCurrentFortCore = (slot) => this.#live().writeFortCoreDataBody(slot);

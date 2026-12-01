@@ -428,7 +428,11 @@ export class RawCampaignSessionOwners {
             if (typeof services.ai?.assertion !== 'function') throw new Error('Squid level 실제 진단 장치 미연결'); services.ai.assertion(expression);
         }));
         this.finishState.chaffMode = true; this.objectState.mission = true; this.objectState.chaffMode = true; this.playerState.playerKnown = 1;
-        this.state.bindDiagnostics(); this.#playersReady = true;
+        this.state.bindDiagnostics();
+        // 명시 설치 부모는 Player/SP 준비 뒤 첫 파생 모듈 전에 같은 현재 모드/Core를 구성한다. 기본 캠페인은 이 장치를 주지 않는다.
+        const configure = services.worldInstall?.configureOwner;
+        if (configure !== undefined) { if (typeof configure !== 'function') throw new TypeError('명시 World 설치의 모드 준비 장치 누락'); configure(this); }
+        this.#playersReady = true;
     }
 
     // Player/SP와 후속 진단 결선이 정상 복귀했는지다. Session/World Load 완료를 뜻하지 않는다.
@@ -656,10 +660,10 @@ export class RawCampaignSessionOwners {
         this.terrainModules ??= new RawCampaignSessionTerrain(this); this.terrainModules.bind();
     }
 
-    // 지형 뒤 최초 Template를 선택하고 실제 WorldRuntime/사제 준비 부모를 만든다. Load와 외곽 공개는 다음이다.
-    connectWorldInstall(fort) {
+    // 지형 뒤 기본 선택 또는 명시 extension으로 Template/같은 Runtime을 조립한다. Load·외곽 공개는 다음이다.
+    connectWorldInstall(fort, extension = null) {
         if (this.#disposed) throw new Error('반납한 Session 설치 결선');
-        this.installModules ??= new RawCampaignSessionInstall(this); this.installModules.bind(fort);
+        this.installModules ??= new RawCampaignSessionInstall(this); this.installModules.bind(fort, extension);
     }
 
     // 최초 Template/Runtime 뒤 같은 지역/사제/Player 승패 부모를 만든다. 사건 검사는 실행하지 않는다.

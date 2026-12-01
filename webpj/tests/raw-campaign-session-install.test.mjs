@@ -45,6 +45,35 @@ test('Session 지연 파일 중복: 빈 선행 이미지도 존재하는 optiona
     finally { o.dispose(); }
 });
 
+test('명시 World 설치는 같은 준비된 Template를 보존하고 실제 Runtime.Objects를 child 조립에 빌린다', () => {
+    const o = campaignOwners(), order = [], input = fort();
+    try {
+        o.templateStorage.install(4, input, 'prepared.fort'); const headers = o.headers.slice(), pool = o.core.pool.bytes();
+        const extension = {
+            prepareTemplate: (owner, source) => { assert.equal(owner, o); assert.equal(source, undefined); order.push('template'); },
+            existingFort: (owner, objects) => { assert.equal(owner, o); assert.equal(objects.pool, o.core.pool); order.push('children'); return { money: {}, meta: { pool: o.core.pool }, selectMoney: forbidden, moneyStream: forbidden, selectMeta: forbidden, metaStream: forbidden }; },
+        };
+        o.connectWorldInstall(undefined, extension); assert.deepEqual(order, ['template', 'children']); assert.deepEqual(o.headers, headers); assert.deepEqual(o.core.pool.bytes(), pool);
+        assert.equal(o.templateStorage.template(4), input); assert.equal(o.templateStorage.name(4), 'prepared.fort'); assert.equal(o.loaded, false); assert.equal(o.installModules.ready, true); assert.ok(o.runtime.objects);
+    } finally { o.dispose(); }
+});
+
+test('명시 설치 준비 실패는 기본 Template로 대체하지 않으며 부분 header·한 번 진입 관문을 남긴다', () => {
+    const o = campaignOwners(), input = fort();
+    try {
+        assert.throws(() => o.connectWorldInstall(undefined, { prepareTemplate: () => { o.templateStorage.install(4, input, 'partial.fort'); throw new Error('준비 실패'); }, existingFort: forbidden }), /준비 실패/);
+        assert.equal(o.templateStorage.template(4), input); assert.equal(get(o.headers, 20), 0); assert.equal(o.runtime, null); assert.equal(o.installModules.ready, false); assert.equal(o.loaded, false);
+        assert.throws(() => o.connectWorldInstall(input), /반복/);
+    } finally { o.dispose(); }
+    const invalid = campaignOwners(); try { assert.throws(() => invalid.connectWorldInstall(undefined, { prepareTemplate: forbidden }), /장치 누락/); assert.equal(get(invalid.headers, 20), 0); } finally { invalid.dispose(); }
+});
+
+test('명시 설치 모드 준비는 실제 Player/SP 초기화 뒤 파생 모듈/World 선택 전에 한 번 실행한다', () => {
+    let calls = 0; const o = campaignOwners({ worldInstall: { configureOwner: (owner) => { calls++; assert.equal(owner.playerState.playerKnown, 1); assert.equal(owner.sp.initialized, true); assert.equal(owner.player, null); assert.equal(owner.runtime, null); owner.world.configureInstallModes(true, false, false, true); owner.globals.editor = 1; } } });
+    try { assert.equal(calls, 1); assert.equal(o.globals.editor, 1); assert.equal(o.core.ownerMode.fort, true); assert.equal(o.core.ownerMode.battle, false); assert.equal(o.loaded, false); assert.throws(() => o.initializePlayersAndSp(), /반복/); assert.equal(calls, 1); }
+    finally { o.dispose(); }
+});
+
 test('Session 읽은 파일: 실제 FE/섹션 reader로 설치한 뒤에만 선행 이미지를 반납', () => {
     const bytes = image(); const o = campaignOwners({ missionFortImage: bytes, missionFortFileName: 'd/loaded.fort' });
     try { o.connectWorldInstall(fort()); assert.ok(get(o.headers, 20)); assert.equal(o.templateStorage.name(1), 'd/loaded.fort'); assert.equal(o.services.missionFortImage, null); assert.equal(bytes[0], 0x46); }
