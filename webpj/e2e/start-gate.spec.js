@@ -29,6 +29,16 @@ test('메뉴 음악을 다 받기 전에는 시작 클릭이 열리지 않고 �
   expect(await page.evaluate(() => window.netstorm.state), '클릭을 받지 않는다').toBe('loading');
   release();
   await page.waitForFunction(() => window.netstorm.state === 'clickToStart', null, { timeout: 60000 });
+  // 첫 클릭 전에는 메뉴 객체 없이도 배경의 첫/마지막 행이 실제 표면에 그려져 있어야 한다.
+  await page.waitForFunction(() => Boolean(window.netstorm._startBackdrop));
+  const background = await page.evaluate(() => {
+    const app = window.netstorm, image = app._resources.title, surface = app._surface, x = Math.trunc(surface.width / 2); // 초기 제품 표면과 원본 색 번호다.
+    return { menuCreated: Boolean(app._mainMenu), height: app._startBackdrop.image.height, screenHeight: surface.height,
+      top: surface.pixels[x], bottom: surface.pixels[(surface.height - 1) * surface.width + x],
+      expectedTop: image.indices[Math.trunc(image.width / 2)], expectedBottom: image.indices[(image.height - 1) * image.width + Math.trunc(image.width / 2)] };
+  });
+  expect(background.menuCreated).toBe(false); expect(background.height).toBe(background.screenHeight);
+  expect(background.top).toBe(background.expectedTop); expect(background.bottom).toBe(background.expectedBottom);
   await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm.state === 'mainMenu' || window.netstorm.state === 'title', null, { timeout: 30000 });
   expect(errors).toEqual([]);

@@ -25,6 +25,8 @@ public sealed class HostBackgroundGifs : IDisposable
     private readonly uint _drawing;
     /// <summary>공통 장치 대여의 반납 여부다.</summary>
     private bool _disposed;
+    /// <summary>현재 파일 요청이 화면 높이에 맞출 titleMenu인지 나타낸다. 승패·인트로 배경에는 적용하지 않는다.</summary>
+    private bool _fitTitleLoad;
     /// <summary>같은 기본/파생 본체로 사용하는 원문 GIF 처리기다.</summary>
     public BackgroundGifGump Backend { get; }
     /// <summary>게임값을 바꾸지 않는 현재 실제 이미지 수다.</summary>
@@ -39,8 +41,13 @@ public sealed class HostBackgroundGifs : IDisposable
         _tree = tree ?? throw new ArgumentNullException(nameof(tree)); ArgumentNullException.ThrowIfNull(config); ArgumentNullException.ThrowIfNull(exists); ArgumentNullException.ThrowIfNull(load); ArgumentNullException.ThrowIfNull(baseHandle); ArgumentNullException.ThrowIfNull(dispatch);
         var hooks = new BackgroundGifGumpHooks
         {
-            Node = Node, Base = tree.Node, PathSpec = name => config.PathSpec("BackgroundGifSpec", name), Exists = exists,
-            Load = (string path, ref int width, ref int height) => StoreBitmap(load(path, ref width, ref height)), ReleaseBitmap = token => { if (token == 0 || !_bitmaps.Remove(token)) throw new InvalidOperationException("GIF 같은 소유 메모리 반납 불일치"); },
+            Node = Node, Base = tree.Node, PathSpec = name => { _fitTitleLoad = name == "titleMenu"; return config.PathSpec("BackgroundGifSpec", name); }, Exists = exists,
+            Load = (string path, ref int width, ref int height) =>
+            {
+                IndexedImage image = load(path, ref width, ref height); // 원본 해독의 성공 뒤에만 표시 치수를 변경한다.
+                if (_fitTitleLoad && tree.Create.ScreenHeight > 0) { image = GifImage.FitToHeight(image, tree.Create.ScreenHeight); width = image.Width; height = image.Height; }
+                return StoreBitmap(image);
+            }, ReleaseBitmap = token => { if (token == 0 || !_bitmaps.Remove(token)) throw new InvalidOperationException("GIF 같은 소유 메모리 반납 불일치"); },
             Attach = (token, x, y, parent, mode) => (tree.TreeHooks.Attach ?? throw new InvalidOperationException("GIF 실제 가상 Attach 없음"))(token, x, y, parent, mode), BaseHandle = baseHandle, Dispatch = dispatch,
             Copy = request =>
             {

@@ -1,12 +1,14 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**2026-12-01 사용자 요청으로 목표 일시 중지 · 제품1.414(동맹 요청·파기 수신, Game 자동 등록 미완료) · R4 2/8 · R5 2/5 · 아직 플레이 불가 · 다음 순서: [0.1](#now) H-1f1b21b~e·H-1f1b23 → H-1f1c·H-1f2~4·H-1g → H-2 → H-3 → R5-4c3c → R5-4c4 → R5-4d → R5-3 → R5-5 → R6 · 정기1.414 최초8,878통과·실패0·음향2미실행 · L2 1.175 0/34 · fixture613/PORT_MAP2,460행 · cpppj 제품1433·ZIP1431(배포 제품1428)(DN 이식 기준1323 유지; MOD 계획 동기화1430) · DN 미구현 후속: 튜토리얼 안내 DN-TUT-1~4·해상도/FSR DN-RES-1~4·출력 프레임 DN-FR-1~4·6개 언어 DN-LANG-1~4·모딩 MOD-1-CP·MOD-2~5·16차 DLSS 4.5 DN-DLSS-1~3**
+**2026-12-01 사용자 요청으로 목표 일시 중지 · 제품1.415(메뉴 타이틀 높이 확대; 동맹 Game 자동 등록 미완료) · R4 2/8 · R5 2/5 · 아직 플레이 불가 · 다음 순서: [0.1](#now) H-1f1b21b~e·H-1f1b23 → H-1f1c·H-1f2~4·H-1g → H-2 → H-3 → R5-4c3c → R5-4c4 → R5-4d → R5-3 → R5-5 → R6 · 정기1.414 최초8,878통과·실패0·음향2미실행 · L2 1.175 0/34 · fixture613/PORT_MAP2,461행 · cpppj 제품1435·ZIP1431(배포 제품1428)(DN 이식 기준1323 유지; MOD 계획 동기화1430) · DN 미구현 후속: 튜토리얼 안내 DN-TUT-1~4·해상도/FSR DN-RES-1~4·출력 프레임 DN-FR-1~4·6개 언어 DN-LANG-1~4·모딩 MOD-1-CP·MOD-2~5·16차 DLSS 4.5 DN-DLSS-1~3**
 
 현행 인계는 이 문서가 기준이다. 정리 직전 전문과 1.311~1.394에 쌓인 문장(0절 검사 기준선·0.1 현재 작업의 단위별 나열, H-1f1b19~21의 단위별 경과, 완료 `[x]` 원문 4개, 요약표 `H-1 Native 장치` 큰 셀, 4절 집계의 단위 나열)은 [1.394 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261201-through-1394)에, 1.275~1.310에 쌓인 H-1 단위별 `[x]`(H-1a~e와 하위5개·H-1f1b1~b18)·3.1의 MOD 옛 서술/1430 평면 목록은 [1.310 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261130-through-1310)에, 1.230~1.274에 쌓인 문장은 [1.274 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261129-through-1274)에, 1.080~1.229의 단위·중지 기록 문단은 [1.229 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261129-through-1229)에, 1.079까지는 [1.079/중단 기록 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261127-through-1079-checkpoint1080)에 보존했다. 단위 근거는 `docs/dotnet-canon-0NNN-*.md`·`docs/dotnet-canon-1NNN-*.md`(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md)), 이전 보관본은 [6절](#dotnet-archive-log)을 따른다. cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
 <a id="dotnet-overview"></a>
 
 ## 0. 현재 상태와 다음 작업
+
+**별도 사용자 요청 완료(1.415, 2026-12-01).** 메인 메뉴 titleMenu를 원래 비율대로 화면 높이에 맞췄다. 독립 HostStartupScene과 실제 HostBackgroundGifs 양쪽을 수정하고 표시 버퍼는 높이 변경/생성 때만 확대한다. Release 빌드 오류0·집중39/39·네 화면비 실제 종료0, CPP와 타이틀 표본 영역 차이0·보호 원본 불변을 확인했다. H-1의 1.414 중지 지점·R4/R5/L2 미완료 범위는 그대로다. 다음 일반 구현 단위는1.416이며 정기 전체는 [5절 단일 기준](#regression-next)을 따른다. [공통 요구·검증·화면](docs/main-menu-full-height-20261201.md).
 
 | 경로 | 실행·플레이 | 원본과의 동일성 |
 | --- | --- | --- |

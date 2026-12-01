@@ -7,7 +7,7 @@ import path from 'node:path';
 import { REPO_ROOT, decodePng, readDataMap } from './helpers.mjs';
 import { MENU_ASSET_PATHS, buildMenuResources, FORT_GUMP_BLOCK } from '../www/assets/menu-assets.js';
 import { ShapeDatabase } from '../www/assets/shapes.js';
-import { IndexedSurface } from '../www/render/indexed-surface.js';
+import { IndexedSurface, fitImageToHeight } from '../www/render/indexed-surface.js';
 import { MainMenuScreen, titlePosition } from '../www/ui/main-menu.js';
 import { CURSOR_PATHS } from '../www/ui/cursor.js';
 import { StoneButton } from '../www/ui/stone-button.js';
@@ -79,11 +79,23 @@ test('종료 제공자가 있는 호스트는 기본6버튼이며 cpppj 폭75와
     assert.equal(menu.buttons.at(-1).command.type, 'quit');
 });
 
-// 타이틀 GIF 위치 공식(float(W/2) - 639*0.5 를 절삭)을 확인한다.
-test('타이틀 위치', () => {
-    assert.deepEqual(titlePosition(1024, 768, resources.title), { x: 192, y: 144 });
-    assert.deepEqual(titlePosition(1366, 768, resources.title), { x: 363, y: 144 });
-    assert.deepEqual(titlePosition(1228, 768, resources.title), { x: 294, y: 144 });
+// 실제 타이틀을 화면 높이에 맞추고 넓은 화면의 여백·좁은 화면의 중앙 잘림을 확인한다.
+test('타이틀은 비율을 유지하며 화면 높이를 채운다', () => {
+    // 각 지원 화면비에서 메뉴와 시작 화면이 공유하는 실제 배경을 합성한다.
+    for (const [width, height] of [[640, 480], [1024, 768], [1280, 720], [1280, 800], [1280, 960], [1280, 1024]]) {
+        const { menu } = layoutOf(width, height, false), image = fitImageToHeight(resources.title, height); // 실제 배치와 원본 자산의 확대 결과다.
+        assert.equal(menu.titleImage.height, height);
+        assert.ok(Math.abs(image.width - resources.title.width * height / resources.title.height) <= 0.5);
+        const position = titlePosition(width, height, image); // 정수 픽셀 중앙 위치다.
+        assert.equal(position.y, 0);
+        assert.ok(Math.abs(position.x + image.width / 2 - width / 2) < 1);
+        const surface = new IndexedSurface(width, height); menu.renderBackground(surface); // 버튼이 없는 시작 화면의 같은 표시 경로다.
+        // 첫 줄과 마지막 줄까지 실제 원본 자산이 확대돼 보이는지 검사한다.
+        for (const y of [0, height - 1]) {
+            const source = Math.floor((2 * y + 1) * resources.title.height / (2 * height)) * resources.title.width + Math.floor(resources.title.width / 2); // 중앙 원본 픽셀이다.
+            assert.equal(surface.pixels[y * width + position.x + Math.floor(image.width / 2)], resources.title.indices[source]);
+        }
+    }
 });
 
 // 돌 버튼의 누름·끌기·뗌 규칙(호버 없음, 안쪽에서 뗄 때만 실행)과 판정 경계를 확인한다.
@@ -160,7 +172,7 @@ test('돌 버튼 배경·외곽선 계획', () => {
     assert.deepEqual(down.textOffset, { x: 18, y: 3 });
 });
 
-// 원본 스크린샷(screenShots/mainMenu.png, 창 테두리 포함 1027x802, 클라이언트 원점 (2,33))과 원본 8버튼 합성을 대조한다.
+// 원본 크기의 타이틀로 만든 역사적 8버튼 합성을 원본 스크린샷과 대조한다. 제품은 화면 높이 확대를 별도로 검사한다.
 // 스크린샷은 손실 압축 잡음(평균 차이 약 ±3)이 있어 정확 일치 대신 평균 채널 차이로 판정한다.
 // 버튼 질감 프레임 1(A01)이 프레임 0(A00)보다 원본에 가깝다는 것도 함께 확인한다.
 test('원본 메인 메뉴 스크린샷 대조', (t) => {
@@ -193,6 +205,7 @@ test('원본 메인 메뉴 스크린샷 대조', (t) => {
     const compose = (overrides) => {
         const menu = new MainMenuScreen({ resources: { ...resources, ...overrides }, includeAllButtons: true });
         menu.resize(1024, 768);
+        menu.titleImage = resources.title; // 옛 스크린샷의 원본 크기를 재현해 버튼 자산/질감 검사를 유지한다.
         const surface = new IndexedSurface(1024, 768);
         menu.render(surface);
         return toRgb(surface, resources.palette);

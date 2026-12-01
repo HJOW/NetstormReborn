@@ -41,6 +41,23 @@ export function drawIndexedImage(pixels, pitch, height, image, left, top, clip =
     }
 }
 
+// 그림을 지정한 높이에 맞추되 비율·색 번호·투명도를 유지한다. 메뉴는 크기가 바뀔 때만 결과를 캐시한다.
+export function fitImageToHeight(image, height) {
+    if (image.height === height) return image;
+    const width = Math.max(1, Math.round(image.width * height / image.height)); // 원래 비율을 정수 픽셀 폭으로 반올림한다.
+    const indices = new Uint8Array(width * height), opacity = new Uint8Array(width * height); // 원본과 분리된 표시용 색 번호/투명도다.
+    // 출력 픽셀 중심에 가장 가까운 원본 행을 선택한다.
+    for (let y = 0; y < height; y += 1) {
+        const sourceY = Math.floor((2 * y + 1) * image.height / (2 * height)); // 현재 원본 행이다.
+        // 같은 원본 픽셀의 색과 투명도를 복사한다.
+        for (let x = 0; x < width; x += 1) {
+            const source = sourceY * image.width + Math.floor((2 * x + 1) * image.width / (2 * width)), target = y * width + x; // 원본/출력 위치다.
+            indices[target] = image.indices[source]; opacity[target] = image.opacity[source];
+        }
+    }
+    return { width, height, indices, opacity };
+}
+
 // 8비트 색 번호 화면 버퍼이다. pixels[y * width + x] 가 한 픽셀의 색 번호다.
 // 사용: new IndexedSurface(1024, 768) 로 만들고 tile·drawImage·drawLines 로 합성한 뒤 표시기에 넘긴다. (2026-10-23 WB03-M1)
 export class IndexedSurface {

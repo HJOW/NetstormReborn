@@ -42,6 +42,8 @@ public sealed class HostStartupScene
     private Screen? _preparedScreen;
     /// <summary>설정의 titleMenu GIF 인덱스와 불투명도.</summary>
     private readonly Netstorm.Client.Display.IndexedImage _title;
+    /// <summary>현재 화면 높이에 맞춘 표시용 타이틀이다. 매 프레임 확대 버퍼를 다시 만들지 않는다.</summary>
+    private Netstorm.Client.Display.IndexedImage? _displayTitle;
 
     /// <summary>실제 설치 경로의 파일과 설정에서 시작 화면 자료를 읽는다.</summary>
     /// <param name="dataDirectory">게임 데이터와 netstorm.tarc가 있는 디렉터리.</param>
@@ -193,7 +195,7 @@ public sealed class HostStartupScene
         Func<string, uint, uint, uint, uint> show) => TellSection.ShowInConfig(TellState, target, suppress, Configuration, mission, show);
 
     /// <summary>
-    /// 시작 팔레트와 메인 메뉴 진입의 팔레트 전환(구름 생성·행 이동 포함)을 실행하고, 구름을 전체 화면에 그린 뒤 타이틀을 640×480 기준 중심에 그린다.
+    /// 시작 팔레트와 메인 메뉴 진입의 팔레트 전환(구름 생성·행 이동 포함)을 실행하고, 구름 위에 타이틀을 원래 비율대로 화면 높이에 맞춰 중앙에 그린다.
     /// 화면이 새로 오면 시작 팔레트(ClientMain 38dc0, clear 1)부터 다시 읽는다. 구름·팔레트 이름은 같은 소유자(<see cref="Cloud"/>)에 남아 같은 이름 전환은 조기 반환한다.
     /// </summary>
     /// <param name="screen">출력 장치가 연결된 8비트 논리 화면.</param>
@@ -229,19 +231,17 @@ public sealed class HostStartupScene
         byte[] pixels = screen.Lock();
         try
         {
-            int left = (screen.Width - 640) / 2, top = (screen.Height - 480) / 2;
-            // 화면에 들어오는 각 GIF 행과 불투명 픽셀만 원본 색 번호로 복사한다.
-            for (int y = 0; y < _title.Height; y++)
+            if (_displayTitle?.Height != screen.Height) _displayTitle = Netstorm.Client.Display.GifImage.FitToHeight(_title, screen.Height);
+            Netstorm.Client.Display.IndexedImage title = _displayTitle; // 원본과 독립된 현재 높이의 표시용 픽셀이다.
+            int left = (screen.Width - title.Width) / 2; // 가로가 넘치면 양쪽을 같은 크기로 자르는 중앙 위치다.
+            // 화면의 각 행을 캐시된 타이틀에서 복사한다.
+            for (int y = 0; y < screen.Height; y++)
             {
-                int targetY = top + y;
-                if (targetY < 0 || targetY >= screen.Height) continue;
-                // GIF의 투명 픽셀은 현재 화면을 보존한다.
-                for (int x = 0; x < _title.Width; x++)
+                // 화면 안의 열만 처리하고 투명 픽셀은 구름 배경을 보존한다.
+                for (int x = Math.Max(0, -left); x < Math.Min(title.Width, screen.Width - left); x++)
                 {
-                    int targetX = left + x;
-                    if (targetX < 0 || targetX >= screen.Width) continue;
-                    int source = y * _title.Width + x;
-                    if (_title.Opacity[source] != 0) pixels[targetY * screen.Pitch + targetX] = _title.Indices[source];
+                    int source = y * title.Width + x; // 현재 캐시의 원본 위치다.
+                    if (title.Opacity[source] != 0) pixels[y * screen.Pitch + left + x] = title.Indices[source];
                 }
             }
         }

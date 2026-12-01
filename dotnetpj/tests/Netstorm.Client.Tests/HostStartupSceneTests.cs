@@ -139,8 +139,15 @@ public sealed class HostStartupSceneTests
         var cloud = Netstorm.Client.Display.GifImage.DecodeBackgroundGif(startup.Files.ReadAllBytes(path));
         Assert.Equal(512, cloud.Width); Assert.Equal(512, cloud.Height);
         Assert.Equal(cloud.Indices[0], screen.Pixels[0]);
-        Assert.Equal(cloud.Indices[0], screen.Pixels[512]);
-        Assert.Equal(cloud.Indices[0], screen.Pixels[512 * screen.Pitch]);
+        var title = Netstorm.Client.Display.GifImage.DecodeGif(startup.Files.ReadAllBytes(startup.Configuration.PathSpec("BackgroundGifSpec", "titleMenu"))); // 실제 타이틀 색 번호다.
+        int width = (int)(((long)title.Width * screen.Height + title.Height / 2) / title.Height), left = (screen.Width - width) / 2; // 화면 높이 확대와 중앙 위치다.
+        Assert.Equal(1, left);
+        // 첫 행과 마지막 행의 중앙이 구름 대신 원본 타이틀로 채워지는지 확인한다.
+        foreach (int y in new[] { 0, screen.Height - 1 })
+        {
+            int sourceY = (int)((2L * y + 1) * title.Height / (2L * screen.Height)); // 대응하는 원본 행이다.
+            Assert.Equal(title.Indices[sourceY * title.Width + title.Width / 2], screen.Pixels[y * screen.Pitch + left + width / 2]);
+        }
     }
     /// <summary>호스트 설정은 실제 Config의 시작 인자로 전달되어 파일 설정에 우선한다.</summary>
     [Fact]

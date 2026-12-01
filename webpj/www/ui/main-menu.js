@@ -11,6 +11,7 @@
 // (2026-10-23 WB03-M1: 메인 메뉴 화면 복원, 2026-10-28 WB: Edit 칸을 웹 제외로 변경)
 import { StoneButton, ftol, stoneButtonPoint } from './stone-button.js';
 import { CURSOR_NORMAL } from './cursor.js';
+import { fitImageToHeight } from '../render/indexed-surface.js'; // 메인 메뉴와 클릭 시작 화면이 같은 비율 확대 그림을 공유한다.
 
 // 원본 메인 메뉴의 버튼 칸 9개(원본 004d0120 의 생성 순서)이다.
 //  - label: 원본 라벨(번역 조회 전 원문, 영어 번역표는 원문 그대로)이다.
@@ -108,6 +109,15 @@ export function titlePosition(screenWidth, screenHeight, image) {
     return { x: ftol(x), y: ftol(y) };
 }
 
+// 메뉴 객체가 만들어지기 전에도 같은 구름·확대 타이틀을 그린다. 클릭 시작 관문과 메인 메뉴가 이 경로를 공유한다.
+export function drawMainMenuBackground(surface, resources, title, cloudCache = null) {
+    if (cloudCache) surface.tile(cloudCache);
+    else if (resources.clouds) surface.tile(resources.clouds);
+    else surface.fill(0);
+    const position = titlePosition(surface.width, surface.height, title); // 화면 높이를 채운 그림의 가로 중앙 위치다.
+    surface.drawImage(title, position.x, position.y);
+}
+
 // 메인 메뉴 화면이다. 구름 배경·타이틀·버튼을 8비트 표면에 그리고, 왼쪽 버튼 입력을 원본 돌 버튼 규칙으로 처리한다.
 // 사용: new MainMenuScreen({ resources, onCommand, onButtonSound }) → resize(w, h) → render(surface).
 // 입력은 pointerDown/pointerMove/pointerUp/cancel 에 논리 좌표(정수)를 넘긴다. 키보드는 원본처럼 버튼에 영향을 주지 않는다.
@@ -133,6 +143,8 @@ export class MainMenuScreen {
         this.width = 0;
         // 화면 세로 크기(논리 픽셀)다.
         this.height = 0;
+        // 현재 화면 높이에 맞춘 타이틀이다. 원본 자산은 바꾸지 않고 resize에서만 다시 만든다.
+        this.titleImage = resources.title;
         // 화면을 다시 합성해야 하는지 여부다. 그림이 바뀔 때 켜고 render 가 끈다.
         this.dirty = true;
         // 열려 있는 Tell 대화상자(TellWindow)다. 없으면 null. 대화상자가 열려 있는 동안에는 메인 메뉴 돌 버튼을 숨기고 입력을 대화상자가 독점한다.
@@ -194,6 +206,7 @@ export class MainMenuScreen {
         this.cancel();
         this.width = width;
         this.height = height;
+        this.titleImage = fitImageToHeight(this.resources.title, height);
         // 화면 크기가 바뀌면 펼침 메뉴의 위치 기준이 사라지므로 닫는다. (2026-10-29 WB03-F)
         if (this.popup) this.popup.resize({ width, height });
         this.popup = null;
@@ -204,15 +217,14 @@ export class MainMenuScreen {
 
     // 화면을 합성한다: 구름 타일(화면 (0,0) 기준) → 타이틀 → 버튼 순서다. 합성 뒤 dirty 를 끈다.
     // 구름 그림이 없으면(원본 크기 검사 실패) 색 번호 0 으로 채운다.
-    render(surface) {
-        const { clouds, title } = this.resources;
+    renderBackground(surface) {
         // 원본 메인 메뉴 배경은 Kencloud 구름 캐시이다. 앱이 `cloudSource` 로 캐시를 주면 그것을 깔고(팔레트 전환이 만든 현재 모양), 아직 없거나 장치가 없으면 구름 GIF 그대로 깐다. (2026-11-24 WB04-E1298)
-        const cache = this.cloudSource?.() ?? null;
-        if (cache) surface.tile(cache);
-        else if (clouds) surface.tile(clouds);
-        else surface.fill(0);
-        const position = titlePosition(surface.width, surface.height, title);
-        surface.drawImage(title, position.x, position.y);
+        drawMainMenuBackground(surface, this.resources, this.titleImage, this.cloudSource?.() ?? null);
+    }
+
+    // 같은 확대 배경 위에 현재 버튼·대화창·펼침 메뉴를 그린다. 시작 클릭 화면은 배경만 빌린다.
+    render(surface) {
+        this.renderBackground(surface);
         // 대화상자가 없을 때만 모든 버튼을 칸 순서대로 그린다(대화상자가 열리면 버튼이 사라진다).
         if (!this.dialog) for (const button of this.buttons) button.draw(surface, this.resources);
         else this.dialog.draw(surface);

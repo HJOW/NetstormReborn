@@ -53,7 +53,7 @@ import { captureSessionStateDump, formatSessionStateDump } from './core/session-
 import { handleAllianceRequestInput } from './core/raw-player-participation.js';
 import { createSoundState, SoundPlayer } from './audio/sound-player.js';
 import { WebSoundDevice } from './audio/web-sound-device.js';
-import { IndexedSurface } from './render/indexed-surface.js';
+import { IndexedSurface, fitImageToHeight } from './render/indexed-surface.js';
 import { IndexedPresenter, normalizeScaling } from './render/presenter.js';
 import { GameAgentHost } from './platform/game-agent-host.js';
 import { installWebMcp } from './platform/webmcp-tools.js';
@@ -178,7 +178,7 @@ import { MOD_LIMITS } from './modding/mod-api.js';
 import { ModPanel, MOD_PANEL_TARGET, modPanelTexts } from './ui/mod-panel.js';
 import { PRODUCT_RESET_ALL_CONFIRMED_TARGET, PRODUCT_RESET_ALL_TARGET } from './assets/product.js';
 import { createCanvasGlyphRasterizer } from './platform/glyph-rasterizer.js';
-import { MainMenuScreen } from './ui/main-menu.js';
+import { MainMenuScreen, drawMainMenuBackground } from './ui/main-menu.js';
 import { ClientGumpRoot } from './ui/client-gump-root.js';
 import { TITLE_SCREEN_COUNT, titleScreenIndexAt, titleScreenOrigin, titleScreenRgba } from './ui/title-screens.js';
 import { CHAT_FORMAT_COPY_LIMIT, CHAT_FORMAT_FRONT_VTABLE, chatFormatKey } from './ui/chat-format-dialog.js';
@@ -805,6 +805,8 @@ export class Netstorm {
         this._presenter = null;
         // 메인 메뉴 화면이다. 메인 메뉴에 처음 들어갈 때 만든다.
         this._mainMenu = null;
+        // 클릭 전에는 메뉴 객체가 없으므로 원본 자산과 높이별 확대 그림을 별도로 보관한다.
+        this._startBackdrop = null;
         // 시작 팁 창을 아직 보여 주지 않은 첫 메인 메뉴인지 여부이다(원본 전역 00542530, 초기 1). 환영 창이 아닌 시작 흐름이 끝나면 꺼진다. init 에서 다시 켠다. (2026-10-30 WB03-J)
         this._firstMenuPending = true;
         // 다음 프레임에 Canvas 를 반드시 다시 그려야 하는지 여부다(크기 변경 등).
@@ -2543,6 +2545,7 @@ export class Netstorm {
         this._mainMenu?.cancel();
         this._closeMissionLoading();
         this._mainMenu = null;
+        this._startBackdrop = null;
         this._terrainPreview = null;
         this._settings = null;
         this._progress = null;
@@ -4749,12 +4752,22 @@ export class Netstorm {
         this._drawText(ctx, texts.retry, width / 2, height / 2 + 90, 24, '#d8e4f0');
     }
 
-    // '클릭하여 시작' 화면: 제목과 깜박이는 시작 안내를 그린다. 이 화면에서는 소리를 재생하지 않는다.
+    // '클릭하여 시작' 화면: 메인 메뉴와 같은 구름·확대 타이틀 위에 시작 안내만 그린다. 소리는 클릭 뒤에 재생한다.
     _drawClickToStart(ctx, width, height, now) {
         const texts = this.texts;
-        this._drawText(ctx, texts.title, width / 2, height / 2 - 60, 72, '#d8e4f0');
+        if (this._resources && this._presenter) {
+            this._ensureSurface();
+            if (this._startBackdrop?.source !== this._resources.title || this._startBackdrop.image.height !== height) {
+                this._startBackdrop = { source: this._resources.title, image: fitImageToHeight(this._resources.title, height) }; // 자산 교체/높이 변경 때만 다시 확대한다.
+            }
+            drawMainMenuBackground(this._surface, this._resources, this._startBackdrop.image, this._clientKencloud?.cacheImage() ?? null);
+            this._presenter.present(ctx, this._surface, this._layout, true);
+            ctx.setTransform(this._layout.drawScaleX, 0, 0, this._layout.drawScaleY, 0, 0);
+        }
         const blink = 0.55 + 0.45 * Math.sin(now / 350);
+        ctx.shadowColor = '#000'; ctx.shadowBlur = 4; // 밝은 배경 위에서도 시작 안내를 읽을 수 있도록 윤곽을 보완한다.
         this._drawText(ctx, texts.clickToStart, width / 2, height / 2 + 50, 30, '#9fd0ff', 'center', blink);
+        ctx.shadowBlur = 0;
     }
 
     // 개발용 정보 겹침: 상태·화면 구성·입력·오디오·음악·프레임 수를 왼쪽 위에 그린다. ?debug 로 켠다.
