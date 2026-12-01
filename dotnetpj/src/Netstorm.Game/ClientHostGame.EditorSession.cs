@@ -133,6 +133,8 @@ public sealed partial class ClientHostGame
             // 취소 수신도 같은 장기 Canon/지도와 실제 전체 가상 삭제를 사용한다.
             session.BuildConstructionFailureWorldDevices(_surfaceGlobals.Construction);
             session.BuildConstructionPlaceWorldDevices(_surfaceGlobals.Construction, NativeConstructionFinancial());
+            // 실제 Builder도 같은 에너지·현재 기준점·경로와 생성/정기를 빌린다.
+            session.BuildConstructionBuilderWorldDevices(_surfaceGlobals.Construction, assets.Definitions);
             // 통지의 현재 사제·이력·경로와 실제 화면 갱신을 같은 Session에 준비한다.
             session.BuildConstructionNoticeWorldDevices(_surfaceGlobals.Construction, () => NativeRenderer.InvalidateAll());
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.

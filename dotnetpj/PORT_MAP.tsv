@@ -2409,3 +2409,4 @@ cpppj/src/o/RawConstructionBuilder.h	Netstorm.Core/Original/RawConstructionBuild
 cpppj/src/o/RawEnergySupply.cpp	Netstorm.Core/Original/RawEnergySupply.cs	7ad6afb4bbeb5312386bb44c48907cd4d3a753f3	port
 cpppj/src/o/RawEnergySupply.h	Netstorm.Core/Original/RawEnergySupply.cs	7ad6afb4bbeb5312386bb44c48907cd4d3a753f3	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Energy.cs	ee8d2f16a8dc675fbd2ff7f25cbb3431e39e777e	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.ConstructionBuilder.cs	9b6a61ca7c673515640a88fcee4a07ff881dcf22	session

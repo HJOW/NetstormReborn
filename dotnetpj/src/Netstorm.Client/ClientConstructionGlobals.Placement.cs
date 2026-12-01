@@ -24,10 +24,16 @@ public sealed partial class ClientConstructionGlobals
     /// <summary>현재 장기 기준점과 표면·목록을 그대로 빌려 Graph를 읽는다.</summary>
     public uint GraphAt(float x, float y)
     {
-        PlayerPlacementAnchorState state = PlacementAnchor();
-        _currentAnchor ??= new(_storage.Pool, _storage.Types, _storage.Hash.BorrowEntries(0), _storage.PostPopState, _placementAdditional, _boundsGameplay!.ProductionFinder, state);
-        return _currentAnchor.GraphAt(x, y);
+        return CurrentPlacementAnchor().GraphAt(x, y);
     }
+    /// <summary>같은 현재 목록·표면과 장기 기준점 상태를 한 번 결합한다.</summary>
+    private RawPlayerPlacementAnchor CurrentPlacementAnchor()
+    {
+        PlayerPlacementAnchorState state = PlacementAnchor();
+        return _currentAnchor ??= new(_storage.Pool, _storage.Types, _storage.Hash.BorrowEntries(0), _storage.PostPopState, _placementAdditional, _boundsGameplay!.ProductionFinder, state);
+    }
+    /// <summary>현재 작업장·추가 목록과 실제 Graph에서 건설 기준점을 선택한다.</summary>
+    public uint LocateAnchor(uint player, uint type, float x, float y) => CurrentPlacementAnchor().Locate(player, type, x, y);
     /// <summary>원문 최초 Graph/useAlliances1을 한 번만 설치하고 게임값은 초기화하지 않는다.</summary>
     private void BindPlacementGlobals()
     {

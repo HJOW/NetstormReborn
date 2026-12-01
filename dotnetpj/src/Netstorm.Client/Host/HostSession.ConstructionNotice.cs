@@ -30,7 +30,7 @@ public sealed partial class HostSession
         };
         var effects = new ConstructionNoticeHooks
         {
-            MoveBuilder = (_, _, _, _) => throw new InvalidOperationException("건설 통지의 실제 Builder 미연결(H-1f1b22)"),
+            MoveBuilder = (player, sid, low, high) => { RequireConstructionNoticeWorld(); _ = WorldConstructionBuilder.Move(player, sid, low, high); },
             FindPriest = player => { RequireConstructionNoticeWorld(); return unchecked((int)lookup.Find(player)); },
             ContainedType = type => { RequireConstructionNoticeWorld(); return PriestWorld.MovementProcessType(type); },
             RemoveContained = (sid, type) => { RequireConstructionNoticeWorld(); _ = contained.Find(sid, type, 0, true); },
