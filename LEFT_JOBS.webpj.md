@@ -38,9 +38,9 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **모딩 진행 범위:** WB가 공통 계약을 주도한다. WB 구현·자동 검증(E1470~E1484)과 cpppj CP-MOD-1~5(1396~1429, CPP–WB 대조 일치)는 끝났고 DN MOD-2~4 결과와의 적합성 대조만 남았다([3.7절](#modding-api)). elecpj는 webpj JS 모드 API를 그대로 쓴다(AGENTS 14차).
   - **재적용 금지:** CP 오류 문맥/Residence/epoch 초안은 E1390~E1392 제품에 반영했다. `webpj/extracted/cpp-post1381-plan-20261127.json`의 clock 판정은 E1392로 대체됐다.
 - **전체 회귀**
-  - **최신 전체 통과:** E1576 최종 공유 소스/번들에서 Node26.13.0 **7,118/7,118**(832.848초, `extracted/webpj-e1576-node26-tests.log`)을 완료했고 이어 Node22 전체가 순차 실행 중이다. 앞선 Node22 전체는E1572 이후 변경 전 E1568 **7,108/7,108**(736.719초, `webpj-e1568-node22-tests.log`)이며 Node26→Node22를 순차 실행했다. E1574 Node22 관련69건·E1575 관련35건도 통과했다. 양쪽 실패/취소/미실행0([최종 기록](docs/webpj-session-packet-transport-20261202.md)).
+  - **최신 전체 통과:** E1576 최종 공유 소스/번들의 Node26.13.0→Node22.23.5를 순차 실행해 각각 **7,118/7,118**(832.848초·1,016.832초, `extracted/webpj-e1576-node26-tests.log`·`webpj-e1576-node22-tests.log`)을 완료했다. 실패/취소/미실행0이다. E1577~1579 동안 공유 소스/번들을 유지했다. E1580 변경의 전체 결과는 별도로 검사한다([근거](docs/elecpj-session-prepared-world-20261202.md)).
   - **E1567 공용 기반:** Node26/22 관련각38건·기존 미션 전송20건, 양쪽lint/빌드·최종Electron전체209/209(101.624초) 통과. 첫 전체의 경계 목록 갱신 경합1실패는 재실행으로 해소했고 기록을 보존한다([근거](docs/webpj-connect-packet-baseline-20261202.md)).
-  - **주기:** E1568 Node26→Node22 각7,108건·E1572 Node26 전체7,112건을 완료했다. E1576 최종 공유 소스/번들의 Node26 전체7,118건을 완료했고 이어Node22 정기 전체를 순차 실행 중이다(`extracted/webpj-e1576-node26-tests.log`·`webpj-e1576-node22-tests.log`). elecpj 전체/lint는 단위마다 통과시킨다.
+  - **주기:** E1576 Node26→Node22 각7,118건을 완료했다. 다음 정기는 E1580 Node26·E1584 Node26→Node22다. elecpj 전체/lint는 단위마다 통과시킨다.
   - **Chromium:** E1313 전 미션 시작 상태 옵트인 전체 32/32 통과. 기존 전체 e2e는 E1312 199건 중 186 통과·12 옵트인 미실행·한국어 브리핑 1건 부하 중 시간 초과(단독·3회 반복 통과)다. 고정 시각 L2·L3 e2e와 단위별 검사 목록은 [E1327 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261124-through-wb04-e1327)과 각 단위 문서를 따른다.
 
 <a id="next"></a>
