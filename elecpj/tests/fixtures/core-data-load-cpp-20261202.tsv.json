@@ -1,0 +1,26 @@
+{
+  "format": "netstorm-elecpj-core-data-load-cpp-v1",
+  "date": "2026-12-02",
+  "cases": 297,
+  "inputsSha256": "a52e028b1d9fd2d062bd2b6ff283adb4bffff71fbd13b0606dfa13c6ce5f35df",
+  "fixtureSha256": "a4d2cf1b1d1ba00b00b47b4ab964e1006bd8b2f04f698ec97f19aac7df38714b",
+  "cppSource": "cpppj/src/client/FortCoreDataLoad.cpp",
+  "cppCommit": "c1c8bd0adb3e691da93e6636bb6f71be3b941007",
+  "cppSourceSha256": "c3cd2b8087869450a00bd065c619d701cc8850b36c9b64d9b56b43f9593ee5a6",
+  "executableSha256": "f291ade67aa3a0358e3fd6d3398c4215a2ba1c61c6005c3969f82e5c62ee36c8",
+  "librarySha256": "17bd711cdf1ef38e5c6d25f8fe6fd178fddbeb07832805ea942b4211d7f488e1",
+  "nativeWriterInputs": [
+    {
+      "path": "cpppj/tests/fixtures/fort-core-write-x86.tsv",
+      "sha256": "5d87a16ad853181b699d3bba206d7dfdc80dc141aeb8cf15a237923c91f3e49c"
+    },
+    {
+      "path": "cpppj/tests/fixtures/fort-core-write-extra-x86.tsv",
+      "sha256": "19c69aeedae078f61a2f6c308e596a3753107e586e6dc8f3b45f987bac649cca"
+    },
+    {
+      "path": "cpppj/tests/fixtures/fort-core-write-callbacks-x86.tsv",
+      "sha256": "fcf39b23ea35a1f24470796933c9d77d1ce2ba7e66a65074c2ad7ea9c5b81361"
+    }
+  ]
+}
