@@ -23,7 +23,7 @@ public sealed partial class ClientHostGame
     /// <param name="types">같은 실제 Session의 현재 188TYPE 표다. 사본이나 다른 판본으로 바꾸지 않는다.</param>
     /// <param name="storage">같은 실제 전송·게임·풀의 Native 저장소다. 표시 갱신에 쓴다.</param>
     /// <returns>Game이 소유하는 살아 있는 실제 선택 객체다. Session의 약한 연결을 교체한다.</returns>
-    /// <remarks>사용법은 checkpoint 뒤 `PrepareNativeCarrierDropWorld` 앞에서 호출해 `SelectViaActiveSelection`의 선택 수명 거부를 없앤다. 원문 `RawCampaignSession::MakeUserSelection`의 실제 후크(`CampaignUserInputServices`·`ClientMetaPointerInput`·`RawCampaignSession.cpp` 6336행)를 같은 DN 장치에 연결한다. 부분 실패는 앞선 선택을 유지한 채 호출자에게 전달한다. 2026-12-02 H-1f1b21c1에서 추가됐다.</remarks>
+    /// <remarks>사용법은 checkpoint 뒤 `PrepareNativeCarrierDropWorld` 앞에서 호출해 `SelectViaActiveSelection`의 선택 수명 거부를 없앤다. 원문 `RawCampaignSession::MakeUserSelection`의 실제 후크(`CampaignUserInputServices`·`ClientMetaPointerInput`·`RawCampaignSession.cpp` 6336행)를 같은 DN 장치에 연결한다. 마나 표시는 같은 세션의 실제 마나 몸체에 잇고, 사정거리 표시·제단 조회·이동 강조는 실제 몸체가 없어 R6 명시 실패로 남긴다. 부분 실패는 앞선 선택을 유지한 채 호출자에게 전달한다. 2026-12-02 H-1f1b21c1에서 추가됐고 1.421에서 마나 표시를 실제 결선했다.
     public RawUserSelection EnsureNativeUserSelection(HostSession session, IReadOnlyList<OriginalTypeRecord> types, RawSurfaceStorage storage)
     {
         // 인자의 null을 먼저 거부해 이후 관문에서 실제 owner를 읽는다.
@@ -95,8 +95,8 @@ public sealed partial class ClientHostGame
             },
             // 원문 44dab0의 실제 재귀 진단이며 원본 순서를 생략하지 않는다.
             Dump = sid => WriteNativeDiagnosticLog(29, $"선택 추적 SID {sid}"),
-            // 원문 4741d0의 실제 마나 표시는 R6에서 잇는다.
-            ShowMana = (_, _) => throw new InvalidOperationException("선택 마나 표시의 실제 몸체 미연결(R6)"),
+            // 원문 4741d0의 실제 마나 표시는 같은 세션의 실제 마나 몸체에 잇는다.
+            ShowMana = (sid, form) => session.ShowCursorMana(sid, form),
             // 원문 474900의 실제 사정거리 표시는 R6에서 잇는다.
             ShowRange = (_, _) => throw new InvalidOperationException("선택 사정거리 표시의 실제 몸체 미연결(R6)"),
             // 같은 TYPE 표의 사정거리 종류이며 이동 가능 판정과 구분한다.

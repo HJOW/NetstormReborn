@@ -97,4 +97,32 @@ public sealed partial class HostPriestWorldLiveTests
         GC.KeepAlive(selection);
         GC.KeepAlive(second);
     }
+
+    /// <summary>실제 Game UI 경로의 선택이 마나 표시 R6 거부 없이 끝나고 표시가 생긴다.</summary>
+    [Fact]
+    public void ProductUserSelectionCreatesManaDisplayOnActualPath()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext();
+        HostSession session = scene.Session;
+        using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage);
+        PrepareBombTargets(scene);
+        var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
+        session.BuildGunTargetWorldDevices(definitions);
+        session.BuildCursorManaWorldDevices();
+        int priest = PlacePriest(session, scene.Types);
+        // 마나 표시의 원문 조건(Flags1 0x10000000)을 실제 TYPE에 둔다.
+        scene.Types[158].Flags1 |= 0x10000000u;
+        using var game = MinimalUserSelectionGame();
+        // 만들기 전에는 선택 수명 경계에서 명시 실패한다.
+        Assert.False(session.HasActiveSelection);
+        Assert.Throws<InvalidOperationException>(() => session.SelectViaActiveSelection((uint)priest, 0, 0));
+        // Game 소유 선택의 실제 UI 경로는 마나 표시를 만든 뒤 끝까지 간다.
+        _ = game.EnsureNativeUserSelection(session, scene.Types, scene.Surface.Storage);
+        var failure = Assert.Throws<InvalidOperationException>(() => session.SelectViaActiveSelection((uint)priest, 0, 0));
+        Assert.DoesNotContain("마나 표시", failure.Message);
+        // 같은 실제 풀에 마나 표시 객체가 살아 있다.
+        Assert.Contains(Enumerable.Range(5, session.Pool.Capacity - 5),
+            sid => session.Pool.Slot(sid)[10] == 103 && (session.Pool.Slot(sid)[11] & 3) == 0);
+    }
 }

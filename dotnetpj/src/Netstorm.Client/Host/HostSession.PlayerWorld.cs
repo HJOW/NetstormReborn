@@ -249,6 +249,7 @@ public sealed partial class HostSession
         ReleaseConstructionPlaceWorld();
         ReleaseConstructionFailureWorld();
         ReleaseCarrierContentEffectsWorld();
+        ReleaseCursorManaWorld();
         ReleaseKernelWorld();
         ReleaseGemRewardWorld();
         ReleaseBombRegularWorld();
