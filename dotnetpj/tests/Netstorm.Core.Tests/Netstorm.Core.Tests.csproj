@@ -846,5 +846,8 @@
     <None Include="../../../cpppj/tests/fixtures/construction-command-receive-x86.tsv" Link="X86/construction-command-receive-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- 건설 확정 통지의 세 PE1611입력을 단일 Core 소비자에서 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/constructionnotice-x86.tsv" Link="X86/constructionnotice-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 접근점과 현재 진단의 원문 984입력을 단일 Core 소비자에서 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/board-approach-x86.tsv" Link="X86/board-approach-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/board-checking-parent-x86.tsv" Link="X86/board-checking-parent-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
