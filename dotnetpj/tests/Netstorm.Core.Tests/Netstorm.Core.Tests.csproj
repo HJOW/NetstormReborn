@@ -194,6 +194,7 @@
     <None Include="../../../cpppj/tests/fixtures/ai-command-state-x86.tsv" Link="X86/ai-command-state-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/particle-gradient-x86.tsv" Link="X86/particle-gradient-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/fierytail-frame-x86.tsv" Link="X86/fierytail-frame-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/evilray-frame-x86.tsv" Link="X86/evilray-frame-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/evilray-lifetime-x86.tsv" Link="X86/evilray-lifetime-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/fierytail-lifetime-x86.tsv" Link="X86/fierytail-lifetime-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/lightning-lifetime-x86.tsv" Link="X86/lightning-lifetime-x86.tsv" CopyToOutputDirectory="PreserveNewest" />

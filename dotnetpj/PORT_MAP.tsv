@@ -2432,3 +2432,5 @@ cpppj/src/client/RawSurfaceWorld.h	Netstorm.Core/Original/RawSurfaceStorage.Mana
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.Mana.cs	ab669dcafd4b6b3f46d557112b4eaf5bc85dab05	port
 cpppj/src/o/RawEvilRayLifetime.cpp	Netstorm.Core/Original/RawEvilRayLifetime.cs	6f0c1fe4f0e1da856e510393083a923663d8c326	L1
 cpppj/src/o/RawEvilRayLifetime.h	Netstorm.Core/Original/RawEvilRayLifetime.cs	6f0c1fe4f0e1da856e510393083a923663d8c326	L1
+cpppj/src/o/RawEvilRayFrame.cpp	Netstorm.Core/Original/RawEvilRayFrame.cs	8f7778f15654b52c61311e515b2b14a59982cbe6	L1
+cpppj/src/o/RawEvilRayFrame.h	Netstorm.Core/Original/RawEvilRayFrame.cs	8f7778f15654b52c61311e515b2b14a59982cbe6	L1
