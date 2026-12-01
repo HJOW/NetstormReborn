@@ -3,6 +3,7 @@
     <!-- Dude 원문 독립 관측을 사본 없이 현재 재생 소비자에 공유한다. -->
     <None Include="../../../cpppj/tests/fixtures/dudespawn-x86.tsv" Link="X86/dudespawn-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/dudedrop-x86.tsv" Link="X86/dudedrop-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/vfx-ellipse-x86.tsv" Link="X86/vfx-ellipse-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
