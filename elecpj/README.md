@@ -49,6 +49,7 @@ npm --prefix elecpj run port-map    # 이식 대응표와 원천(webpj 제외 �
 npm --prefix elecpj run boundaries  # 직접 제외 오류와 경계 표지/소스 해시 대조
 npm --prefix elecpj start           # 게임 창 실행 — AGENTS 실행 확인 규칙 대상
 npm --prefix elecpj run test:shell  # 실제 창 시작·Tutorial1·글꼴·음향·모드 검사(같은 확인 규칙 적용)
+npm --prefix elecpj run test:quit   # 실제 종료·취소·창 닫기·초기화·저장 재실행 검사(같은 확인 규칙 적용)
 ```
 
 ## 실행 구조
@@ -58,4 +59,5 @@ npm --prefix elecpj run test:shell  # 실제 창 시작·Tutorial1·글꼴·음�
 - 독립 검사에는 `NETSTORM_USER_DATA`에 절대 경로를 지정할 수 있다. 실제 창 검사 도구는 `elecpj/out/shell-*` 아래에 별도 저장소·PNG·JSON 보고서를 만들며 기존 사용자의 진행을 변경하지 않는다. [EL-1 검증](../docs/elecpj-shell-verification-20261201.md)
 - 설정·진행은 cpppj 호환 `Saves/options.cfg`, 모드는 `Saves/electron-user-state.json`, 색표는 `Cache/!color.dat`에 저장한다. 중간 JSON 이관·실제 C++ 왕복·확인된 Reset All 후 종료·재실행 최초 상태·읽기 전용 설치를 확인했다. [설정 호환](../docs/elecpj-native-options-20261201.md) · [초기화](../docs/elecpj-reset-all-20261201.md) · [색표](../docs/elecpj-color-cache-20261201.md)
 - 경고/오류는 사용자 `logs/yyyyMMddHHmmss.log`에 UTF-8로 기록한다. 정상 활동1024개를 보관하다 첫 경고 이상에서 이전 활동/원인/스택/문맥과 함께 파일을 만든다. main/renderer 비정상 종료는 기록 후 종료하며 일반 프레임 오류는 기존 다음 프레임 진행을 유지한다. 독립 강제 오류 검사는 `node elecpj/tools/smoke-logging.mjs`이며 실제 창 실행 확인 규칙을 적용한다. [로그 검증](../docs/elecpj-error-logging-20261201.md)
-- `platform.extensions.register(키, 함수)`는 앱별 호스트 구현을 등록하고 자신의 해제 함수를 반환한다. 미등록 경로는 원래 오류/동작을 유지한다. 현재 비미션 전송 생성/메타 이름 조회의 입구만 있으며 실제 Edit/LAN 제공자는 후속 단계다. [경계·host37행 판정](../docs/elecpj-host-boundaries-20261201.md)
+- 메인 메뉴의 Quit와 게임 메뉴의 Quit Game이 동작한다. 전투 중에는 포기 확인/취소를 거치며 창 닫기는 cpppj처럼 확인을 생략한다. 대기 중 모드 설치·종료 사건과 설정/진행 저장을 마친 뒤 정상 종료한다. [종료 검증](../docs/elecpj-quit-20261201.md)
+- `platform.extensions.register(키, 함수)`는 앱별 호스트 구현을 등록하고 자신의 해제 함수를 반환한다. 미등록 경로는 원래 오류/동작을 유지한다. 파일 초기화·종료·관련 안내 제공자가 연결됐고, 비미션 전송 생성/메타 이름 조회의 실제 Edit/LAN 제공자는 후속 단계다. [경계·host37행 판정](../docs/elecpj-host-boundaries-20261201.md)

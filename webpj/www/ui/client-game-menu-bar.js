@@ -52,6 +52,8 @@ export class ClientGameMenuBar {
         if (typeof devices.difficulties === 'function') menus.difficulties = () => devices.difficulties();
         // 일반 웹 실행이 제공한 모드 관리 행을 실제 Options 부모까지 전달한다.
         if (typeof devices.modMenuLabel === 'function') menus.modMenuLabel = () => devices.modMenuLabel();
+        // 실제 호스트 종료가 연결된 경우에만 Game 하위의 원본 Quit Game 행을 제공한다.
+        if (typeof devices.canQuit === 'function') menus.canQuit = () => devices.canQuit();
         const parents = new RawGameMenus(menus);
         // 막대 자체의 현재 조회·번역·하위 부모 경계다. Edit·Cheat 는 웹 범위 밖이라 읽기 값이 0 이다.
         Object.assign(bar, { prepare: () => devices.prepare?.(), translate: (key) => devices.translate(key), about: () => devices.about(), technicalHelp: () => devices.technicalHelp(),

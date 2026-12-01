@@ -3,7 +3,7 @@
 // 보안 원칙(AGENTS elecpj): 렌더러와 모드 실행 환경에는 Node.js API 를 노출하지 않는다(contextIsolation·sandbox·nodeIntegration 꺼짐).
 //   렌더러가 쓰는 호스트 기능은 preload 가 공개하는 window.netstormHost 의 작은 API 뿐이며, 그 처리는 이 파일의 IPC 처리기가 맡는다.
 //   Electron 의 자동 업데이트·충돌 보고 업로드 모듈은 쓰지 않는다(외부 접속 금지).
-// 아직 연결하지 않은 것: 해상도·전체화면·종료 메뉴(EL-5), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
+// 아직 연결하지 않은 것: 해상도·전체화면(EL-5b/c), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
@@ -27,6 +27,8 @@ const { ColorCacheFile, makeColorCacheHandler } = require('./color-cache.js');
 const { ErrorLog } = require('./error-log.js');
 const { makeLogRequestHandler, makeConsoleLogHandler } = require('./log-ipc.js');
 const { installCrashLogging } = require('./crash-logging.js');
+// 창/OS 닫기와 정리 완료 IPC를 구분해 저장 전에 렌더러를 소멸시키지 않는다.
+const { createQuitGate } = require('./quit-gate.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -46,6 +48,9 @@ const IPC_RESET_ALL = 'netstorm:reset-all';
 const IPC_COLOR_CACHE = 'netstorm:color-cache';
 // 제한된 구조화 로그만 받고 파일명/경로는 받지 않는다.
 const IPC_LOG = 'netstorm:log';
+// 등록된 최상위 렌더러에만 정상 종료 정리를 요청한다.
+const IPC_CLOSE_READY = 'netstorm:close-ready';
+const IPC_REQUEST_CLOSE = 'netstorm:request-close';
 
 // 사용자 루트를 한 번만 확정해 프로필/저장/로그가 같은 위치를 사용한다.
 const USER_DATA_ROOT = userDataRoot();
@@ -55,6 +60,9 @@ installCrashLogging({ log: errorLog, exit: (code) => app.exit(code) });
 errorLog.note('startup', 'Electron 시작', { userDataRoot: USER_DATA_ROOT, argv: process.argv });
 // 정상 종료 중의 의도된 자식 종료와 실행 중 충돌을 구별한다.
 let quitting = false;
+// 단일 게임 창과 렌더러 정리/Chromium flush/정상 app.quit의 확정 순서를 소유한다.
+let mainWindow = null;
+const quitGate = createQuitGate({ isTrustedSender, flush: () => session.defaultSession.flushStorageData(), quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
@@ -118,11 +126,8 @@ function registerIpcHandlers() {
         if (!isTrustedSender(event)) throw new Error('허용하지 않은 호출자입니다.');
         return { kind: 'electron', platform: process.platform, arch: process.arch, electron: process.versions.electron, chrome: process.versions.chrome, userDataRoot: path.dirname(app.getPath('userData')) };
     });
-    ipcMain.handle(IPC_QUIT, (event) => {
-        if (!isTrustedSender(event)) throw new Error('허용하지 않은 호출자입니다.');
-        // 호출 응답을 먼저 보낸 뒤 종료해 성공한 초기화가 IPC 응답 유실 오류로 보이지 않게 한다.
-        setImmediate(() => app.quit());
-    });
+    ipcMain.handle(IPC_CLOSE_READY, (event, ...args) => quitGate.ready(event, ...args));
+    ipcMain.handle(IPC_QUIT, (event, ...args) => quitGate.commit(event, ...args));
 }
 
 // 게임 창을 만든다. 렌더러에는 Node.js 를 주지 않고 preload 의 작은 API 만 공개한다. (2026-12-01 WB04-E1506)
@@ -146,6 +151,9 @@ function createMainWindow() {
             spellcheck: false,
         },
     });
+    // cpppj WM_CLOSE처럼 별도 게임 확인 없이 정리한다. 부팅 전에는 일반 창 닫기 경로를 허용한다.
+    window.on('close', (event) => { if (quitGate.request(window.webContents)) event.preventDefault(); });
+    window.on('closed', () => { if (mainWindow === window) mainWindow = null; });
     // 부팅 전 콘솔·렌더러 프로세스 종료도 JS 전역 핸들러에 의존하지 않고 기록한다.
     window.webContents.on('console-message', makeConsoleLogHandler(errorLog));
     window.webContents.on('render-process-gone', (event, details) => {
@@ -172,11 +180,15 @@ app.whenReady().then(() => {
     registerAppProtocol(contentRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() }));
     registerPermissionPolicy();
     registerIpcHandlers();
-    createMainWindow();
+    mainWindow = createMainWindow();
 });
 
 // 게임은 창 하나로 동작하므로 창이 모두 닫히면 맥을 포함한 모든 OS 에서 종료한다. (2026-12-01 WB04-E1506)
 app.on('window-all-closed', () => app.quit());
 // GPU/유틸리티 자식 종료와 정상 종료 직전 활동도 같은 프로세스 로그에 남긴다.
 app.on('child-process-gone', (event, details) => errorLog.record(details.reason === 'clean-exit' || (quitting && details.reason === 'killed') ? 'info' : 'error', 'child.gone', 'Electron 자식 프로세스 종료', { context: details }));
-app.on('before-quit', () => { quitting = true; errorLog.note('shutdown', '게임 종료 요청'); });
+app.on('before-quit', (event) => {
+    // macOS Cmd-Q 등 app.quit의 최초 요청도 같은 렌더러 정리를 기다린다. 확정된 두 번째 요청은 바로 진행한다.
+    if (quitGate.request(mainWindow?.webContents)) { event.preventDefault(); return; }
+    quitting = true; errorLog.note('shutdown', '게임 종료 요청');
+});

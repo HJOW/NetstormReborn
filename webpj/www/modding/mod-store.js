@@ -88,6 +88,8 @@ export class ModStore {
     remove(id) { return this.#enqueue(() => { this.#ready(); const items = new Map(this.#items); if (!items.delete(id)) throw new ModError('invalidArgument', '설치되지 않은 모드 id'); this.#save(items); return this.list(); }); }
     // 정상 상태의 전체 삭제다. 손상 저장소의 강제 Reset All은 앱의 기존 초기화 절차가 직접 키를 지운다.
     clear() { return this.#enqueue(() => { this.#unchanged(); try { this.#storage.removeItem(MOD_STORAGE_KEY); } catch (error) { throw storageError(error); } this.#items = new Map(); this.#raw = null; return []; }); }
+    // 앱 종료는 이미 요청한 검증/파일 게시가 끝날 때까지 기다린다. 개별 실패 결과는 원래 요청자에게 전달된다.
+    whenIdle() { return this.#tail; }
     // 이미 진행 중인 검증과 이후 대기 작업 모두 쓰기를 금지한다. 원래 저장 자료는 지우지 않는다.
     dispose() { this.#disposed = true; this.#items = new Map(); }
 }

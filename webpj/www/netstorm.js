@@ -730,6 +730,8 @@ export class Netstorm {
         this._lastFrameStamp = null;
         // Shift-F7 화면 저장의 파일 번호다. 저장할 때마다 먼저 증가한 값을 이름에 쓴다(원본 GifOutName 번호). (2026-11-20 WB04-E1100)
         this._screenshotCounter = 0;
+        // 호스트 종료 중복 요청을 합치고 저장/모드 정리 동안 같은 게임 프레임을 정지한다.
+        this._quitPromise = null; this._hostQuitPending = false;
         // 12차 스커미시의 현재 월드 계획(시작 섬 fort 바이트·중앙섬 기록·맵 크기)이다. 스커미시가 아닌 미션을 시작하면 비운다. 세션이 미션 Start 때 services.ai.skirmishWorld 로 읽는다. (2026-11-20 WB04-E1105)
         this._skirmishPlan = null;
         // 메인 메뉴 무활동(45초) 감시 상태다. armed 가 false 이면 다음 메인 메뉴 프레임에서 기한을 새로 잡는다. (2026-11-20 WB04-E1092)
@@ -1770,7 +1772,7 @@ export class Netstorm {
         const currentWorld = () => { const world = this._campaignWorld; if (!world) throw new Error('HUD 효과의 현재 실제 World 미연결'); return world; };
         const context = new ProductionControlContext(this._surfaceStorage, this._clientGameplay, this._clientPlayers, this._clientGameplay.battleOptionsOwner(), this._clientSp, this._clientColorSort.ownerTables);
         const devices = {
-            now: () => this._gameClock.wallSeconds(), gameSeconds: () => this._gameClock.gameSeconds(), translate: (value) => this._resources.translate(value),
+            now: () => this._gameClock.wallSeconds(), gameSeconds: () => this._gameClock.gameSeconds(), translate: (value) => this._menuLabel(value),
             sound: (name) => this._clientSoundPlayer.play(this._clientSoundNames.lookup(name), 0, 0, 0, 0, 0), tell: (section) => this._openTell(section),
             about: () => { throw new Error('생산 정보 메뉴 미연결'); },
             menu: { data: this._gameData, helpWord: () => this._clientLocal.helpWord().get(),
@@ -1860,7 +1862,8 @@ export class Netstorm {
             // Player 이름은 표시 부호화 바이트이므로 한국어 이름이 깨지지 않게 디코딩한다. (2026-11-21 WB04-E1166)
             decodeName: (bytes) => displayTextCodec.decode(Uint8Array.from(bytes)),
             refreshPriest: (owner) => session().refreshPriestParticipation(owner),
-            enabled: (code) => WIRED_MENU_COMMANDS.has(code >>> 0), configEnabled: () => true, storeText: (value) => this._clientChatWindows.store(value),
+            canQuit: () => this._canQuit(),
+            enabled: (code) => WIRED_MENU_COMMANDS.has(code >>> 0) || (this._canQuit() && [0x02000001, 0x02000094].includes(code >>> 0)), configEnabled: () => true, storeText: (value) => this._clientChatWindows.store(value),
             about: () => this._resources.translate('About'), technicalHelp: () => 0, width: () => this._layout.logicalWidth,
         };
     }
@@ -2135,6 +2138,8 @@ export class Netstorm {
     // 메뉴막대 항목이 입력 큐에 올린 명령을 실행한다. 연결되지 않은 명령은 큐를 막지 않도록 소비하고 콘솔에 기록한다(메뉴에서는 비활성이다).
     _dispatchCampaignMenuCommand(event) {
         const code = (event.code & 0x03ffffff) >>> 0;
+        // 원문 종료 요청/확정은 같은 메뉴 동작 처리기를 거친다. 웹에는 실제 종료 제공자가 없어 기존 경고 경로로 간다.
+        if (this._canQuit() && [0x02000001, 0x02000094].includes(code)) return this._dispatchQuitCommand(event);
         // Player 메뉴의 동맹 요청·해제와 안내 창의 확인·무승부 선언은 입력 처리기가 packet 을 서버(9)로 보낸다. (2026-11-20 WB04-E1126)
         if (ALLIANCE_INPUT_COMMANDS.has(code)) { this._dispatchCampaignAlliance(event); return false; }
         if (!WIRED_MENU_COMMANDS.has(code)) { console.warn(`Netstorm: 게임 메뉴 명령 0x${code.toString(16)} 은(는) 아직 연결되지 않아 실행하지 않았습니다.`); return false; }
@@ -2506,6 +2511,8 @@ export class Netstorm {
     // init 도중 실패한 반쪽 상태도 이 함수가 정리하므로 상태 이름이 아니라 루트 요소의 유무로 판단한다.
     destroy() {
         if (!this._root) return;
+        // 새 앱 세대로 넘어가면 이전 비동기 종료의 완료/실패가 새 인스턴스를 종료하지 못하게 한다.
+        this._quitPromise = null; this._hostQuitPending = false;
         this._settingsPanel?.close(); // 입력 중인 JSON과 DOM 사건이 이전 앱 수명을 붙잡지 않게 한다.
         this._closeModPanel(false);
         // 저장 검증과 늦은 쓰기를 먼저 취소한다. 비동기 종료는 World/Session 사본만 보유한다.
@@ -2848,6 +2855,8 @@ export class Netstorm {
                 onButtonSound: () => this._audio?.playSound(BUTTON_SOUND_NAME),
                 // 원본 비교 모드는 원본 8버튼 배치를 쓴다. (2026-11-07 WB02-H)
                 includeAllButtons: this.options.originalComparison,
+                canQuit: this._canQuit(),
+                translate: (key) => this._menuLabel(key),
                 // 메인 메뉴 배경은 팔레트 전환이 만든 Kencloud 구름 캐시이다(원본 DrawKencloud). 캐시가 없으면 메뉴가 구름 GIF 를 깐다. (2026-11-24 WB04-E1298)
                 cloudSource: () => this._clientKencloud?.cacheImage() ?? null,
             });
@@ -2884,6 +2893,7 @@ export class Netstorm {
     // (2026-10-23 WB03-M1, 2026-10-28 WB02-D: Tell 섹션 조회 확인 추가)
     // point 는 menu 명령이면 펼침 메뉴의 왼쪽 위 기준점(버튼 가운데 x, 버튼 위쪽 + 칸 정의의 popupDy)이다. (2026-10-29 WB03-F: 펼침 메뉴 연결)
     _onMenuCommand(command, label, point = null) {
+        if (this._hostQuitPending) return;
         try {
             this.options.onMenuCommand?.(command, label);
         } catch (error) {
@@ -2898,7 +2908,85 @@ export class Netstorm {
             this._openPopup(command.target, point);
             return;
         }
+        if (command.type === 'quit' && this._canQuit()) { this._queueQuitCommand(0x02000094, 0, 0); return; }
         console.info(`Netstorm: 메인 메뉴 '${label}' 실행(다음 화면은 아직 구현되지 않음)`, command);
+    }
+
+    // 종료 가능 선언과 실제 제공자가 모두 있어야 단추/명령을 활성화한다. 기본 웹에는 없다.
+    _canQuit() { return this.platform.capabilities.canQuit && this.platform.extensions.has('application.quit'); }
+
+    // 새 호스트 메뉴의 표시 문구만 보완할 수 있다. 제공자가 없으면 기존 번역표 결과 그대로다.
+    _menuLabel(key) { return this.platform.extensions.invoke('presentation.menuLabel', (source, translated) => translated, key, this._resources.translate(key), this._gameData?.language ?? this.options.language); }
+
+    // 미션은 원래 입력 큐를 쓰고, 그 루프가 없는 메인 메뉴는 종료 명령 체인만 즉시 소비한다.
+    _queueQuitCommand(code, first, second) {
+        if (this._campaignWorld && this._clientInputQueue) this._clientInputQueue.pushCommand(code, first, second);
+        else this._dispatchQuitCommand({ code, x: first, y: second });
+    }
+
+    // cpppj GameMenuActions의 확인 창·QuitApp,99 진단·효과음·즉시 반환을 같은 현재 모드로 실행한다.
+    _dispatchQuitCommand(event) {
+        if (!this._canQuit()) return false;
+        let soundName = null; // 원문 QuitApp이 요청한 마지막 효과음이다. 파일을 준비한 뒤 종료 직전에 낸다.
+        // 웹의 월드 없는 메인 메뉴는 fort 플래그를 사용하지 않는다. 종료 조회에서만 cpppj 메인 fort 모드(즉시 종료)에 대응한다.
+        const read = (address) => address === 0x594fb8 && this._state === AppState.MAIN_MENU && !this._campaignWorld ? 1 : this._campaignMenuGlobal(address, this._campaignProduction);
+        const actions = new GameMenuActions({ read }, {
+            command: gameMenuCommandValue, tell: (target) => this._openTell(target), queue: (code, first, second) => this._queueQuitCommand(code, first, second),
+            assertion: (line) => console.error(`종료 명령 원본 진단: ${line}`), sound: (name) => { soundName = name; },
+        });
+        const result = actions.handle(event.code, event.x, event.y); // 뗌 사건은 원문처럼 효과 없이0을 반환한다.
+        if (result === 1) void this.quit(soundName);
+        return result === 1 || this._hostQuitPending;
+    }
+
+    // 호스트의 최종 종료다. 창 닫기는 바로 호출하고 메뉴는 원문 확인 후 호출한다. 대기 쓰기/종료 사건/파일 저장을 끝낸 뒤 호스트를 닫는다.
+    // 같은 종료 요청은 한 Promise로 합치며 실패하면 앱과 시계를 복구한다. 앱 세대가 바뀐 대기는 새 앱을 종료하지 않는다.
+    quit(soundName = null) {
+        if (!this._canQuit() || !this._root) return Promise.resolve(false);
+        if (this._quitPromise) return this._quitPromise;
+        const root = this._root, generation = this._loadGeneration, mods = this._mods, source = this._modTimeSource; // 종료가 빌린 원래 앱 수명이다.
+        const alive = () => this._root === root && this._loadGeneration === generation; // 설정 불러오기/재초기화와의 경쟁을 막는다.
+        let held = false; // 모드 대기와 중첩해도 시계 장벽은 자신의 진입만 반납한다.
+        this._hostQuitPending = true;
+        const pending = Promise.resolve().then(async () => {
+            source?.enter(); held = Boolean(source);
+            await mods?.whenIdle(); await mods?.store.whenIdle();
+            if (!alive()) return false;
+            if (soundName && this._audio && !this._audio.closed) {
+                try { await this._prepareMissionSound(soundName); this._audio.playSound(soundName); }
+                catch (error) { reportGameError('quit-sound', error, { soundName }); }
+            }
+            if (!alive()) return false;
+            // 설정/진행은 같은 동기 파일 저장 경계를 한 번 더 확인한다. 실패 시 모드 scope를 끝내지 않는다.
+            if (this._settings && !this._settings.save()) throw new Error('종료 전에 설정을 저장하지 못했습니다.');
+            if (this._progress && !this._progress.save()) throw new Error('종료 전에 진행 상황을 저장하지 못했습니다.');
+            mods?.end('destroy'); await mods?.whenIdle(); await mods?.store.whenIdle();
+            if (!alive()) return false;
+            await this.platform.extensions.invoke('application.quit', () => { throw new Error('종료 제공자가 해제됐습니다.'); });
+            return true;
+        }).catch((error) => {
+            if (alive()) {
+                this._hostQuitPending = false; reportGameError('application-quit', error, { state: this._state });
+                try {
+                    const message = this.platform.extensions.invoke('presentation.quitFailure', () => 'Unable to close the game. Check the error log.', this._gameData?.language ?? this.options.language); // 호스트 언어로 된 실패 안내다.
+                    this._view().alert?.(message);
+                } catch (failure) { reportGameError('quit-notice', failure); }
+            }
+            return false;
+        }).finally(() => {
+            if (held) { try { source.leave(); } catch (error) { reportGameError('quit-clock-release', error); } }
+            if (this._quitPromise === pending && !this._hostQuitPending) this._quitPromise = null;
+        });
+        this._quitPromise = pending; return pending;
+    }
+
+    // 기존 스커미시/초기화 본문을 유지하면서 호스트가 원문 종료 확인 섹션만 현지화할 수 있게 한다.
+    _presentTellBody(target, presented) {
+        const skirmish = this._skirmishScreenBody(target), name = String(target).toLowerCase(); // 실제 전체 대상 이름과 스커미시 전용 본문이다.
+        if (skirmish !== null && skirmish !== undefined) return skirmish;
+        if (name === PRODUCT_RESET_ALL_TARGET.toLowerCase()) return this.platform.extensions.invoke('presentation.resetAll', (body) => body, presented, this._gameData?.language);
+        if (['quitabandon', 'quiteditmode'].includes(name)) return this.platform.extensions.invoke('presentation.quitConfirmation', (body) => body, presented, name, this._gameData?.language);
+        return presented;
     }
 
     // 메인 메뉴의 펼침 메뉴(Help·Options)를 point(왼쪽 위 기준점)에 연다. 모르는 대상이면 열지 않는다. 기준점은 원본 스크린샷 측정값과 같은 규칙으로 정해진다(ui/main-menu.js popupAnchor). 열었으면 true. (2026-10-29 WB03-F)
@@ -3106,7 +3194,7 @@ export class Netstorm {
         const view = this._campaignDisplayActive() ? this._campaignWorld.mapView() : null;
         const tellScreen = view ? { left: view.left, top: view.top, width: view.right - view.left, height: view.bottom - view.top } : { width: this._mainMenu.width, height: this._mainMenu.height };
         const result = createTellWindow({
-            bodyFor: (target, presented) => this._skirmishScreenBody(target) ?? (String(target).toLowerCase() === PRODUCT_RESET_ALL_TARGET.toLowerCase() ? this.platform.extensions.invoke('presentation.resetAll', (body) => body, presented, this._gameData?.language) : presented),
+            bodyFor: (target, presented) => this._presentTellBody(target, presented),
             gameData: this._gameData,
             resources: this._resources,
             name,
@@ -3401,6 +3489,8 @@ export class Netstorm {
     // `briefing` 은 이 명령을 낸 창이 Briefing 단계였는지이며 `Tell` 명령이 다음 창에 그대로 넘긴다. (2026-11-23 WB04-E1264)
     _runDialogCommand(command, briefing = false) {
         const name = String(command.name).toLowerCase();
+        // QuitAbandon/QuitEditMode의 기존 QuitApp,99와 취소를 같은 명령 계약으로 연결한다.
+        if (this._canQuit() && ['quitapp', 'requestquitapp'].includes(name)) { const value = Number.parseInt(String(command.argument ?? ''), 10) | 0; this._queueQuitCommand(gameMenuScriptCode(name), value, value); return; }
         if (name === 'tell') this._openTell(command.argument, { briefing });
         else if (name === 'config') this._runScriptCommand(command);
         else if (name === 'telltip') this._runTellTip(command);
@@ -3975,6 +4065,7 @@ export class Netstorm {
     // 메인 메뉴에서는 왼쪽 버튼 누름만 돌 버튼에 전달한다(원본: 오른쪽·가운데 버튼은 반응 없음). 게임 화면 밖(레터박스) 누름은 무시한다.
     // (2026-10-23 WB01, 2026-10-23 WB03-M1: 메인 메뉴 입력 연결)
     _onPointerDown(event) {
+        if (this._hostQuitPending) return;
         this._canvas.focus({ preventScroll: true });
         try {
             this._canvas.setPointerCapture(event.pointerId);
@@ -4048,6 +4139,7 @@ export class Netstorm {
 
     // 키를 눌렀을 때: 눌린 키 집합에 넣고, 게임이 쓰는 스크롤 키의 브라우저 기본 동작을 막고, Enter/Space 는 시작 입력으로 쓴다.
     _onKeyDown(event) {
+        if (this._hostQuitPending) { event.preventDefault(); return; }
         this._clientInputPoll.recordKeyDown(event.code, this._input.keys.has(event.code) || event.repeat);
         this._input.keys.add(event.code);
         // 시작 title 그림 중에는 아무 키나 누르면 남은 그림을 건너뛴다(자동 반복은 무시). (2026-11-22 WB04-E1184)
@@ -4262,7 +4354,7 @@ export class Netstorm {
         this._frameHandle = 0;
         if (!this._canvas) return;
         // 대기 동안 Native 프레임/입력/Guide/Kernel/RNG는 진행하지 않고 DOM과 실제 시간 감시는 계속한다.
-        if (this._mods?.pending) { this._startFrameLoop(); return; }
+        if (this._hostQuitPending || this._mods?.pending) { this._startFrameLoop(); return; }
         // 해상도 미디어/resize 알림이 없어도 현재 기기 배율을 맞춘다. 게임 프레임 상한과 시계 처리 전에 표시만 복구한다.
         if (this._root && Number.isFinite(this._layout?.devicePixelRatio) && this._layout.devicePixelRatio > 0) {
             const ratio = this._view()?.devicePixelRatio;

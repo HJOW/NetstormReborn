@@ -17,6 +17,11 @@ const IPC_RESET_ALL = 'netstorm:reset-all';
 const IPC_COLOR_CACHE = 'netstorm:color-cache';
 // 로그 레코드만 주고받으며 메인의 로그 파일 위치는 공개하지 않는다.
 const IPC_LOG = 'netstorm:log';
+// 정리 요청은 메인에서만 오며 준비 등록도 고정 불리언 하나만 전송한다.
+const IPC_CLOSE_READY = 'netstorm:close-ready';
+const IPC_REQUEST_CLOSE = 'netstorm:request-close';
+// 한 구독의 늦은 반납이 다른 정상 종료 구독의 준비 상태를 지우지 않게 한다.
+let closeSubscriptions = 0;
 
 // 실제 디스크 게시 결과를 확인한 뒤 반환한다. 임의 채널/파일 경로를 렌더러에 제공하지 않는다.
 function storageRequest(op, key, value) {
@@ -40,6 +45,15 @@ const netstormHost = Object.freeze({
     // 비동기 진단 전송 실패는 호출자가 원래 오류와 구분해 처리한다.
     log: async (record) => { const result = await ipcRenderer.invoke(IPC_LOG, record); if (!result || result.ok !== true) throw new Error(result?.error || '로그 응답을 받지 못했습니다.'); },
     quit: () => ipcRenderer.invoke(IPC_QUIT),
+    // Electron 사건 객체는 넘기지 않는다. 등록 직후부터 창/OS 닫기가 앱의 비동기 정리를 기다린다.
+    onCloseRequested: (callback) => {
+        if (typeof callback !== 'function') throw new TypeError('종료 정리 콜백이 필요합니다.');
+        const listener = () => callback(); // 신뢰한 메인 통로의 인수 없는 알림만 전달한다.
+        ipcRenderer.on(IPC_REQUEST_CLOSE, listener);
+        if (++closeSubscriptions === 1) ipcRenderer.invoke(IPC_CLOSE_READY, true).catch((error) => console.error('종료 정리 등록 실패', error));
+        let active = true; // 같은 구독은 한 번만 반납하며 새 등록을 제거하지 않는다.
+        return () => { if (!active) return; active = false; ipcRenderer.removeListener(IPC_REQUEST_CLOSE, listener); if (--closeSubscriptions === 0) ipcRenderer.invoke(IPC_CLOSE_READY, false).catch(() => {}); };
+    },
     // 성공 여부만 돌려받는다. 파일 처리가 실패하면 quit을 호출하는 플랫폼 제공자에게 오류를 전달한다.
     resetAll: () => { const result = ipcRenderer.sendSync(IPC_RESET_ALL); if (!result || result.ok !== true) throw new Error(result?.error || '전체 초기화 응답을 받지 못했습니다.'); },
     // 웹 저장소와 같은 문자열 API만 공개한다. 파일명·디렉터리 열거·Node 객체는 넘기지 않는다.

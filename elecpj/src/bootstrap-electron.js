@@ -16,6 +16,8 @@ function start() {
     const netstorm = new Netstorm({ platform: createElectronPlatform() });
     netstorm.init(document.getElementById('netstorm_root'));
     window.netstorm = netstorm;
+    // 창/OS 닫기는 cpppj WM_CLOSE와 같이 게임 확인을 생략하고 저장/모드 정리 뒤 확정 종료한다.
+    electronHost().onCloseRequested(() => { void netstorm.quit(); });
     electronHost()?.info().then((info) => console.info('[elecpj] 호스트 실행 환경', info), (error) => console.warn('[elecpj] 호스트 정보를 읽지 못했습니다.', error));
 }
 

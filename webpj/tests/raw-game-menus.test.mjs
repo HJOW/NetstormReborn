@@ -35,6 +35,13 @@ test('Game: 미션은 목표 보기·재시작·나가기, 데모는 재시작·
     assert.throws(() => new RawGameMenus(recorder({ 0x5c85a4: 1, 0x594fa4: 1 }).hooks).game(), /웹 범위 밖/u);
 });
 
+test('Game: 종료 제공자가 있을 때만 원본 마지막 구분선과 Quit Game 요청을 추가한다', () => {
+    const native = recorder({ 0x5c85a4: 0, 0x594fa4: 1 }); // 미션 상태의 원래 메뉴 항목을 먼저 만든다.
+    native.hooks.canQuit = () => true; new RawGameMenus(native.hooks).game();
+    assert.deepEqual(labels(native.menus[0]), ['Review Mission Objectives - ~iF8~.', '', 'Restart Mission', 'Leave Mission', '', 'Quit Game']);
+    assert.deepEqual(native.menus[0].at(-1), { label: 'Quit Game', code: 0x02000094, parameter: 0, include: 1, enabled: 1 });
+});
+
 test('View: 전투 화면에서만 게임 조작행을 두고 채팅 행은 미션에서 제외하며 체크 값은 현재 전역과 설정을 읽는다', () => {
     const globals = { 0x5c85a4: 0, 0x594fc8: 0, 0x594fb8: 0, 0x594fbc: 1, 0x594fa4: 1, 0x594fa0: 1, 0x59a8ac: 1, 0x540c70: 1 };
     const view = recorder(globals, { theammode: 1, useBanners: 0 }); new RawGameMenus(view.hooks).view(); const rows = view.menus[0];

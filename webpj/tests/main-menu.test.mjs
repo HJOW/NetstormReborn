@@ -69,6 +69,16 @@ test('웹 5버튼 배치: cpppj와 같은 폭 75, 빈 칸을 건너뛰고 각 �
     assert.deepEqual(original800.Campaign, { left: 244, top: 255, right: 319, bottom: 275 });
 });
 
+// 호스트의 종료 버튼이 실제 표시/입력 목록에만 추가되고 기준 폭을 줄이지 않는지 확인한다.
+test('종료 제공자가 있는 호스트는 기본6버튼이며 cpppj 폭75와3+3 배치를 유지한다', () => {
+    const menu = new MainMenuScreen({ resources, canQuit: true }); // 기능이 실제 연결된 호스트의 입력이다.
+    menu.resize(1024, 768);
+    assert.deepEqual(menu.buttons.map((button) => button.label), ['Campaign', 'Demo', 'Help', 'Credits', 'Options', 'Quit']);
+    assert.ok(menu.buttons.every((button) => button.width === 75 && button.height === 20));
+    assert.deepEqual(menu.buttons.slice(0, 3).map((button) => button.x), menu.buttons.slice(3).map((button) => button.x));
+    assert.equal(menu.buttons.at(-1).command.type, 'quit');
+});
+
 // 타이틀 GIF 위치 공식(float(W/2) - 639*0.5 를 절삭)을 확인한다.
 test('타이틀 위치', () => {
     assert.deepEqual(titlePosition(1024, 768, resources.title), { x: 192, y: 144 });
