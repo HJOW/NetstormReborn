@@ -158,6 +158,7 @@ public sealed partial class HostSession
     /// <summary>Kernel/경로 정리 뒤 자기 전송 체인만 반납하고 다른 Runtime의 장치를 덮어쓰지 않는다.</summary>
     private void ReleasePathDevices()
     {
+        ReleaseCarrierEscapeWorld();
         if (_pathTransmission is not null && !ProcessBindingsReturned() && ReferenceEquals(PlayerProcesses.Transmission(), _pathTransmission)) PlayerProcesses.SetFormTransmit(_beforePathTransmission);
         _pathStart = null; _pathStartState = null; _pathProcessState = null; _pathCleanup = null; _pathEffects = null; _pathTransmission = null; _beforePathTransmission = null;
     }

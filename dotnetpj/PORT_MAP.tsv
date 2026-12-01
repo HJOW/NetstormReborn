@@ -2367,6 +2367,7 @@ cpppj/src/client/ClientConstructionGlobals.h	Netstorm.Client/ClientConstructionG
 cpppj/src/client/RawSurfaceRitual.cpp	Netstorm.Core/Original/RawSurfaceStorage.ForcefieldRegular.cs	aba670c66e0475f43bb845cf029b23a93c863685	L1
 cpppj/src/o/RawDaisDeletion.cpp	Netstorm.Core/Original/RawSurfaceStorage.ForcefieldRegular.cs	aba670c66e0475f43bb845cf029b23a93c863685	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierPickup.cs	f62cfe81474a61a2c9aca28da961adf8af385132	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierEscape.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	session
 cpppj/src/client/NativeCarrierPacketReceivers.cpp	Netstorm.Client/Host/HostSession.CarrierConstructionPackets.cs	f62cfe81474a61a2c9aca28da961adf8af385132	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierContentEffects.cs	5176b28b6610247e144f7a35a3a42ddf2c63773e	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/HostMissionAudio.CarrierContent.cs	5176b28b6610247e144f7a35a3a42ddf2c63773e	session
