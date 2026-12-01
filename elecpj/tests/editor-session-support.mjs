@@ -31,7 +31,7 @@ const { EditorFiles } = createRequire(import.meta.url)('../main/editor-files.js'
 // UI의 NUL 문자열만 관측/서식화하며 게임 계산은 실제 모듈에 맡긴다.
 const encode = (text) => new TextEncoder().encode(text + '\0'), decode = (value) => typeof value === 'string' ? value : new TextDecoder().decode(value.subarray(0, value.indexOf(0)));
 // 실제 Client/Config·파일 namespace·전체 외곽 생성자와 checkpoint 장치를 구성한다.
-export function editorCheckpointScene(t, kind = 'existing') {
+export function editorCheckpointScene(t, kind = 'existing', additionalServices = {}) {
     const parent = path.resolve(os.tmpdir()), root = fs.mkdtempSync(path.join(parent, 'netstorm-editor-checkpoint-')), sourceRoot = path.join(root, 'protected'), workRoot = path.join(root, '작업본'); fs.mkdirSync(sourceRoot); fs.mkdirSync(workRoot);
     t.after(() => { assert.equal(path.dirname(root), parent); assert.ok(path.basename(root).startsWith('netstorm-editor-checkpoint-')); fs.rmSync(root, { recursive: true }); });
     const original = fs.readFileSync(new URL('../../originals/d/TEST01.fort', import.meta.url)); fs.writeFileSync(path.join(sourceRoot, 'original.fort'), original);
@@ -51,6 +51,7 @@ export function editorCheckpointScene(t, kind = 'existing') {
         production: { allocationBytes: (bytes) => { bytes.fill(0); }, effects: { configInt: (key) => configParseLong(config.get(key) ?? '0') } }, construction: { refresh: () => { events.push('construction'); } }, deletion: { selected: () => 0 }, player: { log: (...args) => { events.push(args); } },
         assets: { postPop: { playImpactSound: (...args) => { events.push(['impact', ...args]); } }, queueCommand: (command, first, second) => inputQueue.pushCommand(command, first, second) },
         sound: { wallSeconds: () => 0, play: (sound) => sound, playOnceAt: (x, y, sound) => sound, playLoopAt: (x, y, current, sound) => current || sound, stop: () => {}, isPlaying: () => 0 },
+        ...additionalServices,
     });
     const effects = {
         fort: { currentName: () => names.current, pendingName: () => names.pending, compare: (a, b) => a !== b, missionName: () => false, closeGuide: () => { owner.core.bridgeState.mission = false; }, setName: (name) => { names.current = name; }, defaultName: () => { names.current = names.pending = 'Default'; }, setConfig },

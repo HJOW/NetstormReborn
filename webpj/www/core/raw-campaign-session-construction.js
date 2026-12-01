@@ -121,9 +121,12 @@ export class RawCampaignSessionConstruction {
         return pipeline.mayPlace(query);
     }
 
-    // 실제 설치 관문 뒤 현재 Login만 빌리며 동기 직접 수신으로 우회하지 않는다.
+    // 실제 설치 관문 뒤 현재 Login 또는 명시 패킷 전송의 mutable observer/큐만 빌린다.
     sendChatMutable(target, packet) {
-        this.#live(); const o = this.#owner; if (!o.loaded) throw new Error('실제 설치 전 mutable Chat 패킷 송신'); if (!o.login) throw new Error('실제 로컬 전송 없는 mutable Chat 송신'); o.login.sendMutable(target, packet);
+        this.#live(); const o = this.#owner; if (!o.loaded) throw new Error('실제 설치 전 mutable Chat 패킷 송신');
+        if (o.login) o.login.sendMutable(target, packet);
+        else if (o.packetTransport) o.packetTransport.sendMutable(target, packet);
+        else throw new Error('실제 로컬 전송 없는 mutable Chat 송신');
     }
 
     // 다른 대상도 같은264BYTE 패킷을 사용하여 앞선 observer의 변경을 뒤 대상에 보존한다.

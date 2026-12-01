@@ -2,6 +2,7 @@
 // 사용: new RawCampaignSession(game, files, fort, mission, services) → 후속 Load → dispose.
 // 생성 자체는 미션을 시작하거나 loaded를 켜지 않는다. Login/State 반납 증빙은 후속이다.
 import { RawCampaignSessionOwners } from './raw-campaign-session-owners.js';
+import { bindCampaignPacketTransport } from './raw-campaign-packet-transport.js';
 import { RawBattleCompletion } from './raw-battle-completion.js';
 import { learnCampaignNewTechnology, runCampaignBattleResources, notifyCampaignPlayerResults } from './raw-campaign-callbacks.js';
 import { refreshLocalRitualData } from './raw-ritual-refresh.js';
@@ -109,6 +110,7 @@ export class RawCampaignSession {
             const input = { ...services, localLogin: login && typeof login === 'object' ? { ...login, transport: login.transport ? { ...login.transport } : login.transport } : login };
             const o = new RawCampaignSessionOwners(game, files, mission, input); this.#owner = o;
             o.initializePlayersAndSp();
+            o.packetTransport = bindCampaignPacketTransport(o, this);
             // source 생성자의 실제 조립 순서를 유지하며 초기화 누락을 성공으로 넘기지 않는다.
             for (const name of CONSTRUCTOR_STEPS) o[`connect${name}`]();
             o.connectWorldInstall(fort, input.worldInstall ?? null); o.connectOutcome(); o.connectAiBrains(); o.connectAiWorld(); o.connectAiProduction();
@@ -160,7 +162,7 @@ export class RawCampaignSession {
     // Runtime 배송 또는 내부·외부 전송 콜백 중에는 공유 State를 정리하지 않는다.
     connectionCallbackActive() {
         const o = this.#live(); if (o.gameplayGlobals.runtimeCallActive(this)) return true;
-        return Boolean(this.#login?.transport.callbacksActive?.() || o.services.localLogin?.transport?.callbacksActive?.());
+        return Boolean(this.#login?.transport.callbacksActive?.() || o.services.localLogin?.transport?.callbacksActive?.() || o.packetTransport?.callbacksActive());
     }
     // 같은 현재 Session의 회수 요청을 원본 송신 처리기에 전달한다.
     requestSalvage(sid) { const owner = this.#live(); if (!owner.loaded || !owner.salvageCommand) throw new Error('미설치 Session의 실제 회수 요청'); owner.salvageCommand.request(sid); }
@@ -320,8 +322,8 @@ export class RawCampaignSession {
         if (![8, 9, 10, 13, 14].includes(o.localStateGlobals.state().next[0])) return false;
         this.#login.state.poll(); return true;
     }
-    // 현재 Login의 실제 송신·시계·수신만 진행한다.
-    pumpLocalConnection() { this.#live(); if (this.#login) this.#login.pump(); }
+    // 현재 Login 또는 명시 전송의 실제 큐만 진행한다. 비로그인 경로에는 Login State/timer를 추가하지 않는다.
+    pumpLocalConnection() { const o = this.#live(); if (this.#login) this.#login.pump(); else if (o.packetTransport) o.packetTransport.poll(); }
     // 실제 Login과 현재 Player 연결을 사용해 5바이트 활동 패킷을 송신한다.
     sendConnectionHeartbeat(broadcast) {
         const o = this.#live(); if (!this.#login) throw new Error('활동 송신의 실제 Login 없음');
@@ -333,8 +335,9 @@ export class RawCampaignSession {
     // 설치된 같은 로컬 Login에 원본 패킷을 넣고 후속 Pump에서 수신한다.
     sendLocalPacket(target, packet) {
         const o = this.#live(); if (!o.loaded) throw new Error('실제 설치 전 원본 패킷 송신');
-        if (!this.#login) throw new Error('실제 로컬 Login 전송 없는 원본 패킷 송신');
-        this.#login.send(target, packet);
+        if (this.#login) this.#login.send(target, packet);
+        else if (o.packetTransport) o.packetTransport.send(target, packet);
+        else throw new Error('실제 로컬 Login 전송 없는 원본 패킷 송신');
     }
     // 송금 입력(고정 300/700/1000·All·X 확인)이 같은 현재 SP·Player·AI 지갑·로컬 송신을 빌리는 장치 묶음이다(원본 `RawCampaignSession::MoneyInputHooks`).
     // 로컬 SP 는 암호화 저장소의 float 이고, 연결 Player(플래그 1)에게는 11바이트 송금 packet 을, AI(플래그 0x20)에게는 지갑 가산을 한다. 편집 모드는 잔액 검사를 건너뛴다.
@@ -1413,9 +1416,10 @@ export class RawCampaignSession {
         const o = this.#live(); o.world.bindRuntimePin(pin); o.constructionRuntimePin = pin;
         if (o.constructionRuntime) o.constructionRuntime.pin = o.constructionRuntimePin;
     }
-    // 4158..4160: 아직 Login이 없어도 같은 services가 보관한 실제 전송 대여를 반납한다.
+    // 아직 Login이 없어도 같은 services가 보관한 현재 전송 등록 대여를 반납한다.
     detachConnectionTransport() {
         const o = this.#live(), transport = o.services.localLogin?.transport;
+        o.packetTransport?.detach();
         if (transport) {
             if (typeof transport.detachSession !== 'function') throw new Error('외곽 Session의 실제 전송 반납 장치 미연결');
             transport.detachSession();

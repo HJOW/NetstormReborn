@@ -100,6 +100,7 @@ function campaignLinks() { return Object.assign(new BridgeConnectState(), { brid
 
 // 대여/fresh 전 같은 장기 Subscriber·권한·보조 전역인지 확인한다(원문344..362의 캠페인 분기).
 function gameplayOwner(input) {
+    if (input.packetTransport !== undefined && (typeof input.packetTransport !== 'function' || input.localLogin)) throw new TypeError('Session 패킷 전송의 명시 공장/로그인 배제 계약');
     if (input.installMode !== undefined && input.installMode !== 'campaign') throw new TypeError('캠페인 소유 자료의 설치 모드 불일치');
     if (input.adoptPreparedWorld || input.editorTransport || input.deferExistingEditorFile || input.generalBattleStart) throw new TypeError('캠페인의 준비된 Editor/LAN/메타 대여는 지원하지 않습니다');
     const gameplay = input.gameplayGlobals; const storage = input.surfaceStorage;
@@ -188,6 +189,8 @@ export class RawCampaignSessionOwners {
     contained = null; sunAviary = null; rainAviary = null; windAviary = null; fencePostPop = null; altarSacrifice = null; templeRitual = null;
     // 후속 실제 Login의 현재 소유 슬롯이다. 이 단계는 Login을 생성하거나 Session을 공개하지 않는다.
     login = null;
+    // 선택 플랫폼이 같은 실제 wire를 제공할 때만 빌리는 로그인 없는 등록 대여다.
+    packetTransport = null;
     // 외곽이 구성 완료 뒤 연결하는 현재 Core/세계 간헐천/로컬 의식 callback과 건설 pin 슬롯이다.
     writeCurrentFortCore = null; createWorldGeysers = null; refreshLocalRitual = null; constructionRuntimePin = null; constructionRuntime = null;
     // 생성자1611의 값형 World 훅과 뒤 생성자에서 채우는 실제 의식/내용물/주문 포인터다.
@@ -1234,6 +1237,7 @@ export class RawCampaignSessionOwners {
     // C++ 기반 멤버의 역순 반납이다. 전체 Session 부모는 먼저 자기 모듈/현재 Runtime 공개를 닫아야 한다.
     dispose() {
         if (this.#disposed) return; this.#disposed = true;
+        this.packetTransport?.detach();
         this.aiModules?.releaseBrains();
         // 실제 AI 정리 뒤, Host와 모듈보다 먼저 Player 링크를 반납한다. 실패해도 나머지 종료는 계속한다.
         try { if (this.#playersReady && (!this.productionDeck || !this.productionDeck.playerLinksReturnedForState())) this.releasePlayerLinks(); }
