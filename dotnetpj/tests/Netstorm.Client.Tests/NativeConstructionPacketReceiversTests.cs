@@ -108,8 +108,8 @@ public sealed class NativeConstructionPacketReceiversTests
         try
         {
             using var owner = HostMissionRuntime.Create(session, storage);
-            var error = Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x3e, 5, null, new byte[25]));
-            Assert.Contains("444af0", error.Message);
+            var error = Assert.Throws<ObjectDisposedException>(() => dispatch.InvokeDirect(0x3e, 5, null, new byte[25]));
+            Assert.Contains("World", error.Message);
             Assert.False(game.RuntimeCallActive(session)); Assert.False(owner.Released);
             Assert.Throws<ArgumentOutOfRangeException>(() => session.ReceiveFixedConstructionPacket(0x9999, 0, new byte[25]));
         }

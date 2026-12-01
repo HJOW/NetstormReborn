@@ -9,11 +9,11 @@ public sealed partial class HostSession
 {
     /// <summary>저장된 고정 F값으로 같은 Carrier 본문만 호출한다. sender/현재 packet 종류/등록표로 재선택하지 않는다.</summary>
     /// <param name="entry">원문 불변 Carrier 수신 코드다.</param>
-    /// <param name="sender">원문 송신 구독자 번호다. 본체 이식 전까지 보관만 한다.</param>
-    /// <param name="packet">같은 현재 패킷 물리다. 본체 이식 전까지 읽지 않는다.</param>
+    /// <param name="sender">원문 송신 구독자 번호이며 연결된 본체에 그대로 전달한다.</param>
+    /// <param name="packet">연결된 본체가 같은 현재 물리로 읽는 패킷이다.</param>
     public void ReceiveFixedCarrierPacket(uint entry, uint sender, ReadOnlyMemory<byte> packet)
     {
-        // 본체가 없어 World 수명을 건드리지 않으므로 수명 가드는 각 본체 이식 때 둔다.
+        // 연결된 각 본체는 자기 World 수명과 입력을 확인한다.
         _ = sender; _ = packet;
         // 검토한 15행만 받으며 각 본체는 후속에서 잇는다.
         switch (entry)
@@ -43,11 +43,11 @@ public sealed partial class HostSession
 
     /// <summary>저장된 고정 F값으로 같은 건설/연구 본문만 호출한다. sender/현재 packet 종류/등록표로 재선택하지 않는다.</summary>
     /// <param name="entry">원문 불변 건설/연구 수신 코드다.</param>
-    /// <param name="sender">원문 송신 구독자 번호다. 본체 이식 전까지 보관만 한다.</param>
-    /// <param name="packet">같은 현재 패킷 물리다. 본체 이식 전까지 읽지 않는다.</param>
+    /// <param name="sender">원문 송신 구독자 번호이며 연결된 본체에 그대로 전달한다.</param>
+    /// <param name="packet">연결된 본체가 같은 현재 물리로 읽는 패킷이다.</param>
     public void ReceiveFixedConstructionPacket(uint entry, uint sender, ReadOnlyMemory<byte> packet)
     {
-        // 본체가 없어 World 수명을 건드리지 않으므로 수명 가드는 각 본체 이식 때 둔다.
+        // 연결된 각 본체는 자기 World 수명과 입력을 확인한다.
         _ = sender; _ = packet;
         // 검토한 8행만 받으며 각 본체는 후속에서 잇는다.
         switch (entry)
@@ -57,6 +57,7 @@ public sealed partial class HostSession
             case 0x004441b0:
                 WorldConstructionNotice.ActualHandle(packet); return;
             case 0x00444af0:
+                ReceiveWorldConstructionCommand(sender, packet); return;
             case 0x004427b0:
             case 0x00453d70:
             case 0x004436f0:

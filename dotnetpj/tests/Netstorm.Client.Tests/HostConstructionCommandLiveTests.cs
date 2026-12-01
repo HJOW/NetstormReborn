@@ -1,0 +1,85 @@
+using System.Runtime.Versioning;
+using Netstorm.Client.Host;
+using Netstorm.Core.Original;
+using Netstorm.Net;
+
+// 실제 건설 명령의 고정 수신과 같은 Session의 현재 장치를 검증한다.
+namespace Netstorm.Client.Tests;
+
+/// <summary>Native 수신의 차단·건설·등록 대여와 수명을 검증한다.</summary>
+public sealed partial class HostPriestWorldLiveTests
+{
+    /// <summary>장기 차단값을 패킷 본문보다 먼저 읽고 Session 반납 때 초기화하지 않는다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeConstructionCommandUsesSharedBlockAndLifetime()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session;
+        var owner = PrepareConstructionConfirm(scene, () => { }, new());
+        Assert.Contains("444af0", Assert.Throws<InvalidOperationException>(() => session.ReceiveWorldConstructionCommand(1, ReadOnlyMemory<byte>.Empty)).Message);
+        session.BuildConstructionRequestWorldDevices(owner);
+        uint free = session.Pool.FreeCount, random = session.Game.State(); session.BuildConstructionCommandWorldDevices();
+        Assert.Equal(free, session.Pool.FreeCount); Assert.Equal(random, session.Game.State());
+        Assert.Throws<InvalidOperationException>(session.BuildConstructionCommandWorldDevices);
+        session.GameAux.ConstructionBlockedBox.Value = 0x80000000;
+        session.ReceiveFixedConstructionPacket(0x00444af0, 1, ReadOnlyMemory<byte>.Empty);
+        session.GameAux.ConstructionBlockedBox.Value = 0;
+        Assert.Throws<ArgumentOutOfRangeException>(() => session.ReceiveFixedConstructionPacket(0x00444af0, 1, ReadOnlyMemory<byte>.Empty));
+        session.GameAux.ConstructionBlockedBox.Value = 7; session.ReleasePlayerRecordViews();
+        Assert.Equal(7u, session.GameAux.ConstructionBlockedBox.Value);
+        Assert.Throws<ObjectDisposedException>(() => session.ReceiveWorldConstructionCommand(1, ReadOnlyMemory<byte>.Empty));
+    }
+
+    /// <summary>원격 비용이 부족하면 실제 Player 상태·잔액과 안내만 갱신한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeConstructionCommandShortfallUsesActualPlayerAndMoney()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session; var owner = PrepareConstructionFailure(scene);
+        scene.Surface.Storage.BindFactoryPostPopLevel(new Audio.SceneMusicVirtualCount(scene.Surface).Count);
+        session.BuildConstructionFailureWorldDevices(owner); var messages = new List<string>();
+        session.BuildConstructionPlaceWorldDevices(owner, new()
+        {
+            SendMoney = (_, _) => throw new IOException("예상 밖 환불"), Format = (pattern, name) => pattern + ":" + name,
+            TellOthers = (_, _) => throw new IOException("예상 밖 다른 안내"), TellPlayer = (_, _) => throw new IOException("예상 밖 원격 안내"),
+            Tell = messages.Add, SendReject = (_, _) => throw new IOException("예상 밖 취소"),
+        });
+        session.BuildConstructionNoticeWorldDevices(owner, () => throw new IOException("예상 밖 건설"));
+        session.BuildConstructionConfirmWorldDevices(owner, new()); session.BuildConstructionRequestWorldDevices(owner); session.BuildConstructionCommandWorldDevices();
+        using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage);
+        session.Gameplay.Authority.Boss = false; session.WorldGlobals.MissionPost = false; session.MissionPlayer.BattleOwner = 1;
+        session.Sp.Set(2, BitConverter.SingleToUInt32Bits(0)); scene.Surface.Storage.Types[85].Cost = 100;
+        byte[] packet = new byte[25]; RawConstructionCommand.Write(new(85, 50, 60, 0, 0, 0), packet);
+        uint free = session.Pool.FreeCount; session.ReceiveFixedConstructionPacket(0x00444af0, 2, packet);
+        Assert.Equal(-100f, BitConverter.UInt32BitsToSingle(session.Sp.Get(2))); Assert.Equal(0x400u, System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(session.PlayerRecords.AsSpan(2 * 180 + 0x54)) & 0x400u);
+        Assert.Single(messages); Assert.StartsWith("ServerCheated(%s):", messages[0]); Assert.Equal(free, session.Pool.FreeCount);
+    }
+
+    /// <summary>고정 직접 수신과 장기 수신기의 대여가 같은 실제 배치·통지 경로를 실행한다.</summary>
+    [Theory, InlineData(false), InlineData(true), SupportedOSPlatform("windows")]
+    public void NativeConstructionCommandFixedReceiverUsesActualPlacement(bool canonical)
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session; int refreshes = 0;
+        var owner = PrepareConstructionConfirm(scene, () => refreshes++, new()); session.BuildConstructionRequestWorldDevices(owner); session.BuildConstructionCommandWorldDevices();
+        using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage); NuggetGround(scene);
+        session.Gameplay.Authority.Server = true; session.Gameplay.Authority.Boss = false; session.MissionPlayer.BattleOwner = 1; session.GameAux.MissionSettings[1] = 1;
+        session.GameAux.ConstructionDisplaceGenusBox.Value = 0; scene.Surface.Storage.Types[85].Flags1 &= ~0x400u;
+        byte[] packet = new byte[25]; RawConstructionCommand.Write(new(85, 50, 60, 0, 0, 0), packet);
+        if (canonical)
+        {
+            var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, ProductionPacketHooks(session, []));
+            NativeConstructionPacketReceivers.Install(dispatch, session.Gameplay, scene.Surface.Storage);
+            var baseline = dispatch.SnapshotReceiver(0x3e); using (dispatch.Registrations.BindSession(session.Gameplay))
+            {
+                NativeConstructionPacketReceivers.BindCommandReceivers(dispatch); Assert.Same(baseline, dispatch.SnapshotReceiver(0x3e));
+                dispatch.InvokeDirect(0x3e, 1, null, packet);
+            }
+            Assert.Same(baseline, dispatch.SnapshotReceiver(0x3e)); Assert.False(session.Gameplay.RuntimeCallActive(session));
+        }
+        else session.ReceiveFixedConstructionPacket(0x00444af0, 1, packet);
+        Assert.Equal(1, refreshes);
+        int sid = Assert.Single(Enumerable.Range(5, session.Pool.Capacity - 5), id => session.Pool.Slot(id)[10] == 85 && (session.Pool.Slot(id)[11] & 7) == 0);
+        Assert.Equal(1, session.Pool.Slot(sid)[34]);
+    }
+}

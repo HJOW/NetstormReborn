@@ -18,6 +18,7 @@ public sealed partial class ClientHostGame
         // 건설 통지의 실제 owner를 공유하고 요청 전에 확정 본체를 설치한다.
         session.BuildConstructionConfirmWorldDevices(_surfaceGlobals.Construction, new ConstructionReplayEffects());
         session.BuildConstructionRequestWorldDevices(_surfaceGlobals.Construction);
+        session.BuildConstructionCommandWorldDevices();
         // 서버의 주문 명령은 같은 실제 입력 큐로 보내며 나머지 UI 효과는 선택될 때까지 명시 경계로 둔다.
         session.BuildCarrierDropWorldDevices(new CarrierDropPresentation
         {
