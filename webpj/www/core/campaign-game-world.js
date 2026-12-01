@@ -150,7 +150,7 @@ export class CampaignGameWorld {
         if (!this.#preparingInstallation || !this.#connecting || typeof commit !== 'function') throw new Error('실제 World 지연 설치 대여/정상 완료 장치 계약');
         const result = commit();
         if (result && typeof result.then === 'function') throw new Error('World 지연 설치 완료는 동기 호출만 허용한다');
-        if (!session.installationReady()) throw new Error('World의 같은 Session 실제 설치 완료 필요');
+        if (!session.loaded) throw new Error('World의 같은 Session 실제 설치 완료 필요');
         if (this.#pendingPalette) { session.cursor().setPalette(this.#pendingPalette, this.#colorSortLogical, this.#colorSortMaps); this.#pendingPalette = null; }
         this.refreshCampaignObjects(); this.#preparingInstallation = false; this.#connecting = false;
     }

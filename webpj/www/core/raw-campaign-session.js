@@ -2,6 +2,7 @@
 // 사용: new RawCampaignSession(game, files, fort, mission, services) → 후속 Load → dispose.
 // 생성 자체는 미션을 시작하거나 loaded를 켜지 않는다. Login/State 반납 증빙은 후속이다.
 import { RawCampaignSessionOwners } from './raw-campaign-session-owners.js';
+import { campaignUiInstallationAllowed } from './raw-campaign-ui-installation.js';
 import { bindCampaignPacketTransport, campaignInstallingPacketRegistrationAllowed } from './raw-campaign-packet-transport.js';
 import { RawBattleCompletion } from './raw-battle-completion.js';
 import { learnCampaignNewTechnology, runCampaignBattleResources, notifyCampaignPlayerResults } from './raw-campaign-callbacks.js';
@@ -151,8 +152,6 @@ export class RawCampaignSession {
 
     // 같은 실제 World/Core를 빌리는 최소 공개 조회다. 나머지 공개 API는4D-6c에서 옮긴다.
     world() { return this.#live().world; }
-    // 설치 부모가 최종 공개한 같은 Session의 실제 loaded만 읽는다. 조회로 World/State/UI를 완료하지 않는다.
-    installationReady() { return Boolean(this.#live().loaded); }
     // C++ Core의 값형 aggregate를 돌려주되 Pool/권한/장부의 실제 참조는 그대로 빌린다(6382).
     core() { return { ...this.#live().core }; }
     // 현재 Session이 빌린 같은 Player 물리이며 복사하지 않는다.
@@ -252,7 +251,7 @@ export class RawCampaignSession {
     // 설치된 같은 Pool과 UI 상태를 사용하는 선택을 만들고 이동·낙하가 현재 선택을 약하게 빌리게 한다.
     makeUserSelection(state, input = {}) {
         const o = this.#live(), c = o.core;
-        if (!o.loaded) throw new Error('설치 전 실제 Session 선택 요청');
+        if (!o.loaded && !campaignUiInstallationAllowed(o)) throw new Error('설치 전 실제 Session 선택 요청');
         const live = () => this.#live(), refresh = (sid) => { live(); c.display.update(c.pool.slot(sid)); };
         const marks = new RawSquidSelection(c.pool, refresh), previewAssertion = input.previewAssertion;
         const hooks = {
@@ -1167,7 +1166,7 @@ export class RawCampaignSession {
     // 설치 중인 실제 커서도 같은 State 전용 취소를 사용하며 Prepare를 추가하지 않는다.
     cancelCursorForState() { const cursor = this.#live().cursor; if (!cursor) throw new Error('State 취소의 실제 커서 실행기 미설치'); cursor.cancelForState(); }
     // 설치된 Session의 실제 커서와 현재 배치 상태를 빌린다.
-    cursor() { const o = this.#live(); if (!o.loaded || !o.cursor) throw new Error('설치 전 실제 커서 요청'); return o.cursor; }
+    cursor() { const o = this.#live(); if ((!o.loaded && !campaignUiInstallationAllowed(o)) || !o.cursor) throw new Error('설치 전 실제 커서 요청'); return o.cursor; }
     // 커서 수명과 배치 명령이 함께 쓰는 현재 저장소다.
     cursorDropSettings() { return this.#live().cursorDrop; }
     // 같은 Session의 현재 에너지 공급 판정을 빌린다.

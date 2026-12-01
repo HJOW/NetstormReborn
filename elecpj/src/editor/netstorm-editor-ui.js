@@ -1,0 +1,62 @@
+// 실제 앱의 입력·커서·팔레트·HUD를 정상 checkpoint/State 공개 부모에 연결한다. 미션 Login/Guide Ready를 합성하지 않는다.
+import { bindCampaignUserInputServices } from '../../../webpj/www/core/campaign-user-input-services.js';
+import { CampaignUserInput } from '../../../webpj/www/core/campaign-user-input.js';
+import { makeCampaignCursorClientEffects } from '../../../webpj/www/core/campaign-cursor-client-effects.js';
+import { traceClientObject } from '../../../webpj/www/core/client-diagnostics.js';
+import { makeSessionEditorInstallUi } from './session-editor-install-ui.js';
+
+// 같은 앱/World의 원래 선택·강조·운반 입력을 동기 UI 구성 범위에서 한 번 만든다.
+function bindEditorInput(app, world) {
+    if (app._campaignUserInput) throw new Error('편집 앱 입력의 새 수명 계약');
+    const missing = (name) => { throw new Error('편집 입력의 선택된 실제 ' + name + ' 미연결'); };
+    const selectCursor = (number) => { app._campaignCursor = number >>> 0; app._applyCursor(); };
+    const client = { paused: () => app._gameClock.paused(), traceObject: (sid) => {
+        if (!app._clientTrace) throw new Error('편집 선택의 실제 객체 진단 수명 미연결');
+        traceClientObject({ surfaceStorage: () => app._surfaceStorage, gameplayGlobals: () => app._clientGameplay }, app._clientTrace, sid);
+    }, drawNativePathMarker: () => missing('경로 진단 표시'), presentNativeCursorClear: () => missing('커서 즉시 출력') };
+    bindCampaignUserInputServices(client, world, selectCursor, (section) => app._openTell(section));
+    app._campaignUserInput = new CampaignUserInput(world, app._gameData, { paused: () => app._gameClock.paused(), queue: app._clientInputQueue, cameraKey: (dx, dy) => app._campaignCameraDevice().requestKeyDelta(dx, dy) });
+}
+
+// 같은 실제 Gump/화면/Root 커서 효과만 연결한다. 클릭/전송 등 게임 행동은 실제 입력 시점까지 실행하지 않는다.
+function bindEditorCursor(app, world) {
+    const session = world.session(), cursor = session.cursor(), gump = app._clientGump;
+    gump.setFormHost(session.gumpFormHost());
+    const client = { getRenderer: () => app._clientRenderer, fonts: () => app._resources.fonts, translate: (text) => app._resources.translate(text), poll: (code) => app._clientInputPoll.poll(code),
+        getCursor: () => ({ set: (number) => { app._campaignCursor = number >>> 0; app._applyCursor(); } }) };
+    const node = (token) => { const current = gump.node(token); if (!current) throw new Error('편집 커서의 실제 Gump 토큰 미연결'); return current; };
+    const controls = { pickGump: (point) => gump.events().pickTopLevel(point), dispatchGump: (token, ...args) => gump.events().dispatch(token, ...args), gumpParentSid: (token) => node(token).object,
+        handleGump: (token, ...args) => gump.handle(token, ...args), requestClosePopups: () => app._closeCampaignPopups(), menus: () => app._campaignProduction?.ui ?? null };
+    const effects = makeCampaignCursorClientEffects(client, controls);
+    effects.lifecycle.highlight = (mode) => world.highlight(mode); effects.send = (target, packet) => session.sendLocalPacket(target | 0, packet);
+    effects.drop.refresh = (sid, force, move) => { if (force || move !== 1) throw new Error('편집 커서 선택 갱신 인자 오류'); world.select(sid); };
+    cursor.setEffects(effects); cursor.display.setExternal((token) => node(token).depth, null); cursor.display.setText(app._resources.fonts, (text) => app._resources.translate(text));
+}
+
+// 기존 Native HUD의 실제 생산 유지/World 도킹을 완료 공개 뒤 연결한다. 새 패널/Root를 중복 생성하지 않는다.
+function bindEditorProduction(app, world) {
+    const session = world.session(), production = app._campaignProduction, globals = app._clientProductionGlobals;
+    if (!production?.ui || !globals || production.maintenance || production.worldBound) throw new Error('편집 생산 UI의 같은 새 HUD/유지 수명 계약');
+    globals.bridgeType = app._surfaceStorage.links.bridgeType; session.synchronizeProductionContents(); production.session = session;
+    production.maintenance = session.makeProductionMaintenance(globals, production.panel, () => app._gameClock.wallSeconds(), (mask) => { production.ui.refresh(mask); app._clientRenderer.invalidateAll(); });
+    app._prepareCampaignProductionUi();
+}
+
+// 실제 checkpoint는 같은 앱의 게시 World에 속해야 한다. prepare는 Native State 부모 안에서, complete는 그 공통 ret 뒤 호출한다.
+export function makeNetstormEditorUi(app, owner, checkpoint) {
+    const world = app._campaignWorld, session = world?.session();
+    if (!world || owner.gameplayGlobals !== app._clientGameplay || session.world() !== owner.world || owner.localStateGlobals !== app._clientLocal) throw new Error('편집 앱 UI의 같은 실제 게시 World/Client 계약');
+    const ui = makeSessionEditorInstallUi(owner, checkpoint);
+    return {
+        state: ui.state,
+        prepare: (additional = () => {}) => ui.prepare(app._clientLocal, app._clientInputQueue, {
+            hud: (command) => app._clientGump.input().route(command, 1, 0, true), wallSeconds: () => app._gameClock.wallSeconds(),
+            requestMusic: (name) => { if (!app._sceneMusic) app._beginSceneMusic(); app._sceneMusic?.request(name); },
+            fortPalette: () => app._changeClientFortPalette(app._gameData.pathSpec('fortPal')), islandCount: () => owner.islands.count,
+        }, () => { bindEditorInput(app, world); bindEditorCursor(app, world); world.resize(app._layout.logicalWidth, app._layout.logicalHeight); additional(); }),
+        complete: () => {
+            world.completeDeferredInstallation(() => ui.commit(app._clientLocal));
+            bindEditorProduction(app, world); app._mainMenu?.setDialog(null); app._displayDirty = true;
+        },
+    };
+}

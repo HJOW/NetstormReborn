@@ -1,6 +1,7 @@
 // 실제 checkpoint 뒤 커서/배치 준비·후처리와 State 정상 확정 뒤의 최종 공개를 분리한다.
 import { applyExistingEditorAfterCheckpoint } from './existing-editor-after-checkpoint.js';
 import { registerSessionEditorPackets } from './session-editor-packets.js';
+import { withCampaignUiInstallation } from '../../../webpj/www/core/raw-campaign-ui-installation.js';
 
 // 다섯 블록의 인접 stale DWORD까지 같은 실제36칸을 비교한다.
 function same(first, second, start = 0) { return first.length === second.length && first.every((value, index) => index < start || value === second[index]); }
@@ -23,8 +24,10 @@ export function makeSessionEditorInstallUi(owner, checkpoint) {
             owner.connectDevastation(); owner.connectCarrierDrop(); owner.connectPriestPrayer(); owner.connectBuilder(); owner.connectGameplayPlacement(); owner.connectCursor(); state.prepared = true;
             state.installing = true;
             try {
-                const result = prepareUi(); if (result && typeof result.then === 'function') throw new Error('편집 UI 준비는 동기 호출만 허용한다');
-                applyExistingEditorAfterCheckpoint(current, input, effects); state.tailReady = true;
+                withCampaignUiInstallation(owner, () => {
+                    const result = prepareUi(); if (result && typeof result.then === 'function') throw new Error('편집 UI 준비는 동기 호출만 허용한다');
+                    applyExistingEditorAfterCheckpoint(current, input, effects); state.tailReady = true;
+                });
             } finally { state.installing = false; } // 실제 UI/파일/객체/State 효과는 남기고 동기 scope만 닫는다.
         },
         commit: (current) => {

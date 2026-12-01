@@ -12,7 +12,7 @@
     },
     {
       "module": "webpj/www/core/campaign-game-world.js",
-      "sha256": "7ce131f2e029f43c7497cdf62fec86f183a049682b8c72e4cd84b168696d95ba"
+      "sha256": "737318609b7dc258233ea78a6c3fb90476bcbeb1f2d49b1987f50decc5ded729"
     },
     {
       "module": "webpj/www/core/campaign-transport-services.js",
@@ -92,7 +92,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session.js",
-      "sha256": "04364d6ce8b4c9ac674e53a9523924c8e029385d0e0d0dd7baf3617ea0a565b0"
+      "sha256": "ff0c1c998605925b11a2985db1a0ecb58cf8f74d3d4eb9ef6190442fbb255244"
     },
     {
       "module": "webpj/www/core/raw-campaign-vortex.js",
@@ -349,7 +349,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session.js",
-      "line": 232,
+      "line": 231,
       "expression": "new Error('비미션 재접속 저장은 웹 범위 밖')"
     },
     {

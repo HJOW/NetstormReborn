@@ -37,11 +37,11 @@ test('실제 준비 GameWorld는 기존/신규 최종 UI/State commit 뒤에만 
     for (const kind of ['existing', 'new']) {
         const s = scene(t, kind);
         try {
-            assert.equal(s.world.connecting, true); assert.equal(s.world.preparingInstallation, true); assert.equal(s.session.installationReady(), false); assert.equal(s.world.session(), s.session); assert.ok(s.world.factoryDisplay());
+            assert.equal(s.world.connecting, true); assert.equal(s.world.preparingInstallation, true); assert.equal(s.session.loaded, false); assert.equal(s.world.session(), s.session); assert.ok(s.world.factoryDisplay());
             assert.doesNotThrow(() => s.world.runFrame()); assert.doesNotThrow(() => s.world.runBattleResources()); assert.deepEqual(s.world.objects(), []);
             assert.throws(() => s.world.completeDeferredInstallation(() => {}), /실제 설치 완료/); assert.equal(s.world.connecting, true); assert.equal(s.owner.loaded, false);
             s.checkpoint.install(s.effects, { value: 0 }, s.files); complete(s);
-            assert.equal(s.session.installationReady(), true); assert.equal(s.world.preparingInstallation, false); assert.equal(s.world.connecting, false); assert.equal(s.world.objects().length, s.session.world().objects().filter(({ object }) => object.type >= 70).length);
+            assert.equal(s.session.loaded, true); assert.equal(s.world.preparingInstallation, false); assert.equal(s.world.connecting, false); assert.equal(s.world.objects().length, s.session.world().objects().filter(({ object }) => object.type >= 70).length);
             s.world.bindUserInput(); const ids = s.world.objects().map((object) => object.id); assert.doesNotThrow(() => s.world.prepareKernelFrame()); s.world.finishKernelFrame(); assert.deepEqual(s.world.objects().map((object) => object.id), ids);
             assert.throws(() => s.world.completeDeferredInstallation(() => {}), /지연 설치/);
         } finally { s.world.dispose(); }
@@ -63,7 +63,7 @@ test('GameWorld 완료 callback/비동기 실패는 실제 설치 대기와 Nati
     try {
         assert.throws(() => s.world.completeDeferredInstallation(() => { throw new Error('UI commit 중단'); }), /UI commit 중단/);
         assert.throws(() => s.world.completeDeferredInstallation(() => Promise.resolve()), /동기/);
-        assert.equal(s.native.context.players.records(), records); assert.equal(s.world.preparingInstallation, true); assert.equal(s.world.connecting, true); assert.equal(s.session.installationReady(), false); assert.equal(s.owner.loaded, false);
+        assert.equal(s.native.context.players.records(), records); assert.equal(s.world.preparingInstallation, true); assert.equal(s.world.connecting, true); assert.equal(s.session.loaded, false); assert.equal(s.owner.loaded, false);
     } finally { s.world.dispose(); }
-    assert.throws(() => s.session.installationReady(), /반납한 외곽/);
+    assert.throws(() => s.session.loaded, /반납한 외곽/);
 });

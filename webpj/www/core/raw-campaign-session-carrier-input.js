@@ -6,6 +6,7 @@ import { RawCarrierDropPoint } from './raw-carrier-drop-point.js';
 import { RawCursorPosition } from './raw-cursor-position.js';
 import { geyserTypeNow } from './raw-carrier-arrival.js';
 import { captureCampaignFlag } from './raw-campaign-session-state.js';
+import { campaignUiInstallationAllowed } from './raw-campaign-ui-installation.js';
 
 // 같은 Session 수명에서 운반 입력의 전역·음향 표·투하 위치 상태를 보존한다.
 export class RawCampaignSessionCarrierInput {
@@ -18,7 +19,7 @@ export class RawCampaignSessionCarrierInput {
     // 설치된 실제 Session의 사용자 입력 몸체를 생성한다. UI 장치는 도달할 때만 요구한다.
     make(input = {}) {
         const o = this.#live(), c = o.core;
-        if (!o.loaded) throw new Error('설치 전 실제 운반체 사용자입력 요청');
+        if (!o.loaded && !campaignUiInstallationAllowed(o)) throw new Error('설치 전 실제 운반체 사용자입력 요청');
         // 같은 TYPE 자산에 지정된 이동·투하 음향 핸들을 원본 순서로 읽는다.
         for (const asset of o.assets.game.types()) {
             const audio = this.#audio[70 + asset.block], move = typeString(asset.definition, 'moveSound'), drop = typeString(asset.definition, 'dropSound');

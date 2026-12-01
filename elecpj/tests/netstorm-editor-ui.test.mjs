@@ -1,0 +1,63 @@
+// 실제 앱 Gump/HUD·World 입력·커서·팔레트와 Native 공통 State 확정을 연결한다. DOM은 메뉴 버튼의 외부 동작만 관측한다.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { netstormEditorInstallScene } from './netstorm-editor-install-support.mjs';
+import { makeNetstormEditorUi } from '../src/editor/netstorm-editor-ui.js';
+import { RawLocalMissionState, LocalMissionParentResult } from '../../webpj/www/core/raw-local-mission-state.js';
+import { campaignUiInstallationAllowed, withCampaignUiInstallation } from '../../webpj/www/core/raw-campaign-ui-installation.js';
+import { CampaignUserInput } from '../../webpj/www/core/campaign-user-input.js';
+import { cleanupNetstormStateWorld } from '../../webpj/www/core/netstorm-state-world.js';
+
+// 게임 계산/입력/Gump를 대체하지 않고 실제 GameMenuButton의 DOM 부착·속성·반납만 관측한다.
+function menuDocument(app) {
+    const children = [], root = app._root; root.clientWidth = 1280;
+    Object.assign(app._layout, { left: 0, top: 0, cssWidth: 1280, cssHeight: 720 });
+    root.ownerDocument.createElement = (tag) => {
+        assert.equal(tag, 'button');
+        const attributes = new Map(), listeners = new Map(), button = { style: {}, setAttribute: (key, value) => attributes.set(key, value), getAttribute: (key) => attributes.get(key),
+            addEventListener: (key, handler) => listeners.set(key, handler), removeEventListener: (key) => listeners.delete(key), getBoundingClientRect: () => ({ width: 70 }), remove: () => { const at = children.indexOf(button); if (at >= 0) children.splice(at, 1); } };
+        return button;
+    };
+    root.appendChild = (node) => children.push(node); return children;
+}
+
+// 같은 State 부모의 실제 공통 ret를 실행한다. loaded는 UI commit 이외의 곳에서 쓰지 않는다.
+function prepare(s, ui, additional = () => {}) {
+    new RawLocalMissionState(s.context.local.state(), { player: s.owner.playerState }, { logState: () => {}, assertion: () => assert.fail('예상 밖 State 진단'), invalidState: () => assert.fail('예상 밖 State'),
+        parentState: () => { ui.prepare(additional); return LocalMissionParentResult.Commit; },
+    }).run();
+}
+
+test('실제 기존/신규 앱 UI는 설치 범위에서 입력/커서/팔레트를 준비하고 State ret 뒤 HUD와 프레임을 공개한다', (t) => {
+    // 두 실제 파일 경로를 끝까지 설치하고 같은 Native HUD/생산 유지와 DOM 버튼만 부착한다.
+    for (const name of ['TEST01', 'UiFresh']) {
+        const s = netstormEditorInstallScene(t, name), buttons = menuDocument(s.app);
+        try {
+            s.install.install(); const ui = makeNetstormEditorUi(s.app, s.owner, s.install.checkpoint);
+            assert.throws(() => s.world.session().cursor(), /설치 전/); assert.equal(s.owner.loaded, false);
+            prepare(s, ui, () => { assert.equal(campaignUiInstallationAllowed(s.owner), true); assert.equal(s.world.session().cursor(), s.owner.cursor); assert.equal(s.owner.loaded, false); assert.ok(s.app._campaignUserInput instanceof CampaignUserInput); assert.throws(() => withCampaignUiInstallation(s.owner, () => {}), /동기 범위/); });
+            assert.equal(campaignUiInstallationAllowed(s.owner), false); assert.throws(() => s.world.session().cursor(), /설치 전/); assert.equal(s.owner.loaded, false); assert.equal(s.context.local.state().next[0], 4);
+            ui.complete(); assert.equal(s.owner.loaded, true); assert.equal(s.world.connecting, false); assert.equal(s.app._campaignProduction.session, s.world.session()); assert.equal(s.app._campaignProduction.worldBound, true); assert.ok(s.app._campaignProduction.maintenance); assert.equal(buttons.length, 1); assert.equal(s.app._gameMenuButton.element.type, 'button'); assert.equal(s.context.local.state().phase[0], 1);
+            assert.equal(s.world.session().cursor(), s.owner.cursor); assert.throws(() => withCampaignUiInstallation(s.owner, () => {}), /동기 범위/);
+        } finally { cleanupNetstormStateWorld(s.app, 0); }
+        assert.equal(buttons.length, 0); assert.equal(s.app._campaignWorld, null); assert.equal(s.app._surfaceStorage.borrowed, false);
+    }
+});
+
+test('실제 UI callback 중단도 설치 권한을 반납하고 같은 앱의 원문 전체 정리로 반납한다', (t) => {
+    const s = netstormEditorInstallScene(t, 'UiPartial'); menuDocument(s.app);
+    try {
+        s.install.install(); const ui = makeNetstormEditorUi(s.app, s.owner, s.install.checkpoint);
+        assert.throws(() => prepare(s, ui, () => { throw new Error('실제 UI 중단'); }), /실제 UI 중단/); assert.equal(campaignUiInstallationAllowed(s.owner), false); assert.equal(s.owner.loaded, false); assert.equal(s.context.local.state().current[0], 1); assert.throws(() => s.world.session().cursor(), /설치 전/); assert.ok(s.app._campaignUserInput);
+    } finally { cleanupNetstormStateWorld(s.app, 0); }
+    assert.equal(s.app._campaignUserInput, null); assert.equal(s.app._campaignWorld, null);
+});
+
+test('설치 UI 범위의 비정상/비동기/다음 job은 공개 전 커서 API를 열지 않는다', async (t) => {
+    const s = netstormEditorInstallScene(t, 'UiScope'); menuDocument(s.app);
+    try {
+        assert.throws(() => withCampaignUiInstallation(s.owner, () => {}), /동기 범위/); s.install.install(); const ui = makeNetstormEditorUi(s.app, s.owner, s.install.checkpoint); prepare(s, ui);
+        assert.throws(() => withCampaignUiInstallation(s.owner, () => Promise.resolve()), /동기 호출/); assert.equal(campaignUiInstallationAllowed(s.owner), false);
+        await Promise.resolve(); assert.throws(() => s.world.session().cursor(), /설치 전/); assert.equal(s.owner.loaded, false); assert.equal(s.world.preparingInstallation, true);
+    } finally { cleanupNetstormStateWorld(s.app, 0); }
+});
