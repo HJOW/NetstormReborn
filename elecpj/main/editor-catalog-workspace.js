@@ -40,7 +40,9 @@ class EditorCatalogWorkspace {
     // 상대 또는 명시 source/work 내부 절대 경로를 전체 물리 키로 바꾼다. 첫 점/파일명으로 축약하지 않는다.
     #key(configured, pattern = false) {
         if (typeof configured !== 'string' || !configured || configured.includes('\0')) throw new TypeError('편집 이관 경로가 올바르지 않습니다.');
-        const input = configured.replaceAll('\\', path.sep).replaceAll('/', path.sep); let relative = input;
+        // 원본 FileSpec의 단일 선행 역슬래시는 게임 root다. 드라이브/UNC·POSIX 실제 절대 경로와 구별한다.
+        const gameRelative = configured.startsWith('\\') && !configured.startsWith('\\\\'), selected = gameRelative ? fold(configured).replace(/^\/+/u, '') : configured;
+        const input = selected.replaceAll('\\', path.sep).replaceAll('/', path.sep); let relative = input;
         if (path.isAbsolute(input)) {
             if (inside(this.#files.root, input)) relative = path.relative(this.#files.root, input);
             else if (inside(this.#source.root, input)) relative = path.relative(this.#source.root, input);

@@ -3,6 +3,8 @@
 // 확정 루트와 검증된 workspace만 메인에서 조립한다.
 const path = require('node:path');
 const { EditorCatalogWorkspace } = require('./editor-catalog-workspace.js');
+// 실제 편집 부모도 목록과 같은 workspace만 빌리도록 요청을 검증한다.
+const { normalizeEditorFileRequest } = require('./editor-files-ipc.js');
 // 요청 가능한 필드는 목록 갱신·필터·선택/번역뿐이다. 파일 I/O 경로는 고정한다.
 const REQUEST_FIELDS = Object.freeze(['refresh', 'includeMissions', 'userName', 'current', 'fallback', 'corruptFormat']);
 
@@ -56,6 +58,21 @@ class EditorCatalogDevice {
         const rows = [];
         for (let index = 0; index < this.#model.cached.count; index++) rows.push({ ...this.#model.row(index, this.#values.current, this.#values.fallback), flags: this.#model.cached.flags[index] >>> 0 }); // 전체 수를50개로 자르지 않고 UI가 표시 창을 선택하게 한다.
         return { total: rows.length, rows };
+    }
+    // 기존 목록의 이관 장부/삭제 표식/lease와 동일한 파일 수명이다. Node 객체는 응답하지 않는다.
+    file(input) {
+        if (this.#closed) throw new Error('반납한 편집 파일 장치입니다.'); const request = normalizeEditorFileRequest(input), workspace = this.#workspace, files = workspace.files;
+        if (request.op === 'root') return files.root;
+        if (request.op === 'ensureDirectory') return files.ensureDirectory(request.path);
+        if (request.op === 'resolve') return workspace.resolve(request.path);
+        if (request.op === 'deleted') return workspace.deleted(request.path);
+        if (request.op === 'catalogRead') { const bytes = workspace.read(request.path), checked = path.extname(request.path).toLowerCase() === '.fort' ? catalogFortBytes(bytes, request.path) : bytes; return checked === null ? null : Uint8Array.from(checked); }
+        if (request.op === 'prepare') { const resolved = workspace.resolve(request.path); files.ensureDirectory(path.dirname(resolved)); const result = workspace.prepare(request.path); this.#model.invalidate(); return result; }
+        const file = workspace.resolve(request.path); let result;
+        if (request.op === 'read') result = files.read(file); else if (request.op === 'tryRead') result = files.tryRead(file); else if (request.op === 'exists') result = files.exists(file); else if (request.op === 'existsReadable') result = files.existsReadable(file); else if (request.op === 'readOnly') result = files.readOnly(file); else if (request.op === 'permissions') result = files.makeWritable(file, request.mode);
+        else if (request.op === 'writeTemplate') result = files.writeTemplate(file, request.bytes); else if (request.op === 'writeAtomic') result = files.writeAtomic(file, request.bytes); else if (request.op === 'prepareBytes') result = files.prepare(file, request.bytes); else if (request.op === 'remove') result = files.remove(file);
+        else throw new Error('편집 파일의 미연결 연산입니다.');
+        if (['writeTemplate', 'writeAtomic', 'prepareBytes', 'remove'].includes(request.op)) this.#model.invalidate(); return result instanceof Uint8Array ? Uint8Array.from(result) : result;
     }
     // 미션/창/앱 종료 뒤 소유한 manager와 lease를 한 번 반납한다.
     dispose() { if (this.#closed) return; this.#closed = true; try { this.#model.dispose(); } finally { this.#workspace.dispose(); } }

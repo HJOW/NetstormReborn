@@ -37,6 +37,8 @@ const { createScreenModeController } = require('./screen-mode.js');
 const { EditorCatalogDevice, editorCatalogRoots, makeEditorCatalogHandler } = require('./editor-catalog-ipc.js');
 // 사용자 저장 상태 한 파일의 순차 읽기만 허용한다.
 const { SavedStateFile, makeSavedStateFileHandler } = require('./saved-state-file.js');
+// 실제 편집 파일 접근은 위 목록 장치의 같은 보호 namespace에서 처리한다.
+const { makeEditorFilesHandler } = require('./editor-files-ipc.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -67,6 +69,8 @@ const IPC_SCREEN_MODE = 'netstorm:screen-mode';
 const IPC_EDITOR_CATALOG = 'netstorm:editor-catalog';
 // 경로 입력/쓰기 없이 고정 저장 상태 reader만 제공한다.
 const IPC_SAVED_STATE = 'netstorm:saved-state';
+// 맵/시나리오와 사용자 작업 폴더만 다루는 동기 파일 통로다.
+const IPC_EDITOR_FILES = 'netstorm:editor-files';
 
 // 사용자 루트를 한 번만 확정해 프로필/저장/로그가 같은 위치를 사용한다.
 const USER_DATA_ROOT = userDataRoot();
@@ -152,9 +156,12 @@ function disposeSavedStateFile() { try { savedStateFile.dispose(); } catch (erro
 function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
     currentDisplay = store.getDisplay();
+    // 두 IPC가 같은 lazy owner를 빌려 별도 장부/lease를 열지 않는다.
+    const getEditorCatalog = () => editorCatalog ??= new EditorCatalogDevice(editorCatalogRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, repositoryRoot: REPO_ROOT, userRoot: USER_DATA_ROOT }));
+    ipcMain.on(IPC_EDITOR_FILES, makeEditorFilesHandler({ getCatalog: getEditorCatalog, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'editor-files.request', '편집 파일 요청 실패', { error }) }));
     ipcMain.on(IPC_SAVED_STATE, makeSavedStateFileHandler({ file: savedStateFile, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'saved-state.request', '저장 상태 파일 요청 실패', { error }) }));
     screenMode = createScreenModeController({ store, getWindow: () => mainWindow, changed: (state) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_SCREEN_MODE, state); }, onError: (error) => errorLog.record('error', 'screen-mode.rollback', '화면 모드 자동 복구 실패', { error }) });
-    ipcMain.on(IPC_EDITOR_CATALOG, makeEditorCatalogHandler({ getCatalog: () => editorCatalog ??= new EditorCatalogDevice(editorCatalogRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, repositoryRoot: REPO_ROOT, userRoot: USER_DATA_ROOT })), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'editor-catalog.request', '편집 맵 목록 요청 실패', { error }) }));
+    ipcMain.on(IPC_EDITOR_CATALOG, makeEditorCatalogHandler({ getCatalog: getEditorCatalog, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'editor-catalog.request', '편집 맵 목록 요청 실패', { error }) }));
     ipcMain.on(IPC_SCREEN_MODE, (event, ...args) => { event.returnValue = isTrustedSender(event) && args.length === 0 ? { ok: true, value: screenMode.read() } : { ok: false, error: '허용하지 않은 화면 모드 조회입니다.' }; });
     ipcMain.handle(IPC_SCREEN_MODE, async (event, ...args) => {
         try { if (!isTrustedSender(event) || args.length !== 1) throw new Error('허용하지 않은 화면 모드 호출입니다.'); return { ok: true, value: await screenMode.request(args[0]) }; }

@@ -28,6 +28,8 @@ const IPC_SCREEN_MODE = 'netstorm:screen-mode';
 const IPC_EDITOR_CATALOG = 'netstorm:editor-catalog';
 // 사용자 고정 저장 상태 파일의 reader만 제어한다.
 const IPC_SAVED_STATE = 'netstorm:saved-state';
+// 사용자 CustomMaps의 제한된 파일 연산 통로다.
+const IPC_EDITOR_FILES = 'netstorm:editor-files';
 // 한 구독의 늦은 반납이 다른 정상 종료 구독의 준비 상태를 지우지 않게 한다.
 let closeSubscriptions = 0;
 
@@ -55,10 +57,14 @@ function displayRequest(request) {
 
 // Node/경로 인수 없이 고정 파일과 현재 대여 토큰만 전송한다.
 function savedStateRequest(request) { const result = ipcRenderer.sendSync(IPC_SAVED_STATE, request); if (!result?.ok) throw new Error(result?.error || '저장 상태 파일 응답 실패'); return result.value; }
+// OS 오류 코드는 진단용 문자열만 보존하며 Node/IPC 객체는 넘기지 않는다.
+function editorFileRequest(request) { const result = ipcRenderer.sendSync(IPC_EDITOR_FILES, request); if (!result?.ok) { const error = new Error(result?.error || '편집 파일 응답 실패'); if (typeof result?.code === 'string') error.code = result.code; throw error; } return result.value; }
 
 // 렌더러에 공개하는 제한된 환경/저장/초기화/종료 API다. 임의 파일·채널·Node 객체를 넘기지 않는다.
 const netstormHost = Object.freeze({
     kind: 'electron',
+    // 고정 통로/연산만 공개한다. 메인이 확장자·범위·크기와 동일 workspace의 보호 경계를 재검사한다.
+    editorFiles: Object.freeze({ root: () => editorFileRequest({ op: 'root' }), resolve: (path) => editorFileRequest({ op: 'resolve', path }), prepare: (path) => editorFileRequest({ op: 'prepare', path }), read: (path) => editorFileRequest({ op: 'read', path }), tryRead: (path) => editorFileRequest({ op: 'tryRead', path }), catalogRead: (path) => editorFileRequest({ op: 'catalogRead', path }), exists: (path) => editorFileRequest({ op: 'exists', path }), existsReadable: (path) => editorFileRequest({ op: 'existsReadable', path }), readOnly: (path) => editorFileRequest({ op: 'readOnly', path }), ensureDirectory: (path) => editorFileRequest({ op: 'ensureDirectory', path }), permissions: (path, mode) => editorFileRequest({ op: 'permissions', path, mode }), writeTemplate: (path, bytes) => editorFileRequest({ op: 'writeTemplate', path, bytes }), writeAtomic: (path, bytes) => editorFileRequest({ op: 'writeAtomic', path, bytes }), prepareBytes: (path, bytes) => editorFileRequest({ op: 'prepareBytes', path, bytes }), remove: (path) => editorFileRequest({ op: 'remove', path }), deleted: (path) => editorFileRequest({ op: 'deleted', path }) }),
     // 한 파일의 순차 부분 읽기만 가능하며 임의 경로·쓰기·OS fd는 노출하지 않는다.
     savedState: Object.freeze({ path: () => savedStateRequest({ op: 'path' }), exists: () => savedStateRequest({ op: 'exists' }), open: () => savedStateRequest({ op: 'open' }), read: (token, length) => savedStateRequest({ op: 'read', token, length }), close: (token) => { savedStateRequest({ op: 'close', token }); } }),
     info: () => ipcRenderer.invoke(IPC_HOST_INFO),
