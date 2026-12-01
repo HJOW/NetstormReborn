@@ -61,6 +61,7 @@ public sealed partial class HostSession
             RawSurfaceStorage storage = _surfaceStorage ?? throw new InvalidOperationException("Teleport 생성자의 실제 진단 장치 미연결");
             storage.AssertDisplay("0", address == 0x470b00 ? @".\Kaboom.cpp" : @".\Particle.cpp", address == 0x470b00 ? 0xbcu : 0x1b0u); return;
         }
+        // 원본 전역은 TYPE 12로 고정되어 나머지 생성자는 실제 경로에서 도달하지 않는다.
         throw new InvalidOperationException($"Teleport 현재 생성 함수 미복원: 0x{address:x8}");
     }
     /// <summary>현재 부모 raw와 같은 카메라 snapshot을 원본 화면점 계산에 전달한다.</summary>

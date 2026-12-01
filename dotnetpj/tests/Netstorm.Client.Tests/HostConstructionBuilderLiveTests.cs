@@ -122,6 +122,49 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Equal(.125f, process.Payload()); Assert.Equal(12.5, process.Time());
         Assert.Equal(new[] { "sunCannonRaiseLower5.wav" }, sounds);
     }
+    /// <summary>변경하지 않은 Streak 전역과 실제 TYPE 생성자가 Builder 이동에서 같은 표시를 만든다.</summary>
+    /// <remarks>2026-12-01 원본에서 변경 경로가 없는 Teleport 생성자 경계를 확인한다.</remarks>
+    [Fact, SupportedOSPlatform("windows")]
+    public void TeleportCurrentStreakTypeIsFixedOriginalStreak()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        Assert.Equal(12u, new RawGameAuxState().StreakProcessTypeBox.Value);
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session; ClientConstructionGlobals owner = PrepareNativeBuilder(scene);
+        Assert.Equal(12u, session.GameAux.StreakProcessTypeBox.Value);
+        Assert.Equal(0x458760u, scene.Surface.Storage.Types[12].ConstructorAddress);
+        var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
+        session.BuildConstructionBuilderWorldDevices(owner, definitions); using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage); StampDudeMotionGround(scene);
+        int anchor = scene.Surface.Storage.Hash.Cell(0, 50, 60); Assert.NotEqual(0, anchor);
+        session.Pool.AllocatedBytes(anchor)[34] = 1; scene.Surface.Storage.PostPopState.OwnerFactories[1].Append(anchor);
+        scene.Surface.Storage.Types[85].Flags2 |= 6; scene.Surface.Storage.Types[85].FootX = scene.Surface.Storage.Types[85].FootY = 1;
+        int target = session.BuildPlayerWorldHooks().Create!(85, 0); LightningPosition(session, target, 54, 60);
+        Assert.Equal((uint)anchor, owner.LocateAnchor(1, 85, 54, 60)); int builder = session.Pool.FirstFree(true); session.PlayerProcessClock.Now = 10;
+        Assert.NotEqual(5, session.WorldConstructionBuilder.Move(1, target, 0, 0));
+        Assert.NotNull(session.CurrentPathRuntime(builder)); Assert.Equal(1, session.WorldStreak.Size); Assert.Equal(0, session.WorldFieryTail.Size);
+    }
+
+    /// <summary>비Native 조립의 마나 도착은 명시 오류를 내고 풀과 대상의 상태를 보존한다.</summary>
+    /// <remarks>2026-12-01 제품의 Native 전송 선행 설치로 도달하지 않는 개발 경계를 확인한다.</remarks>
+    [Fact]
+    public void NonNativeManaArrivalIsDevelopmentOnlyBoundary()
+    {
+        (HostSession session, _, ClientSurfaceGlobals surface, var definitions) = MotionRootScene();
+        try
+        {
+            Assert.False(surface.Storage.UsesNativeTransmissionDevices());
+            HostMotionEffects effects = session.BuildMotionRootEffects(definitions); session.BuildMotionRootDevices(definitions, effects);
+            int parent = session.BuildPlayerWorldHooks().Create!(85, 2); int bolt = session.BuildPlayerWorldHooks().Create!(105, 2);
+            // 포함 자산의 실제 부모·머리 링크를 준비해 오류 뒤에도 관계가 보존되는지 검사한다.
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(bolt)[14..], (ushort)parent);
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(parent)[6..], (ushort)bolt); session.Pool.AllocatedBytes(bolt)[11] |= 8;
+            byte[] parentBefore = session.Pool.Slot(parent).ToArray(), boltBefore = session.Pool.Slot(bolt).ToArray(); uint free = session.Pool.FreeCount;
+            InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => effects.Path.ConstructionArrival!(bolt, 0, 0));
+            Assert.Equal("Motion 실제 효과 미연결(R6): 마나 볼트 도착", error.Message);
+            Assert.Equal(free, session.Pool.FreeCount); Assert.Equal(parentBefore, session.Pool.Slot(parent).ToArray()); Assert.Equal(boltBefore, session.Pool.Slot(bolt).ToArray());
+        }
+        finally { session.ReleasePlayerRecordViews(); }
+    }
+
     /// <summary>실제 Teleport 생성자 선택과 EvilRay 부착 TYPE·원천의 현재 주소를 구별한다.</summary>
     [Fact, SupportedOSPlatform("windows")]
     public void NativeBuilderSelectsEvilRayConstructorAndCurrentOwners()

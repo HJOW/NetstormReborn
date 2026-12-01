@@ -158,6 +158,7 @@ public sealed partial class HostSession
                 DudeArrival = _ => throw Missing("Dude 도착"),
                 ConstructionArrival = (sid, _, _) =>
                 {
+                    // 제품은 Native 전송을 먼저 설치하므로 비Native 마나 도착은 개발 조립 경계다.
                     _ = PathStarter; byte type = Pool.Slot(sid)[10]; if (type == 134) return constructionArrival.Arrive(sid); if (type == 105) return _surfaceStorage is { } storage && storage.UsesNativeTransmissionDevices() ? storage.ManaArrival().Arrive(sid) : throw Missing("마나 볼트 도착"); throw new InvalidOperationException("실제 건설 도착 타입 오류");
                 },
                 Assertion = (expression, file, line) => throw new InvalidOperationException($"Motion 원본 진단: {expression} {file}:{line}"),
