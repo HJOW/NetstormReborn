@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { makeExistingEditorWorldInstall } from '../src/editor/existing-editor-world-install.js';
 import { makeExistingEditorWorldLoad } from '../src/editor/existing-editor-world-load.js';
+import { snapshotSessionInstallingFort } from '../src/editor/session-installation-snapshot.js';
+import { fortSection } from '../../webpj/www/assets/fort.js';
 import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';
 import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conversion-storage.js';
 import { RawFortBadgesGlobals } from '../../webpj/www/core/raw-fort-badges-globals.js';
@@ -36,5 +38,14 @@ test('시작 전 Deck을 거부하고 Player 생성 실패는 시작 표식과 �
         assert.throws(() => load.deck(), /World 뒤/u); const create = o.player.create.bind(o.player); let parent = 0;
         o.player.create = (owner) => { parent = create(owner); throw new Error('Player 뒤 중단'); };
         assert.throws(() => load.load(), /Player 뒤 중단/u); assert.ok(parent); assert.equal(o.player.currentTechnology(), parent); assert.equal(o.objectState.loadingDepth, 1); assert.equal(load.state.started, true); assert.equal(load.state.ready, false); assert.equal(o.loaded, false); assert.throws(() => load.load(), /한 번/u); assert.throws(() => load.deck(), /World 뒤/u);
+    } finally { o.dispose(); }
+});
+
+test('정상 World 뒤 내부 snapshot은 실제 child 쓰기를 진행하고 누락 장치 실패 뒤 범위/공개 관문을 복구한다', () => {
+    const { o, load } = scene();
+    try {
+        assert.throws(() => snapshotSessionInstallingFort(o, load.state, 1), /World 뒤/u); load.load(); load.deck(1); assert.equal(o.runtime.ready, true);
+        assert.throws(() => o.snapshotFortBody(1), /설치\/슬롯 계약/u); assert.throws(() => snapshotSessionInstallingFort(o, load.state, 1), /현재 Mission 읽기 장치 미연결/u);
+        assert.equal(fortSection(o.templateStorage.template(1), 'Money').length, 4); assert.equal(o.loaded, false); assert.throws(() => o.snapshotFort(1), /설치 전 전체 Fort/u); assert.throws(() => o.snapshotFortBody(1), /설치\/슬롯 계약/u);
     } finally { o.dispose(); }
 });

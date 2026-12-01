@@ -2,7 +2,7 @@
 // 최소 owner 계약 검사는 전체 미션 Load/재로드 성공의 증거가 아니며 실제 Session의 loaded를 바꾸지 않는다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { snapshotCampaignTemplate } from '../www/core/raw-campaign-snapshot.js';
+import { snapshotCampaignTemplate, withCampaignInstallationSnapshot } from '../www/core/raw-campaign-snapshot.js';
 import { CampaignTemplateStorage } from '../www/core/campaign-template-storage.js';
 import { GameRandom } from '../www/core/random.js';
 import { SECTION_NAMES, fortSection } from '../www/assets/fort.js';
@@ -76,4 +76,22 @@ test('CampaignSnapshot 실제 owner: Load 전·반납 뒤 전체 snapshot의 부
     } finally { owner.dispose(); }
     assert.throws(() => owner.snapshotFort(1), /반납한 Session/); assert.throws(() => owner.snapshotBattle(1), /반납한 Session/);
     assert.throws(() => owner.snapshotFortBody(1), /반납한 Session/); assert.throws(() => owner.snapshotTemplateBody(1, false), /반납한 Session/);
+});
+
+// 최소 결선 계약에서 loaded를 쓰지 않고 같은 owner의 동기 범위와 실제 Template writer를 검사한다.
+test('설치 snapshot 범위는 같은 준비 World에서 내부 몸체만 허용하고 정상/예외 뒤 즉시 닫힌다', () => {
+    const { owner, storage } = snapshotContract(); owner.loaded = false; owner.core.pool = {}; owner.installModules = { ready: true }; owner.runtime = { ready: true, pool: owner.core.pool };
+    assert.throws(() => snapshotCampaignTemplate(owner, 1, false), /설치\/슬롯 계약/);
+    withCampaignInstallationSnapshot(owner, () => { assert.equal(owner.loaded, false); snapshotCampaignTemplate(owner, 1, false); assert.throws(() => withCampaignInstallationSnapshot(owner, () => {}), /동기 한 번/); });
+    assert.equal(fortSection(storage.template(1), 'Money').length, 4); assert.equal(owner.loaded, false); assert.throws(() => snapshotCampaignTemplate(owner, 1, false), /설치\/슬롯 계약/);
+    assert.throws(() => withCampaignInstallationSnapshot(owner, () => { throw new Error('범위 중단'); }), /범위 중단/); assert.throws(() => snapshotCampaignTemplate(owner, 1, false), /설치\/슬롯 계약/);
+    assert.throws(() => withCampaignInstallationSnapshot(owner, () => Promise.resolve()), /동기 호출/); assert.throws(() => snapshotCampaignTemplate(owner, 1, false), /설치\/슬롯 계약/);
+});
+
+// 다른 Pool·미준비 World·전체 완료 owner는 callback과 선행 쓰기 전에 거부한다.
+test('설치 snapshot의 범위 진입은 미준비/다른 Pool/전체 완료를 거부한다', () => {
+    const { owner } = snapshotContract(); owner.loaded = false; owner.core.pool = {}; owner.installModules = { ready: true }; owner.runtime = { ready: false, pool: owner.core.pool }; let calls = 0;
+    const body = () => { calls++; }; assert.throws(() => withCampaignInstallationSnapshot(owner, body), /정상 World/);
+    owner.runtime.ready = true; owner.runtime.pool = {}; assert.throws(() => withCampaignInstallationSnapshot(owner, body), /정상 World/);
+    owner.runtime.pool = owner.core.pool; owner.loaded = true; assert.throws(() => withCampaignInstallationSnapshot(owner, body), /정상 World/); assert.equal(calls, 0);
 });

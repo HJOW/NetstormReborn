@@ -51,6 +51,8 @@ class WorldRuntimeBody {
     campaign;
     existing = null;
     started = false;
+    // 같은 Runtime의 실제 World/Graph 정상 복귀 증빙이며 시작/실패·반납 전제와 구별한다.
+    finished = false;
 
     // 실제 저장소 동일성과 필수 경계를 최초 등록/쓰기 전에 검사한 뒤 하위 로더 세 개를 구성한다. (2026-11-15 WB04-E519)
     constructor(world, chunks, islands, player, normal, random, hp, ownership, finish, contained, objectState, globals, puzzlePiece, noRegion, data, effects) {
@@ -200,6 +202,7 @@ export class RawCampaignWorldRuntime {
         state.campaign.load();
         state.world.finishLoadAfterGraph();
         state.objectState.loadingDepth = 0;
+        state.finished = true;
     }
 
     // 캠페인 전용 이름/readonly/Objects 부모를 우회 호출하지 않고 일반 Fort 의 실제 네 child 를 선택한다. beforeWorld 는 월드 읽기 앞의 외곽 준비이고,
@@ -215,7 +218,11 @@ export class RawCampaignWorldRuntime {
         // 부모의 Graph(false)를 중복 호출하지 않는다.
         state.world.finishLoadAfterGraph();
         state.objectState.loadingDepth = 0;
+        state.finished = true;
     }
+
+    // 설치 부모가 전체 Session loaded 전에 같은 실제 World 정상 복귀를 확인한다.
+    get ready() { return this.#body.finished; }
 
     // 별도 사제 stub 을 만들지 않고 같은 실제 globals 를 읽는 기존 몸체로 전달한다. (2026-11-15 WB04-E519)
     finishMissionPriests() {

@@ -1169,7 +1169,7 @@ export class RawCampaignSessionOwners {
         this.snapshotTemplateBody(slot, true);
     }
 
-    // 외곽 callback에서 호출하는 같은 Fort 본문이다. 설치 중 Editor 예외는 웹 범위 밖이다.
+    // 외곽 callback의 같은 Fort 본문이다. 설치 부모는 정상 World 뒤의 명시 동기 snapshot 범위를 따로 빌린다.
     snapshotFortBody(slot) {
         if (this.#disposed) throw new Error('반납한 Session 전체 Fort snapshot 본문');
         this.snapshotTemplateBody(slot, false);

@@ -1,10 +1,20 @@
 // Session5903..5910·5920..5982의 전체 Fort/Battle snapshot 결선이다(225553df, WB04-E636).
 // 사용: snapshotCampaignTemplate(owner, slot, battle). 같은 실제 Template/Player/난수/Client 장부를 빌린다.
-// 전체 Load가 선행이며 Editor 예외 관문은 옮기지 않는다. 정상 미션 통합 검사는 4D-2h 뒤에 수행한다.
+// 공개 저장은 전체 Load가 선행하며 내부 설치 부모만 정상 World 뒤의 명시 동기 범위를 빌린다.
 import { snapshotFortTemplate, snapshotBattleTemplate } from './raw-fort-snapshot-parent.js';
 import { saveFortMoney } from './raw-fort-money-save.js';
 import { saveFortMission } from './raw-fort-mission-save.js';
 import { saveFortBadges, readFortBadgeCount } from './raw-fort-badges-save.js';
+
+// 전체 Session 공개 전의 같은 owner에만 잠시 부여하는 동기 snapshot 대여다.
+const INSTALLATION_SNAPSHOTS = new WeakSet();
+// 정상 복귀한 같은 World에서만 내부 snapshot을 허용하며 loaded/공개 API 관문은 바꾸지 않는다.
+export function withCampaignInstallationSnapshot(owner, body) {
+    if (!owner || owner.loaded || !owner.installModules?.ready || !owner.runtime?.ready || owner.runtime.pool !== owner.core?.pool || INSTALLATION_SNAPSHOTS.has(owner) || typeof body !== 'function') throw new Error('설치 snapshot의 같은 정상 World/동기 한 번 범위 계약');
+    INSTALLATION_SNAPSHOTS.add(owner);
+    try { const result = body(); if (result && typeof result.then === 'function') throw new Error('설치 snapshot 범위는 동기 호출만 허용한다'); return result; }
+    finally { INSTALLATION_SNAPSHOTS.delete(owner); }
+}
 
 // 진단/기술/Money/Mission/Create가 요청할 때마다 같은9Template 헤더의 현재 manager를 읽는다.
 function manager(owner, slot) {
@@ -17,7 +27,7 @@ function missing(label) { return (reason) => { throw new Error(label + '의 실�
 
 // 이미 설치된 Session의 실제 child들을 Fort/Battle 부모가 정한 순서로 같은 저장소에 연결한다.
 export function snapshotCampaignTemplate(owner, slot, battle) {
-    if (!owner.loaded || !Number.isInteger(slot) || slot < 0 || slot >= 9) throw new Error('실제 전체 Fort snapshot의 설치/슬롯 계약 위반');
+    if ((!owner.loaded && !INSTALLATION_SNAPSHOTS.has(owner)) || !Number.isInteger(slot) || slot < 0 || slot >= 9) throw new Error('실제 전체 Fort snapshot의 설치/슬롯 계약 위반');
     const streams = []; // 동기 부모 한 번에 발급한 manager/노드/생성 수명을 종료까지 보관한다.
     // 실제 Create 반환 참조에만 호출별 비영 토큰을 부여한다.
     const remember = (stream) => { if (!stream.manager || !stream.section) return 0; streams.push(stream); return streams.length; };

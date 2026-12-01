@@ -312,6 +312,7 @@ test('RawCampaignWorldRuntime: 일반 Fort 는 Money 선택을 LoadSelected 안�
         objects,
     });
     const runtime = scene.runtime({ data: scene.data({ existingFort }) });
+    assert.equal(runtime.ready, false);
     // 일반 Fort 만 loadExistingFort 를 받으며 beforeWorld 가 없으면 거부한다.
     assert.throws(() => runtime.loadExistingFort(), /일반Fort실제자원/);
     let before = 0;
@@ -320,6 +321,7 @@ test('RawCampaignWorldRuntime: 일반 Fort 는 Money 선택을 LoadSelected 안�
     assert.equal(before, 1);
     // 실패 뒤 재실행은 거부한다.
     assert.throws(() => runtime.loadExistingFort(() => {}, 0), /일반Fort실제자원/);
+    assert.equal(runtime.ready, false);
     // 일반 Fort 가 아닌 연결은 loadExistingFort 를 거부한다.
     const plain = new InstallScene();
     assert.throws(() => plain.runtime().loadExistingFort(() => {}), /일반Fort실제자원/);
@@ -358,6 +360,7 @@ test('RawCampaignWorldRuntime: 일반 Fort alternate 0 은 Objects → Money(선
     const runtime = scene.runtime({ data: scene.data({ existingFort }) });
     let before = 0;
     runtime.loadExistingFort(() => { before += 1; order.push('before'); }, 0);
+    assert.equal(runtime.ready, true);
     assert.equal(before, 1);
     // 외곽 준비 → 네 child 순서이며 Money 의 stream 선택은 wrapper 의 selectMoney 뒤 LoadSelected 안에서 일어난다.
     assert.deepEqual(order, ['before', 'objects:1', 'selectMoney:1', 'money:loadSelected', 'moneyStream:1', 'selectMeta:1:false', 'badges:loadSelected', 'metaStream:false',

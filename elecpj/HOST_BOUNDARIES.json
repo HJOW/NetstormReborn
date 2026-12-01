@@ -87,10 +87,6 @@
       "sha256": "17d5ca1d9bee69b8f20c045bfb5277e639231110c51a17961e2409bb69ee829c"
     },
     {
-      "module": "webpj/www/core/raw-campaign-session-owners.js",
-      "sha256": "a20c3fd2d48651d5a803a6c7d6c165e7d05a5538f3fb031cc2fd4c798e0e8ed0"
-    },
-    {
       "module": "webpj/www/core/raw-campaign-session-state.js",
       "sha256": "da8a8cd78ca125cf7081c7b7b93e804823a5cabae6d831c1a5a3bf5efa7bd00c"
     },
