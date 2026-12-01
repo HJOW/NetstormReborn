@@ -19,6 +19,8 @@ public sealed record HostSquidPacketEffects
     public Action<ReadOnlyMemory<byte>>? FormPacket { get; init; }
     /// <summary>건설 환불의 실제6ch 송신이다. 설치 전 양수 환불은 통지 위치에서 명시 실패한다.</summary>
     public Action<uint, ConstructionMoneyNotice>? ConstructionMoney { get; init; }
+    /// <summary>건설 비용 부족의 실제 안내와 취소 송신 장치다. 선택된 경로에서만 사용한다.</summary>
+    public ConstructionPlaceHooks? ConstructionFinancial { get; init; }
     /// <summary>같은 실제 월드의 전체 가상10 삭제 분배다. 일반 삭제 Pre/Post로 대신할 수 없다.</summary>
     public Action<int, uint>? VirtualDestroy { get; init; }
     /// <summary>현재 파일 이름을 실제 자산 번호/위치 음향 장치로 전달한다.</summary>

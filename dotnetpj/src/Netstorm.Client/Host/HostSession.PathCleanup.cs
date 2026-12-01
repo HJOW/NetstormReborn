@@ -18,12 +18,19 @@ public sealed partial class HostSession
         {
             SharedLocalPlayer = () => MissionPlayer.BattleOwner, SharedPlayerKnown = () => MissionPlayer.PlayerKnown,
             SharedNuggetType = GameAux.NuggetTypeBox,
+            SharedAuthority = () => Gameplay.Authority.Boss,
         };
         ConstructionPlaceHooks hooks = RawConstructionPlace.MakeHooks(Pool, Reward, Sp, state, new()
         {
             SendMoney = (player, notice) => FixedPacketNeed(_squidPacketEffects?.ConstructionMoney)(player, notice),
+            Format = (format, name) => FixedPacketNeed(_squidPacketEffects?.ConstructionFinancial?.Format)(format, name),
+            TellOthers = (player, message) => FixedPacketNeed(_squidPacketEffects?.ConstructionFinancial?.TellOthers)(player, message),
+            TellPlayer = (player, message) => FixedPacketNeed(_squidPacketEffects?.ConstructionFinancial?.TellPlayer)(player, message),
+            Tell = message => FixedPacketNeed(_squidPacketEffects?.ConstructionFinancial?.Tell)(message),
+            SendReject = (player, notice) => FixedPacketNeed(_squidPacketEffects?.ConstructionFinancial?.SendReject)(player, notice),
         });
         _constructionRefund = new(Pool, FixedPacketNeed(_terrainPopTypes), state, hooks);
+        _constructionRefund.BindCurrentPlayers(() => PlayerRecords);
     }
     /// <summary>현재 실제 carrier/anchor/Host/환불을 연결한다. 의식·예약·가상 삭제는 호출자가 실제 장치를 제공해야 한다.</summary>
     public RawPathCleanup BuildPathCleanupWorldDevices(RawCarrierPreDestroy carrier, RawPlayerPlacementAnchor anchor, PathCleanupState state, PathCleanupHooks effects)
