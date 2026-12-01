@@ -51,13 +51,14 @@ public sealed partial class HostSession
         // 검토한 8행만 받으며 각 본체는 후속에서 잇는다.
         switch (entry)
         {
+            case 0x004332c0:
+                ReceiveWorldConstructionReject(packet); return;
             case 0x00444af0:
             case 0x004441b0:
             case 0x004427b0:
             case 0x00453d70:
             case 0x004436f0:
             case 0x004dc050:
-            case 0x004332c0:
             case 0x004d56f0:
                 throw new InvalidOperationException($"고정 건설/연구 수신 본체 미연결(0x{entry:x})");
             default: throw new ArgumentOutOfRangeException(nameof(entry), "미등록 고정 건설/연구 실제 본문");

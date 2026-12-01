@@ -128,6 +128,8 @@ public sealed partial class ClientHostGame
             session.BuildCarrierPickupWorldDevices(_surfaceGlobals.Construction, _driver.Input);
             // Drop 좌표도 현재 지도 한계·전체 배치와 같은 실제 총 중심을 빌린다.
             session.BuildCarrierDropPointWorldDevices(_surfaceGlobals.Construction);
+            // 취소 수신도 같은 장기 Canon/지도와 실제 전체 가상 삭제를 사용한다.
+            session.BuildConstructionFailureWorldDevices(_surfaceGlobals.Construction);
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
             BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, burning, audio, menu, tree, factories);
