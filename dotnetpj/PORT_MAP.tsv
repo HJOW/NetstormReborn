@@ -2478,3 +2478,7 @@ cpppj/src/o/RawSalvageCommand.h	Netstorm.Core/Original/RawSalvageCommand.cs	f95a
 cpppj/src/o/RawCarrierMove.cpp	Netstorm.Core/Original/RawCarrierMove.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port
 cpppj/src/o/RawVortexDeparture.cpp	Netstorm.Core/Original/RawVortexDeparture.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port
 cpppj/src/o/RawVortexDeparture.h	Netstorm.Core/Original/RawVortexDeparture.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	port
+cpppj/src/client/RawBuildReplay.cpp	Netstorm.Core/Original/RawBuildReplay.cs	ef2a7ffb7c532c1c5ab68f7ae05a4eab206af635	session
+cpppj/src/client/RawBuildReplay.h	Netstorm.Core/Original/RawBuildReplay.cs	ef2a7ffb7c532c1c5ab68f7ae05a4eab206af635	session
+cpppj/src/client/ClientBuildReplay.cpp	Netstorm.Client/ClientConstructionGlobals.Replay.cs	44e53bdcc098b994b23dcb27d421f041d50347a2	session
+cpppj/src/client/ClientBuildReplay.h	Netstorm.Client/ClientConstructionGlobals.Replay.cs	44e53bdcc098b994b23dcb27d421f041d50347a2	session

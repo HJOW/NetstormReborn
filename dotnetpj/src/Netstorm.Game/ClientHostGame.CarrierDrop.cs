@@ -7,7 +7,7 @@ namespace Netstorm.Client.Host;
 public sealed partial class ClientHostGame
 {
     /// <summary>정상 완료된 checkpoint의 같은 세션에 건설 확정·요청과 CarrierDrop을 순서대로 설치한다.</summary>
-    /// <remarks>선택·마나 표시·회피는 같은 현재 세션을, 비용 표시는 같은 장기 Gump owner를 빌린다. 동맹 장치는 같은 Player·무시 목록·Tell·방송·상태 표시로 자동 설치한다. 재생 객체는 별도 단계에서 연결한다.</remarks>
+    /// <remarks>선택·마나 표시·회피는 같은 현재 세션을, 비용 표시는 같은 장기 Gump owner를 빌린다. 동맹 장치는 같은 Player·무시 목록·Tell·방송·상태 표시로 자동 설치한다. 재생 객체 조회/기록은 같은 장기 건설 owner의 실제 재생 상태를 잇는다.</remarks>
     public void PrepareNativeCarrierDropWorld()
     {
         HostSession session = _missionSession ?? throw new InvalidOperationException("운반물 준비의 실제 Session 미설치");
@@ -28,8 +28,11 @@ public sealed partial class ClientHostGame
             ShowNativeConstructionTell,
             packet => _surfaceGlobals.Storage.BroadcastAssetPacket(packet.ToArray()),
             (kind, owner, target) => warnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)target)));
-        // 건설 통지의 실제 owner를 공유하고 요청 전에 확정 본체를 설치한다.
-        session.BuildConstructionConfirmWorldDevices(_surfaceGlobals.Construction, new ConstructionReplayEffects());
+        // 건설 통지의 실제 owner를 공유하고 요청 전에 확정 본체를 설치한다. 재생 객체 조회/기록은 같은 장기 owner의 실제 재생 상태를 잇는다.
+        ClientConstructionGlobals replayOwner = _surfaceGlobals.Construction;
+        session.BuildConstructionConfirmWorldDevices(replayOwner, replayOwner.ReplayEffects(
+            (x, y) => { float limit = _gameplay.WorldCells.Value; return 0f < x && x < limit && 0f < y && y < limit; },
+            null));
         session.BuildConstructionRequestWorldDevices(_surfaceGlobals.Construction);
         session.BuildConstructionCommandWorldDevices();
         // 서버 주문은 실제 입력 큐에 넣고 선택은 같은 살아 있는 선택 객체로 보낸다.
