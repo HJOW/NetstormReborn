@@ -839,5 +839,7 @@
     <None Include="../../../cpppj/tests/fixtures/constructionconfirm-x86.tsv" Link="X86/constructionconfirm-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- 서버 건설 요청의 세 PE2192입력을 단일 Core 소비자에서 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/constructionrequest-x86.tsv" Link="X86/constructionrequest-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 로컬 건설의 세 PE1450입력을 단일 Core 소비자에서 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/constructionlocal-x86.tsv" Link="X86/constructionlocal-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
