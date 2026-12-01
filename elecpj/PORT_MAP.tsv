@@ -135,7 +135,7 @@ cpppj/src/o/RawDataManagerFileSave.cpp	edit	src/editor/raw-data-manager-file-sav
 cpppj/src/o/RawDeckRestore.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawEditorPlayers.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawEditorWorldFinish.cpp	edit			todo	[exclude-edit]
-cpppj/src/o/RawExistingEditorInstallOuter.cpp	edit			todo	[exclude-edit]
+cpppj/src/o/RawExistingEditorInstallOuter.cpp	edit	src/editor/existing-editor-install-outer.js	e003de1a6853f98b49f2d7f2a6b3c418babd0e6b	port	[exclude-edit] E1537 기존/부재/손상 파일 반복·현재 owner/State/이름·미션 조기 반환·편집 checkpoint 순서; 원본258 중 선택148/범위외110·기본 이름252 전부; 실제 Session/Player/월드 하위 연결은 EL-8b2d/b3
 cpppj/src/o/RawFortDeckLoad.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawFortSubscriberChange.cpp	edit	src/editor/raw-fort-subscriber.js	e003de1a6853f98b49f2d7f2a6b3c418babd0e6b	port	[exclude-edit] WB04-E1533: 원본54관측의 manager/fort 관문·현재 handle/owner·ID·설정/제목/저장/통지 순서 일치. 설정/writer/물리 실패의 부분 효과 보존. Client 실제 저장 연결은 EL-8b2b2.
 cpppj/src/o/RawFortSubscriberLoad.cpp	edit	src/editor/raw-fort-subscriber.js	a9af29da799a51ce936892efba004b978b2c71ee	port	[exclude-edit] WB04-E1533: 원본694관측의 현재 ID·두 stream·출력512BYTE·signed 길이/pos/end·전방 부분복사·등록 ReadInt/생성/원문 오탈자 설정식과 전체 trace 일치.
