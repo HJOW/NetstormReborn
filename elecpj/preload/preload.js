@@ -26,6 +26,8 @@ const IPC_DISPLAY = 'netstorm:display';
 const IPC_SCREEN_MODE = 'netstorm:screen-mode';
 // 파일 경로 없이 맵 목록 표시 값만 전송한다.
 const IPC_EDITOR_CATALOG = 'netstorm:editor-catalog';
+// 사용자 고정 저장 상태 파일의 reader만 제어한다.
+const IPC_SAVED_STATE = 'netstorm:saved-state';
 // 한 구독의 늦은 반납이 다른 정상 종료 구독의 준비 상태를 지우지 않게 한다.
 let closeSubscriptions = 0;
 
@@ -51,9 +53,14 @@ function displayRequest(request) {
     return result.value;
 }
 
+// Node/경로 인수 없이 고정 파일과 현재 대여 토큰만 전송한다.
+function savedStateRequest(request) { const result = ipcRenderer.sendSync(IPC_SAVED_STATE, request); if (!result?.ok) throw new Error(result?.error || '저장 상태 파일 응답 실패'); return result.value; }
+
 // 렌더러에 공개하는 제한된 환경/저장/초기화/종료 API다. 임의 파일·채널·Node 객체를 넘기지 않는다.
 const netstormHost = Object.freeze({
     kind: 'electron',
+    // 한 파일의 순차 부분 읽기만 가능하며 임의 경로·쓰기·OS fd는 노출하지 않는다.
+    savedState: Object.freeze({ path: () => savedStateRequest({ op: 'path' }), exists: () => savedStateRequest({ op: 'exists' }), open: () => savedStateRequest({ op: 'open' }), read: (token, length) => savedStateRequest({ op: 'read', token, length }), close: (token) => { savedStateRequest({ op: 'close', token }); } }),
     info: () => ipcRenderer.invoke(IPC_HOST_INFO),
     // API는 목록 하나뿐이다. 메인에서 caller·필드·크기와 보호 파일 namespace를 검증한다.
     editorCatalog: Object.freeze({ list: (input = {}) => { const result = ipcRenderer.sendSync(IPC_EDITOR_CATALOG, input); if (!result?.ok) throw new Error(result?.error || '편집 맵 목록 응답 실패'); return result.value; } }),
