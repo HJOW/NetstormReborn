@@ -125,4 +125,17 @@ public sealed partial class HostPriestWorldLiveTests
         if (players) session.ReleasePlayerRecordViews(); else session.ReleasePlayerProcesses(); uint random = session.Game.State(); byte[] raw = session.Pool.Slot(actors.Target).ToArray();
         Assert.Throws<ObjectDisposedException>(() => session.ApplyWorldBombStrike(parent, actors.Target)); Assert.Throws<ObjectDisposedException>(() => session.MayTargetWorldBombStrike(parent, actors.Target)); Assert.Throws<ObjectDisposedException>(() => state.ReadBoss()); Assert.Equal(random, session.Game.State()); Assert.Equal(raw, session.Pool.Slot(actors.Target).ToArray());
     }
+    /// <summary>실제 COL·SHP·음소거 음향과 고정 pane 타원을 같은 Game 표면에 출력한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeEvilRayUsesActualShapeAudioPaletteAndFixedClip()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session; using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage);
+        scene.Visuals.SetView(0, 0, new(0, 0, 1024, 768)); int source = session.BuildPlayerWorldHooks().Create!(70, 2); LightningPosition(session, source, 20, 21);
+        session.Pool.AllocatedBytes(source)[40] = 0; session.GameAux.ParticleSourceBox.Value = (uint)source; scene.Visuals.PrepareFrame(1, 1);
+        EvilRayVisualProcess effect = Assert.IsType<EvilRayVisualProcess>(session.AddWorldEvilRay(source)); effect.RunFrame(); Assert.Equal(1, effect.Fields.Total); Assert.True(session.EvilRayShapeWidth(source) > 0);
+        byte[] pixels = scene.Screen.Lock(); try { Array.Fill(pixels, (byte)199); } finally { scene.Screen.Unlock(); }
+        scene.Visuals.DrawCollected(effect.Fields.Registration.Token, new(0, 0, 1, 1)); pixels = scene.Screen.Lock(); try { Assert.Contains(pixels, value => value != 199); } finally { scene.Screen.Unlock(); }
+        Assert.Equal(new ScreenRect(0, 0, 1024, 768), scene.Screen.Clip);
+    }
 }

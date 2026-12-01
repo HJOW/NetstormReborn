@@ -41,6 +41,9 @@ public sealed class HostMissionBurning : IDisposable
     /// <summary>같은 현재 시각·카메라·화면과 빔 색을 쓰는 불꽃 및 Streak다.</summary>
     public HostMissionFieryTail FieryTail { get; }
 
+    /// <summary>같은 시계·카메라와 실제 화면·색을 쓰는 EvilRay다.</summary>
+    public HostMissionEvilRay EvilRay { get; }
+
     /// <summary>같은 실제 타입/프레임·COL·SHP·소리장치를 세션의 단일연소 owner에 연결한다.</summary>
     [SupportedOSPlatform("windows")]
     public HostMissionBurning(HostSession session, HostStartupScene startup, Screen screen,
@@ -143,6 +146,7 @@ public sealed class HostMissionBurning : IDisposable
         Shrapnel = new(session, screen, Capture, Dirty, () => _viewBound, audio);
         Lightning = new(session, startup, screen, Dirty, () => _viewBound, audio);
         FieryTail = new(session, startup, Dirty, Lightning);
+        EvilRay = new(session, startup, screen, Dirty, () => _viewBound, audio, definitions, FieryTail.FrameState);
     }
     /// <summary>실제 프레임 준비 위치에서 현재 원문시각/프레임번호를 공급한다. 커널 실행은 수행하지 않는다.</summary>
     public void PrepareFrame(double now, uint frame)
@@ -192,6 +196,6 @@ public sealed class HostMissionBurning : IDisposable
     public void Dispose()
     {
         if (_disposed) return;
-        FieryTail.Dispose(); Lightning.Dispose(); Shrapnel.Dispose(); Construction.Dispose(); _session.ReleaseBurningWorld(); if (OperatingSystem.IsWindows()) _memory.Dispose(); _disposed = true;
+        EvilRay.Dispose(); FieryTail.Dispose(); Lightning.Dispose(); Shrapnel.Dispose(); Construction.Dispose(); _session.ReleaseBurningWorld(); if (OperatingSystem.IsWindows()) _memory.Dispose(); _disposed = true;
     }
 }

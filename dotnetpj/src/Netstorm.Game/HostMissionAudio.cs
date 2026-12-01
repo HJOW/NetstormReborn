@@ -113,6 +113,16 @@ public sealed partial class HostMissionAudio : IDisposable
     /// <summary>플레어/건설의현재위치·실제이름·flags를같은원본재생기로전달한다. 음소거도원문관문을사용한다.</summary>
     public void PlayEffectAt(float x, float y, string name, uint flags) => _player.PlayOnceAt(x, y, _list.Lookup(name), flags, 0);
 
+    /// <summary>현재 TYPE의 원문 fireSound 또는 impactSound를 같은 음향 목록에서 조회한다.</summary>
+    public uint EvilRaySoundId(HostSession session, IReadOnlyList<RiftTypeDefinition> definitions, int sid, bool end)
+    {
+        if (!ReferenceEquals(session, _soundSession)) throw new InvalidOperationException("EvilRay 소리의 같은 실제 미션 필요");
+        int type = session.Pool.Slot(sid)[10]; if (type < 70) return 0; if (type - 70 >= definitions.Count) throw new ArgumentOutOfRangeException(nameof(sid), "EvilRay 현재 음향 TYPE 범위");
+        string? name = definitions[type - 70].String(end ? "impactSound" : "fireSound"); return string.IsNullOrEmpty(name) ? 0u : _list.Lookup(name);
+    }
+    /// <summary>같은 실제 위치 재생기에 이미 선택한 음향 번호를 전달한다.</summary>
+    public void PlayEffectTokenAt(float x, float y, uint token) => _player.PlayOnceAt(x, y, token, 0, 0);
+
     /// <summary>Chat 등 위치 없는 전역 요청을 같은 장기 이름표/원문 재생기에 우선순위0으로 전달한다.</summary>
     public void PlayGlobal(string name) => _player.Play(_list.Lookup(name), 0, 0, 0, 0, 0);
 

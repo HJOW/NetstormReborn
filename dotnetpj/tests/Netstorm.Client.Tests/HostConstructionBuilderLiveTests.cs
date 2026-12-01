@@ -130,8 +130,6 @@ public sealed partial class HostPriestWorldLiveTests
         using var scene = new BombStrikeContext(); HostSession session = scene.Session; ClientConstructionGlobals owner = PrepareNativeBuilder(scene);
         var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
         session.BuildConstructionBuilderWorldDevices(owner, definitions);
-        var frame = new FieryTailFrameState(); var palette = new FieryTailFramePalette { Count = 3, Readable = new uint[] { 17, 18, 19 } };
-        session.BuildEvilRayWorldDevices(frame, palette, new() { Lifetime = new() { Reserve = _ => true, CreatePalette = () => 1, BuildPalette = _ => { }, Assertion = (_, _, _) => { } }, Frame = new() { Invalidate = _ => { } }, Release = _ => { } });
         using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage); StampDudeMotionGround(scene);
         int anchor = scene.Surface.Storage.Hash.Cell(0, 50, 60); session.Pool.AllocatedBytes(anchor)[34] = 1; scene.Surface.Storage.PostPopState.OwnerFactories[1].Append(anchor);
         scene.Surface.Storage.Types[85].Flags2 |= 6; scene.Surface.Storage.Types[85].FootX = scene.Surface.Storage.Types[85].FootY = 1;
