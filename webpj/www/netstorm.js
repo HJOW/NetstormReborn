@@ -1867,6 +1867,7 @@ export class Netstorm {
             refreshPriest: (owner) => session().refreshPriestParticipation(owner),
             canQuit: () => this._canQuit(),
             resolutions: () => this._displayResolutions(),
+            screenMode: () => this._hostScreenMode(),
             enabled: (code) => WIRED_MENU_COMMANDS.has(code >>> 0) || (this._canQuit() && [0x02000001, 0x02000094].includes(code >>> 0)), configEnabled: () => true, storeText: (value) => this._clientChatWindows.store(value),
             about: () => this._resources.translate('About'), technicalHelp: () => 0, width: () => this._layout.logicalWidth,
         };
@@ -2142,6 +2143,7 @@ export class Netstorm {
     // 메뉴막대 항목이 입력 큐에 올린 명령을 실행한다. 연결되지 않은 명령은 큐를 막지 않도록 소비하고 콘솔에 기록한다(메뉴에서는 비활성이다).
     _dispatchCampaignMenuCommand(event) {
         const code = (event.code & 0x03ffffff) >>> 0;
+        if (this._dispatchHostScreenMode(event)) return false;
         // 원문 종료 요청/확정은 같은 메뉴 동작 처리기를 거친다. 웹에는 실제 종료 제공자가 없어 기존 경고 경로로 간다.
         if (this._canQuit() && [0x02000001, 0x02000094].includes(code)) return this._dispatchQuitCommand(event);
         // Player 메뉴의 동맹 요청·해제와 안내 창의 확인·무승부 선언은 입력 처리기가 packet 을 서버(9)로 보낸다. (2026-11-20 WB04-E1126)
@@ -2922,6 +2924,32 @@ export class Netstorm {
     // 실제 표시 제공자의 메뉴만 공개한다. 웹에는 해상도 선택을 추가하지 않는다.
     _displayResolutions() { return this.platform.capabilities.hasDisplayModes ? this.platform.extensions.invoke('display.resolutions', () => []) : []; }
 
+    // 호스트 장치가 없는 웹은 null이다. 현재 모드는 키/메뉴를 누르는 시점마다 다시 읽는다.
+    _hostScreenMode() { return this.platform.extensions.invoke('display.screenMode', () => null); }
+
+    // OS의 비동기 전환/파일 저장이 끝난 뒤 메뉴와 표시를 갱신한다. 중복 입력은 메인 장치가 거부한다.
+    async _changeHostScreenMode(request, verify = false) {
+        const current = this._hostScreenMode(); if (!current) return false;
+        const previousFlags = current.flags; // 비동기 응답 중 제공자가 현재 객체를 바꿔도 복구값은 전환 전 숫자다.
+        try {
+            await this.platform.extensions.invoke('display.changeScreenMode', () => { throw new Error('화면 모드 제공자가 없습니다.'); }, request);
+            this._closeCampaignPopups(); this._applyLayout();
+            if (verify && this._hostScreenMode()?.preview) this._openTell(`DirectDrawVerify(${previousFlags})`);
+            return true;
+        } catch (error) { reportGameError('screen-mode', error, { request }); return false; }
+    }
+
+    // 원문 절대 모드·비트 반전·확인 명령을 실제 호스트에만 연결한다. 뗌 사건은 전환하지 않는다.
+    _dispatchHostScreenMode(event) {
+        const code = (event.code & 0x03ffffff) >>> 0, current = this._hostScreenMode();
+        if (!current || ![0x02000030, 0x02000002, 0x020000e4].includes(code)) return false;
+        if (!(event.code & InputCode.release)) {
+            const request = code === 0x020000e4 ? { op: 'accept' } : code === 0x02000030 && current.preview ? { op: 'cancel' } : { op: code === 0x02000002 ? 'preview' : 'apply', flags: code === 0x02000002 ? current.flags ^ (event.y >>> 0) : event.y >>> 0 };
+            void this._changeHostScreenMode(request, code === 0x02000002);
+        }
+        return true;
+    }
+
     // 호스트의 창 변경/저장 성공 뒤 현재 World/Session을 유지한 채 논리 화면과 HUD를 다시 배치한다.
     _applyDisplaySize(width, height) {
         try { this.platform.extensions.invoke('display.applySize', () => { throw new Error('해상도 변경 제공자가 없습니다.'); }, width, height); this._closeCampaignPopups(); this._applyLayout(); }
@@ -3002,14 +3030,14 @@ export class Netstorm {
         if (skirmish !== null && skirmish !== undefined) return skirmish;
         if (name === PRODUCT_RESET_ALL_TARGET.toLowerCase()) return this.platform.extensions.invoke('presentation.resetAll', (body) => body, presented, this._gameData?.language);
         if (['quitabandon', 'quiteditmode'].includes(name)) return this.platform.extensions.invoke('presentation.quitConfirmation', (body) => body, presented, name, this._gameData?.language);
-        return presented;
+        return this.platform.extensions.invoke('presentation.screenMode', (body) => body, presented, String(target), this._gameData?.language);
     }
 
     // 메인 메뉴의 펼침 메뉴(Help·Options)를 point(왼쪽 위 기준점)에 연다. 모르는 대상이면 열지 않는다. 기준점은 원본 스크린샷 측정값과 같은 규칙으로 정해진다(ui/main-menu.js popupAnchor). 열었으면 true. (2026-10-29 WB03-F)
     _openPopup(target, point) {
         if (!this._mainMenu || !this._resources || !this._settings) return false;
         // 원본 비교 모드는 웹이 빼는 원본 항목도 만든다. Technical Help 는 원본 가용성 판정대로 비활성이다(웹에는 기술 도움말 프로그램이 없음). (2026-11-07 WB02-H)
-        const items = buildPopupItems(target, this._settings, { translate: this._resources.translate, includeAll: this.options.originalComparison, technicalHelpAvailable: false, language: this._gameData?.language ?? this.options.language, resolutions: this._displayResolutions() });
+        const items = buildPopupItems(target, this._settings, { translate: this._resources.translate, includeAll: this.options.originalComparison, technicalHelpAvailable: false, language: this._gameData?.language ?? this.options.language, resolutions: this._displayResolutions(), screenMode: this._hostScreenMode() });
         if (!items) {
             console.warn(`Netstorm: 알 수 없는 펼침 메뉴 '${target}' 입니다.`);
             return false;
@@ -3175,6 +3203,13 @@ export class Netstorm {
     // `briefing` 은 원본 UberGump::TryTell 의 briefing 인자(창을 열 때 단계를 Briefing 으로 두는지)이다. 미션 프레임 관문이 연 안내 창(시작 브리핑·시간 대본 구역)만 참이고 그 밖의 Tell 은 Dialog 단계라,
     // ESC 는 Dialog 단계의 창만 닫는다(_escapeCloseTell). 창을 연 뒤 그 창 객체(`_tellDialog`)와 단계(`_tellBriefing`)를 기억한다. 사용: this._openTell('Credits'); this._openTell('Briefing', { briefing: true }). (2026-11-23 WB04-E1264)
     _openTell(name, { suppressWindow = false, briefing = false } = {}) {
+        // Electron의 전체화면은 원문 DirectDraw 진입 대신 호환 장치 미리보기와 같은 확인 섹션을 사용한다.
+        const screenTarget = String(name).trim().toLowerCase(), screenMode = this._hostScreenMode();
+        if (screenMode && ['directdrawmanager', 'patch1101.windowmode'].includes(screenTarget)) {
+            this._resetAllArmed = false;
+            void this._changeHostScreenMode(screenTarget === 'directdrawmanager' ? { op: 'preview', flags: screenMode.workingFullScreenFlags } : { op: 'apply', flags: screenMode.windowScreenFlags }, screenTarget === 'directdrawmanager');
+            return true;
+        }
         const displayTarget = /^(setsize2?)\((\d+),(\d+)\)$/iu.exec(String(name).trim());
         if (this.platform.capabilities.hasDisplayModes && displayTarget) {
             this._resetAllArmed = false; // 다른 Tell은 기존 전체 초기화 확인도 무효화한다.
@@ -3270,6 +3305,8 @@ export class Netstorm {
     // 아직 연결하지 않은 명령은 안내만 한다. 실행했으면 true 이다. (2026-10-30 WB03-J)
     _runScriptCommand(command) {
         const name = String(command.name).toLowerCase();
+        // 모드 안내 본문의 명령도 단추와 같은 실제 제공자를 사용한다.
+        if (['screenmodeabschange', 'screenmodechange', 'acceptscreenmodechange'].includes(name) && this._dispatchHostScreenMode({ code: gameMenuScriptCode(name), y: Number.parseInt(command.argument, 10) })) return true;
         if (name === 'config' && this._gameData) {
             applyScriptConfig(String(command.argument), (key, value) => this._gameData.set(key, value));
             return true;
@@ -3514,6 +3551,7 @@ export class Netstorm {
     // `briefing` 은 이 명령을 낸 창이 Briefing 단계였는지이며 `Tell` 명령이 다음 창에 그대로 넘긴다. (2026-11-23 WB04-E1264)
     _runDialogCommand(command, briefing = false) {
         const name = String(command.name).toLowerCase();
+        if (['screenmodeabschange', 'screenmodechange', 'acceptscreenmodechange'].includes(name) && this._dispatchHostScreenMode({ code: gameMenuScriptCode(name), y: Number.parseInt(command.argument, 10) })) return;
         // QuitAbandon/QuitEditMode의 기존 QuitApp,99와 취소를 같은 명령 계약으로 연결한다.
         if (this._canQuit() && ['quitapp', 'requestquitapp'].includes(name)) { const value = Number.parseInt(String(command.argument ?? ''), 10) | 0; this._queueQuitCommand(gameMenuScriptCode(name), value, value); return; }
         if (name === 'tell') this._openTell(command.argument, { briefing });
@@ -4166,6 +4204,8 @@ export class Netstorm {
     // 키를 눌렀을 때: 눌린 키 집합에 넣고, 게임이 쓰는 스크롤 키의 브라우저 기본 동작을 막고, Enter/Space 는 시작 입력으로 쓴다.
     _onKeyDown(event) {
         if (this._hostQuitPending) { event.preventDefault(); return; }
+        // Alt+Enter는 채팅/모달보다 먼저 전환하며 자동 반복과 IME 조합은 무시한다. 웹 제공자는 없으므로 기존 입력을 유지한다.
+        if (event.altKey && ['Enter', 'NumpadEnter'].includes(event.code) && this._hostScreenMode()) { event.preventDefault(); if (!event.repeat && !event.isComposing && !this._clientComposing) void this._changeHostScreenMode({ op: 'toggle' }); return; }
         this._clientInputPoll.recordKeyDown(event.code, this._input.keys.has(event.code) || event.repeat);
         this._input.keys.add(event.code);
         // 시작 title 그림 중에는 아무 키나 누르면 남은 그림을 건너뛴다(자동 반복은 무시). (2026-11-22 WB04-E1184)

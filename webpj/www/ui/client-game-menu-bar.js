@@ -56,6 +56,8 @@ export class ClientGameMenuBar {
         if (typeof devices.canQuit === 'function') menus.canQuit = () => devices.canQuit();
         // 웹에는 빈 목록이며 호스트의 실제 해상도 목록만 원문 Options 작성기에 전달한다.
         if (typeof devices.resolutions === 'function') menus.resolutions = () => devices.resolutions();
+        // 실제 호스트의 전체화면 상태만 전달한다. 웹은 null을 제공해 기존 행을 유지한다.
+        if (typeof devices.screenMode === 'function') menus.screenMode = () => devices.screenMode();
         const parents = new RawGameMenus(menus);
         // 막대 자체의 현재 조회·번역·하위 부모 경계다. Edit·Cheat 는 웹 범위 밖이라 읽기 값이 0 이다.
         Object.assign(bar, { prepare: () => devices.prepare?.(), translate: (key) => devices.translate(key), about: () => devices.about(), technicalHelp: () => devices.technicalHelp(),

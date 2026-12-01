@@ -88,6 +88,13 @@ class OptionsFileStore {
     }
     // native 표시 설정은 제한된 별도 API로 읽어 웹의 설정/백업 형식을 바꾸지 않는다.
     getDisplay() { return this.#codec.readDisplayOptions(this.#read()); }
+    // 해상도·웹 설정과 별개로 C++ 호환 화면 모드를 읽고 확인된 모드만 원자 저장한다.
+    getScreenMode() { return this.#codec.readScreenModeOptions(this.#read()); }
+    // 미리보기는 이 메서드를 호출하지 않으므로 비정상 종료 뒤에도 마지막 확인 모드로 시작한다.
+    setScreenMode(flags) {
+        if (this.#reset) throw new Error('전체 초기화 뒤에는 저장할 수 없습니다.');
+        this.#write(this.#codec.writeScreenModeOptions(this.#read(), flags));
+    }
     // 실제 창을 변경하기 전에 파일 변환기와 같은 목록으로 검사한다.
     supportsDisplay(width, height) { return this.#codec.supportedResolution(width, height); }
     // 두 축을 함께 검증/원자 게시한다. 전체 초기화 뒤의 늦은 쓰기도 다른 그룹처럼 거부한다.

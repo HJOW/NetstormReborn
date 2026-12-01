@@ -87,6 +87,9 @@ export class RawGameMenus {
     options() {
         const hooks = this.#hooks; need(hooks.vertical, '게임 메뉴의 세로 작성 연결 누락')();
         const separator = need(hooks.separator, '게임 메뉴의 구분선 연결 누락');
+        // 웹 기본값은 null이다. 실제 호스트 제공자가 있는 경우에만 전체화면 행을 추가한다.
+        const screenMode = hooks.screenMode?.();
+        if (screenMode) this.#item(screenMode.fullScreen ? 'Window Mode' : 'Direct Draw / Full Screen', C.tell, screenMode.fullScreen ? 'Patch1101.WindowMode' : 'DirectDrawManager');
         // 실제 표시 제공자가 있는 경우만 CPP 원문 SETSIZE 확인 대상으로 해상도 하위 메뉴를 만든다.
         const resolutions = hooks.resolutions?.() ?? [];
         if (resolutions.length) {

@@ -30,11 +30,18 @@ try {
     assert.equal(JSON.parse(store.getItem('netstorm.progress')).values.DoneElectronCompatProbe, '1');
     store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { soundVolume: 4, musicVolume: 2, language: 5 } }));
     store.setItem('netstorm.progress', JSON.stringify({ version: 1, values: { DoneElectronWriteProbe: '1' } }));
+    // 전체화면 플래그도 실제 C++ Config 재해독/재저장을 통과해야 한다.
+    store.setScreenMode(171); report.screenMode = store.getScreenMode();
     report.electronWritten = nativeValues(first.target);
     assert.deepEqual(report.electronWritten, { soundVolume: '4', musicVolume: '2', currentLanguage: 'french', DoneElectronCompatProbe: '1', DoneElectronWriteProbe: '1', UnknownNative: 'preserved', InstallDir: 'H:\\한글\\😀' });
     const resaved = path.join(output, 'cpp-resaved.cfg'); native('resave', first.target, resaved);
     report.cppResaved = nativeValues(resaved); assert.deepEqual(report.cppResaved, report.electronWritten);
     const second = installFixture('Second', resaved), reloaded = new OptionsFileStore(second.data);
+    assert.deepEqual(reloaded.getScreenMode(), report.screenMode);
+    // 창 모드는 마지막 확인 전체화면 플래그를 지우지 않는다. 다시 C++를 경유해 확인한다.
+    reloaded.setScreenMode(10); const windowed = path.join(output, 'cpp-windowed.cfg'); native('resave', second.target, windowed);
+    const third = installFixture('Third', windowed), final = new OptionsFileStore(third.data);
+    assert.equal(final.getScreenMode().startInFullScreen, false); assert.equal(final.getScreenMode().workingFullScreenFlags, 171);
     report.reloaded = { settings: JSON.parse(reloaded.getItem('netstorm.settings')), progress: JSON.parse(reloaded.getItem('netstorm.progress')) };
     assert.equal(report.reloaded.settings.values.soundVolume, 4); assert.equal(report.reloaded.settings.values.musicVolume, 2); assert.equal(report.reloaded.settings.values.language, 5);
     assert.deepEqual(report.reloaded.progress.values, { DoneElectronCompatProbe: '1', DoneElectronWriteProbe: '1' });

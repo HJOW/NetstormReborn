@@ -7,8 +7,27 @@ import { SETTING_DEFINITIONS, SETTINGS_VERSION, normalizeSetting } from '../../.
 import { PROGRESS_VERSION, isProgressKey, normalizeProgressValue } from '../../../webpj/www/platform/progress.js';
 // 표시 설정은 웹 Settings 키로 승격하지 않고 native 전용 쌍으로 읽고 쓴다.
 import { normalizeResolution, supportedResolution } from '../platform/screen-resolutions.js';
+// 전체화면 저장값은 C++와 같은 DIB 호환 비트로 정규화한다.
+import { modernScreenMode, screenModeIsLegal } from '../../../webpj/www/render/screen.js';
 // 메인 IPC도 같은 허용 목록으로 창 변경 전에 검증한다.
 export { supportedResolution };
+
+// 오래된 DirectDraw 플래그도 현대 호환 모드로 읽으며 잘못된 조합은 안전한 기본값으로 복구한다.
+export function readScreenModeOptions(bytes) {
+    const config = configuration(bytes);
+    // Config 정수의 전체 DWORD를 보존하되 정의되지 않은 비트는 화면 장치에 보내지 않는다.
+    const mode = (key, fallback) => { const raw = config.getRaw(key), value = raw === null ? fallback : configParseLong(raw) >>> 0; const flags = modernScreenMode(value & 255); return screenModeIsLegal(flags, true) ? flags : modernScreenMode(fallback); };
+    try { return { startInFullScreen: Boolean(configParseLong(config.getRaw('startInFullScreen') ?? '0')), workingFullScreenFlags: mode('workingFullScreenFlags', 111) | 1, windowScreenFlags: modernScreenMode(mode('windowScreenFlags', 10) & ~1) }; }
+    finally { config.dispose(); }
+}
+
+// 확인된 현재 모드만 저장한다. 창 모드에서는 마지막 정상 전체화면 플래그를 보존한다.
+export function writeScreenModeOptions(bytes, flags) {
+    if (!Number.isInteger(flags) || flags < 0 || flags > 255 || !screenModeIsLegal(modernScreenMode(flags), true)) throw new RangeError('지원하지 않는 화면 모드입니다.');
+    const config = configuration(bytes), actual = modernScreenMode(flags);
+    try { config.set('startInFullScreen', String(actual & 1)); if (actual & 1) config.set('workingFullScreenFlags', String(actual)); return encodeOptionsText(config.text); }
+    finally { config.dispose(); }
+}
 
 // 웹 선택 번호와 native currentLanguage 문자열의 명시 대응이다. 자동0은 빈 native 선택이다.
 const LANGUAGE_NAMES = Object.freeze(['', 'english', 'korean', 'japanese', 'german', 'french', 'spanish']);

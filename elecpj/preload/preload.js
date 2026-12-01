@@ -22,6 +22,8 @@ const IPC_CLOSE_READY = 'netstorm:close-ready';
 const IPC_REQUEST_CLOSE = 'netstorm:request-close';
 // 현재 크기 조회와 즉시 해상도 적용만 허용한다.
 const IPC_DISPLAY = 'netstorm:display';
+// 전체화면만 제어하는 고정 통로다. 창이나 임의 IPC는 노출하지 않는다.
+const IPC_SCREEN_MODE = 'netstorm:screen-mode';
 // 한 구독의 늦은 반납이 다른 정상 종료 구독의 준비 상태를 지우지 않게 한다.
 let closeSubscriptions = 0;
 
@@ -53,6 +55,13 @@ const netstormHost = Object.freeze({
     info: () => ipcRenderer.invoke(IPC_HOST_INFO),
     // 창 크기와 파일 게시가 모두 성공한 뒤 변경된 두 축을 돌려준다.
     display: Object.freeze({ read: () => displayRequest({ op: 'read' }), apply: (width, height) => displayRequest({ op: 'apply', width, height }) }),
+    // 현재 모드는 동기로 읽고 실제 전환은 OS 사건을 기다리는 비동기 요청으로 처리한다.
+    screenMode: Object.freeze({
+        read: () => { const result = ipcRenderer.sendSync(IPC_SCREEN_MODE); if (!result?.ok) throw new Error(result?.error || '화면 모드 조회 실패'); return result.value; },
+        request: async (input) => { const result = await ipcRenderer.invoke(IPC_SCREEN_MODE, input); if (!result?.ok) throw new Error(result?.error || '화면 모드 변경 실패'); return result.value; },
+        // 사건 객체를 버리고 상태 복사본만 전달한다. 반납 함수는 자기 구독만 제거한다.
+        onChanged: (callback) => { if (typeof callback !== 'function') throw new TypeError('화면 모드 콜백이 필요합니다.'); const listener = (event, state) => callback(state); ipcRenderer.on(IPC_SCREEN_MODE, listener); return () => ipcRenderer.removeListener(IPC_SCREEN_MODE, listener); },
+    }),
     // 비동기 진단 전송 실패는 호출자가 원래 오류와 구분해 처리한다.
     log: async (record) => { const result = await ipcRenderer.invoke(IPC_LOG, record); if (!result || result.ok !== true) throw new Error(result?.error || '로그 응답을 받지 못했습니다.'); },
     quit: () => ipcRenderer.invoke(IPC_QUIT),

@@ -184,7 +184,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "sha256": "8612698b624b2fa7ba702730f1aab5fccd46e93b2e96d81f1c881b02461def1b"
+      "sha256": "4519d618c3e781df73c86f655206ac118f9f7b174a854235a4061fd76e54d131"
     },
     {
       "module": "webpj/www/render/raw-campaign-particles.js",
@@ -192,7 +192,7 @@
     },
     {
       "module": "webpj/www/ui/client-game-menu-bar.js",
-      "sha256": "b91c301a1e03a61d9302b6671862feb618c286b353e96932fe71c45a8d64ff5c"
+      "sha256": "ec7953b129a8c1d46f5ed12787c24f9adb397ab124d9c3c8f5ce53378cb59c4f"
     },
     {
       "module": "webpj/www/ui/client-uber-hud.js",
@@ -212,7 +212,7 @@
     },
     {
       "module": "webpj/www/ui/option-menus.js",
-      "sha256": "e0c581e31a7bcefab3208f54ca0d0070eeac1ecd9d421b00f52f26eddea73ad4"
+      "sha256": "3b2abde28eef2cebd5979f97090a53c1029dc870e9b427aeaac253e74aa1c1c4"
     },
     {
       "module": "webpj/www/ui/raw-chat-relay.js",
@@ -220,7 +220,7 @@
     },
     {
       "module": "webpj/www/ui/raw-game-menus.js",
-      "sha256": "f27b1f3650033ce9e93b90e52aec3ed746a226074a00415db37d86adbcffa73f"
+      "sha256": "4be1967c11a44f60be932fdbc2459252ebb4478625cdb76a18e35026d4eeb8d5"
     },
     {
       "module": "webpj/www/ui/save-fort-name-dialog.js",
@@ -367,12 +367,12 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "line": 1905,
+      "line": 1906,
       "expression": "new Error('웹 제외 메타맵 참가자 이름 미연결')"
     },
     {
       "module": "webpj/www/ui/client-game-menu-bar.js",
-      "line": 79,
+      "line": 81,
       "expression": "new Error('웹 범위 밖: 게임 메뉴막대의 Edit·Cheat 하위')"
     },
     {

@@ -3,7 +3,7 @@
 // 보안 원칙(AGENTS elecpj): 렌더러와 모드 실행 환경에는 Node.js API 를 노출하지 않는다(contextIsolation·sandbox·nodeIntegration 꺼짐).
 //   렌더러가 쓰는 호스트 기능은 preload 가 공개하는 window.netstormHost 의 작은 API 뿐이며, 그 처리는 이 파일의 IPC 처리기가 맡는다.
 //   Electron 의 자동 업데이트·충돌 보고 업로드 모듈은 쓰지 않는다(외부 접속 금지).
-// 아직 연결하지 않은 것: 전체화면(EL-5c), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
+// 아직 연결하지 않은 것: 전체화면 입력/F12·다중 모니터(EL-5c2·c3), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
@@ -31,6 +31,8 @@ const { installCrashLogging } = require('./crash-logging.js');
 const { createQuitGate } = require('./quit-gate.js');
 // 현재 해상도 조회와 즉시 적용/원자 저장만 공개한다.
 const { makeDisplayHandler } = require('./display-ipc.js');
+// 비동기 전체화면 전환과 확인된 C++ 호환 저장을 소유한다.
+const { createScreenModeController } = require('./screen-mode.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -55,6 +57,8 @@ const IPC_CLOSE_READY = 'netstorm:close-ready';
 const IPC_REQUEST_CLOSE = 'netstorm:request-close';
 // 파일명이나 임의 창 설정을 받지 않는 화면 설정 통로다.
 const IPC_DISPLAY = 'netstorm:display';
+// 읽기와 제한된 비동기 모드 변경/상태 알림만 제공한다.
+const IPC_SCREEN_MODE = 'netstorm:screen-mode';
 
 // 사용자 루트를 한 번만 확정해 프로필/저장/로그가 같은 위치를 사용한다.
 const USER_DATA_ROOT = userDataRoot();
@@ -68,7 +72,9 @@ let quitting = false;
 let mainWindow = null;
 // 현재 선택한 표시 크기다. 창 크기와 고정 논리 크기를 같은 IPC 응답으로 바꾼다.
 let currentDisplay = { width: INITIAL_WIDTH, height: INITIAL_HEIGHT };
-const quitGate = createQuitGate({ isTrustedSender, flush: () => session.defaultSession.flushStorageData(), quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
+// 단일 창이 소유하는 전체화면 전환 장치다. 창 반납 때 타이머도 반납한다.
+let screenMode = null;
+const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await screenMode?.prepareQuit(); session.defaultSession.flushStorageData(); }, quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
@@ -125,6 +131,12 @@ function isTrustedSender(event) {
 function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
     currentDisplay = store.getDisplay();
+    screenMode = createScreenModeController({ store, getWindow: () => mainWindow, changed: (state) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_SCREEN_MODE, state); }, onError: (error) => errorLog.record('error', 'screen-mode.rollback', '화면 모드 자동 복구 실패', { error }) });
+    ipcMain.on(IPC_SCREEN_MODE, (event, ...args) => { event.returnValue = isTrustedSender(event) && args.length === 0 ? { ok: true, value: screenMode.read() } : { ok: false, error: '허용하지 않은 화면 모드 조회입니다.' }; });
+    ipcMain.handle(IPC_SCREEN_MODE, async (event, ...args) => {
+        try { if (!isTrustedSender(event) || args.length !== 1) throw new Error('허용하지 않은 화면 모드 호출입니다.'); return { ok: true, value: await screenMode.request(args[0]) }; }
+        catch (error) { errorLog.record('error', 'screen-mode', '화면 모드 변경 실패', { error }); return { ok: false, error: error.message }; }
+    });
     ipcMain.on(IPC_DISPLAY, makeDisplayHandler({ store, current: currentDisplay, getWindow: () => mainWindow, isTrustedSender, onError: (error) => errorLog.record('error', 'display', '해상도 설정 실패', { error }) }));
     ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'storage', '파일 저장 요청 실패', { error }) }));
     ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'reset', '전체 초기화 실패', { error }) }));
@@ -139,7 +151,7 @@ function registerIpcHandlers() {
 }
 
 // 게임 창을 만든다. 렌더러에는 Node.js 를 주지 않고 preload 의 작은 API 만 공개한다. (2026-12-01 WB04-E1506)
-function createMainWindow() {
+async function createMainWindow() {
     const window = new BrowserWindow({
         width: currentDisplay.width,
         height: currentDisplay.height,
@@ -159,9 +171,10 @@ function createMainWindow() {
             spellcheck: false,
         },
     });
+    mainWindow = window;
     // cpppj WM_CLOSE처럼 별도 게임 확인 없이 정리한다. 부팅 전에는 일반 창 닫기 경로를 허용한다.
     window.on('close', (event) => { if (quitGate.request(window.webContents)) event.preventDefault(); });
-    window.on('closed', () => { if (mainWindow === window) mainWindow = null; });
+    window.on('closed', () => { screenMode.dispose(); if (mainWindow === window) mainWindow = null; });
     // 부팅 전 콘솔·렌더러 프로세스 종료도 JS 전역 핸들러에 의존하지 않고 기록한다.
     window.webContents.on('console-message', makeConsoleLogHandler(errorLog));
     window.webContents.on('render-process-gone', (event, details) => {
@@ -177,6 +190,9 @@ function createMainWindow() {
         event.preventDefault();
         openExternalIfAllowed(url);
     });
+    // 저장된 전체화면을 실제 장치에서 복원한 뒤 문서를 적재한다. 실패하면 창 모드로 기동하고 원인을 기록한다.
+    try { await screenMode.restore(); }
+    catch (error) { errorLog.record('error', 'screen-mode.startup', '시작 화면 모드 복원 실패', { error }); await screenMode.request({ op: 'apply', flags: 10 }); }
     window.loadURL(START_URL);
     return window;
 }
@@ -184,11 +200,11 @@ function createMainWindow() {
 applyUserDataPaths();
 Menu.setApplicationMenu(null);
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
     registerAppProtocol(contentRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() }));
     registerPermissionPolicy();
     registerIpcHandlers();
-    mainWindow = createMainWindow();
+    await createMainWindow();
 });
 
 // 게임은 창 하나로 동작하므로 창이 모두 닫히면 맥을 포함한 모든 OS 에서 종료한다. (2026-12-01 WB04-E1506)

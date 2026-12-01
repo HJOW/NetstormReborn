@@ -11,6 +11,8 @@ import { createColorMapFiles } from './color-map-files.js';
 import { createQuitExtensions } from './quit.js';
 // CPP 목록과 즉시 해상도 변경/저장을 연결한다.
 import { createDisplayExtensions } from './display-modes.js';
+// 전체화면의 현재 상태/비동기 전환과 확인 창을 제공한다.
+import { createScreenModeExtensions } from './screen-mode.js';
 
 // 글꼴 요청은 앱 주소의 fonts로만 간다. 메인 프로세스가 개발/배포판의 외장 fonts 폴더에 대응시킨다.
 const JAPANESE_FONT_FILE = 'data/fonts/NotoSansJP-VariableFont_wght.ttf';
@@ -30,5 +32,5 @@ export async function createLocalJapaneseGlyphRasterizer({ document }) {
 // 연결된 해상도·종료·파일 저장·확인된 초기화를 제공한다. 전체화면·Edit·LAN은 각 후속 단계에서 켠다.
 export function createElectronPlatform(host = electronHost()) {
     if (!host) throw new Error('Electron 호스트 연결이 없습니다.');
-    return { kind: 'electron', capabilities: { canQuit: true, hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host), ...createQuitExtensions(host), ...createDisplayExtensions(host) }, createColorMapFiles: () => createColorMapFiles(host) };
+    return { kind: 'electron', capabilities: { canQuit: true, hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host) }, createColorMapFiles: () => createColorMapFiles(host) };
 }
