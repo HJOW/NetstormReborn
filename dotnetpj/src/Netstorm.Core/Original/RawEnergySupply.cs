@@ -322,8 +322,15 @@ public sealed class RawEnergySupply
     /// <returns>빈 요구는 1, 나머지는 대응 성공 시 수집 문자열의 원래 길이다.</returns>
     public uint Evaluate(float x, float y, uint type, uint owner, out string output)
     {
+        _reads.LifetimeCheck?.Invoke(); output = ""; return EvaluateCurrent(ref output, x, y, type, owner);
+    }
+
+    /// <summary>실제 호출자가 소유한 문자열을 빌려 우회 시 기존 내용을 그대로 보존한다.</summary>
+    public uint EvaluateCurrent(ref string output, float x, float y, uint type, uint owner)
+    {
         _reads.LifetimeCheck?.Invoke();
-        if (Override()) { output = ""; return 1; }
+        ArgumentNullException.ThrowIfNull(output);
+        if (Override()) return 1;
         string collected = Collect(x, y, type, owner); uint length = unchecked((uint)collected.Length);
         string required = _hooks.Requirement is { } requirement ? requirement(type) : throw new InvalidOperationException("에너지TYPE요구문자열미연결");
         if (required.Length == 0 || required[0] == '\0') { output = ""; return 1; }
