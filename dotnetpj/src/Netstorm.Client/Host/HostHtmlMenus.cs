@@ -11,6 +11,8 @@ public sealed class HostHtmlMenus
 {
     /// <summary>메뉴와 창이 공유하는 실제 노드 저장소.</summary>
     private readonly GumpButtonTree _tree;
+    /// <summary>메뉴와 파생 표시가 공유하는 실제 공통 트리다.</summary>
+    public GumpButtonTree Tree => _tree;
     /// <summary>생성 전 실패와 미부착 메뉴도 추적하는 HTML 소유자.</summary>
     private readonly HostHtmlWindows _windows;
     /// <summary>객체 Form 종류를 공유하는 실제 메뉴 상태다.</summary>

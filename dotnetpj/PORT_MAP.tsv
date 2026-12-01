@@ -2452,3 +2452,4 @@ cpppj/src/client/RawCampaignConstructionBindings.cpp	Netstorm.Client/Host/HostSe
 cpppj/src/client/RawCampaignConstructionBindings.cpp	Netstorm.Client/Host/HostSession.ConstructionCommand.cs	bbcd59296f2289d5303c197f081d059d4fdcd8c3	session
 cpppj/src/client/FloatingSpGump.cpp	Netstorm.Client/Gump/FloatingSpGump.cs	365dbe814d420df145d365522b25b5866f936b2c	L1
 cpppj/src/client/FloatingSpGump.h	Netstorm.Client/Gump/FloatingSpGump.cs	365dbe814d420df145d365522b25b5866f936b2c	L1
+cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/Host/HostFloatingSpGump.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	session

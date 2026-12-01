@@ -47,6 +47,8 @@ public sealed partial class GumpButtonTree
     public GumpFrameHooks FrameHooks { get; }
     /// <summary>현재 위치와 수집기.</summary>
     public GumpCollection Collection { get; }
+    /// <summary>현재 월드 좌표를 같은 트리와 수집기에 제공하는 조회 경계다.</summary>
+    private readonly GumpCollectionHooks _collectionHooks;
     /// <summary>HUD 배치와 지도 정렬/현재 표시 공급자가 공유하는 같은 트리 전역.</summary>
     public GumpTreeState TreeState { get; }
     /// <summary>부모·자식 부착기.</summary>
@@ -87,6 +89,15 @@ public sealed partial class GumpButtonTree
     /// <summary>안정된 등록 노드를 찾는다. 없는 토큰은 null이다.</summary>
     /// <param name="token">원본 포인터를 대신하는 토큰.</param>
     public GumpCreateNode? Node(uint token) => _nodes.GetValueOrDefault(token);
+
+    /// <summary>같은 현재 월드 투영을 트리 부착과 화면 수집에 한 번 연결한다.</summary>
+    public void BindWorldProjection(Func<uint, ScreenPoint> project)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        if ((_collectionHooks.Project is not null && _collectionHooks.Project != project) || (TreeHooks.Project is not null && TreeHooks.Project != project))
+            throw new InvalidOperationException("Gump 월드 투영이 이미 다른 장치에 연결됨");
+        _collectionHooks.Project = project; TreeHooks.Project = project;
+    }
 
     /// <summary>새 실제 파생 노드를 공통 소유 저장소에 할당한다. 생성과 등록은 각 원본 생성기가 수행한다.</summary>
     /// <param name="node">다른 토큰에 아직 할당되지 않은 실제 기본 또는 파생 객체.</param>
@@ -161,7 +172,7 @@ public sealed partial class GumpButtonTree
         _stoneState = new() { Color = 49, Palette = palette, BackgroundType = backgroundType, BackgroundFrame = backgroundFrame };
         _stoneState.DefaultContext[6] = _stoneState.DefaultContext[7] = 1;
         Factory = new(Create, new() { Node = Node, Allocate = Allocate }); Factory.InitializeRoot();
-        Collection = new(Create.Collection, Factory.CollectionHooks());
+        _collectionHooks = Factory.CollectionHooks(); Collection = new(Create.Collection, _collectionHooks);
         var treeHooks = TreeHooks = new GumpTreeHooks { Node = Node, Redraw = hooks.Redraw,
             Push = token => Tree!.Push(token), Attach = (token, x, y, parent, mode) => Tree!.Attach(token, x, y, parent, mode),
             Kill = token => Lifetime!.Kill(token) };
