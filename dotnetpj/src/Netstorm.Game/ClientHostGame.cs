@@ -306,6 +306,7 @@ public sealed partial class ClientHostGame : Game
             _sessionDump?.BindSession(null);
             _missionSession?.ReleasePlayerRecordViews();
             _missionRuntime?.Dispose(); _missionRuntime = null;
+            ClearNativeUserSelectionOwner();
             ReleaseCurrentMissionData();
             _missionBurning?.Dispose();
             _missionAudio?.Dispose();

@@ -2166,6 +2166,7 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.EditorC
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorCheckpoint.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.EditorInstallUi.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.SessionPackets.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.UserSelection.cs	f95a8db28ceae6c036fa0d65c1f7626bcc0c31a3	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RegionLifecycle.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/ClientSurfaceGlobals.SurfaceLifetime.cs	ca16f5c8592162239f50a041f1398bbf97669ffc	session
 cpppj/src/o/RawBridgeDraw.h	Netstorm.Core/Original/RawBridgeDraw.cs	2b77c726f7076227e66f461f9c9afdea502f9eb4	port

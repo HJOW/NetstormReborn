@@ -15,6 +15,8 @@ public sealed partial class ClientHostGame
             || !session.EditorCheckpointReady || session.EditorCheckpointRunning || !session.EditorWorldLoaded)
             throw new InvalidOperationException("운반물 준비의 같은 완료 checkpoint와 Runtime 필요");
 
+        // 선택 객체를 같은 현재 Session에 먼저 만들고 소유한다. 운반물 요청의 선택 수명 거부를 없앤다.
+        EnsureNativeUserSelection(session, _surfaceGlobals.Storage.Types, _surfaceGlobals.Storage);
         // 동맹 장치를 먼저 자동 설치한다. 무시 목록은 같은 장기 Chat 목록, Tell은 같은 현재 메뉴, 방송은 같은 전송 장치, 상태는 같은 메시지 UI를 사용한다.
         HostWarningMessages warnings = _nativeWarnings ?? throw new InvalidOperationException("동맹 상태의 실제 메시지 UI 미설치");
         session.InstallNativeAllianceDevices(

@@ -87,6 +87,7 @@ public sealed partial class ClientHostGame
             throw new InvalidOperationException("State 미션 Runtime의 실제 동기 반납 미완료");
         _missionRuntime = null;
         _missionSession = null;
+        ClearNativeUserSelectionOwner();
         _menuDirty = true;
     }
 }
