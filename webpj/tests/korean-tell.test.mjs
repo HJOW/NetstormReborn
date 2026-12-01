@@ -86,6 +86,8 @@ const NON_DISPLAY_SECTIONS = new Map([
     ['clientcheated', '원본 빈 섹션'], ['servercheated', '원본 빈 섹션'], ['serverthinksyoucheated', '원본 빈 섹션'],
     ['chalintro', '멀티플레이 메타맵 제외'], ['setislands', '표시 없는 설정 명령'], ['zsend', '서버 명령 제외'],
     ['setsize', '웹 해상도 설정 제외'], ['directdrawmanager', 'DirectDraw 제외'], ['changefirewall', '서버 진단 제외'],
+    // 전체화면 확인 본문은 데스크톱 호스트가 6개 언어로 제공하며 웹 메뉴에서는 도달하지 않는다.
+    ['directdrawverify', '웹 전체화면 제외·호스트의 presentation.screenMode 번역 제공'],
     ['gameverdiff', '단독 로컬 연결은 제품 버전이 동일'], ['playernomake', '원본 빈 섹션'], ['sacrificemenu', '미션 모드에서 보상 선택 UI를 생략'],
 ]);
 

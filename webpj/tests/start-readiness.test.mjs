@@ -71,6 +71,14 @@ test('시작 관문: 글꼴 준비가 거부돼도 음악이 실패(약속은 �
     await app._awaitStartReadiness();
 });
 
+test('시작 시각이 없어도 시계의 밀리초 경계가 0ms 최소 대기에 가짜 타이머를 만들지 않는다', { timeout: 1000 }, async (t) => {
+    const { app, timers } = readinessApp({ fonts: Promise.resolve() }); app._loadStartedAt = null;
+    let clock = 1000; // 같은 식에서 시각을 두 번 읽으면 1ms가 생기는 독립 시계다.
+    t.mock.method(Date, 'now', () => clock++);
+    await app._awaitStartReadiness();
+    assert.equal(timers.length, 1); assert.equal(timers[0].milliseconds, START_READY_TIMEOUT_MS); assert.equal(timers[0].cleared, true);
+});
+
 test('고정 최소 대기 값: 비었거나 잘못된 값은 기본, 음수·비숫자는 기본, 큰 값은 60초로 제한한다', () => {
     assert.equal(START_MIN_WAIT_MS, 6000);
     assert.equal(normalizeStartMinWaitMs(undefined), 6000);

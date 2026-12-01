@@ -52,14 +52,16 @@ function createScreenModeController({ store, getWindow, changed = () => {}, onEr
     async function request(input) {
         if (!input || typeof input !== 'object' || Array.isArray(input)) throw new TypeError('화면 모드 요청 형식이 올바르지 않습니다.');
         const keys = Object.keys(input).sort().join(','), op = input.op;
-        if (!(['toggle', 'accept', 'cancel'].includes(op) && keys === 'op') && !(['apply', 'preview'].includes(op) && keys === 'flags,op')) throw new Error('허용하지 않은 화면 모드 연산입니다.');
+        if (!(['toggle', 'accept', 'cancel', 'cursor'].includes(op) && keys === 'op') && !(['apply', 'preview'].includes(op) && keys === 'flags,op')) throw new Error('허용하지 않은 화면 모드 연산입니다.');
         if (busy) { if (op === 'cancel' || op === 'accept') { await settled; return request(input); } throw new Error('화면 모드를 전환 중입니다.'); }
         const next = ['apply', 'preview'].includes(op) ? validate(input.flags) : op === 'toggle' ? validate((flags & 1) ? saved.windowScreenFlags : saved.workingFullScreenFlags) : null;
         busy = true;
         let release; // 장치 성공/실패에 관계없이 기다리는 확인/취소 요청을 깨운다.
         settled = new Promise((resolve) => { release = resolve; });
         try {
-            if (op === 'accept') { if (previous !== null) { store.setScreenMode(flags); if (flags & 1) saved.workingFullScreenFlags = flags; previous = null; } }
+            // 원문 F12는 현재 전체화면의 비트64만 바꾸며 Accept 전의 마지막 정상 설정을 덮지 않는다.
+            if (op === 'cursor') { if (flags & 1) await change(flags ^ 64, false); }
+            else if (op === 'accept') { if (previous !== null) { store.setScreenMode(flags); if (flags & 1) saved.workingFullScreenFlags = flags; previous = null; } }
             else if (op === 'cancel') { if (previous !== null) { await change(previous, false); previous = null; } }
             else { const old = flags; await change(next, op !== 'preview'); previous = op === 'preview' ? previous ?? old : null; }
             schedule(); notify(); return read();

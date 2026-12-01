@@ -12,9 +12,11 @@ const CONFIRM = Object.freeze({
 // 경로/Node 객체 없이 제한된 화면 모드 요청과 복사 상태만 제공한다.
 export function createScreenModeExtensions(host) {
     if (!host?.screenMode) return {}; // 옛 검사/개발 호스트는 구현된 기능만 선언한다.
+    let state = { ...host.screenMode.read() }; // 프레임마다 동기 IPC를 호출하지 않는 renderer 수명의 상태 복사본이다.
+    host.screenMode.onChanged?.((next) => { state = { ...next }; });
     return {
-        'display.screenMode': () => host.screenMode.read(),
-        'display.changeScreenMode': (request) => host.screenMode.request(request),
+        'display.screenMode': () => ({ ...state }),
+        'display.changeScreenMode': async (request) => { state = { ...await host.screenMode.request(request) }; return { ...state }; },
         'presentation.screenMode': (body, target, language) => {
             if (!/^directdrawverify\(\d+\)$/iu.test(target)) return body;
             const [title, text, accept, cancel] = CONFIRM[language] ?? CONFIRM.english;

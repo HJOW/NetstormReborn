@@ -67,3 +67,10 @@ test('정상 종료는 진행 중 전환 뒤 전체화면 장치를 반납하고
     const entering=f.controller.request({op:'toggle'}), closing=f.controller.prepareQuit();await entering;await closing;
     assert.equal(f.window.isFullScreen(),false);assert.deepEqual(f.writes,[235]);assert.equal(f.controller.read().workingFullScreenFlags,235);
 });
+
+test('F12는 전체화면의 비트64만 바꾸고 창 모드/마지막 확인 설정·미리보기 복구값을 보존한다', async (t) => {
+    const f=fixture();t.after(()=>f.controller.dispose());await f.controller.request({op:'cursor'});assert.equal(f.controller.read().flags,138);assert.deepEqual(f.writes,[]);
+    await f.controller.request({op:'toggle'});await f.controller.request({op:'cursor'});assert.equal(f.controller.read().flags,171);assert.equal(f.controller.read().workingFullScreenFlags,235);assert.deepEqual(f.writes,[235]);
+    await f.controller.request({op:'cursor'});assert.equal(f.controller.read().flags,235);
+    await f.controller.request({op:'preview',flags:171});await f.controller.request({op:'cursor'});assert.equal(f.controller.read().preview,true);await f.controller.request({op:'cancel'});assert.equal(f.controller.read().flags,235);assert.deepEqual(f.writes,[235]);
+});

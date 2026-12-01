@@ -1103,16 +1103,19 @@ export class Netstorm {
         if (this._clientPaletteScreen || this._clientColorSort || !this._layout || !game) throw new Error('Client 팔레트의 중복 또는 시작 수명 누락');
         const screen = new Screen(this._layout.logicalWidth, this._layout.logicalHeight, { devices: {
             paletteChanged: (palette) => this._applyClientScreenPalette(palette), present: (rect, view) => this._presentClientScreen(rect, view),
+            // 호스트 전체화면도 같은 논리 DIB를 전송하며 CSS/DPR 확대는 기존 Presenter가 맡는다.
+            presentFullScreen: (rect, view) => this._presentClientScreen(rect, view),
         } });
         const colors = new ClientColorSortInput();
         screen.init(); screen.loadPalette(game.palette, 1);
         colors.captureWithPrimary(screen.logicalPalette());
         screen.bindColorSortInput(() => colors.logical);
         screen.initDibSection();
-        if (!screen.setMode(ScreenMode.fallbackWindowed)) throw new Error('Client Screen의 창 모드 DIB 초기화 실패');
+        if (!screen.setMode(this._hostScreenMode()?.flags ?? ScreenMode.fallbackWindowed)) throw new Error('Client Screen의 창 모드 DIB 초기화 실패');
         screen.setClip(0, 0, screen.width, screen.height);
         this._clientPaletteScreen = screen; this._clientColorSort = colors;
         this._initializeClientRenderer(screen.width, screen.height);
+        this._syncHostScreenMode();
     }
 
     // 논리 화면 크기에 맞는 Renderer와 그 변경 표를 빌리는 월드 표시 장치를 함께 교체한다.
@@ -1172,6 +1175,7 @@ export class Netstorm {
         const palette = GamePalette.parse(previous.palette().slice()), mode = previous.flags;
         const screen = new Screen(width, height, { paletteLoaded: previous.paletteLoaded, devices: {
             paletteChanged: (value) => this._applyClientScreenPalette(value), present: (rect, view) => this._presentClientScreen(rect, view),
+            presentFullScreen: (rect, view) => this._presentClientScreen(rect, view),
         } });
         screen.init(); screen.initDibSection();
         screen.bindColorSortInput(() => colors.logical); screen.bindColorMaps(() => ({ bright: colors.maps[4], dark: colors.maps[6] }));
@@ -1516,7 +1520,7 @@ export class Netstorm {
         const client = { configuration: () => this._gameData, screen: () => this._clientPaletteScreen, renderer: () => this._clientRenderer,
             gameplay: () => game, localState: () => this._clientLocal, time: () => this._gameClock.time(),
             active: () => Boolean((this._root?.ownerDocument?.hasFocus?.() ?? true) && this._input.pointer.inside), poll: (code) => this._clientInputPoll.poll(code),
-            cursor: () => { throw new Error('미션 소프트웨어 커서 장치 미연결'); } };
+            cursor: () => this.platform.extensions.invoke('display.softwareCursorDevice', () => { throw new Error('미션 소프트웨어 커서 장치 미연결'); }) };
         const app = this, rebuild = { get value() { return app._displayDirty; }, set value(value) { app._displayDirty = Boolean(value); } };
         const lookup = new RawUberRootLookup(gump);
         const buttons = { redrawRoots: () => this._clientGump.redrawRoots(), serialGump: (serial) => lookup.reference(serial),
@@ -2517,6 +2521,8 @@ export class Netstorm {
     // init 도중 실패한 반쪽 상태도 이 함수가 정리하므로 상태 이름이 아니라 루트 요소의 유무로 판단한다.
     destroy() {
         if (!this._root) return;
+        // 호스트의 최종 커서 표시 층도 같은 루트가 사라지기 전에 반납한다. 웹 기본값은 아무 작업도 하지 않는다.
+        this.platform.extensions.invoke('presentation.disposeCursor', () => {});
         // 새 앱 세대로 넘어가면 이전 비동기 종료의 완료/실패가 새 인스턴스를 종료하지 못하게 한다.
         this._quitPromise = null; this._hostQuitPending = false;
         this._settingsPanel?.close(); // 입력 중인 JSON과 DOM 사건이 이전 앱 수명을 붙잡지 않게 한다.
@@ -2701,7 +2707,8 @@ export class Netstorm {
         if (fontsReady && typeof fontsReady.then === 'function') pending.push(Promise.resolve(fontsReady).catch(() => {}));
         if (this._musicSettled && this._musicStatus === 'loading') pending.push(this._musicSettled);
         // 고정 최소 대기: 첫 적재 시작으로부터 startMinWaitMs 가 지날 때까지 남은 시간만큼 더 기다린다. 이미 지났거나 0 이면 기다리지 않는다. (2026-11-24 WB04-E1306)
-        const floor = Math.max(0, this.options.startMinWaitMs - (Date.now() - (this._loadStartedAt ?? Date.now())));
+        const now = Date.now(); // 시작 시각이 없을 때도 같은 표본을 사용해 밀리초 경계에서 가짜 양수 대기가 생기지 않게 한다.
+        const floor = Math.max(0, this.options.startMinWaitMs - (now - (this._loadStartedAt ?? now)));
         let floorTimer = null;
         if (floor > 0) pending.push(new Promise((resolve) => { floorTimer = view.setTimeout(resolve, floor); }));
         if (pending.length === 0) return;
@@ -2927,13 +2934,31 @@ export class Netstorm {
     // 호스트 장치가 없는 웹은 null이다. 현재 모드는 키/메뉴를 누르는 시점마다 다시 읽는다.
     _hostScreenMode() { return this.platform.extensions.invoke('display.screenMode', () => null); }
 
+    // 실제 OS 모드의 현재 비트를 장기 Screen·팔레트·커서에 연결한다. 웹에는 제공자가 없어 기존 모드를 유지한다.
+    _syncHostScreenMode() {
+        const mode = this._hostScreenMode(), screen = this._clientPaletteScreen;
+        if (!mode || !this._root) return;
+        if (screen && screen.flags !== mode.flags) {
+            if (!screen.setMode(mode.flags)) throw new Error('호스트 화면 모드를 논리 Screen에 적용하지 못했습니다.');
+            this._clientRenderer?.setSoftwareCursor(null, { x: 0, y: 0 }); this._clientRenderer?.invalidateAll();
+            if (this._clientKencloud) this._clientKencloud.worldRedraw().value = 1;
+        }
+        if (this._gameData) {
+            // 기존 Tell/화면 설정 조회가 같은 실제 모드를 읽게 한다. 저장 키가 아닌 현재 장치 정보다.
+            for (const [key, bit] of [['FullScreen',1],['BackBufferDib',2],['Flipping',4],['FourPage',8],['Parallax',16],['Animating',32],['SoftwareMouse',64]]) this._gameData.set(`global.dd${key}`, Number(Boolean(mode.flags & bit)), { silent: true });
+        }
+        if (this._mainMenu) this._mainMenu.dirty = true; // 모드 변경의 팔레트/DIB 갱신 뒤 메뉴 구름 배경까지 다시 합성한다.
+        this._cursorKey = null; this._displayDirty = true; this._applyCursor();
+    }
+
     // OS의 비동기 전환/파일 저장이 끝난 뒤 메뉴와 표시를 갱신한다. 중복 입력은 메인 장치가 거부한다.
     async _changeHostScreenMode(request, verify = false) {
         const current = this._hostScreenMode(); if (!current) return false;
         const previousFlags = current.flags; // 비동기 응답 중 제공자가 현재 객체를 바꿔도 복구값은 전환 전 숫자다.
         try {
             await this.platform.extensions.invoke('display.changeScreenMode', () => { throw new Error('화면 모드 제공자가 없습니다.'); }, request);
-            this._closeCampaignPopups(); this._applyLayout();
+            this._syncHostScreenMode();
+            if (request.op !== 'cursor') { this._closeCampaignPopups(); this._applyLayout(); }
             if (verify && this._hostScreenMode()?.preview) this._openTell(`DirectDrawVerify(${previousFlags})`);
             return true;
         } catch (error) { reportGameError('screen-mode', error, { request }); return false; }
@@ -3973,6 +3998,8 @@ export class Netstorm {
         const layout = this._layout;
         if (!this._canvas || !this._resources || !layout?.visible) return;
         const number = this._wantedCursor();
+        // 소프트웨어 커서를 제공한 호스트는 원본 RGBA 그림을 마지막 표시 층에 그린다. 웹은 기존 CSS 커서 경로다.
+        if (this.platform.extensions.invoke('presentation.cursor', () => false, { root: this._root, target: this._canvas, cursor: this._resources.cursors[number], layout, pointer: this._input.pointer, enabled: Boolean((this._hostScreenMode()?.flags ?? 0) & ScreenMode.softwareMouse) })) { this._cursorKey = null; return; }
         const scale = Math.max(1, Math.round(layout.scale));
         const sizeKey = `${scale}:${layout.devicePixelRatio}`;
         const key = `${number}:${sizeKey}`;
@@ -4025,6 +4052,9 @@ export class Netstorm {
         this._listen(canvas, 'pointerup', (event) => this._onPointerUp(event));
         this._listen(canvas, 'pointercancel', (event) => this._onPointerCancel(event));
         this._listen(canvas, 'pointerleave', (event) => this._onPointerLeave(event));
+        // 전체화면의 검정 여백도 실제 모니터 가장자리 입력에 포함한다. 웹/창 모드는 Canvas 입력만 유지한다.
+        this._listen(this._root, 'pointermove', (event) => { if (event.target !== canvas && this._hostScreenMode()?.fullScreen) this._onHostPointerMove(event); });
+        this._listen(this._root, 'pointerleave', (event) => { if (this._hostScreenMode()?.fullScreen) this._onPointerLeave(event); });
         // 시작·재시도 입력은 오디오 정책을 모든 포인터 종류에서 통과하도록 click 으로 받는다.
         this._listen(canvas, 'click', (event) => this._onClick(event));
         // 우클릭은 게임 입력이므로 브라우저 메뉴를 막는다.
@@ -4118,11 +4148,26 @@ export class Netstorm {
         );
         if (!point) return;
         const pointer = this._input.pointer;
+        // 호스트의 소프트웨어 커서는 레터박스에서도 실제 포인터 위치를 읽는다.
+        if (this.platform.extensions.has('presentation.cursor')) { pointer.clientX = event.clientX; pointer.clientY = event.clientY; }
         pointer.x = point.x;
         pointer.y = point.y;
         pointer.inside = point.inside;
         pointer.buttons = event.buttons ?? 0;
         pointer.type = event.pointerType || 'mouse';
+    }
+
+    // 전체화면 여백에서는 화면 끝 2픽셀만 논리 화면 끝으로 투영한다. 중간 여백에서 카메라를 움직이지 않는다.
+    _onHostPointerMove(event) {
+        this._updatePointer(event);
+        if (!this._layout?.visible || !this._campaignDisplayActive()) return;
+        const bounds = this._root.getBoundingClientRect(), pointer = this._input.pointer;
+        const left = event.clientX < bounds.left + 2, right = event.clientX >= bounds.right - 1, top = event.clientY < bounds.top + 2, bottom = event.clientY >= bounds.bottom - 1; // 물리 화면의 가장자리 조건이다.
+        if (left || right || top || bottom) {
+            pointer.x = Math.max(0, Math.min(this._layout.logicalWidth - 1, left ? 0 : right ? this._layout.logicalWidth - 1 : pointer.x));
+            pointer.y = Math.max(0, Math.min(this._layout.logicalHeight - 1, top ? 0 : bottom ? this._layout.logicalHeight - 1 : pointer.y)); pointer.inside = true;
+        }
+        this._applyCursor();
     }
 
     // 버튼을 눌렀을 때: 포커스를 받고, 화면 밖으로 끌어도 이벤트를 받도록 포인터를 붙잡는다.
@@ -4181,6 +4226,7 @@ export class Netstorm {
     // 포인터가 Canvas 를 벗어났을 때 안쪽 표시를 끈다. 가장자리 스크롤 등은 이 값을 기준으로 멈춘다.
     _onPointerLeave(event) {
         this._input.pointer.inside = false;
+        if (event.currentTarget === this._root && this.platform.extensions.has('presentation.cursor')) this._input.pointer.clientX = this._input.pointer.clientY = NaN;
         this._input.pointer.buttons = event.buttons ?? 0;
         // 펼침 메뉴의 행 강조는 포인터를 따라가므로 Canvas 밖으로 나가면 지운다. (2026-10-29 WB03-F)
         if (this._mainMenu?.popup?.pointerLeave()) this._mainMenu.dirty = true;
@@ -4206,6 +4252,8 @@ export class Netstorm {
         if (this._hostQuitPending) { event.preventDefault(); return; }
         // Alt+Enter는 채팅/모달보다 먼저 전환하며 자동 반복과 IME 조합은 무시한다. 웹 제공자는 없으므로 기존 입력을 유지한다.
         if (event.altKey && ['Enter', 'NumpadEnter'].includes(event.code) && this._hostScreenMode()) { event.preventDefault(); if (!event.repeat && !event.isComposing && !this._clientComposing) void this._changeHostScreenMode({ op: 'toggle' }); return; }
+        // 원문 F12는 모달보다 먼저 현재 전체화면의 소프트웨어 커서 비트64만 바꾼다. 웹/창 모드는 기존 키 처리다.
+        if (event.code === 'F12' && this._hostScreenMode()?.fullScreen) { event.preventDefault(); if (!event.repeat && !event.isComposing && !this._clientComposing) void this._changeHostScreenMode({ op: 'cursor' }); return; }
         this._clientInputPoll.recordKeyDown(event.code, this._input.keys.has(event.code) || event.repeat);
         this._input.keys.add(event.code);
         // 시작 title 그림 중에는 아무 키나 누르면 남은 그림을 건너뛴다(자동 반복은 무시). (2026-11-22 WB04-E1184)
@@ -4508,9 +4556,9 @@ export class Netstorm {
         const parent = (players[at] | (players[at + 1] << 8) | (players[at + 2] << 16) | (players[at + 3] << 24)) >>> 0;
         if (!parent) return;
         if (parent > 65535 || parent >= storage.pool.capacity) throw new RangeError('번개 기술 부모의 실제 SID 범위');
-        const process = new ThunderProcess(false, {
+        const process = new ThunderProcess(this._hostScreenMode()?.fullScreen ?? false, {
             wallSeconds: () => clock.wallSeconds(),
-            fullScreen: () => false,
+            fullScreen: () => this._hostScreenMode()?.fullScreen ?? false,
             readPalette: (start, count, destination) => {
                 const pal = screen.palette();
                 // 요청한 부분 팔레트 [start, start+count) 의 BGRX 바이트를 ScreenColor 객체로 채운다.

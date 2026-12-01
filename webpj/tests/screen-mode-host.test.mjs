@@ -36,3 +36,25 @@ test('Alt+Enter는 모달보다 먼저 처리하고 반복/IME는 전환하지 �
     app._onKeyDown(event);assert.deepEqual(calls,['prevent',{op:'toggle'}]);
     calls.length=0;app._onKeyDown({...event,repeat:true});app._onKeyDown({...event,isComposing:true});assert.deepEqual(calls,['prevent','prevent']);
 });
+
+test('F12는 현재 전체화면의 커서 전환만 요청하고 반복/IME·모달로 새지 않는다', () => {
+    const calls=[],app=new Netstorm({platform:{extensions:{'display.screenMode':()=>({flags:235,fullScreen:true})}}});
+    app._changeHostScreenMode=(request)=>calls.push(request);
+    const event={code:'F12',preventDefault:()=>calls.push('prevent')};app._onKeyDown(event);assert.deepEqual(calls,['prevent',{op:'cursor'}]);
+    calls.length=0;app._onKeyDown({...event,repeat:true});app._onKeyDown({...event,isComposing:true});assert.deepEqual(calls,['prevent','prevent']);
+});
+
+test('호스트 모드의 현재 비트가 동일 Screen/장치 정보에 반영되고 웹에는 변경하지 않는다', () => {
+    const calls=[],app=new Netstorm({platform:{extensions:{'display.screenMode':()=>({flags:235,fullScreen:true})}}});
+    app._root={};app._mainMenu={dirty:false};app._clientPaletteScreen={flags:138,setMode:(flags)=>{calls.push(flags);return true;}};app._gameData={set:(key,value)=>calls.push([key,value])};app._applyCursor=()=>calls.push('cursor');
+    app._syncHostScreenMode();assert.equal(calls[0],235);assert.ok(calls.some((entry)=>Array.isArray(entry)&&entry[0]==='global.ddSoftwareMouse'&&entry[1]===1));assert.equal(calls.at(-1),'cursor');
+    assert.equal(app._mainMenu.dirty,true);
+    const web=new Netstorm();web._root={};web._clientPaletteScreen={setMode:()=>{throw new Error('웹 모드 변경 금지');}};web._syncHostScreenMode();
+});
+
+test('전체화면 레터박스는 실제 모니터 끝에서만 논리 화면 끝으로 투영한다', () => {
+    const app=new Netstorm({platform:{extensions:{'presentation.cursor':()=>true}}});app._layout={visible:true,logicalWidth:1024,logicalHeight:768};app._root={getBoundingClientRect:()=>({left:0,top:0,right:1920,bottom:1080})};app._canvas={getBoundingClientRect:()=>({left:240,top:0,right:1680,bottom:1080,width:1440,height:1080})};app._campaignDisplayActive=()=>true;app._applyCursor=()=>{};
+    app._onHostPointerMove({clientX:100,clientY:400});assert.equal(app._input.pointer.inside,false);
+    app._onHostPointerMove({clientX:0,clientY:400});assert.equal(app._input.pointer.x,0);assert.equal(app._input.pointer.inside,true);assert.equal(app._input.pointer.clientX,0);
+    app._onHostPointerMove({clientX:1919,clientY:400});assert.equal(app._input.pointer.x,1023);assert.equal(app._input.pointer.inside,true);
+});
