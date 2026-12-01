@@ -6,7 +6,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-01, 마지막 완료 단위 WB04-E1530·Edit 목록 UI, 작업 진행 중)
+### 0.1 현재 값 (2026-12-01, 마지막 완료 단위 WB04-E1531·편집 세션 준비 부모, 작업 진행 중)
 
 - **webpj 실행·플레이**
   - **화면·메뉴:** 브라우저 ‘클릭하여 시작’(첫 적재 뒤 최소 6초, E1308), 시작 title 그림, 메인 메뉴·캠페인/데모 목록·도움말·옵션·Credits와 개발용 지형 미리보기가 동작한다. 옵션에는 Reset All 게임 안 확인 창, 6개 언어 선택(E1504), 프레임 출력 기본·향상(잠김)(E1503), 모드 관리(E1483), 설정·진행 JSON 복사/불러오기(E1487)가 있다. Campaign ▸ Skirmish 구분선과 선택 아이콘은 원본 자료로 맞췄다(E1489, [근거](docs/webpj-skirmish-selection-icons-20261129.md)).
@@ -30,7 +30,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **미완성:** 다중 모니터 물리 확인(EL-5c3)·업스케일(EL-6)·MCP(EL-7)·Edit(EL-8)·LAN/로컬 서버(EL-9)·ARM64 실제 실행/다른 OS 배포(EL-11b3·c·d)·CSP(EL-12).
 - **elecpj 원본과의 동일성:** 게임 코어는 webpj의 L2·L3 판정을 공유한다(플랫폼 주입 뒤 웹 기본값 L2 세 화면비0픽셀 E1508, Electron 두 실행의 90/130프레임 화면·덤프 동일 E1516). cpppj와 직접 맞춘 것은 `options.cfg` 왕복(E1513)·해상도 표(E1520)·로그 규칙(E1517)이며 Electron 창의 cpppj 오라클 L2 대조는 후속이다.
 - **기준 값(2026-12-01 정리 재확인)**
-  - **마지막 완료 단위:** E1530(EL-8a3b Edit·50행 두 열/무제한 목록·640×480 스크롤·영어/한국어 실제 배포·Node26 전체7,092, [근거](docs/elecpj-editor-list-ui-20261201.md)). 단위 번호는 [완료 이력 요약](#e951-e1081), E1500·E1501은 당시 중단한 관찰 기록이다.
+  - **마지막 완료 단위:** E1531(EL-8b1 선택·신규 자료 순수 부모, 독립x86 5,072행·Electron97·Node22집중6, 실제 편집 설치는b2·b3에 남음, [근거](docs/elecpj-editor-entry-parents-20261201.md)). 단위 번호는 [완료 이력 요약](#e951-e1081), E1500·E1501은 당시 중단한 관찰 기록이다.
   - **최신 cpppj:** 제품1433·배포 ZIP1431(제품1428, 1433 수정 미포함). 웹 이식 기준선 `225553df`(제품 1313)와 고정 오라클은 자동 교체하지 않으며 16:9 1280 확인용 CP1384 오라클(`3f12a2bd4`)만 따로 있다. **표시·모드·LAN·진단20행과 제외13행 판정 완료(E1511). 웹 판정 필요0(정리 때 재실행도0, `f2a590fd7` 뒤 `cpppj/src` 변경 없음)이며 Electron LAN 반영은 EL-9f에 남는다([3.6](#cpp-delta)).**
   - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,899,334바이트(E1530, 크기 관문9,900,000바이트), Electron 번들5,919,510바이트(Git 제외), 공개 자산 매니페스트509파일(E1504), fixture manifest1,340항목.
   - **작업 지시(2026-12-01 재개):** 사용자 goal로 이 문서의 작업을 재개했다. 단위별 문서 갱신·로컬 커밋, 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 나머지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 1-3/1-4는 사용자 완주와 기존 자동 관찰 기록을 보존한다([당시 인계](docs/webpj-supported-autoplay-pause-20261129.md)). 사람 검수·물리 환경·외부 자료 대기는 새 결과 없이 완료로 바꾸지 않는다.
@@ -38,18 +38,18 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **재적용 금지:** CP 오류 문맥/Residence/epoch 초안은 E1390~E1392 제품에 반영했다. `webpj/extracted/cpp-post1381-plan-20261127.json`의 clock 판정은 E1392로 대체됐다.
 - **전체 회귀**
   - **최신 전체 수행:** Node26.13.0 E1530 **7,092/7,092**(718.90초), Node22.23.5 E1528 **7,092/7,092**(891.34초). 둘 다 실패/취소/미실행0이다. [E1530](docs/elecpj-editor-list-ui-20261201.md)·[E1528](docs/elecpj-editor-workspace-20261201.md). 이전 실패/교정은 [E1522](docs/elecpj-fullscreen-input-20261201.md)·[E1520](docs/elecpj-resolution-20261201.md)에 보존한다.
-  - **주기:** E1530 완료 뒤 v26=0/4(다음E1534), v22=2/8(다음E1536)이다. elecpj 검사는 단위마다 함께 돌린다(0.5절).
+  - **주기:** E1531 완료 뒤 v26=1/4(다음E1534), v22=3/8(다음E1536)이다. elecpj 검사는 단위마다 함께 돌린다(0.5절).
   - **Chromium:** E1313 전 미션 시작 상태 옵트인 전체 32/32 통과. 기존 전체 e2e는 E1312 199건 중 186 통과·12 옵트인 미실행·한국어 브리핑 1건 부하 중 시간 초과(단독·3회 반복 통과)다. 고정 시각 L2·L3 e2e와 단위별 검사 목록은 [E1327 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261124-through-wb04-e1327)과 각 단위 문서를 따른다.
 
 <a id="next"></a>
 
 #### 다음 작업
 
-- **2026-12-01 goal 진행:** E1521~1525 전체화면/Windows 배포, E1526~1530 파일/목록/이관/IPC·Edit UI를 완료했다. Node26·22 전체는 각7,092/7,092다. 다음은 E1531 편집 세션의 선택·신규 자료 부모다. EL-5c3는 DISPLAY1 하나, EL-11b3는ARM64 실제 장치 확인을 대기한다. 각 단위의 근거는 아래 완료 이력에 있다.
+- **2026-12-01 goal 진행:** E1521~1525 전체화면/Windows 배포, E1526~1530 맵 목록 전체, E1531 선택·신규 자료 부모를 완료했다. Node26·22 전체는 각7,092/7,092다. 다음은 E1532부터 편집 세션의 실제 등록·파일 장치(b2)다. EL-5c3는 DISPLAY1 하나, EL-11b3는ARM64 실제 장치 확인을 대기한다. 각 단위의 근거는 아래 완료 이력에 있다.
 
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다. 끝낸 EL-0~EL-5b·E1511·E1518은 [완료 이력 요약](#e951-e1081)에 있다.
 
-1. **elecpj EL-8 Edit(E1531부터).** 맵 목록a(파일·메타·이관·IPC·메뉴/스크롤)는E1526~1530 완료다. 편집 세션 → 저장 → Test Battle → 시나리오 UI 순서다. 이후 EL-9 → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13([7.3절](#elecpj-board)). EL-5c3 다른 모니터와 EL-11b3 ARM64 실제 실행은 물리 증거 대기로 유지한다.
+1. **elecpj EL-8 Edit(E1532부터).** 맵 목록a는E1526~1530, 선택·신규 자료 부모b1은E1531 완료다. 실제 파일/등록 b2 → 편집 세션·입력 b3·b4 → 저장 → Test Battle → 시나리오 UI 순서다. 이후 EL-9 → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13([7.3절](#elecpj-board)). EL-5c3 다른 모니터와 EL-11b3 ARM64 실제 실행은 물리 증거 대기로 유지한다.
 2. **M4 사용자 확인·제보 후속(3.1절).** 캠페인2 나머지·캠페인3·사제 훈련 ‘비밀’·튜토리얼 후반 목표 수행과 한국어 중간 안내·문장 검수, 신규3개 언어 문장 교정(3.9절)은 사용자 직접 확인으로 유지한다.
 3. **물리 환경 대기 — M5(3.2절).** 실제 모니터의 기본 모드 표시·향상 잠금, 모니터 이동/OS 배율, 와이드 전투 육안·청취. headless·원격 결과로 대신하지 않는다.
 4. **모딩 공통 적합성(3.7절14차).** DN MOD-2~4 결과가 나오면 같은 입력으로 대조한다.
@@ -79,6 +79,7 @@ webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따
 - elecpj Edit 이관 장부 E1528(EL-8a2b, 최초 복사/삭제 표식/중단/손상/두 프로세스 lease·Electron83·Node22 정기7,092/7,092, [근거](docs/elecpj-editor-workspace-20261201.md))
 - elecpj Edit 목록 IPC E1529(EL-8a3a, 실제 배포502/503개·선택/손상 복구/종료0·게임자료507개 보존/별도fort433개·Electron88, [근거](docs/elecpj-editor-catalog-ipc-20261201.md))
 - elecpj Edit 목록 UI E1530(EL-8a3b, 원본x86 1,728입력·50행 두 열/캐시/끝 창·640 스크롤·영어/한국어 실제503개·Electron91/Chromium3/Node26전체7,092, [근거](docs/elecpj-editor-list-ui-20261201.md))
+- elecpj 편집 세션 준비 E1531(EL-8b1, FortSelection·RawNewFort 원본x86 5,072행·공유 큐/문자열/manager ctor·부분 효과·Electron97/Node22집중6, 실제 설치는후속, [근거](docs/elecpj-editor-entry-parents-20261201.md))
 - elecpj 전체화면 전환·저장 E1521(EL-5c1, [근거](docs/elecpj-fullscreen-transition-20261201.md))
 - elecpj EL-1 실행 셸 E1507 · EL-2a~c 플랫폼 선언·저장 어댑터·호스트 경계 E1508~E1510 · CPP 변경 판정 E1511 · EL-3a~d 사용자 루트·native 설정·Reset All 종료·색표 캐시 E1512~E1514·E1516 · EL-7 대안 확정 E1515 · EL-4 로그 E1517 · 한국어 메인 메뉴 폭 E1518 · EL-5a·b 종료·즉시 해상도 E1519~E1520
 - 전체 회귀 E1397~E1504(이력은 위 보관본 표의 ‘전체 회귀’ 행)·E1508·E1510·E1512·E1514·E1518·E1520(0.1 전체 회귀)
@@ -390,7 +391,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 - `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·IPC·권한/외부 링크 정책·문자열 파일 저장·사용자 루트·options.cfg·색표 캐시·오류 로그·종료 게이트·화면 IPC, Electron 프로필을 사용자 데이터 루트의 `ElectronProfile`로), `elecpj/preload`(sandbox, `window.netstormHost`의 kind·info·quit·닫기 요청과 제한된 storage·colorCache·log·display·resetAll API만 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools/port-map-seed.mjs`.
 - 번들은 webpj의 webpack·Terser·ESLint 관문·모드 실행기 플러그인을 빌려 써서 webpack 인스턴스를 하나로 맞춘다. elecpj 번들은 Git에 넣지 않는다(D-EL-1).
-- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). 현재 상태는 todo186·partial1(`EditorFiles` E1526)·port3(`RawSoloMapList`·`SoloMapCatalog` E1527·`TellMapMenus` E1530)·skip12·adapt7(호스트6행E1510~1522·`EditorMapCatalogFiles` E1528)·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
+- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). 현재 상태는 todo184·partial1(`EditorFiles` E1526)·port5(목록3행E1527·1530, `FortSelection`·`RawNewFort` E1531)·skip12·adapt7(호스트6행E1510~1522·`EditorMapCatalogFiles` E1528)·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
 - **경계 검사:** `webpj/tests/elecpj-separation.test.mjs`(webpj 전체 회귀에 포함)가 `webpj/www`의 elecpj import·require를 막고 webpj 번들 진입·출력을 고정한다.
 
 <a id="elecpj-board"></a>
@@ -409,7 +410,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-5 | 해상도·전체화면·종료 | 일부(a·b·c1·c2 완료 E1519~1522, c3 물리 확인 남음) |
 | EL-6 | 업스케일링(8차)·안티앨리어싱(후순위) | 미착수 |
 | EL-7 | 4차 MCP(WebMCP, 미지원 시 electron-mcp-server) | 미착수·대안 확정(E1515) |
-| EL-8 | Edit(5차 맵 목록·9차 시나리오) | 진행 중(a 맵 목록/파일/스크롤 E1526~1530 완료) |
+| EL-8 | Edit(5차 맵 목록·9차 시나리오) | 진행 중(a 맵 목록 E1526~1530·b1 선택/신규 부모 E1531 완료) |
 | EL-9 | LAN 멀티(3차·로컬 서버) | 미착수 |
 | EL-10 | 10차 멀티·Edit 관련 버그 | 미착수 |
 | EL-11 | 배포 스크립트·패키징 | 일부(a·b1·b2·e E1523~1525 완료, b3 ARM64 실제 실행·c·d 남음) |
@@ -450,6 +451,10 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
       - [x] EL-8a3a 목록 IPC(E1529) — 보호 루트/자기 최상위 호출자·제한 요청·메타/실패·종료 반납, 실제 배포502/503개와 손상 복구·정상 종료0, Electron88/88. 편집 자료는별도editor-maps, 게임자료507개 동일. [근거](docs/elecpj-editor-catalog-ipc-20261201.md)
       - [x] EL-8a3b 메뉴·스크롤(E1530) — Edit 단추·LoadEditable·50행 두 열·캐시/무제한·640 스크롤, 영어/한국어 실제 배포503개·1-1 진입/종료0, Electron91·Chromium3·Node26전체7,092 통과. [근거](docs/elecpj-editor-list-ui-20261201.md)
   - [ ] EL-8b 편집 세션 — UberEditor·RawNewFort·NewFortManagerDevices·Editor island 단위·RawIslandAdd/Placement·RawBridgeEditor. 완료 기준: 새 맵 생성과 섬·다리 배치 조작 검사.
+    - [x] EL-8b1 선택·신규 자료 부모(E1531) — FortSelection·RawNewFort 순수 부모, 원본x86 5,072행·Electron97/Node22집중6 일치. 실제 편집 설치는b2·b3에 남는다. [근거](docs/elecpj-editor-entry-parents-20261201.md)
+    - [ ] EL-8b2 실제 파일·등록 장치 — Subscriber ID/읽기/쓰기/변경과 NewFortManagerDevices·EditorFortFileDevices·기존 Fort 설치 부모. 완료 기준: 같은 Template/현재 파일/난수 저장소를 통한 신규/기존 맵 준비 검사.
+    - [ ] EL-8b3 편집 Session·상태·입력 — UberEditor·State1/4·기존/신규 편집 월드 설치·편집 모드/팔레트/입력 연결. 완료 기준: 실제 기존 맵 열기·새 맵 진입/종료와 같은 Session 확인.
+    - [ ] EL-8b4 섬·다리 조작 — Editor island UI/bitmap/drag/layout·RawIslandAdd/Placement·RawBridgeEditor. 완료 기준: 실제 새 맵의 섬/다리 배치·이동·삭제 검사.
   - [ ] EL-8c 저장 — NativeFortSnapshot·RawDataManagerFileSave·RawFortSubscriber*·RawDeckRestore, 신규 맵은 사용자 `CustomMaps`. 완료 기준: elecpj가 저장한 fort를 cpppj가 열고 cpppj fort를 elecpj가 연다.
   - [ ] EL-8d Test Battle·복귀 — EditorTestBattle·EditorLocalTransport·EditorSaveGoMain, english 파일 없을 때 기본 내용 자동 생성(9차 버그). 완료 기준: english 없는 새 맵의 Test Battle 진입·복귀.
   - [ ] EL-8e 시나리오 편집 UI(9차) — UberScenario·ScenarioDocument·EditorScenario*(cpppj S1~S4). 완료 기준: 초기 자본·테크·적 구성·동맹 편집이 english 파일에 저장되고 Test Battle에 반영된다.

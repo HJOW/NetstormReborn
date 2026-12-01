@@ -39,7 +39,7 @@ cpppj/src/client/EditorTestBattle.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/ExistingEditorAfterCheckpoint.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/FontFaceEncoding.cpp	host	elecpj/src/platform/game-platform.js;webpj/www/platform/glyph-rasterizer.js	759d11f2a	adapt	[exclude-host]; WB04-E1510: adapt 완료: Windows ACP 글꼴명 대신 FontFace/Unicode를 사용한다(E1508). 외장 글꼴/취소 수명 검증.
 cpppj/src/client/FortCoreDataLoad.cpp	mp			todo	[exclude-mp]
-cpppj/src/client/FortSelection.cpp	edit			todo	[exclude-edit]
+cpppj/src/client/FortSelection.cpp	edit	src/editor/fort-selection.js	f4493776a781121067e3a5781d2c9831ed332111	port	[exclude-edit] WB04-E1531: 독립 x86 3672입력의 pending/next·현재 슬롯/owner·State 부분쓰기·효과 순서와 실제80문자열/40입력 고리를 보존했다. 실제 편집 설치는 EL-8b2·b3에 남는다.
 cpppj/src/client/FortSubscriberClient.cpp	edit			todo	[exclude-edit]
 cpppj/src/client/FsrConstants.cpp	host		909e2363d	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-6: D3D/HLSL 대신 WebGL2 또는 준하는 업스케일 표시 경로로 연결한다. 구현 대기.
 cpppj/src/client/GpuPresenter.cpp	host		8e24aa528	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-6: D3D/HLSL 대신 WebGL2 또는 준하는 업스케일 표시 경로로 연결한다. 구현 대기.
@@ -143,7 +143,7 @@ cpppj/src/o/RawFortSubscriberWrite.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawIslandAdd.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawIslandPlacement.cpp	edit			todo	[exclude-edit]
 cpppj/src/o/RawLocalServerDiscovery.cpp	mp			todo	[exclude-mp]
-cpppj/src/o/RawNewFort.cpp	edit			todo	[exclude-edit]
+cpppj/src/o/RawNewFort.cpp	edit	src/editor/raw-new-fort.js	51e2d8f48ac7949ce094a88748cb9c0689ae3505	port	[exclude-edit] WB04-E1531: 독립 x86 manager48/자료1248/부재26/비트78 전체 관측의 헤더·276BYTE manager·현재 handle/owner·난수/float32 SP·State/부분효과 순서 일치. 실제 장치는 EL-8b2·b3에 남는다.
 cpppj/src/o/RawOrdinaryBattleStart.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawPacketDelay.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawProcessSummary.cpp	host		7be35b467	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-4/EL-7: 할당/프로세스 종료와 객체·프로세스 덤프는 JS 예외/렌더러 감시·사용자 logs/Diagnostics로 연결한다. 구현 대기.
