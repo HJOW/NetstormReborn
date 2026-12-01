@@ -32,6 +32,7 @@ elecpj/
 - 게임 코어는 `webpj/www` 하나뿐이다. elecpj 전용 코드는 이 폴더에만 두고, `webpj/www` 는 elecpj 를 import 하지 않는다(`webpj/tests/elecpj-separation.test.mjs` 가 검사). webpj 는 지금처럼 `www` 폴더를 그대로 배포한다.
 - webpj 가 "웹 범위 밖"으로 명시 오류를 던지는 지점은 EL-2 에서 "주입된 구현이 있으면 부르고, 없으면 같은 오류"인 확장 지점으로 바꾼다. 웹은 아무것도 주입하지 않으므로 동작이 그대로다.
 - 공유 소스를 고친 단위는 webpj 와 elecpj 양쪽 검사를 모두 통과해야 한다.
+- 렌더러 진입점은 `new Netstorm({ platform })`에 기능 선언·일본어 로컬 글꼴 제공자를 주입한다(EL-2a). 웹 기본값의 화면·덤프는 기존 오라클과 같다. 저장소·Edit·LAN은 각 후속 단계에서 연결한다. [검증](../docs/elecpj-platform-declaration-20261201.md)
 - 렌더러·모드 실행 환경에는 Node.js API 를 노출하지 않는다(contextIsolation·sandbox·nodeIntegration 꺼짐). 자동 업데이트·충돌 보고 업로드는 쓰지 않는다.
 
 ## 준비와 명령

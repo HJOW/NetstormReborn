@@ -30,7 +30,7 @@ const REPO_ROOT = path.resolve(ELECPJ_ROOT, '..');
 function contentRoots({ isPackaged, resourcesPath, execPath, platform, appPath }) {
     if (!isPackaged) {
         const data = path.join(REPO_ROOT, 'webpj', 'www', 'data');
-        return { app: path.join(ELECPJ_ROOT, 'app'), data, fonts: path.join(data, 'fonts') };
+        return { app: path.join(ELECPJ_ROOT, 'app'), data, fonts: path.join(REPO_ROOT, 'fonts') };
     }
     const fonts = platform === 'darwin' ? path.join(resourcesPath, 'fonts') : path.join(path.dirname(execPath), 'fonts');
     return { app: path.join(appPath, 'app'), data: path.join(resourcesPath, 'data'), fonts };

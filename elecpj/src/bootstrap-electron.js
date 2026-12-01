@@ -5,11 +5,12 @@
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 import { Netstorm } from '../../webpj/www/netstorm.js';
 import { electronHost } from './platform/host-bridge.js';
+import { createElectronPlatform } from './platform/game-platform.js';
 
 // 게임 앱을 만들어 시작하고, 호스트 실행 환경을 콘솔에 한 번 기록한다. 개발자 콘솔·향후 e2e 가 쓰도록 window.netstorm 으로 노출한다. (2026-12-01 WB04-E1506)
 function start() {
     document.getElementById('netstorm_boot')?.remove();
-    const netstorm = new Netstorm();
+    const netstorm = new Netstorm({ platform: createElectronPlatform() });
     netstorm.init(document.getElementById('netstorm_root'));
     window.netstorm = netstorm;
     electronHost()?.info().then((info) => console.info('[elecpj] 호스트 실행 환경', info), (error) => console.warn('[elecpj] 호스트 정보를 읽지 못했습니다.', error));

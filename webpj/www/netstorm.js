@@ -29,6 +29,7 @@ import { buildEuropeanSupport, EUROPEAN_LANGUAGES } from './assets/european-asse
 import { EUROPEAN_UI } from './assets/european-ui.js';
 import { JAPANESE_BUNDLE, JAPANESE_FONT_FAMILY } from './assets/japanese-asset-config.js';
 import { createJapaneseGlyphRasterizer } from './platform/japanese-font.js';
+import { createGamePlatform } from './platform/game-platform.js';
 import { KOREAN_FONT_FAMILY } from './assets/korean-font-config.js';
 import { AudioSystem, createAudioContext, volumeStepToCentibels } from './audio/audio-system.js';
 import { SoundList } from './audio/sound-list.js';
@@ -604,6 +605,8 @@ function readQueryParams() {
 export class Netstorm {
     // 앱을 만든다. DOM 은 init 에서 만든다.
     constructor(options = {}) {
+        // 호스트 기능 선언과 선택적 제공자다. 기본 웹은 기존 경로를 그대로 사용한다.
+        this.platform = createGamePlatform(options.platform);
         const params = readQueryParams();
         // 화면비 설정이다. 모르는 값이면 자동으로 대체한다.
         const requestedAspect = options.aspect ?? params.get('aspect') ?? AUTO_ASPECT;
@@ -2722,7 +2725,7 @@ export class Netstorm {
             if (generation !== this._loadGeneration) return null;
             // 공용 번역의 실제 문자를 글꼴 선적재에 사용한다. 텍스트를 외부URL에 넣지 않는다.
             const text = [...files.values()].map((bytes) => new TextDecoder('utf-8').decode(bytes)).join('');
-            const support = await buildJapaneseSupport(files, { createRasterizer: () => createJapaneseGlyphRasterizer({ document: this._root.ownerDocument, text }) });
+            const support = await buildJapaneseSupport(files, { createRasterizer: () => (this.platform.createJapaneseGlyphRasterizer ?? createJapaneseGlyphRasterizer)({ document: this._root.ownerDocument, text }) });
             // 기다리는 동안 취소한 세대의 스타일시트는 현재 앱에 남기지 않는다.
             if (generation !== this._loadGeneration) { support.unicode.rasterizer.dispose(); return null; }
             return support;

@@ -1,0 +1,25 @@
+// Electron의 호스트 기능 선언과 배포판 일본어 글꼴을 공유 게임에 주입한다. Node API는 사용하지 않는다.
+import { createRegisteredGlyphRasterizer } from '../../../webpj/www/platform/glyph-rasterizer.js';
+import { JAPANESE_FONT_FAMILY } from '../../../webpj/www/assets/japanese-asset-config.js';
+import { electronHost } from './host-bridge.js';
+
+// 글꼴 요청은 앱 주소의 fonts로만 간다. 메인 프로세스가 개발/배포판의 외장 fonts 폴더에 대응시킨다.
+const JAPANESE_FONT_FILE = 'data/fonts/NotoSansJP-VariableFont_wght.ttf';
+
+// 외장 가변 TTF를 실제 FontFace로 준비한 뒤 공용 Canvas 래스터라이저를 만든다. 반납/실패 시 자신이 등록한 face만 제거한다.
+export async function createLocalJapaneseGlyphRasterizer({ document }) {
+    const view = document.defaultView, FontFaceClass = view.FontFace;
+    const url = new URL(JAPANESE_FONT_FILE, document.baseURI);
+    const face = new FontFaceClass(JAPANESE_FONT_FAMILY, `url("${url.href}")`, { weight: '100 900', style: 'normal' });
+    try {
+        await face.load();
+        document.fonts.add(face);
+        return createRegisteredGlyphRasterizer({ document, family: JAPANESE_FONT_FAMILY, releaseFonts: () => document.fonts.delete(face) });
+    } catch (error) { document.fonts.delete(face); throw error; }
+}
+
+// 현재 연결된 호스트 기능만 광고한다. 표시 모드·파일 저장·Edit·LAN은 각 후속 단계에서 켠다。
+export function createElectronPlatform(host = electronHost()) {
+    if (!host) throw new Error('Electron 호스트 연결이 없습니다.');
+    return { kind: 'electron', capabilities: { canQuit: true, hasDisplayModes: false, storageKind: 'localStorage' }, createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer };
+}
