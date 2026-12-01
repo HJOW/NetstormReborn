@@ -29,7 +29,7 @@ import { buildEuropeanSupport, EUROPEAN_LANGUAGES } from './assets/european-asse
 import { EUROPEAN_UI } from './assets/european-ui.js';
 import { JAPANESE_BUNDLE, JAPANESE_FONT_FAMILY } from './assets/japanese-asset-config.js';
 import { createJapaneseGlyphRasterizer } from './platform/japanese-font.js';
-import { createGamePlatform } from './platform/game-platform.js';
+import { createGamePlatform, getPlatformStorage, createPlatformColorMapFiles } from './platform/game-platform.js';
 import { KOREAN_FONT_FAMILY } from './assets/korean-font-config.js';
 import { AudioSystem, createAudioContext, volumeStepToCentibels } from './audio/audio-system.js';
 import { SoundList } from './audio/sound-list.js';
@@ -64,7 +64,7 @@ import { appendRendererCloudDirty, refreshRendererCloudBackground } from './rend
 import { CampaignRendererDrawing } from './render/campaign-renderer-drawing.js';
 import { GumpRedraw } from './render/gump-redraw.js';
 import { GumpDrawState, GumpPixelTarget, setGumpDrawClip } from './render/gump-draw.js';
-import { Settings, findSettingKey, getLocalStorage } from './platform/settings.js';
+import { Settings, findSettingKey } from './platform/settings.js';
 import { Progress, isProgressKey } from './platform/progress.js';
 import { reportGameError } from './platform/error-reporting.js';
 import { BrowserInputPoll } from './platform/browser-input-poll.js';
@@ -86,7 +86,6 @@ import { ClientNsInfoGlobals } from './core/client-ns-info-globals.js';
 import { QuickHelpPopupState } from './ui/quick-help-popup-state.js';
 import { ClientKencloudGlobals } from './core/client-kencloud-globals.js';
 import { ClientColorSortInput } from './core/client-color-sort-input.js';
-import { MemoryColorMapFiles } from './core/color-map-files.js';
 import { ClientHtmlWindowGlobals } from './core/client-html-window-globals.js';
 import { ClientConnectionGlobals } from './core/client-connection-globals.js';
 import { ClientConnectionActivityGlobals } from './core/client-connection-activity-globals.js';
@@ -612,7 +611,7 @@ export class Netstorm {
         const requestedAspect = options.aspect ?? params.get('aspect') ?? AUTO_ASPECT;
         // 확정된 옵션 모음이다.
         this.options = {
-            language: normalizeLanguage(options.language ?? params.get('lang') ?? savedLanguage(globalThis.localStorage) ?? detectBrowserLanguage()),
+            language: normalizeLanguage(options.language ?? params.get('lang') ?? savedLanguage(getPlatformStorage(this.platform, globalThis)) ?? detectBrowserLanguage()),
             debug: options.debug ?? params.has('debug'),
             previewMap: options.previewMap ?? (params.has('map') ? params.get('map') || 'savetheisland' : null),
             fillWindow: options.fillWindow ?? true,
@@ -713,7 +712,7 @@ export class Netstorm {
         // 논리 화면에 대응하는 실제 Renderer와 월드 변경 영역 전달 장치다.
         this._clientRenderer = null; this._clientSurfaceDisplay = null; this._clientRendererFrame = null;
         // 설치 폴더에 쓰지 않는 색표 캐시는 같은 페이지의 앱 재시작 사이에 유지한다.
-        this._clientColorMapFiles = new MemoryColorMapFiles();
+        this._clientColorMapFiles = createPlatformColorMapFiles(this.platform);
         // Client 공통 Player·Core·Template과 Subscriber는 Session보다 오래 산다.
         this._clientSubscriber = null; this._clientGameplay = null; this._clientCoreData = null; this._clientPlayers = null; this._clientTemplates = null;
         // 자산 적재 뒤 구성해 Session보다 오래 유지하는 월드 물리와 Kernel이다.
@@ -929,7 +928,7 @@ export class Netstorm {
         this._clientImePending = null;
         this._audioStatus = 'none';
         // 저장된 설정을 읽는다(저장소를 쓸 수 없으면 기본값으로 계속). 호스트가 음량을 정했으면 저장하지 않고 우선 적용한다. (2026-10-29 WB03-F)
-        const storage = getLocalStorage(doc.defaultView);
+        const storage = getPlatformStorage(this.platform, doc.defaultView);
         // 검증 적재는 앱 종료에 즉시 취소한다. 실행 Worker는 관리자가 마지막 사건 뒤 반납한다.
         const modView = doc.defaultView, modValidation = new AbortController(); this._modValidation = modValidation;
         const modStore = new ModStore({ storage, validatePackage: (input) => validateModPackageIsolated(input, { view: modView, signal: modValidation.signal }) });
@@ -2949,7 +2948,7 @@ export class Netstorm {
     _resetAll() {
         const view = this._view();
         try {
-            resetGameStorage(getLocalStorage(view));
+            resetGameStorage(getPlatformStorage(this.platform, view));
         } catch (error) {
             reportGameError('reset-storage', error, { state: this._state });
             view.alert(this.texts.resetFailed);
@@ -2998,7 +2997,7 @@ export class Netstorm {
         if (!value) { this._settingsPanel?.close(); return; }
         if (this._campaignWorld || this._clientGuide?.current()) throw new Error('설정은 메인 메뉴에서만 불러올 수 있습니다.');
         const view = this._view(), root = this._root; // 다시 초기화할 같은 문서/게임 루트다.
-        storeSettingsTransfer(getLocalStorage(view), value);
+        storeSettingsTransfer(getPlatformStorage(this.platform, view), value);
         const language = languageOfChoice(value.settings.language) ?? normalizeLanguage(detectBrowserLanguage(view.navigator)); // 명시 언어 또는 현재 브라우저 자동 선택이다.
         const params = new URLSearchParams(view.location.search); // 이전 lang 주소가 복원된 설정보다 우선하지 않게 지운다.
         if (params.has('lang')) { params.delete('lang'); const query = params.toString(); view.history.replaceState(null, '', `${view.location.pathname}${query ? `?${query}` : ''}${view.location.hash}`); }

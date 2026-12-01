@@ -49,7 +49,7 @@ try {
         session.defaultSession.webRequest.onBeforeRequest((details, callback) => { globalThis.netstormSmokeRequests.push(details.url); callback({}); });
     });
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
-    await page.evaluate(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0 } })));
+    await page.evaluate(() => window.netstorm.platform.storage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0 } })));
     await page.goto('netstorm-app://game/index.html?title=1&lang=' + encodeURIComponent(language) + '&aspect=4:3');
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
     await page.screenshot({ path: path.join(output, 'click-to-start.png') });
@@ -98,6 +98,19 @@ try {
     assert.deepEqual(report.externalRequests, []);
     assert.deepEqual(report.errors, []);
     assert.deepEqual(report.consoleErrors, []);
+    // 실제 승리와 구분되는 합성 진행 키로 파일 재실행 왕복만 검사한다. 게임 승패는 바꾸지 않는다.
+    await page.evaluate(() => { window.netstorm._settings.set('soundVolume', 4); window.netstorm._progress.set('DoneElectronStorageProbe', 1); });
+    await application.close(); application = null;
+    application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: dataRoot }, timeout: 60000 });
+    page = await application.firstWindow(); page.setDefaultTimeout(120000);
+    page.on('pageerror', (error) => report.errors.push(error.stack ?? error.message));
+    page.on('console', (message) => { if (message.type() === 'error') report.consoleErrors.push(message.text()); });
+    await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
+    report.restartedStorage = await page.evaluate(() => ({ volume: window.netstorm._settings.get('soundVolume'), progress: window.netstorm._progress.get('DoneElectronStorageProbe'), mods: window.netstorm._mods.store.list(), localSettings: localStorage.getItem('netstorm.settings'), localProgress: localStorage.getItem('netstorm.progress'), localMods: localStorage.getItem('netstorm.mods.v0') }));
+    assert.equal(report.restartedStorage.volume, 4); assert.equal(report.restartedStorage.progress, '1');
+    assert.equal(report.restartedStorage.mods[0].enabled, true);
+    assert.equal(report.restartedStorage.localSettings, null); assert.equal(report.restartedStorage.localProgress, null); assert.equal(report.restartedStorage.localMods, null);
+    assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []);
     report.ok = true;
 } catch (error) {
     report.ok = false; report.failure = error.stack ?? String(error);

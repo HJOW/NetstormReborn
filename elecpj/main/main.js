@@ -13,6 +13,8 @@ const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell } = require('electron');
 const { APP_SCHEME, APP_HOST, contentRoots, resolveRequestFile, isAppUrl, userDataRoot } = require('./app-paths.js');
+const { FileKeyValueStore } = require('./key-value-store.js');
+const { makeStorageRequestHandler } = require('./storage-ipc.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -24,6 +26,8 @@ const START_URL = `${APP_SCHEME}://${APP_HOST}/index.html`;
 // preload 와 주고받는 IPC 통로 이름이다. preload/preload.js 의 같은 상수와 반드시 같아야 하며 tests/structure.test.mjs 가 대조한다. (2026-12-01 WB04-E1506)
 const IPC_HOST_INFO = 'netstorm:host-info';
 const IPC_QUIT = 'netstorm:quit';
+// 문자열 저장 연산만 받는 동기 통로다. 공유 Settings/Progress의 즉시 저장 계약을 유지한다.
+const IPC_STORAGE = 'netstorm:storage';
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
@@ -79,6 +83,8 @@ function isTrustedSender(event) {
 
 // 렌더러가 부르는 호스트 기능을 등록한다. 지금은 실행 환경 조회와 게임 종료 두 가지다. (2026-12-01 WB04-E1506)
 function registerIpcHandlers() {
+    const store = new FileKeyValueStore(path.dirname(app.getPath('userData')));
+    ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender }));
     ipcMain.handle(IPC_HOST_INFO, (event) => {
         if (!isTrustedSender(event)) throw new Error('허용하지 않은 호출자입니다.');
         return { kind: 'electron', platform: process.platform, arch: process.arch, electron: process.versions.electron, chrome: process.versions.chrome, userDataRoot: path.dirname(app.getPath('userData')) };

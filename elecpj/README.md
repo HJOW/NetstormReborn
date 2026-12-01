@@ -55,3 +55,4 @@ npm --prefix elecpj run test:shell  # 실제 창 시작·Tutorial1·글꼴·음�
 - 렌더러 주소는 `netstorm-app://game/index.html` 이다. `/data/` 는 게임 자료(개발 실행은 `webpj/www/data` 를 그대로 읽음), `/data/fonts/` 는 글꼴(배포판은 실행 파일 옆 `fonts`, 맥은 `Netstorm.app/Contents/Resources/fonts`), 나머지는 `app/` 이다. 폴더 밖으로 나가는 주소는 404 다.
 - 사용자 데이터 루트는 Windows `%USERPROFILE%\Saved Games\Netstorm`, 리눅스·맥 `$HOME/.netstorm` 이다. Electron 자체 프로필(Chromium 캐시·저장소·충돌 덤프 폴더)도 그 아래 `ElectronProfile` 로 옮겼다(AGENTS 5차: 자동 생성 파일은 모두 이 루트 아래).
 - 독립 검사에는 `NETSTORM_USER_DATA`에 절대 경로를 지정할 수 있다. 실제 창 검사 도구는 `elecpj/out/shell-*` 아래에 별도 저장소·PNG·JSON 보고서를 만들며 기존 사용자의 진행을 변경하지 않는다. [EL-1 검증](../docs/elecpj-shell-verification-20261201.md)
+- 설정·진행·모드는 현재 `Saves/electron-user-state.json`의 제한된 문자열 저장소에 저장한다(EL-2b). 실제 창 검사 도구는 종료/재실행 복원까지 확인한다. cpppj options.cfg 호환·중간 JSON 이관·초기화 뒤 종료는 EL-3에서 연결한다. [저장 어댑터](../docs/elecpj-storage-adapter-20261201.md)

@@ -6,7 +6,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-01, 마지막 완료 단위 WB04-E1508·플랫폼 선언과 로컬 일본어 글꼴)
+### 0.1 현재 값 (2026-12-01, 마지막 완료 단위 WB04-E1509·파일 저장 어댑터)
 
 - **webpj 실행·플레이**
   - **화면·메뉴:** 브라우저 ‘클릭하여 시작’(첫 적재 뒤 최소 6초, E1308), 시작 title 그림, 메인 메뉴·캠페인/데모 목록·도움말·옵션·Credits와 개발용 지형 미리보기가 동작한다. 옵션에는 Reset All 게임 안 확인 창, 6개 언어 선택(E1504), 프레임 출력 기본·향상(잠김)(E1503), 모드 관리(E1483), 설정·진행 JSON 복사/불러오기(E1487)가 있다. Campaign ▸ Skirmish 구분선과 선택 아이콘은 원본 자료로 맞췄다(E1489, [근거](docs/webpj-skirmish-selection-icons-20261129.md)).
@@ -25,18 +25,19 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **미검증:** 세 캠페인 묶음의 목표 수행 L3·L4b 소리. 사용자 자연 완주는 L3·L4b 동일성 대조 완료로 세지 않는다. Tutorial4 E1~I1·Tutorial5 D 이후·Tutorial6 E 이후의 특정 적 공격·포획·희생·승리는 사용자 지시로 건너뛰고 사용자가 직접 확인한다.
 - **elecpj 실행·플레이 / 동일성(7절)**
   - **EL-0·EL-1 완료(E1506~E1507).** 실제 Electron 45.5.0/Chromium156 창에서 클릭→타이틀→한국어 메뉴→Tutorial1 진입, 로컬 갈무리11·효과음218/음악3·격리 모드 sessionStart·클립보드 읽기를 확인했다. 콘솔 오류0·관찰한 외부 요청0·APPDATA 신규 폴더0. [실행 셸 검증](docs/elecpj-shell-verification-20261201.md)
-  - 동일성: 게임 코어는 webpj와 같은 코드를 쓰며 웹의 기존 화면·덤프 일치를 유지한다. Electron 자체의 L2 픽셀 대조는 후속이다. Edit·멀티플레이·파일 저장·해상도·업스케일링은 미착수다.
+  - 동일성: 게임 코어는 webpj와 같은 코드를 쓰며 웹의 기존 화면·덤프 일치를 유지한다. Electron 자체의 L2 픽셀 대조는 후속이다. Edit·멀티플레이·native 파일 호환·해상도·업스케일링은 미착수다.
   - **EL-2a 완료(E1508).** `new Netstorm({ platform })` 기능 선언과 제공자 주입을 만들었다. Electron 일본어도 로컬 외장 TTF로 메뉴→Tutorial1·모드를 실행하고 외부 요청0을 확인했다. 웹 L2 세 화면비0픽셀·허용 밖 덤프0, 정기 Node26 전체7,065/7,065. [근거](docs/elecpj-platform-declaration-20261201.md)
+  - **EL-2b 완료(E1509).** 설정·진행·모드·초기화/JSON이 플랫폼 저장소를 공유한다. Electron은 메인 프로세스의 제한된 동기 문자열 API로 `Saves/electron-user-state.json`을 쓰고 실제 재실행 복원·localStorage 세 키 부재를 확인했다. cpppj options.cfg 호환/이관은 EL-3b, Reset All 후 종료는 EL-3c에 남는다. [근거](docs/elecpj-storage-adapter-20261201.md)
 - **기준 값(2026-12-01 정리 재확인)**
-  - **마지막 완료 단위:** E1508(EL-2a 플랫폼 선언·외장 일본어 글꼴, [근거](docs/elecpj-platform-declaration-20261201.md)). 직전은 E1507(실행 셸)·E1506(계획·구조)·E1505(사제 훈련 성공 기록 보완). E1500·E1501은 당시 중단한 관찰 기록이다.
+  - **마지막 완료 단위:** E1509(EL-2b 파일 저장 어댑터, [근거](docs/elecpj-storage-adapter-20261201.md)). 직전은 E1508(플랫폼 선언·외장 일본어 글꼴)·E1507(실행 셸)·E1506(계획·구조). E1500·E1501은 당시 중단한 관찰 기록이다.
   - **최신 cpppj:** 제품1433·배포 ZIP1431(제품1428, 1433 수정 미포함). 웹 이식 기준선 `225553df`(제품 1313)와 고정 오라클은 자동 교체하지 않으며 16:9 1280 확인용 CP1384 오라클(`3f12a2bd4`)만 따로 있다. **CP1390 표시 2행과 CP1405~1428 모드/LAN/진단 18행, 모두 20행의 대응표 판정 기록이 남았다([3.6](#cpp-delta)).**
-  - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,884,916바이트(E1508, 크기 관문9,900,000바이트), Electron 번들5,885,877바이트(Git 제외), 공개 자산 매니페스트509파일(E1504), fixture manifest1,337항목.
+  - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,885,654바이트(E1509, 크기 관문9,900,000바이트), Electron 번들5,886,935바이트(Git 제외), 공개 자산 매니페스트509파일(E1504), fixture manifest1,337항목.
   - **작업 지시(2026-12-01 재개):** 사용자 goal로 이 문서의 작업을 재개했다. 단위별 문서 갱신·로컬 커밋, 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 나머지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 1-3/1-4는 사용자 완주와 기존 자동 관찰 기록을 보존한다([당시 인계](docs/webpj-supported-autoplay-pause-20261129.md)). 사람 검수·물리 환경·외부 자료 대기는 새 결과 없이 완료로 바꾸지 않는다.
   - **모딩 진행 범위:** WB가 공통 계약을 주도한다. WB 구현·자동 검증(E1470~E1484)과 cpppj CP-MOD-1~5(1396~1429, CPP–WB 대조 일치)는 끝났고 DN MOD-2~4 결과와의 적합성 대조만 남았다([3.7절](#modding-api)). elecpj는 webpj JS 모드 API를 그대로 쓴다(AGENTS 14차).
   - **재적용 금지:** CP 오류 문맥/Residence/epoch 초안은 E1390~E1392 제품에 반영했다. `webpj/extracted/cpp-post1381-plan-20261127.json`의 clock 판정은 E1392로 대체됐다.
 - **전체 회귀**
   - **최신 전체:** Node26.13.0 E1508 **7,065/7,065**(773.17초, 실패/미실행0), Node22 E1504 **7,058/7,058**(1133.08초). [E1508](docs/elecpj-platform-declaration-20261201.md)·[E1504](docs/webpj-six-languages-20261129.md)
-  - **주기:** E1508에서 v26 전체를 마쳤다. 현재 v26=0/4·v22=4/8, 다음 정기 둘 다E1512(순차 실행)다. elecpj 검사는 단위마다 함께 돌린다(0.5절). E1508 집중 웹9/9·Electron12/12·양쪽 lint/build·Chromium5통과/실제CDN1미실행·일본어 실제 창 통과.
+  - **주기:** E1508에서 v26 전체를 마쳤다. 현재 v26=1/4·v22=5/8, 다음 정기 둘 다E1512(순차 실행)다. elecpj 검사는 단위마다 함께 돌린다(0.5절). E1509 집중 웹54/54·Electron18/18·양쪽 lint/build·Chromium8/8·실제 창/재실행 통과.
   - **Chromium:** E1313 전 미션 시작 상태 옵트인 전체 32/32 통과. 기존 전체 e2e는 E1312 199건 중 186 통과·12 옵트인 미실행·한국어 브리핑 1건 부하 중 시간 초과(단독·3회 반복 통과)다. 고정 시각 L2·L3 e2e와 단위별 검사 목록은 [E1327 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261124-through-wb04-e1327)과 각 단위 문서를 따른다.
 
 <a id="next"></a>
@@ -46,7 +47,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다.
 
 1. **EL-1 완료(E1507).** 실제 창·Tutorial1·음향 엔진·글꼴·격리 모드·클립보드·독립 프로필을 확인했다. 물리 청취·다른 OS·패키징은 각 후속 단위에서 확인한다.
-2. **EL-2 공유 소스 확장 지점(7.4절).** a 플랫폼 선언/로컬 일본어 글꼴은E1508에서 완료했다. 다음은b 저장소 어댑터 → c 명시 오류 지점 등록이며 웹 동작 불변 관문을 유지한다. 이후 EL-3 → EL-4 → EL-5 → EL-11a·b 순서(7.3절).
+2. **EL-2 공유 소스 확장 지점(7.4절).** a 플랫폼 선언/로컬 일본어 글꼴은E1508, b 저장 어댑터는E1509에서 완료했다. 다음은c 명시 오류 지점 등록이며 웹 동작 불변 관문을 유지한다. 이후 EL-3 → EL-4 → EL-5 → EL-11a·b 순서(7.3절).
 3. **CPP 변경 대응표 20행 판정 기록(3.6절).** 웹 판정(예비 모두 ①)을 기록하고, LAN 변경이 대부분이므로 elecpj 판정(② 후보)은 EL-9f에 따로 남긴다.
 4. **M4 사용자 확인·제보 후속(3.1절).** 캠페인2 나머지·캠페인3·사제 훈련 ‘비밀’·튜토리얼 후반 목표 수행과 한국어 중간 안내·문장 검수, 신규3개 언어 문장 교정(3.9절)은 사용자 직접 확인으로 유지한다.
 5. **물리 환경 대기 — M5(3.2절).** 실제 모니터의 기본 모드 표시·향상 잠금, 모니터 이동/OS 배율, 와이드 전투 육안·청취. headless·원격 결과로 대신하지 않는다.
@@ -376,7 +377,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 ### 7.2 구조와 공유 원칙(EL-0, E1506)
 
-- `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·IPC·권한/외부 링크 정책, Electron 프로필을 사용자 데이터 루트의 `ElectronProfile`로), `elecpj/preload`(sandbox, `window.netstormHost`의 kind·info·quit만 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools/port-map-seed.mjs`.
+- `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·IPC·권한/외부 링크 정책·문자열 파일 저장, Electron 프로필을 사용자 데이터 루트의 `ElectronProfile`로), `elecpj/preload`(sandbox, `window.netstormHost`의 kind·info·quit·제한된 storage API 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools/port-map-seed.mjs`.
 - 번들은 webpj의 webpack·Terser·ESLint 관문·모드 실행기 플러그인을 빌려 써서 webpack 인스턴스를 하나로 맞춘다. elecpj 번들은 Git에 넣지 않는다(D-EL-1).
 - **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). 원천(webpj 제외 행·root 폴더)과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
 - **경계 검사:** `webpj/tests/elecpj-separation.test.mjs`(webpj 전체 회귀에 포함)가 `webpj/www`의 elecpj import·require를 막고 webpj 번들 진입·출력을 고정한다.
@@ -391,7 +392,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | --- | --- | --- |
 | EL-0 | 계획·구조·대응표·경계 검사 | **완료(E1506)** |
 | EL-1 | 실행 셸 검증(실제 창) | **완료(E1507)** |
-| EL-2 | 공유 소스 확장 지점(a 플랫폼 객체·b 저장소 어댑터·c 명시 오류 지점) | **a 완료(E1508)**, b·c 남음 |
+| EL-2 | 공유 소스 확장 지점(a 플랫폼 객체·b 저장소 어댑터·c 명시 오류 지점) | **a·b 완료(E1508~1509)**, c 남음 |
 | EL-3 | 파일 저장(5·15차) | 미착수 |
 | EL-4 | 로그 파일(7차) | 미착수 |
 | EL-5 | 해상도·전체화면·종료 | 미착수 |
@@ -413,7 +414,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [x] EL-1c 경로·외부 접속 — 독립 `NETSTORM_USER_DATA` 하위 ElectronProfile에 userData/sessionData/crashDumps, APPDATA 신규 폴더0·관측한 외부 요청0. 위치 변경은 EL-3a, 일본어 CDN 대체는 EL-2.
 - [ ] **EL-2 공유 소스 확장 지점.** 완료 기준: 웹 동작 불변(webpj 전체 회귀·L2 고정 시각 e2e 0픽셀 유지)과 elecpj 검사 통과.
   - [x] EL-2a 플랫폼 객체(E1508) — `new Netstorm({ platform })`·고정 기능 선언·선택적 일본어 글꼴 제공자. 웹 기본값의 세 화면비L2 0픽셀·허용 밖 덤프0, 전체7,065/7,065. Electron 로컬 일본어 TTF·실제 창·모드·외부 요청0. [근거](docs/elecpj-platform-declaration-20261201.md)
-  - [ ] EL-2b 저장소 어댑터 — `platform/settings.js`·`progress.js`·`reset-storage.js`·`modding/mod-store.js`·`core/color-map-files.js` 등의 localStorage 직접 사용을 어댑터 경유로 바꾼다. 완료 기준: 웹은 localStorage, elecpj는 메인 프로세스 파일 저장을 쓰는 같은 인터페이스.
+  - [x] EL-2b 저장소 어댑터(E1509) — 생성 언어·설정/진행/모드·초기화/JSON이 같은 플랫폼 문자열 저장소를 쓴다. 웹은 localStorage, Electron은 제한된 메인 IPC/UTF-8 JSON 파일이다. 색표 파일 생성도 주입 지점으로 분리했다(실제 파일 캐시는EL-3). 집중 웹54/Electron18·Chromium8/8·실제 창 재실행 복원과 localStorage 키 부재. cpppj 형식/이관·Reset All 후 종료는EL-3이다. [근거](docs/elecpj-storage-adapter-20261201.md)
   - [ ] EL-2c 명시 오류 지점 — “웹 범위 밖/웹 제외” 명시 오류(현재 46파일)를 목록화하고 “주입 구현이 없으면 같은 오류”인 등록 방식을 만든다. host 37행의 adapt/skip을 이때 판정한다(화면 모드·해상도·FSR·GPU는 EL-5/EL-6 adapt, 동영상은 D-EL-2). 완료 기준: 목록 문서와 등록 방식 검사, elecpj 대응표 host 행 status 갱신.
 - [ ] **EL-3 파일 저장(5·15차).** 완료 기준: cpppj와 같은 파일을 서로 읽고 쓰는 왕복 검사.
   - [ ] EL-3a 사용자 데이터 루트 — Windows 알려진 폴더(Saved Games, 위치 변경 포함)를 cpppj `UserDataRoot`와 같은 순서로 찾고, 리눅스·맥은 `$HOME/.netstorm`. 완료 기준: 위치 변경·읽기 전용 설치 검사.

@@ -18,7 +18,7 @@ function fontDocument({ loadError = false, canvasError = false } = {}) {
 
 test('Electron은 현재 연결한 종료만 광고하고 일본어를 로컬 제공자로 지정한다', () => {
     assert.throws(() => createElectronPlatform(null), /호스트/);
-    const platform = createElectronPlatform({ kind: 'electron' });
+    const platform = createElectronPlatform({ kind: 'electron', storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } });
     assert.equal(platform.kind, 'electron'); assert.equal(platform.capabilities.canQuit, true);
     assert.equal(platform.capabilities.hasDisplayModes, false);
     assert.equal(platform.createJapaneseGlyphRasterizer, createLocalJapaneseGlyphRasterizer);
