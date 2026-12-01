@@ -1,0 +1,83 @@
+// 실제 앱의 편집 State1/2 설치와 다음 Poll4를 같은 Native 분배기/Client 수명에 연결한다. 프레임 호출 위치는 플랫폼이 제공한다.
+import { CampaignGameWorld } from '../../../webpj/www/core/campaign-game-world.js';
+import { RawLocalMissionState, LocalMissionParentResult } from '../../../webpj/www/core/raw-local-mission-state.js';
+import { cleanupNetstormStateWorld } from '../../../webpj/www/core/netstorm-state-world.js';
+import { makeNetstormEditorClient } from './netstorm-editor-client.js';
+import { makeNetstormEditorServices, makeNetstormEditorCheckpoint } from './netstorm-editor-install.js';
+import { makeNetstormEditorUi } from './netstorm-editor-ui.js';
+import { prepareNativeFortState } from './native-fort-state.js';
+import { requestFortEdit, setPendingFortName } from './fort-selection.js';
+import { EditorScenarioFiles, makeEditorScenarioFileHooks } from './editor-scenario-files.js';
+
+// 같은 장기 앱과 workspace를 빌린다. 생성 시 파일/World/상태 요청을 만들지 않는다.
+export class NetstormEditorState {
+    // 실제 앱·보호 파일·고정 사용자 reader·선택된 외부 UI/Guide 장치다.
+    #app; #files; #savedState; #controls;
+    // 다음 편집 설치에도 유지하는 전송/변환표/이름 고리와 같은 실제 Client 묶음이다.
+    #editor = {}; #context; #devices; #state; #scenario;
+    // 현재 한 번의 checkpoint/UI·World 수명과 재진입/반납 관문이다.
+    #active = null; #polling = false; #disposed = false;
+
+    // 앱 초기화 뒤 생성한다. 실제 State1/2·4에 필요한 현재 메타 Poll 필드만 같은 owner에서 조회한다.
+    constructor(app, files, savedState, controls = {}) {
+        this.#app = app; this.#files = files; this.#savedState = savedState; this.#controls = controls;
+        const { context, devices } = makeNetstormEditorClient(app, this.#editor); this.#context = context; this.#devices = devices;
+        const local = context.local, storage = context.storage;
+        const globals = { player: context.gameplay.player, get metamap() { return storage.ownerMode.challenge; }, get metaRebuild() { return local.metaRebuild().value; }, get metaRefresh() { return local.metaRefresh().value; } };
+        this.#state = new RawLocalMissionState(local.state(), globals, { logState: (value) => console.info('State ' + value),
+            parentState: (selected) => this.#install(selected), invalidState: (value) => { throw new Error('편집 앱의 선택된 다른 Native State 미연결:' + value); } });
+        this.#scenario = new EditorScenarioFiles(makeEditorScenarioFileHooks(files, app._gameData));
+    }
+
+    // 반납 뒤 같은 앱/Client를 다음 세대의 편집 owner로 사용하지 못하게 한다.
+    #live() { if (this.#disposed) throw new Error('반납한 앱 편집 State'); return this.#app; }
+
+    // 원문 pending/next 예약만 수행한다. 실제 파일 읽기/World 교체는 후속 Poll까지 지연한다.
+    request(name) {
+        const app = this.#live(), context = this.#context, local = context.local, state = local.state();
+        setPendingFortName(app._clientFort.pendingBytes(), new TextEncoder().encode(String(name) + '\0'), () => { throw new Error('편집 이름에 확장자를 넣을 수 없습니다'); });
+        requestFortEdit({ set nextState(value) { state.next[0] = value; }, get inBattle() { return context.storage.ownerMode.battle; }, get currentState() { return state.phase[0]; },
+            get owner() { return context.gameplay.player.battleOwner; }, get templateOwner() { return context.gameplay.player.templateOwner; } }, this.#controls.battleSelection ?? {});
+    }
+
+    // 실제 State 부모가 Native 정리→같은 World→파일 전 HUD→checkpoint→후반 UI를 실행한다. 공통 State 확정은 분배기만 수행한다.
+    #install(selected) {
+        const app = this.#live();
+        if ((selected !== 1 && selected !== 2) || !this.#polling) throw new Error('편집 앱의 실제 State1/2 Poll 부모 계약');
+        this.#active?.install.dispose(); this.#active = null;
+        prepareNativeFortState(true, this.#context, this.#devices);
+        const services = makeNetstormEditorServices(app, this.#context), configure = services.worldInstall.configureOwner; let owner;
+        services.worldInstall.configureOwner = (current) => { configure(current); owner = current; };
+        const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, { sections: [] }, app._clientFort.pending(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
+        app._campaignWorld = world; app._campaignWorldMissionToken = 0; this.#context.gameplay.bindRuntimeOwner(world.session(), world);
+        const install = makeNetstormEditorCheckpoint(app, owner, services.worldInstall.state, this.#files, { ...this.#controls, editor: this.#editor, savedState: this.#savedState });
+        const ui = makeNetstormEditorUi(app, owner, install.checkpoint); this.#active = { world, install, ui };
+        ui.preparePrefix();
+        if (!install.install()) return LocalMissionParentResult.ReturnWithoutCommit;
+        try { this.#scenario.ensureEnglish(app._clientFort.current()); }
+        catch (error) { app._runScriptCommand({ name: 'Warning', argument: error.message }); }
+        ui.prepare(); return LocalMissionParentResult.Commit;
+    }
+
+    // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.
+    poll() {
+        const app = this.#live(), next = this.#context.local.state().next[0];
+        if (this.#polling) throw new Error('앱 편집 State Poll 재진입');
+        if (next !== 1 && next !== 2 && !(next === 4 && this.#active?.world === app._campaignWorld)) return false;
+        if (app._campaignWorld?.session().connectionCallbackActive()) return false;
+        this.#polling = true;
+        try {
+            this.#state.poll();
+            if ((next === 1 || next === 2) && this.#active?.install.checkpoint.state.ready) this.#active.ui.complete();
+            return true;
+        } finally { this.#polling = false; }
+    }
+
+    // 명시 종료 시 자신이 게시한 실제 World만 전체 정리하고 자체 파일 조회/전송 수명을 반납한다.
+    dispose() {
+        if (this.#disposed) return; const app = this.#live();
+        if (this.#polling || app._campaignWorld?.session().connectionCallbackActive()) throw new Error('앱 편집 State 실행 중 반납');
+        if (this.#active?.world === app._campaignWorld) cleanupNetstormStateWorld(app, 0);
+        this.#active?.install.dispose(); this.#active = null; this.#editor.transport?.closeListener(); this.#disposed = true;
+    }
+}

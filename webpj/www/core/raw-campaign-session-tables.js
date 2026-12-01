@@ -50,9 +50,10 @@ export class RawCampaignSessionTables {
         o.priestState.priests.sharedOwnerState = storage.priestOwnerState;
         o.priestState.priests.sharedPriests = lists.priests; s.assetState.sharedResidences = lists.residences;
         s.assetState.sharedTemples = lists.temples; s.assetState.sharedOutposts = lists.outposts; s.assetState.sharedGeysers = lists.geysers;
-        // 같은 Player +0/+4/+8을 조회하는 실제 목록을 연결한 뒤 해당 행의 자기 동맹 기본값을 쓴다.
+        // 같은 Player +0/+4/+8을 연결한다. 준비 대여는 같은 Client/행의 장기 연결만 재사용하고 다른 소유자/행은 기존 검증으로 거부한다.
         for (let owner = 0; owner < 9; owner += 1) {
-            o.playerUse.bindFactory(o.core.bookkeeping.ownerFactories[owner], owner);
+            if (services.adoptPreparedWorld) o.playerUse.reuseOrBindFactory(o.core.bookkeeping.ownerFactories[owner], owner);
+            else o.playerUse.bindFactory(o.core.bookkeeping.ownerFactories[owner], owner);
             s.gunTargetState.allyMasks[owner] = 1 << owner; s.gunState.allies[owner][owner] = true;
         }
         s.gunState.allianceRead = (owner, target) => o.alliances[playerIndex(owner) * 9 + playerIndex(target)];

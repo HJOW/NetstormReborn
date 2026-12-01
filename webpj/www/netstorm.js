@@ -2281,11 +2281,12 @@ export class Netstorm {
         // DOM 모달 동안 기존 큐는 보류한다. 패널의 입력을 가짜 Gump 토큰으로 전달하지 않는다.
         if (this._modPanel) return;
         const world = this._campaignWorld, queue = this._clientInputQueue, tutorial = this._clientGuide?.current()?.runtime.tutorial, gump = this._clientGump, user = this._campaignUserInput;
-        if (!world || !queue || !tutorial || !gump || !user) throw new Error('미션 입력 프레임의 현재 장치 수명 누락');
+        // 현재 Guide가 있으면 기존 Tutorial 준비를 요구한다. Guide 없는 실제 World는 같은 공통 입력만 처리한다.
+        if (!world || !queue || (this._clientGuide?.current() && !tutorial) || !gump || !user) throw new Error('미션 입력 프레임의 현재 장치 수명 누락');
         // 대본 `<$ViewSpot>` 이 맡겨 둔 시작 카메라 위치를 월드가 도는 첫 프레임에 적용한다. (2026-11-22 WB04-E1190)
         this._applyPendingViewSpot();
         const mouse = this._prepareClientPointer(originalLanguageNumber(this._gameData?.language ?? this.options.language));
-        tutorial.event(mouse);
+        tutorial?.event(mouse);
         this._campaignCameraDevice().pollEdgeScroll(mouse);
         const dialog = Boolean(this._mainMenu?.dialog), cursorActive = world.session().cursorDropSettings().lockDepth === 0;
         const pointer = gump.notifyPointer(mouse, world.inputMode(), cursorActive, !dialog);
@@ -2328,11 +2329,11 @@ export class Netstorm {
             // 11.01 방향키(cpppj UberGump::Event): 대화창·도움말·메뉴·팝업이 없을 때만 세계 입력으로 먼저 보낸다(활성 조각 ←/→ 회전, 그 밖은 카메라 32픽셀). 입력 UI 가 열려 있으면 Gump 로만 보내고 세계 꼬리로는 다시 보내지 않는다.
             // 채팅 입력줄·Send X 입력 창이 열린 경우는 이 위쪽 분기에서 이미 입력줄로 갔다. (2026-11-23 WB04-E1291)
             if (arrowKey) {
-                if (tutorial.event(event)) continue;
+                if (tutorial?.event(event)) continue;
                 if (this._campaignArrowKeyBlocked()) { gump.input().route(event.code, event.x, event.y); this._displayDirty = true; continue; }
                 user.event(event); continue;
             }
-            if (tutorial.event(event) || gump.input().route(event.code, event.x, event.y)) continue;
+            if (tutorial?.event(event) || gump.input().route(event.code, event.x, event.y)) continue;
             // 원본 UberGump(UI 밖 누름): Gump 가 소비하지 않은 좌·우 버튼 누름은 열린 팝업(우클릭 객체 메뉴 등)을 먼저 닫고 같은 사건을 월드로 진행한다.
             // 이 닫기가 없으면 메뉴를 연 채 바깥을 클릭해도 메뉴가 남았다. (2026-11-21 WB04-E1135, 실제 미션 우클릭 시험에서 확인)
             if (!release && (code === InputCode.leftButton || code === InputCode.rightButton) && !this._mainMenu?.dialog) this._closeCampaignPopups();
@@ -4505,12 +4506,14 @@ export class Netstorm {
         this._clock.tick(now);
         this._frameSeconds = now / 1000;
         // 원본 루프 2번: 현재 미션의 로컬 State만 Poll한다. 수신 콜백 안의 재진입은 정리와 전환을 미룬다.
+        // 같은 Poll 위치에 선택된 호스트 상태 부모가 있으면 먼저 맡긴다. 기본 웹은 기존 미션 Poll을 그대로 실행한다.
+        const hostStateHandled = this.platform.extensions.invoke('state.poll', () => false, this);
         const stateWorld = this._campaignWorld, guide = this._clientGuide;
         // 아직 World가 없는 대기 요청은 음향을 준비한 뒤 기존 Poll 전 요청만 State7로 넘긴다.
-        if (this._state === AppState.MAIN_MENU && guide?.pending().pending() && !stateWorld) {
+        if (!hostStateHandled && this._state === AppState.MAIN_MENU && guide?.pending().pending() && !stateWorld) {
             this._beginCampaignAudioForRequest(guide);
             if (this._clientSoundPlayer) runCampaignRequestFrame(guide, () => {}, () => this._runCampaignState7({}, { x: this._layout.logicalWidth, y: this._layout.logicalHeight }));
-        } else if (stateWorld && !stateWorld.session().connectionCallbackActive()) stateWorld.session().pollLocalConnectionState();
+        } else if (!hostStateHandled && stateWorld && !stateWorld.session().connectionCallbackActive()) stateWorld.session().pollLocalConnectionState();
         // 원본 루프 3번: 자연 종료한 버퍼를 포함해 패킷 처리 전에 현재 재생 수를 갱신한다.
         this._clientSoundPlayer?.recount();
         // 원본 루프 4번: Poll 뒤 현재 World를 다시 조회해 같은 내부 전송을 진행한다. 완료 후 화면 설치는 별도 경계다.
