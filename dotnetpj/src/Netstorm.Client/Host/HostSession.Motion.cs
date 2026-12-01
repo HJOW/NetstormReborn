@@ -156,7 +156,10 @@ public sealed partial class HostSession
                 CrabHalt = _ => throw Missing("크랩 정지"),
                 DudeHalt = _ => throw Missing("Dude 정지"),
                 DudeArrival = _ => throw Missing("Dude 도착"),
-                ConstructionArrival = (sid, _, _) => { _ = PathStarter; return constructionArrival.Arrive(sid); },
+                ConstructionArrival = (sid, _, _) =>
+                {
+                    _ = PathStarter; byte type = Pool.Slot(sid)[10]; if (type == 134) return constructionArrival.Arrive(sid); if (type == 105) throw Missing("마나 볼트 도착"); throw new InvalidOperationException("실제 건설 도착 타입 오류");
+                },
                 Assertion = (expression, file, line) => throw new InvalidOperationException($"Motion 원본 진단: {expression} {file}:{line}"),
                 StagePoint = (temple, stage) =>
                 {

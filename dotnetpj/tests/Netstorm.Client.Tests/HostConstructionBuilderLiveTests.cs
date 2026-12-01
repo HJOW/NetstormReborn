@@ -94,4 +94,14 @@ public sealed partial class HostPriestWorldLiveTests
         session.Gameplay.Authority.Boss = true; session.ProcessTime.Value = progress.Fields.End; scene.Visuals.PrepareFrame(progress.Fields.End, 2); progress.RunFrame();
         Assert.Equal(0, session.Pool.Slot(target)[40] & 1); Assert.Equal(session.Reward.MaxHitPoints(target), System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(target)[26..]));
     }
+
+    /// <summary>마나 볼트 도착은 전용 본체 결합 전까지 사제의 도착으로 처리하지 않는다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeManaBoltArrivalDoesNotUseBuilderArrival()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session; _ = PrepareNativeBuilder(scene);
+        var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions; int bolt = session.BuildPlayerWorldHooks().Create!(session.PathStartState.ManaBoltType, 2); byte[] before = session.Pool.Slot(bolt).ToArray();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.BuildMotionRootEffects(definitions).Path.ConstructionArrival!(bolt, 0, 0)); Assert.Contains("마나 볼트 도착", error.Message); Assert.Equal(before, session.Pool.Slot(bolt).ToArray());
+    }
 }
