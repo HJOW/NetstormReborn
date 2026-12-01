@@ -168,7 +168,9 @@
            webpj 와 같이 작업하여야 한다. 공유 소스를 수정할 때에는 webpj 와 elecpj 양쪽의 검사를 모두 통과해야 하며,
            webpj 에서 버그가 발생하거나 webpj 의 기존 동작이 바뀌지 않도록 유의하여야 한다.
            cpppj 의 4~15차 목표는 다음과 같이 적용한다.
-             4차  - 로컬 MCP 는 webpj 의 WebMCP 방식을 사용한다. 와이드 해상도는 cpppj 와 같다.
+             4차  - 로컬 MCP 는 webpj 의 WebMCP 방식을 사용한다.
+                    electron-mcp-server (https://github.com/ohah/electron-mcp-server) 사용을 검토한다.
+                    와이드 해상도는 cpppj 와 같다.
              5차, 7차, 9차, 15차 - cpppj 방식을 사용한다.
                    (설정, 진행 상황, 커스텀 맵, 로그는 파일로 저장하고, 15차 설정 초기화 후에는 게임을 종료한다.)
                    리눅스와 맥에서는 %USERPROFILE%\Saved Games\Netstorm 자리에 $HOME/.netstorm 을 사용한다.
