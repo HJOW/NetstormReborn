@@ -901,6 +901,13 @@ export class CampaignTemplateStorage {
     // 고정 token 의 물리는 header 교체 후에도 같은 Image 이다. (2026-11-12 WB04-E345)
     managerBytes(token) { return this.#images.get(token).manager; }
 
+    // 같은 manager의 현재35개 섹션을 파일/OS 없이 직렬화한다. 헤더 빌림이 바뀌어도 지정한 실제 Image를 유지한다.
+    saveManagerImage(token, hooks) {
+        const image = this.#images.get(token);
+        if (!image) throw new Error('Template 직렬화의 현재 manager 수명 누락');
+        return image.saveImage(hooks);
+    }
+
     // 진단 뒤 이름표를 한 번 받고 같은 Image 의 기존 raw Create 를 매 이름마다 실행한다. assertion 이 없으면 진단에서 거부한다. (2026-11-12 WB04-E345)
     initializeEmptyManager(token, assertion = null) {
         const image = this.#images.get(token);

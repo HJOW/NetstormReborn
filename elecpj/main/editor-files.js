@@ -142,6 +142,15 @@ class EditorFiles {
             finally { if (pending) this.#io.unlinkSync(this.resolvePath(temporary)); }
         }
     }
+    // 원문 chmod0x180의 파일 쓰기 허용 요청이다. 보호 경계는 먼저 검사하고 OS 실패 반환은 쓰기를 막지 않는다.
+    makeWritable(configured, mode) {
+        this.#writable(); if (mode !== 0x180) throw new TypeError('편집 파일 장치의 미지원 원본 권한 모드');
+        const file = this.resolvePath(configured); this.#status(configured);
+        try { const current = this.#io.statSync(file).mode; this.#io.chmodSync(file, process.platform === 'win32' ? 0o600 : (current & 0o7777) | 0o600); }
+        catch (error) { if (!error.code) throw error; } // CRT chmod 실패처럼 파일 쓰기 장치가 뒤에서 실제 결과를 판정한다.
+    }
+    // 제한된 Template 저장 부모의 권한/쓰기 callback이다. 임의 파일 장치는 노출하지 않는다.
+    writer() { return { permissions: (name, mode) => this.makeWritable(name, mode), write: (name, bytes) => this.writeTemplate(name, bytes) }; }
     // 원문 Template r+b 저장처럼 앞부분만 바꾸고 기존 tail을 보존한다. 신규 파일은 요청한 이미지와 같다.
     writeTemplate(configured, bytes) {
         this.#writable(); validateBytes(bytes); const previous = this.read(configured), image = Buffer.alloc(Math.max(previous?.length ?? 0, bytes.length));
