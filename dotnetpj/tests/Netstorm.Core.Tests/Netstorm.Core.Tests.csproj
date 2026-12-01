@@ -851,6 +851,7 @@
     <None Include="../../../cpppj/tests/fixtures/board-approach-x86.tsv" Link="X86/board-approach-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/board-checking-parent-x86.tsv" Link="X86/board-checking-parent-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- 건설 사제 생성과 운반체 이동의 세 원본 관측을 단일 Core 소비자에서 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/mana-bolt-regular-x86.tsv" Link="X86/mana-bolt-regular-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/mana-bolt-arrival-x86.tsv" Link="X86/mana-bolt-arrival-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/constructionarrival-x86.tsv" Link="X86/constructionarrival-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/constructionbuilder-x86.tsv" Link="X86/constructionbuilder-x86.tsv" CopyToOutputDirectory="PreserveNewest" />

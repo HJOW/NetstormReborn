@@ -2425,3 +2425,5 @@ cpppj/src/o/RawConstructionArrival.h	Netstorm.Core/Original/RawConstructionArriv
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Motion.cs	b99d14547ec52548bda3087fb4275881994544c4	session
 cpppj/src/o/RawManaBoltArrival.cpp	Netstorm.Core/Original/RawManaBoltArrival.cs	85bfe1818bac8f03bc3dfee6d16714109df358aa	L1
 cpppj/src/o/RawManaBoltArrival.h	Netstorm.Core/Original/RawManaBoltArrival.cs	85bfe1818bac8f03bc3dfee6d16714109df358aa	L1
+cpppj/src/o/RawManaBoltRegular.cpp	Netstorm.Core/Original/RawManaBoltRegular.cs	8cbc8e6d340ab878487f44feb9c8a600b2ab9f12	L1
+cpppj/src/o/RawManaBoltRegular.h	Netstorm.Core/Original/RawManaBoltRegular.cs	8cbc8e6d340ab878487f44feb9c8a600b2ab9f12	L1
