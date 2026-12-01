@@ -41391,11 +41391,11 @@
       "sha256": "9f57ead021c81f5e42a0cb0369c68215fc6b7bbeed10cc75242e77187bd6b647",
       "bytes": 995,
       "lines": 57,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "941bc58df",
+      "webCommit": "7f7e001e2",
       "cpppjBasis": {
         "cpppj/src/client/ScreenResolutions.h": "3f12a2bd4",
-        "cpppj/src/client/ClientMain.cpp": "3f12a2bd4"
+        "cpppj/src/client/ClientMain.cpp": "452b8a9d4"
       }
     },
     {
@@ -41422,11 +41422,11 @@
       "sha256": "49191b95437a91093ebeebb75e2e7024f9d1d2fa9cc6d1bc1496c079522c01e8",
       "bytes": 2208,
       "lines": 70,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "941bc58df",
+      "webCommit": "7f7e001e2",
       "cpppjBasis": {
         "cpppj/src/client/ScreenResolutions.h": "3f12a2bd4",
-        "cpppj/src/client/ClientMain.cpp": "3f12a2bd4"
+        "cpppj/src/client/ClientMain.cpp": "452b8a9d4"
       }
     },
     {
@@ -41453,11 +41453,11 @@
       "sha256": "9535c4748d82a97eedbfbd11c1e58f4377779d78796aa208969d93187c8d219a",
       "bytes": 204206,
       "lines": null,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "941bc58df",
+      "webCommit": "7f7e001e2",
       "cpppjBasis": {
         "cpppj/src/client/ScreenResolutions.h": "3f12a2bd4",
-        "cpppj/src/client/ClientMain.cpp": "3f12a2bd4"
+        "cpppj/src/client/ClientMain.cpp": "452b8a9d4"
       }
     },
     {
@@ -41484,11 +41484,11 @@
       "sha256": "c7b074fe04e03959e7f1591e2c66da901ef6e64139e5790a4000c9aa26b83a58",
       "bytes": 142237,
       "lines": 1963,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "941bc58df",
+      "webCommit": "7f7e001e2",
       "cpppjBasis": {
         "cpppj/src/client/ScreenResolutions.h": "3f12a2bd4",
-        "cpppj/src/client/ClientMain.cpp": "3f12a2bd4"
+        "cpppj/src/client/ClientMain.cpp": "452b8a9d4"
       }
     },
     {
@@ -41515,11 +41515,11 @@
       "sha256": "5674ea15c3fec8887be14085080013e7ddee60cdf99d485e89f4e48c2cfb56d1",
       "bytes": 142346,
       "lines": 1964,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "941bc58df",
+      "webCommit": "7f7e001e2",
       "cpppjBasis": {
         "cpppj/src/client/ScreenResolutions.h": "3f12a2bd4",
-        "cpppj/src/client/ClientMain.cpp": "3f12a2bd4"
+        "cpppj/src/client/ClientMain.cpp": "452b8a9d4"
       }
     },
     {
@@ -41546,11 +41546,104 @@
       "sha256": "dac0c9b526c0f8371aaf33c45671777691476a8b0175d349802effd06af559ca",
       "bytes": 135939,
       "lines": 3766,
+      "fixtureCommit": "941bc58df",
+      "webCommit": "7f7e001e2",
+      "cpppjBasis": {
+        "cpppj/src/client/ScreenResolutions.h": "3f12a2bd4",
+        "cpppj/src/client/ClientMain.cpp": "452b8a9d4"
+      }
+    },
+    {
+      "id": "main-menu-size-20261201-report-tsv",
+      "path": "webpj/tests/fixtures/cpppj/main-menu-size-20261201/report.tsv",
+      "kind": "cpppj-oracle",
+      "edition": "10.78",
+      "required": true,
+      "producer": "cpppj Release Netstorm.exe d4cbf8a3; 별도 사용자 루트/한국어 UI report snapshot20",
+      "consumers": [
+        "webpj/tests/korean.test.mjs"
+      ],
+      "modules": [
+        "webpj/www/ui/main-menu.js"
+      ],
+      "unit": "WB04-E1518",
+      "doc": "docs/webpj-main-menu-button-size-20261201.md",
+      "cpppjSources": [
+        "cpppj/src/client/RawButtonControls.cpp",
+        "cpppj/src/client/UberGump.cpp"
+      ],
+      "scope": "기본8개 한국어 메뉴 버튼의 실제84x20 경계; 웹5개도 같은 폭 사용",
+      "text": true,
+      "sha256": "1ae6ef38eec62b702f76dda48b40ce43bcb9100c0cd9e7da6c6d830a4d634f10",
+      "bytes": 3708,
+      "lines": 103,
       "fixtureCommit": null,
       "webCommit": "worktree",
       "cpppjBasis": {
-        "cpppj/src/client/ScreenResolutions.h": "3f12a2bd4",
-        "cpppj/src/client/ClientMain.cpp": "3f12a2bd4"
+        "cpppj/src/client/RawButtonControls.cpp": "1d5b1f437",
+        "cpppj/src/client/UberGump.cpp": "958090233"
+      }
+    },
+    {
+      "id": "main-menu-size-20261201-oracle-json",
+      "path": "webpj/tests/fixtures/cpppj/main-menu-size-20261201/oracle.json",
+      "kind": "cpppj-oracle",
+      "edition": "10.78",
+      "required": true,
+      "producer": "cpppj Release Netstorm.exe d4cbf8a3; 별도 사용자 루트/한국어 UI report snapshot20",
+      "consumers": [
+        "webpj/tests/korean.test.mjs"
+      ],
+      "modules": [
+        "webpj/www/ui/main-menu.js"
+      ],
+      "unit": "WB04-E1518",
+      "doc": "docs/webpj-main-menu-button-size-20261201.md",
+      "cpppjSources": [
+        "cpppj/src/client/RawButtonControls.cpp",
+        "cpppj/src/client/UberGump.cpp"
+      ],
+      "scope": "기본8개 한국어 메뉴 버튼의 실제84x20 경계; 웹5개도 같은 폭 사용",
+      "text": true,
+      "sha256": "864095b6febcc695bf012c27c7c1a0fdbbb35c8e8a9436c83b960e72ced376a3",
+      "bytes": 814,
+      "lines": 31,
+      "fixtureCommit": null,
+      "webCommit": "worktree",
+      "cpppjBasis": {
+        "cpppj/src/client/RawButtonControls.cpp": "1d5b1f437",
+        "cpppj/src/client/UberGump.cpp": "958090233"
+      }
+    },
+    {
+      "id": "main-menu-size-20261201-main-menu-png",
+      "path": "webpj/tests/fixtures/cpppj/main-menu-size-20261201/main-menu.png",
+      "kind": "cpppj-oracle",
+      "edition": "10.78",
+      "required": true,
+      "producer": "cpppj Release Netstorm.exe d4cbf8a3; 별도 사용자 루트/한국어 UI report snapshot20",
+      "consumers": [
+        "docs/webpj-main-menu-button-size-20261201.md"
+      ],
+      "modules": [
+        "webpj/www/ui/main-menu.js"
+      ],
+      "unit": "WB04-E1518",
+      "doc": "docs/webpj-main-menu-button-size-20261201.md",
+      "cpppjSources": [
+        "cpppj/src/client/RawButtonControls.cpp",
+        "cpppj/src/client/UberGump.cpp"
+      ],
+      "scope": "기본8개 한국어 메뉴 버튼의 실제84x20 경계; 웹5개도 같은 폭 사용",
+      "text": false,
+      "sha256": "4508c4ac5a756b45b3f053bc1ff29e356f47610ae48150efb4e3535cf41bc657",
+      "bytes": 242332,
+      "lines": null,
+      "fixtureCommit": null,
+      "webCommit": "worktree",
+      "cpppjBasis": {
+        "cpppj/src/client/RawButtonControls.cpp": "1d5b1f437",
+        "cpppj/src/client/UberGump.cpp": "958090233"
       }
     }
   ]

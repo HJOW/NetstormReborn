@@ -446,8 +446,8 @@ test('메인 메뉴 연결: 위치 전달 · 모달 입력 · 대화상자·크�
     assert.equal(screen.pointerDown(x, y), true);
     assert.equal(help.pressed, 1);
     screen.pointerUp(x, y);
-    // 펼침 메뉴 기준점은 버튼 가운데 x(폭 67 → 33)와 버튼 위쪽 y 이다(뗀 위치가 아니다).
-    assert.deepEqual(received.map((entry) => [entry.command.type, entry.command.target, entry.label, entry.point]), [['menu', 'help', 'Help', { x: bounds.left + 33, y: bounds.top }]]);
+    // 펼침 메뉴 기준점은 버튼 가운데 x(폭75→37)와 버튼 위쪽 y다(뗀 위치가 아니다).
+    assert.deepEqual(received.map((entry) => [entry.command.type, entry.command.target, entry.label, entry.point]), [['menu', 'help', 'Help', { x: bounds.left + 37, y: bounds.top }]]);
     // 펼침 메뉴를 연다. 열려 있는 동안 메인 메뉴 버튼은 그대로 그려진다(펼침 메뉴가 위에 겹쳐 보임).
     const items = buildHelpItems();
     const popup = new PopupMenu({ resources, screen: { width: 1024, height: 768 } });
@@ -504,13 +504,13 @@ test('펼침 메뉴 기준점: 원본 8버튼 배치에서 Help (630,311) · Opt
     const anchor = (screen, label) => screen.popupAnchor(screen.buttons.find((button) => button.label === label));
     assert.deepEqual(anchor(original, 'Help'), { x: 630, y: 311 });
     assert.deepEqual(anchor(original, 'Options'), { x: 551, y: 294 });
-    // 웹 5버튼 배치(폭 67)의 같은 규칙: 버튼 가운데 x, Help 는 버튼 위쪽, Options 는 40 위. 16:9 화면에서는 버튼이 가운데로 옮겨가므로 기준점도 따라간다.
+    // 웹5버튼도 cpppj 폭75의 같은 규칙이다. Help는 버튼 위쪽, Options는40 위이며 화면 크기가 바뀌면 기준점도 따라간다.
     const web = new MainMenuScreen({ resources });
     web.resize(1024, 768);
-    assert.deepEqual(anchor(web, 'Help'), { x: 549 + 33, y: 311 });
-    assert.deepEqual(anchor(web, 'Options'), { x: 514 + 33, y: 334 - 40 });
+    assert.deepEqual(anchor(web, 'Help'), { x: 553 + 37, y: 311 });
+    assert.deepEqual(anchor(web, 'Options'), { x: 514 + 37, y: 334 - 40 });
     web.resize(1366, 768);
-    assert.equal(anchor(web, 'Help').x - web.buttons.find((button) => button.label === 'Help').bounds().left, 33);
+    assert.equal(anchor(web, 'Help').x - web.buttons.find((button) => button.label === 'Help').bounds().left, 37);
     // 어느 위치에서 열어도 화면 안으로 보정된다(좁은 화면의 오른쪽 끝 버튼).
     const popup = new PopupMenu({ resources, screen: { width: 1024, height: 768 } });
     popup.open(buildOptionsItems(new Settings()), { x: 1000, y: 294 });

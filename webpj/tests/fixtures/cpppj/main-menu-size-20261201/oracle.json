@@ -1,0 +1,31 @@
+{
+  "format": "netstorm-main-menu-size-oracle",
+  "host": "HJOW-Athlon",
+  "date": "2026-12-01",
+  "exe": "cpppj/build/bin/Release/Netstorm.exe",
+  "exeSha256": "d4cbf8a3b35c241ff86f69505f5a837aa9a36762e60af109d048200173cb1d40",
+  "language": "korean",
+  "screen": [
+    1024,
+    768
+  ],
+  "settings": "SCREENW=1024;SCREENH=768;currentLanguage=korean;WelcomeGiven=1;tellTips=0;autoDemo=0",
+  "steps": [
+    [
+      20,
+      "snapshot",
+      "main-menu.bmp"
+    ],
+    [
+      20,
+      "report",
+      "main-menu"
+    ]
+  ],
+  "status": 0,
+  "source": "cpppj/src/client/RawButtonControls.cpp:LayoutMainMenuControls",
+  "files": {
+    "report.tsv": "1ae6ef38eec62b702f76dda48b40ce43bcb9100c0cd9e7da6c6d830a4d634f10",
+    "main-menu.png": "4508c4ac5a756b45b3f053bc1ff29e356f47610ae48150efb4e3535cf41bc657"
+  }
+}

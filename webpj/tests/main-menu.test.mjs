@@ -47,24 +47,24 @@ test('원본 8버튼 배치: 1024x768 에서 x 356/435/514/593, y 311/334, 75x20
     assert.equal(rects.Intro, undefined);
 });
 
-// 웹 판본(Multiplayer·Edit·Intro·Quit 빈 칸)이 원본 배치 규칙대로 3+2 가운데 배치·최대 폭(Campaign 55+12)이 되는지 확인한다.
+// 웹 판본(Multiplayer·Edit·Intro·Quit 빈 칸)도 cpppj 전체 메뉴의 최대 폭(Multiplayer 63+12)을 쓰고 3+2 가운데 배치하는지 확인한다.
 // (2026-10-28 WB: AGENTS.md webpj 목표 변경으로 Edit 칸을 빼 3+3 에서 3+2 가 되었다.)
-test('웹 5버튼 배치: 빈 칸을 건너뛰고 각 줄 가운데, 폭 67', () => {
+test('웹 5버튼 배치: cpppj와 같은 폭 75, 빈 칸을 건너뛰고 각 줄 가운데', () => {
     const { menu, rects } = layoutOf(1024, 768, false);
     assert.deepEqual(menu.buttons.map((button) => button.label), ['Campaign', 'Demo', 'Help', 'Credits', 'Options']);
     assert.equal(rects.Edit, undefined);
-    assert.deepEqual(rects.Campaign, { left: 407, top: 311, right: 474, bottom: 331 });
-    assert.deepEqual(rects.Demo, { left: 478, top: 311, right: 545, bottom: 331 });
-    assert.deepEqual(rects.Help, { left: 549, top: 311, right: 616, bottom: 331 });
-    // 아랫줄은 2개뿐이라 (1024 - (2*71 - 4)) * 0.5 = 443 에서 시작하고 반 픽셀이 없다.
-    assert.deepEqual(rects.Credits, { left: 443, top: 334, right: 510, bottom: 354 });
-    assert.deepEqual(rects.Options, { left: 514, top: 334, right: 581, bottom: 354 });
-    assert.equal(menu.buttons[0].x, 407.5);
-    assert.equal(menu.buttons[3].x, 443);
+    assert.deepEqual(rects.Campaign, { left: 395, top: 311, right: 470, bottom: 331 });
+    assert.deepEqual(rects.Demo, { left: 474, top: 311, right: 549, bottom: 331 });
+    assert.deepEqual(rects.Help, { left: 553, top: 311, right: 628, bottom: 331 });
+    // 아랫줄은2개뿐이라 (1024 - (2*79 - 4)) * 0.5 =435에서 시작하고 반 픽셀이 없다.
+    assert.deepEqual(rects.Credits, { left: 435, top: 334, right: 510, bottom: 354 });
+    assert.deepEqual(rects.Options, { left: 514, top: 334, right: 589, bottom: 354 });
+    assert.equal(menu.buttons[0].x, 395.5);
+    assert.equal(menu.buttons[3].x, 435);
     const wide = layoutOf(1366, 768, false).rects;
-    assert.deepEqual(wide.Campaign, { left: 578, top: 311, right: 645, bottom: 331 });
-    assert.deepEqual(wide.Credits, { left: 614, top: 334, right: 681, bottom: 354 });
-    assert.deepEqual(wide.Options, { left: 685, top: 334, right: 752, bottom: 354 });
+    assert.deepEqual(wide.Campaign, { left: 566, top: 311, right: 641, bottom: 331 });
+    assert.deepEqual(wide.Credits, { left: 606, top: 334, right: 681, bottom: 354 });
+    assert.deepEqual(wide.Options, { left: 685, top: 334, right: 760, bottom: 354 });
     const original800 = layoutOf(800, 600, true).rects;
     assert.deepEqual(original800.Campaign, { left: 244, top: 255, right: 319, bottom: 275 });
 });
@@ -116,16 +116,16 @@ test('돌 버튼 입력 규칙', () => {
 
 // 반 픽셀 위치에서 원본처럼 누름(정수 사각형)과 뗌(float 지역 좌표) 판정이 1픽셀 어긋나는지 확인한다.
 test('반 픽셀 위치의 누름/뗌 판정 차이', () => {
-    // 웹 메뉴에서 실제로 반 픽셀 위치(407.5)에 놓이는 첫 버튼 Campaign 을 쓴다. (2026-10-28 WB: Edit 제거에 맞춰 라벨 변경)
+    // cpppj 폭75를 적용한 웹 메뉴의 반 픽셀 위치(395.5)에 놓이는 첫 버튼 Campaign을 쓴다.
     const button = new StoneButton({ label: 'Campaign' });
     button.fitToText(resources.font);
-    button.setBaseWidth(67);
-    button.attach(407.5, 334);
-    assert.deepEqual(button.bounds(), { left: 407, top: 334, right: 474, bottom: 354 });
-    assert.equal(button.boundsContain(407, 340), true);
-    assert.equal(button.contains(407, 340), false);
-    assert.equal(button.contains(474, 340), true);
-    assert.equal(button.boundsContain(474, 340), false);
+    button.setBaseWidth(75);
+    button.attach(395.5, 334);
+    assert.deepEqual(button.bounds(), { left: 395, top: 334, right: 470, bottom: 354 });
+    assert.equal(button.boundsContain(395, 340), true);
+    assert.equal(button.contains(395, 340), false);
+    assert.equal(button.contains(470, 340), true);
+    assert.equal(button.boundsContain(470, 340), false);
 });
 
 // 배경 질감 계획(화면 격자 기준점·여분 타일·명암 방향)과 버튼 외곽선·글자 위치 계획을 확인한다.

@@ -7,6 +7,7 @@
 //  3) 윗줄 y = 화면높이/3 + 55, 아랫줄 y = 화면높이/3 + 78 이다(1024×768 에서 311 / 334).
 // 웹 판본은 원본이 CD 없을 때 Intro 칸을 비우는 것과 같은 방식으로 Multiplayer·Edit·Quit 칸을 비운다(웹에서 쓸 수 없거나 구현하지 않는 기능).
 // 그 결과 윗줄은 Campaign·Demo·Help 3개, 아랫줄은 Credits·Options 2개이며 각 줄은 가로 가운데에 놓인다.
+// 버튼 폭은 cpppj 기본8개 메뉴의 라벨을 함께 측정한다. 긴 멀티플레이어 버튼을 숨겨도 한국어 폭이84에서48로 줄어들지 않게 한다.
 // (2026-10-23 WB03-M1: 메인 메뉴 화면 복원, 2026-10-28 WB: Edit 칸을 웹 제외로 변경)
 import { StoneButton, ftol, stoneButtonPoint } from './stone-button.js';
 import { CURSOR_NORMAL } from './cursor.js';
@@ -80,12 +81,12 @@ function placeRow(buttons, screenWidth, y) {
 
 // 원본 004ce940 의 메인 메뉴 버튼 배치를 실행한다. buttons 는 칸 배열(null 허용), font 는 측정용 원본 글꼴이다.
 // 크기 맞춤 → 최대 폭 통일 → 윗줄(0~3번)·아랫줄(4번 이후) 가운데 배치 순서이며, 위치는 float32 로 저장된다.
-// 사용: layoutMainMenuButtons(buttons, font, 1024, 768) 뒤 각 버튼의 bounds() 로 화면 위치를 읽는다. (2026-10-23 WB03-M1)
+// 사용: layoutMainMenuButtons(buttons, font, 1024, 768) 뒤 각 버튼의 bounds() 로 화면 위치를 읽는다. widthReferences는 표시하지 않고 공통 폭만 측정할 기준 버튼이다. (2026-10-23 WB03-M1)
 // fonts(FontSet)는 한국어 라벨을 유니코드 글꼴로 잴 때 필요하다(영어 라벨만 있으면 생략 가능). (2026-10-31 WB03-N)
-export function layoutMainMenuButtons(buttons, font, screenWidth, screenHeight, fonts = null) {
+export function layoutMainMenuButtons(buttons, font, screenWidth, screenHeight, fonts = null, widthReferences = []) {
     let widest = 0;
-    // 모든 버튼을 글자에 맞추고 가장 넓은 기본 폭을 찾는다.
-    for (const button of buttons) {
+    // 실제 버튼과 cpppj 전체 메뉴의 기준 라벨을 같은 글꼴로 재고 가장 넓은 기본 폭을 찾는다.
+    for (const button of [...buttons, ...widthReferences]) {
         if (!button) continue;
         button.fitToText(font, fonts);
         if (widest < button.baseWidth) widest = button.baseWidth;
@@ -125,6 +126,8 @@ export class MainMenuScreen {
         // 버튼 칸 배열(빈 칸은 null)이다.
         // 라벨은 자원 묶음의 번역 함수(한국어면 번역표 조회, 영어는 원문)와 글꼴 묶음의 부호화로 만든다. (2026-10-31 WB03-N)
         this.slots = createMainMenuButtons(MAIN_MENU_SLOTS, includeAllButtons, { translate: resources.translate, encode: (text) => resources.fonts.encode(text) });
+        // cpppj 기본8개 라벨의 폭 측정 전용 버튼이다. 부착·그리기·입력·명령 실행에는 등록하지 않는다.
+        this.widthReferenceSlots = createMainMenuButtons(MAIN_MENU_SLOTS, true, { translate: resources.translate, encode: (text) => resources.fonts.encode(text) });
         // 화면 가로 크기(논리 픽셀)다.
         this.width = 0;
         // 화면 세로 크기(논리 픽셀)다.
@@ -193,7 +196,7 @@ export class MainMenuScreen {
         // 화면 크기가 바뀌면 펼침 메뉴의 위치 기준이 사라지므로 닫는다. (2026-10-29 WB03-F)
         if (this.popup) this.popup.resize({ width, height });
         this.popup = null;
-        layoutMainMenuButtons(this.slots, this.resources.font, width, height, this.resources.fonts);
+        layoutMainMenuButtons(this.slots, this.resources.font, width, height, this.resources.fonts, this.widthReferenceSlots);
         this._fitDialog();
         this.dirty = true;
     }

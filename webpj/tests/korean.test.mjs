@@ -340,8 +340,8 @@ test('MainMenuScreen: 한국어 버튼 라벨·배치·그리기', () => {
     menu.resize(1024, 768);
     assert.deepEqual(menu.buttons.map((button) => button.text), ['캠페인', '데모', '도움말', '크레딧', '옵션']);
     assert.deepEqual(menu.buttons.map((button) => button.label), ['Campaign', 'Demo', 'Help', 'Credits', 'Options'], '명령 통지용 영어 라벨');
-    // 가장 긴 라벨은 한글 세 글자이므로 모든 버튼 폭이 (3em + 12) 이다. 두 글자 라벨은 2em 이다.
-    assert.deepEqual([...new Set(menu.buttons.map((button) => button.baseWidth))], [3 * EM + 12]);
+    // cpppj 전체 메뉴의 가장 긴 라벨(멀티플레이어6글자)을 기준으로 폭84를 유지한다. 실제 웹에는5개만 표시한다.
+    assert.deepEqual([...new Set(menu.buttons.map((button) => button.baseWidth))], [6 * EM + 12]);
     assert.deepEqual(menu.buttons.map((button) => button.textWidth), [3 * EM, 2 * EM, 3 * EM, 3 * EM, 2 * EM]);
     // 영어와 같은 줄 구성(윗줄 3개·아랫줄 2개)과 가운데 정렬을 유지한다.
     const englishMenu = new MainMenuScreen({ resources: englishResources });
@@ -369,6 +369,21 @@ test('MainMenuScreen: 한국어 버튼 라벨·배치·그리기', () => {
         }
     }
     assert.ok(changed > 5 * 4, `글자 픽셀 ${changed}`);
+});
+
+// 실제 cpppj의 한국어 버튼 경계와 웹 제품의 기본 크기를 대조한다.
+test('한국어 메인 메뉴: 실제 cpppj 관측8버튼과 웹5버튼의 폭84·높이20 일치', () => {
+    const directory = path.join(REPO_ROOT, 'webpj/tests/fixtures/cpppj/main-menu-size-20261201'); // 별도 사용자 루트로 실행한 cpppj의 원본 보고서다.
+    const report = fs.readFileSync(path.join(directory, 'report.tsv'), 'utf8'), metadata = JSON.parse(fs.readFileSync(path.join(directory, 'oracle.json'), 'utf8')); // 실행 근거와 수정하지 않은 관측값이다.
+    const controls = report.split(/\r?\n/u).filter((line) => line.startsWith('control\t')).map((line) => line.split('\t')); // cpppj 실제 버튼들의 최종 화면 경계다.
+    assert.equal(metadata.status, 0); assert.equal(controls.length, 8);
+    assert.deepEqual([...new Set(controls.map((row) => Number(row[6]) - Number(row[4])))], [84]);
+    assert.deepEqual([...new Set(controls.map((row) => Number(row[7]) - Number(row[5])))], [20]);
+    const menu = new MainMenuScreen({ resources: koreanResources }); // 제품과 같은 웹5버튼 구성이다.
+    menu.resize(1024, 768);
+    assert.equal(menu.buttons.length, 5);
+    assert.ok(menu.buttons.every((button) => button.width === 84 && button.height === 20));
+    assert.equal(menu.buttons.some((button) => button.label === 'Multiplayer'), false);
 });
 
 // 펼침 메뉴 번역: 라벨만 바뀌고 명령·구분선·체크·하위 목록 구조는 같다. (2026-10-31 WB03-N)
