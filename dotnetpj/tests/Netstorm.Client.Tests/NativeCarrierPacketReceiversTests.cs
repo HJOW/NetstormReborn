@@ -122,7 +122,7 @@ public sealed class NativeCarrierPacketReceiversTests
         Assert.Throws<InvalidOperationException>(() => NativeCarrierPacketReceivers.Bind(dispatch, 0x5f));
     }
 
-    /// <summary>수신은 현재 Session을 선택한 뒤 고정 본체 자리에서 명시 실패한다. 0.963에서 추가됐다.</summary>
+    /// <summary>수신은 현재 Session을 선택한 뒤 미설치 동맹 본체를 명시 거부한다.</summary>
     [Fact]
     public void ReceiveRoutesToSessionWithExplicitBodyFailure()
     {
@@ -135,7 +135,7 @@ public sealed class NativeCarrierPacketReceiversTests
         {
             using var owner = HostMissionRuntime.Create(session, storage);
             var error = Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x77, 3, null, new byte[6]));
-            Assert.Contains("48f7f0", error.Message);
+            Assert.Contains("실제선택본문/효과미연결", error.Message);
             Assert.False(game.RuntimeCallActive(session)); Assert.False(owner.Released);
             Assert.Throws<ArgumentOutOfRangeException>(() => session.ReceiveFixedCarrierPacket(0x9999, 0, new byte[6]));
         }

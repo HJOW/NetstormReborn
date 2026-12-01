@@ -27,6 +27,10 @@ public sealed record HostAlliancePacketEffects
     public Action<ReadOnlyMemory<byte>>? Broadcast { get; init; }
     /// <summary>Login없는Editor의실제MessageBoard효과다.</summary>
     public Action<uint, uint, uint>? Status { get; init; }
+    /// <summary>현재 구독자가 차단 목록에 있는지 조회한다.</summary>
+    public Func<uint, bool>? IgnoredSubscriber { get; init; }
+    /// <summary>현재 동맹 요청과 파기 안내를 같은 Tell 장치에 전달한다.</summary>
+    public Action<string>? Tell { get; init; }
 }
 
 /// <summary>현재모듈선택을호출동안보유하고packet종류/현재등록표로입구를다시선택하지않는다.</summary>
@@ -78,6 +82,22 @@ public sealed partial class HostSession
             FixedPacketNeed(currentLogin is not null ? currentLogin.Status : effects.Status)(7, owner, target); return;
         }
         throw new ArgumentException("미등록고정동맹Native엔트리", nameof(entry));
+    }
+    /// <summary>동맹 요청·파기는 같은 현재 Player와 선택된 안내·방송 장치를 사용한다.</summary>
+    private void ReceiveFixedAllianceNegotiation(uint entry, ReadOnlyMemory<byte> packet)
+    {
+        if (_playerRecordsReleased) throw new ObjectDisposedException(nameof(HostSession), "동맹 수신의 Player 뷰가 반납됨");
+        RawPlayerParticipation participant = FixedPacketNeed(_fixedAllianceParticipation);
+        HostAlliancePacketEffects effects = FixedPacketNeed(_fixedAllianceEffects);
+        var hooks = new AllianceNegotiationHooks
+        {
+            Boss = effects.Boss, IgnoredSubscriber = effects.IgnoredSubscriber, Tell = effects.Tell,
+            Broadcast = _ => FixedPacketNeed(effects.Broadcast)(packet),
+            Status = (kind, owner, target) => FixedPacketNeed(_fixedLoginModules is { } current ? current.Status : effects.Status)(kind, owner, target),
+        };
+        if (entry == 0x0048f7f0) participant.ReceiveAllianceRequest(packet.Span, hooks);
+        else if (entry == 0x0048f8f0) participant.ReceiveBrokenAlliance(packet.Span, hooks);
+        else throw new ArgumentOutOfRangeException(nameof(entry), "알 수 없는 동맹 협상 수신 코드");
     }
     /// <summary>저장된불변F가선택한Native엔트리로현재실제본문을호출한다. nullable연결/원문버퍼를그대로전달한다.</summary>
     public void ReceiveFixedLoginPacket(uint entry, uint sender, PacketConnection? connection, ReadOnlyMemory<byte> packet)

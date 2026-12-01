@@ -41,6 +41,7 @@ public sealed partial class HostSession
                 ReceiveWorldCarrierSteal(packet); return;
             case 0x0048f7f0:
             case 0x0048f8f0:
+                ReceiveFixedAllianceNegotiation(entry, packet); return;
             case 0x004900e0:
             case 0x00428570:
             case 0x0048bfe0:
