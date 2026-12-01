@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8"/>
+        <title>NetStorm</title>
+    </head>
+    <body>
+        <div id="netstorm_root"></div>
+        <!-- elecpj 렌더러 문서다. 앱 전용 주소(netstorm-app://game/)로 열리며 webpack 번들 하나(dist/netstorm-electron.bundle.js, 진입 src/bootstrap-electron.js, 빌드: npm run build)만 불러온다.
+             webpj 의 index.html 과 달리 로컬 파일이라 재시도 로더가 없다. 게임 자료는 같은 출처의 data/ 주소로 메인 프로세스가 내준다.
+             콘텐츠 보안 정책(CSP)은 모드 iframe·Worker 호환을 확인하는 EL-12 에서 넣는다. (2026-12-01 WB04-E1506) -->
+        <script src="dist/netstorm-electron.bundle.js" defer></script>
+    </body>
+</html>

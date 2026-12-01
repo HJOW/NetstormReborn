@@ -1,0 +1,54 @@
+# elecpj — NetStorm 11.01 Electron 판
+
+webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
+
+> 현재 단계: **EL-0 구조 완료(WB04-E1506).** 실제 창 실행(EL-1)은 아직 하지 않았다. Electron 창을 띄우는 시험은 AGENTS.md의 "별도 창이 뜨는 작업" 실행 확인 규칙을 따른다.
+
+## 폴더 구조
+
+```
+elecpj/
+  main/             메인 프로세스(Node.js). 창·앱 전용 주소·IPC 처리기. 앞으로 파일 저장·로그·TCP·로컬 서버가 여기 들어온다.
+    main.js         진입점. 창 생성, netstorm-app://game/ 주소 처리, 권한·외부 링크 정책, IPC(host-info·quit).
+    app-paths.js    경로 규칙(화면·자료·글꼴 폴더, 주소→파일 해석, 사용자 데이터 루트). Electron 없이 시험한다.
+  preload/
+    preload.js      sandbox preload. window.netstormHost(kind·info·quit)만 렌더러에 공개한다.
+  src/              렌더러 전용 소스(브라우저 ES 모듈). webpj/www 를 import 해서 함께 묶인다.
+    bootstrap-electron.js   렌더러 진입. webpj 의 Netstorm 을 만들어 시작한다.
+    platform/host-bridge.js window.netstormHost 를 얻는 단일 통로.
+  app/
+    index.html      렌더러 문서. app/dist 의 번들 하나만 불러온다.
+    dist/           빌드 산출물(Git 제외).
+  tests/            Node 검사(창을 띄우지 않음).
+  tools/
+    port-map-seed.mjs  elecpj 이식 대응표 생성·대조 도구.
+  PORT_MAP.tsv      webpj 가 이식하지 않은 cpppj 단위(멀티·Edit·호스트·로컬 서버)의 elecpj 이식 대응표.
+  webpack.config.js 렌더러 번들 설정(webpj 의 webpack·플러그인을 빌려 씀).
+  eslint.config.cjs elecpj 범위 ESLint 설정.
+```
+
+## 공유 원칙
+
+- 게임 코어는 `webpj/www` 하나뿐이다. elecpj 전용 코드는 이 폴더에만 두고, `webpj/www` 는 elecpj 를 import 하지 않는다(`webpj/tests/elecpj-separation.test.mjs` 가 검사). webpj 는 지금처럼 `www` 폴더를 그대로 배포한다.
+- webpj 가 "웹 범위 밖"으로 명시 오류를 던지는 지점은 EL-2 에서 "주입된 구현이 있으면 부르고, 없으면 같은 오류"인 확장 지점으로 바꾼다. 웹은 아무것도 주입하지 않으므로 동작이 그대로다.
+- 공유 소스를 고친 단위는 webpj 와 elecpj 양쪽 검사를 모두 통과해야 한다.
+- 렌더러·모드 실행 환경에는 Node.js API 를 노출하지 않는다(contextIsolation·sandbox·nodeIntegration 꺼짐). 자동 업데이트·충돌 보고 업로드는 쓰지 않는다.
+
+## 준비와 명령
+
+webpj 의존성이 먼저 설치돼 있어야 한다(빌드·lint 도구를 빌려 쓴다).
+
+```powershell
+npm --prefix webpj install          # webpj 의존성(webpack·eslint·모딩 패키지)
+npm --prefix elecpj install         # Electron(실행 파일 내려받기 포함)
+npm --prefix elecpj run build       # 렌더러 번들 → elecpj/app/dist/netstorm-electron.bundle.js
+npm --prefix elecpj test            # Node 검사(창 없음)
+npm --prefix elecpj run lint
+npm --prefix elecpj run port-map    # 이식 대응표와 원천(webpj 제외 행·cpppj/src/root) 대조
+npm --prefix elecpj start           # 게임 창 실행 — AGENTS 실행 확인 규칙 대상
+```
+
+## 실행 구조
+
+- 렌더러 주소는 `netstorm-app://game/index.html` 이다. `/data/` 는 게임 자료(개발 실행은 `webpj/www/data` 를 그대로 읽음), `/data/fonts/` 는 글꼴(배포판은 실행 파일 옆 `fonts`, 맥은 `Netstorm.app/Contents/Resources/fonts`), 나머지는 `app/` 이다. 폴더 밖으로 나가는 주소는 404 다.
+- 사용자 데이터 루트는 Windows `%USERPROFILE%\Saved Games\Netstorm`, 리눅스·맥 `$HOME/.netstorm` 이다. Electron 자체 프로필(Chromium 캐시·저장소·충돌 덤프 폴더)도 그 아래 `ElectronProfile` 로 옮겼다(AGENTS 5차: 자동 생성 파일은 모두 이 루트 아래).

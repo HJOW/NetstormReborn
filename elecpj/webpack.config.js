@@ -1,0 +1,56 @@
+// elecpj 렌더러 번들의 webpack 설정이다: src/bootstrap-electron.js 에서 import 로 닿는 모든 스크립트(webpj 공유 소스 포함)를 app/dist/netstorm-electron.bundle.js 하나로 묶는다.
+// 사용(elecpj 폴더에서): `npm run build`(운영, 최소화) · `npm run build:dev`(개발, 소스 맵). webpj 의 webpack·플러그인을 그대로 빌려 써서 공유 소스를 같은 도구로 묶는다.
+//   그래서 빌드 전에 webpj 의존성(`npm --prefix webpj ci`)이 설치돼 있어야 한다. 출력은 elecpj/app/dist 에만 쓰며 webpj/www/dist 는 건드리지 않는다.
+// 선행 ESLint 관문(elecpj 범위)과 모드 실행기 내장(ModWorkerBundlePlugin)은 webpj 와 같은 순서로 건다.
+// (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
+'use strict';
+
+const path = require('node:path');
+const { createRequire } = require('node:module');
+
+// webpj 폴더의 절대 경로와, 그 폴더의 node_modules 에서 패키지를 찾는 require 다. webpack 인스턴스를 하나로 맞추기 위해 elecpj 는 webpack 을 따로 설치하지 않는다. (2026-12-01 WB04-E1506)
+const WEBPJ_ROOT = path.resolve(__dirname, '..', 'webpj');
+const webpjRequire = createRequire(path.join(WEBPJ_ROOT, 'package.json'));
+const webpack = webpjRequire('webpack');
+const TerserPlugin = webpjRequire('terser-webpack-plugin');
+const { ESLintBeforeBuildPlugin } = require(path.join(WEBPJ_ROOT, 'tools', 'eslint-before-build.js'));
+const { ModWorkerBundlePlugin } = require(path.join(WEBPJ_ROOT, 'tools', 'mod-worker-bundle.js'));
+
+// 산출 번들 파일 이름이다. app/index.html 의 <script> 와 같아야 한다. (2026-12-01 WB04-E1506)
+const BUNDLE_NAME = 'netstorm-electron.bundle.js';
+
+// webpack 이 부르는 설정 함수다. argv.mode 가 development 면 개발 번들, 그 밖에는 운영 번들이다. (2026-12-01 WB04-E1506)
+function config(env, argv = {}) {
+    const production = argv.mode !== 'development';
+    return {
+        context: __dirname,
+        mode: production ? 'production' : 'development',
+        entry: { 'netstorm-electron': path.resolve(__dirname, 'src', 'bootstrap-electron.js') },
+        output: {
+            path: path.resolve(__dirname, 'app', 'dist'),
+            filename: BUNDLE_NAME,
+            clean: true, // app/dist 에는 이 번들만 있으므로 빌드마다 비운다.
+            compareBeforeEmit: false,
+            publicPath: 'auto',
+        },
+        devtool: production ? false : 'source-map',
+        target: 'web',
+        plugins: [
+            new ESLintBeforeBuildPlugin(__dirname),
+            new ModWorkerBundlePlugin({ bundle: BUNDLE_NAME }),
+            new webpack.DefinePlugin({ 'process.env.BABEL_8_BREAKING': 'false', 'process.env.BABEL_TYPES_8_BREAKING': 'false' }),
+        ],
+        optimization: {
+            minimize: production,
+            // webpj 와 같이 클래스·함수 이름을 보존한다(진단·오류 문구가 constructor.name 을 쓴다).
+            minimizer: [new TerserPlugin({ extractComments: false, terserOptions: { keep_classnames: true, keep_fnames: true, format: { comments: false } } })],
+            splitChunks: false,
+            runtimeChunk: false,
+        },
+        performance: { hints: false },
+    };
+}
+
+module.exports = config;
+module.exports.BUNDLE_NAME = BUNDLE_NAME;
+module.exports.WEBPJ_ROOT = WEBPJ_ROOT;

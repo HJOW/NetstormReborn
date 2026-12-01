@@ -1,0 +1,23 @@
+{
+  "name": "netstorm-elecpj",
+  "productName": "Netstorm",
+  "version": "11.1.0",
+  "description": "NetStorm 11.01 Electron 판 (webpj 공유 소스 + Edit·멀티플레이·데스크톱 기능)",
+  "private": true,
+  "type": "commonjs",
+  "main": "main/main.js",
+  "scripts": {
+    "build": "node ../webpj/node_modules/webpack-cli/bin/cli.js --config webpack.config.js --mode production",
+    "build:dev": "node ../webpj/node_modules/webpack-cli/bin/cli.js --config webpack.config.js --mode development",
+    "lint": "node ../webpj/node_modules/eslint/bin/eslint.js . --max-warnings 0",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "port-map": "node tools/port-map-seed.mjs --check",
+    "start": "electron ."
+  },
+  "engines": {
+    "node": "^22.13.0 || >=24.0.0"
+  },
+  "devDependencies": {
+    "electron": "45.5.0"
+  }
+}
