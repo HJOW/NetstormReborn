@@ -1,0 +1,31 @@
+// 현재 표시 크기 조회와 즉시 해상도 변경/저장만 허용하는 동기 IPC 경계다.
+function makeDisplayHandler({ store, current, getWindow, isTrustedSender, onError = null }) {
+    // 임의 파일·부분 축·호출자·추가 인수를 파일 접근 전에 거부한다.
+    return (event, ...args) => {
+        try {
+            if (!isTrustedSender(event) || args.length !== 1) throw new Error('허용하지 않은 화면 설정 호출입니다.');
+            const request = args[0]; // 고정 연산과 두 정수만 받는 복사 객체다.
+            if (!request || typeof request !== 'object' || Array.isArray(request)) throw new TypeError('화면 설정 요청 형식이 올바르지 않습니다.');
+            const names = Object.keys(request).sort().join(',');
+            if (request.op === 'read' && names === 'op') event.returnValue = { ok: true, value: { ...current } };
+            else if (request.op === 'apply' && names === 'height,op,width' && store.supportsDisplay(request.width, request.height)) {
+                const window = getWindow(); // 이 앱이 소유한 단일 창만 변경한다.
+                if (!window || window.isDestroyed()) throw new Error('변경할 게임 창이 없습니다.');
+                const bounds = window.getNormalBounds(), maximized = window.isMaximized(); // 실패 시 최대화 전의 창 위치/크기와 최대화를 되돌린다.
+                try {
+                    if (!window.isFullScreen()) { if (maximized) window.unmaximize(); window.setContentSize(request.width, request.height); }
+                    store.setDisplay(request.width, request.height);
+                } catch (error) {
+                    try { if (!window.isFullScreen()) { window.setBounds(bounds); if (maximized) window.maximize(); } } catch { /* 최초 오류를 보존한다. */ }
+                    throw error;
+                }
+                Object.assign(current, { width: request.width, height: request.height });
+                event.returnValue = { ok: true, value: { ...current } };
+            } else throw new Error('허용하지 않은 화면 설정 연산입니다.');
+        } catch (error) {
+            try { onError?.(error); } catch { /* 원래 요청 오류를 보존한다. */ }
+            event.returnValue = { ok: false, error: error.message };
+        }
+    };
+}
+module.exports = { makeDisplayHandler };

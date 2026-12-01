@@ -87,6 +87,13 @@ export class RawGameMenus {
     options() {
         const hooks = this.#hooks; need(hooks.vertical, '게임 메뉴의 세로 작성 연결 누락')();
         const separator = need(hooks.separator, '게임 메뉴의 구분선 연결 누락');
+        // 실제 표시 제공자가 있는 경우만 CPP 원문 SETSIZE 확인 대상으로 해상도 하위 메뉴를 만든다.
+        const resolutions = hooks.resolutions?.() ?? [];
+        if (resolutions.length) {
+            hooks.vertical();
+            for (const size of resolutions) this.#check(size.checked, this.#text(size.label), C.tell, `SETSIZE(${size.width},${size.height})`); // 표시 크기와 현재 체크를 그대로 전달한다.
+            need(hooks.submenu, '게임 메뉴의 하위 작성 연결 누락')(this.#text('Resolution'), hooks.take(), 1, 0);
+        }
         // 언어(Language) 하위 메뉴다. 항목 이름은 각 언어 자신의 표기이며 선택은 Tell 대상 `Patch1101.SetLanguage(n)` 으로 가서 앱이 설정에 쓰고 다시 불러 적용한다(cpppj 6차 한국어). 장치가 없으면 만들지 않는다. (2026-11-20 WB04-E1095)
         if (typeof hooks.languages === 'function') {
             hooks.vertical();

@@ -20,6 +20,8 @@ const IPC_LOG = 'netstorm:log';
 // 정리 요청은 메인에서만 오며 준비 등록도 고정 불리언 하나만 전송한다.
 const IPC_CLOSE_READY = 'netstorm:close-ready';
 const IPC_REQUEST_CLOSE = 'netstorm:request-close';
+// 현재 크기 조회와 즉시 해상도 적용만 허용한다.
+const IPC_DISPLAY = 'netstorm:display';
 // 한 구독의 늦은 반납이 다른 정상 종료 구독의 준비 상태를 지우지 않게 한다.
 let closeSubscriptions = 0;
 
@@ -38,10 +40,19 @@ function colorCacheRequest(op, bytes) {
     return result.value;
 }
 
+// 표시 설정은 두 정수의 쌍만 전송하며 Node/창 객체/임의 IPC를 전달하지 않는다.
+function displayRequest(request) {
+    const result = ipcRenderer.sendSync(IPC_DISPLAY, request);
+    if (!result || result.ok !== true) throw new Error(result?.error || '화면 설정 응답을 받지 못했습니다.');
+    return result.value;
+}
+
 // 렌더러에 공개하는 제한된 환경/저장/초기화/종료 API다. 임의 파일·채널·Node 객체를 넘기지 않는다.
 const netstormHost = Object.freeze({
     kind: 'electron',
     info: () => ipcRenderer.invoke(IPC_HOST_INFO),
+    // 창 크기와 파일 게시가 모두 성공한 뒤 변경된 두 축을 돌려준다.
+    display: Object.freeze({ read: () => displayRequest({ op: 'read' }), apply: (width, height) => displayRequest({ op: 'apply', width, height }) }),
     // 비동기 진단 전송 실패는 호출자가 원래 오류와 구분해 처리한다.
     log: async (record) => { const result = await ipcRenderer.invoke(IPC_LOG, record); if (!result || result.ok !== true) throw new Error(result?.error || '로그 응답을 받지 못했습니다.'); },
     quit: () => ipcRenderer.invoke(IPC_QUIT),

@@ -1,10 +1,14 @@
 // C++ options.cfg와 웹 Settings/Progress 문자열 사이의 순수 변환이다. 디스크/Node API는 메인 저장소가 맡는다.
 // 사용: readOptions(bytes, 저장키), writeOptions(bytes, 저장키, JSON값). 기존 Config 해석과 인코딩을 공유한다.
-import { Config, ConfigRegistry, CONFIG_SIGNATURE } from '../../../webpj/www/assets/config.js';
+import { Config, ConfigRegistry, CONFIG_SIGNATURE, configParseLong } from '../../../webpj/www/assets/config.js';
 import { decodeOriginalText, encodeOriginalText } from '../../../webpj/www/assets/text-encoding.js';
 import { xorDecode } from '../../../webpj/www/assets/taff.js';
 import { SETTING_DEFINITIONS, SETTINGS_VERSION, normalizeSetting } from '../../../webpj/www/platform/settings.js';
 import { PROGRESS_VERSION, isProgressKey, normalizeProgressValue } from '../../../webpj/www/platform/progress.js';
+// 표시 설정은 웹 Settings 키로 승격하지 않고 native 전용 쌍으로 읽고 쓴다.
+import { normalizeResolution, supportedResolution } from '../platform/screen-resolutions.js';
+// 메인 IPC도 같은 허용 목록으로 창 변경 전에 검증한다.
+export { supportedResolution };
 
 // 웹 선택 번호와 native currentLanguage 문자열의 명시 대응이다. 자동0은 빈 native 선택이다.
 const LANGUAGE_NAMES = Object.freeze(['', 'english', 'korean', 'japanese', 'german', 'french', 'spanish']);
@@ -18,6 +22,23 @@ function configuration(bytes) {
     if (bytes?.length) config.loadBytes(bytes, decodeOriginalText);
     else config.assign(CONFIG_SIGNATURE + '\r\n');
     return config;
+}
+
+// SCREENW/SCREENH는 CPP Config의 부호 있는 정수 읽기와 같은 문법으로 해독하고 미지원 출력을 정규화한다.
+export function readDisplayOptions(bytes) {
+    const config = configuration(bytes);
+    // CPP ReadInt와 같은32비트 해석이며 없는 축은 최초 기본 크기를 유지한다.
+    const integer = (key, fallback) => { const raw = config.getRaw(key); return raw === null ? fallback : configParseLong(raw); };
+    try { return normalizeResolution(integer('SCREENW', 1024), integer('SCREENH', 768)); }
+    finally { config.dispose(); }
+}
+
+// 두 축을 한 cfg 게시로 바꾼다. EL-6 전에는 업스케일 출력을 거부하고 CPP fsr1도0으로 맞춘다.
+export function writeDisplayOptions(bytes, width, height) {
+    if (!supportedResolution(width, height)) throw new RangeError('지원하지 않는 화면 해상도입니다.');
+    const config = configuration(bytes);
+    try { config.set('SCREENW', String(width)); config.set('SCREENH', String(height)); config.set('fsr1', '0'); return encodeOptionsText(config.text); }
+    finally { config.dispose(); }
 }
 
 // native 파일에 실제로 쓰인 진행 키를 대소문자 무시/첫 일치 규칙으로 모은다. 원문 Config가 값의 주석/따옴표를 해석한다.

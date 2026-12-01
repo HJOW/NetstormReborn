@@ -16,11 +16,11 @@ function fontDocument({ loadError = false, canvasError = false } = {}) {
     return { fonts, created, document: { baseURI: 'netstorm-app://game/index.html?lang=japanese', fonts, defaultView: { FontFace: Face }, createElement: () => ({ getContext: () => canvasError ? null : {} }) } };
 }
 
-test('Electron은 현재 연결한 종료만 광고하고 일본어를 로컬 제공자로 지정한다', () => {
+test('Electron은 연결한 종료/해상도를 광고하고 일본어를 로컬 제공자로 지정한다', () => {
     assert.throws(() => createElectronPlatform(null), /호스트/);
-    const platform = createElectronPlatform({ kind: 'electron', storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, resetAll: () => {}, quit: () => {} });
+    const platform = createElectronPlatform({ kind: 'electron', display: { read: () => ({ width: 1024, height: 768 }), apply: (width, height) => ({ width, height }) }, storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, resetAll: () => {}, quit: () => {} });
     assert.equal(platform.kind, 'electron'); assert.equal(platform.capabilities.canQuit, true);
-    assert.equal(platform.capabilities.hasDisplayModes, false);
+    assert.equal(platform.capabilities.hasDisplayModes, true);
     assert.equal(platform.createJapaneseGlyphRasterizer, createLocalJapaneseGlyphRasterizer);
 });
 

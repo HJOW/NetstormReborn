@@ -1,4 +1,4 @@
-// 실제 메뉴/창/OS 종료와 저장 재실행을 검사한다. 목표 수행·승리 조작 없이 캠페인1-1 진입과 종료만 진행한다.
+// 실제 메뉴/창/OS 종료·해상도 적용과 저장 재실행을 검사한다. 목표 수행·승리 조작 없이 캠페인1-1 진입과 메뉴만 진행한다.
 // 사용: node elecpj/tools/smoke-quit.mjs [결과 폴더]. NETSTORM_QUIT_CASES로 알려진 사례 ID 일부만 선택할 수 있다.
 /* global window */
 import assert from 'node:assert/strict';
@@ -19,7 +19,8 @@ const { chromium } = require('playwright'), executablePath = createRequire(path.
 fs.mkdirSync(path.join(root, 'out'), { recursive: true });
 const output = path.resolve(process.argv[2] || fs.mkdtempSync(path.join(root, 'out/quit-'))), allCases = ['en-main', 'ko-main', 'en-mission', 'ko-mission', 'native-close', 'native-app', 'en-reset', 'ko-reset'];
 const cases = (process.env.NETSTORM_QUIT_CASES || allCases.join(',')).split(',');
-assert.ok(cases.length && cases.every((id) => allCases.includes(id))); fs.mkdirSync(output, { recursive: true });
+// 해상도 검사는 같은 실제 PID/모드 준비/창 닫기 드라이버를 재사용하되 기본 종료8경우와 구분한다.
+assert.ok(cases.length && cases.every((id) => [...allCases, 'en-display', 'ko-display'].includes(id))); fs.mkdirSync(output, { recursive: true });
 const report = { output, cases: [] };
 
 // Node inspector 없이 제품 진입점을 실행하는 임시 검사 부트스트랩이다. 두 고정 닫기 명령만 부모의 로컬 pipe에서 받는다.
@@ -103,6 +104,23 @@ async function missionQuit(page) {
     assert.ok(index >= 0); await clickRow(page, game, index);
 }
 
+// 메인과 실제 미션 Options의 해상도 행을 사용자 마우스로 누른다. 게임 명령을 직접 호출하지 않는다.
+async function selectResolution(page, width, height, mission) {
+    if (!mission) {
+        await clickLabel(page, 'Options'); await clickLabel(page, await page.evaluate(() => window.netstorm._resources.translate('Resolution')));
+        const labels = await page.evaluate(() => window.netstorm._mainMenu.popup.levels.at(-1).list.items.map((item) => item.spec.label));
+        assert.equal(labels.length, 7); await clickLabel(page, await page.evaluate(({width,height}) => window.netstorm._resources.translate(`${width} by ${height}`), {width,height}));
+    } else {
+        if (!(await page.evaluate(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen()))) await page.locator('[data-netstorm="game-menu-button"]').click();
+        const bar = await page.evaluate(() => window.netstorm._campaignProduction.ui.gameMenu().token()), options = await clickRow(page, bar, 2);
+        const index = await page.evaluate((token) => { const app=window.netstorm;return app._campaignProduction.ui.gameMenu().labels(token).indexOf(app._resources.translate('Resolution')); }, options);
+        assert.ok(index >= 0); const child = await clickRow(page, options, index);
+        const sizeIndex = await page.evaluate(({token,width,height}) => { const app=window.netstorm;return app._campaignProduction.ui.gameMenu().labels(token).indexOf(app._resources.translate(`${width} by ${height}`)); }, {token:child,width,height});
+        assert.ok(sizeIndex>=0); await clickRow(page,child,sizeIndex);
+    }
+    await page.waitForFunction(({width,height}) => window.netstorm._layout.logicalWidth===width&&window.netstorm._layout.logicalHeight===height, {width,height});
+}
+
 // 선택한 각 정상 종료 경로를 새 프로세스에서 실행하고 같은 루트의 새 프로세스로 저장값을 다시 읽는다.
 for (const id of cases) {
     const record = { id, errors: [], endEvents: [] }, userRoot = path.join(output, id, 'UserData'), language = id.startsWith('ko') ? 'korean' : 'english';
@@ -120,7 +138,36 @@ for (const id of cases) {
         await page.screenshot({ path: path.join(output, id, 'main-menu.png') });
         // 실제 사용자 설정과 승리로 세지 않는 합성 저장 키다.
         await page.evaluate(() => { window.netstorm._settings.set('soundVolume', 3); window.netstorm._progress.set('DoneElectronQuitProbe', 1); });
-        if (id.endsWith('reset')) {
+        if (id.endsWith('display')) {
+            record.sizes=[];
+            // 일반7개 항목을 같은 프로세스에 적용하며 해상도 변경으로 종료하지 않는지 확인한다.
+            for (const [width,height] of [[640,480],[800,600],[1024,768],[1280,720],[1280,800],[1280,960],[1280,1024]]) {
+                await selectResolution(page,width,height,false); assert.equal(application.child.exitCode,null);
+                const state=await page.evaluate(()=>{const app=window.netstorm;return{width:app._layout.logicalWidth,height:app._layout.logicalHeight,window:[window.innerWidth,window.innerHeight],dialog:Boolean(app._mainMenu.dialog),checked:app._displayResolutions().filter((size)=>size.checked)};});
+                assert.equal(state.dialog,false);assert.equal(state.checked.length,1);assert.equal(state.checked[0].width,width);assert.equal(state.checked[0].height,height);
+                assert.deepEqual(store.getDisplay(),{width,height});record.sizes.push(state);
+                await page.screenshot({path:path.join(output,id,`main-${width}x${height}.png`)});
+            }
+            await page.evaluate(()=>window.netstorm._beginCampaignFromDialog('TheWarBegins'));
+            await page.waitForFunction(()=>window.netstorm._campaignDisplayActive()&&window.netstorm._clientGuide.current()?.runtime.gate.started===1&&window.netstorm._mainMenu.dialog?.buttons.length>0);
+            await clickLabel(page,await page.evaluate(()=>window.netstorm._mainMenu.dialog.buttons.at(-1).label));
+            await page.waitForFunction(()=>!window.netstorm._mainMenu.dialog&&!window.netstorm._mods.pending);
+            await page.evaluate(()=>{window.__displayWorld=window.netstorm._campaignWorld;window.__displaySession=window.__displayWorld.session();});
+            for(const [width,height] of [[640,480],[1280,720],[1280,800],[1280,960],[1280,1024],[1024,768],[1280,720]]) { // 같은 미션과 Session을 유지한다.
+                await selectResolution(page,width,height,true);
+                assert.equal(await page.evaluate(()=>window.netstorm._campaignWorld===window.__displayWorld&&window.netstorm._campaignWorld.session()===window.__displaySession),true);
+            }
+            record.missionPreserved=true; await page.screenshot({path:path.join(output,id,'mission-1280x720.png')});
+            const before=fs.readFileSync(path.join(userRoot,'Saves/options.cfg'));
+            assert.equal(await page.evaluate(()=>{try{window.netstormHost.display.apply(1920,1080);return false;}catch{return true;}}),true);
+            assert.deepEqual(fs.readFileSync(path.join(userRoot,'Saves/options.cfg')),before);
+            const ending=exited(application);await closeNative(application,'close-window');record.exit=await ending;assert.equal(record.exit.code,0);await application.browser.close();application=null;
+            application=await launch(userRoot,record);page=await start(application,record);
+            record.restarted=await page.evaluate(()=>({width:window.netstorm._layout.logicalWidth,height:window.netstorm._layout.logicalHeight,volume:window.netstorm._settings.get('soundVolume'),progress:window.netstorm._progress.get('DoneElectronQuitProbe')}));
+            assert.deepEqual(record.restarted,{width:1280,height:720,volume:3,progress:'1'});
+            const closed=exited(application);await closeNative(application,'close-window');assert.equal((await closed).code,0);await application.browser.close();application=null;
+            assert.deepEqual(record.errors,[]);record.ok=true;continue;
+        } else if (id.endsWith('reset')) {
             const reset = language === 'korean' ? '모두 초기화' : 'Reset All', cancel = language === 'korean' ? '취소' : 'Cancel', accept = language === 'korean' ? '초기화' : 'Reset All'; // 기존 초기화 UI의 실제 라벨이다.
             await clickLabel(page, 'Options'); await clickLabel(page, reset); await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.buttons.length === 2);
             record.confirmText = await page.evaluate(() => window.netstorm._mainMenu.dialog.content.styleText);
@@ -193,4 +240,4 @@ for (const id of cases) {
 }
 
 console.log(JSON.stringify({ output, cases: report.cases.map((record) => ({ id: record.id, ok: record.ok, error: record.error })) }));
-assert.ok(report.cases.every((record) => record.ok), '실제 종료 검사 실패: ' + output);
+assert.ok(report.cases.every((record) => record.ok), '실제 게임 검사 실패: ' + output);

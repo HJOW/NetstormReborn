@@ -3,7 +3,7 @@
 // 보안 원칙(AGENTS elecpj): 렌더러와 모드 실행 환경에는 Node.js API 를 노출하지 않는다(contextIsolation·sandbox·nodeIntegration 꺼짐).
 //   렌더러가 쓰는 호스트 기능은 preload 가 공개하는 window.netstormHost 의 작은 API 뿐이며, 그 처리는 이 파일의 IPC 처리기가 맡는다.
 //   Electron 의 자동 업데이트·충돌 보고 업로드 모듈은 쓰지 않는다(외부 접속 금지).
-// 아직 연결하지 않은 것: 해상도·전체화면(EL-5b/c), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
+// 아직 연결하지 않은 것: 전체화면(EL-5c), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
@@ -29,6 +29,8 @@ const { makeLogRequestHandler, makeConsoleLogHandler } = require('./log-ipc.js')
 const { installCrashLogging } = require('./crash-logging.js');
 // 창/OS 닫기와 정리 완료 IPC를 구분해 저장 전에 렌더러를 소멸시키지 않는다.
 const { createQuitGate } = require('./quit-gate.js');
+// 현재 해상도 조회와 즉시 적용/원자 저장만 공개한다.
+const { makeDisplayHandler } = require('./display-ipc.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -51,6 +53,8 @@ const IPC_LOG = 'netstorm:log';
 // 등록된 최상위 렌더러에만 정상 종료 정리를 요청한다.
 const IPC_CLOSE_READY = 'netstorm:close-ready';
 const IPC_REQUEST_CLOSE = 'netstorm:request-close';
+// 파일명이나 임의 창 설정을 받지 않는 화면 설정 통로다.
+const IPC_DISPLAY = 'netstorm:display';
 
 // 사용자 루트를 한 번만 확정해 프로필/저장/로그가 같은 위치를 사용한다.
 const USER_DATA_ROOT = userDataRoot();
@@ -62,6 +66,8 @@ errorLog.note('startup', 'Electron 시작', { userDataRoot: USER_DATA_ROOT, argv
 let quitting = false;
 // 단일 게임 창과 렌더러 정리/Chromium flush/정상 app.quit의 확정 순서를 소유한다.
 let mainWindow = null;
+// 현재 선택한 표시 크기다. 창 크기와 고정 논리 크기를 같은 IPC 응답으로 바꾼다.
+let currentDisplay = { width: INITIAL_WIDTH, height: INITIAL_HEIGHT };
 const quitGate = createQuitGate({ isTrustedSender, flush: () => session.defaultSession.flushStorageData(), quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
@@ -118,6 +124,8 @@ function isTrustedSender(event) {
 // 실행 환경 조회·제한된 문자열 저장·확인된 전체 초기화·게임 종료의 고정 IPC 기능을 등록한다.
 function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
+    currentDisplay = store.getDisplay();
+    ipcMain.on(IPC_DISPLAY, makeDisplayHandler({ store, current: currentDisplay, getWindow: () => mainWindow, isTrustedSender, onError: (error) => errorLog.record('error', 'display', '해상도 설정 실패', { error }) }));
     ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'storage', '파일 저장 요청 실패', { error }) }));
     ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'reset', '전체 초기화 실패', { error }) }));
     ipcMain.on(IPC_COLOR_CACHE, makeColorCacheHandler({ cache: new ColorCacheFile(path.dirname(app.getPath('userData'))), isTrustedSender, onError: (error) => errorLog.record('error', 'color-cache', '색표 파일 요청 실패', { error }) }));
@@ -133,8 +141,8 @@ function registerIpcHandlers() {
 // 게임 창을 만든다. 렌더러에는 Node.js 를 주지 않고 preload 의 작은 API 만 공개한다. (2026-12-01 WB04-E1506)
 function createMainWindow() {
     const window = new BrowserWindow({
-        width: INITIAL_WIDTH,
-        height: INITIAL_HEIGHT,
+        width: currentDisplay.width,
+        height: currentDisplay.height,
         useContentSize: true,
         backgroundColor: '#000000',
         title: 'NetStorm',

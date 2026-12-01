@@ -49,7 +49,7 @@ test('설정 백업: 예전 maxFPS와 다른 플랫폼의 향상을 기본으로
 });
 
 test('직접 Tell: 옛 FPS와 향상 명령으로 출력/저장 잠금을 우회하지 못한다', () => {
-    const app = Object.create(Netstorm.prototype), settings = new Settings(); // 파일/대화창 생성에 도달하면 실패하도록 필요한 실제 설정 경계만 둔다.
+    const app = new Netstorm(), settings = new Settings(); // 실제 기본 웹 플랫폼을 사용하고 파일/대화창에 도달하기 전의 설정 경계를 검사한다.
     Object.assign(app, { _settings: settings, _mainMenu: {}, _gameData: {}, _resources: {} });
     for (const target of ['Patch1101.SetFrameRate(120)', 'PATCH1101.SETFRAMERATE(60)', 'Patch1101.SetFrameQuality(1)', 'Patch1101.SetFrameQuality(0)']) assert.equal(app._openTell(target), true); // 실제 앱의 명령 분배를 실행한다.
     assert.equal(settings.get('frameQuality'), 0); assert.equal(settings.get('maxFPS'), undefined);

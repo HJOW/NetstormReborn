@@ -86,6 +86,15 @@ class OptionsFileStore {
         if (key === 'netstorm.mods.v0') { this.#legacy.removeItem(key); return; }
         this.#write(this.#codec.writeOptions(this.#read(), key, null));
     }
+    // native 표시 설정은 제한된 별도 API로 읽어 웹의 설정/백업 형식을 바꾸지 않는다.
+    getDisplay() { return this.#codec.readDisplayOptions(this.#read()); }
+    // 실제 창을 변경하기 전에 파일 변환기와 같은 목록으로 검사한다.
+    supportsDisplay(width, height) { return this.#codec.supportedResolution(width, height); }
+    // 두 축을 함께 검증/원자 게시한다. 전체 초기화 뒤의 늦은 쓰기도 다른 그룹처럼 거부한다.
+    setDisplay(width, height) {
+        if (this.#reset) throw new Error('전체 초기화 뒤에는 저장할 수 없습니다.');
+        this.#write(this.#codec.writeDisplayOptions(this.#read(), width, height));
+    }
     // 모든 경로 종류를 먼저 확인한 뒤 빈 cfg 표지와 명시 파일만 초기화한다. 성공 뒤 이 인스턴스의 쓰기를 닫는다.
     resetAll() {
         if (this.#reset) return;

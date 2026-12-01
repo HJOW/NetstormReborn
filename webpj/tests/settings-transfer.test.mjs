@@ -51,7 +51,7 @@ test('설정 전송 메뉴: 세 언어의 마지막 두 행이며 원본 비교 
 });
 
 test('미션 난이도: 메인 메뉴에서만 변경하고 진행 중/로드 중 직접 Tell은 차단한다', () => {
-    const app = Object.create(Netstorm.prototype), settings = new Settings(); // 실제 Tell 처리기를 UI/브라우저 없는 현재 문맥에 연결한다.
+    const app = new Netstorm(), settings = new Settings(); // 실제 기본 웹 플랫폼의 Tell 처리기를 UI/브라우저 없는 현재 문맥에 연결한다.
     Object.assign(app, { _settings: settings, _mainMenu: {}, _gameData: {}, _resources: {}, _campaignWorld: null, _clientGuide: { current: () => null } });
     assert.equal(app._openTell('Patch1101.SetDifficulty(1)'), true); assert.equal(settings.get('difficulty'), 1);
     app._campaignWorld = {}; assert.equal(app._openTell('Patch1101.SetDifficulty(3)'), true); assert.equal(settings.get('difficulty'), 1);

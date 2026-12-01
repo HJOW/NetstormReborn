@@ -72,6 +72,14 @@ test('Options: 소리·음량·화면 이동·정지·회전 항목을 원본 �
     assert.equal(body[4].child, 1); assert.equal(body[4].enabled, 1);
 });
 
+test('Options의 호스트 해상도는 현재 체크와 원문 SETSIZE 명령으로 전달한다', () => {
+    const globals = { 0x5c85a4: 0, 0x594fbc: 1, 0x594fa4: 1, 0x594fb8: 0, 0x594fc8: 0, 0x5c7b14: 1, 0x531900: 3, 0x531904: 5, 0x55b4b0: 0 };
+    const options = recorder(globals); options.hooks.resolutions = () => [{ width: 1280, height: 720, label: '1280 by 720', checked: true }]; // 호스트가 현재 표시 크기를 제공한다.
+    new RawGameMenus(options.hooks).options();
+    assert.deepEqual(options.menus[0], [{ label: '1280 by 720', code: gameMenuCommandValue(0x542948), parameter: 'SETSIZE(1280,720)', check: 1, enabled: 1 }]);
+    assert.equal(options.menus.at(-1)[0].label, 'Resolution');
+});
+
 test('Options의 웹 관리 행은 실제 Tell 명령을 사용하며 호스트가 제공할 때만 붙는다', () => {
     const globals = { 0x5c85a4: 0, 0x594fbc: 1, 0x594fa4: 1, 0x594fb8: 0, 0x594fc8: 0, 0x5c7b14: 1, 0x531900: 3, 0x531904: 5, 0x55b4b0: 0 };
     const options = recorder(globals); options.hooks.modMenuLabel = () => '모드 관리';

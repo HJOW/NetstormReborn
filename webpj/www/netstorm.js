@@ -414,12 +414,15 @@ export function computeLayout(
     devicePixelRatio = 1,
     aspect = AUTO_ASPECT,
     maxCanvasPixels = DEFAULT_MAX_CANVAS_PIXELS,
+    logicalSize = null,
 ) {
     const dpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
-    const mode = pickScreenMode(containerWidth, containerHeight, aspect);
+    const mode = logicalSize ? pickScreenMode(logicalSize.width, logicalSize.height, AUTO_ASPECT) : pickScreenMode(containerWidth, containerHeight, aspect);
     // 고DPI 기기에서도 창의 CSS 크기에 맞춰 논리 좌표를 고른다. 기기 픽셀 배율은 Canvas 내부 크기에만 반영한다.
     const large = mode.name === '4:3' && containerWidth >= LARGE_CLASSIC_SIZE.width && containerHeight >= LARGE_CLASSIC_SIZE.height;
-    const { width, height } = large ? LARGE_CLASSIC_SIZE : mode;
+    // 명시 호스트의 논리 크기는 창 크기/DPR와 분리한다. 기본null은 기존 자동 화면비 정책 그대로다.
+    if (logicalSize !== null && (!Number.isInteger(logicalSize.width) || !Number.isInteger(logicalSize.height) || logicalSize.width < 1 || logicalSize.height < 1 || logicalSize.width > 1280 || logicalSize.height > 1024)) throw new RangeError('호스트 논리 화면 크기가 올바르지 않습니다.');
+    const { width, height } = logicalSize ?? (large ? LARGE_CLASSIC_SIZE : mode);
     const hidden = {
         visible: false,
         mode: mode.name,
@@ -1863,6 +1866,7 @@ export class Netstorm {
             decodeName: (bytes) => displayTextCodec.decode(Uint8Array.from(bytes)),
             refreshPriest: (owner) => session().refreshPriestParticipation(owner),
             canQuit: () => this._canQuit(),
+            resolutions: () => this._displayResolutions(),
             enabled: (code) => WIRED_MENU_COMMANDS.has(code >>> 0) || (this._canQuit() && [0x02000001, 0x02000094].includes(code >>> 0)), configEnabled: () => true, storeText: (value) => this._clientChatWindows.store(value),
             about: () => this._resources.translate('About'), technicalHelp: () => 0, width: () => this._layout.logicalWidth,
         };
@@ -2915,6 +2919,18 @@ export class Netstorm {
     // 종료 가능 선언과 실제 제공자가 모두 있어야 단추/명령을 활성화한다. 기본 웹에는 없다.
     _canQuit() { return this.platform.capabilities.canQuit && this.platform.extensions.has('application.quit'); }
 
+    // 실제 표시 제공자의 메뉴만 공개한다. 웹에는 해상도 선택을 추가하지 않는다.
+    _displayResolutions() { return this.platform.capabilities.hasDisplayModes ? this.platform.extensions.invoke('display.resolutions', () => []) : []; }
+
+    // 호스트의 창 변경/저장 성공 뒤 현재 World/Session을 유지한 채 논리 화면과 HUD를 다시 배치한다.
+    _applyDisplaySize(width, height) {
+        try { this.platform.extensions.invoke('display.applySize', () => { throw new Error('해상도 변경 제공자가 없습니다.'); }, width, height); this._closeCampaignPopups(); this._applyLayout(); }
+        catch (error) {
+            reportGameError('display-size', error, { width, height });
+            this._view()?.alert?.(this.platform.extensions.invoke('presentation.displayFailure', () => 'Could not save the resolution.', this._gameData?.language ?? this.options.language));
+        }
+    }
+
     // 새 호스트 메뉴의 표시 문구만 보완할 수 있다. 제공자가 없으면 기존 번역표 결과 그대로다.
     _menuLabel(key) { return this.platform.extensions.invoke('presentation.menuLabel', (source, translated) => translated, key, this._resources.translate(key), this._gameData?.language ?? this.options.language); }
 
@@ -2993,7 +3009,7 @@ export class Netstorm {
     _openPopup(target, point) {
         if (!this._mainMenu || !this._resources || !this._settings) return false;
         // 원본 비교 모드는 웹이 빼는 원본 항목도 만든다. Technical Help 는 원본 가용성 판정대로 비활성이다(웹에는 기술 도움말 프로그램이 없음). (2026-11-07 WB02-H)
-        const items = buildPopupItems(target, this._settings, { translate: this._resources.translate, includeAll: this.options.originalComparison, technicalHelpAvailable: false, language: this._gameData?.language ?? this.options.language });
+        const items = buildPopupItems(target, this._settings, { translate: this._resources.translate, includeAll: this.options.originalComparison, technicalHelpAvailable: false, language: this._gameData?.language ?? this.options.language, resolutions: this._displayResolutions() });
         if (!items) {
             console.warn(`Netstorm: 알 수 없는 펼침 메뉴 '${target}' 입니다.`);
             return false;
@@ -3159,6 +3175,15 @@ export class Netstorm {
     // `briefing` 은 원본 UberGump::TryTell 의 briefing 인자(창을 열 때 단계를 Briefing 으로 두는지)이다. 미션 프레임 관문이 연 안내 창(시작 브리핑·시간 대본 구역)만 참이고 그 밖의 Tell 은 Dialog 단계라,
     // ESC 는 Dialog 단계의 창만 닫는다(_escapeCloseTell). 창을 연 뒤 그 창 객체(`_tellDialog`)와 단계(`_tellBriefing`)를 기억한다. 사용: this._openTell('Credits'); this._openTell('Briefing', { briefing: true }). (2026-11-23 WB04-E1264)
     _openTell(name, { suppressWindow = false, briefing = false } = {}) {
+        const displayTarget = /^(setsize2?)\((\d+),(\d+)\)$/iu.exec(String(name).trim());
+        if (this.platform.capabilities.hasDisplayModes && displayTarget) {
+            this._resetAllArmed = false; // 다른 Tell은 기존 전체 초기화 확인도 무효화한다.
+            const width = Number(displayTarget[2]), height = Number(displayTarget[3]); // 임의 문자열을 파일 설정으로 전달하지 않는다.
+            if (!this.platform.extensions.invoke('display.supportsSize', () => false, width, height)) return true;
+            // 실제 제공자가 있는 호스트는 재실행 없이 적용한다. 옛 SetSize2 확정은 다시 저장/종료하지 않는다.
+            if (displayTarget[1].toLowerCase() === 'setsize') this._applyDisplaySize(width, height);
+            return true;
+        }
         // Reset All 확정(`Patch1101.ResetAllConfirmed`)은 확인 창이 열린 직후 한 번만 효력이 있다(원본 UberGump 의 resetAllSubmission_ 가드: 그 단추가 낸 토큰만 소비). 다른 Tell·링크에서 오는 같은 이름은 무시하고,
         // 그 밖의 모든 Tell(취소의 Blank 포함)은 무장을 풀어 오래된 확인 창의 확정이 나중에 되살아나지 않게 한다. (2026-11-23 WB04-E1251)
         const resetTarget = String(name).trim().toLowerCase();
@@ -3865,7 +3890,8 @@ export class Netstorm {
         if (!root || !canvas) return;
         const view = this._view();
         const dpr = view.devicePixelRatio || 1;
-        const next = computeLayout(root.clientWidth, root.clientHeight, dpr, this._aspect, this.options.maxCanvasPixels);
+        const logicalSize = this.platform.capabilities.hasDisplayModes ? this.platform.extensions.invoke('display.logicalSize', () => null) : null; // 실제 호스트의 고정 논리 크기다.
+        const next = computeLayout(root.clientWidth, root.clientHeight, dpr, this._aspect, this.options.maxCanvasPixels, logicalSize);
         const previous = this._layout;
         this._layout = next;
         if (!previous || previous.canvasWidth !== next.canvasWidth || previous.canvasHeight !== next.canvasHeight) {
