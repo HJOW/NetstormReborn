@@ -21,6 +21,7 @@ public sealed partial class RawSurfaceStorage
         if (table == 0x50a748) return BuriedRegular().Handle(sid, @event, count, payload);
         if (table == 0x507770) return ForcefieldRegular().Handle(sid, @event, count, payload);
         if (table == 0x508cc8) return DudeRegular().Handle(checked((ushort)sid), @event, count, payload);
+        if (table == 0x509810) return ManaRegular().Run(sid, @event, count);
         if (table == 0x509758) return ImpactRegular(sid, @event, count, payload);
         if (table == 0x50b570) return DiscRegular(sid, @event, count, payload);
         if (table == 0x50cc08) return RawSpriteRegular.Run(Pool, Frames, FrameExecutor(), sid, payload);
