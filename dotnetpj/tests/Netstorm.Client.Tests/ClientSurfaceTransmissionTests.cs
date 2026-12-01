@@ -134,6 +134,25 @@ public sealed class ClientSurfaceTransmissionTests
         scene.Active(2, false); ClientContentIncomeSender.Send(scene.Game, scene.Surface, scene.Connections, 2); Assert.Equal(2, scene.Sent.Count);
     }
 
+    /// <summary>건설 환불과 취소는 현재 연결·활성 관문과 실제 송신 관찰기를 사용한다.</summary>
+    [Fact]
+    public void ConstructionFailurePacketsUseCurrentConnectionAndObserver()
+    {
+        using var scene = new Scene(); scene.Active(2, true);
+        var money = new ConstructionMoneyNotice { Player = 2, Source = 2, Kind = 1, Amount = 37 };
+        var reject = new ConstructionRejectNotice { X = 4, Y = 5, Type = 100, Argument = 3, Direction = 1 };
+        ClientConstructionPacketSender.SendMoney(scene.Game, scene.Surface, scene.Connections, 2, money); Assert.Empty(scene.Sent);
+        var source = scene.Open(); int observed = 0;
+        source.Dispatch.ObservePacket(0x6c, (packet, sending) => { Assert.Equal(1u, sending); Assert.Equal(11, packet.Length); packet.Span[7]++; observed++; });
+        source.Dispatch.ObservePacket(0x2f, (packet, sending) => { Assert.Equal(1u, sending); Assert.Equal(15, packet.Length); observed++; });
+        ClientConstructionPacketSender.SendMoney(scene.Game, scene.Surface, scene.Connections, 2, money);
+        ClientConstructionPacketSender.SendReject(scene.Game, scene.Surface, scene.Connections, 2, reject);
+        byte[] expectedMoney = RawConstructionFailurePackets.WriteMoney(money); expectedMoney[7]++;
+        Assert.Equal(expectedMoney, scene.Sent[0]); Assert.Equal(RawConstructionFailurePackets.WriteReject(reject), scene.Sent[1]); Assert.Equal(2, observed);
+        scene.Active(2, false); ClientConstructionPacketSender.SendReject(scene.Game, scene.Surface, scene.Connections, 2, reject);
+        Assert.Equal(2, observed); Assert.Equal(2, scene.Sent.Count);
+    }
+
     /// <summary>활성 Player의 NULL 연결도 Source나 Runtime을 요구하지 않고 자연 반환한다.</summary>
     [Fact]
     public void NullConnectionsAndInactiveTargetsNeedNoSourceOrRuntime()
