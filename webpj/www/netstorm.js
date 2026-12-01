@@ -30,6 +30,7 @@ import { EUROPEAN_UI } from './assets/european-ui.js';
 import { JAPANESE_BUNDLE, JAPANESE_FONT_FAMILY } from './assets/japanese-asset-config.js';
 import { createJapaneseGlyphRasterizer } from './platform/japanese-font.js';
 import { createGamePlatform, getPlatformStorage, createPlatformColorMapFiles } from './platform/game-platform.js';
+import { invokeHostExtension } from './platform/host-extensions.js';
 import { KOREAN_FONT_FAMILY } from './assets/korean-font-config.js';
 import { AudioSystem, createAudioContext, volumeStepToCentibels } from './audio/audio-system.js';
 import { SoundList } from './audio/sound-list.js';
@@ -1891,7 +1892,7 @@ export class Netstorm {
         }
     }
 
-    // 오른쪽 위 경고·상태 안내가 읽는 벽 시각·억제·화면 크기와 메시지 이름·모드 조회 장치다(cpppj `UberGump` 의 `pauseContext`·`EnableWarnings`). 값은 호출 시점에 다시 읽는다. 메타맵 참가자 이름은 웹 제외 범위라 연결하지 않는다. (2026-11-20 WB04-E1089)
+    // 경고·상태 안내의 현재 벽 시각·억제·화면 크기·이름을 조회한다. 기본 웹의 메타 참가자 조회는 오류이며 등록된 호스트 제공자에게만 같은 자리에서 위임한다(cpppj UberGump pauseContext/EnableWarnings, E1089·E1510).
     _campaignWarningDevices(production) {
         const empty = new Uint8Array(1), game = () => this._clientGameplay;
         const meta = () => { throw new Error('웹 제외 메타맵 참가자 이름 미연결'); };
@@ -1900,7 +1901,8 @@ export class Netstorm {
             context: { challenge: () => this._surfaceStorage.ownerMode.challenge ? 1 : 0, battle: () => this._surfaceStorage.ownerMode.battle ? 1 : 0,
                 playerName: (owner) => { if (owner > 0 && owner < 9) this._clientPlayers.records().subarray(owner * 180 + 12, owner * 180 + 44); },
                 playerText: (owner) => owner <= 0 || owner >= 9 ? empty : this._clientPlayers.records().subarray(owner * 180 + 12, owner * 180 + 44),
-                challengePlayerName: meta, challengePlayerText: meta,
+                challengePlayerName: (owner) => invokeHostExtension(this.platform?.extensions, 'campaign.warning.challengePlayerName', meta, owner),
+                challengePlayerText: (owner) => invokeHostExtension(this.platform?.extensions, 'campaign.warning.challengePlayerText', meta, owner),
                 gameTimeSeconds: () => readGameTimeSeconds(game().battleClockStamp(), () => game().battleClockOrigin().value, () => Math.trunc(performance.now())) } };
     }
 

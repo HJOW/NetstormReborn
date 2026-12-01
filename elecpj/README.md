@@ -46,6 +46,7 @@ npm --prefix elecpj run build       # 렌더러 번들 → elecpj/app/dist/netst
 npm --prefix elecpj test            # Node 검사(창 없음)
 npm --prefix elecpj run lint
 npm --prefix elecpj run port-map    # 이식 대응표와 원천(webpj 제외 행·cpppj/src/root) 대조
+npm --prefix elecpj run boundaries  # 직접 제외 오류와 경계 표지/소스 해시 대조
 npm --prefix elecpj start           # 게임 창 실행 — AGENTS 실행 확인 규칙 대상
 npm --prefix elecpj run test:shell  # 실제 창 시작·Tutorial1·글꼴·음향·모드 검사(같은 확인 규칙 적용)
 ```
@@ -56,3 +57,4 @@ npm --prefix elecpj run test:shell  # 실제 창 시작·Tutorial1·글꼴·음�
 - 사용자 데이터 루트는 Windows `%USERPROFILE%\Saved Games\Netstorm`, 리눅스·맥 `$HOME/.netstorm` 이다. Electron 자체 프로필(Chromium 캐시·저장소·충돌 덤프 폴더)도 그 아래 `ElectronProfile` 로 옮겼다(AGENTS 5차: 자동 생성 파일은 모두 이 루트 아래).
 - 독립 검사에는 `NETSTORM_USER_DATA`에 절대 경로를 지정할 수 있다. 실제 창 검사 도구는 `elecpj/out/shell-*` 아래에 별도 저장소·PNG·JSON 보고서를 만들며 기존 사용자의 진행을 변경하지 않는다. [EL-1 검증](../docs/elecpj-shell-verification-20261201.md)
 - 설정·진행·모드는 현재 `Saves/electron-user-state.json`의 제한된 문자열 저장소에 저장한다(EL-2b). 실제 창 검사 도구는 종료/재실행 복원까지 확인한다. cpppj options.cfg 호환·중간 JSON 이관·초기화 뒤 종료는 EL-3에서 연결한다. [저장 어댑터](../docs/elecpj-storage-adapter-20261201.md)
+- `platform.extensions.register(키, 함수)`는 앱별 호스트 구현을 등록하고 자신의 해제 함수를 반환한다. 미등록 경로는 원래 오류/동작을 유지한다. 현재 비미션 전송 생성/메타 이름 조회의 입구만 있으며 실제 Edit/LAN 제공자는 후속 단계다. [경계·host37행 판정](../docs/elecpj-host-boundaries-20261201.md)

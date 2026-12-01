@@ -10,10 +10,13 @@
 //   ① — `shared_from_this` pin/`Registration(type).Pin()` 의 shared_ptr 수명 보유는 GC 가 대신함. ③ — `BindCompositeCampaignTransport`(campaign-transport-services.js 에 이 단위 뒤 추가).
 // 1320의 ② 재반영(5756ffd5, WB04-E620): 위 옛 Unknown 수신 생략을 대체하여 이전 Source의 flush/수신도 등록소의 실제 고정 노드 장치로 전달한다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-12 WB04-E327: 4-C CompositeMissionTransport 이식)
+// 호스트는 hooks.hostExtensions의 transport.composite.create에 비미션 전체 구현을 등록할 수 있다(E1510).
+// 미등록과 직접 생성자의 비미션 오류는 그대로며 InternalMission의 생성/동작은 위임하지 않는다.
 import { LocalMissionTransport } from './local-mission-transport.js';
 import { PacketRegistrationTable } from './packet-registration-table.js';
 import { RawConnectionRegistry } from './raw-connection-registry.js';
 import { currentTransportToken, transportPollResult } from './raw-transport-polling.js';
+import { invokeHostExtension } from '../platform/host-extensions.js';
 
 // 복합 전송이 고르는 역할 이름이다(C++ enum class CompositeTransportRole). 웹은 InternalMission 만 지원한다. (2026-11-12 WB04-E327)
 export const CompositeTransportRole = Object.freeze({
@@ -74,6 +77,10 @@ export class CompositeMissionTransport {
 
     // C++ `Create` 와 같은 정적 입구이다. (2026-11-12 WB04-E327)
     static create(role, players, server, hooks, registry, globalsLifetime) {
+        // 웹 내부 미션은 기존 생성자를 유지한다. 유효한 비미션 역할은 명시 등록된 전체 전송 구현으로만 확장한다.
+        if (role !== CompositeTransportRole.InternalMission && Object.values(CompositeTransportRole).includes(role)) {
+            return invokeHostExtension(hooks?.hostExtensions, 'transport.composite.create', () => new CompositeMissionTransport(role, players, server, hooks, registry, globalsLifetime), role, players, server, hooks, registry, globalsLifetime);
+        }
         return new CompositeMissionTransport(role, players, server, hooks, registry, globalsLifetime);
     }
 

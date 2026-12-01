@@ -2,6 +2,7 @@
 // 사용: new Netstorm({ platform: { kind, capabilities, createJapaneseGlyphRasterizer } }). 호스트 코드는 웹 모듈로 역참조하지 않는다.
 import { getLocalStorage } from './settings.js';
 import { MemoryColorMapFiles } from '../core/color-map-files.js';
+import { HostExtensions } from './host-extensions.js';
 
 // 기능이 실제 연결될 때만 해당 호스트가 참으로 지정한다. 저장 형식은 구현 선택용 설명이다.
 export const WEB_CAPABILITIES = Object.freeze({ canQuit: false, hasDisplayModes: false, hasEditor: false, hasLan: false, storageKind: 'localStorage' });
@@ -22,7 +23,8 @@ export function createGamePlatform(platform = {}) {
     const storage = platform.storage ?? null, createColorMapFiles = platform.createColorMapFiles ?? null;
     if (storage !== null && !['getItem', 'setItem', 'removeItem'].every((name) => typeof storage[name] === 'function')) throw new TypeError('플랫폼 문자열 저장소 계약이 올바르지 않습니다.');
     if (createColorMapFiles !== null && typeof createColorMapFiles !== 'function') throw new TypeError('색표 파일 제공자는 함수여야 합니다.');
-    return Object.freeze({ kind, capabilities: Object.freeze(capabilities), createJapaneseGlyphRasterizer: rasterizer, storage, createColorMapFiles });
+    const extensions = platform.extensions instanceof HostExtensions ? platform.extensions : new HostExtensions(platform.extensions ?? {});
+    return Object.freeze({ kind, capabilities: Object.freeze(capabilities), createJapaneseGlyphRasterizer: rasterizer, storage, createColorMapFiles, extensions });
 }
 
 // 현재 문서의 저장소를 빌린다. 명시 주입이 없으면 기존 localStorage 접근/실패 정책과 같다.

@@ -155,6 +155,7 @@ export const WEB_ONLY = Object.freeze({
     'www/bootstrap.js': 'webpack 번들의 진입 모듈로 Netstorm 을 만들어 시작하고 window.netstorm 을 노출하는 웹 전용 경계(WB04-E1293)',
     'www/platform/error-reporting.js': '브라우저 콘솔에 게임 예외와 실행 문맥을 남기는 웹 전용 경계(WB04-E862)',
     'www/platform/game-platform.js': '웹 기본 기능과 주입된 호스트 기능/글꼴 제공자를 분리하는 플랫폼 경계(E1508, 원본 이식량에 가산하지 않음)',
+    'www/platform/host-extensions.js': '명시적 호스트 기능 등록과 기존 오류/동작 fallback을 유지하는 플랫폼 경계(E1510, 원본 이식량에 가산하지 않음)',
     'www/platform/reset-storage.js': '웹 게임 소유 저장 항목의 확인 후 초기화와 실패 복구 경계(WB04-E863)',
     'www/platform/settings-transfer.js': '사용자 추가 요구의 전체 설정/진행 JSON 검증·복사·원문 복구 저장 경계(E1487, 웹 전용)',
     'www/core/mission-name-alias.js': 'MissionBegin 단추의 원본 오타 미션 이름(BC1Menu)을 웹 자산의 bc1menu76 으로 연결하는 별칭 표(WB04-E1245, 2026-11-23 사용자 결정)',

@@ -1,0 +1,389 @@
+{
+  "format": "netstorm-host-boundaries",
+  "version": 1,
+  "markedFiles": [
+    {
+      "module": "webpj/www/audio/scene-music.js",
+      "sha256": "7bf698480befa8722c4d23d82886ea72c833f6338bdc731962e74ca940944750"
+    },
+    {
+      "module": "webpj/www/audio/sound-list.js",
+      "sha256": "652d74e91702f875f6dcdfd78a1ba09bf56ef3044b5553cc29b32d05e109c67b"
+    },
+    {
+      "module": "webpj/www/core/campaign-game-world.js",
+      "sha256": "db6ec5951e7a29e2c683b71fa82d696071102ff3bf8703fde93bb46fb6b42146"
+    },
+    {
+      "module": "webpj/www/core/campaign-transport-services.js",
+      "sha256": "d2557ce0237acfdb2e36fd1c86fa431461b3f5185da8bc66213841e242b81e75"
+    },
+    {
+      "module": "webpj/www/core/campaign-user-input.js",
+      "sha256": "7ff3e44e041d64e428d3cce3b45c0c28b887c855d29a0c833592e21ac110342a"
+    },
+    {
+      "module": "webpj/www/core/client-campaign-transport.js",
+      "sha256": "6a32388ec3937148f412564197da510025fe7140a0254716a62a72eaa09fcc22"
+    },
+    {
+      "module": "webpj/www/core/client-chat-runtime.js",
+      "sha256": "ffe3949cdb668c0febba1a5a3f7d3864c9ffa97d2fd25cc48c8c97c8737c629b"
+    },
+    {
+      "module": "webpj/www/core/client-fort-globals.js",
+      "sha256": "f0848dd84acf169d5dd640fe9775b5fb3c2f4eaaae3863686e35e3dca6cbb32f"
+    },
+    {
+      "module": "webpj/www/core/client-local-state-globals.js",
+      "sha256": "8135256a804354a062d199915a8dfb2b3bb7d3fcfd709b4b8323cf8f6f31deac"
+    },
+    {
+      "module": "webpj/www/core/composite-mission-transport.js",
+      "sha256": "d2901c199a468f2b5cac8159f3a32eea9f7d2df6680074d8ee25f3c0247ace54"
+    },
+    {
+      "module": "webpj/www/core/local-mission-transport.js",
+      "sha256": "acf42ad03081764c0811be16811940ecca8706422d54206afeff937f4533efa6"
+    },
+    {
+      "module": "webpj/www/core/main-loop.js",
+      "sha256": "7eda7d5fff75e0d6fd0aa942dc5550849cf00197e7e8c9aeceb974953aa53fc5"
+    },
+    {
+      "module": "webpj/www/core/mission-fort-request.js",
+      "sha256": "2bf41808d487a2b4f8b2f389c0964a639877a9ad89a8dc884f3e96cce44a922f"
+    },
+    {
+      "module": "webpj/www/core/native-main-menu-state.js",
+      "sha256": "d6bad0fdab968e054f3649c6c29ef0908c54691574038c45cb559a5eefa4e0fb"
+    },
+    {
+      "module": "webpj/www/core/packet-registration-table.js",
+      "sha256": "2a5bc516536b49561bdad9ac29d704bfd2f0b339d119bcd43b5dd6680e928a1d"
+    },
+    {
+      "module": "webpj/www/core/raw-add-random.js",
+      "sha256": "98ccc7d8d5c9765249687c5b75a0c7298e07f76a73d7e681319c5c9c79ae4001"
+    },
+    {
+      "module": "webpj/www/core/raw-battle-island.js",
+      "sha256": "26fb0ecfb72b0e4f0ecb260bdd1d18213e213d2241fca1aa834dae8127ebc51c"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-cursor.js",
+      "sha256": "f532bdcf7ef910a0fc068cfe4181e92b97110656017e236b65ec38fd8939f7db"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-developer-subscriber.js",
+      "sha256": "79feaadbfaf377d1624bc27607d4e6d259314ce0602668d384f68c9671066685"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-mission-start-bindings.js",
+      "sha256": "b0e949ff95863aeb20a68b7d2287411e40cb7afd3434468fe2837b216bec8d08"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session-login-front.js",
+      "sha256": "17d5ca1d9bee69b8f20c045bfb5277e639231110c51a17961e2409bb69ee829c"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session-owners.js",
+      "sha256": "7e922076039fb0a8bbf06419f12f9411e7cc2cd6a8d94d42783be6a2b0c11948"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session-state.js",
+      "sha256": "da8a8cd78ca125cf7081c7b7b93e804823a5cabae6d831c1a5a3bf5efa7bd00c"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session.js",
+      "sha256": "46c76aecf1d0a6ccb7d8dd4166cab9d7953c0b2750def1ae81e3da030cae62a0"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-vortex.js",
+      "sha256": "b6af48dbc31d7ab6002532a6a3e4a1cec310d8d4f4cb541011ea483c774cf9b6"
+    },
+    {
+      "module": "webpj/www/core/raw-connection-registry.js",
+      "sha256": "3661d510a2c4c13e2dd0ff55b382116455608cee6ae2d45bd7794393a2ea4f14"
+    },
+    {
+      "module": "webpj/www/core/raw-cursor-position.js",
+      "sha256": "47e09ad959fec390ef07346a9cc13382dd7c9ebef5dfabc07b87c653e2f44e51"
+    },
+    {
+      "module": "webpj/www/core/raw-forcefield-lifecycle.js",
+      "sha256": "2cc1d99b1ce65abaf3715b9223075dc358cbf4affd6ec5c0aefe166b38f805b1"
+    },
+    {
+      "module": "webpj/www/core/raw-fort-meta-load.js",
+      "sha256": "649df302e2d3df882986cf8e312825c2db9bfc2f07226da0a9e2e6ae83063b44"
+    },
+    {
+      "module": "webpj/www/core/raw-fort-territory-write.js",
+      "sha256": "d6552504ca7c04dc7b6d40a99aad4630c854ab690e8cece1c8609e20bcca7d1e"
+    },
+    {
+      "module": "webpj/www/core/raw-fort-world-load-binding.js",
+      "sha256": "b69b3619216d1b77a4aadf73121503dd59170d069f1f48e07e15f12f743e4285"
+    },
+    {
+      "module": "webpj/www/core/raw-island-builder.js",
+      "sha256": "3f2d3bb1105a440dc4814df79c62c2b468881c4c4fed52a572f485a34a44835a"
+    },
+    {
+      "module": "webpj/www/core/raw-island-population.js",
+      "sha256": "a817767ffb23b6e280cba5ec7bbccfa90fa9e73297ae268a51917135a7f316ab"
+    },
+    {
+      "module": "webpj/www/core/raw-monitor-time.js",
+      "sha256": "180366230833518e726adce460ead505fe99226031d26c1b6227c02a4ee06a36"
+    },
+    {
+      "module": "webpj/www/core/raw-object-menu-open.js",
+      "sha256": "27d737a94884533d5d46b5a13b2673364888da86134ba92bb4e368f4a804a6ee"
+    },
+    {
+      "module": "webpj/www/core/raw-object-menu.js",
+      "sha256": "f37a812e3be2329fa9821253b4ddcc9587d7cdfd01745497baa7868ea0e730b0"
+    },
+    {
+      "module": "webpj/www/core/raw-outpost-lifecycle.js",
+      "sha256": "0ffe5cb80718c8e540ade56d253710bdd1ce1bd3bc033bfee631405390ba69e2"
+    },
+    {
+      "module": "webpj/www/core/raw-packet-dispatch.js",
+      "sha256": "e8944613431db1d2229cd8c5dd5b86ecae253c3a2445ac971ede108432d14090"
+    },
+    {
+      "module": "webpj/www/core/raw-packet-frame.js",
+      "sha256": "f5c80159cadfe4661b7467d3124a0e8607234ba94dd1dfd8261945ebd4819ffa"
+    },
+    {
+      "module": "webpj/www/core/raw-packet-lengths.js",
+      "sha256": "f0d8a4c30c0b986bdce90d779f24dda28966a51d45d3437c99ef4868e3c54278"
+    },
+    {
+      "module": "webpj/www/core/raw-path-search.js",
+      "sha256": "233e6a184224a1404c61ac4e4e845760b96f10384a725062ccc5bf0267ab008d"
+    },
+    {
+      "module": "webpj/www/core/raw-region-ownership.js",
+      "sha256": "ba5dca66c5f525875c91d7b5a17f12606b98fb3aa8daa08139300f39e9484b6c"
+    },
+    {
+      "module": "webpj/www/core/raw-ritual-choice.js",
+      "sha256": "d128bce58162001235b6fe6e10d814bfee804a11680bac40beb7393997894379"
+    },
+    {
+      "module": "webpj/www/core/spell-frame-visibility.js",
+      "sha256": "e0957bd59a62cf3a2aaa8b24723901dc9c277044771beb6ccb7dfdb70bf01634"
+    },
+    {
+      "module": "webpj/www/core/squid-destroy-lifecycle.js",
+      "sha256": "3c7b6c6c2f7c67b742fe4489789c8558fecbc35f29026c15b7c6cee7b739a3f1"
+    },
+    {
+      "module": "webpj/www/netstorm.js",
+      "sha256": "c9ade3c62176f1425c8e19cc89be2b665147fef7661fddfd41da8d92e7c0d273"
+    },
+    {
+      "module": "webpj/www/render/raw-campaign-particles.js",
+      "sha256": "2b1ac4c76ed958048cc99699cff026e4656bdb8023fbf4a84b55a06b13f5e1b1"
+    },
+    {
+      "module": "webpj/www/ui/client-game-menu-bar.js",
+      "sha256": "68896893367a27801a8bbefbe3f110e782f11264495c65af2ad98b437bcbe9cf"
+    },
+    {
+      "module": "webpj/www/ui/client-uber-hud.js",
+      "sha256": "05023636d9572c3351506a4cef04ba46a7cea54f39046bc86b13e9906813db1d"
+    },
+    {
+      "module": "webpj/www/ui/html-text-parser.js",
+      "sha256": "40964ba5c85b0a76dc9ceb8ddb56302213573070a4485918982b1f54f0f13842"
+    },
+    {
+      "module": "webpj/www/ui/main-menu.js",
+      "sha256": "0b4e08ce30ed31a24d3dc9f1fbf13f7daba1b2494f5c30969720ccb5bc6623a2"
+    },
+    {
+      "module": "webpj/www/ui/message-gump.js",
+      "sha256": "9dfb8f1ebb923d75ca58b465cb4cf23424b5d3c32b540e7fb1f7b6c84dd26f06"
+    },
+    {
+      "module": "webpj/www/ui/option-menus.js",
+      "sha256": "5502834cc0801326d6745cff732e111c00fc58bd8be194b32bf8f822d8cb77c6"
+    },
+    {
+      "module": "webpj/www/ui/raw-chat-relay.js",
+      "sha256": "decd079e2f2c13c1c91380b09a26b6f0ce0512f89045b03fdc4536522d501373"
+    },
+    {
+      "module": "webpj/www/ui/raw-game-menus.js",
+      "sha256": "2413186a4fb31cbf01ff5335e479d0010a026aed2af0955ec3cd60081290681d"
+    },
+    {
+      "module": "webpj/www/ui/save-fort-name-dialog.js",
+      "sha256": "7b741e618e6bf97e4180cfd1001a81ae76e004df69300a8253e8207bc2a8c996"
+    },
+    {
+      "module": "webpj/www/ui/tell-lists.js",
+      "sha256": "465fd9e080b8aef3fe18e1198f620d9e1c773243ebb3f5bfaee06bb23012bbed"
+    },
+    {
+      "module": "webpj/www/ui/tell-section.js",
+      "sha256": "1d349c91574ff819c1e8ef6394fcd5095e9537b82f7c428ead7eba3d0eee5b26"
+    },
+    {
+      "module": "webpj/www/ui/tell-window.js",
+      "sha256": "b38c221c574efa07ae5a025f45bcb69a0f11add1339a8ab7e7c3ffb989264203"
+    }
+  ],
+  "throws": [
+    {
+      "module": "webpj/www/audio/web-sound-device.js",
+      "line": 14,
+      "expression": "new TypeError('웹 소리 장치의 실제 오디오·파일 선택기 누락')"
+    },
+    {
+      "module": "webpj/www/audio/web-sound-device.js",
+      "line": 19,
+      "expression": "new Error('반납한 웹 소리 장치')"
+    },
+    {
+      "module": "webpj/www/audio/web-sound-device.js",
+      "line": 20,
+      "expression": "new Error('웹 소리 장치의 버퍼 수명 오류')"
+    },
+    {
+      "module": "webpj/www/audio/web-sound-device.js",
+      "line": 24,
+      "expression": "new Error('반납한 웹 소리 장치')"
+    },
+    {
+      "module": "webpj/www/audio/web-sound-device.js",
+      "line": 25,
+      "expression": "new RangeError('웹 소리 버퍼 주소 소진')"
+    },
+    {
+      "module": "webpj/www/audio/web-sound-device.js",
+      "line": 57,
+      "expression": "new RangeError('웹 소리 버퍼의 0이 아닌 위치 미지원')"
+    },
+    {
+      "module": "webpj/www/audio/web-sound-device.js",
+      "line": 59,
+      "expression": "new Error('웹 소리 버퍼의 재생 수명 오류')"
+    },
+    {
+      "module": "webpj/www/core/campaign-game-world.js",
+      "line": 264,
+      "expression": "new Error('웹 제외 편집 좌클릭 미연결')"
+    },
+    {
+      "module": "webpj/www/core/campaign-user-input.js",
+      "line": 55,
+      "expression": "new Error('웹 제외 편집 객체 메뉴 미연결')"
+    },
+    {
+      "module": "webpj/www/core/campaign-user-input.js",
+      "line": 67,
+      "expression": "new Error('웹 제외 편집/항해 좌클릭 미연결')"
+    },
+    {
+      "module": "webpj/www/core/client-fort-current-name.js",
+      "line": 42,
+      "expression": "new Error('웹은 Fort 파일 삭제를 지원하지 않습니다')"
+    },
+    {
+      "module": "webpj/www/core/composite-mission-transport.js",
+      "line": 68,
+      "expression": "new Error(`웹 범위 밖: 복합 전송 역할 ${role} (Edit·LAN TCP/UDP·Meta 제외, InternalMission 만 지원)`)"
+    },
+    {
+      "module": "webpj/www/core/composite-mission-transport.js",
+      "line": 107,
+      "expression": "new Error('웹 범위 밖: LAN TCP listener 요청')"
+    },
+    {
+      "module": "webpj/www/core/main-loop.js",
+      "line": 74,
+      "expression": "new RangeError(`웹에서 제외한 단계입니다: ${id} (${step.excluded})`)"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-developer-subscriber.js",
+      "line": 15,
+      "expression": "new Error('웹에서 제외된 기존 Fort Subscriber 변경')"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-mission-start-bindings.js",
+      "line": 54,
+      "expression": "new TypeError('테스트 전용 자동 플레이(CampaignTestPlay)는 웹 범위 밖입니다')"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session-login-front.js",
+      "line": 98,
+      "expression": "new Error('현재 내부 연결과 다른 시간 응답 주소는 웹 범위 밖')"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session-login-front.js",
+      "line": 216,
+      "expression": "new Error('비미션 재접속 저장은 웹 후속 단계')"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session-login-front.js",
+      "line": 285,
+      "expression": "new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖')"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session-login-front.js",
+      "line": 301,
+      "expression": "new Error('메타 CS 상태는 웹 범위 밖')"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session-login-front.js",
+      "line": 330,
+      "expression": "new Error('일반 전투 Fort는 웹 후속 스커미시 단계')"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session-login-front.js",
+      "line": 331,
+      "expression": "new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖')"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session-login-front.js",
+      "line": 332,
+      "expression": "new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖')"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-session.js",
+      "line": 228,
+      "expression": "new Error('비미션 재접속 저장은 웹 범위 밖')"
+    },
+    {
+      "module": "webpj/www/core/raw-campaign-vortex.js",
+      "line": 49,
+      "expression": "new Error('웹 제외: 신전 상승 후 Fort 편집 상태 요청')"
+    },
+    {
+      "module": "webpj/www/netstorm.js",
+      "line": 1898,
+      "expression": "new Error('웹 제외 메타맵 참가자 이름 미연결')"
+    },
+    {
+      "module": "webpj/www/ui/client-game-menu-bar.js",
+      "line": 75,
+      "expression": "new Error('웹 범위 밖: 게임 메뉴막대의 Edit·Cheat 하위')"
+    },
+    {
+      "module": "webpj/www/ui/raw-chat-relay.js",
+      "line": 63,
+      "expression": "new Error('웹 제외: 다른 subscriber로의 LAN 채팅 중계')"
+    },
+    {
+      "module": "webpj/www/ui/raw-game-menus.js",
+      "line": 55,
+      "expression": "new Error('웹 범위 밖: Editor 의 Game 메뉴')"
+    }
+  ]
+}
