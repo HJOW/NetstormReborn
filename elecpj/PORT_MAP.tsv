@@ -148,7 +148,7 @@ cpppj/src/o/RawOrdinaryBattleStart.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawPacketDelay.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawProcessSummary.cpp	host		7be35b467	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-4/EL-7: 할당/프로세스 종료와 객체·프로세스 덤프는 JS 예외/렌더러 감시·사용자 logs/Diagnostics로 연결한다. 구현 대기.
 cpppj/src/o/RawRootLoginReply.cpp	mp			todo	[exclude-mp]
-cpppj/src/o/RawSavedStateRead.cpp	mp			todo	[exclude-mp]
+cpppj/src/o/RawSavedStateRead.cpp	mp	src/editor/saved-state-read.js	d207940cd190bbf84cba9e7d024e84b137aad5dd	port	[exclude-mp] E1562 원본538관측 전체BYTE/trace·짧은읽기/현재Player/부분출력/SEH; 물리밖4건은분리; 실제Client전역/사용자파일/재접속은후속
 cpppj/src/o/RawSavedStateWrite.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawSoloMapList.cpp	edit	elecpj/src/editor/raw-solo-map-list.js	1b7e1b02a30be49c25e03d912b7dbcd2f3789e64	port	[exclude-edit] WB04-E1527: 원본 x86 216입력의 캐시/행/호출 순서 일치, 사용자 정책 무제한127개·긴 이름. 제품 UI는 EL-8a3.
 cpppj/src/o/RawStartupStateCheck.cpp	mp	src/editor/startup-state-check.js	2ede402738f34e759293df90663c01f4efdd5604	port	[exclude-mp] E1559 원본390관측 두x87정밀도·double계산/float32저장·전체trace/pending/선택중단; 실제SavedState reader/파일/재접속UI·Editor checkpoint는후속
