@@ -25,7 +25,7 @@ public sealed class HostEditorInstallUiAutoTests
         Placement = () => trace.Add("placement"), Cursor = () => trace.Add("cursor"),
     };
 
-    /// <summary>다섯 장치는 그대로 두고 CarrierDrop만 실제 Game 준비로 잇는다.</summary>
+    /// <summary>네 장치는 그대로 두고 CarrierDrop·PriestPrayer만 실제 Game 준비로 잇는다.</summary>
     [Fact]
     public void ProductDevicesKeepFiveStepsAndWrapCarrierDrop()
     {
@@ -33,9 +33,9 @@ public sealed class HostEditorInstallUiAutoTests
         var trace = new List<string>();
         var others = Others(trace);
         var built = game.BuildNativeEditorInstallUiDevices(others);
-        Assert.Same(others.Devastation, built.Devastation); Assert.Same(others.PriestPrayer, built.PriestPrayer);
+        Assert.Same(others.Devastation, built.Devastation);
         Assert.Same(others.Builder, built.Builder); Assert.Same(others.Placement, built.Placement); Assert.Same(others.Cursor, built.Cursor);
-        Assert.NotSame(others.CarrierDrop, built.CarrierDrop);
+        Assert.NotSame(others.CarrierDrop, built.CarrierDrop); Assert.NotSame(others.PriestPrayer, built.PriestPrayer);
     }
 
     /// <summary>감싼 CarrierDrop은 탐침의 명시 호출 없이 같은 실제 Game 준비 가드에 닿는다.</summary>
@@ -49,6 +49,20 @@ public sealed class HostEditorInstallUiAutoTests
         var wrapped = Assert.Throws<InvalidOperationException>(() => built.CarrierDrop!());
         Assert.Equal(direct.Message, wrapped.Message);
         Assert.Equal("운반물 준비의 실제 Session 미설치", wrapped.Message);
+        Assert.Empty(trace);
+    }
+
+    /// <summary>감싼 PriestPrayer도 탐침의 명시 호출 없이 같은 실제 Game 준비 가드에 닿는다.</summary>
+    [Fact]
+    public void WrappedPriestPrayerReachesActualGamePreparationGuard()
+    {
+        using var game = MinimalGame();
+        var trace = new List<string>();
+        var built = game.BuildNativeEditorInstallUiDevices(Others(trace));
+        var direct = Assert.Throws<InvalidOperationException>(() => game.PrepareNativePriestPrayerWorld());
+        var wrapped = Assert.Throws<InvalidOperationException>(() => built.PriestPrayer!());
+        Assert.Equal(direct.Message, wrapped.Message);
+        Assert.Equal("기도 준비의 실제 Session 미설치", wrapped.Message);
         Assert.Empty(trace);
     }
 

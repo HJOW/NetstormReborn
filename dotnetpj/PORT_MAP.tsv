@@ -2482,3 +2482,4 @@ cpppj/src/client/RawBuildReplay.cpp	Netstorm.Core/Original/RawBuildReplay.cs	ef2
 cpppj/src/client/RawBuildReplay.h	Netstorm.Core/Original/RawBuildReplay.cs	ef2a7ffb7c532c1c5ab68f7ae05a4eab206af635	session
 cpppj/src/client/ClientBuildReplay.cpp	Netstorm.Client/ClientConstructionGlobals.Replay.cs	44e53bdcc098b994b23dcb27d421f041d50347a2	session
 cpppj/src/client/ClientBuildReplay.h	Netstorm.Client/ClientConstructionGlobals.Replay.cs	44e53bdcc098b994b23dcb27d421f041d50347a2	session
+cpppj/src/client/RawCampaignPrayer.inc	Netstorm.Client/Host/HostSession.PriestPrayer.cs	815fbd67e3d1ed889d6f39d4ededa373c96a6ff8	session

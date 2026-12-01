@@ -1,5 +1,7 @@
 // 고정 0x6d 사제 기도 수신을 같은 실제 풀/TYPE/권한에 연결한다.
+using System.Buffers.Binary;
 using Netstorm.Core.Original;
+using Netstorm.Net;
 namespace Netstorm.Client.Host;
 
 // 0x6d 장치 수명이다. 2026-12-02 H-1f1b21b2에서 추가됐다.
@@ -35,4 +37,65 @@ public sealed partial class HostSession
 
     /// <summary>같은 Session의 내용물 자식보다 먼저 기도 연결을 반납한다. 2026-12-02 H-1f1b21b2에서 추가됐다.</summary>
     private void ReleasePriestPrayerWorld() => _worldPriestPrayer = null;
+
+    /// <summary>원문 ConnectPriestPrayer와 같은 실제 기도/이동/내용물/Kernel을 같은 Session에 연결한다.</summary>
+    /// <param name="definitions">같은 실제 자산 정의 목록이다. 저장소 Source와 같은 참조여야 한다.</param>
+    /// <param name="owner">너겟 보충을 빌릴 같은 장기 건설 owner다.</param>
+    /// <remarks>사용법은 Game 준비 단계에서 CarrierDrop 뒤 한 번 호출한다. 188 TYPE 중 70번대 블록에 원문 기도 속성을 보충하며, panic 이동 7종은 실제 경로/난수 장치가 없어 R6 명시 실패로 남긴다. 2026-12-02 H-1f1b21e에서 추가됐다.</remarks>
+    public void InstallNativePriestPrayerDevices(IReadOnlyList<RiftTypeDefinition> definitions, ClientConstructionGlobals owner)
+    {
+        ArgumentNullException.ThrowIfNull(definitions); ArgumentNullException.ThrowIfNull(owner);
+        RequireWorldEffectLifetime(); if (_worldPriestPrayer is not null) throw new InvalidOperationException("기도 수신 장치 중복 연결");
+        RawSurfaceStorage storage = _surfaceStorage ?? throw new InvalidOperationException("기도 설치의 실제 Native 저장소 미연결");
+        if (!storage.UsesNativeTransmissionDevices() || storage.Source() is not IRawSurfaceSpellAssetSource source || !ReferenceEquals(definitions, source.Definitions)) throw new ArgumentException("기도 설치의 같은 Native TYPE/AST 필요", nameof(definitions));
+        if (storage.Types.Count != OriginalConstructors.TypeCount || definitions.Count + 70 > storage.Types.Count) throw new ArgumentException("기도 설치의 실제 188TYPE/정의 범위 오류", nameof(definitions));
+        if (!owner.MatchesRandom(Game)) throw new ArgumentException("기도 설치의 같은 실제 Client/건설 owner 필요", nameof(owner));
+        var types = new List<PriestPrayerType>(OriginalConstructors.TypeCount);
+        for (int index = 0; index < OriginalConstructors.TypeCount; index++) types.Add(new());
+        for (int block = 0; block < definitions.Count; block++)
+        {
+            RiftTypeDefinition definition = definitions[block];
+            types[70 + block].PrayTime = unchecked((int)(definition.Number("praytime") ?? 0));
+            types[70 + block].DefaultFrame = definition.SpecialFrames.DefaultFrame;
+        }
+        var ritual = new RawPriestRitualActions(Pool, WorldFrames, new()
+        {
+            SetFrame = (sid, frame, flags) => { RequirePriestPrayerWorld(); FixedPacketNeed(_liveFrame).Set(sid, frame, flags); },
+            ReserveShared = static () => true,
+            AddShared = (sid, ev, payload) => { RequirePriestPrayerWorld(); _ = PlayerProcesses.AddSharedRegular(sid, ev, payload); },
+        });
+        RawContainedCreate content = WorldContentCreate;
+        BuildPriestPrayerWorldDevices(types, new()
+        {
+            HasEvent = (sid, ev) => { RequirePriestPrayerWorld(); return PlayerProcesses.FindEvent(sid, ev) is not null; },
+            Direction = sid => { RequirePriestPrayerWorld(); ReadOnlySpan<byte> raw = Pool.Slot(sid); return RawPathAnimation.Direction(WorldFrames[raw[10]], BinaryPrimitives.ReadInt32LittleEndian(raw[36..])); },
+            MovementType = type => { RequirePriestPrayerWorld(); return PriestWorld.MovementProcessType(type); },
+            Movement = (sid, type, ordinal, remove) => { RequirePriestPrayerWorld(); var lookup = new RawContainedLookup(Pool, (form, flags) => { _ = storage.DestroyAsset(form, flags); }); return lookup.Find(sid, type, ordinal, remove); },
+            Request = (target, packet) => { RequirePriestPrayerWorld(); SendWorldPriestPrayerRequest(target, packet); },
+            Broadcast = packet => { RequirePriestPrayerWorld(); storage.BroadcastAssetPacket(packet); },
+            ReserveShared = static () => true,
+            AddShared = (sid, ev, payload) => { RequirePriestPrayerWorld(); _ = PlayerProcesses.AddSharedRegular(sid, ev, payload); },
+            Ritual = (sid, stage) => { RequirePriestPrayerWorld(); ritual.Continue(unchecked((uint)sid), stage); },
+            Immobile = sid => { RequirePriestPrayerWorld(); return PriestWorld.PriestState.Immobile(sid); },
+            ContainedType = (sid, mask, kind, ordinal) => { RequirePriestPrayerWorld(); int form = PriestWorld.Carrier.FindContained(sid, mask, kind, ordinal); return form == 0 ? 0u : BinaryPrimitives.ReadUInt16LittleEndian(Pool.Slot(form)[18..]); },
+            Discard = sid => { RequirePriestPrayerWorld(); int form = PriestWorld.Carrier.FindContained(sid, 1, 0, 0); if (form == 0) return; uint kind = BinaryPrimitives.ReadUInt16LittleEndian(Pool.Slot(form)[18..]); DestroyWorldObject(form, 0); if (kind != 168) owner.ReplenishNuggets(); },
+            Create = (sid, kind, argument, flags, attachFlags, quality) => { RequirePriestPrayerWorld(); _ = content.Create(sid, kind, argument, flags, attachFlags, quality); },
+            SetFrame = (sid, frame, flags) => { RequirePriestPrayerWorld(); FixedPacketNeed(_liveFrame).Set(sid, frame, flags); },
+            Panic = _ => throw new InvalidOperationException("사제 기도 panic 이동 미연결(R6)"),
+            Parent = (sid, code, parameter) => { RequirePriestPrayerWorld(); return CommandWorldCarrierDrop(sid, code, unchecked((int)parameter)); },
+        });
+    }
+
+    /// <summary>현재 9번 연결의 실제 Source 수명을 보유하고 6d 기도 요청을 송신한다.</summary>
+    private void SendWorldPriestPrayerRequest(int target, byte[] packet)
+    {
+        RequirePriestPrayerWorld(); var registry = Connections.Registry; var slots = registry.Cleanup().Transceivers;
+        uint token = target >= 0 && target < slots.Length ? slots[target] : 0;
+        using NativeBattleSource? source = token == 0 ? null : Connections.PacketSources.Resolve(registry.Node(token))
+            ?? throw new InvalidOperationException("기도 실제 요청 Source 수명 미공개");
+        _ = registry.SendMutableNative(target, packet.ToArray(), Gameplay.PlayerRecords.Records, _surfaceStorage!.AssertDisplay);
+    }
+
+    /// <summary>준비 전과 세션 반납 뒤 기도 본체를 거부한다.</summary>
+    private void RequirePriestPrayerWorld() { RequireWorldEffectLifetime(); if (_worldPriestPrayer is null) throw new InvalidOperationException("기도 수신 장치 미연결"); }
 }
