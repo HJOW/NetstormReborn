@@ -1,0 +1,142 @@
+// 실행에 필요한 호스트/번들·자료·외장 글꼴만 선별해 휴대용 Electron 폴더를 만든다. 저장 파일/원본/개발 의존성은 동봉하지 않는다.
+// 사용: node elecpj/tools/package.mjs --platform win32 --arch x64 [--out 새_출력_상위폴더]. ZIP과 사용자 입력은 배포 스크립트가 맡는다.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { packager } from '@electron/packager';
+// 제품 버전 표기를11.01로 맞추는 공개 PE 편집기와 원본 아이콘/자료의 독립 검증 장치다.
+import { resedit } from '@electron/packager/resedit';
+import { NtExecutable, NtExecutableResource } from 'resedit';
+import { createHash } from 'node:crypto';
+
+// 지원 대상은 AGENTS의 다섯 조합이다. macOS 배포는 서명 장치가 있는 macOS에서만 만든다.
+export const TARGETS = Object.freeze(['win32-x64', 'win32-arm64', 'linux-x64', 'linux-arm64', 'darwin-arm64']);
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'); // Electron 프로젝트의 확정 경로다.
+const REPOSITORY = path.dirname(ROOT); // 자료·글꼴·원본 아이콘을 읽는 저장소 루트다.
+
+// 번들에 쓰인 도구/전이 의존성의 배포 고지를 빠뜨리지 않도록 설치된 잠금 파일 패키지의 LICENSE/NOTICE만 동봉한다.
+export function copyLicenseNotices(directory) {
+    const notices = path.join(directory, 'licenses'), packages = []; fs.mkdirSync(notices, { recursive: true });
+    for (const project of ['webpj', 'elecpj']) { // 두 프로젝트가 실제 설치한 패키지의 고지만 읽고 실행 코드는 복사하지 않는다.
+        const projectRoot = path.join(REPOSITORY, project), lock = JSON.parse(fs.readFileSync(path.join(projectRoot, 'package-lock.json'), 'utf8'));
+        for (const relative of Object.keys(lock.packages)) {
+            if (!relative.startsWith('node_modules/')) continue;
+            const packageRoot = path.join(projectRoot, relative), packageFile = path.join(packageRoot, 'package.json'); if (!fs.existsSync(packageFile)) continue;
+            const info = JSON.parse(fs.readFileSync(packageFile, 'utf8')), files = [];
+            const slug = String(info.name ?? 'package').replace(/[^A-Za-z0-9_.-]/gu, '_').slice(0, 48) + '-' + createHash('sha256').update(project + relative).digest('hex').slice(0, 12);
+            for (const entry of fs.readdirSync(packageRoot, { withFileTypes: true })) { // 라이선스 본문과 저작권/고지 텍스트만 복사한다.
+                if (!entry.isFile() || !/^(?:licen[cs]e|copying|notice|copyright)(?:[.-].*)?$/iu.test(entry.name)) continue;
+                const destination = path.join(notices, slug); fs.mkdirSync(destination, { recursive: true }); fs.copyFileSync(path.join(packageRoot, entry.name), path.join(destination, entry.name), fs.constants.COPYFILE_EXCL); files.push(`${slug}/${entry.name}`);
+            }
+            packages.push({ project, name: info.name, version: info.version, license: info.license ?? null, files });
+        }
+    }
+    fs.writeFileSync(path.join(notices, 'manifest.json'), JSON.stringify({ packages }, null, 2) + '\n', { flag: 'wx' });
+    return packages.length;
+}
+
+// 이식 가능한 실제 파일만 복사한다. 외부 경로를 가리키는 링크/장치 파일은 배포하지 않는다.
+function copyTree(source, destination, filter = () => true) {
+    const status = fs.lstatSync(source);
+    if (!filter(source)) return;
+    if (status.isSymbolicLink() || (!status.isFile() && !status.isDirectory())) throw new Error('배포 자료에 링크 또는 특수 파일이 있습니다: ' + source);
+    if (status.isDirectory()) {
+        fs.mkdirSync(destination, { recursive: true });
+        // 현재 폴더의 각 파일을 독립적으로 검사해 심볼릭 링크를 따라가지 않는다.
+        for (const name of fs.readdirSync(source)) copyTree(path.join(source, name), path.join(destination, name), filter);
+    } else fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
+}
+
+// 선택된 대상의 실행 파일·resources·외장 fonts 경로를 계산한다. 실행 시 app-paths.js의 같은 계약을 따른다.
+export function packageLayout(directory, platform) {
+    if (platform === 'darwin') {
+        const application = directory.endsWith('.app') ? directory : path.join(directory, 'Netstorm.app');
+        const resources = path.join(application, 'Contents', 'Resources');
+        return { executable: path.join(application, 'Contents', 'MacOS', 'Netstorm'), resources, fonts: path.join(resources, 'fonts') };
+    }
+    return { executable: path.join(directory, platform === 'win32' ? 'Netstorm.exe' : 'Netstorm'), resources: path.join(directory, 'resources'), fonts: path.join(directory, 'fonts') };
+}
+
+// 현재 빌드의 제한된 파일만 새로운 고유 스테이지로 준비한다. 기존 출력이나 사용자 저장을 지우지 않는다.
+export function stageApplication(parent = path.join(ROOT, 'out')) {
+    fs.mkdirSync(parent, { recursive: true });
+    const stage = fs.mkdtempSync(path.join(path.resolve(parent), 'package-')), application = path.join(stage, 'application'), data = path.join(stage, 'data');
+    fs.mkdirSync(application);
+    // CommonJS 호스트와 preload는 모두 자체 파일/Node 내장 API만 사용한다.
+    for (const directory of ['main', 'preload']) copyTree(path.join(ROOT, directory), path.join(application, directory));
+    for (const name of ['index.html', 'favicon.ico', 'icon.png', 'icon.icns']) { // 게임 진입 문서와 원본에서 추출한 아이콘만 넣는다.
+        fs.mkdirSync(path.join(application, 'app'), { recursive: true });
+        fs.copyFileSync(path.join(ROOT, 'app', name), path.join(application, 'app', name), fs.constants.COPYFILE_EXCL);
+    }
+    copyTree(path.join(ROOT, 'app', 'dist'), path.join(application, 'app', 'dist'));
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')); // 빌드 도구/개발 의존성은 실행 매니페스트에서 제거한다.
+    fs.writeFileSync(path.join(application, 'package.json'), JSON.stringify({ name: 'netstorm-elecpj', productName: 'Netstorm', version: manifest.version, description: manifest.description, main: 'main/main.js', type: 'commonjs', author: 'HJOW' }, null, 2) + '\n');
+    const dataRoot = path.join(REPOSITORY, 'webpj', 'www', 'data'); // fonts는 실행 파일 옆 별도 폴더로 한 번만 복사한다.
+    copyTree(dataRoot, data, (source) => path.relative(dataRoot, source).split(path.sep)[0] !== 'fonts');
+    return { stage, application, data, electronVersion: manifest.devDependencies.electron };
+}
+
+// 실제 실행 폴더의 필수 자료·아이콘·외장 글꼴과 개발 파일 비포함을 검증한다.
+export function verifyPackage(directory, platform) {
+    const layout = packageLayout(directory, platform), application = path.join(layout.resources, 'app');
+    // 필수 실행 파일/코어/원본 자료/두 언어 글꼴이 빠지면 성공으로 보고하지 않는다.
+    for (const file of [layout.executable, path.join(application, 'main', 'main.js'), path.join(application, 'preload', 'preload.js'), path.join(application, 'app', 'dist', 'netstorm-electron.bundle.js'), path.join(application, 'app', 'dist', 'options-host.cjs'), path.join(layout.resources, 'data', 'manifest.json'), path.join(layout.resources, 'data', 'netstorm.tarc'), path.join(layout.fonts, 'Galmuri11.woff2'), path.join(layout.fonts, 'NotoSansJP-VariableFont_wght.ttf'), path.join(directory, 'licenses', 'manifest.json')]) {
+        if (!fs.statSync(file).isFile()) throw new Error('배포판 필수 파일이 없습니다: ' + file);
+    }
+    if (!fs.readFileSync(path.join(application, 'app', 'favicon.ico')).equals(fs.readFileSync(path.join(REPOSITORY, 'webpj', 'www', 'favicon.ico')))) throw new Error('원본 favicon 바이트가 다릅니다.');
+    const manifest = JSON.parse(fs.readFileSync(path.join(layout.resources, 'data', 'manifest.json'), 'utf8')); // 공개 자산509개를 외장 fonts 경로까지 실제 바이트로 검증한다.
+    for (const entry of manifest.files) {
+        const file = entry.path.startsWith('fonts/') ? path.join(layout.fonts, entry.path.slice(6)) : path.join(layout.resources, 'data', entry.path);
+        const bytes = fs.readFileSync(file);
+        if (bytes.length !== entry.size || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) throw new Error('배포 자산 바이트가 다릅니다: ' + entry.path);
+    }
+    if (platform === 'win32') {
+        const icons = NtExecutableResource.from(NtExecutable.from(fs.readFileSync(layout.executable))).entries.filter((entry) => entry.type === 3).map((entry) => Buffer.from(entry.bin));
+        const source = fs.readFileSync(path.join(REPOSITORY, 'assets', 'Netstorm.ico')), count = source.readUInt16LE(4); // 원본 ICO의 실제 RT_ICON payload를 직접 비교한다.
+        if (icons.length !== count) throw new Error('실행 파일의 원본 아이콘 프레임 수가 다릅니다.');
+        for (let index = 0; index < count; index++) { // 32/16픽셀4비트 원본 DIB·색표·투명 마스크까지 모두 일치해야 한다.
+            const size = source.readUInt32LE(14 + index * 16), offset = source.readUInt32LE(18 + index * 16);
+            if (!icons.some((icon) => icon.equals(source.subarray(offset, offset + size)))) throw new Error('실행 파일 아이콘이 원본과 다릅니다.');
+        }
+    }
+    for (const name of ['node_modules', 'out', 'tests', 'tools', 'src']) if (fs.existsSync(path.join(application, name))) throw new Error('개발 파일이 배포판에 포함됐습니다: ' + name); // 실행에 필요 없는 디렉터리를 차단한다.
+    return { directory, platform, ...layout };
+}
+
+// 고유 스테이지와 출력 폴더를 사용한다. 배포 중 패키지 다운로드는 고정 Electron 버전이며 실행 중 자동 다운로드는 없다.
+export async function buildPackage({ platform = process.platform, arch = process.arch, out = path.join(ROOT, 'out', 'packages') } = {}) {
+    if (!TARGETS.includes(`${platform}-${arch}`)) throw new Error('지원하지 않는 배포 대상입니다: ' + platform + '-' + arch);
+    if (platform === 'darwin' && process.platform !== 'darwin') throw new Error('macOS 배포판은 macOS에서 만들어야 합니다.');
+    const input = stageApplication();
+    fs.mkdirSync(out, { recursive: true });
+    const destination = fs.mkdtempSync(path.join(path.resolve(out), 'build-')); // 기존 배포판을 덮지 않는 출력 소유권이다.
+    const paths = await packager({
+        dir: input.application, out: destination, name: 'Netstorm', executableName: 'Netstorm', platform, arch, electronVersion: input.electronVersion,
+        asar: false, prune: false, overwrite: false, appVersion: '11.1.0', buildVersion: '11.1.0.0', appCopyright: 'Copyright 2026 HJOW',
+        icon: path.join(ROOT, 'app', platform === 'win32' ? 'favicon.ico' : platform === 'darwin' ? 'icon.icns' : 'icon.png'),
+        win32metadata: { CompanyName: 'HJOW', FileDescription: 'NetStorm 11.01', ProductName: 'NetStorm 11.01', OriginalFilename: 'Netstorm.exe' },
+        extraResource: [input.data],
+    });
+    if (paths.length !== 1) throw new Error('배포판 출력 수가 올바르지 않습니다.');
+    const directory = paths[0], layout = packageLayout(directory, platform);
+    copyTree(path.join(REPOSITORY, 'fonts'), layout.fonts);
+    fs.copyFileSync(path.join(REPOSITORY, 'LICENSE'), path.join(directory, 'LICENSE-Netstorm.txt'), fs.constants.COPYFILE_EXCL); // Electron의 LICENSE를 보존하고 게임 복원 코드의 허가문도 별도로 둔다.
+    copyLicenseNotices(directory);
+    if (platform === 'win32') await resedit(layout.executable, { fileVersion: '11.01', productVersion: '11.01' }); // 고정 정수 버전과 사용자에게 보이는 버전 문자열을 함께 설정한다.
+    return verifyPackage(directory, platform);
+}
+
+// 정해진 옵션 이름과 값 한 쌍만 처리한다. 빈 입력/알 수 없는 인수는 잘못된 출력 경로를 만들기 전에 거부한다.
+function argumentsFor(values) {
+    const result = {};
+    for (let index = 0; index < values.length; index += 2) { // 인수의 옵션/값 쌍을 검증한 뒤 사용한다.
+        const name = values[index]?.slice(2), value = values[index + 1];
+        if (!['platform', 'arch', 'out'].includes(name) || !values[index].startsWith('--') || !value?.trim() || Object.hasOwn(result, name)) throw new Error('사용법: package.mjs [--platform 대상] [--arch 아키텍처] [--out 새 출력 상위 폴더]');
+        result[name] = value;
+    }
+    return result;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    buildPackage(argumentsFor(process.argv.slice(2))).then((result) => console.log(JSON.stringify(result)), (error) => { console.error(error); process.exitCode = 1; });
+}

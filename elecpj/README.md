@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계: **EL-0~EL-4 완료, EL-5 일부(a 종료·b 해상도 즉시 적용, WB04-E1520).** 2026-12-01 사용자 요청으로 일시 중지했다. 단계별 진행과 다음 순서는 [LEFT_JOBS.webpj.md 7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창을 띄우는 시험은 AGENTS.md의 "별도 창이 뜨는 작업" 실행 확인 규칙을 따른다.
+> 현재 단계: **EL-0~EL-4, EL-5a·b·c1·c2, EL-11a 완료(WB04-E1523).** 전체화면 입력·저장과 Windows x64 패키지 실행을 확인했다. 단계별 진행과 다음 순서는 [LEFT_JOBS.webpj.md 7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창을 띄우는 시험은 AGENTS.md의 "별도 창이 뜨는 작업" 실행 확인 규칙을 따른다.
 
 ## 폴더 구조
 
@@ -53,7 +53,21 @@ npm --prefix elecpj run test:quit   # 실제 종료·취소·창 닫기·초기�
 npm --prefix elecpj run test:display # 실제 두 언어 해상도 즉시 적용·같은 미션 유지·저장 재실행 검사
 ```
 
-## 실행 구조
+## 패키지 폴더 만들기
+
+의존성을 설치하고 두 프로젝트의 운영 번들을 만든 뒤 다음 명령을 실행한다. 패키징에는 고정된 Electron 런타임을 내려받을 수 있는 인터넷 연결이 필요하며, 완성된 게임 실행에는 다운로드가 없다.
+
+```powershell
+npm --prefix webpj run build
+npm --prefix elecpj run build
+node elecpj/tools/package.mjs --platform win32 --arch x64
+```
+
+지원 조합은 `win32/x64`, `win32/arm64`, `linux/x64`, `linux/arm64`, `darwin/arm64`다. 맥 패키지는 macOS에서 만든다. 마지막 JSON의 `directory`가 `elecpj/out/packages/build-*/Netstorm-대상-아키텍처` 폴더를 가리킨다. 기존 폴더는 덮어쓰지 않는다. Windows에서는 폴더 전체를 옮겨 `Netstorm.exe`를 실행한다. `resources/data`와 실행 파일 옆 `fonts`도 필요하다(맥은 `Netstorm.app/Contents/Resources/fonts`). `licenses`·`LICENSE-Netstorm.txt`·Electron 고지와 글꼴 허가문을 함께 배포한다.
+
+도구는 자산 매니페스트 509개 파일의 크기·SHA-256, 글꼴 위치, 원본 ICO의 두 프레임과 Windows 실행 파일의 아이콘 바이트, 개발 의존성 비포함을 검사한다. Windows x64의 실제 메뉴·1-1 진입·저장·종료를 확인했다. 다른 OS/아키텍처의 실제 실행과 ZIP 배포 스크립트는 후속 단계다. [검증 기록](../docs/elecpj-packaging-20261201.md)
+
+## 실행 경로와 저장
 
 - 렌더러 주소는 `netstorm-app://game/index.html` 이다. `/data/` 는 게임 자료(개발 실행은 `webpj/www/data` 를 그대로 읽음), `/data/fonts/` 는 글꼴(배포판은 실행 파일 옆 `fonts`, 맥은 `Netstorm.app/Contents/Resources/fonts`), 나머지는 `app/` 이다. 폴더 밖으로 나가는 주소는 404 다.
 - 사용자 데이터 루트는 Windows `%USERPROFILE%\Saved Games\Netstorm`, 리눅스·맥 `$HOME/.netstorm` 이다. Electron 자체 프로필(Chromium 캐시·저장소·충돌 덤프 폴더)도 그 아래 `ElectronProfile` 로 옮겼다(AGENTS 5차: 자동 생성 파일은 모두 이 루트 아래).

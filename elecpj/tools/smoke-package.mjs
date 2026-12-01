@@ -1,0 +1,96 @@
+// 실제 배포 Netstorm.exe를 독립 사용자 루트로 실행해 로컬 자료·미션·저장·정상 종료를 확인한다.
+// 사용: node elecpj/tools/smoke-package.mjs <완성된 배포 폴더> [새 결과 폴더]. AGENTS 실제 창 실행 규칙을 따른다.
+/* global window, location */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+import { verifyPackage } from './package.mjs';
+
+// 설치한 Playwright와 순수 cfg 변환기만 부모 검사 프로세스가 사용한다. 대상 게임의 Node debugger는 켜지 않는다.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(import.meta.url);
+const { chromium } = createRequire(path.join(root, '..', 'webpj', 'package.json'))('playwright'), { OptionsFileStore } = require('../main/options-file-store.js');
+const directory = path.resolve(process.argv[2] || ''), verified = verifyPackage(directory, process.platform);
+const output = path.resolve(process.argv[3] || fs.mkdtempSync(path.join(root, 'out', 'package-smoke-'))), userRoot = path.join(output, 'UserData');
+assert.equal(fs.existsSync(userRoot), false, '새 검사 결과 폴더를 지정하십시오.'); fs.mkdirSync(output, { recursive: true });
+const store = new OptionsFileStore(userRoot); // 실제 사용자/설치 폴더를 수정하지 않는 격리 cfg다.
+store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language: 1 } }));
+const report = { verified, output, errors: [], ok: false }; // 실패도 같은 결과 파일에 보존한다.
+
+// Inspector의 Worker 자동 부착 없이 Runtime 읽기만 수행한다. 모드 Worker 준비 뒤 Playwright를 연결한다.
+async function waitForRenderer(endpoint, child) {
+    const socket = new WebSocket(endpoint), pending = new Map(); let sequence = 0; // 부모만 아는 로컬 CDP 연결이다.
+    await new Promise((resolve, reject) => { socket.addEventListener('open', resolve, { once: true }); socket.addEventListener('error', reject, { once: true }); });
+    socket.addEventListener('message', (event) => { const message = JSON.parse(event.data), entry = pending.get(message.id); if (!entry) return; pending.delete(message.id); message.error ? entry.reject(new Error(message.error.message)) : entry.resolve(message.result); });
+    // 개별 읽기도 제한 시간/종료를 가지며 임의 외부 주소/OS 명령을 받지 않는다.
+    const request = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+        const id = ++sequence, timer = setTimeout(() => { pending.delete(id); reject(new Error('CDP 준비 조회 시간 초과: ' + method)); }, 60000);
+        pending.set(id, { resolve: (result) => { clearTimeout(timer); resolve(result); }, reject: (error) => { clearTimeout(timer); reject(error); } });
+        socket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) }));
+    });
+    try {
+        const deadline = Date.now() + 180000;
+        // 처음 문서 적재 중에는 실행 문맥이 바뀔 수 있어 같은 창을 다시 조회한다.
+        while (Date.now() < deadline && child.exitCode === null) {
+            const targets = await request('Target.getTargets'), page = targets.targetInfos.find((target) => target.type === 'page' && (!target.url || target.url.startsWith('netstorm-app://game/')));
+            if (page) {
+                const { sessionId } = await request('Target.attachToTarget', { targetId: page.targetId, flatten: true });
+                try {
+                    const result = await request('Runtime.evaluate', { expression: "({ready:Boolean(window.netstorm?._mods?.store?.loaded),error:window.netstorm?.state==='error'?String(window.netstorm?._loadError?.message):null})", returnByValue: true }, sessionId);
+                    const state = result.result?.value; if (state?.error) throw new Error(state.error); if (state?.ready) return;
+                } catch (error) {
+                    if (!/context.*destroyed|context.*not found|navigat/iu.test(error.message)) throw error; // 처음 문서에서 앱 문서로 바뀌는 동안의 문맥 소멸만 다시 관측한다.
+                } finally { await request('Target.detachFromTarget', { sessionId }); }
+            }
+            await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+        throw new Error('배포 게임 renderer 준비 시간 초과');
+    } finally { socket.close(); }
+}
+
+// 실제 게임이 계산한 단추 좌표를 사용자 포인터로 누른다.
+async function clickButton(page, label) {
+    const point = await page.evaluate((text) => { const app = window.netstorm, point = app._mainMenu.controlPoint(text), rect = app.canvas.getBoundingClientRect(); if (!point) throw new Error('단추 없음: ' + text); return { x: rect.left + point.x * rect.width / app._layout.logicalWidth, y: rect.top + point.y * rect.height / app._layout.logicalHeight }; }, label);
+    await page.mouse.click(point.x, point.y);
+}
+
+const env = { ...process.env, NETSTORM_USER_DATA: userRoot }; delete env.NODE_OPTIONS; // 개인 Node 디버거 설정은 대상에 넘기지 않는다.
+const child = spawn(verified.executable, ['--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1'], { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: false });
+let stderr = '', browser; // 대상의 진단과 자신의 CDP 세션만 소유한다.
+const exited = new Promise((resolve) => { child.once('exit', (code, signal) => resolve({ code, signal })); child.once('error', (error) => resolve({ error: error.message })); });
+child.stdout.on('data', () => {}); // 가득 찬 stdout 파이프가 게임을 막지 않게 계속 소비한다.
+try {
+    const endpoint = await new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('배포 게임 CDP 시작 시간 초과: ' + stderr)), 60000);
+        child.stderr.on('data', (bytes) => { stderr = (stderr + bytes).slice(-32768); const found = /DevTools listening on (ws:\/\/[^\s]+)/u.exec(stderr); if (found) { clearTimeout(timer); resolve(found[1]); } });
+        exited.then((result) => { clearTimeout(timer); reject(new Error('배포 게임 조기 종료: ' + JSON.stringify(result))); });
+    });
+    await waitForRenderer(endpoint, child); browser = await chromium.connectOverCDP(endpoint);
+    const page = browser.contexts()[0].pages()[0]; page.setDefaultTimeout(90000);
+    page.on('pageerror', (error) => report.errors.push(error.stack ?? error.message)); page.on('console', (message) => { if (message.type() === 'error') report.errors.push(message.text()); });
+    await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas:not([aria-hidden="true"])').click();
+    await page.waitForFunction(() => ['title', 'mainMenu'].includes(window.netstorm.state));
+    if (await page.evaluate(() => window.netstorm.state === 'title')) await page.locator('canvas:not([aria-hidden="true"])').click();
+    await page.waitForFunction(() => window.netstorm.state === 'mainMenu' && !window.netstorm._mainMenu.dialog);
+    report.host = await page.evaluate(() => window.netstormHost.info());
+    report.isolation = await page.evaluate(() => ({ require: typeof window.require, process: typeof window.process, url: location.href }));
+    assert.equal(report.isolation.require, 'undefined'); assert.equal(report.isolation.process, 'undefined'); assert.equal(report.host.userDataRoot, userRoot);
+    await page.screenshot({ path: path.join(output, 'main-menu.png') });
+    await page.evaluate(() => window.netstorm._beginCampaignFromDialog('TheWarBegins'));
+    await page.waitForFunction(() => window.netstorm._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1 && window.netstorm._mainMenu.dialog?.buttons.length > 0);
+    await clickButton(page, await page.evaluate(() => window.netstorm._mainMenu.dialog.buttons.at(-1).label));
+    await page.waitForFunction(() => !window.netstorm._mainMenu.dialog);
+    await page.evaluate(() => window.netstorm._settings.set('soundVolume', 3));
+    report.resources = await page.evaluate(() => performance.getEntriesByType('resource').map((entry) => entry.name).filter((url) => /^https?:/u.test(url))); assert.deepEqual(report.resources, []);
+    await page.screenshot({ path: path.join(output, 'mission.png') });
+    await page.evaluate(() => window.netstorm.quit()).catch((error) => { if (!/closed|destroyed/u.test(error.message)) throw error; });
+    await browser.close(); browser = null;
+    report.exit = await Promise.race([exited, new Promise((resolve) => { const timer = setTimeout(() => resolve({ timeout: true }), 30000); exited.then(() => clearTimeout(timer)); })]);
+    assert.equal(report.exit.code, 0); assert.equal(JSON.parse(store.getItem('netstorm.settings')).values.soundVolume, 3); assert.deepEqual(report.errors, []); report.ok = true;
+} catch (error) { report.error = error.stack ?? String(error); process.exitCode = 1; }
+finally {
+    if (child.exitCode === null) child.kill(); await exited; await browser?.close().catch(() => {}); report.stderr = stderr;
+    fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2)); console.log(JSON.stringify({ output, ok: report.ok, error: report.error }));
+}
