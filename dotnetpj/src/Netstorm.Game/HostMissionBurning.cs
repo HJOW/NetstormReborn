@@ -38,6 +38,8 @@ public sealed class HostMissionBurning : IDisposable
     public HostMissionShrapnel Shrapnel { get; }
     /// <summary>같은 현재 시각/카메라·dirty/표면을 공유하는 실제 빔 장치다.</summary>
     public HostMissionLightning Lightning { get; }
+    /// <summary>같은 현재 시각·카메라·화면과 빔 색을 쓰는 불꽃 및 Streak다.</summary>
+    public HostMissionFieryTail FieryTail { get; }
 
     /// <summary>같은 실제 타입/프레임·COL·SHP·소리장치를 세션의 단일연소 owner에 연결한다.</summary>
     [SupportedOSPlatform("windows")]
@@ -140,13 +142,14 @@ public sealed class HostMissionBurning : IDisposable
         session.BuildFactoryUpgradeWorldDevices(audio.FactoryUpgradeHooks((kind, text) => ErrorLog.Note($"미션 업그레이드 종류{kind}: {text}")));
         Shrapnel = new(session, screen, Capture, Dirty, () => _viewBound, audio);
         Lightning = new(session, startup, screen, Dirty, () => _viewBound, audio);
+        FieryTail = new(session, startup, Dirty, Lightning);
     }
     /// <summary>실제 프레임 준비 위치에서 현재 원문시각/프레임번호를 공급한다. 커널 실행은 수행하지 않는다.</summary>
     public void PrepareFrame(double now, uint frame)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (!double.IsFinite(now)) throw new ArgumentOutOfRangeException(nameof(now), "연소 현재 게임시각 오류");
-        FrameState.Now = now; Construction.FrameState.Now = now; Shrapnel.FrameState.Now = now; Lightning.FrameState.Now = now; _frame = frame;
+        FrameState.Now = now; Construction.FrameState.Now = now; Shrapnel.FrameState.Now = now; Lightning.FrameState.Now = now; FieryTail.FrameState.Now = now; _frame = frame;
     }
     /// <summary>R5가 실제 카메라/월드viewport를 준비한 뒤 호출한다. 전체화면 크기를 임의 월드뷰로 쓰지 않는다.</summary>
     public void SetView(float cameraX, float cameraY, DisplayRect viewport, bool inset = false)
@@ -171,6 +174,7 @@ public sealed class HostMissionBurning : IDisposable
         Construction.FrameState.CameraX = cameraX; Construction.FrameState.CameraY = cameraY;
         Shrapnel.FrameState.CameraX = cameraX; Shrapnel.FrameState.CameraY = cameraY;
         Lightning.FrameState.CameraX = cameraX; Lightning.FrameState.CameraY = cameraY;
+        FieryTail.FrameState.CameraX = cameraX; FieryTail.FrameState.CameraY = cameraY;
     }
     /// <summary>수집한 공통 효과를 현재 dirty 클립에 출력하고 이전 화면 클립을 복원한다.</summary>
     /// <param name="token">같은 공통 등록소의 현재 효과 토큰이다.</param>
@@ -180,7 +184,7 @@ public sealed class HostMissionBurning : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         ScreenRect previous = _screen.Clip;
         _screen.SetClip(clip.Left, clip.Top, clip.Right, clip.Bottom);
-        try { _session.WorldRendering.DrawToken(token); }
+        try { FieryTail.RefreshPalettes(); _session.WorldRendering.DrawToken(token); }
         finally { _screen.SetClip(previous.Left, previous.Top, previous.Right, previous.Bottom); }
     }
 
@@ -188,6 +192,6 @@ public sealed class HostMissionBurning : IDisposable
     public void Dispose()
     {
         if (_disposed) return;
-        Lightning.Dispose(); Shrapnel.Dispose(); Construction.Dispose(); _session.ReleaseBurningWorld(); if (OperatingSystem.IsWindows()) _memory.Dispose(); _disposed = true;
+        FieryTail.Dispose(); Lightning.Dispose(); Shrapnel.Dispose(); Construction.Dispose(); _session.ReleaseBurningWorld(); if (OperatingSystem.IsWindows()) _memory.Dispose(); _disposed = true;
     }
 }
