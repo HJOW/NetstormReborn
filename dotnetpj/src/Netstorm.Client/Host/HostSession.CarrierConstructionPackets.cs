@@ -37,11 +37,12 @@ public sealed partial class HostSession
             case 0x00448e90:
                 RequireWorldEffectLifetime();
                 RawRitualChoice.Receive(Pool, SessionContainedFinder, WorldContentCreate, packet, DestroyWorldObject); return;
+            case 0x004267c0:
+                ReceiveWorldCarrierSteal(packet); return;
             case 0x0048f7f0:
             case 0x0048f8f0:
             case 0x004900e0:
             case 0x00428570:
-            case 0x004267c0:
             case 0x0048bfe0:
             case 0x00493f80:
                 throw new InvalidOperationException($"고정 Carrier 수신 본체 미연결(0x{entry:x})");

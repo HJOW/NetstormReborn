@@ -59,6 +59,8 @@ public sealed partial class ClientHostGame
                 Command = (code, first, second) => _driver.Input.PushCommand(code, unchecked((int)first), unchecked((int)second)),
                 Log = (kind, text) => WriteNativeDiagnosticLog(unchecked((int)kind), text), CancelCursor = session.CancelCursor,
             });
+            // 크랩 수신은 같은 실제 내용물 Form과 전역 우선순위1 음향을 빌린다.
+            session.BuildCarrierStealReceiveWorldDevices(() => { _ = audio.PlayAmbient("crabSteal.wav", 0, 0, 0, 1, 0); });
             HostRootFactorySet factories = EnsureRootFactories(storage);
             session.TerrainDiagnostics.Context = reason => WriteNativeDiagnosticLog(0x1d, $"Editor 지형 context 진단:{reason}");
             session.TerrainDiagnostics.Stamp = reason => WriteNativeDiagnosticLog(0x1d, $"Editor 지형 stamp 진단:{reason}");

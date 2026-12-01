@@ -238,6 +238,7 @@ public sealed partial class HostSession
         ReleaseCarrierDropWorld();
         ReleaseObjectCommandWorld();
         ReleaseCarrierPickupWorld();
+        ReleaseCarrierStealReceiveWorld();
         ReleaseCarrierDropPointWorld();
         ReleaseConstructionCommandWorld();
         ReleaseConstructionRequestWorld();

@@ -2460,3 +2460,6 @@ cpppj/src/o/RawMissionSettingsPacket.cpp	Netstorm.Client/ClientMissionPacketDefa
 cpppj/src/o/RawRitualChoice.cpp	Netstorm.Core/Original/RawRitualChoice.cs	e951ffa99a840d7778361450519dd103f10e1f9c	L1
 cpppj/src/o/RawRitualChoice.h	Netstorm.Core/Original/RawRitualChoice.cs	e951ffa99a840d7778361450519dd103f10e1f9c	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierConstructionPackets.cs	e951ffa99a840d7778361450519dd103f10e1f9c	session
+cpppj/src/o/RawCarrierSteal.cpp	Netstorm.Core/Original/RawCarrierStealReceive.cs	a64503c7a816b29abe3befc9c086685bd8467993	L1
+cpppj/src/o/RawCarrierSteal.h	Netstorm.Core/Original/RawCarrierStealReceive.cs	a64503c7a816b29abe3befc9c086685bd8467993	L1
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CarrierStealReceive.cs	a64503c7a816b29abe3befc9c086685bd8467993	session
