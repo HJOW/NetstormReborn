@@ -7,7 +7,6 @@
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
-const os = require('node:os');
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -42,10 +41,8 @@ protocol.registerSchemesAsPrivileged([{ scheme: APP_SCHEME, privileges: { standa
 // Electron 자체 프로필(Chromium 캐시·저장소·충돌 덤프 폴더)을 AGENTS 5차의 사용자 데이터 루트 아래로 옮긴다.
 // 게임 구동 때 자동으로 생기는 모든 파일이 Saved Games\Netstorm(리눅스·맥은 $HOME/.netstorm) 아래에 있어야 하기 때문이다. app 준비 전에 불러야 한다. (2026-12-01 WB04-E1506)
 function applyUserDataPaths() {
-    // cpppj와 같은 명시적 검사 루트로 실제 사용자 설정을 분리한다. 상대 경로는 실행 위치에 따라 달라지므로 거부한다.
-    const override = process.env.NETSTORM_USER_DATA;
-    if (override && !path.isAbsolute(override)) throw new Error('NETSTORM_USER_DATA는 절대 경로여야 합니다.');
-    const profile = path.join(override || userDataRoot({ platform: process.platform, homedir: os.homedir() }), 'ElectronProfile');
+    // OS 알려진 폴더와 명시 재정의를 cpppj와 같은 우선순위로 해석한다. 상대 재정의도 절대 경로로 정규화한다.
+    const profile = path.join(userDataRoot(), 'ElectronProfile');
     fs.mkdirSync(profile, { recursive: true });
     app.setPath('userData', profile);
     app.setPath('sessionData', profile);

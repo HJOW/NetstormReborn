@@ -13,6 +13,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, '..', 'webpj', 'package.json'));
 const { _electron: electron } = require('playwright');
 const executablePath = createRequire(path.join(root, 'package.json'))('electron');
+// 읽기 전용 설치 복사본을 검사할 때만 진입 폴더를 지정한다. 실행 파일·검사 의존성은 원래 설치를 사용한다.
+const applicationRoot = path.resolve(process.env.NETSTORM_SHELL_APP_ROOT || root);
+// 읽기 전용 설치 검사는 저장 계약에 집중한다. 모드 Worker/사건은 기본 셸 검사에서 별도로 검증한다.
+const storageOnly = process.env.NETSTORM_SHELL_STORAGE_ONLY === '1';
 const output = path.resolve(process.argv[2] || path.join(root, 'out', `shell-${Date.now()}`));
 const dataRoot = path.join(output, 'UserData');
 // 언어별 실제 외장 글꼴 검사를 선택한다. 게임의 저장 언어를 변경하지 않고 주소로만 지정한다.
@@ -36,7 +40,7 @@ async function clickLabel(label) {
 }
 
 try {
-    application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: dataRoot }, timeout: 60000 });
+    application = await electron.launch({ executablePath, args: [applicationRoot], env: { ...process.env, NETSTORM_USER_DATA: dataRoot }, timeout: 60000 });
     page = await application.firstWindow();
     page.setDefaultTimeout(120000);
     page.on('pageerror', (error) => report.errors.push(error.stack ?? error.message));
@@ -65,18 +69,18 @@ try {
     report.runtime = await application.evaluate(({ app }) => ({ versions: process.versions, paths: { userData: app.getPath('userData'), sessionData: app.getPath('sessionData'), crashDumps: app.getPath('crashDumps') }, locale: app.getLocale() }));
     assert.equal(report.runtime.paths.userData, path.join(dataRoot, 'ElectronProfile'));
     // 실제 설치/검증 Worker를 사용한다. entry는 Node API가 없는지 검사하고 사건 로그만 남긴다.
-    await page.evaluate(async () => {
+    if (!storageOnly) await page.evaluate(async () => {
         const pkg = { format: 'netstorm-mod-package', formatVersion: 1, manifest: { id: 'test.electron-shell', name: 'Electron shell', version: '1.0.0', apiVersion: '0.1.0', entry: 'main.js' }, modules: { 'main.js': "export default function(api){api.log('info','authority:'+typeof process+':'+typeof require);api.on('sessionStart',()=>api.log('info','shell-session-start'));api.on('tick',()=>api.log('info','shell-tick'));}" } };
         await window.netstorm._mods.store.install(JSON.stringify(pkg));
         await window.netstorm._mods.store.setEnabled(pkg.manifest.id, true);
-        window.netstorm._beginCampaignFromDialog('Tutorial1');
     });
+    await page.evaluate(() => window.netstorm._beginCampaignFromDialog('Tutorial1'));
     await page.waitForFunction(() => window.netstorm._campaignDisplayActive() && window.netstorm._campaignWorld?.session().localConnectionReady());
     await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.buttons?.length === 1);
     await page.screenshot({ path: path.join(output, 'tutorial1-briefing.png') });
     await clickLabel(await page.evaluate(() => window.netstorm._mainMenu.dialog.buttons[0].label));
     await page.waitForFunction(() => window.netstorm._campaignDisplayActive());
-    await page.waitForFunction(() => window.netstorm._mods.store.list()[0]?.lastError !== null || document.querySelectorAll('iframe[sandbox]').length > 0);
+    if (!storageOnly) await page.waitForFunction(() => window.netstorm._mods.store.list()[0]?.lastError !== null || document.querySelectorAll('iframe[sandbox]').length > 0);
     // 게임 장벽이 끝난 뒤 실제 Session 시작 결과를 관찰한다. 다음 안내창의 게임 정지는 해제하지 않는다.
     await page.waitForFunction(() => !window.netstorm._mods.pending && window.netstorm._gameClock.gameSeconds() > 15);
     report.game = await page.evaluate(() => {
@@ -89,9 +93,11 @@ try {
     assert.equal(report.game.audio.context, 'running');
     assert.ok(report.game.audio.sounds > 0);
     assert.ok(report.game.audio.music > 0);
-    assert.equal(report.game.mods[0].lastError, null);
-    assert.ok(report.logs.some((line) => line.includes('authority:undefined:undefined')));
-    assert.ok(report.logs.some((line) => line.includes('shell-session-start')));
+    if (!storageOnly) {
+        assert.equal(report.game.mods[0].lastError, null);
+        assert.ok(report.logs.some((line) => line.includes('authority:undefined:undefined')));
+        assert.ok(report.logs.some((line) => line.includes('shell-session-start')));
+    }
     assert.deepEqual(report.game.node, { process: 'undefined', require: 'undefined' });
     report.mainRequests = await application.evaluate(() => globalThis.netstormSmokeRequests);
     report.externalRequests = [...new Set([...report.requests, ...report.mainRequests])].filter((url) => /^https?:/i.test(url));
@@ -101,14 +107,14 @@ try {
     // 실제 승리와 구분되는 합성 진행 키로 파일 재실행 왕복만 검사한다. 게임 승패는 바꾸지 않는다.
     await page.evaluate(() => { window.netstorm._settings.set('soundVolume', 4); window.netstorm._progress.set('DoneElectronStorageProbe', 1); });
     await application.close(); application = null;
-    application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: dataRoot }, timeout: 60000 });
+    application = await electron.launch({ executablePath, args: [applicationRoot], env: { ...process.env, NETSTORM_USER_DATA: dataRoot }, timeout: 60000 });
     page = await application.firstWindow(); page.setDefaultTimeout(120000);
     page.on('pageerror', (error) => report.errors.push(error.stack ?? error.message));
     page.on('console', (message) => { if (message.type() === 'error') report.consoleErrors.push(message.text()); });
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
     report.restartedStorage = await page.evaluate(() => ({ volume: window.netstorm._settings.get('soundVolume'), progress: window.netstorm._progress.get('DoneElectronStorageProbe'), mods: window.netstorm._mods.store.list(), localSettings: localStorage.getItem('netstorm.settings'), localProgress: localStorage.getItem('netstorm.progress'), localMods: localStorage.getItem('netstorm.mods.v0') }));
     assert.equal(report.restartedStorage.volume, 4); assert.equal(report.restartedStorage.progress, '1');
-    assert.equal(report.restartedStorage.mods[0].enabled, true);
+    if (!storageOnly) assert.equal(report.restartedStorage.mods[0].enabled, true);
     assert.equal(report.restartedStorage.localSettings, null); assert.equal(report.restartedStorage.localProgress, null); assert.equal(report.restartedStorage.localMods, null);
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []);
     report.ok = true;

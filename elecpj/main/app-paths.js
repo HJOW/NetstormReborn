@@ -5,6 +5,8 @@
 'use strict';
 
 const path = require('node:path');
+// OS 알려진 폴더·환경 재정의를 같은 순서로 처리하는 저장 루트 제공자다.
+const { resolveUserDataRoot } = require('./user-data-root.js');
 
 // 렌더러가 게임 화면과 자료를 읽는 앱 전용 주소 체계 이름이다. 렌더러의 기준 주소는 `netstorm-app://game/index.html` 이다.
 // file:// 주소는 Chromium 이 fetch 를 막고 출처가 불분명해지므로 쓰지 않는다. (2026-12-01 WB04-E1506)
@@ -62,11 +64,7 @@ function isAppUrl(value) {
 }
 
 // AGENTS 5차의 사용자 데이터 루트를 돌려준다. 설정·진행·커스텀 맵·로그와 Electron 자체 프로필이 모두 이 아래에 생긴다.
-// 사용: userDataRoot({ platform: process.platform, homedir: os.homedir() })
-// Windows 의 알려진 폴더(Saved Games) 위치 변경 반영은 EL-3 에서 cpppj UserDataRoot 와 같은 순서로 보완한다. (2026-12-01 WB04-E1506)
-function userDataRoot({ platform, homedir }) {
-    if (platform === 'win32') return path.win32.join(homedir, 'Saved Games', 'Netstorm');
-    return path.posix.join(homedir, '.netstorm');
-}
+// 사용: userDataRoot() 또는 검사에서 env/readSavedGames를 주입한다. Windows의 이동한 Saved Games도 따른다.
+function userDataRoot(options) { return resolveUserDataRoot(options); }
 
 module.exports = { APP_SCHEME, APP_HOST, DATA_PREFIX, FONTS_PREFIX, ELECPJ_ROOT, REPO_ROOT, contentRoots, resolveRequestFile, isAppUrl, userDataRoot };

@@ -62,9 +62,9 @@ test('패키징 실행의 글꼴 폴더는 실행 파일 옆(맥은 Resources)�
 });
 
 test('사용자 데이터 루트는 AGENTS 5차 경로다', () => {
-    assert.equal(paths.userDataRoot({ platform: 'win32', homedir: 'C:\\Users\\Player' }), 'C:\\Users\\Player\\Saved Games\\Netstorm');
-    assert.equal(paths.userDataRoot({ platform: 'linux', homedir: '/home/player' }), '/home/player/.netstorm');
-    assert.equal(paths.userDataRoot({ platform: 'darwin', homedir: '/Users/player' }), '/Users/player/.netstorm');
+    assert.equal(paths.userDataRoot({ platform: 'win32', env: { USERPROFILE: 'C:\\Users\\Player' }, readSavedGames: () => '' }), 'C:\\Users\\Player\\Saved Games\\Netstorm');
+    assert.equal(paths.userDataRoot({ platform: 'linux', env: {}, homedir: '/home/player' }), '/home/player/.netstorm');
+    assert.equal(paths.userDataRoot({ platform: 'darwin', env: {}, homedir: '/Users/player' }), '/Users/player/.netstorm');
 });
 
 test('webpack 출력은 elecpj/app/dist 에만 쓰고 index.html 이 같은 번들을 부른다', { skip: !fs.existsSync(path.join(ELECPJ_ROOT, '..', 'webpj', 'node_modules', 'webpack')) && 'webpj 의존성 미설치' }, () => {
