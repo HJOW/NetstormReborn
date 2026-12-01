@@ -1,10 +1,11 @@
 // 실제 배포 Netstorm.exe를 독립 사용자 루트로 실행해 로컬 자료·미션·저장·정상 종료를 확인한다.
 // 사용: node elecpj/tools/smoke-package.mjs <완성된 배포 폴더> [새 결과 폴더]. AGENTS 실제 창 실행 규칙을 따른다.
-/* global window, location */
+/* global window, location, document */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
+import { spawn, execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { verifyPackage } from './package.mjs';
@@ -77,6 +78,12 @@ try {
     report.host = await page.evaluate(() => window.netstormHost.info());
     report.isolation = await page.evaluate(() => ({ require: typeof window.require, process: typeof window.process, url: location.href }));
     assert.equal(report.isolation.require, 'undefined'); assert.equal(report.isolation.process, 'undefined'); assert.equal(report.host.userDataRoot, userRoot);
+    report.favicon = await page.evaluate(async () => { const link = document.querySelector('link[rel="icon"]'); if (!link) throw new Error('favicon 연결 없음'); const response = await fetch(link.href); if (!response.ok) throw new Error('favicon 응답 실패'); return { url: link.href, bytes: Array.from(new Uint8Array(await response.arrayBuffer())) }; });
+    assert.deepEqual(Buffer.from(report.favicon.bytes), fs.readFileSync(path.join(root, 'app', 'favicon.ico'))); delete report.favicon.bytes;
+    if (process.platform === 'win32') { // 부모 검사만 Windows 창을 읽는다. 게임의 렌더러 권한은 늘리지 않는다.
+        const icons = await promisify(execFile)('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(root, 'tools', 'window-icon.ps1'), '-TaskProcessId', String(child.pid), '-OutputDirectory', path.join(output, 'icons'), '-SourceIcon', path.join(root, 'app', 'favicon.ico')], { windowsHide: true, timeout: 30000, encoding: 'utf8' });
+        report.icons = JSON.parse(icons.stdout);
+    }
     await page.screenshot({ path: path.join(output, 'main-menu.png') });
     await page.evaluate(() => window.netstorm._beginCampaignFromDialog('TheWarBegins'));
     await page.waitForFunction(() => window.netstorm._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1 && window.netstorm._mainMenu.dialog?.buttons.length > 0);

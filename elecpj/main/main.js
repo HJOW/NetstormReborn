@@ -3,7 +3,7 @@
 // 보안 원칙(AGENTS elecpj): 렌더러와 모드 실행 환경에는 Node.js API 를 노출하지 않는다(contextIsolation·sandbox·nodeIntegration 꺼짐).
 //   렌더러가 쓰는 호스트 기능은 preload 가 공개하는 window.netstormHost 의 작은 API 뿐이며, 그 처리는 이 파일의 IPC 처리기가 맡는다.
 //   Electron 의 자동 업데이트·충돌 보고 업로드 모듈은 쓰지 않는다(외부 접속 금지).
-// 아직 연결하지 않은 것: 전체화면 입력/F12·다중 모니터(EL-5c2·c3), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
+// 아직 연결하지 않은 것: 다중 모니터 물리 검증(EL-5c3), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
@@ -158,6 +158,8 @@ async function createMainWindow() {
         useContentSize: true,
         backgroundColor: '#000000',
         title: 'NetStorm',
+        // Windows는 원본16/32픽셀 ICO를 그대로 쓰고 다른 플랫폼은 같은32픽셀 원본을 추출한 PNG를 쓴다.
+        icon: path.join(__dirname, '..', 'app', process.platform === 'win32' ? 'favicon.ico' : 'icon.png'),
         show: false,
         autoHideMenuBar: true,
         webPreferences: {
