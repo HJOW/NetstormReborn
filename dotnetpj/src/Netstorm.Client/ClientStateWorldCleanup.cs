@@ -49,6 +49,19 @@ public static class ClientStateWorldCleanup
     /// <summary>미선택장치를미리요구하지않고선택된실제자식만해당위치에서검증한다.</summary>
     private static T Need<T>(T? value) where T : Delegate => value ?? throw new InvalidOperationException("전체State정리의선택된실제외부장치누락");
 
+    /// <summary>현재 세션 커서가 있으면 준비 값을 변경하지 않고 취소하며, 없으면 장기 커서 장치를 사용한다.</summary>
+    public static void CancelClientStateCursor(ClientGameplayGlobals game, Action fallback)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(fallback);
+        if (game.Borrowed())
+        {
+            var session = game.RequireSession();
+            if (session.HasCursorRuntimeForState) { session.CancelCursorForState(); return; }
+        }
+        fallback();
+    }
+
     /// <summary>같은실제소유자검증뒤원문부모를실행한다. Root의현재커서/채팅/Runtime반납은독립장치입력보다우선한다. 실패한부분쓰기는되돌리지않는다.</summary>
     public static void Cleanup(uint reason, ClientStateWorldContext context, ClientSurfaceGlobals surface,
         ClientSpGlobals sp, ClientStateWorldDevices devices, Action<uint>? selectCursor = null, Action? cancelCursor = null, Action? resetChatChannels = null,

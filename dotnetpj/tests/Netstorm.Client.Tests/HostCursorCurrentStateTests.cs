@@ -55,4 +55,47 @@ public sealed partial class HostPriestWorldLiveTests
         session.CancelCursor(); Assert.Equal(4u, cursor.LocalPlayer);
         session.ReleasePlayerProcesses(); session.ReleasePlayerRecordViews();
     }
+
+    /// <summary>세션이 없거나 커서 장치가 아직 없으면 상태 정리의 장기 커서를 사용한다.</summary>
+    [Fact]
+    public void StateCursorSelectionFallsBackWithoutSessionOrCursor()
+    {
+        int calls = 0;
+        var empty = new ClientGameplayGlobals();
+        ClientStateWorldCleanup.CancelClientStateCursor(empty, () => calls++);
+        var (session, _) = Scene();
+        using var lease = session.Gameplay.AcquirePrepared();
+        lease.Publish(session);
+        ClientStateWorldCleanup.CancelClientStateCursor(session.Gameplay, () => calls++);
+        Assert.Equal(2, calls);
+        lease.Withdraw(session);
+        session.ReleasePlayerProcesses(); session.ReleasePlayerRecordViews();
+    }
+
+    /// <summary>잡은 객체의 정리는 현재 세션의 수명 장치를 쓰고 준비 전 상태를 보존한다.</summary>
+    [Fact]
+    public void StateCursorSelectionCancelsHeldObjectThroughSession()
+    {
+        var events = new List<string>();
+        var effects = new CursorLifecycleHooks
+        {
+            Highlight = value => events.Add("H" + value),
+            SelectCursor = value => events.Add("S" + value),
+            PrepareCursor = () => events.Add("P"),
+            Destroy = (sid, flags) => events.Add($"D{sid},{flags}"),
+        };
+        var (session, _) = CursorDeviceScene(effects);
+        using var lease = session.Gameplay.AcquirePrepared();
+        lease.Publish(session);
+        int preview = session.Pool.Allocate(Netstorm.Core.Simulation.SidAllocation.Client);
+        session.Pool.AllocatedBytes(preview).Fill(0);
+        var cursor = session.Gameplay.Cursor;
+        cursor.Preview = (uint)preview; cursor.LockDepth = 0; cursor.CostFlags = 0x100; cursor.InputFlags = 0;
+        cursor.LocalPlayer = 99; session.MissionPlayer.BattleOwner = 4;
+        ClientStateWorldCleanup.CancelClientStateCursor(session.Gameplay, () => throw new InvalidOperationException("세션 커서를 무시함"));
+        Assert.Equal(0u, cursor.Preview); Assert.Equal(99u, cursor.LocalPlayer);
+        Assert.Equal(new[] { "H0", "P", "S1", $"D{preview},0", "P" }, events);
+        lease.Withdraw(session);
+        session.ReleasePlayerProcesses(); session.ReleasePlayerRecordViews();
+    }
 }

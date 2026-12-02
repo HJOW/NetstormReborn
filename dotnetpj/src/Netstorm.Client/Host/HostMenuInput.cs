@@ -55,6 +55,8 @@ public sealed class HostMenuInput
     public Func<bool>? CursorInputPaused { get; set; }
     /// <summary>활성 커서의 좌클릭 누름을 내려놓기로 소비한다.</summary>
     public Func<InputEvent, bool>? CursorDrop { get; set; }
+    /// <summary>활성 커서 뒤 선택 모드의 실제 월드 객체 취득을 처리한다.</summary>
+    public Func<InputEvent, bool>? WorldObjectPickup { get; set; }
     /// <summary>실제 포인터의 카메라 이동 전용 경로를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d Pan용으로 추가했다.</summary>
     public Func<InputEvent, bool>? CameraPan { get; set; }
     /// <summary>실제 숫자·기호 입력의 저장 카메라 분배를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d 저장 카메라용으로 추가했다.</summary>
@@ -148,6 +150,8 @@ public sealed class HostMenuInput
         if (!cursorPaused && CursorDrop?.Invoke(input) == true) { _changed(); return false; }
         // DI-4d: 숫자·기호 입력은 저장 카메라 분배가 먼저 소비한다. 미연결·미소비면 종전 흐름을 유지한다.
         if (SavedCameraKey?.Invoke(input) == true) { _changed(); return false; }
+        // 월드 취득은 공통 GUI·활성 커서와 정지 관문 뒤의 좌클릭 누름만 받는다.
+        if (!cursorPaused && !released && code == InputCode.LeftButton && WorldObjectPickup?.Invoke(input) == true) { _changed(); return false; }
         if (code == HostPopupMenu.QueuedSelectCommand && _popup != null) { if (!released) Post(_popup.Select(unchecked((uint)input.Y))); return false; }
         if (code == 0x02000079) { if (!released) { (_newFort ?? throw new InvalidOperationException("새 Fort 이름 창 미연결"))(unchecked((uint)input.Y)); _changed(); } return false; }
         if (code == 0x02000030) { if (!released) { (_changeScreen ?? throw new InvalidOperationException("화면 모드 장치 미연결"))(unchecked((uint)input.Y), true); _changed(); } return false; }

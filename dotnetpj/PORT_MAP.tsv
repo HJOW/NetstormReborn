@@ -2508,3 +2508,5 @@ cpppj/src/client/RawCampaignFactoryDisplay.cpp	Netstorm.Client/Display/SpriteWor
 cpppj/src/client/RawCampaignFactoryDisplay.h	Netstorm.Client/Display/SpriteWorldRenderer.cs	a0342fae99997f0ec711ca27a20f039a04ea1ddf	session
 cpppj/src/client/GameWorld.cpp	Netstorm.Game/ClientHostGame.UserPick.cs	a3bea51fa0729e30332302799c4fdedf16effe93	session
 cpppj/src/client/GameWorld.h	Netstorm.Game/ClientHostGame.UserPick.cs	b601503d0edaceed695568b843ef20b828463968	session
+cpppj/src/client/UserInput.cpp	Netstorm.Game/ClientHostGame.UserPickup.cs	d2bcefeb4a63a0a21ccfd1d9673e3dad6fb7f0ef	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Cursor.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	session
