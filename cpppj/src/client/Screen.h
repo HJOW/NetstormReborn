@@ -78,6 +78,7 @@ ScreenPoint InitialWindowPosition(int initWindowPos, int desktopWidth, int deskt
 
 // Win32 핸들(HWND·HDC·HMENU 등)을 헤더에서 <windows.h> 없이 넘기기 위한 형식.
 using NativeHandle = void*;
+class MenuTitleLayer; // 메뉴 RGB와 UI 가림의 표시 전용 소유자다.
 class GpuPresenter; // 7차: 안티앨리어싱/FSR 1.0 후처리용 Direct3D 11 출력기다(client/GpuPresenter.h).
 struct IndexedImage; // 표시 전용 커서 그림은 원본 논리 화면과 분리하여 빌린다.
 
@@ -144,6 +145,8 @@ public:
     bool SetPostProcess(bool fsr, bool antiAliasing, std::string* error = nullptr);
     void SetPresentSize(int width, int height); // 7차: 창 클라이언트 영역(표시)의 목표 크기다. FSR 해상도에서만 논리 크기와 다르며 0이면 논리 크기를 쓴다. SetMode보다 먼저 호출한다.
     bool PostProcessActive() const; // GPU 후처리 출력기가 켜져 있는지다.
+    MenuTitleLayer& TitleLayer(); // 현재 화면과 수명이 같은 RGB 계층이다.
+    std::vector<std::uint32_t> ColorFrame() const; // 논리 팔레트와 RGB 타이틀을 합친 BGRA를 캡처/출력에 공용으로 쓴다.
     bool ReadPresented(std::vector<std::uint8_t>& bgra, int& width, int& height) const; // 마지막으로 GPU가 표시한 클라이언트 영역 전체(BGRA)다. 후처리가 꺼져 있으면 거짓이다.
     const std::string& PostProcessAdapter() const; // 후처리 출력기가 쓰는 그래픽 장치 이름이다(꺼져 있으면 빈 문자열).
     ScreenPoint ToLogicalPoint(ScreenPoint point) const; // 확대/레터박스를 실제 입력과 일치시킨다.
@@ -277,6 +280,7 @@ private:
     std::intptr_t windowedStyle_{}; // 복귀할 원래 창 스타일이며 Win32 포인터 폭을 유지한다.
     bool windowedSaved_{},active_{},cursorClipped_{}; // 저장된 창/활성 상태와 이 Screen이 소유한 커서 제한이다.
     bool PresentThroughGpu(); // 7차: 현재 완성 프레임을 GPU 후처리 출력기로 표시한다. 실패하면 출력기를 끄고 거짓이다.
+    std::unique_ptr<MenuTitleLayer> titleLayer_; // 원본 DIB를 변경하지 않는 선택적 RGB 계층이다.
     std::unique_ptr<GpuPresenter> gpu_; // 7차: 후처리 출력기이며 꺼져 있으면 비어 있다(기본).
     int presentWidth_{}, presentHeight_{}; // 7차: 창 클라이언트 영역의 목표 크기이며 0이면 논리 크기다.
     bool gpuFsr_{}, gpuAntiAliasing_{}; // 7차: 현재 켠 후처리 종류다.

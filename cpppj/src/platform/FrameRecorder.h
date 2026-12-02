@@ -40,7 +40,7 @@ public:
     bool Start(const FrameRecorderOptions& options, std::string& error);
     // 현재 프레임을 후보로 낸다. nowSeconds는 단조 증가 시각(초)이다. 캡처 주기가 안 됐거나 대기열이 가득 차면 false다.
     // pixels는 pitch 간격의 8비트 화면이고 palette는 256개 RGB(768바이트)다. 내용은 복사하므로 호출 뒤 바뀌어도 된다.
-    bool Offer(std::uint32_t width, std::uint32_t height, std::uint32_t pitch, std::span<const std::uint8_t> pixels, std::span<const std::uint8_t, 768> palette, double nowSeconds);
+    bool Offer(std::uint32_t width, std::uint32_t height, std::uint32_t pitch, std::span<const std::uint8_t> pixels, std::span<const std::uint8_t, 768> palette, double nowSeconds,std::span<const std::uint32_t> bgra={}); // RGB 타이틀이 보일 때만 완성 색을 함께 복사한다.
     // 이번 프레임을 캡처할 주기가 됐는지만 묻는다(불필요한 화면 복사를 피하기 위함). 상태를 바꾸지 않는다.
     bool Due(double nowSeconds) const;
     // 대기열을 모두 저장하고 manifest.json/frames.ffconcat을 쓴 뒤 결과를 돌려준다.
@@ -48,7 +48,7 @@ public:
     bool Running() const { return running_; } // 녹화 중인지다.
     const std::filesystem::path& Directory() const { return options_.directory; } // 현재(마지막) 녹화 폴더다.
 private:
-    struct Item { std::uint64_t index{}; double time{}; std::uint32_t width{}, height{}; std::vector<std::uint8_t> pixels; std::array<std::uint8_t, 768> palette{}; }; // 대기 프레임 하나다.
+    struct Item { std::uint64_t index{}; double time{}; std::uint32_t width{}, height{}; std::vector<std::uint8_t> pixels,rgba; /* rgba: 선택적 RGB 타이틀이 포함된 완성 화면이다. */ std::array<std::uint8_t, 768> palette{}; }; // 대기 프레임 하나다.
     void Worker();                                 // 작업 스레드 본문(PNG 인코딩+쓰기)이다.
     FrameRecorderOptions options_;                 // 현재 설정이다.
     bool running_{false};                          // 녹화 중 표시(게임 스레드 전용)다.

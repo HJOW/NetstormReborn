@@ -6,6 +6,7 @@
 // 범위: 창 모드(DIB 섹션) 경로와 가장 가까운 색 검색·파일 팔레트의 전체 색 표다. 글꼴·커서는 별도 실제 모듈에 연결했다.
 // Windows10/11 호환성: 원본 DirectDraw 전체화면/flip 대신 같은 DIB의 비율 유지 borderless 출력을 사용한다.
 #include "client/Screen.h"
+#include "client/MenuTitleColor.h" // 기본/향상/FSR에 같은 타이틀 RGB를 공급한다.
 #include "client/ScreenPresentation.h"
 #include "client/FrameInterpolation.h" // 원본 DIB와 분리한 표시 전용 중간 그림을 소유한다.
 #include "client/ClientTimeSource.h" // 검사 고정 시각에는 실제 대기를 합성하지 않는다.
@@ -462,7 +463,7 @@ void Screen::FillRect(ScreenRect rect, std::uint8_t color) {
 void Screen::Clear(ScreenRect rect, std::uint8_t color) {
     if (flags_ == 0) return;
     Lock();
-    FillRect(rect, color);
+    FillRect(rect, color);if (titleLayer_) titleLayer_->Clear(rect);
     Unlock();
 }
 // 원본 004a1800: 화면 사각형으로 자른 뒤 자르기 영역을 화면 전체로 되돌리고 창으로 복사한다.
@@ -482,6 +483,7 @@ void Screen::Update(ScreenRect rect) {
             PresentFrameOutput(false);return;
         } // 로딩/독립 즉시 출력도 같은 보간 경계를 사용한다.
     }
+    if (titleLayer_ && titleLayer_->Visible() && dibSurface_) { PresentColorFrame(ColorFrame());return; } // 원본 UI 위에 타이틀을 다시 덮지 않고 완성 BGRA를 출력한다.
     if (gpu_ && dibSurface_ && PresentThroughGpu()) return; // 7차: 후처리가 켜져 있으면 변경 영역과 무관하게 완성 프레임 전체를 GPU로 표시한다. 실패하면 아래 GDI 경로로 계속한다.
     if (flags_&ScreenMode::kFullScreen) {
         const HWND window=static_cast<HWND>(window_);
@@ -517,7 +519,7 @@ bool Screen::PrepareFrameOutput() {
     auto& output=*frameOutput_;std::array<std::uint32_t,256> palette{};std::memcpy(palette.data(),current_.data(),sizeof palette); // 해당 시각의 실제 BGRX다.
     FrameOverlay overlay; // 하드웨어 커서를 향상 표시할 때만 원본 버퍼 밖에 추가한다.
     if (output.cursor) overlay={output.cursor->indices,output.cursor->opacity,static_cast<int>(output.cursor->width),static_cast<int>(output.cursor->height),output.cursorPosition.x,output.cursorPosition.y};
-    output.frames.Push({dibSurface_->Pixels(),static_cast<std::size_t>(dibSurface_->Pitch())*height_},dibSurface_->Pitch(),width_,height_,palette,overlay);
+    output.frames.Push({dibSurface_->Pixels(),static_cast<std::size_t>(dibSurface_->Pitch())*height_},dibSurface_->Pitch(),width_,height_,palette,overlay,titleLayer_ && titleLayer_->Visible() ? ColorFrame():std::vector<std::uint32_t>{});
     output.deferred=false;output.prepared=true;++output.counts[0];return true;
 }
 // 중간/현재 표본의 표시만 수행하며 원본 그리기·dirty 소비·입력 처리는 실행하지 않는다.
@@ -595,6 +597,14 @@ bool Screen::SetPostProcess(bool fsr, bool antiAliasing, std::string* error) {
     return true;
 }
 bool Screen::PostProcessActive() const { return gpu_!=nullptr; }
+// 실제 Draw에서만 생성하며 원문만 쓰는 화면에는 고해상도 픽셀을 할당하지 않는다.
+MenuTitleLayer& Screen::TitleLayer() { if (!titleLayer_) titleLayer_=std::make_unique<MenuTitleLayer>();return *titleLayer_; }
+// 팔레트 UI와 RGB 배경의 합성 결과를 한 곳에서 확정한다.
+std::vector<std::uint32_t> Screen::ColorFrame() const {
+    if (!dibSurface_) return {};std::vector<std::uint32_t> result(static_cast<std::size_t>(width_)*height_);
+    for (int y=0;y<height_;++y) for (int x=0;x<width_;++x) { const auto color=current_[dibSurface_->Pixels()[static_cast<std::size_t>(y)*dibSurface_->Pitch()+x]];result[static_cast<std::size_t>(y)*width_+x]=color.blue|(std::uint32_t(color.green)<<8)|(std::uint32_t(color.red)<<16)|0xff000000U; } // 행 패딩을 빼고 현재 색을 읽는다.
+    if (titleLayer_) titleLayer_->Composite(result,width_,height_);return result;
+}
 void Screen::SetPresentSize(int width, int height) { presentWidth_=width;presentHeight_=height; }
 bool Screen::ReadPresented(std::vector<std::uint8_t>& bgra, int& width, int& height) const { return gpu_ && gpu_->ReadBack(bgra,width,height); }
 const std::string& Screen::PostProcessAdapter() const { static const std::string none; return gpu_ ? gpu_->AdapterName() : none; }

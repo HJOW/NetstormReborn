@@ -16,7 +16,7 @@ public:
     // 모드/장면/화면 크기 전환 때 이전 장면과 섞이지 않도록 모든 이력을 버린다.
     void Reset();
     // 8비트 논리 화면과 그 시각의 BGRX 팔레트를 복사한다. 크기 변경·첫 입력은 원본 그림으로 시작한다.
-    void Push(std::span<const std::uint8_t> pixels,int pitch,int width,int height,std::span<const std::uint32_t,256> palette,FrameOverlay overlay={});
+    void Push(std::span<const std::uint8_t> pixels,int pitch,int width,int height,std::span<const std::uint32_t,256> palette,FrameOverlay overlay={},std::span<const std::uint32_t> composed={}); // 선택적 RGB 합성은 커서보다 먼저 적용한다.
     // 현재 스냅샷의 논리 치수다. Reset 직후에는0이다.
     int Width() const;
     int Height() const;

@@ -4112,3 +4112,7 @@ add_executable(netstorm_campaign_game_menu_tests FocusedTestMain.cpp CampaignGam
 target_link_libraries(netstorm_campaign_game_menu_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_campaign_game_menu_tests)
 target_compile_definitions(netstorm_campaign_game_menu_tests PRIVATE ${_netstorm_menu_session_definitions})
+
+# RGB 타이틀의 색/가림/부재/출력 경계를 실제 제품 라이브러리로 검사한다.
+target_sources(netstorm_main_popup_tests PRIVATE MenuTitleColorTests.cpp)
+target_sources(netstorm_tests PRIVATE MenuTitleColorTests.cpp)

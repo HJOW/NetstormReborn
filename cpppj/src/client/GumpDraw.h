@@ -4,6 +4,7 @@
 #include "client/GumpVisual.h"
 
 namespace netstorm::client {
+struct MenuTitleImage; // 표시 전용 RGB 타이틀이다.
 // Gump flags +4의 이 비트만 임시 클립을 만든다. 배경 자식의 별도 비트와 구분한다.
 inline constexpr std::uint32_t kGumpDrawClip=0x00400000;
 // 원본 half-open 화면 전역과 양 끝 포함 VFX 전역이다. Draw/투영 경계가 현재 값을 바꿀 수 있다.
@@ -56,6 +57,7 @@ public:
     void LinesClipped(std::span<const GumpLine> lines,ScreenRect bounds) const;
     // position은 해제한 이미지의 왼쪽 위다. 투명도/선택적 소스 색 치환을 유지한다.
     void Image(const IndexedImage& image,ScreenPoint position,const ColorMap* colors=nullptr) const;
+    void TitleImage(const MenuTitleImage& image,ScreenPoint position,int height) const; // 같은 클립에 RGB를 놓고 뒤 UI의 가림을 추적한다.
     // 소스를 행 경계 제한 없는 평면 바이트 주소로 읽는다. 보이는 할당 밖 읽기만 outside 장치가 필요하다.
     void RawBitmap(std::span<const std::uint8_t> source,std::int32_t stride,std::int64_t sourceBase,
         ScreenPoint size,ScreenPoint destination,ScreenRect bounds,

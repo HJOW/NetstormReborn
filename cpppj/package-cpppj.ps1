@@ -699,6 +699,11 @@ function Get-GameItems {
             Add-FileItem -Items $items -Entry ($prefix + '/' + $relative) -Source $file
         }
     }
+    # 원본 GIF를 보존하고 별도 RGB 타이틀을 게임 VFS의 같은 d 폴더에 동봉한다.
+    $titleEntry = $prefix + '/d/titleMenu2x.bmp' # 런타임이 선택적으로 찾는 고해상도 파일이다.
+    if (-not ($items | Where-Object { $_.Entry -eq $titleEntry })) {
+        Add-FileItem -Items $items -Entry $titleEntry -Source (Join-Path $RepoRoot 'assets/game-data/d/titleMenu2x.bmp')
+    }
     return [pscustomobject]@{ Items = $items; Skipped = $skipped }
 }
 

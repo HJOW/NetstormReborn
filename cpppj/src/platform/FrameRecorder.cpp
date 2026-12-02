@@ -39,9 +39,10 @@ bool FrameRecorder::Start(const FrameRecorderOptions& options, std::string& erro
 
 bool FrameRecorder::Due(double nowSeconds) const { return running_ && (!hasFirst_ || nowSeconds >= nextTime_); }
 
-bool FrameRecorder::Offer(std::uint32_t width, std::uint32_t height, std::uint32_t pitch, std::span<const std::uint8_t> pixels, std::span<const std::uint8_t, 768> palette, double nowSeconds) {
+bool FrameRecorder::Offer(std::uint32_t width, std::uint32_t height, std::uint32_t pitch, std::span<const std::uint8_t> pixels, std::span<const std::uint8_t, 768> palette, double nowSeconds,std::span<const std::uint32_t> bgra) {
     if (!Due(nowSeconds)) return false;
     if (!width || !height || pitch < width || static_cast<std::uint64_t>(pitch) * (height - 1) + width > pixels.size()) return false;
+    if (!bgra.empty() && bgra.size()!=static_cast<std::size_t>(width)*height) return false; // 입력 오류는 녹화 시각/대기열을 바꾸지 않는다.
     const double period = 1.0 / options_.fps;
     if (!hasFirst_) { hasFirst_ = true; firstTime_ = nowSeconds; nextTime_ = nowSeconds; }
     nextTime_ = (nowSeconds - nextTime_ > period * 2) ? nowSeconds + period : nextTime_ + period; // 많이 밀렸으면 따라잡지 않고 다시 시작한다.
@@ -50,6 +51,7 @@ bool FrameRecorder::Offer(std::uint32_t width, std::uint32_t height, std::uint32
     item.pixels.resize(static_cast<std::size_t>(width) * height);
     for (std::uint32_t y = 0; y < height; ++y) std::copy_n(pixels.begin() + static_cast<std::ptrdiff_t>(y) * pitch, width, item.pixels.begin() + static_cast<std::ptrdiff_t>(y) * width); // 행 간격 여백은 버리고 촘촘히 복사한다.
     std::copy(palette.begin(), palette.end(), item.palette.begin());
+    if (!bgra.empty()) { item.rgba.resize(bgra.size()*4);for (std::size_t at=0;at<bgra.size();++at) { const auto color=bgra[at];item.rgba[at*4]=static_cast<std::uint8_t>(color>>16);item.rgba[at*4+1]=static_cast<std::uint8_t>(color>>8);item.rgba[at*4+2]=static_cast<std::uint8_t>(color);item.rgba[at*4+3]=255; } } // 녹화할 때만 BGRA를 PNG의 RGBA 순서로 복사한다.
     item.time = nowSeconds - firstTime_;
     {
         const std::lock_guard lock(mutex_);
@@ -73,7 +75,7 @@ void FrameRecorder::Worker() {
             queue_.pop_front();
         }
         try {
-            const auto png = EncodePngIndexed(item.width, item.height, item.width, item.pixels, item.palette);
+            const auto png = item.rgba.empty() ? EncodePngIndexed(item.width, item.height, item.width, item.pixels, item.palette):EncodePngRgba(item.width,item.height,item.rgba);
             if (!WriteBytes(options_.directory / FrameName(item.index), png)) throw std::runtime_error("프레임 파일 쓰기 실패");
             const std::lock_guard lock(mutex_);
             if (times_.size() <= item.index) times_.resize(item.index + 1, -1.0);

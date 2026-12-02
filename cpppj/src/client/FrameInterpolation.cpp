@@ -111,14 +111,16 @@ std::uint32_t Average(std::uint32_t first,std::uint32_t second) {
 // 저장 용량은 재사용할 수 있지만 이전 장면의 픽셀/치수는 유효하지 않다.
 void FrameInterpolation::Reset() { width_=height_=0;history_=false;previous_.clear();current_.clear();midpoint_.clear();previousIndices_.clear();indices_.clear(); }
 // 입력 계약을 먼저 검사하여 잘못된 프레임이 기존 유효 이력을 부분 변경하지 않게 한다.
-void FrameInterpolation::Push(std::span<const std::uint8_t> pixels,int pitch,int width,int height,std::span<const std::uint32_t,256> palette,FrameOverlay overlay) {
+void FrameInterpolation::Push(std::span<const std::uint8_t> pixels,int pitch,int width,int height,std::span<const std::uint32_t,256> palette,FrameOverlay overlay,std::span<const std::uint32_t> composed) {
     if (width<1 || height<1 || width>16384 || height>16384 || pitch<width || pixels.size()<static_cast<std::size_t>(pitch)*height) throw std::invalid_argument("출력 보간의 실제 화면 범위 오류");
     if (overlay.width<0 || overlay.height<0 || overlay.width>16384 || overlay.height>16384 || overlay.indices.size()<static_cast<std::size_t>(overlay.width)*overlay.height || overlay.opacity.size()<static_cast<std::size_t>(overlay.width)*overlay.height) throw std::invalid_argument("출력 보간 커서의 실제 그림 범위 오류");
+    if (!composed.empty() && composed.size()!=static_cast<std::size_t>(width)*height) throw std::invalid_argument("RGB 합성 프레임 크기 오류");
     const bool same=width_==width && height_==height && !current_.empty();const auto count=static_cast<std::size_t>(width)*height;
     if (!same) Reset();previous_.swap(current_);previousIndices_.swap(indices_);indices_.resize(count);current_.resize(count);midpoint_.resize(count);width_=width;height_=height;history_=same;
     for (int y=0;y<height;++y) { // 원본의 줄 padding을 제외한 실제 화면만 그 시각의 팔레트로 확정한다.
         for (int x=0;x<width;++x) { const auto index=pixels[static_cast<std::size_t>(y)*pitch+x];indices_[static_cast<std::size_t>(y)*width+x]=index;current_[static_cast<std::size_t>(y)*width+x]=(palette[index]&0x00ffffffU)|kOpaque; } // 각 인덱스를 해당 시각의 실제 색으로 읽는다.
     }
+    if (!composed.empty()) std::copy(composed.begin(),composed.end(),current_.begin()); // 같은 논리 픽셀에 대한 표시 색만 대체한다.
     for (int y=0;y<overlay.height;++y) { // 최종 표시 커서는 논리 버퍼와 구별한 복사본 위에만 합성한다.
         const auto targetY=static_cast<std::int64_t>(overlay.y)+y;if (targetY<0 || targetY>=height) continue;
         for (int x=0;x<overlay.width;++x) { // 투명 픽셀과 화면 바깥 조각은 원래 배경을 유지한다.

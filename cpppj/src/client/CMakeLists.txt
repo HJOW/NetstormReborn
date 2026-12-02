@@ -435,3 +435,6 @@ target_sources(netstorm PRIVATE ClientLanRecovery.h ClientLanRecovery.cpp)
 
 # 실제 다리 복구 관측의 순수 JSON 사본과 명시 SID 설정을 MCP에 제공한다.
 target_sources(netstorm PRIVATE BridgeRecoveryDiagnostics.h BridgeRecoveryDiagnostics.cpp)
+
+# 메뉴 타이틀의 고해상도 RGB를 기존 UI 가림/출력에 연결한다.
+target_sources(netstorm PRIVATE MenuTitleColor.h MenuTitleColor.cpp)

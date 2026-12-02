@@ -1,5 +1,6 @@
 // 4차 로컬 MCP 서버 구현이다. 프로토콜 처리(McpProtocol)와 stdio/게임 스레드 연결(McpServer)을 나눠 앞쪽만 게임 없이 검사한다.
 #include "app/McpServer.h"
+#include "client/MenuTitleColor.h" // 메뉴 RGB를 MCP 영상에도 같은 색으로 기록한다.
 #include "client/ClientMain.h"
 #include "client/DisplayTextInput.h" // UTF-8 text 동작을 실행 전에 전체 검증한다.
 #include "client/Screen.h"
@@ -370,7 +371,8 @@ void McpServer::AfterFrame(client::Client& client) {
             std::array<std::uint8_t, 768> palette{};
             const auto colors = screen.Palette();
             for (std::size_t index = 0; index < 256 && index < colors.size(); ++index) { palette[index * 3] = colors[index].red; palette[index * 3 + 1] = colors[index].green; palette[index * 3 + 2] = colors[index].blue; }
-            recorder_.Offer(width, height, pitch, {pixels, static_cast<std::size_t>(pitch) * height}, palette, now);
+            const auto composed=screen.TitleLayer().Visible() ? screen.ColorFrame():std::vector<std::uint32_t>{}; // 게임 화면은 기존 인덱스 PNG를 유지한다.
+            recorder_.Offer(width, height, pitch, {pixels, static_cast<std::size_t>(pitch) * height}, palette, now,composed);
             screen.Unlock();
         }
     }

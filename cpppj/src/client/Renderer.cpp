@@ -1,5 +1,6 @@
 // 원본 00497580·00497900·00499fe0. 외부 목록 수집/구름/카메라 복사는 원본 Squid·지형 복원 뒤 확장한다.
 #include "client/Renderer.h"
+#include "client/MenuTitleColor.h" // 실제 커서/그림의 불투명 픽셀과 dirty 영역을 RGB 가림에도 적용한다.
 #include "client/DrawSort.h"
 #include "client/GumpTextDraw.h"
 #include <algorithm>
@@ -78,6 +79,7 @@ void DrawIndexedImage(std::span<std::uint8_t> pixels, int pitch, int height, con
         throw std::invalid_argument("Invalid renderer image");
     if (shadow && !colors) throw std::invalid_argument("Shadow requires destination color map");
     clip = ClipScreenRect(clip, {0, 0, pitch, height});
+    const auto titleMask=MenuTitleMask(pixels); // 같은 DIB에서만 선택적 색 가림을 갱신한다.
     // 클리핑된 실제 행만 순회한다.
     for (int y = std::max(top, clip.top); static_cast<std::int64_t>(y) < std::min<std::int64_t>(static_cast<std::int64_t>(top) + static_cast<std::int64_t>(image.height), clip.bottom); ++y) {
         // 투명 픽셀에서는 기존 대상 색을 유지한다.
@@ -86,6 +88,7 @@ void DrawIndexedImage(std::span<std::uint8_t> pixels, int pitch, int height, con
             if (image.opacity[input]) {
                 auto& output = pixels[static_cast<std::size_t>(y) * static_cast<std::size_t>(pitch) + static_cast<std::size_t>(x)];
                 output = colors ? (*colors)[shadow ? output : image.indices[input]] : image.indices[input];
+                if (!titleMask.empty()) titleMask[static_cast<std::size_t>(y)*pitch+x]=0;
             }
         }
     }
@@ -249,6 +252,7 @@ std::span<const ScreenRect> Renderer::Draw(std::span<std::uint8_t> pixels, int p
     // 각 변경 영역을 같은 장면에서 다시 합성한다.
     for (std::size_t i = 0; i < painted_.size(); ++i) {
         const auto clip = painted_[i];
+        if (auto* title=ActiveMenuTitle();title && title->Matches(pixels) && !(paintFlags_[i]&kOpaque)) title->Clear(clip); // 배경을 다시 그릴 영역의 이전 RGB만 버린다.
         if (world && (!world->collect || !world->background)) throw std::logic_error("Native Renderer의 현재 지형/배경 장치 누락");
         const auto covered=world ? world->collect(clip,paintFlags_[i]) : 0U; //실제 지형 수집 뒤 커서 kind4 미리보기를 수집한다. 별도487f10 건설 표시와 구별한다.
         if (!world) {

@@ -5,6 +5,7 @@
 // 범위: 창 만들기, 설정 읽기, 화면 장치, 메시지·입력 큐, 프레임 제한과 내보내기까지.
 //       Renderer·원본 글꼴/커서·메뉴와 저장 미션의 기본 지형/객체·선택/이동을 연결했다. 건설/전투는 후속이다.
 #include "client/ClientMain.h"
+#include "client/MenuTitleColor.h" // 실제 Draw에만 RGB 타이틀 계층을 대여한다.
 #include "client/FrameRateOption.h" // 원본 논리 주기와 기본/향상 출력 모드를 구별한다.
 #include "client/ClientTimeSource.h" // OS 밀리초는 단일 공급원에서 읽는다(기본 timeGetTime, 검사 전용 고정 시각 모드). 2026-11-09 추가.
 #include "client/ClientCursorStateCleanup.h" // Content 삭제의447390은 같은 원문 커서 취소 leaf만 호출한다.
@@ -1024,6 +1025,7 @@ void Client::PresentScene(bool captureFrame) {
         screen_->SetClip(0, 0, screenWidth_, screenHeight_);
         // Windows10/11 호환 DIB는 원본 DirectDraw 잠금 종류 대신 같은8비트 표면의 호스트 잠금을 쓴다. 구름 내부의 중첩 잠금/현재 clip은 원문 표시 부모가 유지한다.
         std::uint8_t* buffer = screen_->Lock();
+        auto& titleLayer=screen_->TitleLayer();titleLayer.Bind({buffer,static_cast<std::size_t>(screen_->Pitch())*screenHeight_},screen_->Pitch(),screenHeight_);MenuTitleScope titleScope(titleLayer); // 부분 갱신과 UI 가림이 같은 화면을 공유한다.
         try {
             renderer_->Draw(std::span<std::uint8_t>(buffer, static_cast<std::size_t>(screen_->Pitch()) * static_cast<std::size_t>(screenHeight_)), screen_->Pitch(),0,drawing ? &*drawing : nullptr);
         } catch (...) { screen_->Unlock(); throw; }
@@ -1067,19 +1069,16 @@ void Client::SaveGifScreenshot() { // 원문이 저장하는 고정 primary 색�
 // 프레임 관찰 도구도 종료 화면과 같은 팔레트 변환을 쓴다.
 void Client::Capture(const std::filesystem::path& path) {
     std::vector<std::uint8_t> rgba(static_cast<std::size_t>(screenWidth_) * static_cast<std::size_t>(screenHeight_) * 4);
-    const std::uint8_t* buffer = screen_->Lock();
-    const auto palette = screen_->Palette();
-    const auto pitch = static_cast<std::size_t>(screen_->Pitch());
+    const auto composed=screen_->ColorFrame(); // 출력과 동일한 RGB 타이틀/UI 합성 결과다.
     // 줄마다 팔레트 번호를 RGBA로 바꾼다.
     for (std::size_t y = 0; y < static_cast<std::size_t>(screenHeight_); ++y) {
         // 한 줄의 픽셀.
         for (std::size_t x = 0; x < static_cast<std::size_t>(screenWidth_); ++x) {
-            const auto color = palette[buffer[y * pitch + x]];
+            const auto color = composed[y*static_cast<std::size_t>(screenWidth_)+x];
             const auto out = (y * static_cast<std::size_t>(screenWidth_) + x) * 4;
-            rgba[out] = color.red; rgba[out + 1] = color.green; rgba[out + 2] = color.blue; rgba[out + 3] = 255;
+            rgba[out] = static_cast<std::uint8_t>(color>>16); rgba[out + 1] = static_cast<std::uint8_t>(color>>8); rgba[out + 2] = static_cast<std::uint8_t>(color); rgba[out + 3] = 255;
         }
     }
-    screen_->Unlock();
     platform::WriteBitmap(path, static_cast<std::uint32_t>(screenWidth_), static_cast<std::uint32_t>(screenHeight_), rgba);
 }
 
