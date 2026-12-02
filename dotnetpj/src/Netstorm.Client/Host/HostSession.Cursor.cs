@@ -60,11 +60,19 @@ public sealed partial class HostSession
         place.Parent ??= (uint _) => Missing<uint>("커서 Gump 부모 실제 장치 미연결(R6)");
         place.MayPlace ??= (_) => Missing<uint>("커서 배치 판정 실제 장치 미연결(R6)");
         place.Source ??= preview => RawContainedLink.CommonContainedParent(Pool, preview);
-        place.Region ??= (int _) => Missing<int>("커서 연결 지역 실제 장치 미연결(R6)");
+        // 현재 Session의 같은 기준점 그래프를 원문의 NULL/비NULL 지역 토큰으로 변환한다.
+        place.Region ??= sid =>
+        {
+            RequireWorldEffectLifetime();
+            uint graph = (_motionAnchor ?? throw new InvalidOperationException("커서 연결 지역의 실제 기준점 미설치")).GraphFor(unchecked((uint)sid));
+            return graph == 254 ? 0 : unchecked((int)(graph + 1));
+        };
         place.ProcessEvent ??= NotifyCursorProcess;
         place.Project ??= (float _, float _) => Missing<ScreenPoint>("커서 화면 투영 실제 장치 미연결(DI-4)");
         place.Invalidate ??= (_, _) => throw new InvalidOperationException("커서 화면 dirty 실제 장치 미연결(R6)");
-        var placementBody = new RawCursorPlacement(Pool, types, ReadOnlyMemory<ushort>.Empty, drop, life, placing, place);
+        // 복사 없이 실제 0단계 표면 해시를 빌려 매 판정에서 현재 WORD를 읽는다.
+        var surfaceMap = (_terrainHash ?? throw new InvalidOperationException("커서의 실제 표면 해시 미설치")).BorrowEntries(0);
+        var placementBody = new RawCursorPlacement(Pool, types, surfaceMap, drop, life, placing, place);
 
         CursorLifecycleHooks live = effects?.Copy() ?? new();
         live.Highlight ??= _ => throw new InvalidOperationException("커서 강조 실제 장치 미연결(R6)");

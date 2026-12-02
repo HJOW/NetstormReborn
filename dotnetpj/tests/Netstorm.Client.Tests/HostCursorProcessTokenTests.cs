@@ -1,4 +1,5 @@
 using System.Reflection;
+using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
@@ -15,6 +16,26 @@ public sealed partial class HostPriestWorldLiveTests
         public List<(uint Event, uint Info, uint Value)> Events { get; } = [];
         /// <summary>실제 세 인자를 기록한다.</summary>
         public override void Notify(uint ev, uint info, uint value) => Events.Add((ev, info, value));
+    }
+
+    /// <summary>연관 지역 판정은 같은 표면 해시의 현재 값을 읽고 사본이나 빈 지도를 사용하지 않는다.</summary>
+    [Fact]
+    public void CursorRegionReadsCurrentTerrainHashWithoutCopy()
+    {
+        var hooks = new CursorPlacementHooks
+        {
+            Source = _ => 23,
+            Region = sid => sid is 23 or 24 ? 7 : 8,
+            Walk = (query, visit) => { _ = query; _ = visit(new CursorCanonCell(0, 12, 34)); },
+        };
+        var (session, _) = CursorDeviceScene(placement: hooks);
+        var hash = (RawSquidHash)typeof(HostSession).GetField("_terrainHash", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(session)!;
+        session.Gameplay.Cursor.Preview = 5; session.Gameplay.Cursor.CostFlags = 0x20;
+        hash.MutableEntries(0)[34 * 256 + 12] = 24;
+        Assert.Equal(1u, session.CursorPlacement.SourceAllowed());
+        hash.MutableEntries(0)[34 * 256 + 12] = 0;
+        Assert.Equal(0u, session.CursorPlacement.SourceAllowed());
+        session.ReleasePlayerProcesses(); session.ReleasePlayerRecordViews();
     }
 
     /// <summary>커널 토큰의 두 통지와 실제 취소 제거가 Form SID와 무관하며 반납 뒤 거부된다.</summary>
