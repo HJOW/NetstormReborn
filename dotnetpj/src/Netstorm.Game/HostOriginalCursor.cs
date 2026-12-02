@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework.Input;
 using Netstorm.Assets;
+using Netstorm.Client.Display;
 using Netstorm.Core.Rules;
 
 namespace Netstorm.Client.Host;
@@ -22,6 +23,10 @@ internal sealed class HostOriginalCursor : IDisposable
     private readonly nint _library;
     /// <summary>상태별 생성된 SDL 커서.</summary>
     private readonly Dictionary<GameCursor, nint> _handles = [];
+    /// <summary>소프트웨어 재캡처에 사용하는 원본 커서 리소스다.</summary>
+    private readonly Dictionary<GameCursor, byte[]> _resources = [];
+    /// <summary>현재 색표와 커서 모양에 묶인 소프트웨어 그림이다.</summary>
+    private readonly SoftwareCursorCache _software;
     /// <summary>커서를 지정·해제·확인할 함수.</summary>
     private readonly CursorAction _set;
     /// <summary>_free: 생성한 SDL 커서 핸들을 해제하는 함수.</summary>
@@ -46,6 +51,7 @@ internal sealed class HostOriginalCursor : IDisposable
     /// <param name="resources">동봉 커서 파일을 읽을 게임 자료</param>
     public HostOriginalCursor(HostStartupScene resources)
     {
+        _software = new SoftwareCursorCache(kind => _resources.TryGetValue(kind, out byte[]? bytes) ? bytes : throw new InvalidOperationException("소프트웨어 커서 원본 리소스 미설치"));
         string name = OperatingSystem.IsWindows() ? "SDL2.dll" : OperatingSystem.IsMacOS() ? "libSDL2-2.0.0.dylib" : "libSDL2-2.0.so.0";
         string bundled = Path.Combine(AppContext.BaseDirectory, "runtimes", RuntimeInformation.RuntimeIdentifier, "native", name);
         _library = File.Exists(bundled) ? NativeLibrary.Load(bundled)
@@ -66,7 +72,7 @@ internal sealed class HostOriginalCursor : IDisposable
                 CursorBitmap bitmap = CursorBitmap.Parse(bytes);
                 nint handle = create(bitmap.Data, bitmap.Mask, bitmap.Width, bitmap.Height, bitmap.HotX, bitmap.HotY);
                 if (handle == 0) throw new IOException($"SDL 커서 생성에 실패했습니다: {id}");
-                _handles.Add(kind, handle);
+                _handles.Add(kind, handle); _resources.Add(kind, bytes);
             }
             Set(GameCursor.Arrow);
         }
@@ -84,6 +90,14 @@ internal sealed class HostOriginalCursor : IDisposable
         if (_get() != _handles[kind]) _set(_handles[kind]);
     }
 
+    /// <summary>현재 커서와 화면 팔레트에 맞는 소프트웨어 그림을 빌린다.</summary>
+    /// <param name="palette">사용 시점의 실제 화면 색표다.</param>
+    /// <returns>현재 그림과 핫스팟이다.</returns>
+    public (Netstorm.Client.Display.IndexedImage Image, ScreenPoint Hotspot) Software(ReadOnlySpan<ScreenColor> palette)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this); return _software.Get(Kind, palette);
+    }
+
     /// <summary>시스템 커서를 복구한 뒤 소유한 커서와 라이브러리 참조를 해제한다.</summary>
     public void Dispose()
     {
@@ -92,7 +106,7 @@ internal sealed class HostOriginalCursor : IDisposable
         _set(_previous);
         // 생성에 성공한 모든 네이티브 커서를 해제한다.
         foreach (nint handle in _handles.Values) _free(handle);
-        _handles.Clear();
+        _handles.Clear(); _resources.Clear();
         NativeLibrary.Free(_library);
     }
 }

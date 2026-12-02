@@ -52,7 +52,7 @@ public sealed partial class ClientHostGame
             Core = () => { _gameplay.Player.FortMode = true; _gameplay.CoreData.Select(_gameplay.Player, 0, 1, 1); },
             Renderer = InitializeNativeRendererView, Hud = () => ApplyNativeHudMode(1), MoviePath = () => startup.Configuration.PathSpec("introMovie"),
             MarkIntro = () => startup.Configuration.Set("intro", "1"), OpenMovie = path => { _ = OpenNativeMovie(path); }, MovieActive = () => _nativeMovies?.Active == true,
-            Request = dispatcher.Request, TitleCursor = value => IsMouseVisible = value, TitleSplash = RunNativeTitleBitmaps,
+            Request = dispatcher.Request, TitleCursor = SetNativeCursorVisible, TitleSplash = RunNativeTitleBitmaps,
             RestoreTitlePalette = () =>
             {
                 ErrorLog.Note("Native title initpalette 29"); string fort = startup.Configuration.PathSpec("fortPal"), path = startup.Configuration.PathSpec("GamePalSpec", fort);

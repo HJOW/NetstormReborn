@@ -314,6 +314,7 @@ public sealed partial class ClientHostGame : Game
             _textEntry?.Dispose();
             _htmlFactory?.Dispose();
             _buttonSound?.Dispose();
+            _softwareCursorOverlay.Remove();
             ReleaseNativeRenderer();
             _cursor?.Dispose();
             _packetRecord?.Dispose();
@@ -891,6 +892,8 @@ public sealed partial class ClientHostGame : Game
     /// <param name="gameTime">경과 시각.</param>
     protected override void Update(GameTime gameTime)
     {
+        // 이전 프레임의 커서 픽셀을 모든 화면 갱신보다 먼저 되돌린다.
+        BeginNativeSoftwareCursorFrame();
         try { _driver.BeginFrame(PrepareNativeFrameInput); }
         catch (NativeTitleQuit) { Exit(); return; } // 실제 창 닫기는 State41 후반을 합성하지 않고 프레임워크 정상 종료로 전달한다.
         PumpKeyboard();
@@ -956,6 +959,8 @@ public sealed partial class ClientHostGame : Game
         }
         // 원문439b96처럼 현재 그리기 뒤 같은 Chat 입력줄 전환 요청을 한 번 소비한다.
         ConsumeNativeChatInputToggle();
+        // 공통 월드와 UI가 모두 그려진 뒤 현재 소프트웨어 커서를 맨 위에 합성한다.
+        EndNativeSoftwareCursorFrame();
         base.Update(gameTime);
     }
 

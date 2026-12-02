@@ -26,7 +26,7 @@ public sealed partial class ClientHostGame
                 ShutdownSound = () => NativeStateAudio.CloseDevice(), MuteSound = () => NativeStateAudio.PushMute(), UnmuteSound = () => NativeStateAudio.PopMute(), SoundEnabled = () => NativeStateAudio.SoundEnabled,
                 RestoreSound = quality => { if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("영상의 실제 음향 복원은 Windows 전용이다"); var options = NativeStateAudio.ReadOptions() with { Quality = checked((int)quality) }; _ = NativeStateAudio.Initialize(WindowsSdlWindow.NativeHandle(Window.Handle), options); },
                 PauseUpdates = _localState.PauseMovieUpdates, PauseGame = paused => { if (paused) PushNativeGamePause(); else PopNativeGamePause(); },
-                ShowCursor = show => IsMouseVisible = show, RefreshCursor = () => { if (_cursor is { } cursor) cursor.Set(cursor.Kind); IsMouseVisible = true; },
+                ShowCursor = SetNativeCursorVisible, RefreshCursor = () => { if (_cursor is { } cursor) cursor.Set(cursor.Kind); SetNativeCursorVisible(true); },
                 Clear = (rect, color) => screen.Clear(rect, unchecked((byte)color)), Black = () => screen.Colors().Basic[0],
                 Redraw = _ => { _menuDirty = true; NativeRenderer.InvalidateAll(); }, Assertion = line => ErrorLog.Note("MovieGump 원문 진단 줄: " + line),
             },

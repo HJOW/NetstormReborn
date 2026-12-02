@@ -23,8 +23,8 @@ public sealed partial class ClientHostGame
                 AddDirty = (rect, flags) => NativeRenderer.Invalidate(rect, flags),
                 AddBackgroundDirty = rect => NativeRenderer.Invalidate(rect),
                 RedrawRoots = () => _menuDirty = true,
-                // SDL 하드웨어 커서는 OS가 위치를 유지한다. 소프트웨어 그림은 미연결을 명시한다.
-                UpdateMouse = _ => { if ((_driver.Screen.Flags & ScreenMode.SoftwareMouse) != 0) throw new InvalidOperationException("카메라 소프트웨어 커서 표시 미연결(R5)"); },
+                // 하드웨어는 OS가 유지하고 소프트웨어는 같은 프레임 끝에 현재 포인터로 합성한다.
+                UpdateMouse = _ => { },
             },
             new RawCameraPresentHooks
             {
