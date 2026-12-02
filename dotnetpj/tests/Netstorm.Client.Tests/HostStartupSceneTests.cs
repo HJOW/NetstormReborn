@@ -583,6 +583,7 @@ public sealed class HostStartupSceneTests
         var column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>());
         // 실제 Help 팝업 3행이다. cpppj UberGump.cpp 1223~1225행(0.383에서 1행 자리표시를 바꿈).
         Assert.Equal(3u, column.ItemCount);
+        Assert.Equal(-90, unchecked((int)column.Depth));
         Assert.Equal(0x02000017U, column.Items[0].Command);
         Assert.Equal(0x02000049U, column.Items[1].Command);
         Assert.Equal(0x02000095U, column.Items[2].Command);
@@ -597,6 +598,21 @@ public sealed class HostStartupSceneTests
         column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 20);
         // 실제 Options 팝업 20칸(행 17+구분선 3)이다. cpppj RawGameMenus.cpp 107~160행(0.384에서 12행 자리표시를 바꿈).
         Assert.Equal(20u, column.ItemCount);
+        Assert.Equal(-90, unchecked((int)column.Depth));
+        // 실제 출력기로 버튼을 함께 그린 결과와 숨긴 결과의 팝업 내부를 비교한다. 버튼이 앞에 끼면 픽셀이 달라진다.
+        var drawing = new HostGumpDrawing(menu, text, menus, screen);
+        startup.Draw(screen); drawing.Draw();
+        byte[] withButtons = screen.Pixels.ToArray(); // 버튼과 옵션 팝업이 함께 그려진 논리 화면이다.
+        drawing.IsMissionActive = () => true;
+        startup.Draw(screen); drawing.Draw();
+        ScreenRect popupBounds = menu.Tree.Collection.Bounds(menu.Tree.Create.Entries[column.Id]); // 테두리 안쪽의 불투명 팝업 영역이다.
+        // 팝업 내부의 모든 행을 비교해 메뉴 버튼의 배경과 글자가 모두 가려졌는지 확인한다.
+        for (int row = popupBounds.Top + 4; row < popupBounds.Bottom - 4; row++)
+        {
+            int offset = row * screen.Pitch + popupBounds.Left + 4; // 현재 팝업 내부 행의 시작 위치다.
+            int length = popupBounds.Right - popupBounds.Left - 8; // 테두리를 뺀 같은 행의 폭이다.
+            Assert.Equal(withButtons.AsSpan(offset, length).ToArray(), screen.Pixels.Slice(offset, length).ToArray());
+        }
         position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[column.Id]); x = position.X + 8; y = position.Y + (int)column.Offsets[14] + 3;
         router.NotifyPointer(new(0, x, y)); Assert.Equal(14, column.Selection); queue.Push(InputCode.LeftButton, x, y); Assert.False(driver.ProcessInput()); router.Tick();
         Assert.Equal(oldDemo == 0 ? 1 : 0, startup.Configuration.GetInt("autoDemo")); router.FinishFrame();

@@ -169,6 +169,8 @@ public sealed class HostPopupMenu
         // 원문 앵커 공식(baseWidth*0.5+x, y-40)을 같은 실수 연산으로 둔다(RawMenuControls.cpp 1047~1048행).
         float x = anchor.Left + (anchor.Right - anchor.Left) * 0.5f;
         _menus.Widgets.Attach(current, x, anchor.Top - 40, _root.Tree.Create.Entries[0], 0);
+        // cpppj RawMenuControls::OpenMainMenuPopup처럼 자식의 상대 깊이를 보존하며 메인 버튼(-83) 앞에 둔다.
+        _root.Tree.Tree.AddDepth(current, unchecked((uint)-90 - _root.Tree.Node(current)!.Depth));
         _menus.Menu.AddMenuFlags(current, 0x04000000U);
         _changed();
     }
@@ -177,7 +179,7 @@ public sealed class HostPopupMenu
     /// 근거: cpppj/src/client/UberGump.cpp 1211~1229행의 <c>OpenMainMenuPopup(false)</c>.</summary>
     /// <remarks>2026-11-12 0.383에서 L4a menu-help 비교로 옛 1행(About) 자리표시를 실제 구성으로 바꿨다.
     /// 영어는 번역 그대로 쓰며(D4) 한국어·일본어 번역은 R8 6차·13차에서 잇는다.
-    /// 원문의 깊이 조정(<c>AddDepth(-90-depth)</c>)과 모달 지정은 R3 잔여로 미뤘다. 모달을 붙이면
+    /// 원문의 깊이 조정(<c>AddDepth(-90-depth)</c>)으로 메인 버튼 앞에 그린다. 모달 지정은 R3 잔여다. 모달을 붙이면
     /// <c>HostGumpDrawing</c>의 모달 게이트가 팝업 아래 버튼까지 숨기므로 게이트도 함께 손봐야 한다(0.382 기록).
     /// 행 선택의 실제 명령은 큐에 그대로 넣는다. 0x17 도움말 주제 창과 0x49 기술 도움말 외부 실행은
     /// R3 잔여·외부 경계라 <c>HostMenuInput</c>에서 명시 예외다.</remarks>
@@ -194,6 +196,8 @@ public sealed class HostPopupMenu
         // 원문 앵커 공식(baseWidth*0.5+x, y)을 같은 실수 연산으로 둔다(RawMenuControls.cpp 1047~1048행).
         float x = anchor.Left + (anchor.Right - anchor.Left) * 0.5f;
         _menus.Widgets.Attach(current, x, anchor.Top, _root.Tree.Create.Entries[0], 0);
+        // Options와 같은 깊이 계약으로 도움말 팝업도 메인 버튼보다 앞에 그린다.
+        _root.Tree.Tree.AddDepth(current, unchecked((uint)-90 - _root.Tree.Node(current)!.Depth));
         _menus.Menu.AddMenuFlags(current, 0x04004000U);
         _changed();
     }
