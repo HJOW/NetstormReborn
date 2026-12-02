@@ -179,6 +179,18 @@ public sealed partial class HostSession
     /// <param name="flags">취득 플래그.</param>
     public void TakeCursor(int preview, uint flags) => CursorLifecycle.Take(preview, flags);
 
+    /// <summary>현재 월드 객체를 분리하고 실제 내용물 Form을 같은 커서로 취득한다.</summary>
+    public void TakeWorldObjectCursor(uint source, uint flags)
+    {
+        RequireWorldEffectLifetime(); _ = CursorLifecycle;
+        CursorObjectPickup.Pickup(Pool, source, flags, new CursorObjectPickupHooks
+        {
+            Unpop = (sid, requested) => UnpopWorldObject(sid, requested),
+            Create = (parent, type, argument, formFlags, attach, quality) => checked((ushort)WorldContentCreate.Create(parent, type, argument, formFlags, attach, quality)),
+            Take = (form, requested) => TakeCursor(form, requested),
+        });
+    }
+
     /// <summary>잡은 커서를 실제 놓는다. 입력 경로의 Cancel 호출자다.</summary>
     public void CancelCursor() => CursorLifecycle.Cancel();
 
