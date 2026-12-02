@@ -84,6 +84,7 @@
            - [x] **H-1f1c2 State 공통 확정·수신 등록(1.431).** [1.431](docs/dotnet-canon-1431-20261202.md) 현재 State 전체 공통 확정 뒤 실제 Editor 수신 등록(H-1f1b21b4 포함)을 대여·반납한다. 완료 기준: 등록 실패 접두와 반납 뒤 재호출 거부를 집중 검사한다.
            - [x] **H-1f1c3 NativeLoaded 공개(1.432).** [1.432](docs/dotnet-canon-1432-20261202.md) c1의 꼬리와 c2의 확정·등록이 끝난 뒤에만 유일한 NativeLoaded를 공개한다. Editor 경로는 이 한 곳에서만 쓰며 활성 대여 세대에서만 세션 공개로 잇는다. 완료 기준: 강제 loaded 쓰기 없이 실제 Game 네 checkpoint에서 공개·정상 복귀/반납을 확인한다.
        - [ ] **H-1f2 자동 Fort State.** 실제 State1/2/6 부모와 State3의 changedState/EditorPlayers continuation이 위 장치를 부르게 한다. pending/현재 이름·Source 파일 키·전체144BYTE 공통 확정과 실제 메뉴 왕복을 확인한다.
+            - [x] **H-1f2a 부모 라우팅 분류(1.434).** [1.434](docs/dotnet-canon-1434-20261202.md) State 번호의 실제 부모 종류 판정을 원문 ParentState 분기와 같은 순서로 고정한다. Editor·전투복귀 본체 연결은 후속 단위에서 잇는다.
               - [x] **H-1f2a EditorPlayers continuation(1.433).** [1.433](docs/dotnet-canon-1433-20261202.md) State3의 EditorPlayers continuation을 실제 미션 Session의 Player 설치 입구에 잇는다. 미션 Session이 없으면 명시 거부한다. 잔여: State1/2/6 부모·ChangedState·이름/키/144BYTE 확정·메뉴 왕복.
        - [ ] **H-1f3 Guide/로딩 UI.** 전체 Guide Begin/Init/Start·선택된 실제 로딩 UI의 생성/반납을 연결하고 자연 관문·실패 접두를 확인한다.
        - [ ] **H-1f4 Fort 선행 부모.** Fort namespace/적재 선행과 짧은 State의 TypeNames 단독 호출 실패를 확인한다. 1.234 진단의 Battle 분기 교정과 구별한다.

@@ -7,8 +7,36 @@ namespace Netstorm.Client.Host;
 /// <summary>UberEditor.inc::PrepareNativeFortState의 실제 Game 소유자와 공통 준비다.</summary>
 public sealed partial class ClientHostGame
 {
+    /// <summary>State 번호의 실제 부모 종류다. 원문 ParentState 분기와 같은 순서로 판정한다.</summary>
+    public enum NativeFortParentKind
+    {
+        /// <summary>인트로 39~42.</summary>
+        Intro,
+        /// <summary>메인 메뉴 3.</summary>
+        Menu,
+        /// <summary>기존 Editor 1·2.</summary>
+        Editor,
+        /// <summary>일반 복귀 6.</summary>
+        BattleReturn,
+        /// <summary>연결되지 않은 그 밖 상태.</summary>
+        Unconnected,
+    }
+
+    /// <summary>State 번호를 실제 부모 종류로 가른다. 메타·LAN(19·20~38)은 이 분배기에서도 미연결로 두고 R11에서 별도로 잇는다.</summary>
+    /// <param name="selected">요청된 State 번호다.</param>
+    /// <remarks>원문 UberGump::ParentState 분기와 같은 순서를 고정한다. Editor·BattleReturn 본체 연결은 후속 단위에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    public static NativeFortParentKind ClassifyNativeFortParent(uint selected) => selected switch
+    {
+        >= 39 and <= 42 => NativeFortParentKind.Intro,
+        3 => NativeFortParentKind.Menu,
+        1 or 2 => NativeFortParentKind.Editor,
+        6 => NativeFortParentKind.BattleReturn,
+        _ => NativeFortParentKind.Unconnected,
+    };
+
     /// <summary>State가 생성한 로그인 없는 실제 listener/client9 장치다. 짧은 Session보다 오래 보관한다.</summary>
     private EditorLocalTransport? _nativeEditorTransport;
+
     /// <summary>현재 실제 장치만 관측한다. 조회로 생성/접속/수락을 실행하지 않는다.</summary>
     public EditorLocalTransport? NativeEditorTransport => _nativeEditorTransport;
 

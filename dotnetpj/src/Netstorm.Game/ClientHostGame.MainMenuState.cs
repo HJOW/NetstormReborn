@@ -79,7 +79,14 @@ public sealed partial class ClientHostGame
             {
                 LogState = value => ErrorLog.Note("Native State " + value),
                 Assertion = () => throw new InvalidOperationException("Native 즉시 요청의 기존 첫DWORD 비영"),
-                ParentState = selected => selected is >= 39 and <= 42 ? InstallNativeIntroState() : selected == 3 ? InstallNativeMainMenuState() : throw new InvalidOperationException("선택된 Native 상태 부모 미연결:" + selected),
+                ParentState = selected => ClassifyNativeFortParent(selected) switch
+                {
+                    NativeFortParentKind.Intro => InstallNativeIntroState(),
+                    NativeFortParentKind.Menu => InstallNativeMainMenuState(),
+                    NativeFortParentKind.Editor => throw new InvalidOperationException("실제 Edit State1/2 부모 미연결(H-1f2)"),
+                    NativeFortParentKind.BattleReturn => throw new InvalidOperationException("일반 복귀 State6 부모 미연결(H-1f2)"),
+                    _ => throw new InvalidOperationException("선택된 Native 상태 부모 미연결:" + selected),
+                },
                 InvalidState = selected => throw new InvalidOperationException("선택된 Native 상태 미연결:" + selected),
             });
     }
