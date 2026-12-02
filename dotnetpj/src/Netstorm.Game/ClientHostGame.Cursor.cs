@@ -35,6 +35,9 @@ public sealed partial class ClientHostGame
         };
         HostCursorLifecycleAssets.Bind(effects, AssetTables, new GumpText(menu.Tree.Fonts));
         CursorPlacementHooks placement = renderer.CursorPrepareHooks();
+        // 같은 세션의 Builder가 준비한 공급 본체에 원래 문자열 참조를 전달한다.
+        placement.Describe = (ref string text, float x, float y, uint type, uint owner) =>
+            session.EnergySupply.EvaluateCurrent(ref text, x, y, type, owner);
         HostCursorPlacementAssets.Bind(placement, AssetTables, _surfaceGlobals.Storage.PlacementAssets().Geometry);
         BindNativeCursorGumpHooks(session, menu.Tree, placement);
         // 현재 카메라 픽셀을 같은 커서 표시 전역이 직접 읽는다.
