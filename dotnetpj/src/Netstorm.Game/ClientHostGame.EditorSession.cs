@@ -90,13 +90,9 @@ public sealed partial class ClientHostGame
             session.BuildPriestDamageWorldDevices();
             // 실제 일반/건설 신전 피격도 같은 방어·삭제·연소·경고 UI를 빌린다.
             BindNativeGeneralDamageWorld(session);
-            // 같은 Native 상태/타이머가 실제 공간·플레어·펜스와 현재 진단을 빌린다.
-            session.BuildBombStatusWorldDevices((expression, file, line) => WriteNativeDiagnosticLog(29, $"{expression} {file}:{line:x}"));
-            // 같은 실제 힐/하드너와 버스트가 현재 HP/프레임·난수/Host를 빌린다.
-            session.BuildBombHealingWorldDevices();
+            // 상태·힐과 트리즌은 checkpoint 뒤 Devastation 준비에서 같은 Session에 연결한다.
             // 네 직접 피해도 같은 현재 공장·가상 피해와 실제 빔/화면/음향을 빌린다.
             session.BuildBombStrikeWorldDevices((x, y) => audio.PlayEffectAt(x, y, "thunderCrack.wav", 0));
-            // 트리즌은 checkpoint 뒤 Devastation 준비에서 같은 Session에 연결한다.
             // 장기 Wind/후속 비행도 같은 현재 실제 표적·방향/Player 자료를 사용한다.
             session.BuildGunTargetWorldDevices(assets.Definitions);
             // 비행 제어/검색·피격도 기존 공통 본체/Host·실제 장기 소리와 현재 정지를 빌린다.
