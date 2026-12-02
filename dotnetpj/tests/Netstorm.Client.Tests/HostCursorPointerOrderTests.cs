@@ -22,6 +22,6 @@ public sealed partial class HostPriestWorldLiveTests
         router.CameraPan = _ => { events.Add("pan"); return true; };
         Assert.Null(router.NotifyPointer(new InputEvent(0, 100, 200)));
         Assert.Equal(new[] { "pointer", "broadcast", "overlay", "cursor", "pan" }, events);
-        events.Clear(); Assert.Null(router.NotifyPointer(new InputEvent(InputCode.Outside, 100, 200))); Assert.Equal(new[] { "pan" }, events); Assert.True(router.CameraPanConsumed);
+        events.Clear(); Assert.Null(router.NotifyPointer(new InputEvent(InputCode.Outside, 100, 200))); Assert.Equal(new[] { "cursor", "pan" }, events); Assert.True(router.CameraPanConsumed);
     }
 }

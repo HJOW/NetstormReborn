@@ -440,11 +440,14 @@ public sealed partial class ClientHostGame : Game
         _menuInput.PointerCursorActive = () => _missionSession is { } current && current.Gameplay.Cursor.LockDepth == 0;
         // 기본 화살표 판정은 실제 커서 갱신보다 먼저 실행한다.
         _menuInput.OverlayHandled = overlay => { if (overlay == 0) _cursor?.Set(GameCursor.Arrow); };
-        // 공통 overlay 뒤 같은 실제 포인터와 현재 설정으로 활성 커서를 갱신한다.
+        // 포인터 통지 뒤 같은 선택 좌표와 현재 설정으로 활성 커서를 갱신한다.
         _menuInput.CursorAfterOverlay = pointer =>
         {
             HostSession? session = _missionSession;
-            if (session is null || !session.CursorPositionReady || session.Gameplay.Cursor.LockDepth != 0) return;
+            if (session is null) return;
+            // 원본 월드 폴링 좌표는 화면 밖과 커서 잠금 중에도 현재 선택 강조가 공유한다.
+            session.Gameplay.Selection.MouseX.Value = pointer.X; session.Gameplay.Selection.MouseY.Value = pointer.Y;
+            if ((pointer.Code & InputCode.Outside) != 0 || !session.CursorPositionReady || session.Gameplay.Cursor.LockDepth != 0) return;
             HostStartupScene startup = _startup ?? throw new InvalidOperationException("커서 설정의 실제 시작 장치 미연결");
             int snap = 0, cannotPlace = 0;
             startup.Configuration.ReadInt("cursorSnapToGrid", ref snap); startup.Configuration.ReadInt("cursorShowCannotPlace", ref cannotPlace);

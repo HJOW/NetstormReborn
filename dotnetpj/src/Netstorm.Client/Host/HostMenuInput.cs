@@ -172,7 +172,8 @@ public sealed class HostMenuInput
         CameraPanConsumed = false;
         if ((pointer.Code & InputCode.Outside) != 0)
         {
-            // 원본은 화면 밖의 overlay와 이동 통지만 건너뛰고 카메라 Pan은 계속 폴링한다.
+            // 화면 밖에서는 overlay·방송을 건너뛰되 월드 폴링과 Pan은 원래 순서로 실행한다.
+            CursorAfterOverlay?.Invoke(pointer);
             CameraPanConsumed = CameraPan?.Invoke(pointer) == true; return null;
         }
         CursorPosition?.Invoke(pointer.X, pointer.Y);
