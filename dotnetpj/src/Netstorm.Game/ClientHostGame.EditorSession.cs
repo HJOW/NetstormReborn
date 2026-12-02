@@ -132,13 +132,10 @@ public sealed partial class ClientHostGame
             session.BuildCarrierPickupWorldDevices(_surfaceGlobals.Construction, _driver.Input);
             // Drop 좌표도 현재 지도 한계·전체 배치와 같은 실제 총 중심을 빌린다.
             session.BuildCarrierDropPointWorldDevices(_surfaceGlobals.Construction);
-            // 실제 에너지도 같은 장기 공급 상태·현재 지도/역할과 보호 TYPE 정의를 빌린다.
-            session.BuildNativeEnergyWorldDevices(assets.Definitions);
             // 취소 수신도 같은 장기 Canon/지도와 실제 전체 가상 삭제를 사용한다.
             session.BuildConstructionFailureWorldDevices(_surfaceGlobals.Construction);
             session.BuildConstructionPlaceWorldDevices(_surfaceGlobals.Construction, NativeConstructionFinancial());
-            // 실제 Builder도 같은 에너지·현재 기준점·경로와 생성/정기를 빌린다.
-            session.BuildConstructionBuilderWorldDevices(_surfaceGlobals.Construction, assets.Definitions);
+            // 에너지와 Builder 본체는 checkpoint 뒤 실제 UI 준비의 Builder 단계에서 설치한다.
             // 통지의 현재 사제·이력·경로와 실제 화면 갱신을 같은 Session에 준비한다.
             session.BuildConstructionNoticeWorldDevices(_surfaceGlobals.Construction, () => NativeRenderer.InvalidateAll());
             // checkpoint의 중심 이동이 같은 실제 화면 Commit을 즉시 호출하도록 미리 준비한다.
