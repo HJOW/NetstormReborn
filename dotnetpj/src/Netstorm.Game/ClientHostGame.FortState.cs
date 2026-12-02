@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
@@ -121,5 +122,37 @@ public sealed partial class ClientHostGame
         if (_editor is null) throw new InvalidOperationException("실제 Edit State1/2 장기 장치 없음");
         PrepareNativeFortState(true);
         return PrepareNativeExistingEditorSession();
+    }
+
+    /// <summary>State1/2/6의 실제 파일·월드·UI 꼬리 설치다. 공통 prefix·Session 조립 뒤 파일/checkpoint/tail로 이어간다.</summary>
+    /// <param name="prefixHud">참이면 실제 HUD1을 먼저 분배한다. State3 제목 뒤 continuation은 거짓으로 호출한다.</param>
+    /// <returns>정상 복귀하면 Commit이며 미션 조기 반환은 후속 단위에서 잇는다.</returns>
+    /// <remarks>사용법은 State1/2 외곽·State6 복귀·State3 ChangedState에서 실제 Session 조립 뒤 호출한다. 원문 `InstallPreparedFortState`의 State1/2/6·빈 호스트 월드 계약·HUD 분배 순서와 같다. 파일·월드·꼬리·조기 반환 본체는 H-1f2e에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    public LocalMissionParentResult InstallNativePreparedFortState(bool prefixHud)
+    {
+        if (_editor is null) throw new InvalidOperationException("준비된 Fort 설치의 실제 장기 장치 없음");
+        HostSession session = _missionSession ?? throw new InvalidOperationException("준비된 Fort 설치의 실제 호스트 월드 없음(H-1f2)");
+        uint current = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span);
+        if (current != 1 && current != 2 && current != 6) throw new InvalidOperationException("준비된 Fort 설치의 실제 State1/2/6 계약");
+        if (prefixHud)
+            session.WithEditorPrefixUi(ApplyNativeHudModeForPreparedFortState);
+        return LocalMissionParentResult.Commit;
+    }
+
+    /// <summary>준비된 Fort 설치의 실제 HUD1 분배다. State3 제목 뒤 continuation은 호출하지 않는다.</summary>
+    /// <remarks>원문 `InstallPreparedFortState`의 `WithExistingEditorPrefixUi` 안에서 실제 HUD1을 실행하는 순서와 같다. 메뉴 트리가 없으면 새로 만들지 않는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    private void ApplyNativeHudModeForPreparedFortState() => ApplyNativeHudMode(1);
+
+    /// <summary>State6의 실제 일반 복귀 외곽을 준비한다. 보관 결과·출처와 일반 Fort 재설치를 같은 큰 부모에 연결한다.</summary>
+    /// <param name="selected">요청된 State 번호다. 6만 받는다.</param>
+    /// <returns>정상 복귀하면 Commit이며 파일·월드·꼬리 본체는 H-1f2e에서 잇는다.</returns>
+    /// <remarks>사용법은 State6 부모에서 호출한다. 원문 `InstallBattleReturnNativeState`의 선택 계약·비편집 prefix·Session 조립·준비 설치 순서와 같다. 옵션 공장·보관 결과·출처·후반 tail 본체는 후속 단위에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    public LocalMissionParentResult InstallNativeBattleReturnState(uint selected)
+    {
+        if (selected != 6) throw new InvalidOperationException("일반 복귀 State6의 실제 외곽 계약");
+        if (_editor is null) throw new InvalidOperationException("일반 복귀 State6의 실제 장기 장치 없음");
+        PrepareNativeFortState(false);
+        _ = PrepareNativeExistingEditorSession();
+        return InstallNativePreparedFortState(true);
     }
 }

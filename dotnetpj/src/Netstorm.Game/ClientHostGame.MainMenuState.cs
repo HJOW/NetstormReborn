@@ -66,9 +66,19 @@ public sealed partial class ClientHostGame
                 startup.Configuration.Set("lastEditFort", _stateResources.FortNames.Current());
                 InstallNativeStateEditorPlayers();
             },
-            ChangedState = () => throw new InvalidOperationException("State3 제목 뒤 선택된 실제 Fort 적재 부모 미연결"),
+            ChangedState = () => InstallNativePreparedFortState(false),
             Tail = () => ExistingEditorAfterCheckpoint.Apply(_localState, _driver.Input, NativeAfterCheckpointTailEffects(startup)),
         });
+    }
+
+    /// <summary>State1/2의 실제 외곽·준비 설치를 같은 순서로 잇는다. Session 조립 뒤 HUD 분배로 이어간다.</summary>
+    /// <param name="selected">요청된 State 번호다. 1/2만 받는다.</param>
+    /// <returns>정상 복귀하면 Commit이다.</returns>
+    /// <remarks>원문 `InstallExistingEditorState`의 `PrepareNativeFortState(true)` 뒤 `InstallPreparedFortState(true)` 순서와 같다. 파일·월드·꼬리 본체는 H-1f2e에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    private LocalMissionParentResult InstallNativeEditorParentState(uint selected)
+    {
+        _ = InstallNativeExistingEditorState(selected);
+        return InstallNativePreparedFortState(true);
     }
 
     /// <summary>원문Poll과같은장기720BYTE/모드/배경에분배기를처음한번결합한다.</summary>
@@ -83,8 +93,8 @@ public sealed partial class ClientHostGame
                 {
                     NativeFortParentKind.Intro => InstallNativeIntroState(),
                     NativeFortParentKind.Menu => InstallNativeMainMenuState(),
-                    NativeFortParentKind.Editor => throw new InvalidOperationException("실제 Edit State1/2 부모 미연결(H-1f2)"),
-                    NativeFortParentKind.BattleReturn => throw new InvalidOperationException("일반 복귀 State6 부모 미연결(H-1f2)"),
+                    NativeFortParentKind.Editor => InstallNativeEditorParentState(selected),
+                    NativeFortParentKind.BattleReturn => InstallNativeBattleReturnState(selected),
                     _ => throw new InvalidOperationException("선택된 Native 상태 부모 미연결:" + selected),
                 },
                 InvalidState = selected => throw new InvalidOperationException("선택된 Native 상태 미연결:" + selected),
