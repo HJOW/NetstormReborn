@@ -435,6 +435,9 @@ public sealed partial class ClientHostGame : Game
             _gameplay.Cursor.ScreenX = x; _gameplay.Cursor.ScreenY = y;
             if (_missionSession is { CursorPositionReady: false } session) _ = session.RefreshCursorPlacement();
         };
+        // 포인터 overlay는 같은 현재 선택 모드와 커서 잠금 깊이를 읽는다.
+        _menuInput.PointerSelectionMode = () => _missionSession is null ? 0u : _gameplay.Selection.Mode.Value;
+        _menuInput.PointerCursorActive = () => _missionSession is { } current && current.Gameplay.Cursor.LockDepth == 0;
         // 기본 화살표 판정은 실제 커서 갱신보다 먼저 실행한다.
         _menuInput.OverlayHandled = overlay => { if (overlay == 0) _cursor?.Set(GameCursor.Arrow); };
         // 공통 overlay 뒤 같은 실제 포인터와 현재 설정으로 활성 커서를 갱신한다.
