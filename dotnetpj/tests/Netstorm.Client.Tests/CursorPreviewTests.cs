@@ -10,7 +10,7 @@ using Netstorm.Tests;
 namespace Netstorm.Client.Tests;
 
 /// <summary>생성·재사용·연결 보정과 실제 위치 사슬을 원본 522행으로 대조한다.</summary>
-public sealed class CursorPreviewTests
+public sealed partial class CursorPreviewTests
 {
     /// <summary>원문 DWORD를 부호 비트까지 유지해 읽는다.</summary>
     private static uint[] Numbers(string value) => value.Split(',').Select(cell => unchecked((uint)long.Parse(cell, CultureInfo.InvariantCulture))).ToArray();
