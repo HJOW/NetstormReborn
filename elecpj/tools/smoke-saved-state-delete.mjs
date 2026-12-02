@@ -30,8 +30,19 @@ try {
     fs.writeFileSync(file, 'readonly 보존'); fs.chmodSync(file, 0o444);
     report.results.push(await page.evaluate(() => window.netstormHost.savedState.remove())); assert.equal(report.results.at(-1), -1); assert.equal(fs.readFileSync(file, 'utf8'), 'readonly 보존');
     fs.chmodSync(file, 0o600); report.results.push(await page.evaluate(() => window.netstormHost.savedState.remove())); assert.equal(report.results.at(-1), 0);
+    // 실제 메뉴의 대화 명령 진입점은 다음 자연 입력 프레임까지 삭제를 지연한다. 새 World/상태 요청을 만들지 않는다.
+    await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
+    fs.writeFileSync(file, '제품 명령 삭제');
+    const queued = await page.evaluate(() => {
+        const app = window.netstorm, state = app._clientLocal.state(), before = Object.fromEntries(Object.entries(state).map(([key, value]) => [key, Array.from(value)]));
+        app._runDialogCommand({ name: 'DelStateFile', argument: '0' }); return { before, code: app._clientInputQueue.peek()?.code, exists: window.netstormHost.savedState.exists() };
+    });
+    assert.equal(queued.code, 0x020000ac); assert.equal(queued.exists, 1);
+    await page.waitForFunction(() => window.netstormHost.savedState.exists() === 0);
+    const after = await page.evaluate(() => { const app = window.netstorm; return { state: Object.fromEntries(Object.entries(app._clientLocal.state()).map(([key, value]) => [key, Array.from(value)])), world: Boolean(app._campaignWorld), guide: Boolean(app._clientGuide.current()) }; });
+    assert.deepEqual(after.state, queued.before); assert.equal(after.world, false); assert.equal(after.guide, false); report.product = { queuedCode: queued.code, existedWhenQueued: queued.exists, world: after.world, guide: after.guide, phase: after.state.phase[0], next: after.state.next[0] };
     assert.equal(fs.readFileSync(neighbor, 'utf8'), '주변 파일 보존'); assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.requests.filter((url) => /^https?:/iu.test(url)), []);
-    await page.screenshot({ path: path.join(output, 'ClickToStart.png') }); console.log(JSON.stringify(report.results));
+    await page.screenshot({ path: path.join(output, 'MainMenu.png') }); console.log(JSON.stringify({ results: report.results, product: report.product }));
 } catch (error) {
     report.failure = error.stack ?? String(error); process.exitCode = 1; console.error(report.failure);
     if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});

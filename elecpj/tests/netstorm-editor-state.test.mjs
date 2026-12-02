@@ -9,6 +9,9 @@ import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
 import { createEditorExtensions } from '../src/platform/editor-runtime.js';
 import { SAVE_GO_MAIN } from '../src/editor/editor-save-go-main.js';
+import { DELETE_SAVED_STATE } from '../src/editor/saved-state-delete-command.js';
+import { InputCode } from '../../webpj/www/core/input-queue.js';
+import { createGamePlatform } from '../../webpj/www/platform/game-platform.js';
 
 // 고정 사용자 파일은 실제 main 장치를 사용한다. 이 모듈은 Electron 창을 열지 않는다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
@@ -26,6 +29,41 @@ function scene(t) {
     const state = new NetstormEditorState(app, io.files, savedState);
     return { ...io, ...native, buttons, savedState, state };
 }
+
+// 같은 고정 사용자 장치가 정한 시험 checkpoint만 작성한다. 설치 자료나 실제 사용자의 Saves는 건드리지 않는다.
+function writeCheckpoint(s, text = '시험 checkpoint') { const file = s.savedState.path(); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); return file; }
+
+test('제품 DelStateFile은 World 없는 메뉴의 같은 큐에서만 삭제하고 모달/앞선 사건/뗌을 보존한다', (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    const queue = app._clientInputQueue, blocks = app._clientLocal.state(), before = Object.fromEntries(Object.entries(blocks).map(([name, bytes]) => [name, bytes.slice()]));
+    try {
+        const dormant = createEditorExtensions({ editorFiles: { root: () => assert.fail('뗌의 파일 owner 생성') }, savedState: { path: () => assert.fail('뗌의 사용자 파일 경로') } });
+        queue.push((DELETE_SAVED_STATE | InputCode.release) >>> 0, 0, 0); assert.equal(dormant['input.frame'](app), true); assert.equal(queue.empty, true);
+        const file = writeCheckpoint(s); app._openTell('Credits'); const dialog = app._mainMenu.dialog;
+        queue.push(13, 0, 0); app._runDialogCommand({ name: 'DelStateFile', argument: '0' }); assert.equal(queue.size, 2); assert.equal(fs.existsSync(file), true);
+        assert.equal(extensions['input.frame'](app), false); assert.equal(queue.peek().code, 13); queue.pop(false); // 실제 바깥 입력 소비자에게 남겨 둔 사건만 시험에서 반납한다.
+        app._modPanel = {}; assert.equal(extensions['input.frame'](app), false); assert.equal(fs.existsSync(file), true); app._modPanel = null;
+        assert.equal(extensions['input.frame'](app), true); assert.equal(fs.existsSync(file), false); assert.equal(queue.empty, true); assert.equal(app._mainMenu.dialog, dialog);
+        writeCheckpoint(s); queue.push((DELETE_SAVED_STATE | InputCode.release) >>> 0, 77, -8); assert.equal(extensions['input.frame'](app), true); assert.equal(fs.existsSync(file), true);
+        app._runDialogCommand({ name: 'DelStateFile', argument: '999' }); assert.equal(fs.existsSync(file), true); extensions['input.frame'](app); assert.equal(fs.existsSync(file), false);
+        app._runDialogCommand({ name: 'DelStateFile', argument: '0' }); assert.equal(extensions['input.frame'](app), true); assert.deepEqual(blocks, before); assert.equal(app._campaignWorld, null); assert.equal(app._surfaceStorage.borrowed, false);
+        writeCheckpoint(s); app._runDialogCommand({ name: 'NewFort', argument: '0' }); extensions['input.frame'](app); assert.ok(extensions['input.dialog'](app));
+        app._runDialogCommand({ name: 'DelStateFile', argument: '0' }); extensions['input.frame'](app); assert.equal(fs.existsSync(file), true); // 실제 Native 이름 모달이 사건을 독점한다.
+        const modal = app._mainMenu.dialog, cancel = modal.controlPoint('Cancel'); modal.pointerDown(cancel.x, cancel.y); extensions['input.frame'](app); modal.pointerUp(cancel.x, cancel.y); extensions['input.frame'](app);
+        assert.equal(extensions['input.dialog'](app), 0); assert.equal(app._mainMenu.dialog, dialog); assert.equal(fs.existsSync(file), true); assert.deepEqual(blocks, before);
+    } finally { app._modPanel = null; s.state.dispose(); }
+});
+
+test('제품 DelStateFile은 같은 편집 월드 입력에서 삭제하며 상태/월드/팔레트/이름을 바꾸지 않는다', (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    try {
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        const world = app._campaignWorld, file = writeCheckpoint(s), blocks = app._clientLocal.state(), before = Object.fromEntries(Object.entries(blocks).map(([name, bytes]) => [name, bytes.slice()])), palette = app._clientPaletteScreen.palette().slice(), name = app._clientFort.current();
+        app._runDialogCommand({ name: 'DelStateFile', argument: '0' }); assert.equal(app._clientInputQueue.peek().code, DELETE_SAVED_STATE); assert.equal(extensions['input.frame'](app), false); assert.equal(fs.existsSync(file), true);
+        app._runCampaignInputFrame(); assert.equal(fs.existsSync(file), false); assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.deepEqual(blocks, before);
+        assert.deepEqual(app._clientPaletteScreen.palette(), palette); assert.equal(app._clientFort.current(), name);
+    } finally { app._releaseCampaignWorld(); s.state.dispose(); }
+});
 
 test('실제 앱의 기존/신규 편집 요청은 다음 Poll1에서 전체 설치하고 Poll4가 별도로 공통 확정한다', (t) => {
     // 원본 사본과 신규 파일 경로가 같은 State/IPC/전체 UI 부모를 사용한다.

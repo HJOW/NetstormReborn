@@ -5,13 +5,14 @@ import { NetstormEditorState } from '../editor/netstorm-editor-state.js';
 import { NetstormEditorNameUi } from '../editor/netstorm-editor-name-ui.js';
 import { EditorGameMenus } from '../editor/editor-game-menus.js';
 import { SAVE_GO_MAIN } from '../editor/editor-save-go-main.js';
+import { DELETE_SAVED_STATE, dispatchSavedStateDelete } from '../editor/saved-state-delete-command.js';
 
 // 목록만 제공하는 호스트는 기존 목록 기능을 유지한다. 실제 파일/저장 장치가 있는 호스트만 편집 진입을 제공한다.
 export function createEditorExtensions(host) {
     const catalog = createEditorCatalogExtensions(host);
     if (typeof host?.editorFiles?.root !== 'function' || typeof host?.savedState?.path !== 'function') return catalog;
     const states = new WeakMap(); // 앱별 장기 Native owner이며 별도 전역 World/Player를 만들지 않는다.
-    // 첫 ReadFort까지 파일 root/카탈로그/State 분배기를 만들지 않는다.
+    // 첫 실제 파일/편집 명령까지 root/카탈로그/State 분배기를 만들지 않는다.
     const state = (app) => {
         let current = states.get(app);
         if (!current) {
@@ -20,21 +21,38 @@ export function createEditorExtensions(host) {
         }
         return current;
     };
+    // 뗌은 Native 파일 owner를 만들기 전 소비하며 누름일 때만 실제 장치를 선택한다.
+    const deleteCommand = (app, event) => dispatchSavedStateDelete(event, () => state(app).state.deleteSavedState());
     return { ...catalog,
         'editor.command': (app, command) => {
             if (catalog['editor.command']?.(app, command)) return true;
             const name = String(command.name).toLowerCase();
             if (name === 'newfort') { state(app).nameUi.queue(command.argument ?? 0); return true; }
             if (name === 'savegomain') { app._clientInputQueue.pushCommand(SAVE_GO_MAIN, 0, Number(command.argument) >>> 0); return true; }
+            if (name === 'delstatefile') { app._clientInputQueue.pushCommand(DELETE_SAVED_STATE, 0, 0); return true; }
             if (name !== 'readfort') return false;
             state(app).state.request(String(command.argument ?? '')); return true;
         },
         // 같은 입력 단계와 문자/붙여넣기 경계만 빌린다. World/Guide를 만들어 모달을 가장하지 않는다.
         'input.dialog': (app) => states.get(app)?.nameUi.current() ?? 0,
-        'input.frame': (app) => states.get(app)?.nameUi.frame() ?? false,
+        'input.frame': (app) => {
+            const current = states.get(app), queue = app._clientInputQueue; let handled = false;
+            if (!app._modPanel && !app._campaignWorld && !current?.nameUi.current() && queue) {
+                // World 없는 메뉴에서도 같은 큐 머리의 삭제 명령만 원래 순서로 처리한다. 다른 사건 앞을 추월하지 않는다.
+                while (queue.peek() && ((queue.peek().code & 0x03ffffff) >>> 0) === DELETE_SAVED_STATE) {
+                    const event = queue.pop(false); deleteCommand(app, event); handled = true;
+                }
+            }
+            return (states.get(app)?.nameUi.frame() ?? false) || handled;
+        },
         // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
         'input.command': (app, event) => {
             const code = (event.code & 0x03ffffff) >>> 0;
+            if (code === DELETE_SAVED_STATE) return () => {
+                // World 일반 명령은 원문 Guide/Gump 우선 전달을 거친다. 모달 우선 처리는 공유 입력 루프가 이미 수행한다.
+                if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y)) return;
+                deleteCommand(app, event);
+            };
             if (code === SAVE_GO_MAIN && app._clientGameplay.world.editor) return () => state(app).state.saveGoMain(event);
             return code === 0x02000079 || code === 0x020000ca ? () => state(app).nameUi.command(event) : null;
         },

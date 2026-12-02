@@ -10,6 +10,8 @@ import { requestFortEdit, setPendingFortName } from './fort-selection.js';
 import { EditorScenarioFiles, makeEditorScenarioFileHooks } from './editor-scenario-files.js';
 import { installNetstormEditorMainMenu, installNetstormEditorIntro } from './netstorm-editor-main-menu.js';
 import { dispatchEditorSaveGoMain, snapshotCurrentMap } from './editor-save-go-main.js';
+import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
+import { deleteClientSavedState } from './client-saved-state-delete.js';
 
 // 같은 장기 앱과 workspace를 빌린다. 생성 시 파일/World/상태 요청을 만들지 않는다.
 export class NetstormEditorState {
@@ -100,6 +102,11 @@ export class NetstormEditorState {
         return dispatchEditorSaveGoMain(event, context.local.state().next, () => snapshotCurrentMap({ owner: () => context.gameplay.player.templateOwner,
             manager: (slot) => { const bytes = owner.templateStorage.headers(); if (!Number.isInteger(slot) || slot < 0 || slot >= 9) throw new RangeError('현재 맵 저장의 Template9 범위'); return new DataView(bytes.buffer, bytes.byteOffset + slot * 20, 20).getUint32(0, true); },
             battle: () => context.storage.ownerMode.battle, fort: () => context.storage.ownerMode.fort }, { battle: (slot) => owner.snapshotBattle(slot), fort: (slot) => owner.snapshotFort(slot) }));
+    }
+
+    // 입력 부모가 누름을 선택한 뒤 같은 Client 고리와 고정 파일만 사용한다. Session·다음 State는 만들지 않는다.
+    deleteSavedState() {
+        this.#live(); return deleteClientSavedState(this.#editor.fileNames ??= new RawFileName(), this.#savedState);
     }
 
     // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.
