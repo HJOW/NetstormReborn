@@ -128,7 +128,7 @@ public sealed partial class ClientHostGame
     /// <summary>State1/2/6의 실제 파일·월드·UI 꼬리 설치다. 공통 prefix·Session 조립 뒤 파일/checkpoint/tail로 이어간다.</summary>
     /// <param name="prefixHud">참이면 실제 HUD1을 먼저 분배한다. State3 제목 뒤 continuation은 거짓으로 호출한다.</param>
     /// <returns>정상 복귀하면 Commit이며 미션 조기 반환은 checkpoint가 정한다.</returns>
-    /// <remarks>사용법은 State1/2 외곽·State6 복귀·State3 ChangedState에서 실제 Session 조립 뒤 호출한다. 미션 조기 반환(false)은 공통 확정 없이 반환한다. 정상 checkpoint 뒤 편집 모드의 English 기본 파일을 준비하며 UI·tail 본체는 후속이다.</remarks>
+    /// <remarks>사용법은 State1/2 외곽·State6 복귀·State3 ChangedState에서 실제 Session 조립 뒤 호출한다. 미션 조기 반환(false)은 공통 확정 없이 반환한다. 정상 checkpoint 뒤 편집 모드의 English 기본 파일과 같은 Session의 여섯 준비·HUD·월드 표시·tail을 순서대로 실행한다. State 공통 확정과 최종 공개는 호출자가 수행한다.</remarks>
     public LocalMissionParentResult InstallNativePreparedFortState(bool prefixHud)
     {
         CheckNativePreparedFortContract(_editor is not null, _missionSession is not null,
@@ -139,6 +139,14 @@ public sealed partial class ClientHostGame
         if (!InstallNativeExistingEditorCheckpoint(session))
             return LocalMissionParentResult.ReturnWithoutCommit;
         EnsureNativeEditorEnglish();
+        // 같은 Session의 여섯 준비 뒤 실제 HUD와 월드 표시를 설치하고 현재 State의 tail을 실행한다.
+        var startup = _startup ?? throw new InvalidOperationException("Editor UI의 실제 설정 없음");
+        InstallNativeEditorInstallUi(session, _localState, _driver.Input, NativeAfterCheckpointTailEffects(startup),
+            new HostEditorUiPreparationHooks(), () =>
+            {
+                InstallNativeEditorHud(session);
+                PrepareNativeEditorWorldDrawing(session);
+            });
         return LocalMissionParentResult.Commit;
     }
 
