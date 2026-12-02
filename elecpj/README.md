@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계: **EL-0~EL-4, EL-5a·b·c1·c2, EL-11a·b1·b2·e, EL-8a·b1·b2a~b2d4·c1 완료.** E1542~E1549에서 실제 Session의 덱·Territory·Subscriber·CoreData를 연결했고 EL-8b2d5 기존/신규 맵 설치 접합을 진행 중이다. 메인 메뉴 Edit는 목록·두 열 스크롤까지이며 맵 열기·새 맵의 편집 Session/GUI는 후속이다. 단계별 진행과 다음 순서는 [LEFT_JOBS.webpj.md 7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창 시험에는 AGENTS.md의 실행 확인 규칙을 적용한다.
+> 현재 단계: **EL-0~EL-4, EL-5a·b·c1·c2, EL-11a·b1·b2·e, EL-8a·b1·b2·c 완료(상위 5/14).** E1542~E1602에서 편집을 실제 Session에 접합해 메인 메뉴 Edit 목록에서 기존/새 맵을 실제 편집 화면으로 열고 Save as 저장·재열기·메인 메뉴 복귀와 다리 품질·SetOwner·Hard 다리 삭제를 연결했으며, cpppj와의 Fort 양방향 교차 열기를 확인했다. 2026-12-02 사용자 요청으로 E1602 뒤 일시 중지 중이며 객체 이동/배치·섬·Test Battle·시나리오 UI와 최초 Edit 로딩창(EL-EDLOAD)은 후속이다. 단계별 진행과 다음 순서는 [LEFT_JOBS.webpj.md 7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창 시험에는 AGENTS.md의 실행 확인 규칙을 적용한다.
 
 ## 폴더 구조
 

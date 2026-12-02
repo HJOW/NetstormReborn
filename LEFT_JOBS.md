@@ -1,8 +1,8 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
-**제품 1435 / 11.01 · 10차 정리 2026-12-02(HJOW-Athlon, 문서 정리1436) · 최신 ZIP1431(제품1428·MOD 제작 안내/예제·2,136항목) · M8 관문1327 · 일본어 최종 관문1362 · 출력 프레임 기본/향상 CP1390·배포1391 · 6개 언어 CP1392~1394 · QuickJS 모딩 CP-MOD-1~5 완료1396~1429·DN 계획1430·제작 안내1431 · 사제 훈련 완료 기록1433 · 메뉴 타이틀 높이1435 · 남은 cpppj 필수 구현 없음(보류 D1/D8·사용자 확인) · 새 ID 중도 참가 추가 안 함 · CD 실행 복원 보류 · elecpj 신설(2026-12-01, WB 인계) · 마지막 디컴파일 HJOW-Athlon**
+**제품 1435 / 11.01 · 11차 정리 2026-12-02 2차(HJOW-Athlon, 문서 정리1437) · 최신 ZIP1431(제품1428·MOD 제작 안내/예제·2,136항목) · M8 관문1327 · 일본어 최종 관문1362 · 출력 프레임 기본/향상 CP1390·배포1391 · 6개 언어 CP1392~1394 · QuickJS 모딩 CP-MOD-1~5 완료1396~1429·DN 계획1430·제작 안내1431 · 사제 훈련 완료 기록1433 · 메뉴 타이틀 높이1435 · **새 요청 최초 Edit 로딩창 CP-EDLOAD-1~3 등록(착수 지시 대기)** · 그 밖의 cpppj 필수 구현 없음(보류 D1/D8·사용자 확인) · 새 ID 중도 참가 추가 안 함 · CD 실행 복원 보류 · elecpj 신설(2026-12-01, WB 인계) · 마지막 디컴파일 HJOW-Athlon**
 
-현재 상태·남은 작업·유효한 규칙만 유지한다. 정리 직전 원문 전체는 [1435 보관본](LEFT_JOBS.old.md#archive-20261202-through-1435)에, 그 앞 정리의 원문은 [1433 보관본](LEFT_JOBS.old.md#archive-20261201-through-1433)에 보존했다. 이전 이력은 [7절](#refs), 단위별 구현·검증은 아래 근거 문서를 따른다. [dotnetpj](LEFT_JOBS.dotnetpj.md)·[webpj·elecpj](LEFT_JOBS.webpj.md)는 각 인계 문서가 기준이다.
+현재 상태·남은 작업·유효한 규칙만 유지한다. 정리 직전 원문 전체는 [1436 보관본](LEFT_JOBS.old.md#archive-20261202-through-1436)에, 그 앞 정리의 원문은 [1435 보관본](LEFT_JOBS.old.md#archive-20261202-through-1435)에 보존했다. 이전 이력은 [7절](#refs), 단위별 구현·검증은 아래 근거 문서를 따른다. [dotnetpj](LEFT_JOBS.dotnetpj.md)·[webpj·elecpj](LEFT_JOBS.webpj.md)는 각 인계 문서가 기준이다.
 
 <a id="now"></a>
 
@@ -10,22 +10,22 @@
 
 ### 0.1 현재 위치와 재개 기준
 
-**현재 위치(2026-12-02).** 제품1435/11.01은 6개 언어·출력 기본/향상·해상도별 FSR·QuickJS 모딩(단일 플레이 API·모드 관리·로컬 LAN 구성 일치/기존 ID 복구)을 포함하며 최신 배포는 ZIP1431(제품1428·2,136항목)이다. 2026-11-29 결정의 CP-MOD-1~5(1396~1429)와 후속1430~1431을 마쳤고, 1433에서 사제 훈련1·2단계 공식 완료 키 기록을, 1435에서 사용자 요청의 메인 메뉴 titleMenu 화면 높이 확대(같은 요청 DN1.415·WB/EL E1541)를 반영했다([1절](#done)·[1435 근거](docs/main-menu-full-height-20261201.md)). **사용자 지정 cpppj 작업은 모두 끝났고 남은 cpppj 필수 구현은 없다.** 남은 것은 보류 결정(D1·D8, [0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))·DN/WB/EL 후속(각 인계)이다. 작업/마지막 디컴파일 PC는 **HJOW-Athlon**, 원문 변경·재디컴파일 없음이다.
+**현재 위치(2026-12-02).** 제품1435/11.01은 6개 언어·출력 기본/향상·해상도별 FSR·QuickJS 모딩(단일 플레이 API·모드 관리·로컬 LAN 구성 일치/기존 ID 복구)을 포함하며 최신 배포는 ZIP1431(제품1428·2,136항목)이다. 2026-11-29 결정의 CP-MOD-1~5(1396~1429)와 후속1430~1431을 마쳤고, 1433에서 사제 훈련1·2단계 공식 완료 키 기록을, 1435에서 사용자 요청의 메인 메뉴 titleMenu 화면 높이 확대(같은 요청 DN1.415·WB/EL E1541)를 반영했다([1절](#done)·[1435 근거](docs/main-menu-full-height-20261201.md)). 정리1437 중 사용자 요청으로 **최초 Edit 목록 이관 동안의 로딩창 표시(CP-EDLOAD-1~3, [0.11](#edit-first-load))**를 등록했다(문서만, 착수 지시 대기). **그 밖의 사용자 지정 cpppj 작업은 모두 끝났다.** 남은 것은 보류 결정(D1·D8, [0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))·DN/WB/EL 후속(각 인계)이다. 작업/마지막 디컴파일 PC는 **HJOW-Athlon**, 원문 변경·재디컴파일 없음이다.
 
-**AGENTS 변경(2026-12-01, 사용자 커밋).** ① `5920ad91b`·`3d4fe4701`·`29286ba26`: **elecpj(Electron 판)** 신설로 클론은 네 가지 버전이 됐다. webpj 소스를 공유하고 웹에서 뺀 Edit·멀티플레이·게임 종료·해상도/전체화면·파일 저장/로그·업스케일링을 더하며, Edit·멀티플레이는 cpppj를 분석해 만들고 Windows에서는 cpppj와 같은 `%USERPROFILE%\Saved Games\Netstorm` 경로·파일 형식을 쓴다(로컬 서버 내장, [WB 인계 7절](LEFT_JOBS.webpj.md#elecpj), 커밋 코드 WB). ② `a654bcc82`·`407527a9a`~`b597a149e`: dotnetpj 후순위에 맥(애플실리콘)과 16차 DLSS 4.5 도입 검토가 더해졌다([DN 인계](LEFT_JOBS.dotnetpj.md#now)). ③ `4b9eb5a34`(webpj 표기 오타)·`309ffd034`(공통 글꼴 줄: webpj는 Google Fonts CDN, elecpj는 배포판 `fonts`의 웹폰트): elecpj 글꼴 문구 충돌이 풀려 2026-12-01 사용자 결정(WB D-EL-4)과 같아졌다. cpppj 1~15차 범위는 바뀌지 않았다. **cpppj에서 options.cfg·진행·fort/english·LAN 패킷 형식을 바꾸면 webpj([3.6](LEFT_JOBS.webpj.md#cpp-delta))와 함께 elecpj(7절)에도 영향을 기록한다.**
+**AGENTS 변경(2026-12-01, 사용자 커밋 `5920ad91b`~`309ffd034`, 모두 반영).** elecpj(Electron 판) 신설로 클론은 네 가지 버전이 됐다(webpj 소스 공유, Edit·멀티플레이는 cpppj 분석 기준, Windows에서는 cpppj와 같은 `%USERPROFILE%\Saved Games\Netstorm` 경로·파일 형식, [WB 인계 7절](LEFT_JOBS.webpj.md#elecpj)). dotnetpj 후순위에 맥과 16차 DLSS 4.5 검토가 더해졌고([DN 인계](LEFT_JOBS.dotnetpj.md#now)), 공통 글꼴 줄은 webpj CDN·elecpj 배포판 `fonts` 웹폰트로 정리돼 WB D-EL-4 결정과 같다. cpppj 1~15차 범위는 바뀌지 않았다. 커밋별 서술은 [1436 보관본](LEFT_JOBS.old.md#archive-20261202-through-1436)에 있다. **cpppj에서 options.cfg·진행·fort/english·LAN 패킷 형식을 바꾸면 webpj([3.6](LEFT_JOBS.webpj.md#cpp-delta))와 함께 elecpj(7절)에도 영향을 기록한다.**
 
 | 구분 | 현재 기준 / 다음 행동 |
 | --- | --- |
 | 제품·배포 | 제품1435/11.01(1433 사제 훈련 완료 기록·1435 메뉴 타이틀 높이)·최신 배포1431(제품1428·2,136항목, 1433·1435 수정 미포함). ZIP1429의 MOD/off·삭제/오류 복구9프로세스 관문과 ZIP1431 동봉 제작 예제 실제1프로세스·종료0, 설치/보호 불변. [최신 배포/감사](docs/exe/cpp-mod-author-guides-1431-20261130.md) |
-| 현재 작업 | **문서 정리1436 완료 — 새 지시 대기.** 다음 cpppj 단위는1437이다. CP-MOD-1~5·후속1430~1431([0.10](#cpp-modding))·사제 훈련 완료 기록1433·메뉴 타이틀 높이1435를 마쳤다. D1/D8 보류·D4/0.3 사용자 확인을 유지하고 DN·WB/EL 상태는 각 인계를 따른다. |
+| 현재 작업 | **문서 정리1437 완료 — 새 지시 대기.** 다음 cpppj 단위는1438이다. 정리 중 사용자 요청으로 등록한 CP-EDLOAD-1~3([0.11](#edit-first-load), cpppj·DN·EL 공통, webpj 제외)은 문서만 반영했고 착수 지시를 기다린다. CP-MOD-1~5·후속1430~1431([0.10](#cpp-modding))·사제 훈련 완료 기록1433·메뉴 타이틀 높이1435는 마쳤다. D1/D8 보류·D4/0.3 사용자 확인을 유지하고 DN·WB/EL 상태는 각 인계를 따른다. |
 | 사용자 결정(2026-11-29) | ① **출력 프레임 기본/향상:** CP1390·배포1391, WB E1503 완료, DN-FR-1~4 미구현([0.9](#output-frame-quality)). ② **6개 언어:** CP1392~1394, WB E1504 완료, DN-LANG-1~4 미구현([2.2](#language-expansion)). ③ **QuickJS 모딩:** CP-MOD-1~5 완료1396~1429, WB 계약/기준 구현 E1470~E1484 완료, DN은 MOD-1 계약만 완료(WB E1470)·MOD-2~5 미구현(D7). elecpj는 공유 소스로 WB 결과를 쓴다([WB 7절](LEFT_JOBS.webpj.md#elecpj)). |
 | LAN | 상대 봇1364~1370·골렘1373·추가 건설1374·기존 ID 복구1375·최신 제품 재확인1380(공유7,305/로컬51·SP 일치·세 종료0)을 마쳤다. **D9: 원본대로 전투 중 새 ID 참가를 추가하지 않는다.** elecpj의 LAN·내장 로컬 서버는 이 cpppj 구현을 분석 기준으로 삼는다(TCP가 어려우면 외부 서버 없는 대체 통신·elecpj끼리 호환만 허용, AGENTS). [봇 안내](docs/testing/cpp-lan-opponent-guide.md)·[공통 LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md) |
 | 기존 관문 | 최신 M8 관문1327(제품1326)·일본어 최종 관문1362는 당시 범위의 완료 기록으로 유지한다. 이후 집중/실행 검증을 전수 관문 재실행으로 세지 않는다. [3절](#final-gate)·[검사 기준선](#baselines) |
-| WB 후속 | **완료:** 공통 후속(튜토리얼 안내 E1386~E1389, 정지 커서·가격/난이도·1280 해상도·스커미시 아이콘·생산 격자 E1486~E1492, 출력 프레임 E1503, 6개 언어 E1504(FSR 자동 전환은 웹 제외), 모딩 공통 계약/기준 구현 E1470~E1484, 사제 훈련 완료 기록 E1505, 한국어 메뉴 버튼 폭 E1518, 메뉴 타이틀 높이·클릭 시작 배경 E1541)과 cpppj 변경 판정(E1511, 정리1436의 `node webpj/tools/port-map.mjs` 재실행도 판정 필요0행). **남음:** 대응표 밖 새 cpppj 파일46개의 재기준선 등록(기준선 `225553df`), DN MOD-2~4 뒤 모딩 공통 적합성 대조, M4 사용자 확인·M5 물리 환경. webpj 글꼴은 AGENTS `309ffd034` 뒤에도 현행(갈무리11 woff2 직접 제공·그 밖 CDN)을 유지한다(2026-12-02 사용자 결정, WB 3.5). [WB 인계](LEFT_JOBS.webpj.md#next)·[3.6](LEFT_JOBS.webpj.md#cpp-delta) |
-| EL 후속 | 2026-12-01 신설, 상위 **5/14**(EL-0~4 완료, EL-5·8·11 일부). E1521~E1540에서 전체화면 전환/복구·가장자리 스크롤(EL-5c1·c2), 패키징·원본 아이콘·favicon/창 아이콘·Windows x64/ARM64 ZIP(EL-11a·b1·b2·e, [0.8](#exe-icon)), Edit 목록·보호 파일과 편집 부모·Fort 저장 장치(EL-8a·b1~b2d4·c1, 실제 편집 Session 미연결)를 마쳤다. **사용자 요청 일시 중지**, 재개는 E1542·EL-8b2d5a(실제 저장소 접합)부터다. **cpppj 기준 남은 일:** EL-8 나머지(편집 Session·입력·섬/다리·저장/cpppj 교차 열기·Test Battle·시나리오 UI), EL-9 LAN·내장 로컬 서버(`cpppj/src/root`·3.6 LAN10행·대응표 밖 LAN14파일), EL-6 FSR(cpppj `fsr1` 저장), EL-10 Edit/MP 알려진 버그13건. 그 밖에 MCP(EL-7)·리눅스/맥 배포·보안(EL-12), 물리 확인(다중 모니터·ARM64 실기)이 남는다. 사용자 결정: 글꼴 로컬 내장(D-EL-4, AGENTS `309ffd034` 반영)·인트로 당분간 제외·`Netstorm.exe` 외 실행 파일 없음. [WB 7절](LEFT_JOBS.webpj.md#elecpj) |
-| DN 후속 | **완료:** 가격/난이도·정지 커서1.215, 생산 격자 DN-GRID-1~2 1.230, 메뉴 타이틀 높이1.415. **현재:** 1.395~1.414에서 H-1f1b22를 닫고 Game 준비 API·고정 수신(건설·비용/환불·폭발/붕괴·의식·크랩·동맹 등)·Session50행 등록 본체·운반체 회피·비용 표시 본체를 이었다(시험 명시 호출로만 검증). 정기1.414 8,878통과·실패0 뒤 2026-12-01 사용자 요청 일시 중지, R4 2/8·R5 2/5·L2 0/34·아직 플레이 불가. 재개는 H-1f1b21b1~b4(자동 설치·호출) → 21c~e → H-1f1b23 → H-1f1c1~c3([DN 인계](LEFT_JOBS.dotnetpj.md#now)). **남음:** DN-RES-1~4(1.229 부분)·DN-TUT-1~4·DN-FR-1~4·DN-LANG-1~4·MOD-1-CP/MOD-2~5([계획1430](docs/dotnet-modding-port-plan-20261130.md))·스커미시 아이콘1387·DN-MP-02~08·추가 요구1328~1330·Reset All·사제 훈련1433·최초 실행/글꼴/창 아이콘([0.6](#first-run)~[0.8](#exe-icon))·리눅스/맥·DN-DLSS-1~3. 언어 무관 재반영 후보는 CP1428 전투 Players 메뉴 네 장치·`MenuReportText` 교정, CP1433 `Mission.cpp`(DN `MissionScript.cs`·`GuideMissionScriptLifetime.cs` base 미갱신)이고, CP1435 대응 PORT_MAP 12행도 base 미갱신이다(구현은1.415). 계약: [튜토리얼](docs/tutorial-objectives-porting-20261127.md)·[생산 격자1386](docs/exe/cpp-production-grid-parent-loss-1386-20261129.md)·[LAN](docs/dotnet-cpp-lan-followup-20261126.md). |
+| WB 후속 | **완료:** 공통 후속(튜토리얼 안내·정지 커서/가격/난이도·1280 해상도·스커미시 아이콘·생산 격자·출력 프레임·6개 언어·모딩 공통 계약/기준 구현·사제 훈련 기록·한국어 버튼 폭·메뉴 타이틀, E1386~E1541)과 cpppj 변경 판정(E1511, 정리1437 `node webpj/tools/port-map.mjs` 재실행도 판정 필요0행). E1542~E1602의 webpj 몫은 elecpj 편집용 공유 소스 확장(웹 기본 동작 불변)과 사용자 캠페인2-4·2-5·3-1 직접 완주 기록(E1550)이며 최신 정기 웹 전체는 E1600 Node26·Node22 각7,122/7,122다. **남음:** 대응표 밖 새 cpppj 파일46개 재기준선 등록(기준선 `225553df`), DN MOD-2~4 뒤 모딩 적합성 대조, M4 사용자 확인·M5 물리 환경. Edit가 없어 CP-EDLOAD는 해당 없다. webpj 글꼴은 현행(갈무리11 woff2 직접 제공·그 밖 CDN) 유지(2026-12-02 사용자 결정, WB 3.5). [WB 인계](LEFT_JOBS.webpj.md#next)·[3.6](LEFT_JOBS.webpj.md#cpp-delta) |
+| EL 후속 | 2026-12-01 신설, 상위 **5/14**(EL-0~4 완료, EL-5·8·11 일부). E1540까지 전체화면·가장자리 스크롤·패키징/원본 아이콘·Windows x64/ARM64 ZIP([0.8](#exe-icon))·Edit 목록/편집 부모를 마쳤고, E1542~E1602에서 편집을 실제 Session에 접합(EL-8b2)해 기존/새 맵 열기·Save as 저장/재열기·메인 메뉴 복귀와 다리 품질·SetOwner·Hard 다리 Destroy를 실제 창에서 연결했으며, Electron 저장 Fort의 cpppj 양방향 교차 열기(7,269자산·896다리 일치)로 EL-8c를 마쳤다(E1602). **2026-12-02 사용자 요청으로 E1602 뒤 일시 중지**, 재개는 E1603·EL-8b4b2b2b(다른 TYPE 객체 메뉴)부터다. **cpppj 기준 남은 일:** EL-8 나머지(객체 이동/배치·섬·Test Battle·시나리오 UI·특별 복귀), 최초 Edit 로딩창 EL-EDLOAD-1~2([0.11](#edit-first-load), 순서는 사용자 지시), EL-9 LAN·내장 로컬 서버(`cpppj/src/root`·3.6 LAN10행·대응표 밖 LAN14파일, EL-9a1~a5), EL-6 FSR(cpppj `fsr1` 저장), EL-10 Edit/MP 알려진 버그13건. 그 밖에 MCP(EL-7)·리눅스/맥 배포·보안(EL-12)·물리 확인(다중 모니터·ARM64 실기). 사용자 결정: 글꼴 로컬 내장(D-EL-4)·인트로 당분간 제외·`Netstorm.exe` 외 실행 파일 없음. [WB 7절](LEFT_JOBS.webpj.md#elecpj) |
+| DN 후속 | **완료:** 가격/난이도·정지 커서1.215, 생산 격자 DN-GRID-1~2 1.230, 메뉴 타이틀 높이1.415. **현재:** 2026-12-02 재개 뒤 1.416~1.439에서 H-1f1(실제 장치 자동 설치·호출·표시와 Builder 설치·유일 NativeLoaded 공개)과 H-1f2(자동 Fort State·Poll 게이트)를 닫았다. R4 2/8·R5 2/5·L2 0/34·아직 플레이 불가. 다음은 H-1f3a(tail InstallUi·Devastation 실제 설치·합동 복귀) → H-1f3b~c → H-1f4a~c → H-1g1~3이며 1.436 차례 정기 회귀가 누락돼 다음 단위 커밋 전에 실행한다(마지막 정기1.432 8,929통과·실패0, [DN 인계](LEFT_JOBS.dotnetpj.md#now)). **남음:** DN-RES-1~4·DN-TUT-1~4·DN-FR-1~4·DN-LANG-1~4·MOD-1-CP/MOD-2~5([계획1430](docs/dotnet-modding-port-plan-20261130.md))·최초 Edit 로딩창 DN-EDLOAD-1~2([0.11](#edit-first-load), `cf570` 로딩창 이식 선행)·스커미시 아이콘1387·DN-MP-02~08·추가 요구1328~1330·Reset All·사제 훈련1433·최초 실행/글꼴/창 아이콘([0.6](#first-run)~[0.8](#exe-icon))·리눅스/맥·DN-DLSS-1~3. 언어 무관 재반영 후보는 CP1428 Players 메뉴 네 장치·`MenuReportText`, CP1433 `Mission.cpp`이고 CP1433·CP1435 대응 일부 행은 base 미갱신이다(PORT_MAP base 재대조 461행/cpp175파일). 계약: [튜토리얼](docs/tutorial-objectives-porting-20261127.md)·[생산 격자1386](docs/exe/cpp-production-grid-parent-loss-1386-20261129.md)·[LAN](docs/dotnet-cpp-lan-followup-20261126.md). |
 | 보류·사용자 확인 | CD10.72 실행 복원(D1)·한국어 선명도(D8)는 보류다. 자연 완주·실물 LAN·물리 입력/다른 모니터·DPI/Windows11·ARM·탐색기 아이콘·출력 프레임 육안/청취·모국어 문장 교정은 [0.3](#user-checks), 필요한 결정/자료는 [0.2](#decisions)를 따른다. |
-| 후속 시 | 구체적 보류/제보 항목의 새 지시가 있으면 다음 번호(1437)부터 새 단위로 연다. 현재 진행 중인 실행 goal은 없다([5절](#rules-verify)). 자동 플레이는 먼저 [AI 검사 안내](docs/testing/cpp-autoplay-test-guide.md)를 읽고 [도구](tools/cpp_campaign_autoplay.py)를 사용한다. MP·MOD LAN 계약은 [DN 후속](docs/dotnet-cpp-lan-followup-20261126.md)·[공통 LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md)과 공유하되 CP 검증을 DN/EL 검증으로 세지 않는다. |
+| 후속 시 | 구체적 보류/제보 항목의 새 지시(CP-EDLOAD-1~3 착수 포함)가 있으면 다음 번호(1438)부터 새 단위로 연다. 현재 진행 중인 실행 goal은 없다([5절](#rules-verify)). 자동 플레이는 먼저 [AI 검사 안내](docs/testing/cpp-autoplay-test-guide.md)를 읽고 [도구](tools/cpp_campaign_autoplay.py)를 사용한다. MP·MOD LAN 계약은 [DN 후속](docs/dotnet-cpp-lan-followup-20261126.md)·[공통 LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md)과 공유하되 CP 검증을 DN/EL 검증으로 세지 않는다. |
 
 <a id="user-requests-20261123"></a>
 
@@ -104,7 +104,7 @@
 | 2차 Windows10/11 | 호환 구현 마감 | 다른 모니터/DPI·Windows11/ARM 실기 |
 | 3차 LAN·Outpost | 구현·정적 대조 마감, TCP 상대 봇 실행 검증1364~1370·1373~1375·1380(기존 참가자 복구까지 완료), MOD 구성 일치/불일치·기존 ID 복구 TCP 관문1411~1428 완료 | D9 원본 범위 확정([0.1](#now)), 실물 LAN은 사용자 확인 |
 | 4차 MCP·와이드 | 구현 마감, 1384에서 최대1280×720·800·960·1024로 변경(AGENTS `33aae129b`) | 구체적 누락 제보 시 재개 |
-| 5차 사용자 홈·맵 목록 | 구현·읽기 전용 설치 확인 | 실제 Program Files/UAC |
+| 5차 사용자 홈·맵 목록 | 구현·읽기 전용 설치 확인 | 실제 Program Files/UAC, 최초 Edit 이관 로딩창 CP-EDLOAD-1~3([0.11](#edit-first-load)) |
 | 6차 한국어 | K1~K5·갈무리11 전환/상수 분리1322 완료 | 사람 검수·물리 입력·다른 DPI, 전체화면 글자 선명도는 D8 |
 | 7차 오류·상세 로그 | 완료·1377 표시/Regular 문맥 보완18/18 | 던진 위치 스택 없음·ARM64 레지스터 미구현 |
 | 8차 AA·FSR1.0 | 구현 마감, AA 기본OFF·FSR은1389에서 해상도별 자동ON/OFF·직접 선택 제거, 1384의 출력1920·2560·3840 폭(입력1280) | 실물4K·성능·물리 출력 |
@@ -176,7 +176,7 @@
 
 ### 0.9 출력 프레임 — 기본/향상 공통 계약(2026-11-29 사용자 결정)
 
-**CP1390 구현/제품 검증·배포1391, WB E1503 완료. DN-FR-1~4는 미구현이며 DN은1.414 뒤 2026-12-01 사용자 요청으로 일시 중지한 상태다(재개 뒤 R9에서 진행).** CP는 관련439검사·실제 메뉴/미션/영상/표시 전환·기준 상태/화면 대조와 ZIP1391 검증을 마쳤다([1390](docs/exe/cpp-frame-output-1390-20261129.md)·[1391](docs/exe/cpp-frame-output-package-1391-20261129.md)). WB는 Node26 전체7,048/7,048·Chromium11경로·lint/번들을 확인했다([E1503](docs/webpj-frame-output-basic-20261129.md)). 이 사용자 결정이 AGENTS.md의 이전60/120 목표와 F1~F5를 대체하며 AGENTS.md는 수정하지 않는다.
+**CP1390 구현/제품 검증·배포1391, WB E1503 완료. DN-FR-1~4는 미구현이다(DN은 2026-12-02 재개 뒤 1.439까지 R4 H-1 결선을 진행했고 R9에서 진행한다).** CP는 관련439검사·실제 메뉴/미션/영상/표시 전환·기준 상태/화면 대조와 ZIP1391 검증을 마쳤다([1390](docs/exe/cpp-frame-output-1390-20261129.md)·[1391](docs/exe/cpp-frame-output-package-1391-20261129.md)). WB는 Node26 전체7,048/7,048·Chromium11경로·lint/번들을 확인했다([E1503](docs/webpj-frame-output-basic-20261129.md)). 이 사용자 결정이 AGENTS.md의 이전60/120 목표와 F1~F5를 대체하며 AGENTS.md는 수정하지 않는다.
 
 | 설정 | cpppj·dotnetpj | webpj |
 | --- | --- | --- |
@@ -214,6 +214,21 @@
 <a id="cpp-mod-post"></a>
 
 **CP-MOD-5 직후 후속(2026-11-30 사용자 요청) — 완료.** CP-POST-MOD-1 DN 모딩 계획 동기화1430([DN MOD-1~5](LEFT_JOBS.dotnetpj.md#dotnet-modding)·[CPP→DN 대응표](docs/dotnet-modding-port-plan-20261130.md), DN 코드/실행 없음)과 CP-POST-MOD-2 MOD 제작자용 [한국어](docs/modding/mod-development.ko.md)/[English](docs/modding/mod-development.en.md) 안내·예제 동봉 ZIP1431(한글 경로 사본 hello 예제 실제 VM/세션·tick 로그·종료0, [근거](docs/exe/cpp-mod-author-guides-1431-20261130.md)·[감사](cpppj/mod-author-guides-1431.json))을 마쳤다.
+
+<a id="edit-first-load"></a>
+
+### 0.11 최초 Edit 목록 이관 로딩창 — CP·DN·EL 공통(2026-12-02 사용자 요청, 문서만 등록)
+
+**사용자 요청(2026-12-02 정리 중).** 최초 게임 실행 뒤 메인 메뉴에서 Edit(사용자 정의 캠페인)를 누르면 렉이 오래 걸리고 그 뒤 사용자 정의 캠페인 목록이 나타난다. 사용자는 이 동안 사용자 정의 캠페인 파일을 생성해 저장하는 것으로 보았다. **이 작업 동안 캠페인 진입 때 뜨는 로딩창을 띄운다.** 대상은 cpppj·dotnetpj·elecpj이고 Edit가 없는 webpj는 해당하지 않는다. 일단 문서에만 반영했으며 구현은 착수 지시를 기다린다.
+
+- **원인 후보(정적 확인, 측정 전).** 첫 목록 갱신(`UberGump.cpp` `mapCatalog_->Refresh` → `enumeratePaths`)이 `EditorCatalogWorkspace::Enumerate`(`EditorMapCatalogFiles.cpp`)에서 `ImportDisk`를 불러 설치 폴더의 loose 맵 파일을 사용자 `CustomMaps`로 복사하고 `Editor` 폴더의 잠금·이관 장부에 기록한다. 5차 배치로 장부 쓰기는 한 번으로 줄였지만 복사는 메뉴 처리 중 동기로 진행된다. elecpj 실제 배포판의 첫 진입은 약500개를 이관했다([E1530](docs/elecpj-editor-list-ui-20261201.md)). DN `EditorCatalogWorkspace.cs`·EL `elecpj/main/editor-catalog-workspace.js`도 같은 최초 이관 구조다. 목록 분류의 Template 읽기(`SoloMapCatalog`) 등 다른 몫은 CP-EDLOAD-1에서 측정해 가른다.
+- **로딩창.** 캠페인 진입 때 쓰는 원문 `cf570` HTML 안내창(`RawMenuControls::ShowMissionLoading`·`MissionLoadingMessage.cpp`, 현재 문구 "Starting Mission...")과 같은 창·배치를 쓴다. 문구는 의미가 다른 "Starting Mission..." 대신 기존 번역 키 `Loading`·`Please Wait` 재사용을 우선하고, 새 문구가 필요하면 6개 언어 공통 번역표에 키를 더한다.
+- **범위 밖.** 목록 내용·순서·50행 창/스크롤과 이관 정책(복사 대상·장부 형식)은 바꾸지 않는다. 사용자가 본 '두 줄' 목록은 원본 Edit 목록의 50행 두 열 배치로 보이며(E1530 관측과 같음) 결함이면 별도 제보 단위로 연다.
+
+- [ ] **CP-EDLOAD-1 원인 계측.** 빈 사용자 홈(최초 실행 상태)에서 첫 Edit 클릭과 두 번째 클릭의 이관 파일 수·바이트와 단계별 소요(복사·장부·목록 분류·그리기)를 진단 로그로 측정해 렉의 주 원인과 로딩창 판정 조건(예: 장부상 이관할 항목이 남아 있을 때)을 정한다. 완료 기준: 측정값과 판정 조건을 단위 문서에 기록.
+- [ ] **CP-EDLOAD-2 로딩창 표시.** 판정 조건이 참이면 이관 전에 로딩창을 만들어 실제 화면에 한 번 출력한 뒤 이관하고, 끝나면 닫고 기존과 같이 목록을 연다. 이관 동안 다른 메뉴 입력이 끼어들지 않게 하고 오류가 나면 로딩창을 닫은 뒤 기존 오류 처리로 넘긴다. 완료 기준: 첫 클릭의 렉 동안 로딩창이 보이고, 이관이 필요 없는 두 번째 이후 클릭에는 나타나지 않는다.
+- [ ] **CP-EDLOAD-3 검증·계약.** 빈 사용자 홈 사본 실제 GUI(첫/두 번째 클릭 화면 캡처), 변경 전과 같은 이관 결과(작업본 파일·장부 바이트)와 목록 순서, 기존 Edit/목록 집중 검사, 보호 원본 불변을 확인하고 DN/EL이 따를 판정 조건·문구를 기록한다. 완료 기준: 모든 확인 통과와 계약 기록.
+- **DN/EL 후속.** DN은 미션 로딩창(`cf570`) 자체가 아직 이식되지 않아 그 이식이 선행이다([DN-EDLOAD-1~2](LEFT_JOBS.dotnetpj.md#edit-first-load)). EL은 공유 미션 로딩창(`webpj/www/ui/mission-loading-window.js`)을 이관 IPC 전에 그리며 webpj 동작은 바꾸지 않는다([EL-EDLOAD-1~2](LEFT_JOBS.webpj.md#el-edit-first-load)). 두 판본은 CP-EDLOAD-3의 판정 조건·문구를 따른다.
 
 <a id="done"></a>
 
@@ -347,7 +362,7 @@ ZIP: `extracted/cpp-m8-1327/NetstormReborn-11.01-cpppj.zip`(205,883,413바이트
 6. 제품은 Netstorm.exe·11.01·Patch Credits(HJOW/AI/카피라이트)를 유지한다. 무인자 GUI/--help/--run/분석 CLI/--quickjs-selftest, EXE 옆 game/netstorm.tarc 우선·원본 자동 탐색 금지, 배포 스크립트의 무인자 경로 입력/빈 값 취소·에셋/글꼴/라이선스 동봉을 보존한다.
 7. 외부 접속은 [정책](docs/exe/cpp-external-services-20261101.md)·[목록](cpppj/external-endpoints-20261101.json)에 기록하며 폐기 클라이언트 검증은 비활성화한다.
 8. 응답·새 주석은 한국어, 새 코드/문서는 UTF-8이다. 네임스페이스·상수·함수·구조체·클래스·멤버·반복문 주석, AGENTS 번역명·외부 fonts 규칙을 따른다. **LEFT_JOBS.md는 CRLF**로 저장한다. 원시/fixture/`-text` 소스의 기존 바이트·혼합 줄바꿈은 국소 수정으로 보존한다. 코드 줄 중간의 `//`가 뒤 코드를 삼키지 않게 한다.
-9. 현행 지시가 옛 보고서의 "다음"보다 우선한다. **남은 cpppj 필수 구현은 없다**(CP-MOD-1~5·후속1430~1431 완료). 요구 등록 문서 작업을 구현 재개나 게임 실행 허용으로 세지 않는다. D9는 원본 범위 유지로 확정됐고 CD 실행 복원(D1, [CD-R1~R4](#cd1072-resume))·D8은 보류다. DN/WB/EL 후속은 각 인계의 미완료 작업으로 유지하고 해당 프로젝트 재개 지시에 따른다.
+9. 현행 지시가 옛 보고서의 "다음"보다 우선한다. **남은 cpppj 필수 구현은 2026-12-02 등록한 CP-EDLOAD-1~3([0.11](#edit-first-load))뿐이며 착수 지시를 기다린다**(CP-MOD-1~5·후속1430~1431 완료). 요구 등록 문서 작업을 구현 재개나 게임 실행 허용으로 세지 않는다. D9는 원본 범위 유지로 확정됐고 CD 실행 복원(D1, [CD-R1~R4](#cd1072-resume))·D8은 보류다. DN/WB/EL 후속은 각 인계의 미완료 작업으로 유지하고 해당 프로젝트 재개 지시에 따른다.
 10. **LEFT_JOBS 정리 요청 시**(AGENTS.md `1fc63cb1a`): 정리 직전 원문 전체를 [LEFT_JOBS.old.md](LEFT_JOBS.old.md) 끝에 앵커·SHA-256과 함께 보관한 뒤 만료·상세 불필요 내용은 요약만 남기고, 완료됐는데 미표시인 항목을 점검하며, 너무 큰 작업 단위는 완료 기준이 있는 세부 단위로 나눈다.
 
 ```powershell
@@ -358,10 +373,11 @@ cmake --build cpppj/build --config Release --target NetstormCpp NetstormRoot --p
 
 ## 7. 근거·보관
 
-**2026-12-02 정리(문서 정리1436, 10차).** [1435 전문](LEFT_JOBS.old.md#archive-20261202-through-1435)을 보관하고 ① 0절 머리의 CP1435 완료 문단을 0.1 현재 위치와 1절 행으로 합치고, 0.1 AGENTS 변경 문단과 WB·EL·DN 행의 옛 경과를 요약했다. ② 제품1433→1435(0.5 EXE SHA-256 실측), 0.8 elecpj '아이콘 미적용'→E1523~E1524 적용, AGENTS `4b9eb5a34`·`309ffd034`(공통 글꼴 줄이 WB D-EL-4 결정과 같아짐)를 0.1·0.7·2.2에 반영했다. WB·EL·DN 행을 각 인계 정리 결과(E1541 판정 필요0행 재확인·EL 5/14와 E1521~E1540·DN 1.414 뒤 중지)로 고쳤다. 완료 미표시 cpppj 항목은 없었다. ③ 새로 나눌 cpppj 단위는 없다(보류 CD-R1~R4·D8과 사용자 확인뿐). 정리 직후 사용자 결정(webpj 글꼴 현행 유지·DN H-1f1b21b4 위치 유지·새 세부 단위 유지)과 사용자의 README 개요 '4가지' 수정을 함께 반영했다.
+**2026-12-02 2차 정리(문서 정리1437, 11차).** [1436 전문](LEFT_JOBS.old.md#archive-20261202-through-1436)을 보관하고 ① 0.1 AGENTS 변경 문단의 커밋별 서술과 WB·EL·DN 행의 E1541·1.415 기준 서술을 요약했다. ② 정리1436 뒤 CP 커밋은 없어 cpppj 제품·EXE SHA-256(1435)은 그대로이며, DN·WB·EL 행과 0.9 DN 문장을 각 인계 정리 결과(DN 1.439·H-1f1/H-1f2 완료·1.436 정기 누락, WB/EL E1602 일시 중지·EL-8b2/8c 완료, port-map 판정 필요0행 재확인)로 고쳤다. 완료 미표시 cpppj 항목은 없었다. ③ 정리 중 사용자 요청인 최초 Edit 목록 이관 로딩창을 0.11에 CP-EDLOAD-1~3(완료 기준 포함)으로 등록하고 DN-EDLOAD·EL-EDLOAD와 연결했다(문서만, 구현 대기). 0.11 추가로 문서가 늘었다.
 
 **보관본(최신순).** 모두 정리 직전 문서 전체를 원문 바이트로 보존했으며 기존 보관본은 수정하지 않았다.
 
+- [1436 정리 전 보관본](LEFT_JOBS.old.md#archive-20261202-through-1436): 0.1 AGENTS 변경 문단의 커밋별 서술, WB·EL·DN 행의 E1541·1.415 기준 서술, 0.9의 DN 중지 문장, 7절의 1436 정리 기록.
 - [1435 정리 전 보관본](LEFT_JOBS.old.md#archive-20261202-through-1435): 0절 머리의 CP1435 완료 문단, 0.1 AGENTS 변경 문단 원문과 WB·EL·DN 행의 옛 서술, 0.5 제품1433 행(EXE SHA-256), 0.8 elecpj 미적용 행, 7절의 1434 정리 기록.
 - [1433 정리 전 보관본](LEFT_JOBS.old.md#archive-20261201-through-1433): 머리·0.1 현재 위치의 1396~1433 경과, 0.1의 '완료한 사용자 요청1382~1389'·'튜토리얼 안내' 행과 옛 'DN/WB 후속' 한 칸 서술, CP-MOD-5 직후 후속 절의 [x] 두 항목 원문, 1절 요청/배포 행(1382~1394)의 검사 수치, 3절 ZIP1394 행(경로·바이트·SHA-256), 7절의 1432 정리 기록.
 - [1431 정리 전 보관본](LEFT_JOBS.old.md#archive-20261130-through-1431): 머리·0.1의 1396~1431 단위별 경과 문장, 0.10의 CP-MOD-1~5 세부 체크(2a~5c)와 "구현 재개 시" 진행 문단, 3절 이전 배포 ZIP 행(1332·1378·1388·1391), 7절의 1395 정리 기록.
