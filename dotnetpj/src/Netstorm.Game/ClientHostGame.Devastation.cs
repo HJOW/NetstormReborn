@@ -22,13 +22,14 @@ public sealed partial class ClientHostGame
         session.BuildBombHealingWorldDevices();
         // 같은 장기 음향과 현재 피해/빔 장치를 직접 피해 주문에 연결한다.
         session.BuildBombStrikeWorldDevices((x, y) => audio.PlayEffectAt(x, y, "thunderCrack.wav", 0));
-        // 같은 현재 검색·폭발, 음향, 비용과 효과 수신을 순서대로 준비한다.
+        // 같은 현재 검색·폭발과 비용을 원문 순서로 준비한다.
         session.BuildBombTargetWorldDevices();
-        audio.BindMeltdownWorld(session);
         session.BuildBombActivationWorldDevices();
         // Kernel 진단 안쪽에 실제 장기 주문 정기를 합성한다.
         session.BuildBombRegularWorldDevices();
         // 정기 뒤 실제 현재 효과 수신과 장기 음향을 연결한다.
         audio.BindBombEffectWorld(session, AssetTables.Definitions);
+        // 원문처럼 효과 수신까지 준비한 뒤 같은 피해·공간·음향의 Meltdown을 연결한다.
+        audio.BindMeltdownWorld(session);
     }
 }
