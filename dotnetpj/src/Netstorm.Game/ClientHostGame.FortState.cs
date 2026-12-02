@@ -143,6 +143,26 @@ public sealed partial class ClientHostGame
     /// <remarks>원문 `InstallPreparedFortState`의 `WithExistingEditorPrefixUi` 안에서 실제 HUD1을 실행하는 순서와 같다. 메뉴 트리가 없으면 새로 만들지 않는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
     private void ApplyNativeHudModeForPreparedFortState() => ApplyNativeHudMode(1);
 
+    /// <summary>준비 설치가 읽는 실제 pending·현재 이름과 Source 파일 키다. 파일을 조회하거나 파싱하지 않는다.</summary>
+    /// <returns>대기 이름·현재 이름·선택된 파일 키다. 버퍼에 NUL이 없으면 거부된다.</returns>
+    /// <remarks>사용법은 State1/2 외곽·State6 복귀·State3 ChangedState의 checkpoint 전에 실제 Fort 식별자를 확인할 때 호출한다. 원문 `InstallPreparedFortState`가 `Pending`·`Current`·`FileSpec` 키를 checkpoint에 넘기기 전에 읽는 순서와 같다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    public (string Pending, string Current, string FileKey) ReadNativePreparedFortIdentity()
+    {
+        var names = _stateResources.FortNames;
+        if (_editor is not null && !ReferenceEquals(names, _editor.FortNames))
+            throw new InvalidOperationException("준비된 Fort 이름의 실제 owner 불일치");
+        return (names.Pending(), names.Current(), names.SelectedFileSpec());
+    }
+
+    /// <summary>준비 설치가 확정하는 실제 다섯 144BYTE 블록의 길이다. 블록을 복사하거나 확정하지 않는다.</summary>
+    /// <returns>old·phase·immediate·current·next 순서의 실제 길이다.</returns>
+    /// <remarks>사용법은 checkpoint·최종 확정 전에 실제 144BYTE 물리를 확인할 때 호출한다. 원문 다섯 0x90바이트 블록과 같은 순서다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    public (int Old, int Phase, int Immediate, int Current, int Next) ReadNativePreparedFortStateSizes()
+    {
+        var state = _localState.State;
+        return (state.Old.Length, state.Phase.Length, state.Immediate.Length, state.Current.Length, state.Next.Length);
+    }
+
     /// <summary>State6의 실제 일반 복귀 외곽을 준비한다. 보관 결과·출처와 일반 Fort 재설치를 같은 큰 부모에 연결한다.</summary>
     /// <param name="selected">요청된 State 번호다. 6만 받는다.</param>
     /// <returns>정상 복귀하면 Commit이며 파일·월드·꼬리 본체는 H-1f2e에서 잇는다.</returns>
