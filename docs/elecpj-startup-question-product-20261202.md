@@ -14,4 +14,4 @@ Node26 관련21/21(68.820초, lecpj/out/e1596-related-first.log)과 Electron �
 
 최초 실제 창 시험은 reader 경계 시험용 fixture의 임의 음수 gameTicks 꼬리(0x99aabbcc)를 그대로 써서 실제 월드의 역행 시각 검사에서 실패했다. 도구가 현재 앱의 간헐천/출처/게임 시각 세 값을 Native 꼬리에 쓰게 고친 뒤 별도 결과 폴더에서 재검증했다. 제품의 시각 검증을 약화하지 않았다. 실패 자료는 처음 결과 폴더에 보존한다. 웹 소스/운영 번들은 변경하지 않으며 E1596 정기 Node26 웹 전체 회귀 동안 고정한다. Yes의 StateReconnect 명령과 실제 LAN 복구 부모는 다음 미완료 단위다.
 
-Node22 같은 관련21/21(254.905초, `elecpj/out/e1596-node22-related.log`)도 통과했다. fail/cancel/skip은 모든 확정 검사에서0이다. 정기 웹 Node26 전체는 별도 진행 중이며 종료 뒤 결과를 추가 기록한다.
+Node22 같은 관련21/21(254.905초, `elecpj/out/e1596-node22-related.log`)도 통과했다. fail/cancel/skip은 모든 확정 검사에서0이다. 정기 웹 Node26 전체7,121/7,121(1,057.202초, `extracted/webpj-e1596-node26.log`)도 통과했다. fail/cancel/skip0이며 E1591 이후 변경 없는 웹 소스와5,910,539바이트 번들을 검사 시작부터 종료까지 고정했다. 고정을 해제했고 다음 정기는E1600 Node26→Node22다.
