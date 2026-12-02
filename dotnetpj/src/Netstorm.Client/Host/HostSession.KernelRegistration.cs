@@ -16,7 +16,7 @@ public sealed partial class HostSession
     /// <summary>같은 장기 Kernel/Host를 확인하고 원문 최외곽 Regular의 실패 문맥을 설치한다.</summary>
     public void BuildKernelWorldDevices(Action<int, string> log)
     {
-        ArgumentNullException.ThrowIfNull(log); RequireBombRegularWorld(); RequireGemRewardWorld();
+        ArgumentNullException.ThrowIfNull(log); RequireGemRewardWorld();
         if (_worldKernelRegistered) throw new InvalidOperationException("실제 Kernel 초기등록 중복 연결");
         var storage = _surfaceStorage ?? throw new InvalidOperationException("Kernel 초기등록 실제 Native Surface 미연결");
         if (!storage.Processes().UsesKernel(Kernel) || !ReferenceEquals(storage.Processes().Host(), PlayerProcesses) || !ReferenceEquals(PlayerProcesses.Pool(), Pool))

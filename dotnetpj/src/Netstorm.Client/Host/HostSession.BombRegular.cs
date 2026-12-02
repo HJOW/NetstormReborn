@@ -19,8 +19,8 @@ public sealed partial class HostSession
     {
         RequireBombEffectWorld(); if (_worldBombRegularBound) throw new InvalidOperationException("실제 주문 정기 World 중복 연결");
         var storage = _surfaceStorage ?? throw new InvalidOperationException("주문 정기 실제 Native Surface 미연결"); RawBombRegular body = storage.BombRegular();
-        RegularHandler previous = PlayerProcesses.Regular() ?? throw new InvalidOperationException("주문 외 실제 World 정기 미연결");
-        PlayerProcesses.SetRegularHandler((sid, ev, count, payload) => { RequireBombRegularWorld(); return storage.HasBombRegular(sid) ? body.Handle(sid, ev, count, payload) : previous(sid, ev, count, payload); }); _worldBombRegularBound = true;
+        RegularHandler previous = WorldRegularForComposition() ?? throw new InvalidOperationException("주문 외 실제 World 정기 미연결");
+        SetWorldRegularForComposition((sid, ev, count, payload) => { RequireBombRegularWorld(); return storage.HasBombRegular(sid) ? body.Handle(sid, ev, count, payload) : previous(sid, ev, count, payload); }); _worldBombRegularBound = true;
     }
     /// <summary>준비 전/실제 World 반납 뒤 장기 몸체의 Session 경유 호출을 거부한다.</summary>
     private void RequireBombRegularWorld() { RequireWorldEffectLifetime(); if (!_worldBombRegularBound) throw new InvalidOperationException("실제 주문 정기 World 미설치"); }

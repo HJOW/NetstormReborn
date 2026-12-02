@@ -22,7 +22,7 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Equal(count, session.Kernel.Size()); Assert.Equal(foreignPid, session.Kernel.Find(foreign)); Assert.Equal(random, session.Game.State()); Assert.Equal(free, session.Pool.FreeCount); Assert.Equal(players, session.PlayerRecords); Assert.Equal(now, session.PlayerProcessClock.Now); Assert.Empty(messages);
         Assert.Throws<InvalidOperationException>(() => session.BuildKernelWorldDevices((_, _) => { })); session.ReleasePlayerRecordViews(); Assert.False(session.NativeKernelRegistered); Assert.Same(foreign, session.Kernel.Get(foreignPid)); Assert.Same(session.PlayerProcesses, scene.Surface.Processes.Host()); session.Kernel.Remove(foreignPid);
     }
-    /// <summary>등록 전 실제 후단이 없으면 Kernel/난수/풀을 변경하지 않고 거부한다.</summary>
+    /// <summary>등록 전 실제 보상 후단이 없으면 Kernel/난수/풀을 변경하지 않고 거부한다.</summary>
     [Fact, SupportedOSPlatform("windows")]
     public void NativeKernelRegistrationRequiresActualPreparedRegularChain()
     {
