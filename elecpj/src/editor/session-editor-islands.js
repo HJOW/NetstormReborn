@@ -4,6 +4,9 @@ import { RawIslandBuilder } from '../../../webpj/www/core/raw-island-builder.js'
 import { seedFortTerritoryRecord } from '../../../webpj/www/core/raw-fort-territory-save.js';
 import { RawImage } from '../../../webpj/www/ui/raw-image.js';
 import { buildEditorIslandBitmap } from './editor-island-bitmap.js';
+import { canPlaceIsland } from './raw-island-placement.js';
+import { RawIslandAdd } from './raw-island-add.js';
+import { NormalTerrainBranch } from '../../../webpj/www/core/raw-normal-terrain-world-binding.js';
 
 // 생성은 월드/난수/분류를 바꾸지 않는다. 각 공개 요청은 현재 Template와 같은 살아 있는 외곽 Session을 다시 확인한다.
 export function makeSessionEditorIslands(owner) {
@@ -24,8 +27,19 @@ export function makeSessionEditorIslands(owner) {
     const buildChoiceMap = (record, target) => { live(); preview(target); target.reset(); builder(target, 0).place(record, 0, true); }; // 후보 위치 nibble을 무시하고 owner0에서 그린다.
     const buildMapImage = (target) => buildMap(target) ? image(target, selected() >= 1 && selected() <= 8 ? selected() : 0) : null; // manager 부재는 빈 bitmap과 구별한다.
     const buildChoiceImage = (record) => { const target = new ChunkMap(14, 14); buildChoiceMap(record, target); return image(target, 0); }; // 후보마다 독립 지도만 소유한다.
+    const placementState = () => ({ bounds: { left: 0, top: 0, right: 14, bottom: 14 }, owner: selected() >= 1 && selected() <= 8 ? selected() : 0 }); // 요청 당시 owner와 독립 지도 bounds다.
+    const diagnostic = (reason) => { throw new Error('섬 추가 원문 builder 진단:' + reason); }; // 진단을 정상 성공으로 바꾸지 않는다.
     return {
         managerAvailable: available, buildMap, buildChoiceMap, buildMapImage, buildChoiceImage,
+        canPlace: (target, record) => { live(); preview(target); return canPlaceIsland(target, owner.core.frames.map((table) => table.codes), () => owner.piece, placementState(), record, diagnostic); }, // 실제 현재 지도/프레임만 판독한다.
+        drop: (target, record) => {
+            live(); preview(target);
+            // 기존 설치 부모의 같은 단일 배치/MayPlace·World·HP·소유권·생산 통지를 빌린다.
+            return owner.installModules.withPopulation('Add Island', (population) => new RawIslandAdd(owner.chunks, owner.islands, owner.core.frames.map((table) => table.codes), () => owner.piece, placementState(), () => owner.core.ownerMode.fort, population, diagnostic, {
+                fortAssertion: () => { throw new Error('섬 추가 원문 Fort 모드 진단'); }, generate: (state, region) => owner.normal.generate({ owner: state.owner, bounds: state.bounds, selectedRegion: region, branch: NormalTerrainBranch.Normal }),
+                graph: (reset) => owner.core.graph.rebuild(reset), territory: (slot) => owner.writeFortTerritory(slot),
+            }).tryDrop(target, record));
+        },
         buildMapShape: (target) => { const bitmap = buildMapImage(target); if (!bitmap) return null; const result = new RawImage(); result.convert(bitmap, false); return result; }, // 현재 지도는 crop0을 유지한다.
         buildChoiceShape: (record) => { const result = new RawImage(); result.convert(buildChoiceImage(record), true); return result; }, // 후보는 원문 crop1이다.
         seedChoices: (records) => {

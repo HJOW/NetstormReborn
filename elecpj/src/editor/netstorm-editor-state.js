@@ -17,6 +17,7 @@ import { makeSessionBridgeEditor } from './session-bridge-editor.js';
 import { finishNetstormEditorPrimarySelection } from './netstorm-editor-primary-selection.js';
 import { setSessionObjectOwner, followSessionObjectOwner } from './session-object-owner.js';
 import { ClientEditorIslandWindow } from './client-editor-island-window.js';
+import { makeSessionEditorIslands } from './session-editor-islands.js';
 
 // 같은 장기 앱과 workspace를 빌린다. 생성 시 파일/World/상태 요청을 만들지 않는다.
 export class NetstormEditorState {
@@ -136,7 +137,12 @@ export class NetstormEditorState {
     followObjectOwner(sid) { followSessionObjectOwner(this.#editable().owner, sid); }
 
     // Add Island의 누름이 선택한 같은 설치 owner에 전용 실제 창을 지연 생성한다.
-    openIslandWindow() { const active = this.#editable(); active.islandUi ??= new ClientEditorIslandWindow(this.#app, active.owner); return active.islandUi.open(); }
+    openIslandWindow() {
+        const active = this.#editable(), app = this.#app;
+        active.islandUi ??= new ClientEditorIslandWindow(app, active.owner, { drop: (preview, record) => makeSessionEditorIslands(active.owner).drop(preview, record), camera: (x, y) => active.world.centerCamera(x, y),
+            revision: () => { const revision = app._clientGameplay.mapRevision(); revision.value = (revision.value + 1) >>> 0; } });
+        return active.islandUi.open();
+    }
 
     // 포인터 폴링은 현재 열린 창의 Motion만 전달하며 새 Session이나 창을 만들지 않는다.
     moveIslandPointer(x, y) { this.#active?.islandUi?.motion(x, y); }

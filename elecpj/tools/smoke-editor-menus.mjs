@@ -175,6 +175,52 @@ async function destroySnapshot(sid) {
     }, sid);
 }
 
+// 실제 섬 목록 선택·포인터 미리보기·클릭만 사용해 거부와 성공 드롭을 재현한다.
+async function dropIslandThroughUi() {
+    const snapshot = () => page.evaluate(() => {
+        const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), bytes = app._surfaceStorage.islands;
+        return { islands: new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true), revision: app._clientGameplay.mapRevision().value, drag: node.interaction.drag, choices: root.node(node.layout.list).count, frame: app._gameClock.time().number };
+    });
+    const before = await snapshot(); let legal = null, rejected = null;
+    // 각 실제 후보는 원문 목록의 셀 중심으로 선택한다. 임의 record를 주입하지 않는다.
+    for (let candidate = 0; candidate < 21 && !(legal && rejected); candidate++) {
+        legal = null; rejected = null; // 같은 후보에서 합법/거부 위치 한 쌍을 찾아 다른 모양의 좌표를 섞지 않는다.
+        const cell = await page.evaluate((index) => {
+            const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), list = root.node(node.layout.list), b = root.collection().bounds(node.layout.list), rect = app.canvas.getBoundingClientRect();
+            return { x: rect.left + (b.left + (index % 4 + 0.5) * list.cellWidth) * rect.width / app._layout.logicalWidth, y: rect.top + (b.top + (Math.floor(index / 4) + 0.5) * list.cellHeight) * rect.height / app._layout.logicalHeight };
+        }, candidate);
+        await page.mouse.click(cell.x, cell.y, { delay: 60 }); await page.waitForFunction(() => { const root = window.netstorm._clientGump; return root.node(root.lifetimeState().currentDialog)?.interaction.drag; });
+        // 지도 내부의14×14 배치 원점만 자연 Motion으로 조회하며 실제 colorMode 판정을 기다린다.
+        for (let y = 0; y < 14 && !(legal && rejected); y++) {
+            // 각 X/Y는 화면 입력 후보다. 실제 CanPlace나 Drop을 진단 코드에서 호출하지 않는다.
+            for (let x = 0; x < 14; x++) {
+                const point = await page.evaluate(({ x, y }) => {
+                    const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), drag = root.node(node.interaction.drag), b = root.collection().bounds(node.layout.map), rect = app.canvas.getBoundingClientRect(), px = b.left + x * 16 + drag.baseWidth / 2 + 1, py = b.top + y * 16 + drag.baseHeight / 2 + 1;
+                    return { inside: px < b.right && py < b.bottom, x: rect.left + px * rect.width / app._layout.logicalWidth, y: rect.top + py * rect.height / app._layout.logicalHeight, frame: app._gameClock.time().number };
+                }, { x, y });
+                if (!point.inside) continue; await page.mouse.move(point.x, point.y);
+                await page.waitForFunction((first) => window.netstorm._gameClock.time().number >= first + 2, point.frame);
+                const preview = await page.evaluate(() => { const root = window.netstorm._clientGump, node = root.node(root.lifetimeState().currentDialog); return { color: root.node(node.interaction.drag).colorMode, record: Array.from(node.interaction.record) }; });
+                if (preview.color && !rejected) rejected = { ...point, ...preview };
+                if (!preview.color && !legal) legal = { ...point, ...preview };
+                if (legal && rejected) break;
+            }
+        }
+        if (!(legal && rejected)) await page.mouse.click(cell.x, cell.y, { delay: 60 }); // 목록으로 돌아가 현재 드래그만 취소한다.
+    }
+    assert.ok(legal, '실제 Motion의 합법 위치'); assert.ok(rejected, '실제 Motion의 배치 거부 위치');
+    report.stages.push({ stage: 'IslandDropInput', before, legal, rejected }); console.info('실제 섬 배치 입력', { before, legal, rejected });
+    await page.mouse.move(rejected.x, rejected.y); await page.mouse.click(rejected.x, rejected.y, { delay: 60 });
+    const denied = await snapshot(); assert.equal(denied.islands, before.islands); assert.equal(denied.revision, before.revision); assert.ok(denied.drag); await page.screenshot({ path: path.join(output, 'Island-Rejected.png') });
+    await page.mouse.move(legal.x, legal.y); await page.mouse.click(legal.x, legal.y, { delay: 60 });
+    await page.waitForFunction((previous) => {
+        const app = window.netstorm, bytes = app._surfaceStorage.islands, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog);
+        // mapRevision은 미니맵이 같은 프레임에 소비/초기화하는 갱신 표시이므로 증가 카운터로 기다리지 않는다.
+        return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true) === previous.islands + 1 && node.interaction.drag === 0 && node.ready && !node.interaction.dirty;
+    }, before);
+    const after = await snapshot(); report.stages.push({ stage: 'IslandDrop', before, denied, after, legal, rejected }); await page.screenshot({ path: path.join(output, 'Island-Dropped.png') });
+}
+
 // 같은 실제 World/State·Kernel과 UI/Native 최초 메뉴·Client 음악 상태의 자연 프레임 진행을 관측한다. loaded/프레임/승패를 쓰지 않는다.
 async function observe(name) {
     await page.waitForFunction((name) => { const app = window.netstorm; return app._campaignDisplayActive() && app._campaignWorld?.session().loaded && app._clientFort.current().toLowerCase() === name.toLowerCase() && app._clientLocal.state().phase[0] === 4; }, name);
@@ -213,10 +259,10 @@ try {
             report.stages.push({ stage: 'CppCrossEqual', name, objects: actual.objects.length, bridges: actual.bridges.length, allTypeOwnerPositionsEqual: true, allBridgeFramesEqual: true });
             await page.screenshot({ path: path.join(output, name + '-Equal.png') }); await leaveEditor('No');
         }
-    } else if (process.argv[3] === '--island') {
+    } else if (['--island', '--island-drop'].includes(process.argv[3])) {
         await openMap('TEST01'); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort')));
         // 실제 메뉴→Add Island→Done을 두 번 반복해 같은 Session과 후보/참조 수 반납을 확인한다.
-        for (let repeat = 0; repeat < 2; repeat++) {
+        for (let repeat = 0; repeat < (process.argv[3] === '--island-drop' ? 1 : 2); repeat++) {
             await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
             const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; });
             const edit = await clickMenuRow(bar.token, bar.labels.indexOf('Edit')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit); await clickMenuRow(edit, labels.indexOf('Add Island'));
@@ -229,6 +275,7 @@ try {
             assert.deepEqual(observed.map, [224, 224]); assert.equal(observed.phase, 4); assert.equal(observed.dirty, 0); assert.ok(observed.shapeSizes.every((size) => size > 40));
             assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world && world.session().loaded, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved);
             await page.screenshot({ path: path.join(output, 'Island-' + repeat + '.png') }); report.stages.push({ stage: 'IslandWindow', repeat, ...observed });
+            if (process.argv[3] === '--island-drop') { await dropIslandThroughUi(); assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world && world.session().loaded, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved); }
             await page.mouse.click(observed.done.x, observed.done.y, { delay: 60 }); await page.waitForFunction(() => window.netstorm._clientGump.lifetimeState().currentDialog === 0);
         }
         await world.dispose();
@@ -472,6 +519,11 @@ try {
     console.log(JSON.stringify({ stages: report.stages, errors: report.errors, consoleErrors: report.consoleErrors }, null, 2));
 } catch (error) {
     report.failure = error.stack ?? String(error); process.exitCode = 1;
+    if (process.argv[3] === '--island-drop' && page && !page.isClosed()) report.islandFailure = await page.evaluate(() => {
+        const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), bytes = app._surfaceStorage.islands;
+        return { islands: new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true), revision: app._clientGameplay.mapRevision().value, dialog: root.lifetimeState().currentDialog, focus: root.lifetimeState().focus,
+            drag: node?.interaction.drag, record: node ? Array.from(node.interaction.record) : null, color: node?.interaction.drag ? root.node(node.interaction.drag)?.colorMode : null, ready: node?.ready, dirty: node?.interaction.dirty, pointer: { ...app._input.pointer }, frame: app._gameClock.time().number };
+    }).catch(() => null);
     if (page && !page.isClosed()) report.ownerTrace = await page.evaluate(() => window.netstorm?._editorOwnerTrace).catch(() => null);
     if (page && !page.isClosed()) report.nativeFailure = await page.evaluate(() => { const app = window.netstorm, state = app?._clientLocal?.state(); return { state: app?.state, phase: state?.phase[0], next: state?.next[0], current: state?.current[0], world: Boolean(app?._campaignWorld), fort: app?._clientFort?.current(), editor: app?._clientGameplay?.world.editor, queue: app?._clientInputQueue?.peek(), frame: app?._gameClock?.time().number, dialog: Boolean(app?._mainMenu?.dialog) }; }).catch(() => null);
     if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});

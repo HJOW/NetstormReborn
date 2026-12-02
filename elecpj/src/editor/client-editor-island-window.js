@@ -28,7 +28,6 @@ import { seedFortTerritoryRecord } from '../../../webpj/www/core/raw-fort-territ
 import { EditorIslandLayout, EditorIslandLayoutFields } from './editor-island-layout.js';
 import { EditorIslandDragState, handleEditorIslandDrag } from './editor-island-drag.js';
 import { makeSessionEditorIslands } from './session-editor-islands.js';
-import { canPlaceIsland } from './raw-island-placement.js';
 
 // 원본0xd98 부모의 지도 Image·독립 지도·입력 자료는 같은 노드에 소유한다.
 export class EditorIslandWindowNode extends GumpDecorationNode {
@@ -161,7 +160,7 @@ export class ClientEditorIslandWindow {
         if (node.ready) { const uber = this.#root.root(); if (uber.vtable !== 0x51503c || !(uber.minimapDivider || uber.vertical || (uber.minimap & 0x10))) throw new Error('섬 창 점멸 대상의 실제 Uber 자식 미연결'); }
     }
     // 현재 독립 지도/프레임/piece와 원문14×14 bounds로 읽기 전용 판정만 한다.
-    #canPlace(record) { const node = this.#root.node(this.current()); return canPlaceIsland(node.preview, this.#owner.core.frames.map((table) => table.codes), () => this.#owner.piece, { bounds: { left: 0, top: 0, right: 14, bottom: 14 } }, record, (text) => { throw new Error('섬 창 배치 진단:' + text); }); }
+    #canPlace(record) { const node = this.#root.node(this.current()); return this.#islands.canPlace(node.preview, record); }
     // 닫기·선택·취소는 같은 실제 목록/드래그 부모를 쓰며 World 변경은 선택된 실제 장치만 허용한다.
     #handle(token, event) {
         const root = this.#root, node = root.node(token), bounds = (t) => { const b = root.collection().bounds(t); return [b.left, b.top, b.right, b.bottom]; };
