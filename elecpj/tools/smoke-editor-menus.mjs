@@ -15,6 +15,15 @@ const output = path.resolve(process.argv[2] || path.join(root, 'out', 'editor-me
 const report = { errors: [], consoleErrors: [], requests: [], stages: [], output }; // 실제 페이지 오류/요청과 두 번의 설치 결과만 기록한다.
 let application, page; // 마지막 반납과 실패 화면에 같은 실제 창을 사용한다.
 fs.mkdirSync(output, { recursive: true });
+// 교차 검사는 직전 실제 cpppj 실행의 입력/저장본을 독립 사용자 경로로 복사한다. 원본과 CPP 결과는 덮어쓰지 않는다.
+const crossReport = process.argv[3] === '--cross' ? JSON.parse(fs.readFileSync(path.resolve(process.argv[4]), 'utf8')) : null;
+if (crossReport) {
+    const directory = path.join(dataRoot, 'CustomMaps', 'd'); fs.mkdirSync(directory, { recursive: true });
+    // 양방향의 실제 저장 파일과 같은 시나리오를 각기 다른 이름으로 그대로 전달한다.
+    for (const [name, source] of [['ElectronCross', crossReport.source], ['CppCross', crossReport.saved]]) {
+        fs.copyFileSync(source, path.join(directory, name + '.fort')); fs.copyFileSync(source.replace(/\.fort$/iu, '.english'), path.join(directory, name + '.english'));
+    }
+}
 
 // 실제 UI 배치가 제공한 버튼 좌표를 기다려 마우스로 누른다.
 async function clickLabel(label) {
@@ -166,7 +175,25 @@ try {
     await page.evaluate(() => window.netstorm.platform.storage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
     await page.goto('netstorm-app://game/index.html?lang=english&aspect=4:3');
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
-    if (process.argv[3] === '--startup') {
+    if (crossReport) {
+        // SID 재배정은 허용하되 모든 실제 객체의 TYPE/owner/float32 위치와 다리 프레임을 비교한다.
+        for (const [name, label] of [['ElectronCross', 'opened'], ['CppCross', 'reopened']]) {
+            await openMap(name);
+            const actual = await page.evaluate(() => {
+                const core = window.netstorm._campaignWorld.session().core(), objects = [], bridges = [];
+                // CPP Report와 같은 실제 World의 살아 있는 자산 조회를 사용한다. ProcessForm의 겹치는 바이트를 좌표로 해석하지 않는다.
+                for (const { object } of window.netstorm._campaignWorld.session().world().objects()) {
+                    objects.push([object.type, object.owner, object.x, object.y]); if (object.type === core.bridgeState.bridgeType) bridges.push([object.owner, object.x, object.y, object.frame]);
+                }
+                return { objects, bridges };
+            });
+            const expected = crossReport.worlds[label], raw = Object.values(expected.rawObjects), bridge = Object.values(expected.objects).filter((row) => row[0] === 'bridge');
+            assert.deepEqual(actual.objects.sort(), raw.map((row) => [Number(row[0]), Number(row[1]), Math.fround(Number(row[3])), Math.fround(Number(row[4]))]).sort());
+            assert.deepEqual(actual.bridges.sort(), bridge.map((row) => [Number(row[1]), Number(row[5]), Number(row[6]), Number(row[7])]).sort());
+            report.stages.push({ stage: 'CppCrossEqual', name, objects: actual.objects.length, bridges: actual.bridges.length, allTypeOwnerPositionsEqual: true, allBridgeFramesEqual: true });
+            await page.screenshot({ path: path.join(output, name + '-Equal.png') }); await leaveEditor('No');
+        }
+    } else if (process.argv[3] === '--startup') {
         const entry = await writeRecentCheckpoint(); await openMap('TEST01'); await dismissStartup(entry, 'State1');
         const exit = await writeRecentCheckpoint(); await leaveEditor('No', true); await dismissStartup(exit, 'State3');
     } else if (process.argv[3] === '--destroy') {
