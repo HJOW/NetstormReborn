@@ -29,13 +29,24 @@ public sealed partial class HostSession
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <param name="effects">호출자가 미리 묶은 수명 장치다. 비어 있으면 세션 실제 장치와 R6 명시 거부로 채운다.</param>
     /// <param name="placement">호출자가 미리 묶은 배치 장치다. 비어 있으면 세션 실제 장치와 R6 명시 거부로 채운다.</param>
-    /// <remarks>2026-11-26 1.046에서 DI-3 커서 호출자용으로 추가했다. 근거: cpppj RawCampaignCursor.cpp의 HandleInput 분기(왼쪽 Drop·0x1b Cancel)와 Take·GumpsChanged·Update 결선이다. UI·음향·프로세스 하위와 카메라는 R6·DI-4에서 잇는다.</remarks>
+    /// <remarks>2026-11-26 1.046에서 DI-3 커서 호출자용으로 추가했다. 근거: cpppj RawCampaignCursor.cpp의 HandleInput 분기(왼쪽 Drop·0x1b Cancel)와 Take·GumpsChanged·Update 결선이다. 커널 프로세스는 같은 Host에 연결하고, 나머지 UI·음향 및 카메라 장치는 호출자와 R6·DI-4에서 잇는다.</remarks>
     public void BuildCursorDevices(IReadOnlyList<OriginalTypeRecord> types, CursorLifecycleHooks? effects = null, CursorPlacementHooks? placement = null)
     {
         ArgumentNullException.ThrowIfNull(types);
         if (_cursorLifecycle is not null || _cursorPlacement is not null) throw new InvalidOperationException("세션 커서 장치 중복 연결");
         if (_terrainPopTypes is null || !ReferenceEquals(types, _terrainPopTypes)) throw new ArgumentException("세션 커서 TYPE은 지형 Pop 장치와 같은 인스턴스여야 한다", nameof(types));
         SquidProcessHost processes = PlayerProcesses ?? throw new InvalidOperationException("세션 커서 실제 프로세스 미연결");
+
+        // 커서가 보관한 토큰은 Form SID가 아니라 현재 Kernel 등록 번호다.
+        SquidProcess CurrentCursorProcess(uint token)
+        {
+            RequireWorldEffectLifetime();
+            var process = Kernel.Get(token) as SquidProcess;
+            if (!processes.IsRegistered(token, process)) throw new InvalidOperationException("현재 커서 프로세스 Host 불일치");
+            return process!;
+        }
+        // 수명과 배치는 같은 커널 토큰의 실제 가상 통지에 전달한다.
+        void NotifyCursorProcess(uint token, uint ev, uint info, uint value) => CurrentCursorProcess(token).Notify(ev, info, value);
 
         CursorDropState drop = Gameplay.Cursor;
         CursorLifecycleState life = Gameplay.CursorGlobals.Lifecycle;
@@ -50,7 +61,7 @@ public sealed partial class HostSession
         place.MayPlace ??= (_) => Missing<uint>("커서 배치 판정 실제 장치 미연결(R6)");
         place.Source ??= preview => RawContainedLink.CommonContainedParent(Pool, preview);
         place.Region ??= (int _) => Missing<int>("커서 연결 지역 실제 장치 미연결(R6)");
-        place.ProcessEvent ??= (_, _, _, _) => throw new InvalidOperationException("커서 프로세스 통지 실제 장치 미연결(R6)");
+        place.ProcessEvent ??= NotifyCursorProcess;
         place.Project ??= (float _, float _) => Missing<ScreenPoint>("커서 화면 투영 실제 장치 미연결(DI-4)");
         place.Invalidate ??= (_, _) => throw new InvalidOperationException("커서 화면 dirty 실제 장치 미연결(R6)");
         var placementBody = new RawCursorPlacement(Pool, types, ReadOnlyMemory<ushort>.Empty, drop, life, placing, place);
@@ -67,15 +78,16 @@ public sealed partial class HostSession
         live.Detach ??= (_, _) => throw new InvalidOperationException("커서 연관 해제 실제 장치 미연결(R6)");
         live.Unpop ??= (sid, flags) => UnpopWorldObject(sid, flags);
         live.Destroy ??= (sid, flags) => DestroyWorldObject(sid, flags);
-        live.RemoveProcess ??= (form, flags) =>
+        live.RemoveProcess ??= (token, flags) => processes.Kill(CurrentCursorProcess(token), flags);
+        live.CreateMana ??= (parent, form) => ShowCursorMana(parent, form).Token();
+        live.CreateRange ??= (parent, form) =>
         {
-            SquidProcess? process = processes.FromForm(checked((int)form));
-            if (process is null) throw new InvalidOperationException("커서 실제 프로세스 누락");
-            processes.Kill(process, flags);
+            RequireWorldEffectLifetime();
+            if (form > ushort.MaxValue) throw new ArgumentOutOfRangeException(nameof(form), "커서 사정거리 Form WORD 오류");
+            RawCursorRange logic = _worldCursorRange ?? throw new InvalidOperationException("실제 커서 사정거리 미설치");
+            return RawCursorRange.CreateCursorRangeProcess(processes, logic, parent, unchecked((int)form))?.Token() ?? 0;
         };
-        live.CreateMana ??= (int _, uint _) => Missing<uint>("커서 마나 프로세스 실제 장치 미연결(R6)");
-        live.CreateRange ??= (int _, uint _) => Missing<uint>("커서 사정거리 프로세스 실제 장치 미연결(R6)");
-        live.ProcessEvent ??= (_, _, _, _) => throw new InvalidOperationException("커서 프로세스 사건 실제 장치 미연결(R6)");
+        live.ProcessEvent ??= NotifyCursorProcess;
         live.DefaultArgument ??= type => Missing<uint>("커서 기본 인자 실제 장치 미연결(R6)");
         live.TypeNumber ??= type => Missing<uint>("커서 TYPE 번호 실제 장치 미연결(R6)");
         live.HasRange ??= type => RawCursorLifecycle.HasCursorRange(types, type);
