@@ -2,6 +2,7 @@
 import { createEditorCatalogExtensions } from './editor-catalog.js';
 import { createEditorFiles } from './editor-files.js';
 import { NetstormEditorState } from '../editor/netstorm-editor-state.js';
+import { NetstormEditorNameUi } from '../editor/netstorm-editor-name-ui.js';
 
 // 목록만 제공하는 호스트는 기존 목록 기능을 유지한다. 실제 파일/저장 장치가 있는 호스트만 편집 진입을 제공한다.
 export function createEditorExtensions(host) {
@@ -11,15 +12,23 @@ export function createEditorExtensions(host) {
     // 첫 ReadFort까지 파일 root/카탈로그/State 분배기를 만들지 않는다.
     const state = (app) => {
         let current = states.get(app);
-        if (!current) { current = { state: new NetstormEditorState(app, createEditorFiles(host), host.savedState), audioTask: null, error: null }; states.set(app, current); }
+        if (!current) {
+            const files = createEditorFiles(host), native = new NetstormEditorState(app, files, host.savedState);
+            current = { state: native, nameUi: new NetstormEditorNameUi(app, files, (name) => native.request(name)), audioTask: null, error: null }; states.set(app, current);
+        }
         return current;
     };
     return { ...catalog,
         'editor.command': (app, command) => {
             if (catalog['editor.command']?.(app, command)) return true;
-            if (String(command.name).toLowerCase() !== 'readfort') return false;
+            const name = String(command.name).toLowerCase();
+            if (name === 'newfort') { state(app).nameUi.queue(command.argument ?? 0); return true; }
+            if (name !== 'readfort') return false;
             state(app).state.request(String(command.argument ?? '')); return true;
         },
+        // 같은 입력 단계와 문자/붙여넣기 경계만 빌린다. World/Guide를 만들어 모달을 가장하지 않는다.
+        'input.dialog': (app) => states.get(app)?.nameUi.current() ?? 0,
+        'input.frame': (app) => states.get(app)?.nameUi.frame() ?? false,
         'state.poll': (app) => {
             const current = states.get(app); if (!current) return false;
             if (current.error) throw current.error;

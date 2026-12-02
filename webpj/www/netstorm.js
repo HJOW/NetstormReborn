@@ -2076,6 +2076,9 @@ export class Netstorm {
 
     // 미션 화면에서 Gump 모달 입력 창(Send X 숫자 창)이 열려 있으면 그 토큰을, 아니면 0 을 돌려준다. 열려 있는 동안 키보드·마우스 입력은 모두 이 창이 받는다. (2026-11-22 WB04-E1168)
     _campaignInputDialogOpen() {
+        // 호스트가 같은 Client에 만든 입력 모달은 World 진입 전에도 기존 문자/붙여넣기 큐를 빌린다.
+        const hostDialog = this.platform.extensions.invoke('input.dialog', () => 0, this);
+        if (hostDialog) return hostDialog;
         const ui = this._campaignProduction?.ui;
         // Send X 숫자 창과 채팅 서식 입력 창(E1179) 중 열려 있는 쪽의 토큰이다.
         return this._campaignDisplayActive() ? ((ui?.sendMoney?.()?.current() ?? 0) || (ui?.chatFormat?.()?.current() ?? 0)) : 0;
@@ -4530,7 +4533,9 @@ export class Netstorm {
         // 원본 루프 8번의 Guide를 상태·패킷 처리 뒤, 입력 처리보다 먼저 실행한다.
         this._clientGuide?.run();
         this._mods?.beforeInput();
-        if (this._campaignDisplayActive()) this._runCampaignInputFrame();
+        // 같은 입력 단계에서 호스트 모달이 큐를 맡으면 월드 입력으로 중복 전달하지 않는다.
+        const hostInputHandled = this.platform.extensions.invoke('input.frame', () => false, this);
+        if (!hostInputHandled && this._campaignDisplayActive()) this._runCampaignInputFrame();
         if (this._state === AppState.MAIN_MENU) {
             // 원본 UserInput 은 매 프레임 마우스 위치를 폴링해 Gump 에 알린다. 그래서 포인터가 멈춰 있어도 그 아래에 새로 열린 펼침 메뉴 행이 바로 강조된다
             // (cpppj 오라클 help-popup/options-popup 관측). 브라우저는 포인터가 움직일 때만 사건을 주므로 마지막 포인터 위치를 매 프레임 다시 알린다. (2026-11-07 WB02-H)

@@ -51,6 +51,8 @@ export function createEditorCatalogExtensions(host) {
         },
         'editor.command': (app, command) => {
             const name = String(command.name).toLowerCase();
+            // LOADLOADFORT 원문의 첫 인라인 Tell도 같은 실제 목록을 복구한 뒤 NewFort를 예약한다.
+            if (name === 'tell' && String(command.argument).toLowerCase() === 'loadeditable') { app._openTell('LoadEditable'); return true; }
             if (name === 'askeditfort') { open(app, true); return true; }
             if (name !== 'scrollmaplist') return false;
             first = Math.max(0, first + (Number.parseInt(command.argument, 10) | 0)); keepCache = true; open(app, false); return true;
