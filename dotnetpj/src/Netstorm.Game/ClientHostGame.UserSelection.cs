@@ -14,6 +14,9 @@ public sealed partial class ClientHostGame
     /// <remarks>사용법은 `EnsureNativeUserSelection`으로 만들고 미션 반납·호스트 종료 때 비운다. 원문 `RawCampaignSession::MakeUserSelection`이 같은 실제 Pool·선택 owner에 만드는 것과 같은 수명이다. 1.401의 네 방향 TYPE 표는 `HostSession` 회피가 세션 수명으로 이미 들고 있어 선택기 본체 이식 때 공유하며 여기에서 복사하지 않는다. 2026-12-02 H-1f1b21c1에서 추가됐다.</remarks>
     private RawUserSelection? _nativeUserSelection;
 
+    /// <summary>선택과 건설 커서가 같은 현재 강조 상태를 변경하는 실제 몸체다.</summary>
+    private RawUserHighlight? _nativeUserHighlight;
+
     /// <summary>Game이 소유하는 살아 있는 실제 선택 객체를 읽는다. 없으면 명시 실패한다.</summary>
     /// <remarks>사용법은 선택이 필요한 제품 경로에서 조회만 하며 새로 만들거나 초기화하지 않는다. 2026-12-02 H-1f1b21c1에서 추가됐다.</remarks>
     public RawUserSelection NativeUserSelection => _nativeUserSelection ?? throw new InvalidOperationException("Game 소유의 실제 선택 객체 미설치");
@@ -138,6 +141,7 @@ public sealed partial class ClientHostGame
         RawUserSelection selection = session.MakeUserSelection(types, state, hooks);
         // Game이 강한 참조를 소유해 약한 Session 연결이 만료되지 않는다.
         _nativeUserSelection = selection;
+        _nativeUserHighlight = highlight;
         return selection;
     }
 
@@ -147,5 +151,6 @@ public sealed partial class ClientHostGame
     {
         // 강한 참조를 놓으면 다음 GC 뒤 Session의 약한 연결이 만료된다.
         _nativeUserSelection = null;
+        _nativeUserHighlight = null;
     }
 }
