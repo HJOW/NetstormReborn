@@ -38,6 +38,26 @@ function writeCheckpoint(s, text = '시험 checkpoint') { const file = s.savedSt
 // 같은 실제 시계의90초 전 기록을 시험 전용 사용자 파일에 작성한다. Native 상태나 reader 결과를 대체하지 않는다.
 function writeRecentCheckpoint(s) { return writeCheckpoint(s, savedStateImage(0, 2, 0, ((Math.floor(s.app._gameClock.wallSeconds()) - 90) | 0) || 1)); }
 
+test('제품 편집 Destroy는 기존 공통 명령으로 Hard 다리를 삭제하며 뗌·같은 World·파일을 보존한다', (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    try {
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        const world = app._campaignWorld, core = world.session().core(), pool = core.pool, bridge = core.bridgeState.bridgeType, saved = s.files.work.read('d/TEST01.fort'); let sid = 0, beforeCount = 0;
+        // 실제 활성 다리 수와 자기 다리 하나를 관측한다. 할당/사망/Editor 플래그는 바꾸지 않는다.
+        for (let current = 2; current < pool.capacity; current++) { const raw = pool.physical(current); if (!(raw[11] & 3) && raw[10] === bridge) { beforeCount++; if (!sid && raw[34] === 1) sid = current; } }
+        assert.ok(sid); app._clientInputQueue.pushCommand(SET_BRIDGE_HARD, 0, sid); app._runCampaignInputFrame();
+        const raw = pool.physical(sid), frame = new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true); assert.ok(core.frames[bridge].codes[frame].flags & 0x40);
+        world.selectFromPointer(sid, 0, false, { code: InputCode.leftButton, x: 100, y: 100 }); assert.equal(app._campaignProduction.ui.openObject(sid, { x: 100, y: 100 }), 1);
+        const root = app._clientGump, token = Array.from(root.createState().entries).find((current) => current && root.node(current)?.items?.some((item) => item.command === 0x03000015 && item.parameter === sid)); assert.ok(token);
+        const item = root.node(token).items.find((item) => item.command === 0x03000015), command = item.command, target = item.parameter; assert.equal(target, sid); assert.equal(item.flags & 0x200, 0); app._closeCampaignPopups();
+        app._clientInputQueue.push((command | InputCode.release) >>> 0, 0, sid); app._runCampaignInputFrame(); assert.equal(pool.physical(sid)[11] & 2, 0);
+        app._clientInputQueue.pushCommand(command, 0, target); app._runCampaignInputFrame(); assert.ok(pool.physical(sid)[11] & 2);
+        let afterCount = 0; // 삭제 뒤 현재 실제 활성 다리를 다시 센다. Link/파편 객체는 다리로 세지 않는다.
+        for (let current = 2; current < pool.capacity; current++) { const currentRaw = pool.physical(current); if (!(currentRaw[11] & 3) && currentRaw[10] === bridge) afterCount++; }
+        assert.equal(afterCount, beforeCount - 1); assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.equal(app._clientLocal.state().phase[0], 4); assert.deepEqual(s.files.work.read('d/TEST01.fort'), saved);
+    } finally { app._releaseCampaignWorld(); s.state.dispose(); }
+});
+
 test('제품 SetOwner의 뗌/미허용 모드/선택0은 파일 World owner 없이 같은 큐와 재그리기 관문만 사용한다', (t) => {
     const s = scene(t), { app } = s, dormant = createEditorExtensions({ editorFiles: { root: () => assert.fail('미선택 파일 owner 생성') }, savedState: { path: () => assert.fail('미선택 사용자 파일 경로') } }); app.platform = createGamePlatform({ extensions: dormant, capabilities: { hasEditor: true } });
     const queue = app._clientInputQueue, mode = app._clientGameplay.world, original = mode.missionPost, redraw = app._clientKencloud.worldRedraw(), before = redraw.value, blocks = app._clientLocal.state(), state = Object.fromEntries(Object.entries(blocks).map(([key, bytes]) => [key, bytes.slice()]));

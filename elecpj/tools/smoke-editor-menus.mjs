@@ -134,6 +134,18 @@ async function openBridgeOwner(point) {
     await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'setowner'));
 }
 
+// 삭제 뒤 free/dead 슬롯과 살아 있는 다리를 구별하고 현재 선택/메뉴 참조만 관측한다.
+async function destroySnapshot(sid) {
+    return page.evaluate((sid) => {
+        const app = window.netstorm, core = app._campaignWorld.session().core(), root = app._clientGump, raw = core.pool.physical(sid); let bridges = 0;
+        // 현재 실제 활성 다리만 센다. Link와 파편은 제외한다.
+        for (let current = 2; current < core.pool.capacity; current++) { const bytes = core.pool.physical(current); if (!(bytes[11] & 3) && bytes[10] === core.bridgeState.bridgeType) bridges++; }
+        return { bridges, target: { type: raw[10], state: raw[11], activeBridge: !(raw[11] & 3) && raw[10] === core.bridgeState.bridgeType }, selected: app._clientGameplay.selection.selected,
+            menus: Array.from(root.createState().entries).filter((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some((item) => item.command === 0x02000127 && item.parameter === sid)).length,
+            phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], frame: app._gameClock.time().number };
+    }, sid);
+}
+
 // 같은 실제 World/State·Kernel과 UI/Native 최초 메뉴·Client 음악 상태의 자연 프레임 진행을 관측한다. loaded/프레임/승패를 쓰지 않는다.
 async function observe(name) {
     await page.waitForFunction((name) => { const app = window.netstorm; return app._campaignDisplayActive() && app._campaignWorld?.session().loaded && app._clientFort.current().toLowerCase() === name.toLowerCase() && app._clientLocal.state().phase[0] === 4; }, name);
@@ -157,6 +169,31 @@ try {
     if (process.argv[3] === '--startup') {
         const entry = await writeRecentCheckpoint(); await openMap('TEST01'); await dismissStartup(entry, 'State1');
         const exit = await writeRecentCheckpoint(); await leaveEditor('No', true); await dismissStartup(exit, 'State3');
+    } else if (process.argv[3] === '--destroy') {
+        await openMap('TEST01'); const point = await ownBridgePoint(); assert.ok(point); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), before = await destroySnapshot(point.sid), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort')));
+        // 실제 우클릭으로 Hard를 적용하고 같은 단단한 다리의 Destroy를 고른다. 모델/상태를 직접 바꾸지 않는다.
+        for (const [label, command] of [['Hard', 0x02000127], ['Destroy', 0x03000015]]) {
+            await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 });
+            await page.waitForFunction(({ sid, command }) => { const root = window.netstorm._clientGump; return Array.from(root.createState().entries).some((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some((item) => item.command === command && item.parameter === sid) && !root.node(token).expanding); }, { sid: point.sid, command });
+            const menu = await page.evaluate(({ sid, command }) => { const root = window.netstorm._clientGump, token = Array.from(root.createState().entries).find((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some((item) => item.command === command && item.parameter === sid)); return { token, row: root.node(token).items.findIndex((item) => item.command === command && item.parameter === sid) }; }, { sid: point.sid, command });
+            await page.screenshot({ path: path.join(output, 'Destroy-' + label + '-Menu.png') }); await clickMenuRow(menu.token, menu.row);
+            if (label === 'Hard') {
+                await page.waitForFunction((sid) => { const core = window.netstorm._campaignWorld.session().core(), raw = core.pool.physical(sid), frame = new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true); return (core.frames[raw[10]].codes[frame].flags & 0x40) !== 0; }, point.sid);
+                await page.mouse.click(point.x, point.y, { delay: 60 }); await page.waitForFunction((sid) => window.netstorm._clientGameplay.selection.selected === sid, point.sid); await page.screenshot({ path: path.join(output, 'Destroy-HardSelected.png') });
+            }
+        }
+        await page.waitForFunction((sid) => { const core = window.netstorm._campaignWorld.session().core(), raw = core.pool.physical(sid); return (raw[11] & 3) || raw[10] !== core.bridgeState.bridgeType; }, point.sid);
+        const first = await page.evaluate(() => window.netstorm._gameClock.time().number); await page.waitForFunction((first) => window.netstorm._gameClock.time().number >= first + 40, first);
+        const after = await destroySnapshot(point.sid); assert.equal(after.bridges, before.bridges - 1); assert.equal(after.target.activeBridge, false); assert.equal(after.selected, 0); assert.equal(after.menus, 0); assert.equal(after.phase, 4); assert.equal(after.next, 0);
+        assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world && world.session().loaded, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved);
+        report.stages.push({ before, after, sid: point.sid }); await page.screenshot({ path: path.join(output, 'Destroyed.png') });
+        await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+        const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; });
+        const edit = await clickMenuRow(bar.token, bar.labels.indexOf('Edit')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit); await clickMenuRow(edit, labels.indexOf('Save as...'));
+        await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0); await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('DeletedBridgeCopy', { delay: 30 }); await page.keyboard.press('Enter');
+        await observe('DeletedBridgeCopy'); assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world, world), true); await leaveEditor('No'); await openMap('DeletedBridgeCopy');
+        const reopened = await destroySnapshot(point.sid); assert.equal(reopened.bridges, after.bridges); assert.equal(reopened.phase, 4); assert.equal(reopened.next, 0); assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld !== world, world), true);
+        report.stages.push({ stage: 'SavedDeletionReopened', bridges: reopened.bridges, phase: reopened.phase, next: reopened.next, frame: reopened.frame }); await page.screenshot({ path: path.join(output, 'Destroyed-Reopened.png') }); await world.dispose();
     } else if (process.argv[3] === '--owner') {
         await openMap('TEST01'); const point = await ownBridgePoint(); assert.ok(point); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort')));
         await page.mouse.click(point.x, point.y, { delay: 60 }); await page.waitForFunction((sid) => window.netstorm._clientGameplay.selection.selected === sid, point.sid);
