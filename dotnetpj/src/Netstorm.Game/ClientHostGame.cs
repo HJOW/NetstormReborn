@@ -463,6 +463,13 @@ public sealed partial class ClientHostGame : Game
             (_nativeValueOptions ?? throw new InvalidOperationException("커서 회전의 실제 설정 미연결")).InterpretCursor();
             return session.TryRotateCursor(input);
         };
+        // 공통 GUI 뒤 활성 커서의 누름을 같은 세션의 내려놓기에 전달한다.
+        _menuInput.CursorDrop = input =>
+        {
+            HostSession? session = _missionSession; if (session is null) return false;
+            if (_clientClock.Clock.IsPaused()) return (input.Code & 0x03ffffffu) == InputCode.LeftButton;
+            return session.TryDropCursor(input);
+        };
         // DI-4d: 이동 전용 경로는 미션 세션의 Pan에, 숫자·기호 입력은 저장 카메라 분배에 맡긴다. 미션 없으면 거짓으로 종전 흐름을 유지한다.
         _menuInput.CameraPan = pointer => _missionSession?.ProcessCameraPan(pointer) == true;
         _menuInput.SavedCameraKey = input => _missionSession?.DispatchSavedCameraKey(input) == true;

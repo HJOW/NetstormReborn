@@ -289,6 +289,15 @@ public sealed partial class HostSession
         RotateCursor(step); return true;
     }
 
+    /// <summary>활성 커서의 좌클릭 누름을 실제 내려놓기에 전달한다.</summary>
+    /// <param name="input">공통 GUI를 거친 현재 입력 사건이다.</param>
+    /// <returns>활성 커서의 좌클릭 누름을 소비했으면 참이다.</returns>
+    public bool TryDropCursor(InputEvent input)
+    {
+        if (_cursorDrop is null || Gameplay.Cursor.LockDepth != 0 || (input.Code & InputCode.Release) != 0 || (input.Code & 0x03ffffffu) != InputCode.LeftButton) return false;
+        DropCursor(); return true;
+    }
+
     /// <summary>현재 포인터로 실제 위치를 갱신하고 정지한 경우에도 배치 상태를 재조회한다.</summary>
     public void MoveCursor(int x, int y)
     {
