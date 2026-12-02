@@ -11,17 +11,17 @@ public sealed partial class ClientHostGame
     private PacketRegistrationLease? _nativeEditorPacketLease;
 
     /// <summary>공통 State 확정 뒤 현재 Editor 수신을 설치하고 마지막에 같은 Session을 공개한다.</summary>
-    /// <remarks>사용법은 실제 State Poll이 정상 복귀한 뒤 호출한다. 등록 중 실패하면 앞선 대여를 보관해 State 정리에서 반납한다.</remarks>
+    /// <remarks>사용법은 실제 State Poll이 정상 복귀한 뒤 호출한다. 등록이나 공개가 실패하면 수신 대여를 즉시 반납한다.</remarks>
     private void CompleteNativeEditorInstall()
     {
         HostSession session = _missionSession ?? throw new InvalidOperationException("Editor 최종 공개의 실제 Session 없음");
         var dispatch = (_nativeEditorTransport ?? throw new InvalidOperationException("Editor 최종 공개의 실제 전송 없음")).Dispatch;
         if (_nativeEditorPacketLease is not null) throw new InvalidOperationException("Editor 최종 공개의 수신 등록 중복");
         session.ConfirmExistingEditorInstall(_localState);
-        PacketRegistrationLease lease = BeginNativeSessionPacketLease(session, dispatch, _surfaceGlobals.Storage);
+        PacketRegistrationLease lease = BindNativeSessionPackets(session, dispatch, _surfaceGlobals.Storage);
         _nativeEditorPacketLease = lease;
-        NativeSessionPacketReceivers.Bind(dispatch, session.Gameplay, _surfaceGlobals.Storage, session);
-        PublishNativeEditorLoaded(session, _localState, lease);
+        try { PublishNativeEditorLoaded(session, _localState, lease); }
+        catch { ReleaseNativeEditorPackets(); throw; }
     }
 
     /// <summary>실제 Editor 수신 등록 세대를 한 번 반납하고 이전 등록을 복원한다.</summary>

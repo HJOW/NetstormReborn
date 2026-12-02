@@ -1,4 +1,5 @@
 // State 확정 뒤 50개 메시지를 실제 Session 수명 관문·패킷 대여 아래에서 등록하고 반납하는지 검증한다.
+using System.Reflection;
 using Netstorm.Client.Display;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
@@ -49,6 +50,31 @@ public sealed partial class HostPriestWorldLiveTests
         var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new() { Now = () => 0, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } });
         Assert.Throws<ObjectDisposedException>(() => { game.BindNativeSessionPackets(session, dispatch, storage); });
         Assert.False(dispatch.Registration(0x77).Leased);
+    }
+
+    /// <summary>후반 등록 실패는 이미 바뀐 수신을 복원하고 같은 표의 재대여를 허용한다.</summary>
+    [Fact]
+    public void ProductSessionPacketsRestorePartialRegistrationOnFailure()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var surface = NativeSessionSurface();
+        using var scene = new BurningContext(sharedSurface: surface);
+        HostSession session = scene.Session;
+        RawPacketDispatch dispatch = NativeSessionDispatch(surface);
+        using var game = MinimalSessionPacketGame();
+        using var runtime = HostMissionRuntime.Create(session, surface.Storage);
+        var before = dispatch.SnapshotReceiver(0x77);
+        FieldInfo field = typeof(HostSession).GetField("_constructionData", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        object? data = field.GetValue(session); Assert.NotNull(data);
+        try
+        {
+            field.SetValue(session, null);
+            Assert.Throws<InvalidOperationException>(() => game.BindNativeSessionPackets(session, dispatch, surface.Storage));
+            Assert.False(dispatch.Registration(0x77).Leased); Assert.Same(before, dispatch.SnapshotReceiver(0x77));
+        }
+        finally { field.SetValue(session, data); }
+        using PacketRegistrationLease lease = game.BindNativeSessionPackets(session, dispatch, surface.Storage);
+        Assert.True(dispatch.Registration(0x77).Leased);
     }
 
     /// <summary>탐침의 명시 Bind 없이 50행이 대여되고 반납 뒤 호출이 거부되는지 검증한다.</summary>
