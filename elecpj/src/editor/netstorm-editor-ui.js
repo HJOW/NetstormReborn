@@ -6,6 +6,7 @@ import { traceClientObject } from '../../../webpj/www/core/client-diagnostics.js
 import { makeSessionEditorInstallUi } from './session-editor-install-ui.js';
 import { withSessionEditorPrefixUi } from './session-editor-prefix-ui.js';
 import { followSessionObjectOwner } from './session-object-owner.js';
+import { takeSessionEditorObject } from './session-cursor-object-pickup.js';
 
 // 같은 실제 편집 World/HUD에서 일반 플레이와 같은 사제·Factory·공통 메뉴 분배를 사용한다.
 export function openNetstormEditorObjectMenu(app, world, sid, event) {
@@ -30,6 +31,14 @@ function bindEditorInput(app, world, owner) {
             // cpppj PrepareEditorObjectMenu와 같이 이동 강조 없이 선택하고 선택 결과와 무관하게 원래 클릭 SID의 소유자를 따른다.
             world.select(sid, 0); if (world.session().editor()) followSessionObjectOwner(owner, sid);
             return openNetstormEditorObjectMenu(app, world, sid, event);
+        }, editorTakeObject: (event) => {
+            if (app._campaignWorld !== world) throw new Error('편집 객체 취득의 같은 실제 World 수명 누락');
+            const picked = world.pick(event.x, event.y, 0); // 원문 모드1은 Control/특수 선택과 무관하게 force0으로 판독한다.
+            if (picked) {
+                takeSessionEditorObject(owner, picked, 0);
+                if (app._clientSoundPlayer) app._clientSoundPlayer.play(app._clientSoundNames.lookup('selectTab.wav'), 0, 0, 0, 0, 0);
+            }
+            world.highlight(0); // 빈 위치도 강조를 해제하며 기존 선택을 새 Select로 바꾸지 않는다.
         } });
 }
 

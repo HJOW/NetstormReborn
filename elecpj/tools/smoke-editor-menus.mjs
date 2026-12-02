@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { savedStateImage, putSavedDword } from '../tests/saved-state-read-support.mjs';
 import { TYPE_LOAD_ORDER } from '../../webpj/www/assets/type-table.js';
+import { projectCameraCoordinates } from '../../webpj/www/render/camera-view.js';
 
 // 기존 개발 설치의 Electron/Playwright와 실제 제품 진입점을 사용한다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, '../webpj/package.json'));
@@ -212,6 +213,35 @@ try {
             report.stages.push({ stage: 'CppCrossEqual', name, objects: actual.objects.length, bridges: actual.bridges.length, allTypeOwnerPositionsEqual: true, allBridgeFramesEqual: true });
             await page.screenshot({ path: path.join(output, name + '-Equal.png') }); await leaveEditor('No');
         }
+    } else if (process.argv[3] === '--pickup') {
+        await openMap('TEST01'); const point = await ownBridgePoint(); assert.ok(point); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), initial = await bridgeStats(); // 실제 픽셀과 같은 World/원본 파일을 보관한다.
+        const source = await page.evaluate((sid) => { const app = window.netstorm, row = app._campaignWorld.session().world().objects().find((row) => row.sid === sid); return { ...row.object, camera: app._clientGameplay.camera().rendererView().pixels, rect: app.canvas.getBoundingClientRect().toJSON(), width: app._layout.logicalWidth, height: app._layout.logicalHeight, view: app._campaignWorld.mapView() }; }, point.sid);
+        await page.keyboard.press('F8'); await page.waitForFunction(() => window.netstorm._campaignWorld.inputMode() === 1); await page.mouse.click(point.x, point.y, { delay: 60 });
+        await page.waitForFunction(() => { const drop = window.netstorm._campaignWorld.session().cursorDropSettings(); return drop.lockDepth === 0 && drop.preview !== 0 && (drop.costFlags & 0x100); }); await page.screenshot({ path: path.join(output, 'Picked.png') });
+        let destination = null, rejected = null; // 현재 실제 커서 판정으로만 유효/무효 후보를 고른다.
+        // 원래 객체 주변의 실제 월드 칸을 화면으로 투영하고 자연 입력 프레임의 판정을 기다린다.
+        for (const [dx, dy] of [[2, 0], [0, 2], [-2, 0], [0, -2], [3, 2], [-3, 2], [4, 0], [0, 4], [-4, 0], [0, -4], [5, 3], [-5, -3], [6, 0], [0, 6]]) {
+            const [x, y] = projectCameraCoordinates(source.camera.x, source.camera.y, source.x + dx, source.y + dy); if (x <= source.view.left + 8 || x >= Math.min(source.view.right - 8, 750) || y <= source.view.top + 8 || y >= Math.min(source.view.bottom - 8, 550)) continue;
+            const target = { x: source.rect.left + x * source.rect.width / source.width, y: source.rect.top + y * source.rect.height / source.height }, frame = await page.evaluate(() => window.netstorm._gameClock.time().number); await page.mouse.move(target.x, target.y); await page.waitForFunction((frame) => window.netstorm._gameClock.time().number >= frame + 3, frame);
+            const drop = await page.evaluate(() => { const d = window.netstorm._campaignWorld.session().cursorDropSettings(); return { x: d.x, y: d.y, legal: d.legal, gump: d.legalGump, preview: d.preview, lock: d.lockDepth }; });
+            report.stages.push({ stage: 'PlacementProbe', dx, dy, drop });
+            if (!drop.gump && !drop.legal && !rejected) rejected = { target, drop }; if (!drop.gump && drop.legal && (Math.round(drop.x) !== source.x || Math.round(drop.y) !== source.y)) { destination = { target, drop }; if (rejected) break; }
+        }
+        assert.ok(destination, '실제 커서가 허용하는 다른 배치 위치');
+        if (rejected) {
+            await page.mouse.move(rejected.target.x, rejected.target.y); await page.waitForFunction(() => window.netstorm._campaignWorld.session().cursorDropSettings().legal === 0); await page.mouse.click(rejected.target.x, rejected.target.y, { delay: 60 });
+            assert.equal(await page.evaluate(() => window.netstorm._campaignWorld.session().cursorDropSettings().lockDepth), 0); report.stages.push({ stage: 'IllegalPlacementPreservedCursor', preview: rejected.drop.preview });
+        }
+        await page.mouse.move(destination.target.x, destination.target.y); await page.waitForFunction(() => { const d = window.netstorm._campaignWorld.session().cursorDropSettings(); return d.legal !== 0 && d.legalGump === 0; }); await page.screenshot({ path: path.join(output, 'LegalPlacement.png') });
+        await page.mouse.click(destination.target.x, destination.target.y, { delay: 60 });
+        report.stages.push({ stage: 'AfterPlacementClick', drop: await page.evaluate(() => { const d = window.netstorm._campaignWorld.session().cursorDropSettings(); return { lock: d.lockDepth, preview: d.preview, flags: d.inputFlags, legal: d.legal, x: d.x, y: d.y }; }) });
+        await page.waitForFunction(() => { const d = window.netstorm._campaignWorld.session().cursorDropSettings(); return d.lockDepth > 0 && d.preview === 0; });
+        await observe('TEST01'); const placed = await page.evaluate((sid) => window.netstorm._campaignWorld.session().world().objects().find((row) => row.sid === sid)?.object, point.sid), after = await bridgeStats(); assert.ok(placed); assert.equal(placed.type, source.type); assert.equal(placed.owner, source.owner); assert.notDeepEqual([placed.x, placed.y], [source.x, source.y]); assert.equal(after.rows.length, initial.rows.length); assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved);
+        const bridgeSnapshot = () => page.evaluate(() => { const session = window.netstorm._campaignWorld.session(), type = session.core().bridgeState.bridgeType; return session.world().objects().filter(({ object }) => object.type === type).map(({ object }) => [object.owner, object.x, object.y, object.frame]).sort(); }); // 재적재 때 SID 재배정은 허용하고 모든 다리의 소유자/좌표/프레임을 보존한다.
+        const before = await bridgeSnapshot(); await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+        const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; }), edit = await clickMenuRow(bar.token, bar.labels.indexOf('Edit')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit); await clickMenuRow(edit, labels.indexOf('Save as...')); await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
+        await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('MovedBridgeCopy', { delay: 30 }); await page.keyboard.press('Enter'); await observe('MovedBridgeCopy'); assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world, world), true);
+        await leaveEditor('No'); await openMap('MovedBridgeCopy'); assert.deepEqual(await bridgeSnapshot(), before); report.stages.push({ stage: 'MovedBridgeSavedReopened', sid: point.sid, original: source, placed, bridges: before.length, allBridgeOwnerPositionsFramesEqual: true }); await page.screenshot({ path: path.join(output, 'Moved-Reopened.png') }); await world.dispose();
     } else if (['--objects-discover', '--objects'].includes(process.argv[3])) {
         await openMap('TEST01');
         const points = await page.evaluate(() => {

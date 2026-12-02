@@ -40,6 +40,25 @@ function writeCheckpoint(s, text = '시험 checkpoint') { const file = s.savedSt
 // 같은 실제 시계의90초 전 기록을 시험 전용 사용자 파일에 작성한다. Native 상태나 reader 결과를 대체하지 않는다.
 function writeRecentCheckpoint(s) { return writeCheckpoint(s, savedStateImage(0, 2, 0, ((Math.floor(s.app._gameClock.wallSeconds()) - 90) | 0) || 1)); }
 
+test('제품 F8과 모드1 좌클릭은 빈 위치/뗌을 보존하고 같은 Session의 실제 객체를 커서로 취득한다', (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    try {
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        const world = app._campaignWorld, core = world.session().core(), view = world.mapView(), saved = s.files.work.read('d/TEST01.fort'); let point = null; // 실제 지도 hit에서 선택/취득할 자기 다리를 찾는다.
+        scan: for (let y = view.top + 8; y < Math.min(view.bottom - 8, 550); y += 7) {
+            // 메뉴/생산 패널 바깥의 실제 픽셀만 판독한다.
+            for (let x = view.left + 8; x < Math.min(view.right - 8, 750); x += 7) { const sid = world.pick(x, y, 0); if (sid && core.pool.physical(sid)[10] === core.bridgeState.bridgeType && core.pool.physical(sid)[34] === 1) { point = { sid, x, y }; break scan; } }
+        }
+        assert.ok(point); app._clientInputQueue.push(InputCode.leftButton, point.x, point.y); app._runCampaignInputFrame(); assert.equal(app._clientGameplay.selection.selected, point.sid);
+        app._clientInputQueue.push(0x770000, 0, 0); app._runCampaignInputFrame(); assert.equal(world.inputMode(), 1); // 실제 F8 분배기가 원문 Highlight1을 실행한다.
+        app._clientInputQueue.push(InputCode.leftButton, -5, -5); app._runCampaignInputFrame(); assert.equal(world.inputMode(), 0); assert.equal(app._clientGameplay.selection.selected, point.sid); assert.equal(world.session().cursorDropSettings().preview, 0);
+        app._clientInputQueue.push(0x770000, 0, 0); app._runCampaignInputFrame(); assert.equal(world.inputMode(), 1);
+        app._clientInputQueue.push((InputCode.leftButton | InputCode.release) >>> 0, point.x, point.y); app._runCampaignInputFrame(); assert.equal(world.inputMode(), 1); assert.equal(world.session().cursorDropSettings().lockDepth, 1);
+        app._clientInputQueue.push(InputCode.leftButton, point.x, point.y); app._runCampaignInputFrame(); const drop = world.session().cursorDropSettings(); // 모드1은 같은 실제 취득/소리/강조0 부모로 끝난다.
+        assert.ok(drop.preview); assert.equal(drop.type, core.bridgeState.bridgeType); assert.equal(drop.lockDepth, 0); assert.ok(drop.costFlags & 0x100); assert.equal(world.inputMode(), 0); assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.equal(app._clientLocal.state().phase[0], 4); assert.deepEqual(s.files.work.read('d/TEST01.fort'), saved);
+    } finally { app._releaseCampaignWorld(); s.state.dispose(); }
+});
+
 test('제품 편집 Destroy는 기존 공통 명령으로 Hard 다리를 삭제하며 뗌·같은 World·파일을 보존한다', (t) => {
     const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
     try {

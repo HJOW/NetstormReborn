@@ -70,7 +70,12 @@ export class CampaignUserInput {
                 else this.#world.moveSelected(event.x, event.y, (x, y) => this.#queue(0x02000044, x, y));
                 return null;
             }
-            if (this.#world.inputMode() === 1 || this.#world.inputMode() === 6) throw new Error('웹 제외 편집/항해 좌클릭 미연결');
+            const takingObject = this.#world.inputMode() === 1; // 원문 모드 조회/단락 평가 순서를 유지하며 모드1만 명시 호스트에 위임한다.
+            if (takingObject || this.#world.inputMode() === 6) {
+                const take = takingObject ? this.#services.editorTakeObject : null; // 항해 모드6과 웹 기본값은 기존 미연결 경계를 보존한다.
+                if (typeof take !== 'function') throw new Error('웹 제외 편집/항해 좌클릭 미연결');
+                take(event); return null;
+            }
             const control = (event.code & InputCode.control) !== 0, force = control && this.#world.specialSelection() ? 1 : 0;
             this.#world.selectFromPointer(this.#world.pick(event.x, event.y, force), force, control, event);
             return null;

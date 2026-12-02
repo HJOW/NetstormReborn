@@ -45,6 +45,19 @@ test('이동 모드 좌클릭은 후보 조회 뒤 Shift 선택 또는 이동을
     mode = 1; assert.throws(() => input.event(event), /웹 제외 편집\/항해/);
 });
 
+// 편집 모드1만 호스트에 넘기며 뗌/정지/활성 커서와 항해 모드6의 기존 경계를 유지한다.
+test('객체 취득 좌클릭은 명시 호스트만 한 번 호출하고 웹 기본값·항해·입력 우선순위를 보존한다', () => {
+    let mode = 1, paused = false, held = false; const calls = [], cursor = { snapToGrid: {}, placement: {}, handleInput: () => held }; // 외부 입력 장치 상태만 제공하고 부모의 분배를 검사한다.
+    const world = { session: () => ({ cursor: () => cursor }), cursorRotationMode: () => 0, inputMode: () => mode }, config = { readInt: () => ({ value: 0 }) }, event = { code: InputCode.leftButton | InputCode.control | InputCode.shift, x: 12, y: 34 }; // 수정키를 제거하거나 사건 사본을 만들지 않아야 한다.
+    assert.throws(() => new CampaignUserInput(world, config, { paused: () => false }).event(event), /웹 제외 편집\/항해/u);
+    const host = new CampaignUserInput(world, config, { paused: () => paused, editorTakeObject: (current) => { calls.push(current); return 999; } }); // 반환 SID를 일반 선택으로 이중 전달하지 않는다.
+    assert.equal(host.event(event), null); assert.deepEqual(calls.splice(0), [event]);
+    assert.equal(host.event({ ...event, code: event.code | InputCode.release }), null); paused = true; assert.equal(host.event(event), null); paused = false; held = true; assert.equal(host.event(event), null); held = false; assert.deepEqual(calls, []);
+    mode = 6; assert.throws(() => host.event(event), /웹 제외 편집\/항해/u); assert.deepEqual(calls, []);
+    mode = 1; const failure = new Error('실제 취득 하위 중단'); // 실패를 일반 선택이나 성공값으로 바꾸지 않는다.
+    const broken = new CampaignUserInput(world, config, { paused: () => false, editorTakeObject: () => { throw failure; } }); assert.throws(() => broken.event(event), (error) => error === failure);
+});
+
 // 11.01 방향키 카메라 이동(cpppj 1328): 활성 조각 회전이 먼저이고, 남은 ←↑→↓ 누름만 카메라 장치에 32픽셀씩 보낸다. 뗌·정지는 보내지 않는다. (2026-11-23 WB04-E1291)
 test('방향키: 조각 회전이 먼저 소비하고 남은 누름만 32픽셀 카메라 이동이며 뗌·정지는 거부된다', () => {
     const moves = []; let held = false, paused = false;
