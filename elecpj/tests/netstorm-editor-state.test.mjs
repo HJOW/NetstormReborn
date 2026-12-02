@@ -52,6 +52,28 @@ test('제품 Test Battle은 같은 편집 snapshot 뒤 사용자 Guide를 만들
     } finally { app._clientGuide.close(); app._releaseCampaignWorld(); s.state.dispose(); }
 });
 
+test('제품 Test Battle 복귀는 현재 Fort를 재읽고 Guide 반납·next1 뒤 같은 맵의 새 Editor를 설치한다', async (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    try {
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        app._clientInputQueue.pushCommand(EDITOR_TEST_BATTLE, 0, 0); app._runCampaignInputFrame(); app._clientGuide.run(); app._clientGuide.run(); extensions['state.poll'](app);
+        const battle = app._campaignWorld, session = battle.session();
+        for (let frame = 0; frame < 128 && !session.localConnectionReady(); frame++) { // 실제 시계/로컬 로그인/패킷/State만 진행하며 완료 표식은 주입하지 않는다.
+            app._gameClock.captureFrame(); session.pollLocalConnectionState(); session.pumpLocalConnection(); await new Promise((resolve) => setTimeout(resolve, 4));
+        }
+        assert.equal(session.localConnectionReady(), true); assert.equal(session.loaded, true); assert.equal(app._clientLocal.state().phase[0], 14);
+        app._prepareCampaignMissionStart(); app._prepareCampaignUserInput(); app._prepareCampaignCursor(); app._prepareCampaignTutorial(); battle.completeLocalConnection(); app._prepareCampaignProduction(); app._prepareCampaignProductionUi();
+        const english = s.files.source.tryRead('d/TEST01.english'), action = extensions['input.command'](app, { code: EDITOR_TEST_BATTLE, x: 0, y: 1 }); assert.equal(typeof action, 'function'); action();
+        assert.equal(app._clientGuide.current(), null); assert.equal(app._clientFort.pending(), 'TEST01'); assert.equal(app._clientLocal.state().next[0], 1); assert.equal(app._campaignWorld, battle);
+        assert.equal(extensions['state.poll'](app), true); assert.notEqual(app._campaignWorld, battle); assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._clientGameplay.world.editor, 1); assert.equal(app._clientFort.current(), 'TEST01'); assert.equal(extensions['state.poll'](app), true); assert.equal(app._clientLocal.state().phase[0], 4); assert.deepEqual(s.files.source.tryRead('d/TEST01.english'), english);
+    } finally {
+        app._clientGuide.close();
+        if (app._campaignWorld && !app._campaignUserInput) { app._campaignWorld.dispose(); app._campaignWorld = null; } // 연결 준비 중 실패도 미설치 입력 장치로 원래 오류를 덮지 않고 실제 Session을 반납한다.
+        else app._releaseCampaignWorld();
+        s.state.dispose();
+    }
+});
+
 // 같은 고정 사용자 장치가 정한 시험 checkpoint만 작성한다. 설치 자료나 실제 사용자의 Saves는 건드리지 않는다.
 function writeCheckpoint(s, text = '시험 checkpoint') { const file = s.savedState.path(); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); return file; }
 

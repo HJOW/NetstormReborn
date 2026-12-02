@@ -21,6 +21,7 @@ import { makeSessionEditorIslands } from './session-editor-islands.js';
 import { dispatchEditorTestBattle } from './editor-test-battle.js';
 import { makeNetstormEditorTestGuide, runNetstormEditorTestBattleStarting } from './netstorm-editor-test-battle.js';
 import { runCampaignRequestFrame } from '../../../webpj/www/core/campaign-request-frame.js';
+import { makeEditorBattleReturnSelection } from './editor-battle-return.js';
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
@@ -55,10 +56,19 @@ export class NetstormEditorState {
 
     // 원문 pending/next 예약만 수행한다. 실제 파일 읽기/World 교체는 후속 Poll까지 지연한다.
     request(name) {
-        const app = this.#live(), context = this.#context, local = context.local, state = local.state();
+        const app = this.#live();
         setPendingFortName(app._clientFort.pendingBytes(), new TextEncoder().encode(String(name) + '\0'), () => { throw new Error('편집 이름에 확장자를 넣을 수 없습니다'); });
+        this.#requestEdit();
+    }
+
+    // pending 기록 뒤 현재 Battle/State14 분기에서만 실제 파일을 다시 읽고 원문 State 비트/시각을 보존한다.
+    #requestEdit() {
+        const app = this.#live(), context = this.#context, state = context.local.state();
+        let devices = null; // 원문 next1 기록 뒤 선택된 첫 하위에서만 실제 Battle/파일 장치를 검사한다.
+        const selected = () => (devices ??= makeEditorBattleReturnSelection(app, this.#files, this.#editor.paths));
+        const selection = this.#controls.battleSelection ?? { currentFortPath: () => selected().currentFortPath(), loadFort: (...args) => selected().loadFort(...args), core: (slot) => selected().core(slot), gameSeconds: () => selected().gameSeconds(), ownedIslands: (owner) => selected().ownedIslands(owner), notify: (slot) => selected().notify(slot) };
         requestFortEdit({ set nextState(value) { state.next[0] = value; }, get inBattle() { return context.storage.ownerMode.battle; }, get currentState() { return state.phase[0]; },
-            get owner() { return context.gameplay.player.battleOwner; }, get templateOwner() { return context.gameplay.player.templateOwner; } }, this.#controls.battleSelection ?? {});
+            get owner() { return context.gameplay.player.battleOwner; }, get templateOwner() { return context.gameplay.player.templateOwner; } }, selection);
     }
 
     // 실제 State 부모가 Native 정리→같은 World→파일 전 HUD→checkpoint→후반 UI를 실행한다. 공통 State 확정은 분배기만 수행한다.
@@ -138,6 +148,7 @@ export class NetstormEditorState {
                 catch (error) { throw new EditorScenarioPrepareError(error.message, { cause: error }); }
             },
             currentFortName: () => app._clientFort.currentBytes(), guide: makeNetstormEditorTestGuide(app, this.#scenario),
+            pending: (name) => setPendingFortName(app._clientFort.pendingBytes(), name, () => { throw new Error('편집 복귀 이름의 확장자 진단'); }), requestEdit: () => this.#requestEdit(),
         }); } catch (error) {
             if (!(error instanceof EditorScenarioPrepareError)) throw error;
             app._runScriptCommand({ name: 'Warning', argument: error.message }); return true;

@@ -3,7 +3,7 @@ import { createEditorCatalogExtensions } from './editor-catalog.js';
 import { createEditorFiles } from './editor-files.js';
 import { NetstormEditorState } from '../editor/netstorm-editor-state.js';
 import { NetstormEditorNameUi } from '../editor/netstorm-editor-name-ui.js';
-import { EditorGameMenus } from '../editor/editor-game-menus.js';
+import { EditorGameMenus, EditorTestBattleGameMenus } from '../editor/editor-game-menus.js';
 import { SAVE_GO_MAIN } from '../editor/editor-save-go-main.js';
 import { DELETE_SAVED_STATE, dispatchSavedStateDelete } from '../editor/saved-state-delete-command.js';
 import { InputCode } from '../../../webpj/www/core/input-queue.js';
@@ -69,7 +69,7 @@ export function createEditorExtensions(host) {
         // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
         'input.command': (app, event) => {
             const code = (event.code & 0x03ffffff) >>> 0;
-            if (code === EDITOR_TEST_BATTLE && app._clientGameplay.world.editor) return () => {
+            if (code === EDITOR_TEST_BATTLE && (app._clientGameplay.world.editor || app._clientGuide?.current()?.runtime.mode64 === 1)) return () => {
                 if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y)) return;
                 state(app).state.testBattle(event);
             };
@@ -101,7 +101,7 @@ export function createEditorExtensions(host) {
         },
         // 같은 실제 Editor만 추가 부모를 쓴다. Save as/메인 메뉴 복귀를 활성화하고 미연결 편집 명령은 기존 가용성 판정을 지킨다.
         'gameMenu.parents': (app, hooks) => {
-            if (!app._clientGameplay.world.editor) return null;
+            if (!app._clientGameplay.world.editor) return app._clientGuide?.current()?.runtime.mode64 === 1 ? new EditorTestBattleGameMenus({ ...hooks, editingMission: () => app._clientGuide?.current()?.runtime.mode64 === 1 }) : null;
             return new EditorGameMenus({ ...hooks, global: (address) => address === 0x59507c ? app._clientGameplay.denyAscend().value : hooks.global(address),
                 editorEnabled: (code) => code === EDITOR_TEST_BATTLE || code === 0x02000079 || code === 0x02000095 || code === ADD_ISLAND_COMMAND || code === SET_ALL_BRIDGE || (code === 0x02000094 && hooks.enabled(code)) });
         },

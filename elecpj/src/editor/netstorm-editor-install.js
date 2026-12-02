@@ -51,6 +51,7 @@ export function makeNetstormEditorCheckpoint(app, owner, installState, files, co
     const spec = editor ? (editor.fileSpec ??= new SoloMapFileSpec()) : new SoloMapFileSpec(); // 현재 키는 각 실제 경로 조회 직전에 다시 선택한다.
     const paths = new EditorFortFileDevices(files.work, files.source, data, { currentName: () => app._clientFort.current(), selectFileSpec: () => spec.selectFort(), fileSpecKey: () => spec.current(),
         resolve: (name) => files.resolve(name), prepare: (name) => files.prepare(name), assertion: (line) => diagnostic('file', line) });
+    if (editor) editor.paths = paths; // 다음 Test Battle 복귀도 같은 Client FileSpec/보호 작업본 장치를 빌린다.
     const names = new SessionEditorFortNames(owner, app._clientFort, data, checkpoint, files.work, { refreshTitle: () => app._refreshFortWindowTitle(), assertion: (line) => diagnostic('name', line) });
     const catalog = new SoloMapCatalog({ pathSpec: (key, name) => data.pathSpec(key, name), fileSpecKey: () => spec.current(), typeCount: () => owner.core.types.length, allocationBytes: currentAllocationBytes,
         readFile: (name) => { const bytes = files.work.tryRead(name); return bytes ?? (files.deleted(name) ? null : files.source.tryRead(name)); } });

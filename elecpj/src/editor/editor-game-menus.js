@@ -40,3 +40,28 @@ export class EditorGameMenus extends RawGameMenus {
         const bridge = need(h, 'take'); need(h, 'submenu', 'Set All Bridge', bridge, 1, 0); return need(h, 'take');
     }
 }
+
+// 실제 편집 테스트 미션의 Game 부모다. Return to Editing 뒤의 미션/데모/종료 행은 기존 원문 순서를 따른다.
+export class EditorTestBattleGameMenus extends RawGameMenus {
+    // 같은 작성기와 현재 Guide/명령 활성 여부를 조회하는 비소유 장치다.
+    #hooks;
+    // 공통 View/Options/Players는 기존 부모를 그대로 사용한다.
+    constructor(hooks) { const saved = { ...hooks }; super(saved); this.#hooks = saved; }
+    // 번역 뒤 현재 명령 값을 읽으며 테스트 복귀 명령만 이 부모가 추가로 연결한다.
+    #item(key, address, parameter = 0) {
+        const h = this.#hooks, text = String(need(h, 'translate', key)).split('\0', 1)[0], command = need(h, 'global', address) >>> 0;
+        need(h, 'item', text, command, parameter, 1, command === 0x020000c2 || typeof h.enabled !== 'function' || h.enabled(command) ? 1 : 0);
+    }
+    // RawGameMenus::Game의 실제 편집 미션 분기다. 일반 웹 미션은 이 부모를 선택하지 않는다.
+    game() {
+        const h = this.#hooks; need(h, 'vertical');
+        if (need(h, 'global', EDITOR)) throw new Error('Test Battle 메뉴의 비편집 미션 계약');
+        if (need(h, 'global', MISSION)) {
+            if (need(h, 'editingMission')) { this.#item('Return to Editing', 0x5429fc, 1); need(h, 'separator'); }
+            if (!need(h, 'demo')) { this.#item('Review Mission Objectives - ~iF8~.', 0x542938); need(h, 'separator'); this.#item('Restart Mission', 0x542928); this.#item('Leave Mission', 0x542924); }
+            else { this.#item('Restart Demo', 0x542928); this.#item('Exit Demo', 0x542924, 1); }
+        }
+        if (h.canQuit?.()) { need(h, 'separator'); this.#item('Quit Game', 0x542944); }
+        return need(h, 'take');
+    }
+}

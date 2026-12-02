@@ -262,8 +262,8 @@ try {
             report.stages.push({ stage: 'CppCrossEqual', name, objects: actual.objects.length, bridges: actual.bridges.length, allTypeOwnerPositionsEqual: true, allBridgeFramesEqual: true });
             await page.screenshot({ path: path.join(output, name + '-Equal.png') }); await leaveEditor('No');
         }
-    } else if (['--test-battle', '--test-battle-new'].includes(process.argv[3])) {
-        const fresh = process.argv[3] === '--test-battle-new', name = fresh ? 'LiveTestFresh' : 'TEST01';
+    } else if (['--test-battle', '--test-battle-new', '--test-battle-return', '--test-battle-new-return'].includes(process.argv[3])) {
+        const fresh = process.argv[3].includes('-new'), returning = process.argv[3].endsWith('-return'), name = fresh ? 'LiveTestFresh' : 'TEST01';
         if (fresh) {
             const english = path.join(dataRoot, 'CustomMaps', 'd', 'LiveTestFresh.english'); assert.equal(fs.existsSync(english), false);
             await clickLabel('Edit'); await page.waitForFunction(() => window.netstorm?._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'readfort')); await clickLabel('Create New Map'); await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
@@ -274,7 +274,9 @@ try {
             await page.mouse.click(done.x, done.y, { delay: 60 }); await page.waitForFunction(() => window.netstorm._clientGump.lifetimeState().currentDialog === 0);
             assert.equal(fs.existsSync(english), true); report.stages.push({ stage: 'DefaultEnglishCreated', name });
         } else await openMap(name);
-        const previous = await page.evaluateHandle(() => window.netstorm._campaignWorld);
+        // 원문 raw+40 &9 제외/F32 정수 좌표의 저장 표현으로만 복귀·재열기를 비교한다.
+        const storedAssets = () => page.evaluate(() => { const session = window.netstorm._campaignWorld.session(), core = session.core(); return session.world().objects().filter(({ sid }) => !(core.pool.physical(sid)[40] & 9)).map(({ object }) => [object.type, object.owner, Math.trunc(Math.fround(object.x)) | 0, Math.trunc(Math.fround(object.y)) | 0]).sort(); });
+        const expectedAssets = returning ? await storedAssets() : null, previous = await page.evaluateHandle(() => window.netstorm._campaignWorld);
         await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
         const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; }), game = await clickMenuRow(bar.token, bar.labels.indexOf('Game')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), game);
         await clickMenuRow(game, labels.indexOf('Test Battle'));
@@ -284,6 +286,18 @@ try {
         const first = await page.evaluate(() => window.netstorm._gameClock.time().number); await page.waitForFunction((first) => window.netstorm._gameClock.time().number >= first + 90 && !window.netstorm._mainMenu.dialog, first);
         const observed = await page.evaluate(() => { const app = window.netstorm, current = app._clientGuide.current(); return { name: current.script.name, mode: current.runtime.mode64, sequence: current.runtime.state.sequence, phase: app._clientLocal.state().phase[0], editor: app._clientGameplay.world.editor, loaded: app._campaignWorld.session().loaded, worldBound: app._campaignProduction.worldBound, initialMoney: Number(current.script.get('myStartMoney')), money: app._campaignWorld.session().sp(1), frame: app._gameClock.time().number, node: { process: typeof window.process, require: typeof window.require } }; });
         assert.equal(observed.name.toLowerCase(), name.toLowerCase()); assert.equal(observed.mode, 1); assert.equal(observed.sequence, 4); assert.equal(observed.initialMoney, fresh ? 5000 : 50000); assert.equal(observed.editor, 0); assert.equal(observed.phase, 14); assert.equal(observed.loaded, true); assert.equal(observed.worldBound, true); assert.deepEqual(observed.node, { process: 'undefined', require: 'undefined' }); report.stages.push({ stage: 'TestBattleStarted', ...observed }); await page.screenshot({ path: path.join(output, 'Test-Battle-Started.png') });
+        if (returning) {
+            const battle = await page.evaluateHandle(() => window.netstorm._campaignWorld), english = await page.evaluate((name) => Array.from(window.netstormHost.editorFiles.read('d/' + name + '.english')), name);
+            await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+            const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; }), game = await clickMenuRow(bar.token, bar.labels.indexOf('Game')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), game);
+            assert.ok(labels.includes('Return to Editing')); await clickMenuRow(game, labels.indexOf('Return to Editing')); await observe(name);
+            assert.equal(await page.evaluate((battle) => window.netstorm._campaignWorld !== battle && window.netstorm._clientGuide.current() === null, battle), true); await battle.dispose(); assert.deepEqual(await storedAssets(), expectedAssets); assert.deepEqual(await page.evaluate((name) => Array.from(window.netstormHost.editorFiles.read('d/' + name + '.english')), name), english);
+            const copy = fresh ? 'ReturnedFreshCopy' : 'ReturnedTestCopy';
+            await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+            const saveBar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; }), edit = await clickMenuRow(saveBar.token, saveBar.labels.indexOf('Edit')), editLabels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit); await clickMenuRow(edit, editLabels.indexOf('Save as...'));
+            await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0); await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type(copy, { delay: 30 }); await page.keyboard.press('Enter'); await observe(copy); await leaveEditor('No'); await openMap(copy); assert.deepEqual(await storedAssets(), expectedAssets);
+            report.stages.push({ stage: 'TestBattleReturnSavedReopen', name, copy, assets: expectedAssets.length, storedTypeOwnerPositionsEqual: true, englishUnchangedOnReturn: true }); await page.screenshot({ path: path.join(output, 'Test-Battle-Returned-Saved-Reopened.png') });
+        }
     } else if (['--terrain-discover', '--terrain-delete'].includes(process.argv[3])) {
         await openMap('TEST01');
         const point = await page.evaluate(() => {
