@@ -18,6 +18,7 @@ import { TYPE_LOAD_ORDER } from '../../webpj/www/assets/type-table.js';
 import { openNetstormEditorObjectMenu } from '../src/editor/netstorm-editor-ui.js';
 import { ADD_ISLAND_COMMAND } from '../src/editor/editor-island-dialog.js';
 import { EditorIslandWindowNode } from '../src/editor/client-editor-island-window.js';
+import { EDITOR_TEST_BATTLE } from '../src/editor/editor-test-battle.js';
 
 // 고정 사용자 파일은 실제 main 장치를 사용한다. 이 모듈은 Electron 창을 열지 않는다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
@@ -35,6 +36,21 @@ function scene(t) {
     const state = new NetstormEditorState(app, io.files, savedState);
     return { ...io, ...native, buttons, savedState, state };
 }
+
+test('제품 Test Battle은 같은 편집 snapshot 뒤 사용자 Guide를 만들고 다음 State7에서만 World를 교체한다', (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    try {
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        const previous = app._campaignWorld, queue = app._clientInputQueue;
+        assert.equal(app._clientGuide.current(), null);
+        queue.push((EDITOR_TEST_BATTLE | InputCode.release) >>> 0, 0, 0); app._runCampaignInputFrame(); assert.equal(app._clientGuide.current(), null); assert.equal(app._campaignWorld, previous);
+        queue.pushCommand(EDITOR_TEST_BATTLE, 0, 0); app._runCampaignInputFrame();
+        const current = app._clientGuide.current(); assert.ok(current); assert.equal(current.runtime.mode64, 1); assert.equal(current.script.name, 'TEST01'); assert.equal(current.script.missionType(), 'Tutorial'); assert.ok(current.script.fileSource()); assert.equal(app._campaignWorld, previous); assert.equal(previous.session().loaded, true); assert.equal(extensions['input.frame'](app), true);
+        app._clientGuide.run(); assert.equal(app._clientLocal.state().next[0], 0); // 원문 First는 단계0의 advance 표식만 쓰고 다음 프레임에 Init한다.
+        app._clientGuide.run(); assert.equal(app._clientLocal.state().next[0], 7); assert.equal(app._campaignWorld, previous); assert.ok(app._clientGuide.pending().pending());
+        assert.equal(extensions['state.poll'](app), true); assert.notEqual(app._campaignWorld, previous); assert.equal(app._clientGuide.current().runtime, current.runtime); assert.equal(app._clientGuide.current().script, current.script); assert.equal(app._clientGameplay.world.editor, 0); assert.equal(app._campaignWorld.connecting, true); assert.equal(app._clientGuide.fortRequest().consumed, true);
+    } finally { app._clientGuide.close(); app._releaseCampaignWorld(); s.state.dispose(); }
+});
 
 // 같은 고정 사용자 장치가 정한 시험 checkpoint만 작성한다. 설치 자료나 실제 사용자의 Saves는 건드리지 않는다.
 function writeCheckpoint(s, text = '시험 checkpoint') { const file = s.savedState.path(); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); return file; }

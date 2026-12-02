@@ -175,15 +175,15 @@ async function destroySnapshot(sid) {
     }, sid);
 }
 
-// 실제 섬 목록 선택·포인터 미리보기·클릭만 사용해 거부와 성공 드롭을 재현한다.
-async function dropIslandThroughUi() {
+// 실제 섬 목록 선택·포인터 미리보기·클릭만 사용한다. 빈 신규 맵은 거부 위치 없이 첫 합법 섬만 놓을 수 있다.
+async function dropIslandThroughUi(requireRejected = true) {
     const snapshot = () => page.evaluate(() => {
         const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), bytes = app._surfaceStorage.islands;
         return { islands: new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true), revision: app._clientGameplay.mapRevision().value, drag: node.interaction.drag, choices: root.node(node.layout.list).count, frame: app._gameClock.time().number };
     });
     const before = await snapshot(); let legal = null, rejected = null;
     // 각 실제 후보는 원문 목록의 셀 중심으로 선택한다. 임의 record를 주입하지 않는다.
-    for (let candidate = 0; candidate < 21 && !(legal && rejected); candidate++) {
+    for (let candidate = 0; candidate < 21 && !(legal && (rejected || !requireRejected)); candidate++) {
         legal = null; rejected = null; // 같은 후보에서 합법/거부 위치 한 쌍을 찾아 다른 모양의 좌표를 섞지 않는다.
         const cell = await page.evaluate((index) => {
             const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), list = root.node(node.layout.list), b = root.collection().bounds(node.layout.list), rect = app.canvas.getBoundingClientRect();
@@ -191,7 +191,7 @@ async function dropIslandThroughUi() {
         }, candidate);
         await page.mouse.click(cell.x, cell.y, { delay: 60 }); await page.waitForFunction(() => { const root = window.netstorm._clientGump; return root.node(root.lifetimeState().currentDialog)?.interaction.drag; });
         // 지도 내부의14×14 배치 원점만 자연 Motion으로 조회하며 실제 colorMode 판정을 기다린다.
-        for (let y = 0; y < 14 && !(legal && rejected); y++) {
+        for (let y = 0; y < 14 && !(legal && (rejected || !requireRejected)); y++) {
             // 각 X/Y는 화면 입력 후보다. 실제 CanPlace나 Drop을 진단 코드에서 호출하지 않는다.
             for (let x = 0; x < 14; x++) {
                 const point = await page.evaluate(({ x, y }) => {
@@ -203,15 +203,18 @@ async function dropIslandThroughUi() {
                 const preview = await page.evaluate(() => { const root = window.netstorm._clientGump, node = root.node(root.lifetimeState().currentDialog); return { color: root.node(node.interaction.drag).colorMode, record: Array.from(node.interaction.record) }; });
                 if (preview.color && !rejected) rejected = { ...point, ...preview };
                 if (!preview.color && !legal) legal = { ...point, ...preview };
-                if (legal && rejected) break;
+                if (legal && (rejected || !requireRejected)) break;
             }
         }
-        if (!(legal && rejected)) await page.mouse.click(cell.x, cell.y, { delay: 60 }); // 목록으로 돌아가 현재 드래그만 취소한다.
+        if (!(legal && (rejected || !requireRejected))) await page.mouse.click(cell.x, cell.y, { delay: 60 }); // 목록으로 돌아가 현재 드래그만 취소한다.
     }
-    assert.ok(legal, '실제 Motion의 합법 위치'); assert.ok(rejected, '실제 Motion의 배치 거부 위치');
+    assert.ok(legal, '실제 Motion의 합법 위치'); if (requireRejected) assert.ok(rejected, '실제 Motion의 배치 거부 위치');
     report.stages.push({ stage: 'IslandDropInput', before, legal, rejected }); console.info('실제 섬 배치 입력', { before, legal, rejected });
-    await page.mouse.move(rejected.x, rejected.y); await page.mouse.click(rejected.x, rejected.y, { delay: 60 });
-    const denied = await snapshot(); assert.equal(denied.islands, before.islands); assert.equal(denied.revision, before.revision); assert.ok(denied.drag); await page.screenshot({ path: path.join(output, 'Island-Rejected.png') });
+    let denied = null; // 신규 빈 맵의 성공 전용 검사는 거부를 재현했다고 세지 않는다.
+    if (rejected) {
+        await page.mouse.move(rejected.x, rejected.y); await page.mouse.click(rejected.x, rejected.y, { delay: 60 });
+        denied = await snapshot(); assert.equal(denied.islands, before.islands); assert.equal(denied.revision, before.revision); assert.ok(denied.drag); await page.screenshot({ path: path.join(output, 'Island-Rejected.png') });
+    }
     await page.mouse.move(legal.x, legal.y); await page.mouse.click(legal.x, legal.y, { delay: 60 });
     await page.waitForFunction((previous) => {
         const app = window.netstorm, bytes = app._surfaceStorage.islands, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog);
@@ -259,6 +262,28 @@ try {
             report.stages.push({ stage: 'CppCrossEqual', name, objects: actual.objects.length, bridges: actual.bridges.length, allTypeOwnerPositionsEqual: true, allBridgeFramesEqual: true });
             await page.screenshot({ path: path.join(output, name + '-Equal.png') }); await leaveEditor('No');
         }
+    } else if (['--test-battle', '--test-battle-new'].includes(process.argv[3])) {
+        const fresh = process.argv[3] === '--test-battle-new', name = fresh ? 'LiveTestFresh' : 'TEST01';
+        if (fresh) {
+            const english = path.join(dataRoot, 'CustomMaps', 'd', 'LiveTestFresh.english'); assert.equal(fs.existsSync(english), false);
+            await clickLabel('Edit'); await page.waitForFunction(() => window.netstorm?._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'readfort')); await clickLabel('Create New Map'); await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
+            await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type(name, { delay: 35 }); await page.keyboard.press('Enter'); await observe(name);
+            await page.waitForFunction(() => { const root = window.netstorm._clientGump, node = root.node(root.lifetimeState().currentDialog); return node?.vtable === 0x50d308 && node.ready; });
+            await dropIslandThroughUi(false);
+            const done = await page.evaluate(() => { const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), bounds = root.collection().bounds(node.layout.done), rect = app.canvas.getBoundingClientRect(); return { x: rect.left + (bounds.left + bounds.right) * 0.5 * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + bounds.bottom) * 0.5 * rect.height / app._layout.logicalHeight }; });
+            await page.mouse.click(done.x, done.y, { delay: 60 }); await page.waitForFunction(() => window.netstorm._clientGump.lifetimeState().currentDialog === 0);
+            assert.equal(fs.existsSync(english), true); report.stages.push({ stage: 'DefaultEnglishCreated', name });
+        } else await openMap(name);
+        const previous = await page.evaluateHandle(() => window.netstorm._campaignWorld);
+        await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+        const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; }), game = await clickMenuRow(bar.token, bar.labels.indexOf('Game')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), game);
+        await clickMenuRow(game, labels.indexOf('Test Battle'));
+        await page.waitForFunction(() => { const app = window.netstorm; return app._clientGuide.current()?.runtime.mode64 === 1 && !app._clientGameplay.world.editor && app._campaignWorld?.session().loaded && app._clientLocal.state().phase[0] === 14; });
+        assert.equal(await page.evaluate((previous) => window.netstorm._campaignWorld !== previous, previous), true); await previous.dispose();
+        await page.screenshot({ path: path.join(output, 'Test-Battle-Briefing.png') }); await clickLabel('Go!');
+        const first = await page.evaluate(() => window.netstorm._gameClock.time().number); await page.waitForFunction((first) => window.netstorm._gameClock.time().number >= first + 90 && !window.netstorm._mainMenu.dialog, first);
+        const observed = await page.evaluate(() => { const app = window.netstorm, current = app._clientGuide.current(); return { name: current.script.name, mode: current.runtime.mode64, sequence: current.runtime.state.sequence, phase: app._clientLocal.state().phase[0], editor: app._clientGameplay.world.editor, loaded: app._campaignWorld.session().loaded, worldBound: app._campaignProduction.worldBound, initialMoney: Number(current.script.get('myStartMoney')), money: app._campaignWorld.session().sp(1), frame: app._gameClock.time().number, node: { process: typeof window.process, require: typeof window.require } }; });
+        assert.equal(observed.name.toLowerCase(), name.toLowerCase()); assert.equal(observed.mode, 1); assert.equal(observed.sequence, 4); assert.equal(observed.initialMoney, fresh ? 5000 : 50000); assert.equal(observed.editor, 0); assert.equal(observed.phase, 14); assert.equal(observed.loaded, true); assert.equal(observed.worldBound, true); assert.deepEqual(observed.node, { process: 'undefined', require: 'undefined' }); report.stages.push({ stage: 'TestBattleStarted', ...observed }); await page.screenshot({ path: path.join(output, 'Test-Battle-Started.png') });
     } else if (['--terrain-discover', '--terrain-delete'].includes(process.argv[3])) {
         await openMap('TEST01');
         const point = await page.evaluate(() => {

@@ -18,6 +18,12 @@ import { finishNetstormEditorPrimarySelection } from './netstorm-editor-primary-
 import { setSessionObjectOwner, followSessionObjectOwner } from './session-object-owner.js';
 import { ClientEditorIslandWindow } from './client-editor-island-window.js';
 import { makeSessionEditorIslands } from './session-editor-islands.js';
+import { dispatchEditorTestBattle } from './editor-test-battle.js';
+import { makeNetstormEditorTestGuide, runNetstormEditorTestBattleStarting } from './netstorm-editor-test-battle.js';
+import { runCampaignRequestFrame } from '../../../webpj/www/core/campaign-request-frame.js';
+
+// 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
+class EditorScenarioPrepareError extends Error {}
 
 // 같은 장기 앱과 workspace를 빌린다. 생성 시 파일/World/상태 요청을 만들지 않는다.
 export class NetstormEditorState {
@@ -29,6 +35,8 @@ export class NetstormEditorState {
     #active = null; #polling = false; #disposed = false;
     // 월드 없는 State3 후반이 직접 예약한 다음4만 같은 분배기가 확정한다.
     #mainMenuPending = false;
+    // 원문의 현재 Fort 선택 모드이며 Test Battle 복귀 부모가2를 기록한다.
+    #selection = { mode: 2 };
 
     // 앱 초기화 뒤 생성한다. 실제 State1/2·4에 필요한 현재 메타 Poll 필드만 같은 owner에서 조회한다.
     constructor(app, files, savedState, controls = {}) {
@@ -107,10 +115,39 @@ export class NetstormEditorState {
 
     // Yes의 현재 manager 관문과 독립 Battle/Fort snapshot을 같은 설치 owner에 실행한 뒤에만 다음3을 예약한다.
     saveGoMain(event) {
+        this.#editable();
+        return dispatchEditorSaveGoMain(event, this.#context.local.state().next, () => this.#snapshotCurrentMap());
+    }
+
+    // 저장/테스트 시작의 같은 manager 관문과 독립 Battle/Fort snapshot을 공유한다.
+    #snapshotCurrentMap() {
         const active = this.#editable(), context = this.#context, owner = active.owner;
-        return dispatchEditorSaveGoMain(event, context.local.state().next, () => snapshotCurrentMap({ owner: () => context.gameplay.player.templateOwner,
+        return snapshotCurrentMap({ owner: () => context.gameplay.player.templateOwner,
             manager: (slot) => { const bytes = owner.templateStorage.headers(); if (!Number.isInteger(slot) || slot < 0 || slot >= 9) throw new RangeError('현재 맵 저장의 Template9 범위'); return new DataView(bytes.buffer, bytes.byteOffset + slot * 20, 20).getUint32(0, true); },
-            battle: () => context.storage.ownerMode.battle, fort: () => context.storage.ownerMode.fort }, { battle: (slot) => owner.snapshotBattle(slot), fort: (slot) => owner.snapshotFort(slot) }));
+            battle: () => context.storage.ownerMode.battle, fort: () => context.storage.ownerMode.fort }, { battle: (slot) => owner.snapshotBattle(slot), fort: (slot) => owner.snapshotFort(slot) });
+    }
+
+    // 실제 메뉴 명령을 원문 저장→Guide 공장→mode1 순서로 수행한다. 월드 교체는 다음 State7 Poll까지 지연한다.
+    testBattle(event) {
+        const app = this.#live();
+        try { return dispatchEditorTestBattle(event, this.#selection, {
+            snapshot: () => {
+                this.#snapshotCurrentMap();
+                // sidecar 준비 실패만 경고로 처리한다. snapshot/Guide/상태 오류는 상위 진단에 남긴다.
+                try { if (!this.#scenario.ensureEnglish(app._clientFort.current())) throw new Error('삭제한 English 시나리오를 Scenario의 Save로 다시 작성하세요'); }
+                catch (error) { throw new EditorScenarioPrepareError(error.message, { cause: error }); }
+            },
+            currentFortName: () => app._clientFort.currentBytes(), guide: makeNetstormEditorTestGuide(app, this.#scenario),
+        }); } catch (error) {
+            if (!(error instanceof EditorScenarioPrepareError)) throw error;
+            app._runScriptCommand({ name: 'Warning', argument: error.message }); return true;
+        }
+    }
+
+    // 새 Guide의 First/Init 동안에는 아직 남아 있는 Editor 입력을 보류한다. 실제 Tutorial 입력은 새 전투 설치 뒤 준비된다.
+    testBattleStarting() {
+        const app = this.#live(), current = app._clientGuide?.current();
+        return Boolean(this.#active?.world === app._campaignWorld && app._clientGameplay.world.editor && current?.runtime.mode64 === 1 && !current.runtime.tutorial);
     }
 
     // 입력 부모가 누름을 선택한 뒤 같은 Client 고리와 고정 파일만 사용한다. Session·다음 State는 만들지 않는다.
@@ -151,6 +188,17 @@ export class NetstormEditorState {
     poll() {
         const app = this.#live(), next = this.#context.local.state().next[0];
         if (this.#polling) throw new Error('앱 편집 State Poll 재진입');
+        if (next === 7 && this.#active?.world === app._campaignWorld && app._clientGuide?.current()?.runtime.mode64 === 1) {
+            if (app._campaignWorld.session().connectionCallbackActive()) return false;
+            this.#polling = true;
+            try {
+                return runCampaignRequestFrame(app._clientGuide, () => {}, (request) => {
+                    this.#active.islandUi?.close(); this.#active.install.dispose();
+                    try { runNetstormEditorTestBattleStarting(app, request); }
+                    finally { if (this.#active?.world !== app._campaignWorld) this.#active = null; }
+                });
+            } finally { this.#polling = false; }
+        }
         if (next !== 1 && next !== 2 && !(next === 3 && this.#active?.world === app._campaignWorld) && !(next === 4 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld))) return false;
         if (app._campaignWorld?.session().connectionCallbackActive()) return false;
         this.#polling = true;
