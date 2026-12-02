@@ -86,10 +86,16 @@ public sealed class HostFrameDriver
         _inputHandler = handler;
     }
 
-    /// <summary>현재 소비자가 있으면 큐를 순서대로 처리한다. 처리 중 추가된 입력도 같은 호출에서 읽고 종료 요청 뒤에는 남겨 둔다.</summary>
+    /// <summary>현재 소비자가 있으면 큐를 순서대로 처리한다. discard가 참이면 Pan처럼 큐만 비운다. 처리 중 추가된 입력도 같은 호출에서 읽고 종료 요청 뒤에는 남겨 둔다.</summary>
     /// <returns>소비자가 즉시 종료를 요청하면 true.</returns>
-    public bool ProcessInput()
+    public bool ProcessInput(bool discard = false)
     {
+        // 원본 Pan 경로는 같은 큐의 모든 사건을 분배 없이 Pop한다.
+        if (discard)
+        {
+            while (!Input.Empty) _ = Input.Pop(false);
+            return false;
+        }
         if (_inputHandler is null) return false;
         // 각 처리기가 같은 큐에 추가한 사건도 원본 입력 고리처럼 이어서 소비한다.
         while (!Input.Empty)

@@ -41,6 +41,8 @@ public sealed class HostMenuInput
     public Func<bool>? PointerCursorActive { get; set; }
     /// <summary>호스트 자체 팝업이 일반 overlay를 차단하는지 조회한다. 미연결이면 허용한다.</summary>
     public Func<bool>? PointerHostOverlayAllowed { get; set; }
+    /// <summary>현재 포인터 프레임의 Pan이 일반 입력 큐를 소비해야 하는지다.</summary>
+    public bool CameraPanConsumed { get; private set; }
     /// <summary>공통 포인터 처리 뒤 현재 실제 커서를 갱신한다.</summary>
     public Action<InputEvent>? CursorAfterOverlay { get; set; }
     /// <summary>잡은 커서가 있으면 놓고 참을 돌려준다. 미연결이면 무시하고 거짓으로 둔다. 1.046에서 DI-3 커서 호출자용으로 추가했다.</summary>
@@ -167,7 +169,12 @@ public sealed class HostMenuInput
     /// <summary>현재 포인터가 화면 안이면 공통 overlay와 등록 노드의 이동 통지를 입력 큐보다 먼저 실행한다.</summary>
     public uint? NotifyPointer(InputEvent pointer)
     {
-        if ((pointer.Code & InputCode.Outside) != 0) return null;
+        CameraPanConsumed = false;
+        if ((pointer.Code & InputCode.Outside) != 0)
+        {
+            // 원본은 화면 밖의 overlay와 이동 통지만 건너뛰고 카메라 Pan은 계속 폴링한다.
+            CameraPanConsumed = CameraPan?.Invoke(pointer) == true; return null;
+        }
         CursorPosition?.Invoke(pointer.X, pointer.Y);
         // 원문은 overlay·이동 통지와 커서 갱신 뒤 카메라 Pan을 처리한다.
         var life = _menu.Tree.LifeState;
@@ -178,7 +185,8 @@ public sealed class HostMenuInput
         _menu.Tree.Frame.Broadcast(pointer.Code, unchecked((uint)pointer.X), unchecked((uint)pointer.Y));
         if (overlay is uint value) OverlayHandled?.Invoke(value);
         CursorAfterOverlay?.Invoke(pointer);
-        if (CameraPan?.Invoke(pointer) == true) return null;
+        CameraPanConsumed = CameraPan?.Invoke(pointer) == true;
+        if (CameraPanConsumed) return null;
         return overlay;
     }
 

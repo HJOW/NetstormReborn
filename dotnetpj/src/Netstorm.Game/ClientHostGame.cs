@@ -879,7 +879,8 @@ public sealed partial class ClientHostGame : Game
         PumpKeyboard();
         PumpMouse();
         _menuInput?.NotifyPointer(Poll(0xffff));
-        if (_driver.ProcessInput()) { Exit(); return; }
+        // Pan이 소비한 프레임은 같은 입력 큐를 버리고 일반 명령을 분배하지 않는다.
+        if (_driver.ProcessInput(_menuInput?.CameraPanConsumed == true)) { Exit(); return; }
         // SL-7: 영상 갱신 잠금 중에는 설정 저장·주변음·바람·미션 프레임을 건너뛰고 idle·그리기만 실행한다.
         // 근거: cpppj ClientMain.cpp 598행(원문439abe은 Moviegump 소유 0054dc58의 양수만 검사)과 618행(잠금 중 Idle만 계속). 영상 재생(R6) 없이는 잠기지 않는다.
         bool movieLocked = _localState.IsMovieUpdateLocked;
