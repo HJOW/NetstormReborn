@@ -43,6 +43,8 @@ class EditorCatalogDevice {
     #workspace; #model; #values = normalizeCatalogRequest({});
     // 반납 뒤 남은 호출자가 캐시만으로 성공하지 못하게 한다.
     #closed = false;
+    // 실제 화면 출력 사이에 같은 이관 생성기와 마지막 목록 요청을 유지한다.
+    #importJob = null; #importRequest = null;
     // 순수 모델 주입은 독립 검사/빌드에만 사용한다. 제품은 빌드한 editor-host를 쓴다.
     constructor(roots, { createModel = null, workspace = null } = {}) {
         this.#workspace = workspace ?? new EditorCatalogWorkspace(roots);
@@ -54,13 +56,40 @@ class EditorCatalogDevice {
     // 목록 출력은 새 행 객체이며 현재 선택/언어는 매 요청에 읽는다. 실제 파일 갱신은 refresh일 때만 한다.
     list(input) {
         if (this.#closed) throw new Error('반납한 편집 목록 장치입니다.');
+        if (this.#importJob) throw new Error('편집 이관 진행 중에는 다른 목록을 열 수 없습니다.');
         this.#values = normalizeCatalogRequest(input); if (this.#values.refresh) this.#model.invalidate(); this.#model.refresh(2);
         const rows = [];
         for (let index = 0; index < this.#model.cached.count; index++) rows.push({ ...this.#model.row(index, this.#values.current, this.#values.fallback), flags: this.#model.cached.flags[index] >>> 0 }); // 전체 수를50개로 자르지 않고 UI가 표시 창을 선택하게 한다.
         return { total: rows.length, rows };
     }
+    // 기존 목록과 같은 고정 패턴만 조사한다. 렌더러는 파일/폴더를 지정하지 못한다.
+    needsImport() {
+        if (this.#closed || this.#importJob) throw new Error('반납했거나 이관 중인 편집 목록 장치입니다.');
+        return this.#workspace.needsImport('d/*.fort');
+    }
+    // 새 요청은 같은 workspace의 복사 배치를 시작한다. 완료 시 목록 분류까지 새로 수행한다.
+    startImport(input) {
+        if (this.#closed || this.#importJob) throw new Error('반납했거나 이관 중인 편집 목록 장치입니다.');
+        this.#importRequest = { ...normalizeCatalogRequest(input), refresh: true };
+        this.#importJob = this.#workspace.importSteps('d/*.fort'); return this.stepImport();
+    }
+    // 실제 복사4개/잔여마다 반환하고 마지막100%를 출력한 다음 호출에서 장부/분류를 마친다.
+    stepImport() {
+        if (this.#closed || !this.#importJob) throw new Error('진행 중인 편집 이관이 없습니다.');
+        try {
+            const step = this.#importJob.next();
+            if (!step.done) return { done: false, ...step.value };
+            const request = this.#importRequest; this.#importJob = null; this.#importRequest = null;
+            return { done: true, total: this.list(request).total };
+        } catch (error) { try { this.#releaseImport(); } catch { /* 최초 복사/게시 오류를 보존한다. */ } throw error; }
+    }
+    // 공개 취소는 부분 배치를 게시하며 반납된 장치의 재사용은 거부한다.
+    cancelImport() { if (this.#closed) throw new Error('반납한 편집 목록 장치입니다.'); return this.#releaseImport(); }
+    // 호출자 상태를 먼저 비워 생성기 반납 오류 뒤에도 같은 작업을 다시 진행하지 못하게 한다.
+    #releaseImport() { const job = this.#importJob; this.#importJob = null; this.#importRequest = null; job?.return(); return null; }
     // 기존 목록의 이관 장부/삭제 표식/lease와 동일한 파일 수명이다. Node 객체는 응답하지 않는다.
     file(input) {
+        if (this.#importJob) throw new Error('편집 이관 진행 중에는 다른 파일 작업을 할 수 없습니다.');
         if (this.#closed) throw new Error('반납한 편집 파일 장치입니다.'); const request = normalizeEditorFileRequest(input), workspace = this.#workspace, files = workspace.files;
         if (request.op === 'root') return files.root;
         if (request.op === 'ensureDirectory') return files.ensureDirectory(request.path);
@@ -75,7 +104,7 @@ class EditorCatalogDevice {
         if (['writeTemplate', 'writeAtomic', 'prepareBytes', 'remove'].includes(request.op)) this.#model.invalidate(); return result instanceof Uint8Array ? Uint8Array.from(result) : result;
     }
     // 미션/창/앱 종료 뒤 소유한 manager와 lease를 한 번 반납한다.
-    dispose() { if (this.#closed) return; this.#closed = true; try { this.#model.dispose(); } finally { this.#workspace.dispose(); } }
+    dispose() { if (this.#closed) return; this.#closed = true; try { this.#releaseImport(); } finally { try { this.#model.dispose(); } finally { this.#workspace.dispose(); } } }
 }
 
 // 자기 최상위 문서와 정확히 한 요청만 받는다. 검증 실패에는 장치를 생성하지 않는다.

@@ -35,6 +35,8 @@ const { makeDisplayHandler } = require('./display-ipc.js');
 const { createScreenModeController } = require('./screen-mode.js');
 // 보호된 맵 목록만 제공하고 파일/Node 권한은 메인에 남긴다.
 const { EditorCatalogDevice, editorCatalogRoots, makeEditorCatalogHandler } = require('./editor-catalog-ipc.js');
+// 상태/단계 요청도 동일한 목록 owner와 최상위 문서만 사용한다.
+const { makeEditorImportStatusHandler, makeEditorImportHandler } = require('./editor-import-ipc.js');
 // 사용자 저장 상태 한 파일의 순차 읽기만 허용한다.
 const { SavedStateFile, makeSavedStateFileHandler } = require('./saved-state-file.js');
 // 실제 편집 파일 접근은 위 목록 장치의 같은 보호 namespace에서 처리한다.
@@ -67,6 +69,8 @@ const IPC_DISPLAY = 'netstorm:display';
 const IPC_SCREEN_MODE = 'netstorm:screen-mode';
 // 맵 목록의 갱신/표시 입력만 받는 고정 통로다.
 const IPC_EDITOR_CATALOG = 'netstorm:editor-catalog';
+// 최초 이관 상태는 동기 조회, 실제4파일 배치는 비동기 invoke로 전달한다.
+const IPC_EDITOR_IMPORT = 'netstorm:editor-import';
 // 경로 입력/쓰기 없이 고정 저장 상태 reader만 제공한다.
 const IPC_SAVED_STATE = 'netstorm:saved-state';
 // 맵/시나리오와 사용자 작업 폴더만 다루는 동기 파일 통로다.
@@ -162,6 +166,10 @@ function registerIpcHandlers() {
     ipcMain.on(IPC_SAVED_STATE, makeSavedStateFileHandler({ file: savedStateFile, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'saved-state.request', '저장 상태 파일 요청 실패', { error }) }));
     screenMode = createScreenModeController({ store, getWindow: () => mainWindow, changed: (state) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_SCREEN_MODE, state); }, onError: (error) => errorLog.record('error', 'screen-mode.rollback', '화면 모드 자동 복구 실패', { error }) });
     ipcMain.on(IPC_EDITOR_CATALOG, makeEditorCatalogHandler({ getCatalog: getEditorCatalog, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'editor-catalog.request', '편집 맵 목록 요청 실패', { error }) }));
+    // 두 통로의 출처/오류 정책을 같게 유지하며 상태 요청에 임의 인수를 받지 않는다.
+    const importHooks = { getCatalog: getEditorCatalog, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'editor-import.request', '편집 이관 요청 실패', { error }) };
+    ipcMain.on(IPC_EDITOR_IMPORT, makeEditorImportStatusHandler(importHooks));
+    ipcMain.handle(IPC_EDITOR_IMPORT, makeEditorImportHandler(importHooks));
     ipcMain.on(IPC_SCREEN_MODE, (event, ...args) => { event.returnValue = isTrustedSender(event) && args.length === 0 ? { ok: true, value: screenMode.read() } : { ok: false, error: '허용하지 않은 화면 모드 조회입니다.' }; });
     ipcMain.handle(IPC_SCREEN_MODE, async (event, ...args) => {
         try { if (!isTrustedSender(event) || args.length !== 1) throw new Error('허용하지 않은 화면 모드 호출입니다.'); return { ok: true, value: await screenMode.request(args[0]) }; }

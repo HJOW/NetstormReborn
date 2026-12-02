@@ -21,6 +21,34 @@ test('배포/개발 루트는 설치 입력과 사용자 CustomMaps/Editor를 �
     assert.equal(shipped.sourceRoot, path.join(resourcesPath, 'editor-maps')); assert.equal(shipped.workRoot, path.join(userRoot, 'CustomMaps')); assert.equal(shipped.metadataRoot, path.join(userRoot, 'Editor'));
 });
 
+// 실제 파일·같은 모델을 단계적으로 이어 사용하고 이관 중 다른 장치 연산은 거부한다.
+test('제품 이관 장치:4파일/잔여·동시 요청 거부·마지막 분류와 캐시', (t) => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'netstorm-editor-import-')), roots = { sourceRoot: path.join(base, 'source'), workRoot: path.join(base, 'work'), metadataRoot: path.join(base, 'state') }; let device;
+    t.after(() => { device?.dispose(); const resolved = path.resolve(base); assert.equal(path.dirname(resolved), path.resolve(os.tmpdir())); assert.match(path.basename(resolved), /^netstorm-editor-import-/u); fs.rmSync(resolved, { recursive: true, force: true }); });
+    fs.mkdirSync(path.join(roots.sourceRoot, 'd'), { recursive: true });
+    // 출하 TEST01의 같은 실제 메타를 다섯 독립 이름으로 읽는다.
+    for (let index = 0; index < 5; index++) fs.writeFileSync(path.join(roots.sourceRoot, 'd/Map' + index + '.fort'), inputs().edit);
+    device = new EditorCatalogDevice(roots); assert.equal(device.needsImport(), true);
+    assert.deepEqual(device.startImport({}), { done: false, completed: 4, total: 5 });
+    assert.throws(() => device.startImport({}), /이관 중/u); assert.throws(() => device.needsImport(), /이관 중/u);
+    assert.throws(() => device.list({}), /이관 진행 중/u); assert.throws(() => device.file({ op: 'root' }), /이관 진행 중/u);
+    assert.deepEqual(device.stepImport(), { done: false, completed: 5, total: 5 }); assert.deepEqual(device.stepImport(), { done: true, total: 5 });
+    const rows = device.list({ refresh: false }).rows; assert.equal(rows.length, 5); assert.equal(device.needsImport(), false); assert.throws(() => device.stepImport(), /진행 중/u);
+    assert.equal(device.startImport({}).done, true); assert.deepEqual(device.list({ refresh: false }).rows, rows);
+    device.dispose(); assert.throws(() => device.cancelImport(), /반납/u); assert.throws(() => device.needsImport(), /반납/u);
+});
+
+// 중단은 같은 작업본·장부를 반납하고 새 owner가 나머지만 이관한다.
+test('제품 이관 장치: 취소·종료 후 재개와 lease 반납', (t) => {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'netstorm-editor-import-')), roots = { sourceRoot: path.join(base, 'source'), workRoot: path.join(base, 'work'), metadataRoot: path.join(base, 'state') }; let device;
+    t.after(() => { device?.dispose(); const resolved = path.resolve(base); assert.equal(path.dirname(resolved), path.resolve(os.tmpdir())); assert.match(path.basename(resolved), /^netstorm-editor-import-/u); fs.rmSync(resolved, { recursive: true, force: true }); });
+    fs.mkdirSync(path.join(roots.sourceRoot, 'd'), { recursive: true });
+    for (let index = 0; index < 9; index++) fs.writeFileSync(path.join(roots.sourceRoot, 'd/Map' + index + '.fort'), inputs().edit);
+    device = new EditorCatalogDevice(roots); device.startImport({}); assert.equal(device.cancelImport(), null); assert.equal(device.needsImport(), true);
+    device.startImport({}); device.dispose(); assert.equal(fs.existsSync(path.join(roots.metadataRoot, 'electron-catalog.lock')), false);
+    device = new EditorCatalogDevice(roots); assert.equal(device.needsImport(), true); assert.deepEqual(device.startImport({}), { done: false, completed: 1, total: 1 }); assert.equal(device.stepImport().total, 9);
+});
+
 test('실제 host 번들은 두 루트의64개 맵·캐시/갱신·미션 필터·선택/번역·수정 보존을 연결한다', (t) => {
     const base = fs.mkdtempSync(path.join(os.tmpdir(), 'netstorm-editor-ipc-')), sourceRoot = path.join(base, 'source'), workRoot = path.join(base, '사용자', 'CustomMaps'), metadataRoot = path.join(base, '사용자', 'Editor'), { edit, mission } = inputs(); let device;
     t.after(() => { device?.dispose(); const resolved = path.resolve(base); assert.equal(path.dirname(resolved), path.resolve(os.tmpdir())); assert.match(path.basename(resolved), /^netstorm-editor-ipc-/u); fs.rmSync(resolved, { recursive: true, force: true }); });

@@ -17,17 +17,18 @@ const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'
 const files = readDataMap(manifest.files.filter((entry) => entry.bundle === 'menu').map((entry) => entry.path));
 const resources = buildMenuResources(files);
 
-// 메뉴 안내도 cf570 ~. 경로와 같은 픽셀을 내고 미션 취소 명령을 생성하지 않는다.
+// 메뉴 안내는 cf570 최종 body의 원래 LF를 보존하고 미션 취소 명령을 생성하지 않는다.
 test('메뉴 작업 안내: 같은 돌 창·한국어·네 화면비·취소 없음', () => {
     const data = GameData.build({ files, language: 'english' });
-    // 실제 지원 논리 화면비의 배치와 그림을 원래 미션 안내의 버튼 생략 경로와 대조한다.
+    assert.equal(createMenuLoadingWindow({ message: '불러오는 중', resources, gameData: data, screen: { width: 1024, height: 768 } }).content.styleText, '~.불러오는 중\n');
+    // 실제 지원 논리 화면비의 동일 스타일 본문·화면 중앙 배치·단추 생략을 확인한다.
     for (const height of [720, 800, 960, 1024]) {
         const options = { resources, gameData: data, screen: { width: 1280, height }, message: '불러오는 중\n기다려 주십시오 (25%)' };
-        const window = createMenuLoadingWindow(options), original = createMissionLoadingWindow({ ...options, message: '~.' + options.message, cancelText: '취소', gameData: { substitute: (text) => data.substitute(text), get: (key) => key === 'OkButton' ? '' : data.get(key) } });
-        assert.equal(window.buttons.length, 0); assert.equal(window.content.styleText, original.content.styleText);
-        assert.deepEqual([window.x, window.y, window.baseWidth, window.baseHeight], [original.x, original.y, original.baseWidth, original.baseHeight]);
-        const surface = new IndexedSurface(1280, height), expected = new IndexedSurface(1280, height);
-        window.draw(surface); original.draw(expected); assert.deepEqual(surface.pixels, expected.pixels);
+        const window = createMenuLoadingWindow(options);
+        assert.equal(window.buttons.length, 0); assert.equal(window.content.styleText, '~.' + options.message + '\n');
+        assert.deepEqual([window.baseWidth, window.baseHeight], [400, 94]);
+        assert.equal(window.x, (1280 - window.baseWidth) / 2); assert.equal(window.y, (height - window.baseHeight) / 2);
+        const surface = new IndexedSurface(1280, height); window.draw(surface); assert.ok(surface.pixels.some((pixel) => pixel !== 0));
     }
 });
 
@@ -48,6 +49,19 @@ test('메뉴 작업 안내: 독립 앱 진입점·교체·다른 창 보호·닫
     const own = app.showMenuLoading('Loading'); const other = { cancel: () => false, fit: () => {}, place: () => {}, screen: {} }; app._mainMenu.setDialog(other);
     app.closeMenuLoading(); assert.equal(own.closed, true); assert.equal(app._mainMenu.dialog, other);
     assert.throws(() => app.showMenuLoading('한'.repeat(256)), /1024BYTE/); assert.equal(app._mainMenu.dialog, other);
+});
+
+// 비동기 작업의 표시 기회가 Native 프레임/게임 시간/입력으로 바뀌지 않으며 교체도 같은 일시 정지를 유지한다.
+test('메뉴 작업 안내: 표시 전용 프레임과 시계 정지의 단일 수명', () => {
+    const app = new Netstorm(), calls = [];
+    app._resources = resources; app._gameData = GameData.build({ files, language: 'english' }); app._mainMenu = new MainMenuScreen({ resources }); app._mainMenu.resize(1024, 768);
+    app._gameClock = { pushGamePause: () => calls.push('pause'), popGamePause: () => calls.push('resume'), captureFrame: () => { throw new Error('게임 프레임을 진행하면 안 됨'); } };
+    app._clock = { reset: () => calls.push('reset') }; app._canvas = {}; app._frameSeconds = 5;
+    app._render = (now) => calls.push(['draw', now]); app._startFrameLoop = () => calls.push('schedule');
+    app.showMenuLoading('Loading (0%)'); app.showMenuLoading('Loading (100%)'); app._onFrame(100000);
+    assert.deepEqual(calls, ['pause', ['draw', 5000], 'schedule']); assert.equal(app._frameSeconds, 5);
+    app.closeMenuLoading(); app.closeMenuLoading(); assert.deepEqual(calls.slice(-2), ['resume', 'reset']);
+    assert.throws(() => app.showMenuLoading('한'.repeat(256)), /1024BYTE/u); assert.equal(calls.filter((call) => call === 'pause').length, 1);
 });
 
 // 원본 상태별 번역 뒤 첫 주소와 남은 시간만 치환한다.

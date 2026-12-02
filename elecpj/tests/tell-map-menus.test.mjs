@@ -69,3 +69,17 @@ test('Edit 제공자만 단추를 켜고503행의 첫/다음/끝/이전 창과 �
     assert.equal(dialog.menu.pointerDown(lastPoint.x, dialog.menu.y + dialog.menu.height + 2), null);
     rows[0].label = 'Wide' + 'W'.repeat(500); extensions['editor.openList'](app); assert.ok(dialog.x >= 0 && dialog.x + dialog.width <= screen.width);
 });
+
+// 새 이관 경로도 같은 Tell/목록을 사용하고 중복 Edit를 새 파일 작업으로 바꾸지 않는다.
+test('Edit 로딩 연결: 같은 작업 대여·완료 캐시·무이관 재진입', async () => {
+    const requests = [], calls = [], rows = [{ label: 'Map', name: 'Map', checked: false, enabled: true }]; let needed = true, step = 0;
+    const host = { editorCatalog: { list: (request) => { requests.push(request); return { total: 1, rows }; }, needsImport: () => needed,
+        startImport: async () => { calls.push('start'); return { done: false, completed: 4, total: 5 }; }, stepImport: async () => { if (++step === 1) return { done: false, completed: 5, total: 5 }; needed = false; return { done: true, total: 1 }; }, cancelImport: async () => calls.push('cancel') } };
+    const extensions = createEditorCatalogExtensions(host), data = GameData.build({ files, language: 'english' }), screen = { width: 1024, height: 768 };
+    const view = { addEventListener: () => {}, removeEventListener: () => {}, requestAnimationFrame: (callback) => queueMicrotask(callback) };
+    const app = { _gameData: data, _resources: resources, _view: () => view, _frameSeconds: 1, showMenuLoading: (text) => calls.push(text), closeMenuLoading: () => calls.push('close'), _render: () => {},
+        _openTell: (name) => Boolean(createTellWindow({ gameData: data, resources, name, screen, hooks: extensions['editor.tellHooks'](app, name) }).window) };
+    const pending = extensions['editor.openList'](app); assert.equal(extensions['editor.openList'](app), pending); assert.equal(await pending, true);
+    assert.equal(requests.at(-1).refresh, false); assert.equal(calls.filter((text) => text === 'start').length, 1); assert.equal(calls.at(-1), 'close');
+    const before = calls.length; assert.equal(extensions['editor.openList'](app), true); assert.equal(requests.at(-1).refresh, true); assert.equal(calls.length, before);
+});

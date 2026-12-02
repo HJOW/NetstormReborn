@@ -3,7 +3,7 @@
 import { displayTextCodec } from '../assets/display-text.js';
 import { buildMissionLoadingMessageBody, buildMenuLoadingMessageBody } from '../core/mission-loading-message.js';
 import { LocalMissionProgress } from '../core/raw-local-mission-state.js';
-import { prepareDialogContent } from './html-text.js';
+import { prepareDialogContent, extractDirectives, hasAlphanumeric } from './html-text.js';
 import { TellWindow } from './tell-window.js';
 
 // 원본 진행 상태별 번역 전 문구다. 빈 서버 주소와 남은 초는 번역 뒤에 치환한다.
@@ -40,13 +40,17 @@ export function createMissionLoadingWindow({ message, cancelText, resources, gam
 
 // 미션 진입 밖의 메뉴 작업도 같은 돌 창에 표시한다. 명령·취소 단추를 만들지 않으며 호출자가 완료/실패 뒤 close()한다.
 export function createMenuLoadingWindow({ message, ...options }) {
-    return createLoadingWindow({ ...options, body: buildMenuLoadingMessageBody(narrow(message)), defaultButton: false });
+    return createLoadingWindow({ ...options, body: buildMenuLoadingMessageBody(narrow(message)), defaultButton: false, rawStyle: true });
 }
 
 // 준비한 표시 바이트 본문으로 같은 HTML 자원·Fit·배치를 적용한다. 두 진입점의 화면 모양과 부호화 경계를 공유한다.
-function createLoadingWindow({ body, resources, gameData, screen, nowSeconds = 0, now = () => 0, onCommand = null, onSound = null, defaultButton = true }) {
+function createLoadingWindow({ body, resources, gameData, screen, nowSeconds = 0, now = () => 0, onCommand = null, onSound = null, defaultButton = true, rawStyle = false }) {
     if (!resources || !gameData || !screen || typeof gameData.substitute !== 'function') throw new TypeError('미션 진행 창의 실제 자원·설정·화면 누락');
-    const content = prepareDialogContent(wide(body), { substitute: (text) => gameData.substitute(text), okButton: defaultButton ? gameData.get('OkButton') ?? undefined : '' });
+    // cf570은 생성 뒤 metadata/body를 원래 스타일 본문으로 다시 갱신한다. 메뉴 안내는 이 최종 LF/단추 상태를 직접 사용한다.
+    const text = rawStyle ? gameData.substitute(wide(body)) : null, directives = rawStyle ? extractDirectives(text) : null;
+    // 원본 localizedContent 관문처럼 한글 등 현지화 글자만 있는 안내도 빈 본문으로 버리지 않는다.
+    const content = rawStyle ? { empty: !(hasAlphanumeric(text) || /[\p{L}\p{N}]/u.test(text)), styleText: directives.text, directives, background: '' }
+        : prepareDialogContent(wide(body), { substitute: (text) => gameData.substitute(text), okButton: defaultButton ? gameData.get('OkButton') ?? undefined : '' });
     if (content.empty) throw new Error('미션 진행 창의 표시 본문이 비어 있음');
     const window = new TellWindow({ resources, content, screen, requested: { width: 400, height: 30 }, nowSeconds, now, onCommand, onSound });
     window.fit(); window.place(); return window;

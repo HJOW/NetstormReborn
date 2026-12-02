@@ -26,6 +26,8 @@ const IPC_DISPLAY = 'netstorm:display';
 const IPC_SCREEN_MODE = 'netstorm:screen-mode';
 // 파일 경로 없이 맵 목록 표시 값만 전송한다.
 const IPC_EDITOR_CATALOG = 'netstorm:editor-catalog';
+// 파일 경로를 받지 않는 이관 상태/고정 배치 통로다.
+const IPC_EDITOR_IMPORT = 'netstorm:editor-import';
 // 사용자 고정 저장 상태 파일의 reader만 제어한다.
 const IPC_SAVED_STATE = 'netstorm:saved-state';
 // 사용자 CustomMaps의 제한된 파일 연산 통로다.
@@ -59,6 +61,8 @@ function displayRequest(request) {
 function savedStateRequest(request) { const result = ipcRenderer.sendSync(IPC_SAVED_STATE, request); if (!result?.ok) throw new Error(result?.error || '저장 상태 파일 응답 실패'); return result.value; }
 // OS 오류 코드는 진단용 문자열만 보존하며 Node/IPC 객체는 넘기지 않는다.
 function editorFileRequest(request) { const result = ipcRenderer.sendSync(IPC_EDITOR_FILES, request); if (!result?.ok) { const error = new Error(result?.error || '편집 파일 응답 실패'); if (typeof result?.code === 'string') error.code = result.code; throw error; } return result.value; }
+// 제한된 응답에서 값만 꺼내고 이관 실패를 빈 목록으로 바꾸지 않는다.
+function importValue(result) { if (!result?.ok) throw new Error(result?.error || '편집 이관 응답 실패'); return result.value; }
 
 // 렌더러에 공개하는 제한된 환경/저장/초기화/종료 API다. 임의 파일·채널·Node 객체를 넘기지 않는다.
 const netstormHost = Object.freeze({
@@ -69,7 +73,13 @@ const netstormHost = Object.freeze({
     savedState: Object.freeze({ path: () => savedStateRequest({ op: 'path' }), exists: () => savedStateRequest({ op: 'exists' }), remove: () => savedStateRequest({ op: 'remove' }), open: () => savedStateRequest({ op: 'open' }), read: (token, length) => savedStateRequest({ op: 'read', token, length }), close: (token) => { savedStateRequest({ op: 'close', token }); } }),
     info: () => ipcRenderer.invoke(IPC_HOST_INFO),
     // API는 목록 하나뿐이다. 메인에서 caller·필드·크기와 보호 파일 namespace를 검증한다.
-    editorCatalog: Object.freeze({ list: (input = {}) => { const result = ipcRenderer.sendSync(IPC_EDITOR_CATALOG, input); if (!result?.ok) throw new Error(result?.error || '편집 맵 목록 응답 실패'); return result.value; } }),
+    editorCatalog: Object.freeze({
+        list: (input = {}) => { const result = ipcRenderer.sendSync(IPC_EDITOR_CATALOG, input); if (!result?.ok) throw new Error(result?.error || '편집 맵 목록 응답 실패'); return result.value; },
+        needsImport: () => importValue(ipcRenderer.sendSync(IPC_EDITOR_IMPORT)),
+        startImport: async (request) => importValue(await ipcRenderer.invoke(IPC_EDITOR_IMPORT, { op: 'start', request })),
+        stepImport: async () => importValue(await ipcRenderer.invoke(IPC_EDITOR_IMPORT, { op: 'next' })),
+        cancelImport: async () => importValue(await ipcRenderer.invoke(IPC_EDITOR_IMPORT, { op: 'cancel' })),
+    }),
     // 창 크기와 파일 게시가 모두 성공한 뒤 변경된 두 축을 돌려준다.
     display: Object.freeze({ read: () => displayRequest({ op: 'read' }), apply: (width, height) => displayRequest({ op: 'apply', width, height }) }),
     // 현재 모드는 동기로 읽고 실제 전환은 OS 사건을 기다리는 비동기 요청으로 처리한다.

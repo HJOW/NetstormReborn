@@ -5,6 +5,19 @@
 // 건물·유닛 이름은 AGENTS.md 의 한국어 명칭 규칙(assets/unit-names.korean.json)을 따른다. 이 파일은 메뉴 라벨만 담는다.
 // (2026-10-31 WB03-N: 메인 메뉴 버튼·Help/Options 펼침 메뉴 라벨. 번역 문구는 개발자 검수 대상이다.)
 // (2026-10-31 WB03-O: 일반 도움말 창의 Back·OK 단추 추가)
+// 메뉴 로딩의 Loading/Please Wait는 공통 assets/lang/korean/xlat.korean의 확정 문구를 사용한다. (WB04-E1606)
+
+***
+Loading
+---
+불러오는 중
+===
+
+***
+Please Wait
+---
+잠시 기다려 주세요
+===
 
 ***
 Campaign

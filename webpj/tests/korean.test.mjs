@@ -122,6 +122,9 @@ test('xlat.korean: UTF-8·중복 없음·메뉴 라벨 전부 번역', () => {
     assert.equal(korean.translate('General Help - ~iF1~.'), '일반 도움말 - ~iF1~.');
     assert.equal(korean.translate('Pass Server Diagnostic '), '서버 진단 통과');
     assert.equal(korean.translate('You'), '당신');
+    // 메뉴 로딩 안내는 공통 CPP 확정본과 같은 두 문구이며 영어 대체를 번역 성공으로 세지 않는다.
+    const common = new XlatTable(fs.readFileSync(path.join(REPO_ROOT, 'assets/lang/korean/xlat.korean'), 'utf8'));
+    for (const key of ['Loading', 'Please Wait']) { assert.notEqual(common.translate(key), key); assert.equal(korean.translate(key), common.translate(key)); }
 });
 
 // 글꼴 파일: 프로젝트 fonts/ 의 woff2 와 같은 바이트이고 woff2 서명을 가진다. (2026-10-31 WB03-N)

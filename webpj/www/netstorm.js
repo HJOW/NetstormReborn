@@ -751,6 +751,8 @@ export class Netstorm {
         this._missionLoadingWindow = null;
         // 메뉴 작업 안내의 소유 창이다. 미션 로그인 안내와 독립적으로 열고 닫는다.
         this._menuLoadingWindow = null;
+        // 메뉴 작업 동안 빌린 게임 시계의 일시 정지만 반납한다.
+        this._menuLoadingClock = null;
         // init 때 저장해 둔 루트 인라인 스타일이다. destroy 가 되돌린다.
         this._savedRootStyle = null;
         // 비동기 로딩 결과가 오래된 것인지 가리는 세대 번호다. destroy/재시도 때마다 올라간다.
@@ -1628,12 +1630,13 @@ export class Netstorm {
         if (this._mainMenu?.dialog === window) { this._mainMenu.setDialog(null); this._displayDirty = true; }
     }
 
-    // 메뉴 작업 안내를 미션/Guide/게임 시계 변경 없이 표시한다. 표시 직후의 화면 출력과 비동기 작업 진행은 호출자가 맡는다.
+    // 메뉴 작업 안내를 미션/Guide 설치 없이 표시한다. 안내 수명 동안 게임 프레임/시계를 멈추고 실제 작업 진행은 호출자가 맡는다.
     showMenuLoading(message) {
         const menu = this._mainMenu;
         if (!menu) throw new Error('메뉴 작업 안내의 실제 메뉴 수명 누락');
         const next = createMenuLoadingWindow({ message, resources: this._resources, gameData: this._gameData,
             screen: { width: menu.width, height: menu.height }, nowSeconds: this._frameSeconds, now: () => this._frameSeconds });
+        if (!this._menuLoadingWindow && this._gameClock) { this._menuLoadingClock = this._gameClock; this._menuLoadingClock.pushGamePause(); }
         this._menuLoadingWindow?.close(); this._menuLoadingWindow = next; menu.setDialog(next); this._displayDirty = true;
         return next;
     }
@@ -1643,6 +1646,8 @@ export class Netstorm {
         const window = this._menuLoadingWindow;
         if (!window) return;
         window.close(); this._menuLoadingWindow = null;
+        const clock = this._menuLoadingClock; this._menuLoadingClock = null;
+        if (clock) { clock.popGamePause(); this._clock?.reset(); }
         if (this._mainMenu?.dialog === window) { this._mainMenu.setDialog(null); this._displayDirty = true; }
     }
 
@@ -2585,6 +2590,7 @@ export class Netstorm {
         this._resizeObserver = null;
         this._mainMenu?.cancel();
         this._closeMissionLoading();
+        this.closeMenuLoading();
         this._mainMenu = null;
         this._startBackdrop = null;
         this._terrainPreview = null;
@@ -4526,6 +4532,8 @@ export class Netstorm {
         if (!this._canvas) return;
         // 대기 동안 Native 프레임/입력/Guide/Kernel/RNG는 진행하지 않고 DOM과 실제 시간 감시는 계속한다.
         if (this._hostQuitPending || this._mods?.pending) { this._startFrameLoop(); return; }
+        // 메뉴 파일 작업은 출력만 반복하며 입력/Guide/Kernel/난수와 Native 프레임 번호를 추가 진행하지 않는다.
+        if (this._menuLoadingWindow) { this._render(this._frameSeconds * 1000); this._startFrameLoop(); return; }
         // 해상도 미디어/resize 알림이 없어도 현재 기기 배율을 맞춘다. 게임 프레임 상한과 시계 처리 전에 표시만 복구한다.
         if (this._root && Number.isFinite(this._layout?.devicePixelRatio) && this._layout.devicePixelRatio > 0) {
             const ratio = this._view()?.devicePixelRatio;
