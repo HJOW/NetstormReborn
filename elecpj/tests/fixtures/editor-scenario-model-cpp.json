@@ -1,0 +1,853 @@
+{
+  "schema": 1,
+  "cppBase": "68a9545e25b148e5d4910fe532c9ec4009be8702",
+  "oracleSha256": "aa6fa6c22f9f160e55f7b4bedd4847b73ccaf3da8b3bd3c1c27c0aa8d9552e90",
+  "librarySha256": "a0b92ea7e74402ff6d951dd7aca69839bb86685f1cd754a52fa2813071894280",
+  "sourceSha256": {
+    "cpppj/src/client/EditorScenarioModel.cpp": "1ecfdad6d5725ec58a0785a12822feb78de6973755d4ee5c1138b5edd3aacda4",
+    "cpppj/src/client/EditorScenarioModel.h": "28842003428138be715dea2b9a0f1f4ee02b3ba33e1aff27bfb7991d87b5cc9f",
+    "cpppj/src/client/ScenarioDocument.cpp": "b677a952f6e09e308794806e07b21a1d44746a0251bd4809d36c3a3872e9c863",
+    "cpppj/src/o/RawMissionAiSettings.cpp": "19369a73798d911787d0907281b71fc98026cac8f90046b775c2f3834087ea3e"
+  },
+  "cases": [
+    {
+      "id": "original-TEST01",
+      "original": "TEST01",
+      "inputSha256": "a15d0c4e068403882544b57410e644079f305dcb1d13a71763875dfa95355273",
+      "nativeSha256": "588c155f9dc39d65744443fa90643ba2563970dfbd686b513eb6cc6974232ae2",
+      "rows": 142
+    },
+    {
+      "id": "original-Duel",
+      "original": "Duel",
+      "inputSha256": "056e28f2ed4d96f5c1ce220d44d11d421a1910627e4364c79a18a28221f4cbfa",
+      "nativeSha256": "219bfb79f394edd5859221983904e336b614a93ebd16136a5bc8666681f340bc",
+      "rows": 142
+    },
+    {
+      "id": "original-BC3Acid_Bar",
+      "original": "BC3Acid_Bar",
+      "inputSha256": "6ad60028cfba732b2e7fe935f28e55dc0b548e8adbf1bd3853005d87d6560deb",
+      "nativeSha256": "e49ccc2367602f9dc2cc63f17e3552657038b1c09bb3cedc13d8005a2b7dd357",
+      "rows": 142
+    },
+    {
+      "id": "original-Tutorial1",
+      "original": "Tutorial1",
+      "inputSha256": "674c272ca68979e942be5d8cf61d75a21d4bc924ad4444da67d459c2a1593eb6",
+      "nativeSha256": "1813dfc006e14b7248fa09ade8aa8a5da3f0d7c5868cd5c0b0800b2d5fcd9ec6",
+      "rows": 142
+    },
+    {
+      "id": "original-Tutorial2",
+      "original": "Tutorial2",
+      "inputSha256": "4a78bb1ad9bb01dee0a0fef91db9efd36aa70bdcccaca165c1305c81188386ad",
+      "nativeSha256": "c8476f553661c692fee5ccb455dbcf57d8f630aae3b8750bd19b8d29d9a73b86",
+      "rows": 142
+    },
+    {
+      "id": "original-Tutorial3",
+      "original": "Tutorial3",
+      "inputSha256": "30c55191b0118da2d0c17d6f3c20da9184fefd7ef56f4cbfe77d565e0aa4da7f",
+      "nativeSha256": "fb2c72486e02884a248ab2d3610e24b1c4ff3e30ad07d0c91aadd07752435af3",
+      "rows": 142
+    },
+    {
+      "id": "original-Tutorial4",
+      "original": "Tutorial4",
+      "inputSha256": "9c91d66cf0648e9fe8e4919d44205d840b183954514d0f0567409be8f7f6bc2c",
+      "nativeSha256": "9cd4218602577a85a34f4bacdc37eea107fc7c52b72134a87c4ffde2e3dbf318",
+      "rows": 142
+    },
+    {
+      "id": "original-Tutorial5",
+      "original": "Tutorial5",
+      "inputSha256": "a29220cfcb94e49cbf51b84ddf3d52456c097811d47df13278e48e0a79c4191f",
+      "nativeSha256": "7ec66521169212a6f19f4fac845ba1bc4e7ff5dbd0d162b6220bca2015764338",
+      "rows": 142
+    },
+    {
+      "id": "original-Tutorial6",
+      "original": "Tutorial6",
+      "inputSha256": "0f386fd09f3d97afdb1eebe491c02adae3229df65741f4c131a5d02f6338e434",
+      "nativeSha256": "f60a94d9e3b2628c659c3ad7fcf8b7444e7bca36591daad6945a787f1fd53356",
+      "rows": 142
+    },
+    {
+      "id": "original-TheWarBegins",
+      "original": "TheWarBegins",
+      "inputSha256": "db4fb183bc12c3b3f2f20e7a6c1ffb9d9ed0aac5401e6001372464c897ae9b96",
+      "nativeSha256": "104844133b98469fa35e348887321ddd989e0dff85a855a17d8e164530d7af43",
+      "rows": 142
+    },
+    {
+      "id": "original-SaveTheIsland",
+      "original": "SaveTheIsland",
+      "inputSha256": "0d46f6cee50b59c23f5367336304dab02754e44bef02d08aa46a4db67f4a5bbb",
+      "nativeSha256": "6ae5fe115f70d25a8791785e517e58cab9cf00b50125afe305c570979d2fa6c9",
+      "rows": 142
+    },
+    {
+      "id": "original-MasterOfWhirligigs",
+      "original": "MasterOfWhirligigs",
+      "inputSha256": "d593d98bc598e0534d09fbb26b9cf05a17d679e6c878c6d841fff0646a626ab8",
+      "nativeSha256": "1f8d818e4ee133de3a435da8f365f1c69609326136f1f7f658625642d599a168",
+      "rows": 142
+    },
+    {
+      "id": "original-BreakingThrough",
+      "original": "BreakingThrough",
+      "inputSha256": "9b034e31b3882ae926a4af7697d6f211007709860f30e7dfdeba4964e12186b7",
+      "nativeSha256": "f01e2ce0ac39630201da6ba9e77b09c9f09ae48a60c8374aae56bbad86d14a80",
+      "rows": 142
+    },
+    {
+      "id": "original-EnemyTerritory",
+      "original": "EnemyTerritory",
+      "inputSha256": "683f827f3d20b8dd0f47586c4fc46d74d85388b5ac36d81e12c980d959cd48af",
+      "nativeSha256": "a1c8c7c3aac7089e220e554175d4391802a9ca716dda5d7233f021a7d9ab3f2c",
+      "rows": 142
+    },
+    {
+      "id": "original-FinalConfrontation",
+      "original": "FinalConfrontation",
+      "inputSha256": "aea69984f4d5e932c2c62185388fde9bb0ba15ba694cf7ad917d8415bbd1eb26",
+      "nativeSha256": "822fcc5d468dd3a7ce3794f96f7be55c8ec56545d45653e03ef726cc6aa2c4eb",
+      "rows": 142
+    },
+    {
+      "id": "original-FragileFortune",
+      "original": "FragileFortune",
+      "inputSha256": "7a43d369dfa86bb73b5e7fbc282a0e9506ca027885625d7efbafd13f570c1fdf",
+      "nativeSha256": "8d03060d5426fd991e8e84364b33f03e0b10d7b9cdd70f735fd0ebdfb25b5344",
+      "rows": 142
+    },
+    {
+      "id": "original-RunForIt",
+      "original": "RunForIt",
+      "inputSha256": "cf6a39a3b1091683cd258cb73553de6b61e6763a14f46e1187bf839b88b577b6",
+      "nativeSha256": "ca3f65f3c92ece6591b8613e57bb356b36503d52170a401b2ed14797d7001610",
+      "rows": 142
+    },
+    {
+      "id": "original-ThunderingPower",
+      "original": "ThunderingPower",
+      "inputSha256": "184b9a685cc38eb9c0a964b28201aadca2035bacb9a1109b39fb693dbe226f70",
+      "nativeSha256": "30a84016a6cd87764f0fbfdbe74d4f70f1897b4d9af11225d6d4972f8b223e14",
+      "rows": 142
+    },
+    {
+      "id": "original-DissolvedAlliance",
+      "original": "DissolvedAlliance",
+      "inputSha256": "fcc7fbbef99515c4ad660a11da18318e48bd63b5467b6aeedb6c51a16d1a06e5",
+      "nativeSha256": "06bc044c766bc84ce19979c2b0c16d60ddd8afee27498e8391f804f9b590e769",
+      "rows": 142
+    },
+    {
+      "id": "original-GuardMyBack",
+      "original": "GuardMyBack",
+      "inputSha256": "5296e6b52312585f3beca8341b37fe26aedad60b19fca5dc21f6b464d452163e",
+      "nativeSha256": "2ce287b26e0f33fb80fdda59fdcef3f78f01370f9712652951d61366fc0ad47f",
+      "rows": 142
+    },
+    {
+      "id": "original-DemoStormRages",
+      "original": "DemoStormRages",
+      "inputSha256": "879f9aed148be6b6bcc71ee43743b6c6475a45201432d1577acdd21567cc6a0b",
+      "nativeSha256": "a3a1a526a6a0b9c3537b3ddf7bd3a267f6b5b2687ae88662463bc5b62e052181",
+      "rows": 142
+    },
+    {
+      "id": "original-BC1Menu",
+      "original": "BC1Menu",
+      "inputSha256": "316be1da677280de3c93dcdc94d6d1df0cd6be1fe24bda17c068d911cc903b74",
+      "nativeSha256": "967e2c26c2b700be124366d25155e7256196bf3734087d3836d53b2c7634970b",
+      "rows": 142
+    },
+    {
+      "id": "original-BC2Bridging",
+      "original": "BC2Bridging",
+      "inputSha256": "e91b08cc023341c94ce1ee15d6e9baa97b364e9f9ab4641c6d3acdccde30ffa9",
+      "nativeSha256": "bdae8a62602c537c2fd81f202145710d77f1954cd69eecffbca47310004b66df",
+      "rows": 142
+    },
+    {
+      "id": "original-BC4Bow_Rush",
+      "original": "BC4Bow_Rush",
+      "inputSha256": "1ae92001a1e34e920fa874905bcfc6ccfbf47dce21d893534ab037a98ec095a6",
+      "nativeSha256": "d6fa69db11ddf60de64150f84e295a0dfabcc5ee9153f55b3cc522ae059e9f65",
+      "rows": 142
+    },
+    {
+      "id": "original-BC5Walkers",
+      "original": "BC5Walkers",
+      "inputSha256": "53983a9152abf94b6bb1f66d231c73f60bb42fe4e1cd55d7e8aab626490b21ad",
+      "nativeSha256": "709df1cba63279f750b456376db950c079ec2b0f165b618bd21efcad7f0d6dae",
+      "rows": 142
+    },
+    {
+      "id": "original-BC8Mows",
+      "original": "BC8Mows",
+      "inputSha256": "e0ad91eb664fecd1a67a03010dd18e824a2a2161b103106576ed5b6f2b39228e",
+      "nativeSha256": "068674abab38ae384aabdcfb232f228ecab2d05f9c60fbb2dd3d2d0fc32dc492",
+      "rows": 142
+    },
+    {
+      "id": "original-BC9Sun_Bars",
+      "original": "BC9Sun_Bars",
+      "inputSha256": "cebf423c87dbaf547e3af715091b69a47ecc916411f37253923035f7255216f4",
+      "nativeSha256": "42e5d81b5f522328ff7a1c8ef9212052a0424173dbe3cfc9abdcaa5cd1598b4f",
+      "rows": 142
+    },
+    {
+      "id": "original-BCSSun_Bars",
+      "original": "BCSSun_Bars",
+      "inputSha256": "60484073ebdff8d0e78b0ed5ccb62525428667db29d3c116604b8fb4c223a414",
+      "nativeSha256": "54c7dbe90dcf9b1ce8ed6031589cf3ada363a1fbaaf6707593c80ed143e35402",
+      "rows": 142
+    },
+    {
+      "id": "original-BCFury",
+      "original": "BCFury",
+      "inputSha256": "0fb5038f5f81b6d98d77ed8b2dec61bb362056276214733b3d3f5bd97b6c9d30",
+      "nativeSha256": "a46f2228fd416d35865113f0577df8fed3241a8388c766c41c43c3583430aa55",
+      "rows": 142
+    },
+    {
+      "id": "original-GuideBattle",
+      "original": "GuideBattle",
+      "inputSha256": "f1b15f3c66414e16776433b3326833b85500ce799be7895fb5a60ba0b9963de1",
+      "nativeSha256": "2ba28982f283fd47aa95cf103080c26f8619a4bb97118da9a14cd53e489b442c",
+      "rows": 142
+    },
+    {
+      "id": "original-GuideFW1",
+      "original": "GuideFW1",
+      "inputSha256": "d945e9b0a75c44f7ecbb8ee45b17b4a24f7367b12885c60b1982148a1810d70d",
+      "nativeSha256": "43a162a2e600bc5570c53253b6b1bebbb88f28ab616f892d5b27e3a376b1acfb",
+      "rows": 142
+    },
+    {
+      "id": "original-TpVsetup",
+      "original": "TpVsetup",
+      "inputSha256": "2f611d196b90fd5f267fd29b8d2871f6c6f70a52a7a62eba99674d76a9dc735b",
+      "nativeSha256": "f817965524e091794952135075e163ed3e374d6272cefbce139b62885aed9e87",
+      "rows": 142
+    },
+    {
+      "id": "default",
+      "text": "[Header]\n",
+      "inputSha256": "85fa3e9ad8ab190d249baa5f688e4b3f06d580e9bc0a4d553575a2ec0cfa01a3",
+      "nativeSha256": "0aafc5d7ef4fdf1ae851c9cc9ba7bcf62f145230c7b978a8a75b5a94750d7fc2",
+      "rows": 142
+    },
+    {
+      "id": "common-owner",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "context": {
+        "localOwner": 3,
+        "startingSp": 100,
+        "stuffRefreshRate": 9
+      },
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "be2fb1d6b5dac174aa1889ad93c4ad246e513631310b59f5a18c950ea55ac76b",
+      "rows": 142
+    },
+    {
+      "id": "dynamic",
+      "text": "[Header]\nmyStartMoney={external.money|23}\nai2Tech={external.tech|all}\naiAbility=UNKNOWN_LEGACY\n[A.]\n$while={unknown}\n",
+      "inputSha256": "25d02f708d42344493b63a835a8db8fa38a92990fc1178aa0ada4c1d0a51345e",
+      "nativeSha256": "46ef6cddb98515cc27b5785c0331b86554a2e111dd4e6b5d965a94de51cfb6f5",
+      "rows": 150
+    },
+    {
+      "id": "staged",
+      "text": "[Header]\nmyStartMoney={external.money|23}\naiTech={external.tech|sunWalker}\n",
+      "staged": true,
+      "inputSha256": "0cc3a1031dcccd43763812a1ba20d08e79a2e86a9d6cee8f0ca66dd8c041634c",
+      "nativeSha256": "d56584f0ef8c9e7d263ce016a09fd9dcbedf6acece9bfab93f9d5f8c54fef3d7",
+      "rows": 142
+    },
+    {
+      "id": "cp1252",
+      "text": "[Header]\ntitle=café\nai2Name=café\n",
+      "inputSha256": "725b07f5fb7677cbaf74cf981e33e841814698dddfb049ad48312c7d6945ab08",
+      "nativeSha256": "c8a23234520a4d86659cc4cca24ba260c1d392dc08df6277615bc715eb44e950",
+      "rows": 142
+    },
+    {
+      "id": "xor",
+      "text": "[Header]\nmyStartMoney=-1tail\naiColor=orange\n",
+      "encoding": "xor",
+      "inputSha256": "9830db024527ad21636dd465f07c611e5d92daf126b7dcc1f27f3d49ce60d0d0",
+      "nativeSha256": "7184cee304587828f526d73d5cb76e27c4a97d328256f9cca4e152a4554342e4",
+      "rows": 142
+    },
+    {
+      "id": "unicode",
+      "text": "[Header]\ntitle=\"한글 제목\"\nai2Name=\"가나다라마바사\"\n",
+      "encoding": "utf8",
+      "inputSha256": "1a5fd584b9d71c463a25ac57994bcdeecb8b463f797f7893c6566f63ef5f2e0e",
+      "nativeSha256": "4250f00ebb65517f596612fdc559bed10f22526d91685eb5d34269257bafffd3",
+      "rows": 142
+    },
+    {
+      "id": "nan",
+      "text": "[Header]\naiTimeBetweenMoves=nan\nai2TimeBetweenMoves=-nan\nai3TimeBetweenMoves=nan(ind)\nai4TimeBetweenMoves=nan(snan)\nai5TimeBetweenMoves=-nan(snan)\nai6TimeBetweenMoves=nan(foo)\nai7TimeBetweenMoves=inf\nai8TimeBetweenMoves=-infinity\n",
+      "inputSha256": "4cfefba89fcbdca94dc9f394c776d3a47bbbc7f0bcdbd29835c37ecdc5a62786",
+      "nativeSha256": "5f2316b9dd5c37168241b0da2c96313beb8cda4a36c12c81cf11c851e7e251d6",
+      "rows": 142
+    },
+    {
+      "id": "rate-bits",
+      "text": "[Header]\naiTimeBetweenMoves=0.0078125\nai2TimeBetweenMoves=-0.0078125\nai3TimeBetweenMoves=1e38\nai4TimeBetweenMoves=-0\nai5TimeBetweenMoves=0x1.000001p0\nai6TimeBetweenMoves=0x0p999999\nai7TimeBetweenMoves=0x3p-1076\nai8TimeBetweenMoves=0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000p-1200\n",
+      "inputSha256": "0014f2bae39256907bd34d82976dab7dcd1a26f14e45df11083a7aa72626a4b2",
+      "nativeSha256": "5614903d9b23033ad940b7712830fdf4f97ae432291ea3e03046e064c5372abb",
+      "rows": 142
+    },
+    {
+      "id": "operation-00",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "myStartMoney",
+        "+2147483647"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "d08c90f2618f825da2bec1c37d5451c6eb02c667b17c88066d35806431898f70",
+      "rows": 143
+    },
+    {
+      "id": "operation-01",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "myStartMoney",
+        "-2147483648"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "6fea9335af4262818ea5ae0b4543c7c397d31f0eabe1d6a1b52071da569aadf5",
+      "rows": 143
+    },
+    {
+      "id": "operation-02",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "myStartMoney",
+        "2147483648"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec838820ec8b9ceb8298eba6acec98a420ec8898ecb998eb8a94207369676e6564333220eca095ec8898ec97acec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-03",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "myStartMoney",
+        "+-1"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec8b9ceb8298eba6acec98a420eca095ec8898ec9d9820ebb680ed98b8eab08020eca491ebb3b5eb9098ec9788ec8ab5eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-04",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "myStartMoney",
+        " 1"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec838820ec8b9ceb8298eba6acec98a420ec8898ecb998eb8a94207369676e6564333220eca095ec8898ec97acec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-05",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "myTech",
+        "sunWalker;windBattery"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "085f70aa9095ab7d80448a7e8c4abed8179feb7f7f2c0d9845f93c589eb9a66a",
+      "rows": 143
+    },
+    {
+      "id": "operation-06",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "myTech",
+        "all;;sunWalker"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec838820eab8b0ec88a020ebaaa9eba19dec979020ebb98820ed95adebaaa9ec9db420ec9e88ec8ab5eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-07",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "myTech",
+        "notARealType"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec8ba4eca09c20ed8380ec9e8520ed919cec9790ec849c20ed9995ec9db8eb9098eca78020ec958aec9d8020ec838820eab8b0ec88a020ec9db4eba684ec9e85eb8b88eb8ba43a206e6f74415265616c54797065"
+    },
+    {
+      "id": "operation-08",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "myTech",
+        "deny"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec8ba4eca09c20ed8380ec9e8520ed919cec9790ec849c20ed9995ec9db8eb9098eca78020ec958aec9d8020ec838820eab8b0ec88a020ec9db4eba684ec9e85eb8b88eb8ba43a2064656e79"
+    },
+    {
+      "id": "operation-09",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "techAllowed",
+        "deny;all;allow;sunWalker"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "8e67c970dbe01c97101b0da81389b85dec89f47201dae211ccfbcb2432ddf0d6",
+      "rows": 143
+    },
+    {
+      "id": "operation-10",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "techAllowed",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec838820eab8b0ec88a020ebaaa9eba19dec9d8020ec9b90ebacb820ec9e84ec8b9c20ebb284ed8dbc203531324259544520ebafb8eba78cec9db4ec96b4ec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-11",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2Name",
+        "가나다라마바사"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "41306e8215b0d6d2b263d3d038bc8f5635a6799f0d5df1488f812d580c77692b",
+      "rows": 143
+    },
+    {
+      "id": "operation-12",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2Name",
+        "가나다라마바사아"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec838820414920ec9db4eba684ec9d8020ed959ceab8803442595445eba5bc20ed8faced95a8ed95b420ec9b90ebacb8205465636820ec9881ec97ad20ec959eec9d9832394259544520ec9db4ed9598ec97acec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-13",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2Name",
+        "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec838820414920ec9db4eba684ec9d8020ed959ceab8803442595445eba5bc20ed8faced95a8ed95b420ec9b90ebacb8205465636820ec9881ec97ad20ec959eec9d9832394259544520ec9db4ed9598ec97acec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-14",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2Color",
+        "blue"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "156e4b5198b83bbef77ee384ebb48bd0a998f28bfb0306b582295087f41e0f6d",
+      "rows": 143
+    },
+    {
+      "id": "operation-15",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2Color",
+        "none"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "085f70aa9095ab7d80448a7e8c4abed8179feb7f7f2c0d9845f93c589eb9a66a",
+      "rows": 143
+    },
+    {
+      "id": "operation-16",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2Color",
+        "cyan"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "eb93b1eba19deb9098eca78020ec958aec9d8020ec838820414920ec8389ec9e85eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-17",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2TimeBetweenMoves",
+        "1.5"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "2bdde71ae75f231033a47227dc6c1c82bc6a0c8e0a6f1e5270988a5a0ae35981",
+      "rows": 143
+    },
+    {
+      "id": "operation-18",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2TimeBetweenMoves",
+        " 1.5"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "b8c0e2c58f39286639ca150a97452933873586547ceb1ab79ffacdc288344ad7",
+      "rows": 143
+    },
+    {
+      "id": "operation-19",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2TimeBetweenMoves",
+        "1 "
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec83882041492072617465eb8a9420ec9ca0ed959c20666c6f617420ebb294ec9c84ec9d9820ec88abec9e90ec97acec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-20",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2TimeBetweenMoves",
+        "inf"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec83882041492072617465eb8a9420ec9ca0ed959c20666c6f617420ebb294ec9c84ec9d9820ec88abec9e90ec97acec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-21",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2TimeBetweenMoves",
+        "nan"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec83882041492072617465eb8a9420ec9ca0ed959c20666c6f617420ebb294ec9c84ec9d9820ec88abec9e90ec97acec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-22",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2TimeBetweenMoves",
+        "3.5e38"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec83882041492072617465eb8a9420ec9ca0ed959c20666c6f617420ebb294ec9c84ec9d9820ec88abec9e90ec97acec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-23",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2TimeBetweenMoves",
+        "3.4028234663852886e38"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "fe01233205e050b64854edc247be45ef22c0bd61790f38f72e3412b3bb9b16a4",
+      "rows": 143
+    },
+    {
+      "id": "operation-24",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2TimeBetweenMoves",
+        "-0x0p999999"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "286a5e79b838a4e2351aad99c93ea633cdec1b0698849d31e9db3bdb7b76349c",
+      "rows": 143
+    },
+    {
+      "id": "operation-25",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2TimeBetweenMoves",
+        "0x1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000p-1200"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "5ad07c9f1383971f486880271588903a06db34ae0c11cd0f87e5c3b0953d29bb",
+      "rows": 143
+    },
+    {
+      "id": "operation-26",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2AllyList",
+        "1;3;8"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "a2ee744f9639fa8558ecae06393bdba1edbe76f4caab976f7f188b7b42508d08",
+      "rows": 143
+    },
+    {
+      "id": "operation-27",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2AllyList",
+        "9"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec838820eb8f99eba7b9206f776e6572eb8a9420317e38ec9db4ec96b4ec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-28",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2AllyList",
+        "0"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec838820eb8f99eba7b9206f776e6572eb8a9420317e38ec9db4ec96b4ec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-29",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2AllyList",
+        "1;"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec838820414920ebaaa9eba19dec979020ebb98820ed95adebaaa9ec9db420ec9e88ec8ab5eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-30",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2AllyList",
+        "1;1;1;1;1;1;1;1;1;1;1"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec838820414920ebaaa9eba19dec9d8020ec9b90ebacb820ec868cebb98420ec8381ed959cec9db8203130ed95adebaaa920ec9db4ed9598ec97acec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-31",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2Ability",
+        "!BUILD_BRIDGES"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "0aad92e1729548525fff170da117c4b875c9636f1279bdd445be0fc523c75b51",
+      "rows": 143
+    },
+    {
+      "id": "operation-32",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2Ability",
+        "GUESS_ABILITY"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "eb93b1eba19deb9098eca78020ec958aec9d8020ec838820414920eb8aa5eba0a5ec9e85eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-33",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2Ability",
+        "!"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "eb93b1eba19deb9098eca78020ec958aec9d8020ec838820414920eb8aa5eba0a5ec9e85eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-34",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai0Name",
+        "name"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec8b9ceb8298eba6acec98a4206f776e6572eb8a9420317e38ec9db4ec96b4ec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-35",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai9Name",
+        "name"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec8b9ceb8298eba6acec98a4206f776e6572eb8a9420317e38ec9db4ec96b4ec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-36",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai01Name",
+        "name"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec8b9ceb8298eba6acec98a4206f776e6572eb8a9420317e38ec9db4ec96b4ec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-37",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "unknown",
+        "1"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ed8eb8eca791ec9d8420eca780ec9b90ed9598eca78020ec958aeb8a9420ec8b9ceb8298eba6acec98a420ed82a4ec9e85eb8b88eb8ba43a20756e6b6e6f776e"
+    },
+    {
+      "id": "operation-38",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "myAllyList",
+        "2"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ed8eb8eca791ec9d8420eca780ec9b90ed9598eca78020ec958aeb8a9420ec8b9ceb8298eba6acec98a420ed82a4ec9e85eb8b88eb8ba43a206d79416c6c794c697374"
+    },
+    {
+      "id": "operation-39",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "missionType",
+        "Battle"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "cddd7af932954ad8efedfb2b769c118d6ff5559c46c169ed094f194aaa3375db",
+      "rows": 143
+    },
+    {
+      "id": "operation-40",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "missionType",
+        "invalid"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ec838820ebafb8ec859820ec9ca0ed9895ec9d8020ec8ba4eca09c205475746f7269616c2f426174746c65ec9db4ec96b4ec95bc20ed95a9eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-41",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "title",
+        "한글 {literal}` \"제목\""
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "87595d384890e2351e8fff822df482b62762632fd705d54c60cdf6a67cf6829c",
+      "rows": 143
+    },
+    {
+      "id": "operation-42",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "@inherit:2:Off",
+        ""
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "dd5d0ba192bc53d9cebd1594e5c65637175cea6b8e997c1bce86b53e16c4117d",
+      "rows": 143
+    },
+    {
+      "id": "operation-43",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "@inherit:2:Ability",
+        ""
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "e450f8474a9d8b6f1688a9d7b7a2004b7fd7391e2a4e21091966555b51f3546b",
+      "rows": 143
+    },
+    {
+      "id": "operation-44",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "@briefing",
+        "<h2>한글 안내</h2>\n$Button=Go!,DoNothing,0\n"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "ae82e3d5551fb54d84905ba89d7ec730c348030e5fb40cab0c9f3016da0a95d9",
+      "rows": 143
+    },
+    {
+      "id": "operation-45",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "@briefing",
+        "[Wrong]\nnew"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "1ac501cb5afb4a43a4cd5000f3de40eaed8cf62d777c140be29159b0da354240",
+      "rows": 143,
+      "operationErrorHex": "ebb88ceba6aced959120ebb3b8ebacb8ec979020ec838820ec84b9ec859820ed9689ec9d8420eb84a3ec9d8420ec889820ec9786ec8ab5eb8b88eb8ba4"
+    },
+    {
+      "id": "operation-46",
+      "text": "[Header]\nmyStartMoney=4294967295tail\nmyTech=\"sunWalker;windBattery\"\naiStartMoney=8000\nai2StartMoney=\"\"\naiOff=1\nai2Off=0\naiTech=all\nai2Tech=\"\"\naiColor=red\nai2Color=none\naiAllyList=\"1;3\"\nai2AllyList=\"4\"\naiAbility=\"!BUILD_BRIDGES\"\nai2Ability=\"BUILD_BRIDGES\"\n[A.]\nold\n[END]\n",
+      "operation": [
+        "ai2Off",
+        "0"
+      ],
+      "inputSha256": "b480cec0752eafe5779678b58fa9051a5b1513afb7e8a7cf7d793e76929e4723",
+      "nativeSha256": "085f70aa9095ab7d80448a7e8c4abed8179feb7f7f2c0d9845f93c589eb9a66a",
+      "rows": 143
+    }
+  ]
+}
