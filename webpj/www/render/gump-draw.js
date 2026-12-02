@@ -4,6 +4,7 @@
 import { clipRect, drawIndexedImage } from './indexed-surface.js';
 import { drawVfxLinePixels } from './vfx-line.js';
 import { drawScaledVfxImage } from './vfx-transform.js';
+import { menuTitleMask } from './menu-title-color.js'; // UI 픽셀의 실제 가림을 공유한다.
 
 // 이 플래그만 임시 클립을 요청한다. visible/dead/자식 재귀 조건을 추가하지 않는다.
 export const GUMP_DRAW_CLIP = 0x00400000;
@@ -68,14 +69,18 @@ export class GumpPixelTarget {
     }
     // 직교 선은 양 끝 포함 BYTE 채우기, 대각선은 실제 VFX 분수/클립을 사용한다.
     lines(lines) {
+        const mask = menuTitleMask(this.#pixels); // 실제 선이 덮는 RGB 영역이다.
         // 입력 순서를 유지하며 매 선에서 현재 클립을 다시 읽는다.
         for (const line of lines) {
-            if (line.first.x !== line.last.x && line.first.y !== line.last.y) { drawVfxLinePixels(this.#pixels, this.#pitch, this.#height, this.#clip(), line.first, line.last, line.color); continue; }
+            if (line.first.x !== line.last.x && line.first.y !== line.last.y) { drawVfxLinePixels(this.#pixels, this.#pitch, this.#height, this.#clip(), line.first, line.last, line.color); if (mask) drawVfxLinePixels(mask, this.#pitch, this.#height, this.#clip(), line.first, line.last, 0); continue; }
             const clip = this.#clip(); const left = Math.max(clip.left, Math.min(line.first.x, line.last.x)); const top = Math.max(clip.top, Math.min(line.first.y, line.last.y));
             const right = Math.min(clip.right, Math.max(line.first.x, line.last.x) + 1); const bottom = Math.min(clip.bottom, Math.max(line.first.y, line.last.y) + 1);
             if (left >= right || top >= bottom) continue;
             // 유효 행의 연속 픽셀만 하위BYTE 색으로 채운다.
-            for (let y = top; y < bottom; y += 1) this.#pixels.fill(line.color & 255, y * this.#pitch + left, y * this.#pitch + right);
+            for (let y = top; y < bottom; y += 1) {
+                this.#pixels.fill(line.color & 255, y * this.#pitch + left, y * this.#pitch + right);
+                if (mask) mask.fill(0, y * this.#pitch + left, y * this.#pitch + right);
+            }
         }
     }
     // 압축 해제한 그림의 투명도와 선택적 색 변환을 기존 합성기로 출력한다.
@@ -92,6 +97,7 @@ export class GumpPixelTarget {
     }
     // sourceBase는 signed64 BigInt/정확한 정수다. outside는 실제로 보이는 할당 밖 BYTE 주소(BigInt)만 공급한다.
     rawBitmap(source, stride, sourceBase, size, destination, bounds, outside = null) {
+        const mask = menuTitleMask(this.#pixels); // 불투명 원시 복사의 가림이다.
         if (stride <= 0) throw new TypeError('원시 bitmap의 양수 행 간격 필요');
         if (size.x <= 0 || size.y <= 0) return;
         if (typeof sourceBase !== 'bigint' && !Number.isSafeInteger(sourceBase)) throw new TypeError('원시 bitmap 소스 주소의 정확한 정수 필요');
@@ -111,21 +117,27 @@ export class GumpPixelTarget {
                     value = outside(offset);
                 }
                 this.#pixels[y * this.#pitch + x] = value;
+                if (mask) mask[y * this.#pitch + x] = 0;
             }
         }
     }
     // signed16.16 직교 배율도 같은 현재 클립/대상 저장소로 출력한다.
-    scaledImage(image, frame, position, scaleX, scaleY, colors = null) { drawScaledVfxImage(this.#pixels, this.#pitch, this.#height, image, frame, position, scaleX, scaleY, this.#clip(), colors); }
+    scaledImage(image, frame, position, scaleX, scaleY, colors = null) {
+        drawScaledVfxImage(this.#pixels, this.#pitch, this.#height, image, frame, position, scaleX, scaleY, this.#clip(), colors);
+        const mask = menuTitleMask(this.#pixels); // 같은 변환/투명 커널을 재사용한다.
+        if (mask) drawScaledVfxImage(mask, this.#pitch, this.#height, image, frame, position, scaleX, scaleY, this.#clip(), new Uint8Array(256));
+    }
     // 반개방 사각형과 절대 좌표의 홀짝 체크 무늬를 현재 클립 안에 채운다.
     fill(rect, color, checker = false) {
+        const mask = menuTitleMask(this.#pixels); // 같은 절대 체크 위상을 쓴다.
         const v = clipRect(rect, this.#clip()); if (v.left >= v.right || v.top >= v.bottom) return;
         // 유효 행마다 연속 또는 체크 픽셀만 출력한다.
         for (let y = v.top; y < v.bottom; y += 1) {
             const row = y * this.#pitch;
-            if (!checker) this.#pixels.fill(color & 255, row + v.left, row + v.right);
+            if (!checker) { this.#pixels.fill(color & 255, row + v.left, row + v.right); if (mask) mask.fill(0, row + v.left, row + v.right); }
             else {
                 // 잘린 영역에서도 원본 화면 위상을 유지한다.
-                for (let x = v.left; x < v.right; x += 1) if ((x ^ y) & 1) this.#pixels[row + x] = color & 255;
+                for (let x = v.left; x < v.right; x += 1) if ((x ^ y) & 1) { this.#pixels[row + x] = color & 255; if (mask) mask[row + x] = 0; }
             }
         }
     }

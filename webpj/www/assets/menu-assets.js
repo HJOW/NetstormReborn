@@ -8,6 +8,7 @@
 // (2026-10-23 WB03-M1: 메인 메뉴 화면 복원)
 import { GamePalette, buildButtonPalette, buildScreenPalette, buildShadeMaps } from './palette.js';
 import { decodeGif } from './gif.js';
+import { decodeMenuTitle } from '../render/menu-title-color.js'; // 선택적 고해상도 RGB를 원본 GIF와 분리한다.
 import { ShapeDatabase } from './shapes.js';
 import { TaffArchive } from './taff.js';
 import { ARCHIVE_PATH } from './game-data.js';
@@ -31,6 +32,7 @@ export const MENU_ASSET_PATHS = Object.freeze({
     palette: 'd/GIFCLOUD.COL',
     clouds: 'd/Gifcloud.gif',
     title: 'd/titleMenu.gif',
+    titleColor: 'd/titleMenu2x.bmp', // 같은 비율의1278×960 RGB 표시 자산이다.
     shapes: 'd/_shapes.shp',
     font: DEFAULT_FONT_PATH,
     cursor: DEFAULT_CURSOR_PATH,
@@ -158,6 +160,7 @@ export function buildMenuResources(files, korean = null) {
         resolvePicture: createMenuPictureResolver(files, shapes),
         clouds: clouds.width === CLOUD_IMAGE_SIZE && clouds.height === CLOUD_IMAGE_SIZE ? clouds : null,
         title: decodeGif(requireFile(files, MENU_ASSET_PATHS.title)),
+        titleColor: files.has(MENU_ASSET_PATHS.titleColor) ? decodeMenuTitle(files.get(MENU_ASSET_PATHS.titleColor)) : null,
         // 시작 title 그림 세 장(해독한 색 번호 그림 + 화면 팔레트)이다. 파일이 하나라도 없으면 null 이며 앱은 그때 title 장면을 건너뛴다(옛 자산 묶음·오라클 도구와의 호환). (2026-11-22 WB04-E1184)
         titleScreens: TITLE_SCREEN_ASSETS.every((screen) => files.get(screen.gif) && files.get(screen.palette)) ? Object.freeze(TITLE_SCREEN_ASSETS.map((screen) => Object.freeze({
             image: decodeGif(files.get(screen.gif)), palette: buildScreenPalette(GamePalette.parse(files.get(screen.palette))),

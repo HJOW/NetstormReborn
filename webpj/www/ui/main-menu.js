@@ -9,6 +9,7 @@
 // 그 결과 윗줄은 Campaign·Demo·Help 3개, 아랫줄은 Credits·Options 2개이며 각 줄은 가로 가운데에 놓인다.
 // 버튼 폭은 cpppj 기본8개 메뉴의 라벨을 함께 측정한다. 긴 멀티플레이어 버튼을 숨겨도 한국어 폭이84에서48로 줄어들지 않게 한다.
 // (2026-10-23 WB03-M1: 메인 메뉴 화면 복원, 2026-10-28 WB: Edit 칸을 웹 제외로 변경)
+import { paintMenuTitle } from '../render/menu-title-color.js'; // 클릭 전/메인 메뉴가 같은 고해상도 색을 사용한다.
 import { StoneButton, ftol, stoneButtonPoint } from './stone-button.js';
 import { CURSOR_NORMAL } from './cursor.js';
 import { fitImageToHeight } from '../render/indexed-surface.js'; // 메인 메뉴와 클릭 시작 화면이 같은 비율 확대 그림을 공유한다.
@@ -116,6 +117,7 @@ export function drawMainMenuBackground(surface, resources, title, cloudCache = n
     else surface.fill(0);
     const position = titlePosition(surface.width, surface.height, title); // 화면 높이를 채운 그림의 가로 중앙 위치다.
     surface.drawImage(title, position.x, position.y);
+    if (resources.titleColor) paintMenuTitle(surface.pixels, surface.width, surface.height, resources.titleColor, position, title.height, surface.bounds);
 }
 
 // 메인 메뉴 화면이다. 구름 배경·타이틀·버튼을 8비트 표면에 그리고, 왼쪽 버튼 입력을 원본 돌 버튼 규칙으로 처리한다.

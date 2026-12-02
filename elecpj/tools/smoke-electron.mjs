@@ -7,6 +7,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs'; // 시작 관문과 스플래시를 각각 실제 클릭한다.
 
 // 저장소 경로와 webpj가 이미 설치한 실제 Electron 자동화 API다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,11 +57,9 @@ try {
     await page.evaluate(() => window.netstorm.platform.storage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0 } })));
     await page.goto('netstorm-app://game/index.html?title=1&lang=' + encodeURIComponent(language) + '&aspect=4:3');
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
-    await page.screenshot({ path: path.join(output, 'click-to-start.png') });
-    await page.locator('canvas').click();
-    await page.waitForFunction(() => window.netstorm?.state === 'title');
-    await page.screenshot({ path: path.join(output, 'title.png') });
-    await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
+    report.startup = await enterMainMenu(page, { timeout: 120000, onState: async (state) => {
+        await page.screenshot({ path: path.join(output, state === 'clickToStart' ? 'click-to-start.png' : 'title.png') });
+    } });
     await page.screenshot({ path: path.join(output, 'main-menu.png') });
     // 채팅 붙여넣기가 쓰는 실제 읽기 권한만 확인한다. 클립보드를 쓰거나 내용을 보고서에 남기지 않는다.
     report.clipboardRead = await page.evaluate(async () => { try { await navigator.clipboard.readText(); return true; } catch { return false; } });

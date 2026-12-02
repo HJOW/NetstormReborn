@@ -41,6 +41,14 @@
       "use": "메인 메뉴 타이틀 그림(backgroundGifSpec + titleMenu)"
     },
     {
+      "path": "d/titleMenu2x.bmp",
+      "source": "assets/game-data/d/titleMenu2x.bmp",
+      "bundle": "menu",
+      "size": 3682614,
+      "sha256": "875174c6e4aa1c0f1e9101b6d833bafe8a24018773928a7de2f0d2604c8092dd",
+      "use": "메인 메뉴1278×960 RGB 타이틀(원본 GIF 별도 보존)"
+    },
+    {
       "path": "d/title0.gif",
       "source": "assets/game-data/d/title0.gif",
       "bundle": "menu",

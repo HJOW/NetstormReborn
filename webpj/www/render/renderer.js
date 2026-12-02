@@ -11,6 +11,7 @@
 // 웹 대체: 셰이프 해독 캐시는 `ShapeDatabase.decode` 가 소유하므로 `clearDecodedImages()` 는 비울 렌더러 캐시가 없어 아무 일도 하지 않는다(소유자가 데이터베이스를 바꾸면 그 객체의 캐시가 함께 사라진다).
 // 글자는 `drawGlyphText` 에 표면 대역(`drawImage`)을 넘겨 그린다. 웹은 10.78 전용이라 edition 은 'patch1078' 만 받는다. 이 모듈은 DOM 을 쓰지 않는다.
 // (2026-11-13 WB04-E391: 5-A Renderer 본체 이식으로 추가, Renderer.cpp 의 DirtyRegions 는 E59 이식분을 그대로 사용)
+import { menuTitleLayer } from './menu-title-color.js'; // 배경 갱신/미션 전환 때 이전 RGB를 지운다.
 import { DirtyRegions } from './dirty-regions.js';
 import { clipRect, drawIndexedImage } from './indexed-surface.js';
 import { sortDrawEntries } from './draw-sort.js';
@@ -288,6 +289,7 @@ export class Renderer {
         for (let index = 0; index < this.#painted.length; index += 1) {
             const clip = this.#painted[index];
             const flags = this.#paintFlags[index];
+            if (!(flags & OPAQUE)) menuTitleLayer(pixels)?.clear(clip);
             if (world && (!world.collect || !world.background)) throw new Error('Native Renderer의 현재 지형/배경 장치 누락');
             // 실제 지형 수집 뒤 커서 kind4 미리보기를 수집한다.
             const covered = world ? world.collect(clip, flags) : 0;

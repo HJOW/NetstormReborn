@@ -176,7 +176,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "sha256": "54d3db4eb84e9c683a0400e390184154b5b39ebeef46d25082713ff127fc2c35"
+      "sha256": "c4b17575b1acf57853a7c49439adc0ba9f8a319eef3f6a1b9b8cb611b91b87c8"
     },
     {
       "module": "webpj/www/render/raw-campaign-particles.js",
@@ -196,7 +196,7 @@
     },
     {
       "module": "webpj/www/ui/main-menu.js",
-      "sha256": "d33a191808322128951321d9ac2b1a24595b26ad67c0b5e1421a45d82505e051"
+      "sha256": "29c5b36967df139a31e73812686e40ac61a656e8ecde8c25639118b32f379305"
     },
     {
       "module": "webpj/www/ui/message-gump.js",
@@ -359,7 +359,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "line": 1919,
+      "line": 1921,
       "expression": "new Error('웹 제외 메타맵 참가자 이름 미연결')"
     },
     {

@@ -7,6 +7,7 @@
 // 이 모듈은 Canvas 를 쓰므로 브라우저에서만 동작한다(색 변환 함수 convertIndexedToRgba 는 Node 에서도 쓸 수 있다).
 // (2026-10-23 WB03-M1: 메인 메뉴를 원본 색 번호 합성으로 표시하기 위해 추가)
 import { buildRgbaLookup } from '../assets/palette.js';
+import { menuTitleLayer } from './menu-title-color.js'; // 팔레트 변환 뒤 UI에 가려지지 않은 RGB를 합친다.
 
 // 지원하는 확대 방식 이름 목록이다. 모르는 이름은 'sharp' 로 대체한다. (2026-10-23 WB03-M1)
 export const SCALING_MODES = Object.freeze(['sharp', 'nearest', 'smooth']);
@@ -127,19 +128,22 @@ export class IndexedPresenter {
             right: Math.max(0, Math.min(surface.width, dirtyRect.right | 0)), bottom: Math.max(0, Math.min(surface.height, dirtyRect.bottom | 0)),
         } : null;
         if (changed || this.stale) {
+            const title = menuTitleLayer(surface.pixels); // 같은 색 번호로 덮은 UI도 RGB를 다시 지워야 한다.
             // 같은 길이의 독립·정렬된 BYTE 입력만 이전 색 번호와 비교한다. 다른 입력은 기존 변환으로 복원한다.
             const snapshotSource = surface.pixels instanceof Uint8Array && surface.pixels.byteOffset % 4 === 0 && surface.pixels.length === this.imageWords.length && surface.pixels.buffer !== this.imageWords.buffer;
-            if (!snapshotSource) this.previousIndices = null;
+            if (!snapshotSource || title) this.previousIndices = null;
             if (dirty) {
                 if (dirty.right <= dirty.left || dirty.bottom <= dirty.top) return;
                 convertIndexedRectToRgba(surface.pixels, this.lookup, this.imageWords, surface.width, dirty, this.previousIndices);
+                title?.composite(this.imageWords, surface.width, dirty);
                 this.sourceContext.putImageData(this.imageData, 0, 0, dirty.left, dirty.top, dirty.right - dirty.left, dirty.bottom - dirty.top);
             } else {
                 convertIndexedToRgba(surface.pixels, this.lookup, this.imageWords);
-                if (snapshotSource) {
+                if (snapshotSource && !title) {
                     this.previousIndices ??= new Uint8Array(this.imageWords.length);
                     this.previousIndices.set(surface.pixels);
                 }
+                title?.composite(this.imageWords, surface.width);
                 this.sourceContext.putImageData(this.imageData, 0, 0);
             }
             this.stale = false;

@@ -56,6 +56,7 @@ import { createSoundState, SoundPlayer } from './audio/sound-player.js';
 import { WebSoundDevice } from './audio/web-sound-device.js';
 import { IndexedSurface, fitImageToHeight } from './render/indexed-surface.js';
 import { IndexedPresenter, normalizeScaling } from './render/presenter.js';
+import { menuTitleLayer } from './render/menu-title-color.js'; // 미션 DIB로 덮는 영역의 메뉴 RGB를 정리한다.
 import { GameAgentHost } from './platform/game-agent-host.js';
 import { installWebMcp } from './platform/webmcp-tools.js';
 import { Screen, ScreenMode } from './render/screen.js';
@@ -1147,6 +1148,7 @@ export class Netstorm {
         if (!surface || !layout || !this._presenter || surface.width !== view.width || surface.height !== view.height ||
             layout.logicalWidth !== view.width || layout.logicalHeight !== view.height || !view.pixels || view.pitch < view.width) throw new Error('Client Screen의 현재 DIB 출력 수명 누락');
         // DIB 패딩을 제외하고 지정된 영역의 각 행만 같은 색 번호로 복사한다.
+        menuTitleLayer(surface.pixels)?.clear(rect);
         for (let row = rect.top; row < rect.bottom; row += 1) {
             const source = row * view.pitch + rect.left, target = row * surface.width + rect.left;
             surface.pixels.set(view.pixels.subarray(source, source + rect.right - rect.left), target);

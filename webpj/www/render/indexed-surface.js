@@ -4,6 +4,7 @@
 // 복원 기준: cpppj Renderer.cpp(DrawIndexedImage)·UberGump.cpp(Tile)·GumpVisual.cpp(DrawGumpLines).
 // (2026-10-23 WB03-M1: 메인 메뉴 화면 합성을 위해 추가)
 
+import { menuTitleLayer, menuTitleMask } from './menu-title-color.js'; // 같은 표면의 실제 쓰기만 RGB를 가린다.
 // 사각형의 네 좌표를 각각 bounds 안으로 제한한다(원본 ClipScreenRect). 결과가 비어 있을 수도 있다.
 // 사용: 그림 출력 전에 클립 영역을 화면 경계와 겹칠 때 쓴다. (2026-10-23 WB03-M1)
 export function clipRect(rect, bounds) {
@@ -28,6 +29,7 @@ export function drawIndexedImage(pixels, pitch, height, image, left, top, clip =
     const startX = Math.max(left, area.left);
     const endX = Math.min(left + image.width, area.right);
     const { indices, opacity } = image;
+    const titleMask = menuTitleMask(pixels); // 선택적 타이틀 가림이다.
     // 클립 안에 들어오는 행만 처리한다.
     for (let y = startY; y < endY; y += 1) {
         const input = (y - top) * image.width - left;
@@ -36,6 +38,7 @@ export function drawIndexedImage(pixels, pitch, height, image, left, top, clip =
         for (let x = startX; x < endX; x += 1) {
             if (opacity[input + x]) {
                 pixels[output + x] = colorMap ? colorMap[shadow ? pixels[output + x] : indices[input + x]] : indices[input + x];
+                if (titleMask) titleMask[output + x] = 0;
             }
         }
     }
@@ -82,6 +85,7 @@ export class IndexedSurface {
     // 표면 전체를 한 색 번호로 채운다.
     fill(color) {
         this.pixels.fill(color);
+        menuTitleLayer(this.pixels)?.clear();
     }
 
     // 색 번호 그림을 (left, top) 에 그린다(원본 DrawIndexedImage). 투명 픽셀은 기존 색을 유지한다.
@@ -105,6 +109,7 @@ export class IndexedSurface {
     // 수평·수직 선 목록을 그린다(원본 VFX 선, 양 끝 포함). 각 선은 { x1, y1, x2, y2, color } 이다.
     // 원본 호출 순서대로 그려 겹치는 픽셀은 뒤 선이 덮는다. 대각선은 원본 UI 에 없으므로 오류다.
     drawLines(lines) {
+        const mask = menuTitleMask(this.pixels); // 직교선의 같은 실제 가림이다.
         // 선을 주어진 순서대로 그린다.
         for (const line of lines) {
             if (line.x1 !== line.x2 && line.y1 !== line.y2) throw new Error('GUI 선이 수평/수직이 아닙니다.');
@@ -114,7 +119,10 @@ export class IndexedSurface {
             const bottom = Math.min(this.height, Math.max(line.y1, line.y2) + 1);
             if (left >= right || top >= bottom) continue;
             // 선이 덮는 각 행을 색 번호로 채운다.
-            for (let y = top; y < bottom; y += 1) this.pixels.fill(line.color & 255, y * this.width + left, y * this.width + right);
+            for (let y = top; y < bottom; y += 1) {
+                this.pixels.fill(line.color & 255, y * this.width + left, y * this.width + right);
+                if (mask) mask.fill(0, y * this.width + left, y * this.width + right);
+            }
         }
     }
 }

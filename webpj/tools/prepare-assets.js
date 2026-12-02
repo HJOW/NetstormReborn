@@ -102,6 +102,7 @@ const ASSET_FILES = Object.freeze([
     { path: 'd/GIFCLOUD.COL', bundle: 'menu', use: '기본 게임 팔레트(setup.cfg fortPal="gifcloud", GamePalSpec)' },
     { path: 'd/Gifcloud.gif', bundle: 'menu', use: '메인 메뉴 구름 배경(setup.cfg CloudFileSpec, 512x512)' },
     { path: 'd/titleMenu.gif', bundle: 'menu', use: '메인 메뉴 타이틀 그림(backgroundGifSpec + titleMenu)' },
+    { path: 'd/titleMenu2x.bmp', bundle: 'menu', use: '메인 메뉴1278×960 RGB 타이틀(원본 GIF 별도 보존)' },
     // 시작 title 그림 세 장(원문 4ab3e0)과 그 팔레트 두 개이다. 클릭하여 시작 뒤 3초씩 보인다. (2026-11-22 WB04-E1184)
     { path: 'd/title0.gif', bundle: 'menu', use: '시작 title 그림 첫째(원문 title0.gif, 640x480, 팔레트 TITLE00.COL)' },
     { path: 'd/title6.gif', bundle: 'menu', use: '시작 title 그림 둘째(원문 title6.gif, 640x480, 팔레트 TITLE06.COL)' },
