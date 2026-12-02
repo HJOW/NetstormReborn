@@ -10,6 +10,8 @@ public sealed partial class HostSession
     private RawConstructionPlace? _worldConstructionPlace;
     /// <summary>준비 전과 반납 뒤에는 배치 본체를 공개하지 않는다.</summary>
     public RawConstructionPlace WorldConstructionPlace { get { RequireConstructionPlaceWorld(); return _worldConstructionPlace!; } }
+    /// <summary>반납 전 준비 여부만 읽으며 현재 게임값은 조회하지 않는다. 2026-12-02 H-1f1b23에서 추가됐다.</summary>
+    public bool ConstructionPlaceWorldReady => _worldConstructionPlace is not null;
 
     /// <summary>같은 장기 물리와 실제 비용·화면 장치를 빌리고 객체나 게임값은 생성하지 않는다.</summary>
     public void BuildConstructionPlaceWorldDevices(ClientConstructionGlobals owner, ConstructionPlaceHooks presentation)
