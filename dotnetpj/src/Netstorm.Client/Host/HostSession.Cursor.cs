@@ -151,12 +151,8 @@ public sealed partial class HostSession
         // 수명 생성 뒤 완성되는 같은 위치 본체를 Take 꼬리에서 호출한다.
         live.UpdatePosition ??= (x, y) => { RequireWorldEffectLifetime(); (positionBody ?? throw new InvalidOperationException("커서 위치 본체 미연결")).Update(x, y); };
         live.Sound ??= _ => throw new InvalidOperationException("커서 효과음 실제 장치 미연결(R6)");
-        live.AddLocalSp ??= value =>
-        {
-            uint owner = MissionPlayer.BattleOwner;
-            float current = BitConverter.UInt32BitsToSingle(Sp.Get(owner));
-            Sp.Set(owner, BitConverter.SingleToUInt32Bits(current - value));
-        };
+        // 원본은 같은 보상 장치로 부호 있는 delta를 더해 SP와 AI 지갑을 함께 갱신한다.
+        live.AddLocalSp ??= value => { RequireWorldEffectLifetime(); Reward.AddSp(MissionPlayer.BattleOwner, value); };
         live.Assertion ??= (expression, file, line) => throw new InvalidOperationException($"커서 원본 진단: {expression} {file}:{line}");
         _cursorPlacement = placementBody;
         _cursorSelect = live.SelectCursor;
