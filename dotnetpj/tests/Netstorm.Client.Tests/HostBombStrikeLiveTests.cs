@@ -29,9 +29,9 @@ public sealed partial class HostPriestWorldLiveTests
         public Screen Screen { get; } = new(1024, 768);
         /// <summary>외부 thunderCrack 요청 위치를 관측하며 같은 실제 음향도 실행한다.</summary>
         public List<(float X, float Y)> Sounds { get; } = [];
-        /// <summary>선택적 설치로 준비 전 거부도 확인한다. 첫 Host 전에 같은 Source를 설치하고 사제 안내는 값 복사 전에 실제 설정 장치로 연결할 수 있다.</summary>
+        /// <summary>선택적 설치로 준비 전 거부도 확인한다. 힐을 지연해 Kernel 뒤 설치 순서를 검사할 수 있고 첫 Host 전에 같은 Source와 사제 안내 장치를 연결한다.</summary>
         [SupportedOSPlatform("windows")]
-        public BombStrikeContext(bool prepare = true, bool actualTransmission = false, Action<HostStartupScene, RawPriestWorldEffects>? configurePriestEffects = null)
+        public BombStrikeContext(bool prepare = true, bool actualTransmission = false, Action<HostStartupScene, RawPriestWorldEffects>? configurePriestEffects = null, bool deferHealing = false)
         {
             string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data); var startup = new HostStartupScene(data); Audio = new(startup, () => 0); Audio.PushMute();
             (Session, Types, Surface) = WorldDeletionRootScene(sharedNative: true, bindPackets: false, actualSelectionRecheck: true, priestEffects: session => { var effects = Audio.BindPriest(session); configurePriestEffects?.Invoke(startup, effects); return effects; },
@@ -54,7 +54,7 @@ public sealed partial class HostPriestWorldLiveTests
                 Random = () => Session.Game, CarrierCheck = Session.CheckCarrierPostPop, DamageableRegular = Session.HandleDamageableResourceRegular, StartConstruction = Session.StartResourceConstruction,
                 Destroy = Session.DestroyResourceObject, CarrierRegular = Session.HandleCarrierResourceRegular, GeyserRegistration = (_, _) => throw new InvalidOperationException("직접 피해의 예상 밖 간헐천 등록"),
             });
-            Session.BuildBombHealingWorldDevices(); if (prepare) Prepare();
+            if (!deferHealing) Session.BuildBombHealingWorldDevices(); if (prepare) Prepare();
         }
         /// <summary>실제 같은 음향과 관측을 현재 선택 위치에서 실행한다.</summary>
         public void Prepare() => Session.BuildBombStrikeWorldDevices((x, y) => { Sounds.Add((x, y)); Audio.PlayEffectAt(x, y, "thunderCrack.wav", 0); });

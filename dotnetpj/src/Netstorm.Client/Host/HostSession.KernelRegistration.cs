@@ -9,6 +9,8 @@ public sealed partial class HostSession
 {
     /// <summary>현재 Session의 실제 초기 사슬을 최종 등록했는지다.</summary>
     private bool _worldKernelRegistered;
+    /// <summary>오류 기록의 안쪽에서 현재 정기 사슬을 보관한다.</summary>
+    private RegularHandler? _worldKernelRegularInner;
     /// <summary>초기 등록/반납 상태만 읽으며 Kernel이나 게임값을 만들지 않는다.</summary>
     public bool NativeKernelRegistered => _worldKernelRegistered;
     /// <summary>같은 장기 Kernel/Host를 확인하고 원문 최외곽 Regular의 실패 문맥을 설치한다.</summary>
@@ -20,10 +22,11 @@ public sealed partial class HostSession
         if (!storage.Processes().UsesKernel(Kernel) || !ReferenceEquals(storage.Processes().Host(), PlayerProcesses) || !ReferenceEquals(PlayerProcesses.Pool(), Pool))
             throw new InvalidOperationException("Kernel 초기등록의 같은 실제 Kernel/Host/Pool 필요");
         RegularHandler previous = PlayerProcesses.Regular() ?? throw new InvalidOperationException("실제 Kernel 초기 Regular 사슬 미연결");
+        _worldKernelRegularInner = previous;
         PlayerProcesses.SetRegularHandler((sid, ev, count, payload) =>
         {
             RequireWorldEffectLifetime();
-            try { return previous(sid, ev, count, payload); }
+            try { return (_worldKernelRegularInner ?? throw new InvalidOperationException("Kernel 내부 정기 사슬 미연결"))(sid, ev, count, payload); }
             catch
             {
                 // 원문 LogRegularFailure는 noexcept다. 진단 장치 실패도 원래 게임 예외를 가리지 않는다.
@@ -39,6 +42,14 @@ public sealed partial class HostSession
         });
         _worldKernelRegistered = true;
     }
-    /// <summary>현재 Host 자식을 정리한 뒤 표지만 반납하며 다른 장기 프로세스는 보존한다.</summary>
-    private void ReleaseKernelWorld() => _worldKernelRegistered = false;
+    /// <summary>최외곽 오류 기록 안쪽에 새 정기를 끼울 때 현재 사슬을 반환한다.</summary>
+    private RegularHandler? WorldRegularForComposition() => _worldKernelRegistered ? _worldKernelRegularInner : PlayerProcesses.Regular();
+    /// <summary>최외곽 기록이 이미 설치됐다면 내부만 교체하고, 아니면 Host에 직접 설치한다.</summary>
+    private void SetWorldRegularForComposition(RegularHandler handler)
+    {
+        if (_worldKernelRegistered) _worldKernelRegularInner = handler;
+        else PlayerProcesses.SetRegularHandler(handler);
+    }
+    /// <summary>현재 Host 자식을 정리한 뒤 표지와 내부 참조를 반납한다.</summary>
+    private void ReleaseKernelWorld() { _worldKernelRegistered = false; _worldKernelRegularInner = null; }
 }

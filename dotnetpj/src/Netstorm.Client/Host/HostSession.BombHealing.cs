@@ -48,12 +48,12 @@ public sealed partial class HostSession
         });
         var hardener = new RawBombHardener(Pool, types, WorldFrames, Game, frame,
             (sid, count, ev) => { RequireBombHealingWorld(); WorldFlare.Spawn(sid, count, ev); });
-        RegularHandler? previous = PlayerProcesses.Regular();
+        RegularHandler? previous = WorldRegularForComposition();
         // 같은 장기 원문 예약 접두를 현재 Session의 공통 PostPop 앞에 등록한다.
         postPop.SetBombPostPop(burstPostPop);
         livePostPop.SetBombPostPop(burstPostPop);
         // 원문 World regular의 현재 VT 분기와 같이 사건 번호를 추가 제한하지 않는다.
-        PlayerProcesses.SetRegularHandler((sid, ev, count, payload) =>
+        SetWorldRegularForComposition((sid, ev, count, payload) =>
         {
             RequireBombHealingWorld(); uint table = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));
             if (table is 0x502cf0 or 0x502db0)
