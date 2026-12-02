@@ -26,8 +26,9 @@ public sealed partial class ClientHostGame
         session.BuildBombTargetWorldDevices();
         audio.BindMeltdownWorld(session);
         session.BuildBombActivationWorldDevices();
-        audio.BindBombEffectWorld(session, AssetTables.Definitions);
         // Kernel 진단 안쪽에 실제 장기 주문 정기를 합성한다.
         session.BuildBombRegularWorldDevices();
+        // 정기 뒤 실제 현재 효과 수신과 장기 음향을 연결한다.
+        audio.BindBombEffectWorld(session, AssetTables.Definitions);
     }
 }

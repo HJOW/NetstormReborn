@@ -17,7 +17,7 @@ public sealed partial class HostSession
     /// <summary>같은 Native 몸체/현재 VT만 기존 World 정기 앞에 한 번 연결한다.</summary>
     public void BuildBombRegularWorldDevices()
     {
-        RequireBombEffectWorld(); if (_worldBombRegularBound) throw new InvalidOperationException("실제 주문 정기 World 중복 연결");
+        RequireBombActivationWorld(); if (_worldBombRegularBound) throw new InvalidOperationException("실제 주문 정기 World 중복 연결");
         var storage = _surfaceStorage ?? throw new InvalidOperationException("주문 정기 실제 Native Surface 미연결"); RawBombRegular body = storage.BombRegular();
         RegularHandler previous = WorldRegularForComposition() ?? throw new InvalidOperationException("주문 외 실제 World 정기 미연결");
         SetWorldRegularForComposition((sid, ev, count, payload) => { RequireBombRegularWorld(); return storage.HasBombRegular(sid) ? body.Handle(sid, ev, count, payload) : previous(sid, ev, count, payload); }); _worldBombRegularBound = true;
