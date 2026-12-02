@@ -259,10 +259,10 @@ try {
             report.stages.push({ stage: 'CppCrossEqual', name, objects: actual.objects.length, bridges: actual.bridges.length, allTypeOwnerPositionsEqual: true, allBridgeFramesEqual: true });
             await page.screenshot({ path: path.join(output, name + '-Equal.png') }); await leaveEditor('No');
         }
-    } else if (['--island', '--island-drop'].includes(process.argv[3])) {
+    } else if (['--island', '--island-drop', '--island-save'].includes(process.argv[3])) {
         await openMap('TEST01'); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort')));
         // 실제 메뉴→Add Island→Done을 두 번 반복해 같은 Session과 후보/참조 수 반납을 확인한다.
-        for (let repeat = 0; repeat < (process.argv[3] === '--island-drop' ? 1 : 2); repeat++) {
+        for (let repeat = 0; repeat < (process.argv[3] === '--island' ? 2 : 1); repeat++) {
             await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
             const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; });
             const edit = await clickMenuRow(bar.token, bar.labels.indexOf('Edit')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit); await clickMenuRow(edit, labels.indexOf('Add Island'));
@@ -275,8 +275,29 @@ try {
             assert.deepEqual(observed.map, [224, 224]); assert.equal(observed.phase, 4); assert.equal(observed.dirty, 0); assert.ok(observed.shapeSizes.every((size) => size > 40));
             assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world && world.session().loaded, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved);
             await page.screenshot({ path: path.join(output, 'Island-' + repeat + '.png') }); report.stages.push({ stage: 'IslandWindow', repeat, ...observed });
-            if (process.argv[3] === '--island-drop') { await dropIslandThroughUi(); assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world && world.session().loaded, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved); }
+            if (process.argv[3] !== '--island') { await dropIslandThroughUi(); assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world && world.session().loaded, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved); }
             await page.mouse.click(observed.done.x, observed.done.y, { delay: 60 }); await page.waitForFunction(() => window.netstorm._clientGump.lifetimeState().currentDialog === 0);
+        }
+        if (process.argv[3] === '--island-save') {
+            const contents = () => page.evaluate(() => {
+                const app = window.netstorm, core = app._campaignWorld.session().core(), objects = [], excluded = {}, fractional = [];
+                // 원문 saveFortObject의 raw+40 &9 제외와 F32→signed 정수 절삭을 적용해 저장 표현을 비교한다.
+                for (const { sid, object } of app._campaignWorld.session().world().objects()) {
+                    const flags = core.pool.physical(sid)[40]; if (flags & 9) { excluded[object.type] = (excluded[object.type] ?? 0) + 1; continue; }
+                    const x = Math.trunc(Math.fround(object.x)) | 0, y = Math.trunc(Math.fround(object.y)) | 0;
+                    if (x !== object.x || y !== object.y) fractional.push({ type: object.type, from: [object.x, object.y], saved: [x, y] });
+                    objects.push([object.type, object.owner, x, y]);
+                }
+                const bytes = app._surfaceStorage.islands; return { islands: new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true), objects: objects.sort(), bridges: objects.filter((row) => row[0] === core.bridgeState.bridgeType).length, excluded, fractional };
+            });
+            const beforeSave = await contents(); await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+            const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; });
+            const edit = await clickMenuRow(bar.token, bar.labels.indexOf('Edit')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit); await clickMenuRow(edit, labels.indexOf('Save as...'));
+            await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0); await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('LiveIslandCopy', { delay: 40 }); await page.keyboard.press('Enter'); await observe('LiveIslandCopy');
+            assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world, world), true); assert.equal(await page.evaluate(() => window.netstormHost.editorFiles.exists('d/LiveIslandCopy.fort')), true);
+            await leaveEditor('No'); await openMap('LiveIslandCopy'); const afterOpen = await contents(); assert.equal(afterOpen.islands, beforeSave.islands); assert.equal(afterOpen.bridges, beforeSave.bridges); assert.deepEqual(afterOpen.objects, beforeSave.objects);
+            report.stages.push({ stage: 'IslandSaveReopen', islands: afterOpen.islands, assets: afterOpen.objects.length, bridges: afterOpen.bridges, sameTypeOwnerStoredPositions: true, excludedBefore: beforeSave.excluded, excludedAfter: afterOpen.excluded, fractionalBefore: beforeSave.fractional, fractionalAfter: afterOpen.fractional, saved: path.join(dataRoot, 'CustomMaps', 'd', 'LiveIslandCopy.fort') });
+            await page.screenshot({ path: path.join(output, 'Island-Saved-Reopened.png') });
         }
         await world.dispose();
     } else if (process.argv[3] === '--pickup') {
@@ -519,7 +540,7 @@ try {
     console.log(JSON.stringify({ stages: report.stages, errors: report.errors, consoleErrors: report.consoleErrors }, null, 2));
 } catch (error) {
     report.failure = error.stack ?? String(error); process.exitCode = 1;
-    if (process.argv[3] === '--island-drop' && page && !page.isClosed()) report.islandFailure = await page.evaluate(() => {
+    if (['--island-drop', '--island-save'].includes(process.argv[3]) && page && !page.isClosed()) report.islandFailure = await page.evaluate(() => {
         const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), bytes = app._surfaceStorage.islands;
         return { islands: new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true), revision: app._clientGameplay.mapRevision().value, dialog: root.lifetimeState().currentDialog, focus: root.lifetimeState().focus,
             drag: node?.interaction.drag, record: node ? Array.from(node.interaction.record) : null, color: node?.interaction.drag ? root.node(node.interaction.drag)?.colorMode : null, ready: node?.ready, dirty: node?.interaction.dirty, pointer: { ...app._input.pointer }, frame: app._gameClock.time().number };

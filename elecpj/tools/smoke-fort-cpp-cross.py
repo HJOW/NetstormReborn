@@ -37,8 +37,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--fort', type=Path, required=True)
+    parser.add_argument('--expected-bridges', type=int, default=896, help='입력 Electron 맵에서 관측한 실제 다리 수')
     args = parser.parse_args()
     output, source = args.output.resolve(), args.fort.resolve()
+    assert args.expected_bridges >= 0, args.expected_bridges  # 음수는 관측값으로 허용하지 않는다.
     assert ROOT in output.parents and not output.exists(), output
     assert not any(ROOT / part == source or ROOT / part in output.parents for part in ('originals', 'originalCD'))
     output.mkdir(parents=True)
@@ -80,7 +82,7 @@ def main():
             state = observed[label]
             assert state['editor_runtime'][:3] == ['1', '1', '1'], state.get('editor_runtime')
             bridges = [row for row in state['objects'].values() if row[0] == 'bridge']
-            assert len(bridges) == 896, (label, len(bridges))
+            assert len(bridges) == args.expected_bridges, (label, len(bridges), args.expected_bridges)
             worlds[label] = dict(bridges=len(bridges), frame=state['frame'], objects=state['objects'], rawObjects=state['raw_objects'])
         saved = list((user / 'CustomMaps').rglob('*.fort'))
         assert len(saved) == 1, saved
