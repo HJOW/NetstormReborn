@@ -35,6 +35,18 @@ public sealed partial class HostSession
         return body.Command(parent, code, parameter);
     }
 
+    /// <summary>메뉴가 선택한 현재 사제의 기도 명령을 실제 6d 본체로 전달한다.</summary>
+    /// <remarks>사용법은 게임 메뉴의 사제 명령 경로에서 호출한다. 원문 CommandPriest와 같은 현재 사제/설치 계약(158·가상표)을 먼저 확인하고 미설치·타입·가상표 불일치는 일반 경로로 대신하지 않고 명시 거부한다. 2026-12-02 H-1f1b21e에서 추가됐다.</remarks>
+    public uint CommandWorldPriest(int parent, uint code, uint parameter)
+    {
+        if (_playerRecordsReleased) throw new ObjectDisposedException(nameof(HostSession), "기도 메뉴 명령의 Player 뷰가 반납됨");
+        RawPriestPrayer body = _worldPriestPrayer ?? throw new InvalidOperationException("기도 수신 장치 미연결");
+        ReadOnlySpan<byte> raw = Pool.Slot(parent);
+        if (raw[10] != 158 || BinaryPrimitives.ReadUInt32LittleEndian(raw) != (Pool.Edition == OriginalEdition.Patch1078 ? 0x0050F210u : 0x005003e0u))
+            throw new InvalidOperationException("기도 메뉴 명령의 현재 사제/설치 계약 오류");
+        return body.Command(parent, code, parameter);
+    }
+
     /// <summary>같은 Session의 내용물 자식보다 먼저 기도 연결을 반납한다. 2026-12-02 H-1f1b21b2에서 추가됐다.</summary>
     private void ReleasePriestPrayerWorld() => _worldPriestPrayer = null;
 
@@ -84,6 +96,8 @@ public sealed partial class HostSession
             Panic = _ => throw new InvalidOperationException("사제 기도 panic 이동 미연결(R6)"),
             Parent = (sid, code, parameter) => { RequirePriestPrayerWorld(); return CommandWorldCarrierDrop(sid, code, unchecked((int)parameter)); },
         });
+        // 605기도 진행은 같은 실제 본체의 Tick으로 잇고 반납 뒤에는 명시 실패로 돌아간다. 604의식프레임은 별도 이식 단위에서 잇는다.
+        PriestWorld.PrayerTick = (sid, count, payload) => { RequirePriestPrayerWorld(); return _worldPriestPrayer!.Tick(sid, count, payload); };
     }
 
     /// <summary>현재 9번 연결의 실제 Source 수명을 보유하고 6d 기도 요청을 송신한다.</summary>
