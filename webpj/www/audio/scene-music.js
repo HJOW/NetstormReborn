@@ -25,6 +25,12 @@ export class SceneMusicState {
     tint = 167; tints = new Uint32Array(4); paletteDirty = 0;
 }
 
+// 같은 실제 곡 기한에 원문64비트를 작성한다. 재생기 유무·곡 선택·난수와 독립된 Client 상태 효과다.
+export function writeSceneMusicSongEndBits(state, bits) {
+    if (!(state instanceof SceneMusicState)) throw new TypeError('현재 Client 장면 음악 상태 누락');
+    const data = new DataView(new ArrayBuffer(8)); data.setBigUint64(0, bits, true); state.songEnd = data.getFloat64(0, true);
+}
+
 // 기존 현재 상태·게임 난수와 재생·시간·날씨 장치를 빌린다.
 export class SceneMusic {
     // 같은 현재 전역, 공유 게임 난수, 실제 부수 효과다.

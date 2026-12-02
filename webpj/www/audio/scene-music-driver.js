@@ -13,7 +13,7 @@
 //  - 다음 원소 곡은 현재 곡이 시작될 때 미리 받아 곡이 바뀔 때 끊김이 없게 하고, 쓰지 않는 곡은 놓아 해독 버퍼가 두 곡(현재·다음)과 메뉴 곡을 넘지 않게 한다.
 //  - 희생 의식 곡(sacrifice.mus)·대기실 곡·원소 팔레트·번개 섬광은 대응하는 월드·화면 부품이 없어 아직 연결하지 않는다(희생 판정은 항상 거짓).
 // (2026-11-20 WB04-E1119: 미션 중 메인 메뉴 곡이 계속 재생되던 것을 원본의 원소 곡 순환으로 교체)
-import { SceneMusic, SceneMusicState, TRACKS } from './scene-music.js';
+import { SceneMusic, SceneMusicState, TRACKS, writeSceneMusicSongEndBits } from './scene-music.js';
 
 // 메인 메뉴(전투 밖) 곡 이름이다. 미션을 떠나면 이 곡으로 돌아가며 해독 버퍼를 놓지 않는다. (2026-11-20 WB04-E1119)
 export const MENU_TRACK = 'ser22.mus';
@@ -36,12 +36,13 @@ export class SceneMusicDriver {
     #audio; #prepare; #release; #weatherSound; #thunderFlash; #onError; #state; #scene; #selected = MENU_TRACK; #active = false;
 
     // 장치를 받아 감독을 만든다. 필수 장치가 없으면 원본처럼 조용히 건너뛰지 않고 오류를 던진다. (2026-11-20 WB04-E1119, 2026-11-24 WB04-E1329: thunderFlash 연결)
-    // 인자: audio(AudioSystem), prepare(이름)→Promise, release(이름), wallSeconds()→초, random.next(n)→정수, weatherSound(이름), thunderFlash(), onError(오류, 곡 이름).
-    constructor({ audio, prepare, release, wallSeconds, random, weatherSound = () => {}, thunderFlash = () => {}, onError = () => {} } = {}) {
+    // 인자: audio(AudioSystem), prepare(이름)→Promise, release(이름), wallSeconds()→초, random.next(n)→정수, weatherSound(이름), thunderFlash(), onError(오류, 곡 이름). state는 같은 Client가 소유한 선택적 SceneMusicState다.
+    constructor({ audio, prepare, release, wallSeconds, random, weatherSound = () => {}, thunderFlash = () => {}, onError = () => {}, state = new SceneMusicState() } = {}) {
         if (!audio || !(audio.music instanceof Map) || typeof audio.playMusic !== 'function' || typeof prepare !== 'function' || typeof release !== 'function'
             || typeof wallSeconds !== 'function' || typeof random?.next !== 'function' || typeof weatherSound !== 'function' || typeof thunderFlash !== 'function' || typeof onError !== 'function') throw new TypeError('장면 음악 구동기의 재생기·적재기·시계·난수 장치 누락');
         this.#audio = audio; this.#prepare = prepare; this.#release = release; this.#weatherSound = weatherSound; this.#thunderFlash = thunderFlash; this.#onError = onError;
-        this.#state = new SceneMusicState();
+        if (!(state instanceof SceneMusicState)) throw new TypeError('장면 음악 구동기의 실제 Client 상태 누락');
+        this.#state = state;
         this.#scene = new SceneMusic(this.#state, random, {
             wallSeconds, currentName: () => this.#selected, select: (name) => this.#select(name), duration: () => this.#musicAudible() ? musicSeconds(this.#selected) : 0,
             // 희생 의식 곡·대기실 곡·팔레트·화면 갱신은 대응 부품이 없어 비어 있고, 번개 섬광은 호출자(Client::StartThunderFlash)에 연결한다. (2026-11-24 WB04-E1329)
@@ -73,7 +74,7 @@ export class SceneMusicDriver {
 
     // 공통 State 정리가 같은 현재 곡 기한의 double 비트를 직접 작성한다. 곡 선택이나 난수 소비는 하지 않는다.
     writeSongEndBits(bits) {
-        const data = new DataView(new ArrayBuffer(8)); data.setBigUint64(0, bits, true); this.#state.songEnd = data.getFloat64(0, true);
+        writeSceneMusicSongEndBits(this.#state, bits);
     }
 
     // 미션을 떠날 때 불러 전투 밖 장면으로 돌려 메뉴 곡을 요청하고 받아 둔 미션 곡을 놓는다. 시작하지 않았으면 아무 일도 없다. (2026-11-20 WB04-E1119)

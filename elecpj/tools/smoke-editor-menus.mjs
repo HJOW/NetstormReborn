@@ -34,13 +34,13 @@ async function clickMenuRow(token, row) {
     return point.child;
 }
 
-// 같은 실제 World/State·Kernel의 자연 프레임 진행을 관측한다. loaded/프레임/승패를 쓰지 않는다.
+// 같은 실제 World/State·Kernel과 UI/Native 최초 메뉴·Client 음악 상태의 자연 프레임 진행을 관측한다. loaded/프레임/승패를 쓰지 않는다.
 async function observe(name) {
     await page.waitForFunction((name) => { const app = window.netstorm; return app._campaignDisplayActive() && app._campaignWorld?.session().loaded && app._clientFort.current() === name && app._clientLocal.state().phase[0] === 4; }, name);
     const first = await page.evaluate(() => window.netstorm._gameClock.time().number);
     await page.waitForFunction((first) => window.netstorm._gameClock.time().number >= first + 40, first);
-    const state = await page.evaluate(() => { const app = window.netstorm; return { state: app.state, fort: app._clientFort.current(), editor: app._clientGameplay.world.editor, phase: app._clientLocal.state().phase[0], loaded: app._campaignWorld.session().loaded, worldBound: app._campaignProduction.worldBound, frame: app._gameClock.time().number, node: { process: typeof window.process, require: typeof window.require } }; });
-    assert.equal(state.editor, 1); assert.equal(state.worldBound, true); assert.deepEqual(state.node, { process: 'undefined', require: 'undefined' }); report.stages.push(state);
+    const state = await page.evaluate(() => { const app = window.netstorm; return { state: app.state, fort: app._clientFort.current(), editor: app._clientGameplay.world.editor, phase: app._clientLocal.state().phase[0], loaded: app._campaignWorld.session().loaded, worldBound: app._campaignProduction.worldBound, frame: app._gameClock.time().number, firstMenu: app._firstMenuPending, nativeFirstMenu: app._clientLocal.firstMenuPending().value, clientMusic: { result: app._clientSceneMusicState.resultState, songEnd: app._clientSceneMusicState.songEnd }, hasSceneDriver: Boolean(app._sceneMusic), node: { process: typeof window.process, require: typeof window.require } }; });
+    assert.equal(state.editor, 1); assert.equal(state.worldBound, true); assert.equal(state.firstMenu, false); assert.equal(state.nativeFirstMenu, 0); assert.equal(state.clientMusic.result, 0); assert.ok(Number.isFinite(state.clientMusic.songEnd) && state.clientMusic.songEnd >= 0); assert.deepEqual(state.node, { process: 'undefined', require: 'undefined' }); report.stages.push(state);
     await page.screenshot({ path: path.join(output, name + '.png') });
 }
 

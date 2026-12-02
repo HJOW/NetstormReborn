@@ -5,15 +5,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DATA_ROOT } from './helpers.mjs';
 import { MENU_TRACK, MUSIC_DATA_BYTES, SceneMusicDriver, musicSeconds } from '../www/audio/scene-music-driver.js';
-import { TRACKS } from '../www/audio/scene-music.js';
+import { TRACKS, SceneMusicState } from '../www/audio/scene-music.js';
 
 // 대역 장치 묶음을 만든다. prepare 는 호출을 기록하고 finish(이름) 으로 받기를 끝내거나 fail(이름) 으로 실패시킨다.
 // random 은 values 를 차례로 돌려주며 시계는 clock.now 를 읽는다.
-function fixture({ values = [0], menuLoaded = true } = {}) {
+function fixture({ values = [0], menuLoaded = true, state } = {}) {
     const audio = { music: new Map(), closed: false, played: [], playMusic(name) { this.played.push(name); return true; } };
     if (menuLoaded) audio.music.set(MENU_TRACK, {});
     const clock = { now: 100 }, prepared = [], released = [], weather = [], flashes = [], errors = [], waiting = new Map();
     const driver = new SceneMusicDriver({
+        state,
         audio, wallSeconds: () => clock.now, random: { next: (limit) => { assert.equal(limit, 4000); return values.shift() ?? 0; } },
         prepare: (name) => { prepared.push(name); return new Promise((resolve, reject) => waiting.set(name, { resolve: () => { audio.music.set(name.toLowerCase(), {}); resolve({}); }, reject })); },
         release: (name) => { released.push(name); audio.music.delete(name); }, weatherSound: (name) => weather.push(name), thunderFlash: () => flashes.push(weather.length), onError: (error, name) => errors.push([error.message, name]),
@@ -29,6 +30,15 @@ test('State 음악 기한: 현재 곡 기한 비트를 직접 쓰고 다음 프�
     f.driver.writeSongEndBits(0x7ff0000000000000n); f.driver.frame(); assert.equal(f.driver.selected, 'rain22.mus');
     f.driver.writeSongEndBits(0n); assert.equal(f.driver.selected, 'rain22.mus');
     f.driver.frame(); assert.equal(f.driver.selected, 'thu22.mus');
+});
+
+// 실제 감독과 Client 상태를 공유해 결과 곡 선택/기한·전투 종료를 별도 결과 사본 없이 관측한다.
+test('주입한 Client 음악 상태의 결과와 기한을 같은 실제 장면 감독이 사용한다', async () => {
+    const state = new SceneMusicState(), f = fixture({ state }); f.driver.begin(); await f.finish('rain22.mus'); assert.equal(state.battle, 1);
+    state.resultState = 1; f.driver.request('fanfare.mus'); await f.finish('fanfare.mus'); assert.equal(f.driver.selected, 'fanfare.mus'); assert.ok(state.fanfareEnd > f.clock.now);
+    f.driver.writeSongEndBits(0x7ff0000000000000n); assert.equal(state.songEnd, Infinity);
+    state.fanfareEnd = 0; f.driver.end(); assert.equal(state.battle, 0); assert.equal(f.driver.selected, MENU_TRACK); assert.equal(state.resultState, 1);
+    assert.throws(() => fixture({ state: {} }), /Client/);
 });
 
 test('곡 길이 표: 모든 곡이 공개 자산 파일 머리의 data 크기·원본 식과 같다', () => {

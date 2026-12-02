@@ -36,6 +36,7 @@ import { AudioSystem, createAudioContext, volumeStepToCentibels } from './audio/
 import { SoundList } from './audio/sound-list.js';
 import { MissionAudioAssets } from './audio/mission-audio-assets.js';
 import { SceneMusicDriver } from './audio/scene-music-driver.js';
+import { bindClientMenuAudioState } from './core/client-menu-audio-state.js';
 import { ThunderProcess, THUNDER_PROCESS_TYPE } from './core/thunder-process.js';
 import { makePriestShieldNoticeHooks } from './core/sound-process.js';
 import { confirmSendMoney, dispatchSendMoneyInput, isSendMoneyCommand, sendMoneyScriptCode } from './core/send-money-input.js';
@@ -799,6 +800,8 @@ export class Netstorm {
         this._audio = null;
         // 미션 장면 음악 구동기다. 미션 State7 에서 만들어 원소 곡을 순환하고 미션을 떠나면 비운다. (2026-11-20 WB04-E1119)
         this._sceneMusic = null;
+        // 장면 구동기 전후에도 유지하는 실제 Client 음악 상태다. Runtime 조립에서 한 번 생성한다.
+        this._clientSceneMusicState = null;
         // 8비트 색 번호 화면 버퍼(논리 크기)다.
         this._surface = null;
         // 8비트 화면 표시기다.
@@ -1021,6 +1024,7 @@ export class Netstorm {
         if (hidden) clock.pushGamePause();
         this._clientNsInfo = new ClientNsInfoGlobals(); this._clientHelpPopup = new QuickHelpPopupState();
         this._clientRandom = random; this._clientSp = sp; this._clientLocal = local; this._gameClock = clock; this._hiddenGamePause = Boolean(hidden);
+        bindClientMenuAudioState(this, local);
         this._clientKencloud = cloud; this._clientHtml = html; this._clientConnections = connections; this._clientConnectionActivity = activity;
         this._clientSubscriber = subscriber; this._clientGameplay = gameplay; this._clientCoreData = coreData; this._clientPlayers = players; this._clientTemplates = templates; this._clientFort = fort;
         this._clientSoundNames = soundNames;
@@ -3899,6 +3903,7 @@ export class Netstorm {
         this._endSceneMusic();
         const loader = this._missionAudioLoader();
         this._sceneMusic = new SceneMusicDriver({
+            state: this._clientSceneMusicState,
             audio, prepare: (name) => loader.loadMusic(name), release: (name) => loader.releaseMusic(name),
             wallSeconds: () => this._gameClock.wallSeconds(), random: { next: (limit) => { const random = this._clientRandom; if (!random) throw new Error('장면 음악의 공유 게임 난수 수명 누락'); return random.game.next(limit); } },
             // 날씨(천둥) 효과음은 원본 MakeSceneMusicHooks 처럼 SoundPlayer::PlayByName(이름, 0,0,0,0,0)을 거친다. 그래야 게임 메뉴 음소거(PushMute)·소리 옵션·동시 재생 한도가 같이 적용된다. (2026-11-23 WB04-E1239)

@@ -30,9 +30,10 @@ test('실제 앱의 기존/신규 편집 요청은 다음 Poll1에서 전체 설
     for (const name of ['TEST01', 'StateFresh']) {
         const s = scene(t), blocks = s.app._clientLocal.state();
         try {
-            blocks.next[7] = 0x12345678; s.state.request(name); assert.equal(blocks.next[0], 1); assert.equal(s.app._campaignWorld, null); assert.equal(s.app._clientFort.pending(), name);
+            blocks.next[7] = 0x12345678; s.app._clientSceneMusicState.songEnd = 123.5; s.state.request(name); assert.equal(blocks.next[0], 1); assert.equal(s.app._campaignWorld, null); assert.equal(s.app._clientFort.pending(), name);
             assert.equal(s.state.poll(), true); const world = s.app._campaignWorld;
             assert.equal(world.session().loaded, true); assert.equal(world.connecting, false); assert.equal(blocks.phase[0], 1); assert.equal(blocks.phase[7], 0x12345678); assert.equal(blocks.current[0], 0); assert.equal(blocks.next[0], 4);
+            assert.equal(s.app._clientSceneMusicState.songEnd, 0); // 원문 wide(565e68,0)는 구동기 없이도 같은 Client의 실제 기한을 지운다.
             assert.equal(s.app._campaignProduction.worldBound, true); assert.equal(s.buttons.length, 1); assert.equal(s.app._clientGameplay.requireSession(), world.session());
             assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 4); assert.equal(blocks.next[0], 0); assert.equal(s.state.poll(), false);
             assert.equal(s.app._clientGuide.current(), null); s.app._runCampaignInputFrame();

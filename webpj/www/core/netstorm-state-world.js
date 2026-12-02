@@ -2,6 +2,7 @@
 import { cleanupClientStateWorld } from './client-state-world-cleanup.js';
 import { cancelClientCursorForState } from './client-cursor-state-cleanup.js';
 import { ProductionMaintenancePanel } from './raw-production-maintenance.js';
+import { writeSceneMusicSongEndBits } from '../audio/scene-music.js';
 
 // 새 HUD는 유지하고 이전 World의 비소유 입력·표시 참조와 실제 Runtime만 반납한다.
 export function retireNetstormStateWorld(app) {
@@ -22,9 +23,9 @@ export function cleanupNetstormStateWorld(app, reason) {
     if (!clock || !storage || !gameplay || !gump || !app._clientSoundPlayer) throw new Error('앱 전체 State 정리의 실제 장기 수명 누락');
     // 기존 Gump 일괄 삭제보다 먼저 추가 안내의 serial 등록과 자기 줄을 반납한다.
     app._clearCampaignTutorialObjective();
-    // Scene 구동기가 없을 때는 보유한 음악 기한도 없다. 존재하는 구동기의 현재 기한만 같은 비트로 작성한다.
+    // 실제 앱은 구동기 전후에도 같은 Client 기한을 보유한다. 독립 호출자는 자신이 제공한 실제 구동기의 기한을 쓴다.
     const audio = {
-        writeSongEndBits: (bits) => { if (app._sceneMusic) app._sceneMusic.writeSongEndBits(bits); },
+        writeSongEndBits: (bits) => { if (app._clientSceneMusicState) writeSceneMusicSongEndBits(app._clientSceneMusicState, bits); else if (app._sceneMusic) app._sceneMusic.writeSongEndBits(bits); },
         popMute: () => { app._clientSoundPlayer.popMute(); app._audio?.popMute(); },
         startScene: (battle) => { if (battle) app._beginSceneMusic(); else app._endSceneMusic(); },
         sounds: () => app._clientSoundPlayer,
