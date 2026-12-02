@@ -6,6 +6,10 @@ import { NetstormEditorNameUi } from '../editor/netstorm-editor-name-ui.js';
 import { EditorGameMenus } from '../editor/editor-game-menus.js';
 import { SAVE_GO_MAIN } from '../editor/editor-save-go-main.js';
 import { DELETE_SAVED_STATE, dispatchSavedStateDelete } from '../editor/saved-state-delete-command.js';
+import { InputCode } from '../../../webpj/www/core/input-queue.js';
+
+// 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
+export const SET_ALL_BRIDGE = 0x020000d6;
 
 // 목록만 제공하는 호스트는 기존 목록 기능을 유지한다. 실제 파일/저장 장치가 있는 호스트만 편집 진입을 제공한다.
 export function createEditorExtensions(host) {
@@ -30,6 +34,7 @@ export function createEditorExtensions(host) {
             if (name === 'newfort') { state(app).nameUi.queue(command.argument ?? 0); return true; }
             if (name === 'savegomain') { app._clientInputQueue.pushCommand(SAVE_GO_MAIN, 0, Number(command.argument) >>> 0); return true; }
             if (name === 'delstatefile') { app._clientInputQueue.pushCommand(DELETE_SAVED_STATE, 0, 0); return true; }
+            if (name === 'setallbridge') { app._clientInputQueue.pushCommand(SET_ALL_BRIDGE, 0, Number(command.argument) | 0); return true; }
             if (name !== 'readfort') return false;
             state(app).state.request(String(command.argument ?? '')); return true;
         },
@@ -54,13 +59,18 @@ export function createEditorExtensions(host) {
                 deleteCommand(app, event);
             };
             if (code === SAVE_GO_MAIN && app._clientGameplay.world.editor) return () => state(app).state.saveGoMain(event);
+            if (code === SET_ALL_BRIDGE && app._clientGameplay.world.editor) return () => {
+                if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y)) return;
+                if (!(event.code & InputCode.release)) state(app).state.setAllBridgeQuality(event.y >>> 0);
+                app._displayDirty = true;
+            };
             return code === 0x02000079 || code === 0x020000ca ? () => state(app).nameUi.command(event) : null;
         },
         // 같은 실제 Editor만 추가 부모를 쓴다. Save as/메인 메뉴 복귀를 활성화하고 미연결 편집 명령은 기존 가용성 판정을 지킨다.
         'gameMenu.parents': (app, hooks) => {
             if (!app._clientGameplay.world.editor) return null;
             return new EditorGameMenus({ ...hooks, global: (address) => address === 0x59507c ? app._clientGameplay.denyAscend().value : hooks.global(address),
-                editorEnabled: (code) => code === 0x02000079 || code === 0x02000095 || (code === 0x02000094 && hooks.enabled(code)) });
+                editorEnabled: (code) => code === 0x02000079 || code === 0x02000095 || code === SET_ALL_BRIDGE || (code === 0x02000094 && hooks.enabled(code)) });
         },
         'state.poll': (app) => {
             const current = states.get(app); if (!current) return false;

@@ -13,6 +13,8 @@ import { dispatchEditorSaveGoMain, snapshotCurrentMap } from './editor-save-go-m
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
 import { deleteClientSavedState } from './client-saved-state-delete.js';
 import { makeNetstormStartupUi } from './netstorm-startup-ui.js';
+import { RawBridgeEditor } from './raw-bridge-editor.js';
+import { BRIDGE_CRACK_LIFE } from '../../../webpj/www/core/bridge-decay.js';
 
 // 같은 장기 앱과 workspace를 빌린다. 생성 시 파일/World/상태 요청을 만들지 않는다.
 export class NetstormEditorState {
@@ -109,6 +111,16 @@ export class NetstormEditorState {
     // 입력 부모가 누름을 선택한 뒤 같은 Client 고리와 고정 파일만 사용한다. Session·다음 State는 만들지 않는다.
     deleteSavedState() {
         this.#live(); return deleteClientSavedState(this.#editor.fileNames ??= new RawFileName(), this.#savedState);
+    }
+
+    // 같은 실제 편집 Session의 풀/프레임/공유 난수와 NotifySurface/+88만 빌려 전체 품질을 바꾼다. 파일 저장/재설치를 추가하지 않는다.
+    setAllBridgeQuality(quality) {
+        const { owner } = this.#editable(), core = owner.core;
+        if (!Number.isInteger(quality) || quality < 0 || quality > 0xffffffff) throw new RangeError('편집 다리 품질의 DWORD 범위');
+        new RawBridgeEditor(core.pool, () => core.bridgeState.bridgeType, () => BRIDGE_CRACK_LIFE, owner.random, {
+            frames: (type) => { const frames = core.frames[type]; if (!frames) throw new RangeError('편집 다리의 실제 TYPE 범위'); return frames.codes; },
+            notifySurface: (sid) => core.building.notifySurface(sid), refresh: (sid) => core.display.update(core.pool.slot(sid)),
+        }).setAll(quality);
     }
 
     // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.

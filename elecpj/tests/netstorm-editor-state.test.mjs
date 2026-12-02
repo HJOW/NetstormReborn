@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
-import { createEditorExtensions } from '../src/platform/editor-runtime.js';
+import { createEditorExtensions, SET_ALL_BRIDGE } from '../src/platform/editor-runtime.js';
 import { SAVE_GO_MAIN } from '../src/editor/editor-save-go-main.js';
 import { DELETE_SAVED_STATE } from '../src/editor/saved-state-delete-command.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
@@ -36,6 +36,24 @@ function writeCheckpoint(s, text = '시험 checkpoint') { const file = s.savedSt
 
 // 같은 실제 시계의90초 전 기록을 시험 전용 사용자 파일에 작성한다. Native 상태나 reader 결과를 대체하지 않는다.
 function writeRecentCheckpoint(s) { return writeCheckpoint(s, savedStateImage(0, 2, 0, ((Math.floor(s.app._gameClock.wallSeconds()) - 90) | 0) || 1)); }
+
+test('제품 SetAllBridge는 같은 실제 편집 풀/난수/표시를 사용하고 뗌·미지원 품질·파일/상태를 보존한다', (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    try {
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        const world = app._campaignWorld, pool = world.session().core().pool, bridge = world.session().core().bridgeState.bridgeType, frames = world.session().core().frames[bridge].codes;
+        const source = s.files.work.read('d/TEST01.fort'), before = pool.bytes(), random = app._clientRandom.game.state, blocks = app._clientLocal.state(), state = Object.fromEntries(Object.entries(blocks).map(([key, bytes]) => [key, bytes.slice()])), free = pool.freeCount;
+        const bridges = []; // 실제 iterator가 방문하는 현재 비free 다리만 관측한다. 제품 계산은 시험에서 실행하지 않는다.
+        for (let sid = 2; sid < pool.capacity; sid++) if (!(pool.physical(sid)[11] & 1) && pool.physical(sid)[10] === bridge) bridges.push(sid);
+        assert.ok(bridges.length > 0);
+        app._clientInputQueue.push((SET_ALL_BRIDGE | InputCode.release) >>> 0, 0, 2); app._runCampaignInputFrame(); assert.deepEqual(pool.bytes(), before); assert.equal(app._clientRandom.game.state, random);
+        app._runDialogCommand({ name: 'SetAllBridge', argument: '4294967295' }); assert.equal(app._clientInputQueue.peek().code, SET_ALL_BRIDGE); app._runCampaignInputFrame(); assert.deepEqual(pool.bytes(), before);
+        app._runDialogCommand({ name: 'SetAllBridge', argument: '2' }); assert.deepEqual(pool.bytes(), before); app._runCampaignInputFrame(); assert.notDeepEqual(pool.bytes(), before); assert.notEqual(app._clientRandom.game.state, random);
+        // 실제 자산의 각 방향 Hard 후보가 있는 다리는 같은 방향의 Hard로 바뀌며 수명 비트를 지운다.
+        for (const sid of bridges) { const raw = pool.physical(sid), value = new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true); assert.equal(raw[12] & 0x78, 0); assert.equal(frames[value].flags & 0x40, 0x40); }
+        assert.equal(pool.freeCount, free); assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.deepEqual(blocks, state); assert.deepEqual(s.files.work.read('d/TEST01.fort'), source);
+    } finally { app._releaseCampaignWorld(); s.state.dispose(); }
+});
 
 test('제품 State1의 기존/신규 설치는 최근 저장 질문을 자동 표시하고 완료·Poll4 뒤에도 유지한다', (t) => {
     // 기존 Fort와 실제 신규 생성이 같은 질문/파일/설치 완료 경로를 통과한다.

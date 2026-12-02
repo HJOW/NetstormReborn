@@ -97,6 +97,16 @@ async function dismissStartup(file, stage) {
     report.stages.push({ stage, sameWorld: after.sameWorld, sameBlocks: true, paused: after.paused, pending: after.pending, removed: true, dialog: after.dialog }); await world.dispose(); await page.screenshot({ path: path.join(output, stage + '-No.png') });
 }
 
+// 현재 실제 다리의 SID/WORD/프레임만 관측한다. 품질 계산이나 슬롯 쓰기는 하지 않는다.
+async function bridgeStats() {
+    return page.evaluate(() => {
+        const app = window.netstorm, core = app._campaignWorld.session().core(), rows = [];
+        // 원문 전체 순회의 실제 비free 다리만 보고한다.
+        for (let sid = 2; sid < core.pool.capacity; sid++) { const raw = core.pool.physical(sid); if (!(raw[11] & 1) && raw[10] === core.bridgeState.bridgeType) { const frame = new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true); rows.push({ sid, life: raw[12] & 0x78, frame, flags: core.frames[raw[10]].codes[frame].flags }); } }
+        return { rows, random: app._clientRandom.game.state, free: core.pool.freeCount, frame: app._gameClock.time().number, phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0] };
+    });
+}
+
 // 같은 실제 World/State·Kernel과 UI/Native 최초 메뉴·Client 음악 상태의 자연 프레임 진행을 관측한다. loaded/프레임/승패를 쓰지 않는다.
 async function observe(name) {
     await page.waitForFunction((name) => { const app = window.netstorm; return app._campaignDisplayActive() && app._campaignWorld?.session().loaded && app._clientFort.current().toLowerCase() === name.toLowerCase() && app._clientLocal.state().phase[0] === 4; }, name);
@@ -120,6 +130,22 @@ try {
     if (process.argv[3] === '--startup') {
         const entry = await writeRecentCheckpoint(); await openMap('TEST01'); await dismissStartup(entry, 'State1');
         const exit = await writeRecentCheckpoint(); await leaveEditor('No', true); await dismissStartup(exit, 'State3');
+    } else if (process.argv[3] === '--bridge') {
+        await openMap('TEST01'); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))); let before = await bridgeStats();
+        assert.ok(before.rows.length > 0);
+        // 실제 Edit 하위 메뉴의 Hard→Normal→Cracked를 마우스로 선택한다. 명령/프레임을 직접 실행하지 않는다.
+        for (const label of ['Hard', 'Normal', 'Cracked']) {
+            await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+            const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; });
+            const edit = await clickMenuRow(bar.token, bar.labels.indexOf('Edit')), editRows = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit);
+            const bridge = await clickMenuRow(edit, editRows.indexOf('Set All Bridge')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), bridge);
+            await clickMenuRow(bridge, labels.indexOf(label)); const selected = await page.evaluate(() => window.netstorm._gameClock.time().number); await page.waitForFunction((first) => window.netstorm._gameClock.time().number >= first + 40, selected);
+            const after = await bridgeStats(); assert.equal(after.rows.length, before.rows.length); assert.equal(after.free, before.free); assert.equal(after.phase, 4); assert.equal(after.next, 0); assert.notDeepEqual(after.rows, before.rows);
+            if (label === 'Hard') assert.ok(after.rows.every((row) => (row.flags & 0x40) && row.life === 0)); // 자연40프레임의 다른 소비자도 공유 난수를 쓰므로 명령 단독 난수 계약은 제품 집중 검사에서 대조한다.
+            assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world && world.session().loaded, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved);
+            report.stages.push({ label, ...after }); await page.screenshot({ path: path.join(output, 'Bridge-' + label + '.png') }); before = after;
+        }
+        await world.dispose();
     } else {
     await openMap('TEST01');
     // 같은 실제 기존 World를 저장 전/후와 재열기 뒤에 비교한다.
