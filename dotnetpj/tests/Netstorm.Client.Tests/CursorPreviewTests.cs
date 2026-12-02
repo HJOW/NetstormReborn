@@ -132,7 +132,7 @@ public sealed class CursorPreviewTests
                 HasHitPoints = sid => { Event("H", (uint)sid); return Input[6] != 0; },
                 SetHitPoints = (sid, value) => { Event("Z", (uint)sid, unchecked((uint)value)); BinaryPrimitives.WriteUInt32LittleEndian(Pool.AllocatedBytes(sid)[26..], unchecked((uint)value)); },
                 Frames = type => { Event("F", type); return FrameTable; },
-                Connect = (int sid, Span<uint> output) =>
+                Connect = (int sid, Memory<uint> output) =>
                 {
                     ReadOnlySpan<byte> raw = Pool.Slot(sid); uint xb = BinaryPrimitives.ReadUInt32LittleEndian(raw[14..]), yb = BinaryPrimitives.ReadUInt32LittleEndian(raw[18..]);
                     float x = Float(xb), y = Float(yb); Event("B", (uint)sid, xb, yb, BinaryPrimitives.ReadUInt16LittleEndian(raw[22..]), BinaryPrimitives.ReadUInt16LittleEndian(raw[24..]), BinaryPrimitives.ReadUInt32LittleEndian(raw[36..]), unchecked((uint)Life.PreviewCount));
@@ -141,7 +141,7 @@ public sealed class CursorPreviewTests
                     {
                         int target = _nextConnector++; Raw(target, 90); Span<byte> data = Pool.AllocatedBytes(target);
                         BinaryPrimitives.WriteUInt32LittleEndian(data[14..], BitConverter.SingleToUInt32Bits(x + ((int)(index % 2) * 2 - 1)));
-                        BinaryPrimitives.WriteUInt32LittleEndian(data[18..], BitConverter.SingleToUInt32Bits(y + ((int)(index % 3) - 1))); output[(int)index] = (uint)target;
+                        BinaryPrimitives.WriteUInt32LittleEndian(data[18..], BitConverter.SingleToUInt32Bits(y + ((int)(index % 3) - 1))); output.Span[(int)index] = (uint)target;
                     }
                     return unchecked((int)Input[5]);
                 },

@@ -79,7 +79,21 @@ public sealed partial class HostSession
         live.SelectCursor ??= _ => throw new InvalidOperationException("커서 종류 선택 실제 장치 미연결(R6)");
         live.PrepareCursor ??= () => placementBody.Prepare();
         live.ClosePopups ??= () => throw new InvalidOperationException("커서 팝업 정리 실제 장치 미연결(R6)");
-        live.CreatePreviews ??= () => throw new InvalidOperationException("커서 미리보기 생성 실제 장치 미연결(R6)");
+        // 실제 월드 장치를 도달 시 빌리며 사용자가 직접 공급한 장치는 교체하지 않는다.
+        live.CreatePreviews ??= () =>
+        {
+            RequireWorldEffectLifetime();
+            var hooks = new CursorPreviewHooks();
+            RawCursorPreviews.BindPlacement(hooks, Pool, placementBody, place);
+            var factory = _fortFactory ?? throw new InvalidOperationException("커서 미리보기 실제 공장 미설치");
+            var building = _fortBuilding ?? throw new InvalidOperationException("커서 미리보기 실제 건물 미설치");
+            var connector = _surfaceStorage is { } storage ? storage.ConnectionsExecutor() : IslandConnections;
+            RawCursorPreviews.BindWorld(hooks, Pool, factory, Reward, connector, WorldFrames, BridgeState, building.NotifySurface);
+            var owner = RawBridgeConnect.MakeOwnerDispatch(Pool, BridgeState, (sid, player) =>
+                (_playerOwner ?? throw new InvalidOperationException("커서 미리보기 실제 소유자 미설치")).Set(sid, player));
+            hooks.SetOwner = owner;
+            new RawCursorPreviews(Pool, types, drop, life, BridgeState, hooks).Create();
+        };
         live.QueryCursor ??= () => placementBody.Query();
         live.Source ??= preview => RawContainedLink.CommonContainedParent(Pool, preview);
         live.SourceNotice ??= (_, _, _) => throw new InvalidOperationException("커서 연관 통지 실제 장치 미연결(R6)");

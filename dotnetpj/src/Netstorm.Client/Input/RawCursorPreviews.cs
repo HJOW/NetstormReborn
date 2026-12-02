@@ -1,11 +1,12 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
 
 // 같은 실제 풀과 커서 전역을 사용해 임시 미리보기를 생성·재사용한다.
 namespace Netstorm.Client.Input;
 
 /// <summary>현재 미리보기 목록의 남은 구간에 실제 연결 객체를 쓰는 동기 장치다.</summary>
-public delegate int CursorPreviewConnect(int sid, Span<uint> output);
+public delegate int CursorPreviewConnect(int sid, Memory<uint> output);
 
 /// <summary>미리보기 생성에 필요한 실제 위치·공장·소유자·연결 경계다.</summary>
 public sealed class CursorPreviewHooks
@@ -111,7 +112,7 @@ public sealed class RawCursorPreviews
                 float x = (float)Math.Floor((double)oldX + 0.5), y = (float)Math.Floor((double)oldY + 0.5);
                 float deltaX = x - oldX, deltaY = y - oldY; Position(sid, x, y);
                 if (_life.PreviewCount < 0 || _life.PreviewCount > 30) throw new ArgumentOutOfRangeException(nameof(_life.PreviewCount), "커서 연결 객체 꼬리 범위");
-                int count = Need(_hooks.Connect)(sid, _life.Previews.AsSpan(_life.PreviewCount));
+                int count = Need(_hooks.Connect)(sid, _life.Previews.AsMemory(_life.PreviewCount));
                 // 연결 객체는 임시 정수 위치의 차이만큼 보정하고 본래 다리 위치를 복원한다.
                 for (int index = 0; index < count; index++)
                 {
@@ -149,4 +150,31 @@ public sealed class RawCursorPreviews
         if (!ReferenceEquals(pool, placement.Pool) || placementHooks.Walk is null) throw new ArgumentException("커서 미리보기/위치 단일 풀 또는 Canon 연결 오류");
         hooks.QueryCursor = placement.Query; hooks.PrepareCursor = placement.Prepare; hooks.Walk = placementHooks.Walk;
     }
+    /// <summary>같은 실제 월드의 공장·체력·연결기와 현재 프레임을 미리보기에 연결한다.</summary>
+    public static void BindWorld(CursorPreviewHooks hooks, RawSidPool pool, RawSquidFactory factory,
+        RawSquidReward reward, RawBridgeConnect connect, IReadOnlyList<RiftTypeFrames> frames,
+        BridgeConnectState surfaces, Action<int> notifySurface)
+    {
+        ArgumentNullException.ThrowIfNull(hooks); ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(factory);
+        ArgumentNullException.ThrowIfNull(reward); ArgumentNullException.ThrowIfNull(connect); ArgumentNullException.ThrowIfNull(frames);
+        ArgumentNullException.ThrowIfNull(surfaces); ArgumentNullException.ThrowIfNull(notifySurface);
+        if (pool.Edition != OriginalEdition.Patch1078 || !ReferenceEquals(pool, factory.Pool) || !ReferenceEquals(pool, reward.Pool) || !ReferenceEquals(pool, connect.Pool))
+            throw new ArgumentException("커서 미리보기 실제 월드 단일 풀 계약 오류");
+        hooks.Create = (type, flags) => factory.Create(type, (SidAllocation)flags);
+        hooks.SetWord = (sid, word) => RawSquidWord.Set(pool, sid, unchecked((ushort)word), () => surfaces.BridgeType, notifySurface);
+        hooks.HasHitPoints = reward.HasHitPoints;
+        hooks.SetHitPoints = (sid, value) => RawSquidHitPoints.Set(pool, sid, value);
+        hooks.Frames = type => type < frames.Count ? frames[(int)type] : throw new ArgumentOutOfRangeException(nameof(type), "커서 실제 bridge 프레임 표 범위");
+        hooks.Connect = (sid, output) =>
+        {
+            int count = 0;
+            connect.ConnectPreview(sid, born =>
+            {
+                if (count >= output.Length) throw new ArgumentOutOfRangeException(nameof(output), "커서 실제 연결 객체 꼬리 넘침");
+                output.Span[count++] = unchecked((uint)born);
+            });
+            return count;
+        };
+    }
+
 }
