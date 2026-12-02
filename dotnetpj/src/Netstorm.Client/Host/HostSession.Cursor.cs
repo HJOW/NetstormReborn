@@ -22,6 +22,8 @@ public sealed partial class HostSession
     private RawCursorActions? _cursorActions;
     /// <summary>같은 실제 Session의 월드·GUI 내려놓기 본체다.</summary>
     private RawCursorDrop? _cursorDrop;
+    /// <summary>같은 현재 커서·난수·내용물과 타이머를 사용하는 생산 조각 반환이다.</summary>
+    private Action<uint, uint, uint>? _cursorReturnPiece;
 
     /// <summary>실제 입력 경로가 취득·취소를 요청하는 같은 세션 커서 수명이다.</summary>
     public RawCursorLifecycle CursorLifecycle => _cursorLifecycle ?? throw new InvalidOperationException("세션 커서 수명 미연결");
@@ -40,10 +42,12 @@ public sealed partial class HostSession
     /// <param name="effects">호출자가 미리 묶은 수명 장치다. 비어 있으면 세션 실제 장치와 R6 명시 거부로 채운다.</param>
     /// <param name="placement">호출자가 미리 묶은 배치 장치다. 비어 있으면 세션 실제 장치와 R6 명시 거부로 채운다.</param>
     /// <param name="dropEffects">호출자가 미리 묶은 내려놓기 장치다. 비어 있으면 세션 실제 장치와 명시 거부로 채운다.</param>
+    /// <param name="returnEffects">호출자가 미리 묶은 현재 조각 반환 설정이다.</param>
     /// <remarks>2026-11-26 1.046에서 DI-3 커서 호출자용으로 추가했다. 근거: cpppj RawCampaignCursor.cpp의 HandleInput 분기(왼쪽 Drop·0x1b Cancel)와 Take·GumpsChanged·Update 결선이다. 커널 프로세스는 같은 Host에 연결하고, 나머지 UI·음향 및 카메라 장치는 호출자와 R6·DI-4에서 잇는다.</remarks>
-    public void BuildCursorDevices(IReadOnlyList<OriginalTypeRecord> types, CursorLifecycleHooks? effects = null, CursorPlacementHooks? placement = null, CursorDropHooks? dropEffects = null)
+    public void BuildCursorDevices(IReadOnlyList<OriginalTypeRecord> types, CursorLifecycleHooks? effects = null, CursorPlacementHooks? placement = null, CursorDropHooks? dropEffects = null, CursorReturnPieceHooks? returnEffects = null)
     {
         ArgumentNullException.ThrowIfNull(types);
+        if (returnEffects is not null && ((returnEffects.AllocateTimer is null) != (returnEffects.CreateTimer is null))) throw new ArgumentException("커서 반환 정기 확보와 부착은 함께 연결해야 한다", nameof(returnEffects));
         if (_cursorLifecycle is not null || _cursorPlacement is not null) throw new InvalidOperationException("세션 커서 장치 중복 연결");
         if (_terrainPopTypes is null || !ReferenceEquals(types, _terrainPopTypes)) throw new ArgumentException("세션 커서 TYPE은 지형 Pop 장치와 같은 인스턴스여야 한다", nameof(types));
         SquidProcessHost processes = PlayerProcesses ?? throw new InvalidOperationException("세션 커서 실제 프로세스 미연결");
@@ -188,12 +192,37 @@ public sealed partial class HostSession
         dropping.Detach ??= live.Detach;
         dropping.Attach ??= (sid, parent, flags) => { RequireWorldEffectLifetime(); if (parent == 0 || parent >= Pool.Capacity || parent > ushort.MaxValue) throw new ArgumentOutOfRangeException(nameof(parent)); AttachSquidMutation(sid, (int)parent, flags); };
         dropping.GuiReceive ??= (_, _) => throw new InvalidOperationException("커서 GUI 직접 수신 미연결(R6)");
-        dropping.ReturnPiece ??= (_, _, _) => throw new InvalidOperationException("커서 조각 반환 실제 장치 미연결(R6)");
+        // 반환 본체는 첫 사용에서 실제 내용물 생성기를 빌리고 매 호출마다 같은 현재 커서 타입을 읽는다.
+        var returnState = new CursorReturnPieceState(); RawCursorReturnPiece? returnBody = null; RegularProcess? pendingReturn = null;
+        CursorReturnPieceHooks returning = returnEffects?.Copy() ?? new();
+        returning.ProductTimers ??= () => throw new InvalidOperationException("커서 조각 유지 실제 설정 미연결(R6)");
+        returning.FortMode ??= () => { RequireWorldEffectLifetime(); return OwnerMode.Fort ? 1u : 0u; };
+        returning.UnitRate ??= () => { RequireWorldEffectLifetime(); return BattleOptions[2]; };
+        returning.AllocateTimer ??= size =>
+        {
+            RequireWorldEffectLifetime(); if (size != 0x28 || pendingReturn is not null) throw new InvalidOperationException("커서 반환 정기 크기 또는 중복 예약 오류");
+            try { pendingReturn = new RegularProcess(0, 0); return true; } catch (OutOfMemoryException) { return false; }
+        };
+        returning.CreateTimer ??= (sid, ev, payload) =>
+        {
+            RequireWorldEffectLifetime(); RegularProcess pending = pendingReturn ?? throw new InvalidOperationException("커서 반환 정기 예약 누락"); pendingReturn = null;
+            pending.InitializeReserved(ev, payload); RegularProcess attached = processes.AttachRegular(pending, sid, false) ?? throw new InvalidOperationException("커서 반환 정기 실제 부착 실패");
+            attached.ResetTask(ev, PlayerProcessClock.Now);
+        };
+        void ReturnPiece(uint flags, uint source, uint quality)
+        {
+            RequireWorldEffectLifetime(); returnState.Type = drop.Type; returnState.BridgeType = BridgeState.BridgeType;
+            (returnBody ??= new RawCursorReturnPiece(WorldContentCreate, returnState, Game, returning)).Return(flags, source, quality);
+        }
+        _cursorReturnPiece = ReturnPiece; dropping.ReturnPiece ??= ReturnPiece;
         dropping.ActivatePreview ??= _cursorLifecycle.Activate; dropping.SelectCursor ??= live.SelectCursor;
         dropping.Refresh ??= (sid, force, move) => { RequireWorldEffectLifetime(); _ = SelectViaActiveSelection(sid, force, move); };
         dropping.CloseGump ??= NotifyCursorProcess;
         _cursorDrop = new RawCursorDrop(Pool, types, drop, dropping);
     }
+
+    /// <summary>현재 Session의 실제 커서 선택 타입을 사용해 생산 조각을 부모에 반환한다.</summary>
+    public void ReturnCursorPiece(uint flags, uint source, uint quality) { RequireWorldEffectLifetime(); (_cursorReturnPiece ?? throw new InvalidOperationException("세션 커서 조각 반환 미연결"))(flags, source, quality); }
 
     /// <summary>현재 Session의 실제 커서를 원문 월드·GUI 경계에 내려놓는다.</summary>
     public void DropCursor() { RequireWorldEffectLifetime(); (_cursorDrop ?? throw new InvalidOperationException("세션 커서 내려놓기 미연결")).Drop(); }

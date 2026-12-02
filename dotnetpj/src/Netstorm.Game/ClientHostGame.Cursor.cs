@@ -67,7 +67,16 @@ public sealed partial class ClientHostGame
             GuiReceive = (token, form) => { _ = HandleDropGump(token, 0x0200005e, unchecked((uint)form), 0); },
             ShowSp = ShowNativeFloatingSp,
         };
-        session.BuildCursorDevices(_surfaceGlobals.Storage.Types, effects, placement, dropping);
+        // 생산 조각 유지 설정도 호출 시점의 실제 시작 설정에서 읽는다.
+        var returning = new CursorReturnPieceHooks
+        {
+            ProductTimers = () =>
+            {
+                if (!ReferenceEquals(_missionSession, session) || session.PlayerRecordViewsReleased) throw new InvalidOperationException("커서 조각 유지 설정의 Session 반납 또는 교체");
+                return unchecked((uint)(_startup ?? throw new InvalidOperationException("커서 조각 유지 실제 설정 미연결")).Configuration.GetInt("useProductTimers"));
+            },
+        };
+        session.BuildCursorDevices(_surfaceGlobals.Storage.Types, effects, placement, dropping, returning);
     }
 
     /// <summary>커서가 같은 실제 트리의 최상위 대상·재귀 수신·게임 부모 SID를 조회하도록 연결한다.</summary>

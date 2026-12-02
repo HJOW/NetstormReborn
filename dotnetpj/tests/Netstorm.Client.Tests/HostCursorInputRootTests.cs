@@ -44,12 +44,13 @@ public sealed partial class HostPriestWorldLiveTests
     /// <param name="effects">호출자가 미리 묶는 수명 장치. 비어 있으면 세션 실제 장치와 R6 명시 거부로 채운다.</param>
     /// <param name="placement">호출자가 미리 묶는 배치 장치. 비어 있으면 세션 실제 장치와 R6 명시 거부로 채운다.</param>
     /// <param name="dropEffects">호출자가 미리 묶은 내려놓기 장치다.</param>
+    /// <param name="returnEffects">호출자가 미리 묶은 현재 조각 반환 설정이다.</param>
     /// <returns>세션과 같은 실제 TYPE 표다.</returns>
-    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types) CursorDeviceScene(CursorLifecycleHooks? effects = null, CursorPlacementHooks? placement = null, CursorDropHooks? dropEffects = null)
+    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types) CursorDeviceScene(CursorLifecycleHooks? effects = null, CursorPlacementHooks? placement = null, CursorDropHooks? dropEffects = null, CursorReturnPieceHooks? returnEffects = null)
     {
         var (session, types) = Scene();
         session.BuildPlayerWorldHooks();
-        session.BuildCursorDevices(types, effects, placement, dropEffects);
+        session.BuildCursorDevices(types, effects, placement, dropEffects, returnEffects);
         return (session, types);
     }
 
