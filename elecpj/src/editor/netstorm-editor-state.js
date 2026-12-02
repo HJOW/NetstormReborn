@@ -15,6 +15,7 @@ import { deleteClientSavedState } from './client-saved-state-delete.js';
 import { makeNetstormStartupUi } from './netstorm-startup-ui.js';
 import { makeSessionBridgeEditor } from './session-bridge-editor.js';
 import { finishNetstormEditorPrimarySelection } from './netstorm-editor-primary-selection.js';
+import { setSessionObjectOwner, followSessionObjectOwner } from './session-object-owner.js';
 
 // 같은 장기 앱과 workspace를 빌린다. 생성 시 파일/World/상태 요청을 만들지 않는다.
 export class NetstormEditorState {
@@ -125,6 +126,12 @@ export class NetstormEditorState {
     setBridgeQuality(sid, quality) {
         const { owner } = this.#editable(); makeSessionBridgeEditor(owner).setOne(owner.globals.editor, sid, quality);
     }
+
+    // 일반 SetOwner 부모가 보관한 SID/전체 owner 인자를 같은 실제 가상 변경에 넘긴다.
+    setObjectOwner(sid, target) { setSessionObjectOwner(this.#editable().owner, sid, target); }
+
+    // 가상 변경 뒤 같은 현재 객체의 실제 owner/Core만 따른다. 선택된 SID를 다시 읽어 바꾸지 않는다.
+    followObjectOwner(sid) { followSessionObjectOwner(this.#editable().owner, sid); }
 
     // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.
     poll() {

@@ -13,6 +13,7 @@ import { DELETE_SAVED_STATE } from '../src/editor/saved-state-delete-command.js'
 import { InputCode } from '../../webpj/www/core/input-queue.js';
 import { createGamePlatform } from '../../webpj/www/platform/game-platform.js';
 import { savedStateImage } from './saved-state-read-support.mjs';
+import { SET_OBJECT_OWNER_COMMAND } from '../../webpj/www/core/object-owner-commands.js';
 
 // 고정 사용자 파일은 실제 main 장치를 사용한다. 이 모듈은 Electron 창을 열지 않는다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
@@ -36,6 +37,39 @@ function writeCheckpoint(s, text = '시험 checkpoint') { const file = s.savedSt
 
 // 같은 실제 시계의90초 전 기록을 시험 전용 사용자 파일에 작성한다. Native 상태나 reader 결과를 대체하지 않는다.
 function writeRecentCheckpoint(s) { return writeCheckpoint(s, savedStateImage(0, 2, 0, ((Math.floor(s.app._gameClock.wallSeconds()) - 90) | 0) || 1)); }
+
+test('제품 SetOwner의 뗌/미허용 모드/선택0은 파일 World owner 없이 같은 큐와 재그리기 관문만 사용한다', (t) => {
+    const s = scene(t), { app } = s, dormant = createEditorExtensions({ editorFiles: { root: () => assert.fail('미선택 파일 owner 생성') }, savedState: { path: () => assert.fail('미선택 사용자 파일 경로') } }); app.platform = createGamePlatform({ extensions: dormant, capabilities: { hasEditor: true } });
+    const queue = app._clientInputQueue, mode = app._clientGameplay.world, original = mode.missionPost, redraw = app._clientKencloud.worldRedraw(), before = redraw.value, blocks = app._clientLocal.state(), state = Object.fromEntries(Object.entries(blocks).map(([key, bytes]) => [key, bytes.slice()]));
+    try {
+        queue.push((SET_OBJECT_OWNER_COMMAND | InputCode.release) >>> 0, 0, 8); assert.equal(dormant['input.frame'](app), true); assert.equal(redraw.value, before);
+        assert.equal(mode.missionPost, true); app._runDialogCommand({ name: 'SetOwner', argument: '2' }); assert.equal(queue.peek().code, SET_OBJECT_OWNER_COMMAND); assert.equal(queue.peek().y, 2); assert.equal(dormant['input.frame'](app), true); assert.equal(redraw.value, (before + 1) >>> 0);
+        mode.missionPost = 0; // 미허용 모드 자체도 별도 명시 단위 입력으로 검사한다. 제품의 기본 참 값을 변경하지 않는다.
+        app._runDialogCommand({ name: 'SetOwner', argument: '8' }); assert.equal(dormant['input.frame'](app), true); assert.equal(redraw.value, (before + 1) >>> 0);
+        mode.missionPost = 1; // 원문 전역 부모의 명시 단위 입력이다. 실제 창/설치 완료로 합산하지 않는다.
+        app._runDialogCommand({ name: 'SetOwner', argument: '8' }); assert.equal(dormant['input.frame'](app), true); assert.equal(redraw.value, (before + 2) >>> 0); assert.equal(app._campaignWorld, null); assert.equal(app._surfaceStorage.borrowed, false); assert.deepEqual(blocks, state);
+    } finally { mode.missionPost = original; s.state.dispose(); }
+});
+
+test('제품 원문 SetOwner Html의 실제 메뉴/단추는 현재 선택의 가상 owner와 Core를 변경하고 owner0·취소를 보존한다', (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    try {
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        const world = app._campaignWorld, core = world.session().core(), pool = core.pool, saved = s.files.work.read('d/TEST01.fort'); let sid = 0;
+        // 같은 실제 자기 다리를 일반 선택해 원문 SetOwner의 현재 선택 입력을 준비한다.
+        for (let current = 2; current < pool.capacity; current++) if (!(pool.physical(current)[11] & 1) && pool.physical(current)[10] === core.bridgeState.bridgeType && pool.physical(current)[34] === 1) { sid = current; break; }
+        assert.ok(sid); world.selectFromPointer(sid, 0, false, { code: InputCode.leftButton, x: 100, y: 100 }); const initial = pool.physical(sid).slice();
+        // 실제 같은 Html 창의 메뉴/돌 단추를 누르고 다음 실제 입력 큐가 owner를 적용한다.
+        for (const [label, target, current] of [['Computer #1', 2, 2], ['Human Player', 1, 1], ['No Owner', 0, 1]]) {
+            app._openTell('SetOwner'); const dialog = app._mainMenu.dialog; assert.equal(dialog.menu.items.length, 8); const point = dialog.controlPoint(label); assert.ok(point, label);
+            dialog.pointerDown(point.x, point.y); dialog.pointerUp(point.x, point.y); assert.equal(app._mainMenu.dialog, null); assert.equal(app._clientInputQueue.peek().code, SET_OBJECT_OWNER_COMMAND); assert.equal(app._clientInputQueue.peek().y, target);
+            app._runCampaignInputFrame(); assert.equal(pool.physical(sid)[34], target); assert.equal(app._clientGameplay.player.battleOwner, current); assert.equal(app._clientGameplay.player.templateOwner, 1); assert.equal(app._clientGameplay.selection.selected, sid); assert.deepEqual(pool.physical(sid).subarray(36, 40), initial.subarray(36, 40));
+        }
+        app._openTell('SetOwner'); const cancel = app._mainMenu.dialog, point = cancel.controlPoint('Cancel'); cancel.pointerDown(point.x, point.y); cancel.pointerUp(point.x, point.y); assert.equal(app._clientInputQueue.empty, true); assert.equal(pool.physical(sid)[34], 0);
+        app._clientInputQueue.push((SET_OBJECT_OWNER_COMMAND | InputCode.release) >>> 0, 0, 2); app._runCampaignInputFrame(); assert.equal(pool.physical(sid)[34], 0);
+        assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.equal(app._clientLocal.state().phase[0], 4); assert.deepEqual(s.files.work.read('d/TEST01.fort'), saved);
+    } finally { app._releaseCampaignWorld(); s.state.dispose(); }
+});
 
 test('제품 다리 우클릭은 실제 세 품질/보관 SID 메뉴를 만들고 개별 명령이 선택 없이 그 다리만 바꾼다', (t) => {
     const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });

@@ -7,6 +7,7 @@ import { EditorGameMenus } from '../editor/editor-game-menus.js';
 import { SAVE_GO_MAIN } from '../editor/editor-save-go-main.js';
 import { DELETE_SAVED_STATE, dispatchSavedStateDelete } from '../editor/saved-state-delete-command.js';
 import { InputCode } from '../../../webpj/www/core/input-queue.js';
+import { dispatchObjectOwner, SET_OBJECT_OWNER_COMMAND } from '../../../webpj/www/core/object-owner-commands.js';
 
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
 export const SET_ALL_BRIDGE = 0x020000d6;
@@ -29,6 +30,14 @@ export function createEditorExtensions(host) {
     };
     // 뗌은 Native 파일 owner를 만들기 전 소비하며 누름일 때만 실제 장치를 선택한다.
     const deleteCommand = (app, event) => dispatchSavedStateDelete(event, () => state(app).state.deleteSavedState());
+    // release/미허용 모드/선택0은 파일·World owner를 만들지 않는다. 선택된 가상 변경만 실제 편집 Session을 요구한다.
+    const objectOwnerCommand = (app, event) => dispatchObjectOwner(event, app._clientKencloud.worldRedraw(), {
+        editor: () => app._clientGameplay.world.editor, missionPost: () => app._clientGameplay.world.missionPost, selected: () => app._clientGameplay.selection.selected,
+        owner: (sid, target) => {
+            if (!app._clientGameplay.world.editor) throw new Error('일반 미션 후처리의 실제 owner 변경 Session 미연결');
+            state(app).state.setObjectOwner(sid, target);
+        }, follow: (sid) => state(app).state.followObjectOwner(sid),
+    });
     return { ...catalog,
         'editor.command': (app, command) => {
             if (catalog['editor.command']?.(app, command)) return true;
@@ -37,6 +46,7 @@ export function createEditorExtensions(host) {
             if (name === 'savegomain') { app._clientInputQueue.pushCommand(SAVE_GO_MAIN, 0, Number(command.argument) >>> 0); return true; }
             if (name === 'delstatefile') { app._clientInputQueue.pushCommand(DELETE_SAVED_STATE, 0, 0); return true; }
             if (name === 'setallbridge') { app._clientInputQueue.pushCommand(SET_ALL_BRIDGE, 0, Number(command.argument) | 0); return true; }
+            if (name === 'setowner') { app._clientInputQueue.pushCommand(SET_OBJECT_OWNER_COMMAND, 0, Number(command.argument) | 0); return true; }
             if (name !== 'readfort') return false;
             state(app).state.request(String(command.argument ?? '')); return true;
         },
@@ -45,9 +55,9 @@ export function createEditorExtensions(host) {
         'input.frame': (app) => {
             const current = states.get(app), queue = app._clientInputQueue; let handled = false;
             if (!app._modPanel && !app._campaignWorld && !current?.nameUi.current() && queue) {
-                // World 없는 메뉴에서도 같은 큐 머리의 삭제 명령만 원래 순서로 처리한다. 다른 사건 앞을 추월하지 않는다.
-                while (queue.peek() && ((queue.peek().code & 0x03ffffff) >>> 0) === DELETE_SAVED_STATE) {
-                    const event = queue.pop(false); deleteCommand(app, event); handled = true;
+                // World 없는 메뉴도 같은 큐 머리의 삭제/owner 명령만 원래 순서로 처리한다. owner의 미선택 관문은 실제 Client에 맡긴다.
+                while (queue.peek() && [DELETE_SAVED_STATE, SET_OBJECT_OWNER_COMMAND].includes((queue.peek().code & 0x03ffffff) >>> 0)) {
+                    const event = queue.pop(false); if (((event.code & 0x03ffffff) >>> 0) === SET_OBJECT_OWNER_COMMAND) objectOwnerCommand(app, event); else deleteCommand(app, event); handled = true;
                 }
             }
             return (states.get(app)?.nameUi.frame() ?? false) || handled;
@@ -55,6 +65,10 @@ export function createEditorExtensions(host) {
         // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
         'input.command': (app, event) => {
             const code = (event.code & 0x03ffffff) >>> 0;
+            if (code === SET_OBJECT_OWNER_COMMAND) return () => {
+                if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y)) return;
+                objectOwnerCommand(app, event);
+            };
             if (code === DELETE_SAVED_STATE) return () => {
                 // World 일반 명령은 원문 Guide/Gump 우선 전달을 거친다. 모달 우선 처리는 공유 입력 루프가 이미 수행한다.
                 if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y)) return;

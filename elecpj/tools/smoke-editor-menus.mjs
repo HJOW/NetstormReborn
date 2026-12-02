@@ -125,6 +125,15 @@ async function ownBridgePoint() {
     });
 }
 
+// 같은 다리의 원본 객체 메뉴에서 Tell SetOwner 항목을 마우스로 선택한다. Html을 직접 열거나 선택을 주입하지 않는다.
+async function openBridgeOwner(point) {
+    await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 });
+    await page.waitForFunction((sid) => { const root = window.netstorm._clientGump; return Array.from(root.createState().entries).some((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some((item) => item.command === 0x02000127 && item.parameter === sid) && !root.node(token).expanding); }, point.sid);
+    const menu = await page.evaluate((sid) => { const root = window.netstorm._clientGump, token = Array.from(root.createState().entries).find((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some((item) => item.command === 0x02000127 && item.parameter === sid)); return { token, row: root.node(token).items.findIndex((item) => item.command === 0x02000095) }; }, point.sid);
+    assert.ok(menu.row >= 0); await clickMenuRow(menu.token, menu.row);
+    await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'setowner'));
+}
+
 // 같은 실제 World/State·Kernel과 UI/Native 최초 메뉴·Client 음악 상태의 자연 프레임 진행을 관측한다. loaded/프레임/승패를 쓰지 않는다.
 async function observe(name) {
     await page.waitForFunction((name) => { const app = window.netstorm; return app._campaignDisplayActive() && app._campaignWorld?.session().loaded && app._clientFort.current().toLowerCase() === name.toLowerCase() && app._clientLocal.state().phase[0] === 4; }, name);
@@ -148,6 +157,21 @@ try {
     if (process.argv[3] === '--startup') {
         const entry = await writeRecentCheckpoint(); await openMap('TEST01'); await dismissStartup(entry, 'State1');
         const exit = await writeRecentCheckpoint(); await leaveEditor('No', true); await dismissStartup(exit, 'State3');
+    } else if (process.argv[3] === '--owner') {
+        await openMap('TEST01'); const point = await ownBridgePoint(); assert.ok(point); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort')));
+        await page.mouse.click(point.x, point.y, { delay: 60 }); await page.waitForFunction((sid) => window.netstorm._clientGameplay.selection.selected === sid, point.sid);
+        await openBridgeOwner(point); await page.screenshot({ path: path.join(output, 'OwnerChoices.png') }); await clickLabel('Cancel'); await page.waitForFunction(() => !window.netstorm._mainMenu.dialog);
+        assert.equal(await page.evaluate((sid) => window.netstorm._campaignWorld.session().core().pool.physical(sid)[34], point.sid), point.owner);
+        // 같은 다리를 매번 실제 선택한 뒤 원문 Html 메뉴/No Owner 단추로2→1→0을 적용한다.
+        for (const [label, target, local] of [['Computer #1', 2, 2], ['Human Player', 1, 1], ['No Owner', 0, 1]]) {
+            await page.mouse.click(point.x, point.y, { delay: 60 }); await page.waitForFunction((sid) => window.netstorm._clientGameplay.selection.selected === sid, point.sid); // 후속 UI가 선택을 정리했어도 실제 왼쪽 클릭으로 다음 입력 대상을 다시 고른다.
+            await openBridgeOwner(point); await clickLabel(label); await page.waitForFunction(({ sid, target, local }) => { const app = window.netstorm; return app._campaignWorld.session().core().pool.physical(sid)[34] === target && app._clientGameplay.player.battleOwner === local; }, { sid: point.sid, target, local });
+            const observed = await page.evaluate((sid) => { const app = window.netstorm, core = app._campaignWorld.session().core(), raw = core.pool.physical(sid); return { selected: app._clientGameplay.selection.selected, owner: raw[34], local: app._clientGameplay.player.battleOwner, templateOwner: app._clientGameplay.player.templateOwner, frame: new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true), phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], gameFrame: app._gameClock.time().number }; }, point.sid);
+            assert.equal(observed.templateOwner, 1); assert.equal(observed.frame, point.frame); assert.equal(observed.phase, 4); assert.equal(observed.next, 0);
+            assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world && world.session().loaded, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved);
+            report.stages.push({ label, ...observed }); await page.screenshot({ path: path.join(output, 'Owner-' + target + '.png') });
+        }
+        await world.dispose();
     } else if (process.argv[3] === '--single-bridge') {
         await openMap('TEST01'); const point = await ownBridgePoint(); assert.ok(point, '실제 화면의 자기 다리'); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), initial = await bridgeStats(), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort')));
         // 실제 다리 우클릭 메뉴의 세 항목을 마우스로 고른다. 큐/선택/프레임을 직접 쓰지 않는다.
