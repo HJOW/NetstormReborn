@@ -38,6 +38,16 @@ public sealed partial class ClientHostGame
         // 같은 세션의 Builder가 준비한 공급 본체에 원래 문자열 참조를 전달한다.
         placement.Describe = (ref string text, float x, float y, uint type, uint owner) =>
             session.EnergySupply.EvaluateCurrent(ref text, x, y, type, owner);
+        // 같은 전체 게임 배치 본체의 결과와 그 호출이 갱신한 공간 차단 값을 함께 사용한다.
+        placement.MayPlace = query =>
+        {
+            if (!ReferenceEquals(_missionSession, session) || session.PlayerRecordViewsReleased)
+                throw new InvalidOperationException("커서 배치의 현재 실제 Session 반납 또는 교체");
+            var owner = _surfaceGlobals.Construction;
+            bool allowed = owner.MayPlace(query);
+            _gameplay.CursorGlobals.Placement.Obstruction = owner.PlacementState().Placement.BlockedRelation;
+            return allowed ? 1u : 0u;
+        };
         HostCursorPlacementAssets.Bind(placement, AssetTables, _surfaceGlobals.Storage.PlacementAssets().Geometry);
         BindNativeCursorGumpHooks(session, menu.Tree, placement);
         // 현재 카메라 픽셀을 같은 커서 표시 전역이 직접 읽는다.
