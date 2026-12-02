@@ -1,3 +1,4 @@
+using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 
@@ -35,8 +36,31 @@ public sealed partial class ClientHostGame
         HostCursorLifecycleAssets.Bind(effects, AssetTables, new GumpText(menu.Tree.Fonts));
         CursorPlacementHooks placement = renderer.CursorPrepareHooks();
         HostCursorPlacementAssets.Bind(placement, AssetTables, _surfaceGlobals.Storage.PlacementAssets().Geometry);
+        BindNativeCursorGumpHooks(session, menu.Tree, placement);
         // 현재 카메라 픽셀을 같은 커서 표시 전역이 직접 읽는다.
         _gameplay.CursorGlobals.Placement.SharedScreenOrigin = _gameplay.Camera.Snapshot.Pixels;
         session.BuildCursorDevices(_surfaceGlobals.Storage.Types, effects, placement);
+    }
+
+    /// <summary>커서가 같은 실제 트리의 최상위 대상·재귀 수신·게임 부모 SID를 조회하도록 연결한다.</summary>
+    /// <param name="session">현재 Game의 같은 실제 Session이다.</param>
+    /// <param name="tree">현재 HUD와 같은 실제 Gump 트리다.</param>
+    /// <param name="placement">설치 전 실제 커서 배치 장치다.</param>
+    /// <remarks>사용법은 커서 장치 조립 전에 호출한다. 트리 부모 토큰이 아닌 노드의 +24 게임 SID를 읽으며 반납된 Session의 호출은 거부한다.</remarks>
+    private void BindNativeCursorGumpHooks(HostSession session, GumpButtonTree tree, CursorPlacementHooks placement)
+    {
+        // 장치가 보관될 때의 세션이 현재 세션과 다르면 새 트리에 접근하지 않는다.
+        void RequireCurrent()
+        {
+            if (!ReferenceEquals(_missionSession, session) || session.PlayerRecordViewsReleased)
+                throw new InvalidOperationException("커서 Gump의 현재 실제 Session 반납 또는 교체");
+        }
+        placement.GumpAt = (x, y) => { RequireCurrent(); return tree.Events.PickTopLevel(new ScreenPoint(x, y)); };
+        placement.Accept = (token, ev, first, second, hidden) => { RequireCurrent(); return tree.Events.Dispatch(token, ev, first, second, hidden != 0); };
+        placement.Parent = token =>
+        {
+            RequireCurrent();
+            return (tree.Node(token) ?? throw new ArgumentOutOfRangeException(nameof(token), "현재 Gump 부모 SID 조회 대상 없음")).Object;
+        };
     }
 }
