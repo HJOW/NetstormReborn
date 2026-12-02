@@ -33,6 +33,10 @@ public sealed class HostMenuInput
     private HostEditorSelection? _editor;
     /// <summary>실제 포인터 이동을 현재 커서 위치에 반영한다. 미연결이면 무시한다. 1.046에서 DI-3 커서 호출자용으로 추가했다.</summary>
     public Action<int, int>? CursorPosition { get; set; }
+    /// <summary>현재 overlay 결과에 따른 기본 커서 선택을 원문 위치에서 수행한다.</summary>
+    public Action<uint>? OverlayHandled { get; set; }
+    /// <summary>공통 포인터 처리 뒤 현재 실제 커서를 갱신한다.</summary>
+    public Action<InputEvent>? CursorAfterOverlay { get; set; }
     /// <summary>잡은 커서가 있으면 놓고 참을 돌려준다. 미연결이면 무시하고 거짓으로 둔다. 1.046에서 DI-3 커서 호출자용으로 추가했다.</summary>
     public Func<bool>? CursorCancel { get; set; }
     /// <summary>실제 포인터의 카메라 이동 전용 경로를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d Pan용으로 추가했다.</summary>
@@ -159,10 +163,12 @@ public sealed class HostMenuInput
     {
         if ((pointer.Code & InputCode.Outside) != 0) return null;
         CursorPosition?.Invoke(pointer.X, pointer.Y);
-        // DI-4d: 이동 전용 경로가 소비하면 overlay·이동 통지를 건너뛴다. 미연결·미소비면 종전 흐름을 유지한다.
-        if (CameraPan?.Invoke(pointer) == true) return null;
+        // 원문은 overlay·이동 통지와 커서 갱신 뒤 카메라 Pan을 처리한다.
         uint overlay = _menu.Tree.Input.Overlay(pointer.Code, new(pointer.X, pointer.Y));
         _menu.Tree.Frame.Broadcast(pointer.Code, unchecked((uint)pointer.X), unchecked((uint)pointer.Y));
+        OverlayHandled?.Invoke(overlay);
+        CursorAfterOverlay?.Invoke(pointer);
+        if (CameraPan?.Invoke(pointer) == true) return null;
         return overlay;
     }
 

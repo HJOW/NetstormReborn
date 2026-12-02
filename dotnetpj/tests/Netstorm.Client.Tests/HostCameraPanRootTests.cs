@@ -109,7 +109,7 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.False(router.Dispatch(new('5', 0, 0)));
         Assert.Equal(before, changes());
         Assert.NotNull(router.NotifyPointer(new(InputCode.Release, 100, 200)));
-        // 저장 카메라를 조립하면 숫자 입력이 소비되고 Pan 이동 경로가 overlay를 건너뛴다.
+        // 저장 카메라를 조립하면 숫자 입력과 Pan 이동 경로가 소비된다.
         var saved = new SavedCameraKeyHooks
         {
             Paused = () => false,
