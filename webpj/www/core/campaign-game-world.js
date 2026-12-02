@@ -275,7 +275,10 @@ export class CampaignGameWorld {
             trace: (number) => { if (typeof this.#services.traceObject !== 'function') throw new Error('현재 지점의 실제 객체 진단 미연결'); this.#services.traceObject(number); },
             next: () => finder.next(),
         });
-        if (session.editor() && this.#gameplay.selection.selected) throw new Error('웹 제외 편집 좌클릭 미연결');
+        if (session.editor() && this.#gameplay.selection.selected) {
+            if (typeof this.#services.editorPrimarySelection !== 'function') throw new Error('웹 제외 편집 좌클릭 미연결');
+            this.#services.editorPrimarySelection(control); // 명시 편집 호스트만 같은 설치 owner의 원문 후처리를 제공한다.
+        }
         this.#changed = true;
     }
     // 실제 폴링의 화면 정수 좌표를 같은 Client 선택 전역에 기록한다.

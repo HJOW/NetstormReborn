@@ -40,6 +40,12 @@ test('실제 기존/신규 앱 UI는 설치 범위에서 입력/커서/팔레트
             assert.equal(campaignUiInstallationAllowed(s.owner), false); assert.throws(() => s.world.session().cursor(), /설치 전/); assert.equal(s.owner.loaded, false); assert.equal(s.context.local.state().next[0], 4);
             ui.complete(); assert.equal(s.owner.loaded, true); assert.equal(s.world.connecting, false); assert.equal(s.app._campaignProduction.session, s.world.session()); assert.equal(s.app._campaignProduction.worldBound, true); assert.ok(s.app._campaignProduction.maintenance); assert.equal(buttons.length, 1); assert.equal(s.app._gameMenuButton.element.type, 'button'); assert.equal(s.context.local.state().phase[0], 1);
             assert.equal(s.app._mainMenu.dialog, null); // 새 질문이 없을 때 설치 전 창을 반납하는 기존 동작도 유지한다.
+            if (name === 'TEST01') {
+                const core = s.world.session().core(); let selected = 0; // State 제품이 명시 주입하지 않은 실제 서비스의 기존 경계도 검사한다.
+                // 실제 자기 다리 하나를 골라 Select 뒤 후처리 미연결 진단을 확인한다.
+                for (let sid = 2; sid < core.pool.capacity; sid++) if (!(core.pool.physical(sid)[11] & 1) && core.pool.physical(sid)[10] === core.bridgeState.bridgeType && core.pool.physical(sid)[34] === s.app._clientGameplay.player.battleOwner) { selected = sid; break; }
+                assert.ok(selected); assert.throws(() => s.world.selectFromPointer(selected, 0, false, { code: 0x00010000, x: 100, y: 100 }), /웹 제외 편집 좌클릭 미연결/); assert.equal(s.app._clientGameplay.selection.selected, selected);
+            }
             assert.equal(s.world.session().cursor(), s.owner.cursor); assert.throws(() => withCampaignUiInstallation(s.owner, () => {}), /동기 범위/);
         } finally { cleanupNetstormStateWorld(s.app, 0); }
         assert.equal(buttons.length, 0); assert.equal(s.app._campaignWorld, null); assert.equal(s.app._surfaceStorage.borrowed, false);

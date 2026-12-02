@@ -13,8 +13,8 @@ import { dispatchEditorSaveGoMain, snapshotCurrentMap } from './editor-save-go-m
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
 import { deleteClientSavedState } from './client-saved-state-delete.js';
 import { makeNetstormStartupUi } from './netstorm-startup-ui.js';
-import { RawBridgeEditor } from './raw-bridge-editor.js';
-import { BRIDGE_CRACK_LIFE } from '../../../webpj/www/core/bridge-decay.js';
+import { makeSessionBridgeEditor } from './session-bridge-editor.js';
+import { finishNetstormEditorPrimarySelection } from './netstorm-editor-primary-selection.js';
 
 // 같은 장기 앱과 workspace를 빌린다. 생성 시 파일/World/상태 요청을 만들지 않는다.
 export class NetstormEditorState {
@@ -69,6 +69,7 @@ export class NetstormEditorState {
         prepareNativeFortState(true, this.#context, this.#devices);
         const services = makeNetstormEditorServices(app, this.#context), configure = services.worldInstall.configureOwner; let owner;
         services.worldInstall.configureOwner = (current) => { configure(current); owner = current; };
+        services.editorPrimarySelection = (control) => finishNetstormEditorPrimarySelection(app, owner, control); // 실제 설치된 같은 owner만 후속 포인터 입력 시 빌린다.
         const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, { sections: [] }, app._clientFort.pending(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
         app._campaignWorld = world; app._campaignWorldMissionToken = 0; this.#context.gameplay.bindRuntimeOwner(world.session(), world);
         const install = makeNetstormEditorCheckpoint(app, owner, services.worldInstall.state, this.#files, { ...this.#controls, editor: this.#editor, savedState: this.#savedState });
@@ -115,12 +116,9 @@ export class NetstormEditorState {
 
     // 같은 실제 편집 Session의 풀/프레임/공유 난수와 NotifySurface/+88만 빌려 전체 품질을 바꾼다. 파일 저장/재설치를 추가하지 않는다.
     setAllBridgeQuality(quality) {
-        const { owner } = this.#editable(), core = owner.core;
+        const { owner } = this.#editable();
         if (!Number.isInteger(quality) || quality < 0 || quality > 0xffffffff) throw new RangeError('편집 다리 품질의 DWORD 범위');
-        new RawBridgeEditor(core.pool, () => core.bridgeState.bridgeType, () => BRIDGE_CRACK_LIFE, owner.random, {
-            frames: (type) => { const frames = core.frames[type]; if (!frames) throw new RangeError('편집 다리의 실제 TYPE 범위'); return frames.codes; },
-            notifySurface: (sid) => core.building.notifySurface(sid), refresh: (sid) => core.display.update(core.pool.slot(sid)),
-        }).setAll(quality);
+        makeSessionBridgeEditor(owner).setAll(quality);
     }
 
     // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.

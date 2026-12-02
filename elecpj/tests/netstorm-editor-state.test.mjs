@@ -37,6 +37,25 @@ function writeCheckpoint(s, text = '시험 checkpoint') { const file = s.savedSt
 // 같은 실제 시계의90초 전 기록을 시험 전용 사용자 파일에 작성한다. Native 상태나 reader 결과를 대체하지 않는다.
 function writeRecentCheckpoint(s) { return writeCheckpoint(s, savedStateImage(0, 2, 0, ((Math.floor(s.app._gameClock.wallSeconds()) - 90) | 0) || 1)); }
 
+test('제품 편집 좌클릭은 같은 실제 선택/Core를 따르고 Ctrl 자기 다리는 Hard·Cracked·Normal로 순환한다', (t) => {
+    const s = scene(t), { app } = s;
+    try {
+        s.state.request('TEST01'); s.state.poll(); s.state.poll(); app._runCampaignInputFrame();
+        const world = app._campaignWorld, core = world.session().core(), pool = core.pool, player = app._clientGameplay.player, redraw = app._clientKencloud.worldRedraw(), beforeFile = s.files.work.read('d/TEST01.fort'); let sid = 0;
+        // 실제 자기 다리 중 보통 프레임을 고른다. 픽셀 hit은 별도 실제 창 시험에서 수행한다.
+        for (let current = 2; current < pool.capacity; current++) { const raw = pool.physical(current); if (!(raw[11] & 1) && raw[10] === core.bridgeState.bridgeType && raw[34] === player.battleOwner) { const frame = new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true); if (!(core.frames[raw[10]].codes[frame].flags & 0x60)) { sid = current; break; } } }
+        assert.ok(sid, 'TEST01 실제 자기 보통 다리'); const frame = () => { const raw = pool.physical(sid); return new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true); }, flags = () => core.frames[core.bridgeState.bridgeType].codes[frame()].flags;
+        const previous = redraw.value, originalFrame = frame(), owner = pool.physical(sid)[34];
+        world.selectFromPointer(sid, 0, false, { code: InputCode.leftButton, x: 100, y: 100 }); assert.equal(app._clientGameplay.selection.selected, sid); assert.equal(player.battleOwner, owner); assert.equal(player.templateOwner, 1); assert.equal(frame(), originalFrame); assert.equal(redraw.value, (previous + 1) >>> 0);
+        // 원문 일반 Select 뒤 실제 callback이 같은 선택을 읽어 품질을 순환하며 매번 Core/재그리기 후처리를 수행한다.
+        for (const expected of [0x40, 0x20, 0]) { world.selectFromPointer(sid, 0, true, { code: InputCode.leftButton | InputCode.control, x: 100, y: 100 }); assert.equal(flags() & 0x60, expected); assert.equal(app._clientGameplay.selection.selected, sid); assert.equal(pool.physical(sid)[34], owner); }
+        core.owner.set(sid, 2); const foreignFrame = frame(); // 실제 공통 owner API로 상대 다리 입력 장면을 준비한다. 선택 후처리나 판정 결과를 대체하지 않는다.
+        world.selectFromPointer(sid, 0, true, { code: InputCode.leftButton | InputCode.control, x: 100, y: 100 }); assert.equal(pool.physical(sid)[34], owner); assert.equal(frame(), foreignFrame); assert.equal(player.battleOwner, owner);
+        core.owner.set(sid, 2); world.selectFromPointer(sid, 0, false, { code: InputCode.leftButton, x: 100, y: 100 }); assert.equal(player.battleOwner, 2); assert.equal(pool.physical(sid)[34], 2); assert.equal(frame(), foreignFrame); assert.equal(player.templateOwner, 1);
+        assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.equal(app._clientLocal.state().phase[0], 4); assert.deepEqual(s.files.work.read('d/TEST01.fort'), beforeFile);
+    } finally { s.state.dispose(); }
+});
+
 test('제품 SetAllBridge는 같은 실제 편집 풀/난수/표시를 사용하고 뗌·미지원 품질·파일/상태를 보존한다', (t) => {
     const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
     try {

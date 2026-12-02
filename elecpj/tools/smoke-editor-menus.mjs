@@ -107,6 +107,24 @@ async function bridgeStats() {
     });
 }
 
+// 실제 픽셀 hit이 반환하는 자기 보통 다리의 화면점 하나를 찾는다. 선택/owner/프레임을 쓰지 않는다.
+async function ownBridgePoint() {
+    return page.evaluate(() => {
+        const app = window.netstorm, world = app._campaignWorld, core = world.session().core(), view = world.mapView(), local = app._clientGameplay.player.battleOwner, rect = app.canvas.getBoundingClientRect();
+        // 실제 보이는 지도 안의 점만 원문 픽셀 판독기로 검사한다.
+        for (let y = view.top + 8; y < Math.min(view.bottom - 8, 550); y += 7) {
+            // 생산 패널/메뉴를 제외한 현재 지도 영역이다.
+            for (let x = view.left + 8; x < Math.min(view.right - 8, 750); x += 7) {
+                const sid = world.pick(x, y, 0); if (!sid) continue; const raw = core.pool.physical(sid);
+                if (raw[10] !== core.bridgeState.bridgeType || raw[34] !== local) continue;
+                const frame = new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true); if (core.frames[raw[10]].codes[frame].flags & 0x60) continue;
+                return { sid, x: rect.left + x * rect.width / app._layout.logicalWidth, y: rect.top + y * rect.height / app._layout.logicalHeight, owner: local, frame };
+            }
+        }
+        return null;
+    });
+}
+
 // 같은 실제 World/State·Kernel과 UI/Native 최초 메뉴·Client 음악 상태의 자연 프레임 진행을 관측한다. loaded/프레임/승패를 쓰지 않는다.
 async function observe(name) {
     await page.waitForFunction((name) => { const app = window.netstorm; return app._campaignDisplayActive() && app._campaignWorld?.session().loaded && app._clientFort.current().toLowerCase() === name.toLowerCase() && app._clientLocal.state().phase[0] === 4; }, name);
@@ -130,6 +148,19 @@ try {
     if (process.argv[3] === '--startup') {
         const entry = await writeRecentCheckpoint(); await openMap('TEST01'); await dismissStartup(entry, 'State1');
         const exit = await writeRecentCheckpoint(); await leaveEditor('No', true); await dismissStartup(exit, 'State3');
+    } else if (process.argv[3] === '--primary') {
+        await openMap('TEST01'); const point = await ownBridgePoint(); assert.ok(point, '실제 화면의 자기 보통 다리'); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort')));
+        // 일반 클릭과 실제 Control 키+마우스만 사용한다. 선택/프레임/상태는 자연 입력 루프가 갱신한다.
+        for (const [label, expected] of [['NormalSelect', 0], ['CtrlHard', 0x40], ['CtrlCracked', 0x20], ['CtrlNormal', 0]]) {
+            if (label !== 'NormalSelect') await page.keyboard.down('Control');
+            await page.mouse.click(point.x, point.y, { delay: 60 }); if (label !== 'NormalSelect') await page.keyboard.up('Control');
+            await page.waitForFunction(({ sid, expected }) => { const app = window.netstorm, core = app._campaignWorld.session().core(), raw = core.pool.physical(sid), frame = new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true); return app._clientGameplay.selection.selected === sid && (core.frames[raw[10]].codes[frame].flags & 0x60) === expected; }, { sid: point.sid, expected });
+            const observed = await page.evaluate((sid) => { const app = window.netstorm, core = app._campaignWorld.session().core(), raw = core.pool.physical(sid); return { selected: app._clientGameplay.selection.selected, owner: raw[34], local: app._clientGameplay.player.battleOwner, templateOwner: app._clientGameplay.player.templateOwner, redraw: app._clientKencloud.worldRedraw().value, frame: new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true), phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], gameFrame: app._gameClock.time().number }; }, point.sid);
+            assert.equal(observed.owner, point.owner); assert.equal(observed.local, point.owner); assert.equal(observed.templateOwner, 1); assert.equal(observed.phase, 4); assert.equal(observed.next, 0); if (label === 'NormalSelect') assert.equal(observed.frame, point.frame);
+            assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world && world.session().loaded, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved);
+            report.stages.push({ label, ...observed }); await page.screenshot({ path: path.join(output, label + '.png') });
+        }
+        await world.dispose();
     } else if (process.argv[3] === '--bridge') {
         await openMap('TEST01'); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))); let before = await bridgeStats();
         assert.ok(before.rows.length > 0);
