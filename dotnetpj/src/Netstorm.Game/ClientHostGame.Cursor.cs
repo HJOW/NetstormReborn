@@ -66,6 +66,7 @@ public sealed partial class ClientHostGame
             GuiFlags = token => HandleDropGump(token, 0x0200005f, 0, 0),
             GuiReceive = (token, form) => { _ = HandleDropGump(token, 0x0200005e, unchecked((uint)form), 0); },
             ShowSp = ShowNativeFloatingSp,
+            BattleRefresh = () => WriteNativeCursorSavedState(session),
         };
         // 생산 조각 유지 설정도 호출 시점의 실제 시작 설정에서 읽는다.
         var returning = new CursorReturnPieceHooks

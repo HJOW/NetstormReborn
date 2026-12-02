@@ -58,6 +58,8 @@ public sealed class ClientFortGlobals
 
     /// <summary>State가 같은 현재 이름 할당을 수명 동안 빌리는 가변 메모리다. 조회로 복사하거나 지우지 않는다.</summary>
     public Memory<byte> CurrentMemory => _current;
+    /// <summary>같은 현재 Fort 이름 물리를 저장 writer에 빌린다.</summary>
+    internal byte[] CurrentBuffer => _current;
     /// <summary>State가 같은 별개 pending 이름 할당을 빌리는 가변 메모리다. 현재 이름과 합치지 않는다.</summary>
     public Memory<byte> PendingMemory => _pending;
 

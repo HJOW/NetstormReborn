@@ -52,7 +52,21 @@ public sealed partial class HostSession
         ArgumentNullException.ThrowIfNull(writeHooks); ArgumentNullException.ThrowIfNull(readHooks);
         if (_savedStateWriteGlobals is not null || _savedStateWriteHooks is not null || _savedStateReadGlobals is not null || _savedStateReadHooks is not null)
             throw new InvalidOperationException("세션 저장 장치 중복 연결");
-        _savedStateWriteGlobals = writeGlobals ?? new()
+        _savedStateWriteGlobals = writeGlobals ?? CreateSavedStateWriteGlobals();
+        _savedStateWriteHooks = writeHooks;
+        _savedStateReadGlobals = readGlobals ?? new()
+        {
+            Owner = () => SavedStateRestoreOwner,
+            Subscriber = () => SavedStateRestoreSubscriber,
+            PreviousHandle = () => SavedStatePreviousHandle,
+            Players = () => PlayerRecords,
+            Tail = [() => GameAux.SavedGeyserCountBox, () => LocalState.SourceType, () => LocalState.GameTicks],
+        };
+        _savedStateReadHooks = readHooks;
+    }
+
+    /// <summary>같은 현재 Client 복구 슬롯과 Session 값을 읽는 원문 쓰기 전역을 만든다.</summary>
+    private SavedStateWriteGlobals CreateSavedStateWriteGlobals() => new()
         {
             MissionPost = () => WorldGlobals.MissionPost,
             PlayerKnown = () => MissionPlayer.PlayerKnown != 0,
@@ -67,16 +81,29 @@ public sealed partial class HostSession
             Tail = [() => GameAux.SavedGeyserCountBox.Value, () => LocalState.SourceType.Value, () => LocalState.GameTicks.Value],
             LoginEnd = () => LocalState.LoginEnd.Value,
         };
-        _savedStateWriteHooks = writeHooks;
-        _savedStateReadGlobals = readGlobals ?? new()
+
+    /// <summary>원본 저장 앞의 현재 SP 추적·표본·잔여 진단을 같은 상태에서 수행한다.</summary>
+    public void DiagnoseSavedStateSp()
+    {
+        RequireWorldEffectLifetime(); PriestRegenPatchState patch = PriestState.Regen.Patch; UIntBox diagnostic = Gameplay.PatchDiagnostic;
+        uint expected = unchecked((uint)Sp.TrackingOffsetCurrent.Value), actual = Sp.OffsetCurrent, fallback = patch.ReadSample();
+        if (actual != expected) diagnostic.Value = fallback;
+        if (patch.Remaining != 0)
         {
-            Owner = () => SavedStateRestoreOwner,
-            Subscriber = () => SavedStateRestoreSubscriber,
-            PreviousHandle = () => SavedStatePreviousHandle,
-            Players = () => PlayerRecords,
-            Tail = [() => GameAux.SavedGeyserCountBox, () => LocalState.SourceType, () => LocalState.GameTicks],
-        };
-        _savedStateReadHooks = readHooks;
+            float amount = SavedStateLocalSp(); fallback = patch.ReadSample();
+            if (amount > 7000f) diagnostic.Value = fallback; patch.Remaining--;
+        }
+        if (Sp.FirstPoolCurrent is null) diagnostic.Value = fallback;
+        if (Sp.Permutation[0] == -1) diagnostic.Value = fallback;
+    }
+
+    /// <summary>현재 Session의 실제 전역과 SP 진단을 같은 파일 장치에 직접 기록한다.</summary>
+    /// <param name="hooks">현재 사용자 파일·시각·Fort와 진단 장치다.</param>
+    public void WriteCurrentSavedState(SavedStateWriteHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(hooks); RequireWorldEffectLifetime();
+        hooks.Diagnose = DiagnoseSavedStateSp; hooks.LocalSp = SavedStateLocalSp;
+        RawSavedState.WriteSavedState(CreateSavedStateWriteGlobals(), hooks);
     }
 
     /// <summary>현재 소유자 기록의 NUL 포함 이름 32바이트를 복사한다.</summary>
