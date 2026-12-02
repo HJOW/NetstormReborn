@@ -22,6 +22,9 @@ public sealed partial class HostSession
     /// <summary>실제 입력 경로가 취득·취소를 요청하는 같은 세션 커서 수명이다.</summary>
     public RawCursorLifecycle CursorLifecycle => _cursorLifecycle ?? throw new InvalidOperationException("세션 커서 수명 미연결");
 
+    /// <summary>같은 세션에 실제 포인터 위치 본체가 설치됐는지다.</summary>
+    public bool CursorPositionReady => _cursorPosition is not null;
+
     /// <summary>실제 입력 경로가 조회·준비를 요청하는 같은 세션 커서 배치다.</summary>
     public RawCursorPlacement CursorPlacement => _cursorPlacement ?? throw new InvalidOperationException("세션 커서 배치 미연결");
 

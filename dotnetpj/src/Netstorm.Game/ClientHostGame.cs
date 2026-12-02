@@ -430,7 +430,25 @@ public sealed partial class ClientHostGame : Game
             fortConfirmation.Confirm, _menuInput.ShowTell);
         _menuInput.BindNewFort(mode => _saveFortDialog.Show(mode, 1, _editor.CurrentName));
         // DI-3: 실제 포인터 이동을 현재 커서 위치에 반영하고, Esc는 잡은 커서가 있을 때만 놓는다.
-        _menuInput.CursorPosition = (x, y) => { _gameplay.Cursor.ScreenX = x; _gameplay.Cursor.ScreenY = y; _missionSession?.RefreshCursorPlacement(); }; // 정지한 포인터도 공급원 완성/소실을 다음 입력 프레임에 반영한다.
+        _menuInput.CursorPosition = (x, y) =>
+        {
+            _gameplay.Cursor.ScreenX = x; _gameplay.Cursor.ScreenY = y;
+            if (_missionSession is { CursorPositionReady: false } session) _ = session.RefreshCursorPlacement();
+        };
+        // 기본 화살표 판정은 실제 커서 갱신보다 먼저 실행한다.
+        _menuInput.OverlayHandled = overlay => { if (overlay == 0) _cursor?.Set(GameCursor.Arrow); };
+        // 공통 overlay 뒤 같은 실제 포인터와 현재 설정으로 활성 커서를 갱신한다.
+        _menuInput.CursorAfterOverlay = pointer =>
+        {
+            HostSession? session = _missionSession;
+            if (session is null || !session.CursorPositionReady || session.Gameplay.Cursor.LockDepth != 0) return;
+            HostStartupScene startup = _startup ?? throw new InvalidOperationException("커서 설정의 실제 시작 장치 미연결");
+            int snap = 0, cannotPlace = 0;
+            startup.Configuration.ReadInt("cursorSnapToGrid", ref snap); startup.Configuration.ReadInt("cursorShowCannotPlace", ref cannotPlace);
+            session.Gameplay.CursorGlobals.SnapToGrid.Value = unchecked((uint)snap);
+            session.Gameplay.CursorGlobals.Placement.PlacementFlags = unchecked((uint)cannotPlace);
+            session.MoveCursor(pointer.X, pointer.Y);
+        };
         _menuInput.CursorCancel = () => _missionSession?.TryCancelCursor() == true;
         // DI-4d: 이동 전용 경로는 미션 세션의 Pan에, 숫자·기호 입력은 저장 카메라 분배에 맡긴다. 미션 없으면 거짓으로 종전 흐름을 유지한다.
         _menuInput.CameraPan = pointer => _missionSession?.ProcessCameraPan(pointer) == true;
@@ -857,7 +875,7 @@ public sealed partial class ClientHostGame : Game
         catch (NativeTitleQuit) { Exit(); return; } // 실제 창 닫기는 State41 후반을 합성하지 않고 프레임워크 정상 종료로 전달한다.
         PumpKeyboard();
         PumpMouse();
-        if (_menuInput?.NotifyPointer(Poll(0xffff)) == 0) _cursor?.Set(GameCursor.Arrow);
+        _menuInput?.NotifyPointer(Poll(0xffff));
         if (_driver.ProcessInput()) { Exit(); return; }
         // SL-7: 영상 갱신 잠금 중에는 설정 저장·주변음·바람·미션 프레임을 건너뛰고 idle·그리기만 실행한다.
         // 근거: cpppj ClientMain.cpp 598행(원문439abe은 Moviegump 소유 0054dc58의 양수만 검사)과 618행(잠금 중 Idle만 계속). 영상 재생(R6) 없이는 잠기지 않는다.
