@@ -2492,3 +2492,5 @@ cpppj/src/client/RawCursorPreviews.cpp	Netstorm.Client/Input/RawCursorPreviews.c
 cpppj/src/client/RawCursorPreviews.h	Netstorm.Client/Input/RawCursorPreviews.cs	cb31a63b5142a8d20836e0eab7b80c06d3e2d148	L1
 cpppj/src/client/RawCursorPosition.cpp	Netstorm.Client/Input/RawCursorPosition.cs	0e6574fcd2cb3511932ed55a7c12c34eabdcecc2	L1
 cpppj/src/client/RawCursorPosition.h	Netstorm.Client/Input/RawCursorPosition.cs	0e6574fcd2cb3511932ed55a7c12c34eabdcecc2	L1
+cpppj/src/client/CursorObjectPickup.cpp	Netstorm.Client/Input/CursorObjectPickup.cs	100d8808bf5910eb8793b7d5c0a6fa5f31aa5187	L1
+cpppj/src/client/CursorObjectPickup.h	Netstorm.Client/Input/CursorObjectPickup.cs	100d8808bf5910eb8793b7d5c0a6fa5f31aa5187	L1

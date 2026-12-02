@@ -326,6 +326,8 @@
   <ItemGroup>
     <!-- 원본 커서 미리보기 생성·재사용 522행을 사본 없이 공유한다. -->
     <!-- 원본 정수 위치와 실제 이동 사슬의 관측을 사본 없이 공유한다. -->
+    <!-- 편집 객체 취득의 원본 96행을 사본 없이 공유한다. -->
+    <None Include="../../../cpppj/tests/fixtures/cursor-object-pickup-x86.tsv" Link="X86/cursor-object-pickup-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/cursor-position-x86.tsv" Link="X86/cursor-position-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/cursor-previews-x86.tsv" Link="X86/cursor-previews-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
