@@ -98,13 +98,11 @@ public sealed class HostSavedStateTests
         Assert.Equal(0f, session.SavedStateLocalSp());
         session.MissionPlayer.PlayerKnown = 1;
         session.Sp.Set(1u, BitConverter.SingleToUInt32Bits(3.5f));
-        // 이름 NUL 앞부분만 복사 대상이 되므로 기록에 직접 둔다.
-        session.PlayerRecords[180 + 12] = (byte)'Y';
-        session.PlayerRecords[180 + 13] = (byte)'o';
-        Assert.NotNull(globals.Handle);
-        Assert.Equal((byte)'Y', globals.Handle!()[0]);
-        Assert.Equal((byte)'o', globals.Handle!()[1]);
-        Assert.Equal(0, globals.Handle!()[2]);
+        // 플레이어 표시 이름과 로그인 이름이 달라도 장기 로그인 버퍼를 사용한다.
+        session.PlayerRecords[180 + 12] = (byte)'Y'; session.PlayerRecords[180 + 13] = (byte)'o';
+        session.HandleBuffer[0] = (byte)'H'; session.HandleBuffer[1] = (byte)'i';
+        Assert.NotNull(globals.Handle); Assert.Same(session.HandleBuffer, globals.Handle!());
+        Assert.Equal((byte)'H', globals.Handle!()[0]); Assert.Equal((byte)'i', globals.Handle!()[1]); Assert.Equal(0, globals.Handle!()[2]);
         Assert.Same(session.PlayerRecords, globals.Players!());
         Assert.NotNull(globals.SetRestoreOwner); Assert.NotNull(globals.SetRestoreSubscriber);
         globals.SetRestoreOwner!(7); globals.SetRestoreSubscriber!(9);
@@ -190,12 +188,12 @@ public sealed class HostSavedStateTests
         var (session, game) = Scene(); session.WorldGlobals.MissionPost = false;
         var (hooks, readHooks, stream, _, closes) = MemoryHooks(new byte[300], "x");
         session.GameAux.SavedGeyserCountBox.Value = 11; session.LocalState.SourceType.Value = 12; session.LocalState.GameTicks.Value = 13; session.LocalState.LoginEnd.Value = 1;
-        session.PlayerRecords[180 + 12] = (byte)'N'; session.BuildSavedStateDevices(hooks, readHooks); session.PollSavedStateWrite(true);
+        session.PlayerRecords[180 + 12] = (byte)'N'; session.HandleBuffer[0] = (byte)'H'; session.BuildSavedStateDevices(hooks, readHooks); session.PollSavedStateWrite(true);
         byte[] bytes = stream.ToArray(); Assert.True(bytes.Length >= 16); Assert.Equal(1, closes());
         Assert.Equal(11u, System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 16)));
         Assert.Equal(12u, System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 12)));
         Assert.Equal(13u, System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 8)));
         Assert.Equal(1u, System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 4)));
-        Assert.Equal(1u, session.LocalState.RestoreOwner.Value); Assert.Equal(5u, session.LocalState.RestoreSubscriber.Value); Assert.Equal((byte)'N', session.LocalState.PreviousHandle.Span[0]);
+        Assert.Equal(1u, session.LocalState.RestoreOwner.Value); Assert.Equal(5u, session.LocalState.RestoreSubscriber.Value); Assert.Equal((byte)'H', session.LocalState.PreviousHandle.Span[0]);
     }
 }

@@ -22,7 +22,7 @@ public sealed partial class HostPriestWorldLiveTests
         local = session.LocalState; var readSurface = new ClientSurfaceGlobals(game, new(local), new(), () => 123u);
         session.MissionPlayer.PlayerKnown = 1; session.MissionPlayer.BattleOwner = 1; session.Sp.Set(1, BitConverter.SingleToUInt32Bits(8001));
         session.PriestState.Regen.Patch.Remaining = 1; game.PatchSample.Value = 42; game.PatchDiagnostic.Value = 0;
-        session.PlayerRecords[180 + 12] = (byte)'N'; game.GameAux.SavedGeyserCountBox.Value = 11; local.SourceType.Value = 12; local.GameTicks.Value = 13; local.LoginEnd.Value = 1;
+        session.PlayerRecords[180 + 12] = (byte)'N'; session.HandleBuffer[0] = (byte)'H'; game.GameAux.SavedGeyserCountBox.Value = 11; local.SourceType.Value = 12; local.GameTicks.Value = 13; local.LoginEnd.Value = 1;
         var fort = new ClientFortGlobals(); "TEST"u8.CopyTo(fort.CurrentBytes());
         string root = Path.Combine(Path.GetTempPath(), "Netstorm-SavedWrite-" + Guid.NewGuid().ToString("N"), "한글😀"); string path = Path.Combine(root, "Saves", "!state.dat");
         var files = new GameFileSystem(root, []); int devices = 0;
@@ -30,7 +30,7 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Equal(1, devices); Assert.Equal(42u, game.PatchDiagnostic.Value); Assert.Equal(0u, session.PriestState.Regen.Patch.Remaining);
         byte[] bytes = File.ReadAllBytes(path); Assert.Equal(SavedStateFormat.Signature, BinaryPrimitives.ReadUInt32LittleEndian(bytes));
         Assert.Equal(11u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 16))); Assert.Equal(12u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 12))); Assert.Equal(13u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 8)));
-        Assert.Equal(1u, local.RestoreOwner.Value); Assert.Equal(7u, local.RestoreSubscriber.Value); Assert.Equal((byte)'N', local.PreviousHandle.Span[0]);
+        Assert.Equal(1u, local.RestoreOwner.Value); Assert.Equal(7u, local.RestoreSubscriber.Value); Assert.Equal((byte)'H', local.PreviousHandle.Span[0]);
         game.GameAux.SavedGeyserCountBox.Value = 0; local.SourceType.Value = 0; local.GameTicks.Value = 0;
         if (game.PlayerRecords.Records.Length == 0) game.PlayerRecords.Initialize((owner, mask) => game.PlayerRecords.Alliances[owner * 9 + owner] = mask);
         _ = SavedStateFileRead.Read(readSurface, fort, files, path, () => new WindowsBaseFileDevice(), bytes => Array.Clear(bytes));

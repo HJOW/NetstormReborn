@@ -73,7 +73,7 @@ public sealed partial class HostSession
             Checking = () => AiChecking.Read() != 0,
             LocalOwner = () => MissionPlayer.BattleOwner,
             MySubscriber = () => Gameplay.Subscribers?.MySubscriber.Value ?? throw new InvalidOperationException("저장 상태의 실제 구독자 미연결"),
-            Handle = ReadPlayerHandle,
+            Handle = () => HandleBuffer,
             Players = () => PlayerRecords,
             SetRestoreOwner = value => SavedStateRestoreOwner.Value = value,
             SetRestoreSubscriber = value => SavedStateRestoreSubscriber.Value = value,
@@ -104,15 +104,6 @@ public sealed partial class HostSession
         ArgumentNullException.ThrowIfNull(hooks); RequireWorldEffectLifetime();
         hooks.Diagnose = DiagnoseSavedStateSp; hooks.LocalSp = SavedStateLocalSp;
         RawSavedState.WriteSavedState(CreateSavedStateWriteGlobals(), hooks);
-    }
-
-    /// <summary>현재 소유자 기록의 NUL 포함 이름 32바이트를 복사한다.</summary>
-    /// <returns>이름 사본이다.</returns>
-    private byte[] ReadPlayerHandle()
-    {
-        byte[] name = new byte[32];
-        Array.Copy(PlayerRecords, checked((int)(MissionPlayer.BattleOwner * 180 + 12)), name, 0, name.Length);
-        return name;
     }
 
     /// <summary>현재 PlayerKnown/owner를 다시 읽으며 미known은 0이다. 호출자의 LocalSp 갈고리에 연결한다.</summary>
