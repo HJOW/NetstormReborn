@@ -27,7 +27,7 @@
 
 **재개 순서(1.497 뒤).** H-1f3a → H-1f3b → H-1f3c → H-1f4a~c → H-1g1~3 → H-2 → H-3, 이어 R5 순서([1.4](#r5-detail))다. 정기 전체는1.496에서 통과했으며 다음 기준은 [5절](#regression-next)을 따른다. 0x6f 기한은 같은 현재 저장소를 직접 갱신해야 하며 콜백 변경을 임시 사본으로 덮으면 안 된다. 단위마다 이 문서·단위 문서 갱신과 로컬 커밋을 하고 정기 번호는 5절만 따른다. [마지막 단위 1.497](docs/dotnet-canon-1497-20261203.md)
 
-**중지 인계(사용자 요청).** 1.496 정기 회귀와 1.497 Game 프레임 커서 연결을 검증·커밋하고 목표를 일시 중지한다. 재개 시 H-1f3a의 Devastation 선행 순서·실제 호스트 팝업·합법 물리 배치·State 확정 및 공개를 이어간다. 실제 디스플레이 전체화면 전환은 미검증이며 비 Windows 소프트웨어 커서 캡처는 미구현이다. 포획·희생·특정 적 공격·승리 실측은 사용자 지정 미션 범위를 따른다. 보호 원본·CD 1,817개 해시 기준은 `extracted/dotnet-1493-protected-baseline.json`이다.
+**재개 검증(2026-12-03).** 1.497 뒤 실제 기존·신규 Editor와 일반 Fort에서 여섯 준비·UI 꼬리·비용 표시·반납을 재검증했다. 이전 탐침의 미설치 동맹/선택 기대값은 현재 제품과 달라 검사에서 제외했으며 자동 예약·State 확정·최종 공개와 물리 배치는 아직 확인하지 않았다. [검증](docs/dotnet-editor-probe-20261203.md). 다음은 H-1f3a의 Devastation 선행 순서·별도 호스트 팝업·합법 물리 배치·State 확정 및 공개다. 실제 디스플레이 전체화면 전환은 미검증이며 비 Windows 소프트웨어 커서 캡처는 미구현이다. 포획·희생·특정 적 공격·승리 실측은 사용자 지정 미션 범위를 따른다. 보호 원본·CD 1,817개 해시 기준은 `extracted/dotnet-1493-protected-baseline.json`이다.
 
 - **진단 기준.** 1.274의 `extracted/dotnet-1274-live-world/Program.cs`와 결과 JSON(`extracted/dotnet-1274-live-world-result.json`)이 제품 factory/정상 World·Deck·Player·Game 반납의 기준이다. 고정 시계 타이틀은 자체 창의 시작 클릭(`tools/testing/native_menu_start.py`, DN은 SDL 실제 마우스 상태)과 첫 메뉴 캡처를 확인하며 시각/RNG/NativeLoaded·미니맵 픽셀을 강제로 쓰지 않는다. 실제 Game 진단기는 입력 큐를 쓰고 정상 Dispose한다. Computer Use는1.272에서 캡처0x80070057/입력0x80070005로 실패해 쓰지 않는다.
 - **범위 유지.** 미완료 Scene/State/전체 플레이를 완료로 바꾸지 않는다. 다른 채팅의 CPP/WB 변경은 DN 커밋에 넣지 않고 보호 원본을 유지하며 원격 push하지 않는다. 포획/희생·특정 적 공격·승리는1-1~1-5/스커미시 아군 AI만 허용하고 나머지는 사용자 확인으로 남긴다.
