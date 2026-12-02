@@ -32,13 +32,13 @@ public sealed class RawCursorActions
     /// <summary>현재 논리 TYPE와 첫 미리보기의 같은 수명 전역이다.</summary>
     private readonly CursorLifecycleState _lifecycle;
     /// <summary>회전의 현재 Wind 특별 TYPE다.</summary>
-    private readonly UIntBox _specialType;
+    private readonly Func<uint> _specialType;
     /// <summary>회전 시 제거할 현재 사정거리 프로세스 타입이다.</summary>
-    private readonly UIntBox _rangeType;
+    private readonly Func<uint> _rangeType;
     /// <summary>도달한 효과만 실행할 장기 장치다.</summary>
     private readonly CursorActionHooks _hooks;
     /// <summary>같은 현재 TYPE·커서·수명과 장치 참조를 보관한다.</summary>
-    public RawCursorActions(IReadOnlyList<OriginalTypeRecord> types, CursorDropState drop, CursorLifecycleState lifecycle, UIntBox specialType, UIntBox rangeType, CursorActionHooks hooks)
+    public RawCursorActions(IReadOnlyList<OriginalTypeRecord> types, CursorDropState drop, CursorLifecycleState lifecycle, Func<uint> specialType, Func<uint> rangeType, CursorActionHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(drop); ArgumentNullException.ThrowIfNull(lifecycle);
         ArgumentNullException.ThrowIfNull(specialType); ArgumentNullException.ThrowIfNull(rangeType); ArgumentNullException.ThrowIfNull(hooks);
@@ -69,9 +69,9 @@ public sealed class RawCursorActions
         _drop.Direction = direction; Need(_hooks.Sound)("rotatepiece.wav"); _drop.LockDepth = unchecked(_drop.LockDepth - 1);
         if (_drop.LockDepth == 0) { Need(_hooks.CreatePreviews)(); Need(_hooks.SelectCursor)(_drop.LegalGump != 0 ? 3u : 2u); }
         if (_lifecycle.AbstractType >= _types.Count) throw new ArgumentOutOfRangeException(nameof(_lifecycle), "커서 회전 현재 TYPE 범위");
-        if (_types[(int)_lifecycle.AbstractType].Group == 1 || _drop.Type == _specialType.Value)
+        if (_types[(int)_lifecycle.AbstractType].Group == 1 || _drop.Type == _specialType())
         {
-            Need(_hooks.RemoveRange)(RawCursorLifecycle.PreviewSid(_lifecycle.Previews[0]), _rangeType.Value);
+            Need(_hooks.RemoveRange)(RawCursorLifecycle.PreviewSid(_lifecycle.Previews[0]), _rangeType());
             _drop.CursorGump = Need(_hooks.CreateRange)(RawCursorLifecycle.PreviewSid(_lifecycle.Previews[0]), 0);
         }
     }

@@ -18,6 +18,8 @@ public sealed partial class HostSession
     private RawCursorPosition? _cursorPosition;
     /// <summary>현재 판정 결과에 따라 하드웨어 커서를 고르는 실제 장치다.</summary>
     private Action<uint>? _cursorSelect;
+    /// <summary>같은 커서·현재 사정거리 상태를 빌리는 잠금·해제·회전 본체다.</summary>
+    private RawCursorActions? _cursorActions;
 
     /// <summary>실제 입력 경로가 취득·취소를 요청하는 같은 세션 커서 수명이다.</summary>
     public RawCursorLifecycle CursorLifecycle => _cursorLifecycle ?? throw new InvalidOperationException("세션 커서 수명 미연결");
@@ -162,7 +164,24 @@ public sealed partial class HostSession
         var positionHooks = new CursorPositionHooks { Activate = _cursorLifecycle.Activate, CreatePreviews = live.CreatePreviews, SelectCursor = live.SelectCursor };
         positionBody = new RawCursorPosition(drop, placing, Gameplay.CursorGlobals.SnapToGrid, Gameplay.Camera.Snapshot, positionHooks, Pool.Edition);
         _cursorPosition = positionBody;
+        // 회전도 실제 수명·미리보기·음향과 현재 총/사정거리 전역을 사용한다.
+        _cursorActions = new RawCursorActions(types, drop, life,
+            () => { RequireWorldEffectLifetime(); return (_worldCursorRangeGlobals ?? throw new InvalidOperationException("커서 동작 사정거리 전역 미설치")).Targeting.WindArcherType; },
+            () => { RequireWorldEffectLifetime(); return (_worldCursorRangeGlobals ?? throw new InvalidOperationException("커서 동작 사정거리 전역 미설치")).ProcessType; },
+            new CursorActionHooks
+            {
+                Activate = _cursorLifecycle.Activate, SelectCursor = live.SelectCursor, CreatePreviews = live.CreatePreviews, Sound = live.Sound,
+                RemoveRange = (parent, type) => { RequireWorldEffectLifetime(); var lookup = new RawContainedLookup(Pool, DestroyWorldObject); _ = lookup.Find(parent, type, 0, true); },
+                CreateRange = live.CreateRange,
+            });
     }
+
+    /// <summary>현재 Session의 실제 중첩 커서 잠금을 실행한다.</summary>
+    public void LockCursor(uint skipCursor) { RequireWorldEffectLifetime(); (_cursorActions ?? throw new InvalidOperationException("세션 커서 동작 미연결")).Lock(skipCursor); }
+    /// <summary>현재 Session의 실제 중첩 커서 잠금을 해제한다.</summary>
+    public void UnlockCursor() { RequireWorldEffectLifetime(); (_cursorActions ?? throw new InvalidOperationException("세션 커서 동작 미연결")).Unlock(); }
+    /// <summary>현재 Session의 실제 커서 방향과 미리보기를 회전한다.</summary>
+    public void RotateCursor(int step) { RequireWorldEffectLifetime(); (_cursorActions ?? throw new InvalidOperationException("세션 커서 동작 미연결")).Rotate(step); }
 
     /// <summary>현재 포인터로 실제 위치를 갱신하고 정지한 경우에도 배치 상태를 재조회한다.</summary>
     public void MoveCursor(int x, int y)

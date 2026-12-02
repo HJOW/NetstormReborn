@@ -34,7 +34,7 @@ public sealed class CursorActionsTests
                 RemoveRange = (parent, type) => { events.Add($"D:{parent}:{type}:0:1"); if (input[11] == 1) life.Previews[0] = 102; if (input[11] == 2) { life.AbstractType = 100; types[100].Group = 2; } },
                 CreateRange = (parent, form) => { events.Add($"G:{parent}:{form}"); return input[13] != 0 ? 1u : 0u; },
             };
-            var actions = new RawCursorActions(types, drop, life, special, range, hooks);
+            var actions = new RawCursorActions(types, drop, life, () => special.Value, () => range.Value, hooks);
             if (input[0] == 0) actions.Lock(input[2]); else if (input[0] == 1) actions.Unlock(); else actions.Rotate(unchecked((int)input[2]));
             Assert.Equal(row[1], events.Count == 0 ? "-" : string.Join(';', events));
             uint[] actual = [drop.LockDepth, drop.Direction, drop.LegalGump, drop.Type, life.Previews[0], drop.CursorGump, life.AbstractType, unchecked((uint)types[100].Group), unchecked((uint)types[101].Group)];
@@ -47,9 +47,26 @@ public sealed class CursorActionsTests
     {
         var types = Enumerable.Range(0, 188).Select(_ => new OriginalTypeRecord()).ToArray();
         var drop = new CursorDropState(); var life = new CursorLifecycleState(); var events = new List<uint>();
-        var actions = new RawCursorActions(types, drop, life, new(), new(), new() { Activate = events.Add });
+        var actions = new RawCursorActions(types, drop, life, () => 0, () => 0, new() { Activate = events.Add });
         Assert.Throws<InvalidOperationException>(() => actions.Lock(0)); Assert.Equal(new uint[] { 0 }, events); Assert.Equal(0u, drop.LockDepth);
-        actions = new RawCursorActions(types, drop, life, new(), new(), new() { Activate = _ => { }, SelectCursor = _ => { } });
+        actions = new RawCursorActions(types, drop, life, () => 0, () => 0, new() { Activate = _ => { }, SelectCursor = _ => { } });
         Assert.Throws<InvalidOperationException>(() => actions.Rotate(2)); Assert.Equal(1u, drop.LockDepth); Assert.Equal(2u, drop.Direction);
     }
+    /// <summary>회전 중 바뀐 현재 특별 TYPE·프로세스 타입과 첫 미리보기를 재조회한다.</summary>
+    [Fact]
+    public void RotateReadsCurrentRolesAndPreviewAfterCallbacks()
+    {
+        var types = Enumerable.Range(0, 188).Select(_ => new OriginalTypeRecord()).ToArray(); types[100].Group = 2;
+        var drop = new CursorDropState { LockDepth = 1, Type = 77 }; var life = new CursorLifecycleState { AbstractType = 100 }; life.Previews[0] = 100;
+        var special = new UIntBox { Value = 9 }; var range = new UIntBox { Value = 51 }; var calls = new List<string>();
+        var actions = new RawCursorActions(types, drop, life, () => special.Value, () => range.Value, new()
+        {
+            Sound = _ => { special.Value = 77; range.Value = 91; },
+            RemoveRange = (parent, type) => { calls.Add($"remove:{parent}:{type}"); life.Previews[0] = 101; },
+            CreateRange = (parent, form) => { calls.Add($"create:{parent}:{form}"); return 42; },
+        });
+        actions.Rotate(2);
+        Assert.Equal(new[] { "remove:100:91", "create:101:0" }, calls); Assert.Equal(42u, drop.CursorGump); Assert.Equal(1u, drop.LockDepth);
+    }
+
 }
