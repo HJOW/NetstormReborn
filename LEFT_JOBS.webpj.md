@@ -6,11 +6,11 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-03 E1614 섬 배치 판정 완료·사용자 요청 일시 중지)
+### 0.1 현재 값 (2026-12-03 E1615 제품 섬 창 완료·전체 작업 재개)
 
-**이번 마감(2026-12-03):** E1612 그림·Session의 원본40행·집중4/4·Node26 웹 전체7,135/7,135·Electron361/361, E1613 드래그 부모의 원본40관측·집중6/6, E1614 배치 판정의 원본10.78 2,448행·집중3/3을 완료했다. 두 부모를 합친 집중9/9·최종 Electron370/370·lint/build·대응표/경계도 통과했다([그림](docs/elecpj-editor-island-bitmap-1612-20261203.md)·[드래그](docs/elecpj-editor-island-drag-1613-20261203.md)·[판정](docs/elecpj-editor-island-placement-1614-20261203.md)). 실제 제품 섬 창·목록·World 드롭은 후속이다.
+**이번 마감(2026-12-03 E1615):** 실제 섬 창/일곱 자식·21개 후보 목록·동일 Session 그림·Add Island factory/모달·Idle/Done/재열기를 접합했다. 집중2/2·최종 Electron371/371(실패/취소/미실행0)·실제 제품 창 두 번 열기/Done·오류0·lint/build·대응표/경계를 통과했다([근거](docs/elecpj-editor-island-window-1615-20261203.md)). 선행 E1612 그림·E1613 드래그·E1614 판정 부모의 원본 대조는 유지한다. 다음은 실제 World 드롭이다.
 
-**일시 중지 인계(2026-12-03 사용자 요청):** 현재 진행 중이던 E1612~E1614의 검사·문서·각 로컬 커밋을 마치고 목표를 일시 중지한다. 다음 E1615 제품 섬 창/일곱 자식·21개 그림 목록·수명과 Add Island factory, 이후 같은 Session의 실제 CanPlace/Drop 접합부터 재개한다. 캠페인1-1~1-5·스커미시의 공격/포획/희생/승리는 아군 AI 방식으로 검사할 수 있고 그 밖의 스테이지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행할 수 있다. 물리 환경·사람 검수·자료 대기를 완료로 바꾸지 않는다.
+**전체 작업 재개(2026-12-03 사용자 goal):** E1614까지의 일시 중지를 해제하고 남은 작업을 단위별 구현·검증·문서 갱신·로컬 커밋으로 이어 간다. E1615는 완료했고 다음은 같은 Session의 실제 Drop/지형·Population·Graph·Territory 저장이다. 캠페인1-1~1-5·스커미시의 공격/포획/희생/승리는 아군 AI 방식으로 검사할 수 있고 그 밖의 스테이지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 물리 환경·사람 검수·자료 대기를 완료로 바꾸지 않는다.
 
 **별도 제보 수정 E1611(2026-12-02 완료):** 캠페인3-3 아크 스파이어가 워크샾 파괴 뒤 생성된 TYPE70의0×0 중심을 읽을 때 나는 예외를 cpppj와 webpj 양쪽 실제 Session에서 재현·수정했다. 자연150초·집중82·실제 브라우저 Dude 빔/정기 연속 진행1·고정 시각4·Electron357 통과, 양쪽 번들 재생성. [원인/전후 검사/CPP1444](docs/arc-spire-zero-footprint-20261202.md). 당시 재개 지점이던 E1612 섬 그림·Session은 이번 마감에서 완료했다.
 
@@ -35,18 +35,18 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **실행:** `npm --prefix elecpj start`(Electron 45.5.0/Chromium156, Node `^22.13.0 || >=24.0.0`, webpj 의존성 선행)와 Windows x64 ZIP 압축 해제본의 `Netstorm.exe`에서 클릭→타이틀→메뉴→미션 진입·설정 저장·정상 종료가 동작한다(E1507·E1523·E1525). 게임 코어는 webpj와 같고 승리·완주 확인은 없다. [실행 셸](docs/elecpj-shell-verification-20261201.md) · [Windows ZIP](docs/elecpj-windows-distribution-20261201.md)
   - **데스크톱 기능(E1508~E1522):** 로컬 글꼴(갈무리11·일본어 TTF)·격리 모드·외부 요청0, 사용자 루트(Windows Saved Games, 리눅스·맥 `$HOME/.netstorm`)의 cpppj 호환 `Saves/options.cfg`·모드 `Saves/electron-user-state.json`·`Cache/!color.dat`·`logs/yyyyMMddHHmmss.log`, 읽기 전용 설치, Reset All 후 종료, Quit·창 닫기, 일반 7해상도 즉시 적용, 전체화면 시험 전환·확인/15초 복구·Alt+Enter·설정 저장/재실행 복원(E1521), 실제 Screen 비트·F12 원본 커서·레터박스 밖 모니터 끝 스크롤(E1522). [7.3·7.4절](#elecpj-board)
   - **배포(E1523~1525):** 고정 패키징·원본 PE/창 아이콘·favicon·외장 글꼴, Windows x64·ARM64 ZIP 생성(x64는 압축 해제 실제 실행, ARM64는 정적 검사). [패키지](docs/elecpj-packaging-20261201.md) · [아이콘](docs/elecpj-icons-20261201.md)
-  - **Edit(E1526~E1614):** 메인 메뉴 Edit가 기존 폴더와 사용자 `CustomMaps`의 무제한 맵 목록을 50행 두 열 스크롤로 보여 준다(실제 배포 503개). 목록에서 기존 맵(TEST01)과 새 이름 맵을 실제 편집 World(State1/4)로 열고(E1585·E1588), Edit ▸ Save as 저장/재열기(E1589·E1590)·Game ▸ Main Menu 복귀(E1592)·최근 저장 질문의 No 삭제(E1593~E1596)·다리 전체/개별 품질·일반/Ctrl 좌클릭·SetOwner·Destroy(E1597~E1601)가 실제 마우스로 동작한다. 저장본은 cpppj와 양방향으로 열린다(E1602). E1606은 첫 이관 중 기존 로딩창/4파일 진행률·오류/재시작 정리를 연결했다. E1607은 다른 TYPE 메뉴·우클릭 선택/owner 전처리·소유자 변경/삭제와 저장본 보존을 확인했다. E1608은 기존 공유 취득 부모를 같은 설치 Session 커서에 연결했다. E1609는 실제 F8 취득/이동/배치·저장을 확인했고 E1612~E1614는 섬 그림·Session과 입력/판정 부모를 마쳤다. 실제 섬 창/드롭·Test Battle·시나리오 UI·Yes 재접속은 후속이다([7.4절](#elecpj-board)).
+  - **Edit(E1526~E1615):** 메인 메뉴 Edit가 기존 폴더와 사용자 `CustomMaps`의 무제한 맵 목록을 50행 두 열 스크롤로 보여 준다(실제 배포 503개). 목록에서 기존 맵(TEST01)과 새 이름 맵을 실제 편집 World(State1/4)로 열고(E1585·E1588), Edit ▸ Save as 저장/재열기(E1589·E1590)·Game ▸ Main Menu 복귀(E1592)·최근 저장 질문의 No 삭제(E1593~E1596)·다리 전체/개별 품질·일반/Ctrl 좌클릭·SetOwner·Destroy(E1597~E1601)가 실제 마우스로 동작한다. 저장본은 cpppj와 양방향으로 열린다(E1602). E1606은 첫 이관 중 기존 로딩창/4파일 진행률·오류/재시작 정리를 연결했다. E1607은 다른 TYPE 메뉴·우클릭 선택/owner 전처리·소유자 변경/삭제와 저장본 보존을 확인했다. E1608은 기존 공유 취득 부모를 같은 설치 Session 커서에 연결했다. E1609는 실제 F8 취득/이동/배치·저장을 확인했고 E1612~E1614는 섬 그림·Session과 입력/판정 부모를 마쳤다. E1615는 실제 섬 창/21개 후보·Done/재열기를 연결했다. 실제 드롭·Test Battle·시나리오 UI·Yes 재접속은 후속이다([7.4절](#elecpj-board)).
   - **미완성:** 다중 모니터 물리 확인(EL-5c3)·업스케일(EL-6)·MCP(EL-7)·편집 입력·섬·Test Battle·시나리오 UI·특별 복귀(EL-8b3~e)·LAN/로컬 서버(EL-9)·10차 버그(EL-10)·ARM64 실제 실행/리눅스·맥 배포(EL-11b3·c·d)·CSP 등 보안 검사(EL-12)·문서(EL-13).
 - **elecpj 원본과의 동일성:** 게임 코어는 webpj의 L2·L3 판정을 공유한다(플랫폼 주입 뒤 웹 기본값 L2 세 화면비0픽셀 E1508, Electron 두 실행의 90/130프레임 화면·덤프 동일 E1516). cpppj와 직접 맞춘 것은 `options.cfg` 왕복(E1513)·해상도 표(E1520)·로그 규칙(E1517)·전체화면 설정 왕복(E1521)이고, Edit 부모 대부분은 원본 x86 관측 입력으로 대조했다(E1527·E1530~E1533·E1535·E1537~E1539). Fort 파일 cpppj 양방향 교차 열기는E1602에서 전체7,269자산/896다리로 확인했다(EL-8c2). Electron 창의 cpppj 정지 시각 L2 픽셀 대조는 후속이다.
-- **기준 값(2026-12-03 E1614 마감)**
-  - **마지막 완료 단위:** E1614 EL-8b4c2b — 섬 창의 Motion/드롭이 호출할 읽기 전용 배치 판정을 이식했다. 원본10.78 2,448행의 반환/진단·지도/state 불변·집중3/3·두 부모 집중9/9·Electron370/370·lint/build 통과([근거](docs/elecpj-editor-island-placement-1614-20261203.md)). 실제 제품 창/World 접합은 후속이다.
+- **기준 값(2026-12-03 E1615 마감)**
+  - **마지막 완료 단위:** E1615 EL-8b4c1c — 실제 제품 섬 창/목록·수명을 연결하고 최종 Electron371/371·실제 두 번 열기/Done·lint/build·대응표/경계를 통과했다([근거](docs/elecpj-editor-island-window-1615-20261203.md)). 실제 World 드롭은 다음 E1616이다.
   - **최신 cpppj:** 제품1444·최신 ZIP1431(제품1428, 이후 수정 미포함). 웹 고정 기준선 `225553df`(제품1313)·기존 오라클은 유지한다. E1603은 CP1443 표시5행②(base `329d2ac69`), CP1438/1439 UberGump Edit 계측/로딩은 웹①·Electron EL-EDLOAD③(base `d46d19343`)로 판정했다. CP1444의0×0 수정은 E1611에 반영했다. 웹 추가 판정 필요0이며 LAN은 EL-9f에 남는다([3.6](#cpp-delta)).
-  - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,916,017바이트(E1611, 이번 마감 변경 없음, 크기 관문9,900,000바이트), Electron 번들6,111,006바이트(E1614 재빌드, Git 제외), 공개 자산 매니페스트510파일(RGB BMP 추가), fixture manifest1,340항목.
-  - **작업 지시(2026-12-02 goal 재개):** 이 문서의 잔여 작업을 모두 진행한다. 단위별 문서 갱신·로컬 커밋, 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 나머지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 1-3/1-4는 사용자 완주와 기존 자동 관찰 기록을 보존한다([당시 인계](docs/webpj-supported-autoplay-pause-20261129.md)). 사람 검수·물리 환경·외부 자료 대기는 새 결과 없이 완료로 바꾸지 않는다.
+  - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,916,017바이트(E1611, 이번 마감 변경 없음, 크기 관문9,900,000바이트), Electron 번들6,150,379바이트(E1615 재빌드, Git 제외), 공개 자산 매니페스트510파일(RGB BMP 추가), fixture manifest1,340항목.
+  - **작업 지시(2026-12-03 goal 재개):** 이 문서의 잔여 작업을 모두 진행한다. 단위별 문서 갱신·로컬 커밋, 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 나머지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 1-3/1-4는 사용자 완주와 기존 자동 관찰 기록을 보존한다([당시 인계](docs/webpj-supported-autoplay-pause-20261129.md)). 사람 검수·물리 환경·외부 자료 대기는 새 결과 없이 완료로 바꾸지 않는다.
   - **모딩 진행 범위:** WB가 공통 계약을 주도한다. WB 구현·자동 검증(E1470~E1484)과 cpppj CP-MOD-1~5(1396~1429, CPP–WB 대조 일치)는 끝났고 DN MOD-2~4 결과와의 적합성 대조만 남았다([3.7절](#modding-api)). elecpj는 webpj JS 모드 API를 그대로 쓴다(AGENTS 14차).
   - **재적용 금지:** CP 오류 문맥/Residence/epoch 초안은 E1390~E1392 제품에 반영했다. `webpj/extracted/cpp-post1381-plan-20261127.json`의 clock 판정은 E1392로 대체됐다.
 - **전체 회귀**
-  - **최신 전체 통과:** 웹은 E1612 Node26.13.0 **7,135/7,135**(2,142.338초)·Electron은 E1613~E1614 마감의 **370/370**(363.460초), 실패·취소·미실행0([웹](docs/elecpj-editor-island-bitmap-1612-20261203.md)·[Electron](docs/elecpj-editor-island-drag-1613-20261203.md)). Node22 최신은 E1608 **7,132/7,132**(1,304.942초)이며 다음 정기는 E1616 Node26→Node22다. E1612 첫 Electron 전체의 빌드 경합7건은 빌드 후 해당13건과 전체361건을 순차 재검사해 해소했다. Chromium 최신은 E1611 고정 시각 **4/4**·실제 Vicious Dude 빔 **1/1**이다([근거](docs/arc-spire-zero-footprint-20261202.md)).
+  - **최신 전체 통과:** 웹은 E1612 Node26.13.0 **7,135/7,135**(2,142.338초)·Electron은 E1615의 **371/371**(296.190초), 실패·취소·미실행0([웹](docs/elecpj-editor-island-bitmap-1612-20261203.md)·[Electron](docs/elecpj-editor-island-window-1615-20261203.md)). Node22 최신은 E1608 **7,132/7,132**(1,304.942초)이며 다음 정기는 E1616 Node26→Node22다. E1612 첫 Electron 전체의 빌드 경합7건은 빌드 후 해당13건과 전체361건을 순차 재검사해 해소했다. Chromium 최신은 E1611 고정 시각 **4/4**·실제 Vicious Dude 빔 **1/1**이다([근거](docs/arc-spire-zero-footprint-20261202.md)).
   - **이전 전체:** E1600 Node26.13.0 **7,122/7,122**(720.732초)와 Node22.23.5 **7,122/7,122**(878.699초)를 순차 완료했다([근거](docs/elecpj-editor-set-owner-20261202.md)). 실패/취소/미실행0이며 WWW/웹 번들 고정을 해제했다. E1603 Electron 전체는337/337(348.420초)이다([근거](docs/webpj-title-upscale-1603-20261202.md)). E1603 웹은 집중63·자료/번들10 통과이며 정기 전체 재실행으로 세지 않는다.
   - **주기:** 정기 웹 전체는 E1544(Node26/22 각7,093)·E1552 Node22와 E1556 Node26(각7,098)·E1565 Node26(7,101)·E1576·E1585 Node26→Node22(각7,118)·E1580·E1588 Node26(7,118)·E1592 Node26→Node22(각7,121)·E1596 Node26(7,121)·E1600 Node26→Node22(각7,122)를 마쳤다. E1588 첫 전체의 빌드 전 번들 읽기 경합1건은 최종 빌드 뒤 재검사로 해소했다. WWW/웹 번들 고정은 해제돼 있다. E1604 Node26(7,131)·E1608 Node26/22(각7,132)를 마쳤으며 E1612 Node26 7,135/7,135를 마쳤으며 다음 정기는 E1616 Node26→Node22다. elecpj 전체/lint는 단위마다 통과시킨다.
   - **Chromium:** E1313 전 미션 시작 상태 옵트인 전체 32/32 통과. 기존 전체 e2e는 E1312 199건 중 186 통과·12 옵트인 미실행·한국어 브리핑 1건 부하 중 시간 초과(단독·3회 반복 통과)다. 고정 시각 L2·L3 e2e와 단위별 검사 목록은 [E1327 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261124-through-wb04-e1327)과 각 단위 문서를 따른다.
@@ -55,13 +55,13 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 #### 다음 작업
 
-**중지 위치(2026-12-03 사용자 요청):** E1612의 실제 그림·같은 Session(b)과 실제 섬 창이 호출할 E1613 드래그 부모·E1614 배치 판정까지 검사·문서·각 로컬 커밋을 마쳤다. 다음 E1615는 실제 제품 창/21개 그림 목록(c)이다. 이후 같은 Session의 실제 CanPlace/Drop·지형/Population·Graph·Territory 저장을 연결한다. 현재 부모 단위만으로 실제 GUI 섬 추가/이동/삭제 완료를 뜻하지 않는다. 빌드와 같은 산출물을 읽는 검사는 순차 실행한다. 물리 환경·사용자 플레이 확인 대기는 유지한다.
+**재개 위치(2026-12-03):** E1615 제품 섬 창/21개 그림 목록(c)을 마쳤다. E1616에서 같은 Session의 실제 Drop·지형/Population·Graph·Territory 저장을 연결한다. 제품 창만으로 실제 GUI 섬 추가/이동/삭제 완료를 뜻하지 않는다. 빌드와 같은 산출물을 읽는 검사는 순차 실행한다. 물리 환경·사용자 플레이 확인 대기는 유지한다.
 
-- **재개 순서:** E1615 제품 섬 창(c) → 같은 Session의 실제 끌어 놓기/이동/삭제 → Test Battle·시나리오 UI·특별 복귀·LAN이다. E1612 그림·Session, E1613~E1614 원문 입력/판정 부모는 완료했다. 사용자 플레이 확인·물리 환경 대기는 유지한다.
+- **재개 순서:** E1616 같은 Session의 실제 끌어 놓기/이동/삭제 → Test Battle·시나리오 UI·특별 복귀·LAN이다. E1612 그림·Session, E1613~E1614 원문 입력/판정 부모·E1615 실제 제품 창은 완료했다. 사용자 플레이 확인·물리 환경 대기는 유지한다.
 
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다. 끝낸 단위는 [완료 이력 요약](#e951-e1081)에 있다.
 
-1. **elecpj 재개 지점(E1615 EL-8b4c1c).** 실제 섬 창/일곱 자식·21개 후보 목록·수명과 Add Island factory를 접합한다. 그림·Session(E1612), 배치/입력 부모(E1610), 드래그 부모(E1613), CanPlace 판정(E1614)은 완료했다. 이후 같은 Session의 실제 드롭(2c)·이동/삭제/저장(c3) → Test Battle(d1·d2) → 시나리오 UI(e1~e4) → 특별 복귀(b3a2b2c·c~e, LAN 의존분은 EL-9 뒤) → EL-9 → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13 순서다([7.4절](#elecpj-board)). EL-5c3 다른 모니터와 EL-11b3 ARM64 실제 실행은 물리 증거 대기로 유지한다.
+1. **elecpj 재개 지점(E1616 EL-8b4c2c).** 실제 섬 창과 같은 Session의 드롭·지형/Population·Graph·Territory 저장을 연결한다. 제품 섬 창/일곱 자식·21개 목록(E1615), 그림·Session(E1612), 배치/입력 부모(E1610), 드래그 부모(E1613), CanPlace 판정(E1614)은 완료했다. 이후 같은 Session의 실제 드롭(2c)·이동/삭제/저장(c3) → Test Battle(d1·d2) → 시나리오 UI(e1~e4) → 특별 복귀(b3a2b2c·c~e, LAN 의존분은 EL-9 뒤) → EL-9 → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13 순서다([7.4절](#elecpj-board)). EL-5c3 다른 모니터와 EL-11b3 ARM64 실제 실행은 물리 증거 대기로 유지한다.
 2. **M4 사용자 확인·제보 후속(3.1절).** 캠페인3-2~3-5·사제 훈련 ‘비밀’·튜토리얼 후반 목표 수행과 한국어 중간 안내·문장 검수, 신규3개 언어 문장 교정(3.9절)은 사용자 직접 확인으로 유지한다.
 3. **물리 환경 대기 — M5(3.2절).** 실제 모니터의 기본 모드 표시·향상 잠금, 모니터 이동/OS 배율, 와이드 전투 육안·청취. headless·원격 결과로 대신하지 않는다.
 4. **모딩 공통 적합성(3.7절14차).** DN MOD-2~4 결과가 나오면 같은 입력으로 대조한다.
@@ -489,10 +489,10 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
             - [x] EL-8b4b2b2 다른 명령/TYPE — 아직 실제 선택하지 않은 편집 명령과 다른 TYPE 우클릭을 확인/연결한다.
               - [x] EL-8b4b2b2b 다른 TYPE/명령 — 다리 외 편집 객체 메뉴와 해당 명령을 실제 Session에 연결한다. 완료 기준: 다리 외 TYPE의 실제 우클릭 메뉴 명령이 같은 Session에서 동작하고 Save as 재열기로 보존된다. E1607 완료: 실제 열두 TYPE 메뉴·운반 유닛 owner 변경·거주 구역 삭제·저장본 재열기를 확인했다([근거](docs/elecpj-editor-object-menus-1607-20261202.md)).
       - [ ] EL-8b4c 섬 배치/이동/삭제 — Editor island UI/bitmap/drag/layout·RawIslandAdd/Placement를 같은 실제 지도/Session에 연결한다.
-        - [ ] EL-8b4c1 섬 창·그림 — `RawMenuEditorIsland.inc`(ConstructIsland·RefreshIsland)·`EditorIslandWindow.h`·`EditorIslandLayout`·`EditorIslandDialog`·`EditorIslandBitmap`·`RawCampaignEditorIsland.inc`(BuildEditorIslandMap/Image). 완료 기준: 실제 편집 창에서 섬 창을 열고 섬 그림 목록을 표시한다.
+        - [x] EL-8b4c1 섬 창·그림(E1615 완료) — `RawMenuEditorIsland.inc`(ConstructIsland·RefreshIsland)·`EditorIslandWindow.h`·`EditorIslandLayout`·`EditorIslandDialog`·`EditorIslandBitmap`·`RawCampaignEditorIsland.inc`(BuildEditorIslandMap/Image). 완료 기준: 실제 편집 창에서 섬 창을 열고 섬 그림 목록을 표시한다.
           - [x] EL-8b4c1a 배치·입력 부모(E1610 완료) — 원본184관측의 전체252BYTE·record·색/깊이·trace·두 x87 제어값과 가상 효과/부분 실패를 대조했다. [근거](docs/elecpj-editor-island-layout-1610-20261202.md)
           - [x] EL-8b4c1b 그림·Session(E1612 완료) — 실제 SHP0·독립14×14 지도·공유 Client 분류 캐시와 같은 설치 Session을 연결했다. 원본40행 전체 픽셀·집중4/4·웹7,135/7,135·Electron361/361 통과. [근거](docs/elecpj-editor-island-bitmap-1612-20261203.md)
-          - [ ] EL-8b4c1c 제품 창 — 실제 창/일곱 자식·21개 후보 목록·수명과 Add Island factory를 접합하고 실제 화면을 확인한다.
+          - [x] EL-8b4c1c 제품 창(E1615 완료) — 실제 창/일곱 자식·21개 후보 목록·수명과 Add Island factory를 접합했다. 집중2/2·Electron371/371·실제 두 번 열기/Done·동일 World/파일·오류0, lint/build·대응표/경계 통과. [근거](docs/elecpj-editor-island-window-1615-20261203.md)
         - [ ] EL-8b4c2 섬 끌어 놓기 — `EditorIslandDrag`(HandleEditorIslandDrag)·`RawIslandPlacement`(CanPlaceIsland)·`RawIslandAdd::TryDrop`. 완료 기준: 실제 지도에 섬을 추가하고 놓을 수 없는 위치를 거부한다.
           - [x] EL-8b4c2a 드래그 입력 부모(E1613 완료) — 실제 섬 창의 HandleIsland가 호출할 닫기·선택/생성·취소·드롭 부모다. 원본40관측 전체 상태/좌표 비트/trace·집중6/6·Electron370/370 통과. 실제 창/World 접합은2c다. [근거](docs/elecpj-editor-island-drag-1613-20261203.md)
           - [x] EL-8b4c2b 배치 가능 여부 판정(E1614 완료) — 원문10.78 CanPlaceIsland의 읽기 전용 검사다. 실제 창의 Motion도 이 판정을 호출하므로 제품 창 전에 이식했다. 원본2,448행 반환/진단·지도/state 불변·집중3/3·Electron370/370 통과. [근거](docs/elecpj-editor-island-placement-1614-20261203.md)

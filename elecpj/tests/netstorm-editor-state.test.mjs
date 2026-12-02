@@ -16,6 +16,8 @@ import { savedStateImage } from './saved-state-read-support.mjs';
 import { SET_OBJECT_OWNER_COMMAND } from '../../webpj/www/core/object-owner-commands.js';
 import { TYPE_LOAD_ORDER } from '../../webpj/www/assets/type-table.js';
 import { openNetstormEditorObjectMenu } from '../src/editor/netstorm-editor-ui.js';
+import { ADD_ISLAND_COMMAND } from '../src/editor/editor-island-dialog.js';
+import { EditorIslandWindowNode } from '../src/editor/client-editor-island-window.js';
 
 // 고정 사용자 파일은 실제 main 장치를 사용한다. 이 모듈은 Electron 창을 열지 않는다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
@@ -39,6 +41,25 @@ function writeCheckpoint(s, text = '시험 checkpoint') { const file = s.savedSt
 
 // 같은 실제 시계의90초 전 기록을 시험 전용 사용자 파일에 작성한다. Native 상태나 reader 결과를 대체하지 않는다.
 function writeRecentCheckpoint(s) { return writeCheckpoint(s, savedStateImage(0, 2, 0, ((Math.floor(s.app._gameClock.wallSeconds()) - 90) | 0) || 1)); }
+
+test('실제 Add Island 명령은 같은 Session의 지도와21개 후보·일곱 자식을 열고 Done 뒤 반납한다', (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    try {
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        const world = app._campaignWorld, root = app._clientGump, count = root.createState().count, pool = world.session().core().pool.bytes(), saved = s.files.work.read('d/TEST01.fort');
+        app._clientInputQueue.push((ADD_ISLAND_COMMAND | InputCode.release) >>> 0, 0, 0); app._runCampaignInputFrame(); assert.equal(root.createState().count, count);
+        // 실제 입력 루프가 부모 명령을 처리하며 창의 첫 Idle이 실제 지도/후보를 생성한다.
+        app._clientInputQueue.pushCommand(ADD_ISLAND_COMMAND, 0, 0); app._runCampaignInputFrame(); root.idle();
+        const token = root.lifetimeState().currentDialog, node = root.node(token), list = root.node(node.layout.list); assert.ok(node instanceof EditorIslandWindowNode); assert.equal(list.count, 21); assert.deepEqual(Array.from(list.ids), Array.from({ length: 21 }, (_, index) => index));
+        assert.equal(node.currentImage.width(), 224); assert.equal(node.currentImage.height(), 224); assert.equal(node.ready, 1); assert.equal(node.interaction.dirty, 0); assert.equal(node.preview.xLength, 14);
+        assert.ok(node.currentImage.shape().length > 40); assert.ok(Array.from(list.images).every((child) => root.node(child).image.shape().length > 40));
+        assert.equal(Object.values(node.layout).filter((value) => typeof value === 'number' && value).length, 7); assert.equal(root.node(node.layout.map).parent, node.layout.background);
+        assert.equal(app._campaignWorld, world); assert.deepEqual(world.session().core().pool.bytes(), pool); assert.deepEqual(s.files.work.read('d/TEST01.fort'), saved);
+        const seed = app._clientRandom.game.state; root.idle(); assert.equal(app._clientRandom.game.state, seed);
+        root.handle(token, 0x0200002c, root.node(node.layout.done).serial, 0); root.lifetime().cleanup(); assert.equal(root.node(token), null); assert.equal(root.lifetimeState().currentDialog, 0); assert.equal(root.createState().count, count);
+        app._clientInputQueue.pushCommand(ADD_ISLAND_COMMAND, 0, 0); app._runCampaignInputFrame(); root.idle(); assert.ok(root.node(root.lifetimeState().currentDialog) instanceof EditorIslandWindowNode);
+    } finally { app._releaseCampaignWorld(); s.state.dispose(); }
+});
 
 test('제품 F8과 모드1 좌클릭은 빈 위치/뗌을 보존하고 같은 Session의 실제 객체를 커서로 취득한다', (t) => {
     const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });

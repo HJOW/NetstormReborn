@@ -16,6 +16,7 @@ import { makeNetstormStartupUi } from './netstorm-startup-ui.js';
 import { makeSessionBridgeEditor } from './session-bridge-editor.js';
 import { finishNetstormEditorPrimarySelection } from './netstorm-editor-primary-selection.js';
 import { setSessionObjectOwner, followSessionObjectOwner } from './session-object-owner.js';
+import { ClientEditorIslandWindow } from './client-editor-island-window.js';
 
 // 같은 장기 앱과 workspace를 빌린다. 생성 시 파일/World/상태 요청을 만들지 않는다.
 export class NetstormEditorState {
@@ -54,6 +55,7 @@ export class NetstormEditorState {
     // 실제 State 부모가 Native 정리→같은 World→파일 전 HUD→checkpoint→후반 UI를 실행한다. 공통 State 확정은 분배기만 수행한다.
     #install(selected) {
         const app = this.#live();
+        if (selected !== 4) this.#active?.islandUi?.close(); // 같은 Session을 반납하기 전에 창의 비소유 지도/이미지 참조를 정리한다.
         if (selected >= 39 && selected <= 42 && this.#polling) {
             try { return installNetstormEditorIntro(app, this.#context, this.#devices, this.#state, this.#controls); }
             finally { if (this.#active?.world !== app._campaignWorld) this.#active = null; }
@@ -133,6 +135,12 @@ export class NetstormEditorState {
     // 가상 변경 뒤 같은 현재 객체의 실제 owner/Core만 따른다. 선택된 SID를 다시 읽어 바꾸지 않는다.
     followObjectOwner(sid) { followSessionObjectOwner(this.#editable().owner, sid); }
 
+    // Add Island의 누름이 선택한 같은 설치 owner에 전용 실제 창을 지연 생성한다.
+    openIslandWindow() { const active = this.#editable(); active.islandUi ??= new ClientEditorIslandWindow(this.#app, active.owner); return active.islandUi.open(); }
+
+    // 포인터 폴링은 현재 열린 창의 Motion만 전달하며 새 Session이나 창을 만들지 않는다.
+    moveIslandPointer(x, y) { this.#active?.islandUi?.motion(x, y); }
+
     // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.
     poll() {
         const app = this.#live(), next = this.#context.local.state().next[0];
@@ -152,6 +160,7 @@ export class NetstormEditorState {
     dispose() {
         if (this.#disposed) return; const app = this.#live();
         if (this.#polling || app._campaignWorld?.session().connectionCallbackActive()) throw new Error('앱 편집 State 실행 중 반납');
+        this.#active?.islandUi?.close();
         if (this.#active?.world === app._campaignWorld) cleanupNetstormStateWorld(app, 0);
         this.#active?.install.dispose(); this.#active = null; this.#editor.transport?.closeListener(); this.#disposed = true;
     }

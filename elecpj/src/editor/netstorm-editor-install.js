@@ -31,6 +31,7 @@ export function makeNetstormEditorServices(app, context) {
         fortTypeConversion: editor.fortTypeConversion, subscriber: { ...subscriber, clock: () => app._gameClock.milliseconds() | 0 },
         fortTechnologyUi: () => refreshClientChatRankPrefix(app._campaignChatClient(), app._gameAssets, app._surfaceStorage),
         cameraCommit: (camera) => app._commitCampaignCamera(camera),
+        editorIslandGreen: () => app._clientPaletteScreen.colors().basic[2], // 최초 섬 bitmap 분류 때 현재 실제 GREEN 팔레트만 조회한다.
         editorPlayerUi: {
             translate: (value) => textBytes(app._resources.translate(value)),
             format: (capacity, pattern, number) => {

@@ -213,6 +213,25 @@ try {
             report.stages.push({ stage: 'CppCrossEqual', name, objects: actual.objects.length, bridges: actual.bridges.length, allTypeOwnerPositionsEqual: true, allBridgeFramesEqual: true });
             await page.screenshot({ path: path.join(output, name + '-Equal.png') }); await leaveEditor('No');
         }
+    } else if (process.argv[3] === '--island') {
+        await openMap('TEST01'); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort')));
+        // 실제 메뉴→Add Island→Done을 두 번 반복해 같은 Session과 후보/참조 수 반납을 확인한다.
+        for (let repeat = 0; repeat < 2; repeat++) {
+            await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+            const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; });
+            const edit = await clickMenuRow(bar.token, bar.labels.indexOf('Edit')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit); await clickMenuRow(edit, labels.indexOf('Add Island'));
+            await page.waitForFunction(() => { const root = window.netstorm._clientGump, node = root.node(root.lifetimeState().currentDialog); return node?.vtable === 0x50d308 && node.ready && root.node(node.layout.list).count === 21; });
+            const observed = await page.evaluate(() => {
+                const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), list = root.node(node.layout.list), bounds = root.collection().bounds(node.layout.done), rect = app.canvas.getBoundingClientRect();
+                return { map: [node.currentImage.width(), node.currentImage.height()], choices: list.count, shapeSizes: Array.from(list.images, (token) => root.node(token).image.shape().length), phase: app._clientLocal.state().phase[0], dirty: node.interaction.dirty,
+                    done: { x: rect.left + (bounds.left + bounds.right) * 0.5 * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + bounds.bottom) * 0.5 * rect.height / app._layout.logicalHeight } };
+            });
+            assert.deepEqual(observed.map, [224, 224]); assert.equal(observed.phase, 4); assert.equal(observed.dirty, 0); assert.ok(observed.shapeSizes.every((size) => size > 40));
+            assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world && world.session().loaded, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved);
+            await page.screenshot({ path: path.join(output, 'Island-' + repeat + '.png') }); report.stages.push({ stage: 'IslandWindow', repeat, ...observed });
+            await page.mouse.click(observed.done.x, observed.done.y, { delay: 60 }); await page.waitForFunction(() => window.netstorm._clientGump.lifetimeState().currentDialog === 0);
+        }
+        await world.dispose();
     } else if (process.argv[3] === '--pickup') {
         await openMap('TEST01'); const point = await ownBridgePoint(); assert.ok(point); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), initial = await bridgeStats(); // 실제 픽셀과 같은 World/원본 파일을 보관한다.
         const source = await page.evaluate((sid) => { const app = window.netstorm, row = app._campaignWorld.session().world().objects().find((row) => row.sid === sid); return { ...row.object, camera: app._clientGameplay.camera().rendererView().pixels, rect: app.canvas.getBoundingClientRect().toJSON(), width: app._layout.logicalWidth, height: app._layout.logicalHeight, view: app._campaignWorld.mapView() }; }, point.sid);
