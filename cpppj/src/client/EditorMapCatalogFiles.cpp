@@ -6,6 +6,8 @@
 #include "platform/Utf8Path.h"
 #include <algorithm>
 #include <array>
+#include <chrono>
+#include <iostream>
 #include <limits>
 #include <map>
 #include <stdexcept>
@@ -93,6 +95,7 @@ struct EditorCatalogWorkspace::Impl {
     // 배치 중에는 메모리 장부만 갱신하고 배치가 끝날 때(오류 포함) 한 번 durable로 쓴다. 중단되면 복사된 파일은 다음 열기에서 "대상 있음, 장부 없음"으로 완료 처리된다.
     unsigned batchDepth{}; //중첩 배치 깊이이며 0이면 항목마다 즉시 durable로 쓴다(기존 동작).
     bool batchDirty{}; //배치 중 메모리 장부가 디스크 장부보다 앞서 있는지 나타낸다.
+    std::uint64_t copiedFiles{},copiedBytes{},copyMicros{}; // 현재 ImportDisk 배치의 실제 파일 복사 수·바이트·소요 마이크로초이며 장부/정책에는 쓰지 않는다.
     // 현재 장부를 durable로 쓴다. 실패하면 owner를 poison하는 기존 규칙을 그대로 따른다.
     void Persist(std::map<std::string,std::uint8_t> next) {
         std::vector<std::uint8_t> bytes(kMagic.begin(),kMagic.end());Text(bytes,Identity(sourceRoot));Text(bytes,Identity(files->RootPath()));if (next.size()>std::numeric_limits<std::uint32_t>::max()) throw std::length_error("편집 이관 장부 항목 수 범위");Word(bytes,static_cast<std::uint32_t>(next.size()));
@@ -113,7 +116,7 @@ struct EditorCatalogWorkspace::Impl {
         const auto physical=SourcePath(key);const auto present=std::filesystem::exists(physical);if (!present && !archive) return; //명시 source 부재는 이관 완료나 Pending으로 기록하지 않는다.
         State(key,kPending);
         if (present && std::filesystem::is_directory(physical)) files->EnsureDirectory(key); //디렉터리는 내용 복사 없이 실제 후보 이름만 대응시킨다.
-        else if (present) files->CopyMissing(physical,key);
+        else if (present) { const auto started=std::chrono::steady_clock::now();files->CopyMissing(physical,key);if (batchDepth) { ++copiedFiles;copiedBytes+=std::filesystem::file_size(physical);copyMicros+=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-started).count(); } } // 복사 성공 뒤에만 진단 수치를 모으며 원본/대상 내용은 바꾸지 않는다.
         else static_cast<void>(files->PreparePath(key,*archive)); //명시 archive 실제 설치만 작업 파일/이관 상태를 만든다.
         State(key,kCompleted);
     }
@@ -126,18 +129,20 @@ EditorCatalogWorkspace::~EditorCatalogWorkspace()=default; //동기 UI/Session�
 EditorFiles& EditorCatalogWorkspace::Files() const { return *impl_->files; } //Native 파일 부모의 기존 장치를 그대로 빌린다.
 std::filesystem::path EditorCatalogWorkspace::Resolve(std::string_view configuredPath) const { return impl_->files->ResolvePath(impl_->Key(configuredPath)); } //파일명/첫점 추정 없이 같은 물리 전체 키를 쓴다.
 void EditorCatalogWorkspace::ImportDisk(std::string_view configuredPattern) {
+    const auto started=std::chrono::steady_clock::now();impl_->copiedFiles=impl_->copiedBytes=impl_->copyMicros=0; // 최초/반복 목록의 실제 이관 비용을 같은 배치에서 측정한다.
     const auto pattern=impl_->Key(configuredPattern);auto requested=PathFromUtf8(pattern);requested.make_preferred();const o::BaseFileSystem source(impl_->sourceRoot); // 현대 장부의 '/' 키만 native로 바꿔 원문 FileSpec이 같은 하위 폴더 접두를 유지한다.
     if (PathToUtf8(requested.filename()).find_first_of("*?")!=std::string::npos && std::filesystem::is_directory(impl_->SourcePath(PathToUtf8(requested.parent_path())))) impl_->files->EnsureDirectory(PathToUtf8(requested.parent_path())); //빈 source 폴더의 . / .. OS 후보도 실제 빈 작업 폴더에서 열거한다.
     ++impl_->batchDepth; //5차: 한 목록의 수백 파일 이관은 장부를 배치로 한 번만 durable로 쓴다.
     try { for (const auto& path:source.MatchDisk(PathToUtf8(requested))) { const auto leaf=PathToUtf8(PathFromUtf8(path).filename());if (leaf=="." || leaf=="..") continue;impl_->Import(impl_->Key(path)); } } //점 두 후보는 복사/장부를 만들지 않고 실제 work 열거가 그대로 돌려준다.
     catch (...) { --impl_->batchDepth;try { impl_->FlushBatch(); } catch (...) {} throw; } //오류 전에 복사한 파일의 장부 상태도 최대한 남기고 원래 오류를 전달한다.
-    --impl_->batchDepth;impl_->FlushBatch();
+    --impl_->batchDepth;const auto ledgerStarted=std::chrono::steady_clock::now();impl_->FlushBatch();const auto ended=std::chrono::steady_clock::now();
+    std::clog<<"Edit catalog import: files="<<impl_->copiedFiles<<" bytes="<<impl_->copiedBytes<<" copy_us="<<impl_->copyMicros<<" ledger_us="<<std::chrono::duration_cast<std::chrono::microseconds>(ended-ledgerStarted).count()<<" total_us="<<std::chrono::duration_cast<std::chrono::microseconds>(ended-started).count()<<'\n'; // UI·시계·난수와 분리한 진단 기록이다.
 }
 std::filesystem::path EditorCatalogWorkspace::Prepare(std::string_view configuredPath) {
     const auto key=impl_->Key(configuredPath);impl_->Import(key);if (impl_->entries.contains(o::AsciiLower(key)) || std::filesystem::exists(impl_->files->ResolvePath(key))) return impl_->files->ResolvePath(key);
     if (impl_->source.archiveOnly) { const auto bytes=impl_->source.archiveOnly(key);if (bytes) impl_->Import(key,bytes); }return impl_->files->ResolvePath(key); //완료 missing에서는 archive를 조회하지 않는다.
 }
-std::vector<std::string> EditorCatalogWorkspace::Enumerate(std::string_view configuredPattern) { const auto key=impl_->Key(configuredPattern);ImportDisk(configuredPattern);return impl_->files->MatchDisk(key); } //가공 없는 실제 work OS 결과를 원문 목록 몸체로 넘긴다.
+std::vector<std::string> EditorCatalogWorkspace::Enumerate(std::string_view configuredPattern) { const auto key=impl_->Key(configuredPattern);ImportDisk(configuredPattern);const auto started=std::chrono::steady_clock::now();auto paths=impl_->files->MatchDisk(key);std::clog<<"Edit catalog enumerate: paths="<<paths.size()<<" total_us="<<std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-started).count()<<'\n';return paths; } //가공 없는 실제 work OS 결과를 원문 목록 몸체로 넘긴다.
 std::optional<std::vector<std::uint8_t>> EditorCatalogWorkspace::Read(std::string_view configuredPath) {
     const auto key=impl_->Key(configuredPath);if (key.find_first_of("*?")==std::string::npos) { impl_->Import(key);if (impl_->entries.contains(o::AsciiLower(key))) return impl_->files->TryRead(key); }if (auto bytes=impl_->files->TryRead(key)) return bytes;
     return impl_->source.archiveOnly ? impl_->source.archiveOnly(key) : std::nullopt; //이관되지 않은 archive-only 내용은 loose 목록/장부에 추가하지 않는다.

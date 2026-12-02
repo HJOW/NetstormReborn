@@ -796,7 +796,7 @@ FortSelectionHooks UberGump::FortEditEffects() {
     FortSelectionHooks hooks;hooks.resolveString=[this](auto token) { return scriptStrings_.Resolve(token); };
     hooks.lastEditPath=[this] { return client_.Configuration().PathSpec("lastEditFort"); };
     hooks.pending=[this](auto name) { const std::string source(name);SetPendingFortName(client_.FortGlobals()->PendingBytes(),{reinterpret_cast<const std::uint8_t*>(source.c_str()),source.size()+1},[] { std::clog<<"Fort pending 이름의 점 진단\n"; }); };
-    hooks.refresh=[this](auto mode) { static_cast<void>(mapCatalog_->Refresh(static_cast<std::int32_t>(mode))); };
+    hooks.refresh=[this](auto mode) { static_cast<void>(mapCatalog_->Refresh(static_cast<std::int32_t>(mode)));traceMapListPaint_=true; }; // 원본 목록 갱신 뒤 다음 실제 합성 한 번만 계측한다.
     hooks.tell=[this](auto name) { Tell(std::string(name)); };hooks.gameSeconds=[this] { return client_.Time().game; };
     hooks.currentFortPath=[this] { return std::string(EnsureEditorFortFiles().PrepareCurrent()); }; // 캠페인의 첫 편집 요청도 현재 Fort의 같은 작업본을 준비한 뒤 원문 reader에 넘긴다. 보호 원본에는 쓰지 않는다.
     hooks.loadFort=[this](auto slot,auto path) {
@@ -2157,6 +2157,7 @@ void UberGump::Execute(const DialogAction& action) {
 void UberGump::RebuildControls() { controlsChanged_=true;rebuild_=true; }
 // 배경 합성과 글자 목록 제출은 입력 판정과 분리한다. 페이지 교체 때만 이전 캡처/등록을 정리한다.
 void UberGump::Compose() {
+    const auto paintStarted=std::chrono::steady_clock::now(); // 목록을 갱신한 프레임의 합성 비용을 실제 표시 준비와 같은 위치에서 잰다.
     const bool controls=controlsChanged_; // Tick/Input/Kernel 뒤 Frame 중 어느 합성이든 같은 교체 예약을 소비한다.
     const int width = client_.GetScreen().Width(), height = client_.GetScreen().Height();
     const ScreenRect all{0, 0, width, height};
@@ -2322,6 +2323,7 @@ void UberGump::Compose() {
     UpdateTutorialObjective(); // 페이지/해상도 교체 직후에도 이전 단계 글자를 한 프레임 남기지 않는다.
     if (world_) world_->TakeChanged();
     rebuild_ = false;
+    if (traceMapListPaint_) { traceMapListPaint_=false;std::clog<<"Edit catalog compose: total_us="<<std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-paintStarted).count()<<'\n'; } // controls 재합성의 최종 호출에서만 한 번 기록한다.
 }
 // 자동 검사는 라벨 좌표를 읽고 실제 버튼 입력을 보낸다. 명령을 직접 호출하지 않는다.
 std::optional<ScreenPoint> UberGump::ControlPoint(std::string_view label) const {

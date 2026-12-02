@@ -372,5 +372,6 @@ private:
     bool quit_{}, rebuild_{true};
     // controlsChanged_: 새 페이지의 라벨·명령·영역과 raw 버튼 트리를 같은 합성에서 교체해야 하는지 나타낸다.
     bool controlsChanged_{true};
+    bool traceMapListPaint_{}; // 목록 갱신 뒤 첫 실제 합성의 소요만 기록하며 이후 프레임에는 로그를 반복하지 않는다.
 };
 }

@@ -1,0 +1,10 @@
+{
+  "exit": 0,
+  "seconds": 26.42658079999819,
+  "protectedUnchanged": true,
+  "exeSha256": "e8c9e5652ec4c447e8bd69245a51c05ecb7ece9b3cba7f393b2bb18832214691",
+  "unit": 1438,
+  "editorTests": 45,
+  "loadingTests": 5,
+  "rawDirectory": "extracted/cpp-edit-load-1438/baseline"
+}

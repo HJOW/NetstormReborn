@@ -4,6 +4,8 @@
 #include "o/BaseFile.h"
 #include "o/ConfigInterface.h"
 #include <algorithm>
+#include <chrono>
+#include <iostream>
 #include <filesystem>
 #include <stdexcept>
 #include <utility>
@@ -103,7 +105,7 @@ SoloMapCatalog::~SoloMapCatalog()=default;
 // 분류마다 별도 임시 State를 사용한다.
 std::uint8_t SoloMapCatalog::Kind(std::string_view name) { return impl_->Kind(name); }
 // 캐시가 유효하면 원본처럼 파일을 다시 읽지 않는다.
-std::int32_t SoloMapCatalog::Refresh(std::int32_t mode) { return impl_->list.Refresh(mode); }
+std::int32_t SoloMapCatalog::Refresh(std::int32_t mode) { const auto started=std::chrono::steady_clock::now();const auto count=impl_->list.Refresh(mode);std::clog<<"Edit catalog refresh: mode="<<mode<<" rows="<<count<<" total_us="<<std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-started).count()<<'\n';return count; }
 // 표시 시점의 현재 선택과 번역을 그대로 사용한다.
 std::optional<o::SoloMapRow> SoloMapCatalog::Row(std::int32_t index,std::string_view current,std::string_view fallback) const { return impl_->list.Row(index,current,fallback); }
 // 다음 목록 조회에만 dirty 효과가 적용된다.
