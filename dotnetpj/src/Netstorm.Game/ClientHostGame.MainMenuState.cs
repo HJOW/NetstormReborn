@@ -18,6 +18,25 @@ public sealed partial class ClientHostGame
     /// <summary>원문의실제GumpInput 현재HUD명령/모드/0/includeHidden1을같은루트트리로전달한다.</summary>
     private void ApplyNativeHudMode(uint mode) => (_mainMenu ?? throw new InvalidOperationException("Native HUD의 실제 트리 없음")).Tree.Input.Route(_localState.HudModeCommand.Value, mode, 0, true);
 
+    /// <summary>State3 후반 꼬리가 쓰는 여섯 실제 장치를 묶는다. 섬 수는 실제 미션 Session의 지형에서 읽고 전투 종료 안내는 R6에서 잇는다.</summary>
+    /// <param name="startup">fortPal 경로를 읽는 실제 설정이다.</param>
+    public ExistingEditorAfterCheckpointEffects NativeAfterCheckpointTailEffects(HostStartupScene startup)
+    {
+        ArgumentNullException.ThrowIfNull(startup);
+        return new()
+        {
+            Hud = command => (_mainMenu ?? throw new InvalidOperationException("State3 후반의 실제 트리 없음")).Tree.Input.Route(command, 1, 0, true),
+            WallSeconds = _surfaceGlobals.WallSeconds, RequestMusic = name => NativeStateAudio.RequestSceneMusic(name),
+            FortPalette = () => ChangeNativeFortPalette(Encoding.UTF8.GetBytes(startup.Configuration.PathSpec("fortPal") + '\0')),
+            IslandCount = () =>
+            {
+                HostSession session = _missionSession ?? throw new InvalidOperationException("꼬리 섬 수의 실제 미션 Session 미연결");
+                return (session.TerrainBinding ?? throw new InvalidOperationException("꼬리 섬 수의 실제 지형 바인딩 미연결")).Islands.Count();
+            },
+            BattleOver = () => throw new InvalidOperationException("전투 종료 결과 안내 미연결(R6)"),
+        };
+    }
+
     /// <summary>같은장기분배기의실제State3를실행한다.선택된미이식Fort/인트로를정상복귀로위장하지않는다.</summary>
     private LocalMissionParentResult InstallNativeMainMenuState()
     {
@@ -48,12 +67,7 @@ public sealed partial class ClientHostGame
                 throw new InvalidOperationException("State3 Tell 뒤 선택된 실제 EditorPlayers 설치 부모 미연결");
             },
             ChangedState = () => throw new InvalidOperationException("State3 제목 뒤 선택된 실제 Fort 적재 부모 미연결"),
-            Tail = () => ExistingEditorAfterCheckpoint.Apply(_localState, _driver.Input, new()
-            {
-                Hud = command => (_mainMenu ?? throw new InvalidOperationException("State3 후반의 실제 트리 없음")).Tree.Input.Route(command, 1, 0, true),
-                WallSeconds = _surfaceGlobals.WallSeconds, RequestMusic = NativeStateAudio.RequestSceneMusic,
-                FortPalette = () => ChangeNativeFortPalette(Encoding.UTF8.GetBytes(startup.Configuration.PathSpec("fortPal") + '\0')),
-            }),
+            Tail = () => ExistingEditorAfterCheckpoint.Apply(_localState, _driver.Input, NativeAfterCheckpointTailEffects(startup)),
         });
     }
 
