@@ -8,6 +8,32 @@ namespace Netstorm.Client.Host;
 // 제품 Editor 설치 UI의 실제 Game 준비 부모다. 2026-12-02 H-1f1b21b3에서 추가됐다.
 public sealed partial class ClientHostGame
 {
+    /// <summary>Editor UI 설치 범위에서 같은 월드의 전체 HUD와 미니맵 알림을 연결한다.</summary>
+    /// <param name="session">체크포인트를 마친 같은 Game 소유 Session이다.</param>
+    /// <remarks>사용법은 여섯 준비가 끝난 뒤 `WithEditorInstallUi`의 UI callback에서 호출한다. 원문의 전체 HUD 교체·크기 배치·팔레트·현재 미니맵 World 대여 순서를 따른다. 이후 화면 크기/월드 팔레트와 tail은 호출자가 처리한다.</remarks>
+    public void InstallNativeEditorHud(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        RequireNativeEditorFileSession(session);
+        if (!session.EditorUiInstalling) throw new InvalidOperationException("Editor HUD의 실제 UI 설치 범위 필요");
+        if (!NativeUberRoot.Current()) ReplaceNativeUberRoot();
+        NativeUberRoot.Reflow();
+        var production = _missionProduction ?? throw new InvalidOperationException("Editor HUD의 실제 생산 창 없음");
+        production.SetPalette(_driver.Screen.LogicalPalette, ColorSortInput.Logical.Span, ColorSortInput.Maps);
+        if (NativeMinimap.RootToken != 0)
+        {
+            NativeMinimap.SetPalette(_driver.Screen.Colors());
+            // 일반 Fort의 첫 월드 대여는 원문 HUD 모드3을 먼저 적용하며 편집 모드는 유지한다.
+            if (_gameplay.World.Editor == 0)
+            {
+                var tree = (_mainMenu ?? throw new InvalidOperationException("Editor HUD의 실제 메뉴 트리 없음")).Tree;
+                _ = NativeUberRoot.Handle(tree.Create.Entries[0], 0x0200003d, 3, 0);
+            }
+            NativeMinimap.BindStorageExecutors();
+            session.BindMinimapNotifications(NativeMinimap);
+        }
+    }
+
     /// <summary>여섯 준비를 같은 실제 Game의 checkpoint 뒤 장치에 연결한다.</summary>
     /// <param name="others">기존 호출 계약을 확인할 장치 묶음이다. 제품 준비는 이 묶음의 대리 장치를 실행하지 않는다.</param>
     /// <returns>원문 순서에서 각각 실제 Game 준비를 부르는 여섯 장치다.</returns>
