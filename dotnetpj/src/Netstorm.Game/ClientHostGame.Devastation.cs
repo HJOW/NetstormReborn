@@ -1,11 +1,11 @@
-// checkpoint 뒤 같은 실제 Editor Session에 Devastation 상태·소환·트리즌·힐·직접 피해 장치를 연결한다.
+// checkpoint 뒤 같은 실제 Editor Session에 Devastation 상태·소환·트리즌·힐·직접 피해와 주문 장치를 연결한다.
 namespace Netstorm.Client.Host;
 
 /// <summary>Editor 설치 UI의 실제 Devastation 준비를 제공한다.</summary>
 public sealed partial class ClientHostGame
 {
-    /// <summary>완료된 checkpoint의 같은 실제 Session에 상태·소환·트리즌·힐·직접 피해 본체를 순서대로 설치한다.</summary>
-    /// <remarks>사용법은 Editor 설치 UI의 첫 준비 단계에서 호출한다. 나머지 주문 장치는 현재 Session factory가 선행 준비하며 이 단계는 별도 소유자나 대리 장치를 만들지 않는다.</remarks>
+    /// <summary>완료된 checkpoint의 같은 실제 Session에 상태·소환·트리즌·힐·직접 피해와 주문 본체를 순서대로 설치한다.</summary>
+    /// <remarks>사용법은 Editor 설치 UI의 첫 준비 단계에서 호출한다. 현재 Session의 실제 장치를 사용하며 별도 소유자나 대리 장치를 만들지 않는다.</remarks>
     public void PrepareNativeDevastationWorld()
     {
         HostSession session = _missionSession ?? throw new InvalidOperationException("Devastation 준비의 실제 Session 미설치");
@@ -22,5 +22,12 @@ public sealed partial class ClientHostGame
         session.BuildBombHealingWorldDevices();
         // 같은 장기 음향과 현재 피해/빔 장치를 직접 피해 주문에 연결한다.
         session.BuildBombStrikeWorldDevices((x, y) => audio.PlayEffectAt(x, y, "thunderCrack.wav", 0));
+        // 같은 현재 검색·폭발, 음향, 비용과 효과 수신을 순서대로 준비한다.
+        session.BuildBombTargetWorldDevices();
+        audio.BindMeltdownWorld(session);
+        session.BuildBombActivationWorldDevices();
+        audio.BindBombEffectWorld(session, AssetTables.Definitions);
+        // Kernel 진단 안쪽에 실제 장기 주문 정기를 합성한다.
+        session.BuildBombRegularWorldDevices();
     }
 }

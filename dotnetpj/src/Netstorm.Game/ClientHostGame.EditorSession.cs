@@ -101,16 +101,7 @@ public sealed partial class ClientHostGame
             audio.BindDudeMotion(session, assets.Definitions);
             // 도착과 운반물 투하가 같은 현재 Motion/공간의 회피를 공유한다.
             session.BuildCarrierEscapeWorldDevices();
-            // 공통16VT 대상 검색과 폭발도 현재 반경/가상 피해·실제 지면/다리 변환을 빌린다.
-            session.BuildBombTargetWorldDevices();
-            // Meltdown도 실제 연결표/Source와 같은 피해·시각/전역 음향을 빌린다.
-            audio.BindMeltdownWorld(session);
-            // 공통 주문 활성화도 같은 현재 SP/비용과 실제61번 정기 예약을 빌린다.
-            session.BuildBombActivationWorldDevices();
-            // 공통 효과 수신도 실제 대상 메모리/타이머·현재 자원/TYPE와 장기 음향을 빌린다.
-            audio.BindBombEffectWorld(session, assets.Definitions);
-            // 실제 World 정기에 같은 Native 장기 주문 시전 본체를 합성한다.
-            session.BuildBombRegularWorldDevices();
+            // 주문 검색·활성화·효과와 정기는 checkpoint 뒤 Devastation 준비에서 연결한다.
             // 보상/오벨리스크도 첫 Client의 현재 제외 목록·장기 난수와 실제 후처리를 빌린다.
             session.BuildGemRewardWorldDevices(_surfaceGlobals.Construction);
             // 같은 Kernel/Host의 전체 초기 사슬 뒤 원문 최외곽 실패 문맥을 등록한다.
