@@ -14,6 +14,8 @@ public sealed partial class HostSession
 
     /// <summary>같은 실제 풀·TYPE·게임 커서로 조립한 내려놓기 조회·준비 본체다. 미연결 hook은 R6에서 잇는다.</summary>
     private RawCursorPlacement? _cursorPlacement;
+    /// <summary>같은 현재 카메라와 스냅을 빌린 커서 위치 본체다.</summary>
+    private RawCursorPosition? _cursorPosition;
     /// <summary>현재 판정 결과에 따라 하드웨어 커서를 고르는 실제 장치다.</summary>
     private Action<uint>? _cursorSelect;
 
@@ -140,7 +142,9 @@ public sealed partial class HostSession
         live.Measure ??= (string _, ReadOnlyMemory<uint> _) => Missing<(int Width, int Height)>("커서 글자 측정 실제 장치 미연결(R6)");
         live.CostImage ??= (uint _, uint _) => Missing<CursorCostImage>("커서 비용 그림 실제 장치 미연결(R6)");
         live.Mouse ??= () => (Gameplay.Cursor.ScreenX, Gameplay.Cursor.ScreenY);
-        live.UpdatePosition ??= (x, y) => { Gameplay.Cursor.ScreenX = x; Gameplay.Cursor.ScreenY = y; };
+        RawCursorPosition? positionBody = null;
+        // 수명 생성 뒤 완성되는 같은 위치 본체를 Take 꼬리에서 호출한다.
+        live.UpdatePosition ??= (x, y) => { RequireWorldEffectLifetime(); (positionBody ?? throw new InvalidOperationException("커서 위치 본체 미연결")).Update(x, y); };
         live.Sound ??= _ => throw new InvalidOperationException("커서 효과음 실제 장치 미연결(R6)");
         live.AddLocalSp ??= value =>
         {
@@ -152,6 +156,19 @@ public sealed partial class HostSession
         _cursorPlacement = placementBody;
         _cursorSelect = live.SelectCursor;
         _cursorLifecycle = new RawCursorLifecycle(Pool, types, drop, life, live);
+        var positionHooks = new CursorPositionHooks { Activate = _cursorLifecycle.Activate, CreatePreviews = live.CreatePreviews, SelectCursor = live.SelectCursor };
+        positionBody = new RawCursorPosition(drop, placing, Gameplay.CursorGlobals.SnapToGrid, Gameplay.Camera.Snapshot, positionHooks, Pool.Edition);
+        _cursorPosition = positionBody;
+    }
+
+    /// <summary>현재 포인터로 실제 위치를 갱신하고 정지한 경우에도 배치 상태를 재조회한다.</summary>
+    public void MoveCursor(int x, int y)
+    {
+        RequireWorldEffectLifetime();
+        RawCursorPosition position = _cursorPosition ?? throw new InvalidOperationException("세션 커서 위치 미연결");
+        float oldX = Gameplay.Cursor.X, oldY = Gameplay.Cursor.Y;
+        position.Update(x, y);
+        if (Gameplay.Cursor.X == oldX && Gameplay.Cursor.Y == oldY) _ = RefreshCursorPlacement();
     }
 
     /// <summary>실제 미리보기 SID를 현재 커서에 취득한다. 입력 경로의 Take 호출자다.</summary>
