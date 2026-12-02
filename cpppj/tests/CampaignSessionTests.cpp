@@ -4387,6 +4387,30 @@ TEST_CASE(CampaignArcSpire_ActualKernelAttackAndDeletion) {
     std::cout<<"아크 스파이어 실제 Kernel: HP"<<hp<<"→"<<after<<"/빔 소리"<<zaps<<"/부모 삭제·예약 반납/SP"<<funds<<'\n';
 }
 
+// 두 스파이어 사이의 적 워크샾 두 채/건물형 유닛을 실제 정기 피해로 파괴하며 같은 오류의 유무를 확인한다.
+TEST_CASE(CampaignArcSpire_TwoFactoriesAndBuildingNaturalDestruction) {
+    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
+    const std::array<std::array<std::uint32_t,3>,3> profiles{{{86,86,75},{87,88,75},{88,86,75}}}; // 워크샾 세 계열과 윈드 배터리를 실제 생성한다.
+    for (const auto& profile:profiles) { // 각 계열은 같은 실제 자산의 독립 Session에서 검사한다.
+        SessionServicesFixture external;auto services=external.Services();std::size_t zaps{};const auto sound=services.sound.playOnceAt; // 외부 음향 요청만 관찰한다.
+        services.sound.playOnceAt=[&](float x,float y,SoundHandle token,std::uint32_t first,std::uint32_t second) { if (token==external.names.Lookup("shortZap.wav")) ++zaps;return sound(x,y,token,first,second); };
+        auto fort=FortTemplate::Parse(assets.files.Read("d/Vicious.fort"),assets.game.TypeTable());
+        RawCampaignSession session(assets.game,assets.files,std::move(fort),"Vicious",std::move(services));session.Load();auto core=session.Core();
+        const auto source=session.World().Create(149,2),other=session.World().Create(149,2);core.owner.Set(source,1);core.owner.Set(other,1); // 실제 생성/소유자 부모를 통과한 두 동맹이다.
+        session.World().Pop(source,180,240,0);session.World().Pop(other,224,240,0);
+        std::array<Sid,3> victims{};const std::array<float,3> positions{194,208,216}; // 발자국이 겹치지 않도록 원문 범위45 안에 배치한다.
+        for (std::size_t index=0;index<profile.size();++index) { // 지면/HP/사망 결과를 주입하지 않고 실제 Pop만 실행한다.
+            victims[index]=session.World().Create(profile[index],2);core.owner.Set(victims[index],2);session.World().Pop(victims[index],positions[index],240,0);CHECK(!(core.pool.Slot(victims[index])[11]&4U));
+        }
+        GameClock clock; // 장치 시각만 진행하며 게임 결과는 읽기만 한다.
+        for (std::uint32_t frame=1;frame<=6000;++frame) session.RunFrame(clock.Capture(frame*25),false); //150초의 실제 예약/빔/피해/파편/삭제다.
+        for (const auto victim:victims) CHECK(core.pool.Slot(victim)[11]&1U); // 적 세 객체가 자연 피해로 반납됐는지 확인한다.
+        CHECK(!(core.pool.Slot(source)[11]&7U) && !(core.pool.Slot(other)[11]&7U));CHECK(core.processes.FindEvent(source,0) && core.processes.FindEvent(source,0)->Count()>100);
+        CHECK(zaps>100);CHECK(!core.destroy.PreDepth() && !core.destroy.PostDepth());
+        std::cout<<"Vicious 아크 스파이어 적 워크샾 "<<profile[0]<<'/'<<profile[1]<<"·건물"<<profile[2]<<": 150초/빔"<<zaps<<"/적 세 객체 자연 파괴\n";
+    }
+}
+
 // 원본0x61 수신은 폴TYPE를 검사하지 않는다. 두78은 수신/표시 검사의 명시 참조이며145의자연포획검사와구분한다.
 TEST_CASE(CampaignAcidZap_ActualPacketCapturePixelsAndNaturalExpiry) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);std::size_t cases{},totalPixels{},sounds{},lost{};

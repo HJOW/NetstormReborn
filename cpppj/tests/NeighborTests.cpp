@@ -180,6 +180,18 @@ void Replay(const char* edition) {
     CHECK(firstCount==288 && eventCount==288);
 }
 }
+// 사용자 재현의 실제 Dude 좌표에서0×0 중심/모서리를 허용하고 손상 치수는 계속 거부한다.
+TEST_CASE(neighbor_zero_footprint_dude_center_and_invalid_bounds) {
+    Scene scene(OriginalEdition::Patch1078);const float x=169.4014892578125F,y=115.5985107421875F; // 사용자 스택의 실제 float 입력이다.
+    auto raw=scene.pool.AllocatedBytes(kSource);std::fill(raw.begin(),raw.end(),std::uint8_t{});raw[10]=70;Put(raw,14,std::bit_cast<std::uint32_t>(x));Put(raw,18,std::bit_cast<std::uint32_t>(y));
+    RawSquidNeighbors neighbors(scene.pool,scene.hash,scene.spots,scene.types,scene.frames);const std::array expected{x,y}; // 같은 실제 슬롯의 중심만 조회한다.
+    CHECK(neighbors.Center(kSource)==expected);const auto rect=neighbors.Footprint(kSource);CHECK(rect.left==x && rect.top==y && rect.right==x+1 && rect.bottom==y+1);
+    neighbors.BindCurrentTypes(scene.types);
+    for (const auto size:std::array<std::array<std::int32_t,2>,4>{{{-1,0},{0,-1},{257,0},{0,257}}}) { // 정상0과 손상 범위를 구별한다.
+        scene.types[70].footX=size[0];scene.types[70].footY=size[1];CHECK(Throws([&] { static_cast<void>(neighbors.Center(kSource)); }));
+    }
+}
+
 // 세 PE는 같은 시나리오라도 각 실행 파일에서 직접 얻은 관찰을 사용한다.
 TEST_CASE(neighbor_patch_x86_first_and_bridge_event) { Replay("originals"); }
 // CD 판본의 바이트 프레임/일반 해시 가상 필터 경로도 검사한다.
