@@ -17,3 +17,5 @@ Electron 전체315/315(377.672초, `elecpj/out/e1592-electron-tests.log`), 최�
 실제 창 최종 결과는 `elecpj/out/e1592-live-final/report.json`이다. HJOW-Athlon 실행 확인 예외를 적용했다. TEST01 목록 열기→실제 Edit ▸ Save as→저장본 재열기→Game ▸ Main Menu의 Cancel/No/Yes→목록 재열기→실제 Create New Map/이름 키 입력→LiveExitFresh 저장 복귀→목록 재열기→No 복귀를 수행했다. 12개 관측에서 편집7곳은 editor1·loaded/worldBound true·자연40프레임을 통과했다(프레임160/362/443/660/817/1007/1144). 메뉴5곳은 World/대여/Editor/Guide가 없고 current/pending 빈 이름·phase4·next0·음악 battle0·전투 구동기 없음이다. Save as/Cancel 직후 같은 World·재열기 뒤 다른 World와 No 전후 파일 바이트 동일도 확인했다. 실제 메뉴/빈 신규 월드/복귀 화면을 육안 검사했다. 페이지/console오류0·요청371·외부HTTP0·process/require 비노출이다.
 
 후반 창 검사 도구의 대기는 제품 오류가 아니었다. 목록은 실제 파일명 `livesavedcopy`를 반환하지만 도구가 `LiveSavedCopy`와 대소문자까지 비교했다. 최종 실행의 실제 요청/반환 이름을 기록하고 원문 ASCII 대소문자 무시 규칙으로 비교해 바로잡았다. 표시 제목이 중복되어도 인자가 일치하는 실제 행을 마우스로 누르게 보완했다. 이 두 도구 보완은 게임의 파일명/카탈로그 정책을 바꾸지 않는다. 중간 실패 결과 `e1592-live-verified`·`e1592-live-all-exit`도 보존한다.
+
+E1593 후속에서 [고정 checkpoint 삭제 API](elecpj-saved-state-delete-20261202.md)를 연결했다. 결과 분기는 실제 삭제 뒤 미연결 결과 음악 위치에서 멈춘다. 최근 저장 질문/재접속·결과 음악/잠금·LAN 복구 거래와 나머지 특별 복귀는 계속 후속이다.

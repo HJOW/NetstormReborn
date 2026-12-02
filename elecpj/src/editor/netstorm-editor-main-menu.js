@@ -6,6 +6,7 @@ import { prepareNativeFortState } from './native-fort-state.js';
 import { applyExistingEditorAfterCheckpoint } from './existing-editor-after-checkpoint.js';
 import { checkStartupState } from './startup-state-check.js';
 import { makeClientSavedStateReader } from './client-saved-state-reader.js';
+import { deleteClientSavedState } from './client-saved-state-delete.js';
 
 // 아직 연결하지 않은 선택 분기는 그 도달 위치에서 거부한다. 앞선 Native 효과를 되돌리거나 성공값으로 덮지 않는다.
 function missing(branch) { throw new Error('편집 메인 메뉴의 선택된 실제 장치 미연결:' + branch); }
@@ -23,12 +24,12 @@ export function installNetstormEditorMainMenu(app, context, devices, state, save
     // 메뉴 곡은 실제 앱의 메뉴 반복 재생기를 사용한다. 전투용 begin으로 원소 곡/RNG를 다시 시작하지 않는다.
     const requestMusic = (name) => {
         if (name === 'ser22.mus' && !context.storage.ownerMode.battle) { app._endSceneMusic(); app._playMenuMusic(); return; }
-        if (!app._sceneMusic) app._beginSceneMusic(); app._sceneMusic?.request(name);
+        if (typeof controls.requestMusic !== 'function') missing('결과/출처 음악과 잠금'); controls.requestMusic(name);
     };
     const hud = (command) => { app._campaignProduction.ui.routeHudModeCommands(true); app._clientGump.input().route(command, 1, 0, true); };
     return installNativeMainMenuState(globals, {
         configInt: (key) => data.readInt(key, 0).value, request: (selected) => state.request(selected),
-        deleteSavedState: () => controls.deleteSavedState ? controls.deleteSavedState() : missing('결과 저장 파일 삭제'), requestMusic,
+        deleteSavedState: () => controls.deleteSavedState ? controls.deleteSavedState() : deleteClientSavedState(context.editor.fileNames, savedState), requestMusic,
         sourceBackground: (type) => {
             const record = context.storage.types[type]; if (!record) throw new RangeError('메인 메뉴 출처 TYPE 범위');
             return data.files.read('d/' + record.name + '.gif') !== null ? record.name : null;

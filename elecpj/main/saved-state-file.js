@@ -1,4 +1,4 @@
-// 사용자 Saves/!state.dat 한 파일의 실제 순차 읽기만 제공한다. 경로 입력·쓰기·Node 핸들을 renderer에 주지 않는다.
+// 사용자 Saves/!state.dat 한 파일의 실제 순차 읽기/삭제만 제공한다. 경로 입력·쓰기·Node 핸들을 renderer에 주지 않는다.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -24,6 +24,11 @@ class SavedStateFile {
     }
     // 원문 GetFileAttributes처럼 디렉터리도 존재하며 열기에서 실패한다.
     exists() { return this.#status() === null ? 0 : 1; }
+    // 고정 파일만 삭제하고 원문 unlink의0/-1을 돌려준다. Node의 Windows unlink가 readonly를 지울 수 있어 쓰기 비트가 없는 파일은 먼저 거부한다.
+    remove() {
+        const status = this.#status(); if (status === null || !status.isFile() || (status.mode & 0o222) === 0) return -1;
+        try { this.#io.unlinkSync(this.#file); return 0; } catch { return -1; }
+    }
     // 실제 open이 끝난 뒤에만 lease를 게시한다. 이전 lease를 새 열기로 덮지 않는다.
     open() {
         if (this.#descriptor !== null) throw new Error('저장 상태 파일의 이전 읽기가 반납되지 않았습니다.');
@@ -52,7 +57,7 @@ function makeSavedStateFileHandler({ file, isTrustedSender, onError = null }) {
             const request = args[0]; if (!request || Object.getPrototypeOf(request) !== Object.prototype || typeof request.op !== 'string') throw new TypeError('저장 상태 요청이 올바르지 않습니다.');
             const fields = request.op === 'read' ? ['op', 'token', 'length'] : request.op === 'close' ? ['op', 'token'] : ['op']; if (Object.keys(request).length !== fields.length || fields.some((key) => !Object.hasOwn(request, key))) throw new TypeError('허용하지 않은 저장 상태 요청 필드입니다.');
             let value;
-            if (request.op === 'path') value = file.path(); else if (request.op === 'exists') value = file.exists(); else if (request.op === 'open') value = file.open(); else if (request.op === 'read') value = file.read(request.token, request.length); else if (request.op === 'close') file.close(request.token); else throw new Error('허용하지 않은 저장 상태 연산입니다.');
+            if (request.op === 'path') value = file.path(); else if (request.op === 'exists') value = file.exists(); else if (request.op === 'remove') value = file.remove(); else if (request.op === 'open') value = file.open(); else if (request.op === 'read') value = file.read(request.token, request.length); else if (request.op === 'close') file.close(request.token); else throw new Error('허용하지 않은 저장 상태 연산입니다.');
             event.returnValue = { ok: true, value };
         } catch (error) { try { onError?.(error); } catch { /* 로그 실패가 원래 장치 오류를 바꾸지 않는다. */ } event.returnValue = { ok: false, error: String(error?.message ?? error).slice(0, 2048) }; }
     };

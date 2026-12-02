@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
+import path from 'node:path';
 import { createRequire } from 'node:module';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
@@ -132,5 +133,17 @@ test('제품 기본 intro 미기재는 실제39·영상 부재40·41 뒤 같은 
         s.state.request('IntroExit'); s.state.poll(); s.state.poll(); app._runCampaignInputFrame(); s.state.saveGoMain({ code: SAVE_GO_MAIN, x: 0, y: 0 });
         assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 3); assert.equal(blocks.old[0], 41); assert.equal(blocks.next[0], 4); assert.equal(app._campaignWorld, null); assert.equal(app._gameData.readInt('intro', 0).value, 1);
         assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 4);
+    } finally { s.state.dispose(); }
+});
+
+test('결과 State3는 실제 사용자 checkpoint만 삭제한 뒤 미연결 결과 음악 위치에서 멈춘다', (t) => {
+    const s = scene(t), { app } = s, blocks = app._clientLocal.state(); app._gameData.set('intro', 1);
+    try {
+        s.state.request('ResultDelete'); s.state.poll(); s.state.poll(); app._runCampaignInputFrame(); const world = app._campaignWorld;
+        const target = s.savedState.path(), legacy = s.sourceRoot + '/d/!state.dat'; fs.mkdirSync(path.dirname(target), { recursive: true });
+        fs.writeFileSync(target, '삭제할 시험 checkpoint'); fs.writeFileSync(legacy, '설치 자료 보존');
+        app._clientSceneMusicState.resultState = 1; s.state.saveGoMain({ code: SAVE_GO_MAIN, x: 0, y: 0 }); assert.throws(() => s.state.poll(), /결과\/출처 음악과 잠금/);
+        assert.equal(s.savedState.exists(), 0); assert.equal(fs.readFileSync(legacy, 'utf8'), '설치 자료 보존'); assert.equal(app._campaignWorld, world);
+        assert.equal(blocks.phase[0], 4); assert.equal(blocks.current[0], 3); assert.equal(blocks.next[0], 0); assert.equal(app._clientSceneMusicState.resultState, 1);
     } finally { s.state.dispose(); }
 });
