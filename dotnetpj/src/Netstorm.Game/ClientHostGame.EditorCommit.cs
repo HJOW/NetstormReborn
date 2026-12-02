@@ -7,6 +7,29 @@ namespace Netstorm.Client.Host;
 // State 공통 확정과 Editor 수신 등록의 제품 Game 부모다. 2026-12-02 H-1f1c2에서 추가됐다.
 public sealed partial class ClientHostGame
 {
+    /// <summary>자동 Fort 설치가 보유한 실제 수신 등록 세대다. Session 정리 전까지 유지한다.</summary>
+    private PacketRegistrationLease? _nativeEditorPacketLease;
+
+    /// <summary>공통 State 확정 뒤 현재 Editor 수신을 설치하고 마지막에 같은 Session을 공개한다.</summary>
+    /// <remarks>사용법은 실제 State Poll이 정상 복귀한 뒤 호출한다. 등록 중 실패하면 앞선 대여를 보관해 State 정리에서 반납한다.</remarks>
+    private void CompleteNativeEditorInstall()
+    {
+        HostSession session = _missionSession ?? throw new InvalidOperationException("Editor 최종 공개의 실제 Session 없음");
+        var dispatch = (_nativeEditorTransport ?? throw new InvalidOperationException("Editor 최종 공개의 실제 전송 없음")).Dispatch;
+        if (_nativeEditorPacketLease is not null) throw new InvalidOperationException("Editor 최종 공개의 수신 등록 중복");
+        session.ConfirmExistingEditorInstall(_localState);
+        PacketRegistrationLease lease = BeginNativeSessionPacketLease(session, dispatch, _surfaceGlobals.Storage);
+        _nativeEditorPacketLease = lease;
+        NativeSessionPacketReceivers.Bind(dispatch, session.Gameplay, _surfaceGlobals.Storage, session);
+        PublishNativeEditorLoaded(session, _localState, lease);
+    }
+
+    /// <summary>실제 Editor 수신 등록 세대를 한 번 반납하고 이전 등록을 복원한다.</summary>
+    private void ReleaseNativeEditorPackets()
+    {
+        _nativeEditorPacketLease?.Dispose(); _nativeEditorPacketLease = null;
+    }
+
     /// <summary>현재 State 전체 공통 확정 뒤 실제 Editor 수신 등록을 대여한다.</summary>
     /// <param name="session">같은 실제 Game에 공개된 현재 Session이다.</param>
     /// <param name="owner">같은 실제 State owner다.</param>

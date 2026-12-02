@@ -286,6 +286,7 @@ public sealed partial class ClientHostGame : Game
             _nativeMovies?.Dispose(); _nativeMovies = null;
             _nativeTitleBitmaps?.Dispose(); _nativeTitleBitmaps = null; _nativeTitlePump?.Dispose(); _nativeTitlePump = null;
             ClearNativeThunderFlashes();
+            ReleaseNativeEditorPackets();
             _connections.ShutdownDevices();
             _nativeEditorTransport?.Dispose(); _nativeEditorTransport = null;
             // 전체 HUD의 파생 분배와 소유 노드를 자식 공장보다 먼저 반납한다.

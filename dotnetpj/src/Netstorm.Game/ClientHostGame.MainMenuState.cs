@@ -115,11 +115,21 @@ public sealed partial class ClientHostGame
         {
             if (_nativeEditorTransport?.Dispatch.Registrations.ConnectionCallbackActive() == true) throw new InvalidOperationException("현재 Editor 패킷 callback 안의 Native Poll 금지");
             EnsureNativeStateDispatcher().Poll();
+            // Guide 요청은 다음 State가 소비하므로 현재 Fort를 공개하지 않는다.
+            if (BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) != 7)
+                CompleteNativeEditorInstall();
             return;
         }
         if (next != 3 && next is not (>= 39 and <= 42) && !(next == 4 && _nativeStateDispatcher is not null)) return;
         if (_nativeEditorTransport?.Dispatch.Registrations.ConnectionCallbackActive() == true) throw new InvalidOperationException("현재 Editor 패킷 callback 안의 Native Poll 금지");
         EnsureNativeStateDispatcher().Poll();
+        // State3의 Fort continuation은 일반 메뉴 복원이 아닌 같은 Session 확정 경로다.
+        if (next == 3 && _missionSession is { EditorUiTailReady: true })
+        {
+            if (BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) != 7)
+                CompleteNativeEditorInstall();
+            return;
+        }
         if (next != 4 && BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Phase.Span) == 3 && BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) == 4)
             PublishNativeMainMenuState();
     }
