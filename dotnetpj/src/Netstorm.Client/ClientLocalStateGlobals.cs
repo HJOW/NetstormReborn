@@ -59,7 +59,11 @@ public sealed class ClientLocalStateGlobals
     /// <summary>State+80이 가리키는 실제 가변 Zone 할당 장부다.</summary>
     public RawPacketCopies ZonePackets { get; } = new();
     /// <summary>이전 handle의 NUL을 포함하는 고정64바이트다.</summary>
-    public Memory<byte> PreviousHandle { get; } = new byte[64];
+    public Memory<byte> PreviousHandle => _previousHandle;
+    /// <summary>저장 writer와 reader가 함께 빌리는 같은 이전 이름 물리다.</summary>
+    internal byte[] PreviousHandleBuffer => _previousHandle;
+    /// <summary>현재 Client 수명에서 유지하는 이전 이름 64바이트다.</summary>
+    private readonly byte[] _previousHandle = new byte[64];
     /// <summary>설정이 읽고 쓰는 현재 Test Battle 주소64바이트다.</summary>
     public Memory<byte> TestBattleAddress { get; } = new byte[64];
     /// <summary>00546908의 실제51×144바이트 기록이다.</summary>

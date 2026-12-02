@@ -82,7 +82,8 @@ public sealed class HostSavedStateTests
         (_, var readHooks, _, _, _) = MemoryHooks(new byte[300], "x");
         session.BuildSavedStateDevices(hooks, readHooks);
         SavedStateWriteGlobals globals = session.SavedStateWriteGlobals;
-        Assert.NotNull(globals.MissionPost); Assert.False(globals.MissionPost!());
+        Assert.NotNull(globals.MissionPost); Assert.Equal(session.WorldGlobals.MissionPost, globals.MissionPost!());
+        session.WorldGlobals.MissionPost = false; Assert.False(globals.MissionPost!());
         Assert.NotNull(globals.PlayerKnown); Assert.True(globals.PlayerKnown!());
         Assert.NotNull(globals.Checking); Assert.False(globals.Checking!());
         Assert.NotNull(globals.LocalOwner); Assert.Equal(1u, globals.LocalOwner!());
@@ -111,7 +112,13 @@ public sealed class HostSavedStateTests
         Assert.Equal(9u, session.SavedStateRestoreSubscriber.Value);
         Assert.Same(session.SavedStatePreviousHandle, globals.PreviousHandle);
         Assert.NotNull(globals.Tail); Assert.Equal(3, globals.Tail!.Length);
-        Assert.All(globals.Tail!, tail => Assert.Throws<InvalidOperationException>(() => tail!()));
+        Assert.Same(session.LocalState.RestoreOwner, session.SavedStateRestoreOwner); Assert.Same(session.LocalState.RestoreSubscriber, session.SavedStateRestoreSubscriber);
+        session.SavedStatePreviousHandle[0] = 88; Assert.Equal(88, session.LocalState.PreviousHandle.Span[0]);
+        game.GameAux.SavedGeyserCountBox.Value = 11; session.LocalState.SourceType.Value = 12; session.LocalState.GameTicks.Value = 13;
+        Assert.Equal(new uint[] { 11, 12, 13 }, globals.Tail!.Select(tail => tail!()).ToArray());
+        var read = session.SavedStateReadGlobals;
+        Assert.Same(game.GameAux.SavedGeyserCountBox, read.Tail[0]!()); Assert.Same(session.LocalState.SourceType, read.Tail[1]!()); Assert.Same(session.LocalState.GameTicks, read.Tail[2]!());
+        session.WorldGlobals.MissionPost = true; Assert.True(globals.MissionPost!()); session.WorldGlobals.MissionPost = false;
         session.LocalState.LoginEnd.Value = 2.5;
         Assert.NotNull(globals.LoginEnd); Assert.Equal(2.5, globals.LoginEnd!());
     }
@@ -175,5 +182,20 @@ public sealed class HostSavedStateTests
             System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(records.AsSpan(player * 180 + 0x58), 0x2000u + (uint)player);
         }
         return records;
+    }
+    /// <summary>같은 실제 전역의 꼬리를 저장 결과에 기록하고 복구 슬롯도 공유한다.</summary>
+    [Fact]
+    public void SessionWriteUsesCurrentSharedTailAndRestoreSlots()
+    {
+        var (session, game) = Scene(); session.WorldGlobals.MissionPost = false;
+        var (hooks, readHooks, stream, _, closes) = MemoryHooks(new byte[300], "x");
+        session.GameAux.SavedGeyserCountBox.Value = 11; session.LocalState.SourceType.Value = 12; session.LocalState.GameTicks.Value = 13; session.LocalState.LoginEnd.Value = 1;
+        session.PlayerRecords[180 + 12] = (byte)'N'; session.BuildSavedStateDevices(hooks, readHooks); session.PollSavedStateWrite(true);
+        byte[] bytes = stream.ToArray(); Assert.True(bytes.Length >= 16); Assert.Equal(1, closes());
+        Assert.Equal(11u, System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 16)));
+        Assert.Equal(12u, System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 12)));
+        Assert.Equal(13u, System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 8)));
+        Assert.Equal(1u, System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 4)));
+        Assert.Equal(1u, session.LocalState.RestoreOwner.Value); Assert.Equal(5u, session.LocalState.RestoreSubscriber.Value); Assert.Equal((byte)'N', session.LocalState.PreviousHandle.Span[0]);
     }
 }
