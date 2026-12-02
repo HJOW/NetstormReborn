@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
@@ -96,9 +97,31 @@ public sealed partial class HostSession
         };
         live.QueryCursor ??= () => placementBody.Query();
         live.Source ??= preview => RawContainedLink.CommonContainedParent(Pool, preview);
-        live.SourceNotice ??= (_, _, _) => throw new InvalidOperationException("커서 연관 통지 실제 장치 미연결(R6)");
-        live.Detach ??= (_, _) => throw new InvalidOperationException("커서 연관 해제 실제 장치 미연결(R6)");
-        live.Unpop ??= (sid, flags) => UnpopWorldObject(sid, flags);
+        // 현재 VT로 공통 Form과 월드 객체를 구분해 원래 가상 분리·복귀를 선택한다.
+        bool CommonCursorForm(int sid)
+        {
+            uint table = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid)); var forms = new RawSquidForms(Pool);
+            // 원문의 네 Form 생성자만 같은 공통 가상 몸체를 공유한다.
+            foreach (uint type in new uint[] { 1, 2, 3, 6 }) if (table == forms.Vtable(type)) return true;
+            return false;
+        }
+        var notice = new RawContentParentNotice(Pool, NotifyProductionParentContent);
+        live.SourceNotice ??= (parent, form, reason) => { RequireWorldEffectLifetime(); notice.Notice(parent, form, reason); };
+        live.Detach ??= (sid, flags) =>
+        {
+            RequireWorldEffectLifetime();
+            if (CommonCursorForm(sid)) (_fortFactory ?? throw new InvalidOperationException("커서 Form 공장 미연결")).UnpopForm(sid);
+            else UnpopWorldObject(sid, flags);
+        };
+        live.Unpop ??= (sid, flags) =>
+        {
+            RequireWorldEffectLifetime();
+            if (CommonCursorForm(sid)) { (_fortFactory ?? throw new InvalidOperationException("커서 Form 공장 미연결")).PopForm(sid, flags); return; }
+            ReadOnlySpan<byte> raw = Pool.Slot(sid);
+            float x = BitConverter.UInt32BitsToSingle(BinaryPrimitives.ReadUInt32LittleEndian(raw[14..]));
+            float y = BitConverter.UInt32BitsToSingle(BinaryPrimitives.ReadUInt32LittleEndian(raw[18..]));
+            PopWorldObject(sid, x, y, flags);
+        };
         live.Destroy ??= (sid, flags) => DestroyWorldObject(sid, flags);
         live.RemoveProcess ??= (token, flags) => processes.Kill(CurrentCursorProcess(token), flags);
         live.CreateMana ??= (parent, form) => ShowCursorMana(parent, form).Token();
