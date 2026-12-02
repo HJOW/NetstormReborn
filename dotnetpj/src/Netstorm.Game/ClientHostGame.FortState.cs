@@ -110,4 +110,16 @@ public sealed partial class ClientHostGame
         InitializeNativeRendererView(); storage.Chunks.Reset(); storage.Chunks.Mode = 1;
         RawMissionBattleOptions.Reset(OriginalEdition.Patch1078, _gameplay.BattleOptions); _gameplay.StateAuxFC4.Value = 0;
     }
+
+    /// <summary>State1/2의 실제 Editor 외곽 진입점을 준비한다. 공통 prefix 뒤 실제 Session 조립으로 이어간다.</summary>
+    /// <param name="selected">요청된 State 번호다. 1/2만 받는다.</param>
+    /// <returns>계속 진행할 실제 미션 Session이다. 호출자가 checkpoint·후반 UI·최종 공개로 잇는다.</returns>
+    /// <remarks>사용법은 State1/2 부모에서 호출한다. 원문 InstallExistingEditorState의 선택 계약·공통 prefix·Session 조립 순서와 같다. 파일·월드·꼬리·확정·수신·공개는 후속 단위에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    public HostSession InstallNativeExistingEditorState(uint selected)
+    {
+        if (selected != 1 && selected != 2) throw new InvalidOperationException("실제 Edit State1/2 외곽 계약");
+        if (_editor is null) throw new InvalidOperationException("실제 Edit State1/2 장기 장치 없음");
+        PrepareNativeFortState(true);
+        return PrepareNativeExistingEditorSession();
+    }
 }
