@@ -2498,3 +2498,5 @@ cpppj/src/client/RawCursorActions.cpp	Netstorm.Client/Input/RawCursorActions.cs	
 cpppj/src/client/RawCursorActions.h	Netstorm.Client/Input/RawCursorActions.cs	76e3c4531cc94206f4342e8c16db948eb4917cef	session
 cpppj/src/client/RawCursorDrop.cpp	Netstorm.Client/Input/RawCursorDrop.cs	ffd35d367b8d062b47bd876b0b57081a6962b2f1	L1
 cpppj/src/client/RawCursorDrop.h	Netstorm.Client/Input/RawCursorDrop.cs	ffd35d367b8d062b47bd876b0b57081a6962b2f1	L1
+cpppj/src/client/RawCursorReturnPiece.cpp	Netstorm.Client/Input/RawCursorReturnPiece.cs	fc56410a7ddd88b027b5365e08328dcc85332cce	L1
+cpppj/src/client/RawCursorReturnPiece.h	Netstorm.Client/Input/RawCursorReturnPiece.cs	fc56410a7ddd88b027b5365e08328dcc85332cce	L1
