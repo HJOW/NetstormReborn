@@ -63,6 +63,12 @@ export function buildMissionLoadingMessageBody(formatted, cancelText) {
     return body;
 }
 
+// 메뉴의 동기 작업 안내를 같은 cf570 본문으로 만든다. 원문 ~. 표식으로 Cancel/LeaveBattle을 생략하며 미션 상태는 바꾸지 않는다.
+export function buildMenuLoadingMessageBody(formatted) {
+    const text = visibleText(String(formatted));
+    return buildMissionLoadingMessageBody(text.startsWith('~.') ? text : '~.' + text);
+}
+
 // 본문 조립 → 현재 transient 검색 → 기존 갱신 또는 새 생성/현재 created 검색 → 현재 serial 저장 순서이다. (2026-11-12 WB04-E339)
 export function showMissionLoadingMessage(state, formatted, hooks) {
     const source = { text: buildMissionLoadingMessageBody(formatted, hooks?.cancelText) };

@@ -199,7 +199,7 @@ import { TerrainPreview } from './ui/terrain-preview.js';
 import { PopupMenu } from './ui/popup-menu.js';
 import { buildPopupItems } from './ui/option-menus.js';
 import { createTellWindow } from './ui/tell-window.js';
-import { createMissionLoadingWindow, missionLoginProgressText } from './ui/mission-loading-window.js';
+import { createMissionLoadingWindow, createMenuLoadingWindow, missionLoginProgressText } from './ui/mission-loading-window.js';
 import { TELL_TIP_COMMAND, dispatchTellTip } from './ui/tell-tip.js';
 import { applyScriptConfig, parseScriptCommand } from './ui/script-command.js';
 import { dispatchHelpLink } from './ui/help-link.js';
@@ -749,6 +749,8 @@ export class Netstorm {
         this._campaignWorld = null; this._campaignWorldMissionToken = 0; this._campaignUserInput = null; this._campaignCursor = CURSOR_NORMAL; this._campaignCamera = null;
         // 현재 메뉴에 표시한 미션 진행 창의 소유 수명이다.
         this._missionLoadingWindow = null;
+        // 메뉴 작업 안내의 소유 창이다. 미션 로그인 안내와 독립적으로 열고 닫는다.
+        this._menuLoadingWindow = null;
         // init 때 저장해 둔 루트 인라인 스타일이다. destroy 가 되돌린다.
         this._savedRootStyle = null;
         // 비동기 로딩 결과가 오래된 것인지 가리는 세대 번호다. destroy/재시도 때마다 올라간다.
@@ -1623,6 +1625,24 @@ export class Netstorm {
     _closeMissionLoading() {
         const window = this._missionLoadingWindow; if (!window) return;
         window.close(); this._missionLoadingWindow = null;
+        if (this._mainMenu?.dialog === window) { this._mainMenu.setDialog(null); this._displayDirty = true; }
+    }
+
+    // 메뉴 작업 안내를 미션/Guide/게임 시계 변경 없이 표시한다. 표시 직후의 화면 출력과 비동기 작업 진행은 호출자가 맡는다.
+    showMenuLoading(message) {
+        const menu = this._mainMenu;
+        if (!menu) throw new Error('메뉴 작업 안내의 실제 메뉴 수명 누락');
+        const next = createMenuLoadingWindow({ message, resources: this._resources, gameData: this._gameData,
+            screen: { width: menu.width, height: menu.height }, nowSeconds: this._frameSeconds, now: () => this._frameSeconds });
+        this._menuLoadingWindow?.close(); this._menuLoadingWindow = next; menu.setDialog(next); this._displayDirty = true;
+        return next;
+    }
+
+    // 자기 메뉴 작업 안내만 닫는다. 그 사이 새로 열린 목록/오류 창은 유지한다. 반복 호출도 안전하다.
+    closeMenuLoading() {
+        const window = this._menuLoadingWindow;
+        if (!window) return;
+        window.close(); this._menuLoadingWindow = null;
         if (this._mainMenu?.dialog === window) { this._mainMenu.setDialog(null); this._displayDirty = true; }
     }
 

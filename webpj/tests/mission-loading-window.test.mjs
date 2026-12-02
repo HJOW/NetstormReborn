@@ -7,7 +7,7 @@ import { Netstorm } from '../www/netstorm.js';
 import { GameData } from '../www/assets/game-data.js';
 import { buildMenuResources } from '../www/assets/menu-assets.js';
 import { LocalMissionProgress } from '../www/core/raw-local-mission-state.js';
-import { createMissionLoadingWindow, missionLoginProgressText } from '../www/ui/mission-loading-window.js';
+import { createMissionLoadingWindow, createMenuLoadingWindow, missionLoginProgressText } from '../www/ui/mission-loading-window.js';
 import { MainMenuScreen } from '../www/ui/main-menu.js';
 import { IndexedSurface } from '../www/render/indexed-surface.js';
 import { DATA_ROOT, readDataMap } from './helpers.mjs';
@@ -16,6 +16,39 @@ import { DATA_ROOT, readDataMap } from './helpers.mjs';
 const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8'));
 const files = readDataMap(manifest.files.filter((entry) => entry.bundle === 'menu').map((entry) => entry.path));
 const resources = buildMenuResources(files);
+
+// 메뉴 안내도 cf570 ~. 경로와 같은 픽셀을 내고 미션 취소 명령을 생성하지 않는다.
+test('메뉴 작업 안내: 같은 돌 창·한국어·네 화면비·취소 없음', () => {
+    const data = GameData.build({ files, language: 'english' });
+    // 실제 지원 논리 화면비의 배치와 그림을 원래 미션 안내의 버튼 생략 경로와 대조한다.
+    for (const height of [720, 800, 960, 1024]) {
+        const options = { resources, gameData: data, screen: { width: 1280, height }, message: '불러오는 중\n기다려 주십시오 (25%)' };
+        const window = createMenuLoadingWindow(options), original = createMissionLoadingWindow({ ...options, message: '~.' + options.message, cancelText: '취소', gameData: { substitute: (text) => data.substitute(text), get: (key) => key === 'OkButton' ? '' : data.get(key) } });
+        assert.equal(window.buttons.length, 0); assert.equal(window.content.styleText, original.content.styleText);
+        assert.deepEqual([window.x, window.y, window.baseWidth, window.baseHeight], [original.x, original.y, original.baseWidth, original.baseHeight]);
+        const surface = new IndexedSurface(1280, height), expected = new IndexedSurface(1280, height);
+        window.draw(surface); original.draw(expected); assert.deepEqual(surface.pixels, expected.pixels);
+    }
+});
+
+// 미션 장치를 초기화하지 않은 메뉴에서도 표시/교체/닫기하며 게임 상태와 기존 메뉴 그림을 보존한다.
+test('메뉴 작업 안내: 독립 앱 진입점·교체·다른 창 보호·닫기 후 화면 복원', () => {
+    const app = new Netstorm(); app._resources = resources; app._gameData = GameData.build({ files, language: 'english' });
+    app._mainMenu = new MainMenuScreen({ resources }); app._mainMenu.resize(1024, 768);
+    const state = app.state, guide = app._clientGuide, world = app._campaignWorld, clock = app._gameClock;
+    const before = new IndexedSurface(1024, 768); app._mainMenu.render(before);
+    const first = app.showMenuLoading('Loading\nPlease Wait (0%)');
+    assert.equal(app._mainMenu.dialog, first); assert.equal(app._missionLoadingWindow, null);
+    assert.equal(first.buttons.length, 0);
+    app._mainMenu.resize(1280, 720); assert.equal(first.screen.width, 1280); assert.equal(first.screen.height, 720);
+    const next = app.showMenuLoading('Loading\nPlease Wait (100%)'); assert.equal(first.closed, true); assert.equal(app._mainMenu.dialog, next);
+    app.closeMenuLoading(); app.closeMenuLoading(); assert.equal(next.closed, true); assert.equal(app._mainMenu.dialog, null);
+    app._mainMenu.resize(1024, 768); const after = new IndexedSurface(1024, 768); app._mainMenu.render(after); assert.deepEqual(after.pixels, before.pixels);
+    assert.equal(app.state, state); assert.equal(app._clientGuide, guide); assert.equal(app._campaignWorld, world); assert.equal(app._gameClock, clock);
+    const own = app.showMenuLoading('Loading'); const other = { cancel: () => false, fit: () => {}, place: () => {}, screen: {} }; app._mainMenu.setDialog(other);
+    app.closeMenuLoading(); assert.equal(own.closed, true); assert.equal(app._mainMenu.dialog, other);
+    assert.throws(() => app.showMenuLoading('한'.repeat(256)), /1024BYTE/); assert.equal(app._mainMenu.dialog, other);
+});
 
 // 원본 상태별 번역 뒤 첫 주소와 남은 시간만 치환한다.
 test('미션 진행 문구: 현재 번역과 원본 서식', () => {

@@ -8,13 +8,22 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { REPO_ROOT } from './helpers.mjs';
 import { readRows } from './raw-support.mjs';
-import { buildMissionLoadingMessageBody, showMissionLoadingMessage } from '../www/core/mission-loading-message.js';
+import { buildMissionLoadingMessageBody, buildMenuLoadingMessageBody, showMissionLoadingMessage } from '../www/core/mission-loading-message.js';
 
 // 원본 관측 행이다. 파일이 없으면 재생 검사를 건너뛴다. (2026-11-12 WB04-E339)
 const ROWS = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'mission-loading-message-x86.tsv'));
 // 독립 PE 관측의 두 명시 HTML 노드 토큰이다. (2026-11-12 WB04-E339)
 const FIRST_PARENT = 0x12200000;
 const SECOND_PARENT = 0x12204000;
+
+// 메뉴 작업도 원문 ~. 본문 규칙을 사용하며 첫 NUL·바이트 한도를 그대로 지킨다.
+test('메뉴 작업 안내: 취소 생략·NUL·1024BYTE 경계', () => {
+    assert.equal(buildMenuLoadingMessageBody('Loading\nPlease Wait (0%)'), '~.Loading\nPlease Wait (0%)\n');
+    assert.equal(buildMenuLoadingMessageBody('~.Loading\n'), '~.Loading\n');
+    assert.equal(buildMenuLoadingMessageBody('Loading\0hidden'), '~.Loading\n');
+    assert.equal(buildMenuLoadingMessageBody('A'.repeat(1020)).length, 1023);
+    assert.throws(() => buildMenuLoadingMessageBody('A'.repeat(1021)), RangeError);
+});
 
 // 16진 문자열을 한 글자 한 바이트의 원문 바이트 문자열로 바꾼다(`-` 는 빈 값, UTF-8 재해석 없음). (2026-11-12 WB04-E339)
 function loadingBytes(hex) {

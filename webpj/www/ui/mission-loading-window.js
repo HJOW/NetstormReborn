@@ -1,7 +1,7 @@
 // 미션 로그인 진행 문구를 기존 HTML 대화상자와 표시 문자 부호화에 연결한다.
 // 사용: createMissionLoadingWindow({ message, cancelText, resources, gameData, screen, onCommand }).
 import { displayTextCodec } from '../assets/display-text.js';
-import { buildMissionLoadingMessageBody } from '../core/mission-loading-message.js';
+import { buildMissionLoadingMessageBody, buildMenuLoadingMessageBody } from '../core/mission-loading-message.js';
 import { LocalMissionProgress } from '../core/raw-local-mission-state.js';
 import { prepareDialogContent } from './html-text.js';
 import { TellWindow } from './tell-window.js';
@@ -35,9 +35,18 @@ function wide(text) { return displayTextCodec.decode(Uint8Array.from(text, (char
 
 // 원본 진행 본문·Cancel 메타와 같은 돌 대화상자를 만들고 화면 가운데에 배치한다.
 export function createMissionLoadingWindow({ message, cancelText, resources, gameData, screen, nowSeconds = 0, now = () => 0, onCommand = null, onSound = null }) {
+    return createLoadingWindow({ body: buildMissionLoadingMessageBody(narrow(message), () => narrow(cancelText)), resources, gameData, screen, nowSeconds, now, onCommand, onSound });
+}
+
+// 미션 진입 밖의 메뉴 작업도 같은 돌 창에 표시한다. 명령·취소 단추를 만들지 않으며 호출자가 완료/실패 뒤 close()한다.
+export function createMenuLoadingWindow({ message, ...options }) {
+    return createLoadingWindow({ ...options, body: buildMenuLoadingMessageBody(narrow(message)), defaultButton: false });
+}
+
+// 준비한 표시 바이트 본문으로 같은 HTML 자원·Fit·배치를 적용한다. 두 진입점의 화면 모양과 부호화 경계를 공유한다.
+function createLoadingWindow({ body, resources, gameData, screen, nowSeconds = 0, now = () => 0, onCommand = null, onSound = null, defaultButton = true }) {
     if (!resources || !gameData || !screen || typeof gameData.substitute !== 'function') throw new TypeError('미션 진행 창의 실제 자원·설정·화면 누락');
-    const body = buildMissionLoadingMessageBody(narrow(message), () => narrow(cancelText));
-    const content = prepareDialogContent(wide(body), { substitute: (text) => gameData.substitute(text), okButton: gameData.get('OkButton') ?? undefined });
+    const content = prepareDialogContent(wide(body), { substitute: (text) => gameData.substitute(text), okButton: defaultButton ? gameData.get('OkButton') ?? undefined : '' });
     if (content.empty) throw new Error('미션 진행 창의 표시 본문이 비어 있음');
     const window = new TellWindow({ resources, content, screen, requested: { width: 400, height: 30 }, nowSeconds, now, onCommand, onSound });
     window.fit(); window.place(); return window;
