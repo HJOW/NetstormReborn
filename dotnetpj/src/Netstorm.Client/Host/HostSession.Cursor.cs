@@ -20,6 +20,8 @@ public sealed partial class HostSession
     private Action<uint>? _cursorSelect;
     /// <summary>같은 커서·현재 사정거리 상태를 빌리는 잠금·해제·회전 본체다.</summary>
     private RawCursorActions? _cursorActions;
+    /// <summary>같은 실제 Session의 월드·GUI 내려놓기 본체다.</summary>
+    private RawCursorDrop? _cursorDrop;
 
     /// <summary>실제 입력 경로가 취득·취소를 요청하는 같은 세션 커서 수명이다.</summary>
     public RawCursorLifecycle CursorLifecycle => _cursorLifecycle ?? throw new InvalidOperationException("세션 커서 수명 미연결");
@@ -37,8 +39,9 @@ public sealed partial class HostSession
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <param name="effects">호출자가 미리 묶은 수명 장치다. 비어 있으면 세션 실제 장치와 R6 명시 거부로 채운다.</param>
     /// <param name="placement">호출자가 미리 묶은 배치 장치다. 비어 있으면 세션 실제 장치와 R6 명시 거부로 채운다.</param>
+    /// <param name="dropEffects">호출자가 미리 묶은 내려놓기 장치다. 비어 있으면 세션 실제 장치와 명시 거부로 채운다.</param>
     /// <remarks>2026-11-26 1.046에서 DI-3 커서 호출자용으로 추가했다. 근거: cpppj RawCampaignCursor.cpp의 HandleInput 분기(왼쪽 Drop·0x1b Cancel)와 Take·GumpsChanged·Update 결선이다. 커널 프로세스는 같은 Host에 연결하고, 나머지 UI·음향 및 카메라 장치는 호출자와 R6·DI-4에서 잇는다.</remarks>
-    public void BuildCursorDevices(IReadOnlyList<OriginalTypeRecord> types, CursorLifecycleHooks? effects = null, CursorPlacementHooks? placement = null)
+    public void BuildCursorDevices(IReadOnlyList<OriginalTypeRecord> types, CursorLifecycleHooks? effects = null, CursorPlacementHooks? placement = null, CursorDropHooks? dropEffects = null)
     {
         ArgumentNullException.ThrowIfNull(types);
         if (_cursorLifecycle is not null || _cursorPlacement is not null) throw new InvalidOperationException("세션 커서 장치 중복 연결");
@@ -170,7 +173,30 @@ public sealed partial class HostSession
                 RemoveRange = (parent, type) => { RequireWorldEffectLifetime(); var lookup = new RawContainedLookup(Pool, DestroyWorldObject); _ = lookup.Find(parent, type, 0, true); },
                 CreateRange = live.CreateRange,
             });
+        // 같은 실제 배치·수명·월드와 현재 GUI 경계를 내려놓기에 연결한다.
+        CursorDropHooks dropping = dropEffects?.Copy() ?? new();
+        dropping.QueryCursor ??= placementBody.Query; dropping.PrepareCursor ??= placementBody.Prepare; dropping.Highlight ??= live.Highlight;
+        dropping.PlayDrop ??= () => live.Sound!("droppiece.wav"); dropping.PreviewSource ??= sid => unchecked((uint)live.Source!(sid));
+        dropping.Destroy ??= live.Destroy; dropping.Pop ??= (sid, x, y, flags) => { RequireWorldEffectLifetime(); PopWorldObject(sid, x, y, flags); };
+        dropping.Record ??= (_, _, _, _, _, _) => throw new InvalidOperationException("커서 건설 기록기 실제 장치 미연결(R6)");
+        dropping.PlaceLocal ??= _ => throw new InvalidOperationException("커서 로컬 건설 실제 장치 미연결(R6)");
+        dropping.AddLocalSp ??= live.AddLocalSp; dropping.ShowSp ??= (_, _, _, _) => throw new InvalidOperationException("커서 비용 표시 실제 장치 미연결(R6)");
+        dropping.BattleRefresh ??= () => throw new InvalidOperationException("커서 재접속 상태 저장 실제 장치 미연결(R6)");
+        dropping.InvalidGui ??= _cursorLifecycle.Cancel;
+        dropping.GuiFlags ??= _ => throw new InvalidOperationException("커서 GUI 직접 허용 조회 미연결(R6)");
+        dropping.GuiParent ??= place.Parent;
+        dropping.Detach ??= live.Detach;
+        dropping.Attach ??= (sid, parent, flags) => { RequireWorldEffectLifetime(); if (parent == 0 || parent >= Pool.Capacity || parent > ushort.MaxValue) throw new ArgumentOutOfRangeException(nameof(parent)); AttachSquidMutation(sid, (int)parent, flags); };
+        dropping.GuiReceive ??= (_, _) => throw new InvalidOperationException("커서 GUI 직접 수신 미연결(R6)");
+        dropping.ReturnPiece ??= (_, _, _) => throw new InvalidOperationException("커서 조각 반환 실제 장치 미연결(R6)");
+        dropping.ActivatePreview ??= _cursorLifecycle.Activate; dropping.SelectCursor ??= live.SelectCursor;
+        dropping.Refresh ??= (sid, force, move) => { RequireWorldEffectLifetime(); _ = SelectViaActiveSelection(sid, force, move); };
+        dropping.CloseGump ??= NotifyCursorProcess;
+        _cursorDrop = new RawCursorDrop(Pool, types, drop, dropping);
     }
+
+    /// <summary>현재 Session의 실제 커서를 원문 월드·GUI 경계에 내려놓는다.</summary>
+    public void DropCursor() { RequireWorldEffectLifetime(); (_cursorDrop ?? throw new InvalidOperationException("세션 커서 내려놓기 미연결")).Drop(); }
 
     /// <summary>현재 Session의 실제 중첩 커서 잠금을 실행한다.</summary>
     public void LockCursor(uint skipCursor) { RequireWorldEffectLifetime(); (_cursorActions ?? throw new InvalidOperationException("세션 커서 동작 미연결")).Lock(skipCursor); }

@@ -54,7 +54,20 @@ public sealed partial class ClientHostGame
         BindNativeCursorGumpHooks(session, menu.Tree, placement);
         // 현재 카메라 픽셀을 같은 커서 표시 전역이 직접 읽는다.
         _gameplay.CursorGlobals.Placement.SharedScreenOrigin = _gameplay.Camera.Snapshot.Pixels;
-        session.BuildCursorDevices(_surfaceGlobals.Storage.Types, effects, placement);
+        // GUI의 조회·수신은 재귀 Dispatch가 아닌 실제 대상의 직접 가상 처리다.
+        uint HandleDropGump(uint token, uint code, uint first, uint second)
+        {
+            if (!ReferenceEquals(_missionSession, session) || session.PlayerRecordViewsReleased) throw new InvalidOperationException("커서 내려놓기 Gump의 현재 실제 Session 반납 또는 교체");
+            _ = menu.Tree.Node(token) ?? throw new ArgumentOutOfRangeException(nameof(token), "커서 내려놓기 Gump 토큰 없음");
+            return (menu.Tree.InputHooks.Handle ?? throw new InvalidOperationException("커서 내려놓기 직접 Gump 미연결"))(token, code, first, second);
+        }
+        var dropping = new CursorDropHooks
+        {
+            GuiFlags = token => HandleDropGump(token, 0x0200005f, 0, 0),
+            GuiReceive = (token, form) => { _ = HandleDropGump(token, 0x0200005e, unchecked((uint)form), 0); },
+            ShowSp = ShowNativeFloatingSp,
+        };
+        session.BuildCursorDevices(_surfaceGlobals.Storage.Types, effects, placement, dropping);
     }
 
     /// <summary>커서가 같은 실제 트리의 최상위 대상·재귀 수신·게임 부모 SID를 조회하도록 연결한다.</summary>
