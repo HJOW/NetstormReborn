@@ -96,8 +96,7 @@ public sealed partial class ClientHostGame
             session.BuildBombHealingWorldDevices();
             // 네 직접 피해도 같은 현재 공장·가상 피해와 실제 빔/화면/음향을 빌린다.
             session.BuildBombStrikeWorldDevices((x, y) => audio.PlayEffectAt(x, y, "thunderCrack.wav", 0));
-            // 트리즌도 현재 소유권·펜스·받침/이웃·플레어 본체를 같은 Session에 연결한다.
-            session.BuildBombTreasonWorldDevices();
+            // 트리즌은 checkpoint 뒤 Devastation 준비에서 같은 Session에 연결한다.
             // 장기 Wind/후속 비행도 같은 현재 실제 표적·방향/Player 자료를 사용한다.
             session.BuildGunTargetWorldDevices(assets.Definitions);
             // 비행 제어/검색·피격도 기존 공통 본체/Host·실제 장기 소리와 현재 정지를 빌린다.

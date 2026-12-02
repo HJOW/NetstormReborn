@@ -25,7 +25,7 @@ public sealed class HostEditorInstallUiAutoTests
         Placement = () => trace.Add("placement"), Cursor = () => trace.Add("cursor"),
     };
 
-    /// <summary>한 장치만 그대로 두고 Devastation을 뺀 다섯은 실제 Game 준비로 잇는다.</summary>
+    /// <summary>여섯 단계 모두 호출자의 대리 장치 대신 실제 Game 준비로 잇는다.</summary>
     [Fact]
     public void ProductDevicesKeepFiveStepsAndWrapCarrierDrop()
     {
@@ -33,10 +33,24 @@ public sealed class HostEditorInstallUiAutoTests
         var trace = new List<string>();
         var others = Others(trace);
         var built = game.BuildNativeEditorInstallUiDevices(others);
-        Assert.Same(others.Devastation, built.Devastation);
+        Assert.NotSame(others.Devastation, built.Devastation);
         Assert.NotSame(others.CarrierDrop, built.CarrierDrop);
         Assert.NotSame(others.PriestPrayer, built.PriestPrayer); Assert.NotSame(others.Placement, built.Placement);
         Assert.NotSame(others.Cursor, built.Cursor); Assert.NotSame(others.Builder, built.Builder);
+    }
+
+    /// <summary>Devastation 단계도 같은 실제 Game 준비 관문에 닿고 호출자 장치를 실행하지 않는다.</summary>
+    [Fact]
+    public void WrappedDevastationReachesActualGamePreparationGuard()
+    {
+        using var game = MinimalGame();
+        var trace = new List<string>();
+        var built = game.BuildNativeEditorInstallUiDevices(Others(trace));
+        var direct = Assert.Throws<InvalidOperationException>(() => game.PrepareNativeDevastationWorld());
+        var wrapped = Assert.Throws<InvalidOperationException>(() => built.Devastation!());
+        Assert.Equal(direct.Message, wrapped.Message);
+        Assert.Equal("Devastation 준비의 실제 Session 미설치", wrapped.Message);
+        Assert.Empty(trace);
     }
 
     /// <summary>감싼 CarrierDrop은 탐침의 명시 호출 없이 같은 실제 Game 준비 가드에 닿는다.</summary>
