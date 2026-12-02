@@ -208,6 +208,7 @@ public sealed class Renderer
         for (int index = 0; index < _painted.Count; index++)
         {
             ScreenRect clip = _painted[index]; uint flags = _paintFlags[index]; if (world is not null && (world.Collect is null || world.Background is null)) throw new InvalidOperationException("NativeRenderer현재지형배경장치누락");
+            if ((flags & 4) == 0 && MenuTitleScope.Active is { } title && title.Matches(pixels.Span)) title.Clear(clip); // 실제 배경을 다시 그리는 영역만 버린다.
             uint covered = world is null ? 0 : world.Collect!(clip, flags);
             if (world is null)
             {

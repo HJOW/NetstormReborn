@@ -44,6 +44,8 @@ public sealed class HostStartupScene
     private readonly Netstorm.Client.Display.IndexedImage _title;
     /// <summary>현재 화면 높이에 맞춘 표시용 타이틀이다. 매 프레임 확대 버퍼를 다시 만들지 않는다.</summary>
     private Netstorm.Client.Display.IndexedImage? _displayTitle;
+    /// <summary>같은 원본 GIF와 함께 배포하는 선택적 고해상도 RGB다.</summary>
+    private readonly MenuTitleImage? _colorTitle;
 
     /// <summary>실제 설치 경로의 파일과 설정에서 시작 화면 자료를 읽는다.</summary>
     /// <param name="dataDirectory">게임 데이터와 netstorm.tarc가 있는 디렉터리.</param>
@@ -93,6 +95,7 @@ public sealed class HostStartupScene
         Cloud.ReadOptions(Configuration);
         _palettePath = palettePath;
         _title = Netstorm.Client.Display.GifImage.DecodeGif(Files.ReadAllBytes(titlePath));
+        _colorTitle = MenuTitleImage.LoadOptional(titlePath, Files.Exists, Files.ReadAllBytes);
     }
 
     /// <summary>사용자 파일 전체를 먼저 해석한 뒤 options.cfg 이후의 유효 키 중복만 지우고 같은 옵션 위치에 원문 본문을 넣는다.</summary>
@@ -225,6 +228,7 @@ public sealed class HostStartupScene
             ChangeFortPalette(screen, rebuildColors, loadPalette);
         }
         // 구름: 원문 렌더러 앞단이 모드 변경·force 때 하는 전체 표시 요청 → 현재 화면 전체(카메라 원점 0) 표시 → 정리 순서다.
+        screen.TitleLayer.Clear(new(0, 0, screen.Width, screen.Height));
         Cloud.MarkDirty();
         Cloud.Draw(screen, [0u, 0u, (uint)screen.Width, (uint)screen.Height, 0u, 0u], Files, Configuration, Random);
         Cloud.CleanDirty();
@@ -244,6 +248,7 @@ public sealed class HostStartupScene
                     if (title.Opacity[source] != 0) pixels[y * screen.Pitch + left + x] = title.Indices[source];
                 }
             }
+            if (_colorTitle is not null) screen.TitleLayer.Paint(_colorTitle, new(left, 0), screen.Height, new(0, 0, screen.Width, screen.Height));
         }
         finally { screen.Unlock(); }
         screen.Update(new ScreenRect(0, 0, screen.Width, screen.Height));

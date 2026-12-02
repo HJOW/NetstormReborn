@@ -37,25 +37,38 @@ public sealed class GumpPixelTarget
     /// <summary>양 끝 포함 직교/대각선 선을 입력 순서대로 출력한다. 각 선에서 현재 클립을 읽고 대각선은 실제 VFX 분수/클립을 사용한다.</summary>
     public void Lines(ReadOnlySpan<GumpLine> lines)
     {
+        Span<byte> mask = MenuTitleScope.Mask(_pixels.Span); // 같은 실제 표면의 가림이다.
         // 원래 선 호출 순서를 유지해 뒤 선이 모서리를 덮게 한다.
         foreach (GumpLine line in lines)
         {
             if (line.First.X != line.Last.X && line.First.Y != line.Last.Y)
             {
-                VfxLine.DrawVfxLine(_pixels.Span, _pitch, _height, Clip(), line.First, line.Last, line.Color); continue;
+                VfxLine.DrawVfxLine(_pixels.Span, _pitch, _height, Clip(), line.First, line.Last, line.Color);
+                if (!mask.IsEmpty) VfxLine.DrawVfxLine(mask, _pitch, _height, Clip(), line.First, line.Last, 0);
+                continue;
             }
             ScreenRect clip = Clip();
             long left = Math.Max(clip.Left, Math.Min(line.First.X, line.Last.X)); long top = Math.Max(clip.Top, Math.Min(line.First.Y, line.Last.Y));
             long right = Math.Min(clip.Right, (long)Math.Max(line.First.X, line.Last.X) + 1); long bottom = Math.Min(clip.Bottom, (long)Math.Max(line.First.Y, line.Last.Y) + 1);
             if (left >= right || top >= bottom) continue;
             // 모든 주소를 실제 표면 안으로 제한한 유효 행만 채운다.
-            for (long y = top; y < bottom; y++) _pixels.Span.Slice((int)(y * _pitch + left), (int)(right - left)).Fill(unchecked((byte)line.Color));
+            for (long y = top; y < bottom; y++)
+            {
+                _pixels.Span.Slice((int)(y * _pitch + left), (int)(right - left)).Fill(unchecked((byte)line.Color));
+                if (!mask.IsEmpty) mask.Slice((int)(y * _pitch + left), (int)(right - left)).Clear();
+            }
         }
     }
 
     /// <summary>실제 투명 마스크/선택적 소스 색 치환으로 해제 그림을 현재 클립에 합성한다. position은 왼쪽 위다.</summary>
     public void Image(IndexedImage image, ScreenPoint position, byte[]? colors = null) =>
         RendererDraw.DrawIndexedImage(_pixels.Span, _pitch, _height, image, position.X, position.Y, Clip(), colors);
+
+    /// <summary>실제 Screen에만 RGB를 추가하며 원문 독립 표면은 기존 GIF를 유지한다.</summary>
+    public void TitleImage(MenuTitleImage image, ScreenPoint position, int height)
+    {
+        if (MenuTitleScope.Active is { } layer && layer.Matches(_pixels.Span)) layer.Paint(image, position, height, Clip());
+    }
 
     /// <summary>공유 클립을 바꾸지 않고 전체 Gump 경계와 현재 표면의 교차 영역에서 선을 그린다.</summary>
     public void LinesClipped(ReadOnlySpan<GumpLine> lines, ScreenRect bounds)
@@ -68,6 +81,7 @@ public sealed class GumpPixelTarget
     /// <summary>소스를 행 경계 없는 평면 주소로 읽는다. 가려진 guard는 읽지 않고 보이는 할당 밖 바이트만 outside 경계에서 요구한다.</summary>
     public void RawBitmap(ReadOnlySpan<byte> source, int stride, long sourceBase, ScreenPoint size, ScreenPoint destination, ScreenRect bounds, Func<long, byte>? outside = null)
     {
+        Span<byte> mask = MenuTitleScope.Mask(_pixels.Span); // 불투명 원시 복사의 가림이다.
         if (stride <= 0) throw new ArgumentException("원시 bitmap의 양수 행 간격 필요", nameof(stride));
         if (size.X <= 0 || size.Y <= 0) return;
         ScreenRect clip = ScreenGeometry.ClipScreenRect(bounds, Clip());
@@ -89,28 +103,38 @@ public sealed class GumpPixelTarget
                     value = outside(offset);
                 }
                 _pixels.Span[(int)(y * _pitch + x)] = value;
+                if (!mask.IsEmpty) mask[(int)(y * _pitch + x)] = 0;
             }
         }
     }
 
     /// <summary>원본 signed16.16 직교 배율/축 반전의 끝점/표본을 실제 VFX 변환기로 같은 현재 표면에 그린다.</summary>
-    public void ScaledImage(IndexedImage image, ShapeFrame frame, ScreenPoint position, int scaleX, int scaleY, byte[]? colors = null) =>
+    public void ScaledImage(IndexedImage image, ShapeFrame frame, ScreenPoint position, int scaleX, int scaleY, byte[]? colors = null)
+    {
         VfxTransform.DrawScaledVfxImage(_pixels.Span, _pitch, _height, image, frame, position, scaleX, scaleY, Clip(), colors);
+        Span<byte> mask = MenuTitleScope.Mask(_pixels.Span); // 동일 변환 커널로 실제 불투명 부분만 가린다.
+        if (!mask.IsEmpty) VfxTransform.DrawScaledVfxImage(mask, _pitch, _height, image, frame, position, scaleX, scaleY, Clip(), new byte[256]);
+    }
 
     /// <summary>현재 클립 안의 half-open 사각형을 채운다. checker는 절대 화면 x/y 홀짝이 다른 픽셀만 쓴다.</summary>
     public void Fill(ScreenRect rect, uint color, bool checker = false)
     {
+        Span<byte> mask = MenuTitleScope.Mask(_pixels.Span); // 같은 절대 체크 위상을 적용한다.
         ScreenRect visible = ScreenGeometry.ClipScreenRect(rect, Clip()); byte ink = unchecked((byte)color);
         if (visible.Left >= visible.Right || visible.Top >= visible.Bottom) return;
         // 실제 표면의 유효 행만 갱신한다.
         for (int y = visible.Top; y < visible.Bottom; y++)
         {
             int row = y * _pitch;
-            if (!checker) _pixels.Span.Slice(row + visible.Left, visible.Right - visible.Left).Fill(ink);
+            if (!checker)
+            {
+                _pixels.Span.Slice(row + visible.Left, visible.Right - visible.Left).Fill(ink);
+                if (!mask.IsEmpty) mask.Slice(row + visible.Left, visible.Right - visible.Left).Clear();
+            }
             else
             {
                 // 잘린 영역에서도 원본 화면 절대 좌표의 체크 위상을 유지한다.
-                for (int x = visible.Left; x < visible.Right; x++) if (((uint)x ^ (uint)y) % 2 != 0) _pixels.Span[row + x] = ink;
+                for (int x = visible.Left; x < visible.Right; x++) if (((uint)x ^ (uint)y) % 2 != 0) { _pixels.Span[row + x] = ink; if (!mask.IsEmpty) mask[row + x] = 0; }
             }
         }
     }

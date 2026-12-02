@@ -49,6 +49,7 @@ public static class ScreenTextureConverter
                 target += BytesPerPixel;
             }
         }
+        screen.TitleLayer.CompositeRgba(output, rect);
         return output;
     }
 }

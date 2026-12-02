@@ -17,6 +17,8 @@ public sealed class HostBackgroundGifs : IDisposable
     private readonly HashSet<uint> _nodes = [];
     /// <summary>File 부모의 정상 Decode를 마친 독립 소유 이미지다.</summary>
     private readonly Dictionary<uint, IndexedImage> _bitmaps = [];
+    /// <summary>같은 GIF 토큰의 수명으로 소유하는 선택적 RGB다.</summary>
+    private readonly Dictionary<uint, MenuTitleImage> _colorTitles = [];
     /// <summary>다른 문자열/입력과 구별한 이미지 별칭의 다음 값이다.</summary>
     private uint _nextBitmap = 0x72000000;
     /// <summary>가상 Draw 동안만 유효한 같은 잠긴 표면이다.</summary>
@@ -36,7 +38,7 @@ public sealed class HostBackgroundGifs : IDisposable
     /// <summary>현재 소유한 원시 이미지의 색 번호를 읽는다.</summary>
     public IndexedImage Bitmap(uint token) => _bitmaps.TryGetValue(token, out var value) ? value : throw new ArgumentOutOfRangeException(nameof(token), "GIF 실제 원시 메모리 없음");
     /// <summary>같은 파일/설정/기본 입력을 빌리고 독립 이미지 로더와 원시 큐는 도달 위치에서 호출한다.</summary>
-    public HostBackgroundGifs(GumpButtonTree tree, ConfigInterface config, Func<string, bool> exists, BackgroundGifImageLoad load, Func<uint, uint, uint, uint, uint> baseHandle, Action<uint, uint, uint> dispatch, Func<uint, long, byte>? outside = null)
+    public HostBackgroundGifs(GumpButtonTree tree, ConfigInterface config, Func<string, bool> exists, BackgroundGifImageLoad load, Func<uint, uint, uint, uint, uint> baseHandle, Action<uint, uint, uint> dispatch, Func<uint, long, byte>? outside = null, Func<string, byte[]>? readTitle = null)
     {
         _tree = tree ?? throw new ArgumentNullException(nameof(tree)); ArgumentNullException.ThrowIfNull(config); ArgumentNullException.ThrowIfNull(exists); ArgumentNullException.ThrowIfNull(load); ArgumentNullException.ThrowIfNull(baseHandle); ArgumentNullException.ThrowIfNull(dispatch);
         var hooks = new BackgroundGifGumpHooks
@@ -46,8 +48,11 @@ public sealed class HostBackgroundGifs : IDisposable
             {
                 IndexedImage image = load(path, ref width, ref height); // 원본 해독의 성공 뒤에만 표시 치수를 변경한다.
                 if (_fitTitleLoad && tree.Create.ScreenHeight > 0) { image = GifImage.FitToHeight(image, tree.Create.ScreenHeight); width = image.Width; height = image.Height; }
-                return StoreBitmap(image);
-            }, ReleaseBitmap = token => { if (token == 0 || !_bitmaps.Remove(token)) throw new InvalidOperationException("GIF 같은 소유 메모리 반납 불일치"); },
+                MenuTitleImage? color = _fitTitleLoad && readTitle is not null ? MenuTitleImage.LoadOptional(path, exists, readTitle) : null; // 등록 전에 손상 자산을 거부한다.
+                uint token = StoreBitmap(image);
+                if (color is not null) _colorTitles.Add(token, color);
+                return token;
+            }, ReleaseBitmap = token => { _colorTitles.Remove(token); if (token == 0 || !_bitmaps.Remove(token)) throw new InvalidOperationException("GIF 같은 소유 메모리 반납 불일치"); },
             Attach = (token, x, y, parent, mode) => (tree.TreeHooks.Attach ?? throw new InvalidOperationException("GIF 실제 가상 Attach 없음"))(token, x, y, parent, mode), BaseHandle = baseHandle, Dispatch = dispatch,
             Copy = request =>
             {
@@ -55,6 +60,7 @@ public sealed class HostBackgroundGifs : IDisposable
                 target.RawBitmap(image.Indices, request.Stride, (long)request.Source.Top * request.Stride + request.Source.Left,
                     new(request.Source.Right - request.Source.Left, request.Source.Bottom - request.Source.Top), request.Position,
                     new(int.MinValue, int.MinValue, int.MaxValue, int.MaxValue), outside is null ? null : offset => outside(request.Bitmap, offset));
+                if (_colorTitles.TryGetValue(request.Bitmap, out var color)) target.TitleImage(color, request.Position, image.Height);
             },
         };
         BackgroundGifGump.BindBackgroundGifGumpDevices(hooks, tree.Factory, tree.Lifetime, tree.Collection); Backend = new(new(), hooks);

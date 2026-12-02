@@ -22,7 +22,7 @@ public sealed partial class ClientHostGame
         var tree = (_mainMenu ?? throw new InvalidOperationException("실제 배경 GIF의 공통 트리 없음")).Tree;
         _nativeBackgroundGifs = new(tree, startup.Configuration, startup.Files.Exists, ReadNativeBackgroundGif,
             tree.EventHooks.Handle ?? throw new InvalidOperationException("실제 배경 GIF 기본 사건 장치 없음"),
-            (code, first, second) => _driver.Input.Push(code, unchecked((int)first), unchecked((int)second)));
+            (code, first, second) => _driver.Input.Push(code, unchecked((int)first), unchecked((int)second)), readTitle: startup.Files.ReadAllBytes);
     }
     /// <summary>004b6100의 이름 비교/구름 반납·생성·이동/실제 File 팔레트 clear1/고정9표/dirty 전체 부모다.</summary>
     public void ChangeNativeFortPalette(ReadOnlySpan<byte> name)

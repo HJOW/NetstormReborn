@@ -39,6 +39,10 @@ public sealed partial class Screen
 
     /// <summary>행 간격을 포함한 인덱스 버퍼. 원본 DIB 섹션의 비트에 해당한다.</summary>
     private readonly byte[] _pixels;
+    /// <summary>실제 표면 수명의 표시용 RGB와 UI 가림이다.</summary>
+    public MenuTitleLayer TitleLayer { get; } = new();
+    /// <summary>최외곽 잠금에서만 유효한 스레드별 Draw 대여다.</summary>
+    private MenuTitleScope? _titleScope;
 
     /// <summary>현재 표시 팔레트(DAT_0059afe0).</summary>
     private readonly ScreenColor[] _current = new ScreenColor[256];
@@ -283,7 +287,7 @@ public sealed partial class Screen
     /// </summary>
     public byte[] Lock()
     {
-        if (_lockDepth++ == 0) _buffer = _pixels;
+        if (_lockDepth++ == 0) { _buffer = _pixels; TitleLayer.Bind(_pixels, Pitch, Height); _titleScope = new(TitleLayer); }
         return _buffer!;
     }
 
@@ -291,7 +295,7 @@ public sealed partial class Screen
     public void Unlock()
     {
         if (_lockDepth <= 0) throw new InvalidOperationException("Screen.Unlock: 잠금 깊이가 0이다.");
-        if (--_lockDepth == 0) _buffer = null;
+        if (--_lockDepth == 0) { _buffer = null; _titleScope?.Dispose(); _titleScope = null; }
     }
 
     /// <summary>그리기 자르기 영역을 정한다(원본 004a1580). Right·Bottom은 포함하지 않는다.</summary>
@@ -307,6 +311,7 @@ public sealed partial class Screen
     {
         rect = ScreenGeometry.ClipScreenRect(rect, _clip);
         if ((_flags & ScreenMode.ModeSet) == 0 || _buffer is null) return;
+        TitleLayer.Clear(rect);
         // 위에서 아래로 한 줄씩 채운다.
         for (int y = rect.Top; y < rect.Bottom; y++)
             _buffer.AsSpan(Pitch * y + rect.Left, Math.Max(rect.Right - rect.Left, 0)).Fill(color);
@@ -357,7 +362,9 @@ public sealed partial class Screen
                 if (from < 0 || (ulong)from + (ulong)bytes > (ulong)source.Length || to < 0 || (ulong)to + (ulong)bytes > (ulong)Pitch * (ulong)Height)
                     throw new ArgumentOutOfRangeException(nameof(source), "구름 buffer 복사의 실제 물리 범위");
                 source.Slice((int)from, bytes).CopyTo(word);
-                word[..bytes].CopyTo(_buffer.AsSpan((int)to, bytes)); // 겹친 입력도 먼저 해당 단어를 읽은 뒤 쓴다.
+                word[..bytes].CopyTo(_buffer.AsSpan((int)to, bytes));
+                Span<byte> titleMask = TitleLayer.Mask(_buffer); // 실제 복사에 성공한 픽셀만 가린다.
+                if (!titleMask.IsEmpty) titleMask.Slice((int)to, bytes).Clear(); // 겹친 입력도 먼저 해당 단어를 읽은 뒤 쓴다.
                 column += bytes;
             }
         }

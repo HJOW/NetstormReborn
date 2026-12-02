@@ -39,6 +39,7 @@ public static class ScreenCapture
             }
         }
         finally { screen.Unlock(); }
+        screen.TitleLayer.CompositeRgba(rgba, new(0, 0, screen.Width, screen.Height));
         return rgba;
     }
 

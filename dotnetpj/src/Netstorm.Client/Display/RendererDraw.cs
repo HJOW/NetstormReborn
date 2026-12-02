@@ -43,6 +43,7 @@ public static class RendererDraw
             throw new ArgumentException("그림자는 대상 화면 색 변환표가 필요합니다", nameof(colors));
         }
         ScreenRect visible = ScreenGeometry.ClipScreenRect(clip, new ScreenRect(0, 0, pitch, height));
+        Span<byte> titleMask = MenuTitleScope.Mask(destination); // 같은 표면에만 적용하는 UI 가림이다.
         // 잘린 실제 그림 영역만 순회한다
         for (long row = Math.Max(top, visible.Top);
             row < Math.Min((long)top + image.Height, visible.Bottom);
@@ -60,6 +61,7 @@ public static class RendererDraw
                     destination[output] = colors is null
                         ? image.Indices[input]
                         : colors[shadow ? destination[output] : image.Indices[input]];
+                    if (!titleMask.IsEmpty) titleMask[output] = 0;
                 }
             }
         }
