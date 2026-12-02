@@ -57,6 +57,8 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? CursorDrop { get; set; }
     /// <summary>활성 커서 뒤 선택 모드의 실제 월드 객체 취득을 처리한다.</summary>
     public Func<InputEvent, bool>? WorldObjectPickup { get; set; }
+    /// <summary>공통 모달 뒤 정지 판정 전에 F8 표시 키를 처리한다.</summary>
+    public Func<InputEvent, bool>? EditorViewKey { get; set; }
     /// <summary>실제 포인터의 카메라 이동 전용 경로를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d Pan용으로 추가했다.</summary>
     public Func<InputEvent, bool>? CameraPan { get; set; }
     /// <summary>실제 숫자·기호 입력의 저장 카메라 분배를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d 저장 카메라용으로 추가했다.</summary>
@@ -140,6 +142,8 @@ public sealed class HostMenuInput
         // 숨은 입력줄의 문자 Enter는 실제 Chat 창의 표시·열기가 먼저 소비한다. 표시 중이면 아래로 넘긴다.
         if (_chatEnter?.Invoke(input) == true) { _changed(); return false; }
         uint code = input.Code & 0x03ffffff; bool released = (input.Code & InputCode.Release) != 0;
+        // F8의 편집 강조는 원본에서 정지 검사보다 앞서 실행된다.
+        if (_menu.Tree.LifeState.DialogCount == 0 && !released && code == 0x770000 && EditorViewKey?.Invoke(input) == true) { _changed(); return false; }
         // 원본 공통 관문은 정지 중 월드 커서를 건드리지 않으며 마우스 사건은 소비한다.
         bool cursorPaused = CursorInputPaused?.Invoke() == true;
         if (cursorPaused && (code == InputCode.LeftButton || code == InputCode.RightButton)) { _changed(); return false; }

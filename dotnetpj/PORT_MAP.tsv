@@ -2512,3 +2512,4 @@ cpppj/src/client/UserInput.cpp	Netstorm.Game/ClientHostGame.UserPickup.cs	d2bcef
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Cursor.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	session
 cpppj/src/client/ViewKeyInput.cpp	Netstorm.Client/Input/ViewKeyInput.cs	559cf9ac03d0f68834ebbcac004682dd861c2e25	L1
 cpppj/src/client/ViewKeyInput.h	Netstorm.Client/Input/ViewKeyInput.cs	559cf9ac03d0f68834ebbcac004682dd861c2e25	L1
+cpppj/src/client/ViewKeyInput.cpp	Netstorm.Game/ClientHostGame.ViewKeys.cs	559cf9ac03d0f68834ebbcac004682dd861c2e25	session
