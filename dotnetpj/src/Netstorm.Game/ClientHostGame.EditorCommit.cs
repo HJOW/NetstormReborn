@@ -21,4 +21,16 @@ public sealed partial class ClientHostGame
         session.ConfirmExistingEditorInstall(owner);
         return BindNativeSessionPackets(session, dispatch, storage);
     }
+
+    /// <summary>수신 등록 대여를 쥔 채 유일한 NativeLoaded를 공개한다.</summary>
+    /// <param name="session">같은 실제 Game에 공개된 현재 Session이다.</param>
+    /// <param name="owner">같은 실제 State owner다.</param>
+    /// <param name="lease">대여 중인 실제 등록 세대다. 반납된 대여로는 공개하지 않는다.</param>
+    /// <remarks>사용법은 Commit 뒤 대여를 반납하기 전에 한 번 호출한다. 원문 `CommitExistingEditorInstall`의 State 확정 뒤 최종 공개와 같은 순서이며, 반납 뒤 호출은 대여 세대가 바뀌므로 거부된다. 2026-12-02 H-1f1c3에서 추가됐다.</remarks>
+    public void PublishNativeEditorLoaded(HostSession session, ClientLocalStateGlobals owner, PacketRegistrationLease lease)
+    {
+        ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(owner); ArgumentNullException.ThrowIfNull(lease);
+        if (!lease.Active) throw new InvalidOperationException("반납된 대여로 최종 공개 거부");
+        session.PublishNativeEditorLoaded(owner);
+    }
 }

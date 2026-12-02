@@ -61,6 +61,21 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Throws<ArgumentNullException>(() => session.ConfirmExistingEditorInstall(null!));
         var missing = Assert.Throws<InvalidOperationException>(() => session.ConfirmExistingEditorInstall(session.LocalState));
         Assert.Contains("checkpoint", missing.Message);
+        Assert.False(session.NativeLoaded);
+    }
+
+    /// <summary>공개는 확정 관문 뒤에만 다다르며 강제 쓰기 없이 거부된다. 2026-12-02 H-1f1c에서 추가됐다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeEditorPublishRequiresSameConfirmationGates()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext();
+        HostSession session = scene.Session;
+        EditorObjectModes(session);
+        Assert.Throws<ArgumentNullException>(() => session.PublishNativeEditorLoaded(null!));
+        var missing = Assert.Throws<InvalidOperationException>(() => session.PublishNativeEditorLoaded(session.LocalState));
+        Assert.Contains("checkpoint", missing.Message);
+        Assert.False(session.NativeLoaded);
     }
 
     private static ClientHostGame MinimalCommitGame()
@@ -86,5 +101,30 @@ public sealed partial class HostPriestWorldLiveTests
         // State 확정이 등록보다 먼저이므로 미준비 Session에서는 등록 오류가 아닌 확정 관문에서 멈춘다.
         var missing = Assert.Throws<InvalidOperationException>(() => game.CommitNativeEditorInstall(scene.Session, scene.Session.LocalState, dispatch, scene.Surface.Storage));
         Assert.Contains("checkpoint", missing.Message);
+    }
+
+    /// <summary>반납된 대여로는 최종 공개하지 않고 활성 대여도 확정 관문 뒤에만 닿는다. 2026-12-02 H-1f1c에서 추가됐다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeEditorPublishNeedsActiveLeaseBeforeGates()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var game = MinimalCommitGame();
+        using var scene = new BombStrikeContext();
+        EditorObjectModes(scene.Session);
+        var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new() { Now = () => 0, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } });
+        using var probe = dispatch.Registrations.BindSession(scene.Session);
+        Assert.Throws<ArgumentNullException>(() => game.PublishNativeEditorLoaded(null!, scene.Session.LocalState, probe));
+        Assert.Throws<ArgumentNullException>(() => game.PublishNativeEditorLoaded(scene.Session, null!, probe));
+        Assert.Throws<ArgumentNullException>(() => game.PublishNativeEditorLoaded(scene.Session, scene.Session.LocalState, null!));
+        probe.Detach();
+        using var lease = dispatch.Registrations.BindSession(scene.Session);
+        lease.Detach();
+        var dead = Assert.Throws<InvalidOperationException>(() => game.PublishNativeEditorLoaded(scene.Session, scene.Session.LocalState, lease));
+        Assert.Contains("반납된 대여", dead.Message);
+        Assert.False(scene.Session.NativeLoaded);
+        using var live = dispatch.Registrations.BindSession(scene.Session);
+        var missing = Assert.Throws<InvalidOperationException>(() => game.PublishNativeEditorLoaded(scene.Session, scene.Session.LocalState, live));
+        Assert.Contains("checkpoint", missing.Message);
+        Assert.False(scene.Session.NativeLoaded);
     }
 }

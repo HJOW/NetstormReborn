@@ -26,4 +26,15 @@ public sealed partial class HostSession
         _ = WorldConstructionBuilder;
         ExistingEditorCommitState.Confirm(_editorUiRequest, _editorUiPreviousPhase, owner.State.Current, owner.State.Immediate, owner.State.Next, owner.State.Phase, owner.State.Old);
     }
+
+    /// <summary>위 확정·등록이 끝난 뒤에만 유일한 NativeLoaded를 공개한다.</summary>
+    /// <param name="owner">같은 실제 State owner다.</param>
+    /// <remarks>사용법은 수신 등록 대여를 쥔 채 마지막에 한 번 호출한다. 캠페인 적재 공개와 달리 Editor 경로는 이 한 곳에서만 쓰며, 강제 쓰기 없이 같은 완료 checkpoint·준비·꼬리·확정을 다시 확인한다. 대여 세대의 확인은 호출하는 Game 부모가 맡는다. 2026-12-02 H-1f1c3에서 추가됐다.</remarks>
+    public void PublishNativeEditorLoaded(ClientLocalStateGlobals owner)
+    {
+        // 공개 자체가 확정 계약을 포함하므로 등록 대여 전에도 같은 실패 접두로 멈춘다.
+        ConfirmExistingEditorInstall(owner);
+        if (NativeLoaded) throw new InvalidOperationException("이미 공개된 세션 최종 공개 중복");
+        _nativeLoaded = true;
+    }
 }
