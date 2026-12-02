@@ -328,6 +328,41 @@ public sealed class SpriteDrawTests
         Assert.Equal(0, pixels[28]); Assert.Equal(255, pixels[29]);
     }
 
+    /// <summary>실제 가상 프레임과 SHP 픽셀을 별도 선택 버퍼에 그려 투명색과 현재 카메라를 구분한다.</summary>
+    [Fact]
+    public void WorldRendererHitUsesActualShapeAndCurrentCamera()
+    {
+        var scene = new Scene(); Span<byte> raw = scene.Pool.AllocatedBytes(5); Put(raw, 0, 0x00501dd0);
+        var definitions = new[] { new RiftTypeDefinition() }; definitions[0].SpecialFrames.BaseFrame = 0;
+        var frames = Enumerable.Range(0, 188).Select(_ => new RiftTypeFrames([])).ToArray();
+        var types = Enumerable.Range(0, 188).Select(index => index < scene.Types.Length ? scene.Types[index] : new OriginalTypeRecord()).ToArray();
+        var shapes = Enumerable.Range(0, 188).Select(index => index < scene.Views.Length ? scene.Views[index].Shape : new SquidDisplayShape()).ToArray();
+        var colors = new SpriteColorBinding(new ClientColorSortInput(), _ => 0);
+        var renderer = new SpriteWorldRenderer(scene.Pool, types, shapes, definitions, frames, PixelShape(), scene.State, colors, new());
+        var camera = new RawCameraViewState();
+        Assert.True(renderer.Hit(5, 5, 3, camera, 1)); Assert.False(renderer.Hit(5, 6, 3, camera, 1));
+        raw[40] = 2; camera.Pixels[0] = 1;
+        Assert.True(renderer.Hit(5, 4, 3, camera, 2)); Assert.False(renderer.Hit(5, 5, 3, camera, 2)); Assert.Equal(2u, scene.State.LocalPlayer);
+    }
+
+    /// <summary>다리 추가 그림에 실제 선택 버퍼를 전달하고 그 그림의 픽셀을 같은 판정에서 읽는다.</summary>
+    [Fact]
+    public void WorldRendererHitSharesBufferWithAdditionalDraw()
+    {
+        var scene = new Scene(); Span<byte> raw = scene.Pool.AllocatedBytes(5); Put(raw, 0, 0x005034c8); raw[40] = 2;
+        var definitions = new[] { new RiftTypeDefinition() }; var frames = Enumerable.Range(0, 188).Select(_ => new RiftTypeFrames([])).ToArray();
+        var types = Enumerable.Range(0, 188).Select(index => index < scene.Types.Length ? scene.Types[index] : new OriginalTypeRecord()).ToArray();
+        var shapes = Enumerable.Range(0, 188).Select(index => index < scene.Views.Length ? scene.Views[index].Shape : new SquidDisplayShape()).ToArray();
+        var colors = new SpriteColorBinding(new ClientColorSortInput(), _ => 0); int calls = 0;
+        var renderer = new SpriteWorldRenderer(scene.Pool, types, shapes, definitions, frames, PixelShape(), scene.State, colors, new(),
+            bridge: (sid, point, pixels, pitch, height, clip) =>
+            {
+                Assert.Equal(5, sid); Assert.Equal(new ScreenPoint(1, 1), point); Assert.Equal((200, 200), (pitch, height));
+                Assert.Equal(new ScreenRect(0, 0, 200, 200), clip); pixels[10 * pitch + 10] = 42; calls++;
+            });
+        Assert.True(renderer.Hit(5, 13, 12, new RawCameraViewState(), 1)); Assert.Equal(1, calls);
+    }
+
     /// <summary>선 끝점·역순·클립 및 half-open fill의 빈/역전 영역을 검사한다.</summary>
     [Fact]
     public void PixelLinesAndBars()

@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
 // 같은 월드 자산과 세션 조회를 일반 객체의 픽셀 출력에 묶는다.
@@ -90,5 +92,48 @@ public sealed class SpriteWorldRenderer
         hooks.VirtualFrame = _virtualFrames.Read;
         hooks.VirtualDraw = additional.Draw;
         new SpriteDraw(_pool, _types, _views, _state, hooks, 0).Draw(entry);
+    }
+
+    /// <summary>현재 객체를 별도 200×200 원본 선택 버퍼에 그려 화면점의 실제 픽셀을 판정한다.</summary>
+    /// <param name="sid">같은 실제 풀의 현재 객체다.</param>
+    /// <param name="x">현재 논리 화면의 X다.</param>
+    /// <param name="y">현재 논리 화면의 Y다.</param>
+    /// <param name="camera">원본과 같은 현재 카메라 스냅샷이다.</param>
+    /// <param name="localPlayer">추가 그림이 읽을 현재 로컬 소유자다.</param>
+    /// <returns>색 255가 아닌 실제 선택 픽셀이 있으면 참이다.</returns>
+    public bool Hit(int sid, int x, int y, RawCameraViewState camera, uint localPlayer)
+    {
+        ArgumentNullException.ThrowIfNull(camera);
+        _state.LocalPlayer = localPlayer;
+        // 선택 버퍼는 RawObjectHit가 만든 같은 전체 배열이며 사본이나 화면 버퍼로 바꾸지 않는다.
+        static byte[] Buffer(Memory<byte> pixels)
+        {
+            if (!MemoryMarshal.TryGetArray((ReadOnlyMemory<byte>)pixels, out ArraySegment<byte> segment)
+                || segment.Array is null || segment.Offset != 0 || segment.Count != 40000 || segment.Array.Length != 40000)
+                throw new InvalidOperationException("픽셀 선택의 같은 200×200 버퍼 필요");
+            return segment.Array;
+        }
+        var hooks = new ObjectHitHooks
+        {
+            Frame = _virtualFrames.Read,
+            Plain = (type, frame, px, py, memory) =>
+            {
+                if (frame < 0) throw new ArgumentOutOfRangeException(nameof(frame), "픽셀 선택 기본 그림의 음수 프레임");
+                var target = new SpritePixelTarget(Buffer(memory), 200, 200, new(0, 0, 200, 200),
+                    number => new(_database, checked((int)number - 70)), _colors.Color);
+                target.Hooks().Shape!(new(type, (uint)frame, new(px, py), SpriteShapeMode.Plain));
+            },
+            Additional = (objectId, px, py, memory) =>
+            {
+                byte[] pixels = Buffer(memory); var clip = new ScreenRect(0, 0, 200, 200);
+                var target = new SpritePixelTarget(pixels, 200, 200, clip, SpriteAssetViews.BindShapes(_database, _definitions.Count, _state), _colors.Color);
+                Action<int, ScreenPoint>? bridge = _bridge is null ? null : (id, point) => _bridge(id, point, pixels, 200, 200, clip);
+                Action<int, ScreenPoint>? meta = _meta is null ? null : (id, point) => _meta(id, point, pixels, 200, 200, clip);
+                var additional = new SpriteVirtualAdditional(_pool, _frames, target.Hooks().Shape!, bridge, meta,
+                    _types, _definitions, () => _state.LocalPlayer, _shapes, _templeAscend);
+                additional.Draw(objectId, new(px, py));
+            },
+        };
+        return new RawObjectHit(_pool, _types, _shapes, hooks).Hit(sid, x, y, camera);
     }
 }
