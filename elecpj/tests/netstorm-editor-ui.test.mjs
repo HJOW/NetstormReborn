@@ -33,11 +33,13 @@ test('실제 기존/신규 앱 UI는 설치 범위에서 입력/커서/팔레트
     for (const name of ['TEST01', 'UiFresh']) {
         const s = netstormEditorInstallScene(t, name), buttons = menuDocument(s.app);
         try {
+            s.app._openTell('Credits'); assert.ok(s.app._mainMenu.dialog);
             s.install.install(); const ui = makeNetstormEditorUi(s.app, s.owner, s.install.checkpoint);
             assert.throws(() => s.world.session().cursor(), /설치 전/); assert.equal(s.owner.loaded, false);
             prepare(s, ui, () => { assert.equal(campaignUiInstallationAllowed(s.owner), true); assert.equal(s.world.session().cursor(), s.owner.cursor); assert.equal(s.owner.loaded, false); assert.ok(s.app._campaignUserInput instanceof CampaignUserInput); assert.throws(() => withCampaignUiInstallation(s.owner, () => {}), /동기 범위/); });
             assert.equal(campaignUiInstallationAllowed(s.owner), false); assert.throws(() => s.world.session().cursor(), /설치 전/); assert.equal(s.owner.loaded, false); assert.equal(s.context.local.state().next[0], 4);
             ui.complete(); assert.equal(s.owner.loaded, true); assert.equal(s.world.connecting, false); assert.equal(s.app._campaignProduction.session, s.world.session()); assert.equal(s.app._campaignProduction.worldBound, true); assert.ok(s.app._campaignProduction.maintenance); assert.equal(buttons.length, 1); assert.equal(s.app._gameMenuButton.element.type, 'button'); assert.equal(s.context.local.state().phase[0], 1);
+            assert.equal(s.app._mainMenu.dialog, null); // 새 질문이 없을 때 설치 전 창을 반납하는 기존 동작도 유지한다.
             assert.equal(s.world.session().cursor(), s.owner.cursor); assert.throws(() => withCampaignUiInstallation(s.owner, () => {}), /동기 범위/);
         } finally { cleanupNetstormStateWorld(s.app, 0); }
         assert.equal(buttons.length, 0); assert.equal(s.app._campaignWorld, null); assert.equal(s.app._surfaceStorage.borrowed, false);

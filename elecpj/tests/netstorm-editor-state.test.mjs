@@ -12,6 +12,7 @@ import { SAVE_GO_MAIN } from '../src/editor/editor-save-go-main.js';
 import { DELETE_SAVED_STATE } from '../src/editor/saved-state-delete-command.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
 import { createGamePlatform } from '../../webpj/www/platform/game-platform.js';
+import { savedStateImage } from './saved-state-read-support.mjs';
 
 // 고정 사용자 파일은 실제 main 장치를 사용한다. 이 모듈은 Electron 창을 열지 않는다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
@@ -32,6 +33,44 @@ function scene(t) {
 
 // 같은 고정 사용자 장치가 정한 시험 checkpoint만 작성한다. 설치 자료나 실제 사용자의 Saves는 건드리지 않는다.
 function writeCheckpoint(s, text = '시험 checkpoint') { const file = s.savedState.path(); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); return file; }
+
+// 같은 실제 시계의90초 전 기록을 시험 전용 사용자 파일에 작성한다. Native 상태나 reader 결과를 대체하지 않는다.
+function writeRecentCheckpoint(s) { return writeCheckpoint(s, savedStateImage(0, 2, 0, ((Math.floor(s.app._gameClock.wallSeconds()) - 90) | 0) || 1)); }
+
+test('제품 State1의 기존/신규 설치는 최근 저장 질문을 자동 표시하고 완료·Poll4 뒤에도 유지한다', (t) => {
+    // 기존 Fort와 실제 신규 생성이 같은 질문/파일/설치 완료 경로를 통과한다.
+    for (const name of ['TEST01', 'StartupFresh']) {
+        const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+        app._gameData.set('startupStateCheck', 1); const file = writeRecentCheckpoint(s), paused = app._gameClock.paused();
+        try {
+            app._openTell('Credits'); const old = app._mainMenu.dialog;
+            extensions['editor.command'](app, { name: 'ReadFort', argument: name }); extensions['state.poll'](app);
+            const world = app._campaignWorld, dialog = app._mainMenu.dialog;
+            assert.ok(dialog); assert.notEqual(dialog, old); assert.equal(dialog, app._tellDialog); assert.equal(world.session().loaded, true); assert.equal(app._campaignProduction.worldBound, true);
+            assert.equal(app._clientLocal.state().phase[0], 1); assert.equal(app._gameClock.paused(), paused); assert.equal(fs.existsSync(file), true);
+            extensions['state.poll'](app); assert.equal(app._clientLocal.state().phase[0], 4); assert.equal(app._mainMenu.dialog, dialog);
+            assert.equal(dialog.buttons[0].command.name, 'StateReconnect'); const blocks = app._clientLocal.state(), before = Object.fromEntries(Object.entries(blocks).map(([key, bytes]) => [key, bytes.slice()]));
+            const no = dialog.controlPoint('No'); dialog.pointerDown(no.x, no.y); dialog.pointerUp(no.x, no.y);
+            assert.equal(app._mainMenu.dialog, null); assert.equal(fs.existsSync(file), true); app._runCampaignInputFrame();
+            assert.equal(fs.existsSync(file), false); assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.deepEqual(blocks, before);
+        } finally { app._releaseCampaignWorld(); s.state.dispose(); }
+    }
+});
+
+test('제품 State3 복귀는 실제 최근 저장 질문을 World 없이 유지하고 No가 다음 입력에서 파일만 삭제한다', (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    app._gameData.set('WelcomeGiven', 1);
+    try {
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        const world = app._campaignWorld; app._gameData.set('startupStateCheck', 1); const file = writeRecentCheckpoint(s);
+        app._runDialogCommand({ name: 'SaveGoMain', argument: '0' }); app._runCampaignInputFrame(); extensions['state.poll'](app);
+        const dialog = app._mainMenu.dialog; assert.ok(dialog?.controlPoint('No')); assert.equal(app._campaignWorld, null); assert.throws(() => world.session().loaded, /반납/);
+        assert.equal(app._surfaceStorage.borrowed, false); assert.equal(app._clientLocal.state().phase[0], 3); extensions['state.poll'](app); assert.equal(app._clientLocal.state().phase[0], 4); assert.equal(app._mainMenu.dialog, dialog);
+        const blocks = app._clientLocal.state(), before = Object.fromEntries(Object.entries(blocks).map(([key, bytes]) => [key, bytes.slice()])), pending = app._clientFort.pending();
+        const no = dialog.controlPoint('No'); dialog.pointerDown(no.x, no.y); dialog.pointerUp(no.x, no.y); assert.equal(fs.existsSync(file), true);
+        assert.equal(extensions['input.frame'](app), true); assert.equal(fs.existsSync(file), false); assert.equal(app._campaignWorld, null); assert.deepEqual(blocks, before); assert.equal(app._clientFort.pending(), pending);
+    } finally { app._releaseCampaignWorld(); s.state.dispose(); }
+});
 
 test('제품 DelStateFile은 World 없는 메뉴의 같은 큐에서만 삭제하고 모달/앞선 사건/뗌을 보존한다', (t) => {
     const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });

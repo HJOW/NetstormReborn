@@ -12,6 +12,7 @@ import { installNetstormEditorMainMenu, installNetstormEditorIntro } from './net
 import { dispatchEditorSaveGoMain, snapshotCurrentMap } from './editor-save-go-main.js';
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
 import { deleteClientSavedState } from './client-saved-state-delete.js';
+import { makeNetstormStartupUi } from './netstorm-startup-ui.js';
 
 // 같은 장기 앱과 workspace를 빌린다. 생성 시 파일/World/상태 요청을 만들지 않는다.
 export class NetstormEditorState {
@@ -26,7 +27,8 @@ export class NetstormEditorState {
 
     // 앱 초기화 뒤 생성한다. 실제 State1/2·4에 필요한 현재 메타 Poll 필드만 같은 owner에서 조회한다.
     constructor(app, files, savedState, controls = {}) {
-        this.#app = app; this.#files = files; this.#savedState = savedState; this.#controls = controls;
+        this.#app = app; this.#files = files; this.#savedState = savedState;
+        this.#controls = { ...controls, startup: { ...makeNetstormStartupUi(app), ...controls.startup } }; // 두 Native 부모가 같은 실제 번역/Html 장치를 빌리며 명시 주입은 보존한다.
         const { context, devices } = makeNetstormEditorClient(app, this.#editor); this.#context = context; this.#devices = devices;
         const local = context.local, storage = context.storage;
         const globals = { player: context.gameplay.player, get metamap() { return storage.ownerMode.challenge; }, get metaRebuild() { return local.metaRebuild().value; }, get metaRefresh() { return local.metaRefresh().value; } };

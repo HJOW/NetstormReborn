@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { savedStateImage, putSavedDword } from '../tests/saved-state-read-support.mjs';
 
 // 기존 개발 설치의 Electron/Playwright와 실제 제품 진입점을 사용한다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, '../webpj/package.json'));
@@ -60,7 +61,7 @@ async function openMap(name) {
 }
 
 // 실제 Game 메뉴의 원문 확인창에서 단추를 고른다. 정리/상태 확정은 자연 프레임이 실행한다.
-async function leaveEditor(choice) {
+async function leaveEditor(choice, startup = false) {
     await page.locator('[data-netstorm="game-menu-button"]').click();
     await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
     const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), rows: menu.labels(menu.token()) }; });
@@ -71,8 +72,29 @@ async function leaveEditor(choice) {
     if (choice === 'Cancel') { await page.waitForFunction(() => !window.netstorm._mainMenu.dialog); return; }
     await page.waitForFunction(() => { const app = window.netstorm; return !app._campaignWorld && !app._clientGameplay.world.editor && app._clientLocal.state().phase[0] === 4; });
     const state = await page.evaluate(() => { const app = window.netstorm; return { choice: null, world: Boolean(app._campaignWorld), borrowed: app._surfaceStorage.borrowed, phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], fort: app._clientFort.current(), pending: app._clientFort.pending(), editor: app._clientGameplay.world.editor, guide: Boolean(app._clientGuide.current()), firstMenu: app._firstMenuPending, worldBound: app._campaignProduction.worldBound, musicBattle: app._clientSceneMusicState.battle, sceneDriver: Boolean(app._sceneMusic) }; });
-    state.choice = choice; report.stages.push(state); assert.equal(state.borrowed, false); assert.equal(state.fort, ''); assert.equal(state.pending, ''); assert.equal(state.next, 0); assert.equal(state.guide, false); assert.equal(state.worldBound, false); assert.equal(state.musicBattle, 0); assert.equal(state.sceneDriver, false);
+    state.choice = choice; report.stages.push(state); assert.equal(state.borrowed, false); assert.equal(state.fort, ''); if (!startup) assert.equal(state.pending, ''); assert.equal(state.next, 0); assert.equal(state.guide, false); assert.equal(state.worldBound, false); assert.equal(state.musicBattle, 0); assert.equal(state.sceneDriver, false);
     await page.screenshot({ path: path.join(output, 'MainMenu-' + choice + '.png') });
+}
+
+// 시험 전용 사용자 루트의 실제 고정 checkpoint에 현재 게임 시계90초 전 기록만 작성한다.
+async function writeRecentCheckpoint() {
+    const target = await page.evaluate(() => { const app = window.netstorm; return { file: window.netstormHost.savedState.path(), now: app._gameClock.wallSeconds(),
+        geysers: new DataView(app._clientGameplay.gameAux().savedGeyserCountBytes().buffer, app._clientGameplay.gameAux().savedGeyserCountBytes().byteOffset, 4).getUint32(0, true), source: app._clientLocal.sourceType().value, ticks: app._clientLocal.gameTicks().value }; });
+    assert.ok(path.resolve(target.file).startsWith(path.resolve(dataRoot) + path.sep)); fs.mkdirSync(path.dirname(target.file), { recursive: true });
+    const image = savedStateImage(0, 2, 0, ((Math.floor(target.now) - 90) | 0) || 1); // 원본 reader fixture의 임의 음수 ticks 대신 실제 앱의 현재 세 전역을 Native 파일 꼬리에 기록한다.
+    putSavedDword(image, 960, target.geysers); putSavedDword(image, 964, target.source); putSavedDword(image, 968, target.ticks);
+    fs.writeFileSync(target.file, image); await page.evaluate(() => window.netstorm._gameData.set('startupStateCheck', 1)); return target.file;
+}
+
+// 자동 표시된 같은 Html 질문의 실제 No 단추를 누르고 자연 프레임의 파일 삭제·상태/World 보존을 관측한다.
+async function dismissStartup(file, stage) {
+    await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.buttons?.some((button) => button.command?.name === 'StateReconnect'));
+    assert.equal(fs.existsSync(file), true); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld);
+    const before = await page.evaluate(() => { const app = window.netstorm; return { blocks: Object.fromEntries(Object.entries(app._clientLocal.state()).map(([key, bytes]) => [key, Array.from(bytes)])), paused: app._gameClock.paused(), pending: app._clientFort.pending() }; });
+    await page.screenshot({ path: path.join(output, stage + '-Question.png') }); await clickLabel('No'); await page.waitForFunction(() => window.netstormHost.savedState.exists() === 0);
+    const after = await page.evaluate((world) => { const app = window.netstorm; return { blocks: Object.fromEntries(Object.entries(app._clientLocal.state()).map(([key, bytes]) => [key, Array.from(bytes)])), paused: app._gameClock.paused(), pending: app._clientFort.pending(), sameWorld: app._campaignWorld === world, dialog: Boolean(app._mainMenu.dialog), node: { process: typeof window.process, require: typeof window.require } }; }, world);
+    assert.deepEqual(after.blocks, before.blocks); assert.equal(after.paused, before.paused); assert.equal(after.pending, before.pending); assert.equal(after.sameWorld, true); assert.equal(after.dialog, false); assert.deepEqual(after.node, { process: 'undefined', require: 'undefined' }); assert.equal(fs.existsSync(file), false);
+    report.stages.push({ stage, sameWorld: after.sameWorld, sameBlocks: true, paused: after.paused, pending: after.pending, removed: true, dialog: after.dialog }); await world.dispose(); await page.screenshot({ path: path.join(output, stage + '-No.png') });
 }
 
 // 같은 실제 World/State·Kernel과 UI/Native 최초 메뉴·Client 음악 상태의 자연 프레임 진행을 관측한다. loaded/프레임/승패를 쓰지 않는다.
@@ -95,6 +117,10 @@ try {
     await page.evaluate(() => window.netstorm.platform.storage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
     await page.goto('netstorm-app://game/index.html?lang=english&aspect=4:3');
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
+    if (process.argv[3] === '--startup') {
+        const entry = await writeRecentCheckpoint(); await openMap('TEST01'); await dismissStartup(entry, 'State1');
+        const exit = await writeRecentCheckpoint(); await leaveEditor('No', true); await dismissStartup(exit, 'State3');
+    } else {
     await openMap('TEST01');
     // 같은 실제 기존 World를 저장 전/후와 재열기 뒤에 비교한다.
     const originalWorld = await page.evaluateHandle(() => window.netstorm._campaignWorld);
@@ -127,6 +153,7 @@ try {
     await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift');
     await page.keyboard.type('LiveExitFresh', { delay: 40 }); await page.keyboard.press('Enter'); await observe('LiveExitFresh');
     await leaveEditor('Yes'); await openMap('LiveExitFresh'); await leaveEditor('No');
+    }
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.requests.filter((url) => /^https?:/iu.test(url)), []);
     console.log(JSON.stringify({ stages: report.stages, errors: report.errors, consoleErrors: report.consoleErrors }, null, 2));
 } catch (error) {

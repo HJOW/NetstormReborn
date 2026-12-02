@@ -45,7 +45,7 @@ function bindEditorProduction(app, world) {
 
 // 실제 checkpoint는 같은 앱의 게시 World에 속해야 한다. prepare는 Native State 부모 안에서, complete는 그 공통 ret 뒤 호출한다.
 export function makeNetstormEditorUi(app, owner, checkpoint) {
-    const world = app._campaignWorld, session = world?.session();
+    const world = app._campaignWorld, session = world?.session(), previousDialog = app._mainMenu?.dialog ?? null; // 파일 읽기 전에 존재하던 목록만 완료 시 반납한다. 새 startup 질문은 같은 창 수명을 유지한다.
     if (!world || owner.gameplayGlobals !== app._clientGameplay || session.world() !== owner.world || owner.localStateGlobals !== app._clientLocal) throw new Error('편집 앱 UI의 같은 실제 게시 World/Client 계약');
     const ui = makeSessionEditorInstallUi(owner, checkpoint);
     app._campaignProduction.ui.routeHudModeCommands(true); // 준비된 Native HUD만 파일 전/후 명령 분배를 사용한다.
@@ -60,7 +60,9 @@ export function makeNetstormEditorUi(app, owner, checkpoint) {
         }, () => { bindEditorInput(app, world); bindEditorCursor(app, world); world.resize(app._layout.logicalWidth, app._layout.logicalHeight); additional(); }),
         complete: () => {
             world.completeDeferredInstallation(() => ui.commit(app._clientLocal));
-            bindEditorProduction(app, world); app._mainMenu?.setDialog(null); app._displayDirty = true;
+            bindEditorProduction(app, world);
+            if ((app._mainMenu?.dialog ?? null) === previousDialog) app._mainMenu?.setDialog(null);
+            app._displayDirty = true;
         },
     };
 }
