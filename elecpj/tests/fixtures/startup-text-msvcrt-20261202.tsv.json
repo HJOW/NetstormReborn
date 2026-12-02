@@ -1,0 +1,13 @@
+{
+  "kind": "Windows CRT reference, not original game oracle",
+  "host": "HJOW-Athlon",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "runtime": "C:\\Windows\\System32\\msvcrt.dll",
+  "runtimeSha256": "0968c9466f829f0b48ac55b23c7874ff3aacd797e6793eec051115735c7b59d5",
+  "function": "_snprintf",
+  "input": "float32 little-endian promoted to double; fixed f/s patterns",
+  "rows": 102,
+  "newline": "LF",
+  "sha256": "a2ccb3901c450babb30d7ac35b94ccb17c4c7f019ca34becd024133f6666f39b",
+  "collector": "elecpj/tools/oracle-startup-text.py"
+}
