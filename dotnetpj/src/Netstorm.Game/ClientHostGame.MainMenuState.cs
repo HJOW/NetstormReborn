@@ -64,7 +64,7 @@ public sealed partial class ClientHostGame
             EditorPlayers = () =>
             {
                 startup.Configuration.Set("lastEditFort", _stateResources.FortNames.Current());
-                throw new InvalidOperationException("State3 Tell 뒤 선택된 실제 EditorPlayers 설치 부모 미연결");
+                InstallNativeStateEditorPlayers();
             },
             ChangedState = () => throw new InvalidOperationException("State3 제목 뒤 선택된 실제 Fort 적재 부모 미연결"),
             Tail = () => ExistingEditorAfterCheckpoint.Apply(_localState, _driver.Input, NativeAfterCheckpointTailEffects(startup)),

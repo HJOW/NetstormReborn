@@ -17,4 +17,12 @@ public sealed partial class ClientHostGame
         session.InstallExistingEditorPlayers(text => Encoding.Latin1.GetBytes(TranslateNativeChatText(text) + '\0'),
             _staticStrings.FormatInteger);
     }
+
+    /// <summary>State3 Tell 뒤 선택된 실제 Editor 분기의 Player 설치 입구다. 미션 Session이 없으면 일반 경로로 대신하지 않고 명시 거부한다.</summary>
+    /// <remarks>사용법은 State3의 EditorPlayers continuation에서 실제 Tell 파일명 저장 뒤 호출한다. 원문 `editorPlayers`와 같은 순서(설정 저장 뒤 Session 확인·설치)를 유지한다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    public void InstallNativeStateEditorPlayers()
+    {
+        HostSession session = _missionSession ?? throw new InvalidOperationException("State3 Tell 뒤 선택된 실제 EditorPlayers의 실제 Session 없음");
+        InstallNativeExistingEditorPlayers(session);
+    }
 }
