@@ -34,6 +34,28 @@ public sealed partial class ClientHostGame
         }
     }
 
+    /// <summary>현재 HUD 지도 영역과 화면 팔레트로 편집 월드의 실제 수집·표시 장치를 준비한다.</summary>
+    /// <param name="session">같은 UI 설치 범위의 실제 편집 Session이다.</param>
+    /// <remarks>사용법은 `InstallNativeEditorHud` 뒤 UI callback에서 호출한다. 현재 카메라와 지도 영역을 연소·월드 수집에 빌리고 실제 화면·자산·색표로 표시기를 만든다. 카메라 목표나 현재 좌표를 재설정하지 않는다.</remarks>
+    public void PrepareNativeEditorWorldDrawing(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        RequireNativeEditorFileSession(session);
+        if (!session.EditorUiInstalling || CurrentNativeMissionHud() is null)
+            throw new InvalidOperationException("Editor 월드 표시의 실제 UI 설치 범위와 HUD 필요");
+        if (_worldPrelude is not null || _worldShapesDb is not null || _worldSprites is not null)
+            throw new InvalidOperationException("Editor 월드 표시 중복 설치");
+        var map = NativeMapView();
+        ConfigureMissionCameraViewport(session);
+        (_missionBurning ?? throw new InvalidOperationException("Editor 월드 표시의 실제 연소 장치 없음"))
+            .BindCurrentView(new(map.Left, map.Top, map.Right, map.Bottom));
+        var storage = _surfaceGlobals.Storage;
+        session.BuildWorldDrawingDevices(storage.Hash, storage.Pool, storage.Types, storage.Shapes,
+            NativeMapView, _driver.Screen.Width, _driver.Screen.Height);
+        var assets = AssetTables;
+        BindMissionWorldDrawing(assets.ShapeImage, session, assets.Definitions);
+    }
+
     /// <summary>여섯 준비를 같은 실제 Game의 checkpoint 뒤 장치에 연결한다.</summary>
     /// <param name="others">기존 호출 계약을 확인할 장치 묶음이다. 제품 준비는 이 묶음의 대리 장치를 실행하지 않는다.</param>
     /// <returns>원문 순서에서 각각 실제 Game 준비를 부르는 여섯 장치다.</returns>
