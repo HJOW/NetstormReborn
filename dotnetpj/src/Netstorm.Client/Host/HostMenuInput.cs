@@ -41,6 +41,8 @@ public sealed class HostMenuInput
     public Func<bool>? PointerCursorActive { get; set; }
     /// <summary>호스트 자체 팝업이 일반 overlay를 차단하는지 조회한다. 미연결이면 허용한다.</summary>
     public Func<bool>? PointerHostOverlayAllowed { get; set; }
+    /// <summary>스크립트 경고의 현재 문자열 또는 원문 NULL을 실제 메시지 게시판에 전달한다.</summary>
+    public Action<string?>? ScriptWarning { get; set; }
     /// <summary>현재 포인터 프레임의 Pan이 일반 입력 큐를 소비해야 하는지다.</summary>
     public bool CameraPanConsumed { get; private set; }
     /// <summary>공통 포인터 처리 뒤 현재 실제 커서를 갱신한다.</summary>
@@ -153,6 +155,13 @@ public sealed class HostMenuInput
         if (code == 0x020000e4) { if (!released) { (_acceptScreen ?? throw new InvalidOperationException("화면 모드 확인 미연결"))(); ShowTell("AdjustDirectDraw"); } return false; }
         if (code == 0x020000be) { _windows.RequestCloseAll(); _changed(); return false; }
         if (code == 0x02000089) return false;
+        // 원문 일반 명령은 뗌 비트도 구분하지 않으며 NULL과 빈 문자열을 보존한다.
+        if (code == Scripting.ScriptCommand.ScriptWarning)
+        {
+            (ScriptWarning ?? throw new InvalidOperationException("스크립트 경고의 실제 메시지 게시판 미연결"))
+                (input.Y == 0 ? null : _strings.Resolve(unchecked((uint)input.Y)));
+            _changed(); return false;
+        }
         // Help 팝업의 실제 행 명령이다. 0x17 도움말 주제 창은 R3 잔여, 0x49 기술 도움말 외부 실행은 외부 경계라 명시 예외다.
         // 근거: cpppj/src/client/UberGump.cpp 1223~1224행과 TechnicalHelp.cpp 32행(0.383에서 행을 실제 구성으로 바꿈).
         if (code == 0x02000017) { if (!released) throw new InvalidOperationException("도움말 주제 창 미연결(R3 잔여)"); return false; }
