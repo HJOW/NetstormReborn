@@ -31,6 +31,21 @@ public sealed partial class HostSession
     /// <summary>도달한 누락 장치를 R5·R6 작업으로 미룬다는 명시 실패다.</summary>
     private static T CameraMissing<T>(string name) => throw new InvalidOperationException(name);
 
+    /// <summary>현재 커서가 설치됐으면 원본 본체를 쓰고, 아니면 비활성 중첩만 증가한다.</summary>
+    private void LockCursorForCamera(uint skip)
+    {
+        if (_cursorActions is not null) { LockCursor(skip); return; }
+        if (Gameplay.Cursor.LockDepth == 0) throw new InvalidOperationException("미설치 World의 활성 커서 Lock 경계 필요");
+        Gameplay.Cursor.LockDepth = unchecked(Gameplay.Cursor.LockDepth + 1);
+    }
+    /// <summary>현재 커서가 설치됐으면 원본 본체를 쓰고, 아니면 감소 뒤 활성 경계를 거부한다.</summary>
+    private void UnlockCursorForCamera()
+    {
+        if (_cursorActions is not null) { UnlockCursor(); return; }
+        Gameplay.Cursor.LockDepth = unchecked(Gameplay.Cursor.LockDepth - 1);
+        if (Gameplay.Cursor.LockDepth == 0) throw new InvalidOperationException("미설치 World의 활성 커서 preview 재생성 경계 필요");
+    }
+
     /// <summary>같은 세션 카메라에서 저장·Commit·Present·Pan 본체 갈고리를 연결한다.</summary>
     /// <param name="commit">호출자가 미리 묶은 Commit 장치다. 비어 있으면 세션 실제 장치와 R5·R6 명시 거부로 채운다.</param>
     /// <param name="present">호출자가 미리 묶은 Present 장치다. 비어 있으면 세션 실제 장치와 R5 명시 거부로 채운다.</param>
@@ -41,12 +56,8 @@ public sealed partial class HostSession
     {
         if (_cameraCommit is not null || _cameraPresent is not null || _cameraPan is not null || _savedCamera is not null) throw new InvalidOperationException("세션 카메라 장치 중복 연결");
         RawCameraCommitHooks live = commit ?? new();
-        live.LockCursor ??= _ => { Gameplay.Cursor.LockDepth++; };
-        live.UnlockCursor ??= () =>
-        {
-            if (Gameplay.Cursor.LockDepth == 0) throw new InvalidOperationException("세션 커서 잠금 underflow(R6 미리보기 재생성 경계)");
-            Gameplay.Cursor.LockDepth--;
-        };
+        live.LockCursor ??= LockCursorForCamera;
+        live.UnlockCursor ??= UnlockCursorForCamera;
         live.RedrawRoots ??= () => CameraMissing<object>("카메라 Gump 다시 그리기 실제 장치 미연결(R5)");
         live.Scroll ??= (_, _, _, _, _, _) => CameraMissing<object>("카메라 화면 이동 실제 장치 미연결(R5)");
         live.ScrollBackground ??= (_, _, _, _, _, _) => CameraMissing<object>("카메라 배경 이동 실제 장치 미연결(R5)");
@@ -109,12 +120,8 @@ public sealed partial class HostSession
     {
         if (_cameraCommit is not null || _cameraPresent is not null) throw new InvalidOperationException("세션 카메라 프레임 장치 중복 연결");
         RawCameraCommitHooks live = commit ?? new();
-        live.LockCursor ??= _ => { Gameplay.Cursor.LockDepth++; };
-        live.UnlockCursor ??= () =>
-        {
-            if (Gameplay.Cursor.LockDepth == 0) throw new InvalidOperationException("세션 커서 잠금 underflow(R6 미리보기 재생성 경계)");
-            Gameplay.Cursor.LockDepth--;
-        };
+        live.LockCursor ??= LockCursorForCamera;
+        live.UnlockCursor ??= UnlockCursorForCamera;
         live.RedrawRoots ??= () => CameraMissing<object>("카메라 Gump 다시 그리기 실제 장치 미연결(R5)");
         live.Scroll ??= (_, _, _, _, _, _) => CameraMissing<object>("카메라 화면 이동 실제 장치 미연결(R5)");
         live.ScrollBackground ??= (_, _, _, _, _, _) => CameraMissing<object>("카메라 배경 이동 실제 장치 미연결(R5)");
