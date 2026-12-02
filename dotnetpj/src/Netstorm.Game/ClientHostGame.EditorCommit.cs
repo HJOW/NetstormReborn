@@ -1,0 +1,24 @@
+// State 공통 확정 뒤 실제 Editor 수신을 대여하고 반납한다.
+using Netstorm.Core.Original;
+using Netstorm.Net;
+
+namespace Netstorm.Client.Host;
+
+// State 공통 확정과 Editor 수신 등록의 제품 Game 부모다. 2026-12-02 H-1f1c2에서 추가됐다.
+public sealed partial class ClientHostGame
+{
+    /// <summary>현재 State 전체 공통 확정 뒤 실제 Editor 수신 등록을 대여한다.</summary>
+    /// <param name="session">같은 실제 Game에 공개된 현재 Session이다.</param>
+    /// <param name="owner">같은 실제 State owner다.</param>
+    /// <param name="dispatch">같은 실제 전송의 공유 패킷 분배기다.</param>
+    /// <param name="storage">같은 실제 전송·게임·풀의 Native 저장소다.</param>
+    /// <returns>50행 대여. 호출자가 반납하면 이전 고정 F로 복원되고 반납 뒤 호출이 거부된다.</returns>
+    /// <remarks>사용법은 WithEditorInstallUi의 여섯 준비·꼬리 뒤, NativeLoaded 공개 전에 호출한다. 원문 `CommitExistingEditorInstall`의 State 확정 뒤 명령·연결·채팅·전투 종료 등록 순서와 같다. 부분 실패는 앞선 대여를 유지한 채 호출자에게 전달하며 호출자의 반납이 복원한다. 반납 뒤 재호출은 대여 세대가 바뀌므로 거부된다. 2026-12-02 H-1f1c2에서 추가됐다.</remarks>
+    public PacketRegistrationLease CommitNativeEditorInstall(HostSession session, ClientLocalStateGlobals owner, RawPacketDispatch dispatch, RawSurfaceStorage storage)
+    {
+        ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(owner);
+        ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(storage);
+        session.ConfirmExistingEditorInstall(owner);
+        return BindNativeSessionPackets(session, dispatch, storage);
+    }
+}
