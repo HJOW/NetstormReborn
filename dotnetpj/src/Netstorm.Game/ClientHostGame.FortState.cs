@@ -126,17 +126,30 @@ public sealed partial class ClientHostGame
 
     /// <summary>State1/2/6의 실제 파일·월드·UI 꼬리 설치다. 공통 prefix·Session 조립 뒤 파일/checkpoint/tail로 이어간다.</summary>
     /// <param name="prefixHud">참이면 실제 HUD1을 먼저 분배한다. State3 제목 뒤 continuation은 거짓으로 호출한다.</param>
-    /// <returns>정상 복귀하면 Commit이며 미션 조기 반환은 후속 단위에서 잇는다.</returns>
-    /// <remarks>사용법은 State1/2 외곽·State6 복귀·State3 ChangedState에서 실제 Session 조립 뒤 호출한다. 원문 `InstallPreparedFortState`의 State1/2/6·빈 호스트 월드 계약·HUD 분배 순서와 같다. 파일·월드·꼬리·조기 반환 본체는 H-1f2e에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    /// <returns>정상 복귀하면 Commit이며 미션 조기 반환은 checkpoint가 정한다.</returns>
+    /// <remarks>사용법은 State1/2 외곽·State6 복귀·State3 ChangedState에서 실제 Session 조립 뒤 호출한다. 원문 `InstallPreparedFortState`의 State1/2/6·빈 호스트 월드 계약·HUD 분배·checkpoint 순서와 같다. 미션 조기 반환(false)은 공통 확정 없이 반환하며 tail 본체는 H-1f2e3에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
     public LocalMissionParentResult InstallNativePreparedFortState(bool prefixHud)
     {
-        if (_editor is null) throw new InvalidOperationException("준비된 Fort 설치의 실제 장기 장치 없음");
+        CheckNativePreparedFortContract(_editor is not null, _missionSession is not null,
+            BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span));
         HostSession session = _missionSession ?? throw new InvalidOperationException("준비된 Fort 설치의 실제 호스트 월드 없음(H-1f2)");
-        uint current = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span);
-        if (current != 1 && current != 2 && current != 6) throw new InvalidOperationException("준비된 Fort 설치의 실제 State1/2/6 계약");
         if (prefixHud)
             session.WithEditorPrefixUi(ApplyNativeHudModeForPreparedFortState);
+        if (!InstallNativeExistingEditorCheckpoint(session))
+            return LocalMissionParentResult.ReturnWithoutCommit;
         return LocalMissionParentResult.Commit;
+    }
+
+    /// <summary>준비 설치의 실제 계약을 장치·월드·현재 순서로 판정한다. prefix·HUD·파일을 실행하지 않는다.</summary>
+    /// <param name="hasEditor">실제 장기 장치가 있으면 참이다.</param>
+    /// <param name="hasSession">조립된 실제 호스트 월드가 있으면 참이다.</param>
+    /// <param name="current">실제 현재 State 첫DWORD다.</param>
+    /// <remarks>원문 `InstallPreparedFortState`의 `!editor || world || current!=1/2/6` 순서와 같다. DN은 Session 조립을 외곽·복귀 앞단에서 공유하므로 월드 존재가 아닌 조립 여부를 요구하는 점만 다르다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    public static void CheckNativePreparedFortContract(bool hasEditor, bool hasSession, uint current)
+    {
+        if (!hasEditor) throw new InvalidOperationException("준비된 Fort 설치의 실제 장기 장치 없음");
+        if (!hasSession) throw new InvalidOperationException("준비된 Fort 설치의 실제 호스트 월드 없음(H-1f2)");
+        if (current != 1 && current != 2 && current != 6) throw new InvalidOperationException("준비된 Fort 설치의 실제 State1/2/6 계약");
     }
 
     /// <summary>준비된 Fort 설치의 실제 HUD1 분배다. State3 제목 뒤 continuation은 호출하지 않는다.</summary>
@@ -165,7 +178,7 @@ public sealed partial class ClientHostGame
 
     /// <summary>State6의 실제 일반 복귀 외곽을 준비한다. 보관 결과·출처와 일반 Fort 재설치를 같은 큰 부모에 연결한다.</summary>
     /// <param name="selected">요청된 State 번호다. 6만 받는다.</param>
-    /// <returns>정상 복귀하면 Commit이며 파일·월드·꼬리 본체는 H-1f2e에서 잇는다.</returns>
+    /// <returns>정상 복귀하면 Commit이며 미션 조기 반환은 checkpoint가 정한다.</returns>
     /// <remarks>사용법은 State6 부모에서 호출한다. 원문 `InstallBattleReturnNativeState`의 선택 계약·비편집 prefix·Session 조립·준비 설치 순서와 같다. 옵션 공장·보관 결과·출처·후반 tail 본체는 후속 단위에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
     public LocalMissionParentResult InstallNativeBattleReturnState(uint selected)
     {
