@@ -455,6 +455,7 @@ public sealed partial class ClientHostGame : Game
             session.Gameplay.CursorGlobals.Placement.PlacementFlags = unchecked((uint)cannotPlace);
             session.MoveCursor(pointer.X, pointer.Y);
         };
+        _menuInput.CursorInputPaused = () => _missionSession is not null && _clientClock.Clock.IsPaused();
         _menuInput.CursorCancel = () => _missionSession?.TryCancelCursor() == true;
         // 원문 입력 때마다 같은 설정의 회전 모드를 재해석하고 활성 조각에 전달한다.
         _menuInput.CursorRotate = input =>
@@ -467,7 +468,6 @@ public sealed partial class ClientHostGame : Game
         _menuInput.CursorDrop = input =>
         {
             HostSession? session = _missionSession; if (session is null) return false;
-            if (_clientClock.Clock.IsPaused()) return (input.Code & 0x03ffffffu) == InputCode.LeftButton;
             return session.TryDropCursor(input);
         };
         // DI-4d: 이동 전용 경로는 미션 세션의 Pan에, 숫자·기호 입력은 저장 카메라 분배에 맡긴다. 미션 없으면 거짓으로 종전 흐름을 유지한다.

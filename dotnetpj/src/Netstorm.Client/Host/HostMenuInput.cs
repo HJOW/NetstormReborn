@@ -49,6 +49,8 @@ public sealed class HostMenuInput
     public Func<bool>? CursorCancel { get; set; }
     /// <summary>활성 커서의 오른쪽 버튼·좌우 키를 먼저 회전으로 소비한다.</summary>
     public Func<InputEvent, bool>? CursorRotate { get; set; }
+    /// <summary>현재 월드 입력을 정지해야 하는지 조회한다.</summary>
+    public Func<bool>? CursorInputPaused { get; set; }
     /// <summary>활성 커서의 좌클릭 누름을 내려놓기로 소비한다.</summary>
     public Func<InputEvent, bool>? CursorDrop { get; set; }
     /// <summary>실제 포인터의 카메라 이동 전용 경로를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d Pan용으로 추가했다.</summary>
@@ -134,11 +136,14 @@ public sealed class HostMenuInput
         // 숨은 입력줄의 문자 Enter는 실제 Chat 창의 표시·열기가 먼저 소비한다. 표시 중이면 아래로 넘긴다.
         if (_chatEnter?.Invoke(input) == true) { _changed(); return false; }
         uint code = input.Code & 0x03ffffff; bool released = (input.Code & InputCode.Release) != 0;
-        // DI-3: Esc(누름)는 잡은 커서가 있을 때만 놓는다. 없으면 종전 흐름을 유지한다.
-        if (!released && code == 0x1B0000 && (CursorCancel?.Invoke() == true)) { _changed(); return false; }
+        // 원본 공통 관문은 정지 중 월드 커서를 건드리지 않으며 마우스 사건은 소비한다.
+        bool cursorPaused = CursorInputPaused?.Invoke() == true;
+        if (cursorPaused && (code == InputCode.LeftButton || code == InputCode.RightButton)) { _changed(); return false; }
+        // DI-3: Esc(누름)는 정지하지 않은 잡은 커서가 있을 때만 놓는다.
+        if (!cursorPaused && !released && code == 0x1B0000 && (CursorCancel?.Invoke() == true)) { _changed(); return false; }
         // 활성 조각 회전은 저장 카메라와 남은 월드 입력보다 먼저 처리한다.
-        if (CursorRotate?.Invoke(input) == true) { _changed(); return false; }
-        if (CursorDrop?.Invoke(input) == true) { _changed(); return false; }
+        if (!cursorPaused && CursorRotate?.Invoke(input) == true) { _changed(); return false; }
+        if (!cursorPaused && CursorDrop?.Invoke(input) == true) { _changed(); return false; }
         // DI-4d: 숫자·기호 입력은 저장 카메라 분배가 먼저 소비한다. 미연결·미소비면 종전 흐름을 유지한다.
         if (SavedCameraKey?.Invoke(input) == true) { _changed(); return false; }
         if (code == HostPopupMenu.QueuedSelectCommand && _popup != null) { if (!released) Post(_popup.Select(unchecked((uint)input.Y))); return false; }
