@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
@@ -127,7 +128,7 @@ public sealed partial class ClientHostGame
     /// <summary>State1/2/6의 실제 파일·월드·UI 꼬리 설치다. 공통 prefix·Session 조립 뒤 파일/checkpoint/tail로 이어간다.</summary>
     /// <param name="prefixHud">참이면 실제 HUD1을 먼저 분배한다. State3 제목 뒤 continuation은 거짓으로 호출한다.</param>
     /// <returns>정상 복귀하면 Commit이며 미션 조기 반환은 checkpoint가 정한다.</returns>
-    /// <remarks>사용법은 State1/2 외곽·State6 복귀·State3 ChangedState에서 실제 Session 조립 뒤 호출한다. 원문 `InstallPreparedFortState`의 State1/2/6·빈 호스트 월드 계약·HUD 분배·checkpoint 순서와 같다. 미션 조기 반환(false)은 공통 확정 없이 반환한다. checkpoint 뒤 tail InstallUi 본체(Devastation 장치·prepareUi 커서/InstallHud/Resize/SetPalette·EnsureEnglish)는 H-1f3에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    /// <remarks>사용법은 State1/2 외곽·State6 복귀·State3 ChangedState에서 실제 Session 조립 뒤 호출한다. 미션 조기 반환(false)은 공통 확정 없이 반환한다. 정상 checkpoint 뒤 편집 모드의 English 기본 파일을 준비하며 UI·tail 본체는 후속이다.</remarks>
     public LocalMissionParentResult InstallNativePreparedFortState(bool prefixHud)
     {
         CheckNativePreparedFortContract(_editor is not null, _missionSession is not null,
@@ -137,7 +138,26 @@ public sealed partial class ClientHostGame
             session.WithEditorPrefixUi(ApplyNativeHudModeForPreparedFortState);
         if (!InstallNativeExistingEditorCheckpoint(session))
             return LocalMissionParentResult.ReturnWithoutCommit;
+        EnsureNativeEditorEnglish();
         return LocalMissionParentResult.Commit;
+    }
+
+    /// <summary>편집 checkpoint 뒤 같은 작업본에 English 시나리오를 준비하고 실패는 실제 경고 UI에 알린다.</summary>
+    /// <remarks>일반 Fort는 파일을 읽거나 쓰지 않는다. 기존 시나리오와 삭제 표식은 `EditorScenarioFiles`가 보존한다.</remarks>
+    private void EnsureNativeEditorEnglish()
+    {
+        if (_gameplay.World.Editor == 0) return;
+        var editor = _editor ?? throw new InvalidOperationException("Editor 시나리오의 실제 작업본 없음");
+        var startup = _startup ?? throw new InvalidOperationException("Editor 시나리오의 실제 설정 없음");
+        try
+        {
+            _ = new EditorScenarioFiles(editor.Workspace, startup.Configuration).EnsureEnglish(_stateResources.FortNames.Current());
+        }
+        catch (Exception error)
+        {
+            // 원문 경고 창과 같은 표시용 바이트로 오류를 전달하며 정상 설치 순서는 계속한다.
+            NativeWarnings.Add(Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(error.Message)));
+        }
     }
 
     /// <summary>준비 설치의 실제 계약을 장치·월드·현재 순서로 판정한다. prefix·HUD·파일을 실행하지 않는다.</summary>
