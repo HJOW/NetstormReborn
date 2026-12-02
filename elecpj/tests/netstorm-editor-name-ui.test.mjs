@@ -1,6 +1,7 @@
 // 실제 앱 키/문자 큐와 보호 IPC 파일을 사용해 NewFort 모달→다음 State 설치를 검사한다. 창은 열지 않는다.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
@@ -26,6 +27,14 @@ function scene(t) {
 
 // 실제 DOM keydown 경계가 가상키/문자를 같은40칸 입력 큐에 넣는다.
 function key(app, value, code = 'Key' + value.toUpperCase()) { app._onKeyDown({ key: value, code, repeat: false, preventDefault() {} }); }
+
+// 원문 Home/Shift-End 선택으로 기존 이름을 교체한다. Ctrl+A 같은 새 단축키를 만들지 않는다.
+function replaceName(app, text) {
+    key(app, 'Home', 'Home'); app._onKeyDown({ key: 'End', code: 'End', shiftKey: true, repeat: false, preventDefault() {} });
+    // 이름은 실제 문자 큐에 입력하며 각 검사 이름은40칸 고리의 용량보다 짧다.
+    for (const letter of text) key(app, letter, letter === ' ' ? 'Space' : 'Key' + letter.toUpperCase());
+    key(app, 'Enter', 'Enter');
+}
 
 test('제품 NewFort 이름 입력과 같은 큐 ReadFort는 다음 Poll에서만 신규 World를 설치한다', (t) => {
     const s = scene(t), { app, extensions } = s;
@@ -59,4 +68,34 @@ test('제품 이름 모달 밖의 입력 큐는 그대로 두며 생성 전 mode
     const { app, extensions } = scene(t); app._clientInputQueue.push(InputCode.leftButton, 1, 2);
     assert.equal(extensions['input.frame'](app), false); assert.equal(app._clientInputQueue.size, 1); assert.equal(extensions['input.dialog'](app), 0);
     assert.throws(() => app._runScriptCommand({ name: 'NewFort', argument: 1 }), /Save as/); assert.equal(app._clientInputQueue.size, 1); assert.equal(app._campaignWorld, null);
+});
+
+test('제품 Save as는 같은 World의 전체 snapshot과 시나리오를 저장하고 새 fort를 실제 다시 연다', (t) => {
+    const s = scene(t), { app, extensions } = s;
+    extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app);
+    app._runCampaignInputFrame(); // 원문 설치 후 예약된 AddIsland 등의 기존 큐를 실제 입력 부모가 먼저 소비한다.
+    const world = app._campaignWorld, oldScenario = s.files.source.tryRead('d/TEST01.english'), owner = app._clientGameplay.player.templateOwner, headers = app._clientTemplates.headers(), header = new DataView(headers.buffer, headers.byteOffset + owner * 20, 20);
+    assert.ok(header.getUint32(0, true)); header.setUint32(8, 1, true);
+    app._runScriptCommand({ name: 'NewFort', argument: 1 }); assert.equal(app._clientInputQueue.peek().y, 1); extensions['input.frame'](app);
+    const token = extensions['input.dialog'](app); assert.equal(app._clientGump.node(token).fortMode, 1);
+    replaceName(app, 'Saved Copy'); extensions['input.frame'](app);
+    assert.equal(extensions['input.dialog'](app), 0); assert.equal(header.getUint32(8, true), 0); assert.equal(app._clientFort.current(), 'Saved Copy'); assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.equal(app._clientLocal.state().next[0], 0);
+    assert.ok(s.files.work.exists('d/Saved Copy.fort')); assert.deepEqual(s.files.source.tryRead('d/Saved Copy.english'), oldScenario);
+    assert.ok(s.files.source.tryRead('d/Saved Copy.fort')); // 제품 catalog의 구조/TYPE 검사도 실제 저장본을 읽는다.
+    extensions['editor.command'](app, { name: 'ReadFort', argument: 'Saved Copy' }); extensions['state.poll'](app); extensions['state.poll'](app);
+    assert.notEqual(app._campaignWorld, world); assert.equal(app._clientFort.current(), 'Saved Copy'); assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._clientLocal.state().phase[0], 4);
+    assert.deepEqual(fs.readFileSync(s.sourceRoot + '/d/TEST01.fort'), s.original);
+});
+
+test('Save as sidecar 충돌은 readonly 접두 뒤 이름 창/기존 World를 남기고 같은 입력으로 재시도한다', (t) => {
+    const s = scene(t), { app, extensions } = s;
+    extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app);
+    app._runCampaignInputFrame(); // 실제 자연 프레임과 같이 설치 예약 명령 뒤에 사용자 Save as를 처리한다.
+    const world = app._campaignWorld, owner = app._clientGameplay.player.templateOwner, headers = app._clientTemplates.headers(), header = new DataView(headers.buffer, headers.byteOffset + owner * 20, 20), conflict = new TextEncoder().encode('different scenario');
+    header.setUint32(8, 1, true); s.files.work.writeAtomic('d/Conflicted.english', conflict);
+    app._runScriptCommand({ name: 'NewFort', argument: 1 }); extensions['input.frame'](app); const token = extensions['input.dialog'](app);
+    replaceName(app, 'Conflicted'); extensions['input.frame'](app);
+    assert.equal(extensions['input.dialog'](app), token); assert.equal(header.getUint32(8, true), 0); assert.equal(app._clientFort.current(), 'TEST01'); assert.equal(app._campaignWorld, world); assert.equal(app._clientLocal.state().next[0], 0); assert.equal(s.files.work.exists('d/Conflicted.fort'), false); assert.deepEqual(s.files.source.tryRead('d/Conflicted.english'), conflict);
+    s.files.work.remove('d/Conflicted.english'); key(app, 'Enter', 'Enter'); extensions['input.frame'](app);
+    assert.equal(extensions['input.dialog'](app), 0); assert.equal(app._clientFort.current(), 'Conflicted'); assert.ok(s.files.work.exists('d/Conflicted.fort')); assert.equal(app._campaignWorld, world);
 });

@@ -13,34 +13,38 @@ import { ScriptStringRing } from '../../../webpj/www/ui/script-command.js';
 import { createTellWindow } from '../../../webpj/www/ui/tell-window.js';
 import { CURSOR_NORMAL } from '../../../webpj/www/ui/cursor.js';
 
-// 원문 NewFort 일반 입력 번호와 현재 UI 최대 노드 수다. Save as(mode1)는 전체 저장 연결 때 추가한다.
+// 원문 NewFort 일반 입력 번호와 현재 UI 최대 노드 수다. mode0은 신규, 비영 mode는 Save as다.
 const NEW_FORT = 0x02000079, MAX_GUMPS = 1000;
 
 // 같은 앱 수명의 이름 창/명령 문자열을 보유한다. 파일 생성·World 설치는 실제 State 부모에 맡긴다.
 export class NetstormEditorNameUi {
     // 실제 앱/보호 workspace/다음 State 요청과 원문80칸 문자열 고리다.
     #app; #files; #request; #strings = new ScriptStringRing();
+    // Save as 확인 시점에만 빌리는 현재 헤더/전체 이름 저장 장치다.
+    #controls;
     // 현재 UI 소유자·가려 둔 목록/실제 Tell 질문과 프레임 재진입 관문이다.
     #dialog = null; #previous = null; #notice = null; #running = false;
     // MainMenuScreen이 읽는 현재 논리 화면 영역이다.
     screen;
 
     // 최초 NewFort 명령까지 문자/파일/창 효과를 만들지 않는다.
-    constructor(app, files, request) { this.#app = app; this.#files = files; this.#request = request; this.screen = { width: app._mainMenu.width, height: app._mainMenu.height }; }
+    constructor(app, files, request, controls = {}) { this.#app = app; this.#files = files; this.#request = request; this.#controls = { ...controls }; this.screen = { width: app._mainMenu.width, height: app._mainMenu.height }; }
 
-    // HTML 원문 NewFort는 실제 일반 입력 큐에 예약한다. 아직 지원하지 않는 mode는 소비 전에 거부한다.
+    // HTML 원문 NewFort는 실제 일반 입력 큐에 mode를 보존해 예약한다. Save as는 실제 Editor 밖에서 거부한다.
     queue(mode) {
-        if ((Number(mode) | 0) !== 0) throw new Error('편집 Save as의 전체 저장 연결 미완료');
-        this.#app._clientInputQueue.pushCommand(NEW_FORT, 0, 0);
+        const selected = Number(mode) >>> 0;
+        if (selected && (!this.#app._campaignWorld || !this.#app._clientGameplay.world.editor)) throw new Error('실제 Editor 밖의 Save as 파일 장치 미연결');
+        this.#app._clientInputQueue.pushCommand(NEW_FORT, 0, selected);
     }
 
     // 현재 같은 실제 모달 토큰이다. 이름 창 위 Tell도 월드 입력을 독점한다.
     current() { return this.#dialog?.current() ?? 0; }
 
     // 실제 장식/글자/기본 Help와 동일한 이름 위젯을 처음 선택할 때 조립한다.
-    #open() {
+    #open(mode) {
         if (this.current()) return;
         const app = this.#app, root = app._clientGump, game = app._gameAssets, screen = app._clientPaletteScreen;
+        if (mode && (!app._campaignWorld || !app._clientGameplay.world.editor)) throw new Error('실제 Editor 밖의 Save as 파일 장치 미연결');
         const help = new GumpHelp(root.createState(), new GumpHelpState(), { node: (token) => root.node(token) });
         const base = (...args) => help.handle(...args), changed = () => { app._displayDirty = true; app._mainMenu.dirty = true; };
         const background = new ClientGumpBackground(root, game, () => 35, () => screen.shadeMaps(), () => screen.colors(), base), backgroundType = game.find('fortGump').block + 70;
@@ -53,10 +57,11 @@ export class NetstormEditorNameUi {
             path: (name) => { app._clientFort.fileSpec().selectFort(); app._clientFort.selectFileSpec(); return this.#files.resolve(app._gameData.pathSpec(app._clientFort.selectedFileSpec(), name)); },
             exists: (path) => this.#files.work.exists(path) || (!this.#files.deleted(path) && this.#files.source.tryRead(path) !== null), tell: (name) => this.#tell(name),
             readFort: (name) => { const token = this.#strings.store(name); app._clientInputQueue.pushCommand(READ_FORT, token, token); },
+            header: this.#controls.header, setName: this.#controls.setName,
             clipboardRead: (bytes) => app._chatClipboardRead(bytes), clipboardWrite: (bytes) => app._chatClipboardWrite(bytes),
             reportError: (message) => app._runScriptCommand({ name: 'Warning', argument: message }),
         });
-        try { dialog.open(0); } catch (error) { dialog.close(); throw error; }
+        try { dialog.open(mode); } catch (error) { dialog.close(); throw error; }
         this.#dialog = dialog; this.#previous = app._mainMenu.dialog; this.#notice = null; app._mainMenu.setDialog(this); changed();
     }
 
@@ -83,7 +88,7 @@ export class NetstormEditorNameUi {
                 const next = queue.peek(), code = (next.code & 0x03ffffff) >>> 0;
                 if (!this.#dialog && code !== NEW_FORT) break;
                 const event = queue.pop(false);
-                if (!(event.code & InputCode.release) && code === NEW_FORT) { this.#open(); continue; }
+                if (!(event.code & InputCode.release) && code === NEW_FORT) { this.#open(event.y >>> 0); continue; }
                 if (!(event.code & InputCode.release) && code === READ_FORT) { this.#request(this.#strings.resolve(event.y >>> 0)); break; }
                 if (this.#notice) { if (!(event.code & InputCode.release) && (code === 13 || code === 27)) this.#notice = null; continue; }
                 if (this.current()) app._clientGump.input().route(event.code, event.x, event.y);

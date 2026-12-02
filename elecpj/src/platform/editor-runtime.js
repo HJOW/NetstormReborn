@@ -14,7 +14,7 @@ export function createEditorExtensions(host) {
         let current = states.get(app);
         if (!current) {
             const files = createEditorFiles(host), native = new NetstormEditorState(app, files, host.savedState);
-            current = { state: native, nameUi: new NetstormEditorNameUi(app, files, (name) => native.request(name)), audioTask: null, error: null }; states.set(app, current);
+            current = { state: native, nameUi: new NetstormEditorNameUi(app, files, (name) => native.request(name), { header: () => native.fortNameHeader(), setName: (name) => native.saveAs(name) }), audioTask: null, error: null }; states.set(app, current);
         }
         return current;
     };

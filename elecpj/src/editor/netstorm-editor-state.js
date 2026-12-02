@@ -51,12 +51,32 @@ export class NetstormEditorState {
         const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, { sections: [] }, app._clientFort.pending(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
         app._campaignWorld = world; app._campaignWorldMissionToken = 0; this.#context.gameplay.bindRuntimeOwner(world.session(), world);
         const install = makeNetstormEditorCheckpoint(app, owner, services.worldInstall.state, this.#files, { ...this.#controls, editor: this.#editor, savedState: this.#savedState });
-        const ui = makeNetstormEditorUi(app, owner, install.checkpoint); this.#active = { world, install, ui };
+        const ui = makeNetstormEditorUi(app, owner, install.checkpoint); this.#active = { world, owner, install, ui };
         ui.preparePrefix();
         if (!install.install()) return LocalMissionParentResult.ReturnWithoutCommit;
         try { this.#scenario.ensureEnglish(app._clientFort.current()); }
         catch (error) { app._runScriptCommand({ name: 'Warning', argument: error.message }); }
         ui.prepare(); return LocalMissionParentResult.Commit;
+    }
+
+    // Save as는 지금 게시한 같은 편집 Session/정상 checkpoint만 빌린다. 다른 World의 저장 장치를 재사용하지 않는다.
+    #editable() {
+        const app = this.#live(), active = this.#active;
+        if (!active || active.world !== app._campaignWorld || !app._clientGameplay.world.editor || !active.install.checkpoint.state.ready || !active.world.session().loaded) throw new Error('Save as의 같은 실제 편집 World 수명 누락');
+        return active;
+    }
+
+    // 확인 시점의 실제 현재 Template owner 헤더20BYTE다. 다른 슬롯이나 manager를 합성하지 않는다.
+    fortNameHeader() {
+        const active = this.#editable(), owner = this.#app._clientGameplay.player.templateOwner, headers = active.owner.templateStorage.headers();
+        if (!Number.isInteger(owner) || owner < 0 || owner >= 9 || headers.length < (owner + 1) * 20) throw new RangeError('Save as의 실제 Template 헤더 범위');
+        return headers.subarray(owner * 20, (owner + 1) * 20);
+    }
+
+    // 현재 시나리오 sidecar 복사 뒤 같은 전체 이름 부모의 snapshot/Notify/파일 저장을 수행한다. 실패 전 원문 접두는 보존한다.
+    saveAs(name) {
+        const active = this.#editable(), current = this.#app._clientFort.current();
+        this.#scenario.copyAs(current, name); active.install.names.set(name);
     }
 
     // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.
