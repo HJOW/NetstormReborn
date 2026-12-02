@@ -95,8 +95,6 @@ public sealed partial class ClientHostGame
             session.BuildGunTargetWorldDevices(assets.Definitions);
             // 비행 제어/검색·피격도 기존 공통 본체/Host·실제 장기 소리와 현재 정지를 빌린다.
             audio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());
-            // Wind/맨 오 워 자격의 실제 소환도 현재 장기 spawns·생성/Host와 같은 벽시계를 빌린다.
-            audio.BindBombSummons(session);
             // World 정기 사슬에도 같은 장기 다리 사건·끝 칸 변환을 연결한다.
             session.BuildBridgeEventWorldDevices();
             // 주변 Dude의 대피는 실제 현재 속도·정지/도착·음향과 같은 로컬 경로를 사용한다.
