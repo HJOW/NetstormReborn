@@ -248,21 +248,28 @@ public sealed partial class HostSession
         _cursorDrop = new RawCursorDrop(Pool, types, drop, dropping);
     }
 
+    /// <summary>원문 커서 Prepare 위치에서 현재 Session의 로컬 owner·전투·미션 관문을 복사한다.</summary>
+    private void PrepareCursorWorldState()
+    {
+        RequireWorldEffectLifetime(); CursorDropState state = Gameplay.Cursor;
+        state.LocalPlayer = MissionPlayer.BattleOwner; state.Battle = OwnerMode.Battle ? 1u : 0u; state.Blocked = WorldGlobals.MissionPost ? 1u : 0u;
+    }
+
     /// <summary>현재 Session의 실제 월드에서 로컬 건설을 예측하고 서버에 요청한다.</summary>
-    public void PlaceCursorLocal(ConstructionLocalRequest request) { RequireWorldEffectLifetime(); (_cursorPlaceLocal ?? throw new InvalidOperationException("세션 커서 로컬 건설 미연결"))(request); }
+    public void PlaceCursorLocal(ConstructionLocalRequest request) { PrepareCursorWorldState(); (_cursorPlaceLocal ?? throw new InvalidOperationException("세션 커서 로컬 건설 미연결"))(request); }
 
     /// <summary>현재 Session의 실제 커서 선택 타입을 사용해 생산 조각을 부모에 반환한다.</summary>
-    public void ReturnCursorPiece(uint flags, uint source, uint quality) { RequireWorldEffectLifetime(); (_cursorReturnPiece ?? throw new InvalidOperationException("세션 커서 조각 반환 미연결"))(flags, source, quality); }
+    public void ReturnCursorPiece(uint flags, uint source, uint quality) { PrepareCursorWorldState(); (_cursorReturnPiece ?? throw new InvalidOperationException("세션 커서 조각 반환 미연결"))(flags, source, quality); }
 
     /// <summary>현재 Session의 실제 커서를 원문 월드·GUI 경계에 내려놓는다.</summary>
-    public void DropCursor() { RequireWorldEffectLifetime(); (_cursorDrop ?? throw new InvalidOperationException("세션 커서 내려놓기 미연결")).Drop(); }
+    public void DropCursor() { PrepareCursorWorldState(); (_cursorDrop ?? throw new InvalidOperationException("세션 커서 내려놓기 미연결")).Drop(); }
 
     /// <summary>현재 Session의 실제 중첩 커서 잠금을 실행한다.</summary>
-    public void LockCursor(uint skipCursor) { RequireWorldEffectLifetime(); (_cursorActions ?? throw new InvalidOperationException("세션 커서 동작 미연결")).Lock(skipCursor); }
+    public void LockCursor(uint skipCursor) { PrepareCursorWorldState(); (_cursorActions ?? throw new InvalidOperationException("세션 커서 동작 미연결")).Lock(skipCursor); }
     /// <summary>현재 Session의 실제 중첩 커서 잠금을 해제한다.</summary>
-    public void UnlockCursor() { RequireWorldEffectLifetime(); (_cursorActions ?? throw new InvalidOperationException("세션 커서 동작 미연결")).Unlock(); }
+    public void UnlockCursor() { PrepareCursorWorldState(); (_cursorActions ?? throw new InvalidOperationException("세션 커서 동작 미연결")).Unlock(); }
     /// <summary>현재 Session의 실제 커서 방향과 미리보기를 회전한다.</summary>
-    public void RotateCursor(int step) { RequireWorldEffectLifetime(); (_cursorActions ?? throw new InvalidOperationException("세션 커서 동작 미연결")).Rotate(step); }
+    public void RotateCursor(int step) { PrepareCursorWorldState(); (_cursorActions ?? throw new InvalidOperationException("세션 커서 동작 미연결")).Rotate(step); }
 
     /// <summary>잠금 해제된 커서의 오른쪽 버튼과 좌우 키 회전을 원문 입력 순서로 처리한다.</summary>
     /// <param name="input">수신한 실제 입력 사건이다.</param>
@@ -285,7 +292,7 @@ public sealed partial class HostSession
     /// <summary>현재 포인터로 실제 위치를 갱신하고 정지한 경우에도 배치 상태를 재조회한다.</summary>
     public void MoveCursor(int x, int y)
     {
-        RequireWorldEffectLifetime();
+        PrepareCursorWorldState();
         RawCursorPosition position = _cursorPosition ?? throw new InvalidOperationException("세션 커서 위치 미연결");
         float oldX = Gameplay.Cursor.X, oldY = Gameplay.Cursor.Y;
         position.Update(x, y);
@@ -295,7 +302,7 @@ public sealed partial class HostSession
     /// <summary>실제 미리보기 SID를 현재 커서에 취득한다. 입력 경로의 Take 호출자다.</summary>
     /// <param name="preview">취득할 미리보기 SID.</param>
     /// <param name="flags">취득 플래그.</param>
-    public void TakeCursor(int preview, uint flags) => CursorLifecycle.Take(preview, flags);
+    public void TakeCursor(int preview, uint flags) { PrepareCursorWorldState(); CursorLifecycle.Take(preview, flags); }
 
     /// <summary>현재 월드 객체를 분리하고 실제 내용물 Form을 같은 커서로 취득한다.</summary>
     public void TakeWorldObjectCursor(uint source, uint flags)
@@ -309,20 +316,23 @@ public sealed partial class HostSession
         });
     }
 
+    /// <summary>상태·내용물 정리 전용 취소이며 일반 입력 준비를 다시 실행하지 않는다.</summary>
+    public void CancelCursorForState() { RequireWorldEffectLifetime(); CursorLifecycle.Cancel(); }
+
     /// <summary>잡은 커서를 실제 놓는다. 입력 경로의 Cancel 호출자다.</summary>
-    public void CancelCursor() => CursorLifecycle.Cancel();
+    public void CancelCursor() { PrepareCursorWorldState(); CursorLifecycle.Cancel(); }
 
     /// <summary>현재 커서 위치의 배치 허용을 다시 조회한다. 입력 경로의 Query 호출자다.</summary>
-    public void QueryCursor() => CursorPlacement.Query();
+    public void QueryCursor() { PrepareCursorWorldState(); CursorPlacement.Query(); }
 
     /// <summary>현재 커서 위치의 dirty 준비를 실행한다. 입력 경로의 Prepare 호출자다.</summary>
-    public void PrepareCursor() => CursorPlacement.Prepare();
+    public void PrepareCursor() { PrepareCursorWorldState(); CursorPlacement.Prepare(); }
 
     /// <summary>입력 프레임마다 활성 커서의 에너지·공간·경고를 재조회한다. 빈/잠금 커서는 건드리지 않는다.</summary>
     public bool RefreshCursorPlacement()
     {
         if (_cursorPlacement is null || Gameplay.Cursor.Preview == 0 || Gameplay.Cursor.LockDepth != 0) return false;
-        _cursorPlacement.Prepare(); _cursorPlacement.Query(); _cursorPlacement.Prepare();
+        PrepareCursorWorldState(); _cursorPlacement.Prepare(); _cursorPlacement.Query(); _cursorPlacement.Prepare();
         (_cursorSelect ?? throw new InvalidOperationException("현재 커서 선택 장치 미연결"))(Gameplay.Cursor.LegalGump != 0 ? 3u : 2u);
         return true;
     }

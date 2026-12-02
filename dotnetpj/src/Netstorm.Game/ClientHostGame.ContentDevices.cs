@@ -9,7 +9,7 @@ public sealed partial class ClientHostGame
         if (!_gameplay.Borrowed()) { CancelNativeCursorForState(); return; }
         HostSession session = _gameplay.RequireSession();
         using var pin = _gameplay.PinCurrentRuntime(session);
-        session.CancelCursor();
+        session.CancelCursorForState();
     }
 
     /// <summary>생산 패널의 취소를 현재 Runtime 수명 안에서 같은 세션 커서 관문에 전달한다.</summary>
