@@ -101,10 +101,22 @@ public sealed partial class ClientHostGame
             });
     }
 
-    /// <summary>현재 예약3/39~42와 같은 메뉴4만 실제 Tick에서 소비한다. 일반 미션/편집은 별도 부모를 유지한다.</summary>
+    /// <summary>Fort 진입 next1/2/6이면 같은 분배기 Poll로 실제 부모를 부른다. 메뉴·인트로·메뉴4 관문은 건드리지 않는다.</summary>
+    /// <param name="next">실제 다음 State 첫DWORD다.</param>
+    /// <returns>Fort 진입이면 참이다.</returns>
+    /// <remarks>원문 `PollEditorState`의 `fort=next==1||next==2||next==6` 순서와 같다. 메타·LAN(19·20~38)은 R11에서 별도로 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    public static bool ShouldPollNativeFortParent(uint next) => next is 1 or 2 or 6;
+
+    /// <summary>현재 예약3/39~42와 같은 메뉴4·Fort 진입1/2/6만 실제 Tick에서 소비한다. 일반 미션은 별도 부모를 유지한다.</summary>
     private void PollNativeMainMenuState()
     {
         uint next = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span);
+        if (ShouldPollNativeFortParent(next))
+        {
+            if (_nativeEditorTransport?.Dispatch.Registrations.ConnectionCallbackActive() == true) throw new InvalidOperationException("현재 Editor 패킷 callback 안의 Native Poll 금지");
+            EnsureNativeStateDispatcher().Poll();
+            return;
+        }
         if (next != 3 && next is not (>= 39 and <= 42) && !(next == 4 && _nativeStateDispatcher is not null)) return;
         if (_nativeEditorTransport?.Dispatch.Registrations.ConnectionCallbackActive() == true) throw new InvalidOperationException("현재 Editor 패킷 callback 안의 Native Poll 금지");
         EnsureNativeStateDispatcher().Poll();
