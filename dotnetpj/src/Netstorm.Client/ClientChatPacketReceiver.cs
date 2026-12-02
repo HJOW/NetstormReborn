@@ -19,8 +19,24 @@ public static class ClientChatPacketReceiver
         ClientChatWindowGlobals globals, RawPacketDispatch dispatch, Action<Memory<byte>>? receive)
     {
         ArgumentNullException.ThrowIfNull(game); ArgumentNullException.ThrowIfNull(surface); ArgumentNullException.ThrowIfNull(connections); ArgumentNullException.ThrowIfNull(globals); ArgumentNullException.ThrowIfNull(dispatch);
+        ChatRelayBody.RegisterCanonicalChatPacket(dispatch, globals.ReceivedMask, CreateHooks(game, surface, connections, globals, receive));
+    }
+
+    /// <summary>현재 공통 Chat 수신을 세션 대여에 묶으며 고정 수신이 없으면 같은 실제 장치로 등록한다.</summary>
+    /// <remarks>사용법은 호출자가 패킷 세대 대여를 확보한 뒤 사용한다. 기존 고정 수신의 metadata가 다르면 거부한다.</remarks>
+    public static void Register(ClientGameplayGlobals game, ClientSurfaceGlobals surface, ClientConnectionGlobals connections,
+        ClientChatWindowGlobals globals, RawPacketDispatch dispatch, Action<Memory<byte>>? receive)
+    {
+        ArgumentNullException.ThrowIfNull(game); ArgumentNullException.ThrowIfNull(surface); ArgumentNullException.ThrowIfNull(connections); ArgumentNullException.ThrowIfNull(globals); ArgumentNullException.ThrowIfNull(dispatch);
+        ChatRelayBody.RegisterChatPacket(dispatch, globals.ReceivedMask, CreateHooks(game, surface, connections, globals, receive));
+    }
+
+    /// <summary>같은 장기 Client의 현재 연결·Player·Chat UI를 수신 효과로 빌린다.</summary>
+    private static ChatRelayHooks CreateHooks(ClientGameplayGlobals game, ClientSurfaceGlobals surface, ClientConnectionGlobals connections,
+        ClientChatWindowGlobals globals, Action<Memory<byte>>? receive)
+    {
         if (!ReferenceEquals(surface.Gameplay, game) || !ReferenceEquals(connections.LocalState.Gameplay, game)) throw new ArgumentException("41h의 같은 실제 Client 소유자 필요");
-        var hooks = new ChatRelayHooks
+        return new ChatRelayHooks
         {
             Read = address => address switch
             {
@@ -49,6 +65,5 @@ public static class ClientChatPacketReceiver
             Receive = (packet, _) => { if (globals.Current.Value == 0) return; (receive ?? throw new InvalidOperationException("41h 현재 실제 Chat UI 없음"))(packet); },
             Assertion = line => surface.Storage.AssertDisplay(line == 0x81d ? "nameLen != (short)-1" : line == 0x81e ? "bufferLen != (short)-1" : "addrLen != (unsigned char)-1", @"\Ns\O\_p_packets.cpp", line),
         };
-        ChatRelayBody.RegisterCanonicalChatPacket(dispatch, globals.ReceivedMask, hooks);
     }
 }

@@ -61,13 +61,7 @@ public sealed partial class ClientHostGame
         _packetDispatch = packet;
         ClientPacketDispatch.InstallDefaults(packet, _gameplay, _connections, _surfaceGlobals, _chatWindowGlobals, ReceiveNativePacketChat,
             (expression, file, line) => _surfaceGlobals.Storage.AssertDisplay(expression, file, line),
-            new ConnectionActivityHooks
-            {
-                WallSeconds = () => _clock.NowSeconds,
-                FrameNumber = () => unchecked((uint)_clientClock.Frame.Value.Number),
-                Server = () => _gameplay.Authority.Server,
-                EraseStatus = (_, _) => throw new InvalidOperationException("연결 활성 정리 미연결(R11)"),
-            },
+            NativeConnectionActivityHooks(),
             _challenge,
             () => PacketRecordOwner.Requested.Value,
             PacketRecordOwner.Open,
@@ -82,4 +76,13 @@ public sealed partial class ClientHostGame
             _nsInfoGlobals,
             SaveRootServerList);
     }
+
+    /// <summary>연결 활성 수신이 현재 Client의 벽시계·프레임·서버와 정리 장치를 읽도록 묶는다.</summary>
+    private ConnectionActivityHooks NativeConnectionActivityHooks() => new()
+    {
+        WallSeconds = () => _clock.NowSeconds,
+        FrameNumber = () => unchecked((uint)_clientClock.Frame.Value.Number),
+        Server = () => _gameplay.Authority.Server,
+        EraseStatus = (_, _) => throw new InvalidOperationException("연결 활성 정리 미연결(R11)"),
+    };
 }

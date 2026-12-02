@@ -22,7 +22,14 @@ public sealed partial class ClientHostGame
         NativeSessionPacketReceivers.ValidateEditorRegistrationOwners(dispatch);
         PacketRegistrationLease lease = BindNativeSessionPackets(session, dispatch, _surfaceGlobals.Storage);
         _nativeEditorPacketLease = lease;
-        try { PublishNativeEditorLoaded(session, _localState, lease); }
+        try
+        {
+            // 원문의 명령 등록 뒤 활성 시간·Chat·전투 이탈 순서로 같은 장기 수신을 대여한다.
+            ConnectionActivityRegistration.Register(dispatch, new RawConnectionActivity(_connections.Activity.Tables, NativeConnectionActivityHooks()));
+            ClientChatPacketReceiver.Register(_gameplay, _surfaceGlobals, _connections, _chatWindowGlobals, dispatch, ReceiveNativePacketChat);
+            RawBattleLeave.Register(dispatch, _gameplay.PlayerRecords.Records);
+            PublishNativeEditorLoaded(session, _localState, lease);
+        }
         catch { ReleaseNativeEditorPackets(); throw; }
     }
 

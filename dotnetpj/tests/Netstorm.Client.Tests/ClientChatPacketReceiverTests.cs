@@ -48,6 +48,30 @@ public sealed class ClientChatPacketReceiverTests
         var scene = new Scene(); scene.Game.Authority.Server = false; scene.Surface.Storage.OwnerMode.Battle = false; var dispatch = Dispatch(); ClientChatPacketReceiver.Install(scene.Game, scene.Surface, scene.Connections, scene.Chat, dispatch, null); Assert.Equal(0u, scene.Game.PlayerRecords.Base); Assert.Equal(0x0042dc90u, dispatch.SnapshotReceiver(0x41)!.NativeEntry); dispatch.InvokeDirect(0x41, 9, null, ReadOnlyMemory<byte>.Empty); scene.Chat.Current.Value = 1; Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x41, 9, null, ReadOnlyMemory<byte>.Empty));
         var other = new Scene(); Assert.Throws<ArgumentException>(() => ClientChatPacketReceiver.Install(scene.Game, other.Surface, scene.Connections, scene.Chat, dispatch, null)); Assert.Equal(0u, scene.Game.PlayerRecords.Base);
     }
+    /// <summary>기존 고정 Chat 수신을 세션에 빌려도 함수가 바뀌지 않고 반납 시 원래 표가 복구된다.</summary>
+    [Fact]
+    public void SessionRegistrationLeasesAndRestoresCanonicalReceiver()
+    {
+        var scene = new Scene(); var dispatch = Dispatch();
+        ClientChatPacketReceiver.Install(scene.Game, scene.Surface, scene.Connections, scene.Chat, dispatch, null);
+        var baseline = dispatch.SnapshotReceiver(0x41);
+        using var lease = dispatch.Registrations.BindSession(scene.Game);
+        ClientChatPacketReceiver.Register(scene.Game, scene.Surface, scene.Connections, scene.Chat, dispatch, null);
+        Assert.True(dispatch.Registration(0x41).Leased); Assert.Same(baseline, dispatch.SnapshotReceiver(0x41));
+        lease.Detach(); Assert.False(dispatch.Registration(0x41).Leased); Assert.Same(baseline, dispatch.SnapshotReceiver(0x41));
+    }
+    /// <summary>기존 수신이 없는 표에는 실제 Client 장치를 등록하고 세션 반납 시 빈 표로 복구한다.</summary>
+    [Fact]
+    public void SessionRegistrationCreatesAndRestoresEmptyReceiver()
+    {
+        var scene = new Scene(); var dispatch = Dispatch();
+        scene.Game.Authority.Server = false; scene.Surface.Storage.OwnerMode.Battle = false;
+        using var lease = dispatch.Registrations.BindSession(scene.Game);
+        ClientChatPacketReceiver.Register(scene.Game, scene.Surface, scene.Connections, scene.Chat, dispatch, null);
+        Assert.True(dispatch.Registration(0x41).Leased); Assert.NotNull(dispatch.Registration(0x41).Receive);
+        dispatch.InvokeDirect(0x41, 9, new PacketConnection(), ReadOnlyMemory<byte>.Empty);
+        lease.Detach(); Assert.False(dispatch.Registration(0x41).Leased); Assert.Null(dispatch.Registration(0x41).Receive);
+    }
     /// <summary>저장된 같은 F도 현재 모드/마스크/root를 읽고 동일 부분 물리에 원문 변경을 보존한다.</summary>
     [Fact]
     public void SavedFunctionUsesCurrentGlobalsAndSamePartialPacket()
