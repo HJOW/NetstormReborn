@@ -58,12 +58,14 @@ export class ClientGameMenuBar {
         if (typeof devices.resolutions === 'function') menus.resolutions = () => devices.resolutions();
         // 실제 호스트의 전체화면 상태만 전달한다. 웹은 null을 제공해 기존 행을 유지한다.
         if (typeof devices.screenMode === 'function') menus.screenMode = () => devices.screenMode();
-        const parents = new RawGameMenus(menus);
+        // 호스트가 같은 작성기에 추가 부모를 연결한 경우만 빌린다. 기본 웹은 기존 부모를 그대로 만든다.
+        const parents = devices.createMenus?.(menus) ?? new RawGameMenus(menus);
         // 막대 자체의 현재 조회·번역·하위 부모 경계다. Edit·Cheat 는 웹 범위 밖이라 읽기 값이 0 이다.
         Object.assign(bar, { prepare: () => devices.prepare?.(), translate: (key) => devices.translate(key), about: () => devices.about(), technicalHelp: () => devices.technicalHelp(),
             read: (kind) => {
                 switch (kind) {
-                case GameMenuBarValue.Editor: case GameMenuBarValue.Cheat: return 0;
+                case GameMenuBarValue.Editor: return devices.editor?.() ?? 0;
+                case GameMenuBarValue.Cheat: return 0;
                 case GameMenuBarValue.Battle: return devices.global(0x594fbc);
                 case GameMenuBarValue.Mission: return devices.global(0x594fa4);
                 case GameMenuBarValue.Width: return devices.width();
@@ -73,6 +75,7 @@ export class ClientGameMenuBar {
                 }
             },
             child: (kind) => {
+                if (kind === GameMenuBarChild.Edit && typeof parents.edit === 'function') return parents.edit();
                 switch (kind) {
                 case GameMenuBarChild.Game: return parents.game();
                 case GameMenuBarChild.View: return parents.view();

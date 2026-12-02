@@ -1856,6 +1856,9 @@ export class Netstorm {
             // 원본 메뉴 준비는 SP 비트를 회전하고 RawGameMenuBar의 검산+3은 같은 실제 추적 상자에 쓴다. (WB04-E1327)
             prepare: () => this._clientSp.store().rotate(), tracking: this._clientSp.store().trackingOwner,
             global: (address) => this._campaignMenuGlobal(address, production),
+            // 실제 편집 기능을 제공한 호스트만 현재 Editor 비트와 같은 메뉴 작성기의 추가 부모를 빌린다.
+            editor: () => this.platform.capabilities.hasEditor ? this._clientGameplay.world.editor >>> 0 : 0,
+            createMenus: (hooks) => this.platform.extensions.invoke('gameMenu.parents', () => null, this, hooks),
             // 설정 층에 있는 키(소리·음량 등)는 Settings 가, 그 밖의 키(rotmode·theammode 등)는 게임 데이터가 현재 값을 가진다.
             config: (key) => {
                 // 섬 소유자 표식(useBanners)의 현재 값은 원본 5319c0 처럼 소유자 색표 저장소가 가진다. (2026-11-20 WB04-E1090)
@@ -2304,6 +2307,14 @@ export class Netstorm {
             if (cameraPan) { queue.pop(false); continue; }
             // Send X 숫자 창 같은 Gump 모달이 열려 있으면 모든 사건이 그 창으로만 가고 월드·단축키로는 가지 않는다(원본의 모달 dialog 우선 전달). (2026-11-22 WB04-E1168)
             if (this._campaignInputDialogOpen()) { const modal = queue.pop(false); gump.input().route(modal.code, modal.x, modal.y); this._displayDirty = true; continue; }
+            // 호스트는 명시 명령의 실행 부모만 선택한다. 실제 사건을 먼저 꺼낸 뒤 실행해 메뉴가 같은 입력 루프에 예약한 명령을 보존한다.
+            if (next.code & InputCode.command) {
+                const hostCommand = this.platform.extensions.invoke('input.command', () => null, this, next);
+                if (hostCommand !== null) {
+                    if (typeof hostCommand !== 'function') throw new TypeError('호스트 명령의 선택된 실행 함수 누락');
+                    queue.pop(false); hostCommand(); this._displayDirty = true; continue;
+                }
+            }
             const code = (next.code & 0x03ffffff) >>> 0, release = Boolean(next.code & InputCode.release);
             // 채팅 입력줄의 키는 편집기로 보내되 ESC와 F3는 일반 분배기로 보낸다. F3는 입력줄이 보여도 채팅창을 다시 닫을 수 있어야 한다. (2026-11-28 WB04-E1486)
             if (!(next.code & InputCode.command) && code !== InputCode.leftButton && code !== InputCode.rightButton && code !== InputCode.middleButton && code !== 0x1b && code !== 0x720000 && this._campaignChatInputActive()) {

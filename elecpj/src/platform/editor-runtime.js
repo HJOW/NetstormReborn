@@ -3,6 +3,7 @@ import { createEditorCatalogExtensions } from './editor-catalog.js';
 import { createEditorFiles } from './editor-files.js';
 import { NetstormEditorState } from '../editor/netstorm-editor-state.js';
 import { NetstormEditorNameUi } from '../editor/netstorm-editor-name-ui.js';
+import { EditorGameMenus } from '../editor/editor-game-menus.js';
 
 // 목록만 제공하는 호스트는 기존 목록 기능을 유지한다. 실제 파일/저장 장치가 있는 호스트만 편집 진입을 제공한다.
 export function createEditorExtensions(host) {
@@ -29,6 +30,17 @@ export function createEditorExtensions(host) {
         // 같은 입력 단계와 문자/붙여넣기 경계만 빌린다. World/Guide를 만들어 모달을 가장하지 않는다.
         'input.dialog': (app) => states.get(app)?.nameUi.current() ?? 0,
         'input.frame': (app) => states.get(app)?.nameUi.frame() ?? false,
+        // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
+        'input.command': (app, event) => {
+            const code = (event.code & 0x03ffffff) >>> 0;
+            return code === 0x02000079 || code === 0x020000ca ? () => state(app).nameUi.command(event) : null;
+        },
+        // 같은 실제 Editor만 추가 부모를 쓴다. 현재 연결된 Save as만 활성화하고 미연결 편집 명령은 기존 가용성 판정을 지킨다.
+        'gameMenu.parents': (app, hooks) => {
+            if (!app._clientGameplay.world.editor) return null;
+            return new EditorGameMenus({ ...hooks, global: (address) => address === 0x59507c ? app._clientGameplay.denyAscend().value : hooks.global(address),
+                editorEnabled: (code) => code === 0x02000079 || (code === 0x02000094 && hooks.enabled(code)) });
+        },
         'state.poll': (app) => {
             const current = states.get(app); if (!current) return false;
             if (current.error) throw current.error;

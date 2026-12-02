@@ -176,7 +176,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "sha256": "9ac5bf8a3ec092c7d7182b0ef38a41cd65b19d7ec6ed145199360c9424bae749"
+      "sha256": "a64ad0fa81e9d8097c90ff2349249caf4ee82e287b0f9ddfc09dea71af9f69e9"
     },
     {
       "module": "webpj/www/render/raw-campaign-particles.js",
@@ -184,7 +184,7 @@
     },
     {
       "module": "webpj/www/ui/client-game-menu-bar.js",
-      "sha256": "ec7953b129a8c1d46f5ed12787c24f9adb397ab124d9c3c8f5ce53378cb59c4f"
+      "sha256": "c546fad49ddcfcec6515fa6e51587321f7e1cb884b125bb550dbae5ee7e68b1c"
     },
     {
       "module": "webpj/www/ui/client-uber-hud.js",
@@ -359,12 +359,12 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "line": 1912,
+      "line": 1915,
       "expression": "new Error('웹 제외 메타맵 참가자 이름 미연결')"
     },
     {
       "module": "webpj/www/ui/client-game-menu-bar.js",
-      "line": 81,
+      "line": 84,
       "expression": "new Error('웹 범위 밖: 게임 메뉴막대의 Edit·Cheat 하위')"
     },
     {

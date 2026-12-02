@@ -40,6 +40,14 @@ export class NetstormEditorNameUi {
     // 현재 같은 실제 모달 토큰이다. 이름 창 위 Tell도 월드 입력을 독점한다.
     current() { return this.#dialog?.current() ?? 0; }
 
+    // 월드 입력이 메뉴 선택 중에 예약한 같은 Native 명령도 이미 꺼낸 사건으로 실행한다. 큐를 다시 예약하지 않는다.
+    command(event) {
+        const code = (event.code & 0x03ffffff) >>> 0;
+        if (code !== NEW_FORT && code !== READ_FORT) throw new Error('이름 UI의 선택되지 않은 Native 명령');
+        if (event.code & InputCode.release) return;
+        if (code === NEW_FORT) this.#open(event.y >>> 0); else this.#request(this.#strings.resolve(event.y >>> 0));
+    }
+
     // 실제 장식/글자/기본 Help와 동일한 이름 위젯을 처음 선택할 때 조립한다.
     #open(mode) {
         if (this.current()) return;

@@ -21,7 +21,7 @@ function scene(t) {
     app._root.appendChild = (button) => buttons.push(button);
     app._gameData.set('startupStateCheck', 0); app._gameData.set('registeredSubId', 12345); app._gameData.set('newFort', 'Default'); app._clientLocal.state().phase[0] = 3;
     const savedState = new SavedStateFile(io.metadataRoot); t.after(() => savedState.dispose());
-    const extensions = createEditorExtensions({ ...io.host, savedState, editorCatalog: { list: (input) => io.device.list(input) } }); app.platform = createGamePlatform({ extensions });
+    const extensions = createEditorExtensions({ ...io.host, savedState, editorCatalog: { list: (input) => io.device.list(input) } }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
     return { ...native, ...io, extensions, buttons };
 }
 
@@ -98,4 +98,18 @@ test('Save as sidecar 충돌은 readonly 접두 뒤 이름 창/기존 World를 �
     assert.equal(extensions['input.dialog'](app), token); assert.equal(header.getUint32(8, true), 0); assert.equal(app._clientFort.current(), 'TEST01'); assert.equal(app._campaignWorld, world); assert.equal(app._clientLocal.state().next[0], 0); assert.equal(s.files.work.exists('d/Conflicted.fort'), false); assert.deepEqual(s.files.source.tryRead('d/Conflicted.english'), conflict);
     s.files.work.remove('d/Conflicted.english'); key(app, 'Enter', 'Enter'); extensions['input.frame'](app);
     assert.equal(extensions['input.dialog'](app), 0); assert.equal(app._clientFort.current(), 'Conflicted'); assert.ok(s.files.work.exists('d/Conflicted.fort')); assert.equal(app._campaignWorld, world);
+});
+
+test('같은 실제 Editor의 메뉴막대는 Game/Edit/View/Options/About와 원문 저장·다리 하위를 만든다', (t) => {
+    const { app, extensions } = scene(t);
+    extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+    const bar = app._campaignProduction.ui.gameMenu(), token = bar.open(), root = app._clientGump;
+    assert.deepEqual(bar.labels(token), ['Game', 'Edit', 'View', 'Options', 'About']);
+    const edit = root.createState().entries[root.node(token).items[1].childId]; assert.deepEqual(bar.labels(edit), ['Save as...', 'Add Island', 'Set All Bridge']);
+    assert.equal(bar.isOpen(), true); assert.equal(bar.close(), true); assert.equal(bar.isOpen(), false); assert.equal(app._campaignWorld.session().loaded, true);
+    // 메뉴가 월드 입력 중에 올린 Native 명령도 실제 같은 입력 부모가 소비해야 한다. 다음 프레임 앞의 별도 처리를 요구하지 않는다.
+    app._clientInputQueue.pushCommand(0x02000079, 0, 1); app._runCampaignInputFrame();
+    const dialog = app._campaignInputDialogOpen(); assert.ok(dialog); assert.equal(root.node(dialog).fortMode, 1);
+    const modal = app._mainMenu.dialog, cancel = modal.controlPoint('Cancel'); modal.pointerDown(cancel.x, cancel.y); modal.pointerUp(cancel.x, cancel.y); extensions['input.frame'](app);
+    assert.equal(app._campaignInputDialogOpen(), 0); assert.equal(app._campaignWorld.session().loaded, true);
 });
