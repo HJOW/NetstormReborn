@@ -10,6 +10,8 @@
 
 ### 0.1 현재 위치와 재개 기준
 
+**진행 중(2026-12-02 사용자 요청, CP1442 자산 완료·CP1443 RGB 적용):** 메인 메뉴 타이틀을 무료 로컬 Real-ESRGAN으로1278×960 생성하고 RGB 표시를 연결한다. CP 적용/검증/커밋 뒤 DN1.440, WB/EL E1603에 같은 자산을 반영한다. 원본 GIF·게임 팔레트·메뉴 입력은 보존하며 별도 RGB/가림 마스크를 출력한다. [CP1442](docs/exe/cpp-title-upscale-1442-20261202.md)의 자산 생성은 완료했다. CP1443 코드 연결 후 빌드 중이며 제품 적용은 아직 완료 판정이 아니다.
+
 **현재 위치(2026-12-02).** 제품1439/11.01은 6개 언어·출력 기본/향상·해상도별 FSR·QuickJS 모딩(단일 플레이 API·모드 관리·로컬 LAN 구성 일치/기존 ID 복구)을 포함하며 최신 배포는 ZIP1431(제품1428·2,136항목)이다. 2026-11-29 결정의 CP-MOD-1~5(1396~1429)와 후속1430~1431을 마쳤고, 1433에서 사제 훈련1·2단계 공식 완료 키 기록을, 1435에서 사용자 요청의 메인 메뉴 titleMenu 화면 높이 확대(같은 요청 DN1.415·WB/EL E1541)를 반영했다([1절](#done)·[1435 근거](docs/main-menu-full-height-20261201.md)). 정리1437 중 사용자 요청으로 **최초 Edit 목록 이관 동안의 로딩창 표시(CP-EDLOAD-1~3, [0.11](#edit-first-load))**를 등록했고 2026-12-02 새 goal로 CP-EDLOAD-1~3을1438~1440에서 마쳤다(첫 갱신 계측7.39초·433파일1.81MB 이관, 로딩창·4파일마다 진행률109회, 재시작/한국어/오류 정리·보호 불변). **그 밖의 사용자 지정 cpppj 작업은 모두 끝났다.** 남은 것은 보류 결정(D1·D8, [0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))·DN/WB/EL 후속(각 인계)이다. 작업/마지막 디컴파일 PC는 **HJOW-Athlon**, 원문 변경·재디컴파일 없음이다.
 
 **AGENTS 변경(2026-12-01, 사용자 커밋 `5920ad91b`~`309ffd034`, 모두 반영).** elecpj(Electron 판) 신설로 클론은 네 가지 버전이 됐다(webpj 소스 공유, Edit·멀티플레이는 cpppj 분석 기준, Windows에서는 cpppj와 같은 `%USERPROFILE%\Saved Games\Netstorm` 경로·파일 형식, [WB 인계 7절](LEFT_JOBS.webpj.md#elecpj)). dotnetpj 후순위에 맥과 16차 DLSS 4.5 검토가 더해졌고([DN 인계](LEFT_JOBS.dotnetpj.md#now)), 공통 글꼴 줄은 webpj CDN·elecpj 배포판 `fonts` 웹폰트로 정리돼 WB D-EL-4 결정과 같다. cpppj 1~15차 범위는 바뀌지 않았다. 커밋별 서술은 [1436 보관본](LEFT_JOBS.old.md#archive-20261202-through-1436)에 있다. **cpppj에서 options.cfg·진행·fort/english·LAN 패킷 형식을 바꾸면 webpj([3.6](LEFT_JOBS.webpj.md#cpp-delta))와 함께 elecpj(7절)에도 영향을 기록한다.**
