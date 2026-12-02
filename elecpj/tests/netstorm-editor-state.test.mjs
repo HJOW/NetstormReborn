@@ -7,6 +7,7 @@ import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs'
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
 import { createEditorExtensions } from '../src/platform/editor-runtime.js';
+import { SAVE_GO_MAIN } from '../src/editor/editor-save-go-main.js';
 
 // 고정 사용자 파일은 실제 main 장치를 사용한다. 이 모듈은 Electron 창을 열지 않는다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
@@ -78,4 +79,58 @@ test('제품 ReadFort 명령과 호스트 Poll 경계가 같은 실제 앱의 �
         assert.equal(extensions['state.poll'](s.app), true); assert.equal(s.app._clientFort.current(), 'TEST01'); assert.equal(s.app._campaignWorld.session().loaded, true);
         assert.equal(extensions['state.poll'](s.app), true); assert.equal(s.app._clientLocal.state().phase[0], 4);
     } finally { s.app._releaseCampaignWorld(); s.state.dispose(); }
+});
+
+test('실제 편집 No 복귀는 같은 Client에서 월드를 반납하고 State3 다음4를 따로 확정한다', (t) => {
+    const s = scene(t), { app } = s, blocks = app._clientLocal.state();
+    app._gameData.set('intro', 1); app._gameData.set('WelcomeGiven', 1); app._firstMenuPending = false;
+    try {
+        s.state.request('TEST01'); s.state.poll(); s.state.poll(); app._runCampaignInputFrame();
+        const world = app._campaignWorld, previousHud = app._campaignProduction, music = app._clientSceneMusicState, before = s.files.source.tryRead('d/TEST01.fort');
+        assert.equal(s.state.saveGoMain({ code: SAVE_GO_MAIN, x: 0, y: 0 }), true); assert.equal(blocks.next[0], 3); assert.equal(app._campaignWorld, world);
+        assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 3); assert.equal(blocks.next[0], 4); assert.equal(app._campaignWorld, null);
+        assert.throws(() => world.session().loaded, /반납/); assert.equal(app._surfaceStorage.borrowed, false); assert.equal(app._clientGameplay.world.editor, 0);
+        assert.equal(app._clientFort.current(), ''); assert.equal(app._clientFort.pending(), ''); assert.equal(app._clientGuide.current(), null);
+        assert.notEqual(app._campaignProduction, previousHud); assert.equal(app._campaignProduction.worldBound, false); assert.equal(app._campaignProduction.session, null);
+        assert.equal(app._clientSceneMusicState, music); assert.equal(music.battle, 0); assert.equal(app._sceneMusic, null); assert.equal(app._clientLocal.firstMenuPending().value, 0); assert.deepEqual(s.files.source.tryRead('d/TEST01.fort'), before);
+        assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 4); assert.equal(blocks.next[0], 0); assert.equal(s.state.poll(), false);
+        s.state.request('AfterMenu'); assert.equal(s.state.poll(), true); assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._clientFort.current(), 'AfterMenu'); assert.equal(s.state.poll(), true);
+    } finally { s.state.dispose(); }
+});
+
+test('실제 편집 Yes는 snapshot이 끝난 뒤에만 복귀하며 부재 저장 상태 검사도 같은 사용자 파일을 읽는다', (t) => {
+    const s = scene(t), { app } = s, blocks = app._clientLocal.state();
+    app._gameData.set('intro', 1); app._gameData.set('WelcomeGiven', 1);
+    try {
+        s.state.request('YesMenu'); s.state.poll(); s.state.poll(); app._runCampaignInputFrame();
+        app._gameData.set('readOnlyForts', 0); // 원문 저장 정책을 명시한다. SaveGoMain은 Save as와 달리 이 설정을 강제로 바꾸지 않는다.
+        const header = s.state.fortNameHeader(), before = s.files.work.read('d/YesMenu.fort');
+        assert.equal(new DataView(header.buffer, header.byteOffset, 20).getUint32(8, true), 0); // isMine이면 원문 Notify가 파일 저장 전 자연 반환하므로 실제 Editor 헤더를 보존한다.
+        app._clientRandom.game.next(1010); // Money 저장은 SP가 아닌 같은 게임 난수의 현재 상태를 읽는다.
+        s.state.saveGoMain({ code: SAVE_GO_MAIN, x: 0, y: 1 }); assert.equal(blocks.next[0], 3);
+        app._gameData.set('startupStateCheck', 1); assert.equal(s.state.poll(), true); assert.equal(app._campaignWorld, null); assert.equal(blocks.next[0], 4);
+        assert.notDeepEqual(s.files.work.read('d/YesMenu.fort'), before); assert.equal(s.savedState.exists(), 0); assert.equal(s.state.poll(), true);
+    } finally { s.state.dispose(); }
+});
+
+test('실제 Yes 파일 쓰기 실패는 다음3을 예약하지 않고 같은 편집 월드에서 재시도할 수 있다', (t) => {
+    const s = scene(t), { app } = s, blocks = app._clientLocal.state();
+    try {
+        s.state.request('FailedYes'); s.state.poll(); s.state.poll(); app._runCampaignInputFrame(); app._gameData.set('readOnlyForts', 0);
+        const world = app._campaignWorld, target = s.files.resolve('d/FailedYes.fort'), bytes = fs.readFileSync(target);
+        assert.ok(target.startsWith(s.workRoot)); fs.unlinkSync(target); fs.mkdirSync(target); // 같은 시험 workspace의 파일만 디렉터리 충돌로 바꾼다.
+        assert.throws(() => s.state.saveGoMain({ code: SAVE_GO_MAIN, x: 0, y: 1 }), /디렉터리|directory|파일|일반/);
+        assert.equal(blocks.next[0], 0); assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true);
+        fs.rmdirSync(target); fs.writeFileSync(target, bytes); s.state.saveGoMain({ code: SAVE_GO_MAIN, x: 0, y: 1 }); assert.equal(blocks.next[0], 3);
+    } finally { s.state.dispose(); }
+});
+
+test('제품 기본 intro 미기재는 실제39·영상 부재40·41 뒤 같은 Poll에서 메인3과 다음4로 복귀한다', (t) => {
+    const s = scene(t), { app } = s, blocks = app._clientLocal.state(); app._gameData.set('WelcomeGiven', 1);
+    try {
+        assert.equal(app._gameData.get('intro'), null); assert.equal(app._gameData.files.read(app._gameData.pathSpec('introMovie')), null);
+        s.state.request('IntroExit'); s.state.poll(); s.state.poll(); app._runCampaignInputFrame(); s.state.saveGoMain({ code: SAVE_GO_MAIN, x: 0, y: 0 });
+        assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 3); assert.equal(blocks.old[0], 41); assert.equal(blocks.next[0], 4); assert.equal(app._campaignWorld, null); assert.equal(app._gameData.readInt('intro', 0).value, 1);
+        assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 4);
+    } finally { s.state.dispose(); }
 });

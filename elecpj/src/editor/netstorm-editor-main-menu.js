@@ -1,0 +1,67 @@
+// 편집기 State3의 실제 Client 준비·HUD·이름·Guide·후처리를 기존 Native 부모에 연결한다.
+import { installNativeMainMenuState } from '../../../webpj/www/core/native-main-menu-state.js';
+import { installNativeIntroState } from '../../../webpj/www/core/native-intro-state.js';
+import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
+import { prepareNativeFortState } from './native-fort-state.js';
+import { applyExistingEditorAfterCheckpoint } from './existing-editor-after-checkpoint.js';
+import { checkStartupState } from './startup-state-check.js';
+import { makeClientSavedStateReader } from './client-saved-state-reader.js';
+
+// 아직 연결하지 않은 선택 분기는 그 도달 위치에서 거부한다. 앞선 Native 효과를 되돌리거나 성공값으로 덮지 않는다.
+function missing(branch) { throw new Error('편집 메인 메뉴의 선택된 실제 장치 미연결:' + branch); }
+
+// Session이 없어져도 같은 장기 Client의 원문 상태/파일 고리를 사용한다. 이 함수는 World를 생성하지 않는다.
+export function installNetstormEditorMainMenu(app, context, devices, state, savedState, controls = {}) {
+    const local = context.local, data = app._gameData, music = app._clientSceneMusicState;
+    if (!music || !app._mainMenu) throw new Error('편집 메인 메뉴의 실제 Client 음악/표시 수명 누락');
+    const reader = makeClientSavedStateReader({ local, coreData: context.coreData, players: context.players, fort: app._clientFort,
+        gameplay: context.gameplay, fileNames: context.editor.fileNames ??= new RawFileName(), device: savedState });
+    const globals = { state: local.state(), sourceType: local.sourceType(), outcome: { get value() { return music.resultState; }, set value(value) { music.resultState = value; } },
+        firstMenu: local.firstMenuPending(), battle: () => context.storage.ownerMode.battle, editor: { get value() { return context.gameplay.world.editor; } },
+        background: context.html.text.background, currentName: app._clientFort.currentBytes(), pendingName: app._clientFort.pendingBytes(), tellTips: () => local.tellTips().value,
+        referenceValidationNotice: false };
+    // 메뉴 곡은 실제 앱의 메뉴 반복 재생기를 사용한다. 전투용 begin으로 원소 곡/RNG를 다시 시작하지 않는다.
+    const requestMusic = (name) => {
+        if (name === 'ser22.mus' && !context.storage.ownerMode.battle) { app._endSceneMusic(); app._playMenuMusic(); return; }
+        if (!app._sceneMusic) app._beginSceneMusic(); app._sceneMusic?.request(name);
+    };
+    const hud = (command) => { app._campaignProduction.ui.routeHudModeCommands(true); app._clientGump.input().route(command, 1, 0, true); };
+    return installNativeMainMenuState(globals, {
+        configInt: (key) => data.readInt(key, 0).value, request: (selected) => state.request(selected),
+        deleteSavedState: () => controls.deleteSavedState ? controls.deleteSavedState() : missing('결과 저장 파일 삭제'), requestMusic,
+        sourceBackground: (type) => {
+            const record = context.storage.types[type]; if (!record) throw new RangeError('메인 메뉴 출처 TYPE 범위');
+            return data.files.read('d/' + record.name + '.gif') !== null ? record.name : null;
+        },
+        leaveBattle: devices.leaveBattle,
+        prefix: () => prepareNativeFortState(false, context, devices), hudPrefix: () => hud(local.hudModeCommand().value),
+        title: () => app._refreshFortWindowTitle(), closeGuide: () => app._clientGuide.close(), tell: (section) => app._openTell(section),
+        startup: () => checkStartupState({ ...controls.startup, configInt: (key) => data.readInt(key, 0).value, readSavedState: () => reader.read(), wallSeconds: () => app._gameClock.wallSeconds() }),
+        editorPlayers: () => missing('Tell 뒤 편집 Player 재설치'), changedState: () => missing('같은 준비 Fort 이어 설치'),
+        tail: () => {
+            applyExistingEditorAfterCheckpoint(local, app._clientInputQueue, { hud, wallSeconds: () => app._gameClock.wallSeconds(), requestMusic,
+                fortPalette: () => app._changeClientFortPalette(data.pathSpec('fortPal')) });
+            app._displayDirty = true; app._mainMenu.dirty = true;
+        },
+    });
+}
+
+// State3가 같은 Poll에서 즉시 요청한 인트로도 원문 부모에 맡긴다. 배포 자산에 없는 영상은 실제 읽기 실패로 열린 재생기가 없다.
+export function installNetstormEditorIntro(app, context, devices, state, controls = {}) {
+    const { gameplay, storage, local } = context;
+    return installNativeIntroState({ state: local.state(), fort: { get value() { return storage.ownerMode.fort; }, set value(value) { storage.ownerMode.fort = value; } },
+        server: gameplay.server(), boss: gameplay.boss(), pendingName: app._clientFort.pendingBytes() }, {
+        cleanup: () => devices.cleanupWorld(0), hideChatInput: () => app._campaignProduction.ui.chat().setInput(false),
+        hideChat: () => { const command = devices.commandGump(); if (command) devices.bubbleGump(command, 0x02000088, 0, 0); },
+        core: () => { gameplay.player.fortMode = true; context.coreData.select(gameplay.player, 0, 1, 1); },
+        renderer: () => gameplay.camera().initializeNativeRenderer(context.client.screenWidth(), context.client.screenHeight(), gameplay.worldCells().value, context.kencloud.worldRedraw(), gameplay.mapRevision()),
+        hud: () => { app._campaignProduction.ui.routeHudModeCommands(true); app._clientGump.input().route(local.hudModeCommand().value, 1, 0, true); },
+        moviePath: () => app._gameData.pathSpec('introMovie'), markIntro: () => app._gameData.set('intro', 1),
+        openMovie: (name) => {
+            if (controls.introMovie?.open) { controls.introMovie.open(name); return; }
+            if (app._gameData.files.read(name) !== null) missing('존재하는 인트로 영상 해독기');
+        },
+        movieActive: () => Boolean(controls.introMovie?.active()), request: (selected) => state.request(selected),
+        titleSplash: () => missing('Native 제목 스플래시'), restoreTitlePalette: () => missing('Native 제목 팔레트'), titleCursor: () => missing('Native 제목 커서'),
+    });
+}

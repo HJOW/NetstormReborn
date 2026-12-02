@@ -70,6 +70,20 @@ test('제품 이름 모달 밖의 입력 큐는 그대로 두며 생성 전 mode
     assert.throws(() => app._runScriptCommand({ name: 'NewFort', argument: 1 }), /Save as/); assert.equal(app._clientInputQueue.size, 1); assert.equal(app._campaignWorld, null);
 });
 
+test('제품 LeaveEditMode의 Cancel/No/Yes는 실제 Tell 단추와 같은 입력 큐에서 편집 유지 또는 다음3을 선택한다', (t) => {
+    // 저장 선택을 직접 상태 쓰기로 대신하지 않고 원문 세 단추의 명령을 실행한다.
+    for (const label of ['Cancel', 'No', 'Yes']) {
+        const { app, extensions } = scene(t); app._gameData.set('intro', 1); app._gameData.set('WelcomeGiven', 1);
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        const world = app._campaignWorld; app._openTell('LeaveEditMode'); const dialog = app._mainMenu.dialog, point = dialog.controlPoint(label); assert.ok(point);
+        dialog.pointerDown(point.x, point.y); dialog.pointerUp(point.x, point.y);
+        if (label === 'Cancel') { assert.equal(app._clientLocal.state().next[0], 0); assert.equal(app._campaignWorld, world); continue; }
+        assert.equal(app._clientInputQueue.peek().code, 0x020000cb); assert.equal(app._clientLocal.state().next[0], 0);
+        app._runCampaignInputFrame(); assert.equal(app._clientLocal.state().next[0], 3); assert.equal(app._campaignWorld, world);
+        assert.equal(extensions['state.poll'](app), true); assert.equal(app._campaignWorld, null); assert.equal(extensions['state.poll'](app), true); assert.equal(app._clientLocal.state().phase[0], 4);
+    }
+});
+
 test('제품 Save as는 같은 World의 전체 snapshot과 시나리오를 저장하고 새 fort를 실제 다시 연다', (t) => {
     const s = scene(t), { app, extensions } = s;
     extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app);

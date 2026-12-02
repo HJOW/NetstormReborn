@@ -1,4 +1,4 @@
-// 실제 Electron 창에서 편집 실제 이름 창의 Save as→같은 World 저장→저장본 재열기을 검사한다. 실행 전 AGENTS.md의 창 실행 규칙을 적용한다.
+// 실제 Electron 창의 Save as·재열기·Game ▸ Main Menu의 Cancel/No/Yes 복귀를 검사한다. 실행 전 AGENTS.md의 창 실행 규칙을 적용한다.
 // 사용: node elecpj/tools/smoke-editor-menus.mjs [결과 폴더]. 사용자 파일은 해당 폴더의 별도 UserData에만 쓴다.
 /* global window */
 import assert from 'node:assert/strict';
@@ -34,9 +34,50 @@ async function clickMenuRow(token, row) {
     return point.child;
 }
 
+// 실제 Edit 목록을 페이지별로 읽고 목표 맵을 마우스로 선택한다. 명령/State를 직접 호출하지 않는다.
+async function openMap(name) {
+    await clickLabel('Edit'); let selected = null;
+    // 실제50행 목록을 다음 단추로 넘기며 목표 행을 찾는다.
+    for (let index = 0; index < 30; index++) {
+        const current = await page.evaluate((name) => {
+            const app = window.netstorm, menu = app._mainMenu.dialog.menu, items = menu.items;
+            const text = (item) => item?.fragments.map((fragment) => String.fromCharCode(...fragment.bytes)).join(''); // 실제 표시 글자로 단추 좌표를 조회한다.
+            const target = items.find((item) => item.command?.name?.toLowerCase() === 'readfort' && item.command.argument.toLowerCase() === name.toLowerCase());
+            let point = null; // 표시 제목이 같아도 실제 ReadFort 인자가 일치하는 한 행만 누른다.
+            if (target) {
+                menu.controlPoint(text(target)); const column = menu.columns.find((column) => column.items.includes(target)), index = column.items.indexOf(target), bounds = column.bounds(), rect = app.canvas.getBoundingClientRect();
+                point = { x: rect.left + (bounds.left + bounds.right) * 0.5 * rect.width / app._layout.logicalWidth,
+                    y: rect.top + (column.y + (column.offsets[index] + column.heights[index] * 0.5) * column.scale) * rect.height / app._layout.logicalHeight };
+            }
+            return { point,
+                next: text(items.find((item) => item.command?.name?.toLowerCase() === 'scrollmaplist' && Number(item.command.argument) > 0)) };
+        }, name);
+        if (current.point) { selected = current.point; break; } if (!current.next) break; await clickLabel(current.next);
+    }
+    assert.ok(selected, '실제 편집 목록의 ' + name + ' 행'); await page.mouse.click(selected.x, selected.y, { delay: 60 });
+    await page.waitForFunction(() => { const app = window.netstorm; return app._campaignWorld?.session().loaded && app._clientLocal.state().phase[0] === 4; });
+    const actual = await page.evaluate(() => window.netstorm._clientFort.current()); console.info('실제 목록 선택', { requested: name, actual }); assert.equal(actual.toLowerCase(), name.toLowerCase()); await observe(name);
+}
+
+// 실제 Game 메뉴의 원문 확인창에서 단추를 고른다. 정리/상태 확정은 자연 프레임이 실행한다.
+async function leaveEditor(choice) {
+    await page.locator('[data-netstorm="game-menu-button"]').click();
+    await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+    const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), rows: menu.labels(menu.token()) }; });
+    const game = await clickMenuRow(bar.token, bar.rows.indexOf('Game'));
+    const rows = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), game);
+    await clickMenuRow(game, rows.indexOf('Main Menu')); await page.waitForFunction((choice) => Boolean(window.netstorm._mainMenu.controlPoint(choice)), choice);
+    await page.screenshot({ path: path.join(output, 'Leave-' + choice + '.png') }); await clickLabel(choice);
+    if (choice === 'Cancel') { await page.waitForFunction(() => !window.netstorm._mainMenu.dialog); return; }
+    await page.waitForFunction(() => { const app = window.netstorm; return !app._campaignWorld && !app._clientGameplay.world.editor && app._clientLocal.state().phase[0] === 4; });
+    const state = await page.evaluate(() => { const app = window.netstorm; return { choice: null, world: Boolean(app._campaignWorld), borrowed: app._surfaceStorage.borrowed, phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], fort: app._clientFort.current(), pending: app._clientFort.pending(), editor: app._clientGameplay.world.editor, guide: Boolean(app._clientGuide.current()), firstMenu: app._firstMenuPending, worldBound: app._campaignProduction.worldBound, musicBattle: app._clientSceneMusicState.battle, sceneDriver: Boolean(app._sceneMusic) }; });
+    state.choice = choice; report.stages.push(state); assert.equal(state.borrowed, false); assert.equal(state.fort, ''); assert.equal(state.pending, ''); assert.equal(state.next, 0); assert.equal(state.guide, false); assert.equal(state.worldBound, false); assert.equal(state.musicBattle, 0); assert.equal(state.sceneDriver, false);
+    await page.screenshot({ path: path.join(output, 'MainMenu-' + choice + '.png') });
+}
+
 // 같은 실제 World/State·Kernel과 UI/Native 최초 메뉴·Client 음악 상태의 자연 프레임 진행을 관측한다. loaded/프레임/승패를 쓰지 않는다.
 async function observe(name) {
-    await page.waitForFunction((name) => { const app = window.netstorm; return app._campaignDisplayActive() && app._campaignWorld?.session().loaded && app._clientFort.current() === name && app._clientLocal.state().phase[0] === 4; }, name);
+    await page.waitForFunction((name) => { const app = window.netstorm; return app._campaignDisplayActive() && app._campaignWorld?.session().loaded && app._clientFort.current().toLowerCase() === name.toLowerCase() && app._clientLocal.state().phase[0] === 4; }, name);
     const first = await page.evaluate(() => window.netstorm._gameClock.time().number);
     await page.waitForFunction((first) => window.netstorm._gameClock.time().number >= first + 40, first);
     const state = await page.evaluate(() => { const app = window.netstorm; return { state: app.state, fort: app._clientFort.current(), editor: app._clientGameplay.world.editor, phase: app._clientLocal.state().phase[0], loaded: app._campaignWorld.session().loaded, worldBound: app._campaignProduction.worldBound, frame: app._gameClock.time().number, firstMenu: app._firstMenuPending, nativeFirstMenu: app._clientLocal.firstMenuPending().value, clientMusic: { result: app._clientSceneMusicState.resultState, songEnd: app._clientSceneMusicState.songEnd }, hasSceneDriver: Boolean(app._sceneMusic), node: { process: typeof window.process, require: typeof window.require } }; });
@@ -47,29 +88,14 @@ async function observe(name) {
 try {
     application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: dataRoot }, timeout: 60000 });
     page = await application.firstWindow(); page.setDefaultTimeout(120000);
-    page.on('pageerror', (error) => report.errors.push(error.stack ?? error.message));
-    page.on('console', (message) => { if (message.type() === 'error') report.consoleErrors.push(message.text()); });
+    page.on('pageerror', (error) => { report.errors.push(error.stack ?? error.message); console.error('실제 페이지 오류', error.stack ?? error.message); });
+    page.on('console', (message) => { if (message.type() === 'error') { report.consoleErrors.push(message.text()); console.error('실제 console 오류', message.text()); } });
     page.on('request', (request) => report.requests.push(request.url()));
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
     await page.evaluate(() => window.netstorm.platform.storage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
     await page.goto('netstorm-app://game/index.html?lang=english&aspect=4:3');
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
-    await clickLabel('Edit');
-    let label = null; // 실제50행 목록을 다음 단추로 넘기며 목표 행을 찾는다.
-    for (let index = 0; index < 30; index++) {
-        const current = await page.evaluate(() => {
-            const items = window.netstorm._mainMenu.dialog.menu.items;
-            // 영어 검사 버튼 좌표는 색상 부호가 든 원문 대신 실제 표시 글자 조각으로 조회한다.
-            const text = (item) => item?.fragments.map((fragment) => String.fromCharCode(...fragment.bytes)).join('');
-            return { label: text(items.find((item) => item.command?.name?.toLowerCase() === 'readfort' && item.command.argument.toLowerCase() === 'test01')),
-                next: text(items.find((item) => item.command?.name?.toLowerCase() === 'scrollmaplist' && Number(item.command.argument) > 0)) };
-        });
-        console.info('편집 목록 페이지', index, current);
-        if (current.label) { label = current.label; break; }
-        if (!current.next) break;
-        await clickLabel(current.next);
-    }
-    assert.ok(label, '실제 편집 목록의 TEST01 행'); await clickLabel(label); await observe('TEST01');
+    await openMap('TEST01');
     // 같은 실제 기존 World를 저장 전/후와 재열기 뒤에 비교한다.
     const originalWorld = await page.evaluateHandle(() => window.netstorm._campaignWorld);
     // 실제 화면 메뉴 버튼→Edit→Save as로 같은 제품 명령을 선택한다. 명령을 직접 호출하지 않는다.
@@ -91,10 +117,21 @@ try {
     await page.screenshot({ path: path.join(output, 'SaveAsBeforeReload.png') });
     await page.evaluate(() => window.netstorm._runScriptCommand({ name: 'ReadFort', argument: 'LiveSavedCopy' })); await observe('LiveSavedCopy');
     report.newWorldOnReload = await page.evaluate((world) => window.netstorm._campaignWorld !== world, originalWorld); assert.equal(report.newWorldOnReload, true); await originalWorld.dispose();
+    const beforeNo = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/LiveSavedCopy.fort'))), currentWorld = await page.evaluateHandle(() => window.netstorm._campaignWorld);
+    await leaveEditor('Cancel'); report.sameWorldOnCancel = await page.evaluate((world) => window.netstorm._campaignWorld === world, currentWorld); assert.equal(report.sameWorldOnCancel, true); await currentWorld.dispose();
+    await leaveEditor('No'); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/LiveSavedCopy.fort'))), beforeNo);
+    await openMap('LiveSavedCopy'); await leaveEditor('Yes'); await openMap('LiveSavedCopy');
+    // 실제 새 맵도 목록 단추와 이름 키 입력으로 만들고, 저장 복귀 뒤 목록에서 다시 연다.
+    await leaveEditor('No'); await clickLabel('Edit'); await clickLabel('Create New Map');
+    await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
+    await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift');
+    await page.keyboard.type('LiveExitFresh', { delay: 40 }); await page.keyboard.press('Enter'); await observe('LiveExitFresh');
+    await leaveEditor('Yes'); await openMap('LiveExitFresh'); await leaveEditor('No');
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.requests.filter((url) => /^https?:/iu.test(url)), []);
     console.log(JSON.stringify({ stages: report.stages, errors: report.errors, consoleErrors: report.consoleErrors }, null, 2));
 } catch (error) {
     report.failure = error.stack ?? String(error); process.exitCode = 1;
+    if (page && !page.isClosed()) report.nativeFailure = await page.evaluate(() => { const app = window.netstorm, state = app?._clientLocal?.state(); return { state: app?.state, phase: state?.phase[0], next: state?.next[0], current: state?.current[0], world: Boolean(app?._campaignWorld), fort: app?._clientFort?.current(), editor: app?._clientGameplay?.world.editor, queue: app?._clientInputQueue?.peek(), frame: app?._gameClock?.time().number, dialog: Boolean(app?._mainMenu?.dialog) }; }).catch(() => null);
     if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});
     console.error(report.failure);
 } finally {

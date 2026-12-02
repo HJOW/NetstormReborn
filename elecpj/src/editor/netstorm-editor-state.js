@@ -8,6 +8,8 @@ import { makeNetstormEditorUi } from './netstorm-editor-ui.js';
 import { prepareNativeFortState } from './native-fort-state.js';
 import { requestFortEdit, setPendingFortName } from './fort-selection.js';
 import { EditorScenarioFiles, makeEditorScenarioFileHooks } from './editor-scenario-files.js';
+import { installNetstormEditorMainMenu, installNetstormEditorIntro } from './netstorm-editor-main-menu.js';
+import { dispatchEditorSaveGoMain, snapshotCurrentMap } from './editor-save-go-main.js';
 
 // 같은 장기 앱과 workspace를 빌린다. 생성 시 파일/World/상태 요청을 만들지 않는다.
 export class NetstormEditorState {
@@ -17,6 +19,8 @@ export class NetstormEditorState {
     #editor = {}; #context; #devices; #state; #scenario;
     // 현재 한 번의 checkpoint/UI·World 수명과 재진입/반납 관문이다.
     #active = null; #polling = false; #disposed = false;
+    // 월드 없는 State3 후반이 직접 예약한 다음4만 같은 분배기가 확정한다.
+    #mainMenuPending = false;
 
     // 앱 초기화 뒤 생성한다. 실제 State1/2·4에 필요한 현재 메타 Poll 필드만 같은 owner에서 조회한다.
     constructor(app, files, savedState, controls = {}) {
@@ -43,8 +47,19 @@ export class NetstormEditorState {
     // 실제 State 부모가 Native 정리→같은 World→파일 전 HUD→checkpoint→후반 UI를 실행한다. 공통 State 확정은 분배기만 수행한다.
     #install(selected) {
         const app = this.#live();
+        if (selected >= 39 && selected <= 42 && this.#polling) {
+            try { return installNetstormEditorIntro(app, this.#context, this.#devices, this.#state, this.#controls); }
+            finally { if (this.#active?.world !== app._campaignWorld) this.#active = null; }
+        }
+        if (selected === 3 && this.#polling) {
+            const active = this.#active; active?.install.dispose(); this.#mainMenuPending = false;
+            try {
+                const result = installNetstormEditorMainMenu(app, this.#context, this.#devices, this.#state, this.#savedState, this.#controls);
+                this.#mainMenuPending = this.#context.local.state().next[0] === 4; return result;
+            } finally { if (active?.world !== app._campaignWorld) this.#active = null; }
+        }
         if ((selected !== 1 && selected !== 2) || !this.#polling) throw new Error('편집 앱의 실제 State1/2 Poll 부모 계약');
-        this.#active?.install.dispose(); this.#active = null;
+        this.#active?.install.dispose(); this.#active = null; this.#mainMenuPending = false;
         prepareNativeFortState(true, this.#context, this.#devices);
         const services = makeNetstormEditorServices(app, this.#context), configure = services.worldInstall.configureOwner; let owner;
         services.worldInstall.configureOwner = (current) => { configure(current); owner = current; };
@@ -79,15 +94,24 @@ export class NetstormEditorState {
         this.#scenario.copyAs(current, name); active.install.names.set(name);
     }
 
+    // Yes의 현재 manager 관문과 독립 Battle/Fort snapshot을 같은 설치 owner에 실행한 뒤에만 다음3을 예약한다.
+    saveGoMain(event) {
+        const active = this.#editable(), context = this.#context, owner = active.owner;
+        return dispatchEditorSaveGoMain(event, context.local.state().next, () => snapshotCurrentMap({ owner: () => context.gameplay.player.templateOwner,
+            manager: (slot) => { const bytes = owner.templateStorage.headers(); if (!Number.isInteger(slot) || slot < 0 || slot >= 9) throw new RangeError('현재 맵 저장의 Template9 범위'); return new DataView(bytes.buffer, bytes.byteOffset + slot * 20, 20).getUint32(0, true); },
+            battle: () => context.storage.ownerMode.battle, fort: () => context.storage.ownerMode.fort }, { battle: (slot) => owner.snapshotBattle(slot), fort: (slot) => owner.snapshotFort(slot) }));
+    }
+
     // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.
     poll() {
         const app = this.#live(), next = this.#context.local.state().next[0];
         if (this.#polling) throw new Error('앱 편집 State Poll 재진입');
-        if (next !== 1 && next !== 2 && !(next === 4 && this.#active?.world === app._campaignWorld)) return false;
+        if (next !== 1 && next !== 2 && !(next === 3 && this.#active?.world === app._campaignWorld) && !(next === 4 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld))) return false;
         if (app._campaignWorld?.session().connectionCallbackActive()) return false;
         this.#polling = true;
         try {
             this.#state.poll();
+            if (next === 4) this.#mainMenuPending = false;
             if ((next === 1 || next === 2) && this.#active?.install.checkpoint.state.ready) this.#active.ui.complete();
             return true;
         } finally { this.#polling = false; }
