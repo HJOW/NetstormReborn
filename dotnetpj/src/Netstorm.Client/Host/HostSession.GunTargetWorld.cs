@@ -22,7 +22,7 @@ public sealed partial class HostSession
     /// <summary>현재188TYPE와 실제 최초 정의/물리프레임을 연결하며 게임 상태는 초기화하지 않는다.</summary>
     public void BuildGunTargetWorldDevices(IReadOnlyList<RiftTypeDefinition> definitions)
     {
-        RequireBombHealingWorld(); ArgumentNullException.ThrowIfNull(definitions); if (_worldGunTarget is not null) throw new InvalidOperationException("실제 총 표적 중복 설치");
+        RequireWorldEffectLifetime(); ArgumentNullException.ThrowIfNull(definitions); if (_worldGunTarget is not null) throw new InvalidOperationException("실제 총 표적 중복 설치");
         var storage = _surfaceStorage ?? throw new InvalidOperationException("총 표적 실제 Native Surface 미연결"); var types = _terrainPopTypes ?? throw new InvalidOperationException("총 표적 현재TYPE 미연결"); var shapes = _terrainPopShapes ?? throw new InvalidOperationException("총 표적 실제SHP 미연결"); var hash = _terrainHash ?? throw new InvalidOperationException("총 표적 현재해시 미연결");
         if (!storage.UsesNativeTransmissionDevices() || storage.Source() is not IRawSurfaceSpellAssetSource source || !ReferenceEquals(definitions, source.Definitions) || types.Count != 188 || definitions.Count + 70 > types.Count) throw new ArgumentException("총 표적의 같은 실제188TYPE/정의 owner 필요", nameof(definitions));
         var details = new GunTargetType[types.Count];
@@ -35,10 +35,10 @@ public sealed partial class HostSession
             // 원문의네방향프레임은현재동일물리표에서읽는다.
             for (int direction = 0; direction < 4; direction++) details[type].DirectionFrames[direction] = WorldFrames[type].Run((byte)('L' + direction)).First;
         }
-        GunTargetState state = _worldGunTargetState!; state.FriendlyFire = new(() => GameAux.MissionSettings[3]); state.Checking = new(() => AiChecking.Read()); state.Angles = storage.AngleDiagnostics();
+        GunTargetState state = _worldGunTargetState ?? new GunTargetState(); state.FriendlyFire = new(() => GameAux.MissionSettings[3]); state.Checking = new(() => AiChecking.Read()); state.Angles = storage.AngleDiagnostics();
         state.AllyMaskRead = owner => { RequireGunTargetWorld(); return BinaryPrimitives.ReadUInt32LittleEndian(PlayerRecords.AsSpan(checked((int)owner * 180 + 0x54))); };
         state.PlayerFlagsRead = owner => { RequireGunTargetWorld(); return PlayerRecords[checked((int)owner * 180 + 0x50)]; };
-        _worldGunTargetTypes = details; _worldGunMode = new(Pool, WorldFrames, GameAux.WindArcherTypeBox); _worldGunTarget = new(Pool, hash, types, details, shapes, state);
+        _worldGunTargetTypes = details; _worldGunMode = new(Pool, WorldFrames, GameAux.WindArcherTypeBox); _worldGunTarget = new(Pool, hash, types, details, shapes, state); _worldGunTargetState = state;
     }
     /// <summary>준비 전/실제 Host/Player 반납 뒤 첫표적 조회를 거부한다.</summary>
     private void RequireGunTargetWorld() { RequireWorldEffectLifetime(); if (_worldGunTarget is null || _worldGunMode is null) throw new InvalidOperationException("실제 총 표적 미설치"); }

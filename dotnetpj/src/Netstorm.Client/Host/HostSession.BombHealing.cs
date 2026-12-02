@@ -8,7 +8,7 @@ namespace Netstorm.Client.Host;
 /// <summary>현재 HP/프레임·게임 난수·공장/공간과 실제 Host를 빌리는 주문 장치다.</summary>
 public sealed partial class HostSession
 {
-    /// <summary>원문 Session의 같은 GunTargetState다. 여기서는 힐의 역할 조회만 연결하며 총 검색 결선은 후속이다.</summary>
+    /// <summary>총 표적과 힐이 설치 순서와 관계없이 공유하는 같은 Session 상태다.</summary>
     private GunTargetState? _worldGunTargetState;
     /// <summary>00541318의 Session 소유 현재 힐 버스트 TYPE이며 장기 효과 역할과 구별한다.</summary>
     private readonly UIntBox _worldHealBurstType = new() { Value = 176 };
@@ -16,8 +16,8 @@ public sealed partial class HostSession
     private RawBombHeal? _worldBombHeal;
     /// <summary>같은 현재 프레임/난수·플레어를 실행하는 하드너 본체다.</summary>
     private RawBombHardener? _worldBombHardener;
-    /// <summary>힐과 후속 총 검색이 공유할 같은 Session 상태이며 조회로 생성하지 않는다.</summary>
-    public GunTargetState WorldGunTargetState { get { RequireBombHealingWorld(); return _worldGunTargetState!; } }
+    /// <summary>총 표적과 힐이 공유하는 현재 Session 상태이며 조회로 생성하지 않는다.</summary>
+    public GunTargetState WorldGunTargetState { get { RequireWorldEffectLifetime(); return _worldGunTargetState ?? throw new InvalidOperationException("실제 총 표적 전역 미설치"); } }
     /// <summary>실제 힐 생성 직전에 읽는 전체 현재 TYPE DWORD다.</summary>
     public UIntBox WorldHealBurstType { get { RequireBombHealingWorld(); return _worldHealBurstType; } }
     /// <summary>실제 현재 장치를 한 번 설치하며 Player/풀/난수/시각을 초기화하지 않는다.</summary>
@@ -32,7 +32,7 @@ public sealed partial class HostSession
         var livePostPop = _livePostPop ?? throw new InvalidOperationException("힐 실제 World 후처리 미연결");
         RawBombPostPop burstPostPop = _surfaceStorage!.BombPostPop();
         RawSquidReward hp = Reward; _ = WorldFlare;
-        var gun = new GunTargetState();
+        var gun = _worldGunTargetState ?? new GunTargetState();
         var heal = new RawBombHeal(Pool, types, new()
         {
             HasHitPoints = sid => { RequireBombHealingWorld(); return hp.HasHitPoints(sid); },
