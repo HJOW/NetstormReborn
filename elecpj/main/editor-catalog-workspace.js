@@ -116,21 +116,59 @@ class EditorCatalogWorkspace {
     // 완료된 missing은 삭제이며 원본/아카이브를 조회하지 않는다. Pending missing은 명시 오류다.
     #import(key, archive = null) {
         this.#load(); const target = this.#physical(this.#files, key), stage = this.#entries.get(fold(key)), exists = this.#files.exists(target);
-        if (stage !== undefined) { if (stage === COMPLETED) return; if (!exists) throw new Error('편집 이관 중단 Pending 항목의 작업본이 없습니다: ' + key); this.#state(key, COMPLETED); return; }
-        if (exists) { this.#state(key, COMPLETED); return; }
-        const source = this.#physical(this.#source, key), present = this.#source.exists(source); if (!present && archive === null) return;
+        if (stage !== undefined) { if (stage === COMPLETED) return false; if (!exists) throw new Error('편집 이관 중단 Pending 항목의 작업본이 없습니다: ' + key); this.#state(key, COMPLETED); return false; }
+        if (exists) { this.#state(key, COMPLETED); return false; }
+        const source = this.#physical(this.#source, key), present = this.#source.exists(source); if (!present && archive === null) return false;
         this.#state(key, PENDING);
         if (present) this.#files.copyMissing(this.#source, source, target); else this.#files.prepare(target, archive);
         this.#state(key, COMPLETED);
+        return true;
     }
-    // 원본 목록을 먼저 최초 이관하고 결과는 합성 append가 아닌 실제 work OS 순서로 열거한다.
-    enumerate(configuredPattern) {
-        const pattern = this.#key(configuredPattern, true); this.#load(); let failure = null; this.#depth++;
-        try { for (const name of this.#source.enumerate(path.join(this.#physical(this.#source, path.dirname(pattern).split(path.sep).join('/')), path.basename(pattern)))) this.#import(name.split(path.sep).join('/')); } // 현재 source의 일치 파일만 복사하며50개로 자르지 않는다.
-        catch (error) { failure = error; }
+    // 현재 source 패턴을 원래 OS 순서로 열거한다. 진행률과 동기 목록은 같은 경로 규칙을 사용한다.
+    #sourceNames(pattern) { return this.#source.enumerate(path.join(this.#physical(this.#source, path.dirname(pattern).split(path.sep).join('/')), path.basename(pattern))); }
+    // 장부의 완료 삭제는 복구하지 않는다. 잠금/손상 검증만 수행하며 복사나 장부 등록은 하지 않는다.
+    needsImport(configuredPattern) {
+        const pattern = this.#key(configuredPattern, true); this.#load();
+        return this.#sourceNames(pattern).some((name) => this.#entries.get(fold(name)) !== COMPLETED);
+    }
+    // 정상 완료/예외/생성기 return 모두 같은 배치를 반납한다. 복사 원인이 먼저면 게시 오류로 덮지 않고 최초 오류를 전파한다.
+    #finishImport(failure) {
         this.#depth--;
         if (!this.#depth && this.#dirty) { try { this.#persist(new Map(this.#entries)); this.#dirty = false; } catch (error) { failure ??= error; } }
         if (failure) throw failure;
+    }
+    // 같은 OS snapshot을 같은 순서로 이관하고 실제 복사 4개마다 양보한다. return()/실패도 기존 배치 장부를 한 번 게시한다.
+    *importSteps(configuredPattern, progress = true) {
+        const pattern = this.#key(configuredPattern, true); this.#load();
+        const names = this.#sourceNames(pattern); let total = 0, completed = 0, failure = null;
+        if (progress) {
+            // 기존 작업본·Pending·완료·디렉터리는 복사 분모에서 제외한다. 사전 조회 오류는 원래 이관 순서에서 다시 발생시킨다.
+            for (const name of names) {
+                try {
+                    const key = name.split(path.sep).join('/');
+                    if (this.#entries.has(fold(key)) || this.#files.exists(this.#physical(this.#files, key))) continue;
+                    const file = this.#source.resolvePath(this.#physical(this.#source, key));
+                    if (this.#io.statSync(file).isFile()) total++;
+                } catch { /* 권한/경로 실패가 앞선 항목의 부분 이관을 없애지 않는다. */ }
+            }
+        }
+        this.#depth++;
+        try {
+            // 표시 대기 동안에도 같은 배치/장부를 유지하며 다음 호출은 중단한 OS 위치에서 이어진다.
+            for (const name of names) {
+                if (this.#import(name.split(path.sep).join('/'))) {
+                    completed++;
+                    if (progress && (completed % 4 === 0 || completed === total)) yield { completed, total };
+                }
+            }
+        } catch (error) { failure = error; }
+        finally { this.#finishImport(failure); }
+    }
+    // 동기 소비자는 양보 지점 없이 같은 배치를 완료하고 합성 append 대신 실제 work OS 순서를 반환한다.
+    enumerate(configuredPattern) {
+        const pattern = this.#key(configuredPattern, true);
+        // 기존 목록 경로는 진행률 사전 조회를 추가하지 않는다.
+        for (const progress of this.importSteps(configuredPattern, false)) { void progress; }
         return this.#files.enumerate(path.join(this.#physical(this.#files, path.dirname(pattern).split(path.sep).join('/')), path.basename(pattern)));
     }
     // 직접 편집 진입은 archive-only 자료도 명시 작업본으로 설치한다. 완료 삭제에는 archive를 조회하지 않는다.

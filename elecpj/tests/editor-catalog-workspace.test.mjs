@@ -92,3 +92,71 @@ test('목록 배치의 복사 실패도 Pending을 durable로 남기고 다음 o
     const record = JSON.parse(fs.readFileSync(path.join(env.metadataRoot, EDITOR_LEDGER), 'utf8')); assert.deepEqual(record.entries, [['d/fail.fort', 1]]); owner.dispose();
     const next = env.open(); assert.throws(() => next.read('d/Fail.fort'), /Pending/u); assert.equal(fs.existsSync(path.join(env.workRoot, 'd/Fail.fort')), false); assert.equal(fs.readFileSync(source, 'utf8'), '원본');
 });
+
+// 필요 여부 조회는 복사/장부 등록을 하지 않으며 완료 삭제·빈 입력은 안내 대상으로 되살리지 않는다.
+test('이관 필요 조회: 빈 입력·미등록 작업본·완료 삭제와 장부 불변', (t) => {
+    const env = environment(t), owner = env.open(); assert.equal(owner.needsImport('d/*.fort'), false);
+    assert.equal(fs.existsSync(path.join(env.metadataRoot, EDITOR_LEDGER)), false); assert.equal(fs.existsSync(env.workRoot), false);
+    env.seed('d/Keep.fort'); owner.files.prepare('d/Keep.fort', Buffer.from('사용자 수정'));
+    assert.equal(owner.needsImport('d/*.fort'), true); assert.equal(fs.existsSync(path.join(env.metadataRoot, EDITOR_LEDGER)), false);
+    assert.deepEqual([...owner.importSteps('d/*.fort')], []); assert.equal(owner.read('d/Keep.fort').toString(), '사용자 수정');
+    owner.files.remove('d/Keep.fort'); const before = fs.readFileSync(path.join(env.metadataRoot, EDITOR_LEDGER));
+    assert.equal(owner.needsImport('d/*.fort'), false); assert.deepEqual([...owner.importSteps('d/*.fort')], []);
+    assert.deepEqual(fs.readFileSync(path.join(env.metadataRoot, EDITOR_LEDGER)), before); assert.equal(fs.existsSync(owner.resolve('d/Keep.fort')), false);
+});
+
+// 실제 9개 복사는4/8/9개 완료에서 양보하며 마지막 화면 확인 뒤에만 기존 장부를 한 번 게시한다.
+test('이관 배치: 실제 OS 복사 순서·4개/잔여 진행·마지막 게시', (t) => {
+    const env = environment(t), copies = [], io = Object.create(fs);
+    io.copyFileSync = (source, target, ...args) => { fs.copyFileSync(source, target, ...args); copies.push(path.basename(source)); };
+    // 정렬 정책을 새로 만들지 않도록 원본과 대상 OS 순서를 직접 대조한다.
+    for (let index = 0; index < 9; index++) env.seed('d/Map' + index + '.fort', '자료' + index);
+    const owner = env.open({ io }), iterator = owner.importSteps('d/*.fort');
+    assert.equal(owner.needsImport('d/*.fort'), true);
+    assert.deepEqual(iterator.next(), { done: false, value: { completed: 4, total: 9 } }); assert.equal(copies.length, 4);
+    assert.deepEqual(iterator.next().value, { completed: 8, total: 9 }); assert.deepEqual(iterator.next().value, { completed: 9, total: 9 });
+    assert.equal(fs.existsSync(path.join(env.metadataRoot, EDITOR_LEDGER)), false); assert.equal(iterator.next().done, true);
+    assert.deepEqual(copies, fs.readdirSync(path.join(env.sourceRoot, 'd'))); assert.equal(owner.needsImport('d/*.fort'), false);
+    const ledger = JSON.parse(fs.readFileSync(path.join(env.metadataRoot, EDITOR_LEDGER), 'utf8')); assert.equal(ledger.entries.length, 9); assert.ok(ledger.entries.every((entry) => entry[1] === 2));
+});
+
+// 기존 작업본·Pending 복구·완료 삭제는 실제 복사 분모에 들어가지 않는다.
+test('이관 진행 분모: 사용자 작업본·중단 복구·완료 삭제 제외', (t) => {
+    const env = environment(t), owner = env.open();
+    // 같은 source snapshot에 복사하지 않을 세 종류와 실제 신규 다섯 파일을 함께 둔다.
+    for (const name of ['Existing', 'Pending', 'Deleted', 'A', 'B', 'C', 'D', 'E']) env.seed('d/' + name + '.fort');
+    owner.files.prepare('d/Existing.fort', Buffer.from('사용자')); owner.files.prepare('d/Pending.fort', Buffer.from('복구'));
+    seedLedger(env, owner, [['d/pending.fort', 1], ['d/deleted.fort', 2]]);
+    assert.deepEqual([...owner.importSteps('d/*.fort')], [{ completed: 4, total: 5 }, { completed: 5, total: 5 }]);
+    assert.equal(owner.read('d/Existing.fort').toString(), '사용자'); assert.equal(owner.read('d/Pending.fort').toString(), '복구'); assert.equal(owner.read('d/Deleted.fort'), null);
+});
+
+// 화면 작업이 취소/종료돼도 완료된 부분의 장부를 게시하고 다음 owner가 나머지만 진행한다.
+test('이관 중단: 생성기 return 뒤 부분 게시·재시작', (t) => {
+    const env = environment(t), owner = env.open();
+    // 첫 양보 뒤에도 원본 파일은 그대로 남는다.
+    for (let index = 0; index < 9; index++) env.seed('d/Map' + index + '.fort');
+    const iterator = owner.importSteps('d/*.fort'); assert.equal(iterator.next().value.completed, 4); iterator.return();
+    const ledger = JSON.parse(fs.readFileSync(path.join(env.metadataRoot, EDITOR_LEDGER), 'utf8')); assert.equal(ledger.entries.length, 4);
+    owner.dispose(); const next = env.open(); assert.equal(next.needsImport('d/*.fort'), true);
+    assert.deepEqual([...next.importSteps('d/*.fort')], [{ completed: 4, total: 5 }, { completed: 5, total: 5 }]); assert.equal(next.needsImport('d/*.fort'), false);
+});
+
+// 사전 분모 계산이 실제 실패를 앞당기지 않으며 앞선 완료와 실패한 Pending을 기존처럼 남긴다.
+test('이관 복사 실패: 양보 뒤 원래 오류·부분 장부 보존', (t) => {
+    const env = environment(t), io = Object.create(fs); let count = 0;
+    // 다섯 번째 실제 파일 복사만 실패시켜 첫4개의 진행 화면은 정상 입력으로 남긴다.
+    io.copyFileSync = (...args) => { if (++count === 5) throw new Error('다섯 번째 복사 거부'); return fs.copyFileSync(...args); };
+    for (let index = 0; index < 9; index++) env.seed('d/Map' + index + '.fort');
+    const owner = env.open({ io }), iterator = owner.importSteps('d/*.fort'); assert.equal(iterator.next().value.completed, 4);
+    assert.throws(() => iterator.next(), /다섯 번째 복사 거부/u);
+    const ledger = JSON.parse(fs.readFileSync(path.join(env.metadataRoot, EDITOR_LEDGER), 'utf8')); assert.equal(ledger.entries.filter((entry) => entry[1] === 2).length, 4); assert.equal(ledger.entries.filter((entry) => entry[1] === 1).length, 1);
+});
+
+// 마지막100% 뒤 장부 오류도 성공으로 반환하지 않는다. 기존 owner 재사용 금지와 반납을 유지한다.
+test('이관 장부 실패: 마지막 진행 뒤 오류·owner 재사용 거부', (t) => {
+    const env = environment(t), io = Object.create(fs); io.renameSync = () => { throw new Error('최종 장부 거부'); };
+    for (let index = 0; index < 5; index++) env.seed('d/Map' + index + '.fort');
+    const owner = env.open({ io }), iterator = owner.importSteps('d/*.fort'); assert.equal(iterator.next().value.completed, 4); assert.deepEqual(iterator.next().value, { completed: 5, total: 5 });
+    assert.throws(() => iterator.next(), /최종 장부 거부/u); assert.throws(() => owner.needsImport('d/*.fort'), /재사용 금지/u);
+});
