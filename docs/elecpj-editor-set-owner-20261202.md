@@ -12,6 +12,6 @@ Electron 최종 lint·renderer/host 빌드·대응표210행·경계57파일을 �
 
 실제 Electron 창 최종 `elecpj/out/e1600-live-final/report.json`은 다리SID16336 일반 선택→우클릭 CHEAT Set owner→같은 원본 Html의 Cancel·Computer #1·Human Player·No Owner를 마우스로 선택했다. 실제 owner2→1→0·Core2→1→1·Template1·프레임26·같은 World/loaded·State4/next0·Fort 파일 불변을 관측했다(자연 프레임271/322/373). 페이지/console 오류0·요청366개/외부HTTP0·Node API undefined다. 선택창/owner2 PNG의 원본 배치·단추·표시 변경도 육안 확인했다.
 
-최초 실제 창 도구는 owner2 변경 뒤 후속 프레임의 현재 선택이0으로 정리되었는데도 같은 SID 유지를 요구해 실패했다. 상태를 복원하거나 주입하지 않고 그 관측을 기록하며 매 변경 전 실제 왼쪽 클릭으로 다시 선택하도록 도구를 고쳐 재검증했다. 최종 관측 선택은0/0/16336이며 Native 입력 부모의 보관 SID 처리는 즉시 집중 검사에서 별도로 확인한다. 첫 실패 자료도 보존한다. HJOW-Athlon은 AGENTS.md 창 실행 확인 예외 호스트다. E1600 정기 웹 Node26 전체는 E1599 웹 소스/번들을 고정해 진행한다. 그 종료 후 Node22 전체를 순차 실행하며 둘 다 끝날 때까지 웹 소스/번들을 변경하지 않는다. 이번 단위는 Electron 소스만 수정한다.
+최초 실제 창 도구는 owner2 변경 뒤 후속 프레임의 현재 선택이0으로 정리되었는데도 같은 SID 유지를 요구해 실패했다. 상태를 복원하거나 주입하지 않고 그 관측을 기록하며 매 변경 전 실제 왼쪽 클릭으로 다시 선택하도록 도구를 고쳐 재검증했다. 최종 관측 선택은0/0/16336이며 Native 입력 부모의 보관 SID 처리는 즉시 집중 검사에서 별도로 확인한다. 첫 실패 자료도 보존한다. HJOW-Athlon은 AGENTS.md 창 실행 확인 예외 호스트다. E1600 정기 웹 Node26 전체는 E1599 웹 소스/번들을 고정해 진행한다. 그 종료 후 Node22 전체도 순차 완료했고 두 검사 동안 웹 소스/번들을 변경하지 않았다. 이번 단위는 Electron 소스만 수정한다.
 
-정기 Node26 웹 전체7,122/7,122(720.732초, `extracted/webpj-e1600-node26.log`)을 통과했다. fail/cancel/skip0이다. 같은 고정 소스/번들로 Node22 전체를 순차 진행 중이다.
+정기 Node26 웹 전체7,122/7,122(720.732초, `extracted/webpj-e1600-node26.log`)을 통과했다. fail/cancel/skip0이다. 그 뒤 같은 고정 소스/번들로 Node22 웹 전체7,122/7,122(878.699초, `extracted/webpj-e1600-node22.log`)도 순차 완료했다. 두 전체의 fail/cancel/skip0이며 고정을 해제했다. 다음 정기는E1604 Node26·E1608 Node26→Node22다.
