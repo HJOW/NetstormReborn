@@ -2502,3 +2502,5 @@ cpppj/src/client/RawCursorReturnPiece.cpp	Netstorm.Client/Input/RawCursorReturnP
 cpppj/src/client/RawCursorReturnPiece.h	Netstorm.Client/Input/RawCursorReturnPiece.cs	fc56410a7ddd88b027b5365e08328dcc85332cce	L1
 cpppj/src/client/RawUserPick.cpp	Netstorm.Client/Input/RawUserPick.cs	b5503bacc208b8eac66de4bf54e7f6c0480fbade	L1
 cpppj/src/client/RawUserPick.h	Netstorm.Client/Input/RawUserPick.cs	b5503bacc208b8eac66de4bf54e7f6c0480fbade	L1
+cpppj/src/client/RawObjectHit.cpp	Netstorm.Client/Input/RawObjectHit.cs	912ca8ac9aa6fb76a70d703c9a266a1766ab681c	L1
+cpppj/src/client/RawObjectHit.h	Netstorm.Client/Input/RawObjectHit.cs	912ca8ac9aa6fb76a70d703c9a266a1766ab681c	L1
