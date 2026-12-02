@@ -335,6 +335,7 @@
     <None Include="../../../cpppj/tests/fixtures/cursordrop-x86.tsv" Link="X86/cursordrop-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/object-hit-x86.tsv" Link="X86/object-hit-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/user-pick-x86.tsv" Link="X86/user-pick-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/view-key-input-x86.tsv" Link="X86/view-key-input-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/cursor-object-pickup-x86.tsv" Link="X86/cursor-object-pickup-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/cursor-position-x86.tsv" Link="X86/cursor-position-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../../cpppj/tests/fixtures/cursor-previews-x86.tsv" Link="X86/cursor-previews-x86.tsv" CopyToOutputDirectory="PreserveNewest" />

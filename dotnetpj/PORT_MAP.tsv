@@ -2510,3 +2510,5 @@ cpppj/src/client/GameWorld.cpp	Netstorm.Game/ClientHostGame.UserPick.cs	a3bea51f
 cpppj/src/client/GameWorld.h	Netstorm.Game/ClientHostGame.UserPick.cs	b601503d0edaceed695568b843ef20b828463968	session
 cpppj/src/client/UserInput.cpp	Netstorm.Game/ClientHostGame.UserPickup.cs	d2bcefeb4a63a0a21ccfd1d9673e3dad6fb7f0ef	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.Cursor.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	session
+cpppj/src/client/ViewKeyInput.cpp	Netstorm.Client/Input/ViewKeyInput.cs	559cf9ac03d0f68834ebbcac004682dd861c2e25	L1
+cpppj/src/client/ViewKeyInput.h	Netstorm.Client/Input/ViewKeyInput.cs	559cf9ac03d0f68834ebbcac004682dd861c2e25	L1
