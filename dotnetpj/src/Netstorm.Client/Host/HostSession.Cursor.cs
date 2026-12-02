@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
 
 using Netstorm.Client.Display;
 
@@ -24,6 +25,8 @@ public sealed partial class HostSession
     private RawCursorDrop? _cursorDrop;
     /// <summary>같은 현재 커서·난수·내용물과 타이머를 사용하는 생산 조각 반환이다.</summary>
     private Action<uint, uint, uint>? _cursorReturnPiece;
+    /// <summary>같은 실제 월드에서 로컬 예측과 요청 송신을 수행한다.</summary>
+    private Action<ConstructionLocalRequest>? _cursorPlaceLocal;
 
     /// <summary>실제 입력 경로가 취득·취소를 요청하는 같은 세션 커서 수명이다.</summary>
     public RawCursorLifecycle CursorLifecycle => _cursorLifecycle ?? throw new InvalidOperationException("세션 커서 수명 미연결");
@@ -43,8 +46,9 @@ public sealed partial class HostSession
     /// <param name="placement">호출자가 미리 묶은 배치 장치다. 비어 있으면 세션 실제 장치와 R6 명시 거부로 채운다.</param>
     /// <param name="dropEffects">호출자가 미리 묶은 내려놓기 장치다. 비어 있으면 세션 실제 장치와 명시 거부로 채운다.</param>
     /// <param name="returnEffects">호출자가 미리 묶은 현재 조각 반환 설정이다.</param>
+    /// <param name="constructionSend">원본 요청을 현재 서버 채널에 보내는 장치다.</param>
     /// <remarks>2026-11-26 1.046에서 DI-3 커서 호출자용으로 추가했다. 근거: cpppj RawCampaignCursor.cpp의 HandleInput 분기(왼쪽 Drop·0x1b Cancel)와 Take·GumpsChanged·Update 결선이다. 커널 프로세스는 같은 Host에 연결하고, 나머지 UI·음향 및 카메라 장치는 호출자와 R6·DI-4에서 잇는다.</remarks>
-    public void BuildCursorDevices(IReadOnlyList<OriginalTypeRecord> types, CursorLifecycleHooks? effects = null, CursorPlacementHooks? placement = null, CursorDropHooks? dropEffects = null, CursorReturnPieceHooks? returnEffects = null)
+    public void BuildCursorDevices(IReadOnlyList<OriginalTypeRecord> types, CursorLifecycleHooks? effects = null, CursorPlacementHooks? placement = null, CursorDropHooks? dropEffects = null, CursorReturnPieceHooks? returnEffects = null, Action<uint, byte[]>? constructionSend = null)
     {
         ArgumentNullException.ThrowIfNull(types);
         if (returnEffects is not null && ((returnEffects.AllocateTimer is null) != (returnEffects.CreateTimer is null))) throw new ArgumentException("커서 반환 정기 확보와 부착은 함께 연결해야 한다", nameof(returnEffects));
@@ -183,7 +187,7 @@ public sealed partial class HostSession
         dropping.PlayDrop ??= () => live.Sound!("droppiece.wav"); dropping.PreviewSource ??= sid => unchecked((uint)live.Source!(sid));
         dropping.Destroy ??= live.Destroy; dropping.Pop ??= (sid, x, y, flags) => { RequireWorldEffectLifetime(); PopWorldObject(sid, x, y, flags); };
         dropping.Record ??= (_, _, _, _, _, _) => throw new InvalidOperationException("커서 건설 기록기 실제 장치 미연결(R6)");
-        dropping.PlaceLocal ??= _ => throw new InvalidOperationException("커서 로컬 건설 실제 장치 미연결(R6)");
+
         dropping.AddLocalSp ??= live.AddLocalSp; dropping.ShowSp ??= (_, _, _, _) => throw new InvalidOperationException("커서 비용 표시 실제 장치 미연결(R6)");
         dropping.BattleRefresh ??= () => throw new InvalidOperationException("커서 재접속 상태 저장 실제 장치 미연결(R6)");
         dropping.InvalidGui ??= _cursorLifecycle.Cancel;
@@ -215,11 +219,37 @@ public sealed partial class HostSession
             (returnBody ??= new RawCursorReturnPiece(WorldContentCreate, returnState, Game, returning)).Return(flags, source, quality);
         }
         _cursorReturnPiece = ReturnPiece; dropping.ReturnPiece ??= ReturnPiece;
+        // 로컬 예측은 현재 실제 공간·TYPE·Canon 역할을 빌리고 선택된 경계에서만 생성한다.
+        RawConstructionLocal? localBody = null; ConstructionLocalState? localState = null;
+        void PlaceLocal(ConstructionLocalRequest request)
+        {
+            RequireWorldEffectLifetime();
+            var owner = _worldConstructionFailureOwner ?? throw new InvalidOperationException("커서 로컬 건설의 실제 공간 owner 미연결");
+            ConstructionFailureWorld world = owner.FailureWorld();
+            var storage = _surfaceStorage ?? throw new InvalidOperationException("커서 로컬 건설의 실제 지형 저장소 미연결");
+            if (localBody is null)
+            {
+                var factory = _fortFactory ?? throw new InvalidOperationException("커서 로컬 건설의 실제 공장 미연결");
+                localState = new ConstructionLocalState { DecoderDiagnostics = world.Diagnostics };
+                localBody = new RawConstructionLocal(Pool, types, world.Frames, storage.Spots, localState, new ConstructionLocalHooks
+                {
+                    PreviewSource = sid => unchecked((uint)live.Source!(sid)), DestroyPreview = (sid, flags) => live.Destroy!(sid, flags),
+                    ReturnPiece = ReturnPiece, Create = (type, flags) => factory.Create(type, (SidAllocation)flags),
+                    Place = placeRequest => WorldConstructionPlace.Place(placeRequest), MoveBuilder = (owner, target, low, high) => { _ = WorldConstructionBuilder.Move(owner, target, low, high); },
+                    Send = (destination, message) => (constructionSend ?? throw new InvalidOperationException("커서 로컬 건설의 실제 서버 송신 미연결(R11)"))(destination, WriteWorldConstructionRequest(message)),
+                });
+            }
+            localState!.LocalPlayer = drop.LocalPlayer; world.PatternTypes.Span.CopyTo(localState.PatternTypes); localBody.Place(request);
+        }
+        _cursorPlaceLocal = PlaceLocal; dropping.PlaceLocal ??= PlaceLocal;
         dropping.ActivatePreview ??= _cursorLifecycle.Activate; dropping.SelectCursor ??= live.SelectCursor;
         dropping.Refresh ??= (sid, force, move) => { RequireWorldEffectLifetime(); _ = SelectViaActiveSelection(sid, force, move); };
         dropping.CloseGump ??= NotifyCursorProcess;
         _cursorDrop = new RawCursorDrop(Pool, types, drop, dropping);
     }
+
+    /// <summary>현재 Session의 실제 월드에서 로컬 건설을 예측하고 서버에 요청한다.</summary>
+    public void PlaceCursorLocal(ConstructionLocalRequest request) { RequireWorldEffectLifetime(); (_cursorPlaceLocal ?? throw new InvalidOperationException("세션 커서 로컬 건설 미연결"))(request); }
 
     /// <summary>현재 Session의 실제 커서 선택 타입을 사용해 생산 조각을 부모에 반환한다.</summary>
     public void ReturnCursorPiece(uint flags, uint source, uint quality) { RequireWorldEffectLifetime(); (_cursorReturnPiece ?? throw new InvalidOperationException("세션 커서 조각 반환 미연결"))(flags, source, quality); }

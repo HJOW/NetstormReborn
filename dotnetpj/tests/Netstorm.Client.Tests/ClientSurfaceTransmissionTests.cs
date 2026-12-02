@@ -260,4 +260,15 @@ public sealed class ClientSurfaceTransmissionTests
         }));
         Assert.NotNull(prefix); Assert.False(prefix.UsesNativeTransmissionDevices());
     }
+    /// <summary>현재 실제 내부 서버 채널9에 건설 요청을 보내고 같은 패킷을 수신한다.</summary>
+    [Fact]
+    public void ConstructionRequestUsesActualServerChannel()
+    {
+        using var scene = new Scene(); var source = scene.Open(); var received = new List<byte[]>();
+        source.Dispatch.RegisterCanonicalDirect(0x3e, 0x9999, (_, _, packet) => received.Add(packet.ToArray()));
+        byte[] packet = new byte[25]; RawConstructionCommand.Write(new(100, 50, 60, 3, 2, 1), packet);
+        ClientConstructionPacketSender.SendRequest(scene.Game, scene.Surface, scene.Connections, 9, packet);
+        source.Flush(); source.Poll(); Assert.Equal(packet, Assert.Single(received));
+        Assert.Throws<ArgumentOutOfRangeException>(() => ClientConstructionPacketSender.SendRequest(scene.Game, scene.Surface, scene.Connections, 2, packet));
+    }
 }

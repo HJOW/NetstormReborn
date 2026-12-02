@@ -76,7 +76,13 @@ public sealed partial class ClientHostGame
                 return unchecked((uint)(_startup ?? throw new InvalidOperationException("커서 조각 유지 실제 설정 미연결")).Configuration.GetInt("useProductTimers"));
             },
         };
-        session.BuildCursorDevices(_surfaceGlobals.Storage.Types, effects, placement, dropping, returning);
+        // 같은 실제 연결의 서버 채널과 현재 Session만 사용한다.
+        void SendConstruction(uint destination, byte[] packet)
+        {
+            if (!ReferenceEquals(_missionSession, session) || session.PlayerRecordViewsReleased) throw new InvalidOperationException("커서 건설 송신의 Session 반납 또는 교체");
+            ClientConstructionPacketSender.SendRequest(_gameplay, _surfaceGlobals, _connections, destination, packet);
+        }
+        session.BuildCursorDevices(_surfaceGlobals.Storage.Types, effects, placement, dropping, returning, SendConstruction);
     }
 
     /// <summary>커서가 같은 실제 트리의 최상위 대상·재귀 수신·게임 부모 SID를 조회하도록 연결한다.</summary>
