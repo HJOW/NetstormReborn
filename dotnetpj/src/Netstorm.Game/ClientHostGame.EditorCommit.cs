@@ -18,6 +18,8 @@ public sealed partial class ClientHostGame
         var dispatch = (_nativeEditorTransport ?? throw new InvalidOperationException("Editor 최종 공개의 실제 전송 없음")).Dispatch;
         if (_nativeEditorPacketLease is not null) throw new InvalidOperationException("Editor 최종 공개의 수신 등록 중복");
         session.ConfirmExistingEditorInstall(_localState);
+        // 원문처럼 모든 기존 수신의 소유자를 쓰기 전에 먼저 확인한다.
+        NativeSessionPacketReceivers.ValidateEditorRegistrationOwners(dispatch);
         PacketRegistrationLease lease = BindNativeSessionPackets(session, dispatch, _surfaceGlobals.Storage);
         _nativeEditorPacketLease = lease;
         try { PublishNativeEditorLoaded(session, _localState, lease); }

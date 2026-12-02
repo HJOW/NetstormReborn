@@ -27,6 +27,46 @@ public sealed partial class HostPriestWorldLiveTests
         ClientMissionPacketDefaults.InstallSettings(dispatch, surface.Gameplay); return dispatch;
     }
 
+    /// <summary>다른 일반 수신이 하나라도 있으면 앞선 정상 행을 바꾸기 전에 충돌을 거부한다.</summary>
+    [Theory]
+    [InlineData(0x77u)] [InlineData(0x58u)] [InlineData(0x41u)] [InlineData(0x52u)] [InlineData(0x64u)]
+    public void EditorRegistrationRejectsOtherReceiverBeforeWriting(uint type)
+    {
+        var surface = NativeSessionSurface(); RawPacketDispatch dispatch = NativeSessionDispatch(surface);
+        var baseline = dispatch.SnapshotReceiver(0x32); Action<uint, PacketConnection, ReadOnlyMemory<byte>> other = (_, _, _) => { };
+        dispatch.Register(type, other);
+        Assert.Throws<InvalidOperationException>(() => NativeSessionPacketReceivers.ValidateEditorRegistrationOwners(dispatch));
+        Assert.Same(other, dispatch.Registration(type).Receive); Assert.Same(baseline, dispatch.SnapshotReceiver(0x32));
+        Assert.False(dispatch.Registration(type).Leased);
+    }
+
+    /// <summary>세 장기 수신은 잘못된 고정 주소를 거부하며 빈 행과 검토된 고정 행은 허용한다.</summary>
+    [Theory]
+    [InlineData(0x41u, 0x0042dc90u)] [InlineData(0x52u, 0x004a71a0u)] [InlineData(0x64u, 0x004b6180u)]
+    public void EditorRegistrationChecksLongLivedReceiverIdentity(uint type, uint expected)
+    {
+        var surface = NativeSessionSurface(); RawPacketDispatch dispatch = NativeSessionDispatch(surface);
+        NativeSessionPacketReceivers.ValidateEditorRegistrationOwners(dispatch);
+        dispatch.RegisterCanonicalDirect(type, expected + 1, (_, _, _) => { });
+        var wrong = dispatch.SnapshotReceiver(type);
+        Assert.Throws<InvalidOperationException>(() => NativeSessionPacketReceivers.ValidateEditorRegistrationOwners(dispatch));
+        Assert.Same(wrong, dispatch.SnapshotReceiver(type));
+        dispatch.RegisterCanonicalDirect(type, expected, (_, _, _) => { });
+        NativeSessionPacketReceivers.ValidateEditorRegistrationOwners(dispatch);
+    }
+
+    /// <summary>고정 수신이라도 다른 세션이 대여 중이면 편집기에서 덮지 않는다.</summary>
+    [Fact]
+    public void EditorRegistrationRejectsLeasedCanonicalReceiver()
+    {
+        var surface = NativeSessionSurface(); RawPacketDispatch dispatch = NativeSessionDispatch(surface);
+        var receiver = dispatch.SnapshotReceiver(0x77); Assert.NotNull(receiver);
+        using var lease = dispatch.Registrations.BindSession(surface.Gameplay);
+        dispatch.RegisterCanonical(0x77, receiver);
+        Assert.Throws<InvalidOperationException>(() => NativeSessionPacketReceivers.ValidateEditorRegistrationOwners(dispatch));
+        Assert.True(dispatch.Registration(0x77).Leased); Assert.Same(receiver, dispatch.SnapshotReceiver(0x77));
+    }
+
     /// <summary>실제 건설 상태 본체와 50행을 대여하고 반납 후 이전 고정 수신을 복구한다.</summary>
     [Fact, SupportedOSPlatform("windows")]
     public void NativeSessionBindsFiftyRowsAndRestoresBaselines()
