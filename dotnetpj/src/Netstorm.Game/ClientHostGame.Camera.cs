@@ -23,6 +23,8 @@ public sealed partial class ClientHostGame
                 AddDirty = (rect, flags) => NativeRenderer.Invalidate(rect, flags),
                 AddBackgroundDirty = rect => NativeRenderer.Invalidate(rect),
                 RedrawRoots = () => _menuDirty = true,
+                // SDL 하드웨어 커서는 OS가 위치를 유지한다. 소프트웨어 그림은 미연결을 명시한다.
+                UpdateMouse = _ => { if ((_driver.Screen.Flags & ScreenMode.SoftwareMouse) != 0) throw new InvalidOperationException("카메라 소프트웨어 커서 표시 미연결(R5)"); },
             },
             new RawCameraPresentHooks
             {
@@ -53,6 +55,6 @@ public sealed partial class ClientHostGame
         ClientCameraGlobals camera = session.Gameplay.Camera;
         session.CameraViewport = new RawCameraCommitGlobals(_driver.Screen.Flags, camera.Denominator.Current,
             _driver.Screen.Width, _driver.Screen.Height, viewport, map,
-            new ScreenPoint(session.Gameplay.Cursor.ScreenX, session.Gameplay.Cursor.ScreenY));
+            new ScreenPoint(session.Gameplay.Selection.MouseX.Value, session.Gameplay.Selection.MouseY.Value));
     }
 }

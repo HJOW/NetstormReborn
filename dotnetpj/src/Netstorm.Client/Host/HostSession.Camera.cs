@@ -63,7 +63,7 @@ public sealed partial class HostSession
         live.ScrollBackground ??= (_, _, _, _, _, _) => CameraMissing<object>("카메라 배경 이동 실제 장치 미연결(R5)");
         live.AddDirty ??= (_, _) => CameraMissing<object>("카메라 변경 영역 실제 장치 미연결(R5)");
         live.AddBackgroundDirty ??= _ => CameraMissing<object>("카메라 배경 변경 영역 실제 장치 미연결(R5)");
-        live.UpdateMouse ??= point => { Gameplay.Cursor.ScreenX = point.X; Gameplay.Cursor.ScreenY = point.Y; };
+        live.UpdateMouse ??= _ => CameraMissing<object>("카메라 실제 마우스 표시 장치 미연결(R5)");
         _cameraCommit = live;
 
         RawCameraPresentHooks shown = present ?? new();
@@ -127,7 +127,7 @@ public sealed partial class HostSession
         live.ScrollBackground ??= (_, _, _, _, _, _) => CameraMissing<object>("카메라 배경 이동 실제 장치 미연결(R5)");
         live.AddDirty ??= (_, _) => CameraMissing<object>("카메라 변경 영역 실제 장치 미연결(R5)");
         live.AddBackgroundDirty ??= _ => CameraMissing<object>("카메라 배경 변경 영역 실제 장치 미연결(R5)");
-        live.UpdateMouse ??= point => { Gameplay.Cursor.ScreenX = point.X; Gameplay.Cursor.ScreenY = point.Y; };
+        live.UpdateMouse ??= _ => CameraMissing<object>("카메라 실제 마우스 표시 장치 미연결(R5)");
         _cameraCommit = live;
 
         RawCameraPresentHooks shown = present ?? new();
