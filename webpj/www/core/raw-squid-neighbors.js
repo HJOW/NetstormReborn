@@ -109,7 +109,8 @@ export class RawSquidNeighbors {
         if (number < FIRST_ASSET_TYPE || number >= this.types().length) throw new RangeError('raw 이웃 자산 타입 오류');
         const type = this.types()[number];
         const { x, y } = source;
-        if (!Number.isFinite(x) || !Number.isFinite(y) || type.footX < 1 || type.footY < 1 || type.footX > WORLD_CELLS || type.footY > WORLD_CELLS) {
+        // Dude(TYPE70)의 정상0×0도 원문 중심/모서리 계산에 전달한다. 음수/지도 밖 치수만 거부한다.
+        if (!Number.isFinite(x) || !Number.isFinite(y) || type.footX < 0 || type.footY < 0 || type.footX > WORLD_CELLS || type.footY > WORLD_CELLS) {
             throw new RangeError(`raw 이웃 좌표/발자국 오류 TYPE=${number} x=${x} y=${y} foot=${type.footX},${type.footY}`);
         }
         // 실제 49ae80 의 모서리 확장은 원래 두 좌표가 모두 (0,256) 안일 때만 이전 점을 보존한다.

@@ -72,6 +72,18 @@ class SurfaceWalkScene {
         return result;
     }
 }
+
+// 사용자 재현의 실제 Dude 좌표에서0×0 중심/모서리를 허용하고 손상 치수/비유한 좌표는 계속 거부한다.
+test('TYPE70의0×0 발자국은 같은 float 중심을 반환하며 음수/초과/비유한 입력은 거부한다', () => {
+    const scene = new SurfaceWalkScene(), x = Math.fround(169.4014892578125), y = Math.fround(115.5985107421875); // 사용자 스택의 실제 float 입력이다.
+    scene.add(0, x, y, 0, 0, 0x10, 0, 0, 0, false, false);
+    const neighbors = new RawSquidNeighbors(scene.pool, scene.hash, scene.spots, scene.types, scene.frames), sid = scene.ids.get(0); // 같은 실제 슬롯과 현재 타입을 빌린다.
+    assert.deepEqual(neighbors.center(sid), [x, y]); assert.deepEqual(neighbors.footprint(sid), { left: x, top: y, right: Math.fround(x + 1), bottom: Math.fround(y + 1) });
+    neighbors.bindCurrentTypes(scene.types);
+    // 정상0을 허용하더라도 손상된 음수/지도 초과 치수는 원래 예외를 유지한다.
+    for (const [width, height] of [[-1, 0], [0, -1], [257, 0], [0, 257]]) { Object.assign(scene.types[70], { footX: width, footY: height }); assert.throws(() => neighbors.center(sid), RangeError); }
+    Object.assign(scene.types[70], { footX: 0, footY: 0 }); assert.throws(() => neighbors.readObject({ x: Infinity, y, type: 70, frame: 0 }, false), RangeError);
+});
 const surfaceIds = (text) => (text === '' || text === '-' ? [] : text.split(',').map(number));
 
 // 기존 두 원본의 공통 125장면을 raw 슬롯/현재 지도에서 다시 대조한다.

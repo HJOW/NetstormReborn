@@ -134,6 +134,25 @@ function scene(overrides = {}, savedFort = fort) {
     return { s, trace, queue };
 }
 
+// 아크 스파이어가 워크샾 파괴로 나온 발자국0×0 Dude까지 연쇄 빔으로 처리하는지 실제 Session에서 확인한다.
+test('Vicious 실제 Kernel: 두 스파이어와 적 워크샾 파괴 뒤 Dude 빔이150초 동안 중단되지 않는다', () => {
+    const source = loadOriginalForts(archive).find((candidate) => /vicious.fort$/iu.test(candidate.source)); // 원래 캠페인3-3의 저장 지도를 읽는다.
+    const saved = parseFort(source.bytes, createFortTypes(TypeTable.fromArchive(archive, decodeOriginalText)));
+    let zaps = 0, gameTime = 0; const names = new SoundList(); // 빔 음향 요청과 실제 Kernel의 입력 시각만 관찰/공급한다.
+    const { s } = scene({ missionName: 'Vicious', soundNames: names, sound: { play: () => 0, playOnceAt: (_x, _y, sound) => { if (sound === names.lookup('shortZap.wav')) zaps += 1; return 0; }, playLoopAt: () => 0, stop: () => {}, isPlaying: () => false } }, saved);
+    try {
+        s.load(); const core = s.core(), world = s.world(), victims = []; core.processState.bindNow(() => gameTime); // 같은 실제 Session의 시계 장치다.
+        const first = world.create(149, 2), second = world.create(149, 2); core.owner.set(first, 1); core.owner.set(second, 1); world.pop(first, 180, 240, 0); world.pop(second, 224, 240, 0);
+        // 발자국이 겹치지 않는 실제 워크샾 두 채와 건물형 유닛을 배치한다.
+        for (const [type, x] of [[86, 194], [86, 208], [75, 216]]) { const sid = world.create(type, 2); core.owner.set(sid, 2); world.pop(sid, x, 240, 0); assert.equal(core.pool.slot(sid)[11] & 4, 0); victims.push(sid); }
+        // 체력/사망 결과를 쓰지 않고 실제 프레임의 정기 예약·피해·Dude 생성·빔·삭제를 진행한다.
+        for (let number = 1; number <= 6000; number += 1) { gameTime = number * 0.025; s.runFrame({ game: gameTime, wall: 100 + gameTime, delta: 0.025, number }, false); }
+        // 워크샾/건물의 자연 파괴와 이후에도 남아 있는 두 정기 예약을 확인한다.
+        for (const sid of victims) assert.ok(core.pool.slot(sid)[11] & 1);
+        assert.ok(core.processes.findEvent(first, 0).count > 100); assert.ok(core.processes.findEvent(second, 0).count > 100); assert.ok(zaps > 100);
+    } finally { s.dispose(); }
+});
+
 // State 주소 접근은 실제 장기 전역을 공유하며 읽기 전용과 bool 경계를 지킨다.
 test('Client State 전역: 연결 활동·Client DWORD와 모드 별칭', () => {
     const gameplay = new ClientGameplayGlobals(), local = new ClientLocalStateGlobals(), activity = new ClientConnectionActivityGlobals();
