@@ -1,0 +1,44 @@
+{
+  "unit": 1440,
+  "product": 1439,
+  "editorTests": 49,
+  "popupTests": 172,
+  "executions": [
+    {
+      "case": "restart",
+      "exit": 0,
+      "protectedUnchanged": true,
+      "loadingPresentations": 0,
+      "progressUpdates": 0,
+      "exeSha256": "3b74decc52e20f9053d9c87ab472f748239b794448ba9b1f6e7e16c58cfc2064",
+      "expectedFailure": false
+    },
+    {
+      "case": "korean",
+      "exit": 0,
+      "protectedUnchanged": true,
+      "loadingPresentations": 110,
+      "progressUpdates": 109,
+      "exeSha256": "3b74decc52e20f9053d9c87ab472f748239b794448ba9b1f6e7e16c58cfc2064",
+      "expectedFailure": false
+    },
+    {
+      "case": "ledger-error",
+      "exit": 1,
+      "protectedUnchanged": true,
+      "loadingPresentations": 110,
+      "progressUpdates": 109,
+      "exeSha256": "3b74decc52e20f9053d9c87ab472f748239b794448ba9b1f6e7e16c58cfc2064",
+      "expectedFailure": true
+    }
+  ],
+  "decompileHost": "HJOW-Athlon",
+  "decompiledSourceChanged": false,
+  "sourceFilesProtected": {
+    "originals": 1392,
+    "originalCD": 425,
+    "fixture": 997,
+    "AGENTS.md": 1
+  },
+  "contract": "docs/exe/cpp-edit-loading-1440-20261202.md"
+}
