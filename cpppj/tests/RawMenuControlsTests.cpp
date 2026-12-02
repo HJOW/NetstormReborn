@@ -430,6 +430,15 @@ TEST_CASE(RawMenuControls_MissionLoadingUsesSharedTreeAndCancel) {
     CHECK(client.menus->Report().find("raw_mission_loading\t")==std::string::npos);
 }
 
+// 메뉴의 동기 이관 안내는 미션 취소 버튼 없이 열리고 닫을 때 뒤이어 만든 목록 부모를 보존한다.
+TEST_CASE(RawMenuControls_EditorLoadingHasNoCancelAndPreservesFollowingList) {
+    MenuClient client;client.Resize(1024,768);const auto context=client.LoadingContext({0,0,1024,768});
+    const auto loading=client.menus->ShowMissionLoading(context,"~.Loading\nPlease Wait (0%)",{});const auto bounds=client.menus->MissionLoadingBounds();CHECK(loading && bounds && bounds->right-bounds->left==400 && bounds->left==312);CHECK(!client.menus->Point("Cancel"));
+    CHECK(client.menus->ShowMissionLoading(context,"~.Loading\nPlease Wait (100%)",{})==loading && !client.menus->Point("Cancel"));
+    const auto list=client.menus->ShowHtmlWindow(context,"Editor maps\n$Button=Cancel,Tell,Blank",0,400,100);CHECK(list && list!=loading && client.menus->Point("Cancel"));
+    client.menus->CloseMissionLoading();client.buttons.CleanupGumps();CHECK(!client.menus->MissionLoadingOpen() && client.buttons.SerialGump(loading)==0 && client.buttons.SerialGump(list)!=0 && client.menus->Point("Cancel"));
+}
+
 // Session 없이 생성한 실제 미니맵이 같은 물리의 월드 교체와 Pop 통지를 안전하게 따라간다.
 TEST_CASE(RawMenuControls_MinimapBeforeSessionAndAcrossWorldBindings) {
     MenuClient client;auto storage=MakeRawSurfaceStorage(client.assets);RawMinimapHooks hooks; // 실제 물리는 Session보다 먼저 존재한다.

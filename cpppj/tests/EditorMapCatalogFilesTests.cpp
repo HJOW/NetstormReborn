@@ -123,6 +123,45 @@ TEST_CASE(EditorCatalogFiles_WorkOsOrderPreservesExistingCopyAndReadonly) {
     auto defaults=Effects(workspace);defaults.enumeratePaths={};defaults.readFile={};SoloMapCatalog unchanged(source,config,std::move(defaults));CHECK(unchanged.Kind("First")==2 && unchanged.Refresh(2)==2);
 }
 
+// 최초 판정은 실제 source/장부만 읽고 완료 삭제·새 원본·재시작을 구분하며 작업 파일을 생성하지 않는다.
+TEST_CASE(EditorCatalogFiles_LoadingProbePreservesCompletedDeletionAndDetectsNewSource) {
+    const auto root=NewRoot("loading-probe"),sourceRoot=root/"source";const auto bytes=Image(2);Seed(sourceRoot/"d/First.fort",bytes);BaseFileSystem source(sourceRoot);EditorFiles work(root/"work",{sourceRoot});
+    {
+        auto workspace=Workspace(work,sourceRoot,source);CHECK(workspace->NeedsImport("d/*.fort"));CHECK(!std::filesystem::exists(work.ResolvePath("d/First.fort")));CHECK(!work.SiblingNamespace("-state").TryRead("catalog-v1.dat"));
+        workspace->Enumerate("d/*.fort");const auto ledger=work.SiblingNamespace("-state").TryRead("catalog-v1.dat");CHECK(!workspace->NeedsImport("d/*.fort"));work.Delete(work.ResolvePath("d/First.fort").string());CHECK(!workspace->NeedsImport("d/*.fort") && ledger==work.SiblingNamespace("-state").TryRead("catalog-v1.dat"));
+        Seed(sourceRoot/"d/Second.fort",bytes);CHECK(workspace->NeedsImport("d/*.fort"));workspace->Enumerate("d/*.fort");CHECK(!workspace->NeedsImport("d/*.fort") && !workspace->Read("d/First.fort"));
+    }
+    auto reopened=Workspace(work,sourceRoot,source);CHECK(!reopened->NeedsImport("d/*.fort") && !reopened->NeedsImport("d/Missing.fort"));CHECK(reopened->Read("d/Second.fort")==bytes);
+    Seed(sourceRoot/"d/Ignored.english",std::array<std::uint8_t,1>{1});CHECK(!reopened->NeedsImport("d/*.fort") && reopened->NeedsImport("d/*.english"));
+    std::filesystem::create_directory(sourceRoot/"d/Empty.fort");CHECK(reopened->NeedsImport("d/*.fort"));reopened->Enumerate("d/*.fort");CHECK(!reopened->NeedsImport("d/*.fort") && std::filesystem::is_empty(work.ResolvePath("d/Empty.fort")));
+}
+
+// Pending과 손상 장부의 진단을 판정 과정에서 지우거나 완료로 바꾸지 않는다.
+TEST_CASE(EditorCatalogFiles_LoadingProbeLeavesPendingAndCorruptLedgerUntouched) {
+    const auto root=NewRoot("loading-pending"),sourceRoot=root/"source";const auto bytes=Image(2);Seed(sourceRoot/"d/Pending.fort",bytes);BaseFileSystem source(sourceRoot);EditorFiles work(root/"work",{sourceRoot});const auto state=work.SiblingNamespace("-state");const auto pending=Ledger(work,sourceRoot,"d/pending.fort",1);state.WriteAtomic("catalog-v1.dat",pending);
+    { auto workspace=Workspace(work,sourceRoot,source);CHECK(workspace->NeedsImport("d/*.fort") && state.TryRead("catalog-v1.dat")==pending);CHECK(Rejects([&] { workspace->Enumerate("d/*.fort"); }));CHECK(state.TryRead("catalog-v1.dat")==pending && !std::filesystem::exists(work.ResolvePath("d/Pending.fort"))); }
+    const std::vector<std::uint8_t> broken{1,2,3};state.WriteAtomic("catalog-v1.dat",broken);auto corrupt=Workspace(work,sourceRoot,source);CHECK(Rejects([&] { corrupt->NeedsImport("d/*.fort"); }) && state.TryRead("catalog-v1.dat")==broken);
+}
+
+// 복사 대상 9개는 4·8·9개에서만 알리고 기존 작업본/디렉터리/완료 항목은 분모에서 제외한다.
+TEST_CASE(EditorCatalogFiles_ProgressUsesFourCopiedFilesAndFinalRemainder) {
+    const auto root=NewRoot("loading-progress"),sourceRoot=root/"source";const auto bytes=Image(2);
+    for (unsigned index=0;index<10;++index) Seed(sourceRoot/"d"/("Map"+std::to_string(index)+".fort"),bytes); // 기존 작업본 한 개를 제외할 명시 열 개 입력이다.
+    std::filesystem::create_directories(sourceRoot/"d/Folder.fort");BaseFileSystem source(sourceRoot);EditorFiles work(root/"work",{sourceRoot});work.Prepare("Map0",bytes);auto workspace=Workspace(work,sourceRoot,source);std::vector<std::pair<std::uint64_t,std::uint64_t>> progress;
+    workspace->SetImportProgress([&](auto completed,auto total) { progress.emplace_back(completed,total); });workspace->Enumerate("d/*.fort");
+    CHECK((progress==std::vector<std::pair<std::uint64_t,std::uint64_t>>{{4,9},{8,9},{9,9}}));CHECK(workspace->Read("d/Map9.fort")==bytes && std::filesystem::is_empty(work.ResolvePath("d/Folder.fort")));
+    const auto ledger=work.SiblingNamespace("-state").TryRead("catalog-v1.dat");progress.clear();workspace->Enumerate("d/*.fort");CHECK(progress.empty() && ledger==work.SiblingNamespace("-state").TryRead("catalog-v1.dat"));workspace->SetImportProgress({});
+}
+
+// 표시 장치가 4개 뒤 실패해도 기존 배치의 부분 완료를 저장하고 다음 owner가 나머지만 복사한다.
+TEST_CASE(EditorCatalogFiles_ProgressFailureKeepsDurableCompletedCopies) {
+    const auto root=NewRoot("loading-progress-failure"),sourceRoot=root/"source";const auto bytes=Image(2);
+    for (unsigned index=0;index<6;++index) Seed(sourceRoot/"d"/("Map"+std::to_string(index)+".fort"),bytes); // 실패 시점 전후의 실제 여섯 파일을 독립 입력한다.
+    BaseFileSystem source(sourceRoot);EditorFiles work(root/"work",{sourceRoot});
+    { auto workspace=Workspace(work,sourceRoot,source);workspace->SetImportProgress([](auto completed,auto total) { CHECK(completed==4 && total==6);throw std::runtime_error("진행 표시 장치 실패 입력"); });CHECK(Rejects([&] { workspace->Enumerate("d/*.fort"); }));CHECK(work.MatchDisk("d/*.fort").size()==4 && work.SiblingNamespace("-state").TryRead("catalog-v1.dat")); }
+    auto reopened=Workspace(work,sourceRoot,source);std::vector<std::pair<std::uint64_t,std::uint64_t>> progress;reopened->SetImportProgress([&](auto completed,auto total) { progress.emplace_back(completed,total); });CHECK(reopened->NeedsImport("d/*.fort"));reopened->Enumerate("d/*.fort");CHECK((progress==std::vector<std::pair<std::uint64_t,std::uint64_t>>{{2,2}}) && work.MatchDisk("d/*.fort").size()==6 && !reopened->NeedsImport("d/*.fort"));
+}
+
 // 새 저장은 dirty 뒤 실제 work 위치에서 조회되고 새 owner도 기존 사용자 내용을 읽는다.
 TEST_CASE(EditorCatalogFiles_NewNameRefreshAndOwnerRestartUseActualWork) {
     const auto root=NewRoot("restart"),sourceRoot=root/"source";const auto original=Image(2),changed=Image(1,1);Seed(sourceRoot/"d/Original.fort",original);BaseFileSystem source(sourceRoot);EditorFiles work(root/"work",{sourceRoot});

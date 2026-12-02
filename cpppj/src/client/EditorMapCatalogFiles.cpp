@@ -51,6 +51,7 @@ struct LedgerReader {
 struct EditorCatalogWorkspace::Impl {
     std::shared_ptr<EditorFiles> files;EditorCatalogSourceDevices source;std::filesystem::path sourceRoot;EditorFiles metadata; //work/source/형제 metadata의 실제 수명과 명시 루트다.
     std::map<std::string,std::uint8_t> entries;bool loaded{},poisoned{}; //물리 전체 키의 durable 상태와 같은 owner의 durable 갱신 실패 표식이다.
+    ImportProgress progress; // 명시 목록 로딩 구간에서만 설정되는 출력 콜백이며 게임 입력/논리 루프를 실행하지 않는다.
 #ifdef _WIN32
     HANDLE lock{INVALID_HANDLE_VALUE}; //한 metadata namespace의 복수 프로세스 이관을 명시 거부하는 실제 잠금이다.
 #endif
@@ -116,7 +117,7 @@ struct EditorCatalogWorkspace::Impl {
         const auto physical=SourcePath(key);const auto present=std::filesystem::exists(physical);if (!present && !archive) return; //명시 source 부재는 이관 완료나 Pending으로 기록하지 않는다.
         State(key,kPending);
         if (present && std::filesystem::is_directory(physical)) files->EnsureDirectory(key); //디렉터리는 내용 복사 없이 실제 후보 이름만 대응시킨다.
-        else if (present) { const auto started=std::chrono::steady_clock::now();files->CopyMissing(physical,key);if (batchDepth) { ++copiedFiles;copiedBytes+=std::filesystem::file_size(physical);copyMicros+=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-started).count(); } } // 복사 성공 뒤에만 진단 수치를 모으며 원본/대상 내용은 바꾸지 않는다.
+        else if (present) { const auto started=std::chrono::steady_clock::now();files->CopyMissing(physical,key);if (batchDepth) { std::error_code ignored;++copiedFiles;const auto size=std::filesystem::file_size(physical,ignored);if (!ignored) copiedBytes+=size;copyMicros+=std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now()-started).count(); } } // 복사 성공 뒤에만 진단 수치를 모으며 복사 뒤 원본 소실은 진단 실패로 승격하지 않는다.
         else static_cast<void>(files->PreparePath(key,*archive)); //명시 archive 실제 설치만 작업 파일/이관 상태를 만든다.
         State(key,kCompleted);
     }
@@ -128,12 +129,31 @@ EditorCatalogWorkspace::EditorCatalogWorkspace(std::shared_ptr<EditorFiles> file
 EditorCatalogWorkspace::~EditorCatalogWorkspace()=default; //동기 UI/Session이 끝난 뒤 실제 잠금을 반납한다.
 EditorFiles& EditorCatalogWorkspace::Files() const { return *impl_->files; } //Native 파일 부모의 기존 장치를 그대로 빌린다.
 std::filesystem::path EditorCatalogWorkspace::Resolve(std::string_view configuredPath) const { return impl_->files->ResolvePath(impl_->Key(configuredPath)); } //파일명/첫점 추정 없이 같은 물리 전체 키를 쓴다.
+// 완료 삭제는 복구 대상으로 보지 않고 새 source 파일·기존 작업본 등록·Pending 복구에만 안내를 요청한다.
+bool EditorCatalogWorkspace::NeedsImport(std::string_view configuredPattern) {
+    const auto pattern=impl_->Key(configuredPattern);impl_->Load();auto requested=PathFromUtf8(pattern);requested.make_preferred();const o::BaseFileSystem source(impl_->sourceRoot);
+    for (const auto& path:source.MatchDisk(PathToUtf8(requested))) { // 원래 이관과 같은 OS 후보/점 항목 규칙을 적용하며 순서나 대상 파일을 바꾸지 않는다.
+        const auto leaf=PathToUtf8(PathFromUtf8(path).filename());if (leaf=="." || leaf=="..") continue;
+        const auto key=impl_->Key(path);const auto found=impl_->entries.find(o::AsciiLower(key));if (found!=impl_->entries.end() && found->second==kCompleted) continue;
+        if (std::filesystem::exists(impl_->SourcePath(key))) return true; // 명시적으로 없는 source 경로는 기존 Import와 같이 완료 표식을 만들지 않는다.
+    }
+    return false;
+}
+void EditorCatalogWorkspace::SetImportProgress(ImportProgress progress) { impl_->progress=std::move(progress); } // 표시 수명을 호출자가 명시적으로 열고 닫는다.
 void EditorCatalogWorkspace::ImportDisk(std::string_view configuredPattern) {
     const auto started=std::chrono::steady_clock::now();impl_->copiedFiles=impl_->copiedBytes=impl_->copyMicros=0; // 최초/반복 목록의 실제 이관 비용을 같은 배치에서 측정한다.
     const auto pattern=impl_->Key(configuredPattern);auto requested=PathFromUtf8(pattern);requested.make_preferred();const o::BaseFileSystem source(impl_->sourceRoot); // 현대 장부의 '/' 키만 native로 바꿔 원문 FileSpec이 같은 하위 폴더 접두를 유지한다.
     if (PathToUtf8(requested.filename()).find_first_of("*?")!=std::string::npos && std::filesystem::is_directory(impl_->SourcePath(PathToUtf8(requested.parent_path())))) impl_->files->EnsureDirectory(PathToUtf8(requested.parent_path())); //빈 source 폴더의 . / .. OS 후보도 실제 빈 작업 폴더에서 열거한다.
+    const auto paths=source.MatchDisk(PathToUtf8(requested));const auto progress=impl_->progress;std::uint64_t total{}; // 같은 OS snapshot을 원래 순서로 소비하고 표시할 때만 실제 복사 대상을 센다.
+    if (progress) {
+        impl_->Load();
+        for (const auto& path:paths) { // 완료/기존 대상/디렉터리는 실제 파일 복사 분모에 포함하지 않는다.
+            try { const auto leaf=PathToUtf8(PathFromUtf8(path).filename());if (leaf=="." || leaf=="..") continue;const auto key=impl_->Key(path);if (impl_->entries.contains(o::AsciiLower(key)) || std::filesystem::exists(impl_->files->ResolvePath(key))) continue;const auto physical=impl_->SourcePath(key);if (std::filesystem::exists(physical) && !std::filesystem::is_directory(physical)) ++total; }
+            catch (...) {} // 경로/권한 오류는 원래 Import 순서에서 다시 발생시켜 앞선 파일의 부분 이관 계약을 보존한다.
+        }
+    }
     ++impl_->batchDepth; //5차: 한 목록의 수백 파일 이관은 장부를 배치로 한 번만 durable로 쓴다.
-    try { for (const auto& path:source.MatchDisk(PathToUtf8(requested))) { const auto leaf=PathToUtf8(PathFromUtf8(path).filename());if (leaf=="." || leaf=="..") continue;impl_->Import(impl_->Key(path)); } } //점 두 후보는 복사/장부를 만들지 않고 실제 work 열거가 그대로 돌려준다.
+    try { for (const auto& path:paths) { const auto leaf=PathToUtf8(PathFromUtf8(path).filename());if (leaf=="." || leaf=="..") continue;const auto previous=impl_->copiedFiles;impl_->Import(impl_->Key(path));if (progress && impl_->copiedFiles!=previous && (impl_->copiedFiles%4==0 || impl_->copiedFiles==total)) progress(impl_->copiedFiles,total); } } //점 두 후보는 복사/장부를 만들지 않는다. 4개마다 실제 출력하고 마지막 1~3개도 100%로 반영한다.
     catch (...) { --impl_->batchDepth;try { impl_->FlushBatch(); } catch (...) {} throw; } //오류 전에 복사한 파일의 장부 상태도 최대한 남기고 원래 오류를 전달한다.
     --impl_->batchDepth;const auto ledgerStarted=std::chrono::steady_clock::now();impl_->FlushBatch();const auto ended=std::chrono::steady_clock::now();
     std::clog<<"Edit catalog import: files="<<impl_->copiedFiles<<" bytes="<<impl_->copiedBytes<<" copy_us="<<impl_->copyMicros<<" ledger_us="<<std::chrono::duration_cast<std::chrono::microseconds>(ended-ledgerStarted).count()<<" total_us="<<std::chrono::duration_cast<std::chrono::microseconds>(ended-started).count()<<'\n'; // UI·시계·난수와 분리한 진단 기록이다.

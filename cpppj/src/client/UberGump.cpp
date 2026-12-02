@@ -1,4 +1,5 @@
 #include <cstdio> //원문좌표로그의실제%f서식을사용한다.
+#include <chrono> // 편집 목록의 I/O·합성 진단은 게임 시계/난수와 독립된 단조 시계를 쓴다.
 #include "client/RawProductionControls.h"
 #include "client/SessionStateDump.h" // 검사 전용 Session 상태 덤프(2026-11-09 추가)다.
 #include "client/RawCameraPan.h"
@@ -832,6 +833,24 @@ bool UberGump::FortSelectionEvent(const InputEvent& event) {
     const auto command=event.code&0x03ffffffU;
     if (command==kScrollMapListCommand) return ScrollMapList(event); // 5차: 원본에 없는 목록 스크롤 행이며 ReadFort/AskEditFort 분배와 독립이다.
     if (command!=kAskEditFortCommand && command!=kReadFortCommand) return false;
+    struct CatalogLoadingRetirement { // 목록 작성/HTML 메타 처리 전체 동안 안내를 보유하고 예외에도 같은 안내만 닫는다.
+        RawMenuControls* menus{}; // 표시된 경우에만 실제 Client 장기 메뉴 장치를 빌린다.
+        EditorCatalogWorkspace* catalog{}; // 로딩 구간의 복사 진행 콜백만 해제하며 기존 이관 장부는 유지한다.
+        bool& rebuild; // 안내 제거 뒤 다음 정상 합성이 실제 목록/기존 화면을 다시 그리게 한다.
+        ~CatalogLoadingRetirement() { if (catalog) catalog->SetImportProgress({});if (menus) { menus->CloseMissionLoading();rebuild=true;std::clog<<"Edit catalog loading: closed\n"; } } // 새 목록 HTML 부모는 transient와 별도이므로 닫지 않는다.
+    } loading{nullptr,nullptr,rebuild_};
+    if (command==kAskEditFortCommand && !(event.code&InputCode::kRelease) && editorCatalog_->NeedsImport(client_.Configuration().PathSpec(mapFileSpec_.Current(),"*"))) {
+        Compose(); // 이전 메뉴의 controls 교체를 안내 생성 전에 끝내 transient가 정리되지 않게 한다.
+        loading.menus=rawButtons_->Menus();
+        loading.menus->ShowMissionLoading(LoadingHtmlContext(CurrentMapView()),FontBytes("~."+client_.Translate("Loading")+"\n"+client_.Translate("Please Wait")+" (0%)"),{}); // 동기 작업 중 취소/미션 이탈 명령을 만들지 않는 기존 cf570 형식이다.
+        rebuild_=true;Compose();client_.PresentScene(); // 파일 복사 전에 실제 출력까지 완료하며 메시지/입력/논리 루프를 재진입하지 않는다.
+        std::clog<<"Edit catalog loading: presented\n";
+        loading.catalog=editorCatalog_.get();loading.catalog->SetImportProgress([this](auto completed,auto total) { // 4개 복사마다 동일 창의 본문/퍼센트만 바꾸고 실제 화면까지 출력한다.
+            const auto percent=total ? std::min<std::uint64_t>(100,completed*100/total) : 100;
+            rawButtons_->Menus()->ShowMissionLoading(LoadingHtmlContext(CurrentMapView()),FontBytes("~."+client_.Translate("Loading")+"\n"+client_.Translate("Please Wait")+" ("+std::to_string(percent)+"%)"),{});
+            rebuild_=true;Compose();client_.PresentScene();std::clog<<"Edit catalog progress: completed="<<completed<<" total="<<total<<" percent="<<percent<<'\n';
+        });
+    }
     auto native=client_.LocalStateGlobals()->State();auto& player=client_.GameplayGlobals()->player;
     const std::uint32_t battle=BattleGate(); //원문 진입의 첫 관문만 캡처하고 owner/State는 같은 현재 저장소를 빌린다.
     const auto result=DispatchFortSelectionCommand(event,{fortSelectionMode_,native.next[0],battle,native.phase[0],player.templateOwner,player.battleOwner},FortEditEffects());
