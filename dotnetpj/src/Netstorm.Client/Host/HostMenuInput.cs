@@ -47,6 +47,8 @@ public sealed class HostMenuInput
     public Action<InputEvent>? CursorAfterOverlay { get; set; }
     /// <summary>잡은 커서가 있으면 놓고 참을 돌려준다. 미연결이면 무시하고 거짓으로 둔다. 1.046에서 DI-3 커서 호출자용으로 추가했다.</summary>
     public Func<bool>? CursorCancel { get; set; }
+    /// <summary>활성 커서의 오른쪽 버튼·좌우 키를 먼저 회전으로 소비한다.</summary>
+    public Func<InputEvent, bool>? CursorRotate { get; set; }
     /// <summary>실제 포인터의 카메라 이동 전용 경로를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d Pan용으로 추가했다.</summary>
     public Func<InputEvent, bool>? CameraPan { get; set; }
     /// <summary>실제 숫자·기호 입력의 저장 카메라 분배를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d 저장 카메라용으로 추가했다.</summary>
@@ -132,6 +134,8 @@ public sealed class HostMenuInput
         uint code = input.Code & 0x03ffffff; bool released = (input.Code & InputCode.Release) != 0;
         // DI-3: Esc(누름)는 잡은 커서가 있을 때만 놓는다. 없으면 종전 흐름을 유지한다.
         if (!released && code == 0x1B0000 && (CursorCancel?.Invoke() == true)) { _changed(); return false; }
+        // 활성 조각 회전은 저장 카메라와 남은 월드 입력보다 먼저 처리한다.
+        if (CursorRotate?.Invoke(input) == true) { _changed(); return false; }
         // DI-4d: 숫자·기호 입력은 저장 카메라 분배가 먼저 소비한다. 미연결·미소비면 종전 흐름을 유지한다.
         if (SavedCameraKey?.Invoke(input) == true) { _changed(); return false; }
         if (code == HostPopupMenu.QueuedSelectCommand && _popup != null) { if (!released) Post(_popup.Select(unchecked((uint)input.Y))); return false; }

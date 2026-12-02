@@ -264,6 +264,24 @@ public sealed partial class HostSession
     /// <summary>현재 Session의 실제 커서 방향과 미리보기를 회전한다.</summary>
     public void RotateCursor(int step) { RequireWorldEffectLifetime(); (_cursorActions ?? throw new InvalidOperationException("세션 커서 동작 미연결")).Rotate(step); }
 
+    /// <summary>잠금 해제된 커서의 오른쪽 버튼과 좌우 키 회전을 원문 입력 순서로 처리한다.</summary>
+    /// <param name="input">수신한 실제 입력 사건이다.</param>
+    /// <returns>회전 사건을 소비했으면 참이다.</returns>
+    public bool TryRotateCursor(InputEvent input)
+    {
+        if (_cursorActions is null || Gameplay.Cursor.LockDepth != 0 || (input.Code & InputCode.Release) != 0) return false;
+        uint code = input.Code & 0x03ffffffu;
+        int step = code switch
+        {
+            InputCode.RightButton => Gameplay.CursorGlobals.RotationMode.Value != 0 ? -2 : 2,
+            0x250000 => -2,
+            0x270000 => 2,
+            _ => 0,
+        };
+        if (step == 0) return false;
+        RotateCursor(step); return true;
+    }
+
     /// <summary>현재 포인터로 실제 위치를 갱신하고 정지한 경우에도 배치 상태를 재조회한다.</summary>
     public void MoveCursor(int x, int y)
     {
