@@ -1,5 +1,6 @@
 // 독립 편집 Session의 첫 객체 전 모드와 지연 Template/일반 Runtime 조립 정책이다.
 import { makeSessionFortWorldChildren } from './session-fort-world-children.js';
+import { bindSessionEditorTerrainDeletion } from './session-editor-terrain-deletion.js';
 
 // 서비스를 worldInstall에 전달하고 같은 반환 state를 후속 checkpoint에서 빌린다. adoptPrepared는 실제 prefix를 검증하고 재실행하지 않는다.
 export function makeExistingEditorWorldInstall({ adoptPrepared = false } = {}) {
@@ -24,6 +25,7 @@ export function makeExistingEditorWorldInstall({ adoptPrepared = false } = {}) {
             Object.assign(owner.finishState, { chaffMode: true, special: true, fort: true });
             Object.assign(owner.rewardState, { fixedSpA: true, fixedSpB: true, halfHealthMode: false, aiMirrorDisabled: false });
             owner.priestState.regen.modeBlocked = true;
+            bindSessionEditorTerrainDeletion(owner); // 같은 첫 Runtime이 편집 지형의 원문 가상 수명을 대여한다.
             if (!adoptPrepared && owner.services.coreDataGlobals) owner.coreDataGlobals.select(owner.playerState, 0, 1, 1);
         },
         prepareTemplate: (owner, fort) => { check(owner); if (state.bound) throw new Error('편집 지연 Template의 반복 준비'); state.bound = true; state.deferredFort = fort; },

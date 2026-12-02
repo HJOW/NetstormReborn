@@ -259,6 +259,45 @@ try {
             report.stages.push({ stage: 'CppCrossEqual', name, objects: actual.objects.length, bridges: actual.bridges.length, allTypeOwnerPositionsEqual: true, allBridgeFramesEqual: true });
             await page.screenshot({ path: path.join(output, name + '-Equal.png') }); await leaveEditor('No');
         }
+    } else if (['--terrain-discover', '--terrain-delete'].includes(process.argv[3])) {
+        await openMap('TEST01');
+        const point = await page.evaluate(() => {
+            const app = window.netstorm, world = app._campaignWorld, core = world.session().core(), view = world.mapView(), rect = app.canvas.getBoundingClientRect();
+            // 실제 지도 픽셀의 force0/1 선택만 조회하고 원래 지형/선택/큐에는 쓰지 않는다.
+            for (let y = view.top + 12; y < Math.min(view.bottom - 12, 650); y += 8) {
+                // HUD를 제외한 실제 X영역에서 표면 TYPE97의 가상 hit 결과를 찾는다.
+                for (let x = view.left + 12; x < Math.min(view.right - 12, 900); x += 8) {
+                    const sid = world.pick(x, y, 1); if (!sid || core.pool.physical(sid)[10] !== 97) continue;
+                    const normal = world.pick(x, y, 0), raw = core.pool.physical(sid), type = core.types[97];
+                    const fields = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+                    return { sid, normal, normalType: normal ? core.pool.physical(normal)[10] : 0, flags1: type.flags1, flags2: type.flags2, mark: raw[40], owner: raw[34], worldX: fields.getFloat32(14, true), worldY: fields.getFloat32(18, true),
+                        x: rect.left + x * rect.width / app._layout.logicalWidth, y: rect.top + y * rect.height / app._layout.logicalHeight };
+                }
+            }
+            return null;
+        });
+        assert.ok(point, '실제 Ctrl 선택 가능한 지형'); console.info('실제 지형 선택', point); report.stages.push({ stage: 'TerrainPick', ...point });
+        await page.keyboard.down('Control'); await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 }); await page.keyboard.up('Control');
+        await page.waitForFunction((sid) => { const root = window.netstorm._clientGump; return Array.from(root.createState().entries).some((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some((item) => item.parameter === sid) && !root.node(token).expanding); }, point.sid);
+        const observed = await page.evaluate((sid) => {
+            const app = window.netstorm, root = app._clientGump, token = Array.from(root.createState().entries).find((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some((item) => item.parameter === sid)), node = root.node(token);
+            return { sid, selected: app._clientGameplay.selection.selected, token, rows: node.items.slice(0, node.itemCount).map((item) => ({ command: item.command, parameter: item.parameter, flags: item.flags })), phase: app._clientLocal.state().phase[0] };
+        }, point.sid);
+        report.stages.push({ stage: 'TerrainMenu', ...observed }); console.info('실제 지형 메뉴', observed); await page.screenshot({ path: path.join(output, 'Terrain-Menu.png') });
+        if (process.argv[3] === '--terrain-delete') {
+            const stats = () => page.evaluate(({ worldX, worldY }) => {
+                const app = window.netstorm, session = app._campaignWorld.session(), objects = session.world().objects(), ground = objects.filter(({ object }) => object.type === 97), bytes = app._surfaceStorage.islands;
+                return { ground: ground.length, targetPresent: ground.some(({ object }) => object.x === worldX && object.y === worldY), bridges: objects.filter(({ object }) => object.type === session.core().bridgeState.bridgeType).length, islands: new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true), phase: app._clientLocal.state().phase[0] };
+            }, point);
+            const before = await stats(), row = observed.rows.findIndex((item) => item.command === 0x03000015 && item.parameter === point.sid); assert.ok(row >= 0); assert.equal(before.targetPresent, true);
+            await clickMenuRow(observed.token, row); await page.waitForFunction((sid) => { const raw = window.netstorm._campaignWorld.session().core().pool.physical(sid); return (raw[11] & 3) || raw[10] !== 97; }, point.sid);
+            const after = await stats(); assert.equal(after.targetPresent, false); assert.equal(after.ground, before.ground - 1); assert.equal(after.islands, before.islands); await page.screenshot({ path: path.join(output, 'Terrain-Deleted.png') });
+            await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+            const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; }), edit = await clickMenuRow(bar.token, bar.labels.indexOf('Edit')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit); await clickMenuRow(edit, labels.indexOf('Save as...'));
+            await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0); await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('DeletedTerrainCopy', { delay: 30 }); await page.keyboard.press('Enter'); await observe('DeletedTerrainCopy'); await leaveEditor('No'); await openMap('DeletedTerrainCopy');
+            // 일반 지형은 Fort의 Territory로 재생성된다. 개별 지형 삭제의 영구 저장을 임의로 보장하지 않는다.
+            const reopened = await stats(); assert.equal(reopened.targetPresent, true); assert.equal(reopened.ground, before.ground); assert.equal(reopened.islands, before.islands); report.stages.push({ stage: 'TerrainDeleteSavedReopen', before, after, reopened, point }); console.info('실제 지형 삭제 저장', { before, after, reopened }); await page.screenshot({ path: path.join(output, 'Terrain-Deleted-Reopened.png') });
+        }
     } else if (['--island', '--island-drop', '--island-save'].includes(process.argv[3])) {
         await openMap('TEST01'); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort')));
         // 실제 메뉴→Add Island→Done을 두 번 반복해 같은 Session과 후보/참조 수 반납을 확인한다.
