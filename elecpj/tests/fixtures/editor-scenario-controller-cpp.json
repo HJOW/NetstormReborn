@@ -1,0 +1,725 @@
+{
+  "schema": 1,
+  "cppBase": "68a9545e25b148e5d4910fe532c9ec4009be8702",
+  "oracleSha256": "93bdebf7db4c0f0e3dceb2547eb26fd4201be267b1322213b305a5c1a698a355",
+  "sourceSha256": {
+    "cpppj/src/client/EditorScenarioController.cpp": "f902b556fe49f77f8df072aa81f8cb36e0644e8d32c36e5b3eb80450d906a86d",
+    "cpppj/src/client/EditorScenarioController.h": "cf960f719b1394b7565e861d6f7e525596f1c4d55814616252c9d5158a76013f"
+  },
+  "cases": [
+    {
+      "id": "default-edit-save",
+      "missing": true,
+      "actions": [
+        [
+          "apply",
+          4,
+          "9876"
+        ],
+        [
+          "apply",
+          5,
+          "Priest;Temple"
+        ],
+        [
+          "apply",
+          64,
+          "한글 AI"
+        ],
+        [
+          "apply",
+          69,
+          "1;3"
+        ],
+        [
+          "apply",
+          67,
+          "0"
+        ],
+        [
+          "apply",
+          4096,
+          "<h2>한글 안내</h2>\n$Button=Go!,DoNothing,0\n"
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": null,
+      "nativeSha256": "088b06b1be6c19a6421066bb4e196580a34fca0f86c274132902ce7ddbd24167",
+      "rows": 707,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "test01-read",
+      "original": "TEST01",
+      "inputSha256": "a15d0c4e068403882544b57410e644079f305dcb1d13a71763875dfa95355273",
+      "nativeSha256": "02f4784714a826473b8a3a75ed411d7c54093154ab065a319222e2eae0d55e18",
+      "rows": 693,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "duel-edit-save",
+      "original": "Duel",
+      "actions": [
+        [
+          "apply",
+          4,
+          "9876"
+        ],
+        [
+          "apply",
+          5,
+          "Priest;Temple"
+        ],
+        [
+          "apply",
+          64,
+          "한글 AI"
+        ],
+        [
+          "apply",
+          69,
+          "1;3"
+        ],
+        [
+          "apply",
+          67,
+          "0"
+        ],
+        [
+          "apply",
+          4096,
+          "<h2>한글 안내</h2>\n$Button=Go!,DoNothing,0\n"
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": "056e28f2ed4d96f5c1ce220d44d11d421a1910627e4364c79a18a28221f4cbfa",
+      "nativeSha256": "b9dec715b4cf881df172cf8e0ce9c46169e52371d90f8054d0fae8c34c9e7547",
+      "rows": 707,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "xor-noop",
+      "text": "[Header]\nmyStartMoney=1\n[A.]\nold\n",
+      "encoding": "xor",
+      "actions": [
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": "44454b211868787e89781f651c5d51ff32b1b1e457fe0a422b9333f19b2eb169",
+      "nativeSha256": "b890659ae6f0f4b9a3b3160092ebb669d33d27a6416deeef60d29ed36f58e607",
+      "rows": 695,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "cp1252-save",
+      "text": "[Header]\ntitle=café\nmyStartMoney=7\n[A.]\nold\n",
+      "actions": [
+        [
+          "apply",
+          4,
+          "9"
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": "c78f900d7542cc56c6b0cad6a4ff36fdfb26efc500c434789ae7fa3777c2e6dd",
+      "nativeSha256": "330c84d45ecd9e9aab2edd14b311f858873d96d89c46a33d99d446301377916b",
+      "rows": 697,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "legacy-raw-inherit",
+      "text": "[Header]\r\ntitle=\"긴 제목~메뉴 서식\n다음 줄\"\r\nmyStartMoney={external.money|23}\r\nmyTech=OLD_UNKNOWN\r\naiStartMoney=8000\r\nai2Off=0\r\naiAllyList=1\r\nai2AllyList=3\r\nunknown={x}\r\n[A.]\r\nold\r\n[Won.]\r\nkeep\r\n[END]\r\n",
+      "encoding": "utf8",
+      "owner": 3,
+      "actions": [
+        [
+          "apply",
+          4,
+          "{external.money|23}"
+        ],
+        [
+          "apply",
+          67,
+          "0"
+        ],
+        [
+          "inherit",
+          67
+        ],
+        [
+          "inherit",
+          517
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": "ef25ce4d460ad8b70f38c025df09a41169430d81a5aa8aca2643bc587dda7aba",
+      "nativeSha256": "de577095ca0325afeef867d9bd20a07a0dfd7928a50bb1a988a00d77ab22b7db",
+      "rows": 703,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "invalid-input",
+      "missing": true,
+      "actions": [
+        [
+          "apply",
+          4,
+          "2147483648"
+        ],
+        [
+          "apply",
+          5,
+          "unknown"
+        ],
+        [
+          "apply",
+          64,
+          "가나다라마바사아"
+        ],
+        [
+          "apply",
+          4096,
+          "[Wrong]\nbody"
+        ],
+        [
+          "apply",
+          4096,
+          "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        ],
+        [
+          "inherit",
+          4
+        ],
+        [
+          "apply",
+          12,
+          "x"
+        ],
+        [
+          "page",
+          19
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": null,
+      "nativeSha256": "42bf4ead34aecbff618a5e2f9265fece339c0c0b684118c5d5d721bbb271781b",
+      "rows": 711,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "operation\t0\tec838820ec8b9ceb8298eba6acec98a420ec8898ecb998eb8a94207369676e6564333220eca095ec8898ec97acec95bc20ed95a9eb8b88eb8ba4",
+        "operation\t1\tec8ba4eca09c20ed8380ec9e8520ed919cec9790ec849c20ed9995ec9db8eb9098eca78020ec958aec9d8020ec838820eab8b0ec88a020ec9db4eba684ec9e85eb8b88eb8ba43a20756e6b6e6f776e",
+        "operation\t2\tec8b9ceb8298eba6acec98a420ec9e85eba0a5204259544520ec8381ed959c20ecb488eab3bc",
+        "operation\t3\tebb88ceba6aced959120ebb3b8ebacb8ec979020ec838820ec84b9ec859820ed9689ec9d8420eb84a3ec9d8420ec889820ec9786ec8ab5eb8b88eb8ba4",
+        "operation\t4\tec8b9ceb8298eba6acec98a420ec9e85eba0a5204259544520ec8381ed959c20ecb488eab3bc",
+        "operation\t5\t4149206f76657272696465eba78c20ec8381ec868ded95a020ec889820ec9e88ec8ab5eb8b88eb8ba4",
+        "operation\t6\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "operation\t7\tec8b9ceb8298eba6acec98a420ed8e98ec9db4eca78020ebb294ec9c84",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "limits-preview",
+      "text": "[Header]\ntitle=가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가\nai2Name=nnnnnnnnnnnnnnnnnnnnnnnnnnnnnn\n[A.]\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\n[END]\n",
+      "encoding": "utf8",
+      "actions": [
+        [
+          "apply",
+          0,
+          "new"
+        ],
+        [
+          "apply",
+          64,
+          "new"
+        ],
+        [
+          "apply",
+          4096,
+          "new"
+        ]
+      ],
+      "inputSha256": "0e76dca18c8f54fadfaeaf5010ac619318480af527993fb298590f40d36ed0bd",
+      "nativeSha256": "902d481361008c7650ece9ce76aa7fee4f412e92c8ec346486f4da77677261ea",
+      "rows": 699,
+      "nativeErrorRows": [
+        "editerror\tinitial\t0\teab8b0eca1b420ec8b9ceb8298eba6acec98a420eab092ec9db420ec9db420ec9e85eba0a5ecb0bdec9d98204259544520ec8381ed959cec9d8420eb8498ec8ab5eb8b88eb8ba42e20ec9b90ebacb8ec9d8020ebb3b4eca1b4eb90a9eb8b88eb8ba4",
+        "editerror\tinitial\t64\teab8b0eca1b420ec8b9ceb8298eba6acec98a420eab092ec9db420ec9db420ec9e85eba0a5ecb0bdec9d98204259544520ec8381ed959cec9d8420eb8498ec8ab5eb8b88eb8ba42e20ec9b90ebacb8ec9d8020ebb3b4eca1b4eb90a9eb8b88eb8ba4",
+        "editerror\tinitial\t4096\teab8b0eca1b420ec8b9ceb8298eba6acec98a420eab092ec9db420ec9db420ec9e85eba0a5ecb0bdec9d98204259544520ec8381ed959cec9d8420eb8498ec8ab5eb8b88eb8ba42e20ec9b90ebacb8ec9d8020ebb3b4eca1b4eb90a9eb8b88eb8ba4",
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "operation\t0\teab8b0eca1b420ec8b9ceb8298eba6acec98a420eab092ec9db420ec9db420ec9e85eba0a5ecb0bdec9d98204259544520ec8381ed959cec9d8420eb8498ec8ab5eb8b88eb8ba42e20ec9b90ebacb8ec9d8020ebb3b4eca1b4eb90a9eb8b88eb8ba4",
+        "operation\t1\teab8b0eca1b420ec8b9ceb8298eba6acec98a420eab092ec9db420ec9db420ec9e85eba0a5ecb0bdec9d98204259544520ec8381ed959cec9d8420eb8498ec8ab5eb8b88eb8ba42e20ec9b90ebacb8ec9d8020ebb3b4eca1b4eb90a9eb8b88eb8ba4",
+        "operation\t2\teab8b0eca1b420ec8b9ceb8298eba6acec98a420eab092ec9db420ec9db420ec9e85eba0a5ecb0bdec9d98204259544520ec8381ed959cec9d8420eb8498ec8ab5eb8b88eb8ba42e20ec9b90ebacb8ec9d8020ebb3b4eca1b4eb90a9eb8b88eb8ba4",
+        "editerror\tfinal\t0\teab8b0eca1b420ec8b9ceb8298eba6acec98a420eab092ec9db420ec9db420ec9e85eba0a5ecb0bdec9d98204259544520ec8381ed959cec9d8420eb8498ec8ab5eb8b88eb8ba42e20ec9b90ebacb8ec9d8020ebb3b4eca1b4eb90a9eb8b88eb8ba4",
+        "editerror\tfinal\t64\teab8b0eca1b420ec8b9ceb8298eba6acec98a420eab092ec9db420ec9db420ec9e85eba0a5ecb0bdec9d98204259544520ec8381ed959cec9d8420eb8498ec8ab5eb8b88eb8ba42e20ec9b90ebacb8ec9d8020ebb3b4eca1b4eb90a9eb8b88eb8ba4",
+        "editerror\tfinal\t4096\teab8b0eca1b420ec8b9ceb8298eba6acec98a420eab092ec9db420ec9db420ec9e85eba0a5ecb0bdec9d98204259544520ec8381ed959cec9d8420eb8498ec8ab5eb8b88eb8ba42e20ec9b90ebacb8ec9d8020ebb3b4eca1b4eb90a9eb8b88eb8ba4",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "unsupported-display",
+      "text": "[Header]\ntitle=\"emoji 😀\"\n[A.]\nold\n",
+      "encoding": "utf8",
+      "actions": [
+        [
+          "apply",
+          0,
+          "new"
+        ],
+        [
+          "apply",
+          4,
+          "42"
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": "4cb9e61ef09f43e81e6bae31a32b59c0872c29632ee4b12f9de192ce549ede62",
+      "nativeSha256": "10f6b5e14f1f5ada8ec0d6e9d59783a0744335911d32db86bbc6a693fb541308",
+      "rows": 699,
+      "nativeErrorRows": [
+        "editerror\tinitial\t0\t546578742063616e6e6f7420626520656e636f6465642061732057696e646f77732d31323532",
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "operation\t0\t546578742063616e6e6f7420626520656e636f6465642061732057696e646f77732d31323532",
+        "editerror\tfinal\t0\t546578742063616e6e6f7420626520656e636f6465642061732057696e646f77732d31323532",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "korean-override",
+      "text": "[Header]\nmyStartMoney=20\n[A.]\n한국어\n",
+      "encoding": "utf8",
+      "mode": "korean",
+      "actions": [
+        [
+          "apply",
+          4,
+          "9876"
+        ],
+        [
+          "apply",
+          5,
+          "Priest;Temple"
+        ],
+        [
+          "apply",
+          64,
+          "한글 AI"
+        ],
+        [
+          "apply",
+          69,
+          "1;3"
+        ],
+        [
+          "apply",
+          67,
+          "0"
+        ],
+        [
+          "apply",
+          4096,
+          "<h2>한글 안내</h2>\n$Button=Go!,DoNothing,0\n"
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": "0fc2d470fa6c54013131e35ed3f246c00ce7854a9b99ce40a4e4bdef8fec0085",
+      "nativeSha256": "e9bba0ef6a0d7b8057d160602aa06980ba71ef43e6f2ca0972cabdfa6096487f",
+      "rows": 707,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "english-fallback",
+      "text": "[Header]\nmyStartMoney=10\n[A.]\nEnglish\n",
+      "mode": "fallback",
+      "actions": [
+        [
+          "apply",
+          4,
+          "9876"
+        ],
+        [
+          "apply",
+          5,
+          "Priest;Temple"
+        ],
+        [
+          "apply",
+          64,
+          "한글 AI"
+        ],
+        [
+          "apply",
+          69,
+          "1;3"
+        ],
+        [
+          "apply",
+          67,
+          "0"
+        ],
+        [
+          "apply",
+          4096,
+          "<h2>한글 안내</h2>\n$Button=Go!,DoNothing,0\n"
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": "2159abc51dbff9d9c508c9d0eccadea2d33e189326cf3d9c199176e963d7f7a3",
+      "nativeSha256": "3cf7c2b2448735bb52ea1386d0f8416351f1d52410452a732d46bc3ed0374bd0",
+      "rows": 707,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "read-only-source",
+      "text": "[Header]\nmyStartMoney=10\n[A.]\narchive\n",
+      "mode": "archive",
+      "actions": [
+        [
+          "apply",
+          4,
+          "9876"
+        ],
+        [
+          "apply",
+          5,
+          "Priest;Temple"
+        ],
+        [
+          "apply",
+          64,
+          "한글 AI"
+        ],
+        [
+          "apply",
+          69,
+          "1;3"
+        ],
+        [
+          "apply",
+          67,
+          "0"
+        ],
+        [
+          "apply",
+          4096,
+          "<h2>한글 안내</h2>\n$Button=Go!,DoNothing,0\n"
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": "84a3cb4739c0fafa8d6cd11fe70e488424d3b85b1e847f6597249829747371f4",
+      "nativeSha256": "5ada0c42146981693a3f48fb0098fa0e9f5650609ba104b60b1102cebe85301a",
+      "rows": 707,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "deleted-explicit",
+      "missing": true,
+      "mode": "deleted",
+      "actions": [
+        [
+          "apply",
+          4,
+          "12"
+        ],
+        [
+          "save",
+          0
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": null,
+      "nativeSha256": "1a5108441817c898f7dfb97ad315ef63caf7db110c170b8ce40637077cf9d896",
+      "rows": 699,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "operation\t1\tec82adeca09ced959c20ec8b9ceb8298eba6acec98a4eb8a94205363656e6172696fec9d982053617665eba19c20ebaa85ec8b9c20ec9eacec9e91ec84b1ed95b4ec95bc20ed95a9eb8b88eb8ba4",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "atomic-retry",
+      "text": "[Header]\nmyStartMoney=7\n[A.]\nold\n",
+      "actions": [
+        [
+          "apply",
+          4,
+          "9"
+        ],
+        [
+          "fail",
+          1
+        ],
+        [
+          "save",
+          1
+        ],
+        [
+          "fail",
+          0
+        ],
+        [
+          "save",
+          1
+        ],
+        [
+          "apply",
+          4,
+          "11"
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": "bc1dbdd474868ce553ca009a19738beb60794eb393f4a5e349a6c339625e2ecf",
+      "nativeSha256": "edefea7caa46207f325a276b377ff0ebb2016eda7e951737f7c0a5518ad8446e",
+      "rows": 707,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "operation\t2\tebaa85ec8b9c2061746f6d696320ec8ba4ed8ca8",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "concurrent-change",
+      "text": "[Header]\nmyStartMoney=7\n[A.]\nold\n",
+      "actions": [
+        [
+          "apply",
+          4,
+          "9"
+        ],
+        [
+          "external",
+          0,
+          "[Header]\nmyStartMoney=99\n"
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": "bc1dbdd474868ce553ca009a19738beb60794eb393f4a5e349a6c339625e2ecf",
+      "nativeSha256": "fb234cf5301d24376f5ab84fc28ad2260ac4580b53226f98e95d073f70c13485",
+      "rows": 699,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "operation\t2\tec8b9ceb8298eba6acec98a420ed8c8cec9dbcec9db420ed8eb8eca79120eca49120eb8ba4eba5b820eab3b3ec9790ec849c20ebb380eab2bdeb9098eab1b0eb829820ec82adeca09ceb9098ec9788ec8ab5eb8b88eb8ba4",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    },
+    {
+      "id": "concurrent-delete",
+      "text": "[Header]\nmyStartMoney=7\n[A.]\nold\n",
+      "actions": [
+        [
+          "apply",
+          4,
+          "9"
+        ],
+        [
+          "erase",
+          0
+        ],
+        [
+          "save",
+          1
+        ]
+      ],
+      "inputSha256": "bc1dbdd474868ce553ca009a19738beb60794eb393f4a5e349a6c339625e2ecf",
+      "nativeSha256": "8a3ca8d1416c5502929c01fee1bd72a98993c851d5a5f084184ced27a2a88bf9",
+      "rows": 699,
+      "nativeErrorRows": [
+        "editerror\tinitial\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tinitial\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "operation\t2\tec8b9ceb8298eba6acec98a420ed8c8cec9dbcec9db420ed8eb8eca79120eca49120eb8ba4eba5b820eab3b3ec9790ec849c20ebb380eab2bdeb9098eab1b0eb829820ec82adeca09ceb9098ec9788ec8ab5eb8b88eb8ba4",
+        "editerror\tfinal\t12\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t31\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t47\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t527\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84",
+        "editerror\tfinal\t4294967295\tec8b9ceb8298eba6acec98a420554920ed9584eb939c20494420ebb294ec9c84"
+      ]
+    }
+  ]
+}

@@ -6,11 +6,11 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-03 E1621 시나리오 편집 모델 완료)
+### 0.1 현재 값 (2026-12-03 E1622 시나리오 컨트롤러 완료)
 
-**이번 마감(2026-12-03 E1621):** 시나리오 편집 모델의 일반12필드·AI15필드·공통/owner 상속·현재 Config·새 입력 검증을 보존형 문서와 실제600바이트 몸체에 연결했다. 실제 CPP 모델 원본32+경계56사례/12,551행·설정/저장 바이트가 일치했다. 집중5·CPP3·Electron382/382와 lint/빌드/경계가 통과했다([근거](docs/elecpj-editor-scenario-model-1621-20261203.md)). 다음은 EL-8e2 컨트롤러이며 실제 화면·Test Battle 값 확인은 e3/e4다.
+**이번 마감(2026-12-03 E1622):** 시나리오 컨트롤러의 Page/Edit/Apply/Inherit/Save·고정 필드 ID·raw 초기값·표시BYTE 상한·dirty/identity를 같은 파일/모델에 연결했다. 실제 CPP16흐름/11,236행의 모든 페이지·입력·저장 바이트가 일치했다. 집중3·Electron385/385와 lint/빌드/경계가 통과했다([근거](docs/elecpj-editor-scenario-controller-1622-20261203.md)). 다음은 화면의 공통 입력 모달(e3a)·앱/실제 저장 재열기(e3b)이며 Test Battle 값 확인은 e4다.
 
-**전체 작업 재개(2026-12-03 사용자 goal):** E1614까지의 일시 중지를 해제하고 남은 작업을 단위별 구현·검증·문서 갱신·로컬 커밋으로 이어 간다. E1615 창·E1616 실제 드롭·E1617 추가 섬 저장·E1618 개별 지형 삭제/재생성 범위는 완료했다. 섬 편집은 사용자 확인에 따라 원본 동작 범위로 마감했고 Test Battle 진입/편집 복귀(E1619·E1620)도 완료했다. 시나리오 모델(E1621)도 마쳤으며 다음은 컨트롤러다. 정기 웹 Node26→Node22는 각각7,135건 통과했다. 캠페인1-1~1-5·스커미시의 공격/포획/희생/승리는 아군 AI 방식으로 검사할 수 있고 그 밖의 스테이지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 물리 환경·사람 검수·자료 대기를 완료로 바꾸지 않는다.
+**전체 작업 재개(2026-12-03 사용자 goal):** E1614까지의 일시 중지를 해제하고 남은 작업을 단위별 구현·검증·문서 갱신·로컬 커밋으로 이어 간다. E1615 창·E1616 실제 드롭·E1617 추가 섬 저장·E1618 개별 지형 삭제/재생성 범위는 완료했다. 섬 편집은 사용자 확인에 따라 원본 동작 범위로 마감했고 Test Battle 진입/편집 복귀(E1619·E1620)도 완료했다. 시나리오 모델(E1621)도 마쳤으며 컨트롤러(E1622)도 마쳤으며 다음은 공통 입력 모달이다. 정기 웹 Node26→Node22는 각각7,135건 통과했다. 캠페인1-1~1-5·스커미시의 공격/포획/희생/승리는 아군 AI 방식으로 검사할 수 있고 그 밖의 스테이지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 물리 환경·사람 검수·자료 대기를 완료로 바꾸지 않는다.
 
 **별도 제보 수정 E1611(2026-12-02 완료):** 캠페인3-3 아크 스파이어가 워크샾 파괴 뒤 생성된 TYPE70의0×0 중심을 읽을 때 나는 예외를 cpppj와 webpj 양쪽 실제 Session에서 재현·수정했다. 자연150초·집중82·실제 브라우저 Dude 빔/정기 연속 진행1·고정 시각4·Electron357 통과, 양쪽 번들 재생성. [원인/전후 검사/CPP1444](docs/arc-spire-zero-footprint-20261202.md). 당시 재개 지점이던 E1612 섬 그림·Session은 이번 마감에서 완료했다.
 
@@ -38,15 +38,15 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
   - **Edit(E1526~E1620):** 메인 메뉴 Edit가 기존 폴더와 사용자 `CustomMaps`의 무제한 맵 목록을 50행 두 열 스크롤로 보여 준다(실제 배포 503개). 목록에서 기존 맵(TEST01)과 새 이름 맵을 실제 편집 World(State1/4)로 열고(E1585·E1588), Edit ▸ Save as 저장/재열기(E1589·E1590)·Game ▸ Main Menu 복귀(E1592)·최근 저장 질문의 No 삭제(E1593~E1596)·다리 전체/개별 품질·일반/Ctrl 좌클릭·SetOwner·Destroy(E1597~E1601)가 실제 마우스로 동작한다. 저장본은 cpppj와 양방향으로 열린다(E1602). E1606은 첫 이관 중 기존 로딩창/4파일 진행률·오류/재시작 정리를 연결했다. E1607은 다른 TYPE 메뉴·우클릭 선택/owner 전처리·소유자 변경/삭제와 저장본 보존을 확인했다. E1608은 기존 공유 취득 부모를 같은 설치 Session 커서에 연결했다. E1609는 실제 F8 취득/이동/배치·저장을 확인했고 E1612~E1614는 섬 그림·Session과 입력/판정 부모를 마쳤다. E1615는 실제 섬 창/21개 후보·Done/재열기를 연결했다. E1616은 실제 드롭·지형/Population·Graph·Territory 저장과 충돌 거부를 확인했다. E1618은 개별 지형 삭제 오류를 수정하고 저장 시 원문 지형 재생성을 확인했다. 전체 섬 이동/삭제 신규 확장은 사용자 확인으로 요구하지 않는다. E1619는 TEST01/신규 맵의 Test Battle 진입·시작을 확인했다. E1620은 두 맵의 편집 복귀·저장 재열기까지 확인했다. 시나리오 UI·Yes 재접속은 후속이다([7.4절](#elecpj-board)).
   - **미완성:** 다중 모니터 물리 확인(EL-5c3)·업스케일(EL-6)·MCP(EL-7)·시나리오 UI·특별 복귀(EL-8b3~e)·LAN/로컬 서버(EL-9)·10차 버그(EL-10)·ARM64 실제 실행/리눅스·맥 배포(EL-11b3·c·d)·CSP 등 보안 검사(EL-12)·문서(EL-13).
 - **elecpj 원본과의 동일성:** 게임 코어는 webpj의 L2·L3 판정을 공유한다(플랫폼 주입 뒤 웹 기본값 L2 세 화면비0픽셀 E1508, Electron 두 실행의 90/130프레임 화면·덤프 동일 E1516). cpppj와 직접 맞춘 것은 `options.cfg` 왕복(E1513)·해상도 표(E1520)·로그 규칙(E1517)·전체화면 설정 왕복(E1521)이고, Edit 부모 대부분은 원본 x86 관측 입력으로 대조했다(E1527·E1530~E1533·E1535·E1537~E1539). Fort 파일 cpppj 양방향 교차 열기는E1602에서 전체7,269자산/896다리로 확인했다(EL-8c2). Electron 창의 cpppj 정지 시각 L2 픽셀 대조는 후속이다.
-- **기준 값(2026-12-03 E1621 마감)**
-  - **마지막 완료 단위:** E1621 EL-8e1 — 모델의 실제 CPP88사례/12,551행·AI600바이트·보존형 저장·새 입력 거부와 Electron382/382를 확인했다([근거](docs/elecpj-editor-scenario-model-1621-20261203.md)). 다음은 EL-8e2 컨트롤러다.
+- **기준 값(2026-12-03 E1622 마감)**
+  - **마지막 완료 단위:** E1622 EL-8e2 — 컨트롤러의 실제 CPP16흐름/11,236행·페이지/입력/저장 바이트와 Electron385/385를 확인했다([근거](docs/elecpj-editor-scenario-controller-1622-20261203.md)). 다음은 EL-8e3a 공통 입력 모달이다.
   - **최신 cpppj:** 제품1444·최신 ZIP1431(제품1428, 이후 수정 미포함). 웹 고정 기준선 `225553df`(제품1313)·기존 오라클은 유지한다. E1603은 CP1443 표시5행②(base `329d2ac69`), CP1438/1439 UberGump Edit 계측/로딩은 웹①·Electron EL-EDLOAD③(base `d46d19343`)로 판정했다. CP1444의0×0 수정은 E1611에 반영했다. 웹 추가 판정 필요0이며 LAN은 EL-9f에 남는다([3.6](#cpp-delta)).
-  - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,916,017바이트(E1611, 이번 마감 변경 없음, 크기 관문9,900,000바이트), Electron 번들6,160,490바이트(E1621 재빌드, Git 제외), 공개 자산 매니페스트510파일(RGB BMP 추가), fixture manifest1,340항목.
+  - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,916,017바이트(E1611, 이번 마감 변경 없음, 크기 관문9,900,000바이트), Electron 번들6,160,490바이트(E1622 재빌드, Git 제외), 공개 자산 매니페스트510파일(RGB BMP 추가), fixture manifest1,340항목.
   - **작업 지시(2026-12-03 goal 재개):** 이 문서의 잔여 작업을 모두 진행한다. 단위별 문서 갱신·로컬 커밋, 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 나머지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. 1-3/1-4는 사용자 완주와 기존 자동 관찰 기록을 보존한다([당시 인계](docs/webpj-supported-autoplay-pause-20261129.md)). 사람 검수·물리 환경·외부 자료 대기는 새 결과 없이 완료로 바꾸지 않는다.
   - **모딩 진행 범위:** WB가 공통 계약을 주도한다. WB 구현·자동 검증(E1470~E1484)과 cpppj CP-MOD-1~5(1396~1429, CPP–WB 대조 일치)는 끝났고 DN MOD-2~4 결과와의 적합성 대조만 남았다([3.7절](#modding-api)). elecpj는 webpj JS 모드 API를 그대로 쓴다(AGENTS 14차).
   - **재적용 금지:** CP 오류 문맥/Residence/epoch 초안은 E1390~E1392 제품에 반영했다. `webpj/extracted/cpp-post1381-plan-20261127.json`의 clock 판정은 E1392로 대체됐다.
 - **전체 회귀**
-  - **최신 전체 통과:** 웹은 E1620 Node26.13.0 **7,135/7,135**(1,269.899초)·Electron은 E1621의 **382/382**(352.188초), 실패·취소·미실행0([웹](docs/elecpj-editor-test-battle-return-1620-20261203.md)·[Electron](docs/elecpj-editor-scenario-model-1621-20261203.md)). Node22 최신은 E1616 **7,135/7,135**(1,642.571초)이며 E1616 정기 Node26→Node22는 각각7,135/7,135 통과했다. E1612 첫 Electron 전체의 빌드 경합7건은 빌드 후 해당13건과 전체361건을 순차 재검사해 해소했다. Chromium 최신은 E1611 고정 시각 **4/4**·실제 Vicious Dude 빔 **1/1**이다([근거](docs/arc-spire-zero-footprint-20261202.md)).
+  - **최신 전체 통과:** 웹은 E1620 Node26.13.0 **7,135/7,135**(1,269.899초)·Electron은 E1622의 **385/385**(267.928초), 실패·취소·미실행0([웹](docs/elecpj-editor-test-battle-return-1620-20261203.md)·[Electron](docs/elecpj-editor-scenario-controller-1622-20261203.md)). Node22 최신은 E1616 **7,135/7,135**(1,642.571초)이며 E1616 정기 Node26→Node22는 각각7,135/7,135 통과했다. E1612 첫 Electron 전체의 빌드 경합7건은 빌드 후 해당13건과 전체361건을 순차 재검사해 해소했다. Chromium 최신은 E1611 고정 시각 **4/4**·실제 Vicious Dude 빔 **1/1**이다([근거](docs/arc-spire-zero-footprint-20261202.md)).
   - **이전 전체:** E1600 Node26.13.0 **7,122/7,122**(720.732초)와 Node22.23.5 **7,122/7,122**(878.699초)를 순차 완료했다([근거](docs/elecpj-editor-set-owner-20261202.md)). 실패/취소/미실행0이며 WWW/웹 번들 고정을 해제했다. E1603 Electron 전체는337/337(348.420초)이다([근거](docs/webpj-title-upscale-1603-20261202.md)). E1603 웹은 집중63·자료/번들10 통과이며 정기 전체 재실행으로 세지 않는다.
   - **주기:** 정기 웹 전체는 E1544(Node26/22 각7,093)·E1552 Node22와 E1556 Node26(각7,098)·E1565 Node26(7,101)·E1576·E1585 Node26→Node22(각7,118)·E1580·E1588 Node26(7,118)·E1592 Node26→Node22(각7,121)·E1596 Node26(7,121)·E1600 Node26→Node22(각7,122)를 마쳤다. E1588 첫 전체의 빌드 전 번들 읽기 경합1건은 최종 빌드 뒤 재검사로 해소했다. WWW/웹 번들 고정은 해제돼 있다. E1604 Node26(7,131)·E1608 Node26/22(각7,132)를 마쳤으며 E1612 Node26 7,135/7,135를 마쳤으며 E1616 정기 Node26→Node22는 각각7,135/7,135 통과했다. E1620 Node26 7,135/7,135를 마쳤다. 다음 정기는 E1624 Node26→Node22다. elecpj 전체/lint는 단위마다 통과시킨다.
   - **Chromium:** E1313 전 미션 시작 상태 옵트인 전체 32/32 통과. 기존 전체 e2e는 E1312 199건 중 186 통과·12 옵트인 미실행·한국어 브리핑 1건 부하 중 시간 초과(단독·3회 반복 통과)다. 고정 시각 L2·L3 e2e와 단위별 검사 목록은 [E1327 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261124-through-wb04-e1327)과 각 단위 문서를 따른다.
@@ -55,13 +55,13 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 #### 다음 작업
 
-**재개 위치(2026-12-03):** E1621 시나리오 모델의 실제 CPP88사례 대조를 마쳤다. 다음 E1622는 EL-8e2 컨트롤러다. 섬 편집은 사용자 확인에 따라 원본 범위로 마감했다. 정기 웹 E1620 Node26 7,135건·Node22 최신 E1616 7,135건 통과. 다음 정기는 E1624 Node26→Node22다. 물리 환경·사용자 플레이 확인 대기는 유지한다.
+**재개 위치(2026-12-03):** E1622 시나리오 컨트롤러의 실제 CPP16흐름 대조를 마쳤다. 다음 E1623은 EL-8e3a 공통 입력 모달이다. 섬 편집은 사용자 확인에 따라 원본 범위로 마감했다. 정기 웹 E1620 Node26 7,135건·Node22 최신 E1616 7,135건 통과. 다음 정기는 E1624 Node26→Node22다. 물리 환경·사용자 플레이 확인 대기는 유지한다.
 
-- **재개 순서:** E1622 시나리오 컨트롤러/UI·특별 복귀·LAN이다. 추가한 섬의 저장 재열기/교차(E1617)는 완료했다. 사용자 플레이 확인·물리 환경 대기는 유지한다.
+- **재개 순서:** E1623 시나리오 입력 모달/앱 UI·특별 복귀·LAN이다. 추가한 섬의 저장 재열기/교차(E1617)는 완료했다. 사용자 플레이 확인·물리 환경 대기는 유지한다.
 
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다. 끝낸 단위는 [완료 이력 요약](#e951-e1081)에 있다.
 
-1. **elecpj 재개 지점(E1622 EL-8e2).** cpppj EditorScenarioController의 Page/Edit/Apply/Inherit/Save를 같은 파일/모델에 연결하고 저장한 English 바이트를 대조한다. 모델(E1621)은 실제 CPP88사례 대조까지 완료했다. Test Battle 진입/시작(E1619)·편집 복귀/저장 왕복(E1620)은 완료했다. 원문 개별 지형 삭제 결선과 저장 재생성 범위는 E1618에서 완료했다. 전체 섬 이동/삭제 신규 확장은 사용자 확인으로 요구하지 않으며 c3를 원본 범위로 마감했다. 추가 섬의 Save as/재열기·cpppj 교차(E1617)는 완료했다. 실제 드롭/지형·Population·Graph·Territory 저장(E1616)은 완료했다. 제품 섬 창/일곱 자식·21개 목록(E1615), 그림·Session(E1612), 배치/입력 부모(E1610), 드래그 부모(E1613), CanPlace 판정(E1614)은 완료했다. 이후 시나리오 UI(e2~e4) → 특별 복귀(b3a2b2c·c~e, LAN 의존분은 EL-9 뒤) → EL-9 → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13 순서다([7.4절](#elecpj-board)). EL-5c3 다른 모니터와 EL-11b3 ARM64 실제 실행은 물리 증거 대기로 유지한다.
+1. **elecpj 재개 지점(E1623 EL-8e3a).** cpppj ShowScenarioInput의 실제 단일/다중 줄 모달을 공통 문자/Gump에 연결한다. 모델(E1621)·컨트롤러(E1622)의 실제 CPP88사례/16흐름 대조는 완료했다. Test Battle 진입/시작(E1619)·편집 복귀/저장 왕복(E1620)은 완료했다. 원문 개별 지형 삭제 결선과 저장 재생성 범위는 E1618에서 완료했다. 전체 섬 이동/삭제 신규 확장은 사용자 확인으로 요구하지 않으며 c3를 원본 범위로 마감했다. 추가 섬의 Save as/재열기·cpppj 교차(E1617)는 완료했다. 실제 드롭/지형·Population·Graph·Territory 저장(E1616)은 완료했다. 제품 섬 창/일곱 자식·21개 목록(E1615), 그림·Session(E1612), 배치/입력 부모(E1610), 드래그 부모(E1613), CanPlace 판정(E1614)은 완료했다. 이후 시나리오 UI(e3a·e3b·e4) → 특별 복귀(b3a2b2c·c~e, LAN 의존분은 EL-9 뒤) → EL-9 → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13 순서다([7.4절](#elecpj-board)). EL-5c3 다른 모니터와 EL-11b3 ARM64 실제 실행은 물리 증거 대기로 유지한다.
 2. **M4 사용자 확인·제보 후속(3.1절).** 캠페인3-2~3-5·사제 훈련 ‘비밀’·튜토리얼 후반 목표 수행과 한국어 중간 안내·문장 검수, 신규3개 언어 문장 교정(3.9절)은 사용자 직접 확인으로 유지한다.
 3. **물리 환경 대기 — M5(3.2절).** 실제 모니터의 기본 모드 표시·향상 잠금, 모니터 이동/OS 배율, 와이드 전투 육안·청취. headless·원격 결과로 대신하지 않는다.
 4. **모딩 공통 적합성(3.7절14차).** DN MOD-2~4 결과가 나오면 같은 입력으로 대조한다.
@@ -411,7 +411,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 - `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·IPC·권한/외부 링크 정책·문자열 파일 저장·사용자 루트·options.cfg·색표 캐시·오류 로그·종료 게이트·화면/전체화면 IPC·Edit 파일 장치와 목록 IPC, Electron 프로필을 사용자 데이터 루트의 `ElectronProfile`로), `elecpj/preload`(sandbox, `window.netstormHost`의 kind·info·quit·닫기 요청과 제한된 storage·colorCache·log·display·screenMode·editorCatalog·resetAll API만 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import, `platform/`·`host/`·`editor/` 이식 모듈), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools`(대응표 `port-map-seed.mjs`·경계·패키징·실제 창 smoke 도구)와 Windows 배포 bat 둘.
 - 번들은 webpj의 webpack·Terser·ESLint 관문·모드 실행기 플러그인을 빌려 써서 webpack 인스턴스를 하나로 맞춘다. elecpj 번들은 Git에 넣지 않는다(D-EL-1).
-- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). E1621 현재 상태는 todo148·partial3·port37·skip12·adapt9·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
+- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). E1622 현재 상태는 todo147·partial3·port38·skip12·adapt9·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
 - **경계 검사:** `webpj/tests/elecpj-separation.test.mjs`(webpj 전체 회귀에 포함)가 `webpj/www`의 elecpj import·require를 막고 webpj 번들 진입·출력을 고정한다.
 
 <a id="elecpj-board"></a>
@@ -430,7 +430,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-5 | 해상도·전체화면·종료 | 일부(a·b·c1·c2 완료 E1519~1522, c3 물리 확인 남음) |
 | EL-6 | 업스케일링(8차)·안티앨리어싱(후순위) | 미착수 |
 | EL-7 | 4차 MCP(WebMCP, 미지원 시 electron-mcp-server) | 미착수·대안 확정(E1515) |
-| EL-8 | Edit(5차 맵 목록·9차 시나리오) | 진행 중(목록·편집 Session·저장/cpppj 교차·제품 진입/복귀·입력/다리/다른 TYPE·원본 범위 섬 편집·Test Battle 왕복·시나리오 모델 E1526~E1621 완료; 시나리오 컨트롤러/UI·특별 복귀 남음) |
+| EL-8 | Edit(5차 맵 목록·9차 시나리오) | 진행 중(목록·편집 Session·저장/cpppj 교차·제품 진입/복귀·입력/다리/다른 TYPE·원본 범위 섬 편집·Test Battle 왕복·시나리오 모델/컨트롤러 E1526~E1622 완료; 시나리오 입력 모달/앱 UI·특별 복귀 남음) |
 | EL-9 | LAN 멀티(3차·로컬 서버) | 미착수 |
 | EL-10 | 10차 멀티·Edit 관련 버그 | 미착수 |
 | EL-11 | 배포 스크립트·패키징 | 일부(a·b1·b2·e E1523~1525 완료, b3 ARM64 실제 실행·c·d 남음) |
@@ -511,8 +511,10 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] EL-8e 시나리오 편집 UI(9차) — UberScenario·ScenarioDocument·EditorScenario*(cpppj S1~S4). 완료 기준: 초기 자본·테크·적 구성·동맹 편집이 english 파일에 저장되고 Test Battle에 반영된다.
     - 선행 완료: 보존형 문서 E1571(원본32대본) · 시나리오 파일/부재 English 생성 E1573. [문서](docs/elecpj-scenario-document-20261202.md) · [파일](docs/elecpj-editor-scenario-files-20261202.md)
     - [x] EL-8e1 모델(E1621 완료) — cpppj `EditorScenarioModel.cpp`의 일반12/AI15필드·원문/실효/동적 출처·공통/owner/가산 상속·새 입력 검증을 이식했다. 실제 CPP 원본32+경계56사례/12,551행·600바이트·저장 바이트가 일치하고 집중5·CPP3·Electron382/382를 통과했다. [근거](docs/elecpj-editor-scenario-model-1621-20261203.md)
-    - [ ] EL-8e2 컨트롤러 — `EditorScenarioController.cpp`(Page·Edit·Apply·Inherit·Save). 완료 기준: 편집 요청 뒤 저장한 english 바이트가 cpppj와 같다.
+    - [x] EL-8e2 컨트롤러(E1622 완료) — `EditorScenarioController.cpp`의 Page/Edit/Apply/Inherit/Save·고정 ID·raw/표시BYTE·dirty/identity를 이식했다. 실제 CPP16흐름/11,236행의 페이지·입력·저장 바이트가 일치하며 집중3·Electron385/385·lint/빌드/경계가 통과했다. [근거](docs/elecpj-editor-scenario-controller-1622-20261203.md)
     - [ ] EL-8e3 화면 — `UberScenario.inc`(OpenScenarioPage·OpenScenarioField·CloseScenarioUi·ScenarioEvent). 완료 기준: 실제 창에서 초기 자본·테크·적 구성·동맹을 편집·저장하고 다시 연다.
+      - [ ] EL-8e3a 공통 입력 모달 — `ShowScenarioInput`의 단일/다중 줄 기하·표시BYTE·클립보드·확정/거부·Cancel·반납을 같은 실제 Gump에 연결한다.
+      - [ ] EL-8e3b 앱 패널·실제 저장 재열기 — 같은 맵/World identity의 controller·페이지·일반 입력/ESC·지연 콜백·World 반납을 연결하고 실제 창의 편집/저장/재열기를 확인한다.
     - [ ] EL-8e4 Test Battle 반영 — `PrepareScenarioTest`(EL-8d1 뒤). 완료 기준: 편집 값이 Test Battle 시작 상태에 반영된다.
   - [x] <a id="el-edit-first-load"></a>**EL-EDLOAD 첫 Edit 목록 로딩창(E1604~E1606 완료, cpppj·dotnetpj·elecpj 공통, webpj는 공용 진입점만).** 처음 실행 뒤 메인 메뉴 Edit를 누르면 오래 멈추는데, 이 동안 기존 폴더의 맵 파일을 사용자 `CustomMaps`로 이관하는 것으로 보인다(E1605 계측: 동기 목록 IPC가 최초 복사·파일 검증·목록 분류를 모두 수행, 첫 요청 개발10.002초·패키지9.013초; 실제 복사433파일·1,808,534바이트, 현재 기본 목록432행). 이 동안 캠페인 진입 때의 미션 로딩창(공유 `webpj/www/ui/mission-loading-window.js`·`webpj/www/core/mission-loading-message.js`)을 띄운다. 사용자가 본 ‘목록 두 줄’은 원본 50행 두 열 배치이며 결함이 아니다(2026-12-02 사용자 확인). 공통 계약은 [LEFT_JOBS.md CP-EDLOAD](LEFT_JOBS.md#edit-first-load)를 따른다. **순서(D-EL-5):** 공유 로딩창 부분을 webpj 작업(EL-EDLOAD-0)으로 먼저 한 뒤 EL-EDLOAD-1~2, 그다음 EL-8b4b2b2b로 재개한다.
     - [x] EL-EDLOAD-0 공유 로딩창 메뉴 중 표시(E1604 완료, [근거](docs/webpj-menu-loading-entry-1604-20261202.md)) — 공유 `mission-loading-window.js`·`mission-loading-message.js`에 미션 진입 밖(메뉴 처리 중)에서도 같은 창을 열고 닫는 일반 진입점을 둔다. elecpj 전용 코드는 넣지 않는다. 완료 기준: 새 진입점 집중 검사, webpj 기본 동작·화면·오라클·번들 신선도 불변, webpj·elecpj 양쪽 검사 통과.
