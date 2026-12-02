@@ -121,6 +121,11 @@ export class NetstormEditorState {
         makeSessionBridgeEditor(owner).setAll(quality);
     }
 
+    // 우클릭 메뉴가 보관한 y=SID와 고정 품질을 같은 실제421f20 부모에 넘긴다. 선택 SID로 바꾸거나 파일을 저장하지 않는다.
+    setBridgeQuality(sid, quality) {
+        const { owner } = this.#editable(); makeSessionBridgeEditor(owner).setOne(owner.globals.editor, sid, quality);
+    }
+
     // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.
     poll() {
         const app = this.#live(), next = this.#context.local.state().next[0];

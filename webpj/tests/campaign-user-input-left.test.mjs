@@ -3,6 +3,22 @@ import assert from 'node:assert/strict';
 import { CampaignUserInput } from '../www/core/campaign-user-input.js';
 import { InputCode } from '../www/core/input-queue.js';
 
+// 일반 웹 우클릭은 기존 SID를 반환하고 편집은 명시 장치가 실제 메뉴를 맡으며 같은 사건을 이중 전달하지 않는다.
+test('우클릭은 웹 기본 SID·편집 미연결 진단을 유지하고 명시 호스트 메뉴에만 한 번 전달한다', () => {
+    let editor = false, paused = false, mode = 0, picked = 77; const calls = [], cursor = { snapToGrid: {}, placement: {}, handleInput: () => false };
+    const world = { session: () => ({ cursor: () => cursor, editor: () => editor, core: () => ({ ownerMode: { challenge: false } }), playerKnown: () => true }), cursorRotationMode: () => 0,
+        inputMode: () => mode, specialSelection: () => 0, pick: (...args) => { calls.push(['pick', ...args]); return picked; }, highlight: (value) => calls.push(['highlight', value]), resetSelection: () => calls.push(['reset']) };
+    const config = { readInt: () => ({ value: 0 }) }, event = { code: InputCode.rightButton, x: 12, y: 34 }, effects = { paused: () => paused };
+    const ordinary = new CampaignUserInput(world, config, effects); assert.equal(ordinary.event(event), 77); assert.deepEqual(calls.splice(0), [['pick', 12, 34, 0]]);
+    editor = true; assert.throws(() => ordinary.event(event), /웹 제외 편집 객체 메뉴 미연결/); calls.length = 0;
+    const host = new CampaignUserInput(world, config, { ...effects, editorObjectMenu: (...args) => { calls.push(['menu', ...args]); return 999; } });
+    assert.equal(host.event(event), null); assert.deepEqual(calls.splice(0), [['pick', 12, 34, 0], ['menu', 77, event]]);
+    paused = true; assert.equal(host.event(event), null); assert.deepEqual(calls, []); paused = false;
+    assert.equal(host.event({ ...event, code: InputCode.rightButton | InputCode.release }), null); assert.deepEqual(calls, []);
+    mode = 2; assert.equal(host.event(event), null); assert.deepEqual(calls.splice(0), [['highlight', 0], ['reset']]);
+    mode = 0; picked = 0; assert.equal(host.event(event), null); assert.deepEqual(calls.splice(0), [['pick', 12, 34, 0], ['reset']]);
+});
+
 // 이동 모드의 후보 조회는 Shift 여부와 관계없이 먼저 일어나며 Ctrl 권한은 선택에 전달된다.
 test('이동 모드 좌클릭은 후보 조회 뒤 Shift 선택 또는 이동을 분배한다', () => {
     const calls = [], cursor = { snapToGrid: {}, placement: {}, handleInput: () => false };

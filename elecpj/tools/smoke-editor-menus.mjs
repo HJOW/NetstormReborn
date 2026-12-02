@@ -148,6 +148,21 @@ try {
     if (process.argv[3] === '--startup') {
         const entry = await writeRecentCheckpoint(); await openMap('TEST01'); await dismissStartup(entry, 'State1');
         const exit = await writeRecentCheckpoint(); await leaveEditor('No', true); await dismissStartup(exit, 'State3');
+    } else if (process.argv[3] === '--single-bridge') {
+        await openMap('TEST01'); const point = await ownBridgePoint(); assert.ok(point, '실제 화면의 자기 다리'); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), initial = await bridgeStats(), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort')));
+        // 실제 다리 우클릭 메뉴의 세 항목을 마우스로 고른다. 큐/선택/프레임을 직접 쓰지 않는다.
+        for (const [label, command, expected] of [['Hard', 0x02000127, 0x40], ['Cracked', 0x02000125, 0x20], ['Normal', 0x02000126, 0]]) {
+            await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 });
+            await page.waitForFunction(({ sid, command }) => { const app = window.netstorm, root = app._clientGump; return Array.from(root.createState().entries).some((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some((item) => item.command === command && item.parameter === sid) && !root.node(token).expanding); }, { sid: point.sid, command });
+            const menu = await page.evaluate(({ sid, command }) => { const root = window.netstorm._clientGump, token = Array.from(root.createState().entries).find((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some((item) => item.command === command && item.parameter === sid)); const node = root.node(token); return { token, row: node.items.findIndex((item) => item.command === command && item.parameter === sid), object: node.object, items: node.items.slice(0, node.itemCount).filter((item) => item.command >= 0x02000125 && item.command <= 0x02000127).map((item) => ({ command: item.command, sid: item.parameter, disabled: Boolean(item.flags & 0x200) })) }; }, { sid: point.sid, command });
+            assert.equal(menu.items.length, 3); assert.ok(menu.items.every((item) => item.sid === point.sid && !item.disabled)); await page.screenshot({ path: path.join(output, 'Single-' + label + '-Menu.png') }); await clickMenuRow(menu.token, menu.row);
+            await page.waitForFunction(({ sid, expected }) => { const core = window.netstorm._campaignWorld.session().core(), raw = core.pool.physical(sid), frame = new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true); return (core.frames[raw[10]].codes[frame].flags & 0x60) === expected; }, { sid: point.sid, expected });
+            const after = await bridgeStats(), target = after.rows.find((row) => row.sid === point.sid); assert.ok(target); assert.equal(after.phase, 4); assert.equal(after.next, 0);
+            assert.deepEqual(after.rows.filter((row) => row.sid !== point.sid).map((row) => [row.sid, row.frame]), initial.rows.filter((row) => row.sid !== point.sid).map((row) => [row.sid, row.frame]));
+            assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world && world.session().loaded, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved);
+            report.stages.push({ label, sid: point.sid, menu, target, otherBridges: after.rows.length - 1, phase: after.phase, next: after.next, gameFrame: after.frame }); await page.screenshot({ path: path.join(output, 'Single-' + label + '.png') });
+        }
+        await world.dispose();
     } else if (process.argv[3] === '--primary') {
         await openMap('TEST01'); const point = await ownBridgePoint(); assert.ok(point, '실제 화면의 자기 보통 다리'); const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort')));
         // 일반 클릭과 실제 Control 키+마우스만 사용한다. 선택/프레임/상태는 자연 입력 루프가 갱신한다.

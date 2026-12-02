@@ -16,7 +16,12 @@ function bindEditorInput(app, world) {
         traceClientObject({ surfaceStorage: () => app._surfaceStorage, gameplayGlobals: () => app._clientGameplay }, app._clientTrace, sid);
     }, drawNativePathMarker: () => missing('경로 진단 표시'), presentNativeCursorClear: () => missing('커서 즉시 출력') };
     bindCampaignUserInputServices(client, world, selectCursor, (section) => app._openTell(section));
-    app._campaignUserInput = new CampaignUserInput(world, app._gameData, { paused: () => app._gameClock.paused(), queue: app._clientInputQueue, cameraKey: (dx, dy) => app._campaignCameraDevice().requestKeyDelta(dx, dy) });
+    app._campaignUserInput = new CampaignUserInput(world, app._gameData, { paused: () => app._gameClock.paused(), queue: app._clientInputQueue, cameraKey: (dx, dy) => app._campaignCameraDevice().requestKeyDelta(dx, dy),
+        editorObjectMenu: (sid, event) => {
+            if (app._campaignWorld !== world || !app._campaignProduction?.worldBound) throw new Error('편집 객체 메뉴의 같은 실제 World/HUD 수명 누락');
+            const core = world.session().core(); if (core.pool.physical(sid)[10] !== core.bridgeState.bridgeType) throw new Error('편집 다리 외 객체 메뉴 미연결');
+            return app._campaignProduction.ui.openObject(sid, event);
+        } });
 }
 
 // 같은 실제 Gump/화면/Root 커서 효과만 연결한다. 클릭/전송 등 게임 행동은 실제 입력 시점까지 실행하지 않는다.

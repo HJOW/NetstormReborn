@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
-import { createEditorExtensions, SET_ALL_BRIDGE } from '../src/platform/editor-runtime.js';
+import { createEditorExtensions, SET_ALL_BRIDGE, SET_BRIDGE_CRACKED, SET_BRIDGE_NORMAL, SET_BRIDGE_HARD } from '../src/platform/editor-runtime.js';
 import { SAVE_GO_MAIN } from '../src/editor/editor-save-go-main.js';
 import { DELETE_SAVED_STATE } from '../src/editor/saved-state-delete-command.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
@@ -36,6 +36,35 @@ function writeCheckpoint(s, text = '시험 checkpoint') { const file = s.savedSt
 
 // 같은 실제 시계의90초 전 기록을 시험 전용 사용자 파일에 작성한다. Native 상태나 reader 결과를 대체하지 않는다.
 function writeRecentCheckpoint(s) { return writeCheckpoint(s, savedStateImage(0, 2, 0, ((Math.floor(s.app._gameClock.wallSeconds()) - 90) | 0) || 1)); }
+
+test('제품 다리 우클릭은 실제 세 품질/보관 SID 메뉴를 만들고 개별 명령이 선택 없이 그 다리만 바꾼다', (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    try {
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        const world = app._campaignWorld, core = world.session().core(), pool = core.pool, view = world.mapView(), beforeFile = s.files.work.read('d/TEST01.fort'); let point = null;
+        // 실제 지도 픽셀 hit이 반환하는 자기 다리를 찾는다. 선택/TYPE/모드나 hit 결과를 주입하지 않는다.
+        scan: for (let y = view.top + 8; y < Math.min(view.bottom - 8, 550); y += 7) {
+            // 현재 지도 영역 안의 점만 검사한다.
+            for (let x = view.left + 8; x < Math.min(view.right - 8, 750); x += 7) { const sid = world.pick(x, y, 0); if (sid && pool.physical(sid)[10] === core.bridgeState.bridgeType && pool.physical(sid)[34] === app._clientGameplay.player.battleOwner) { point = { sid, x, y }; break scan; } }
+        }
+        assert.ok(point); assert.equal(app._campaignUserInput.event({ code: InputCode.rightButton, x: point.x, y: point.y }), null);
+        const root = app._clientGump, token = Array.from(root.createState().entries).find((current) => current && root.node(current)?.items?.some((item) => item.command === SET_BRIDGE_HARD)); assert.ok(token);
+        const menu = root.node(token), items = menu.items.slice(0, menu.itemCount).filter((item) => item.command >= SET_BRIDGE_CRACKED && item.command <= SET_BRIDGE_HARD);
+        assert.deepEqual(items.map((item) => [item.command, item.parameter, Boolean(item.flags & 0x200)]), [[SET_BRIDGE_CRACKED, point.sid, false], [SET_BRIDGE_NORMAL, point.sid, false], [SET_BRIDGE_HARD, point.sid, false]]);
+        app._closeCampaignPopups(); world.resetSelection(); assert.equal(app._clientGameplay.selection.selected, 0);
+        const read = (sid) => { const raw = pool.physical(sid); return new DataView(raw.buffer, raw.byteOffset + 36, 4).getUint32(0, true); }, other = new Map();
+        // 개별 변경의 비대상 실제 다리 프레임을 모두 보관한다.
+        for (let sid = 2; sid < pool.capacity; sid++) if (sid !== point.sid && !(pool.physical(sid)[11] & 1) && pool.physical(sid)[10] === core.bridgeState.bridgeType) other.set(sid, read(sid));
+        const initial = read(point.sid); app._clientInputQueue.push((SET_BRIDGE_HARD | InputCode.release) >>> 0, 0, point.sid); app._runCampaignInputFrame(); assert.equal(read(point.sid), initial);
+        // 메뉴가 반납된 뒤에도 사건 y의 같은 SID와 고정 품질을 실제 입력 루프에서 처리한다.
+        for (const [code, expected] of [[SET_BRIDGE_HARD, 0x40], [SET_BRIDGE_CRACKED, 0x20], [SET_BRIDGE_NORMAL, 0]]) {
+            app._clientInputQueue.pushCommand(code, 0, point.sid); app._runCampaignInputFrame(); assert.equal(core.frames[core.bridgeState.bridgeType].codes[read(point.sid)].flags & 0x60, expected); assert.equal(app._clientGameplay.selection.selected, 0);
+            // 원본 개별 명령은 다른 다리의 프레임을 바꾸지 않는다.
+            for (const [sid, frame] of other) assert.equal(read(sid), frame);
+        }
+        assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.equal(app._clientLocal.state().phase[0], 4); assert.deepEqual(s.files.work.read('d/TEST01.fort'), beforeFile);
+    } finally { app._releaseCampaignWorld(); s.state.dispose(); }
+});
 
 test('제품 편집 좌클릭은 같은 실제 선택/Core를 따르고 Ctrl 자기 다리는 Hard·Cracked·Normal로 순환한다', (t) => {
     const s = scene(t), { app } = s;

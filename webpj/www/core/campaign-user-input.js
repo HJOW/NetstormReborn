@@ -52,7 +52,13 @@ export class CampaignUserInput {
             if (this.#world.inputMode() !== 0) { this.#world.highlight(0); this.#world.resetSelection(); return null; }
             const session = this.#world.session(), force = (event.code & InputCode.control) && (this.#world.specialSelection() || session.editor()) ? 1 : 0;
             const picked = this.#world.pick(event.x, event.y, force);
-            if (picked) { if (session.editor()) throw new Error('웹 제외 편집 객체 메뉴 미연결'); return picked; }
+            if (picked) {
+                if (session.editor()) {
+                    if (typeof this.#services.editorObjectMenu !== 'function') throw new Error('웹 제외 편집 객체 메뉴 미연결');
+                    this.#services.editorObjectMenu(picked, event); return null; // 명시 편집 호스트가 실제 메뉴를 열고 같은 사건을 소비한다.
+                }
+                return picked;
+            }
             if (!session.core().ownerMode.challenge || !session.playerKnown()) this.#world.resetSelection();
             return null;
         }

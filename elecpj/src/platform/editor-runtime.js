@@ -10,6 +10,8 @@ import { InputCode } from '../../../webpj/www/core/input-queue.js';
 
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
 export const SET_ALL_BRIDGE = 0x020000d6;
+// 원문 개별 Cracked/Normal/Hard 세 명령은 연속 ID이며 y는 메뉴가 보관한 SID다.
+export const SET_BRIDGE_CRACKED = 0x02000125, SET_BRIDGE_NORMAL = 0x02000126, SET_BRIDGE_HARD = 0x02000127;
 
 // 목록만 제공하는 호스트는 기존 목록 기능을 유지한다. 실제 파일/저장 장치가 있는 호스트만 편집 진입을 제공한다.
 export function createEditorExtensions(host) {
@@ -62,6 +64,11 @@ export function createEditorExtensions(host) {
             if (code === SET_ALL_BRIDGE && app._clientGameplay.world.editor) return () => {
                 if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y)) return;
                 if (!(event.code & InputCode.release)) state(app).state.setAllBridgeQuality(event.y >>> 0);
+                app._displayDirty = true;
+            };
+            if (code >= SET_BRIDGE_CRACKED && code <= SET_BRIDGE_HARD && app._clientGameplay.world.editor) return () => {
+                if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y)) return;
+                if (!(event.code & InputCode.release)) state(app).state.setBridgeQuality(event.y >>> 0, code - SET_BRIDGE_CRACKED);
                 app._displayDirty = true;
             };
             return code === 0x02000079 || code === 0x020000ca ? () => state(app).nameUi.command(event) : null;
