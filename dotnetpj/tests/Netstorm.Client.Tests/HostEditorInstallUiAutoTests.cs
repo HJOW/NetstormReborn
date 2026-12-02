@@ -25,7 +25,7 @@ public sealed class HostEditorInstallUiAutoTests
         Placement = () => trace.Add("placement"), Cursor = () => trace.Add("cursor"),
     };
 
-    /// <summary>두 장치는 그대로 두고 CarrierDrop·PriestPrayer·Placement·Cursor만 실제 Game 준비로 잇는다.</summary>
+    /// <summary>한 장치만 그대로 두고 Devastation을 뺀 다섯은 실제 Game 준비로 잇는다.</summary>
     [Fact]
     public void ProductDevicesKeepFiveStepsAndWrapCarrierDrop()
     {
@@ -34,10 +34,9 @@ public sealed class HostEditorInstallUiAutoTests
         var others = Others(trace);
         var built = game.BuildNativeEditorInstallUiDevices(others);
         Assert.Same(others.Devastation, built.Devastation);
-        Assert.Same(others.Builder, built.Builder);
         Assert.NotSame(others.CarrierDrop, built.CarrierDrop);
         Assert.NotSame(others.PriestPrayer, built.PriestPrayer); Assert.NotSame(others.Placement, built.Placement);
-        Assert.NotSame(others.Cursor, built.Cursor);
+        Assert.NotSame(others.Cursor, built.Cursor); Assert.NotSame(others.Builder, built.Builder);
     }
 
     /// <summary>감싼 CarrierDrop은 탐침의 명시 호출 없이 같은 실제 Game 준비 가드에 닿는다.</summary>
@@ -93,6 +92,20 @@ public sealed class HostEditorInstallUiAutoTests
         var wrapped = Assert.Throws<InvalidOperationException>(() => built.Cursor!());
         Assert.Equal(direct.Message, wrapped.Message);
         Assert.Equal("커서 준비의 실제 Session 미설치", wrapped.Message);
+        Assert.Empty(trace);
+    }
+
+    /// <summary>감싼 Builder도 탐침의 명시 호출 없이 같은 실제 Game 준비 가드에 닿는다.</summary>
+    [Fact]
+    public void WrappedBuilderReachesActualGamePreparationGuard()
+    {
+        using var game = MinimalGame();
+        var trace = new List<string>();
+        var built = game.BuildNativeEditorInstallUiDevices(Others(trace));
+        var direct = Assert.Throws<InvalidOperationException>(() => game.PrepareNativeBuilderWorld());
+        var wrapped = Assert.Throws<InvalidOperationException>(() => built.Builder!());
+        Assert.Equal(direct.Message, wrapped.Message);
+        Assert.Equal("Builder 준비의 실제 Session 미설치", wrapped.Message);
         Assert.Empty(trace);
     }
 
