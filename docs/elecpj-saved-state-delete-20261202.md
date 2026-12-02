@@ -6,7 +6,7 @@ preload의 `savedState.remove()`는 인자 없는 `{op:'remove'}`만 같은 고�
 
 Native State3 결과 분기의 실제 삭제 위치도 같은 장치에 연결했다. 결과1인 실제 앱 단위 시험에서 사용자 checkpoint만 삭제하고 설치 자료의 옛 d/!state.dat는 보존한다. 다음 결과/출처 음악·잠금은 아직 미연결이므로 그 위치에서 명시 중단하며 이전 phase4·현재3·현재 World·결과1을 보존한다. 완성되지 않은 결과곡 재생을 일반 메뉴 재생으로 처리하지 않는다. 특별 복귀 전체 완료를 뜻하지 않는다.
 
-cpppj 최신 삭제 함수의 LAN 복구 거래/별도 기록 삭제는 EL-7과 함께 연결할 후속이다. 이 단위는 고정 !state.dat 삭제이며 최근 저장 질문 UI·DelStateFile 제품 입력·재접속·결과 음악/잠금·다른 Fort 이어 설치·실제 영상/제목42는 남는다.
+cpppj 최신 삭제 함수의 LAN 복구 거래/별도 기록 삭제는 EL-9(LAN)와 함께 연결할 후속이다. 이 단위는 고정 !state.dat 삭제이며 최근 저장 질문 UI·DelStateFile 제품 입력·재접속·결과 음악/잠금·다른 Fort 이어 설치·실제 영상/제목42는 남는다.
 
 실패와 수정: 첫 집중 시험은 RawFileName의 반환 뷰를 문자열로 다뤄2건 실패했다. 실제 `.text` 접근으로 고쳤다. 별도 Windows 실파일 시험에서는 Node unlink가 읽기 전용 파일까지 지웠다. 원본 DeleteFileW의 읽기 전용 보존에 맞춰 쓰기 비트가 없는 파일을 실제 삭제 전에 거부했다. 수정 뒤 집중3/3(3.313초, `elecpj/out/e1593-delete-final.log`)을 통과했다. 실제 한글 경로/IPC·주변 options 보존·부재/고리·경로 실패/부분 효과·디렉터리/링크·OS 실패·읽기 lease와 Windows readonly를 포함한다.
 
