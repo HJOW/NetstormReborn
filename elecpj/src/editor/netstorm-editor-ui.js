@@ -5,9 +5,17 @@ import { makeCampaignCursorClientEffects } from '../../../webpj/www/core/campaig
 import { traceClientObject } from '../../../webpj/www/core/client-diagnostics.js';
 import { makeSessionEditorInstallUi } from './session-editor-install-ui.js';
 import { withSessionEditorPrefixUi } from './session-editor-prefix-ui.js';
+import { followSessionObjectOwner } from './session-object-owner.js';
+
+// 같은 실제 편집 World/HUD에서 일반 플레이와 같은 사제·Factory·공통 메뉴 분배를 사용한다.
+export function openNetstormEditorObjectMenu(app, world, sid, event) {
+    if (app._campaignWorld !== world || !app._campaignProduction?.worldBound) throw new Error('편집 객체 메뉴의 같은 실제 World/HUD 수명 누락');
+    const ui = app._campaignProduction.ui; // 현재 TYPE의 가상 표 판독과 명령은 기존 Session 처리기가 맡는다.
+    return ui.openPriest(sid, event) || ui.openFactory(sid, event) || ui.openObject(sid, event);
+}
 
 // 같은 앱/World의 원래 선택·강조·운반 입력을 동기 UI 구성 범위에서 한 번 만든다.
-function bindEditorInput(app, world) {
+function bindEditorInput(app, world, owner) {
     if (app._campaignUserInput) throw new Error('편집 앱 입력의 새 수명 계약');
     const missing = (name) => { throw new Error('편집 입력의 선택된 실제 ' + name + ' 미연결'); };
     const selectCursor = (number) => { app._campaignCursor = number >>> 0; app._applyCursor(); };
@@ -18,9 +26,10 @@ function bindEditorInput(app, world) {
     bindCampaignUserInputServices(client, world, selectCursor, (section) => app._openTell(section));
     app._campaignUserInput = new CampaignUserInput(world, app._gameData, { paused: () => app._gameClock.paused(), queue: app._clientInputQueue, cameraKey: (dx, dy) => app._campaignCameraDevice().requestKeyDelta(dx, dy),
         editorObjectMenu: (sid, event) => {
-            if (app._campaignWorld !== world || !app._campaignProduction?.worldBound) throw new Error('편집 객체 메뉴의 같은 실제 World/HUD 수명 누락');
-            const core = world.session().core(); if (core.pool.physical(sid)[10] !== core.bridgeState.bridgeType) throw new Error('편집 다리 외 객체 메뉴 미연결');
-            return app._campaignProduction.ui.openObject(sid, event);
+            if (app._campaignWorld !== world) throw new Error('편집 우클릭의 같은 실제 World 수명 누락');
+            // cpppj PrepareEditorObjectMenu와 같이 이동 강조 없이 선택하고 선택 결과와 무관하게 원래 클릭 SID의 소유자를 따른다.
+            world.select(sid, 0); if (world.session().editor()) followSessionObjectOwner(owner, sid);
+            return openNetstormEditorObjectMenu(app, world, sid, event);
         } });
 }
 
@@ -62,7 +71,7 @@ export function makeNetstormEditorUi(app, owner, checkpoint) {
             hud: (command) => app._clientGump.input().route(command, 1, 0, true), wallSeconds: () => app._gameClock.wallSeconds(),
             requestMusic: (name) => { if (!app._sceneMusic) app._beginSceneMusic(); app._sceneMusic?.request(name); },
             fortPalette: () => app._changeClientFortPalette(app._gameData.pathSpec('fortPal')), islandCount: () => owner.islands.count,
-        }, () => { bindEditorInput(app, world); bindEditorCursor(app, world); world.resize(app._layout.logicalWidth, app._layout.logicalHeight); additional(); }),
+        }, () => { bindEditorInput(app, world, owner); bindEditorCursor(app, world); world.resize(app._layout.logicalWidth, app._layout.logicalHeight); additional(); }),
         complete: () => {
             world.completeDeferredInstallation(() => ui.commit(app._clientLocal));
             bindEditorProduction(app, world);

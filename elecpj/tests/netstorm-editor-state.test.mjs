@@ -14,6 +14,8 @@ import { InputCode } from '../../webpj/www/core/input-queue.js';
 import { createGamePlatform } from '../../webpj/www/platform/game-platform.js';
 import { savedStateImage } from './saved-state-read-support.mjs';
 import { SET_OBJECT_OWNER_COMMAND } from '../../webpj/www/core/object-owner-commands.js';
+import { TYPE_LOAD_ORDER } from '../../webpj/www/assets/type-table.js';
+import { openNetstormEditorObjectMenu } from '../src/editor/netstorm-editor-ui.js';
 
 // 고정 사용자 파일은 실제 main 장치를 사용한다. 이 모듈은 Electron 창을 열지 않는다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
@@ -55,6 +57,28 @@ test('제품 편집 Destroy는 기존 공통 명령으로 Hard 다리를 삭제�
         let afterCount = 0; // 삭제 뒤 현재 실제 활성 다리를 다시 센다. Link/파편 객체는 다리로 세지 않는다.
         for (let current = 2; current < pool.capacity; current++) { const currentRaw = pool.physical(current); if (!(currentRaw[11] & 3) && currentRaw[10] === bridge) afterCount++; }
         assert.equal(afterCount, beforeCount - 1); assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.equal(app._clientLocal.state().phase[0], 4); assert.deepEqual(s.files.work.read('d/TEST01.fort'), saved);
+    } finally { app._releaseCampaignWorld(); s.state.dispose(); }
+});
+
+test('제품 편집 메뉴 분배는 TEST01의 사제·Factory·다리 외 TYPE의 가상 메뉴와 공통 명령을 연다', (t) => {
+    const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });
+    try {
+        extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
+        const world = app._campaignWorld, points = new Map(), saved = s.files.work.read('d/TEST01.fort'), wanted = new Set(['edgeFarm', 'windBattery', 'windFactory', 'windWalker', 'residence', 'thunderFactory', 'rainBattery', 'rainBalloon', 'rainFactory', 'thunderVortex', 'priest', 'geyser'].map((name) => 70 + TYPE_LOAD_ORDER.indexOf(name))); // 실제 창의 열두 hit TYPE와 같은 메뉴 분배를 검사한다.
+        // 생성된 TEST01 자산을 그대로 조회하며 TYPE/선택/가상 표를 주입하지 않는다.
+        for (const { sid, object } of world.session().world().objects()) if (wanted.has(object.type) && !points.has(object.type)) points.set(object.type, { sid, x: 100, y: 100 });
+        assert.equal(points.size, 12); // 사제·Factory·신전은 서로 다른 가상 열기 몸체가 실제로 선택되어야 한다.
+        for (const name of ['windFactory', 'thunderVortex', 'priest']) assert.ok(points.has(70 + TYPE_LOAD_ORDER.indexOf(name)), name);
+        // 각 명령은 같은 편집 우클릭 서비스로 실제 Gump를 만들며 공통 SID와 도움말 TYPE 인자를 보존한다.
+        for (const [type, point] of points) {
+            app._closeCampaignPopups();
+            assert.ok(openNetstormEditorObjectMenu(app, world, point.sid, { code: InputCode.rightButton, x: point.x, y: point.y }));
+            const root = app._clientGump, menus = Array.from(root.createState().entries).filter((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items), items = menus.flatMap((token) => root.node(token).items.slice(0, root.node(token).itemCount));
+            assert.ok(items.some((item) => item.command === 0x02000017 && item.parameter === type), '도움말 TYPE ' + type);
+            if (type !== 121) assert.ok(items.some((item) => item.command === 0x03000015 && item.parameter === point.sid), 'Destroy SID ' + type);
+            assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true);
+        }
+        assert.deepEqual(s.files.work.read('d/TEST01.fort'), saved);
     } finally { app._releaseCampaignWorld(); s.state.dispose(); }
 });
 

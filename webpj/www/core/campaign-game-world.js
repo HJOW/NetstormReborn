@@ -262,8 +262,8 @@ export class CampaignGameWorld {
         };
         return new RawUserPick(core.pool, core.types, hooks).pick(x, y, force);
     }
-    // 실제 선택의 세 인자를 원본처럼 유지하고 다음 화면 갱신을 요청한다.
-    select(sid) { this.#live(); if (!this.#input) throw new Error('실제 선택 장치 미설치'); this.#selection.select(sid, 0, 1); this.#changed = true; }
+    // 강제 선택0과 현재 activateMove를 원문 Select에 전달하고 화면을 갱신한다. 기본1은 기존 일반 선택이며0은 메뉴 앞의 이동 강조 없는 선택이다.
+    select(sid, activateMove = 1) { this.#live(); if (!this.#input) throw new Error('실제 선택 장치 미설치'); this.#selection.select(sid, 0, activateMove); this.#changed = true; }
     // 일반 좌클릭 선택 뒤 현재 특수 권한으로 같은 지점의 진단을 수행한다.
     selectFromPointer(sid, force, control, event) {
         const session = this.#live(); if (!this.#input) throw new Error('일반 좌클릭의 실제 선택 장치 미설치');

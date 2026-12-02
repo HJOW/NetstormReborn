@@ -7,6 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { savedStateImage, putSavedDword } from '../tests/saved-state-read-support.mjs';
+import { TYPE_LOAD_ORDER } from '../../webpj/www/assets/type-table.js';
 
 // 기존 개발 설치의 Electron/Playwright와 실제 제품 진입점을 사용한다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, '../webpj/package.json'));
@@ -47,6 +48,8 @@ async function clickMenuRow(token, row) {
 // 실제 Edit 목록을 페이지별로 읽고 목표 맵을 마우스로 선택한다. 명령/State를 직접 호출하지 않는다.
 async function openMap(name) {
     await clickLabel('Edit'); let selected = null;
+    // 최초 이관의 비동기 로딩창이 닫히고 실제 목록이 게시된 뒤 행을 읽는다.
+    await page.waitForFunction(() => window.netstorm?._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'readfort'));
     // 실제50행 목록을 다음 단추로 넘기며 목표 행을 찾는다.
     for (let index = 0; index < 30; index++) {
         const current = await page.evaluate((name) => {
@@ -134,6 +137,22 @@ async function ownBridgePoint() {
     });
 }
 
+// 같은 SID의 현재 실제 픽셀 hit들 중 몸체 중심에 가까운 화면점을 찾는다. 움직임/애니메이션을 쓰거나 고정하지 않는다.
+async function currentObjectPoint(point) {
+    return page.evaluate((point) => {
+        const { sid } = point;
+        const app = window.netstorm, world = app._campaignWorld, view = world.mapView(), rect = app.canvas.getBoundingClientRect(), hits = []; // 현재 화면점만 수집한다.
+        // 현재 보이는 지도만 읽으며 위치/프레임/선택을 바꾸지 않는다.
+        for (let y = view.top + 8; y < Math.min(view.bottom - 8, 550); y += 5) {
+            // 같은 SID의 몸체 영역을 찾아 얇은 외곽 픽셀 대신 안정적인 내부점을 사용한다.
+            for (let x = view.left + 8; x < Math.min(view.right - 8, 750); x += 5) if (world.pick(x, y, 0) === sid) hits.push({ x, y });
+        }
+        if (!hits.length) return null; const center = hits.reduce((sum, p) => ({ x: sum.x + p.x / hits.length, y: sum.y + p.y / hits.length }), { x: 0, y: 0 });
+        hits.sort((a, b) => ((a.x - center.x) ** 2 + (a.y - center.y) ** 2) - ((b.x - center.x) ** 2 + (b.y - center.y) ** 2));
+        return { ...point, x: rect.left + hits[0].x * rect.width / app._layout.logicalWidth, y: rect.top + hits[0].y * rect.height / app._layout.logicalHeight };
+    }, point);
+}
+
 // 같은 다리의 원본 객체 메뉴에서 Tell SetOwner 항목을 마우스로 선택한다. Html을 직접 열거나 선택을 주입하지 않는다.
 async function openBridgeOwner(point) {
     await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 });
@@ -192,6 +211,92 @@ try {
             assert.deepEqual(actual.bridges.sort(), bridge.map((row) => [Number(row[1]), Number(row[5]), Number(row[6]), Number(row[7])]).sort());
             report.stages.push({ stage: 'CppCrossEqual', name, objects: actual.objects.length, bridges: actual.bridges.length, allTypeOwnerPositionsEqual: true, allBridgeFramesEqual: true });
             await page.screenshot({ path: path.join(output, name + '-Equal.png') }); await leaveEditor('No');
+        }
+    } else if (['--objects-discover', '--objects'].includes(process.argv[3])) {
+        await openMap('TEST01');
+        const points = await page.evaluate(() => {
+            const app = window.netstorm, world = app._campaignWorld, core = world.session().core(), view = world.mapView(), rect = app.canvas.getBoundingClientRect(), points = new Map(); // 현재 화면에서 실제 hit 가능한 객체만 모은다.
+            // 메뉴와 생산 패널을 뺀 지도 픽셀을 검사하며 객체의 위치/선택을 쓰지 않는다.
+            for (let y = view.top + 8; y < Math.min(view.bottom - 8, 550); y += 5) {
+                // 같은 객체의 첫 실제 화면점만 기록한다.
+                for (let x = view.left + 8; x < Math.min(view.right - 8, 750); x += 5) {
+                    const sid = world.pick(x, y, 0); if (!sid) continue;
+                    const raw = core.pool.physical(sid); if (raw[10] === core.bridgeState.bridgeType || (raw[11] & 3)) continue;
+                    if (!points.has(raw[10])) points.set(raw[10], { sid, type: raw[10], owner: raw[34], extra: raw[40], x: rect.left + x * rect.width / app._layout.logicalWidth, y: rect.top + y * rect.height / app._layout.logicalHeight });
+                }
+            }
+            return Array.from(points.values());
+        });
+        // 각 실제 객체 메뉴를 열어 TYPE별 명령과 도움말/소유자 항목을 관측한다.
+        for (let point of points) {
+            point = await currentObjectPoint(point); assert.ok(point, '현재 실제 TYPE 메뉴 대상');
+            if (await page.evaluate(() => window.netstorm._campaignWorld.inputMode() !== 0)) { await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 }); await page.waitForFunction(() => window.netstorm._campaignWorld.inputMode() === 0); }
+            await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 });
+            // 이전 메뉴/애니메이션을 새 클릭의 결과로 읽지 않고 현재 TYPE 도움말이 실제 게시될 때까지 기다린다.
+            await page.waitForFunction((type) => { const root = window.netstorm._clientGump; return Array.from(root.createState().entries).some((token) => token && (root.node(token)?.flags & 1) && !root.node(token).expanding && root.node(token)?.items?.some((item) => item.command === 0x02000017 && item.parameter === type)); }, point.type);
+            const menus = await page.evaluate(() => { const root = window.netstorm._clientGump; return Array.from(root.createState().entries).filter((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items).map((token) => ({ token, items: root.node(token).items.slice(0, root.node(token).itemCount).map((item) => ({ command: item.command, parameter: item.parameter, flags: item.flags, text: item.text })) })); });
+            const selection = await page.evaluate(() => { const app = window.netstorm; return { selected: app._clientGameplay.selection.selected, mode: app._clientGameplay.selection.mode, owner: app._clientGameplay.player.battleOwner, template: app._clientGameplay.player.templateOwner }; }); // 실제 메뉴 앞의 선택/owner 전처리도 함께 기록한다.
+            report.stages.push({ ...point, name: TYPE_LOAD_ORDER[point.type - 70] || 'builtin', menus, selection });
+            if (process.argv[3] === '--objects') {
+                assert.ok(menus.flatMap((menu) => menu.items).some((item) => item.command === 0x02000017 && item.parameter === point.type), '실제 TYPE 도움말 ' + point.type);
+                assert.equal(selection.template, 1); if (point.owner) assert.equal(selection.owner, point.owner);
+                await page.screenshot({ path: path.join(output, 'Object-' + point.type + '-Menu.png') });
+            }
+            await page.keyboard.press('Escape'); await page.waitForFunction(() => { const root = window.netstorm._clientGump; return !Array.from(root.createState().entries).some((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some((item) => item.command === 0x02000017)); });
+        }
+        if (process.argv[3] === '--objects') {
+            const world = await page.evaluateHandle(() => window.netstorm._campaignWorld), saved = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))); // 저장 전 원본 사용자 사본과 같은 Session을 빌린다.
+            // 관측용 wrapper는 원래 명령/큐의 인자·반환·this를 그대로 유지하고 UI에서 선택된 명령만 기록한다.
+            await page.evaluate(() => {
+                const app = window.netstorm, trace = [], original = app._runDialogCommand, queue = app._clientInputQueue, push = queue.pushCommand; app._editorOwnerTrace = trace;
+                app._runDialogCommand = function (...args) { trace.push({ kind: 'dialog', command: args[0], selected: app._clientGameplay.selection.selected }); return original.apply(this, args); };
+                queue.pushCommand = function (...args) { trace.push({ kind: 'queue', args, selected: app._clientGameplay.selection.selected }); return push.apply(this, args); };
+                const input = app._clientGump.input(), route = input.route; // 같은 실제 Gump 우선 전달의 처리 여부만 관측한다.
+                input.route = function (...args) { const result = route.apply(this, args); if ((args[0] & 0x03ffffff) === 0x020000cc) trace.push({ kind: 'gump', args, result, selected: app._clientGameplay.selection.selected }); return result; };
+                const world = app._campaignWorld.session().world(), owner = world.setAssetOwner, pool = app._campaignWorld.session().core().pool; // 실제 가상 소유자 호출의 앞뒤 BYTE만 관측한다.
+                world.setAssetOwner = function (...args) { const before = pool.physical(args[0])[34], result = owner.apply(this, args); if (before !== pool.physical(args[0])[34]) trace.push({ kind: 'owner', args, before, after: pool.physical(args[0])[34], frame: app._gameClock.time().number }); return result; };
+            });
+            // 현재 TYPE의 실제 메뉴 항목을 열고 저장된 Gump 좌표로 누른다.
+            const chooseObjectCommand = async (point, command) => {
+                // 비행 유닛의 애니메이션은 최초 hit 가장자리를 벗어난다. 같은 SID의 현재 실제 hit들 중 중심에 가까운 점을 다시 고른다.
+                point = await currentObjectPoint(point);
+                assert.ok(point, '현재 화면의 실제 명령 대상');
+                // 이동 가능한 유닛의 활성 이동 강조는 원문 우클릭이 먼저 취소한다. 다음 우클릭으로 해당 객체 메뉴를 연다.
+                if (await page.evaluate(() => window.netstorm._campaignWorld.inputMode() !== 0)) { await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 }); await page.waitForFunction(() => window.netstorm._campaignWorld.inputMode() === 0); }
+                await page.mouse.move(point.x, point.y); let opened = false; // 이동 강조를 취소한 뒤에는 포인터를 다시 움직이지 않고 실제 우클릭만 반복한다.
+                // 원문 우클릭의 이동/선택 취소와 메뉴 열기를 최대 세 사건으로 구별한다.
+                for (let attempt = 0; attempt < 3 && !opened; attempt++) {
+                    await page.mouse.down({ button: 'right' }); await page.mouse.up({ button: 'right' });
+                    try {
+                        await page.waitForFunction(({ sid, command }) => { const root = window.netstorm._clientGump; return Array.from(root.createState().entries).some((token) => token && (root.node(token)?.flags & 1) && !root.node(token).expanding && root.node(token)?.items?.some((item) => item.command === 0x03000015 && item.parameter === sid) && root.node(token).items.some((item) => item.command === command)); }, { sid: point.sid, command }, { timeout: 2000 }); opened = true;
+                    } catch (error) { if (!error.message.includes('Timeout')) throw error; }
+                }
+                assert.equal(opened, true, '현재 SID의 실제 우클릭 메뉴');
+                const menu = await page.evaluate(({ sid, command }) => { const root = window.netstorm._clientGump, token = Array.from(root.createState().entries).find((token) => token && (root.node(token)?.flags & 1) && root.node(token)?.items?.some((item) => item.command === 0x03000015 && item.parameter === sid) && root.node(token).items.some((item) => item.command === command)); return { token, row: root.node(token).items.findIndex((item) => item.command === command) }; }, { sid: point.sid, command });
+                await page.screenshot({ path: path.join(output, 'Object-' + point.type + '-Command.png') }); await clickMenuRow(menu.token, menu.row);
+            };
+            const owned = points.find((point) => TYPE_LOAD_ORDER[point.type - 70] === 'rainBalloon'), victim = points.find((point) => TYPE_LOAD_ORDER[point.type - 70] === 'residence'); // 운반 유닛의 소유자 변경과 건물 삭제를 실제 UI로 검증한다.
+            assert.ok(owned && victim); assert.notEqual(owned.owner, 0);
+            // 선행 좌클릭 없이2→1→0→1→2를 적용한다. 원문 Fort reader가 owner0을1로 정규화하므로 저장 보존은 유효한 owner2로 검사한다.
+            for (const [label, target] of [['Computer #1', 2], ['Human Player', 1], ['No Owner', 0], ['Human Player', 1], ['Computer #1', 2]]) {
+                await chooseObjectCommand(owned, 0x02000095); await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.controlPoint('No Owner')));
+                assert.equal(await page.evaluate(() => window.netstorm._clientGameplay.selection.selected), owned.sid);
+                await clickLabel(label); await page.waitForFunction(() => !window.netstorm._mainMenu.dialog);
+                await page.waitForFunction(({ sid, target }) => window.netstorm._campaignWorld.session().core().pool.physical(sid)[34] === target, { sid: owned.sid, target }, { timeout: 15000 });
+                report.stages.push({ stage: 'OwnerApplied', target: owned.sid, owner: target });
+            }
+            report.ownerTrace = await page.evaluate(() => window.netstorm._editorOwnerTrace);
+            await chooseObjectCommand(victim, 0x03000015); await page.waitForFunction((sid) => Boolean(window.netstorm._campaignWorld.session().core().pool.physical(sid)[11] & 3), victim.sid);
+            await observe('TEST01'); assert.equal(await page.evaluate((world) => window.netstorm._campaignWorld === world, world), true); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), saved);
+            // 삭제 때 생기는 임시 particlePlaceHolder와 동적 프레임을 빼고 실제 맵 자산의 TYPE/소유자/좌표를 비교한다.
+            const snapshot = () => page.evaluate((transient) => Array.from(window.netstorm._campaignWorld.session().world().objects(), ({ object }) => object).filter((object) => object.type !== transient).map((object) => [object.type, object.owner, object.x, object.y]).sort(), 70 + TYPE_LOAD_ORDER.indexOf('particlePlaceHolder'));
+            const before = await snapshot();
+            await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+            const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; }), edit = await clickMenuRow(bar.token, bar.labels.indexOf('Edit')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit);
+            await clickMenuRow(edit, labels.indexOf('Save as...')); await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
+            await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('EditedObjectsCopy', { delay: 30 }); await page.keyboard.press('Enter');
+            await observe('EditedObjectsCopy'); await leaveEditor('No'); await openMap('EditedObjectsCopy'); const after = await snapshot(); assert.deepEqual(after, before);
+            report.stages.push({ stage: 'NonBridgeSavedReopened', ownerChanged: owned, destroyed: victim, objects: after.length, allTypeOwnerPositionsEqual: true }); await page.screenshot({ path: path.join(output, 'Objects-Reopened.png') }); await world.dispose();
         }
     } else if (process.argv[3] === '--startup') {
         const entry = await writeRecentCheckpoint(); await openMap('TEST01'); await dismissStartup(entry, 'State1');
@@ -318,10 +423,11 @@ try {
     console.log(JSON.stringify({ stages: report.stages, errors: report.errors, consoleErrors: report.consoleErrors }, null, 2));
 } catch (error) {
     report.failure = error.stack ?? String(error); process.exitCode = 1;
+    if (page && !page.isClosed()) report.ownerTrace = await page.evaluate(() => window.netstorm?._editorOwnerTrace).catch(() => null);
     if (page && !page.isClosed()) report.nativeFailure = await page.evaluate(() => { const app = window.netstorm, state = app?._clientLocal?.state(); return { state: app?.state, phase: state?.phase[0], next: state?.next[0], current: state?.current[0], world: Boolean(app?._campaignWorld), fort: app?._clientFort?.current(), editor: app?._clientGameplay?.world.editor, queue: app?._clientInputQueue?.peek(), frame: app?._gameClock?.time().number, dialog: Boolean(app?._mainMenu?.dialog) }; }).catch(() => null);
     if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});
     console.error(report.failure);
 } finally {
-    if (application) await application.close().catch(() => {});
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
+    if (application) await application.close().catch(() => {});
 }

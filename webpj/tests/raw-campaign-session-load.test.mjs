@@ -2147,7 +2147,10 @@ test('CampaignGameWorld TheWarBegins: 선택 강조와 미니맵 이동', () => 
         gameplay.selection.mouse.x = Math.round((90 - origin.x) * 16 - 16); gameplay.selection.mouse.y = Math.round((108 - origin.y) * 11 - 11);
         bindCampaignUserInputServices({ paused: () => worldPaused, traceObject: (sid) => traces.push(sid), drawNativePathMarker: forbidden('이동 진단 표시'), presentNativeCursorClear: forbidden('커서 즉시 출력') },
             world, (number) => cursors.push(number), forbidden('희생 Tell'));
-        assert.throws(() => world.bindUserInput(), /새 수명/); world.select(priest.sid); assert.equal(world.selected(), priest.sid); assert.equal(gameplay.selection.mode, 5); assert.equal(cursors.at(-1), 0x12);
+        assert.throws(() => world.bindUserInput(), /새 수명/);
+        // 메뉴 앞 선택은 이동 강조를 켜지 않으며 기본 호출은 기존 이동 강조5와 커서0x12를 유지한다.
+        world.select(priest.sid, 0); assert.equal(world.selected(), priest.sid); assert.equal(gameplay.selection.mode, 0);
+        world.select(priest.sid); assert.equal(world.selected(), priest.sid); assert.equal(gameplay.selection.mode, 5); assert.equal(cursors.at(-1), 0x12);
         const count = cursors.length; world.updateMovementCursor(); assert.equal(cursors.length, count + 1); assert.equal(cursors.at(-1), 0x12);
         let paused = false, pauseReads = 0; const keyQueue = new InputQueue();
         const currentMouse = { ...gameplay.selection.mouse }, reads = [], input = new CampaignUserInput(world, { readInt: (name, current) => { reads.push([name, current]); return { value: name === 'cursorSnapToGrid' ? 1 : -1 }; } }, { paused: () => { pauseReads += 1; return paused; }, queue: keyQueue });
