@@ -8,6 +8,9 @@ namespace Netstorm.Client;
 /// 커서·선택·Runtime 대여 등 나머지 부분은 해당 규칙 이식 시 추가한다.</remarks>
 public sealed partial class ClientGameplayGlobals
 {
+    /// <summary>세션을 교체해도 섬 미리보기 최초 팔레트 분류를 보존한다.</summary>
+    public TerrainBitmapState TerrainBitmaps { get; } = new();
+
     /// <summary>같은 현재 사제TYPE·1/4HP·이동 역할을 소유한다.</summary>
     public RawGameAuxState GameAux { get; } = new();
 
