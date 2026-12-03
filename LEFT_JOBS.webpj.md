@@ -6,7 +6,22 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-03 E1627 비편집 Fort 준비 계약 완료)
+### 0.1 현재 값 (2026-12-03 E1628 도중 디스크 사유 중단)
+
+**현재 중단(2026-12-03 사용자 요청):** 디스크 여유 부족으로 사용자가 긴급 중단하고 webpj·elecpj의 불필요한 폴더 목록을 요청했다. goal은 일시 중지했으며 기능 작업·빌드·게임 실행을 재개하지 않는다. 조사 시 H: 여유는7.42GiB이고 관련 실행 프로세스는 없었다. 파일 삭제는 하지 않았다. 마지막 완료 단위/커밋은 E1627 `beaa38324`다. E1628의 제품 이어 설치·Player callback·Fort 메뉴 음악 변경4파일, 새 집중 검사와 작업 문서는 미완료 상태로 보존한다. 집중2/2(73.221초) 뒤 전투 음악 시작 금지 assertion을 추가했고, 최종 renderer/host 빌드는 각각72.861/9.816초에 성공했다. 추가 assertion 이후 집중 재검사·lint·Electron 전체·실제 창·정기 웹 Node26 전체·마감 문서/대응표/커밋은 아직 수행하지 않았다. 재개 시 이 범위부터 확인한다.
+
+**디스크 정리 후보 실측(2026-12-03, 파일 논리 크기·정션 대상 제외):** `elecpj/out`은17.95GiB이며 아래 첫4묶음만 합계11.953GiB다. 모두 Git 미추적 패키지/임시 복사본이고 패키징 도구로 재생성할 수 있다. 전체 `out`에는 검증 증거·시험용 저장 자료도 있으므로 일괄 삭제 대상으로 잡지 않는다.
+
+| 후보 경로 | 용량 | 용도 |
+| --- | ---: | --- |
+| `elecpj/out/packages` | 5.874GiB | 이전 패키지 빌드11개 |
+| `elecpj/out/package-*` | 2.311GiB | 패키징 임시 준비 폴더16개 |
+| `elecpj/out/e1605-package`, `e1606-package`, `e1606-package-final`, `e1606-product-package`, `e1606-verified-package` | 2.702GiB | 첫 Edit 로딩 검사용 패키지 복사본5개 |
+| `elecpj/out/e1525-unzip-x64`, `e1525-unzip-arm64` | 1.065GiB | 배포 ZIP 압축 해제 시험2개 |
+| `webpj/test-results-e1074`, `test-results-e1079`, `test-results-e1079c`, `test-results`, `playwright-report` | 61.4MiB | 이전 Playwright 보고서/산출물 |
+| `elecpj/node_modules`, `webpj/node_modules` | 466.9MiB | 선택 후보. 삭제 후 각 프로젝트에서 `npm ci`로 다시 설치해야 함 |
+
+`webpj/extracted`(2.162GiB)는 검증 기준/오라클 자료이므로 보존을 권한다. `webpj/www`와 추적 번들·소스·시험·미완료 E1628 파일도 보존한다. `elecpj/out/e1626-live-return`과 `elecpj/out/e1625-live-scenario-test/UserData/ElectronProfile`은 C: 임시 경로를 향한 정션이며 위 H: 용량에서 제외했다. 이번 조사는 목록 작성만 수행했다.
 
 **작업 재개(2026-12-03 사용자 goal 재설정):** 디스크 공간 긴급 중단/goal 해제 뒤 사용자가 전체 목표를 다시 활성화했다. H: 여유 약7.33GB를 확인하고 E1627 미완료 변경부터 재개한다. 재개 당시 마지막 완료 커밋은 E1626 `cea5c2b5e`이며, E1627에서 비편집 Fort의 준비 대여/State1·2·6/HUD·최종 공개/실제 수신 계약을 마쳤다. 중단 때의 지형 삭제 바인더 오류는 실제 편집 모드에서만 해당 전용 바인더를 설치하도록 고쳐 해소했다. 원본/CD·기존 분석 자료와 다른 세션의 dotnetpj 파일을 변경하지 않는다.
 
