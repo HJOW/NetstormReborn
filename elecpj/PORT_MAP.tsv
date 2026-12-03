@@ -172,7 +172,7 @@ cpppj/src/root/ChallengeReady.cpp	root			todo	[root-server]
 cpppj/src/root/ChallengeRuntime.cpp	root			todo	[root-server]
 cpppj/src/root/ChallengeSend.cpp	root			todo	[root-server]
 cpppj/src/root/ChallengeState.cpp	root	src/root/challenge-state.js	958526d962a5fc5387d832d8fb24e7d302e7e914	port	[root-server] E1658 실제2b80BYTE/미작성 tail·프로세스 최초 geometry/float32·현재 초기화 관문. 실제 CPP3사례/162행 전체BYTE/IEEE 비트 일치·집중3/Electron566/lint. docs/elecpj-root-challenge-state-1658-20261203.md
-cpppj/src/root/ChallengeStore.cpp	root			todo	[root-server]
+cpppj/src/root/ChallengeStore.cpp	root	src/root/challenge-store.js	958526d962a5fc5387d832d8fb24e7d302e7e914	adapt	[root-server] E1659 실제 독립2b80BYTE/token·현재Root 배치/부분 실패·동기 allocator 장치·40token 실제 Pump/수신/flush·소유권/별칭 반납. 집중5/통합8/Electron566/lint. OS allocator/최종 owner는후속. docs/elecpj-root-challenge-store-1659-20261203.md
 cpppj/src/root/Clock.cpp	root	src/root/clock.js	51ba77f03781f131e658398e14e5a3c769962e74	adapt	[root-server] E1632 서버 전용 현재 FullTime/history·DWORD/나눗셈·중첩 정지/진단·Tick/FPS·정수초/전송 시각·초 경계/우선순위 장치 계약을 이식했다. 이벤트 양보와 최종 OS/서버 owner 연결은 EL-9a1e. 집중 계약이며 새 PE 관측/실제 서버 실행 아님. docs/elecpj-root-clock-1632-20261203.md
 cpppj/src/root/CommandDetail.h	root			todo	[root-server]
 cpppj/src/root/CommandPages.cpp	root			todo	[root-server]
