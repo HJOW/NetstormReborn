@@ -729,9 +729,9 @@ cpppj/src/client/SaveFortNameDialog.cpp	Netstorm.Client/Gump/SaveFortNameDialog.
 cpppj/src/client/SavedCameraKey.h	Netstorm.Client/Input/SavedCameraPositions.cs	aae2f0ab21675a6f7ed51a2d9bdd2d6b522acfdb	port
 cpppj/src/client/SavedStateFiles.cpp	Netstorm.Client/SavedStateFiles.cs	fca7f52127165cf67c20a8dafd7e56182839de30	port
 cpppj/src/client/SavedStateFiles.h	Netstorm.Client/SavedStateFiles.cs	fca7f52127165cf67c20a8dafd7e56182839de30	port
-cpppj/src/client/Screen.cpp	Netstorm.Client/Display/GamePalette.cs	ac9ea9162ba0c580cd53505c8c3782c0b2a27172	port
+cpppj/src/client/Screen.cpp	Netstorm.Client/Display/GamePalette.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/Screen.cpp	Netstorm.Client/Display/Screen.cs	58622e15d401535bf09f216e9c75bbd8c3ea2037	port
-cpppj/src/client/Screen.cpp	Netstorm.Client/Display/ScreenGeometry.cs	ac9ea9162ba0c580cd53505c8c3782c0b2a27172	port
+cpppj/src/client/Screen.cpp	Netstorm.Client/Display/ScreenGeometry.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/Screen.cpp	Netstorm.Client/Host/ScreenTextureConverter.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/Screen.cpp	Netstorm.Game/ClientHostGame.cs	91d494c3b2814f00d2cae81a0f4b247e91e81922	port
 cpppj/src/client/Screen.cpp	Netstorm.Game/MonoGameScreenOutput.cs	91d494c3b2814f00d2cae81a0f4b247e91e81922	port
