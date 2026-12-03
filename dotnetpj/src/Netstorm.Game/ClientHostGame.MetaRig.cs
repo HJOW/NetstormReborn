@@ -42,4 +42,43 @@ public sealed partial class ClientHostGame
             ()=>NativeRenderer,TranslateNativeChatText);
         devices.PollCurrent();
     }
+    /// <summary>메타 구역 이름표 노드와 Form을 실제 UI보다 먼저 반납하는 장기 소유자다.</summary>
+    private ClientMetaSceneLabelDevices? _nativeMetaSceneLabels;
+
+    /// <summary>현재 UI의 이름표 소유자를 한 번 만들고 같은 장면 수명에서 재사용한다.</summary>
+    private ClientMetaSceneLabelDevices NativeMetaSceneLabels() => _nativeMetaSceneLabels ??= new(_surfaceGlobals,
+        () => (_mainMenu ?? throw new InvalidOperationException("메타 장면의 현재 Gump 장치 미설치")).Tree,
+        () => _htmlText ?? throw new InvalidOperationException("메타 장면의 현재 문자 장치 미설치"),
+        () => _htmlMenus ?? throw new InvalidOperationException("메타 장면의 현재 Form 장치 미설치"), TranslateNativeChatText);
+
+    /// <summary>이름표가 소유한 노드와 Form을 현재 UI·월드가 살아 있을 때 반납한다.</summary>
+    private void ReleaseNativeMetaSceneLabels()
+    {
+        _nativeMetaSceneLabels?.Close();
+        _nativeMetaSceneLabels = null;
+    }
+
+    /// <summary>현재 메타 장면의 실제 표시·이름표·카메라를 State 전체 갱신에 연결한다.</summary>
+    public void BuildNativeMetaScene()
+    {
+        var startup = _startup ?? throw new InvalidOperationException("메타 장면의 실제 시작 장치 미설치");
+        var devices = new ClientMetaSceneDevices(_surfaceGlobals, _challenge, _localState, _nsInfoGlobals, startup.Cloud,
+            _nativeRandom, NativeMetaSceneLabels(),
+            () => (_mainMenu ?? throw new InvalidOperationException("메타 장면의 현재 Gump 장치 미설치")).Tree,
+            () => _htmlText ?? throw new InvalidOperationException("메타 장면의 현재 문자 장치 미설치"),
+            () => _driver.Screen,
+            () => new MetaProjectionView(_gameplay.Camera.RendererView, NativeMapView(), _driver.Screen.Width, _driver.Screen.Height),
+            () => NativeRenderer, TranslateNativeChatText,
+            () =>
+            {
+                var session = _gameplay.RequireSession();
+                if (!ReferenceEquals(session, _missionSession)) throw new InvalidOperationException("메타 카메라의 실제 미션 Session 불일치");
+                int beforeX = _gameplay.Camera.RendererView.Pixels[0], beforeY = _gameplay.Camera.RendererView.Pixels[1];
+                ConfigureMissionCameraViewport(session);
+                ClientMetaCameraReset.Reset(_surfaceGlobals, _challenge, _driver.Screen.Width, _driver.Screen.Height, session.CommitCameraNow);
+                if (beforeX != _gameplay.Camera.RendererView.Pixels[0] || beforeY != _gameplay.Camera.RendererView.Pixels[1]) _menuDirty = true;
+            });
+        devices.BuildCurrent();
+    }
+
 }

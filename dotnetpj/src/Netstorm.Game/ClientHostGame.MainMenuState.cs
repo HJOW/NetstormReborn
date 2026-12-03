@@ -90,7 +90,7 @@ public sealed partial class ClientHostGame
                 LogState = value => ErrorLog.Note("Native State " + value),
                 Assertion = () => throw new InvalidOperationException("Native 즉시 요청의 기존 첫DWORD 비영"),
                 MetaFirst = PollNativeMetaDisplay,
-                MetaSecond = () => throw new InvalidOperationException("메타맵 전체 생성의 실제 장치 미연결"),
+                MetaSecond = BuildNativeMetaScene,
                 MetaThird = RefreshNativeMetaNsInfo,
                 ParentState = selected => ClassifyNativeFortParent(selected) switch
                 {

@@ -32,6 +32,7 @@ public sealed partial class ClientHostGame
     {
         var menu = _mainMenu ?? throw new InvalidOperationException("State UI의 실제 메뉴 미설치");
         menu.Tree.Lifetime.Cleanup();
+        ReleaseNativeMetaSceneLabels();
         menu.ForgetReleasedControls();
         _menuDirty = true;
     }

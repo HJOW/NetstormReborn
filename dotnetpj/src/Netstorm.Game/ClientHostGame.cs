@@ -300,6 +300,8 @@ public sealed partial class ClientHostGame : Game
             _missionProduction?.Dispose(); _missionProduction = null;
             _nativeChatWindows?.Dispose();
             _nativeWarnings?.Dispose(); _nativeWarnings = null;
+            // 메타 이름표의 Form을 공통 UI와 실제 Form 물리보다 먼저 반납한다.
+            ReleaseNativeMetaSceneLabels();
             _htmlWindows?.CloseAll();
             _gumpFormRuntime?.Dispose(); _gumpFormRuntime = null;
             // 객체 출력기는 빌린 세션·색표보다 먼저 반납한다.

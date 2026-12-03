@@ -26,4 +26,14 @@ public sealed class HostFortEntryStateTests
         var missing = Assert.Throws<InvalidOperationException>(() => game.InstallNativeExistingEditorState(1));
         Assert.Contains("장기 장치 없음", missing.Message);
     }
+
+    /// <summary>메타 장면은 시작 장치가 없는 Game에서 임의 화면을 만들지 않고 거부한다.</summary>
+    [Fact]
+    public void NativeMetaSceneRequiresStartupDevices()
+    {
+        using var game = MinimalGame();
+        var missing = Assert.Throws<InvalidOperationException>(() => game.BuildNativeMetaScene());
+        Assert.Contains("시작 장치", missing.Message);
+    }
+
 }

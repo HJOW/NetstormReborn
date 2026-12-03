@@ -3,6 +3,7 @@ using Netstorm.Assets;
 using Netstorm.Client;
 using Netstorm.Client.Display;
 using Netstorm.Client.Host;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
 // 실제 Client의 메타 장면 수명·소유자 관문을 검증한다.
@@ -86,6 +87,14 @@ public sealed class ClientMetaSceneDevicesTests
             devices.BuildCurrent();
             Assert.Equal(1, resets); Assert.Equal(0u, local.MetaPending.Value);
             Assert.Equal(15, game.Camera.Denominator.Current);
+            surface.Storage.OwnerMode.Challenge = true; local.MetaRefresh.Value = 1; local.MetaPending.Value = 1;
+            int finalRefresh = 0;
+            var state = new RawLocalMissionState(OriginalEdition.Patch1078, local.State,
+                CampaignMissionStarting.BindGlobals(surface, new byte[80]),
+                new() { MetaSecond = devices.BuildCurrent, MetaThird = () => finalRefresh++ });
+            state.Poll();
+            Assert.Equal(2, resets); Assert.Equal(1, finalRefresh);
+            Assert.Equal(0u, local.MetaPending.Value); Assert.Equal(0u, local.MetaRefresh.Value);
         }
         session.ReleasePlayerRecordViews();
     }
