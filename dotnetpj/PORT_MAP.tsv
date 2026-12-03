@@ -2537,4 +2537,5 @@ cpppj/src/client/NativeMetaDisplay.cpp	Netstorm.Client/NativeMetaNsInfo.cs	aebe0
 cpppj/src/client/NativeMetaDisplay.cpp	Netstorm.Client/NativeMetaPoll.cs	aebe0f128aabbed592f132f57c5d8b87264ddacf	port
 cpppj/src/client/NativeMetaScene.cpp	Netstorm.Client/NativeMetaSceneLayout.cs	f3b75b3c0c2225ef007f47f90809bcb44cf27a80	port
 cpppj/src/client/NativeMetaScene.cpp	Netstorm.Client/NativeMetaSceneGlyph.cs	36bce55cc49e7e9879788c5d36a0f14cec5fa631	port
+cpppj/src/client/NativeMetaScene.cpp	Netstorm.Client/NativeMetaScenePreparation.cs	3f18a05f6a688cc8ea264b80b344ba4089f37e19	port
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaPollDevices.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	session
