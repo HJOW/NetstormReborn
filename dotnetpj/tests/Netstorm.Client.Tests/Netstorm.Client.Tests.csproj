@@ -6,6 +6,8 @@
     <None Update="Fixtures/native-spring3d-cpp.tsv" TargetPath="X86/native-spring3d-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- cpppj 메타 투영의 독립 1024관측을 같은 소비자에서 대조한다. -->
     <None Update="Fixtures/native-meta-projection-cpp.tsv" TargetPath="X86/native-meta-projection-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures/native-meta-sprite-refresh-cpp.tsv" TargetPath="X86/native-meta-sprite-refresh-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/sprite-refresh-x86.tsv" Link="X86/sprite-refresh-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- cpppj 전투 섬 갱신의 독립 256관측을 같은 소비자에서 대조한다. -->
     <None Update="Fixtures/native-meta-battle-cpp.tsv" TargetPath="X86/native-meta-battle-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- cpppj 참가자 섬 갱신의 독립 1728관측을 같은 소비자에서 대조한다. -->
