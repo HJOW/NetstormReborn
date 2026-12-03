@@ -8,6 +8,9 @@ namespace Netstorm.Core.Original;
 /// <summary>World 없이 같은 장기 공장·소유자·삭제로 자산을 배치한다.</summary>
 public sealed partial class RawSurfaceStorage
 {
+    /// <summary>현재 객체의 kind WORD를 쓰고 다리일 때 같은 실제 표면 통지를 수행한다.</summary>
+    public void SetAssetKind(int sid, uint value) => SetDudeWord(sid, value);
+
     /// <summary>같은 장기 Native 전송 장치와 실제 삭제 장치를 선택해 자산을 지운다. 0.574에서 추가됐다.</summary>
     /// <param name="sid">지울 객체 번호다.</param>
     /// <param name="flags">삭제 플래그다.</param>

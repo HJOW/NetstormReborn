@@ -91,6 +91,16 @@ public sealed class NativeIslandRigTests
         scene.Host.Kill(rig, 0x10);
     }
 
+    /// <summary>한 Spring 호출에서 현재 UI 묶음은 한 번 얻고 시계·고속값은 같은 실시간 주소를 쓴다.</summary>
+    [Fact]
+    public void SpringBorrowsCurrentGlobalsOncePerCall()
+    {
+        var scene = new Scene(); int reads = 0;
+        NativeIslandRigGlobals Current() { reads++; return scene.Globals; }
+        var rig = Assert.IsType<NativeIslandRig>(NativeIslandRigFactory.FindOrCreate(scene.Host, scene.Kernel, 50, 12, 0, Current, scene.Hooks));
+        reads = 0; rig.Target(0, 0, 0, 8); Assert.Equal(1, reads); scene.Host.Kill(rig, 0x10);
+    }
+
     /// <summary>이번 프레임의 도착 뒤 다음 프레임에서만 실제 Form을 반납한다.</summary>
     [Fact]
     public void ArrivalWaitsUntilNextFrameBeforeReleasingHost()

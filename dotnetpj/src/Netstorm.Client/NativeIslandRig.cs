@@ -79,7 +79,11 @@ public sealed class NativeIslandRig : SquidProcess
     /// <summary>현재 단정도 비트를 읽는다.</summary>
     private static float Float(ReadOnlyMemory<byte> data, int offset) => BitConverter.UInt32BitsToSingle(Read(data, offset));
     /// <summary>같은 내장 바이트와 현재 시각·카메라 전역을 빌린다.</summary>
-    private NativeSpring3d Spring() => new(_fields.AsMemory(0x10, 0x5c), () => _globals().Now(), () => _globals().Fast(), () => _globals().Projection.Camera.Height);
+    private NativeSpring3d Spring()
+    {
+        NativeIslandRigGlobals current = _globals();
+        return new(_fields.AsMemory(0x10, 0x5c), current.Now, current.Fast, () => current.Projection.Camera.Height);
+    }
     /// <summary>현재 SID와 두 섬 TYPE의 복귀형 진단 뒤 같은 객체를 반환한다.</summary>
     private Memory<byte> CheckObject(uint obj, uint line)
     {
