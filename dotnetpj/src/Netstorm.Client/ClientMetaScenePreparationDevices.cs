@@ -37,7 +37,8 @@ public sealed class ClientMetaScenePreparationDevices
         _text = text ?? throw new ArgumentNullException(nameof(text));
         _screen = screen ?? throw new ArgumentNullException(nameof(screen));
         _translate = translate ?? throw new ArgumentNullException(nameof(translate));
-        if (!ReferenceEquals(local.Gameplay, surface.Gameplay)) throw new ArgumentException("메타 장면의 실제 Client 소유자 불일치", nameof(local));
+        if (!ReferenceEquals(local.Gameplay, surface.Gameplay) || !ReferenceEquals(local, surface.Clock.LocalState))
+            throw new ArgumentException("메타 장면의 실제 Client 소유자 불일치", nameof(local));
     }
 
     /// <summary>부모가 보유한 같은 현재 화면 뷰에서 실제 선행 효과를 실행한다.</summary>

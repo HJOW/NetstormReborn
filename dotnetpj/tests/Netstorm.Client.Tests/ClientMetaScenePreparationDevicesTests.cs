@@ -97,5 +97,8 @@ public sealed class ClientMetaScenePreparationDevicesTests
         var other = new ClientLocalStateGlobals(new ClientGameplayGlobals(), new());
         Assert.Throws<ArgumentException>(() => new ClientMetaScenePreparationDevices(surface, new(), other, new(),
             () => throw new InvalidOperationException(), () => throw new InvalidOperationException(), () => throw new InvalidOperationException(), value => value));
+        var sameGameOtherLocal = new ClientLocalStateGlobals(game, new());
+        Assert.Throws<ArgumentException>(() => new ClientMetaScenePreparationDevices(surface, new(), sameGameOtherLocal, new(),
+            () => throw new InvalidOperationException(), () => throw new InvalidOperationException(), () => throw new InvalidOperationException(), value => value));
     }
 }

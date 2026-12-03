@@ -50,6 +50,11 @@ public sealed class ClientMetaPollDevicesTests
             ()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),value=>value));
         Assert.Throws<ArgumentException>(()=>new ClientMetaPollDevices(surface,new(),other,new(),new(),()=>throw new InvalidOperationException(),
             ()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),value=>value));
+        var sameGameOtherLocal=new ClientLocalStateGlobals(game,new());
+        Assert.Throws<ArgumentException>(()=>new ClientMetaParticipantDevices(surface,new(),sameGameOtherLocal,()=>throw new InvalidOperationException(),
+            ()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),value=>value));
+        Assert.Throws<ArgumentException>(()=>new ClientMetaPollDevices(surface,new(),sameGameOtherLocal,new(),new(),()=>throw new InvalidOperationException(),
+            ()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),value=>value));
     }
 
     /// <summary>State Poll이 현재 Session·화면을 준비한 뒤 주기를 수행하고 실패 시 예약을 보존한다.</summary>

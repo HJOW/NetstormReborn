@@ -31,7 +31,7 @@ public sealed class ClientMetaParticipantDevices
     {
         _surface=surface??throw new ArgumentNullException(nameof(surface));_challenge=challenge??throw new ArgumentNullException(nameof(challenge));
         _local=local??throw new ArgumentNullException(nameof(local));_tree=tree??throw new ArgumentNullException(nameof(tree));
-        if(!ReferenceEquals(_local.Gameplay,_surface.Gameplay))throw new ArgumentException("메타 참가자의 실제 Client 소유자 불일치",nameof(local));
+        if(!ReferenceEquals(_local.Gameplay,_surface.Gameplay)||!ReferenceEquals(_local,_surface.Clock.LocalState))throw new ArgumentException("메타 참가자의 실제 Client 소유자 불일치",nameof(local));
         _text=text??throw new ArgumentNullException(nameof(text));_screen=screen??throw new ArgumentNullException(nameof(screen));
         _view=view??throw new ArgumentNullException(nameof(view));_translate=translate??throw new ArgumentNullException(nameof(translate));
     }
