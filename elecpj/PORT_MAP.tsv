@@ -163,7 +163,7 @@ cpppj/src/root/ChallengeBattleLaunch.cpp	root			todo	[root-server]
 cpppj/src/root/ChallengeChat.cpp	root			todo	[root-server]
 cpppj/src/root/ChallengeCommandAdmin.cpp	root			todo	[root-server]
 cpppj/src/root/ChallengeCommands.cpp	root			todo	[root-server]
-cpppj/src/root/ChallengeDetail.h	root			todo	[root-server]
+cpppj/src/root/ChallengeDetail.h	root	src/root/challenge-detail.js	5d41eca51df6798994f20cb2c4ad08b2819538d9	adapt	[root-server] E1651 비정렬 폭/겹침·첫NUL raw·부분 실패·CCh 전체BYTE0/ff 헤더·실제 host 미작성 allocator 입력 API. 집중3/Electron544/lint. OS allocator/최종 owner는후속. docs/elecpj-root-challenge-detail-1651-20261203.md
 cpppj/src/root/ChallengeLogin.cpp	root			todo	[root-server]
 cpppj/src/root/ChallengeMove.cpp	root			todo	[root-server]
 cpppj/src/root/ChallengeParticipants.cpp	root			todo	[root-server]
