@@ -53,7 +53,8 @@ public sealed partial class ClientHostGame
                 var palette = _driver.Screen.Colors();
                 ClientMetaSpriteDraw.Draw(storage, _challenge, mission.WorldFrames, _worldShapesDb,
                     () => (_mainMenu ?? throw new InvalidOperationException("메타 그림의 실제 메뉴 글꼴 미연결")).Tree.Fonts,
-                    TranslateNativeChatText, sid, point, pixels, pitch, height, clip, palette.Basic[7], palette.Basic[5], palette.Basic[0]);
+                    TranslateNativeChatText, sid, point, pixels, pitch, height, clip, palette.Basic[7], palette.Basic[5], palette.Basic[0],
+                    form => ClientMetaSpriteDraw.RigImage(mission.PlayerProcesses, form));
             },
             templeAscend: () => (_missionAudio ?? throw new InvalidOperationException("신전 상승음 실제 장치 미연결")).PlayGlobal("templeAscend.wav"));
         _worldInitialHeight = _driver.Screen.Height;

@@ -10,6 +10,14 @@ namespace Netstorm.Client;
 /// <summary>현재 월드와 CS의 메타 섬을 빌린 픽셀 표면에 출력한다.</summary>
 public static class ClientMetaSpriteDraw
 {
+    /// <summary>객체의 현재 Rig Form에서 실제 프로세스와 소유 이미지를 조회한다.</summary>
+    public static ReadOnlyMemory<byte> RigImage(SquidProcessHost processes, uint form)
+    {
+        ArgumentNullException.ThrowIfNull(processes);
+        return processes.FromForm(unchecked((int)form)) is NativeIslandRig rig
+            ? rig.Image : throw new InvalidOperationException("메타 그림의 실제 IslandRig Form 미연결");
+    }
+
     /// <summary>실제 SHP 프레임을 원색 배율로 현재 클립에 그린다.</summary>
     private static void Shape(GumpPixelTarget target, ShapeDatabase database, int block, uint index, ScreenPoint point, int x, int y)
     {

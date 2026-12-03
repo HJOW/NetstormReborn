@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using Netstorm.Client;
 using Netstorm.Client.Display;
+using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
@@ -18,8 +19,10 @@ public sealed class NativeIslandRigTests
     /// <summary>실제 Pool과 프로세스 Host 및 선택한 가상 효과를 소유한다.</summary>
     private sealed class Scene
     {
-        /// <summary>실제 client SID 풀이다.</summary>
-        public readonly RawSidPool Pool = new(24000, false);
+        /// <summary>실제 화면 출력과 같은 월드 저장소다.</summary>
+        public readonly RawSurfaceStorage Storage = new();
+        /// <summary>같은 실제 client SID 풀이다.</summary>
+        public RawSidPool Pool => Storage.Pool;
         /// <summary>같은 프로세스 커널이다.</summary>
         public readonly Kernel Kernel = new();
         /// <summary>같은 실제 프로세스 호스트다.</summary>
@@ -99,5 +102,24 @@ public sealed class NativeIslandRigTests
         scene.Events.Clear(); rig.RunFrame(); Assert.Equal(0, scene.Kernel.Size());
         Assert.Equal(23, scene.Pool.Slot(50)[0x23]); Assert.Equal(0, scene.Pool.Slot(50)[0x28] & 8);
         Assert.Equal(new[] { "U:50", "M:50" }, scene.Events);
+    }
+
+    /// <summary>실제 Rig Form으로 원본 이미지 해제 뒤에도 같은 픽셀 표면에 그린다.</summary>
+    [Fact]
+    public void DrawResolvesLiveRigFromActualProcessForm()
+    {
+        var scene = new Scene(); byte[] shape = new byte[46];
+        Put(shape, 0, 0x30312e31); Put(shape, 4, 1); Put(shape, 8, 16); Put(shape, 32, 1); Put(shape, 36, 1);
+        new byte[] { 4, 100, 0, 4, 100, 0 }.CopyTo(shape, 40);
+        uint token = scene.Challenge.AllocateArray(shape.Length); shape.CopyTo(scene.Challenge.ArrayBytes(token));
+        Memory<byte> source = scene.Challenge.Participant(0).Slice(0xbc, 20); Put(source.Span, 4, token); Put(source.Span, 16, (uint)shape.Length);
+        var rig = Assert.IsType<NativeIslandRig>(NativeIslandRigFactory.FindOrCreate(scene.Host, scene.Kernel, 50, -.7f, 0, () => scene.Globals, scene.Hooks));
+        rig.SetKill(1); rig.Target(0, 0, 0, 8); rig.RunFrame(); scene.Challenge.ClearArray(source);
+        byte[] pixels = new byte[64 * 64]; Array.Fill(pixels, (byte)255);
+        ClientMetaSpriteDraw.Draw(scene.Storage, scene.Challenge, WorldFrameTables.Create([]), new ShapeDatabase(shape),
+            () => throw new InvalidOperationException(), key => key, 50, new(30, 30), pixels, 64, 64,
+            new(0, 0, 64, 64), 7, 5, 0, form => ClientMetaSpriteDraw.RigImage(scene.Host, form));
+        Assert.Contains((byte)100, pixels); Assert.Throws<InvalidOperationException>(() => scene.Challenge.ArrayBytes(token));
+        scene.Host.Kill(rig, 0x10);
     }
 }
