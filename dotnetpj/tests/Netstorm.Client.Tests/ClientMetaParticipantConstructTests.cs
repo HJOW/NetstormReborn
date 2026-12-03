@@ -266,7 +266,7 @@ public sealed class ClientMetaParticipantConstructTests
         float expectedX = BitConverter.UInt32BitsToSingle(BinaryPrimitives.ReadUInt32LittleEndian(packet.AsSpan(0x27, 4)));
         float expectedY = BitConverter.UInt32BitsToSingle(BinaryPrimitives.ReadUInt32LittleEndian(packet.AsSpan(0x2b, 4)));
         Assert.Equal([(108u, 2u)], scene.Creates);
-        Assert.Equal([(0x9000u, 0x11u)], scene.Kinds);
+        Assert.Equal([(0x9000u, 3u)], scene.Kinds);
         Assert.Equal([(0x9000u, expectedX, expectedY, 0u)], scene.Moves);
         Assert.Equal(0x9000u, BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(0xb8, 4)));
         Assert.Single(scene.Texts);

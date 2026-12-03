@@ -266,7 +266,7 @@ public static class ClientMetaParticipantConstruct
         uint type = NeedDelegate(hooks.ParticipantType)();
         uint created = NeedDelegate(hooks.Create)(type, 2);
         Put(current, 0xb8, created);
-        NeedDelegate(display.SetKind)(created, Read(current, 4));
+        NeedDelegate(display.SetKind)(created, Read(current, 0));
         Memory<byte> raw = NeedDelegate(display.Raw)(created);
         if ((raw.Span[0xb] & 4u) == 0)
         {
