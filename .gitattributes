@@ -2565,3 +2565,8 @@ elecpj/tests/fixtures/root-challenge-launch-cpp-20261204-pure.tsv -text whitespa
 elecpj/tests/fixtures/root-challenge-launch-cpp-20261204-tcp.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-challenge-launch-cpp-20261204.json text eol=lf
 elecpj/tools/root-challenge-launch-probe.cpp text eol=lf
+
+# 로그인 관측의 실제 TCP TSV와 출처 해시를 Windows 체크아웃에서 보존한다.
+elecpj/tests/fixtures/root-challenge-login-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-challenge-login-cpp-20261204.json text eol=lf
+elecpj/tools/root-challenge-login-probe.cpp text eol=lf

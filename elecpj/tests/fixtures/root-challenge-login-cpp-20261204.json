@@ -1,0 +1,19 @@
+{
+  "cppCommit": "5d41eca51df6798994f20cb2c4ad08b2819538d9",
+  "sourceSha256": {
+    "ChallengeLogin.cpp": "d73ba8de9a437c0184d1420475d1d28c46e7de12db58ebb1a7bb9969567de736",
+    "ChallengeParticipants.cpp": "e65ba73998601d7c7503c00bd1609da73daf6d6b2ea2975fd329b111d5c7904d",
+    "ChallengeSend.cpp": "d95798b53d12a2c2cf3be9628097633ae0e38e9a5476aa191af505413e68c879",
+    "LoginRequest.cpp": "413705986d01430563459f4518ff71bed163f92afee2a61ba0c2b9d433e9dbca",
+    "TransceiverTransport.cpp": "8e480396db0f552a18fdd661112045345b83d7ea0ecda17d6040d8be5b1da014",
+    "SocketDevice.cpp": "4a0ccdcbf1202a74a96dcba16f34c5218551b0296737a3a20e7addb0dae799f4"
+  },
+  "probeSha256": "4ff770848066ae2bdf89762c098cb8e1d2b3fb97de5cec50692dd22ba3836285",
+  "executableSha256": "833a21a1e162708a5005003a2c5906a178beda2451f3a8aa5792dc23bda760f8",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "dfd4a25d412e53ecdfa80b0eecb177b5eed14d1a39867847e57ff653e7ac3609",
+  "rows": 24,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 TCP24사례. 전체 CCh/scratch/입력/교차 이벤트와 EOF까지의 각 peer 바이트. 주소 formatter는 고정 계약 입력. CRT clock4BYTE/뉴스 객체 미작성3BYTE만 host 입력으로 빌리며 CPP 출력 정규화 없음. 게임/GUI/외부 서버 없음."
+}
