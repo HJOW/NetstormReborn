@@ -51,14 +51,14 @@ public sealed class ClientCampaignTransportTests
             Func<uint>? wallMilliseconds = null,
             List<(bool Outgoing, PacketConnection Node, byte[] Packet, ushort Length)>? records = null,
             MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action? refreshMetaInfo = null,
-            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null)
+            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null)
         {
             wallMilliseconds ??= () => 100u;
             records ??= [];
             return ClientCampaignTransport.Make(Game, Connections, Surface, Chat, _ => { }, (_, _, _) => { },
                 new() { WallSeconds = () => 100.0, FrameNumber = () => 100, Server = () => Game.Authority.Server, EraseStatus = (_, _) => { } },
                 Challenge, role, Clock, wallMilliseconds,
-                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant);
+                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant, translateMetaSail);
         }
     }
 
@@ -159,6 +159,25 @@ public sealed class ClientCampaignTransportTests
             leaveMetaParticipant: (sid, downward) => calls.Add($"현재:{sid}:{downward}"));
         Assert.Same(transport, rebound); fixedReceiver.Invoke(0, null, packet);
         Assert.Equal(new[] { "이전:7:True", "현재:8:False" }, calls);
+    }
+
+    /// <summary>항해 오류는 번역 뒤 안내에서 멈추고 재결합 뒤 현재 번역 장치를 선택한다.</summary>
+    [Fact]
+    public void ReboundSailUsesCurrentTranslationBeforeNote()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { });
+        Assert.True(scene.Challenge.Prepare()); scene.Surface.Storage.OwnerMode.Challenge = true;
+        scene.Subscribers.MySubscriber.Value = 123;
+        BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Participant(2).Span.Slice(4, 4), 123);
+        var calls = new List<string>(); byte[] packet = [1, 0x25, 8, 0, 0, 0, 1, 0];
+        using var transport = scene.Make(translateMetaSail: text => { calls.Add("이전:" + text); return text; });
+        var fixedReceiver = transport.Dispatch.SnapshotReceiver(0x25)!;
+        var first = Assert.Throws<InvalidOperationException>(() => fixedReceiver.Invoke(0, null, packet));
+        Assert.Contains("안내", first.Message);
+        var rebound = scene.Make(network: transport.SharedNetwork(), translateMetaSail: text => { calls.Add("현재:" + text); return text; });
+        Assert.Same(transport, rebound); var second = Assert.Throws<InvalidOperationException>(() => fixedReceiver.Invoke(0, null, packet));
+        Assert.Contains("안내", second.Message);
+        Assert.Equal(new[] { "이전:You have been kicked off!", "현재:You have been kicked off!" }, calls);
     }
 
     /// <summary>모드 밖에서는 장치를 선택하지 않으며 다른 CS 장치는 기록 전에 거부한다.</summary>
