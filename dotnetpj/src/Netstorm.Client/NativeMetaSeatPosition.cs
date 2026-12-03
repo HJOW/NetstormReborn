@@ -20,23 +20,28 @@ public static class NativeMetaSeatPosition
     /// <summary>실제 장기 저장소의 현재 C 프레임과 SHP 포구·현재 렌더러를 빌려 계산한다.</summary>
     public static float[] CalculateCurrent(ClientChallengeGlobals challenge, RawSurfaceStorage storage, ClientCameraGlobals camera, ReadOnlyMemory<byte> participant, uint battle, uint seat)
         => Calculate(challenge, participant, battle, seat, camera.RendererView,
-            type => storage.Frames[checked((int)type)].Run((byte)'C').First,
-            (type, frame) =>
+            type => CurrentFirstFrame(storage, type), (type, frame) => CurrentMuzzle(storage, type, frame));
+
+    /// <summary>실제 현재 TYPE의 C 방향 첫 프레임을 조회한다.</summary>
+    public static int CurrentFirstFrame(RawSurfaceStorage storage, uint type) => storage.Frames[checked((int)type)].Run((byte)'C').First;
+
+    /// <summary>실제 현재 TYPE·SHP의 범위 진단 뒤 선택된 포구를 읽는다.</summary>
+    public static float[] CurrentMuzzle(RawSurfaceStorage storage, uint type, int frame)
+    {
+        OriginalTypeRecord record = storage.Types[checked((int)type)]; SquidDisplayShape shape = storage.Shapes[checked((int)type)];
+        var access = new RiftShapeAccessHooks
+        {
+            TypeNumber = selected => selected.Token, FrameError = storage.RecordDisplayFrameError, Assertion = storage.AssertDisplay,
+            Shape = (selected, currentFrame) =>
             {
-                OriginalTypeRecord record = storage.Types[checked((int)type)]; SquidDisplayShape shape = storage.Shapes[checked((int)type)];
-                var access = new RiftShapeAccessHooks
-                {
-                    TypeNumber = selected => selected.Token, FrameError = storage.RecordDisplayFrameError, Assertion = storage.AssertDisplay,
-                    Shape = (selected, currentFrame) =>
-                    {
-                        SquidDisplayShape current = storage.Shapes[checked((int)selected)];
-                        if (!current.Loaded || currentFrame < 0 || currentFrame >= current.Frames.Count)
-                            throw new ArgumentOutOfRangeException(nameof(currentFrame), "메타 좌석 진단복귀 뒤 SHP 포구 물리 범위");
-                        SquidDisplayFrame header = current.Frames[currentFrame]; return [header.MuzzleX, header.MuzzleY];
-                    },
-                };
-                return RawRiftShapeAccess.ReadFrame(new(type, record.Flags1, shape.FrameCount, shape.Loaded, record.MaxHitPoints), frame, 0, access);
-            });
+                SquidDisplayShape current = storage.Shapes[checked((int)selected)];
+                if (!current.Loaded || currentFrame < 0 || currentFrame >= current.Frames.Count)
+                    throw new ArgumentOutOfRangeException(nameof(currentFrame), "메타 좌석 진단복귀 뒤 SHP 포구 물리 범위");
+                SquidDisplayFrame header = current.Frames[currentFrame]; return [header.MuzzleX, header.MuzzleY];
+            },
+        };
+        return RawRiftShapeAccess.ReadFrame(new(type, record.Flags1, shape.FrameCount, shape.Loaded, record.MaxHitPoints), frame, 0, access);
+    }
 
     /// <summary>현재 참가자·전투·카메라와 실제 포구 장치를 빌려 좌표 두 개를 반환한다.</summary>
     public static float[] Calculate(ClientChallengeGlobals challenge, ReadOnlyMemory<byte> participant, uint battle, uint seat, RawCameraViewState camera, Func<uint, int> firstFrame, Func<uint, int, float[]> muzzle)

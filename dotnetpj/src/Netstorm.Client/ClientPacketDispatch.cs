@@ -476,8 +476,9 @@ public static class ClientPacketDispatch
             Owner = () => game.Player.BattleOwner,
             // 원문 Ch.cpp의 현재 battle/좌석 진단 장치다.
             Assertion = assertion,
-            // 진입 옛 전투/현재 슬롯 효과 장치다. 실제 효과 장치가 없으므로 명시 실패한다.
-            Kick = (_, _) => throw new InvalidOperationException("메타 참가자 이동의 실제 슬롯 효과 미연결(R6)"),
+            // 현재 전투와 슬롯의 실제 지면·위치 음향 장치를 선택한다.
+            Kick = (battle, slot) => ClientMetaSlotEffects.Explode(challenge, game, surface.Storage, battle, slot,
+                (x, y, name) => (metaDevices.MoveAudio?.SoundAt ?? throw new InvalidOperationException("메타 슬롯 효과의 실제 위치 음향 미연결(R6)"))(x, y, name)),
             // 캡처 Battle+4 식별자의 실제 특정 표시 갱신 장치다. 실제 표시 장치가 없으므로 명시 실패한다.
             Battle = battle => (metaDevices.UpdateBattle ?? (_ => throw new InvalidOperationException("메타 참가자 이동의 실제 전투 표시 미연결(R6)")))(battle),
             // 쫓겨남은 원문 우선순위1의 전역 효과음을 고른다.
