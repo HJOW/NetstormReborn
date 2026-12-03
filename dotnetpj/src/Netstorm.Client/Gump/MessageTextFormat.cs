@@ -116,6 +116,16 @@ public static class MessageTextFormat
         pattern = Cut(pattern); Validate(pattern, withName ? "sd" : "d");
         return withName ? Render(pattern, CurrentName(name), amount) : Render(pattern, amount);
     }
+    /// <summary>원문 두 signed 정수 인자의 현재 BYTE 서식을 작성한다.</summary>
+    public static string TwoIntegers(string pattern, int first, int second)
+    {
+        pattern = Cut(pattern); Validate(pattern, "dd"); return Render(pattern, first, second);
+    }
+    /// <summary>원문 signed 정수 한 개의 현재 BYTE 서식을 작성한다.</summary>
+    public static string Integer(string pattern, int value)
+    {
+        pattern = Cut(pattern); Validate(pattern, "d"); return Render(pattern, value);
+    }
     /// <summary>원문 IDIV의 signed 시간/분/초 세 인자를 CRT 정수 서식으로 작성한다.</summary>
     public static string Time(string pattern, int hours, int minutes, int seconds)
     {
