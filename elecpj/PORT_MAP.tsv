@@ -211,5 +211,5 @@ cpppj/src/root/SocketDevice.cpp	root	main/root-socket-device.js	344cf3393dc0bb06
 cpppj/src/root/TransceiverInternals.h	root	src/root/transceiver-internals.js	d1e53e49c64d089a8e531d531e17434d7130d83e	port	[root-server] E1643 현재 고정 Node/초기값·최외곽 guard·헤더/하위WORD·집합 폐기7f/80/손상/중첩 정책. 집중5/Electron484/lint. 실제 Transport owner/할당/수신/송신은 후속. docs/elecpj-root-transceiver-internals-1643-20261203.md
 cpppj/src/root/TransceiverReceive.cpp	root			todo	[root-server]
 cpppj/src/root/TransceiverSend.cpp	root			todo	[root-server]
-cpppj/src/root/TransceiverTransport.cpp	root			todo	[root-server]
+cpppj/src/root/TransceiverTransport.cpp	root	src/root/transceiver-transport.js	9971c3cd9b0a7ef5f52a0cbe5e2511054357004a	partial	[root-server] E1644 실제 Node/소켓 owner·두 시각/ff·번호 공개/실패·CCh 이전·2번 종료/깊이·기본 반납. 집중6/Electron490·정기Node26 7143/lint. Receive/Send/Flush/Pump·서버 owner는후속. docs/elecpj-root-transceiver-owner-1644-20261203.md
 cpppj/src/root/main.cpp	root			todo	[root-server]
