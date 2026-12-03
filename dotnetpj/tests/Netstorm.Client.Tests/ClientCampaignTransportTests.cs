@@ -51,13 +51,13 @@ public sealed class ClientCampaignTransportTests
             Func<uint>? wallMilliseconds = null,
             List<(bool Outgoing, PacketConnection Node, byte[] Packet, ushort Length)>? records = null,
             MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action? refreshMetaInfo = null,
-            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action<uint, uint>? updateMetaParticipant = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null)
+            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action<uint, uint>? updateMetaParticipant = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, IWallClock? wallClock = null)
         {
             wallMilliseconds ??= () => 100u;
             records ??= [];
             return ClientCampaignTransport.Make(Game, Connections, Surface, Chat, _ => { }, (_, _, _) => { },
                 new() { WallSeconds = () => 100.0, FrameNumber = () => 100, Server = () => Game.Authority.Server, EraseStatus = (_, _) => { } },
-                Challenge, role, Clock, wallMilliseconds,
+                Challenge, role, wallClock ?? Clock, wallMilliseconds,
                 (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant, translateMetaSail, noteMetaSail, metaGuySound, moveMetaParticipant, metaMoveAudio, refreshMetaBattleChatMembers, refreshMetaBattleChatMode, constructMetaParticipant, addMetaParticipantChat);
         }
     }
@@ -465,6 +465,16 @@ public sealed class ClientCampaignTransportTests
         uint expected = unchecked((uint)scene.Clock.WallSeconds(wall));
         Assert.Equal(expected, transport.InternalTransport.Client.Received);
         Assert.Equal(expected, transport.InternalTransport.Client.Heartbeat);
+    }
+
+    /// <summary>실제 Client 장기 시계를 빌리므로 수송 생성 뒤 바뀐 원점도 접속 시각에 반영한다.</summary>
+    [Fact]
+    public void NowHookUsesCurrentSurfaceClockAfterReinitialize()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { }); uint wall = 123456;
+        var clock = scene.Surface.Clock.Clock; using var transport = scene.Make(wallMilliseconds: () => wall, wallClock: clock);
+        clock.Initialize(100000); transport.InternalTransport.RegisterLogin((_, _, _) => { }); transport.Serve(6799); transport.Connect(new byte[20], 6799);
+        Assert.Equal(23u, transport.InternalTransport.Client.Received); Assert.Equal(23u, transport.InternalTransport.Client.Heartbeat);
     }
 
     /// <summary>종료 후크는 원문 flags 0x40만 세운다. 0.967에서 추가됐다.</summary>

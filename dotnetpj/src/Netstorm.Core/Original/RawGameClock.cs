@@ -27,7 +27,7 @@ public struct FrameTime
 }
 
 // 게임 시각과 프레임 간격을 계산하고 중첩 정지 시간을 제외하는 시계다. OS 시계는 외부에서 공급한다. 2026-11-07 F2d 게임 시계 이식에서 추가됐다.
-public sealed class GameClock
+public sealed class GameClock : Netstorm.Core.Display.IWallClock
 {
     /// <summary>원본 밀리초 나머지를 초로 환산하는 배율이다. 2026-11-07 F2d 게임 시계 이식에서 추가됐다.</summary>
     private const double MillisecondSeconds = 0.001;

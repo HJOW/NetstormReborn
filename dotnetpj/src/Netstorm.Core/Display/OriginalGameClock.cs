@@ -4,7 +4,7 @@ namespace Netstorm.Core.Display;
 /// 10.78의 DWORD 벽시계·게임 시계와 중첩 정지 누계를 복원한다.
 /// 밀리초 공급과 초기 원점/epoch는 호출자가 맡고, 부동소수 연산 순서는 원본 53비트 x87을 따른다.
 /// </summary>
-public sealed class OriginalGameClock
+public sealed class OriginalGameClock : IWallClock
 {
     /// <summary>원본 epoch 초를 DWORD 밀리초에 더하는 배율.</summary>
     private const uint MillisecondsPerSecond = 1000;

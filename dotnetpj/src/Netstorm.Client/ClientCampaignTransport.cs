@@ -17,10 +17,10 @@ public sealed record ClientTransportGlobals
     public ClientGameplayGlobals Game { get; init; }
 
     /// <summary>원점/정지 상태를 복제하지 않는 실제 Client 시계다.</summary>
-    public OriginalGameClock Clock { get; init; }
+    public IWallClock Clock { get; init; }
 
     /// <summary>같은 세 소유권을 함께 보유한다. 명목 토큰으로 대신하지 않는다. 0.967에서 추가됐다.</summary>
-    public ClientTransportGlobals(ClientPlayerRecords players, ClientGameplayGlobals game, OriginalGameClock clock)
+    public ClientTransportGlobals(ClientPlayerRecords players, ClientGameplayGlobals game, IWallClock clock)
     {
         ArgumentNullException.ThrowIfNull(players);
         ArgumentNullException.ThrowIfNull(game);
@@ -65,6 +65,7 @@ public static class ClientCampaignTransport
     /// <param name="translateMetaSail">현재 메타 안내와 참가자 이름표의 표시용 번역이다.</param>
     /// <param name="noteMetaSail">현재 객체에 항해 오류 안내를 붙인다.</param>
     /// <param name="metaGuySound">메타 전투 옵션 확인 음향을 재생한다.</param>
+    /// <param name="installCurrentDefaults">지정하면 같은 분배기에 제품 Game의 전체 현재 수신 장치를 설치한다.</param>
     /// <returns>같은 기본 표를 채우고 Source 장부에 공개한 실제 수송이다.</returns>
     public static CompositeMissionTransport Make(
         ClientGameplayGlobals game,
@@ -76,7 +77,7 @@ public static class ClientCampaignTransport
         ConnectionActivityHooks activity,
         ClientChallengeGlobals challenge,
         CompositeTransportRole role,
-        OriginalGameClock clock,
+        IWallClock clock,
         Func<uint> wallMilliseconds,
         Action<bool, PacketConnection, ReadOnlyMemory<byte>, ushort> record,
         MissionNetwork? existing,
@@ -84,7 +85,7 @@ public static class ClientCampaignTransport
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
         Action? refreshMetaInfo = null,
-        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null)
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action<RawPacketDispatch>? installCurrentDefaults = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(connections);
@@ -128,7 +129,9 @@ public static class ClientCampaignTransport
             transport.RebindWorld(role, players, server, hooks, globals);
         }
 
-        ClientPacketDispatch.InstallDefaults(transport.Dispatch, game, connections, surface, chat, receive, assertion, activity, challenge,
+        // 제품 부모가 있으면 그 전체 현재 장치를 한 번만 설치하고, 독립 수송은 기존 인자를 사용한다.
+        if (installCurrentDefaults is not null) installCurrentDefaults(transport.Dispatch);
+        else ClientPacketDispatch.InstallDefaults(transport.Dispatch, game, connections, surface, chat, receive, assertion, activity, challenge,
             refreshMetaObject: refreshMetaObject, updateMetaBattle: updateMetaBattle, updateMetaParticipant: updateMetaParticipant, refreshMetaInfo: refreshMetaInfo, createMetaBattle: createMetaBattle, leaveMetaBattle: leaveMetaBattle, forgetMetaChat: forgetMetaChat, leaveMetaParticipant: leaveMetaParticipant, translateMetaSail: translateMetaSail, noteMetaSail: noteMetaSail, metaGuySound: metaGuySound, moveMetaParticipant: moveMetaParticipant, metaMoveAudio: metaMoveAudio, refreshMetaBattleChatMembers: refreshMetaBattleChatMembers, refreshMetaBattleChatMode: refreshMetaBattleChatMode, constructMetaParticipant: constructMetaParticipant, addMetaParticipantChat: addMetaParticipantChat);
         connections.PacketSources.Publish(transport);
         return transport;
