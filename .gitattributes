@@ -2620,3 +2620,8 @@ elecpj/tools/root-guild-management-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-command-detail-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-command-detail-cpp-20261204.json text eol=lf
 elecpj/tools/root-command-detail-probe.cpp text eol=lf
+
+# 관리자 페이지의 실제 관측과 출처 해시를 보존한다.
+elecpj/tests/fixtures/root-challenge-command-admin-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-challenge-command-admin-cpp-20261204.json text eol=lf
+elecpj/tools/root-challenge-command-admin-probe.cpp text eol=lf

@@ -1,0 +1,18 @@
+{
+  "cppCommit": "43488d479be58e5f3612073052d32a865bd980fd",
+  "sourceSha256": {
+    "ChallengeCommandAdmin.cpp": "b3ef2ad0c16a14452ef602a4328eae684a309d6e0d44d28aff90d712300a5d22",
+    "ChallengeCommands.cpp": "766cc2f6575b9c03d716d3dacf07633c3c8cf1800deb769c790034d99cce6fcf",
+    "ChallengeSend.cpp": "d95798b53d12a2c2cf3be9628097633ae0e38e9a5476aa191af505413e68c879",
+    "CommandPages.cpp": "7fd1be098fb4381b073bd7eb3412f7f4c418225bba5aa890b1d5a1539796286a",
+    "SharedFiles.cpp": "109c6b7f79f39d0d715afa491661309e94c09e5d6af0ad377faa1c7ee4f997ad"
+  },
+  "probeSha256": "2db0ceee858d4d852375f64e889ed1e356b53982654516ee1c3e875d2a4c34f8",
+  "executableSha256": "389b44161c11309dc3baab0e077bbb1d325eb9a80a7e16f7dd70f3d1b0f9aae0",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "3352e91bb81fb5a565328407876aaa90693465d29b5af70a8a81dfb8c7bbf544",
+  "rows": 38,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 CPP 관리자 페이지38사례·TCP2peer. 전체 CCh/scratch/확장·wire 이벤트/사용자 저장 파일/EOF. 객체8BYTE 중 미작성1..3만 host 입력이며 제품 결과 정규화 없음. 명시 템플릿 접근은 실제 private 본문 포인터만 빌리며 제품을 수정하지 않는다. 게임/GUI/외부 서버 없음."
+}
