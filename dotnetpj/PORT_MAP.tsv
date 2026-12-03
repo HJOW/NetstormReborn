@@ -2563,3 +2563,4 @@ cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaParticipantSt
 cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Client/ClientMetaBattleObjects.cs	a526af5e42bf5ab7d68099f057139f4800125a2c	session
 cpppj/src/client/ClientChallengeImages.cpp	Netstorm.Client/ClientChallengeGlobals.ConvertImage.cs	f49b3c24baebfa188189461496986c8a7d3ed824	port
 cpppj/src/client/NativeCameraRig.cpp	Netstorm.Client/NativeCameraRig.cs	1399b6fe2d48cd7878793684536c6f95407271e3	session
+cpppj/src/client/NativeCameraRig.cpp	Netstorm.Client/NativeCameraRigFactory.cs	1399b6fe2d48cd7878793684536c6f95407271e3	session
