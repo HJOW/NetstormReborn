@@ -45,3 +45,6 @@ test('서버 진단은 비동기 경고를 정상 닫힘으로 확정하지 않�
     const s = scene(); s.options.throwOnAssert = 1; s.trace.assertion('normal','source',1); assert.equal(s.events.filter((event) => event[0] === 'warning').length, 1);
     const second = scene(); second.devices.warning = () => Promise.resolve(0); assert.throws(() => second.trace.assertion('pending','source',2), /동기 복귀/u); second.events.length = 0; second.trace.assertion('later','source',3); assert.deepEqual(second.events, []);
 });
+
+// 목록의 유효하지 않은 UTF-8도 C++ raw 문자열과 같은 물리 BYTE로 기록한다.
+test('서버 로그는 raw BYTE/첫NUL과 공유 버퍼 복사를 보존한다',()=>{const s=scene(),output=[];s.devices.output=(bytes)=>output.push(bytes);const source=Uint8Array.of(0x7e,0x72,0xff,0x80,13,10,0,65);s.trace.indentation=2;s.trace.log(0,source);assert.deepEqual(output.at(-1),Uint8Array.of(0x7e,0x72,32,32,0xff,0x80,10));source.fill(0);assert.equal(output.at(-1)[4],0xff);});

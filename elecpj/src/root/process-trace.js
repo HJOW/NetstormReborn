@@ -2,8 +2,8 @@
 
 // 실제 선택된 출력/OS 장치만 요구한다. 생성이나 억제된 로그에서 출력 대상을 열지 않는다.
 function need(device, name) { if (typeof device !== 'function') throw new Error('R 프로세스 진단의 실제 장치 미연결:' + name); return device; }
-// 원문 C문자열의 첫 NUL까지 UTF-8 바이트를 만든다.
-function bytes(text) { return new TextEncoder().encode(String(text).split('\0', 1)[0]); }
+// 원문 C문자열의 첫 NUL까지 raw BYTE를 빌리고 문자열만 UTF-8로 인코딩한다.
+function bytes(text) { if(text instanceof Uint8Array){const end=text.indexOf(0);return text.subarray(0,end<0?text.length:end);}return new TextEncoder().encode(String(text).split('\0', 1)[0]); }
 // 표현식/추가정보는 첫 NUL 뒤를 보고서나 대화상자에 붙이지 않는다.
 function cstring(text) { return String(text).split('\0', 1)[0]; }
 

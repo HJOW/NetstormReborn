@@ -1,0 +1,20 @@
+{
+  "cppCommit": "9971c3cd9b0a7ef5f52a0cbe5e2511054357004a",
+  "sourceSha256": {
+    "Lifecycle.cpp": "ef631911054b8daf59630cdc583b7a306408b1a232907a01fb7b1be4b6a88318",
+    "Lifecycle.h": "7587effad63f4663d008c3aa8e9cea6554686a55eb1c684cec0e517a5417eee8",
+    "Server.cpp": "47e1aa2e1f9ff4f4df4498008ef8b58ca672ec9ee4125691c657c84f0dda0a1c",
+    "Configuration.cpp": "53226ccb415748afbacdbf7f235445bb2fec21b9c0aff3d1a716af4b99274853",
+    "Clock.cpp": "620685c33c5b72c9b8e33c5ec21a39fc1f88709df382d488407bcd3af49cd6c3",
+    "TransceiverTransport.cpp": "8e480396db0f552a18fdd661112045345b83d7ea0ecda17d6040d8be5b1da014",
+    "ChallengeStore.cpp": "45a5b8b3607cbeff9d170ad4cda6751b6867722587f85ce8a7009dd64b7b0ee9"
+  },
+  "probeSha256": "d876f61250fca4f3f8996f5d24c4659890b4d8e6d8d3fb3b24c3c4e9787d8d4c",
+  "executableSha256": "090c410174146ee1a689ed9793e575b93a3d4a638023bed63e927f92854a1ee1",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "3046ef2b0d609c5de164f0a5b2385710e9c756ea46e3b8d7ce7b0be18745eef6",
+  "rows": 10,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 CPP Server가 구성한 모듈의 시작/실패/재시작10사례. 실제 temp 파일·Clock.Initialize/우선순위/OS TCP listener. 모든 논리 번호표·선택 옵션/네트워크/프로세스 전역과 전체138패킷 등록표. OS PID는 명시 프로세스 입력이며 clock 현재값은 독립 불변조건으로 검사한다. 게임/GUI/외부 서버 없음."
+}
