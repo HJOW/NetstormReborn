@@ -88,6 +88,13 @@ public sealed partial class HostMissionAudio : IDisposable
         if (!ReferenceEquals(session, _soundSession)) throw new InvalidOperationException("주문 소환의 같은 실제 음향 Session 필요"); session.BuildBombSummonsWorldDevices(_wallSeconds);
     }
 
+    /// <summary>주문 장치 설치 전에 같은 음향 이름표로 효과 TYPE의 소리 토큰을 준비한다.</summary>
+    public void PrepareBombEffectTypes(HostSession session, IReadOnlyList<RiftTypeDefinition> definitions)
+    {
+        if (!ReferenceEquals(session, _soundSession)) throw new InvalidOperationException("주문 효과의 같은 실제 음향 Session 필요");
+        session.PrepareBombEffectTypes(definitions, _list.Lookup);
+    }
+
     /// <summary>같은 실제 미션의 Meltdown에 현재 이름표/전역 재생 장치를 빌린다.</summary>
     public void BindMeltdownWorld(HostSession session)
     {

@@ -26,10 +26,10 @@ public sealed partial class HostSession
     public IReadOnlyList<BombEffectType> WorldBombEffectTypes { get { RequireBombEffectWorld(); return _worldBombEffectTypes!; } }
     /// <summary>현재 실제 대상 예약 개수이며 별도 관측용 배열을 만들지 않는다.</summary>
     public int WorldBombEffectReservations { get { RequireBombEffectWorld(); return _worldBombEffectTargets is null ? 0 : 1; } }
-    /// <summary>같은 실제 자산/현재 비용·시간과 기존 생성/삭제·음향 장치를 한 번 조립한다.</summary>
-    public void BuildBombEffectWorldDevices(IReadOnlyList<RiftTypeDefinition> definitions, Func<string, uint> lookupSound, Action<uint, uint, uint, uint, uint, uint> sound)
+    /// <summary>상태 주문보다 먼저 현재 TYPE·효과 시간과 실제 음향 이름표를 준비한다.</summary>
+    public void PrepareBombEffectTypes(IReadOnlyList<RiftTypeDefinition> definitions, Func<string, uint> lookupSound)
     {
-        ArgumentNullException.ThrowIfNull(definitions); ArgumentNullException.ThrowIfNull(lookupSound); ArgumentNullException.ThrowIfNull(sound); RequireBombActivationWorld();
+        ArgumentNullException.ThrowIfNull(definitions); ArgumentNullException.ThrowIfNull(lookupSound); RequireWorldEffectLifetime();
         if (_worldBombEffect is not null) throw new InvalidOperationException("실제 주문 효과 중복 설치");
         var storage = _surfaceStorage ?? throw new InvalidOperationException("주문 효과 실제 Surface 미연결"); var types = _terrainPopTypes ?? throw new InvalidOperationException("주문 효과 실제 TYPE 미연결");
         if (storage.Source() is not IRawSurfaceSpellAssetSource source || !ReferenceEquals(source.Definitions, definitions)) throw new ArgumentException("주문 효과 같은 실제 자산 정의 필요", nameof(definitions));
@@ -45,6 +45,18 @@ public sealed partial class HostSession
             int kind = block + 70; if (kind >= details.Length) throw new ArgumentException("주문 효과 실제 자산 TYPE 범위", nameof(definitions));
             string? name = definitions[block].String("fireSound"); details[kind].Sound = string.IsNullOrEmpty(name) ? 0 : lookupSound(name);
         }
+        _worldBombEffectTypes = details;
+    }
+
+    /// <summary>같은 실제 자산/현재 비용·시간과 기존 생성/삭제·음향 장치를 한 번 조립한다.</summary>
+    public void BuildBombEffectWorldDevices(IReadOnlyList<RiftTypeDefinition> definitions, Func<string, uint> lookupSound, Action<uint, uint, uint, uint, uint, uint> sound)
+    {
+        ArgumentNullException.ThrowIfNull(definitions); ArgumentNullException.ThrowIfNull(lookupSound); ArgumentNullException.ThrowIfNull(sound); RequireBombActivationWorld();
+        if (_worldBombEffect is not null) throw new InvalidOperationException("실제 주문 효과 중복 설치");
+        var storage = _surfaceStorage ?? throw new InvalidOperationException("주문 효과 실제 Surface 미연결"); var types = _terrainPopTypes ?? throw new InvalidOperationException("주문 효과 실제 TYPE 미연결");
+        if (storage.Source() is not IRawSurfaceSpellAssetSource source || !ReferenceEquals(source.Definitions, definitions)) throw new ArgumentException("주문 효과 같은 실제 자산 정의 필요", nameof(definitions));
+        if (_worldBombEffectTypes is null) PrepareBombEffectTypes(definitions, lookupSound);
+        BombEffectType[] details = _worldBombEffectTypes!;
         var state = new BombEffectState
         {
             SharedSpentCounter = GameAux.ResourcePoolBox, CurrentBoss = () => { RequireBombEffectWorld(); return Gameplay.Authority.Boss ? 1u : 0; },

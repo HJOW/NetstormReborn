@@ -8,6 +8,12 @@ public sealed partial class HostSession
 {
     /// <summary>현재 Session 정기에 같은 장기 주문을 연결했는지다.</summary>
     private bool _worldBombRegularBound;
+    /// <summary>원문 Devastation의 첫 관문에서 이미 설치된 주문 정기를 거부한다.</summary>
+    public void EnsureDevastationNotConnected()
+    {
+        RequireWorldEffectLifetime();
+        if (_worldBombRegularBound) throw new InvalidOperationException("Devastation Session 중복 설치");
+    }
     /// <summary>현재 준비/반납을 확인한 뒤 같은 장기 본체를 반환한다.</summary>
     public RawBombRegular WorldBombRegular { get { RequireBombRegularWorld(); return _surfaceStorage!.BombRegular(); } }
     /// <summary>현재 권한/로컬owner와 같은 장기 패킷 헤더다.</summary>

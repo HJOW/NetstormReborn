@@ -21,6 +21,31 @@ public sealed partial class HostPriestWorldLiveTests
         // 수신자가 실제 읽을 낮은WORD만 같은 순서로 기록한다.
         for (int index = 0; index < targets.Length; index++) BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(10 + index * 2), (ushort)targets[index]); return packet;
     }
+
+    /// <summary>효과 표는 활성화보다 먼저 실제 음향을 읽고 후단 설치에서 같은 표를 재사용한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeBombEffectTypesPrepareBeforeActivationAndReuseSounds()
+    {
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session;
+        var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
+        int lookups = 0;
+        session.PrepareBombEffectTypes(definitions, _ => { lookups++; return 0x7abu; });
+        Assert.True(lookups > 0); Assert.Throws<InvalidOperationException>(() => session.WorldBombEffect);
+        PrepareBombTargets(scene); session.BuildBombActivationWorldDevices();
+        session.BuildBombEffectWorldDevices(definitions, _ => throw new InvalidOperationException("준비한 음향 재조회"), (_, _, _, _, _, _) => { });
+        int block = Enumerable.Range(0, definitions.Count).First(index => !string.IsNullOrEmpty(definitions[index].String("fireSound")));
+        Assert.Equal(0x7abu, session.WorldBombEffectTypes[block + 70].Sound);
+    }
+
+    /// <summary>주문 정기가 이미 설치되면 다른 Devastation 준비보다 앞에서 중복을 거부한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void NativeDevastationPreflightRejectsExistingRegular()
+    {
+        using var scene = new BombStrikeContext();
+        scene.Session.EnsureDevastationNotConnected(); PrepareBombRegular(scene);
+        var error = Assert.Throws<InvalidOperationException>(scene.Session.EnsureDevastationNotConnected);
+        Assert.Equal("Devastation Session 중복 설치", error.Message);
+    }
     /// <summary>조립의 현재 값 보존과 같은 누적/현재 비용·시간/반납을 확인한다.</summary>
     [Fact, SupportedOSPlatform("windows")]
     public void NativeBombEffectPreparationKeepsActualOwnersAndCurrentTypeFields()

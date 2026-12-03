@@ -12,10 +12,13 @@ public sealed partial class ClientHostGame
         if (_missionRuntime is null || !ReferenceEquals(_gameplay.RequireSession(), session)
             || !session.EditorCheckpointReady || session.EditorCheckpointRunning || !session.EditorWorldLoaded)
             throw new InvalidOperationException("Devastation 준비의 같은 완료 checkpoint와 Runtime 필요");
+        // 원문은 중복 정기를 먼저 거부하고 상태 주문보다 효과 TYPE와 음향을 먼저 준비한다.
+        session.EnsureDevastationNotConnected();
+        var audio = _missionAudio ?? throw new InvalidOperationException("Devastation 준비의 실제 장기 음향 미설치");
+        audio.PrepareBombEffectTypes(session, AssetTables.Definitions);
         // 현재 Native 상태·타이머와 실제 공간·플레어·펜스 및 진단을 연결한다.
         session.BuildBombStatusWorldDevices((expression, file, line) => WriteNativeDiagnosticLog(29, $"{expression} {file}:{line:x}"));
         // 같은 장기 음향의 벽시계와 현재 비행 장치를 소환 주문에 연결한다.
-        var audio = _missionAudio ?? throw new InvalidOperationException("Devastation 준비의 실제 장기 음향 미설치");
         audio.BindBombSummons(session);
         // 원본 준비 순서대로 소환 다음에 트리즌과 힐·하드너를 설치한다.
         session.BuildBombTreasonWorldDevices();
