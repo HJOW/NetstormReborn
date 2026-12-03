@@ -1,0 +1,12 @@
+{
+  "cppCommit": "43488d479be58e5f3612073052d32a865bd980fd",
+  "sourceSha256": "62a94f3943d7626f2c0331b873f209da60f9ac5a0b4c126cf39a627b0da4c6b6",
+  "probeSha256": "a2d7346fd96f5f0d46e3ef983f01901f447feb3adf9ea18f90e18d3cdfd5e5af",
+  "executableSha256": "27461c3ce139208ca1a2be5e3a5756a9a56e30e5869d0c49f44113e5e5b569ee",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "d8bbc3c86426d1a70bc3b5db7f9d9541337128b405b70e500b242e0f596331d4",
+  "rows": 83,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 CPP inline83행: Pair20·Signed6·Add48·Navigation9, 전체 raw BYTE/NUL/정수/치환 결과. 바이트 정규화·게임·GUI·소켓 IO 없음."
+}
