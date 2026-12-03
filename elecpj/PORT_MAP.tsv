@@ -201,7 +201,7 @@ cpppj/src/root/RootDirectory.cpp	root			todo	[root-server]
 cpppj/src/root/Routing.cpp	root	src/root/routing.js	27e5a762cd22f787e7860f5a05d05918da3dbebc	port	[root-server] E1652 현재 표 Relay/NULL 직접 호출·17h 원격188BYTE mirror·실제 진단/clock 입력. 집중4/Electron544/lint. 실제 전체 CCh/서버 owner는후속. docs/elecpj-root-routing-1652-20261203.md
 cpppj/src/root/Server.cpp	root			todo	[root-server]
 cpppj/src/root/ServerList.cpp	root	src/root/server-list.js	3451978bd86a0acff3a17341bb8fb4c456fd3bdd	port	[root-server] E1655 실제 raw 문자열·중복 앞 capacity·case 비대칭·stale checksum·78/79BYTE/포화 atoi. 실제 CRT270관측·집중5/Electron558/lint. 파일/최종 owner는후속. docs/elecpj-root-server-list-1655-20261203.md
-cpppj/src/root/ServerListFile.cpp	root			todo	[root-server]
+cpppj/src/root/ServerListFile.cpp	root	main/root-server-list-file.js;src/root/server-list.js	3451978bd86a0acff3a17341bb8fb4c456fd3bdd	adapt	[root-server] E1656 실제 Node binary 읽기·EOF 이전BYTE 중복/긴 줄/CRLF·사용자 Saves 쓰기·부분 실패/close·설치 원본 보존. 집중4/통합9/Electron558/lint. SharedFileStorage/최종 owner는후속. docs/elecpj-root-server-list-file-1656-20261203.md
 cpppj/src/root/SharedFileStorage.cpp	root			todo	[root-server]
 cpppj/src/root/SharedFiles.cpp	root			todo	[root-server]
 cpppj/src/root/SharedFilesDetail.h	root			todo	[root-server]
