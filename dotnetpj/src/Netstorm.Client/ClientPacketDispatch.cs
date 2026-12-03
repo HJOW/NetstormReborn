@@ -21,6 +21,8 @@ public static class ClientPacketDispatch
         public Action<uint, uint>? UpdateParticipant;
         /// <summary>현재 공유 NSInfo의 실제 표시 갱신이다.</summary>
         public Action? RefreshInfo;
+        /// <summary>현재 메타 전투 생성의 실제 공장·Rig 장치 조회다.</summary>
+        public Func<ClientMetaBattleCreateHooks>? CreateBattle;
     }
     /// <summary>분배기 수명과 같은 장치이며 별도 수송이나 UI의 수명을 붙잡지 않는다.</summary>
     private static readonly ConditionalWeakTable<RawPacketDispatch, MetaDisplayDevices> MetaDevices = new();
@@ -38,6 +40,7 @@ public static class ClientPacketDispatch
     /// <param name="updateMetaBattle">지정한 전투 하나의 현재 실제 갱신이다.</param>
     /// <param name="updateMetaParticipant">지정 참가자와 마스크의 현재 실제 갱신이다.</param>
     /// <param name="refreshMetaInfo">현재 공유 NSInfo의 실제 표시 갱신이다.</param>
+    /// <param name="createMetaBattle">현재 메타 전투 생성의 실제 공장·Rig 장치다.</param>
     /// <returns>장기 기본 표·41h·로그인·설정·버전·기술·변수·Native gameplay 묶음이 설치된 실제 분배기다.</returns>
     /// <remarks>2026-11-23 0.897에서 R4-6 전송·수신 묶음용으로 추가하고 0.898에서 설정·버전·기술·변수 묶음을, 0.899에서 Native gameplay 6종 묶음을, 0.934에서 장기 기본 18행을, 0.964에서 Carrier/Construction 묶음을, 0.966에서 장기 CS 묶음(0x7b·0x7c)을, 0.969에서 연결 종료 2번을, 0.970에서 전투 시작 1a/1b를, 0.971에서 로컬 서버 발견 0x66·메타 geometry 0x26을, 0.973에서 챌린지 로그인 응답 0x1d를, 0.974에서 Root 로그인 응답 0x0f를, 0.975에서 전투 설명 0x71·참가자 제거 0x21을, 0.977에서 참가자 이름 0x88·전투 옵션 0x67을, 0.978에서 참가자 추가 0x20·참가자 이동 0x22를, 0.979에서 전투 생성 0x23·전투 제거 0x24·항해 오류 0x25를 이었다. 근거: R4-6 남음의 "공통 41h가 Root.ReceiveNativePacketChat을 부르는 전송 설치"와 "NativeLoginPacketReceivers의 실제 MonoGame Root 설치 호출"과 InstallClientPacketDefaults의 기본 18행·Carrier/Construction 고정 F·장기 CS·2번·1a/1b·0x66·0x26·0x1d·0x0f·0x71·0x21·0x88·0x67·0x20·0x22·0x23·0x24·0x25 수신기다. 호스트는 10.78만 다루므로 판본을 고정한다. 종료/닫기/반납은 R11 수송에서 잇는다.</remarks>
     public static RawPacketDispatch Build(
@@ -60,7 +63,8 @@ public static class ClientPacketDispatch
         Action<uint>? refreshMetaObject = null,
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
-        Action? refreshMetaInfo = null)
+        Action? refreshMetaInfo = null,
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null)
     {
         ArgumentNullException.ThrowIfNull(dispatch);
         ArgumentNullException.ThrowIfNull(game);
@@ -72,7 +76,7 @@ public static class ClientPacketDispatch
         ArgumentNullException.ThrowIfNull(activity);
         ArgumentNullException.ThrowIfNull(challenge);
         var packet = new RawPacketDispatch(OriginalEdition.Patch1078, dispatch);
-        InstallDefaults(packet, game, connections, surface, chat, receive, assertion, activity, challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo);
+        InstallDefaults(packet, game, connections, surface, chat, receive, assertion, activity, challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, createMetaBattle);
         return packet;
     }
 
@@ -97,6 +101,7 @@ public static class ClientPacketDispatch
     /// <param name="updateMetaBattle">지정 전투의 실제 갱신이다. 없으면 선택 위치에서 실패한다.</param>
     /// <param name="updateMetaParticipant">지정 참가자의 실제 갱신이다. 없으면 선택 위치에서 실패한다.</param>
     /// <param name="refreshMetaInfo">현재 공유 NSInfo 갱신이다. 없으면 선택 위치에서 실패한다.</param>
+    /// <param name="createMetaBattle">현재 메타 전투 생성 장치다. 없으면 선택 위치에서 실패한다.</param>
     public static void InstallDefaults(
         RawPacketDispatch packet,
         ClientGameplayGlobals game,
@@ -117,7 +122,8 @@ public static class ClientPacketDispatch
         Action<uint>? refreshMetaObject = null,
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
-        Action? refreshMetaInfo = null)
+        Action? refreshMetaInfo = null,
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null)
     {
         ArgumentNullException.ThrowIfNull(packet);
         ArgumentNullException.ThrowIfNull(game);
@@ -129,7 +135,7 @@ public static class ClientPacketDispatch
         ArgumentNullException.ThrowIfNull(activity);
         ArgumentNullException.ThrowIfNull(challenge);
         MetaDisplayDevices metaDevices = MetaDevices.GetValue(packet, static _ => new());
-        metaDevices.RefreshObject = refreshMetaObject; metaDevices.UpdateBattle = updateMetaBattle; metaDevices.UpdateParticipant = updateMetaParticipant; metaDevices.RefreshInfo = refreshMetaInfo;
+        metaDevices.RefreshObject = refreshMetaObject; metaDevices.UpdateBattle = updateMetaBattle; metaDevices.UpdateParticipant = updateMetaParticipant; metaDevices.RefreshInfo = refreshMetaInfo; metaDevices.CreateBattle = createMetaBattle;
         ClientPacketDefaultObservers.Install18(packet, surface.Storage);
         ClientChatPacketReceiver.Install(game, surface, connections, chat, packet, receive);
         NativeLoginPacketReceivers.Install(game, connections, packet, assertion, activity);
@@ -470,8 +476,8 @@ public static class ClientPacketDispatch
             // 마지막 현재 CS 이름표 서식 장치다. 실제 표시 장치가 없으므로 명시 실패한다.
             RebuildName = _ => throw new InvalidOperationException("메타 참가자 이동의 실제 이름표 미연결(R6)"),
         });
-        // 0x23 메타 전투 생성을 같은 기본 표에 잇는다. CS·진단·로그는 실제 장기 장치이며 공장·표시는 후속에 묶는다. 0.979에서 추가됐다.
-        ClientMetaBattleCreate.Install(packet, new ClientMetaBattleCreateHooks
+        // 0x23 메타 전투 생성은 현재 실제 공장 장치를 선택하며 미설치 시 명시적으로 실패한다. 0.979에서 추가하고 1.555에서 실제 장치를 연결했다.
+        var battleCreateFallback = new ClientMetaBattleCreateHooks
         {
             // 같은 실제 CS 전투10 기록 owner다.
             Challenge = challenge,
@@ -491,7 +497,9 @@ public static class ClientPacketDispatch
             Pop = (_, _, _, _) => throw new InvalidOperationException("메타 전투 생성의 실제 가상 부모 미연결(R6)"),
             // 같은 객체/지연10 Rig 생성 장치다. 실제 Rig 장치가 없으므로 명시 실패한다.
             Animate = (_, _) => throw new InvalidOperationException("메타 전투 생성의 실제 Rig 미연결(R6)"),
-        }, () => surface.Storage.OwnerMode.Challenge);
+        };
+        ClientMetaBattleCreate.Install(packet, battleCreateFallback, () => surface.Storage.OwnerMode.Challenge,
+            () => metaDevices.CreateBattle?.Invoke() ?? battleCreateFallback);
         // 0x24 메타 전투 삭제를 같은 기본 표에 잇는다. CS·진단·로그는 실제 장기 장치이며 하차는 후속에 묶는다. 0.979에서 추가됐다.
         ClientMetaBattleRemove.Install(packet, new ClientMetaBattleRemoveHooks
         {

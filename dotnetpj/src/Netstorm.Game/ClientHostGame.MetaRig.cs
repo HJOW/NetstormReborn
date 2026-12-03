@@ -16,6 +16,11 @@ public sealed partial class ClientHostGame
     public void RefreshNativeMetaObject(uint sid) => NativeMetaDevices().RefreshObject(sid);
     /// <summary>현재 화면 플래그와 투영을 읽어 지정 전투만 갱신한다.</summary>
     public void UpdateNativeMetaBattle(uint battle) => NativeMetaDevices().UpdateBattle(battle, _driver.Screen.Flags);
+    /// <summary>현재 게임의 실제 전투 공장·표시·Rig와 진단을 0x23 수신에 제공한다.</summary>
+    private ClientMetaBattleCreateHooks NativeMetaBattleCreateDevices() => new ClientMetaBattleObjects(_surfaceGlobals, _challenge,
+        () => new MetaProjectionView(_gameplay.Camera.RendererView, NativeMapView(), _driver.Screen.Width, _driver.Screen.Height),
+        () => (_mainMenu ?? throw new InvalidOperationException("메타 전투의 현재 Gump 장치 미설치")).Tree,
+        text => ErrorLog.Note("메타 전투 원문 진단 9: " + text)).Hooks();
     /// <summary>현재 UI와 화면 getter를 실제 참가자 표시 장치에 연결한다.</summary>
     private ClientMetaParticipantDevices NativeParticipantDevices() => new(_surfaceGlobals, _challenge, _localState,
             () => (_mainMenu ?? throw new InvalidOperationException("메타 참가자 현재 Gump 장치 미설치")).Tree,

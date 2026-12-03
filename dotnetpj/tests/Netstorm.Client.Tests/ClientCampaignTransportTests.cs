@@ -50,14 +50,15 @@ public sealed class ClientCampaignTransportTests
             CompositeTransportRole role = CompositeTransportRole.InternalMission,
             Func<uint>? wallMilliseconds = null,
             List<(bool Outgoing, PacketConnection Node, byte[] Packet, ushort Length)>? records = null,
-            MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action? refreshMetaInfo = null)
+            MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action? refreshMetaInfo = null,
+            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null)
         {
             wallMilliseconds ??= () => 100u;
             records ??= [];
             return ClientCampaignTransport.Make(Game, Connections, Surface, Chat, _ => { }, (_, _, _) => { },
                 new() { WallSeconds = () => 100.0, FrameNumber = () => 100, Server = () => Game.Authority.Server, EraseStatus = (_, _) => { } },
                 Challenge, role, Clock, wallMilliseconds,
-                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo);
+                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo, createMetaBattle);
         }
     }
 
@@ -77,6 +78,43 @@ public sealed class ClientCampaignTransportTests
         Assert.Throws<ArgumentNullException>(() => new CompositeMissionTransport(CompositeTransportRole.InternalMission, new byte[1620], null!, hooks, scene.Connections.Registry, new object()));
         Assert.Null(new MissionNetwork().Composite);
         Assert.Null(new MissionNetwork().Lifetime);
+    }
+
+    /// <summary>기존 고정 수신기는 수송 재결합 뒤에도 새 전투 생성 장치를 선택한다.</summary>
+    [Fact]
+    public void ReboundTransportUsesCurrentBattleCreationDevices()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { });
+        Assert.True(scene.Challenge.Prepare()); scene.Surface.Storage.OwnerMode.Challenge = true;
+        var calls = new List<string>();
+        ClientMetaBattleCreateHooks Hooks(string label) => new()
+        {
+            Challenge = scene.Challenge, Log = _ => { },
+            BattleType = () => { calls.Add(label); throw new InvalidOperationException(label); },
+        };
+        using var transport = scene.Make(createMetaBattle: () => Hooks("이전"));
+        var fixedReceiver = transport.Dispatch.SnapshotReceiver(0x23)!;
+        byte[] packet = new byte[20]; packet[1] = 0x23; packet[4] = 2;
+        Assert.Throws<InvalidOperationException>(() => fixedReceiver.Invoke(0, null, packet));
+        scene.Challenge.Battle(2).Span.Clear();
+        var rebound = scene.Make(network: transport.SharedNetwork(), createMetaBattle: () => Hooks("현재"));
+        Assert.Same(transport, rebound);
+        Assert.Throws<InvalidOperationException>(() => fixedReceiver.Invoke(0, null, packet));
+        Assert.Equal(new[] { "이전", "현재" }, calls);
+    }
+
+    /// <summary>모드 밖에서는 장치를 선택하지 않으며 다른 CS 장치는 기록 전에 거부한다.</summary>
+    [Fact]
+    public void BattleCreationRejectsDifferentCurrentChallenge()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { }); Assert.True(scene.Challenge.Prepare());
+        int selections = 0; var other = new ClientChallengeGlobals(); Assert.True(other.Prepare());
+        using var transport = scene.Make(createMetaBattle: () => { selections++; return new() { Challenge = other }; });
+        byte[] packet = new byte[20]; packet[1] = 0x23; packet[4] = 2;
+        transport.Dispatch.InvokeDirect(0x23, 0, null, packet); Assert.Equal(0, selections);
+        scene.Surface.Storage.OwnerMode.Challenge = true;
+        Assert.Throws<InvalidOperationException>(() => transport.Dispatch.InvokeDirect(0x23, 0, null, packet));
+        Assert.Equal(1, selections); Assert.Equal(0, scene.Challenge.Battle(2).Span[0]); Assert.Equal(0, other.Battle(2).Span[0]);
     }
 
     /// <summary>지원하지 않는 역할은 명시 실패하며 표를 바꾸지 않는다. 0.967에서 추가됐다.</summary>

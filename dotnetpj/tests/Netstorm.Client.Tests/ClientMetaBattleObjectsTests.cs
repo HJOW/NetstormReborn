@@ -4,6 +4,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
+using Netstorm.Net;
 using Netstorm.Tests;
 
 // 실제 세션과 표면에서 메타 전투 객체 공장과 Rig를 검증한다.
@@ -43,6 +44,24 @@ public sealed partial class HostPriestWorldLiveTests
             Assert.Equal(12f, BinaryPrimitives.ReadSingleLittleEndian(rig.Fields.Span[0x24..]));
             Assert.Equal(0f, BinaryPrimitives.ReadSingleLittleEndian(rig.Fields.Span[0x18..]));
             surface.Processes.Host().Kill(rig, 0x10); Assert.Equal(0, session.Kernel.Size());
+            // 같은 고정 수신기가 새 전투에만 실제 Runtime을 보유하고 공장을 호출한다.
+            var hooks = devices.Hooks(); var originalPin = hooks.Pin!; var originalCreate = hooks.Create!; int pins = 0;
+            hooks.Pin = () => { pins++; return originalPin(); };
+            hooks.Create = (type, flags) => { Assert.True(game.RuntimeCallActive(session)); return originalCreate(type, flags); };
+            var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new PacketDispatchHooks
+            { Now = () => 0, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } });
+            ClientMetaBattleCreate.Install(dispatch, new() { Challenge = challenge, Assertion = surface.Storage.AssertDisplay, Log = _ => { } },
+                () => surface.Storage.OwnerMode.Challenge, () => hooks);
+            byte[] packet = new byte[20]; packet[1] = 0x23; packet[4] = 4; packet[5] = 2;
+            BinaryPrimitives.WriteSingleLittleEndian(packet.AsSpan(0x0c), 10); BinaryPrimitives.WriteSingleLittleEndian(packet.AsSpan(0x10), 20);
+            dispatch.InvokeDirect(0x23, 0, null, packet); Assert.Equal(1, pins); Assert.False(game.RuntimeCallActive(session));
+            uint received = BinaryPrimitives.ReadUInt32LittleEndian(challenge.Battle(4).Span[0x20..]); Assert.NotEqual(0u, received);
+            dispatch.InvokeDirect(0x23, 0, null, packet); Assert.Equal(1, pins);
+            // 실제 공장 실패에서도 앞선 전투 기록은 유지하고 Runtime 대여는 반납한다.
+            hooks.Create = (_, _) => { Assert.True(game.RuntimeCallActive(session)); throw new InvalidOperationException("공장 실패"); };
+            packet[4] = 5; Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x23, 0, null, packet));
+            Assert.Equal(2, pins); Assert.False(game.RuntimeCallActive(session)); Assert.Equal(1, challenge.Battle(5).Span[0]);
+            session.DestroyWorldObject((int)received, 0); Assert.NotEqual(0, session.Pool.Slot((int)received)[11] & RawSidPool.FreeBit);
             session.DestroyWorldObject((int)sid, 0); session.DestroyWorldObject((int)animated, 0);
             Assert.NotEqual(0, session.Pool.Slot((int)sid)[11] & RawSidPool.FreeBit);
             Assert.NotEqual(0, session.Pool.Slot((int)animated)[11] & RawSidPool.FreeBit);

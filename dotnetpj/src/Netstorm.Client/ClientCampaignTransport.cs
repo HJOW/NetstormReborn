@@ -52,6 +52,7 @@ public static class ClientCampaignTransport
     /// <param name="updateMetaBattle">현재 지정 전투 하나의 실제 갱신이다.</param>
     /// <param name="updateMetaParticipant">현재 지정 참가자의 실제 갱신이다.</param>
     /// <param name="refreshMetaInfo">현재 공유 NSInfo의 실제 표시 갱신이다.</param>
+    /// <param name="createMetaBattle">현재 메타 전투의 실제 생성 장치다.</param>
     /// <returns>같은 기본 표를 채우고 Source 장부에 공개한 실제 수송이다.</returns>
     public static CompositeMissionTransport Make(
         ClientGameplayGlobals game,
@@ -70,7 +71,8 @@ public static class ClientCampaignTransport
         Action<uint>? refreshMetaObject = null,
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
-        Action? refreshMetaInfo = null)
+        Action? refreshMetaInfo = null,
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(connections);
@@ -115,7 +117,7 @@ public static class ClientCampaignTransport
         }
 
         ClientPacketDispatch.InstallDefaults(transport.Dispatch, game, connections, surface, chat, receive, assertion, activity, challenge,
-            refreshMetaObject: refreshMetaObject, updateMetaBattle: updateMetaBattle, updateMetaParticipant: updateMetaParticipant, refreshMetaInfo: refreshMetaInfo);
+            refreshMetaObject: refreshMetaObject, updateMetaBattle: updateMetaBattle, updateMetaParticipant: updateMetaParticipant, refreshMetaInfo: refreshMetaInfo, createMetaBattle: createMetaBattle);
         connections.PacketSources.Publish(transport);
         return transport;
     }

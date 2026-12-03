@@ -25,13 +25,22 @@ public sealed class ClientMetaBattleObjects
         _log = log ?? throw new ArgumentNullException(nameof(log));
     }
 
+    /// <summary>현재 같은 Session과 물리의 Runtime을 수신이 끝날 때까지 보유한다.</summary>
+    private IDisposable PinCurrent()
+    {
+        var session = _surface.Gameplay.RequireSession();
+        if (!ReferenceEquals(session.Pool, _surface.Storage.Pool) || !ReferenceEquals(session.LocalState, _surface.Clock.LocalState))
+            throw new InvalidOperationException("메타 전투 생성의 현재 Session·표면 불일치");
+        return _surface.Gameplay.PinCurrentRuntime(session);
+    }
+
     /// <summary>선택된 위치에서 실제 공장·풀·표시·Rig 효과를 실행하는 장치를 제공한다.</summary>
     public ClientMetaBattleCreateHooks Hooks()
     {
         var devices = _rig.Hooks();
         return new ClientMetaBattleCreateHooks
         {
-            Challenge = _challenge, Assertion = _surface.Storage.AssertDisplay, Log = _log,
+            Challenge = _challenge, Assertion = _surface.Storage.AssertDisplay, Log = _log, Pin = PinCurrent,
             BattleType = () => _challenge.BattleType,
             Create = (type, flags) => checked((uint)_surface.Storage.CreateAsset(type, flags)),
             Raw = devices.Gumps.Raw, SetKind = devices.SetKind, Pop = devices.Move,

@@ -36,6 +36,9 @@ public sealed class ClientMetaBattleCreateHooks
     /// <summary>같은 현재 전투 TYPE을 객체 생성 직전에 읽는다.</summary>
     public Func<uint>? BattleType { get; set; }
 
+    /// <summary>새 전투를 처리하는 동안 같은 실제 Runtime을 보유한다. 없으면 독립 본문이다.</summary>
+    public Func<IDisposable>? Pin { get; set; }
+
     /// <summary>현재 TYPE/flags2의 실제 공장 장치다.</summary>
     public Func<uint, uint, uint>? Create { get; set; }
 
@@ -160,6 +163,7 @@ public static class ClientMetaBattleCreate
         BinaryPrimitives.WriteUInt32LittleEndian(identity.AsSpan(0, 4), Read(bytes, 6));
         BinaryPrimitives.WriteUInt16LittleEndian(identity.AsSpan(4, 2), unchecked((ushort)Read(bytes, 10, 2)));
         var input = new ClientMetaBattleCreateData(id, identity, Read(bytes, 0xc), Read(bytes, 0x10), Read(bytes, 5, 1) & 2u);
+        using IDisposable? pin = hooks.Pin?.Invoke();
         Construct(record, input, hooks);
     }
 
@@ -167,7 +171,9 @@ public static class ClientMetaBattleCreate
     /// <param name="dispatch">같은 장기 분배기의 실제 공유 표다.</param>
     /// <param name="hooks">실제 CS·진단·공장·표시 장치다.</param>
     /// <param name="metamap">현재 메타맵 모드다. 없으면 독립 본문의 기존 호출 계약을 유지한다.</param>
-    public static void Install(RawPacketDispatch dispatch, ClientMetaBattleCreateHooks hooks, Func<bool>? metamap = null)
+    /// <param name="currentHooks">현재 실제 생성 장치를 고른다. 없으면 독립 호출의 장치를 쓴다.</param>
+    public static void Install(RawPacketDispatch dispatch, ClientMetaBattleCreateHooks hooks, Func<bool>? metamap = null,
+        Func<ClientMetaBattleCreateHooks>? currentHooks = null)
     {
         ArgumentNullException.ThrowIfNull(dispatch);
         ArgumentNullException.ThrowIfNull(hooks);
@@ -184,7 +190,10 @@ public static class ClientMetaBattleCreate
                 if (Need(hooks.Challenge).Current == 0)
                     NeedDelegate(hooks.Assertion)("CS", ".\\State.cpp", 0xce6);
             }
-            Receive(hooks, packet);
+            ClientMetaBattleCreateHooks selected = currentHooks?.Invoke() ?? hooks;
+            if (!ReferenceEquals(selected.Challenge, hooks.Challenge))
+                throw new InvalidOperationException("메타 전투 생성의 현재 CS 소유자 불일치");
+            Receive(selected, packet);
         });
     }
 }
