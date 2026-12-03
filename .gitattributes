@@ -2590,3 +2590,8 @@ elecpj/tools/root-shared-storage-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-command-pages-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-command-pages-cpp-20261204.json text eol=lf
 elecpj/tools/root-command-pages-probe.cpp text eol=lf
+
+# 관리 파일 공통 추출의 raw BYTE/stream 상태와 출처 해시를 보존한다.
+elecpj/tests/fixtures/root-shared-detail-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-shared-detail-cpp-20261204.json text eol=lf
+elecpj/tools/root-shared-detail-probe.cpp text eol=lf

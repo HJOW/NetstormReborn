@@ -204,7 +204,7 @@ cpppj/src/root/ServerList.cpp	root	src/root/server-list.js	3451978bd86a0acff3a17
 cpppj/src/root/ServerListFile.cpp	root	main/root-server-list-file.js;src/root/server-list.js	3451978bd86a0acff3a17341bb8fb4c456fd3bdd	adapt	[root-server] E1656 실제 Node binary 읽기·EOF 이전BYTE 중복/긴 줄/CRLF·사용자 Saves 쓰기·부분 실패/close·설치 원본 보존. 집중4/통합9/Electron558/lint. SharedFileStorage/최종 owner는후속. docs/elecpj-root-server-list-file-1656-20261203.md
 cpppj/src/root/SharedFileStorage.cpp	root	main/root-shared-file-storage.js	5a40ee379d7ce6d0f6f2ad3771da3b78757fa3da	port	[root-server] E1672 사용자 Saves/CWD/dataPrefix·실제 text stream/CRLF/EOF·signed 목록/IP writer. CPP36관측·집중5·Electron632/lint·정기 웹 Node26/22 각7143. 길드 writer/최종 owner는후속. docs/elecpj-root-shared-storage-1672-20261204.md
 cpppj/src/root/SharedFiles.cpp	root			todo	[root-server]
-cpppj/src/root/SharedFilesDetail.h	root			todo	[root-server]
+cpppj/src/root/SharedFilesDetail.h	root	src/root/shared-files-detail.js;main/root-shared-file-storage.js	052b2278fca8258813e26f43f0d9088a60116d7e	port	[root-server] E1674 실제 stream sentry/정수/char·필수값·현재 숫자 삽입/ENOMEM. CPP139행 전체 값/eof/fail/소비위치·실제 bad_alloc 일치·집중4·Electron649/lint. docs/elecpj-root-shared-detail-1674-20261204.md
 cpppj/src/root/SharedGuildFiles.cpp	root			todo	[root-server]
 cpppj/src/root/SharedGuildStorage.cpp	root			todo	[root-server]
 cpppj/src/root/SocketDevice.cpp	root	main/root-socket-device.js	344cf3393dc0bb06f0a80916b62e8a4ea69c6160	adapt	[root-server] E1638 TCP/E1639 UDP·현재64칸 Select·동일 native/토큰 이전·CCh·Native close. 실제 루프백17건. Node 이벤트/안전정수 토큰·현재 장치 오류로 OS 경계 적용. 최종 서버/앱 기동은 후속. docs/elecpj-root-udp-select-1639-20261203.md

@@ -1,0 +1,12 @@
+{
+  "cppCommit": "052b2278fca8258813e26f43f0d9088a60116d7e",
+  "sourceSha256": "ab1ae3002c0172d1a718643441135d7970b42e18b895a01135a8e5bcf509c4a2",
+  "probeSha256": "af8e5c1f17726dfdb8edcb14aae9b466e5cb5c0a6f589fa4f60fa96d934ab86c",
+  "executableSha256": "f3b7351bdf53f1aeefa4744f7f686eef5d377f543db9c04b375bb49d287bcf08",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "4c17181f166e8eeab4b40a50cc126bff7a6461c71e4b237b8e6c4dba66c540e2",
+  "rows": 139,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 CPP inline 공통 추출139행의 연속 int32/char/필수값·현재 stream eof/fail/소비위치·실제 bad_alloc 숫자 삽입. 바이트 정규화·게임·GUI·소켓 IO 없음."
+}
