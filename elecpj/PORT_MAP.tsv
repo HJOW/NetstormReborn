@@ -189,7 +189,7 @@ cpppj/src/root/PacketObservers.cpp	root			todo	[root-server]
 cpppj/src/root/PacketRecord.cpp	root			todo	[root-server]
 cpppj/src/root/PacketRegistration.cpp	root			todo	[root-server]
 cpppj/src/root/ParticipantState.cpp	root			todo	[root-server]
-cpppj/src/root/ProcessTrace.cpp	root			todo	[root-server]
+cpppj/src/root/ProcessTrace.cpp	root	src/root/process-trace.js	ec7dee19cf79da7380172289e0c6f749c1cb364b	adapt	[root-server] E1635 현재 모드/옵션·1024BYTE/색상/들여쓰기/개행·공유버퍼 재조회/OS writer 바이트 소유·진단NUL/signed/11.01·정상/실패 guard/동기 경고 경계 API. 집중6/공유 전체441·Root32·lint. 실제 사용자 파일/OS 장치는a1e후속. docs/elecpj-root-process-trace-1635-20261203.md
 cpppj/src/root/Random.h	root	src/root/random.js	7087ed4d688d3a77b3f8f8684bb3fd92709586ef	port	[root-server] E1632 같은 MSVC LCG/15비트 계산을 재사용하되 서버 초기1/Seed0/현재 상태를 Client와 독립 소유한다. 재시작 때 owner 유지하는 실제 서버 조립은 EL-9a1e. docs/elecpj-root-clock-1632-20261203.md
 cpppj/src/root/RemoteCommand.h	root			todo	[root-server]
 cpppj/src/root/RemoteCommandServer.cpp	root			todo	[root-server]
