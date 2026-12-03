@@ -31,4 +31,15 @@ public sealed partial class ClientHostGame
         _ = _mainMenu ?? throw new InvalidOperationException("메타 NSInfo의 현재 Gump 장치 미설치");
         NativeParticipantDevices().RefreshNsInfo(_nsInfoGlobals);
     }
+    /// <summary>현재 Session의 World 표시를 준비하고 같은 장기 CS의 메타 주기를 실행한다.</summary>
+    public void PollNativeMetaDisplay()
+    {
+        var startup=_startup ?? throw new InvalidOperationException("메타 주기의 실제 시작 장치 미설치");
+        var devices=new ClientMetaPollDevices(_surfaceGlobals,_challenge,_localState,_nsInfoGlobals,startup.Cloud,
+            ()=>(_mainMenu??throw new InvalidOperationException("메타 주기의 현재 Gump 장치 미설치")).Tree,
+            ()=>_htmlText??throw new InvalidOperationException("메타 주기의 현재 문자 장치 미설치"),
+            ()=>_driver.Screen,()=>new MetaProjectionView(_gameplay.Camera.RendererView,NativeMapView(),_driver.Screen.Width,_driver.Screen.Height),
+            ()=>NativeRenderer,TranslateNativeChatText);
+        devices.PollCurrent();
+    }
 }

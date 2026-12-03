@@ -2,6 +2,8 @@ using System.Buffers.Binary;
 using Netstorm.Client;
 using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
+using Netstorm.Client.Host;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
@@ -48,5 +50,41 @@ public sealed class ClientMetaPollDevicesTests
             ()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),value=>value));
         Assert.Throws<ArgumentException>(()=>new ClientMetaPollDevices(surface,new(),other,new(),new(),()=>throw new InvalidOperationException(),
             ()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),()=>throw new InvalidOperationException(),value=>value));
+    }
+
+    /// <summary>State Poll이 현재 Session·화면을 준비한 뒤 주기를 수행하고 실패 시 예약을 보존한다.</summary>
+    [Fact]
+    public void StatePollPreparesActualDisplayAndPreservesFailurePrefix()
+    {
+        var game=new ClientGameplayGlobals(); var local=new ClientLocalStateGlobals(game,new()); var templates=new CampaignTemplateStorage();
+        var surface=new ClientSurfaceGlobals(game,new(local),new(),()=>0,installDevices:owner=>owner.Storage.BindSerializationGlobals(templates.SerializationGlobals));
+        var challenge=new ClientChallengeGlobals(); Assert.True(challenge.Prepare()); var cloud=new ClientKencloudGlobals(); var ns=new ClientNsInfoGlobals();
+        RawCameraView.Initialize(game.Camera.Snapshot); RawCameraView.Initialize(game.Camera.RendererView);
+        var renderer=new Renderer(640,480); var screen=new Screen(640,480); ScreenRect map=new(3,4,600,450),selected=map;
+        var display=new ClientRendererDevices(game,surface,cloud,()=>renderer,()=>map); display.BindSurfaceDisplay();
+        var devices=new ClientMetaPollDevices(surface,challenge,local,ns,cloud,()=>throw new InvalidOperationException("UI 조회 금지"),
+            ()=>throw new InvalidOperationException("문자 조회 금지"),()=>screen,()=>new(game.Camera.RendererView,selected,640,480),()=>renderer,value=>value);
+        devices.PollCurrent(); Assert.Equal(0u,challenge.Projection.Calibrated);
+        game.Player.PlayerKnown=1; Assert.Throws<InvalidOperationException>(()=>devices.PollCurrent());
+        var session=new HostSession(surface.Kernel,new(17),new(23),sharedSurface:surface,sharedTemplates:templates);
+        using(var runtime=HostMissionRuntime.Create(session,surface.Storage,[]))
+        {
+            game.Player.PlayerKnown=1;
+            selected=new(5,6,500,400); Assert.Throws<InvalidOperationException>(()=>devices.PollCurrent()); Assert.Equal(0u,challenge.Projection.Calibrated);
+            selected=map; surface.Storage.OwnerMode.Challenge=true; local.MetaRebuild.Value=1; int third=0;
+            var state=new RawLocalMissionState(OriginalEdition.Patch1078,local.State,CampaignMissionStarting.BindGlobals(surface,new byte[80]),
+                new() {MetaFirst=devices.PollCurrent,MetaSecond=()=>throw new InvalidOperationException("전체 생성 미연결"),MetaThird=()=>third++});
+            state.Poll(); Assert.Equal(0u,local.MetaRebuild.Value); Assert.Equal(1u,challenge.Projection.Calibrated);
+            local.MetaRefresh.Value=1; Assert.Throws<InvalidOperationException>(()=>state.Poll()); Assert.Equal(1u,local.MetaRefresh.Value); Assert.Equal(0,third);
+        }
+        session.ReleasePlayerRecordViews();
+    }
+
+    /// <summary>예약 상태가 없어도 메타 모드의 실제 갱신 요청은 State Poll 대상으로 선택한다.</summary>
+    [Fact]
+    public void GameSelectsMetaWorkOnlyInMetaMode()
+    {
+        Assert.False(ClientHostGame.ShouldPollNativeMeta(false,1,1)); Assert.False(ClientHostGame.ShouldPollNativeMeta(true,0,0));
+        Assert.True(ClientHostGame.ShouldPollNativeMeta(true,1,0)); Assert.True(ClientHostGame.ShouldPollNativeMeta(true,0,1));
     }
 }

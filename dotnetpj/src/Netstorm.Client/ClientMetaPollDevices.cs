@@ -1,6 +1,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
+using Netstorm.Core.Original;
 
 // 메타 주기에 같은 장기 Client 물리와 현재 화면 장치를 공급한다.
 namespace Netstorm.Client;
@@ -59,5 +60,23 @@ public sealed class ClientMetaPollDevices
             Dirty=(rect,flags)=>_renderer().Invalidate(rect,flags),
         };
         NativeMetaPoll.Poll(globals,hooks);
+    }
+    /// <summary>현재 Session의 표시 뷰를 준비한 뒤 같은 화면 사본으로 원문 주기를 실행한다.</summary>
+    public void PollCurrent()
+    {
+        MetaProjectionView view=_view();
+        if(_surface.Gameplay.Player.PlayerKnown==0){Poll(view);return;}
+        HostSession session=_surface.Gameplay.RequireSession(); using IDisposable pin=_surface.Gameplay.PinCurrentRuntime(session);
+        if(!ReferenceEquals(session.Pool,_surface.Storage.Pool)||!ReferenceEquals(session.LocalState,_local))
+            throw new InvalidOperationException("메타 주기의 현재 Session·Surface·Client 불일치");
+        var camera=_surface.Gameplay.Camera.Snapshot; ScreenRect viewport=view.Viewport;
+        var selected=new SquidDisplayView {CameraX=camera.Pixels[0],CameraY=camera.Pixels[1],Zoom=unchecked((int)camera.Zoom),
+            Viewport=new(viewport.Left,viewport.Top,viewport.Right,viewport.Bottom)};
+        _surface.Storage.ConfigureCurrentDisplay(selected,new SurfaceDisplayHooks
+        {
+            Suppressed=()=>_renderer().FullRedrawPending,
+            Invalidate=(rect,flags)=>_renderer().Invalidate(new(rect.Left,rect.Top,rect.Right,rect.Bottom),flags),
+        });
+        Poll(view);
     }
 }

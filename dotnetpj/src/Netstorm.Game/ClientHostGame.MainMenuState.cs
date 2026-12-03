@@ -89,6 +89,9 @@ public sealed partial class ClientHostGame
             {
                 LogState = value => ErrorLog.Note("Native State " + value),
                 Assertion = () => throw new InvalidOperationException("Native 즉시 요청의 기존 첫DWORD 비영"),
+                MetaFirst = PollNativeMetaDisplay,
+                MetaSecond = () => throw new InvalidOperationException("메타맵 전체 생성의 실제 장치 미연결"),
+                MetaThird = RefreshNativeMetaNsInfo,
                 ParentState = selected => ClassifyNativeFortParent(selected) switch
                 {
                     NativeFortParentKind.Intro => InstallNativeIntroState(),
@@ -104,10 +107,13 @@ public sealed partial class ClientHostGame
     /// <summary>Fort 진입 next1/2/6이면 같은 분배기 Poll로 실제 부모를 부른다. 메뉴·인트로·메뉴4 관문은 건드리지 않는다.</summary>
     /// <param name="next">실제 다음 State 첫DWORD다.</param>
     /// <returns>Fort 진입이면 참이다.</returns>
-    /// <remarks>원문 `PollEditorState`의 `fort=next==1||next==2||next==6` 순서와 같다. 메타·LAN(19·20~38)은 R11에서 별도로 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    /// <remarks>원문 `PollEditorState`의 `fort=next==1||next==2||next==6` 순서와 같다. LAN(19·20~38)은 R11에서 별도로 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
     public static bool ShouldPollNativeFortParent(uint next) => next is 1 or 2 or 6;
 
-    /// <summary>현재 예약3/39~42와 같은 메뉴4·Fort 진입1/2/6만 실제 Tick에서 소비한다. 일반 미션은 별도 부모를 유지한다.</summary>
+    /// <summary>메타 모드에서 원본 Poll이 선택하는 재배치 또는 전체 갱신 요청이다.</summary>
+    public static bool ShouldPollNativeMeta(bool metamap, uint rebuild, uint refresh) => metamap && (rebuild != 0 || refresh != 0);
+
+    /// <summary>현재 메뉴·Fort 예약과 메타 갱신 예약을 실제 Tick에서 소비한다. 일반 미션은 별도 부모를 유지한다.</summary>
     private void PollNativeMainMenuState()
     {
         uint next = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span);
@@ -120,7 +126,8 @@ public sealed partial class ClientHostGame
                 CompleteNativeEditorInstall();
             return;
         }
-        if (next != 3 && next is not (>= 39 and <= 42) && !(next == 4 && _nativeStateDispatcher is not null)) return;
+        if (next != 3 && next is not (>= 39 and <= 42) && !(next == 4 && _nativeStateDispatcher is not null)
+            && !ShouldPollNativeMeta(_surfaceGlobals.Storage.OwnerMode.Challenge,_localState.MetaRebuild.Value,_localState.MetaRefresh.Value)) return;
         if (_nativeEditorTransport?.Dispatch.Registrations.ConnectionCallbackActive() == true) throw new InvalidOperationException("현재 Editor 패킷 callback 안의 Native Poll 금지");
         EnsureNativeStateDispatcher().Poll();
         // State3의 Fort continuation은 일반 메뉴 복원이 아닌 같은 Session 확정 경로다.
