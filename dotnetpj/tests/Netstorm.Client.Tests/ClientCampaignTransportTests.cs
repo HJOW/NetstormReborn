@@ -51,14 +51,14 @@ public sealed class ClientCampaignTransportTests
             Func<uint>? wallMilliseconds = null,
             List<(bool Outgoing, PacketConnection Node, byte[] Packet, ushort Length)>? records = null,
             MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action? refreshMetaInfo = null,
-            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null)
+            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null)
         {
             wallMilliseconds ??= () => 100u;
             records ??= [];
             return ClientCampaignTransport.Make(Game, Connections, Surface, Chat, _ => { }, (_, _, _) => { },
                 new() { WallSeconds = () => 100.0, FrameNumber = () => 100, Server = () => Game.Authority.Server, EraseStatus = (_, _) => { } },
                 Challenge, role, Clock, wallMilliseconds,
-                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo, createMetaBattle, leaveMetaBattle);
+                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat);
         }
     }
 
@@ -118,6 +118,29 @@ public sealed class ClientCampaignTransportTests
         var rebound = scene.Make(network: transport.SharedNetwork(), leaveMetaBattle: sid => calls.Add("현재:" + sid));
         Assert.Same(transport, rebound); fixedReceiver.Invoke(0, null, packet);
         Assert.Equal(new[] { "이전:7", "현재:8" }, calls);
+    }
+
+    /// <summary>실제 채팅 기록을 지운 뒤 하차가 실패하며 재결합 시 현재 저장소를 사용한다.</summary>
+    [Fact]
+    public void ReboundParticipantRemovalUsesCurrentChatRecords()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { });
+        Assert.True(scene.Challenge.Prepare()); scene.Surface.Storage.OwnerMode.Challenge = true;
+        Memory<byte> participant = scene.Challenge.Participant(2); participant.Span[0x64] = 1;
+        BinaryPrimitives.WriteUInt32LittleEndian(participant.Span.Slice(4, 4), 123);
+        var first = new ClientChatGlobals(OriginalEdition.Patch1078, () => 999);
+        var second = new ClientChatGlobals(OriginalEdition.Patch1078, () => 999);
+        Assert.Equal(0, first.Channels.Add(123, "Alpha", 1)); Assert.Equal(0, second.Channels.Add(123, "Beta", 1));
+        using var transport = scene.Make(forgetMetaChat: first.Channels.Forget);
+        var fixedReceiver = transport.Dispatch.SnapshotReceiver(0x21)!; byte[] packet = [1, 0x21, 6, 0, 1, 2];
+        Assert.Throws<InvalidOperationException>(() => fixedReceiver.Invoke(0, null, packet));
+        Assert.All(first.Records[..48], value => Assert.Equal(0, value)); Assert.NotEqual(0, second.Records[0]);
+        Assert.Equal(1, participant.Span[0x64]);
+        Assert.Equal(0, first.Channels.Add(123, "Alpha", 1));
+        var rebound = scene.Make(network: transport.SharedNetwork(), forgetMetaChat: second.Channels.Forget);
+        Assert.Same(transport, rebound); Assert.Throws<InvalidOperationException>(() => fixedReceiver.Invoke(0, null, packet));
+        Assert.NotEqual(0, first.Records[0]); Assert.All(second.Records[..48], value => Assert.Equal(0, value));
+        Assert.Equal(1, participant.Span[0x64]);
     }
 
     /// <summary>모드 밖에서는 장치를 선택하지 않으며 다른 CS 장치는 기록 전에 거부한다.</summary>

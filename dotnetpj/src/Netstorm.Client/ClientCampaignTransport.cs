@@ -54,6 +54,7 @@ public static class ClientCampaignTransport
     /// <param name="refreshMetaInfo">현재 공유 NSInfo의 실제 표시 갱신이다.</param>
     /// <param name="createMetaBattle">현재 메타 전투의 실제 생성 장치다.</param>
     /// <param name="leaveMetaBattle">현재 전투 객체의 실제 Rig 하차다.</param>
+    /// <param name="forgetMetaChat">현재 채팅 저장소의 참가자 망각이다.</param>
     /// <returns>같은 기본 표를 채우고 Source 장부에 공개한 실제 수송이다.</returns>
     public static CompositeMissionTransport Make(
         ClientGameplayGlobals game,
@@ -73,7 +74,7 @@ public static class ClientCampaignTransport
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
         Action? refreshMetaInfo = null,
-        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null)
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(connections);
@@ -118,7 +119,7 @@ public static class ClientCampaignTransport
         }
 
         ClientPacketDispatch.InstallDefaults(transport.Dispatch, game, connections, surface, chat, receive, assertion, activity, challenge,
-            refreshMetaObject: refreshMetaObject, updateMetaBattle: updateMetaBattle, updateMetaParticipant: updateMetaParticipant, refreshMetaInfo: refreshMetaInfo, createMetaBattle: createMetaBattle, leaveMetaBattle: leaveMetaBattle);
+            refreshMetaObject: refreshMetaObject, updateMetaBattle: updateMetaBattle, updateMetaParticipant: updateMetaParticipant, refreshMetaInfo: refreshMetaInfo, createMetaBattle: createMetaBattle, leaveMetaBattle: leaveMetaBattle, forgetMetaChat: forgetMetaChat);
         connections.PacketSources.Publish(transport);
         return transport;
     }
