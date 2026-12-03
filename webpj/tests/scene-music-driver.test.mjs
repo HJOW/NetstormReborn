@@ -24,6 +24,26 @@ function fixture({ values = [0], menuLoaded = true, state } = {}) {
     return { audio, clock, prepared, released, weather, flashes, errors, waiting, driver, finish };
 }
 
+test('Native 메뉴는 같은 결과 곡 잠금을 이어 받고 기한이 지나면 난수 없이 메뉴 곡으로 복귀한다', async () => {
+    const state = new SceneMusicState(), values = [2500], f = fixture({ state, values });
+    state.resultState = 1; f.driver.requestForState('fanfare.mus'); await f.finish('fanfare.mus');
+    assert.equal(f.driver.active, false); assert.equal(f.driver.selected, 'fanfare.mus'); assert.equal(values.length, 1);
+    state.resultState = 0; f.driver.beginMenu(); assert.equal(f.driver.active, true); assert.equal(state.battle, 0); assert.equal(f.driver.selected, 'fanfare.mus'); assert.equal(values.length, 1);
+    f.driver.writeSongEndBits(0n); f.clock.now = state.fanfareEnd - 0.001; f.driver.frame(); assert.equal(f.driver.selected, 'fanfare.mus');
+    f.clock.now = state.fanfareEnd; f.driver.frame(); assert.equal(f.driver.selected, MENU_TRACK); assert.equal(values.length, 1); f.driver.end();
+});
+
+test('결과 곡의 늦은 해독은 교체된 감독의 현재 곡/다음 곡을 덮거나 반납하지 않는다', async () => {
+    const state = new SceneMusicState(), f = fixture({ state }); f.driver.requestForState('defeat.mus');
+    f.driver.beginMenu(); f.driver.end();
+    const replacement = new SceneMusicDriver({ state, audio: f.audio, wallSeconds: () => f.clock.now, random: { next: () => 0 },
+        prepare: async (name) => { f.audio.music.set(name, {}); }, release: (name) => f.audio.music.delete(name) });
+    replacement.begin(); assert.equal(replacement.selected, 'defeat.mus'); replacement.writeSongEndBits(0n); f.clock.now = state.defeatEnd; replacement.frame();
+    for (let index = 0; index < 8; index++) await Promise.resolve(); // 새 감독의 실제 준비/다음 곡 요청이 끝난 뒤 예전 파일을 늦게 완료한다.
+    const selected = replacement.selected, before = [...f.audio.music.keys()].sort(), played = f.audio.played.length;
+    await f.finish('defeat.mus'); assert.equal(replacement.selected, selected); assert.equal(f.audio.played.length, played); assert.deepEqual([...f.audio.music.keys()].sort(), before);
+});
+
 // State의 double 기한 작성은 난수나 곡 선택 없이 현재 감독의 다음 프레임 판정만 바꾼다.
 test('State 음악 기한: 현재 곡 기한 비트를 직접 쓰고 다음 프레임에서만 원소 곡을 넘긴다', async () => {
     const f = fixture(); f.driver.begin(); await f.finish('rain22.mus');

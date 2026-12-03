@@ -17,6 +17,8 @@ import { SceneMusic, SceneMusicState, TRACKS, writeSceneMusicSongEndBits } from 
 
 // 메인 메뉴(전투 밖) 곡 이름이다. 미션을 떠나면 이 곡으로 돌아가며 해독 버퍼를 놓지 않는다. (2026-11-20 WB04-E1119)
 export const MENU_TRACK = 'ser22.mus';
+// 같은 Client 상태와 같은 실제 음향 장치의 곡 선택만 감독 교체 뒤에도 유지한다. 새 장치에는 이전 선택을 적용하지 않는다.
+const CLIENT_SELECTION = new WeakMap();
 
 // 각 곡 WAV(22,050Hz·16비트·2채널)의 data 청크 크기(바이트)이다. 값은 공개 자산(www/data/music)의 파일 머리에서 읽은 것이다. (2026-11-20 WB04-E1119)
 export const MUSIC_DATA_BYTES = Object.freeze({
@@ -43,6 +45,7 @@ export class SceneMusicDriver {
         this.#audio = audio; this.#prepare = prepare; this.#release = release; this.#weatherSound = weatherSound; this.#thunderFlash = thunderFlash; this.#onError = onError;
         if (!(state instanceof SceneMusicState)) throw new TypeError('장면 음악 구동기의 실제 Client 상태 누락');
         this.#state = state;
+        const previous = CLIENT_SELECTION.get(state); if (previous?.audio === audio) this.#selected = previous.name; // 결과 잠금 중 새 미션 감독이 초기 메뉴 이름으로 우회하지 않게 한다.
         this.#scene = new SceneMusic(this.#state, random, {
             wallSeconds, currentName: () => this.#selected, select: (name) => this.#select(name), duration: () => this.#musicAudible() ? musicSeconds(this.#selected) : 0,
             // 희생 의식 곡·대기실 곡·팔레트·화면 갱신은 대응 부품이 없어 비어 있고, 번개 섬광은 호출자(Client::StartThunderFlash)에 연결한다. (2026-11-24 WB04-E1329)
@@ -62,6 +65,12 @@ export class SceneMusicDriver {
         this.#active = true; this.#state.battle = 1; this.#scene.start();
     }
 
+    // Native 메뉴 복귀가 같은 결과 곡/기한을 이어 받을 때 사용한다. 전투 난수를 소비하지 않고 이후 메뉴 프레임도 감독에 맡긴다.
+    beginMenu() {
+        if (this.#active) return;
+        this.#active = true; this.#state.battle = 0; this.#scene.start();
+    }
+
     // 매 프레임 불러 곡 기한이 지났으면 다음 원소 곡으로 넘긴다. 미션 장면이 아니면 아무 일도 없다. (2026-11-20 WB04-E1119)
     frame() {
         if (this.#active) this.#scene.frame();
@@ -71,6 +80,9 @@ export class SceneMusicDriver {
     request(name) {
         if (this.#active) this.#scene.request(String(name));
     }
+
+    // Native State의 결과 요청은 장면 시작 전에도 같은 감독을 사용한다. 기존 request의 비활성 무동작 계약은 유지한다.
+    requestForState(name) { this.#scene.request(String(name)); }
 
     // 공통 State 정리가 같은 현재 곡 기한의 double 비트를 직접 작성한다. 곡 선택이나 난수 소비는 하지 않는다.
     writeSongEndBits(bits) {
@@ -86,6 +98,7 @@ export class SceneMusicDriver {
     // 감독이 곡을 고르면 이미 해독한 곡은 바로 틀고 아니면 받은 뒤에 틀며, 받는 사이 다른 곡이 선택됐으면 틀지 않는다. (2026-11-20 WB04-E1119)
     #select(name) {
         this.#selected = name;
+        CLIENT_SELECTION.set(this.#state, { audio: this.#audio, name });
         if (this.#audio.music.has(name.toLowerCase())) { this.#start(name); return; }
         this.#load(name).then(() => this.#start(name)).catch((error) => this.#onError(error, name));
     }
@@ -105,7 +118,8 @@ export class SceneMusicDriver {
 
     // 선택이 여전히 이 곡이면 재생을 요청하고 다음 원소 곡을 미리 받는다. 재생기가 닫혔으면 아무 일도 없다. (2026-11-20 WB04-E1119)
     #start(name) {
-        if (this.#selected !== name || this.#audio.closed) return;
+        const current = CLIENT_SELECTION.get(this.#state);
+        if (this.#selected !== name || this.#audio.closed || current?.audio !== this.#audio || current.name !== name) return;
         this.#audio.playMusic(name);
         this.#trim();
         if (!this.#active) return;
@@ -126,8 +140,9 @@ export class SceneMusicDriver {
 
     // 지금 곡·다음 곡·메뉴 곡 말고는 해독 버퍼를 놓는다. 미션이 아닐 때는 메뉴 곡만 남긴다. (2026-11-20 WB04-E1119)
     #trim() {
-        const keep = new Set([MENU_TRACK, this.#selected.toLowerCase()]);
-        const next = this.#active ? this.#nextTrack() : null;
+        const current = CLIENT_SELECTION.get(this.#state); if (current && current.audio !== this.#audio) return; // 교체된 음향 장치의 버퍼를 이전 감독이 정리하지 않는다.
+        const selected = current?.name ?? this.#selected, keep = new Set([MENU_TRACK, selected.toLowerCase()]);
+        const next = (this.#active || this.#state.battle) && TRACKS.includes(selected) ? TRACKS[(this.#state.index + 1) % TRACKS.length] : null;
         if (next) keep.add(next);
         // 순회 중 지우므로 이름을 먼저 복사한다.
         for (const key of [...this.#audio.music.keys()]) if (!keep.has(key)) this.#release(key);

@@ -7,6 +7,7 @@ import { applyExistingEditorAfterCheckpoint } from './existing-editor-after-chec
 import { checkStartupState } from './startup-state-check.js';
 import { makeClientSavedStateReader } from './client-saved-state-reader.js';
 import { deleteClientSavedState } from './client-saved-state-delete.js';
+import { makeNetstormFortMusic } from './netstorm-fort-music.js';
 
 // 아직 연결하지 않은 선택 분기는 그 도달 위치에서 거부한다. 앞선 Native 효과를 되돌리거나 성공값으로 덮지 않는다.
 function missing(branch) { throw new Error('편집 메인 메뉴의 선택된 실제 장치 미연결:' + branch); }
@@ -21,11 +22,8 @@ export function installNetstormEditorMainMenu(app, context, devices, state, save
         firstMenu: local.firstMenuPending(), battle: () => context.storage.ownerMode.battle, editor: { get value() { return context.gameplay.world.editor; } },
         background: context.html.text.background, currentName: app._clientFort.currentBytes(), pendingName: app._clientFort.pendingBytes(), tellTips: () => local.tellTips().value,
         referenceValidationNotice: false };
-    // 메뉴 곡은 실제 앱의 메뉴 반복 재생기를 사용한다. 전투용 begin으로 원소 곡/RNG를 다시 시작하지 않는다.
-    const requestMusic = (name) => {
-        if (name === 'ser22.mus' && !context.storage.ownerMode.battle) { app._endSceneMusic(); app._playMenuMusic(); return; }
-        if (typeof controls.requestMusic !== 'function') missing('결과/출처 음악과 잠금'); controls.requestMusic(name);
-    };
+    // 원문 결과 선택→cleanup→메뉴 음악 요청의 잠금을 같은 실제 감독에서 유지한다.
+    const audio = makeNetstormFortMusic(app, controls.requestMusic), requestMusic = audio.request;
     const hud = (command) => { app._campaignProduction.ui.routeHudModeCommands(true); app._clientGump.input().route(command, 1, 0, true); };
     return installNativeMainMenuState(globals, {
         configInt: (key) => data.readInt(key, 0).value, request: (selected) => state.request(selected),
@@ -35,7 +33,7 @@ export function installNetstormEditorMainMenu(app, context, devices, state, save
             return data.files.read('d/' + record.name + '.gif') !== null ? record.name : null;
         },
         leaveBattle: devices.leaveBattle,
-        prefix: () => prepareNativeFortState(false, context, devices), hudPrefix: () => hud(local.hudModeCommand().value),
+        prefix: () => { prepareNativeFortState(false, context, devices); audio.restore(); }, hudPrefix: () => hud(local.hudModeCommand().value),
         title: () => app._refreshFortWindowTitle(), closeGuide: () => app._clientGuide.close(), tell: (section) => app._openTell(section),
         startup: () => checkStartupState({ ...controls.startup, configInt: (key) => data.readInt(key, 0).value, readSavedState: () => reader.read(), wallSeconds: () => app._gameClock.wallSeconds() }),
         editorPlayers: () => missing('Tell 뒤 편집 Player 재설치'), changedState: () => missing('같은 준비 Fort 이어 설치'),
