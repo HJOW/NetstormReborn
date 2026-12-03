@@ -6,13 +6,13 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-03 E1661 wire 작성 완료·일시 정지 마감 중)
+### 0.1 현재 값 (2026-12-03 E1662 참가자 완료·일시 정지 마감 중)
 
 **전체 작업 재개(2026-12-03 사용자 goal):** E1638 뒤의 일시 중지를 해제하고 E1639 UDP/Select/이전부터 남은 작업을 단위별 구현·검증·문서 갱신·로컬 커밋한다. HJOW-Athlon·H: 여유 약15.5GiB를 확인했다. 다른 세션의 dotnetpj 변경과 E1640용 NetworkPump 초안은 보존한다. 실제 공격/포획/희생/승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 다른 스테이지는 사용자 확인으로 남긴다. 단순 진입·대기·생산·건설 검사는 진행한다. 물리 환경·모국어 사람 검수·DN 모딩 결과 대기도 새 근거 없이 완료로 바꾸지 않는다.
 
 **마감 후 일시 정지 요청(2026-12-03):** 사용자가 진행 중 작업의 문서/커밋 완료 뒤 목표 일시 정지를 요청했다. 신규 이식 단위에 진입하지 않는다. E1658~E1662 기존 작업과 실행 중 Electron/정기 웹 Node26 검사를 마감하고 단위별 문서/로컬 커밋 후 목표를 paused로 전환한다.
 
-**최신 완료(E1661):** CCh 참가자/전투·응답/주소·메시지/길드 wire 작성의 실제 함수 표를 연결했다. 실제 TCP13/22BYTE·집중5/통합16·Electron582/582·lint 통과([근거](docs/elecpj-root-challenge-send-1661-20261203.md)). E1660 실행 부모도 별도 커밋했고 전체 Runtime은 하위 본문/최종 조립이 남아 partial이다. E1662 참가자/master/삭제도 전체582를 마쳐 별도 커밋 중이다. 실행 중 정기 웹 Node26을 마감한 뒤 사용자 요청대로 목표를 일시 정지한다.
+**최신 완료(E1662):** CCh 참가자 생성 후속·전투 버전/master·삭제와 실제 Root17h/종료 부모를 연결했다. 집중6/통합16·Electron582/582·lint 통과([근거](docs/elecpj-root-challenge-participants-1662-20261203.md)). E1658~E1661도 각 문서/커밋을 마쳤다. Runtime 전체는 남은 본문/최종 조립이 있어 partial이며 앱 서버/로비·LAN 전투는 후속이다. 실행 중 정기 웹 Node26 결과를 기록하고 최종 인수인계 커밋 후 사용자 요청대로 목표를 일시 정지한다.
 
 **단위별 마감(E1640~E1643):** E1641 `2995b46eb`·E1642 `7e322ae24`·E1643 `9340fb5d8`를 각 문서/대응표 갱신 뒤 별도 커밋했다. Node22가 끝나 E1640 NetworkPump도 마감한다. 정기 웹 Node26 7,143/7,143→Node22 7,143/7,143, Electron은 단위별472/475/484로 모두 실패·취소·미실행0이다. 실제 Root 서버/로비/앱 기동은 후속이다.
 
@@ -451,7 +451,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 - `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·IPC·권한/외부 링크 정책·문자열 파일 저장·사용자 루트·options.cfg·색표 캐시·오류 로그·종료 게이트·화면/전체화면 IPC·Edit 파일 장치와 목록 IPC, Electron 프로필을 사용자 데이터 루트의 `ElectronProfile`로), `elecpj/preload`(sandbox, `window.netstormHost`의 kind·info·quit·닫기 요청과 제한된 storage·colorCache·log·display·screenMode·editorCatalog·resetAll API만 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import, `platform/`·`host/`·`editor/` 이식 모듈), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools`(대응표 `port-map-seed.mjs`·경계·패키징·실제 창 smoke 도구)와 Windows 배포 bat 둘.
 - 번들은 webpj의 webpack·Terser·ESLint 관문·모드 실행기 플러그인을 빌려 써서 webpack 인스턴스를 하나로 맞춘다. elecpj 번들은 Git에 넣지 않는다(D-EL-1).
-- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). E1661 현재 상태는 todo116·partial4·port59·skip12·adapt18·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
+- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). E1662 현재 상태는 todo115·partial4·port60·skip12·adapt18·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
 - **경계 검사:** `webpj/tests/elecpj-separation.test.mjs`(webpj 전체 회귀에 포함)가 `webpj/www`의 elecpj import·require를 막고 webpj 번들 진입·출력을 고정한다.
 
 <a id="elecpj-board"></a>
@@ -607,6 +607,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
       - [x] EL-9a4d1 실행 부모/등록/종료 API(E1660 완료) — 현재 view/scratch·송신·실제 등록/대여·종료 순서를 연결했다. 집중5/통합16·Electron582·lint 통과. 전체 Runtime은partial. [근거](docs/elecpj-root-challenge-runtime-1660-20261203.md)
       - [ ] EL-9a4d2 전체 CCh 본문 조립 — 아래 wire/참가자 표 외 남은 Chat/제어/Login/Tick 등의 실제 함수를 포트한 뒤 생성 시 고정 함수 표와 최종 서버 owner에 연결한다. 누락 body의 오류 경로를 성공으로 바꾸지 않는다.
       - [x] EL-9a4e CCh wire 작성(E1661 완료) — 공유/지역 packet의 실제 지정 필드·현재 subscriber/미작성 입력·송신을 연결했다. 실제 TCP13/22BYTE·집중5/통합16·Electron582·lint 통과. [근거](docs/elecpj-root-challenge-send-1661-20261203.md)
+      - [x] EL-9a4f CCh 참가자/master/삭제(E1662 완료) — 실제 생성 후속·전투 집계/master/ready·현재 삭제/로그·Root17h 종료를 연결했다. 집중6/통합16·Electron582·lint 통과. [근거](docs/elecpj-root-challenge-participants-1662-20261203.md)
     - [ ] EL-9a5 길드·공유 파일·원격 명령(12단위) — `GuildManagement`·`Shared*`5·`RemoteCommand*`3·`RootControl`·`CommandPages`·`CommandDetail.h`. 완료 기준: 해당 시험 대응.
   - [ ] EL-9b TCP 전송 — 메인 프로세스 `net` ↔ 렌더러 MessagePort, LocalTcpTransport·LocalUdpTransport(서버 탐색)·MissionNetwork·MetaConnectionRuntime. 완료 기준: 두 실행본 사이 연결·패킷 왕복과 렌더러 Node 비노출 유지.
   - [ ] EL-9c LAN UI·로비 — UberLan·LanBattleLobby·MultiplayerOptionsWindow·RawMenuMultiplayer·NativeLocalServerLaunch·RawLocalServerDiscovery. 완료 기준: 서버 찾기·입장·로비 조작 검사.
