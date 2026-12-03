@@ -2576,3 +2576,5 @@ cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaParticipantCo
 cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Game/ClientHostGame.MetaParticipantConstruct.cs	ebf6d55dff61ecdf5d6c7cbd8eb39f45cd8e5497	session
 cpppj/src/o/GameClock.h	Netstorm.Core/Display/IWallClock.cs	a486f9731c5cde71a74bd56e2e4b0cbfafab978a	session
 cpppj/src/client/ClientCampaignTransport.cpp	Netstorm.Game/ClientHostGame.CampaignTransport.cs	562a81de7f8196f3d452b5c62b7445e7994e5ecf	session
+cpppj/src/client/CampaignTransportServices.cpp	Netstorm.Net/CampaignTransportServices.cs	e145e6c98a6f31b2034f7f2335a2a38edaff2224	session
+cpppj/src/client/CampaignTransportServices.h	Netstorm.Net/CampaignTransportServices.cs	74dde6c00fb6d4560da04b2bfb350f2ca12d479b	session
