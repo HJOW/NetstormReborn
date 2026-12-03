@@ -1,0 +1,8 @@
+{
+  "probeSha256": "7e518d77a3c4f855bb8a7458db2684d664393941298a41c6afdbf44d39c9209b",
+  "fixtureSha256": "3859cc9ad26837e576fbbb9edfe4b74d8fac1071ed1764351f657ffc7afb30d2",
+  "cases": 270,
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "host": "HJOW-Athlon",
+  "note": "실제 현재 MSVC CRT의 atoi14종과 C locale tolower256BYTE 관측. 게임/GUI/파일 IO 없음. ServerList.cpp 자체 실행 결과로 세지 않는다."
+}
