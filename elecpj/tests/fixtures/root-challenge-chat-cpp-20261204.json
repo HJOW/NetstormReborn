@@ -1,0 +1,18 @@
+{
+  "cppCommit": "7c9f4f9215948ed71fccf839d3acd22922907a52",
+  "sourceSha256": {
+    "ChallengeChat.cpp": "7a587b3f051533867e8e567b6d64cd3c7ccc3b6686dc50b252a05531bc542c92",
+    "ChallengeSend.cpp": "d95798b53d12a2c2cf3be9628097633ae0e38e9a5476aa191af505413e68c879",
+    "TransceiverTransport.cpp": "8e480396db0f552a18fdd661112045345b83d7ea0ecda17d6040d8be5b1da014",
+    "TransceiverSend.cpp": "736d5a76724467605a91c2cdb501a7a713f8f9b9250f8a67c498b2cdeae45ff6",
+    "SocketDevice.cpp": "4a0ccdcbf1202a74a96dcba16f34c5218551b0296737a3a20e7addb0dae799f4"
+  },
+  "probeSha256": "85625c26126651d52b9e016364a874f4d2b66c1486cea5a4c54b2433d8059a06",
+  "executableSha256": "5ea98d0acbd6e9b9badb0cd889f26b5dab888790a8c35ca15f4ef950c263eec9",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "691f68ef271e8a225f1c01403ea117c6d877cc9a5a8f51da5e5702af3106d81f",
+  "rows": 24,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 TCP24사례. 전체 CCh/scratch/입력/교차 이벤트와 EOF까지의 각 peer 바이트. CRT clock의 현재68/재시작6c DWORD만 host 입력으로 빌리며 CPP 출력 정규화 없음. 게임/GUI/외부 서버 없음."
+}
