@@ -116,7 +116,7 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientNsInfoGlobals.cs	329d2ac69
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientStaticStrings.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.Ai.cs	68fa942631ca0c71da8b135339ac5bffc5aaa24f	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RootFirstDevices.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
-cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RootSupplyDevices.cs	372f6b4d759cde2ce935df93b3d3609882ba84bf	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RootSupplyDevices.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.Transmission.cs	a04251d110150f31d67362f2ef244ddfc44deecc	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/Display/ScreenCapture.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
@@ -2011,12 +2011,12 @@ cpppj/src/o/ConfigInterface.cpp	Netstorm.Core/Original/ConfigInterface.ByteStrin
 cpppj/src/o/ConfigInterface.h	Netstorm.Core/Original/ConfigInterface.ByteString.cs	86b37fff4948f3b7b0529c5fcdf38622a6c39719	port
 cpppj/src/client/LanguageOptions.cpp	Netstorm.Client/LanguageOptions.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	session
 cpppj/src/client/LanguageOptions.h	Netstorm.Client/LanguageOptions.cs	0444b4b6c163de9b6ee48fbbc8e17a7e9b2bbd19	session
-cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientLanguageGlobals.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientLanguageGlobals.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.h	Netstorm.Client/ClientLanguageGlobals.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	session
-cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Language.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Language.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.h	Netstorm.Game/ClientHostGame.Language.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	session
 cpppj/src/client/LanguageOptions.cpp	Netstorm.Game/WindowsLanguageOptions.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	session
-cpppj/src/client/ClientMain.cpp	Netstorm.Game/WindowsLanguageOptions.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/WindowsLanguageOptions.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientWindowOptions.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
 cpppj/src/client/ClientMain.h	Netstorm.Client/ClientWindowOptions.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientOptionsInterpreter.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
