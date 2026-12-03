@@ -2034,7 +2034,7 @@ cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshot.
 cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshot.Parent.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port
 cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshotDevices.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port
 cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/NativeFortMissionSave.cs	fd8173a4188950135acb4a30eab2a53598f837d6	port
-cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientStateResources.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientStateResources.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/CampaignGuideRelease.cpp	Netstorm.Client/Mission/GuideMissionOwner.cs	3cea1b14a937109676b906df56dbac84187d91c8	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MissionData.cs	fd8173a4188950135acb4a30eab2a53598f837d6	port
 cpppj/src/client/EditorLocalTransport.cpp	Netstorm.Net/EditorLocalTransport.cs	205fa2c07631f91de8dac8fbc4ec90f3eb74dc25	port
@@ -2091,8 +2091,8 @@ cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.Movies.cs	b545db16a
 cpppj/src/client/ClientTitleBitmaps.cpp	Netstorm.Client/TitleBitmapFiles.cs	c6b38adcf6007ef2ce9104a386c90a626b2dcb5c	port
 cpppj/src/client/TitleBitmapLifetime.cpp	Netstorm.Client/TitleBitmapLifetime.cs	c6b38adcf6007ef2ce9104a386c90a626b2dcb5c	port
 cpppj/src/client/TitleBitmapLifetime.h	Netstorm.Client/TitleBitmapLifetime.cs	c6b38adcf6007ef2ce9104a386c90a626b2dcb5c	port
-cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Intro.cs	9b4b2c568208271f149e8539b1b20dbe53793a1a	session
-cpppj/src/client/ClientMain.cpp	Netstorm.Game/MonoGameEventPump.cs	9b4b2c568208271f149e8539b1b20dbe53793a1a	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Intro.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/MonoGameEventPump.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientTitleBitmaps.cpp	Netstorm.Client/Host/HostTitleBitmaps.cs	9b4b2c568208271f149e8539b1b20dbe53793a1a	port
 cpppj/src/client/ClientTitleBitmaps.h	Netstorm.Client/Host/HostTitleBitmaps.cs	9b4b2c568208271f149e8539b1b20dbe53793a1a	port
 cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.Intro.cs	9b4b2c568208271f149e8539b1b20dbe53793a1a	session
