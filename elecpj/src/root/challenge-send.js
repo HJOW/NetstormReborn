@@ -1,0 +1,30 @@
+// CCh의 현재 참가자/전투·응답·주소/메시지 wire 작성이다. 근거: cpppj/src/root/ChallengeSend.cpp.
+import {readRootField as read,putRootField as put,copyRootBytes as copy,rootTextBytes,putRootText,rootChallengePacket as packet,writeRootChallengeHeader,supplyRootAllocationInput,needRootChallenge as need} from './challenge-detail.js';
+
+// std::string_view의 첫NUL까지만 raw BYTE로 선택한다. 문자열 입력은 현대 CPP와 같은 UTF-8이다.
+function cbytes(input) { const bytes=typeof input==='string'?new TextEncoder().encode(input):input;if(!(bytes instanceof Uint8Array))throw new TypeError('R CCh 실제 문자열 BYTE 필요');const end=bytes.indexOf(0);return bytes.subarray(0,end<0?bytes.length:end); }
+// 실제20h 공유 packet의 지정 필드/53BYTE+이름을 쓰고 미작성 본문은 보존한다.
+export function rootPlayerPacket(runtime,challenge,participant,existing) {
+    const player=runtime.player(challenge,participant),output=runtime.shared(0x20);put(output,4,read(player,0,1),1);put(output,5,read(player,4));copy(output,19,player.subarray(0x4e,0x54));copy(output,25,player.subarray(0x54,0x5e));put(output,35,read(player,0x64)|(existing?0x40:0));copy(output,39,player.subarray(0x9c,0xa4));put(output,47,read(player,0xa4,1),1);put(output,48,read(player,0xa8,1),1);put(output,49,read(player,0x60));put(output,14,0);put(output,9,read(player,0xb4,2),2);put(output,11,read(player,0xb2,2),2);put(output,13,read(player,0xac,1),1);const name=rootTextBytes(player,0x26);if(name.length+1>40)throw new RangeError('R 참가자 이름의 실제40BYTE 읽기 범위');put(output,18,name.length+1,1);copy(output,53,player.subarray(0x26,0x26+output[18]));return output;
+}
+//22h17BYTE 공유 변경 packet은 lowBYTE id/현재 flags WORD·위치/소속만 쓴다.
+export function rootPlayerChange(runtime,challenge,participant) { const player=runtime.player(challenge,participant),output=runtime.shared(0x22);put(output,4,read(player,0,1),1);put(output,5,read(player,0x64,2),2);copy(output,7,player.subarray(0x9c,0xa4));put(output,15,read(player,0xa4,1),1);put(output,16,read(player,0xa8,1),1);return output; }
+//23h 기존 표시bit2는 현재 공유 BYTE5에 OR하고 신규일 때만0으로 쓴다.
+export function rootBattlePacket(runtime,challenge,battle,existing) { const record=runtime.battle(challenge,battle),output=runtime.shared(0x23);put(output,4,read(record,4,1),1);copy(output,6,record.subarray(8,14));copy(output,12,record.subarray(0x10,0x18));if(!existing)output[5]=0;else output[5]|=2;return output; }
+//71h 설명은 현재 전투의 첫NUL과 실제 종단 길이를 사용한다.
+export function rootBattleDescription(runtime,challenge,battle) { const record=runtime.battle(challenge,battle),output=runtime.shared(0x71);put(output,4,read(record,4,1),1);const text=rootTextBytes(record,0xe1);put(output,9,text.length+1,1);put(output,5,0);copy(output,10,record.subarray(0xe1,0xe1+output[9]));return output; }
+// 실제1dh13BYTE의 wire10.71·subscriber/status를 쓰고 선택한 실제 연결 Send를 완료한다.
+export async function rootLoginReply(runtime,connection,status,subscriber) { const output=packet(0x1d,13,13);put(output,4,10,2);put(output,6,71,2);put(output,8,subscriber);put(output,12,status,1);await runtime._transport.send(connection,output); }
+//17h14BYTE Root 통지는 작성 때와 실제 hook 호출 때 현재 zone을 각각 읽는다.
+export async function rootNotifyRoot(runtime,challenge,participant,joined,level) { const output=packet(0x17,14,14);put(output,4,joined?1:0,1);put(output,5,read(runtime._store.bytes(challenge),0));put(output,9,read(runtime.player(challenge,participant),4));put(output,13,level,1);await need(runtime._hooks.relayRoot)(read(runtime._store.bytes(challenge),0),output); }
+//7bh 주소 길이는 BYTE 감김 뒤 signed 진단을 적용하며 지역50BYTE의 실제 범위를 지킨다.
+export async function rootAddressPacket(runtime,challenge,participant,address,destination) { const text=cbytes(address),output=packet(0x7b,50);put(output,4,participant,1);put(output,5,read(runtime.player(challenge,participant),4));put(output,9,text.length+1,1);if((output[9]<<24>>24)>=40)runtime.assertion('zcpa->addrLen < 40',(destination>>>0)===0xffffffff?2865:2832);putRootText(output,10,text);if((destination>>>0)===0xffffffff)await runtime.broadcast(challenge,output);else await runtime.send(challenge,destination,output); }
+//41h version3의 실제 객체/종단 문자열/현재 subscriber를 쓰고 같은 참가자에게 보낸다.
+export async function rootMessage(runtime,challenge,participant,text,object,extended) { const selected=cbytes(text);if(!(object instanceof Uint8Array))throw new TypeError('R CCh 실제 메시지 객체 BYTE 필요');const output=packet(0x41,20+object.length+selected.length);put(output,0,3,1);put(output,5,extended?0x81:1,1);put(output,6,0);put(output,10,object.length,2);put(output,12,selected.length+1,2);put(output,14,1,1);copy(output,15,object);putRootText(output,15+object.length,selected);put(output,16+object.length+selected.length,read(runtime.player(challenge,participant),4));await runtime.send(challenge,participant,output); }
+//52300의 객체8BYTE는 실제 할당 입력을 받고 첫BYTE/뒤DWORD만0으로 써서 중간3BYTE를 보존한다.
+export async function rootSendCommandPage(runtime,challenge,participant,page) { const object=new Uint8Array(8);supplyRootAllocationInput(object,runtime._hooks.allocate);put(object,0,0,1);put(object,4,0);await runtime.invoke('message',challenge,participant,page,object,true); }
+//88h 고정98BYTE는 현재 길드 이름이 있을 때만 실제 미작성 입력/헤더·문자열을 써서 보내거나 방송한다.
+export async function rootSendGuildName(runtime,challenge,subscriber,destination) { const text=need(runtime._hooks.guildName)(subscriber);if(text===null||text===undefined)return;const output=packet(0x88,98,98);supplyRootAllocationInput(output,runtime._hooks.allocate);writeRootChallengeHeader(output,0x88,98);put(output,4,subscriber);putRootText(output,8,text);if((destination>>>0)===0xffffffff)await runtime.broadcast(challenge,output);else await runtime.send(challenge,destination,output); }
+
+// 최종 runtime 조립에 사용하는 실제 wire 작성 함수 표다. 누락된 다른 본문을 대신 등록하지 않는다.
+export const ROOT_CHALLENGE_SEND_OPERATIONS=Object.freeze({playerPacket:rootPlayerPacket,playerChange:rootPlayerChange,battlePacket:rootBattlePacket,battleDescription:rootBattleDescription,loginReply:rootLoginReply,notifyRoot:rootNotifyRoot,addressPacket:rootAddressPacket,message:rootMessage,sendCommandPage:rootSendCommandPage,sendGuildName:rootSendGuildName});
