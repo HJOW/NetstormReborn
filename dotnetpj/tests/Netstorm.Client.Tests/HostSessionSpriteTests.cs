@@ -64,13 +64,12 @@ public sealed class HostSessionSpriteTests
         throw new InvalidOperationException("스프라이트 검사 프레임 코드 부족");
     }
 
-    /// <summary>스프라이트 사건을 세션 처리기로 보내면 현재 프레임 구간에서 진행된다.</summary>
+    /// <summary>표시 장치가 없는 독립 세션은 Sprite 정기 갱신에서 실패하고 기존 프레임을 보존한다.</summary>
     [Fact]
-    public void SpriteRegularRoutesThroughSession()
+    public void SpriteRegularPreservesFrameWhenDisplayMissing()
     {
         (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildSpriteScene();
         int framed = FindFramedType(session, types);
-        int count = session.WorldFrames[framed].Codes.Count;
         int sid = session.Pool.Allocate(SidAllocation.Client);
         Span<byte> raw = session.Pool.AllocatedBytes(sid);
         raw.Fill(0);
@@ -79,9 +78,9 @@ public sealed class HostSessionSpriteTests
         Put(raw, 36, 1u);
         RegularHandler? handler = session.PlayerProcesses.Regular();
         Assert.NotNull(handler);
-        float result = handler(sid, 0, 0, 0.4f);
-        Assert.Equal(0.4f, result);
-        Assert.Equal(2 % count, BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(sid).Slice(36, 4)));
+        var error = Assert.Throws<InvalidOperationException>(() => handler(sid, 0, 0, 0.4f));
+        Assert.Contains("현재 메타 표시 갱신 장치 미연결", error.Message);
+        Assert.Equal(1, BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(sid).Slice(36, 4)));
     }
 
     /// <summary>스프라이트 가상표가 아니면 세션 분배가 이전 처리기로 넘긴다.</summary>

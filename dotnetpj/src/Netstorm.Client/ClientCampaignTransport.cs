@@ -48,6 +48,8 @@ public static class ClientCampaignTransport
     /// <param name="wallMilliseconds">현재 OS 밀리초다.</param>
     /// <param name="record">송수신 방향 기록 입구다. 거짓이면 수신, 참이면 송신이다.</param>
     /// <param name="existing">재진입 때 같은 실제 전송 owner 묶음이다. 비어 있으면 새로 만든다.</param>
+    /// <param name="refreshMetaObject">현재 객체의 실제 가상 표시 갱신이다.</param>
+    /// <param name="updateMetaBattle">현재 지정 전투 하나의 실제 갱신이다.</param>
     /// <returns>같은 기본 표를 채우고 Source 장부에 공개한 실제 수송이다.</returns>
     public static CompositeMissionTransport Make(
         ClientGameplayGlobals game,
@@ -62,7 +64,9 @@ public static class ClientCampaignTransport
         OriginalGameClock clock,
         Func<uint> wallMilliseconds,
         Action<bool, PacketConnection, ReadOnlyMemory<byte>, ushort> record,
-        MissionNetwork? existing)
+        MissionNetwork? existing,
+        Action<uint>? refreshMetaObject = null,
+        Action<uint>? updateMetaBattle = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(connections);
@@ -106,7 +110,8 @@ public static class ClientCampaignTransport
             transport.RebindWorld(role, players, server, hooks, globals);
         }
 
-        ClientPacketDispatch.InstallDefaults(transport.Dispatch, game, connections, surface, chat, receive, assertion, activity, challenge);
+        ClientPacketDispatch.InstallDefaults(transport.Dispatch, game, connections, surface, chat, receive, assertion, activity, challenge,
+            refreshMetaObject: refreshMetaObject, updateMetaBattle: updateMetaBattle);
         connections.PacketSources.Publish(transport);
         return transport;
     }

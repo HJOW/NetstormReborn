@@ -50,14 +50,14 @@ public sealed class ClientCampaignTransportTests
             CompositeTransportRole role = CompositeTransportRole.InternalMission,
             Func<uint>? wallMilliseconds = null,
             List<(bool Outgoing, PacketConnection Node, byte[] Packet, ushort Length)>? records = null,
-            MissionNetwork? network = null)
+            MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null)
         {
             wallMilliseconds ??= () => 100u;
             records ??= [];
             return ClientCampaignTransport.Make(Game, Connections, Surface, Chat, _ => { }, (_, _, _) => { },
                 new() { WallSeconds = () => 100.0, FrameNumber = () => 100, Server = () => Game.Authority.Server, EraseStatus = (_, _) => { } },
                 Challenge, role, Clock, wallMilliseconds,
-                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network);
+                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle);
         }
     }
 
@@ -123,6 +123,24 @@ public sealed class ClientCampaignTransportTests
         using (Assert.IsType<NativeBattleSource>(scene.Connections.PacketSources.Resolve(transport.InternalTransport.Client))) { }
         transport.Dispose();
         Assert.True(transport.Released);
+    }
+
+    /// <summary>수송 생성과 같은 owner 재결합 모두 현재 표시 장치를 실제 0x71 표에 설치한다.</summary>
+    [Fact]
+    public void CreateAndRebindInstallCurrentMetaDisplay()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { }); Assert.True(scene.Challenge.Prepare());
+        Memory<byte> battle = scene.Challenge.Battle(2); battle.Span[0] = 1; battle.Span[0x20] = 7;
+        var calls = new List<string>(); byte[] packet = [1, 0x71, 12, 0, 2, 0, 0, 0, 0, 2, (byte)'a', 0];
+        using var transport = scene.Make(refreshMetaObject: sid => calls.Add("first-object:" + sid), updateMetaBattle: id => calls.Add("first-battle:" + id));
+        transport.Dispatch.InvokeDirect(0x71, 7, null, packet);
+        Assert.Equal(new[] { "first-object:7", "first-battle:2" }, calls); calls.Clear();
+        var rebound = scene.Make(network: transport.SharedNetwork(), refreshMetaObject: sid => calls.Add("next-object:" + sid), updateMetaBattle: id => calls.Add("next-battle:" + id));
+        Assert.Same(transport, rebound); rebound.Dispatch.InvokeDirect(0x71, 7, null, packet);
+        Assert.Equal(new[] { "next-object:7", "next-battle:2" }, calls);
+        scene.Make(network: transport.SharedNetwork());
+        var error = Assert.Throws<InvalidOperationException>(() => transport.Dispatch.InvokeDirect(0x71, 7, null, packet));
+        Assert.Contains("표시 갱신", error.Message);
     }
 
     /// <summary>송신 후크는 방향1 기록을 남긴다. 0.967에서 추가됐다.</summary>

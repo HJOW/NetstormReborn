@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Runtime.CompilerServices;
 using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
 using Netstorm.Net;
@@ -9,6 +10,16 @@ namespace Netstorm.Client;
 /// <summary>공통 패킷 분배기의 실제 소유자 조립이다. 장기 기본 표·41h·로그인·설정·버전·기술·변수·Native gameplay·Carrier/Construction·장기 CS·연결 종료·전투 시작·서버 발견·메타 geometry·챌린지 응답·Root 로그인·전투 설명·참가자 제거·참가자 이름·전투 옵션·참가자 추가·참가자 이동·전투 생성·전투 제거·항해 오류 묶음을 같은 분배기에 설치한다.</summary>
 public static class ClientPacketDispatch
 {
+    /// <summary>같은 장기 분배기의 고정 수신기가 현재 표시 장치를 다시 찾도록 보관한다.</summary>
+    private sealed class MetaDisplayDevices
+    {
+        /// <summary>현재 객체의 실제 가상 표시 갱신이다.</summary>
+        public Action<uint>? RefreshObject;
+        /// <summary>현재 지정 전투의 실제 표시 갱신이다.</summary>
+        public Action<uint>? UpdateBattle;
+    }
+    /// <summary>분배기 수명과 같은 장치이며 별도 수송이나 UI의 수명을 붙잡지 않는다.</summary>
+    private static readonly ConditionalWeakTable<RawPacketDispatch, MetaDisplayDevices> MetaDevices = new();
     /// <summary>같은 장기 Client 장치만 읽으며 실제 수신 UI/진단/활동 장치를 묶는다.</summary>
     /// <param name="dispatch">공통 분배기의 실제 시계/기록/종료 장치다.</param>
     /// <param name="game">같은 실제 Player/권한/현재 세션 소유자다.</param>
@@ -105,6 +116,8 @@ public static class ClientPacketDispatch
         ArgumentNullException.ThrowIfNull(assertion);
         ArgumentNullException.ThrowIfNull(activity);
         ArgumentNullException.ThrowIfNull(challenge);
+        MetaDisplayDevices metaDevices = MetaDevices.GetValue(packet, static _ => new());
+        metaDevices.RefreshObject = refreshMetaObject; metaDevices.UpdateBattle = updateMetaBattle;
         ClientPacketDefaultObservers.Install18(packet, surface.Storage);
         ClientChatPacketReceiver.Install(game, surface, connections, chat, packet, receive);
         NativeLoginPacketReceivers.Install(game, connections, packet, assertion, activity);
@@ -301,9 +314,9 @@ public static class ClientPacketDispatch
                 // 수준9의 무효 전투·설명 길이 진단이다.
                 Log = text => challengeLog(9, text),
                 // 현재 전투 기록의 실제 가상88이며 복사·정제 뒤 호출한다.
-                RefreshObject = refreshMetaObject ?? (_ => throw new InvalidOperationException("전투 설명의 실제 표시 갱신 미연결(R6)")),
+                RefreshObject = sid => (metaDevices.RefreshObject ?? (_ => throw new InvalidOperationException("전투 설명의 실제 표시 갱신 미연결(R6)")))(sid),
                 // 현재 패킷이 지정한 전투만 갱신한다.
-                UpdateBattle = updateMetaBattle ?? (_ => throw new InvalidOperationException("전투 설명의 실제 전투 번호 갱신 미연결(R6)")),
+                UpdateBattle = battle => (metaDevices.UpdateBattle ?? (_ => throw new InvalidOperationException("전투 설명의 실제 전투 번호 갱신 미연결(R6)")))(battle),
             }));
         // 0x21 메타 참가자 제거를 같은 기본 표에 잇는다. CS·모드·검사·진단·로그는 실제 장기 장치이며 전투·Chat·하차·NSInfo 표시는 후속에 묶는다. 0.975에서 추가됐다.
         ClientMetaParticipantRemove.Install(packet, new ClientMetaParticipantRemoveHooks
@@ -319,7 +332,7 @@ public static class ClientPacketDispatch
             // 수준9의 실제 진단 로그 장치다.
             Log = text => challengeLog(9, text),
             // 같은 실제 전투 표시 갱신 장치다. 실제 표시 장치가 없으므로 명시 실패한다.
-            Battle = updateMetaBattle ?? (_ => throw new InvalidOperationException("메타 참가자 제거의 실제 전투 표시 미연결(R6)")),
+            Battle = battle => (metaDevices.UpdateBattle ?? (_ => throw new InvalidOperationException("메타 참가자 제거의 실제 전투 표시 미연결(R6)")))(battle),
             // 실제 Chat 채널 망각 장치다. 실제 Chat 장치가 없으므로 명시 실패한다.
             Chat = _ => throw new InvalidOperationException("메타 참가자 제거의 실제 Chat 망각 미연결(R6)"),
             // 같은 실제 섬 장비 하차 장치다. 실제 월드 장치가 없으므로 명시 실패한다.
@@ -387,7 +400,7 @@ public static class ClientPacketDispatch
             // active 진단 뒤 현재 실제 생성 장치를 결합하는 전체 생성 부모다. 실제 생성 장치가 없으므로 명시 실패한다.
             Construct = (_, _) => throw new InvalidOperationException("메타 참가자 추가의 실제 생성 미연결(R6)"),
             // 캡처한 전투 실제 식별자의 특정 전투 표시 장치다. 실제 표시 장치가 없으므로 명시 실패한다.
-            Battle = updateMetaBattle ?? (_ => throw new InvalidOperationException("메타 참가자 추가의 실제 전투 표시 미연결(R6)")),
+            Battle = battle => (metaDevices.UpdateBattle ?? (_ => throw new InvalidOperationException("메타 참가자 추가의 실제 전투 표시 미연결(R6)")))(battle),
             // 캡처된 참가자와 현재 전투의 포구/좌석 계산 장치다. 실제 좌석 장치가 없으므로 명시 실패한다.
             Seat = (_, _, _) => throw new InvalidOperationException("메타 참가자 추가의 실제 좌석 미연결(R6)"),
             // 원문 packet 이름 주소를 같은 Chat 채널에 보내는 장치다. 실제 Chat 장치가 없으므로 명시 실패한다.
@@ -415,7 +428,7 @@ public static class ClientPacketDispatch
             // 진입 옛 전투/현재 슬롯 효과 장치다. 실제 효과 장치가 없으므로 명시 실패한다.
             Kick = (_, _) => throw new InvalidOperationException("메타 참가자 이동의 실제 슬롯 효과 미연결(R6)"),
             // 캡처 Battle+4 식별자의 실제 특정 표시 갱신 장치다. 실제 표시 장치가 없으므로 명시 실패한다.
-            Battle = updateMetaBattle ?? (_ => throw new InvalidOperationException("메타 참가자 이동의 실제 전투 표시 미연결(R6)")),
+            Battle = battle => (metaDevices.UpdateBattle ?? (_ => throw new InvalidOperationException("메타 참가자 이동의 실제 전투 표시 미연결(R6)")))(battle),
             // 쫓겨남 실제 음향 장치다. 실제 음향 장치가 없으므로 명시 실패한다.
             KickedSound = () => throw new InvalidOperationException("메타 참가자 이동의 실제 음향 미연결(R6)"),
             // 떨굼 실제 음향 장치다. 실제 음향 장치가 없으므로 명시 실패한다.
