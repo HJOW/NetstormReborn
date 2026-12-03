@@ -13,6 +13,9 @@ public sealed class ClientMetaSailErrorHooks
     /// <summary>같은 실제 CS 참가자40 기록 owner다.</summary>
     public ClientChallengeGlobals? Challenge { get; set; }
 
+    /// <summary>현재 CS 부재의 원문 진단 장치다.</summary>
+    public Action<string, string, uint>? Assertion { get; set; }
+
     /// <summary>같은 실제 자기 구독자 번호 owner다.</summary>
     public UIntBox? Subscriber { get; set; }
 
@@ -118,7 +121,8 @@ public static class ClientMetaSailError
     /// <summary>0x25의 원문 빈 observer·버전·고정 길이와 고정 F를 설치한다. 0.956에서 추가됐다.</summary>
     /// <param name="dispatch">같은 장기 분배기의 실제 공유 표다.</param>
     /// <param name="hooks">실제 CS·구독자·번역·안내·Tell·표시 장치다.</param>
-    public static void Install(RawPacketDispatch dispatch, ClientMetaSailErrorHooks hooks)
+    /// <param name="metamap">현재 메타맵 모드다. 없으면 독립 본문의 기존 호출 계약을 유지한다.</param>
+    public static void Install(RawPacketDispatch dispatch, ClientMetaSailErrorHooks hooks, Func<bool>? metamap = null)
     {
         ArgumentNullException.ThrowIfNull(dispatch);
         ArgumentNullException.ThrowIfNull(hooks);
@@ -126,7 +130,16 @@ public static class ClientMetaSailError
         dispatch.Observe(Type, static _ => { });
         dispatch.Version(Type, 1, 0);
         dispatch.RequireLength(Type, FixedLength);
-        // 모드/CS0/known/phase/송신자 선행 관문이 없는 원문 F다.
-        dispatch.RegisterCanonicalDirect(Type, NativeEntry, (_, _, packet) => Receive(hooks, packet));
+        // 메타 모드가 아니면 조기 반환하고 현재 CS가 없을 때 원본 위치를 진단한다.
+        dispatch.RegisterCanonicalDirect(Type, NativeEntry, (_, _, packet) =>
+        {
+            if (metamap is not null)
+            {
+                if (!metamap()) return;
+                if (Need(hooks.Challenge).Current == 0)
+                    NeedDelegate(hooks.Assertion)("CS", ".\\State.cpp", 0xd33);
+            }
+            Receive(hooks, packet);
+        });
     }
 }

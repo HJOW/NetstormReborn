@@ -529,6 +529,8 @@ public static class ClientPacketDispatch
         {
             // 같은 실제 CS 참가자40 기록 owner다.
             Challenge = challenge,
+            // 현재 CS 부재의 원문 진단이다.
+            Assertion = assertion,
             // 같은 실제 자기 구독자 번호 owner다.
             Subscriber = game.Subscribers?.MySubscriber ?? throw new InvalidOperationException("메타 항해 오류의 실제 구독자 미연결"),
             // 오류 1~4의 원문을 한 번 번역하는 표시 장치다. 실제 번역 장치가 없으므로 명시 실패한다.
@@ -539,6 +541,6 @@ public static class ClientPacketDispatch
             Tell = tell ?? (_ => throw new InvalidOperationException("메타 항해 오류의 실제 Tell 미연결(R6)")),
             // 마지막 현재 기록+0 식별자를 현재 표시 장치에서 ff로 갱신한다.
             Update = (id, mask) => (metaDevices.UpdateParticipant ?? ((_, _) => throw new InvalidOperationException("메타 항해 오류의 실제 표시 갱신 미연결(R6)")))(id, mask),
-        });
+        }, () => surface.Storage.OwnerMode.Challenge);
     }
 }

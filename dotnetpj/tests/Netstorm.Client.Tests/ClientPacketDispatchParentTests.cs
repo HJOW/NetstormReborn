@@ -1372,11 +1372,30 @@ public sealed class ClientPacketDispatchParentTests
         Assert.Contains("하차", error.Message);
         Assert.Empty(logs);
     }
+    /// <summary>메타맵 밖에서는 CS와 항해 오류 본문을 읽지 않는다.</summary>
+    [Fact]
+    public void ParentSailSkipsOutsideMetamap()
+    {
+        var scene = new Scene(); var dispatch = Build(scene, _ => { });
+        dispatch.InvokeDirect(0x25, 9, null, SailPacket(1));
+        Assert.Empty(scene.Assertions); Assert.Equal(0u, scene.Challenge.Current);
+    }
+
+    /// <summary>현재 CS가 없으면 원본 항해 오류 수신 위치를 진단한다.</summary>
+    [Fact]
+    public void ParentSailDiagnosesMissingCurrentChallenge()
+    {
+        var scene = new Scene(); scene.Surface.Storage.OwnerMode.Challenge = true;
+        var dispatch = Build(scene, _ => { });
+        Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x25, 9, null, SailPacket(1)));
+        Assert.Equal(new uint[] { 0xd33 }, scene.Assertions); Assert.Equal(0u, scene.Challenge.Current);
+    }
+
     /// <summary>0x25 미발견 구독자는 빈 기록 읽기를 거부한다. 0.979에서 추가됐다.</summary>
     [Fact]
     public void ParentSailRejectsUnknownSubscriber()
     {
-        var scene = new Scene();
+        var scene = new Scene(); scene.Surface.Storage.OwnerMode.Challenge = true;
         scene.Challenge.Prepare();
         var logs = new List<(uint Code, string Text)>();
         var dispatch = Build(scene, _ => { }, diagnosticLog: (code, text) => logs.Add((code, text)));
@@ -1387,7 +1406,7 @@ public sealed class ClientPacketDispatchParentTests
     [Fact]
     public void ParentSailStopsAtTranslate()
     {
-        var scene = new Scene();
+        var scene = new Scene(); scene.Surface.Storage.OwnerMode.Challenge = true;
         scene.Challenge.Prepare();
         BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Participant(2).Span.Slice(4, 4), 0x1234);
         var logs = new List<(uint Code, string Text)>();
@@ -1401,7 +1420,7 @@ public sealed class ClientPacketDispatchParentTests
     [Fact]
     public void ParentSailRequiresTellOnSection()
     {
-        var scene = new Scene();
+        var scene = new Scene(); scene.Surface.Storage.OwnerMode.Challenge = true;
         scene.Challenge.Prepare();
         BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Participant(2).Span.Slice(4, 4), 0x1234);
         var dispatch = Build(scene, _ => { });
@@ -1413,7 +1432,7 @@ public sealed class ClientPacketDispatchParentTests
     [Fact]
     public void ParentSailTellsBeforeUpdate()
     {
-        var scene = new Scene();
+        var scene = new Scene(); scene.Surface.Storage.OwnerMode.Challenge = true;
         scene.Challenge.Prepare();
         BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Participant(2).Span.Slice(4, 4), 0x1234);
         var tells = new List<string>();
@@ -1427,7 +1446,7 @@ public sealed class ClientPacketDispatchParentTests
     [Fact]
     public void ParentSailUsesInstalledParticipantAfterTell()
     {
-        var scene = new Scene(); Assert.True(scene.Challenge.Prepare()); Memory<byte> participant = scene.Challenge.Participant(2);
+        var scene = new Scene(); scene.Surface.Storage.OwnerMode.Challenge = true; Assert.True(scene.Challenge.Prepare()); Memory<byte> participant = scene.Challenge.Participant(2);
         BinaryPrimitives.WriteUInt32LittleEndian(participant.Span, 2); BinaryPrimitives.WriteUInt32LittleEndian(participant.Span[4..], 0x1234);
         scene.Subscribers.MySubscriber.Value = 0x1234; var events = new List<string>();
         var dispatch = Build(scene, _ => { }, tell: text => events.Add("tell:" + text),
