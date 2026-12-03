@@ -13,7 +13,7 @@ public sealed partial class HostPriestWorldLiveTests
     private static void PreparePriestDamageScene(BurningContext scene)
     {
         HostSession session = scene.Session;
-        session.BuildIslandPostPopDevices(scene.Types, session.WorldFrames); session.WireTerrainPostPopGraph();
+        session.WireTerrainPostPopGraph();
         session.BuildDamageOwnerWorldDevices((_, _) => throw new InvalidOperationException("AI 없는 소유자 로그"));
     }
     /// <summary>설치는 현재값을 보존하고 실제 중복 회복 Form들을 같은 Host/Kernel에서 모두 취소한다.</summary>

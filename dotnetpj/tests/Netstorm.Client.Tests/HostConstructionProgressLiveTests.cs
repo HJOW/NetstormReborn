@@ -13,7 +13,6 @@ public sealed partial class HostPriestWorldLiveTests
     private static int ProgressFactory(BurningContext scene)
     {
         HostSession session = scene.Session;
-        session.BuildIslandPostPopDevices(scene.Types, session.WorldFrames);
         session.BuildTerrainBinding(scene.Types, session.TerrainDiagnostics, new()
         {
             SetResidenceOwner = session.SetFortObjectOwner,

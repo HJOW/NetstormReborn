@@ -149,7 +149,6 @@ public sealed partial class HostPriestWorldLiveTests
     {
         if (!OperatingSystem.IsWindows()) return;
         using BurningContext scene = new(); HostSession session = scene.Session; BindShrapnelDeletion(scene);
-        session.BuildIslandPostPopDevices(scene.Types, session.WorldFrames);
         var sources = new List<int>();
         // 실제3곱하기3 발자국의 표면9개를 현재 공장과 Pop으로 배치한다.
         for (int y = 3; y <= 5; y++)
