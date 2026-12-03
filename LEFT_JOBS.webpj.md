@@ -6,11 +6,11 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-03 E1651 바이트 경계 완료·Pump 정기 검증)
+### 0.1 현재 값 (2026-12-03 E1652 라우팅 완료·Pump 정기 검증)
 
 **전체 작업 재개(2026-12-03 사용자 goal):** E1638 뒤의 일시 중지를 해제하고 E1639 UDP/Select/이전부터 남은 작업을 단위별 구현·검증·문서 갱신·로컬 커밋한다. HJOW-Athlon·H: 여유 약15.5GiB를 확인했다. 다른 세션의 dotnetpj 변경과 E1640용 NetworkPump 초안은 보존한다. 실제 공격/포획/희생/승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 다른 스테이지는 사용자 확인으로 남긴다. 단순 진입·대기·생산·건설 검사는 진행한다. 물리 환경·모국어 사람 검수·DN 모딩 결과 대기도 새 근거 없이 완료로 바꾸지 않는다.
 
-**최신 완료(E1651):** CCh 공통 바이트/문자열·겹침·헤더와 명시 host allocator 경계를 이식했다. 집중3·Electron544/544·lint 통과([근거](docs/elecpj-root-challenge-detail-1651-20261203.md)). E1647 송신·E1649 등록·E1650 참가자는 별도 커밋 완료다. E1648 공개 Pump6·정기 웹 Node26 7,143/7,143을 마쳤고 Node22를 순차 실행 중이다. 라우팅/브로드캐스트·비동기 메인 접합은 전체544를 마쳐 단위별 문서/커밋 중이다. 후속 로그인·서버 목록/실제 파일·RootDirectory 초안은 최종 전체558 검사를 진행한다. 웹 소스/번들은 고정이다.
+**최신 완료(E1652):** 현재 표의 Root Relay/17h 원격 mirror 집중4·Electron544·lint를 마쳤다([근거](docs/elecpj-root-routing-1652-20261203.md)).  CCh 공통 바이트/문자열·겹침·헤더와 명시 host allocator 경계를 이식했다. 집중3·Electron544/544·lint 통과([근거](docs/elecpj-root-challenge-detail-1651-20261203.md)). E1647 송신·E1649 등록·E1650 참가자는 별도 커밋 완료다. E1648 공개 Pump6·정기 웹 Node26 7,143/7,143을 마쳤고 Node22를 순차 실행 중이다. 라우팅/브로드캐스트·비동기 메인 접합은 전체544를 마쳐 단위별 문서/커밋 중이다. 후속 로그인·서버 목록/실제 파일·RootDirectory 초안은 최종 전체558 검사를 진행한다. 웹 소스/번들은 고정이다.
 
 **단위별 마감(E1640~E1643):** E1641 `2995b46eb`·E1642 `7e322ae24`·E1643 `9340fb5d8`를 각 문서/대응표 갱신 뒤 별도 커밋했다. Node22가 끝나 E1640 NetworkPump도 마감한다. 정기 웹 Node26 7,143/7,143→Node22 7,143/7,143, Electron은 단위별472/475/484로 모두 실패·취소·미실행0이다. 실제 Root 서버/로비/앱 기동은 후속이다.
 
@@ -446,7 +446,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 - `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·IPC·권한/외부 링크 정책·문자열 파일 저장·사용자 루트·options.cfg·색표 캐시·오류 로그·종료 게이트·화면/전체화면 IPC·Edit 파일 장치와 목록 IPC, Electron 프로필을 사용자 데이터 루트의 `ElectronProfile`로), `elecpj/preload`(sandbox, `window.netstormHost`의 kind·info·quit·닫기 요청과 제한된 storage·colorCache·log·display·screenMode·editorCatalog·resetAll API만 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import, `platform/`·`host/`·`editor/` 이식 모듈), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools`(대응표 `port-map-seed.mjs`·경계·패키징·실제 창 smoke 도구)와 Windows 배포 bat 둘.
 - 번들은 webpj의 webpack·Terser·ESLint 관문·모드 실행기 플러그인을 빌려 써서 webpack 인스턴스를 하나로 맞춘다. elecpj 번들은 Git에 넣지 않는다(D-EL-1).
-- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). E1651 현재 상태는 todo126·partial4·port51·skip12·adapt16·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
+- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). E1652 현재 상태는 todo125·partial4·port52·skip12·adapt16·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
 - **경계 검사:** `webpj/tests/elecpj-separation.test.mjs`(webpj 전체 회귀에 포함)가 `webpj/www`의 elecpj import·require를 막고 webpj 번들 진입·출력을 고정한다.
 
 <a id="elecpj-board"></a>
@@ -587,6 +587,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
         - [x] EL-9a2g4 직접/집합 송신·flush(E1647 완료) — 공개 송신/부분 쓰기·재할당·현재 기록·실제 buffered 소멸을 같은 Node에 연결했다. 집중9/통합29·Electron518·lint 통과. [근거](docs/elecpj-root-transceiver-send-1647-20261203.md)
         - [ ] EL-9a2g5 최종 Pump 접합 — 실제 Node/Select·수신/flush와 재진입/수명 관문을 공개 API에 연결한다.
       - [x] EL-9a2h 전역 패킷 등록 API(E1649 완료) — 실제 표의 reset/Install 순서·104표/102등록·9NULL·현재 진단·await guard를 연결했다. 집중4·Electron527·lint 통과. 구체 수신 모듈/앱 서버 owner는후속. [근거](docs/elecpj-root-packet-registration-1649-20261203.md)
+      - [x] EL-9a2i Root 라우팅 API(E1652 완료) — 현재 일반1번 송신/NULL 직접 호출·17h 원격188BYTE mirror·현재 표/진단을 연결했다. 집중4·Electron544·lint 통과. 최종 CCh/서버 owner는후속. [근거](docs/elecpj-root-routing-1652-20261203.md)
     - [ ] EL-9a3 로그인·서버 목록·참가자(4단위) — `LoginRequest`·`ParticipantState`·`ServerList`·`ServerListFile`. 완료 기준: 로그인·목록 시험 대응.
       - [x] EL-9a3b 참가자 초기화 API(E1650 완료) — 실제188BYTE 지정 쓰기·이름/flags·현재 clock과 미작성 필드를 보존한다. 실제 CPP96관측 전체BYTE·집중4·Electron527·lint 통과. 실제 OS/서버 owner는후속. [근거](docs/elecpj-root-participant-state-1650-20261203.md)
     - [ ] EL-9a4 대전 Challenge(16단위) — `Challenge*`. 완료 기준: 대전 생성·준비·시작 시험 대응.
