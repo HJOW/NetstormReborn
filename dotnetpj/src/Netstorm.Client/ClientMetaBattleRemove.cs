@@ -73,6 +73,7 @@ public static class ClientMetaBattleRemove
         ClientChallengeGlobals challenge = Need(hooks.Challenge);
         ReadOnlySpan<byte> bytes = packet.Span;
         uint id = Read(bytes, 4, 1);
+        Memory<byte> cs = challenge.Bytes;
         Memory<byte> record = challenge.Battle(id);
         if ((Read(record.Span, 0, 1) & 1u) == 0)
         {
@@ -90,11 +91,10 @@ public static class ClientMetaBattleRemove
 
         BinaryPrimitives.WriteUInt32LittleEndian(record.Span.Slice(0x18, 4), 0xffffffffu);
         BinaryPrimitives.WriteUInt32LittleEndian(record.Span.Slice(0x1c, 4), 0x100u);
-        Memory<byte> cs = challenge.Bytes;
         // 원문 40기록은 active 필터 없이 현재 패킷 식별자를 매번 재조회한다.
         for (uint peer = 0; peer < RawChallengeState.ParticipantCount; peer++)
         {
-            if (Read(cs.Span, RawChallengeState.ParticipantOffset + unchecked((int)peer) * RawChallengeState.ParticipantBytes + 0xa4) != id)
+            if (Read(cs.Span, RawChallengeState.ParticipantOffset + unchecked((int)peer) * RawChallengeState.ParticipantBytes + 0xa4) != Read(bytes, 4, 1))
             {
                 continue;
             }
