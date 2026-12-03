@@ -49,7 +49,7 @@ public sealed class NativeIslandRigTests
             Assert.True(Challenge.Prepare()); Span<byte> parent = Pool.AllocatedBytes(50); parent.Clear(); parent[10] = (byte)Challenge.ParticipantType;
             BinaryPrimitives.WriteSingleLittleEndian(parent[14..], 2); BinaryPrimitives.WriteSingleLittleEndian(parent[18..], 3);
             var renderer = new RawCameraViewState(); RawCameraView.Initialize(renderer);
-            Globals = new() { Challenge = Challenge, Projection = new(), View = new(renderer, new(0, 0, 640, 480), 1024, 768), Capacity = (uint)Pool.Capacity, Now = () => Now, Fast = () => 0 };
+            Globals = new() { Challenge = Challenge, Projection = Challenge.Projection, View = new(renderer, new(0, 0, 640, 480), 1024, 768), Capacity = (uint)Pool.Capacity, Now = () => Now, Fast = () => 0 };
             var gumps = new NativeIslandRigGumpHooks
             {
                 Raw = id => Pool.PhysicalMemory.Slice(checked((int)id * Pool.SlotStride), Pool.SlotStride), Checking = () => false,

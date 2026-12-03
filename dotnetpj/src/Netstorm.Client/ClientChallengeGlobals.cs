@@ -15,6 +15,8 @@ public sealed partial class ClientChallengeGlobals
     private readonly Dictionary<uint, byte[]> _allocations = [];
     /// <summary>CS 재사용/교체에서도 유지하는 같은 최초 배치 좌표다.</summary>
     public ChallengeGeometry Geometry { get; } = new();
+    /// <summary>CS 기록의 재사용·교체와 독립된 Client 수명의 메타 투영 상태다.</summary>
+    public MetaProjectionState Projection { get; } = new();
     /// <summary>005467d4의 현재 DWORD이며 0은 고정 22링/비영은 공통 CS 배치 반경을 선택한다.</summary>
     /// <remarks>2026-11-24 0.954에서 R4-6 0x26 메타 geometry 수신 결선용으로 추가했다. 근거: cpppj client/ClientChallengeGlobals.h GeometryMode.</remarks>
     public UIntBox GeometryMode { get; } = new();

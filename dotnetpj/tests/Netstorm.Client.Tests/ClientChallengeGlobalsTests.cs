@@ -9,6 +9,19 @@ namespace Netstorm.Client.Tests;
 /// <summary>CS 장기 수명과 실제 공통 표의 주소 수신 경계를 검증한다.</summary>
 public sealed class ClientChallengeGlobalsTests
 {
+    /// <summary>CS 기록을 재설정하거나 교체해도 같은 투영 카메라와 보정 상태를 유지한다.</summary>
+    [Fact]
+    public void ProjectionLivesAcrossChallengeResetAndReplacement()
+    {
+        var challenge = new ClientChallengeGlobals(); var projection = challenge.Projection;
+        Assert.Equal(22, projection.ReferenceHeight); Assert.Equal(1, projection.ReferenceScale); Assert.Equal(0u, projection.Calibrated);
+        projection.Camera.Height = 7; projection.Camera.Animating = 3; projection.ReferenceHeight = 60; projection.ReferenceScale = .25f; projection.Calibrated = 1;
+        Assert.True(challenge.Prepare()); uint first = challenge.Current;
+        Assert.True(challenge.Prepare()); challenge.Current = 0; Assert.True(challenge.Prepare()); Assert.NotEqual(first, challenge.Current);
+        Assert.Same(projection, challenge.Projection); Assert.Equal(7, projection.Camera.Height); Assert.Equal(3u, projection.Camera.Animating);
+        Assert.Equal(60, projection.ReferenceHeight); Assert.Equal(.25f, projection.ReferenceScale); Assert.Equal(1u, projection.Calibrated);
+    }
+
     /// <summary>CS0 조기반환이 Span 조회 앞인지 감지한다.</summary>
     private sealed class Unreadable : MemoryManager<byte>
     {
