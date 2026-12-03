@@ -36,4 +36,22 @@ public sealed partial class ClientHostGame
             Submit = (manager, text) => SubmitNativeChat(manager, Encoding.Latin1.GetBytes(text + '\0')),
         });
     }
+
+    /// <summary>현재 참가자 이름을 실제 포커스·설정·Handle과 같은 일반 Chat 제출 경로에 전달한다.</summary>
+    public void MonitorNativeMetaParticipantName(ReadOnlyMemory<byte> name)
+    {
+        ClientMetaParticipantMonitor.Notify(_localState.MonitorTime, name, new()
+        {
+            Focused = () => WindowsMonitorFocus.IsFocused(() => Window.Handle),
+            Focus = () => WindowsMonitorFocus.Focus(() => Window.Handle),
+            Handle = () => _subscriberGlobals.Handle,
+            Message = () => (_startup ?? throw new InvalidOperationException("참가자 monitor 실제 설정 미설치")).Configuration.PathSpec("monitorMessage"),
+            Format = () => (_startup ?? throw new InvalidOperationException("참가자 monitor 실제 설정 미설치")).Configuration.PathSpec("monitorFormat"),
+            Submit = (format, line) =>
+            {
+                if (_mainMenu is null) throw new InvalidOperationException("참가자 monitor 실제 Chat 제출 UI 미설치");
+                SubmitNativeMonitorChat(format, line);
+            },
+        });
+    }
 }

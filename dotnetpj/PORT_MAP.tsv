@@ -2567,3 +2567,4 @@ cpppj/src/client/NativeCameraRig.cpp	Netstorm.Client/NativeCameraRigFactory.cs	1
 cpppj/src/client/NativeCameraRig.cpp	Netstorm.Client/ClientMetaCameraRigDevices.cs	1399b6fe2d48cd7878793684536c6f95407271e3	session
 cpppj/src/client/NativeCameraRig.cpp	Netstorm.Game/ClientHostGame.MetaRig.cs	1399b6fe2d48cd7878793684536c6f95407271e3	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientMetaParticipantMonitor.cs	e93b30a4a3f52e3d866b8e575dc7681a506cde53	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/WindowsMonitorFocus.cs	e93b30a4a3f52e3d866b8e575dc7681a506cde53	session
