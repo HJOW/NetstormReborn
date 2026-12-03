@@ -2,6 +2,7 @@
 import {initializeRootParticipant,ROOT_PARTICIPANT_BYTES} from './participant-state.js';
 import {readRootField as read,needRootChallenge as need} from './challenge-detail.js';
 import {invokeRootPacketDirect} from './packet-dispatch-async.js';
+import {sendRootChallenge,broadcastRootText,broadcastRootBuffer,setRootLoginBlocked,bindRootRouting} from './root-broadcast.js';
 
 // 실제 CCh 참가자40개가 시작하는 원문 offset이며 Client Player 배열과 다르다.
 const PARTICIPANT_OFFSET=0xd78;
@@ -26,6 +27,16 @@ export class RootRouting {
     }
     // 제공 R의 실제 후처리는 Root mode 진단 외 효과가 없다.
     rootPostChange() { if(!(this._state.modeFlags&2))this._assert('smModeFlags & smROOT',358); }
+    // Root의 현재 local CCh receiver를 복합 sender/NULL로 직접 호출하고 완료를 기다린다.
+    async sendChallenge(challenge,packet,descriptor=-1) { return sendRootChallenge(this,challenge,packet,descriptor); }
+    // 첫NUL 문자열을 UTF-8/raw BYTE와 실제 종단 길이로 안내한다.
+    async broadcastText(text,extended=false) { return broadcastRootText(this,text,extended); }
+    // 명시 길이 raw 본문 전체를 일반/확장41h로 모든 현재 CCh에 안내한다.
+    async broadcastBuffer(text,extended=false) { return broadcastRootBuffer(this,text,extended); }
+    // 실제 DWORD 차단값을 현재 local CCh에 직접 전달한다.
+    async setLoginBlocked(value) { return setRootLoginBlocked(this,value); }
+    // CCh의 현재 통지·안내 장치를 같은 라우터의 비동기 API에 연결한다.
+    bind(hooks) { bindRootRouting(this,hooks); }
     // 종료/음수송신자/현재 존·flags를 순서대로 검사하고 원격 mirror만 갱신한다.
     receiveChange(sender,packet) {
         sender|=0;if(this._state.exitRequested){need(this._transport.lifecycle().exit)(0);throw new Error('R Root 통지의 _exit 장치가 복귀했습니다');}

@@ -40,9 +40,9 @@ export class RootMainLoop {
             // 각 슬롯은 현재 token을 한 번 읽고 실제 최소식의 두 번째 호출도 같은 token을 쓴다.
             for (let index = 0; index < 51; index++) {
                 const challenge = connections.challenges[index]; if (!challenge) continue;
-                const next = challenges.tick(challenge); if (!(wait < next)) wait = challenges.tick(challenge);
+                const next = await challenges.tick(challenge); if (!(wait < next)) wait = await challenges.tick(challenge);
             }
-            await transport.pump(wait, store.bindNetwork(this.#hooks.network)); this.pollFiles(); this.pollSchedule();
+            await transport.pump(wait, store.bindNetwork(this.#hooks.network)); this.pollFiles(); await this.pollSchedule();
         } finally { this.#stepping = false; }
     }
     // 최초 감시 표식 뒤60초를 엄격히 넘은 경우에만 뉴스→서버 목록→블랙리스트를 감시한다.
@@ -53,13 +53,13 @@ export class RootMainLoop {
         state.lastFilePoll = clock.state().game; files.checkNews(); need(this.#hooks.reloadRootServers, 'reloadRootServers')(); files.checkBlacklist();
     }
     // 도달한 예약은 먼저 지우고 요청만 증가시킨다. 남은 시간의300/60초 안내는 엄격한 부등식을 사용한다.
-    pollSchedule() {
+    async pollSchedule() {
         const state = this.#state, { clock, routing } = this.#modules;
         if (state.scheduledAt === 0) return;
         if (state.scheduledAt <= clock.state().game) { state.scheduledAt = 0; if (state.goingDown) state.stopRequests = (state.stopRequests + 1) >>> 0; else state.resetRequests = (state.resetRequests + 1) >>> 0; return; }
         const scheduled = state.scheduledAt, remaining = scheduled - clock.state().game, interval = remaining <= 300 ? 60 : 300;
         if (!(interval < clock.state().game - state.lastWarning)) return;
         const minutes = (truncateRootSeconds((scheduled - clock.state().game) / 60) + 1) | 0, text = '~r~3~EServer is ' + (state.goingDown ? 'going down' : 'resetting') + ' in ' + minutes + ' minutes.\n';
-        routing.broadcastText(text); need(this.#hooks.log, 'log')(29, text); state.lastWarning = clock.state().game;
+        await routing.broadcastText(text); need(this.#hooks.log, 'log')(29, text); state.lastWarning = clock.state().game;
     }
 }
