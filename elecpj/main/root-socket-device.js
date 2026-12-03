@@ -160,6 +160,8 @@ class RootSocketDevice {
         const record=this.#record;if(record.kind!=='listener')return{result:this.#fail(10022)};
         const accepted=record.accepted.shift();return accepted.error?{result:this.#fail(accepted.error)}:{result:1,device:accepted.device};
     }
+    // 실제 TCP 수신 큐에 이미 도착한 BYTE 수다. 검사/진단이 미도착 입력을 수신 성공으로 만들지 않게 한다.
+    availableBytes() { return this.#record?.kind==='tcp'?this.#record.bytes:0; }
     // 실제 준비된 BYTE만 복사하고 소비한다. 0은 대기, EOF/오류는-1이며 호출자 메모리를 임의 채우지 않는다.
     receive(output) {
         const bytes=byteInput(output),ready=this.#ready(false);if(ready<=0)return ready;const record=this.#record;

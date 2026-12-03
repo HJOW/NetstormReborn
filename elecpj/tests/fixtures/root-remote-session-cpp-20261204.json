@@ -1,0 +1,16 @@
+{
+  "cppCommit": "2817e527d60046a4da92fff536c4040d6e636c42",
+  "sourceSha256": {
+    "RemoteCommand.h": "6e83e801d7b12958accf9fc73d3a90eb34b608645344df2e5132ab818f56d7d3",
+    "RemoteCommandSession.cpp": "45826cfcf285ec81088fda2268e8af3427667015083e5936f1eeb309bd63b421",
+    "SocketDevice.cpp": "4a0ccdcbf1202a74a96dcba16f34c5218551b0296737a3a20e7addb0dae799f4"
+  },
+  "probeSha256": "1a89a821829526ba37009fc244009b243555ee89a60a83b91fafbbd6f11b821c",
+  "executableSha256": "64afa6d10e4b6977546816a080157ec3c9fa86bcbc8c16e4c5ea6fa9e0d1db35",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "16de688cdf5a4ad70d6d4e0c83e035f1e30f1fc5477bbb0a96af6a5f1ba20f50",
+  "rows": 30,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 CPP 순수9·TCP21 세션 사례. 전체 논리 필드/두 버퍼/현재 callback/EOF. 초기 BSS·signed 길이/겹침·IAC/CR/BS/마스크·159관문/종료 재진입. printf 서식은 별도 후속이며 제품 결과 정규화 없음. 게임/GUI/외부 서버 없음."
+}
