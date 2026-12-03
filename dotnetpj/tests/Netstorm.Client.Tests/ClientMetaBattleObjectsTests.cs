@@ -89,6 +89,25 @@ public sealed partial class HostPriestWorldLiveTests
             // 원문 SetKill은 이미 종료 표식이 있는 Rig를 다시 살리지 않는다.
             Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(movingRig.Fields.Span.Slice(0x74, 4)) & 1);
             surface.Processes.Host().Kill(movingRig, 0x10); session.DestroyWorldObject(movingSid, 0); Assert.Equal(0, session.Kernel.Size());
+            // 자기 및 다른 참가자 입장은 실제 같은 객체의 Rig를 만들고 현재 Runtime을 반납한다.
+            foreach (var (id, self, expectedFlags) in new[] { (8, true, 0x18u), (9, false, 8u) })
+            {
+                int enterSid = surface.Storage.CreateAsset(challenge.ParticipantType, 2);
+                surface.Storage.SetAssetKind(enterSid, (uint)id);
+                devices.EnterParticipant((uint)enterSid, self);
+                Assert.False(game.RuntimeCallActive(session));
+                var enterRig = new ClientMetaRigDevices(surface, challenge, () => view, () => tree).Acquire((uint)enterSid, 0, 0);
+                Assert.Equal(-12f, BinaryPrimitives.ReadSingleLittleEndian(enterRig.Fields.Span[0x24..]));
+                Assert.Equal(0f, BinaryPrimitives.ReadSingleLittleEndian(enterRig.Fields.Span[0x18..]));
+                Assert.Equal(expectedFlags, BinaryPrimitives.ReadUInt32LittleEndian(enterRig.Fields.Span[0x28..]) & 0x18u);
+                Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(enterRig.Fields.Span[0x70..]));
+                devices.EnterParticipant((uint)enterSid, !self);
+                Assert.Same(enterRig, new ClientMetaRigDevices(surface, challenge, () => view, () => tree).Acquire((uint)enterSid, 0, 0));
+                Assert.Equal(self ? 8u : 0x18u, BinaryPrimitives.ReadUInt32LittleEndian(enterRig.Fields.Span[0x28..]) & 0x18u);
+                surface.Processes.Host().Kill(enterRig, 0x10); session.DestroyWorldObject(enterSid, 0); Assert.Equal(0, session.Kernel.Size());
+            }
+            Assert.Throws<ArgumentOutOfRangeException>(() => devices.EnterParticipant(uint.MaxValue, false));
+            Assert.False(game.RuntimeCallActive(session));
             // 참가자 제거 수신은 실제 Chat을 정리한 뒤 방향에 따라 같은 Rig를 하차시킨다.
             var chat = new ClientChatGlobals(OriginalEdition.Patch1078, () => 999); int infoRefreshes = 0;
             ClientMetaParticipantRemove.Install(dispatch, new() { Challenge = challenge, OwnerModeChallenge = () => true,

@@ -40,6 +40,13 @@ public sealed class ClientMetaBattleObjects
     /// <summary>현재 세션을 보유하며 참가자 Rig를 선택한 위·아래 방향으로 하차시킨다.</summary>
     public void LeaveParticipant(uint sid, bool downward) => LeaveCurrent(sid, downward);
 
+    /// <summary>현재 세션과 실제 참가자 Rig를 보유하며 자기 여부에 맞게 아래에서 입장시킨다.</summary>
+    public void EnterParticipant(uint sid, bool self)
+    {
+        using IDisposable pin = PinCurrent();
+        NativeIslandRigFactory.EnterParticipant(_rig.Acquire(sid, -12f, 0), self, 0);
+    }
+
     /// <summary>같은 Runtime과 객체의 기존 또는 새 Rig에 하차 명령을 보낸다.</summary>
     private void LeaveCurrent(uint sid, bool downward)
     {
