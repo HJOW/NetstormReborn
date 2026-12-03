@@ -24,6 +24,7 @@ import { runCampaignRequestFrame } from '../../../webpj/www/core/campaign-reques
 import { makeEditorBattleReturnSelection } from './editor-battle-return.js';
 import { NetstormEditorScenarioUi } from './netstorm-editor-scenario-ui.js';
 import { isExistingFortEntry } from './existing-fort-entry.js';
+import { requestNetstormGuideFort, runNetstormPreparedGuideFortStarting } from './netstorm-guide-fort-request.js';
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
@@ -106,7 +107,8 @@ export class NetstormEditorState {
         services.editorPrimarySelection = (control) => finishNetstormEditorPrimarySelection(app, owner, control); // 실제 설치된 같은 owner만 후속 포인터 입력 시 빌린다.
         const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, { sections: [] }, app._clientFort.pending(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
         app._campaignWorld = world; app._campaignWorldMissionToken = 0; this.#context.gameplay.bindRuntimeOwner(world.session(), world);
-        const install = makeNetstormEditorCheckpoint(app, owner, services.worldInstall.state, this.#files, { ...this.#controls, editor: this.#editor, savedState: this.#savedState });
+        const install = makeNetstormEditorCheckpoint(app, owner, services.worldInstall.state, this.#files, { ...this.#controls, editor: this.#editor, savedState: this.#savedState,
+            requestMission: this.#controls.requestMission ?? ((session) => requestNetstormGuideFort(app, this.#active, session)) });
         const ui = makeNetstormEditorUi(app, owner, install.checkpoint); this.#active = { world, owner, install, ui };
         if (prefixHud) ui.preparePrefix();
         if (!install.install()) return LocalMissionParentResult.ReturnWithoutCommit;
@@ -227,13 +229,14 @@ export class NetstormEditorState {
     poll() {
         const app = this.#live(), next = this.#context.local.state().next[0];
         if (this.#polling) throw new Error('앱 편집 State Poll 재진입');
-        if (next === 7 && this.#active?.world === app._campaignWorld && app._clientGuide?.current()?.runtime.mode64 === 1) {
+        if (next === 7 && this.#active?.world === app._campaignWorld && (this.#active.guideRequest || app._clientGuide?.current()?.runtime.mode64 === 1)) {
             if (app._campaignWorld.session().connectionCallbackActive()) return false;
             this.#polling = true;
             try {
                 return runCampaignRequestFrame(app._clientGuide, () => {}, (request) => {
-                    this.#active.islandUi?.close(); this.#active.scenarioUi?.dispose(); this.#active.install.dispose();
-                    try { runNetstormEditorTestBattleStarting(app, request); }
+                    const active = this.#active; // 부분 Fort 요청과 기존 Test Battle의 같은 이전 수명을 구별한다.
+                    active.islandUi?.close(); active.scenarioUi?.dispose(); active.install.dispose();
+                    try { if (active.guideRequest) runNetstormPreparedGuideFortStarting(app, request, active); else runNetstormEditorTestBattleStarting(app, request); }
                     finally { if (this.#active?.world !== app._campaignWorld) this.#active = null; }
                 });
             } finally { this.#polling = false; }

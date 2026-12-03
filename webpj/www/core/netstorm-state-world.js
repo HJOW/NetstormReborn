@@ -13,8 +13,8 @@ export function retireNetstormStateWorld(app) {
     world.dispose();
 }
 
-// 현재 Client·표면·시계·UI·음향을 빌려 원문 전체 부모의 효과 순서와 실제 Runtime 반납을 실행한다.
-export function cleanupNetstormStateWorld(app, reason) {
+// 현재 Client·표면·시계·UI·음향을 빌려 전체 정리를 실행한다. 선택 saveFort는 현재 수명에 맞는 실제 저장 장치이며 생략하면 기존 Session snapshot을 사용한다.
+export function cleanupNetstormStateWorld(app, reason, { saveFort } = {}) {
     // 모드 DOM이 빌린 정지를 원래 부모의 정지/Runtime 정리보다 먼저 돌려준다.
     app._closeModPanel?.(false);
     // 비동기 종료에는 마지막 공개 상태 사본만 남긴다. 원래 Runtime 반납 순서는 그대로 이어간다.
@@ -43,6 +43,7 @@ export function cleanupNetstormStateWorld(app, reason) {
         nsInfo: app._clientNsInfo, kencloud: app._clientKencloud, audio, client, gameTime: () => clock.time().game,
     };
     cleanupClientStateWorld(reason, context, {
+        saveFort,
         assertion: (line) => { throw new Error(`원문 State 중복 모드 진단: ${line}`); },
         cancelInitialCursor: () => cancelClientCursorForState({ gameplayGlobals: () => gameplay, getRenderer: () => app._clientRenderer }, storage),
         refreshSp: () => app._refreshCampaignStormPower(), selectCursor: (number) => { app._campaignCursor = number; app._applyCursor(); },

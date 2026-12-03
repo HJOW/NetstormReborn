@@ -1,8 +1,6 @@
 // 실제 편집 Test Battle의 Guide 교체와 State7 앞단을 같은 앱의 기존 미션 부모에 연결한다.
-import { runTutorialMissionStage, pauseMissionWorldEntry } from '../../../webpj/www/core/mission-lifecycle.js';
-import { pauseMissionFrameForDialog } from '../../../webpj/www/core/raw-mission-frame-gate.js';
-import { captureCampaignMissionStarting, runCampaignMissionStarting } from '../../../webpj/www/core/campaign-client-services.js';
-import { cleanupNetstormStateWorld } from '../../../webpj/www/core/netstorm-state-world.js';
+import { runTutorialMissionStage } from '../../../webpj/www/core/mission-lifecycle.js';
+import { runNetstormFortMissionStarting } from './netstorm-fort-mission.js';
 
 // 기존 미션의 실제 종료/반납과 새 공장 뒤 mode64 쓰기를 원문 호출 위치에 제공한다.
 export function makeNetstormEditorTestGuide(app, scenario) {
@@ -26,15 +24,5 @@ export function makeNetstormEditorTestGuide(app, scenario) {
 export function runNetstormEditorTestBattleStarting(app, request) {
     const previous = app._campaignWorld, current = app._clientGuide?.current();
     if (!previous || !app._clientGameplay.world.editor || !current || current.runtime.mode64 !== 1 || app._clientGuide.fortRequest() !== request) throw new Error('편집 Test Battle State7의 실제 이전 World/Guide 요청 계약');
-    const client = app._campaignStateClient();
-    runCampaignMissionStarting(client, () => {
-        captureCampaignMissionStarting(client, request);
-        cleanupNetstormStateWorld(app, 1); app._beginSceneMusic();
-        pauseMissionWorldEntry(() => Boolean(app._clientGuide.current()), () => pauseMissionFrameForDialog(app._clientGuide.current().runtime.gate, () => app._gameClock.paused(), () => app._gameClock.pushGamePause()));
-        const world = app._installCampaignWorld({}, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
-        world.prepareLocalConnectionForState();
-    }, (address, port) => {
-        if (!app._campaignWorld || app._campaignWorld === previous) throw new Error('편집 Test Battle State8의 새 실제 World 누락');
-        app._campaignWorld.session().connectLocalConnectionForState(address, port);
-    });
+    runNetstormFortMissionStarting(app, request);
 }

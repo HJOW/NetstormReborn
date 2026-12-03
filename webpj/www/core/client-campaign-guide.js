@@ -131,6 +131,17 @@ export class ClientCampaignGuide {
     restrictions() { this.#live(); return this.#owned.restrictions; }
     // 현재 지연 Fort 요청 원본을 빌린다. 취소나 소비 여부는 같은 객체에서 관찰한다.
     fortRequest() { this.#live(); return this.#owned.request.value; }
+    // 현재 미션의 새 요청 이미지를 작성한 뒤에만 소유/예약한다. prepare(request)는 실제 writer와 캡처를 제공하며 이미 소비한 이전 이미지만 교체할 수 있다.
+    queueFortRequest(prepare) {
+        this.#live();
+        if (!this.#owned.runtime.value || this.#pending.pending() || (this.#owned.request.value && !this.#owned.request.value.consumed)) throw new Error('현재 Guide Fort 요청의 미션/지연 큐/미소비 이미지 수명 계약');
+        if (typeof prepare !== 'function') throw new TypeError('현재 Guide Fort 요청의 실제 작성 장치 누락');
+        const request = createMissionFortLoadRequest(); // 이전 요청을 빌리는 Session은 새 이미지 작성 중에도 이전 객체를 유지한다.
+        prepare(request);
+        this.#owned.request.value = request;
+        this.#pending.post({ command: 'LoadMissionFort', argument: request.fort });
+        return request;
+    }
     // 지연 Fort 요청을 소유하는 실제 상태 큐를 빌린다.
     pending() { this.#live(); return this.#pending; }
     // Guide 반납은 현재 미션만 해제하며 World와 Kernel은 상위 Client가 정리한다.
