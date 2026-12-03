@@ -2578,3 +2578,4 @@ cpppj/src/o/GameClock.h	Netstorm.Core/Display/IWallClock.cs	a486f9731c5cde71a74b
 cpppj/src/client/ClientCampaignTransport.cpp	Netstorm.Game/ClientHostGame.CampaignTransport.cs	562a81de7f8196f3d452b5c62b7445e7994e5ecf	session
 cpppj/src/client/CampaignTransportServices.cpp	Netstorm.Net/CampaignTransportServices.cs	e145e6c98a6f31b2034f7f2335a2a38edaff2224	session
 cpppj/src/client/CampaignTransportServices.h	Netstorm.Net/CampaignTransportServices.cs	74dde6c00fb6d4560da04b2bfb350f2ca12d479b	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CampaignTransport.cs	be43755cbaf05344ffa7a522efce3c16d551a6e4	session

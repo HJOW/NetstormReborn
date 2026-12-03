@@ -80,6 +80,8 @@ public sealed partial class HostSession
     public void ReleasePlayerRecordViews()
     {
         EnsureRuntimeCanRelease(); if (_playerRecordsReleased) return;
+        // 세션 등록을 먼저 복구하고 같은 수송 대여를 반납한 뒤 Player 물리를 정리한다.
+        DetachCampaignTransport();
         BindRuntimePin(null);
         ReleaseDamageOwnerWorld();
         ReleaseMissionAiBrains();
