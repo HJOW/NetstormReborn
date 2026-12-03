@@ -117,4 +117,19 @@ public sealed class HostMissionAudioOwnerTests
         Assert.Throws<ObjectDisposedException>(() => files.Open(path, new()));
         Assert.Throws<ObjectDisposedException>(() => audio.SelectMusic("sun22.mus"));
     }
+
+    /// <summary>현재 위치 음향 뷰를 실제 재생기 상태에 반영하고 장치 준비나 시계를 요구하지 않는다.</summary>
+    [Fact]
+    public void SoundViewUsesSamePlayerStateWithoutOpeningDevice()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var audio = new HostMissionAudio(Startup(), () => throw new InvalidOperationException("음향 뷰의 시각 조회 금지"));
+        SoundState state = Field<SoundState>(audio, "_state"); SoundPlayer player = Field<SoundPlayer>(audio, "_player");
+        var view = new SoundView(120, -35, 7, 11, 600, 450); audio.SetView(view);
+        Assert.Equal(view, state.View); Assert.Equal(view, player.CurrentView());
+        Assert.False(audio.DeviceReady); Assert.False(state.Device);
+        var next = new SoundView(-1, 42, 0, 0, 1024, 768); audio.SetView(next); Assert.Equal(next, player.CurrentView());
+        audio.Dispose(); Assert.Throws<ObjectDisposedException>(() => audio.SetView(view));
+    }
+
 }

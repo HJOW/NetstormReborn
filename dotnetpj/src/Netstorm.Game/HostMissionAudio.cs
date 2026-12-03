@@ -72,6 +72,10 @@ public sealed partial class HostMissionAudio : IDisposable
         return true;
     }
 
+    /// <summary>위치 음향이 사용할 현재 카메라와 지도 영역을 같은 재생 상태에 저장한다.</summary>
+    /// <param name="view">실제 카메라 원점과 지도 영역이다.</param>
+    public void SetView(SoundView view) { EnsureAudioAlive(); _state.View = view; }
+
     /// <summary>같은 Client 프레임 카운터를 연결된 소리 상태에 반영한다.</summary>
     public void SetFrame(uint frame) { if (_processState is not null) _processState.Frame = frame; }
 
