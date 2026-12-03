@@ -193,7 +193,7 @@ cpppj/src/root/ProcessTrace.cpp	root	src/root/process-trace.js	ec7dee19cf79da738
 cpppj/src/root/Random.h	root	src/root/random.js	7087ed4d688d3a77b3f8f8684bb3fd92709586ef	port	[root-server] E1632 같은 MSVC LCG/15비트 계산을 재사용하되 서버 초기1/Seed0/현재 상태를 Client와 독립 소유한다. 재시작 때 owner 유지하는 실제 서버 조립은 EL-9a1e. docs/elecpj-root-clock-1632-20261203.md
 cpppj/src/root/RemoteCommand.h	root			todo	[root-server]
 cpppj/src/root/RemoteCommandServer.cpp	root			todo	[root-server]
-cpppj/src/root/RemoteCommandSession.cpp	root	src/root/remote-command-state.js;src/root/remote-command-session.js;main/root-socket-device.js	2817e527d60046a4da92fff536c4040d6e636c42	partial	[root-server] E1683 실제 현재 상태/IAC/행·에코·부분 송신/callback·Node OS 반납. CPP 순수9/TCP21 전체 필드/버퍼/EOF·집중4·Electron682/lint. 실제 printf/고정 생성은 E1684 후속. docs/elecpj-root-remote-session-1683-20261204.md
+cpppj/src/root/RemoteCommandSession.cpp	root	src/root/remote-command-state.js;src/root/remote-command-session.js;main/root-socket-device.js;src/root/remote-command-format.js	2817e527d60046a4da92fff536c4040d6e636c42	adapt	[root-server] E1683 실제 세션/입출력·E1684 좁은 CRT 정수/float·고정 생성 완료. JS typed 인자/BigInt uintptr API 적응. CPP 세션30/printf284·집중4+2·Electron682/lint·정기 웹 Node26 7143. docs/elecpj-root-remote-printf-1684-20261204.md
 cpppj/src/root/RootBroadcast.cpp	root	src/root/root-broadcast.js;src/root/routing.js;src/root/main-loop.js;src/root/main-schedule.js	47d5d1e9da4e0570b4f1ef8e9181c85fe0304913	port	[root-server] E1653 현재 local CCh/NULL·일반/확장41h·DWORD 차단·현재51표/완료 Promise·메인/예약 await 접합. 집중4/통합12/Electron558/lint. docs/elecpj-root-broadcast-1653-20261203.md
 cpppj/src/root/RootControl.cpp	root			todo	[root-server]
 cpppj/src/root/RootDiagnostic.cpp	root			todo	[root-server]
