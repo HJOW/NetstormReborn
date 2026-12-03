@@ -182,8 +182,8 @@ cpppj/src/root/GuildManagement.cpp	root			todo	[root-server]
 cpppj/src/root/Lifecycle.cpp	root			todo	[root-server]
 cpppj/src/root/LocalAddressDevice.cpp	root			todo	[root-server]
 cpppj/src/root/LoginRequest.cpp	root			todo	[root-server]
-cpppj/src/root/MainLoop.cpp	root			todo	[root-server]
-cpppj/src/root/MainSchedule.cpp	root			todo	[root-server]
+cpppj/src/root/MainLoop.cpp	root	src/root/main-loop.js	b62f8f9a383ec6630b61723750e50bc7b0bf6ad2	adapt	[root-server] E1634 같은 owner cycle/전체Step·조건부 같은token 이중Tick·현재 파일/예약 순서 API. Node 비동기 Pump/양보·임베디드LAN 호스트 경계. 집중6/공유 전체441·Root32·lint. 실제 transport/Lifecycle는후속. docs/elecpj-root-main-loop-1634-20261203.md
+cpppj/src/root/MainSchedule.cpp	root	src/root/main-schedule.js	47d5d1e9da4e0570b4f1ef8e9181c85fe0304913	port	[root-server] E1634 기존예약/정수초 즉시 관문·현재 로그인차단/선택/시각·본문/부분 쓰기와 장기Bind API. 집중6/공유 전체441·Root32·lint. 실제 라우터 owner는후속. docs/elecpj-root-main-loop-1634-20261203.md
 cpppj/src/root/NetworkPump.cpp	root			todo	[root-server]
 cpppj/src/root/PacketObservers.cpp	root			todo	[root-server]
 cpppj/src/root/PacketRecord.cpp	root			todo	[root-server]
