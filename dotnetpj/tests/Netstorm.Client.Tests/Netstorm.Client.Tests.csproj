@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <!-- cpppj 메타 구역 링 배치의 독립 768관측을 이 소비자에서 대조한다. -->
+    <None Update="Fixtures/native-meta-scene-layout-cpp.tsv" TargetPath="X86/native-meta-scene-layout-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- cpppj 메타 섬 그림 본체의 독립 541관측을 이 소비자에서 대조한다. -->
     <None Update="Fixtures/meta-sprite-draw-cpp.tsv" TargetPath="X86/meta-sprite-draw-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- cpppj Spring 본체의 독립 1024관측을 같은 소비자에서 대조한다. -->
