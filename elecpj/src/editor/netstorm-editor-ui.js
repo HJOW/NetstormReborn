@@ -7,6 +7,7 @@ import { makeSessionEditorInstallUi } from './session-editor-install-ui.js';
 import { withSessionEditorPrefixUi } from './session-editor-prefix-ui.js';
 import { followSessionObjectOwner } from './session-object-owner.js';
 import { takeSessionEditorObject } from './session-cursor-object-pickup.js';
+import { makeNetstormFortMusic } from './netstorm-fort-music.js';
 
 // 같은 실제 편집 World/HUD에서 일반 플레이와 같은 사제·Factory·공통 메뉴 분배를 사용한다.
 export function openNetstormEditorObjectMenu(app, world, sid, event) {
@@ -71,6 +72,7 @@ export function makeNetstormEditorUi(app, owner, checkpoint) {
     const world = app._campaignWorld, session = world?.session(), previousDialog = app._mainMenu?.dialog ?? null; // 파일 읽기 전에 존재하던 목록만 완료 시 반납한다. 새 startup 질문은 같은 창 수명을 유지한다.
     if (!world || owner.gameplayGlobals !== app._clientGameplay || session.world() !== owner.world || owner.localStateGlobals !== app._clientLocal) throw new Error('편집 앱 UI의 같은 실제 게시 World/Client 계약');
     const ui = makeSessionEditorInstallUi(owner, checkpoint);
+    const music = makeNetstormFortMusic(app); // Fort UI는 전투 시작 난수를 소비하지 않는 같은 Client 메뉴 감독을 빌린다.
     app._campaignProduction.ui.routeHudModeCommands(true); // 준비된 Native HUD만 파일 전/후 명령 분배를 사용한다.
     return {
         state: ui.state,
@@ -78,7 +80,7 @@ export function makeNetstormEditorUi(app, owner, checkpoint) {
         preparePrefix: () => withSessionEditorPrefixUi(owner, checkpoint, () => app._clientGump.input().route(app._clientLocal.hudModeCommand().value, 1, 0, true)),
         prepare: (additional = () => {}) => ui.prepare(app._clientLocal, app._clientInputQueue, {
             hud: (command) => app._clientGump.input().route(command, 1, 0, true), wallSeconds: () => app._gameClock.wallSeconds(),
-            requestMusic: (name) => { if (!app._sceneMusic) app._beginSceneMusic(); app._sceneMusic?.request(name); },
+            requestMusic: (name) => { music.request(name); music.restore(); },
             fortPalette: () => app._changeClientFortPalette(app._gameData.pathSpec('fortPal')), islandCount: () => owner.islands.count,
         }, () => { bindEditorInput(app, world, owner); bindEditorCursor(app, world); world.resize(app._layout.logicalWidth, app._layout.logicalHeight); additional(); }),
         complete: () => {

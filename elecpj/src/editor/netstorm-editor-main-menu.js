@@ -8,9 +8,17 @@ import { checkStartupState } from './startup-state-check.js';
 import { makeClientSavedStateReader } from './client-saved-state-reader.js';
 import { deleteClientSavedState } from './client-saved-state-delete.js';
 import { makeNetstormFortMusic } from './netstorm-fort-music.js';
+import { installSessionEditorPlayers } from './session-editor-players.js';
 
 // 아직 연결하지 않은 선택 분기는 그 도달 위치에서 거부한다. 앞선 Native 효과를 되돌리거나 성공값으로 덮지 않는다.
 function missing(branch) { throw new Error('편집 메인 메뉴의 선택된 실제 장치 미연결:' + branch); }
+
+// Native Tell 뒤 현재 이름 기록→동일 준비 World/실행 중 checkpoint 확인→실제 Player/맵 후처리 순서를 보존한다.
+export function reinstallNetstormEditorPlayers(app, active) {
+    app._gameData.set('lastEditFort', app._clientFort.current());
+    if (!active || active.world !== app._campaignWorld || !active.install.checkpoint.owns(active.owner) || active.world.session().world() !== active.owner.world || !active.install.checkpoint.state.running) throw new Error('Tell 뒤 편집 Player 재설치의 같은 실제 준비 World/checkpoint 범위 누락');
+    installSessionEditorPlayers(active.owner, active.install.checkpoint.world.state);
+}
 
 // Session이 없어져도 같은 장기 Client의 원문 상태/파일 고리를 사용한다. 이 함수는 World를 생성하지 않는다.
 export function installNetstormEditorMainMenu(app, context, devices, state, savedState, controls = {}) {
@@ -36,7 +44,8 @@ export function installNetstormEditorMainMenu(app, context, devices, state, save
         prefix: () => { prepareNativeFortState(false, context, devices); audio.restore(); }, hudPrefix: () => hud(local.hudModeCommand().value),
         title: () => app._refreshFortWindowTitle(), closeGuide: () => app._clientGuide.close(), tell: (section) => app._openTell(section),
         startup: () => checkStartupState({ ...controls.startup, configInt: (key) => data.readInt(key, 0).value, readSavedState: () => reader.read(), wallSeconds: () => app._gameClock.wallSeconds() }),
-        editorPlayers: () => missing('Tell 뒤 편집 Player 재설치'), changedState: () => missing('같은 준비 Fort 이어 설치'),
+        editorPlayers: () => { if (typeof controls.editorPlayers !== 'function') missing('Tell 뒤 편집 Player 재설치'); controls.editorPlayers(); },
+        changedState: () => { if (typeof controls.installPreparedFort !== 'function') missing('같은 준비 Fort 이어 설치'); return controls.installPreparedFort(); },
         tail: () => {
             applyExistingEditorAfterCheckpoint(local, app._clientInputQueue, { hud, wallSeconds: () => app._gameClock.wallSeconds(), requestMusic,
                 fortPalette: () => app._changeClientFortPalette(data.pathSpec('fortPal')) });

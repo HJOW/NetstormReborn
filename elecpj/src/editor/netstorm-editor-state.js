@@ -8,7 +8,7 @@ import { makeNetstormEditorUi } from './netstorm-editor-ui.js';
 import { prepareNativeFortState } from './native-fort-state.js';
 import { requestFortEdit, setPendingFortName } from './fort-selection.js';
 import { EditorScenarioFiles, makeEditorScenarioFileHooks } from './editor-scenario-files.js';
-import { installNetstormEditorMainMenu, installNetstormEditorIntro } from './netstorm-editor-main-menu.js';
+import { installNetstormEditorMainMenu, installNetstormEditorIntro, reinstallNetstormEditorPlayers } from './netstorm-editor-main-menu.js';
 import { dispatchEditorSaveGoMain, snapshotCurrentMap } from './editor-save-go-main.js';
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
 import { deleteClientSavedState } from './client-saved-state-delete.js';
@@ -23,6 +23,7 @@ import { makeNetstormEditorTestGuide, runNetstormEditorTestBattleStarting } from
 import { runCampaignRequestFrame } from '../../../webpj/www/core/campaign-request-frame.js';
 import { makeEditorBattleReturnSelection } from './editor-battle-return.js';
 import { NetstormEditorScenarioUi } from './netstorm-editor-scenario-ui.js';
+import { isExistingFortEntry } from './existing-fort-entry.js';
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
@@ -84,24 +85,35 @@ export class NetstormEditorState {
         if (selected === 3 && this.#polling) {
             const active = this.#active; active?.install.dispose(); this.#mainMenuPending = false;
             try {
-                const result = installNetstormEditorMainMenu(app, this.#context, this.#devices, this.#state, this.#savedState, this.#controls);
+                const result = installNetstormEditorMainMenu(app, this.#context, this.#devices, this.#state, this.#savedState, { ...this.#controls,
+                    installPreparedFort: () => this.#installPreparedFort(false), editorPlayers: () => reinstallNetstormEditorPlayers(app, this.#active) });
                 this.#mainMenuPending = this.#context.local.state().next[0] === 4; return result;
-            } finally { if (active?.world !== app._campaignWorld) this.#active = null; }
+            } finally { if (this.#active?.world !== app._campaignWorld) this.#active = null; }
         }
         if ((selected !== 1 && selected !== 2) || !this.#polling) throw new Error('편집 앱의 실제 State1/2 Poll 부모 계약');
         this.#active?.install.dispose(); this.#active = null; this.#mainMenuPending = false;
         prepareNativeFortState(true, this.#context, this.#devices);
-        const services = makeNetstormEditorServices(app, this.#context), configure = services.worldInstall.configureOwner; let owner;
+        return this.#installPreparedFort(true);
+    }
+
+    // 이미 실행한 Native prefix/HUD를 반복하지 않고 같은 준비 Client의 파일·World·UI 꼬리만 설치한다.
+    #installPreparedFort(prefixHud) {
+        const app = this.#live(), selected = this.#context.local.state().current[0], ordinary = !prefixHud || selected === 6;
+        if (!this.#polling || app._campaignWorld || !isExistingFortEntry(selected, ordinary)) throw new Error('준비된 Fort 설치의 실제 State1/2/6·빈 World 계약');
+        this.#active = null;
+        const services = makeNetstormEditorServices(app, this.#context, ordinary), configure = services.worldInstall.configureOwner; let owner;
         services.worldInstall.configureOwner = (current) => { configure(current); owner = current; };
         services.editorPrimarySelection = (control) => finishNetstormEditorPrimarySelection(app, owner, control); // 실제 설치된 같은 owner만 후속 포인터 입력 시 빌린다.
         const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, { sections: [] }, app._clientFort.pending(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
         app._campaignWorld = world; app._campaignWorldMissionToken = 0; this.#context.gameplay.bindRuntimeOwner(world.session(), world);
         const install = makeNetstormEditorCheckpoint(app, owner, services.worldInstall.state, this.#files, { ...this.#controls, editor: this.#editor, savedState: this.#savedState });
         const ui = makeNetstormEditorUi(app, owner, install.checkpoint); this.#active = { world, owner, install, ui };
-        ui.preparePrefix();
+        if (prefixHud) ui.preparePrefix();
         if (!install.install()) return LocalMissionParentResult.ReturnWithoutCommit;
-        try { this.#scenario.ensureEnglish(app._clientFort.current()); }
-        catch (error) { app._runScriptCommand({ name: 'Warning', argument: error.message }); }
+        if (app._clientGameplay.world.editor) {
+            try { this.#scenario.ensureEnglish(app._clientFort.current()); }
+            catch (error) { app._runScriptCommand({ name: 'Warning', argument: error.message }); }
+        }
         ui.prepare(); return LocalMissionParentResult.Commit;
     }
 
@@ -232,7 +244,8 @@ export class NetstormEditorState {
         try {
             this.#state.poll();
             if (next === 4) this.#mainMenuPending = false;
-            if ((next === 1 || next === 2) && this.#active?.install.checkpoint.state.ready) this.#active.ui.complete();
+            const active = this.#active; // State3 continuation이 실제 current1/2로 바뀌어 확정된 경우도 같은 UI 공개를 이어 받는다.
+            if (active?.world === app._campaignWorld && active?.install.checkpoint.state.ready && active.ui.state.tailReady && !active.ui.state.committed) active.ui.complete();
             return true;
         } finally { this.#polling = false; }
     }

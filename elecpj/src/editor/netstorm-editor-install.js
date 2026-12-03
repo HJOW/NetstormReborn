@@ -20,14 +20,15 @@ function textValue(bytes) { const end = bytes.indexOf(0); return displayTextCode
 // 제품의 기존 진단 출력 경로를 사용한다. 진단 뒤 복귀하는 원문 분기를 임의 예외로 바꾸지 않는다.
 function diagnostic(kind, value) { console.info('Netstorm Editor:', kind, value); }
 
-// Native 준비 뒤 실제 앱의 계산/설정/표시 장치와 Client 수명 변환표·등록·편집 Player UI를 선택한다.
-export function makeNetstormEditorServices(app, context) {
+// Native 준비 뒤 실제 앱의 계산/설정/표시 장치를 선택한다. 세 번째 인수가 참이면 State3/일반 복귀가 준비한 비편집 Fort를 빌린다.
+export function makeNetstormEditorServices(app, context, adoptMainMenuFort = false) {
     const editor = context.editor;
     editor.fortTypeConversion ??= new FortTypeConversionStorage(); // 같은 앱의 다음 편집 Session도 같은 실제 변환표를 빌린다.
     const subscriber = makeSubscriberClientServices({ configuration: app._gameData, random: app._clientRandom, surface: app._surfaceStorage,
         unixSeconds: () => app._gameClock.unixSeconds(), clock: () => app._gameClock.milliseconds(), diagnosticLog: (channel, value) => diagnostic(channel, value) });
     return makePreparedEditorClientServices(context, {
         ...app._campaignGameplayServices(), ...app._campaignSharedServices(), install: app._campaignInstallServices(), missionFortRequest: undefined,
+        adoptMainMenuFort,
         fortTypeConversion: editor.fortTypeConversion, subscriber: { ...subscriber, clock: () => app._gameClock.milliseconds() | 0 },
         fortTechnologyUi: () => refreshClientChatRankPrefix(app._campaignChatClient(), app._gameAssets, app._surfaceStorage),
         cameraCommit: (camera) => app._commitCampaignCamera(camera),
