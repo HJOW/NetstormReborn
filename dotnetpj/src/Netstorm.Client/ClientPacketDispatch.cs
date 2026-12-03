@@ -39,6 +39,8 @@ public static class ClientPacketDispatch
         public Action<ReadOnlyMemory<byte>>? MoveParticipant;
         /// <summary>현재 메타 참가자 이동의 실제 음향과 음악 장치다.</summary>
         public ClientMetaMoveAudioHooks? MoveAudio;
+        /// <summary>현재 전투의 실제 Chat 참가자 목록을 갱신한다.</summary>
+        public Action? RefreshBattleChatMembers;
     }
     /// <summary>분배기 수명과 같은 장치이며 별도 수송이나 UI의 수명을 붙잡지 않는다.</summary>
     private static readonly ConditionalWeakTable<RawPacketDispatch, MetaDisplayDevices> MetaDevices = new();
@@ -65,6 +67,7 @@ public static class ClientPacketDispatch
     /// <param name="translateMetaSail">현재 메타 안내와 참가자 이름표의 표시용 번역이다.</param>
     /// <param name="moveMetaParticipant">현재 참가자 기록의 실제 Rig 이동 장치다.</param>
     /// <param name="metaMoveAudio">현재 참가자 이동의 음향과 음악 장치다.</param>
+    /// <param name="refreshMetaBattleChatMembers">현재 전투 Chat 참가자 목록 장치다.</param>
     /// <returns>장기 기본 표·41h·로그인·설정·버전·기술·변수·Native gameplay 묶음이 설치된 실제 분배기다.</returns>
     /// <remarks>2026-11-23 0.897에서 R4-6 전송·수신 묶음용으로 추가하고 0.898에서 설정·버전·기술·변수 묶음을, 0.899에서 Native gameplay 6종 묶음을, 0.934에서 장기 기본 18행을, 0.964에서 Carrier/Construction 묶음을, 0.966에서 장기 CS 묶음(0x7b·0x7c)을, 0.969에서 연결 종료 2번을, 0.970에서 전투 시작 1a/1b를, 0.971에서 로컬 서버 발견 0x66·메타 geometry 0x26을, 0.973에서 챌린지 로그인 응답 0x1d를, 0.974에서 Root 로그인 응답 0x0f를, 0.975에서 전투 설명 0x71·참가자 제거 0x21을, 0.977에서 참가자 이름 0x88·전투 옵션 0x67을, 0.978에서 참가자 추가 0x20·참가자 이동 0x22를, 0.979에서 전투 생성 0x23·전투 제거 0x24·항해 오류 0x25를 이었다. 근거: R4-6 남음의 "공통 41h가 Root.ReceiveNativePacketChat을 부르는 전송 설치"와 "NativeLoginPacketReceivers의 실제 MonoGame Root 설치 호출"과 InstallClientPacketDefaults의 기본 18행·Carrier/Construction 고정 F·장기 CS·2번·1a/1b·0x66·0x26·0x1d·0x0f·0x71·0x21·0x88·0x67·0x20·0x22·0x23·0x24·0x25 수신기다. 호스트는 10.78만 다루므로 판본을 고정한다. 종료/닫기/반납은 R11 수송에서 잇는다.</remarks>
     public static RawPacketDispatch Build(
@@ -88,7 +91,7 @@ public static class ClientPacketDispatch
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
         Action? refreshMetaInfo = null,
-        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null)
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null)
     {
         ArgumentNullException.ThrowIfNull(dispatch);
         ArgumentNullException.ThrowIfNull(game);
@@ -100,7 +103,7 @@ public static class ClientPacketDispatch
         ArgumentNullException.ThrowIfNull(activity);
         ArgumentNullException.ThrowIfNull(challenge);
         var packet = new RawPacketDispatch(OriginalEdition.Patch1078, dispatch);
-        InstallDefaults(packet, game, connections, surface, chat, receive, assertion, activity, challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant, translateMetaSail, noteMetaSail, metaGuySound, moveMetaParticipant, metaMoveAudio);
+        InstallDefaults(packet, game, connections, surface, chat, receive, assertion, activity, challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant, translateMetaSail, noteMetaSail, metaGuySound, moveMetaParticipant, metaMoveAudio, refreshMetaBattleChatMembers);
         return packet;
     }
 
@@ -134,6 +137,7 @@ public static class ClientPacketDispatch
     /// <param name="translateMetaSail">현재 메타 안내와 참가자 이름표의 표시용 번역이다. 없으면 선택 위치에서 실패한다.</param>
     /// <param name="moveMetaParticipant">현재 참가자 기록의 실제 Rig 이동 장치다. 없으면 선택 위치에서 실패한다.</param>
     /// <param name="metaMoveAudio">현재 참가자 이동의 음향과 음악 장치다. 선택된 효과만 요구한다.</param>
+    /// <param name="refreshMetaBattleChatMembers">현재 전투 Chat 참가자 목록 장치다. 선택 시 요구한다.</param>
     public static void InstallDefaults(
         RawPacketDispatch packet,
         ClientGameplayGlobals game,
@@ -155,7 +159,7 @@ public static class ClientPacketDispatch
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
         Action? refreshMetaInfo = null,
-        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null)
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null)
     {
         ArgumentNullException.ThrowIfNull(packet);
         ArgumentNullException.ThrowIfNull(game);
@@ -167,7 +171,7 @@ public static class ClientPacketDispatch
         ArgumentNullException.ThrowIfNull(activity);
         ArgumentNullException.ThrowIfNull(challenge);
         MetaDisplayDevices metaDevices = MetaDevices.GetValue(packet, static _ => new());
-        metaDevices.RefreshObject = refreshMetaObject; metaDevices.UpdateBattle = updateMetaBattle; metaDevices.UpdateParticipant = updateMetaParticipant; metaDevices.RefreshInfo = refreshMetaInfo; metaDevices.CreateBattle = createMetaBattle; metaDevices.LeaveBattle = leaveMetaBattle; metaDevices.ForgetChat = forgetMetaChat; metaDevices.LeaveParticipant = leaveMetaParticipant; metaDevices.TranslateText = translateMetaSail; metaDevices.NoteSail = noteMetaSail; metaDevices.GuySound = metaGuySound; metaDevices.MoveParticipant = moveMetaParticipant; metaDevices.MoveAudio = metaMoveAudio;
+        metaDevices.RefreshObject = refreshMetaObject; metaDevices.UpdateBattle = updateMetaBattle; metaDevices.UpdateParticipant = updateMetaParticipant; metaDevices.RefreshInfo = refreshMetaInfo; metaDevices.CreateBattle = createMetaBattle; metaDevices.LeaveBattle = leaveMetaBattle; metaDevices.ForgetChat = forgetMetaChat; metaDevices.LeaveParticipant = leaveMetaParticipant; metaDevices.TranslateText = translateMetaSail; metaDevices.NoteSail = noteMetaSail; metaDevices.GuySound = metaGuySound; metaDevices.MoveParticipant = moveMetaParticipant; metaDevices.MoveAudio = metaMoveAudio; metaDevices.RefreshBattleChatMembers = refreshMetaBattleChatMembers;
         ClientPacketDefaultObservers.Install18(packet, surface.Storage);
         ClientChatPacketReceiver.Install(game, surface, connections, chat, packet, receive);
         NativeLoginPacketReceivers.Install(game, connections, packet, assertion, activity);
@@ -499,8 +503,8 @@ public static class ClientPacketDispatch
             SendOptions = (battle, options) => ClientMetaDataSender.Send(battle, options, 87, payload => connections.Registry.SendMutableNative(11, payload, game.PlayerRecords.Records, surface.Storage.AssertDisplay)),
             // 실제 Chat 모드 장치다. 실제 Chat 장치가 없으므로 명시 실패한다.
             ChatMode = _ => throw new InvalidOperationException("메타 참가자 이동의 실제 Chat 미연결(R6)"),
-            // 실제 Chat 일원 갱신 장치다. 실제 Chat 장치가 없으므로 명시 실패한다.
-            ChatMembers = () => throw new InvalidOperationException("메타 참가자 이동의 실제 Chat 미연결(R6)"),
+            // 현재 전투 Chat 참가자 목록을 같은 장기 채널에 갱신한다.
+            ChatMembers = () => (metaDevices.RefreshBattleChatMembers ?? (() => throw new InvalidOperationException("메타 참가자 이동의 실제 Chat 일원 미연결(R6)")))(),
             // 조건부로 현재 공유 NSInfo 장치를 조회한다.
             RefreshInfo = () => (metaDevices.RefreshInfo ?? (() => throw new InvalidOperationException("메타 참가자 이동의 실제 NSInfo 갱신 미연결(R6)")))(),
             // 같은 참가자의 현재 표시 장치를 선택한다.

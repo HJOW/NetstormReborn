@@ -1,0 +1,31 @@
+using System.Buffers.Binary;
+using System.Text;
+using Netstorm.Client.Chat;
+
+// 현재 전투 참가자를 같은 장기 Chat 채널에 원문 순서로 반영한다.
+namespace Netstorm.Client;
+
+/// <summary>메타 전투 Chat의 현재 참가자 목록을 다시 구성한다.</summary>
+public static class ClientMetaBattleChat
+{
+    /// <summary>채널8을 먼저 비우고 현재 소유자의 전투에 있는 여덟 슬롯을 순서대로 추가한다.</summary>
+    public static void RefreshMembers(ClientChallengeGlobals challenge, ClientGameplayGlobals game, RawChatChannels channels)
+    {
+        channels.Clear(8);
+        if (game.Player.PlayerKnown == 0) return;
+        uint battleId = BinaryPrimitives.ReadUInt32LittleEndian(challenge.Participant(game.Player.BattleOwner).Span.Slice(0xa4, 4));
+        if (battleId == 0) return;
+        Memory<byte> battle = challenge.Battle(battleId);
+        // 선택한 같은 전투 슬롯을 고정하고 참가자 기록은 각 채널 추가 직전에 다시 읽는다.
+        for (int index = 0; index < 8; index++)
+        {
+            uint participantId = BinaryPrimitives.ReadUInt32LittleEndian(battle.Span.Slice(0x38 + index * 4, 4));
+            if (participantId == 0) continue;
+            ReadOnlySpan<byte> participant = challenge.Participant(participantId).Span;
+            uint subscriber = BinaryPrimitives.ReadUInt32LittleEndian(participant.Slice(4, 4));
+            ReadOnlySpan<byte> name = participant[0x26..]; int end = name.IndexOf((byte)0);
+            if (end < 0) throw new ArgumentOutOfRangeException(nameof(challenge), "메타 Chat 참가자 이름의 실제 NUL 없음");
+            _ = channels.AddToChannel(subscriber, Encoding.Latin1.GetString(name[..end]), 8);
+        }
+    }
+}

@@ -84,7 +84,9 @@ public sealed partial class ClientHostGame
                 SoundAt = (x, y, name) => (_missionAudio ?? throw new InvalidOperationException("메타 이동의 실제 위치 음향 미설치")).PlayEffectAt(x, y, name, 0),
                 // 같은 실제 장면 음악 감독에 현재 곡을 요청한다.
                 Music = name => NativeStateAudio.RequestSceneMusic(name),
-            });
+            },
+            // 현재 같은 CS·Player·Chat 채널의 전투 참가자를 다시 구성한다.
+            () => ClientMetaBattleChat.RefreshMembers(_challenge, _gameplay, _chatGlobals.Channels));
     }
 
     /// <summary>연결 활성 수신이 현재 Client의 벽시계·프레임·서버와 정리 장치를 읽도록 묶는다.</summary>
