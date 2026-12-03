@@ -250,8 +250,9 @@ public sealed class RawSquidNeighbors
         }
         OriginalTypeRecord type = Types[(int)number];
         float x = source.X, y = source.Y;
+        // TYPE70 Dude처럼 정상적인 0×0 발자국도 허용한다(CP1444의 이웃 중심 수정).
         if (!float.IsFinite(x) || !float.IsFinite(y)
-            || type.FootX < 1 || type.FootY < 1 || type.FootX > RawSquidHash.WorldCells || type.FootY > RawSquidHash.WorldCells)
+            || type.FootX < 0 || type.FootY < 0 || type.FootX > RawSquidHash.WorldCells || type.FootY > RawSquidHash.WorldCells)
         {
             throw new ArgumentOutOfRangeException("sid", "원본 이웃 좌표·발자국 범위 오류");
         }

@@ -99,6 +99,43 @@ public sealed class RawNeighborTests
         return (pool, hash, spots, types, frames);
     }
 
+    /// <summary>0×0 Dude의 중심과 발자국을 읽고 손상된 치수·좌표는 거부한다.</summary>
+    [Fact]
+    public void ZeroFootprintDudeKeepsCenterAndRejectsInvalidBounds()
+    {
+        var (pool, hash, spots, types, frames) = Scene(
+            "50,70,0,0,1101004803,1101529088,0,0,2048,4,2,0");
+        const float x = 169.4014892578125f, y = 115.5985107421875f;
+        Put(pool.RawSlot(Source), 14, BitConverter.SingleToUInt32Bits(x), 4);
+        Put(pool.RawSlot(Source), 18, BitConverter.SingleToUInt32Bits(y), 4);
+        var neighbors = new RawSquidNeighbors(pool, hash, spots, types, frames);
+        Assert.Equal(new[] { x, y }, neighbors.Center(Source));
+        Assert.Equal(new SquidFootprint(x, y, x + 1, y + 1), neighbors.Footprint(Source));
+
+        // 두 축의 음수와 지도 크기 초과 치수를 각각 검사한다.
+        foreach (int invalid in new[] { -1, 257 })
+        {
+            types[70].FootX = invalid;
+            var invalidX = new RawSquidNeighbors(pool, hash, spots, types, frames);
+            Assert.Throws<ArgumentOutOfRangeException>(() => invalidX.Center(Source));
+            types[70].FootX = 0;
+            types[70].FootY = invalid;
+            var invalidY = new RawSquidNeighbors(pool, hash, spots, types, frames);
+            Assert.Throws<ArgumentOutOfRangeException>(() => invalidY.Footprint(Source));
+            types[70].FootY = 0;
+        }
+        // 두 좌표의 NaN과 양·음 무한대를 각각 검사한다.
+        foreach (float invalid in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
+        {
+            Put(pool.RawSlot(Source), 14, BitConverter.SingleToUInt32Bits(invalid), 4);
+            Assert.Throws<ArgumentOutOfRangeException>(() => neighbors.Center(Source));
+            Put(pool.RawSlot(Source), 14, BitConverter.SingleToUInt32Bits(x), 4);
+            Put(pool.RawSlot(Source), 18, BitConverter.SingleToUInt32Bits(invalid), 4);
+            Assert.Throws<ArgumentOutOfRangeException>(() => neighbors.Footprint(Source));
+            Put(pool.RawSlot(Source), 18, BitConverter.SingleToUInt32Bits(y), 4);
+        }
+    }
+
     /// <summary>
     /// 첫 이웃은 끊긴 다음 번호의 버킷으로 넘어가지 않으며 풀을 바꾸지 않는다.
     /// 빈 번호·빈 지도 조회는 거부한다.
