@@ -177,7 +177,7 @@ cpppj/src/root/Clock.cpp	root	src/root/clock.js	51ba77f03781f131e658398e14e5a3c7
 cpppj/src/root/CommandDetail.h	root			todo	[root-server]
 cpppj/src/root/CommandPages.cpp	root			todo	[root-server]
 cpppj/src/root/Configuration.cpp	root	src/root/configuration.js;src/root/config-store.js;src/root/connection-state.js	5d41eca51df6798994f20cb2c4ad08b2819538d9	port	[root-server] E1633 전용 Config/실제 공유 해독·고리·사용자 우선 파일 경계·여섯 탐색/환경·최초/재해석/NULL·바이트 폭/모드 API. 원본 암호 setup 포함 집중6·공유 고정 전체441/Root32·lint. 실제 OS/최종 서버 owner는a1e 후속. docs/elecpj-root-configuration-1633-20261203.md
-cpppj/src/root/ConnectionState.cpp	root	src/root/connection-state.js	dcf0013e7a637bc1a0d05f33c0fd8d226d7eb08e	partial	[root-server] E1633 최초256/32/51표·pendingCount1·정확한lan 인자/현재 OR모드·signed 개수 API. 나머지 연결 등록/반납은E1636 후속. docs/elecpj-root-configuration-1633-20261203.md
+cpppj/src/root/ConnectionState.cpp	root	src/root/connection-state.js;src/root/connection-lifecycle.js	dcf0013e7a637bc1a0d05f33c0fd8d226d7eb08e	port	[root-server] E1633 최초 표/모드에 E1636 일반/대기/복합ID·negative 관문·등록/sender/승격/close/exit·현재 callback/진단·부분 실패 API 추가. 집중6·공유 Root32/Electron441·정기 웹 Node26 7143·lint/경계. 실제 socket/transport는후속. docs/elecpj-root-connection-state-1636-20261203.md
 cpppj/src/root/GuildManagement.cpp	root			todo	[root-server]
 cpppj/src/root/Lifecycle.cpp	root			todo	[root-server]
 cpppj/src/root/LocalAddressDevice.cpp	root			todo	[root-server]
