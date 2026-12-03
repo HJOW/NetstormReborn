@@ -2,13 +2,13 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계: **EL-0~EL-4, EL-5a·b·c1·c2, EL-11a·b1·b2·e, EL-8a·b1·b2·c·d·e 완료(상위 5/14).** 실제 Edit 목록/로딩창·기존/신규 편집·Save as·메인 메뉴 복귀·객체/다리/섬 편집과 CPP Fort 양방향 교차 열기를 지원한다. E1625는 시나리오 편집·저장/재열기·Test Battle의 SP/기술/AI/동맹 반영까지 확인했다. 사용자 goal로 잔여 작업을 이어 가며 E1626은 결과 음악/잠금·기본 checkpoint 삭제도 연결했다. E1627은 비편집 Fort의 준비 모드/State1·2·6·HUD/완료 공개 조건을 검증했다. E1628은 제품 State3의 비편집 Fort 이어 설치·Tell 뒤 Player 경계와 실제 Test Battle 복귀/저장 재열기를 확인했다. E1629는 Guide 요청 작성기·같은 Session Subscriber의 설정/저장/통지를 연결하고 원본198입력·Electron404건을 확인했다. E1630은 같은 Guide 요청의 소유/교체·조기 반환·실제 State7/8 인계와 파일 보존을 연결하고 Electron406건·웹 고정 시각4건을 확인했다. 다음은 실제 제목42와 LAN 등 나머지 특별 복귀다. 자세한 진행과 물리/사용자 확인 대기는 [LEFT_JOBS.webpj.md 7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창 시험에는 AGENTS.md의 실행 확인 규칙을 적용한다.
+> 현재 단계(2026-12-03 E1662 뒤 사용자 요청 일시 정지): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위 5/14).** 실제 Edit 목록/최초 이관 로딩창·기존/신규 편집·Save as·메인 메뉴 복귀·다리/객체/섬/지형 편집·Test Battle 진입/복귀·시나리오 편집/저장과 CPP Fort 양방향 교차 열기를 지원한다(E1526~E1631). 내장 로컬 서버(EL-9a)는 cpppj `root` 57단위 중 port21·adapt9·partial1을 옮겨 실제 루프백 TCP/UDP로 검사했다(E1632~E1662). 재개는 E1663 ChallengePeriodic → 남은 CCh 본문 → EL-9a5 → 최종 서버 owner → 앱 안 서버 기동·로비·LAN 전투(EL-9b~g) 순이며, 편집의 새 맵 조작(EL-8b4d)·편집 중 건설 배치(EL-8b3b2) 확인과 FSR(EL-6)·MCP(EL-7)·알려진 버그(EL-10)·리눅스/맥 배포·보안(EL-12)이 남았다. 자세한 진행과 물리/사용자 확인 대기는 [LEFT_JOBS.webpj.md 7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창 시험에는 AGENTS.md의 실행 확인 규칙을 적용한다.
 
 ## 폴더 구조
 
 ```
 elecpj/
-  main/             메인 프로세스(Node.js). 창·앱 전용 주소·IPC 처리기. 앞으로 파일 저장·로그·TCP·로컬 서버가 여기 들어온다.
+  main/             메인 프로세스(Node.js). 창·앱 전용 주소·IPC 처리기, 파일 저장·로그·Edit 파일, 로컬 서버의 OS 장치(`root-*`).
     main.js         진입점. 창 생성, netstorm-app://game/ 주소 처리, 권한·외부 링크 정책, IPC(host-info·quit).
     app-paths.js    경로 규칙(화면·자료·글꼴 폴더, 주소→파일 해석, 사용자 데이터 루트). Electron 없이 시험한다.
   preload/
@@ -80,7 +80,7 @@ x64 ZIP 압축 해제 후 실제 실행과 ARM64 ZIP 압축 해제 정적 검사
 
 ## 실행 경로와 저장
 
-- 편집용 기존 loose 맵/시나리오는 배포판 `resources/editor-maps/d`(개발은 보호된 `originals/d`)에서 읽고 사용자 `CustomMaps/d`에 최초 이관한다. 일반 미션 자료 `resources/data`와 분리돼 있다. 목록 IPC·이관 장부/삭제 표식과 종료 때 lease 반납까지 확인했으며 메뉴 연결은 후속이다. [목록 IPC 검증](../docs/elecpj-editor-catalog-ipc-20261201.md)
+- 편집용 기존 loose 맵/시나리오는 배포판 `resources/editor-maps/d`(개발은 보호된 `originals/d`)에서 읽고 사용자 `CustomMaps/d`에 최초 이관한다. 일반 미션 자료 `resources/data`와 분리돼 있다. 목록 IPC·이관 장부/삭제 표식과 종료 때 lease 반납을 확인했고, 메뉴 연결(E1530)과 최초 이관 로딩창·진행률(E1606)도 마쳤다. [목록 IPC 검증](../docs/elecpj-editor-catalog-ipc-20261201.md)
 
 - 원본 ICO를 favicon과 Windows 창16/32픽셀 아이콘으로 사용한다. 실제 배포 창의 두 아이콘은 원본과 차이0픽셀이며 다른 플랫폼의 창은 원본32픽셀 PNG를 사용한다. [검증](../docs/elecpj-icons-20261201.md)
 
