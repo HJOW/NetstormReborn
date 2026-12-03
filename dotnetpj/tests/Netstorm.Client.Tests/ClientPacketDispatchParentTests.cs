@@ -51,9 +51,9 @@ public sealed class ClientPacketDispatchParentTests
     /// <summary>같은 장기 Client 장치로 실제 분배기를 묶는다.</summary>
     private static RawPacketDispatch Build(Scene scene, Action<Memory<byte>> receive, Func<uint>? recordRequested = null, Action<string>? openRecord = null,
         Func<string, int>? config = null, Action<uint, string>? diagnosticLog = null, Action<string>? tell = null,
-        ClientNsInfoGlobals? nsInfo = null, Action? saveServers = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action<uint, uint>? updateMetaParticipant = null, Action? refreshMetaInfo = null, Func<string, string>? translateMetaSail = null) => ClientPacketDispatch.Build(
+        ClientNsInfoGlobals? nsInfo = null, Action? saveServers = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action<uint, uint>? updateMetaParticipant = null, Action? refreshMetaInfo = null, Func<string, string>? translateMetaSail = null, Action? metaGuySound = null) => ClientPacketDispatch.Build(
         DispatchHooks(), scene.Game, scene.Connections, scene.Surface, scene.Chat, receive,
-        (expression, file, line) => scene.Assertions.Add(line), ActivityHooks(), scene.Challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, translateMetaSail: translateMetaSail);
+        (expression, file, line) => scene.Assertions.Add(line), ActivityHooks(), scene.Challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, translateMetaSail: translateMetaSail, metaGuySound: metaGuySound);
     /// <summary>같은 장부로 실제 수송을 만들고 소유 중인 현재 연결을 돌려준다. Source 선택·복제·연결 효과가 같은 실제 장치를 쓰는지 대조한다.</summary>
     private static CompositeMissionTransport MakeOwnedConnection(Scene scene, out PacketConnection connection)
     {
@@ -1099,6 +1099,21 @@ public sealed class ClientPacketDispatchParentTests
         Assert.Contains("음향", error.Message);
         Assert.Empty(logs);
     }
+    /// <summary>0x67은 같은 전투 기록을 쓰기 전에 현재 확인 음향을 내고 복사 뒤 NSInfo를 갱신한다.</summary>
+    [Fact]
+    public void ParentOptionsUsesCurrentSoundBeforeCopyAndRefresh()
+    {
+        var scene = new Scene(); Assert.True(scene.Challenge.Prepare()); scene.Game.Player.BattleOwner = 7;
+        Memory<byte> battle = scene.Challenge.Battle(2); battle.Span[0] = 1;
+        BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Participant(7).Span[0xa4..], 2);
+        var calls = new List<string>();
+        var dispatch = Build(scene, _ => { }, config: _ => 0, diagnosticLog: (_, _) => { }, tell: _ => { },
+            metaGuySound: () => { Assert.Equal(0, battle.Span[0x58]); calls.Add("음향"); },
+            refreshMetaInfo: () => { Assert.Equal(8, battle.Span[0x58]); calls.Add("정보"); });
+        Assert.Throws<ArgumentOutOfRangeException>(() => dispatch.InvokeDirect(0x67, 9, null, OptionsPacket(2, 8)));
+        Assert.Equal(new[] { "음향", "정보" }, calls);
+    }
+
     /// <summary>원문 0x20 참가자 추가 패킷을 조립한다. Chat 이름은 생성 뒤에 읽는다.</summary>
     private static byte[] AddPacket(uint index, byte subscriber)
     {
