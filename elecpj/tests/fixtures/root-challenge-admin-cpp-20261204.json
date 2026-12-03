@@ -1,0 +1,21 @@
+{
+  "cppCommit": "47d5d1e9da4e0570b4f1ef8e9181c85fe0304913",
+  "sourceSha256": "6e93da39cc2c111d804285f08a0c80c701c8d5e37eccc1a83828e4fa8011acd7",
+  "dependencySha256": {
+    "ChallengeMove.cpp": "e682cbd3709928bf5d1139c2412258b0bc26c8127f90fe1d3a5f29ba9fb36dd7",
+    "ChallengeBattleLaunch.cpp": "28b1e339708723286b4dec4395dd9391c3a249abf15f3d54e0cfa31343dca7dd",
+    "ChallengeReady.cpp": "d8ea34aeb95fd4a427a107b29a26fb7eb3617be57369c0cead46ece8af804b89",
+    "ChallengePeriodic.cpp": "4f0c7432ab5a10a2ba5a2b39a140d0cdfcd721b1ad910589dbe5f9d0fd113862",
+    "ChallengeParticipants.cpp": "e65ba73998601d7c7503c00bd1609da73daf6d6b2ea2975fd329b111d5c7904d",
+    "ChallengeSend.cpp": "d95798b53d12a2c2cf3be9628097633ae0e38e9a5476aa191af505413e68c879",
+    "ChallengeRuntime.cpp": "f6e231e25fbe6c54fa68b395696daecebfc4a7340d6fea0d6cde54cb0170e525"
+  },
+  "probeSha256": "bd6833c51ce7548a37a6846291e25d575cb1c9ad1613ccdab7296843ef7d658c",
+  "executableSha256": "dac12f9f20ee30b5e69bdc0f0f5f50141d8f90067f73821efc66c8dfbb1e7607",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "8266e8c442e006afa082b47e5090b412b5d3c1b83015a77b05697ad829c0bba5",
+  "rows": 21,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 CPP 관리자 receiver21사례의 전체 CCh/scratch/RNG/입력/이벤트, 전체 안내 미작성 tail만 host allocator 입력으로 사용. 바이트 정규화·게임·GUI·소켓 IO 없음."
+}
