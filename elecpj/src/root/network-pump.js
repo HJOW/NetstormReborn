@@ -27,7 +27,7 @@ export async function pumpRootNetwork(connections, state, waitSeconds, hooks) {
     // 일반0..255의 슬롯 참조는 각 callback 뒤 현재 값으로 다시 조회한다.
     for(let index=0;index<connections.transceivers.length;index++){
         const current=()=>connections.transceivers[index];if(!current())continue;
-        if(state.mainTimeout){const received=need(hooks.lastReceived)(current());if(expired(state.mainTimeout,now,received)&&!need(hooks.noMainTimeout)(current())&&!(need(hooks.socketFlags)(current())&0x80)){timeout(current(),'Main transceiver timeout ',hooks);need(hooks.terminate)(current());continue;}}
+        if(state.mainTimeout){const received=need(hooks.lastReceived)(current());if(expired(state.mainTimeout,now,received)&&!need(hooks.noMainTimeout)(current())&&!(need(hooks.socketFlags)(current())&0x80)){timeout(current(),'Main transceiver timeout ',hooks);await need(hooks.terminate)(current());continue;}}
         if(sets.read.count<64)sets.read.add(need(hooks.socket)(current()));if(sets.error.count<64)sets.error.add(need(hooks.socket)(current()));
         const compared=need(hooks.socket)(current());if(signedHandle(compared)>=signedHandle(maximum))maximum=need(hooks.socket)(current());result.sockets++;
         if(!(need(hooks.socketFlags)(current())&0x80)&&!need(hooks.socketStatus)(current())){need(hooks.log)(0x27,'Root: unconnected incoming transceiver on '+index+'\n');if(sets.write.count<64)sets.write.add(need(hooks.socket)(current()));}
@@ -36,7 +36,7 @@ export async function pumpRootNetwork(connections, state, waitSeconds, hooks) {
     // 대기 집합 작성은0칸도 포함하지만 이후 수신 순회는1부터다.
     for(let index=0;index<connections.pending.length;index++){
         const current=()=>connections.pending[index];if(!current())continue;
-        if(state.pendingTimeout){const received=need(hooks.lastReceived)(current());if(expired(state.pendingTimeout,now,received)){timeout(current(),'Pending transceiver timeout ',hooks);need(hooks.closePending)((-index)|0);continue;}} // 원문 signed int의0을 JS의-0으로 바꾸지 않는다.
+        if(state.pendingTimeout){const received=need(hooks.lastReceived)(current());if(expired(state.pendingTimeout,now,received)){timeout(current(),'Pending transceiver timeout ',hooks);await need(hooks.closePending)((-index)|0);continue;}} // 원문 signed int의0을 JS의-0으로 바꾸지 않는다.
         if(sets.read.count<64)sets.read.add(need(hooks.socket)(current()));if(sets.error.count<64)sets.error.add(need(hooks.socket)(current()));
         const compared=need(hooks.socket)(current());if(signedHandle(compared)>=signedHandle(maximum))maximum=need(hooks.socket)(current());result.sockets++;checkCount(result.sockets,1499+0x40,hooks);
     }
@@ -46,7 +46,7 @@ export async function pumpRootNetwork(connections, state, waitSeconds, hooks) {
         // 한 참가자의 transceiver는 snapshot이지만 다음 참가자는 현재 Challenge를 다시 읽는다.
         for(let participant=0;participant<40;participant++){
             const current=need(hooks.challengeConnection)(connections.challenges[index],participant);if(!current)continue;result.challengeParticipants++;
-            if(state.challengeTimeout){const received=need(hooks.lastReceived)(current);if(expired(state.challengeTimeout,now,received)){timeout(current,'Chal transciever timeout ',hooks);need(hooks.terminate)(current);continue;}}
+            if(state.challengeTimeout){const received=need(hooks.lastReceived)(current);if(expired(state.challengeTimeout,now,received)){timeout(current,'Chal transciever timeout ',hooks);await need(hooks.terminate)(current);continue;}}
             const socket=need(hooks.socket)(current);sets.read.add(socket);if(signedHandle(socket)>=signedHandle(maximum))maximum=socket;result.sockets++;checkCount(result.sockets,1499+0x65,hooks);
         }
     }

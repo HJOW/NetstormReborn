@@ -41,6 +41,8 @@ export class RootTransceiverCallGuard {
     #owner;
     // owner는 같은 activeCalls와 collect()를 가진 실제 장기 전송 객체다. 생성 시 수거하지 않는다.
     constructor(owner) { if(!Number.isSafeInteger(owner?.activeCalls)||owner.activeCalls<0||typeof owner.collect!=='function')throw new TypeError('R 실제 전송 대여 owner 필요');this.#owner=owner;owner.activeCalls++; }
+    // 동기 반환형을 유지하되 선택된 Promise의 정상/실패 완료까지 같은 대여를 보유한다.
+    run(callback) { try{const value=callback();if(value&&typeof value.then==='function')return Promise.resolve(value).finally(()=>this.release());this.release();return value;}catch(error){this.release();throw error;} }
     // 정상/예외/await 복귀의 finally에서 호출한다. 중첩 대여가 남으면 물리를 유지한다.
     release() { const owner=this.#owner;if(!owner)return;this.#owner=null;if(!--owner.activeCalls)owner.collect(); }
 }

@@ -30,7 +30,7 @@ export async function receiveRootTransceiver(owner,token,dispatch=true,adopt) {
     try{
         const node=owner._get(token);if(node.listener){await accept(owner,node,adopt);return stopped();}
         if(node.connection.delayed)throw new Error('R 지연 호출 큐 실제 장치 미연결');
-        if(node.connection.flags&0x40){owner._destroy(node);node.retired=true;return stopped();}
+        if(node.connection.flags&0x40){await owner._destroy(node);node.retired=true;return stopped();}
         if(node.connection.flags&1){await emitRootTransceiverControl(owner,node,2,dispatch);return stopped();}
         if((node.connection.flags&0x20)&&(node.socket.flags()&0x418)){
             const status=node.socket.status();if(status<0){await emitRootTransceiverControl(owner,node,2,dispatch);return stopped();}

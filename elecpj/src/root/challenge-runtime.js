@@ -51,7 +51,7 @@ export class RootChallengeRuntime {
     // 현재 이전 전투를 고정한 뒤 Root 통지/삭제·현재 연결 close/0·삭제 명단·기존 전투 master 순서를 지킨다.
     async endParticipant(challenge,participant) {
         const oldBattle=read(this.player(challenge,participant),0xa4);need(this._hooks.log)(29,'Terminating '+participant+'\n');await this.invoke('notifyRoot',challenge,participant,false,0);await this.invoke('deletePlayer',challenge,participant);const bytes=this._store.bytes(challenge),current=read(bytes,0x2ad8+participant*4);
-        if(current){if(this._transport.socketFlags(current)&0x2000)need(this._hooks.log)(29,'Remote Shutdown '+participant+'\n');this._transport.close(current);put(this._store.bytes(challenge),0x2ad8+participant*4,0);}
+        if(current){if(this._transport.socketFlags(current)&0x2000)need(this._hooks.log)(29,'Remote Shutdown '+participant+'\n');await this._transport.close(current);put(this._store.bytes(challenge),0x2ad8+participant*4,0);}
         const packet=rootChallengePacket(0x21,50);put(packet,4,1,1);put(packet,5,participant,1);await this.broadcast(challenge,packet);if(oldBattle)await this.invoke('updateBattleMaster',challenge,oldBattle);
     }
     // 실제 로그인/주기 본체는 별도 이식 단위가 공급하며 반환 Promise/현재 정수 값을 그대로 유지한다.

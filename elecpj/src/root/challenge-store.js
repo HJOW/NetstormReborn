@@ -2,6 +2,7 @@
 import {createRootChallengeGeometry,constructRootChallengeState,ROOT_CHALLENGE_BYTES,ROOT_CHALLENGE_CONNECTION_OFFSET} from './challenge-state.js';
 import {RootChallengeDirectoryView} from './root-directory.js';
 import {readRootField as read,putRootField as put,needRootChallenge as need} from './challenge-detail.js';
+import {continueRootOperation,runRootSequence} from './async-lifetime.js';
 
 // 실제 전송 callback보다 오래 살아야 하는 CCh 소유자다. 생성은 최초 표만 만들고 IO를 실행하지 않는다.
 export class RootChallengeStore {
@@ -44,22 +45,21 @@ export class RootChallengeStore {
     }
     // 각 수신 완료 뒤 같은 현재 CCh의 다음 연결을 읽는다.
     async receive(token) { this.#alive();for(let participant=0;participant<40;participant++){const current=read(this.bytes(token),ROOT_CHALLENGE_CONNECTION_OFFSET+participant*4);if(current)await this.#transport.receiveOne(current,true);} }
-    //0번 포함 현재40연결의 비NULL만 동기 flush한다.
-    flush(token) { this.#alive();for(let participant=0;participant<40;participant++){const current=read(this.bytes(token),ROOT_CHALLENGE_CONNECTION_OFFSET+participant*4);if(current)this.#transport.flush(current);} }
+    //0번 포함 현재40연결만 flush하며 선택된 비동기 종료 뒤 다음 현재 칸을 읽는다.
+    flush(token) { this.#alive();return runRootSequence(0,40,(participant)=>{const current=read(this.bytes(token),ROOT_CHALLENGE_CONNECTION_OFFSET+participant*4);if(current)return this.#transport.flush(current);}); }
     // 상위 hook을 값 복사해 같은 실제 물리/전송에 현재40token·수신·송신을 연결한다.
     bindNetwork(hooks={}) { this.#alive();return{...hooks,challengeConnection:(token,participant)=>new RootChallengeDirectoryView(this.bytes(token)).transceiver(participant),receiveChallenge:(token)=>this.receive(token),sendChallenge:(token)=>this.flush(token)}; }
     // 현재40연결을 close→같은 칸0 순서로 정리한 뒤 자기 물리만 반납한다.
     destroy(token) {
         this.#alive();if(!this.#records.has(token))throw new RangeError('R 반납할 생존 CCh 토큰 없음');
         // close callback이 바꾼 다음 현재 연결도 다시 읽고 자기 소유권을 마지막까지 유지한다.
-        for(let participant=0;participant<40;participant++){const at=ROOT_CHALLENGE_CONNECTION_OFFSET+participant*4,current=read(this.bytes(token),at);if(current){this.#transport.close(current);put(this.bytes(token),at,0);}}
-        this.#records.delete(token);
+        return continueRootOperation(runRootSequence(0,40,(participant)=>{const at=ROOT_CHALLENGE_CONNECTION_OFFSET+participant*4,current=read(this.bytes(token),at);if(current)return continueRootOperation(this.#transport.close(current),()=>{put(this.bytes(token),at,0);});}),()=>{this.#records.delete(token);});
     }
     // 원문 정상 cleanup은0번 제외1..50의 현재 CCh를 소멸하고 같은 칸0을 쓴다.
     shutdown() {
         this.#alive();if(this.#transport.callbacksActive())throw new Error('R 실제 전송 callback 중 CCh 소유권 반납 거부');
         // orphan/0번은 정상 cleanup에 추가하지 않는다. 중복/실패는 앞선 정리 효과만 남긴다.
-        for(let index=1;index<this.#state.challenges.length;index++){const token=this.#state.challenges[index];if(token){this.destroy(token);this.#state.challenges[index]=0;}}
+        return runRootSequence(1,this.#state.challenges.length,(index)=>{const token=this.#state.challenges[index];if(token)return continueRootOperation(this.destroy(token),()=>{this.#state.challenges[index]=0;});});
     }
     // 최종 host 반납은 사용자 callback 없이 자기 현재 별칭만 지우고 물리를 놓는다.
     dispose() {

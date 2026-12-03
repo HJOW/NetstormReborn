@@ -1,4 +1,5 @@
 // R의 일반256/대기32/Challenge51 연결 번호와 등록/종료 부모다. 근거: cpppj/src/root/ConnectionState.cpp.
+import {continueRootOperation,runRootSequence} from './async-lifetime.js';
 
 // 선택된 실제 닫기/sender/진단/종료 장치만 요구한다.
 function need(device) { if (typeof device !== 'function') throw new Error('R 연결 부모의 선택된 실제 장치 미연결'); return device; }
@@ -44,19 +45,21 @@ export function unregisterRootPending(state, id, hooks = {}) {
 // 닫기 callback이 현재 칸을 바꿔도 복귀 후 같은 칸0을 쓴다. 하한 진단은 유효 id 여부와 별개다.
 export function closeRootPending(state, id, hooks = {}) {
     id |= 0;
-    if (id < 0 && id > -32) { const index = pendingIndex(id), token = at(state.pending, index); if (token) { need(hooks.close)(token); state.pending[index] = 0; state.pendingCount = (state.pendingCount - 1) >>> 0; } }
-    if ((state.pendingCount | 0) < 1) assertion(hooks, 'numPending >= 1', 1191);
+    // 하한 진단은 실제 close의 완료 뒤 현재 개수로 판정한다.
+    const finish=()=>{if ((state.pendingCount | 0) < 1) assertion(hooks, 'numPending >= 1', 1191);};
+    if (id < 0 && id > -32) { const index = pendingIndex(id), token = at(state.pending, index); if (token) return continueRootOperation(need(hooks.close)(token),()=>{state.pending[index] = 0; state.pendingCount = (state.pendingCount - 1) >>> 0;finish();}); }
+    finish();
 }
 // 원문처럼0칸도 닫고 현재 개수는 별도로 수정하지 않는다.
 export function closeAllRootPending(state, hooks = {}) {
     // 앞선 close callback이 바꾼 뒤 슬롯도 현재 값으로 다시 조회한다.
-    for (let index = 0; index < state.pending.length; index++) if (state.pending[index]) { need(hooks.close)(state.pending[index]); state.pending[index] = 0; }
+    return runRootSequence(0,state.pending.length,(index)=>{const token=state.pending[index];if(token)return continueRootOperation(need(hooks.close)(token),()=>{state.pending[index]=0;});});
 }
 // 종료 요청→대기→일반→Challenge 복합 번호를 같은 현재 표와 실제 종료 장치에 분배한다.
 export function receiveRootConnectionEnded(state, id, hooks = {}) {
     id |= 0;
     if (state.exitRequested) { need(hooks.exit)(0); throw new Error('R 원문 exit 장치가 정상 복귀했습니다'); }
-    if (id < 0) closeRootPending(state, id, hooks);
-    if (id < 256) { if (id > 0) { const token = at(state.transceivers, id); if (token) { need(hooks.close)(token); state.transceivers[id] = 0; } } }
-    else { const challenge = id >> 8; if (challenge > 0 && challenge < state.challengeStateCount) { const token = at(state.challenges, challenge); if (token) need(hooks.endParticipant)(token, id & 0xff); } }
+    if (id < 0) return closeRootPending(state, id, hooks);
+    if (id < 256) { if (id > 0) { const token = at(state.transceivers, id); if (token) return continueRootOperation(need(hooks.close)(token),()=>{state.transceivers[id]=0;}); } }
+    else { const challenge = id >> 8; if (challenge > 0 && challenge < state.challengeStateCount) { const token = at(state.challenges, challenge); if (token) return need(hooks.endParticipant)(token, id & 0xff); } }
 }

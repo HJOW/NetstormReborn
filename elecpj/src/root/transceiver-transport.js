@@ -1,9 +1,9 @@
 // R 전송의 실제 socket/고정 Node/번호표와 송수신·Pump 소유자다.
 import {RawPacketDispatch} from '../../../webpj/www/core/raw-packet-dispatch.js';
-import {dispatchPacketFrame} from '../../../webpj/www/core/raw-packet-frame.js';
 import {findFreeRootTransceiver,initializeRootPending,receiveRootConnectionEnded} from './connection-lifecycle.js';
-import {RootTransceiverNode,RootTransceiverCallGuard,needRootTransceiver as need,writeRootPacketHeader} from './transceiver-internals.js';
-import {receiveRootTransceiver} from './transceiver-receive.js';
+import {RootTransceiverNode,RootTransceiverCallGuard,needRootTransceiver as need} from './transceiver-internals.js';
+import {receiveRootTransceiver,emitRootTransceiverControl} from './transceiver-receive.js';
+import {continueRootOperation} from './async-lifetime.js';
 import {sendRootTransceiver,flushRootTransceiver,flushRootTransceiverNode,setRootTransceiverBuffered} from './transceiver-send.js';
 import {pumpRootTransceiver} from './transceiver-pump.js';
 
@@ -29,8 +29,8 @@ export class RootTransceiverTransport {
     _from(connection) { for(const node of this.#nodes.values())if(node.connection===connection)return node;throw new RangeError('R 다른 전송 owner의 연결'); }
     // 현재 최외곽 대여가 없을 때만 이미 retired인 고정 물리를 표에서 제거한다.
     collect() { if(!this.activeCalls)for(const [token,node] of this.#nodes)if(node.retired)this.#nodes.delete(token); }
-    // 정상/예외의 같은 외곽 대여를 동기 API에 적용한다.
-    #call(callback) { if(this.#disposed)throw new Error('R 반납된 전송 owner');const guard=new RootTransceiverCallGuard(this);try{return callback();}finally{guard.release();} }
+    // 정상 동기 반환을 유지하고 선택된 비동기 종료가 끝날 때만 외곽 대여를 반납한다.
+    #call(callback) { if(this.#disposed)throw new Error('R 반납된 전송 owner');return new RootTransceiverCallGuard(this).run(callback); }
     // Node 시작의 await 사이에 같은 빈 번호를 중복 공개하지 않는다. 실제 생성 API만 직렬화한다.
     async #create(callback) {
         if(this.#disposed)throw new Error('R 반납된 전송 owner');if(this.#creating)throw new Error('R 비동기 socket 생성 재진입');this.#creating=true;const guard=new RootTransceiverCallGuard(this);
@@ -54,7 +54,7 @@ export class RootTransceiverTransport {
     }
     // 일반 번호를 먼저 고르고 실제 서버 생성/표 공개 뒤 실패 장치만 닫는다.
     async #open(port,capacity,listener) {
-        return this.#create(async()=>{const id=findFreeRootTransceiver(this._connections);if(!id)return 0;const token=await this.#server(port,listener?0:id,capacity,listener);this._connections.transceivers[id]=token;if(!this._get(token).socket.isOpen()){this.close(token);this._connections.transceivers[id]=0;return 0;}return id;});
+        return this.#create(async()=>{const id=findFreeRootTransceiver(this._connections);if(!id)return 0;const token=await this.#server(port,listener?0:id,capacity,listener);this._connections.transceivers[id]=token;if(!this._get(token).socket.isOpen()){await this.close(token);this._connections.transceivers[id]=0;return 0;}return id;});
     }
     // R UDP의 일반 번호/실제512BYTE 물리다. 실제 포트0은 OS가 고른 ephemeral 포트다.
     openDatagram(port,capacity=512) { return this.#open(port,capacity,false); }
@@ -73,7 +73,7 @@ export class RootTransceiverTransport {
         return this.#create(async()=>{
             const id=findFreeRootTransceiver(this._connections);if(!id){need(this._hooks.log)(9,'Out of transceivers.\n');return 0;}
             const socket=need(this.#socketFactory)();try{await socket.connectStream(addresses.parse(text));}catch(error){socket.close();throw error;}const token=this.#adopt(socket,id,capacity);this._connections.transceivers[id]=token;
-            const node=this._get(token);if(!(node.socket.flags()&0x40)||(node.connection.flags&0x40)){need(this._hooks.log)(9,'Failed to connect:"'+text+'" error code = '+node.socket.lastError()+'\n');this.close(token);this._connections.transceivers[id]=0;}return id;
+            const node=this._get(token);if(!(node.socket.flags()&0x40)||(node.connection.flags&0x40)){need(this._hooks.log)(9,'Failed to connect:"'+text+'" error code = '+node.socket.lastError()+'\n');await this.close(token);this._connections.transceivers[id]=0;}return id;
         });
     }
     // 옛 Node/버퍼/별칭은 유지하고 실제 하위 socket의 닫기 권한만 이전한다.
@@ -120,14 +120,22 @@ export class RootTransceiverTransport {
     installTerminationReceiver() { this.#dispatch.registerDirect(2,(sender)=>receiveRootConnectionEnded(this._connections,sender|0,this.lifecycle())); }
     // 분배기는 같은 시계/기록/고정 Node의 실제 소멸/반납을 사용한다.
     _dispatchHooks() { return{now:()=>need(this._hooks.now)(),record:(connection,packet,length)=>need(this._hooks.record)(false,connection,packet,length),terminate:(connection)=>this._emit(this._from(connection),2),close:(connection)=>this._destroy(this._from(connection)),release:(connection)=>{this._from(connection).retired=true;}}; }
-    // 제어 통지는 observer를 추가 호출하지 않고 현재 BYTE0을 보존한다. 최초2번만 통지한다.
-    _emit(node,type) { if(!this.#dispatch.registration(type).receive||(type===2&&(node.connection.flags&0x10)))return;if(type===2)node.connection.flags=(node.connection.flags|0x10)>>>0;writeRootPacketHeader(node.input,type,4);dispatchPacketFrame(this.#dispatch,node.connection,node.input.subarray(0,4),this._dispatchHooks()); }
+    // 제어 통지는 같은 비동기 receiver/핀/깊이를 빌린다. 미등록/중복은 동기 조기 복귀한다.
+    _emit(node,type) { if(!this.#dispatch.registration(type).receive||(type===2&&(node.connection.flags&0x10)))return;return emitRootTransceiverControl(this,node,type); }
     // 소멸/일반 배출은 같은 실제 집합/부분 송신 몸체를 사용한다. 비buffered는 원문처럼 바로 복귀한다.
-    _flushNode(node) { flushRootTransceiverNode(this,node); }
+    _flushNode(node) { return flushRootTransceiverNode(this,node); }
     // 같은 Node의 flush/실제 close/버퍼 반납을 중복 실행하지 않는다. 실패 앞의 효과도 보존한다.
-    _destroy(node) { if(node.destroyed||node.destroying)return;node.destroying=true;try{this._flushNode(node);}catch(error){node.socket.close();node.destroyed=true;node.destroying=false;throw error;}node.socket.close();node.input=new Uint8Array();node.write=new Uint8Array();node.destroyed=true;node.destroying=false; }
+    _destroy(node) {
+        if(node.destroyed||node.destroying)return;node.destroying=true;
+        // 정상 소멸은 실제 flush/종료 통지 완료 뒤 버퍼까지 반납한다.
+        const finish=()=>{node.socket.close();node.input=new Uint8Array();node.write=new Uint8Array();node.destroyed=true;node.destroying=false;};
+        // 실패는 원문처럼 소켓/소멸 표시만 정리하고 기존 버퍼와 오류 원인을 남긴다.
+        const fail=(error)=>{node.socket.close();node.destroyed=true;node.destroying=false;throw error;};let result;
+        try{result=this._flushNode(node);}catch(error){return fail(error);}
+        if(result&&typeof result.then==='function')return Promise.resolve(result).then(finish,fail);finish();
+    }
     // 현재 killed를 먼저 쓰고 depth0일 때 실제 소멸/최외곽 retired 수거를 수행한다.
-    close(token) { return this.#call(()=>{const node=this._get(token);node.connection.flags=(node.connection.flags|0x40)>>>0;if(!node.connection.depth){this._destroy(node);node.retired=true;}}); }
+    close(token) { return this.#call(()=>{const node=this._get(token);node.connection.flags=(node.connection.flags|0x40)>>>0;if(!node.connection.depth)return continueRootOperation(this._destroy(node),()=>{node.retired=true;});}); }
     // 최초 실제 종료 수신기가 있을 때만 같은 현재 Node에2번을 통지한다.
     terminate(token) { return this.#call(()=>this._emit(this._get(token),2)); }
     // 최종 호스트 반납은 사용자 callback 없이 자기 별칭/OS 자원만 정리한다. pendingCount는 보존한다.

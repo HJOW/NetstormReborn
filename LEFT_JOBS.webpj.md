@@ -6,9 +6,9 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-04 E1665 마감·E1666~1668 진행 중)
+### 0.1 현재 값 (2026-12-04 E1666 마감·E1667~1668 진행 중)
 
-**상태(2026-12-04):** 전체 잔여 작업 goal을 진행 중이다. E1663·E1664에 이어 E1665 참가자 이동을 CPP18사례·집중6·lint·고정본 Electron614/614로 마감했다. E1666 비동기 종료 선행과 E1667 준비도 같은 전체 검사와 집중 검사를 통과했고 단위별 문서/커밋을 진행 중이다. E1668 전투 시작은 CPP18순수 사례와 실제 TCP2peer(265/142BYTE) 일치·집중5를 통과했으며 정기 웹 Node26 전체가 진행 중이다. 작업 단위마다 문서 갱신·로컬 커밋을 하며 전체 목표는 미완료다. 이전 기록은 [E1662 뒤 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261203-through-wb04-e1662) 0.1절이다.
+**상태(2026-12-04):** 전체 잔여 작업 goal을 진행 중이다. E1665 참가자 이동은 `791414b26`로 커밋했고 E1666 비동기 종료 선행을 관련51·통합35·lint·고정본 Electron614/614로 마감했다. 실제 EndParticipant가 끝날 때까지 종료 핀/깊이/owner와 후속 현재 쓰기를 보존한다. E1667 준비도 같은 전체와 집중6을 통과했고 단위별 마감 중이다. E1668 전투 시작은 CPP18순수 사례와 실제 TCP2peer(265/142BYTE) 일치·집중5를 통과했으며 정기 웹 Node26 전체가 진행 중이다. 작업 단위마다 문서 갱신·로컬 커밋을 하며 전체 목표는 미완료다. 이전 기록은 [E1662 뒤 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261203-through-wb04-e1662) 0.1절이다.
 
 **재개 때 지킬 것(2026-12-03 goal 지시):** 실제 공격·포획·희생·승리의 자동 재현은 캠페인1-1~1-5·스커미시의 아군 AI로만 하고 다른 스테이지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설 검사는 진행한다. 물리 환경·모국어 사람 검수·DN 모딩 결과 대기는 새 근거 없이 완료로 바꾸지 않는다. 원본/CD·기존 분석 자료와 다른 세션의 dotnetpj 변경은 보존하고, 테스트/커밋 번호는 현재 로그에서 다시 확인하며 push하지 않는다.
 
@@ -56,8 +56,8 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
     - 남음: todo23(CCh 본문7·길드/공유 파일/원격 명령/제어12·Server·Lifecycle·main·RootDiagnostic)과 앱 안 서버 기동·로비·LAN 전투(EL-9b~g). E1666~1668 종료 선행/준비/전투 시작을 마감 중이다.
   - **미완성:** 다중 모니터 물리 확인(EL-5c3)·업스케일(EL-6)·MCP(EL-7)·편집 남은 확인(EL-8b3b2·b4d)·특별 복귀 Yes 재접속/LAN 복구 정리(EL-8b3a2b2c·c2)·LAN 서버 나머지와 전송/로비/전투(EL-9a1e·a4d2·a5·EL-9b~g)·10차 버그(EL-10)·ARM64 실제 실행/리눅스·맥 배포(EL-11b3·c·d)·CSP 등 보안 검사(EL-12)·문서(EL-13).
 - **elecpj 원본과의 동일성:** 게임 코어는 webpj의 L2·L3 판정을 공유한다(플랫폼 주입 뒤 웹 기본값 L2 세 화면비0픽셀 E1508, Electron 두 실행의 90/130프레임 화면·덤프 동일 E1516). cpppj와 직접 맞춘 것은 `options.cfg` 왕복(E1513)·해상도 표(E1520)·로그 규칙(E1517)·전체화면 설정 왕복(E1521)이고, Edit 부모 대부분은 원본 x86 관측 입력으로 대조했다(E1527·E1530~E1533·E1535·E1537~E1539). Fort 파일 cpppj 양방향 교차 열기는E1602에서 전체7,269자산/896다리로 확인했다(EL-8c2). 시나리오 저장 바이트(E1621~E1625)와 서버 부품(cpppj 관측 PacketObservers2,770·ParticipantState96·서버 목록 CRT270·CCh 상태162행 등, E1641~E1658)도 대조했다. Electron 창의 cpppj 정지 시각 L2 픽셀 대조는 후속이다.
-- **기준 값(2026-12-04 E1665 마감·E1666~1668 진행 중)**
-  - **마지막 완료 단위:** E1665 CCh 참가자 이동. CPP18사례 전체 CCh/scratch/입력/로그 일치, 집중6·lint·고정본 Electron614/614 통과([근거](docs/elecpj-root-challenge-move-1665-20261204.md)). E1666 종료 선행·E1667 준비는 같은 전체 통과 뒤 단위별 마감 중이고 E1668은 정기 웹 Node26 전체 대기다.
+- **기준 값(2026-12-04 E1666 마감·E1667~1668 진행 중)**
+  - **마지막 완료 단위:** E1666 비동기 종료 선행. 실제 CCh/Transport 종료·flush·세 timeout·대기/일반/CCh 정리의 현재 쓰기·핀/깊이/owner를 보완했다. 관련51·통합35·lint·고정본 Electron614/614 통과([근거](docs/elecpj-root-termination-async-1666-20261204.md)). E1667 준비는 같은 전체 통과 뒤 마감 중이고 E1668은 정기 웹 Node26 전체 대기다.
   - **최신 cpppj:** 제품1444·최신 ZIP1431(제품1428, 이후 수정 미포함). 웹 고정 기준선 `225553df`(제품1313)·기존 오라클은 유지한다. 지난 정리 뒤 CP1438~1444를 판정했다: CP1443 표시5행②(E1603, base `329d2ac69`), CP1438/1439 Edit 이관·로딩은 웹①(`UberGump` base `d46d19343`, 두 Edit 파일은 제외 분류 자동 기록)·Electron②(E1604~E1606, elecpj base `d46d19343`·`28e8bc832`), CP1444 0×0 수정은 웹②(E1611, base `7f35da31d`, elecpj는 공유 코어). 2026-12-03 정리 재실행 기준 웹·Electron 판정 필요0이며 LAN 변경은 EL-9f에 남는다([3.6](#cpp-delta)).
   - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,917,430바이트(E1631 재빌드, 크기 관문9,900,000바이트), Electron 번들6,198,725바이트(E1632 재빌드, Git 제외), 공개 자산 매니페스트510파일(RGB BMP 추가), fixture manifest1,340항목.
   - **모딩 진행 범위:** WB가 공통 계약을 주도한다. WB 구현·자동 검증(E1470~E1484)과 cpppj CP-MOD-1~5(1396~1429, CPP–WB 대조 일치)는 끝났고 DN MOD-2~4 결과와의 적합성 대조만 남았다([3.7절](#modding-api)). elecpj는 webpj JS 모드 API를 그대로 쓴다(AGENTS 14차).
@@ -555,7 +555,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
           - [x] EL-9a4d2b1 수신·옵션·설명(E1664) — `ChallengeBattleControl`의 signed 존/현재 CCh·권한/길이·공유 별칭·실제 물리 조회·async 송신을 연결했다. CPP21사례·집중5·Electron591/lint·정기 웹 Node26/22 각7,143 통과. [근거](docs/elecpj-root-challenge-control-1664-20261204.md)
           - [x] EL-9a4d2b2 참가자 이동(E1665) — 검증 전 소속 보존·현재 명단/master/버전·25h allocator·22h/옵션 송신을 연결했다. CPP18사례·집중6·lint·고정본 Electron614/614 통과. [근거](docs/elecpj-root-challenge-move-1665-20261204.md)
           - [ ] EL-9a4d2b3 준비·퇴장 — 아래 종료 선행과 준비 본문을 닫는다.
-            - [ ] EL-9a4d2b3a 비동기 종료 선행(E1666) — 직접 Terminate/flush·세 timeout·대기/일반/CCh 정리에서 실제 EndParticipant 완료까지 핀/깊이/owner와 후속 현재 쓰기를 보존한다. 관련51·통합35 통과, 최종 Electron 전체/lint 대기.
+            - [x] EL-9a4d2b3a 비동기 종료 선행(E1666) — 직접 Terminate/flush·세 timeout·대기/일반/CCh 정리에서 실제 EndParticipant 완료까지 핀/깊이/owner와 후속 현재 쓰기를 보존한다. 관련51·통합35·lint·고정본 Electron614/614 통과. [근거](docs/elecpj-root-termination-async-1666-20261204.md)
             - [ ] EL-9a4d2b3b 준비 본문(E1667) — `ChallengeReady`의 CPP14사례·집중6 통과. 실제 StartBattle/SailOut 결합은 E1668에서 검사하고 최종 Electron 전체 대기다.
           - [ ] EL-9a4d2b4 전투 시작·재배치 — `ChallengeBattleLaunch`.
         - [ ] EL-9a4d2c 로그인·채팅·관리 — `ChallengeLogin`·`ChallengeChat`·`ChallengeAdmin`·`ChallengeCommandAdmin`·`ChallengeCommands`. 완료 기준: 같은 기준.
