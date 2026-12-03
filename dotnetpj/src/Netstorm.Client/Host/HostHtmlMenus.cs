@@ -46,7 +46,7 @@ public sealed class HostHtmlMenus
         void Attach(uint token, float x, float y, uint parent, uint mode) => _tree.TreeHooks.Attach!(token, x, y, parent, mode);
         var hooks = new MenuGumpHooks { Node = token => _tree.Node(token) as MenuGumpNode, BaseNode = _tree.Node,
             Push = _tree.Tree.Push, Pop = token => { var node = _tree.Node(token) ?? throw new InvalidOperationException("메뉴 노드 없음"); Attach(token, node.X, node.Y, 0, 0); },
-            Attach = Attach, Redraw = redraw, BaseRedraw = redraw };
+            Attach = Attach, Redraw = (token, erase) => (_tree.FrameHooks.Redraw ?? throw new InvalidOperationException("메뉴 장식의 실제 redraw 분배 미연결"))(token, erase), BaseRedraw = redraw };
         Menu = new MenuGump(_tree.Create, State, _tree.Lifetime, hooks);
         var layoutHooks = new MenuGumpLayoutHooks { Node = hooks.Node, BaseNode = _tree.Node, Push = _tree.Tree.Push, Attach = Attach };
         MenuGumpLayout.BindMenuLayoutText(layoutHooks, new GumpText(_tree.Fonts));

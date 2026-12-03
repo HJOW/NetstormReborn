@@ -19,21 +19,23 @@ public sealed class HostGumpDecoration
     private readonly uint _type;
     /// <summary>장식 변경을 같은 화면 갱신에 알린다.</summary>
     private readonly Action _changed;
+    /// <summary>현재 실제 Renderer가 제공한 장식 변경 영역이다. 없으면 공통 갱신을 요청한다.</summary>
+    private readonly Action<ScreenRect>? _invalidate;
 
     /// <summary>공통 트리와 실제 배경·모서리 자산을 빌린다.</summary>
     public HostGumpDecoration(GumpButtonTree tree, GumpBackgroundAssets backgrounds, GumpDecorationAssets corners,
-        uint type, Action changed)
+        uint type, Action changed, Action<ScreenRect>? invalidate = null)
     {
         ArgumentNullException.ThrowIfNull(tree); ArgumentNullException.ThrowIfNull(backgrounds);
         ArgumentNullException.ThrowIfNull(corners); ArgumentNullException.ThrowIfNull(changed);
-        _tree = tree; _backgroundAssets = backgrounds; _cornerAssets = corners; _type = type; _changed = changed;
+        _tree = tree; _backgroundAssets = backgrounds; _cornerAssets = corners; _type = type; _changed = changed; _invalidate = invalidate;
     }
 
     /// <summary>현재 표면 장치와 동일한 실제 노드·배경 생성기를 사용하는 장식 처리기를 만든다.</summary>
     internal GumpDecoration Device(GumpBackgroundDraw background, GumpDecorationHooks hooks)
     {
         hooks.Node = t => _tree.Node(t) as GumpDecorationNode; hooks.Base = _tree.Node;
-        hooks.Invalidate = _ => _changed(); GumpDecorationAssets.BindGumpDecorationAssets(hooks, _cornerAssets);
+        hooks.Invalidate = rect => { if (_invalidate is null) _changed(); else _invalidate(rect); }; GumpDecorationAssets.BindGumpDecorationAssets(hooks, _cornerAssets);
         return new GumpDecoration(_tree.Create, new() { BackgroundType = _type, BackgroundFrame = 0, CornerType = _type },
             _tree.Backgrounds, background, _tree.Collection, _tree.Lifetime, hooks);
     }
@@ -52,6 +54,18 @@ public sealed class HostGumpDecoration
     {
         var background = new GumpBackgroundDraw(_tree.Collection, new(), new(), new() { Node = t => _tree.Node(t) as GumpBackgroundNode });
         return Device(background, new()).Construct(token, width, height);
+    }
+
+    /// <summary>현재 트리의 장식 파생 redraw만 실제 장식 장치에 연결하고 다른 파생은 이전 분배에 넘긴다.</summary>
+    public void BindRedraw()
+    {
+        var previous = _tree.FrameHooks.Redraw;
+        GumpDecoration device = CreateDevice();
+        _tree.FrameHooks.Redraw = (token, erase) =>
+        {
+            if (_tree.Node(token) is GumpDecorationNode) device.Redraw(token, erase);
+            else (previous ?? throw new InvalidOperationException("장식 외 실제 redraw 분배 미연결"))(token, erase);
+        };
     }
 
     /// <summary>현재 장식의 배경과 네 모서리를 같은 논리 8비트 화면에 출력한다.</summary>

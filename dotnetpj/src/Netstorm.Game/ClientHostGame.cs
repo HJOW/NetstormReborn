@@ -378,7 +378,8 @@ public sealed partial class ClientHostGame : Game
             Sound = _buttonSound.Play,
             Redraw = (_, _) => _menuDirty = true,
             HandleBase = (_, _, _, _) => 0
-        }, action => (_menuInput ?? throw new InvalidOperationException("메인 메뉴 입력 소유자 미연결")).Post(action), introAvailable: _localState.IntroAvailable.Value != 0);
+        }, action => (_menuInput ?? throw new InvalidOperationException("메인 메뉴 입력 소유자 미연결")).Post(action), introAvailable: _localState.IntroAvailable.Value != 0,
+            invalidateDecoration: rect => { NativeRenderer.Invalidate(rect); _menuDirty = true; });
         InitializeNativeGumpForms();
         _htmlWindows = new HostHtmlWindows(_mainMenu, _driver.Input, () => _clock.NowSeconds,
             _ => throw new InvalidOperationException("HTML 링크 명령 소비자 미연결"));

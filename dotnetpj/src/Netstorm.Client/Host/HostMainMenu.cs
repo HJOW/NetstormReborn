@@ -48,7 +48,8 @@ public sealed class HostMainMenu : IUiControlLocator
     /// <param name="hooks">실제 입력·시계·음향·부모 사건 장치.</param>
     /// <param name="activate">버튼에서 선택한 현재 상위 메뉴 명령 소비자.</param>
     /// <param name="introAvailable">원문 최초 감지 DWORD의 비영이다. true이면 Edit 뒤 Intro를 넣는다.</param>
-    public HostMainMenu(HostStartupScene startup, Screen screen, GumpButtonTreeHooks hooks, Action<MainMenuAction>? activate = null, bool introAvailable = false)
+    /// <param name="invalidateDecoration">장식의 현재 변경 영역을 받는 Renderer다. 없으면 공통 갱신을 요청한다.</param>
+    public HostMainMenu(HostStartupScene startup, Screen screen, GumpButtonTreeHooks hooks, Action<MainMenuAction>? activate = null, bool introAvailable = false, Action<ScreenRect>? invalidateDecoration = null)
     {
         _labels = introAvailable ? [.. Labels[..5], "Intro", .. Labels[5..]] : Labels;
         _actions = introAvailable ? [.. Actions[..5], new("PlayIntro", "0"), .. Actions[5..]] : Actions;
@@ -72,7 +73,8 @@ public sealed class HostMainMenu : IUiControlLocator
             HandleBase = (token, code, first, second) => HandleBase(hooks, token, code, first, second) };
         _tree = new GumpButtonTree(screen.Width, screen.Height, assets, typeNumber, (uint)frame, GumpVisual.ButtonColors(screen.Colors()), fonts, connected);
         var cornerAssets = new GumpDecorationAssets(shapes, [new(typeNumber, type.LoadIndex, (uint)corners)]);
-        Decoration = new HostGumpDecoration(_tree, assets, cornerAssets, typeNumber, () => hooks.Redraw(_tree.Create.Entries[0], false));
+        Decoration = new HostGumpDecoration(_tree, assets, cornerAssets, typeNumber, () => hooks.Redraw(_tree.Create.Entries[0], false), invalidateDecoration);
+        Decoration.BindRedraw();
         RestoreReleasedControls();
     }
 
