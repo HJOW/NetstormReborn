@@ -191,6 +191,38 @@ public sealed class ClientMetaParticipantAddTests
         Assert.Equal(1, scene.Refreshes);
     }
 
+    /// <summary>자기 판정과 Chat은 비정렬 구독자 DWORD 전체를 사용한다.</summary>
+    [Fact]
+    public void ReceivePreservesFullSubscriberForSelfAndChat()
+    {
+        var scene = new Scene(); scene.Subscriber.Value = 0x12345677;
+        byte[] packet = Scene.Packet(3, 0); BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(5, 4), 0x12345677);
+        ClientMetaParticipantAdd.Receive(scene.Hooks(), packet);
+        Assert.Equal(1u, scene.Pending.Value); Assert.Equal(1u, scene.Refresh.Value);
+        Assert.Equal([(0x12345677u, 0, 0x20u)], scene.Chats);
+    }
+
+    /// <summary>하위 바이트만 같은 다른 구독자는 자기 참가자 선택을 실행하지 않는다.</summary>
+    [Fact]
+    public void ReceiveDoesNotConfuseMatchingLowSubscriberByte()
+    {
+        var scene = new Scene(); scene.Subscriber.Value = 0xaa000077;
+        byte[] packet = Scene.Packet(3, 0); BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(5, 4), 0xbb000077);
+        ClientMetaParticipantAdd.Receive(scene.Hooks(), packet);
+        Assert.Equal(0u, scene.Pending.Value); Assert.Equal(0u, scene.Refresh.Value);
+        Assert.Equal([(0xbb000077u, 0, 0x20u)], scene.Chats);
+    }
+
+    /// <summary>구독자 DWORD가 잘린 패킷은 참가자 생성보다 먼저 실패한다.</summary>
+    [Fact]
+    public void ReceiveRejectsTruncatedSubscriberBeforeConstructing()
+    {
+        var scene = new Scene(); byte[] packet = Scene.Packet(3, 0, 8);
+        var hooks = scene.Hooks(); hooks.Subscriber = null;
+        Assert.Throws<ArgumentOutOfRangeException>(() => ClientMetaParticipantAdd.Receive(hooks, packet));
+        Assert.Empty(scene.Constructs); Assert.Empty(scene.Chats);
+    }
+
     /// <summary>전투 좌석은 기록·버전·좌표를 잇는다. 0.960에서 추가됐다.</summary>
     [Fact]
     public void ReceiveAddsBattleSeatAndVersion()

@@ -177,8 +177,9 @@ public static class ClientMetaParticipantAdd
         }
 
         ReadOnlySpan<byte> bytes = packet.Span;
-        uint subscriber = Need(hooks.Subscriber).Value;
-        if (Read(bytes, 5, 1) == subscriber)
+        // 패킷의 비정렬 구독자 DWORD를 먼저 읽고 현재 자기 구독자와 비교한다.
+        uint subscriber = Read(bytes, 5);
+        if (subscriber == Need(hooks.Subscriber).Value)
         {
             Need(hooks.CoreData).Select(Need(hooks.Player), NeedDelegate(hooks.Metamap)(), Read(bytes, 4, 1), 1);
             Need(hooks.MetaPending).Value++;
@@ -239,7 +240,8 @@ public static class ClientMetaParticipantAdd
         }
 
         ReadOnlyMemory<byte> name = packet.Slice(0x35);
-        NeedDelegate(hooks.Chat)(Read(bytes, 5, 1), name, 0x20);
+        // 같은 구독자 DWORD를 이름 주소와 함께 현재 Chat에 전달한다.
+        NeedDelegate(hooks.Chat)(Read(bytes, 5), name, 0x20);
         NeedDelegate(hooks.Update)(Read(bytes, 4, 1), 0xffu);
         NeedDelegate(hooks.RefreshInfo)();
     }
