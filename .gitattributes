@@ -2580,3 +2580,8 @@ elecpj/tools/root-challenge-admin-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-challenge-chat-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-challenge-chat-cpp-20261204.json text eol=lf
 elecpj/tools/root-challenge-chat-probe.cpp text eol=lf
+
+# 실제 관리 파일/텍스트 입력 관측 바이트와 도구 해시를 보존한다.
+elecpj/tests/fixtures/root-shared-storage-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-shared-storage-cpp-20261204.json text eol=lf
+elecpj/tools/root-shared-storage-probe.cpp text eol=lf

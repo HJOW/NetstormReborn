@@ -1,0 +1,15 @@
+{
+  "cppCommit": "5a40ee379d7ce6d0f6f2ad3771da3b78757fa3da",
+  "sourceSha256": {
+    "SharedFileStorage.cpp": "1ad79e4464c57f55a854ef27ab9e88f8aff65f9eed0d217d521e592e6bc8219b",
+    "SharedFiles.h": "4318bd9772ad604039bbf096a0cbaea5693023ab6333ce00f0d87a4669dc67d0"
+  },
+  "probeSha256": "e5672e89767afa58c81c0a9789eaec747710df19064c0f79854c44af0398b0c3",
+  "executableSha256": "1cbdc3b5e40d1a3a28324b2fc61cc97601004b7ec0693e66a393be14b0962188",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "d2a79356d8c8a0dd582c631b4178e6699cbd960491228c000a0ae6601dae6170",
+  "rows": 36,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 독립 파일의 사용자/설치 경로 선택·single leaf 관문·signed DWORD/IP 저장·CRLF/CTRL-Z/NUL/29BYTE get의 eof/fail. 경로 보고만 임시 루트 상대 표기, 실제 파일 바이트/stream 상태 정규화 없음. 원본/게임/GUI/네트워크 없음."
+}
