@@ -8,6 +8,19 @@ namespace Netstorm.Client;
 /// <summary>메타 전투 Chat의 현재 참가자 목록을 다시 구성한다.</summary>
 public static class ClientMetaBattleChat
 {
+    /// <summary>자기 구독자는 이름을 읽지 않고 Chat에 전달하며 다른 참가자는 실제 NUL 이름을 추가한다.</summary>
+    public static void AddParticipant(RawChatChannels channels, Func<uint> currentSubscriber, uint subscriber, ReadOnlyMemory<byte> name, uint flags)
+    {
+        if (subscriber == currentSubscriber())
+        {
+            _ = channels.Add(subscriber, null, flags);
+            return;
+        }
+        int end = name.Span.IndexOf((byte)0);
+        if (end < 0) throw new ArgumentOutOfRangeException(nameof(name), "20h Chat packet 이름의 실제 NUL 물리 부족");
+        _ = channels.Add(subscriber, Encoding.Latin1.GetString(name.Span[..end]), flags);
+    }
+
     /// <summary>현재 Chat 대상 접두를 원문 관문에서 바꾼 뒤 전투 참가자 목록을 갱신한다.</summary>
     public static void RefreshMode(ClientChallengeGlobals challenge, ClientGameplayGlobals game, ClientChatWindowGlobals window,
         uint mode, Func<string, string>? translate, Action<uint, string, uint>? changeRecipient, Action? refreshMembers)

@@ -86,7 +86,9 @@ public sealed partial class ClientHostGame
                 Music = name => NativeStateAudio.RequestSceneMusic(name),
             },
             // 현재 같은 CS·Player·Chat 채널의 전투 참가자를 다시 구성한다.
-            () => ClientMetaBattleChat.RefreshMembers(_challenge, _gameplay, _chatGlobals.Channels), RefreshNativeMetaBattleChatMode);
+            () => ClientMetaBattleChat.RefreshMembers(_challenge, _gameplay, _chatGlobals.Channels), RefreshNativeMetaBattleChatMode,
+            // 추가 참가자를 현재 실제 구독자와 Chat 채널에 전달한다.
+            addMetaParticipantChat: (subscriber, name, flags) => ClientMetaBattleChat.AddParticipant(_chatGlobals.Channels, () => _subscriberGlobals.MySubscriber.Value, subscriber, name, flags));
     }
 
     /// <summary>연결 활성 수신이 현재 Client의 벽시계·프레임·서버와 정리 장치를 읽도록 묶는다.</summary>

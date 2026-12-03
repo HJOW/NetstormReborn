@@ -51,15 +51,48 @@ public sealed class ClientCampaignTransportTests
             Func<uint>? wallMilliseconds = null,
             List<(bool Outgoing, PacketConnection Node, byte[] Packet, ushort Length)>? records = null,
             MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action? refreshMetaInfo = null,
-            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action<uint, uint>? updateMetaParticipant = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null)
+            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action<uint, uint>? updateMetaParticipant = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null)
         {
             wallMilliseconds ??= () => 100u;
             records ??= [];
             return ClientCampaignTransport.Make(Game, Connections, Surface, Chat, _ => { }, (_, _, _) => { },
                 new() { WallSeconds = () => 100.0, FrameNumber = () => 100, Server = () => Game.Authority.Server, EraseStatus = (_, _) => { } },
                 Challenge, role, Clock, wallMilliseconds,
-                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant, translateMetaSail, noteMetaSail, metaGuySound, moveMetaParticipant, metaMoveAudio, refreshMetaBattleChatMembers, refreshMetaBattleChatMode);
+                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant, translateMetaSail, noteMetaSail, metaGuySound, moveMetaParticipant, metaMoveAudio, refreshMetaBattleChatMembers, refreshMetaBattleChatMode, constructMetaParticipant, addMetaParticipantChat);
         }
+    }
+
+    /// <summary>검사용 생성 장치 뒤 0x20은 실제 채널에 전체 구독자와 이름을 저장한다.</summary>
+    [Fact]
+    public void ParticipantAddWritesRealChatChannels()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { }); scene.Challenge.Prepare();
+        scene.Surface.Storage.OwnerMode.Challenge = true; scene.Subscribers.MySubscriber.Value = 1;
+        byte[] records = new byte[Netstorm.Client.Chat.RawChatChannels.Bytes];
+        var channels = new Netstorm.Client.Chat.RawChatChannels(OriginalEdition.Patch1078, records, () => scene.Subscribers.MySubscriber.Value);
+        using var transport = scene.Make(constructMetaParticipant: (_, _) => { },
+            addMetaParticipantChat: (subscriber, name, flags) => ClientMetaBattleChat.AddParticipant(channels, () => scene.Subscribers.MySubscriber.Value, subscriber, name, flags),
+            updateMetaParticipant: (_, _) => { }, refreshMetaInfo: () => { });
+        byte[] packet = new byte[0x3b]; packet[1] = 0x20; packet[4] = 2;
+        BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(5), 0x12345678);
+        System.Text.Encoding.Latin1.GetBytes("Pilot\0").CopyTo(packet, 0x35);
+        transport.Dispatch.SnapshotReceiver(0x20)!.Invoke(0, null, packet);
+        Assert.Equal(0x12345678u, BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan(0x2c, 4)));
+        Assert.Equal("Pilot", System.Text.Encoding.Latin1.GetString(records, 0, 5));
+    }
+
+    /// <summary>수송 재결합 뒤 기존 0x20 수신기는 현재 생성·Chat 장치를 선택한다.</summary>
+    [Fact]
+    public void RebindUsesCurrentParticipantAddDevices()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { }); scene.Challenge.Prepare();
+        scene.Surface.Storage.OwnerMode.Challenge = true; scene.Subscribers.MySubscriber.Value = 1;
+        using var transport = scene.Make(constructMetaParticipant: (_, _) => { }, addMetaParticipantChat: (_, _, _) => throw new InvalidOperationException("이전 참가자 Chat"));
+        var receiver = transport.Dispatch.SnapshotReceiver(0x20)!; byte[] packet = new byte[0x36]; packet[1] = 0x20; packet[4] = 2; packet[5] = 3;
+        Assert.Equal("이전 참가자 Chat", Assert.Throws<InvalidOperationException>(() => receiver.Invoke(0, null, packet)).Message);
+        var rebound = scene.Make(network: transport.SharedNetwork(), constructMetaParticipant: (_, _) => { }, addMetaParticipantChat: (_, _, _) => throw new InvalidOperationException("현재 참가자 Chat"));
+        Assert.Same(transport, rebound);
+        Assert.Equal("현재 참가자 Chat", Assert.Throws<InvalidOperationException>(() => receiver.Invoke(0, null, packet)).Message);
     }
 
     /// <summary>수송 재결합 뒤 기존 0x22 수신기는 새로운 실제 Rig 이동 장치를 선택한다.</summary>
