@@ -11,7 +11,15 @@ test('소프트웨어 커서는 RGBA를 보존해 최종 층에 한 번 올리�
     const present=(enabled=true)=>extension['presentation.cursor']({root,target,cursor,layout,pointer,enabled});
     assert.equal(present(),true);assert.deepEqual(draws,[[255,255,255,255,0,0,0,0]]);assert.equal(layers[0].style.left,'198px');assert.equal(layers[0].style.width,'4px');assert.equal(target.style.cursor,'none');assert.equal(root.style.cursor,'none');
     pointer.clientX=300;present();assert.equal(layers[0].style.left,'298px');assert.equal(draws.length,1);focus=false;present();assert.equal(layers[0].style.visibility,'hidden');
+    focus=true;extension['presentation.cursorVisible'](false);present();assert.equal(layers[0].style.visibility,'hidden');extension['presentation.cursorVisible'](true);present();assert.equal(layers[0].style.visibility,'visible');
     assert.equal(present(false),false);assert.equal(layers[0].isConnected,false);assert.equal(root.style.cursor,'default');extension['presentation.disposeCursor']();
+});
+
+test('Native 제목은 하드웨어 커서도 이동 중 숨기고 표시/반납에서 이전 CSS를 복구한다', () => {
+    const extension=createSoftwareCursorExtensions(),root={style:{cursor:'default'}},target={style:{cursor:'url(original),default'}},input={root,target,enabled:false}; // 소프트웨어 Canvas가 없는 실제 하드웨어 경로다.
+    extension['presentation.cursorVisible'](false);assert.equal(extension['presentation.cursor'](input),true);assert.equal(root.style.cursor,'none');assert.equal(target.style.cursor,'none');
+    assert.equal(extension['presentation.cursor'](input),true);extension['presentation.cursorVisible'](true);assert.equal(root.style.cursor,'default');assert.equal(target.style.cursor,'url(original),default');
+    extension['presentation.cursorVisible'](false);extension['presentation.cursor'](input);extension['presentation.disposeCursor']();assert.equal(root.style.cursor,'default');assert.equal(target.style.cursor,'url(original),default');assert.equal(extension['presentation.cursor'](input),false);
 });
 
 test('화면 모드 복사본은 프레임 조회 때 IPC를 반복하지 않고 알림/전환 성공을 반영한다', async () => {

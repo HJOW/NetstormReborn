@@ -12,6 +12,7 @@ import { ADD_ISLAND_COMMAND, dispatchEditorIslandDialog } from '../editor/editor
 import { EDITOR_TEST_BATTLE } from '../editor/editor-test-battle.js';
 import { EditorScenarioCommand, isEditorScenarioCommand } from '../editor/editor-scenario-controller.js';
 import { prepareScenarioFonts } from '../editor/scenario-fonts.js';
+import { netstormNativeTitle } from '../editor/netstorm-native-title.js';
 
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
 export const SET_ALL_BRIDGE = 0x020000d6;
@@ -43,6 +44,11 @@ export function createEditorExtensions(host) {
         }, follow: (sid) => state(app).state.followObjectOwner(sid),
     });
     return { ...catalog,
+        // 최초 시작 제목은 기존 경로에 남기고 실제 Native42가 보유한 표시/캡처만 계속한다.
+        'title.complete': (app) => netstormNativeTitle(app)?.finish() ?? false,
+        'title.frameExclusive': (app) => netstormNativeTitle(app)?.waiting() ?? false,
+        'title.suspendFrame': (app) => netstormNativeTitle(app)?.suspendFrame(),
+        'frame.continueCapture': (app) => netstormNativeTitle(app)?.continueCapture() ?? false,
         'editor.command': (app, command) => {
             if (catalog['editor.command']?.(app, command)) return true;
             const name = String(command.name).toLowerCase();

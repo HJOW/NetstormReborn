@@ -1,6 +1,6 @@
 // 편집기 State3의 실제 Client 준비·HUD·이름·Guide·후처리를 기존 Native 부모에 연결한다.
 import { installNativeMainMenuState } from '../../../webpj/www/core/native-main-menu-state.js';
-import { installNativeIntroState } from '../../../webpj/www/core/native-intro-state.js';
+import { installNativeIntroState, completeNativeTitleState } from '../../../webpj/www/core/native-intro-state.js';
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
 import { prepareNativeFortState } from './native-fort-state.js';
 import { applyExistingEditorAfterCheckpoint } from './existing-editor-after-checkpoint.js';
@@ -9,6 +9,7 @@ import { makeClientSavedStateReader } from './client-saved-state-reader.js';
 import { deleteClientSavedState } from './client-saved-state-delete.js';
 import { makeNetstormFortMusic } from './netstorm-fort-music.js';
 import { installSessionEditorPlayers } from './session-editor-players.js';
+import { netstormNativeTitle } from './netstorm-native-title.js';
 
 // 아직 연결하지 않은 선택 분기는 그 도달 위치에서 거부한다. 앞선 Native 효과를 되돌리거나 성공값으로 덮지 않는다.
 function missing(branch) { throw new Error('편집 메인 메뉴의 선택된 실제 장치 미연결:' + branch); }
@@ -57,8 +58,8 @@ export function installNetstormEditorMainMenu(app, context, devices, state, save
 // State3가 같은 Poll에서 즉시 요청한 인트로도 원문 부모에 맡긴다. 배포 자산에 없는 영상은 실제 읽기 실패로 열린 재생기가 없다.
 export function installNetstormEditorIntro(app, context, devices, state, controls = {}) {
     const { gameplay, storage, local } = context;
-    return installNativeIntroState({ state: local.state(), fort: { get value() { return storage.ownerMode.fort; }, set value(value) { storage.ownerMode.fort = value; } },
-        server: gameplay.server(), boss: gameplay.boss(), pendingName: app._clientFort.pendingBytes() }, {
+    const title = local.state().current[0] === 42 ? netstormNativeTitle(app, true) : null; // 다른 인트로 상태는 제목 장치를 만들지 않는다.
+    const hooks = {
         cleanup: () => devices.cleanupWorld(0), hideChatInput: () => app._campaignProduction.ui.chat().setInput(false),
         hideChat: () => { const command = devices.commandGump(); if (command) devices.bubbleGump(command, 0x02000088, 0, 0); },
         core: () => { gameplay.player.fortMode = true; context.coreData.select(gameplay.player, 0, 1, 1); },
@@ -70,6 +71,9 @@ export function installNetstormEditorIntro(app, context, devices, state, control
             if (app._gameData.files.read(name) !== null) missing('존재하는 인트로 영상 해독기');
         },
         movieActive: () => Boolean(controls.introMovie?.active()), request: (selected) => state.request(selected),
-        titleSplash: () => missing('Native 제목 스플래시'), restoreTitlePalette: () => missing('Native 제목 팔레트'), titleCursor: () => missing('Native 제목 커서'),
-    });
+        titleSplash: () => title.begin(), restoreTitlePalette: () => title.restorePalette(), titleCursor: (show) => title.cursor(show),
+    };
+    if (title?.completed()) return completeNativeTitleState(local.state(), hooks);
+    return installNativeIntroState({ state: local.state(), fort: { get value() { return storage.ownerMode.fort; }, set value(value) { storage.ownerMode.fort = value; } },
+        server: gameplay.server(), boss: gameplay.boss(), pendingName: app._clientFort.pendingBytes() }, hooks);
 }

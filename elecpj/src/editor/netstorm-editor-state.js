@@ -25,6 +25,7 @@ import { makeEditorBattleReturnSelection } from './editor-battle-return.js';
 import { NetstormEditorScenarioUi } from './netstorm-editor-scenario-ui.js';
 import { isExistingFortEntry } from './existing-fort-entry.js';
 import { requestNetstormGuideFort, runNetstormPreparedGuideFortStarting } from './netstorm-guide-fort-request.js';
+import { netstormNativeTitle } from './netstorm-native-title.js';
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
@@ -241,7 +242,7 @@ export class NetstormEditorState {
                 });
             } finally { this.#polling = false; }
         }
-        if (next !== 1 && next !== 2 && !(next === 3 && this.#active?.world === app._campaignWorld) && !(next === 4 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld))) return false;
+        if (next !== 1 && next !== 2 && !(next >= 39 && next <= 42) && !(next === 3 && this.#active?.world === app._campaignWorld) && !(next === 4 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld))) return false;
         if (app._campaignWorld?.session().connectionCallbackActive()) return false;
         this.#polling = true;
         try {
@@ -257,6 +258,7 @@ export class NetstormEditorState {
     dispose() {
         if (this.#disposed) return; const app = this.#live();
         if (this.#polling || app._campaignWorld?.session().connectionCallbackActive()) throw new Error('앱 편집 State 실행 중 반납');
+        netstormNativeTitle(app)?.dispose();
         this.#active?.islandUi?.close();
         this.#active?.scenarioUi?.dispose();
         if (this.#active?.world === app._campaignWorld) cleanupNetstormStateWorld(app, 0);

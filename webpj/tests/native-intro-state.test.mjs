@@ -10,7 +10,7 @@ import { REPO_ROOT } from './helpers.mjs';
 import { readRows } from './raw-support.mjs';
 import { PlayerWorldState } from '../www/core/raw-player-world.js';
 import { RawLocalMissionState } from '../www/core/raw-local-mission-state.js';
-import { installNativeIntroState } from '../www/core/native-intro-state.js';
+import { installNativeIntroState, NATIVE_TITLE_DEFERRED, completeNativeTitleState } from '../www/core/native-intro-state.js';
 
 // 원본 관측 17행이다. 없으면 해당 검사를 건너뛴다. (2026-11-15 WB04-E532)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'native-intro-state-x86.tsv'));
@@ -159,4 +159,38 @@ test('인트로 상태 계약: 39/40/41/42 밖은 장치 호출 전에 거부하
     const prepared = make(39, 1);
     assert.throws(() => installNativeIntroState(prepared.globals, {}), /실제 장치 미연결/);
     assert.deepEqual(prepared.modes, { fort: false, server: false, boss: false });
+});
+
+test('제목42는 명시 비동기 표식에서만 전체 상태 확정을 미루고 완료 꼬리의 원문 효과 순서를 지킨다', () => {
+    const current = new Uint32Array(36), immediate = new Uint32Array(36), events = []; // 같은 현재 상태와 즉시 요청 물리다.
+    current[0] = 42; immediate[35] = 77;
+    const state = { current, immediate }, hooks = { titleCursor: (show) => events.push('cursor:' + show), titleSplash: () => { events.push('splash'); return NATIVE_TITLE_DEFERRED; },
+        request: (next) => { events.push('request:' + next); immediate[0] = next; }, restoreTitlePalette: () => { assert.equal(immediate[35], 0); events.push('palette'); } };
+    assert.equal(installNativeIntroState({ state }, hooks), 'ReturnWithoutCommit');
+    assert.deepEqual(events, ['cursor:false', 'splash']); assert.equal(immediate[35], 77); assert.equal(immediate[0], 0); assert.equal(current[0], 42);
+    assert.equal(completeNativeTitleState(state, hooks), 'Commit'); assert.deepEqual(events, ['cursor:false', 'splash', 'request:41', 'palette', 'cursor:true']);
+    events.length = 0; hooks.titleSplash = () => { events.push('splash'); return false; };
+    assert.equal(installNativeIntroState({ state }, hooks), 'Commit'); assert.deepEqual(events, ['cursor:false', 'splash', 'request:41', 'palette', 'cursor:true']);
+});
+
+test('제목42 완료 팔레트 실패는 이미 쓴 즉시41/준비0을 보존하고 커서를 다시 표시하지 않는다', () => {
+    const state = { immediate: new Uint32Array(36) }, events = []; // 예외 직전 부분 효과를 독립 관측한다.
+    state.immediate[35] = 9;
+    assert.throws(() => completeNativeTitleState(state, { request: (next) => { state.immediate[0] = next; }, restoreTitlePalette: () => { throw new Error('palette device'); }, titleCursor: (show) => events.push(show) }), /palette device/u);
+    assert.equal(state.immediate[0], 41); assert.equal(state.immediate[35], 0); assert.deepEqual(events, []);
+});
+
+test('비동기 제목42의 Raw 재개는 동기 원문 계약과 같은 다섯144BYTE·pending·효과 순서로 State3에 도달한다', () => {
+    // 같은 구별값 전체 블록에서 동기 장치와 실제 중단/재개 장치를 각각 실행한다.
+    const run = (deferred) => {
+        const names = ['old', 'phase', 'immediate', 'current', 'next'], state = Object.fromEntries(names.map((name, index) => [name, Uint32Array.from({ length: 36 }, (_, word) => index * 1000 + word)])), pendingName = Uint8Array.of(65, 66, 0, 88), events = []; // 모든 주변DWORD와 이름 꼬리도 비교한다.
+        state.next[0] = 42; let complete = false, raw;
+        const hooks = { titleCursor: (show) => events.push('cursor:' + show), titleSplash: () => { events.push('splash'); return deferred ? NATIVE_TITLE_DEFERRED : undefined; }, request: (next) => raw.request(next), restoreTitlePalette: () => events.push('palette') };
+        raw = new RawLocalMissionState(state, { player: new PlayerWorldState() }, { logState: (selected) => { if (selected === 3) throw new IntroStop(); },
+            parentState: (selected) => complete && selected === 42 ? completeNativeTitleState(state, hooks) : installNativeIntroState({ state, pendingName }, hooks) });
+        if (deferred) { const phase = state.phase.slice(), old = state.old.slice(); raw.poll(); assert.deepEqual(state.phase, phase); assert.deepEqual(state.old, old); assert.equal(state.current[0], 42); state.next.set(state.current); complete = true; }
+        assert.throws(() => raw.poll(), IntroStop);
+        return { blocks: names.map((name) => blockHex(state[name])), pending: [...pendingName], events };
+    };
+    assert.deepEqual(run(true), run(false));
 });

@@ -2889,6 +2889,8 @@ export class Netstorm {
     _finishTitleScreens() {
         if (this._state !== AppState.TITLE) return;
         this._titleStartedAt = null; this._titleBitmaps = [];
+        // 호스트가 같은 Native State42를 기다리고 있으면 메인 메뉴 설치 전에 그 중단 지점으로 돌려준다.
+        if (this.platform.extensions.invoke('title.complete', () => false, this)) return;
         this._enterMainMenu();
     }
 
@@ -4547,16 +4549,23 @@ export class Netstorm {
         if (this._clientClockPreparing) { this._clock.tick(now); this._frameSeconds = now / 1000; this._render(now); this._startFrameLoop(); return; }
         // 원본 Client 순서대로 화면 입력과 갱신 전에 같은 게임 프레임을 고정한다.
         // 고정 시각 모드의 시작 그림 구간은 시각만 전진하고 주 루프 프레임(번호·시간차)으로 세지 않는다(원본 cpppj 의 고정 프레임 실행과 같음). (2026-11-23 WB04-E1271)
-        if (this.options.fixedFrameMs > 0 && this._state === AppState.TITLE) {
+        if (this._state === AppState.TITLE && (this.options.fixedFrameMs > 0 || this.platform.extensions.invoke('title.frameExclusive', () => false, this))) {
             // 시작 그림 구간에는 주 루프의 갱신(주변음·바람의 Game 난수 소비 등)이 돌지 않고 시각만 흐르며 그림만 그린다(원본 cpppj 의 시작 그림 루프와 같음). (2026-11-23 WB04-E1271)
-            this._gameClock?.advanceWithoutCapture(); this._clock.tick(now); this._frameSeconds = now / 1000; this._render(now); return;
+            this._gameClock?.advanceWithoutCapture(); this._clock.tick(now); this._frameSeconds = now / 1000; this._render(now); this._startFrameLoop(); return;
         }
-        this._gameClock?.captureFrame();
+        // Native 제목 루프는 Poll 도중 멈춘 같은 고정 프레임의 나머지부터 재개한다. 기본 웹은 매번 기존 capture를 쓴다.
+        if (this.platform.extensions.invoke('frame.continueCapture', () => false, this)) this._gameClock?.advanceWithoutCapture();
+        else this._gameClock?.captureFrame();
         this._clock.tick(now);
         this._frameSeconds = now / 1000;
         // 원본 루프 2번: 현재 미션의 로컬 State만 Poll한다. 수신 콜백 안의 재진입은 정리와 전환을 미룬다.
         // 같은 Poll 위치에 선택된 호스트 상태 부모가 있으면 먼저 맡긴다. 기본 웹은 기존 미션 Poll을 그대로 실행한다.
         const hostStateHandled = this.platform.extensions.invoke('state.poll', () => false, this);
+        // Poll에서 시작한 제목 표시는 패킷·입력·바람·Kernel을 아직 실행하지 않은 현재 프레임을 보존한다.
+        if (this._state === AppState.TITLE && this.platform.extensions.invoke('title.frameExclusive', () => false, this)) {
+            this.platform.extensions.invoke('title.suspendFrame', () => {}, this);
+            this._render(now); this._startFrameLoop(); return;
+        }
         const stateWorld = this._campaignWorld, guide = this._clientGuide;
         // 아직 World가 없는 대기 요청은 음향을 준비한 뒤 기존 Poll 전 요청만 State7로 넘긴다.
         if (!hostStateHandled && this._state === AppState.MAIN_MENU && guide?.pending().pending() && !stateWorld) {

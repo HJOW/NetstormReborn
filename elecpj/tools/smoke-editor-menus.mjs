@@ -244,7 +244,31 @@ try {
     await page.evaluate(() => window.netstorm.platform.storage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
     await page.goto('netstorm-app://game/index.html?lang=english&aspect=4:3');
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
-    if (crossReport) {
+    if (process.argv[3] === '--native-title') {
+        await openMap('TEST01'); await leaveEditor('No'); // 실제 제품 State owner를 만든 뒤 정상 메뉴로 돌아온다.
+        await page.evaluate(() => {
+            const app = window.netstorm, load = app._clientPaletteScreen.loadPalette.bind(app._clientPaletteScreen); // 희귀 Native42 선택만 외곽 시험 입력으로 제공한다.
+            app._nativeTitleTrace = [];
+            app._clientPaletteScreen.loadPalette = (palette, mode) => { if (app._clientLocal.state().current[0] === 42) app._nativeTitleTrace.push({ frame: { ...app._gameClock.time() }, mode, random: app._clientRandom.game.state, current: 42, next: app._clientLocal.state().next[0], immediate: app._clientLocal.state().immediate[0], prepare: app._clientLocal.state().immediate[35] }); return load(palette, mode); };
+            app._clientLocal.state().next[0] = 42; app._clientLocal.state().next[35] = 1;
+        });
+        await page.waitForFunction(() => window.netstorm.state === 'title');
+        const titleState = () => page.evaluate(() => { const app = window.netstorm, blocks = app._clientLocal.state(); return { frame: { ...app._gameClock.time() }, random: app._clientRandom.game.state, phase: Array.from(blocks.phase), old: Array.from(blocks.old), current: Array.from(blocks.current), next: blocks.next[0], prepare: blocks.immediate[35], rootCursor: app._root.style.cursor, cursor: app.canvas.style.cursor }; }); // 표시 중 읽기만 수행한다.
+        const before = await titleState(); assert.equal(before.current[0], 42); assert.equal(before.phase[0], 4); assert.equal(before.next, 0); assert.equal(before.prepare, 1); assert.equal(before.cursor, 'none'); assert.equal(before.rootCursor, 'none');
+        await page.screenshot({ path: path.join(output, 'Native-Title-1.png') });
+        // 세 장의 실제 만료를 기다려 같은 게임 프레임/난수/상태가 유지되는지 확인한다. 고정된 화면이나 가짜 완료를 쓰지 않는다.
+        for (const [index, elapsed] of [[2, 3.1], [3, 6.1]]) {
+            await page.waitForFunction((elapsed) => { const app = window.netstorm; return app.state === 'title' && app._frameSeconds * 1000 - app._titleStartedAt >= elapsed * 1000; }, elapsed);
+            assert.deepEqual(await titleState(), before); await page.screenshot({ path: path.join(output, 'Native-Title-' + index + '.png') });
+        }
+        await page.waitForFunction(() => { const app = window.netstorm; return app.state === 'mainMenu' && app._clientLocal.state().phase[0] === 4 && app._clientLocal.state().next[0] === 0; });
+        const after = await page.evaluate(() => { const app = window.netstorm; return { trace: app._nativeTitleTrace, cursor: app.canvas.style.cursor, world: Boolean(app._campaignWorld), node: { process: typeof window.process, require: typeof window.require } }; });
+        assert.equal(after.trace.length, 1); assert.deepEqual(after.trace[0], { frame: before.frame, mode: 1, random: before.random, current: 42, next: 0, immediate: 41, prepare: 0 }); assert.notEqual(after.cursor, 'none'); assert.equal(after.world, false); assert.deepEqual(after.node, { process: 'undefined', require: 'undefined' });
+        report.stages.push({ stage: 'NativeTitleNaturalCompletion', before, after }); await page.screenshot({ path: path.join(output, 'Native-Title-Returned.png') });
+        await page.evaluate(() => { window.netstorm._clientLocal.state().next[0] = 42; }); await page.waitForFunction(() => window.netstorm.state === 'title'); await page.keyboard.press('Space');
+        await page.waitForFunction(() => { const app = window.netstorm, blocks = app._clientLocal.state(); return app.state === 'mainMenu' && blocks.phase[0] === 4 && blocks.next[0] === 0 && blocks.current[0] === 0; });
+        report.stages.push({ stage: 'NativeTitleKeySkipped', restores: await page.evaluate(() => window.netstorm._nativeTitleTrace.length) }); assert.equal(report.stages.at(-1).restores, 2);
+    } else if (crossReport) {
         // SID 재배정은 허용하되 모든 실제 객체의 TYPE/owner/float32 위치와 다리 프레임을 비교한다.
         for (const [name, label] of [['ElectronCross', 'opened'], ['CppCross', 'reopened']]) {
             await openMap(name);

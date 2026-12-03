@@ -11,10 +11,22 @@
 // (2026-11-15 WB04-E532: 5-C 메인 메뉴·타이틀 상태 NativeIntroState 이식)
 import { LocalMissionParentResult } from './raw-local-mission-state.js';
 
+// 비동기 표시 장치만 명시적으로 반환하는 중단 표식이다. 기존 동기 장치의 undefined/false 반환은 바꾸지 않는다.
+export const NATIVE_TITLE_DEFERRED = Symbol('NativeTitleDeferred');
+
 // 도달하지 않은 영상/준비 장치를 빈 성공으로 채우지 않는다. 현재 선택된 하위가 없으면 앞선 부분 효과를 보존하고 명시 중단한다. (2026-11-15 WB04-E532)
 function need(hook) {
     if (typeof hook !== 'function') throw new Error('Native 인트로의 선택된 실제 장치 미연결');
     return hook;
+}
+
+// 실제 제목 표시가 끝난 뒤 같은 State42의 나머지 효과를 원문 순서로 실행한다. 공통 상태 확정은 호출자의 Raw 부모가 담당한다.
+export function completeNativeTitleState(state, hooks) {
+    need(hooks.request)(41);
+    state.immediate[35] = 0;
+    need(hooks.restoreTitlePalette)();
+    need(hooks.titleCursor)(true);
+    return LocalMissionParentResult.Commit;
 }
 
 // 원문 004b6e62..004b6fa9 의 분기/현재 전역 쓰기/하위 호출 순서를 보존한다. State39 준비 뒤의 원문 bool 쓰기는 cleanup 이 끝난 현재 같은 물리에 적용한다. (2026-11-15 WB04-E532)
@@ -23,12 +35,8 @@ export function installNativeIntroState(globals, hooks) {
     switch (state.current[0]) {
     case 42:
         need(hooks.titleCursor)(false);
-        need(hooks.titleSplash)();
-        need(hooks.request)(41);
-        state.immediate[35] = 0;
-        need(hooks.restoreTitlePalette)();
-        need(hooks.titleCursor)(true);
-        break;
+        if (need(hooks.titleSplash)() === NATIVE_TITLE_DEFERRED) return LocalMissionParentResult.ReturnWithoutCommit;
+        return completeNativeTitleState(state, hooks);
     case 39:
         if (state.current[35]) {
             need(hooks.cleanup)();
