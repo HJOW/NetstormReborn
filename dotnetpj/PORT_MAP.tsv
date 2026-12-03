@@ -2521,3 +2521,4 @@ cpppj/src/client/NativeSpring3d.cpp	Netstorm.Client/NativeSpring3d.cs	4664c37ba7
 cpppj/src/client/NativeMetaProjection.cpp	Netstorm.Client/NativeMetaProjection.cs	aebe0f128aabbed592f132f57c5d8b87264ddacf	port
 cpppj/src/client/NativeIslandRig.cpp	Netstorm.Client/NativeIslandRigGumps.cs	4e6667805475ee8ca3f1b07638b31745d3bf27e8	port
 cpppj/src/client/NativeIslandRig.cpp	Netstorm.Client/NativeIslandRig.cs	4e6667805475ee8ca3f1b07638b31745d3bf27e8	port
+cpppj/src/client/NativeMetaDisplay.cpp	Netstorm.Client/NativeMetaBattle.cs	aebe0f128aabbed592f132f57c5d8b87264ddacf	port
