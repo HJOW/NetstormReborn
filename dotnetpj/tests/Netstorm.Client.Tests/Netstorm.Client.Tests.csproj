@@ -8,6 +8,8 @@
     <None Update="Fixtures/native-meta-projection-cpp.tsv" TargetPath="X86/native-meta-projection-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- cpppj 전투 섬 갱신의 독립 256관측을 같은 소비자에서 대조한다. -->
     <None Update="Fixtures/native-meta-battle-cpp.tsv" TargetPath="X86/native-meta-battle-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- cpppj 참가자 섬 갱신의 독립 1728관측을 같은 소비자에서 대조한다. -->
+    <None Update="Fixtures/native-meta-participant-cpp.tsv" TargetPath="X86/native-meta-participant-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <!-- Dude 원문 독립 관측을 사본 없이 현재 재생 소비자에 공유한다. -->
