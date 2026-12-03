@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Runtime.InteropServices;
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 using Netstorm.Net;
@@ -228,7 +229,11 @@ public static class ClientMetaParticipantMove
     /// <param name="packet">원문 mutable 0x22 패킷이다.</param>
     /// <param name="subscriber">현재 자기 구독자 번호다.</param>
     /// <param name="known">현재 known 값이다.</param>
-    public static void Receive(ClientMetaParticipantMoveHooks hooks, Memory<byte> packet, uint subscriber, uint known)
+    public static void Receive(ClientMetaParticipantMoveHooks hooks, Memory<byte> packet, uint subscriber, uint known) =>
+        ReceiveCurrent(hooks, packet, () => subscriber, () => known);
+
+    /// <summary>콜백 뒤에도 같은 현재 구독자·known을 읽으며 원본 mutable 패킷을 처리한다.</summary>
+    private static void ReceiveCurrent(ClientMetaParticipantMoveHooks hooks, Memory<byte> packet, Func<uint> subscriber, Func<uint> known)
     {
         ArgumentNullException.ThrowIfNull(hooks);
         ClientChallengeGlobals challenge = Need(hooks.Challenge);
@@ -268,7 +273,7 @@ public static class ClientMetaParticipantMove
             if ((Read(bytes, 5, 1) & 8u) != 0)
             {
                 NeedDelegate(hooks.Kick)(oldBattle, Read(record.Span, 0xa8));
-                if (Read(record.Span, 4) == subscriber)
+                if (Read(record.Span, 4) == subscriber())
                 {
                     NeedDelegate(hooks.KickedSound)();
                 }
@@ -319,7 +324,7 @@ public static class ClientMetaParticipantMove
                 uint y = Read(record.Span, 0xa0);
                 uint x = Read(record.Span, 0x9c);
                 NeedDelegate(hooks.Thunder)(BitConverter.UInt32BitsToSingle(x), BitConverter.UInt32BitsToSingle(y));
-                if (known != 0 && Read(bytes, 4, 1) == NeedDelegate(hooks.Owner)())
+                if (known() != 0 && Read(bytes, 4, 1) == NeedDelegate(hooks.Owner)())
                 {
                     NeedDelegate(hooks.Music)();
                 }
@@ -406,8 +411,9 @@ public static class ClientMetaParticipantMove
         // 같은 mutable frame을 실제42c2e0에 전달한다.
         dispatch.RegisterCanonicalDirect(Type, NativeEntry, (_, _, packet) =>
         {
-            byte[] copy = packet.ToArray();
-            Receive(hooks, copy, Need(hooks.Subscriber).Value, NeedDelegate(hooks.Known)());
+            // 실제 수신 프레임은 mutable 물리이며 읽기 전용 표면을 넘어 같은 버퍼를 빌린다.
+            Memory<byte> frame = MemoryMarshal.AsMemory(packet);
+            ReceiveCurrent(hooks, frame, () => Need(hooks.Subscriber).Value, () => NeedDelegate(hooks.Known)());
         });
     }
 }
