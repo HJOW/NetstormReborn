@@ -1,0 +1,12 @@
+{
+  "cppCommit": "43488d479be58e5f3612073052d32a865bd980fd",
+  "sourceSha256": "2ec1af0458b949a828bb24734ff22247fff713eb6ea16b93bb5e70b1bb35c2b2",
+  "probeSha256": "e9f8a3a5a8aefbf59889b1da4489bcd95d82d88e220626d853a2d52e813c9269",
+  "executableSha256": "cf896029bc7d67766e81e9216fd3a1e7bd89950f2f753df319240e454fac2d09",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "2ed2e5a0035da3128369cee4e281e798454417997b6a01c5cd7be02b9f90ae46",
+  "rows": 21,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 CPP 등록 receiver/전체 CCh·5000BYTE scratch·입력·로그의 무정규화 관측. 게임/GUI/소켓 IO 없음."
+}

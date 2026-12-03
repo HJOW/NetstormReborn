@@ -2544,3 +2544,8 @@ elecpj/tests/fixtures/editor-scenario-controller-cpp.json text eol=lf
 elecpj/tests/fixtures/root-challenge-periodic-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-challenge-periodic-cpp-20261204.json text eol=lf
 elecpj/tools/root-challenge-periodic-probe.cpp text eol=lf
+# 글꼴 허가 원문과 전투 제어 관측도 배포 매니페스트/출처 해시의 바이트를 보존한다.
+fonts/Galmuri11-LICENSE.txt -text
+elecpj/tests/fixtures/root-challenge-control-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-challenge-control-cpp-20261204.json text eol=lf
+elecpj/tools/root-challenge-control-probe.cpp text eol=lf
