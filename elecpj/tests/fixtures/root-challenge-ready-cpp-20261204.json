@@ -1,0 +1,12 @@
+{
+  "cppCommit": "455bf786597ef56b4105184b87411f512ab11e19",
+  "sourceSha256": "d8ea34aeb95fd4a427a107b29a26fb7eb3617be57369c0cead46ece8af804b89",
+  "probeSha256": "7ee5b4eba8c401c48606e7f87b0e8d27c9d19cba9309664055aa94b293dcf73c",
+  "executableSha256": "7226bd9c75c46ce45caf0201453527fcc93b58c9a77e25c13db9586a77321966",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "e4a122b1bd42305e7e7f53b1e0a91a40315147e4b5beeaf21e930a565deacb3e",
+  "rows": 14,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "준비 본문의 직접 처리14사례 CCh/scratch/입력/로그 무정규화. 실제 StartBattle/SailOut 선택은 후속 통합. 게임/GUI/소켓 IO 없음."
+}
