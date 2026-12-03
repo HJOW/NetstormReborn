@@ -6,7 +6,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-03 E1644 완료·수신/송신 부모 검증)
+### 0.1 현재 값 (2026-12-03 E1645 완료·수신/송신 접합)
 
 **전체 작업 재개(2026-12-03 사용자 goal):** E1638 뒤의 일시 중지를 해제하고 E1639 UDP/Select/이전부터 남은 작업을 단위별 구현·검증·문서 갱신·로컬 커밋한다. HJOW-Athlon·H: 여유 약15.5GiB를 확인했다. 다른 세션의 dotnetpj 변경과 E1640용 NetworkPump 초안은 보존한다. 실제 공격/포획/희생/승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 다른 스테이지는 사용자 확인으로 남긴다. 단순 진입·대기·생산·건설 검사는 진행한다. 물리 환경·모국어 사람 검수·DN 모딩 결과 대기도 새 근거 없이 완료로 바꾸지 않는다.
 
@@ -582,7 +582,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
         - [x] EL-9a2g1 내부 Node/guard/헤더/폐기(E1643 완료) — 독립 현재 Node·실제 owner의 최외곽 대여·헤더 폭/후행 보존·단일/집합 폐기7f/80·손상/중첩 거부를 이식했다. 집중5·Electron484·lint 통과. 실제 owner/수신/송신은 후속이다. [근거](docs/elecpj-root-transceiver-internals-1643-20261203.md)
         - [x] EL-9a2g2 실제 owner·생성/반납(E1644 완료) — 실제 생성·두 시각/ff 물리·번호 공개/실패·CCh socket 이전·2번 종료/깊이와 기본 반납을 연결했다. 실제 집중6·Electron490·정기 웹 Node26 7,143·lint 통과. 전체 Transport는partial이며 buffered 소멸·수신/송신/Pump는후속이다. [근거](docs/elecpj-root-transceiver-owner-1644-20261203.md)
         - [ ] EL-9a2g3 수신/수락 — 부분 헤더/본문·현재 관찰/분배·실제 대기 수락을 같은 Node에 연결한다.
-          - [ ] EL-9a2g3a Root 비동기 분배 입구(E1645 진행) — Node UDP의 실제 송신 callback을 await할 수 있도록 단일/집합/직접 호출의 핀·깊이·현재 등록/소멸을 보존한다. 집중5 통과, 전체/통합은 후속. 웹 동기 분배기는 변경하지 않는다.
+          - [x] EL-9a2g3a Root 비동기 분배 입구(E1645 완료) — 단일/집합/직접 호출의 await 동안 같은 핀·깊이·현재 등록/소멸과 원문 순서를 보존한다. 집중5·Electron495·lint 통과. 고정 대응표 밖 Node host 확장이며 실제 Receive/Send 접합은 후속이다. 웹 동기 분배기는 변경하지 않았다. [근거](docs/elecpj-root-async-dispatch-1645-20261203.md)
           - [ ] EL-9a2g3b 실제 수신/수락 — 같은 owner/Node/Socket에 async 분배와 원문 partial header/body·현재 observer·pending 수락을 연결한다.
         - [ ] EL-9a2g4 직접/집합 송신·flush — 실제 송신/부분 쓰기·재할당·기록·buffered 소멸을 같은 Node에 연결한다.
     - [ ] EL-9a3 로그인·서버 목록·참가자(4단위) — `LoginRequest`·`ParticipantState`·`ServerList`·`ServerListFile`. 완료 기준: 로그인·목록 시험 대응.
