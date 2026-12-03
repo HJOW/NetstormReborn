@@ -207,7 +207,7 @@ cpppj/src/root/SharedFiles.cpp	root			todo	[root-server]
 cpppj/src/root/SharedFilesDetail.h	root			todo	[root-server]
 cpppj/src/root/SharedGuildFiles.cpp	root			todo	[root-server]
 cpppj/src/root/SharedGuildStorage.cpp	root			todo	[root-server]
-cpppj/src/root/SocketDevice.cpp	root			todo	[root-server]
+cpppj/src/root/SocketDevice.cpp	root	main/root-socket-device.js	344cf3393dc0bb06f0a80916b62e8a4ea69c6160	partial	[root-server] E1638 실제 Node TCP listen/connect/accept/준비/송수신/EOF/주소/닫기·루프백8건. UDP/64칸 Select/핸들 이전/Native close는 E1639, 최종 서버/앱 기동은 후속. docs/elecpj-root-tcp-1638-20261203.md
 cpppj/src/root/TransceiverInternals.h	root			todo	[root-server]
 cpppj/src/root/TransceiverReceive.cpp	root			todo	[root-server]
 cpppj/src/root/TransceiverSend.cpp	root			todo	[root-server]
