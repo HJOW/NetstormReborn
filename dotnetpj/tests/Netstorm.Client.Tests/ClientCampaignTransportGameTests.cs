@@ -10,6 +10,7 @@ using Netstorm.Client.Input;
 namespace Netstorm.Client.Tests;
 
 /// <summary>제품 수송 공장의 현재 Game 소유권 검사다.</summary>
+[Collection("ErrorLogSerial")]
 public sealed class ClientCampaignTransportGameTests
 {
     /// <summary>수송과 재결합 수신기가 같은 Game의 실제 0x20 생성 장치를 사용한다.</summary>

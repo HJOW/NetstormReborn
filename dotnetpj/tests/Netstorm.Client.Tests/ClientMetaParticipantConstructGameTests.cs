@@ -11,6 +11,7 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client.Tests;
 
 /// <summary>참가자 생성의 현재 Game 설정과 세션 선택 검사다.</summary>
+[Collection("ErrorLogSerial")]
 public sealed class ClientMetaParticipantConstructGameTests
 {
     /// <summary>실제 설정으로 이름과 필드를 기록한 뒤 현재 Runtime이 없으면 빈 그림으로 성공하지 않는다.</summary>

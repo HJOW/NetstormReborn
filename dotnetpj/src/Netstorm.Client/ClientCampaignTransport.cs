@@ -105,6 +105,7 @@ public static class ClientCampaignTransport
         if (players.Length != 1620) throw new ArgumentException("수송 팩토리의 실제 Player9 누락", nameof(game));
         Func<bool> server = () => game.Authority.Server;
         var globals = new ClientTransportGlobals(game.PlayerRecords, game, clock);
+        CompositeMissionTransport? transport = null;
         var hooks = new PacketDispatchHooks
         {
             Delay = connections.PacketDelays(),
@@ -113,10 +114,10 @@ public static class ClientCampaignTransport
             Sent = (connection, packet, length) => record(true, connection, packet, length),
             Record = (connection, packet, length) => record(false, connection, packet, length),
             Terminate = connection => connection.Flags |= 0x40u,
-            Close = _ => throw new InvalidOperationException("수송 팩토리의 실제 닫기 backend 미연결(R11)"),
-            Release = _ => throw new InvalidOperationException("수송 팩토리의 실제 반납 backend 미연결(R11)"),
+            // 내부 노드의 실제 큐와 물리 반납은 해당 backend가 수행한다. 다른 노드는 R11 장치가 필요하다.
+            Close = node => { if (transport is null || !transport.OwnsConnection(node)) throw new InvalidOperationException("수송 팩토리의 실제 닫기 backend 미연결(R11)"); System.Diagnostics.Trace.WriteLine("로컬 연결 큐 종료"); },
+            Release = node => { if (transport is null || !transport.OwnsConnection(node)) throw new InvalidOperationException("수송 팩토리의 실제 반납 backend 미연결(R11)"); System.Diagnostics.Trace.WriteLine("로컬 연결 반납"); },
         };
-        CompositeMissionTransport transport;
         if (existing?.Composite is null)
         {
             transport = new CompositeMissionTransport(role, players, server, hooks, connections.Registry, globals);

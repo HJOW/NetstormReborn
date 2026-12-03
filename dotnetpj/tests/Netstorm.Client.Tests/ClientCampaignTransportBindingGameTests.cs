@@ -9,6 +9,7 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client.Tests;
 
 /// <summary>제품 수송 생성과 Session 연결의 실제 소유권 검사다.</summary>
+[Collection("ErrorLogSerial")]
 public sealed class ClientCampaignTransportBindingGameTests
 {
     /// <summary>실제 Game이 만든 수송을 같은 현재 Session에 묶고 Session 반납까지 유지한다.</summary>
