@@ -102,6 +102,23 @@ public sealed class ProductionHintGump
         var rect = _hooks.Bounds(reference); var node = Node(token); node.Positioning[2] = BitConverter.SingleToUInt32Bits(rect.Left); node.Positioning[3] = BitConverter.SingleToUInt32Bits(rect.Top); node.Positioning[4] = BitConverter.SingleToUInt32Bits(rect.Right); node.Positioning[5] = BitConverter.SingleToUInt32Bits(rect.Bottom); node.Flags |= 0x8100; node.Depth = 0xffffff9c; node.Reference = reference;
         _hooks.Attach(token, x, unchecked(y + 20), _create.Collection.Root, 0); _state.LastSerial = Node(token).Serial; return token;
     }
+    /// <summary>번역된 표시 바이트와 투영점으로 객체를 참조하는 4초 안내를 만든다.</summary>
+    /// <param name="objectId">같은 실제 객체의 식별자다.</param>
+    /// <param name="point">현재 카메라로 투영한 화면 좌표다.</param>
+    /// <param name="translated">이미 번역된 표시 바이트 문자열이다.</param>
+    /// <param name="reference">생성한 Gump와 같은 객체를 연결한다.</param>
+    /// <returns>실제 안내 노드 토큰이다.</returns>
+    public uint ShowObject(uint objectId, ScreenPoint point, string translated, Action<uint, uint> reference)
+    {
+        ArgumentNullException.ThrowIfNull(translated); ArgumentNullException.ThrowIfNull(reference);
+        int end = translated.IndexOf('\0'); string text = end < 0 ? translated : translated[..end];
+        if (text.Length + 6 >= 240) throw new ArgumentOutOfRangeException(nameof(translated), "객체 안내의 원문 240BYTE 서식 버퍼 범위");
+        uint token = _hooks.Allocate(0xb8); if (token == 0) throw new OutOfMemoryException();
+        Construct(token, "~0~w~E" + text); Node(token).Flags |= 0x4000;
+        reference(token, objectId); Node(token).Depth = 0xffffff9c;
+        _hooks.Attach(token, point.X, point.Y, _create.Collection.Root, 0); _state.LastSerial = Node(token).Serial;
+        return token;
+    }
     /// <summary>NaN을 만료로 만들지 않는 현재 시각 비교와 실제 Kill이다.</summary>
     public void Idle(uint token) { if (Node(token).Until <= _hooks.Now()) _hooks.Kill(token); }
     /// <summary>빈 head에서도 현재 경계/위치 뒤(3,2) 여백의 실제 스타일 출력을 호출한다.</summary>

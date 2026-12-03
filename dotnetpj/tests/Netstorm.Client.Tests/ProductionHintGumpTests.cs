@@ -64,6 +64,33 @@ public sealed class ProductionHintGumpTests
             result.AddRange(raw.AsSpan(0x5c, 16).ToArray()); result.AddRange(raw.AsSpan(0x80).ToArray()); result.AddRange(BitConverter.GetBytes(Node.Head != 0 ? 1u : 0u)); result.AddRange(BitConverter.GetBytes(Node.Reserved)); result.AddRange(BitConverter.GetBytes(Node.Until)); result.AddRange(BitConverter.GetBytes(Node.Owned != 0 ? 1u : 0u)); result.AddRange(BitConverter.GetBytes(Node.Reference)); Assert.Equal(116, result.Count); return Convert.ToHexStringLower(result.ToArray());
         }
     }
+    /// <summary>객체 안내는 이미 번역한 문자열·투영점·참조를 사용하고 같은 4초 수명을 게시한다.</summary>
+    [Fact]
+    public void ObjectNoteUsesTranslatedBytesReferenceAndExactPosition()
+    {
+        var scene = new Scene(); string traceAtReference = ""; uint actualObject = 0;
+        uint token = scene.Handler.ShowObject(0x77, new(-11, 18), "abc\0ignored", (created, target) =>
+        {
+            Assert.Equal(Token, created); actualObject = target; traceAtReference = scene.Trace;
+            Assert.NotEqual(0u, scene.Node.Flags & 0x4000); Assert.Equal(0x76543210u, scene.State.LastSerial);
+        });
+        Assert.Equal(Token, token); Assert.Equal(0x77u, actualObject);
+        Assert.Contains("Dup,7e307e777e45616263", traceAtReference); Assert.DoesNotContain("Translate", scene.Trace);
+        Assert.Equal(-11f, scene.Node.X); Assert.Equal(18f, scene.Node.Y); Assert.Equal(0xffffff9cu, scene.Node.Depth);
+        Assert.Equal(7.25, scene.Node.Until); Assert.Equal(41u, scene.State.LastSerial);
+    }
+
+    /// <summary>객체 안내는 원문 240바이트 경계와 첫 NUL만 사용하고 범위 실패 시 할당하지 않는다.</summary>
+    [Fact]
+    public void ObjectNoteChecksFormatBufferBeforeAllocation()
+    {
+        var scene = new Scene();
+        Assert.Throws<ArgumentOutOfRangeException>(() => scene.Handler.ShowObject(1, new(0, 0), new string('A', 234), (_, _) => { }));
+        Assert.Empty(scene.Trace);
+        scene.Handler.ShowObject(1, new(0, 0), new string('A', 233) + "\0" + new string('B', 20), (_, _) => { });
+        Assert.Equal(41u, scene.State.LastSerial);
+    }
+
     /// <summary>두 x87 정밀도에서 같았던126개 입력의 전체 관측과 반환/serial을 비교한다.</summary>
     [Fact]
     public void Native126ObservedMemoryStringsOrderLifetimeAndWrappers()
