@@ -49,10 +49,18 @@ public sealed class ClientMetaSceneLabelDevicesTests
             Assert.NotEqual(0u, node.Head); Assert.NotEqual(0u, node.Flags & 0x20000u); Assert.NotEqual(0u, node.Flags & 0x2000u);
             Assert.Equal(19u, node.Depth); Assert.Equal(tree.Create.Entries[0], node.Parent);
         }
-        devices.Close(); Assert.Empty(tree.OwnedNodes(devices)); Assert.NotNull(tree.Node(unrelated));
+        // 참가자 이름표는 같은 트리의 다중 줄 공장과 자식 수명을 사용한다.
+        uint participant = devices.CreateParticipantName(); var multiline = Assert.IsType<ScrollingTextGumpNode>(tree.Node(participant));
+        Assert.Same(devices, tree.NodeOwner(participant)); Assert.Same(devices, tree.NodeOwner(multiline.Slider));
+        Assert.NotEqual(0u, multiline.Buffer); Assert.NotEqual(0u, multiline.Slider);
+        devices.SetParticipantSelectable(participant, 0); Assert.NotEqual(0u, multiline.Flags & 0x200u);
+        devices.SetParticipantSelectable(participant, 1); Assert.Equal(0u, multiline.Flags & 0x200u);
+        devices.SetParticipantScrollable(participant, 0); Assert.Equal(0u, multiline.TextFlags & 4u);
+        devices.Close(); Assert.Null(tree.Node(participant)); Assert.Empty(tree.OwnedNodes(devices)); Assert.NotNull(tree.Node(unrelated));
         var otherMenu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
         var mismatched = new ClientMetaSceneLabelDevices(surface, () => otherMenu.Tree, () => text, () => menus, value => value);
         Assert.Throws<InvalidOperationException>(() => mismatched.Hooks().Label.CreateText!());
+        Assert.Throws<InvalidOperationException>(() => mismatched.CreateParticipantName());
         Assert.Throws<InvalidOperationException>(() => mismatched.Hooks().Label.Reference!(1, 0));
         tree.Lifetime.Kill(unrelated); tree.Lifetime.Cleanup(); windows.CloseAll();
     }

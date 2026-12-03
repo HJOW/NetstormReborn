@@ -58,6 +58,25 @@ public sealed class ClientMetaSceneLabelDevices
         return tree.WithNodeOwner(this, () => text.Single.Construct(tree.AllocateNode(new TextGumpNode()), 0, 0, 0, 0));
     }
 
+    /// <summary>현재 트리에서 참가자의 실제 다중 줄 이름표를 원본의 0 크기·글꼴·색으로 만든다.</summary>
+    public uint CreateParticipantName()
+    {
+        GumpButtonTree tree = _tree(); HostHtmlText text = Text(tree); _owners.Add(tree);
+        return tree.WithNodeOwner(this, () => text.Widgets.Construct(tree.AllocateNode(new ScrollingTextGumpNode()), 0, 0, 0, 0));
+    }
+
+    /// <summary>현재 실제 다중 줄 이름표의 선택 가능 상태를 바꾼다.</summary>
+    public void SetParticipantSelectable(uint token, uint value)
+    {
+        GumpButtonTree tree = _tree(); Text(tree).Widgets.SetSelectable(token, unchecked((int)value));
+    }
+
+    /// <summary>현재 실제 다중 줄 이름표의 스크롤 상태를 바꾼다.</summary>
+    public void SetParticipantScrollable(uint token, uint value)
+    {
+        GumpButtonTree tree = _tree(); Text(tree).Widgets.SetScrollable(token, value);
+    }
+
     /// <summary>현재 실제 노드와 선택된 문자·객체 가상 효과를 제공한다.</summary>
     public NativeMetaSceneLabelsHooks Hooks()
     {
