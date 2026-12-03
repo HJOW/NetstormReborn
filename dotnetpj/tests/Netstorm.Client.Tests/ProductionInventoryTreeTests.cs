@@ -90,6 +90,31 @@ public sealed class ProductionInventoryTreeTests
         Assert.Equal(17u, tree.EventHooks.Handle!(itemToken, 0x10000, unchecked((uint)point.X), unchecked((uint)point.Y))); Assert.Equal((0x02000008u, 128u, child.Serial), selected);
         BinaryPrimitives.WriteUInt16LittleEndian(Raw(storage.Pool, 50)[6..], 0); tree.Tree.Push(gridToken); tree.WithNodeOwner(owner, () => { tree.TreeHooks.Attach!(gridToken, 0, 0, tree.Create.Entries[0], 0); return 0; }); tree.Lifetime.Cleanup(); Assert.Equal(0u, root.Child); Assert.Null(tree.Node(itemToken)); s.CloseOwned(owner); Assert.NotNull(tree.Node(tree.Create.Entries[0]));
     }
+    /// <summary>객체 안내는 실제 트리의 별도 노드·문자열·출력 등록을 만료와 실패에서도 반납한다.</summary>
+    [Fact]
+    public void ObjectHintUsesActualTreeAndPreservesPreviousOnFailure()
+    {
+        using var scene = new Scene(); var tree = scene.Tree; double now = 3; bool fail = false; int changed = 0;
+        var references = new List<(uint Token, uint Object)>(); int registrations = tree.ExternalDrawing.RegistrationCount;
+        int fragments = scene.Text.Fragments.Fragments.Count;
+        using (var owner = new HostObjectHintGump(scene.Text, () => now, (token, sid) =>
+        {
+            if (fail) throw new InvalidOperationException("객체 참조 실패"); references.Add((token, sid));
+        }, () => changed++))
+        {
+            uint first = owner.Show(42, new(40, 50), "Hello"); var node = Assert.IsType<ProductionHintNode>(owner.Node(first));
+            Assert.Equal([(first, 42u)], references); Assert.Equal(7, node.Until); Assert.Equal(1, owner.StringCount);
+            Assert.Equal(registrations + 1, tree.ExternalDrawing.RegistrationCount); Assert.NotNull(tree.ExternalDrawing.Text(first));
+            Assert.Equal(node.Serial, scene.Text.ProductionHints.LastSerial); Assert.Equal(1, changed);
+            fail = true; Assert.Throws<InvalidOperationException>(() => owner.Show(43, new(0, 0), "Failure"));
+            Assert.Same(node, owner.Node(first)); Assert.Equal(1, owner.StringCount); Assert.Single(tree.OwnedNodes(owner));
+            now = 6.99; tree.Frame.Idle(); Assert.Equal(0u, node.Flags & 0x10000);
+            now = 7; tree.Frame.Idle(); tree.Lifetime.Cleanup(); Assert.Null(tree.Node(first)); Assert.Equal(0, owner.StringCount);
+            Assert.Equal(fragments, scene.Text.Fragments.Fragments.Count); Assert.Equal(2, changed);
+        }
+        Assert.Equal(registrations, tree.ExternalDrawing.RegistrationCount); Assert.NotNull(tree.Node(tree.Create.Entries[0]));
+    }
+
     /// <summary>실제 공유 Text/Style 조각·Idle·문자열→Text 소멸과 다른 UI 수명을 확인한다.</summary>
     [Fact]
     public void HintUsesSharedTextIdleAndOwnedStringLifetime()
