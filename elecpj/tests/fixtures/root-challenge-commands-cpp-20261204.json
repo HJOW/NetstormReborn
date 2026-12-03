@@ -1,0 +1,18 @@
+{
+  "cppCommit": "43488d479be58e5f3612073052d32a865bd980fd",
+  "sourceSha256": {
+    "ChallengeCommandAdmin.cpp": "b3ef2ad0c16a14452ef602a4328eae684a309d6e0d44d28aff90d712300a5d22",
+    "ChallengeCommands.cpp": "766cc2f6575b9c03d716d3dacf07633c3c8cf1800deb769c790034d99cce6fcf",
+    "ChallengeSend.cpp": "d95798b53d12a2c2cf3be9628097633ae0e38e9a5476aa191af505413e68c879",
+    "CommandPages.cpp": "7fd1be098fb4381b073bd7eb3412f7f4c418225bba5aa890b1d5a1539796286a",
+    "SharedFiles.cpp": "109c6b7f79f39d0d715afa491661309e94c09e5d6af0ad377faa1c7ee4f997ad"
+  },
+  "probeSha256": "d037aa1dc25bde9c69d9290cbb151473e93fb33a49923ebaba6d4151dcbee795",
+  "executableSha256": "ed20bbef4b19606efe0e16a4f14ac8d4fe18ffd0367540c9dad9e43e564484fe",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "8efc52eafc7f70bbbd848d9d34c73c86babf94de69743323e53aa6d15a2b681e",
+  "rows": 50,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 CPP87h 전체 명령50사례·TCP2peer. 전체 CCh/scratch/입력/논리 길드·요청/실제 파일/이벤트·EOF. 미작성 객체/88h tail만 실제 host 입력이며 제품 결과 정규화 없음. 게임/GUI/외부 서버 없음."
+}
