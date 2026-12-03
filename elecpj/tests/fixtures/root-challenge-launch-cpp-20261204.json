@@ -1,0 +1,24 @@
+{
+  "cppCommit": "455bf786597ef56b4105184b87411f512ab11e19",
+  "sourceSha256": {
+    "ChallengeBattleLaunch.cpp": "28b1e339708723286b4dec4395dd9391c3a249abf15f3d54e0cfa31343dca7dd",
+    "ChallengeReady.cpp": "d8ea34aeb95fd4a427a107b29a26fb7eb3617be57369c0cead46ece8af804b89",
+    "ChallengeMove.cpp": "e682cbd3709928bf5d1139c2412258b0bc26c8127f90fe1d3a5f29ba9fb36dd7",
+    "ChallengeParticipants.cpp": "e65ba73998601d7c7503c00bd1609da73daf6d6b2ea2975fd329b111d5c7904d",
+    "ChallengePeriodic.cpp": "4f0c7432ab5a10a2ba5a2b39a140d0cdfcd721b1ad910589dbe5f9d0fd113862",
+    "ChallengeSend.cpp": "d95798b53d12a2c2cf3be9628097633ae0e38e9a5476aa191af505413e68c879",
+    "ChallengeRuntime.cpp": "f6e231e25fbe6c54fa68b395696daecebfc4a7340d6fea0d6cde54cb0170e525",
+    "SocketDevice.cpp": "4a0ccdcbf1202a74a96dcba16f34c5218551b0296737a3a20e7addb0dae799f4"
+  },
+  "probeSha256": "b40f239e87ef152641f19509c6e8f4ade719f61290d28bd96a87e275e7b6a595",
+  "executableSha256": "c59fb00eed3b7b9b438f0240491875a629ca983e12d7cdff36d6d04deb57f3b0",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "pureSha256": "0909c360a4438364454663532c55bc6fd6e2a4b0aa8b4561d8834647e8290ea8",
+  "tcpSha256": "1c566cc8de2f0ba739134918d3aca413c009eb65596ae9123afdd2a5ce3d96cd",
+  "pureCases": 18,
+  "tcpRows": 31,
+  "tcpPeers": 2,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "순수18사례와 실제 TCP2peer Ready→Start→EndParticipant. 전체 CCh/scratch/RNG/입력/교차 이벤트·논리/원시 wire. 주소 formatter/local은 고정 계약 입력으로 ephemeral port만 분리. 1Bh 미작성 tail은 관측 BYTE를 입력으로 빌린다. 게임/GUI/외부 서버 접속 없음."
+}

@@ -2559,3 +2559,9 @@ elecpj/tools/root-challenge-move-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-challenge-ready-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-challenge-ready-cpp-20261204.json text eol=lf
 elecpj/tools/root-challenge-ready-probe.cpp text eol=lf
+
+# 전투 시작의 순수/실제 TCP 관측 바이트와 출처 해시를 유지한다.
+elecpj/tests/fixtures/root-challenge-launch-cpp-20261204-pure.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-challenge-launch-cpp-20261204-tcp.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-challenge-launch-cpp-20261204.json text eol=lf
+elecpj/tools/root-challenge-launch-probe.cpp text eol=lf

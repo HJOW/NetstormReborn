@@ -159,7 +159,7 @@ cpppj/src/o/Win32FileError.cpp	host	elecpj/main/storage-ipc.js;elecpj/main/key-v
 cpppj/src/root/AddressCodec.cpp	root	src/root/address-codec.js;src/root/inet-address.js;src/root/byte-fields.js	455bf786597ef56b4105184b87411f512ab11e19	port	[root-server] E1637 20BYTE/80BYTE·family/포트/flags·단일dot IPX·5x30BYTE 빌린 고리/실패접두·동기이름/빈이름관문/Bind API. 실제 Windows inet_addr85행·전체20BYTE/고리 집중6·Electron447/lint/경계. 실제 OS/소켓은후속. docs/elecpj-root-address-1637-20261203.md
 cpppj/src/root/ChallengeAdmin.cpp	root			todo	[root-server]
 cpppj/src/root/ChallengeBattleControl.cpp	root	src/root/challenge-battle-control.js	43488d479be58e5f3612073052d32a865bd980fd	port	[root-server] E1664 실제 signed존/수신·옵션/설명·물리주소/공유별칭/권한·길이0/초과와 async송신. CPP21사례 전체BYTE/로그·집중5/Electron591/lint·정기웹 Node26·22 각7143. 최종 owner/나머지 수신은후속. docs/elecpj-root-challenge-control-1664-20261204.md
-cpppj/src/root/ChallengeBattleLaunch.cpp	root			todo	[root-server]
+cpppj/src/root/ChallengeBattleLaunch.cpp	root	src/root/challenge-battle-launch.js	455bf786597ef56b4105184b87411f512ab11e19	port	[root-server] E1668 실제 Ready/Start/SailOut·현재 명단/4난수·주소/wire·flush/현재8명 종료/전투삭제. CPP순수18·TCP2peer/265·142BYTE/25이벤트 일치·집중5·Electron614/lint·정기 웹 Node26 7143. docs/elecpj-root-challenge-launch-1668-20261204.md
 cpppj/src/root/ChallengeChat.cpp	root			todo	[root-server]
 cpppj/src/root/ChallengeCommandAdmin.cpp	root			todo	[root-server]
 cpppj/src/root/ChallengeCommands.cpp	root			todo	[root-server]
