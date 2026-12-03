@@ -41,10 +41,24 @@ public sealed partial class ClientHostGame
         ArgumentNullException.ThrowIfNull(session);
         ClientCameraGlobals camera = session.Gameplay.Camera;
         int[] before = [(int)camera.RendererView.Pixels[0], (int)camera.RendererView.Pixels[1]];
+        uint zoom = camera.RendererView.Zoom;
         ConfigureMissionCameraViewport(session);
         session.PresentCameraNow(session.Gameplay.PatchDiagnostic.Value);
-        // 실제 view가 바뀌었을 때만 다시 합성한다. 월드 그리기는 R5 본편에서 잇는다.
-        if (before[0] != camera.RendererView.Pixels[0] || before[1] != camera.RendererView.Pixels[1]) _menuDirty = true;
+        // 변경된 실제 화면을 표면·입자·위치 음향에 먼저 전달한다.
+        if (before[0] != camera.RendererView.Pixels[0] || before[1] != camera.RendererView.Pixels[1] || zoom != camera.RendererView.Zoom)
+        {
+            PublishNativeCameraWorldView(session);
+            _menuDirty = true;
+        }
+    }
+
+    /// <summary>현재 지도 영역과 같은 Session의 표면·효과·음향 뷰를 원문 순서로 갱신한다.</summary>
+    private void PublishNativeCameraWorldView(HostSession session)
+    {
+        if (!ReferenceEquals(_missionSession, session)) throw new InvalidOperationException("카메라 뷰의 실제 미션 Session 불일치");
+        var burning = _missionBurning ?? throw new InvalidOperationException("카메라 뷰의 실제 입자 장치 미연결");
+        var audio = _missionAudio ?? throw new InvalidOperationException("카메라 뷰의 실제 음향 장치 미연결");
+        HostCameraWorldView.Publish(_surfaceGlobals, session, NativeMapView(), () => NativeRenderer, burning.BindCurrentView, audio.SetView);
     }
 
     /// <summary>프레임/동기 checkpoint가 같은 실제 지도 영역과 현재 포인터로 Commit 입력을 준비한다.</summary>

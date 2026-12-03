@@ -2549,3 +2549,4 @@ cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaSceneMarkerDe
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/ClientMetaSceneLabelDevices.cs	ad271c11286ccdddef09a298bbf054dc52aea0f4	session
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaCameraReset.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	session
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaSceneDevices.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	session
+cpppj/src/client/GameWorld.cpp	Netstorm.Game/HostCameraWorldView.cs	a3bea51fa0729e30332302799c4fdedf16effe93	session

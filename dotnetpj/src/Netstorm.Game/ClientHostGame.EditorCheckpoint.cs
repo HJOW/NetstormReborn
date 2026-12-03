@@ -28,8 +28,14 @@ public sealed partial class ClientHostGame
             Priests = () => PrepareNativeExistingFortPriests(session),
             Camera = () =>
             {
+                int beforeX = _gameplay.Camera.RendererView.Pixels[0], beforeY = _gameplay.Camera.RendererView.Pixels[1];
                 ConfigureMissionCameraViewport(session);
                 session.ResetEditorCheckpointCamera(_surfaceGlobals.Storage.Types, _driver.Screen.Width, _driver.Screen.Height, session.CommitCameraNow);
+                if (beforeX != _gameplay.Camera.RendererView.Pixels[0] || beforeY != _gameplay.Camera.RendererView.Pixels[1])
+                {
+                    PublishNativeCameraWorldView(session);
+                    _menuDirty = true;
+                }
             },
             Production = RefreshNativeProduction,
             CoreWrite = owner => CreateNativeFortSnapshot().CoreData(owner, _spGlobals, _stateResources.FortCoreSeed),

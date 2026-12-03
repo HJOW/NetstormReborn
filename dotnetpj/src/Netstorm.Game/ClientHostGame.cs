@@ -942,6 +942,8 @@ public sealed partial class ClientHostGame : Game
         {
             mission.RunPinnedWorldFrame(() =>
             {
+                // 같은 현재 지도·카메라를 매 월드 프레임의 표시와 효과에 전달한다.
+                PublishNativeCameraWorldView(mission);
                 _missionBurning?.PrepareFrame(_clientClock.Frame.Value.Game, unchecked((uint)_clientClock.Frame.Value.Number));
                 mission.RunMissionFrame();
             });
