@@ -1325,11 +1325,31 @@ public sealed class ClientPacketDispatchParentTests
         Assert.Equal(new uint[] { 0xce6 }, scene.Assertions); Assert.Equal(0u, scene.Challenge.Current);
     }
 
+    /// <summary>메타맵 밖에서는 CS와 삭제 기록을 읽지 않는다.</summary>
+    [Fact]
+    public void ParentRemoveSkipsOutsideMetamap()
+    {
+        var scene = new Scene(); var dispatch = Build(scene, _ => { });
+        dispatch.InvokeDirect(0x24, 9, null, RemoveBattlePacket(2));
+        Assert.Empty(scene.Assertions); Assert.Equal(0u, scene.Challenge.Current);
+    }
+
+    /// <summary>현재 CS가 없으면 원본 삭제 수신 위치를 진단한다.</summary>
+    [Fact]
+    public void ParentRemoveDiagnosesMissingCurrentChallenge()
+    {
+        var scene = new Scene(); scene.Surface.Storage.OwnerMode.Challenge = true;
+        var dispatch = Build(scene, _ => { });
+        Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x24, 9, null, RemoveBattlePacket(2)));
+        Assert.Equal(new uint[] { 0xcdd }, scene.Assertions); Assert.Equal(0u, scene.Challenge.Current);
+    }
+
     /// <summary>0x24 없는 전투는 로그만 남기고 조용히 돌아간다. 0.979에서 추가됐다.</summary>
     [Fact]
     public void ParentRemoveLogsMissingBattleOnly()
     {
         var scene = new Scene();
+        scene.Surface.Storage.OwnerMode.Challenge = true;
         scene.Challenge.Prepare();
         scene.Challenge.Battle(4).Span[0] = 0;
         var logs = new List<(uint Code, string Text)>();
@@ -1342,6 +1362,7 @@ public sealed class ClientPacketDispatchParentTests
     public void ParentRemoveStopsAtLeaveWhenValid()
     {
         var scene = new Scene();
+        scene.Surface.Storage.OwnerMode.Challenge = true;
         scene.Challenge.Prepare();
         scene.Challenge.Battle(2).Span[0] = 1;
         BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Battle(2).Span.Slice(0x20, 4), 0x300);

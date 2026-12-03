@@ -511,7 +511,7 @@ public static class ClientPacketDispatch
             Leave = _ => throw new InvalidOperationException("메타 전투 제거의 실제 섬 장비 하차 미연결(R6)"),
             // Ch.cpp 696의 참가자 잔존 진단 장치다.
             Assertion = assertion,
-        });
+        }, () => surface.Storage.OwnerMode.Challenge);
         // 0x25 메타 항해 오류를 같은 기본 표에 잇는다. CS·구독자·진단·로그·알림은 실제 장기·호출자 장치이며 번역·안내·표시는 후속에 묶는다. 0.979에서 추가됐다.
         ClientMetaSailError.Install(packet, new ClientMetaSailErrorHooks
         {
