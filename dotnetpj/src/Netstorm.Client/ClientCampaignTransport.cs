@@ -57,6 +57,7 @@ public static class ClientCampaignTransport
     /// <param name="forgetMetaChat">현재 채팅 저장소의 참가자 망각이다.</param>
     /// <param name="leaveMetaParticipant">현재 참가자 객체의 방향별 Rig 하차다.</param>
     /// <param name="translateMetaSail">현재 항해 오류의 표시용 번역이다.</param>
+    /// <param name="noteMetaSail">현재 객체에 항해 오류 안내를 붙인다.</param>
     /// <returns>같은 기본 표를 채우고 Source 장부에 공개한 실제 수송이다.</returns>
     public static CompositeMissionTransport Make(
         ClientGameplayGlobals game,
@@ -76,7 +77,7 @@ public static class ClientCampaignTransport
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
         Action? refreshMetaInfo = null,
-        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null)
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(connections);
@@ -121,7 +122,7 @@ public static class ClientCampaignTransport
         }
 
         ClientPacketDispatch.InstallDefaults(transport.Dispatch, game, connections, surface, chat, receive, assertion, activity, challenge,
-            refreshMetaObject: refreshMetaObject, updateMetaBattle: updateMetaBattle, updateMetaParticipant: updateMetaParticipant, refreshMetaInfo: refreshMetaInfo, createMetaBattle: createMetaBattle, leaveMetaBattle: leaveMetaBattle, forgetMetaChat: forgetMetaChat, leaveMetaParticipant: leaveMetaParticipant, translateMetaSail: translateMetaSail);
+            refreshMetaObject: refreshMetaObject, updateMetaBattle: updateMetaBattle, updateMetaParticipant: updateMetaParticipant, refreshMetaInfo: refreshMetaInfo, createMetaBattle: createMetaBattle, leaveMetaBattle: leaveMetaBattle, forgetMetaChat: forgetMetaChat, leaveMetaParticipant: leaveMetaParticipant, translateMetaSail: translateMetaSail, noteMetaSail: noteMetaSail);
         connections.PacketSources.Publish(transport);
         return transport;
     }

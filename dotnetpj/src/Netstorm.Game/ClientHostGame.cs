@@ -302,6 +302,8 @@ public sealed partial class ClientHostGame : Game
             _nativeWarnings?.Dispose(); _nativeWarnings = null;
             // 메타 이름표의 Form을 공통 UI와 실제 Form 물리보다 먼저 반납한다.
             ReleaseNativeMetaSceneLabels();
+            // 객체 안내의 Form과 노드를 공통 트리와 실제 Form보다 먼저 반납한다.
+            _nativeObjectHints?.Dispose(); _nativeObjectHints = null;
             _htmlWindows?.CloseAll();
             _gumpFormRuntime?.Dispose(); _gumpFormRuntime = null;
             // 객체 출력기는 빌린 세션·색표보다 먼저 반납한다.
@@ -399,6 +401,7 @@ public sealed partial class ClientHostGame : Game
         _htmlMenus = new HostHtmlMenus(_mainMenu, _htmlWindows, _htmlText, _startup, _driver.Screen, (_, _) => _menuDirty = true);
         // 메뉴 객체 참조와 장기 UI 삭제 통지가 같은 실제 Form 풀을 사용한다.
         _htmlMenus.BindObjectForms(_surfaceGlobals.Storage.GumpForms());
+        InitializeNativeObjectHints();
         // 비용 표시도 같은 실제 메뉴/Form·게임 시계·카메라를 공유한다.
         InitializeNativeFloatingSp();
         _htmlMenus.BindInput(_driver.Input, _buttonSound.PlayByName, (_, _) => _menuDirty = true);

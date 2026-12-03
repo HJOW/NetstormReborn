@@ -51,14 +51,14 @@ public sealed class ClientCampaignTransportTests
             Func<uint>? wallMilliseconds = null,
             List<(bool Outgoing, PacketConnection Node, byte[] Packet, ushort Length)>? records = null,
             MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action? refreshMetaInfo = null,
-            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null)
+            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action<uint, uint>? updateMetaParticipant = null)
         {
             wallMilliseconds ??= () => 100u;
             records ??= [];
             return ClientCampaignTransport.Make(Game, Connections, Surface, Chat, _ => { }, (_, _, _) => { },
                 new() { WallSeconds = () => 100.0, FrameNumber = () => 100, Server = () => Game.Authority.Server, EraseStatus = (_, _) => { } },
                 Challenge, role, Clock, wallMilliseconds,
-                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant, translateMetaSail);
+                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant, translateMetaSail, noteMetaSail);
         }
     }
 
@@ -78,6 +78,36 @@ public sealed class ClientCampaignTransportTests
         Assert.Throws<ArgumentNullException>(() => new CompositeMissionTransport(CompositeTransportRole.InternalMission, new byte[1620], null!, hooks, scene.Connections.Registry, new object()));
         Assert.Null(new MissionNetwork().Composite);
         Assert.Null(new MissionNetwork().Lifetime);
+    }
+
+    /// <summary>0x25 고정 수신은 같은 수송 재결합 뒤 현재 번역·안내·참가자 장치를 순서대로 사용한다.</summary>
+    [Fact]
+    public void ReboundTransportUsesCurrentSailObjectHint()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { });
+        Assert.True(scene.Challenge.Prepare()); scene.Surface.Storage.OwnerMode.Challenge = true;
+        Memory<byte> participant = scene.Challenge.Participant(2);
+        BinaryPrimitives.WriteUInt32LittleEndian(participant.Span, 2);
+        BinaryPrimitives.WriteUInt32LittleEndian(participant.Span[4..], 0x1234);
+        BinaryPrimitives.WriteUInt32LittleEndian(participant.Span[0xb8..], 44);
+        scene.Subscribers.MySubscriber.Value = 0x1234;
+        var calls = new List<string>();
+        using var transport = scene.Make(
+            translateMetaSail: text => { calls.Add("이전번역:" + text); return "이전"; },
+            noteMetaSail: (id, text) => calls.Add($"이전안내:{id}:{text}"),
+            updateMetaParticipant: (id, mask) => calls.Add($"이전참가자:{id}:{mask}"));
+        var receiver = transport.Dispatch.SnapshotReceiver(0x25)!;
+        byte[] packet = new byte[8]; packet[1] = 0x25; BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(6), 1);
+        receiver.Invoke(0, null, packet);
+        Assert.Equal(new[] { "이전번역:You have been kicked off!", "이전안내:44:이전", "이전참가자:2:255" }, calls);
+        calls.Clear();
+        var rebound = scene.Make(network: transport.SharedNetwork(),
+            translateMetaSail: text => { calls.Add("현재번역:" + text); return "현재"; },
+            noteMetaSail: (id, text) => calls.Add($"현재안내:{id}:{text}"),
+            updateMetaParticipant: (id, mask) => calls.Add($"현재참가자:{id}:{mask}"));
+        Assert.Same(transport, rebound);
+        receiver.Invoke(0, null, packet);
+        Assert.Equal(new[] { "현재번역:You have been kicked off!", "현재안내:44:현재", "현재참가자:2:255" }, calls);
     }
 
     /// <summary>기존 고정 수신기는 수송 재결합 뒤에도 새 전투 생성 장치를 선택한다.</summary>

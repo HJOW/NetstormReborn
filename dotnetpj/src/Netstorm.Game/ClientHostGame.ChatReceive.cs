@@ -74,7 +74,7 @@ public sealed partial class ClientHostGame
                 if (!input.TryShowTell(section)) ErrorLog.Note("원문 진단 0x1d: TELL cannot find \"" + section + "\".");
             },
             _nsInfoGlobals,
-            SaveRootServerList, RefreshNativeMetaObject, UpdateNativeMetaBattle, UpdateNativeMetaParticipant, RefreshNativeMetaNsInfo, NativeMetaBattleCreateDevices, LeaveNativeMetaBattle, _chatGlobals.Channels.Forget, LeaveNativeMetaParticipant, TranslateNativeChatText);
+            SaveRootServerList, RefreshNativeMetaObject, UpdateNativeMetaBattle, UpdateNativeMetaParticipant, RefreshNativeMetaNsInfo, NativeMetaBattleCreateDevices, LeaveNativeMetaBattle, _chatGlobals.Channels.Forget, LeaveNativeMetaParticipant, TranslateNativeChatText, ShowNativeObjectNote);
     }
 
     /// <summary>연결 활성 수신이 현재 Client의 벽시계·프레임·서버와 정리 장치를 읽도록 묶는다.</summary>
