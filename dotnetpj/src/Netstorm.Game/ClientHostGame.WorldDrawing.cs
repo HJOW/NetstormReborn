@@ -47,6 +47,14 @@ public sealed partial class ClientHostGame
         _worldSprites = new SpriteWorldRenderer(storage.Pool, storage.Types, storage.Shapes, definitions, mission.WorldFrames,
             _worldShapesDb, _worldSpriteState, colors, mission.BuildSpriteWorldRules(storage.Hash, storage.Types),
             bridge: (sid, point, pixels, pitch, height, clip) => mission.DrawBridgeAdditional(sid, point.X, point.Y),
+            meta: (sid, point, pixels, pitch, height, clip) =>
+            {
+                // 같은 화면 팔레트와 장기 CS를 현재 출력 순간에 읽는다.
+                var palette = _driver.Screen.Colors();
+                ClientMetaSpriteDraw.Draw(storage, _challenge, mission.WorldFrames, _worldShapesDb,
+                    () => (_mainMenu ?? throw new InvalidOperationException("메타 그림의 실제 메뉴 글꼴 미연결")).Tree.Fonts,
+                    TranslateNativeChatText, sid, point, pixels, pitch, height, clip, palette.Basic[7], palette.Basic[5], palette.Basic[0]);
+            },
             templeAscend: () => (_missionAudio ?? throw new InvalidOperationException("신전 상승음 실제 장치 미연결")).PlayGlobal("templeAscend.wav"));
         _worldInitialHeight = _driver.Screen.Height;
         _worldLogicalPalette = null;

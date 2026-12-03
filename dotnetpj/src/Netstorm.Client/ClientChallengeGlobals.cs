@@ -18,6 +18,8 @@ public sealed partial class ClientChallengeGlobals
     /// <summary>005467d4의 현재 DWORD이며 0은 고정 22링/비영은 공통 CS 배치 반경을 선택한다.</summary>
     /// <remarks>2026-11-24 0.954에서 R4-6 0x26 메타 geometry 수신 결선용으로 추가했다. 근거: cpppj client/ClientChallengeGlobals.h GeometryMode.</remarks>
     public UIntBox GeometryMode { get; } = new();
+    /// <summary>메타 전투 섬의 현재 TYPE이다. CS 초기화와 세션 교체에서도 같은 값을 유지한다.</summary>
+    public uint BattleType { get; set; } = 109;
     /// <summary>현재 등록된 실제 CS 물리를 빌린다.0이나 없는 토큰을 자동 생성하지 않는다.</summary>
     public Memory<byte> Bytes => Current != 0 && _allocations.TryGetValue(Current, out byte[]? bytes)
         ? bytes : throw new InvalidOperationException("현재 CS의 실제 할당 물리 미등록");
