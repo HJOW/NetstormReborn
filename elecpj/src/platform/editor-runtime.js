@@ -10,6 +10,8 @@ import { InputCode } from '../../../webpj/www/core/input-queue.js';
 import { dispatchObjectOwner, SET_OBJECT_OWNER_COMMAND } from '../../../webpj/www/core/object-owner-commands.js';
 import { ADD_ISLAND_COMMAND, dispatchEditorIslandDialog } from '../editor/editor-island-dialog.js';
 import { EDITOR_TEST_BATTLE } from '../editor/editor-test-battle.js';
+import { EditorScenarioCommand, isEditorScenarioCommand } from '../editor/editor-scenario-controller.js';
+import { prepareScenarioFonts } from '../editor/scenario-fonts.js';
 
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
 export const SET_ALL_BRIDGE = 0x020000d6;
@@ -53,11 +55,12 @@ export function createEditorExtensions(host) {
             state(app).state.request(String(command.argument ?? '')); return true;
         },
         // 같은 입력 단계와 문자/붙여넣기 경계만 빌린다. World/Guide를 만들어 모달을 가장하지 않는다.
-        'input.dialog': (app) => states.get(app)?.nameUi.current() ?? 0,
+        'input.dialog': (app) => states.get(app)?.state.scenarioDialog() || states.get(app)?.nameUi.current() || 0,
         'input.frame': (app) => {
             const current = states.get(app), queue = app._clientInputQueue; let handled = false;
             current?.state.moveIslandPointer(app._input.pointer.x | 0, app._input.pointer.y | 0); // 같은 실제 포인터 폴링으로 열린 섬 창의 미리보기만 갱신한다.
             if (current?.state.testBattleStarting()) return true; // 원문 LoadingMission 구간의 이전 Editor 입력은 새 Tutorial 장치를 요구하지 않는다.
+            if (current?.state.scenarioFrame()) return true; // Scenario 확장 명령/ESC는 같은 입력 큐의 일반 모달보다 먼저 분배한다.
             if (!app._modPanel && !app._campaignWorld && !current?.nameUi.current() && queue) {
                 // World 없는 메뉴도 같은 큐 머리의 삭제/owner 명령만 원래 순서로 처리한다. owner의 미선택 관문은 실제 Client에 맡긴다.
                 while (queue.peek() && [DELETE_SAVED_STATE, SET_OBJECT_OWNER_COMMAND].includes((queue.peek().code & 0x03ffffff) >>> 0)) {
@@ -69,6 +72,16 @@ export function createEditorExtensions(host) {
         // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
         'input.command': (app, event) => {
             const code = (event.code & 0x03ffffff) >>> 0;
+            if (isEditorScenarioCommand(code)) return () => {
+                if (event.code & InputCode.release || !app._clientGameplay.world.editor || !app._campaignWorld?.session().loaded) return;
+                const current = state(app);
+                if (code !== EditorScenarioCommand.Open || app._resources.fonts.unicode) { current.state.scenarioEvent(event); return; }
+                const world = app._campaignWorld, map = app._clientFort.current(); // 준비 중 다른 맵/World로 옮기면 늦은 열기를 버린다.
+                const live = () => app._campaignWorld === world && app._clientGameplay.world.editor && app._clientFort.current() === map; // 실패 안내도 같은 실제 수명에만 남긴다.
+                current.scenarioFonts ??= prepareScenarioFonts(app).catch((error) => { current.scenarioFonts = null; throw error; });
+                current.scenarioFonts.then(() => { if (live()) current.state.scenarioEvent(event); })
+                    .catch((error) => { if (live()) app._runScriptCommand({ name: 'Warning', argument: error.message }); });
+            };
             if (code === EDITOR_TEST_BATTLE && (app._clientGameplay.world.editor || app._clientGuide?.current()?.runtime.mode64 === 1)) return () => {
                 if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y)) return;
                 state(app).state.testBattle(event);
@@ -102,7 +115,7 @@ export function createEditorExtensions(host) {
         // 같은 실제 Editor만 추가 부모를 쓴다. Save as/메인 메뉴 복귀를 활성화하고 미연결 편집 명령은 기존 가용성 판정을 지킨다.
         'gameMenu.parents': (app, hooks) => {
             if (!app._clientGameplay.world.editor) return app._clientGuide?.current()?.runtime.mode64 === 1 ? new EditorTestBattleGameMenus({ ...hooks, editingMission: () => app._clientGuide?.current()?.runtime.mode64 === 1 }) : null;
-            return new EditorGameMenus({ ...hooks, global: (address) => address === 0x59507c ? app._clientGameplay.denyAscend().value : hooks.global(address),
+            return new EditorGameMenus({ ...hooks, scenarioCommand: EditorScenarioCommand.Open, global: (address) => address === 0x59507c ? app._clientGameplay.denyAscend().value : hooks.global(address),
                 editorEnabled: (code) => code === EDITOR_TEST_BATTLE || code === 0x02000079 || code === 0x02000095 || code === ADD_ISLAND_COMMAND || code === SET_ALL_BRIDGE || (code === 0x02000094 && hooks.enabled(code)) });
         },
         'state.poll': (app) => {

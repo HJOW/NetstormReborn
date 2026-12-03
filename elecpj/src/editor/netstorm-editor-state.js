@@ -22,6 +22,7 @@ import { dispatchEditorTestBattle } from './editor-test-battle.js';
 import { makeNetstormEditorTestGuide, runNetstormEditorTestBattleStarting } from './netstorm-editor-test-battle.js';
 import { runCampaignRequestFrame } from '../../../webpj/www/core/campaign-request-frame.js';
 import { makeEditorBattleReturnSelection } from './editor-battle-return.js';
+import { NetstormEditorScenarioUi } from './netstorm-editor-scenario-ui.js';
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
@@ -75,6 +76,7 @@ export class NetstormEditorState {
     #install(selected) {
         const app = this.#live();
         if (selected !== 4) this.#active?.islandUi?.close(); // 같은 Session을 반납하기 전에 창의 비소유 지도/이미지 참조를 정리한다.
+        if (selected !== 4) this.#active?.scenarioUi?.dispose(); // Scenario의 보류 문서/모달도 같은 World보다 먼저 반납한다.
         if (selected >= 39 && selected <= 42 && this.#polling) {
             try { return installNetstormEditorIntro(app, this.#context, this.#devices, this.#state, this.#controls); }
             finally { if (this.#active?.world !== app._campaignWorld) this.#active = null; }
@@ -195,6 +197,17 @@ export class NetstormEditorState {
     // 포인터 폴링은 현재 열린 창의 Motion만 전달하며 새 Session이나 창을 만들지 않는다.
     moveIslandPointer(x, y) { this.#active?.islandUi?.motion(x, y); }
 
+    // 실제 Scenario 명령에서만 현재 설치 owner의 페이지/입력 수명을 지연 생성한다.
+    scenarioEvent(event) {
+        const active = this.#editable(); active.scenarioUi ??= new NetstormEditorScenarioUi(this.#app, this.#scenario, () => this.#editable()); return active.scenarioUi.event(event);
+    }
+
+    // 열린 Scenario만 같은 큐를 모달 우선순위로 분배하며 닫힌 경우 원래 World 입력에 남긴다.
+    scenarioFrame() { return this.#active?.scenarioUi?.frame() ?? false; }
+
+    // 실제 진단/IME 경계는 같은 현재 모달의 토큰만 읽는다.
+    scenarioDialog() { return this.#active?.scenarioUi?.current() ?? 0; }
+
     // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.
     poll() {
         const app = this.#live(), next = this.#context.local.state().next[0];
@@ -204,7 +217,7 @@ export class NetstormEditorState {
             this.#polling = true;
             try {
                 return runCampaignRequestFrame(app._clientGuide, () => {}, (request) => {
-                    this.#active.islandUi?.close(); this.#active.install.dispose();
+                    this.#active.islandUi?.close(); this.#active.scenarioUi?.dispose(); this.#active.install.dispose();
                     try { runNetstormEditorTestBattleStarting(app, request); }
                     finally { if (this.#active?.world !== app._campaignWorld) this.#active = null; }
                 });
@@ -226,6 +239,7 @@ export class NetstormEditorState {
         if (this.#disposed) return; const app = this.#live();
         if (this.#polling || app._campaignWorld?.session().connectionCallbackActive()) throw new Error('앱 편집 State 실행 중 반납');
         this.#active?.islandUi?.close();
+        this.#active?.scenarioUi?.dispose();
         if (this.#active?.world === app._campaignWorld) cleanupNetstormStateWorld(app, 0);
         this.#active?.install.dispose(); this.#active = null; this.#editor.transport?.closeListener(); this.#disposed = true;
     }

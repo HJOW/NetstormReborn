@@ -38,7 +38,9 @@ test('Scenario 실제 한 줄 입력은256BYTE를 넘겨도 원문 전체를 전
     const s = scene(t), baseline = s.root.createState().entries.filter(Boolean).length, initial = 'X'.repeat(300);
     try {
         const token = s.dialog.openScenario({ title: 'myTech', initial, maximum: 512, multiline: false }), node = s.root.node(token);
-        assert.equal(s.root.lifetimeState().currentDialog, token); assert.equal(s.root.node(node.entry).maxLength, 512); assert.equal(s.dialog.text(), initial); assert.ok(draw(s).some((value) => value !== 90));
+        assert.equal(s.root.lifetimeState().currentDialog, token); assert.equal(s.root.node(node.entry).maxLength, 512); assert.equal(s.dialog.text(), initial);
+        const pixels = draw(s), bounds = s.root.collection().bounds(token); assert.ok(pixels.some((value) => value !== 90));
+        for (let y = 0; y < 720; y++) for (let x = 0; x < bounds.left - 1; x++) assert.equal(pixels[y * 1280 + x], 90, '입력창 왼쪽으로 트랙이 새지 않아야 합니다'); // 실제 Draw의 외부 영역을 검사한다.
         s.root.input().route(13, 0, 0); assert.deepEqual(s.trace.at(-1), ['accept', initial]); assert.equal(s.dialog.current(), token); assert.equal(s.dialog.text(), initial);
         s.allow(); s.root.input().route(13, 0, 0); assert.equal(s.dialog.current(), 0); s.root.lifetime().cleanup(); assert.equal(s.root.node(token), null);
     } finally { s.dialog.close(); }

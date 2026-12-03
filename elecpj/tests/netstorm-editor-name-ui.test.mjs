@@ -119,7 +119,7 @@ test('같은 실제 Editor의 메뉴막대는 Game/Edit/View/Options/About와 �
     extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app); app._runCampaignInputFrame();
     const bar = app._campaignProduction.ui.gameMenu(), token = bar.open(), root = app._clientGump;
     assert.deepEqual(bar.labels(token), ['Game', 'Edit', 'View', 'Options', 'About']);
-    const edit = root.createState().entries[root.node(token).items[1].childId]; assert.deepEqual(bar.labels(edit), ['Save as...', 'Add Island', 'Set All Bridge']);
+    const edit = root.createState().entries[root.node(token).items[1].childId]; assert.deepEqual(bar.labels(edit), ['Save as...', 'Add Island', 'Scenario...', 'Set All Bridge']);
     assert.equal(bar.isOpen(), true); assert.equal(bar.close(), true); assert.equal(bar.isOpen(), false); assert.equal(app._campaignWorld.session().loaded, true);
     // 메뉴가 월드 입력 중에 올린 Native 명령도 실제 같은 입력 부모가 소비해야 한다. 다음 프레임 앞의 별도 처리를 요구하지 않는다.
     app._clientInputQueue.pushCommand(0x02000079, 0, 1); app._runCampaignInputFrame();

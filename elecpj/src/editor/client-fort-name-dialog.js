@@ -17,6 +17,7 @@ import { GumpBackgroundAssets } from '../../../webpj/www/render/gump-background-
 import { displayTextCodec } from '../../../webpj/www/assets/display-text.js';
 import { GumpGlyphColorState, decodeGumpTextContext } from '../../../webpj/www/render/gump-text-draw.js';
 import { ScenarioInputDialog } from './scenario-input-dialog.js';
+import { GUMP_DRAW_CLIP } from '../../../webpj/www/render/gump-draw.js';
 
 // 입력 테두리 배경 flags(원문 0x03e40000)와 제목 글자 문맥 [flags 2(그림자), font 3, 색, 0, 0, 0, 1, 1]의 앞 두 값이다. (2026-11-22 WB04-E1168)
 const BORDER_FLAGS = 0x03e40000;
@@ -160,6 +161,10 @@ export class ClientFortNameDialog {
         this.#opening = true; this.#multiline = Boolean(request.multiline);
         try {
             this.#current = this.#dialog.showInput(request.title, request.maximum, this.#multiline);
+            const entry = this.#root.node(this.#root.node(this.#current).entry);
+            for (const slider of [entry.horizontalSlider, entry.verticalSlider]) { // 보이는 스크롤 손잡이는 자신의 실제 영역으로 출력 클립을 제한한다.
+                const thumb = this.#root.node(this.#root.node(slider).thumb); thumb.flags = (thumb.flags | GUMP_DRAW_CLIP) >>> 0;
+            }
             const bytes = displayTextCodec.encode(request.initial); this.#entries.backend().setText(this.#root.node(this.#current).entry, String.fromCharCode(...bytes) + '\0');
             this.#devices.changed(); return this.#current;
         } catch (error) { this.#current = 0; this.close(); throw error; }
