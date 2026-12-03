@@ -208,7 +208,7 @@ cpppj/src/root/SharedFilesDetail.h	root			todo	[root-server]
 cpppj/src/root/SharedGuildFiles.cpp	root			todo	[root-server]
 cpppj/src/root/SharedGuildStorage.cpp	root			todo	[root-server]
 cpppj/src/root/SocketDevice.cpp	root	main/root-socket-device.js	344cf3393dc0bb06f0a80916b62e8a4ea69c6160	adapt	[root-server] E1638 TCP/E1639 UDP·현재64칸 Select·동일 native/토큰 이전·CCh·Native close. 실제 루프백17건. Node 이벤트/안전정수 토큰·현재 장치 오류로 OS 경계 적용. 최종 서버/앱 기동은 후속. docs/elecpj-root-udp-select-1639-20261203.md
-cpppj/src/root/TransceiverInternals.h	root			todo	[root-server]
+cpppj/src/root/TransceiverInternals.h	root	src/root/transceiver-internals.js	d1e53e49c64d089a8e531d531e17434d7130d83e	port	[root-server] E1643 현재 고정 Node/초기값·최외곽 guard·헤더/하위WORD·집합 폐기7f/80/손상/중첩 정책. 집중5/Electron484/lint. 실제 Transport owner/할당/수신/송신은 후속. docs/elecpj-root-transceiver-internals-1643-20261203.md
 cpppj/src/root/TransceiverReceive.cpp	root			todo	[root-server]
 cpppj/src/root/TransceiverSend.cpp	root			todo	[root-server]
 cpppj/src/root/TransceiverTransport.cpp	root			todo	[root-server]

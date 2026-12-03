@@ -6,13 +6,13 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-03 E1642 완료·E1640 Node22 회귀 중)
+### 0.1 현재 값 (2026-12-03 E1643 완료·E1640 Node22 회귀 중)
 
 **전체 작업 재개(2026-12-03 사용자 goal):** E1638 뒤의 일시 중지를 해제하고 E1639 UDP/Select/이전부터 남은 작업을 단위별 구현·검증·문서 갱신·로컬 커밋한다. HJOW-Athlon·H: 여유 약15.5GiB를 확인했다. 다른 세션의 dotnetpj 변경과 E1640용 NetworkPump 초안은 보존한다. 실제 공격/포획/희생/승리는 캠페인1-1~1-5·스커미시의 아군 AI만 허용하며 다른 스테이지는 사용자 확인으로 남긴다. 단순 진입·대기·생산·건설 검사는 진행한다. 물리 환경·모국어 사람 검수·DN 모딩 결과 대기도 새 근거 없이 완료로 바꾸지 않는다.
 
-**진행 중(E1640·E1642~E1644):** E1640 NetworkPump 집중8·Electron472/472(703.221초)·lint와 정기 웹 Node26 7,143/7,143(1709.215초)이 통과했다. Node22는 `elecpj/out/e1640-web-node22-full.log`로 순차 실행 중이며 해당 단위는 이 검사 뒤 마감한다. E1642 PacketRecord 집중4(2.051초)·E1643 내부 Node/guard/헤더 집중5(1.025초)·lint와 합친 Electron484/484(524.488초)는 통과했고 문서/대응표/단위별 커밋을 마감 중이다. E1644 owner 생성/기본 반납은 집중6·lint 통과, 전체490 진행 중이다. 이들 진행 중 코드/검사/문서는 E1641 커밋에 포함하지 않는다. 웹 소스/번들은 변경하지 않았다.
+**진행 중(E1640·E1644~E1645):** E1640 NetworkPump 집중8·Electron472/472(703.221초)·lint와 정기 웹 Node26 7,143/7,143(1709.215초)이 통과했다. Node22는 `elecpj/out/e1640-web-node22-full.log`로 순차 실행 중이며 해당 단위는 이 검사 뒤 마감한다. E1644 owner 생성/기본 반납은 집중6·lint 통과, 전체490 진행 중이다. E1645 Root 비동기 분배 입구는 집중5 통과이며 실제 Receive/Send 접합은 후속이다. 이들 코드/검사/문서는 아직 미추적·미마감으로 보존한다. 웹 소스/번들은 변경하지 않았다.
 
-**독립 단위 마감(E1641, Node22는 E1640에서 계속):** PacketObservers 실제 CPP2,770관측·집중3·Electron475·lint를 마쳤고 대응표/완료 체크를 갱신해 별도 커밋한다. E1642~E1643의 Electron484/484(524.488초)도 완료했으며 각 단위 문서/대응표/커밋을 순서대로 마감한다. E1644 TransceiverTransport 생성/소유권/기본 반납은 실제 루프백 집중6·lint까지 통과했고 Electron490건을 실행 중이다. 수신/집합 송신은 후속이며 성공값으로 대체하지 않는다.
+**독립 단위 마감(E1641~E1643):** PacketObservers 실제 CPP2,770관측/집중3·Electron475·lint, PacketRecord 집중4·내부 Node/guard/헤더 집중5·Electron484/484(524.488초)·lint를 완료했고 각 단위의 문서/대응표를 갱신해 별도 커밋한다. E1641 `2995b46eb`·E1642 `7e322ae24`는 커밋 완료이며 E1643을 이번 단위로 마감한다. 정기 Node22는 E1640에서 계속 진행한다.
 
 **이번 마감(2026-12-03 E1639 EL-9a2c2):** 실제 UDP·세64칸 Select·동일 native/토큰 소유권 이전·CCh 플래그/peer·Native close를 연결했다. 실제 루프백17/17·Electron464/464(485.275초)·lint·대응표/경계 통과([근거](docs/elecpj-root-udp-select-1639-20261203.md)). SocketDevice는 Node OS 경계의 adapt이며 실제 Root 서버/로비/앱 기동은 후속이다. E1640 NetworkPump 초안 대조에서 슬롯0의 JS -0을 정수0으로 고쳤고 집중8/8·lint까지 확인했다. 해당 초안/검사는 다음 단위에서 따로 마감하며 정기 웹 Node26 전체 회귀를 시작했다.
 
@@ -446,7 +446,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 - `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·IPC·권한/외부 링크 정책·문자열 파일 저장·사용자 루트·options.cfg·색표 캐시·오류 로그·종료 게이트·화면/전체화면 IPC·Edit 파일 장치와 목록 IPC, Electron 프로필을 사용자 데이터 루트의 `ElectronProfile`로), `elecpj/preload`(sandbox, `window.netstormHost`의 kind·info·quit·닫기 요청과 제한된 storage·colorCache·log·display·screenMode·editorCatalog·resetAll API만 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import, `platform/`·`host/`·`editor/` 이식 모듈), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools`(대응표 `port-map-seed.mjs`·경계·패키징·실제 창 smoke 도구)와 Windows 배포 bat 둘.
 - 번들은 webpj의 webpack·Terser·ESLint 관문·모드 실행기 플러그인을 빌려 써서 webpack 인스턴스를 하나로 맞춘다. elecpj 번들은 Git에 넣지 않는다(D-EL-1).
-- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). E1642 현재 상태는 todo134·partial3·port45·skip12·adapt15·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
+- **elecpj 이식 대응표 210행:** mp 73·edit 42·host 37·legacy 1(이식 안 함)·root 57(cpppj `cpppj/src/root` 로컬 서버, 82파일·약 3,700줄). E1643 현재 상태는 todo133·partial3·port46·skip12·adapt15·-1이다. 원천과의 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
 - **경계 검사:** `webpj/tests/elecpj-separation.test.mjs`(webpj 전체 회귀에 포함)가 `webpj/www`의 elecpj import·require를 막고 webpj 번들 진입·출력을 고정한다.
 
 <a id="elecpj-board"></a>
@@ -579,9 +579,11 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
       - [x] EL-9a2e PacketObservers(E1641 완료) — 32종 동적 길이/진단·signed BYTE·하위WORD·현재 필드 재조회를 이식했다. 실제 CPP2,770관측의 전체 BYTE/진단/오류 일치·집중3·Electron475·lint 통과. 최종 등록은 후속이다. [근거](docs/elecpj-root-packet-observers-1641-20261203.md)
       - [x] EL-9a2f PacketRecord(E1642 완료) — 사용자 Diagnostics의 실제21BYTE 접두/선언 본문·여섯 쓰기/현재 시계·열기 실패/부분 파일과 Bind owner를 연결했다. 집중4·Electron484·lint 통과. 실제 서버 owner 접합은 후속이다. [근거](docs/elecpj-root-packet-record-1642-20261203.md)
       - [ ] EL-9a2g Transceiver 내부·owner·수신·송신 — 공개 API 경계로 나누어 현재 Node/Socket/표와 접합한다.
-        - [ ] EL-9a2g1 내부 Node/guard/헤더/폐기(E1643 마감 중) — 집중5·Electron484·lint 통과, 문서/대응표/별도 커밋 마감 예정.
+        - [x] EL-9a2g1 내부 Node/guard/헤더/폐기(E1643 완료) — 독립 현재 Node·실제 owner의 최외곽 대여·헤더 폭/후행 보존·단일/집합 폐기7f/80·손상/중첩 거부를 이식했다. 집중5·Electron484·lint 통과. 실제 owner/수신/송신은 후속이다. [근거](docs/elecpj-root-transceiver-internals-1643-20261203.md)
         - [ ] EL-9a2g2 실제 owner·생성/반납(E1644 진행) — 현재 생성·두 시각/ff 물리·번호 공개/실패·CCh socket 이전·2번 종료와 기본 반납. 실제 집중6·lint 통과, 전체490 진행. buffered 소멸은g4 후속.
         - [ ] EL-9a2g3 수신/수락 — 부분 헤더/본문·현재 관찰/분배·실제 대기 수락을 같은 Node에 연결한다.
+          - [ ] EL-9a2g3a Root 비동기 분배 입구(E1645 진행) — Node UDP의 실제 송신 callback을 await할 수 있도록 단일/집합/직접 호출의 핀·깊이·현재 등록/소멸을 보존한다. 집중5 통과, 전체/통합은 후속. 웹 동기 분배기는 변경하지 않는다.
+          - [ ] EL-9a2g3b 실제 수신/수락 — 같은 owner/Node/Socket에 async 분배와 원문 partial header/body·현재 observer·pending 수락을 연결한다.
         - [ ] EL-9a2g4 직접/집합 송신·flush — 실제 송신/부분 쓰기·재할당·기록·buffered 소멸을 같은 Node에 연결한다.
     - [ ] EL-9a3 로그인·서버 목록·참가자(4단위) — `LoginRequest`·`ParticipantState`·`ServerList`·`ServerListFile`. 완료 기준: 로그인·목록 시험 대응.
     - [ ] EL-9a4 대전 Challenge(16단위) — `Challenge*`. 완료 기준: 대전 생성·준비·시작 시험 대응.
