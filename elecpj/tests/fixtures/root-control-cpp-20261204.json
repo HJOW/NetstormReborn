@@ -1,0 +1,19 @@
+{
+  "cppCommit": "27e5a762cd22f787e7860f5a05d05918da3dbebc",
+  "sourceSha256": {
+    "RootControl.cpp": "2d1249522ea4ccd166b3ffab28c02745f81c3447d2d32e32518201335d0bf1f2",
+    "RootControl.h": "3a8fd1d5bad37ec09f745947592771be6e2756b1be8feee0dfa1477ffbb3b4c5",
+    "TransceiverTransport.cpp": "8e480396db0f552a18fdd661112045345b83d7ea0ecda17d6040d8be5b1da014",
+    "TransceiverSend.cpp": "736d5a76724467605a91c2cdb501a7a713f8f9b9250f8a67c498b2cdeae45ff6",
+    "SocketDevice.cpp": "4a0ccdcbf1202a74a96dcba16f34c5218551b0296737a3a20e7addb0dae799f4",
+    "../o/RawLocalServerDiscovery.cpp": "1bb4f133670a67050a215b103755b8938f9a8c671455e714b2da9cab9034174f"
+  },
+  "probeSha256": "ff0be689ca852231a3d199fbefbf7378cd465689b99fad003590f25a0df79d03",
+  "executableSha256": "408eab9c1f00d3fc18a4dbe5c0fa537c0ac184c3bc2bea0e577a4a25df6b70f9",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "3092af7fe464ea775511f69fa20d9eab6a5c6fb18f06457045b1f3ff8ff4a513",
+  "rows": 24,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 Root 인사/LAN24사례. 현재 모든 번호표/카운터·입력·로그/실제 TCP2peer/UDP송신. 포트는 각 실제 OS 수신기에서 선택하며 wire/번호표를 정규화하지 않는다. gameclock은 이 단위에서 선택되지 않는다. 게임/GUI/외부 도메인 없음."
+}
