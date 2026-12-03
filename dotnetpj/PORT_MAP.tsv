@@ -2017,13 +2017,13 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Language.cs	329d2ac
 cpppj/src/client/ClientMain.h	Netstorm.Game/ClientHostGame.Language.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	session
 cpppj/src/client/LanguageOptions.cpp	Netstorm.Game/WindowsLanguageOptions.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	session
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/WindowsLanguageOptions.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
-cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientWindowOptions.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientWindowOptions.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.h	Netstorm.Client/ClientWindowOptions.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	session
-cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientOptionsInterpreter.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientOptionsInterpreter.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.h	Netstorm.Client/ClientOptionsInterpreter.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	session
-cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Options.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.Options.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.h	Netstorm.Game/ClientHostGame.Options.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	session
-cpppj/src/client/ClientMain.cpp	Netstorm.Game/WindowsClientWindowOptions.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/WindowsClientWindowOptions.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	session
 cpppj/src/client/ClientMain.h	Netstorm.Game/WindowsClientWindowOptions.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	session
 cpppj/src/client/ScreenResolutions.h	Netstorm.Client/Host/HostOptions.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
 cpppj/src/client/ScreenResolutions.h	Netstorm.Client/Host/HostPopupMenu.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
