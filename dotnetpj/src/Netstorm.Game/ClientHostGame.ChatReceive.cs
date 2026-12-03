@@ -75,7 +75,7 @@ public sealed partial class ClientHostGame
             },
             _nsInfoGlobals,
             SaveRootServerList, RefreshNativeMetaObject, UpdateNativeMetaBattle, UpdateNativeMetaParticipant, RefreshNativeMetaNsInfo, NativeMetaBattleCreateDevices, LeaveNativeMetaBattle, _chatGlobals.Channels.Forget, LeaveNativeMetaParticipant, TranslateNativeChatText, ShowNativeObjectNote,
-            () => (_missionAudio ?? throw new InvalidOperationException("메타 전투 옵션의 실제 장기 음향 미설치")).PlayGlobal("guy.wav"));
+            () => (_missionAudio ?? throw new InvalidOperationException("메타 전투 옵션의 실제 장기 음향 미설치")).PlayGlobal("guy.wav"), MoveNativeMetaParticipant);
     }
 
     /// <summary>연결 활성 수신이 현재 Client의 벽시계·프레임·서버와 정리 장치를 읽도록 묶는다.</summary>

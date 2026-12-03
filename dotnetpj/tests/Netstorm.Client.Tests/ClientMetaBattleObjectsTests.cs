@@ -76,6 +76,19 @@ public sealed partial class HostPriestWorldLiveTests
             Assert.Equal(1, session.Kernel.Size()); Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(existing.Fields.Span[0x74..]) & 1);
             Assert.Equal(30u, BinaryPrimitives.ReadUInt32LittleEndian(existing.Fields.Span[0x70..]));
             surface.Processes.Host().Kill(existing, 0x10); Assert.Equal(0, session.Kernel.Size());
+            // 실제 참가자 객체의 기존 Rig를 재사용하고 현재 기록 좌표만 목표로 바꾼다.
+            int movingSid = surface.Storage.CreateAsset(challenge.ParticipantType, 2); surface.Storage.SetAssetKind(movingSid, 5);
+            Memory<byte> moving = challenge.Participant(5); BinaryPrimitives.WriteUInt32LittleEndian(moving.Span.Slice(0xb8, 4), (uint)movingSid);
+            BinaryPrimitives.WriteSingleLittleEndian(moving.Span.Slice(0x9c, 4), 21.5f); BinaryPrimitives.WriteSingleLittleEndian(moving.Span.Slice(0xa0, 4), -3.25f);
+            var movingDevices = new ClientMetaRigDevices(surface, challenge, () => view, () => tree);
+            var movingRig = movingDevices.Acquire((uint)movingSid, 12, 1); movingDevices.MoveParticipant(moving);
+            Assert.Same(movingRig, movingDevices.Acquire((uint)movingSid, 0, 0));
+            Assert.Equal(21.5f, BinaryPrimitives.ReadSingleLittleEndian(movingRig.Fields.Span.Slice(0x10, 4)));
+            Assert.Equal(-3.25f, BinaryPrimitives.ReadSingleLittleEndian(movingRig.Fields.Span.Slice(0x14, 4)));
+            Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(movingRig.Fields.Span.Slice(0x70, 4)));
+            // 원문 SetKill은 이미 종료 표식이 있는 Rig를 다시 살리지 않는다.
+            Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(movingRig.Fields.Span.Slice(0x74, 4)) & 1);
+            surface.Processes.Host().Kill(movingRig, 0x10); session.DestroyWorldObject(movingSid, 0); Assert.Equal(0, session.Kernel.Size());
             // 참가자 제거 수신은 실제 Chat을 정리한 뒤 방향에 따라 같은 Rig를 하차시킨다.
             var chat = new ClientChatGlobals(OriginalEdition.Patch1078, () => 999); int infoRefreshes = 0;
             ClientMetaParticipantRemove.Install(dispatch, new() { Challenge = challenge, OwnerModeChallenge = () => true,

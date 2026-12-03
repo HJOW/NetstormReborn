@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
@@ -88,6 +89,12 @@ public sealed class ClientMetaRigDevices
         _ = Sid(sid);
         return NativeIslandRigFactory.FindOrCreate(_surface.Processes.Host(), _surface.Kernel, sid, height, kill, Globals, Hooks())
             ?? throw new InvalidOperationException("실제 메타 IslandRig 생성·부착 실패");
+    }
+    /// <summary>같은 현재 참가자 객체의 Rig를 얻어 기록된 목표 좌표로 이동시킨다.</summary>
+    public void MoveParticipant(ReadOnlyMemory<byte> participant)
+    {
+        uint sid = BinaryPrimitives.ReadUInt32LittleEndian(participant.Span.Slice(0xb8, 4));
+        NativeIslandRigFactory.MoveParticipant(Acquire(sid, 0, 0), participant);
     }
     /// <summary>현재 실제 객체의 가상 표시 갱신을 실행한다.</summary>
     public void RefreshObject(uint sid)

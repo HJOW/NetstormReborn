@@ -12,6 +12,8 @@ public sealed partial class ClientHostGame
             () => (_mainMenu ?? throw new InvalidOperationException("메타 Rig 현재 Gump 장치 미설치")).Tree);
     /// <summary>같은 장기 Host에서 지정 부모의 섬 Rig를 얻는다.</summary>
     public NativeIslandRig AcquireNativeIslandRig(uint sid, float height, uint kill) => NativeMetaDevices().Acquire(sid, height, kill);
+    /// <summary>현재 참가자 기록과 같은 실제 Rig의 목표 좌표를 갱신한다.</summary>
+    private void MoveNativeMetaParticipant(ReadOnlyMemory<byte> participant) => NativeMetaDevices().MoveParticipant(participant);
     /// <summary>같은 현재 장기 표시 실행기로 특정 객체의 가상 갱신을 실행한다.</summary>
     public void RefreshNativeMetaObject(uint sid) => NativeMetaDevices().RefreshObject(sid);
     /// <summary>현재 화면 플래그와 투영을 읽어 지정 전투만 갱신한다.</summary>

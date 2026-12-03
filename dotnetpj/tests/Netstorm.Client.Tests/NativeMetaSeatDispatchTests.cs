@@ -27,18 +27,19 @@ public sealed class NativeMetaSeatDispatchTests
         game.Player.BattleOwner = 1; game.Player.PlayerKnown = 0;
         Memory<byte> participant = challenge.Participant(1);
         BinaryPrimitives.WriteUInt32LittleEndian(participant.Span.Slice(0xa4), 1);
-        BinaryPrimitives.WriteUInt32LittleEndian(participant.Span.Slice(0xa0), BitConverter.SingleToUInt32Bits(1));
         Memory<byte> options = challenge.Battle(1).Slice(0x59, 87); options.Span.Fill(0xcc);
-        byte[]? sent = null; var registry = connections.Registry; registry.BindDevicePin(null);
+        byte[]? sent = null; int moves = 0; var registry = connections.Registry; registry.BindDevicePin(null);
         uint token = registry.Track(new PacketConnection(), () => { }, () => { }, packet => sent = packet.ToArray());
         registry.Cleanup().Transceivers[11] = token;
         var dispatch = ClientPacketDispatch.Build(new PacketDispatchHooks { Now = () => 100, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } },
             game, connections, surface, new ClientChatWindowGlobals(), _ => { }, (_, _, _) => { },
             new ConnectionActivityHooks { WallSeconds = () => 100, FrameNumber = () => 100, Server = () => true, EraseStatus = (_, _) => { } },
-            challenge, refreshMetaInfo: () => throw new InvalidOperationException("옵션 송신 뒤 정보 갱신"));
+            challenge, refreshMetaInfo: () => throw new InvalidOperationException("옵션 송신 뒤 정보 갱신"),
+            moveMetaParticipant: current => { moves++; Assert.Equal(1f, BinaryPrimitives.ReadSingleLittleEndian(current.Span.Slice(0xa0, 4))); });
         byte[] packet = new byte[17]; packet[1] = 0x22; packet[4] = 1; packet[5] = 4; packet[0xf] = 1;
         var stop = Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x22, 9, null, packet));
         Assert.Equal("옵션 송신 뒤 정보 갱신", stop.Message);
+        Assert.Equal(1, moves);
         Assert.NotNull(sent); Assert.Equal(94, sent.Length);
         Assert.Equal(new byte[] { 1, 0x67, 4, 0, 1, 87, 0, 0, 2, 2, 0, 3 }, sent[..12]);
         Assert.All(options.Span.Slice(23, 40).ToArray(), value => Assert.Equal(0xcc, value));
