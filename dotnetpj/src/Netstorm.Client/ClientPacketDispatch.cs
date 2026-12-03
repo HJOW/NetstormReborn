@@ -444,8 +444,8 @@ public static class ClientPacketDispatch
             Construct = (_, _) => throw new InvalidOperationException("메타 참가자 추가의 실제 생성 미연결(R6)"),
             // 캡처한 전투 실제 식별자의 특정 전투 표시 장치다. 실제 표시 장치가 없으므로 명시 실패한다.
             Battle = battle => (metaDevices.UpdateBattle ?? (_ => throw new InvalidOperationException("메타 참가자 추가의 실제 전투 표시 미연결(R6)")))(battle),
-            // 캡처된 참가자와 현재 전투의 포구/좌석 계산 장치다. 실제 좌석 장치가 없으므로 명시 실패한다.
-            Seat = (_, _, _) => throw new InvalidOperationException("메타 참가자 추가의 실제 좌석 미연결(R6)"),
+            // 같은 현재 참가자와 전투, 렌더러 및 SHP 포구에서 좌석을 계산한다.
+            Seat = (participant, battle, seat) => NativeMetaSeatPosition.CalculateCurrent(challenge, surface.Storage, game.Camera, participant, battle, seat),
             // 원문 packet 이름 주소를 같은 Chat 채널에 보내는 장치다. 실제 Chat 장치가 없으므로 명시 실패한다.
             Chat = (_, _, _) => throw new InvalidOperationException("메타 참가자 추가의 실제 Chat 미연결(R6)"),
             // 지정 참가자 ff 갱신이며 현재 장치를 선택한다.
@@ -480,8 +480,8 @@ public static class ClientPacketDispatch
             Music = () => throw new InvalidOperationException("메타 참가자 이동의 실제 음향 미연결(R6)"),
             // 같은 참가자의 당시 위치 음향 장치다. 실제 음향 장치가 없으므로 명시 실패한다.
             Thunder = (_, _) => throw new InvalidOperationException("메타 참가자 이동의 실제 음향 미연결(R6)"),
-            // 캡처 참가자와 현재 전투의 포구/좌석 계산 장치다. 실제 좌석 장치가 없으므로 명시 실패한다.
-            Seat = (_, _, _) => throw new InvalidOperationException("메타 참가자 이동의 실제 좌석 미연결(R6)"),
+            // 같은 현재 참가자와 전투, 렌더러 및 SHP 포구에서 좌석을 계산한다.
+            Seat = (participant, battle, seat) => NativeMetaSeatPosition.CalculateCurrent(challenge, surface.Storage, game.Camera, participant, battle, seat),
             // 현재 좌표를 쓰는 같은 참가자의 실제 Rig 장치다. 실제 Rig 장치가 없으므로 명시 실패한다.
             Animate = _ => throw new InvalidOperationException("메타 참가자 이동의 실제 Rig 미연결(R6)"),
             // 같은 전투의 실제 87BYTE에 원문 기본값을 쓰고 예약 영역을 보존한다.

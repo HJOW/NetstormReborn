@@ -2554,3 +2554,4 @@ cpppj/src/client/ClientMetaBattleObjects.cpp	Netstorm.Client/ClientMetaBattleObj
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/Host/HostObjectHintGump.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	session
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Game/ClientHostGame.ObjectHint.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	session
 cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Client/ClientMetaDataSender.cs	a526af5e42bf5ab7d68099f057139f4800125a2c	session
+cpppj/src/client/NativeMetaSail.cpp	Netstorm.Client/NativeMetaSeatPosition.cs	27f8c829390e2f78dabc775d571169a6a117f809	session
