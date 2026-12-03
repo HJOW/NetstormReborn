@@ -2533,3 +2533,4 @@ cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Client/ClientPacketDispa
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaParticipantDevices.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	port
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/ClientMetaParticipantDevices.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	session
 cpppj/src/client/ClientCampaignTransport.cpp	Netstorm.Client/ClientCampaignTransport.cs	8defb347c7c894599f1c9ebf1ad7d55c98f35df0	session
+cpppj/src/client/NativeMetaDisplay.cpp	Netstorm.Client/NativeMetaNsInfo.cs	aebe0f128aabbed592f132f57c5d8b87264ddacf	port

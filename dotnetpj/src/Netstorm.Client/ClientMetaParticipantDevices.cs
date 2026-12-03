@@ -74,4 +74,6 @@ public sealed class ClientMetaParticipantDevices
     }
     /// <summary>지정 참가자만 같은 장기 물리와 현재 UI로 갱신한다.</summary>
     public void Update(uint participant,byte mask)=>NativeMetaParticipant.Update(participant,mask,Globals(),Hooks());
+    /// <summary>같은 현재 트리에서 공유 NSInfo를 분리해 다시 표시한다.</summary>
+    public void RefreshNsInfo(ClientNsInfoGlobals globals)=>NativeMetaNsInfo.Refresh(globals,Hooks());
 }
