@@ -51,14 +51,14 @@ public sealed class ClientCampaignTransportTests
             Func<uint>? wallMilliseconds = null,
             List<(bool Outgoing, PacketConnection Node, byte[] Packet, ushort Length)>? records = null,
             MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action? refreshMetaInfo = null,
-            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null)
+            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null)
         {
             wallMilliseconds ??= () => 100u;
             records ??= [];
             return ClientCampaignTransport.Make(Game, Connections, Surface, Chat, _ => { }, (_, _, _) => { },
                 new() { WallSeconds = () => 100.0, FrameNumber = () => 100, Server = () => Game.Authority.Server, EraseStatus = (_, _) => { } },
                 Challenge, role, Clock, wallMilliseconds,
-                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat);
+                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant);
         }
     }
 
@@ -141,6 +141,24 @@ public sealed class ClientCampaignTransportTests
         Assert.Same(transport, rebound); Assert.Throws<InvalidOperationException>(() => fixedReceiver.Invoke(0, null, packet));
         Assert.NotEqual(0, first.Records[0]); Assert.All(second.Records[..48], value => Assert.Equal(0, value));
         Assert.Equal(1, participant.Span[0x64]);
+    }
+
+    /// <summary>참가자 제거의 고정 수신기는 수송 재결합 뒤 현재 방향별 하차 장치를 사용한다.</summary>
+    [Fact]
+    public void ReboundParticipantRemovalUsesCurrentLeave()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { });
+        Assert.True(scene.Challenge.Prepare()); scene.Surface.Storage.OwnerMode.Challenge = true;
+        Memory<byte> peer = scene.Challenge.Participant(2); peer.Span[0x64] = 1; peer.Span[0xb8] = 7;
+        var calls = new List<string>(); byte[] packet = [1, 0x21, 6, 0, 1, 2];
+        using var transport = scene.Make(refreshMetaInfo: () => { }, forgetMetaChat: _ => { },
+            leaveMetaParticipant: (sid, downward) => calls.Add($"이전:{sid}:{downward}"));
+        var fixedReceiver = transport.Dispatch.SnapshotReceiver(0x21)!; fixedReceiver.Invoke(0, null, packet);
+        peer.Span[0x64] = 0x21; peer.Span[0xb8] = 8;
+        var rebound = scene.Make(network: transport.SharedNetwork(), refreshMetaInfo: () => { }, forgetMetaChat: _ => { },
+            leaveMetaParticipant: (sid, downward) => calls.Add($"현재:{sid}:{downward}"));
+        Assert.Same(transport, rebound); fixedReceiver.Invoke(0, null, packet);
+        Assert.Equal(new[] { "이전:7:True", "현재:8:False" }, calls);
     }
 
     /// <summary>모드 밖에서는 장치를 선택하지 않으며 다른 CS 장치는 기록 전에 거부한다.</summary>

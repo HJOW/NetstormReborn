@@ -25,6 +25,8 @@ public sealed partial class ClientHostGame
     private ClientMetaBattleCreateHooks NativeMetaBattleCreateDevices() => NativeMetaBattleObjects().Hooks();
     /// <summary>현재 게임의 전투 객체를 실제 Rig로 위쪽 하차시킨다.</summary>
     private void LeaveNativeMetaBattle(uint sid) => NativeMetaBattleObjects().Leave(sid);
+    /// <summary>현재 게임의 참가자 객체를 지정한 방향으로 실제 Rig 하차시킨다.</summary>
+    private void LeaveNativeMetaParticipant(uint sid, bool downward) => NativeMetaBattleObjects().LeaveParticipant(sid, downward);
     /// <summary>현재 UI와 화면 getter를 실제 참가자 표시 장치에 연결한다.</summary>
     private ClientMetaParticipantDevices NativeParticipantDevices() => new(_surfaceGlobals, _challenge, _localState,
             () => (_mainMenu ?? throw new InvalidOperationException("메타 참가자 현재 Gump 장치 미설치")).Tree,

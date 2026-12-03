@@ -76,6 +76,29 @@ public sealed partial class HostPriestWorldLiveTests
             Assert.Equal(1, session.Kernel.Size()); Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(existing.Fields.Span[0x74..]) & 1);
             Assert.Equal(30u, BinaryPrimitives.ReadUInt32LittleEndian(existing.Fields.Span[0x70..]));
             surface.Processes.Host().Kill(existing, 0x10); Assert.Equal(0, session.Kernel.Size());
+            // 참가자 제거 수신은 실제 Chat을 정리한 뒤 방향에 따라 같은 Rig를 하차시킨다.
+            var chat = new ClientChatGlobals(OriginalEdition.Patch1078, () => 999); int infoRefreshes = 0;
+            ClientMetaParticipantRemove.Install(dispatch, new() { Challenge = challenge, OwnerModeChallenge = () => true,
+                Assertion = surface.Storage.AssertDisplay, Log = _ => { }, Chat = chat.Channels.Forget,
+                Leave = devices.LeaveParticipant, RefreshInfo = () => infoRefreshes++ });
+            // 두 방향 모두 실제 참가자 객체와 기록을 만들고 제거 뒤 객체를 반납한다.
+            foreach (var (id, flags, height, delay) in new[] { (6, (byte)1, -12f, 0xffffffe1u), (7, (byte)0x21, 12f, 30u) })
+            {
+                int peerSid = surface.Storage.CreateAsset(challenge.ParticipantType, 2); Assert.NotEqual(0, peerSid);
+                surface.Storage.SetAssetKind(peerSid, (uint)id);
+                Memory<byte> peer = challenge.Participant((uint)id); peer.Span[0x64] = flags;
+                BinaryPrimitives.WriteUInt32LittleEndian(peer.Span.Slice(4, 4), (uint)(100 + id));
+                BinaryPrimitives.WriteUInt32LittleEndian(peer.Span.Slice(0xb8, 4), (uint)peerSid);
+                Assert.Equal(0, chat.Channels.Add((uint)(100 + id), "Peer", 1));
+                dispatch.InvokeDirect(0x21, 0, null, new byte[] { 1, 0x21, 6, 0, 1, (byte)id });
+                Assert.All(chat.Records[..48], value => Assert.Equal(0, value)); Assert.Equal(0, peer.Span[0x64]);
+                var peerRig = new ClientMetaRigDevices(surface, challenge, () => view, () => tree).Acquire((uint)peerSid, 0, 1);
+                Assert.Equal(height, BinaryPrimitives.ReadSingleLittleEndian(peerRig.Fields.Span[0x18..]));
+                Assert.Equal(delay, BinaryPrimitives.ReadUInt32LittleEndian(peerRig.Fields.Span[0x70..]));
+                Assert.False(game.RuntimeCallActive(session)); surface.Processes.Host().Kill(peerRig, 0x10);
+                session.DestroyWorldObject(peerSid, 0); Assert.Equal(0, session.Kernel.Size());
+            }
+            Assert.Equal(2, infoRefreshes);
             // 잘못된 객체에서 실패하더라도 같은 Runtime 대여는 반드시 반납한다.
             Assert.Throws<ArgumentOutOfRangeException>(() => devices.Leave(uint.MaxValue));
             Assert.False(game.RuntimeCallActive(session));

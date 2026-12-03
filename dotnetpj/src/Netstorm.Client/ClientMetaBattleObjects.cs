@@ -35,10 +35,16 @@ public sealed class ClientMetaBattleObjects
     }
 
     /// <summary>현재 세션을 보유하며 전투 객체의 기존 Rig를 얻거나 새로 부착하고 위로 하차시킨다.</summary>
-    public void Leave(uint sid)
+    public void Leave(uint sid) => LeaveCurrent(sid, false);
+
+    /// <summary>현재 세션을 보유하며 참가자 Rig를 선택한 위·아래 방향으로 하차시킨다.</summary>
+    public void LeaveParticipant(uint sid, bool downward) => LeaveCurrent(sid, downward);
+
+    /// <summary>같은 Runtime과 객체의 기존 또는 새 Rig에 하차 명령을 보낸다.</summary>
+    private void LeaveCurrent(uint sid, bool downward)
     {
         using IDisposable pin = PinCurrent();
-        NativeIslandRigFactory.Leave(_rig.Acquire(sid, 0f, 1), false);
+        NativeIslandRigFactory.Leave(_rig.Acquire(sid, 0f, 1), downward);
     }
 
     /// <summary>선택된 위치에서 실제 공장·풀·표시·Rig 효과를 실행하는 장치를 제공한다.</summary>
