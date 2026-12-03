@@ -1,0 +1,10 @@
+{
+  "cppCommit": "41e91d11e09ef2651afe8ec05fd9eae6727bee34",
+  "cppSourceSha256": "9a3917a5011c67214023ca54e0fcd719f5f3d593e33e9ed71ddab8862303d09a",
+  "probeSha256": "6b0ec11b47f80eb16f033c4af765747e47918cf7e60837bd66aaa21c59ee9dab",
+  "fixtureSha256": "371116c1167e6004fc6ba1846b7b0f67876bbeea3308f6c4ba5b7b2f93757a91",
+  "cases": 96,
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "host": "HJOW-Athlon",
+  "note": "현재 cpppj ParticipantState.cpp를 직접 링크한 실제96관측. clock은 관측 DWORD를 JS 주입 장치에 공급하며 전체188BYTE를 비교한다. 원본/게임/GUI/소켓 실행으로 세지 않는다."
+}
