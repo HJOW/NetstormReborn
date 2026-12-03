@@ -2561,3 +2561,4 @@ cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Client/ClientMetaBattleC
 cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Client/ClientMetaParticipantGuild.cs	a526af5e42bf5ab7d68099f057139f4800125a2c	session
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaParticipantStatus.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	session
 cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Client/ClientMetaBattleObjects.cs	a526af5e42bf5ab7d68099f057139f4800125a2c	session
+cpppj/src/client/ClientChallengeImages.cpp	Netstorm.Client/ClientChallengeGlobals.ConvertImage.cs	f49b3c24baebfa188189461496986c8a7d3ed824	port
