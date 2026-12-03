@@ -15,6 +15,8 @@ public sealed partial class ClientChallengeGlobals
     private readonly Dictionary<uint, byte[]> _allocations = [];
     /// <summary>CS 재사용/교체에서도 유지하는 같은 최초 배치 좌표다.</summary>
     public ChallengeGeometry Geometry { get; } = new();
+    /// <summary>원격 구역 표식의 현재 TYPE이며 CS 교체와 독립된 원본 초기값 161이다.</summary>
+    public uint ZoneGlyphType { get; set; } = 161;
     /// <summary>CS 기록의 재사용·교체와 독립된 Client 수명의 메타 투영 상태다.</summary>
     public MetaProjectionState Projection { get; } = new();
     /// <summary>005467d4의 현재 DWORD이며 0은 고정 22링/비영은 공통 CS 배치 반경을 선택한다.</summary>
