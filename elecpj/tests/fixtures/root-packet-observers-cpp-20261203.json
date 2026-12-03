@@ -1,0 +1,10 @@
+{
+  "cppCommit": "27e5a762cd22f787e7860f5a05d05918da3dbebc",
+  "cppSourceSha256": "ac7766ddc0149f19ef663e6dcfe6239cb85726091660f06abade2af4f5906c1a",
+  "probeSha256": "41ec6ec42bf25dad6f9d67fa59701686a7c5e2937a0aba2683672638b5f789ed",
+  "fixtureSha256": "cd054c2ec28b6508bec18eb4f8706856f40d23da778622b5ad1562f4de35397c",
+  "cases": 2770,
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "host": "HJOW-Athlon",
+  "note": "현재 cpppj PacketObservers.cpp를 직접 링크하여 게임·소켓·GUI 없이 수집한 CPP 관측. 원본 바이너리 관측으로 세지 않는다."
+}

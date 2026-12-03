@@ -2528,3 +2528,7 @@ cpppj/assets/modding/v0/mod-math.js whitespace=cr-at-eol,-blank-at-eol,-blank-at
 docs/webpj-e1380-evidence/** whitespace=cr-at-eol
 docs/webpj-e1380-evidence/native-instrumentation.patch whitespace=cr-at-eol,-blank-at-eol
 docs/webpj-e1380-evidence/next-hud-app.patch whitespace=cr-at-eol,-blank-at-eol
+
+# E1641 현재 CPP 패킷 관측의 CRLF/빈 trace 열과 probe 소스 해시를 모든 체크아웃에서 보존한다.
+elecpj/tests/fixtures/root-packet-observers-cpp-20261203.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tools/root-packet-observers-probe.cpp text eol=lf
