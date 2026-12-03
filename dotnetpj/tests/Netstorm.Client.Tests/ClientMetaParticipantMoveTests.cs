@@ -350,6 +350,23 @@ public sealed class ClientMetaParticipantMoveTests
         Assert.Equal(2u, BinaryPrimitives.ReadUInt32LittleEndian(scene.Challenge.Participant(0).Span.Slice(0x64, 4)));
     }
 
+    /// <summary>0x22에서 실제 옵션 기본값과 메타 패킷을 같은 전투 저장소 순서로 만든다.</summary>
+    [Fact]
+    public void LocalMasterResetFeedsActualMetadataPacket()
+    {
+        var scene = new Scene(); scene.Owner = 0;
+        scene.Participant(0, 0x111, battle: 3, slot: 5, flags: 0); scene.Battle(3, valid: 1);
+        scene.Challenge.Battle(3).Span.Slice(0x59, 87).Fill(0xcc);
+        byte[]? sent = null; var hooks = scene.Hooks();
+        hooks.ResetOptions = options => RawMissionBattleOptions.Reset(OriginalEdition.Patch1078, options.Span);
+        hooks.SendOptions = (battle, options) => ClientMetaDataSender.Send(battle, options, 87, packet => { sent = packet.ToArray(); return true; });
+        ClientMetaParticipantMove.Receive(hooks, Scene.Packet(0, 4, 3, 5), 0x111, 0);
+        Assert.NotNull(sent); Assert.Equal(94, sent.Length);
+        Assert.Equal(new byte[] { 1, 0x67, 4, 0, 3, 87, 0 }, sent[..7]);
+        Assert.Equal(scene.Challenge.Battle(3).Span.Slice(0x59, 87).ToArray(), sent[7..]);
+        Assert.Equal(2, sent[8]); Assert.Equal(0xcc, sent[7 + 30]);
+    }
+
     /// <summary>차이 bit2는 같은 전투 87BYTE를 초기화하고 송신한다. 0.962에서 추가됐다.</summary>
     [Fact]
     public void ReceiveResetsAndSendsOptionsOnFlagDifference()

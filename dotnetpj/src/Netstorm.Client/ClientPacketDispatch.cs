@@ -484,10 +484,10 @@ public static class ClientPacketDispatch
             Seat = (_, _, _) => throw new InvalidOperationException("메타 참가자 이동의 실제 좌석 미연결(R6)"),
             // 현재 좌표를 쓰는 같은 참가자의 실제 Rig 장치다. 실제 Rig 장치가 없으므로 명시 실패한다.
             Animate = _ => throw new InvalidOperationException("메타 참가자 이동의 실제 Rig 미연결(R6)"),
-            // 같은 전투 87BYTE 기본값 장치다. 실제 옵션 장치가 없으므로 명시 실패한다.
-            ResetOptions = _ => throw new InvalidOperationException("메타 참가자 이동의 실제 옵션 미연결(R6)"),
-            // 현재 전투를 다시 읽어 같은 87BYTE를 송신하는 장치다. 실제 송신 장치가 없으므로 명시 실패한다.
-            SendOptions = (_, _) => throw new InvalidOperationException("메타 참가자 이동의 실제 옵션 송신 미연결(R6)"),
+            // 같은 전투의 실제 87BYTE에 원문 기본값을 쓰고 예약 영역을 보존한다.
+            ResetOptions = options => RawMissionBattleOptions.Reset(OriginalEdition.Patch1078, options.Span),
+            // 현재 전투 자료를 가변 0x67로 만들어 같은 실제 11번 연결에 전달한다.
+            SendOptions = (battle, options) => ClientMetaDataSender.Send(battle, options, 87, payload => connections.Registry.SendMutableNative(11, payload, game.PlayerRecords.Records, surface.Storage.AssertDisplay)),
             // 실제 Chat 모드 장치다. 실제 Chat 장치가 없으므로 명시 실패한다.
             ChatMode = _ => throw new InvalidOperationException("메타 참가자 이동의 실제 Chat 미연결(R6)"),
             // 실제 Chat 일원 갱신 장치다. 실제 Chat 장치가 없으므로 명시 실패한다.
