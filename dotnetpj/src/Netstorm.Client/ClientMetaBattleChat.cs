@@ -8,6 +8,18 @@ namespace Netstorm.Client;
 /// <summary>메타 전투 Chat의 현재 참가자 목록을 다시 구성한다.</summary>
 public static class ClientMetaBattleChat
 {
+    /// <summary>현재 Chat 대상 접두를 원문 관문에서 바꾼 뒤 전투 참가자 목록을 갱신한다.</summary>
+    public static void RefreshMode(ClientChallengeGlobals challenge, ClientGameplayGlobals game, ClientChatWindowGlobals window,
+        uint mode, Func<string, string>? translate, Action<uint, string, uint>? changeRecipient, Action? refreshMembers)
+    {
+        if (window.Current.Value != 0 && (mode == 0 || game.Player.PlayerKnown == 0 || (challenge.Participant(game.Player.BattleOwner).Span[0x64] & 4) == 0))
+        {
+            string text = (translate ?? throw new InvalidOperationException("전투 Chat의 실제 번역 미연결"))("BATTLE");
+            (changeRecipient ?? throw new InvalidOperationException("전투 Chat의 실제 대상 창 미연결"))(window.Current.Value, text, mode == 0 ? 1u : 0u);
+        }
+        (refreshMembers ?? throw new InvalidOperationException("전투 Chat의 실제 참가자 목록 미연결"))();
+    }
+
     /// <summary>채널8을 먼저 비우고 현재 소유자의 전투에 있는 여덟 슬롯을 순서대로 추가한다.</summary>
     public static void RefreshMembers(ClientChallengeGlobals challenge, ClientGameplayGlobals game, RawChatChannels channels)
     {

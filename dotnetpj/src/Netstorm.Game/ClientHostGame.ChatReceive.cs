@@ -86,7 +86,7 @@ public sealed partial class ClientHostGame
                 Music = name => NativeStateAudio.RequestSceneMusic(name),
             },
             // 현재 같은 CS·Player·Chat 채널의 전투 참가자를 다시 구성한다.
-            () => ClientMetaBattleChat.RefreshMembers(_challenge, _gameplay, _chatGlobals.Channels));
+            () => ClientMetaBattleChat.RefreshMembers(_challenge, _gameplay, _chatGlobals.Channels), RefreshNativeMetaBattleChatMode);
     }
 
     /// <summary>연결 활성 수신이 현재 Client의 벽시계·프레임·서버와 정리 장치를 읽도록 묶는다.</summary>

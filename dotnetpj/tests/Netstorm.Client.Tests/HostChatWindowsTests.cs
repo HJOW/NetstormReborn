@@ -51,7 +51,7 @@ public sealed class HostChatWindowsTests
         /// <summary>현재 실제 공통 트리다.</summary>
         public GumpButtonTree Tree => Menu.Tree;
         /// <summary>기존 장치를 조립하고 실제 TYPE/SHP 프레임을 사용한다.</summary>
-        public Scene(bool submit = true)
+        public Scene(bool submit = true, Func<string, bool>? recipient = null)
         {
             string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data); var startup = Startup = new HostStartupScene(data); Screen = new(1024, 768); Assert.True(Screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(Screen);
             Menu = new(startup, Screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
@@ -68,12 +68,25 @@ public sealed class HostChatWindowsTests
                 Text = token => throw new InvalidOperationException("안정 Chat 문자열이 아닌 포인터:" + token), Translate = value => value,
                 FrameCount = type => type >= 70 && type - 70 < _assets.Definitions.Count ? _assets.Definitions[(int)type - 70].Clusters.Count : 0,
                 FrameHeight = (type, frame) => BinaryPrimitives.ReadInt16LittleEndian(_shapes.SquidHeader((int)type - 70, (int)frame).AsSpan(0x1a, 2)),
-                Recipient = value => value is "" or "allies", SendChat = submit ? (manager, value) => Sent.Add((manager, value)) : null,
+                Recipient = recipient ?? (value => value is "" or "allies"), SendChat = submit ? (manager, value) => Sent.Add((manager, value)) : null,
                 Config = startup.Configuration.GetInt, BaseHandle = help.Handle,
             });
         }
         /// <summary>최종 owner 반납 뒤 기존 실제 HTML/편집 저장소도 정리한다.</summary>
         public void Dispose() { Chat.Dispose(); Html.CloseAll(); Entry.Dispose(); }
+    }
+    /// <summary>실제 Chat 입력창에서 전투 대상 접두를 추가·제거하고 본문을 보존한다.</summary>
+    [Fact]
+    public void MetaBattleModeChangesActualChatRecipient()
+    {
+        using var scene = new Scene(recipient: value => value is "" or "BATTLE ");
+        uint root = scene.Chat.Create(); var node = Assert.IsType<HudChatNode>(scene.Tree.Node(root));
+        uint payload = scene.Globals.Store("hello"); scene.Tree.InputHooks.Handle!(root, 0x02000115, 0, payload);
+        var game = new ClientGameplayGlobals(); game.Player.PlayerKnown = 0; var challenge = new ClientChallengeGlobals(); int refreshed = 0;
+        ClientMetaBattleChat.RefreshMode(challenge, game, scene.Globals, 1, value => value, scene.Chat.Window.ChangeRecipient, () => refreshed++);
+        Assert.Equal("BATTLE :hello", scene.Entry.ReadEntryText(node.Console));
+        ClientMetaBattleChat.RefreshMode(challenge, game, scene.Globals, 0, value => value, scene.Chat.Window.ChangeRecipient, () => refreshed++);
+        Assert.Equal("hello", scene.Entry.ReadEntryText(node.Console)); Assert.Equal(2, refreshed);
     }
     /// <summary>전체 실제 자식 생성/가상 부착/그리기·입력·controlled payload와 HTML 닫기 경계를 확인한다.</summary>
     [Fact]

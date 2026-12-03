@@ -11,6 +11,15 @@ public sealed partial class ClientHostGame
     private HostChatWindows? _nativeChatWindows;
     /// <summary>현재 같은 Console/로그/controlled 메뉴의 실제 공장이다.</summary>
     public HostChatWindows NativeChatWindows => _nativeChatWindows ?? throw new InvalidOperationException("실제 Chat UI 공장 미설치");
+    /// <summary>현재 Chat 창의 전투 대상과 같은 전투 참가자 목록을 원문 순서로 갱신한다.</summary>
+    private void RefreshNativeMetaBattleChatMode(uint mode)
+    {
+        _ = _mainMenu ?? throw new InvalidOperationException("메타 Chat 대상의 실제 메뉴 미설치");
+        _ = _htmlMenus ?? throw new InvalidOperationException("메타 Chat 대상의 실제 메뉴 장치 미설치");
+        ClientMetaBattleChat.RefreshMode(_challenge, _gameplay, _chatWindowGlobals, mode,
+            TranslateNativeChatText, (token, text, operation) => NativeChatWindows.Window.ChangeRecipient(token, text, operation),
+            () => ClientMetaBattleChat.RefreshMembers(_challenge, _gameplay, _chatGlobals.Channels));
+    }
     /// <summary>현재 Root/표면/manager/커서 주소만 사용 시점에 조회한다.</summary>
     private uint ReadNativeChatWindowGlobal(uint address) => address switch
     {
