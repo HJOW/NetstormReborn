@@ -2538,3 +2538,9 @@ elecpj/tests/fixtures/root-server-list-crt-20261203.tsv -text whitespace=-blank-
 elecpj/tools/root-server-list-crt-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-challenge-state-cpp-20261203.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tools/root-challenge-state-probe.cpp text eol=lf
+# 시나리오 기대 JSON과 CCh 주기 관측의 해시를 Windows 체크아웃에서도 유지한다.
+elecpj/tests/fixtures/editor-scenario-model-cpp.json text eol=lf
+elecpj/tests/fixtures/editor-scenario-controller-cpp.json text eol=lf
+elecpj/tests/fixtures/root-challenge-periodic-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-challenge-periodic-cpp-20261204.json text eol=lf
+elecpj/tools/root-challenge-periodic-probe.cpp text eol=lf

@@ -1,0 +1,13 @@
+{
+  "cppCommit": "7087ed4d688d3a77b3f8f8684bb3fd92709586ef",
+  "sourceSha256": "4f0c7432ab5a10a2ba5a2b39a140d0cdfcd721b1ad910589dbe5f9d0fd113862",
+  "probeSha256": "d0770f7281ed279641910efca90ab20f4c249affa4e155f1fc6f440a408b7c6f",
+  "executableSha256": "6261a438fba3731e8ab84443686731064891bcca5245590f2153ecfa52c705ac",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "9c8b88e460d282a4dec07be65fdeab57bcb905ce197e3592199d6c0238949a23",
+  "rows": 21,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "normalization": "Tick의 활성 참가자+6c CRT clock4BYTE만 0. 나머지 CCh/공유 scratch 전체 BYTE와 난수 상태는 원본 출력 그대로.",
+  "note": "현재 CPP ChallengePeriodic 본문을 직접 호출한 관측. 게임/GUI/소켓 IO 없음. 원본 x86 실행 동일성으로 세지 않는다."
+}
