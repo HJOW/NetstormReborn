@@ -491,7 +491,7 @@ public static class ClientPacketDispatch
             Pop = (_, _, _, _) => throw new InvalidOperationException("메타 전투 생성의 실제 가상 부모 미연결(R6)"),
             // 같은 객체/지연10 Rig 생성 장치다. 실제 Rig 장치가 없으므로 명시 실패한다.
             Animate = (_, _) => throw new InvalidOperationException("메타 전투 생성의 실제 Rig 미연결(R6)"),
-        });
+        }, () => surface.Storage.OwnerMode.Challenge);
         // 0x24 메타 전투 삭제를 같은 기본 표에 잇는다. CS·진단·로그는 실제 장기 장치이며 하차는 후속에 묶는다. 0.979에서 추가됐다.
         ClientMetaBattleRemove.Install(packet, new ClientMetaBattleRemoveHooks
         {

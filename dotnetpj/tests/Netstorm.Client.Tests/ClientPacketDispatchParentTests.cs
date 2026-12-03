@@ -1283,6 +1283,7 @@ public sealed class ClientPacketDispatchParentTests
     public void ParentCreateLogsExistingBattleOnly()
     {
         var scene = new Scene();
+        scene.Surface.Storage.OwnerMode.Challenge = true;
         scene.Challenge.Prepare();
         scene.Challenge.Battle(2).Span[0] = 1;
         var logs = new List<(uint Code, string Text)>();
@@ -1295,6 +1296,7 @@ public sealed class ClientPacketDispatchParentTests
     public void ParentCreateWritesRecordBeforeBattleType()
     {
         var scene = new Scene();
+        scene.Surface.Storage.OwnerMode.Challenge = true;
         scene.Challenge.Prepare();
         scene.Challenge.Battle(3).Span[0] = 0;
         var logs = new List<(uint Code, string Text)>();
@@ -1304,6 +1306,25 @@ public sealed class ClientPacketDispatchParentTests
         Assert.Equal(3u, BinaryPrimitives.ReadUInt32LittleEndian(scene.Challenge.Battle(3).Span.Slice(4, 4)));
         Assert.Empty(logs);
     }
+    /// <summary>메타맵이 아니면 CS와 패킷 본문을 읽지 않고 그대로 돌아간다.</summary>
+    [Fact]
+    public void ParentCreateSkipsOutsideMetamap()
+    {
+        var scene = new Scene(); var dispatch = Build(scene, _ => { });
+        dispatch.InvokeDirect(0x23, 9, null, CreatePacket(3));
+        Assert.Empty(scene.Assertions); Assert.Equal(0u, scene.Challenge.Current);
+    }
+
+    /// <summary>메타맵에서는 빠진 CS를 원본 위치에서 진단하고 가짜 기록을 만들지 않는다.</summary>
+    [Fact]
+    public void ParentCreateDiagnosesMissingCurrentChallenge()
+    {
+        var scene = new Scene(); scene.Surface.Storage.OwnerMode.Challenge = true;
+        var dispatch = Build(scene, _ => { });
+        Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x23, 9, null, CreatePacket(3)));
+        Assert.Equal(new uint[] { 0xce6 }, scene.Assertions); Assert.Equal(0u, scene.Challenge.Current);
+    }
+
     /// <summary>0x24 없는 전투는 로그만 남기고 조용히 돌아간다. 0.979에서 추가됐다.</summary>
     [Fact]
     public void ParentRemoveLogsMissingBattleOnly()

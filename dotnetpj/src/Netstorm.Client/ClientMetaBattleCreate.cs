@@ -166,7 +166,8 @@ public static class ClientMetaBattleCreate
     /// <summary>0x23의 원문 빈 observer·버전·고정 길이와 고정 F를 설치한다. 0.958에서 추가됐다.</summary>
     /// <param name="dispatch">같은 장기 분배기의 실제 공유 표다.</param>
     /// <param name="hooks">실제 CS·진단·공장·표시 장치다.</param>
-    public static void Install(RawPacketDispatch dispatch, ClientMetaBattleCreateHooks hooks)
+    /// <param name="metamap">현재 메타맵 모드다. 없으면 독립 본문의 기존 호출 계약을 유지한다.</param>
+    public static void Install(RawPacketDispatch dispatch, ClientMetaBattleCreateHooks hooks, Func<bool>? metamap = null)
     {
         ArgumentNullException.ThrowIfNull(dispatch);
         ArgumentNullException.ThrowIfNull(hooks);
@@ -174,7 +175,16 @@ public static class ClientMetaBattleCreate
         dispatch.Observe(Type, static _ => { });
         dispatch.Version(Type, 1, 0);
         dispatch.RequireLength(Type, FixedLength);
-        // 같은 mutable frame을 실제 생성 본문에 전달한다.
-        dispatch.RegisterCanonicalDirect(Type, NativeEntry, (_, _, packet) => Receive(hooks, packet));
+        // 현재 모드와 CS 진단을 원본 수신 부모 순서로 확인한 뒤 같은 mutable frame을 전달한다.
+        dispatch.RegisterCanonicalDirect(Type, NativeEntry, (_, _, packet) =>
+        {
+            if (metamap is not null)
+            {
+                if (!metamap()) return;
+                if (Need(hooks.Challenge).Current == 0)
+                    NeedDelegate(hooks.Assertion)("CS", ".\\State.cpp", 0xce6);
+            }
+            Receive(hooks, packet);
+        });
     }
 }
