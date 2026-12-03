@@ -51,9 +51,9 @@ public sealed class ClientPacketDispatchParentTests
     /// <summary>같은 장기 Client 장치로 실제 분배기를 묶는다.</summary>
     private static RawPacketDispatch Build(Scene scene, Action<Memory<byte>> receive, Func<uint>? recordRequested = null, Action<string>? openRecord = null,
         Func<string, int>? config = null, Action<uint, string>? diagnosticLog = null, Action<string>? tell = null,
-        ClientNsInfoGlobals? nsInfo = null, Action? saveServers = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action<uint, uint>? updateMetaParticipant = null, Action? refreshMetaInfo = null) => ClientPacketDispatch.Build(
+        ClientNsInfoGlobals? nsInfo = null, Action? saveServers = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action<uint, uint>? updateMetaParticipant = null, Action? refreshMetaInfo = null, Func<string, string>? translateMetaSail = null) => ClientPacketDispatch.Build(
         DispatchHooks(), scene.Game, scene.Connections, scene.Surface, scene.Chat, receive,
-        (expression, file, line) => scene.Assertions.Add(line), ActivityHooks(), scene.Challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo);
+        (expression, file, line) => scene.Assertions.Add(line), ActivityHooks(), scene.Challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, translateMetaSail: translateMetaSail);
     /// <summary>같은 장부로 실제 수송을 만들고 소유 중인 현재 연결을 돌려준다. Source 선택·복제·연결 효과가 같은 실제 장치를 쓰는지 대조한다.</summary>
     private static CompositeMissionTransport MakeOwnedConnection(Scene scene, out PacketConnection connection)
     {
@@ -999,6 +999,32 @@ public sealed class ClientPacketDispatchParentTests
         Assert.Equal((byte)'b', record.Span[9]);
         Assert.Equal(0, record.Span[10]);
     }
+    /// <summary>0x88은 같은 현재 TYPE의 기술 합계와 번역으로 이름표를 만든 뒤 참가자와 NSInfo를 순서대로 갱신한다.</summary>
+    [Fact]
+    public void ParentNameUsesCurrentTranslationAndTypeWeight()
+    {
+        var scene = new Scene(); Assert.True(scene.Challenge.Prepare());
+        scene.Surface.Storage.Types.AddRange([new OriginalTypeRecord { TechBitIndex = 2, Level = 7 }]);
+        Memory<byte> record = scene.Challenge.Participant(2);
+        BinaryPrimitives.WriteUInt32LittleEndian(record.Span, 2);
+        BinaryPrimitives.WriteUInt32LittleEndian(record.Span[4..], 0x1234);
+        record.Span[0x64] = 1; record.Span[0x58] = 4; record.Span[0x59] = 3; record.Span[0x5a] = 4;
+        System.Text.Encoding.Latin1.GetBytes("Pilot").CopyTo(record.Span[0x26..]);
+        var calls = new List<string>();
+        var dispatch = Build(scene, _ => { }, updateMetaParticipant: (id, mask) => calls.Add($"참가자:{id}:{mask}"),
+            refreshMetaInfo: () => calls.Add("정보"), translateMetaSail: text => { calls.Add("번역"); return text; });
+        dispatch.InvokeDirect(0x88, 9, null, NamePacket(0x1234, "Ab"));
+        int end = record.Span[0xd8..].IndexOf((byte)0);
+        Assert.Equal("~j~aAb:~wPilot\n~yLevel ~w11 ~yRank ~w5\n", System.Text.Encoding.Latin1.GetString(record.Span.Slice(0xd8, end)));
+        Assert.Equal(new[] { "번역", "참가자:2:255", "정보" }, calls);
+        // TYPE 변경 뒤 고정 수신기가 같은 현재 표를 다시 읽는다.
+        scene.Surface.Storage.Types[0].Level = 1; calls.Clear();
+        dispatch.InvokeDirect(0x88, 9, null, NamePacket(0x1234, "Ab"));
+        end = record.Span[0xd8..].IndexOf((byte)0);
+        Assert.Contains("Level ~w5", System.Text.Encoding.Latin1.GetString(record.Span.Slice(0xd8, end)));
+        Assert.Equal(new[] { "번역", "참가자:2:255", "정보" }, calls);
+    }
+
     /// <summary>0x67 무효 전투는 로그만 남기고 저장 관문 앞에서 멈춘다. 바깥 복사는 먼저 수행된다. 0.977에서 추가됐다.</summary>
     [Fact]
     public void ParentOptionsLogsInvalidBattleOnly()

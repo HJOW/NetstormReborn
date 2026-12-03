@@ -56,7 +56,7 @@ public static class ClientCampaignTransport
     /// <param name="leaveMetaBattle">현재 전투 객체의 실제 Rig 하차다.</param>
     /// <param name="forgetMetaChat">현재 채팅 저장소의 참가자 망각이다.</param>
     /// <param name="leaveMetaParticipant">현재 참가자 객체의 방향별 Rig 하차다.</param>
-    /// <param name="translateMetaSail">현재 항해 오류의 표시용 번역이다.</param>
+    /// <param name="translateMetaSail">현재 메타 안내와 참가자 이름표의 표시용 번역이다.</param>
     /// <param name="noteMetaSail">현재 객체에 항해 오류 안내를 붙인다.</param>
     /// <returns>같은 기본 표를 채우고 Source 장부에 공개한 실제 수송이다.</returns>
     public static CompositeMissionTransport Make(

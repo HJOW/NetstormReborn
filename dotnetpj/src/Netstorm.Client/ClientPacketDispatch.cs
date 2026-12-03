@@ -29,8 +29,8 @@ public static class ClientPacketDispatch
         public Action<uint>? ForgetChat;
         /// <summary>현재 참가자 객체의 실제 방향별 Rig 하차다.</summary>
         public Action<uint, bool>? LeaveParticipant;
-        /// <summary>현재 언어표와 표시 바이트로 항해 오류를 번역한다.</summary>
-        public Func<string, string>? TranslateSail;
+        /// <summary>현재 언어표와 표시 바이트로 메타 안내와 참가자 이름표를 번역한다.</summary>
+        public Func<string, string>? TranslateText;
         /// <summary>현재 객체와 번역된 문구의 실제 안내 표시다.</summary>
         public Action<uint, string>? NoteSail;
     }
@@ -55,7 +55,7 @@ public static class ClientPacketDispatch
     /// <param name="forgetMetaChat">현재 채팅 저장소의 참가자 망각이다.</param>
     /// <param name="leaveMetaParticipant">현재 참가자 객체의 방향별 Rig 하차다.</param>
     /// <param name="noteMetaSail">현재 객체에 항해 오류 안내를 붙인다.</param>
-    /// <param name="translateMetaSail">현재 항해 오류의 표시용 번역이다.</param>
+    /// <param name="translateMetaSail">현재 메타 안내와 참가자 이름표의 표시용 번역이다.</param>
     /// <returns>장기 기본 표·41h·로그인·설정·버전·기술·변수·Native gameplay 묶음이 설치된 실제 분배기다.</returns>
     /// <remarks>2026-11-23 0.897에서 R4-6 전송·수신 묶음용으로 추가하고 0.898에서 설정·버전·기술·변수 묶음을, 0.899에서 Native gameplay 6종 묶음을, 0.934에서 장기 기본 18행을, 0.964에서 Carrier/Construction 묶음을, 0.966에서 장기 CS 묶음(0x7b·0x7c)을, 0.969에서 연결 종료 2번을, 0.970에서 전투 시작 1a/1b를, 0.971에서 로컬 서버 발견 0x66·메타 geometry 0x26을, 0.973에서 챌린지 로그인 응답 0x1d를, 0.974에서 Root 로그인 응답 0x0f를, 0.975에서 전투 설명 0x71·참가자 제거 0x21을, 0.977에서 참가자 이름 0x88·전투 옵션 0x67을, 0.978에서 참가자 추가 0x20·참가자 이동 0x22를, 0.979에서 전투 생성 0x23·전투 제거 0x24·항해 오류 0x25를 이었다. 근거: R4-6 남음의 "공통 41h가 Root.ReceiveNativePacketChat을 부르는 전송 설치"와 "NativeLoginPacketReceivers의 실제 MonoGame Root 설치 호출"과 InstallClientPacketDefaults의 기본 18행·Carrier/Construction 고정 F·장기 CS·2번·1a/1b·0x66·0x26·0x1d·0x0f·0x71·0x21·0x88·0x67·0x20·0x22·0x23·0x24·0x25 수신기다. 호스트는 10.78만 다루므로 판본을 고정한다. 종료/닫기/반납은 R11 수송에서 잇는다.</remarks>
     public static RawPacketDispatch Build(
@@ -121,7 +121,7 @@ public static class ClientPacketDispatch
     /// <param name="forgetMetaChat">현재 채팅 저장소의 참가자 망각이다. 없으면 선택 위치에서 실패한다.</param>
     /// <param name="leaveMetaParticipant">현재 참가자 객체의 방향별 Rig 하차다. 없으면 선택 위치에서 실패한다.</param>
     /// <param name="noteMetaSail">현재 객체에 항해 오류 안내를 붙인다.</param>
-    /// <param name="translateMetaSail">현재 항해 오류의 표시용 번역이다. 없으면 선택 위치에서 실패한다.</param>
+    /// <param name="translateMetaSail">현재 메타 안내와 참가자 이름표의 표시용 번역이다. 없으면 선택 위치에서 실패한다.</param>
     public static void InstallDefaults(
         RawPacketDispatch packet,
         ClientGameplayGlobals game,
@@ -155,7 +155,7 @@ public static class ClientPacketDispatch
         ArgumentNullException.ThrowIfNull(activity);
         ArgumentNullException.ThrowIfNull(challenge);
         MetaDisplayDevices metaDevices = MetaDevices.GetValue(packet, static _ => new());
-        metaDevices.RefreshObject = refreshMetaObject; metaDevices.UpdateBattle = updateMetaBattle; metaDevices.UpdateParticipant = updateMetaParticipant; metaDevices.RefreshInfo = refreshMetaInfo; metaDevices.CreateBattle = createMetaBattle; metaDevices.LeaveBattle = leaveMetaBattle; metaDevices.ForgetChat = forgetMetaChat; metaDevices.LeaveParticipant = leaveMetaParticipant; metaDevices.TranslateSail = translateMetaSail; metaDevices.NoteSail = noteMetaSail;
+        metaDevices.RefreshObject = refreshMetaObject; metaDevices.UpdateBattle = updateMetaBattle; metaDevices.UpdateParticipant = updateMetaParticipant; metaDevices.RefreshInfo = refreshMetaInfo; metaDevices.CreateBattle = createMetaBattle; metaDevices.LeaveBattle = leaveMetaBattle; metaDevices.ForgetChat = forgetMetaChat; metaDevices.LeaveParticipant = leaveMetaParticipant; metaDevices.TranslateText = translateMetaSail; metaDevices.NoteSail = noteMetaSail;
         ClientPacketDefaultObservers.Install18(packet, surface.Storage);
         ClientChatPacketReceiver.Install(game, surface, connections, chat, packet, receive);
         NativeLoginPacketReceivers.Install(game, connections, packet, assertion, activity);
@@ -378,15 +378,15 @@ public static class ClientPacketDispatch
             // 현재 공유 NSInfo 장치이며 미설치 시 선택 위치에서 실패한다.
             RefreshInfo = () => (metaDevices.RefreshInfo ?? (() => throw new InvalidOperationException("메타 참가자 제거의 실제 NSInfo 갱신 미연결(R6)")))(),
         });
-        // 0x88 참가자 이름을 같은 기본 표에 잇는다. CS 조회·복사는 실제 장기 장치이며 번역·등급·표시·NSInfo는 후속에 묶는다. 0.977에서 추가됐다.
+        // 0x88 참가자 이름을 같은 기본 표·현재 번역·TYPE 등급·참가자/NSInfo 장치에 잇는다.
         ClientMetaParticipantName.Install(packet, new ClientMetaParticipantNameHooks
         {
             // 같은 실제 CS 참가자40 기록 owner다.
             Challenge = challenge,
-            // 원문 표시 부호화의 실제 번역 장치다. 실제 번역 장치가 없으므로 명시 실패한다.
-            Translate = _ => throw new InvalidOperationException("메타 참가자 이름의 실제 번역 미연결(R6)"),
-            // 같은 Core 10BYTE의 실제 등급 합계 장치다. 실제 등급 장치가 없으므로 명시 실패한다.
-            Weight = _ => throw new InvalidOperationException("메타 참가자 이름의 실제 등급 합계 미연결(R6)"),
+            // 항해 오류와 같은 현재 언어표를 매 호출 다시 조회한다.
+            Translate = text => (metaDevices.TranslateText ?? (_ => throw new InvalidOperationException("메타 참가자 이름의 실제 번역 미연결(R6)")))(text),
+            // 같은 실제 TYPE의 현재 기술 비트와 등급을 원문 순서로 조회한다.
+            Weight = core => ClientMetaCoreWeight.Weight(core.Span, () => surface.Storage.Types.Count, index => (surface.Storage.Types[index].TechBitIndex, surface.Storage.Types[index].Level)),
             // 지정 참가자의 현재 실제 표시 장치이며 미설치 시 선택 위치에서 실패한다.
             Update = (id, mask) => (metaDevices.UpdateParticipant ?? ((_, _) => throw new InvalidOperationException("메타 참가자 이름의 실제 표시 갱신 미연결(R6)")))(id, mask),
             // 현재 공유 NSInfo 장치를 조회한다.
@@ -542,7 +542,7 @@ public static class ClientPacketDispatch
             // 같은 실제 자기 구독자 번호 owner다.
             Subscriber = game.Subscribers?.MySubscriber ?? throw new InvalidOperationException("메타 항해 오류의 실제 구독자 미연결"),
             // 오류 1~4의 원문을 한 번 번역하는 표시 장치다. 실제 번역 장치가 없으므로 명시 실패한다.
-            Translate = message => (metaDevices.TranslateSail ?? (_ => throw new InvalidOperationException("메타 항해 오류의 실제 번역 미연결(R6)")))(message),
+            Translate = message => (metaDevices.TranslateText ?? (_ => throw new InvalidOperationException("메타 항해 오류의 실제 번역 미연결(R6)")))(message),
             // 현재 기록+b8의 같은 객체에 현재 실제 안내 장치를 연결한다.
             Note = (id, text) => (metaDevices.NoteSail ?? ((_, _) => throw new InvalidOperationException("메타 항해 오류의 실제 안내 미연결(R6)")))(id, text),
             // 오류 5~7의 원문 Tell 섹션을 실행한다. 호출자 알림 장치를 공유한다.
