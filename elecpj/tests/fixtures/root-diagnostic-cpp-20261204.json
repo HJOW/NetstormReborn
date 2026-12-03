@@ -1,0 +1,20 @@
+{
+  "cppCommit": "344cf3393dc0bb06f0a80916b62e8a4ea69c6160",
+  "sourceSha256": {
+    "RootDiagnostic.cpp": "d3275d1f0520a1f9666503cab9d46dfb15f7fd5fd527bc47b26f35e824f20e51",
+    "RootControl.cpp": "2d1249522ea4ccd166b3ffab28c02745f81c3447d2d32e32518201335d0bf1f2",
+    "RootControl.h": "3a8fd1d5bad37ec09f745947592771be6e2756b1be8feee0dfa1477ffbb3b4c5",
+    "Clock.cpp": "620685c33c5b72c9b8e33c5ec21a39fc1f88709df382d488407bcd3af49cd6c3",
+    "TransceiverTransport.cpp": "8e480396db0f552a18fdd661112045345b83d7ea0ecda17d6040d8be5b1da014",
+    "TransceiverSend.cpp": "736d5a76724467605a91c2cdb501a7a713f8f9b9250f8a67c498b2cdeae45ff6",
+    "SocketDevice.cpp": "4a0ccdcbf1202a74a96dcba16f34c5218551b0296737a3a20e7addb0dae799f4"
+  },
+  "probeSha256": "23c570cd547d467eae562cfc57638d746e9d9a336eea1f3198653e33dbd5a793",
+  "executableSha256": "247f063647c4ee4c5337b584e4f18005b950635fd74b39cb9a4336bda223c8ef",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "4d125e7497239e459f736a630f130bad12b2c13efb8788f99dfac32368d01048",
+  "rows": 32,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 Root 진단32사례. 현재 모든 번호표/카운터/입력/로그·TCP2peer EOF와 역방향TCP개시. 실제 Clock의 정지 상태123.5/125.75를 빌려 두 캡처 순서를 검사한다. source 캐시 주소는 명시127.0.0.1:6799이고 OS소켓은 실제별도포트다. 미작성 reply+8 DWORD만 host입력. 게임/GUI/외부 도메인 없음."
+}

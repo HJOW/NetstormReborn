@@ -132,6 +132,8 @@ class RootSocketDevice {
         this.#unused();const address=addressInput(input);this.#flags=dword(address,16);this.#error=0;
         if((address[0]|(address[1]<<8))!==2||(this.#flags&0x30)!==0x10||!(this.#flags&4)||(this.#flags&2))throw new TypeError('R 송신 연결의 IPv4/client TCP 장치 범위');
         if(!lan(address.subarray(4,8))){this.#error=10013;this.close();return false;}
+        // Windows connect의 목적지0포트는 즉시10049로 실패한다. Node의 비동기 개시 성공으로 남기지 않는다.
+        if(address[2]===0&&address[3]===0){this.#error=10049;this.close();return false;}
         const socket=new net.Socket({allowHalfOpen:true}),record=makeRecord(this,'tcp',socket);this.#record=record;this.#opening=record;this.#tcp(record);socket.setNoDelay(Boolean(this.#flags&0x100));
         try {
             const waiting=this.#flags&1?null:this.#wait(record,()=>record.connected&&!record.closed);

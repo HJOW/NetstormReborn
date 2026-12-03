@@ -6,9 +6,9 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-04 E1686 마감·E1687 진단 검증 통과)
+### 0.1 현재 값 (2026-12-04 E1687 마감)
 
-**상태(2026-12-04):** 전체 잔여 작업 goal을 진행 중이다. E1680 관리자 페이지는 Electron666·정기 웹 Node26/22 각7,143 통과로 마감했다. E1681 전체87h는 CPP TCP2peer50·집중4·lint·E1681~1685 고정본 Electron682/682(611.668초) 통과로 마감했다. 고정 부모(E1682)는 실제 TCP Ready→Start→End/전체87h·관리 파일 결합·집중3·같은 전체 통과로 마감했다. 원격 세션 본문(E1683)은 CPP 순수9/TCP21·집중4·같은 전체 통과로 마감했다. 실제 printf/고정 생성(E1684)은 CPP284·집중2·같은 전체와 정기 웹 Node26 7,143/7,143(898.147초) 통과로 마감했다. 4세션 서버(E1685)도 CPP13·실제0~5 TCPpeer·집중3·같은 전체 통과로 마감했다. E1686 인사/LAN은 CPP TCP2peer24/실제UDP·집중4·연관17·lint·E1686~1687 고정본 Electron691/691(635.270초) 통과로 마감했다. E1687 진단도 CPP32/집중4·같은 전체 통과이며 단위 문서/커밋을 정리 중이다. 전체 목표는 미완료이고 완료 단위마다 로컬 커밋하며 push하지 않는다.
+**상태(2026-12-04):** 전체 잔여 작업 goal을 진행 중이다. E1680 관리자 페이지는 Electron666·정기 웹 Node26/22 각7,143 통과로 마감했다. E1681 전체87h는 CPP TCP2peer50·집중4·lint·E1681~1685 고정본 Electron682/682(611.668초) 통과로 마감했다. 고정 부모(E1682)는 실제 TCP Ready→Start→End/전체87h·관리 파일 결합·집중3·같은 전체 통과로 마감했다. 원격 세션 본문(E1683)은 CPP 순수9/TCP21·집중4·같은 전체 통과로 마감했다. 실제 printf/고정 생성(E1684)은 CPP284·집중2·같은 전체와 정기 웹 Node26 7,143/7,143(898.147초) 통과로 마감했다. 4세션 서버(E1685)도 CPP13·실제0~5 TCPpeer·집중3·같은 전체 통과로 마감했다. E1686 인사/LAN은 CPP TCP2peer24/실제UDP·집중4·연관17·lint·E1686~1687 고정본 Electron691/691(635.270초) 통과로 마감했다. E1687 진단도 CPP32/집중4·같은 전체 통과로 마감했다. E1688 Lifecycle 본문을 작성 중이며 실제 결합/오라클 검사는 후속이다. 전체 목표는 미완료이고 완료 단위마다 로컬 커밋하며 push하지 않는다.
 
 **재개 때 지킬 것(2026-12-03 goal 지시):** 실제 공격·포획·희생·승리의 자동 재현은 캠페인1-1~1-5·스커미시의 아군 AI로만 하고 다른 스테이지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설 검사는 진행한다. 물리 환경·모국어 사람 검수·DN 모딩 결과 대기는 새 근거 없이 완료로 바꾸지 않는다. 원본/CD·기존 분석 자료와 다른 세션의 dotnetpj 변경은 보존하고, 테스트/커밋 번호는 현재 로그에서 다시 확인하며 push하지 않는다.
 
@@ -50,14 +50,14 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
     - 완료: 기존 폴더와 사용자 `CustomMaps`의 무제한 목록(50행 두 열 스크롤, 실제 배포 503개)과 첫 이관 로딩창·진행률(E1526~E1530·E1606), 기존 맵(TEST01)·새 이름 맵의 실제 편집 World(State1/4) 진입·Save as 저장/재열기·Game ▸ Main Menu 복귀·최근 저장 질문 No 삭제(E1585~E1596), 다리 품질·일반/Ctrl 좌클릭·SetOwner·Destroy·다른 TYPE 메뉴·F8 취득/이동(E1597~E1609), 섬 창/21개 후보·드롭·충돌 거부·추가 섬 저장·개별 지형 삭제(E1610~E1618), Test Battle 진입·편집 복귀(E1619·E1620), 시나리오 SP·기술·한글 AI·동맹·브리핑 편집/저장과 Test Battle 반영(E1621~E1625), 특별 복귀의 결과 음악·이어 설치·Guide 요청/제목42(E1626~E1631). 저장본은 cpppj와 양방향으로 열리고(E1602·E1617) 시나리오 저장 바이트도 같다(E1624).
     - 남음: Yes 재접속·LAN 복구 정리(EL-9e 뒤), 새 맵 조작 확인(EL-8b4d), 편집 중 건설·생산 배치 확인(EL-8b3b2). [7.4절](#elecpj-board)
     - 제외: 섬 전체 이동/삭제는 원본에 없어 요구하지 않는다(2026-12-03 사용자 확인, E1618).
-  - **로컬 서버(EL-9a, E1632~E1686):**
+  - **로컬 서버(EL-9a, E1632~E1687):**
     - 대상: cpppj `root` 57단위를 앱 안(메인 프로세스)에 이식한다. 별도 R.exe를 만들지 않는다.
-    - 완료: port41·adapt11·partial1 — 시계·설정·메인 반복·로그/진단·RootDirectory·연결 번호·주소·Node TCP/UDP·Select·Pump·패킷 관찰/기록/등록·Transceiver·라우팅/안내·로그인·서버 목록·CCh 바이트/상태/저장소/실행 부모/wire/참가자/주기·배치/전투 제어 수신·옵션·설명·이동·준비/퇴장·전투 시작/재배치·CCh 로그인·관리자 명령·채팅·실제 관리 파일 저장소·명령 페이지·공통 추출·길드 저장/입력. 실제 루프백 TCP/UDP와 CPP 관측 대조 통과.
-    - 남음: todo4(Server·Lifecycle·main·RootDiagnostic)과 앱 안 서버 기동·로비·LAN 전투(EL-9b~g). 전체87h·고정 함수 표·원격 명령을 마쳤다. 다음 인사/LAN·진단과 최종 OS/서버 owner다.
+    - 완료: port43·adapt11·partial0 — 시계·설정·메인 반복·로그/진단·RootDirectory·연결 번호·주소·Node TCP/UDP·Select·Pump·패킷 관찰/기록/등록·Transceiver·라우팅/안내·로그인·서버 목록·CCh 바이트/상태/저장소/실행 부모/wire/참가자/주기·배치/전투 제어 수신·옵션·설명·이동·준비/퇴장·전투 시작/재배치·CCh 로그인·관리자 명령·채팅·실제 관리 파일 저장소·명령 페이지·공통 추출·길드 저장/입력. 실제 루프백 TCP/UDP와 CPP 관측 대조 통과.
+    - 남음: todo3(Server·Lifecycle·main)과 앱 안 서버 기동·로비·LAN 전투(EL-9b~g). 전체87h·고정 함수 표·원격 명령을 마쳤다. 다음 최종 OS/서버 owner다.
   - **미완성:** 다중 모니터 물리 확인(EL-5c3)·업스케일(EL-6)·MCP(EL-7)·편집 남은 확인(EL-8b3b2·b4d)·특별 복귀 Yes 재접속/LAN 복구 정리(EL-8b3a2b2c·c2)·LAN 서버 나머지와 전송/로비/전투(EL-9a1e·a4d2·a5·EL-9b~g)·10차 버그(EL-10)·ARM64 실제 실행/리눅스·맥 배포(EL-11b3·c·d)·CSP 등 보안 검사(EL-12)·문서(EL-13).
 - **elecpj 원본과의 동일성:** 게임 코어는 webpj의 L2·L3 판정을 공유한다(플랫폼 주입 뒤 웹 기본값 L2 세 화면비0픽셀 E1508, Electron 두 실행의 90/130프레임 화면·덤프 동일 E1516). cpppj와 직접 맞춘 것은 `options.cfg` 왕복(E1513)·해상도 표(E1520)·로그 규칙(E1517)·전체화면 설정 왕복(E1521)이고, Edit 부모 대부분은 원본 x86 관측 입력으로 대조했다(E1527·E1530~E1533·E1535·E1537~E1539). Fort 파일 cpppj 양방향 교차 열기는E1602에서 전체7,269자산/896다리로 확인했다(EL-8c2). 시나리오 저장 바이트(E1621~E1625)와 서버 부품(cpppj 관측 PacketObservers2,770·ParticipantState96·서버 목록 CRT270·CCh 상태162행 등, E1641~E1658)도 대조했다. Electron 창의 cpppj 정지 시각 L2 픽셀 대조는 후속이다.
-- **기준 값(2026-12-04 E1686 마감·E1687 진단 검증 통과)**
-  - **마지막 완료 단위:** E1686 인사/LAN(CPP24·실제TCP/UDP·집중4·연관17·lint·Electron691, [근거](docs/elecpj-root-control-1686-20261204.md)). E1685 실제4세션 서버(CPP13/TCP0~5·집중3·lint·Electron682, [근거](docs/elecpj-root-remote-server-1685-20261204.md)). E1684 실제 printf/고정 생성(CPP284·집중2·lint·Electron682·정기 웹 Node26 7,143, [근거](docs/elecpj-root-remote-printf-1684-20261204.md)). E1683 원격 세션 본문(CPP30·집중4·lint·Electron682, [근거](docs/elecpj-root-remote-session-1683-20261204.md)). E1682 실제 CCh/공유 파일 고정 부모(집중3·실제 TCP Ready→Start→End/87h·파일·Electron682, [근거](docs/elecpj-root-server-components-1682-20261204.md)). E1681 전체87h(CPP TCP2peer50·집중4·lint·Electron682, [근거](docs/elecpj-root-challenge-commands-1681-20261204.md)). E1680 관리자 페이지(CPP38/TCP2peer·집중4·lint·Electron666·정기 웹 Node26/22 각7,143, [근거](docs/elecpj-root-challenge-command-admin-1680-20261204.md)). E1679 명령 공통(CPP83·집중3·lint·Electron666/666, [근거](docs/elecpj-root-command-detail-1679-20261204.md)). E1678 현재 길드/가입 요청(CPP48·집중4·lint·Electron659/659, [근거](docs/elecpj-root-guild-management-1678-20261204.md)). E1677 현재 관리 표/뉴스(CPP41·집중6·lint·Electron659/659, [근거](docs/elecpj-root-shared-files-1677-20261204.md)). E1676 길드 입력/현재 조회. CPP30행의 두 실제 로더/사용자 우선·부분 실패/현재 이름·회원 일치·집중4·lint·Electron649/649·정기 웹 Node26 7,143 통과([근거](docs/elecpj-root-shared-guild-files-1676-20261204.md)). E1687 진단은 CPP32·집중4·같은 전체 통과, 문서/커밋이 다음이다.
+- **기준 값(2026-12-04 E1687 마감)**
+  - **마지막 완료 단위:** E1687 현재 진단/실제 TCP와 고정 제어 생성(CPP32·집중4·연관17·lint·Electron691, [근거](docs/elecpj-root-diagnostic-1687-20261204.md)). E1686 인사/LAN(CPP24·실제TCP/UDP·집중4·연관17·lint·Electron691, [근거](docs/elecpj-root-control-1686-20261204.md)). E1685 실제4세션 서버(CPP13/TCP0~5·집중3·lint·Electron682, [근거](docs/elecpj-root-remote-server-1685-20261204.md)). E1684 실제 printf/고정 생성(CPP284·집중2·lint·Electron682·정기 웹 Node26 7,143, [근거](docs/elecpj-root-remote-printf-1684-20261204.md)). E1683 원격 세션 본문(CPP30·집중4·lint·Electron682, [근거](docs/elecpj-root-remote-session-1683-20261204.md)). E1682 실제 CCh/공유 파일 고정 부모(집중3·실제 TCP Ready→Start→End/87h·파일·Electron682, [근거](docs/elecpj-root-server-components-1682-20261204.md)). E1681 전체87h(CPP TCP2peer50·집중4·lint·Electron682, [근거](docs/elecpj-root-challenge-commands-1681-20261204.md)). E1680 관리자 페이지(CPP38/TCP2peer·집중4·lint·Electron666·정기 웹 Node26/22 각7,143, [근거](docs/elecpj-root-challenge-command-admin-1680-20261204.md)). E1679 명령 공통(CPP83·집중3·lint·Electron666/666, [근거](docs/elecpj-root-command-detail-1679-20261204.md)). E1678 현재 길드/가입 요청(CPP48·집중4·lint·Electron659/659, [근거](docs/elecpj-root-guild-management-1678-20261204.md)). E1677 현재 관리 표/뉴스(CPP41·집중6·lint·Electron659/659, [근거](docs/elecpj-root-shared-files-1677-20261204.md)). E1676 길드 입력/현재 조회. CPP30행의 두 실제 로더/사용자 우선·부분 실패/현재 이름·회원 일치·집중4·lint·Electron649/649·정기 웹 Node26 7,143 통과([근거](docs/elecpj-root-shared-guild-files-1676-20261204.md)). 다음 E1688 Lifecycle는 본문 작성 중이며 실제 검증은 후속이다.
   - **최신 cpppj:** 제품1444·최신 ZIP1431(제품1428, 이후 수정 미포함). 웹 고정 기준선 `225553df`(제품1313)·기존 오라클은 유지한다. 지난 정리 뒤 CP1438~1444를 판정했다: CP1443 표시5행②(E1603, base `329d2ac69`), CP1438/1439 Edit 이관·로딩은 웹①(`UberGump` base `d46d19343`, 두 Edit 파일은 제외 분류 자동 기록)·Electron②(E1604~E1606, elecpj base `d46d19343`·`28e8bc832`), CP1444 0×0 수정은 웹②(E1611, base `7f35da31d`, elecpj는 공유 코어). 2026-12-03 정리 재실행 기준 웹·Electron 판정 필요0이며 LAN 변경은 EL-9f에 남는다([3.6](#cpp-delta)).
   - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,917,430바이트(E1631 재빌드, 크기 관문9,900,000바이트), Electron 번들6,198,725바이트(E1632 재빌드, Git 제외), 공개 자산 매니페스트510파일(RGB BMP 추가), fixture manifest1,340항목.
   - **모딩 진행 범위:** WB가 공통 계약을 주도한다. WB 구현·자동 검증(E1470~E1484)과 cpppj CP-MOD-1~5(1396~1429, CPP–WB 대조 일치)는 끝났고 DN MOD-2~4 결과와의 적합성 대조만 남았다([3.7절](#modding-api)). elecpj는 webpj JS 모드 API를 그대로 쓴다(AGENTS 14차).
@@ -80,7 +80,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다. 끝낸 단위는 [완료 이력 요약](#e951-e1081)에 있다.
 
-1. **elecpj 진행 지점(E1686).** 로컬 서버 root57은 port41·adapt11·partial1·todo4이다. CCh 제어/로그인/관리/채팅·관리 파일 저장소·명령 페이지·공통 추출·길드 저장/입력을 마쳤다. 전체87h/함수 표·원격 명령은 완료했다. 다음 제어/진단 → 최종 OS/서버 owner다. 이후EL-9b~g→EL-6→EL-7→EL-10→EL-11c·d→EL-13이며 사용자/물리 대기는 유지한다. 편집 남은 확인(EL-8b3b2·EL-8b4d)은 LAN과 무관하다. Yes 재접속/복구는EL-9e 뒤다.
+1. **elecpj 진행 지점(E1687).** 로컬 서버 root57은 port43·adapt11·partial0·todo3이다. CCh 제어/로그인/관리/채팅·관리 파일 저장소·명령 페이지·공통 추출·길드 저장/입력을 마쳤다. 전체87h/함수 표·원격 명령은 완료했다. 다음 제어/진단 → 최종 OS/서버 owner다. 이후EL-9b~g→EL-6→EL-7→EL-10→EL-11c·d→EL-13이며 사용자/물리 대기는 유지한다. 편집 남은 확인(EL-8b3b2·EL-8b4d)은 LAN과 무관하다. Yes 재접속/복구는EL-9e 뒤다.
 2. **M4 사용자 확인·제보 후속(3.1절).** 캠페인3-2~3-5·사제 훈련 ‘비밀’·튜토리얼 후반 목표 수행과 한국어 중간 안내·문장 검수, 신규3개 언어 문장 교정(3.9절)은 사용자 직접 확인으로 유지한다.
 3. **물리 환경 대기 — M5(3.2절).** 실제 모니터의 기본 모드 표시·향상 잠금, 모니터 이동/OS 배율, 와이드 전투 육안·청취. headless·원격 결과로 대신하지 않는다.
 4. **모딩 공통 적합성(3.7절14차).** DN MOD-2~4 결과가 나오면 같은 입력으로 대조한다.
@@ -438,7 +438,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 - `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·IPC·권한/외부 링크 정책·문자열 파일 저장·사용자 루트·options.cfg·색표 캐시·오류 로그·종료 게이트·화면/전체화면 IPC·Edit 파일 장치와 목록 IPC, Electron 프로필을 사용자 데이터 루트의 `ElectronProfile`로), `elecpj/preload`(sandbox, `window.netstormHost`의 kind·info·quit·닫기 요청과 제한된 storage·colorCache·log·display·screenMode·editorCatalog·resetAll API만 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import, `platform/`·`host/`·`editor/` 이식 모듈), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools`(대응표 `port-map-seed.mjs`·경계·패키징·실제 창 smoke 도구)와 Windows 배포 bat 둘.
 - 번들은 webpj의 webpack·Terser·ESLint 관문·모드 실행기 플러그인을 빌려 써서 webpack 인스턴스를 하나로 맞춘다. elecpj 번들은 Git에 넣지 않는다(D-EL-1).
-- **elecpj 이식 대응표 210행:** mp73·edit42·host37·legacy1(이식 안 함)·root57(cpppj `cpppj/src/root` 로컬 서버,82파일·약3,700줄). E1686 현재 todo93·partial4·port80·skip12·adapt20·-1(root57은port41·adapt11·partial1·todo4). 원천 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
+- **elecpj 이식 대응표 210행:** mp73·edit42·host37·legacy1(이식 안 함)·root57(cpppj `cpppj/src/root` 로컬 서버,82파일·약3,700줄). E1687 현재 todo92·partial3·port82·skip12·adapt20·-1(root57은port43·adapt11·partial0·todo3). 원천 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
 - **경계 검사:** `webpj/tests/elecpj-separation.test.mjs`(webpj 전체 회귀에 포함)가 `webpj/www`의 elecpj import·require를 막고 webpj 번들 진입·출력을 고정한다.
 
 <a id="elecpj-board"></a>
@@ -458,7 +458,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-6 | 업스케일링(8차)·안티앨리어싱(후순위) | 미착수 |
 | EL-7 | 4차 MCP(WebMCP, 미지원 시 electron-mcp-server) | 미착수·대안 확정(E1515) |
 | EL-8 | Edit(5차 맵 목록·9차 시나리오) | 진행 중(목록·로딩창·편집 Session·저장/cpppj 교차·제품 진입/복귀·입력/다리/다른 TYPE·원본 범위 섬 편집·Test Battle 왕복·시나리오 UI/Test Battle 반영 E1526~E1625, 특별 복귀 결과 음악·이어 설치·Guide/제목42 E1626~E1631 완료; Yes 재접속·LAN 복구 정리(EL-9e 뒤)·새 맵 조작/편집 중 건설 확인 남음) |
-| EL-9 | LAN 멀티(3차·로컬 서버) | 진행 중(로컬 서버 부품 E1632~E1665: EL-9a1a~d·a1e1·a2·a3·a4 일부 완료, root57 중 port41·adapt11·partial1; CCh 본문 나머지·a5·최종 owner와 EL-9b~g 남음) |
+| EL-9 | LAN 멀티(3차·로컬 서버) | 진행 중(로컬 서버 부품 E1632~E1665: EL-9a1a~d·a1e1·a2·a3·a4 일부 완료, root57 중 port43·adapt11·partial0; CCh 본문 나머지·a5·최종 owner와 EL-9b~g 남음) |
 | EL-10 | 10차 멀티·Edit 관련 버그 | 미착수 |
 | EL-11 | 배포 스크립트·패키징 | 일부(a·b1·b2·e E1523~1525 완료, b3 ARM64 실제 실행·c·d 남음) |
 | EL-12 | 보안·CSP·외부 접속 문서 | 일부(EL-0 보안 기본값) |
@@ -539,7 +539,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
       - 완료: EL-9a1a 서버 시계·난수(E1632, FullTime/history·Tick/FPS, [근거](docs/elecpj-root-clock-1632-20261203.md)) · EL-9a1b 설정(E1633, [근거](docs/elecpj-root-configuration-1633-20261203.md)) · EL-9a1c 메인 반복·예약(E1634, [근거](docs/elecpj-root-main-loop-1634-20261203.md)) · EL-9a1d 프로세스 로그·진단(E1635, [근거](docs/elecpj-root-process-trace-1635-20261203.md)). 실제 OS 장치·서버 owner는 EL-9a1e다.
       - [ ] EL-9a1e 최종 owner·Lifecycle/main·RootDirectory/Diagnostic — a2~a5의 실제 모듈과 접합 후 앱 안 서버 기동/정상 종료·reset/실패 반납·실제 OS/사용자 파일을 검사한다. 별도 R.exe를 만들지 않는다.
         - [x] EL-9a1e1 RootDirectory API(E1657 완료) — 실제 CCh view·16h/0Fh 추천/친구·현재 옵션/표/응답 guard를 연결했다. 실제 TCP23BYTE/EOF·집중5·Electron558·lint 통과. 최종 서버 owner는후속. [근거](docs/elecpj-root-directory-1657-20261203.md)
-        - [ ] EL-9a1e2 RootDiagnostic — `RootDiagnostic.cpp`(대응표 todo). 완료 기준: 진단 출력이 cpppj 시험/관측과 같다.
+        - [x] EL-9a1e2 RootDiagnostic(E1687) — CPP32·실제TCP/정지 RootClock 두 캡처·집중4·연관17·lint·Electron691 통과. [근거](docs/elecpj-root-diagnostic-1687-20261204.md)
         - [ ] EL-9a1e3 Server·Lifecycle·main 최종 owner — a2~a5 실제 모듈을 한 owner에 조립하고 실제 host allocator·MSVC CRT clock 대응·OS 로컬 주소/DNS·SharedFileStorage/로그 장치를 연결한다. 완료 기준: 앱 안 서버 기동/정상 종료·reset/실패 반납 검사(별도 R.exe 없음).
     - [x] EL-9a2 소켓·패킷(14단위, E1636~E1653 완료) — `SocketDevice`·`LocalAddressDevice`·`AddressCodec`·`NetworkPump`·`Transceiver*`4·`PacketRecord`·`PacketRegistration`·`PacketObservers`·`ConnectionState`·`Routing`·`RootBroadcast`. 완료 기준: 루프백 접속·패킷 왕복 시험 대응.
       - 세부 완료: EL-9a2a 연결 번호·반납 `ConnectionState`(E1636, [근거](docs/elecpj-root-connection-state-1636-20261203.md)) · EL-9a2b 주소/로컬 조회 `AddressCodec`·`LocalAddressDevice`(E1637, [근거](docs/elecpj-root-address-1637-20261203.md)) · EL-9a2c1 Node TCP `SocketDevice`(E1638, [근거](docs/elecpj-root-tcp-1638-20261203.md)) · EL-9a2c2 UDP/Select/이전(E1639, 실제 루프백17, [근거](docs/elecpj-root-udp-select-1639-20261203.md)) · EL-9a2d `NetworkPump`(E1640, [근거](docs/elecpj-root-network-pump-1640-20261203.md)) · EL-9a2e `PacketObservers`(E1641, CPP2,770관측, [근거](docs/elecpj-root-packet-observers-1641-20261203.md)) · EL-9a2f `PacketRecord`(E1642, [근거](docs/elecpj-root-packet-record-1642-20261203.md)).
@@ -565,7 +565,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
           - [x] EL-9a4d2c4 관리자 페이지(E1680) — CPP TCP2peer38·현재 제재/소켓·전체 페이지/상태/파일 일치. 집중4·lint·Electron666/666·정기 웹 Node26/22 각7,143 통과. [근거](docs/elecpj-root-challenge-command-admin-1680-20261204.md)
           - [x] EL-9a4d2c5 길드/페이지 명령(E1681) — CPP TCP2peer50·집중4·lint·Electron682/682 통과. [근거](docs/elecpj-root-challenge-commands-1681-20261204.md)
         - [x] EL-9a4d2d 함수 표 최종 조립(E1682) — `RootChallengeRuntime`의 모든 실제 본문을 생성 시 한 번 고정했다. 실제 TCP Ready→Start→End/87h·파일 결합·집중3·lint·Electron682 통과. [근거](docs/elecpj-root-server-components-1682-20261204.md)
-    - [ ] EL-9a5 길드·공유 파일·원격 명령(12단위) — `GuildManagement`·`Shared*`5·`RemoteCommand*`3·`RootControl`·`CommandPages`·`CommandDetail.h`. 완료 기준: 해당 시험 대응.
+    - [x] EL-9a5 길드·공유 파일·원격 명령(12단위, E1687 완료) — `GuildManagement`·`Shared*`5·`RemoteCommand*`3·`RootControl`·`CommandPages`·`CommandDetail.h`. 완료 기준: 해당 시험 대응.
       - [x] EL-9a5a 길드(E1678) — `GuildManagement`의 현재 조회/변경·회원/가입 요청·실제 저장. CPP48사례·집중4·lint·E1677~1678 고정본 Electron659/659 통과. [근거](docs/elecpj-root-guild-management-1678-20261204.md)
       - [x] EL-9a5b 공유 파일(E1682 고정 부모 완료) — `SharedFileStorage`·`SharedFiles`·`SharedFilesDetail.h`·`SharedGuildFiles`·`SharedGuildStorage`. 완료 기준: 해당 시험 대응(설치 원본 보존·사용자 Saves 쓰기 포함).
         - [x] EL-9a5b1 실제 파일 저장소(E1672) — `SharedFileStorage`의 사용자/설치 경로·Node 실제 텍스트 stream·blacklist/chatlist/IP writer. CPP36관측·집중5·lint·Electron632/632·정기 웹 Node26/22 각7,143 통과. [근거](docs/elecpj-root-shared-storage-1672-20261204.md)
@@ -579,10 +579,10 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
         - [x] EL-9a5c1 세션 본문(E1683) — CPP 순수9/TCP21의 전체 필드/두 버퍼/이벤트/EOF·집중4·lint·Electron682 통과. 실제 printf는 다음 단위다. [근거](docs/elecpj-root-remote-session-1683-20261204.md)
         - [x] EL-9a5c2 실제 printf/고정 생성(E1684) — CPP284·집중2·lint·Electron682·정기 웹 Node26 7,143 통과. [근거](docs/elecpj-root-remote-printf-1684-20261204.md)
         - [x] EL-9a5c3 실제4세션 서버(E1685) — CPP13/TCP0~5peer·집중3·lint·Electron682 통과. [근거](docs/elecpj-root-remote-server-1685-20261204.md)
-      - [ ] EL-9a5d 제어·명령 페이지 — `RootControl`·`CommandPages`·`CommandDetail.h`. 완료 기준: 해당 시험 대응.
+      - [x] EL-9a5d 제어·명령 페이지(E1687 완료) — `RootControl`·`CommandPages`·`CommandDetail.h`. 완료 기준: 해당 시험 대응.
         - [x] EL-9a5d1 명령 페이지(E1673) — `CommandPages`의 raw BYTE/겹침 치환·현재 파일/달력/존·실제 CCh hook. CPP46행·집중5·lint·Electron649/649 통과. [근거](docs/elecpj-root-command-pages-1673-20261204.md)
         - [x] EL-9a5d2 명령 공통(E1679) — `CommandDetail.h`의 signed 숫자·모듈러 페이지/대문자X쌍. CPP83행·집중3·lint·Electron666/666 통과. [근거](docs/elecpj-root-command-detail-1679-20261204.md)
-        - [ ] EL-9a5d3 Root 제어 — 인사/LAN 본문은 E1686 완료(CPP24·집중4·Electron691/lint, [근거](docs/elecpj-root-control-1686-20261204.md)). 실제 진단 고정 표 E1687·최종 owner는 후속이다.
+        - [x] EL-9a5d3 Root 제어(E1686~1687) — 인사/LAN CPP24·진단 CPP32·실제 고정 표·연관17·Electron691/lint 통과. 최종 앱 owner는 EL-9a1e3. [인사/LAN](docs/elecpj-root-control-1686-20261204.md)·[진단](docs/elecpj-root-diagnostic-1687-20261204.md)
   - [ ] EL-9b TCP 전송 — 메인 프로세스 `net` ↔ 렌더러 MessagePort, LocalTcpTransport·LocalUdpTransport(서버 탐색)·MissionNetwork·MetaConnectionRuntime. 완료 기준: 두 실행본 사이 연결·패킷 왕복과 렌더러 Node 비노출 유지.
   - [ ] EL-9c LAN UI·로비 — UberLan·LanBattleLobby·MultiplayerOptionsWindow·RawMenuMultiplayer·NativeLocalServerLaunch·RawLocalServerDiscovery. 완료 기준: 서버 찾기·입장·로비 조작 검사.
   - [ ] EL-9d 메타 장면 — Native/ClientMeta* 단위. 완료 기준: 메타 장면 전환·표시 검사.

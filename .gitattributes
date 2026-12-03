@@ -2649,3 +2649,7 @@ elecpj/tools/root-remote-server-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-control-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-control-cpp-20261204.json text eol=lf
 elecpj/tools/root-control-probe.cpp text eol=lf
+
+elecpj/tests/fixtures/root-diagnostic-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-diagnostic-cpp-20261204.json text eol=lf
+elecpj/tools/root-diagnostic-probe.cpp text eol=lf

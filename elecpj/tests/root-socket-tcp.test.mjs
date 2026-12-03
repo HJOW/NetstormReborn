@@ -43,6 +43,12 @@ test('TCP 생성/범위/LAN 검사는 OS 연결 성공을 만들지 않고 실�
     await assert.rejects(()=>make().connectStream(codec.parse('tcp,127.0.0.1:1')),/client TCP/u);assert.equal(device.send(new Uint8Array(1)),-1);assert.equal(device.lastError(),10038);
 });
 
+test('CPP 목적지0포트 관측처럼 낮은WORD 절삭 뒤 즉시 실패하고 뒤 peer 조회의10038을 보존한다',async(t)=>{
+    const make=devices(t);
+    // 실제 CPP 직접 관측은 c/cb 각각 flags20/21·error10049이며 열린 OS 핸들은 없다.
+    for(const mode of ['c','cb']){const socket=make();assert.equal(await socket.connectStream(codec.parse('tcp,127.0.0.1:65536,'+mode)),false);assert.equal(socket.isOpen(),false);assert.equal(socket.flags(),mode==='c'?20:21);assert.equal(socket.lastError(),10049);const address=socket.queryPeerAddress();assert.equal(address[0]|address[1]<<8,0);assert.equal(socket.lastError(),10038);assert.equal(socket.flags(),mode==='c'?20:21);}
+});
+
 test('실제 TCP 양방향 BYTE/소유 복사·수신 tail·peer/OS 포트를 보존한다',async(t)=>{
     const{server,client,accepted,port}=await pair(t);assert.equal(server.flags(),0xd2);assert.equal(accepted.flags(),server.flags());assert.equal(accepted.isOpen(),true);assert.equal(client.flags()&0x40,0x40);assert.notEqual(client.handle(),accepted.handle());
     const peer=client.queryPeerAddress();assert.deepEqual([...peer.subarray(4,8)],[127,0,0,1]);assert.equal((peer[2]<<8)|peer[3],port);const local=client.localAddress(),remote=accepted.peerAddress();assert.deepEqual(remote.subarray(0,16),local.subarray(0,16));
