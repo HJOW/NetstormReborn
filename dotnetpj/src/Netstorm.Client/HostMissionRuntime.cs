@@ -6,7 +6,7 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client;
 
 /// <summary>명목 토큰 대신 실제 제품 세션과 같은 물리/장치 묶음을 보유하는 Runtime이다.</summary>
-public sealed class HostMissionRuntime : IDisposable
+public sealed class HostMissionRuntime : IDisposable, IPacketSessionOwner
 {
     /// <summary>실제 현재 Player/월드/프로세스/장치를 소유하는 세션이다.</summary>
     public HostSession Session { get; }
@@ -59,6 +59,8 @@ public sealed class HostMissionRuntime : IDisposable
     public void RetireForState() { Session.ReleasePlayerRecordViewsForState(); Dispose(); }
     /// <summary>현재 실제 owner의 같은 장치 전체를 배송 끝까지 보유한다.</summary>
     internal ConnectionDevicePin Pin() => _lifetime.Pin();
+    /// <summary>패킷 등록 호출도 동일한 실제 외곽 Runtime 반납을 지연한다.</summary>
+    IDisposable IPacketSessionOwner.PinPacketOwner() => Session.Gameplay.PinCurrentRuntime(Session);
     /// <summary>실제 호출이 모두 끝난 뒤 같은 공개/대여를 반납하고 장치 참조 수명을 마친다.</summary>
     private void Finish()
     {

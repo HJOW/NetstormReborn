@@ -253,6 +253,13 @@ public sealed class PacketRegistrationTable
     }
 }
 
+/// <summary>실제 세션 소유자의 명시 반납을 패킷 호출이 끝날 때까지 지연한다.</summary>
+public interface IPacketSessionOwner
+{
+    /// <summary>현재 실제 소유자의 실행 대여를 발급한다.</summary>
+    IDisposable PinPacketOwner();
+}
+
 /// <summary>실제 세션 owner의 약한 대여와 실행 중 강한 pin을 관리한다.사용 후 Dispose한다.</summary>
 public sealed class PacketRegistrationLease : IDisposable
 {
@@ -281,7 +288,9 @@ public sealed class PacketRegistrationLease : IDisposable
     public IDisposable Pin()
     {
         if (!Active || !_owner.TryGetTarget(out object? owner)) throw new InvalidOperationException("반납됐거나 실제 세션보다 오래 남은 패킷 등록");
-        return new CallbackPin(this, owner);
+        IDisposable? ownerPin = (owner as IPacketSessionOwner)?.PinPacketOwner();
+        try { return new CallbackPin(this, owner, ownerPin); }
+        catch { ownerPin?.Dispose(); throw; }
     }
     /// <summary>반납 뒤 finalizer 재호출을 생략한다.</summary>
     public void Dispose() { Detach(); GC.SuppressFinalize(this); }
@@ -292,13 +301,17 @@ public sealed class PacketRegistrationLease : IDisposable
         private PacketRegistrationLease? _lease;
         /// <summary>실행이 끝날 때까지 필요한 실제 세션 전체다.</summary>
         private object? _owner;
+        /// <summary>명시 반납을 지연하는 실제 외곽 Runtime 대여다.</summary>
+        private IDisposable? _ownerPin;
         /// <summary>두 참조를 먼저 보관한 뒤 실행 수를 올린다.</summary>
-        public CallbackPin(PacketRegistrationLease lease, object owner) { _lease = lease; _owner = owner; lease.Calls++; }
+        public CallbackPin(PacketRegistrationLease lease, object owner, IDisposable? ownerPin) { _lease = lease; _owner = owner; _ownerPin = ownerPin; lease.Calls++; }
         /// <summary>중복 반납을 허용하고 owner를 놓기 전에 실행 수를 내린다.</summary>
         public void Dispose()
         {
             if (_lease is not { } lease) return;
-            lease.Calls--; _lease = null; GC.KeepAlive(_owner); _owner = null;
+            lease.Calls--; _lease = null;
+            try { _ownerPin?.Dispose(); }
+            finally { _ownerPin = null; GC.KeepAlive(_owner); _owner = null; }
         }
     }
 }
