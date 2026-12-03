@@ -2600,3 +2600,8 @@ elecpj/tools/root-shared-detail-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-shared-guild-storage-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-shared-guild-storage-cpp-20261204.json text eol=lf
 elecpj/tools/root-shared-guild-storage-probe.cpp text eol=lf
+
+# 길드 입력의 실제 논리 표/조회 관측과 출처 해시를 보존한다.
+elecpj/tests/fixtures/root-shared-guild-files-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-shared-guild-files-cpp-20261204.json text eol=lf
+elecpj/tools/root-shared-guild-files-probe.cpp text eol=lf

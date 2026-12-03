@@ -1,0 +1,15 @@
+{
+  "cppCommit": "46ca7472d43e3d467c41a767e4f21b03a6a53b15",
+  "sourceSha256": {
+    "SharedGuildFiles.cpp": "1e621b4c26f555faeee19d6e62963bc141156cd100477a8fc41d9141b128c7d3",
+    "SharedFiles.h": "4318bd9772ad604039bbf096a0cbaea5693023ab6333ce00f0d87a4669dc67d0"
+  },
+  "probeSha256": "3167b592a5ec325ec4e4a289edbea684a75a660be418132ab7e9723aa476a3eb",
+  "executableSha256": "1150f936c9ab9ed449ae92b8941ce08442d7130b7d4760a10bf26abe8d8cea81",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "250dc51905994c85f15824efd217fa3b69d6f8f5d533ea10c615db5d5a7f11ca",
+  "rows": 30,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 길드13/요청12 입력·사용자 우선/부분 실패의 전체 논리 표와 공개조회5, 총30행. 출력은 독립 길이/DWORD/raw 문자열/회원 직렬화이며 제품 결과 정규화 없음. 원본/게임/GUI/네트워크 없음."
+}
