@@ -72,6 +72,28 @@ public sealed class ClientMetaSpriteDrawTests
         Assert.Equal(0u, challenge.Current);
     }
 
+    /// <summary>Rig가 보유한 깊은 복사본은 원래 참가자 이미지 반납 뒤에도 표시된다.</summary>
+    [Fact]
+    public void DestroyedParticipantCanDrawCopiedRigImageAfterSourceRelease()
+    {
+        var storage = new RawSurfaceStorage(); int sid = storage.Pool.Allocate(SidAllocation.Client);
+        Span<byte> obj = storage.Pool.AllocatedBytes(sid); obj[10] = 108;
+        BinaryPrimitives.WriteUInt16LittleEndian(obj[12..], 1);
+        BinaryPrimitives.WriteUInt32LittleEndian(obj[26..], 0x8002);
+        var challenge = new ClientChallengeGlobals(); Assert.True(challenge.Prepare());
+        byte[] shape = TinyShape(); uint token = challenge.AllocateArray(shape.Length); shape.CopyTo(challenge.ArrayBytes(token));
+        Memory<byte> source = challenge.Participant(0).Slice(0xbc, 20);
+        BinaryPrimitives.WriteUInt32LittleEndian(source.Span[4..], token);
+        BinaryPrimitives.WriteUInt32LittleEndian(source.Span[16..], (uint)shape.Length);
+        byte[] copied = new byte[20]; challenge.CopyImage(copied, source, null); challenge.ClearArray(source);
+        byte[] pixels = new byte[64 * 64]; Array.Fill(pixels, (byte)255);
+        ClientMetaSpriteDraw.Draw(storage, challenge, WorldFrameTables.Create([]), new ShapeDatabase(shape),
+            () => throw new InvalidOperationException(), key => key, sid, new(30, 30), pixels, 64, 64,
+            new(0, 0, 64, 64), 7, 5, 0, qa => { Assert.Equal(1u, qa); return copied; });
+        Assert.Contains((byte)100, pixels); Assert.Throws<InvalidOperationException>(() => challenge.ArrayBytes(token));
+        challenge.ClearArray(copied);
+    }
+
     /// <summary>실제 TYPE 그림 위에 현재 CS 설명을 같은 글꼴과 화면으로 합성한다.</summary>
     [Fact]
     public void BattleDrawUsesActualShapeAndDescriptionFont()
