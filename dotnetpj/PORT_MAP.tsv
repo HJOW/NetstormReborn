@@ -232,10 +232,10 @@ cpppj/src/client/GumpCreate.cpp	Netstorm.Client/Gump/GumpCreate.cs	2155b0f0855c4
 cpppj/src/client/GumpCreate.h	Netstorm.Client/Gump/GumpCreate.cs	2155b0f0855c427a3c6655ed0a42d5e374f464dd	port
 cpppj/src/client/GumpDecoration.cpp	Netstorm.Client/Gump/GumpDecoration.cs	f9a8cfa54009d437fa2ba1630de5284b582bd5ac	port
 cpppj/src/client/GumpDecoration.h	Netstorm.Client/Gump/GumpDecoration.cs	f9a8cfa54009d437fa2ba1630de5284b582bd5ac	port
-cpppj/src/client/GumpDraw.cpp	Netstorm.Client/Gump/GumpDraw.cs	39bc55e914fa14eddeba3641b757ec689abb7a95	port
-cpppj/src/client/GumpDraw.cpp	Netstorm.Client/Gump/GumpPixelTarget.cs	39bc55e914fa14eddeba3641b757ec689abb7a95	port
-cpppj/src/client/GumpDraw.h	Netstorm.Client/Gump/GumpDraw.cs	39bc55e914fa14eddeba3641b757ec689abb7a95	port
-cpppj/src/client/GumpDraw.h	Netstorm.Client/Gump/GumpPixelTarget.cs	39bc55e914fa14eddeba3641b757ec689abb7a95	port
+cpppj/src/client/GumpDraw.cpp	Netstorm.Client/Gump/GumpDraw.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
+cpppj/src/client/GumpDraw.cpp	Netstorm.Client/Gump/GumpPixelTarget.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
+cpppj/src/client/GumpDraw.h	Netstorm.Client/Gump/GumpDraw.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
+cpppj/src/client/GumpDraw.h	Netstorm.Client/Gump/GumpPixelTarget.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/GumpEvents.cpp	Netstorm.Client/Gump/GumpEvents.cs	d9ddcc929d426cd4e6f32b1c78f9d35361e28ad1	port
 cpppj/src/client/GumpEvents.h	Netstorm.Client/Gump/GumpEvents.cs	d9ddcc929d426cd4e6f32b1c78f9d35361e28ad1	port
 cpppj/src/client/GumpFormBinding.cpp	Netstorm.Client/Gump/GumpFormBinding.cs	acc8f3dc02465165c8564d5ae792ddb50ca39c4e	port
@@ -713,8 +713,8 @@ cpppj/src/client/RawUserHighlight.cpp	Netstorm.Client/Input/RawUserHighlight.cs	
 cpppj/src/client/RawUserHighlight.h	Netstorm.Client/Input/RawUserHighlight.cs	8c10b36a227d04c5947c15a69eff79d04876ba8a	port
 cpppj/src/client/RawUserSelection.cpp	Netstorm.Client/Input/RawUserSelection.cs	99ff1a5f4a46e8a65e4d8040b5d8f4a18980aef4	port
 cpppj/src/client/RawUserSelection.h	Netstorm.Client/Input/RawUserSelection.cs	99ff1a5f4a46e8a65e4d8040b5d8f4a18980aef4	port
-cpppj/src/client/Renderer.cpp	Netstorm.Client/Display/DirtyRegions.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	L1
-cpppj/src/client/Renderer.cpp	Netstorm.Client/Display/Renderer.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	port
+cpppj/src/client/Renderer.cpp	Netstorm.Client/Display/DirtyRegions.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	L1
+cpppj/src/client/Renderer.cpp	Netstorm.Client/Display/Renderer.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/Renderer.cpp	Netstorm.Client/Display/RendererDraw.cs	ca0c01ebfceb9801ef1fcdb272deec4dc311a2db	port
 cpppj/src/client/Renderer.h	Netstorm.Client/Display/DirtyRegions.cs	731c9dee99fdaf98338fc54f33c9d62a886251f6	L1
 cpppj/src/client/Renderer.h	Netstorm.Client/Display/RenderScene.cs	731c9dee99fdaf98338fc54f33c9d62a886251f6	port
@@ -2060,7 +2060,7 @@ cpppj/src/client/UberEditor.inc	Netstorm.Game/ClientHostGame.SavedStateRead.cs	6
 cpppj/src/client/SavedStateFileRead.cpp	Netstorm.Game/ClientHostGame.SavedStateRead.cs	caa70291999a5ba7faa788e17b8c64d922e3f80c	session
 cpppj/src/client/GifFileRead.cpp	Netstorm.Client/Display/GifFileRead.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	port
 cpppj/src/client/GifFileRead.h	Netstorm.Client/Display/GifFileRead.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	port
-cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Client/Host/HostBackgroundGifs.cs	44e79e4dcee7f1ccf80dd601468a740628e3255d	port
+cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Client/Host/HostBackgroundGifs.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/RawBackgroundGifControls.h	Netstorm.Client/Host/HostBackgroundGifs.cs	b817a28a03b8ec41423d4e77d675f160346c2957	port
 cpppj/src/client/GifFileRead.cpp	Netstorm.Client/Display/ClientKencloudGlobals.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	port
 cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Game/ClientHostGame.BackgroundGifs.cs	750845400f6c05b51913bd0cde3d7b834ad5b2cc	session
