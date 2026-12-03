@@ -2517,3 +2517,4 @@ cpppj/src/client/NativeMetaSpriteDraw.cpp	Netstorm.Client/NativeMetaSpriteDraw.c
 cpppj/src/client/ClientMetaSpriteDraw.cpp	Netstorm.Client/ClientMetaSpriteDraw.cs	be336598d83e9e32b0be470033afb3ebdd8e41d8	port
 cpppj/src/client/ClientMetaSpriteDraw.cpp	Netstorm.Game/ClientHostGame.WorldDrawing.cs	be336598d83e9e32b0be470033afb3ebdd8e41d8	session
 cpppj/src/client/ClientChallengeImages.cpp	Netstorm.Client/ClientChallengeGlobals.Images.cs	f49b3c24baebfa188189461496986c8a7d3ed824	port
+cpppj/src/client/NativeSpring3d.cpp	Netstorm.Client/NativeSpring3d.cs	4664c37ba7339b92443a6e53894bd83213adf7e9	port

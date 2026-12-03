@@ -2,6 +2,8 @@
   <ItemGroup>
     <!-- cpppj 메타 섬 그림 본체의 독립 541관측을 이 소비자에서 대조한다. -->
     <None Update="Fixtures/meta-sprite-draw-cpp.tsv" TargetPath="X86/meta-sprite-draw-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- cpppj Spring 본체의 독립 1024관측을 같은 소비자에서 대조한다. -->
+    <None Update="Fixtures/native-spring3d-cpp.tsv" TargetPath="X86/native-spring3d-cpp.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <!-- Dude 원문 독립 관측을 사본 없이 현재 재생 소비자에 공유한다. -->
