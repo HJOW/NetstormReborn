@@ -1,0 +1,16 @@
+{
+  "cppCommit": "2113a51ecce636d6bd2fd0e2bbc28891eb8c4172",
+  "sourceSha256": {
+    "CommandPages.cpp": "7fd1be098fb4381b073bd7eb3412f7f4c418225bba5aa890b1d5a1539796286a",
+    "CommandPages.h": "4d852a2db83178f3165dc4de443c753646afb4cb8eb37076968154c431bebfa4",
+    "SharedFileStorage.cpp": "1ad79e4464c57f55a854ef27ab9e88f8aff65f9eed0d217d521e592e6bc8219b"
+  },
+  "probeSha256": "04c8036fbced8d2c2f570772ccdc9a58d0d0ee3dbdbeb92289469c4f10c83b3a",
+  "executableSha256": "87ab4e27ed919f5afc0759acba56449fe1f5cfa216410d90b2788be3300183e1",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "20cad096d79bb4d3b270611dd26cb9aea7fca6f4eb236dae00e71812776aa38c",
+  "rows": 46,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "섹션15·겹침/limit 치환17·signed 정수4·실제 파일 Load6/재읽기1·현재 Expand1과 독립 localtime 입력2, 총46행. 전체 raw BYTE/NUL tail 보존, 출력 정규화 없음. 원본/게임/GUI/네트워크 없음."
+}
