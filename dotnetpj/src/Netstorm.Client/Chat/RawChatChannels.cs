@@ -202,6 +202,18 @@ public sealed class RawChatChannels
         }
     }
 
+    /// <summary>일치하는 모든 기록의 48바이트를 지우며 빈 식별자도 같은 방식으로 처리한다.</summary>
+    /// <param name="subscriber">지울 현재 식별자다.</param>
+    public void Forget(uint subscriber)
+    {
+        // 첫 일치에서 멈추지 않고 원문의 100개 기록을 앞에서부터 방문한다.
+        for (int index = 0; index < Count; ++index)
+        {
+            if (Subscriber(index) == subscriber)
+                Array.Clear(_records, index * Stride, Stride);
+        }
+    }
+
     /// <summary>
     /// 현재 점유 행의 이름·flags·패딩·ID를 전부 반납한다.
     /// </summary>

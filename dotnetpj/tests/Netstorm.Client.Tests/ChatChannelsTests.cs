@@ -192,6 +192,26 @@ public sealed class ChatChannelsTests
         Assert.Equal(3, calls.Count);
     }
 
+    /// <summary>중복·0·높은 식별자도 모든 일치 행만 지우고 관찰 및 현재 사용자 조회를 호출하지 않는다.</summary>
+    [Theory]
+    [InlineData(0u)]
+    [InlineData(0x80000000u)]
+    [InlineData(0xffffffffu)]
+    public void ForgetClearsEveryMatchingFullRecord(uint subscriber)
+    {
+        byte[] records = ChatInput(1);
+        // 앞·중간·마지막 행을 같은 식별자로 구성해 전체 순회를 검증한다.
+        foreach (int index in new[] { 0, 52, 99 }) Put(records, index * RawChatChannels.Stride + 44, subscriber);
+        byte[] expected = (byte[])records.Clone();
+        // 일치한 세 행 외의 이름·플래그·패딩은 그대로 보존한다.
+        foreach (int index in new[] { 0, 52, 99 }) Array.Clear(expected, index * RawChatChannels.Stride, RawChatChannels.Stride);
+        var calls = new List<ChatChannelCall>();
+        var channels = new RawChatChannels(OriginalEdition.Patch1078, records,
+            () => throw new InvalidOperationException("현재 사용자 조회 불필요"), (call, _) => calls.Add(call));
+        channels.Forget(subscriber);
+        Assert.Equal(expected, records); Assert.Empty(calls);
+    }
+
     /// <summary>판본·물리 저장소·현재 getter 누락은 생성 시 거부한다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
     [Fact]
     public void StorageAndEditionContracts()
