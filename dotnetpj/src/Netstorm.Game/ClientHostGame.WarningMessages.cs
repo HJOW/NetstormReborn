@@ -11,6 +11,9 @@ public sealed partial class ClientHostGame
     private HostWarningMessages? _nativeWarnings;
     /// <summary>준비된 실제 메시지 UI만 빌린다.</summary>
     public HostWarningMessages NativeWarnings => _nativeWarnings ?? throw new InvalidOperationException("실제 메시지 UI 미설치");
+    /// <summary>현재 실제 메시지 보드에서 참가자의 상태를 표시하거나 제거한다.</summary>
+    public void SetNativeMetaParticipantStatus(int kind, uint participant, bool enabled) =>
+        ClientMetaParticipantStatus.Set(() => NativeWarnings, kind, participant, enabled);
     /// <summary>범위 밖48f480은 같은 빈 NUL 주소를 반환한다.</summary>
     private static readonly byte[] EmptyWarningPlayerName = [0];
     /// <summary>현재 Player의 이름 주소만 빌리고 첫 NUL은 생성자의 원문 위치에서 읽는다.</summary>

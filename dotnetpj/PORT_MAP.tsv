@@ -2559,3 +2559,4 @@ cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Client/ClientMetaSlotEff
 cpppj/src/client/ClientChatRuntime.cpp	Netstorm.Client/ClientMetaBattleChat.cs	ebdd128bf911bf0f2ba11a32cca34eef8ae251cf	port
 cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Client/ClientMetaBattleChat.cs	a526af5e42bf5ab7d68099f057139f4800125a2c	session
 cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Client/ClientMetaParticipantGuild.cs	a526af5e42bf5ab7d68099f057139f4800125a2c	session
+cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaParticipantStatus.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	session

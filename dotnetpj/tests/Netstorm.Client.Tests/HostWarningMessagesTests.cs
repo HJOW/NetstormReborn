@@ -15,6 +15,23 @@ public sealed partial class HostProductionWindowsTests
             Translate = translate ?? (value => value), GameTimeSeconds = () => 3661, Battle = () => true,
         }, suppressed ?? (() => false), () => { });
     }
+    /// <summary>참가자 상태는 매번 현재 실제 보드를 찾아 종류5를 제거하고 종류3을 표시한다.</summary>
+    [Fact]
+    public void MetaParticipantStatusUsesCurrentActualWarningBoard()
+    {
+        using var scene = new Scene(); using var first = WarningOwner(scene, () => { }); using var second = WarningOwner(scene, () => { });
+        HostWarningMessages current = first; int reads = 0;
+        // UI 교체 후에도 같은 getter가 현재 보드를 선택한다.
+        HostWarningMessages Current() { reads++; return current; }
+        ClientMetaParticipantStatus.Set(Current, 5, 2, true);
+        var old = Assert.IsType<MessageBoardRecord>(first.Lookup(first.Serials[0]));
+        Assert.Equal(5, old.Kind); Assert.Equal(2, old.Player); Assert.Equal(0, old.Parameter);
+        current = second; ClientMetaParticipantStatus.Set(Current, 3, 2, true);
+        var added = Assert.IsType<MessageBoardRecord>(second.Lookup(second.Serials[0]));
+        Assert.Equal(3, added.Kind); Assert.Equal(2, added.Player); Assert.Equal(0, added.Parameter);
+        ClientMetaParticipantStatus.Set(Current, 3, 2, false);
+        Assert.Null(second.Lookup(added.Serial)); Assert.NotNull(first.Lookup(old.Serial)); Assert.Equal(3, reads);
+    }
     /// <summary>같은 기반 노드·글꼴·StyleText로 생성/부착/그리기하고 실제 만료/조각 반납을 실행한다.</summary>
     [Fact]
     public void ActualWarningUsesSharedTextPixelsIdleAndDeferredDeletion()
