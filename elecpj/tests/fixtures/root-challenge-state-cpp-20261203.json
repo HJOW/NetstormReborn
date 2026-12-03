@@ -1,0 +1,11 @@
+{
+  "cppCommit": "958526d962a5fc5387d832d8fb24e7d302e7e914",
+  "cppSourceSha256": "8c336acea63f017ee477d3bee4dfd1feeeb5b74bd8deb882bf65b000ab92302e",
+  "probeSha256": "8e7744b09fe95da196dac0c67614c468212ad7815c1fb96b3da7a059acc2462a",
+  "fixtureSha256": "97f8a0ab132109af4d6275e186991b95620a730e04407e9748723d0898cea4e2",
+  "cases": 3,
+  "rows": 162,
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "host": "HJOW-Athlon",
+  "note": "현재 CPP 생성자의 실제 전체BYTE/float32 IEEE 저장 비트. 게임/GUI/소켓 IO 없음."
+}

@@ -2536,3 +2536,5 @@ elecpj/tests/fixtures/root-participant-cpp-20261203.tsv -text whitespace=-blank-
 elecpj/tools/root-participant-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-server-list-crt-20261203.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tools/root-server-list-crt-probe.cpp text eol=lf
+elecpj/tests/fixtures/root-challenge-state-cpp-20261203.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tools/root-challenge-state-probe.cpp text eol=lf
