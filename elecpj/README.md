@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계(2026-12-04 E1664 완료): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위5/14).** 실제 Edit 목록/최초 이관 로딩창·기존/신규 편집·Save as·메인 메뉴 복귀·다리/객체/섬/지형 편집·Test Battle 진입/복귀·시나리오 편집/저장과 CPP Fort 양방향 교차 열기를 지원한다(E1526~E1631). 내장 서버는root57 중port23·adapt9·partial1(E1632~E1664)이며 실제 TCP/UDP와 CPP 관측을 대조했다. 제어 수신/옵션/설명까지 마쳤고 이동·종료 선행·준비/전투 시작(E1665~1668)을 진행 중이다. 정기 웹 Node26/22 각7,143·Electron591을 통과했다. 나머지 CCh·길드/파일/명령·최종 서버 owner·앱 LAN 전투와 편집 확인·FSR·MCP·버그·비 Windows 배포·보안이 남았다. 자세한 진행/사용자 확인은 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창 시험에는 AGENTS 실행 확인 규칙을 적용한다.
+> 현재 단계(2026-12-04 E1665 완료): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위5/14).** 실제 Edit 목록/최초 이관 로딩창·기존/신규 편집·Save as·메인 메뉴 복귀·다리/객체/섬/지형 편집·Test Battle 진입/복귀·시나리오 편집/저장과 CPP Fort 양방향 교차 열기를 지원한다(E1526~E1631). 내장 서버는root57 중port24·adapt9·partial1(E1632~E1664)이며 실제 TCP/UDP와 CPP 관측을 대조했다. 제어 수신/옵션/설명과 이동까지 마쳤고 종료 선행·준비/전투 시작(E1666~1668)을 마감 중이다. 정기 웹 Node26/22 각7,143·Electron614을 통과했다. 나머지 CCh·길드/파일/명령·최종 서버 owner·앱 LAN 전투와 편집 확인·FSR·MCP·버그·비 Windows 배포·보안이 남았다. 자세한 진행/사용자 확인은 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. Electron 창 시험에는 AGENTS 실행 확인 규칙을 적용한다.
 
 ## 폴더 구조
 

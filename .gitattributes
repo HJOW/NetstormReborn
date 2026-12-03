@@ -2549,3 +2549,8 @@ fonts/Galmuri11-LICENSE.txt -text
 elecpj/tests/fixtures/root-challenge-control-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-challenge-control-cpp-20261204.json text eol=lf
 elecpj/tools/root-challenge-control-probe.cpp text eol=lf
+
+# 이동 관측의 실제 TSV 바이트와 메타데이터/도구 해시를 유지한다.
+elecpj/tests/fixtures/root-challenge-move-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-challenge-move-cpp-20261204.json text eol=lf
+elecpj/tools/root-challenge-move-probe.cpp text eol=lf

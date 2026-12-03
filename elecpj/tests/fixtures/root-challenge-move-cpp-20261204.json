@@ -1,0 +1,12 @@
+{
+  "cppCommit": "dcce0d0a174c8af97998dd0f26c8b3d5a860685c",
+  "sourceSha256": "e682cbd3709928bf5d1139c2412258b0bc26c8127f90fe1d3a5f29ba9fb36dd7",
+  "probeSha256": "4cbeee0cc673aac9262579dd701d4477f44e2b3f5a2a580b6a44b583681b5150",
+  "executableSha256": "aa3c1aa96fa36c5f05e974e7c3556adceec67747e52dce36a5db675d18467770",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "1d4ed2fa3274b40846b32dc4fb3cd28fe52fd724e3523d5824c03fa83d193e12",
+  "rows": 18,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 CPP 이동 receiver18사례의 전체 CCh/scratch/입력/로그. 바이트 정규화·게임·GUI·소켓 IO 없음."
+}
