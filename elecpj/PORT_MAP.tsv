@@ -186,7 +186,7 @@ cpppj/src/root/MainLoop.cpp	root	src/root/main-loop.js	b62f8f9a383ec6630b6172375
 cpppj/src/root/MainSchedule.cpp	root	src/root/main-schedule.js	47d5d1e9da4e0570b4f1ef8e9181c85fe0304913	port	[root-server] E1634 기존예약/정수초 즉시 관문·현재 로그인차단/선택/시각·본문/부분 쓰기와 장기Bind API. 집중6/공유 전체441·Root32·lint. 실제 라우터 owner는후속. docs/elecpj-root-main-loop-1634-20261203.md
 cpppj/src/root/NetworkPump.cpp	root			todo	[root-server]
 cpppj/src/root/PacketObservers.cpp	root	src/root/packet-observers.js	27e5a762cd22f787e7860f5a05d05918da3dbebc	port	[root-server] E1641 송신32종 동적 필드/진단·signed BYTE·하위WORD·현재 재조회. 실제 CPP2770행 전체 BYTE/진단/오류 일치·집중3/Electron475/lint. 최종 등록/서버 owner는 후속. docs/elecpj-root-packet-observers-1641-20261203.md
-cpppj/src/root/PacketRecord.cpp	root			todo	[root-server]
+cpppj/src/root/PacketRecord.cpp	root	main/root-packet-record.js	51ba77f03781f131e658398e14e5a3c769962e74	adapt	[root-server] E1642 사용자 Diagnostics·같은 Clock/현재 주소/sender·21BYTE 접두와 선언 본문·여섯 동기 쓰기/부분 실패·enabled1 NULL·Bind. 집중4/Electron484/lint. 실제 Transport/서버 owner는 후속. docs/elecpj-root-packet-record-1642-20261203.md
 cpppj/src/root/PacketRegistration.cpp	root			todo	[root-server]
 cpppj/src/root/ParticipantState.cpp	root			todo	[root-server]
 cpppj/src/root/ProcessTrace.cpp	root	src/root/process-trace.js	ec7dee19cf79da7380172289e0c6f749c1cb364b	adapt	[root-server] E1635 현재 모드/옵션·1024BYTE/색상/들여쓰기/개행·공유버퍼 재조회/OS writer 바이트 소유·진단NUL/signed/11.01·정상/실패 guard/동기 경고 경계 API. 집중6/공유 전체441·Root32·lint. 실제 사용자 파일/OS 장치는a1e후속. docs/elecpj-root-process-trace-1635-20261203.md
