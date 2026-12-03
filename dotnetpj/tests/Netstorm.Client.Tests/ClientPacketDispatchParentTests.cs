@@ -1260,6 +1260,32 @@ public sealed class ClientPacketDispatchParentTests
         var error = Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x22, 9, null, MovePacket(5, 0, 0, 0)));
         Assert.Contains("표시", error.Message);
     }
+    /// <summary>0x22의 마지막 효과는 현재 Core 장부를 갱신한 뒤 같은 이름표 장치를 실행한다.</summary>
+    [Fact]
+    public void ParentMoveRefreshesCurrentCoreBeforeRebuildingName()
+    {
+        var scene = new Scene(); Assert.True(scene.Challenge.Prepare()); scene.Surface.Storage.OwnerMode.Challenge = true;
+        scene.Game.Player.BattleOwner = 1; scene.Game.Player.PlayerKnown = 1; scene.Game.World.MissionPost = false;
+        BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Participant(1).Span[0xa4..], 1);
+        Memory<byte> peer = scene.Challenge.Participant(3); peer.Span[0x64] = 1;
+        BinaryPrimitives.WriteUInt32LittleEndian(peer.Span[4..], 0x333); BinaryPrimitives.WriteUInt32LittleEndian(peer.Span[0xa4..], 1);
+        peer.Span[0x54] = 0x4a;
+        Memory<byte> moved = scene.Challenge.Participant(2); moved.Span[0x64] = 1;
+        System.Text.Encoding.Latin1.GetBytes("Guild").CopyTo(moved.Span[8..]);
+        System.Text.Encoding.Latin1.GetBytes("Pilot").CopyTo(moved.Span[0x26..]);
+        var calls = new List<string>();
+        var dispatch = Build(scene, _ => { }, updateMetaParticipant: (id, mask) => calls.Add($"참가자:{id}:{mask}"),
+            translateMetaSail: text =>
+            {
+                Assert.Equal(0x333u, BinaryPrimitives.ReadUInt32LittleEndian(scene.Game.CoreData.Records().AsSpan(16)));
+                Assert.Equal(0x4a, scene.Game.CoreData.Records()[20]); calls.Add("번역"); return text;
+            });
+        dispatch.InvokeDirect(0x22, 9, null, MovePacket(2, 1, 0, 0));
+        int end = moved.Span[0xd8..].IndexOf((byte)0);
+        Assert.Contains("Guild", System.Text.Encoding.Latin1.GetString(moved.Span.Slice(0xd8, end)));
+        Assert.Equal(new[] { "참가자:2:255", "번역" }, calls);
+    }
+
     /// <summary>원문 0x23 전투 생성 패킷을 조립한다. 고정 길이 20을 둔다.</summary>
     private static byte[] CreatePacket(byte battle)
     {

@@ -383,7 +383,7 @@ public static class ClientPacketDispatch
             RefreshInfo = () => (metaDevices.RefreshInfo ?? (() => throw new InvalidOperationException("메타 참가자 제거의 실제 NSInfo 갱신 미연결(R6)")))(),
         });
         // 0x88 참가자 이름을 같은 기본 표·현재 번역·TYPE 등급·참가자/NSInfo 장치에 잇는다.
-        ClientMetaParticipantName.Install(packet, new ClientMetaParticipantNameHooks
+        var participantName = new ClientMetaParticipantNameHooks
         {
             // 같은 실제 CS 참가자40 기록 owner다.
             Challenge = challenge,
@@ -395,7 +395,8 @@ public static class ClientPacketDispatch
             Update = (id, mask) => (metaDevices.UpdateParticipant ?? ((_, _) => throw new InvalidOperationException("메타 참가자 이름의 실제 표시 갱신 미연결(R6)")))(id, mask),
             // 현재 공유 NSInfo 장치를 조회한다.
             RefreshInfo = () => (metaDevices.RefreshInfo ?? (() => throw new InvalidOperationException("메타 참가자 이름의 실제 NSInfo 갱신 미연결(R6)")))(),
-        });
+        };
+        ClientMetaParticipantName.Install(packet, participantName);
         // 0x67 전투 옵션을 같은 기본 표와 현재 실제 전역 음향·NSInfo에 잇는다. Uber 재생성은 후속이다.
         ClientMetaBattleOptions.Install(packet, new ClientMetaBattleOptionsHooks
         {
@@ -495,10 +496,10 @@ public static class ClientPacketDispatch
             RefreshInfo = () => (metaDevices.RefreshInfo ?? (() => throw new InvalidOperationException("메타 참가자 이동의 실제 NSInfo 갱신 미연결(R6)")))(),
             // 같은 참가자의 현재 표시 장치를 선택한다.
             Update = (id, mask) => (metaDevices.UpdateParticipant ?? ((_, _) => throw new InvalidOperationException("메타 참가자 이동의 실제 표시 갱신 미연결(R6)")))(id, mask),
-            // 같은 전투 장부 갱신 장치다. 실제 장부 장치가 없으므로 명시 실패한다.
-            RefreshCore = () => throw new InvalidOperationException("메타 참가자 이동의 실제 장부 갱신 미연결(R6)"),
-            // 마지막 현재 CS 이름표 서식 장치다. 실제 표시 장치가 없으므로 명시 실패한다.
-            RebuildName = _ => throw new InvalidOperationException("메타 참가자 이동의 실제 이름표 미연결(R6)"),
+            // 현재 자기 전투와 같은 CS·Core 장부를 원문 관문에서 갱신한다.
+            RefreshCore = () => ClientMetaParticipantAdd.RefreshCore(challenge, game.Player.BattleOwner, game.World.MissionPost, game.Player.PlayerKnown, game.CoreData),
+            // 0x88 수신과 같은 현재 번역·TYPE 장치로 지정 참가자 이름표를 다시 쓴다.
+            RebuildName = id => ClientMetaParticipantName.Rebuild(challenge.Participant(id), participantName),
         });
         // 0x23 메타 전투 생성은 현재 실제 공장 장치를 선택하며 미설치 시 명시적으로 실패한다. 0.979에서 추가하고 1.555에서 실제 장치를 연결했다.
         var battleCreateFallback = new ClientMetaBattleCreateHooks
