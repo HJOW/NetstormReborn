@@ -25,8 +25,8 @@ public sealed partial class HostSession
     /// <summary>Commit 본체가 쓰는 세션 소유 전체 다시 그리기다. Renderer 결선(R5) 전까지 여기서 관찰한다.</summary>
     public UIntBox CameraRedraw { get; } = new();
 
-    /// <summary>Commit 본체가 쓰는 세션 소유 세계 다시 그리기다. Renderer 결선(R5) 전까지 여기서 관찰한다.</summary>
-    public UIntBox CameraWorldRedraw { get; } = new();
+    /// <summary>Commit과 월드가 공유하는 현재 세계 다시 그리기다. 독립 세션도 같은 저장소를 사용한다.</summary>
+    public UIntBox CameraWorldRedraw => _islandChanged;
 
     /// <summary>도달한 누락 장치를 R5·R6 작업으로 미룬다는 명시 실패다.</summary>
     private static T CameraMissing<T>(string name) => throw new InvalidOperationException(name);

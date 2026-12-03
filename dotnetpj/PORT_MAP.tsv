@@ -2547,3 +2547,4 @@ cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaPollDevices.c
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaScenePreparationDevices.cs	8a9279992cdfec9e90596e9d82286e30290d34f5	session
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaSceneMarkerDevices.cs	b3fdb7ddcbf40ce9c60a5a1380323a1ca1253b3f	session
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/ClientMetaSceneLabelDevices.cs	ad271c11286ccdddef09a298bbf054dc52aea0f4	session
+cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaCameraReset.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	session
