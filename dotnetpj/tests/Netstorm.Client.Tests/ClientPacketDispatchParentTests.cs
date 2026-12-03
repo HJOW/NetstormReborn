@@ -51,9 +51,9 @@ public sealed class ClientPacketDispatchParentTests
     /// <summary>같은 장기 Client 장치로 실제 분배기를 묶는다.</summary>
     private static RawPacketDispatch Build(Scene scene, Action<Memory<byte>> receive, Func<uint>? recordRequested = null, Action<string>? openRecord = null,
         Func<string, int>? config = null, Action<uint, string>? diagnosticLog = null, Action<string>? tell = null,
-        ClientNsInfoGlobals? nsInfo = null, Action? saveServers = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null) => ClientPacketDispatch.Build(
+        ClientNsInfoGlobals? nsInfo = null, Action? saveServers = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action<uint, uint>? updateMetaParticipant = null) => ClientPacketDispatch.Build(
         DispatchHooks(), scene.Game, scene.Connections, scene.Surface, scene.Chat, receive,
-        (expression, file, line) => scene.Assertions.Add(line), ActivityHooks(), scene.Challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle);
+        (expression, file, line) => scene.Assertions.Add(line), ActivityHooks(), scene.Challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle, updateMetaParticipant);
     /// <summary>같은 장부로 실제 수송을 만들고 소유 중인 현재 연결을 돌려준다. Source 선택·복제·연결 효과가 같은 실제 장치를 쓰는지 대조한다.</summary>
     private static CompositeMissionTransport MakeOwnedConnection(Scene scene, out PacketConnection connection)
     {
@@ -1371,5 +1371,17 @@ public sealed class ClientPacketDispatchParentTests
         var error = Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x25, 9, null, SailPacket(5)));
         Assert.Contains("표시", error.Message);
         Assert.Equal(["TooManyPirates"], tells);
+    }
+    /// <summary>항해 오류의 안내 뒤 현재 자기 참가자와 ff 마스크를 실제 설치 장치에 전달한다.</summary>
+    [Fact]
+    public void ParentSailUsesInstalledParticipantAfterTell()
+    {
+        var scene = new Scene(); Assert.True(scene.Challenge.Prepare()); Memory<byte> participant = scene.Challenge.Participant(2);
+        BinaryPrimitives.WriteUInt32LittleEndian(participant.Span, 2); BinaryPrimitives.WriteUInt32LittleEndian(participant.Span[4..], 0x1234);
+        scene.Subscribers.MySubscriber.Value = 0x1234; var events = new List<string>();
+        var dispatch = Build(scene, _ => { }, tell: text => events.Add("tell:" + text),
+            updateMetaParticipant: (id, mask) => events.Add($"participant:{id}:{mask}"));
+        dispatch.InvokeDirect(0x25, 9, null, SailPacket(5));
+        Assert.Equal(new[] { "tell:TooManyPirates", "participant:2:255" }, events);
     }
 }

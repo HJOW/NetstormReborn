@@ -50,6 +50,7 @@ public static class ClientCampaignTransport
     /// <param name="existing">재진입 때 같은 실제 전송 owner 묶음이다. 비어 있으면 새로 만든다.</param>
     /// <param name="refreshMetaObject">현재 객체의 실제 가상 표시 갱신이다.</param>
     /// <param name="updateMetaBattle">현재 지정 전투 하나의 실제 갱신이다.</param>
+    /// <param name="updateMetaParticipant">현재 지정 참가자의 실제 갱신이다.</param>
     /// <returns>같은 기본 표를 채우고 Source 장부에 공개한 실제 수송이다.</returns>
     public static CompositeMissionTransport Make(
         ClientGameplayGlobals game,
@@ -66,7 +67,8 @@ public static class ClientCampaignTransport
         Action<bool, PacketConnection, ReadOnlyMemory<byte>, ushort> record,
         MissionNetwork? existing,
         Action<uint>? refreshMetaObject = null,
-        Action<uint>? updateMetaBattle = null)
+        Action<uint>? updateMetaBattle = null,
+        Action<uint, uint>? updateMetaParticipant = null)
     {
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(connections);
@@ -111,7 +113,7 @@ public static class ClientCampaignTransport
         }
 
         ClientPacketDispatch.InstallDefaults(transport.Dispatch, game, connections, surface, chat, receive, assertion, activity, challenge,
-            refreshMetaObject: refreshMetaObject, updateMetaBattle: updateMetaBattle);
+            refreshMetaObject: refreshMetaObject, updateMetaBattle: updateMetaBattle, updateMetaParticipant: updateMetaParticipant);
         connections.PacketSources.Publish(transport);
         return transport;
     }
