@@ -10,14 +10,15 @@ import { EDITOR_GAMEPLAY_MESSAGES } from '../src/editor/session-editor-packets.j
 import { RawLocalMissionState, LocalMissionParentResult } from '../../webpj/www/core/raw-local-mission-state.js';
 import { writeConstructionMoneyPacket } from '../../webpj/www/core/raw-construction-failure-packets.js';
 import { ClientChatWindowGlobals } from '../../webpj/www/core/client-chat-window-globals.js';
+import { withSessionEditorPrefixUi } from '../src/editor/session-editor-prefix-ui.js';
 
 // 실제 Native 준비가 만든 Client를 그대로 서비스 조립에 전달한다. 관측용 별도 Chat을 base에 넣어 실제 Client 선택도 검사한다.
-function scene(t, kind = 'existing') {
+function scene(t, kind = 'existing', entryState = 1, ordinary = false) {
     let native, services;
     const s = editorCheckpointScene(t, kind, ({ game }) => {
-        native = nativeEditorClientScene(t, game); native.context.local.state().current[0] = 1; native.context.local.state().phase[0] = 3;
-        prepareNativeFortState(true, native.context, native.devices);
-        services = makePreparedEditorClientServices(native.context, { localLogin: { campaignOnly: true }, chatGlobals: new ClientChatWindowGlobals() });
+        native = nativeEditorClientScene(t, game); native.context.local.state().current[0] = entryState; native.context.local.state().phase[0] = 3;
+        prepareNativeFortState(!ordinary, native.context, native.devices);
+        services = makePreparedEditorClientServices(native.context, { localLogin: { campaignOnly: true }, chatGlobals: new ClientChatWindowGlobals(), adoptMainMenuFort: ordinary });
         return services;
     });
     return { ...s, native, services };
@@ -28,7 +29,7 @@ function commit(s, prepareUi = () => {}) {
     const local = s.native.context.local, ui = makeSessionEditorInstallUi(s.owner, s.checkpoint);
     new RawLocalMissionState(local.state(), { player: s.owner.playerState }, {
         logState: () => {}, assertion: () => assert.fail('예상 밖 State 진단'), invalidState: () => assert.fail('예상 밖 State'),
-        parentState: () => { ui.prepare(local, s.inputQueue, { hud: () => {}, wallSeconds: () => 100, requestMusic: () => {}, fortPalette: () => {}, islandCount: () => s.owner.islands.count }, prepareUi); return LocalMissionParentResult.Commit; },
+        parentState: () => { ui.prepare(local, s.inputQueue, { hud: () => {}, wallSeconds: () => 100, requestMusic: () => {}, fortPalette: () => {}, islandCount: () => s.owner.islands.count, battleOver: () => s.events.push('battleOver') }, prepareUi); return LocalMissionParentResult.Commit; },
     }).run();
     ui.commit(local); return ui;
 }
@@ -48,6 +49,21 @@ test('준비된 실제 Client의 기존/신규 Session은 같은 Chat/연결표/
             s.session.pumpLocalConnection(); assert.equal(s.events.filter((event) => event === 'sp').length, refresh + 1); assert.equal(s.session.sp(owner), 194162);
         } finally { s.session.dispose(); }
         assert.equal(wire.clientAlive, true); assert.equal(wire.dispatch.snapshotReceiver(0x32), baseline); assert.equal(c.storage.borrowed, false);
+    }
+});
+
+test('비편집 Fort의 State1/2/6은 같은 Native prefix·파일/HUD·공통 확정 뒤에만 공개한다', (t) => {
+    for (const entryState of [1, 2, 6]) { // State3 continuation의1/2와 일반 복귀6의 다음 상태를 각각 검증한다.
+        const s = scene(t, 'existing', entryState, true), c = s.native.context, players = c.players.records();
+        try {
+            assert.equal(s.owner.services.adoptMainMenuFort, true); assert.equal(s.owner.globals.editor, 0); assert.equal(s.owner.globals.missionPost, false); assert.equal(s.owner.loaded, false);
+            c.local.state().current[0] = 3; assert.throws(() => withSessionEditorPrefixUi(s.owner, s.checkpoint, () => {}), /State1\/2/u); c.local.state().current[0] = entryState;
+            withSessionEditorPrefixUi(s.owner, s.checkpoint, () => s.session.synchronizeProductionContents());
+            assert.equal(s.checkpoint.install(s.effects, { value: 0 }, s.files), true); assert.equal(s.owner.loaded, false); const money = s.session.sp(1), ui = commit(s);
+            assert.equal(ui.state.committed, true); assert.equal(s.owner.loaded, true); assert.equal(c.local.state().phase[0], entryState); assert.equal(c.local.state().next[0], entryState === 6 ? 0 : 4); assert.equal(c.players.records(), players);
+            for (const type of [...EDITOR_GAMEPLAY_MESSAGES, 0x41, 0x64, 0x52]) assert.equal(c.editor.transport.dispatch.registration(type).leased, true, '비편집 수신:' + type); // 같은 비편집 Session의 실제50+3 수신 대여를 확인한다.
+            assert.equal(s.owner.globals.editor, 0); assert.equal(s.owner.globals.missionPost, false); assert.equal(s.events.includes('battleOver'), entryState === 6); assert.equal(s.session.sp(1), money);
+        } finally { s.session.dispose(); }
     }
 });
 

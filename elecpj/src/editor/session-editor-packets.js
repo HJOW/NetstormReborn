@@ -3,6 +3,7 @@ import { withCampaignInstallingPacketRegistration } from '../../../webpj/www/cor
 import { registerConnectionActivity } from '../../../webpj/www/core/raw-connection-activity.js';
 import { registerChatPacket } from '../../../webpj/www/ui/raw-chat-relay.js';
 import { registerBattleLeavePacket } from '../../../webpj/www/core/raw-battle-leave.js';
+import { isExistingFortEntry } from './existing-fort-entry.js';
 
 // CPP의 현재50개 Session 게임 수신 타입이다. Chat/활동/전투 이탈은 별도 고정 본문 조건으로 확인한다.
 export const EDITOR_GAMEPLAY_MESSAGES = Object.freeze([0x77, 0x79, 0x6f, 0x51, 0x5b, 0x40, 0x4f, 0x50, 0x60, 0x61, 0x5c, 0x5f, 0x7d, 0x6d, 0x75, 0x76, 0x3e, 0x3f, 0x54, 0x58, 0x6b, 0x6c, 0x70, 0x2f, 0x2c, 0x7a, 0x4a, 0x4b, 0x2d, 0x2e, 0x53, 0x62, 0x6a, 0x65, 0x7e, 0x3a, 0x38, 0x73, 0x74, 0x39, 0x86, 0x3b, 0x3c, 0x37, 0x30, 0x33, 0x34, 0x35, 0x31, 0x32]);
@@ -28,7 +29,7 @@ function chatDevices(owner, session, registry) {
 // UI helper가 실제36DWORD ret 증빙을 확인한 뒤 호출한다. loaded는 이 함수가 정상 복귀한 뒤 caller만 쓴다.
 export function registerSessionEditorPackets(owner) {
     const session = owner.gameplayGlobals.requireSession(), channel = owner.packetTransport, state = owner.localStateGlobals.state();
-    if (!channel?.active || owner.loaded || session.world() !== owner.world || ![1, 2].includes(state.phase[0]) || state.current[0] || state.immediate[0] || state.next[0] !== 4) throw new Error('편집 수신 등록의 같은 실제 Session/State ret/다음4 계약');
+    if (!channel?.active || owner.loaded || session.world() !== owner.world || !isExistingFortEntry(state.phase[0], owner.services.adoptMainMenuFort) || state.current[0] || state.immediate[0] || state.next[0] !== (state.phase[0] === 6 ? 0 : 4)) throw new Error('편집 수신 등록의 같은 실제 Session/State ret/편집 다음4·일반 복귀 다음0 계약');
     const dispatch = channel.dispatch, table = dispatch.registrations;
     // 모든 충돌은 첫 등록 쓰기 전에 검사한다. 다른 짧은 owner와 임대된 수신기는 덮지 않는다.
     for (const type of EDITOR_GAMEPLAY_MESSAGES) {
