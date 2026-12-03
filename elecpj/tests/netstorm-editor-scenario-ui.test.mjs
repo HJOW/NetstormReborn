@@ -1,6 +1,7 @@
 // 실제 편집 World/보호 workspace/Client Gump의 페이지·입력·저장과 수명 관문을 검사한다.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
@@ -10,6 +11,7 @@ import { EditorScenarioFiles, makeEditorScenarioFileHooks } from '../src/editor/
 import { EditorScenarioModel } from '../src/editor/editor-scenario-model.js';
 import { EditorScenarioCommand as Command } from '../src/editor/editor-scenario-controller.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
+import { EDITOR_TEST_BATTLE } from '../src/editor/editor-test-battle.js';
 
 // 실제 사용자 파일 main 장치를 빌리며 Electron 창/프레임 루프는 시작하지 않는다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
@@ -22,7 +24,7 @@ function scene(t) {
     const saved = new SavedStateFile(io.metadataRoot), state = new NetstormEditorState(app, io.files, saved); t.after(() => saved.dispose());
     state.request('TEST01'); state.poll(); state.poll(); app._runCampaignInputFrame();
     const files = new EditorScenarioFiles(makeEditorScenarioFileHooks(io.files, app._gameData)), ui = new NetstormEditorScenarioUi(app, files, () => state.fortNameHeader());
-    return { ...io, ...native, state, ui, files };
+    return { ...io, ...native, state, ui, files, workspace: io.files };
 }
 // 실제 현재 메뉴/버튼 좌표를 같은 입력 큐의 마우스 누름/뗌으로 선택한다.
 function click(s, label) {
@@ -55,4 +57,37 @@ test('실제 Scenario 입력 거부/필드 Cancel·World 반납은 보류 문서
         click(s, 'Cancel'); assert.notEqual(ui.current(), token); ui.event({ code: Command.Discard, x: 0, y: 0 }); assert.equal(ui.current(), 0); assert.deepEqual(s.files.open('TEST01').document.serialize(), original);
         ui.event({ code: Command.Open, x: 0, y: 0 }); ui.dispose(); assert.equal(ui.current(), 0); assert.throws(() => ui.openPage(0), /설치 완료/u); assert.deepEqual(s.files.open('TEST01').document.serialize(), original);
     } finally { ui.dispose(); s.state.dispose(); }
+});
+
+// State가 실제로 소유한 Scenario 입력창에 짧은 문자 사건만 전달한다. 별도 문서나 controller를 만들지 않는다.
+function stageField(s, field, value) {
+    s.state.scenarioEvent({ code: Command.Edit, x: 0, y: field });
+    const queue = s.app._clientInputQueue; queue.push((InputCode.control | 8) >>> 0, 0, 0);
+    for (const letter of value) queue.push(letter.charCodeAt(0), 0, 0); // 실제40칸 입력 고리 안에서만 편집한다.
+    queue.push(13, 0, 0); s.state.scenarioFrame();
+}
+
+test('Test Battle은 같은 State의 저장하지 않은 시나리오를 Guide 생성 전에 저장한다', (t) => {
+    const s = scene(t), { app, state } = s, before = s.files.open('TEST01').document.serialize();
+    try {
+        state.scenarioEvent({ code: Command.Open, x: 0, y: 0 }); stageField(s, 4, '7654'); stageField(s, 5, 'sunWalker;windBattery'); stageField(s, 65, '3210'); stageField(s, 69, '1;3');
+        assert.deepEqual(s.files.open('TEST01').document.serialize(), before);
+        const world = app._campaignWorld; assert.equal(state.testBattle({ code: EDITOR_TEST_BATTLE, x: 0, y: 0 }), true);
+        const model = new EditorScenarioModel(s.files.open('TEST01').document);
+        assert.equal(model.player().startingMoney, 7654); assert.equal(model.player().technology.effective, 'sunWalker;windBattery'); assert.equal(model.ai(2).fields.get('StartMoney').effective, '3210'); assert.equal(model.ai(2).allyMask & 10, 10);
+        const current = app._clientGuide.current(); assert.equal(current.runtime.mode64, 1); assert.equal(current.script.get('myStartMoney'), '7654'); assert.equal(current.script.get('ai2StartMoney'), '3210'); assert.equal(app._campaignWorld, world);
+        app._clientGuide.run(); app._clientGuide.run(); assert.equal(app._clientLocal.state().next[0], 7);
+    } finally { s.ui.dispose(); app._clientGuide.close(); state.dispose(); }
+});
+
+test('Test Battle의 시나리오 충돌은 Guide/World 전환 없이 보류 편집을 유지하고 재시도한다', (t) => {
+    const s = scene(t), { app, state } = s, target = s.files.open('TEST01').path, file = s.workspace.resolve(target), before = fs.readFileSync(file);
+    try {
+        state.scenarioEvent({ code: Command.Open, x: 0, y: 0 }); stageField(s, 4, '7654');
+        fs.writeFileSync(file, Buffer.concat([before, Buffer.from('\n; concurrent edit\n')]));
+        const world = app._campaignWorld, token = state.scenarioDialog(); state.testBattle({ code: EDITOR_TEST_BATTLE, x: 0, y: 0 });
+        assert.equal(app._clientGuide.current(), null); assert.equal(app._campaignWorld, world); assert.equal(app._clientLocal.state().next[0], 0); assert.equal(state.scenarioDialog(), token); assert.match(fs.readFileSync(file, 'utf8'), /concurrent edit/u);
+        fs.writeFileSync(file, before); state.testBattle({ code: EDITOR_TEST_BATTLE, x: 0, y: 0 });
+        assert.equal(new EditorScenarioModel(s.files.open('TEST01').document).player().startingMoney, 7654); assert.equal(app._clientGuide.current().runtime.mode64, 1);
+    } finally { s.ui.dispose(); app._clientGuide.close(); state.dispose(); }
 });

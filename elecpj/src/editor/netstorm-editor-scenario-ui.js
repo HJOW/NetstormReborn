@@ -84,6 +84,11 @@ export class NetstormEditorScenarioUi {
         } catch (error) { this.close(false); dialog.close(); throw error; }
         changed(); return this.#token;
     }
+    // Test Battle의 snapshot 뒤 새 Guide를 만들기 전에 같은 맵의 보류 변경만 암묵 저장한다. 삭제/동시 변경 오류는 호출자에게 남긴다.
+    prepareTest() {
+        const app = this.#live();
+        if (this.#controller?.map() === app._clientFort.current() && this.#controller.dirty()) this.#controller.save(false);
+    }
     // 원문과 겹치지 않는 여섯 명령과 활성 Scenario의 ESC만 모달보다 먼저 처리한다.
     event(event) {
         const code = (event.code & 0x03ffffff) >>> 0, release = Boolean(event.code & InputCode.release);

@@ -1,4 +1,4 @@
-// 실제 Electron 메뉴/마우스/문자 입력으로 Scenario 편집·저장·재열기하고 CPP 저장 바이트와 대조한다.
+// 실제 Electron 메뉴/마우스/문자 입력으로 Scenario 편집·저장·재열기와 Test Battle 시작 값을 검사하고 CPP 저장 바이트와 대조한다.
 // 사용: node elecpj/tools/smoke-editor-scenario.mjs [결과 폴더] [CPP 컨트롤러 도구]. 원본은 읽기만 하고 별도 UserData에 저장한다.
 /* global window */
 import assert from 'node:assert/strict';
@@ -10,12 +10,13 @@ import { fileURLToPath } from 'node:url';
 import { ScenarioDocument } from '../src/editor/scenario-document.js';
 import { EditorScenarioModel } from '../src/editor/editor-scenario-model.js';
 import { scenarioDigest } from '../tests/scenario-model-oracle-support.mjs';
+import { displayTextCodec } from '../../webpj/www/assets/display-text.js';
 
 // 설치된 개발 도구와 실제 제품 진입점을 사용하며 입력/산출물은 격리 루트에 둔다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, '../webpj/package.json')), { _electron: electron } = require('playwright'), executablePath = createRequire(path.join(root, 'package.json'))('electron');
-const output = path.resolve(process.argv[2] ?? path.join(root, 'out/e1624-live-scenario')), dataRoot = path.join(output, 'UserData'), oracle = path.resolve(process.argv[3] ?? path.join(root, 'out/e1622-native-controller/Release/scenario-controller-oracle.exe'));
+const output = path.resolve(process.argv[2] ?? path.join(root, 'out/e1625-live-scenario-test')), dataRoot = path.join(output, 'UserData'), oracle = path.resolve(process.argv[3] ?? path.join(root, 'out/e1622-native-controller/Release/scenario-controller-oracle.exe'));
 const report = { errors: [], consoleErrors: [], requests: [], output, stages: [] }, commands = { Open: 0x0300e100, Page: 0x0300e101, Edit: 0x0300e102, Save: 0x0300e103 };
-const values = [[4, '9876'], [5, 'sunWalker;windBattery'], [64, '한글 AI'], [69, '1;3'], [4096, '<h2>한글 Scenario 안내</h2>\n$Button=Go!,DoNothing,0\n']]; // 실제 UI로 입력할 동일 CPP 조작이다.
+const values = [[4, '9876'], [5, 'sunWalker;windBattery'], [64, '한글 AI'], [69, '1;3'], [4096, '<h2>한글 Scenario 안내</h2>\n$Button=Go!,DoNothing,0\n'], [65, '3210'], [66, 'sunWalker;windBattery'], [75, '99']]; // 실제 UI로 입력할 동일 CPP 조작이다. AI 동작 간격도 편집해 시작 직후 관측을 보존한다.
 let application, page; // 실패 화면과 종료에 동일 실제 창을 사용한다.
 fs.mkdirSync(output, { recursive: true });
 // 게임 안 메뉴의 실제 배치 좌표를 브라우저 좌표로 바꿔 누른다.
@@ -77,7 +78,7 @@ try {
     assert.equal(selected, true); await page.waitForFunction(() => { const app = window.netstorm; return app._campaignWorld?.session().loaded && app._clientLocal.state().phase[0] === 4; });
     const source = await page.evaluate(() => { const app = window.netstorm; return window.netstormHost.editorFiles.resolve(app._gameData.pathSpec('missionSpec', app._clientFort.current())); }); assert.ok(source.startsWith(dataRoot + path.sep)); const before = fs.readFileSync(source); fs.writeFileSync(path.join(output, 'before.english'), before);
     await openScenario(); await page.screenshot({ path: path.join(output, 'Scenario.png') }); await scenarioRow(commands.Page, 1); await fill(...values[0]); await fill(...values[1]);
-    await scenarioRow(commands.Page, 0); await scenarioRow(commands.Page, 12); await fill(...values[2]); await fill(...values[3]); await scenarioRow(commands.Page, 0); await scenarioRow(commands.Page, 3); await fill(...values[4]);
+    await scenarioRow(commands.Page, 0); await scenarioRow(commands.Page, 12); await fill(...values[2]); await fill(...values[3]); await fill(...values[5]); await fill(...values[6]); await fill(...values[7]); await scenarioRow(commands.Page, 0); await scenarioRow(commands.Page, 3); await fill(...values[4]);
     await scenarioRow(commands.Page, 0); await page.screenshot({ path: path.join(output, 'Changed.png') }); await scenarioRow(commands.Save); await page.waitForFunction(() => window.netstorm._clientGump.lifetimeState().currentDialog === 0);
     const saved = fs.readFileSync(source), model = new EditorScenarioModel(ScenarioDocument.fromBytes(saved)); assert.equal(model.player().startingMoney, 9876); assert.equal(model.player().technology.effective, values[1][1]); assert.equal(model.ai(2).fields.get('Name').effective, values[2][1]); assert.equal(model.ai(2).allyMask & 10, 10); assert.equal(model.document().section('A.').replace(/\r\n/gu, '\n'), values[4][1]);
     const actions = path.join(output, 'actions.tsv'), native = path.join(output, 'native.tsv'); fs.writeFileSync(actions, [...values.map(([field, value]) => ['apply', field, Buffer.from(value).toString('hex')].join('\t')), 'save\t1\t'].join('\n') + '\n');
@@ -85,6 +86,25 @@ try {
     await openScenario(); await scenarioRow(commands.Page, 1); await scenarioRow(commands.Edit, 4); await page.waitForFunction(() => { const app = window.netstorm; return Boolean(app._clientGump.node(app._clientGump.lifetimeState().currentDialog)?.entry); }); await page.screenshot({ path: path.join(output, 'Reopened-money.png') }); await page.keyboard.press('Escape');
     assert.deepEqual(fs.readFileSync(source), saved); const restored = await page.evaluate(() => ({ native: window.netstorm._clientNativeInputEnabled, ime: Boolean(window.netstorm._clientImeElement) })); assert.deepEqual(restored, { native: false, ime: false });
     report.stages.push({ name: 'TEST01', source, beforeSha256: scenarioDigest(before), savedSha256: scenarioDigest(saved), nativeEqual: true, values: values.map(([field]) => field), inputRestored: restored, node: await page.evaluate(() => ({ process: typeof window.process, require: typeof window.require })) });
+    // 실제 Game 메뉴로만 전투를 시작하고 새 Guide/Session의 SP·기술·AI 본체/동맹을 읽는다. 상태/완료값은 주입하지 않는다.
+    const previous = await page.evaluateHandle(() => window.netstorm._campaignWorld);
+    await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+    const bar = await page.evaluate(() => window.netstorm._campaignProduction.ui.gameMenu().token()), game = await clickMenuRow(bar, 0);
+    await page.waitForFunction((token) => { const node = window.netstorm._clientGump.node(token); return node && !node.expanding; }, game);
+    const testRow = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token).indexOf('Test Battle'), game); assert.ok(testRow >= 0); await clickMenuRow(game, testRow);
+    await page.waitForFunction(() => { const app = window.netstorm; return app._clientGuide.current()?.runtime.mode64 === 1 && !app._clientGameplay.world.editor && app._campaignWorld?.session().loaded && app._clientLocal.state().phase[0] === 14; });
+    assert.equal(await page.evaluate((old) => window.netstorm._campaignWorld !== old, previous), true); await previous.dispose(); await page.screenshot({ path: path.join(output, 'Test-Battle-Briefing.png') });
+    await clickLabel('Go!'); await page.waitForFunction(() => window.netstorm._clientGuide.current()?.runtime.state.sequence === 4 && !window.netstorm._mainMenu.dialog);
+    const observed = await page.evaluate(() => {
+        const app = window.netstorm, session = app._campaignWorld.session(), script = app._clientGuide.current().script, token = session.participation().brain(2), raw = session.aiMemory().bytes(token), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), players = session.playerRecords(), records = new DataView(players.buffer, players.byteOffset, players.byteLength);
+        // 실제600BYTE 설정을 복사한 AI 본체의 문자열·수치와 Player 방향 동맹표를 관측한다.
+        const text = (offset, maximum) => { let value = ''; for (let at = offset; at < offset + maximum && raw[at]; at++) value += String.fromCharCode(raw[at]); return value; };
+        return { money: session.sp(1), initialMoney: Number(script.get('myStartMoney')), playerTechnology: ['sunWalker', 'windBattery', 'sunCannon'].map((name) => [name, Boolean(session.findTechnology(1, app._gameAssets.typeTable.find(name)))]),
+            ai: { token, nameBytes: Array.from(raw.subarray(0, raw.indexOf(0))), nameScript: script.get('ai2Name'), technology: text(30, 500), startingMoney: view.getUint32(0x22c, true), timeBetweenMoves: view.getFloat32(0x228, true), allyMask: records.getUint32(2 * 180 + 0x54, true) }, frame: app._gameClock.time().number };
+    });
+    assert.equal(observed.initialMoney, 9876); assert.equal(observed.money, 9876); assert.deepEqual(observed.playerTechnology, [['sunWalker', true], ['windBattery', true], ['sunCannon', false]]);
+    assert.ok(observed.ai.token); assert.deepEqual(observed.ai.nameBytes, Array.from(displayTextCodec.encode(values[2][1]))); assert.equal(observed.ai.technology, values[6][1]); assert.equal(observed.ai.startingMoney, 3210); assert.equal(observed.ai.timeBetweenMoves, 99); assert.equal(observed.ai.allyMask & 14, 14);
+    const first = observed.frame; await page.waitForFunction((first) => window.netstorm._gameClock.time().number >= first + 90, first); assert.deepEqual(fs.readFileSync(source), saved); report.stages.push({ name: 'TestBattleEditedValues', ...observed, naturalFrames: 90 }); await page.screenshot({ path: path.join(output, 'Test-Battle-Started.png') });
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.requests.filter((url) => /^https?:/iu.test(url)), []); console.log(JSON.stringify(report.stages));
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {}); console.error(report.failure); }
 finally { if (application) await application.close().catch(() => {}); fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8'); }

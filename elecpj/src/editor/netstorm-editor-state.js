@@ -146,7 +146,10 @@ export class NetstormEditorState {
             snapshot: () => {
                 this.#snapshotCurrentMap();
                 // sidecar 준비 실패만 경고로 처리한다. snapshot/Guide/상태 오류는 상위 진단에 남긴다.
-                try { if (!this.#scenario.ensureEnglish(app._clientFort.current())) throw new Error('삭제한 English 시나리오를 Scenario의 Save로 다시 작성하세요'); }
+                try {
+                    this.#active.scenarioUi?.prepareTest();
+                    if (!this.#scenario.ensureEnglish(app._clientFort.current())) throw new Error('삭제한 English 시나리오를 Scenario의 Save로 다시 작성하세요');
+                }
                 catch (error) { throw new EditorScenarioPrepareError(error.message, { cause: error }); }
             },
             currentFortName: () => app._clientFort.currentBytes(), guide: makeNetstormEditorTestGuide(app, this.#scenario),
