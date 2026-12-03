@@ -117,7 +117,7 @@ public static class ClientMetaBattleCreate
         input.Identity.AsSpan(0, 4).CopyTo(bytes.Slice(8, 4));
         input.Identity.AsSpan(4, 2).CopyTo(bytes.Slice(0xc, 2));
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.Slice(0x10, 4), input.PositionX);
-        bytes[0] = 1;
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.Slice(0, 4), 1);
         BinaryPrimitives.WriteUInt32LittleEndian(bytes.Slice(0x14, 4), input.PositionY);
         // 원문 여덟 참가자 식별자 DWORD를 같은 순서로만 지운다.
         for (uint slot = 0; slot < 8; slot++)
@@ -132,7 +132,7 @@ public static class ClientMetaBattleCreate
         NeedDelegate(hooks.SetKind)(created, Read(bytes, 4));
         Memory<byte> raw = NeedDelegate(hooks.Raw)(created);
         BinaryPrimitives.WriteUInt16LittleEndian(raw.Span.Slice(8, 2), 0);
-        raw.Span[0x1a] = 0;
+        BinaryPrimitives.WriteUInt32LittleEndian(raw.Span.Slice(0x1a, 4), 0);
         uint y = Read(bytes, 0x14);
         uint x = Read(bytes, 0x10);
         NeedDelegate(hooks.Pop)(created, BitConverter.UInt32BitsToSingle(x), BitConverter.UInt32BitsToSingle(y), 0);
