@@ -32,6 +32,9 @@ public sealed class ClientMetaSceneLabelDevices
         _translate = translate ?? throw new ArgumentNullException(nameof(translate));
     }
 
+    /// <summary>장면 조립 시 이름표가 같은 실제 표면을 사용하는지 확인한다.</summary>
+    internal bool UsesSurface(ClientSurfaceGlobals surface) => ReferenceEquals(_surface, surface);
+
     /// <summary>선택된 문자 장치가 같은 현재 트리를 소유하는지 확인한다.</summary>
     private HostHtmlText Text(GumpButtonTree tree)
     {
