@@ -2584,3 +2584,4 @@ cpppj/src/client/NativeMetaParticipantCreate.cpp	Netstorm.Client/ClientMetaParti
 cpppj/src/client/NativeMetaBattleCreate.cpp	Netstorm.Client/ClientMetaBattleCreate.cs	049474707f6487edbc2948d115671eb45fb2a86f	session
 cpppj/src/client/NativeMetaBattleRemove.cpp	Netstorm.Client/ClientMetaBattleRemove.cs	739fc1185ef552417e1dfbb870dc3d531badbbdc	session
 cpppj/src/client/NativeMetaParticipantMove.cpp	Netstorm.Client/ClientMetaParticipantMove.cs	c0f7843ae3e8ec3e48369836e1d57d371f6488d6	session
+cpppj/src/client/NativeMetaState.cpp	Netstorm.Client/ClientNativeMetaState.cs	8efc76eb4034eebae91db18dc3707e2496aea969	port
