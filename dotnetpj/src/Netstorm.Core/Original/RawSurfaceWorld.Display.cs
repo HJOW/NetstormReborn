@@ -21,6 +21,7 @@ public sealed partial class RawSurfaceWorld
             Changed = () => _changed = true, View = () => _displayView,
             Suppressed = () => _displayHooks.Suppressed?.Invoke() ?? false,
             Invalidate = (rect, flags) => { _changed = true; _displayHooks.Invalidate?.Invoke(rect, flags); },
+            Configure = SetDisplay,
             Pin = _runtimePin,
         };
         _storage.BindDisplayRuntime(runtime); _displayRuntime = runtime; return _storage.DisplayExecutor();

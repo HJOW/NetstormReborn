@@ -35,12 +35,24 @@ public sealed class ClientRendererDevices
     /// <summary>첫 World 전에 현재 getter만 설치하며 지도/카메라/그리기/게임 진행을 실행하지 않는다.</summary>
     public void BindSurfaceDisplay(Action<ReadOnlySpan<byte>>? metaRefresh = null)
     {
+        // 같은 현재 카메라와 지도 사각형을 매 조회 값으로 만든다.
+        SquidDisplayView CurrentView()
+        {
+            ScreenRect viewport = _mapView(); var camera = _game.Camera.Snapshot;
+            return new() { CameraX = camera.Pixels[0], CameraY = camera.Pixels[1], Zoom = unchecked((int)camera.Zoom), Viewport = new(viewport.Left, viewport.Top, viewport.Right, viewport.Bottom) };
+        }
         _surface.Storage.BindDisplayDevices(new()
         {
-            View = () => { ScreenRect viewport = _mapView(); var camera = _game.Camera.Snapshot; return new() { CameraX = camera.Pixels[0], CameraY = camera.Pixels[1], Zoom = unchecked((int)camera.Zoom), Viewport = new(viewport.Left, viewport.Top, viewport.Right, viewport.Bottom) }; },
+            View = CurrentView,
             Suppressed = () => Renderer().FullRedrawPending,
             Invalidate = (rect, flags) => Renderer().Invalidate(new(rect.Left, rect.Top, rect.Right, rect.Bottom), flags),
             MetaRefresh = metaRefresh,
+            Configure = (selected, hooks) =>
+            {
+                _ = Renderer(); SquidDisplayView current = CurrentView();
+                if (selected.CameraX != current.CameraX || selected.CameraY != current.CameraY || selected.Zoom != current.Zoom || selected.Viewport != current.Viewport)
+                    throw new InvalidOperationException("현재 Client 표시와 선택된 World 뷰 불일치");
+            },
         });
     }
     /// <summary>현재 snapshot 투영과 현재 Renderer dirty만 제공하며 Query/GUI를 성공으로 채우지 않는다.</summary>

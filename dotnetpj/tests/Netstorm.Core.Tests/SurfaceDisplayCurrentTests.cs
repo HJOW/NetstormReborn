@@ -96,7 +96,7 @@ public sealed class SurfaceDisplayCurrentTests
         using (var first = new RawSurfaceWorld(OriginalEdition.Patch1078, storage.Types, 97, storage))
         {
             display = first.Core().Display; Assert.Same(display, storage.DisplayExecutor()); var view = View(23);
-            first.SetDisplay(view, new SurfaceDisplayHooks { Invalidate = (_, _) => dirty++ }); view.CameraX = 55;
+            storage.ConfigureCurrentDisplay(view, new SurfaceDisplayHooks { Invalidate = (_, _) => dirty++ }); view.CameraX = 55;
             Assert.Equal(23, storage.CurrentDisplayView().CameraX); storage.InvalidateDisplay(new(1, 2, 3, 4), 5); Assert.Equal(1, dirty);
             storage.RefreshMetaDisplay([1]); Assert.Equal(1, defaultMeta); first.BindMetaRefresh(_ => worldMeta++); storage.RefreshMetaDisplay([2]); Assert.Equal(1, worldMeta);
         }
@@ -104,6 +104,20 @@ public sealed class SurfaceDisplayCurrentTests
         using (var next = new RawSurfaceWorld(OriginalEdition.Patch1078, storage.Types, 97, storage, prepared: true))
         { Assert.Same(display, next.Core().Display); Assert.Equal(0, storage.CurrentDisplayView().CameraX); }
         Assert.Equal(99, storage.CurrentDisplayView().CameraX); Assert.False(storage.Borrowed());
+    }
+
+    /// <summary>설정 장치는 선택된 실제 기본 또는 현재 대여만 사용하며 없으면 명시 실패한다.</summary>
+    [Fact]
+    public void ConfigureSelectsCurrentRuntimeAndRequiresItsDevice()
+    {
+        var storage = Storage(); var defaults = Devices(); var events = new List<string>();
+        defaults.Configure = (view, _) => events.Add("default:" + view.CameraX); storage.BindDisplayDevices(defaults);
+        storage.ConfigureCurrentDisplay(View(3), new()); Assert.Equal(new[] { "default:3" }, events);
+        var runtime = Devices(); runtime.Pin = () => { events.Add("pin"); return null; }; storage.BindDisplayRuntime(runtime);
+        Assert.Throws<InvalidOperationException>(() => storage.ConfigureCurrentDisplay(View(4), new()));
+        runtime.Configure = (view, _) => events.Add("runtime:" + view.CameraX); storage.ConfigureCurrentDisplay(View(5), new());
+        Assert.Equal(new[] { "default:3", "pin", "pin", "runtime:5" }, events);
+        storage.ReleaseDisplayRuntime(runtime); storage.ConfigureCurrentDisplay(View(6), new()); Assert.Equal("default:6", events[^1]);
     }
 
     /// <summary>표시 대여가 먼저 거부되면 기존 대여는 유지하고 새 World의 물리 lease만 반납한다.</summary>

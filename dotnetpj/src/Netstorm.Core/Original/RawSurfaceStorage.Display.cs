@@ -16,10 +16,12 @@ public sealed class RawSurfaceDisplayBindings
     public Action<DisplayRect, uint>? Invalidate { get; set; }
     /// <summary>확인된 현재 메타/Sprite 가상88 전체 갱신이다.</summary>
     public Action<ReadOnlySpan<byte>>? MetaRefresh { get; set; }
+    /// <summary>현재 실제 World의 표시 뷰와 dirty 장치를 변경하는 선택 경계다.</summary>
+    public Action<SquidDisplayView, SurfaceDisplayHooks>? Configure { get; set; }
     /// <summary>현재 전체 Runtime을 선택 호출 끝까지 유지하는 owner 조회다.</summary>
     public Func<object?>? Pin { get; set; }
     /// <summary>기본 Client 장치는 함수 객체만 값 복사하고 현재 owner를 조회하지 않는다.</summary>
-    internal RawSurfaceDisplayBindings Copy() => new() { Changed = Changed, View = View, Suppressed = Suppressed, Invalidate = Invalidate, MetaRefresh = MetaRefresh, Pin = Pin };
+    internal RawSurfaceDisplayBindings Copy() => new() { Changed = Changed, View = View, Suppressed = Suppressed, Invalidate = Invalidate, MetaRefresh = MetaRefresh, Configure = Configure, Pin = Pin };
 }
 
 /// <summary>World와 독립인 실제 표시 실행기·싱크를 같은 물리 수명에 한 번 소유한다.</summary>
@@ -65,6 +67,14 @@ public sealed partial class RawSurfaceStorage
             Func<SquidDisplayView> read = (current is null ? _displayDevices.View : current.View) ?? throw new InvalidOperationException("표면 표시의 현재 카메라/지도 장치 미연결");
             return read() ?? throw new InvalidOperationException("표면 표시의 현재 뷰 값 누락");
         }
+        finally { RawRuntimePin.Release(owner); }
+    }
+    /// <summary>현재 World 또는 실제 기본 장치에 선택된 표시 뷰와 dirty 경계를 설정한다.</summary>
+    public void ConfigureCurrentDisplay(SquidDisplayView view, SurfaceDisplayHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(view); ArgumentNullException.ThrowIfNull(hooks);
+        RawSurfaceDisplayBindings? current = DisplayRuntime(); object? owner = current?.Pin?.Invoke();
+        try { ((current is null ? _displayDevices.Configure : current.Configure) ?? throw new InvalidOperationException("현재 World 표시 설정의 실제 장치 미연결"))(view, hooks); }
         finally { RawRuntimePin.Release(owner); }
     }
     /// <summary>같은 현재 전체 갱신 관문만 읽고 실행 중 대여/Runtime을 유지한다.</summary>

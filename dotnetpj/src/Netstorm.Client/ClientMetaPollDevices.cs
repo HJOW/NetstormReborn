@@ -42,12 +42,14 @@ public sealed class ClientMetaPollDevices
         _participant=new(surface,challenge,local,tree,text,screen,view,translate);
     }
     /// <summary>현재 CS·구역·UI와 같은 Pool에서 실제 주기 한 번을 수행한다.</summary>
-    public void Poll()
+    public void Poll() => Poll(_view());
+    /// <summary>부모가 선택한 같은 화면 사본으로 실제 주기 한 번을 수행한다.</summary>
+    public void Poll(MetaProjectionView view)
     {
         var finder=new ClientMetaRigDevices(_surface,_challenge,_view,_tree).Hooks().Gumps;
         var globals=new NativeMetaPollGlobals
         {
-            Challenge=_challenge, View=_view(), Zones=_local.MetaZoneRecords, PlayerKnown=()=>_surface.Gameplay.Player.PlayerKnown,
+            Challenge=_challenge, View=view, Zones=_local.MetaZoneRecords, PlayerKnown=()=>_surface.Gameplay.Player.PlayerKnown,
             ScreenFlags=()=>_screen().Flags, Zone=()=>_nsInfo.Zone.Value, AttachParent=()=>_tree().Create.Entries[0],
         };
         var hooks=new NativeMetaPollHooks

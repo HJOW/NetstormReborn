@@ -82,6 +82,17 @@ public sealed class ClientRendererDevicesTests
         var scene = new Scene { MissingMap = true }; scene.Devices.InitializeCamera(128, 96); scene.Devices.BindSurfaceDisplay(); Scene.Settle(scene.First); scene.Devices.CancelCursor(new()); Assert.Equal(0, scene.MapReads);
         Assert.Equal("지도미설치", Assert.Throws<IOException>(() => scene.Surface.Storage.CurrentDisplayView()).Message); Assert.Equal(1, scene.MapReads);
     }
+    /// <summary>기본 Client 장치는 선택된 뷰가 같은 현재 카메라·지도인지 확인한다.</summary>
+    [Fact]
+    public void ConfigureRequiresSameCurrentClientView()
+    {
+        var scene = new Scene(); scene.Devices.InitializeCamera(128,96); scene.Devices.BindSurfaceDisplay();
+        SquidDisplayView view = scene.Surface.Storage.CurrentDisplayView(); scene.Surface.Storage.ConfigureCurrentDisplay(view,new());
+        scene.View = new(10,11,100,80);
+        Assert.Throws<InvalidOperationException>(() => scene.Surface.Storage.ConfigureCurrentDisplay(view,new()));
+        var next = scene.Surface.Storage.CurrentDisplayView(); scene.Current = scene.Second;
+        scene.Surface.Storage.ConfigureCurrentDisplay(next,new()); Assert.True(scene.RendererReads > 0);
+    }
     /// <summary>실제 준비 뒤 선택된 미리보기 삭제 장치가 없으면 현재 목록/선행 dirty를 유지한다.</summary>
     [Fact]
     public void MissingSelectedDestroyKeepsNativePreparePrefix()
