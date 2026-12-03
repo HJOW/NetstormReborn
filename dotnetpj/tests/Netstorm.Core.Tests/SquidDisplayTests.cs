@@ -166,14 +166,17 @@ public sealed class SquidDisplayTests
         Assert.Throws<InvalidOperationException>(() => display.Update(Slot(0x12345678u, 80u, 0, 100f, 50f)));
     }
 
-    /// <summary>메타 갱신이 장치에 그대로 전달되는지 검증한다. 2026-11-07 F2d 표시 수집 이식에서 추가됐다.</summary>
-    [Fact]
-    public void UpdateForwardsMetaRefresh()
+    /// <summary>메타와 일반 Sprite 갱신이 억제·플래그와 관계없이 같은 장치에 전달되는지 검증한다.</summary>
+    [Theory]
+    [InlineData(0x50c9f0u)]
+    [InlineData(0x50cc08u)]
+    public void UpdateForwardsMetaRefresh(uint vtable)
     {
-        var sink = new TestSink();
+        var sink = new TestSink { Suppress = true };
         var display = new SquidDisplay(OriginalEdition.Patch1078, Types(), Shapes(), sink, View());
-        byte[] slot = Slot(0x50c9f0u, 80u, 0, 100f, 50f);
-        display.Update(slot);
+        byte[] slot = Slot(vtable, 80u, 0, 100f, 50f);
+        display.Validate(OriginalEdition.Patch1078, slot, 0x2000u); Assert.Empty(sink.MetaRefreshed);
+        display.Update(slot, 0x2000u);
         Assert.Equal([slot], sink.MetaRefreshed);
     }
 

@@ -32,6 +32,9 @@ public sealed partial class SquidDisplay : IRawUnpopDisplay
     /// <summary>소용돌이 부분 갱신 소스다. 원문 8c 진단 뒤 같은 파생을 선택한다. 2026-11-07 F2d 표시 수집 이식에서 추가됐다.</summary>
     private const uint MetaVtable = 0x50c9f0u;
 
+    /// <summary>일반 Sprite의 원문 표시 갱신 가상 표다.</summary>
+    private const uint GeneralSpriteVtable = 0x50cc08u;
+
     /// <summary>부호 없는 DWORD 감김 한계다. 2026-11-07 F2d 표시 수집 이식에서 추가됐다.</summary>
     private const uint VortexFlag = 0x2000u;
 
@@ -180,8 +183,8 @@ public sealed partial class SquidDisplay : IRawUnpopDisplay
             throw new ArgumentException("표시 판본 불일치");
         }
 
-        // 실제 메타 88·8c는 공통 frameCheck 부모가 아니며 사전 검증에서 표시 효과를 앞당기지 않는다.
-        if (_edition == OriginalEdition.Patch1078 && Read(bytes, 0) == MetaVtable)
+        // 메타와 일반 Sprite의 88·8c는 공통 frameCheck 부모가 아니다.
+        if (_edition == OriginalEdition.Patch1078 && (Read(bytes, 0) == MetaVtable || Read(bytes, 0) == GeneralSpriteVtable))
         {
             return;
         }
@@ -265,7 +268,7 @@ public sealed partial class SquidDisplay : IRawUnpopDisplay
     public void Update(ReadOnlySpan<byte> bytes, uint flags = 0u)
     {
         // 8c의 004ad670도 현재 88로 꼬리 호출하므로 flags와 무관하게 같은 실제 파생을 선택한다.
-        if (_edition == OriginalEdition.Patch1078 && Read(bytes, 0) == MetaVtable)
+        if (_edition == OriginalEdition.Patch1078 && (Read(bytes, 0) == MetaVtable || Read(bytes, 0) == GeneralSpriteVtable))
         {
             _sink.MetaRefresh(bytes);
             return;

@@ -25,7 +25,10 @@ public sealed partial class ClientHostGame
         if (_nativeRenderer is not null || _startup is null) return;
         _nativeRenderer = new Renderer(_driver.Screen.Width, _driver.Screen.Height);
         _nativeRendererDevices = new(_gameplay, _surfaceGlobals, _startup.Cloud, () => NativeRenderer, NativeMapView);
-        _nativeRendererDevices.InitializeCamera(_driver.Screen.Width, _driver.Screen.Height); _nativeRendererDevices.BindSurfaceDisplay();
+        _nativeRendererDevices.InitializeCamera(_driver.Screen.Width, _driver.Screen.Height);
+        var metaRefresh = new ClientMetaSpriteRefresh(_surfaceGlobals, _challenge,
+            () => (_mainMenu ?? throw new InvalidOperationException("메타 표시 현재 Gump 장치 미설치")).Tree, NativeMapView, () => NativeRenderer);
+        _nativeRendererDevices.BindSurfaceDisplay(metaRefresh.Refresh);
     }
     /// <summary>원문 State 진입 위치에서 같은 현재 카메라/크기/world/redraw/revision을 다시 초기화한다.</summary>
     private void InitializeNativeRendererView() => (_nativeRendererDevices ?? throw new InvalidOperationException("State Renderer의 실제 장치 미설치"))

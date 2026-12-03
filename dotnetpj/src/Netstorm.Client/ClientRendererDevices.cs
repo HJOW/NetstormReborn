@@ -33,13 +33,14 @@ public sealed class ClientRendererDevices
         _cloud.BindRenderer(Renderer()); _game.Camera.InitializeNativeRenderer(width, height, _game.WorldCells.Value, _cloud.WorldRedrawBox, _game.MapRevision);
     }
     /// <summary>첫 World 전에 현재 getter만 설치하며 지도/카메라/그리기/게임 진행을 실행하지 않는다.</summary>
-    public void BindSurfaceDisplay()
+    public void BindSurfaceDisplay(Action<ReadOnlySpan<byte>>? metaRefresh = null)
     {
         _surface.Storage.BindDisplayDevices(new()
         {
             View = () => { ScreenRect viewport = _mapView(); var camera = _game.Camera.Snapshot; return new() { CameraX = camera.Pixels[0], CameraY = camera.Pixels[1], Zoom = unchecked((int)camera.Zoom), Viewport = new(viewport.Left, viewport.Top, viewport.Right, viewport.Bottom) }; },
             Suppressed = () => Renderer().FullRedrawPending,
             Invalidate = (rect, flags) => Renderer().Invalidate(new(rect.Left, rect.Top, rect.Right, rect.Bottom), flags),
+            MetaRefresh = metaRefresh,
         });
     }
     /// <summary>현재 snapshot 투영과 현재 Renderer dirty만 제공하며 Query/GUI를 성공으로 채우지 않는다.</summary>

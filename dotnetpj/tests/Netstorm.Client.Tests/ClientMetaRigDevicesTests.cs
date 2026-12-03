@@ -14,11 +14,11 @@ namespace Netstorm.Client.Tests;
 public sealed class ClientMetaRigDevicesTests
 {
     /// <summary>독립 실제 Gump 등록·수명 트리를 준비한다.</summary>
-    private static GumpButtonTree Tree()
+    private static GumpButtonTree Tree(Action<uint, bool>? redraw = null)
     {
         var fixture = new GumpFontFixture("gumptext");
         return new(640, 480, GumpBackgroundTestAssets.Assets(), 82, 0, new(9, 243, 57), fixture.Fonts,
-            new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+            new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = redraw ?? ((_, _) => { }), HandleBase = (_, _, _, _) => 0 });
     }
 
     /// <summary>장기 현재 Pool·투영·시계와 UI 교체 뒤의 실제 등록 노드를 사용한다.</summary>
@@ -78,6 +78,64 @@ public sealed class ClientMetaRigDevicesTests
             Assert.Same(rig, devices.Acquire((uint)sid, 12, 0)); surface.Processes.Host().Kill(rig, 0x10);
             Assert.Equal(0, surface.Kernel.Size());
         }
+        session.ReleasePlayerRecordViews();
+    }
+
+    /// <summary>실제 표시 장치로 같은 Session의 Rig가 정상 부착되고 반환되는지 확인한다.</summary>
+    [Fact]
+    public void ActualSessionAttachesRigWithCurrentMetaRefresh()
+    {
+        var game = new ClientGameplayGlobals(); var local = new ClientLocalStateGlobals(game, new()); var templates = new CampaignTemplateStorage();
+        var surface = new ClientSurfaceGlobals(game, new(local), new(), () => 1000,
+            installDevices: owner => owner.Storage.BindSerializationGlobals(templates.SerializationGlobals));
+        var session = new HostSession(surface.Kernel, new(17), new(23), sharedSurface: surface, sharedTemplates: templates);
+        _ = HostPostPopRuntimeTests.Build(session, surface.Storage, initializeAssetTables: true); _ = session.BuildPlayerWorldHooks();
+        var challenge = new ClientChallengeGlobals(); Assert.True(challenge.Prepare()); surface.Storage.OwnerMode.Challenge = true;
+        var tree = Tree(); var renderer = new Renderer(640, 480); renderer.ClearDirty();
+        RawCameraView.Initialize(game.Camera.Snapshot);
+        var refresh = new ClientMetaSpriteRefresh(surface, challenge, () => tree, () => new(0, 0, 640, 480), () => renderer);
+        surface.Storage.BindDisplayDevices(new() { View = () => new() { Zoom = 65536 }, Suppressed = () => false, Invalidate = (_, _) => { }, MetaRefresh = refresh.Refresh });
+        int sid = surface.Storage.CreateAsset(challenge.ParticipantType, 2); Assert.NotEqual(0, sid);
+        var devices = new ClientMetaRigDevices(surface, challenge, () => new(game.Camera.Snapshot, new(0, 0, 640, 480), 1024, 768), () => tree);
+        using (var runtime = HostMissionRuntime.Create(session, surface.Storage, []))
+        {
+            NativeIslandRig rig = devices.Acquire((uint)sid, 12, 0);
+            Assert.Same(rig, surface.Processes.Host().FromForm(rig.Form())); Assert.Equal(sid, rig.Parent());
+            Assert.Same(rig, devices.Acquire((uint)sid, 12, 0)); surface.Processes.Host().Kill(rig, 0x10);
+            Assert.Equal(0, surface.Kernel.Size());
+        }
+        session.ReleasePlayerRecordViews();
+    }
+
+    /// <summary>실제 SHP의 signed 기준점과 같은 Pool 슬롯만 일반 Sprite 쓰기에 허용한다.</summary>
+    [Fact]
+    public void RefreshUsesSignedShapeAndOwnedSprite()
+    {
+        var game = new ClientGameplayGlobals(); var local = new ClientLocalStateGlobals(game, new()); var templates = new CampaignTemplateStorage();
+        var surface = new ClientSurfaceGlobals(game, new(local), new(), () => 1000,
+            installDevices: owner => owner.Storage.BindSerializationGlobals(templates.SerializationGlobals));
+        var session = new HostSession(surface.Kernel, new(17), new(23), sharedSurface: surface, sharedTemplates: templates);
+        _ = HostPostPopRuntimeTests.Build(session, surface.Storage, initializeAssetTables: true);
+        var challenge = new ClientChallengeGlobals(); var renderer = new Renderer(640, 480); renderer.ClearDirty();
+        var firstRedraw = new List<uint>(); var secondRedraw = new List<uint>();
+        var first = Tree((token, _) => firstRedraw.Add(token)); var second = Tree((token, _) => secondRedraw.Add(token)); GumpButtonTree current = first;
+        uint firstToken = first.AllocateNode(new GumpCreateNode()), secondToken = second.AllocateNode(new GumpCreateNode());
+        first.Factory.Construct(firstToken, 11, 10, 10, 1); second.Factory.Construct(secondToken, 12, 10, 10, 1);
+        uint id = first.Node(firstToken)!.Id; Assert.Equal(id, second.Node(secondToken)!.Id); firstRedraw.Clear(); secondRedraw.Clear();
+        RawCameraView.Initialize(game.Camera.Snapshot); SquidDisplayShape shape = surface.Storage.Shapes[161]; shape.Loaded = true; shape.FrameCount = 1;
+        shape.Frames.Clear(); shape.Frames.Add(new() { Width = 10, Height = 6, HotspotX = -2, HotspotY = 3 });
+        int sid = surface.Storage.Pool.Allocate(SidAllocation.Client); Span<byte> raw = surface.Storage.Pool.AllocatedBytes(sid);
+        BinaryPrimitives.WriteUInt32LittleEndian(raw, 0x50cc08); raw[10] = 161;
+        BinaryPrimitives.WriteUInt32LittleEndian(raw[14..], BitConverter.SingleToUInt32Bits(2)); BinaryPrimitives.WriteUInt32LittleEndian(raw[18..], BitConverter.SingleToUInt32Bits(3));
+        int formSid = surface.Storage.Pool.Allocate(SidAllocation.Client); Span<byte> form = surface.Storage.Pool.AllocatedBytes(formSid);
+        form[10] = 2; BinaryPrimitives.WriteUInt16LittleEndian(raw[6..], (ushort)formSid); BinaryPrimitives.WriteUInt32LittleEndian(form[18..], id);
+        var refresh = new ClientMetaSpriteRefresh(surface, challenge, () => current, () => new(0, 0, 640, 480), () => renderer);
+        Assert.Equal(new ScreenRect(34, 30, 45, 37), refresh.Bounds(raw));
+        byte[] outside = raw.ToArray(); Assert.Throws<ArgumentException>(() => refresh.Refresh(outside));
+        refresh.Refresh(raw); Assert.Equal(0x14, raw[0x23]); Assert.Single(renderer.CameraDirtyEntries);
+        Assert.Equal(new ScreenRect(34, 30, 45, 37), renderer.CameraDirtyEntries[0].Rect);
+        Assert.Equal(new[] { firstToken }, firstRedraw); Assert.Empty(secondRedraw);
+        current = second; refresh.Refresh(raw); Assert.Equal(new[] { secondToken }, secondRedraw);
         session.ReleasePlayerRecordViews();
     }
 }
