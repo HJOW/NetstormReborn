@@ -1,0 +1,41 @@
+using Netstorm.Client.Gump;
+
+// 같은 실제 Client의 메타 전투 객체 생성·표시·Rig 장치를 제공한다.
+namespace Netstorm.Client;
+
+/// <summary>메타 전투 생성의 현재 TYPE·Pool·공장과 Rig 장치다.</summary>
+public sealed class ClientMetaBattleObjects
+{
+    /// <summary>같은 실제 Pool과 자산 공장이다.</summary>
+    private readonly ClientSurfaceGlobals _surface;
+    /// <summary>현재 전투 TYPE과 CS를 보유한다.</summary>
+    private readonly ClientChallengeGlobals _challenge;
+    /// <summary>현재 실제 Rig와 표시 장치를 만든다.</summary>
+    private readonly ClientMetaRigDevices _rig;
+    /// <summary>원본 수준9 진단 소비자다.</summary>
+    private readonly Action<string> _log;
+
+    /// <summary>현재 Client·CS와 UI 조회 장치를 보관하고 객체를 생성하지 않는다.</summary>
+    public ClientMetaBattleObjects(ClientSurfaceGlobals surface, ClientChallengeGlobals challenge,
+        Func<MetaProjectionView> view, Func<GumpButtonTree> tree, Action<string> log)
+    {
+        _surface = surface ?? throw new ArgumentNullException(nameof(surface));
+        _challenge = challenge ?? throw new ArgumentNullException(nameof(challenge));
+        _rig = new ClientMetaRigDevices(surface, challenge, view, tree);
+        _log = log ?? throw new ArgumentNullException(nameof(log));
+    }
+
+    /// <summary>선택된 위치에서 실제 공장·풀·표시·Rig 효과를 실행하는 장치를 제공한다.</summary>
+    public ClientMetaBattleCreateHooks Hooks()
+    {
+        var devices = _rig.Hooks();
+        return new ClientMetaBattleCreateHooks
+        {
+            Challenge = _challenge, Assertion = _surface.Storage.AssertDisplay, Log = _log,
+            BattleType = () => _challenge.BattleType,
+            Create = (type, flags) => checked((uint)_surface.Storage.CreateAsset(type, flags)),
+            Raw = devices.Gumps.Raw, SetKind = devices.SetKind, Pop = devices.Move,
+            Animate = (sid, delay) => NativeIslandRigFactory.EnterBattle(_rig.Acquire(sid, 12f, 0), delay),
+        };
+    }
+}
