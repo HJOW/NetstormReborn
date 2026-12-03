@@ -54,7 +54,8 @@ public sealed partial class HostSession
         {
             WallSeconds = () => { RequireBombSummonsWorld(); return wallSeconds(); }, SpellType = GameAux.ManoSpellType, FlyerType = () => GameAux.RainFlyerTypeBox.Value,
             Create = (type, flags) => { RequireBombSummonsWorld(); return factory.Create(type, (SidAllocation)flags); }, Owner = (created, table, owner) => { RequireBombSummonsWorld(); SetFortObjectOwner(created, owner); },
-            Header = WorldManoHeader, Center = parent => { RequireBombSummonsWorld(); float[] point = AiFootCenter(parent); return (point[0], point[1]); }, Pop = (created, table, x, y, flags) => { RequireBombSummonsWorld(); PopWorldObject(created, x, y, flags); },
+            // 원문처럼 같은 세션의 이웃 탐색기에서 현재 발자국 중심을 읽는다.
+            Header = WorldManoHeader, Center = parent => { RequireBombSummonsWorld(); float[] point = (_islandNeighbors ?? throw new InvalidOperationException("실제 이웃 중심 미연결")).Center(parent); return (point[0], point[1]); }, Pop = (created, table, x, y, flags) => { RequireBombSummonsWorld(); PopWorldObject(created, x, y, flags); },
         });
         BindWindAviaryProcessDevices();
     }

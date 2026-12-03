@@ -24,7 +24,8 @@ public sealed partial class HostSession
         var actual = new LightningSystemHooks
         {
             Lifetime = devices.Lifetime, Frame = devices.Frame, Release = devices.Release,
-            Center = sid => { RequireWorldEffectLifetime(); float[] point = AiFootCenter(sid); return (point[0], point[1]); },
+            // 원문처럼 같은 세션의 이웃 탐색기에서 현재 발자국 중심을 읽는다.
+            Center = sid => { RequireWorldEffectLifetime(); float[] point = (_islandNeighbors ?? throw new InvalidOperationException("실제 이웃 중심 미연결")).Center(sid); return (point[0], point[1]); },
         };
         var system = new LightningVisualSystem(rendering, Game, _worldLightningLifetime, frame, actual); _worldLightning = system; return system;
     }

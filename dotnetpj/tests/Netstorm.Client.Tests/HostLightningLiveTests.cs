@@ -33,6 +33,24 @@ public sealed partial class HostPriestWorldLiveTests
         byte[] pixels = scene.Screen.Lock().ToArray(); scene.Screen.Unlock(); Assert.Contains((byte)195, pixels); Assert.Contains((byte)85, pixels);
         scene.Visuals.PrepareFrame(2.6, 3); session.Kernel.RunFrame(); Assert.Equal(0, system.Size); Assert.Equal(1, session.Pool.Slot(form)[11] & 1); Assert.Equal(11, scene.Visuals.Lightning.Colors.Length);
     }
+    /// <summary>실제 빔은 현재 이웃 TYPE의 0×0 중심을 쓰고 손상된 발자국은 거부한다.</summary>
+    [Fact, SupportedOSPlatform("windows")]
+    public void ProductLightningUsesCurrentNeighborCenterForZeroFootprint()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BurningContext(); HostSession session = scene.Session;
+        int parent = session.BuildPlayerWorldHooks().Create!(158, 2), target = session.BuildPlayerWorldHooks().Create!(70, 2);
+        const float x = 169.4014892578125f, y = 115.5985107421875f;
+        scene.Types[70].FootX = 0; scene.Types[70].FootY = 0;
+        LightningPosition(session, parent, 20, 20); LightningPosition(session, target, x, y);
+        LightningVisualProcess beam = Assert.IsType<LightningVisualProcess>(session.AddWorldLightning((ushort)parent, (ushort)target, null).Process);
+        Assert.Equal((float)((double)session.WorldRendering.State.ScaleX * x), beam.Fields.Path.Float(8));
+        Assert.Equal((float)((double)session.WorldRendering.State.ScaleY * y - 16), beam.Fields.Path.Float(12));
+        scene.Types[70].FootX = -1;
+        Assert.Throws<ArgumentOutOfRangeException>(() => session.AddWorldLightning((ushort)parent, (ushort)target, null));
+        Assert.Equal(1, session.WorldLightning.Size);
+    }
+
     /// <summary>죽은 표적의 원문 반환은 생성/색/난수를 읽지 않고 화면빔은 같은 현재 카메라를 읽는다.</summary>
     [Fact, SupportedOSPlatform("windows")]
     public void ProductLightningDeadTargetAndCurrentScreenCameraRemainDistinct()
