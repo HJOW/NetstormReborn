@@ -197,7 +197,7 @@ cpppj/src/root/RemoteCommandSession.cpp	root			todo	[root-server]
 cpppj/src/root/RootBroadcast.cpp	root	src/root/root-broadcast.js;src/root/routing.js;src/root/main-loop.js;src/root/main-schedule.js	47d5d1e9da4e0570b4f1ef8e9181c85fe0304913	port	[root-server] E1653 현재 local CCh/NULL·일반/확장41h·DWORD 차단·현재51표/완료 Promise·메인/예약 await 접합. 집중4/통합12/Electron558/lint. docs/elecpj-root-broadcast-1653-20261203.md
 cpppj/src/root/RootControl.cpp	root			todo	[root-server]
 cpppj/src/root/RootDiagnostic.cpp	root			todo	[root-server]
-cpppj/src/root/RootDirectory.cpp	root			todo	[root-server]
+cpppj/src/root/RootDirectory.cpp	root	src/root/root-directory.js	27e5a762cd22f787e7860f5a05d05918da3dbebc	port	[root-server] E1657 실제 CCh view/16h·0Fh 추천/친구16·현재 option/표·음수 현재sender guard·실제 TCP23BYTE/EOF. 집중5/Electron558/lint. 최종 서버 owner는후속. docs/elecpj-root-directory-1657-20261203.md
 cpppj/src/root/Routing.cpp	root	src/root/routing.js	27e5a762cd22f787e7860f5a05d05918da3dbebc	port	[root-server] E1652 현재 표 Relay/NULL 직접 호출·17h 원격188BYTE mirror·실제 진단/clock 입력. 집중4/Electron544/lint. 실제 전체 CCh/서버 owner는후속. docs/elecpj-root-routing-1652-20261203.md
 cpppj/src/root/Server.cpp	root			todo	[root-server]
 cpppj/src/root/ServerList.cpp	root	src/root/server-list.js	3451978bd86a0acff3a17341bb8fb4c456fd3bdd	port	[root-server] E1655 실제 raw 문자열·중복 앞 capacity·case 비대칭·stale checksum·78/79BYTE/포화 atoi. 실제 CRT270관측·집중5/Electron558/lint. 파일/최종 owner는후속. docs/elecpj-root-server-list-1655-20261203.md
