@@ -2530,3 +2530,5 @@ cpppj/src/client/ClientMetaSpriteRefresh.cpp	Netstorm.Client/ClientMetaSpriteRef
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Game/ClientHostGame.Renderer.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	session
 cpppj/src/client/ClientMetaBattleDescription.cpp	Netstorm.Client/ClientPacketDispatch.cs	899c934dcca17ce113218a4fe2a45ae059f22270	session
 cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Client/ClientPacketDispatch.cs	a526af5e42bf5ab7d68099f057139f4800125a2c	session
+cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaParticipantDevices.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	port
+cpppj/src/client/RawMenuControls.cpp	Netstorm.Client/ClientMetaParticipantDevices.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	session
