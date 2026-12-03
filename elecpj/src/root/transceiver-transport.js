@@ -1,22 +1,25 @@
-// R 전송의 실제 socket/고정 Node/번호표와 송수신 소유자다. 최종 Pump는 다음 공개 API 단위에서 연결한다.
+// R 전송의 실제 socket/고정 Node/번호표와 송수신·Pump 소유자다.
 import {RawPacketDispatch} from '../../../webpj/www/core/raw-packet-dispatch.js';
 import {dispatchPacketFrame} from '../../../webpj/www/core/raw-packet-frame.js';
 import {findFreeRootTransceiver,initializeRootPending,receiveRootConnectionEnded} from './connection-lifecycle.js';
 import {RootTransceiverNode,RootTransceiverCallGuard,needRootTransceiver as need,writeRootPacketHeader} from './transceiver-internals.js';
 import {receiveRootTransceiver} from './transceiver-receive.js';
 import {sendRootTransceiver,flushRootTransceiver,flushRootTransceiverNode,setRootTransceiverBuffered} from './transceiver-send.js';
+import {pumpRootTransceiver} from './transceiver-pump.js';
 
 // 같은 장기 표/시계/등록표와 메인이 주입한 실제 socket factory를 빌린다. 생성 자체는 IO가 없다.
 export class RootTransceiverTransport {
     // 외곽 대여 수는 같은 guard가 증가/감소하며 실제 노드는 최외곽에서만 수거한다.
     activeCalls=0;
+    // 실제 select/수신/flush의 await 동안 같은 메인 순회가 재진입하지 않게 한다.
+    _pumping=false;
     // 후속 Receive/Send 몸체가 같은 현재 장치를 사용한다. DOM/Node 전역을 직접 참조하지 않는다.
     _connections;_network;_hooks;
     // 현재 고정 노드와 재사용하지 않는 숫자 token·현재 생성/최종 반납 관문이다.
-    #nodes=new Map();#serial=0;#creating=false;#disposed=false;#socketFactory;#dispatch;
-    // 사용: new RootTransceiverTransport(connections,network,hooks,{createSocket},registrations).
+    #nodes=new Map();#serial=0;#creating=false;#disposed=false;#socketFactory;#select;#dispatch;
+    // 사용: new RootTransceiverTransport(connections,network,hooks,{createSocket,select},registrations).
     constructor(connections,network,hooks,devices={},registrations) {
-        this._connections=connections;this._network=network;this._hooks=hooks;this.#socketFactory=devices.createSocket;
+        this._connections=connections;this._network=network;this._hooks=hooks;this.#socketFactory=devices.createSocket;this.#select=devices.select;
         this.#dispatch=new RawPacketDispatch(this._dispatchHooks(),registrations);
         if(['now','captureNow','record','assertion','log'].some((key)=>typeof hooks[key]!=='function'))throw new TypeError('R 전송 시계/기록/진단 장치 누락');
     }
@@ -87,6 +90,8 @@ export class RootTransceiverTransport {
     flush(token) { if(this.#disposed)throw new Error('R 반납된 전송 owner');return flushRootTransceiver(this,token); }
     // 현재 buffered 플래그와 예약 offset을 켜거나 실제 flush/진단 뒤 끈다.
     setBuffered(token,enabled) { if(this.#disposed)throw new Error('R 반납된 전송 owner');return setRootTransceiverBuffered(this,token,enabled); }
+    // 현재 표/Node·실제 select/수신/flush를 한 번 순회한다. upper의 Challenge/보조 장치는 현재 값을 빌린다.
+    async pump(waitSeconds,upper) { if(this.#disposed)throw new Error('R 반납된 전송 owner');return pumpRootTransceiver(this,waitSeconds,upper,this.#select); }
     // 실제 callback이 받은 같은 연결의 현재 생존 token만 돌려준다.
     tokenFor(connection) { for(const node of this.#nodes.values())if(node.connection===connection&&!node.retired&&!node.destroyed)return node.token;return 0; }
     // 같은 현재 연결을 빌리며 sender/깊이/시각/주소를 복사하지 않는다.
