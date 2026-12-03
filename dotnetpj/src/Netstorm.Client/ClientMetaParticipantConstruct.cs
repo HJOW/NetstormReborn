@@ -5,7 +5,7 @@ using Netstorm.Net;
 
 // 0x20 참가자 생성 본체의 같은 원문 필드·이름·장부·상태·이미지·객체·이름표·입장 순서를 복원한다.
 // cpppj/src/client/NativeMetaParticipantCreate.cpp 의 ConstructNativeMetaParticipant 를 이식한다.
-// 생성 호출자(0x20 수신 결선)는 후속에서 잇는다.
+// 현재 Game의 0x20 수신 분배기가 이 생성 본체를 호출한다.
 // 0.961에서 R4-6 메타 참가자 묶음용으로 추가됐다.
 namespace Netstorm.Client;
 
@@ -205,24 +205,8 @@ public static class ClientMetaParticipantConstruct
                 break;
             }
         }
-        // strcpy의 실제 BYTE 부분 효과/NUL을 보존한다.
-        for (int index = 0; ; index++)
-        {
-            uint value = Read(source, 0x35 + index, 1);
-            if (index >= guild.Length)
-            {
-                throw new ArgumentOutOfRangeException(nameof(packet), "메타 참가자 생성의 실제 길드 60BYTE 초과");
-            }
-
-            guild[index] = (byte)value;
-            if (value == 0)
-            {
-                break;
-            }
-        }
-
         RawGameAuxState gameAux = Need(hooks.GameAux);
-        uint subscriber = Need(hooks.Subscriber).Value;
+        UIntBox subscriber = Need(hooks.Subscriber);
         if (NeedDelegate(hooks.GuildChanged)(Read(current, 4)))
         {
             NeedDelegate(hooks.Guild)(Read(current, 4), guild);
@@ -239,13 +223,13 @@ public static class ClientMetaParticipantConstruct
         }
 
         RawMissionPacketFields.SanitizePlayerName(Read(source, 5), current.Slice(0x26));
-        Put(current, 0xb4, Read(source, 9, 2));
-        Put(current, 0xb2, Read(source, 0xb, 2));
+        Put(current, 0xb4, Read(source, 9, 2), 2);
+        Put(current, 0xb2, Read(source, 0xb, 2), 2);
         Put(current, 0xb0, 10, 2);
         Put(current, 0xac, Read(source, 0xd, 1));
         NeedDelegate(hooks.RefreshCore)();
         bool local = false;
-        if (gameAux.SubscriberMarker != 0 || Read(current, 4) == subscriber)
+        if (gameAux.SubscriberMarker != 0 || Read(current, 4) == subscriber.Value)
         {
             NeedDelegate(hooks.Status)(5, Read(current, 0), false);
             NeedDelegate(hooks.Status)(3, Read(current, 0), true);
@@ -257,15 +241,15 @@ public static class ClientMetaParticipantConstruct
         BinaryPrimitives.WriteUInt32LittleEndian(identity.AsSpan(0, 4), Read(current, 0x4e));
         BinaryPrimitives.WriteUInt16LittleEndian(identity.AsSpan(4, 2), unchecked((ushort)Read(current, 0x52, 2)));
         NeedDelegate(hooks.Image)(record.Slice(0xbc, 20), identity);
-        ClientMetaParticipantConstructDisplayHooks display = Need(hooks.Display);
-        if (Read(current, 0xc0, 1) == 0)
+        if (Read(current, 0xc0) == 0)
         {
-            NeedDelegate(display.Assertion)("image.shape != NULL", @"\Ns\O\Ch.cpp", 0x2ee);
+            NeedDelegate(Need(hooks.Display).Assertion)("image.shape != NULL", @"\Ns\O\Ch.cpp", 0x2ee);
         }
 
         uint type = NeedDelegate(hooks.ParticipantType)();
         uint created = NeedDelegate(hooks.Create)(type, 2);
         Put(current, 0xb8, created);
+        ClientMetaParticipantConstructDisplayHooks display = Need(hooks.Display);
         NeedDelegate(display.SetKind)(created, Read(current, 0));
         Memory<byte> raw = NeedDelegate(display.Raw)(created);
         if ((raw.Span[0xb] & 4u) == 0)
@@ -276,12 +260,11 @@ public static class ClientMetaParticipantConstruct
         raw.Span[40] &= 0xfe;
         NeedDelegate(display.PaintOwner)(created, Read(current, 0));
         BinaryPrimitives.WriteUInt16LittleEndian(raw.Span.Slice(8, 2), 0);
-        raw.Span[0x1a] = 0;
+        BinaryPrimitives.WriteUInt32LittleEndian(raw.Span.Slice(0x1a, 4), 0);
         float y = BitConverter.UInt32BitsToSingle(Read(current, 0xa0));
         float x = BitConverter.UInt32BitsToSingle(Read(current, 0x9c));
         NeedDelegate(display.Move)(created, x, y, 0);
-        string prefix = "~a" + Text(guild) + ':';
-        ClientMetaParticipantName.Write(record, prefix, Need(hooks.Name));
+        ClientMetaParticipantName.Write(record, Text(guild), Need(hooks.Name));
         uint label = NeedDelegate(display.CreateName)();
         NeedDelegate(display.Selectable)(label, 1);
         NeedDelegate(display.ReplaceText)(label, string.Empty, 0);
@@ -292,10 +275,10 @@ public static class ClientMetaParticipantConstruct
         NeedDelegate(display.Attach)(label, 0, 0, NeedDelegate(display.Root)(), 1);
         if ((Read(source, 0x23, 1) & 0x40u) == 0)
         {
-            NeedDelegate(hooks.Enter)(Read(current, 0xb8), Read(current, 4) == subscriber);
+            NeedDelegate(hooks.Enter)(Read(current, 0xb8), Read(current, 4) == subscriber.Value);
         }
 
-        if (Read(current, 4) == subscriber)
+        if (Read(current, 4) == subscriber.Value)
         {
             NeedDelegate(hooks.Intro)();
             if (!NeedDelegate(hooks.NoIntro)())

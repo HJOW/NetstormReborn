@@ -123,7 +123,7 @@ public sealed class ClientMetaParticipantConstructTests
             },
             RefreshCore = () => RefreshCores++,
             Status = (kind, participant, enabled) => Statuses.Add((kind, participant, enabled)),
-            Image = (header, identity) => { Images.Add((header.Length, identity.Length)); header.Span[0] = 1; },
+            Image = (header, identity) => { Images.Add((header.Length, identity.Length)); header.Span[4] = 1; },
             ParticipantType = () => 108,
             Create = (type, flags) => { Creates.Add((type, flags)); uint created = NextObject++; Objects[created] = new byte[50]; Objects[created][0xb] = 4; return created; },
             Enter = (created, self) => Enters.Add((created, self)),
@@ -187,7 +187,7 @@ public sealed class ClientMetaParticipantConstructTests
         ClientMetaParticipantConstruct.Construct(record, Scene.Packet(0x11, "Bo"), scene.Hooks());
         string label = Encoding.Latin1.GetString(record.AsSpan(0xd8));
         label = label[..label.IndexOf('\0')];
-        Assert.StartsWith("~j~aTAG~y::~wBo", label, StringComparison.Ordinal);
+        Assert.StartsWith("~jTAG~y:~wBo", label, StringComparison.Ordinal);
     }
 
     /// <summary>생성 본체는 실제 설정과 두 scratch를 거친 길드를 이름표 접두에 쓴다.</summary>
@@ -199,7 +199,7 @@ public sealed class ClientMetaParticipantConstructTests
         var hooks = scene.Hooks(); hooks.GuildChanged = guild.Changed; hooks.Guild = guild.Read;
         byte[] record = new byte[460]; ClientMetaParticipantConstruct.Construct(record, Scene.Packet(0x11, "Bo"), hooks);
         string label = Encoding.Latin1.GetString(record.AsSpan(0xd8)); label = label[..label.IndexOf('\0')];
-        Assert.Equal(2, allocations); Assert.StartsWith("~j~aLIVE~y::~wBo", label, StringComparison.Ordinal);
+        Assert.Equal(2, allocations); Assert.StartsWith("~jLIVE~y:~wBo", label, StringComparison.Ordinal);
     }
 
     /// <summary>표식·자기는 상태·감시를 수행한다. 0.961에서 추가됐다.</summary>

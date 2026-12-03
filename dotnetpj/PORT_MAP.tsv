@@ -2580,3 +2580,4 @@ cpppj/src/client/CampaignTransportServices.cpp	Netstorm.Net/CampaignTransportSer
 cpppj/src/client/CampaignTransportServices.h	Netstorm.Net/CampaignTransportServices.cs	74dde6c00fb6d4560da04b2bfb350f2ca12d479b	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CampaignTransport.cs	be43755cbaf05344ffa7a522efce3c16d551a6e4	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.CampaignTransport.cs	472a896081d5cdeb19f7abf5587c8573a3169609	session
+cpppj/src/client/NativeMetaParticipantCreate.cpp	Netstorm.Client/ClientMetaParticipantConstruct.cs	eefded86a5a7dcf1afff5a2e1c0ee25747ba242b	session
