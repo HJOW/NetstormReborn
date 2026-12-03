@@ -1,0 +1,18 @@
+{
+  "cppCommit": "43488d479be58e5f3612073052d32a865bd980fd",
+  "sourceSha256": {
+    "SharedFiles.cpp": "109c6b7f79f39d0d715afa491661309e94c09e5d6af0ad377faa1c7ee4f997ad",
+    "SharedFiles.h": "4318bd9772ad604039bbf096a0cbaea5693023ab6333ce00f0d87a4669dc67d0",
+    "SharedFilesDetail.h": "ab1ae3002c0172d1a718643441135d7970b42e18b895a01135a8e5bcf509c4a2",
+    "SharedGuildFiles.cpp": "1e621b4c26f555faeee19d6e62963bc141156cd100477a8fc41d9141b128c7d3",
+    "SharedFileStorage.cpp": "1ad79e4464c57f55a854ef27ab9e88f8aff65f9eed0d217d521e592e6bc8219b"
+  },
+  "probeSha256": "07328bf8ca3c123b4d3ee99d9037cf4dfe3701451af5adf84d41b27a7663799d",
+  "executableSha256": "69b37069a21da8edd2dc9a6628e7b5a2da0d33b4c70551af946b6fa30e24c3ae",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "d610dbd88e6c83bd2229be47e56c25fe770f6db41bf3b89534732a65bf367e2c",
+  "rows": 41,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 관리 표/뉴스41행: 독립 scanf12·현재 파일 Reload/조회/저장/mtime/전체 읽기29사례. 전체 논리 표/뉴스·로그·사용자 저장 BYTE. FILETIME은 명시 입력 초, 제품 출력 정규화 없음. 원본/게임/GUI/네트워크 없음."
+}

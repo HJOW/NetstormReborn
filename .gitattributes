@@ -2605,3 +2605,8 @@ elecpj/tools/root-shared-guild-storage-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-shared-guild-files-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-shared-guild-files-cpp-20261204.json text eol=lf
 elecpj/tools/root-shared-guild-files-probe.cpp text eol=lf
+
+# 현재 관리 표/뉴스와 길드 관리의 실제 관측/출처 해시를 보존한다.
+elecpj/tests/fixtures/root-shared-files-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-shared-files-cpp-20261204.json text eol=lf
+elecpj/tools/root-shared-files-probe.cpp text eol=lf
