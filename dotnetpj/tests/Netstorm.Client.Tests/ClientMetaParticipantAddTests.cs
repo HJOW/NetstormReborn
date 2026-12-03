@@ -174,7 +174,7 @@ public sealed class ClientMetaParticipantAddTests
         var hooks = scene.Hooks();
         hooks.Challenge = new ClientChallengeGlobals();
         Assert.Throws<InvalidOperationException>(() => ClientMetaParticipantAdd.Receive(hooks, Scene.Packet(1, 2)));
-        Assert.Single(scene.Assertions);
+        Assert.Equal(("CS", ".\\State.cpp", 0xd0du), Assert.Single(scene.Assertions));
     }
 
     /// <summary>자기 구독자는 Core 선택과 예약 증가를 수행한다. 0.960에서 추가됐다.</summary>
@@ -260,8 +260,19 @@ public sealed class ClientMetaParticipantAddTests
             BinaryPrimitives.WriteUInt32LittleEndian(record.Span.Slice(0xa8, 4), 3);
         };
         ClientMetaParticipantAdd.Receive(hooks, Scene.Packet(3, 0x99));
-        Assert.Single(scene.Assertions);
+        Assert.Equal(("!playerIds[slot]", @"\Ns\O\Ch.cpp", 0x1c8u), Assert.Single(scene.Assertions));
         Assert.Equal(3u, BinaryPrimitives.ReadUInt32LittleEndian(scene.Challenge.Battle(2).Span.Slice(0x44, 4)));
+    }
+
+    /// <summary>이미 유효한 참가자와 유효하지 않은 전투 진단은 수신자의 원문 경로를 유지한다.</summary>
+    [Fact]
+    public void ReceiveUsesParticipantDiagnosticPath()
+    {
+        var scene = new Scene(); scene.Challenge.Participant(3).Span[0x64] = 1;
+        var hooks = scene.Hooks();
+        hooks.Construct = (record, _) => BinaryPrimitives.WriteUInt32LittleEndian(record.Span.Slice(0xa4, 4), 2);
+        ClientMetaParticipantAdd.Receive(hooks, Scene.Packet(3, 0x99));
+        Assert.Equal(new[] { ("!p->isValid()", @"\Ns\O\Ch.cpp", 0x5b4u), ("b->isValid()", @"\Ns\O\Ch.cpp", 0x45du) }, scene.Assertions);
     }
 
     /// <summary>8 이상 좌석·40 이상 참가자는 명시 거부한다. 0.960에서 추가됐다.</summary>

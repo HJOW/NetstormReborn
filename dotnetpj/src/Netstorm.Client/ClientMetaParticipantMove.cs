@@ -275,7 +275,7 @@ public static class ClientMetaParticipantMove
 
                 if (Read(record.Span, 0xa4) == 0)
                 {
-                    NeedDelegate(hooks.Assertion)("p->battle != 0", ".\\Ns\\O\\Ch.cpp", 0x5fb);
+                    NeedDelegate(hooks.Assertion)("p->battle != 0", @"\Ns\O\Ch.cpp", 0x5fb);
                 }
             }
 
@@ -290,7 +290,8 @@ public static class ClientMetaParticipantMove
                 Memory<byte> battle = cs.Slice(RawChallengeState.BattleOffset + unchecked((int)from) * RawChallengeState.BattleBytes, RawChallengeState.BattleBytes);
                 Put(battle.Span, Slot(Read(record.Span, 0xa8)), 0);
                 NeedDelegate(hooks.Battle)(Read(battle.Span, 4));
-                ClientChallengeGlobals.UpdateBattleVersionBounds(cs, unchecked((int)Read(record.Span, 0xa4)), hooks.Assertion);
+                ClientChallengeGlobals.UpdateBattleVersionBounds(cs, unchecked((int)Read(record.Span, 0xa4)),
+                    (expression, _, line) => NeedDelegate(hooks.Assertion)(expression, @"\Ns\O\Ch.cpp", line));
                 Put(record.Span, 0x64, Read(record.Span, 0x64) & 0xfffffffbu);
             }
 
@@ -308,12 +309,13 @@ public static class ClientMetaParticipantMove
                 int at = Slot(slot);
                 if (Read(battle.Span, at) != 0)
                 {
-                    NeedDelegate(hooks.Assertion)("!playerIds[slot]", ".\\Ns\\O\\Ch.cpp", 0x1c8);
+                    NeedDelegate(hooks.Assertion)("!playerIds[slot]", @"\Ns\O\Ch.cpp", 0x1c8);
                 }
 
                 Put(battle.Span, at, participant);
                 NeedDelegate(hooks.Battle)(Read(battle.Span, 4));
-                ClientChallengeGlobals.UpdateBattleVersionBounds(cs, unchecked((int)Read(bytes, 0xf, 1)), hooks.Assertion);
+                ClientChallengeGlobals.UpdateBattleVersionBounds(cs, unchecked((int)Read(bytes, 0xf, 1)),
+                    (expression, _, line) => NeedDelegate(hooks.Assertion)(expression, @"\Ns\O\Ch.cpp", line));
                 uint y = Read(record.Span, 0xa0);
                 uint x = Read(record.Span, 0x9c);
                 NeedDelegate(hooks.Thunder)(BitConverter.UInt32BitsToSingle(x), BitConverter.UInt32BitsToSingle(y));

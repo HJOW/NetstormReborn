@@ -318,7 +318,19 @@ public sealed class ClientMetaParticipantMoveTests
         ClientMetaParticipantMove.Receive(scene.Hooks(), packet, 0x111, 0);
         Assert.Equal([0u], scene.Kicks);
         Assert.Equal(1, scene.KickedSounds);
-        Assert.Single(scene.Assertions);
+        Assert.Equal(("p->battle != 0", @"\Ns\O\Ch.cpp", 0x5fbu), Assert.Single(scene.Assertions));
+    }
+
+    /// <summary>출발·도착 전투의 버전 진단과 점유 좌석 진단은 호출자의 원문 경로를 유지한다.</summary>
+    [Fact]
+    public void ReceiveUsesParticipantDiagnosticPathForBothBattles()
+    {
+        var scene = new Scene(); scene.Owner = 0; scene.Known = 0;
+        scene.Participant(1, 0x111, battle: 2, slot: 3); scene.Battle(2, valid: 0); scene.Battle(3, valid: 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Battle(2).Span.Slice(0x38 + 3 * 4), 1);
+        BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Battle(3).Span.Slice(0x38 + 4 * 4), 7);
+        ClientMetaParticipantMove.Receive(scene.Hooks(), Scene.Packet(1, 0, 3, 4), 0x111, 0);
+        Assert.Equal(new[] { ("b->isValid()", @"\Ns\O\Ch.cpp", 0x45du), ("!playerIds[slot]", @"\Ns\O\Ch.cpp", 0x1c8u), ("b->isValid()", @"\Ns\O\Ch.cpp", 0x45du) }, scene.Assertions);
     }
 
     /// <summary>입장은 포그·음악 후행과 자기 Chat 모드 전환을 수행한다. 0.962에서 추가됐다.</summary>

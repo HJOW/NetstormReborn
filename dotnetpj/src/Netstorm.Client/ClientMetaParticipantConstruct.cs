@@ -260,7 +260,7 @@ public static class ClientMetaParticipantConstruct
         ClientMetaParticipantConstructDisplayHooks display = Need(hooks.Display);
         if (Read(current, 0xc0, 1) == 0)
         {
-            NeedDelegate(display.Assertion)("image.shape != NULL", ".\\Ns\\O\\Ch.cpp", 0x2ee);
+            NeedDelegate(display.Assertion)("image.shape != NULL", @"\Ns\O\Ch.cpp", 0x2ee);
         }
 
         uint type = NeedDelegate(hooks.ParticipantType)();

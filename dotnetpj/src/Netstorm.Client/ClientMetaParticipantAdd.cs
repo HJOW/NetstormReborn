@@ -196,7 +196,7 @@ public static class ClientMetaParticipantAdd
         Memory<byte> record = cs.Slice(RawChallengeState.ParticipantOffset + unchecked((int)id) * RawChallengeState.ParticipantBytes, RawChallengeState.ParticipantBytes);
         if ((record.Span[0x64] & 1u) != 0)
         {
-            NeedDelegate(hooks.Assertion)("!p->isValid()", StateFile, 0x5b4);
+            NeedDelegate(hooks.Assertion)("!p->isValid()", @"\Ns\O\Ch.cpp", 0x5b4);
         }
 
         NeedDelegate(hooks.Construct)(record, packet);
@@ -213,12 +213,13 @@ public static class ClientMetaParticipantAdd
 
             if (BinaryPrimitives.ReadUInt32LittleEndian(current.Span.Slice(0x38 + unchecked((int)seat) * 4, 4)) != 0)
             {
-                NeedDelegate(hooks.Assertion)("!playerIds[slot]", StateFile, 0x1c8);
+                NeedDelegate(hooks.Assertion)("!playerIds[slot]", @"\Ns\O\Ch.cpp", 0x1c8);
             }
 
             BinaryPrimitives.WriteUInt32LittleEndian(current.Span.Slice(0x38 + unchecked((int)seat) * 4, 4), participant);
             NeedDelegate(hooks.Battle)(BinaryPrimitives.ReadUInt32LittleEndian(current.Span.Slice(4, 4)));
-            ClientChallengeGlobals.UpdateBattleVersionBounds(cs, unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(record.Span.Slice(0xa4, 4))), hooks.Assertion);
+            ClientChallengeGlobals.UpdateBattleVersionBounds(cs, unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(record.Span.Slice(0xa4, 4))),
+                (expression, _, line) => NeedDelegate(hooks.Assertion)(expression, @"\Ns\O\Ch.cpp", line));
         }
 
         uint currentBattle = BinaryPrimitives.ReadUInt32LittleEndian(record.Span.Slice(0xa4, 4));
