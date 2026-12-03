@@ -50,14 +50,14 @@ public sealed class ClientCampaignTransportTests
             CompositeTransportRole role = CompositeTransportRole.InternalMission,
             Func<uint>? wallMilliseconds = null,
             List<(bool Outgoing, PacketConnection Node, byte[] Packet, ushort Length)>? records = null,
-            MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null)
+            MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action? refreshMetaInfo = null)
         {
             wallMilliseconds ??= () => 100u;
             records ??= [];
             return ClientCampaignTransport.Make(Game, Connections, Surface, Chat, _ => { }, (_, _, _) => { },
                 new() { WallSeconds = () => 100.0, FrameNumber = () => 100, Server = () => Game.Authority.Server, EraseStatus = (_, _) => { } },
                 Challenge, role, Clock, wallMilliseconds,
-                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle);
+                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo);
         }
     }
 
@@ -131,16 +131,21 @@ public sealed class ClientCampaignTransportTests
     {
         var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { }); Assert.True(scene.Challenge.Prepare());
         Memory<byte> battle = scene.Challenge.Battle(2); battle.Span[0] = 1; battle.Span[0x20] = 7;
-        var calls = new List<string>(); byte[] packet = [1, 0x71, 12, 0, 2, 0, 0, 0, 0, 2, (byte)'a', 0];
-        using var transport = scene.Make(refreshMetaObject: sid => calls.Add("first-object:" + sid), updateMetaBattle: id => calls.Add("first-battle:" + id));
+        scene.Surface.Storage.OwnerMode.Challenge = true; var calls = new List<string>();
+        byte[] packet = [1, 0x71, 12, 0, 2, 0, 0, 0, 0, 2, (byte)'a', 0]; byte[] remove = [1, 0x21, 5, 0, 0];
+        using var transport = scene.Make(refreshMetaObject: sid => calls.Add("first-object:" + sid), updateMetaBattle: id => calls.Add("first-battle:" + id), refreshMetaInfo: () => calls.Add("first-info"));
         transport.Dispatch.InvokeDirect(0x71, 7, null, packet);
-        Assert.Equal(new[] { "first-object:7", "first-battle:2" }, calls); calls.Clear();
-        var rebound = scene.Make(network: transport.SharedNetwork(), refreshMetaObject: sid => calls.Add("next-object:" + sid), updateMetaBattle: id => calls.Add("next-battle:" + id));
+        transport.Dispatch.InvokeDirect(0x21, 7, null, remove);
+        Assert.Equal(new[] { "first-object:7", "first-battle:2", "first-info" }, calls); calls.Clear();
+        var rebound = scene.Make(network: transport.SharedNetwork(), refreshMetaObject: sid => calls.Add("next-object:" + sid), updateMetaBattle: id => calls.Add("next-battle:" + id), refreshMetaInfo: () => calls.Add("next-info"));
         Assert.Same(transport, rebound); rebound.Dispatch.InvokeDirect(0x71, 7, null, packet);
-        Assert.Equal(new[] { "next-object:7", "next-battle:2" }, calls);
+        rebound.Dispatch.InvokeDirect(0x21, 7, null, remove);
+        Assert.Equal(new[] { "next-object:7", "next-battle:2", "next-info" }, calls);
         scene.Make(network: transport.SharedNetwork());
         var error = Assert.Throws<InvalidOperationException>(() => transport.Dispatch.InvokeDirect(0x71, 7, null, packet));
         Assert.Contains("표시 갱신", error.Message);
+        var infoError = Assert.Throws<InvalidOperationException>(() => transport.Dispatch.InvokeDirect(0x21, 7, null, remove));
+        Assert.Contains("NSInfo", infoError.Message);
     }
 
     /// <summary>송신 후크는 방향1 기록을 남긴다. 0.967에서 추가됐다.</summary>

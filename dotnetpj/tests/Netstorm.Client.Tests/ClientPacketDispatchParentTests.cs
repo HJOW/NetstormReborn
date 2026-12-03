@@ -51,9 +51,9 @@ public sealed class ClientPacketDispatchParentTests
     /// <summary>같은 장기 Client 장치로 실제 분배기를 묶는다.</summary>
     private static RawPacketDispatch Build(Scene scene, Action<Memory<byte>> receive, Func<uint>? recordRequested = null, Action<string>? openRecord = null,
         Func<string, int>? config = null, Action<uint, string>? diagnosticLog = null, Action<string>? tell = null,
-        ClientNsInfoGlobals? nsInfo = null, Action? saveServers = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action<uint, uint>? updateMetaParticipant = null) => ClientPacketDispatch.Build(
+        ClientNsInfoGlobals? nsInfo = null, Action? saveServers = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action<uint, uint>? updateMetaParticipant = null, Action? refreshMetaInfo = null) => ClientPacketDispatch.Build(
         DispatchHooks(), scene.Game, scene.Connections, scene.Surface, scene.Chat, receive,
-        (expression, file, line) => scene.Assertions.Add(line), ActivityHooks(), scene.Challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle, updateMetaParticipant);
+        (expression, file, line) => scene.Assertions.Add(line), ActivityHooks(), scene.Challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo);
     /// <summary>같은 장부로 실제 수송을 만들고 소유 중인 현재 연결을 돌려준다. Source 선택·복제·연결 효과가 같은 실제 장치를 쓰는지 대조한다.</summary>
     private static CompositeMissionTransport MakeOwnedConnection(Scene scene, out PacketConnection connection)
     {
@@ -850,6 +850,15 @@ public sealed class ClientPacketDispatchParentTests
         }, updateMetaBattle: id => events.Add("battle:" + id));
         dispatch.InvokeDirect(0x71, 7, null, DescriptionPacket(2, "A\tB"));
         Assert.Equal(new[] { "object:7", "battle:2" }, events);
+    }
+    /// <summary>0x21의 빈 제거 목록도 현재 설치된 NSInfo를 마지막에 갱신한다.</summary>
+    [Fact]
+    public void ParentRemoveEmptyRefreshesInstalledInfo()
+    {
+        var scene = new Scene(); Assert.True(scene.Challenge.Prepare()); scene.Surface.Storage.OwnerMode.Challenge = true;
+        int refreshes = 0; var dispatch = Build(scene, _ => { }, refreshMetaInfo: () => refreshes++);
+        dispatch.InvokeDirect(0x21, 7, null, RemovePacket()); Assert.Equal(1, refreshes);
+        scene.Surface.Storage.OwnerMode.Challenge = false; dispatch.InvokeDirect(0x21, 7, null, RemovePacket()); Assert.Equal(1, refreshes);
     }
     /// <summary>0x21은 메타맵 모드가 거짓이면 버퍼·CS를 요구하지 않고 조용히 돌아간다. 0.975에서 추가됐다.</summary>
     [Fact]

@@ -16,15 +16,19 @@ public sealed partial class ClientHostGame
     public void RefreshNativeMetaObject(uint sid) => NativeMetaDevices().RefreshObject(sid);
     /// <summary>현재 화면 플래그와 투영을 읽어 지정 전투만 갱신한다.</summary>
     public void UpdateNativeMetaBattle(uint battle) => NativeMetaDevices().UpdateBattle(battle, _driver.Screen.Flags);
-    /// <summary>지정 참가자와 원본 하위 BYTE 마스크를 현재 실제 UI·문자 장치로 갱신한다.</summary>
-    public void UpdateNativeMetaParticipant(uint participant, uint mask)
-    {
-        var devices = new ClientMetaParticipantDevices(_surfaceGlobals, _challenge, _localState,
+    /// <summary>현재 UI와 화면 getter를 실제 참가자 표시 장치에 연결한다.</summary>
+    private ClientMetaParticipantDevices NativeParticipantDevices() => new(_surfaceGlobals, _challenge, _localState,
             () => (_mainMenu ?? throw new InvalidOperationException("메타 참가자 현재 Gump 장치 미설치")).Tree,
             () => _htmlText ?? throw new InvalidOperationException("메타 참가자 현재 문자 장치 미설치"),
             () => _driver.Screen,
             () => new MetaProjectionView(_gameplay.Camera.RendererView, NativeMapView(), _driver.Screen.Width, _driver.Screen.Height),
             TranslateNativeChatText);
-        devices.Update(participant, unchecked((byte)mask));
+    /// <summary>지정 참가자와 원본 하위 BYTE 마스크를 현재 실제 UI·문자 장치로 갱신한다.</summary>
+    public void UpdateNativeMetaParticipant(uint participant, uint mask) => NativeParticipantDevices().Update(participant, unchecked((byte)mask));
+    /// <summary>현재 UI와 같은 공유 NSInfo를 원본 순서로 재표시한다.</summary>
+    public void RefreshNativeMetaNsInfo()
+    {
+        _ = _mainMenu ?? throw new InvalidOperationException("메타 NSInfo의 현재 Gump 장치 미설치");
+        NativeParticipantDevices().RefreshNsInfo(_nsInfoGlobals);
     }
 }
