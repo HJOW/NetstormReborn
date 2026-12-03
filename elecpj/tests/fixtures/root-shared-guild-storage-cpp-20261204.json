@@ -1,0 +1,15 @@
+{
+  "cppCommit": "46ca7472d43e3d467c41a767e4f21b03a6a53b15",
+  "sourceSha256": {
+    "SharedGuildStorage.cpp": "eeced0ce6a5a61431b02fdd92d525d4454ddb98d09cb3a73e2c58305ac06597d",
+    "SharedFiles.h": "4318bd9772ad604039bbf096a0cbaea5693023ab6333ce00f0d87a4669dc67d0"
+  },
+  "probeSha256": "f94bb08ab1dc70bd59a0e6e24bbadf4a27c271a56a00a02d1b1ef25dc088664e",
+  "executableSha256": "03937f85f661907c5011aa3cda32c3c5f08a9cce3d35146df728b3aa7a639603",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "e597cb01e3fceddde76d9ed9428cbee16fb48220b92aebc61d746bc9cb8f6c27",
+  "rows": 6,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 독립 파일의 길드/요청 writer6사례, signed DWORD·첫NUL/UTF-8·공백/중복 회원·CRLF/endl의 전체 BYTE. 출력 정규화 없음. 원본/게임/GUI/네트워크 없음."
+}
