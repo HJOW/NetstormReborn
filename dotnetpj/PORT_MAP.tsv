@@ -110,9 +110,9 @@ cpppj/src/client/ClientKencloudGlobals.h	Netstorm.Client/Display/ClientKencloudG
 cpppj/src/client/ClientLocalStateGlobals.h	Netstorm.Client/ClientLocalStateGlobals.cs	c551d159d8ba9b69ab082e6f4adf3930667a1e98	port
 cpppj/src/client/ClientLocalStateGlobals.h	Netstorm.Client/Host/HostSession.Flare.cs	c551d159d8ba9b69ab082e6f4adf3930667a1e98	port
 cpppj/src/client/ClientLocalStateGlobals.h	Netstorm.Client/Host/HostSession.cs	c551d159d8ba9b69ab082e6f4adf3930667a1e98	port
-cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientChatGlobals.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientChatGlobals.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientClockGlobals.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
-cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientNsInfoGlobals.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientNsInfoGlobals.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientStaticStrings.cs	fca7f52127165cf67c20a8dafd7e56182839de30	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.Ai.cs	68fa942631ca0c71da8b135339ac5bffc5aaa24f	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/ClientSurfaceGlobals.RootFirstDevices.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
@@ -392,7 +392,7 @@ cpppj/src/client/QuickHelpRequest.cpp	Netstorm.Client/Gump/QuickHelpRequest.cs	2
 cpppj/src/client/QuickHelpRequest.h	Netstorm.Client/Gump/QuickHelpRequest.cs	2aef224eb823c7fe91c431edd11f35b5e0ae0697	L1
 cpppj/src/client/QuickHelpWindow.cpp	Netstorm.Client/Gump/QuickHelpWindow.cs	af7e11ff1dfb2feb4a84a55ac911dbd690c3c942	L1
 cpppj/src/client/QuickHelpWindow.h	Netstorm.Client/Gump/QuickHelpWindow.cs	af7e11ff1dfb2feb4a84a55ac911dbd690c3c942	L1
-cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Client/Gump/BackgroundGifStorage.cs	a168082548e090f2f191e4b83106e7351fbc00ba	port
+cpppj/src/client/RawBackgroundGifControls.cpp	Netstorm.Client/Gump/BackgroundGifStorage.cs	329d2ac691f8ca4665cc219163bc4aa4fed74cf9	port
 cpppj/src/client/RawBattleLeave.cpp	Netstorm.Client/RawBattleLeave.cs	eeae45c69171943ad99db6c2930574ee7747ba76	port
 cpppj/src/client/RawBattleLeave.h	Netstorm.Client/RawBattleLeave.cs	3f766a97f7c4d5b290c195754be66a7ee5b929be	port
 cpppj/src/client/RawButtonControls.cpp	Netstorm.Client/Gump/GumpButtonTree.ChatAlert.cs	1d5b1f43700cd3c74f048bf791c460bc2f23f154	port
