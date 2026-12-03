@@ -64,12 +64,12 @@ public sealed class ClientMetaSpriteRefresh
         RawSidPool pool=_surface.Storage.Pool;if(sid>ushort.MaxValue||sid>=pool.Capacity)throw new ArgumentOutOfRangeException(nameof(sid),"메타 dirty Form SID 물리 범위");
         _=pool.Slot((int)sid);return pool.PhysicalMemory.Slice(checked((int)sid*pool.SlotStride),pool.SlotStride);
     }
-    /// <summary>현재 등록된 Gump에만 실제 redraw 경계를 호출한다.</summary>
+    /// <summary>현재 등록된 Gump에만 실제 파생 redraw 분배를 호출한다.</summary>
     private void Redraw(uint id)
     {
         GumpButtonTree tree=_tree();if(id>=tree.Create.Entries.Length)throw new ArgumentOutOfRangeException(nameof(id),"메타 dirty Gump 등록 ID 물리 범위");
         uint token=tree.Create.Entries[id];if(token==0)return;if(tree.Node(token) is null)throw new InvalidOperationException("메타 dirty 비영 Gump 토큰의 실제 노드 누락");
-        (tree.TreeHooks.Redraw??throw new InvalidOperationException("메타 dirty Gump 가상 redraw 미연결"))(token,false);
+        (tree.FrameHooks.Redraw??throw new InvalidOperationException("메타 dirty Gump 가상 redraw 미연결"))(token,false);
     }
     /// <summary>일반 Sprite의 원본 쓰기를 위해 같은 Pool 슬롯을 실제 주소로 확인한다.</summary>
     private Memory<byte> OwnedSprite(ReadOnlySpan<byte> raw)

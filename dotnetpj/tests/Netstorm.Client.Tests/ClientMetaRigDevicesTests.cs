@@ -140,6 +140,20 @@ public sealed class ClientMetaRigDevicesTests
             Invalidate = (_, _) => { }, MetaRefresh = refresh.Refresh });
         var devices = new ClientMetaRigDevices(surface, challenge, () => new(game.Camera.Snapshot, new(0, 0, 640, 480), 640, 480), () => current);
         devices.RefreshObject((uint)sid); Assert.Equal(new[] { secondToken, secondToken }, secondRedraw);
+        // 실제 메뉴 파생 갱신은 장식과 메뉴 본체를 이 순서로 처리한다.
+        var derivedCalls = new List<string>();
+        uint menuToken = first.AllocateNode(new MenuGumpNode()), decoration = first.AllocateNode(new GumpCreateNode());
+        first.Factory.Construct(menuToken, 13, 10, 10, 1); first.Factory.Construct(decoration, 14, 10, 10, 1);
+        ((MenuGumpNode)first.Node(menuToken)!).Fancy = decoration;
+        var menu = new MenuGump(first.Create, new MenuGumpState(), first.Lifetime, new MenuGumpHooks
+        {
+            Node = token => first.Node(token) as MenuGumpNode, BaseNode = first.Node,
+            Redraw = (token, _) => derivedCalls.Add("장식:" + token), BaseRedraw = (token, _) => derivedCalls.Add("메뉴:" + token),
+        });
+        MenuGump.BindMenuGumpFrame(first.FrameHooks, token => token == menuToken ? menu : null);
+        BinaryPrimitives.WriteUInt32LittleEndian(form[18..], first.Node(menuToken)!.Id);
+        current = first; refresh.Refresh(raw);
+        Assert.Equal(new[] { "장식:" + decoration, "메뉴:" + menuToken }, derivedCalls);
         session.ReleasePlayerRecordViews();
     }
 
