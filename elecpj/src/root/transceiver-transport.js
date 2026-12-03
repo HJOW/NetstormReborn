@@ -1,9 +1,10 @@
-// R 전송의 실제 socket/고정 Node/번호표와 수신 소유자다. 집합 송신/최종 Pump는 다음 공개 API 단위에서 연결한다.
+// R 전송의 실제 socket/고정 Node/번호표와 송수신 소유자다. 최종 Pump는 다음 공개 API 단위에서 연결한다.
 import {RawPacketDispatch} from '../../../webpj/www/core/raw-packet-dispatch.js';
 import {dispatchPacketFrame} from '../../../webpj/www/core/raw-packet-frame.js';
 import {findFreeRootTransceiver,initializeRootPending,receiveRootConnectionEnded} from './connection-lifecycle.js';
 import {RootTransceiverNode,RootTransceiverCallGuard,needRootTransceiver as need,writeRootPacketHeader} from './transceiver-internals.js';
 import {receiveRootTransceiver} from './transceiver-receive.js';
+import {sendRootTransceiver,flushRootTransceiver,flushRootTransceiverNode,setRootTransceiverBuffered} from './transceiver-send.js';
 
 // 같은 장기 표/시계/등록표와 메인이 주입한 실제 socket factory를 빌린다. 생성 자체는 IO가 없다.
 export class RootTransceiverTransport {
@@ -78,6 +79,14 @@ export class RootTransceiverTransport {
     adoptTransferredStream(socket) { return this.#call(()=>{if(!socket)throw new TypeError('R CCh의 실제 이전 socket 소유권 누락');socket.prepareTransferredStream();const token=this.#adopt(socket,0,4096);this._get(token).socket.finishTransferredStream();return token;}); }
     // 같은 현재 Node의 가상 수신 종류/부분 입력을 처리한다. 실제 수락은 같은 private Adopt/번호표를 사용한다.
     async receiveOne(token,dispatch=true) { if(this.#disposed)throw new Error('R 반납된 전송 owner');return receiveRootTransceiver(this,token,dispatch,(socket,sender,capacity)=>this.#adopt(socket,sender,capacity)); }
+    // 같은 현재 Node에 observer/현재 헤더를 적용해 직접 또는 집합으로 송신하고 기록 완료를 기다린다.
+    async send(token,packet) { if(this.#disposed)throw new Error('R 반납된 전송 owner');return sendRootTransceiver(this,token,packet); }
+    // 실제20BYTE 목적지를 고정한 뒤 UDP OS 완료/통지/현재 기록까지 같은 Node 대여를 유지한다.
+    async sendTo(token,packet,destination) { if(this.#disposed)throw new Error('R 반납된 전송 owner');return sendRootTransceiver(this,token,packet,destination); }
+    // 같은 Node의 확정 집합/부분 송신 접두를 실제 현재 socket으로 배출한다.
+    flush(token) { if(this.#disposed)throw new Error('R 반납된 전송 owner');return flushRootTransceiver(this,token); }
+    // 현재 buffered 플래그와 예약 offset을 켜거나 실제 flush/진단 뒤 끈다.
+    setBuffered(token,enabled) { if(this.#disposed)throw new Error('R 반납된 전송 owner');return setRootTransceiverBuffered(this,token,enabled); }
     // 실제 callback이 받은 같은 연결의 현재 생존 token만 돌려준다.
     tokenFor(connection) { for(const node of this.#nodes.values())if(node.connection===connection&&!node.retired&&!node.destroyed)return node.token;return 0; }
     // 같은 현재 연결을 빌리며 sender/깊이/시각/주소를 복사하지 않는다.
@@ -108,8 +117,8 @@ export class RootTransceiverTransport {
     _dispatchHooks() { return{now:()=>need(this._hooks.now)(),record:(connection,packet,length)=>need(this._hooks.record)(false,connection,packet,length),terminate:(connection)=>this._emit(this._from(connection),2),close:(connection)=>this._destroy(this._from(connection)),release:(connection)=>{this._from(connection).retired=true;}}; }
     // 제어 통지는 observer를 추가 호출하지 않고 현재 BYTE0을 보존한다. 최초2번만 통지한다.
     _emit(node,type) { if(!this.#dispatch.registration(type).receive||(type===2&&(node.connection.flags&0x10)))return;if(type===2)node.connection.flags=(node.connection.flags|0x10)>>>0;writeRootPacketHeader(node.input,type,4);dispatchPacketFrame(this.#dispatch,node.connection,node.input.subarray(0,4),this._dispatchHooks()); }
-    // 이 단계는 기본 unbuffered 소멸만 연결한다. buffered flush는 Send 단위가 실제 몸체로 교체한다.
-    _flushNode(node) { if(node.connection.flags&2)throw new Error('R buffered flush 실제 송신 몸체 미연결'); }
+    // 소멸/일반 배출은 같은 실제 집합/부분 송신 몸체를 사용한다. 비buffered는 원문처럼 바로 복귀한다.
+    _flushNode(node) { flushRootTransceiverNode(this,node); }
     // 같은 Node의 flush/실제 close/버퍼 반납을 중복 실행하지 않는다. 실패 앞의 효과도 보존한다.
     _destroy(node) { if(node.destroyed||node.destroying)return;node.destroying=true;try{this._flushNode(node);}catch(error){node.socket.close();node.destroyed=true;node.destroying=false;throw error;}node.socket.close();node.input=new Uint8Array();node.write=new Uint8Array();node.destroyed=true;node.destroying=false; }
     // 현재 killed를 먼저 쓰고 depth0일 때 실제 소멸/최외곽 retired 수거를 수행한다.

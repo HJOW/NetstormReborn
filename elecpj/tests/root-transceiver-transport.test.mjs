@@ -50,6 +50,6 @@ test('서버 생성은 wildcard/IPv4와 독립 token이며 실패/시각 예외�
     wildcard[4]=127;await assert.rejects(()=>owner.createServer(1,wildcard,512),/wildcard/u);wildcard[4]=0;wildcard[0]=6;await assert.rejects(()=>owner.createServer(1,wildcard,512),/IPX/u);owner.dispose();assert.equal(devices.every((socket)=>!socket.isOpen()),true);
 });
 
-test('비동기 생성 재진입/활동 중 최종 반납과 미연결 buffered 소멸을 성공 처리하지 않는다',async(t)=>{
-    const{owner,connections:c}=scene(t),opening=owner.listen(0);assert.equal(owner.callbacksActive(),true);await assert.rejects(()=>owner.openDatagram(0),/재진입/u);assert.throws(()=>owner.dispose(),/복귀 전/u);const id=await opening,token=c.transceivers[id],node=owner._get(token);node.connection.flags|=2;assert.throws(()=>owner.close(token),/buffered flush/u);assert.equal(node.destroyed,true);assert.equal(node.socket.isOpen(),false);assert.equal(owner.activeCalls,0);owner.dispose();await assert.rejects(()=>owner.listen(0),/반납된/u);
+test('비동기 생성 재진입/활동 중 반납을 거부하고 실제 buffered 기본 소멸 대여를 복구한다',async(t)=>{
+    const{owner,connections:c}=scene(t),opening=owner.listen(0);assert.equal(owner.callbacksActive(),true);await assert.rejects(()=>owner.openDatagram(0),/재진입/u);assert.throws(()=>owner.dispose(),/복귀 전/u);const id=await opening,token=c.transceivers[id],node=owner._get(token);node.connection.flags|=2;assert.doesNotThrow(()=>owner.close(token));assert.equal(node.destroyed,true);assert.equal(node.socket.isOpen(),false);assert.equal(owner.activeCalls,0);owner.dispose();await assert.rejects(()=>owner.listen(0),/반납된/u);
 });
