@@ -51,14 +51,14 @@ public sealed class ClientCampaignTransportTests
             Func<uint>? wallMilliseconds = null,
             List<(bool Outgoing, PacketConnection Node, byte[] Packet, ushort Length)>? records = null,
             MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action? refreshMetaInfo = null,
-            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null)
+            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null)
         {
             wallMilliseconds ??= () => 100u;
             records ??= [];
             return ClientCampaignTransport.Make(Game, Connections, Surface, Chat, _ => { }, (_, _, _) => { },
                 new() { WallSeconds = () => 100.0, FrameNumber = () => 100, Server = () => Game.Authority.Server, EraseStatus = (_, _) => { } },
                 Challenge, role, Clock, wallMilliseconds,
-                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo, createMetaBattle);
+                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, null, refreshMetaInfo, createMetaBattle, leaveMetaBattle);
         }
     }
 
@@ -101,6 +101,23 @@ public sealed class ClientCampaignTransportTests
         Assert.Same(transport, rebound);
         Assert.Throws<InvalidOperationException>(() => fixedReceiver.Invoke(0, null, packet));
         Assert.Equal(new[] { "이전", "현재" }, calls);
+    }
+
+    /// <summary>고정 제거 수신기는 수송 재결합 뒤 현재 하차 장치를 선택한다.</summary>
+    [Fact]
+    public void ReboundTransportUsesCurrentBattleLeave()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { });
+        Assert.True(scene.Challenge.Prepare()); scene.Surface.Storage.OwnerMode.Challenge = true;
+        var calls = new List<string>(); Memory<byte> battle = scene.Challenge.Battle(2);
+        battle.Span[0] = 1; battle.Span[0x20] = 7;
+        using var transport = scene.Make(leaveMetaBattle: sid => calls.Add("이전:" + sid));
+        var fixedReceiver = transport.Dispatch.SnapshotReceiver(0x24)!;
+        byte[] packet = [1, 0x24, 5, 0, 2]; fixedReceiver.Invoke(0, null, packet);
+        battle.Span[0] = 1; battle.Span[0x20] = 8;
+        var rebound = scene.Make(network: transport.SharedNetwork(), leaveMetaBattle: sid => calls.Add("현재:" + sid));
+        Assert.Same(transport, rebound); fixedReceiver.Invoke(0, null, packet);
+        Assert.Equal(new[] { "이전:7", "현재:8" }, calls);
     }
 
     /// <summary>모드 밖에서는 장치를 선택하지 않으며 다른 CS 장치는 기록 전에 거부한다.</summary>

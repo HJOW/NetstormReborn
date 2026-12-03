@@ -57,6 +57,28 @@ public sealed partial class HostPriestWorldLiveTests
             dispatch.InvokeDirect(0x23, 0, null, packet); Assert.Equal(1, pins); Assert.False(game.RuntimeCallActive(session));
             uint received = BinaryPrimitives.ReadUInt32LittleEndian(challenge.Battle(4).Span[0x20..]); Assert.NotEqual(0u, received);
             dispatch.InvokeDirect(0x23, 0, null, packet); Assert.Equal(1, pins);
+            // 실제 제거 수신은 같은 전투 객체에 위쪽 하차 Rig를 부착하고 기록을 지운다.
+            ClientMetaBattleRemove.Install(dispatch, new() { Challenge = challenge, Assertion = surface.Storage.AssertDisplay,
+                Log = _ => { }, Leave = devices.Leave }, () => surface.Storage.OwnerMode.Challenge);
+            dispatch.InvokeDirect(0x24, 0, null, new byte[] { 1, 0x24, 5, 0, 4 });
+            Assert.False(game.RuntimeCallActive(session)); Assert.Equal(0, challenge.Battle(4).Span[0]);
+            var leaving = new ClientMetaRigDevices(surface, challenge, () => view, () => tree).Acquire(received, 0, 1);
+            Assert.Equal((int)received, leaving.Parent()); Assert.Equal(1, session.Kernel.Size());
+            Assert.Equal(12f, BinaryPrimitives.ReadSingleLittleEndian(leaving.Fields.Span[0x18..]));
+            Assert.Equal(30u, BinaryPrimitives.ReadUInt32LittleEndian(leaving.Fields.Span[0x70..]));
+            Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(leaving.Fields.Span[0x74..]) & 1);
+            surface.Processes.Host().Kill(leaving, 0x10); Assert.Equal(0, session.Kernel.Size());
+            // 이미 부착된 Rig는 새로 만들지 않고 같은 객체를 하차 상태로 전환한다.
+            var existing = new ClientMetaRigDevices(surface, challenge, () => view, () => tree).Acquire(animated, 12, 0);
+            NativeIslandRigFactory.EnterBattle(existing, 10);
+            dispatch.InvokeDirect(0x24, 0, null, new byte[] { 1, 0x24, 5, 0, 3 });
+            Assert.Same(existing, new ClientMetaRigDevices(surface, challenge, () => view, () => tree).Acquire(animated, 0, 1));
+            Assert.Equal(1, session.Kernel.Size()); Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(existing.Fields.Span[0x74..]) & 1);
+            Assert.Equal(30u, BinaryPrimitives.ReadUInt32LittleEndian(existing.Fields.Span[0x70..]));
+            surface.Processes.Host().Kill(existing, 0x10); Assert.Equal(0, session.Kernel.Size());
+            // 잘못된 객체에서 실패하더라도 같은 Runtime 대여는 반드시 반납한다.
+            Assert.Throws<ArgumentOutOfRangeException>(() => devices.Leave(uint.MaxValue));
+            Assert.False(game.RuntimeCallActive(session));
             // 실제 공장 실패에서도 앞선 전투 기록은 유지하고 Runtime 대여는 반납한다.
             hooks.Create = (_, _) => { Assert.True(game.RuntimeCallActive(session)); throw new InvalidOperationException("공장 실패"); };
             packet[4] = 5; Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x23, 0, null, packet));

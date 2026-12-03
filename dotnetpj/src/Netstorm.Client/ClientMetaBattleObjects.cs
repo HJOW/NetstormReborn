@@ -34,6 +34,13 @@ public sealed class ClientMetaBattleObjects
         return _surface.Gameplay.PinCurrentRuntime(session);
     }
 
+    /// <summary>현재 세션을 보유하며 전투 객체의 기존 Rig를 얻거나 새로 부착하고 위로 하차시킨다.</summary>
+    public void Leave(uint sid)
+    {
+        using IDisposable pin = PinCurrent();
+        NativeIslandRigFactory.Leave(_rig.Acquire(sid, 0f, 1), false);
+    }
+
     /// <summary>선택된 위치에서 실제 공장·풀·표시·Rig 효과를 실행하는 장치를 제공한다.</summary>
     public ClientMetaBattleCreateHooks Hooks()
     {
