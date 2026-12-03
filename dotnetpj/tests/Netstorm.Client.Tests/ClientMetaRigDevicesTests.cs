@@ -136,6 +136,32 @@ public sealed class ClientMetaRigDevicesTests
         Assert.Equal(new ScreenRect(34, 30, 45, 37), renderer.CameraDirtyEntries[0].Rect);
         Assert.Equal(new[] { firstToken }, firstRedraw); Assert.Empty(secondRedraw);
         current = second; refresh.Refresh(raw); Assert.Equal(new[] { secondToken }, secondRedraw);
+        surface.Storage.BindDisplayDevices(new() { View = () => new() { Zoom = 65536 }, Suppressed = () => false,
+            Invalidate = (_, _) => { }, MetaRefresh = refresh.Refresh });
+        var devices = new ClientMetaRigDevices(surface, challenge, () => new(game.Camera.Snapshot, new(0, 0, 640, 480), 640, 480), () => current);
+        devices.RefreshObject((uint)sid); Assert.Equal(new[] { secondToken, secondToken }, secondRedraw);
+        session.ReleasePlayerRecordViews();
+    }
+
+    /// <summary>지정 전투의 실제 Pool kind와 장기 투영을 갱신하고 다른 전투는 유지한다.</summary>
+    [Fact]
+    public void UpdatesOnlySelectedBattleOnCurrentSurface()
+    {
+        var game = new ClientGameplayGlobals(); var local = new ClientLocalStateGlobals(game, new()); var templates = new CampaignTemplateStorage();
+        var surface = new ClientSurfaceGlobals(game, new(local), new(), () => 1000,
+            installDevices: owner => owner.Storage.BindSerializationGlobals(templates.SerializationGlobals));
+        var session = new HostSession(surface.Kernel, new(17), new(23), sharedSurface: surface, sharedTemplates: templates);
+        _ = HostPostPopRuntimeTests.Build(session, surface.Storage, initializeAssetTables: true);
+        var challenge = new ClientChallengeGlobals(); Assert.True(challenge.Prepare()); Memory<byte> battle = challenge.Battle(2);
+        battle.Span[0] = 1; int sid = surface.Storage.Pool.Allocate(SidAllocation.Client); Span<byte> raw = surface.Storage.Pool.AllocatedBytes(sid);
+        raw[10] = (byte)challenge.BattleType; raw[0x0b] = 4; BinaryPrimitives.WriteUInt32LittleEndian(battle.Span[0x20..], (uint)sid);
+        BinaryPrimitives.WriteSingleLittleEndian(battle.Span[0x10..], 5); BinaryPrimitives.WriteSingleLittleEndian(battle.Span[0x14..], 3);
+        var camera = game.Camera.RendererView; RawCameraView.Initialize(camera); challenge.Projection.Camera.Height = 1;
+        var view = new MetaProjectionView(camera, new(0, 0, 640, 480), 1024, 768); var tree = Tree();
+        var devices = new ClientMetaRigDevices(surface, challenge, () => view, () => tree);
+        devices.UpdateBattle(2, 0); Assert.Equal(2, BinaryPrimitives.ReadUInt16LittleEndian(raw[12..])); Assert.Equal(10, raw[0x23]);
+        Assert.Equal(0, challenge.Battle(1).Span[0]);
+        Assert.Throws<ArgumentOutOfRangeException>(() => devices.RefreshObject(65536));
         session.ReleasePlayerRecordViews();
     }
 }

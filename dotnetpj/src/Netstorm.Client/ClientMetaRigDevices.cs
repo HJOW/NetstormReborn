@@ -89,4 +89,18 @@ public sealed class ClientMetaRigDevices
         return NativeIslandRigFactory.FindOrCreate(_surface.Processes.Host(), _surface.Kernel, sid, height, kill, Globals, Hooks())
             ?? throw new InvalidOperationException("실제 메타 IslandRig 생성·부착 실패");
     }
+    /// <summary>현재 실제 객체의 가상 표시 갱신을 실행한다.</summary>
+    public void RefreshObject(uint sid)
+    {
+        Memory<byte> raw = Raw(sid); _surface.Storage.DisplayExecutor().Update(raw.Span);
+    }
+    /// <summary>지정 전투 하나만 같은 현재 Pool·투영·표시 장치로 갱신한다.</summary>
+    public void UpdateBattle(uint battle, uint screenFlags)
+    {
+        NativeIslandRigHooks current = Hooks();
+        NativeMetaBattle.Update(_challenge, _challenge.Projection, _view, screenFlags, battle, new()
+        {
+            Raw = current.Gumps.Raw, Unpop = current.Unpop, SetKind = current.SetKind, Move = current.Move,
+        });
+    }
 }

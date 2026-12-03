@@ -7,11 +7,13 @@ namespace Netstorm.Client.Host;
 public sealed partial class ClientHostGame
 {
     /// <summary>매 호출 현재 화면과 메뉴를 조회하며 같은 장기 Host의 섬 Rig를 얻는다.</summary>
-    public NativeIslandRig AcquireNativeIslandRig(uint sid, float height, uint kill)
-    {
-        var devices = new ClientMetaRigDevices(_surfaceGlobals, _challenge,
+    private ClientMetaRigDevices NativeMetaDevices() => new(_surfaceGlobals, _challenge,
             () => new MetaProjectionView(_gameplay.Camera.RendererView, NativeMapView(), _driver.Screen.Width, _driver.Screen.Height),
             () => (_mainMenu ?? throw new InvalidOperationException("메타 Rig 현재 Gump 장치 미설치")).Tree);
-        return devices.Acquire(sid, height, kill);
-    }
+    /// <summary>같은 장기 Host에서 지정 부모의 섬 Rig를 얻는다.</summary>
+    public NativeIslandRig AcquireNativeIslandRig(uint sid, float height, uint kill) => NativeMetaDevices().Acquire(sid, height, kill);
+    /// <summary>같은 현재 장기 표시 실행기로 특정 객체의 가상 갱신을 실행한다.</summary>
+    public void RefreshNativeMetaObject(uint sid) => NativeMetaDevices().RefreshObject(sid);
+    /// <summary>현재 화면 플래그와 투영을 읽어 지정 전투만 갱신한다.</summary>
+    public void UpdateNativeMetaBattle(uint battle) => NativeMetaDevices().UpdateBattle(battle, _driver.Screen.Flags);
 }

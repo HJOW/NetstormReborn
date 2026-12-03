@@ -51,9 +51,9 @@ public sealed class ClientPacketDispatchParentTests
     /// <summary>같은 장기 Client 장치로 실제 분배기를 묶는다.</summary>
     private static RawPacketDispatch Build(Scene scene, Action<Memory<byte>> receive, Func<uint>? recordRequested = null, Action<string>? openRecord = null,
         Func<string, int>? config = null, Action<uint, string>? diagnosticLog = null, Action<string>? tell = null,
-        ClientNsInfoGlobals? nsInfo = null, Action? saveServers = null) => ClientPacketDispatch.Build(
+        ClientNsInfoGlobals? nsInfo = null, Action? saveServers = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null) => ClientPacketDispatch.Build(
         DispatchHooks(), scene.Game, scene.Connections, scene.Surface, scene.Chat, receive,
-        (expression, file, line) => scene.Assertions.Add(line), ActivityHooks(), scene.Challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers);
+        (expression, file, line) => scene.Assertions.Add(line), ActivityHooks(), scene.Challenge, recordRequested, openRecord, config, diagnosticLog, tell, nsInfo, saveServers, refreshMetaObject, updateMetaBattle);
     /// <summary>같은 장부로 실제 수송을 만들고 소유 중인 현재 연결을 돌려준다. Source 선택·복제·연결 효과가 같은 실제 장치를 쓰는지 대조한다.</summary>
     private static CompositeMissionTransport MakeOwnedConnection(Scene scene, out PacketConnection connection)
     {
@@ -837,6 +837,19 @@ public sealed class ClientPacketDispatchParentTests
         Assert.Equal((byte)'A', span[0xf9]);
         Assert.Equal((byte)' ', span[0xfa]);
         Assert.Equal((byte)'B', span[0xfb]);
+    }
+    /// <summary>0x71은 실제 설치된 표시와 지정 전투를 복사·정제 뒤 원문 순서로 호출한다.</summary>
+    [Fact]
+    public void ParentDescriptionUsesInstalledCurrentDisplayDevices()
+    {
+        var scene = new Scene(); scene.Challenge.Prepare(); Memory<byte> battle = scene.Challenge.Battle(2);
+        battle.Span[0] = 1; battle.Span[0x20] = 7; var events = new List<string>();
+        var dispatch = Build(scene, _ => { }, refreshMetaObject: sid =>
+        {
+            Assert.Equal((byte)' ', battle.Span[0xfa]); events.Add("object:" + sid);
+        }, updateMetaBattle: id => events.Add("battle:" + id));
+        dispatch.InvokeDirect(0x71, 7, null, DescriptionPacket(2, "A\tB"));
+        Assert.Equal(new[] { "object:7", "battle:2" }, events);
     }
     /// <summary>0x21은 메타맵 모드가 거짓이면 버퍼·CS를 요구하지 않고 조용히 돌아간다. 0.975에서 추가됐다.</summary>
     [Fact]
