@@ -51,14 +51,14 @@ public sealed class ClientCampaignTransportTests
             Func<uint>? wallMilliseconds = null,
             List<(bool Outgoing, PacketConnection Node, byte[] Packet, ushort Length)>? records = null,
             MissionNetwork? network = null, Action<uint>? refreshMetaObject = null, Action<uint>? updateMetaBattle = null, Action? refreshMetaInfo = null,
-            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action<uint, uint>? updateMetaParticipant = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null)
+            Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action<uint, uint>? updateMetaParticipant = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null)
         {
             wallMilliseconds ??= () => 100u;
             records ??= [];
             return ClientCampaignTransport.Make(Game, Connections, Surface, Chat, _ => { }, (_, _, _) => { },
                 new() { WallSeconds = () => 100.0, FrameNumber = () => 100, Server = () => Game.Authority.Server, EraseStatus = (_, _) => { } },
                 Challenge, role, Clock, wallMilliseconds,
-                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant, translateMetaSail, noteMetaSail, metaGuySound, moveMetaParticipant);
+                (outgoing, node, packet, length) => records.Add((outgoing, node, packet.ToArray(), length)), network, refreshMetaObject, updateMetaBattle, updateMetaParticipant, refreshMetaInfo, createMetaBattle, leaveMetaBattle, forgetMetaChat, leaveMetaParticipant, translateMetaSail, noteMetaSail, metaGuySound, moveMetaParticipant, metaMoveAudio);
         }
     }
 
@@ -77,6 +77,23 @@ public sealed class ClientCampaignTransportTests
         Assert.Same(transport, rebound);
         BinaryPrimitives.WriteSingleLittleEndian(packet.AsSpan(7, 4), 4);
         Assert.Equal("현재 Rig", Assert.Throws<InvalidOperationException>(() => receiver.Invoke(0, null, packet)).Message);
+    }
+
+    /// <summary>수송 재결합 뒤 기존 0x22 수신기는 새로운 전역 음향 장치를 선택한다.</summary>
+    [Fact]
+    public void RebindUsesCurrentParticipantMoveAudio()
+    {
+        var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { });
+        Assert.True(scene.Challenge.Prepare()); scene.Surface.Storage.OwnerMode.Challenge = true;
+        scene.Game.Player.BattleOwner = 0;
+        BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Participant(0).Span.Slice(0xa4), 3);
+        using var transport = scene.Make(metaMoveAudio: new() { Sound = (_, _) => throw new InvalidOperationException("이전 이동음") });
+        var receiver = transport.Dispatch.SnapshotReceiver(0x22)!;
+        byte[] packet = new byte[17]; packet[1] = 0x22; packet[5] = 2; packet[0xf] = 3;
+        Assert.Equal("이전 이동음", Assert.Throws<InvalidOperationException>(() => receiver.Invoke(0, null, packet)).Message);
+        var rebound = scene.Make(network: transport.SharedNetwork(), metaMoveAudio: new() { Sound = (name, priority) => { Assert.Equal("dropPiece.wav", name); Assert.Equal(0u, priority); throw new InvalidOperationException("현재 이동음"); } });
+        Assert.Same(transport, rebound);
+        Assert.Equal("현재 이동음", Assert.Throws<InvalidOperationException>(() => receiver.Invoke(0, null, packet)).Message);
     }
 
     /// <summary>수신 방향 관찰기를 준비한다.</summary>

@@ -9,6 +9,17 @@ using Netstorm.Net;
 // 0.962에서 R4-6 메타 참가자 묶음용으로 추가됐다.
 namespace Netstorm.Client;
 
+/// <summary>참가자 이동이 선택한 실제 전역·위치 음향과 장면 음악이다.</summary>
+public sealed class ClientMetaMoveAudioHooks
+{
+    /// <summary>이름과 원문 우선순위로 전역 효과음을 재생한다.</summary>
+    public Action<string, uint>? Sound { get; init; }
+    /// <summary>현재 좌표와 이름으로 위치 효과음을 재생한다.</summary>
+    public Action<float, float, string>? SoundAt { get; init; }
+    /// <summary>장면 감독에 현재 음악 이름을 요청한다.</summary>
+    public Action<string>? Music { get; init; }
+}
+
 // 0x22 슬롯 효과의 실제 객체·SHP·지면 효과/음향 장치다.
 public sealed class ClientMetaBattleSlotHooks
 {
