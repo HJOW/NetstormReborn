@@ -190,6 +190,18 @@ public sealed class ClientMetaParticipantConstructTests
         Assert.StartsWith("~j~aTAG~y::~wBo", label, StringComparison.Ordinal);
     }
 
+    /// <summary>생성 본체는 실제 설정과 두 scratch를 거친 길드를 이름표 접두에 쓴다.</summary>
+    [Fact]
+    public void ConstructUsesActualGuildConfiguration()
+    {
+        var scene = new Scene(); scene.Subscriber.Value = 0x99; var config = new ConfigInterface(null); config.Set("M17", "LIVE"); int allocations = 0;
+        var guild = new ClientMetaParticipantGuild(config, scratch => { allocations++; Array.Fill(scratch, (byte)0xcc); });
+        var hooks = scene.Hooks(); hooks.GuildChanged = guild.Changed; hooks.Guild = guild.Read;
+        byte[] record = new byte[460]; ClientMetaParticipantConstruct.Construct(record, Scene.Packet(0x11, "Bo"), hooks);
+        string label = Encoding.Latin1.GetString(record.AsSpan(0xd8)); label = label[..label.IndexOf('\0')];
+        Assert.Equal(2, allocations); Assert.StartsWith("~j~aLIVE~y::~wBo", label, StringComparison.Ordinal);
+    }
+
     /// <summary>표식·자기는 상태·감시를 수행한다. 0.961에서 추가됐다.</summary>
     [Fact]
     public void MarkerTriggersStatusAndMonitor()
