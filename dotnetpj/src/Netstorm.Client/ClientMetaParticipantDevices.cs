@@ -9,6 +9,8 @@ namespace Netstorm.Client;
 /// <summary>메타 참가자 갱신에 장기 상태와 현재 객체·글자 장치를 제공한다.</summary>
 public sealed class ClientMetaParticipantDevices
 {
+    /// <summary>생성 장치가 같은 실제 표면을 사용하는지 확인한다.</summary>
+    internal bool UsesSurface(ClientSurfaceGlobals surface) => ReferenceEquals(_surface, surface);
     /// <summary>같은 장기 Pool과 게임 전역이다.</summary>
     private readonly ClientSurfaceGlobals _surface;
     /// <summary>같은 CS와 투영 수명이다.</summary>

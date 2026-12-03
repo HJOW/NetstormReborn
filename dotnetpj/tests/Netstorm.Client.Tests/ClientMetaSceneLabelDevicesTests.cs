@@ -104,9 +104,20 @@ public sealed class ClientMetaSceneLabelDevicesTests
             GumpCreateNode node = tree.Node(token)!;
             Assert.NotEqual(0u, node.Form); Assert.Equal(parent, forms.Parent((int)node.Form)); Assert.Equal(node.Id, forms.Owner((int)node.Form));
         }
+        var participants = new ClientMetaParticipantDevices(surface, new(), local, () => tree, () => text, () => screen,
+            () => throw new InvalidOperationException("이름표 생성에서 투영 조회 금지"), value => value);
+        var construct = new ClientMetaParticipantConstructHooks();
+        new ClientMetaParticipantConstructDevices(surface, participants, devices, () => tree).Bind(construct);
+        var display = construct.Display!; uint name = display.CreateName!(); display.Selectable!(name, 1); display.ReplaceText!(name, "", 0);
+        display.Scrollable!(name, 0); display.Reference!(name, (uint)parent);
+        Assert.Equal(tree.Node(name)!.Serial, display.Gump!(name)); Assert.NotEqual(0u, tree.Node(name)!.Form);
+        Assert.Equal(parent, forms.Parent((int)tree.Node(name)!.Form)); Assert.NotEqual(0u, tree.Node(name)!.Flags & 0x2000u);
+        Assert.Equal(tree.Create.Entries[0], display.Root!()); display.Attach!(name, 0, 0, display.Root!(), 1);
+        uint nameForm = tree.Node(name)!.Form;
         devices.Close(); Assert.Empty(tree.OwnedNodes(devices));
         // 소유 노드의 Form만 반납하고 부모 객체는 남긴다.
         foreach (uint form in formIds) Assert.NotEqual(0, pool.Slot((int)form)[11] & 1);
+        Assert.NotEqual(0, pool.Slot((int)nameForm)[11] & 1);
         Assert.Equal(0, pool.Slot(parent)[11] & 1); windows.CloseAll();
     }
 }

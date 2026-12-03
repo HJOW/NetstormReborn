@@ -2572,3 +2572,4 @@ cpppj/src/client/EditorIslandBitmap.cpp	Netstorm.Client/ClientEditorIslandBitmap
 cpppj/src/client/RawCampaignEditorIsland.inc	Netstorm.Client/Host/HostSession.MetaParticipantImage.cs	7559f43721b84667ab9c2e26ee1ea3067354b615	session
 cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Client/ClientMetaParticipantImageDevices.cs	ebf6d55dff61ecdf5d6c7cbd8eb39f45cd8e5497	session
 cpppj/src/client/ClientMetaPacketReceivers.cpp	Netstorm.Game/ClientHostGame.MetaParticipantImage.cs	ebf6d55dff61ecdf5d6c7cbd8eb39f45cd8e5497	session
+cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Client/ClientMetaParticipantConstructDevices.cs	24eba97b5680e6f902dedb1aacfa5e4af2175ad5	session
