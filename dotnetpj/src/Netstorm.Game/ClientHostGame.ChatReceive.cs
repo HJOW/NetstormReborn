@@ -88,6 +88,7 @@ public sealed partial class ClientHostGame
             // 현재 같은 CS·Player·Chat 채널의 전투 참가자를 다시 구성한다.
             () => ClientMetaBattleChat.RefreshMembers(_challenge, _gameplay, _chatGlobals.Channels), RefreshNativeMetaBattleChatMode,
             // 추가 참가자를 현재 실제 구독자와 Chat 채널에 전달한다.
+            constructMetaParticipant: ConstructNativeMetaParticipant,
             addMetaParticipantChat: (subscriber, name, flags) => ClientMetaBattleChat.AddParticipant(_chatGlobals.Channels, () => _subscriberGlobals.MySubscriber.Value, subscriber, name, flags));
     }
 
