@@ -1,0 +1,17 @@
+{
+  "cppCommit": "2817e527d60046a4da92fff536c4040d6e636c42",
+  "sourceSha256": {
+    "RemoteCommand.h": "6e83e801d7b12958accf9fc73d3a90eb34b608645344df2e5132ab818f56d7d3",
+    "RemoteCommandServer.cpp": "b635c7470a5bdd71f2c7d8f834553ed70b5839fa1918521f6e656340c54b0b31",
+    "RemoteCommandSession.cpp": "45826cfcf285ec81088fda2268e8af3427667015083e5936f1eeb309bd63b421",
+    "SocketDevice.cpp": "4a0ccdcbf1202a74a96dcba16f34c5218551b0296737a3a20e7addb0dae799f4"
+  },
+  "probeSha256": "e4f3149a860660efcbba03699d06dd87e2d7bf70566f4b1f527650282aa77289",
+  "executableSha256": "704d666b880caabe761a7f4ffdce657623e2dd862d280abfa2a5ecdcd84a1176",
+  "librarySha256": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+  "fixtureSha256": "b604d5137fc74c30dc0c73999af230a15fc313bb6ca2b5d575c2d385019296ec",
+  "rows": 13,
+  "host": "HJOW-Athlon",
+  "compiler": "MSVC 14.52.37025 x64 /std:c++20 /utf-8",
+  "note": "실제 CPP 원격 서버13사례·TCP0~5peer. 4세션/현재 handler/실제 listener/실패 접두/전체 행·이벤트·EOF. OS fd 숫자는 Node 논리 token과 별개여서 Sets 개수/순서 동등성·signed 최대 관계만 비교한다. 제품 wire 정규화 없음. 게임/GUI/외부 서버 없음."
+}

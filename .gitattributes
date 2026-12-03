@@ -2640,3 +2640,8 @@ elecpj/tools/root-remote-session-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-remote-printf-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-remote-printf-cpp-20261204.json text eol=lf
 elecpj/tools/root-remote-printf-probe.cpp text eol=lf
+
+# 원격4세션 서버의 실제 관측과 출처 해시를 보존한다.
+elecpj/tests/fixtures/root-remote-server-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-remote-server-cpp-20261204.json text eol=lf
+elecpj/tools/root-remote-server-probe.cpp text eol=lf
