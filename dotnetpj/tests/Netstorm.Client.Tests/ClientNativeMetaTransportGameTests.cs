@@ -70,7 +70,7 @@ public sealed class ClientNativeMetaTransportGameTests
             var delay = connections.PacketDelays(); Assert.Same(ReadField<ClientSurfaceGlobals>("_surfaceGlobals"), delay.Wall!.Target);
             Assert.Same(ReadField<CrtRandom>("_crtRandom"), delay.Random!.Target);
             // 실제 발견 패킷의 발신 주소가 상태36의 IP:포트 문자열에 들어간다.
-            int peerPort = ((IPEndPoint)peer.LocalEndPoint!).Port; var listener = new TcpListener(IPAddress.Loopback, 0); listener.Start();
+            int peerPort = ((IPEndPoint)peer.LocalEndPoint!).Port; var listener = new TcpListener(IPAddress.Any, 0); listener.Start();
             try
             {
                 uint challengePort = (uint)((IPEndPoint)listener.LocalEndpoint).Port;
@@ -91,6 +91,24 @@ public sealed class ClientNativeMetaTransportGameTests
                 Assert.Equal(37u, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span));
                 Assert.Equal(34u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span)); Assert.False(udp.IsOpen(12));
                 Assert.False(connections.Registry.Owns(searchToken));
+                // 같은 실제 장치의 로컬 주소가 즉시26 또는 주소 부재20을 선택한다.
+                connections.Registry.Disconnect(11); byte[] localAddress = udp.LocalAddress();
+                _ = startup.Configuration.SetInt("rootServerBasePort", (int)challengePort);
+                BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span, 38); BinaryPrimitives.WriteUInt32LittleEndian(state.Immediate.Span, 0);
+                Assert.Equal(LocalMissionParentResult.Commit, game.RunOwnedNativeMetaLocalAddressState());
+                if (localAddress[0] == 0 && localAddress[1] == 0)
+                    Assert.Equal(20u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));
+                else
+                {
+                    Assert.Equal(26u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));
+                    Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span[0x34..]));
+                    var host = new IPAddress(localAddress.AsSpan(4, 4));
+                    if (LocalNetworkPolicy.IsLanAddress(host))
+                    {
+                        using var self = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
+                        Assert.True(source.Tcp.IsOpen(11));
+                    }
+                }
             }
             finally { listener.Stop(); }
             game.Dispose(); disposed = true; Assert.True(source.Released); Assert.False(source.Tcp.HasConnection(10));
