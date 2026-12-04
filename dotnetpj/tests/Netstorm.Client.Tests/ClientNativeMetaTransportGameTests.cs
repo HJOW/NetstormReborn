@@ -84,6 +84,13 @@ public sealed class ClientNativeMetaTransportGameTests
                 Assert.Equal(26u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
                 Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span[0x34..]));
                 Assert.False(connections.Registry.Owns(udpToken)); Assert.True(source.Tcp.IsOpen(11));
+                // 존재하지 않는 고유 서버 이름으로 실제37의 파일 부재 경로를 검사한다.
+                _ = startup.Configuration.Set("rootServerExe", "missing-" + Guid.NewGuid().ToString("N") + ".exe");
+                Assert.True(udp.Open(0)); uint searchToken = connections.Registry.Cleanup().Transceivers[12];
+                BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 37); frame.Invoke(game, null);
+                Assert.Equal(37u, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span));
+                Assert.Equal(34u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span)); Assert.False(udp.IsOpen(12));
+                Assert.False(connections.Registry.Owns(searchToken));
             }
             finally { listener.Stop(); }
             game.Dispose(); disposed = true; Assert.True(source.Released); Assert.False(source.Tcp.HasConnection(10));

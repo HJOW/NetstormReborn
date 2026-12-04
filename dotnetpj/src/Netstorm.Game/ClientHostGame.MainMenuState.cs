@@ -101,6 +101,7 @@ public sealed partial class ClientHostGame
                     NativeFortParentKind.MetaConnected => RunOwnedNativeMetaConnectedState(selected),
                     NativeFortParentKind.MetaPeer => RunOwnedNativeMetaPeerState(),
                     NativeFortParentKind.MetaFound => RunOwnedNativeMetaFoundState(),
+                    NativeFortParentKind.MetaLaunch => RunOwnedNativeMetaLaunchState(),
                     NativeFortParentKind.Editor => InstallNativeEditorParentState(selected),
                     NativeFortParentKind.BattleReturn => InstallNativeBattleReturnState(selected),
                     _ => throw new InvalidOperationException("선택된 Native 상태 부모 미연결:" + selected),
@@ -131,7 +132,7 @@ public sealed partial class ClientHostGame
                 CompleteNativeEditorInstall();
             return;
         }
-        if (next != 3 && next != 36 && next is not (>= 20 and <= 33) && next is not (>= 39 and <= 42) && !(next == 4 && _nativeStateDispatcher is not null)
+        if (next != 3 && next is not (36 or 37) && next is not (>= 20 and <= 33) && next is not (>= 39 and <= 42) && !(next == 4 && _nativeStateDispatcher is not null)
             && !ShouldPollNativeMeta(_surfaceGlobals.Storage.OwnerMode.Challenge,_localState.MetaRebuild.Value,_localState.MetaRefresh.Value)) return;
         if (_nativeEditorTransport?.Dispatch.Registrations.ConnectionCallbackActive() == true) throw new InvalidOperationException("현재 Editor 패킷 callback 안의 Native Poll 금지");
         EnsureNativeStateDispatcher().Poll();

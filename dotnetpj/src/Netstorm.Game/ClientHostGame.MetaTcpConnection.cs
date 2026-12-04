@@ -49,6 +49,24 @@ public sealed partial class ClientHostGame
         });
     }
 
+    /// <summary>현재 State37의 파일 후보를 같은 Game 설정과 실제 Windows 서버 장치에 연결한다.</summary>
+    public LocalMissionParentResult RunOwnedNativeMetaLaunchState()
+    {
+        if (BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span) != 37)
+            throw new InvalidOperationException("메타 서버 실행의 실제 현재 상태 계약");
+        var startup = _startup ?? throw new InvalidOperationException("메타 서버 실행의 실제 설정 없음");
+        var source = EnsureNativeMetaTransport();
+        return ClientLocalServerLaunch.Run(_localState.State, new()
+        {
+            Progress = () => ShowNativeMetaSearchProgress("Becoming local %s server.", true),
+            CloseDiscovery = () => { source.Udp.Close(); _connections.Registry.DisconnectNative(13, _surfaceGlobals.Storage.AssertDisplay); },
+            Executable = () => { string name = ""; startup.Configuration.ReadString("rootServerExe", ref name); return name; },
+            Format = (prefix, name) => Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, prefix, name)),
+            Exists = path => WindowsLocalServerProcess.IsRebuilt(path) ? 1u : 0u,
+            Launch = (path, arguments, wait) => { _ = WindowsLocalServerProcess.Start(path, arguments, wait, startup.Files.BaseDirectory); },
+        });
+    }
+
     /// <summary>현재 Game의 CS·Player·진단과 실제 메타 TCP를 게임 로그인 장치에 묶는다.</summary>
     public ClientMetaGameLoginHooks BindOwnedNativeMetaGameLoginHooks()
     {
