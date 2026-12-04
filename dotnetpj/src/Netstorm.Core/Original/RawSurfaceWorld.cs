@@ -1071,12 +1071,16 @@ public sealed partial class RawSurfaceWorld : IDisposable
         _processUse?.DrainOwnedForShutdown();
     }
 
-    /// <summary>같은 월드·전송·공간 재등록을 참가자별로 실행한다. 멀티플레이 3차 사전 구현이며 전송기가 없어 명시 오류로 멈춘다. 2026-11-07 F2d 월드 본체 전송 사전 구현에서 추가됐다.</summary>
+    /// <summary>같은 장기 writer·전송 전역·현재 공유 TYPE와 실제 공간 부모로 참가자별 월드를 동기화한다.</summary>
     /// <param name="owner">동기화할 참가자 번호다.</param>
     public void SynchronizePeer(uint owner)
     {
-        // 원본 squidTransmission 미설치 logic_error를 직역한다. 실제 PeerWorldSync 연결은 3차 로컬 구현 때 잇는다.
-        throw new InvalidOperationException("현재 판본의 실제 Squid 전송기가 설치되지 않았습니다.");
+        RawSquidTransmission writer = _squidTransmission ?? throw new InvalidOperationException("현재 판본의 실제 Squid 전송기가 설치되지 않았습니다.");
+        new RawPeerWorldSync(_storage.Pool, _types, _storage.GameAux().SquidTransmission, writer, new()
+        {
+            SharedRegularType = () => _storage.GameAux().SharedRegularProcessType,
+            Unpop = Unpop, Repop = Repop,
+        }).Synchronize(owner);
     }
 
     /// <summary>공통 삭제의 패킷을 같은 현재 가상 기록기·버퍼·방송 부모로 전달한다. 독립 typed 월드는 실제 writer 뒤 방송에서 반환한다. 2026-11-07 F2d 월드 본체 전송 사전 구현에서 추가됐다.</summary>

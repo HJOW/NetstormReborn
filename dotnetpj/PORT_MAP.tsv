@@ -2796,3 +2796,5 @@ cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.Battle
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.BattlePackets.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
 cpppj/src/o/BaseFile.cpp	Netstorm.Core/Original/RawBaseFileReadOnly.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port
 cpppj/src/client/RawNormalTerrainWorldBinding.cpp	Netstorm.Client/Host/HostSession.PlayerWorld.cs	f7f58f5a19cffe2d0af94e6b484c0145be0e45e1	session
+cpppj/src/o/RawPeerWorldSync.cpp	Netstorm.Core/Original/RawPeerWorldSync.cs	1cd2b05a5eb2ef3230ff3f6d0e989d94d571cadb	port
+cpppj/src/o/RawPeerWorldSync.h	Netstorm.Core/Original/RawPeerWorldSync.cs	1cd2b05a5eb2ef3230ff3f6d0e989d94d571cadb	port
