@@ -181,6 +181,43 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.True(called); Assert.Equal(0u, registry.Cleanup().Pending[1]); Assert.False(registry.Owns(token)); Assert.True(source.Released);
     }
 
+    /// <summary>수신 종료 중 별칭을 새 노드로 교체하고 재진입해도 새 연결을 유지한다.</summary>
+    [Fact]
+    public async Task NativeReceiveReleasePreservesReplacementAliasDuringReentry()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new()
+        { Now = () => 0, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } });
+        dispatch.Version(0x16, 1, 0); dispatch.RequireLength(0x16, 4); tcp.BindPacketReceiver(dispatch);
+        using var first = new System.Net.Sockets.TcpClient(); using var second = new System.Net.Sockets.TcpClient();
+        try
+        {
+            await first.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+            await second.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+            // 두 실제 수락 노드가 공통 pending에 게시될 때까지 진행한다.
+            Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[2] != 0; }, TimeSpan.FromSeconds(5)));
+            var slots = registry.Cleanup(); uint old = slots.Pending[1], replacement = slots.Pending[2];
+            PacketConnection oldNode = registry.Node(old), replacementNode = registry.Node(replacement); registry.PublishConnect(3, old);
+            bool called = false; dispatch.Register(0x16, (_, connection, _) =>
+            {
+                called = true; Assert.Same(oldNode, connection); Assert.Equal(1u, connection.Depth);
+                registry.Disconnect(-1); registry.PublishConnect(3, replacement); source.Dispose();
+                _ = registry.ReceiveDirect(old); Assert.True(registry.Owns(old)); Assert.False(source.Released);
+            });
+            await first.GetStream().WriteAsync(new byte[] { 1, 0x16, 4, 0 });
+            // 이전 노드의 실제 수신과 callback을 마친다.
+            Assert.True(SpinWait.SpinUntil(() => registry.ReceiveDirect(old).Consumed, TimeSpan.FromSeconds(5)));
+            Assert.True(called); Assert.False(registry.Owns(old)); Assert.Equal(0u, slots.Pending[1]);
+            Assert.Equal(replacement, slots.Transceivers[3]); Assert.Same(replacementNode, tcp.Connection(3));
+            Assert.Equal(replacement, slots.Pending[2]); Assert.Equal(1u, slots.Sync.PendingCount);
+            slots.Transceivers[3] = 0; registry.ClosePending(); Assert.False(registry.Owns(replacement));
+        }
+        finally { source.Dispose(); }
+        Assert.True(source.Released);
+    }
+
     /// <summary>상대 종료 알림에서 같은 노드를 재수신해도 종료 알림은 한 번만 발생한다.</summary>
     [Fact]
     public async Task TerminateCallbackCanReenterDirectReceiveWithoutDuplicateNotification()
