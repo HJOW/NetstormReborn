@@ -112,10 +112,20 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                     peerHooks.Connect!(11, System.Text.Encoding.Latin1.GetBytes("tcp,127.0.0.1:1,ignored\0"), challengePort);
                     using var challengePeer = await challengeListener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
                     _ = tcp.Poll(); Assert.True(peerHooks.Open!(11));
-                    // State33이 실제 Game 프레임에서 자기 Master를 감시하고 11번으로 알린다.
+                    // State29가 실제 연결 완료 표시·11번 로그인과 리스너를 준비한다.
+                    gameplay.GameServerPort.Value = 0; gameplay.Player.PlayerKnown = 0;
+                    BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 29); Frame();
+                    Assert.Equal(29u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span));
+                    Assert.Equal(33u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
+                    Assert.Equal(1u, local.MetadataMode.Value); Assert.Equal(1u, local.MetaConnected.Value);
+                    Assert.True(tcp.IsListening()); Assert.NotEqual(0u, tcp.ListeningPort());
+                    byte[] refresh = new byte[22]; await challengePeer.GetStream().ReadExactlyAsync(refresh).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+                    Assert.Equal(new byte[] { 0xff, 4, 22, 0, 1, 0x16, 18, 0 }, refresh[..8]);
+                    Assert.Equal(1234u, BinaryPrimitives.ReadUInt32LittleEndian(refresh.AsSpan(18)));
+                    // 예약된 State33이 다음 Game 프레임에서 자기 Master를 감시한다.
                     BinaryPrimitives.WriteUInt32LittleEndian(challenge.Battle(1).Span[0x38..], 1);
                     challenge.Participant(1).Span[0x64] = 4; gameplay.Player.PlayerKnown = 1;
-                    BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 33); Frame();
+                    Frame();
                     Assert.Equal(33u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span));
                     Assert.Equal(33u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
                     byte[] notice = new byte[16]; await challengePeer.GetStream().ReadExactlyAsync(notice).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
