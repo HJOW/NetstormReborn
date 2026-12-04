@@ -170,6 +170,20 @@ public sealed class LocalTcpTransport : IDisposable
     /// <summary>번호로 실제 노드를 찾는 현재 연결 목록이다.</summary>
     private readonly Dictionary<int, Node> _nodes = new();
 
+    /// <summary>공유 표가 있으면 현재 슬롯의 토큰으로 같은 TCP 소유 노드만 찾는다.</summary>
+    private Node? CurrentNode(int id)
+    {
+        if (_nativeRegistry is not { } registry)
+            return _nodes.TryGetValue(id, out Node? standalone) && !standalone.Retired ? standalone : null;
+        if (id <= -32 || id >= TransceiverSlots) return null;
+        uint token = RawTransportPolling.CurrentTransportToken(registry, id);
+        if (token == 0) return null;
+        // 현재 표에 선택된 토큰과 같은 TCP 물리 노드만 반환한다.
+        foreach (Node node in _ownedNodes)
+            if (!node.Retired && node.RegistryToken == token) return node;
+        return null;
+    }
+
     /// <summary>다음 수락 pending 번호다. -1부터 -31까지 돈다.</summary>
     private int _nextPending = -1;
 
@@ -842,7 +856,8 @@ public sealed class LocalTcpTransport : IDisposable
     {
         if (!_polling)
             throw new InvalidOperationException("TCP per-ID 수신은 Poll 대기 필요");
-        if (!_nodes.TryGetValue(id, out Node? node) || node.Retired)
+        Node? node = CurrentNode(id);
+        if (node is null)
             return (0, false);
         bool consumed = false;
         bool again = ReceiveOne(node, ref consumed);
@@ -984,7 +999,7 @@ public sealed class LocalTcpTransport : IDisposable
     {
         if (id < 0 || id >= TransceiverSlots)
             throw new ArgumentOutOfRangeException(nameof(id), "TCP flush 실제 ID 범위 오류");
-        if (_nodes.TryGetValue(id, out Node? node))
+        if (CurrentNode(id) is { } node)
         {
             FlushNode(node);
         }
@@ -1095,24 +1110,21 @@ public sealed class LocalTcpTransport : IDisposable
     }
 
     /// <summary>현재 번호가 가리키는 같은 실제 소켓 노드의 패킷 연결을 빌린다.</summary>
-    public PacketConnection? Connection(int id) =>
-        _nodes.TryGetValue(id, out Node? node) && !node.Retired ? node.Connection : null;
+    public PacketConnection? Connection(int id) => CurrentNode(id)?.Connection;
 
     /// <summary>버퍼·접속 완료는 보존하고 객체 존재만 확인한다.</summary>
     /// <param name="id">확인할 번호다.</param>
-    public bool HasConnection(int id) =>
-        _nodes.TryGetValue(id, out Node? node) && !node.Retired;
+    public bool HasConnection(int id) => CurrentNode(id) is not null;
 
     /// <summary>실제 소켓 존재·상위 closed 미설정인지 확인한다. 접속 진행 상태는 구분한다.</summary>
     /// <param name="id">확인할 번호다.</param>
-    public bool IsOpen(int id) =>
-        _nodes.TryGetValue(id, out Node? node) && !node.Retired && node.Socket is not null && !node.Closed;
+    public bool IsOpen(int id) => CurrentNode(id) is { } node && node.Socket is not null && !node.Closed;
 
     /// <summary>같은 실제 소켓 준비 조회 0/1/-1을 그대로 반환한다. 이전 오류·연결 값을 캐시하지 않는다.</summary>
     /// <param name="id">조회할 번호다.</param>
     public int Status(int id)
     {
-        return _nodes.TryGetValue(id, out Node? node) ? StatusNode(node) : 0;
+        return CurrentNode(id) is { } node ? StatusNode(node) : 0;
     }
 
     /// <summary>번호 재조회 없이 선택한 실제 소켓의 준비 상태를 읽는다.</summary>
@@ -1140,7 +1152,7 @@ public sealed class LocalTcpTransport : IDisposable
     /// <param name="id">조회할 번호다.</param>
     public byte[] Address(int id)
     {
-        if (_nodes.TryGetValue(id, out Node? node) && !node.Retired)
+        if (CurrentNode(id) is { } node)
             return (byte[])node.Address.Clone();
         var result = new byte[20];
         Put(result, 0, 2u, 2);

@@ -96,4 +96,25 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.Contains((byte)2, received); Assert.Equal(0u, registry.Cleanup().Pending[1]);
         source.Dispose(); Assert.True(source.Released);
     }
+
+    /// <summary>수신 콜백에서 재배치한 노드를 이후 현재 슬롯으로 다시 찾는다.</summary>
+    [Fact]
+    public async Task ReceiveCallbackMovesCurrentRegistrySlot()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        tcp.RegisterDispatch(frame => { if (frame[1] == 0x16) registry.Assign(-1, 3, 1, registry.SetBufferedNative); return true; });
+        using var peer = new System.Net.Sockets.TcpClient(); await peer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+        // 수락 노드의 실제 pending 공개를 기다린다.
+        Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
+        uint token = registry.Cleanup().Pending[1]; PacketConnection original = registry.Node(token);
+        await peer.GetStream().WriteAsync(new byte[] { 1, 0x16, 4, 0 });
+        // 프레임 콜백이 같은 노드를 현재 3번 슬롯으로 옮길 때까지 진행한다.
+        Assert.True(SpinWait.SpinUntil(() => registry.ReceiveDirect(token).Consumed, TimeSpan.FromSeconds(5)));
+        Assert.Null(tcp.Connection(-1)); Assert.Same(original, tcp.Connection(3));
+        Assert.True(tcp.HasConnection(3)); Assert.True(tcp.IsOpen(3)); Assert.Equal(1, tcp.Status(3));
+        Assert.Equal(original.Address, tcp.Address(3));
+        registry.Disconnect(3); Assert.Null(tcp.Connection(3)); source.Dispose(); Assert.True(source.Released);
+    }
 }
