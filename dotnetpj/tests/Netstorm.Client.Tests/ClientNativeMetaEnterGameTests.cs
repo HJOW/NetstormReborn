@@ -35,15 +35,19 @@ public sealed class ClientNativeMetaEnterGameTests
     [InlineData(false, false, 9)]
     [InlineData(false, false, 10)]
     [InlineData(false, false, 11)]
+    [InlineData(false, false, 12)]
     public void FrameEntersMetaWorldAndSearches(bool reconnect, bool failModules, int zoneCase)
     {
         using var temp = new EditorTempRoot();
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
-        string fortName = zoneCase is 8 or 9 or 10 or 11 ? "KQ98" : "BC1Menu";
+        string fortName = zoneCase is 8 or 9 or 10 or 11 or 12 ? "KQ98" : "BC1Menu";
         byte[] fort = startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!; temp.Seed("d/" + fortName + ".fort", fort);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
+        if (zoneCase == 12) startup.Configuration.SetInt("tracelevel", 29);
+        using var diagnostics = new MemoryStream();
         var input = new InputQueue(); using var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
+        if (zoneCase == 12) game.NativeOptions.Trace.Log.Stream = diagnostics;
         // 창 없는 검사에서도 현재 설정과 실제 논리·표시 크기를 일치시켜 OS 창 이동 분기를 선택하지 않는다.
         startup.Configuration.SetInt("SCREENW", 1024); startup.Configuration.SetInt("SCREENH", 768);
         game.NativeOptions.Window.LogicalWidth = 1024; game.NativeOptions.Window.LogicalHeight = 768;
@@ -189,7 +193,7 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.Throws<InvalidOperationException>(() => game.PrepareNativeDevastationWorld());
         Assert.Throws<InvalidOperationException>(() => battle.Load(new()));
         Assert.Throws<InvalidOperationException>(() => battle.WithEditorPrefixUi(() => Assert.Fail("일반 전투에서 Editor prefix를 호출하면 안 된다")));
-        bool zoneHost = zoneCase is 1 or 3 or 4 or 6 or 7 or 8 or 9 or 10 or 11;
+        bool zoneHost = zoneCase is 1 or 3 or 4 or 6 or 7 or 8 or 9 or 10 or 11 or 12;
         using var transport = game.BindNativeCampaignTransport(battle, Field<HostMissionRuntime>("_missionRuntime"), pin.Network, zoneHost ? CompositeTransportRole.LanHost : CompositeTransportRole.LanClient);
         Assert.Same(source.Tcp, transport.SharedNetwork().Tcp); Assert.Same(source.Udp, transport.SharedNetwork().Udp);
         Assert.Same(source, transport.SharedNetwork().Lifetime); Assert.Same(transport, battle.CampaignTransport.Transport);
@@ -251,14 +255,14 @@ public sealed class ClientNativeMetaEnterGameTests
                 if (zoneCase == 4) Assert.True(battle.IslandResidences.Count > 0);
             }
         }
-        if (zoneCase is 5 or 6 or 7 or 8 or 9 or 10 or 11)
+        if (zoneCase is 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12)
         {
             // 실제 Game 초기화의 분산 SP만 준비하며 known·로그인 완료·다음 State는 합성하지 않는다.
             if (!sp.Initialized) sp.Initialize();
             gameplay.Authority.Server = zoneHost; gameplay.Authority.Boss = zoneHost;
             Assert.Throws<InvalidOperationException>(() => battle.BuildGeneralBattleIsland(2));
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleIslands(battle));
-            if (zoneCase == 8)
+            if (zoneCase is 8 or 12)
             {
                 // 원문 LocalFort는 실제 객체 부모 확인보다 Reload를 먼저 실행하며 실패 접두를 보존한다.
                 bool reloaded = false;
@@ -274,7 +278,7 @@ public sealed class ClientNativeMetaEnterGameTests
             Assert.Equal(beforeRandom, battle.Game.State()); Assert.Equal(beforeHeaders, resources.Templates.Headers.ToArray());
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleIslands(battle));
             HostGeneralBattlePacketWriters? writers = null;
-            if (zoneCase is 10 or 11)
+            if (zoneCase is 10 or 11 or 12)
             {
                 // 실제 writer 준비는 현재 Player·설정·난수·중앙섬·전역 Template를 바꾸지 않는다.
                 byte[] beforePlayers = players.ToArray(); uint[] beforeSettings = gameplay.GameAux.MissionSettings.ToArray();
@@ -286,14 +290,14 @@ public sealed class ClientNativeMetaEnterGameTests
                 Assert.Equal(beforeHeaders, resources.Templates.Headers.ToArray());
                 Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattlePacketWriters(battle));
             }
-            if (zoneCase is 6 or 8 or 9 or 10 or 11)
+            if (zoneCase is 6 or 8 or 9 or 10 or 11 or 12)
             {
                 // 방장 객체 적재는 실제 Zone을 설치해 로컬 Player 번호/권한을 받은 뒤 실행한다.
                 source.Tcp.Listen(0, "127.0.0.1"); startup.Configuration.SetInt("gameServerPort", (int)source.Tcp.ListeningPort());
                 game.InstallNativeGeneralBattleZone(battle);
                 Assert.True(gameplay.Authority.Server); Assert.Equal(1u, gameplay.Player.BattleOwner);
             }
-            if (zoneCase == 8)
+            if (zoneCase is 8 or 12)
             {
                 // 실제 자기 Fort 후처리가 빈 슬롯에 manager와 Player/Core/Technology/Deck을 만든다.
                 Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(resources.Templates.Headers.Span[20..]));
@@ -307,6 +311,47 @@ public sealed class ClientNativeMetaEnterGameTests
                 Assert.NotEqual(0u, battle.WorldProductionDeck.Get(1));
                 Assert.Equal(0u, resources.FortTypeConversion.Current());
                 Assert.Equal(0u, resources.Templates.SerializationGlobals.LoadingDepth);
+                if (zoneCase == 12)
+                {
+                    // 실제 LocalFort가 선택한 Core와 같은 Player/옵션에 도착·미도착 입력을 제공한다.
+                    Assert.Equal(players.Slice(180 + 0x6c, 10), gameplay.CoreData.Current);
+                    ushort beforeCore = BinaryPrimitives.ReadUInt16LittleEndian(gameplay.CoreData.Current.Span);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(180 + 0x2c, 4), 11);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(180 + 0x50, 4), 1);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(180 + 0x60, 4), 1);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(2 * 180 + 0x2c, 4), 22);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(2 * 180 + 0x60, 4), 1);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(2 * 180 + 0x50, 4), 1);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(3 * 180 + 0x2c, 4), 33);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(3 * 180 + 0x60, 4), 0);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(3 * 180 + 0x50, 4), 1);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(180 + 0x54, 4), 1u << 1);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(2 * 180 + 0x54, 4), 1u << 2);
+                    gameplay.BattleOptions[8] = 1; gameplay.BattleOptions[0x3f] = 0; gameplay.BattleOptions[0x40] = 0;
+                    gameplay.BattleOptions[0x47] = 4; gameplay.BattleOptions[0x48] = 4;
+                    battle.CampaignTransport.Connect(new byte[20], source.Tcp.ListeningPort()); Assert.Equal(0, battle.CampaignTransport.Poll());
+                    battle.CampaignTransport.Assign(-1, 1);
+                    int missingPlayerPackets = 0; var row = transport.Dispatch.Registration(0x2b); var original = row.PacketObserver; var direction = row.Observer;
+                    transport.Dispatch.ObservePacket(0x2b, (packet, sending) =>
+                    {
+                        if (original is not null) original(packet, sending); else direction?.Invoke(sending);
+                        if (sending != 0 && packet.Span[0x32] == 3) missingPlayerPackets++;
+                    });
+                    game.InitializeNativeGeneralBattleStart(battle);
+                    ushort expectedCore = (ushort)Math.Min((uint)beforeCore + 1, 32700u);
+                    Assert.Equal(expectedCore, BinaryPrimitives.ReadUInt16LittleEndian(gameplay.CoreData.Current.Span));
+                    Assert.Equal(expectedCore, BinaryPrimitives.ReadUInt16LittleEndian(resources.Templates.Template(1).Section("CoreData")));
+                    Assert.Contains(1u, battle.PlayerTemplateMarks); Assert.True(missingPlayerPackets > 0);
+                    Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(players.Span.Slice(3 * 180 + 0x2c, 4)));
+                    Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(players.Span.Slice(3 * 180 + 0x50, 4)));
+                    Assert.Equal(5u, gameplay.GameAux.SavedGeyserCount); Assert.Equal(battle.PlayerProcessClock.Now + 180, gameplay.GameAux.SpellDeadline);
+                    var queued = new List<InputEvent>();
+                    // 실제 큐의 기존 UI 명령과 새 동맹 명령을 함께 읽고 직접 동맹 적용으로 대신하지 않는다.
+                    while (!input.Empty) queued.Add(input.Pop(false));
+                    Assert.Single(queued, value => value == new InputEvent(0x02000122, 0x10002, 0x10002));
+                    Assert.Equal(1u << 1, BinaryPrimitives.ReadUInt32LittleEndian(players.Span.Slice(180 + 0x54, 4)));
+                    Assert.Contains("MAKEING 5 Spells", Encoding.UTF8.GetString(diagnostics.ToArray()));
+                }
             }
             else if (zoneCase is 10 or 11)
             {
@@ -391,14 +436,14 @@ public sealed class ClientNativeMetaEnterGameTests
                 Assert.Equal(2u, battle.TerrainBinding.Islands.Owner(unchecked((int)region)));
                 if (zoneCase == 6) Assert.Contains(battle.SidLists.Temples.Items().ToArray(), sid => battle.Pool.Slot(checked((int)sid))[34] == 2);
             }
-            if (zoneCase is not (8 or 9)) Assert.True(battle.TerrainBinding.Islands.Count() > beforeIslands);
-            if (zoneCase is not (8 or 9)) Assert.Contains(surface.Storage.Hash.BorrowEntries(0), sid => sid != 0);
+            if (zoneCase is not (8 or 9 or 12)) Assert.True(battle.TerrainBinding.Islands.Count() > beforeIslands);
+            if (zoneCase is not (8 or 9 or 12)) Assert.Contains(surface.Storage.Hash.BorrowEntries(0), sid => sid != 0);
             Assert.Equal(0u, resources.FortTypeConversion.Current());
             Assert.False(objectState.Mission); Assert.False(objectState.Fort); Assert.False(objectState.Special); Assert.False(objectState.ChaffMode);
         }
         Assert.False(battle.EditorCheckpointReady); Assert.False(battle.EditorWorldLoaded);
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span)); Assert.NotEqual(8u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));
-        if (zoneCase is 0 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11) return;
+        if (zoneCase is 0 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12) return;
         gameplay.Subscribers!.MySubscriber.Value = 0x11223344; gameplay.Authority.Server = false; gameplay.Authority.Boss = false;
         gameplay.GameAux.TerrainEnabled = 1; local.CaptureEnd.Value = 0;
         local.ZoneStorage.Span[4..].Fill(0xe5); players.Span.Slice(2 * 180 + 12, 32).Fill(0xa6);

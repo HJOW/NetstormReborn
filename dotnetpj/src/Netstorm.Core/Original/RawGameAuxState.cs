@@ -21,6 +21,15 @@ public sealed partial class RawGameAuxState
     /// <summary>저장 reader와 스펠 수가 공유하는 같은00595090 DWORD다. 현재 부분 read도 즉시 보인다.</summary>
     public UIntBox SavedGeyserCountBox { get; } = new();
 
+    /// <summary>일반 시작의 스펠 수는 저장 reader의 같은00595090 DWORD를 직접 읽고 쓴다.</summary>
+    public uint SpellCount { get => SavedGeyserCountBox.Value; set => SavedGeyserCountBox.Value = value; }
+    /// <summary>일반 Login과 저장 reader가 함께 빌리는 실제 스펠 수 주소다.</summary>
+    public UIntBox SpellCountBox => SavedGeyserCountBox;
+    /// <summary>005950d0의 별도 BSS 게임 시각 예약이며 Session 교체에서 초기화하지 않는다.</summary>
+    public double SpellDeadline { get => SpellDeadlineBox.Value; set => SpellDeadlineBox.Value = value; }
+    /// <summary>일반 시작의 게임 시각180초 예약을 같은 주소에 쓰는 실제 owner다.</summary>
+    public DoubleBox SpellDeadlineBox { get; } = new();
+
     /// <summary>005950b8의 게임 시각 별도 8바이트 기한이다.</summary>
     public double GeyserDeadline { get; set; }
 
