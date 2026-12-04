@@ -159,6 +159,8 @@ test('실제 메타 실패20의 다음3은 일반 Fort/Native 메뉴로 인계�
     try {
         const driver=await s.owner.activateState(frames.ui),runtime=await s.owner.ensureMeta(),state=app._clientLocal.state(),cs=s.owner.client().challengeGlobals();
         assert.equal(cs,app._clientChallenge);assert.equal(cs.current,0);assert.equal(cs.geometry().initialized,0);assert.equal(cs.prepare(),true);const csBytes=cs.bytes(),geometry=cs.geometry();csBytes[100]=77; // CS 할당과 메타 표시 활성화는 별개다.
+        const projection=cs.projection(),camera=projection.camera;cs.geometryMode=7;cs.zoneGlyphType=160;camera.height=1.1;projection.calibrated=17;
+        cs.participant(4)[0x64]=1;cs.participant(4).set(new TextEncoder().encode('Current CS\0'),0x26);const participantName=cs.participantNameBytes(4);assert.equal(cs.findParticipantBySubscriber(0),0);assert.equal(cs.freeBattleSlots(0),8); // 실제 장기 owner의 읽기 뷰/조회만 검사하며 참가자 입장 성공을 만들지 않는다.
         app._gameData.set('intro',1);app._gameData.set('WelcomeGiven',1);app._state=AppState.MAIN_MENU;
         assert.equal(await runtime.connect('127.0.0.1',root.port,1),true);await until(()=>runtime.sharedNetwork().tcp.status(11)>0);
         state.next[0]=20;await frames.frame();assert.equal(state.phase[0],20);assert.equal(state.next[0],3);assert.equal(driver.destination(),3);
@@ -168,6 +170,7 @@ test('실제 메타 실패20의 다음3은 일반 Fort/Native 메뉴로 인계�
         assert.equal(app._clientFort.current(),'');assert.equal(app._clientFort.pending(),'');assert.equal(driver.active(),false);
         await frames.frame();assert.equal(state.phase[0],4);assert.equal(state.old[0],3);assert.equal(state.next[0],0);assert.equal(driver.destination(),0);
         assert.equal(s.owner.client().challengeGlobals(),cs);assert.equal(cs.bytes(),csBytes);assert.equal(cs.geometry(),geometry);assert.equal(csBytes[100],77); // 일반 State 정리가 장기 CS를 재생성/Reset하지 않는다.
+        assert.equal(cs.projection(),projection);assert.equal(projection.camera,camera);assert.equal(camera.height,Math.fround(1.1));assert.equal(projection.calibrated,17);assert.equal(cs.geometryMode,7);assert.equal(cs.zoneGlyphType,160);assert.equal(cs.participantNameBytes(4).buffer,participantName.buffer);assert.equal(cs.participantNameBytes(4).byteOffset,participantName.byteOffset);
         assert.equal(app.platform.extensions.invoke('state.poll',()=>assert.fail('실제 Poll 누락'),app),false);
         await app.platform.extensions.invoke('client.dispose',()=>assert.fail('실제 Client 반납 누락'),app);
         assert.throws(()=>cs.bytes(),/반납/u);

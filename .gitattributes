@@ -2764,3 +2764,10 @@ elecpj/tests/fixtures/client-challenge-cpp-20261205.tsv -text whitespace=-blank-
 elecpj/tests/fixtures/client-challenge-cpp-20261205.tsv.json text eol=lf
 elecpj/tools/client-challenge-probe.cpp text eol=lf
 elecpj/tools/client-challenge-oracle.mjs text eol=lf
+
+# E1737 CS 조회의 전체 기록/반환 뷰와 CPP 수집 입력 해시를 보존한다.
+elecpj/tests/fixtures/client-challenge-query-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/client-challenge-query-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/client-challenge-query-probe.cpp text eol=lf
+elecpj/tools/client-challenge-query-oracle.mjs text eol=lf
+elecpj/tests/client-challenge-query-support.mjs text eol=lf

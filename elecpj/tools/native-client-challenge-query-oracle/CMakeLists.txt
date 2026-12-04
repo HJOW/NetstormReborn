@@ -1,0 +1,10 @@
+# 실제 CPP CS 조회/버전 집계와 투영 초기값을 콘솔에서 직접 관측한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormClientChallengeQueryOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(client-challenge-query-oracle ../client-challenge-query-probe.cpp "${NETSTORM_REPO}/cpppj/src/client/ClientChallengeGlobals.cpp" "${NETSTORM_REPO}/cpppj/src/o/RawChallengeState.cpp" "${NETSTORM_REPO}/cpppj/src/client/NativeMetaProjection.cpp")
+target_compile_features(client-challenge-query-oracle PRIVATE cxx_std_20)
+target_compile_options(client-challenge-query-oracle PRIVATE /utf-8 /W4)
+target_include_directories(client-challenge-query-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+target_link_directories(client-challenge-query-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(client-challenge-query-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)

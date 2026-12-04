@@ -1,0 +1,20 @@
+{
+  "kind": "CPP ClientChallengeGlobals queries and NativeMetaProjection initial state actual public calls",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 45,
+  "rows": 315,
+  "sha256": "3ae142cf0ea41339a5e427d39350ceecb6c66a13e216ca26f3a25200c9801871",
+  "executableSha256": "6831548a05460caf457129d0136f64a1e175f28c6a75c21567c4b6642920cc86",
+  "sources": {
+    "cpppj/src/client/ClientChallengeGlobals.cpp": "332c2ee4994e4785ae56f41a63db5da834afd4bb7950d8caae4c5d2ec2d1bfe1",
+    "cpppj/src/client/ClientChallengeGlobals.h": "1fd10e1ac9fb83c73f93b29683d553f5d0651d07fdf9f36765a17076a45fe74c",
+    "cpppj/src/client/NativeMetaProjection.cpp": "8ccd42553ee665f9a299e4b547a9677b9afac7ff0b39006d75794c3b9adbc6d1",
+    "cpppj/src/client/NativeMetaProjection.h": "f066666e8d6be8547598a8df1e9a9f14939f2c2b271dddc372e1c7252821cc8c",
+    "cpppj/src/o/RawChallengeState.cpp": "9d137a983a1fadc85a9d78d95929786585388c5e3f6f7d4e1981144d4ee7cc58",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/client-challenge-query-probe.cpp": "11450bb789c49558f351544c391264dd8c89be296516c44774a1c50daebba92d",
+    "elecpj/tools/client-challenge-query-oracle.mjs": "4fdf2907a40e1c4377a1757aa2f41faad7ca18ea7c770c940c1b98dffb49f9ab",
+    "elecpj/tests/client-challenge-query-support.mjs": "9f86e6efe7e12be11b40a1d3938d9c44275ffe14c7a81235bf2b59af82d306ab"
+  }
+}
