@@ -1,0 +1,17 @@
+{
+  "kind": "CPP ModLanConfig actual CNG",
+  "cppBase": "9580902335535eccdfbb32b25b04b32f8f108d2a",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 29,
+  "sha256": "1a6a728121f3bb67fd0126f96ef3b10c1d7fafe8f861313e053b35eadc5e1a06",
+  "inputs": {
+    "cpppj/src/platform/ModLanConfig.cpp": "a00f4ab9b703c73a843f71939b4822a784365c263e9032de6813a0af3e9238f8",
+    "cpppj/src/platform/ModLanConfig.h": "3950133c67d7d2b682acbcc61b5ee5016646f570ef573366ae17734cffed6495",
+    "shared/modding/lan-v1/conformance/config-vectors.json": "c326304652136436f5b6994d649a4f6d144f7420a41eaa600a0af44dc4208399",
+    "cpppj/assets/modding/v0/mod-api.js": "69359fd3b1ee7e365dcf3ec6f54ffc90707020efcc381dcb2cb8c181c258e2ac",
+    "cpppj/assets/modding/v0/mod-math.js": "8c7f004e8712643b8133bf928800963ce4d66e29ad2240cd4e63b79fa2706ae4",
+    "elecpj/tools/mod-lan-config-probe.cpp": "cc4f2c0c7468d5f83d56caee3989d361ec9909aa360b02312ba6d16e309d7f4a",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}
