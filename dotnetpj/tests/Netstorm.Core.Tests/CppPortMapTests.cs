@@ -1,8 +1,11 @@
+using System.Diagnostics;
+
+// 저장소 대응표의 경로·기준 커밋을 검사한다.
 namespace Netstorm.Tests;
 
 /// <summary>
 /// 포트 맵(dotnetpj/PORT_MAP.tsv)의 형식과 경로 무결성을 검사한다.
-/// 각 행은 cpppj 소스, 대응 C# 파일, 이식 기준 커밋, 상태를 가진다. 이 검사는 파일이 없어지거나 오타가 생긴 행만 잡으며,
+/// 각 행은 cpppj 소스, 대응 C# 파일, 이식 기준 커밋, 상태를 가진다. 이 검사는 파일 누락·형식 오류와 커밋이 아닌 base를 잡으며,
 /// cpppj 소스가 기준 커밋 이후 바뀌었는지는 `python dotnetpj/tools/cpp_sync.py --ports` 가 git 으로 보고한다.
 /// (2026-10-28 R0-3 에서 추가: fixture 가 아니라 cpppj 소스 변경도 추적하기 위한 장치)
 /// </summary>
@@ -63,5 +66,32 @@ public sealed class CppPortMapTests
             Assert.Matches("^[0-9a-f]{40}$", cell[2]);
             Assert.Contains(cell[3], AllowedStatus);
         }
+    }
+    /// <summary>모든 고유 base를 한 번의 Git 조회로 검사해 blob·누락 개체가 기준 커밋으로 등록되는 것을 막는다.</summary>
+    [Fact]
+    public async Task PortMapBasesResolveToCommitObjects()
+    {
+        string[] hashes = Rows().Select(cell => cell[2]).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+        var start = new ProcessStartInfo("git")
+        {
+            UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
+        };
+        start.ArgumentList.Add("-C"); start.ArgumentList.Add(FindRoot());
+        start.ArgumentList.Add("cat-file"); start.ArgumentList.Add("--batch-check=%(objectname) %(objecttype)");
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("PORT_MAP 기준 커밋 검사의 Git 시작 실패");
+        var cancellation = TestContext.Current.CancellationToken;
+        // 양쪽 출력을 먼저 비동기로 읽어 많은 base를 쓰는 동안 파이프가 서로 막히지 않게 한다.
+        Task<string> output = process.StandardOutput.ReadToEndAsync(cancellation);
+        Task<string> error = process.StandardError.ReadToEndAsync(cancellation);
+        await process.StandardInput.WriteAsync((string.Join("\n", hashes) + "\n").AsMemory(), cancellation);
+        process.StandardInput.Close();
+        await process.WaitForExitAsync(cancellation);
+        string[] actual = (await output).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        Assert.True(process.ExitCode == 0, await error);
+        Assert.Equal(hashes.Length, actual.Length);
+        // 입력 순서와 같은 결과에서 모든 해시가 실제 commit 개체인지 확인한다.
+        for (int index = 0; index < hashes.Length; index++)
+            Assert.Equal(hashes[index] + " commit", actual[index]);
     }
 }

@@ -1,0 +1,202 @@
+[
+  {
+    "line": 2557,
+    "cpp": "cpppj/src/client/NativeMetaSail.cpp",
+    "csharp": "Netstorm.Client/NativeMetaSeatPosition.cs",
+    "old": "27f8c829390e2f78dabc775d571169a6a117f809",
+    "old_type": "blob",
+    "registration": "99a96baa0bb018ef220a4cf8973cd26db9a1d15b",
+    "corrected": "4462699131656f977b2b972034588bc0a99b6524",
+    "content": "27f8c829390e2f78dabc775d571169a6a117f809"
+  },
+  {
+    "line": 2559,
+    "cpp": "cpppj/src/client/ClientChatRuntime.cpp",
+    "csharp": "Netstorm.Client/ClientMetaBattleChat.cs",
+    "old": "ebdd128bf911bf0f2ba11a32cca34eef8ae251cf",
+    "old_type": "blob",
+    "registration": "182a7b3b07dce1a7a6f6da997117d5504ca1b0aa",
+    "corrected": "c0f7843ae3e8ec3e48369836e1d57d371f6488d6",
+    "content": "ebdd128bf911bf0f2ba11a32cca34eef8ae251cf"
+  },
+  {
+    "line": 2565,
+    "cpp": "cpppj/src/client/NativeCameraRig.cpp",
+    "csharp": "Netstorm.Client/NativeCameraRig.cs",
+    "old": "1399b6fe2d48cd7878793684536c6f95407271e3",
+    "old_type": "blob",
+    "registration": "1eb017ce142961a5404d06aad46718b64a13435c",
+    "corrected": "aebe0f128aabbed592f132f57c5d8b87264ddacf",
+    "content": "1399b6fe2d48cd7878793684536c6f95407271e3"
+  },
+  {
+    "line": 2566,
+    "cpp": "cpppj/src/client/NativeCameraRig.cpp",
+    "csharp": "Netstorm.Client/NativeCameraRigFactory.cs",
+    "old": "1399b6fe2d48cd7878793684536c6f95407271e3",
+    "old_type": "blob",
+    "registration": "1eb017ce142961a5404d06aad46718b64a13435c",
+    "corrected": "aebe0f128aabbed592f132f57c5d8b87264ddacf",
+    "content": "1399b6fe2d48cd7878793684536c6f95407271e3"
+  },
+  {
+    "line": 2567,
+    "cpp": "cpppj/src/client/NativeCameraRig.cpp",
+    "csharp": "Netstorm.Client/ClientMetaCameraRigDevices.cs",
+    "old": "1399b6fe2d48cd7878793684536c6f95407271e3",
+    "old_type": "blob",
+    "registration": "1eb017ce142961a5404d06aad46718b64a13435c",
+    "corrected": "aebe0f128aabbed592f132f57c5d8b87264ddacf",
+    "content": "1399b6fe2d48cd7878793684536c6f95407271e3"
+  },
+  {
+    "line": 2568,
+    "cpp": "cpppj/src/client/NativeCameraRig.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.MetaRig.cs",
+    "old": "1399b6fe2d48cd7878793684536c6f95407271e3",
+    "old_type": "blob",
+    "registration": "1eb017ce142961a5404d06aad46718b64a13435c",
+    "corrected": "aebe0f128aabbed592f132f57c5d8b87264ddacf",
+    "content": "1399b6fe2d48cd7878793684536c6f95407271e3"
+  },
+  {
+    "line": 2569,
+    "cpp": "cpppj/src/client/ClientMain.cpp",
+    "csharp": "Netstorm.Client/ClientMetaParticipantMonitor.cs",
+    "old": "e93b30a4a3f52e3d866b8e575dc7681a506cde53",
+    "old_type": "blob",
+    "registration": "1ce5ccaabe16e5cce976a14e0d7777ae7ad1ae9c",
+    "corrected": "329d2ac691f8ca4665cc219163bc4aa4fed74cf9",
+    "content": "e93b30a4a3f52e3d866b8e575dc7681a506cde53"
+  },
+  {
+    "line": 2570,
+    "cpp": "cpppj/src/client/ClientMain.cpp",
+    "csharp": "Netstorm.Game/WindowsMonitorFocus.cs",
+    "old": "e93b30a4a3f52e3d866b8e575dc7681a506cde53",
+    "old_type": "blob",
+    "registration": "1ce5ccaabe16e5cce976a14e0d7777ae7ad1ae9c",
+    "corrected": "329d2ac691f8ca4665cc219163bc4aa4fed74cf9",
+    "content": "e93b30a4a3f52e3d866b8e575dc7681a506cde53"
+  },
+  {
+    "line": 2571,
+    "cpp": "cpppj/src/client/EditorIslandBitmap.cpp",
+    "csharp": "Netstorm.Client/ClientEditorIslandBitmap.cs",
+    "old": "d9899baba0aadcca916da823cab2a6ac5fade46b",
+    "old_type": "blob",
+    "registration": "6a9025e25eb97c09400ecce11eab30929de944e4",
+    "corrected": "5883902812483dceaa9507c92b652549f85b1050",
+    "content": "d9899baba0aadcca916da823cab2a6ac5fade46b"
+  },
+  {
+    "line": 2572,
+    "cpp": "cpppj/src/client/RawCampaignEditorIsland.inc",
+    "csharp": "Netstorm.Client/Host/HostSession.MetaParticipantImage.cs",
+    "old": "7559f43721b84667ab9c2e26ee1ea3067354b615",
+    "old_type": "missing",
+    "registration": "9c35793462967a176b5ef011b7a75fb5226cf947",
+    "corrected": "a526af5e42bf5ab7d68099f057139f4800125a2c",
+    "content": "3d2239ef9cabfb015f4440ade7779a282659d514"
+  },
+  {
+    "line": 2573,
+    "cpp": "cpppj/src/client/ClientMetaPacketReceivers.cpp",
+    "csharp": "Netstorm.Client/ClientMetaParticipantImageDevices.cs",
+    "old": "ebf6d55dff61ecdf5d6c7cbd8eb39f45cd8e5497",
+    "old_type": "missing",
+    "registration": "dde882bbaf162f7f8617f156ddffdd233dde7528",
+    "corrected": "a526af5e42bf5ab7d68099f057139f4800125a2c",
+    "content": "c789aaaeb77fc9e178c58bede99619df2ba0912b"
+  },
+  {
+    "line": 2574,
+    "cpp": "cpppj/src/client/ClientMetaPacketReceivers.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.MetaParticipantImage.cs",
+    "old": "ebf6d55dff61ecdf5d6c7cbd8eb39f45cd8e5497",
+    "old_type": "missing",
+    "registration": "dde882bbaf162f7f8617f156ddffdd233dde7528",
+    "corrected": "a526af5e42bf5ab7d68099f057139f4800125a2c",
+    "content": "c789aaaeb77fc9e178c58bede99619df2ba0912b"
+  },
+  {
+    "line": 2575,
+    "cpp": "cpppj/src/client/ClientRendererFrame.cpp",
+    "csharp": "Netstorm.Client/ClientMetaParticipantConstructDevices.cs",
+    "old": "24eba97b5680e6f902dedb1aacfa5e4af2175ad5",
+    "old_type": "blob",
+    "registration": "782633bf3cec92aa33d328f4d141559e7b12810b",
+    "corrected": "c254e7716b2d70b1d9a882503f45e6783ccd213d",
+    "content": "24eba97b5680e6f902dedb1aacfa5e4af2175ad5"
+  },
+  {
+    "line": 2576,
+    "cpp": "cpppj/src/client/ClientMetaPacketReceivers.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.MetaParticipantConstruct.cs",
+    "old": "ebf6d55dff61ecdf5d6c7cbd8eb39f45cd8e5497",
+    "old_type": "missing",
+    "registration": "dde882bbaf162f7f8617f156ddffdd233dde7528",
+    "corrected": "a526af5e42bf5ab7d68099f057139f4800125a2c",
+    "content": "c789aaaeb77fc9e178c58bede99619df2ba0912b"
+  },
+  {
+    "line": 2577,
+    "cpp": "cpppj/src/o/GameClock.h",
+    "csharp": "Netstorm.Core/Display/IWallClock.cs",
+    "old": "a486f9731c5cde71a74bd56e2e4b0cbfafab978a",
+    "old_type": "blob",
+    "registration": "9d9457bbdfe716d5480c8208f939df21028b512f",
+    "corrected": "84182644ad4805ae95e95e9a2b97df73f8decf81",
+    "content": "a486f9731c5cde71a74bd56e2e4b0cbfafab978a"
+  },
+  {
+    "line": 2578,
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.CampaignTransport.cs",
+    "old": "562a81de7f8196f3d452b5c62b7445e7994e5ecf",
+    "old_type": "blob",
+    "registration": "9e0237b2339971d8b188fbb082a2ee0f94f58a93",
+    "corrected": "9580902335535eccdfbb32b25b04b32f8f108d2a",
+    "content": "562a81de7f8196f3d452b5c62b7445e7994e5ecf"
+  },
+  {
+    "line": 2579,
+    "cpp": "cpppj/src/client/CampaignTransportServices.cpp",
+    "csharp": "Netstorm.Net/CampaignTransportServices.cs",
+    "old": "e145e6c98a6f31b2034f7f2335a2a38edaff2224",
+    "old_type": "blob",
+    "registration": "945b8505912eb1dd2b7db86540d54c1b83af3192",
+    "corrected": "eabbe0df2bb47241c91d092d7d35583eb417aba6",
+    "content": "e145e6c98a6f31b2034f7f2335a2a38edaff2224"
+  },
+  {
+    "line": 2580,
+    "cpp": "cpppj/src/client/CampaignTransportServices.h",
+    "csharp": "Netstorm.Net/CampaignTransportServices.cs",
+    "old": "74dde6c00fb6d4560da04b2bfb350f2ca12d479b",
+    "old_type": "blob",
+    "registration": "945b8505912eb1dd2b7db86540d54c1b83af3192",
+    "corrected": "18e3aadd07bac5372a6d00b3a5e1248b34cbf277",
+    "content": "74dde6c00fb6d4560da04b2bfb350f2ca12d479b"
+  },
+  {
+    "line": 2581,
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.CampaignTransport.cs",
+    "old": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "old_type": "blob",
+    "registration": "8e95258c87bbc523ea42e6e92a947d9f27eb74e1",
+    "corrected": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "content": "be43755cbaf05344ffa7a522efce3c16d551a6e4"
+  },
+  {
+    "line": 2582,
+    "cpp": "cpppj/src/client/UberGump.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.CampaignTransport.cs",
+    "old": "472a896081d5cdeb19f7abf5587c8573a3169609",
+    "old_type": "blob",
+    "registration": "d6061b35cc45d84c96a54f7c2b02127bda0c7c85",
+    "corrected": "d46d19343b6a1a0138f8dcfd700a2e707c997c7a",
+    "content": "472a896081d5cdeb19f7abf5587c8573a3169609"
+  }
+]
