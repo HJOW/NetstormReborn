@@ -20,4 +20,25 @@ public sealed class MetaConnectionTransportTests
         Assert.Null(routes.Resolve(new PacketConnection())); source.Dispose(); Assert.False(source.Released); Assert.True(tcp.HasConnection(10));
         borrowed.Dispose(); Assert.True(source.Released); Assert.False(tcp.HasConnection(10));
     }
+
+    /// <summary>TCP 알림 콜백에서 외부 소유권을 반납해도 전체 메타 Source는 Poll 복귀까지 유지된다.</summary>
+    [Fact]
+    public async Task TcpPollPinsWholeMetaSourceUntilCallbackReturns()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); listener.Start();
+        try
+        {
+            uint port = (uint)((System.Net.IPEndPoint)listener.LocalEndpoint).Port; var tcp = new LocalTcpTransport();
+            var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), new RawConnectionRegistry());
+            Assert.True(tcp.Connect("127.0.0.1", port, 10));
+            using var peer = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            bool called = false; tcp.RegisterDispatch(frame =>
+            {
+                if (frame[1] == 1) { called = true; source.Dispose(); Assert.False(source.Released); Assert.True(tcp.HasConnection(10)); }
+                return true;
+            });
+            _ = tcp.Poll(); Assert.True(called); Assert.True(source.Released); Assert.False(tcp.HasConnection(10));
+        }
+        finally { listener.Stop(); }
+    }
 }

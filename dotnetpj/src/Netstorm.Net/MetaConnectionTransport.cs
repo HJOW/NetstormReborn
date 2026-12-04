@@ -21,6 +21,7 @@ public sealed class MetaConnectionTransport : IDisposable
         Tcp = tcp ?? throw new ArgumentNullException(nameof(tcp)); Udp = udp ?? throw new ArgumentNullException(nameof(udp));
         Registry = registry ?? throw new ArgumentNullException(nameof(registry));
         _lifetime = new(this, static owner => ((MetaConnectionTransport)owner).ReleaseDevice());
+        Tcp.BindSourcePin(Pin);
     }
     /// <summary>현재 소켓의 실제 연결 객체인지 검사한다. UDP 연결 물리는 후속이다.</summary>
     public bool OwnsConnection(PacketConnection connection) => Tcp.OwnsConnection(connection);

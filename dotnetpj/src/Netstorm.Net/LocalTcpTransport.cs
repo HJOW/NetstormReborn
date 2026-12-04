@@ -102,6 +102,10 @@ public sealed class LocalTcpTransport : IDisposable
     private readonly ConnectionDeviceLifetime _lifetime;
     /// <summary>현재 Poll의 실제 장치 대여다.</summary>
     private ConnectionDevicePin? _pollPin;
+    /// <summary>같은 전체 메타 소유자의 현재 대여 생성기다.</summary>
+    private Func<IDisposable>? _sourcePin;
+    /// <summary>현재 Poll이 보유하는 전체 메타 소유자 대여다.</summary>
+    private IDisposable? _pollSourcePin;
     /// <summary>현재 실제 Client의 벽 시각을 읽는 장치다.</summary>
     private readonly Func<uint> _now;
 
@@ -114,6 +118,14 @@ public sealed class LocalTcpTransport : IDisposable
 
     /// <summary>현재 칸과 무관하게 소켓 소유자가 보관하는 실제 노드다.</summary>
     private readonly HashSet<Node> _ownedNodes = [];
+
+    /// <summary>TCP 콜백 전체에서 같은 실제 상위 Source를 빌리도록 한 번 연결한다.</summary>
+    internal void BindSourcePin(Func<IDisposable> pin)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this); ArgumentNullException.ThrowIfNull(pin);
+        if (_sourcePin is not null || _polling) throw new InvalidOperationException("TCP의 실제 Source 수명 중복 연결");
+        _sourcePin = pin;
+    }
 
     /// <summary>번호로 실제 노드를 찾는 현재 연결 목록이다.</summary>
     private readonly Dictionary<int, Node> _nodes = new();
@@ -501,7 +513,7 @@ public sealed class LocalTcpTransport : IDisposable
     public bool SendMutable(int destination, Memory<byte> packet)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        using var owner = _lifetime.Pin();
+        using IDisposable? source = _sourcePin?.Invoke(); using var owner = _lifetime.Pin();
         if (packet.Length >= HeaderSize && Retired(packet.Span[1])) return false;
         if (!_nodes.TryGetValue(destination, out Node? node) || node.Retired || node.Closed || node.Socket is null) return false;
         if (packet.Length < HeaderSize) throw new ArgumentOutOfRangeException(nameof(packet), "LAN TCP 송신 헤더 부족");
@@ -676,7 +688,10 @@ public sealed class LocalTcpTransport : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_polling)
             throw new InvalidOperationException("LAN TCP Poll 중복 진입 금지");
-        _pollPin = _lifetime.Pin(); _polling = true;
+        _pollSourcePin = _sourcePin?.Invoke();
+        try { _pollPin = _lifetime.Pin(); }
+        catch { IDisposable? source = _pollSourcePin; _pollSourcePin = null; source?.Dispose(); throw; }
+        _polling = true;
         try
         {
             foreach (Node node in _nodes.Values)
@@ -684,7 +699,9 @@ public sealed class LocalTcpTransport : IDisposable
         }
         catch
         {
-            _polling = false; ConnectionDevicePin? pin = _pollPin; _pollPin = null; pin?.Dispose();
+            _polling = false; ConnectionDevicePin? pin = _pollPin; _pollPin = null;
+            IDisposable? source = _pollSourcePin; _pollSourcePin = null;
+            try { pin?.Dispose(); } finally { source?.Dispose(); }
             throw;
         }
     }
@@ -913,6 +930,7 @@ public sealed class LocalTcpTransport : IDisposable
         if (!_polling)
             throw new InvalidOperationException("TCP Poll 대기가 아니다");
         _polling = false; ConnectionDevicePin? pin = _pollPin; _pollPin = null;
+        IDisposable? source = _pollSourcePin; _pollSourcePin = null;
         try
         {
             var retired = new List<int>();
@@ -926,7 +944,7 @@ public sealed class LocalTcpTransport : IDisposable
             foreach (int id in retired) _nodes.Remove(id);
             _ownedNodes.RemoveWhere(node => node.Retired);
         }
-        finally { pin?.Dispose(); }
+        finally { try { pin?.Dispose(); } finally { source?.Dispose(); } }
     }
 
     /// <summary>기존 단독 진입을 per-ID 경계만 조립해 실제 리스너·대기·일반 순서로 돈다.</summary>
@@ -957,7 +975,9 @@ public sealed class LocalTcpTransport : IDisposable
         }
         catch
         {
-            _polling = false; ConnectionDevicePin? pin = _pollPin; _pollPin = null; pin?.Dispose();
+            _polling = false; ConnectionDevicePin? pin = _pollPin; _pollPin = null;
+            IDisposable? source = _pollSourcePin; _pollSourcePin = null;
+            try { pin?.Dispose(); } finally { source?.Dispose(); }
             throw;
         }
         EndPoll();
