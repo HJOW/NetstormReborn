@@ -38,6 +38,18 @@ public sealed partial class ClientHostGame
         };
     }
 
+    /// <summary>현재 State30~32의 연결 상태를 같은 Game의 실제 UI와 TCP에서 실행한다.</summary>
+    /// <param name="selected">현재 선택된 연결 상태 번호다.</param>
+    public LocalMissionParentResult RunOwnedNativeMetaConnectedState(uint selected)
+    {
+        if (selected is < 30 or > 32 || BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span) != selected)
+            throw new InvalidOperationException("메타 연결 완료의 실제 현재 상태 계약");
+        LocalTcpTransport tcp = EnsureNativeMetaTransport().Tcp; tcp.BindPacketReceiver(PacketDispatch);
+        return ClientMetaConnectedState.Run(selected, BindNativeMetaConnectedGlobals(),
+            BindNativeMetaConnectedHooks(id => ClientMetaRootLogin.Send(unchecked((int)id), BindNativeMetaRootLoginHooks(tcp.SendMutable)),
+                port => tcp.Listen(port)));
+    }
+
     /// <summary>현재 State33의 전투방 감시를 같은 Game의 실제 CS·Player와 TCP에서 실행한다.</summary>
     public LocalMissionParentResult RunOwnedNativeMetaPeerState()
     {

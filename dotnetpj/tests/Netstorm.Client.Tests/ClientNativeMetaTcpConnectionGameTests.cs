@@ -85,6 +85,17 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                 // 실제 TCP가 같은 현재 등록표의 수신기를 부를 때까지 진행한다.
                 Assert.True(SpinWait.SpinUntil(() => { Frame(); return incoming != 0; }, TimeSpan.FromSeconds(5)));
                 Assert.Equal(42, incoming);
+                // 연결 상태 30~32도 같은 Game 프레임과 현재 UI·상태 저장소를 사용한다.
+                local.MetaConnected.Value = 1;
+                BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 30); Frame();
+                Assert.Equal(30u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span)); Assert.Equal(0u, local.MetaConnected.Value);
+                BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 31); Frame();
+                Assert.Equal(31u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span)); Assert.Equal(1u, local.MetaConnected.Value);
+                BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 32); Frame();
+                Assert.Equal(20u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span));
+                Assert.Equal(3u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
+                BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 0);
+                BinaryPrimitives.WriteUInt32LittleEndian(local.State.Phase.Span, 23);
                 // 같은 Game의 현재 CS와 실제 9번 TCP로 게임 로그인 요청을 보낸다.
                 var challenge = ReadField<ClientChallengeGlobals>("_challenge"); Assert.True(challenge.Prepare());
                 gameplay.Player.BattleOwner = 1;
