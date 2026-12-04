@@ -36,6 +36,7 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
         void Field(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
         Field("_mainMenu", menu); Field("_htmlWindows", windows); Field("_htmlText", text); Field("_htmlMenus", menus); Field("_htmlFactory", factory);
         game.BindNativeMapView(() => menu.CurrentMapView);
+        bool disposed = false;
         try
         {
             T ReadField<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
@@ -51,10 +52,13 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
             var listener = new TcpListener(IPAddress.Loopback, 0); listener.Start();
             try
             {
-                uint port = (uint)((IPEndPoint)listener.LocalEndpoint).Port; using var tcp = new LocalTcpTransport();
+                uint port = (uint)((IPEndPoint)listener.LocalEndpoint).Port; var source = game.EnsureNativeMetaTransport(); var tcp = source.Tcp;
                 info.Servers.Add($"127.0.0.1:{port};Local;37"); var hooks = game.BindNativeMetaTcpConnectionHooks(tcp, dispatch);
                 BinaryPrimitives.WriteUInt32LittleEndian(local.State.Current.Span, 21);
                 ClientMetaConnectionState.Run(21, local.State, hooks); Assert.True(tcp.HasConnection(10));
+                var connections = ReadField<ClientConnectionGlobals>("_connections");
+                uint token = connections.Registry.Cleanup().Transceivers[10];
+                Assert.NotEqual(0u, token); Assert.Same(tcp.Connection(10), connections.Registry.Node(token));
                 using var peer = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
                 _ = tcp.Poll(); hooks.RootLogin!(10); tcp.Flush();
                 byte[] received = new byte[22]; await peer.GetStream().ReadExactlyAsync(received).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
@@ -62,9 +66,19 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                 Assert.Equal(37, BinaryPrimitives.ReadInt32LittleEndian(received.AsSpan(10)));
                 Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(received.AsSpan(14)));
                 Assert.Equal(1234u, BinaryPrimitives.ReadUInt32LittleEndian(received.AsSpan(18)));
+                int incoming = 0; dispatch.Version(0x70, 1, 0); dispatch.RequireLength(0x70, 5);
+                dispatch.Register(0x70, (sender, connection, packet) =>
+                { Assert.Equal(10u, sender); Assert.Same(tcp.Connection(10), connection); incoming = packet.Span[4]; });
+                await peer.GetStream().WriteAsync(new byte[] { 1, 0x70, 5, 0, 42 });
+                // 실제 TCP가 같은 현재 등록표의 수신기를 부를 때까지 진행한다.
+                Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return incoming != 0; }, TimeSpan.FromSeconds(5)));
+                Assert.Equal(42, incoming);
+                game.Dispose(); disposed = true;
+                Assert.True(source.Released); Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[10]);
+                Assert.False(connections.Registry.Owns(token));
             }
             finally { listener.Stop(); }
         }
-        finally { game.Dispose(); }
+        finally { if (!disposed) game.Dispose(); }
     }
 }

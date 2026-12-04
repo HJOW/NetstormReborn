@@ -6,11 +6,12 @@ namespace Netstorm.Client.Host;
 /// <summary>메타 TCP와 Game의 현재 접속 장치 경계다.</summary>
 public sealed partial class ClientHostGame
 {
-    /// <summary>현재 실제 TCP와 같은 패킷 관찰기 표를 접속 상태의 하위 장치에 연결한다.</summary>
+    /// <summary>현재 실제 TCP에 같은 패킷 등록표의 관찰기와 실제 수명 수신기를 연결한다.</summary>
     public ClientMetaConnectionHooks BindNativeMetaTcpConnectionHooks(LocalTcpTransport tcp, RawPacketDispatch dispatch)
     {
         ArgumentNullException.ThrowIfNull(tcp); ArgumentNullException.ThrowIfNull(dispatch);
         tcp.RegisterPacketObservers(dispatch);
+        tcp.BindPacketReceiver(dispatch);
         return BindNativeMetaConnectionHooks(
             (address, port, challenge) => ClientMetaTcpConnect.Connect(tcp, address, port, challenge,
                 () => (_startup ?? throw new InvalidOperationException("메타 TCP의 실제 설정 없음")).Configuration.GetInt("rootServerBasePort"),
