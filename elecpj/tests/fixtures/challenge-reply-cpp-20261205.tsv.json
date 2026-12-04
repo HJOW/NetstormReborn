@@ -1,0 +1,15 @@
+{
+  "kind": "CPP RawChallengeLoginReply actual public calls",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 7,
+  "sha256": "8c756ea6e858684069968ffeb2ec3a2238309de8f1685cd39bd87392ba9e136a",
+  "inputSha256": "b049d201c2abb4663e5512fef6b6db357a6963e6e19157a243d7b617aca5efea",
+  "executableSha256": "a339cdb731e4e402088404f91b26cc2814da7201dfec9dcdc4717b07c1c62df8",
+  "sources": {
+    "cpppj/src/o/RawChallengeLoginReply.cpp": "62da560a2a34a0147c2dc672a928fbde70efbc796228b05dfd32f426461a12b5",
+    "cpppj/src/o/RawChallengeLoginReply.h": "e5a7c57dae22944bc258326e03e0213e238fd6ee05c38c97096717b79a48ce79",
+    "elecpj/tools/challenge-reply-probe.cpp": "78ae28c1e0b6db251142977d3073dca7842d39172c5a7a9f25cff965405f27dc",
+    "elecpj/tools/challenge-reply-oracle.mjs": "ca6e1ffa0b07fcc590507875270b38297c912c1803386baaf852c3eb1433e43b"
+  }
+}

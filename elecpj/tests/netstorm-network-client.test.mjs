@@ -113,6 +113,44 @@ test('자연 Client 폐기는 진행 중 보호 포트 인계가 실제 완료·
     const s=scene(t),original=s.host.lan.open;let release;const wait=new Promise((resolve)=>{release=resolve;});s.host.lan.open=async(token)=>{await wait;return original(token);};const pending=s.owner.ensureMeta(s.ui).catch((error)=>error),closing=s.owner.dispose();let done=false;closing.then(()=>{done=true;});await new Promise(setImmediate);assert.equal(done,false);release();assert.match((await pending).message,/포트 준비/u);await closing;assert.equal(s.app._clientConnections.bindings.size,0);assert.equal(s.app._clientConnections.executionLedger().read().count,0);assert.equal(s.view.listeners.size,0);assert.throws(()=>s.owner.ensureMeta(s.ui),/반납/u);await s.finish();
 });
 
+test('자연 Client의26은 실제 Chat/Core/언어/이름의1Ch를 보내고 worker의1Dh를 같은 subscriber/28 경계로 받는다',async(t)=>{
+    const s=scene(t,true),root=await runningRoot(s),frames=prepareNetworkFrames(s,root),app=s.app,sent=[];
+    try {
+        const client=s.owner.client(),state=app._clientLocal.state(),record=s.owner.packetRecord(),write=record.write.bind(record),known=app._clientGameplay.player.playerKnown;
+        record.write=(outgoing,node,packet,length)=>{if(outgoing&&packet[1]===0x1c)sent.push(packet.slice(0,length));return write(outgoing,node,packet,length);}; // 실제 송신 기록만 관찰하며 wire/observer를 바꾸지 않는다.
+        app._clientSubscriber.handle().fill(0);app._clientSubscriber.handle().set(new TextEncoder().encode('E1734Local'));
+        app._gameData.language='korean';app._clientNsInfo.passedDiags=0;
+        const driver=await s.owner.activateState(frames.ui),runtime=await s.owner.ensureMeta(),chat=client.chatManagerGlobals().current().value;
+        assert.equal(await runtime.connect('127.0.0.1',root.port,1),true);await until(()=>runtime.sharedNetwork().tcp.status(11)>0);
+        state.next[0]=26;state.next[0x34/4]=0x1201;state.next[0x48/4]=0x12345678;state.next[0x4c/4]=0x9abc;
+        app._gameClock.captureFrame();await driver.poll();assert.equal(state.phase[0],27);assert.equal(state.old[0],26);assert.equal(state.next[0],0);
+        assert.notEqual(client.chatManagerGlobals().current().value,chat);assert.equal(client.currentLanguage(),7);
+        assert.equal(sent.length,1);const packet=sent[0],view=new DataView(packet.buffer,packet.byteOffset,packet.byteLength);
+        assert.deepEqual([...packet.subarray(0,11)],[1,28,57,0,10,0,78,0,78,0,7]);assert.equal(view.getUint32(11,true),0xffffffff);assert.equal(packet[19],1);assert.equal(view.getUint32(20,true),0x12345678);assert.equal(view.getUint16(24,true),0x9abc);
+        assert.equal(view.getUint32(15,true),0);assert.equal(view.getUint32(37,true),0xa00);assert.equal(view.getUint32(41,true),0);assert.equal(packet[45],11);assert.equal(new TextDecoder().decode(packet.subarray(46)), 'E1734Local\0');
+        assert.deepEqual(packet.subarray(26,36),client.coreDataGlobals().read(client.gameplayGlobals().player,0).subarray(0,10));
+        // 아직 없는28 부모를 성공으로 대체하지 않는다. 실제 응답의 선행 쓰기와 이전27을 그대로 관측한다.
+        await assert.rejects(until(async()=>{app._gameClock.captureFrame();await runtime.pumpAsync();return false;}),/실제 부모 미연결:parentState/u);
+        assert.equal(state.current[0],28);assert.equal(state.phase[0],27);assert.equal(state.current[0x38/4],1);assert.notEqual(app._clientSubscriber.mySubscriber().value,0);
+        assert.equal(driver.pending(),null);assert.equal(app._clientGameplay.player.playerKnown,known);
+    }finally{await s.finish();await root.service.stop();}
+});
+
+test('실제 Root21→22→23/0Fh→24→25→26/1Ch→27은 같은 Client의 두 TCP와 현재 서버 행을 사용한다',async(t)=>{
+    const s=scene(t,true),root=await runningRoot(s),frames=prepareNetworkFrames(s,root),app=s.app,phases=[];
+    try {
+        const driver=await s.owner.activateState(frames.ui),runtime=await s.owner.ensureMeta(),state=app._clientLocal.state();
+        app._clientSubscriber.handle().fill(0);app._clientSubscriber.handle().set(new TextEncoder().encode('E1734Root'));
+        app._clientNsInfo.loadServerNames(new TextEncoder().encode('127.0.0.1:'+root.port+';E1734Root;0\n'));
+        state.next[0]=21;state.next[0x44/4]=0;
+        await assert.rejects(until(async()=>{app._gameClock.captureFrame();await driver.poll();phases.push(state.phase[0]);await runtime.pumpAsync();return false;}),/실제 부모 미연결:parentState/u);
+        assert.ok(phases.includes(21));assert.ok(phases.includes(23));assert.ok(phases.includes(25));assert.ok(phases.includes(27));
+        assert.equal(state.phase[0],27);assert.equal(state.old[0],26);assert.equal(state.current[0],28);assert.equal(state.current[0x38/4],1);
+        assert.equal(runtime.sharedNetwork().tcp.isOpen(10),false);assert.equal(runtime.sharedNetwork().tcp.isOpen(11),true); // Root 조회의 실제 일회 응답/닫힘과 Challenge의 지속 소켓을 구별한다.
+        assert.ok(fs.existsSync(path.join(s.metadataRoot,'Saves','!rootservers.dat')));assert.ok(frames.events.includes('Contacting Root Server.'));assert.ok(frames.events.includes('Contacting Challenge Server.'));
+    }finally{await s.finish();await root.service.stop();}
+});
+
 test('검색은 실제 Client CRT를 빌리고 설정 해석은 현재 NSInfo 포트를 갱신하며 누락 때 보존한다',async(t)=>{
     const s=scene(t),client=s.owner.client(),ns=s.app._clientNsInfo,data=s.app._gameData;try{
         assert.equal(client.randomGlobals(),s.app._clientRandom);const random=client.randomGlobals().crt,state=random.state;

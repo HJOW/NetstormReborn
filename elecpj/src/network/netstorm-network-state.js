@@ -22,6 +22,7 @@ export class NetstormNetworkState {
     // 실제 선택한 큰 몸체의 Promise를 그대로 공통 Run에 돌려준다.
     #parent(selected) {
         this.#live();
+        if(selected>=20&&selected<=27)return this.#runtime.runLoginState(selected);
         if(selected===34||selected===35)return this.#runtime.runLocalServerSearchState(selected);
         if(selected===36||selected===38)return this.#runtime.runLocalConnectionState(selected);
         if(selected===37)return this.#runtime.launchLocalServer();

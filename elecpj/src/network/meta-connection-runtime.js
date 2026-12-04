@@ -12,6 +12,9 @@ import {startElectronLocalRoot} from './local-server-launch.js'; // 외부 R.exe
 import {runLocalServerConnectionStateAsync} from './local-server-connection-state.js'; // 실제36/38의 주소 선택과 현재 State 쓰기를 공유한다.
 import {localServerDiscoveryGlobals,startLocalServerSearchAsync,continueLocalServerSearchAsync} from './local-server-discovery.js'; // 같은 Client 검색 토큰과 비동기 장치를 빌린다.
 import {LocalMissionParentResult} from '../../../webpj/www/core/raw-local-mission-state.js'; // 공통 State 확정은 바깥 Run의 책임이다.
+import {initializeClientChatManager} from '../../../webpj/www/core/client-chat-runtime.js'; // 현재 Chat manager를 원문 위치에서 다시 생성한다.
+import {runMetaLoginStateAsync} from './meta-login-state.js'; // 같은20~27 현재 블록과 실제 OS 완료를 공유한다.
+import {installClientChallengeReplyReceiver} from './client-challenge-login-reply.js'; // 실제1Dh는 현재28/12의 Raw Run에 전달한다.
 // 지정한 x86 폭의 바이트만 쓴다. 현재 packet의 미작성 뒤 scratch를 지우지 않는다.
 function put(bytes,at,value,width=4) { if(at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('메타 요청 실제 쓰기 물리 부족');for(let byte=0;byte<width;byte++)bytes[at+byte]=value>>>(8*byte); } // 낮은 BYTE부터 지정 폭만 덮는다.
 // 실제 존재 조회의 불리언만 허용한다. 미완료 Promise나 형식 오류를 서버 존재/부재로 간주하지 않는다.
@@ -21,6 +24,7 @@ export class MetaConnectionRuntime {
     #client;#ui;#tcp;#udp;#host;#launching=false;#connectingState=false;#searching=false; // 현재 Client·UI/보호 서버 장치와 중복 상태 실행 guard다.
     #pumping=false;#active=0;#disposed=false;#pending=new Set();#disposal=null; // 수신 대여·동기 송신·비동기 OS 완료/최종 Client 반납을 구별한다.
     #asyncPump=null;#awaitingDelivery=false; // 실제 slot4 순회와 그 수신기가 기다리는 Raw 상태 완료다.
+    #loggingIn=false; // 같은20~27 접속 준비의 중첩 실행을 막는다.
     // 사용: new MetaConnectionRuntime(client,실제LanSocketPort,host,{progress,request,processState,tell,refreshInfo,options87,recreateHud,battleState,chatReceive}).
     constructor(client,channel,host,ui) {
         this.#host=host; // main 소유 서버는 Client 교체 때 종료하지 않는다.
@@ -29,6 +33,7 @@ export class MetaConnectionRuntime {
         const record=client.packetRecordOwner(),hooks={now:()=>client.wallSeconds()>>>0,players:()=>client.playerRecords().records(),delay:client.packetDelays(),execution:client.executionLedger(),executionChannel:'meta',record:(node,packet,length)=>record.write(false,node,packet,length),sent:(node,packet,length)=>record.write(true,node,packet,length),terminate:(node)=>{node.flags|=0x40;},close:()=>{},release:()=>{}}; // 현재 Client만 캡처하고 Meta/이전 World를 시계·기록 장치에 저장하지 않는다.
         this.#tcp=new LocalTcpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals());this.#udp=new LocalUdpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals(),this.#tcp.dispatch.registrations);installClientPacketDefaults(client,this.#tcp.dispatch);installClientRootReplyReceiver(client,host,this.#tcp.dispatch);installClientLocalServerDiscovery(client,this.#tcp.dispatch);
         for(const [type,length] of [[0x16,0xffff],[0x1c,0xffff],[0x1f,12],[0x1e,14]]){this.#tcp.dispatch.version(type,1,0);this.#tcp.dispatch.requireLength(type,length);} // 공통 실제 observer/NULL receiver를 보존하고 메타의 길이/버전만 확정한다.
+        installClientChallengeReplyReceiver(client,this.#tcp.dispatch);
     }
     // 최종 반납 이후 새 OS 요청/송수신을 실행하지 않는다.
     #live() { if(this.#disposed)throw new Error('메타 최종 owner 반납 뒤 호출'); }
@@ -61,6 +66,37 @@ export class MetaConnectionRuntime {
     }
     // 원문 MetaRefresh(c6)는 별도 상태 요청/성공 ACK 없이 현재11로 같은 요청을 전송한다.
     refreshZones() { return this.sendRootLogin(11); }
+    // 현재 Chat 재생성 뒤300BYTE의 작성 필드만 쓰고 같은11의 실제 observer가 길이를 확정한다.
+    sendChallengeLogin() {
+        this.#live();this.#active++;
+        try {
+            const client=this.#client;initializeClientChatManager(client);
+            const packet=new Uint8Array(300);currentAllocationBytes(packet);put(packet,0,1,1);put(packet,1,0x1c,1);put(packet,2,0,2);put(packet,4,10,2);put(packet,6,78,2);
+            const subscriber=client.currentSubscriber();put(packet,11,subscriber||0xffffffff,4);
+            const state=client.localStateGlobals().state().current;put(packet,19,state[0x34/4],1);put(packet,20,state[0x48/4],4);put(packet,24,state[0x4c/4],2);
+            const core=this.#currentCore();if(core.length<10)throw new RangeError('1Ch 현재 Core10BYTE 부족');packet.set(core.subarray(0,10),26);
+            const storage=client.surfaceStorage(),weight=coreTechnologyWeight(this.#currentCore(),{count:()=>storage.types.length,type:(index)=>({bit:storage.types[index].techBitIndex,level:storage.types[index].level})});
+            put(packet,36,weight,1);put(packet,37,0,4);put(packet,15,0,4);put(packet,8,78,2);put(packet,10,client.currentLanguage(),1);
+            put(packet,37,0x200,4); // E1510의 느슨한 배포/CD 검사 제외 정책: 실제 비CD 플래그를 쓰며 CD 존재를 합성하지 않는다.
+            if(!client.nsInfoGlobals().passedDiags)put(packet,37,(packet[37]|packet[38]<<8)|0x800,4);
+            const handle=client.gameplayGlobals().subscribers().handle(),end=handle.indexOf(0);if(end<0)throw new RangeError('1Ch 현재 handle의 실제 NUL 없음');const length=end+1;
+            put(packet,45,length,1);packet.set(handle.subarray(0,length),46);return this.#tcp.sendMutable(11,packet); // +29h의 미작성DWORD는 현재 할당 입력 그대로다.
+        } finally { this.#active--; }
+    }
+    // 현재 Player/메타 모드의 같은 Core를 각 원문 사용 위치에서 다시 읽는다.
+    #currentCore() { const client=this.#client,storage=client.surfaceStorage(),core=client.coreDataGlobals().read(client.gameplayGlobals().player,storage.ownerMode.challenge>>>0,{assertion:(line)=>client.writeDiagnosticLog(9,'Player.cpp Core 진단:'+line+'\n')});if(!(core instanceof Uint8Array))throw new RangeError('메타 요청의 실제 현재 Core 물리 누락');return core; }
+    // 실제20~27 부모다. 현재 NSInfo/소켓/UI를 빌리고 접속 준비 중 교체·최종 반납 뒤 쓰기를 거부한다.
+    runLoginState(selected) {
+        this.#live();if(this.#loggingIn)throw new Error('메타 로그인 상태 중첩 실행');const client=this.#client,state=client.localStateGlobals().state();this.#loggingIn=true;
+        const same=()=>{this.#live();if(client.localStateGlobals().state()!==state||state.current[0]!==selected)throw new Error('메타 로그인 준비 중 현재 State 교체');}; // 원문 void 접속의 완료값으로 현재 명령을 덮어쓰지 않는다.
+        const call=(body)=>{this.#active++;try{const result=body();same();return result;}finally{this.#active--;}}; // 동기 callback이 원문 필드를 쓰기 전에 Client를 반납하지 못하게 한다.
+        const invalid=()=>client.writeDiagnosticLog(9,'nextState.serverNum is invalid.\n'); // 원문의 같은 진단 문자열이다.
+        const hooks={progress:(text)=>call(()=>this.progress(text)),connect:(...args)=>this.connect(...args),status:(id)=>call(()=>this.#tcp.status(id)),open:(id)=>call(()=>this.#tcp.isOpen(id)),disconnect:(id)=>call(()=>client.connectionGlobals().disconnect(id)),request:(value)=>call(()=>this.#ui.request(value)),rootLogin:(id)=>call(()=>this.sendRootLogin(id)),challengeLogin:()=>call(()=>this.sendChallengeLogin()),
+            rootEndpoint:(index)=>call(()=>{const bytes=new Uint8Array(80);client.nsInfoGlobals().readServerFields(index,bytes.subarray(0,79));if(!bytes[0])invalid();const end=bytes.indexOf(0);return Array.from(bytes.subarray(0,end),(byte)=>String.fromCharCode(byte)).join('');}),
+            challengeEndpoint:(index)=>call(()=>{const servers=client.nsInfoGlobals().servers;if(index<0||index>=servers.length){invalid();throw new RangeError('원문 NULL challenge endpoint의 물리 읽기 거부');}return servers[index];}),
+        };
+        const pending=runMetaLoginStateAsync(state,selected,hooks,same).finally(()=>{this.#loggingIn=false;});return this.#track(pending);
+    }
     // 같은 main 소유 서버를 실제 준비한다. State/Player/known/접속 성공은 쓰지 않는다.
     startLocalRoot(basePort,broadcastPort) { this.#live();return this.#track(startElectronLocalRoot(this.#host,basePort,broadcastPort)); }
     // 발견36/실제 로컬38 부모다. 같은 TCP11을 사용하고 다음/즉시26은 실제 접속 준비 뒤에만 쓴다.
