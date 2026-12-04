@@ -31,6 +31,21 @@ public sealed partial class HostSession
             throw new ArgumentException("Editor Objects의 같은 실제 Native Surface 필요", nameof(surface));
         if (!OwnerMode.Fort || OwnerMode.Battle || OwnerMode.Challenge || BridgeState.Battle)
             throw new InvalidOperationException("Editor Objects의 실제 Fort prefix 모드 필요");
+        var state = new FortObjectLoadState(Templates.SerializationGlobals)
+        {
+            Special = true, Mission = false, Fort = true, ChaffMode = true,
+            SharedFullDeck = () => Gameplay.FullDeckBox.Value,
+            SharedFortKeepGenus = () => Gameplay.FortKeepGenus.Value,
+        };
+        RawFortObjectLoad objects = BuildNativeFortObjectLoader(surface, state);
+        // 실제 Editor 준비의 세 모드는 같은 장기 섬/후처리에 쓰며 직렬화 DWORD는 다시 초기화하지 않는다.
+        IslandModes.ChaffMode = true; IslandModes.Special = true; IslandModes.Fort = true;
+        return new(this, objects, state);
+    }
+
+    /// <summary>검증된 Native 모드의 같은 직렬화/Factory/HP/Pop/삭제/내용물/FinishOwner를 연결한다. 모드와 완료 표식은 쓰지 않는다.</summary>
+    private RawFortObjectLoad BuildNativeFortObjectLoader(ClientSurfaceGlobals surface, FortObjectLoadState state)
+    {
         var types = _terrainPopTypes ?? throw new InvalidOperationException("Editor Objects 현재 TYPE 미연결");
         var factory = _fortFactory ?? throw new InvalidOperationException("Editor Objects 실제 Factory 미연결");
         var contained = _fortContained ?? throw new InvalidOperationException("Editor Objects 실제 ContainedCreate 미연결");
@@ -39,12 +54,6 @@ public sealed partial class HostSession
             throw new InvalidOperationException("Editor Objects의 실제 TYPE/프레임 물리 불일치");
         var reward = surface.Storage.Reward();
         var counts = new NativeFortSaveVirtual(surface);
-        var state = new FortObjectLoadState(Templates.SerializationGlobals)
-        {
-            Special = true, Mission = false, Fort = true, ChaffMode = true,
-            SharedFullDeck = () => Gameplay.FullDeckBox.Value,
-            SharedFortKeepGenus = () => Gameplay.FortKeepGenus.Value,
-        };
         var islands = BuildIslands(new()
         {
             SetResidenceOwner = SetFortObjectOwner,
@@ -69,8 +78,6 @@ public sealed partial class HostSession
         RawFortFinishOwner.MakeFortFinishOwnerHooks(Pool, finish, hooks);
         RawFortObjectLoad.MakeFortObjectLoadHooks(Pool, factory, reward, contained, hooks);
         var objects = new RawFortObjectLoad(Pool, surface.Storage.Hash, types, surface.Storage.Frames, Game, state, hooks);
-        // 실제 Editor 준비의 세 모드는 같은 장기 섬/후처리에 쓰며 직렬화 DWORD는 다시 초기화하지 않는다.
-        IslandModes.ChaffMode = true; IslandModes.Special = true; IslandModes.Fort = true;
-        return new(this, objects, state);
+        return objects;
     }
 }

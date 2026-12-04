@@ -2256,6 +2256,7 @@ public sealed partial class HostSession
         SquidProcessHost processes = PlayerProcesses ?? throw new InvalidOperationException("자산 후처리 정기 프로세스 미연결");
         var assetState = new AssetPostPopState
         {
+            SharedAuthority = _generalBattleRequest is not null ? Gameplay.Authority : null,
             SharedTemples = SidLists.Temples,
             SharedOutposts = SidLists.Outposts,
             SharedResidences = IslandResidences,
@@ -2285,6 +2286,18 @@ public sealed partial class HostSession
         {
             ReserveRegular = static () => true,
             AddRegular = (sid, ev, payload) => { processes.AddRegular(sid, ev, payload); },
+            // 실제 Gun frame/Graph와 같은 Host의 생성자를 적재 시점에 지연 조회한다.
+            GunFrame = frame => unchecked((int)RawGunAngle.PatchGunGraphFromFrame(frame, AiChecking,
+                (expression, file, line) => (_surfaceStorage ?? throw new InvalidOperationException("Gun Graph의 실제 Native 진단 미연결")).AssertDisplay(expression, file, line))),
+            SetGraph = (sid, number) => (_surfaceStorage ?? throw new InvalidOperationException("Gun Graph의 실제 Native 저장소 미연결")).GraphExecutor().SetNumber(sid, unchecked((byte)number)),
+            CreateGunProcess = sid =>
+            {
+                PrepareGunFrame();
+                if (RawGunProcess.CreateGunProcess(processes, GunBody, checked((ushort)sid), GameAux.GunProcessTypeBox.Value) is null)
+                    throw new InvalidOperationException("자산의 실제 Gun 부모 부착 실패");
+            },
+            CheckForms = sid => RawCheckingDiagnostics.CheckRawObjectForms(Pool, sid),
+            RemoveAnimation = sid => FixedPacketNeed(_squidPacketEffects?.Command)(_assetArcherNoticeCommand, unchecked((uint)sid), 0),
             TypeDword = TempleTypeDword,
             PlayImpactSound = _ => { _vortexAssetSoundRequests++; },
             ClearPlacement = () => { },
@@ -2320,6 +2333,11 @@ public sealed partial class HostSession
             // 썬 바리케이드 전용 후처리는 같은 세션의 펜스 본체로 위임한다. 근거: cpppj o/RawAssetPostPop.cpp의 SunFenceKind 분기와 client/RawSurfaceFence.cpp의 FencePostPop 조립이다.
             // 2026-11-19 0.636에서 R4-4 펜스 Pop용으로 추가했다. 펜스 본체는 뒤에 연결되므로 호출 시점에 조회한다.
             SunFencePostPop = (sid, flags) => (_fencePostPop ?? throw new InvalidOperationException("펜스 후처리 미연결(R6)")).PostPop(sid, flags),
+            // Fort의 세 비행 생산 시설은 이미 준비된 같은 실제 프로세스 생성/부착 본체를 사용한다.
+            SunAviaryPostPop = (sid, flags) => SunAviaryBody.PostPop(checked((ushort)sid), flags),
+            RainAviaryPostPop = (sid, flags) => RainAviaryBody.PostPop(checked((ushort)sid), flags),
+            WindAviaryPostPop = (sid, flags) => WindAviaryBody.PostPop(checked((ushort)sid), flags),
+            GrowingIcePostPop = (sid, flags) => (_surfaceStorage ?? throw new InvalidOperationException("성장형 아이스 실제 Native 저장소 미연결")).IceTower().PostPop(sid, flags),
             // Native 세션의 전용 자산 분배도 같은 장기 너겟/Host·난수·Damageable 부모를 호출한다.
             NuggetPostPop = _surfaceStorage is { } nativeNuggetStorage && nativeNuggetStorage.UsesNativeTransmissionDevices()
                 ? (sid, flags) => nativeNuggetStorage.ResourceNuggetPostPop().PostPop(sid, flags) : null,

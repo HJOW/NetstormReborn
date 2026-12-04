@@ -19,7 +19,7 @@ public sealed partial class HostSession
     /// <summary>고정 슬롯의 실제 반환 stream을 유지해 같은 현재255BYTE 변환표를 준비한다. 실패 시 본문이 남긴 표/커서는 보존하고 원문 cleanup의 깊이만 반납한다.</summary>
     public void PrepareFortTypeNames(uint slot, FortTypeConversionStorage conversion, CampaignTemplateStorage? sourceStorage = null)
     {
-        RequireEditorFileLifetime(); ArgumentNullException.ThrowIfNull(conversion);
+        RequireNativeFortStreamLifetime(); ArgumentNullException.ThrowIfNull(conversion);
         if (slot >= 9) throw new ArgumentOutOfRangeException(nameof(slot), "Fort TypeNames 실제9슬롯 범위");
         _ = _terrainPopTypes ?? throw new InvalidOperationException("Fort TypeNames 실제 TYPE 미연결");
         CampaignTemplateStorage storage = sourceStorage ?? Templates;

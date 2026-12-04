@@ -32,7 +32,15 @@ public sealed partial class HostSession
         var globals = new RainAviaryProcessGlobals(() => Gameplay.Player.FortMode, () => Gameplay.Authority.Server, () => Gameplay.World.Editor, () => PlayerProcessClock.Now, GameAux.RainAviaryProcessTypeBox, GameAux.RainFlyerTypeBox) { Checking = new(() => AiChecking.Read()), FriendlyFire = new(() => GameAux.MissionSettings[3]) };
         _rainAviaryProcess = new(Pool, globals, new()
         {
-            FindProcess = (parent, type) => (ushort)FixedPacketNeed(_rainAviaryLookup).Find(parent, type), Allocate = size => FixedPacketNeed(input.Allocate)(size),
+            FindProcess = (parent, type) => (ushort)FixedPacketNeed(_rainAviaryLookup).Find(parent, type),
+            // 명시 입력을 우선하고 Native의 실제 new48만 같은 할당 바이트/실패 계약으로 제공한다.
+            Allocate = size =>
+            {
+                if (input.Allocate is { } selected) return selected(size);
+                if (!storage.UsesNativeTransmissionDevices() || size != 48) throw new InvalidOperationException("맨 오 워 풀 실제48BYTE 할당 계약");
+                try { var fields = new RainAviaryProcessFields(); ClientAllocationBytes.ReadCurrent(fields.Bytes); return fields; }
+                catch (OutOfMemoryException) { return null; }
+            },
             Attach = (fields, parent, type, flags) =>
             {
                 if (fields is null) throw new OutOfMemoryException("맨 오 워 풀 NULL inner 부착의 원본 경계");

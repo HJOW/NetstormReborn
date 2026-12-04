@@ -1017,8 +1017,8 @@ cpppj/src/o/RawBaseProcessAttach.h	Netstorm.Core/Original/RawBaseProcessAttach.c
 cpppj/src/o/RawBattleBroadcast.cpp	Netstorm.Net/RawBattleBroadcast.cs	77a0c3a47d5e54547da7fb0bb242161c3cd8020b	port
 cpppj/src/o/RawBattleBroadcast.h	Netstorm.Core/Original/RawWorldRuntimeHooks.cs	167e7b79cda7a2af1d1fbbb7e9948889712e1938	port
 cpppj/src/o/RawBattleBroadcast.h	Netstorm.Net/RawBattleBroadcast.cs	77a0c3a47d5e54547da7fb0bb242161c3cd8020b	port
-cpppj/src/o/RawBattleIsland.cpp	Netstorm.Core/Original/RawBattleIsland.cs	dc6d19331da4212a048b85c6ad0d609cfe9f1c93	port
-cpppj/src/o/RawBattleIsland.h	Netstorm.Core/Original/RawBattleIsland.cs	dc6d19331da4212a048b85c6ad0d609cfe9f1c93	port
+cpppj/src/o/RawBattleIsland.cpp	Netstorm.Core/Original/RawBattleIsland.cs	dc6d19331da4212a048b85c6ad0d609cfe9f1c93	session
+cpppj/src/o/RawBattleIsland.h	Netstorm.Core/Original/RawBattleIsland.cs	dc6d19331da4212a048b85c6ad0d609cfe9f1c93	session
 cpppj/src/o/RawBoardAngle.cpp	Netstorm.Core/Original/RawBoardAngle.cs	56a2827006471f443975fc52d6f43c79b6c54657	L1
 cpppj/src/o/RawBoardAngle.h	Netstorm.Core/Original/RawBoardAngle.cs	56a2827006471f443975fc52d6f43c79b6c54657	L1
 cpppj/src/o/RawBoardTarget.cpp	Netstorm.Core/Original/RawBoardTarget.cs	29f2ebcd6988df6ccf4f07fe008f6d634ca5dd72	port
@@ -2781,3 +2781,8 @@ cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.ClockSy
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralBattleOptions.cs	798369eb46de2ba2c23119c185804a6c37822863	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralBattleTerrain.cs	798369eb46de2ba2c23119c185804a6c37822863	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.BattleTerrain.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralBattleIslands.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.BattleIslands.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/o/RawGunAngle.h	Netstorm.Core/Original/RawGunAngle.cs	e98bb51f0692c2d6c07abcc5aeb9a8949a922e17	port
+cpppj/src/o/RawCheckingDiagnostics.h	Netstorm.Core/Original/RawCheckingDiagnostics.cs	8b467ca03249dbc963ceaf8efdd35fa6e26986b7	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.PreparedObjectPackets.cs	798369eb46de2ba2c23119c185804a6c37822863	session

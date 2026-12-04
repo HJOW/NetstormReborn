@@ -215,8 +215,9 @@ public sealed partial class RawPostPop
             {
                 if ((flags & 1) != 0) { Action<int, uint> selected = _teleportPrefix ?? throw new InvalidOperationException("Teleport 선택 생성 접두 미연결"); selected(sid, flags); }
             }
+            // 실제 선택된 슬롯·타입·가상표를 함께 남겨 미연결 파생의 원인을 추적한다.
             else if (!OriginalPopDisplay.Supports(_pool.Edition, Read(_pool.Slot(sid), 0, 4), flags))
-                throw new InvalidOperationException("현재 가상 후처리 몸체 미복원");
+                throw new InvalidOperationException($"현재 가상 후처리 몸체 미복원: SID {sid}, TYPE {_pool.Slot(sid)[10]}, 가상표 0x{Read(_pool.Slot(sid), 0, 4):x8}");
             PostPop(sid, flags);
         }
         finally { RawRuntimePin.Release(owner); }

@@ -6,6 +6,15 @@ namespace Netstorm.Client.Host;
 /// <summary>CPP RawCampaignSession.cpp의 MakeFortContentsReader/ReadFortObjectStreams와 기술 읽기의 공통 장치다.</summary>
 public sealed partial class HostSession
 {
+    /// <summary>준비된 일반 전투는 현재 Native 월드를, Editor는 기존 설치 전 파일 수명을 요구한다.</summary>
+    private void RequireNativeFortStreamLifetime()
+    {
+        if (_generalBattleRequest is null) { RequireEditorFileLifetime(); return; }
+        RequireGeneralBattleTerrainWorld();
+        if (!_nativeLoaded || _generalBattleModulesPreparing)
+            throw new InvalidOperationException("일반 전투 Fort stream의 실제 게임 모듈 준비 필요");
+    }
+
     /// <summary>현재 Pool의 실제 SID 범위만 확인한다. 원문 getter가 허용하는0은 선행 배제하지 않는다.</summary>
     private int FortContentSid(uint sid) => sid > ushort.MaxValue || sid >= Pool.Capacity
         ? throw new ArgumentOutOfRangeException(nameof(sid), "Contents 실제 Pool 범위") : (int)sid;
@@ -49,7 +58,7 @@ public sealed partial class HostSession
     public bool ReadFortContents(uint parent, TemplateWriteStream stream, FortTypeConversionStorage conversion,
         uint flags, uint relaxedConversion, CampaignTemplateStorage? sourceStorage = null)
     {
-        RequireEditorFileLifetime(); ArgumentNullException.ThrowIfNull(conversion);
+        RequireNativeFortStreamLifetime(); ArgumentNullException.ThrowIfNull(conversion);
         CampaignTemplateStorage storage = sourceStorage ?? Templates;
         var reader = MakeFortContentsReader(conversion, (token, operation) =>
         {
@@ -63,7 +72,7 @@ public sealed partial class HostSession
     public void ReadFortObjectStreams(RawFortObjectLoad objects, uint slot, FortTypeConversionStorage conversion,
         int firstTerritory = 0, int territoryEnd = 20, CampaignTemplateStorage? sourceStorage = null)
     {
-        RequireEditorFileLifetime(); ArgumentNullException.ThrowIfNull(objects); ArgumentNullException.ThrowIfNull(conversion);
+        RequireNativeFortStreamLifetime(); ArgumentNullException.ThrowIfNull(objects); ArgumentNullException.ThrowIfNull(conversion);
         if (slot >= 9 || !ReferenceEquals(objects.Pool(), Pool)) throw new ArgumentException("Objects 실제 Template/Pool 불일치");
         CampaignTemplateStorage storage = sourceStorage ?? Templates; List<TemplateWriteStream> streams = [];
         var hooks = new FortObjectStreamHooks

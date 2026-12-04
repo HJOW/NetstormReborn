@@ -38,7 +38,15 @@ public sealed partial class HostSession
         var globals = new SunAviaryProcessGlobals(() => Gameplay.Authority.Server, () => Gameplay.World.Editor, () => PlayerProcessClock.Now, GameAux.SunAviaryProcessTypeBox, GameAux.SunFlyerTypeBox) { Checking = new(() => AiChecking.Read()) };
         _sunAviaryProcess = new(Pool, globals, new()
         {
-            FindProcess = (parent, type) => (ushort)FixedPacketNeed(_sunAviaryLookup).Find(parent, type), Allocate = size => FixedPacketNeed(input.Allocate)(size),
+            FindProcess = (parent, type) => (ushort)FixedPacketNeed(_sunAviaryLookup).Find(parent, type),
+            // 명시 입력을 우선하고 Native의 실제 new48만 같은 할당 바이트/실패 계약으로 제공한다.
+            Allocate = size =>
+            {
+                if (input.Allocate is { } selected) return selected(size);
+                if (!storage.UsesNativeTransmissionDevices() || size != 48) throw new InvalidOperationException("훨리베이스 실제48BYTE 할당 계약");
+                try { var fields = new SunAviaryProcessFields(); ClientAllocationBytes.ReadCurrent(fields.Bytes); return fields; }
+                catch (OutOfMemoryException) { return null; }
+            },
             Attach = (fields, parent, type, flags) =>
             {
                 if (fields is null) throw new OutOfMemoryException("훨리베이스 NULL inner 부착의 원본 경계");

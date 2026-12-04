@@ -13,6 +13,8 @@ public sealed partial class HostSession
     private GunProcessState? _gunProcessState;
     /// <summary>현재 writer 종류를 공유하는 같은 Host 전송 분배다.</summary>
     private ProcessFormTransmission? _gunPacketTransmission;
+    /// <summary>PATCH5429b4의 현재 발사기 안내 명령이며 원문 Session의 최초030000b0을 보유한다.</summary>
+    private uint _assetArcherNoticeCommand = 0x030000b0;
     /// <summary>이후 실제 PostPop/전투 연결도 같은 Gun 본체를 빌린다. 반납 뒤는 실패한다.</summary>
     public RawGunProcess GunBody => FixedPacketNeed(_gunProcess);
     /// <summary>현재 실제 권한/역할/checking/방향별 동맹을 빌리는 Gun owner다.</summary>

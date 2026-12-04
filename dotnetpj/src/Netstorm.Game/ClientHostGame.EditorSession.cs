@@ -123,6 +123,8 @@ public sealed partial class ClientHostGame
             session.BuildGemRewardWorldDevices(_surfaceGlobals.Construction);
             // 같은 Kernel/Host의 전체 초기 사슬 뒤 원문 최외곽 실패 문맥을 등록한다.
             session.BuildKernelWorldDevices(WriteNativeDiagnosticLog);
+            // 일반 전투는 실제 객체·Gun/비행 생산 수신 장치를 같은 Session에 보유한다.
+            if (battle is not null) BindPreparedNativeObjectPackets(session);
             // CarrierDrop이 위임할 공통 명령은 같은 현재 소유권/피해/삭제 본체를 빌린다.
             if (battle is null) session.BuildObjectCommandWorldDevices();
             // 전체 게임 배치도 같은 Client의 현재 Player/Canon·장부와 별도 추가목록으로 준비한다.
