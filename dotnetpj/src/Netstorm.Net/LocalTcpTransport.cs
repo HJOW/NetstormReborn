@@ -98,11 +98,19 @@ public sealed class LocalTcpTransport : IDisposable
         public bool Retired;
     }
 
+    /// <summary>동기 콜백이 끝날 때까지 같은 TCP 장치를 보유한다.</summary>
+    private readonly ConnectionDeviceLifetime _lifetime;
+    /// <summary>현재 Poll의 실제 장치 대여다.</summary>
+    private ConnectionDevicePin? _pollPin;
     /// <summary>현재 실제 Client의 벽 시각을 읽는 장치다.</summary>
     private readonly Func<uint> _now;
 
     /// <summary>현재 벽 시각 getter를 빌리며 생성 자체는 소켓을 열지 않는다.</summary>
-    public LocalTcpTransport(Func<uint>? now = null) => _now = now ?? (() => unchecked((uint)(Environment.TickCount64 / 1000)));
+    public LocalTcpTransport(Func<uint>? now = null)
+    {
+        _now = now ?? (() => unchecked((uint)(Environment.TickCount64 / 1000)));
+        _lifetime = new(this, static owner => ((LocalTcpTransport)owner).ReleaseDevice());
+    }
 
     /// <summary>번호로 실제 노드를 찾는 현재 연결 목록이다.</summary>
     private readonly Dictionary<int, Node> _nodes = new();
@@ -475,6 +483,7 @@ public sealed class LocalTcpTransport : IDisposable
     public bool SendMutable(int destination, Memory<byte> packet)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        using var owner = _lifetime.Pin();
         if (packet.Length >= HeaderSize && Retired(packet.Span[1])) return false;
         if (!_nodes.TryGetValue(destination, out Node? node) || node.Retired || node.Closed || node.Socket is null) return false;
         if (packet.Length < HeaderSize) throw new ArgumentOutOfRangeException(nameof(packet), "LAN TCP 송신 헤더 부족");
@@ -649,7 +658,7 @@ public sealed class LocalTcpTransport : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_polling)
             throw new InvalidOperationException("LAN TCP Poll 중복 진입 금지");
-        _polling = true;
+        _pollPin = _lifetime.Pin(); _polling = true;
         try
         {
             foreach (Node node in _nodes.Values)
@@ -657,7 +666,7 @@ public sealed class LocalTcpTransport : IDisposable
         }
         catch
         {
-            _polling = false;
+            _polling = false; ConnectionDevicePin? pin = _pollPin; _pollPin = null; pin?.Dispose();
             throw;
         }
     }
@@ -885,16 +894,20 @@ public sealed class LocalTcpTransport : IDisposable
     {
         if (!_polling)
             throw new InvalidOperationException("TCP Poll 대기가 아니다");
-        _polling = false;
-        var retired = new List<int>();
-        // 물리 제거는 Poll 끝에서만 수행한다.
-        foreach (var pair in _nodes)
+        _polling = false; ConnectionDevicePin? pin = _pollPin; _pollPin = null;
+        try
         {
-            if (pair.Value.Retired)
-                retired.Add(pair.Key);
+            var retired = new List<int>();
+            // 물리 제거는 Poll 끝에서만 수행한다.
+            foreach (var pair in _nodes)
+            {
+                if (pair.Value.Retired)
+                    retired.Add(pair.Key);
+            }
+            // 현재 Poll이 선택한 반납된 번호만 제거한다.
+            foreach (int id in retired) _nodes.Remove(id);
         }
-        foreach (int id in retired)
-            _nodes.Remove(id);
+        finally { pin?.Dispose(); }
     }
 
     /// <summary>기존 단독 진입을 per-ID 경계만 조립해 실제 리스너·대기·일반 순서로 돈다.</summary>
@@ -925,7 +938,7 @@ public sealed class LocalTcpTransport : IDisposable
         }
         catch
         {
-            _polling = false;
+            _polling = false; ConnectionDevicePin? pin = _pollPin; _pollPin = null; pin?.Dispose();
             throw;
         }
         EndPoll();
@@ -1003,8 +1016,11 @@ public sealed class LocalTcpTransport : IDisposable
         return total;
     }
 
-    /// <summary>현재 호스트 수명에서 없어지는 자기 노드·소켓을 반납한다.</summary>
-    public void Dispose()
+    /// <summary>외부 소유권을 반납하며 진행 중인 실제 콜백은 복귀까지 유지한다.</summary>
+    public void Dispose() => _lifetime.Dispose();
+
+    /// <summary>마지막 실제 대여가 끝난 뒤 자기 노드·소켓을 한 번 반납한다.</summary>
+    private void ReleaseDevice()
     {
         if (_disposed)
             return;
