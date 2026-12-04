@@ -1,0 +1,13 @@
+{
+  "kind": "CPP LocalTcpTransport actual helpers",
+  "cppBase": "9580902335535eccdfbb32b25b04b32f8f108d2a",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 12,
+  "sha256": "467e04a66d894ddfab73084b8d7f04d875b41136506e1eb06405d0aa863d6088",
+  "inputs": {
+    "cpppj/src/client/LocalTcpTransport.cpp": "b0a7ee830fe455c8bef16bee4b9fce7b2bef54c1f8df9c8a18347b44d7a72729",
+    "elecpj/tools/tcp-wire-probe.cpp": "6f419707365b0dbab06378200572564f0e2533febbf98d5cf91ab06aebdaf0c3",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}

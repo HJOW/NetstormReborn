@@ -2657,3 +2657,8 @@ elecpj/tools/root-diagnostic-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-lifecycle-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-lifecycle-cpp-20261204.json text eol=lf
 elecpj/tools/root-lifecycle-probe.cpp text eol=lf
+
+# 실제 CPP TCP wire 관측의 전체 BYTE/해시는 플랫폼 체크아웃에서도 보존한다.
+elecpj/tools/tcp-wire-probe.cpp text eol=lf
+elecpj/tests/fixtures/tcp-wire-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/tcp-wire-cpp-20261204.tsv.json text eol=lf
