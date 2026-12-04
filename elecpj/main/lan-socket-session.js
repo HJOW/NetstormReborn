@@ -2,6 +2,7 @@
 // 사용: 검증된 최상위 문서에만 넘긴 MessagePortMain으로 생성하고 문서/앱 반납에서 dispose 완료를 기다린다.
 'use strict';
 const {RootSocketDevice}=require('./root-socket-device.js'); // 같은 실제 LAN TCP·부분 IO/최종 OS 닫힘 구현이다.
+const {resolveLanIpv4Name}=require('./lan-name-resolver.js'); // OS 이름 조회는 현재 문서의 고정 연산에서만 실행한다.
 // 원문의 정상22+pending31과 listener를 수용하되 악성 요청의 무한 자원 생성을 막는다.
 const SOCKET_LIMIT=64, REQUEST_LIMIT=64, BYTE_LIMIT=100000, READ_LIMIT=65535;
 // 실제 고정 메시지 키만 받는다. prototype/클래스/여분 필드는 Node 인자로 전달하지 않는다.
@@ -19,6 +20,7 @@ function tcpAddress(bytes) {
 function request(value) {
     if(!value||!Number.isInteger(value.id)||value.id<1||value.id>0xffffffff)throw new RangeError('LAN 요청 식별자 범위');
     const base=['id','op'];if(value.op==='listen'){if(!shape(value,[...base,'port']))throw new TypeError('LAN listen 메시지 형식');portNumber(value.port);}
+    else if(value.op==='resolveName'){if(!shape(value,[...base,'name'])||typeof value.name!=='string')throw new TypeError('LAN 이름 조회 메시지 형식');}
     else if(value.op==='connect'||value.op==='beginConnect'){if(!shape(value,[...base,'address']))throw new TypeError('LAN connect 메시지 형식');tcpAddress(value.address);}
     else if(['accept','status','close'].includes(value.op)){if(!shape(value,[...base,'socket']))throw new TypeError('LAN 현재 소켓 메시지 형식');}
     else if(value.op==='read'){if(!shape(value,[...base,'socket','size'])||!Number.isInteger(value.size)||value.size<1||value.size>READ_LIMIT)throw new RangeError('LAN 수신 크기/메시지 범위');}
@@ -57,7 +59,8 @@ class LanSocketSession {
         try{message=request(value);}catch(error){this.#reply(value?.id,{ok:false,error:error.message});return;}
         if(this.#requests.has(message.id)||this.#requests.size>=REQUEST_LIMIT){void this.dispose();return;}this.#requests.add(message.id);
         try{
-            let result;if(message.op==='listen'||message.op==='connect'||message.op==='beginConnect')result=await this.#open(message);
+            let result;if(message.op==='resolveName')result=await resolveLanIpv4Name(message.name);
+            else if(message.op==='listen'||message.op==='connect'||message.op==='beginConnect')result=await this.#open(message);
             else{const socket=this.#socket(message.socket);
                 if(message.op==='status')result=this.#state(socket);
                 else if(message.op==='close'){this.#sockets.delete(message.socket);this.#close(socket);result={closed:true};}

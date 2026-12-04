@@ -1,0 +1,14 @@
+{
+  "kind": "CPP ResolveLanIpv4Name actual OS",
+  "cppBase": "9580902335535eccdfbb32b25b04b32f8f108d2a",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 15,
+  "sha256": "67f5a36a1ef311ad4973e7036a8aa71e6afad1904ad3aaeb2497db2d6f5a66d3",
+  "inputs": {
+    "cpppj/src/platform/LanIpv4Name.cpp": "f766f59d1bec2e3404383c698896b8a3969e326aecafc97ff262c69a0c0bc4c0",
+    "cpppj/src/platform/LanIpv4Name.h": "6cde5566a9ba834e878731beab19a73ebb320bbd49f1db1302757a952a7e8e1d",
+    "elecpj/tools/lan-name-probe.cpp": "447305a936753d4b8e2e577d74e3d7b176e758996f3dd8ae1bfb060bea65c728",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}

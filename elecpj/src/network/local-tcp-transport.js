@@ -1,6 +1,6 @@
 // LocalTcpTransport.cpp의 현재 노드/Registry·observer·부분 frame·수명 순서를 브라우저 LAN 장치에 연결한다.
 // 사용: 실제 Player9/현재 server/다섯 hook과 LanSocketPort를 빌리고 listen/connect는 await, poll/send는 동기로 호출한다.
-// 이름 조회/개별 bind·제품 결합은 후속 선택 경계이며 이 파일 전체를 port로 판정하지 않는다.
+// 개별 bind/backlog·제품 결합은 후속 선택 경계이며 이 파일 전체를 port로 판정하지 않는다.
 import {ModLanAdmission,modAdmissionRules,MOD_ADMISSION_TIMEOUT} from './mod-lan-admission.js';
 import {SocketPacketDispatch} from './socket-packet-dispatch.js';
 import {preparePacketDelay} from './raw-packet-delay.js';
@@ -16,11 +16,12 @@ const CLOSED=0x40,BUFFERED=2,CONNECTING=0x20,TERMINATED=0x10;
 function hooksInput(hooks) { for(const key of ['now','record','terminate','close','release'])if(typeof hooks?.[key]!=='function')throw new TypeError('TCP 실제 상위 장치 누락: '+key);return{...hooks}; } // 현재 전송의 다섯 효과를 각각 검사한다.
 // 원문 현재 bool 참조를 getter/상자로 빌리며 다음 World의 변경도 읽는다.
 function serverQuery(source) { if(typeof source==='function')return source;if(source&&typeof source==='object'&&'value'in source)return()=>Boolean(source.value);if(typeof source==='boolean')return()=>source;throw new TypeError('TCP 현재 server 전역 필요'); }
-// 원문의 AF_INET/TCP20BYTE를 실제 network endian으로 작성한다. 이름 조회는 이 순수 parser에서 실행하지 않는다.
+// 이미 선택한 IPv4만 검사하며 뒤 후보를 찾아 LAN 범위 결과를 바꾸지 않는다.
+function lanAddress(parts) { const[a,b]=parts;return a===127||a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===169&&b===254); }
+// 원문의 AF_INET/TCP20BYTE와 엄격한 네 숫자 필드를 작성한다. 이름 조회는 owner의 실제 OS 장치가 맡는다.
 function addressInput(source,port) {
-    if(port!==undefined&&port!==0&&(!Number.isInteger(port)||port<1||port>65535))throw new RangeError('TCP 포트 WORD 범위');
-    if(source instanceof Uint8Array){if(source.length!==20||(source[0]|source[1]<<8)!==2||!(source[16]&0x10)||((source[16]|source[17]<<8|source[18]<<16|source[19]<<24)&0x628))throw new TypeError('TCP AF_INET/TCP20BYTE 주소 필요');const result=new Uint8Array(20);result[0]=2;result[2]=port?port>>>8:source[2];result[3]=port?port:source[3];result.set(source.subarray(4,8),4);result[16]=0x10;return result;}
-    if(typeof source!=='string'||!/^\d+\.\d+\.\d+\.\d+$/u.test(source))throw new Error('TCP OS LAN 이름 조회는 후속 경계입니다.');const parts=source.split('.').map(Number);if(parts.some((value)=>!Number.isInteger(value)||value<0||value>255))throw new RangeError('TCP IPv4 숫자 필드 범위');if(!Number.isInteger(port)||port<1||port>65535)throw new RangeError('TCP 포트 WORD 범위');const result=new Uint8Array(20);result[0]=2;result[2]=port>>>8;result[3]=port;result.set(parts,4);result[16]=0x10;return result;
+    if(source instanceof Uint8Array){if(source.length!==20||(source[0]|source[1]<<8)!==2||!(source[16]&0x10)||((source[16]|source[17]<<8|source[18]<<16|source[19]<<24)&0x628))throw new TypeError('TCP AF_INET/TCP20BYTE 주소 필요');const parts=source.subarray(4,8);if(!lanAddress(parts))throw new RangeError('LAN TCP는 loopback/사설/link-local IPv4만 접속합니다.');if(port!==undefined&&port!==0&&(!Number.isInteger(port)||port<1||port>65535))throw new RangeError('TCP 포트 WORD 범위');const selected=port||((source[2]<<8)|source[3]);if(!selected)throw new RangeError('TCP 포트 WORD 범위');const result=new Uint8Array(20);result[0]=2;result[2]=selected>>>8;result[3]=selected;result.set(parts,4);result[16]=0x10;return result;}
+    if(typeof source!=='string'||/^\d+\.\d+\.\d+\.\d+$/u.exec(source)?.[0]!==source)throw new TypeError('TCP 엄격한 네 필드 IPv4 필요');const parts=source.split('.').map(Number);if(parts.some((value)=>!Number.isInteger(value)||value<0||value>255))throw new RangeError('TCP IPv4 숫자 필드 범위');if(!lanAddress(parts))throw new RangeError('LAN TCP는 loopback/사설/link-local IPv4만 접속합니다.');if(!Number.isInteger(port)||port<1||port>65535)throw new RangeError('TCP 포트 WORD 범위');const result=new Uint8Array(20);result[0]=2;result[2]=port>>>8;result[3]=port;result.set(parts,4);result[16]=0x10;return result;
 }
 
 // OS pointer 대신 같은 안정된 JS Node/PacketConnection과 장기 Registry token을 보유한다.
@@ -105,15 +106,17 @@ export class LocalTcpTransport {
     }
     // source의 기존 실제 socket 준비 비영 관문을 새 주소/포트/패킷 읽기보다 먼저 수행한다.
     #reuse(id) { if(!Number.isInteger(id)||id<0||id>=22)throw new RangeError('TCP 접속 ID22 범위');const token=currentTransportToken(this.#registry,id);return Boolean(token)&&this.#registry.socketReadiness(token)!==0; }
+    // 숫자 축약/잘못된 숫자는 OS 이름으로 재해석하지 않고 문자열 이름만 같은 첫 IPv4 장치로 조회한다.
+    async #connectAddress(source,port) { if(typeof source==='string'&&/^[0-9.]*$/u.exec(source)?.[0]!==source){const resolved=await this.#channel.resolveName(source);this.#lastError=resolved.error;if(!resolved.address){if(resolved.error===10013)throw new RangeError('LAN TCP는 loopback/사설/link-local IPv4만 접속합니다.');return null;}return addressInput(Array.from(resolved.address).join('.'),port);}return addressInput(source,port); }
     // 실제 host bind를 기다린다. 기존 listener는 주소/포트 재해석 전에 그대로 사용한다.
     async listen(port,bindAddress='0.0.0.0') { if(this.#listener)return;if(this.#disposed||this.#listenPending)throw new Error('TCP owner 반납/중첩 listen');if(bindAddress!=='0.0.0.0')throw new Error('TCP 개별 LAN bind는 후속 경계입니다.');this.#listenPending=true;try{const device=await this.#channel.listen(port);if(this.#disposed){await device.close();throw new Error('TCP listen 준비 중 owner 반납');}this.#listener=device;this.#port=port;}catch(error){if(Number.isInteger(error.code))this.#lastError=error.code;throw error;}finally{this.#listenPending=false;} }
     // listener만 닫고 이미 accepted된 자기 Node는 보존한다.
     stopListening() { if(!this.#listener)return;this.#trackClose(this.#listener.close());this.#listener=null;this.#port=0; }
     // 정책 있는 접속은 실제 OS 개시 뒤, 나머지는 완료 뒤에 현재 공개/초기 패킷 복제를 수행한다.
     async connect(source,port,id=9,initialPacket=new Uint8Array(0)) {
-        if(this.#disposed)throw new Error('TCP owner 반납 뒤 connect');if(this.#reuse(id))return true;if(this.#connectingIds.has(id))throw new Error('TCP owner 반납/중첩 connect');const address=addressInput(source,port);this.#connectingIds.add(id);try{const device=await(this.#policy?this.#channel.beginConnect(address):this.#channel.connect(address));if(this.#disposed){await device.close();throw new Error('TCP connect 준비 중 owner 반납');}const node=this.#adopt(device,id,true,true,address,true);this.#registry.storeConnectPacket(id,initialPacket===null||(initialPacket instanceof Uint8Array&&initialPacket.length===0)?null:initialPacket,this.dispatch);if(initialPacket?.length)node.connection.execution.record('connectPacketStored');if(node.admissionPolicy){node.initialPacketId=id;node.initialPacketToken=this.#registry.cleanup().buffers[id];if(node.retired||(node.connection.flags&CLOSED))this.#discardAdmissionPacket(node);}return !node.retired;}catch(error){if(Number.isInteger(error.code)){this.#lastError=error.code;return false;}throw error;}finally{this.#connectingIds.delete(id);}
+        if(this.#disposed)throw new Error('TCP owner 반납 뒤 connect');if(this.#reuse(id))return true;if(this.#connectingIds.has(id))throw new Error('TCP owner 반납/중첩 connect');this.#connectingIds.add(id);try{const address=await this.#connectAddress(source,port);if(!address)return false;if(this.#disposed)throw new Error('TCP 이름 조회 중 owner 반납');const device=await(this.#policy?this.#channel.beginConnect(address):this.#channel.connect(address));if(this.#disposed){await device.close();throw new Error('TCP connect 준비 중 owner 반납');}const node=this.#adopt(device,id,true,true,address,true);this.#registry.storeConnectPacket(id,initialPacket===null||(initialPacket instanceof Uint8Array&&initialPacket.length===0)?null:initialPacket,this.dispatch);if(initialPacket?.length)node.connection.execution.record('connectPacketStored');if(node.admissionPolicy){node.initialPacketId=id;node.initialPacketToken=this.#registry.cleanup().buffers[id];if(node.retired||(node.connection.flags&CLOSED))this.#discardAdmissionPacket(node);}return !node.retired;}catch(error){if(Number.isInteger(error.code)){this.#lastError=error.code;return false;}throw error;}finally{this.#connectingIds.delete(id);}
     }
-    // 원문의 문자열 접두/쉼표/콜론은 재사용 관문 뒤에만 제거한다. hostname OS 조회는 후속이다.
+    // 원문의 문자열 접두/쉼표/콜론은 재사용 관문 뒤에만 제거하고 이름은 같은 OS 첫 IPv4 경계로 전달한다.
     async connectPeerText(text,port,id=9,initialPacket=new Uint8Array(0)) { if(this.#disposed)throw new Error('TCP owner 반납 뒤 peer connect');if(this.#reuse(id))return true;if(typeof text!=='string')throw new TypeError('TCP 실제 peer 문자열 필요');text=text.split('\0')[0];if(text.startsWith('tcp,'))text=text.slice(4);text=text.split(',')[0].split(':')[0];return this.connect(text,port,id,initialPacket); }
     // 일반 Assign은 현재 accepted 물리/불변 token을 보존하고 payload만 초기화한다.
     assignConnection(pending,owner) { const node=this.#current(pending);if(!node||pending>=0)throw new Error('TCP 현재 accepted 노드 필요');this.#registry.assign(pending,owner,this.#server()?1:0,(token)=>{if(token!==node.token||node.retired)throw new Error('TCP buffered 재배치 token 불일치');node.connection.flags|=BUFFERED;node.wire.clearAggregate();}); }
