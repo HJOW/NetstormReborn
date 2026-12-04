@@ -47,6 +47,7 @@ public sealed partial class ClientHostGame
             session.BuildTerrainPopDevices(storage.Types, assets.Shapes, storage.FactoryExecutor(), storage.Hash, storage.Spots);
             session.BuildFortObjectDevices(storage.Types, assets.Frames); session.BuildWorldGraphDevices(storage.Types);
             session.BuildIslandPostPopDevices(storage.Types, assets.Frames); session.BuildPriestWorldDevices();
+            session.PrepareNativeStatePlayerLinks();
             _ = session.BuildWorldDeletionRootDevices();
             session.BuildTerrainBinding(storage.Types, session.TerrainDiagnostics, new()
             {

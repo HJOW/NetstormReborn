@@ -67,15 +67,20 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.True(surface.Storage.OwnerMode.Challenge); Assert.Same(gameplay.RequireSession(), Field<HostMissionRuntime>("_missionRuntime").Session);
         Assert.Equal(35u, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span));
         Assert.Equal(35u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
+        // 같은 실제 메타 World를 정리하면서 전투 시작의 현재 상자를 캡처한다.
+        var local = Field<ClientLocalStateGlobals>("_localState"); var source = game.EnsureNativeMetaTransport();
+        var connections = Field<ClientConnectionGlobals>("_connections");
+        using var pin = connections.PacketSources.Resolve(source.Udp.Connection(12)!);
+        Assert.NotNull(pin); Assert.Same(source, pin.Device);
+        uint deckToken = gameplay.RequireSession().WorldProductionDeck.Get(1);
+        Assert.NotEqual(0u, deckToken);
+        uint zoneToken = local.ZonePackets.Adopt(new byte[15]);
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span, 7); BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x80..], zoneToken);
+        local.ZonePending.Value = 1;
+        game.CleanupNativeWorld(1);
+        Assert.False(surface.Storage.OwnerMode.Challenge); Assert.False(surface.Storage.OwnerMode.Battle);
+        Assert.False(gameplay.Borrowed()); Assert.False(surface.Storage.Borrowed()); Assert.False(source.Released);
+        Assert.Same(source.Tcp, pin.Network.Tcp); Assert.Same(source.Udp, pin.Network.Udp);
+        Assert.Throws<ArgumentOutOfRangeException>(() => gameplay.ProductionDeckStorage.Bytes(deckToken));
     }
 }
-
-
-
-
-
-
-
-
-
-

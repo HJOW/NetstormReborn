@@ -81,6 +81,15 @@ public sealed partial class HostSession
     }
     /// <summary>초기 UI와 AI/생산이 같은 실제 장기 검색 전역을 빌린다.</summary>
     public ContainedFinderState ProductionFinder => SessionContainedFinder;
+    /// <summary>생산 기능 설치 전에도 같은 실제 Player와 저장소의 링크 정리 Deck을 준비한다.</summary>
+    public void PrepareNativeStatePlayerLinks()
+    {
+        if (_worldProductionDeck is not null) return;
+        _ = BindLivePlayerWorld();
+        _worldProductionDeck = new RawProductionDeck(PlayerWorld, raw => raw.Clear(),
+            where => throw new InvalidOperationException($"생산 Deck 원본 진단: {where}"), storage: Gameplay.ProductionDeckStorage);
+    }
+
     /// <summary>계산/생성/삭제를 복제하지 않고 기존 실제 Player·공장·SP·현재 장부/역할에 연결한다.</summary>
     public RawCampaignProductionBindings BuildProductionWorldDevices(CampaignProductionDevices devices)
     {
@@ -94,7 +103,8 @@ public sealed partial class HostSession
         Func<string, int> config = devices.ConfigInt; Func<uint, uint> gump = devices.Gump;
         Action<uint, uint, uint, uint> handle = devices.Handle; Action<uint, uint, uint> command = devices.Command; Action<uint, string> log = devices.Log;
         Action<uint, ReadOnlyMemory<byte>>? send = devices.Send; Action<string, uint>? help = devices.ResearchHelp;
-        var deck = new RawProductionDeck(player, raw => raw.Clear(), where => throw new InvalidOperationException($"생산 Deck 원본 진단: {where}"), storage: Gameplay.ProductionDeckStorage);
+        bool ownsNewDeck = _worldProductionDeck is null;
+        var deck = _worldProductionDeck ?? new RawProductionDeck(player, raw => raw.Clear(), where => throw new InvalidOperationException($"생산 Deck 원본 진단: {where}"), storage: Gameplay.ProductionDeckStorage);
         try
         {
             var totals = new TotalMadeView(types, TotalMade, Gameplay.ProductionRestrictions,
@@ -179,7 +189,7 @@ public sealed partial class HostSession
             _worldPlayerContent = playerNotice; _worldCarrierContent = carrierNotice; _worldContentForms = forms; _worldContentDetach = detach; _worldResearch = research;
             return production;
         }
-        catch { deck.Dispose(); throw; }
+        catch { if (ownsNewDeck) deck.Dispose(); throw; }
     }
     /// <summary>현재 실제 VT+24에 해당하는 연구/Mana/Player 본체만 실행하며 빈 통지는 상위 분배기가 처리한다.</summary>
     private void NotifyProductionParentContent(int parent, int form, uint reason)
