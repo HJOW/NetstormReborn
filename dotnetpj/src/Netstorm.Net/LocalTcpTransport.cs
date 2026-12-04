@@ -492,7 +492,7 @@ public sealed class LocalTcpTransport : IDisposable
     /// <param name="id">닫을 번호다.</param>
     public void Close(int id)
     {
-        if (_nodes.TryGetValue(id, out Node? node) && !node.Retired)
+        if (CurrentNode(id) is { } node)
         {
             node.Closed = true;
             CloseReady(node);
@@ -554,7 +554,8 @@ public sealed class LocalTcpTransport : IDisposable
             throw new ArgumentOutOfRangeException(nameof(packet), "LAN TCP 송신 헤더 부족");
         if (Retired(packet[1]))
             return false;
-        if (!_nodes.TryGetValue(destination, out Node? node) || node.Retired || node.Closed || node.Socket is null)
+        Node? node = CurrentNode(destination);
+        if (node is null || node.Closed || node.Socket is null)
             return false;
         uint length = Read(packet, 2, 2);
         if (length < (uint)HeaderSize || length > (uint)packet.Length)
@@ -573,13 +574,14 @@ public sealed class LocalTcpTransport : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         using IDisposable? source = _sourcePin?.Invoke(); using var owner = _lifetime.Pin();
         if (packet.Length >= HeaderSize && Retired(packet.Span[1])) return false;
-        if (!_nodes.TryGetValue(destination, out Node? node) || node.Retired || node.Closed || node.Socket is null) return false;
+        Node? node = CurrentNode(destination);
+        if (node is null || node.Closed || node.Socket is null) return false;
         if (packet.Length < HeaderSize) throw new ArgumentOutOfRangeException(nameof(packet), "LAN TCP 송신 헤더 부족");
         if (packet.Span[1] == AggregateType && RetiredFrame(packet.Span)) return false;
         PacketRegistration registration = (_packetObservers ?? throw new InvalidOperationException("LAN TCP 송신 관찰기 표 미연결"))
             .Registration(packet.Span[1]).Snapshot();
         using IDisposable? pin = registration.Pin(); registration.NotifyObserver(packet, 1);
-        if (!_nodes.TryGetValue(destination, out Node? current) || !ReferenceEquals(current, node)
+        if (!ReferenceEquals(CurrentNode(destination), node)
             || node.Retired || node.Closed || node.Socket is null) return false;
         return Send(destination, packet.Span);
     }

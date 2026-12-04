@@ -115,6 +115,10 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.Null(tcp.Connection(-1)); Assert.Same(original, tcp.Connection(3));
         Assert.True(tcp.HasConnection(3)); Assert.True(tcp.IsOpen(3)); Assert.Equal(1, tcp.Status(3));
         Assert.Equal(original.Address, tcp.Address(3));
-        registry.Disconnect(3); Assert.Null(tcp.Connection(3)); source.Dispose(); Assert.True(source.Released);
+        Assert.False(tcp.Send(-1, new byte[] { 1, 0x16, 4, 0 }));
+        Assert.True(tcp.Send(3, new byte[] { 1, 0x16, 4, 0 })); tcp.FlushOne(3);
+        byte[] wire = new byte[8]; await peer.GetStream().ReadExactlyAsync(wire).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(new byte[] { 0xff, 4, 8, 0, 1, 0x16, 4, 0 }, wire);
+        tcp.Close(3); Assert.Null(tcp.Connection(3)); source.Dispose(); Assert.True(source.Released);
     }
 }
