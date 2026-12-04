@@ -10,6 +10,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Player;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
+using Netstorm.Net;
 
 // 실제 Game 프레임에서 메타 진입을 검사한다.
 namespace Netstorm.Client.Tests;
@@ -84,5 +85,27 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.False(gameplay.Borrowed()); Assert.False(surface.Storage.Borrowed()); Assert.False(source.Released);
         Assert.Same(source.Tcp, pin.Network.Tcp); Assert.Same(source.Udp, pin.Network.Udp);
         Assert.Throws<ArgumentOutOfRangeException>(() => gameplay.ProductionDeckStorage.Bytes(deckToken));
+        // 정리 뒤 현재 이름을 읽어 기존 Source와 Fort 파일 장치를 다음 World에 인계한다.
+        byte[] handle = Field<ClientSubscriberGlobals>("_subscriberGlobals").Handle; Array.Clear(handle); handle[0] = (byte)'H'; handle[1] = 0x80;
+        // 같은 Registry의 실제 Editor 두 끝을 만들고 Source 장부에 공개한다.
+        EditorLocalTransport CreateEditor()
+        {
+            var hooks = new PacketDispatchHooks { Now = () => 0, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } };
+            var editorTransport = new EditorLocalTransport(gameplay.PlayerRecords.Records, () => false, hooks, connections.Registry);
+            connections.PacketSources.Publish(editorTransport); editorTransport.Open((uint)((IPEndPoint)listener.LocalEndPoint!).Port); return editorTransport;
+        }
+        var unrelated = CreateEditor(); Set("_nativeEditorTransport", unrelated);
+        game.PrepareOwnedNativeBattleWorldHandoff(request, pin);
+        Assert.Equal("H\u0080", request.Handle); Assert.Same(source.Tcp, pin.Network.Tcp);
+        Assert.False(unrelated.ClientAlive); Assert.False(unrelated.ListenerAlive); Assert.True(unrelated.Released);
+        // 인계할 같은 Editor Source는 외부 참조만 반납하고 실제 연결은 유지한다.
+        var same = CreateEditor(); using var editorPin = connections.PacketSources.Resolve(same.Client);
+        Assert.NotNull(editorPin); Set("_nativeEditorTransport", same);
+        game.PrepareOwnedNativeBattleWorldHandoff(request, editorPin);
+        Assert.True(same.ClientAlive); Assert.True(same.ListenerAlive); Assert.False(same.Released);
+        same.CloseOwnedConnections(); editorPin.Dispose(); Assert.True(same.Released);
+        Array.Fill(handle, (byte)0xff);
+        Assert.Throws<ArgumentOutOfRangeException>(() => game.PrepareOwnedNativeBattleWorldHandoff(request, pin));
+        Assert.Equal("H\u0080", request.Handle);
     }
 }

@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text;
 using Netstorm.Core.Original;
 
 // 일반 전투 State7의 정리 전 캡처와 실제 전투 모드 진입을 연결한다.
@@ -30,6 +31,18 @@ public sealed class ClientNativeBattleStartingRequest
     public bool StoredZone { get; internal set; }
     /// <summary>저장된 구역의 실제 소유 토큰이며 구역이 없으면 0이다.</summary>
     public uint ZoneToken { get; internal set; }
+
+    /// <summary>기존 월드 정리 뒤 읽은 실제 로컬 사용자 이름이다.</summary>
+    public string Handle { get; private set; } = "";
+
+    /// <summary>같은 현재 NUL 종료 BYTE를 읽고 원래 각 바이트를 보존해 이름을 교체한다.</summary>
+    /// <param name="current">실제 현재 사용자 이름의 물리 저장소다.</param>
+    public void CaptureCurrentHandle(ReadOnlySpan<byte> current)
+    {
+        int end = current.IndexOf((byte)0);
+        if (end < 0) throw new ArgumentOutOfRangeException(nameof(current), "전투 State7 현재 이름의 NUL 누락");
+        Handle = Encoding.Latin1.GetString(current[..end]);
+    }
 }
 
 /// <summary>State7의 각 위치에서 호출하는 실제 Game 장치다.</summary>
