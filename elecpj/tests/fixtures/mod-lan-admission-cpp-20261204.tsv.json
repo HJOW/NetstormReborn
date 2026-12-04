@@ -1,0 +1,18 @@
+{
+  "kind": "CPP ModLanAdmission actual partial wire",
+  "cppBase": "9580902335535eccdfbb32b25b04b32f8f108d2a",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 15,
+  "sha256": "c3855890aa35c86ed94107ae1b7c07d6825cf04f4a0668cb23d89690c25c0817",
+  "inputs": {
+    "cpppj/src/client/ModLanAdmission.cpp": "b123a88664cd89d95b4d7c7cecf0b3e18b5c5853b03de57d2afee555c1fa7303",
+    "cpppj/src/client/ModLanAdmission.h": "1e42f51a837ae9c4f5e0f07b908285dfa7fca40e18d192881e830d844f1fde21",
+    "cpppj/src/platform/ModLanConfig.cpp": "a00f4ab9b703c73a843f71939b4822a784365c263e9032de6813a0af3e9238f8",
+    "shared/modding/lan-v1/conformance/config-vectors.json": "c326304652136436f5b6994d649a4f6d144f7420a41eaa600a0af44dc4208399",
+    "cpppj/assets/modding/v0/mod-api.js": "69359fd3b1ee7e365dcf3ec6f54ffc90707020efcc381dcb2cb8c181c258e2ac",
+    "cpppj/assets/modding/v0/mod-math.js": "8c7f004e8712643b8133bf928800963ce4d66e29ad2240cd4e63b79fa2706ae4",
+    "elecpj/tools/mod-lan-admission-probe.cpp": "9f3acb61065d85e09a0c8c718563ec79e91edcdd7bd1fc5dd73ab80eb694eff1",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}
