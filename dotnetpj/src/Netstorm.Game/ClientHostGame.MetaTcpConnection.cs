@@ -24,6 +24,31 @@ public sealed partial class ClientHostGame
             id => _connections.Registry.DisconnectNative(id, _surfaceGlobals.Storage.AssertDisplay));
     }
 
+    /// <summary>로컬 검색 진행 문구를 번역하고 선택된 TCP/IP 자리만 채운다.</summary>
+    private void ShowNativeMetaSearchProgress(string source, bool protocol)
+    {
+        string text = TranslateNativeChatText(source);
+        if (protocol)
+        {
+            int at = text.IndexOf("%s", StringComparison.Ordinal);
+            if (at >= 0) text = text[..at] + "TCP/IP" + text[(at + 2)..];
+        }
+        ShowNativeLoginWaiting(text);
+    }
+
+    /// <summary>현재 State36의 발견 주소를 같은 Game의 UDP·TCP와 상태 저장소에 연결한다.</summary>
+    public LocalMissionParentResult RunOwnedNativeMetaFoundState()
+    {
+        if (BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span) != 36)
+            throw new InvalidOperationException("메타 서버 발견의 실제 현재 상태 계약");
+        var source = EnsureNativeMetaTransport(); var connection = BindOwnedNativeMetaConnectionHooks();
+        return ClientMetaSearchState.Run(36, _localState.State, new()
+        {
+            Progress = ShowNativeMetaSearchProgress, CloseDiscovery = source.Udp.Close,
+            Disconnect = id => _connections.Registry.DisconnectNative(id, _surfaceGlobals.Storage.AssertDisplay), Connect = connection.Connect,
+        });
+    }
+
     /// <summary>현재 Game의 CS·Player·진단과 실제 메타 TCP를 게임 로그인 장치에 묶는다.</summary>
     public ClientMetaGameLoginHooks BindOwnedNativeMetaGameLoginHooks()
     {

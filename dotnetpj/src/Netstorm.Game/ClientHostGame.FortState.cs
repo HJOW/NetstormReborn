@@ -24,6 +24,8 @@ public sealed partial class ClientHostGame
         MetaConnected,
         /// <summary>메타 전투방 연결 감시 상태 33.</summary>
         MetaPeer,
+        /// <summary>로컬 서버 발견 상태 36.</summary>
+        MetaFound,
         /// <summary>기존 Editor 1·2.</summary>
         Editor,
         /// <summary>일반 복귀 6.</summary>
@@ -32,7 +34,7 @@ public sealed partial class ClientHostGame
         Unconnected,
     }
 
-    /// <summary>State 번호를 실제 부모 종류로 가른다. 메타 19·34~38은 후속 부모를 기다린다.</summary>
+    /// <summary>State 번호를 실제 부모 종류로 가른다. 메타 19·34~35·37~38은 후속 부모를 기다린다.</summary>
     /// <param name="selected">요청된 State 번호다.</param>
     /// <remarks>원문 UberGump::ParentState 분기와 같은 순서를 고정한다. Editor·BattleReturn 본체 연결은 후속 단위에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
     public static NativeFortParentKind ClassifyNativeFortParent(uint selected) => selected switch
@@ -43,6 +45,7 @@ public sealed partial class ClientHostGame
         28 => NativeFortParentKind.MetaLogin,
         >= 29 and <= 32 => NativeFortParentKind.MetaConnected,
         33 => NativeFortParentKind.MetaPeer,
+        36 => NativeFortParentKind.MetaFound,
         1 or 2 => NativeFortParentKind.Editor,
         6 => NativeFortParentKind.BattleReturn,
         _ => NativeFortParentKind.Unconnected,

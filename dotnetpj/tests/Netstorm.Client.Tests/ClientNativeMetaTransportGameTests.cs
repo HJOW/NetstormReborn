@@ -21,7 +21,7 @@ public sealed class ClientNativeMetaTransportGameTests
 {
     /// <summary>실제 Game 수명의 동일 전송과 TCP 연결 Source를 공개하고 반납한다.</summary>
     [Fact]
-    public void GameOwnsAndPublishesSameActualMetaTransport()
+    public async Task GameOwnsAndPublishesSameActualMetaTransport()
     {
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
@@ -70,20 +70,22 @@ public sealed class ClientNativeMetaTransportGameTests
             var delay = connections.PacketDelays(); Assert.Same(ReadField<ClientSurfaceGlobals>("_surfaceGlobals"), delay.Wall!.Target);
             Assert.Same(ReadField<CrtRandom>("_crtRandom"), delay.Random!.Target);
             // 실제 발견 패킷의 발신 주소가 상태36의 IP:포트 문자열에 들어간다.
-            int peerPort = ((IPEndPoint)peer.LocalEndPoint!).Port;
-            peer.SendTo(ClientLocalServerSearch.MakePacket(1, 12345), new IPEndPoint(IPAddress.Loopback, (int)udp.ListeningPort()));
-            bool reachedUnconnectedState = false;
-            Assert.True(SpinWait.SpinUntil(() =>
+            int peerPort = ((IPEndPoint)peer.LocalEndPoint!).Port; var listener = new TcpListener(IPAddress.Loopback, 0); listener.Start();
+            try
             {
-                try { frame.Invoke(game, null); }
-                catch (TargetInvocationException error) when (error.InnerException is InvalidOperationException inner && inner.Message.Contains("로컬 서버 발견의 실제 UI State 부모 미연결"))
-                { reachedUnconnectedState = true; }
-                return reachedUnconnectedState;
-            }, TimeSpan.FromSeconds(5)));
-            var state = ReadField<ClientLocalStateGlobals>("_localState").State; ReadOnlySpan<byte> address = state.Current.Span[8..];
-            int end = address.IndexOf((byte)0); Assert.True(end >= 0);
-            Assert.Equal($"127.0.0.1:{peerPort}", System.Text.Encoding.Latin1.GetString(address[..end]));
-            Assert.Equal(12345u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span[0x30..]));
+                uint challengePort = (uint)((IPEndPoint)listener.LocalEndpoint).Port;
+                peer.SendTo(ClientLocalServerSearch.MakePacket(1, challengePort), new IPEndPoint(IPAddress.Loopback, (int)udp.ListeningPort()));
+                var state = ReadField<ClientLocalStateGlobals>("_localState").State;
+                Assert.True(SpinWait.SpinUntil(() => { frame.Invoke(game, null); return BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span) == 36; }, TimeSpan.FromSeconds(5)));
+                using var accepted = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
+                ReadOnlySpan<byte> address = state.Phase.Span[8..]; int end = address.IndexOf((byte)0); Assert.True(end >= 0);
+                Assert.Equal($"127.0.0.1:{peerPort}", System.Text.Encoding.Latin1.GetString(address[..end]));
+                Assert.Equal(challengePort, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span[0x30..]));
+                Assert.Equal(26u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
+                Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span[0x34..]));
+                Assert.False(connections.Registry.Owns(udpToken)); Assert.True(source.Tcp.IsOpen(11));
+            }
+            finally { listener.Stop(); }
             game.Dispose(); disposed = true; Assert.True(source.Released); Assert.False(source.Tcp.HasConnection(10));
             Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[10]); Assert.False(connections.Registry.Owns(token));
             Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[12]); Assert.False(connections.Registry.Owns(udpToken));

@@ -150,6 +150,7 @@ public static class ClientPacketDispatch
     /// <param name="refreshMetaBattleChatMode">현재 전투 Chat 대상과 목록 장치다. 선택 시 요구한다.</param>
     /// <param name="constructMetaParticipant">현재 참가자 생성 장치다. 선택 시 요구한다.</param>
     /// <param name="addMetaParticipantChat">현재 참가자의 Chat 추가 장치다. 선택 시 요구한다.</param>
+    /// <param name="processDiscoveryState">서버 발견 뒤 같은 현재 State를 즉시 실행하는 실제 Game 부모다.</param>
     public static void InstallDefaults(
         RawPacketDispatch packet,
         ClientGameplayGlobals game,
@@ -171,7 +172,7 @@ public static class ClientPacketDispatch
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
         Action? refreshMetaInfo = null,
-        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null)
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action? processDiscoveryState = null)
     {
         ArgumentNullException.ThrowIfNull(packet);
         ArgumentNullException.ThrowIfNull(game);
@@ -288,8 +289,8 @@ public static class ClientPacketDispatch
             Wall = activity.WallSeconds,
             // 현재 sender의 실제 주소를 원문 IP:포트 BYTE 문자열로 변환한다.
             PeerAddress = sender => System.Text.Encoding.Latin1.GetBytes(CampaignTransportServices.FormatPeerAddress(connections.Registry.Address(unchecked((int)sender)))),
-            // 현재 36 작성 뒤에 호출하는 실제 부모다. 실제 UI State 부모가 없으므로 명시 실패한다.
-            ProcessState = () => throw new InvalidOperationException("로컬 서버 발견의 실제 UI State 부모 미연결"),
+            // 현재 36 작성 뒤 같은 Game State 부모가 있으면 동기 실행한다.
+            ProcessState = processDiscoveryState ?? (() => throw new InvalidOperationException("로컬 서버 발견의 실제 UI State 부모 미연결")),
         });
         // 0x26 메타 geometry를 같은 기본 표에 잇는다. 좌표·모드·진단은 실제 장기 장치이며 화면 한계만 후속에 묶는다. 0.971에서 추가됐다.
         ClientMetaGeometry.Install(packet, new ClientMetaGeometryHooks
