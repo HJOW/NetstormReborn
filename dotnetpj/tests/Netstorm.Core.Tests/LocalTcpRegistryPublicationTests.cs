@@ -219,4 +219,22 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.Equal(2, calls); Assert.Equal(token, registry.Cleanup().Transceivers[10]);
         registry.Disconnect(10);
     }
+
+    /// <summary>TCP 직접 재배치가 같은 Registry 슬롯과 실제 노드의 버퍼 상태를 함께 바꾼다.</summary>
+    [Fact]
+    public async Task TcpAssignMovesRegistrySlotAndSameSocket()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        using var peer = new System.Net.Sockets.TcpClient(); await peer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+        // 실제 소켓 수락과 공통 pending 공개를 기다린다.
+        Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
+        uint token = registry.Cleanup().Pending[1]; PacketConnection node = registry.Node(token);
+        tcp.AssignConnection(-1, 3);
+        Assert.Equal(0u, registry.Cleanup().Pending[1]); Assert.Equal(token, registry.Cleanup().Transceivers[3]);
+        Assert.Equal(3u, node.Sender); Assert.NotEqual(0u, node.Flags & 2); Assert.Same(node, tcp.Connection(3));
+        Assert.Throws<InvalidOperationException>(() => tcp.AssignConnection(-1, 4));
+        tcp.Close(3); Assert.False(registry.Owns(token)); source.Dispose(); Assert.True(source.Released);
+    }
 }

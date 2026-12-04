@@ -494,8 +494,19 @@ public sealed class LocalTcpTransport : IDisposable
     public void AssignConnection(int pending, int owner)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (pending >= 0 || !_nodes.TryGetValue(pending, out Node? node) || node.Retired)
+        Node? node = pending < 0 ? CurrentNode(pending) : null;
+        if (node is null)
             throw new InvalidOperationException("LAN TCP 재배치의 현재 수락 노드 누락");
+        if (_nativeRegistry is { } registry)
+        {
+            registry.Assign(pending, owner, 1, token =>
+            {
+                if (token != node.RegistryToken || !ReferenceEquals(CurrentNode(owner), node))
+                    throw new InvalidOperationException("LAN TCP 재배치의 실제 노드 불일치");
+                registry.SetBufferedNative(token);
+            });
+            return;
+        }
         _nodes.Remove(pending);
         node.Id = owner;
         node.Buffered = true;
