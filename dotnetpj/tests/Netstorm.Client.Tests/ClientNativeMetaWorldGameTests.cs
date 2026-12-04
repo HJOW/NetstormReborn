@@ -54,6 +54,11 @@ public sealed class ClientNativeMetaWorldGameTests
             Assert.Same(session, gameplay.RequireSession()); Assert.Same(surface.Storage.Pool, session.Pool);
             Assert.Same(resources.Templates, session.Templates); Assert.True(core.Equals(gameplay.CoreData.Current));
             Assert.Equal(players, gameplay.PlayerRecords.Records.ToArray()); Assert.False(session.NativeLoaded);
+            // State28도 부르는 현재 메타 카메라 초기화가 같은 Renderer에 즉시 반영된다.
+            gameplay.Camera.Target.Limits[0] = 2048; gameplay.Camera.Target.Limits[1] = 1024;
+            gameplay.Camera.Target.Zoom = 32768; game.ResetNativeMetaCamera();
+            Assert.Equal(gameplay.Camera.Target.Pixels, gameplay.Camera.RendererView.Pixels);
+            Assert.Equal(32768u, gameplay.Camera.RendererView.Zoom);
             // 같은 메타 Session의 즉시 카메라가 실제 현재 Renderer와 화면을 사용한다.
             typeof(ClientHostGame).GetMethod("ConfigureMissionCameraViewport", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, [session]);
             gameplay.Camera.Target.Pixels[0] = 16; session.CommitCameraNow();

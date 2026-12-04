@@ -76,6 +76,21 @@ public sealed partial class ClientHostGame
         _nativeMetaSceneLabels = null;
     }
 
+    /// <summary>같은 현재 메타 Session의 카메라를 원본 고향으로 즉시 이동하고 변경된 표면을 갱신한다.</summary>
+    public void ResetNativeMetaCamera()
+    {
+        var session = _gameplay.RequireSession();
+        if (!ReferenceEquals(session, _missionSession)) throw new InvalidOperationException("메타 카메라의 실제 미션 Session 불일치");
+        int beforeX = _gameplay.Camera.RendererView.Pixels[0], beforeY = _gameplay.Camera.RendererView.Pixels[1];
+        ConfigureMissionCameraViewport(session);
+        ClientMetaCameraReset.Reset(_surfaceGlobals, _challenge, _driver.Screen.Width, _driver.Screen.Height, session.CommitCameraNow);
+        if (beforeX != _gameplay.Camera.RendererView.Pixels[0] || beforeY != _gameplay.Camera.RendererView.Pixels[1])
+        {
+            PublishNativeCameraWorldView(session);
+            _menuDirty = true;
+        }
+    }
+
     /// <summary>현재 메타 장면의 실제 표시·이름표·카메라를 State 전체 갱신에 연결한다.</summary>
     public void BuildNativeMetaScene()
     {
@@ -87,19 +102,7 @@ public sealed partial class ClientHostGame
             () => _driver.Screen,
             () => new MetaProjectionView(_gameplay.Camera.RendererView, NativeMapView(), _driver.Screen.Width, _driver.Screen.Height),
             () => NativeRenderer, TranslateNativeChatText,
-            () =>
-            {
-                var session = _gameplay.RequireSession();
-                if (!ReferenceEquals(session, _missionSession)) throw new InvalidOperationException("메타 카메라의 실제 미션 Session 불일치");
-                int beforeX = _gameplay.Camera.RendererView.Pixels[0], beforeY = _gameplay.Camera.RendererView.Pixels[1];
-                ConfigureMissionCameraViewport(session);
-                ClientMetaCameraReset.Reset(_surfaceGlobals, _challenge, _driver.Screen.Width, _driver.Screen.Height, session.CommitCameraNow);
-                if (beforeX != _gameplay.Camera.RendererView.Pixels[0] || beforeY != _gameplay.Camera.RendererView.Pixels[1])
-                {
-                    PublishNativeCameraWorldView(session);
-                    _menuDirty = true;
-                }
-            });
+            ResetNativeMetaCamera);
         devices.BuildCurrent();
     }
 

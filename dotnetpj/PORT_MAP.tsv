@@ -2603,3 +2603,4 @@ cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Game/ClientHostGame.MetaConn
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Game/ClientHostGame.MetaLogin.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/NativeMetaConnectedState.cpp	Netstorm.Client/ClientMetaLoginText.cs	71636c9574801ce4f288783fcd32f1fea03fdc5a	port
 cpppj/src/client/UberMeta.inc	Netstorm.Game/ClientHostGame.MetaTell.cs	8defb347c7c894599f1c9ebf1ad7d55c98f35df0	port
+cpppj/src/client/UberMeta.inc	Netstorm.Game/ClientHostGame.MetaRig.cs	8defb347c7c894599f1c9ebf1ad7d55c98f35df0	port
