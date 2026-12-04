@@ -10,6 +10,7 @@ using Netstorm.Client.Scripting;
 namespace Netstorm.Client.Tests;
 
 /// <summary>Game의 메타 연결 상태의 실제 창과 모달을 검사한다.</summary>
+[Collection("ErrorLogSerial")]
 public sealed class ClientNativeMetaConnectedHooksGameTests
 {
     /// <summary>현재 진행 창과 모달 serial 및 선택된 수송 장치를 연결한다.</summary>

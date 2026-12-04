@@ -13,6 +13,7 @@ using Netstorm.Client.Scripting;
 namespace Netstorm.Client.Tests;
 
 /// <summary>Game의 메타 접속 상태의 실제 서버 목록과 진행 창을 검사한다.</summary>
+[Collection("ErrorLogSerial")]
 public sealed class ClientNativeMetaTransportGameTests
 {
     /// <summary>실제 Game 수명의 동일 전송과 TCP 연결 Source를 공개하고 반납한다.</summary>

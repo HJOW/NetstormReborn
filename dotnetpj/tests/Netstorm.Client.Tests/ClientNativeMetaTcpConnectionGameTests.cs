@@ -16,6 +16,7 @@ using Netstorm.Client.Scripting;
 namespace Netstorm.Client.Tests;
 
 /// <summary>Game의 메타 접속 상태의 실제 TCP 송신을 검사한다.</summary>
+[Collection("ErrorLogSerial")]
 public sealed class ClientNativeMetaTcpConnectionGameTests
 {
     /// <summary>실제 서버 행과 TCP를 선택하고 현재 Game의 Root 요청을 실제 유선에 쓴다.</summary>

@@ -10,6 +10,7 @@ using Netstorm.Client.Scripting;
 namespace Netstorm.Client.Tests;
 
 /// <summary>Game의 메타 로그인 실제 창과 번역을 검사한다.</summary>
+[Collection("ErrorLogSerial")]
 public sealed class ClientNativeMetaLoginHooksGameTests
 {
     /// <summary>현재 번역·서식·실제 진행 창과 Tell serial을 연결한다.</summary>

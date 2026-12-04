@@ -11,6 +11,7 @@ using Netstorm.Client.Scripting;
 namespace Netstorm.Client.Tests;
 
 /// <summary>Game의 메타 접속 상태의 실제 서버 목록과 진행 창을 검사한다.</summary>
+[Collection("ErrorLogSerial")]
 public sealed class ClientNativeMetaConnectionHooksGameTests
 {
     /// <summary>Root 주소와 Challenge 서버 행을 구분해 같은 진행 창과 수송 경계에 전달한다.</summary>

@@ -10,6 +10,7 @@ using Netstorm.Client.Scripting;
 namespace Netstorm.Client.Tests;
 
 /// <summary>Game의 현재 실제 공통 창을 검사한다.</summary>
+[Collection("ErrorLogSerial")]
 public sealed class ClientNativeMissionLoadingGameTests
 {
     /// <summary>실제 진행 창 serial을 재사용하고 현재 소유자에서 닫는다.</summary>
