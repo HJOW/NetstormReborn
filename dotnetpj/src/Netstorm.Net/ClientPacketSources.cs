@@ -23,18 +23,21 @@ public sealed class NativeBattleSource : IDisposable
     {
         CompositeMissionTransport current => current.Released ? null : current.Pin(),
         EditorLocalTransport current => current.Released ? null : current.Pin(),
+        MetaConnectionTransport current => current.Released ? null : current.Pin(),
         _ => throw new InvalidOperationException("Source의 실제 장치 형식 미연결"),
     };
     /// <summary>현재 실제 장치의 배송값만 만들고 조회로 접속/수신을 실행하지 않는다.</summary>
     internal static NativeBattleSource? BorrowDevice(object device) => device switch
     {
         CompositeMissionTransport current => current.Borrow(), EditorLocalTransport current => current.Borrow(),
+        MetaConnectionTransport current => current.Borrow(),
         _ => throw new InvalidOperationException("Source의 실제 배송 장치 미연결"),
     };
     /// <summary>같은 실제 장치의 논리 최종 반납을 조회한다. managed 객체 생존과 구별한다.</summary>
     internal static bool Available(object device) => device switch
     {
         CompositeMissionTransport current => !current.Released, EditorLocalTransport current => !current.Released,
+        MetaConnectionTransport current => !current.Released,
         _ => throw new InvalidOperationException("Source의 실제 수명 장치 미연결"),
     };
     /// <summary>배송 참조를 먼저 분리하고 같은 대여 하나만 반납한다.</summary>
@@ -127,6 +130,14 @@ public sealed class ClientPacketSources
     public void Publish(EditorLocalTransport source)
     {
         ArgumentNullException.ThrowIfNull(source); var weak = new WeakReference<EditorLocalTransport>(source);
+        Add(source, source.Registry, new(source,
+            () => { if (weak.TryGetTarget(out var current) && !current.Released) current.CloseListener(); },
+            node => weak.TryGetTarget(out var current) && !current.Released && current.OwnsConnection(node) ? current.Borrow() : null));
+    }
+    /// <summary>실제 메타 TCP·UDP 소유자를 같은 연결 객체로 선택하도록 공개한다.</summary>
+    public void Publish(MetaConnectionTransport source)
+    {
+        ArgumentNullException.ThrowIfNull(source); var weak = new WeakReference<MetaConnectionTransport>(source);
         Add(source, source.Registry, new(source,
             () => { if (weak.TryGetTarget(out var current) && !current.Released) current.CloseListener(); },
             node => weak.TryGetTarget(out var current) && !current.Released && current.OwnsConnection(node) ? current.Borrow() : null));

@@ -959,6 +959,15 @@ public sealed class LocalTcpTransport : IDisposable
         return count;
     }
 
+    /// <summary>현재 소켓 소유자의 같은 물리 연결인지 비교한다. 반납 대기 노드도 구분한다.</summary>
+    public bool OwnsConnection(PacketConnection connection)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        // 현재 소유 목록의 객체 주소를 비교하며 번호로 추정하지 않는다.
+        foreach (Node node in _nodes.Values) if (ReferenceEquals(node.Connection, connection)) return true;
+        return false;
+    }
+
     /// <summary>현재 번호가 가리키는 같은 실제 소켓 노드의 패킷 연결을 빌린다.</summary>
     public PacketConnection? Connection(int id) =>
         _nodes.TryGetValue(id, out Node? node) && !node.Retired ? node.Connection : null;
