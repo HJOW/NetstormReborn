@@ -71,18 +71,44 @@ public sealed class ClientCoreDataGlobals
     /// <returns>현재 전역이다.</returns>
     public PlayerCoreDataGlobals Borrow(PlayerWorldState player, uint metamap)
     {
-        ArgumentNullException.ThrowIfNull(player);
-        return new PlayerCoreDataGlobals
+        return Borrow(player, () => metamap);
+    }
+
+    /// <summary>같은 Player·Client 필드와 현재 메타 모드 조회를 원문 참조로 빌린다. 생성은 상태를 쓰지 않는다.</summary>
+    public PlayerCoreDataGlobals Borrow(PlayerWorldState player, Func<uint> metamap)
+    {
+        ArgumentNullException.ThrowIfNull(player); ArgumentNullException.ThrowIfNull(metamap);
+        return new BorrowedGlobals(this, player, metamap);
+    }
+
+    /// <summary>원문 Borrow의 참조 필드를 실제 소유자에 직접 연결하며 고정 캐시 span만 값형 별칭으로 보관한다.</summary>
+    private sealed class BorrowedGlobals : PlayerCoreDataGlobals
+    {
+        /// <summary>현재 포인터·활성 값·Player 뷰 슬롯의 실제 Client다.</summary>
+        private readonly ClientCoreDataGlobals _owner;
+        /// <summary>두 owner와 known의 실제 Player 전역이다.</summary>
+        private readonly PlayerWorldState _player;
+        /// <summary>원문의 const 메타 모드 참조를 읽는 장치다.</summary>
+        private readonly Func<uint> _metamap;
+        /// <summary>같은 고정10BYTE 캐시를 빌리며 초기화·필드 되쓰기를 하지 않는다.</summary>
+        internal BorrowedGlobals(ClientCoreDataGlobals owner, PlayerWorldState player, Func<uint> metamap)
         {
-            TemplateOwner = player.TemplateOwner,
-            BattleOwner = player.BattleOwner,
-            PlayerKnown = player.PlayerKnown,
-            Active = ActiveBox.Value,
-            Metamap = metamap,
-            Current = _current,
-            Cached = _cached,
-            Players = _players,
-        };
+            _owner = owner; _player = player; _metamap = metamap; Cached = owner._cached;
+        }
+        /// <summary>실제 Template owner를 각 원문 위치에서 읽고 쓴다.</summary>
+        public override uint TemplateOwner { get => _player.TemplateOwner; set => _player.TemplateOwner = value; }
+        /// <summary>실제 전투 owner를 각 원문 위치에서 읽고 쓴다.</summary>
+        public override uint BattleOwner { get => _player.BattleOwner; set => _player.BattleOwner = value; }
+        /// <summary>현재 known을 즉시 공개하며 예외 뒤에도 보존한다.</summary>
+        public override uint PlayerKnown { get => _player.PlayerKnown; set => _player.PlayerKnown = value; }
+        /// <summary>같은 Client 활성 DWORD를 즉시 읽고 쓴다.</summary>
+        public override uint Active { get => _owner.ActiveBox.Value; set => _owner.ActiveBox.Value = value; }
+        /// <summary>원문 const 모드 참조를 현재 조회하며 빌린 참조를 통한 쓰기는 거부한다.</summary>
+        public override uint Metamap { get => _metamap(); set => throw new InvalidOperationException("CoreData의 빌린 const 메타 모드 쓰기"); }
+        /// <summary>현재 포인터 슬롯을 직접 읽고 써 진단·Chat 재진입과 실패 접두를 보존한다.</summary>
+        public override Memory<byte> Current { get => _owner._current; set => _owner._current = value; }
+        /// <summary>현재 Player 뷰 슬롯의 const 참조다. 슬롯 교체는 실제 Client 소유자에서 수행한다.</summary>
+        public override Memory<byte> Players { get => _owner._players; set => throw new InvalidOperationException("CoreData의 빌린 const Player 뷰 쓰기"); }
     }
 
     /// <summary>실제 진단·현재 재조회를 직접 실행한다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
@@ -104,13 +130,7 @@ public sealed class ClientCoreDataGlobals
     public void Select(PlayerWorldState player, uint metamap, uint owner, uint templateOwner)
     {
         ArgumentNullException.ThrowIfNull(player);
-        PlayerCoreDataGlobals borrowed = Borrow(player, metamap);
-        RawPlayerCoreData.SelectPlayerCoreData(borrowed, owner, templateOwner);
-        player.TemplateOwner = borrowed.TemplateOwner;
-        player.BattleOwner = borrowed.BattleOwner;
-        player.PlayerKnown = borrowed.PlayerKnown;
-        ActiveBox.Value = borrowed.Active;
-        _current = borrowed.Current;
+        RawPlayerCoreData.SelectPlayerCoreData(Borrow(player, metamap), owner, templateOwner);
     }
 
     /// <summary>lastKnown이 아닌 같은 실제 9기록을 빌리며 base·owner는 원문 위치에서 재조회한다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
@@ -123,12 +143,6 @@ public sealed class ClientCoreDataGlobals
     public void Restore(OriginalEdition edition, PlayerWorldState player, uint metamap, PlayerCoreRestoreState state, uint owner, PlayerCoreRestoreHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(player);
-        PlayerCoreDataGlobals borrowed = Borrow(player, metamap);
-        RawPlayerCoreData.RestorePlayerCoreData(edition, borrowed, new PlayerCoreRecordsView { Bytes = _records, Origin = 0u }, state, owner, hooks);
-        player.TemplateOwner = borrowed.TemplateOwner;
-        player.BattleOwner = borrowed.BattleOwner;
-        player.PlayerKnown = borrowed.PlayerKnown;
-        ActiveBox.Value = borrowed.Active;
-        _current = borrowed.Current;
+        RawPlayerCoreData.RestorePlayerCoreData(edition, Borrow(player, metamap), new PlayerCoreRecordsView { Bytes = _records, Origin = 0u }, state, owner, hooks);
     }
 }

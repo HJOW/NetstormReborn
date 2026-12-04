@@ -5,32 +5,32 @@ namespace Netstorm.Core.Original;
 
 // Player CoreData 모듈을 담는 네임스페이스다. 2026-11-07 F2d Player 이식에서 추가됐다.
 
-// 원문 현재 전역을 직접 빌리는 클래스다. 2026-11-07 F2d Player 이식에서 추가됐다.
-public sealed class PlayerCoreDataGlobals
+// 현재 전역을 담거나 가상 속성으로 실제 소유자를 빌린다. 재진입·예외에서도 원문 참조의 즉시 변경을 보존한다.
+public class PlayerCoreDataGlobals
 {
     /// <summary>선택 인자를 가장 먼저 받는 별도 Template 소유자다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
-    public uint TemplateOwner { get; set; }
+    public virtual uint TemplateOwner { get; set; }
 
     /// <summary>그 다음 인자를 받는 전투 소유자다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
-    public uint BattleOwner { get; set; }
+    public virtual uint BattleOwner { get; set; }
 
     /// <summary>비영 소유자 선택 때 1이다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
-    public uint PlayerKnown { get; set; }
+    public virtual uint PlayerKnown { get; set; }
 
     /// <summary>소유자 0 정리 때 0이다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
-    public uint Active { get; set; }
+    public virtual uint Active { get; set; }
 
     /// <summary>같은 현재 DWORD로 얻기 진단·선택 분기를 판정한다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
-    public uint Metamap { get; set; }
+    public virtual uint Metamap { get; set; }
 
     /// <summary>현재 포인터 역할의 가변 뷰다. 실제 Player·캐시·외부 물리를 빌린다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
-    public Memory<byte> Current { get; set; }
+    public virtual Memory<byte> Current { get; set; }
 
     /// <summary>같은 고정 10바이트다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
     public byte[] Cached { get; set; } = new byte[10];
 
     /// <summary>현재 Player 9 물리뷰 슬롯이다. 2026-11-07 F2d Player 이식에서 추가됐다.</summary>
-    public Memory<byte> Players { get; set; }
+    public virtual Memory<byte> Players { get; set; }
 }
 
 // 실제 원문 진단만 외부에 전달하는 훅 클래스다. 2026-11-07 F2d Player 이식에서 추가됐다.
