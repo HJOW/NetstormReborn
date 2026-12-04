@@ -50,14 +50,16 @@ public sealed class LocalTcpTransport : IDisposable
     /// <summary>수락 노드의 pending 번호·소유자·버퍼·소켓·송수신 바이트를 하나로 묶는 구현 객체다.</summary>
     private sealed class Node
     {
-        /// <summary>현재 번호다. 수락 직후에는 음수 pending, 배치 뒤에는 소유자다.</summary>
-        public int Id;
+        /// <summary>소켓 수명 동안 유지하는 같은 실제 패킷 연결 필드다.</summary>
+        public PacketConnection Connection { get; } = new() { Flags = 0x24 };
+        /// <summary>현재 sender 번호이며 수락 직후에는 음수 pending이다.</summary>
+        public int Id { get => unchecked((int)Connection.Sender); set => Connection.Sender = unchecked((uint)value); }
 
         /// <summary>수락·접속이 든 OS 소켓이다. 없으면 null이다.</summary>
         public Socket? Socket;
 
         /// <summary>20바이트 상대 주소다.</summary>
-        public byte[] Address = new byte[20];
+        public byte[] Address { get => Connection.Address; set => value.CopyTo(Connection.Address, 0); }
 
         /// <summary>수신 미완성 바이트다.</summary>
         public readonly List<byte> Input = [];
@@ -87,14 +89,20 @@ public sealed class LocalTcpTransport : IDisposable
         public bool Notified;
 
         /// <summary>버퍼 모드인지다. 배치 뒤에만 참이다.</summary>
-        public bool Buffered;
+        public bool Buffered { get => (Connection.Flags & 2) != 0; set { if (value) Connection.Flags |= 2; else Connection.Flags &= ~2u; } }
 
         /// <summary>닫힘 표시가 됐는지다.</summary>
-        public bool Closed;
+        public bool Closed { get => (Connection.Flags & 0x40) != 0; set { if (value) Connection.Flags |= 0x40; else Connection.Flags &= ~0x40u; } }
 
         /// <summary>물리 제거가 끝났는지다.</summary>
         public bool Retired;
     }
+
+    /// <summary>현재 실제 Client의 벽 시각을 읽는 장치다.</summary>
+    private readonly Func<uint> _now;
+
+    /// <summary>현재 벽 시각 getter를 빌리며 생성 자체는 소켓을 열지 않는다.</summary>
+    public LocalTcpTransport(Func<uint>? now = null) => _now = now ?? (() => unchecked((uint)(Environment.TickCount64 / 1000)));
 
     /// <summary>번호로 실제 노드를 찾는 현재 연결 목록이다.</summary>
     private readonly Dictionary<int, Node> _nodes = new();
@@ -305,6 +313,8 @@ public sealed class LocalTcpTransport : IDisposable
             Connecting = true,
             Buffered = true,
         };
+        try { node.Connection.Received = _now(); node.Connection.Heartbeat = _now(); }
+        catch { socket.Dispose(); throw; }
         _nodes[id] = node;
         if (!initialPacket.IsEmpty)
         {
@@ -696,6 +706,8 @@ public sealed class LocalTcpTransport : IDisposable
                 Address = AddressBytes(remote.Address, remote.Port),
                 Connected = true,
             };
+            try { node.Connection.Received = _now(); node.Connection.Heartbeat = _now(); }
+            catch { accepted.Dispose(); throw; }
             _nodes[_nextPending] = node;
             _nextPending = _nextPending <= -PendingSlots ? -1 : _nextPending - 1;
         }
@@ -919,6 +931,10 @@ public sealed class LocalTcpTransport : IDisposable
         EndPoll();
         return count;
     }
+
+    /// <summary>현재 번호가 가리키는 같은 실제 소켓 노드의 패킷 연결을 빌린다.</summary>
+    public PacketConnection? Connection(int id) =>
+        _nodes.TryGetValue(id, out Node? node) && !node.Retired ? node.Connection : null;
 
     /// <summary>버퍼·접속 완료는 보존하고 객체 존재만 확인한다.</summary>
     /// <param name="id">확인할 번호다.</param>
