@@ -45,3 +45,9 @@ test('검색은 실제 Client CRT를 빌리고 설정 해석은 현재 NSInfo �
         await s.owner.dispose();assert.throws(()=>client.randomGlobals(),/반납/u);
     }finally{await s.finish();}
 });
+
+test('검색 팔레트는 현재 Client 화면에 설정된 chalPal을 적용한다',async(t)=>{
+    const s=scene(t),app=s.app,client=s.owner.client(),expected=app._gameData.pathSpec('chalPal'),transition=app._changeClientFortPalette.bind(app),names=[];try{
+        app._changeClientFortPalette=(name)=>{names.push(name);return transition(name);};client.changeFortPalette();assert.deepEqual(names,[expected]);assert.ok(app._clientPaletteScreen.palette().some((value)=>value!==0));
+    }finally{await s.finish();}
+});

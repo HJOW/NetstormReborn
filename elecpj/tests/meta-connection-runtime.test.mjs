@@ -26,6 +26,7 @@ import {ClientLocalStateGlobals} from '../../webpj/www/core/client-local-state-g
 import {ClientChatWindowGlobals} from '../../webpj/www/core/client-chat-window-globals.js';
 import {clearMetaZoneRecords,clearMetaZoneMarker} from '../../webpj/www/core/raw-meta-zone-cleanup.js';
 import {makeLocalServerDiscoveryPacket} from '../src/network/local-server-discovery.js'; // 실제 UDP66h의 검색/공지 입력을 작성한다.
+import {ClientRandomGlobals} from '../../webpj/www/core/random.js'; // 실제 Client와 같은 CRT 소유자를 검사한다.
 // 같은 제품 main OS 장치만 사용하고 접속/Ready 성공값을 주입하지 않는다.
 const require=createRequire(import.meta.url),{RootSocketDevice}=require('../main/root-socket-device.js'),{LanSocketSession}=require('../main/lan-socket-session.js'),{LocalRootService}=require('../main/local-root-service.js'),{ClientRootServerListFile}=require('../main/client-root-server-list.js');
 // 실제 Node MessagePort의 event.data 형식만 Electron과 맞춘다.
@@ -69,6 +70,28 @@ test('실제 TCP 준비 중 현재36 교체를 보존하고 안내 실패 때는
 
 test('State37 내부 시작은 현재12/13 정리 뒤 실제 서버 준비를 기다리고 Player/현재 블록을 보존한다',async(t)=>{
     const s=scene(t),service=s.service(),port=await choosePort(s),broadcastPort=await choosePort(s,true),runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui)),network=runtime.sharedNetwork(),state=s.local.state(),calls=[];assert.equal(await network.udp.open(0),true);const udp=network.udp.connection();s.host.localRoot={start:async(base,broadcast)=>{calls.push([base,broadcast]);assert.equal(network.udp.isOpen(),false);assert.equal(s.connections.cleanup().transceivers[13],0);assert.equal(state.next[0],0);return service.start({port:base,broadcastPort:broadcast});}};s.client.configuration=()=>({getInt:(name)=>name==='rootServerBasePort'?port:broadcastPort});const original=s.ui.progress;s.ui.progress=(text)=>{assert.throws(()=>runtime.dispose(),/callback/u);assert.throws(()=>runtime.launchLocalServer(),/비중첩/u);original(text);};assert.throws(()=>runtime.launchLocalServer(),/현재37/u);state.current[0]=37;const before=state.current.slice(),pending=runtime.launchLocalServer();assert.throws(()=>runtime.launchLocalServer(),/비중첩/u);assert.equal(await pending,'Commit');assert.deepEqual(calls,[[port,broadcastPort]]);assert.equal(service.status().phase,'running');assert.equal(state.next[0],38);assert.deepEqual(state.current,before);assert.ok(udp.flags&0x40);assert.deepEqual(s.progress,['Becoming local TCP/IP server.']);assert.equal(s.game.server().value,s.serverBefore);assert.deepEqual(s.players.records(),s.playersBefore);await runtime.dispose();assert.equal(service.status().phase,'running');
+});
+
+test('검색34는 실제 같은 Client 포트에 UDP를 열고 내장 Root의 공지를 수신한다',async(t)=>{
+    const s=scene(t),service=s.service(),port=await choosePort(s),broadcastPort=await choosePort(s,true),state=s.local.state(),random=new ClientRandomGlobals();let palette=0,received=0;
+    assert.equal((await service.start({port,broadcastPort})).phase,'running');s.ns.rootServerBroadcastPort=broadcastPort;s.client.randomGlobals=()=>random;s.client.changeFortPalette=()=>{palette++;};s.client.menu=()=>({runNativePacketState:()=>{received++;}});
+    const runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui));state.current[0]=34;assert.equal(await runtime.runLocalServerSearchState(34),'Commit');assert.equal(state.immediate[0],35);assert.equal(palette,1);assert.equal(runtime.sharedNetwork().udp.isOpen(),true);
+    await until(()=>{runtime.pump();return received>0;});assert.equal(state.current[0],36);assert.equal(state.current[12],port);assert.ok(s.records.some((row)=>row[0]&&row[2][1]===0x66&&row[2][4]===0));assert.ok(s.records.some((row)=>!row[0]&&row[2][1]===0x66&&row[2][4]===1));assert.deepEqual(s.progress,['Searching for local TCP/IP server.']);assert.equal(s.game.player.playerKnown,0);assert.deepEqual(s.players.records(),s.playersBefore);
+});
+
+test('검색35는 실제 존재 조회를 기다리고 현재 명령이 교체되면 이전 State를 쓰지 않는다',async(t)=>{
+    const s=scene(t),state=s.local.state(),random=new ClientRandomGlobals();s.client.randomGlobals=()=>random;s.local.localServerRetryEnd().value=Number.POSITIVE_INFINITY;s.local.localServerSearchEnd().value=1;state.current[0]=35;let release;
+    const waiting=new Promise((resolve)=>{release=resolve;});s.ui.localServerExists=()=>waiting;const runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui)),pending=runtime.runLocalServerSearchState(35);assert.throws(()=>runtime.runLocalServerSearchState(35),/비중첩/u);state.current[0]=20;release(false);await assert.rejects(pending,/State 교체/u);assert.equal(state.immediate[0],0);assert.equal(state.next[0],0);assert.equal(s.local.localServerSearchEnd().value,0);
+});
+
+test('검색35의 서버 조회 미연결은 성공을 합성하지 않고 이후 재시도를 허용한다',async(t)=>{
+    const s=scene(t),state=s.local.state();s.client.randomGlobals=()=>new ClientRandomGlobals();s.local.localServerRetryEnd().value=Number.POSITIVE_INFINITY;s.local.localServerSearchEnd().value=1;state.current[0]=35;const runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui));await assert.rejects(runtime.runLocalServerSearchState(35),/존재 조회 미연결/u);assert.equal(state.next[0],0);assert.equal(state.immediate[0],0);s.local.localServerSearchEnd().value=1;s.ui.localServerExists=async()=>false;assert.equal(await runtime.runLocalServerSearchState(35),'Commit');assert.equal(state.immediate[0],37);assert.equal(state.next[0],35);
+});
+
+test('검색34의 UDP 준비 중 최종 반납은 늦은 결과가 즉시35를 쓰지 못하게 한다',async(t)=>{
+    const s=scene(t),state=s.local.state();s.client.randomGlobals=()=>new ClientRandomGlobals();s.client.changeFortPalette=()=>assert.fail('반납 뒤 팔레트');s.ns.rootServerBroadcastPort=await choosePort(s,true);state.current[0]=34;
+    const runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui)),udp=runtime.sharedNetwork().udp,open=udp.open.bind(udp);let release;const wait=new Promise((resolve)=>{release=resolve;});udp.open=async(port)=>{await wait;return open(port);};
+    const pending=runtime.runLocalServerSearchState(34).catch((error)=>error),closing=runtime.dispose();let closed=false;closing.then(()=>{closed=true;});await new Promise(setImmediate);assert.equal(closed,false);release();assert.match((await pending).message,/반납/u);await closing;assert.equal(state.immediate[0],0);assert.equal(state.next[0],0);assert.equal(s.connections.bindings.size,0);
 });
 
 test('State37 실제 bind 실패는 다음38을 쓰지 않으며 같은 owner에서 자기 점유 반납 뒤 재시도한다',async(t)=>{

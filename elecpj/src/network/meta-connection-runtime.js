@@ -10,12 +10,13 @@ import {installClientRootReplyReceiver} from './client-root-reply-receiver.js';
 import {installClientLocalServerDiscovery} from './client-local-server-discovery.js';
 import {startElectronLocalRoot} from './local-server-launch.js'; // 외부 R.exe 대신 실제 main 서버 준비를 기다린다.
 import {runLocalServerConnectionStateAsync} from './local-server-connection-state.js'; // 실제36/38의 주소 선택과 현재 State 쓰기를 공유한다.
+import {localServerDiscoveryGlobals,startLocalServerSearchAsync,continueLocalServerSearchAsync} from './local-server-discovery.js'; // 같은 Client 검색 토큰과 비동기 장치를 빌린다.
 import {LocalMissionParentResult} from '../../../webpj/www/core/raw-local-mission-state.js'; // 공통 State 확정은 바깥 Run의 책임이다.
 // 지정한 x86 폭의 바이트만 쓴다. 현재 packet의 미작성 뒤 scratch를 지우지 않는다.
 function put(bytes,at,value,width=4) { if(at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('메타 요청 실제 쓰기 물리 부족');for(let byte=0;byte<width;byte++)bytes[at+byte]=value>>>(8*byte); } // 낮은 BYTE부터 지정 폭만 덮는다.
 // 같은 실제 Client/Player/Registry와 장기 callback owner를 유지하며 생성 자체는 소켓을 열지 않는다.
 export class MetaConnectionRuntime {
-    #client;#ui;#tcp;#udp;#host;#launching=false;#connectingState=false; // 현재 Client·UI/보호 서버 장치와 중복37/36·38 시작 guard다.
+    #client;#ui;#tcp;#udp;#host;#launching=false;#connectingState=false;#searching=false; // 현재 Client·UI/보호 서버 장치와 중복 상태 실행 guard다.
     #pumping=false;#active=0;#disposed=false;#pending=new Set();#disposal=null; // 수신 대여·동기 송신·비동기 OS 완료/최종 Client 반납을 구별한다.
     // 사용: new MetaConnectionRuntime(client,실제LanSocketPort,host,{progress,request,processState,tell,refreshInfo,options87,recreateHud,battleState,chatReceive}).
     constructor(client,channel,host,ui) {
@@ -57,6 +58,14 @@ export class MetaConnectionRuntime {
         const same=()=>{this.#live();if(this.#client.localStateGlobals().state()!==state||state.current[0]!==selected)throw new Error('로컬 접속 준비 중 현재 State 교체');}; // 대기 중 다른 실제 명령을 이전 결과로 덮어쓰지 않는다.
         const call=(body)=>{this.#active++;try{return body();}finally{this.#active--;}}; // 동기 UI/정리 callback에서 전체 Client 반납을 막는다.
         const pending=runLocalServerConnectionStateAsync(state,selected,{progress:(source,protocol)=>call(()=>this.progress(source,protocol)),closeDiscovery:()=>call(()=>{this.#udp.close();this.#client.connectionGlobals().disconnect(13);}),connect:(endpoint,port,challenge)=>this.connect(endpoint,port,challenge),localAddress:()=>this.#udp.localAddress(),request:(value)=>call(()=>this.#ui.request(value))},same).finally(()=>{this.#connectingState=false;});return this.#track(pending);
+    }
+    // 현재34/35의 같은 Client CRT와 실제 UDP12를 사용한다. 서버 존재 및 팔레트는 선택 시 실제 장치만 요구한다.
+    runLocalServerSearchState(selected) {
+        this.#live();const client=this.#client,state=client.localStateGlobals().state();if((selected!==34&&selected!==35)||state.current[0]!==selected||this.#searching)throw new Error('현재34/35 비중첩 검색 계약');const globals=localServerDiscoveryGlobals(client.localStateGlobals()),random=client.randomGlobals().crt;this.#searching=true;
+        const same=()=>{this.#live();if(client.localStateGlobals().state()!==state||state.current[0]!==selected)throw new Error('로컬 검색 준비 중 현재 State 교체');}; // 비동기 완료가 이전 State에 쓰지 못하게 한다.
+        const call=(body)=>{this.#active++;try{const result=body();same();return result;}finally{this.#active--;}}; // 동기 UI callback 뒤 현재 명령도 다시 확인한다.
+        const port=()=>client.nsInfoGlobals().rootServerBroadcastPort>>>0,hooks={progress:()=>call(()=>this.progress('Searching for local %s server.',true)),open:()=>this.#udp.open(port()),broadcast:(packet)=>this.#udp.broadcast(packet,port()),wall:()=>client.wallSeconds(),palette:()=>call(()=>{if(typeof client.changeFortPalette!=='function')throw new Error('검색의 실제 팔레트 장치 미연결');return client.changeFortPalette();}),serverWindowExists:()=>call(()=>{if(typeof this.#ui.localServerExists!=='function')throw new Error('검색의 실제 서버 존재 조회 미연결');return this.#ui.localServerExists();})};
+        const pending=(selected===34?startLocalServerSearchAsync(state,globals,random,hooks,same):continueLocalServerSearchAsync(state,globals,random,hooks,same)).then(()=>LocalMissionParentResult.Commit).finally(()=>{this.#searching=false;});return this.#track(pending);
     }
     // State37 어댑터다. 안내→현재12/13 닫기→현재 포트→내부 서버 실제 준비→다음38이며 공통 확정은 caller다.
     launchLocalServer() {
