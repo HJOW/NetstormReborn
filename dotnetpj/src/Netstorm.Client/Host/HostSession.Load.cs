@@ -35,7 +35,7 @@ public sealed partial class HostSession
     /// <summary>편집기 후반 UI의 실제 tail 정상 복귀다. 최종 공개(R9)에서만 소비한다.</summary>
     private bool _editorUiTailReady;
 
-    /// <summary>전체 Source Load와 후반 UI가 정상 복귀한 실제 공개 값이다. 부분 적재는 이 값을 쓰지 않는다.</summary>
+    /// <summary>전체 Source Load·후반 UI 또는 일반 전투 게임 모듈이 정상 복귀한 실제 공개 값이다. 로그인 완료/Player 참여와 구별한다.</summary>
     public bool NativeLoaded => _nativeLoaded;
     /// <summary>편집기 후반 UI 설치의 실제 한정 동기 범위다.</summary>
     public bool EditorUiInstalling => _editorUiInstalling;
@@ -54,6 +54,7 @@ public sealed partial class HostSession
     {
         ArgumentNullException.ThrowIfNull(hooks);
         if (_nativeLoaded) throw new InvalidOperationException("이미 공개된 세션 적재 중복");
+        if (_generalBattleRequest is not null) throw new InvalidOperationException("준비된 일반 전투의 캠페인 전체 적재 거부");
         if (_editorPrefixUiStarted || _editorUiStarted || _editorCheckpointStarted) throw new InvalidOperationException("편집기 설치 경로의 캠페인 적재 거부");
         Action[] steps = [NeedLoadStep(hooks.Building), NeedLoadStep(hooks.Motion), NeedLoadStep(hooks.RuntimeLoad), NeedLoadStep(hooks.Devastation), NeedLoadStep(hooks.CarrierDrop), NeedLoadStep(hooks.PriestPrayer), NeedLoadStep(hooks.Builder), NeedLoadStep(hooks.Placement), NeedLoadStep(hooks.Cursor)];
         foreach (Action step in steps) step();
@@ -67,6 +68,7 @@ public sealed partial class HostSession
     {
         ArgumentNullException.ThrowIfNull(prepareUi);
         if (_nativeLoaded) throw new InvalidOperationException("공개된 세션의 편집기 prefix 진입");
+        if (_generalBattleRequest is not null) throw new InvalidOperationException("일반 전투의 편집기 prefix 진입 거부");
         if (_editorPrefixUiStarted || _editorCheckpointStarted) throw new InvalidOperationException("편집기 prefix 한 번 설치 중복/이미 시작한 checkpoint");
         _editorPrefixUiStarted = true;
         _editorPrefixUiInstalling = true;

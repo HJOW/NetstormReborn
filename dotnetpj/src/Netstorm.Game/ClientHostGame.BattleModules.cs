@@ -1,0 +1,50 @@
+// 같은 실제 Runtime의 Editor 또는 일반 전투 게임 모듈을 원문 위치에 연결한다.
+namespace Netstorm.Client.Host;
+
+/// <summary>Editor checkpoint와 일반 전투의 State7 동기 범위를 구별하는 공통 Game 장치다.</summary>
+public sealed partial class ClientHostGame
+{
+    /// <summary>같은 실제 Runtime의 완료 Editor 또는 실행 중인 일반 전투 모듈 범위만 허용한다.</summary>
+    /// <param name="module">실제 호출 지점의 이름이며 종전 Editor 진단을 유지한다.</param>
+    private HostSession RequireNativeWorldModulePreparation(string module)
+    {
+        var session = _missionSession ?? throw new InvalidOperationException(module + " 준비의 실제 Session 미설치");
+        if (_missionRuntime is null || _missionRuntime.Released || !ReferenceEquals(_missionRuntime.Session, session)
+            || !ReferenceEquals(_gameplay.RequireSession(), session) || session.PlayerRecordViewsReleased)
+            throw new InvalidOperationException(module + " 준비의 같은 완료 checkpoint와 Runtime 필요");
+        if (session.GeneralBattleModulesPreparing) { session.RequireGeneralBattleModuleScope(); return session; }
+        if (!session.EditorCheckpointReady || session.EditorCheckpointRunning || !session.EditorWorldLoaded)
+            throw new InvalidOperationException(module + " 준비의 같은 완료 checkpoint와 Runtime 필요");
+        return session;
+    }
+
+    /// <summary>현재 State7 Session의 실제 건설·이동과 여섯 게임 모듈을 준비한다. Zone/로그인·상태 전환은 호출자가 이어간다.</summary>
+    public void PrepareNativeGeneralBattleModules(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!ReferenceEquals(_missionSession, session) || _missionRuntime is null || !ReferenceEquals(_missionRuntime.Session, session)
+            || !ReferenceEquals(session.LocalState, _localState) || !ReferenceEquals(session.Pool, _surfaceGlobals.Storage.Pool))
+            throw new ArgumentException("일반 전투 게임 모듈의 같은 Game/Session/Runtime 필요", nameof(session));
+        session.PrepareGeneralBattleModules(new()
+        {
+            Building = () =>
+            {
+                _ = RequireNativeWorldModulePreparation("Building");
+                (_missionBurning ?? throw new InvalidOperationException("일반 전투 Building의 실제 연소 owner 미설치")).PrepareConstruction();
+                // 일반 피해의 섬 정리는 같은 실제 건설/파편 후처리가 연결된 뒤에만 조립한다.
+                BindNativeGeneralDamageWorld(session);
+                var audio = _missionAudio ?? throw new InvalidOperationException("일반 전투 Building의 실제 비행 음향 미설치");
+                audio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());
+                session.BuildObjectCommandWorldDevices();
+            },
+            Motion = () =>
+            {
+                _ = RequireNativeWorldModulePreparation("Motion");
+                (_missionAudio ?? throw new InvalidOperationException("일반 전투 Motion의 실제 음향 owner 미설치")).BindDudeMotion(session, AssetTables.Definitions);
+                session.BuildCarrierEscapeWorldDevices();
+            },
+            Devastation = PrepareNativeDevastationWorld, CarrierDrop = PrepareNativeCarrierDropWorld, PriestPrayer = PrepareNativePriestPrayerWorld,
+            Builder = PrepareNativeBuilderWorld, Placement = PrepareNativePlacementWorld, Cursor = PrepareNativeCursorWorld,
+        });
+    }
+}

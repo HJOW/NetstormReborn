@@ -9,6 +9,8 @@ namespace Netstorm.Client.Host;
 /// <summary>RawCampaignParticles의 파편 외부 장치와 단독 미션의 원격 전용 방송을 소유한다.</summary>
 public sealed class HostMissionShrapnel : IDisposable
 {
+    /// <summary>같은 실제 건설 진행이 준비된 뒤 연결할 섬 정리 효과다.</summary>
+    private Action? _connectConstructionEffects;
     /// <summary>같은 공장·감시 쌍·전체 가상 삭제를 가진 실제 세션이다.</summary>
     private readonly HostSession _session;
     /// <summary>실제 clip/pitch를 읽는 같은 논리 표면이다.</summary>
@@ -25,7 +27,8 @@ public sealed class HostMissionShrapnel : IDisposable
     public ShrapnelFrameState FrameState { get; } = new();
 
     /// <summary>생성/입자 계산은 같은 실제 Host에 맡기고 현재 캡처·dirty·픽셀·음향만 공급한다.</summary>
-    public HostMissionShrapnel(HostSession session, Screen screen, RawShapeToBuffer capture, DirtyRegions dirty, Func<bool> viewBound, HostMissionAudio audio)
+    /// <param name="deferConstruction">일반 전투이면 건설 진행을 요구하는 섬 정리 연결만 Building 단계까지 지연한다.</param>
+    public HostMissionShrapnel(HostSession session, Screen screen, RawShapeToBuffer capture, DirtyRegions dirty, Func<bool> viewBound, HostMissionAudio audio, bool deferConstruction = false)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(screen); ArgumentNullException.ThrowIfNull(capture);
         ArgumentNullException.ThrowIfNull(dirty); ArgumentNullException.ThrowIfNull(viewBound); ArgumentNullException.ThrowIfNull(audio);
@@ -46,11 +49,19 @@ public sealed class HostMissionShrapnel : IDisposable
             },
             Release = static _ => { }, // 실제 bitmap/입자/객체의 소유권은 본체/Kernel에 있다.
         });
-        session.BuildDropIslandWorldDevices(packet =>
+        _connectConstructionEffects = () => session.BuildDropIslandWorldDevices(packet =>
         {
             if (!session.BridgeState.Mission) throw new InvalidOperationException("현재 파편 장치의 MP 실제 원격 연결 표 미설치");
             _broadcast.Send(packet.ToArray());
         }, audio.PlayEffectAt, static (expression, file, line) => throw new InvalidOperationException($"섬 정리 원본 진단: {expression} {file}:{line:x}"));
+        if (!deferConstruction) PrepareConstructionEffects();
+    }
+    /// <summary>현재 실제 건설 진행을 빌리는 섬 정리 효과를 한 번 연결한다. 일반 전투는 Building 단계에서 호출한다.</summary>
+    public void PrepareConstructionEffects()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var connect = _connectConstructionEffects ?? throw new InvalidOperationException("실제 섬 정리 효과 중복 준비 또는 앞선 실패");
+        _connectConstructionEffects = null; connect();
     }
     /// <summary>현재 clip 밖은 생략하며 clip 안인데 물리 표면 밖이면 원문 장치 불일치를 거부한다.</summary>
     public void Draw(ShrapnelPixel pixel)
@@ -65,6 +76,6 @@ public sealed class HostMissionShrapnel : IDisposable
     /// <summary>같은 Host의 파편을 표시 목록/장치가 남아 있을 때 반납한다.</summary>
     public void Dispose()
     {
-        if (_disposed) return; _session.ReleaseShrapnelWorld(); _disposed = true;
+        if (_disposed) return; _connectConstructionEffects = null; _session.ReleaseShrapnelWorld(); _disposed = true;
     }
 }

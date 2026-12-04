@@ -46,6 +46,7 @@ public sealed partial class ClientHostGame
                 sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals);
             // 같은 준비 factory의 일반 Fort 허용 모드를 보관하며 뒤 Editor 값 변화로 다시 추정하지 않는다.
             if (battle is null) session.BindExistingEditorUiEntry(_gameplay.World.Editor == 0);
+            else session.BindGeneralBattleEntry(battle);
             // 파일 재선택의 이름 변경/Notify가 첫 저장을 선택하기 전에 같은 실제 작업 namespace writer를 설치한다.
             var editor = _editor ?? throw new InvalidOperationException("Editor Session 실제 작업 장부 없음");
             session.BuildTemplateSaveDevices(storage.Types, editor.Workspace.Files.Writer(), () => _stateResources.ReadOnlyForts.Value);
@@ -64,7 +65,7 @@ public sealed partial class ClientHostGame
                 });
             session.BuildIslandPostPopDevices(storage.Types, assets.Frames); session.BuildWorldGraphDevices(storage.Types);
             session.WireTerrainPostPopGraph(); session.BuildPriestWorldDevices(MakeNativePriestEffects(audio, session));
-            burning = new(session, startup, _driver.Screen, storage.Types, assets.Definitions, assets.Shapes, assets.ShapeImage, audio, ColorSortInput.OwnerTables);
+            burning = new(session, startup, _driver.Screen, storage.Types, assets.Definitions, assets.Shapes, assets.ShapeImage, audio, ColorSortInput.OwnerTables, deferConstruction: battle is not null);
             var tree = menu.Tree;
             session.BuildProductionWorldDevices(new()
             {
@@ -105,25 +106,25 @@ public sealed partial class ClientHostGame
             // 실제 사제 피격도 같은 현재 Frame/HP·감시·연소 owner를 빌린다.
             session.BuildPriestDamageWorldDevices();
             // 실제 일반/건설 신전 피격도 같은 방어·삭제·연소·경고 UI를 빌린다.
-            BindNativeGeneralDamageWorld(session);
+            if (battle is null) BindNativeGeneralDamageWorld(session);
             // 상태·힐과 트리즌은 checkpoint 뒤 Devastation 준비에서 같은 Session에 연결한다.
             // 장기 Wind/후속 비행도 같은 현재 실제 표적·방향/Player 자료를 사용한다.
             session.BuildGunTargetWorldDevices(assets.Definitions);
             // 비행 제어/검색·피격도 기존 공통 본체/Host·실제 장기 소리와 현재 정지를 빌린다.
-            audio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());
+            if (battle is null) audio.BindFlyerWorld(session, () => _clientClock.Clock.IsPaused());
             // World 정기 사슬에도 같은 장기 다리 사건·끝 칸 변환을 연결한다.
             session.BuildBridgeEventWorldDevices();
             // 주변 Dude의 대피는 실제 현재 속도·정지/도착·음향과 같은 로컬 경로를 사용한다.
-            audio.BindDudeMotion(session, assets.Definitions);
+            if (battle is null) audio.BindDudeMotion(session, assets.Definitions);
             // 도착과 운반물 투하가 같은 현재 Motion/공간의 회피를 공유한다.
-            session.BuildCarrierEscapeWorldDevices();
+            if (battle is null) session.BuildCarrierEscapeWorldDevices();
             // 주문 검색·활성화·효과와 정기는 checkpoint 뒤 Devastation 준비에서 연결한다.
             // 보상/오벨리스크도 첫 Client의 현재 제외 목록·장기 난수와 실제 후처리를 빌린다.
             session.BuildGemRewardWorldDevices(_surfaceGlobals.Construction);
             // 같은 Kernel/Host의 전체 초기 사슬 뒤 원문 최외곽 실패 문맥을 등록한다.
             session.BuildKernelWorldDevices(WriteNativeDiagnosticLog);
             // CarrierDrop이 위임할 공통 명령은 같은 현재 소유권/피해/삭제 본체를 빌린다.
-            session.BuildObjectCommandWorldDevices();
+            if (battle is null) session.BuildObjectCommandWorldDevices();
             // 전체 게임 배치도 같은 Client의 현재 Player/Canon·장부와 별도 추가목록으로 준비한다.
             _ = _surfaceGlobals.Construction.PlacementPipeline();
             // Pickup도 같은 현재 Source와 실제 입력 큐/내용물 생성·장기 보충을 빌린다.

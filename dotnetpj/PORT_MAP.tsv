@@ -2770,3 +2770,6 @@ cpppj/src/o/RawPacketDelay.h	Netstorm.Net/RawPacketDelay.cs	ec0b6e9733664abc2e21
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.BattleSession.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.BattleSession.cs	798369eb46de2ba2c23119c185804a6c37822863	session
 cpppj/src/client/GameWorld.cpp	Netstorm.Game/ClientHostGame.BattleSession.cs	a3bea51fa0729e30332302799c4fdedf16effe93	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralBattle.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.BattleModules.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/GameWorld.cpp	Netstorm.Game/ClientHostGame.BattleModules.cs	a3bea51fa0729e30332302799c4fdedf16effe93	session

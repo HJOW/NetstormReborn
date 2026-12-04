@@ -6,14 +6,11 @@ namespace Netstorm.Client.Host;
 /// <summary>기존 Editor의 실제 건설 요청과 운반물 투하 장치를 준비한다.</summary>
 public sealed partial class ClientHostGame
 {
-    /// <summary>정상 완료된 checkpoint의 같은 세션에 건설 확정·요청과 CarrierDrop을 순서대로 설치한다.</summary>
+    /// <summary>완료된 Editor 또는 실행 중인 일반 전투 범위의 같은 세션에 건설 확정·요청과 CarrierDrop을 설치한다.</summary>
     /// <remarks>선택·마나 표시·회피는 같은 현재 세션을, 비용 표시는 같은 장기 Gump owner를 빌린다. 동맹 장치는 같은 Player·무시 목록·Tell·방송·상태 표시로 자동 설치한다. 재생 객체 조회/기록은 같은 장기 건설 owner의 실제 재생 상태를 잇는다.</remarks>
     public void PrepareNativeCarrierDropWorld()
     {
-        HostSession session = _missionSession ?? throw new InvalidOperationException("운반물 준비의 실제 Session 미설치");
-        if (_missionRuntime is null || !ReferenceEquals(_gameplay.RequireSession(), session)
-            || !session.EditorCheckpointReady || session.EditorCheckpointRunning || !session.EditorWorldLoaded)
-            throw new InvalidOperationException("운반물 준비의 같은 완료 checkpoint와 Runtime 필요");
+        HostSession session = RequireNativeWorldModulePreparation("운반물");
 
         // 선택 객체를 같은 현재 Session에 먼저 만들고 소유한다. 운반물 요청의 선택 수명 거부를 없앤다.
         EnsureNativeUserSelection(session, _surfaceGlobals.Storage.Types, _surfaceGlobals.Storage);

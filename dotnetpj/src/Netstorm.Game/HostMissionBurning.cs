@@ -33,7 +33,15 @@ public sealed class HostMissionBurning : IDisposable
     /// <summary>같은 실제SHP/현재raw 캡처를 원본대조와 후속 소비자에 빌린다.</summary>
     public RawShapeToBuffer Capture { get; }
     /// <summary>같은 실제 캡처·dirty 큐와 공통 표시 목록을 공유하는 건설 장치다.</summary>
-    public HostMissionConstruction Construction { get; }
+    public HostMissionConstruction Construction => _construction ?? throw new InvalidOperationException("실제 건설 모듈 준비 전 접근");
+    /// <summary>원문 Building 위치에서 생성하는 같은 실제 건설 자식이다.</summary>
+    private HostMissionConstruction? _construction;
+    /// <summary>일반 전투가 같은 실제 자산/음향을 나중에 인계할 생성 장치다. 호출 또는 반납 뒤 비운다.</summary>
+    private Func<HostMissionConstruction>? _constructionFactory;
+    /// <summary>같은 건설 진행을 요구하는 시설 업그레이드의 실제 후속 연결이다.</summary>
+    private Action? _constructionTail;
+    /// <summary>실제 건설 자식의 생성 완료 여부이며 연결 성공/NativeLoaded를 뜻하지 않는다.</summary>
+    public bool ConstructionPrepared => _construction is not null;
     /// <summary>같은 현재 캡처/dirty/표면을 사용하는 실제 파편 장치다.</summary>
     public HostMissionShrapnel Shrapnel { get; }
     /// <summary>같은 현재 시각/카메라·dirty/표면을 공유하는 실제 빔 장치다.</summary>
@@ -45,10 +53,11 @@ public sealed class HostMissionBurning : IDisposable
     public HostMissionEvilRay EvilRay { get; }
 
     /// <summary>같은 실제 타입/프레임·COL·SHP·소리장치를 세션의 단일연소 owner에 연결한다.</summary>
+    /// <param name="deferConstruction">일반 전투이면 건설 진행과 의존 장치를 실제 Source Building 단계까지 지연한다. 기존 미션/Editor는 생성 시 연결한다.</param>
     [SupportedOSPlatform("windows")]
     public HostMissionBurning(HostSession session, HostStartupScene startup, Screen screen,
         IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions,
-        IReadOnlyList<SquidDisplayShape> shapes, byte[] shp, HostMissionAudio audio, OwnerColorTableState ownerTables)
+        IReadOnlyList<SquidDisplayShape> shapes, byte[] shp, HostMissionAudio audio, OwnerColorTableState ownerTables, bool deferConstruction = false)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(startup); ArgumentNullException.ThrowIfNull(screen);
         ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(definitions); ArgumentNullException.ThrowIfNull(shapes);
@@ -140,13 +149,26 @@ public sealed class HostMissionBurning : IDisposable
             Release = static _ => { }, // 실제관리배열/등록/Kernel이 소유버퍼와객체를 반납한다.
         };
         session.BuildBurningWorldDevices(FrameState, _palette, () => _frame, hooks, audio.BulfHurt);
-        Construction = new(session, startup, screen, Capture, Dirty, () => _viewBound, audio, definitions);
+        _constructionFactory = () => new(session, startup, screen, Capture, Dirty, () => _viewBound, audio, definitions);
+        if (!deferConstruction) PrepareConstruction();
         session.BuildFlareWorldDevices(audio.PlayEffectAt);
-        session.BuildFactoryUpgradeWorldDevices(audio.FactoryUpgradeHooks((kind, text) => ErrorLog.Note($"미션 업그레이드 종류{kind}: {text}")));
-        Shrapnel = new(session, screen, Capture, Dirty, () => _viewBound, audio);
+        // 시설 업그레이드는 실제 건설 진행이 존재하는 위치까지 함께 지연한다.
+        Action upgrade = () => session.BuildFactoryUpgradeWorldDevices(audio.FactoryUpgradeHooks((kind, text) => ErrorLog.Note($"미션 업그레이드 종류{kind}: {text}")));
+        if (!deferConstruction) upgrade();
+        Shrapnel = new(session, screen, Capture, Dirty, () => _viewBound, audio, deferConstruction);
+        if (deferConstruction) _constructionTail = () => { upgrade(); Shrapnel.PrepareConstructionEffects(); };
         Lightning = new(session, startup, screen, Dirty, () => _viewBound, audio);
         FieryTail = new(session, startup, Dirty, Lightning);
         EvilRay = new(session, startup, screen, Dirty, () => _viewBound, audio, definitions, FieryTail.FrameState);
+    }
+    /// <summary>같은 실제 건설/진행 모듈을 한 번 생성한다. 일반 전투는 Source 준비의 Building 위치에서 호출한다.</summary>
+    public void PrepareConstruction()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (_construction is not null) throw new InvalidOperationException("실제 건설 모듈 중복 준비");
+        var create = _constructionFactory ?? throw new InvalidOperationException("실제 건설 모듈 생성 장치 누락 또는 앞선 실패");
+        _constructionFactory = null; _construction = create();
+        if (_constructionTail is { } finish) { _constructionTail = null; finish(); }
     }
     /// <summary>실제 프레임 준비 위치에서 현재 원문시각/프레임번호를 공급한다. 커널 실행은 수행하지 않는다.</summary>
     public void PrepareFrame(double now, uint frame)
@@ -196,6 +218,7 @@ public sealed class HostMissionBurning : IDisposable
     public void Dispose()
     {
         if (_disposed) return;
-        EvilRay.Dispose(); FieryTail.Dispose(); Lightning.Dispose(); Shrapnel.Dispose(); Construction.Dispose(); _session.ReleaseBurningWorld(); if (OperatingSystem.IsWindows()) _memory.Dispose(); _disposed = true;
+        _constructionFactory = null; _constructionTail = null;
+        EvilRay.Dispose(); FieryTail.Dispose(); Lightning.Dispose(); Shrapnel.Dispose(); _construction?.Dispose(); _session.ReleaseBurningWorld(); if (OperatingSystem.IsWindows()) _memory.Dispose(); _disposed = true;
     }
 }

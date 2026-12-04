@@ -21,9 +21,10 @@ public sealed class ClientNativeMetaEnterGameTests
 {
     /// <summary>예약된 State19가 공통 분배와 실제 소유자를 지나 검색으로 이어진다.</summary>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void FrameEntersMetaWorldAndSearches(bool reconnect)
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void FrameEntersMetaWorldAndSearches(bool reconnect, bool failModules)
     {
         using var temp = new EditorTempRoot();
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
@@ -58,6 +59,7 @@ public sealed class ClientNativeMetaEnterGameTests
         Set("_textEntry", new HostTextEntry(menu, windows, text, screen, () => 1, (_, _) => { }));
         Init("InitializeNativeChatEditing"); Init("InitializeNativeChatGeometry");
         game.BindNativeMapView(() => menu.CurrentMapView); Init("PrepareNativeRenderer"); Init("InitializeNativeGumpForms"); Init("InitializeNativeTextPictures"); Init("InitializeNativeProductionContext"); Init("InitializeNativeChatWindows"); Init("InitializeNativeMinimap"); Init("InitializeNativeHudDock"); Init("InitializeNativeUberRoot"); Init("InstallClientPacketDispatch");
+        Init("InitializeNativeObjectHints"); Init("InitializeNativeFloatingSp");
         var resources = Field<ClientStateResources>("_stateResources");
         var audio = new HostMissionAudio(startup, () => 1, resources.Music); audio.PushMute(); Set("_missionAudio", audio); Init("BindNativeSceneMusic");
         var workspace = new EditorCatalogWorkspace(new GameFileSystem(temp.Source, []), temp.Work);
@@ -154,11 +156,39 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.Same(source.Tcp, pin.Network.Tcp); Assert.False(source.Released);
         Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleSession(request));
         // 같은 실제 일반 전투 Session이 기존 메타 TCP/UDP와 표를 인계하며 새 내부 연결을 만들지 않는다.
+        var burning = Field<HostMissionBurning>("_missionBurning"); Assert.False(burning.ConstructionPrepared);
+        Assert.Throws<InvalidOperationException>(() => battle.PathStarter);
+        Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleModules(battle));
+        Assert.False(burning.ConstructionPrepared); Assert.False(battle.NativeLoaded);
+        Assert.Throws<InvalidOperationException>(() => game.PrepareNativeDevastationWorld());
+        Assert.Throws<InvalidOperationException>(() => battle.Load(new()));
+        Assert.Throws<InvalidOperationException>(() => battle.WithEditorPrefixUi(() => Assert.Fail("일반 전투에서 Editor prefix를 호출하면 안 된다")));
         using var transport = game.BindNativeCampaignTransport(battle, Field<HostMissionRuntime>("_missionRuntime"), pin.Network, CompositeTransportRole.LanClient);
         Assert.Same(source.Tcp, transport.SharedNetwork().Tcp); Assert.Same(source.Udp, transport.SharedNetwork().Udp);
         Assert.Same(source, transport.SharedNetwork().Lifetime); Assert.Same(transport, battle.CampaignTransport.Transport);
         Assert.Throws<InvalidOperationException>(() => transport.InternalTransport);
         using var handed = connections.PacketSources.Resolve(source.Udp.Connection(12)!);
         Assert.NotNull(handed); Assert.Same(transport, handed.Device); Assert.Same(source.Udp, handed.Network.Udp);
+        // 마지막 Cursor의 실제 표시 장치 누락은 앞선 건설·이동·Devastation을 보존하고 동기 범위만 닫는다.
+        if (failModules)
+        {
+            object renderer = Field<object>("_nativeRendererDevices"); Set("_nativeRendererDevices", null!);
+            try { Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleModules(battle)); }
+            finally { Set("_nativeRendererDevices", renderer); }
+            Assert.True(burning.ConstructionPrepared); Assert.False(battle.NativeLoaded); Assert.False(battle.GeneralBattleModulesPreparing);
+            Assert.NotNull(battle.PathStarter); Assert.Throws<InvalidOperationException>(battle.EnsureDevastationNotConnected);
+            Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleModules(battle));
+        }
+        else
+        {
+            uint known = gameplay.Player.PlayerKnown;
+            game.PrepareNativeGeneralBattleModules(battle);
+            Assert.True(burning.ConstructionPrepared); Assert.NotNull(battle.PathStarter); Assert.True(battle.NativeLoaded);
+            Assert.False(battle.GeneralBattleModulesPreparing); Assert.Equal(known, gameplay.Player.PlayerKnown);
+            Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleModules(battle));
+            Assert.Throws<InvalidOperationException>(() => game.PrepareNativeCursorWorld());
+        }
+        Assert.False(battle.EditorCheckpointReady); Assert.False(battle.EditorWorldLoaded);
+        Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span)); Assert.NotEqual(8u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));
     }
 }
