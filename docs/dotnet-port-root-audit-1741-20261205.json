@@ -1,0 +1,389 @@
+[
+  {
+    "cpp": "cpppj/src/o/RawChallengeLoginReply.cpp",
+    "csharp": "Netstorm.Client/ClientChallengeLoginReply.cs",
+    "initialCSharpCommit": "e8425549906aa9b286be13bb643ac68006daefc6",
+    "candidateInitialBase": "d5c033e159a9d35c278bb82c9866a5a7b0b7f353",
+    "status": "port",
+    "initialCppBlob": "5570a77433aaaaebb7f362d55c26bd146c012607",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientConnectionEndedReceiver.cs",
+    "initialCSharpCommit": "a5e9849f2951a4961095bba1d7515c44357170fb",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientMain.cpp",
+    "csharp": "Netstorm.Client/ClientContentIncomeSender.cs",
+    "initialCSharpCommit": "09c5ffa4e3828f68872fc702140ef79f888188f0",
+    "candidateInitialBase": "aed29e3d1540271664d155e80162d66ac0ac7d84",
+    "status": "port",
+    "initialCppBlob": "e201736848d4cfc985a781e0abb763d7fa89fd37",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientDiagnostics.cpp",
+    "csharp": "Netstorm.Client/ClientDiagnosticGlobals.cs",
+    "initialCSharpCommit": "e97c7328224fba18b3faa1c93006122140e9f796",
+    "candidateInitialBase": "b234f02e14fbdd224e8d19491114f16a56ae28ab",
+    "status": "port",
+    "initialCppBlob": "b1844608084b2941e67cef7a18950af0884d7001",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientDiagnostics.h",
+    "csharp": "Netstorm.Client/ClientDiagnosticGlobals.cs",
+    "initialCSharpCommit": "e97c7328224fba18b3faa1c93006122140e9f796",
+    "candidateInitialBase": "44e53bdcc098b994b23dcb27d421f041d50347a2",
+    "status": "port",
+    "initialCppBlob": "d766074ec887d44382acf6efe62a2a2c36b569ef",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/o/RawLocalServerDiscovery.cpp",
+    "csharp": "Netstorm.Client/ClientLocalServerDiscovery.cs",
+    "initialCSharpCommit": "981e143f4743885262a071a62dcf6976ed30e33c",
+    "candidateInitialBase": "eb680d67dbde6bbe7e909b34989f7820261a0be9",
+    "status": "port",
+    "initialCppBlob": "3200fc72be239d2564492bd22ba6ad1aa0200725",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/NativeLocalServerLaunch.cpp",
+    "csharp": "Netstorm.Client/ClientLocalServerLaunch.cs",
+    "initialCSharpCommit": "8286ebaa0b3b5a095c7e00b63d95b7e7844bd54d",
+    "candidateInitialBase": "dcf0013e7a637bc1a0d05f33c0fd8d226d7eb08e",
+    "status": "port",
+    "initialCppBlob": "5e3b6056f1053295da114da565b1e32bdf2dde7d",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/o/RawLocalServerDiscovery.cpp",
+    "csharp": "Netstorm.Client/ClientLocalServerSearch.cs",
+    "initialCSharpCommit": "6a43bb2331824724dcaf300fcc02c2955be68e27",
+    "candidateInitialBase": "eb680d67dbde6bbe7e909b34989f7820261a0be9",
+    "status": "port",
+    "initialCppBlob": "3200fc72be239d2564492bd22ba6ad1aa0200725",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientMetaBattleDescriptionReceiver.cs",
+    "initialCSharpCommit": "2236a3a4d4406f09a71daaaa74fea3daa1cf61fc",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/o/RawStateMetaBattleDescription.cpp",
+    "csharp": "Netstorm.Client/ClientMetaBattleDescriptionReceiver.cs",
+    "initialCSharpCommit": "2236a3a4d4406f09a71daaaa74fea3daa1cf61fc",
+    "candidateInitialBase": "899c934dcca17ce113218a4fe2a45ae059f22270",
+    "status": "port",
+    "initialCppBlob": "61544c6013f53c1689273af1e6b7919b784ac48e",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/NativeMetaConnectedState.cpp",
+    "csharp": "Netstorm.Client/ClientMetaBattleMaster.cs",
+    "initialCSharpCommit": "c0198c52d17963130c9aa6ca70819763200c671c",
+    "candidateInitialBase": "71636c9574801ce4f288783fcd32f1fea03fdc5a",
+    "status": "port",
+    "initialCppBlob": "c51aea14ca88070dfa4db6d0ca9518882e72bf26",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientMetaBattleOptions.cs",
+    "initialCSharpCommit": "02cd7e2d0d025baf87625a4a466a037e9e724163",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/NativeMetaBattleOptions.cpp",
+    "csharp": "Netstorm.Client/ClientMetaBattleOptions.cs",
+    "initialCSharpCommit": "02cd7e2d0d025baf87625a4a466a037e9e724163",
+    "candidateInitialBase": "d20f510c80dd758dd3e93f58fe0824b5d0e2e821",
+    "status": "port",
+    "initialCppBlob": "1b8e1063209e17ef19c98573a7043983df8a3501",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/o/RawPlayerNotification.cpp",
+    "csharp": "Netstorm.Client/ClientMetaCoreWeight.cs",
+    "initialCSharpCommit": "0a30998e99fc999481b93622f2df4503fbef44e3",
+    "candidateInitialBase": "c8f775b1049cfc7de6b46c50c948a3efbbbb1469",
+    "status": "port",
+    "initialCppBlob": "4fd3bd9a6757c9891c57f961fda12d08c742875f",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientMetaGameLogin.cs",
+    "initialCSharpCommit": "b5171d004420eee4fd16977a67d6de1f7a37cf3b",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientMetaGeometry.cs",
+    "initialCSharpCommit": "1998a08b9cfffaa73c2cf0046554371e2c6a51a1",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/NativeMetaGeometry.cpp",
+    "csharp": "Netstorm.Client/ClientMetaGeometry.cs",
+    "initialCSharpCommit": "1998a08b9cfffaa73c2cf0046554371e2c6a51a1",
+    "candidateInitialBase": "80abc3466fa06d4ac7dd892998ac4aca18acd082",
+    "status": "port",
+    "initialCppBlob": "263c89da08efd36938753077beace19000e7596a",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientMetaParticipantAdd.cs",
+    "initialCSharpCommit": "3ee67d7e20bbd4cc6f227da9cf09f2618ddeac26",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/NativeMetaParticipantCreate.cpp",
+    "csharp": "Netstorm.Client/ClientMetaParticipantAdd.cs",
+    "initialCSharpCommit": "3ee67d7e20bbd4cc6f227da9cf09f2618ddeac26",
+    "candidateInitialBase": "eefded86a5a7dcf1afff5a2e1c0ee25747ba242b",
+    "status": "port",
+    "initialCppBlob": "28afc65360563a4e930e8011248fcd1eeb7e3149",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientMetaParticipantName.cs",
+    "initialCSharpCommit": "0a30998e99fc999481b93622f2df4503fbef44e3",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/NativeMetaParticipantName.cpp",
+    "csharp": "Netstorm.Client/ClientMetaParticipantName.cs",
+    "initialCSharpCommit": "0a30998e99fc999481b93622f2df4503fbef44e3",
+    "candidateInitialBase": "b810ebe013128fcac1387008b58ff956c220d2b9",
+    "status": "port",
+    "initialCppBlob": "2645037a5f54449c2ae3d2e4ca0832cc228dfc61",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientMetaParticipantRemove.cs",
+    "initialCSharpCommit": "6b2abb26a59d89f33c3593cbcec9ce38fe549d9b",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/NativeMetaParticipantRemove.cpp",
+    "csharp": "Netstorm.Client/ClientMetaParticipantRemove.cs",
+    "initialCSharpCommit": "6b2abb26a59d89f33c3593cbcec9ce38fe549d9b",
+    "candidateInitialBase": "ce5d8878a9fc9e01fc4a206f5f41339f070744fe",
+    "status": "port",
+    "initialCppBlob": "3c360d4b076f84f4e3c7c5b32758604a84ae4a6f",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientMetaSailError.cs",
+    "initialCSharpCommit": "c87256a8acc5a60b2a41d59fc6881093ff5a25bf",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/NativeMetaSailError.cpp",
+    "csharp": "Netstorm.Client/ClientMetaSailError.cs",
+    "initialCSharpCommit": "c87256a8acc5a60b2a41d59fc6881093ff5a25bf",
+    "candidateInitialBase": "d479b400f471f3c97ae7008aeef2482be8b054bf",
+    "status": "port",
+    "initialCppBlob": "f5c2d3ce639aa91af220fc42f36f2e3748af565d",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientMetaVersion.cs",
+    "initialCSharpCommit": "a4273437800ba9ec8f9ae131e609c28d70fad781",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberLan.inc",
+    "csharp": "Netstorm.Client/ClientNativeBattleStarting.cs",
+    "initialCSharpCommit": "fd277f854d1cd3dfcc686a3520dcef7c3bc6f19d",
+    "candidateInitialBase": "7d38e666fdb7e571bab8a2f881bf8739d7cd6c90",
+    "status": "port",
+    "initialCppBlob": "440a3f98cd4e25d74c84a8c39612fc5c7e60d354",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientRootLoginReply.cs",
+    "initialCSharpCommit": "a5e9849f2951a4961095bba1d7515c44357170fb",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/o/RawRootLoginReply.cpp",
+    "csharp": "Netstorm.Client/ClientRootLoginReply.cs",
+    "initialCSharpCommit": "a5e9849f2951a4961095bba1d7515c44357170fb",
+    "candidateInitialBase": "d97301dc5ffef7abd58a701a06efa1dc9151fd77",
+    "status": "port",
+    "initialCppBlob": "ffc9dc72ea6a5bc9f8f1e29db836f2403e2b4e68",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Client/ClientStateBattleStart.cs",
+    "initialCSharpCommit": "60f8439d5f86131db10b89dfd6f668440cea9526",
+    "candidateInitialBase": "8defb347c7c894599f1c9ebf1ad7d55c98f35df0",
+    "status": "port",
+    "initialCppBlob": "e4370c3dce550ebb391590ae2642d516a9bc8e74",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/o/RawStateBattleStart.cpp",
+    "csharp": "Netstorm.Client/ClientStateBattleStart.cs",
+    "initialCSharpCommit": "60f8439d5f86131db10b89dfd6f668440cea9526",
+    "candidateInitialBase": "dc2d85be6e0b36d38dc0498a887815314e85aaeb",
+    "status": "port",
+    "initialCppBlob": "de8178c6ab717ae654464cdfc16c5a9bd0271f4e",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientMain.cpp",
+    "csharp": "Netstorm.Client/ClientSurfaceGlobals.Content.cs",
+    "initialCSharpCommit": "1db6cff8e5e38de60b61f91cc3374ff88a81506e",
+    "candidateInitialBase": "aed29e3d1540271664d155e80162d66ac0ac7d84",
+    "status": "port",
+    "initialCppBlob": "e201736848d4cfc985a781e0abb763d7fa89fd37",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawTraceLog.cpp",
+    "csharp": "Netstorm.Client/ClientTraceLog.cs",
+    "initialCSharpCommit": "e97c7328224fba18b3faa1c93006122140e9f796",
+    "candidateInitialBase": "968abf89afaf6a050d02404da98cea28036c6bd2",
+    "status": "port",
+    "initialCppBlob": "c89825c6a0ce290419626229307e18d6f502a8a3",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawTraceLog.h",
+    "csharp": "Netstorm.Client/ClientTraceLog.cs",
+    "initialCSharpCommit": "e97c7328224fba18b3faa1c93006122140e9f796",
+    "candidateInitialBase": "968abf89afaf6a050d02404da98cea28036c6bd2",
+    "status": "port",
+    "initialCppBlob": "d6e5e288e197d1f5bba7e114c227243d5b930e72",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/ExistingEditorCommitState.cs",
+    "initialCSharpCommit": "8f5920f46a3616e11669bdb6eadd3dad09f99e68",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/NativeCarrierPacketReceivers.cpp",
+    "csharp": "Netstorm.Client/NativeCarrierPacketReceivers.cs",
+    "initialCSharpCommit": "60711d91fbc6211113709eb73e6cc39447852ab4",
+    "candidateInitialBase": "9e8d57d50e37abfd97e199531edc18a0d96d12f0",
+    "status": "port",
+    "initialCppBlob": "0dc6ba9650520efffc5214f37313a915eabd0ad6",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/o/RawBombEffect.cpp",
+    "csharp": "Netstorm.Client/NativeCarrierPacketReceivers.cs",
+    "initialCSharpCommit": "60711d91fbc6211113709eb73e6cc39447852ab4",
+    "candidateInitialBase": "01ec27ae5da707128e6efeb718a1fe0563f0ceb3",
+    "status": "port",
+    "initialCppBlob": "9809aa0593d43ba52355ca1d029a0d8129b9003d",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/o/RawBombTimerPacket.cpp",
+    "csharp": "Netstorm.Client/NativeCarrierPacketReceivers.cs",
+    "initialCSharpCommit": "60711d91fbc6211113709eb73e6cc39447852ab4",
+    "candidateInitialBase": "2b5ee903c78defa10dbde959a63db11cb4adf8b7",
+    "status": "port",
+    "initialCppBlob": "3ec58c489ca25c3102c437e9f7208a68ec8b62e6",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/o/RawMeltdown.cpp",
+    "csharp": "Netstorm.Client/NativeCarrierPacketReceivers.cs",
+    "initialCSharpCommit": "60711d91fbc6211113709eb73e6cc39447852ab4",
+    "candidateInitialBase": "9e8d57d50e37abfd97e199531edc18a0d96d12f0",
+    "status": "port",
+    "initialCppBlob": "53567a68f248ea12d27d4119015c645ba71d260f",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/NativeConstructionPacketReceivers.cpp",
+    "csharp": "Netstorm.Client/NativeConstructionPacketReceivers.cs",
+    "initialCSharpCommit": "60711d91fbc6211113709eb73e6cc39447852ab4",
+    "candidateInitialBase": "9beb8f31d22d16cd870e671b0c9449e3588195ff",
+    "status": "port",
+    "initialCppBlob": "33f22878e21038957360fc72b661c0eaa94656a0",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/o/RawConstructionPacket.cpp",
+    "csharp": "Netstorm.Client/NativeConstructionPacketReceivers.cs",
+    "initialCSharpCommit": "60711d91fbc6211113709eb73e6cc39447852ab4",
+    "candidateInitialBase": "77a0c3a47d5e54547da7fb0bb242161c3cd8020b",
+    "status": "port",
+    "initialCppBlob": "aed5937421860a4aff1193501539bdf5586a6eaf",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/IntroMenu.cpp",
+    "csharp": "Netstorm.Client/RawIntroMenu.cs",
+    "initialCSharpCommit": "967666dbd0b08f944ff9e80d9bc95f5345cf85a7",
+    "candidateInitialBase": "388ef596cc1512a5b5b4575d76af8ee869bb63f6",
+    "status": "port",
+    "initialCppBlob": "bb7ac91d84381c1d7165bdf16fe82ef43af60c8f",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/SavedStateFileWrite.cpp",
+    "csharp": "Netstorm.Client/SavedStateFileWrite.cs",
+    "initialCSharpCommit": "d0466dd29636892a129dc2ae8fd9baf3fa9cdcab",
+    "candidateInitialBase": "c530861cfbef0caa482dd5e1c25694585a956407",
+    "status": "port",
+    "initialCppBlob": "483fee40c278ca252852e94b6c9e30e7089d820f",
+    "scope": "머리 주석·실제 공개 본체/호스트 연결부에 해당하는 최초 이식 대응이다. 파일 전체 또는 이후 CPP 변경 반영 완료를 뜻하지 않는다."
+  }
+]
