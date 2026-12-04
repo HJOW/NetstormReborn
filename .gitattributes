@@ -2711,3 +2711,9 @@ elecpj/tests/fixtures/udp-owner-cpp-20261204.tsv.json text eol=lf
 elecpj/tools/composite-transport-probe.cpp text eol=lf
 elecpj/tests/fixtures/composite-transport-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/composite-transport-cpp-20261204.tsv.json text eol=lf
+
+# Root 주소/로그인 응답의 같은 입력과 CPP 관측 해시를 보존한다.
+elecpj/tools/root-login-probe.cpp text eol=lf
+elecpj/tools/root-login-inputs.mjs text eol=lf
+elecpj/tests/fixtures/root-login-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-login-cpp-20261204.tsv.json text eol=lf

@@ -1,0 +1,15 @@
+{
+  "kind": "CPP RootServerEndpoint and RawRootLoginReply actual calls",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 38,
+  "sha256": "c4d79f908be4b92ca211561ac955e45cc9ddc06819980e36f404de1a461745e4",
+  "inputSha256": "196d523b6e0483ed0ed928a6a3d86993ff2cea97d4cb10e7d4a56a02e2ad0677",
+  "sources": {
+    "cpppj/src/client/RootServerEndpoint.cpp": "2a9b6200ffc43fdd53e43ea4fad7dd96ec81b60a12c9577849e30f4c06c01144",
+    "cpppj/src/o/RawRootLoginReply.cpp": "906846c7fe2c04c927795f8caf461d55eba8d900033c2e7fa810ae30ae677117",
+    "elecpj/tools/root-login-probe.cpp": "21486191a5d1c2f1184b9ebaf68b4e21134486a03a713b881902d9e39d953ce2",
+    "elecpj/tools/root-login-inputs.mjs": "70fbc286a424be61905674dd2f31ffda9ceae67adac67584a082d98debb795d5",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}
