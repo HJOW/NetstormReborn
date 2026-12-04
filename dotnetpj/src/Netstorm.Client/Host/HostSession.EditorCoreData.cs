@@ -9,7 +9,7 @@ public sealed partial class HostSession
     /// <summary>자연 post/editor 반환은 같은 본체가 판정하고, 선택된 무결성 불일치는 실제 PatchDiagnostic에 현재 sample을 쓴다.</summary>
     public void ReadExistingFortCoreData(uint slot, UIntBox? seed, bool minimum = false, Action? refreshRank = null)
     {
-        RequireEditorFileLifetime();
+        RequireNativeFortStreamLifetime();
         FortCoreDataLoad.Load(Templates, slot, minimum, new()
         {
             World = WorldGlobals, Player = MissionPlayer, Core = Gameplay.CoreData, LoadingDepth = _islandLoadingDepth,

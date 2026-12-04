@@ -61,19 +61,19 @@ public sealed partial class HostSession
     public HostExistingFortChildren BuildExistingFortChildren(RawFortObjectLoad objects, FortBadgesGlobalsOwner badges,
         FortTypeConversionStorage conversion, Action? refreshSp, Action? refreshTechnologyUi)
     {
-        RequireEditorFileLifetime(); ArgumentNullException.ThrowIfNull(objects); ArgumentNullException.ThrowIfNull(badges); ArgumentNullException.ThrowIfNull(conversion);
+        RequireNativeFortStreamLifetime(); ArgumentNullException.ThrowIfNull(objects); ArgumentNullException.ThrowIfNull(badges); ArgumentNullException.ThrowIfNull(conversion);
         if (!ReferenceEquals(objects.Pool(), Pool)) throw new ArgumentException("기존 Editor child 실제 Pool 불일치", nameof(objects));
         var state = new ExistingFortChildState();
         SquidRewardState reward = _surfaceStorage is { } storage && storage.UsesNativeTransmissionDevices() ? storage.RewardState() : RewardState;
         var money = new RawFortMoneyLoad(Pool.Edition, reward, TerrainBookkeeping, PlayerRecords,
-            () => { RequireEditorFileLifetime(); return _islandLoadingDepth.Value; }, value => _islandLoadingDepth.Value = value,
+            () => { RequireNativeFortStreamLifetime(); return _islandLoadingDepth.Value; }, value => _islandLoadingDepth.Value = value,
             state.Money, Sp, new()
             {
                 Assertion = line => throw new InvalidOperationException($"Fort Money 원문 진단:{line}"), LoadingDepthChanged = SetWorldLoadingDepth,
                 RefreshSp = () => (refreshSp ?? throw new InvalidOperationException("Fort Money 실제 SP 표시갱신 미연결"))(),
             });
         var meta = new RawFortMetaLoad(Pool, badges.RecordsMemory(),
-            () => { RequireEditorFileLifetime(); return _islandLoadingDepth.Value; }, value => _islandLoadingDepth.Value = value,
+            () => { RequireNativeFortStreamLifetime(); return _islandLoadingDepth.Value; }, value => _islandLoadingDepth.Value = value,
             state.Meta, new()
             {
                 Assertion = line => throw new InvalidOperationException($"Fort Meta 원문 진단:{line}"), LoadingDepthChanged = SetWorldLoadingDepth,
@@ -94,7 +94,7 @@ public sealed partial class HostSession
         // 각 selector는 본문 깊이/진단보다 먼저 현재 고정this와 실제 Client 값을 읽는다.
         void SelectMeta(uint slot)
         {
-            RequireEditorFileLifetime();
+            RequireNativeFortStreamLifetime();
             if (slot >= 9) throw new ArgumentOutOfRangeException(nameof(slot), "기존 Editor Meta 실제9슬롯 범위");
             state.Slot = slot; state.Meta.TemplatePresent = EditorTemplateManager(slot) != 0;
             state.Meta.TemplateSlot = unchecked((int)slot); state.Meta.LocalOwner = unchecked((int)MissionPlayer.TemplateOwner);
@@ -104,7 +104,7 @@ public sealed partial class HostSession
             slot => ReadFortObjectStreams(objects, slot, conversion),
             slot =>
             {
-                RequireEditorFileLifetime(); state.Money.TemplatePresent = EditorTemplateManager(slot) != 0;
+                RequireNativeFortStreamLifetime(); state.Money.TemplatePresent = EditorTemplateManager(slot) != 0;
                 state.Money.EconomyBlocked = Gameplay.SavedGameBox.Value; state.Money.ClientActive = MissionPlayer.PlayerKnown != 0;
                 state.Money.Difficulty = BattleOptions[0x0e]; money.LoadSelected(() => Templates.SelectMoney(slot));
             },

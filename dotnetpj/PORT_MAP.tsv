@@ -2786,3 +2786,5 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.BattleIslan
 cpppj/src/o/RawGunAngle.h	Netstorm.Core/Original/RawGunAngle.cs	e98bb51f0692c2d6c07abcc5aeb9a8949a922e17	port
 cpppj/src/o/RawCheckingDiagnostics.h	Netstorm.Core/Original/RawCheckingDiagnostics.cs	8b467ca03249dbc963ceaf8efdd35fa6e26986b7	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.PreparedObjectPackets.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Client/Host/HostSession.GeneralBattleFort.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
+cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.BattleFort.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session

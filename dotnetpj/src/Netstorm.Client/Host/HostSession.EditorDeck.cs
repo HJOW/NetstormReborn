@@ -9,7 +9,7 @@ public sealed partial class HostSession
     /// <summary>현재 고정 슬롯의 실제 Deck을 복원한다. FullDeck/비어 있는 stream/일반 복원 순서는 기존 부모가 선택하며 전체 World 완료를 표시하지 않는다.</summary>
     public void ReadExistingFortDeck(uint slot, FortTypeConversionStorage conversion)
     {
-        RequireEditorFileLifetime(); ArgumentNullException.ThrowIfNull(conversion);
+        RequireNativeFortStreamLifetime(); ArgumentNullException.ThrowIfNull(conversion);
         if (slot >= 9) throw new ArgumentOutOfRangeException(nameof(slot), "기존 Editor Deck 실제9슬롯 범위");
         List<TemplateWriteStream> streams = [];
         var restore = new DeckRestoreHooks
