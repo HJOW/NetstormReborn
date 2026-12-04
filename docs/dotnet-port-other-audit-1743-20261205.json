@@ -1,0 +1,432 @@
+[
+  {
+    "cpp": "cpppj/src/o/RawFileName.cpp",
+    "csharp": "Netstorm.Assets/RawFileName.Query.cs",
+    "initialCSharpCommit": "732f19eac5ce54a682898006cb419749f20b1118",
+    "candidateInitialBase": "c2d292277d843ecc690a11787b8892afad5143f2",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "ff0f68f92e03945b6ac225aa9d8396e71127f7c4"
+  },
+  {
+    "cpp": "cpppj/src/client/SoundSceneMusic.cpp",
+    "csharp": "Netstorm.Client/Audio/SceneMusicWorldQueries.cs",
+    "initialCSharpCommit": "47f4b64637c26c5e8741f136292663c8f5d42ab0",
+    "candidateInitialBase": "99b9d5e332d20a8962b8ef206f1bb6e807be36fc",
+    "status": "port",
+    "kind": "host-adapter",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "69e30468b42d4f07da86783328c03ebb3e491ee7"
+  },
+  {
+    "cpp": "cpppj/src/client/ClientMain.cpp",
+    "csharp": "Netstorm.Client/Audio/SceneMusicWorldQueries.cs",
+    "initialCSharpCommit": "47f4b64637c26c5e8741f136292663c8f5d42ab0",
+    "candidateInitialBase": "aed29e3d1540271664d155e80162d66ac0ac7d84",
+    "status": "port",
+    "kind": "host-adapter",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "e201736848d4cfc985a781e0abb763d7fa89fd37"
+  },
+  {
+    "cpp": "cpppj/src/client/ClientMain.h",
+    "csharp": "Netstorm.Client/Display/ClientPaletteGlobals.cs",
+    "initialCSharpCommit": "e1b924eac47a782d2a3f122904da9a1293f0f3a1",
+    "candidateInitialBase": "710b9647b89d10986cb4adccdb104b1731aa87a9",
+    "status": "port",
+    "kind": "host-adapter",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "a9262743774fdfcc14fdf09d8510d41ea62874e0"
+  },
+  {
+    "cpp": "cpppj/src/client/Screen.cpp",
+    "csharp": "Netstorm.Client/Display/ClientPaletteGlobals.cs",
+    "initialCSharpCommit": "e1b924eac47a782d2a3f122904da9a1293f0f3a1",
+    "candidateInitialBase": "b601503d0edaceed695568b843ef20b828463968",
+    "status": "port",
+    "kind": "host-adapter",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "3ab1f56328368db1e77a718a6ffe6ae05afe9d79"
+  },
+  {
+    "cpp": "cpppj/src/client/RawCameraCommit.cpp",
+    "csharp": "Netstorm.Client/Display/RawCameraCommit.cs",
+    "initialCSharpCommit": "5e2cb4344ec614ca61cda1575eff1e773d96be96",
+    "candidateInitialBase": "79bc9a06720e79577de526217ba1680b945dd05e",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "4a52a0a8116b75bc3ad2bdea33ee3a59946d43c6"
+  },
+  {
+    "cpp": "cpppj/src/client/RawCameraPresent.cpp",
+    "csharp": "Netstorm.Client/Display/RawCameraPresent.cs",
+    "initialCSharpCommit": "3ff5011243c8e6b613637ff07d5722b81ff509d0",
+    "candidateInitialBase": "d3c9707702b24aaf2274e451db52cad1b1f007f5",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "799bcc5fc4178521b44a0fb9718359ff1c4defba"
+  },
+  {
+    "cpp": "cpppj/src/client/DrawSubmission.cpp",
+    "csharp": "Netstorm.Client/Display/RawDrawSubmission.cs",
+    "initialCSharpCommit": "5ea116caf9a9f83e3865f7b68b8559d0cc51e6bd",
+    "candidateInitialBase": "f2a9f8880b5102f92d784ffd281104f50699aa10",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "37c28a2bce07423e96a447b4583e6e540126cf6c"
+  },
+  {
+    "cpp": "cpppj/src/client/RawRendererClouds.cpp",
+    "csharp": "Netstorm.Client/Display/RawRendererClouds.cs",
+    "initialCSharpCommit": "b97d6568b14b5ed6191fe2352d17620b537dd820",
+    "candidateInitialBase": "b05073df6f9b8dae3afe492ab5dc969361f25c51",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "523b930c761ac2a61bab2e8ad181b5e90d88bad3"
+  },
+  {
+    "cpp": "cpppj/src/client/RawRendererPrelude.cpp",
+    "csharp": "Netstorm.Client/Display/RawRendererPrelude.cs",
+    "initialCSharpCommit": "cb8301ff2363fab573c68898ee9fec9b32c4b80a",
+    "candidateInitialBase": "be33646d3004cbb12b7c5be11ea55ffe12860f15",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "71190e1a48106c47e07277461aab4e00eebb7b3d"
+  },
+  {
+    "cpp": "cpppj/src/client/ClientRendererFrame.cpp",
+    "csharp": "Netstorm.Client/Display/RawRendererViewport.cs",
+    "initialCSharpCommit": "00d14b5762aa905af5576c4fca8a83f0106f05a2",
+    "candidateInitialBase": "c254e7716b2d70b1d9a882503f45e6783ccd213d",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "24eba97b5680e6f902dedb1aacfa5e4af2175ad5"
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignFactoryDisplay.cpp",
+    "csharp": "Netstorm.Client/Display/RawTileSprites.cs",
+    "initialCSharpCommit": "68e6c9bfcd6840a2e40c4b3d89b4c134732e73a1",
+    "candidateInitialBase": "a0342fae99997f0ec711ca27a20f039a04ea1ddf",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "35381b4b17ebecf61dfab418df650c3b49f7406f"
+  },
+  {
+    "cpp": "cpppj/src/client/PaletteFileRead.cpp",
+    "csharp": "Netstorm.Client/Display/Screen.NativePalette.cs",
+    "initialCSharpCommit": "e1b924eac47a782d2a3f122904da9a1293f0f3a1",
+    "candidateInitialBase": "15a914d3f95c4d451d7760a208f863e71b439929",
+    "status": "port",
+    "kind": "host-adapter",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "358a73a7bae56a6df84ea1629785aa520f16c742"
+  },
+  {
+    "cpp": "cpppj/src/client/Screen.cpp",
+    "csharp": "Netstorm.Client/Display/Screen.NativePalette.cs",
+    "initialCSharpCommit": "e1b924eac47a782d2a3f122904da9a1293f0f3a1",
+    "candidateInitialBase": "b601503d0edaceed695568b843ef20b828463968",
+    "status": "port",
+    "kind": "host-adapter",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "3ab1f56328368db1e77a718a6ffe6ae05afe9d79"
+  },
+  {
+    "cpp": "cpppj/src/client/Renderer.cpp",
+    "csharp": "Netstorm.Client/Display/SoftwareCursorOverlay.cs",
+    "initialCSharpCommit": "ca5081b079aa6fed15b6260de3619eb62dc71e28",
+    "candidateInitialBase": "329d2ac691f8ca4665cc219163bc4aa4fed74cf9",
+    "status": "port",
+    "kind": "host-adapter",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "7176c95f33702eea732f09820412f26d51e01089"
+  },
+  {
+    "cpp": "cpppj/src/client/SpriteDraw.cpp",
+    "csharp": "Netstorm.Client/Display/SpriteAssetViews.cs",
+    "initialCSharpCommit": "fa8747695327d5e07715b53b02ee75fdfd43d50a",
+    "candidateInitialBase": "63f4293228230f94a53bd16c3a433b4eb9b9b6be",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "e7b3632393485cf7de12d0d73ba4f933b8170687"
+  },
+  {
+    "cpp": "cpppj/src/client/SpriteColorMaps.cpp",
+    "csharp": "Netstorm.Client/Display/SpriteColorBinding.cs",
+    "initialCSharpCommit": "b430023b6ac39f70c3a7a9da6a741a769aba3b97",
+    "candidateInitialBase": "1754e54613eed711fe90cf5a5c5138b6ee77362d",
+    "status": "port",
+    "kind": "host-adapter",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "2be8de2ec1a67a14febbafcdef5b420401c40449"
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignFactoryDisplay.cpp",
+    "csharp": "Netstorm.Client/Display/SpriteColorBinding.cs",
+    "initialCSharpCommit": "b430023b6ac39f70c3a7a9da6a741a769aba3b97",
+    "candidateInitialBase": "a0342fae99997f0ec711ca27a20f039a04ea1ddf",
+    "status": "port",
+    "kind": "host-adapter",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "35381b4b17ebecf61dfab418df650c3b49f7406f"
+  },
+  {
+    "cpp": "cpppj/src/client/SpriteHitPointBar.cpp",
+    "csharp": "Netstorm.Client/Display/SpriteHitPointBar.cs",
+    "initialCSharpCommit": "68d5722f77361c1eb981709482296319dd18b2c6",
+    "candidateInitialBase": "63f4293228230f94a53bd16c3a433b4eb9b9b6be",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "82ad7ad8cd20efb79a8d8a19f67d3791b278421d"
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignFactoryDisplay.cpp",
+    "csharp": "Netstorm.Client/Display/SpriteSessionState.cs",
+    "initialCSharpCommit": "4f4e752f006c84071ee3881068c4ad7a4a6f465a",
+    "candidateInitialBase": "a0342fae99997f0ec711ca27a20f039a04ea1ddf",
+    "status": "port",
+    "kind": "host-adapter",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "35381b4b17ebecf61dfab418df650c3b49f7406f"
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignFactoryDisplay.cpp",
+    "csharp": "Netstorm.Client/Display/SpriteVirtualAdditional.cs",
+    "initialCSharpCommit": "fab944b5effef869c0e9bf501a8106ca527d01a1",
+    "candidateInitialBase": "a0342fae99997f0ec711ca27a20f039a04ea1ddf",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "35381b4b17ebecf61dfab418df650c3b49f7406f"
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignFactoryDisplay.cpp",
+    "csharp": "Netstorm.Client/Display/SpriteVirtualFrames.cs",
+    "initialCSharpCommit": "bf50e02d63ff0e89670393186d7dd21e8ce247cc",
+    "candidateInitialBase": "a0342fae99997f0ec711ca27a20f039a04ea1ddf",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "35381b4b17ebecf61dfab418df650c3b49f7406f"
+  },
+  {
+    "cpp": "cpppj/src/client/ObjectHitVtables.inc",
+    "csharp": "Netstorm.Client/Display/SpriteVtableLookup.cs",
+    "initialCSharpCommit": "68f41b22d6ae46104c35ce594f79200693d6c69d",
+    "candidateInitialBase": "912ca8ac9aa6fb76a70d703c9a266a1766ab681c",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "440643aea43d04dcb1cbf8c6c2296a31a3352ecc"
+  },
+  {
+    "cpp": "cpppj/src/o/RawBattleOptionMutation.cpp",
+    "csharp": "Netstorm.Client/Gump/BattleOptionMutations.cs",
+    "initialCSharpCommit": "f5eaeb557ba0871521ba3167c1e4e0352b758ff8",
+    "candidateInitialBase": "77bc93f6650da700bf7adf05158a159e5d4918e7",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "eb0bc92cbdbcf6d23a06bcf6f51773be6929be00"
+  },
+  {
+    "cpp": "cpppj/src/o/RawBattleOptionSlots.cpp",
+    "csharp": "Netstorm.Client/Gump/BattleOptionSlots.cs",
+    "initialCSharpCommit": "65500b8402a7410e58b72cc70816725104837b07",
+    "candidateInitialBase": "cd5dc8f8cf100bb35df1d4e7f157cc4b2008e4ca",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "b89e9a99ae8ab67df354aecc99fa784ab089a2e8"
+  },
+  {
+    "cpp": "cpppj/src/o/RawBattleOptionText.cpp",
+    "csharp": "Netstorm.Client/Gump/BattleOptionTexts.cs",
+    "initialCSharpCommit": "f5eaeb557ba0871521ba3167c1e4e0352b758ff8",
+    "candidateInitialBase": "cd63f421c2e6db34ae3ec22f73f0e2be7fa328dd",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "4340a85f03e4266b034e1fbaf26e031cc6176e0d"
+  },
+  {
+    "cpp": "cpppj/src/client/KnowledgeSort.cpp",
+    "csharp": "Netstorm.Client/Gump/KnowledgeSort.cs",
+    "initialCSharpCommit": "aed7e80c7a24d34b08759d0a79fcde7c258790ea",
+    "candidateInitialBase": "05df64c0813645883be86297f145b7252672dd75",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "2c84e7af4d77ba0dccc7bcfa13d60e024cad946d"
+  },
+  {
+    "cpp": "cpppj/src/client/NativeBattleInfoInput.cpp",
+    "csharp": "Netstorm.Client/Gump/NativeBattleInfoInput.cs",
+    "initialCSharpCommit": "d59628ea611890950949ee1d08d48d222db71324",
+    "candidateInitialBase": "f18a7e1ce5ece3521760ae7ed0c029cb0e490280",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "ae7bcfa4f518b4e657a582c786adf57bb05b0595"
+  },
+  {
+    "cpp": "cpppj/src/client/NativeBattleInfoMenus.cpp",
+    "csharp": "Netstorm.Client/Gump/NativeBattleInfoMenus.cs",
+    "initialCSharpCommit": "aed7e80c7a24d34b08759d0a79fcde7c258790ea",
+    "candidateInitialBase": "78de23a7f744b15db91dc92f23c46cf9acc7285f",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "d47ec48c1d263ffa162fb36941b9bf782ff9b8c6"
+  },
+  {
+    "cpp": "cpppj/src/client/NativeMetaBattleDescription.cpp",
+    "csharp": "Netstorm.Client/Gump/NativeMetaBattleDescription.cs",
+    "initialCSharpCommit": "e9c1e517827d71a10821e7be35abe48fb9c974e8",
+    "candidateInitialBase": "a949d1358ac500213927d90aaef7f2040153aced",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "2fdee0ef8c9bc023bd6ee4e9686a5fcfffd6f0e2"
+  },
+  {
+    "cpp": "cpppj/src/client/RawMenuControls.cpp",
+    "csharp": "Netstorm.Client/Gump/NativeNsInfoDispatch.cs",
+    "initialCSharpCommit": "fffac53944445640a899a4b79864861973b0f789",
+    "candidateInitialBase": "68a9545e25b148e5d4910fe532c9ec4009be8702",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "0cd4aedba2388c7df94c2a1e795181b2abfbeb7a"
+  },
+  {
+    "cpp": "cpppj/src/client/NativeNsInfoInput.cpp",
+    "csharp": "Netstorm.Client/Gump/NativeNsInfoInput.cs",
+    "initialCSharpCommit": "9dc96fe543d0c1c489a39b1b59f4b69e6c71393a",
+    "candidateInitialBase": "4d408c76537c151eadbd686b657b512b81c1750b",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "d9b9e12be3e079665922fa16de92bba324ba1e11"
+  },
+  {
+    "cpp": "cpppj/src/client/NativePlayerInfoInput.cpp",
+    "csharp": "Netstorm.Client/Gump/NativePlayerInfoInput.cs",
+    "initialCSharpCommit": "65500b8402a7410e58b72cc70816725104837b07",
+    "candidateInitialBase": "1c565aece5bb094641d82447d9a1821392c8558d",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "eeb7f07b9b642fe1e3e6c9e92fc788d9c6a7bc09"
+  },
+  {
+    "cpp": "cpppj/src/client/RawStormPowerRefresh.cpp",
+    "csharp": "Netstorm.Client/Gump/StormPowerRefresh.cs",
+    "initialCSharpCommit": "5291c3cbd82446a243330621d91af3e2d1626c52",
+    "candidateInitialBase": "a0a17c4358f9bfcb4631e669d12fe2017551a418",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "d32490219fc5ca5cb5e097fb818265861e451f01"
+  },
+  {
+    "cpp": "cpppj/src/client/RawCameraPan.cpp",
+    "csharp": "Netstorm.Client/Input/RawCameraPan.cs",
+    "initialCSharpCommit": "52f749ef885267687b8d9a1f07bbd6738329b067",
+    "candidateInitialBase": "ddbfc6a093ca8f350a59bc2067ca6e6fcaaeb7a2",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "b082e8e38d370ee9b5e26522fa271c73b629c45d"
+  },
+  {
+    "cpp": "cpppj/src/client/RawEdgeScroll.cpp",
+    "csharp": "Netstorm.Client/Input/RawCameraPan.cs",
+    "initialCSharpCommit": "52f749ef885267687b8d9a1f07bbd6738329b067",
+    "candidateInitialBase": "72df1d73145ff3e6c814fa4cae54fcfe72cd4261",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "f6f91351ae58927d5e05386a89b1c74bd47093a2"
+  },
+  {
+    "cpp": "cpppj/src/client/SavedCameraKey.cpp",
+    "csharp": "Netstorm.Client/Input/RawSavedCameraKey.cs",
+    "initialCSharpCommit": "13fcc3f6cec20fa8b8e6fd6824602f71429e1958",
+    "candidateInitialBase": "e46d8981a8e3fa122d42520bc23418a92e1da287",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "79990351a84df27332e2aa8e2e70768c7c340f7e"
+  },
+  {
+    "cpp": "cpppj/src/client/CameraHome.cpp",
+    "csharp": "Netstorm.Core/Original/RawCameraHome.cs",
+    "initialCSharpCommit": "2e29f18a1ae727c8dbecdb61d3d56573129115f2",
+    "candidateInitialBase": "acf3df96857929c52a62b8f6699ffde3b66170b4",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "74c5cf0f23bcfb648e937915bae557118b14af53"
+  },
+  {
+    "cpp": "cpppj/src/client/ObjectCollection.cpp",
+    "csharp": "Netstorm.Core/Original/RawObjectCollection.cs",
+    "initialCSharpCommit": "5ea116caf9a9f83e3865f7b68b8559d0cc51e6bd",
+    "candidateInitialBase": "2507071122b0d743ec5d33f620399f786bc4c999",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "71c37d72039baa05fb80571468025eb3fe48bce9"
+  },
+  {
+    "cpp": "cpppj/src/client/RawSurfaceGump.cpp",
+    "csharp": "Netstorm.Core/Original/RawSurfaceStorage.Gump.cs",
+    "initialCSharpCommit": "ce979f3301942b60aa3ffcd3b91eb8d2fa60fff8",
+    "candidateInitialBase": "4ee69f4f8f38835ce5b48213e55d98e162636aba",
+    "status": "port",
+    "kind": "host-adapter",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "fee552010e858a3adf97d865d6c7602e3f0d3e49"
+  },
+  {
+    "cpp": "cpppj/src/client/TileGroupCollection.cpp",
+    "csharp": "Netstorm.Core/Original/RawTileGroupCollection.cs",
+    "initialCSharpCommit": "fdcebb8202ad41376ad0d7595160e4ff6b4754e7",
+    "candidateInitialBase": "f2a9f8880b5102f92d784ffd281104f50699aa10",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "778f6d0275dfc3c934630ed28eed654733170f27"
+  },
+  {
+    "cpp": "cpppj/src/o/RawPacketDelay.cpp",
+    "csharp": "Netstorm.Net/RawPacketDelay.cs",
+    "initialCSharpCommit": "8c2eddeea96207f93a5b2b625d9e72d73f738197",
+    "candidateInitialBase": "ec0b6e9733664abc2e214445840ce35947da90a2",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "2ee4c57c2a7b6595a491e5b3bb98934d6d1f0a63"
+  },
+  {
+    "cpp": "cpppj/src/o/RawPacketDelay.h",
+    "csharp": "Netstorm.Net/RawPacketDelay.cs",
+    "initialCSharpCommit": "8c2eddeea96207f93a5b2b625d9e72d73f738197",
+    "candidateInitialBase": "ec0b6e9733664abc2e214445840ce35947da90a2",
+    "status": "port",
+    "kind": "body-port",
+    "scope": "기존 C# 공개 본체/현재 소비자 연결부의 최초 이식 대응이다. CPP 파일 전체 이식 또는 이후 변경 전수 반영 완료를 뜻하지 않는다.",
+    "initialCppBlob": "d60872047b76ce29600c6a7445b9d0350358a214"
+  }
+]
