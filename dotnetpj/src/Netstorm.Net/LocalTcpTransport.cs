@@ -968,6 +968,27 @@ public sealed class LocalTcpTransport : IDisposable
         return false;
     }
 
+    /// <summary>동일 패킷 연결 객체가 소유하는 현재 실제 TCP 노드를 찾는다.</summary>
+    private Node RequireConnection(PacketConnection connection)
+    {
+        ArgumentNullException.ThrowIfNull(connection);
+        // 번호가 재배치되더라도 원래 실제 객체 주소로만 선택한다.
+        foreach (Node node in _nodes.Values) if (!node.Retired && ReferenceEquals(node.Connection, connection)) return node;
+        throw new InvalidOperationException("TCP의 실제 연결 노드 없음");
+    }
+
+    /// <summary>선택된 동일 연결의 실제 소켓만 닫고 노드 반납은 별도 효과에 남긴다.</summary>
+    public void CloseNativeConnection(PacketConnection connection) => CloseSocket(RequireConnection(connection));
+
+    /// <summary>실제 소켓을 닫은 동일 노드를 수신 깊이0에서 반납한다.</summary>
+    public void ReleaseNativeConnection(PacketConnection connection)
+    {
+        Node node = RequireConnection(connection);
+        if (node.Socket is not null || connection.Depth != 0)
+            throw new InvalidOperationException("TCP 실제 소켓 닫기와 수신 복귀 전에 노드 반납 금지");
+        node.Input.Clear(); node.Wire.Clear(); node.Aggregate.Clear(); node.Retired = true;
+    }
+
     /// <summary>현재 번호가 가리키는 같은 실제 소켓 노드의 패킷 연결을 빌린다.</summary>
     public PacketConnection? Connection(int id) =>
         _nodes.TryGetValue(id, out Node? node) && !node.Retired ? node.Connection : null;

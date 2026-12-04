@@ -22,7 +22,7 @@ public sealed class LocalTcpNativeReceiveTests
             var node = Assert.IsType<PacketConnection>(tcp.Connection(10)); int calls = 0;
             var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new()
             { Now = () => 123, Record = (_, _, _) => { }, Terminate = value => value.Flags |= 0x40,
-              Close = value => tcp.Close(unchecked((int)value.Sender)), Release = _ => { } });
+              Close = tcp.CloseNativeConnection, Release = tcp.ReleaseNativeConnection });
             dispatch.Version(0x16, 1, 0); dispatch.RequireLength(0x16, 8);
             dispatch.Register(0x16, (sender, connection, packet) =>
             {
