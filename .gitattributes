@@ -2722,3 +2722,8 @@ elecpj/tests/fixtures/root-login-cpp-20261204.tsv.json text eol=lf
 elecpj/tools/client-server-list-probe.cpp text eol=lf
 elecpj/tests/fixtures/client-server-list-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/client-server-list-cpp-20261204.tsv.json text eol=lf
+
+# compact Root 지연 큐의 실제 CPP 오류 관측과 도구 해시를 고정한다.
+elecpj/tools/root-compact-delay-probe.cpp text eol=lf
+elecpj/tests/fixtures/root-compact-delay-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/root-compact-delay-cpp-20261204.tsv.json text eol=lf

@@ -7,6 +7,7 @@ import {currentTransportToken,transportPollResult} from '../../../webpj/www/core
 import {EditorLocalTransport} from '../editor/editor-local-transport.js';
 import {LocalTcpTransport} from './local-tcp-transport.js';
 import {MissionNetwork,bindInheritedMissionNetwork,sharesMissionNetwork} from './mission-network.js';
+import {MetaConnectionRuntime} from './meta-connection-runtime.js'; // 메타 구현이 있는 경로에서는 실제 typed owner만 weak로 식별한다.
 const ROLE=CompositeTransportRole,SLOTS=22,PENDING=32; // 원문 역할과 정상/pending 표의 물리 폭이다.
 // 같은 현재 서버 참조를 조회하며 인계에서 값을 성공 상태로 바꾸지 않는다.
 function liveServer(source) { if(typeof source==='function')return()=>Boolean(source());if(source&&typeof source==='object'&&'value'in source)return()=>Boolean(source.value);if(typeof source==='boolean')return()=>source;throw new TypeError('복합 전송의 현재 server 참조 필요'); }
@@ -42,7 +43,7 @@ export class ElectronCompositeMissionTransport {
     // 현재 자기 coordinator/두 표/네 실제 owner 정체성을 확인한다.
     sharesNetwork(network) { return sharesMissionNetwork({tcp:this.#tcp,udp:this.#udp,lifetime:this.#inheritedNetwork,editor:this.#editor},network,this.#registry,this.#registrations,this); }
     // 같은 네트워크의 선택적 메타 owner만 weak로 식별하며 없는 메타를 만들지 않는다.
-    bindMetaSource(source) { this.#live();if(source&&(typeof source.sharedNetwork!=='function'||!this.sharesNetwork(source.sharedNetwork())))throw new Error('실제 Composite/Meta network 정체성 불일치');this.#metaSource=source?new WeakRef(source):null; }
+    bindMetaSource(source) { this.#live();if(source&&(!(source instanceof MetaConnectionRuntime)||!this.sharesNetwork(source.sharedNetwork())))throw new Error('실제 Composite/Meta network 정체성 불일치');this.#metaSource=source?new WeakRef(source):null; }
     // 현재 존재하는 같은 메타 owner만 반환한다.
     metaSource() { return this.#metaSource?.deref()??null; }
     // 새 TCP 소켓이 생기기 전에만 기존 장치의 MOD 정책을 고정한다.

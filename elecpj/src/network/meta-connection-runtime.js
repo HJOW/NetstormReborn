@@ -1,0 +1,55 @@
+// CPP MetaConnectionRuntime의 World 없는 TCP10/11·UDP12 owner와 Root 접속/로그인을 연결한다.
+import {installClientPacketDefaults} from '../../../webpj/www/core/client-campaign-transport.js';
+import {currentAllocationBytes} from '../../../webpj/www/core/current-allocation-bytes.js';
+import {coreTechnologyWeight} from '../../../webpj/www/core/raw-player-notification.js';
+import {LocalTcpTransport} from './local-tcp-transport.js';
+import {LocalUdpTransport} from './local-udp-transport.js';
+import {MissionNetwork} from './mission-network.js';
+import {resolveRootServerEndpoint} from './root-server-endpoint.js';
+import {installClientRootReplyReceiver} from './client-root-reply-receiver.js';
+// 지정한 x86 폭의 바이트만 쓴다. 현재 packet의 미작성 뒤 scratch를 지우지 않는다.
+function put(bytes,at,value,width=4) { if(at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('메타 요청 실제 쓰기 물리 부족');for(let byte=0;byte<width;byte++)bytes[at+byte]=value>>>(8*byte); } // 낮은 BYTE부터 지정 폭만 덮는다.
+// 같은 실제 Client/Player/Registry와 장기 callback owner를 유지하며 생성 자체는 소켓을 열지 않는다.
+export class MetaConnectionRuntime {
+    #client;#ui;#tcp;#udp; // 현재 Client·UI 전체 callback과 같은 실제 OS owner다.
+    #pumping=false;#active=0;#disposed=false;#pending=new Set();#disposal=null; // 수신 대여·동기 송신·비동기 OS 완료/최종 Client 반납을 구별한다.
+    // 사용: new MetaConnectionRuntime(client,실제LanSocketPort,host,{progress,request,processState,tell,refreshInfo,options87,recreateHud,battleState,chatReceive}).
+    constructor(client,channel,host,ui) {
+        for(const name of ['progress','request','processState','tell','refreshInfo','recreateHud','battleState','chatReceive'])if(typeof ui?.[name]!=='function')throw new TypeError('메타 연결의 실제 UI/Run 장치 누락:'+name); // 원문 전체 callback owner를 같은 수명으로 보유한다.
+        if(!(ui.options instanceof Uint8Array)||ui.options.length!==87||!client.playerRecords().initialized())throw new TypeError('메타 연결의 실제 Player/전역87BYTE 옵션 누락');this.#client=client;this.#ui=ui;
+        const record=client.packetRecordOwner(),hooks={now:()=>client.wallSeconds()>>>0,players:()=>client.playerRecords().records(),delay:client.packetDelays(),execution:client.executionLedger(),executionChannel:'meta',record:(node,packet,length)=>record.write(false,node,packet,length),sent:(node,packet,length)=>record.write(true,node,packet,length),terminate:(node)=>{node.flags|=0x40;},close:()=>{},release:()=>{}}; // 현재 Client만 캡처하고 Meta/이전 World를 시계·기록 장치에 저장하지 않는다.
+        this.#tcp=new LocalTcpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals());this.#udp=new LocalUdpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals(),this.#tcp.dispatch.registrations);installClientPacketDefaults(client,this.#tcp.dispatch);installClientRootReplyReceiver(client,host,this.#tcp.dispatch);
+        for(const [type,length] of [[0x16,0xffff],[0x1c,0xffff],[0x1f,12],[0x1e,14]]){this.#tcp.dispatch.version(type,1,0);this.#tcp.dispatch.requireLength(type,length);} // 공통 실제 observer/NULL receiver를 보존하고 메타의 길이/버전만 확정한다.
+    }
+    // 최종 반납 이후 새 OS 요청/송수신을 실행하지 않는다.
+    #live() { if(this.#disposed)throw new Error('메타 최종 owner 반납 뒤 호출'); }
+    // 실제 비동기 OS 요청을 끝까지 보유하고 caller의 실패를 최종 반납에서 중복 전파하지 않는다.
+    #track(promise) { this.#pending.add(promise);promise.then(()=>this.#pending.delete(promise),()=>this.#pending.delete(promise));return promise; }
+    // 실제 Node 주소만 식별하며 sender/현재 phase로 소유권을 추정하지 않는다.
+    ownsConnection(connection) { return this.#tcp.ownsConnection(connection)||this.#udp.ownsConnection(connection); }
+    // 같은 TCP/UDP/전체 callback owner만 배송한다. Node/주소/현재 슬롯을 다시 만들지 않는다.
+    sharedNetwork() { this.#live();return new MissionNetwork({tcp:this.#tcp,udp:this.#udp,lifetime:this}); }
+    // 현재 slot4의 flush→TCP Poll→UDP Poll이며 예외 뒤 guard를 반드시 반납한다.
+    pump() { this.#live();if(this.#pumping)throw new Error('메타 TCP/UDP 중첩 Poll 금지');this.#pumping=true;try{this.#tcp.flush();this.#tcp.poll();this.#udp.poll();}finally{this.#pumping=false;} }
+    // Native cleanup은 현재 실제 수신 외곽이 복귀하기 전 전체 owner를 반납하지 않는다.
+    callbackActive() { return this.#pumping; }
+    // endpoint 지역80BYTE/기본 포트를 먼저 해석한 뒤 실제 TCP10/11 선택과 LAN OS 정책을 사용한다.
+    connect(endpoint,port,challenge) {
+        this.#live();const selected=resolveRootServerEndpoint(endpoint,port,()=>this.#client.configuration().getInt('rootServerBasePort'));return this.#track((async()=>{try{return await this.#tcp.connectPeerText(selected.host,selected.port,challenge?11:10);}catch(error){if(!(error instanceof TypeError)&&!(error instanceof RangeError))throw error;this.#client.writeDiagnosticLog(9,'메타 로컬 endpoint 접속 거부: '+error.message+'\n');return false;}})());
+    }
+    // 같은 현재 Core/TYPE 합계를 원문18BYTE 요청에 쓰고 실제 observer/선택10/11로 보낸다.
+    sendRootLogin(connection) {
+        this.#live();this.#active++;
+        try{const client=this.#client,packet=new Uint8Array(78);currentAllocationBytes(packet);put(packet,0,1,1);put(packet,1,0x16,1);put(packet,2,0,2);put(packet,4,0,1);const serverSubscriber={value:0};client.nsInfoGlobals().readServerFields(client.localStateGlobals().state().phase[0x44/4]|0,undefined,undefined,serverSubscriber);put(packet,6,serverSubscriber.value,4);put(packet,5,1,1);put(packet,14,client.currentSubscriber(),4);const storage=client.surfaceStorage(),core=client.coreDataGlobals().read(client.gameplayGlobals().player,storage.ownerMode.challenge,{assertion:(line)=>client.writeDiagnosticLog(9,'Player.cpp Core 진단:'+line+'\n')});if(!(core instanceof Uint8Array))throw new RangeError('메타 요청의 실제 현재 Core 물리 누락');const weight=coreTechnologyWeight(core,{count:()=>storage.types.length,type:(index)=>({bit:storage.types[index].techBitIndex,level:storage.types[index].level})});put(packet,10,weight,4);return this.#tcp.sendMutable(connection,packet);}finally{this.#active--;}
+    }
+    // 원문 MetaRefresh(c6)는 별도 상태 요청/성공 ACK 없이 현재11로 같은 요청을 전송한다.
+    refreshZones() { return this.sendRootLogin(11); }
+    // 같은 번역 결과에서 첫 고정 %s만 TCP/IP로 치환하고 실제 현재 HTML에 전달한다.
+    progress(source,protocol=false) { this.#live();const text=this.#client.translate(source);this.#ui.progress(protocol?text.replace('%s','TCP/IP'):text); }
+    // 같은 전역87BYTE를 실제 메타/전투 caller가 빌린다.
+    get options() { return this.#ui.options; }
+    // 현재 공통 등록표의 진단/장기 Client 설치 facade다.
+    get dispatch() { return this.#tcp.dispatch; }
+    // 최종 Client 반납 전용이다. SharedNetwork를 인계한 World 전환에서는 등록 대여만 반납한다.
+    dispose() { if(this.#disposal)return this.#disposal;if(this.#pumping||this.#active||this.#tcp.dispatch.registrations.connectionCallbackActive())throw new Error('메타 callback 복귀 전 최종 반납 금지');this.#disposed=true;this.#disposal=(async()=>{const result=await Promise.allSettled([this.#tcp.dispose(),this.#udp.dispose()]);while(this.#pending.size)await Promise.allSettled([...this.#pending]);this.#client=this.#ui=null;const failed=result.find((entry)=>entry.status==='rejected');if(failed)throw failed.reason;})();return this.#disposal; } // 다른 Client/Source의 Registry 전체를 초기화하지 않는다.
+}

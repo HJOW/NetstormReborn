@@ -1,0 +1,12 @@
+{
+  "kind": "CPP compact1071 Root reply delay copy failure",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "sha256": "8c41aa9ef19186ba030c777b905850bdfed018f59cd028871b73e74f3137e635",
+  "sources": {
+    "cpppj/src/o/RawRootLoginReply.cpp": "906846c7fe2c04c927795f8caf461d55eba8d900033c2e7fa810ae30ae677117",
+    "cpppj/src/o/RawPacketDelay.cpp": "cf6c89ea51f2aeec0bc7dc2ec597d026b8c2f1c67fabfb8ea3ec38f45288e6ac",
+    "elecpj/tools/root-compact-delay-probe.cpp": "72bbf10538bddb41f2022549de24df8aef14e72ac3d8c4b959c5b365fa135eee",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}

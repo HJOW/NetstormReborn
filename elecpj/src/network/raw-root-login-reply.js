@@ -11,6 +11,8 @@ function networkWord(bytes,at) { return read(bytes,at,1)<<8|read(bytes,at+1,1); 
 function need(hook) { if(typeof hook!=='function')throw new Error('Root0Fh의 실제 수신 장치 미연결');return hook; }
 // 제공 R10.71의 version·양수 존·비음수 친구·정확한 선언 길이가 모두 맞을 때만3BYTE를 선택한다.
 function compact1071(packet) { if(read(packet,4,2)!==10||read(packet,6,2)!==71||signed(packet,10)<=0||signed(packet,11)<0)return false;const length=read(packet,12)+20+read(packet,10,1)*3+read(packet,11,1)*5;return length===read(packet,2,2)&&length<=packet.length; }
+// Client 지연 복제의 좁은 호환 경계에서 이미 완성된 실제10.71 응답을 구별한다. 원문 송신 observer는 별도로 유지한다.
+export function isCompact1071RootLoginReply(packet) { return compact1071(packet); }
 // 송신 방향은 진단 복귀 뒤 현재 필드를 재조회해47BYTE 길이의 하위WORD만 확정한다.
 export function observeRootLoginReply(packet,sending,assertion) {
     if(!sending)return;if(read(packet,12)===0xffffffff)need(assertion)('rootServerLen != (int)-1',0x3ac);if(read(packet,10,1)===255)need(assertion)('numChals != (char)-1',0x3ad);if(read(packet,11,1)===255)need(assertion)('numFriendsInChal != (char)-1',0x3ae);write(packet,2,read(packet,12)+20+signed(packet,10)*47+signed(packet,11)*5,2);
