@@ -2609,3 +2609,4 @@ cpppj/src/client/RawMenuLoading.inc	Netstorm.Client/Host/HostMissionLoading.cs	a
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MissionLoading.cs	d46d19343b6a1a0138f8dcfd700a2e707c997c7a	port
 cpppj/src/client/UberMeta.inc	Netstorm.Game/ClientHostGame.MetaLoginHooks.cs	8defb347c7c894599f1c9ebf1ad7d55c98f35df0	port
 cpppj/src/client/UberMeta.inc	Netstorm.Game/ClientHostGame.MetaConnectedHooks.cs	8defb347c7c894599f1c9ebf1ad7d55c98f35df0	port
+cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaRootLogin.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
