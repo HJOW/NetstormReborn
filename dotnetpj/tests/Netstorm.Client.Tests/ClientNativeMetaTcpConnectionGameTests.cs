@@ -79,6 +79,11 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                 // 실제 TCP가 같은 현재 등록표의 수신기를 부를 때까지 진행한다.
                 Assert.True(SpinWait.SpinUntil(() => { Frame(); return incoming != 0; }, TimeSpan.FromSeconds(5)));
                 Assert.Equal(42, incoming);
+                peer.Close();
+                // 실제 상대 종료도 지연 큐를 거쳐 현재 Game 등록과 다음 상태에 반영한다.
+                Assert.True(SpinWait.SpinUntil(() => { Frame(); return !connections.Registry.Owns(token); }, TimeSpan.FromSeconds(5)));
+                Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[10]);
+                Assert.Equal(20u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
                 game.Dispose(); disposed = true;
                 Assert.True(source.Released); Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[10]);
                 Assert.False(connections.Registry.Owns(token));
