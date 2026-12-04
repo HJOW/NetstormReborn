@@ -79,11 +79,12 @@ class RootSocketDevice {
             record.events.on('change',changed);changed();
         });
     }
-    // 실제 wildcard UDP/broadcast를 열고 첫 bind 실패 때만 SO_REUSEADDR 장치로 재시도한다.
-    async openDatagram(port) {
-        this.#unused();if(!Number.isInteger(port)||port<0||port>65535)throw new RangeError('R socket 포트 WORD 범위');this.#flags=0x22;
+    // 실제 wildcard UDP/broadcast를 연다. Root 기본은 첫 실패 뒤 주소를 재사용하며 Client는 첫 bind부터 재사용한다.
+    async openDatagram(port, reuseInitially=false) {
+        this.#unused();if(!Number.isInteger(port)||port<0||port>65535)throw new RangeError('R socket 포트 WORD 범위');if(typeof reuseInitially!=='boolean')throw new TypeError('UDP 초기 주소 재사용은 논리값이어야 합니다.');this.#flags=0x22;
         // 각 시도의 실제 객체를 분리해 이전 bind/close 이벤트가 새 핸들을 변경하지 않게 한다.
-        for(const reuseAddr of [false,true]){
+        for(let attempt=0;attempt<2;attempt++){ // Node는 실패한 bind 객체를 다시 열 수 없어 같은 옵션의 새 실제 소켓으로 재시도한다.
+            const reuseAddr=reuseInitially||attempt!==0; // 첫 옵션 값과 실제 시도 횟수를 구별해 Client도 두 번 bind한다.
             const socket=dgram.createSocket({type:'udp4',reuseAddr}),record=makeRecord(this,'udp',socket);this.#record=record;this.#opening=record;
             socket.on('message',(bytes,source)=>{
                 if(record.closed||record.chunks.length>=DATAGRAM_QUEUE_LIMIT||record.bytes+bytes.length>DATAGRAM_BYTE_LIMIT)return;
@@ -98,7 +99,7 @@ class RootSocketDevice {
                 if(this.#record!==record||record.closed)return false;
                 if(ready){socket.setBroadcast(true);this.#flags|=0x40;return true;}
                 const code=record.errorCode||10022;this.close();
-                if(reuseAddr){this.#fail(code);return false;}
+                if(attempt===1){this.#fail(code);return false;}
                 await record.closedPromise;
                 if(this.isOpen()||this.#opening)return false;
             }catch(error){if(this.#record===record){this.#fail(socketError(error));this.close();}return false;}

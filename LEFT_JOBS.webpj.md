@@ -6,9 +6,9 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-04 E1704 마감·사용자 일시 중지)
+### 0.1 현재 값 (2026-12-04 E1705 마감·잔여 작업 진행)
 
-**상태(2026-12-04):** 사용자 요청으로 E1704(개별 LAN bind/backlog31)를 검사·문서·로컬 커밋까지 마친 뒤 전체 잔여 작업 goal을 일시 중지했다. E1705에는 착수하지 않았다. 이번 기간(E1663~E1704)에 로컬 서버 EL-9a를 앱 내부 worker·최종 x64 배포 창 검사까지 마감했고(E1692), LAN 클라이언트 전송 EL-9b1~b5d2(TCP 바이트 보관부·MessagePort 세션·Client TCP owner·지연/MOD 입장·hostname·bind, E1693~E1704)를 이었다. 단위별 마감 문장은 [E1704 뒤 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261204-through-wb04-e1704) 0.1에 있다. 2026-12-04 사용자 지시로 Electron 전체는 완료 단위3회당1회(마지막 E1700~1702 Electron789, 다음 E1705)다. 전체 목표는 미완료이고 완료 단위마다 로컬 커밋하며 push하지 않는다.
+**상태(2026-12-04):** 사용자 goal 재개로 E1705(EL-9b6a host UDP 세션)를 완료했다. 보호 MessagePort의 실제 UDP bind/재시도·송수신/브로드캐스트·송신자 주소·문서별 자원 반납을 집중7/연관42·lint와 E1703~E1705 묶음 Electron801/801(600.785초)로 확인했다. [근거](docs/elecpj-lan-datagram-session-1705-20261204.md). 다음은 E1706(EL-9b6b1 renderer UDP 어댑터)이고 전체 목표는 미완료다. 단위마다 문서 갱신·로컬 커밋하며 push하지 않는다. 이전 E1663~E1704 마감 이력은 보관본에 있다.
 
 **재개 때 지킬 것(2026-12-03 goal 지시):** 실제 공격·포획·희생·승리의 자동 재현은 캠페인1-1~1-5·스커미시의 아군 AI로만 하고 다른 스테이지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설 검사는 진행한다. 물리 환경·모국어 사람 검수·DN 모딩 결과 대기는 새 근거 없이 완료로 바꾸지 않는다. 원본/CD·기존 분석 자료와 다른 세션의 dotnetpj 변경은 보존하고, 테스트/커밋 번호는 현재 로그에서 다시 확인하며 push하지 않는다.
 
@@ -68,16 +68,16 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 #### 다음 작업
 
-**일시 중지 인수인계(2026-12-04 사용자 요청·E1704 마감):** E1704까지 검사·문서·로컬 커밋을 마치고 goal을 일시 중지했다. 전체 목표는 미완료이며 E1705는 미착수다. [단위 기록](docs/elecpj-tcp-listen-1704-20261204.md)
+**재개 진행(2026-12-04 사용자 goal):** E1705를 검사·문서·로컬 커밋으로 마감하고 E1706부터 계속한다. 사제 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5/스커미시 아군 AI 범위만 자동 수행하고 나머지는 사용자 직접 확인으로 유지한다.
 
-- **재개 단위 E1705 — EL-9b6a host UDP 세션(7.4절):** `cpppj/src/client/LocalUdpTransport.cpp`의 UDP 슬롯12 장치를 메인 프로세스 `dgram` 세션(보호 MessagePort 연산)부터 이식한다 — Open의 SO_BROADCAST·주소 재사용·bind 실패 뒤 재시도, send/sendto 브로드캐스트, recvfrom 송신자 주소, close와 OS 오류 코드. 같은 단위에서 E1703~E1705 묶음 Electron 전체를 돌린다(정기 웹 차례 아님). 이어서 EL-9b6b UDP owner → EL-9b6c 앱 결합 → EL-9b7 MissionNetwork/MetaConnectionRuntime → EL-9b5d3 실제 게임 Client 생성/수명 연결, 이후 EL-9c~g → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13이다. 로비/전체 LAN 전투·Yes 재접속/복구는 아직 미완료다.
+- **다음 단위 E1706 — EL-9b6b1 renderer UDP 어댑터:** 실제 MessagePort의 UDP 완료를 데이터그램 경계·송신자20BYTE·4096BYTE 물리/짧은 버퍼 오류 접두를 보존하는 브라우저 폴링 장치로 연결한다. b6b는 b1 어댑터 → b2 현재12/Registry/등록표 owner·CPP 관측으로 나눈다. 이어 b6c 앱 결합 → b7 MissionNetwork/MetaConnectionRuntime → b5d3 실제 Client 수명 → EL-9c~g → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13이다.
 - **현재 구현/판정:** root57은 port45/adapt12/partial0/todo0이다. Client TCP 라이브러리·실제 MessagePort·현재 Node/Registry·observer·지연·MOD 입장·hostname·bind는 구현했지만 실제 게임 Client 결합이 남아 `LocalTcpTransport.cpp`는 partial이다. 대응표210행(port85/adapt21/partial4/todo87/skip12/-1)·경계57파일/직접 throw29곳·15파일(2026-12-04 정리 재실행).
-- **검사 주기:** Electron 전체는 완료 단위3회당1회(마지막 E1700~1702 789/789, 다음 E1705), 다음 웹 전체는 E1708 Node26·E1712 Node26→Node22다. 무거운 전체 검사와 실제 창 시험은 순차 실행한다.
+- **검사 주기:** Electron 전체는 완료 단위3회당1회(마지막 E1703~E1705 801/801, 다음 E1708), 다음 웹 전체는 E1708 Node26·E1712 Node26→Node22다. 무거운 전체 검사와 실제 창 시험은 순차 실행한다.
 - **경계/작업본:** 실제 OS 완료·소유권/종료를 유지하고 가짜 접속 성공이나 임의 flag로 통과시키지 않는다. WWW/웹 번들·원본/CD·다른 세션의 DN 변경은 보존했다. 검사 종료 뒤 고정은 해제했다. 재개 뒤 현재 Git/테스트 로그에서 번호를 다시 확인하고 push하지 않는다. 사용자 직접 플레이·물리 환경/언어 검수·DN 결과 대기는 유지한다.
 
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다. 끝낸 단위는 [완료 이력 요약](#e951-e1081)에 있다.
 
-1. **elecpj 진행 지점(E1704·일시 중지).** 로컬 서버 EL-9a(root57)는 E1692에서 끝났고 LAN 클라이언트 전송 EL-9b는 b1~b5d2까지 진행했다. 다음은 위 재개 단위 E1705(EL-9b6a)다. 편집 남은 확인(EL-8b3b2·EL-8b4d)은 LAN과 무관하다. Yes 재접속/복구는 EL-9e 뒤다.
+1. **elecpj 진행 지점(E1705·잔여 작업 진행).** 로컬 서버 EL-9a(root57)는 E1692에서 끝났고 LAN 클라이언트 전송 EL-9b는 b1~b5d2까지 진행했다. host UDP 세션(EL-9b6a E1705)도 완료했고 다음은 E1706(EL-9b6b1)이다. 편집 남은 확인(EL-8b3b2·EL-8b4d)은 LAN과 무관하다. Yes 재접속/복구는 EL-9e 뒤다.
 2. **M4 사용자 확인·제보 후속(3.1절).** 캠페인3-2~3-5·사제 훈련 ‘비밀’·튜토리얼 후반 목표 수행과 한국어 중간 안내·문장 검수, 신규3개 언어 문장 교정(3.9절)은 사용자 직접 확인으로 유지한다.
 3. **물리 환경 대기 — M5(3.2절).** 실제 모니터의 기본 모드 표시·향상 잠금, 모니터 이동/OS 배율, 와이드 전투 육안·청취. headless·원격 결과로 대신하지 않는다.
 4. **모딩 공통 적합성(3.7절14차).** DN MOD-2~4 결과가 나오면 같은 입력으로 대조한다.
@@ -158,7 +158,7 @@ webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따
 2. webpj는 대응표 검사와 기준선 뒤 변경을, elecpj는 `npm --prefix elecpj run port-map`·`run boundaries`를 확인한다. 경계 표지/오류가 있는 웹 소스가 바뀌면 판정 후 `node elecpj/tools/feature-boundaries.mjs --write`로 목록/정규화 해시를 갱신한다. 3.1절·7.4절의 순서와 선행 조건에 맞춰 기준선 cpppj 코드, 기존 시험, fixture, 단위 문서를 읽는다. 큰 단위는 공개 API 경계로 나눈다.
 3. 원본/클론·오라클 수집·별도 창 실행(**elecpj 창 실행 포함**)에는 AGENTS.md의 확인·예외 규칙을 적용한다. webpj·elecpj 이식에는 디컴파일 소스 분석이 필요 없다.
 4. 단위 문서에 근거 커밋·fixture/오라클·검사·실패와 교정·미연결 경계를 기록한다. 대응표(webpj는 web·base·status·메모, elecpj는 elec·base·status·note)와 해당 manifest를 갱신한다. 현행 인계에는 현재 값·다음 작업·검증과 해당 체크만 갱신하고 완료 항목 상세는 정리 때 이관한다.
-5. 각 작업 단위마다 집중 검사와 연관 검사를 수행한다. 실제 창 도구와 무거운 전체 회귀도 서로 순차 실행한다(E1696). **elecpj를 바꾸거나 공유 소스를 바꾼 단위는 집중·연관 검사와 lint를 통과시키며, Electron 전체는 완료 단위3회당1회만 수행한다(2026-12-04 사용자 지시). 현재 묶음 E1700~E1702는 최종789 전체로 검증했고 다음은 E1705다.** HJOW-Athlon에서는 완료된 작업 단위 4회마다 Node v26 전체 회귀를, 8회마다 Node v22 전체 회귀를 순차로 수행한다(동시 실행 금지). 다른 PC에서는 사용 가능한 최신 Node로 4회마다 전체 회귀를 수행하되, DESKTOP-HJOW처럼 10분 넘게 걸리는 전체 회귀가 어려운 PC에서는 다음 단위로 넘긴다는 기록을 남긴다. 신호 NaN 비트 대조 시험은 맨 위에 `import './nan-exact.mjs'`를 둔다(2026-11-19 사용자 지시).
+5. 각 작업 단위마다 집중 검사와 연관 검사를 수행한다. 실제 창 도구와 무거운 전체 회귀도 서로 순차 실행한다(E1696). **elecpj를 바꾸거나 공유 소스를 바꾼 단위는 집중·연관 검사와 lint를 통과시키며, Electron 전체는 완료 단위3회당1회만 수행한다(2026-12-04 사용자 지시). 현재 묶음 E1703~E1705는 최종801 전체로 검증했고 다음은 E1708이다.** HJOW-Athlon에서는 완료된 작업 단위 4회마다 Node v26 전체 회귀를, 8회마다 Node v22 전체 회귀를 순차로 수행한다(동시 실행 금지). 다른 PC에서는 사용 가능한 최신 Node로 4회마다 전체 회귀를 수행하되, DESKTOP-HJOW처럼 10분 넘게 걸리는 전체 회귀가 어려운 PC에서는 다음 단위로 넘긴다는 기록을 남긴다. 신호 NaN 비트 대조 시험은 맨 위에 `import './nan-exact.mjs'`를 둔다(2026-11-19 사용자 지시).
 6. `webpj/www` 소스를 바꾼 단위는 `npm --prefix webpj run lint`를 통과시킨 뒤 `npm --prefix webpj run build`로 번들(`www/dist/netstorm.bundle.js`)을 다시 만들어 함께 stage한다(번들 Git 추적, `tests/bundle-fresh.test.mjs`). 공유 소스를 바꿨다면 `npm --prefix elecpj run build`도 성공해야 한다(elecpj 번들은 Git 제외). 완료 후 당일 최대 번호를 확인하고 `YYYYMMDD-NN WB 요약`으로 로컬 커밋한다. 기존 커밋의 공동 작성자 표기와 AGENTS.md의 push 금지 규칙을 따른다.
 
 ### 0.6 제품 공통 요구
@@ -544,8 +544,10 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
         - 완료: EL-9b5d1 hostname 첫 IPv4(E1703, [근거](docs/elecpj-lan-name-1703-20261204.md) · [접속 기록](docs/elecpj-lan-name-external-access-1703-20261204.md)) · EL-9b5d2 개별 bind/backlog31·Root 기본4 보존(E1704, [근거](docs/elecpj-tcp-listen-1704-20261204.md)).
         - [ ] EL-9b5d3 실제 게임 Client 생성/수명 연결 — MissionNetwork/MetaConnectionRuntime/복합 전송 뒤 결합. 완료 기준: 앱 Client가 내장 서버에 실제 TCP로 접속·폐기되고 `LocalTcpTransport.cpp`를 port로 올릴 근거가 단위 문서에 남는다.
     - [ ] EL-9b6 UDP 탐색 전송 — LocalUdpTransport와 실제 데이터그램/검색·현재12 수명 접합. `LocalUdpTransport.cpp/.h`의 등록표 슬롯12 장치이며, 2026-12-04 정리 때 TCP 순서(E1694~E1697)에 맞춰 아래로 나눴다(단위 크기는 착수 때 조정 가능).
-      - [ ] EL-9b6a host UDP 세션(재개 E1705) — 메인 프로세스 `dgram`의 bind(SO_BROADCAST·주소 재사용·실패 뒤 재시도)·send/sendto 브로드캐스트·recvfrom 송신자 주소·close와 OS 오류 코드를 보호 MessagePort 연산으로 연다. 완료 기준: 실제 루프백 데이터그램 왕복·자원 반납 집중 검사와 renderer Node 비노출.
+      - [x] EL-9b6a host UDP 세션(E1705 완료) — 메인 프로세스 `dgram`의 bind(SO_BROADCAST·주소 재사용·실패 뒤 재시도)·send/sendto 브로드캐스트·recvfrom 송신자 주소·close와 OS 오류 코드를 보호 MessagePort 연산으로 연다. 완료: 실제 MessageChannel/UDP 집중7·TCP/UDP/포트/preload 연관42·lint·묶음 Electron801/801. [근거](docs/elecpj-lan-datagram-session-1705-20261204.md).
       - [ ] EL-9b6b UDP owner — 현재 슬롯12·같은 Registry/등록표·ReceiveOne/Poll(4096 상한·짧은 헤더 sentinel·observer0)·Send/SendMutable/Broadcast(observer1·2통지)·Close/수거·LocalAddress(E1703 첫 IPv4 재사용). 완료 기준: CPP UDP 관측 대조와 실제 데이터그램 수신·분배.
+        - [ ] EL-9b6b1 renderer 데이터그램 어댑터(E1706) — 실제 완료 기반 read/send·20BYTE source·오류 접두·문서 반납. 완료 기준: 실제 MessagePort/UDP 왕복 검사.
+        - [ ] EL-9b6b2 현재12 UDP owner — 같은 Registry/등록표·observer/수신/지연/수명과 CPP 관측. 완료 기준: CPP 대조와 실제 데이터그램 분배.
       - [ ] EL-9b6c 앱 결합 — 앱 내장 Root의 LAN 공지(E1686)를 같은 앱 Client UDP가 받아 서버 탐색에 쓴다. 완료 기준: 개발/최종 x64 앱의 실제 UDP 왕복·문서 교체/reload/종료 반납.
     - [ ] EL-9b7 미션/메타 연결 소유권 — MissionNetwork·MetaConnectionRuntime와 동일 transport/등록표 인계.
       - [ ] EL-9b7a MissionNetwork 인계 — `MissionNetwork.h` 묶음(TCP/UDP owner·lifetime·Composite·Editor)으로 메타에서 일반 전투로 같은 OS 노드/등록표를 넘긴다(재접속·주소 재작성 없음). 완료 기준: 인계·재진입 뒤 같은 owner/슬롯 유지 검사.
