@@ -24,6 +24,7 @@ public sealed class LocalTcpConnectionIdentityTests
         server.AssignConnection(-1, 1); Assert.Null(server.Connection(-1)); Assert.Same(pending, server.Connection(1));
         Assert.Equal(1u, pending.Sender); Assert.Equal(0x26u, pending.Flags);
         client.Close(10); Assert.NotEqual(0u, outgoing.Flags & 0x40); Assert.False(client.IsOpen(10));
+        Assert.True(client.OwnsConnection(outgoing)); _ = client.Poll(); Assert.False(client.OwnsConnection(outgoing));
     }
 
     /// <summary>수신 깊이가 남은 노드는 닫힘 표시만 하고 마지막 복귀 뒤 실제 소켓을 반납한다.</summary>

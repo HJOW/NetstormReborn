@@ -112,6 +112,9 @@ public sealed class LocalTcpTransport : IDisposable
         _lifetime = new(this, static owner => ((LocalTcpTransport)owner).ReleaseDevice());
     }
 
+    /// <summary>현재 칸과 무관하게 소켓 소유자가 보관하는 실제 노드다.</summary>
+    private readonly HashSet<Node> _ownedNodes = [];
+
     /// <summary>번호로 실제 노드를 찾는 현재 연결 목록이다.</summary>
     private readonly Dictionary<int, Node> _nodes = new();
 
@@ -337,7 +340,7 @@ public sealed class LocalTcpTransport : IDisposable
         };
         try { node.Connection.Received = _now(); node.Connection.Heartbeat = _now(); }
         catch { socket.Dispose(); throw; }
-        _nodes[id] = node;
+        _ownedNodes.Add(node); _nodes[id] = node;
         if (!initialPacket.IsEmpty)
         {
             byte[] copy = initialPacket.ToArray();
@@ -432,9 +435,10 @@ public sealed class LocalTcpTransport : IDisposable
     /// <summary>닫힌 리스너와 모든 닫힘 노드를 닫는다. 다른 끝·등록 공유는 건드리지 않는다.</summary>
     public void CloseAll()
     {
-        foreach (Node node in _nodes.Values)
-            node.Closed = true;
-        foreach (Node node in _nodes.Values)
+        foreach (Node node in _ownedNodes)
+            if (!node.Retired) node.Closed = true;
+        // 같은 실제 소유 노드의 닫기만 요청한다.
+        foreach (Node node in _ownedNodes)
             CloseReady(node);
         StopListening();
     }
@@ -731,7 +735,7 @@ public sealed class LocalTcpTransport : IDisposable
             };
             try { node.Connection.Received = _now(); node.Connection.Heartbeat = _now(); }
             catch { accepted.Dispose(); throw; }
-            _nodes[_nextPending] = node;
+            _ownedNodes.Add(node); _nodes[_nextPending] = node;
             _nextPending = _nextPending <= -PendingSlots ? -1 : _nextPending - 1;
         }
     }
@@ -920,6 +924,7 @@ public sealed class LocalTcpTransport : IDisposable
             }
             // 현재 Poll이 선택한 반납된 번호만 제거한다.
             foreach (int id in retired) _nodes.Remove(id);
+            _ownedNodes.RemoveWhere(node => node.Retired);
         }
         finally { pin?.Dispose(); }
     }
@@ -964,7 +969,7 @@ public sealed class LocalTcpTransport : IDisposable
     {
         ArgumentNullException.ThrowIfNull(connection);
         // 현재 소유 목록의 객체 주소를 비교하며 번호로 추정하지 않는다.
-        foreach (Node node in _nodes.Values) if (ReferenceEquals(node.Connection, connection)) return true;
+        foreach (Node node in _ownedNodes) if (ReferenceEquals(node.Connection, connection)) return true;
         return false;
     }
 
@@ -973,7 +978,7 @@ public sealed class LocalTcpTransport : IDisposable
     {
         ArgumentNullException.ThrowIfNull(connection);
         // 번호가 재배치되더라도 원래 실제 객체 주소로만 선택한다.
-        foreach (Node node in _nodes.Values) if (!node.Retired && ReferenceEquals(node.Connection, connection)) return node;
+        foreach (Node node in _ownedNodes) if (!node.Retired && ReferenceEquals(node.Connection, connection)) return node;
         throw new InvalidOperationException("TCP의 실제 연결 노드 없음");
     }
 
@@ -1052,7 +1057,7 @@ public sealed class LocalTcpTransport : IDisposable
     {
         long total = 0;
         // 반납 완료 노드는 과거 바이트를 세지 않는다.
-        foreach (Node node in _nodes.Values)
+        foreach (Node node in _ownedNodes)
         {
             if (!node.Retired)
                 total += node.Wire.Count - node.Sent + node.Aggregate.Count;
@@ -1069,7 +1074,7 @@ public sealed class LocalTcpTransport : IDisposable
         if (_disposed)
             return;
         _disposed = true;
-        foreach (Node node in _nodes.Values)
+        foreach (Node node in _ownedNodes)
         {
             try
             {
@@ -1080,7 +1085,7 @@ public sealed class LocalTcpTransport : IDisposable
             }
             node.Socket = null;
         }
-        _nodes.Clear();
+        _nodes.Clear(); _ownedNodes.Clear();
         try
         {
             _listener?.Close();
