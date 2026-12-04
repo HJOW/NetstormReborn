@@ -2791,3 +2791,8 @@ cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.Battle
 cpppj/src/client/CampaignTemplateStorage.cpp	Netstorm.Client/Host/CampaignTemplateStorage.ImageRead.cs	be567d46b5eca30d2a1421af78d49125add1ff6a	port
 cpppj/src/client/CampaignTemplateStorage.cpp	Netstorm.Client/Host/CampaignTemplateStorage.RemoteImage.cs	be567d46b5eca30d2a1421af78d49125add1ff6a	port
 cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.BattleFort.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	session
+cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Client/Host/HostSession.GeneralBattlePackets.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
+cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.BattlePackets.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
+cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.BattlePackets.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
+cpppj/src/o/BaseFile.cpp	Netstorm.Core/Original/RawBaseFileReadOnly.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port
+cpppj/src/client/RawNormalTerrainWorldBinding.cpp	Netstorm.Client/Host/HostSession.PlayerWorld.cs	f7f58f5a19cffe2d0af94e6b484c0145be0e45e1	session

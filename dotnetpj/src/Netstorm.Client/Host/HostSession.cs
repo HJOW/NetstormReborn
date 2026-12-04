@@ -2272,7 +2272,8 @@ public sealed partial class HostSession
         var carrierHooks = RawCarrierPostPop.MakeCarrierPostPopHooks(
             Pool,
             terrainPostPop,
-            static _ => { },
+            // Native의 같은 Session 사제 +CC를 선택하며 기존 독립 부분 조합의 경계는 유지한다.
+            sid => { if (_surfaceStorage?.UsesNativeTransmissionDevices() == true) PriestWorld.CheckCarrier(sid); },
             // 적재 중 지면 받침 소유자 갱신은 같은 월드의 실제 섬 후처리로 실행한다. 근거: cpppj RawCampaignSession.cpp 1198행의 claimGround 조립이다.
             // 2026-11-19 0.636에서 R4-4 펜스 Pop용으로 연결했다. Flags1 0x400 표식이 있는 적재가 대상이며 간헐천은 제외된다.
             (x, y, owner) => (_islandPostPop ?? throw new InvalidOperationException("지면 소유자 섬 후처리 미연결")).SetSupportOwner(x, y, owner));
@@ -2351,6 +2352,8 @@ public sealed partial class HostSession
         _vortexAssetPostPop = body;
         terrainPostPop.SetAssetPostPop(body);
         _livePostPop?.SetAssetPostPop(body);
+        // Player 공통 Pop이 먼저 생긴 경우에도 같은 실제 Session 운반체를 공개한다.
+        if (_surfaceStorage?.UsesNativeTransmissionDevices() == true) _livePostPop?.SetCarrierPostPop(carrier);
         // 간헐천 정기 분배를 공장 분배보다 먼저 둔다. 공장 사슬이 간헐천 사슬을 감싸므로 해제 순서는 공장이 먼저다.
         // 2026-11-19 0.634에서 R4-4 간헐천 정기용으로 추가했다.
         BuildGeyserRegularDevices(types);

@@ -188,7 +188,7 @@ public sealed partial class HostPriestWorldLiveTests
     public void DeveloperDudeCreateStopsAtActualMissingPostPopAfterEarlierWrites()
     {
         var (session, _, _) = DeveloperScene(); uint free = session.Pool.FreeCount; uint random = session.Crt.State();
-        Assert.Equal("현재 가상 후처리 몸체 미복원", Assert.Throws<InvalidOperationException>(() => Developer(session, "create 70 0")).Message);
+        Assert.Equal("현재 가상 후처리 몸체 미복원: SID 15000, TYPE 70, 가상표 0x00508cc8", Assert.Throws<InvalidOperationException>(() => Developer(session, "create 70 0")).Message);
         Assert.Equal(free - 1, session.Pool.FreeCount); Assert.Equal(random, session.Crt.State()); int found = 0;
         // 실패 전에 Pop된 실제 Dude 슬롯을 찾아 부분 효과를 확인한다.
         for (int sid = 1; sid < session.Pool.Capacity; sid++) if (session.Pool.Slot(sid)[10] == 70 && (session.Pool.Slot(sid)[11] & 5) == 0) { found++; Assert.Equal(20, BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(sid)[14..])); Assert.Equal(20, BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(sid)[18..])); }

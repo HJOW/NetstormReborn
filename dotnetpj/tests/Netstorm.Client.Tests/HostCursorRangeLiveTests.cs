@@ -102,6 +102,8 @@ public sealed partial class HostPriestWorldLiveTests
         var screen = new Screen(4, 2);
         var driver = new HostFrameDriver(screen, new InputQueue());
         using var game = new ClientHostGame(driver, HostOptions.Parse([]));
+        // 실제 진단을 별도 스트림에 보관해 검사 실행기의 표준 출력 JSON과 섞이지 않게 한다.
+        using var diagnostic = new MemoryStream(); game.NativeOptions.Trace.Log.Stream = diagnostic;
         // 만들기 전에는 선택 수명 경계에서 명시 실패한다.
         Assert.False(session.HasActiveSelection);
         Assert.Throws<InvalidOperationException>(() => session.SelectViaActiveSelection((uint)priest, 0, 0));
@@ -109,6 +111,7 @@ public sealed partial class HostPriestWorldLiveTests
         _ = game.EnsureNativeUserSelection(session, scene.Types, scene.Surface.Storage);
         var failure = Assert.Throws<InvalidOperationException>(() => session.SelectViaActiveSelection((uint)priest, 0, 0));
         Assert.DoesNotContain("사정거리", failure.Message);
+        Assert.Contains("SID " + priest, System.Text.Encoding.Latin1.GetString(diagnostic.ToArray()));
         // 같은 실제 풀에 사정거리 표시 객체가 살아 있다.
         Assert.Contains(Enumerable.Range(5, session.Pool.Capacity - 5),
             sid => session.Pool.Slot(sid)[10] == 104 && (session.Pool.Slot(sid)[11] & 3) == 0);
