@@ -77,7 +77,11 @@ public sealed class ClientNativeMetaWorldGameTests
             byte[] packet = new byte[20]; packet[0] = 1; packet[1] = 0x23; packet[2] = 20; packet[4] = 2; packet[5] = 2;
             Assert.True(transport.Send(9, packet)); transport.Flush(); Assert.Equal(1, transport.Poll());
             uint sid = BinaryPrimitives.ReadUInt32LittleEndian(challenge.Battle(2).Span[0x20..]); Assert.NotEqual(0u, sid);
-            Assert.Equal(challenge.BattleType, session.Pool.Slot((int)sid)[10]); session.DestroyWorldObject((int)sid, 0);
+            Assert.Equal(challenge.BattleType, session.Pool.Slot((int)sid)[10]);
+            // 같은 실제 전투 객체를 받은 뒤 제품의 현재 화면 수집·그리기 경로를 실행한다.
+            game.NativeRenderer.InvalidateAll();
+            typeof(ClientHostGame).GetMethod("RenderMissionWorldFrame", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+            session.DestroyWorldObject((int)sid, 0);
             transport.CloseRoom(); session.ReleasePlayerRecordViews(); transport.Dispose();
         }
         finally { game.Dispose(); }
