@@ -27,6 +27,7 @@ import {ClientChatWindowGlobals} from '../../webpj/www/core/client-chat-window-g
 import {clearMetaZoneRecords,clearMetaZoneMarker} from '../../webpj/www/core/raw-meta-zone-cleanup.js';
 import {makeLocalServerDiscoveryPacket} from '../src/network/local-server-discovery.js'; // 실제 UDP66h의 검색/공지 입력을 작성한다.
 import {ClientRandomGlobals} from '../../webpj/www/core/random.js'; // 실제 Client와 같은 CRT 소유자를 검사한다.
+import {RawLocalMissionState} from '../../webpj/www/core/raw-local-mission-state.js'; // 같은144BYTE 공통 확정으로 실제 비동기 부모를 진행한다.
 // 같은 제품 main OS 장치만 사용하고 접속/Ready 성공값을 주입하지 않는다.
 const require=createRequire(import.meta.url),{RootSocketDevice}=require('../main/root-socket-device.js'),{LanSocketSession}=require('../main/lan-socket-session.js'),{LocalRootService}=require('../main/local-root-service.js'),{ClientRootServerListFile}=require('../main/client-root-server-list.js');
 // 실제 main 제공자를 보호 IPC와 같은 구조로 연결한다. Windows 창 선택은 별도 실제 창 검사에서 확인한다.
@@ -79,6 +80,17 @@ test('검색34는 실제 같은 Client 포트에 UDP를 열고 내장 Root의 �
     assert.equal((await service.start({port,broadcastPort})).phase,'running');s.ns.rootServerBroadcastPort=broadcastPort;s.client.randomGlobals=()=>random;s.client.changeFortPalette=()=>{palette++;};s.client.menu=()=>({runNativePacketState:()=>{received++;}});
     const runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui));state.current[0]=34;assert.equal(await runtime.runLocalServerSearchState(34),'Commit');assert.equal(state.immediate[0],35);assert.equal(palette,1);assert.equal(runtime.sharedNetwork().udp.isOpen(),true);
     await until(()=>{runtime.pump();return received>0;});assert.equal(state.current[0],36);assert.equal(state.current[12],port);assert.ok(s.records.some((row)=>row[0]&&row[2][1]===0x66&&row[2][4]===0));assert.ok(s.records.some((row)=>!row[0]&&row[2][1]===0x66&&row[2][4]===1));assert.deepEqual(s.progress,['Searching for local TCP/IP server.']);assert.equal(s.game.player.playerKnown,0);assert.deepEqual(s.players.records(),s.playersBefore);
+});
+
+test('비동기 공통 Poll/Run은 실제 검색34→35→UDP 발견36→TCP11의 확정 순서를 보존한다',async(t)=>{
+    const s=scene(t),service=s.service(),port=await choosePort(s),broadcastPort=await choosePort(s,true),state=s.local.state(),trace=[],random=new ClientRandomGlobals();let pending; // 같은 Client CRT와 실제 수신이 요청한 Run만 보관한다.
+    await service.start({port,broadcastPort});s.client.randomGlobals=()=>random;s.client.changeFortPalette=()=>trace.push('palette');s.ns.rootServerBroadcastPort=broadcastPort;s.host.localRoot={exists:()=>findLocalRoot(s.user,{native:async()=>false})};
+    const runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui)),live=()=>{runtime.sharedNetwork();assert.equal(s.client.localStateGlobals().state(),state);}; // 같은 Runtime과 현재 Client의 물리 수명을 검사한다.
+    const machine=new RawLocalMissionState(state,{player:s.game.player,metamap:0,metaRebuild:0,metaRefresh:0},{logState:(value)=>trace.push(value),parentState:(selected)=>{if(selected===34||selected===35)return runtime.runLocalServerSearchState(selected);if(selected===36)return runtime.runLocalConnectionState(selected);throw new Error('이 입력에서 선택하지 않은 전체 부모:'+selected);},assertion:()=>assert.fail('중복 즉시 요청')}); // 제품 부모의 실제 Promise를 공통 확정 앞에서 기다린다.
+    s.ui.request=(value)=>machine.request(value);s.client.menu=()=>({runNativePacketState:()=>{assert.equal(runtime.callbackActive(),true);pending=machine.runAsync(live);return pending;}});s.connections.packetSources().publishMeta(runtime);
+    state.next[0]=34;await machine.pollAsync(live);assert.equal(state.phase[0],35);assert.equal(state.old[0],34);assert.equal(state.current[0],0);assert.equal(state.next[0],35);assert.equal(runtime.sharedNetwork().udp.isOpen(),true);assert.deepEqual(trace,[34,'palette',35]);
+    await until(()=>{runtime.pump();return pending!==undefined;});await pending;await until(()=>{runtime.pump();return runtime.sharedNetwork().tcp.status(11)>0;});
+    assert.equal(state.phase[0],36);assert.equal(state.old[0],35);assert.equal(state.current[0],0);assert.equal(state.next[0],26);assert.equal(state.phase[12],port);assert.equal(runtime.sharedNetwork().udp.isOpen(),false);assert.deepEqual(trace,[34,'palette',35,36]);assert.equal(s.game.player.playerKnown,0);assert.deepEqual(s.players.records(),s.playersBefore);assert.equal(s.game.server().value,s.serverBefore);
 });
 
 test('검색35는 실제 존재 조회를 기다리고 현재 명령이 교체되면 이전 State를 쓰지 않는다',async(t)=>{

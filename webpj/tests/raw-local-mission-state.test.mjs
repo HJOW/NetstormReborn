@@ -221,6 +221,18 @@ test('로컬 미션 상태: 원본 관측 33행의 블록·전역·타이머·Co
     }
 });
 
+// 비동기 진입점도 같은 원본33행을 재생해 동기 경로의 바이트·효과 순서를 보존하는지 대조한다.
+test('비동기 Poll/Run의 동기 몸체도 원본33행의720BYTE·전역·시계·Core·순서를 보존한다', { skip: ROWS === null }, async () => {
+    assert.equal(ROWS.length,34);
+    for(const row of ROWS.slice(1)){ // 원본 입력과 기대 바이트를 수정하지 않고 새 실행 진입점으로 재생한다.
+        const input=row[0].split(','),scene=new StateScene(input[0],Number(input[1]),Number(input[2]),Number(input[3])); // 같은 실제 상태/외부 효과 장면이다.
+        if(input[0]==='Request')scene.body.request(Number(input[1]));
+        else if(input[0]==='Poll')await scene.body.pollAsync(()=>{});
+        else await scene.body.runAsync(()=>{});
+        assert.equal(scene.blockBytes(),row[1],`${row[0]} 블록`);assert.equal(scene.globalBytes(),row[2],`${row[0]} 전역`);assert.equal(scene.timerBytes(),row[3],`${row[0]} 타이머`);assert.equal(hex(scene.cores),row[4],`${row[0]} Core`);assert.equal(scene.traceText(),row[5],`${row[0]} 효과`);
+    }
+});
+
 // 실제 송신 위치에서는 phase 9 가 아직 확정되지 않았으며 수신을 공통부 뒤까지 미뤄야 한다. (2026-11-11 WB04-E320)
 test('로컬 미션 상태: 송신 위치의 수신은 phase 10 확정 뒤에 분배된다', () => {
     const scene = new StateScene('Run', 9, 1, 0);

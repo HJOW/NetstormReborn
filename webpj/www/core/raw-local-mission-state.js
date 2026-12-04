@@ -1,5 +1,6 @@
 // 단독 미션 상태 7~10/13/14 의 현재 블록 복사·확정·전송 수신 시점을 옮긴 모듈이다(cpppj `o/RawLocalMissionState.cpp/.h`, 10.78: 004b2bc0 Request, 004b88c0 Poll, 004b6dd0 Run 과 상태 7·8·9·10·13·15 의 작은 몸체).
 // 사용: const state = new RawLocalMissionState({ old, phase, immediate, current, next }, globals, hooks); state.request(14); state.poll(); state.run(); state.enqueueReceive(() => {...}); state.dispatchQueued();
+// 큰 부모의 OS 완료를 기다릴 때에는 await state.pollAsync(assertCurrent)/runAsync(assertCurrent)를 쓴다. owner 검사와 작은 상태의 하위 장치는 동기 계약이며, 비동기 부모 자체도 각 OS 대기 뒤 owner/현재 명령을 확인한 후 자기 필드를 써야 한다.
 //   블록 = 정확히 36DWORD(0x90BYTE) `Uint32Array` 다섯 개이며 서로 겹치지 않는 실제 저장소이고 첫 DWORD 만 상태 번호다: old(005c8630: 마지막 확정 때의 이전 phase)·phase(005c8758: 마지막으로 공통부가 확정한 상태)·immediate(005c86c8: 같은 Run 에서 이어서 처리할 요청)·current(005c87e8: 실행 중인 명령)·next(005c8878: 다음 Poll 이 소비할 명령).
 //   immediate+0x84 의 DWORD 는 원본 큰 진행창 전역(005c874c `menuWindow`)과 같은 칸이라 globals 에 따로 두지 않고 이 칸을 직접 읽고 쓴다(별칭을 생성 시점에 보장).
 //   globals = 실제 전역 묶음이며 속성으로 매번 현재값을 읽고 쓴다(사본 없음): server·boss·inBattle·missionPost·savedGame(00540bc0/bc4/00594fbc/fa4/005c85d4)·missionWorld·simulconnect·metamap(읽기 전용 00594fa0/0054db50/00594fc8)·player(PlayerWorldState: playerKnown 과 두 owner)·
@@ -52,6 +53,18 @@ for (let meta = 19; meta <= 42; meta += 1) PARENT_STATES.add(meta);
 function need(hook, text) {
     if (typeof hook !== 'function') throw new Error(text);
     return hook;
+}
+
+// 큰 부모가 실제 완료를 돌려주는지 구별한다. 비동기 결과를 참/거짓이나 완료 상태로 간주하지 않는다.
+function isPending(value) { return value !== null && value !== undefined && typeof value.then === 'function'; }
+
+// owner 검사는 즉시 끝나야 한다. 미완료 검사를 통과로 간주하거나 나중의 거절을 버리지 않는다.
+function assertOwner(check) {
+    const result = check(); // 현재 Client/명령 소유자의 동기 유효성 검사다.
+    if (isPending(result)) {
+        void Promise.resolve(result).catch(() => {});
+        throw new TypeError('비동기상태소유자검사는동기함수여야함');
+    }
 }
 
 // CRT _ftol 의 64비트 절삭값 하위 DWORD 이며 비유한/64비트 범위 밖은 하위 0 이다. (2026-11-11 WB04-E320)
@@ -123,6 +136,8 @@ export class RawLocalMissionState {
     #hooks;
     // Run 이 실행 중인지이다(재진입 오류 검출). (2026-11-11 WB04-E320)
     #running = false;
+    // 비동기 Poll/Run 대기 중 동기 Poll이 현재 블록을 먼저 덮지 못하게 한다.
+    #asynchronous = false;
     // 송신 callback 이 예약한 실제 수신기 순서 큐이다. (2026-11-11 WB04-E320)
     #receives = [];
 
@@ -145,6 +160,12 @@ export class RawLocalMissionState {
 
     // 메타 선행 효과가 바꾼 현재 next 도 같은 위치에서 다시 읽는다. (2026-11-11 WB04-E320)
     #pollBody(starting) {
+        if (this.#asynchronous) throw new Error('비동기상태실행중Poll재진입');
+        if (this.#preparePoll()) this.#runBody(starting);
+    }
+
+    // 동기·비동기 Poll이 같은 메타 선행 효과와 next의 전체144BYTE 복사를 사용한다.
+    #preparePoll() {
         const globals = this.#globals;
         const hooks = this.#hooks;
         if (globals.metaRebuild && !globals.metaRefresh && globals.metamap) {
@@ -159,8 +180,9 @@ export class RawLocalMissionState {
         if (this.#state.next[0]) {
             this.#state.current.set(this.#state.next);
             this.#state.next[0] = 0;
-            this.#runBody(starting);
+            return true;
         }
+        return false;
     }
 
     // 004b6dd0: 작은 선택 상태와 전체 0x90BYTE 공통 확정을 실행한다. callback 실행 중에는 phase 가 이전 상태이며 모든 선택 효과가 끝난 뒤 확정한다. (2026-11-11 WB04-E320)
@@ -174,30 +196,85 @@ export class RawLocalMissionState {
         this.#runBody(body);
     }
 
+    // 사용: await state.runAsync(assertCurrent). 큰 부모 Promise를 기다리며 assertCurrent는 현재 Client/소유자의 유효성을 동기로 검사한다.
+    runAsync(assertCurrent) { return this.#beginAsync(false, assertCurrent); }
+
+    // 사용: await state.pollAsync(assertCurrent). 메타 선행 효과→next 복사→큰 부모 완료→공통 확정을 같은 순서로 실행한다.
+    pollAsync(assertCurrent) { return this.#beginAsync(true, assertCurrent); }
+
+    // 재진입·미연결 수명 검사는 어떤 Poll/Run 쓰기보다 먼저 수행한다.
+    #beginAsync(polling, assertCurrent) {
+        if (this.#running) throw new Error('상태실행중동기수신재진입: 실제수신큐를사용해야함');
+        if (typeof assertCurrent !== 'function') throw new TypeError('비동기상태의현재소유자검사미연결');
+        this.#running = this.#asynchronous = true;
+        return this.#runAsyncBody(polling, assertCurrent);
+    }
+
+    // 대기 전후 같은 다섯 물리 블록을 빌린다. 외부 부모는 자기 OS 대기 뒤 쓰기도 같은 수명 검사로 보호해야 한다.
+    async #runAsyncBody(polling, assertCurrent) {
+        let steps = null; // 실제 Run을 선택한 경우에만 공통 실행기를 소유한다.
+        try {
+            assertOwner(assertCurrent);
+            const state = this.#state, names = ['old', 'phase', 'immediate', 'current', 'next'], blocks = names.map((name) => state[name]); // 유효한 현재 Client의 실제 저장소 정체성만 보관한다.
+            if (polling && !this.#preparePoll()) return;
+            steps = this.#runSteps(null);
+            // 동기 효과는 같은 호출 안에서 진행하고 실제 Promise를 만난 위치에서만 양보한다.
+            for (let item = steps.next(); !item.done;) {
+                let stopped = item.value; // 큰 부모의 원문 early return 여부이며 일반 상태는 false다.
+                if (isPending(stopped)) {
+                    const selected = state.current[0]; // 부모의 동기 접두가 끝난 현재 명령을 기다림 동안 보존한다.
+                    stopped = await stopped;
+                    assertOwner(assertCurrent);
+                    if (names.some((name, index) => state[name] !== blocks[index])) throw new Error('비동기상태준비중물리블록교체');
+                    if (!stopped && state.current[0] !== selected) throw new Error('비동기상태준비중현재명령교체');
+                }
+                item = steps.next(stopped);
+            }
+        } finally {
+            steps?.return();
+            this.#running = this.#asynchronous = false;
+        }
+    }
+
     // 일반 상태와 외부 State7 모두 동일 144BYTE 확정과 예외 중간 쓰기를 보존한다. (2026-11-11 WB04-E320)
     #runBody(starting) {
         if (this.#running) throw new Error('상태실행중동기수신재진입: 실제수신큐를사용해야함');
-        const state = this.#state;
         this.#running = true;
+        const steps = this.#runSteps(starting); // 동기 API도 같은 원문 접두/확정 실행기를 사용한다.
         try {
-            // 즉시 요청이 있을 때만 같은 호출에서 다음 상태를 다시 처리한다.
-            for (;;) {
-                state.next.set(state.current);
-                state.immediate.set(state.current);
-                state.next[0] = 0;
-                state.immediate[0] = 0;
-                need(this.#hooks.logState, '현재상태로그미연결')(state.current[0]);
-                if (state.current[0] === 7 && starting) starting();
-                else if (this.#step()) break;
-                const again = state.immediate[0] !== 0;
-                state.old.set(state.phase);
-                state.phase.set(state.current);
-                state.current[0] = 0;
-                if (!again) break;
-                state.current.set(state.immediate);
+            // 완료되지 않은 큰 부모는 동기 API에서 확정하지 않고 명시 오류로 남긴다.
+            for (let item = steps.next(); !item.done; item = steps.next(item.value)) {
+                if (isPending(item.value)) {
+                    void Promise.resolve(item.value).catch(() => {}); // 계약 오류 뒤 원래 Promise의 거절도 미처리 상태로 버리지 않는다.
+                    throw new TypeError('동기상태에비동기부모: runAsync/pollAsync필요');
+                }
             }
         } finally {
+            steps.return();
             this.#running = false;
+        }
+    }
+
+    // 원문 RunBody의 접두와144BYTE 확정을 공유한다. yield 위치는 선택한 전체 몸체가 끝난 뒤 공통 확정 직전이다.
+    *#runSteps(starting) {
+        const state = this.#state; // 복사본 없이 원문 다섯 블록을 계속 읽고 쓴다.
+        // 즉시 요청이 있을 때만 같은 호출에서 다음 상태를 다시 처리한다.
+        for (;;) {
+            state.next.set(state.current);
+            state.immediate.set(state.current);
+            state.next[0] = 0;
+            state.immediate[0] = 0;
+            need(this.#hooks.logState, '현재상태로그미연결')(state.current[0]);
+            if (state.current[0] === 7 && starting) {
+                const result = starting(); // 기존 외부 State7의 반환값은 원문처럼 확정/early return을 바꾸지 않는다.
+                yield isPending(result) ? Promise.resolve(result).then(() => false) : false;
+            } else if (yield this.#step()) break;
+            const again = state.immediate[0] !== 0; // 부모가 마지막에 쓴 같은 즉시 요청을 확정 전에 선택한다.
+            state.old.set(state.phase);
+            state.phase.set(state.current);
+            state.current[0] = 0;
+            if (!again) break;
+            state.current.set(state.immediate);
         }
     }
 
@@ -367,7 +444,10 @@ export class RawLocalMissionState {
                 // 004b874c 의 State4 와 서버 인수 뒤 16 도 004b86bd 공통 확정으로 직행하며 다음 Poll 에서만 소비한다.
                 break;
             default:
-                if (PARENT_STATES.has(selected)) return need(hooks.parentState, '큰메뉴부모상태미연결')(selected) === LocalMissionParentResult.ReturnWithoutCommit;
+                if (PARENT_STATES.has(selected)) {
+                    const result = need(hooks.parentState, '큰메뉴부모상태미연결')(selected); // 비동기 부모의 실제 반환 종류도 완료 뒤 같은 early return 판정에 사용한다.
+                    return isPending(result) ? Promise.resolve(result).then((value) => value === LocalMissionParentResult.ReturnWithoutCommit) : result === LocalMissionParentResult.ReturnWithoutCommit;
+                }
                 need(hooks.invalidState, '미복원상태진단미연결')(selected);
                 break;
         }
