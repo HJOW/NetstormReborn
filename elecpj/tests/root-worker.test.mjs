@@ -22,3 +22,13 @@ test('실제 TCP bind 실패는 준비 성공 없이 오류/로그와 worker 최
 test('실제 Config 진단은 parent의 완료를 동기로 기다리고 같은 사용자 HTML/스택을 남긴다',async(t)=>{const warnings=[],s=await scene(t,{extra:'chalServerBadVersionMessage="{&UNKNOWN\\Root#Value}"\r\n',warning:async(message)=>{warnings.push(message);await new Promise((resolve)=>setTimeout(resolve,5));}});const status=await s.controller.start();assert.equal(status.phase,'running');assert.ok(warnings.length>=1);assert.equal(warnings[0].title,'Assertion failed.');assert.match(warnings[0].message,/keyValue/u);assert.match(fs.readFileSync(path.join(s.user,'Diagnostics/assert.html'),'utf8'),/ZAssertion failed \(keyValue\)/u);assert.equal((await s.controller.stop()).phase,'stopped');});
 
 test('시작 중 종료 요청은 준비 promise를 취소하고 실제 worker/소켓 반납을 기다린다',async(t)=>{const s=await scene(t),start=s.controller.start(),canceled=assert.rejects(start,/취소/u),ended=s.controller.stop();await canceled;assert.equal((await ended).phase,'stopped');assert.equal(s.controller.status().phase,'stopped');assert.ok(!s.notifications.some((value)=>value.phase==='running'));});
+
+// 실제 무입력 select에 진입할 시간을 준 뒤 추가 peer/heartbeat 없이 제어 종료가 완료되는지 확인한다.
+test('유휴 실제 worker는 stop 제어에서 현재 소켓 대기를 깨우고 추가 TCP 없이 종료한다',async(t)=>{
+    const s=await scene(t),started=await s.controller.start();await new Promise((resolve)=>setTimeout(resolve,100));const stopping=s.controller.stop();let timer;
+    const result=await Promise.race([stopping,new Promise((resolve)=>{timer=setTimeout(()=>resolve(null),10000);})]);clearTimeout(timer);
+    if(result===null){ // 최초 실패 재현도 같은 실제 listener 이벤트로 정리해 다음 검사를60초 막지 않는다. 성공 판정에는 포함하지 않는다.
+        const peer=new RootSocketDevice();try{await peer.connectStream(new RootAddressCodec().parse('tcp,127.0.0.1:'+started.port+',c'));await stopping;}finally{peer.close();await peer.waitClosed();}
+    }
+    assert.ok(result,'실제 유휴 select 종료가 추가 TCP 없이10초 안에 복귀해야 합니다.');assert.equal(result.phase,'stopped');
+});

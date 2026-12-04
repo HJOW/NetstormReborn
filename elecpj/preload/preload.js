@@ -1,3 +1,4 @@
+/* global window */
 // elecpj 렌더러에 호스트 기능을 공개하는 preload 스크립트다. sandbox 안에서 실행되므로 electron 의 contextBridge·ipcRenderer 만 쓴다.
 // 사용: 렌더러 코드는 이 파일을 직접 부르지 않고 src/platform/host-bridge.js 의 electronHost() 로 window.netstormHost 를 얻는다.
 // 공개 범위는 아래 객체의 함수뿐이며 Node.js API·ipcRenderer 자체는 렌더러에 넘기지 않는다. 모드 iframe 에는 preload 가 실행되지 않는다.
@@ -34,6 +35,9 @@ const IPC_SAVED_STATE = 'netstorm:saved-state';
 const IPC_EDITOR_FILES = 'netstorm:editor-files';
 // 네 고정 수명 연산/두 포트만 주고받으며 임의 IPC 채널을 노출하지 않는다.
 const IPC_LOCAL_ROOT = 'netstorm:local-root';
+// Node 객체 대신 현재 문서의 실제 transferable MessagePort만 전달한다.
+const IPC_LAN_OPEN = 'netstorm:lan-open';
+const IPC_LAN_PORT = 'netstorm:lan-port';
 // 한 구독의 늦은 반납이 다른 정상 종료 구독의 준비 상태를 지우지 않게 한다.
 let closeSubscriptions = 0;
 
@@ -69,9 +73,34 @@ function importValue(result) { if (!result?.ok) throw new Error(result?.error ||
 // 실제 main 응답만 꺼내고 실패를 준비 완료로 바꾸지 않는다.
 async function localRootRequest(request) { const result = await ipcRenderer.invoke(IPC_LOCAL_ROOT, request); if (!result?.ok) throw new Error(result?.error || '로컬 서버 응답 실패'); return result.value; }
 
+// 요청한 UUID의 실제 포트만 같은 최상위 window로 넘기며 Electron 사건/IPC 권한은 공개하지 않는다.
+const lanPortPending = new Map(); let lanPortListener = false;
+// 포트 복제/전달과 main 승인 둘 다 끝난 경우에만 요청 준비 완료를 반환한다.
+async function openLanPort(token) {
+    if (typeof token !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(token) || lanPortPending.has(token) || lanPortPending.size >= 64) throw new TypeError('LAN 포트는 고유 UUID/진행64 요청 범위만 허용합니다.');
+    if (!lanPortListener) {
+        lanPortListener = true;
+        ipcRenderer.on(IPC_LAN_PORT, (event, message) => {
+            const slot = lanPortPending.get(message?.token), ports = event.ports ?? [];
+            if (!slot || ports.length !== 1) { for (const port of ports) port.close(); if (slot) { lanPortPending.delete(message.token); slot.reject(new Error('LAN 실제 포트 전달 형식 오류')); } return; } // 잘못된/과거 포트는 그대로 반납한다.
+            lanPortPending.delete(message.token);
+            try { window.postMessage({ type: IPC_LAN_PORT, token: message.token }, window.location.origin, ports); slot.resolve(); }
+            catch (error) { for (const port of ports) port.close(); slot.reject(error); } // 전달 실패를 승인 성공으로 바꾸지 않는다.
+        });
+    }
+    let slot;
+    const delivered = new Promise((resolve, reject) => { slot = { resolve, reject }; lanPortPending.set(token, slot); });
+    try {
+        const approved = ipcRenderer.invoke(IPC_LAN_OPEN, { token }).then((value) => { if (!value?.ok) throw new Error(value?.error || 'LAN 포트 승인 응답 실패'); });
+        await Promise.all([delivered, approved]); return true;
+    } catch (error) { lanPortPending.delete(token); slot.reject(error); throw error; }
+}
+
 // 렌더러에 공개하는 제한된 환경/저장/초기화/종료 API다. 임의 파일·채널·Node 객체를 넘기지 않는다.
 const netstormHost = Object.freeze({
     kind: 'electron',
+    // 실제 포트는 같은 window의 netstorm:lan-port 메시지로 받는다. 임의 IPC/소켓/코드를 전달하지 않는다.
+    lan: Object.freeze({ open: (token) => openLanPort(token) }),
     // 서버 설정 경로/worker/Node API 대신 현재 상태와 두 유효 포트만 전달한다.
     localRoot: Object.freeze({ status: () => localRootRequest({ op: 'status' }), start: (port, broadcastPort) => localRootRequest({ op: 'start', port, broadcastPort }), reset: () => localRootRequest({ op: 'reset' }), stop: () => localRootRequest({ op: 'stop' }), onChanged: (callback) => { if (typeof callback !== 'function') throw new TypeError('로컬 서버 상태 콜백이 필요합니다.'); const listener = (event, state) => callback(state); ipcRenderer.on(IPC_LOCAL_ROOT, listener); return () => ipcRenderer.removeListener(IPC_LOCAL_ROOT, listener); } }),
     // 고정 통로/연산만 공개한다. 메인이 확장자·범위·크기와 동일 workspace의 보호 경계를 재검사한다.

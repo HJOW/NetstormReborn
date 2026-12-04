@@ -11,3 +11,5 @@ src/network/lan-socket-port.js는 브라우저 DOM MessagePort만 사용하고 N
 이전 문서의 원격 port close에서 요청이 멈추는 실제 재현을 E1696 controller 검사로 확인했다. 고정 closed 메시지를 받으면 같은 문서의 미완료 Promise/소켓만 실제 종료 오류로 무효화한다. 관련14/14·확장41/41 통과이며 실제 Chromium/개발 두 앱과 x64 배포 두 앱의 같은 원문 renderer 모듈로 왕복·문서 교체/다시 읽기·종료도 통과했다. Source 게임 Client owner 결합 완료로 세지 않는다.
 
 마지막 관련46/46(6.8409359초)·lint도 통과했다. 게임 클라이언트 Registry/실제 TCP owner 결합은 별도 EL-9b5이므로 이 단위를 그 전체 완료로 세지 않는다.
+
+후속 묶음 확인(E1696): 고정본 Electron751/751(569.8258346초)·웹 Node26/22 각7,143을 순차 통과했다. 같은 실행을 이 단위의 추가 전체 횟수로 합산하지 않는다.

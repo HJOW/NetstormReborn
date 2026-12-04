@@ -11,3 +11,5 @@ Electron 실제 main/preload 채널 전달과 게임 Client registry/프레임 �
 Git 제외 근거: elecpj/out/e1694-focused-final.log, e1694-lint.log, e1693-1694-electron-full.log.
 
 추가 실제 문서 교체 검사에서 원격 close만으로는 이전 renderer의 미완료 요청이 거부되지 않는 사례를 재현했다. 포트를 닫기 전에 고정 closed 메시지를 보내고 실제 OS 반납은 계속하도록 교정했다. renderer/controller와 관련14/14(1.8330495초)·preload/구조/종료/TCP 포함41/41을 통과했다. 사용자 지시(Electron 전체3단위당1회)에 따라 집중/연관46·lint·실제 개발/배포 두 앱으로 이 단위를 마감하고, 교정 후 묶음 전체는 E1696에서 진행한다. E1693 C++ 프로브를 Git의 LF 바이트로 재빌드/재수집했고 관측12행/fixture SHA는 같았다. 입력 프로브 SHA만 f62d4cb84be668ef2e1f4a38077d237dd6be1200da050e33f45efcef804d692f로 현행화했다.
+
+후속 묶음 확인(E1696): 고정본 Electron751/751(569.8258346초)·웹 Node26/22 각7,143을 순차 통과했다. 같은 실행을 이 단위의 추가 전체 횟수로 합산하지 않는다.

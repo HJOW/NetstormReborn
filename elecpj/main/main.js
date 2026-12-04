@@ -12,7 +12,7 @@ const fs = require('node:fs');
 // 실행 환경을 오류 로그 머리말에 기록하는 OS 경계다.
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
-const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell, dialog } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell, dialog, MessageChannelMain } = require('electron');
 const { APP_SCHEME, APP_HOST, REPO_ROOT, contentRoots, resolveRequestFile, isAppUrl, userDataRoot } = require('./app-paths.js');
 // 설정/진행은 native cfg, 모드는 제한된 JSON으로 저장하는 호환 어댑터다.
 const { OptionsFileStore } = require('./options-file-store.js');
@@ -44,6 +44,8 @@ const { makeEditorFilesHandler } = require('./editor-files-ipc.js');
 // 앱 내부 서버는 같은 사용자 홈/실제 worker와 보호된 고정 연산만 사용한다.
 const { LocalRootService } = require('./local-root-service.js');
 const { makeLocalRootHandler } = require('./local-root-ipc.js');
+// 최상위 게임 문서 하나의 실제 LAN MessagePort/소켓을 같은 앱 수명으로 보유한다.
+const { LanPortController } = require('./lan-port-controller.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -80,6 +82,9 @@ const IPC_SAVED_STATE = 'netstorm:saved-state';
 const IPC_EDITOR_FILES = 'netstorm:editor-files';
 // 임의 경로/외부 주소 없이 로컬 서버의 두 포트와 수명만 받는다.
 const IPC_LOCAL_ROOT = 'netstorm:local-root';
+// 보호 요청과 실제 transferable 포트 전달은 서로 다른 고정 통로다.
+const IPC_LAN_OPEN = 'netstorm:lan-open';
+const IPC_LAN_PORT = 'netstorm:lan-port';
 
 // 사용자 루트를 한 번만 확정해 프로필/저장/로그가 같은 위치를 사용한다.
 const USER_DATA_ROOT = userDataRoot();
@@ -101,7 +106,18 @@ let editorCatalog = null;
 let localRootService = null, rootClosing = null, rootCloseApproved = false;
 // 파일명 조회만으로 열지 않으며 창/앱 반납에서 현재 fd를 정리한다.
 const savedStateFile = new SavedStateFile(USER_DATA_ROOT);
-const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await localRootService?.stop(); rootCloseApproved = true; await screenMode?.prepareQuit(); session.defaultSession.flushStorageData(); }, quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
+// 생성은 채널/OS를 열지 않는다. 유효한 현재 최상위 문서 요청에서만 실제 포트를 만든다.
+const lanPorts = new LanPortController({
+    createChannel: () => new MessageChannelMain(),
+    deliver: (event, token, port) => event.senderFrame.postMessage(IPC_LAN_PORT, { token }, [port]),
+    isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved,
+    onError: (error) => errorLog.record('error', 'lan-port.request', 'LAN 문서 포트 요청 실패', { error }),
+});
+// 클라이언트 실제 TCP를 먼저 반납해 서버의 대기 수신도 깨운 뒤 내부 서버 종료를 기다린다.
+async function prepareNetworkQuit() { await lanPorts.dispose(); await localRootService?.stop(); }
+// 문서 교체/창 소멸은 이전 문서의 실제 OS만 반납하며 새 문서의 재연결은 허용한다.
+function releaseLanDocument() { void lanPorts.release().catch((error) => errorLog.record('error', 'lan-port.release', 'LAN 문서 소켓 반납 실패', { error })); }
+const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await prepareNetworkQuit(); rootCloseApproved = true; await screenMode?.prepareQuit(); session.defaultSession.flushStorageData(); }, quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
@@ -179,6 +195,7 @@ function getLocalRootService() {
 // 실행 환경 조회·제한된 문자열 저장·확인된 전체 초기화·게임 종료의 고정 IPC 기능을 등록한다.
 function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
+    ipcMain.handle(IPC_LAN_OPEN, (event, ...values) => lanPorts.open(event, ...values));
     ipcMain.handle(IPC_LOCAL_ROOT, makeLocalRootHandler({ getService: getLocalRootService, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved, onError: (error) => errorLog.record('error', 'local-root.request', '로컬 서버 요청 실패', { error }) }));
     currentDisplay = store.getDisplay();
     // 두 IPC가 같은 lazy owner를 빌려 별도 장부/lease를 열지 않는다.
@@ -235,14 +252,15 @@ async function createMainWindow() {
     mainWindow = window;
     // cpppj WM_CLOSE처럼 별도 게임 확인 없이 정리한다. 부팅 전에는 일반 창 닫기 경로를 허용한다.
     window.on('close', (event) => { if (quitGate.request(window.webContents)) event.preventDefault(); });
-    window.on('closed', () => { screenMode.dispose(); disposeEditorCatalog(); disposeSavedStateFile(); if (mainWindow === window) mainWindow = null; });
+    window.on('closed', () => { releaseLanDocument(); screenMode.dispose(); disposeEditorCatalog(); disposeSavedStateFile(); if (mainWindow === window) mainWindow = null; });
     // 부팅 전 콘솔·렌더러 프로세스 종료도 JS 전역 핸들러에 의존하지 않고 기록한다.
     window.webContents.on('console-message', makeConsoleLogHandler(errorLog));
     window.webContents.on('render-process-gone', (event, details) => {
         const fatal = details.reason !== 'clean-exit' && !(quitting && details.reason === 'killed');
         errorLog.record(fatal ? 'fatal' : 'info', 'renderer.gone', 'renderer 프로세스 종료', { context: details });
-        if (fatal) app.exit(1); // 복구할 수 없는 빈 게임 창을 남기지 않고 기록 반영 뒤 종료한다.
+        if (fatal) { quitting = true; void prepareNetworkQuit().catch((error) => errorLog.record('error', 'lan-port.crash', '충돌 뒤 실제 네트워크 반납 실패', { error })).finally(() => app.exit(1)); } // 실제 네트워크를 반납하고 복구할 수 없는 빈 창을 종료한다.
     });
+    window.webContents.on('did-start-navigation', (event, url, isInPlace, isMainFrame) => { if (isMainFrame && !isInPlace) releaseLanDocument(); });
     window.webContents.on('did-finish-load', () => errorLog.note('navigation', '앱 문서 준비', { url: window.webContents.getURL() }));
     window.once('ready-to-show', () => window.show());
     window.webContents.setWindowOpenHandler(({ url }) => { openExternalIfAllowed(url); return { action: 'deny' }; });
@@ -278,9 +296,9 @@ app.on('before-quit', (event) => {
     // macOS Cmd-Q 등 app.quit의 최초 요청도 같은 렌더러 정리를 기다린다. 확정된 두 번째 요청은 바로 진행한다.
     if (quitGate.request(mainWindow?.webContents)) { event.preventDefault(); return; }
     // 렌더러 준비 전/소멸 후 닫힘도 실제 서버 OS 반납을 기다린다. 경로/설정 정리 실패는 기록하고 닫기를 마친다.
-    if (localRootService && !rootCloseApproved) {
+    if (!rootCloseApproved) {
         event.preventDefault();
-        rootClosing ??= localRootService.stop().catch((error) => errorLog.record('error', 'local-root.quit', '로컬 서버 종료 정리 실패', { error })).then(() => { rootCloseApproved = true; app.quit(); }).finally(() => { rootClosing = null; });
+        rootClosing ??= prepareNetworkQuit().catch((error) => errorLog.record('error', 'network.quit', '실제 네트워크 종료 정리 실패', { error })).then(() => { rootCloseApproved = true; app.quit(); }).finally(() => { rootClosing = null; });
         return;
     }
     quitting = true; errorLog.note('shutdown', '게임 종료 요청');
