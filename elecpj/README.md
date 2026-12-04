@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계(2026-12-04 E1707 완료·잔여 작업 진행): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위5/14).** 실제 Edit 목록/로딩창·기존/신규 편집·저장/cpppj 교차·객체/섬/지형 조작·Test Battle·시나리오 UI(E1526~E1631), 내장 Root 서버57단위(E1632~E1692), Client TCP의 현재 Node/Registry/지연/MOD 입장/hostname/bind(E1693~E1704)와 보호 MessagePort UDP host/renderer 어댑터·현재12 owner(E1705~E1707)을 구현했다. E1703~E1705 묶음 Electron801/801·lint를 통과했다. LAN 클라이언트 제품 결합·로비·전투·재접속과 편집 일부 확인·업스케일링·MCP·알려진 버그·비 Windows 배포·보안이 남았다. 다음은 E1708 앱 내장 Root 공지/UDP 결합이며 Electron 전체는3단위마다(다음 E1708), 정기 웹 전체는4/8단위마다 수행한다. 자세한 완료 범위와 사용자 확인은 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. 실제 창 실행은 AGENTS 확인/호스트 예외 규칙을 적용한다.
+> 현재 단계(2026-12-04 E1709 참조 묶음 완료·E1708 웹 회귀 진행): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위5/14).** 실제 Edit 목록/로딩창·기존/신규 편집·저장/cpppj 교차·객체/섬/지형 조작·Test Battle·시나리오 UI(E1526~E1631), 내장 Root 서버57단위(E1632~E1692), Client TCP의 현재 Node/Registry/지연/MOD 입장/hostname/bind(E1693~E1704)와 보호 MessagePort UDP host/renderer 어댑터·현재12 owner(E1705~E1707)을 구현했다. E1703~E1705 묶음 Electron801/801·lint를 통과했다. LAN 클라이언트 제품 결합·로비·전투·재접속과 편집 일부 확인·업스케일링·MCP·알려진 버그·비 Windows 배포·보안이 남았다. E1708 실제 개발/배포 앱 UDP·Electron816은 통과했고 정기 웹 Node26을 실행 중이다. E1709 MissionNetwork 참조/실제 TCP9·UDP12 두 World 인계는 집중3/관련43/lint로 완료했다. 다음은 E1710 복합 조정자 결합이며 Electron 전체는3단위마다(다음 E1711), 정기 웹 전체는4/8단위마다 수행한다. 자세한 완료 범위와 사용자 확인은 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. 실제 창 실행은 AGENTS 확인/호스트 예외 규칙을 적용한다.
 
 ## 폴더 구조
 
