@@ -56,9 +56,15 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                 info.Servers.Add($"127.0.0.1:{port};Local;37");
                 var frame = typeof(ClientHostGame).GetMethod("PrepareNativeFrameInput", BindingFlags.Instance | BindingFlags.NonPublic)!;
                 void Frame() => frame.Invoke(game, null);
+                var connections = ReadField<ClientConnectionGlobals>("_connections");
+                // 실제 연결이 없는 실패 경로도 같은 10번의 초기 패킷을 반납해야 한다.
+                byte[] bootstrap = new byte[28]; bootstrap[0] = 1; bootstrap[1] = 0x7c; bootstrap[2] = 28;
+                connections.Registry.StoreConnectPacket(10, bootstrap, dispatch);
+                Assert.NotEqual(0u, connections.Registry.Cleanup().Buffers[10]);
+                BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 22); Frame();
+                Assert.Equal(0u, connections.Registry.Cleanup().Buffers[10]);
                 BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 21);
                 Frame(); Assert.True(tcp.HasConnection(10)); Assert.NotNull(tcp.Connection(10)!.DelayQueue);
-                var connections = ReadField<ClientConnectionGlobals>("_connections");
                 var delay = connections.PacketDelays();
                 Assert.Same(surface, delay.Wall!.Target); Assert.Same(ReadField<CrtRandom>("_crtRandom"), delay.Random!.Target);
                 uint token = connections.Registry.Cleanup().Transceivers[10];

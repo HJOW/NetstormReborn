@@ -20,7 +20,8 @@ public sealed partial class ClientHostGame
     public ClientMetaConnectionHooks BindOwnedNativeMetaConnectionHooks()
     {
         RawPacketDispatch dispatch = PacketDispatch;
-        return BindNativeMetaTcpConnectionHooks(EnsureNativeMetaTransport().Tcp, dispatch);
+        return BindNativeMetaTcpConnectionHooks(EnsureNativeMetaTransport().Tcp, dispatch,
+            id => _connections.Registry.DisconnectNative(id, _surfaceGlobals.Storage.AssertDisplay));
     }
 
     /// <summary>현재 Game의 CS·Player·진단과 실제 메타 TCP를 게임 로그인 장치에 묶는다.</summary>
@@ -63,7 +64,8 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>현재 실제 TCP에 같은 패킷 등록표의 관찰기와 실제 수명 수신기를 연결한다.</summary>
-    public ClientMetaConnectionHooks BindNativeMetaTcpConnectionHooks(LocalTcpTransport tcp, RawPacketDispatch dispatch)
+    /// <param name="disconnect">현재 연결과 초기 버퍼를 정리할 장치며 생략하면 단독 TCP를 닫는다.</param>
+    public ClientMetaConnectionHooks BindNativeMetaTcpConnectionHooks(LocalTcpTransport tcp, RawPacketDispatch dispatch, Action<int>? disconnect = null)
     {
         ArgumentNullException.ThrowIfNull(tcp); ArgumentNullException.ThrowIfNull(dispatch);
         tcp.RegisterPacketObservers(dispatch);
@@ -72,6 +74,6 @@ public sealed partial class ClientHostGame
             (address, port, challenge) => ClientMetaTcpConnect.Connect(tcp, address, port, challenge,
                 () => (_startup ?? throw new InvalidOperationException("메타 TCP의 실제 설정 없음")).Configuration.GetInt("rootServerBasePort"),
                 message => WriteNativeDiagnosticLog(9, message)),
-            tcp.Status, tcp.IsOpen, tcp.Close, tcp.SendMutable);
+            tcp.Status, tcp.IsOpen, disconnect ?? new Action<int>(tcp.Close), tcp.SendMutable);
     }
 }
