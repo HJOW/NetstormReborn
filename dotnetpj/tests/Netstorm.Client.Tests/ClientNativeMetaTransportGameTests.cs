@@ -129,6 +129,20 @@ public sealed class ClientNativeMetaTransportGameTests
                 byte[] announced = new byte[32]; int received = discovery.Receive(announced);
                 Assert.Equal(12, received); Assert.Equal(0x66, announced[1]); Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(announced.AsSpan(4)));
                 Assert.Equal(ReadField<ClientLocalStateGlobals>("_localState").LocalServerToken.Value, BinaryPrimitives.ReadUInt32LittleEndian(announced.AsSpan(8)));
+                // 메타 접속 완료 상태의 실제 TCP Source가 다음7과 구역 토큰에만 약한 예약을 남긴다.
+                BinaryPrimitives.WriteUInt32LittleEndian(state.Phase.Span, 29); BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 0);
+                Assert.True(source.Tcp.Connect("127.0.0.1", challengePort, 11));
+                using var battlePeer = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
+                _ = source.Tcp.Poll(); Assert.IsType<PacketConnection>(source.Tcp.Connection(11));
+                byte[] zone = new byte[15]; zone[0] = 1; zone[1] = 0x1a; zone[2] = 15;
+                await battlePeer.GetStream().WriteAsync(zone);
+                Assert.True(SpinWait.SpinUntil(() => { frame.Invoke(game, null); return game.NativeBattleStartPending(); }, TimeSpan.FromSeconds(5)));
+                uint zoneToken = BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span[0x80..]);
+                Assert.NotEqual(0u, zoneToken); Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
+                Assert.True(game.NativeBattleStartPending()); Assert.False(source.Tcp.HasConnection(11));
+                BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x80..], zoneToken + 1); Assert.False(game.NativeBattleStartPending());
+                BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x80..], zoneToken); Assert.True(game.NativeBattleStartPending());
+                BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 3); Assert.False(game.NativeBattleStartPending());
             }
             finally { listener.Stop(); }
             game.Dispose(); disposed = true; Assert.True(source.Released); Assert.False(source.Tcp.HasConnection(10));

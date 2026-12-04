@@ -152,6 +152,7 @@ public static class ClientPacketDispatch
     /// <param name="addMetaParticipantChat">현재 참가자의 Chat 추가 장치다. 선택 시 요구한다.</param>
     /// <param name="processDiscoveryState">서버 발견 뒤 같은 현재 State를 즉시 실행하는 실제 Game 부모다.</param>
     /// <param name="processChallengeState">챌린지 로그인 응답 뒤 같은 현재 State를 즉시 실행하는 실제 Game 부모다.</param>
+    /// <param name="dispatchNativeBattle">전투 시작의 실제 Source와 현재 State 부모를 연결한다.</param>
     public static void InstallDefaults(
         RawPacketDispatch packet,
         ClientGameplayGlobals game,
@@ -173,7 +174,7 @@ public static class ClientPacketDispatch
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
         Action? refreshMetaInfo = null,
-        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action? processDiscoveryState = null, Action? processChallengeState = null)
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action? processDiscoveryState = null, Action? processChallengeState = null, Action<NativeBattleSource, bool>? dispatchNativeBattle = null)
     {
         ArgumentNullException.ThrowIfNull(packet);
         ArgumentNullException.ThrowIfNull(game);
@@ -269,12 +270,15 @@ public static class ClientPacketDispatch
             connection is null
                 ? throw new InvalidOperationException("전투 시작의 실제 Source 미연결")
                 : connections.PacketSources.Resolve(connection) ?? throw new InvalidOperationException("전투 시작의 실제 Source 미연결");
-        // 실제 UI State 부모의 배송 분배 장치다. 메뉴가 없으므로 대여를 반납하고 명시 실패한다.
+        // 실제 UI State 부모가 있으면 같은 배송을 인계하고 없으면 대여를 반납한다.
         void DispatchBattle(NativeBattleSource source, bool peer)
         {
-            _ = peer;
-            source.Dispose();
-            throw new InvalidOperationException("전투 시작의 실제 UI State 부모 미연결");
+            if (dispatchNativeBattle is null)
+            {
+                source.Dispose();
+                throw new InvalidOperationException("전투 시작의 실제 UI State 부모 미연결");
+            }
+            dispatchNativeBattle(source, peer);
         }
         ClientStateBattleStart.Install(packet, battleHooks, SelectSource, DispatchBattle);
         // 0x66 로컬 서버 발견을 같은 기본 표에 잇는다. 상태·토큰·기한·벽시각·주소 조회는 실제 장기 장치이며 현재 36 뒤 동기 Run만 메뉴에 묶는다. 0.971에서 추가됐다.
