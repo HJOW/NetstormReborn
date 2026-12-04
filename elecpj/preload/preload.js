@@ -32,6 +32,8 @@ const IPC_EDITOR_IMPORT = 'netstorm:editor-import';
 const IPC_SAVED_STATE = 'netstorm:saved-state';
 // 사용자 CustomMaps의 제한된 파일 연산 통로다.
 const IPC_EDITOR_FILES = 'netstorm:editor-files';
+// 네 고정 수명 연산/두 포트만 주고받으며 임의 IPC 채널을 노출하지 않는다.
+const IPC_LOCAL_ROOT = 'netstorm:local-root';
 // 한 구독의 늦은 반납이 다른 정상 종료 구독의 준비 상태를 지우지 않게 한다.
 let closeSubscriptions = 0;
 
@@ -64,9 +66,14 @@ function editorFileRequest(request) { const result = ipcRenderer.sendSync(IPC_ED
 // 제한된 응답에서 값만 꺼내고 이관 실패를 빈 목록으로 바꾸지 않는다.
 function importValue(result) { if (!result?.ok) throw new Error(result?.error || '편집 이관 응답 실패'); return result.value; }
 
+// 실제 main 응답만 꺼내고 실패를 준비 완료로 바꾸지 않는다.
+async function localRootRequest(request) { const result = await ipcRenderer.invoke(IPC_LOCAL_ROOT, request); if (!result?.ok) throw new Error(result?.error || '로컬 서버 응답 실패'); return result.value; }
+
 // 렌더러에 공개하는 제한된 환경/저장/초기화/종료 API다. 임의 파일·채널·Node 객체를 넘기지 않는다.
 const netstormHost = Object.freeze({
     kind: 'electron',
+    // 서버 설정 경로/worker/Node API 대신 현재 상태와 두 유효 포트만 전달한다.
+    localRoot: Object.freeze({ status: () => localRootRequest({ op: 'status' }), start: (port, broadcastPort) => localRootRequest({ op: 'start', port, broadcastPort }), reset: () => localRootRequest({ op: 'reset' }), stop: () => localRootRequest({ op: 'stop' }), onChanged: (callback) => { if (typeof callback !== 'function') throw new TypeError('로컬 서버 상태 콜백이 필요합니다.'); const listener = (event, state) => callback(state); ipcRenderer.on(IPC_LOCAL_ROOT, listener); return () => ipcRenderer.removeListener(IPC_LOCAL_ROOT, listener); } }),
     // 고정 통로/연산만 공개한다. 메인이 확장자·범위·크기와 동일 workspace의 보호 경계를 재검사한다.
     editorFiles: Object.freeze({ root: () => editorFileRequest({ op: 'root' }), resolve: (path) => editorFileRequest({ op: 'resolve', path }), prepare: (path) => editorFileRequest({ op: 'prepare', path }), read: (path) => editorFileRequest({ op: 'read', path }), tryRead: (path) => editorFileRequest({ op: 'tryRead', path }), catalogRead: (path) => editorFileRequest({ op: 'catalogRead', path }), exists: (path) => editorFileRequest({ op: 'exists', path }), existsReadable: (path) => editorFileRequest({ op: 'existsReadable', path }), readOnly: (path) => editorFileRequest({ op: 'readOnly', path }), ensureDirectory: (path) => editorFileRequest({ op: 'ensureDirectory', path }), permissions: (path, mode) => editorFileRequest({ op: 'permissions', path, mode }), writeTemplate: (path, bytes) => editorFileRequest({ op: 'writeTemplate', path, bytes }), writeAtomic: (path, bytes) => editorFileRequest({ op: 'writeAtomic', path, bytes }), prepareBytes: (path, bytes) => editorFileRequest({ op: 'prepareBytes', path, bytes }), remove: (path) => editorFileRequest({ op: 'remove', path }), deleted: (path) => editorFileRequest({ op: 'deleted', path }) }),
     // 한 파일의 순차 부분 읽기/삭제만 가능하며 임의 경로·쓰기·OS fd는 노출하지 않는다.

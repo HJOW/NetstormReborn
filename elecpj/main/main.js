@@ -12,7 +12,7 @@ const fs = require('node:fs');
 // 실행 환경을 오류 로그 머리말에 기록하는 OS 경계다.
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
-const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, net, protocol, session, shell, dialog } = require('electron');
 const { APP_SCHEME, APP_HOST, REPO_ROOT, contentRoots, resolveRequestFile, isAppUrl, userDataRoot } = require('./app-paths.js');
 // 설정/진행은 native cfg, 모드는 제한된 JSON으로 저장하는 호환 어댑터다.
 const { OptionsFileStore } = require('./options-file-store.js');
@@ -41,6 +41,9 @@ const { makeEditorImportStatusHandler, makeEditorImportHandler } = require('./ed
 const { SavedStateFile, makeSavedStateFileHandler } = require('./saved-state-file.js');
 // 실제 편집 파일 접근은 위 목록 장치의 같은 보호 namespace에서 처리한다.
 const { makeEditorFilesHandler } = require('./editor-files-ipc.js');
+// 앱 내부 서버는 같은 사용자 홈/실제 worker와 보호된 고정 연산만 사용한다.
+const { LocalRootService } = require('./local-root-service.js');
+const { makeLocalRootHandler } = require('./local-root-ipc.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -75,6 +78,8 @@ const IPC_EDITOR_IMPORT = 'netstorm:editor-import';
 const IPC_SAVED_STATE = 'netstorm:saved-state';
 // 맵/시나리오와 사용자 작업 폴더만 다루는 동기 파일 통로다.
 const IPC_EDITOR_FILES = 'netstorm:editor-files';
+// 임의 경로/외부 주소 없이 로컬 서버의 두 포트와 수명만 받는다.
+const IPC_LOCAL_ROOT = 'netstorm:local-root';
 
 // 사용자 루트를 한 번만 확정해 프로필/저장/로그가 같은 위치를 사용한다.
 const USER_DATA_ROOT = userDataRoot();
@@ -92,9 +97,11 @@ let currentDisplay = { width: INITIAL_WIDTH, height: INITIAL_HEIGHT };
 let screenMode = null;
 // 첫 유효한 Edit 목록 요청에서만 만들고 앱 수명에 이관 장부/lease를 공유한다.
 let editorCatalog = null;
+// 첫 유효한 요청에서만 만들고 worker의 실제 종료를 앱 종료보다 먼저 기다린다.
+let localRootService = null, rootClosing = null, rootCloseApproved = false;
 // 파일명 조회만으로 열지 않으며 창/앱 반납에서 현재 fd를 정리한다.
 const savedStateFile = new SavedStateFile(USER_DATA_ROOT);
-const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await screenMode?.prepareQuit(); session.defaultSession.flushStorageData(); }, quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
+const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await localRootService?.stop(); rootCloseApproved = true; await screenMode?.prepareQuit(); session.defaultSession.flushStorageData(); }, quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
 const EXTERNAL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
@@ -156,9 +163,23 @@ function disposeEditorCatalog() {
 // 강제 창 반납도 같은 사용자 파일의 현재 읽기 lease를 남기지 않는다.
 function disposeSavedStateFile() { try { savedStateFile.dispose(); } catch (error) { errorLog.record('error', 'saved-state.dispose', '저장 상태 파일 반납 실패', { error }); } }
 
+// main만 사용자 홈/불변 템플릿 경로를 정한다. 최초 상태 조회도 파일/worker를 열지 않는다.
+function getLocalRootService() {
+    return localRootService ??= new LocalRootService({
+        userRoot: USER_DATA_ROOT, moduleDirectory: path.dirname(process.execPath),
+        setupFile: path.join(contentRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() }).data, 'd', 'setup.cfg'),
+        serverTemplateDirectory: app.isPackaged ? process.resourcesPath : path.join(REPO_ROOT, 'cpppj', 'assets'),
+        // 실제 동기 경고가 복귀한 뒤에만 worker의 같은 진단을 이어 간다.
+        warning: (message) => { const options = { type: 'warning', title: message.title, message: message.message, buttons: ['OK'] }; if (mainWindow && !mainWindow.isDestroyed()) dialog.showMessageBoxSync(mainWindow, options); else dialog.showMessageBoxSync(options); },
+        // 상태 복사본만 최상위 문서에 알리고 실패의 실제 상세 로그는 사용자 logs에도 남는다.
+        notify: (state) => { if (state.phase === 'failed') errorLog.record('error', 'local-root', '로컬 서버 실패', { context: state }); else errorLog.note('local-root.state', '로컬 서버 상태', state); if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_LOCAL_ROOT, state); },
+    });
+}
+
 // 실행 환경 조회·제한된 문자열 저장·확인된 전체 초기화·게임 종료의 고정 IPC 기능을 등록한다.
 function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
+    ipcMain.handle(IPC_LOCAL_ROOT, makeLocalRootHandler({ getService: getLocalRootService, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved, onError: (error) => errorLog.record('error', 'local-root.request', '로컬 서버 요청 실패', { error }) }));
     currentDisplay = store.getDisplay();
     // 두 IPC가 같은 lazy owner를 빌려 별도 장부/lease를 열지 않는다.
     const getEditorCatalog = () => editorCatalog ??= new EditorCatalogDevice(editorCatalogRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, repositoryRoot: REPO_ROOT, userRoot: USER_DATA_ROOT }));
@@ -256,5 +277,11 @@ app.on('child-process-gone', (event, details) => errorLog.record(details.reason 
 app.on('before-quit', (event) => {
     // macOS Cmd-Q 등 app.quit의 최초 요청도 같은 렌더러 정리를 기다린다. 확정된 두 번째 요청은 바로 진행한다.
     if (quitGate.request(mainWindow?.webContents)) { event.preventDefault(); return; }
+    // 렌더러 준비 전/소멸 후 닫힘도 실제 서버 OS 반납을 기다린다. 경로/설정 정리 실패는 기록하고 닫기를 마친다.
+    if (localRootService && !rootCloseApproved) {
+        event.preventDefault();
+        rootClosing ??= localRootService.stop().catch((error) => errorLog.record('error', 'local-root.quit', '로컬 서버 종료 정리 실패', { error })).then(() => { rootCloseApproved = true; app.quit(); }).finally(() => { rootClosing = null; });
+        return;
+    }
     quitting = true; errorLog.note('shutdown', '게임 종료 요청');
 });
