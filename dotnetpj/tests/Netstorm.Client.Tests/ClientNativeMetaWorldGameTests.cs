@@ -1,0 +1,61 @@
+using System.Buffers.Binary;
+using System.Reflection;
+using Netstorm.Assets;
+using Netstorm.Client.Display;
+using Netstorm.Client.Host;
+using Netstorm.Client.Input;
+using Netstorm.Client.Player;
+using Netstorm.Client.Scripting;
+
+// State19의 메타 World가 현재 Client 물리를 인계받는지 검사한다.
+namespace Netstorm.Client.Tests;
+
+/// <summary>cpppj/src/client/UberMeta.inc의 메타 World 준비와 실제 수송 경계다.</summary>
+[Collection("ErrorLogSerial")]
+public sealed class ClientNativeMetaWorldGameTests
+{
+    /// <summary>현재 Player·Core·표면을 유지해 실제 메타 전투를 만들고 Session을 반납한다.</summary>
+    [Fact]
+    public void PreparedWorldAdoptsCurrentOwnersAndReceivesBattle()
+    {
+        using var temp = new EditorTempRoot(); Directory.CreateDirectory(temp.Source);
+        var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        var input = new InputQueue(); var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
+        // 같은 Game의 실제 장기 소유자와 초기화 위치만 선택한다.
+        T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        void Initialize(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+        try
+        {
+            Initialize("PrepareNativeAssetTables");
+            var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+            typeof(ClientHostGame).GetField("_mainMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, menu);
+            game.BindNativeMapView(() => menu.CurrentMapView); Initialize("PrepareNativeRenderer");
+            var resources = Field<ClientStateResources>("_stateResources");
+            var workspace = new EditorCatalogWorkspace(new GameFileSystem(temp.Source, []), temp.Work);
+            var editor = new HostEditorSelection(startup, Field<ScriptStringRing>("_scriptStrings"), _ => { }, workspace: workspace,
+                sharedTemplates: resources.Templates, fortNames: resources.FortNames);
+            typeof(ClientHostGame).GetField("_editor", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, editor);
+            var gameplay = Field<ClientGameplayGlobals>("_gameplay"); var surface = Field<ClientSurfaceGlobals>("_surfaceGlobals");
+            var local = Field<ClientLocalStateGlobals>("_localState"); var challenge = Field<ClientChallengeGlobals>("_challenge");
+            ClientPlayerRuntime.Initialize(gameplay); surface.Storage.OwnerMode.Challenge = true; Assert.True(challenge.Prepare());
+            gameplay.CoreData.Select(gameplay.Player, 1, 1, 1); gameplay.Authority.Server = false;
+            BinaryPrimitives.WriteUInt32LittleEndian(local.State.Current.Span, 19);
+            byte[] players = gameplay.PlayerRecords.Records.ToArray(); Memory<byte> core = gameplay.CoreData.Current;
+            var session = game.PrepareNativeMetaWorld(); var runtime = Field<HostMissionRuntime>("_missionRuntime");
+            Assert.Same(session, gameplay.RequireSession()); Assert.Same(surface.Storage.Pool, session.Pool);
+            Assert.Same(resources.Templates, session.Templates); Assert.True(core.Equals(gameplay.CoreData.Current));
+            Assert.Equal(players, gameplay.PlayerRecords.Records.ToArray()); Assert.False(session.NativeLoaded);
+            Assert.Throws<InvalidOperationException>(() => game.PrepareNativeMetaWorld());
+            var transport = game.BindNativeCampaignTransport(session, runtime); gameplay.Authority.Server = true;
+            transport.InternalTransport.RegisterLogin((_, _, _) => { }); transport.Serve(6799); transport.Connect(new byte[20], 6799);
+            Assert.Equal(0, transport.Poll()); transport.Assign(-1, 1); gameplay.Authority.Server = false;
+            byte[] packet = new byte[20]; packet[0] = 1; packet[1] = 0x23; packet[2] = 20; packet[4] = 2; packet[5] = 2;
+            Assert.True(transport.Send(9, packet)); transport.Flush(); Assert.Equal(1, transport.Poll());
+            uint sid = BinaryPrimitives.ReadUInt32LittleEndian(challenge.Battle(2).Span[0x20..]); Assert.NotEqual(0u, sid);
+            Assert.Equal(challenge.BattleType, session.Pool.Slot((int)sid)[10]); session.DestroyWorldObject((int)sid, 0);
+            transport.CloseRoom(); session.ReleasePlayerRecordViews(); transport.Dispose();
+        }
+        finally { game.Dispose(); }
+    }
+}

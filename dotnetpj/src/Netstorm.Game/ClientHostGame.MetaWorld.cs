@@ -1,0 +1,52 @@
+using System.Buffers.Binary;
+using Netstorm.Core.Original;
+
+// State19의 현재 Client 장치를 메타 World 수명에 인계한다.
+namespace Netstorm.Client.Host;
+
+/// <summary>cpppj/src/client/UberMeta.inc의 메타 World 준비 경계다.</summary>
+public sealed partial class ClientHostGame
+{
+    /// <summary>초기화된 Player·CS·표면을 재설정하지 않고 실제 메타 Session과 Runtime을 준비한다.</summary>
+    /// <returns>같은 Game이 소유하는 설치 전 메타 Session이다.</returns>
+    public HostSession PrepareNativeMetaWorld()
+    {
+        if (BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span) != 19 || _editor is null)
+            throw new InvalidOperationException("State19 메타 World의 실제 현재 상태와 편집 소유자 필요");
+        var storage = _surfaceGlobals.Storage;
+        if (_missionSession is not null || _missionRuntime is not null || _gameplay.Borrowed() || storage.Borrowed())
+            throw new InvalidOperationException("State19 메타 World의 이전 Runtime 반납 필요");
+        if (!storage.OwnerMode.Challenge || _challenge.Current == 0 || !_gameplay.PlayerRecords.Initialized)
+            throw new InvalidOperationException("State19 메타 World의 실제 모드·CS·Player 준비 필요");
+        var menu = _mainMenu ?? throw new InvalidOperationException("State19 메타 World의 실제 UI 없음");
+        var assets = AssetTables; RawSurfaceStorage.Use? pendingSurface = storage.AcquirePrepared();
+        HostSession? session = null; HostMissionRuntime? runtime = null;
+        try
+        {
+            session = new HostSession(_kernel, _gameRandom, _crtRandom, sharedSp: _spGlobals.Store, sharedCrtBox: _spCrtBox,
+                sharedGameplay: _gameplay, sharedLists: _sidLists, pool: storage.Pool, sharedLocal: _localState,
+                sharedConnections: _connections, sharedPlayerRecords: _gameplay.PlayerRecords, adoptInitializedPlayers: true,
+                sharedProcessTime: _clientClock.GameTime, sharedPlayerProcesses: _surfaceGlobals.Processes,
+                sharedTemplates: _stateResources.Templates, sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals);
+            // 메타 객체의 실제 공장·지형·가상 삭제와 현재 표면을 같은 Session에 연결한다.
+            session.BuildTerrainPopDevices(storage.Types, assets.Shapes, storage.FactoryExecutor(), storage.Hash, storage.Spots);
+            session.BuildFortObjectDevices(storage.Types, assets.Frames); session.BuildWorldGraphDevices(storage.Types);
+            session.BuildIslandPostPopDevices(storage.Types, assets.Frames); session.BuildPriestWorldDevices();
+            _ = session.BuildWorldDeletionRootDevices();
+            session.BuildTerrainBinding(storage.Types, session.TerrainDiagnostics, new()
+            {
+                SetResidenceOwner = session.SetFortObjectOwner,
+                Assertion = reason => WriteNativeDiagnosticLog(29, $"메타 섬 진단:{reason}"),
+            });
+            runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, menu, assets); pendingSurface = null;
+            _missionSession = session; _missionRuntime = runtime;
+            return session;
+        }
+        catch
+        {
+            // 부분 조립 실패에서는 같은 Player 소비자와 외곽 대여만 순서대로 반납한다.
+            session?.ReleasePlayerRecordViews(); runtime?.Dispose(); pendingSurface?.Dispose();
+            throw;
+        }
+    }
+}
