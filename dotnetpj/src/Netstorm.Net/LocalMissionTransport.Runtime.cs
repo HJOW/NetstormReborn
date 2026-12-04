@@ -110,7 +110,7 @@ public sealed partial class LocalMissionTransport
     /// <summary>새수명의동일고정노드를원문0으로초기화한다.실제표의별칭은여기서쓰지않는다.</summary>
     private static void Reset(PacketConnection node)
     {
-        node.Flags = node.Sender = node.Received = node.Heartbeat = node.Depth = 0; node.Delayed = false; node.DelayQueue = null; Array.Clear(node.Address);
+        node.Flags = node.Sender = node.Received = node.Heartbeat = node.Depth = 0; node.Delayed = false; node.DelayQueue = null; node.DelayPump = null; Array.Clear(node.Address);
     }
     /// <summary>실제27h로그인수신이없으면열지않는다.</summary>
     public void RegisterLogin(Action<uint, PacketConnection, ReadOnlyMemory<byte>> receive)

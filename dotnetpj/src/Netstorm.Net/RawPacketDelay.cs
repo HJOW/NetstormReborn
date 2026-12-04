@@ -304,6 +304,7 @@ public static class RawPacketDelay
         {
             var queue = new RawPacketDelayQueue(globals);
             connection.DelayQueue = queue.Enqueue;
+            connection.DelayPump = queue.Pump;
         }
 
         if (connection.DelayQueue is not null)

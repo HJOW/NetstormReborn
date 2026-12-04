@@ -388,6 +388,39 @@ public sealed class LocalTcpRegistryPublicationTests
         finally { listener.Stop(); }
     }
 
+    /// <summary>상대 종료도 지연 FIFO에 보관하고 앞선 수신 뒤 실제 종료를 배송한다.</summary>
+    [Fact]
+    public async Task DelayedPeerShutdownWaitsForQueuedPacketsAndTermination()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); listener.Start();
+        var registry = new RawConnectionRegistry(); var tcp = new LocalTcpTransport();
+        var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry); tcp.BindNativeRegistry(registry);
+        var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new()
+        { Now = () => 0, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } });
+        var events = new List<int>(); dispatch.Version(0x70, 1, 0); dispatch.RequireLength(0x70, 5);
+        dispatch.RegisterCanonicalDirect(0x70, 0x1234, (_, _, packet) => events.Add(packet.Span[4]));
+        dispatch.RegisterCanonicalDirect(2, 0x1235, (_, _, _) => { events.Add(2); registry.Disconnect(10); });
+        tcp.BindPacketReceiver(dispatch); double wall = 0;
+        try
+        {
+            uint port = (uint)((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+            Assert.True(tcp.Connect("127.0.0.1", port, 10));
+            using var peer = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            // 연결 알림을 즉시 마친 다음 같은 실제 노드에 지연 FIFO를 설치한다.
+            _ = tcp.Poll(); tcp.BindPacketDelay(new PacketDelayGlobals { Wall = () => wall, Random = () => 0 });
+            uint token = registry.Cleanup().Transceivers[10]; PacketConnection node = registry.Node(token);
+            await peer.GetStream().WriteAsync(new byte[] { 1, 0x70, 5, 0, 42 }); peer.Close();
+            // 상대 종료까지 수신해도 FIFO 기한 전에는 노드와 등록을 보유한다.
+            Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return (node.Flags & 0x10) != 0; }, TimeSpan.FromSeconds(5)));
+            Assert.Empty(events); Assert.True(registry.Owns(token)); Assert.Same(node, tcp.Connection(10));
+            _ = tcp.Poll(); Assert.Empty(events); Assert.True(registry.Owns(token));
+            wall = 1; _ = tcp.Poll();
+            Assert.Equal(new[] { 42, 2 }, events); Assert.False(registry.Owns(token)); Assert.Null(tcp.Connection(10));
+        }
+        finally { listener.Stop(); source.Dispose(); }
+        Assert.True(source.Released);
+    }
+
     /// <summary>접속 거부의 준비 조회는 소켓만 닫고 실제 연결 등록과 종료 통지를 보존한다.</summary>
     [Fact]
     public void RefusedConnectReadinessClosesSocketWithoutReleasingRegistryNode()

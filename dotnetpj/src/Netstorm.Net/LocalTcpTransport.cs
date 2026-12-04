@@ -209,6 +209,8 @@ public sealed class LocalTcpTransport : IDisposable
     private RawPacketDispatch? _packetReceiver;
     /// <summary>현재 송신 관찰기가 사용하는 실제 패킷 등록표다.</summary>
     private RawPacketDispatch? _packetObservers;
+    /// <summary>TCP 수신에서 실제 FIFO를 준비할 현재 Client 지연 분포다.</summary>
+    private PacketDelayGlobals? _packetDelay;
 
     /// <summary>마지막 OS 접속·수신·송신 실패 코드다.</summary>
     private int _lastError;
@@ -291,6 +293,13 @@ public sealed class LocalTcpTransport : IDisposable
     public void RegisterDispatch(LocalMissionTransport.FrameDispatch dispatch)
     {
         _dispatch = dispatch ?? throw new ArgumentNullException(nameof(dispatch));
+    }
+
+    /// <summary>실제 TCP 수신에 같은 Client의 지연 분포와 시계·난수를 연결한다.</summary>
+    public void BindPacketDelay(PacketDelayGlobals globals)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _packetDelay = globals ?? throw new ArgumentNullException(nameof(globals));
     }
 
     /// <summary>가변 송신이 원문 방향1 관찰기를 선택할 현재 공유 표를 연결한다.</summary>
@@ -825,12 +834,14 @@ public sealed class LocalTcpTransport : IDisposable
         if (node.Retired)
             return;
         if (error != 0) node.Error = _lastError = error;
-        if ((node.Connection.Flags & 0x10) == 0)
+        bool delayed = node.Connection.DelayQueue is not null;
+        bool hasReceiver = _packetReceiver is null || _packetReceiver.Registration(NotifyTerminateType).Data.Receive is not null;
+        if ((node.Connection.Flags & 0x10) == 0 && (!delayed || hasReceiver))
         {
             node.Connection.Flags |= 0x10;
             Notify(node, NotifyTerminateType);
         }
-        if (node.Retired) return;
+        if (node.Retired || node.Connection.DelayQueue is not null) return;
         node.Closed = true;
         CloseReady(node);
     }
@@ -963,6 +974,13 @@ public sealed class LocalTcpTransport : IDisposable
     /// <param name="consumed">완성 프레임을 소비했는지다.</param>
     private bool ReceiveOne(Node node, ref bool consumed)
     {
+        if (node.Retired) return false;
+        RawPacketDelay.Prepare(node.Connection, _packetDelay);
+        if (node.Connection.DelayPump is { } pump)
+        {
+            _ = pump(node.Connection);
+            if (node.Retired || node.Closed) { CloseReady(node); return false; }
+        }
         if (!CompleteConnection(node))
             return false;
         Drain(node);

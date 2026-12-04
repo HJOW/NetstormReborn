@@ -137,7 +137,7 @@ public sealed partial class EditorLocalTransport : IDisposable
     /// <summary>모든 연결 필드를 비운 뒤 별도 두 시각·sender·unbuffered flags·같은 실제 주소를 쓴다.</summary>
     private void Initialize(PacketConnection node, uint sender)
     {
-        node.Flags = node.Sender = node.Received = node.Heartbeat = node.Depth = 0; node.Delayed = false; node.DelayQueue = null; Array.Clear(node.Address);
+        node.Flags = node.Sender = node.Received = node.Heartbeat = node.Depth = 0; node.Delayed = false; node.DelayQueue = null; node.DelayPump = null; Array.Clear(node.Address);
         node.Received = _hooks.Now!(); node.Heartbeat = _hooks.Now!(); node.Sender = sender; node.Flags = InitialFlags;
         node.Address[0] = 20; node.Address[2] = (byte)(Port >> 8); node.Address[3] = (byte)Port; node.Address[16] = 0x0d; node.Address[17] = 1;
     }

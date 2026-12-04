@@ -74,6 +74,8 @@ public sealed class PacketConnection
     public byte[] Address { get; } = new byte[20];
     /// <summary>별도 원문 지연 FIFO의 실제 enqueue다.내부 미션에는 임의 설치하지 않는다.</summary>
     public PacketDelayEnqueue? DelayQueue { get; set; }
+    /// <summary>같은 실제 FIFO의 준비된 패킷을 현재 연결에 배송한다.</summary>
+    public Func<PacketConnection, int>? DelayPump { get; set; }
 }
 
 /// <summary>선택한 고정 F와 같은 연결·원문 버퍼를 실제 FIFO에 넘긴다.</summary>
