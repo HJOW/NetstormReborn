@@ -1,0 +1,14 @@
+{
+  "kind": "CPP CompositeMissionTransport actual public state",
+  "cppBase": "eabbe0df2bb47241c91d092d7d35583eb417aba6",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 15,
+  "sha256": "634d8fe8ac13de9373ae9a17336f96c8cd20d6bb3f4f0d1e63f36bac67a772a4",
+  "inputs": {
+    "cpppj/src/client/CompositeMissionTransport.cpp": "9dbeb19de264a55d221aa7ba639cab1ddbe0b68ee618d9906b61c531aed8ac68",
+    "cpppj/src/client/CompositeMissionTransport.h": "c77e13b0ecb36e5fd3b1f9f11182aee0e215bcd7b338f10dbf8f478b7aefcbc5",
+    "elecpj/tools/composite-transport-probe.cpp": "4f5b37c30e222de83c9eb61fbce26b9153344eb050c54c0126d82a82111b6eec",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}

@@ -6,9 +6,9 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-04 E1708 검증·E1709 참조 묶음 완료)
+### 0.1 현재 값 (2026-12-04 E1710 복합 조정자 인계 완료)
 
-**상태(2026-12-04):** E1705~E1707 UDP 라이브러리 뒤 E1708의 실제 개발 TCP·개발/새 x64 배포 두 앱 UDP 공지/질의·문서 교체/reload·종료0/포트 반납을 확인했고 E1706~E1708 Electron816/816(463.367초) → 정기 웹 Node26 7,143/7,143(767.722초)을 순차 통과했다([E1708](docs/elecpj-lan-udp-app-1708-20261204.md)). 웹 검사 동안 독립 Electron 참조 묶음 E1709(EL-9b7a1)를 실제 TCP9/UDP12 두 World 인계·집중3/관련43/lint로 완료해 별도 커밋했다([E1709](docs/elecpj-mission-network-1709-20261204.md)). E1709는 Electron816 전체에 포함되지 않는다. 다음은 E1710(복합 조정자 인계), Electron 전체 E1711, 정기 웹 E1712 Node26→Node22다. 전체 목표는 미완료이며 단위마다 문서 갱신·로컬 커밋하고 push하지 않는다.
+**상태(2026-12-04):** E1705~E1707 UDP 라이브러리 뒤 E1708의 실제 개발 TCP·개발/새 x64 배포 두 앱 UDP 공지/질의·문서 교체/reload·종료0/포트 반납을 확인했고 E1706~E1708 Electron816/816(463.367초) → 정기 웹 Node26 7,143/7,143(767.722초)을 순차 통과했다([E1708](docs/elecpj-lan-udp-app-1708-20261204.md)). 웹 검사 동안 독립 Electron 참조 묶음 E1709(EL-9b7a1)를 실제 TCP9/UDP12 두 World 인계·집중3/관련43/lint로 완료해 별도 커밋했다([E1709](docs/elecpj-mission-network-1709-20261204.md)). E1709는 Electron816 전체에 포함되지 않는다. E1710(EL-9b7a2)에서 실제 네 역할 복합 조정자·같은 객체 재진입을 CPP15관측·집중9/관련49/lint로 완료했다([근거](docs/elecpj-composite-transport-1710-20261204.md)). 다음은 E1711(메타 접속/Root 로그인), Electron 전체 E1711, 정기 웹 E1712 Node26→Node22다. 전체 목표는 미완료이며 단위마다 문서 갱신·로컬 커밋하고 push하지 않는다.
 
 **재개 때 지킬 것(2026-12-03 goal 지시):** 실제 공격·포획·희생·승리의 자동 재현은 캠페인1-1~1-5·스커미시의 아군 AI로만 하고 다른 스테이지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설 검사는 진행한다. 물리 환경·모국어 사람 검수·DN 모딩 결과 대기는 새 근거 없이 완료로 바꾸지 않는다. 원본/CD·기존 분석 자료와 다른 세션의 dotnetpj 변경은 보존하고, 테스트/커밋 번호는 현재 로그에서 다시 확인하며 push하지 않는다.
 
@@ -50,17 +50,17 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
     - 남음: Yes 재접속·LAN 복구 정리(EL-9e 뒤), 새 맵 조작 확인(EL-8b4d), 편집 중 건설·생산 배치 확인(EL-8b3b2). [7.4절](#elecpj-board)
     - 제외: 섬 전체 이동/삭제는 원본에 없어 요구하지 않는다(2026-12-03 사용자 확인, E1618).
   - **로컬 서버(EL-9a, E1632~E1692 완료):** cpppj `root` 57단위(port45·adapt12)를 앱 안(메인 프로세스의 내부 Node worker)에 이식했다. 별도 R.exe는 만들지 않는다. 시계·설정·메인 반복·로그/진단·RootDirectory·연결 번호·주소·Node TCP/UDP·Select·Pump·패킷 관찰/기록/등록·Transceiver·라우팅/안내·로그인·서버 목록·CCh 대전 전체(배치·제어·이동·종료·준비/퇴장·전투 시작·로그인·관리자·채팅·명령)·관리 파일/길드·원격 명령·Root 제어를 실제 루프백 TCP/UDP와 CPP 관측으로 대조했다. 보호 preload로 서버 기동·reset·정상/실패/자체 종료 재실행·사용자 파일과 최종 x64 배포 창(TCP23BYTE·종료0)을 확인했다.
-  - **LAN 클라이언트 전송(EL-9b, E1693~E1707 진행):** 완료 — TCP 부분 frame/송신 잔량(E1693), 보호 MessagePort 소켓 세션·renderer 부분 IO·실제 앱 포트 인계(E1694~E1696, 개발/최종 x64 두 앱), 일반 Client TCP owner(E1697), 연결 실행 장부·지연 FIFO(E1698·E1699), MOD 입장 구성/codec/실제 TCP 정책(E1700~E1702), hostname 첫 IPv4(E1703), 개별 bind/backlog31(E1704). host UDP 세션/현재12 owner(E1705~E1707) 완료. 남음 — UDP 앱 탐색(EL-9b6c)·미션/메타 연결 인계(EL-9b7)·실제 게임 Client 결합(EL-9b5d3), 이후 로비·메타·전투·재접속(EL-9c~e). 아직 게임 화면에서 LAN 접속·로비·전투는 할 수 없다.
+  - **LAN 클라이언트 전송(EL-9b, E1693~E1710 진행):** 완료 — TCP 부분 frame/송신 잔량(E1693), 보호 MessagePort 소켓 세션·renderer 부분 IO·실제 앱 포트 인계(E1694~E1696, 개발/최종 x64 두 앱), 일반 Client TCP owner(E1697), 연결 실행 장부·지연 FIFO(E1698·E1699), MOD 입장 구성/codec/실제 TCP 정책(E1700~E1702), hostname 첫 IPv4(E1703), 개별 bind/backlog31(E1704). host UDP 세션/현재12 owner(E1705~E1707) 완료. 실제 개발/배포 두 앱 UDP 탐색(E1708)·MissionNetwork 참조/같은 복합 조정자 인계(E1709~E1710)도 완료. 남음 — 메타 접속/Root 로그인(EL-9b7b)·실제 게임 Client 결합(EL-9b5d3), 이후 로비·메타·전투·재접속(EL-9c~e). 아직 게임 화면에서 LAN 접속·로비·전투는 할 수 없다.
   - **미완성:** 다중 모니터 물리 확인(EL-5c3)·업스케일(EL-6)·MCP(EL-7)·편집 남은 확인(EL-8b3b2·b4d)·특별 복귀 Yes 재접속/LAN 복구 정리(EL-8b3a2b2c·c2)·LAN 남은 전송/로비/메타/전투(EL-9b5d3·b6·b7·c~g)·10차 버그(EL-10)·ARM64 실제 실행/리눅스·맥 배포(EL-11b3·c·d)·CSP 등 보안 검사(EL-12)·문서(EL-13).
 - **elecpj 원본과의 동일성:** 게임 코어는 webpj의 L2·L3 판정을 공유한다(플랫폼 주입 뒤 웹 기본값 L2 세 화면비0픽셀 E1508, Electron 두 실행의 90/130프레임 화면·덤프 동일 E1516). cpppj와 직접 맞춘 것은 `options.cfg` 왕복(E1513)·해상도 표(E1520)·로그 규칙(E1517)·전체화면 설정 왕복(E1521)이고, Edit 부모 대부분은 원본 x86 관측 입력으로 대조했다(E1527·E1530~E1533·E1535·E1537~E1539). Fort 파일 cpppj 양방향 교차 열기는E1602에서 전체7,269자산/896다리로 확인했다(EL-8c2). 시나리오 저장 바이트(E1621~E1625)와 서버 부품(cpppj 관측 PacketObservers2,770·ParticipantState96·서버 목록 CRT270·CCh 상태162행 등, E1641~E1692)과 Client TCP 부품(wire·owner·실행 장부·지연·MOD 입장·hostname·bind, E1693~E1704)도 CPP 관측으로 대조했다. Electron 창의 cpppj 정지 시각 L2 픽셀 대조는 후속이다.
 - **기준 값(2026-12-04 E1704 마감·사용자 일시 중지)**
-  - **마지막 완료 단위:** E1709 MissionNetwork 참조/상속 검사(집중3·관련43/lint, [근거](docs/elecpj-mission-network-1709-20261204.md))와 E1708 실제 개발/배포 앱 UDP·Electron816→웹 Node26 7,143([근거](docs/elecpj-lan-udp-app-1708-20261204.md)). E1709는 웹 검사 중 독립 완료해 먼저 커밋했고 E1708은 정기 웹 결과 뒤 마감했다.
+  - **마지막 완료 단위:** E1710 동일 복합 조정자 인계(CPP15관측·집중9/관련49/lint, [근거](docs/elecpj-composite-transport-1710-20261204.md)). 앞선 E1709 MissionNetwork 참조/상속 검사(집중3·관련43/lint, [근거](docs/elecpj-mission-network-1709-20261204.md))와 E1708 실제 개발/배포 앱 UDP·Electron816→웹 Node26 7,143([근거](docs/elecpj-lan-udp-app-1708-20261204.md)). E1709는 웹 검사 중 독립 완료해 먼저 커밋했고 E1708은 정기 웹 결과 뒤 마감했다.
   - **최신 cpppj:** 제품1444·최신 ZIP1431(제품1428, 이후 수정 미포함). 웹 고정 기준선 `225553df`(제품1313)·기존 오라클은 유지한다. 2026-12-03 정리 뒤 CP 커밋은 없고, 2026-12-04 정리 재실행 기준 웹·Electron 판정 필요0이다(CP1438~1444 판정은 3.4절·[3.6](#cpp-delta)). LAN 변경은 EL-9f에 남는다.
   - **운영 번들·자료:** `www/dist/netstorm.bundle.js` 5,917,430바이트(E1631 재빌드, 크기 관문9,900,000바이트), Electron 번들6,198,725바이트(E1632 재빌드, Git 제외), 공개 자산 매니페스트510파일(RGB BMP 추가), fixture manifest1,340항목.
   - **모딩 진행 범위:** WB가 공통 계약을 주도한다. WB 구현·자동 검증(E1470~E1484)과 cpppj CP-MOD-1~5(1396~1429, CPP–WB 대조 일치)는 끝났고 DN MOD-2~4 결과와의 적합성 대조만 남았다([3.7절](#modding-api)). elecpj는 webpj JS 모드 API를 그대로 쓴다(AGENTS 14차).
   - **재적용 금지:** CP 오류 문맥/Residence/epoch 초안은 E1390~E1392 제품에 반영했다. `webpj/extracted/cpp-post1381-plan-20261127.json`의 clock 판정은 E1392로 대체됐다.
 - **전체 회귀**
-  - **최신 전체 통과:** E1706~E1708 고정 작업본 Electron **816/816**(463.367초) → E1708 정기 웹 Node26 **7,143/7,143**(767.722초)을 순차 통과했다. 마지막 Node22는 E1704 **7,143/7,143**(667.976초)다. 실패·취소·미실행0이고 같은 실행을 중복 합산하지 않는다. E1709는 Electron816에 미포함(집중3/관련43/lint)이며 다음 Electron 전체 E1711, 웹 E1712 Node26→Node22다. Chromium 최신E1663 고정 시각4/4·세 화면비0픽셀, 신선도·분리3/3은E1631이다.
+  - **최신 전체 통과:** E1706~E1708 고정 작업본 Electron **816/816**(463.367초) → E1708 정기 웹 Node26 **7,143/7,143**(767.722초)을 순차 통과했다. 마지막 Node22는 E1704 **7,143/7,143**(667.976초)다. 실패·취소·미실행0이고 같은 실행을 중복 합산하지 않는다. E1709~E1710은 Electron816에 미포함(E1709 집중3/관련43, E1710 CPP15/집중9/관련49/lint)이며 다음 Electron 전체 E1711, 웹 E1712 Node26→Node22다. Chromium 최신E1663 고정 시각4/4·세 화면비0픽셀, 신선도·분리3/3은E1631이다.
   - **주기:** 정기 웹 전체는 HJOW-Athlon에서 완료 단위4회마다 Node26, 8회마다 Node22를 순차 실행한다(0.5절). E1544(7,093)부터 E1704(7,143)까지 모두 실패·취소·미실행0이며, E1648 뒤 빠진 E1652·E1656·E1660 차례는 E1664에서 회복했다. 2026-12-04 차수는 Node26→Node22 E1664·E1672·E1680·E1688·E1696·E1704, Node26 E1668·E1676·E1684·E1692·E1700이다. 차수별 시간은 [E1662 뒤](LEFT_JOBS.webpj.old.md#archive-webpj-20261203-through-wb04-e1662)·[E1704 뒤](LEFT_JOBS.webpj.old.md#archive-webpj-20261204-through-wb04-e1704) 보관본 0.1과 단위 문서에 있다. Electron 전체는 완료 단위3회마다1회(E1694~1696 751·E1697~1699 767·E1700~1702 789)이고 집중/연관 검사·lint는 단위마다 통과시킨다(2026-12-04 사용자 지시). 실제 창 도구와 무거운 전체 검사는 병행하지 않는다(E1696: 병행 Root 창30초 종료 시간 초과1건, 원인 미확정; 직렬3회·배포 두 앱은 통과). 중단한 중간 전체는 통과 횟수에 포함하지 않는다. WWW/웹 번들 고정은 해제돼 있다.
   - **Chromium:** E1313 전 미션 시작 상태 옵트인 전체 32/32 통과. 기존 전체 e2e는 E1312 199건 중 186 통과·12 옵트인 미실행·한국어 브리핑 1건 부하 중 시간 초과(단독·3회 반복 통과)다. 고정 시각 L2·L3 e2e와 단위별 검사 목록은 [E1327 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261124-through-wb04-e1327)과 각 단위 문서를 따른다.
 
@@ -68,16 +68,16 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 
 #### 다음 작업
 
-**재개 진행(2026-12-04 사용자 goal):** E1705~E1709 단위는 검사·문서·각 로컬 커밋으로 마감했다(E1709 참조 묶음은 E1708 웹 검사가 끝나기 전 독립 완료). 다음은 E1710이다. 사제 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5/스커미시 아군 AI 범위만 자동 수행하고 나머지는 사용자 직접 확인으로 유지한다.
+**재개 진행(2026-12-04 사용자 goal):** E1705~E1710 단위는 검사·문서·각 로컬 커밋으로 마감했다(E1709 참조 묶음은 E1708 웹 검사가 끝나기 전 독립 완료). 다음은 E1711이다. 사제 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5/스커미시 아군 AI 범위만 자동 수행하고 나머지는 사용자 직접 확인으로 유지한다.
 
-- **다음 E1710 — EL-9b7a2 복합 조정자 결합:** 같은 TCP/UDP/Registry를 역할별 생성·전역 ID 폴링·SharedNetwork/SharesNetwork·기존 composite 재진입/RebindWorld에 연결한다. 참조 묶음/상속 검사는 E1709 완료다. 이어 b7b MetaConnectionRuntime → b5d3 실제 Client 수명 → EL-9c~g → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13이다.
-- **현재 구현/판정:** root57은 port45/adapt12/partial0/todo0이다. Client TCP 라이브러리·실제 MessagePort·현재 Node/Registry·observer·지연·MOD 입장·hostname·bind는 구현했지만 실제 게임 Client 결합이 남아 `LocalTcpTransport.cpp`는 partial이다. 대응표210행(port85/adapt21/partial6/todo85/skip12/-1)·경계57파일/직접 throw29곳·15파일(2026-12-04 정리 재실행).
+- **다음 E1711 — EL-9b7b MetaConnectionRuntime 접속·Root 로그인:** TCP10/11 선택·16h 로그인·Pump·SharedNetwork를 실제 내장 서버에 연결한다. 같은 복합 조정자 결합/재진입은 E1710 완료다. 이어 b5d3 실제 Client 수명 → EL-9c~g → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13이다.
+- **현재 구현/판정:** root57은 port45/adapt12/partial0/todo0이다. Client TCP 라이브러리·실제 MessagePort·현재 Node/Registry·observer·지연·MOD 입장·hostname·bind는 구현했지만 실제 게임 Client 결합이 남아 `LocalTcpTransport.cpp`는 partial이다. 대응표210행(port86/adapt21/partial5/todo85/skip12/-1)·경계57파일/직접 throw29곳·15파일(2026-12-04 정리 재실행).
 - **검사 주기:** Electron 전체는 완료 단위3회당1회(마지막 E1706~E1708 816/816, 다음 E1711), 웹 E1708 Node26 7,143/7,143을 마감했고 다음 차례는 E1712 Node26→Node22다. 무거운 전체 검사와 실제 창 시험은 순차 실행한다.
 - **경계/작업본:** 실제 OS 완료·소유권/종료를 유지하고 가짜 접속 성공이나 임의 flag로 통과시키지 않는다. WWW/웹 번들·원본/CD·다른 세션의 DN 변경은 보존했다. 검사 종료 뒤 고정은 해제했다. 재개 뒤 현재 Git/테스트 로그에서 번호를 다시 확인하고 push하지 않는다. 사용자 직접 플레이·물리 환경/언어 검수·DN 결과 대기는 유지한다.
 
 webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따라 elecpj를 우선하며, 아래 순서로 본다. 끝낸 단위는 [완료 이력 요약](#e951-e1081)에 있다.
 
-1. **elecpj 진행 지점(E1709·잔여 작업 진행).** 로컬 서버 EL-9a(root57)는 E1692에서 끝났고 LAN 클라이언트 전송 EL-9b는 b1~b5d2까지 진행했다. host UDP 세션(EL-9b6a E1705)·renderer 어댑터/현재12 owner(EL-9b6b E1706~E1707)도 완료했고 앱 결합(EL-9b6c E1708)·참조 묶음(EL-9b7a1 E1709)도 완료했다. 다음은 E1710(EL-9b7a2)이다. 편집 남은 확인(EL-8b3b2·EL-8b4d)은 LAN과 무관하다. Yes 재접속/복구는 EL-9e 뒤다.
+1. **elecpj 진행 지점(E1710·잔여 작업 진행).** 로컬 서버 EL-9a(root57)는 E1692에서 끝났고 LAN 클라이언트 전송 EL-9b는 b1~b5d2까지 진행했다. host UDP 세션(EL-9b6a E1705)·renderer 어댑터/현재12 owner(EL-9b6b E1706~E1707)도 완료했고 앱 결합(EL-9b6c E1708)·참조 묶음(EL-9b7a1 E1709)도 완료했다. 복합 조정자 결합/재진입(EL-9b7a2 E1710)도 완료했다. 다음은 E1711(EL-9b7b)이다. 편집 남은 확인(EL-8b3b2·EL-8b4d)은 LAN과 무관하다. Yes 재접속/복구는 EL-9e 뒤다.
 2. **M4 사용자 확인·제보 후속(3.1절).** 캠페인3-2~3-5·사제 훈련 ‘비밀’·튜토리얼 후반 목표 수행과 한국어 중간 안내·문장 검수, 신규3개 언어 문장 교정(3.9절)은 사용자 직접 확인으로 유지한다.
 3. **물리 환경 대기 — M5(3.2절).** 실제 모니터의 기본 모드 표시·향상 잠금, 모니터 이동/OS 배율, 와이드 전투 육안·청취. headless·원격 결과로 대신하지 않는다.
 4. **모딩 공통 적합성(3.7절14차).** DN MOD-2~4 결과가 나오면 같은 입력으로 대조한다.
@@ -550,9 +550,9 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
         - [x] EL-9b6b2 현재12 UDP owner(E1707) — 같은 Registry/등록표·observer/수신/지연/수명·자기hostname 첫IPv4. 실제 CPP13관측·집중9/관련81·lint·제품/host 빌드 통과. [근거](docs/elecpj-local-udp-owner-1707-20261204.md).
       - [x] EL-9b6c 앱 결합(E1708) — 같은 제품 main/preload·UDP owner/내장 Root의 실제 공지/명령0 질의·두 앱7BYTE·문서 교체/reload·종료0/TCP·UDP 반납·설정 보존을 개발/새 x64 배포 두 앱에서 확인했다. Node 비노출·기존 TCP 회귀·Electron816→웹 Node26 7,143 통과. LAN 로비/게임 Client 생성은 후속이다. [근거](docs/elecpj-lan-udp-app-1708-20261204.md).
     - [ ] EL-9b7 미션/메타 연결 소유권 — MissionNetwork·MetaConnectionRuntime와 동일 transport/등록표 인계.
-      - [ ] EL-9b7a MissionNetwork 인계 — `MissionNetwork.h` 묶음(TCP/UDP owner·lifetime·Composite·Editor)으로 메타에서 일반 전투로 같은 OS 노드/등록표를 넘긴다(재접속·주소 재작성 없음). 완료 기준: 인계·재진입 뒤 같은 owner/슬롯 유지 검사.
+      - [x] EL-9b7a MissionNetwork 인계(E1709~E1710 완료) — `MissionNetwork.h` 묶음(TCP/UDP owner·lifetime·Composite·Editor)으로 메타에서 일반 전투로 같은 OS 노드/등록표를 넘긴다(재접속·주소 재작성 없음). 완료 기준: 인계·재진입 뒤 같은 owner/슬롯 유지 검사.
         - [x] EL-9b7a1 참조 묶음/상속 검사(E1709) — `MissionNetwork.h` 다섯 참조·CPP Composite 생성자/SharesNetwork 검사, 실제 TCP9/UDP12 두 World 인계의 같은 Node/token/주소/표·집중3/관련43/lint. [근거](docs/elecpj-mission-network-1709-20261204.md).
-      - [ ] EL-9b7a2 복합 조정자 결합(E1710) — 역할별 실제 backend 조립·같은 전역ID 폴링·SharedNetwork/재진입/RebindWorld. 완료 기준: 재접속 없이 같은 OS 노드·슬롯·등록표 유지와 실제 송수신.
+        - [x] EL-9b7a2 복합 조정자 결합(E1710) — 네 역할 backend·전역ID 폴링·SharedNetwork/같은 객체 재진입/RebindWorld, 실제 TCP9/UDP12 동일 Node/token/주소/표 송수신·CPP15관측·집중9/관련49/lint 완료. [근거](docs/elecpj-composite-transport-1710-20261204.md).
     - [ ] EL-9b7b MetaConnectionRuntime 접속·Root 로그인 — Connect(TCP10/11 선택)·SendRootLogin(16h)·Pump·SharedNetwork를 앱 내장 서버에 연결한다. 완료 기준: 실제 앱 Root 접속·로그인 응답 수신. 참가자·항해·존 하강 등 메타 장면 의존 본문은 EL-9d와 함께 한다.
   - [ ] EL-9c LAN UI·로비 — UberLan·LanBattleLobby·MultiplayerOptionsWindow·RawMenuMultiplayer·NativeLocalServerLaunch·RawLocalServerDiscovery. 완료 기준: 서버 찾기·입장·로비 조작 검사.
   - [ ] EL-9d 메타 장면 — Native/ClientMeta* 단위. 완료 기준: 메타 장면 전환·표시 검사.
