@@ -31,6 +31,11 @@ void ObserveRootLoginReply(std::span<std::uint8_t> packet,std::uint32_t sending,
     if (Read(packet,11,1)==255) Need(assertion)("numFriendsInChal != (char)-1",0x3ae);
     Write(packet,2,Read(packet,12)+20U+std::uint32_t(SignedByte(packet,10))*47U+std::uint32_t(SignedByte(packet,11))*5U,2); // 진단 복귀 뒤 현재 필드를 다시 읽고 하위WORD만 쓴다.
 }
+// 실제 수신한 완성 compact만 예외로 삼는다. 넓은 송신 scratch와 원문47BYTE 계산은 그대로 유지한다(2026-12-05 CP1447, EL E1713과 같은 호환 경계).
+void ObserveCompatibleRootLoginReply(std::span<std::uint8_t> packet,std::uint32_t sending,const std::function<void(std::string_view,std::uint32_t)>& assertion) {
+    if (sending && packet.size()>=22 && Read(packet,2,2)==packet.size() && Compact1071(packet)) return;
+    ObserveRootLoginReply(packet,sending,assertion);
+}
 void ReceiveRootLoginReply(std::span<const std::uint8_t> packet,RootLoginReplyGlobals g,const RootLoginReplyHooks& h) {
     if (!Need(h.version)(Read(packet,4,2),Read(packet,6,2))) { g.state.next[0]=12;g.state.next[0x50/4]=0;return; }
     Need(h.clearZones)();Need(h.checksum)(Read(packet,16));

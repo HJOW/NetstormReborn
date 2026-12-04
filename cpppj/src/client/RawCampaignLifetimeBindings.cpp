@@ -44,7 +44,11 @@ RawCampaignLifetimeBindings::RawCampaignLifetimeBindings(RawSurfaceWorld& world,
 // baseVT가실제값일때만84의세공통가상몸체를사용한다.
 bool RawCampaignLifetimeBindings::EmptyGeyser(o::Sid sid) const { const auto raw=core_.pool.Slot(sid);return raw[10]==kEmptyGeyser && LifetimeVtable(raw)==kBaseVtable; }
 // 마나와 플레어의 +10/+14/+18/+24/+48은 base와 같다. range104는 실제 생성자 표의0으로 baseVT를 사용한다.
-bool RawCampaignLifetimeBindings::CommonAsset(o::Sid sid) const { const auto raw=core_.pool.Slot(sid);return EmptyGeyser(sid) || (raw[10]==103 && LifetimeVtable(raw)==0x50c3b0) || (raw[10]==104 && LifetimeVtable(raw)==kBaseVtable) || (raw[10]==105 && LifetimeVtable(raw)==0x509810) || (raw[10]==106 && LifetimeVtable(raw)==0x5096a0) || (raw[10]==134 && LifetimeVtable(raw)==0x5070c0); }
+bool RawCampaignLifetimeBindings::CommonAsset(o::Sid sid) const {
+    const auto raw=core_.pool.Slot(sid);const auto table=LifetimeVtable(raw); // 현재 실제 TYPE와 가상표를 함께 검사한다.
+    const bool meta=(raw[10]==108 || raw[10]==109 || raw[10]==161) && table==0x50c9f0U; // 메타 그림의 원문 VT+10/+14/+18도 공통 삭제/Pre/Post다. State19의 종료에도 같은 몸체를 연결한다(2026-12-05 CP1447).
+    return meta || EmptyGeyser(sid) || (raw[10]==103 && table==0x50c3b0) || (raw[10]==104 && table==kBaseVtable) || (raw[10]==105 && table==0x509810) || (raw[10]==106 && table==0x5096a0) || (raw[10]==134 && table==0x5070c0);
+}
 // Pre/Post에만입증된공통모듈을선택하고종속/전송/선택은현재기존분배를유지한다.
 o::SquidDestroyHooks RawCampaignLifetimeBindings::DestroyHooks(o::SquidDestroyHooks fallback) const {
     auto hooks=fallback;

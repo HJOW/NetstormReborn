@@ -4122,3 +4122,14 @@ target_sources(netstorm_tests PRIVATE RootSocketDeviceTests.cpp)
 add_executable(netstorm_root_socket_tests FocusedTestMain.cpp RootSocketDeviceTests.cpp)
 target_link_libraries(netstorm_root_socket_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_root_socket_tests)
+
+# 실제 로컬 Root 응답의 원문 관찰기·strict compact·지연 FIFO 통합을 확인한다.
+target_sources(netstorm_tests PRIVATE RootLoginReplyDelayTests.cpp)
+add_executable(netstorm_root_reply_delay_tests FocusedTestMain.cpp RootLoginReplyDelayTests.cpp)
+target_link_libraries(netstorm_root_reply_delay_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_root_reply_delay_tests)
+
+# 메타108/109/161과 기존 내용물·공통 삭제의 같은 실제 수명 몸체를 검사한다.
+add_executable(netstorm_campaign_lifetime_tests FocusedTestMain.cpp CampaignLifetimeTests.cpp)
+target_link_libraries(netstorm_campaign_lifetime_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_campaign_lifetime_tests)

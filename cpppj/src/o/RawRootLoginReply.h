@@ -20,4 +20,5 @@ struct RootLoginReplyHooks { // 선택된 원문 효과만 실제 호출 위치�
 };
 void ReceiveRootLoginReply(std::span<const std::uint8_t> packet,RootLoginReplyGlobals globals,const RootLoginReplyHooks& hooks); // 네트워크 바이트 순서의 서버 목록→존→친구→현재 phase 분기를 원문 순서로 수행한다.
 void ObserveRootLoginReply(std::span<std::uint8_t> packet,std::uint32_t sending,const std::function<void(std::string_view,std::uint32_t)>& assertion); //0040a070의47BYTE 송신 길이/세 진단이며 수신 방향은 무효과다.
+void ObserveCompatibleRootLoginReply(std::span<std::uint8_t> packet,std::uint32_t sending,const std::function<void(std::string_view,std::uint32_t)>& assertion); // Client 지연 복제에서 이미 완성된 strict10.71 compact 길이만 보존하고 나머지는 원문 관찰기로 넘긴다.
 }

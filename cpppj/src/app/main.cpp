@@ -21,6 +21,7 @@
 #include "client/ClientMain.h"
 #include "client/ClientAudio.h"
 #include "client/ClientCdGlobals.h"
+#include "client/ClientLocalStateGlobals.h" // CLI 검색 검사는 같은 실제 Native State 요청 저장소를 사용한다.
 #include "client/GameAssets.h"
 #include "client/GameMenuCommands.h"
 #include "client/SquidRenderer.h"
@@ -714,6 +715,13 @@ int RunClient(std::vector<std::string> arguments,std::shared_ptr<netstorm::o::Ra
                 // 테스트 전용 임시 조작이며 원본 분석 결과가 아니다. 이미 생성된 조각은 바꾸지 않는다.
                 if (step.operation=="test-state-hud") { if (step.argument=="clear") { c.Menu()->KillGumpsForState();c.Menu()->CleanupGumpsForState(); }else if (step.argument=="replace") c.Menu()->ReplaceHudForState();else if (step.argument=="sp") c.Menu()->RefreshStormPower();else if (step.argument=="normal") c.Menu()->ApplyHudModeForState(3);else if (step.argument=="editor") c.Menu()->ApplyHudModeForState(4);else throw std::invalid_argument("State HUD 검사 동작은 clear/replace/sp/normal/editor만 허용");continue; } //검사 전용 실제 Native 자식 호출이며 State 전환/loaded 성공을 만들지 않는다.
                 if (step.operation=="test-state-world") { if (step.argument!="0") throw std::invalid_argument("전체 State 검사 reason0만 허용");c.Menu()->CleanupNativeStateWorld(0);continue; } //검사 전용 명시 호출이다. 자연 Edit 예약/State 확정을 대신하지 않는다.
+                // CLI 전용 로컬 검색 검사다. 일반 Fort에서 Native19를 요청하고 이후 발견·서버 실행·로그인은 실제 State34~38과 TCP/UDP에 맡긴다(2026-12-05 CP1447).
+                if (step.operation=="test-local-server-search") {
+                    if (mcp || step.argument!="local") throw std::invalid_argument("로컬 검색 검사는 CLI UI script의 local 인자만 허용");
+                    auto state=c.LocalStateGlobals()->State(); // 현재 Client의 다섯 State 블록을 빌리며 월드·ACK·검색 결과를 만들지 않는다.
+                    if (state.phase[0]!=4 && state.phase[0]!=6) throw std::logic_error("로컬 검색 검사는 일반 Fort State4/6에서만 시작 가능"); // 새 Fort의 State6 완료 뒤에는 별도 State4 확정 없이 옵션창에서 대기한다.
+                    state.next[0]=19;state.next[0x40/4]=0;state.next[0x44/4]=0xffffffffU;continue; // 원본의 로컬 서버 선택 요청만 예약하며 프레임이 실제 전환을 소비한다.
+                }
                 if (step.operation=="test-bridge-patterns") { c.Menu()->InspectBridgePatterns(step.argument);continue; }
                 // 직전 완성 프레임의 실제 상태가 조건을 만족할 때만 다음 검사 입력으로 진행한다.
                 if (step.operation=="require") {

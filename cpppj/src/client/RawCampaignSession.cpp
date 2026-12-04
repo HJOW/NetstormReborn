@@ -1641,7 +1641,7 @@ struct RawCampaignSession::Impl {
                 const auto size=formWriter->WriteDeletion(event.sid,event.flags,formBuffer); // 아직 반납 전인 같은 SID다.
                 services.formPacket(std::span<const std::uint8_t>(formBuffer).first(size));return;
             }
-            if (!other) throw std::logic_error("실제 세션의 다른 파생 삭제/선택 효과 미연결");
+            if (!other) throw std::logic_error("실제 세션의 다른 파생 삭제/선택 효과 미연결: effect="+std::to_string(static_cast<int>(event.effect))+" sid="+std::to_string(event.sid.value)+" type="+std::to_string(core.pool.Slot(event.sid)[10])); // 실제 파생·선택 경계 누락을 추적할 현재 효과/객체/TYPE를 남긴다.
             other(event);
         };
         worldHooks.dependencyNotice=[this](Sid watcher,Sid watched,Sid form) {

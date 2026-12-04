@@ -1,0 +1,120 @@
+{
+  "unit": 1447,
+  "date": "2026-12-05",
+  "host": "HJOW-Athlon",
+  "lastDecompilationHost": "HJOW-Athlon",
+  "tests": {
+    "socket": 5,
+    "compactDelay": 4,
+    "campaignLifetime": 4,
+    "allPassed": true
+  },
+  "nativeRuns": {
+    "prestarted-final": {
+      "passed": true,
+      "clientExit": 0,
+      "states": [
+        42,
+        41,
+        3,
+        4,
+        6,
+        19,
+        34,
+        35,
+        36,
+        26,
+        27,
+        28,
+        29,
+        33
+      ],
+      "tcpPaired": true,
+      "source": "extracted/cpp-udp-reuse-1447-prestarted-final/result.json",
+      "sha256": "7f952bc8a49ee0c72ad693c554945efa23d44035d50e6165c3191226928f202f"
+    },
+    "launch-final": {
+      "passed": true,
+      "clientExit": 0,
+      "states": [
+        42,
+        41,
+        3,
+        4,
+        6,
+        19,
+        34,
+        35,
+        37,
+        38,
+        26,
+        27,
+        28,
+        29,
+        33
+      ],
+      "tcpPaired": true,
+      "source": "extracted/cpp-udp-reuse-1447-launch-final/result.json",
+      "sha256": "f7b69256e2ff581de47c93e3b37fa4a759c4eefaffdeb6efa0d821ebdfcdee0f"
+    },
+    "before-negative": {
+      "passed": false,
+      "clientExit": 1,
+      "states": [
+        42,
+        41,
+        3,
+        4,
+        6,
+        19,
+        34
+      ],
+      "tcpPaired": false,
+      "source": "extracted/cpp-udp-reuse-1447-before-negative/result.json",
+      "sha256": "44c4b5d79a82aa60a89cd4ca3f2a36ea83d4e314510059b30447dae6131f6d40"
+    }
+  },
+  "directLobby": {
+    "passed": true,
+    "exe": "H:\\Workspace\\git\\NetstormReborn\\cpppj\\build\\bin\\Release\\Netstorm.exe",
+    "exeSha256": "8c22142dc6347a481b0e77b037ef5a5d61a353c92db65cc5a7e7399a61fecebb",
+    "peers": [
+      {
+        "role": "bot",
+        "exitCode": 0
+      },
+      {
+        "role": "host",
+        "exitCode": 0
+      }
+    ],
+    "lobbyNetworkOptions": [
+      {
+        "role": "host",
+        "simulconnect": 1,
+        "localGamePort": 18879,
+        "source": "setup.cfg"
+      },
+      {
+        "role": "bot",
+        "simulconnect": 1,
+        "localGamePort": 18881,
+        "source": "setup.cfg"
+      }
+    ]
+  },
+  "protected": {
+    "count": 2816,
+    "changed": []
+  },
+  "releaseSha256": {
+    "Netstorm.exe": "8c22142dc6347a481b0e77b037ef5a5d61a353c92db65cc5a7e7399a61fecebb",
+    "R.exe": "4d5f19b706c69f63cd409f9a1a018eb95878f4e904b9673f48be8e9322d91759"
+  },
+  "limits": [
+    "CLI 전용 Native 검색 진입: 자연 메뉴 검색 동선 아님",
+    "두 PC 물리 LAN·사용자 직접 확인 제외",
+    "서버는 자기 PID 강제 정리: 정상 종료로 세지 않음",
+    "최신 ZIP1431 유지"
+  ]
+}

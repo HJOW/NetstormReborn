@@ -55,7 +55,7 @@ std::int32_t RawPacketDelayQueue::Enqueue(PacketConnection& connection,std::shar
     if (delay==-1) delay=static_cast<std::int32_t>(globals_->random()%100U)+static_cast<std::int32_t>(bucket)*100;
     auto entry=std::make_unique<Entry>();entry->sender=sender;entry->receiver=std::move(receiver);entry->address=connection.address;entry->connection=&connection;entry->execution=connection.execution;entry->selectedType=selectedType; //원문 생성자 값 인수와 진단 정체성은 observer1보다 먼저 저장한다.
     if (packet.size()<4) throw std::out_of_range("지연 packet 헤더 물리 부족");const auto observer=dispatch.Registration(packet[1]);observer.NotifyObserver({const_cast<std::uint8_t*>(packet.data()),packet.size()},1); //현재 실제 mutable 프레임을 observer1에 전달한 뒤 선언 길이를 읽는다.
-    const auto length=std::size_t(packet[2])|(std::size_t(packet[3])<<8);if (length>packet.size()) throw std::out_of_range("지연 packet 선언 길이 물리 초과");
+    const auto length=std::size_t(packet[2])|(std::size_t(packet[3])<<8);if (length>packet.size()) throw std::out_of_range("지연 packet 선언 길이 물리 초과: type="+std::to_string(packet[1])+" selected="+std::to_string(selectedType)+" declared="+std::to_string(length)+" available="+std::to_string(packet.size())); // 실제 observer 뒤 타입·선택·길이를 남겨 짧은 수신과 잘못된 길이 변경을 구별한다.
     entry->packet.assign(packet.begin(),packet.begin()+static_cast<std::ptrdiff_t>(length));entry->deadline=static_cast<double>(delay)*kSecondsPerMillisecond+globals_->wall();
     const auto mark=entry->execution;const auto nativeEntry=entry->receiver->nativeEntry;ring_[write_]=std::move(entry);write_=(write_+1)%ring_.size();mark.Record(PacketExecutionStage::Queued,selectedType,nativeEntry);return delay; // 실제 게시가 끝난 뒤에만 queued를 계수한다.
 }

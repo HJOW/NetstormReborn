@@ -39,6 +39,7 @@ struct LifetimeAssets {
     LifetimeAssets() {
         types[84].cost=20;types[84].footX=types[84].footY=1;frames[84]=RiftTypeFrames({FrameCode{'A','A',0,0}});
         types[152].constructorAddress=TypeConstructorAddress(OriginalEdition::Patch1078,152);
+        for (const auto type:{108,109,161}) types[type].constructorAddress=0x00479180U; // 메타 그림 세 TYPE는 실제50c9f0 가상표 생성자를 사용한다.
         shapes[84].loaded=true;shapes[84].frameCount=1;shapes[84].frames={SquidDisplayFrame{20,16,8,12,1,1}};
     }
 };
@@ -121,6 +122,10 @@ TEST_CASE(CampaignLifetime_EmptyBaseAndContentUseSameDeletion) {
     RawContainedCreate create(core.pool,createState,forms.BindCreate(core.factory,std::move(createHooks)));const auto content=create.Create(parent,71,0,4,0x10,0);
     CHECK(Get(core.pool.Slot(parent),6,2)==content.value);CHECK(core.pool.Slot(content)[10]==6);CHECK(world.Destroy(content,0));CHECK(Get(core.pool.Slot(parent),6,2)==0);
     CHECK(core.pool.Slot(content)[11]&1U);CHECK(core.destroy.PreDepth()==0 && core.destroy.PostDepth()==0);CHECK(&lifetime.Contents().Pool()==&core.pool);
+    for (const auto type:{108,109,161}) { // 실제 메타 생성→공통 삭제→Pre/Post→SID 반납을 검사하고 다른 파생 효과를 빈 성공으로 바꾸지 않는다.
+        const auto meta=world.Create(type);CHECK(Get(core.pool.Slot(meta),0)==0x0050c9f0U);CHECK(core.pool.Slot(meta)[10]==type);
+        CHECK(world.Destroy(meta,0x200000U));CHECK(core.pool.Slot(meta)[11]&1U);CHECK(core.destroy.PreDepth()==0 && core.destroy.PostDepth()==0);
+    }
     world.ClearProcesses();
 }
 

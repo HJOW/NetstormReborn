@@ -223,7 +223,7 @@ void ReceiveClientRootReply(Client& client,std::span<const std::uint8_t> packet)
 //0fh/26h의 observer도 같은 Client 장기 진단만 보유하며 실제 Meta 객체를 캡처하지 않는다.
 void InstallClientMetaGlobalReceivers(Client& client,o::RawPacketDispatch& dispatch) {
     const auto storage=client.SurfaceStorage(); //observer의 실제 장기 storage이며 이전 World/CS 할당을 고정하지 않는다.
-    dispatch.ObservePacket(0x0f,[storage](auto packet,auto sending) { o::ObserveRootLoginReply(packet,sending,[storage](auto expression,auto line) { storage->AssertDisplay(expression,"\\Ns\\O\\_p_packets.cpp",line); }); });dispatch.Version(0x0f,1,0);dispatch.RequireLength(0x0f,0xffff);
+    dispatch.ObservePacket(0x0f,[storage](auto packet,auto sending) { o::ObserveCompatibleRootLoginReply(packet,sending,[storage](auto expression,auto line) { storage->AssertDisplay(expression,"\\Ns\\O\\_p_packets.cpp",line); }); });dispatch.Version(0x0f,1,0);dispatch.RequireLength(0x0f,0xffff);
     dispatch.RegisterCanonicalDirect(0x0f,0x004b4250U,[client=&client](auto,auto*,auto packet) { ReceiveClientRootReply(*client,packet); }); //sender/nullable연결/phase/known을 앞단 필터로 추가하지 않는다.
     dispatch.ObservePacket(0x26,[storage](auto packet,auto sending) { ObserveNativeMetaGeometry(packet,sending,[storage](auto expression,auto line) { storage->AssertDisplay(expression,"\\Ns\\O\\_p_packets.cpp",line); }); });dispatch.Version(0x26,1,0);dispatch.RequireLength(0x26,0xffff);
     dispatch.RegisterCanonicalDirect(0x26,0x004b45a0U,[client=&client](auto,auto*,auto packet) { //CS0/메타모드/송신자/known/World 선행 관문이 없는 원문 F다.
