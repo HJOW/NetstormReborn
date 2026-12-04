@@ -1,0 +1,622 @@
+[
+  {
+    "cpp": "cpppj/src/client/ClientMain.cpp",
+    "csharp": "Netstorm.Client/Host/ClientStartupStep.cs",
+    "initialCSharpCommit": "213cf0ec6f0435b32305adcfc66907272ae613b7",
+    "candidateInitialBase": "3f12a2bd4f539e3e30fc029d2cfb999bb9476a33",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "4a29d8115473fcd4d504341614349e32d9c5c590",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberGump.cpp",
+    "csharp": "Netstorm.Client/Host/HostGumpFormRuntime.cs",
+    "initialCSharpCommit": "cac7b39034f1688141222ced28f92d25fcaef525",
+    "candidateInitialBase": "b4b434534b43769a6c0030b882a27bae5b5762bf",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "795e888c330c8e53b7efcf8f7b87736d5ca0c826",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawButtonControls.cpp",
+    "csharp": "Netstorm.Client/Host/HostGumpFormRuntime.cs",
+    "initialCSharpCommit": "cac7b39034f1688141222ced28f92d25fcaef525",
+    "candidateInitialBase": "1d5b1f43700cd3c74f048bf791c460bc2f23f154",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "54a1388ac292f1299ff6112b246fb8a656e0ca65",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawMenuControls.cpp",
+    "csharp": "Netstorm.Client/Host/HostHtmlText.FloatingSp.cs",
+    "initialCSharpCommit": "e59b844a185b12994874da147366732bd3e7e8b1",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "bfa1b5b98eaec94a02c994349c2001a6eaacdf33",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberRootGump.cpp",
+    "csharp": "Netstorm.Client/Host/HostMissionHudRouting.cs",
+    "initialCSharpCommit": "ae6da6cf0dd81fb51eb20b85f554e62cd646c6b9",
+    "candidateInitialBase": "52cfee23d6440b89b7961bc8d6269b4aa1098038",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "162af71f386d5ebf748a3cba4b64625422d655c0",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/HudDock.cpp",
+    "csharp": "Netstorm.Client/Host/HostMissionHudRouting.cs",
+    "initialCSharpCommit": "ae6da6cf0dd81fb51eb20b85f554e62cd646c6b9",
+    "candidateInitialBase": "53a1ebf945ea66c55541992e6dd14f1bab440d6d",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "22cbb71c10e11d731d67efa228ad0ff3721cdc90",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberHud.inc",
+    "csharp": "Netstorm.Client/Host/HostNsInfoExternalRead.cs",
+    "initialCSharpCommit": "63251a5589f87512fa69d6648dae1bd4694bd0b1",
+    "candidateInitialBase": "16431ec18a3f7518d7aaa55929b280ab1cc6a8fb",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "5c6749554aa9b93d746b2cc8b1136c246d9ce6b6",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberGump.cpp",
+    "csharp": "Netstorm.Client/Host/HostNsInfoExternalRead.cs",
+    "initialCSharpCommit": "63251a5589f87512fa69d6648dae1bd4694bd0b1",
+    "candidateInitialBase": "b4b434534b43769a6c0030b882a27bae5b5762bf",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "795e888c330c8e53b7efcf8f7b87736d5ca0c826",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawProductionControls.cpp",
+    "csharp": "Netstorm.Client/Host/HostProductionFormBinding.cs",
+    "initialCSharpCommit": "d8356a85413a568106e154bed85bd9e911d786e7",
+    "candidateInitialBase": "4ee69f4f8f38835ce5b48213e55d98e162636aba",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "8cafe99513570372edd839530f4e253234b31d4d",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawProductionControls.cpp",
+    "csharp": "Netstorm.Client/Host/HostProductionUpdate.cs",
+    "initialCSharpCommit": "eda594c6d947c94e314fe48b51c14b8ebcd35d95",
+    "candidateInitialBase": "4ee69f4f8f38835ce5b48213e55d98e162636aba",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "8cafe99513570372edd839530f4e253234b31d4d",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostProductionUpdate.cs",
+    "initialCSharpCommit": "eda594c6d947c94e314fe48b51c14b8ebcd35d95",
+    "candidateInitialBase": "aed29e3d1540271664d155e80162d66ac0ac7d84",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "11a33ebd761be60e14aaeabbc77b77645a97eb6b",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.AcidZap.cs",
+    "initialCSharpCommit": "9234a26f361b907ae99703ddd4474a781515ae2a",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.AiCarriers.cs",
+    "initialCSharpCommit": "adc611e087875e31f9beec7ab17c671055b528f3",
+    "candidateInitialBase": "baf141ebe8d2893459a1b18ea74a6caa88504468",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "92b174129c90ea14080e18b559e9599a32f628d8",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.AiCollectors.cs",
+    "initialCSharpCommit": "260bbaf91084d77e2f50b270ae2a1dbc3fd7db12",
+    "candidateInitialBase": "baf141ebe8d2893459a1b18ea74a6caa88504468",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "92b174129c90ea14080e18b559e9599a32f628d8",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.AiDrySpots.cs",
+    "initialCSharpCommit": "b7b0ef2e1a9f02a8190a904305a742774ed08f28",
+    "candidateInitialBase": "baf141ebe8d2893459a1b18ea74a6caa88504468",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "92b174129c90ea14080e18b559e9599a32f628d8",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.AiPriests.cs",
+    "initialCSharpCommit": "45e192cbc25dceabdf054e5bad5ed1b29e62934c",
+    "candidateInitialBase": "baf141ebe8d2893459a1b18ea74a6caa88504468",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "92b174129c90ea14080e18b559e9599a32f628d8",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberGumpCamera.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.Camera.cs",
+    "initialCSharpCommit": "52f749ef885267687b8d9a1f07bbd6738329b067",
+    "candidateInitialBase": "2e5e1c67fe50aa0c96889f4ba6085a6c2c7531be",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "2b08a45ba8ad222afa6b671130a5144b370417c2",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientRendererFrame.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.CameraHome.cs",
+    "initialCSharpCommit": "2e29f18a1ae727c8dbecdb61d3d56573129115f2",
+    "candidateInitialBase": "c254e7716b2d70b1d9a882503f45e6783ccd213d",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "24eba97b5680e6f902dedb1aacfa5e4af2175ad5",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.CarrierMove.cs",
+    "initialCSharpCommit": "9234a26f361b907ae99703ddd4474a781515ae2a",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.ConstructionLocal.cs",
+    "initialCSharpCommit": "ae2060d9d778c4ed0579556cb1c035e5a5bfad7e",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.CursorMana.cs",
+    "initialCSharpCommit": "bcae4b59b863970dc7e6941df8e4df4b69e52ce8",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.CursorRange.cs",
+    "initialCSharpCommit": "d911fde46e4fdb29f1aee38d8553731d733907e5",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.EditorCommit.cs",
+    "initialCSharpCommit": "8f5920f46a3616e11669bdb6eadd3dad09f99e68",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawMinimapControls.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.Minimap.cs",
+    "initialCSharpCommit": "c2cdfd260398de7c21f0065b8833b373bcd0c7f9",
+    "candidateInitialBase": "e60133d56cc9b89272477b4a314ac5c0677baa16",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "4ccff06f9b871d489b608de17afdac134cb9eb83",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.MoneyNotice.cs",
+    "initialCSharpCommit": "9234a26f361b907ae99703ddd4474a781515ae2a",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.ObjectMenuInfo.cs",
+    "initialCSharpCommit": "98f5af94f6cb2c8261219e554350904e42939d74",
+    "candidateInitialBase": "aed29e3d1540271664d155e80162d66ac0ac7d84",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "11a33ebd761be60e14aaeabbc77b77645a97eb6b",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.ProductionMaintenance.cs",
+    "initialCSharpCommit": "cfef1af0e42d7317983dadc4d472daf3f86e23cd",
+    "candidateInitialBase": "aed29e3d1540271664d155e80162d66ac0ac7d84",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "11a33ebd761be60e14aaeabbc77b77645a97eb6b",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.SalvageCommand.cs",
+    "initialCSharpCommit": "9234a26f361b907ae99703ddd4474a781515ae2a",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.SavedState.cs",
+    "initialCSharpCommit": "e2f8e191762b6be0c0906c3f07775944bb269114",
+    "candidateInitialBase": "baf141ebe8d2893459a1b18ea74a6caa88504468",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "92b174129c90ea14080e18b559e9599a32f628d8",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.VortexDeparture.cs",
+    "initialCSharpCommit": "9234a26f361b907ae99703ddd4474a781515ae2a",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientRendererFrame.cpp",
+    "csharp": "Netstorm.Client/Host/HostSession.WorldDrawing.cs",
+    "initialCSharpCommit": "9bdcd83ed04872469607dbcbac8b4286f8cfd3b2",
+    "candidateInitialBase": "c254e7716b2d70b1d9a882503f45e6783ccd213d",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "24eba97b5680e6f902dedb1aacfa5e4af2175ad5",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberHud.inc",
+    "csharp": "Netstorm.Client/Host/HostUberRoot.cs",
+    "initialCSharpCommit": "2f3d9435eebac766b714242db959d4bae3d142b3",
+    "candidateInitialBase": "16431ec18a3f7518d7aaa55929b280ab1cc6a8fb",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "5c6749554aa9b93d746b2cc8b1136c246d9ce6b6",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.Builder.cs",
+    "initialCSharpCommit": "cbe97a1d8eb1abc3e858e33150986f1ca88150ba",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.CarrierDrop.cs",
+    "initialCSharpCommit": "0a077bbeb5a0a169f89a83408b400eb6d976c578",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientMain.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.ContentDevices.cs",
+    "initialCSharpCommit": "1db6cff8e5e38de60b61f91cc3374ff88a81506e",
+    "candidateInitialBase": "aed29e3d1540271664d155e80162d66ac0ac7d84",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "e201736848d4cfc985a781e0abb763d7fa89fd37",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/CampaignCursorClientEffects.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.ContentDevices.cs",
+    "initialCSharpCommit": "1db6cff8e5e38de60b61f91cc3374ff88a81506e",
+    "candidateInitialBase": "b234f02e14fbdd224e8d19491114f16a56ae28ab",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "9d33886dfbe059a0e9d4ec10dd76380d796cbd88",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.Cursor.cs",
+    "initialCSharpCommit": "e6026762cc5a43e72fb2dedf0e8bd0f2686bed84",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/CampaignCursorClientEffects.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.Cursor.cs",
+    "initialCSharpCommit": "e6026762cc5a43e72fb2dedf0e8bd0f2686bed84",
+    "candidateInitialBase": "b234f02e14fbdd224e8d19491114f16a56ae28ab",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "9d33886dfbe059a0e9d4ec10dd76380d796cbd88",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.EditorCommit.cs",
+    "initialCSharpCommit": "8f5920f46a3616e11669bdb6eadd3dad09f99e68",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberEditor.inc",
+    "csharp": "Netstorm.Game/ClientHostGame.EditorCommit.cs",
+    "initialCSharpCommit": "8f5920f46a3616e11669bdb6eadd3dad09f99e68",
+    "candidateInitialBase": "452b8a9d4122f8104060daeb6d202a639041b463",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "86bb258a1520eccc25a082a2078557821f8f5583",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawMenuControls.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.FloatingSp.cs",
+    "initialCSharpCommit": "8e027a2a5f31b957e003d1782ed5aca47487ba12",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "bfa1b5b98eaec94a02c994349c2001a6eaacdf33",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberRootGump.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.HudDividers.cs",
+    "initialCSharpCommit": "6c204f6c1b60730d822a258e9cdd0cf3add5e62b",
+    "candidateInitialBase": "52cfee23d6440b89b7961bc8d6269b4aa1098038",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "162af71f386d5ebf748a3cba4b64625422d655c0",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/HudDock.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.HudDividers.cs",
+    "initialCSharpCommit": "6c204f6c1b60730d822a258e9cdd0cf3add5e62b",
+    "candidateInitialBase": "53a1ebf945ea66c55541992e6dd14f1bab440d6d",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "22cbb71c10e11d731d67efa228ad0ff3721cdc90",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberLan.inc",
+    "csharp": "Netstorm.Game/ClientHostGame.MetaBattleHandoff.cs",
+    "initialCSharpCommit": "11e5abad7e4a827cef821d0b033b899bad1d6ca6",
+    "candidateInitialBase": "7d38e666fdb7e571bab8a2f881bf8739d7cd6c90",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "440a3f98cd4e25d74c84a8c39612fc5c7e60d354",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberLan.inc",
+    "csharp": "Netstorm.Game/ClientHostGame.MetaBattleStart.cs",
+    "initialCSharpCommit": "fb94ef0197bd007cd730f2d714f0ef9cf18c3627",
+    "candidateInitialBase": "7d38e666fdb7e571bab8a2f881bf8739d7cd6c90",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "440a3f98cd4e25d74c84a8c39612fc5c7e60d354",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientCampaignTransport.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.MetaBattleStart.cs",
+    "initialCSharpCommit": "fb94ef0197bd007cd730f2d714f0ef9cf18c3627",
+    "candidateInitialBase": "9580902335535eccdfbb32b25b04b32f8f108d2a",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "562a81de7f8196f3d452b5c62b7445e7994e5ecf",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberLan.inc",
+    "csharp": "Netstorm.Game/ClientHostGame.MetaBattleStarting.cs",
+    "initialCSharpCommit": "7ba700ad196becdb1ce84911cdffab70002be28a",
+    "candidateInitialBase": "7d38e666fdb7e571bab8a2f881bf8739d7cd6c90",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "440a3f98cd4e25d74c84a8c39612fc5c7e60d354",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberRootGump.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.MissionChat.cs",
+    "initialCSharpCommit": "b928edf595545f5aadebd731c75caa670eb16b23",
+    "candidateInitialBase": "52cfee23d6440b89b7961bc8d6269b4aa1098038",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "162af71f386d5ebf748a3cba4b64625422d655c0",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientMain.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.PaletteConstruction.cs",
+    "initialCSharpCommit": "e1b924eac47a782d2a3f122904da9a1293f0f3a1",
+    "candidateInitialBase": "3f12a2bd4f539e3e30fc029d2cfb999bb9476a33",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "4a29d8115473fcd4d504341614349e32d9c5c590",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.Placement.cs",
+    "initialCSharpCommit": "27a811faab17f45f14b1bbec054f57ee44674b45",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawCampaignSession.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.PriestPrayer.cs",
+    "initialCSharpCommit": "2b0789331b0c63e8989844f220150167411b704a",
+    "candidateInitialBase": "c7cc50ab025acaf574988e8ebceebfaff79435ed",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "be43755cbaf05344ffa7a522efce3c16d551a6e4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/UberRootGump.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.ProductionDeck.cs",
+    "initialCSharpCommit": "d9d69a5aa4c2226cc02563a11309fe59bff5f5f4",
+    "candidateInitialBase": "52cfee23d6440b89b7961bc8d6269b4aa1098038",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "162af71f386d5ebf748a3cba4b64625422d655c0",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/RawProductionControls.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.ProductionDeck.cs",
+    "initialCSharpCommit": "d9d69a5aa4c2226cc02563a11309fe59bff5f5f4",
+    "candidateInitialBase": "4ee69f4f8f38835ce5b48213e55d98e162636aba",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "8cafe99513570372edd839530f4e253234b31d4d",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/HudDock.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.ProductionDeck.cs",
+    "initialCSharpCommit": "d9d69a5aa4c2226cc02563a11309fe59bff5f5f4",
+    "candidateInitialBase": "53a1ebf945ea66c55541992e6dd14f1bab440d6d",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "22cbb71c10e11d731d67efa228ad0ff3721cdc90",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/SavedStateFileWrite.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.SavedStateWrite.cs",
+    "initialCSharpCommit": "d0466dd29636892a129dc2ae8fd9baf3fa9cdcab",
+    "candidateInitialBase": "c530861cfbef0caa482dd5e1c25694585a956407",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "483fee40c278ca252852e94b6c9e30e7089d820f",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientMain.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.SceneWorld.cs",
+    "initialCSharpCommit": "47f4b64637c26c5e8741f136292663c8f5d42ab0",
+    "candidateInitialBase": "aed29e3d1540271664d155e80162d66ac0ac7d84",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "e201736848d4cfc985a781e0abb763d7fa89fd37",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/ClientMain.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.SoftwareCursor.cs",
+    "initialCSharpCommit": "9c1d8d3cff0f835bf791f51d2b3e94a8da835016",
+    "candidateInitialBase": "329d2ac691f8ca4665cc219163bc4aa4fed74cf9",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "e93b30a4a3f52e3d866b8e575dc7681a506cde53",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/platform/ErrorLog.cpp",
+    "csharp": "Netstorm.Game/HostAudioLog.cs",
+    "initialCSharpCommit": "b477705c8a21c9985ca9c62da8b71bef3468e232",
+    "candidateInitialBase": "d7fc71b0e2e80b21fc0a5d7ca3c3f388dbc8e568",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "ea92e76c04c7e98cbf78cafe8c48daaa036d3a19",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/Cursor.cpp",
+    "csharp": "Netstorm.Game/SoftwareCursorCache.cs",
+    "initialCSharpCommit": "51858c1cffedc5b46912f267d3525721a519ecf0",
+    "candidateInitialBase": "225f2322cf7936604306b6534fd4edf18f246c12",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "fcf7a1d051216dce36eeeb3d5aef2fbf11cd0fa0",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/LocalServerProcess.cpp",
+    "csharp": "Netstorm.Game/WindowsLocalServerProcess.cs",
+    "initialCSharpCommit": "043dc49c8acb53e34e7db32850ab38c3cfc632ff",
+    "candidateInitialBase": "d677b74e90e85da1e6e224be4b7a5c14e76e9e82",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "612c83ed31ffc588bd5f544de131a74589255b0c",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/Cursor.cpp",
+    "csharp": "Netstorm.Game/WindowsSoftwareCursorCapture.cs",
+    "initialCSharpCommit": "1bae1815e36a5f8ec4707f7f3fecbcd3a7f3af9d",
+    "candidateInitialBase": "225f2322cf7936604306b6534fd4edf18f246c12",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "fcf7a1d051216dce36eeeb3d5aef2fbf11cd0fa0",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  },
+  {
+    "cpp": "cpppj/src/client/State.cpp",
+    "csharp": "Netstorm.Game/ClientHostGame.SavedStateWrite.cs",
+    "initialCSharpCommit": "d0466dd29636892a129dc2ae8fd9baf3fa9cdcab",
+    "candidateInitialBase": "2bd2e80d703ad85bb3ca79a11642f8b5d179cb52",
+    "status": "port",
+    "kind": "host-adapter",
+    "initialCppBlob": "965e03181887bb9f184703241f6e24691213fde4",
+    "scope": "기존 실제 C# 본체/호스트 연결부와 대응하는 CPP 소비자 범위다. C# owner·예외 보호·OS 장치는 어댑터이며 CPP 파일 전체의 직역 완료를 뜻하지 않는다."
+  }
+]
