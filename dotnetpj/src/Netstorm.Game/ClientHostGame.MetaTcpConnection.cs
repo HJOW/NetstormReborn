@@ -37,6 +37,23 @@ public sealed partial class ClientHostGame
         };
     }
 
+    /// <summary>현재 메타 전투방의 실제 연결·로그인·표시 장치를 선택한다.</summary>
+    public ClientMetaPeerHooks BindOwnedNativeMetaPeerHooks()
+    {
+        LocalTcpTransport tcp = EnsureNativeMetaTransport().Tcp;
+        tcp.BindPacketReceiver(PacketDispatch);
+        return new()
+        {
+            Open = id => tcp.IsOpen(unchecked((int)id)), Status = id => tcp.Status(unchecked((int)id)),
+            ClosePending = _connections.Registry.ClosePending,
+            CloseConnection = id => _connections.Registry.DisconnectNative(unchecked((int)id), _surfaceGlobals.Storage.AssertDisplay),
+            Connect = (id, address, port) => { _ = tcp.ConnectPeerText(System.Text.Encoding.Latin1.GetString(address.Span), port, unchecked((int)id)); },
+            NotifyMaster = () => ClientMetaGameLogin.NotifyMaster(BindOwnedNativeMetaGameLoginHooks()),
+            SendLogin = () => ClientMetaGameLogin.SendRequest(BindOwnedNativeMetaGameLoginHooks()),
+            Translate = TranslateNativeChatText, Progress = text => ShowNativeLoginWaiting(text),
+        };
+    }
+
     /// <summary>현재 실제 TCP에 같은 패킷 등록표의 관찰기와 실제 수명 수신기를 연결한다.</summary>
     public ClientMetaConnectionHooks BindNativeMetaTcpConnectionHooks(LocalTcpTransport tcp, RawPacketDispatch dispatch)
     {

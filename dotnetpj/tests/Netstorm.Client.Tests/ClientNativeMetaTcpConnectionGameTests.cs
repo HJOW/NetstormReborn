@@ -87,13 +87,31 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                 BinaryPrimitives.WriteUInt32LittleEndian(challenge.Battle(1).Span[0x38..], 2);
                 challenge.Participant(2).Span[0x64] = 4;
                 BinaryPrimitives.WriteUInt32LittleEndian(challenge.Participant(2).Span[4..], 5678);
+                var peerHooks = game.BindOwnedNativeMetaPeerHooks();
+                var challengeListener = new TcpListener(IPAddress.Loopback, 0); challengeListener.Start();
+                try
+                {
+                    uint challengePort = (uint)((IPEndPoint)challengeListener.LocalEndpoint).Port;
+                    peerHooks.Connect!(11, System.Text.Encoding.Latin1.GetBytes("tcp,127.0.0.1:1,ignored\0"), challengePort);
+                    using var challengePeer = await challengeListener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
+                    _ = tcp.Poll(); Assert.True(peerHooks.Open!(11));
+                    peerHooks.NotifyMaster!(); tcp.Flush();
+                    byte[] notice = new byte[16]; await challengePeer.GetStream().ReadExactlyAsync(notice).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+                    Assert.Equal(new byte[] { 0xff, 4, 16, 0, 1, 0x1f, 12, 0 }, notice[..8]);
+                    Assert.Equal(1234u, BinaryPrimitives.ReadUInt32LittleEndian(notice.AsSpan(8)));
+                    Assert.Equal(0x2000u, BinaryPrimitives.ReadUInt32LittleEndian(notice.AsSpan(12)));
+                    Assert.Equal(0x2000u, BinaryPrimitives.ReadUInt32LittleEndian(challenge.Participant(1).Span[0x64..]));
+                    peerHooks.CloseConnection!(11);
+                }
+                finally { challengeListener.Stop(); }
                 var gameListener = new TcpListener(IPAddress.Loopback, 0); gameListener.Start();
                 try
                 {
                     uint gamePort = (uint)((IPEndPoint)gameListener.LocalEndpoint).Port;
-                    Assert.True(tcp.Connect("127.0.0.1", gamePort, 9));
+                    peerHooks.Connect!(9, System.Text.Encoding.Latin1.GetBytes("127.0.0.1\0"), gamePort);
                     using var gamePeer = await gameListener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
-                    _ = tcp.Poll(); ClientMetaGameLogin.SendRequest(game.BindOwnedNativeMetaGameLoginHooks()); tcp.Flush();
+                    _ = tcp.Poll(); Assert.True(peerHooks.Open!(9)); Assert.Equal(1, peerHooks.Status!(9));
+                    peerHooks.SendLogin!(); tcp.Flush();
                     byte[] gameWire = new byte[32]; await gamePeer.GetStream().ReadExactlyAsync(gameWire).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
                     Assert.Equal(new byte[] { 0xff, 4, 32, 0, 1, 0x7c, 28, 0 }, gameWire[..8]);
                     Assert.Equal(5678u, BinaryPrimitives.ReadUInt32LittleEndian(gameWire.AsSpan(12)));
@@ -101,7 +119,7 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                     Assert.Equal(1234u, BinaryPrimitives.ReadUInt32LittleEndian(gameWire.AsSpan(20)));
                     Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(gameWire.AsSpan(24)));
                     Assert.Equal(3u, BinaryPrimitives.ReadUInt32LittleEndian(gameWire.AsSpan(28)));
-                    connections.Registry.Disconnect(9);
+                    peerHooks.CloseConnection!(9);
                 }
                 finally { gameListener.Stop(); }
                 peer.Close();
