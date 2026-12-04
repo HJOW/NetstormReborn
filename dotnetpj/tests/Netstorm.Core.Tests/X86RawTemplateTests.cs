@@ -1046,17 +1046,16 @@ public sealed class X86RawTemplateTests
                     Send = (target, bytes) =>
                     {
                         Event("S," + unchecked((uint)target));
-                        wire = Hex(bytes);
-                        uint imageSize = BinaryPrimitives.ReadUInt32LittleEndian(bytes[12..]);
-                        Assert.Equal((int)imageSize + 17, bytes.Length);
-                        ReadOnlySpan<byte> image = bytes.Slice(17, (int)imageSize);
+                        before = Hex(bytes.Span);
+                        uint imageSize = BinaryPrimitives.ReadUInt32LittleEndian(bytes.Span[12..]);
+                        Assert.Equal((int)imageSize + 20, bytes.Length);
+                        ReadOnlySpan<byte> image = bytes.Span.Slice(17, (int)imageSize);
                         imageText = DashHex(image);
-                        // 실제 송신 출력에서 같은 예약 도우미를 별도 재생해 ff stale tail까지 비교한다
-                        MissionFortPacket packet = RawMissionLoginPackets.MakeMissionFortPacket(input[6], input[8], bytes[16], image, (ushort)input[10]);
-                        before = Hex(packet.Storage);
-                        RawMissionLoginPackets.FinalizeMissionFortPacket(packet.Storage, true);
-                        after = Hex(packet.Storage);
-                        Assert.Equal(wire, Hex(packet.Bytes()));
+                        // 원본 fixture의 실제 송신 observer 위치에서 전체 예약의 길이를 확정한다.
+                        RawMissionLoginPackets.FinalizeMissionFortPacket(bytes.Span, true);
+                        after = Hex(bytes.Span);
+                        int declared = BinaryPrimitives.ReadUInt16LittleEndian(bytes.Span[2..]);
+                        wire = Hex(bytes.Span[..declared]);
                     },
                 };
                 RawMissionLoginPackets packets = new(OriginalEdition.Patch1078, players, reads, imageHooks, hooks);

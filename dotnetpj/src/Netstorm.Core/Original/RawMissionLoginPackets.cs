@@ -40,11 +40,11 @@ public sealed record MissionFortPacketReads
     public Func<ushort>? InitialLength { get; init; }
 }
 
-/// <summary>실제 wire 송신을 받는다. <see cref="ReadOnlySpan{T}"/>를 받으므로 전용 대리자를 쓴다.</summary>
+/// <summary>이미지+20바이트의 전체 가변 예약을 실제 연결 gate에 넘긴다. 길이는 송신 관찰기가 확정한다.</summary>
 /// <param name="target">수신 대상(signed).</param>
-/// <param name="bytes">길이 확정 뒤의 최종 wire 바이트.</param>
+/// <param name="bytes">미확정 길이와 끝3바이트를 보존하는 실제 전체 예약이다.</param>
 /// <remarks>2026-11-02 0.134에서 추가했다.</remarks>
-public delegate void MissionFortPacketSend(int target, ReadOnlySpan<byte> bytes);
+public delegate void MissionFortPacketSend(int target, Memory<byte> bytes);
 
 /// <summary>실제 선택된 로그·송신·누락 manager 진단만 외부 경계다.</summary>
 /// <remarks>2026-11-02 0.134에서 추가했다. <c>with</c> 식으로 복사해 일부 항목만 바꿀 수 있어 cpppj의 값 전달과 같다.</remarks>
@@ -53,7 +53,7 @@ public sealed record MissionFortPacketHooks
     /// <summary>004a68e0("sendFort from %d to %d\n", owner, target)이다.</summary>
     public Action<uint, int>? Log { get; init; }
 
-    /// <summary>현재 연결 gate를 통과할 실제 최종 wire 송신이다.</summary>
+    /// <summary>전체 가변 예약을 현재 연결 gate로 넘긴다. observer 뒤 실제 선언 길이만 전송한다.</summary>
     public MissionFortPacketSend? Send { get; init; }
 
     /// <summary>004bf520의 manager 누락 진단이다. 반환한 뒤 실제 현재 manager를 다시 읽는다.</summary>
@@ -176,17 +176,18 @@ public sealed class RawMissionLoginPackets
             }
             assertion();
         }
-        Write(packet, 2, unchecked(size + (uint)ImageOffset), 2);
+        Write(packet, 2, unchecked(ReadField(packet, 12, 2) + (uint)ImageOffset), 2);
     }
 
     /// <summary>
-    /// 004a7240: Template가 없으면 자연스럽게 false다. 그 밖에는 현재 이미지 작성 → 현재 watcher → 실제 길이 확정/송신 순으로 진행한다.
+    /// 004a7240: Template가 없으면 자연스럽게 false다. 그 밖에는 현재 이미지 작성 → 현재 watcher → 전체 예약 전달 순서다.
+    /// 길이 확정은 실제 연결 gate 뒤의 송신 관찰기만 수행한다.
     /// 로그 뒤와 Save 직전에 현재 Template를 원문 위치마다 다시 읽고, 원본 wrapper는 manager 존재 검사와 실제 Save 대상 조회를 합치지 않는다.
     /// </summary>
     /// <param name="owner">소유 Player 번호(0~8).</param>
     /// <param name="target">수신 대상(signed).</param>
     /// <param name="predictable">예측 값 DWORD.</param>
-    /// <returns>현재 Template가 있어 송신했으면 true.</returns>
+    /// <returns>현재 Template가 있어 실제 송신 장치를 호출했으면 true다. 연결 gate의 성공과 구별한다.</returns>
     /// <exception cref="ArgumentOutOfRangeException">owner가 범위 밖이다.</exception>
     /// <exception cref="InvalidOperationException">선택된 실제 소비자가 연결되지 않았거나 Save 대상 manager가 사라졌다.</exception>
     public bool SendFort(uint owner, int target, uint predictable)
@@ -210,8 +211,7 @@ public sealed class RawMissionLoginPackets
         // 원본은 길이 WORD 조회/헤더 작성 뒤 현재 watcher를 읽는다
         byte watcher = _players.Span[(int)owner * Stride + 0x58];
         MissionFortPacket packet = MakeMissionFortPacket(owner, predictable, watcher, image.Bytes(), initialLength);
-        FinalizeMissionFortPacket(packet.Storage, true);
-        Need(_hooks.Send)(target, packet.Bytes());
+        Need(_hooks.Send)(target, packet.Storage);
         return true;
     }
 
