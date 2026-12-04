@@ -15,6 +15,31 @@ namespace Netstorm.Client.Tests;
 [SupportedOSPlatform("windows")]
 public sealed class HostCameraWorldViewTests
 {
+    /// <summary>메타 표면은 일반 미션 효과·음향 장치 없이 현재 카메라와 동일 Runtime만 사용한다.</summary>
+    [Fact]
+    public void MetaSurfaceUsesCurrentCameraWithoutMissionEffects()
+    {
+        var game = new ClientGameplayGlobals(); var local = new ClientLocalStateGlobals(game, new());
+        var cloud = new ClientKencloudGlobals(); var templates = new CampaignTemplateStorage();
+        var surface = new ClientSurfaceGlobals(game, new(local), new(), () => 0,
+            installDevices: owner => owner.Storage.BindSerializationGlobals(templates.SerializationGlobals), worldRedraw: cloud.WorldRedrawBox);
+        var session = new HostSession(surface.Kernel, new(17), new(23), sharedSurface: surface, sharedTemplates: templates);
+        var renderer = new Renderer(640, 480); ScreenRect map = new(4, 5, 600, 450);
+        RawCameraView.Initialize(game.Camera.Snapshot); RawCameraView.SetPixels(game.Camera.Snapshot, 17, 29);
+        new ClientRendererDevices(game, surface, cloud, () => renderer, () => map).BindSurfaceDisplay();
+        using (var runtime = HostMissionRuntime.Create(session, surface.Storage, []))
+        {
+            HostCameraWorldView.PublishMetaSurface(surface, session, map, () => renderer);
+            var view = surface.Storage.CurrentDisplayView();
+            Assert.Equal(17, view.CameraX); Assert.Equal(29, view.CameraY); Assert.Equal(new DisplayRect(4, 5, 600, 450), view.Viewport);
+            Assert.False(game.RuntimeCallActive(session));
+            RawCameraView.SetPixels(game.Camera.Snapshot, 40, 50);
+            HostCameraWorldView.PublishMetaSurface(surface, session, map, () => renderer);
+            Assert.Equal(40, surface.Storage.CurrentDisplayView().CameraX); Assert.Equal(50, surface.Storage.CurrentDisplayView().CameraY);
+        }
+        session.ReleasePlayerRecordViews();
+    }
+
     /// <summary>실제 현재 뷰를 표면→효과→음향에 전달하고 콜백 뒤 카메라를 다시 읽는다.</summary>
     [Fact]
     public void PublishesActualCurrentOwnersInOrderAndKeepsRuntimePinned()
