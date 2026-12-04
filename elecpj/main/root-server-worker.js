@@ -1,0 +1,17 @@
+// 앱 안 Node worker에서 실제 RootServer를 실행한다. 별도 R.exe/외부 서버/게임 창을 만들지 않는다.
+'use strict';
+const fs=require('node:fs'); // 모든 자동 출력은 main이 정한 사용자 홈 아래에 쓴다.
+const path=require('node:path'); // 고정 번들/로그 경로만 계산한다.
+const {parentPort,workerData}=require('node:worker_threads'); // 자기 소유 main과만 메시지를 교환한다.
+const {createRootServerDevices}=require('./root-server-devices.js'); // 실제 OS/파일/소켓 장치다.
+// 사용자 요구의 현재 로컬 yyyyMMddHHmmss.log 이름이다.
+function timestamp(now=new Date()) { const pair=(value)=>String(value).padStart(2,'0');return String(now.getFullYear())+pair(now.getMonth()+1)+pair(now.getDate())+pair(now.getHours())+pair(now.getMinutes())+pair(now.getSeconds()); }
+// 실제 예외의 메시지/JS stack만 복사한다. Error/OS 객체는 IPC로 보내지 않는다.
+function failure(error) { return{event:'failure',message:String(error?.message??error),stack:String(error?.stack??'')}; }
+// Source Start 전체 복귀 뒤 현재 실제 listener만 준비로 알린다.
+function ready(server,generation,logFile) { const m=server.modules();let port=0;for(const token of m.connections.transceivers){if(!token||(m.transport.socketFlags(token)&0xc0)!==0xc0)continue;const address=m.transport._get(token).socket.localAddress();port=(address[2]<<8)|address[3];break;}if((m.connections.modeFlags&2)&&!port)throw new Error('로컬 Root TCP listener를 열지 못했습니다');return{event:'ready',generation,port,modeFlags:m.connections.modeFlags,challengeStateCount:m.connections.challengeStateCount,logFile}; }
+// main의 실제 동기 경고 UI가 복귀할 때까지 worker만 대기한다.
+function warning(message) { const signal=new SharedArrayBuffer(4),value=new Int32Array(signal);parentPort.postMessage({event:'warning',message,signal});Atomics.wait(value,0,0);if(Atomics.load(value,0)!==1)throw new Error('Root 동기 경고의 실제 상위 UI가 실패했습니다'); }
+// Run 예외에 정상 Shutdown을 합성하지 않고 최종 owner/파일만 반납한다.
+async function run() { let server,descriptor=null,result=1,failed=false,generation=0,acceptCommands=true;const command=(message)=>{if(!server||!acceptCommands)return;if(message?.command==='stop')server.stop();else if(message?.command==='reset')server.reset();};try{const directory=path.join(path.resolve(workerData.userRoot),'logs');fs.mkdirSync(directory,{recursive:true});const logFile=path.join(directory,timestamp()+'.log');descriptor=fs.openSync(logFile,'a');const {RootServer}=require('../app/dist/root-host.cjs'),devices=createRootServerDevices({...workerData,stdout:descriptor,stderr:descriptor,warning,exit:(code)=>process.exit(code),lanLaunch:()=>parentPort.postMessage({event:'lan-launch'})});server=new RootServer(workerData.workingDirectory,devices);const lifecycle=server.modules().lifecycle,start=lifecycle.start.bind(lifecycle);lifecycle.start=async()=>{await start();parentPort.postMessage(ready(server,++generation,logFile));};parentPort.on('message',command);result=await server.run(workerData.arguments);parentPort.postMessage({event:'finished',result});}catch(error){failed=true;parentPort.postMessage(failure(error));if(descriptor!==null)try{fs.writeSync(descriptor,'\nRoot worker 오류: '+String(error?.stack??error)+'\n');}catch{/* 첫 오류를 파일 쓰기 오류로 바꾸지 않는다. */}}finally{acceptCommands=false;parentPort.off('message',command);if(server)try{await server.dispose();}catch(error){failed=true;parentPort.postMessage(failure(error));}if(descriptor!==null)fs.closeSync(descriptor);parentPort.close();process.exitCode=failed?1:result;} }
+run().catch((error)=>{parentPort.postMessage(failure(error));parentPort.close();process.exitCode=1;}); // 마지막 OS/메시지 오류도 실제 worker 실패로 남긴다.

@@ -8,7 +8,7 @@ const { ESLintBeforeBuildPlugin } = require('../webpj/tools/eslint-before-build.
 module.exports = {
     mode: 'production',
     target: 'node',
-    entry: { options: path.resolve(__dirname, 'src', 'host', 'options-codec.js'), editor: path.resolve(__dirname, 'src', 'host', 'editor-catalog-codec.js') },
+    entry: { root: path.resolve(__dirname, 'src', 'host', 'root-server-codec.js'), options: path.resolve(__dirname, 'src', 'host', 'options-codec.js'), editor: path.resolve(__dirname, 'src', 'host', 'editor-catalog-codec.js') },
     output: { path: path.resolve(__dirname, 'app', 'dist'), filename: '[name]-host.cjs', library: { type: 'commonjs2' }, clean: false },
     devtool: false,
     plugins: [new ESLintBeforeBuildPlugin(__dirname)],
