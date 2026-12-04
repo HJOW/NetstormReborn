@@ -451,6 +451,25 @@ public sealed class LocalTcpTransport : IDisposable
         return ConnectNew(address, port, id, initialPacket);
     }
 
+    /// <summary>원문 AF_INET/TCP20BYTE 주소를 현재 노드 재사용 관문 뒤에만 읽고 실제 LAN 소켓에 접속한다.</summary>
+    /// <param name="address">앞16BYTE sockaddr와 뒤4BYTE 프로토콜 표식이다. 기존 준비 노드가 있으면 주소를 읽지 않는다.</param>
+    /// <param name="port">명시 포트다. 0이면 주소의 network endian 포트를 사용한다.</param>
+    /// <param name="id">현재 실제 전송 번호이며 기본은 서버9다.</param>
+    /// <param name="initialPacket">기존 접속 장치가 보관할 실제 초기 패킷이다.</param>
+    public bool Connect(ReadOnlyMemory<byte> address, uint port, int id = 9, ReadOnlySpan<byte> initialPacket = default)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        using IDisposable? source = _sourcePin?.Invoke(); using var owner = _lifetime.Pin();
+        if (id < 0 || id >= TransceiverSlots) throw new ArgumentOutOfRangeException(nameof(id), "LAN TCP 접속 ID 범위 오류");
+        if (ReuseConnection(id)) return true;
+        if (address.Length != 20 || Read(address.Span, 0, 2) != 2
+            || (Read(address.Span, 16) & TcpProtocolBit) == 0 || (Read(address.Span, 16) & 0x628u) != 0)
+            throw new ArgumentException("LAN TCP의 AF_INET/TCP20BYTE 주소 필요", nameof(address));
+        if (port == 0) port = ((uint)address.Span[2] << 8) | address.Span[3];
+        string target = new IPAddress(address.Span.Slice(4, 4)).ToString();
+        return ConnectNew(target, port, id, initialPacket);
+    }
+
     /// <summary>재사용 관문을 통과하지 않은 경우에만 새 TCP 연결을 생성한다.</summary>
     private bool ConnectNew(string address, uint port, int id, ReadOnlySpan<byte> initialPacket)
     {

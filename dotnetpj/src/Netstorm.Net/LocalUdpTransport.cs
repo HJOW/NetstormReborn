@@ -376,6 +376,13 @@ public sealed class LocalUdpTransport : IDisposable
         return CurrentNode() is { } node && SendNode(node, packet, null, true);
     }
 
+    /// <summary>호출자의 같은 가변 예약과 시작 위치를 복사 없이 관찰기에 전달하고 현재 선언 길이만 실제 UDP로 보낸다.</summary>
+    public bool SendMutable(Memory<byte> packet)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        return CurrentNode() is { } node && SendNode(node, packet, null, true);
+    }
+
     /// <summary>선택한 같은 노드의 관찰기 뒤 현재 길이를 읽어 실제 소켓에 보낸다.</summary>
     /// <param name="packet">선언 길이만큼 보낼 패킷이다.</param>
     /// <param name="target">보낼 끝점이다. 없으면 마지막 수신 상대다.</param>

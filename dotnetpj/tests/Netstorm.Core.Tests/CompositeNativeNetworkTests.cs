@@ -26,6 +26,84 @@ public sealed class CompositeNativeNetworkTests
         Terminate = _ => { }, Close = _ => { }, Release = _ => { },
     };
 
+    /// <summary>원문 AF_INET·network endian 포트·loopback IPv4와 TCP 표식을 포함한 실제20BYTE 주소다.</summary>
+    private static byte[] NativeAddress(uint port)
+    {
+        byte[] address = new byte[20]; address[0] = 2; address[2] = (byte)(port >> 8); address[3] = (byte)port;
+        address[4] = 127; address[7] = 1; address[16] = LocalTcpTransport.TcpProtocolBit; return address;
+    }
+
+    /// <summary>실제 State8 전송 진입점이 binary20BYTE의 내장/명시 포트를 사용하고 기존9는 주소를 읽기 전에 재사용한다.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TypedCompositeConnectUsesRealEndpointAndReusesCurrentNine(bool explicitPort)
+    {
+        var listener = new TcpListener(IPAddress.Loopback, 0); listener.Start();
+        try
+        {
+            byte[] players = new byte[1620]; var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+            var tcp = new LocalTcpTransport(); var udp = new LocalUdpTransport(); using var meta = new MetaConnectionTransport(tcp, udp, registry);
+            tcp.BindNativeRegistry(registry); udp.BindNativeRegistry(registry); routes.Publish(meta);
+            var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, Hooks(players)); tcp.BindPacketReceiver(dispatch); udp.BindPacketReceiver(dispatch);
+            using var transport = new CompositeMissionTransport(CompositeTransportRole.LanClient, players, () => false, Hooks(players), registry, players, network: meta.SharedNetwork());
+            routes.Publish(transport);
+            try
+            {
+                uint port = (uint)((IPEndPoint)listener.LocalEndpoint).Port;
+                transport.Connect(NativeAddress(explicitPort ? 1u : port), explicitPort ? port : 0);
+                using TcpClient peer = await listener.AcceptTcpClientAsync(TestContext.Current.CancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+                transport.Poll(); Assert.Equal(1, transport.Status(9)); PacketConnection node = Assert.IsType<PacketConnection>(transport.Connection(9));
+                byte[] actual = transport.Address(9); Assert.Equal(port, ((uint)actual[2] << 8) | actual[3]); Assert.Equal(127, actual[4]);
+                transport.Connect(new byte[20], uint.MaxValue); Assert.Same(node, transport.Connection(9)); Assert.False(listener.Pending());
+            }
+            finally { transport.CloseRoom(); }
+        }
+        finally { listener.Stop(); }
+    }
+
+    /// <summary>실제 새 TCP 노드가 없을 때 주소 물리·프로토콜·공인 IPv4를 소켓 생성 전에 거부한다.</summary>
+    [Fact]
+    public void InvalidTypedAddressNeverCreatesTcpNode()
+    {
+        using var tcp = new LocalTcpTransport();
+        Assert.Throws<ArgumentException>(() => tcp.Connect(new byte[19].AsMemory(), 6799));
+        byte[] family = NativeAddress(6799); family[0] = 3;
+        Assert.Throws<ArgumentException>(() => tcp.Connect(family.AsMemory(), 0));
+        // TCP 누락과 서로 섞일 수 없는 원문 프로토콜 표식을 각각 거부한다.
+        foreach (byte protocol in new byte[] { 0, 0x18, 0x30 })
+        {
+            byte[] address = NativeAddress(6799); address[16] = protocol;
+            Assert.Throws<ArgumentException>(() => tcp.Connect(address.AsMemory(), 0));
+        }
+        byte[] external = NativeAddress(6799); Array.Fill(external, (byte)8, 4, 4);
+        Assert.Throws<ArgumentException>(() => tcp.Connect(external.AsMemory(), 0)); Assert.False(tcp.HasConnection(9));
+    }
+
+    /// <summary>일반 UDP의 실제 미접속 송신 실패에서도 같은 Memory 시작 위치·미작성 tail·호출자 바이트를 보존한다.</summary>
+    [Fact]
+    public void CompositeUdpMutableObserverUsesOriginalMemorySliceBeforeRealSendFailure()
+    {
+        byte[] players = new byte[1620]; var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var udp = new LocalUdpTransport(); using var meta = new MetaConnectionTransport(tcp, udp, registry);
+        tcp.BindNativeRegistry(registry); udp.BindNativeRegistry(registry); routes.Publish(meta);
+        var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, Hooks(players)); tcp.BindPacketReceiver(dispatch); udp.BindPacketReceiver(dispatch); Assert.True(udp.Open(0));
+        using var transport = new CompositeMissionTransport(CompositeTransportRole.LanClient, players, () => false, Hooks(players), registry, players, network: meta.SharedNetwork());
+        routes.Publish(transport); int observed = 0;
+        transport.Dispatch.ObservePacket(0x24, (packet, direction) =>
+        {
+            Assert.Equal(1u, direction); Assert.Equal(6, packet.Length); observed++;
+            packet.Span[2] = 5; packet.Span[3] = 0; packet.Span[4] = 99;
+        });
+        try
+        {
+            byte[] buffer = [0xaa, 1, 0x24, 0, 0, 7, 8, 0xbb];
+            Assert.False(transport.SendMutable(12, buffer.AsMemory(1, 6))); Assert.Equal(1, observed);
+            Assert.Equal(new byte[] { 0xaa, 1, 0x24, 5, 0, 99, 8, 0xbb }, buffer);
+        }
+        finally { transport.CloseRoom(); }
+    }
+
     /// <summary>기존 실제 TCP9를 인계해 가변 송신/수신하고 마지막 배송이 끝날 때 전체 소유자를 반납한다.</summary>
     [Fact]
     public async Task ExistingTcpIsUsedForSendReceiveAndSurvivesMetaExternalRelease()

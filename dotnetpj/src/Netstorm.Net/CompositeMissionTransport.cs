@@ -155,11 +155,11 @@ public sealed class CompositeMissionTransport : IDisposable
         using var pin = Pin(); var tcp = _native?.Tcp ?? throw new InvalidOperationException("LAN listener의 실제 TCP 미연결");
         if (!tcp.IsListening()) tcp.Listen(port, bindAddress);
     }
-    /// <summary>현재 실제20바이트 계약 뒤 host/내부의 자기 Client9를 연결한다. LAN client의 typed TCP 주소는 아직 거부한다.</summary>
+    /// <summary>현재 실제20바이트 계약 뒤 LAN client는 같은 TCP9에 접속하고 host/내부는 실제 자기 Client9를 연결한다.</summary>
     public void Connect(ReadOnlyMemory<byte> address, uint port)
     {
         using var pin = Pin(); if (address.Length != 20) throw new ArgumentOutOfRangeException(nameof(address), "현재 State8 주소20바이트 누락");
-        if (Role == CompositeTransportRole.LanClient) throw new NotSupportedException("State8의 실제 typed TCP 주소 접속은 후속 이식 대상");
+        if (Role == CompositeTransportRole.LanClient) { _ = _native!.Tcp.Connect(address, port, 9); return; }
         InternalTransport.Connect();
     }
     /// <summary>문자열 재접속은 LAN client의 실제 TCP9 또는 host/내부의 같은 내부 끝을 선택한다.</summary>
@@ -194,7 +194,7 @@ public sealed class CompositeMissionTransport : IDisposable
         using var pin = Pin(); int selected = Select(target); if (selected == 0) return false;
         if (packet.Length < 4) throw new ArgumentOutOfRangeException(nameof(packet), "복합 mutable 송신의 원문 헤더 부족"); using IDisposable? sessionPin = Dispatch.Registration(packet.Span[1]).Pin();
         return selected switch { 1 => InternalTransport.SendMutable(target, packet), 2 => _native!.Tcp.SendMutable(target, packet),
-            3 => throw new NotSupportedException("UDP mutable 예약의 같은 Memory 인계는 후속 이식 대상"),
+            3 => _native!.Udp.SendMutable(packet),
             _ => throw new InvalidOperationException("복합 전송이 소유하지 않은 현재 mutable 송신 노드") };
     }
     /// <summary>004e2920의 현재 정상0..21을 순회하며 이전 Source도 같은 실제 가상flush를 호출한다.</summary>
