@@ -20,10 +20,34 @@ public sealed class WindowsSdlWindowTests
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void DestroyWindow(nint window);
     /// <summary>현재 스레드의 SDL 오류 문자열을 읽는 C ABI다.</summary>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate nint GetError();
+    /// <summary>현재 스레드의 이전 SDL 오류를 비우는 C ABI다.</summary>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void ClearError();
     /// <summary>현재 SDL 비디오 드라이버 이름을 읽는 C ABI다.</summary>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate nint CurrentVideoDriver();
     /// <summary>현재 초기화된 SDL 하위 시스템 비트를 읽는 C ABI다.</summary>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate uint WasInitialized(uint flags);
+    /// <summary>현재 프로세스의 Windows 창 클래스 정보를 받는 실제 구조다.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct WindowClassInfo
+    {
+        /// <summary>구조체 크기와 클래스 스타일이다.</summary>
+        public uint Size, Style;
+        /// <summary>등록된 창 처리기 주소다.</summary>
+        public nint Procedure;
+        /// <summary>클래스와 창의 추가 바이트 수다.</summary>
+        public int ClassExtra, WindowExtra;
+        /// <summary>클래스가 소유한 Windows 인스턴스와 표시 자원이다.</summary>
+        public nint Instance, Icon, Cursor, Background;
+        /// <summary>메뉴 이름과 클래스 이름의 실제 주소다.</summary>
+        public nint MenuName, ClassName;
+        /// <summary>작은 아이콘 핸들이다.</summary>
+        public nint SmallIcon;
+    }
+    /// <summary>같은 프로세스 모듈에 이미 등록된 SDL 기본 창 클래스를 조회한다.</summary>
+    [DllImport("user32.dll", EntryPoint = "GetClassInfoExW", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetClassInfo(nint instance, string name, ref WindowClassInfo info);
+    /// <summary>현재 실행 파일의 실제 모듈 핸들을 읽는다.</summary>
+    [DllImport("kernel32.dll", EntryPoint = "GetModuleHandleW", CharSet = CharSet.Unicode)] private static extern nint GetModuleHandle(string? name);
     /// <summary>현재 프로세스의 USER 또는 GDI 객체 수를 읽는다.</summary>
     [DllImport("user32.dll")] private static extern uint GetGuiResources(nint process, uint flags);
     /// <summary>현재 프로세스의 의사 핸들을 읽는다.</summary>
@@ -54,18 +78,24 @@ public sealed class WindowsSdlWindowTests
                 var initialize = Marshal.GetDelegateForFunctionPointer<InitializeVideo>(NativeLibrary.GetExport(library, "SDL_InitSubSystem"));
                 var wasInitialized = Marshal.GetDelegateForFunctionPointer<WasInitialized>(NativeLibrary.GetExport(library, "SDL_WasInit"));
                 uint priorVideo = wasInitialized(0x20);
-                Assert.Equal(0, initialize(0x20));
+                var getError = Marshal.GetDelegateForFunctionPointer<GetError>(NativeLibrary.GetExport(library, "SDL_GetError"));
+                var clearError = Marshal.GetDelegateForFunctionPointer<ClearError>(NativeLibrary.GetExport(library, "SDL_ClearError"));
+                var priorClassInfo = new WindowClassInfo { Size = (uint)Marshal.SizeOf<WindowClassInfo>() };
+                bool priorClass = GetClassInfo(GetModuleHandle(null), "SDL_app", ref priorClassInfo);
+                int priorClassError = priorClass ? 0 : Marshal.GetLastWin32Error();
+                clearError(); int initResult = initialize(0x20);
+                string initError = Marshal.PtrToStringUTF8(getError()) ?? "오류 문자열 없음";
+                Assert.Equal(0, initResult);
                 initialized = true;
                 var create = Marshal.GetDelegateForFunctionPointer<CreateWindow>(NativeLibrary.GetExport(library, "SDL_CreateWindow"));
                 window = create("Netstorm HWND 검사", 0, 0, 32, 32, 8);
                 if (window == 0)
                 {
-                    var getError = Marshal.GetDelegateForFunctionPointer<GetError>(NativeLibrary.GetExport(library, "SDL_GetError"));
                     string error = Marshal.PtrToStringUTF8(getError()) ?? "오류 문자열 없음";
                     var driver = Marshal.GetDelegateForFunctionPointer<CurrentVideoDriver>(NativeLibrary.GetExport(library, "SDL_GetCurrentVideoDriver"));
                     string driverName = Marshal.PtrToStringUTF8(driver()) ?? "없음";
                     nint currentProcess = GetCurrentProcess();
-                    Assert.Fail($"SDL_CreateWindow 실패: {error} (초기화 전={priorVideo}, 드라이버={driverName}, 스레드={GetCurrentThreadId()}, USER={GetGuiResources(currentProcess, 1)}, GDI={GetGuiResources(currentProcess, 0)})");
+                    Assert.Fail($"SDL_CreateWindow 실패: {error} (초기화 전={priorVideo}, 기존 SDL_app={priorClass}, 클래스 조회 오류={priorClassError}, 초기화 직후 오류={initError}, 드라이버={driverName}, 스레드={GetCurrentThreadId()}, USER={GetGuiResources(currentProcess, 1)}, GDI={GetGuiResources(currentProcess, 0)})");
                 }
                 nint native = WindowsSdlWindow.NativeHandle(window);
                 Assert.NotEqual((nint)0, native);
