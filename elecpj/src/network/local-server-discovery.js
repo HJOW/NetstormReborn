@@ -26,14 +26,30 @@ export function announceLocalServer(basePort,broadcast) { const packet=makeLocal
 export function broadcastLocalServerDiscovery(globals,hooks) { const packet=makeLocalServerDiscoveryPacket(0,globals.token);need(hooks,'broadcast')(packet); }
 // 동기 Native 경계다. 비동기 호스트는 실제 open 완료 뒤 이 장치의 동기 경계를 연결해야 한다.
 export function beginLocalServerDiscovery(globals,random,hooks) { need(hooks,'open')();random.setState(seed(need(hooks,'wall')()*1000));let token=0;for(let byte=0;byte<4;byte++)token=((token<<8)|(random.next()&255))>>>0;globals.token=token;broadcastLocalServerDiscovery(globals,hooks); } // 네 rand의 첫 lowBYTE가 최상위가 된다.
-// progress→open/첫 송신→서로 다른 wall의5초/재송신→팔레트→즉시35 순서다.
-export function startLocalServerSearch(state,globals,random,hooks) { need(hooks,'progress')();beginLocalServerDiscovery(globals,random,hooks);globals.searchEnd=need(hooks,'wall')()+5;const delay=retry(random);globals.retryEnd=delay+need(hooks,'wall')();need(hooks,'palette')();block(state,'immediate')[0]=35; }
-// 먼저 재송신을 검사하고 만료 때만 실제 서버 존재를 묻는다. 정상 경로는 다음35를 남긴다.
-export function continueLocalServerSearch(state,globals,random,hooks) {
-    if(globals.retryEnd<=need(hooks,'wall')()){broadcastLocalServerDiscovery(globals,hooks);const delay=retry(random);globals.retryEnd=delay+need(hooks,'wall')();}
-    if(globals.searchEnd!==0&&globals.searchEnd<=need(hooks,'wall')()){globals.searchEnd=0;if(!need(hooks,'serverWindowExists')()){block(state,'immediate')[0]=37;block(state,'next')[0]=35;return;}globals.searchEnd=4+need(hooks,'wall')();}
+// 34/35는 같은 순서의 장치를 동기 원문과 비동기 OS에서 함께 사용한다.
+function* searchSteps(state,globals,random,starting) {
+    if(starting){
+        yield ['progress'];yield ['open'];random.setState(seed((yield ['wall'])*1000));let token=0;
+        for(let byte=0;byte<4;byte++)token=((token<<8)|(random.next()&255))>>>0; // 같은 CRT의 네 lowBYTE를 순서대로 사용한다.
+        globals.token=token;yield ['broadcast',makeLocalServerDiscoveryPacket(0,globals.token)];globals.searchEnd=(yield ['wall'])+5;
+        const delay=retry(random);globals.retryEnd=delay+(yield ['wall']);yield ['palette'];block(state,'immediate')[0]=35;return;
+    }
+    if(globals.retryEnd<=(yield ['wall'])){yield ['broadcast',makeLocalServerDiscoveryPacket(0,globals.token)];const delay=retry(random);globals.retryEnd=delay+(yield ['wall']);}
+    if(globals.searchEnd!==0&&globals.searchEnd<=(yield ['wall'])){globals.searchEnd=0;if(!(yield ['serverWindowExists'])){block(state,'immediate')[0]=37;block(state,'next')[0]=35;return;}globals.searchEnd=4+(yield ['wall']);}
     block(state,'next')[0]=35;
 }
+// 동기 원문 대조에서는 Promise를 거부해 완료되지 않은 장치 뒤의 쓰기를 막는다.
+function runSearch(body,hooks) { let step=body.next();while(!step.done){const [name,...args]=step.value,result=need(hooks,name)(...args);if(result&&typeof result.then==='function')throw new TypeError('동기 검색에 비동기 장치');step=body.next(result);}return step.value; } // 장치 순서와 선택 오류를 그대로 전파한다.
+// 실제 비동기 장치 완료 뒤에는 같은 owner와 현재 State를 검사한 후에만 재개한다.
+async function runSearchAsync(body,hooks,assertCurrent) { let step=body.next();while(!step.done){const [name,...args]=step.value;let result=need(hooks,name)(...args);if(result&&typeof result.then==='function'){result=await result;if(typeof assertCurrent!=='function')throw new Error('비동기 검색의 현재 수명 검사 미연결');assertCurrent();}step=body.next(result);}return step.value; } // 각 실제 대기 뒤에만 수명을 다시 검사한다.
+// progress→open/첫 송신→두 기한→팔레트→즉시35 순서의 동기 원문 대조다.
+export function startLocalServerSearch(state,globals,random,hooks) { return runSearch(searchSteps(state,globals,random,true),hooks); }
+// 먼저 재송신을 검사하고 만료 때만 실제 서버 존재를 묻는다.
+export function continueLocalServerSearch(state,globals,random,hooks) { return runSearch(searchSteps(state,globals,random,false),hooks); }
+// 실제 비동기 open/송신/팔레트가 끝나야 다음 상태를 기록한다.
+export function startLocalServerSearchAsync(state,globals,random,hooks,assertCurrent) { return runSearchAsync(searchSteps(state,globals,random,true),hooks,assertCurrent); }
+// 실제 비동기 재송신과 서버 존재 조회가 끝나야 다음 상태를 기록한다.
+export function continueLocalServerSearchAsync(state,globals,random,hooks,assertCurrent) { return runSearchAsync(searchSteps(state,globals,random,false),hooks,assertCurrent); }
 // 명령1은 현재36을 먼저 쓴 뒤 주소/포트/Run을 선택한다. 다른 명령은 signed 토큰 경쟁만 처리한다.
 export function receiveLocalServerDiscovery(state,globals,sender,packet,hooks) {
     if(read(packet,4)===1){block(state,'current')[0]=36;const text=need(hooks,'peerAddress')(sender);if(typeof text!=='string')throw new TypeError('66h 실제 현재 주소 문자열 필요');const address=new TextEncoder().encode(text),current=block(state,'current'),bytes=new Uint8Array(current.buffer,current.byteOffset,current.byteLength);if(address.length>=bytes.length-8)throw new RangeError('66h 검색 주소의 현재 State 물리 초과');bytes.set(address,8);bytes[8+address.length]=0;current[0x30/4]=read(packet,8);need(hooks,'processState')();return;}

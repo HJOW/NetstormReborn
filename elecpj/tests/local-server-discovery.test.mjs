@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {CrtRandom} from '../../webpj/www/core/random.js';
 import {ClientLocalStateGlobals} from '../../webpj/www/core/client-local-state-globals.js';
-import {makeLocalServerDiscoveryPacket,announceLocalServer,beginLocalServerDiscovery,startLocalServerSearch,continueLocalServerSearch,receiveLocalServerDiscovery,localServerDiscoveryGlobals} from '../src/network/local-server-discovery.js';
+import {makeLocalServerDiscoveryPacket,announceLocalServer,beginLocalServerDiscovery,startLocalServerSearch,continueLocalServerSearch,startLocalServerSearchAsync,continueLocalServerSearchAsync,receiveLocalServerDiscovery,localServerDiscoveryGlobals} from '../src/network/local-server-discovery.js';
 import {localServerPeerAddress,installClientLocalServerDiscovery} from '../src/network/client-local-server-discovery.js';
 import {SocketPacketDispatch} from '../src/network/socket-packet-dispatch.js'; // NULL canonical 직접 호출도 같은 제품 분배기로 검사한다.
 // 실제 저장소의 IEEE double 비트와 BYTE 순서를 관측한다.
@@ -42,4 +42,25 @@ test('현재20BYTE 주소의 wildcard·IPv4·원본 source port를 유지하며 
 
 test('66h NULL canonical은 경쟁 분기에 주소/UI를 요구하지 않고 공지에서 현재36 뒤 실제 주소만 선택한다',()=>{
     const local=new ClientLocalStateGlobals(),dispatch=new SocketPacketDispatch({now:()=>0,record:()=>{},terminate:()=>{},close:()=>{},release:()=>{}}),client={localStateGlobals:()=>local,wallSeconds:()=>17,connectionGlobals:()=>{throw new Error('현재 주소 장치 미연결');},menu:()=>{throw new Error('미선택 UI 조회');}};installClientLocalServerDiscovery(client,dispatch);dispatch.invokeDirect(0x66,0xffffffff,null,makeLocalServerDiscoveryPacket(0,0x80000000));assert.equal(local.localServerSearchEnd().value,29);assert.equal(local.state().current[0],0);assert.throws(()=>dispatch.invokeDirect(0x66,0xffffffff,null,makeLocalServerDiscoveryPacket(1,12345)),/현재 주소 장치 미연결/u);assert.equal(local.state().current[0],36);assert.equal(local.state().current[12],0);
+});
+
+test('비동기 검색은 open과 송신 완료마다 현재 수명을 검사하고 완료 전 즉시35를 쓰지 않는다',async()=>{
+    const state={immediate:new Uint32Array(36),next:new Uint32Array(36)},globals={token:0,searchEnd:0,retryEnd:0},random=new CrtRandom(1),events=[];let open,send;
+    const opening=new Promise((resolve)=>{open=resolve;}),sending=new Promise((resolve)=>{send=resolve;}),hooks={progress:()=>events.push('progress'),open:()=>{events.push('open');return opening;},wall:()=>100,broadcast:(packet)=>{events.push('broadcast');assert.deepEqual(packet,makeLocalServerDiscoveryPacket(0,globals.token));return sending;},palette:()=>events.push('palette')};
+    const pending=startLocalServerSearchAsync(state,globals,random,hooks,()=>events.push('current'));assert.deepEqual(events,['progress','open']);assert.equal(state.immediate[0],0);
+    open();await new Promise(setImmediate);assert.deepEqual(events,['progress','open','current','broadcast']);assert.equal(state.immediate[0],0);
+    send();await pending;assert.deepEqual(events,['progress','open','current','broadcast','current','palette']);assert.equal(state.immediate[0],35);assert.equal(globals.searchEnd,105);assert.ok(globals.retryEnd>=100.5&&globals.retryEnd<100.6);
+});
+
+test('비동기 검색의 소유자 교체와 실패는 나중 상태 쓰기를 거부한다',async()=>{
+    const state={immediate:new Uint32Array(36),next:new Uint32Array(36)},globals={token:7,searchEnd:0,retryEnd:0},random=new CrtRandom(1);let release;
+    const wait=new Promise((resolve)=>{release=resolve;}),pending=startLocalServerSearchAsync(state,globals,random,{progress:()=>{},open:()=>wait},()=>{throw new Error('현재 교체');});release();await assert.rejects(pending,/현재 교체/u);assert.equal(globals.token,7);assert.equal(state.immediate[0],0);
+    globals.searchEnd=1;globals.retryEnd=10;await assert.rejects(continueLocalServerSearchAsync(state,globals,random,{wall:()=>5,serverWindowExists:async()=>{throw new Error('실제 조회 실패');}},()=>{}),/실제 조회 실패/u);assert.equal(globals.searchEnd,0);assert.equal(state.immediate[0],0);assert.equal(state.next[0],0);
+});
+
+test('비동기 만료 조회는 실제 응답에 따라 다음35와 즉시37을 결정한다',async()=>{
+    for(const exists of [false,true]){ // 서버 존재의 두 결과 모두 같은 기한/상태 물리를 검사한다.
+        const state={immediate:new Uint32Array(36),next:new Uint32Array(36)},globals={token:7,searchEnd:1,retryEnd:10},random=new CrtRandom(1),events=[];
+        await continueLocalServerSearchAsync(state,globals,random,{wall:()=>5,serverWindowExists:async()=>exists},()=>events.push('current'));assert.deepEqual(events,['current']);assert.equal(state.next[0],35);assert.equal(state.immediate[0],exists?0:37);assert.equal(globals.searchEnd,exists?9:0);
+    }
 });
