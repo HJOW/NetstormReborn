@@ -38,6 +38,8 @@ public sealed partial class ClientHostGame
                 SetResidenceOwner = session.SetFortObjectOwner,
                 Assertion = reason => WriteNativeDiagnosticLog(29, $"메타 섬 진단:{reason}"),
             });
+            // 현재 메타 Session의 카메라 Reset이 같은 화면과 Renderer에 즉시 반영된다.
+            BindMissionCameraDevices(session);
             runtime = HostMissionRuntime.CreatePrepared(session, storage, pendingSurface, menu, assets); pendingSurface = null;
             _missionSession = session; _missionRuntime = runtime;
             return session;

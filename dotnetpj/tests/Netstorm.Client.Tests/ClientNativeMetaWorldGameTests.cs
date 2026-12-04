@@ -46,6 +46,10 @@ public sealed class ClientNativeMetaWorldGameTests
             Assert.Same(session, gameplay.RequireSession()); Assert.Same(surface.Storage.Pool, session.Pool);
             Assert.Same(resources.Templates, session.Templates); Assert.True(core.Equals(gameplay.CoreData.Current));
             Assert.Equal(players, gameplay.PlayerRecords.Records.ToArray()); Assert.False(session.NativeLoaded);
+            // 같은 메타 Session의 즉시 카메라가 실제 현재 Renderer와 화면을 사용한다.
+            typeof(ClientHostGame).GetMethod("ConfigureMissionCameraViewport", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, [session]);
+            gameplay.Camera.Target.Pixels[0] = 16; session.CommitCameraNow();
+            Assert.Equal(16, gameplay.Camera.RendererView.Pixels[0]);
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeMetaWorld());
             var transport = game.BindNativeCampaignTransport(session, runtime); gameplay.Authority.Server = true;
             transport.InternalTransport.RegisterLogin((_, _, _) => { }); transport.Serve(6799); transport.Connect(new byte[20], 6799);
