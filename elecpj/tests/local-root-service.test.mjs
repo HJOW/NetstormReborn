@@ -12,6 +12,8 @@ import {rootChallengePacket,putRootField} from '../src/root/challenge-detail.js'
 const SETUP_FILE=fileURLToPath(new URL('../../webpj/www/data/d/setup.cfg',import.meta.url));
 // main 내부 서비스/고정 연산과 실제 OS 소켓만 사용한다.
 const require=createRequire(import.meta.url),{LocalRootService}=require('../main/local-root-service.js'),{makeLocalRootHandler}=require('../main/local-root-ipc.js'),{RootSocketDevice}=require('../main/root-socket-device.js');
+// 별도 caller도 서비스의 실제 worker만 로컬 IPC로 확인한다.
+const {findElectronRoot}=require('../main/root-presence.js');
 // 각 프로토콜의 실제 bind0에서 고른 포트를 같은 다음 서버 입력으로 사용한다.
 async function choosePort(udp=false) { const socket=new RootSocketDevice();assert.equal(await(udp?socket.openDatagram(0):socket.listen(0)),true);const address=socket.localAddress(),port=(address[2]<<8)|address[3];socket.close();await socket.waitClosed();return port; }
 // 실제 종료를 기다린 뒤 검증한 검사 temp 루트만 반납한다.
@@ -21,7 +23,7 @@ test('생성/상태/잘못된 포트는 IO 없이 거부하고 main 절대 사�
 
 test('실제 서버 전용 user.cfg가 전역 옵션을 바꾸지 않고 유효 TCP/LAN 포트로 준비/반납된다',async(t)=>{const s=scene(t),port=await choosePort(),broadcastPort=await choosePort(true),options=Buffer.from('rootMode=0\r\nuseIPAsLanProtocol=0\r\nrootServerBasePort=1\r\n');fs.mkdirSync(path.join(s.user,'Saves'),{recursive:true});const optionFile=path.join(s.user,'Saves/options.cfg');fs.writeFileSync(optionFile,options);const status=await s.service.start({port,broadcastPort});assert.equal(status.phase,'running');assert.equal(status.port,port);assert.equal(status.modeFlags,14);assert.equal(Object.hasOwn(status,'logFile'),false);assert.equal(Object.hasOwn(status,'threadId'),false);assert.deepEqual(fs.readFileSync(optionFile),options);await assert.rejects(()=>s.service.start({port,broadcastPort}),/이미/u);assert.equal((await s.service.reset()).generation,2);assert.equal((await s.service.stop()).phase,'stopped');assert.deepEqual(fs.readdirSync(path.join(s.user,'Server')),[]);assert.deepEqual(fs.readFileSync(optionFile),options);});
 
-test('사용자가 바꾼 자동 설정은 종료 뒤에도 보존하고 동일한 자기 파일만 제거한다',async(t)=>{const s=scene(t);await s.service.start({port:await choosePort(),broadcastPort:await choosePort(true)});const base=path.join(s.user,'Server'),session=path.join(base,fs.readdirSync(base)[0]),file=path.join(session,'d/user.cfg');fs.appendFileSync(file,'developerKept=1\r\n');const changed=fs.readFileSync(file);await s.service.stop();assert.deepEqual(fs.readFileSync(file),changed);assert.equal(fs.existsSync(path.join(session,'d/setup.cfg')),false);});
+test('사용자가 바꾼 자동 설정은 종료 뒤에도 보존하고 동일한 자기 파일만 제거한다',async(t)=>{const s=scene(t);await s.service.start({port:await choosePort(),broadcastPort:await choosePort(true)});const base=path.join(s.user,'Server'),session=path.join(base,fs.readdirSync(base).find((name)=>name.startsWith('session-'))),file=path.join(session,'d/user.cfg');fs.appendFileSync(file,'developerKept=1\r\n');const changed=fs.readFileSync(file);await s.service.stop();assert.deepEqual(fs.readFileSync(file),changed);assert.equal(fs.existsSync(path.join(session,'d/setup.cfg')),false);});
 
 test('실제 bind 실패의 worker 반납 뒤 생성 설정만 정리하고 첫 오류를 보존한다',async(t)=>{const s=scene(t),blocker=new RootSocketDevice();assert.equal(await blocker.listen(0),true);const address=blocker.localAddress();try{await assert.rejects(async()=>s.service.start({port:(address[2]<<8)|address[3],broadcastPort:await choosePort(true)}),/listener/u);assert.equal(s.service.status().phase,'failed');assert.deepEqual(fs.readdirSync(path.join(s.user,'Server')),[]);assert.equal(blocker.isOpen(),true);}finally{blocker.close();await blocker.waitClosed();}});
 
@@ -32,6 +34,19 @@ test('LAN 서버를 먼저 시작한 뒤 같은 탐색 UDP 포트에 Client가 �
 test('보호 IPC는 출처/인수/추가 필드/외부 주소/배열을 실제 owner 생성 전에 거부한다',async()=>{let created=0;const failures=[],handler=makeLocalRootHandler({getService:()=>{created++;throw new Error('선택 금지');},isTrustedSender:(event)=>event.trusted===true,onError:(error)=>failures.push(error)});assert.equal((await handler({trusted:false},{op:'status'})).ok,false);assert.equal((await handler({trusted:true})).ok,false);for(const input of [[],{op:'start',port:1,broadcastPort:2,path:'C:\\x'},{op:'start',port:0,broadcastPort:2},{op:'start',port:1,broadcastPort:2,host:'8.8.8.8'},{op:'stop',extra:1},{op:'exec'}])assert.equal((await handler({trusted:true},input)).ok,false);assert.equal(created,0);assert.equal(failures.length,8);});
 
 test('보호 IPC는 네 고정 연산의 실제 완료/오류만 같은 호출자에게 반환한다',async()=>{const calls=[],service={status:()=>({phase:'idle'}),start:async(input)=>{calls.push(input);return{phase:'running',port:input.port};},reset:async()=>{throw new Error('실제 reset 실패');},stop:async()=>({phase:'stopped'})},handler=makeLocalRootHandler({getService:()=>service,isTrustedSender:()=>true});assert.deepEqual(await handler({}, {op:'status'}),{ok:true,value:{phase:'idle'}});assert.deepEqual(await handler({}, {op:'start',port:6778,broadcastPort:6799}),{ok:true,value:{phase:'running',port:6778}});assert.equal(calls.length,1);assert.deepEqual(await handler({}, {op:'reset'}),{ok:false,error:'실제 reset 실패'});assert.deepEqual(await handler({}, {op:'stop'}),{ok:true,value:{phase:'stopped'}});});
+
+// 실제 worker를 사용하는 독립 존재 조회와 서비스의 수명을 함께 확인한다.
+test('내장 Root의 실제 시작/reset/종료와 독립 존재 조회가 같은 worker 수명을 따른다',async(t)=>{
+    const s=scene(t);assert.equal(await findElectronRoot(s.user),false);
+    await s.service.start({port:await choosePort(),broadcastPort:await choosePort(true)});assert.equal(await findElectronRoot(s.user),true);
+    await s.service.reset();assert.equal(await findElectronRoot(s.user),true);
+    await s.service.stop();assert.equal(await findElectronRoot(s.user),false);
+});
+
+test('존재 IPC 준비 중 stop한 서비스는 늦게 worker를 시작하지 않는다',async(t)=>{
+    const s=scene(t),ports={port:await choosePort(),broadcastPort:await choosePort(true)},opening=s.service.start(ports); // listen이 끝나기 전 실제 종료를 요청한다.
+    const rejected=assert.rejects(opening,/준비 중/u);await s.service.stop();await rejected;assert.equal(await findElectronRoot(s.user),false);assert.deepEqual(fs.readdirSync(path.join(s.user,'Server')),[]);
+});
 
 // 실제 OS 큐/원문 응답을 유한 시간 안에 조회한다.
 async function rootUntil(readValue) { const end=performance.now()+15000;while(performance.now()<end){const value=readValue();if(value)return value;await new Promise((resolve)=>setTimeout(resolve,5));}throw new Error('실제 Root 로그인/목록 응답 기한 초과'); }
@@ -45,4 +60,4 @@ test('실제 기본 설정/고정 owner는 두 TCP 참가자 로그인과 현재
 }finally{for(const socket of peers)socket.close();await Promise.all(peers.map((socket)=>socket.waitClosed()));await s.service.stop();}});
 
 // 실제 원문 LAN 유휴 exit1을 선택해 종료 신호/오류와 다음 실제 worker 재실행을 검증한다.
-test('원문 서버 자체 exit 뒤 종료 코드를 보존하고 같은 서비스에서 새 worker로 다시 시작한다',async(t)=>{const s=scene(t),ports={port:await choosePort(),broadcastPort:await choosePort(true)};await s.service.start(ports);const base=path.join(s.user,'Server'),directory=path.join(base,fs.readdirSync(base)[0]),file=path.join(directory,'d/user.cfg');fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('rootServerShutdownTime=0','rootServerShutdownTime=1'));await s.service.reset();await rootUntil(()=>s.service.status().phase==='failed');assert.match(s.service.status().error,/종료 코드 1/u);const next=await s.service.start(ports);assert.equal(next.phase,'running');assert.equal(next.generation,1);assert.equal(next.error,null);assert.equal((await s.service.stop()).phase,'stopped');});
+test('원문 서버 자체 exit 뒤 종료 코드를 보존하고 같은 서비스에서 새 worker로 다시 시작한다',async(t)=>{const s=scene(t),ports={port:await choosePort(),broadcastPort:await choosePort(true)};await s.service.start(ports);const base=path.join(s.user,'Server'),directory=path.join(base,fs.readdirSync(base).find((name)=>name.startsWith('session-'))),file=path.join(directory,'d/user.cfg');fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('rootServerShutdownTime=0','rootServerShutdownTime=1'));await s.service.reset();await rootUntil(()=>s.service.status().phase==='failed');assert.match(s.service.status().error,/종료 코드 1/u);const next=await s.service.start(ports);assert.equal(next.phase,'running');assert.equal(next.generation,1);assert.equal(next.error,null);assert.equal((await s.service.stop()).phase,'stopped');});

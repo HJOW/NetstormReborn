@@ -12,6 +12,8 @@ class RootWorkerController {
     constructor({warning,notify,...options}) { this.#options=options;this.#warning=warning;this.#notify=notify; }
     // 표시용 값만 복사하며 Node owner/파일 descriptor는 포함하지 않는다.
     status() { return Object.freeze({phase:this.#phase,...this.#status,error:this.#error?.message??null}); }
+    // 실제 Node worker가 최종 exit 전까지 존재하는지만 조회한다. 준비 성공이나 포트 점유를 대신하지 않는다.
+    active() { return this.#worker !== null; }
     // 같은 실제 상태를 main UI에 알린다.
     #emit() { if(this.#notify)this.#notify(this.status()); }
     // 전체 Lifecycle.Start 뒤 실제 listener 신호를 기다린다.

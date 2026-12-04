@@ -3,6 +3,7 @@
 const fs=require('node:fs'); // 자기 생성 파일과 실제 사용자 디렉터리만 처리한다.
 const path=require('node:path'); // main이 확정한 절대 사용자 루트 안에서만 경로를 만든다.
 const {RootWorkerController}=require('./root-worker-controller.js'); // 실제 worker/최종 OS 반납 제어다.
+const {RootPresence}=require('./root-presence.js'); // 다른 실행본도 같은 실제 worker 존재를 로컬 IPC로 확인한다.
 // 사용자 제어 포트는 실제 TCP/UDP가 사용하는 유효 WORD 정수다. 0/감김을 성공으로 처리하지 않는다.
 function port(value) { if(!Number.isInteger(value)||value<1||value>65535)throw new RangeError('서버 포트는 1~65535 정수여야 합니다.');return value; }
 // renderer에는 표시용 상태/포트만 보낸다. 파일명/Node thread/stack은 main에 남긴다.
@@ -11,8 +12,9 @@ function publicStatus(status) { return Object.freeze({phase:status.phase,generat
 class LocalRootService {
     // 확정 사용자 루트/실제 UI/자산과 현재 worker·자기 생성 디렉터리/마지막 상태다.
     #user;#setup;#options;#controller=null;#workspace=null;#last={phase:'idle'};#notify;
+    #presence=null;#presenceError; // 자기 실제 worker의 로컬 존재 endpoint와 main 오류 기록 장치다.
     // userRoot는 main 내부의 절대 사용자 홈이어야 한다. renderer가 경로를 선택할 수 없다.
-    constructor({userRoot,setupFile,notify,...options}) { if(typeof userRoot!=='string'||!path.isAbsolute(userRoot))throw new TypeError('로컬 서버의 절대 사용자 루트가 필요합니다.');if(typeof setupFile!=='string'||!path.isAbsolute(setupFile))throw new TypeError('로컬 서버의 불변 setup.cfg 절대 경로가 필요합니다.');this.#user=path.resolve(userRoot);this.#setup=setupFile;this.#notify=notify;this.#options=options; }
+    constructor({userRoot,setupFile,notify,presenceError,...options}) { if(typeof userRoot!=='string'||!path.isAbsolute(userRoot))throw new TypeError('로컬 서버의 절대 사용자 루트가 필요합니다.');if(typeof setupFile!=='string'||!path.isAbsolute(setupFile))throw new TypeError('로컬 서버의 불변 setup.cfg 절대 경로가 필요합니다.');this.#user=path.resolve(userRoot);this.#setup=setupFile;this.#notify=notify;this.#options=options;this.#presenceError=presenceError; }
     // 현재 제한된 복사본만 조회하며 생성/상태 조회에 IO가 없다.
     status() { return publicStatus(this.#last); }
     // 같은 실제 상태만 화면에 알린다.
@@ -30,10 +32,10 @@ class LocalRootService {
         for(const directory of [workspace.data,workspace.directory])try{fs.rmdirSync(directory);}catch(error){if(!['ENOENT','ENOTEMPTY','EEXIST'].includes(error.code))throw error;}
     }
     // 실제 worker 준비 결과만 반환한다. 실패 시 실제 exit/반납 뒤 자기 설정만 정리한다.
-    async start({port:basePort,broadcastPort}) { port(basePort);port(broadcastPort);if(this.#controller){if(['stopped','failed'].includes(this.#controller.status().phase))await this.stop();else throw new Error('로컬 서버가 이미 시작 중이거나 실행 중입니다.');}try{const workingDirectory=this.#prepare(basePort,broadcastPort);let controller;controller=new RootWorkerController({...this.#options,workingDirectory,userRoot:this.#user,notify:(status)=>{if(this.#controller===controller)this.#changed(status);}});this.#controller=controller;return publicStatus(await controller.start());}catch(error){try{await this.stop();}catch(cleanup){error.cause??=cleanup;}throw error;} }
+    async start({port:basePort,broadcastPort}) { port(basePort);port(broadcastPort);if(this.#controller){if(['stopped','failed'].includes(this.#controller.status().phase))await this.stop();else throw new Error('로컬 서버가 이미 시작 중이거나 실행 중입니다.');}try{const workingDirectory=this.#prepare(basePort,broadcastPort);let controller;controller=new RootWorkerController({...this.#options,workingDirectory,userRoot:this.#user,notify:(status)=>{if(this.#controller===controller)this.#changed(status);}});this.#controller=controller;this.#presence=new RootPresence(this.#user,()=>controller.active(),this.#presenceError);await this.#presence.open();if(this.#controller!==controller)throw new Error('로컬 서버 존재 IPC 준비 중 시작이 취소됐습니다.');return publicStatus(await controller.start());}catch(error){try{await this.stop();}catch(cleanup){error.cause??=cleanup;}throw error;} }
     // 같은 실제 worker/owner의 다음 cycle만 기다린다.
     async reset() { if(!this.#controller)throw new Error('실행 중인 로컬 서버가 없습니다.');return publicStatus(await this.#controller.reset()); }
     // 실제 worker exit/OS 정리 뒤에만 자기 설정을 반납한다.
-    async stop() { const controller=this.#controller;if(!controller){this.#cleanup();return this.status();}try{return publicStatus(await controller.stop());}finally{if(this.#controller===controller){this.#last=controller.status();this.#controller=null;this.#cleanup();}} }
+    async stop() { const controller=this.#controller;if(!controller){await this.#presence?.close();this.#presence=null;this.#cleanup();return this.status();}try{return publicStatus(await controller.stop());}finally{if(this.#controller===controller){this.#last=controller.status();this.#controller=null;try{await this.#presence?.close();}finally{this.#presence=null;this.#cleanup();}}} }
 }
 module.exports={LocalRootService,publicRootStatus:publicStatus}; // main 보호 IPC만 이 서비스를 제어한다.

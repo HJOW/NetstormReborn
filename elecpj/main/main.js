@@ -193,6 +193,8 @@ function disposeSavedStateFile() { try { savedStateFile.dispose(); } catch (erro
 function getLocalRootService() {
     return localRootService ??= new LocalRootService({
         userRoot: USER_DATA_ROOT, moduleDirectory: path.dirname(process.execPath),
+        // 존재 IPC의 비동기 OS 실패도 사용자 오류 로그에 남긴다.
+        presenceError: (error) => errorLog.record('error', 'local-root.presence', '내장 Root 존재 IPC 실패', { error }),
         setupFile: path.join(contentRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() }).data, 'd', 'setup.cfg'),
         serverTemplateDirectory: app.isPackaged ? process.resourcesPath : path.join(REPO_ROOT, 'cpppj', 'assets'),
         // 실제 동기 경고가 복귀한 뒤에만 worker의 같은 진단을 이어 간다.
