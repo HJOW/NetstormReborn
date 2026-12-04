@@ -303,4 +303,31 @@ public sealed class LocalTcpRegistryPublicationTests
         }
         Assert.True(source.Released);
     }
+
+    /// <summary>접속 초기 패킷은 복제해 보관하고 실제 연결 알림 뒤 같은 소켓으로 보낸다.</summary>
+    [Fact]
+    public async Task ConnectPacketWaitsForRealConnectNotification()
+    {
+        var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0); listener.Start();
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry);
+        var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new()
+        { Now = () => 0, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } });
+        int observed = 0; dispatch.ObservePacket(0x58, (_, direction) => { Assert.Equal(1u, direction); observed++; });
+        tcp.BindPacketReceiver(dispatch);
+        try
+        {
+            uint port = (uint)((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+            byte[] packet = [1, 0x58, 5, 0, 77]; Assert.True(tcp.Connect("127.0.0.1", port, 10, packet)); packet[4] = 1;
+            using var peer = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.NotEqual(0u, registry.Cleanup().Buffers[10]); Assert.Equal(0, peer.Available); Assert.Equal(1, observed);
+            // 실제 연결 통지에서 복제 패킷을 전송 장치에 전달하고 저장 슬롯을 비운다.
+            Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Buffers[10] == 0; }, TimeSpan.FromSeconds(5)));
+            tcp.FlushOne(10); byte[] wire = new byte[9]; await peer.GetStream().ReadExactlyAsync(wire).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal(new byte[] { 0xff, 4, 9, 0, 1, 0x58, 5, 0, 77 }, wire); Assert.Equal(2, observed);
+            registry.Disconnect(10); source.Dispose(); Assert.True(source.Released);
+        }
+        finally { listener.Stop(); }
+    }
 }

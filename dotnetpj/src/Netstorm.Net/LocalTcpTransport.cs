@@ -312,6 +312,8 @@ public sealed class LocalTcpTransport : IDisposable
     public void BindPacketReceiver(RawPacketDispatch dispatch)
     {
         ArgumentNullException.ThrowIfNull(dispatch);
+        if (_nativeRegistry is { } registry) RawConnectionRegistry.RegisterConnectPacketReceiver(dispatch, registry);
+        RegisterPacketObservers(dispatch);
         RegisterPacketReceiver(dispatch.WithConnectionHooks(
             connection => Fail(RequireConnection(connection), 0),
             connection => CompletePacketConnection(connection, false),
@@ -468,7 +470,15 @@ public sealed class LocalTcpTransport : IDisposable
         try { node.Connection.Received = _now(); node.Connection.Heartbeat = _now(); }
         catch { socket.Dispose(); throw; }
         _ = PublishNode(node, id);
-        if (!initialPacket.IsEmpty)
+        if (_nativeRegistry is { } registry)
+        {
+            if (!initialPacket.IsEmpty || registry.Cleanup().Buffers[id] != 0)
+            {
+                RawPacketDispatch dispatch = _packetObservers ?? throw new InvalidOperationException("TCP 접속 초기 패킷의 실제 분배기 미연결");
+                registry.StoreConnectPacket(id, initialPacket.IsEmpty ? (Memory<byte>?)null : initialPacket.ToArray().AsMemory(), dispatch);
+            }
+        }
+        else if (!initialPacket.IsEmpty)
         {
             byte[] copy = initialPacket.ToArray();
             node.Wire.AddRange(copy);
