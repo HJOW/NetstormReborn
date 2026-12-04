@@ -211,6 +211,11 @@ public sealed class ClientNativeMetaEnterGameTests
         local.ZoneStorage.Span[4..].Fill(0xe5); players.Span.Slice(2 * 180 + 12, 32).Fill(0xa6);
         BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x80..], zoneToken);
         BinaryPrimitives.WriteUInt32LittleEndian(state.Immediate.Span[0x80..], zoneToken);
+        // 서버 시간 등록은 Zone 반납 뒤에만 송수신 수와 응답모드를 바꾸며 다른 현재 표본/metadata를 보존한다.
+        local.ClockSamples.Samples.Span.Fill(0xd1); byte[] clockSamples = local.ClockSamples.Samples.ToArray();
+        local.ClockSamples.Sent.Value = 17; local.ClockSamples.Received.Value = 18; local.ClockSamples.Next.Value = 23;
+        local.ClockSynchronization.ReplyMode.Value = 9; uint clockConnection = local.ClockSynchronization.Connection.Value;
+        var clockRow = transport.Dispatch.Registration(5); var clockMetadata = (clockRow.Version, clockRow.Mismatch, clockRow.Length); var priorClockReceiver = clockRow.CanonicalReceive;
         uint replacement = 0;
         if (zoneHost)
         {
@@ -260,6 +265,19 @@ public sealed class ClientNativeMetaEnterGameTests
                 Assert.Throws<ArgumentOutOfRangeException>(() => local.ZonePackets.Acquire(replacement)); local.ZonePackets.Release(zoneToken);
             }
         }
+        if (zoneCase == 1)
+        {
+            Assert.Equal(0u, local.ClockSamples.Sent.Value | local.ClockSamples.Received.Value); Assert.Equal(1u, local.ClockSynchronization.ReplyMode.Value);
+            CanonicalPacketReceiver receiver = Assert.IsType<CanonicalPacketReceiver>(transport.Dispatch.Registration(5).CanonicalReceive); Assert.Equal(0x004c1f60u, receiver.NativeEntry);
+        }
+        else
+        {
+            Assert.Equal(17u, local.ClockSamples.Sent.Value); Assert.Equal(18u, local.ClockSamples.Received.Value); Assert.Equal(9u, local.ClockSynchronization.ReplyMode.Value);
+            Assert.Same(priorClockReceiver, transport.Dispatch.Registration(5).CanonicalReceive);
+        }
+        Assert.Equal(clockSamples, local.ClockSamples.Samples.ToArray()); Assert.Equal(23, local.ClockSamples.Next.Value);
+        Assert.Equal(clockConnection, local.ClockSynchronization.Connection.Value); clockRow = transport.Dispatch.Registration(5);
+        Assert.Equal(clockMetadata, (clockRow.Version, clockRow.Mismatch, clockRow.Length));
         Assert.True(gameplay.Authority.Server); Assert.True(gameplay.Authority.Boss);
         Assert.Equal(0x89abcdc0u, BinaryPrimitives.ReadUInt32LittleEndian(local.ZoneStorage.Span));
         Assert.Equal(new byte[] { 0xe5, 0xe5, 0xe5, 0xe5 }, local.ZoneStorage.Span[4..].ToArray());
