@@ -52,6 +52,8 @@ public sealed class LocalTcpTransport : IDisposable
     {
         /// <summary>소켓 수명 동안 유지하는 같은 실제 패킷 연결 필드다.</summary>
         public PacketConnection Connection { get; } = new() { Flags = 0x24 };
+        /// <summary>같은 실제 Registry가 발급한 노드 token이다.</summary>
+        public uint RegistryToken;
         /// <summary>현재 sender 번호이며 수락 직후에는 음수 pending이다.</summary>
         public int Id { get => unchecked((int)Connection.Sender); set => Connection.Sender = unchecked((uint)value); }
 
@@ -114,6 +116,41 @@ public sealed class LocalTcpTransport : IDisposable
     {
         _now = now ?? (() => unchecked((uint)(Environment.TickCount64 / 1000)));
         _lifetime = new(this, static owner => ((LocalTcpTransport)owner).ReleaseDevice());
+    }
+
+    /// <summary>설치한 경우 현재 Client의 같은 실제 연결표다.</summary>
+    private RawConnectionRegistry? _nativeRegistry;
+
+    /// <summary>소켓 생성 전에 실제 Client 연결표를 한 번 연결한다.</summary>
+    public void BindNativeRegistry(RawConnectionRegistry registry)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this); ArgumentNullException.ThrowIfNull(registry);
+        if (_nativeRegistry is not null || _ownedNodes.Count != 0 || _polling)
+            throw new InvalidOperationException("TCP 실제 Registry는 새 소켓 전에 한 번만 연결한다");
+        _nativeRegistry = registry;
+    }
+
+    /// <summary>같은 소켓 노드를 실제 표에 등록하고 성공한 현재 칸을 공개한다.</summary>
+    private int PublishNode(Node node, int id)
+    {
+        _ownedNodes.Add(node);
+        try
+        {
+            if (_nativeRegistry is { } registry)
+            {
+                node.RegistryToken = registry.Track(node.Connection,
+                    () => CloseNativeConnection(node.Connection), () => ReleaseNativeConnection(node.Connection));
+                if (id < 0) id = registry.Accept(node.RegistryToken); else registry.PublishConnect(id, node.RegistryToken);
+            }
+            _nodes[id] = node;
+            return id;
+        }
+        catch
+        {
+            if (_nativeRegistry is { } registry && node.RegistryToken != 0 && registry.Owns(node.RegistryToken)) registry.Forget(node.RegistryToken);
+            _ownedNodes.Remove(node); node.Socket?.Dispose(); node.Socket = null;
+            throw;
+        }
     }
 
     /// <summary>현재 칸과 무관하게 소켓 소유자가 보관하는 실제 노드다.</summary>
@@ -318,6 +355,7 @@ public sealed class LocalTcpTransport : IDisposable
     public bool Connect(string address, uint port, int id = 9, ReadOnlySpan<byte> initialPacket = default)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
+        using IDisposable? source = _sourcePin?.Invoke(); using var owner = _lifetime.Pin();
         if (id < 0 || id >= TransceiverSlots)
             throw new ArgumentOutOfRangeException(nameof(id), "LAN TCP 접속 ID는 실제 22칸 범위다");
         if (port == 0 || port > 65535u)
@@ -352,7 +390,7 @@ public sealed class LocalTcpTransport : IDisposable
         };
         try { node.Connection.Received = _now(); node.Connection.Heartbeat = _now(); }
         catch { socket.Dispose(); throw; }
-        _ownedNodes.Add(node); _nodes[id] = node;
+        _ = PublishNode(node, id);
         if (!initialPacket.IsEmpty)
         {
             byte[] copy = initialPacket.ToArray();
@@ -461,8 +499,11 @@ public sealed class LocalTcpTransport : IDisposable
     {
         if (node.Retired || !node.Closed || node.Connection.Depth != 0)
             return;
-        CloseSocket(node);
-        node.Retired = true;
+        if (_nativeRegistry is { } registry && node.RegistryToken != 0 && registry.Owns(node.RegistryToken))
+        {
+            registry.Destroy(node.RegistryToken); registry.Release(node.RegistryToken);
+        }
+        else { CloseSocket(node); node.Retired = true; }
     }
 
     /// <summary>OS 소켓만 닫고 닫힘 노드 표시는 호출자가 지킨다.</summary>
@@ -720,7 +761,7 @@ public sealed class LocalTcpTransport : IDisposable
         if (_listener is null)
             return;
         // 현재 시점에 쌓인 만큼만 비동기로 받는다.
-        while (CountPending() < PendingSlots)
+        while (CountPending() < PendingSlots && (_nativeRegistry?.CanAccept() ?? true))
         {
             Socket accepted;
             try
@@ -752,8 +793,8 @@ public sealed class LocalTcpTransport : IDisposable
             };
             try { node.Connection.Received = _now(); node.Connection.Heartbeat = _now(); }
             catch { accepted.Dispose(); throw; }
-            _ownedNodes.Add(node); _nodes[_nextPending] = node;
-            _nextPending = _nextPending <= -PendingSlots ? -1 : _nextPending - 1;
+            int published = PublishNode(node, _nextPending);
+            _nextPending = published <= -PendingSlots ? -1 : published - 1;
         }
     }
 
@@ -1094,6 +1135,10 @@ public sealed class LocalTcpTransport : IDisposable
         if (_disposed)
             return;
         _disposed = true;
+        // 같은 TCP 소유 노드의 잔여 Registry 별칭만 반납한다.
+        foreach (Node node in _ownedNodes)
+            if (_nativeRegistry is { } registry && node.RegistryToken != 0 && registry.Owns(node.RegistryToken)) registry.Forget(node.RegistryToken);
+        // 마지막 실제 소유 노드의 OS 소켓을 닫는다.
         foreach (Node node in _ownedNodes)
         {
             try
