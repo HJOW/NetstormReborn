@@ -20,6 +20,7 @@ import {enterMainMenu} from '../../tools/testing/enter-main-menu.mjs';
 import {RootAddressCodec} from '../src/root/address-codec.js';
 import {buildNetworkProbeModule} from './build-network-probe.mjs'; // 상대 import를 포함한 같은 renderer 소스를 수정 없이 묶는다.
 import {readNativeTestWindow} from './native-test-window.mjs'; // 실제 Windows 표시 창도 자기 PID에서 확인한다.
+// NETSTORM_LAN_PRESENCE=1은 독립 저장 프로필 두 창의 실제 내장 Root 존재·반납만 검사한다.
 // Electron/Chromium debugger는 브라우저 검사에만 사용하고 Node debugger/renderer Node API는 켜지 않는다.
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),{chromium}=createRequire(path.join(root,'../webpj/package.json'))('playwright'),{RootSocketDevice}=require('../main/root-socket-device.js'),{OptionsFileStore}=require('../main/options-file-store.js'),packaged=process.env.NETSTORM_LAN_EXECUTABLE,beginConnect=process.env.NETSTORM_LAN_BEGIN_CONNECT==='1',udp=process.env.NETSTORM_LAN_UDP==='1',meta=process.env.NETSTORM_LAN_META==='1',natural=process.env.NETSTORM_LAN_NATURAL==='1',executable=packaged?path.resolve(packaged):createRequire(path.join(root,'package.json'))('electron'),output=path.resolve(process.argv[2]||path.join(root,'out','lan-port-'+Date.now())),report={output,packaged:Boolean(packaged),beginConnect,udp,meta,natural,errors:[],stages:[],ok:false},apps=[];
 // 같은 renderer ES 모듈 원문을 변경 없이 실제 Chromium에서 실행한다. 게임 Client owner/로비 결합 완료를 뜻하지 않는다.
@@ -34,7 +35,7 @@ function address(port) { return [...new RootAddressCodec().parse('tcp,127.0.0.1:
 // 새 프로필/사용자 폴더로 실행하고 실제 게임 메뉴까지 마우스로 진입한다.
 async function launch(name,nativeClose=false) {
     const directory=path.join(output,name),user=path.join(directory,natural?'사용자 자료':'UserData');fs.mkdirSync(directory,{recursive:true});const store=new OptionsFileStore(user);store.setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0,language:1}}));
-    const state={name,directory,user,stderr:'',stdout:'',errors:[],nativeClose,options:fs.readFileSync(path.join(user,'Saves/options.cfg'))};apps.push(state);const env={...process.env,NETSTORM_USER_DATA:user};delete env.NODE_OPTIONS;let entry=root;
+    const state={name,directory,user,stderr:'',stdout:'',errors:[],nativeClose,options:fs.readFileSync(path.join(user,'Saves/options.cfg'))};apps.push(state);const env={...process.env,NETSTORM_USER_DATA:user,NETSTORM_ROOT_PRESENCE_DATA:path.join(output,'RootPresence')};delete env.NODE_OPTIONS;let entry=root;
     if(nativeClose&&!packaged){
         state.control=process.platform==='win32'?['','','.','pipe','netstorm-lan-'+randomUUID()].join('\\'):path.join(directory,'close.sock');env.NETSTORM_LAN_CLOSE_PIPE=state.control;entry=path.join(directory,'native-close.cjs');
         const source="const {app,BrowserWindow}=require('electron');\n// 자기 고정 named pipe 닫기만 처리하며 임의 코드는 받지 않는다.\nconst server=require('node:net').createServer(socket=>{socket.on('error',()=>{});socket.once('data',bytes=>{if(bytes.toString().trim()==='close-window')BrowserWindow.getAllWindows()[0]?.close();socket.end();});});server.listen(process.env.NETSTORM_LAN_CLOSE_PIPE);server.unref();app.once('will-quit',()=>server.close());\nrequire("+JSON.stringify(path.join(root,'main/main.js'))+");\n";fs.writeFileSync(entry,source);
@@ -151,8 +152,33 @@ async function naturalScenario() {
     }report.ok=true;
 }
 
+// 실제 두 표시 창에서 공통 존재 IPC를 사용한다. 검색/전투 State 성공값은 쓰지 않는다.
+async function presenceScenario() {
+    const a=await launch('a'),b=await launch('b',!packaged),shared=path.join(output,'RootPresence'); // 게임 저장·Chromium 프로필은 각각 별도다.
+    const {findElectronRoot}=require('../main/root-presence.js'); // 종료 후 자기 공통 IPC만 실제 OS에서 확인한다.
+    const exists=(state)=>state.page.evaluate(()=>window.netstormHost.localRoot.exists()); // 보호된 인수 없는 제품 제공자만 호출한다.
+    const first={port:await choosePort(),broadcastPort:await choosePort(true)},second={port:await choosePort(),broadcastPort:await choosePort(true)}; // 다른 채팅의 포트를 종료하지 않고 새 실제 OS 포트를 고른다.
+    const before=[await exists(a),await exists(b)];assert.equal(before[0],before[1]);assert.equal(await findElectronRoot(shared),false);report.stages.push({stage:'presence-before',values:before}); // 별도 cpppj Root 창을 포함한 시작 전 조회 기준을 보관한다.
+    assert.equal((await a.page.evaluate(({port,broadcastPort})=>window.netstormHost.localRoot.start(port,broadcastPort),first)).phase,'running');
+    assert.deepEqual([await exists(a),await exists(b)],[true,true]);assert.equal((await b.page.evaluate(()=>window.netstormHost.localRoot.status())).phase,'idle');assert.equal(fs.existsSync(path.join(b.user,'Server')),false);
+    report.stages.push({stage:'presence-first-worker',ports:first,independentUserRoots:a.user!==b.user});
+    assert.equal((await b.page.evaluate(({port,broadcastPort})=>window.netstormHost.localRoot.start(port,broadcastPort),second)).phase,'running');
+    await a.page.evaluate(()=>window.netstormHost.localRoot.stop());assert.deepEqual([await exists(a),await exists(b)],[true,true]);assert.equal((await b.page.evaluate(()=>window.netstormHost.localRoot.status())).phase,'running');
+    await b.page.evaluate(()=>window.netstormHost.localRoot.stop());assert.deepEqual([await exists(a),await exists(b)],before);assert.equal(await findElectronRoot(shared),false);
+    report.stages.push({stage:'presence-independent-stop',ports:second});
+    // 같은 앱 재시작과 게임 종료의 실제 worker/IPC 반납을 확인한다.
+    await a.page.evaluate(({port,broadcastPort})=>window.netstormHost.localRoot.start(port,broadcastPort),first);assert.equal(await exists(b),true);
+    for(const state of apps){assert.deepEqual(fs.readFileSync(path.join(state.user,'Saves/options.cfg')),state.optionsAtMenu);await state.page.screenshot({path:path.join(state.directory,'root-presence.png')});} // 서버 조회가 다른 프로필의 설정을 쓰지 않는다.
+    await a.page.evaluate(()=>window.netstorm.quit()).catch((error)=>{if(!/closed|destroyed/u.test(error.message))throw error;});const exitedA=await waitExit(a);assert.equal(await exists(b),before[1]);assert.equal(await findElectronRoot(shared),false);assert.equal(await closedPort(first.port),true); // 첫 앱의 실제 종료 결과와 worker/소켓 반납을 기록한다.
+    report.stages.push({stage:'presence-game-quit',exit:exitedA,closedPort:true});
+    if(b.control)await new Promise((resolve,reject)=>{const socket=createConnection(b.control);socket.once('error',reject);socket.once('connect',()=>socket.end('close-window\n',resolve));});else await b.page.evaluate(()=>window.netstorm.quit()).catch((error)=>{if(!/closed|destroyed/u.test(error.message))throw error;});
+    const exitedB=await waitExit(b);assert.equal(await closedPort(second.port),true);assert.equal(await findElectronRoot(shared),false);report.stages.push({stage:b.control?'presence-window-close':'presence-game-quit-second',exit:exitedB,closedPort:true}); // 두 번째 실제 창 닫기 또는 배포 Game Quit의 결과를 구별한다.
+    for(const state of apps)assert.deepEqual(state.errors,[]); // 강제 종료나 renderer 예외를 정상 종료로 세지 않는다.
+    report.ok=true;
+}
+
 try {
-    if(natural)await naturalScenario();else if(meta)await metaScenario();else if(udp)await udpScenario();else{
+    if(process.env.NETSTORM_LAN_PRESENCE==='1')await presenceScenario();else if(natural)await naturalScenario();else if(meta)await metaScenario();else if(udp)await udpScenario();else{
     const a=await launch('a'),b=await launch('b',!packaged);const invalid=await a.page.evaluate(async()=>{try{await window.netstormHost.lan.open('bad');return'accepted';}catch(error){return error.message;}});assert.match(invalid,/UUID/u);await openPort(a);await openPort(b);const port=await choosePort();await connect(a,b,port);
     const frame=[1,65,7,0,0,128,255],reply=[1,6,4,0];await send(a,'__lanPeer',frame);assert.deepEqual(await receive(b,'__lanClient',frame.length),frame);await send(b,'__lanClient',reply);assert.deepEqual(await receive(a,'__lanPeer',reply.length),reply);report.stages.push({stage:'two-app-wire',port,frame,reply});
     for(const state of apps)assert.deepEqual(fs.readFileSync(path.join(state.user,'Saves/options.cfg')),state.optionsAtMenu); // LAN 송수신 자체는 사용자 설정 BYTE를 쓰지 않는다.

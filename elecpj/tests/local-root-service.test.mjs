@@ -48,6 +48,15 @@ test('존재 IPC 준비 중 stop한 서비스는 늦게 worker를 시작하지 �
     const rejected=assert.rejects(opening,/준비 중/u);await s.service.stop();await rejected;assert.equal(await findElectronRoot(s.user),false);assert.deepEqual(fs.readdirSync(path.join(s.user,'Server')),[]);
 });
 
+test('서로 다른 저장 프로필의 두 실제 worker는 공통 존재 IPC만 공유하고 독립적으로 반납된다',async(t)=>{
+    const s=scene(t),shared=path.join(s.root,'shared'),secondUser=path.join(s.root,'second'),first=new LocalRootService({userRoot:s.user,presenceRoot:shared,setupFile:SETUP_FILE}),second=new LocalRootService({userRoot:secondUser,presenceRoot:shared,setupFile:SETUP_FILE}); // 파일/설정은 각각의 프로필에 남긴다.
+    try{
+        await first.start({port:await choosePort(),broadcastPort:await choosePort(true)});assert.equal(await findElectronRoot(shared),true);assert.equal(fs.existsSync(secondUser),false);
+        await second.start({port:await choosePort(),broadcastPort:await choosePort(true)});await first.stop();assert.equal(await findElectronRoot(shared),true);assert.equal(second.status().phase,'running');
+        await second.stop();assert.equal(await findElectronRoot(shared),false);assert.deepEqual(fs.readdirSync(path.join(s.user,'Server')),[]);assert.deepEqual(fs.readdirSync(path.join(secondUser,'Server')),[]);
+    }finally{await first.stop();await second.stop();}
+});
+
 // 실제 OS 큐/원문 응답을 유한 시간 안에 조회한다.
 async function rootUntil(readValue) { const end=performance.now()+15000;while(performance.now()<end){const value=readValue();if(value)return value;await new Promise((resolve)=>setTimeout(resolve,5));}throw new Error('실제 Root 로그인/목록 응답 기한 초과'); }
 // 집합4h/개별 frame의 실제 선언 길이에서1Dh 성공 응답을 찾는다.
