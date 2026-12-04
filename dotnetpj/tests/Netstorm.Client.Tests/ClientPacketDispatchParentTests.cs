@@ -528,10 +528,29 @@ public sealed class ClientPacketDispatchParentTests
     {
         var scene = new Scene();
         var dispatch = Build(scene, _ => { });
-        var error = Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x66, 9, null, DiscoveryPacket(1, 0x4444)));
-        Assert.Contains("UI State", error.Message);
-        Assert.Equal(36u, BinaryPrimitives.ReadUInt32LittleEndian(scene.Local.State.Current.Span.Slice(0, 4)));
-        Assert.Equal(0x4444u, BinaryPrimitives.ReadUInt32LittleEndian(scene.Local.State.Current.Span.Slice(0x30, 4)));
+        var registry = scene.Connections.Registry; using var source = new MetaConnectionTransport(new LocalTcpTransport(), new LocalUdpTransport(), registry);
+        source.Udp.BindNativeRegistry(registry); scene.Connections.PacketSources.Publish(source); Assert.True(source.Udp.Open(0));
+        try
+        {
+            var connection = Assert.IsType<PacketConnection>(source.Udp.Connection(12)); byte[] address = [2, 0, 0x12, 0x34, 192, 168, 0, 5];
+            address.CopyTo(connection.Address, 0);
+            var error = Assert.Throws<InvalidOperationException>(() => dispatch.InvokeDirect(0x66, 12, connection, DiscoveryPacket(1, 0x4444)));
+            Assert.Contains("UI State", error.Message);
+            Assert.Equal(36u, BinaryPrimitives.ReadUInt32LittleEndian(scene.Local.State.Current.Span.Slice(0, 4)));
+            Assert.Equal("192.168.0.5:4660", System.Text.Encoding.Latin1.GetString(scene.Local.State.Current.Span.Slice(8, 16)));
+            Assert.Equal(0, scene.Local.State.Current.Span[24]);
+            Assert.Equal(0x4444u, BinaryPrimitives.ReadUInt32LittleEndian(scene.Local.State.Current.Span.Slice(0x30, 4)));
+        }
+        finally { source.Udp.Close(); }
+    }
+    /// <summary>주소 서식은 와일드카드와 지원하지 않는 SPX를 원문 전송 경계처럼 구별한다.</summary>
+    [Fact]
+    public void DiscoveryAddressFormatterHandlesWildcardAndRejectsSpx()
+    {
+        byte[] address = new byte[20]; address[0] = 2; address[2] = 0x1a; address[3] = 0x90;
+        Assert.Equal("*:6800", CampaignTransportServices.FormatPeerAddress(address));
+        address[0] = 6; Assert.Throws<NotSupportedException>(() => CampaignTransportServices.FormatPeerAddress(address));
+        Assert.Throws<ArgumentOutOfRangeException>(() => CampaignTransportServices.FormatPeerAddress(new byte[19]));
     }
     /// <summary>0x26은 화면 한계 앞에서 실제 화면 장치 없이 성공으로 꾸미지 않는다. 0.971에서 추가됐다.</summary>
     [Fact]

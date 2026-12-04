@@ -286,8 +286,8 @@ public static class ClientPacketDispatch
             SearchEnd = connections.LocalState.LocalServerSearchEnd,
             // 경쟁 검색의 지연 선택에서만 호출하는 현재 벽시각이다.
             Wall = activity.WallSeconds,
-            // 현재 sender의 실제 주소 바이트다.
-            PeerAddress = sender => connections.Registry.Address(unchecked((int)sender)),
+            // 현재 sender의 실제 주소를 원문 IP:포트 BYTE 문자열로 변환한다.
+            PeerAddress = sender => System.Text.Encoding.Latin1.GetBytes(CampaignTransportServices.FormatPeerAddress(connections.Registry.Address(unchecked((int)sender)))),
             // 현재 36 작성 뒤에 호출하는 실제 부모다. 실제 UI State 부모가 없으므로 명시 실패한다.
             ProcessState = () => throw new InvalidOperationException("로컬 서버 발견의 실제 UI State 부모 미연결"),
         });

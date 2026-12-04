@@ -68,14 +68,17 @@ public sealed class CampaignTransportServices : IDisposable
     public int Status(int id) => Current().Status(id);
     /// <summary>현재 ID의 실제 주소20바이트를 조회한다.</summary>
     public byte[] Address(int id) => Current().Address(id);
-    /// <summary>현재 주소를 DNS 조회 없이 원본 IP와 포트 문자열로 표시한다.</summary>
-    public string PeerAddress(int id)
+    /// <summary>실제 20바이트 주소를 DNS 조회 없이 원본 IP와 포트 문자열로 표시한다.</summary>
+    public static string FormatPeerAddress(ReadOnlySpan<byte> address)
     {
-        byte[] address = Address(id); uint family = (uint)(address[0] | address[1] << 8);
+        if (address.Length < 20) throw new ArgumentOutOfRangeException(nameof(address), "전송 주소의 실제 20바이트 부족");
+        uint family = (uint)(address[0] | address[1] << 8);
         if (family == 6) throw new NotSupportedException("SPX 주소는 복합 수송 범위 밖이다");
         string host = (address[4] | address[5] | address[6] | address[7]) == 0 ? "*" : $"{address[4]}.{address[5]}.{address[6]}.{address[7]}";
         return $"{host}:{(address[2] << 8) | address[3]}";
     }
+    /// <summary>현재 연결의 실제 주소를 원본 IP와 포트 문자열로 표시한다.</summary>
+    public string PeerAddress(int id) => FormatPeerAddress(Address(id));
     /// <summary>같은 Registry에서 현재 ID의 연결을 반납한다.</summary>
     public void Close(int id) { _ = Current(); Registry.Disconnect(id); }
     /// <summary>현재 callback과 반납 중 callback이 남았는지 검사한다.</summary>

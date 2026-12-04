@@ -69,6 +69,21 @@ public sealed class ClientNativeMetaTransportGameTests
             Assert.Equal(42, incoming); Assert.NotNull(udpNode.DelayQueue);
             var delay = connections.PacketDelays(); Assert.Same(ReadField<ClientSurfaceGlobals>("_surfaceGlobals"), delay.Wall!.Target);
             Assert.Same(ReadField<CrtRandom>("_crtRandom"), delay.Random!.Target);
+            // 실제 발견 패킷의 발신 주소가 상태36의 IP:포트 문자열에 들어간다.
+            int peerPort = ((IPEndPoint)peer.LocalEndPoint!).Port;
+            peer.SendTo(ClientLocalServerSearch.MakePacket(1, 12345), new IPEndPoint(IPAddress.Loopback, (int)udp.ListeningPort()));
+            bool reachedUnconnectedState = false;
+            Assert.True(SpinWait.SpinUntil(() =>
+            {
+                try { frame.Invoke(game, null); }
+                catch (TargetInvocationException error) when (error.InnerException is InvalidOperationException inner && inner.Message.Contains("로컬 서버 발견의 실제 UI State 부모 미연결"))
+                { reachedUnconnectedState = true; }
+                return reachedUnconnectedState;
+            }, TimeSpan.FromSeconds(5)));
+            var state = ReadField<ClientLocalStateGlobals>("_localState").State; ReadOnlySpan<byte> address = state.Current.Span[8..];
+            int end = address.IndexOf((byte)0); Assert.True(end >= 0);
+            Assert.Equal($"127.0.0.1:{peerPort}", System.Text.Encoding.Latin1.GetString(address[..end]));
+            Assert.Equal(12345u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span[0x30..]));
             game.Dispose(); disposed = true; Assert.True(source.Released); Assert.False(source.Tcp.HasConnection(10));
             Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[10]); Assert.False(connections.Registry.Owns(token));
             Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[12]); Assert.False(connections.Registry.Owns(udpToken));
