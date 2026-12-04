@@ -15,6 +15,8 @@ import {retireNetstormStateWorld} from '../../webpj/www/core/netstorm-state-worl
 import {MemoryColorMapFiles} from '../../webpj/www/core/color-map-files.js'; // 표시 캐시는 기존 fixture와 동일한 실제 메모리 저장소를 사용한다.
 import {AppState} from '../../webpj/www/netstorm.js'; // 실제 공유 프레임의 메인 메뉴/Guide 분기를 선택한다.
 import {Settings} from '../../webpj/www/platform/settings.js'; // 음향 준비는 실제 기본 설정 owner를 읽는다.
+import {prepareNativeFortState} from '../src/editor/native-fort-state.js'; // 실제 일반 Fort 공통 준비로 World 없는 Client 물리를 만든다.
+import {SECTION_NAMES} from '../../webpj/www/assets/fort.js'; // 명시 검사 입력도 제품의 실제 섹션 순서를 쓴다.
 // 실사용 main의 소켓/파일/worker를 같은 유계 검사 범위에서 빌린다.
 const require=createRequire(import.meta.url),{LanSocketSession}=require('../main/lan-socket-session.js'),{RootSocketDevice}=require('../main/root-socket-device.js'),{LocalRootService}=require('../main/local-root-service.js'),{ClientRootServerListFile}=require('../main/client-root-server-list.js'),{ClientPacketRecordFiles}=require('../main/client-packet-record.js');
 // Node MessagePort 사건의 data만 Electron과 같은 외형으로 전달한다.
@@ -181,6 +183,22 @@ test('실제 메타 실패20의 다음3은 일반 Fort/Native 메뉴로 인계�
         assert.throws(()=>cs.arrayBytes(arrayToken),/반납/u);
         assert.throws(()=>cs.arrayBytes(shapeToken),/반납/u);assert.throws(()=>cs.cameraAnimatorType,/반납/u);
     }finally{await s.finish();await root.service.stop();}
+});
+
+test('자연 Client의 FortDescend는 World 없는 일반 Fort에서 같은 Template/지도를 쓰고 실제 Gump Route 뒤 snapshot을 선택한다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);assert.equal(app._campaignWorld,null);assert.equal(app._clientGameplay.world.editor,0);assert.equal(app._surfaceStorage.ownerMode.fort,true);
+        const templates=app._clientTemplates,storage=app._surfaceStorage,game=app._clientGameplay,local=app._clientLocal,records=new Uint8Array(120);records.set([2,1,3,4,5,6]);
+        const sections=SECTION_NAMES.map(()=>new Uint8Array());sections[SECTION_NAMES.indexOf('Territory')]=records;templates.install(1,{sections,territory:records},'descend-test.fort');game.player.templateOwner=1;game.player.battleOwner=1;
+        const islands=storage.islands,view=new DataView(islands.buffer,islands.byteOffset,islands.byteLength);assert.equal(s.owner.client().surfaceStorage().islands.records,islands);view.setUint32(0,1,true);view.setUint32(8,1,true);view.setUint32(12,0,true);islands[16]=0;storage.chunks.at(0,0).island=0;
+        const state=local.state(),names=['old','phase','immediate','current','next'],before=names.map((name)=>state[name].slice()),input=app._clientGump.input(),route=input.route.bind(input),events=[];
+        input.route=(...args)=>{events.push(args);return route(...args);}; // 실제 Route를 그대로 실행하며 사건 인자만 관측한다.
+        const result=s.owner.client().prepareFortDescend(0,(slot)=>{assert.equal(slot,1);assert.deepEqual(events,[[0x02000003,0,0,true]]);assert.equal(templates.territory(1).bytes[1],5);assert.equal(storage.chunks.at(0,0).record[1],5);});
+        assert.deepEqual([...result],[2,5,3,4,5,6]);assert.equal(local.battleTerritory().value,0);assert.equal(app._campaignWorld,null);assert.deepEqual(names.map((name)=>state[name]),before);
+        assert.throws(()=>s.owner.prepareFortDescend(0),/snapshot.*미연결/u);assert.equal(events.length,2);assert.equal(templates.territory(1).bytes[1],5); // 누락된 마지막 장치는 지도/쓰기 뒤에서만 실패한다.
+        await s.finish();assert.throws(()=>s.owner.prepareFortDescend(0,()=>{}),/반납/u);
+    }finally{await s.finish();}
 });
 
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{

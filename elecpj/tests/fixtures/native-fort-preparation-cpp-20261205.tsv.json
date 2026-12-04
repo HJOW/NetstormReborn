@@ -1,0 +1,32 @@
+{
+  "kind": "CPP actual Client and PrepareNativeFortDescend public call observations",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 23,
+  "rows": 322,
+  "sha256": "fe398d57845b1de59ae07de1508beb7926aa3739ed066ff1e2f087dffe98c011",
+  "rawStdoutSha256": "c383a6c0cc4844710ae4fe3ef88f69b984e2e8262bcd2d40fb42a92e9a6eeeff",
+  "messages": [
+    "WARNING: You cannot descend with a read-only fort."
+  ],
+  "stderr": "",
+  "executableSha256": "ade7db2b736fd641cb15559723e0327c48794dab9ecf6c2e971b521829675a5c",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/NativeFortPreparation.cpp": "9bb8755170f73c0734ae0fe3d0d41f7739f760830dcf3e99a31a89362384d120",
+    "cpppj/src/client/NativeFortPreparation.h": "3be1e049f20f7fc7268377673b0e1c8390471cb44e917b77ea45f1dac03fa3ff",
+    "cpppj/src/client/ClientMain.h": "56240ce47a0e0303034365ad8014b79d877b94e039c9e0782c90c22a062d5a9e",
+    "cpppj/src/client/ClientGameplayGlobals.h": "e224863a2a89a858823e24fe0fc9e78f4ecf3c344a942fdea500a19099873315",
+    "cpppj/src/client/ClientLocalStateGlobals.h": "a9d2516c69b55dc4f32fd6351f2c7b4a4c1da3cf1c6516faaeeba888f6c1c1d5",
+    "cpppj/src/client/CampaignTemplateStorage.h": "b611a4aa9051d1c8dc78e5db65678ce9fb4d892832730912ae5c877865a5223e",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/client/RawButtonControls.h": "1e68aaebe9afaa376726306bfaf88a0b6fb9fd4fe31d40c1cb7ee54067189292",
+    "cpppj/src/o/RawFortTerritoryRecover.cpp": "688b50ea328544f195de4446ce3be04298812d45f8acbb47f3243d02a4de85c2",
+    "cpppj/src/o/RawMemStream.cpp": "e0efb4dd7f4090a1a373bbb0a75428dc710146cea6b3cf9b2bc971f9e1176652",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/native-fort-preparation-probe.cpp": "1c1fa57c5d9ddf4f1a27028e5663c5765eaa62bda76cf462e75c45f025292db9",
+    "elecpj/tools/native-fort-preparation-oracle.mjs": "9718a658ccca6b280019a6a8515959dfc74430e6afe0af04a4c8810396ea9be2",
+    "elecpj/tools/native-fort-preparation-oracle/CMakeLists.txt": "10c7a877921c5f47ee584b0bb6b538d8bcc392e9a659a9809bc0f0363c114734",
+    "elecpj/tests/native-fort-preparation-support.mjs": "bd0a4653253b095df6baddba3f1a63c5180575b550c18b7c95f3642f65b59fa8"
+  }
+}

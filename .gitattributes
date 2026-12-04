@@ -2786,3 +2786,11 @@ elecpj/tools/client-challenge-image-probe.cpp text eol=lf
 elecpj/tools/client-challenge-image-oracle.mjs text eol=lf
 elecpj/tools/native-client-challenge-image-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/client-challenge-image-support.mjs text eol=lf
+
+# E1740 실제 Client FortDescend의 전체 관측/독립 입력과 빌드 출처를 보존한다.
+elecpj/tests/fixtures/native-fort-preparation-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-preparation-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-preparation-probe.cpp text eol=lf
+elecpj/tools/native-fort-preparation-oracle.mjs text eol=lf
+elecpj/tools/native-fort-preparation-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-preparation-support.mjs text eol=lf
