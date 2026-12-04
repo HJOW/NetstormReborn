@@ -565,7 +565,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] EL-9g 실물 검증 — 두 실행본 LAN 전투(사용자 확인)와 cpppj 교차 접속 결과.
     - [ ] EL-9g1 두 elecpj 실행본 LAN 전투 — 완료 기준: 사용자 확인 기록.
     - [ ] EL-9g2 cpppj 교차 접속 — E1721에서 elecpj LAN 호스트만 첫 bind부터 UDP reuse를 켰으므로(cpppj `SocketDevice`는 첫 bind 실패 뒤에만 설정) 서버/Client 선후 조합별로 확인한다. 완료 기준: 교차 접속 결과 기록(추가 확인).
-      - 2026-12-04 Winsock 직접 관측(창 없음, Python 소켓): cpppj 서버 방식(첫 bind 무공유, 실패 뒤 공유)으로 먼저 연 UDP 포트에 cpppj Client 방식(처음부터 공유)으로 bind하면 10013, 재시도도 10048로 실패하고, 서버가 처음부터 공유하면 성공한다. Client가 먼저 열면 서버 방식은 첫 bind 실패 뒤 재시도로 성공한다. cpppj Client의 서버 찾기도 R.exe와 같은 `rootServerBroadcastPort`에 bind하므로(`MetaConnectionRuntime.cpp` 213행), 같은 PC에서 R.exe를 먼저 띄운 뒤 서버 찾기를 하면 cpppj도 Windows 10/11에서 실패한다. elecpj를 cpppj 방식으로 되돌리면 같은 실패가 생기므로 E1721 정책을 유지하고, cpppj 쪽 반영 여부는 [D-EL-6](#el-decisions)으로 기다린다.
+      - 2026-12-04 Winsock 직접 관측(창 없음, Python 소켓): cpppj 서버 방식(첫 bind 무공유, 실패 뒤 공유)으로 먼저 연 UDP 포트에 cpppj Client 방식(처음부터 공유)으로 bind하면 10013, 재시도도 10048로 실패하고, 서버가 처음부터 공유하면 성공한다. Client가 먼저 열면 서버 방식은 첫 bind 실패 뒤 재시도로 성공한다. cpppj Client의 서버 찾기도 R.exe와 같은 `rootServerBroadcastPort`에 bind하므로(`MetaConnectionRuntime.cpp` 213행), 같은 PC에서 R.exe를 먼저 띄운 뒤 서버 찾기를 하면 cpppj도 Windows 10/11에서 실패한다. elecpj를 cpppj 방식으로 되돌리면 같은 실패가 생기므로 E1721 정책을 유지한다. 사용자 결정으로 cpppj도 UDP 첫 bind부터 공유하도록 고치며([D-EL-6](#el-decisions)·[CP-UDPREUSE-1~2](LEFT_JOBS.md#lan-udp-reuse)), 이 항목의 교차 접속 확인은 CP 수정 뒤 R.exe 선기동/elecpj 선기동 두 순서를 모두 본다.
   - 미배정 대응표 행: mp todo58행 중 위 c~e 목록에 이름이 없는 17행 — `ClientChallengeImages`·`HtmlZsend`·`HudNsInfoMeta`·`HudPlayerButtonDraw`·`NativeBattleInfoInput`·`NativeBattleInfoMenus`·`NativeCameraRig`·`NativeIslandRig`·`NativeJoinTestBattle`·`NativeNsInfoInput`·`NativePlayerInfoInput`·`NativeSpring3d`·`RawNsInfoContext.h`·`RawBattleOptionMutation`·`RawBattleOptionText`·`RawChallengeLoginReply`·`RawChallengeState`. 착수 때 호출 관계로 c~e에 배정한다(2026-12-04 2차 정리 집계: `LocalServerProcess`는 E1720 adapt, `ClientChallengeGlobals`·`NativeFortPreparation`은 c3b에 배정).
 - [ ] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 완료 기준: 건별 판정·수정 기록.
   - [ ] EL-10a Edit·UCM 5건(EL-8 뒤) — NB07 새 맵 이름 중복·NB08 User Made Campaign 목록·NB14 MP fort를 Edit로 여는 필터·NB24 UCM 긴 제목·NB33 아이스 타워 섬 삭제. 완료 기준: 건별 재현/수정 검사.
@@ -605,7 +605,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 ### 7.5 사용자 결정과 남은 대기
 
-- **D-EL-6 대기(2026-12-04): LAN 서버 UDP 포트 공유 시점.** 사용자가 "cpppj 방식(첫 bind 실패 뒤에만 공유)으로 elecpj 구현이 가능하면 elecpj를 고친다"고 했다. 직접 관측 결과 cpppj 방식은 같은 PC에서 서버를 먼저 연 뒤 Client가 서버 찾기를 하면 Windows 10/11에서 10013으로 실패하며, cpppj 자신도 같은 조합에서 실패한다(7.4 EL-9g2 하위 관측). 그래서 elecpj는 E1721 정책(LAN 서버만 첫 bind부터 공유)을 유지하고, cpppj `root/SocketDevice.cpp`도 UDP 첫 bind부터 공유하도록 고칠지(2차 목표 Windows 10/11 오류 수정, DN 서버 이식 DN-MP-05에도 영향) 사용자 결정을 기다린다.
+- **D-EL-6 확정(2026-12-04 사용자 결정): LAN 서버 UDP는 첫 bind부터 공유한다.** 사용자가 "cpppj 방식(첫 bind 실패 뒤에만 공유)으로 elecpj 구현이 가능하면 elecpj를 고친다"고 했다. 직접 관측 결과 cpppj 방식은 같은 PC에서 서버를 먼저 연 뒤 Client가 서버 찾기를 하면 Windows 10/11에서 10013으로 실패하며, cpppj 자신도 같은 조합에서 실패한다(7.4 EL-9g2 하위 관측). 그래서 elecpj는 E1721 정책(LAN 서버만 첫 bind부터 공유)을 유지하고, 사용자 결정으로 cpppj `root/SocketDevice.cpp`도 UDP 첫 bind부터 공유하도록 고치는 일을 cpppj 다음 작업으로 등록했다([CP-UDPREUSE-1~2](LEFT_JOBS.md#lan-udp-reuse)). EL 코드 변경은 없고, CP 수정 뒤 교차 접속을 EL-9g2에서 확인한다.
 - **D-EL-7 확정(2026-12-04 사용자 결정): `UberReconnect.inc`를 elecpj 대응표에 추가한다.** webpj에서는 단독 연결 감시만 port라 원천에서 빠졌던 단위를 `port-map-seed.mjs`의 분할 단위 원천(`WEB_SPLIT_UNITS`, `[web-split]`)으로 더했다(211행, mp todo). LAN 재접속 분기는 EL-9e3에서 함수별로 판정한다.
 - **EL-10b7 완료 기준 확정(2026-12-04 사용자 확인):** 공식 존 서버 대신 로컬 서버로 재현 경로를 정하고, "해당 없음" 판정 기록도 완료로 인정한다.
 - **D-EL-1** elecpj 렌더러 번들의 Git 미추적(E1506 기본값). 추적하려면 `.gitignore`와 신선도 검사를 추가한다.
@@ -620,7 +620,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 **2026-12-04 2차 정리(E1721 뒤, 작업 세션 정지 상태).** 정리 직전 전문을 [E1721 뒤 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261204-through-wb04-e1721)에 바이트 수(139,122)·SHA-256과 함께 보관했다. 직전 정리 `5f6ade2e8` 뒤 74커밋(WB 17: E1705~E1721, DN 57, CP 0)을 반영했다. 형식 밖 커밋·Git에 들어간 산출물은 없었고(새 파일은 CPP 관측 도구·fixture와 `.gitattributes` 줄바꿈 고정) AGENTS 변경도 없으며 7.1 요약은 현행과 맞다. 대응표 재실행은 webpj 판정 필요0·대응표 밖48파일, elecpj 210행 원천 일치·base 뒤 대표 cpp1행/헤더9행(표기 차이, 3.6절)이고 웹 번들 신선도 시험도 통과했다.
 - **옮긴 것:** 0.1 상태·재개 전 확인의 끝난 문장과 2026-12-02~03 재개·중지 행 상세·디스크 정리 후보 문단, 기준 값과 전체 회귀 주기의 차수 나열, 완료 이력의 E1542~E1602 단위별 줄, 7.4의 끝난 세부 체크(EL-5a1a·EL-8f·EL-9b5d3·b6·b7·EL-9c1·c2·c3a1)와 끝난 EL-8b2d·EL-8b4c·EL-EDLOAD 세부 문장 상세(→ 단위·근거 요약 줄), 8절 E1704 뒤 기록.
 - **[x]로 바꾼 것:** 없음. 단계 머리글(webpj 8단계 8/9, elecpj 상위 5/14)은 그대로다.
-- **정리 직후 사용자 결정(2026-12-04):** `UberReconnect.inc` 대응표 추가(D-EL-7, 211행)·EL-10b7 완료 기준 확정, UDP 포트 공유 시점은 cpppj도 Windows 10/11에서 같은 조합에 실패함을 관측해 elecpj 유지·cpppj 반영 여부 대기(D-EL-6).
+- **정리 직후 사용자 결정(2026-12-04):** `UberReconnect.inc` 대응표 추가(D-EL-7, 211행)·EL-10b7 완료 기준 확정, UDP 포트 공유 시점은 cpppj도 Windows 10/11에서 같은 조합에 실패함을 관측해 elecpj를 유지하고, 사용자 결정으로 cpppj 수정을 다음 작업 CP-UDPREUSE-1~2로 등록(D-EL-6 확정).
 - **바로잡은 것:** 정기 웹 Node26 차수에 빠진 E1708(7,143) 보충, 0.1 미완성의 끝난 EL-9b5d3 제거, 7.2 대응표 집계(E1716 → E1721 뒤), 7.3 EL-5·8·9 상태, EL-9 미배정 mp todo 20→17행, Electron 번들 크기(E1721), EL-13b README 기준 단위·`main/` 파일 수(37→39), 3.6 헤더 표기 차이 7→9행.
 - **나눈 것:** EL-9c4 → a·b, EL-9e → e1~e3, EL-9g → g1·g2, EL-10b → b1~b8, EL-11c → c1~c3.
 
