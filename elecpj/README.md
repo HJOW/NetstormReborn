@@ -2,37 +2,43 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계(2026-12-04 E1721 발견/로컬 주소 실제 접속 완료): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위5/14).** Edit 목록/로딩·기존/신규 편집·저장/CPP 교차·객체/섬/지형·Test Battle·시나리오 UI, 내장 Root 서버57단위, Client TCP/UDP 전송·Root 접속/로그인·서버 목록·실제 게임 Client 생성/최종 반납(EL-9b, E1693~E1716)을 지원한다. LAN UI(EL-9c)는 검색과 같은 Client의 발견 수신(E1719), 외부 R.exe 없이 앱 내장 서버를 기다리는 내부 서버 시작 State37(E1720), 발견/로컬 주소로의 실제 Challenge 접속(E1721)까지 옮겼고 개발/새 x64 배포 두 앱에서 확인했다. 최신 정기 회귀는 Electron E1718~E1720 877/877, 웹 E1720 Node26·Node22 각 7,146/7,146이다. 다음은 E1722 검색 상태34/35(EL-9c3a2)다. LAN 메뉴/메타 UI·로비·전투/재접속, 편집 일부 확인·업스케일링·MCP·버그·비 Windows 배포·보안이 남았다. Electron 전체는3단위마다(다음 E1723), 정기 웹은4/8단위마다(다음 E1724 Node26, E1728 Node26→Node22) 수행한다. 상세 범위와 사용자 확인은 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다.
+> 현재 단계(2026-12-05 E1722 문서 현행화): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위 5/14).** Edit 목록/로딩·기존/신규 편집·저장/CPP 교차·객체/섬/지형·Test Battle·시나리오 UI, 내장 Root 서버 57단위, Client TCP/UDP 전송·Root 접속/로그인·서버 목록·실제 게임 Client 생성/최종 반납(EL-9b, E1693~E1716)을 지원한다. LAN UI(EL-9c)는 검색과 같은 Client의 발견 수신(E1719), 외부 R.exe 없이 앱 내장 서버를 기다리는 내부 서버 시작 State37(E1720), 발견/로컬 주소로의 실제 Challenge 접속(E1721)까지 옮겼다. LAN 메뉴/메타 UI·로비·전투/재접속, 편집 일부 확인·업스케일링·MCP·버그·비 Windows 배포·보안이 남았다. 다음은 검색 상태34/35(EL-9c3a2)다. 최신 정기 회귀는 Electron E1718~E1720 877/877, 웹 E1720 Node26·Node22 각 7,146/7,146이다. 상세 범위와 검증 주기는 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다.
 
 ## 폴더 구조
 
 ```
 elecpj/
-  main/             메인 프로세스(Node.js). 창·앱 전용 주소·IPC 처리기, 파일 저장·로그·Edit 파일, 로컬 서버의 OS 장치(`root-*`).
-    main.js         진입점. 창 생성, netstorm-app://game/ 주소 처리, 권한·외부 링크 정책, IPC(host-info·quit).
-    app-paths.js    경로 규칙(화면·자료·글꼴 폴더, 주소→파일 해석, 사용자 데이터 루트). Electron 없이 시험한다.
+  main/             메인 프로세스. 창·앱 주소·권한·IPC, 저장·로그·Edit 파일, LAN 소켓과 내장 서버의 OS 장치/worker.
+    main.js         창 및 netstorm-app://game/ 프로토콜, IPC와 종료 수명을 연결하는 진입점.
+    app-paths.js    화면·자료·글꼴과 사용자 데이터 경로 규칙.
+    local-root-service.js  내장 로컬 서버의 시작·상태·종료 관리.
+    lan-socket-session.js  렌더러의 제한된 MessagePort 요청을 실제 LAN 소켓에 연결.
   preload/
-    preload.js      sandbox preload. window.netstormHost(kind·info·quit)만 렌더러에 공개한다.
+    preload.js      sandbox에서 저장·화면·Edit·LAN 등 제한된 window.netstormHost API를 노출한다.
   src/              렌더러 전용 소스(브라우저 ES 모듈). webpj/www 를 import 해서 함께 묶인다.
     bootstrap-electron.js   렌더러 진입. webpj 의 Netstorm 을 만들어 시작한다.
     platform/host-bridge.js window.netstormHost 를 얻는 단일 통로.
+    platform/       저장·화면·편집·네트워크 등 플랫폼 어댑터.
+    editor/         편집기 및 시나리오, 저장 상태 관련 구현.
+    network/        Client TCP/UDP 전송, 검색·접속과 LAN 프로토콜.
+    root/           앱에 내장되는 로컬 Root 서버의 게임 로직.
+    host/           메인 프로세스가 사용하는 설정·편집 목록·서버 코덱.
   app/
-    index.html      렌더러 문서. app/dist 의 번들 하나만 불러온다.
-    dist/           빌드 산출물(Git 제외).
+    index.html      렌더러 문서와 게임 진입점.
+    dist/           렌더러 및 메인용 코덱 번들(Git 제외).
   tests/            Node 검사(창을 띄우지 않음).
-  tools/
-    port-map-seed.mjs  elecpj 이식 대응표 생성·대조 도구.
+  tools/            패키징·실제 창 검사·대응표·C++ 관측 도구.
   PORT_MAP.tsv      webpj 가 이식하지 않은 cpppj 단위(멀티·Edit·호스트·로컬 서버)의 elecpj 이식 대응표.
-  webpack.config.js 렌더러 번들 설정(webpj 의 webpack·플러그인을 빌려 씀).
+  webpack.config.js / webpack.host.config.js  렌더러와 메인용 코덱 번들 설정.
   eslint.config.cjs elecpj 범위 ESLint 설정.
 ```
 
 ## 공유 원칙
 
 - 게임 코어는 `webpj/www` 하나뿐이다. elecpj 전용 코드는 이 폴더에만 두고, `webpj/www` 는 elecpj 를 import 하지 않는다(`webpj/tests/elecpj-separation.test.mjs` 가 검사). webpj 는 지금처럼 `www` 폴더를 그대로 배포한다.
-- webpj 가 "웹 범위 밖"으로 명시 오류를 던지는 지점은 EL-2 에서 "주입된 구현이 있으면 부르고, 없으면 같은 오류"인 확장 지점으로 바꾼다. 웹은 아무것도 주입하지 않으므로 동작이 그대로다.
+- webpj 가 "웹 범위 밖"으로 명시 오류를 던지는 지점은 주입된 구현이 있으면 호출하고 없으면 같은 오류를 유지하는 확장 지점이다. 웹은 Electron 구현을 주입하지 않는다.
 - 공유 소스를 고친 단위는 webpj 와 elecpj 양쪽 검사를 모두 통과해야 한다.
-- 렌더러 진입점은 `new Netstorm({ platform })`에 기능 선언·일본어 로컬 글꼴 제공자를 주입한다(EL-2a). 웹 기본값의 화면·덤프는 기존 오라클과 같다. 저장소·Edit·LAN은 각 후속 단계에서 연결한다. [검증](../docs/elecpj-platform-declaration-20261201.md)
+- 렌더러 진입점은 `new Netstorm({ platform })`에 기능 선언과 로컬 글꼴·저장·Edit·LAN 등의 플랫폼 제공자를 주입한다. LAN 메뉴와 전투는 아직 완성되지 않았다. [검증](../docs/elecpj-platform-declaration-20261201.md)
 - 렌더러·모드 실행 환경에는 Node.js API 를 노출하지 않는다(contextIsolation·sandbox·nodeIntegration 꺼짐). 자동 업데이트·충돌 보고 업로드는 쓰지 않는다.
 
 ## 준비와 명령
@@ -42,7 +48,9 @@ webpj 의존성이 먼저 설치돼 있어야 한다(빌드·lint 도구를 빌�
 ```powershell
 npm --prefix webpj install          # webpj 의존성(webpack·eslint·모딩 패키지)
 npm --prefix elecpj install         # Electron(실행 파일 내려받기 포함)
-npm --prefix elecpj run build       # 렌더러 번들 → elecpj/app/dist/netstorm-electron.bundle.js
+npm --prefix elecpj run build       # 렌더러 번들과 메인용 코덱 번들 생성
+npm --prefix elecpj run build:host  # 메인용 코덱 번들만 생성
+npm --prefix elecpj run build:dev   # 개발용 렌더러와 메인용 코덱 번들 생성
 npm --prefix elecpj test            # Node 검사(창 없음)
 npm --prefix elecpj run lint
 npm --prefix elecpj run port-map    # 이식 대응표와 원천(webpj 제외 행·cpppj/src/root) 대조
@@ -91,4 +99,4 @@ x64 ZIP 압축 해제 후 실제 실행과 ARM64 ZIP 압축 해제 정적 검사
 - 경고/오류는 사용자 `logs/yyyyMMddHHmmss.log`에 UTF-8로 기록한다. 정상 활동1024개를 보관하다 첫 경고 이상에서 이전 활동/원인/스택/문맥과 함께 파일을 만든다. main/renderer 비정상 종료는 기록 후 종료하며 일반 프레임 오류는 기존 다음 프레임 진행을 유지한다. 독립 강제 오류 검사는 `node elecpj/tools/smoke-logging.mjs`이며 실제 창 실행 확인 규칙을 적용한다. [로그 검증](../docs/elecpj-error-logging-20261201.md)
 - 메인 메뉴의 Quit와 게임 메뉴의 Quit Game이 동작한다. 전투 중에는 포기 확인/취소를 거치며 창 닫기는 cpppj처럼 확인을 생략한다. 대기 중 모드 설치·종료 사건과 설정/진행 저장을 마친 뒤 정상 종료한다. [종료 검증](../docs/elecpj-quit-20261201.md)
 - 두 Options 메뉴의 Resolution에서 일반7개 해상도를 선택하면 창 크기·논리 화면이 재실행 없이 즉시 바뀐다. 미션 진행은 유지하고 cpppj 호환 SCREENW/H를 저장해 다음 실행에도 복원한다. 업스케일 출력은 EL-6에서 추가한다. [해상도 검증](../docs/elecpj-resolution-20261201.md)
-- `platform.extensions.register(키, 함수)`는 앱별 호스트 구현을 등록하고 자신의 해제 함수를 반환한다. 미등록 경로는 원래 오류/동작을 유지한다. 파일 초기화·종료·관련 안내 제공자가 연결됐고, 비미션 전송 생성/메타 이름 조회의 실제 Edit/LAN 제공자는 후속 단계다. [경계·host37행 판정](../docs/elecpj-host-boundaries-20261201.md)
+- `platform.extensions.register(키, 함수)`는 앱별 호스트 구현을 등록하고 자신의 해제 함수를 반환한다. 미등록 경로는 원래 오류/동작을 유지한다. 연결 상태와 남은 경계는 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다. [경계·host37행 판정](../docs/elecpj-host-boundaries-20261201.md)
