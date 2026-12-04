@@ -239,6 +239,31 @@ public sealed class LocalTcpRegistryPublicationTests
         tcp.Close(3); Assert.False(registry.Owns(token)); source.Dispose(); Assert.True(source.Released);
     }
 
+    /// <summary>클라이언트 수락 노드는 서버 슬롯을 거부하고 같은 실제 소켓을 9번에 배치한다.</summary>
+    [Fact]
+    public async Task ClientAssignUsesSlotNineAndPreservesActualSocket()
+    {
+        var registry = new RawConnectionRegistry(); var tcp = new LocalTcpTransport();
+        var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        using var peer = new System.Net.Sockets.TcpClient();
+        try
+        {
+            await peer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+            // 실제 수락이 현재 pending 표에 공개될 때까지 진행한다.
+            Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
+            uint token = registry.Cleanup().Pending[1]; PacketConnection node = registry.Node(token);
+            Assert.Throws<InvalidOperationException>(() => tcp.AssignConnection(-1, 3, false));
+            Assert.Equal(token, registry.Cleanup().Pending[1]);
+            tcp.AssignConnection(-1, 9, false);
+            Assert.Equal(0u, registry.Cleanup().Pending[1]); Assert.Equal(token, registry.Cleanup().Transceivers[9]);
+            Assert.Equal(9u, node.Sender); Assert.NotEqual(0u, node.Flags & 2); Assert.Same(node, tcp.Connection(9));
+            registry.Disconnect(9); Assert.False(registry.Owns(token));
+        }
+        finally { source.Dispose(); }
+        Assert.True(source.Released);
+    }
+
     /// <summary>대기 번호를 재사용해도 이전에 재배치한 실제 노드의 닫힘을 Poll이 처리한다.</summary>
     [Fact]
     public async Task PollClosesMovedSocketAfterPendingNumberIsReused()

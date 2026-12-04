@@ -544,10 +544,11 @@ public sealed class LocalTcpTransport : IDisposable
         throw new ArgumentException("LAN TCP IPv4 호스트가 아니다: " + address, nameof(address));
     }
 
-    /// <summary>같은 수락 노드를 owner 1~8로 옮기고 버퍼 모드로 바꾼다.</summary>
+    /// <summary>같은 수락 노드를 서버 1~8 또는 클라이언트 9번으로 옮기고 버퍼 모드로 바꾼다.</summary>
     /// <param name="pending">옮길 pending 번호다. 음수만 받는다.</param>
     /// <param name="owner">옮겨갈 소유자다.</param>
-    public void AssignConnection(int pending, int owner)
+    /// <param name="server">서버 역할이면 참이고 클라이언트 역할이면 거짓이다.</param>
+    public void AssignConnection(int pending, int owner, bool server = true)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         Node? node = pending < 0 ? CurrentNode(pending) : null;
@@ -555,7 +556,7 @@ public sealed class LocalTcpTransport : IDisposable
             throw new InvalidOperationException("LAN TCP 재배치의 현재 수락 노드 누락");
         if (_nativeRegistry is { } registry)
         {
-            registry.Assign(pending, owner, 1, token =>
+            registry.Assign(pending, owner, server ? 1u : 0u, token =>
             {
                 if (token != node.RegistryToken || !ReferenceEquals(CurrentNode(owner), node))
                     throw new InvalidOperationException("LAN TCP 재배치의 실제 노드 불일치");
