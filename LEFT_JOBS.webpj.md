@@ -68,7 +68,7 @@ webpj(웹 판)와 elecpj(Electron 판, 2026-12-01 신설)의 진행 상황·남�
 **재개 진행(2026-12-04 사용자 goal):** E1705~E1721 단위는 검사·문서·각 로컬 커밋으로 마감했다(E1709 참조 묶음은 E1708 웹 검사가 끝나기 전 독립 완료). 다음은 E1722이다. 사제 포획/희생·특정 적 공격·승리는 캠페인1-1~1-5/스커미시 아군 AI 범위만 자동 수행하고 나머지는 사용자 직접 확인으로 유지한다.
 
 - **다음 E1722 — EL-9c3a2 실제 검색34/35:** 같은 Client CRT/현재 NSInfo 포트·기한과 실제 UDP open/송신/서버 존재/팔레트의 경계를 연결한다. 현재 c3a1(36/38)과 c2(37)는 끝났고 공통 State 확정/프레임(c3a3)과 c3b 선행/현재 전역·c3c 원본 메뉴·c4 일반 Fort 로비가 남았다. EL-5a1b는 미완료로 유지하며 LAN 실제 검증 마감 전에 다시 감사한다. 이후 EL-9d~g → EL-6 → EL-7 → EL-10 → EL-11c·d → EL-13이다.
-- **현재 구현/판정:** root57은 port45/adapt12/partial0/todo0이다. 실제 게임 Client 결합을 마쳐 LocalTcpTransport/LocalUdpTransport는 port로 올렸다. Runtime은 Run/ChallengeLogin·메타 장면 본문(EL-9d/e)이 남아 partial이다. 대응표210행(port91/adapt25/partial4/todo77/skip12/-1)·경계57파일/직접 throw29곳·15파일이다.
+- **현재 구현/판정:** root57은 port45/adapt12/partial0/todo0이다. 실제 게임 Client 결합을 마쳐 LocalTcpTransport/LocalUdpTransport는 port로 올렸다. Runtime은 Run/ChallengeLogin·메타 장면 본문(EL-9d/e)이 남아 partial이다. 대응표211행(port91/adapt25/partial4/todo78/skip12/-1, 2026-12-04 사용자 결정으로 `UberReconnect.inc` 분할 행 추가)·경계57파일/직접 throw29곳·15파일이다.
 - **검사 주기:** Electron 전체는 완료 단위3회당1회(마지막 E1718~E1720 877/877, 다음 E1723), 웹은 E1720 Node26→Node22 각7,146을 마감했고 다음 E1724 Node26·E1728 Node26→Node22다. 무거운 전체 검사와 실제 창 시험은 순차 실행한다.
 - **경계/작업본:** 실제 OS 완료·소유권/종료를 유지하고 가짜 접속 성공이나 임의 flag로 통과시키지 않는다. WWW/웹 번들·원본/CD·다른 세션의 DN 변경은 보존했다. 검사 종료 뒤 고정은 해제했다. 재개 뒤 현재 Git/테스트 로그에서 번호를 다시 확인하고 push하지 않는다. 사용자 직접 플레이·물리 환경/언어 검수·DN 결과 대기는 유지한다.
 
@@ -133,7 +133,7 @@ webpj의 고정 이식 대상 partial·todo는 0이다. 2026-12-01 결정에 따
 
 ### 0.3 이식량
 
-기준선 `225553df`의 이식 대상 1,007단위는 **port 이상 1,007(100%; `port` 275·`session` 732)·partial 0·todo 0**이다(2026-12-04 재집계). 제외 153단위(멀티 73·Edit 42·호스트 37·구판 1)를 합하면 대응표 1,160행이다. **제외 153단위는 cpppj 로컬 서버 57단위와 함께 elecpj 대응표 210행으로 넘어갔다**(7.2절). `session`은 Tutorial1 4:3 130프레임 V8 함수 커버리지에서 행의 웹 모듈이 모두 실행됐을 때만 올리는 보수적 판정이고(E1283, [근거](docs/webpj-port-map-session-20261123.md)), 오라클 대조를 뜻하는 `oracle`은 0이다. 재판정 내역은 대응표 메모와 [E1166](LEFT_JOBS.webpj.old.md#archive-webpj-20261121-through-wb04-e1166)·[E1237](LEFT_JOBS.webpj.old.md#archive-webpj-20261123-through-wb04-e1237)·[E1288](LEFT_JOBS.webpj.old.md#archive-webpj-20261123-through-wb04-e1288) 보관본에 있다.
+기준선 `225553df`의 이식 대상 1,007단위는 **port 이상 1,007(100%; `port` 275·`session` 732)·partial 0·todo 0**이다(2026-12-04 재집계). 제외 153단위(멀티 73·Edit 42·호스트 37·구판 1)를 합하면 대응표 1,160행이다. **제외 153단위는 cpppj 로컬 서버 57단위·LAN 분기 분할 단위 1개(`UberReconnect.inc`)와 함께 elecpj 대응표 211행으로 넘어갔다**(7.2절). `session`은 Tutorial1 4:3 130프레임 V8 함수 커버리지에서 행의 웹 모듈이 모두 실행됐을 때만 올리는 보수적 판정이고(E1283, [근거](docs/webpj-port-map-session-20261123.md)), 오라클 대조를 뜻하는 `oracle`은 0이다. 재판정 내역은 대응표 메모와 [E1166](LEFT_JOBS.webpj.old.md#archive-webpj-20261121-through-wb04-e1166)·[E1237](LEFT_JOBS.webpj.old.md#archive-webpj-20261123-through-wb04-e1237)·[E1288](LEFT_JOBS.webpj.old.md#archive-webpj-20261123-through-wb04-e1288) 보관본에 있다.
 
 | 범위 | port / 대상 | partial | todo |
 | --- | --- | --- | --- |
@@ -432,7 +432,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 - `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·IPC·권한/외부 링크 정책·문자열 파일 저장·사용자 루트·options.cfg·색표 캐시·오류 로그·종료 게이트·화면/전체화면 IPC·Edit 파일 장치와 목록 IPC, Electron 프로필을 사용자 데이터 루트의 `ElectronProfile`로), `elecpj/preload`(sandbox, `window.netstormHost`의 kind·info·quit·닫기 요청과 제한된 storage·colorCache·log·display·screenMode·editorCatalog·resetAll API만 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import, `platform/`·`host/`·`editor/` 이식 모듈), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools`(대응표 `port-map-seed.mjs`·경계·패키징·실제 창 smoke 도구)와 Windows 배포 bat 둘.
 - 번들은 webpj의 webpack·Terser·ESLint 관문·모드 실행기 플러그인을 빌려 써서 webpack 인스턴스를 하나로 맞춘다. elecpj 번들은 Git에 넣지 않는다(D-EL-1).
-- **elecpj 이식 대응표 210행:** mp73·edit42·host37·legacy1(이식 안 함)·root57(cpppj 로컬 서버). 2026-12-04 2차 정리(E1721 뒤) 집계 port91·adapt25·partial4·todo77·skip12·-1이다(root57은 port45·adapt12, mp는 port11·adapt3·partial1·todo58, edit는 port35·adapt3·partial3·todo1, host는 adapt7·skip12·todo18). 원천 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
+- **elecpj 이식 대응표 211행:** mp74·edit42·host37·legacy1(이식 안 함)·root57(cpppj 로컬 서버). 원천은 webpj 제외 행, webpj에서는 port지만 LAN 분기가 남은 분할 단위(`elecpj/tools/port-map-seed.mjs`의 `WEB_SPLIT_UNITS`, 출처 태그 `[web-split]`; 2026-12-04 사용자 결정으로 `UberReconnect.inc` 추가), cpppj root다. 2026-12-04 2차 정리 뒤 집계 port91·adapt25·partial4·todo78·skip12·-1이다(root57은 port45·adapt12, mp는 port11·adapt3·partial1·todo59, edit는 port35·adapt3·partial3·todo1, host는 adapt7·skip12·todo18). 원천 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
 - **경계 검사:** `webpj/tests/elecpj-separation.test.mjs`(webpj 전체 회귀에 포함)가 `webpj/www`의 elecpj import·require를 막고 webpj 번들 진입·출력을 고정한다.
 
 <a id="elecpj-board"></a>
@@ -558,13 +558,14 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] EL-9e 전투 시작·재접속·저장 — RawOrdinaryBattleStart·RawStateBattleStart·SavedState*(`SavedStateFiles`·`SavedStateFileWrite`)·RawSavedStateWrite·RawBattleReconnect·UberReconnect. 완료 기준: 전투 시작·재접속·상태 복구 검사.
     - [ ] EL-9e1 전투 시작 — `RawOrdinaryBattleStart`·`RawStateBattleStart`. 완료 기준: 대기실 시작 합의(EL-9c4) 뒤 일반/상태 전투 시작의 State·전송 관측이 cpppj와 같다.
     - [ ] EL-9e2 진행 상태 저장 — `SavedStateFiles`·`SavedStateFileWrite`·`RawSavedStateWrite`(읽기 `SavedStateFileRead`·`RawSavedStateRead`는 port). 완료 기준: 전투 중 저장 파일 바이트와 결과별 삭제/보존이 cpppj와 같다.
-    - [ ] EL-9e3 재접속·LAN 복구 — `RawBattleReconnect`·`UberReconnect.inc`의 LAN 재접속 분기(단독 연결 감시는 webpj port)와 EL-9f2의 `LanRecoveryCapsule`·`LanRecoveryStore`·`ClientLanRecovery`. 완료 기준: 끊긴 Client의 재접속·상태 복구 검사. 끝나면 EL-8b3a2b2c·c2를 잇는다.
+    - [ ] EL-9e3 재접속·LAN 복구 — `RawBattleReconnect`·`UberReconnect.inc`의 LAN 재접속 분기(단독 연결 감시는 webpj port; 2026-12-04 사용자 결정으로 elecpj 대응표 `[web-split]` 행을 두어 여기서 함수별로 판정)와 EL-9f2의 `LanRecoveryCapsule`·`LanRecoveryStore`·`ClientLanRecovery`. 완료 기준: 끊긴 Client의 재접속·상태 복구 검사. 끝나면 EL-8b3a2b2c·c2를 잇는다.
   - [ ] EL-9f cpppj LAN 변경 반영 — 3.6절 LAN 10행 등의 elecpj 판정과 대응표 밖 LAN 신규 14파일. 완료 기준: 행별 elecpj 판정 기록.
     - [ ] EL-9f1 대응표 LAN 행 — E1511 LAN/TCP/재접속 10행(웹①)의 elecpj 판정을 해당 이식 단위 문서와 elecpj 대응표 note에 남긴다. 완료 기준: 10행 판정 기록.
     - [ ] EL-9f2 대응표 밖 LAN 신규 14파일 — 진행: `ModLanSnapshot`(E1700, `platform/ModLanConfig`와 함께)·`ModLanAdmission`(codec E1701·실제 TCP 정책 E1702). 남음: `ModLanBattle`·`LanBattleRoutes`·`LanRecoveryCapsule`·`LanRecoveryStore`·`ClientLanRecovery`(EL-9e 복구와 함께). 완료 기준: 파일별 이식/판정 기록.
   - [ ] EL-9g 실물 검증 — 두 실행본 LAN 전투(사용자 확인)와 cpppj 교차 접속 결과.
     - [ ] EL-9g1 두 elecpj 실행본 LAN 전투 — 완료 기준: 사용자 확인 기록.
     - [ ] EL-9g2 cpppj 교차 접속 — E1721에서 elecpj LAN 호스트만 첫 bind부터 UDP reuse를 켰으므로(cpppj `SocketDevice`는 첫 bind 실패 뒤에만 설정) 서버/Client 선후 조합별로 확인한다. 완료 기준: 교차 접속 결과 기록(추가 확인).
+      - 2026-12-04 Winsock 직접 관측(창 없음, Python 소켓): cpppj 서버 방식(첫 bind 무공유, 실패 뒤 공유)으로 먼저 연 UDP 포트에 cpppj Client 방식(처음부터 공유)으로 bind하면 10013, 재시도도 10048로 실패하고, 서버가 처음부터 공유하면 성공한다. Client가 먼저 열면 서버 방식은 첫 bind 실패 뒤 재시도로 성공한다. cpppj Client의 서버 찾기도 R.exe와 같은 `rootServerBroadcastPort`에 bind하므로(`MetaConnectionRuntime.cpp` 213행), 같은 PC에서 R.exe를 먼저 띄운 뒤 서버 찾기를 하면 cpppj도 Windows 10/11에서 실패한다. elecpj를 cpppj 방식으로 되돌리면 같은 실패가 생기므로 E1721 정책을 유지하고, cpppj 쪽 반영 여부는 [D-EL-6](#el-decisions)으로 기다린다.
   - 미배정 대응표 행: mp todo58행 중 위 c~e 목록에 이름이 없는 17행 — `ClientChallengeImages`·`HtmlZsend`·`HudNsInfoMeta`·`HudPlayerButtonDraw`·`NativeBattleInfoInput`·`NativeBattleInfoMenus`·`NativeCameraRig`·`NativeIslandRig`·`NativeJoinTestBattle`·`NativeNsInfoInput`·`NativePlayerInfoInput`·`NativeSpring3d`·`RawNsInfoContext.h`·`RawBattleOptionMutation`·`RawBattleOptionText`·`RawChallengeLoginReply`·`RawChallengeState`. 착수 때 호출 관계로 c~e에 배정한다(2026-12-04 2차 정리 집계: `LocalServerProcess`는 E1720 adapt, `ClientChallengeGlobals`·`NativeFortPreparation`은 c3b에 배정).
 - [ ] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 완료 기준: 건별 판정·수정 기록.
   - [ ] EL-10a Edit·UCM 5건(EL-8 뒤) — NB07 새 맵 이름 중복·NB08 User Made Campaign 목록·NB14 MP fort를 Edit로 여는 필터·NB24 UCM 긴 제목·NB33 아이스 타워 섬 삭제. 완료 기준: 건별 재현/수정 검사.
@@ -580,7 +581,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
     - [ ] EL-10b4 NB16 원격 벌프 줍기 — 완료 기준: 원격 Client의 줍기 반영 검사.
     - [ ] EL-10b5 NB17 원격 벌프 내려놓기 — 완료 기준: 원격 Client의 내려놓기 반영 검사.
     - [ ] EL-10b6 NB30 호스트 종료 시 fort 보존 — 완료 기준: 모든 fort 적재 전 호스트가 끝나도 fort 자료·통계가 보존되는지 검사.
-    - [ ] EL-10b7 NB31 해상도 재시작 뒤 로그인 잔류 — 공식 존은 폐기됐으므로 로컬 서버 기준으로 재현 경로를 정한다. 완료 기준: 재현/수정 검사 또는 해당 없음 판정 기록.
+    - [ ] EL-10b7 NB31 해상도 재시작 뒤 로그인 잔류 — 공식 존은 폐기됐으므로 로컬 서버 기준으로 재현 경로를 정한다. 완료 기준: 재현/수정 검사 또는 해당 없음 판정 기록(2026-12-04 사용자 확인).
     - [ ] EL-10b8 NB34 원격 HP 표시 — 완료 기준: 원격 Client의 HP(특히 Whirlibase)가 전체로 되돌아 보이지 않음 검사.
 - [ ] **EL-11 배포 스크립트·패키징.** 완료 기준: 각 ZIP 압축 해제 후 실행(대상 OS·사용자 확인).
   - 완료: EL-11a 패키징 도구·배치(E1523, 고정 도구·`Netstorm.exe` 11.01·원본 PE 아이콘·자산509개·외장 fonts·Windows x64 실제 실행) · EL-11b1 Windows x64 bat(E1525, 입력/취소·한글/공백 경로 ZIP·압축 해제 실제 실행) · EL-11b2 Windows ARM64 bat(E1525, ZIP 생성·PE0xaa64 정적 검사) · EL-11e favicon·창 아이콘(E1524, 응답 바이트 동일·창16/32픽셀 차이0). [a](docs/elecpj-packaging-20261201.md) · [b1·b2](docs/elecpj-windows-distribution-20261201.md) · [e](docs/elecpj-icons-20261201.md)
@@ -600,8 +601,13 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] EL-13b elecpj README 현행화 — `elecpj/README.md`의 ‘현재 단계’ 줄은 단위·README 최신화 때 따라 고친다(현재 E1708·E1709 기준). 폴더 구조는 EL-0 당시(main 2파일·preload kind/info/quit)에 머물러 `main/` 39파일·`src/editor`·`src/host`·`src/network`·`src/platform`·`src/root`·`tools` 도구가 빠졌다. 완료 기준: 구조·명령 설명 갱신.
   - [ ] EL-13c 기술 도움말 — host 판정의 TechnicalHelp2를 앱 내부 기술 정보/도움말로 대체. 완료 기준: 기능과 검사.
 
+<a id="el-decisions"></a>
+
 ### 7.5 사용자 결정과 남은 대기
 
+- **D-EL-6 대기(2026-12-04): LAN 서버 UDP 포트 공유 시점.** 사용자가 "cpppj 방식(첫 bind 실패 뒤에만 공유)으로 elecpj 구현이 가능하면 elecpj를 고친다"고 했다. 직접 관측 결과 cpppj 방식은 같은 PC에서 서버를 먼저 연 뒤 Client가 서버 찾기를 하면 Windows 10/11에서 10013으로 실패하며, cpppj 자신도 같은 조합에서 실패한다(7.4 EL-9g2 하위 관측). 그래서 elecpj는 E1721 정책(LAN 서버만 첫 bind부터 공유)을 유지하고, cpppj `root/SocketDevice.cpp`도 UDP 첫 bind부터 공유하도록 고칠지(2차 목표 Windows 10/11 오류 수정, DN 서버 이식 DN-MP-05에도 영향) 사용자 결정을 기다린다.
+- **D-EL-7 확정(2026-12-04 사용자 결정): `UberReconnect.inc`를 elecpj 대응표에 추가한다.** webpj에서는 단독 연결 감시만 port라 원천에서 빠졌던 단위를 `port-map-seed.mjs`의 분할 단위 원천(`WEB_SPLIT_UNITS`, `[web-split]`)으로 더했다(211행, mp todo). LAN 재접속 분기는 EL-9e3에서 함수별로 판정한다.
+- **EL-10b7 완료 기준 확정(2026-12-04 사용자 확인):** 공식 존 서버 대신 로컬 서버로 재현 경로를 정하고, "해당 없음" 판정 기록도 완료로 인정한다.
 - **D-EL-1** elecpj 렌더러 번들의 Git 미추적(E1506 기본값). 추적하려면 `.gitignore`와 신선도 검사를 추가한다.
 - **D-EL-2 확정(2026-12-01 사용자 결정): 인트로 영상은 당분간 제외한다.** cpppj에는 있고 webpj는 제외했다(E1202). AGENTS elecpj 항목에도 언급이 없으며, 다시 넣으라는 지시가 있을 때 재검토한다.
 - **D-EL-3 확정(E1515, 2026-12-01 사용자 지시).** Electron45에서 WebMCP 미지원이면 [electron-mcp-server](https://github.com/ohah/electron-mcp-server)를 사용한다. 선택 대기를 끝냈으며 구현/검증은 EL-7a~c다. [근거](docs/elecpj-webmcp-fallback-20261201.md)
@@ -614,6 +620,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 **2026-12-04 2차 정리(E1721 뒤, 작업 세션 정지 상태).** 정리 직전 전문을 [E1721 뒤 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261204-through-wb04-e1721)에 바이트 수(139,122)·SHA-256과 함께 보관했다. 직전 정리 `5f6ade2e8` 뒤 74커밋(WB 17: E1705~E1721, DN 57, CP 0)을 반영했다. 형식 밖 커밋·Git에 들어간 산출물은 없었고(새 파일은 CPP 관측 도구·fixture와 `.gitattributes` 줄바꿈 고정) AGENTS 변경도 없으며 7.1 요약은 현행과 맞다. 대응표 재실행은 webpj 판정 필요0·대응표 밖48파일, elecpj 210행 원천 일치·base 뒤 대표 cpp1행/헤더9행(표기 차이, 3.6절)이고 웹 번들 신선도 시험도 통과했다.
 - **옮긴 것:** 0.1 상태·재개 전 확인의 끝난 문장과 2026-12-02~03 재개·중지 행 상세·디스크 정리 후보 문단, 기준 값과 전체 회귀 주기의 차수 나열, 완료 이력의 E1542~E1602 단위별 줄, 7.4의 끝난 세부 체크(EL-5a1a·EL-8f·EL-9b5d3·b6·b7·EL-9c1·c2·c3a1)와 끝난 EL-8b2d·EL-8b4c·EL-EDLOAD 세부 문장 상세(→ 단위·근거 요약 줄), 8절 E1704 뒤 기록.
 - **[x]로 바꾼 것:** 없음. 단계 머리글(webpj 8단계 8/9, elecpj 상위 5/14)은 그대로다.
+- **정리 직후 사용자 결정(2026-12-04):** `UberReconnect.inc` 대응표 추가(D-EL-7, 211행)·EL-10b7 완료 기준 확정, UDP 포트 공유 시점은 cpppj도 Windows 10/11에서 같은 조합에 실패함을 관측해 elecpj 유지·cpppj 반영 여부 대기(D-EL-6).
 - **바로잡은 것:** 정기 웹 Node26 차수에 빠진 E1708(7,143) 보충, 0.1 미완성의 끝난 EL-9b5d3 제거, 7.2 대응표 집계(E1716 → E1721 뒤), 7.3 EL-5·8·9 상태, EL-9 미배정 mp todo 20→17행, Electron 번들 크기(E1721), EL-13b README 기준 단위·`main/` 파일 수(37→39), 3.6 헤더 표기 차이 7→9행.
 - **나눈 것:** EL-9c4 → a·b, EL-9e → e1~e3, EL-9g → g1·g2, EL-10b → b1~b8, EL-11c → c1~c3.
 

@@ -1,5 +1,5 @@
 # elecpj 이식 대응표(WB04-E1506, 2026-12-01). webpj 공유 소스가 이식하지 않은 cpppj 단위만 한 행씩 둔다(나머지는 webpj/PORT_MAP.tsv).
-# 원천: webpj/PORT_MAP.tsv 의 exclude-mp→mp·exclude-edit→edit·exclude-host→host·exclude-legacy→legacy 행과 cpppj/src/root(로컬 서버 R.exe)의 .cpp/.h/.inc 묶음→root.
+# 원천: webpj/PORT_MAP.tsv 의 exclude-mp→mp·exclude-edit→edit·exclude-host→host·exclude-legacy→legacy 행, webpj 에서는 port 지만 LAN 분기가 남은 분할 단위(web-split, 도구의 WEB_SPLIT_UNITS), cpppj/src/root(로컬 서버 R.exe)의 .cpp/.h/.inc 묶음→root.
 # 열: cpp(대표 파일)	class(mp/edit/host/legacy/root)	elec(elecpj 모듈, `;` 구분)	base(대조·판정한 cpppj 커밋)	status(todo/partial/port/session/adapt/skip, 이식 안 함은 -)	note([출처] 사람 메모)
 # 행 추가·분류 갱신은 `node tools/port-map-seed.mjs --write`, 원천 대조는 `--check`(npm run port-map). elec·base·status·note 는 --write 가 보존한다.
 cpp	class	elec	base	status	note
@@ -156,6 +156,7 @@ cpppj/src/o/RawStateBattleStart.cpp	mp			todo	[exclude-mp]
 cpppj/src/o/RawSubscriberIdGenerate.cpp	edit	src/editor/raw-subscriber-id-generate.js;src/editor/session-fort-subscriber.js	a9af29da799a51ce936892efba004b978b2c71ee	port	[exclude-edit] E1532 독립x86 1024입력 전체CRT/호출/중단; E1548 실제 Session 파일읽기/등록에서 동일Client CRT/초기화DWORD와720행 연속ID/시각/상태 일치; 제품입력은후속
 cpppj/src/o/SquidSpatial.cpp	legacy			-	[exclude-legacy]
 cpppj/src/o/Win32FileError.cpp	host	elecpj/main/storage-ipc.js;elecpj/main/key-value-store.js	cbd925dc4	adapt	[exclude-host]; WB04-E1510: adapt 완료: Win32→MSVCRT errno 표 대신 Node 파일 오류를 제한된 IPC 오류로 전달한다(E1509). 공통 파일 로그는 EL-4.
+cpppj/src/client/UberReconnect.inc	mp			todo	[web-split] 2026-12-04 사용자 결정으로 추가: 단독 Client 연결 감시·로그인 타이머는 webpj port(WB04-E854·E1292, www/core/client-connection-health.js)이고, 웹에서 뺀 LAN 재접속 분기(TCP 입장/재접속 저장·하트비트 상태 안내 포함, WB04-E1511 ②)는 EL-9e3에서 함수별로 판정한다.
 cpppj/src/root/AddressCodec.cpp	root	src/root/address-codec.js;src/root/inet-address.js;src/root/byte-fields.js	455bf786597ef56b4105184b87411f512ab11e19	port	[root-server] E1637 20BYTE/80BYTE·family/포트/flags·단일dot IPX·5x30BYTE 빌린 고리/실패접두·동기이름/빈이름관문/Bind API. 실제 Windows inet_addr85행·전체20BYTE/고리 집중6·Electron447/lint/경계. 실제 OS/소켓은후속. docs/elecpj-root-address-1637-20261203.md
 cpppj/src/root/ChallengeAdmin.cpp	root	src/root/challenge-admin.js	47d5d1e9da4e0570b4f1ef8e9181c85fe0304913	port	[root-server] E1670 실제83h 암호/현재 하위socket·signed초 예약·이동/전투·124할당/122BYTE 안내. CPP21 전체 CCh/scratch/RNG/입력/이벤트 일치·집중4·실제TCP closeNative·Electron627/lint. docs/elecpj-root-challenge-admin-1670-20261204.md
 cpppj/src/root/ChallengeBattleControl.cpp	root	src/root/challenge-battle-control.js	43488d479be58e5f3612073052d32a865bd980fd	port	[root-server] E1664 실제 signed존/수신·옵션/설명·물리주소/공유별칭/권한·길이0/초과와 async송신. CPP21사례 전체BYTE/로그·집중5/Electron591/lint·정기웹 Node26·22 각7143. 최종 owner/나머지 수신은후속. docs/elecpj-root-challenge-control-1664-20261204.md

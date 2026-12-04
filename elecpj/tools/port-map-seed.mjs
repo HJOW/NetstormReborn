@@ -1,7 +1,9 @@
 // elecpj 이식 대응표(elecpj/PORT_MAP.tsv)를 만들고 원천과 대조하는 도구다.
 // 대상 단위: ① webpj 대응표에서 웹 범위 밖으로 뺀 cpppj 단위(exclude-mp·exclude-edit·exclude-host·exclude-legacy)
 //            ② webpj 대응표에 없는 cpppj 로컬 서버(R.exe, cpppj/src/root)의 소스 단위(.cpp/.h/.inc 묶음).
+//            ③ webpj 대응표에서는 port 지만 웹에서 뺀 LAN·재접속 분기가 남은 분할 단위(WEB_SPLIT_UNITS, 출처 태그 web-split).
 // 나머지 cpppj 단위는 webpj 공유 소스가 이미 이식했으므로 webpj/PORT_MAP.tsv 가 관리한다.
+// (2026-12-04 사용자 결정: ③ 원천을 추가해 UberReconnect.inc 의 LAN 재접속 분기를 elecpj 대응표에서 추적)
 // 사용(elecpj 폴더에서): `node tools/port-map-seed.mjs --check`(기본, 원천과 다르면 종료 코드 1) · `node tools/port-map-seed.mjs --write`(행 추가·분류 갱신).
 //   --write 는 이미 있는 행의 elec·base·status·note 를 보존하고, 원천에서 사라진 행은 지우지 않고 보고만 한다(사람 판단으로 정리).
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
@@ -19,6 +21,12 @@ export const ROOT_SERVER_DIR = path.join(REPO_ROOT, 'cpppj', 'src', 'root');
 // webpj 제외 분류 → elecpj 분류 대응이다. legacy 는 elecpj 에서도 이식하지 않는다. (2026-12-01 WB04-E1506)
 const CLASS_FROM_WEBPJ = new Map([['exclude-mp', 'mp'], ['exclude-edit', 'edit'], ['exclude-host', 'host'], ['exclude-legacy', 'legacy']]);
 
+// webpj 대응표에서는 port(웹 몫 이식 완료)지만 웹에서 뺀 LAN·재접속 분기가 남아 elecpj 가 따로 추적해야 하는 cpppj 단위 목록이다.
+// cpp 는 webpj 대응표의 cpp 열과 같게 쓰고 class 는 elecpj 분류다. 새 단위는 한 항목을 더한 뒤 `node tools/port-map-seed.mjs --write` 로 행을 만든다.
+// webpj 가 나중에 이 단위를 제외 분류로 바꾸면 ① 원천이 맡으므로 webSplitUnits 가 건너뛴다.
+// (2026-12-04 사용자 결정: webpj 에서는 단독 연결 감시만 port 인 UberReconnect.inc 의 LAN 재접속 분기를 EL-9e3 에서 판정하도록 추가)
+const WEB_SPLIT_UNITS = [{ cpp: 'cpppj/src/client/UberReconnect.inc', class: 'mp' }];
+
 // 로컬 서버 소스 단위로 세는 확장자와, 한 묶음의 대표 파일을 고르는 우선순위다(.cpp → .h → .inc). (2026-12-01 WB04-E1506)
 const SOURCE_EXTENSIONS = ['.cpp', '.h', '.inc'];
 
@@ -28,7 +36,7 @@ const COLUMNS = ['cpp', 'class', 'elec', 'base', 'status', 'note'];
 // 대응표 머리 주석이다. --write 가 매번 이 내용으로 다시 쓴다. (2026-12-01 WB04-E1506)
 const HEADER = [
     '# elecpj 이식 대응표(WB04-E1506, 2026-12-01). webpj 공유 소스가 이식하지 않은 cpppj 단위만 한 행씩 둔다(나머지는 webpj/PORT_MAP.tsv).',
-    '# 원천: webpj/PORT_MAP.tsv 의 exclude-mp→mp·exclude-edit→edit·exclude-host→host·exclude-legacy→legacy 행과 cpppj/src/root(로컬 서버 R.exe)의 .cpp/.h/.inc 묶음→root.',
+    '# 원천: webpj/PORT_MAP.tsv 의 exclude-mp→mp·exclude-edit→edit·exclude-host→host·exclude-legacy→legacy 행, webpj 에서는 port 지만 LAN 분기가 남은 분할 단위(web-split, 도구의 WEB_SPLIT_UNITS), cpppj/src/root(로컬 서버 R.exe)의 .cpp/.h/.inc 묶음→root.',
     '# 열: cpp(대표 파일)\tclass(mp/edit/host/legacy/root)\telec(elecpj 모듈, `;` 구분)\tbase(대조·판정한 cpppj 커밋)\tstatus(todo/partial/port/session/adapt/skip, 이식 안 함은 -)\tnote([출처] 사람 메모)',
     '# 행 추가·분류 갱신은 `node tools/port-map-seed.mjs --write`, 원천 대조는 `--check`(npm run port-map). elec·base·status·note 는 --write 가 보존한다.',
 ];
@@ -69,9 +77,20 @@ export function rootServerUnits(fileNames) {
     });
 }
 
-// 원천에서 기대하는 행 목록을 만든다. 새 행의 기본 status 는 todo(legacy 는 -)이고 note 는 출처 태그다. (2026-12-01 WB04-E1506)
+// webpj 대응표에 웹 몫(제외 분류가 아닌 행)으로 올라 있는 분할 단위만 골라 출처 태그 web-split 을 붙인다. 목록 순서를 따른다.
+// webpj 대응표에 없는 단위는 건너뛰므로, 이미 elecpj 대응표에 있던 행이면 --check 가 '원천에 없음'으로 알린다.
+// units 는 시험에서 목록을 바꿔 넣을 때만 준다. (2026-12-04 사용자 결정으로 추가)
+export function webSplitUnits(webpjMapText, units = WEB_SPLIT_UNITS) {
+    const webClassByCpp = new Map(parseTsv(webpjMapText).map((row) => [row.cpp, row.class]));
+    return units
+        .filter((unit) => webClassByCpp.has(unit.cpp) && !CLASS_FROM_WEBPJ.has(webClassByCpp.get(unit.cpp)))
+        .map((unit) => ({ cpp: unit.cpp, class: unit.class, source: 'web-split' }));
+}
+
+// 원천에서 기대하는 행 목록을 만든다. 새 행의 기본 status 는 todo(legacy 는 -)이고 note 는 출처 태그다.
+// 순서는 ① webpj 제외 행 → ③ 분할 단위 → ② 로컬 서버 단위다. (2026-12-01 WB04-E1506, 2026-12-04 ③ 분할 단위 추가)
 export function expectedRows({ webpjMapText, rootFiles }) {
-    return [...webpjExcludedUnits(webpjMapText), ...rootServerUnits(rootFiles)].map((unit) => ({
+    return [...webpjExcludedUnits(webpjMapText), ...webSplitUnits(webpjMapText), ...rootServerUnits(rootFiles)].map((unit) => ({
         cpp: unit.cpp, class: unit.class, elec: '', base: '', status: unit.class === 'legacy' ? '-' : 'todo', note: `[${unit.source}]`,
     }));
 }
