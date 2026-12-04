@@ -1,4 +1,6 @@
 using Netstorm.Net;
+using System.Net;
+using System.Net.Sockets;
 using Netstorm.Client.Player;
 using System.Buffers.Binary;
 using System.Reflection;
@@ -8,6 +10,7 @@ using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Client.Scripting;
+using Netstorm.Core.Original;
 
 // 실제 Game의 메타 접속 상태의 실제 Game 장치 결선을 검사한다.
 namespace Netstorm.Client.Tests;
@@ -48,8 +51,27 @@ public sealed class ClientNativeMetaTransportGameTests
             Assert.NotEqual(0u, token); Assert.Same(node, connections.Registry.Node(token));
             using (var borrowed = connections.PacketSources.Resolve(node))
             { Assert.NotNull(borrowed); Assert.Same(source, borrowed.Device); Assert.Same(source.Tcp, borrowed.Network.Tcp); Assert.Same(source.Udp, borrowed.Network.Udp); }
+            // 같은 실제 Game 전역의 UDP와 패킷 표를 프레임 송수신에 연결한다.
+            var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new()
+            { Now = () => 0, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } });
+            typeof(ClientHostGame).GetMethod("InstallClientPacketDefaults", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, [dispatch]);
+            int incoming = 0; dispatch.Observe(0x70, null); dispatch.Version(0x70, 1, 0); dispatch.RequireLength(0x70, 5);
+            dispatch.RegisterCanonicalDirect(0x70, 0x1234, (sender, connection, packet) =>
+            { Assert.Equal(12u, sender); Assert.Same(source.Udp.Connection(12), connection); incoming = packet.Span[4]; });
+            var udp = game.BindOwnedNativeMetaUdp(); Assert.Same(source.Udp, udp); Assert.True(udp.Open(0));
+            var udpNode = Assert.IsType<PacketConnection>(udp.Connection(12)); uint udpToken = connections.Registry.Cleanup().Transceivers[12];
+            Assert.NotEqual(0u, udpToken); Assert.Same(udpNode, connections.Registry.Node(udpToken));
+            using (var borrowed = connections.PacketSources.Resolve(udpNode)) { Assert.NotNull(borrowed); Assert.Same(source, borrowed.Device); }
+            using var peer = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+            peer.SendTo(new byte[] { 1, 0x70, 5, 0, 42 }, new IPEndPoint(IPAddress.Loopback, (int)udp.ListeningPort()));
+            var frame = typeof(ClientHostGame).GetMethod("PrepareNativeFrameInput", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            Assert.True(SpinWait.SpinUntil(() => { frame.Invoke(game, null); return incoming != 0; }, TimeSpan.FromSeconds(5)));
+            Assert.Equal(42, incoming); Assert.NotNull(udpNode.DelayQueue);
+            var delay = connections.PacketDelays(); Assert.Same(ReadField<ClientSurfaceGlobals>("_surfaceGlobals"), delay.Wall!.Target);
+            Assert.Same(ReadField<CrtRandom>("_crtRandom"), delay.Random!.Target);
             game.Dispose(); disposed = true; Assert.True(source.Released); Assert.False(source.Tcp.HasConnection(10));
             Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[10]); Assert.False(connections.Registry.Owns(token));
+            Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[12]); Assert.False(connections.Registry.Owns(udpToken));
             Assert.Throws<ObjectDisposedException>(() => source.SharedNetwork());
         }
         finally { if (!disposed) game.Dispose(); }
