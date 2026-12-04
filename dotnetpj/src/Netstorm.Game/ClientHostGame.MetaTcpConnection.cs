@@ -23,6 +23,20 @@ public sealed partial class ClientHostGame
         return BindNativeMetaTcpConnectionHooks(EnsureNativeMetaTransport().Tcp, dispatch);
     }
 
+    /// <summary>현재 Game의 CS·Player·진단과 실제 메타 TCP를 게임 로그인 장치에 묶는다.</summary>
+    public ClientMetaGameLoginHooks BindOwnedNativeMetaGameLoginHooks()
+    {
+        LocalTcpTransport tcp = EnsureNativeMetaTransport().Tcp;
+        tcp.BindPacketReceiver(PacketDispatch);
+        return new()
+        {
+            Challenge = _challenge, BattleOwner = () => _gameplay.Player.BattleOwner,
+            CurrentSubscriber = () => CurrentSubscriber, Assertion = _surfaceGlobals.Storage.AssertDisplay,
+            Send = (id, bytes) => id == 9 ? tcp.SendMutable(id, bytes)
+                : _connections.Registry.SendMutableNative(id, bytes, _gameplay.PlayerRecords.Records, _surfaceGlobals.Storage.AssertDisplay),
+        };
+    }
+
     /// <summary>현재 실제 TCP에 같은 패킷 등록표의 관찰기와 실제 수명 수신기를 연결한다.</summary>
     public ClientMetaConnectionHooks BindNativeMetaTcpConnectionHooks(LocalTcpTransport tcp, RawPacketDispatch dispatch)
     {

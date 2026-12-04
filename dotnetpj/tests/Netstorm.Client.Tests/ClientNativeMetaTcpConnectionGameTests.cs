@@ -79,6 +79,31 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                 // 실제 TCP가 같은 현재 등록표의 수신기를 부를 때까지 진행한다.
                 Assert.True(SpinWait.SpinUntil(() => { Frame(); return incoming != 0; }, TimeSpan.FromSeconds(5)));
                 Assert.Equal(42, incoming);
+                // 같은 Game의 현재 CS와 실제 9번 TCP로 게임 로그인 요청을 보낸다.
+                var challenge = ReadField<ClientChallengeGlobals>("_challenge"); Assert.True(challenge.Prepare());
+                gameplay.Player.BattleOwner = 1;
+                BinaryPrimitives.WriteUInt32LittleEndian(challenge.Participant(1).Span[0xa4..], 1);
+                BinaryPrimitives.WriteUInt32LittleEndian(challenge.Participant(1).Span[0xa8..], 3);
+                BinaryPrimitives.WriteUInt32LittleEndian(challenge.Battle(1).Span[0x38..], 2);
+                challenge.Participant(2).Span[0x64] = 4;
+                BinaryPrimitives.WriteUInt32LittleEndian(challenge.Participant(2).Span[4..], 5678);
+                var gameListener = new TcpListener(IPAddress.Loopback, 0); gameListener.Start();
+                try
+                {
+                    uint gamePort = (uint)((IPEndPoint)gameListener.LocalEndpoint).Port;
+                    Assert.True(tcp.Connect("127.0.0.1", gamePort, 9));
+                    using var gamePeer = await gameListener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
+                    _ = tcp.Poll(); ClientMetaGameLogin.SendRequest(game.BindOwnedNativeMetaGameLoginHooks()); tcp.Flush();
+                    byte[] gameWire = new byte[32]; await gamePeer.GetStream().ReadExactlyAsync(gameWire).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+                    Assert.Equal(new byte[] { 0xff, 4, 32, 0, 1, 0x7c, 28, 0 }, gameWire[..8]);
+                    Assert.Equal(5678u, BinaryPrimitives.ReadUInt32LittleEndian(gameWire.AsSpan(12)));
+                    Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(gameWire.AsSpan(16)));
+                    Assert.Equal(1234u, BinaryPrimitives.ReadUInt32LittleEndian(gameWire.AsSpan(20)));
+                    Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(gameWire.AsSpan(24)));
+                    Assert.Equal(3u, BinaryPrimitives.ReadUInt32LittleEndian(gameWire.AsSpan(28)));
+                    connections.Registry.Disconnect(9);
+                }
+                finally { gameListener.Stop(); }
                 peer.Close();
                 // 실제 상대 종료도 지연 큐를 거쳐 현재 Game 등록과 다음 상태에 반영한다.
                 Assert.True(SpinWait.SpinUntil(() => { Frame(); return !connections.Registry.Owns(token); }, TimeSpan.FromSeconds(5)));
