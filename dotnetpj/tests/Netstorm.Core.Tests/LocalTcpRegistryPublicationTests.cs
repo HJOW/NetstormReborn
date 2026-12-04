@@ -121,4 +121,30 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.Equal(new byte[] { 0xff, 4, 8, 0, 1, 0x16, 4, 0 }, wire);
         tcp.Close(3); Assert.Null(tcp.Connection(3)); source.Dispose(); Assert.True(source.Released);
     }
+
+    /// <summary>직접 수신 콜백의 연결표 반납과 Source 반납을 호출 복귀까지 안전하게 유지한다.</summary>
+    [Fact]
+    public async Task DirectReceiveCallbackCanReleaseRegistryNodeAndSource()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        bool called = false;
+        tcp.RegisterDispatch(frame =>
+        {
+            if (frame[1] == 0x16)
+            {
+                called = true; registry.Disconnect(-1); source.Dispose();
+                Assert.False(source.Released); Assert.Equal(0u, registry.Cleanup().Pending[1]);
+            }
+            return true;
+        });
+        using var peer = new System.Net.Sockets.TcpClient(); await peer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+        // 수락 노드가 같은 공통 pending에 공개될 때까지 진행한다.
+        Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
+        uint token = registry.Cleanup().Pending[1]; await peer.GetStream().WriteAsync(new byte[] { 1, 0x16, 4, 0 });
+        // 실제 수신 콜백이 연결과 외부 소유권을 반납할 때까지 진행한다.
+        Assert.True(SpinWait.SpinUntil(() => registry.ReceiveDirect(token).Consumed, TimeSpan.FromSeconds(5)));
+        Assert.True(called); Assert.False(registry.Owns(token)); Assert.True(source.Released);
+    }
 }
