@@ -1,0 +1,24 @@
+{
+  "kind": "CPP ClientChallengeGlobals actual CopyImage ConvertImage and animator type public calls",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 35,
+  "rows": 455,
+  "sha256": "9bd797619d2f5380f242f0235e290490a69235984a8a9da967fccf0cea333d2a",
+  "executableSha256": "27ca6f06b3920a3e8d18e918c03b1e8616981bce7748a518a64e71e1f91614b5",
+  "sources": {
+    "cpppj/src/client/ClientChallengeGlobals.cpp": "332c2ee4994e4785ae56f41a63db5da834afd4bb7950d8caae4c5d2ec2d1bfe1",
+    "cpppj/src/client/ClientChallengeGlobals.h": "1fd10e1ac9fb83c73f93b29683d553f5d0651d07fdf9f36765a17076a45fe74c",
+    "cpppj/src/client/ClientChallengeImages.cpp": "8bd0ffb6115de1070a2db3c21f1b7d83cd9b157aae71b71eac7cfd7a7bd7082e",
+    "cpppj/src/client/RawImage.cpp": "49437fdc312ec698d1bccb1ccc81c121d2b645279926e50c46f5ebc17e5a1186",
+    "cpppj/src/client/RawImage.h": "7ee415f63c9956aa89ca61db58d2034843e894ad4b164c84f9900f2e4f56a858",
+    "cpppj/src/o/RawTerrainBitmap.h": "9b4778f1b0e8290b17923fc05415aa76853c5c2b598b8fb26e55b7013ac41c04",
+    "cpppj/src/client/NativeMetaProjection.cpp": "8ccd42553ee665f9a299e4b547a9677b9afac7ff0b39006d75794c3b9adbc6d1",
+    "cpppj/src/o/RawChallengeState.cpp": "9d137a983a1fadc85a9d78d95929786585388c5e3f6f7d4e1981144d4ee7cc58",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/client-challenge-image-probe.cpp": "d5fadfb859694ab0f6c1473f0834f9b15123c77975c52b390f5d8b68854c4b2b",
+    "elecpj/tools/client-challenge-image-oracle.mjs": "f41e821e00b014fa706c8cfcfbce6a62bd59b360b4696e9dcfe55478a8f9df56",
+    "elecpj/tools/native-client-challenge-image-oracle/CMakeLists.txt": "7506684bd34fbdaf5d07f9807b71d9c5d50eacc545dc6ab21d0b7f45b5491a3a",
+    "elecpj/tests/client-challenge-image-support.mjs": "65e9d3035d661b84f83c8a8264e3ce0b5dd2dadcbda9664f7c7fd0a61de7dac9"
+  }
+}

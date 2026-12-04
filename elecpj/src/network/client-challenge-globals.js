@@ -1,6 +1,7 @@
-// CPP ClientChallengeGlobals의 현재 CS·좌표/투영·조회와 독립 가변 배열을 Client 수명에 보유한다.
+// CPP ClientChallengeGlobals의 현재 CS·좌표/투영·조회와 독립 가변 배열/이미지를 Client 수명에 보유한다.
 import {CHALLENGE_BYTES,CHALLENGE_BATTLE_OFFSET,CHALLENGE_BATTLE_BYTES,CHALLENGE_BATTLES,CHALLENGE_PARTICIPANT_OFFSET,CHALLENGE_PARTICIPANT_BYTES,CHALLENGE_PARTICIPANTS,createChallengeGeometry,constructChallengeState,resetChallengeState} from './raw-challenge-state.js';
 import {MetaProjectionState} from './native-meta-projection.js'; // 기록 Reset과 독립인 같은 초기 카메라/기준값이다.
+import {RawImage} from '../../../webpj/www/ui/raw-image.js'; // 기존 제품의 같은 crop/RLE 본문을 CS 이미지에도 사용한다.
 
 const EMPTY_NAME=Uint8Array.of(0),PEER_ADDRESS=0x1a0; // 비활성 이름의 정적 NUL과 참가자460BYTE 중 주소44BYTE 꼬리다.
 // 선택된 현재 비정렬 필드만 읽고 미선택 packet/CS를 앞에서 요구하지 않는다.
@@ -11,13 +12,20 @@ function put(bytes,at,value) { if(at>bytes.length||4>bytes.length-at)throw new R
 // JS가 복구 가능한 할당 RangeError를 원문 nothrow의 NULL로 바꾸며 다른 장치 예외는 보존한다.
 function allocateChallenge(size) { try{return new Uint8Array(size);}catch(error){if(error instanceof RangeError)return null;throw error;} }
 
+// 전체 선검사 없이 DWORD 뒤 남은 BYTE를 복사하며 실패 전 접두 쓰기와 겹침을 보존한다.
+function copyImageBytes(target,source,length) {
+    let at=0;
+    for(let words=length>>>2;words;words--,at+=4)put(target,at,read(source,at)); // 한 DWORD는 먼저 전부 읽고 목적지 네 BYTE 범위를 확인한다.
+    for(let bytes=length&3;bytes;bytes--,at++){const value=read(source,at,1);if(at>=target.length)throw new RangeError('CS Image의 실제 BYTE 쓰기 범위');target[at]=value;} // 나머지 BYTE도 source를 먼저 읽는다.
+}
+
 // 현재 포인터를 임의 호스트 주소로 바꾸지 않고 같은 할당 토큰/버퍼를 보유한다.
 export class ClientChallengeGlobals {
     #current=0;#nextToken=1;#allocations=new Map(); // 현재 DWORD·단조 토큰과 옛 할당까지 유지하는 실제 저장소다.
     #geometry=createChallengeGeometry();#allocate;#disposed=false; // 같은 Client의 공통 좌표와 실제 할당 장치/최종 수명이다.
-    #projection=new MetaProjectionState();#scalars=Uint32Array.of(0,161,108,109); // 현재 투영과 geometryMode/존/참가자/전투 TYPE의 실제 DWORD다.
+    #projection=new MetaProjectionState();#scalars=Uint32Array.of(0,161,108,109,52,53); // 현재 투영과 geometryMode/존/참가자/전투·두 Animator TYPE의 실제 DWORD다.
     #arrays=new Map();#nextArrayToken=1;#allocateArray; // CS와 별도인 가변 배열 주소공간·단조 DWORD 토큰·실제 할당 장치다.
-    // 명시 allocate는 실패 관측용 실제 할당 공급자다. 제품은 같은 크기의 Uint8Array를 만들며 생성 자체는 CS를 할당하지 않는다.
+    // allocate/allocateArray는 실패 관측용 실제 공급자다. 제품은 같은 크기의 Uint8Array를 만들며 생성 자체는 CS를 할당하지 않는다.
     constructor({allocate=allocateChallenge,allocateArray=allocate}={}) { if(typeof allocate!=='function'||typeof allocateArray!=='function')throw new TypeError('CS 실제 할당 장치 필요');this.#allocate=allocate;this.#allocateArray=allocateArray; }
     // 최종 Client 반납 뒤에는 남은 외부 참조로 이전 할당을 다시 사용하지 못한다.
     #live() { if(this.#disposed)throw new Error('반납한 Client CS owner'); }
@@ -40,6 +48,12 @@ export class ClientChallengeGlobals {
     // 전투섬 그림의 TYPE는 참가자/존과 독립이다.
     get battleType() { this.#live();return this.#scalars[3]; }
     set battleType(value) { this.#live();this.#scalars[3]=value>>>0; }
+    // 섬 Rig의 현재 TYPE52이며 CS Reset에서도 변경값을 보존한다.
+    get islandAnimatorType() { this.#live();return this.#scalars[4]; }
+    set islandAnimatorType(value) { this.#live();this.#scalars[4]=value>>>0; }
+    // 카메라 Rig의 별도 현재 TYPE53을 같은 Client 수명에 저장한다.
+    get cameraAnimatorType() { this.#live();return this.#scalars[5]; }
+    set cameraAnimatorType(value) { this.#live();this.#scalars[5]=value>>>0; }
     // 진단이 정상 복귀하면 현재 물리를 다시 사용하며 Client 최종 반납 뒤 쓰기는 막는다.
     #assert(assertion,expression,line) { if(typeof assertion!=='function')throw new Error('CS 원문 Ch.cpp 진단 장치 미연결');assertion(expression,line);this.#live(); }
     // 기존 CS의 진단 정상 복귀 뒤 현재 포인터를 다시 읽는다. 신규 할당은 생성자가 끝난 뒤에만 공개한다.
@@ -97,6 +111,24 @@ export class ClientChallengeGlobals {
         this.#live();if(!(header instanceof Uint8Array)||header.length<16)throw new RangeError('CS 가변 배열의 실제16BYTE 헤더 부족');
         for(const at of [0,4]) { const token=read(header,at);if(token&&!this.#arrays.delete(token))throw new Error('CS 가변 배열 free의 실제 할당 미등록'); } // NULL만 건너뛰며 같은 토큰의 중복 해제를 숨기지 않는다.
         for(const at of [0,4,12,8])put(header,at,0); // 이미지의 +10을 포함한16BYTE 뒤 꼬리는 그대로 둔다.
+    }
+    // 먼저 두 포인터를 지운 뒤 현재 source를 읽는 깊은 복사다. 자기 복사는 크기0/옛 shapeSize를 남긴다.
+    copyImage(target,source,assertion) {
+        this.#live();this.clearArray(target);put(target,8,read(source,8));put(target,12,read(source,12));
+        if(read(source,0)) {
+            const width=read(source,8),height=read(source,12);
+            if(read(target,0)){if(typeof assertion!=='function')throw new Error('Image.cpp 실제 진단 미연결');assertion('imageBits == NULL',0x37);this.#live();}
+            const length=Math.imul(width,height)>>>0,token=this.allocateArray(length);put(target,12,height);put(target,0,token);put(target,8,width);const input=this.arrayBytes(read(source,0)),output=this.arrayBytes(token);copyImageBytes(output,input,length);
+        }
+        if(read(source,4)){const length=read(source,16);put(target,16,length);if((length|0)>0){const token=this.allocateArray(length),currentLength=read(target,16);put(target,4,token);const input=this.arrayBytes(read(source,4)),output=this.arrayBytes(token);copyImageBytes(output,input,currentLength);}}
+    }
+    // 값으로 받은 bitmap을 같은 RawImage로 바꾸되 기존 두 포인터를 선행 ClearArray하지 않는다.
+    convertImage(target,bitmap,crop,assertion) {
+        this.#live();const input={width:bitmap.width|0,height:bitmap.height|0,pixels:Uint8Array.from(bitmap.pixels)}; // 진단이 외곽 원본을 바꿔도 전달된 값/소유 픽셀은 유지한다.
+        if(read(target,0)){if(typeof assertion!=='function')throw new Error('CS Image 변환의 실제 진단 미연결');assertion('imageBits == NULL',0x40);this.#live();}
+        const size=input.pixels.length;if(size>0xffffffff)throw new RangeError('CS Image 입력의 실제32비트 bitmap 범위');const bits=this.allocateArray(size);put(target,0,bits);put(target,8,input.width);put(target,12,input.height);copyImageBytes(this.arrayBytes(bits),input.pixels,size);
+        const image=new RawImage();image.convert(input,crop);put(target,16,image.shapeSize());const shape=this.allocateArray(read(target,16));put(target,4,shape);copyImageBytes(this.arrayBytes(shape),image.shape(),read(target,16));
+        put(target,8,image.width());put(target,12,image.height());const currentBits=read(target,0);if(currentBits&&!this.#arrays.delete(currentBits))throw new Error('CS Image 변환의 실제 bitmap free 미등록');put(target,0,0);
     }
     // World 전환이 아니라 최종 Client 반납에서만 모든 CS/가변 할당과 장치 참조를 놓는다.
     dispose() { if(this.#disposed)return;this.#disposed=true;this.#allocations.clear();this.#arrays.clear();this.#geometry=this.#projection=this.#scalars=this.#allocate=this.#allocateArray=null; }

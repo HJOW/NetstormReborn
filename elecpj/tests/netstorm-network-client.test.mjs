@@ -161,6 +161,7 @@ test('실제 메타 실패20의 다음3은 일반 Fort/Native 메뉴로 인계�
         assert.equal(cs,app._clientChallenge);assert.equal(cs.current,0);assert.equal(cs.geometry().initialized,0);assert.equal(cs.prepare(),true);const csBytes=cs.bytes(),geometry=cs.geometry();csBytes[100]=77; // CS 할당과 메타 표시 활성화는 별개다.
         const projection=cs.projection(),camera=projection.camera;cs.geometryMode=7;cs.zoneGlyphType=160;camera.height=1.1;projection.calibrated=17;
         const arrayToken=cs.allocateArray(8),array=cs.arrayBytes(arrayToken);array.fill(0xa5);array[7]=91;assert.equal(arrayToken,1);assert.notEqual(array.buffer,csBytes.buffer); // 같은 번호라도 CS와 가변 배열의 실제 할당은 독립이다.
+        const imageHeader=new Uint8Array(20);cs.convertImage(imageHeader,{width:2,height:2,pixels:Uint8Array.of(0,7,7,0)},true);const shapeToken=new DataView(imageHeader.buffer).getUint32(4,true),shape=cs.arrayBytes(shapeToken);cs.islandAnimatorType=63;cs.cameraAnimatorType=64; // 실제 owner의 이미지/현재 TYPE만 준비하며 메타 장면을 합성하지 않는다.
         cs.participant(4)[0x64]=1;cs.participant(4).set(new TextEncoder().encode('Current CS\0'),0x26);const participantName=cs.participantNameBytes(4);assert.equal(cs.findParticipantBySubscriber(0),0);assert.equal(cs.freeBattleSlots(0),8); // 실제 장기 owner의 읽기 뷰/조회만 검사하며 참가자 입장 성공을 만들지 않는다.
         app._gameData.set('intro',1);app._gameData.set('WelcomeGiven',1);app._state=AppState.MAIN_MENU;
         assert.equal(await runtime.connect('127.0.0.1',root.port,1),true);await until(()=>runtime.sharedNetwork().tcp.status(11)>0);
@@ -173,10 +174,12 @@ test('실제 메타 실패20의 다음3은 일반 Fort/Native 메뉴로 인계�
         assert.equal(s.owner.client().challengeGlobals(),cs);assert.equal(cs.bytes(),csBytes);assert.equal(cs.geometry(),geometry);assert.equal(csBytes[100],77); // 일반 State 정리가 장기 CS를 재생성/Reset하지 않는다.
         assert.equal(cs.projection(),projection);assert.equal(projection.camera,camera);assert.equal(camera.height,Math.fround(1.1));assert.equal(projection.calibrated,17);assert.equal(cs.geometryMode,7);assert.equal(cs.zoneGlyphType,160);assert.equal(cs.participantNameBytes(4).buffer,participantName.buffer);assert.equal(cs.participantNameBytes(4).byteOffset,participantName.byteOffset);
         assert.equal(cs.arrayBytes(arrayToken),array);assert.equal(array[7],91); // 메타 실패·일반 메뉴 준비가 장기 가변 배열을 일괄 반납하지 않는다.
+        assert.equal(cs.arrayBytes(shapeToken),shape);assert.equal(cs.islandAnimatorType,63);assert.equal(cs.cameraAnimatorType,64); // 같은 이미지 물리와 Rig TYPE도 일반 메뉴에서 보존한다.
         assert.equal(app.platform.extensions.invoke('state.poll',()=>assert.fail('실제 Poll 누락'),app),false);
         await app.platform.extensions.invoke('client.dispose',()=>assert.fail('실제 Client 반납 누락'),app);
         assert.throws(()=>cs.bytes(),/반납/u);
         assert.throws(()=>cs.arrayBytes(arrayToken),/반납/u);
+        assert.throws(()=>cs.arrayBytes(shapeToken),/반납/u);assert.throws(()=>cs.cameraAnimatorType,/반납/u);
     }finally{await s.finish();await root.service.stop();}
 });
 

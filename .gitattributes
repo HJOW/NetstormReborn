@@ -2778,3 +2778,11 @@ elecpj/tests/fixtures/client-challenge-array-cpp-20261205.tsv.json text eol=lf
 elecpj/tools/client-challenge-array-probe.cpp text eol=lf
 elecpj/tools/client-challenge-array-oracle.mjs text eol=lf
 elecpj/tests/client-challenge-array-support.mjs text eol=lf
+
+# E1739 CS 이미지의 전체 CPP 관측과 수집/외곽 입력 해시를 보존한다.
+elecpj/tests/fixtures/client-challenge-image-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/client-challenge-image-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/client-challenge-image-probe.cpp text eol=lf
+elecpj/tools/client-challenge-image-oracle.mjs text eol=lf
+elecpj/tools/native-client-challenge-image-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/client-challenge-image-support.mjs text eol=lf
