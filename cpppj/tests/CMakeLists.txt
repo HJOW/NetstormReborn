@@ -4116,3 +4116,9 @@ target_compile_definitions(netstorm_campaign_game_menu_tests PRIVATE ${_netstorm
 # RGB 타이틀의 색/가림/부재/출력 경계를 실제 제품 라이브러리로 검사한다.
 target_sources(netstorm_main_popup_tests PRIVATE MenuTitleColorTests.cpp)
 target_sources(netstorm_tests PRIVATE MenuTitleColorTests.cpp)
+
+# 실제 Winsock UDP 선bind 공유·역순·TCP 충돌·실패/정상 반납을 창 없이 확인한다.
+target_sources(netstorm_tests PRIVATE RootSocketDeviceTests.cpp)
+add_executable(netstorm_root_socket_tests FocusedTestMain.cpp RootSocketDeviceTests.cpp)
+target_link_libraries(netstorm_root_socket_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_root_socket_tests)

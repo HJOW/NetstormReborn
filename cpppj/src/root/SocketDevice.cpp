@@ -70,6 +70,8 @@ bool SocketDevice::Open(std::uint32_t port,bool stream) {
     if (!IsOpen()) { Error(WSAGetLastError());return false; }
     const int enabled=1;sockaddr_in address{};address.sin_family=AF_INET;address.sin_port=htons(static_cast<u_short>(port)); // 현재 명시 포트로 wildcard bind한다.
     if (!stream && setsockopt(Socket(socket_),SOL_SOCKET,SO_BROADCAST,reinterpret_cast<const char*>(&enabled),sizeof(enabled))==SOCKET_ERROR) { Error(WSAGetLastError());Close();return false; }
+    // UDP 서버는 Client 탐색 소켓과 첫 bind부터 포트를 공유한다. 원문의 실패 뒤 공유만으로는 Windows10/11에서 서버 선실행 시 Client bind가 실패한다(2026-12-04 CP1446, 의도적 호환 수정).
+    if (!stream && setsockopt(Socket(socket_),SOL_SOCKET,SO_REUSEADDR,reinterpret_cast<const char*>(&enabled),sizeof(enabled))==SOCKET_ERROR) { Error(WSAGetLastError());Close();return false; }
     if (bind(Socket(socket_),reinterpret_cast<const sockaddr*>(&address),sizeof(address))==SOCKET_ERROR) {
         if (setsockopt(Socket(socket_),SOL_SOCKET,SO_REUSEADDR,reinterpret_cast<const char*>(&enabled),sizeof(enabled))==SOCKET_ERROR || bind(Socket(socket_),reinterpret_cast<const sockaddr*>(&address),sizeof(address))==SOCKET_ERROR) { Error(WSAGetLastError());Close();return false; } // 원문 첫 bind 실패 뒤 reuse/재시도를 보존한다.
     }
