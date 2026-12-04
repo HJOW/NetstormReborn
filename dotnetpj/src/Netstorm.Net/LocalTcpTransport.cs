@@ -741,15 +741,13 @@ public sealed class LocalTcpTransport : IDisposable
     {
         if (node.Retired)
             return;
-        if (error != 0)
+        if (error != 0) node.Error = _lastError = error;
+        if ((node.Connection.Flags & 0x10) == 0)
         {
-            node.Error = _lastError = error;
+            node.Connection.Flags |= 0x10;
             Notify(node, NotifyTerminateType);
         }
-        else if (!node.Closed)
-        {
-            Notify(node, NotifyTerminateType);
-        }
+        if (node.Retired) return;
         node.Closed = true;
         CloseReady(node);
     }

@@ -179,4 +179,30 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.True(SpinWait.SpinUntil(() => registry.ReceiveDirect(token).Consumed, TimeSpan.FromSeconds(5)));
         Assert.True(called); Assert.Equal(0u, registry.Cleanup().Pending[1]); Assert.False(registry.Owns(token)); Assert.True(source.Released);
     }
+
+    /// <summary>상대 종료 알림에서 같은 노드를 재수신해도 종료 알림은 한 번만 발생한다.</summary>
+    [Fact]
+    public async Task TerminateCallbackCanReenterDirectReceiveWithoutDuplicateNotification()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        uint token = 0; int notifications = 0;
+        tcp.RegisterDispatch(frame =>
+        {
+            if (frame[1] == 2)
+            {
+                notifications++;
+                if (notifications == 1) _ = registry.ReceiveDirect(token);
+            }
+            return true;
+        });
+        using var peer = new System.Net.Sockets.TcpClient(); await peer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+        // 실제 수락 노드가 현재 공통 pending에 공개될 때까지 진행한다.
+        Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
+        token = registry.Cleanup().Pending[1]; peer.Close();
+        // 종료 통지와 재진입이 같은 노드의 최종 반납까지 진행되는지 확인한다.
+        Assert.True(SpinWait.SpinUntil(() => { if (!registry.Owns(token)) return true; _ = registry.ReceiveDirect(token); return !registry.Owns(token); }, TimeSpan.FromSeconds(5)));
+        Assert.Equal(1, notifications); Assert.Equal(0u, registry.Cleanup().Pending[1]); source.Dispose(); Assert.True(source.Released);
+    }
 }
