@@ -48,5 +48,9 @@ public sealed class ClientNativeMetaStateGameTests
         Assert.Same(local.CachedPeerIndex, connected.PeerIndex); Assert.Same(local.CachedPeerValue, connected.PeerValue);
         Assert.Same(local.CachedPeerFieldA4, connected.Battle); Assert.Same(local.CachedPeerFieldA8, connected.Seat);
         Assert.Same(gameplay.GameServerPort, connected.GamePort); Assert.Equal(34u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Immediate.Span));
+        // 로그인 상태도 현재 같은 CS와 NSInfo 영역을 직접 빌린다.
+        var login = game.BindNativeMetaLoginGlobals(); var info = Field<ClientNsInfoGlobals>("_nsInfoGlobals");
+        Assert.Same(local.State, login.State); Assert.Same(challenge, login.Challenge); Assert.Same(info.Zone, login.Zone);
+        Assert.Equal(0u, challenge.Current); Assert.Equal(34u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Immediate.Span));
     }
 }
