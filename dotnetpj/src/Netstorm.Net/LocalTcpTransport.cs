@@ -308,6 +308,40 @@ public sealed class LocalTcpTransport : IDisposable
         _packetReceiver = dispatch ?? throw new ArgumentNullException(nameof(dispatch));
     }
 
+    /// <summary>현재 공유 등록표에 같은 TCP 노드의 종료·닫기·반납 장치를 묶는다.</summary>
+    public void BindPacketReceiver(RawPacketDispatch dispatch)
+    {
+        ArgumentNullException.ThrowIfNull(dispatch);
+        RegisterPacketReceiver(dispatch.WithConnectionHooks(
+            connection => Fail(RequireConnection(connection), 0),
+            connection => CompletePacketConnection(connection, false),
+            connection => CompletePacketConnection(connection, true)));
+    }
+
+    /// <summary>분배 중 이미 반납한 노드를 구별하고 같은 실제 Registry 노드만 닫거나 반납한다.</summary>
+    private void CompletePacketConnection(PacketConnection connection, bool release)
+    {
+        Node? node = null;
+        // 현재 소유 중인 물리 주소는 반납 직후에도 외곽 수거 전까지 찾는다.
+        foreach (Node candidate in _ownedNodes)
+            if (ReferenceEquals(candidate.Connection, connection)) { node = candidate; break; }
+        if (node is null) throw new InvalidOperationException("TCP 분배의 실제 연결 노드 없음");
+        if (node.Retired)
+        {
+            if (_nativeRegistry is { } retiredRegistry && retiredRegistry.Owns(node.RegistryToken))
+                throw new InvalidOperationException("반납된 TCP 노드가 Registry에 남음");
+            return;
+        }
+        if (_nativeRegistry is { } registry)
+        {
+            if (!registry.Owns(node.RegistryToken) || !ReferenceEquals(registry.Node(node.RegistryToken), connection))
+                throw new InvalidOperationException("TCP 분배의 Registry 연결 불일치");
+            if (release) registry.Release(node.RegistryToken); else registry.Destroy(node.RegistryToken);
+        }
+        else if (release) ReleaseNativeConnection(connection);
+        else CloseNativeConnection(connection);
+    }
+
     /// <summary>같은 실제 노드와 가변 프레임을 공통 분배기로 넘기며 기존 단독 콜백도 지원한다.</summary>
     private bool DispatchFrame(Node node, byte[] frame) => _packetReceiver is { } receiver
         ? receiver.DispatchFrame(node.Connection, frame) : _dispatch?.Invoke(frame) == true;

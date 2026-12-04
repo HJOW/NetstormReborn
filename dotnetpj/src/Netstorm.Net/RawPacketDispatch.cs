@@ -46,6 +46,13 @@ public sealed class RawPacketDispatch
             || Registrations.LastType() != _lastType) throw new ArgumentException("패킷 분배 실제 장치/공유 표 판본 불일치");
         _hooks = hooks.Copy();
     }
+    /// <summary>현재 등록표와 나머지 장치는 공유하고 실제 연결 수명 장치만 교체한 분배기를 만든다.</summary>
+    public RawPacketDispatch WithConnectionHooks(Action<PacketConnection> terminate, Action<PacketConnection> close, Action<PacketConnection> release)
+    {
+        ArgumentNullException.ThrowIfNull(terminate); ArgumentNullException.ThrowIfNull(close); ArgumentNullException.ThrowIfNull(release);
+        PacketDispatchHooks hooks = _hooks.Copy(); hooks.Terminate = terminate; hooks.Close = close; hooks.Release = release;
+        return new(_lastType == 137 ? OriginalEdition.Patch1078 : OriginalEdition.Cd1072, hooks, Registrations);
+    }
     /// <summary>등록만0번을 거부하며 원문 한도 밖 쓰기를 막는다.</summary>
     private void CheckType(uint type)
     {

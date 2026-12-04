@@ -158,17 +158,18 @@ public sealed class LocalTcpRegistryPublicationTests
         routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
         var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new()
         {
-            Now = () => 123, Record = (_, _, _) => { }, Terminate = _ => { },
-            Close = connection => registry.Destroy(registry.TokenFor(connection)),
-            Release = connection => registry.Release(registry.TokenFor(connection))
+            Now = () => 123, Record = (_, _, _) => { },
+            Terminate = _ => throw new InvalidOperationException("다른 Source 종료 사용"),
+            Close = _ => throw new InvalidOperationException("다른 Source 닫기 사용"),
+            Release = _ => throw new InvalidOperationException("다른 Source 반납 사용")
         });
         dispatch.Version(0x16, 1, 0); dispatch.RequireLength(0x16, 4); bool called = false;
+        tcp.BindPacketReceiver(dispatch);
         dispatch.Register(0x16, (_, connection, _) =>
         {
             called = true; Assert.Equal(1u, connection.Depth); registry.Disconnect(-1); source.Dispose();
             Assert.True(registry.Owns(registry.TokenFor(connection))); Assert.False(source.Released);
         });
-        tcp.RegisterPacketReceiver(dispatch);
         using var peer = new System.Net.Sockets.TcpClient(); await peer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
         // 실제 수락 노드가 현재 공통 pending에 공개될 때까지 진행한다.
         Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
