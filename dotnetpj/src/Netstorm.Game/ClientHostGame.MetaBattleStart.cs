@@ -34,4 +34,25 @@ public sealed partial class ClientHostGame
             _pendingNativeBattleZone = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span[0x80..]);
         }
     }
+    /// <summary>같은 다음7의 Source를 빌린 뒤 예약을 지우고 실제 State Poll의 월드 부모를 실행한다.</summary>
+    /// <param name="loadWorld">선택된 실제 Source 또는 이미 반납된 경우 null을 받는 월드 부모다.</param>
+    public void PollPendingNativeBattleStart(Action<NativeBattleSource?> loadWorld)
+    {
+        ArgumentNullException.ThrowIfNull(loadWorld);
+        if (!NativeBattleStartPending()) throw new InvalidOperationException("현재 전투 시작의 실제 다음7 예약 없음");
+        NativeBattleSource? source = _pendingNativeBattleSource!.Lock();
+        _pendingNativeBattleSource = null; _pendingNativeBattleZone = 0;
+        try { EnsureNativeStateDispatcher().PollStarting(() => loadWorld(source)); }
+        catch (Exception failure)
+        {
+            try { source?.Dispose(); }
+            catch (Exception cleanup)
+            {
+                try { failure.Data["BattleSourceDisposeException"] = cleanup; }
+                catch { /* 진단 기록 실패가 최초 오류를 대체하지 않게 한다. */ }
+            }
+            throw;
+        }
+        source?.Dispose();
+    }
 }

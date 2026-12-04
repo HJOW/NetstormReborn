@@ -143,6 +143,29 @@ public sealed class ClientNativeMetaTransportGameTests
                 BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x80..], zoneToken + 1); Assert.False(game.NativeBattleStartPending());
                 BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x80..], zoneToken); Assert.True(game.NativeBattleStartPending());
                 BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 3); Assert.False(game.NativeBattleStartPending());
+                Assert.Throws<InvalidOperationException>(() => game.PollPendingNativeBattleStart(_ => { }));
+                // 기존 예약을 먼저 비운 뒤 월드 부모를 실행하므로 동기 재진입의 새 예약이 살아남는다.
+                BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 7);
+                NativeBattleSource? borrowedSource = null; var failure = new IOException("전투 World 시험 실패");
+                var actual = Assert.Throws<IOException>(() => game.PollPendingNativeBattleStart(current =>
+                {
+                    borrowedSource = Assert.IsType<NativeBattleSource>(current); Assert.Same(source, borrowedSource.Device);
+                    Assert.False(game.NativeBattleStartPending()); Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span));
+                    BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 7);
+                    BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x80..], zoneToken + 1);
+                    var replacement = connections.PacketSources.Resolve(Assert.IsType<PacketConnection>(udp.Connection(12)));
+                    game.DispatchOwnedNativeBattleStart(Assert.IsType<NativeBattleSource>(replacement), false);
+                    throw failure;
+                }));
+                Assert.Same(failure, actual); Assert.Throws<ObjectDisposedException>(() => { _ = borrowedSource!.Device; });
+                Assert.True(game.NativeBattleStartPending());
+                // 원래 Source가 대기 중 종료되면 빈 Source를 그대로 월드 부모에 전달한다.
+                udp.Close(); source.Dispose(); Assert.True(source.Released);
+                var missingFailure = new IOException("Source 종료 후 시험 실패");
+                var missing = Assert.Throws<IOException>(() => game.PollPendingNativeBattleStart(current =>
+                { Assert.Null(current); Assert.False(game.NativeBattleStartPending()); throw missingFailure; }));
+                Assert.Same(missingFailure, missing); Assert.False(game.NativeBattleStartPending());
+                Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
             }
             finally { listener.Stop(); }
             game.Dispose(); disposed = true; Assert.True(source.Released); Assert.False(source.Tcp.HasConnection(10));
