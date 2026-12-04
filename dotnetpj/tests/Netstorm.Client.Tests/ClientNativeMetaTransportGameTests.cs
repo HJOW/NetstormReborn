@@ -44,9 +44,12 @@ public sealed class ClientNativeMetaTransportGameTests
             using var server = new LocalTcpTransport(); server.Listen(0, "127.0.0.1");
             Assert.True(source.Tcp.Connect("127.0.0.1", server.ListeningPort(), 10));
             var node = Assert.IsType<PacketConnection>(source.Tcp.Connection(10));
+            uint token = connections.Registry.Cleanup().Transceivers[10];
+            Assert.NotEqual(0u, token); Assert.Same(node, connections.Registry.Node(token));
             using (var borrowed = connections.PacketSources.Resolve(node))
             { Assert.NotNull(borrowed); Assert.Same(source, borrowed.Device); Assert.Same(source.Tcp, borrowed.Network.Tcp); Assert.Same(source.Udp, borrowed.Network.Udp); }
             game.Dispose(); disposed = true; Assert.True(source.Released); Assert.False(source.Tcp.HasConnection(10));
+            Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[10]); Assert.False(connections.Registry.Owns(token));
             Assert.Throws<ObjectDisposedException>(() => source.SharedNetwork());
         }
         finally { if (!disposed) game.Dispose(); }
