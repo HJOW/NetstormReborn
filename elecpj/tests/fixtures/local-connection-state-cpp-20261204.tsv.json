@@ -1,0 +1,13 @@
+{
+  "kind": "natural C++ Client + real MetaConnectionRuntime Run36/38",
+  "host": "HJOW-Athlon",
+  "rows": 11,
+  "sha256": "5996d4a823918981f1875bdde3997445e13c926b9a468c8497b515297eaeffdb",
+  "sources": {
+    "cpppj/src/client/MetaConnectionRuntime.cpp": "27ef4a102d0f1684351ae8b3ef88a375a32855dd3af10bc4df30aada021fba51",
+    "cpppj/src/client/CampaignTransportServices.cpp": "c07260e412680fd37cd2e348d94e50e0752d98cd3ec2bdb1b7715bc652d2801a",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73",
+    "elecpj/tools/local-connection-state-probe.cpp": "785140769e5342711095e54cb0425fd44459038d088bf616bc2079223ebdfaef"
+  },
+  "sourceCommit": "9580902335535eccdfbb32b25b04b32f8f108d2a"
+}
