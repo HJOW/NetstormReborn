@@ -35,3 +35,13 @@ test('실제 앱 Client는 같은 메타 TCP10으로 내장 Root 요청/수신·
 test('자연 Client 폐기는 진행 중 보호 포트 인계가 실제 완료·반납될 때까지 기다리며 새 Runtime을 공개하지 않는다',async(t)=>{
     const s=scene(t),original=s.host.lan.open;let release;const wait=new Promise((resolve)=>{release=resolve;});s.host.lan.open=async(token)=>{await wait;return original(token);};const pending=s.owner.ensureMeta(s.ui).catch((error)=>error),closing=s.owner.dispose();let done=false;closing.then(()=>{done=true;});await new Promise(setImmediate);assert.equal(done,false);release();assert.match((await pending).message,/포트 준비/u);await closing;assert.equal(s.app._clientConnections.bindings.size,0);assert.equal(s.app._clientConnections.executionLedger().read().count,0);assert.equal(s.view.listeners.size,0);assert.throws(()=>s.owner.ensureMeta(s.ui),/반납/u);await s.finish();
 });
+
+test('검색은 실제 Client CRT를 빌리고 설정 해석은 현재 NSInfo 포트를 갱신하며 누락 때 보존한다',async(t)=>{
+    const s=scene(t),client=s.owner.client(),ns=s.app._clientNsInfo,data=s.app._gameData;try{
+        assert.equal(client.randomGlobals(),s.app._clientRandom);const random=client.randomGlobals().crt,state=random.state;
+        data.setInt('rootServerBroadcastPort',43210);s.owner.interpretOptions();assert.equal(ns.rootServerBroadcastPort,43210);assert.equal(random.state,state);
+        data.setInt('rootServerBroadcastPort',-1);s.owner.interpretOptions();assert.equal(ns.rootServerBroadcastPort,-1);
+        const read=data.readInt.bind(data);data.readInt=(key,current)=>key==='rootServerBroadcastPort'?{changed:false,value:current}:read(key,current);s.owner.interpretOptions();assert.equal(ns.rootServerBroadcastPort,-1);
+        await s.owner.dispose();assert.throws(()=>client.randomGlobals(),/반납/u);
+    }finally{await s.finish();}
+});
