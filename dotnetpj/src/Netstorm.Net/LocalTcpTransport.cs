@@ -303,6 +303,7 @@ public sealed class LocalTcpTransport : IDisposable
             Socket = socket,
             Address = AddressBytes(target, (int)port),
             Connecting = true,
+            Buffered = true,
         };
         _nodes[id] = node;
         if (!initialPacket.IsEmpty)
@@ -454,6 +455,8 @@ public sealed class LocalTcpTransport : IDisposable
             throw new ArgumentOutOfRangeException(nameof(packet), "LAN TCP 송신 선언 길이 범위 오류");
         if (RetiredFrame(packet))
             return false;
+        if (packet[1] == AggregateType && node.Buffered)
+            throw new InvalidOperationException("LAN TCP buffered 연결의 직접 집합 송신 미지원");
         SendNode(node, packet[..(int)length]);
         return !node.Retired && !node.Closed;
     }

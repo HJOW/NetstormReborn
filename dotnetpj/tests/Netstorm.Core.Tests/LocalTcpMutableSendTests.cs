@@ -9,7 +9,7 @@ namespace Netstorm.Tests;
 /// <summary>TCP 가변 패킷 송신의 공유 관찰기다.</summary>
 public sealed class LocalTcpMutableSendTests
 {
-    /// <summary>관찰기가 선언 길이를 쓰면 같은 바이트가 실제 루프백에 전송된다.</summary>
+    /// <summary>관찰기가 선언 길이를 쓰면 원본 집합 프레임이 실제 루프백에 전송된다.</summary>
     [Fact]
     public async Task ObserverFinalizesMutablePacketBeforeRealSocketSend()
     {
@@ -25,8 +25,9 @@ public sealed class LocalTcpMutableSendTests
             { Assert.Equal(1u, direction); count++; packet.Span[2] = 6; packet.Span[3] = 0; };
             tcp.RegisterPacketObservers(dispatch); byte[] message = [1, 0x16, 0, 0, 42, 43, 99];
             Assert.True(tcp.SendMutable(10, message)); tcp.Flush(); Assert.Equal(1, count);
-            byte[] received = new byte[6]; await peer.GetStream().ReadExactlyAsync(received).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
-            Assert.Equal(new byte[] { 1, 0x16, 6, 0, 42, 43 }, received); Assert.Equal(6, message[2]);
+            byte[] received = new byte[10]; await peer.GetStream().ReadExactlyAsync(received).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal(new byte[] { 0xff, 4, 10, 0, 1, 0x16, 6, 0, 42, 43 }, received); Assert.Equal(6, message[2]);
+            Assert.Throws<InvalidOperationException>(() => tcp.Send(10, new byte[] { 0xff, 4, 4, 0 }));
         }
         finally { listener.Stop(); }
     }

@@ -56,11 +56,11 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                 ClientMetaConnectionState.Run(21, local.State, hooks); Assert.True(tcp.HasConnection(10));
                 using var peer = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
                 _ = tcp.Poll(); hooks.RootLogin!(10); tcp.Flush();
-                byte[] received = new byte[18]; await peer.GetStream().ReadExactlyAsync(received).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
-                Assert.Equal(new byte[] { 1, 0x16, 18, 0, 0, 1 }, received[..6]);
-                Assert.Equal(37, BinaryPrimitives.ReadInt32LittleEndian(received.AsSpan(6)));
-                Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(received.AsSpan(10)));
-                Assert.Equal(1234u, BinaryPrimitives.ReadUInt32LittleEndian(received.AsSpan(14)));
+                byte[] received = new byte[22]; await peer.GetStream().ReadExactlyAsync(received).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+                Assert.Equal(new byte[] { 0xff, 4, 22, 0, 1, 0x16, 18, 0, 0, 1 }, received[..10]);
+                Assert.Equal(37, BinaryPrimitives.ReadInt32LittleEndian(received.AsSpan(10)));
+                Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(received.AsSpan(14)));
+                Assert.Equal(1234u, BinaryPrimitives.ReadUInt32LittleEndian(received.AsSpan(18)));
             }
             finally { listener.Stop(); }
         }
