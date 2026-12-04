@@ -153,5 +153,12 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span));
         Assert.Same(source.Tcp, pin.Network.Tcp); Assert.False(source.Released);
         Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleSession(request));
+        // 같은 실제 일반 전투 Session이 기존 메타 TCP/UDP와 표를 인계하며 새 내부 연결을 만들지 않는다.
+        using var transport = game.BindNativeCampaignTransport(battle, Field<HostMissionRuntime>("_missionRuntime"), pin.Network, CompositeTransportRole.LanClient);
+        Assert.Same(source.Tcp, transport.SharedNetwork().Tcp); Assert.Same(source.Udp, transport.SharedNetwork().Udp);
+        Assert.Same(source, transport.SharedNetwork().Lifetime); Assert.Same(transport, battle.CampaignTransport.Transport);
+        Assert.Throws<InvalidOperationException>(() => transport.InternalTransport);
+        using var handed = connections.PacketSources.Resolve(source.Udp.Connection(12)!);
+        Assert.NotNull(handed); Assert.Same(transport, handed.Device); Assert.Same(source.Udp, handed.Network.Udp);
     }
 }

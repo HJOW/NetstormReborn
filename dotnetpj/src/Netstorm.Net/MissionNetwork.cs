@@ -9,10 +9,10 @@ public sealed class MissionNetwork
     /// <summary>첫 메타 진입은 비어 있고 재진입은 기존 내부 끝까지 같은 owner를 인계한다.</summary>
     public CompositeMissionTransport? Composite { get; init; }
 
-    /// <summary>현재9/10/11과 pending/listener의 실제 TCP owner다. DN 수송은 내부 전용이라 비어 있다.</summary>
+    /// <summary>현재9/10/11과 pending/listener의 실제 TCP owner다. 내부 미션만 사용하는 묶음은 null이다.</summary>
     public LocalTcpTransport? Tcp { get; init; }
 
-    /// <summary>열려 있다면 현재12의 같은 데이터그램 owner다. DN 수송은 내부 전용이라 비어 있다.</summary>
+    /// <summary>열려 있다면 현재12의 같은 데이터그램 owner다. 기존 메타 인계가 없으면 null이다.</summary>
     public LocalUdpTransport? Udp { get; init; }
 
     /// <summary>등록된 기존 메타 callback의 실제 전체 owner를 함께 pin한다.</summary>

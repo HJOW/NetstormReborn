@@ -43,7 +43,7 @@ public static class ClientCampaignTransport
     /// <param name="assertion">원문 진단의 실제 선택 줄 소비자다.</param>
     /// <param name="activity">장기 연결 활성의 실제 벽시계/프레임/서버 조회다.</param>
     /// <param name="challenge">같은 Client 수명으로 유지하는 실제 CS 슬롯·할당 owner다.</param>
-    /// <param name="role">선택하는 실제 내부 분기다. InternalMission만 지원한다.</param>
+    /// <param name="role">내부 미션 또는 같은 실제 메타 network를 인계한 LAN host/client다.</param>
     /// <param name="clock">원점/정지 상태를 복제하지 않는 실제 Client 시계다.</param>
     /// <param name="wallMilliseconds">현재 OS 밀리초다.</param>
     /// <param name="record">송수신 방향 기록 입구다. 거짓이면 수신, 참이면 송신이다.</param>
@@ -98,7 +98,8 @@ public static class ClientCampaignTransport
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(wallMilliseconds);
         ArgumentNullException.ThrowIfNull(record);
-        if (role != CompositeTransportRole.InternalMission) throw new NotSupportedException("수송 팩토리의 Editor/LAN 실제 backend는 후속 이식 대상");
+        if (role is not (CompositeTransportRole.InternalMission or CompositeTransportRole.LanHost or CompositeTransportRole.LanClient))
+            throw new NotSupportedException("수송 팩토리의 Editor 실제 backend는 후속 이식 대상");
         if (!game.PlayerRecords.Initialized) throw new InvalidOperationException("수송 생성의 실제 Player9 미초기화");
         // DN 분배기는 10.78로 고정하므로 원문 판본 분기를 두지 않는다. 월드 세션 기록 동일성 검사는 GameWorld 이식 뒤에 잇는다.
         ReadOnlyMemory<byte> players = game.PlayerRecords.Records;
@@ -120,7 +121,7 @@ public static class ClientCampaignTransport
         };
         if (existing?.Composite is null)
         {
-            transport = new CompositeMissionTransport(role, players, server, hooks, connections.Registry, globals);
+            transport = new CompositeMissionTransport(role, players, server, hooks, connections.Registry, globals, network: existing);
         }
         else
         {

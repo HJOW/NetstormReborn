@@ -329,6 +329,12 @@ public sealed class LocalTcpTransport : IDisposable
             connection => CompletePacketConnection(connection, true)));
     }
 
+    /// <summary>현재 실제 수신/송신이 공유하는 등록표다. 아직 분배기를 연결하지 않았으면 null이다.</summary>
+    public PacketRegistrationTable? PacketRegistrations => _packetObservers?.Registrations;
+
+    /// <summary>인계할 같은 실제 Native Registry이며 미결합이면 null이다.</summary>
+    public RawConnectionRegistry? NativeRegistry => _nativeRegistry;
+
     /// <summary>분배 중 이미 반납한 노드를 구별하고 같은 실제 Registry 노드만 닫거나 반납한다.</summary>
     private void CompletePacketConnection(PacketConnection connection, bool release)
     {

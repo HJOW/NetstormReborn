@@ -187,6 +187,12 @@ public sealed class LocalUdpTransport : IDisposable
             connection => CompletePacketConnection(connection, false), connection => CompletePacketConnection(connection, true));
     }
 
+    /// <summary>현재 실제 데이터그램 분배기의 같은 등록표다. 아직 미결합이면 null이다.</summary>
+    public PacketRegistrationTable? PacketRegistrations => _observers?.Registrations;
+
+    /// <summary>인계할 같은 실제 Native Registry이며 미결합이면 null이다.</summary>
+    public RawConnectionRegistry? NativeRegistry => _registry;
+
     /// <summary>동일 물리 연결을 소유한 생존 UDP 노드만 얻는다.</summary>
     private Node RequireConnection(PacketConnection connection)
     {

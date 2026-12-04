@@ -1,0 +1,83 @@
+using System.Net;
+using System.Net.Sockets;
+using Netstorm.Core.Original;
+using Netstorm.Net;
+
+// 실제 메타 소켓/등록표를 인계한 일반 전투 수송의 현재 노드와 수명을 검증한다.
+namespace Netstorm.Core.Tests;
+
+/// <summary>별도 게임 창 없이 실제 루프백 TCP와 같은 Source 장부를 사용한다.</summary>
+public sealed class CompositeNativeNetworkTests
+{
+    /// <summary>모든 값이 빈 network는 종전처럼 새 내부 장치 생성이며 메타 인계로 오해하지 않는다.</summary>
+    [Fact]
+    public void EmptyNetworkKeepsInternalCreationContract()
+    {
+        byte[] players = new byte[1620];
+        using var transport = new CompositeMissionTransport(CompositeTransportRole.InternalMission, players, () => false, Hooks(players), new(), players, network: new());
+        Assert.Equal(CompositeTransportRole.InternalMission, transport.Role); Assert.NotNull(transport.InternalTransport);
+        Assert.Null(transport.SharedNetwork().Tcp); Assert.Null(transport.SharedNetwork().Udp);
+    }
+
+    /// <summary>같은 현재 노드/분배기에 연결할 실제 시계·기록·닫기 경계다.</summary>
+    private static PacketDispatchHooks Hooks(byte[] players) => new()
+    {
+        Now = () => 1, Players = () => players, Record = (_, _, _) => { },
+        Terminate = _ => { }, Close = _ => { }, Release = _ => { },
+    };
+
+    /// <summary>기존 실제 TCP9를 인계해 가변 송신/수신하고 마지막 배송이 끝날 때 전체 소유자를 반납한다.</summary>
+    [Fact]
+    public async Task ExistingTcpIsUsedForSendReceiveAndSurvivesMetaExternalRelease()
+    {
+        var listener = new TcpListener(IPAddress.Loopback, 0); listener.Start();
+        try
+        {
+            byte[] players = new byte[1620]; var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+            var tcp = new LocalTcpTransport(); var udp = new LocalUdpTransport(); using var meta = new MetaConnectionTransport(tcp, udp, registry);
+            tcp.BindNativeRegistry(registry); udp.BindNativeRegistry(registry); routes.Publish(meta);
+            var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, Hooks(players)); tcp.BindPacketReceiver(dispatch); udp.BindPacketReceiver(dispatch);
+            uint port = (uint)((IPEndPoint)listener.LocalEndpoint).Port;
+            Assert.True(tcp.Connect("127.0.0.1", port, 9));
+            using TcpClient peer = await listener.AcceptTcpClientAsync(TestContext.Current.CancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            PacketConnection node = Assert.IsType<PacketConnection>(tcp.Connection(9));
+            using var transport = new CompositeMissionTransport(CompositeTransportRole.LanClient, players, () => false, Hooks(players), registry, players, network: meta.SharedNetwork());
+            routes.Publish(transport); using NativeBattleSource delivery = Assert.IsType<NativeBattleSource>(routes.Resolve(node));
+            Assert.Same(transport, delivery.Device); Assert.Same(tcp, delivery.Network.Tcp); Assert.Same(udp, delivery.Network.Udp);
+            Assert.Same(dispatch.Registrations, transport.Dispatch.Registrations); Assert.Same(node, transport.Connection(9));
+            Assert.True(transport.SharesNetwork(meta.SharedNetwork())); Assert.True(transport.SharesNetwork(transport.SharedNetwork()));
+            Assert.Throws<InvalidOperationException>(() => transport.InternalTransport);
+            meta.Dispose(); Assert.False(meta.Released);
+            // 실제 연결 완료 알림을 소비한 뒤 원문 buffered 집합 프레임을 송신한다.
+            transport.Poll(); Assert.Equal(1, transport.Status(9));
+            // 실제 기존9가 있으면 문자열을 해석하기 전에 같은 TCP를 재사용한다.
+            transport.ConnectPeerText("이 문자열은 기존9의 재사용 뒤에는 조회하지 않는다", port);
+            transport.Dispatch.Observe(0x24, static _ => { }); transport.Dispatch.Version(0x24, 1, 0); transport.Dispatch.RequireLength(0x24, 5);
+            bool received = false; transport.Dispatch.Register(0x24, (_, actual, packet) => { Assert.Same(node, actual); Assert.Equal(99, packet.Span[4]); received = true; });
+            byte[] outgoing = [1, 0x24, 5, 0, 77]; Assert.True(transport.SendMutable(9, outgoing)); transport.Flush();
+            byte[] actualBytes = new byte[9];
+            await peer.GetStream().ReadExactlyAsync(actualBytes, TestContext.Current.CancellationToken).AsTask().WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+            Assert.Equal(new byte[] { 0xff, 4, 9, 0, 1, 0x24, 5, 0, 77 }, actualBytes);
+            await peer.GetStream().WriteAsync(new byte[] { 1, 0x24, 5, 0, 99 }, TestContext.Current.CancellationToken);
+            DateTime end = DateTime.UtcNow.AddSeconds(5);
+            // 실제 OS 수신 준비까지 같은 복합 Poll만 실행하며 성공 플래그는 등록된 수신기가 쓴다.
+            while (!received && DateTime.UtcNow < end) { transport.Poll(); if (!received) await Task.Delay(1, TestContext.Current.CancellationToken); }
+            Assert.True(received); Assert.Equal(1, transport.Status(9));
+            transport.Dispose(); Assert.False(transport.Released); transport.CloseRoom(); Assert.False(meta.Released);
+            delivery.Dispose(); Assert.True(transport.Released); Assert.True(meta.Released); Assert.Equal(0u, registry.Cleanup().Transceivers[9]);
+        }
+        finally { listener.Stop(); }
+    }
+
+    /// <summary>다른 표를 가진 실제 두 장치와 불완전한 network를 반납 대여 생성 전에 거부한다.</summary>
+    [Fact]
+    public void MismatchedTablesAndMissingOwnerAreRejectedWithoutRetainingMeta()
+    {
+        byte[] players = new byte[1620]; var registry = new RawConnectionRegistry(); var tcp = new LocalTcpTransport(); var udp = new LocalUdpTransport();
+        using var meta = new MetaConnectionTransport(tcp, udp, registry); tcp.BindNativeRegistry(registry); udp.BindNativeRegistry(registry);
+        tcp.BindPacketReceiver(new(OriginalEdition.Patch1078, Hooks(players))); udp.BindPacketReceiver(new(OriginalEdition.Patch1078, Hooks(players)));
+        Assert.Throws<ArgumentException>(() => new CompositeMissionTransport(CompositeTransportRole.LanClient, players, () => false, Hooks(players), registry, players, network: meta.SharedNetwork()));
+        Assert.Throws<ArgumentException>(() => new CompositeMissionTransport(CompositeTransportRole.LanClient, players, () => false, Hooks(players), registry, players, network: new() { Tcp = tcp, Udp = udp }));
+        meta.Dispose(); Assert.True(meta.Released);
+    }
+}
