@@ -73,6 +73,8 @@ public sealed class ClientNativeMetaWorldGameTests
             surface.Storage.OwnerMode.Challenge = true;
             // State19 Core 장치가 같은 Session에 실제 표시기를 준비했다.
             Assert.NotNull(Field<object>("_worldSprites"));
+            // 실제 제품 월드 프레임도 미션 전용 연소 장치 없이 같은 메타 Session을 진행한다.
+            typeof(ClientHostGame).GetMethod("RunNativeWorldFrame", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, [session]);
             _ = session.CollectWorldDrawing(new ScreenRect(0, 0, 640, 480));
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeMetaWorldDrawing(session));
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeMetaWorld());

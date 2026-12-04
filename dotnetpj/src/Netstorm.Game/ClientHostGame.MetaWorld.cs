@@ -7,6 +7,21 @@ namespace Netstorm.Client.Host;
 /// <summary>cpppj/src/client/UberMeta.inc의 메타 World 준비 경계다.</summary>
 public sealed partial class ClientHostGame
 {
+    /// <summary>현재 World의 표면·Kernel·카메라·화면 수집을 제품 프레임 순서대로 진행한다.</summary>
+    /// <param name="session">현재 Game이 보유하는 실제 World Session이다.</param>
+    private void RunNativeWorldFrame(HostSession session)
+    {
+        session.RunPinnedWorldFrame(() =>
+        {
+            // 같은 현재 지도·카메라를 월드 표시와 효과에 전달한다.
+            PublishNativeCameraWorldView(session);
+            _missionBurning?.PrepareFrame(_clientClock.Frame.Value.Game, unchecked((uint)_clientClock.Frame.Value.Number));
+            session.RunMissionFrame();
+        });
+        ApplyMissionCameraFrame(session);
+        RenderMissionWorldFrame();
+    }
+
     /// <summary>초기화된 Player·CS·표면을 재설정하지 않고 실제 메타 Session과 Runtime을 준비한다.</summary>
     /// <returns>같은 Game이 소유하는 설치 전 메타 Session이다.</returns>
     public HostSession PrepareNativeMetaWorld()

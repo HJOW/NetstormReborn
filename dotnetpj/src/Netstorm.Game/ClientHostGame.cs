@@ -944,17 +944,7 @@ public sealed partial class ClientHostGame : Game
         // SL-7: 영상 갱신 잠금 중에는 미션 프레임도 건너뛴다.
         if (_missionSession is { } mission && !movieLocked)
         {
-            mission.RunPinnedWorldFrame(() =>
-            {
-                // 같은 현재 지도·카메라를 매 월드 프레임의 표시와 효과에 전달한다.
-                PublishNativeCameraWorldView(mission);
-                _missionBurning?.PrepareFrame(_clientClock.Frame.Value.Game, unchecked((uint)_clientClock.Frame.Value.Number));
-                mission.RunMissionFrame();
-            });
-            // R5-1: 매 프레임 실제 지도 영역으로 카메라 목표·현재값을 적용한다.
-            ApplyMissionCameraFrame(mission);
-            // R5-3c3: 미션 월드의 앞단·수집·제출을 실제 화면 버퍼에 합성한다. 메뉴 그리기는 뒤에 덮는다.
-            RenderMissionWorldFrame();
+            RunNativeWorldFrame(mission);
         }
         // 메뉴의 번개/장기 프로세스도 같은 원문 Kernel 위치에서 실행한다. Movie 잠금은 그대로 건너뛴다.
         else if (_clientClock.Initialized && !movieLocked) _kernel.RunFrame();
