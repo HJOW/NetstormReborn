@@ -9,6 +9,8 @@ const SOCKET_LIMIT=64, REQUEST_LIMIT=64, BYTE_LIMIT=100000, READ_LIMIT=65535;
 function shape(value,keys) { return value&&typeof value==='object'&&!Array.isArray(value)&&Object.getPrototypeOf(value)===Object.prototype&&Object.keys(value).length===keys.length&&keys.every((key)=>Object.hasOwn(value,key)); }
 // 게임 포트는 원문의 유효 WORD 범위이며 bind0은 renderer에 제공하지 않는다.
 function portNumber(value) { if(!Number.isInteger(value)||value<1||value>65535)throw new RangeError('LAN 포트는 1~65535 정수여야 합니다.');return value; }
+// Client bind의 실제 네 BYTE만 허용하고 wildcard 또는 LAN IPv4를 정규 문자열로 만든다.
+function bindAddress(bytes) { if(!(bytes instanceof Uint8Array)||bytes.length!==4)throw new RangeError('LAN bind IPv4 네 BYTE 필요');const[a,b]=bytes;if(!bytes.every((value)=>value===0)&&!(a===127||a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===169&&b===254)))throw new RangeError('LAN bind는 wildcard/사설/link-local IPv4여야 합니다.');return Array.from(bytes).join('.'); }
 // 20BYTE network 주소의 현재 LAN 범위만 허용한다. DNS/외부 서버/legacy protocol은 선택하지 않는다.
 function tcpAddress(bytes) {
     if(!(bytes instanceof Uint8Array)||bytes.length!==20||(bytes[0]|(bytes[1]<<8))!==2)throw new RangeError('LAN TCP 실제20BYTE AF_INET 주소 필요');
@@ -20,6 +22,7 @@ function tcpAddress(bytes) {
 function request(value) {
     if(!value||!Number.isInteger(value.id)||value.id<1||value.id>0xffffffff)throw new RangeError('LAN 요청 식별자 범위');
     const base=['id','op'];if(value.op==='listen'){if(!shape(value,[...base,'port']))throw new TypeError('LAN listen 메시지 형식');portNumber(value.port);}
+    else if(value.op==='listenClient'){if(!shape(value,[...base,'port','address']))throw new TypeError('LAN Client listen 메시지 형식');portNumber(value.port);bindAddress(value.address);}
     else if(value.op==='resolveName'){if(!shape(value,[...base,'name'])||typeof value.name!=='string')throw new TypeError('LAN 이름 조회 메시지 형식');}
     else if(value.op==='connect'||value.op==='beginConnect'){if(!shape(value,[...base,'address']))throw new TypeError('LAN connect 메시지 형식');tcpAddress(value.address);}
     else if(['accept','status','close'].includes(value.op)){if(!shape(value,[...base,'socket']))throw new TypeError('LAN 현재 소켓 메시지 형식');}
@@ -50,7 +53,7 @@ class LanSocketSession {
     async #open(message) {
         if(this.#sockets.size+this.#opening.size>=SOCKET_LIMIT)throw new RangeError('LAN 소켓 수 상한');const socket=new RootSocketDevice();this.#opening.add(socket);
         try{let endpoint;if(message.op==='connect'||message.op==='beginConnect'){endpoint=tcpAddress(message.address);endpoint.fill(0,16);endpoint[16]=message.op==='beginConnect'?0x15:0x14;} // 명시 beginConnect만 실제 비동기 OS 개시를 선택한다. caller의 임의 플래그는 실행하지 않는다.
-            const success=await(message.op==='listen'?socket.listen(message.port):socket.connectStream(endpoint));if(this.#disposed)throw new Error('LAN 문서가 준비 중 종료됐습니다.');if(!success){const error=new Error('LAN TCP '+message.op+' 실패 (Winsock '+socket.lastError()+')');error.code=socket.lastError();throw error;}return this.#publish(socket);}
+            const success=await(message.op==='listen'?socket.listen(message.port):message.op==='listenClient'?socket.listen(message.port,bindAddress(message.address),31):socket.connectStream(endpoint));if(this.#disposed)throw new Error('LAN 문서가 준비 중 종료됐습니다.');if(!success){const error=new Error('LAN TCP '+message.op+' 실패 (Winsock '+socket.lastError()+')');error.code=socket.lastError();throw error;}return this.#publish(socket);}
         catch(error){this.#close(socket);throw error;}finally{this.#opening.delete(socket);}
     }
     // 실제 완료/실패만 응답하며 같은 request ID의 중첩과 무한 진행 요청은 포트 수명을 닫는다.
@@ -60,7 +63,7 @@ class LanSocketSession {
         if(this.#requests.has(message.id)||this.#requests.size>=REQUEST_LIMIT){void this.dispose();return;}this.#requests.add(message.id);
         try{
             let result;if(message.op==='resolveName')result=await resolveLanIpv4Name(message.name);
-            else if(message.op==='listen'||message.op==='connect'||message.op==='beginConnect')result=await this.#open(message);
+            else if(message.op==='listen'||message.op==='listenClient'||message.op==='connect'||message.op==='beginConnect')result=await this.#open(message);
             else{const socket=this.#socket(message.socket);
                 if(message.op==='status')result=this.#state(socket);
                 else if(message.op==='close'){this.#sockets.delete(message.socket);this.#close(socket);result={closed:true};}

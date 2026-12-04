@@ -1,0 +1,14 @@
+{
+  "kind": "CPP LocalTcpTransport actual listen",
+  "cppBase": "9580902335535eccdfbb32b25b04b32f8f108d2a",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 9,
+  "sha256": "7766e2218e694f7833628d0f72d651efefd145ee5e0248e71a852e847ef9065b",
+  "inputs": {
+    "cpppj/src/client/LocalTcpTransport.cpp": "b0a7ee830fe455c8bef16bee4b9fce7b2bef54c1f8df9c8a18347b44d7a72729",
+    "cpppj/src/client/LocalTcpTransport.h": "4bff705c17e70ec93e2fde5393c8fc2c54df95035a07be37ed3c209ef344d2cc",
+    "elecpj/tools/tcp-listen-probe.cpp": "25c68ed05be82c9859f1d551aebc060a6222bbf5856bacec5f340a8a39b28b3c",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}

@@ -2697,3 +2697,8 @@ elecpj/tests/fixtures/local-tcp-admission-cpp-20261204.tsv.json text eol=lf
 elecpj/tools/lan-name-probe.cpp text eol=lf
 elecpj/tests/fixtures/lan-name-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/lan-name-cpp-20261204.tsv.json text eol=lf
+
+# 실제 CPP bind/리스너 관측의 BYTE/해시를 고정한다.
+elecpj/tools/tcp-listen-probe.cpp text eol=lf
+elecpj/tests/fixtures/tcp-listen-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/tcp-listen-cpp-20261204.tsv.json text eol=lf

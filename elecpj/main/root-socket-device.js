@@ -106,9 +106,9 @@ class RootSocketDevice {
         }
         return false;
     }
-    // 실제 IPv4 wildcard/backlog4 listener를 열고 listening 전에는 open bit를 쓰지 않는다.
-    async listen(port) {
-        this.#unused(); if(!Number.isInteger(port)||port<0||port>65535)throw new RangeError('R socket 포트 WORD 범위'); this.#flags=0x92;
+    // 실제 IPv4 listener를 열며 기본 wildcard/backlog4와 Client의 명시 LAN/backlog31을 구별한다.
+    async listen(port,bindAddress='0.0.0.0',backlog=4) {
+        this.#unused(); if(!Number.isInteger(port)||port<0||port>65535)throw new RangeError('R socket 포트 WORD 범위');if(typeof bindAddress!=='string'||!net.isIPv4(bindAddress)||(bindAddress!=='0.0.0.0'&&!lan(bindAddress.split('.').map(Number))))throw new RangeError('R socket bind LAN IPv4 범위');if(!Number.isInteger(backlog)||backlog<1||backlog>31)throw new RangeError('R socket backlog 1~31 범위');this.#flags=0x92;
         const server=net.createServer({allowHalfOpen:true,noDelay:false},(socket)=>{
             if(record.closed){socket.destroy();return;}
             const remote=addressOf(socket.remoteAddress,socket.remotePort);
@@ -121,7 +121,7 @@ class RootSocketDevice {
         server.on('close',()=>nativeClosed(record));
         server.on('listening',()=>{record.listening=true;const bound=server.address();record.local=typeof bound==='object'&&bound?addressOf(bound.address,bound.port):null;record.events.emit('change');if(record.closed)server.close();});
         try {
-            const waiting=this.#wait(record,()=>record.listening&&!record.closed);record.listenRequested=true;server.listen({host:'0.0.0.0',port,backlog:4});
+            const waiting=this.#wait(record,()=>record.listening&&!record.closed);record.listenRequested=true;server.listen({host:bindAddress,port,backlog});
             if(!await waiting||this.#record!==record){if(this.#record===record){this.#fail(record.errorCode||10022);this.close();}return false;}
             this.#flags|=0x40;return true;
         } catch(error){if(this.#record===record){this.#fail(socketError(error));this.close();}return false;}

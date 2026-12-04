@@ -30,6 +30,8 @@ export class LanSocketPort {
     #device(state,listener=false) { if(this.#closed)throw new Error('LAN 장치 준비 전 문서가 종료됐습니다.');const device=new PortTcpSocket(state,listener,(message)=>this.#request(message),(value)=>this.#device(value),()=>this.#devices.delete(device));this.#devices.add(device);return device; }
     // 실제 bind가 끝난 현재 listener만 반환한다.
     async listen(port) { const state=await this.#request({op:'listen',port});if(this.#closed)throw new Error('LAN listen 완료 전 문서가 종료됐습니다.');return this.#device(state,true); }
+    // Client의 원문 backlog31/명시 IPv4 bind만 요청하며 실제 OS bind 완료 뒤 장치를 공개한다.
+    async listenClient(port,address) { const state=await this.#request({op:'listenClient',port,address:bytes(address,4)});if(this.#closed)throw new Error('LAN Client listen 완료 전 문서가 종료됐습니다.');return this.#device(state,true); }
     // 실제 OS connect가 끝난 현재 장치만 반환하며 20BYTE 주소를 소유 복사한다.
     async connect(address) { const state=await this.#request({op:'connect',address:bytes(address,20)});if(this.#closed)throw new Error('LAN connect 완료 전 문서가 종료됐습니다.');return this.#device(state); }
     // 실제 OS 비동기 connect 개시만 기다린다. 연결 완료는 현재 status로 별도 관측해 입장 제한에 OS 대기도 포함한다.
