@@ -1,6 +1,7 @@
 // 실제 Electron 두 창의 보호 preload/transferable port/같은 renderer 소스로 TCP 왕복·문서/앱 반납을 검사한다.
 // 사용: node elecpj/tools/smoke-lan-port.mjs [새 결과 경로]. NETSTORM_LAN_EXECUTABLE은 검증할 배포판 Netstorm.exe, NETSTORM_LAN_BEGIN_CONNECT=1은 실제 비동기 개시 경로다.
 // 개발 두 번째 창의 네이티브 닫기는 자기 named pipe의 고정 close-window 명령만 사용한다.
+// NETSTORM_LAN_UDP=1은 같은 실제 owner의 내장 Root 공지/검색·UDP 두 앱·문서/앱 수명을 검사한다.
 /* global window */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,15 +13,16 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {enterMainMenu} from '../../tools/testing/enter-main-menu.mjs';
 import {RootAddressCodec} from '../src/root/address-codec.js';
+import {buildNetworkProbeModule} from './build-network-probe.mjs'; // 상대 import를 포함한 같은 renderer 소스를 수정 없이 묶는다.
 // Electron/Chromium debugger는 브라우저 검사에만 사용하고 Node debugger/renderer Node API는 켜지 않는다.
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),{chromium}=createRequire(path.join(root,'../webpj/package.json'))('playwright'),{RootSocketDevice}=require('../main/root-socket-device.js'),{OptionsFileStore}=require('../main/options-file-store.js'),packaged=process.env.NETSTORM_LAN_EXECUTABLE,beginConnect=process.env.NETSTORM_LAN_BEGIN_CONNECT==='1',executable=packaged?path.resolve(packaged):createRequire(path.join(root,'package.json'))('electron'),output=path.resolve(process.argv[2]||path.join(root,'out','lan-port-'+Date.now())),report={output,packaged:Boolean(packaged),beginConnect,errors:[],stages:[],ok:false},apps=[];
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),{chromium}=createRequire(path.join(root,'../webpj/package.json'))('playwright'),{RootSocketDevice}=require('../main/root-socket-device.js'),{OptionsFileStore}=require('../main/options-file-store.js'),packaged=process.env.NETSTORM_LAN_EXECUTABLE,beginConnect=process.env.NETSTORM_LAN_BEGIN_CONNECT==='1',udp=process.env.NETSTORM_LAN_UDP==='1',executable=packaged?path.resolve(packaged):createRequire(path.join(root,'package.json'))('electron'),output=path.resolve(process.argv[2]||path.join(root,'out','lan-port-'+Date.now())),report={output,packaged:Boolean(packaged),beginConnect,udp,errors:[],stages:[],ok:false},apps=[];
 // 같은 renderer ES 모듈 원문을 변경 없이 실제 Chromium에서 실행한다. 게임 Client owner/로비 결합 완료를 뜻하지 않는다.
-const clientModule='data:text/javascript;base64,'+fs.readFileSync(path.join(root,'src/network/lan-socket-port.js')).toString('base64');
 if(fs.existsSync(output))throw new Error('새 실제 창 결과 경로가 필요합니다.');fs.mkdirSync(output,{recursive:true});
+const clientModule=await buildNetworkProbeModule(path.join(output,'renderer-modules')); // 단일 파일 data URL의 상대 경로 import 실패를 피한다.
 // 실제 OS/메시지 완료 조건만 유한 시간 기다린다.
 async function until(read,timeout=20000) { const end=performance.now()+timeout;while(performance.now()<end){const value=await read();if(value)return value;await new Promise((resolve)=>setTimeout(resolve,5));}throw new Error('실제 두 앱 LAN 완료 기한 초과'); }
 // 검사만 사용할 실제 OS 포트를 고르고 바로 반납한다.
-async function choosePort() { const socket=new RootSocketDevice();assert.equal(await socket.listen(0),true);const bytes=socket.localAddress(),port=(bytes[2]<<8)|bytes[3];socket.close();await socket.waitClosed();return port; }
+async function choosePort(datagram=false) { const socket=new RootSocketDevice();assert.equal(await(datagram?socket.openDatagram(0):socket.listen(0)),true);const bytes=socket.localAddress(),port=(bytes[2]<<8)|bytes[3];socket.close();await socket.waitClosed();return port; }
 // 같은 고정20BYTE LAN 주소를 두 앱의 실제 장치에 전달한다.
 function address(port) { return [...new RootAddressCodec().parse('tcp,127.0.0.1:'+port+',c')]; }
 // 새 프로필/사용자 폴더로 실행하고 실제 게임 메뉴까지 마우스로 진입한다.
@@ -40,7 +42,7 @@ async function openPort(state) {
     await state.page.evaluate(async(moduleUrl)=>{
         const token=crypto.randomUUID(),module=await import(moduleUrl);let resolvePort,rejectPort;
         const delivered=new Promise((resolve,reject)=>{resolvePort=resolve;rejectPort=reject;}),listener=(event)=>{if(event.source!==window||event.origin!==window.location.origin||event.data?.type!=='netstorm:lan-port'||event.data?.token!==token)return;window.removeEventListener('message',listener);if(event.ports.length!==1)rejectPort(new Error('실제 Chromium 포트 인계 형식'));else resolvePort(event.ports[0]);};window.addEventListener('message',listener);
-        try{const[port]=await Promise.all([delivered,window.netstormHost.lan.open(token)]);window.__lanPort=new module.LanSocketPort(port);}catch(error){window.removeEventListener('message',listener);rejectPort(error);throw error;}
+        try{const[port]=await Promise.all([delivered,window.netstormHost.lan.open(token)]);window.__lanModule=module;window.__lanPort=new module.LanSocketPort(port);}catch(error){window.removeEventListener('message',listener);rejectPort(error);throw error;}
     },clientModule);
 }
 // 실제 양수 송신 완료 뒤만 전달한 BYTE 수를 반환한다.
@@ -59,7 +61,36 @@ async function connect(a,b,port) {
 async function waitExit(state) { const result=await Promise.race([state.exit,new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('실제 앱 종료 기한 초과: '+state.name)),30000);state.exit.finally(()=>clearTimeout(timer));})]);assert.equal(result.code,0);return result; }
 // OS에서 새 접속이 실제 거부되는지 검사한다.
 async function closedPort(port) { const probe=new RootSocketDevice();try{return!(await probe.connectStream(new Uint8Array(address(port))));}finally{probe.close();await probe.waitClosed();} }
+// 같은 문서의 실제 Player/Registry UDP owner와 관측 수신기를 만든다. 게임 로그인/검색 성공 값은 쓰지 않는다.
+async function openUdp(state,port) {
+    await state.page.evaluate(async(port)=>{
+        const events=[];window.__udpEvents=events;const hooks={now:()=>Math.floor(performance.now()),record:(node,packet,size)=>events.push({kind:'record',bytes:Array.from(packet.subarray(0,size))}),sent:(node,packet,size)=>events.push({kind:'sent',bytes:Array.from(packet.subarray(0,size))}),terminate:()=>events.push({kind:'terminate'}),close:()=>events.push({kind:'close'}),release:()=>events.push({kind:'release'})};
+        const owner=new window.__lanModule.LocalUdpTransport(new Uint8Array(1620),false,hooks,window.__lanPort);window.__udpOwner=owner;
+        owner.dispatch.version(0x66,1,0);owner.dispatch.requireLength(0x66,12);owner.dispatch.register(0x66,(sender,node,packet)=>{const view=new DataView(packet.buffer,packet.byteOffset,packet.byteLength);events.push({kind:'discovery',sender,command:view.getUint32(4,true),port:view.getUint32(8,true),source:Array.from(node.address)});});
+        owner.dispatch.version(65,1,0);owner.dispatch.requireLength(65,0xffff);owner.dispatch.register(65,(sender,node,packet)=>events.push({kind:'wire',sender,bytes:Array.from(packet),source:Array.from(node.address)}));if(!await owner.open(port))throw new Error('실제 앱 UDP bind 실패:'+owner.lastError());
+    },port);
+}
+// 실제 현재12 Poll로 같은 내장 Root의 공지 payload가 도착할 때만 검색 결과로 인정한다.
+async function discovery(state,port) { return until(()=>state.page.evaluate((port)=>{window.__udpOwner.poll();const found=window.__udpEvents.filter((event)=>event.kind==='discovery'&&event.command===1&&event.port===port);return found.length?found:null;},port)); }
+// 원문의 명령0 검색을 실제 UDP broadcast로 보내며 응답 payload는 별도로 검증한다.
+async function queryUdp(state,broadcastPort) { assert.equal(await state.page.evaluate(({port})=>window.__udpOwner.broadcast(Uint8Array.of(1,0x66,12,0,0,0,0,0,0,0,0,0),port),{port:broadcastPort}),true); }
+// 마지막 앱 반납 뒤 같은 OS 포트를 실제 독점 bind할 수 있는지 확인한다.
+async function releasedUdp(port) { const probe=new RootSocketDevice();try{return await probe.openDatagram(port);}finally{probe.close();await probe.waitClosed();} }
+// 실제 두 앱/내장 worker의 공지·질의·문서 교체/reload·정상 종료를 순서대로 수행한다.
+async function udpScenario() {
+    const a=await launch('a'),b=await launch('b',!packaged),port=await choosePort(),broadcastPort=await choosePort(true);await openPort(a);await openPort(b);await openUdp(a,broadcastPort);await openUdp(b,broadcastPort);
+    const started=await a.page.evaluate(([port,broadcastPort])=>window.netstormHost.localRoot.start(port,broadcastPort),[port,broadcastPort]);assert.equal(started.phase,'running');const foundA=await discovery(a,port),foundB=await discovery(b,port);assert.equal(foundA[0].sender,12);assert.equal(foundB[0].source[0],2);report.stages.push({stage:'root-udp-announcement',port,broadcastPort,a:foundA,b:foundB});
+    const frame=[1,65,7,0,0,128,255];assert.equal(await b.page.evaluate(({frame,port})=>window.__udpOwner.broadcast(new Uint8Array(frame),port),{frame,port:broadcastPort}),true);const wire=await until(()=>a.page.evaluate(()=>{window.__udpOwner.poll();return window.__udpEvents.find((event)=>event.kind==='wire')??null;}));assert.deepEqual(wire.bytes,frame);report.stages.push({stage:'two-app-udp-wire',wire});
+    for(const state of apps){assert.deepEqual(fs.readFileSync(path.join(state.user,'Saves/options.cfg')),state.optionsAtMenu);await state.page.screenshot({path:path.join(state.directory,'main-menu-udp.png')});} // 실제 통신/내장 서버는 전역 설정 BYTE를 쓰지 않는다.
+    await a.page.evaluate(()=>{window.__oldUdp=window.__udpOwner;});await openPort(a);await until(()=>a.page.evaluate(()=>!window.__oldUdp.isOpen()));await a.page.evaluate(()=>window.__oldUdp.dispose());await openUdp(a,broadcastPort);await queryUdp(a,broadcastPort);const replaced=await discovery(a,port);report.stages.push({stage:'udp-document-port-replaced',found:replaced});
+    await a.page.reload();await a.page.waitForFunction(()=>window.netstorm?.state==='clickToStart');await enterMainMenu(a.page,{timeout:120000});assert.equal((await a.page.evaluate(()=>window.netstormHost.localRoot.status())).phase,'running');await openPort(a);await openUdp(a,broadcastPort);await queryUdp(a,broadcastPort);report.stages.push({stage:'udp-document-reloaded',found:await discovery(a,port)});
+    await a.page.evaluate(()=>window.netstorm.quit()).catch((error)=>{if(!/closed|destroyed/u.test(error.message))throw error;});const exitA=await waitExit(a);assert.equal(await closedPort(port),true);assert.deepEqual(fs.readdirSync(path.join(a.user,'Server')),[]);report.stages.push({stage:'root-udp-game-quit',exit:exitA,tcpReleased:true});
+    assert.equal(await b.page.evaluate(({frame,port})=>window.__udpOwner.broadcast(new Uint8Array(frame),port),{frame,port:broadcastPort}),true);assert.equal(await b.page.evaluate(()=>window.__udpOwner.isOpen()),true);
+    if(b.control)await new Promise((resolve,reject)=>{const socket=createConnection(b.control);socket.once('error',reject);socket.once('connect',()=>socket.end('close-window\n',resolve));});else await b.page.evaluate(()=>window.netstorm.quit()).catch((error)=>{if(!/closed|destroyed/u.test(error.message))throw error;});const exitB=await waitExit(b);assert.equal(await releasedUdp(broadcastPort),true);report.stages.push({stage:'udp-last-app-quit',exit:exitB,udpReleased:true});
+    for(const state of apps){assert.deepEqual(state.errors,[]);const settings=JSON.parse(new OptionsFileStore(state.user).getItem('netstorm.settings')),expected={welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0,language:1};assert.deepEqual(Object.fromEntries(Object.keys(expected).map((key)=>[key,settings.values[key]])),expected);}report.ok=true; // 정상 종료 뒤에도 기존 사용자 설정값을 보존한다.
+}
 try {
+    if(udp)await udpScenario();else{
     const a=await launch('a'),b=await launch('b',!packaged);const invalid=await a.page.evaluate(async()=>{try{await window.netstormHost.lan.open('bad');return'accepted';}catch(error){return error.message;}});assert.match(invalid,/UUID/u);await openPort(a);await openPort(b);const port=await choosePort();await connect(a,b,port);
     const frame=[1,65,7,0,0,128,255],reply=[1,6,4,0];await send(a,'__lanPeer',frame);assert.deepEqual(await receive(b,'__lanClient',frame.length),frame);await send(b,'__lanClient',reply);assert.deepEqual(await receive(a,'__lanPeer',reply.length),reply);report.stages.push({stage:'two-app-wire',port,frame,reply});
     for(const state of apps)assert.deepEqual(fs.readFileSync(path.join(state.user,'Saves/options.cfg')),state.optionsAtMenu); // LAN 송수신 자체는 사용자 설정 BYTE를 쓰지 않는다.
@@ -75,6 +106,7 @@ try {
         assert.deepEqual(Object.fromEntries(Object.keys(expected).map((key)=>[key,settings.values[key]])),expected); // 정상 Quit의 Settings.save는 전체 기본 키도 저장하므로 최종 비교는 기존 설정값의 보존이다.
         report.stages.push({stage:'settings-preserved',name:state.name,networkBytesUnchanged:true,values:expected});
     }report.ok=true;
+    }
 }catch(error){report.error=error.stack??String(error);process.exitCode=1;}finally{
     for(const state of apps){if(state.child?.exitCode===null)state.child.kill();if(state.exit)await state.exit;await state.browser?.close().catch(()=>{});report.errors.push(...state.errors);}
     report.apps=apps.map(({name,pid,authority,stderr,stdout,errors})=>({name,pid,authority,stderr,stdout,errors}));fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2),'utf8');console.log(JSON.stringify({output,ok:report.ok,error:report.error,stages:report.stages}));
