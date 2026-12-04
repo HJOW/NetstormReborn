@@ -56,6 +56,8 @@ public sealed partial class ClientHostGame
     private void PublishNativeCameraWorldView(HostSession session)
     {
         if (!ReferenceEquals(_missionSession, session)) throw new InvalidOperationException("카메라 뷰의 실제 미션 Session 불일치");
+        // 메타는 같은 표면을 쓰지만 일반 미션의 연소·효과 Session은 갖지 않는다.
+        if (_surfaceGlobals.Storage.OwnerMode.Challenge) { PublishNativeMetaCameraWorldView(session); return; }
         var burning = _missionBurning ?? throw new InvalidOperationException("카메라 뷰의 실제 입자 장치 미연결");
         var audio = _missionAudio ?? throw new InvalidOperationException("카메라 뷰의 실제 음향 장치 미연결");
         HostCameraWorldView.Publish(_surfaceGlobals, session, NativeMapView(), () => NativeRenderer, burning.BindCurrentView, audio.SetView);

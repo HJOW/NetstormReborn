@@ -60,6 +60,8 @@ public sealed class ClientNativeMetaWorldGameTests
             Assert.Equal(16, gameplay.Camera.RendererView.Pixels[0]);
             // 같은 현재 메타 모드와 Game의 실제 표면에 카메라를 전달한다.
             game.PublishNativeMetaCameraWorldView(session);
+            // 제품 프레임의 기존 카메라 진입점도 메타 표면을 선택하며 미션 연소를 요구하지 않는다.
+            typeof(ClientHostGame).GetMethod("PublishNativeCameraWorldView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, [session]);
             Assert.Equal(gameplay.Camera.Snapshot.Pixels[0], surface.Storage.CurrentDisplayView().CameraX);
             surface.Storage.OwnerMode.Challenge = false;
             Assert.Throws<InvalidOperationException>(() => game.PublishNativeMetaCameraWorldView(session));
