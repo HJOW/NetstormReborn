@@ -55,7 +55,12 @@ export class CampaignGameWorld {
         const input = { ...services, gameplayGlobals: this.#gameplay, install: { ...services?.install, resetCamera: () => this.resetCampaignCamera() },
             deletion: { ...services?.deletion, selected: () => this.#gameplay.selection.selected & 0xffff, emit: (event) => {
                 if (event.effect === SQUID_DESTROY_EFFECT.clearSelection) { this.clearSelection(); return; }
-                if (typeof otherDeletion !== 'function') throw new Error('GameWorld의 다른 파생 삭제 효과 미연결'); otherDeletion(event);
+                // 앱 외곽의 현재 풀을 얻을 수 있을 때만 실제 TYPE를 덧붙인다. 생성 실패 정리에서는 아직 Session을 받기 전일 수 있다(CP1447, E1731).
+                if (typeof otherDeletion !== 'function') {
+                    const pool = this.#session?.core().pool ?? services?.surfaceStorage?.pool;
+                    throw new Error(`GameWorld의 다른 파생 삭제 효과 미연결: effect=${event.effect} sid=${event.sid}${pool ? ` type=${pool.slot(event.sid)[10]}` : ''}`);
+                }
+                otherDeletion(event);
             } } };
         try {
             this.#session = new RawCampaignSession(assets, files, fort, mission, input);

@@ -74,7 +74,8 @@ export class RawCampaignSessionRuntime {
             contentNotice: (parent, form, reason) => { this.#live(); module(o, 'contentNotice', '현재 내용물 통지 몸체 미설치').notice(parent, form, reason); },
             capturedContent: (parent, previous) => { this.#live(); module(o, 'priestTakenNotice', '현재 사제 포획 안내 몸체 미설치').notify(parent, previous); },
             gumpNotice: o.services.gumpNotice,
-            assets: { ...assets, emit: (event) => { this.#live(); if (event.effect === SQUID_DESTROY_EFFECT.transmit) { o.world.transmitDeletion(event.sid, event.flags); return; } if (typeof other !== 'function') throw new Error('실제 세션의 다른 파생 삭제/선택 효과 미연결'); other(event); } },
+            // 누락 경계에서는 같은 현재 풀의 TYPE와 효과/SID를 남긴다. 연결된 부모의 오류와 삭제 순서는 그대로 전달한다(CP1447, E1731).
+            assets: { ...assets, emit: (event) => { this.#live(); if (event.effect === SQUID_DESTROY_EFFECT.transmit) { o.world.transmitDeletion(event.sid, event.flags); return; } if (typeof other !== 'function') throw new Error(`실제 세션의 다른 파생 삭제/선택 효과 미연결: effect=${event.effect} sid=${event.sid} type=${c.pool.slot(event.sid)[10]}`); other(event); } },
             // 감시자(watcher)의 가상 표로 부모 삭제 통지(VT+34)를 고른다. 원문 Native(RawSurfaceStorage::NotifyDependency·NotifyAssetDependency)와 같다: (2026-11-22 WB04-E1215)
             //  - 자산 83개 VT 중 0x509148·0x509210·0x50eb98 은 현재 자산을 flags 0 으로 가상 삭제한다(Factory 업그레이드 그림이 건물 파괴로 함께 지워지는 경로),
             //  - 비행장 홈 세 VT(0x509930·0x5099e8·0x509aa0)는 홈 통지(훨리베이스·맨 오 워)이며, 나머지 자산 VT 는 빈 반환이다.

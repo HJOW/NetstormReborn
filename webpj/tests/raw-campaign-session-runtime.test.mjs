@@ -49,7 +49,16 @@ test('Session Runtime: 서비스 삭제 표와 초기 함수는 값 복사하며
 });
 
 test('Session Runtime: 빈 Form/선택 함수는 최초 연결 위치에서 실패하고 다른 삭제 효과도 성공으로 대체하지 않는다', () => {
-    const o = owner(); before(o); o.services.dependencyTransmit = null; o.connectWorldRuntimeHooks(); try { assert.throws(() => o.worldHooks.formTransmit(1, 2), /cpp:1629/); assert.throws(() => o.worldHooks.assets.selected(), /cpp:1630/); assert.throws(() => o.worldHooks.assets.emit({ effect: 'other' }), /다른 파생 삭제/); assert.equal(o.worldHooks.gumpNotice, undefined); } finally { o.dispose(); }
+    const o = owner(); before(o); o.services.dependencyTransmit = null; o.connectWorldRuntimeHooks(); try {
+        assert.throws(() => o.worldHooks.formTransmit(1, 2), /cpp:1629/); assert.throws(() => o.worldHooks.assets.selected(), /cpp:1630/);
+        // 오류를 낸 실제 객체와 쓰기 전 풀 사본으로 현재 TYPE 진단/무변경을 확인한다.
+        const sid = actor(o), raw = o.core.pool.physical(sid), before = o.core.pool.bytes();
+        assert.throws(() => o.worldHooks.assets.emit({ sid, effect: 'other' }), new RegExp(`다른 파생 삭제/선택 효과 미연결: effect=other sid=${sid} type=75$`, 'u'));
+        assert.deepEqual(o.core.pool.bytes(), before);
+        raw[10] = 109;
+        assert.throws(() => o.worldHooks.assets.emit({ sid, effect: 'another' }), new RegExp(`effect=another sid=${sid} type=109$`, 'u'));
+        assert.equal(o.worldHooks.gumpNotice, undefined);
+    } finally { o.dispose(); }
 });
 
 test('Session Runtime: 삭제는 현재 World 공용+58을 쓰며 훅을 준비한 것만으로 방송을 게시하지 않는다', () => {

@@ -2014,6 +2014,15 @@ test('CampaignGameWorld TheWarBegins: 지연 생성과 실제 로그인 준비',
         const session = world.session(); assert.equal(gameplay.requireSession(), session); assert.equal(world.cameraGlobals(), gameplay.camera());
         assert.ok(world.factoryDisplay() instanceof RawCampaignFactoryDisplay); assert.equal(session.loaded, false); assert.equal(world.connecting, false);
         assert.deepEqual(world.mapView(), { left: 0, top: 28, right: 640, bottom: 480 });
+        // 실제 앱 외곽의 미연결 효과도 같은 현재 Pool/SID/TYPE로 진단하고 객체는 기존 삭제기로 반납한다(CP1447, E1731).
+        {
+            const core = session.core(), sid = session.world().create(108, 2), free = core.pool.freeCount;
+            try {
+                assert.throws(() => core.forms.hooks().emit({ sid, flags: 0, effect: 'unbound-effect' }), new RegExp(`GameWorld의 다른 파생 삭제 효과 미연결: effect=unbound-effect sid=${sid} type=108$`, 'u'));
+                assert.equal(core.pool.freeCount, free); assert.equal(core.pool.slot(sid)[11] & 1, 0);
+            } finally { session.world().destroy(sid, 0x10); }
+            assert.equal(core.pool.freeCount, free + 1);
+        }
         // 아직 로그인하지 않은 같은 World도 창 크기 변경에 현재 표면을 갱신할 수 있다.
         world.resize(800, 600); assert.deepEqual(world.mapView(), { left: 0, top: 28, right: 800, bottom: 600 });
         world.resize(640, 480); views.length = 0; dirty.length = 0; world.takeChanged();

@@ -23,6 +23,29 @@ function scene(extra = {}) { const o = owner(extra); before(o); o.connectWorldDe
 // 정적 가상 선택 입력을 같은 실제 풀에 쓴다. Pop/생산/게임 행동은 실행하지 않는다.
 function image(o, sid, type, vt) { const raw = o.core.pool.physical(sid); raw[10] = type; put(raw, 0, vt, 4); return raw; }
 
+test('CP1447 메타108/109/161은 기존 Session 공통 VT 경로로 실제 Pre/Post와 같은 SID 반납을 마친다', () => {
+    // 같은 실제 소유자·공통 삭제 몸체와 원래 메서드를 빌려 순서와 반납을 함께 관찰한다.
+    const o = scene({ deletion: { selected: () => 0, emit: forbidden } }), common = o.world.commonDeletion, calls = [];
+    const pre = common.preDestroy, post = common.postDestroy;
+    // 호출 기록 뒤에도 기존 공통 삭제 몸체를 실행하며 깊이/공간/풀 반납을 대체하지 않는다.
+    common.preDestroy = function (sid, flags) { calls.push(['pre', sid, flags, o.core.pool.slot(sid)[10]]); return pre.call(this, sid, flags); };
+    common.postDestroy = function (sid, flags) { calls.push(['post', sid, flags, o.core.pool.slot(sid)[10]]); return post.call(this, sid, flags); };
+    try {
+        assert.equal(o.core.destroy.pool, o.core.pool);
+        // 실제108 생성자의 VT는 유지하고 TYPE만 CP1447의 세 고정 입력으로 바꾸어 같은 분배기에 준다. 실제 메타 로그인은 실행하지 않는다.
+        for (const type of [108, 109, 161]) {
+            // 삭제 전후의 같은 풀 여유와 현재 생성 슬롯이다.
+            const free = o.core.pool.freeCount, sid = o.world.create(108, 2), raw = o.core.pool.physical(sid);
+            raw[10] = type; assert.equal(new DataView(raw.buffer, raw.byteOffset).getUint32(0, true), 0x50c9f0);
+            assert.equal(o.core.pool.freeCount, free - 1); calls.length = 0;
+            assert.equal(o.worldHooks.destroy(sid, 0x10, o.worldHooks.assets), true);
+            assert.deepEqual(calls, [['pre', sid, 0x10, type], ['post', sid, 0x10, type]]);
+            assert.equal(o.core.pool.freeCount, free); assert.equal(o.core.pool.slot(sid)[11] & 1, 1);
+            assert.equal(o.core.destroy.preDepth, 0); assert.equal(o.core.destroy.postDepth, 0);
+        }
+    } finally { common.preDestroy = pre; common.postDestroy = post; o.dispose(); }
+});
+
 test('Session 자산 삭제: 선행/반복/반납과 훅 값 구성의 Pool·난수 무효과', () => {
     const o = owner(); try { assert.throws(() => o.connectWorldDeletion(), /초기화 전/); before(o); const bytes = o.core.pool.bytes(); const seed = o.random.state; o.connectWorldDeletion(); assert.equal(o.deletionModules.ready, true); assert.equal(o.worldHooks.destroy, o.deletionModules.destroy); assert.equal(typeof o.worldHooks.assets.emit, 'function'); assert.deepEqual(o.core.pool.bytes(), bytes); assert.equal(o.random.state, seed); assert.throws(() => o.connectWorldDeletion(), /반복/); assert.throws(() => o.gameplayGlobals.requireSession(), /미연결/); } finally { o.dispose(); } assert.throws(() => o.connectWorldDeletion(), /반납/); assert.throws(() => o.deletionModules.emit({ sid: 0, flags: 0, effect: E.preDestroy }), /반납/);
 });
