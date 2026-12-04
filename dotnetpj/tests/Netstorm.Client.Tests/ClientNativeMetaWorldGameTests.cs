@@ -6,6 +6,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Client.Player;
 using Netstorm.Client.Scripting;
+using Netstorm.Core.Original;
 
 // State19의 메타 World가 현재 Client 물리를 인계받는지 검사한다.
 namespace Netstorm.Client.Tests;
@@ -41,8 +42,15 @@ public sealed class ClientNativeMetaWorldGameTests
             ClientPlayerRuntime.Initialize(gameplay); surface.Storage.OwnerMode.Challenge = true; Assert.True(challenge.Prepare());
             gameplay.CoreData.Select(gameplay.Player, 1, 1, 1); gameplay.Authority.Server = false;
             BinaryPrimitives.WriteUInt32LittleEndian(local.State.Current.Span, 19);
+            gameplay.World.MissionPost = false; gameplay.World.Editor = 0;
+            resources.Templates.Install(1, new FortTemplate(), "meta.fort"); var stream = resources.Templates.CreateSection(1, "CoreData");
+            byte[] fortCore = [0xe8, 3, 33, 0, 7, 5, 0x21, 0x43, 0x65, 0x87]; resources.Templates.WriteSection(stream, fortCore);
+            // 검사 전용 색표를 같은 실제 Game 소유자에 준비한다.
+            var colors = game.ColorSortInput; colors.CaptureWithPrimary(screen.LogicalPalette, new byte[0x3800]);
+            colors.OwnerTables.Initialize(colors.Primary, surface.Storage.Types.Count, 82, new()); colors.Rebuild(0);
             byte[] players = gameplay.PlayerRecords.Records.ToArray(); Memory<byte> core = gameplay.CoreData.Current;
-            var session = game.PrepareNativeMetaWorld(); var runtime = Field<HostMissionRuntime>("_missionRuntime");
+            game.BindNativeMetaStateHooks().LoadCore!(1, 0); var session = gameplay.RequireSession();
+            var runtime = Field<HostMissionRuntime>("_missionRuntime"); Assert.Equal(fortCore, gameplay.CoreData.Cached());
             Assert.Same(session, gameplay.RequireSession()); Assert.Same(surface.Storage.Pool, session.Pool);
             Assert.Same(resources.Templates, session.Templates); Assert.True(core.Equals(gameplay.CoreData.Current));
             Assert.Equal(players, gameplay.PlayerRecords.Records.ToArray()); Assert.False(session.NativeLoaded);
@@ -56,10 +64,7 @@ public sealed class ClientNativeMetaWorldGameTests
             surface.Storage.OwnerMode.Challenge = false;
             Assert.Throws<InvalidOperationException>(() => game.PublishNativeMetaCameraWorldView(session));
             surface.Storage.OwnerMode.Challenge = true;
-            // 검사 전용 색표를 같은 실제 Game 소유자에 준비하고 메타 수집기를 한 번 연결한다.
-            var colors = game.ColorSortInput; colors.CaptureWithPrimary(screen.LogicalPalette, new byte[0x3800]);
-            colors.OwnerTables.Initialize(colors.Primary, surface.Storage.Types.Count, 82, new()); colors.Rebuild(0);
-            game.PrepareNativeMetaWorldDrawing(session);
+            // State19 Core 장치가 같은 Session에 실제 표시기를 준비했다.
             Assert.NotNull(Field<object>("_worldSprites"));
             _ = session.CollectWorldDrawing(new ScreenRect(0, 0, 640, 480));
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeMetaWorldDrawing(session));

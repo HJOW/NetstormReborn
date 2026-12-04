@@ -31,7 +31,7 @@ public sealed partial class ClientHostGame
         Request = next => EnsureNativeStateDispatcher().Request(next),
         SelectCore = (owner, templateOwner) => _gameplay.CoreData.Select(_gameplay.Player, _surfaceGlobals.Storage.OwnerMode.Challenge ? 1u : 0u, owner, templateOwner),
         CurrentFortPath = PrepareNativeMetaFortPath, LoadFort = LoadNativeMetaFort,
-        LoadCore = (owner, minimum) => { ReadNativeMetaFortCore(owner, minimum); _ = PrepareNativeMetaWorld(); },
+        LoadCore = (owner, minimum) => { ReadNativeMetaFortCore(owner, minimum); var session = PrepareNativeMetaWorld(); PrepareNativeMetaWorldDrawing(session); },
         Hud = (command, mode, _, _) => (_mainMenu ?? throw new InvalidOperationException("State19 HUD의 실제 트리 없음")).Tree.Input.Route(command, mode, 0, true),
         WallSeconds = _surfaceGlobals.WallSeconds, LoadNewsTime = LoadNativeChatNewsTime,
         BattleChannel = RefreshNativeMetaBattleChatMode,
