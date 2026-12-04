@@ -20,3 +20,5 @@ E1703~E1705 묶음 Electron 전체801/801(600.7847619초, 실패·취소·미실
 ## 남은 연결
 
 현재 단위는 host OS/MessagePort adapter다. renderer 동기 폴링 adapter·현재 Registry 슬롯12·지연 FIFO·observer/receiver·LocalAddress·앱 내장 Root 탐색은 EL-9b6b/c에 남는다. `LocalUdpTransport` 대응표는 이 단위만으로 port로 올리지 않는다. 전체 LAN 로비·전투 완료로도 판정하지 않는다.
+
+후속 E1707: 실제 CPP UDP13관측에 맞춰 Client 직접 send는10057, 오류10040의 source는 실제 송신자 보존, 송신 상한은 선언WORD65535로 교정했다. Root 기본 계약은 유지하며 해당 단위의 과거 검사 결과는 위 기록대로 보존한다. [현행 근거](elecpj-local-udp-owner-1707-20261204.md).

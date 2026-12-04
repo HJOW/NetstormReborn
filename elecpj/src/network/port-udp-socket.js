@@ -1,5 +1,6 @@
 // 보호 MessagePort의 실제 UDP 완료를 브라우저의 폴링 장치로 맞춘다. Node/OS 객체는 받지 않는다.
 const CAPACITY=4096; // Client recvfrom의 물리 상한이며 데이터그램끼리 합치지 않는다.
+const WRITE_CAPACITY=65535; // CPP의 송신 선언WORD이며 수신 버퍼 크기로 송신을 제한하지 않는다.
 // 실제 바이트 폭을 확인하고 호출자의 후속 변경과 소유권을 분리한다.
 function copy(value,size=null) { if(!(value instanceof Uint8Array)||(size!==null&&value.length!==size))throw new TypeError('UDP 실제 BYTE 입력 필요');return value.slice(); }
 
@@ -38,7 +39,7 @@ export class PortUdpSocket {
     }
     // 실제 OS 송신 callback 결과만 반환하고 요청의 바이트/목적지를 소유 복사한다.
     async #send(input,destination) {
-        this.#check();if(!(input instanceof Uint8Array)||input.length>CAPACITY)throw new RangeError('UDP 실제 송신 물리 범위');if(this.#closed){this.#error=10038;return-1;}
+        this.#check();if(!(input instanceof Uint8Array)||input.length>WRITE_CAPACITY)throw new RangeError('UDP 실제 송신 물리 범위');if(this.#closed){this.#error=10038;return-1;}
         const length=input.length,value=await this.#request({op:destination===null?'udpWrite':'udpSendTo',socket:this.#id,bytes:input.slice(),...(destination===null?{}:{address:copy(destination,20)})});
         if(!Number.isInteger(value?.count)||value.count< -1||value.count>length||!Number.isInteger(value.error))throw new RangeError('UDP host 실제 송신 응답 범위');if(!this.#closed)this.#error=value.error;return value.count;
     }

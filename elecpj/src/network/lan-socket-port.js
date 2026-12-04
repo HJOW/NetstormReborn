@@ -41,6 +41,8 @@ export class LanSocketPort {
     async openDatagram(port) { const state=await this.#request({op:'udpOpen',port});if(this.#closed)throw new Error('LAN UDP bind 완료 전 문서가 종료됐습니다.');const device=new PortUdpSocket(state,(message)=>this.#request(message),()=>this.#devices.delete(device));this.#devices.add(device);return device; }
     // OS 첫 IPv4의 복사/대응 오류만 받고 DNS 함수/Node 객체는 공개하지 않는다.
     async resolveName(name) { if(typeof name!=='string')throw new TypeError('LAN 실제 이름 문자열 필요');const result=await this.#request({op:'resolveName',name});if(!Number.isInteger(result?.error)||result.error<0||!((result.address===null&&result.error!==0)||(result.address instanceof Uint8Array&&result.address.length===4&&result.error===0)))throw new TypeError('LAN 실제 이름 조회 응답 형식');return{address:result.address?.slice()??null,error:result.error}; }
+    // UDP 자기 주소는 main의 실제 hostname 첫IPv4만 조회하며 OS 이름/Node 객체를 renderer에서 선택하지 않는다.
+    async resolveLocalAddress() { const result=await this.#request({op:'localAddress'});if(!Number.isInteger(result?.error)||result.error<0||!((result.address===null&&result.error!==0)||(result.address instanceof Uint8Array&&result.address.length===4&&result.error===0)))throw new TypeError('LAN 실제 자기 주소 응답 형식');return{address:result.address?.slice()??null,error:result.error}; }
     // 문서 종료에서 pending 결과를 성공으로 바꾸지 않고 host 포트 종료/실제 자원 반납을 유발한다.
     dispose(error=new Error('LAN 문서 MessagePort가 종료됐습니다.')) {
         if(this.#closed)return;this.#closed=true;this.#port.removeEventListener('message',this.#message);this.#port.removeEventListener('messageerror',this.#error);this.#port.close();

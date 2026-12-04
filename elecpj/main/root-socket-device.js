@@ -174,13 +174,14 @@ class RootSocketDevice {
         while(count<bytes.length&&record.chunks.length){const chunk=record.chunks[0],size=Math.min(bytes.length-count,chunk.length);bytes.set(chunk.subarray(0,size),count);count+=size;record.bytes-=size;if(size===chunk.length)record.chunks.shift();else record.chunks[0]=chunk.subarray(size);}
         if(record.bytes<READ_LOW_WATER&&record.native.isPaused()&&!record.closed)record.native.resume();return count;
     }
-    // 한 데이터그램만 소비하며 짧은 출력은 WSAEMSGSIZE로 버린다. 대기/비UDP는 출력 주소를 보존한다.
-    receiveDatagram(output, source) {
+    // 한 데이터그램만 소비한다. Root는 짧은 출력의 주소를0으로 두고 Client는 recvfrom의 실제 송신자를 유지한다.
+    receiveDatagram(output, source, preserveTruncatedSource=false) {
         if(!(this.#flags&0x220))return 0;
+        if(typeof preserveTruncatedSource!=='boolean')throw new TypeError('UDP 수신 오류 주소 보존은 논리값이어야 합니다.');
         const bytes=byteInput(output),address=addressInput(source),ready=this.#ready(false);if(ready<=0)return ready;
         const record=this.#record;if(record.kind!=='udp')return this.#fail(10022);
         const packet=record.chunks.shift();record.bytes-=packet.bytes.length;address.fill(0);
-        bytes.set(packet.bytes.subarray(0,bytes.length));if(packet.bytes.length>bytes.length)return this.#fail(10040);
+        bytes.set(packet.bytes.subarray(0,bytes.length));if(preserveTruncatedSource)address.set(packet.source);if(packet.bytes.length>bytes.length)return this.#fail(10040);
         address.set(packet.source);return lan(address.subarray(4,8))?packet.bytes.length:0;
     }
     // 실제 UDP 송신 callback의 길이/오류를 기다린다. 입력/목적지는 OS 호출 전에 소유 복사한다.
@@ -196,9 +197,9 @@ class RootSocketDevice {
             try{record.native.send(data,(address[2]<<8)|address[3],Array.from(address.subarray(4,8)).join('.'),complete);}catch(error){complete(error);}
         });
     }
-    // Node write false도 이미 받아 둔 BYTE다. 그 입력은 복사해 caller의 후속 버퍼 이동과 분리하며 다음 쓰기만 drain까지0으로 대기한다.
-    send(input) {
-        const bytes=byteInput(input),record=this.#record;if(!this.isOpen())return this.#fail(10038);if(record.errorCode)return this.#fail(record.errorCode);if(record.kind==='udp')return this.#fail(10039);if(record.kind!=='tcp'||!record.connected||record.nativeClosed||record.native.writableEnded)return this.#fail(10057);
+    // Node write false도 이미 받아 둔 BYTE다. Node가 제공하지 않는 연결 없는 UDP send는 Root10039/Client10057 계약으로 대응한다.
+    send(input, unconnectedDatagramError=10039) {
+        const bytes=byteInput(input),record=this.#record;if(!this.isOpen())return this.#fail(10038);if(record.errorCode)return this.#fail(record.errorCode);if(record.kind==='udp'){if(unconnectedDatagramError!==10039&&unconnectedDatagramError!==10057)throw new RangeError('UDP 직접 송신의 판본별 오류 범위');return this.#fail(unconnectedDatagramError);}if(record.kind!=='tcp'||!record.connected||record.nativeClosed||record.native.writableEnded)return this.#fail(10057);
         if(!bytes.length)return 0;if(record.native.writableNeedDrain){this.#error=10035;return 0;}
         try{record.native.write(Buffer.from(bytes));return bytes.length;}catch(error){return this.#fail(socketError(error));}
     }

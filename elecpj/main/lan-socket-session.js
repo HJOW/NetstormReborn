@@ -3,9 +3,10 @@
 'use strict';
 const {RootSocketDevice}=require('./root-socket-device.js'); // 같은 실제 LAN TCP/UDP·부분 IO/최종 OS 닫힘 구현이다.
 const {resolveLanIpv4Name}=require('./lan-name-resolver.js'); // OS 이름 조회는 현재 문서의 고정 연산에서만 실행한다.
+const {hostname}=require('node:os'); // UDP LocalAddress는 renderer가 준 이름이 아니라 실제 자기 hostname을 사용한다.
 // 원문의 정상22+pending31과 listener를 수용하되 악성 요청의 무한 자원 생성을 막는다.
 const SOCKET_LIMIT=64, REQUEST_LIMIT=64, BYTE_LIMIT=100000, READ_LIMIT=65535;
-const DATAGRAM_LIMIT=4096; // Client UDP의 단일 수신/송신 물리 상한이며 TCP 스트림 크기와 구별한다.
+const DATAGRAM_LIMIT=4096,DATAGRAM_WRITE_LIMIT=65535; // UDP 수신 물리4096과 송신 선언WORD를 구별한다. 큰 실제 UDP 송신 실패는 OS가 결정한다.
 // 실제 고정 메시지 키만 받는다. prototype/클래스/여분 필드는 Node 인자로 전달하지 않는다.
 function shape(value,keys) { return value&&typeof value==='object'&&!Array.isArray(value)&&Object.getPrototypeOf(value)===Object.prototype&&Object.keys(value).length===keys.length&&keys.every((key)=>Object.hasOwn(value,key)); }
 // TCP 게임 포트/UDP 목적지 포트는 유효 WORD 비영 범위다. UDP bind만 별도로0을 허용한다.
@@ -30,10 +31,11 @@ function request(value) {
     if(!value||!Number.isInteger(value.id)||value.id<1||value.id>0xffffffff)throw new RangeError('LAN 요청 식별자 범위');
     const base=['id','op'];if(value.op==='udpOpen'){if(!shape(value,[...base,'port'])||!Number.isInteger(value.port)||value.port<0||value.port>65535)throw new RangeError('LAN UDP bind 포트 WORD 범위');}
     else if(value.op==='udpRead'){if(!shape(value,[...base,'socket','size'])||!Number.isInteger(value.size)||value.size<1||value.size>DATAGRAM_LIMIT)throw new RangeError('LAN UDP 수신 물리 범위');}
-    else if(value.op==='udpWrite'||value.op==='udpSendTo'){if(!shape(value,[...base,'socket','bytes',...(value.op==='udpSendTo'?['address']:[])])||!(value.bytes instanceof Uint8Array)||value.bytes.length>DATAGRAM_LIMIT)throw new RangeError('LAN UDP 송신 물리 범위');if(value.op==='udpSendTo')udpAddress(value.address);}
+    else if(value.op==='udpWrite'||value.op==='udpSendTo'){if(!shape(value,[...base,'socket','bytes',...(value.op==='udpSendTo'?['address']:[])])||!(value.bytes instanceof Uint8Array)||value.bytes.length>DATAGRAM_WRITE_LIMIT)throw new RangeError('LAN UDP 송신 물리 범위');if(value.op==='udpSendTo')udpAddress(value.address);}
     else if(value.op==='listen'){if(!shape(value,[...base,'port']))throw new TypeError('LAN listen 메시지 형식');portNumber(value.port);}
     else if(value.op==='listenClient'){if(!shape(value,[...base,'port','address']))throw new TypeError('LAN Client listen 메시지 형식');portNumber(value.port);bindAddress(value.address);}
     else if(value.op==='resolveName'){if(!shape(value,[...base,'name'])||typeof value.name!=='string')throw new TypeError('LAN 이름 조회 메시지 형식');}
+    else if(value.op==='localAddress'){if(!shape(value,base))throw new TypeError('LAN 자기 주소 메시지 형식');}
     else if(value.op==='connect'||value.op==='beginConnect'){if(!shape(value,[...base,'address']))throw new TypeError('LAN connect 메시지 형식');tcpAddress(value.address);}
     else if(['accept','status','close'].includes(value.op)){if(!shape(value,[...base,'socket']))throw new TypeError('LAN 현재 소켓 메시지 형식');}
     else if(value.op==='read'){if(!shape(value,[...base,'socket','size'])||!Number.isInteger(value.size)||value.size<1||value.size>READ_LIMIT)throw new RangeError('LAN 수신 크기/메시지 범위');}
@@ -73,13 +75,14 @@ class LanSocketSession {
         if(this.#requests.has(message.id)||this.#requests.size>=REQUEST_LIMIT){void this.dispose();return;}this.#requests.add(message.id);
         try{
             let result;if(message.op==='resolveName')result=await resolveLanIpv4Name(message.name);
+            else if(message.op==='localAddress')result=await resolveLanIpv4Name(hostname());
             else if(message.op==='udpOpen'||message.op==='listen'||message.op==='listenClient'||message.op==='connect'||message.op==='beginConnect')result=await this.#open(message);
             else{const socket=this.#socket(message.socket);
                 if(message.op!=='status'&&message.op!=='close'&&message.op.startsWith('udp')!==this.#datagrams.has(message.socket))throw new TypeError('LAN TCP/UDP 소켓 종류가 연산과 다릅니다.');
                 if(message.op==='status')result=this.#state(socket);
                 else if(message.op==='close'){this.#sockets.delete(message.socket);this.#datagrams.delete(message.socket);this.#close(socket);result={closed:true};}
-                else if(message.op==='udpRead'){const bytes=new Uint8Array(message.size),source=new Uint8Array(20),count=socket.receiveDatagram(bytes,source),error=socket.lastError();result={count,error,bytes:count>0?bytes.slice(0,count):count<0&&error===10040?bytes:new Uint8Array(0),source:source[0]===2?source:null};} // WSAEMSGSIZE도 recvfrom이 덮은 물리 접두는 후속 종료 통지를 위해 돌려준다.
-                else if(message.op==='udpSendTo'||message.op==='udpWrite'){const count=message.op==='udpSendTo'?await socket.sendTo(message.bytes,udpAddress(message.address)):socket.send(message.bytes);result={count,error:socket.lastError()};}
+                else if(message.op==='udpRead'){const bytes=new Uint8Array(message.size),source=new Uint8Array(20),count=socket.receiveDatagram(bytes,source,true),error=socket.lastError();result={count,error,bytes:count>0?bytes.slice(0,count):count<0&&error===10040?bytes:new Uint8Array(0),source:source[0]===2?source:null};} // WSAEMSGSIZE에서도 CPP Client처럼 덮인 접두와 실제 송신자를 종료 통지에 사용한다.
+                else if(message.op==='udpSendTo'||message.op==='udpWrite'){const count=message.op==='udpSendTo'?await socket.sendTo(message.bytes,udpAddress(message.address)):socket.send(message.bytes,10057);result={count,error:socket.lastError()};}
                 else if(message.op==='accept'){if(this.#sockets.size+this.#opening.size>=SOCKET_LIMIT)throw new RangeError('LAN 소켓 수 상한');const accepted=socket.accept();result=accepted.result===1?{count:1,...this.#publish(accepted.device)}:{count:accepted.result,error:socket.lastError()};}
                 else if(message.op==='read'){const bytes=new Uint8Array(message.size),count=socket.receive(bytes);result={count,error:socket.lastError(),bytes:count>0?bytes.slice(0,count):new Uint8Array(0)};}
                 else if(message.op==='write'){const count=socket.send(message.bytes);result={count,error:socket.lastError()};}

@@ -1,0 +1,14 @@
+{
+  "kind": "CPP LocalUdpTransport actual loopback owner",
+  "cppBase": "5756ffd5f",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 13,
+  "sha256": "8a6ef1ede927021a970c843d189674c3ec104f0dce9a9359d2d44558080bf622",
+  "inputs": {
+    "cpppj/src/client/LocalUdpTransport.cpp": "e4d4cf2b766944d9eff2a59fa36bd5cb0efdfc3cd88d820633178ac70344b74b",
+    "cpppj/src/client/LocalUdpTransport.h": "b4c6042624716a426d450cdebc77fb36d2e0fb6d5ead70c213a2ac5aea7f1e13",
+    "elecpj/tools/udp-owner-probe.cpp": "87274b2e0fb28315e3fb3b73353db7b8af4d82e409c466a0e09a4380bee1f1a6",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}

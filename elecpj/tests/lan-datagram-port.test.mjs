@@ -30,8 +30,8 @@ test('renderer UDP 빈 패킷의0은 실제 source를 갱신하고 미도착0은
 
 test('renderer UDP 짧은 실제 수신의10040은 덮인 접두를 보존하고 후속 패킷을 합치지 않는다',async(t)=>{
     const s=scene(t),a=await s.channel.openDatagram(0),b=await s.channel.openDatagram(0),output=new Uint8Array(2).fill(99),source=new Uint8Array(20).fill(77);
-    assert.equal(await a.sendTo(Uint8Array.of(1,2,3),address(b)),3);assert.equal(await a.sendTo(Uint8Array.of(8),address(b)),1);assert.equal(await until(()=>b.receiveDatagram(output,source)),-1);assert.equal(b.lastError(),10040);assert.deepEqual([...output],[1,2]);assert.deepEqual([...source],Array(20).fill(77));
-    assert.equal(await until(()=>b.receiveDatagram(output,source)),1);assert.deepEqual([...output],[8,2]);assert.equal(b.lastError(),10040);assert.equal(source[0],2);assert.equal(await a.send(Uint8Array.of(1)),-1);assert.equal(a.lastError(),10039);
+    assert.equal(await a.sendTo(Uint8Array.of(1,2,3),address(b)),3);assert.equal(await a.sendTo(Uint8Array.of(8),address(b)),1);assert.equal(await until(()=>b.receiveDatagram(output,source)),-1);assert.equal(b.lastError(),10040);assert.deepEqual([...output],[1,2]);assert.equal(source[0],2);assert.deepEqual([...source.subarray(4,8)],[127,0,0,1]);
+    assert.equal(await until(()=>b.receiveDatagram(output,source)),1);assert.deepEqual([...output],[8,2]);assert.equal(b.lastError(),10040);assert.equal(source[0],2);assert.equal(await a.send(Uint8Array.of(1)),-1);assert.equal(a.lastError(),10057);
 });
 
 test('renderer UDP 물리4096BYTE는 한 번에 보존하며 다음 작은 데이터그램과 합치지 않는다',async(t)=>{
@@ -42,7 +42,7 @@ test('renderer UDP 물리4096BYTE는 한 번에 보존하며 다음 작은 데�
 
 test('renderer UDP 범위/외부 주소 거부와 개별 close는 다른 문서의 실제 소켓을 유지한다',async(t)=>{
     const a=scene(t),b=scene(t),one=await a.channel.openDatagram(0),two=await b.channel.openDatagram(0),outside=address(two);outside.set([8,8,8,8],4);
-    await assert.rejects(()=>one.sendTo(new Uint8Array(4097),address(two)),/물리/u);await assert.rejects(()=>one.sendTo(Uint8Array.of(1),outside),/LAN/u);assert.throws(()=>two.receiveDatagram(new Uint8Array(4097),new Uint8Array(20)),/범위/u);
+    await assert.rejects(()=>one.sendTo(new Uint8Array(65536),address(two)),/물리/u);await assert.rejects(()=>one.sendTo(Uint8Array.of(1),outside),/LAN/u);assert.throws(()=>two.receiveDatagram(new Uint8Array(4097),new Uint8Array(20)),/범위/u);
     const first=one.close();assert.equal(one.close(),first);await first;assert.equal(one.isOpen(),false);assert.equal(await one.send(Uint8Array.of(1)),-1);assert.equal(one.lastError(),10038);assert.equal(two.isOpen(),true);assert.equal(await two.sendTo(Uint8Array.of(7),address(two)),1);assert.equal(await until(()=>two.receiveDatagram(new Uint8Array(4),new Uint8Array(20))),1);
 });
 

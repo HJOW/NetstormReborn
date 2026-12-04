@@ -2702,3 +2702,7 @@ elecpj/tests/fixtures/lan-name-cpp-20261204.tsv.json text eol=lf
 elecpj/tools/tcp-listen-probe.cpp text eol=lf
 elecpj/tests/fixtures/tcp-listen-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/tcp-listen-cpp-20261204.tsv.json text eol=lf
+# UDP 실제 관측 도구/fixture의 바이트 해시를 Windows 체크아웃에서도 보존한다.
+elecpj/tools/udp-owner-probe.cpp text eol=lf
+elecpj/tests/fixtures/udp-owner-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/udp-owner-cpp-20261204.tsv.json text eol=lf

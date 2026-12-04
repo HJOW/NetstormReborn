@@ -17,3 +17,5 @@ lint와 제품 renderer/host 빌드를 통과했다(`elecpj/out/e1706-lint.log`,
 ## 남은 연결
 
 실제 현재12/공유 Registry·등록표·observer/수신/지연/종료와 CPP 관측은 EL-9b6b2(E1707), 앱 내장 Root 공지 수신/검색·문서 교체/reload/종료의 실제 창은 EL-9b6c다. 어댑터만으로 `LocalUdpTransport.cpp` 대응표를 port로 올리지 않는다.
+
+후속 E1707: 실제 CPP UDP13관측에 맞춰 Client 직접 send는10057, 오류10040의 source는 실제 송신자 보존, 송신 상한은 선언WORD65535로 교정했다. Root 기본 계약은 유지하며 해당 단위의 과거 검사 결과는 위 기록대로 보존한다. [현행 근거](elecpj-local-udp-owner-1707-20261204.md).

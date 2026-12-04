@@ -41,7 +41,7 @@ test('UDP 짧은 수신은10040으로 한 패킷만 버리고 후속 패킷과 �
     assert.equal((await s.call({op:'udpSendTo',socket:a.socket,bytes:Uint8Array.of(9),address:address(b)})).value.count,1);
     const short=await receive(s,b.socket,2);assert.equal(short.count,-1);assert.equal(short.error,10040);assert.deepEqual([...short.bytes],[1,2]);
     const next=await receive(s,b.socket,2);assert.equal(next.count,1);assert.equal(next.error,10040);assert.deepEqual([...next.bytes],[9]);
-    const write=await s.call({op:'udpWrite',socket:a.socket,bytes:Uint8Array.of(1)});assert.equal(write.ok,true);assert.equal(write.value.count,-1);assert.equal(write.value.error,10039);
+    const write=await s.call({op:'udpWrite',socket:a.socket,bytes:Uint8Array.of(1)});assert.equal(write.ok,true);assert.equal(write.value.count,-1);assert.equal(write.value.error,10057);
 });
 
 test('UDP 첫 bind부터SO_REUSEADDR를 사용하고 실제 충돌에서는 같은 옵션으로 재시도한 뒤 OS 오류를 공개한다',async(t)=>{
@@ -60,7 +60,7 @@ test('UDP 실제 브로드캐스트 송신 완료와 공유 bind를 지원한다
 
 test('UDP 외부 주소·프로토콜·폭·여분 키·TCP 장치 오용을 OS 연산 전에 거부한다',async(t)=>{
     const s=scene(t),udp=await open(s),publicAddress=address(udp,[8,8,8,8]),protocol=address(udp);protocol[16]=0x10;
-    const invalid=[{op:'udpOpen',port:-1},{op:'udpOpen',port:65536},{op:'udpOpen',port:0,path:'file'},{op:'udpRead',socket:udp.socket,size:4097},{op:'udpRead',socket:udp.socket,size:0},{op:'udpSendTo',socket:udp.socket,bytes:new Uint8Array(4097),address:address(udp)},{op:'udpSendTo',socket:udp.socket,bytes:new Uint8Array(1),address:publicAddress},{op:'udpSendTo',socket:udp.socket,bytes:new Uint8Array(1),address:protocol},{op:'udpSendTo',socket:udp.socket,bytes:new Uint8Array(1),address:new Uint8Array(19)},{op:'udpWrite',socket:udp.socket,bytes:Uint8Array.of(1),extra:true},{op:'read',socket:udp.socket,size:1},{op:'accept',socket:udp.socket}];
+    const invalid=[{op:'udpOpen',port:-1},{op:'udpOpen',port:65536},{op:'udpOpen',port:0,path:'file'},{op:'udpRead',socket:udp.socket,size:4097},{op:'udpRead',socket:udp.socket,size:0},{op:'udpSendTo',socket:udp.socket,bytes:new Uint8Array(65536),address:address(udp)},{op:'udpSendTo',socket:udp.socket,bytes:new Uint8Array(1),address:publicAddress},{op:'udpSendTo',socket:udp.socket,bytes:new Uint8Array(1),address:protocol},{op:'udpSendTo',socket:udp.socket,bytes:new Uint8Array(1),address:new Uint8Array(19)},{op:'udpWrite',socket:udp.socket,bytes:Uint8Array.of(1),extra:true},{op:'read',socket:udp.socket,size:1},{op:'accept',socket:udp.socket}];
     for(const request of invalid){const reply=await s.call(request);assert.equal(reply.ok,false);assert.equal(Object.hasOwn(reply,'value'),false);} // 각 거부 뒤 같은 세션/UDP 자원은 계속 살아 있어야 한다.
     assert.equal((await s.call({op:'status',socket:udp.socket})).value.open,true);
     const listener=new RootSocketDevice();assert.equal(await listener.listen(0),true);t.after(async()=>{listener.close();await listener.waitClosed();});const target=listener.localAddress();target.set([127,0,0,1],4);target[16]=0x10;
