@@ -127,6 +127,8 @@ public sealed class LocalTcpTransport : IDisposable
     /// <summary>수신 프레임을 같은 등록표에 분배하는 경계다. 세션 연결 때 둔다.</summary>
     private LocalMissionTransport.FrameDispatch? _dispatch;
 
+    /// <summary>같은 실제 소켓 노드의 패킷을 받는 현재 공통 분배기다.</summary>
+    private RawPacketDispatch? _packetReceiver;
     /// <summary>현재 송신 관찰기가 사용하는 실제 패킷 등록표다.</summary>
     private RawPacketDispatch? _packetObservers;
 
@@ -219,6 +221,18 @@ public sealed class LocalTcpTransport : IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         _packetObservers = dispatch ?? throw new ArgumentNullException(nameof(dispatch));
     }
+
+    /// <summary>현재 TCP 노드의 동일 연결로 수신할 실제 공통 분배기를 연결한다.</summary>
+    /// <remarks>호출자는 이 분배기의 close·release가 같은 TCP 소유자의 노드를 다루도록 연결해야 한다.</remarks>
+    public void RegisterPacketReceiver(RawPacketDispatch dispatch)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _packetReceiver = dispatch ?? throw new ArgumentNullException(nameof(dispatch));
+    }
+
+    /// <summary>같은 실제 노드와 가변 프레임을 공통 분배기로 넘기며 기존 단독 콜백도 지원한다.</summary>
+    private bool DispatchFrame(Node node, byte[] frame) => _packetReceiver is { } receiver
+        ? receiver.DispatchFrame(node.Connection, frame) : _dispatch?.Invoke(frame) == true;
 
     /// <summary>TCP 리스너만 연다. 바인드 주소는 와일드카드 또는 LAN IPv4 숫자 주소다.</summary>
     /// <param name="port">묶을 포트다. 0이면 OS가 고른다.</param>
@@ -649,7 +663,7 @@ public sealed class LocalTcpTransport : IDisposable
     private void Notify(Node node, byte type)
     {
         byte[] frame = [node.Version, type, 4, 0];
-        _dispatch?.Invoke(frame);
+        _ = DispatchFrame(node, frame);
     }
 
     /// <summary>실제 Poll에서만 접속·종료 깊이를 올린 뒤 상위 상태 조회에서 닫힌 소켓을 지운다.</summary>
@@ -781,7 +795,7 @@ public sealed class LocalTcpTransport : IDisposable
                 int count;
                 try
                 {
-                    count = node.Socket!.Receive(node.Input.ToArray(), before, required - before, SocketFlags.None);
+                    count = node.Socket!.Receive(CollectionsMarshal.AsSpan(node.Input).Slice(before, required - before), SocketFlags.None);
                 }
                 catch (SocketException exception) when (exception.SocketErrorCode == SocketError.WouldBlock)
                 {
@@ -812,7 +826,7 @@ public sealed class LocalTcpTransport : IDisposable
             node.Version = frame[0];
             if (Retired(frame[1]))
                 return true;
-            if (_dispatch?.Invoke(frame) != true)
+            if (!DispatchFrame(node, frame))
                 return false;
             if (node.Retired || node.Closed)
             {
