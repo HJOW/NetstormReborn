@@ -19,4 +19,15 @@ public sealed class LocalTcpNativeReleaseTests
         node.Depth = 1; Assert.Throws<InvalidOperationException>(() => tcp.ReleaseNativeConnection(node));
         node.Depth = 0; tcp.ReleaseNativeConnection(node); Assert.Null(tcp.Connection(10));
     }
+
+    /// <summary>이미 반납된 노드는 전체 닫기에서 과거 flags를 다시 쓰지 않는다.</summary>
+    [Fact]
+    public void CloseAllDoesNotChangeAlreadyReleasedNode()
+    {
+        using var server = new LocalTcpTransport(); using var tcp = new LocalTcpTransport();
+        server.Listen(0, "127.0.0.1"); Assert.True(tcp.Connect("127.0.0.1", server.ListeningPort(), 10));
+        var node = Assert.IsType<PacketConnection>(tcp.Connection(10)); uint flags = node.Flags;
+        tcp.CloseNativeConnection(node); tcp.ReleaseNativeConnection(node); tcp.CloseAll();
+        Assert.Equal(flags, node.Flags);
+    }
 }

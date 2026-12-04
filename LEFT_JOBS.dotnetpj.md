@@ -1,6 +1,6 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**2026-12-04 제품1.677(DN-ARC0-2·H-1f3a1 완료) · 별도 요청1.441 완료 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · 다음 순서: [0.1](#now) H-1f3a2~a5 → H-1f3b~c → H-1f4a~c → H-1g1~3 → H-2 → H-3 → R5-4c3c → R5-4c4 → R5-4d → R5-3 → R5-5 → R6 · 정기1.656 9,383통과·음향2미실행 · L2 1.175 0/34 · fixture635/PORT_MAP2,618줄 · cpppj 제품1444·ZIP1431(배포 제품1428)(DN 이식 기준1323 유지; MOD 계획 동기화1430) · DN 미구현 후속: 아크 스파이어 실제 회귀 DN-ARC0-3·튜토리얼 안내 DN-TUT-1~4·최초 Edit 로딩창 DN-EDLOAD-1~2·해상도/FSR DN-RES-1~4·출력 프레임 DN-FR-1~4·6개 언어 DN-LANG-1~4·모딩 MOD-1-CP·MOD-2~5·16차 DLSS 4.5 DN-DLSS-1~3**
+**2026-12-04 제품1.678(DN-ARC0-2·H-1f3a1 완료) · 별도 요청1.441 완료 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · 다음 순서: [0.1](#now) H-1f3a2~a5 → H-1f3b~c → H-1f4a~c → H-1g1~3 → H-2 → H-3 → R5-4c3c → R5-4c4 → R5-4d → R5-3 → R5-5 → R6 · 정기1.656 9,383통과·음향2미실행 · L2 1.175 0/34 · fixture635/PORT_MAP2,618줄 · cpppj 제품1444·ZIP1431(배포 제품1428)(DN 이식 기준1323 유지; MOD 계획 동기화1430) · DN 미구현 후속: 아크 스파이어 실제 회귀 DN-ARC0-3·튜토리얼 안내 DN-TUT-1~4·최초 Edit 로딩창 DN-EDLOAD-1~2·해상도/FSR DN-RES-1~4·출력 프레임 DN-FR-1~4·6개 언어 DN-LANG-1~4·모딩 MOD-1-CP·MOD-2~5·16차 DLSS 4.5 DN-DLSS-1~3**
 
 현행 인계는 이 문서가 기준이다. 정리 직전 전문과 1.440~1.564에 쌓인 문장(0.1 현재 위치와 최근 완료 1.509~1.544 문단, H-1f3a의 1.477~1.564 누적 문장, 요약표 `H-1f1c·H-1f2` 큰 셀, 4절 옛 집계, 6절 2026-12-02 2차 정리 기록과 정기 수치)은 [1.564 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261203-through-1564)에 있다. H-1f3a의 1.442~1.464·1.465~1.476 누적 상세는 [1.464](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261202-h1f3a-1464)·[1.476](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261203-h1f3a-1476) 상세 보관에, 1.416~1.439에 쌓인 문장은 [1.439 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261202-through-1439)에 있다. 그 이전 보관본과 각 보관본에 옮긴 것은 [6절](#dotnet-archive-log)이 안내한다. 단위 근거는 `docs/dotnet-canon-0NNN-*.md`·`docs/dotnet-canon-1NNN-*.md`(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md), 1.415는 [메뉴 높이](docs/main-menu-full-height-20261201.md))다. cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
@@ -22,7 +22,7 @@
 
 <a id="dotnet-pause-1274-20261129"></a><a id="resume-1394-1395"></a>
 
-**현재 위치(2026-12-04, 제품1.677).** H-1f1(후반 UI 장치·꼬리·최종 공개, 1.285~1.432)과 H-1f2(자동 Fort State, 1.433~1.439)를 닫았고 1.440~1.564는 H-1f3a(tail InstallUi와 여섯 준비 합동 복귀)를 진행했다. 1.442~1.511은 여섯 준비·Devastation 설치 위치·커서/HUD/월드 표시·내려놓기·복구 저장·입력 분배, 1.512~1.564는 Devastation 효과 표 선행과 메타 그림·Rig·메타맵 주기·장면·참가자/전투/NSInfo 패킷·항해 오류·객체 안내다. 주제별 범위는 아래 요약표, 단위별 수치·최초 실패는 각 단위 문서와 [1.564 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261203-through-1564)에 있다. 마지막 1.564는 객체 안내를 같은 실제 Gump·문자·스타일 트리의 별도 소유자(`HostObjectHintGump`)로 연결했다([근거](docs/dotnet-canon-1564-20261203.md)). 1.565에서 DN-ARC0-1을 완료하고 이웃 대응표 base를 CP1444로 올렸다([근거](docs/dotnet-canon-1565-20261204.md)). 현재 프레임/TYPE·권한/MissionPost·레벨·공간/플레어/피해·Runtime pin을 초기 사본이나 임시 owner로 대신하지 않는다. 정지/시간 메시지의 실제 키·Root/정기·로그인 호출자와 기존 펜스 정기/이웃 갱신 잔여는 R6/R11이다. R4 2/8·R5 2/5·L2 0/34·아직 플레이 불가·DN 기준1323 유지다.
+**현재 위치(2026-12-04, 제품1.678).** H-1f1(후반 UI 장치·꼬리·최종 공개, 1.285~1.432)과 H-1f2(자동 Fort State, 1.433~1.439)를 닫았고 1.440~1.564는 H-1f3a(tail InstallUi와 여섯 준비 합동 복귀)를 진행했다. 1.442~1.511은 여섯 준비·Devastation 설치 위치·커서/HUD/월드 표시·내려놓기·복구 저장·입력 분배, 1.512~1.564는 Devastation 효과 표 선행과 메타 그림·Rig·메타맵 주기·장면·참가자/전투/NSInfo 패킷·항해 오류·객체 안내다. 주제별 범위는 아래 요약표, 단위별 수치·최초 실패는 각 단위 문서와 [1.564 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261203-through-1564)에 있다. 마지막 1.564는 객체 안내를 같은 실제 Gump·문자·스타일 트리의 별도 소유자(`HostObjectHintGump`)로 연결했다([근거](docs/dotnet-canon-1564-20261203.md)). 1.565에서 DN-ARC0-1을 완료하고 이웃 대응표 base를 CP1444로 올렸다([근거](docs/dotnet-canon-1565-20261204.md)). 현재 프레임/TYPE·권한/MissionPost·레벨·공간/플레어/피해·Runtime pin을 초기 사본이나 임시 owner로 대신하지 않는다. 정지/시간 메시지의 실제 키·Root/정기·로그인 호출자와 기존 펜스 정기/이웃 갱신 잔여는 R6/R11이다. R4 2/8·R5 2/5·L2 0/34·아직 플레이 불가·DN 기준1323 유지다.
 
 **최근 완료(1.593~1.607).** 메타 참가자의 카메라·monitor·원본 섬 bitmap·실제 Session/CS·이름표·생성 장치를 현재 Game과 0x20 기본 분배기에 연결했다. 내부 복합 수송은 실제 Game 전역과 장기 시계로 생성·재결합할 수 있다. 원본 x86 섬 bitmap 12행 전체 픽셀과 실제 Game 수송·수신 경계를 검사했다. 세부와 각 검사 결과는 [1.593~1.600](docs/dotnet-canon-1600-20261204.md), [1.601](docs/dotnet-canon-1601-20261204.md), [1.605](docs/dotnet-canon-1605-20261204.md), [1.607](docs/dotnet-canon-1607-20261204.md) 및 번호별 단위 문서에 있다. 수송을 실제 World/로그인 수명에서 호출하는 부분은 남는다.
 
@@ -148,7 +148,9 @@
 
 **1.676 집중 검사 완료·정기 대기.** Game 검사 공통 전역 직렬화 후 집중7건이 통과했다. SDL 반복 실패와의 관계는 새 전체 회귀로 확인한다([진행](docs/dotnet-canon-1676-20261204.md)).
 
-**1.677 집중 검사 완료·완료.** 실제 TCP 연결·수락 노드를 공통 Registry와 메타 Source 수명에 등록하고 관련 8건이 통과했다([진행](docs/dotnet-canon-1677-20261204.md)).
+**1.677 완료.** 실제 TCP 연결·수락 노드를 공통 Registry와 메타 Source 수명에 등록하고 관련 8건이 통과했다([진행](docs/dotnet-canon-1677-20261204.md)).
+
+**1.678 완료.** 1.674에서 통과한 TCP 반납 후 flags 보존 회귀 검사를 커밋에 추가했다([진행](docs/dotnet-canon-1678-20261204.md)).
 
 **재개 순서(1.663 뒤).** [DN-ARC0-2](#arc-spire-zero-footprint)와 H-1f3a1은 완료했다. 다음은 **H-1f3a2 실제 수송 호출자·메타 수신 선행** → H-1f3a3~a5 → H-1f3b → H-1f3c → H-1f4a~c → H-1g1~3 → H-2 → H-3, 이후 R5 순서([1.4](#r5-detail))다. 실제 수송 World/로그인 호출자 등은 미완료다. 0x6f 기한은 같은 현재 저장소를 갱신하고 콜백 변경을 임시 사본으로 덮지 않는다. 단위마다 이 문서·단위 문서 갱신과 로컬 커밋을 한다.
 
