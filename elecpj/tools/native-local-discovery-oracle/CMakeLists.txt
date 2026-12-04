@@ -1,0 +1,10 @@
+# 복원한 C++ 검색/CRT 몸체를 직접 링크한다. 게임이나 별도 GUI는 실행하지 않는다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormLocalDiscoveryOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(local-discovery-oracle ../local-discovery-probe.cpp "${NETSTORM_REPO}/cpppj/src/o/RawLocalServerDiscovery.cpp" "${NETSTORM_REPO}/cpppj/src/o/CrtRandom.cpp")
+target_compile_features(local-discovery-oracle PRIVATE cxx_std_20)
+target_include_directories(local-discovery-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+if(MSVC)
+    target_compile_options(local-discovery-oracle PRIVATE /utf-8 /W4)
+endif()

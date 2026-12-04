@@ -4,6 +4,7 @@
 // NETSTORM_LAN_UDP=1은 같은 실제 owner의 내장 Root 공지/검색·UDP 두 앱·문서/앱 수명을 검사한다.
 // NETSTORM_LAN_RECORD=1은 메타 시험에서 실제 앱 FrameTime/보호 FILE의21BYTE 기록을 추가 대조한다.
 // NETSTORM_LAN_META=1은 실제 두 앱의 Meta Runtime/TCP10·11·Root0Fh/사용자 목록·종료를 검사한다.
+// NETSTORM_LAN_DISCOVERY=1은 자연 Client의 실제66h 수신/부분 State36과 선택한 미연결 UI 오류를 검사한다.
 /* global window */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -113,6 +114,14 @@ async function metaScenario() {
 }
 
 // 실제 제품 Client의 생성·소켓이 열린 재초기화·기존 미션 Core 대여·최종 quit을 확인한다.
+// 같은 UDP12로 수신하고 실제 current/주소/선택 오류만 확인한다. 검색/로비 UI 성공을 만들지 않는다.
+async function receiveNaturalDiscovery(state,peer,bound,sourcePort,rootPort) {
+    const target=new Uint8Array(bound);target.set([127,0,0,1],4);
+    const before=await state.page.evaluate(()=>{const app=window.netstorm;window.__discoveryBorrow={node:window.__natural.runtime.sharedNetwork().udp.connection(),players:app._clientPlayers.records().slice(),known:app._clientGameplay.player.playerKnown,core:app._clientCoreData.current,server:app._clientGameplay.server().value};return{token:app._clientLocal.localServerToken().value,end:app._clientLocal.localServerSearchEnd().value};});assert.notEqual(before.token,0x80000000);
+    assert.equal(await peer.sendTo(Uint8Array.of(1,0x66,12,0,0,0,0,0,0,0,0,128),target),12);await until(()=>state.page.evaluate((end)=>{window.__natural.pump();return window.netstorm._clientLocal.localServerSearchEnd().value!==end;},before.end));
+    const packet=Uint8Array.of(1,0x66,12,0,1,0,0,0,0,0,0,0);new DataView(packet.buffer).setUint32(8,rootPort,true);assert.equal(await peer.sendTo(packet,target),12);
+    const result=await until(()=>state.page.evaluate(()=>{try{window.__natural.pump();return null;}catch(error){const app=window.netstorm,local=app._clientLocal,state=local.state(),node=window.__natural.runtime.sharedNetwork().udp.connection(),bytes=new Uint8Array(state.current.buffer,state.current.byteOffset,state.current.byteLength),end=bytes.indexOf(0,8),borrow=window.__discoveryBorrow;return{error:error.message,current:state.current[0],port:state.current[12],address:new TextDecoder().decode(bytes.subarray(8,end)),sameNode:node===borrow.node,depth:node.depth,callbackActive:window.__natural.runtime.callbackActive(),playersSame:app._clientPlayers.records().every((byte,index)=>byte===borrow.players[index]),knownSame:app._clientGameplay.player.playerKnown===borrow.known,coreSame:app._clientCoreData.current===borrow.core,serverSame:app._clientGameplay.server().value===borrow.server};}}));assert.match(result.error,/선택하지 않은 실제 메타 UI 본문/u);assert.equal(result.current,36);assert.equal(result.port,rootPort);assert.equal(result.address,'127.0.0.1:'+sourcePort);assert.equal(result.depth,0);assert.equal(result.callbackActive,false);for(const name of ['sameNode','playersSame','knownSame','coreSame','serverSame'])assert.equal(result[name],true);report.stages.push({stage:'natural-discovery-receiver',name:state.name,...result}); // 비교 가능한 실제 실패 경계까지 기록한다.
+}
 async function naturalScenario() {
     const a=await launch('a'),b=await launch('b',!packaged),port=await choosePort(),broadcastPort=await choosePort(true);assert.equal((await a.page.evaluate(({port,broadcastPort})=>window.netstormHost.localRoot.start(port,broadcastPort),{port,broadcastPort})).phase,'running');report.stages.push({stage:'natural-root-started',port,broadcastPort});
     for(const state of apps)await state.page.evaluate(async(url)=>{window.__lanModule=await import(url);},clientModule); // 제품 인스턴스는 새 검사용 Client로 바꾸지 않는다.
@@ -124,6 +133,9 @@ async function naturalScenario() {
         await state.page.evaluate(()=>window.__natural.owner.packetRecord().open('natural-client.packet'));
         assert.equal(await state.page.evaluate((port)=>window.__natural.connect(port),port),true);await until(()=>state.page.evaluate(()=>{window.__natural.pump();return window.__natural.runtime.sharedNetwork().tcp.status(10)>0;}));assert.equal(await state.page.evaluate(()=>window.__natural.runtime.sendRootLogin(10)),true);await until(()=>state.page.evaluate(()=>{window.__natural.pump();return window.__natural.snapshot().refresh>=1;}));
         assert.equal(await state.page.evaluate((port)=>window.__natural.connect(port,true),port),true);await until(()=>state.page.evaluate(()=>{window.__natural.pump();return window.__natural.runtime.sharedNetwork().tcp.status(11)>0;}));assert.equal(await state.page.evaluate(()=>window.__natural.runtime.refreshZones()),true);await until(()=>state.page.evaluate(()=>{window.__natural.pump();return window.__natural.snapshot().refresh>=2&&window.__natural.snapshot().connectionsClosed===2;}));const snapshot=await state.page.evaluate(()=>window.__natural.snapshot());assert.equal(snapshot.sameOwners,true);assert.equal(snapshot.playersSame,true);assert.equal(snapshot.serverSame,true);assert.equal(snapshot.knownSame,true);assert.equal(snapshot.coreSame,true);assert.equal(snapshot.tenUnreplaced,true);assert.equal(snapshot.connectionsCreated,2);assert.equal(snapshot.connectionsClosed,2);assert.equal(snapshot.ten,false);assert.equal(snapshot.eleven,false);assert.ok(state.console.some((line)=>line.includes('10.71')));const saved=fs.readFileSync(path.join(state.user,'Saves','!rootservers.dat'));assert.ok(saved.length>0);await state.page.screenshot({path:path.join(state.directory,'tutorial1-natural-root.png')});report.stages.push({stage:'natural-root-received',name:state.name,snapshot,savedBytes:saved.length});
+        if(process.env.NETSTORM_LAN_DISCOVERY==='1'){ // 선택한 UI 예외를 원문 지연 FIFO에 남긴 채 최종 Client가 반납하게 한다. 이후 정상 Root 검사를 배치하지 않는다.
+            await state.page.evaluate(()=>window.__natural.owner.packetRecord().close());const peer=new RootSocketDevice();try{assert.equal(await peer.openDatagram(0),true);const address=peer.localAddress(),sourcePort=address[2]<<8|address[3],bound=await state.page.evaluate(()=>Array.from(window.__natural.runtime.sharedNetwork().udp.boundAddress()));await receiveNaturalDiscovery(state,peer,bound,sourcePort,port);}finally{peer.close();await peer.waitClosed();}
+        }
     }
     await a.page.evaluate(()=>window.netstorm.quit()).catch((error)=>{if(!/closed|destroyed/u.test(error.message))throw error;});const first=await waitExit(a);assert.equal(await closedPort(port),true);report.stages.push({stage:'natural-game-quit',exit:first,tcpReleased:true});if(b.control)await new Promise((resolve,reject)=>{const socket=createConnection(b.control);socket.once('error',reject);socket.once('connect',()=>socket.end('close-window\n',resolve));});else await b.page.evaluate(()=>window.netstorm.quit()).catch((error)=>{if(!/closed|destroyed/u.test(error.message))throw error;});report.stages.push({stage:'natural-last-quit',exit:await waitExit(b)});
     for(const state of apps){ // 최종 앱 정리가 닫은 실제 FILE의21BYTE 접두와 네 패킷을 읽는다.
@@ -149,7 +161,7 @@ try {
         report.stages.push({stage:'settings-preserved',name:state.name,networkBytesUnchanged:true,values:expected});
     }report.ok=true;
     }
-}catch(error){report.error=error.stack??String(error);process.exitCode=1;}finally{
+}catch(error){report.error=(error.stack??String(error)).replace(/data:text\/javascript;base64,[A-Za-z0-9+/=]+/gu,'[renderer-network-probe]');process.exitCode=1;}finally{
     for(const state of apps){if(state.child?.exitCode===null)state.child.kill();if(state.exit)await state.exit;await state.browser?.close().catch(()=>{});report.errors.push(...state.errors);}
     report.apps=apps.map(({name,pid,authority,stderr,stdout,errors,nativeWindow})=>({name,pid,authority,stderr,stdout,errors,nativeWindow}));fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2),'utf8');console.log(JSON.stringify({output,ok:report.ok,error:report.error,stages:report.stages}));
 }

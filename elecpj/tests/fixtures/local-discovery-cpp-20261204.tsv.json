@@ -1,0 +1,14 @@
+{
+  "kind": "C++ RawLocalServerDiscovery + actual CrtRandom",
+  "host": "HJOW-Athlon",
+  "rows": 51,
+  "sha256": "6a317e88e05a66e9ba2bbfdd16937ba270cebd631ad2f4b52254c05290e18ac2",
+  "sources": {
+    "cpppj/src/o/RawLocalServerDiscovery.cpp": "1bb4f133670a67050a215b103755b8938f9a8c671455e714b2da9cab9034174f",
+    "cpppj/src/o/RawLocalServerDiscovery.h": "a93f17fae8ec49b20ad0a3afd8f30c61d451e0dbe31fa134b7432ea23f55654c",
+    "cpppj/src/o/CrtRandom.cpp": "1d5f92dbd4383a79218eab30dca2cfbf0f626a70a9465a30ef91e1e566d12a8c",
+    "elecpj/tools/local-discovery-probe.cpp": "10ffc462f9ce0189a69b38badd32b352ad3ce7d24351bf99a619acf411da7be3"
+  },
+  "command": "cmake -S elecpj/tools/native-local-discovery-oracle -B elecpj/out/e1719-discovery-oracle -A x64; cmake --build elecpj/out/e1719-discovery-oracle --config Release",
+  "sourceCommit": "eb680d67dbde6bbe7e909b34989f7820261a0be9"
+}

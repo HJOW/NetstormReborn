@@ -7,6 +7,7 @@ import {LocalUdpTransport} from './local-udp-transport.js';
 import {MissionNetwork} from './mission-network.js';
 import {resolveRootServerEndpoint} from './root-server-endpoint.js';
 import {installClientRootReplyReceiver} from './client-root-reply-receiver.js';
+import {installClientLocalServerDiscovery} from './client-local-server-discovery.js';
 // 지정한 x86 폭의 바이트만 쓴다. 현재 packet의 미작성 뒤 scratch를 지우지 않는다.
 function put(bytes,at,value,width=4) { if(at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('메타 요청 실제 쓰기 물리 부족');for(let byte=0;byte<width;byte++)bytes[at+byte]=value>>>(8*byte); } // 낮은 BYTE부터 지정 폭만 덮는다.
 // 같은 실제 Client/Player/Registry와 장기 callback owner를 유지하며 생성 자체는 소켓을 열지 않는다.
@@ -18,7 +19,7 @@ export class MetaConnectionRuntime {
         for(const name of ['progress','request','processState','tell','refreshInfo','recreateHud','battleState','chatReceive'])if(typeof ui?.[name]!=='function')throw new TypeError('메타 연결의 실제 UI/Run 장치 누락:'+name); // 원문 전체 callback owner를 같은 수명으로 보유한다.
         if(!(ui.options instanceof Uint8Array)||ui.options.length!==87||!client.playerRecords().initialized())throw new TypeError('메타 연결의 실제 Player/전역87BYTE 옵션 누락');this.#client=client;this.#ui=ui;
         const record=client.packetRecordOwner(),hooks={now:()=>client.wallSeconds()>>>0,players:()=>client.playerRecords().records(),delay:client.packetDelays(),execution:client.executionLedger(),executionChannel:'meta',record:(node,packet,length)=>record.write(false,node,packet,length),sent:(node,packet,length)=>record.write(true,node,packet,length),terminate:(node)=>{node.flags|=0x40;},close:()=>{},release:()=>{}}; // 현재 Client만 캡처하고 Meta/이전 World를 시계·기록 장치에 저장하지 않는다.
-        this.#tcp=new LocalTcpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals());this.#udp=new LocalUdpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals(),this.#tcp.dispatch.registrations);installClientPacketDefaults(client,this.#tcp.dispatch);installClientRootReplyReceiver(client,host,this.#tcp.dispatch);
+        this.#tcp=new LocalTcpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals());this.#udp=new LocalUdpTransport(client.playerRecords().records(),client.gameplayGlobals().server(),hooks,channel,client.connectionGlobals(),this.#tcp.dispatch.registrations);installClientPacketDefaults(client,this.#tcp.dispatch);installClientRootReplyReceiver(client,host,this.#tcp.dispatch);installClientLocalServerDiscovery(client,this.#tcp.dispatch);
         for(const [type,length] of [[0x16,0xffff],[0x1c,0xffff],[0x1f,12],[0x1e,14]]){this.#tcp.dispatch.version(type,1,0);this.#tcp.dispatch.requireLength(type,length);} // 공통 실제 observer/NULL receiver를 보존하고 메타의 길이/버전만 확정한다.
     }
     // 최종 반납 이후 새 OS 요청/송수신을 실행하지 않는다.
