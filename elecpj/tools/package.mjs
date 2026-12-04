@@ -73,6 +73,8 @@ export function stageApplication(parent = path.join(ROOT, 'out')) {
     fs.writeFileSync(path.join(application, 'package.json'), JSON.stringify({ name: 'netstorm-elecpj', productName: 'Netstorm', version: manifest.version, description: manifest.description, main: 'main/main.js', type: 'commonjs', author: 'HJOW' }, null, 2) + '\n');
     const dataRoot = path.join(REPOSITORY, 'webpj', 'www', 'data'); // fonts는 실행 파일 옆 별도 폴더로 한 번만 복사한다.
     copyTree(dataRoot, data, (source) => path.relative(dataRoot, source).split(path.sep)[0] !== 'fonts');
+    // Client 시작 서버 목록의 원본 BYTE도 외장 data/d에 포함한다. 사용자 저장본이나 웹 배포물은 수정하지 않는다.
+    fs.copyFileSync(path.join(REPOSITORY, 'originals', 'd', '!rootservers.dat'), path.join(data, 'd', '!rootservers.dat'), fs.constants.COPYFILE_EXCL);
     // 편집용 loose 자료는 게임 data와 분리한다. 기존 캠페인/튜토리얼이 다른 fort로 덮이지 않아야 한다.
     const legacyMaps = path.join(REPOSITORY, 'originals', 'd'), languages = new Set(['.fort', '.english', '.korean', '.japanese', '.german', '.french', '.spanish']);
     fs.mkdirSync(path.join(editorMaps, 'd'), { recursive: true });
@@ -88,6 +90,8 @@ export function stageApplication(parent = path.join(ROOT, 'out')) {
 // 실제 실행 폴더의 필수 자료·아이콘·외장 글꼴과 개발 파일 비포함을 검증한다.
 export function verifyPackage(directory, platform, arch) {
     const layout = packageLayout(directory, platform), application = path.join(layout.resources, 'app');
+    // 시작 목록은 설치 파일에 쓰지 않으며 배포 자료가 원본과 같은지 확인한다.
+    if (!fs.readFileSync(path.join(layout.resources, 'data', 'd', '!rootservers.dat')).equals(fs.readFileSync(path.join(REPOSITORY, 'originals', 'd', '!rootservers.dat')))) throw new Error('배포 Client 시작 서버 목록 바이트가 다릅니다.');
     // 필수 실행 파일/코어/원본 자료/두 언어 글꼴이 빠지면 성공으로 보고하지 않는다.
     for (const file of [layout.executable, path.join(application, 'main', 'main.js'), path.join(application, 'preload', 'preload.js'), path.join(application, 'app', 'dist', 'netstorm-electron.bundle.js'), path.join(application, 'app', 'dist', 'options-host.cjs'), path.join(application, 'app', 'dist', 'editor-host.cjs'), path.join(application, 'app', 'dist', 'root-host.cjs'), path.join(layout.resources, 'data', 'manifest.json'), path.join(layout.resources, 'data', 'netstorm.tarc'), path.join(layout.resources, 'editor-maps', 'd', 'TEST01.fort'), path.join(layout.resources, 'editor-maps', 'd', 'TEST01.english'), path.join(layout.fonts, 'Galmuri11.woff2'), path.join(layout.fonts, 'NotoSansJP-VariableFont_wght.ttf'), path.join(directory, 'licenses', 'manifest.json')]) {
         if (!fs.statSync(file).isFile()) throw new Error('배포판 필수 파일이 없습니다: ' + file);

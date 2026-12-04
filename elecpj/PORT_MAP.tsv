@@ -105,7 +105,7 @@ cpppj/src/client/ReadOnlyFileMap.cpp	host	elecpj/main/main.js;elecpj/main/app-pa
 cpppj/src/client/RecheckCdInput.cpp	host		8dad32398	skip	[exclude-host]; WB04-E1510: skip: CD 드라이브 확인/10.72 전용 경계. 느슨한 출하 자료를 사용하며 CD 검증을 요구하지 않는다.
 cpppj/src/client/RegisteredMessages.cpp	host		9b2a0580c	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-9: 패킷 기록/Win32 LAN 시작 메시지는 내장 TCP 서버와 메인 IPC·사용자 Diagnostics로 연결한다. 구현 대기.
 cpppj/src/client/RootServerEndpoint.cpp	mp	src/network/root-server-endpoint.js	6bff48b8bdd33350fd809c7a6a1b62eff4b4a8e4	port	[exclude-mp] E1711: BYTE/NUL·80BYTE·첫 콜론/숫자 패턴·현재 기본/명시 포트와 서버 필드0/절삭/ConfigParseLong. CPP 주소11/필드7 포함38관측·집중5/관련54. 실제 Meta/앱 접속은 EL-9b7b3.
-cpppj/src/client/RootServerListDisk.cpp	mp			todo	[exclude-mp]
+cpppj/src/client/RootServerListDisk.cpp	mp	src/network/root-server-list-disk.js;src/network/client-lan-ns-info-globals.js;main/client-root-server-list.js	d97301dc5ffef7abd58a701a06efa1dc9151fd77	adapt	[exclude-mp] E1712: 현재 NSInfo 행/교체 지연 체크섬·파일명 고리→고정 preload/main 사용자 Saves !rootservers.dat load/save. 설치 순서/빈 파일/NUL/LF/부분 쓰기/readonly·junction/Reset 뒤 부활 차단·배포 자산. CPP 목록16관측·집중8/관련30/lint/제품·host 빌드. 경로/IPC 16MiB 상한 적응. 실제 Meta/제품 Client 결합은 EL-9b7b3/b5d3.
 cpppj/src/client/SavedStateFileRead.cpp	mp	main/saved-state-file.js;src/editor/saved-state-file-reader.js;src/editor/client-saved-state-reader.js	452b8a9d4122f8104060daeb6d202a639041b463	port	[exclude-mp] E1563 고정사용자파일/제한IPC·고리; E1565 실제Client State/Player/Core144/pending/이전handle/직접DWORD·검증976이미지/입출력겹침/부분실패·startup1부재; 실제재접속/질문UI는EL-9e
 cpppj/src/client/SavedStateFiles.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/SavedStateFileWrite.cpp	mp			todo	[exclude-mp]

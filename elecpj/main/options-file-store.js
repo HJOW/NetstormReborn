@@ -23,6 +23,8 @@ class OptionsFileStore {
     #file; #legacy; #codec; #io;
     // 전체 초기화 성공 뒤 늦은 모드/설정 저장이 예전 값을 되살리지 못하게 하는 프로세스 수명 가드다.
     #reset = false;
+    // 같은 사용자 파일 제공자가 전체 초기화 뒤 늦은 저장을 차단할 때 현재 결과만 조회한다.
+    isReset() { return this.#reset; }
     // codec/io 주입은 독립 검사용이다. 제품은 빌드한 공유 Config 변환기와 Node fs를 쓴다.
     constructor(root, { codec = null, io = fs } = {}) {
         this.#file = path.resolve(root, 'Saves', 'options.cfg');

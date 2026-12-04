@@ -2717,3 +2717,8 @@ elecpj/tools/root-login-probe.cpp text eol=lf
 elecpj/tools/root-login-inputs.mjs text eol=lf
 elecpj/tests/fixtures/root-login-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-login-cpp-20261204.tsv.json text eol=lf
+
+# Client 서버 목록의 CPP 입력/관측 해시를 보존한다.
+elecpj/tools/client-server-list-probe.cpp text eol=lf
+elecpj/tests/fixtures/client-server-list-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/client-server-list-cpp-20261204.tsv.json text eol=lf

@@ -1,0 +1,14 @@
+{
+  "kind": "CPP ClientNsInfoGlobals actual server-list calls",
+  "cppBase": "d97301dc5ffef7abd58a701a06efa1dc9151fd77",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 16,
+  "sha256": "3f230aef142815b38cdde76b09cc634fb60ea09aeb7a075ff57596adfbab1bbd",
+  "sources": {
+    "cpppj/src/client/ClientNsInfoGlobals.cpp": "46016c067cc39c40a05ee8f5b1fc019462fe5caa35af8c868aa048e41e336a05",
+    "cpppj/src/client/RootServerEndpoint.cpp": "2a9b6200ffc43fdd53e43ea4fad7dd96ec81b60a12c9577849e30f4c06c01144",
+    "elecpj/tools/client-server-list-probe.cpp": "334b7e1f3f892366880cb98a092946cc2b77fca82aa37b1574f23b7200660475",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}

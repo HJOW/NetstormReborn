@@ -44,6 +44,8 @@ const { makeEditorFilesHandler } = require('./editor-files-ipc.js');
 // 앱 내부 서버는 같은 사용자 홈/실제 worker와 보호된 고정 연산만 사용한다.
 const { LocalRootService } = require('./local-root-service.js');
 const { makeLocalRootHandler } = require('./local-root-ipc.js');
+// Client 서버 목록 한 파일만 사용자 Saves에 읽고 쓰는 보호 장치다.
+const { ClientRootServerListFile, makeClientRootServerListHandler } = require('./client-root-server-list.js');
 // 최상위 게임 문서 하나의 실제 LAN MessagePort/소켓을 같은 앱 수명으로 보유한다.
 const { LanPortController } = require('./lan-port-controller.js');
 
@@ -82,6 +84,8 @@ const IPC_SAVED_STATE = 'netstorm:saved-state';
 const IPC_EDITOR_FILES = 'netstorm:editor-files';
 // 임의 경로/외부 주소 없이 로컬 서버의 두 포트와 수명만 받는다.
 const IPC_LOCAL_ROOT = 'netstorm:local-root';
+// Client 목록의 고정 파일 load/save만 허용하며 경로 인수를 받지 않는다.
+const IPC_ROOT_SERVERS = 'netstorm:root-servers';
 // 보호 요청과 실제 transferable 포트 전달은 서로 다른 고정 통로다.
 const IPC_LAN_OPEN = 'netstorm:lan-open';
 const IPC_LAN_PORT = 'netstorm:lan-port';
@@ -195,6 +199,10 @@ function getLocalRootService() {
 // 실행 환경 조회·제한된 문자열 저장·확인된 전체 초기화·게임 종료의 고정 IPC 기능을 등록한다.
 function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
+    // 개발은 원본을 읽기만 하고 배포는 외장 data/d의 같은 원본 BYTE를 읽는다. 쓰기는 항상 사용자 Saves다.
+    const rootListData = app.isPackaged ? path.join(contentRoots({ isPackaged: true, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() }).data, 'd') : path.join(REPO_ROOT, 'originals', 'd');
+    let clientRootList = null; // 첫 유효 요청 전에는 사용자/설치 파일을 열지 않는 같은 앱 owner다.
+    ipcMain.on(IPC_ROOT_SERVERS, makeClientRootServerListHandler({ getFile: () => clientRootList ??= new ClientRootServerListFile(USER_DATA_ROOT, rootListData), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'root-servers.request', 'Client 서버 목록 파일 요청 실패', { error }) }));
     ipcMain.handle(IPC_LAN_OPEN, (event, ...values) => lanPorts.open(event, ...values));
     ipcMain.handle(IPC_LOCAL_ROOT, makeLocalRootHandler({ getService: getLocalRootService, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved, onError: (error) => errorLog.record('error', 'local-root.request', '로컬 서버 요청 실패', { error }) }));
     currentDisplay = store.getDisplay();

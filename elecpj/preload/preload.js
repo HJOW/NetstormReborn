@@ -35,6 +35,8 @@ const IPC_SAVED_STATE = 'netstorm:saved-state';
 const IPC_EDITOR_FILES = 'netstorm:editor-files';
 // 네 고정 수명 연산/두 포트만 주고받으며 임의 IPC 채널을 노출하지 않는다.
 const IPC_LOCAL_ROOT = 'netstorm:local-root';
+// 단일 Client 서버 목록의 인수 없는 읽기/행 배열 저장 통로다.
+const IPC_ROOT_SERVERS = 'netstorm:root-servers';
 // Node 객체 대신 현재 문서의 실제 transferable MessagePort만 전달한다.
 const IPC_LAN_OPEN = 'netstorm:lan-open';
 const IPC_LAN_PORT = 'netstorm:lan-port';
@@ -72,6 +74,8 @@ function importValue(result) { if (!result?.ok) throw new Error(result?.error ||
 
 // 실제 main 응답만 꺼내고 실패를 준비 완료로 바꾸지 않는다.
 async function localRootRequest(request) { const result = await ipcRenderer.invoke(IPC_LOCAL_ROOT, request); if (!result?.ok) throw new Error(result?.error || '로컬 서버 응답 실패'); return result.value; }
+// 실제 동기 파일 완료값만 반환하고 임의 파일명/Node 객체는 공개하지 않는다.
+function rootServerListRequest(request) { const result=ipcRenderer.sendSync(IPC_ROOT_SERVERS,request);if(!result?.ok)throw new Error(result?.error||'Client 서버 목록 응답 실패');return result.value; }
 
 // 요청한 UUID의 실제 포트만 같은 최상위 window로 넘기며 Electron 사건/IPC 권한은 공개하지 않는다.
 const lanPortPending = new Map(); let lanPortListener = false;
@@ -99,6 +103,8 @@ async function openLanPort(token) {
 // 렌더러에 공개하는 제한된 환경/저장/초기화/종료 API다. 임의 파일·채널·Node 객체를 넘기지 않는다.
 const netstormHost = Object.freeze({
     kind: 'electron',
+    // 원문 BYTE 행만 주고받으며 읽기 순서와 사용자 파일 위치는 main이 결정한다.
+    rootServers: Object.freeze({load:()=>rootServerListRequest({op:'load'}),save:(rows)=>rootServerListRequest({op:'save',rows})}),
     // 실제 포트는 같은 window의 netstorm:lan-port 메시지로 받는다. 임의 IPC/소켓/코드를 전달하지 않는다.
     lan: Object.freeze({ open: (token) => openLanPort(token) }),
     // 서버 설정 경로/worker/Node API 대신 현재 상태와 두 유효 포트만 전달한다.
