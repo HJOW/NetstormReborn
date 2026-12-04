@@ -53,14 +53,15 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
             try
             {
                 uint port = (uint)((IPEndPoint)listener.LocalEndpoint).Port; var source = game.EnsureNativeMetaTransport(); var tcp = source.Tcp;
-                info.Servers.Add($"127.0.0.1:{port};Local;37"); var hooks = game.BindOwnedNativeMetaConnectionHooks();
+                info.Servers.Add($"127.0.0.1:{port};Local;37");
                 BinaryPrimitives.WriteUInt32LittleEndian(local.State.Current.Span, 21);
-                ClientMetaConnectionState.Run(21, local.State, hooks); Assert.True(tcp.HasConnection(10));
+                game.RunOwnedNativeMetaConnectionState(21); Assert.True(tcp.HasConnection(10));
                 var connections = ReadField<ClientConnectionGlobals>("_connections");
                 uint token = connections.Registry.Cleanup().Transceivers[10];
                 Assert.NotEqual(0u, token); Assert.Same(tcp.Connection(10), connections.Registry.Node(token));
                 using var peer = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
-                _ = tcp.Poll(); hooks.RootLogin!(10); tcp.Flush();
+                _ = tcp.Poll(); BinaryPrimitives.WriteUInt32LittleEndian(local.State.Current.Span, 22);
+                game.RunOwnedNativeMetaConnectionState(22); tcp.Flush();
                 byte[] received = new byte[22]; await peer.GetStream().ReadExactlyAsync(received).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
                 Assert.Equal(new byte[] { 0xff, 4, 22, 0, 1, 0x16, 18, 0, 0, 1 }, received[..10]);
                 Assert.Equal(37, BinaryPrimitives.ReadInt32LittleEndian(received.AsSpan(10)));

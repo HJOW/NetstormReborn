@@ -1,3 +1,5 @@
+using System.Buffers.Binary;
+using Netstorm.Core.Original;
 using Netstorm.Net;
 
 // 메타 접속 상태를 같은 실제 TCP 소켓과 관찰기 표에 연결한다.
@@ -6,6 +8,14 @@ namespace Netstorm.Client.Host;
 /// <summary>메타 TCP와 Game의 현재 접속 장치 경계다.</summary>
 public sealed partial class ClientHostGame
 {
+    /// <summary>현재 메타 접속 상태 20~27을 같은 Game의 실제 TCP 장치로 실행한다.</summary>
+    public LocalMissionParentResult RunOwnedNativeMetaConnectionState(uint selected)
+    {
+        if (selected is < 20 or > 27 || BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span) != selected)
+            throw new InvalidOperationException("메타 접속 부모의 실제 현재 상태 계약");
+        return ClientMetaConnectionState.Run(selected, _localState.State, BindOwnedNativeMetaConnectionHooks());
+    }
+
     /// <summary>같은 Game의 현재 등록표와 메타 TCP 소유자를 접속 상태 장치로 연결한다.</summary>
     public ClientMetaConnectionHooks BindOwnedNativeMetaConnectionHooks()
     {
