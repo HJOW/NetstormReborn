@@ -95,6 +95,55 @@ public sealed class LocalUdpRegistryTests
         Assert.True(source.Released); Assert.Equal(0u, registry.Cleanup().Transceivers[12]);
     }
 
+    /// <summary>연속 Open에서 슬롯을 잃은 이전 노드는 Source 종료 시 따로 반납한다.</summary>
+    [Fact]
+    public void SourceDisposalReleasesPreviousUnpublishedUdpNode()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var udp = new LocalUdpTransport(); var source = new MetaConnectionTransport(tcp, udp, registry);
+        udp.BindNativeRegistry(registry); routes.Publish(source);
+        Assert.True(udp.Open(0)); uint old = registry.Cleanup().Transceivers[12];
+        Assert.True(udp.Open(0)); uint current = registry.Cleanup().Transceivers[12];
+        Assert.NotEqual(old, current); Assert.True(registry.Owns(old)); Assert.True(registry.Owns(current));
+        source.Dispose(); udp.Close();
+        Assert.False(registry.Owns(old)); Assert.False(registry.Owns(current)); Assert.True(source.Released);
+    }
+
+    /// <summary>이전 UDP 노드가 다른 실제 슬롯에 공개돼 있으면 Source 종료에도 보존한다.</summary>
+    [Fact]
+    public void SourceDisposalPreservesOldNodeWithAnotherLiveAlias()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var udp = new LocalUdpTransport(); var source = new MetaConnectionTransport(tcp, udp, registry);
+        udp.BindNativeRegistry(registry); routes.Publish(source);
+        Assert.True(udp.Open(0)); uint old = registry.Cleanup().Transceivers[12]; registry.PublishConnect(5, old);
+        Assert.True(udp.Open(0)); uint current = registry.Cleanup().Transceivers[12]; source.Dispose();
+        Assert.True(registry.Owns(old)); Assert.Equal(old, registry.Cleanup().Transceivers[5]);
+        udp.Close(); Assert.False(registry.Owns(current)); Assert.False(source.Released);
+        registry.Disconnect(5); Assert.False(registry.Owns(old)); Assert.True(source.Released);
+    }
+
+    /// <summary>수신 중 슬롯을 잃은 노드는 종료 요청 뒤에도 해당 콜백이 끝날 때까지 살아 있다.</summary>
+    [Fact]
+    public void SourceDisposalDefersUnpublishedNodeWhileReceiveIsActive()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var udp = new LocalUdpTransport(); var source = new MetaConnectionTransport(tcp, udp, registry);
+        udp.BindNativeRegistry(registry); routes.Publish(source); var dispatch = Dispatch(); bool called = false; uint old = 0;
+        dispatch.Version(0x70, 1, 0); dispatch.RequireLength(0x70, 5);
+        dispatch.RegisterCanonicalDirect(0x70, 0x1234, (_, connection, _) =>
+        {
+            Assert.Equal(1u, connection!.Depth); Assert.True(udp.Open(0)); source.Dispose();
+            Assert.True(registry.Owns(old)); Assert.Equal(1u, connection.Depth); Assert.False(source.Released); called = true;
+        });
+        udp.BindPacketReceiver(dispatch); Assert.True(udp.Open(0)); old = registry.Cleanup().Transceivers[12];
+        using var peer = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+        peer.SendTo(new byte[] { 1, 0x70, 5, 0, 42 }, new IPEndPoint(IPAddress.Loopback, (int)udp.ListeningPort()));
+        Assert.True(SpinWait.SpinUntil(() => { source.Pump(); return called; }, TimeSpan.FromSeconds(5)));
+        Assert.False(registry.Owns(old)); Assert.True(udp.IsOpen(12)); Assert.False(source.Released);
+        udp.Close(); Assert.True(source.Released);
+    }
+
     /// <summary>단독 UDP 소유권을 수신 콜백에서 반납해도 Poll 복귀까지 실제 소켓을 보존한다.</summary>
     [Fact]
     public void DisposeInsideReceiveDefersNodeReleaseUntilPollReturns()

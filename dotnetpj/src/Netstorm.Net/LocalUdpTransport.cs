@@ -207,6 +207,20 @@ public sealed class LocalUdpTransport : IDisposable
     /// <summary>현재 UDP 연결을 잠깐 빌린다.</summary>
     public PacketConnection? Connection(int id) => id == UdpNodeId ? CurrentNode()?.Connection : null;
 
+    /// <summary>Source 종료 시 현재 표의 어느 슬롯에도 없는 자기 UDP 노드만 정리한다.</summary>
+    internal void CloseUnpublished()
+    {
+        if (_registry is not { } registry) return;
+        // 반납 중 callback이 새 노드를 만들 수 있으므로 원래 소유 목록만 선택한다.
+        foreach (Node node in _nodes.ToArray())
+        {
+            if (node.Retired || !registry.Owns(node.Token)) continue;
+            ConnectionCleanupGlobals table = registry.Cleanup();
+            if (table.Transceivers.Contains(node.Token) || table.Pending.Contains(node.Token)) continue;
+            node.Connection.Flags |= 0x40; CloseReady(node);
+        }
+    }
+
     /// <summary>단일 UDP 12번을 모든 로컬 IPv4 인터페이스에 열고 브로드캐스트를 허용한다.</summary>
     /// <param name="port">묶을 포트다.</param>
     public bool Open(uint port)

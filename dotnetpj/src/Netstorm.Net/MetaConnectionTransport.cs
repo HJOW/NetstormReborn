@@ -8,6 +8,8 @@ public sealed class MetaConnectionTransport : IDisposable
     private readonly ConnectionDeviceLifetime _lifetime;
     /// <summary>현재 프레임의 메타 송수신이 실행 중인지 나타낸다.</summary>
     private bool _pumping;
+    /// <summary>외부 소유권 반납을 이미 시작했는지다.</summary>
+    private bool _disposeRequested;
     /// <summary>현재 실제 TCP 장치다.</summary>
     public LocalTcpTransport Tcp { get; }
     /// <summary>현재 실제 UDP 장치다.</summary>
@@ -49,8 +51,13 @@ public sealed class MetaConnectionTransport : IDisposable
     }
     /// <summary>현재 실제 TCP 리스너만 닫는다.</summary>
     public void CloseListener() => Tcp.StopListening();
-    /// <summary>외부 소유권을 반납하며 배송 대여는 정상 복귀까지 유지한다.</summary>
-    public void Dispose() => _lifetime.Dispose();
+    /// <summary>공개되지 않은 UDP 노드를 정리하고 외부 소유권을 반납한다.</summary>
+    public void Dispose()
+    {
+        if (_disposeRequested) return; _disposeRequested = true;
+        using var pin = Pin();
+        try { Udp.CloseUnpublished(); } finally { _lifetime.Dispose(); }
+    }
     /// <summary>마지막 실제 대여 뒤 UDP와 TCP 소유권을 차례로 반납한다.</summary>
     private void ReleaseDevice()
     {
