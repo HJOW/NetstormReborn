@@ -1,6 +1,6 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**2026-12-04 제품1.679(DN-ARC0-2·H-1f3a1 완료) · 별도 요청1.441 완료 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · 다음 순서: [0.1](#now) H-1f3a2~a5 → H-1f3b~c → H-1f4a~c → H-1g1~3 → H-2 → H-3 → R5-4c3c → R5-4c4 → R5-4d → R5-3 → R5-5 → R6 · 정기1.656 9,383통과·음향2미실행 · L2 1.175 0/34 · fixture635/PORT_MAP2,621줄 · cpppj 제품1444·ZIP1431(배포 제품1428)(DN 이식 기준1323 유지; MOD 계획 동기화1430) · DN 미구현 후속: 아크 스파이어 실제 회귀 DN-ARC0-3·튜토리얼 안내 DN-TUT-1~4·최초 Edit 로딩창 DN-EDLOAD-1~2·해상도/FSR DN-RES-1~4·출력 프레임 DN-FR-1~4·6개 언어 DN-LANG-1~4·모딩 MOD-1-CP·MOD-2~5·16차 DLSS 4.5 DN-DLSS-1~3**
+**2026-12-04 제품1.679(DN-ARC0-2·H-1f3a1 완료) · 별도 요청1.441 완료 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · 다음 순서: [0.1](#now) H-1f3a2~a5 → H-1f3b~c → H-1f4a~c → H-1g1~3 → H-2 → H-3 → R5-4c3c → R5-4c4 → R5-4d → R5-3 → R5-5 → R6 · 정기1.676 9,400통과·음향2미실행 · L2 1.175 0/34 · fixture635/PORT_MAP2,621줄 · cpppj 제품1444·ZIP1431(배포 제품1428)(DN 이식 기준1323 유지; MOD 계획 동기화1430) · DN 미구현 후속: 아크 스파이어 실제 회귀 DN-ARC0-3·튜토리얼 안내 DN-TUT-1~4·최초 Edit 로딩창 DN-EDLOAD-1~2·해상도/FSR DN-RES-1~4·출력 프레임 DN-FR-1~4·6개 언어 DN-LANG-1~4·모딩 MOD-1-CP·MOD-2~5·16차 DLSS 4.5 DN-DLSS-1~3**
 
 현행 인계는 이 문서가 기준이다. 정리 직전 전문과 1.440~1.564에 쌓인 문장(0.1 현재 위치와 최근 완료 1.509~1.544 문단, H-1f3a의 1.477~1.564 누적 문장, 요약표 `H-1f1c·H-1f2` 큰 셀, 4절 옛 집계, 6절 2026-12-02 2차 정리 기록과 정기 수치)은 [1.564 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261203-through-1564)에 있다. H-1f3a의 1.442~1.464·1.465~1.476 누적 상세는 [1.464](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261202-h1f3a-1464)·[1.476](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261203-h1f3a-1476) 상세 보관에, 1.416~1.439에 쌓인 문장은 [1.439 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261202-through-1439)에 있다. 그 이전 보관본과 각 보관본에 옮긴 것은 [6절](#dotnet-archive-log)이 안내한다. 단위 근거는 `docs/dotnet-canon-0NNN-*.md`·`docs/dotnet-canon-1NNN-*.md`(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md), 1.415는 [메뉴 높이](docs/main-menu-full-height-20261201.md))다. cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
@@ -13,7 +13,7 @@
 | 유일한 실행 경로 `Netstorm.Game` (`Netstorm.exe`) + 내부 `Netstorm.Client` | 0.807에서 구 근사 실행기를 제거하고 직역 호스트가 이름을 승계했다. 기본 실행은 타이틀 그림 뒤 메인 메뉴로 부팅하고(1.250), 인트로 영상을 감지하면 생기는 메뉴 Intro 단추가 배포에 든 영어·독일어 SMK를 재생한다(1.251). 타이틀·메뉴·도움말·Options·Credits·캠페인 선택·Edit 목록과 이름 창이 동작한다. 개발용 `--mission <키> --handle <이름>`으로 일반31미션의 시작 상태 일부를 조립한다. 미션 화면은 카메라·타일·HUD 일부를 연결했고 일반 객체 kind 0(1.147)·타일 묶음(1.150)·건설 표시 kind 3(1.152)을 공통 출력기에 제출한다. 다리 수명 숫자·메타 Rig 그림·상태 효과·나머지 HUD·입력·규칙과 메뉴↔미션의 원문 State 부모([H](#now))는 미완료여서 아직 플레이 불가다. | 1024×768 메뉴 **12장면**의 논리 BMP가 cpppj와 바이트 일치했다(0.381~0.388). L2는 **0/34**(데모 3경로 DN 진입은 0.998에서 연결해 34경로 모두 대조)이다. 미션 진입 L4a는 `thewarbegins` 100프레임 89.0096% 불일치(1.076)이며, 1.148의 다른 75프레임 비교는 CPP와 32,836/786,432픽셀 차이다. 1.177의 별도 40프레임은 31,214픽셀 차이다. 두 조건은 별도 관측이고 L3·L4b·L5는 미착수다. 1.414까지 대표3경로 f90 덤프(1.173 기준)와 1-1 여섯 논리 화면(1.189 기준)은 바뀌지 않았다(1.238 이후 단위 문서의 반복 확인; 1.416~1.439 단위 문서는 대표3미션120프레임 종료0만 기록). |
 
 - **새 후순위 요구(2026-12-01 AGENTS).** dotnetpj 16차 DLSS 4.5 도입 검토는 [3.5 DN-DLSS-1~3](#dotnet-dlss)에, Linux x86-64·Apple Silicon Mac 후순위와 `$HOME/.netstorm` 저장은 1절 R10·2절 D3~D5에 반영했다. 둘 다 검토·구현은 아직 하지 않았다.
-- **검사 기준선.** 1.656 정기 회귀는 Assets383·Core4,549·Client4,451 합계9,383건이 통과했고 음향 실장치2건은 본문 미실행이다([검증](docs/dotnet-canon-1656-20261204.md)). 실제 디스플레이 전체화면과 다른 OS는 아직 남는다. 다음 정기는 [5절](#regression-next)을 따른다.
+- **검사 기준선.** 1.676 독립 새 빌드 정기 회귀는 Assets383·Core4,561·Client4,456 합계9,400건이 통과했고 음향 실장치2건은 건너뛰었다([검증](docs/dotnet-canon-1676-20261204.md)). 1.677 및 1.679 코드는 이 빌드에 포함되지 않는다. 실제 디스플레이 전체화면과 다른 OS는 아직 남는다. 다음 정기는 [5절](#regression-next)을 따른다.
 - **L2 기준선.** 1.175의 현행 34경로(31미션·3데모) 68회 진입/대기는 모두 종료0·오류0, 원본 1,392파일은 전후 불변이다. 전체 행 일치 0/34이며 일반31경로는 cpp_only997·dn_only21, 공통 SID 101,731개 중 소유자 일치 97,413개·전체 슬롯 일치 76,643개다. 이전 0.998의 소유자 일치 90,434개·슬롯 일치 72,783개보다 늘었으나 CPP 실행본도 달라 단일 변경의 효과로 단정하지 않는다. 34경로 모두 같은 90프레임의 게임 시각은 서로 다르며, 이 수집은 동일 게임 시각의 L2 동등성을 검증하지 않는다. 1.176은 1-1 한 시점의 게임 시각만 정렬했으며 양쪽 시작·진행 상태 정렬과 전체 M1은 여전히 미완료다. [1.175](docs/dotnet-canon-1175-20261128.md) · [시각 경로](docs/dotnet-canon-1173-20261128.md) · [0.998](docs/dotnet-canon-0998-20261125.md) · [격차 분석](docs/dotnet-l2-0606-20261117.md)
 
 <a id="now"></a><a id="09-바로-다음-작업"></a><a id="r4-board"></a>
@@ -122,7 +122,7 @@
 
 **1.663 완료.** TCP 가변 송신의 실제 루프백 바이트·관찰 중 닫기 및 LAN 정책 집중14건이 통과했다([진행](docs/dotnet-canon-1663-20261204.md)).
 
-**1.664 정기 재검사 대기.** 실제 Game 로그인 유선은 통과했으나 숨긴 SDL 창 생성1건이 같은 빌드 전체 회귀 두 번에서 실패했다. 단독은 통과했으며 Game 검사 직렬화 후 새 빌드로 재검사한다([진행](docs/dotnet-canon-1664-20261204.md)).
+**1.664 정기 재검사 완료.** 실제 Game 로그인 유선은 통과했으나 숨긴 SDL 창 생성1건이 같은 빌드 전체 회귀 두 번에서 실패했다. 단독은 통과했고 Game 검사 직렬화를 포함한 1.676 새 전체 회귀에서도 통과했다. 원인은 확정하지 않았다([진행](docs/dotnet-canon-1664-20261204.md)).
 
 **1.665 완료.** 원본 TCP 주소 접두·쉼표 처리와 실제 Game·소켓 집중4건이 통과했다([진행](docs/dotnet-canon-1665-20261204.md)).
 
@@ -138,7 +138,7 @@
 
 **1.671 완료.** 실제 메타 TCP·UDP Source 대여 Core5건, 기존 Game Client5건 및 대응표2건이 통과했다([진행](docs/dotnet-canon-1671-20261204.md)).
 
-**1.672 검사 완료·정기 대기.** 실제 Game의 메타 Source 생성·재사용·종료와 반납 후 거부, 기존 캠페인 집중2건이 통과했다([진행](docs/dotnet-canon-1672-20261204.md)).
+**1.672 완료.** 실제 Game의 메타 Source 생성·재사용·종료와 반납 후 거부, 기존 캠페인 집중2건이 통과했다([진행](docs/dotnet-canon-1672-20261204.md)).
 
 **1.673 완료.** 동일 TCP 객체 닫기·반납·수신 Core5건과 실제 Game Client3건이 통과했다([진행](docs/dotnet-canon-1673-20261204.md)).
 
@@ -146,7 +146,7 @@
 
 **1.675 완료.** TCP 콜백 중 전체 메타 Source 대여 Core6건과 직렬 Game Client7건이 통과했다([진행](docs/dotnet-canon-1675-20261204.md)).
 
-**1.676 집중 검사 완료·정기 대기.** Game 검사 공통 전역 직렬화 후 집중7건이 통과했다. SDL 반복 실패와의 관계는 새 전체 회귀로 확인한다([진행](docs/dotnet-canon-1676-20261204.md)).
+**1.676 완료.** Game 검사 공통 전역 직렬화 후 집중7건과 독립 새 빌드 전체 9,400건이 통과했다. 기존 SDL 실패와의 인과는 확정하지 않았다([진행](docs/dotnet-canon-1676-20261204.md)).
 
 **1.677 완료.** 실제 TCP 연결·수락 노드를 공통 Registry와 메타 Source 수명에 등록하고 관련 8건이 통과했다([진행](docs/dotnet-canon-1677-20261204.md)).
 
@@ -662,7 +662,7 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 - **공통 기능 경계.** CHEAT 메뉴는 Edit에서만 표시한다. 연녹색 직사각형 분석은 보류다. 폐기된 인터넷 master/root·검증·ping/진단은 비활성 상태를 유지한다. 도움말 링크와 LAN은 해당 사용자가 선택한 경로를 따른다. [공통 계약](LEFT_JOBS.md#rules-verify)
 - **오라클과 자료.** `cpppj/build/bin/Release/Netstorm.exe`를 PowerShell에서 빌드한다. 실행은 `extracted/dotnet-oracle-data/` 사본과 분리한 사용자 루트로 진행하며 `originals/` 해시를 전후 확인한다. 0.606의 VM 소프트웨어 GPU 환경은 [재측정 기록](docs/dotnet-l2-0606-20261117.md)에 있다. 일반 덤프 비교와 최초 실행 검증의 옵션을 구별한다.
 - **검사 명령.** `dotnet build dotnetpj/Netstorm.sln -c Release`, `dotnet test dotnetpj/Netstorm.sln -c Release`, `python -X utf8 dotnetpj/tools/cpp_sync.py`를 쓴다. 실제 TYPE 검사는 기본 데이터 또는 `NETSTORM_DATA`로 선택한 보호 자료 사본을 읽는다. 2026-11-19 사용자 지시로 정기 전체 회귀는 4단위당 1회만 수행한다(마지막 완료·다음 번호는 [정기 기준](#regression-next)). fixture는 사본 없이 한 소비자 프로젝트에 링크하고 `cpp_sync.py --update --add`로 매니페스트에 등록한다. GUI 명령·변이 검사·등록 규칙 전문은 보관본 6.1에 있다. 정기 전체(약16분+빌드)는 도구 포그라운드 제한(600초)을 넘으므로 Git Bash에서 `dotnet test dotnetpj/Netstorm.sln -c Release --artifacts-path extracted/dotnet-NNNN-full-artifacts -m:1 -p:UseSharedCompilation=false --logger "trx;LogFilePrefix=dotnet-NNNN-full" > extracted/dotnet-NNNN-full.log 2>&1`을 백그라운드로 실행하고(PowerShell 5.1의 `>`·`Tee-Object`는 UTF-16) Assets·Core·Client 세 결과 줄을 확인한다(1.393처럼 Assets DLL이 빠지면 같은 명령을 다시 실행). [L2 도구](docs/dotnet-l2-batch-20261114.md) · [L4a 도구](dotnetpj/tools/l4a_compare.ps1) · [덤프 형식](docs/exe/cpp-session-state-dump-20261109.md)
-- <a id="regression-next"></a>**정기 회귀 단일 기준(이 줄만 갱신).** 1.656에서 1.661 소스까지 새 빌드해 Assets383·Core4,549·Client4,451 합계9,383건이 통과했고 음향 실장치2건은 본문 미실행이다. 상세와 결과 파일은 [1.656](docs/dotnet-canon-1656-20261204.md)에 있다. **다음 정기는1.664 단위 커밋 전** 수행한다. 다른 절·단위 문서에는 다음 번호를 따로 적지 않는다.
+- <a id="regression-next"></a>**정기 회귀 단일 기준(이 줄만 갱신).** 1.676에서 1.675 소스와 직렬화 검사를 독립 새 빌드해 Assets383·Core4,561·Client4,456 합계9,400건이 통과했고 음향 실장치2건은 건너뛰었다. 상세와 결과 파일은 [1.676](docs/dotnet-canon-1676-20261204.md)에 있다. 1.677과 1.679의 코드는 이 회귀에 포함되지 않는다. **다음 정기는1.680 단위 커밋 전** 수행한다. 다른 절·단위 문서에는 다음 번호를 따로 적지 않는다.
 - **착수·보호·커밋.** AGENTS.md·LEFT_JOBS.md와 이 문서, git status/log를 확인한다. dotnetpj 이식에 디컴파일은 필요 없다. AGENTS.md·기존 원본/CD 파일·README 개요·기존 fixture를 보호한다. 작업 단위마다 0.1절 재개 순서·요약표와 1.1절 체크, 단위 문서를 갱신하고 해당 파일만 `YYYYMMDD-NN DN 요약`으로 로컬 커밋한다. 단위별 완료 문장은 단위 문서에 쓰고 이 문서에는 누적하지 않는다(머리 상태 줄과 그 아래에도 단위 문단을 쌓지 않는다 — 1.080~1.229에 쌓인 96문단과1.230~1.274에 다시 쌓인0절 단위 bullet·0.1 H-1 완료 연쇄는2026-11-29 두 차례 정리에서 보관본으로 옮김. 여러 단위가 걸리는 항목은 `완료(범위)` 한 줄과 세부 `[ ]`만 두고 끝난 세부를 체크한다. 0.1은 재개 순서와 주제 표이며 단위마다 새 표 행을 만들지 않고 기존 주제 행의 단위 범위만 늘린다. 6절도 범위 행만 갱신하고 단위별 "진행" 글머리를 더하지 않는다. 0.1 재개 순서 1번에도 단위별 완료 문장을 잇지 않는다(1.031~1.076에 쌓인 것을 1.076 정리에서 보관본으로 옮김). 1.1 체크에도 단위별 `[x]` 항목을 새로 만들지 않고 기존 완료 묶음의 범위만 늘리며, 검사 기준선 줄에는 마지막 정기 뒤 단위의 집중 수만 둔다). push 금지. 새 코드·문서는 UTF-8, AGENTS 범위의 코드 주석은 설명·사용법부터 한국어로 적는다. 작업 트리 줄바꿈은 매번 `git ls-files --eol`로 실측한다(2026-12-03: 두 파일 모두 작업 트리 CRLF; 저장소 blob은 둘 다 LF·core.autocrlf=true).
 
 <a id="regression-audit-0640"></a>
