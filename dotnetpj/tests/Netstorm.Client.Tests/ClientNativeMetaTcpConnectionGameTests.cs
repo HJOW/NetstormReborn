@@ -54,15 +54,16 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
             {
                 uint port = (uint)((IPEndPoint)listener.LocalEndpoint).Port; var source = game.EnsureNativeMetaTransport(); var tcp = source.Tcp;
                 info.Servers.Add($"127.0.0.1:{port};Local;37");
-                var dispatcher = (RawLocalMissionState)typeof(ClientHostGame).GetMethod("EnsureNativeStateDispatcher", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null)!;
+                var frame = typeof(ClientHostGame).GetMethod("PrepareNativeFrameInput", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                void Frame() => frame.Invoke(game, null);
                 BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 21);
-                dispatcher.Poll(); Assert.True(tcp.HasConnection(10));
+                Frame(); Assert.True(tcp.HasConnection(10));
                 var connections = ReadField<ClientConnectionGlobals>("_connections");
                 uint token = connections.Registry.Cleanup().Transceivers[10];
                 Assert.NotEqual(0u, token); Assert.Same(tcp.Connection(10), connections.Registry.Node(token));
                 using var peer = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
-                _ = tcp.Poll(); dispatcher.Poll(); tcp.Flush();
-                Assert.Equal(23u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span));
+                // 프레임이 접속 완료와 로그인 송신을 자연스럽게 소비한다.
+                Assert.True(SpinWait.SpinUntil(() => { Frame(); return BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span) == 23; }, TimeSpan.FromSeconds(5)));
                 byte[] received = new byte[22]; await peer.GetStream().ReadExactlyAsync(received).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
                 Assert.Equal(new byte[] { 0xff, 4, 22, 0, 1, 0x16, 18, 0, 0, 1 }, received[..10]);
                 Assert.Equal(37, BinaryPrimitives.ReadInt32LittleEndian(received.AsSpan(10)));
@@ -73,7 +74,7 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                 { Assert.Equal(10u, sender); Assert.Same(tcp.Connection(10), connection); incoming = packet.Span[4]; });
                 await peer.GetStream().WriteAsync(new byte[] { 1, 0x70, 5, 0, 42 });
                 // 실제 TCP가 같은 현재 등록표의 수신기를 부를 때까지 진행한다.
-                Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return incoming != 0; }, TimeSpan.FromSeconds(5)));
+                Assert.True(SpinWait.SpinUntil(() => { Frame(); return incoming != 0; }, TimeSpan.FromSeconds(5)));
                 Assert.Equal(42, incoming);
                 game.Dispose(); disposed = true;
                 Assert.True(source.Released); Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[10]);

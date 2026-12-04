@@ -34,10 +34,10 @@ public sealed class MetaConnectionTransportTests
             using var peer = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
             bool called = false; tcp.RegisterDispatch(frame =>
             {
-                if (frame[1] == 1) { called = true; source.Dispose(); Assert.False(source.Released); Assert.True(tcp.HasConnection(10)); }
+                if (frame[1] == 1) { called = true; Assert.Throws<InvalidOperationException>(source.Pump); source.Dispose(); Assert.False(source.Released); Assert.True(tcp.HasConnection(10)); }
                 return true;
             });
-            _ = tcp.Poll(); Assert.True(called); Assert.True(source.Released); Assert.False(tcp.HasConnection(10));
+            source.Pump(); Assert.True(called); Assert.True(source.Released); Assert.False(tcp.HasConnection(10));
         }
         finally { listener.Stop(); }
     }

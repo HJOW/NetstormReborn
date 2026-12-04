@@ -6,6 +6,8 @@ public sealed class MetaConnectionTransport : IDisposable
 {
     /// <summary>같은 전송 소유자에 대한 실제 외부·배송 대여다.</summary>
     private readonly ConnectionDeviceLifetime _lifetime;
+    /// <summary>현재 프레임의 메타 송수신이 실행 중인지 나타낸다.</summary>
+    private bool _pumping;
     /// <summary>현재 실제 TCP 장치다.</summary>
     public LocalTcpTransport Tcp { get; }
     /// <summary>현재 실제 UDP 장치다.</summary>
@@ -34,6 +36,15 @@ public sealed class MetaConnectionTransport : IDisposable
     {
         ObjectDisposedException.ThrowIf(Released, this);
         return new() { Tcp = Tcp, Udp = Udp, Lifetime = this };
+    }
+    /// <summary>현재 소유자를 호출 종료까지 보유하고 TCP 송신·TCP 수신·UDP 수신을 원문 순서로 진행한다.</summary>
+    public void Pump()
+    {
+        using var pin = Pin();
+        if (_pumping) throw new InvalidOperationException("메타 TCP/UDP 중첩 Poll 금지");
+        _pumping = true;
+        try { Tcp.Flush(); _ = Tcp.Poll(); _ = Udp.Poll(); }
+        finally { _pumping = false; }
     }
     /// <summary>현재 실제 TCP 리스너만 닫는다.</summary>
     public void CloseListener() => Tcp.StopListening();
