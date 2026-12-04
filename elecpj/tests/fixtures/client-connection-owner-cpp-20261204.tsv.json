@@ -1,0 +1,12 @@
+{
+  "kind": "CPP ClientConnectionGlobals and Composite Source",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "sha256": "3c6956fd157b6c52fa11c555040504ed4cfd5454fb3e6bd1e5161fc2d5afc869",
+  "sources": {
+    "cpppj/src/client/ClientConnectionGlobals.cpp": "56f82d5d887746939706e14e03b88dd27499ede62b87b229785c3779645197da",
+    "cpppj/src/client/ClientPacketSources.cpp": "75f7990c5a909d317976ee1e33e1159efdbe4417f481d3e308bfb9be92b95a51",
+    "elecpj/tools/client-connection-owner-probe.cpp": "8a44869ed6c4d12fffe3eb132a694d9beb841fdf84249b9ccfd3a41ba6634d4e",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}

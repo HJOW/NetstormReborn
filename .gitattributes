@@ -2727,3 +2727,8 @@ elecpj/tests/fixtures/client-server-list-cpp-20261204.tsv.json text eol=lf
 elecpj/tools/root-compact-delay-probe.cpp text eol=lf
 elecpj/tests/fixtures/root-compact-delay-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/root-compact-delay-cpp-20261204.tsv.json text eol=lf
+
+# Client 연결 owner의 실제 CPP 관측과 도구 입력 바이트를 보존한다.
+elecpj/tools/client-connection-owner-probe.cpp text eol=lf
+elecpj/tests/fixtures/client-connection-owner-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/client-connection-owner-cpp-20261204.tsv.json text eol=lf
