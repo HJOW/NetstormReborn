@@ -16,7 +16,7 @@ public static class LocalNetworkPolicy
     /// <summary>원본 루트 서버 포트다. 로컬 루프백에만 바인딩한다.</summary>
     public const int RootServerPort = 6800;
 
-    /// <summary>원본 탐색 UDP 포트다. 외부 브로드캐스트를 보내지 않는다.</summary>
+    /// <summary>원본 탐색 UDP 포트다. 검색은 로컬망 제한 브로드캐스트를 사용한다.</summary>
     public const int DiscoveryPort = 8998;
 
     /// <summary>원본 내장 HTTP 포트다. 기본값은 꺼짐이며 켜도 로컬에만 바인딩한다.</summary>

@@ -3,11 +3,11 @@ using System.Net.Sockets;
 
 namespace Netstorm.Net;
 
-// 루프백 UDP 12번 단일 노드를 같은 실제 연결 표 없이 .NET 소켓으로 미리 둔다.
+// UDP 12번 단일 노드를 같은 실제 연결 표 없이 .NET 소켓으로 둔다.
 // 실제 분배·등록·송신 기록은 세션 연결 때 잇는다.
 // 근거: cpppj/src/client/LocalUdpTransport.h·LocalUdpTransport.cpp. (2026-11-10 멀티플레이 사전 구현에서 추가했다)
-/// <summary>루프백 UDP 전송의 사전 구현이다. 검사 없이 cpppj 소스만 참고해 먼저 만들며 실제 분배·등록 연결은 세션에서 잇는다.
-/// 외부 브로드캐스트를 보내지 않고 루프백에만 송수신한다.</summary>
+/// <summary>로컬 LAN UDP 전송이다. 실제 분배·등록 연결은 세션에서 잇는다.
+/// 수신은 와일드카드에 묶고 검색은 로컬망 제한 브로드캐스트로 보낸다.</summary>
 public sealed class LocalUdpTransport : IDisposable
 {
     /// <summary>원본 UDP 12번 단일 노드 번호다.</summary>
@@ -112,7 +112,7 @@ public sealed class LocalUdpTransport : IDisposable
         _dispatch = dispatch ?? throw new ArgumentNullException(nameof(dispatch));
     }
 
-    /// <summary>단일 UDP 12번을 루프백에 연다. 외부 브로드캐스트 수신용이 아니라 루프백 송수신용이다.</summary>
+    /// <summary>단일 UDP 12번을 모든 로컬 IPv4 인터페이스에 열고 브로드캐스트를 허용한다.</summary>
     /// <param name="port">묶을 포트다.</param>
     public bool Open(uint port)
     {
@@ -125,7 +125,8 @@ public sealed class LocalUdpTransport : IDisposable
         try
         {
             socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-            socket.Bind(new IPEndPoint(IPAddress.Loopback, (int)port));
+            socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Broadcast, true);
+            socket.Bind(new IPEndPoint(IPAddress.Any, (int)port));
             socket.Blocking = false;
         }
         catch (SocketException exception)
@@ -174,15 +175,15 @@ public sealed class LocalUdpTransport : IDisposable
         }
     }
 
-    /// <summary>같은 패킷을 루프백 상대에게 보낸다. 외부 브로드캐스트 주소로는 보내지 않는다.</summary>
+    /// <summary>같은 패킷을 로컬망 제한 브로드캐스트 주소로 보낸다.</summary>
     /// <param name="packet">선언 길이만큼 보낼 패킷이다.</param>
-    /// <param name="port">루프백 목적지 포트다. 0이면 마지막 수신 상대에게 보낸다.</param>
+    /// <param name="port">브로드캐스트 목적지 포트다.</param>
     public bool Broadcast(ReadOnlySpan<byte> packet, uint port)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (port > 65535u)
             throw new ArgumentOutOfRangeException(nameof(port), "UDP 송신 포트 물리 범위 오류");
-        return SendTo(packet, port == 0 ? null : new IPEndPoint(IPAddress.Loopback, (int)port));
+        return SendTo(packet, new IPEndPoint(IPAddress.Broadcast, (int)port));
     }
 
     /// <summary>현재 단일 12번의 일반 가변 송신을 하고 가변 경계에서만 observer1을 수행한다.</summary>
@@ -201,7 +202,7 @@ public sealed class LocalUdpTransport : IDisposable
         return SendTo(packet, null);
     }
 
-    /// <summary>같은 패킷을 루프백 목적지에 보낸다. 목적지가 없으면 마지막 수신 상대를 쓴다.</summary>
+    /// <summary>같은 패킷을 지정 목적지에 보낸다. 목적지가 없으면 마지막 수신 상대를 쓴다.</summary>
     /// <param name="packet">선언 길이만큼 보낼 패킷이다.</param>
     /// <param name="target">보낼 끝점이다. 없으면 마지막 수신 상대다.</param>
     private bool SendTo(ReadOnlySpan<byte> packet, EndPoint? target)
@@ -294,11 +295,6 @@ public sealed class LocalUdpTransport : IDisposable
             Fail(exception.ErrorCode);
             return (0, false);
         }
-        if (remote is IPEndPoint inet && !IPAddress.IsLoopback(inet.Address.MapToIPv4()))
-        {
-            // 루프백 밖에서 온 데이터그램은 버리고 계속 받는다.
-            return (1, true);
-        }
         _remote = remote;
         if (count < HeaderSize)
             return (count > 0 ? 1 : 0, false);
@@ -357,6 +353,9 @@ public sealed class LocalUdpTransport : IDisposable
     /// <param name="id">확인할 번호다. 12번만 유효하다.</param>
     public bool IsOpen(int id) =>
         id == UdpNodeId && !_retired && _socket is not null && !_closed;
+
+    /// <summary>현재 소켓이 실제로 묶은 UDP 포트이며 닫혔으면 0이다.</summary>
+    public uint ListeningPort() => _socket?.LocalEndPoint is IPEndPoint endpoint ? (uint)endpoint.Port : 0;
 
     /// <summary>현재 실제 12번의 소켓 준비 조회다. 같은 등록의 실제 가변 위치를 그대로 사용한다.</summary>
     /// <param name="id">조회할 번호다. 12번만 유효하다.</param>
