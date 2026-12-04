@@ -184,6 +184,15 @@ public sealed class LocalTcpTransport : IDisposable
         return null;
     }
 
+    /// <summary>현재 연결의 실제 준비값이 비영이면 새 주소 해석 전에 재사용한다.</summary>
+    private bool ReuseConnection(int id)
+    {
+        if (_nativeRegistry is not { } registry)
+            return CurrentNode(id) is { Socket: not null };
+        uint token = RawTransportPolling.CurrentTransportToken(registry, id);
+        return token != 0 && registry.SocketReadiness(token) != 0;
+    }
+
     /// <summary>다음 수락 pending 번호다. -1부터 -31까지 돈다.</summary>
     private int _nextPending = -1;
 
@@ -375,10 +384,15 @@ public sealed class LocalTcpTransport : IDisposable
         using IDisposable? source = _sourcePin?.Invoke(); using var owner = _lifetime.Pin();
         if (id < 0 || id >= TransceiverSlots)
             throw new ArgumentOutOfRangeException(nameof(id), "LAN TCP 접속 ID는 실제 22칸 범위다");
+        if (ReuseConnection(id)) return true;
+        return ConnectNew(address, port, id, initialPacket);
+    }
+
+    /// <summary>재사용 관문을 통과하지 않은 경우에만 새 TCP 연결을 생성한다.</summary>
+    private bool ConnectNew(string address, uint port, int id, ReadOnlySpan<byte> initialPacket)
+    {
         if (port == 0 || port > 65535u)
             throw new ArgumentOutOfRangeException(nameof(port), "LAN TCP 포트 범위 오류");
-        if (_nodes.TryGetValue(id, out Node? current) && !current.Retired && current.Socket is not null)
-            return true;
         ArgumentNullException.ThrowIfNull(address);
         IPAddress target = ResolveLan(address);
         var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -422,15 +436,16 @@ public sealed class LocalTcpTransport : IDisposable
     /// <param name="id">현재 선택한 전송 번호다.</param>
     public bool ConnectPeerText(string address, uint port, int id)
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        using IDisposable? source = _sourcePin?.Invoke(); using var owner = _lifetime.Pin();
         if (id < 0 || id >= TransceiverSlots) throw new ArgumentOutOfRangeException(nameof(id), "LAN TCP 접속 ID 범위 오류");
-        if (_nodes.TryGetValue(id, out Node? node) && !node.Retired && node.Socket is not null)
-            return Connect(address, port, id);
+        if (ReuseConnection(id)) return true;
         ArgumentNullException.ThrowIfNull(address);
         int end = address.IndexOf('\0'); if (end >= 0) address = address[..end];
         if (address.StartsWith("tcp,", StringComparison.Ordinal)) address = address[4..];
         end = address.IndexOf(','); if (end >= 0) address = address[..end];
         end = address.IndexOf(':'); if (end >= 0) address = address[..end];
-        return Connect(address, port, id);
+        return ConnectNew(address, port, id, default);
     }
 
     /// <summary>호스트 이름을 첫 IPv4로 풀고 LAN 범위만 허용한다. 숫자 주소는 점 파서로만 읽는다.</summary>

@@ -205,4 +205,18 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.True(SpinWait.SpinUntil(() => { if (!registry.Owns(token)) return true; _ = registry.ReceiveDirect(token); return !registry.Owns(token); }, TimeSpan.FromSeconds(5)));
         Assert.Equal(1, notifications); Assert.Equal(0u, registry.Cleanup().Pending[1]); source.Dispose(); Assert.True(source.Released);
     }
+
+    /// <summary>다른 Source의 현재 준비값을 주소 해석 전에 한 번만 읽어 재사용한다.</summary>
+    [Fact]
+    public void ConnectReusesCurrentForeignRegistryNodeBeforeParsing()
+    {
+        var registry = new RawConnectionRegistry(); int calls = 0; int readiness = -1;
+        uint token = registry.Track(new PacketConnection(), () => { }, () => { }, readiness: () => { calls++; return readiness; });
+        registry.PublishConnect(10, token); using var tcp = new LocalTcpTransport(); tcp.BindNativeRegistry(registry);
+        Assert.True(tcp.ConnectPeerText(null!, 0, 10)); Assert.Equal(1, calls);
+        readiness = 0;
+        Assert.Throws<ArgumentException>(() => tcp.ConnectPeerText("127.0.0.999", 100, 10));
+        Assert.Equal(2, calls); Assert.Equal(token, registry.Cleanup().Transceivers[10]);
+        registry.Disconnect(10);
+    }
 }
