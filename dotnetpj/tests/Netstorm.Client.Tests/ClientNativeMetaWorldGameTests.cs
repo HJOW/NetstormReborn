@@ -56,6 +56,13 @@ public sealed class ClientNativeMetaWorldGameTests
             surface.Storage.OwnerMode.Challenge = false;
             Assert.Throws<InvalidOperationException>(() => game.PublishNativeMetaCameraWorldView(session));
             surface.Storage.OwnerMode.Challenge = true;
+            // 검사 전용 색표를 같은 실제 Game 소유자에 준비하고 메타 수집기를 한 번 연결한다.
+            var colors = game.ColorSortInput; colors.CaptureWithPrimary(screen.LogicalPalette, new byte[0x3800]);
+            colors.OwnerTables.Initialize(colors.Primary, surface.Storage.Types.Count, 82, new()); colors.Rebuild(0);
+            game.PrepareNativeMetaWorldDrawing(session);
+            Assert.NotNull(Field<object>("_worldSprites"));
+            _ = session.CollectWorldDrawing(new ScreenRect(0, 0, 640, 480));
+            Assert.Throws<InvalidOperationException>(() => game.PrepareNativeMetaWorldDrawing(session));
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeMetaWorld());
             var transport = game.BindNativeCampaignTransport(session, runtime); gameplay.Authority.Server = true;
             transport.InternalTransport.RegisterLogin((_, _, _) => { }); transport.Serve(6799); transport.Connect(new byte[20], 6799);
