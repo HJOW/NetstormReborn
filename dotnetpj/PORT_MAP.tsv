@@ -2788,3 +2788,6 @@ cpppj/src/o/RawCheckingDiagnostics.h	Netstorm.Core/Original/RawCheckingDiagnosti
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.PreparedObjectPackets.cs	798369eb46de2ba2c23119c185804a6c37822863	session
 cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Client/Host/HostSession.GeneralBattleFort.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
 cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.BattleFort.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
+cpppj/src/client/CampaignTemplateStorage.cpp	Netstorm.Client/Host/CampaignTemplateStorage.ImageRead.cs	be567d46b5eca30d2a1421af78d49125add1ff6a	port
+cpppj/src/client/CampaignTemplateStorage.cpp	Netstorm.Client/Host/CampaignTemplateStorage.RemoteImage.cs	be567d46b5eca30d2a1421af78d49125add1ff6a	port
+cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.BattleFort.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	session

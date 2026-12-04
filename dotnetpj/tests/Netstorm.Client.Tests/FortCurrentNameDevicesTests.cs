@@ -18,6 +18,24 @@ namespace Netstorm.Client.Tests;
 /// </remarks>
 public sealed class FortCurrentNameDevicesTests
 {
+    /// <summary>원격 경로는 signed owner와 진단 뒤 현재 이름을 읽고 선택 포인터·dirty를 바꾸지 않는다.</summary>
+    [Theory]
+    [InlineData(uint.MaxValue, 0u)]
+    [InlineData(1u, 1u)]
+    public void RemotePathUsesCurrentNameAfterDiagnostic(uint owner, uint localOwner)
+    {
+        using Scene scene = new(); scene.Config.Set("BattleFortSpec", "d/{local.1}.{local.2}.battle.fort");
+        NameInput("Before").CopyTo(scene.Names.CurrentBytes());
+        string selected = scene.Names.SelectedFileSpec(); uint dirty = scene.Names.Catalog.Dirty; bool diagnosed = false;
+        string path = FortCurrentNameDevices.SelectRemoteFortPath(scene.Names, scene.Config, owner, localOwner, text =>
+        {
+            Assert.Equal("playerId != myPlayerId()", text); diagnosed = true; NameInput("After").CopyTo(scene.Names.CurrentBytes());
+        });
+        Assert.Equal(owner == localOwner, diagnosed);
+        Assert.Equal(owner == localOwner ? "d/After.1.battle.fort" : "d/Before.-1.battle.fort", path);
+        Assert.Equal(selected, scene.Names.SelectedFileSpec()); Assert.Equal(dirty, scene.Names.Catalog.Dirty);
+    }
+
     /// <summary>NUL 포함 안정된 UTF-8 바이트를 실제 원문 부모에 전달한다.</summary>
     /// <param name="value">이름.</param>
     private static byte[] NameInput(string value) => [.. Encoding.UTF8.GetBytes(value), 0];

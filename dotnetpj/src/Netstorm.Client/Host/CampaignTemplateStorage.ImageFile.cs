@@ -86,47 +86,8 @@ public sealed partial class CampaignTemplateStorage
             }
             // 파일 할당은 지역 소유지만 이름표는 같은 Client에서 빌린다
             byte[] source = [];
-            uint allocating = 0;
-            uint created = 0;
-            DataManagerImageHooks hooks = new()
-            {
-                Names = () => _sectionNames.Names(),
-                Assertion = _ => throw new InvalidOperationException("Template 실제 파일 이미지의 원본 진단"),
-                Streams = new DataManagerResizeHooks
-                {
-                    Selection = new DataManagerSelectionHooks { Stream = candidate => Node(candidate).Bytes },
-                    List = ListEffects(),
-                    // 기존 canonical 버퍼는 원문 제거 전까지 덮어쓰지 않는다
-                    AllocateStream = size =>
-                    {
-                        if (size != 60 || created >= FortTemplate.SectionCount)
-                        {
-                            throw new InvalidOperationException("Template 파일 이미지의 새 노드 계약 위반");
-                        }
-                        ++created;
-                        allocating = AllocateStream();
-                        return allocating;
-                    },
-                    // 입력과 새 임시 할당 및 기존 노드 모두 현재 실제 버퍼를 빌린다
-                    Memory = new MemStreamHooks
-                    {
-                        Buffer = pointer => pointer == FileInputToken
-                            ? source
-                            : NodeBuffer(pointer, "Template 파일 이미지의 실제 버퍼 토큰 범위"),
-                        Allocate = size =>
-                        {
-                            RawSectionBuffer buffer = Buffer(allocating);
-                            if (buffer.Count != 0)
-                            {
-                                throw new InvalidOperationException("Template 파일 이미지의 새 버퍼 중복 할당");
-                            }
-                            buffer.Resize(checked((int)size));
-                            return BufferToken(allocating);
-                        },
-                        Assertion = _ => throw new InvalidOperationException("Template 파일 이미지의 실제 MemStream 진단"),
-                    },
-                },
-            };
+            var counts = new ImageReadCounts();
+            DataManagerImageHooks hooks = ImageReadDevices(() => source, counts);
             DataManagerFileHooks file = new()
             {
                 Image = hooks,
@@ -168,7 +129,7 @@ public sealed partial class CampaignTemplateStorage
             {
                 bool success = RawDataManagerImage.ReadFile(Manager, file);
                 BindFileStreams();
-                if (success && created != FortTemplate.SectionCount)
+                if (success && counts.Created != FortTemplate.SectionCount)
                 {
                     throw new InvalidOperationException("Template 실제 파일의 전체 이름 표 불일치");
                 }

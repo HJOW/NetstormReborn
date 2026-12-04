@@ -16,6 +16,17 @@ namespace Netstorm.Client.Host;
 /// </remarks>
 public sealed class FortCurrentNameDevices
 {
+    /// <summary>원문004606d0의 자기 owner 진단 뒤 현재 이름과 signed owner로 BattleFortSpec만 조회한다. 이름 선택은 바꾸지 않는다.</summary>
+    public static string SelectRemoteFortPath(ClientFortGlobals names, ConfigInterface config, uint owner, uint localOwner, Action<string>? assertion)
+    {
+        if (owner == localOwner)
+            (assertion ?? throw new InvalidOperationException("원격 Fort 자기 owner 진단 미연결"))("playerId != myPlayerId()");
+        string ownerText = unchecked((int)owner).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        ReadOnlySpan<byte> current = names.CurrentBytes(); int end = current.IndexOf((byte)0);
+        if (end < 0) throw new ArgumentOutOfRangeException(nameof(names), "원격 Fort 현재 이름 NUL 범위");
+        return config.PathSpec("BattleFortSpec", ExtendedText.DecodeDisplayText(current[..end]), ownerText);
+    }
+
     /// <summary>같은 장기 물리(이름 두 버퍼, 목록 dirty, 파일 명세 키)를 빌린다.</summary>
     private readonly ClientFortGlobals _names;
 
