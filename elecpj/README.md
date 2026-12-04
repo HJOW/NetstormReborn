@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계(2026-12-05 E1726 Windows Root 창 조회): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위 5/14).** Edit 목록/로딩·기존/신규 편집·저장/CPP 교차·객체/섬/지형·Test Battle·시나리오 UI, 내장 Root 서버 57단위, Client TCP/UDP 전송·Root 접속/로그인·서버 목록·실제 게임 Client 생성/최종 반납(EL-9b, E1693~E1716)을 지원한다. LAN UI(EL-9c)는 검색과 같은 Client의 발견 수신(E1719), 외부 R.exe 없이 앱 내장 서버를 기다리는 내부 서버 시작 State37(E1720), 발견/로컬 주소로의 실제 Challenge 접속(E1721), 검색34/35의 비동기 몸체(E1723)와 같은 Client 난수·검색 포트(E1724), 실제 UDP·팔레트(E1725), Windows Root 창 조회 장치(E1726)까지 옮겼다. 서버 존재 조회 연결과 LAN 메뉴/메타 UI·로비·전투/재접속, 편집 일부 확인·업스케일링·MCP·버그·비 Windows 배포·보안이 남았다. 상세 범위와 검증 주기는 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다.
+> 현재 단계(2026-12-05 E1728 서버 존재 조회 연결): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위 5/14).** Edit 목록/로딩·기존/신규 편집·저장/CPP 교차·객체/섬/지형·Test Battle·시나리오 UI, 내장 Root 서버 57단위, Client TCP/UDP 전송·Root 접속/로그인·서버 목록·실제 게임 Client 생성/최종 반납(EL-9b, E1693~E1716)을 지원한다. LAN UI(EL-9c)는 검색과 같은 Client의 발견 수신(E1719), 외부 R.exe 없이 앱 내장 서버를 기다리는 내부 서버 시작 State37(E1720), 발견/로컬 주소로의 실제 Challenge 접속(E1721), 검색34/35의 비동기 몸체(E1723)와 같은 Client 난수·검색 포트(E1724), 실제 UDP·팔레트(E1725), Windows Root 창 조회(E1726)와 내장 worker 존재 IPC·보호 조회 연결(E1727~E1728)까지 옮겼다. 검색 재송신·만료의 실제 창 확인과 LAN 공통 상태/메뉴·메타 UI·로비·전투/재접속, 편집 일부 확인·업스케일링·MCP·버그·비 Windows 배포·보안이 남았다. 상세 범위와 검증 주기는 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다.
 
 ## 폴더 구조
 
@@ -12,6 +12,7 @@ elecpj/
     main.js         창 및 netstorm-app://game/ 프로토콜, IPC와 종료 수명을 연결하는 진입점.
     app-paths.js    화면·자료·글꼴과 사용자 데이터 경로 규칙.
     local-root-service.js  내장 로컬 서버의 시작·상태·종료 관리.
+    root-presence.js / local-root-presence-query.js  실제 내장 worker의 로컬 존재 IPC와 Windows cpppj Root 창 조회.
     lan-socket-session.js  렌더러의 제한된 MessagePort 요청을 실제 LAN 소켓에 연결.
   preload/
     preload.js      sandbox에서 저장·화면·Edit·LAN 등 제한된 window.netstormHost API를 노출한다.

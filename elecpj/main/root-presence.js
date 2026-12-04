@@ -24,7 +24,7 @@ function directory(userRoot, create) {
             if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error('Root 존재 IPC가 사용자 루트를 벗어났습니다.');
             if (!fs.statSync(current).isDirectory()) throw new Error('Root 존재 IPC 디렉터리가 아닙니다.');
         }
-        return result;
+        return fs.realpathSync(result); // 같은 실제 사용자 폴더의 junction/별칭도 같은 pipe 이름을 사용한다.
     } catch (error) { if (!create && error.code === 'ENOENT') return null; throw error; }
 }
 

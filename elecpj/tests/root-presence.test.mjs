@@ -28,6 +28,13 @@ test('두 실행본의 독립 endpoint와 반납은 다른 실행본의 실제 �
     assert.equal(await findElectronRoot(s.root), true); await first.close(); assert.equal(await findElectronRoot(s.root), true); await second.close(); assert.equal(await findElectronRoot(s.root), false);
 });
 
+test('같은 사용자 폴더의 junction/별칭으로 조회해도 실제 내장 worker를 찾는다', async (t) => {
+    const s = scene(t), owner = await s.open(() => true), alias = path.join(s.root, 'alias'); // 물리 사용자 폴더 하나의 다른 접근 경로다.
+    fs.symlinkSync(s.root, alias, process.platform === 'win32' ? 'junction' : 'dir');
+    try { assert.equal(await findElectronRoot(alias), true); }
+    finally { fs.unlinkSync(alias); await owner.close(); }
+});
+
 test('등록 파일만 있으면 서버로 세지 않고 잘못된 등록·링크 이탈은 오류로 보존한다', async (t) => {
     const s = scene(t), owner = await s.open(() => false), root = path.join(s.root, 'Server', 'Presence'), stale = path.join(root, '0'.repeat(32)); // 실제 endpoint 없는 등록을 만든다.
     fs.writeFileSync(stale, '');

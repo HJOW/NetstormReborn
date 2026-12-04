@@ -14,6 +14,8 @@ import {localServerDiscoveryGlobals,startLocalServerSearchAsync,continueLocalSer
 import {LocalMissionParentResult} from '../../../webpj/www/core/raw-local-mission-state.js'; // 공통 State 확정은 바깥 Run의 책임이다.
 // 지정한 x86 폭의 바이트만 쓴다. 현재 packet의 미작성 뒤 scratch를 지우지 않는다.
 function put(bytes,at,value,width=4) { if(at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('메타 요청 실제 쓰기 물리 부족');for(let byte=0;byte<width;byte++)bytes[at+byte]=value>>>(8*byte); } // 낮은 BYTE부터 지정 폭만 덮는다.
+// 실제 존재 조회의 불리언만 허용한다. 미완료 Promise나 형식 오류를 서버 존재/부재로 간주하지 않는다.
+function presence(value) { if(value&&typeof value.then==='function')return value.then(presence);if(typeof value!=='boolean')throw new TypeError('실제 서버 존재 조회의 불리언 응답 필요');return value; }
 // 같은 실제 Client/Player/Registry와 장기 callback owner를 유지하며 생성 자체는 소켓을 열지 않는다.
 export class MetaConnectionRuntime {
     #client;#ui;#tcp;#udp;#host;#launching=false;#connectingState=false;#searching=false; // 현재 Client·UI/보호 서버 장치와 중복 상태 실행 guard다.
@@ -64,7 +66,7 @@ export class MetaConnectionRuntime {
         this.#live();const client=this.#client,state=client.localStateGlobals().state();if((selected!==34&&selected!==35)||state.current[0]!==selected||this.#searching)throw new Error('현재34/35 비중첩 검색 계약');const globals=localServerDiscoveryGlobals(client.localStateGlobals()),random=client.randomGlobals().crt;this.#searching=true;
         const same=()=>{this.#live();if(client.localStateGlobals().state()!==state||state.current[0]!==selected)throw new Error('로컬 검색 준비 중 현재 State 교체');}; // 비동기 완료가 이전 State에 쓰지 못하게 한다.
         const call=(body)=>{this.#active++;try{const result=body();same();return result;}finally{this.#active--;}}; // 동기 UI callback 뒤 현재 명령도 다시 확인한다.
-        const port=()=>client.nsInfoGlobals().rootServerBroadcastPort>>>0,hooks={progress:()=>call(()=>this.progress('Searching for local %s server.',true)),open:()=>this.#udp.open(port()),broadcast:(packet)=>this.#udp.broadcast(packet,port()),wall:()=>client.wallSeconds(),palette:()=>call(()=>{if(typeof client.changeFortPalette!=='function')throw new Error('검색의 실제 팔레트 장치 미연결');return client.changeFortPalette();}),serverWindowExists:()=>call(()=>{if(typeof this.#ui.localServerExists!=='function')throw new Error('검색의 실제 서버 존재 조회 미연결');return this.#ui.localServerExists();})};
+        const port=()=>client.nsInfoGlobals().rootServerBroadcastPort>>>0,hooks={progress:()=>call(()=>this.progress('Searching for local %s server.',true)),open:()=>this.#udp.open(port()),broadcast:(packet)=>this.#udp.broadcast(packet,port()),wall:()=>client.wallSeconds(),palette:()=>call(()=>{if(typeof client.changeFortPalette!=='function')throw new Error('검색의 실제 팔레트 장치 미연결');return client.changeFortPalette();}),serverWindowExists:()=>call(()=>{if(typeof this.#ui.localServerExists==='function')return presence(this.#ui.localServerExists());if(typeof this.#host?.localRoot?.exists!=='function')throw new Error('검색의 실제 서버 존재 조회 미연결');return presence(this.#host.localRoot.exists());})};
         const pending=(selected===34?startLocalServerSearchAsync(state,globals,random,hooks,same):continueLocalServerSearchAsync(state,globals,random,hooks,same)).then(()=>LocalMissionParentResult.Commit).finally(()=>{this.#searching=false;});return this.#track(pending);
     }
     // State37 어댑터다. 안내→현재12/13 닫기→현재 포트→내부 서버 실제 준비→다음38이며 공통 확정은 caller다.

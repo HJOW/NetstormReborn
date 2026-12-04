@@ -29,6 +29,8 @@ import {makeLocalServerDiscoveryPacket} from '../src/network/local-server-discov
 import {ClientRandomGlobals} from '../../webpj/www/core/random.js'; // 실제 Client와 같은 CRT 소유자를 검사한다.
 // 같은 제품 main OS 장치만 사용하고 접속/Ready 성공값을 주입하지 않는다.
 const require=createRequire(import.meta.url),{RootSocketDevice}=require('../main/root-socket-device.js'),{LanSocketSession}=require('../main/lan-socket-session.js'),{LocalRootService}=require('../main/local-root-service.js'),{ClientRootServerListFile}=require('../main/client-root-server-list.js');
+// 실제 main 제공자를 보호 IPC와 같은 구조로 연결한다. Windows 창 선택은 별도 실제 창 검사에서 확인한다.
+const {findLocalRoot}=require('../main/local-root-presence-query.js'),{makeLocalRootHandler}=require('../main/local-root-ipc.js');
 // 실제 Node MessagePort의 event.data 형식만 Electron과 맞춘다.
 function mainPort(port) { const map=new Map();return{on:(name,listener)=>{const wrapped=name==='message'?(data)=>listener({data}):listener;map.set(listener,wrapped);port.on(name,wrapped);},off:(name,listener)=>{port.off(name,map.get(listener));map.delete(listener);},start:()=>port.start(),postMessage:(value)=>port.postMessage(value),close:()=>port.close()}; }
 // 실제 OS/MessagePort 진행만 유한 기한까지 기다린다.
@@ -86,6 +88,21 @@ test('검색35는 실제 존재 조회를 기다리고 현재 명령이 교체�
 
 test('검색35의 서버 조회 미연결은 성공을 합성하지 않고 이후 재시도를 허용한다',async(t)=>{
     const s=scene(t),state=s.local.state();s.client.randomGlobals=()=>new ClientRandomGlobals();s.local.localServerRetryEnd().value=Number.POSITIVE_INFINITY;s.local.localServerSearchEnd().value=1;state.current[0]=35;const runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui));await assert.rejects(runtime.runLocalServerSearchState(35),/존재 조회 미연결/u);assert.equal(state.next[0],0);assert.equal(state.immediate[0],0);s.local.localServerSearchEnd().value=1;s.ui.localServerExists=async()=>false;assert.equal(await runtime.runLocalServerSearchState(35),'Commit');assert.equal(state.immediate[0],37);assert.equal(state.next[0],35);
+});
+
+test('검색35는 실제 보호 존재 제공자로 내장 worker 생존 때 재검색하고 종료 뒤37을 예약한다',async(t)=>{
+    const s=scene(t),service=s.service(),state=s.local.state(),handler=makeLocalRootHandler({getService:()=>assert.fail('조회는 서버를 생성하지 않음'),findServer:()=>findLocalRoot(s.user,{native:async()=>false}),isTrustedSender:()=>true}); // 실제 worker/IPC 응답을 같은 host 경계로 전달한다.
+    s.client.randomGlobals=()=>new ClientRandomGlobals();s.host.localRoot={exists:async()=>{const result=await handler({},{op:'exists'});if(!result.ok)throw new Error(result.error);return result.value;}};
+    await service.start({port:await choosePort(s),broadcastPort:await choosePort(s,true)});const runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui));state.current[0]=35;s.local.localServerRetryEnd().value=Number.POSITIVE_INFINITY;s.local.localServerSearchEnd().value=1;
+    assert.equal(await runtime.runLocalServerSearchState(35),'Commit');assert.equal(state.next[0],35);assert.equal(state.immediate[0],0);assert.ok(s.local.localServerSearchEnd().value>s.client.wallSeconds()+3);
+    await service.stop();s.local.localServerSearchEnd().value=1;assert.equal(await runtime.runLocalServerSearchState(35),'Commit');assert.equal(state.immediate[0],37);assert.equal(state.next[0],35);assert.equal(s.game.player.playerKnown,0);assert.deepEqual(s.players.records(),s.playersBefore);
+});
+
+test('검색35는 보호 존재 조회의 실패·형식 오류·Client 폐기 뒤 성공값을 현재 State에 쓰지 않는다',async(t)=>{
+    const s=scene(t),state=s.local.state();s.client.randomGlobals=()=>new ClientRandomGlobals();s.local.localServerRetryEnd().value=Number.POSITIVE_INFINITY;state.current[0]=35;s.host.localRoot={exists:async()=>{throw new Error('OS 조회 실패');}};const runtime=s.own(new MetaConnectionRuntime(s.client,s.channel,s.host,s.ui));
+    s.local.localServerSearchEnd().value=1;await assert.rejects(runtime.runLocalServerSearchState(35),/OS 조회 실패/u);assert.equal(state.immediate[0],0);assert.equal(state.next[0],0);
+    s.host.localRoot.exists=async()=>null;s.local.localServerSearchEnd().value=1;await assert.rejects(runtime.runLocalServerSearchState(35),/불리언/u);
+    let release;const wait=new Promise((resolve)=>{release=resolve;});s.host.localRoot.exists=()=>wait;s.local.localServerSearchEnd().value=1;const pending=runtime.runLocalServerSearchState(35).catch((error)=>error),closing=runtime.dispose();release(true);assert.match((await pending).message,/반납/u);await closing;assert.equal(state.immediate[0],0);assert.equal(state.next[0],0);
 });
 
 test('검색34의 UDP 준비 중 최종 반납은 늦은 결과가 즉시35를 쓰지 못하게 한다',async(t)=>{

@@ -33,7 +33,7 @@ const IPC_EDITOR_IMPORT = 'netstorm:editor-import';
 const IPC_SAVED_STATE = 'netstorm:saved-state';
 // 사용자 CustomMaps의 제한된 파일 연산 통로다.
 const IPC_EDITOR_FILES = 'netstorm:editor-files';
-// 네 고정 수명 연산/두 포트만 주고받으며 임의 IPC 채널을 노출하지 않는다.
+// 네 고정 수명 연산·인수 없는 존재 조회·두 포트만 주고받으며 임의 IPC 채널을 노출하지 않는다.
 const IPC_LOCAL_ROOT = 'netstorm:local-root';
 // 단일 Client 서버 목록의 인수 없는 읽기/행 배열 저장 통로다.
 const IPC_ROOT_SERVERS = 'netstorm:root-servers';
@@ -113,8 +113,8 @@ const netstormHost = Object.freeze({
     packetRecord: Object.freeze({open:(id,name)=>packetRecordRequest({op:'open',id,name}),write:(id,record)=>packetRecordRequest({op:'write',id,record}),close:(id)=>packetRecordRequest({op:'close',id})}),
     // 실제 포트는 같은 window의 netstorm:lan-port 메시지로 받는다. 임의 IPC/소켓/코드를 전달하지 않는다.
     lan: Object.freeze({ open: (token) => openLanPort(token) }),
-    // 서버 설정 경로/worker/Node API 대신 현재 상태와 두 유효 포트만 전달한다.
-    localRoot: Object.freeze({ status: () => localRootRequest({ op: 'status' }), start: (port, broadcastPort) => localRootRequest({ op: 'start', port, broadcastPort }), reset: () => localRootRequest({ op: 'reset' }), stop: () => localRootRequest({ op: 'stop' }), onChanged: (callback) => { if (typeof callback !== 'function') throw new TypeError('로컬 서버 상태 콜백이 필요합니다.'); const listener = (event, state) => callback(state); ipcRenderer.on(IPC_LOCAL_ROOT, listener); return () => ipcRenderer.removeListener(IPC_LOCAL_ROOT, listener); } }),
+    // 서버 설정 경로/worker/Node API 대신 현재 상태·실제 존재 불리언·두 유효 포트만 전달한다.
+    localRoot: Object.freeze({ exists: () => localRootRequest({ op: 'exists' }), status: () => localRootRequest({ op: 'status' }), start: (port, broadcastPort) => localRootRequest({ op: 'start', port, broadcastPort }), reset: () => localRootRequest({ op: 'reset' }), stop: () => localRootRequest({ op: 'stop' }), onChanged: (callback) => { if (typeof callback !== 'function') throw new TypeError('로컬 서버 상태 콜백이 필요합니다.'); const listener = (event, state) => callback(state); ipcRenderer.on(IPC_LOCAL_ROOT, listener); return () => ipcRenderer.removeListener(IPC_LOCAL_ROOT, listener); } }),
     // 고정 통로/연산만 공개한다. 메인이 확장자·범위·크기와 동일 workspace의 보호 경계를 재검사한다.
     editorFiles: Object.freeze({ root: () => editorFileRequest({ op: 'root' }), resolve: (path) => editorFileRequest({ op: 'resolve', path }), prepare: (path) => editorFileRequest({ op: 'prepare', path }), read: (path) => editorFileRequest({ op: 'read', path }), tryRead: (path) => editorFileRequest({ op: 'tryRead', path }), catalogRead: (path) => editorFileRequest({ op: 'catalogRead', path }), exists: (path) => editorFileRequest({ op: 'exists', path }), existsReadable: (path) => editorFileRequest({ op: 'existsReadable', path }), readOnly: (path) => editorFileRequest({ op: 'readOnly', path }), ensureDirectory: (path) => editorFileRequest({ op: 'ensureDirectory', path }), permissions: (path, mode) => editorFileRequest({ op: 'permissions', path, mode }), writeTemplate: (path, bytes) => editorFileRequest({ op: 'writeTemplate', path, bytes }), writeAtomic: (path, bytes) => editorFileRequest({ op: 'writeAtomic', path, bytes }), prepareBytes: (path, bytes) => editorFileRequest({ op: 'prepareBytes', path, bytes }), remove: (path) => editorFileRequest({ op: 'remove', path }), deleted: (path) => editorFileRequest({ op: 'deleted', path }) }),
     // 한 파일의 순차 부분 읽기/삭제만 가능하며 임의 경로·쓰기·OS fd는 노출하지 않는다.
