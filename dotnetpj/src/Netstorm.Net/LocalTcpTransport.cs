@@ -312,6 +312,18 @@ public sealed class LocalTcpTransport : IDisposable
     private bool DispatchFrame(Node node, byte[] frame) => _packetReceiver is { } receiver
         ? receiver.DispatchFrame(node.Connection, frame) : _dispatch?.Invoke(frame) == true;
 
+    /// <summary>실제 수신 프레임을 검증하고 단일 패킷 관찰기 뒤 같은 분배기로 전달한다.</summary>
+    private bool DispatchReceivedFrame(Node node, byte[] frame)
+    {
+        if (_packetReceiver is not { } receiver) return DispatchFrame(node, frame);
+        if (!receiver.Validate(frame)) return false;
+        PacketRegistration registration = receiver.Registration(frame[1]).Snapshot();
+        using IDisposable? pin = registration.Pin();
+        if (frame[1] != AggregateType) registration.NotifyObserver(frame, 0);
+        if (node.Retired || node.Closed) { CloseReady(node); return false; }
+        return receiver.DispatchFrame(node.Connection, frame);
+    }
+
     /// <summary>TCP 리스너만 연다. 바인드 주소는 와일드카드 또는 LAN IPv4 숫자 주소다.</summary>
     /// <param name="port">묶을 포트다. 0이면 OS가 고른다.</param>
     /// <param name="bindAddress">바인드 주소다. 기본 와일드카드다.</param>
@@ -963,7 +975,7 @@ public sealed class LocalTcpTransport : IDisposable
             node.Version = frame[0];
             if (Retired(frame[1]))
                 return true;
-            if (!DispatchFrame(node, frame))
+            if (!DispatchReceivedFrame(node, frame))
                 return false;
             if (node.Retired || node.Closed)
             {
