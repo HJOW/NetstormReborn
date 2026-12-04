@@ -36,4 +36,6 @@ CPP 집중2/2(0.352093초), 자연 Client를 포함한 최종 집중3/3(3.927585
 
 대응표211행은 port96/adapt25/partial5/todo72/skip12/-1, 경계57파일/직접 throw29곳·15파일이다. 공유 웹 소스/번들은 바꾸지 않았다. 이번 단위는 실제 게임 창·공격/포획/희생/승리 시험을 실행하지 않는다. 다음 Electron 전체는 E1741, 웹 Node26→Node22는 E1744다. 메뉴/로비·메타19/28~33·투영/표시·전체 Native 저장·두 창 재송신/만료는 미완료다.
 
+수집 CPP 프로브는 UTF-8/CRLF였으므로 해당 파일의 checkout 규칙을 `eol=crlf`로 맞췄다. 수집/현재 소스 SHA-256은 `1c1fa57c5d9ddf4f1a27028e5663c5765eaa62bda76cf462e75c45f025292db9`, Git 내부 LF 소스는 `5c4d9affdd9b98d9c91b69253886ee77e81df53743915b6e2000e6cd87d65b43`이며 CRLF 복원 후 수집 해시와 정확히 일치한다. 기존 `eol=lf`는 다음 checkout에서 수집 출처 해시를 재현하지 못하므로 후속 커밋에서 보정했다. 이 검사는 줄바꿈 정책과 해시를 확인하며 게임 실행 결과를 다시 세지 않는다.
+
 Git 제외 로그는 `elecpj/out/e1740-{cpp-configure,cpp-build,cpp-raw,focused,natural-client,node22,lint,build,related}.log`와 `webpj/extracted/e1740-node26-full.log`다.
