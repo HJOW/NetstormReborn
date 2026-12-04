@@ -96,6 +96,7 @@ public sealed partial class ClientHostGame
                 {
                     NativeFortParentKind.Intro => InstallNativeIntroState(),
                     NativeFortParentKind.Menu => InstallNativeMainMenuState(),
+                    NativeFortParentKind.MetaConnection => RunOwnedNativeMetaConnectionState(selected),
                     NativeFortParentKind.Editor => InstallNativeEditorParentState(selected),
                     NativeFortParentKind.BattleReturn => InstallNativeBattleReturnState(selected),
                     _ => throw new InvalidOperationException("선택된 Native 상태 부모 미연결:" + selected),
