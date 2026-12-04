@@ -264,6 +264,38 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.True(source.Released);
     }
 
+    /// <summary>진단 중 pending 슬롯이 교체되면 복귀 뒤 현재 실제 TCP 노드를 재배치한다.</summary>
+    [Fact]
+    public async Task NativeAssignRereadsActualPendingSocketAfterAssertion()
+    {
+        var registry = new RawConnectionRegistry(); var tcp = new LocalTcpTransport();
+        var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        using var first = new System.Net.Sockets.TcpClient(); using var second = new System.Net.Sockets.TcpClient();
+        try
+        {
+            await first.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+            await second.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+            // 실제 두 소켓이 대기 슬롯에 공개될 때까지 진행한다.
+            Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[2] != 0; }, TimeSpan.FromSeconds(5)));
+            var slots = registry.Cleanup(); uint old = slots.Pending[1], replacement = slots.Pending[2];
+            PacketConnection oldNode = registry.Node(old), replacementNode = registry.Node(replacement); int diagnostics = 0;
+            registry.AssignNative(-1, 3, 0, (_, _, line) =>
+            {
+                Assert.Equal(0xb3u, line); diagnostics++;
+                (slots.Pending[1], slots.Pending[2]) = (slots.Pending[2], slots.Pending[1]);
+            });
+            Assert.Equal(1, diagnostics); Assert.Equal(replacement, slots.Transceivers[3]);
+            Assert.Equal(0u, slots.Pending[1]); Assert.Equal(old, slots.Pending[2]);
+            Assert.Same(replacementNode, tcp.Connection(3)); Assert.Same(oldNode, tcp.Connection(-2));
+            Assert.Equal(3u, replacementNode.Sender); Assert.NotEqual(0u, replacementNode.Flags & 2);
+            Assert.Equal(uint.MaxValue, oldNode.Sender); Assert.Equal(0u, oldNode.Flags & 2);
+            registry.Disconnect(3); registry.ClosePending(); Assert.False(registry.Owns(old)); Assert.False(registry.Owns(replacement));
+        }
+        finally { source.Dispose(); }
+        Assert.True(source.Released);
+    }
+
     /// <summary>대기 번호를 재사용해도 이전에 재배치한 실제 노드의 닫힘을 Poll이 처리한다.</summary>
     [Fact]
     public async Task PollClosesMovedSocketAfterPendingNumberIsReused()
