@@ -57,8 +57,10 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                 var frame = typeof(ClientHostGame).GetMethod("PrepareNativeFrameInput", BindingFlags.Instance | BindingFlags.NonPublic)!;
                 void Frame() => frame.Invoke(game, null);
                 BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 21);
-                Frame(); Assert.True(tcp.HasConnection(10));
+                Frame(); Assert.True(tcp.HasConnection(10)); Assert.NotNull(tcp.Connection(10)!.DelayQueue);
                 var connections = ReadField<ClientConnectionGlobals>("_connections");
+                var delay = connections.PacketDelays();
+                Assert.Same(surface, delay.Wall!.Target); Assert.Same(ReadField<CrtRandom>("_crtRandom"), delay.Random!.Target);
                 uint token = connections.Registry.Cleanup().Transceivers[10];
                 Assert.NotEqual(0u, token); Assert.Same(tcp.Connection(10), connections.Registry.Node(token));
                 using var peer = await listener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
@@ -69,8 +71,9 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                 Assert.Equal(37, BinaryPrimitives.ReadInt32LittleEndian(received.AsSpan(10)));
                 Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(received.AsSpan(14)));
                 Assert.Equal(1234u, BinaryPrimitives.ReadUInt32LittleEndian(received.AsSpan(18)));
-                int incoming = 0; dispatch.Version(0x70, 1, 0); dispatch.RequireLength(0x70, 5);
-                dispatch.Register(0x70, (sender, connection, packet) =>
+                // 시험 전용 5바이트는 원본 Tell 가변 길이 관찰기를 사용하지 않는다.
+                int incoming = 0; dispatch.Observe(0x70, null); dispatch.Version(0x70, 1, 0); dispatch.RequireLength(0x70, 5);
+                dispatch.RegisterCanonicalDirect(0x70, 0x1234, (sender, connection, packet) =>
                 { Assert.Equal(10u, sender); Assert.Same(tcp.Connection(10), connection); incoming = packet.Span[4]; });
                 await peer.GetStream().WriteAsync(new byte[] { 1, 0x70, 5, 0, 42 });
                 // 실제 TCP가 같은 현재 등록표의 수신기를 부를 때까지 진행한다.

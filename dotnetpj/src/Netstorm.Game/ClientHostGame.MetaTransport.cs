@@ -20,6 +20,9 @@ public sealed partial class ClientHostGame
             return _nativeMetaTransport;
         }
         var tcp = new LocalTcpTransport(() => unchecked((uint)_surfaceGlobals.WallSeconds()));
+        PacketDelayGlobals delay = _connections.PacketDelays();
+        delay.Wall = _surfaceGlobals.WallSeconds; delay.Random = _crtRandom.Next;
+        tcp.BindPacketDelay(delay);
         var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), _connections.Registry);
         try { tcp.BindNativeRegistry(_connections.Registry); _connections.PacketSources.Publish(source); _nativeMetaTransport = source; return source; }
         catch { source.Dispose(); throw; }
