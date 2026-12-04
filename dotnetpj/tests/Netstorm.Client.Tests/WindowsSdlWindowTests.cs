@@ -18,6 +18,8 @@ public sealed class WindowsSdlWindowTests
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate nint CreateWindow([MarshalAs(UnmanagedType.LPUTF8Str)] string title, int x, int y, int width, int height, uint flags);
     /// <summary>자기가 만든 SDL 창만 반납하는 C ABI다.</summary>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void DestroyWindow(nint window);
+    /// <summary>현재 스레드의 SDL 오류 문자열을 읽는 C ABI다.</summary>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate nint GetError();
     /// <summary>현재 HWND가 속한 실제 프로세스를 읽는다.</summary>
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint window, out uint process);
     /// <summary>검사 창이 화면에 표시되지 않는지 Windows의 실제 가시성 비트를 읽는다.</summary>
@@ -44,7 +46,11 @@ public sealed class WindowsSdlWindowTests
                 initialized = true;
                 var create = Marshal.GetDelegateForFunctionPointer<CreateWindow>(NativeLibrary.GetExport(library, "SDL_CreateWindow"));
                 window = create("Netstorm HWND 검사", 0, 0, 32, 32, 8);
-                Assert.NotEqual((nint)0, window);
+                if (window == 0)
+                {
+                    var getError = Marshal.GetDelegateForFunctionPointer<GetError>(NativeLibrary.GetExport(library, "SDL_GetError"));
+                    Assert.Fail("SDL_CreateWindow 실패: " + (Marshal.PtrToStringUTF8(getError()) ?? "오류 문자열 없음"));
+                }
                 nint native = WindowsSdlWindow.NativeHandle(window);
                 Assert.NotEqual((nint)0, native);
                 Assert.NotEqual(window, native);
