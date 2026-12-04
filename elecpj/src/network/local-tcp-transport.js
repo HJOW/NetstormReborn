@@ -1,6 +1,6 @@
 // LocalTcpTransport.cpp의 현재 노드/Registry·observer·부분 frame·수명 순서를 브라우저 LAN 장치에 연결한다.
-// 사용: 실제 Player9/현재 server/다섯 hook과 LanSocketPort를 빌리고 listen/connect는 await, poll/send는 동기로 호출한다.
-// 실제 게임 Client 제품 결합은 후속 경계이며 이 파일 전체를 port로 판정하지 않는다.
+// 사용: 실제 Player9/현재 server/다섯 hook과 LanSocketPort를 빌린다. listen/connect와 메타 pollAsync는 await, 기존 poll/send는 동기 계약이다.
+// pollAsync는 같은 FIFO 배송·현재 Node·원문 ID 순회를 실제 Raw Run 완료까지 보유한다.
 import {ModLanAdmission,modAdmissionRules,MOD_ADMISSION_TIMEOUT} from './mod-lan-admission.js';
 import {SocketPacketDispatch} from './socket-packet-dispatch.js';
 import {preparePacketDelay} from './raw-packet-delay.js';
@@ -10,6 +10,7 @@ import {RawConnectionRegistry,registerConnectPacketReceiver} from '../../../webp
 import {currentTransportToken,transportPollResult} from '../../../webpj/www/core/raw-transport-polling.js';
 import {TcpWireBuffer,retiredTcpFrame} from './tcp-wire-buffer.js';
 import {LanSocketPort} from './lan-socket-port.js';
+import {assertDeliveryOwner} from './delivery-owner.js'; // 비동기 Poll의 현재 수명은 동기 검사로만 확인한다.
 // 원문 상위 connection flags이며 하위 OS 준비와 별도로 유지한다.
 const CLOSED=0x40,BUFFERED=2,CONNECTING=0x20,TERMINATED=0x10;
 // 선택된 실제 상위 장치만 요구하고 빈 효과로 성공시키지 않는다.
@@ -134,7 +135,11 @@ export class LocalTcpTransport {
     #complete(node) { if(node.admissionPolicy&&node.connectionDepth)return false;node.connectionDepth++;try{if(node.retired||(node.connection.flags&CLOSED))return false;if(node.failure)throw node.failure;if(!node.device.isOpen()){this.#fail(node,node.device.lastError());return false;}if(node.admissionPolicy&&!node.admissionDone&&this.#admissionExpired(node,this.#admissionMilliseconds(node))){this.#rejectAdmission(node,'modAdmissionTimeout','',10060);return false;}if(node.connecting){const ready=this.#readiness(node);if(ready<0){this.#fail(node,node.device.lastError());return false;}if(!ready)return false;node.connecting=false;node.connected=true;}if(!this.#completeAdmission(node))return false;if(!node.notified){node.notified=true;node.connection.flags&=~CONNECTING;this.#notify(node,1);}return!node.retired&&!(node.connection.flags&CLOSED);}finally{node.connectionDepth--;} }
     // 이미 host에 진행 중인 write 완료를 소비한 뒤에만 수신 callback이 같은 송신 버퍼를 재초기화할 수 있다.
     #receiveNode(node) {
-        if(node.retired)return transportPollResult();preparePacketDelay(node.connection,this.#hooks.delay);if(node.connection.delayQueue){node.connection.delayQueue.pump(node.connection);if(node.retired||(node.connection.flags&CLOSED)){this.#closeReady(node);return transportPollResult();}}if(!this.#complete(node))return transportPollResult();node.wire.drain();if(node.retired||(node.connection.flags&CLOSED)||node.device.hasPendingWrite())return transportPollResult();const frame=node.wire.receive();if(!frame)return transportPollResult();node.version=frame[0];if(frame[1]===0x7f||frame[1]===0x80)return transportPollResult(true,true);if(!this.dispatch.validate(frame))return transportPollResult(true,false);
+        if(node.retired)return transportPollResult();preparePacketDelay(node.connection,this.#hooks.delay);node.connection.delayQueue?.pump(node.connection);return this.#receiveAfterDelay(node);
+    }
+    // FIFO 이후의 실제 현재 Node/부분 wire 처리는 두 Poll 진입점이 공유한다.
+    #receiveAfterDelay(node) {
+        if(node.retired||(node.connection.flags&CLOSED)){this.#closeReady(node);return transportPollResult();}if(!this.#complete(node))return transportPollResult();node.wire.drain();if(node.retired||(node.connection.flags&CLOSED)||node.device.hasPendingWrite())return transportPollResult();const frame=node.wire.receive();if(!frame)return transportPollResult();node.version=frame[0];if(frame[1]===0x7f||frame[1]===0x80)return transportPollResult(true,true);if(!this.dispatch.validate(frame))return transportPollResult(true,false);
         const registration=this.dispatch.registration(frame[1]).clone(),pin=registration.pin();try{if(frame[1]!==4)registration.notifyObserver(frame,0);if(node.retired||(node.connection.flags&CLOSED)){this.#closeReady(node);return transportPollResult(true,false);}return transportPollResult(true,this.#dispatcher.dispatchFrame(node.connection,frame)&&!node.retired);}finally{pin.release();}
     }
     // source Player/현재 칸→observer→다시 현재 칸→선언 길이→실제 복사 순서를 지킨다.
@@ -165,6 +170,26 @@ export class LocalTcpTransport {
     endPoll() { if(this.#active)throw new Error('TCP callback 반납 전 Poll 종료');this.#polling=false;this.#nodes=this.#nodes.filter((node)=>!(node.retired&&!node.connection.depth&&!this.#registry.owns(node.token))); }
     // listener→pending한번→정상0..21 반복이라는 같은 전체 순회를 유지한다.
     poll() { this.beginPoll();let count=0;try{this.acceptPending();for(let id=-1;id>-32;id--){const result=this.receiveOne(id);if(result.consumed)count++;}for(let id=0;id<22;id++){for(;;){const result=this.receiveOne(id);if(result.consumed)count++;if(!result.again)break;}}}catch(error){this.#polling=false;throw error;}this.endPoll();return count; } // 현재 pending과 정상 칸을 callback 뒤마다 다시 읽는다.
+    // 실제 비동기 F는 같은 Node의 FIFO가 끝난 뒤 wire로 진행한다. 기다림 동안 ID를 다시 선택하지 않는다.
+    async #receiveOneAsync(id,pendingState,assertCurrent) {
+        assertDeliveryOwner(assertCurrent);const node=this.#current(id);if(!node)return transportPollResult();
+        preparePacketDelay(node.connection,this.#hooks.delay);
+        if(!node.connection.delayQueue)throw new Error('비동기 메타 TCP의 실제 지연 FIFO 필요');
+        await node.connection.delayQueue.pumpAsync(node.connection,pendingState,assertCurrent);assertDeliveryOwner(assertCurrent);
+        return this.#call(()=>{const result=this.#receiveAfterDelay(node);node.wire.drain();return result;});
+    }
+    // pending한 번/정상22칸의 원래 순회 위치를 await 사이에도 보존한다.
+    async pollAsync(pendingState,assertCurrent) {
+        if(typeof pendingState!=='function')throw new TypeError('비동기 TCP의 실제 상태 조회 필요');assertDeliveryOwner(assertCurrent);this.beginPoll();let count=0;
+        try {
+            assertDeliveryOwner(assertCurrent);this.acceptPending();
+            // 원문 pending은 각 현재 ID를 한 번만 조회한다.
+            for(let id=-1;id>-32;id--) { const result=await this.#receiveOneAsync(id,pendingState,assertCurrent);if(result.consumed)count++; }
+            // 정상 칸은 같은 ID의 again이 끝나야 다음 ID로 진행한다.
+            for(let id=0;id<22;id++) { for(;;) { const result=await this.#receiveOneAsync(id,pendingState,assertCurrent);if(result.consumed)count++;if(!result.again)break; } }
+            return count;
+        } finally { this.endPoll(); }
+    }
     // 자기 현재 ID만 closed로 표시하며 borrowed depth의 실제 반납은 미룬다.
     close(id) { const node=this.#current(id);if(node){node.connection.flags|=CLOSED;this.#closeReady(node);} }
     // 다른 backend의 같은 장기 Registry를 지우지 않고 자기 모든 세대와 listener만 닫는다.

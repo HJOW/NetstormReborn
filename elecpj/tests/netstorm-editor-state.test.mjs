@@ -12,6 +12,7 @@ import { SAVE_GO_MAIN } from '../src/editor/editor-save-go-main.js';
 import { DELETE_SAVED_STATE } from '../src/editor/saved-state-delete-command.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
 import { createGamePlatform } from '../../webpj/www/platform/game-platform.js';
+import { createElectronPlatform } from '../src/platform/game-platform.js'; // 실제 네트워크/편집 Poll 합성 경로를 함께 검사한다.
 import { savedStateImage } from './saved-state-read-support.mjs';
 import { SET_OBJECT_OWNER_COMMAND } from '../../webpj/www/core/object-owner-commands.js';
 import { TYPE_LOAD_ORDER } from '../../webpj/www/assets/type-table.js';
@@ -36,6 +37,19 @@ function scene(t) {
     const state = new NetstormEditorState(app, io.files, savedState);
     return { ...io, ...native, buttons, savedState, state };
 }
+
+test('실제 Electron 합성은 비활성 네트워크가 편집 Poll을 덮지 않고 같은 파일/Client에 World를 설치한다',(t)=>{
+    const s=scene(t),app=s.app,connections=app._clientConnections;
+    // 이 검사에서 선택하지 않은 네트워크/OS 장치는 빈 성공을 반환하지 않는다.
+    const unused=()=>{throw new Error('선택하지 않은 합성 호스트 장치');};
+    const platform=createElectronPlatform({...s.host,screenMode:undefined,savedState:s.savedState,storage:{getItem:unused,setItem:unused,removeItem:unused},resetAll:unused,quit:unused,display:{read:()=>({width:1280,height:720}),apply:unused},lan:{open:unused},rootServers:{load:unused,save:unused},packetRecord:{open:unused,write:unused,close:unused}});
+    app.platform=createGamePlatform(platform);
+    try {
+        platform.extensions['editor.command'](app,{name:'ReadFort',argument:'TEST01'});
+        assert.equal(platform.extensions['state.poll'](app),true);assert.equal(platform.extensions['state.poll'](app),true);
+        assert.equal(app._campaignWorld.session().loaded,true);assert.equal(app._clientConnections,connections);assert.equal(app._clientLocal.state().phase[0],4);
+    }finally{platform.extensions['client.dispose'](app);}
+});
 
 test('제품 Test Battle은 같은 편집 snapshot 뒤 사용자 Guide를 만들고 다음 State7에서만 World를 교체한다', (t) => {
     const s = scene(t), { app } = s, extensions = createEditorExtensions({ ...s.host, savedState: s.savedState }); app.platform = createGamePlatform({ extensions, capabilities: { hasEditor: true } });

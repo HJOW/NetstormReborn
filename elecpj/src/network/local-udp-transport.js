@@ -6,6 +6,7 @@ import {retiredTcpFrame} from './tcp-wire-buffer.js';
 import {PacketConnection} from '../../../webpj/www/core/raw-packet-dispatch.js';
 import {RawConnectionRegistry,registerConnectPacketReceiver} from '../../../webpj/www/core/raw-connection-registry.js';
 import {transportPollResult} from '../../../webpj/www/core/raw-transport-polling.js';
+import {assertDeliveryOwner} from './delivery-owner.js'; // 실제 현재 Client를 기다림 전후 동기로 확인한다.
 const SLOT=12,CAPACITY=4096,CLOSED=0x40,TERMINATED=0x10; // UDP 현재 칸·recvfrom 물리·원문 연결 비트다.
 // 같은 상위 World의 필수 효과만 빌리고 빈 효과를 성공으로 대체하지 않는다.
 function hooksInput(hooks) { for(const key of ['now','record','terminate','close','release'])if(typeof hooks?.[key]!=='function')throw new TypeError('UDP 실제 상위 장치 누락: '+key);return{...hooks}; } // 다섯 실제 경계를 각각 검사한다.
@@ -74,7 +75,11 @@ export class LocalUdpTransport {
     sendMutable(packet) { const node=this.#current();return node?this.#sendNode(node,packet,packet,null):Promise.resolve(false); }
     // 지연된 source 주소를 복구한 뒤 같은 실제 데이터그램 한 개를 처리한다.
     #receive(node) {
-        if(node.retired)return transportPollResult();preparePacketDelay(node.connection,this.#hooks.delay);node.connection.delayQueue?.pump(node.connection);this.#closeReady(node);if(node.retired||!node.device.isOpen()||(node.connection.flags&CLOSED))return transportPollResult();const count=node.device.receiveDatagram(node.input,node.connection.address);
+        if(node.retired)return transportPollResult();preparePacketDelay(node.connection,this.#hooks.delay);node.connection.delayQueue?.pump(node.connection);return this.#receiveAfterDelay(node);
+    }
+    // 현재 데이터그램 물리는 FIFO가 완료된 같은 Node에서만 읽는다.
+    #receiveAfterDelay(node) {
+        this.#closeReady(node);if(node.retired||!node.device.isOpen()||(node.connection.flags&CLOSED))return transportPollResult();const count=node.device.receiveDatagram(node.input,node.connection.address);
         if(count<0){this.#fail(node,node.device.lastError());return transportPollResult();}if(count<4)return transportPollResult(count>0,false);const packet=node.input.subarray(0,count),size=packet[2]|packet[3]<<8;if(!size||size>=CAPACITY||size!==count){this.#fail(node,0);return transportPollResult(true,false);}if(packet[1]===0x7f||packet[1]===0x80)return transportPollResult(true,true);if(!this.dispatch.validate(packet))return transportPollResult(true,false);
         const observer=this.dispatch.registration(packet[1]).clone(),pin=observer.pin();try{if(packet[1]!==4)observer.notifyObserver(packet,0);if(node.retired||(node.connection.flags&CLOSED)){this.#closeReady(node);return transportPollResult(true,false);}return transportPollResult(true,this.dispatch.dispatchFrame(node.connection,packet)&&!node.retired);}finally{pin.release();}
     }
@@ -86,6 +91,20 @@ export class LocalUdpTransport {
     endPoll() { if(!this.#polling||this.#active)throw new Error('UDP 외곽 Poll 반납 순서');this.#polling=false;this.#nodes=this.#nodes.filter((node)=>!(node.retired&&!node.connection.depth&&!this.#registry.owns(node.token))); }
     // sentinel이면 중단하고 다음 반복은 다시 현재12를 읽는다.
     poll() { this.beginPoll();let count=0;try{for(;;){const result=this.receiveOne(SLOT);if(result.consumed)count++;if(!result.again)break;}}finally{this.endPoll();}return count; } // 한 현재 데이터그램씩만 분배한다.
+    // 실제 상태 Run 대기 뒤에도 처음 선택한 같은 Node의 FIFO/주소 수명을 이어간다.
+    async pollAsync(pendingState,assertCurrent) {
+        if(typeof pendingState!=='function')throw new TypeError('비동기 UDP의 실제 상태 조회 필요');assertDeliveryOwner(assertCurrent);this.beginPoll();let count=0;
+        try {
+            // 각 데이터그램이 끝난 뒤에만 현재12를 다시 조회한다.
+            for(;;) {
+                assertDeliveryOwner(assertCurrent);const node=this.#current();if(!node)return count;
+                preparePacketDelay(node.connection,this.#hooks.delay);
+                if(!node.connection.delayQueue)throw new Error('비동기 메타 UDP의 실제 지연 FIFO 필요');
+                await node.connection.delayQueue.pumpAsync(node.connection,pendingState,assertCurrent);assertDeliveryOwner(assertCurrent);
+                const result=this.#call(()=>this.#receiveAfterDelay(node));if(result.consumed)count++;if(!result.again)return count;
+            }
+        } finally { this.endPoll(); }
+    }
     // 같은 현재12의 borrowed depth가 남으면 실제 반납을 미룬다.
     close() { this.#registry.disconnect(SLOT); }
     // 다른 backend/옛 token을 실제 source 정체성으로 사용하지 않는다.

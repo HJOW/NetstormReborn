@@ -20,6 +20,7 @@ function presence(value) { if(value&&typeof value.then==='function')return value
 export class MetaConnectionRuntime {
     #client;#ui;#tcp;#udp;#host;#launching=false;#connectingState=false;#searching=false; // 현재 Client·UI/보호 서버 장치와 중복 상태 실행 guard다.
     #pumping=false;#active=0;#disposed=false;#pending=new Set();#disposal=null; // 수신 대여·동기 송신·비동기 OS 완료/최종 Client 반납을 구별한다.
+    #asyncPump=null;#awaitingDelivery=false; // 실제 slot4 순회와 그 수신기가 기다리는 Raw 상태 완료다.
     // 사용: new MetaConnectionRuntime(client,실제LanSocketPort,host,{progress,request,processState,tell,refreshInfo,options87,recreateHud,battleState,chatReceive}).
     constructor(client,channel,host,ui) {
         this.#host=host; // main 소유 서버는 Client 교체 때 종료하지 않는다.
@@ -38,7 +39,15 @@ export class MetaConnectionRuntime {
     // 같은 TCP/UDP/전체 callback owner만 배송한다. Node/주소/현재 슬롯을 다시 만들지 않는다.
     sharedNetwork() { this.#live();return new MissionNetwork({tcp:this.#tcp,udp:this.#udp,lifetime:this}); }
     // 현재 slot4의 flush→TCP Poll→UDP Poll이며 예외 뒤 guard를 반드시 반납한다.
-    pump() { this.#live();if(this.#pumping)throw new Error('메타 TCP/UDP 중첩 Poll 금지');this.#pumping=true;try{this.#tcp.flush();this.#tcp.poll();this.#udp.poll();}finally{this.#pumping=false;} }
+    pump() { this.#live();if(this.#pumping)throw new Error('메타 TCP/UDP 중첩 Poll 금지');if(typeof this.#ui.pendingState==='function')throw new Error('비동기 상태가 연결된 메타는 pumpAsync 필요');this.#pumping=true;try{this.#tcp.flush();this.#tcp.poll();this.#udp.poll();}finally{this.#pumping=false;} }
+    // 실제 Raw Run이 끝날 때까지 FIFO 선두/Node depth를 유지하고 TCP 뒤 UDP의 같은 순회 위치로 복귀한다.
+    pumpAsync() {
+        this.#live();if(this.#pumping)throw new Error('메타 TCP/UDP 중첩 Poll 금지');if(typeof this.#ui.pendingState!=='function')throw new Error('비동기 메타의 실제 상태 대여 없음');this.#pumping=true;
+        const pendingState=()=>{const pending=this.#ui.pendingState();if(pending===null||pending===undefined)return null;if(typeof pending?.then!=='function')throw new TypeError('메타 수신의 실제 Raw 상태 Promise 필요');this.#awaitingDelivery=true;return Promise.resolve(pending).finally(()=>{this.#awaitingDelivery=false;});}; // 실제 F 뒤에만 현재 대여를 읽는다.
+        const pending=(async()=>{this.#tcp.flush();await this.#tcp.pollAsync(pendingState,()=>this.#live());this.#live();await this.#udp.pollAsync(pendingState,()=>this.#live());})().finally(()=>{this.#pumping=false;if(this.#asyncPump===pending)this.#asyncPump=null;});this.#asyncPump=pending;return pending;
+    }
+    // UI 종료 요청만 실제 비동기 수신 복귀를 기다릴 수 있다. 동기 callback 안의 정리는 기존처럼 거부한다.
+    waitForCallbacks() { this.#live();if(this.#pumping&&!this.#awaitingDelivery)throw new Error('메타 동기 callback 안에서 종료 대기 금지');return this.#asyncPump?Promise.allSettled([this.#asyncPump]).then(()=>{}):null; }
     // Native cleanup은 현재 실제 수신 외곽이 복귀하기 전 전체 owner를 반납하지 않는다.
     callbackActive() { return this.#pumping; }
     // endpoint 지역80BYTE/기본 포트를 먼저 해석한 뒤 실제 TCP10/11 선택과 LAN OS 정책을 사용한다.

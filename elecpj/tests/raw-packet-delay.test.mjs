@@ -12,20 +12,55 @@ function scene() { const state={wall:0,draws:0,walls:0},globals=new PacketDelayG
 // 실제 BYTE 헤더와 선택 payload 번호를 명시 검사 입력으로 만든다.
 function packet(value=null) { return value===null?Uint8Array.of(1,0x27,4,0):Uint8Array.of(1,0x27,6,0,value&255,value>>>8); }
 
-test('CPP8관측: signed bucket·두 난수·strict deadline/FIFO·F/주소/세대·예외 재시도·감긴 callback Grow가 같다',()=>{
+// 실제 상태 완료만 외부에서 지연하고 FIFO 확정/주소/깊이는 제품 몸체가 실행한다.
+function deferred() { let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return{promise,resolve,reject}; }
+
+test('비동기 FIFO는 실제 Run 완료 전 다음 F를 막고 같은 주소/depth·선두를 유지한다',async()=>{
+    const s=scene(),task=deferred(),seen=[];let pending=null;
+    s.dispatch.registerCanonicalDirect(0x27,0x49cb50,(_sender,node,bytes)=>{seen.push(bytes[4]);if(bytes[4]===1)pending=task.promise;assert.equal(node.depth,1);});
+    s.dispatch.deliverReceiver(0x27,s.connection,packet(1),0);s.connection.address[0]=99;s.dispatch.deliverReceiver(0x27,s.connection,packet(2),0);s.connection.address[0]=111;s.state.wall=1;
+    const pumping=s.connection.delayQueue.pumpAsync(s.connection,()=>pending,()=>{});
+    assert.deepEqual(seen,[1]);assert.equal(s.connection.address[0],42);assert.equal(s.connection.depth,1);assert.equal(s.connection.delayQueue.pending(),2);
+    assert.throws(()=>s.connection.delayQueue.pump(s.connection),/진행 중/u);assert.throws(()=>s.connection.delayQueue.dispose(),/복귀 전/u);
+    pending=null;task.resolve();assert.equal(await pumping,2);assert.deepEqual(seen,[1,2]);assert.equal(s.connection.depth,0);assert.equal(s.connection.address[0],111);assert.equal(s.connection.delayQueue.pending(),0);
+});
+
+test('비동기 FIFO의 거절/owner 교체는 선두 재시도와 주소/depth 복구를 보존한다',async()=>{
+    // 실패의 원인이 실제 부모 또는 현재 owner인지 각각 구분한다.
+    for(const ownerFailure of [false,true]) {
+        const s=scene(),task=deferred(),stop=new Error('실제 배송 실패');let pending=task.promise,live=true,calls=0;
+        s.dispatch.registerCanonicalDirect(0x27,0x49cb50,()=>{calls++;});s.dispatch.deliverReceiver(0x27,s.connection,packet(),0);s.connection.address[0]=99;s.state.wall=1;
+        const pumping=s.connection.delayQueue.pumpAsync(s.connection,()=>pending,()=>{if(!live)throw stop;});
+        if(ownerFailure){live=false;task.resolve();}else task.reject(stop);
+        await assert.rejects(pumping,(error)=>error===stop);assert.equal(s.connection.depth,0);assert.equal(s.connection.address[0],99);assert.equal(s.connection.delayQueue.pending(),1);
+        live=true;pending=null;assert.equal(await s.connection.delayQueue.pumpAsync(s.connection,()=>null,()=>{}),1);assert.equal(calls,2);
+    }
+});
+
+test('비동기 배송 owner 검사 자체의 Promise는 물리/난수/선두 접근 전에 거부한다',async()=>{
+    const s=scene(),before=[s.state.draws,s.state.walls,s.connection.depth];
+    await assert.rejects(s.connection.delayQueue.pumpAsync(s.connection,()=>null,async()=>{}),/동기/u);
+    assert.deepEqual([s.state.draws,s.state.walls,s.connection.depth],before);assert.equal(s.connection.delayQueue.pump(s.connection),0);
+});
+
+test('CPP8관측: signed bucket·두 난수·strict deadline/FIFO·F/주소/세대·예외 재시도·감긴 callback Grow가 같다',async()=>{
+    // 같은 CPP8행을 동기/비동기 두 공개 진입점으로 각각 재생한다.
+    for(const asynchronous of [false,true]) {
+    const pump=async(queue,connection)=>asynchronous?queue.pumpAsync(connection,()=>null,()=>{}):queue.pump(connection);
     const raw=fs.readFileSync(new URL('./fixtures/packet-delay-cpp-20261204.tsv',import.meta.url)),metadata=JSON.parse(fs.readFileSync(new URL('./fixtures/packet-delay-cpp-20261204.tsv.json',import.meta.url),'utf8')),rows=raw.toString('utf8').trimEnd().split(/\r?\n/u).map((line)=>line.split('\t'));assert.equal(rows.length,8);assert.equal(createHash('sha256').update(raw).digest('hex'),metadata.sha256);
     for(let lag=0;lag<4;lag++){const s=scene(),values=[0,1,4,5,15,16,27,28,0x80000000,0xffffffff],delays=[];s.globals.selectLag(lag);const queue=new RawPacketDelayQueue(s.globals);let index=0;s.globals.random=()=>s.state.draws++%2?137:values[index++];s.dispatch.registerCanonicalDirect(0x27,0x49cb50,()=>{});for(const value of values){void value;delays.push(queue.enqueue(s.connection,s.dispatch.snapshotReceiver(0x27),s.dispatch,packet(),-1,0x27));}assert.deepEqual(['lag',String(lag),delays.join(',')+',',String(s.state.draws),String(s.state.walls)],rows[lag]);} // 각 원문 분포의 양수 경계/음수 signed 입력을 같은 순서로 소비한다.
     {
-        const s=scene(),seen=[];let observers=0;s.dispatch.registerCanonicalDirect(0x27,0x49cb50,(sender,node,bytes)=>seen.push(`${sender}:${bytes[1]}:${node.address[0]}:${node.depth};`));s.dispatch.observePacket(0x27,(bytes,sending)=>{assert.equal(sending,1);observers++;bytes[1]=0x63;if(observers===1){s.connection.sender=8;s.connection.address[0]=99;s.connection.execution=new PacketExecutionMark(s.ledger,s.ledger.open(8));}});s.state.wall=1;const a=s.dispatch.deliverReceiver(0x27,s.connection,packet(),500),b=s.dispatch.deliverReceiver(0x27,s.connection,packet(),0);s.connection.address[0]=111;s.connection.sender=9;s.dispatch.registerCanonicalDirect(0x27,0x49d000,()=>{throw new Error('wrong G');});s.state.wall=1.5;const equal=s.connection.delayQueue.pump(s.connection);s.state.wall=1.5001;const after=s.connection.delayQueue.pump(s.connection),nodes=s.ledger.read().nodes;assert.deepEqual(['flow',[a,b,equal,after].join(','),seen.join(''),[s.connection.address[0],s.connection.depth,s.state.draws,s.state.walls,observers].join(','),[nodes[0].queued,nodes[0].dispatched,nodes[1].queued,nodes[1].dispatched].join(',')],rows[4]);assert.equal(nodes[0].queuedByType[0x27],1n);assert.equal(nodes[0].dispatchedByType[0x63],0n);assert.equal(nodes[0].lastDispatchedEntry,0x49cb50);assert.equal(s.connection.delayQueue.pending(),0);
+        const s=scene(),seen=[];let observers=0;s.dispatch.registerCanonicalDirect(0x27,0x49cb50,(sender,node,bytes)=>seen.push(`${sender}:${bytes[1]}:${node.address[0]}:${node.depth};`));s.dispatch.observePacket(0x27,(bytes,sending)=>{assert.equal(sending,1);observers++;bytes[1]=0x63;if(observers===1){s.connection.sender=8;s.connection.address[0]=99;s.connection.execution=new PacketExecutionMark(s.ledger,s.ledger.open(8));}});s.state.wall=1;const a=s.dispatch.deliverReceiver(0x27,s.connection,packet(),500),b=s.dispatch.deliverReceiver(0x27,s.connection,packet(),0);s.connection.address[0]=111;s.connection.sender=9;s.dispatch.registerCanonicalDirect(0x27,0x49d000,()=>{throw new Error('wrong G');});s.state.wall=1.5;const equal=(await pump(s.connection.delayQueue,s.connection));s.state.wall=1.5001;const after=(await pump(s.connection.delayQueue,s.connection)),nodes=s.ledger.read().nodes;assert.deepEqual(['flow',[a,b,equal,after].join(','),seen.join(''),[s.connection.address[0],s.connection.depth,s.state.draws,s.state.walls,observers].join(','),[nodes[0].queued,nodes[0].dispatched,nodes[1].queued,nodes[1].dispatched].join(',')],rows[4]);assert.equal(nodes[0].queuedByType[0x27],1n);assert.equal(nodes[0].dispatchedByType[0x63],0n);assert.equal(nodes[0].lastDispatchedEntry,0x49cb50);assert.equal(s.connection.delayQueue.pending(),0);
     }
     {
-        const s=scene();let calls=0;s.dispatch.registerCanonicalDirect(0x27,0x49cb50,(sender,node)=>{assert.equal(node.address[0],42);assert.equal(node.depth,1);if(++calls===1)throw new Error('first');});const delay=s.dispatch.deliverReceiver(0x27,s.connection,packet());s.connection.address[0]=99;s.state.wall=1;assert.throws(()=>s.connection.delayQueue.pump(s.connection),/first/u);const depth=s.connection.depth,address=s.connection.address[0];assert.equal(s.connection.delayQueue.pending(),1);const result=s.connection.delayQueue.pump(s.connection),node=s.ledger.read().nodes[0];assert.deepEqual(['retry',[delay,1,result,calls].join(','),[address,depth,s.connection.address[0],s.connection.depth].join(','),[s.state.draws,s.state.walls,node.queued,node.dispatched].join(',')],rows[5]);
+        const s=scene();let calls=0;s.dispatch.registerCanonicalDirect(0x27,0x49cb50,(sender,node)=>{assert.equal(node.address[0],42);assert.equal(node.depth,1);if(++calls===1)throw new Error('first');});const delay=s.dispatch.deliverReceiver(0x27,s.connection,packet());s.connection.address[0]=99;s.state.wall=1;await assert.rejects(()=>pump(s.connection.delayQueue,s.connection),/first/u);const depth=s.connection.depth,address=s.connection.address[0];assert.equal(s.connection.delayQueue.pending(),1);const result=(await pump(s.connection.delayQueue,s.connection)),node=s.ledger.read().nodes[0];assert.deepEqual(['retry',[delay,1,result,calls].join(','),[address,depth,s.connection.address[0],s.connection.depth].join(','),[s.state.draws,s.state.walls,node.queued,node.dispatched].join(',')],rows[5]);
     }
     {
-        const s=scene(),seen=[];let expanded=false;const enqueue=(value)=>s.dispatch.deliverReceiver(0x27,s.connection,packet(value),0);s.dispatch.registerCanonicalDirect(0x27,0x49cb50,(sender,node,bytes)=>{const value=bytes[4]|bytes[5]<<8;seen.push(value);if(value===59)node.flags|=0x40;if(value===60&&!expanded){expanded=true;for(let next=90;next<240;next++)enqueue(next);}});for(let value=0;value<90;value++)enqueue(value);s.state.wall=1;const first=s.connection.delayQueue.pump(s.connection);s.connection.flags&=~0x40;const second=s.connection.delayQueue.pump(s.connection);s.state.wall=2;const third=s.connection.delayQueue.pump(s.connection);assert.deepEqual(['grow',[first,second,third].join(','),[s.state.draws,s.state.walls,s.connection.depth].join(','),seen.join(',')+','],rows[6]);assert.deepEqual(seen,Array.from({length:240},(value,index)=>index)); // callback에서 게시한150개의 전체 순서도 검증한다.
+        const s=scene(),seen=[];let expanded=false;const enqueue=(value)=>s.dispatch.deliverReceiver(0x27,s.connection,packet(value),0);s.dispatch.registerCanonicalDirect(0x27,0x49cb50,(sender,node,bytes)=>{const value=bytes[4]|bytes[5]<<8;seen.push(value);if(value===59)node.flags|=0x40;if(value===60&&!expanded){expanded=true;for(let next=90;next<240;next++)enqueue(next);}});for(let value=0;value<90;value++)enqueue(value);s.state.wall=1;const first=(await pump(s.connection.delayQueue,s.connection));s.connection.flags&=~0x40;const second=(await pump(s.connection.delayQueue,s.connection));s.state.wall=2;const third=(await pump(s.connection.delayQueue,s.connection));assert.deepEqual(['grow',[first,second,third].join(','),[s.state.draws,s.state.walls,s.connection.depth].join(','),seen.join(',')+','],rows[6]);assert.deepEqual(seen,Array.from({length:240},(value,index)=>index)); // callback에서 게시한150개의 전체 순서도 검증한다.
     }
     {
-        const s=scene();let size=99;s.dispatch.registerCanonicalDirect(0x27,0x49cb50,(sender,node,bytes)=>{size=bytes.length;});const delay=s.dispatch.deliverReceiver(0x27,s.connection,Uint8Array.of(1,0x27,2,0),0);s.state.wall=1;const result=s.connection.delayQueue.pump(s.connection);assert.deepEqual(['short',[delay,result,size].join(','),[s.state.draws,s.state.walls].join(',')],rows[7]);
+        const s=scene();let size=99;s.dispatch.registerCanonicalDirect(0x27,0x49cb50,(sender,node,bytes)=>{size=bytes.length;});const delay=s.dispatch.deliverReceiver(0x27,s.connection,Uint8Array.of(1,0x27,2,0),0);s.state.wall=1;const result=(await pump(s.connection.delayQueue,s.connection));assert.deepEqual(['short',[delay,result,size].join(','),[s.state.draws,s.state.walls].join(',')],rows[7]);
+    }
     }
 });
 

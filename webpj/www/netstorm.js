@@ -4562,14 +4562,15 @@ export class Netstorm {
         this._stateFrame = null;
         try {
             if (frame.failed) throw frame.error;
-            if (typeof frame.handled !== 'boolean') throw new TypeError('비동기 호스트 State Poll의 실제 불리언 완료 필요');
-            this._onFrameAfterStatePoll(frame.now, frame.handled); frame.resolve(true);
+            if (typeof frame.handled !== 'boolean') throw new TypeError('비동기 호스트 프레임 경계의 실제 불리언 완료 필요');
+            const continuation = frame.stage === 'network' ? this._onFrameAfterNetworkPump(frame.now, frame.handled) : this._onFrameAfterStatePoll(frame.now, frame.handled);
+            frame.resolve(continuation?.then ? continuation : true);
         } catch (error) { this._reportFrameError(error, frame.now); frame.resolve(false); }
     }
 
     // 실제 Promise가 끝날 때까지 캡처/패킷/입력/Kernel은 보류하고 같은 시각의 진행 화면만 그린다.
-    _waitForStateFrame(result, now, owner) {
-        const frame = { ...owner, now, ready: false, failed: false };
+    _waitForStateFrame(result, now, owner, stage = 'state') {
+        const frame = { ...owner, now, stage, ready: false, failed: false };
         frame.promise = new Promise((resolve) => { frame.resolve = resolve; }); this._stateFrame = frame;
         Promise.resolve(result).then((handled) => { frame.handled = handled; frame.ready = true; this._finishStateFrame(frame); }, (error) => { frame.error = error; frame.failed = true; frame.ready = true; this._finishStateFrame(frame); });
         this._finishStateFrame(frame); // Poll의 동기 접두가 이미 앱을 반납/교체했으면 기다림이나 그리기도 시작하지 않는다.
@@ -4650,8 +4651,17 @@ export class Netstorm {
         // 원본 루프 3번: 자연 종료한 버퍼를 포함해 패킷 처리 전에 현재 재생 수를 갱신한다.
         this._clientSoundPlayer?.recount();
         // 원본 루프 4번: Poll 뒤 현재 World를 다시 조회해 같은 내부 전송을 진행한다. 완료 후 화면 설치는 별도 경계다.
+        // 실제 메타 수신이 Raw Run을 기다리면 소리/앞선 Poll을 반복하지 않고 slot4 뒤쪽만 재개한다.
+        const root = this._root, generation = this._loadGeneration, clock = this._gameClock, local = this._clientLocal, canvas = this._canvas;
+        const hostPacketsHandled = this.platform.extensions.invoke('network.pump', () => false, this);
+        if (hostPacketsHandled?.then) return this._waitForStateFrame(hostPacketsHandled, now, { root, generation, clock, local, canvas }, 'network');
+        return this._onFrameAfterNetworkPump(now, hostPacketsHandled);
+    }
+
+    // slot4 메타 대기 뒤의 World 패킷·Guide·입력·Kernel 꼬리다. 같은 프레임의 Poll/소리/메타 수신을 반복하지 않는다.
+    _onFrameAfterNetworkPump(now, hostPacketsHandled) {
         const packetWorld = this._campaignWorld;
-        if (packetWorld && !packetWorld.session().connectionCallbackActive()) packetWorld.session().pumpLocalConnection();
+        if (!hostPacketsHandled && packetWorld && !packetWorld.session().connectionCallbackActive()) packetWorld.session().pumpLocalConnection();
         // Ready인 같은 미션에 Start·Tutorial을 준비한 뒤 World 연결 관문을 연다.
         const readyWorld = this._campaignWorld;
         if (this._state === AppState.MAIN_MENU && readyWorld?.connecting && !readyWorld.session().connectionCallbackActive() && readyWorld.session().localConnectionReady()) {

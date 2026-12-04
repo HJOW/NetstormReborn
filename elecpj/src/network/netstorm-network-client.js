@@ -8,10 +8,12 @@ import {loadClientRootServerList} from './root-server-list-disk.js';
 import {RawFileName} from '../../../webpj/www/core/raw-file-name.js';
 import {clearMetaZoneRecords,clearMetaZoneMarker} from '../../../webpj/www/core/raw-meta-zone-cleanup.js';
 import {assertClientConnectionIdle} from './client-disposal-guard.js';
+import {NetstormNetworkState} from './netstorm-network-state.js'; // 같은 자연 Client의 Raw 상태와 프레임/수신 대여다.
 // 사용: 자산 준비 뒤 new NetstormNetworkClient(app,host). 소켓은 ensureMeta(ui)에서만 연다.
 export class NetstormNetworkClient {
     #app;#host;#open;#context;#client;#record;#names=new RawFileName(); // 같은 앱 세대/실제 장기 물리와 원문 파일명 고리다.
     #runtime=null;#ui=null;#channel=null;#opening=null;#closing=null;#disposed=false; // 실제 비동기 생성과 최종 반납을 같은 수명에 보유한다.
+    #state=null;#activating=null; // 명시 메타 UI가 준비한 실제 상태 어댑터이며 자동 LAN 진입은 하지 않는다.
     // 명시 openChannel은 실제 Node MessageChannel 검사용 장치이며 제품은 보호 window 포트만 사용한다.
     constructor(app,host,{openChannel=()=>openClientLanPort(host,app._view())}={}) {
         const connections=app._clientConnections,ns=app._clientNsInfo,clock=app._gameClock,random=app._clientRandom,players=app._clientPlayers,gameplay=app._clientGameplay,storage=app._surfaceStorage,data=app._gameData;
@@ -21,7 +23,7 @@ export class NetstormNetworkClient {
         this.#client={...app._campaignChatClient(),edition:'patch1078',playerRecords:()=>borrow(players),connectionGlobals:()=>borrow(connections),localStateGlobals:()=>borrow(context.local),connectionActivityGlobals:()=>borrow(context.activity),chatWindowGlobals:()=>borrow(context.chat),coreDataGlobals:()=>borrow(context.core),gameplayGlobals:()=>borrow(gameplay),nsInfoGlobals:()=>borrow(ns),randomGlobals:()=>borrow(random),changeFortPalette:()=>{this.#live();return app._changeClientFortPalette(data.pathSpec('chalPal'));},currentSubscriber:()=>borrow(context.subscriber).mySubscriber().value>>>0,packetDelays:()=>borrow(connections).packetDelays(),executionLedger:()=>borrow(connections).executionLedger(),packetRecordOwner:()=>borrow(this.#record),wallSeconds:()=>borrow(clock).wallSeconds(),surfaceStorage:()=>borrow(surface),configuration:()=>borrow(data),gameDirectory:()=>'',files:()=>({fileNameOwner:()=>this.#names}),menu:()=>({showNativePacketTell:(section)=>{this.#live();return app._runScriptCommand({name:'Tell',argument:section});},receiveNativePacketChat:(packet)=>{this.#live();return app._receiveCampaignChat(packet);},runNativePacketState:()=>{this.#live();if(typeof this.#ui?.processState!=='function')throw new Error('현재 메타 State Run UI 미연결');return this.#ui.processState();}}),clearMetaZoneRecords:()=>clearMetaZoneRecords(context.local.metaZones(),{clearMarker:(index)=>clearMetaZoneMarker(context.local.metaZones().records,index,{destroy:(sid,flags)=>{this.#live();if(typeof this.#ui?.destroyMarker!=='function')throw new Error('현재 메타 마커의 실제 삭제 장치 미연결');this.#ui.destroyMarker(sid,flags);}})})};this.interpretOptions();
     }
     // 같은 앱 객체가 재초기화돼도 이전 Client 물리로 새 요청을 실행하지 않는다.
-    #live() { if(this.#disposed||this.#app._clientConnections!==this.#context.connections)throw new Error('반납/교체한 자연 Client 네트워크'); }
+    #live() { if(this.#disposed||this.#app._clientConnections!==this.#context.connections||this.#app._clientLocal!==this.#context.local)throw new Error('반납/교체한 자연 Client 네트워크'); }
     // 실제 현재 장기 조회 묶음이다. UI/전투 부모는 여기서 같은 Player/Core/표만 빌린다.
     client() { this.#live();return this.#client; }
     // 같은 Client 기록 owner이며 자동 open이나 성공 비트를 만들지 않는다.
@@ -33,11 +35,22 @@ export class NetstormNetworkClient {
         this.#live();if(this.#runtime)return Promise.resolve(this.#runtime);if(this.#opening)return this.#opening;const options=this.#context.gameplay.battleOptionsOwner();if(ui?.options&&ui.options!==options)throw new Error('자연 Client의 같은87BYTE 옵션 필요');this.#ui={...ui,options};
         this.#opening=(async()=>{const channel=await this.#open();if(this.#disposed){channel.dispose();throw new Error('자연 Client 포트 준비 중 최종 반납');}this.#channel=channel;try{loadClientRootServerList(this.#client,this.#host);const runtime=new MetaConnectionRuntime(this.#client,channel,this.#host,this.#ui);this.#runtime=runtime;this.#context.connections.packetSources().publishMeta(runtime);return runtime;}catch(error){channel.dispose();this.#channel=null;throw error;}})();const pending=this.#opening;pending.then(()=>{if(this.#opening===pending)this.#opening=null;},()=>{if(this.#opening===pending)this.#opening=null;});return pending;
     }
+    // 메뉴 부모가 실제 UI를 준비한 뒤 활성화한다. 이미 존재하는 Runtime/소켓/등록표는 재생성하지 않는다.
+    activateState(ui) {
+        this.#live();if(this.#state)return Promise.resolve(this.#state);if(this.#activating)return this.#activating;
+        const pending=(async()=>{const runtime=await this.ensureMeta(ui);this.#live();const state=new NetstormNetworkState(this.#client,runtime,()=>this.#live(),this.#ui);this.#state=state;this.#ui.request=(value)=>state.request(value);this.#ui.processState=()=>state.run();this.#ui.pendingState=()=>state.pending();return state;})();this.#activating=pending;
+        pending.then(()=>{if(this.#activating===pending)this.#activating=null;},()=>{if(this.#activating===pending)this.#activating=null;});return pending;
+    }
+    // 플랫폼 slot2/slot4가 같은 실제 Client의 활성 상태만 조회한다.
+    pollState() { this.#live();return this.#state?.poll()??false; }
+    pumpState() { this.#live();return this.#state?.active()?this.#runtime.pumpAsync().then(()=>true):false; }
+    // UI 종료는 비동기 수신의 실제 Raw 복귀만 기다리고 앱 프레임 Promise는 기다리지 않는다.
+    waitForCallbacks() { if(this.#closing)return this.#closing;this.#live();return this.#runtime?.waitForCallbacks()??null; }
     // 편집 소비자도 정리하기 전 같은 Native 표와 메타 callback 대여를 효과 없이 검사한다.
     assertCanDispose() { if(this.#closing)return;this.#live();this.#runtime?.assertCanDispose();assertClientConnectionIdle(this.#context.connections); }
     // 최종 Client 전용이다. callback/등록 대여가 살아 있으면 어떤 종료 store도 앞당기지 않는다.
     dispose() {
-        if(this.#closing)return this.#closing;this.assertCanDispose();const runtime=this.#runtime;this.#context.connections.shutdownDevices();this.#disposed=true;const opening=this.#opening;
-        this.#closing=(async()=>{let failure;try{if(runtime)await runtime.dispose();if(opening)await Promise.allSettled([opening]);}catch(error){failure=error;}finally{try{this.#record.close();}catch(error){failure??=error;}this.#channel?.dispose();this.#channel=null;this.#runtime=this.#ui=this.#client=this.#context=this.#record=this.#host=this.#open=null;this.#app=null;}if(failure)throw failure;})();return this.#closing;
+        if(this.#closing)return this.#closing;this.assertCanDispose();const runtime=this.#runtime;this.#context.connections.shutdownDevices();const state=this.#state?.dispose();this.#disposed=true;const opening=this.#opening;
+        this.#closing=(async()=>{let failure;try{if(runtime)await runtime.dispose();if(opening)await Promise.allSettled([opening]);if(state)await Promise.allSettled([state]);if(this.#activating)await Promise.allSettled([this.#activating]);}catch(error){failure=error;}finally{try{this.#record.close();}catch(error){failure??=error;}this.#channel?.dispose();this.#channel=null;this.#runtime=this.#ui=this.#client=this.#context=this.#record=this.#host=this.#open=this.#state=null;this.#app=null;}if(failure)throw failure;})();return this.#closing;
     }
 }

@@ -15,9 +15,9 @@ function deferred() {
 }
 
 // 실제 Client 시계와 앱 프레임을 사용하고 DOM 표시/예약 및 외부 입력 사건만 관찰한다.
-function scene(poll, fixed = false) {
+function scene(poll, fixed = false, networkPump = () => false) {
     const events = [], view = { setTimeout }, document = { hidden: false, defaultView: view };
-    const app = new Netstorm({ fixedFrameMs: fixed ? 25 : 0, platform: { extensions: { 'state.poll': (current) => { events.push('Poll'); return poll(current); }, 'input.frame': () => { events.push('입력'); return true; } } } });
+    const app = new Netstorm({ fixedFrameMs: fixed ? 25 : 0, platform: { extensions: { 'state.poll': (current) => { events.push('Poll'); return poll(current); }, 'network.pump': networkPump, 'input.frame': () => { events.push('입력'); return true; } } } });
     const local = new ClientLocalStateGlobals(), source = new ClientTimeSource({ hostMilliseconds: () => 1000, hostUnixSeconds: () => 1700000000 });
     source.enableFixed({ frameMilliseconds: 25 });
     app._root = { ownerDocument: document }; app._canvas = { remove: () => {} }; app._clientLocal = local; app._gameClock = new ClientFrameClock(source, local.gameTicks());
@@ -151,4 +151,36 @@ test('고정 프레임 직접 실행도 비동기 Poll의 실제 완료 뒤에�
     assert.equal(calls, 1); assert.equal(s.app._gameClock.time().number, 1); assert.equal(s.app._fixedFrameCount, undefined);
     device.resolve(true); assert.equal(await stepping, 2); assert.equal(calls, 2);
     assert.equal(s.app._gameClock.time().number, 2); assert.equal(s.app._gameClock.time().game, 0.05);
+});
+
+test('slot4 대기는 Poll/소리/메타 Pump를 반복하지 않고 같은 캡처의 Guide/입력부터 재개한다', async () => {
+    const state = deferred(), packets = deferred(), calls = [], s = scene(() => state.promise, false, () => { calls.push('메타'); return packets.promise; });
+    s.app._clientSoundPlayer = { recount: () => calls.push('소리') };
+    const pending = s.app._onFrame(100); state.resolve(true); await new Promise(setImmediate);
+    assert.equal(s.app._stateFrame.stage, 'network'); assert.deepEqual(calls, ['소리', '메타']);
+    let done = false; pending.then(() => { done = true; });
+    s.app._onFrame(125); await new Promise(setImmediate); assert.equal(done, false); assert.ok(!s.events.includes('Guide'));
+    packets.resolve(true); assert.equal(await pending, true);
+    assert.equal(s.app._gameClock.time().number, 1); assert.equal(s.events.filter((event) => event === 'Poll').length, 1);
+    assert.deepEqual(calls, ['소리', '메타']); assert.equal(s.events.filter((event) => event === '입력').length, 1);
+});
+
+test('slot4 false/거절은 실제 현재 World 분배와 원래 실패 문맥을 유지한다', async () => {
+    const device = deferred(), s = scene(() => true, false, () => device.promise);
+    s.app._campaignWorld = { session: () => ({ connectionCallbackActive: () => false, pumpLocalConnection: () => s.events.push('World') }) };
+    const pending = s.app._onFrame(100); assert.ok(!s.events.includes('World'));
+    device.resolve(false); await pending; assert.deepEqual(s.events.filter((event) => typeof event === 'string' && event !== '예약'), ['Poll', 'World', 'Guide', '입력']);
+    const original = console.error, reports = [], stop = new Error('실제 slot4 Run 실패');
+    console.error = (...args) => reports.push(args);
+    try {
+        const broken = scene(() => Promise.resolve(true), false, () => Promise.reject(stop));
+        assert.equal(await broken.app._onFrame(200), false); assert.equal(reports.length, 1);
+        assert.equal(reports[0][2], stop); assert.equal(reports[0][1].frameTime, 200); assert.ok(!broken.events.includes('Guide'));
+    } finally { console.error = original; }
+});
+
+test('고정 프레임 개수는 연속된 slot2·slot4 대기를 모두 마쳐야 증가한다', async () => {
+    const state = deferred(), packets = deferred(), s = scene(() => state.promise, true, () => packets.promise), stepping = s.app.stepFixedFrames(1);
+    state.resolve(true); await new Promise(setImmediate); assert.equal(s.app._fixedFrameCount, undefined);
+    packets.resolve(true); assert.equal(await stepping, 1); assert.equal(s.app._gameClock.time().number, 1);
 });
