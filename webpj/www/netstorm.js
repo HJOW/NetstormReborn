@@ -699,6 +699,8 @@ export class Netstorm {
         this._settingsPanel = null; this._resumeSettingsToMainMenu = false;
         // 실제 앱의 비고정 초기 시계가 UTC초 경계를 준비하는 동안에는 로딩 표시만 갱신한다.
         this._clientClockPreparing = false;
+        // 비동기 호스트 State Poll이 보유한 같은 캡처 프레임이다. 완료/취소 전 새 게임 프레임을 만들지 않는다.
+        this._stateFrame = null;
         // 같은 Client 수명의 구름·HTML과 연결표·연결 활동 전역이다.
         this._clientKencloud = null; this._clientHtml = null; this._clientConnections = null; this._clientConnectionActivity = null;
         // 같은 Client가 장기 소유하는 게임·CRT 난수와 SP 저장소다.
@@ -2025,7 +2027,14 @@ export class Netstorm {
         if (!(this.options.fixedFrameMs > 0)) throw new Error('고정 시각 모드(?fixed=밀리초)에서만 프레임을 직접 진행합니다.');
         const view = this._view();
         for (let index = 0; index < count; index += 1) {
-            this._fixedStamp = (this._fixedStamp ?? 0) + this.options.fixedFrameMs; this._frameHandle = 0; this._runFrameSafely(this._fixedStamp); this._fixedFrameCount = (this._fixedFrameCount ?? 0) + 1;
+            this._fixedStamp = (this._fixedStamp ?? 0) + this.options.fixedFrameMs; this._frameHandle = 0;
+            // 비동기 호스트가 선택된 프레임만 실제 완료를 기다린다. 기본 웹의 동기 프레임 사이에는 새 기다림을 넣지 않는다.
+            const root = this._root, generation = this._loadGeneration, clock = this._gameClock, local = this._clientLocal, completion = this._runFrameSafely(this._fixedStamp);
+            if (completion?.then) {
+                await completion;
+                if (this._root !== root || this._loadGeneration !== generation || this._gameClock !== clock || this._clientLocal !== local) break;
+            }
+            this._fixedFrameCount = (this._fixedFrameCount ?? 0) + 1;
             await new Promise((resolve) => view.setTimeout(resolve, 0));
         }
         return this._fixedFrameCount ?? 0;
@@ -2574,6 +2583,7 @@ export class Netstorm {
         // 실제 호스트 장치는 현재 Node/시계가 살아 있을 때 반납을 시작하고 자신의 OS 완료까지 원래 owner를 보유한다.
         const clientDisposal = this.platform.extensions.invoke('client.dispose', () => null, this);
         if (clientDisposal?.then) clientDisposal.catch((error) => reportGameError('client-dispose', error));
+        this._cancelStateFrame();
         // 호스트의 최종 커서 표시 층도 같은 루트가 사라지기 전에 반납한다. 웹 기본값은 아무 작업도 하지 않는다.
         this.platform.extensions.invoke('presentation.disposeCursor', () => {});
         // 새 앱 세대로 넘어가면 이전 비동기 종료의 완료/실패가 새 인스턴스를 종료하지 못하게 한다.
@@ -4522,12 +4532,51 @@ export class Netstorm {
     // 실패한 프레임을 다시 실행하지 않으며 정상 종료·숨김·고정 시각의 예약 규칙은 그대로 따른다. (2026-11-26 사용자 결정, WB04-E1338)
     _runFrameSafely(now) {
         try {
-            this._onFrame(now);
+            return this._onFrame(now);
         } catch (error) {
-            reportGameError('frame', error, { state: this._state, frameTime: now, mission: this._lastCampaignMission?.name ?? null, fixedFrame: this._fixedFrameCount ?? null });
-            this._displayDirty = true;
-            this._startFrameLoop();
+            this._reportFrameError(error, now);
         }
+    }
+
+    // 동기/비동기 프레임 실패를 같은 원래 객체·캡처 시각으로 기록하고 실패한 꼬리는 재실행하지 않는다.
+    _reportFrameError(error, now) {
+        reportGameError('frame', error, { state: this._state, frameTime: now, mission: this._lastCampaignMission?.name ?? null, fixedFrame: this._fixedFrameCount ?? null });
+        this._displayDirty = true;
+        this._startFrameLoop();
+    }
+
+    // 취소는 OS 작업의 성공/실패를 바꾸지 않고 이 앱 프레임의 재개 권한과 고정 프레임 대기만 반납한다.
+    _cancelStateFrame() {
+        const frame = this._stateFrame;
+        if (!frame) return;
+        this._stateFrame = null; frame.resolve(false);
+    }
+
+    // 같은 앱/Client/시계가 살아 있을 때만 완료한 Poll 뒤쪽을 한 번 실행한다. 숨김/종료/모드 대기는 기존 프레임 정책을 따른다.
+    _finishStateFrame(frame) {
+        if (this._stateFrame !== frame || this._root !== frame.root || this._loadGeneration !== frame.generation || this._gameClock !== frame.clock || this._clientLocal !== frame.local || this._canvas !== frame.canvas) {
+            if (this._stateFrame === frame) this._stateFrame = null;
+            frame.resolve(false); return;
+        }
+        if (!frame.ready || this._root?.ownerDocument.hidden || this._hostQuitPending || this._mods?.pending) return;
+        this._stateFrame = null;
+        try {
+            if (frame.failed) throw frame.error;
+            if (typeof frame.handled !== 'boolean') throw new TypeError('비동기 호스트 State Poll의 실제 불리언 완료 필요');
+            this._onFrameAfterStatePoll(frame.now, frame.handled); frame.resolve(true);
+        } catch (error) { this._reportFrameError(error, frame.now); frame.resolve(false); }
+    }
+
+    // 실제 Promise가 끝날 때까지 캡처/패킷/입력/Kernel은 보류하고 같은 시각의 진행 화면만 그린다.
+    _waitForStateFrame(result, now, owner) {
+        const frame = { ...owner, now, ready: false, failed: false };
+        frame.promise = new Promise((resolve) => { frame.resolve = resolve; }); this._stateFrame = frame;
+        Promise.resolve(result).then((handled) => { frame.handled = handled; frame.ready = true; this._finishStateFrame(frame); }, (error) => { frame.error = error; frame.failed = true; frame.ready = true; this._finishStateFrame(frame); });
+        this._finishStateFrame(frame); // Poll의 동기 접두가 이미 앱을 반납/교체했으면 기다림이나 그리기도 시작하지 않는다.
+        if (this._stateFrame !== frame) return frame.promise;
+        try { this._render(now); this._startFrameLoop(); }
+        catch (error) { this._cancelStateFrame(); throw error; }
+        return frame.promise;
     }
 
     // 프레임 루프를 멈춘다. 예약된 프레임이 없으면 아무것도 하지 않는다.
@@ -4544,6 +4593,14 @@ export class Netstorm {
         if (!this._canvas) return;
         // 대기 동안 Native 프레임/입력/Guide/Kernel/RNG는 진행하지 않고 DOM과 실제 시간 감시는 계속한다.
         if (this._hostQuitPending || this._mods?.pending) { this._startFrameLoop(); return; }
+        // 이미 캡처한 프레임의 Poll은 다시 호출하지 않는다. 완료 꼬리는 새 시계 캡처 없이 이어간다.
+        if (this._stateFrame) {
+            const frame = this._stateFrame;
+            this._finishStateFrame(frame);
+            if (this._stateFrame === frame) { this._render(this._frameSeconds * 1000); this._startFrameLoop(); }
+            else if (!frame.ready) this._startFrameLoop();
+            return frame.promise;
+        }
         // 메뉴 파일 작업은 출력만 반복하며 입력/Guide/Kernel/난수와 Native 프레임 번호를 추가 진행하지 않는다.
         if (this._menuLoadingWindow) { this._render(this._frameSeconds * 1000); this._startFrameLoop(); return; }
         // 해상도 미디어/resize 알림이 없어도 현재 기기 배율을 맞춘다. 게임 프레임 상한과 시계 처리 전에 표시만 복구한다.
@@ -4570,7 +4627,15 @@ export class Netstorm {
         this._frameSeconds = now / 1000;
         // 원본 루프 2번: 현재 미션의 로컬 State만 Poll한다. 수신 콜백 안의 재진입은 정리와 전환을 미룬다.
         // 같은 Poll 위치에 선택된 호스트 상태 부모가 있으면 먼저 맡긴다. 기본 웹은 기존 미션 Poll을 그대로 실행한다.
+        // 같은 캡처를 만든 수명을 Poll의 동기 접두보다 먼저 보관하고 Promise가 있을 때만 대기 객체를 만든다.
+        const root = this._root, generation = this._loadGeneration, clock = this._gameClock, local = this._clientLocal, canvas = this._canvas;
         const hostStateHandled = this.platform.extensions.invoke('state.poll', () => false, this);
+        if (hostStateHandled?.then) return this._waitForStateFrame(hostStateHandled, now, { root, generation, clock, local, canvas });
+        return this._onFrameAfterStatePoll(now, hostStateHandled);
+    }
+
+    // Poll 뒤의 패킷·Guide·입력·Kernel·표시 순서를 동기 웹과 비동기 호스트가 공유한다.
+    _onFrameAfterStatePoll(now, hostStateHandled) {
         // Poll에서 시작한 제목 표시는 패킷·입력·바람·Kernel을 아직 실행하지 않은 현재 프레임을 보존한다.
         if (this._state === AppState.TITLE && this.platform.extensions.invoke('title.frameExclusive', () => false, this)) {
             this.platform.extensions.invoke('title.suspendFrame', () => {}, this);
