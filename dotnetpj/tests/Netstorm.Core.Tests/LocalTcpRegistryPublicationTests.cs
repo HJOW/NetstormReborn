@@ -147,4 +147,36 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.True(SpinWait.SpinUntil(() => registry.ReceiveDirect(token).Consumed, TimeSpan.FromSeconds(5)));
         Assert.True(called); Assert.False(registry.Owns(token)); Assert.True(source.Released);
     }
+
+    /// <summary>원본 분배 깊이에서 연결표 반납을 요청하면 복귀 후 같은 실제 노드를 정리한다.</summary>
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public async Task NativeReceiveDefersRegistryReleaseUntilCallbackReturns(bool aggregate)
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new()
+        {
+            Now = () => 123, Record = (_, _, _) => { }, Terminate = _ => { },
+            Close = connection => registry.Destroy(registry.TokenFor(connection)),
+            Release = connection => registry.Release(registry.TokenFor(connection))
+        });
+        dispatch.Version(0x16, 1, 0); dispatch.RequireLength(0x16, 4); bool called = false;
+        dispatch.Register(0x16, (_, connection, _) =>
+        {
+            called = true; Assert.Equal(1u, connection.Depth); registry.Disconnect(-1); source.Dispose();
+            Assert.True(registry.Owns(registry.TokenFor(connection))); Assert.False(source.Released);
+        });
+        tcp.RegisterPacketReceiver(dispatch);
+        using var peer = new System.Net.Sockets.TcpClient(); await peer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+        // 실제 수락 노드가 현재 공통 pending에 공개될 때까지 진행한다.
+        Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
+        uint token = registry.Cleanup().Pending[1];
+        byte[] wire = aggregate ? [0xff, 4, 8, 0, 1, 0x16, 4, 0] : [1, 0x16, 4, 0];
+        await peer.GetStream().WriteAsync(wire);
+        // 같은 실제 노드가 수신할 때까지 호출하고 콜백 반환 뒤 반납을 확인한다.
+        Assert.True(SpinWait.SpinUntil(() => registry.ReceiveDirect(token).Consumed, TimeSpan.FromSeconds(5)));
+        Assert.True(called); Assert.Equal(0u, registry.Cleanup().Pending[1]); Assert.False(registry.Owns(token)); Assert.True(source.Released);
+    }
 }
