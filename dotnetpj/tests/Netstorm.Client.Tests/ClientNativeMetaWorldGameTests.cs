@@ -101,6 +101,16 @@ public sealed class ClientNativeMetaWorldGameTests
             Assert.Equal(7u, Field<ClientNsInfoGlobals>("_nsInfoGlobals").Zone.Value);
             Assert.Equal(1u, local.MetaConnected.Value);
             Assert.True(game.EnsureNativeMetaTransport().Tcp.IsListening());
+            // 같은 세션의 로그인 거부는 실제 Tell 창과 즉시 State32 대기를 선택한다.
+            BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 28);
+            BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span[0x38..], 3);
+            typeof(ClientHostGame).GetMethod("PrepareNativeFrameInput", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+            Assert.Same(session, gameplay.RequireSession());
+            Assert.Equal(28u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Old.Span));
+            Assert.Equal(32u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span));
+            Assert.Equal(32u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
+            uint dialog = menu.Tree.LifeState.CurrentDialog; Assert.NotEqual(0u, dialog);
+            Assert.Equal(menu.Tree.Node(dialog)!.Serial, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span[0x3c..]));
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeMetaWorldDrawing(session));
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeMetaWorld());
             var transport = game.BindNativeCampaignTransport(session, runtime); gameplay.Authority.Server = true;
