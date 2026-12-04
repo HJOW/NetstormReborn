@@ -1,7 +1,8 @@
 // LocalTcpTransport.cpp의 현재 노드/Registry·observer·부분 frame·수명 순서를 브라우저 LAN 장치에 연결한다.
 // 사용: 실제 Player9/현재 server/다섯 hook과 LanSocketPort를 빌리고 listen/connect는 await, poll/send는 동기로 호출한다.
-// MOD 입장·지연 FIFO·실행 계수·이름 조회/개별 bind는 후속 선택 경계이며 이 파일 전체를 port로 판정하지 않는다.
-import {LocalMissionTransport} from '../../../webpj/www/core/local-mission-transport.js';
+// MOD 입장·지연 FIFO·이름 조회/개별 bind는 후속 선택 경계이며 이 파일 전체를 port로 판정하지 않는다.
+import {SocketPacketDispatch} from './socket-packet-dispatch.js';
+import {PacketExecutionMark} from './packet-execution-ledger.js';
 import {PacketConnection,packetPlayerActive} from '../../../webpj/www/core/raw-packet-dispatch.js';
 import {RawConnectionRegistry,registerConnectPacketReceiver} from '../../../webpj/www/core/raw-connection-registry.js';
 import {currentTransportToken,transportPollResult} from '../../../webpj/www/core/raw-transport-polling.js';
@@ -30,14 +31,14 @@ export class LocalTcpTransport {
     constructor(players,server,hooks,channel,registry=null,registrations=null) {
         if(!(players instanceof Uint8Array)||players.length!==1620||!(channel instanceof LanSocketPort))throw new TypeError('TCP 실제 Player9/LAN 포트 필요');
         this.#players=players;this.#server=serverQuery(server);this.#hooks=hooksInput(hooks);this.#channel=channel;this.#registry=registry??new RawConnectionRegistry();
-        this.#dispatcher=new LocalMissionTransport(players,server,this.#wrappedHooks(),this.#registry,registrations);registerConnectPacketReceiver(this.dispatch,this.#registry);
+        this.#dispatcher=new SocketPacketDispatch(this.#wrappedHooks(),registrations);this.dispatch.observe(0x87,()=>{});this.dispatch.version(0x87,1,0);this.dispatch.requireLength(0x87,0x112);registerConnectPacketReceiver(this.dispatch,this.#registry);
     }
     // 같은 실제 등록표를 상위 World/Client에 빌린다.
     get registry() { return this.#registry; }
     // 공유 미션 전송이 동일 Player9 물리임을 확인하도록 같은 배열만 빌린다.
     get players() { return this.#players; }
     // 모든 Native 수신기/observer가 같은 표를 쓰며 다른 분배기를 만들지 않는다.
-    get dispatch() { return this.#dispatcher.dispatch; }
+    get dispatch() { return this.#dispatcher; }
     // 같은 노드/소켓/버퍼는 유지하고 이후 호출의 상위 효과만 현재 World로 바꾼다.
     rebindHooks(hooks) { this.#hooks=hooksInput(hooks); }
     // 원문처럼 소켓이 열린 뒤 정책을 바꾸지 않는다. 비어 있지 않은 MOD 정책은 후속 실제 구현을 요구한다.
@@ -53,11 +54,11 @@ export class LocalTcpTransport {
     // 실제 Node의 닫힘 완료만 기다린다. IPC ack와 최종 OS 종료는 상위 포트 세션의 수명으로 구별한다.
     #trackClose(promise) { const pending=Promise.resolve(promise);this.#closing.add(pending);pending.then(()=>this.#closing.delete(pending),(error)=>{this.#closing.delete(pending);this.#failures.push(error);}); }
     // 같은 장치의 논리 close를 한 번 요청하고 callback 복귀/Source token 반납은 별도로 유지한다.
-    #closeSocket(node) { if(!node.device.isOpen())return;this.#trackClose(node.device.close());node.connected=false;node.connecting=false; }
+    #closeSocket(node) { if(!node.device.isOpen())return;this.#trackClose(node.device.close());node.connected=false;node.connecting=false;node.connection.execution?.record('closed'); }
     // RawPacketDispatch가 고른 자기 실제 Node만 같은 Registry close/free로 전달한다.
     #releaseDevice(connection,release) { const node=this.#find(connection);if(!node)throw new Error('TCP close/free 다른 실제 노드');if(node.retired){if(this.#registry.owns(node.token))throw new Error('TCP 반납 노드 재등록');return;}if(!this.#registry.owns(node.token)||this.#registry.node(node.token)!==connection)throw new Error('TCP close/free 다른 세대');if(release)this.#registry.release(node.token);else this.#registry.destroy(node.token); }
     // source의 종료/close/free를 실제 같은 Node에 연결하고 현재 hooks는 각 효과에서 다시 읽는다.
-    #wrappedHooks() { return{now:()=>this.#hooks.now(),record:(node,bytes,length)=>this.#hooks.record(node,bytes,length),terminate:(connection)=>{const node=this.#find(connection);if(!node)throw new Error('TCP 다른 종료 노드');this.#fail(node,0);},close:(node)=>this.#releaseDevice(node,false),release:(node)=>this.#releaseDevice(node,true)}; }
+    #wrappedHooks() { return{now:()=>this.#hooks.now(),record:(node,bytes,length)=>this.#hooks.record(node,bytes,length),terminate:(connection)=>{const node=this.#find(connection);if(!node)throw new Error('TCP 다른 종료 노드');this.#fail(node,0);},close:(node)=>this.#releaseDevice(node,false),release:(node)=>this.#releaseDevice(node,true),execution:this.#hooks.execution??null}; }
     // 현재 읽기/송신 준비 사본을 갱신하며 완료를 임의1로 만들지 않는다.
     #readiness(node) { if(node.retired||!node.device.isOpen())return 0;void node.device.pollStatus().catch((error)=>{node.failure??=error;});const status=node.device.status();if(status<0){node.error=this.#lastError=node.device.lastError();this.#closeSocket(node);}return status; }
     // 실제 OS 접속 완료 장치를 같은 새 Node에 등록하고 Track 뒤에만 현재 칸을 공개한다.
@@ -68,10 +69,10 @@ export class LocalTcpTransport {
             const node={connection,device,token:0,connecting,connected:!connecting,notified:false,retired:false,version:255,failure:null,wire:null};
             node.wire=new TcpWireBuffer({io:device,active:()=>!node.retired&&!(connection.flags&CLOSED)&&device.isOpen(),ready:()=>node.connected&&!node.connecting,failed:(code)=>this.#fail(node,code),record:(bytes,length)=>this.#hooks.sent?.(connection,bytes,length)});this.#nodes.push(node);
             try{
-                node.token=this.#registry.track(connection,()=>this.#call(()=>{this.#closeSocket(node);this.#hooks.close(connection);}),()=>this.#call(()=>{this.#hooks.release(connection);connection.delayed=false;node.retired=true;}),(packet)=>this.#sendPacket(connection.sender|0,packet,packet,node),()=>this.#readiness(node),()=>{
+                node.token=this.#registry.track(connection,()=>this.#call(()=>{this.#closeSocket(node);this.#hooks.close(connection);}),()=>this.#call(()=>{this.#hooks.release(connection);connection.execution?.record('closed');connection.delayed=false;node.retired=true;}),(packet)=>this.#sendPacket(connection.sender|0,packet,packet,node),()=>this.#readiness(node),()=>{
                     if(device.hasPendingWrite())throw new Error('TCP buffered 전환 전 실제 write 완료를 소비해야 합니다.');connection.flags|=BUFFERED;node.wire.resetOutput();
                 },()=>this.#call(()=>{node.wire.finalize();node.wire.drain();}),()=>this.#call(()=>this.#receiveNode(node)));
-                if(this.#hooks.execution)throw new Error('TCP Native 연결 실행 계수는 후속 경계입니다.');
+                connection.execution=new PacketExecutionMark(this.#hooks.execution??null,this.#hooks.execution?.open(node.token,this.#hooks.executionChannel??'game',id<0,false)??0);
                 if(id<0)connection.sender=this.#registry.accept(node.token)>>>0;else if(publish)this.#registry.publishConnect(id,node.token);else this.#registry.register(id,node.token);
             }catch(error){this.#registry.forget(node.token);this.#nodes.splice(this.#nodes.indexOf(node),1);this.#closeSocket(node);throw error;}return node;
         });
@@ -84,7 +85,7 @@ export class LocalTcpTransport {
     stopListening() { if(!this.#listener)return;this.#trackClose(this.#listener.close());this.#listener=null;this.#port=0; }
     // 실제 host connect 완료 뒤 원문과 같은 현재 공개/초기 패킷 복제를 수행한다. 게임 성공 flag는 쓰지 않는다.
     async connect(source,port,id=9,initialPacket=new Uint8Array(0)) {
-        if(this.#disposed)throw new Error('TCP owner 반납 뒤 connect');if(this.#reuse(id))return true;if(this.#connectingIds.has(id))throw new Error('TCP owner 반납/중첩 connect');const address=addressInput(source,port);this.#connectingIds.add(id);try{const device=await this.#channel.connect(address);if(this.#disposed){await device.close();throw new Error('TCP connect 준비 중 owner 반납');}const node=this.#adopt(device,id,true,true,address,true);this.#registry.storeConnectPacket(id,initialPacket===null||(initialPacket instanceof Uint8Array&&initialPacket.length===0)?null:initialPacket,this.dispatch);return !node.retired;}catch(error){if(Number.isInteger(error.code)){this.#lastError=error.code;return false;}throw error;}finally{this.#connectingIds.delete(id);}
+        if(this.#disposed)throw new Error('TCP owner 반납 뒤 connect');if(this.#reuse(id))return true;if(this.#connectingIds.has(id))throw new Error('TCP owner 반납/중첩 connect');const address=addressInput(source,port);this.#connectingIds.add(id);try{const device=await this.#channel.connect(address);if(this.#disposed){await device.close();throw new Error('TCP connect 준비 중 owner 반납');}const node=this.#adopt(device,id,true,true,address,true);this.#registry.storeConnectPacket(id,initialPacket===null||(initialPacket instanceof Uint8Array&&initialPacket.length===0)?null:initialPacket,this.dispatch);if(initialPacket?.length)node.connection.execution.record('connectPacketStored');return !node.retired;}catch(error){if(Number.isInteger(error.code)){this.#lastError=error.code;return false;}throw error;}finally{this.#connectingIds.delete(id);}
     }
     // 원문의 문자열 접두/쉼표/콜론은 재사용 관문 뒤에만 제거한다. hostname OS 조회는 후속이다.
     async connectPeerText(text,port,id=9,initialPacket=new Uint8Array(0)) { if(this.#disposed)throw new Error('TCP owner 반납 뒤 peer connect');if(this.#reuse(id))return true;if(typeof text!=='string')throw new TypeError('TCP 실제 peer 문자열 필요');text=text.split('\0')[0];if(text.startsWith('tcp,'))text=text.slice(4);text=text.split(',')[0].split(':')[0];return this.connect(text,port,id,initialPacket); }
@@ -93,7 +94,7 @@ export class LocalTcpTransport {
     // Native 진단 뒤 바뀔 수 있는 현재 token은 Registry의 실제 공통 buffered 장치가 선택한다.
     assignConnectionNative(pending,owner,assertion) { this.#registry.assignNative(pending,owner,this.#server()?1:0,assertion); }
     // Native1/2는 같은 현재 version BYTE를 유지하고 단일 observer0을 추가하지 않는다.
-    #notify(node,type) { this.#dispatcher.dispatchFrame(node.connection,Uint8Array.of(node.version,type,4,0)); }
+    #notify(node,type) { if(type===1)node.connection.execution.record('nativeConnect');this.#dispatcher.dispatchFrame(node.connection,Uint8Array.of(node.version,type,4,0)); }
     // 실제 실패를 한 번 통지한 뒤 현재 depth가0일 때만 같은 Node를 반납한다.
     #fail(node,error) { if(node.retired)return;if(node.connection.delayed)throw new Error('TCP 지연 종료 FIFO는 후속 경계입니다.');node.error=error;if(error)this.#lastError=error;if(!(node.connection.flags&TERMINATED)){node.connection.flags|=TERMINATED;this.#notify(node,2);}if(node.retired)return;this.#hooks.terminate(node.connection);node.connection.flags|=CLOSED;this.#closeReady(node); }
     // observer/receiver가 빌린 같은 connection depth가 끝나기 전에는 OS/Registry를 반납하지 않는다.
@@ -165,7 +166,7 @@ export class LocalTcpTransport {
     // 같은 owner의 최종 종료는 사용자 callback을 다시 실행하지 않고 자기 alias/실제 장치만 반납한다.
     dispose() {
         if(this.#disposal)return this.#disposal;if(this.#polling||this.#active)throw new Error('TCP callback/Poll 동안 최종 owner 반납 금지');this.#disposed=true;
-        for(const node of this.#nodes){this.#registry.forget(node.token);this.#closeSocket(node);node.retired=true;}this.#nodes=[];this.stopListening(); // 실제 자기 할당만 반납한다.
+        for(const node of this.#nodes){this.#registry.forget(node.token);this.#closeSocket(node);node.connection.execution?.record('closed');node.retired=true;}this.#nodes=[];this.stopListening(); // 실제 자기 할당만 반납한다.
         this.#disposal=(async()=>{while(this.#closing.size)await Promise.allSettled([...this.#closing]);if(this.#failures.length)throw this.#failures[0];})();return this.#disposal;
     }
 }

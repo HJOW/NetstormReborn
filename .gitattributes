@@ -2667,3 +2667,8 @@ elecpj/tests/fixtures/tcp-wire-cpp-20261204.tsv.json text eol=lf
 elecpj/tools/tcp-owner-probe.cpp text eol=lf
 elecpj/tests/fixtures/tcp-owner-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/tcp-owner-cpp-20261204.tsv.json text eol=lf
+
+# 실제 CPP 실행 장부 관측의 바이트와 해시를 고정한다.
+elecpj/tools/packet-execution-probe.cpp text eol=lf
+elecpj/tests/fixtures/packet-execution-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/packet-execution-cpp-20261204.tsv.json text eol=lf

@@ -1,0 +1,16 @@
+{
+  "kind": "CPP PacketExecutionLedger actual dispatch",
+  "cppBase": "9580902335535eccdfbb32b25b04b32f8f108d2a",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 9,
+  "sha256": "e68fd3358174181856fb20c3676eb61d12ce6ce3e63a2b127fd32ed1719afef4",
+  "inputs": {
+    "cpppj/src/o/PacketExecutionLedger.cpp": "0a094a59a9e0e1bcd454b6de76d71ee2c280c6a19e3ab287e660f5098dccdc05",
+    "cpppj/src/o/PacketExecutionLedger.h": "ea211577d831e45b9e324bcd8662d8260d188c181108cc1f3c317421edbea5ed",
+    "cpppj/src/o/RawPacketDispatch.cpp": "4990ee9a62c5adc53677cc6e39706482e2c7ebe6e4223a954366b508f4f709d7",
+    "cpppj/src/client/PacketExecutionDiagnostics.cpp": "aea327045ce108e72d21c8ee57f5cfcd386d1b9f772ec9e2a93468a36a0bd7e3",
+    "elecpj/tools/packet-execution-probe.cpp": "574f066325f72a227d957c31e8d2a1813d2c8347d309cd4582384581d97d8f39",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}
