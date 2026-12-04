@@ -111,6 +111,9 @@ public sealed class LocalTcpTransport : IDisposable
     /// <summary>수신 프레임을 같은 등록표에 분배하는 경계다. 세션 연결 때 둔다.</summary>
     private LocalMissionTransport.FrameDispatch? _dispatch;
 
+    /// <summary>현재 송신 관찰기가 사용하는 실제 패킷 등록표다.</summary>
+    private RawPacketDispatch? _packetObservers;
+
     /// <summary>마지막 OS 접속·수신·송신 실패 코드다.</summary>
     private int _lastError;
 
@@ -192,6 +195,13 @@ public sealed class LocalTcpTransport : IDisposable
     public void RegisterDispatch(LocalMissionTransport.FrameDispatch dispatch)
     {
         _dispatch = dispatch ?? throw new ArgumentNullException(nameof(dispatch));
+    }
+
+    /// <summary>가변 송신이 원문 방향1 관찰기를 선택할 현재 공유 표를 연결한다.</summary>
+    public void RegisterPacketObservers(RawPacketDispatch dispatch)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        _packetObservers = dispatch ?? throw new ArgumentNullException(nameof(dispatch));
     }
 
     /// <summary>TCP 리스너만 연다. 바인드 주소는 와일드카드 또는 LAN IPv4 숫자 주소다.</summary>
@@ -429,6 +439,22 @@ public sealed class LocalTcpTransport : IDisposable
             return false;
         SendNode(node, packet[..(int)length]);
         return !node.Retired && !node.Closed;
+    }
+
+    /// <summary>현재 연결 선택 뒤 같은 가변 패킷에 송신 관찰기를 적용하고 실제 선언 길이만 전송한다.</summary>
+    public bool SendMutable(int destination, Memory<byte> packet)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (packet.Length >= HeaderSize && Retired(packet.Span[1])) return false;
+        if (!_nodes.TryGetValue(destination, out Node? node) || node.Retired || node.Closed || node.Socket is null) return false;
+        if (packet.Length < HeaderSize) throw new ArgumentOutOfRangeException(nameof(packet), "LAN TCP 송신 헤더 부족");
+        if (packet.Span[1] == AggregateType && RetiredFrame(packet.Span)) return false;
+        PacketRegistration registration = (_packetObservers ?? throw new InvalidOperationException("LAN TCP 송신 관찰기 표 미연결"))
+            .Registration(packet.Span[1]).Snapshot();
+        using IDisposable? pin = registration.Pin(); registration.NotifyObserver(packet, 1);
+        if (!_nodes.TryGetValue(destination, out Node? current) || !ReferenceEquals(current, node)
+            || node.Retired || node.Closed || node.Socket is null) return false;
+        return Send(destination, packet.Span);
     }
 
     /// <summary>집합 프레임을 검사해 폐기 종류가 섞였으면 거부한다.</summary>
