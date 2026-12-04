@@ -37,6 +37,14 @@ public sealed partial class ClientHostGame
         };
     }
 
+    /// <summary>현재 State33의 전투방 감시를 같은 Game의 실제 CS·Player와 TCP에서 실행한다.</summary>
+    public LocalMissionParentResult RunOwnedNativeMetaPeerState()
+    {
+        if (BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span) != 33)
+            throw new InvalidOperationException("메타 전투방의 실제 현재 상태 계약");
+        return ClientMetaPeerState.Run(BindNativeMetaConnectedGlobals(), _challenge, _gameplay.Player, BindOwnedNativeMetaPeerHooks());
+    }
+
     /// <summary>현재 메타 전투방의 실제 연결·로그인·표시 장치를 선택한다.</summary>
     public ClientMetaPeerHooks BindOwnedNativeMetaPeerHooks()
     {

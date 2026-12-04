@@ -23,6 +23,7 @@ public sealed class HostFortParentDispatchTests
     [InlineData(20, ClientHostGame.NativeFortParentKind.MetaConnection)]
     [InlineData(27, ClientHostGame.NativeFortParentKind.MetaConnection)]
     [InlineData(28, ClientHostGame.NativeFortParentKind.Unconnected)]
+    [InlineData(33, ClientHostGame.NativeFortParentKind.MetaPeer)]
     [InlineData(38, ClientHostGame.NativeFortParentKind.Unconnected)]
     [InlineData(43, ClientHostGame.NativeFortParentKind.Unconnected)]
     [InlineData(255, ClientHostGame.NativeFortParentKind.Unconnected)]

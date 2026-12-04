@@ -95,12 +95,21 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                     peerHooks.Connect!(11, System.Text.Encoding.Latin1.GetBytes("tcp,127.0.0.1:1,ignored\0"), challengePort);
                     using var challengePeer = await challengeListener.AcceptTcpClientAsync().WaitAsync(TimeSpan.FromSeconds(5));
                     _ = tcp.Poll(); Assert.True(peerHooks.Open!(11));
-                    peerHooks.NotifyMaster!(); tcp.Flush();
+                    // State33이 실제 Game 프레임에서 자기 Master를 감시하고 11번으로 알린다.
+                    BinaryPrimitives.WriteUInt32LittleEndian(challenge.Battle(1).Span[0x38..], 1);
+                    challenge.Participant(1).Span[0x64] = 4; gameplay.Player.PlayerKnown = 1;
+                    BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 33); Frame();
+                    Assert.Equal(33u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span));
+                    Assert.Equal(33u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
                     byte[] notice = new byte[16]; await challengePeer.GetStream().ReadExactlyAsync(notice).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
                     Assert.Equal(new byte[] { 0xff, 4, 16, 0, 1, 0x1f, 12, 0 }, notice[..8]);
                     Assert.Equal(1234u, BinaryPrimitives.ReadUInt32LittleEndian(notice.AsSpan(8)));
-                    Assert.Equal(0x2000u, BinaryPrimitives.ReadUInt32LittleEndian(notice.AsSpan(12)));
-                    Assert.Equal(0x2000u, BinaryPrimitives.ReadUInt32LittleEndian(challenge.Participant(1).Span[0x64..]));
+                    Assert.Equal(0x2004u, BinaryPrimitives.ReadUInt32LittleEndian(notice.AsSpan(12)));
+                    Assert.Equal(0x2004u, BinaryPrimitives.ReadUInt32LittleEndian(challenge.Participant(1).Span[0x64..]));
+                    // 이후 Root 종료 검사는 별도의 기존 접속 단계로 되돌려 확인한다.
+                    BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 0);
+                    BinaryPrimitives.WriteUInt32LittleEndian(local.State.Phase.Span, 23); gameplay.Player.PlayerKnown = 0;
+                    BinaryPrimitives.WriteUInt32LittleEndian(challenge.Battle(1).Span[0x38..], 2);
                     peerHooks.CloseConnection!(11);
                 }
                 finally { challengeListener.Stop(); }
