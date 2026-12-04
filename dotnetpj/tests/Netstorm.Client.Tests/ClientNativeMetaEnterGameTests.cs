@@ -76,9 +76,11 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.NotEqual(0u, deckToken);
         uint zoneToken = local.ZonePackets.Adopt(new byte[15]);
         BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span, 7); BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x80..], zoneToken);
-        local.ZonePending.Value = 1;
-        game.CleanupNativeWorld(1);
-        Assert.False(surface.Storage.OwnerMode.Challenge); Assert.False(surface.Storage.OwnerMode.Battle);
+        local.ZonePending.Value = 1; var request = new ClientNativeBattleStartingRequest(); bool loading = false;
+        var globals = game.BindNativeBattleStartingGlobals(); Assert.Same(local.State, globals.State); Assert.Same(local.ZonePending, globals.ZonePending);
+        game.PrepareOwnedNativeBattleStarting(request, () => loading = true);
+        Assert.True(loading); Assert.True(request.StoredZone); Assert.Equal(zoneToken, request.ZoneToken);
+        Assert.True(surface.Storage.OwnerMode.Battle); Assert.True(surface.Storage.Links.Battle); Assert.False(surface.Storage.OwnerMode.Challenge);
         Assert.False(gameplay.Borrowed()); Assert.False(surface.Storage.Borrowed()); Assert.False(source.Released);
         Assert.Same(source.Tcp, pin.Network.Tcp); Assert.Same(source.Udp, pin.Network.Udp);
         Assert.Throws<ArgumentOutOfRangeException>(() => gameplay.ProductionDeckStorage.Bytes(deckToken));
