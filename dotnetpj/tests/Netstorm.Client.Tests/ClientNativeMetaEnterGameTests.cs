@@ -21,10 +21,13 @@ public sealed class ClientNativeMetaEnterGameTests
 {
     /// <summary>예약된 State19가 공통 분배와 실제 소유자를 지나 검색으로 이어진다.</summary>
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    public void FrameEntersMetaWorldAndSearches(bool reconnect, bool failModules)
+    [InlineData(false, false, 0)]
+    [InlineData(true, false, 0)]
+    [InlineData(false, true, 0)]
+    [InlineData(false, false, 1)]
+    [InlineData(false, false, 2)]
+    [InlineData(false, false, 3)]
+    public void FrameEntersMetaWorldAndSearches(bool reconnect, bool failModules, int zoneCase)
     {
         using var temp = new EditorTempRoot();
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
@@ -82,7 +85,16 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.NotNull(pin); Assert.Same(source, pin.Device);
         uint deckToken = gameplay.RequireSession().WorldProductionDeck.Get(1);
         Assert.NotEqual(0u, deckToken);
-        uint zoneToken = local.ZonePackets.Adopt(new byte[15]);
+        byte[] zone = new byte[zoneCase == 0 ? 15 : 86];
+        if (zoneCase != 0)
+        {
+            zone[14] = 1; zone[15] = 1; zone[20] = 1;
+            BinaryPrimitives.WriteUInt32LittleEndian(zone.AsSpan(16), 0x11223344);
+            BinaryPrimitives.WriteUInt32LittleEndian(zone.AsSpan(4), 0x89abcdef);
+            BinaryPrimitives.WriteUInt32LittleEndian(zone.AsSpan(10), 0x12345678);
+            Encoding.Latin1.GetBytes(" A%.B \0").CopyTo(zone, 24); Encoding.Latin1.GetBytes("Guild\0").CopyTo(zone, 56);
+        }
+        uint zoneToken = local.ZonePackets.Adopt(zone);
         BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span, 7); BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x80..], zoneToken);
         BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x84..], reconnect ? 1u : 0);
         local.ZonePending.Value = 1; var request = new ClientNativeBattleStartingRequest { Reconnect = reconnect }; bool loading = false;
@@ -159,14 +171,17 @@ public sealed class ClientNativeMetaEnterGameTests
         var burning = Field<HostMissionBurning>("_missionBurning"); Assert.False(burning.ConstructionPrepared);
         Assert.Throws<InvalidOperationException>(() => battle.PathStarter);
         Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleModules(battle));
+        Assert.Throws<InvalidOperationException>(() => game.InstallNativeGeneralBattleZone(battle));
         Assert.False(burning.ConstructionPrepared); Assert.False(battle.NativeLoaded);
         Assert.Throws<InvalidOperationException>(() => game.PrepareNativeDevastationWorld());
         Assert.Throws<InvalidOperationException>(() => battle.Load(new()));
         Assert.Throws<InvalidOperationException>(() => battle.WithEditorPrefixUi(() => Assert.Fail("일반 전투에서 Editor prefix를 호출하면 안 된다")));
-        using var transport = game.BindNativeCampaignTransport(battle, Field<HostMissionRuntime>("_missionRuntime"), pin.Network, CompositeTransportRole.LanClient);
+        bool zoneHost = zoneCase is 1 or 3;
+        using var transport = game.BindNativeCampaignTransport(battle, Field<HostMissionRuntime>("_missionRuntime"), pin.Network, zoneHost ? CompositeTransportRole.LanHost : CompositeTransportRole.LanClient);
         Assert.Same(source.Tcp, transport.SharedNetwork().Tcp); Assert.Same(source.Udp, transport.SharedNetwork().Udp);
         Assert.Same(source, transport.SharedNetwork().Lifetime); Assert.Same(transport, battle.CampaignTransport.Transport);
-        Assert.Throws<InvalidOperationException>(() => transport.InternalTransport);
+        if (zoneHost) Assert.NotNull(transport.InternalTransport);
+        else Assert.Throws<InvalidOperationException>(() => transport.InternalTransport);
         using var handed = connections.PacketSources.Resolve(source.Udp.Connection(12)!);
         Assert.NotNull(handed); Assert.Same(transport, handed.Device); Assert.Same(source.Udp, handed.Network.Udp);
         // 마지막 Cursor의 실제 표시 장치 누락은 앞선 건설·이동·Devastation을 보존하고 동기 범위만 닫는다.
@@ -190,5 +205,73 @@ public sealed class ClientNativeMetaEnterGameTests
         }
         Assert.False(battle.EditorCheckpointReady); Assert.False(battle.EditorWorldLoaded);
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span)); Assert.NotEqual(8u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));
+        if (zoneCase == 0) return;
+        gameplay.Subscribers!.MySubscriber.Value = 0x11223344; gameplay.Authority.Server = false; gameplay.Authority.Boss = false;
+        gameplay.GameAux.TerrainEnabled = 1; local.CaptureEnd.Value = 0;
+        local.ZoneStorage.Span[4..].Fill(0xe5); players.Span.Slice(2 * 180 + 12, 32).Fill(0xa6);
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x80..], zoneToken);
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Immediate.Span[0x80..], zoneToken);
+        uint replacement = 0;
+        if (zoneHost)
+        {
+            source.Tcp.Listen(0, "127.0.0.1"); startup.Configuration.SetInt("gameServerPort", (int)source.Tcp.ListeningPort());
+        }
+        if (zoneCase == 2)
+        {
+            Assert.Throws<NotSupportedException>(() => game.InstallNativeGeneralBattleZone(battle));
+            Assert.Same(zone, local.ZonePackets.Acquire(zoneToken)); Assert.Equal(zoneToken, request.ZoneToken);
+            Assert.Equal(zoneToken, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span[0x80..]));
+            Assert.Equal(zoneToken, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span[0x80..]));
+        }
+        else
+        {
+            if (zoneCase == 1) game.InstallNativeGeneralBattleZone(battle);
+            else
+            {
+                // 실제 이름 콜백이 공유 전역/Player 쓰기를 즉시 보고 Serve가 바꾼 현재 토큰을 반납한다.
+                battle.InstallGeneralBattleZone(new()
+                {
+                    LoginTimeout = () => 30, Seconds = surface.WallSeconds,
+                    StoreNameBytes = (subscriber, name) =>
+                    {
+                        Assert.True(gameplay.Authority.Server); Assert.True(gameplay.Authority.Boss);
+                        Assert.Equal(0x89abcdc0u, BinaryPrimitives.ReadUInt32LittleEndian(local.ZoneStorage.Span));
+                        Assert.Equal(players.Slice(2 * 180 + 0x6c, 10), gameplay.CoreData.Current);
+                        Assert.Equal(1u, gameplay.Player.PlayerKnown);
+                        RawMissionPacketFields.SanitizePlayerName(subscriber, name.Span);
+                    },
+                    Serve = port =>
+                    {
+                        battle.CampaignTransport.Serve(port); replacement = local.ZonePackets.Adopt(new byte[15]);
+                        BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x80..], replacement);
+                    }, Assertion = expression => Assert.Fail(expression),
+                }, source.Tcp.ListeningPort());
+            }
+            Assert.True(source.Tcp.IsListening()); Assert.True(transport.InternalTransport.IsOpen());
+            Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span[0x80..]));
+            Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span[0x80..]));
+            if (replacement == 0)
+            {
+                Assert.Equal(0u, request.ZoneToken); Assert.Throws<ArgumentOutOfRangeException>(() => local.ZonePackets.Acquire(zoneToken));
+            }
+            else
+            {
+                Assert.Equal(zoneToken, request.ZoneToken); Assert.Same(zone, local.ZonePackets.Acquire(zoneToken));
+                Assert.Throws<ArgumentOutOfRangeException>(() => local.ZonePackets.Acquire(replacement)); local.ZonePackets.Release(zoneToken);
+            }
+        }
+        Assert.True(gameplay.Authority.Server); Assert.True(gameplay.Authority.Boss);
+        Assert.Equal(0x89abcdc0u, BinaryPrimitives.ReadUInt32LittleEndian(local.ZoneStorage.Span));
+        Assert.Equal(new byte[] { 0xe5, 0xe5, 0xe5, 0xe5 }, local.ZoneStorage.Span[4..].ToArray());
+        Assert.Equal(0u, connections.Activity.ActiveStamp.Value); Assert.Equal(0x12345678u, connections.Activity.ActiveZoneWord.Value);
+        Assert.True(local.CaptureEnd.Value >= 150); Assert.Equal(2u, gameplay.Player.TemplateOwner); Assert.Equal(2u, gameplay.Player.BattleOwner);
+        Assert.Equal(1u, gameplay.Player.PlayerKnown); Assert.Equal(players.Slice(2 * 180 + 0x6c, 10), gameplay.CoreData.Current);
+        Assert.Equal("AB", Encoding.Latin1.GetString(players.Span.Slice(2 * 180 + 12, 2))); Assert.Equal(0, players.Span[2 * 180 + 14]);
+        Assert.Equal(0xa6, players.Span[2 * 180 + 19]); Assert.Equal(0x11223344u, BinaryPrimitives.ReadUInt32LittleEndian(players.Span[(2 * 180 + 0x2c)..]));
+        Assert.Equal("Guild", Encoding.Latin1.GetString(players.Span.Slice(2 * 180 + 0x30, 5)));
+        Assert.Equal(0x208u, BinaryPrimitives.ReadUInt32LittleEndian(players.Span[(2 * 180 + 0x50)..]) & 0x208u);
+        Assert.Equal(zoneToken, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span[0x80..]));
+        Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span)); Assert.NotEqual(8u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));
+        Assert.Throws<InvalidOperationException>(() => game.InstallNativeGeneralBattleZone(battle));
     }
 }

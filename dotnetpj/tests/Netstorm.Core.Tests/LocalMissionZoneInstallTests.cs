@@ -7,6 +7,36 @@ namespace Netstorm.Core.Tests;
 // Zone 설치의 Player 기록·현재 상태·전역·효과 순서를 검증하는 테스트 클래스다. 2026-11-12 R4 실제 호스트·월드 조립(0.402)에서 추가됐다.
 public sealed class LocalMissionZoneInstallTests
 {
+    /// <summary>원문 이름 콜백은 실제 Player 바이트를 정제하며 실패 접두와 Zone 구독자 재조회를 보존한다.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MutableNameUsesActualPlayerBytesAndRetainsFailurePrefix(bool failName)
+    {
+        byte[] zone = SingleClientZone(" A%.B ", 7); byte[] players = new byte[1620]; Array.Fill(players, (byte)0xa6);
+        var player = new PlayerWorldState(); var globals = new LocalMissionZoneGlobals { MySubscriber = 7 };
+        bool served = false;
+        var hooks = new LocalMissionZoneHooks
+        {
+            LoginTimeout = () => 30, Seconds = () => 5,
+            StoreName = (_, _) => Assert.Fail("실제 BYTE 정제 뒤 문자열 사본 콜백을 중복 호출하면 안 된다"),
+            StoreNameBytes = (subscriber, name) =>
+            {
+                Assert.Equal(players.AsMemory(192, 7), name); Assert.Equal(7u, subscriber);
+                Assert.Equal(players.AsMemory(180 + 0x6c, 10), globals.CurrentCoreData); Assert.Equal(1u, player.PlayerKnown);
+                RawMissionPacketFields.SanitizePlayerName(subscriber, name.Span);
+                System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(zone.AsSpan(16), 9);
+                if (failName) throw new ArithmeticException("실제 이름 정제 직후 실패");
+            },
+            Serve = _ => served = true, Assertion = expression => Assert.Fail(expression),
+        };
+        if (failName) Assert.Throws<ArithmeticException>(() => LocalMissionZone.Install(zone, players, player, globals, hooks, 6799));
+        else LocalMissionZone.Install(zone, players, player, globals, hooks, 6799);
+        Assert.Equal(new byte[] { (byte)'A', (byte)'B', 0 }, players.AsSpan(192, 3).ToArray()); Assert.Equal(0xa6, players[199]);
+        Assert.Equal(failName ? 0xa6a6a6a6u : 9u, System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(players.AsSpan(180 + 0x2c)));
+        Assert.Equal(!failName, served); Assert.True(globals.Server); Assert.True(globals.Boss); Assert.Equal(155, globals.EarlyCaptureEnd);
+    }
+
     /// <summary>thewarbegins 단일 바인딩과 같은 1클라이언트 Zone을 만든다. 2026-11-12 R4 실제 호스트·월드 조립(0.402)에서 추가됐다.</summary>
     /// <param name="handle">클라이언트 이름이다.</param>
     /// <param name="subscriber">클라이언트 구독자 번호다.</param>

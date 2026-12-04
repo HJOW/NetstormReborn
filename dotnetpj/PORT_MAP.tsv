@@ -2773,3 +2773,5 @@ cpppj/src/client/GameWorld.cpp	Netstorm.Game/ClientHostGame.BattleSession.cs	a3b
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralBattle.cs	798369eb46de2ba2c23119c185804a6c37822863	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.BattleModules.cs	798369eb46de2ba2c23119c185804a6c37822863	session
 cpppj/src/client/GameWorld.cpp	Netstorm.Game/ClientHostGame.BattleModules.cs	a3bea51fa0729e30332302799c4fdedf16effe93	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralBattleZone.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.BattleZone.cs	798369eb46de2ba2c23119c185804a6c37822863	session

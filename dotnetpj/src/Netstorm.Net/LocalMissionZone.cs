@@ -9,49 +9,49 @@ namespace Netstorm.Net;
 // 로컬 미션 Zone 설치 범주를 담는 네임스페이스다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.
 
 // Zone 설치가 읽고 쓰는 전역 묶음이다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.
-public sealed class LocalMissionZoneGlobals
+public class LocalMissionZoneGlobals
 {
     /// <summary>서버 모드 표시다. 설치 때 항상 참이 된다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public bool Server { get; set; }
+    public virtual bool Server { get; set; }
 
     /// <summary>방장 표시다. 설치 때 항상 참이 된다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public bool Boss { get; set; }
+    public virtual bool Boss { get; set; }
 
     /// <summary>자신의 구독자 번호다. 단일 미션이면 1이며 바꾸지 않는다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public uint MySubscriber { get; set; } = 1u;
+    public virtual uint MySubscriber { get; set; } = 1u;
 
     /// <summary>대기 중인 설치 스탬프다. 설치 때 활성 스탬프로 옮긴다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public uint PendingStamp { get; set; }
+    public virtual uint PendingStamp { get; set; }
 
     /// <summary>활성 설치 스탬프다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public uint ActiveStamp { get; set; }
+    public virtual uint ActiveStamp { get; set; }
 
     /// <summary>Zone+10의 활성 Zone 낱말이다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public uint ActiveZoneWord { get; set; }
+    public virtual uint ActiveZoneWord { get; set; }
 
     /// <summary>Zone+4의 Zone 플래그 DWORD다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public uint ZoneFlags { get; set; }
+    public virtual uint ZoneFlags { get; set; }
 
     /// <summary>이른 포획 종료 시각이다. 이미 돌고 있으면 설치를 거부한다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public double EarlyCaptureEnd { get; set; }
+    public virtual double EarlyCaptureEnd { get; set; }
 
     /// <summary>Zone 플래그 하위 6비트 덮어쓰기 여부다. 미션이 아닐 때만 적용한다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public RawCheckingFlag AdjustZoneFlags { get; } = new();
+    public virtual RawCheckingFlag AdjustZoneFlags { get; } = new();
 
     /// <summary>미션 월드 여부다. 참이면 Zone 플래그 덮어쓰기를 건너뛴다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public bool MissionWorld { get; set; }
+    public virtual bool MissionWorld { get; set; }
 
     /// <summary>Zone 플래그 하위 6비트 덮어쓸 값이다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public byte ZoneFlagOverride { get; set; }
+    public virtual byte ZoneFlagOverride { get; set; }
 
     /// <summary>메타맵 여부다. 참이면 현재 CoreData를 캐시 사본으로 둔다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public bool Metamap { get; set; }
+    public virtual bool Metamap { get; set; }
 
     /// <summary>현재 실제 Player 또는 캐시의 같은10바이트 별칭이다.대여 owner와 함께 사용한다.</summary>
-    public Memory<byte> CurrentCoreData { get; set; }
+    public virtual Memory<byte> CurrentCoreData { get; set; }
 
     /// <summary>메타맵에서 읽을 캐시 CoreData 10바이트다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
-    public byte[] CachedCoreData { get; set; } = new byte[10];
+    public virtual byte[] CachedCoreData { get; set; } = new byte[10];
 }
 
 // Zone 설치가 부르는 외부 효과 묶음이다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.
@@ -65,6 +65,9 @@ public sealed class LocalMissionZoneHooks
 
     /// <summary>채팅 이름 표에 구독자·이름을 둔다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
     public Action<uint, string>? StoreName { get; set; }
+
+    /// <summary>실제 Player 이름의 NUL 포함 별칭을 정제한다. 연결된 경우 문자열 복사 훅보다 먼저 선택한다.</summary>
+    public Action<uint, Memory<byte>>? StoreNameBytes { get; set; }
 
     /// <summary>포트에서 실제 서브를 시작한다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.</summary>
     public Action<uint>? Serve { get; set; }
@@ -129,7 +132,13 @@ public static class LocalMissionZone
                 else globals.CurrentCoreData = players.Slice(record + 0x6c, 10);
                 Put(players.Span, record + 0x50, Read(players.Span, record + 0x50) | 8u);
             }
-            Copy(players.Span, record + 12, Text(zone.Span, offset + 9)); Need(hooks.StoreName)(Read(zone.Span, offset + 1), Text(players.Span, record + 12));
+            Copy(players.Span, record + 12, Text(zone.Span, offset + 9));
+            if (hooks.StoreNameBytes is { } storeName)
+            {
+                Memory<byte> name = players[(record + 12)..];
+                storeName(Read(zone.Span, offset + 1), name[..(name.Span.IndexOf((byte)0) + 1)]);
+            }
+            else Need(hooks.StoreName)(Read(zone.Span, offset + 1), Text(players.Span, record + 12));
             Put(players.Span, record + 0x2c, Read(zone.Span, offset + 1));
             if (Read(players.Span, record + 0x2c) == 0) Need(hooks.Assertion)("p->subscriberId");
             Copy(players.Span, record + 0x30, Text(zone.Span, offset + 41));
