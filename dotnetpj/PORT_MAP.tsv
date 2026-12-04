@@ -2594,3 +2594,4 @@ cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaConnectionS
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaSearchState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/NativeMetaConnectedState.cpp	Netstorm.Client/ClientMetaConnectedState.cs	71636c9574801ce4f288783fcd32f1fea03fdc5a	port
 cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Game/HostCameraWorldView.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	port
+cpppj/src/client/ClientRendererFrame.cpp	Netstorm.Game/ClientHostGame.MetaCameraView.cs	c254e7716b2d70b1d9a882503f45e6783ccd213d	port
