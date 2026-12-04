@@ -151,6 +151,7 @@ public static class ClientPacketDispatch
     /// <param name="constructMetaParticipant">현재 참가자 생성 장치다. 선택 시 요구한다.</param>
     /// <param name="addMetaParticipantChat">현재 참가자의 Chat 추가 장치다. 선택 시 요구한다.</param>
     /// <param name="processDiscoveryState">서버 발견 뒤 같은 현재 State를 즉시 실행하는 실제 Game 부모다.</param>
+    /// <param name="processChallengeState">챌린지 로그인 응답 뒤 같은 현재 State를 즉시 실행하는 실제 Game 부모다.</param>
     public static void InstallDefaults(
         RawPacketDispatch packet,
         ClientGameplayGlobals game,
@@ -172,7 +173,7 @@ public static class ClientPacketDispatch
         Action<uint>? updateMetaBattle = null,
         Action<uint, uint>? updateMetaParticipant = null,
         Action? refreshMetaInfo = null,
-        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action? processDiscoveryState = null)
+        Func<ClientMetaBattleCreateHooks>? createMetaBattle = null, Action<uint>? leaveMetaBattle = null, Action<uint>? forgetMetaChat = null, Action<uint, bool>? leaveMetaParticipant = null, Func<string, string>? translateMetaSail = null, Action<uint, string>? noteMetaSail = null, Action? metaGuySound = null, Action<ReadOnlyMemory<byte>>? moveMetaParticipant = null, ClientMetaMoveAudioHooks? metaMoveAudio = null, Action? refreshMetaBattleChatMembers = null, Action<uint>? refreshMetaBattleChatMode = null, Action<Memory<byte>, ReadOnlyMemory<byte>>? constructMetaParticipant = null, Action<uint, ReadOnlyMemory<byte>, uint>? addMetaParticipantChat = null, Action? processDiscoveryState = null, Action? processChallengeState = null)
     {
         ArgumentNullException.ThrowIfNull(packet);
         ArgumentNullException.ThrowIfNull(game);
@@ -320,8 +321,8 @@ public static class ClientPacketDispatch
             Log = text => challengeLog(0x1d, text),
             // 004b4160의 실제 메타 버전 검사다.
             Version = (major, minor) => ClientMetaVersion.Check(major, minor, versionHooks),
-            // 현재 블록을 직접 28/12로 쓴 뒤 실제 동기 Run을 호출한다. 실제 UI State 부모가 없으므로 명시 실패한다.
-            Run = () => throw new InvalidOperationException("챌린지 로그인 응답의 실제 UI State 부모 미연결"),
+            // 현재 블록에 28/12를 쓴 뒤 호출자가 연결한 같은 State 부모를 동기 실행한다.
+            Run = processChallengeState ?? (() => throw new InvalidOperationException("챌린지 로그인 응답의 실제 UI State 부모 미연결")),
             // 같은 실제 로컬 상태 블록 owner다.
             State = connections.LocalState.State,
             // 같은 실제 구독자 번호 owner다.

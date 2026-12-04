@@ -34,7 +34,7 @@ public sealed partial class ClientHostGame
     /// <summary>R11 송수신 펌프가 소비하는 실제 패킷 분배기다.</summary>
     public RawPacketDispatch PacketDispatch => _packetDispatch ?? throw new InvalidOperationException("패킷 분배기 미설치");
     /// <summary>공통 패킷 분배기에 41h·로그인·설정·버전·기술·변수 묶음을 설치한다. 전송 설치는 R4-6, 실제 송수신 펌프는 R11에서 잇는다.</summary>
-    /// <remarks>2026-11-23 0.897·0.898에서 R4-6 전송·수신 묶음용으로 추가했다. 근거: R4-6 남음의 "공통 41h가 Root.ReceiveNativePacketChat을 부르는 전송 설치"와 "NativeLoginPacketReceivers의 실제 MonoGame Root 설치 호출"이다. 0.970에서 실제 기록 조회·열기를 묶어 1a/1b의 기록 갈래를 Root에 연결했고, 0.973에서 실제 설정 조회·진단 로그를 묶어 0x1d의 진단·버전 갈래를 Root에 연결했으며, 0.974에서 실제 송신 기록·Player 조회·지연 분포를 묶어 수송 팩토리와 같은 후크 모양으로 맞췄고, 0.981에서 실제 NSInfo 서버 목록·저장을 묶어 0x0f의 서버 목록 갈래를 Root에 연결했으며, 0.990에서 실제 메뉴 Tell을 묶어 0x0f·0x1d의 버전 안내 갈래를 Root에 연결했다(Tell 없음은 진단만 남긴다. Run은 세션 State 부모가 없어 후속). 종료·닫기·반납은 수송이 없어 명시 거부한다.</remarks>
+    /// <remarks>2026-11-23 0.897·0.898에서 R4-6 전송·수신 묶음용으로 추가했다. 근거: R4-6 남음의 "공통 41h가 Root.ReceiveNativePacketChat을 부르는 전송 설치"와 "NativeLoginPacketReceivers의 실제 MonoGame Root 설치 호출"이다. 0.970에서 실제 기록 조회·열기를 묶어 1a/1b의 기록 갈래를 Root에 연결했고, 0.973에서 실제 설정 조회·진단 로그를 묶어 0x1d의 진단·버전 갈래를 Root에 연결했으며, 0.974에서 실제 송신 기록·Player 조회·지연 분포를 묶어 수송 팩토리와 같은 후크 모양으로 맞췄고, 0.981에서 실제 NSInfo 서버 목록·저장을 묶어 0x0f의 서버 목록 갈래를 Root에 연결했으며, 0.990에서 실제 메뉴 Tell을 묶어 0x0f·0x1d의 버전 안내 갈래를 Root에 연결했다(Tell 없음은 진단만 남긴다. 1.732에서 챌린지 응답 Run을 같은 Game State 부모에 연결). 종료·닫기·반납은 수송이 없어 명시 거부한다.</remarks>
     private void InstallClientPacketDispatch()
     {
         _packetDispatch = new RawPacketDispatch(Netstorm.Core.Original.OriginalEdition.Patch1078,
@@ -67,7 +67,7 @@ public sealed partial class ClientHostGame
             PacketRecordOwner.Open,
             key => (_startup ?? throw new InvalidOperationException("Chat 수신 실제 시작 설정 없음")).Configuration.GetInt(key),
             (code, text) => ErrorLog.Note($"원문 진단 0x{code:X}: {text}"),
-            // 0x0f·0x1d 버전 차이 Tell을 실제 메뉴 HTML 공장에 알린다. 없으면 진단만 남긴다. Run은 세션 State 부모가 없어 후속이다.
+            // 0x0f·0x1d 버전 차이 Tell을 실제 메뉴 HTML 공장에 알린다. 없으면 진단만 남긴다. 챌린지 응답 Run은 같은 Game State 부모를 사용한다.
             section =>
             {
                 var input = _menuInput ?? throw new InvalidOperationException("버전 안내의 실제 메뉴 입력 없음");
@@ -90,7 +90,8 @@ public sealed partial class ClientHostGame
             // 추가 참가자를 현재 실제 구독자와 Chat 채널에 전달한다.
             constructMetaParticipant: ConstructNativeMetaParticipant,
             addMetaParticipantChat: (subscriber, name, flags) => ClientMetaBattleChat.AddParticipant(_chatGlobals.Channels, () => _subscriberGlobals.MySubscriber.Value, subscriber, name, flags),
-            processDiscoveryState: () => EnsureNativeStateDispatcher().Run());
+            processDiscoveryState: () => EnsureNativeStateDispatcher().Run(),
+            processChallengeState: () => EnsureNativeStateDispatcher().Run());
     }
 
     /// <summary>연결 활성 수신이 현재 Client의 벽시계·프레임·서버와 정리 장치를 읽도록 묶는다.</summary>

@@ -1,4 +1,6 @@
 using System.Buffers.Binary;
+using System.Net;
+using System.Net.Sockets;
 using System.Reflection;
 using Netstorm.Assets;
 using Netstorm.Client.Display;
@@ -18,7 +20,7 @@ public sealed class ClientNativeMetaWorldGameTests
 {
     /// <summary>현재 Player·Core·표면을 유지해 실제 메타 전투를 만들고 Session을 반납한다.</summary>
     [Fact]
-    public void PreparedWorldAdoptsCurrentOwnersAndReceivesBattle()
+    public async Task PreparedWorldAdoptsCurrentOwnersAndReceivesBattle()
     {
         using var temp = new EditorTempRoot(); Directory.CreateDirectory(temp.Source);
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
@@ -90,10 +92,20 @@ public sealed class ClientNativeMetaWorldGameTests
             typeof(ClientHostGame).GetMethod("InstallClientPacketDefaults", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, [dispatch]);
             BinaryPrimitives.WriteUInt32LittleEndian(local.State.Current.Span, 0);
             BinaryPrimitives.WriteUInt32LittleEndian(local.State.Phase.Span[0x34..], 7);
-            BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 28);
-            BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span[0x38..], 1);
             gameplay.GameServerPort.Value = 0; gameplay.Player.PlayerKnown = 1;
-            typeof(ClientHostGame).GetMethod("PrepareNativeFrameInput", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+            // 운영체제가 할당한 TCP 포트의 실제 응답이 같은 Game의 State28에서 29로 진행한다.
+            using var listener = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            listener.Bind(new IPEndPoint(IPAddress.Loopback, 0)); listener.Listen(1);
+            var metaTransport = game.EnsureNativeMetaTransport(); _ = game.BindOwnedNativeMetaConnectionHooks();
+            Assert.True(metaTransport.Tcp.Connect("127.0.0.1", (uint)((IPEndPoint)listener.LocalEndPoint!).Port, 11));
+            using var peer = await listener.AcceptAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            byte[] loginReply = new byte[13]; loginReply[0] = 1; loginReply[1] = 0x1d; loginReply[2] = 13;
+            BinaryPrimitives.WriteUInt16LittleEndian(loginReply.AsSpan(4), 10); BinaryPrimitives.WriteUInt16LittleEndian(loginReply.AsSpan(6), 78);
+            BinaryPrimitives.WriteUInt32LittleEndian(loginReply.AsSpan(8), 0x1234); loginReply[12] = 1;
+            Assert.Equal(loginReply.Length, peer.Send(loginReply));
+            var frame = typeof(ClientHostGame).GetMethod("PrepareNativeFrameInput", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            Assert.True(SpinWait.SpinUntil(() => { frame.Invoke(game, null); return BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span) == 29; }, TimeSpan.FromSeconds(5)));
+            Assert.Equal(0x1234u, gameplay.Subscribers!.MySubscriber.Value);
             Assert.Same(session, gameplay.RequireSession());
             Assert.Equal(28u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Old.Span));
             Assert.Equal(29u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span));
