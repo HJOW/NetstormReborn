@@ -25,4 +25,16 @@ public sealed class LocalTcpConnectionIdentityTests
         Assert.Equal(1u, pending.Sender); Assert.Equal(0x26u, pending.Flags);
         client.Close(10); Assert.NotEqual(0u, outgoing.Flags & 0x40); Assert.False(client.IsOpen(10));
     }
+
+    /// <summary>수신 깊이가 남은 노드는 닫힘 표시만 하고 마지막 복귀 뒤 실제 소켓을 반납한다.</summary>
+    [Fact]
+    public void ClosedNodeRemainsAliveUntilReceiveDepthReturnsToZero()
+    {
+        using var server = new LocalTcpTransport(); using var client = new LocalTcpTransport();
+        server.Listen(0, "127.0.0.1"); Assert.True(client.Connect("127.0.0.1", server.ListeningPort(), 10));
+        var connection = Assert.IsType<PacketConnection>(client.Connection(10)); connection.Depth = 2;
+        client.Close(10); Assert.True(client.HasConnection(10)); Assert.False(client.IsOpen(10)); Assert.Same(connection, client.Connection(10));
+        _ = client.Poll(); Assert.Same(connection, client.Connection(10));
+        connection.Depth = 0; _ = client.Poll(); Assert.Null(client.Connection(10));
+    }
 }

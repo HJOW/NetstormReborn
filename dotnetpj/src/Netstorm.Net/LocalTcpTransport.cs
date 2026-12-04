@@ -421,7 +421,7 @@ public sealed class LocalTcpTransport : IDisposable
     /// <param name="node">정리할 노드다.</param>
     private void CloseReady(Node node)
     {
-        if (node.Retired || !node.Closed)
+        if (node.Retired || !node.Closed || node.Connection.Depth != 0)
             return;
         CloseSocket(node);
         node.Retired = true;
