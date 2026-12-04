@@ -10,6 +10,10 @@ namespace Netstorm.Client.Tests;
 [SupportedOSPlatform("windows")]
 public sealed class WindowsSdlWindowTests
 {
+    /// <summary>검사 전용 Windows 창 클래스를 SDL에 등록하는 C ABI다.</summary>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int RegisterApp([MarshalAs(UnmanagedType.LPUTF8Str)] string name, uint style, nint instance);
+    /// <summary>이 검사가 등록한 SDL 창 클래스 참조를 반납하는 C ABI다.</summary>
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void UnregisterApp();
     /// <summary>SDL video 하위 시스템 참조를 추가하는 C ABI다.</summary>
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int InitializeVideo(uint flags);
     /// <summary>이 검사에서 추가한 video 하위 시스템 참조만 반납하는 C ABI다.</summary>
@@ -71,8 +75,9 @@ public sealed class WindowsSdlWindowTests
         {
             var quit = Marshal.GetDelegateForFunctionPointer<QuitVideo>(NativeLibrary.GetExport(library, "SDL_QuitSubSystem"));
             var destroy = Marshal.GetDelegateForFunctionPointer<DestroyWindow>(NativeLibrary.GetExport(library, "SDL_DestroyWindow"));
+            var unregisterApp = Marshal.GetDelegateForFunctionPointer<UnregisterApp>(NativeLibrary.GetExport(library, "SDL_UnregisterApp"));
             nint window = 0;
-            bool initialized = false;
+            bool initialized = false, registeredApp = false;
             try
             {
                 var initialize = Marshal.GetDelegateForFunctionPointer<InitializeVideo>(NativeLibrary.GetExport(library, "SDL_InitSubSystem"));
@@ -83,6 +88,15 @@ public sealed class WindowsSdlWindowTests
                 var priorClassInfo = new WindowClassInfo { Size = (uint)Marshal.SizeOf<WindowClassInfo>() };
                 bool priorClass = GetClassInfo(GetModuleHandle(null), "SDL_app", ref priorClassInfo);
                 int priorClassError = priorClass ? 0 : Marshal.GetLastWin32Error();
+                if (priorVideo == 0)
+                {
+                    // 다른 SDL 인스턴스가 기본 클래스를 소유해도 이 검사의 실제 창을 독립 생성한다.
+                    var registerApp = Marshal.GetDelegateForFunctionPointer<RegisterApp>(NativeLibrary.GetExport(library, "SDL_RegisterApp"));
+                    string name = $"NetstormSdlHandleTest_{Environment.ProcessId}_{GetCurrentThreadId()}";
+                    int result = registerApp(name, 0, 0);
+                    Assert.True(result == 0, $"SDL 검사 클래스 등록 실패: {Marshal.PtrToStringUTF8(getError())}");
+                    registeredApp = true;
+                }
                 clearError(); int initResult = initialize(0x20);
                 string initError = Marshal.PtrToStringUTF8(getError()) ?? "오류 문자열 없음";
                 Assert.Equal(0, initResult);
@@ -107,8 +121,8 @@ public sealed class WindowsSdlWindowTests
             }
             finally
             {
-                if (window != 0) destroy(window);
-                if (initialized) quit(0x20);
+                try { if (window != 0) destroy(window); }
+                finally { try { if (initialized) quit(0x20); } finally { if (registeredApp) unregisterApp(); } }
             }
         }
         finally { NativeLibrary.Free(library); }
