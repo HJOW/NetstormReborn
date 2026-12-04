@@ -83,6 +83,8 @@ export class TcpWireBuffer {
     clearAggregate() { this.#aggregate=new Uint8Array(0); }
     // Native 공통 buffered 전환은 송신 커서/확정 wire/payload만 초기화하며 진행 중 수신 BYTE는 유지한다.
     resetOutput() { this.#wire=new Uint8Array(0);this.#sent=0;this.#aggregate=new Uint8Array(0); }
+    // 빈 MOD 프로필이 실제로 읽어 둔 원본 접두를 같은 partial 입력 뒤에 돌려놓는다.
+    appendInput(bytes) { if(!(bytes instanceof Uint8Array)||this.#input.length+bytes.length>WIRE_LIMIT)throw new RangeError('TCP 실제 선행 수신 BYTE 범위');this.#input=append(this.#input,bytes); }
     // 원문의 아직 전달되지 않은 wire+집합 payload 합계이며 집합 헤더는 확정 전에는 세지 않는다.
     queuedBytes() { return this.#wire.length-this.#sent+this.#aggregate.length; }
     // 다음 receive에 이어질 현재 partial 폭이다. 외부에 내부 바이트 변경 권한을 주지 않는다.

@@ -1,5 +1,5 @@
 // 실제 Electron 두 창의 보호 preload/transferable port/같은 renderer 소스로 TCP 왕복·문서/앱 반납을 검사한다.
-// 사용: node elecpj/tools/smoke-lan-port.mjs [새 결과 경로]. NETSTORM_LAN_EXECUTABLE은 검증할 배포판 Netstorm.exe다.
+// 사용: node elecpj/tools/smoke-lan-port.mjs [새 결과 경로]. NETSTORM_LAN_EXECUTABLE은 검증할 배포판 Netstorm.exe, NETSTORM_LAN_BEGIN_CONNECT=1은 실제 비동기 개시 경로다.
 // 개발 두 번째 창의 네이티브 닫기는 자기 named pipe의 고정 close-window 명령만 사용한다.
 /* global window */
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import {fileURLToPath} from 'node:url';
 import {enterMainMenu} from '../../tools/testing/enter-main-menu.mjs';
 import {RootAddressCodec} from '../src/root/address-codec.js';
 // Electron/Chromium debugger는 브라우저 검사에만 사용하고 Node debugger/renderer Node API는 켜지 않는다.
-const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),{chromium}=createRequire(path.join(root,'../webpj/package.json'))('playwright'),{RootSocketDevice}=require('../main/root-socket-device.js'),{OptionsFileStore}=require('../main/options-file-store.js'),packaged=process.env.NETSTORM_LAN_EXECUTABLE,executable=packaged?path.resolve(packaged):createRequire(path.join(root,'package.json'))('electron'),output=path.resolve(process.argv[2]||path.join(root,'out','lan-port-'+Date.now())),report={output,packaged:Boolean(packaged),errors:[],stages:[],ok:false},apps=[];
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),{chromium}=createRequire(path.join(root,'../webpj/package.json'))('playwright'),{RootSocketDevice}=require('../main/root-socket-device.js'),{OptionsFileStore}=require('../main/options-file-store.js'),packaged=process.env.NETSTORM_LAN_EXECUTABLE,beginConnect=process.env.NETSTORM_LAN_BEGIN_CONNECT==='1',executable=packaged?path.resolve(packaged):createRequire(path.join(root,'package.json'))('electron'),output=path.resolve(process.argv[2]||path.join(root,'out','lan-port-'+Date.now())),report={output,packaged:Boolean(packaged),beginConnect,errors:[],stages:[],ok:false},apps=[];
 // 같은 renderer ES 모듈 원문을 변경 없이 실제 Chromium에서 실행한다. 게임 Client owner/로비 결합 완료를 뜻하지 않는다.
 const clientModule='data:text/javascript;base64,'+fs.readFileSync(path.join(root,'src/network/lan-socket-port.js')).toString('base64');
 if(fs.existsSync(output))throw new Error('새 실제 창 결과 경로가 필요합니다.');fs.mkdirSync(output,{recursive:true});
@@ -51,7 +51,8 @@ async function receive(state,key,size) {
 }
 // 실제 listener/accepted/client를 두 앱에 연결한다.
 async function connect(a,b,port) {
-    await a.page.evaluate(async(port)=>{window.__lanListener=await window.__lanPort.listen(port);},port);await b.page.evaluate(async(bytes)=>{window.__lanClient=await window.__lanPort.connect(new Uint8Array(bytes));},address(port));
+    await a.page.evaluate(async(port)=>{window.__lanListener=await window.__lanPort.listen(port);},port);await b.page.evaluate(async({bytes,begin})=>{window.__lanClient=await window.__lanPort[begin?'beginConnect':'connect'](new Uint8Array(bytes));},{bytes:address(port),begin:beginConnect});
+    if(beginConnect)await until(()=>b.page.evaluate(async()=>await window.__lanClient.pollStatus()===1)); // 실제 OS 준비를 별도로 확인하고 데이터 송신을 시작한다.
     await until(()=>a.page.evaluate(()=>{const value=window.__lanListener.accept();if(value.result===1){window.__lanPeer=value.device;return true;}return false;}));
 }
 // 같은 실제 앱의 정상 종료만 유한 기한까지 기다린다.

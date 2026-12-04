@@ -1,0 +1,10 @@
+tcp	0	1,0,0,0,0,1,0,12345,0	0,1		1,1,0,0,1,1,0,1
+tcp	1	0,0,1,1,0,0,1,0,0	0,0	modListMismatch:example.session-observer	1,0,1,1,0,1,0,0
+tcp	2	0,0,1,1,0,0,1,0,0	0,0	modVersionMismatch:example.session-observer	1,0,1,1,0,1,0,0
+tcp	3	0,0,1,1,0,0,1,0,0	0,0	modContentMismatch:example.session-observer	1,0,1,1,0,1,0,0
+tcp	4	0,0,1,1,0,0,1,0,0	0,0	modRuntimeMismatch	1,0,1,1,0,1,0,0
+tcp	5	0,0,1,1,0,0,1,0,0	0,0	modAdmissionTimeout	1,0,1,1,0,1,0,0
+tcp	6	0,0,1,1,0,1,0,12345,0	0,0		1,1,0,1,0,1,0,0
+tcp	7	1,0,0,0,0,1,0,12345,2	0,1		1,1,0,0,1,1,0,1
+tcp	8	1,0,0,0,0,0,0,0,0	0,1		0,1,0,0,1,1,0,1
+tcp	9	0,0,1,1,0,0,1,0,0	1,0	modContentMismatch:example.session-observer	1,0,1,1,0,1,0,0

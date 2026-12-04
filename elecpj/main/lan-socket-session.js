@@ -19,7 +19,7 @@ function tcpAddress(bytes) {
 function request(value) {
     if(!value||!Number.isInteger(value.id)||value.id<1||value.id>0xffffffff)throw new RangeError('LAN 요청 식별자 범위');
     const base=['id','op'];if(value.op==='listen'){if(!shape(value,[...base,'port']))throw new TypeError('LAN listen 메시지 형식');portNumber(value.port);}
-    else if(value.op==='connect'){if(!shape(value,[...base,'address']))throw new TypeError('LAN connect 메시지 형식');tcpAddress(value.address);}
+    else if(value.op==='connect'||value.op==='beginConnect'){if(!shape(value,[...base,'address']))throw new TypeError('LAN connect 메시지 형식');tcpAddress(value.address);}
     else if(['accept','status','close'].includes(value.op)){if(!shape(value,[...base,'socket']))throw new TypeError('LAN 현재 소켓 메시지 형식');}
     else if(value.op==='read'){if(!shape(value,[...base,'socket','size'])||!Number.isInteger(value.size)||value.size<1||value.size>READ_LIMIT)throw new RangeError('LAN 수신 크기/메시지 범위');}
     else if(value.op==='write'){if(!shape(value,[...base,'socket','bytes'])||!(value.bytes instanceof Uint8Array)||!value.bytes.length||value.bytes.length>BYTE_LIMIT)throw new RangeError('LAN 송신 BYTE/메시지 범위');}
@@ -47,7 +47,7 @@ class LanSocketSession {
     // bind/connect 동안의 취소도 이미 만든 같은 실제 장치를 닫는다.
     async #open(message) {
         if(this.#sockets.size+this.#opening.size>=SOCKET_LIMIT)throw new RangeError('LAN 소켓 수 상한');const socket=new RootSocketDevice();this.#opening.add(socket);
-        try{let endpoint;if(message.op==='connect'){endpoint=tcpAddress(message.address);endpoint.fill(0,16);endpoint[16]=0x14;} // 상위의 TCP 주소를 실제 R 장치의 동기 client 모드로만 옮긴다. caller의 b/legacy 플래그는 실행하지 않는다.
+        try{let endpoint;if(message.op==='connect'||message.op==='beginConnect'){endpoint=tcpAddress(message.address);endpoint.fill(0,16);endpoint[16]=message.op==='beginConnect'?0x15:0x14;} // 명시 beginConnect만 실제 비동기 OS 개시를 선택한다. caller의 임의 플래그는 실행하지 않는다.
             const success=await(message.op==='listen'?socket.listen(message.port):socket.connectStream(endpoint));if(this.#disposed)throw new Error('LAN 문서가 준비 중 종료됐습니다.');if(!success){const error=new Error('LAN TCP '+message.op+' 실패 (Winsock '+socket.lastError()+')');error.code=socket.lastError();throw error;}return this.#publish(socket);}
         catch(error){this.#close(socket);throw error;}finally{this.#opening.delete(socket);}
     }
@@ -57,7 +57,7 @@ class LanSocketSession {
         try{message=request(value);}catch(error){this.#reply(value?.id,{ok:false,error:error.message});return;}
         if(this.#requests.has(message.id)||this.#requests.size>=REQUEST_LIMIT){void this.dispose();return;}this.#requests.add(message.id);
         try{
-            let result;if(message.op==='listen'||message.op==='connect')result=await this.#open(message);
+            let result;if(message.op==='listen'||message.op==='connect'||message.op==='beginConnect')result=await this.#open(message);
             else{const socket=this.#socket(message.socket);
                 if(message.op==='status')result=this.#state(socket);
                 else if(message.op==='close'){this.#sockets.delete(message.socket);this.#close(socket);result={closed:true};}
