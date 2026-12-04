@@ -2662,3 +2662,8 @@ elecpj/tools/root-lifecycle-probe.cpp text eol=lf
 elecpj/tools/tcp-wire-probe.cpp text eol=lf
 elecpj/tests/fixtures/tcp-wire-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/tcp-wire-cpp-20261204.tsv.json text eol=lf
+
+# 실제 CPP TCP 노드 관측의 byte/해시를 checkout에서도 보존한다.
+elecpj/tools/tcp-owner-probe.cpp text eol=lf
+elecpj/tests/fixtures/tcp-owner-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/tcp-owner-cpp-20261204.tsv.json text eol=lf

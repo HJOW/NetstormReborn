@@ -47,7 +47,8 @@ class LanSocketSession {
     // bind/connect 동안의 취소도 이미 만든 같은 실제 장치를 닫는다.
     async #open(message) {
         if(this.#sockets.size+this.#opening.size>=SOCKET_LIMIT)throw new RangeError('LAN 소켓 수 상한');const socket=new RootSocketDevice();this.#opening.add(socket);
-        try{const success=await(message.op==='listen'?socket.listen(message.port):socket.connectStream(tcpAddress(message.address)));if(this.#disposed)throw new Error('LAN 문서가 준비 중 종료됐습니다.');if(!success)throw new Error('LAN TCP '+message.op+' 실패 (Winsock '+socket.lastError()+')');return this.#publish(socket);}
+        try{let endpoint;if(message.op==='connect'){endpoint=tcpAddress(message.address);endpoint.fill(0,16);endpoint[16]=0x14;} // 상위의 TCP 주소를 실제 R 장치의 동기 client 모드로만 옮긴다. caller의 b/legacy 플래그는 실행하지 않는다.
+            const success=await(message.op==='listen'?socket.listen(message.port):socket.connectStream(endpoint));if(this.#disposed)throw new Error('LAN 문서가 준비 중 종료됐습니다.');if(!success){const error=new Error('LAN TCP '+message.op+' 실패 (Winsock '+socket.lastError()+')');error.code=socket.lastError();throw error;}return this.#publish(socket);}
         catch(error){this.#close(socket);throw error;}finally{this.#opening.delete(socket);}
     }
     // 실제 완료/실패만 응답하며 같은 request ID의 중첩과 무한 진행 요청은 포트 수명을 닫는다.
@@ -65,7 +66,7 @@ class LanSocketSession {
                 else if(message.op==='write'){const count=socket.send(message.bytes);result={count,error:socket.lastError()};}
             }
             this.#reply(message.id,{ok:true,value:result});
-        }catch(error){this.#reply(message.id,{ok:false,error:error.message});}finally{this.#requests.delete(message.id);}
+        }catch(error){this.#reply(message.id,{ok:false,error:error.message,...(Number.isInteger(error.code)?{code:error.code}:{})});}finally{this.#requests.delete(message.id);}
     }
     // 이미 닫힌 상대에 비밀/오류를 보내려 재진입하지 않는다. 응답 전용 request ID만 복사한다.
     #reply(id,result) { if(this.#disposed)return;try{this.#port.postMessage({id:Number.isInteger(id)?id:0,...result});}catch{void this.dispose();} }

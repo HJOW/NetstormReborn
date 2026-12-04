@@ -1,0 +1,13 @@
+{
+  "kind": "CPP LocalTcpTransport actual owner",
+  "cppBase": "9580902335535eccdfbb32b25b04b32f8f108d2a",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 11,
+  "sha256": "f91acf1feeb3acc78ac9f253aee1bc7485710193c8c26a7abab23fe25dafca20",
+  "inputs": {
+    "cpppj/src/client/LocalTcpTransport.cpp": "b0a7ee830fe455c8bef16bee4b9fce7b2bef54c1f8df9c8a18347b44d7a72729",
+    "elecpj/tools/tcp-owner-probe.cpp": "1b8c000160aa55457cebed7d04904216f86091851cfeeea04f051566bf3d02b9",
+    "cpppj/build/lib/Release/netstorm.lib": "2e5ec94b57cb342a78ffc0607476e700491705f8ad24b454e3f9d82d8eb42e73"
+  }
+}

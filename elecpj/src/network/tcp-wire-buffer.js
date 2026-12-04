@@ -79,6 +79,10 @@ export class TcpWireBuffer {
     }
     // 이미 OS에 넘긴 접두만 제거하며 이후 추가되는 frame 순서를 보존한다.
     #compact() { if(this.#sent){this.#wire=this.#wire.slice(this.#sent);this.#sent=0;} }
+    // 일반 Assign의 buffered 전환은 미확정 payload만 지우며 기존 partial wire/수신 접두를 보존한다.
+    clearAggregate() { this.#aggregate=new Uint8Array(0); }
+    // Native 공통 buffered 전환은 송신 커서/확정 wire/payload만 초기화하며 진행 중 수신 BYTE는 유지한다.
+    resetOutput() { this.#wire=new Uint8Array(0);this.#sent=0;this.#aggregate=new Uint8Array(0); }
     // 원문의 아직 전달되지 않은 wire+집합 payload 합계이며 집합 헤더는 확정 전에는 세지 않는다.
     queuedBytes() { return this.#wire.length-this.#sent+this.#aggregate.length; }
     // 다음 receive에 이어질 현재 partial 폭이다. 외부에 내부 바이트 변경 권한을 주지 않는다.

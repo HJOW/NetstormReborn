@@ -24,7 +24,7 @@ export class LanSocketPort {
     // 현재 대여 ID와 일치한 실제 응답만 한 번 전달한다. 다른/과거 응답은 현재 요청을 덮지 않는다.
     #reply(message) {
         if(this.#closed||!message)return;if(message.event==='closed'){this.dispose(new Error(message.error??'LAN host 세션이 종료됐습니다.'));return;}if(!Number.isInteger(message.id))return;const slot=this.#pending.get(message.id);if(!slot)return;this.#pending.delete(message.id);
-        if(message.ok===true)slot.resolve(message.value);else slot.reject(new Error(typeof message.error==='string'?message.error:'LAN host 응답 형식 오류'));
+        if(message.ok===true)slot.resolve(message.value);else{const error=new Error(typeof message.error==='string'?message.error:'LAN host 응답 형식 오류');if(Number.isInteger(message.code))error.code=message.code;slot.reject(error);}
     }
     // 소켓이 쓰는 고정 연산 closure만 주고 MessagePort/요청 식별자를 공개하지 않는다.
     #device(state,listener=false) { if(this.#closed)throw new Error('LAN 장치 준비 전 문서가 종료됐습니다.');const device=new PortTcpSocket(state,listener,(message)=>this.#request(message),(value)=>this.#device(value),()=>this.#devices.delete(device));this.#devices.add(device);return device; }
@@ -93,6 +93,8 @@ class PortTcpSocket {
         this.#check();if(!this.#listener||this.#closed)return{result:-1};if(this.#acceptError!==null){this.#error=this.#acceptError;this.#acceptError=null;return{result:-1};}const accepted=this.#accepted.shift();if(accepted)return{result:1,device:accepted};
         if(!this.#accept){const pending=this.#request({op:'accept',socket:this.#id}).then((value)=>{if(!Number.isInteger(value.count)||value.count< -1||value.count>1)throw new RangeError('LAN host 실제 accept 응답 범위');if(value.count===1){const device=this.#make(value);if(this.#closed)device.close().catch((error)=>{this.#failure??=error;});else this.#accepted.push(device);}else if(!this.#closed){this.#error=value.error;if(value.count<0)this.#acceptError=value.error;}}).catch((error)=>{if(!this.#closed)this.#failure=error;}).finally(()=>{if(this.#accept===pending)this.#accept=null;});this.#accept=pending;}return{result:0};
     }
+    // 현재 wire가 아직 소비하지 않은 host write 요청/완료가 있는지 보며 수신 분배와 buffered 재초기화의 순서를 지킨다.
+    hasPendingWrite() { this.#check();return this.#write!==null; }
     // 실제 close를 host에 요청한다. 정상 ack는 논리 소유권 반납이며 최종 OS close 대기는 main 세션 반납이 맡는다.
     close() {
         if(this.#closing)return this.#closing;if(this.#closed)return Promise.resolve();this.#closed=true;this.#input=[];this.#inputBytes=0;this.#write=null;const children=this.#accepted.map((device)=>device.close());this.#accepted=[];
