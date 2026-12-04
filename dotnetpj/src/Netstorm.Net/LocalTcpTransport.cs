@@ -799,7 +799,7 @@ public sealed class LocalTcpTransport : IDisposable
         _polling = true;
         try
         {
-            foreach (Node node in _nodes.Values)
+            foreach (Node node in _ownedNodes)
                 CloseReady(node);
         }
         catch
@@ -825,7 +825,7 @@ public sealed class LocalTcpTransport : IDisposable
         if (_listener is null)
             return;
         // 현재 시점에 쌓인 만큼만 비동기로 받는다.
-        while (CountPending() < PendingSlots && (_nativeRegistry?.CanAccept() ?? true))
+        while (_nativeRegistry is { } registry ? registry.CanAccept() : CountPending() < PendingSlots)
         {
             Socket accepted;
             try

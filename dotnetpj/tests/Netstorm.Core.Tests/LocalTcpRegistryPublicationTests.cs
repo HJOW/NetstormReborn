@@ -237,4 +237,69 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.Throws<InvalidOperationException>(() => tcp.AssignConnection(-1, 4));
         tcp.Close(3); Assert.False(registry.Owns(token)); source.Dispose(); Assert.True(source.Released);
     }
+
+    /// <summary>대기 번호를 재사용해도 이전에 재배치한 실제 노드의 닫힘을 Poll이 처리한다.</summary>
+    [Fact]
+    public async Task PollClosesMovedSocketAfterPendingNumberIsReused()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        using var first = new System.Net.Sockets.TcpClient(); await first.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+        // 첫 수락 노드를 3번에 배치해 같은 pending 번호를 다시 비운다.
+        Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
+        uint token = registry.Cleanup().Pending[1]; PacketConnection moved = registry.Node(token); tcp.AssignConnection(-1, 3);
+        using var second = new System.Net.Sockets.TcpClient(); await second.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+        // 두 번째 실제 소켓이 이전과 같은 pending 번호를 다시 차지한다.
+        Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
+        uint next = registry.Cleanup().Pending[1]; Assert.NotEqual(token, next); moved.Flags |= 0x40;
+        tcp.BeginPoll(); tcp.EndPoll();
+        Assert.False(registry.Owns(token)); Assert.Equal(0u, registry.Cleanup().Transceivers[3]);
+        Assert.True(registry.Owns(next)); Assert.Same(registry.Node(next), tcp.Connection(-1));
+        registry.ClosePending(); source.Dispose(); Assert.True(source.Released);
+    }
+
+    /// <summary>과거 대기 번호가 사전에 남아도 공통 표의 빈 31칸을 모두 수락한다.</summary>
+    [Fact]
+    public async Task AcceptCapacityUsesRegistryAfterHighPendingSlotIsMoved()
+    {
+        var registry = new RawConnectionRegistry(); var old = new List<uint>();
+        // 다른 Source가 사용하는 앞쪽 30개 pending을 실제 표에 등록한다.
+        for (int index = 0; index < 30; index++)
+        {
+            uint token = registry.Track(new PacketConnection(), () => { }, () => { });
+            old.Add(token); registry.Accept(token);
+        }
+        var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        var peers = new List<System.Net.Sockets.TcpClient>();
+        try
+        {
+            var movedPeer = new System.Net.Sockets.TcpClient(); peers.Add(movedPeer);
+            await movedPeer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+            // 실제 소켓을 31번째 pending에 수락한 후 3번으로 옮긴다.
+            Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[31] != 0; }, TimeSpan.FromSeconds(5)));
+            uint moved = registry.Cleanup().Pending[31]; tcp.AssignConnection(-31, 3);
+            // 앞쪽 30칸의 다른 Source 별칭을 모두 반환한다.
+            foreach (uint token in old) registry.Forget(token);
+            // 새 실제 접속 31개를 대기열에 넣는다.
+            for (int index = 0; index < 31; index++)
+            {
+                var peer = new System.Net.Sockets.TcpClient(); peers.Add(peer);
+                await peer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+            }
+            // 과거 -31 사전 항목과 별개로 공통 표의 31번째 새 소켓을 수락한다.
+            Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[31] != 0; }, TimeSpan.FromSeconds(5)));
+            Assert.Equal(31u, registry.Cleanup().Sync.PendingCount); Assert.NotEqual(moved, registry.Cleanup().Pending[31]);
+            Assert.Same(registry.Node(moved), tcp.Connection(3));
+        }
+        finally
+        {
+            registry.ClosePending(); registry.Disconnect(3); source.Dispose();
+            // 검사가 실패해도 실제 상대 소켓을 모두 닫는다.
+            foreach (var peer in peers) peer.Dispose();
+        }
+        Assert.True(source.Released);
+    }
 }
