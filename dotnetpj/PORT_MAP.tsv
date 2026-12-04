@@ -2613,3 +2613,4 @@ cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaRootLogin.c
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Game/ClientHostGame.MetaRootLogin.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaChallengeLogin.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Game/ClientHostGame.MetaChallengeLogin.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
+cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Game/ClientHostGame.MetaConnectionHooks.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
