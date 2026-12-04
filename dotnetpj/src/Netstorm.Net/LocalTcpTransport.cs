@@ -141,7 +141,8 @@ public sealed class LocalTcpTransport : IDisposable
                 node.RegistryToken = registry.Track(node.Connection,
                     () => CloseNativeConnection(node.Connection), () => ReleaseNativeConnection(node.Connection),
                     send: packet => SendSelectedMutable(node, packet),
-                    readiness: () => StatusNode(node), buffered: () => SetBufferedNode(node), flush: () => FlushNode(node));
+                    readiness: () => StatusNode(node), buffered: () => SetBufferedNode(node), flush: () => FlushNode(node),
+                    receive: () => ReceiveSelected(node));
                 if (id < 0) id = registry.Accept(node.RegistryToken); else registry.PublishConnect(id, node.RegistryToken);
             }
             _nodes[id] = node;
@@ -847,6 +848,16 @@ public sealed class LocalTcpTransport : IDisposable
         bool again = ReceiveOne(node, ref consumed);
         Drain(node);
         return (consumed ? 1 : 0, again);
+    }
+
+    /// <summary>Registry가 고른 같은 실제 노드에서 한 프레임과 남은 송신을 진행한다.</summary>
+    private TransportPollResult ReceiveSelected(Node node)
+    {
+        using IDisposable? source = _sourcePin?.Invoke(); using var owner = _lifetime.Pin();
+        bool consumed = false;
+        bool again = ReceiveOne(node, ref consumed);
+        Drain(node);
+        return new(consumed, again);
     }
 
     /// <summary>4바이트 헤더와 선언 길이를 TCP 스트림에서 정확히 프레임만 모은다.</summary>

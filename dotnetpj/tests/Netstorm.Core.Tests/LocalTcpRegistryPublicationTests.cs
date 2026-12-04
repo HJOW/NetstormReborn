@@ -75,4 +75,25 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.Equal(new byte[] { 1, 0x16, 6, 0, 42, 43 }, wire); Assert.Equal(1, calls);
         registry.ClosePending(); source.Dispose(); Assert.True(source.Released);
     }
+
+    /// <summary>공통 표 직접 수신이 실제 프레임과 상대 종료를 같은 노드에서 처리한다.</summary>
+    [Fact]
+    public async Task RegistryReceivesFrameAndPeerCloseFromSelectedSocket()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        var received = new List<byte>(); tcp.RegisterDispatch(frame => { received.Add(frame[1]); return true; });
+        using var peer = new System.Net.Sockets.TcpClient(); await peer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+        // 실제 수락 노드가 공통 pending에 공개될 때까지 진행한다.
+        Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
+        uint token = registry.Cleanup().Pending[1]; await peer.GetStream().WriteAsync(new byte[] { 1, 0x16, 4, 0 });
+        // 부분 수신이 끝날 때까지 같은 실제 노드를 직접 호출한다.
+        Assert.True(SpinWait.SpinUntil(() => registry.ReceiveDirect(token).Consumed, TimeSpan.FromSeconds(5)));
+        Assert.Contains((byte)0x16, received); peer.Close();
+        // 상대 종료 알림이 같은 노드의 실제 반납과 별칭 제거에 도달할 때까지 진행한다.
+        Assert.True(SpinWait.SpinUntil(() => { if (!registry.Owns(token)) return true; _ = registry.ReceiveDirect(token); return !registry.Owns(token); }, TimeSpan.FromSeconds(5)));
+        Assert.Contains((byte)2, received); Assert.Equal(0u, registry.Cleanup().Pending[1]);
+        source.Dispose(); Assert.True(source.Released);
+    }
 }
