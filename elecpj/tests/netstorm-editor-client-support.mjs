@@ -19,8 +19,8 @@ const capture = realCaptureAssets(), game = new GameAssets(capture.table, captur
 const files = readDataMap(manifest.files.filter((item) => item.bundle === 'menu').map((item) => item.path));
 
 // 시작 루프 없이 실제 앱이 제공하는 장기 Client·색표·Root/HUD를 설치한다.
-export function netstormEditorClientScene(t) {
-    const app = new Netstorm(); app._initializeClientRuntime(false);
+export function netstormEditorClientScene(t, options = {}) {
+    const app = new Netstorm(options); app._initializeClientRuntime(false);
     const hooks = Object.fromEntries(['status', 'play', 'setPosition', 'setVolume', 'setPan', 'stop', 'duplicate', 'load'].map((name) => [name, () => { throw new Error('선택되지 않은 음향 장치:' + name); }]));
     app._clientSoundPlayer = new SoundPlayer(app._clientSoundNames, createSoundState(), hooks);
     app._gameData = GameData.build({ files, language: 'english' }); app._root = { ownerDocument: { title: 'before' } }; app._resources = buildMenuResources(files);

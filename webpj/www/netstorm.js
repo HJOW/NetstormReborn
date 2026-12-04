@@ -1017,7 +1017,7 @@ export class Netstorm {
         const local = new ClientLocalStateGlobals(), clock = new ClientFrameClock(source, local.gameTicks());
         // 고정 시각 모드: cpppj 고정 실행은 첫 주 루프 프레임 전에 시계가 4틱(0.1초) 흘러 첫 프레임의 게임 시각이 0.125초다. 시계 원점은 위에서 이미 잡았으므로 그 뒤에 4틱 전진해 같은 출발 시각으로 맞춘다. (2026-11-23 WB04-E1281)
         if (this.options.fixedFrameMs > 0) for (let tick = 0; tick < 4; tick += 1) source.advanceFixed();
-        const cloud = new ClientKencloudGlobals(), html = new ClientHtmlWindowGlobals(), connections = new ClientConnectionGlobals(local), activity = new ClientConnectionActivityGlobals();
+        const cloud = new ClientKencloudGlobals(), html = new ClientHtmlWindowGlobals(), connections = this.platform.extensions.invoke('client.connectionGlobals', () => new ClientConnectionGlobals(local), local), activity = new ClientConnectionActivityGlobals();
         const subscriber = new ClientSubscriberGlobals(), gameplay = new ClientGameplayGlobals(subscriber), fort = new ClientFortGlobals();
         // 원본 ClientMain 의 최초 초기화(00439928·0043994c): 저장 화면 위치 10칸과 최근 건설 위치 5칸을 무효 좌표(-10000)로 쓴다. 미션·Renderer 교체에서는 다시 쓰지 않는다. 초기화가 없으면 저장하지 않은 숫자 키가 (0, 0) 으로 이동했다. (2026-11-21 WB04-E1154)
         initializeSavedCameraPositions(gameplay.camera().savedPositions()); initializeConstructionHistory(gameplay.camera().constructionHistory());
@@ -1027,7 +1027,7 @@ export class Netstorm {
         players.bindCoreData(coreData);
         initializeClientPlayerRecords({ gameplayGlobals: () => gameplay, playerRecords: () => players });
         if (hidden) clock.pushGamePause();
-        this._clientNsInfo = new ClientNsInfoGlobals(); this._clientHelpPopup = new QuickHelpPopupState();
+        this._clientNsInfo = this.platform.extensions.invoke('client.nsInfoGlobals', () => new ClientNsInfoGlobals()); this._clientHelpPopup = new QuickHelpPopupState();
         this._clientRandom = random; this._clientSp = sp; this._clientLocal = local; this._gameClock = clock; this._hiddenGamePause = Boolean(hidden);
         bindClientMenuAudioState(this, local);
         this._clientKencloud = cloud; this._clientHtml = html; this._clientConnections = connections; this._clientConnectionActivity = activity;
@@ -1091,6 +1091,8 @@ export class Netstorm {
         this._surfaceStorage.transmission.state.compress = this._gameData.readInt('cs', this._surfaceStorage.transmission.state.compress).value | 0;
         if (this._clientTrace) this._clientTrace.log.level = this._gameData.readInt('tracelevel', this._clientTrace.log.level).value | 0;
         this._applySettings();
+        // 장기 호스트 전역도 같은 설정 해석 시점에 갱신한다. 웹 기본값은 추가 효과가 없다.
+        this.platform.extensions.invoke('client.optionsInterpreted', () => {}, this);
     }
 
     // 실제 게임 자산에서 장기 물리를 만들고 같은 Client 권한·시각·Kernel과 진단을 연결한다.
@@ -2569,6 +2571,9 @@ export class Netstorm {
     // init 도중 실패한 반쪽 상태도 이 함수가 정리하므로 상태 이름이 아니라 루트 요소의 유무로 판단한다.
     destroy() {
         if (!this._root) return;
+        // 실제 호스트 장치는 현재 Node/시계가 살아 있을 때 반납을 시작하고 자신의 OS 완료까지 원래 owner를 보유한다.
+        const clientDisposal = this.platform.extensions.invoke('client.dispose', () => null, this);
+        if (clientDisposal?.then) clientDisposal.catch((error) => reportGameError('client-dispose', error));
         // 호스트의 최종 커서 표시 층도 같은 루트가 사라지기 전에 반납한다. 웹 기본값은 아무 작업도 하지 않는다.
         this.platform.extensions.invoke('presentation.disposeCursor', () => {});
         // 새 앱 세대로 넘어가면 이전 비동기 종료의 완료/실패가 새 인스턴스를 종료하지 못하게 한다.
@@ -2729,6 +2734,8 @@ export class Netstorm {
             this._syncClientOwnerColorOptions(); this._syncClientCursorOptions();
             if (!this._clientGump) this._initializeClientGump();
             if (!this._clientGuide) this._initializeClientGuide();
+            // 자산·같은 Player/Core·현재 UI가 준비된 Client만 호스트의 장기 전송에 공개한다.
+            this.platform.extensions.invoke('client.ready', () => {}, this);
             await this.options.prepare(this);
         } catch (error) {
             if (generation !== this._loadGeneration) return;
@@ -3087,6 +3094,9 @@ export class Netstorm {
             if (this._settings && !this._settings.save()) throw new Error('종료 전에 설정을 저장하지 못했습니다.');
             if (this._progress && !this._progress.save()) throw new Error('종료 전에 진행 상황을 저장하지 못했습니다.');
             mods?.end('destroy'); await mods?.whenIdle(); await mods?.store.whenIdle();
+            if (!alive()) return false;
+            // 실제 호스트의 비동기 소켓/기록 정리가 끝나야 최종 OS 종료를 요청한다.
+            await this.platform.extensions.invoke('client.prepareQuit', () => undefined, this);
             if (!alive()) return false;
             await this.platform.extensions.invoke('application.quit', () => { throw new Error('종료 제공자가 해제됐습니다.'); });
             return true;

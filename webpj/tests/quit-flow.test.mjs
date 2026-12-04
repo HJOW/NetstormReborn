@@ -54,6 +54,18 @@ test('폐기된 앱의 대기 종료는 새 화면/호스트를 닫지 않는다
     waiting.resolve(); assert.equal(await result, false); assert.deepEqual(calls, ['hold', 'release']);
 });
 
+test('Client의 실제 OS 정리 장벽은 최종 호스트 종료보다 먼저 끝나고 중복 종료가 공유한다', async () => {
+    const waiting=deferred(),{app,calls}=fixture(async()=>calls.push('host'));app.platform.extensions.register('client.prepareQuit',(selected)=>{assert.equal(selected,app);calls.push('network');return waiting.promise;});const pending=app.quit();assert.equal(app.quit(),pending);await new Promise(setImmediate);assert.ok(calls.includes('network'));assert.equal(calls.includes('host'),false);waiting.resolve();assert.equal(await pending,true);assert.ok(calls.indexOf('network')<calls.indexOf('host'));
+});
+
+test('이전 Client의 OS 정리를 기다리는 동안 재초기화되면 새 앱의 호스트 종료를 실행하지 않는다', async () => {
+    const waiting=deferred(),{app,calls}=fixture(async()=>calls.push('host'));app.platform.extensions.register('client.prepareQuit',()=>waiting.promise);const pending=app.quit();await new Promise(setImmediate);app._loadGeneration++;waiting.resolve();assert.equal(await pending,false);assert.equal(calls.includes('host'),false);assert.equal(calls.at(-1),'release');
+});
+
+test('진행 중 Client callback의 동기 정리 거부는 destroy의 다른 물리 반납을 앞당기지 않는다',()=>{
+    const {app}=fixture(),root=app._root,marker=new Error('실제 callback 복귀 전');app.platform.extensions.register('client.dispose',()=>{throw marker;});assert.throws(()=>app.destroy(),(error)=>error===marker);assert.equal(app._root,root);assert.equal(app._loadGeneration,0);
+});
+
 test('웹은 종료를 실행하지 않으며 원문 미션 확인/취소·fort 종료·뗌 판정을 보존한다', () => {
     const plain = new Netstorm(); assert.equal(plain._canQuit(), false); assert.equal(plain._dispatchQuitCommand({ code: 0x02000094, x: 0, y: 0 }), false);
     const { app, calls } = fixture(); let fort = 0; // 같은 현재 모드가 확인 여부를 정한다.

@@ -12,6 +12,7 @@ import {createRootOptions} from '../src/root/configuration.js';
 import {createRootConnectionState} from '../src/root/connection-state.js';
 // main 전용 CommonJS 장치를 Node에서 실제 호출한다.
 const {RootPlatformDevices,rootTimestamp}=createRequire(import.meta.url)('../main/root-platform-devices.js');
+test('worker의 BYTE FileSpec은 한글 OS 경로를 노출하지 않고 같은 실제 설정을 읽는다',(t)=>{const s=scene(t,{virtualPaths:true}),config=s.device.configuration();fs.mkdirSync(path.join(s.working,'d'));fs.writeFileSync(path.join(s.working,'d/setup.cfg'),'same');const spec=config.query('d\\setup.cfg');assert.equal(spec.text,'d\\setup.cfg');assert.equal(config.probe(spec.text),1);assert.equal(config.read(spec.text).toString(),'same');spec.close();});
 // 실제 temp 출력 descriptor는 각 검사가 소유하고 검사 경로 안에서만 반납한다.
 function scene(t,callbacks={}) { const root=fs.mkdtempSync(path.join(os.tmpdir(),'netstorm-root-os-')),working=path.join(root,'설치 경로'),user=path.join(root,'사용자'),output=path.join(root,'stdout'),errors=path.join(root,'stderr');fs.mkdirSync(working);const stdout=fs.openSync(output,'w+'),stderr=fs.openSync(errors,'w+'),device=new RootPlatformDevices({workingDirectory:working,userRoot:user,moduleDirectory:working,stdout,stderr,...callbacks});t.after(()=>{fs.closeSync(stdout);fs.closeSync(stderr);if(path.dirname(root)!==path.resolve(os.tmpdir())||!path.basename(root).startsWith('netstorm-root-os-'))throw new Error('OS 검사 경로 반납 범위');fs.rmSync(root,{recursive:true});});return{root,working,user,output,errors,device}; }
 

@@ -176,7 +176,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "sha256": "2eea12144be419a539c5a9781592b5ca6685ce07469f4e2308bb1a37da0df031"
+      "sha256": "3e018cfa0b2848b9f827bff971e7ab50082e49e897559778185636d38723274f"
     },
     {
       "module": "webpj/www/render/raw-campaign-particles.js",
@@ -359,7 +359,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "line": 1946,
+      "line": 1948,
       "expression": "new Error('웹 제외 메타맵 참가자 이름 미연결')"
     },
     {

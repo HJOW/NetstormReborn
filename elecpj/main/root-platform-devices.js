@@ -24,13 +24,13 @@ function localName(name) { const value=String(name).split('\0',1)[0].toLowerCase
 // 생성은 경로 값/실제 callback만 보관하고 파일/시계/우선순위·창/소켓을 실행하지 않는다.
 class RootPlatformDevices {
     // 같은 불변 CWD·사용자 루트/모듈 경로와 선택된 실제 process/UI callback이다.
-    #working;#user;#module;#callbacks;#stdout;#stderr;
+    #working;#user;#module;#callbacks;#stdout;#stderr;#virtual; // worker의 BYTE 논리 경로는 Unicode OS 경로와 분리한다.
     // 사용: new RootPlatformDevices({workingDirectory,userRoot,moduleDirectory,warning,exit,lanLaunch}).
-    constructor({workingDirectory,userRoot,moduleDirectory=path.dirname(process.execPath),stdout=process.stdout.fd,stderr=process.stderr.fd,...callbacks}) { this.#working=path.resolve(workingDirectory);this.#user=path.resolve(userRoot);this.#module=path.resolve(moduleDirectory);this.#callbacks=callbacks;this.#stdout=stdout;this.#stderr=stderr; }
+    constructor({workingDirectory,userRoot,moduleDirectory=path.dirname(process.execPath),stdout=process.stdout.fd,stderr=process.stderr.fd,virtualPaths=false,...callbacks}) { this.#working=path.resolve(workingDirectory);this.#user=path.resolve(userRoot);this.#module=path.resolve(moduleDirectory);this.#callbacks=callbacks;this.#stdout=stdout;this.#stderr=stderr;this.#virtual=Boolean(virtualPaths); }
     // 원문 Windows 경로 구분자를 현재 OS 경로로 옮긴다. 상대 입력은 같은 가상CWD다.
     filePath(input) { return path.resolve(this.#working,String(input).split('\0',1)[0].replaceAll('\\',path.sep)); }
     // 실제 설정 파일/환경·FileSpec 값과 사용자 options.cfg 우선 입력이다. registry는 별도 실제 장치를 선택한다.
-    configuration() { return{environment:(name)=>process.env[String(name).split('\0',1)[0]]??null,query:(file)=>({text:this.filePath(file),close(){/* 경로 값은 OS handle을 소유하지 않으므로 별도 close 작업이 없다. */}}),probe:(file)=>Number(fs.existsSync(this.filePath(file))),read:(file)=>readFile(this.filePath(file)),userRead:(file)=>path.win32.basename(String(file)).toLowerCase()==='options.cfg'?readFile(path.join(this.#user,'Saves','options.cfg')):null,registryValue:(name,invalidRoot)=>need(this.#callbacks.registryValue,'registryValue')(name,invalidRoot)}; }
+    configuration() { return{environment:(name)=>process.env[String(name).split('\0',1)[0]]??null,query:(file)=>({text:this.#virtual?String(file).split('\0',1)[0]:this.filePath(file),close(){/* 논리 FileSpec은 실제 OS handle을 보유하지 않는다. Unicode 경로 결합은 read/probe에서만 한다. */}}),probe:(file)=>Number(fs.existsSync(this.filePath(file))),read:(file)=>readFile(this.filePath(file)),userRead:(file)=>path.win32.basename(String(file)).toLowerCase()==='options.cfg'?readFile(path.join(this.#user,'Saves','options.cfg')):null,registryValue:(name,invalidRoot)=>need(this.#callbacks.registryValue,'registryValue')(name,invalidRoot)}; }
     // 실제 UTC/프로세스 uptime/우선순위와 초 경계 이벤트 루프 양보다. denied SetPriority는 Win32 반환 무시와 같다.
     clock() { return{milliseconds:()=>Math.floor(os.uptime()*1000)>>>0,utcSecond:()=>new Date().getUTCSeconds(),unixSeconds:()=>Math.floor(Date.now()/1000),yield:()=>new Promise((resolve)=>setTimeout(resolve,1)),priority:{get:()=>os.getPriority(),set:(value)=>{try{os.setPriority(typeof value==='string'?os.constants.priority.PRIORITY_HIGH:value);}catch(error){if(error.code!=='EACCES'&&error.code!=='EPERM'&&error.code!=='ERR_SYSTEM_ERROR')throw error;}}}}; }
     // 실제 동기 출력/로컬 asctime·사용자 binary HTML/JS stack와 상위 동기 경고다.

@@ -12,8 +12,8 @@ import { setPendingFortName } from '../src/editor/fort-selection.js';
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
 
 // 먼저 준비한 실제 앱을 같은 GameWorld/Client 서비스와 전체 workspace checkpoint에 연결한다.
-export function netstormEditorInstallScene(t, name = 'TEST01', startup = 0, change = () => {}) {
-    const io = editorFileIpcScene(t), native = netstormEditorClientScene(t), { app, context, devices, editor } = native;
+export function netstormEditorInstallScene(t, name = 'TEST01', startup = 0, change = () => {}, appOptions = {}) {
+    const io = editorFileIpcScene(t), native = netstormEditorClientScene(t, appOptions), { app, context, devices, editor } = native;
     app._gameData.set('startupStateCheck', startup); app._gameData.set('registeredSubId', 12345); app._gameData.set('newFort', 'Default');
     setPendingFortName(app._clientFort.pendingBytes(), new TextEncoder().encode(name + '\0'), () => assert.fail('예상 밖 이름 진단'));
     context.local.state().current[0] = 1; context.local.state().phase[0] = 3; prepareNativeFortState(true, context, devices);
