@@ -28,6 +28,10 @@ public sealed class ClientNativeMetaEnterGameTests
         byte[] fort = startup.Files.TryReadAllBytes("d/BC1Menu.fort")!; temp.Seed("d/BC1Menu.fort", fort);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
         var input = new InputQueue(); using var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
+        // 창 없는 검사에서도 현재 설정과 실제 논리·표시 크기를 일치시켜 OS 창 이동 분기를 선택하지 않는다.
+        startup.Configuration.SetInt("SCREENW", 1024); startup.Configuration.SetInt("SCREENH", 768);
+        game.NativeOptions.Window.LogicalWidth = 1024; game.NativeOptions.Window.LogicalHeight = 768;
+        game.NativeOptions.Window.PresentWidth = 1024; game.NativeOptions.Window.PresentHeight = 768;
         // 현재 Game의 같은 장기 소유자를 조회한다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
         // 시험에서 준비한 실제 장치를 Game 소유자에 설치한다.
