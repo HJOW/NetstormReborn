@@ -35,4 +35,21 @@ public sealed class LocalTcpRegistryPublicationTests
         uint token = registry.Cleanup().Pending[1]; Assert.Same(tcp.Connection(-1), registry.Node(token));
         registry.ClosePending(); Assert.Null(tcp.Connection(-1)); source.Dispose(); Assert.True(source.Released);
     }
+    /// <summary>등록된 같은 수락 소켓의 준비·버퍼·flush 가상이 실제 유선 집합으로 이어진다.</summary>
+    [Fact]
+    public async Task RegistryInvokesActualPendingSocketDevices()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        using var peer = new System.Net.Sockets.TcpClient(); await peer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+        // 비차단 accept가 같은 실제 pending을 공개할 때까지 기다린다.
+        Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
+        uint token = registry.Cleanup().Pending[1]; var node = registry.Node(token);
+        Assert.Equal(1, registry.SocketReadiness(token)); registry.SetBufferedNative(token); Assert.NotEqual(0u, node.Flags & 2);
+        Assert.True(tcp.Send(-1, new byte[] { 1, 0x16, 4, 0 })); Assert.Equal(0, peer.Available);
+        registry.FlushDirect(token); byte[] wire = new byte[8]; await peer.GetStream().ReadExactlyAsync(wire).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(new byte[] { 0xff, 4, 8, 0, 1, 0x16, 4, 0 }, wire);
+        registry.ClosePending(); source.Dispose(); Assert.True(source.Released);
+    }
 }

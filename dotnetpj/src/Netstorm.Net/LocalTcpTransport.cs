@@ -139,7 +139,8 @@ public sealed class LocalTcpTransport : IDisposable
             if (_nativeRegistry is { } registry)
             {
                 node.RegistryToken = registry.Track(node.Connection,
-                    () => CloseNativeConnection(node.Connection), () => ReleaseNativeConnection(node.Connection));
+                    () => CloseNativeConnection(node.Connection), () => ReleaseNativeConnection(node.Connection),
+                    readiness: () => StatusNode(node), buffered: () => SetBufferedNode(node), flush: () => FlushNode(node));
                 if (id < 0) id = registry.Accept(node.RegistryToken); else registry.PublishConnect(id, node.RegistryToken);
             }
             _nodes[id] = node;
@@ -952,10 +953,15 @@ public sealed class LocalTcpTransport : IDisposable
             throw new ArgumentOutOfRangeException(nameof(id), "TCP flush 실제 ID 범위 오류");
         if (_nodes.TryGetValue(id, out Node? node))
         {
-            Finalize(node);
-            Drain(node);
+            FlushNode(node);
         }
     }
+
+    /// <summary>선택된 실제 노드의 집합 프레임을 확정하고 소켓으로 밀어낸다.</summary>
+    private void FlushNode(Node node) { Finalize(node); Drain(node); }
+
+    /// <summary>선택된 실제 노드의 기존 집합을 비우고 버퍼 송신을 켠다.</summary>
+    private static void SetBufferedNode(Node node) { node.Buffered = true; node.Aggregate.Clear(); }
 
     /// <summary>단독 TCP 사용을 같은 실제 0~21 조회로 callback 없이 현재 ID를 다시 쓴다.</summary>
     public void Flush()
@@ -1073,8 +1079,13 @@ public sealed class LocalTcpTransport : IDisposable
     /// <param name="id">조회할 번호다.</param>
     public int Status(int id)
     {
-        if (!_nodes.TryGetValue(id, out Node? node) || node.Retired || node.Socket is null)
-            return 0;
+        return _nodes.TryGetValue(id, out Node? node) ? StatusNode(node) : 0;
+    }
+
+    /// <summary>번호 재조회 없이 선택한 실제 소켓의 준비 상태를 읽는다.</summary>
+    private int StatusNode(Node node)
+    {
+        if (node.Retired || node.Socket is null) return 0;
         bool error;
         bool writable;
         try
