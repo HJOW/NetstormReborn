@@ -1,0 +1,10 @@
+// 실제 CPP FILE 기록6행을 새 관측 경로와 원시 해시로 고정한다.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+// 새 ASCII 임시 폴더만 만들고 프로그램이 UTF-8 leaf 파일을 쓰게 한다.
+const repository=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),[executable,output]=process.argv.slice(2),sha=(bytes)=>createHash('sha256').update(bytes).digest('hex');if(!executable||!output||process.argv.length!==4)throw new Error('사용법: client-packet-record-oracle.mjs EXE 새TSV');const destination=path.resolve(output);if(fs.existsSync(destination)||fs.existsSync(destination+'.json'))throw new Error('기존 관측 보존을 위한 새 경로 필요');const parent=path.resolve(os.tmpdir()),temporary=fs.mkdtempSync(path.join(parent,'netstorm-client-record-oracle-'));if(path.dirname(temporary)!==parent||!path.basename(temporary).startsWith('netstorm-client-record-oracle-'))throw new Error('CPP 기록 임시 경로 범위 오류');let result;try{result=spawnSync(path.resolve(executable),[path.join(temporary,'user')],{windowsHide:true,encoding:'utf8'});}finally{fs.rmSync(temporary,{recursive:true,force:true});}if(result.error)throw result.error;if(result.status!==0)throw new Error('CPP 기록 관측 실패:'+result.stderr);const rows=result.stdout.split(/\r?\n/u).filter((line)=>/^(disabled|two|partial|short|missing|invalid)\t/u.test(line));if(rows.length!==6)throw new Error('CPP 기록6행 필요');const bytes=Buffer.from(rows.join('\n')+'\n'),sources={};for(const name of ['cpppj/src/client/ClientPacketRecord.cpp','cpppj/src/platform/UserDataRoot.cpp','elecpj/tools/client-packet-record-probe.cpp','cpppj/build/lib/Release/netstorm.lib'])sources[name]=sha(fs.readFileSync(path.join(repository,name))); // 관측한 실제 제품/입력 해시다.
+fs.writeFileSync(destination,bytes,{flag:'wx'});fs.writeFileSync(destination+'.json',JSON.stringify({kind:'CPP ClientPacketRecord real user files',host:process.env.COMPUTERNAME,node:process.version,sha256:sha(bytes),sources},null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({output:destination,sha256:sha(bytes)}));

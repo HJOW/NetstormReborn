@@ -46,6 +46,8 @@ const { LocalRootService } = require('./local-root-service.js');
 const { makeLocalRootHandler } = require('./local-root-ipc.js');
 // Client 서버 목록 한 파일만 사용자 Saves에 읽고 쓰는 보호 장치다.
 const { ClientRootServerListFile, makeClientRootServerListHandler } = require('./client-root-server-list.js');
+// Client 세대별 패킷 기록은 사용자 Diagnostics의 실제 FILE만 보유한다.
+const { ClientPacketRecordFiles, makeClientPacketRecordHandler } = require('./client-packet-record.js');
 // 최상위 게임 문서 하나의 실제 LAN MessagePort/소켓을 같은 앱 수명으로 보유한다.
 const { LanPortController } = require('./lan-port-controller.js');
 
@@ -86,6 +88,8 @@ const IPC_EDITOR_FILES = 'netstorm:editor-files';
 const IPC_LOCAL_ROOT = 'netstorm:local-root';
 // Client 목록의 고정 파일 load/save만 허용하며 경로 인수를 받지 않는다.
 const IPC_ROOT_SERVERS = 'netstorm:root-servers';
+// 기록 owner ID·파일 leaf·현재 프레임/패킷의 고정 schema만 받는다.
+const IPC_PACKET_RECORD = 'netstorm:packet-record';
 // 보호 요청과 실제 transferable 포트 전달은 서로 다른 고정 통로다.
 const IPC_LAN_OPEN = 'netstorm:lan-open';
 const IPC_LAN_PORT = 'netstorm:lan-port';
@@ -110,6 +114,8 @@ let editorCatalog = null;
 let localRootService = null, rootClosing = null, rootCloseApproved = false;
 // 파일명 조회만으로 열지 않으며 창/앱 반납에서 현재 fd를 정리한다.
 const savedStateFile = new SavedStateFile(USER_DATA_ROOT);
+// 생성은 파일/폴더를 만들지 않고 최초 명시 open까지 기다린다.
+const packetRecordFiles = new ClientPacketRecordFiles(USER_DATA_ROOT);
 // 생성은 채널/OS를 열지 않는다. 유효한 현재 최상위 문서 요청에서만 실제 포트를 만든다.
 const lanPorts = new LanPortController({
     createChannel: () => new MessageChannelMain(),
@@ -118,9 +124,9 @@ const lanPorts = new LanPortController({
     onError: (error) => errorLog.record('error', 'lan-port.request', 'LAN 문서 포트 요청 실패', { error }),
 });
 // 클라이언트 실제 TCP를 먼저 반납해 서버의 대기 수신도 깨운 뒤 내부 서버 종료를 기다린다.
-async function prepareNetworkQuit() { await lanPorts.dispose(); await localRootService?.stop(); }
+async function prepareNetworkQuit() { await lanPorts.dispose(); packetRecordFiles.dispose(); await localRootService?.stop(); }
 // 문서 교체/창 소멸은 이전 문서의 실제 OS만 반납하며 새 문서의 재연결은 허용한다.
-function releaseLanDocument() { void lanPorts.release().catch((error) => errorLog.record('error', 'lan-port.release', 'LAN 문서 소켓 반납 실패', { error })); }
+function releaseLanDocument() { packetRecordFiles.dispose(); void lanPorts.release().catch((error) => errorLog.record('error', 'lan-port.release', 'LAN 문서 소켓 반납 실패', { error })); }
 const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await prepareNetworkQuit(); rootCloseApproved = true; await screenMode?.prepareQuit(); session.defaultSession.flushStorageData(); }, quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)
@@ -203,6 +209,7 @@ function registerIpcHandlers() {
     const rootListData = app.isPackaged ? path.join(contentRoots({ isPackaged: true, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() }).data, 'd') : path.join(REPO_ROOT, 'originals', 'd');
     let clientRootList = null; // 첫 유효 요청 전에는 사용자/설치 파일을 열지 않는 같은 앱 owner다.
     ipcMain.on(IPC_ROOT_SERVERS, makeClientRootServerListHandler({ getFile: () => clientRootList ??= new ClientRootServerListFile(USER_DATA_ROOT, rootListData), isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'root-servers.request', 'Client 서버 목록 파일 요청 실패', { error }) }));
+    ipcMain.on(IPC_PACKET_RECORD, makeClientPacketRecordHandler({ getFiles: () => packetRecordFiles, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved && !store.isReset(), onError: (error) => errorLog.record('error', 'packet-record.request', 'Client 패킷 기록 요청 실패', { error }) }));
     ipcMain.handle(IPC_LAN_OPEN, (event, ...values) => lanPorts.open(event, ...values));
     ipcMain.handle(IPC_LOCAL_ROOT, makeLocalRootHandler({ getService: getLocalRootService, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents && !quitting && !rootClosing && !rootCloseApproved, onError: (error) => errorLog.record('error', 'local-root.request', '로컬 서버 요청 실패', { error }) }));
     currentDisplay = store.getDisplay();
@@ -298,6 +305,8 @@ app.whenReady().then(async () => {
 app.on('window-all-closed', () => app.quit());
 app.on('will-quit', disposeEditorCatalog);
 app.on('will-quit', disposeSavedStateFile);
+// 렌더러 소멸/비정상 종료 경로도 현재 기록 descriptor를 남기지 않는다.
+app.on('will-quit', () => packetRecordFiles.dispose());
 // GPU/유틸리티 자식 종료와 정상 종료 직전 활동도 같은 프로세스 로그에 남긴다.
 app.on('child-process-gone', (event, details) => errorLog.record(details.reason === 'clean-exit' || (quitting && details.reason === 'killed') ? 'info' : 'error', 'child.gone', 'Electron 자식 프로세스 종료', { context: details }));
 app.on('before-quit', (event) => {
