@@ -1,3 +1,4 @@
+using Netstorm.Core.Original;
 using Netstorm.Net;
 
 // 실제 TCP 노드를 공통 Registry에 등록하고 같은 Source 수명으로 반납한다.
@@ -50,6 +51,28 @@ public sealed class LocalTcpRegistryPublicationTests
         Assert.True(tcp.Send(-1, new byte[] { 1, 0x16, 4, 0 })); Assert.Equal(0, peer.Available);
         registry.FlushDirect(token); byte[] wire = new byte[8]; await peer.GetStream().ReadExactlyAsync(wire).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal(new byte[] { 0xff, 4, 8, 0, 1, 0x16, 4, 0 }, wire);
+        registry.ClosePending(); source.Dispose(); Assert.True(source.Released);
+    }
+
+    /// <summary>공통 표 송신이 관찰기의 길이 변경을 반영해 실제 수락 소켓으로 전달한다.</summary>
+    [Fact]
+    public async Task RegistrySendsThroughSelectedSocketAndObserver()
+    {
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); tcp.Listen(0, "127.0.0.1");
+        var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new()
+        { Now = () => 0, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } });
+        int calls = 0; dispatch.Registration(0x16).PacketObserver = (packet, direction) =>
+        { Assert.Equal(1u, direction); calls++; packet.Span[2] = 6; };
+        tcp.RegisterPacketObservers(dispatch);
+        using var peer = new System.Net.Sockets.TcpClient(); await peer.ConnectAsync("127.0.0.1", (int)tcp.ListeningPort()).WaitAsync(TimeSpan.FromSeconds(5));
+        // 실제 수락이 현재 공통 표에 공개될 때까지 진행한다.
+        Assert.True(SpinWait.SpinUntil(() => { _ = tcp.Poll(); return registry.Cleanup().Pending[1] != 0; }, TimeSpan.FromSeconds(5)));
+        byte[] packet = [1, 0x16, 0, 0, 42, 43, 99];
+        Assert.True(registry.SendMutable(-1, packet, ReadOnlyMemory<byte>.Empty));
+        byte[] wire = new byte[6]; await peer.GetStream().ReadExactlyAsync(wire).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(new byte[] { 1, 0x16, 6, 0, 42, 43 }, wire); Assert.Equal(1, calls);
         registry.ClosePending(); source.Dispose(); Assert.True(source.Released);
     }
 }

@@ -140,6 +140,7 @@ public sealed class LocalTcpTransport : IDisposable
             {
                 node.RegistryToken = registry.Track(node.Connection,
                     () => CloseNativeConnection(node.Connection), () => ReleaseNativeConnection(node.Connection),
+                    send: packet => SendSelectedMutable(node, packet),
                     readiness: () => StatusNode(node), buffered: () => SetBufferedNode(node), flush: () => FlushNode(node));
                 if (id < 0) id = registry.Accept(node.RegistryToken); else registry.PublishConnect(id, node.RegistryToken);
             }
@@ -566,6 +567,27 @@ public sealed class LocalTcpTransport : IDisposable
         if (!_nodes.TryGetValue(destination, out Node? current) || !ReferenceEquals(current, node)
             || node.Retired || node.Closed || node.Socket is null) return false;
         return Send(destination, packet.Span);
+    }
+
+    /// <summary>Registry가 이미 고른 실제 노드에 관찰기를 적용하고 같은 노드로 송신한다.</summary>
+    private void SendSelectedMutable(Node node, Memory<byte> packet)
+    {
+        using IDisposable? source = _sourcePin?.Invoke(); using var owner = _lifetime.Pin();
+        if (packet.Length >= HeaderSize && Retired(packet.Span[1])) return;
+        if (node.Retired || node.Closed || node.Socket is null) return;
+        if (packet.Length < HeaderSize) throw new ArgumentOutOfRangeException(nameof(packet), "LAN TCP 송신 헤더 부족");
+        if (packet.Span[1] == AggregateType && RetiredFrame(packet.Span)) return;
+        PacketRegistration registration = (_packetObservers ?? throw new InvalidOperationException("LAN TCP 송신 관찰기 표 미연결"))
+            .Registration(packet.Span[1]).Snapshot();
+        using IDisposable? pin = registration.Pin(); registration.NotifyObserver(packet, 1);
+        if (node.Retired || node.Closed || node.Socket is null) return;
+        uint length = Read(packet.Span, 2, 2);
+        if (length < HeaderSize || length > packet.Length)
+            throw new ArgumentOutOfRangeException(nameof(packet), "LAN TCP 송신 선언 길이 범위 오류");
+        if (RetiredFrame(packet.Span)) return;
+        if (packet.Span[1] == AggregateType && node.Buffered)
+            throw new InvalidOperationException("LAN TCP buffered 연결의 직접 집합 송신 미지원");
+        SendNode(node, packet.Span[..(int)length]);
     }
 
     /// <summary>집합 프레임을 검사해 폐기 종류가 섞였으면 거부한다.</summary>
