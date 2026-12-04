@@ -53,7 +53,7 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
             try
             {
                 uint port = (uint)((IPEndPoint)listener.LocalEndpoint).Port; var source = game.EnsureNativeMetaTransport(); var tcp = source.Tcp;
-                info.Servers.Add($"127.0.0.1:{port};Local;37"); var hooks = game.BindNativeMetaTcpConnectionHooks(tcp, dispatch);
+                info.Servers.Add($"127.0.0.1:{port};Local;37"); var hooks = game.BindOwnedNativeMetaConnectionHooks();
                 BinaryPrimitives.WriteUInt32LittleEndian(local.State.Current.Span, 21);
                 ClientMetaConnectionState.Run(21, local.State, hooks); Assert.True(tcp.HasConnection(10));
                 var connections = ReadField<ClientConnectionGlobals>("_connections");

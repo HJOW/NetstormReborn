@@ -6,6 +6,13 @@ namespace Netstorm.Client.Host;
 /// <summary>메타 TCP와 Game의 현재 접속 장치 경계다.</summary>
 public sealed partial class ClientHostGame
 {
+    /// <summary>같은 Game의 현재 등록표와 메타 TCP 소유자를 접속 상태 장치로 연결한다.</summary>
+    public ClientMetaConnectionHooks BindOwnedNativeMetaConnectionHooks()
+    {
+        RawPacketDispatch dispatch = PacketDispatch;
+        return BindNativeMetaTcpConnectionHooks(EnsureNativeMetaTransport().Tcp, dispatch);
+    }
+
     /// <summary>현재 실제 TCP에 같은 패킷 등록표의 관찰기와 실제 수명 수신기를 연결한다.</summary>
     public ClientMetaConnectionHooks BindNativeMetaTcpConnectionHooks(LocalTcpTransport tcp, RawPacketDispatch dispatch)
     {
