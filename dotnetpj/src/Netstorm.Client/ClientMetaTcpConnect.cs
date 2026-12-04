@@ -25,7 +25,7 @@ public static class ClientMetaTcpConnect
             if (value > 255) throw new ArgumentException("메타 주소의 실제 BYTE 범위 초과", nameof(endpoint));
         }
         RootServerEndpoint selected = RootServerRecords.Resolve(Encoding.Latin1.GetBytes(endpoint), port, configuredPort);
-        try { return tcp.Connect(selected.Host, selected.Port, challenge != 0 ? 11 : 10); }
+        try { return tcp.ConnectPeerText(selected.Host, selected.Port, challenge != 0 ? 11 : 10); }
         catch (ArgumentException error)
         {
             (diagnostic ?? throw new InvalidOperationException("메타 endpoint의 실제 진단 장치 없음"))("메타 로컬 endpoint 접속 거부: " + error.Message + "\n");

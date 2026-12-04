@@ -18,6 +18,16 @@ public sealed class ClientMetaTcpConnectTests
         Assert.True(client.HasConnection(11));
     }
 
+    /// <summary>원본 TCP 접두와 쉼표 뒤 정보를 제거해 실제 루프백에 연결한다.</summary>
+    [Fact]
+    public void TcpPrefixAndSuffixSelectActualLanHost()
+    {
+        using var server = new LocalTcpTransport(); using var client = new LocalTcpTransport();
+        server.Listen(0, "127.0.0.1"); uint port = server.ListeningPort();
+        Assert.True(ClientMetaTcpConnect.Connect(client, "tcp,127.0.0.1,unused", port, 1, () => (int)port, _ => throw new InvalidOperationException()));
+        Assert.True(client.HasConnection(11));
+    }
+
     /// <summary>공개 주소는 진단 뒤 거짓이며 주소 파서의 물리 범위 오류는 그대로 전파한다.</summary>
     [Fact]
     public void RejectedAddressReportsWithoutHidingParserFailure()

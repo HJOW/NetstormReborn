@@ -313,6 +313,23 @@ public sealed class LocalTcpTransport : IDisposable
         return true;
     }
 
+    /// <summary>원문 TCP 접두와 쉼표·콜론 뒤 정보를 제거한 실제 서버 이름으로 접속한다.</summary>
+    /// <param name="address">현재 원본 BYTE 주소 표현이다.</param>
+    /// <param name="port">현재 선택한 실제 포트다.</param>
+    /// <param name="id">현재 선택한 전송 번호다.</param>
+    public bool ConnectPeerText(string address, uint port, int id)
+    {
+        if (id < 0 || id >= TransceiverSlots) throw new ArgumentOutOfRangeException(nameof(id), "LAN TCP 접속 ID 범위 오류");
+        if (_nodes.TryGetValue(id, out Node? node) && !node.Retired && node.Socket is not null)
+            return Connect(address, port, id);
+        ArgumentNullException.ThrowIfNull(address);
+        int end = address.IndexOf('\0'); if (end >= 0) address = address[..end];
+        if (address.StartsWith("tcp,", StringComparison.Ordinal)) address = address[4..];
+        end = address.IndexOf(','); if (end >= 0) address = address[..end];
+        end = address.IndexOf(':'); if (end >= 0) address = address[..end];
+        return Connect(address, port, id);
+    }
+
     /// <summary>호스트 이름을 첫 IPv4로 풀고 LAN 범위만 허용한다. 숫자 주소는 점 파서로만 읽는다.</summary>
     /// <param name="address">풀 주소 문자열이다.</param>
     private static IPAddress ResolveLan(string address)
