@@ -1,6 +1,6 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**2026-12-04 제품1.653(DN-ARC0-2·H-1f3a1 완료) · 별도 요청1.441 완료 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · 다음 순서: [0.1](#now) H-1f3a2~a5 → H-1f3b~c → H-1f4a~c → H-1g1~3 → H-2 → H-3 → R5-4c3c → R5-4c4 → R5-4d → R5-3 → R5-5 → R6 · 정기1.652 9,362통과·음향2미실행 · L2 1.175 0/34 · fixture635/PORT_MAP2,609줄 · cpppj 제품1444·ZIP1431(배포 제품1428)(DN 이식 기준1323 유지; MOD 계획 동기화1430) · DN 미구현 후속: 아크 스파이어 실제 회귀 DN-ARC0-3·튜토리얼 안내 DN-TUT-1~4·최초 Edit 로딩창 DN-EDLOAD-1~2·해상도/FSR DN-RES-1~4·출력 프레임 DN-FR-1~4·6개 언어 DN-LANG-1~4·모딩 MOD-1-CP·MOD-2~5·16차 DLSS 4.5 DN-DLSS-1~3**
+**2026-12-04 제품1.654(DN-ARC0-2·H-1f3a1 완료) · 별도 요청1.441 완료 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · 다음 순서: [0.1](#now) H-1f3a2~a5 → H-1f3b~c → H-1f4a~c → H-1g1~3 → H-2 → H-3 → R5-4c3c → R5-4c4 → R5-4d → R5-3 → R5-5 → R6 · 정기1.652 9,362통과·음향2미실행 · L2 1.175 0/34 · fixture635/PORT_MAP2,610줄 · cpppj 제품1444·ZIP1431(배포 제품1428)(DN 이식 기준1323 유지; MOD 계획 동기화1430) · DN 미구현 후속: 아크 스파이어 실제 회귀 DN-ARC0-3·튜토리얼 안내 DN-TUT-1~4·최초 Edit 로딩창 DN-EDLOAD-1~2·해상도/FSR DN-RES-1~4·출력 프레임 DN-FR-1~4·6개 언어 DN-LANG-1~4·모딩 MOD-1-CP·MOD-2~5·16차 DLSS 4.5 DN-DLSS-1~3**
 
 현행 인계는 이 문서가 기준이다. 정리 직전 전문과 1.440~1.564에 쌓인 문장(0.1 현재 위치와 최근 완료 1.509~1.544 문단, H-1f3a의 1.477~1.564 누적 문장, 요약표 `H-1f1c·H-1f2` 큰 셀, 4절 옛 집계, 6절 2026-12-02 2차 정리 기록과 정기 수치)은 [1.564 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261203-through-1564)에 있다. H-1f3a의 1.442~1.464·1.465~1.476 누적 상세는 [1.464](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261202-h1f3a-1464)·[1.476](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261203-h1f3a-1476) 상세 보관에, 1.416~1.439에 쌓인 문장은 [1.439 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261202-through-1439)에 있다. 그 이전 보관본과 각 보관본에 옮긴 것은 [6절](#dotnet-archive-log)이 안내한다. 단위 근거는 `docs/dotnet-canon-0NNN-*.md`·`docs/dotnet-canon-1NNN-*.md`(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md), 1.415는 [메뉴 높이](docs/main-menu-full-height-20261201.md))다. cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
@@ -102,7 +102,7 @@
 
 **1.653 완료.** 실제 Game에 현재 지도 화면과 진행 창 표시·닫기를 연결해 관련2건이 통과했다([진행](docs/dotnet-canon-1653-20261204.md)).
 
-**1.654 검사 완료·커밋 대기.** 메타 로그인 State28의 실제 번역·서식·진행 창·Tell과 성공·실패 집중4건이 통과했다([진행](docs/dotnet-canon-1654-20261204.md)).
+**1.654 완료.** 메타 로그인 State28의 실제 번역·서식·진행 창·Tell과 성공·실패 집중4건이 통과했다([진행](docs/dotnet-canon-1654-20261204.md)).
 
 **1.655 검사 완료·커밋 대기.** 메타 연결 완료 상태의 실제 모달·진행 창과 수송 경계를 포함한 집중5건이 통과했다([진행](docs/dotnet-canon-1655-20261204.md)).
 
