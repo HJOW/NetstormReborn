@@ -2601,3 +2601,4 @@ cpppj/src/client/NativeMetaConnectedState.cpp	Netstorm.Client/ClientMetaLoginSta
 cpppj/src/client/NativeMetaConnectedState.cpp	Netstorm.Client/ClientMetaPeerState.cs	71636c9574801ce4f288783fcd32f1fea03fdc5a	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Game/ClientHostGame.MetaConnected.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Game/ClientHostGame.MetaLogin.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
+cpppj/src/client/NativeMetaConnectedState.cpp	Netstorm.Client/ClientMetaLoginText.cs	71636c9574801ce4f288783fcd32f1fea03fdc5a	port
