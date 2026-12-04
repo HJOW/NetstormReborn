@@ -214,6 +214,15 @@ test('자연 Client의 LAN 옵션 공장은 World 없이 같은 HUD/모달/seria
     }finally{await s.finish();}
 });
 
+test('자연 Client의 저장 가상 공장은 World 없이 현재 Pool을 읽고 반납 뒤 새 대여를 거부한다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const storage=app._surfaceStorage,body=s.owner.client().createFortSaveVirtual(),sid=storage.pool.allocate(),raw=storage.pool.allocated(sid);new DataView(raw.buffer,raw.byteOffset,4).setUint32(0,0x501dd0,true);raw[10]=70;raw[11]=0xa4;
+        assert.equal(app._campaignWorld,null);assert.equal(body.hasLevel(sid),1);assert.equal(body.level(sid),5);raw[11]=0xc4;assert.equal(body.level(sid),6);assert.equal(app._campaignWorld,null);storage.pool.release(sid);
+        await s.finish();assert.throws(()=>s.owner.createFortSaveVirtual(),/반납/u);assert.throws(()=>s.owner.client(),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {

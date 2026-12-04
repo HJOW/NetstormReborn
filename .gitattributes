@@ -2802,3 +2802,11 @@ elecpj/tools/multiplayer-options-probe.cpp text eol=lf
 elecpj/tools/multiplayer-options-oracle.mjs text eol=lf
 elecpj/tools/native-multiplayer-options-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/multiplayer-options-support.mjs text eol=lf
+
+# E1742 NoWorld 저장 가상 조회의 전체 CPP 관측과 입력 해시를 보존한다.
+elecpj/tests/fixtures/native-fort-save-virtual-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-save-virtual-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-save-virtual-probe.cpp text eol=lf
+elecpj/tools/native-fort-save-virtual-oracle.mjs text eol=lf
+elecpj/tools/native-fort-save-virtual-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-save-virtual-support.mjs text eol=lf

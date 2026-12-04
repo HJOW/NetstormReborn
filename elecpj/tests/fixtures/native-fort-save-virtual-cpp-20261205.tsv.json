@@ -1,0 +1,23 @@
+{
+  "kind": "CPP actual NativeFortSaveVirtual public queries with current RawSurfaceStorage and no World",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 54,
+  "rows": 162,
+  "sha256": "f6c0c51d2ca5a55d7df1703660e1682c68443edc6de4d0dcfc37ea17fa5ecc37",
+  "executableSha256": "b0a4e4ddbd3ce909d0bf6e3cdd094e9dc94098450ea9820bfbc7559d8131006c",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/NativeFortSaveVirtual.cpp": "8824c450636b0adbaefe84a91369567e520424534a4fe02fea157e987a8c8256",
+    "cpppj/src/client/NativeFortSaveVirtual.h": "6029abbb6c6aff2a13ac5451c0d2ba1fa128311101d78851df872f66007ab99b",
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/o/RawSquidLevel.cpp": "9733886a8f449821080a54edb5426006e9117117b5f00f22954533b76ad1c83f",
+    "cpppj/src/o/RawSquidFinder.cpp": "e799426b89f14230730824c52713580012bb881fd4a38856f1b38bfb495976d9",
+    "cpppj/src/o/RawPathAnimation.cpp": "c299dc8b5220aabc3f4244e8a2fd94d0cb08ff3c78ed1120521c5b99e5d40a53",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/native-fort-save-virtual-probe.cpp": "506fae2b824bd836bc03cc62def5cf49eeb25d4fcca96d5599b0c3300ca20c5f",
+    "elecpj/tools/native-fort-save-virtual-oracle.mjs": "078244d8744f0057b578aea15f45d0a7caacc22ae12a91d20f2e4b1df5132155",
+    "elecpj/tools/native-fort-save-virtual-oracle/CMakeLists.txt": "27ea7d7d6187e0a8ad542b732d702fc74371a2b8eb7ac079960fe25e98a89771",
+    "elecpj/tests/native-fort-save-virtual-support.mjs": "4a8476d627d4d2d925a247907b7483ead63c0c0de23ae4eb71c786cba5633cd3"
+  }
+}
