@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Reflection;
 using Netstorm.Assets;
 using Netstorm.Client.Display;
@@ -33,5 +34,12 @@ public sealed class ClientNativeMetaStateGameTests
         Assert.Same(gameplay.Player, globals.Player); Assert.Same(local.HudModeCommand, globals.HudCommand);
         Assert.Same(local.AmbientSound, globals.Ambient); Assert.Same(challenge, globals.Challenge);
         Assert.Equal(pending, local.MetaPending.Value); Assert.Equal(first, windows.Parser!.Globals.Background[0]); Assert.Equal(0u, challenge.Current);
+        var hooks = game.BindNativeMetaStateHooks();
+        Assert.Equal(pending, local.MetaPending.Value); Assert.Equal(first, windows.Parser!.Globals.Background[0]);
+        Assert.NotNull(hooks.LoadCore); Assert.NotNull(hooks.Hud); Assert.NotNull(hooks.BattleChannel);
+        // 현재 창이 없을 때 Chat 공장을 요구하지 않고 실제 현재 분배기에 요청한다.
+        hooks.InputVisible!(1); hooks.Request!(34);
+        Assert.Equal(34u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Immediate.Span));
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
     }
 }

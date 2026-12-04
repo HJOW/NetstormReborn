@@ -1,3 +1,5 @@
+using System.Text;
+
 // 메타 State19에 현재 Game의 장기 전역을 직접 제공한다.
 namespace Netstorm.Client.Host;
 
@@ -17,4 +19,26 @@ public sealed partial class ClientHostGame
             Challenge = _challenge,
         };
     }
+
+    /// <summary>State19가 도달한 시점에 같은 Game의 실제 하위 장치를 선택한다.</summary>
+    /// <returns>생성만으로 상태나 화면을 변경하지 않는 장치 묶음이다.</returns>
+    public ClientNativeMetaStateHooks BindNativeMetaStateHooks() => new()
+    {
+        FortPalette = () => (_startup ?? throw new InvalidOperationException("State19 팔레트의 실제 설정 없음")).Configuration.PathSpec("fortPal"),
+        ApplyPalette = path => ChangeNativeFortPalette(Encoding.UTF8.GetBytes(path + '\0')),
+        Cleanup = CleanupNativeWorld, CheckCd = CheckNativeCdPresence, InitializeRenderer = InitializeNativeRendererView,
+        Assertion = line => _surfaceGlobals.Storage.AssertDisplay("CS->listsInitialized", @".\State.cpp", line),
+        Request = next => EnsureNativeStateDispatcher().Request(next),
+        SelectCore = (owner, templateOwner) => _gameplay.CoreData.Select(_gameplay.Player, _surfaceGlobals.Storage.OwnerMode.Challenge ? 1u : 0u, owner, templateOwner),
+        CurrentFortPath = PrepareNativeMetaFortPath, LoadFort = LoadNativeMetaFort,
+        LoadCore = (owner, minimum) => { ReadNativeMetaFortCore(owner, minimum); _ = PrepareNativeMetaWorld(); },
+        Hud = (command, mode, _, _) => (_mainMenu ?? throw new InvalidOperationException("State19 HUD의 실제 트리 없음")).Tree.Input.Route(command, mode, 0, true),
+        WallSeconds = _surfaceGlobals.WallSeconds, LoadNewsTime = LoadNativeChatNewsTime,
+        BattleChannel = RefreshNativeMetaBattleChatMode,
+        InputVisible = visible =>
+        {
+            uint current = _chatWindowGlobals.Current.Value;
+            if (current != 0) NativeChatWindows.Geometry.SetInputVisible(current, visible);
+        },
+    };
 }
