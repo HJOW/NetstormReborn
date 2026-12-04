@@ -29,7 +29,11 @@ public sealed class MetaConnectionTransport : IDisposable
     /// <summary>현재 TCP·UDP와 같은 전체 소유자를 배송 기간에 보유한다.</summary>
     internal NativeBattleSource? Borrow() => Released ? null : new(this, SharedNetwork(), Pin());
     /// <summary>현재 소유한 같은 실제 장치와 소유자만 묶는다.</summary>
-    public MissionNetwork SharedNetwork() => new() { Tcp = Tcp, Udp = Udp, Lifetime = this };
+    public MissionNetwork SharedNetwork()
+    {
+        ObjectDisposedException.ThrowIf(Released, this);
+        return new() { Tcp = Tcp, Udp = Udp, Lifetime = this };
+    }
     /// <summary>현재 실제 TCP 리스너만 닫는다.</summary>
     public void CloseListener() => Tcp.StopListening();
     /// <summary>외부 소유권을 반납하며 배송 대여는 정상 복귀까지 유지한다.</summary>
