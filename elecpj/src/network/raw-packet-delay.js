@@ -1,0 +1,45 @@
+// RawPacketDelay.cpp의 실제 signed 분포·두 난수 소비·FIFO/주소/고정 F 수명을 옮긴다.
+// 사용: Client의 wall/random을 PacketDelayGlobals에 연결하고 실제 소켓 Poll에서만 preparePacketDelay를 호출한다.
+import {CanonicalPacketReceiver} from '../../../webpj/www/core/raw-packet-dispatch.js';
+import {PacketExecutionMark} from './packet-execution-ledger.js';
+// 원문 정적 signed BYTE 분포와 최초 ring/분포 상한이다.
+const DEFAULT=Object.freeze([1,-1]),LAG1=Object.freeze([0,4,12,6,2,1,1,1,1,-1]),LAG2=Object.freeze([0,0,0,0,1,-1]),LAG3=Object.freeze([0,0,0,0,0,0,0,1,-1]),INITIAL=100,MAX_WEIGHTS=50;
+// 새 Client에서만 기본 분포를 선택하며 시계/난수 스트림을 새로 만들지 않는다.
+export class PacketDelayGlobals {
+    // 현재 선택 분포와 같은 Client의 실제 장기 장치다.
+    distribution=DEFAULT;wall=null;random=null;
+    // 최초 지도 모드의 명시 기본 선택만 복원한다.
+    resetDefault() { this.distribution=DEFAULT; }
+    // 1/2/3 외에는 기존 선택을 유지한다. 이미 설치한 큐의 분포는 바꾸지 않는다.
+    selectLag(lag) { if(lag===1)this.distribution=LAG1;else if(lag===2)this.distribution=LAG2;else if(lag===3)this.distribution=LAG3; }
+}
+// 실제 연결 하나의 안정된 Entry를 보유하며 World/등록표/Session 대여를 큐에 붙잡지 않는다.
+export class RawPacketDelayQueue {
+    // 같은 장기 장치·설치 당시 분포와 원문 ring의 두 위치다.
+    #globals;#distribution;#weight=0;#ring=new Array(INITIAL).fill(null);#write=0;#read=0;#disposed=false;
+    // 벽시각/CRT는 실제 enqueue/pump 경계까지 호출하지 않는다.
+    constructor(globals) { if(!globals||typeof globals.wall!=='function'||typeof globals.random!=='function'||!globals.distribution?.length)throw new TypeError('지연큐의 실제 현재 분포/벽시각/CRT 미연결');this.#globals=globals;this.#distribution=globals.distribution;for(let index=0;index<this.#distribution.length&&index<MAX_WEIGHTS;index++){const value=this.#distribution[index];if(!Number.isInteger(value)||value< -128||value>127)throw new RangeError('지연 분포 signed BYTE 범위');if(value===-1)break;this.#weight+=value;} } // 원문 ff 전 최대50 signed BYTE의 합계다.
+    // 감긴 쓰기 접두만 이전 capacity 뒤로 옮기고 읽기 위치/Entry 정체성은 유지한다.
+    #grow() { const capacity=this.#ring.length;if(capacity>Number.MAX_SAFE_INTEGER/2)throw new RangeError('지연 ring 두 배 크기 초과');this.#ring.length=capacity*2;this.#ring.fill(null,capacity);if(this.#write<this.#read){for(let index=0;index<this.#write;index++){this.#ring[capacity+index]=this.#ring[index];this.#ring[index]=null;}this.#write+=capacity;} } // 같은 ring의 감긴 접두만 순서대로 이동한다.
+    // NULL F는 난수/시계/packet을 읽지 않는다. 나머지는 원문의 난수→성장→인자 저장→observer1→복사→시각→게시 순서다.
+    enqueue(connection,receiver,dispatch,packet,delay=-1,selectedType=0) {
+        if(!receiver)return 0;if(this.#disposed)throw new Error('반납한 지연 FIFO');if(!(receiver instanceof CanonicalPacketReceiver))throw new TypeError('지연 수신기의 장기 고정 F 필요');const sender=connection.sender;if(!this.#weight)throw new RangeError('원문 지연 분포 합계0 나눗셈');
+        const draw=(this.#globals.random()|0)%this.#weight;let bucket=0,cumulative=this.#distribution[0];while(cumulative<draw){bucket++;if(bucket>=this.#distribution.length||bucket>=MAX_WEIGHTS||this.#distribution[bucket]===-1)throw new RangeError('원문 지연 분포 bucket 물리 범위');cumulative+=this.#distribution[bucket];} // 경계가 같으면 다음 bucket으로 넘어가지 않는다.
+        const available=this.#write<this.#read?this.#read-this.#write:this.#ring.length-this.#write+this.#read;if(available<2)this.#grow();delay|=0;if(delay===-1)delay=(this.#globals.random()>>>0)%100+bucket*100;
+        const mark=connection.execution,entry={sender,receiver,address:connection.address.slice(),connection,execution:new PacketExecutionMark(mark?.ledger??null,mark?.generation??0),selectedType,packet:null,deadline:0};
+        if(!(packet instanceof Uint8Array)||packet.length<4)throw new RangeError('지연 packet 헤더 물리 부족');dispatch.registration(packet[1]).clone().notifyObserver(packet,1);const length=packet[2]|packet[3]<<8;if(length>packet.length)throw new RangeError('지연 packet 선언 길이 물리 초과');entry.packet=packet.slice(0,length);entry.deadline=delay*0.001+this.#globals.wall();this.#ring[this.#write]=entry;this.#write=(this.#write+1)%this.#ring.length;entry.execution.record('queued',selectedType,receiver.nativeEntry);return delay;
+    }
+    // 선두의 deadline<now만 배송한다. 예외는 주소/depth를 복구하고 같은 선두를 다음 시도까지 보존한다.
+    pump(connection) {
+        if(this.#disposed)throw new Error('반납한 지연 FIFO');let delivered=0;while(this.#read!==this.#write){const slot=this.#read,entry=this.#ring[slot];if(!entry||entry.connection!==connection)throw new Error('지연 ring의 실제 현재 연결/선두 불일치');if(!(entry.deadline<this.#globals.wall()))return delivered;const previous=connection.address.slice();connection.depth++;connection.address.set(entry.address);entry.execution.record('dispatched',entry.selectedType,entry.receiver.nativeEntry);
+            try{entry.receiver.invoke(entry.sender,entry.connection,entry.packet);}catch(error){connection.address.set(previous);connection.depth--;throw error;}
+            entry.packet=null;connection.address.set(previous);connection.depth--;this.#ring[slot]=null;this.#read=(this.#read+1)%this.#ring.length;delivered++;if(connection.flags&0x40)return -1;
+        }return delivered; // callback 중 Grow가 일어나도 같은 Entry/원래 slot을 반납한 뒤 현재 capacity로 전진한다.
+    }
+    // 진단은 같은 두 위치의 차이만 읽으며 시간/게임을 진행하지 않는다.
+    pending() { return(this.#write-this.#read+this.#ring.length)%this.#ring.length; }
+    // 미배송 packet/F만 반납하고 사용자 callback/시간/난수를 실행하지 않는다.
+    dispose() { this.#ring.fill(null);this.#read=this.#write=0;this.#disposed=true; }
+}
+// 실제 소켓 Poll에서만 최초 큐를 설치하며 이후 선택/World 인계가 기존 큐를 초기화하지 않는다.
+export function preparePacketDelay(connection,globals) { if(!connection.delayQueue&&globals?.distribution?.length)connection.delayQueue=new RawPacketDelayQueue(globals);if(connection.delayQueue)connection.delayed=true; }

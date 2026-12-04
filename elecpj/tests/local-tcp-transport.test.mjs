@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {MessageChannel} from 'node:worker_threads';
 import {createRequire} from 'node:module';
 import {LocalTcpTransport} from '../src/network/local-tcp-transport.js';
+import {PacketDelayGlobals} from '../src/network/raw-packet-delay.js';
 import {PacketExecutionLedger} from '../src/network/packet-execution-ledger.js';
 import {LanSocketPort} from '../src/network/lan-socket-port.js';
 import {EditorLocalTransport} from '../src/editor/editor-local-transport.js';
@@ -71,4 +72,14 @@ test('실제 CPP11관측의 새 노드/현재 표/재배치·borrow/close/overfl
 test('TCP 실제 접속/초기 패킷과 Native1·수신·종료 뒤 세대 기록이 유지된다',async(t)=>{
     const ledger=new PacketExecutionLedger(),next=new PacketExecutionLedger(),a=scene(t,true,null,ledger),b=scene(t,false,null,ledger),port=await choosePort();await a.owner.listen(port);assert.equal(await b.owner.connect('127.0.0.1',port,9,Uint8Array.of(1,6,4,0)),true);let snapshot=ledger.read();assert.equal(snapshot.count,1);assert.equal(snapshot.nodes[0].connectPacketStored,1n);assert.equal(snapshot.nodes[0].nativeConnect,0n);assert.equal(snapshot.nodes[0].dispatched,0n);
     await until(()=>{a.owner.poll();b.owner.poll();return a.owner.hasConnection(-1);});a.owner.assignConnection(-1,1);a.players[180+0x50]=1;const connection=a.owner.connection(1),generation=connection.execution.generation;let calls=0;a.owner.dispatch.registerCanonicalDirect(TYPE,0x49cb50,()=>{calls++;});a.owner.rebindHooks({...hooksFor(a.events,'next',a.time),execution:next});assert.equal(b.owner.send(9,Uint8Array.of(1,TYPE,4,0)),true);await until(()=>{a.owner.poll();b.owner.poll();b.owner.flush();return calls===1;});snapshot=ledger.read();const node=snapshot.nodes[generation-1];assert.equal(snapshot.count,2);assert.equal(node.nativeConnect,1n);assert.equal(node.dispatchedByType[TYPE],1n);assert.equal(node.lastDispatchedEntry,0x49cb50);assert.equal(node.incoming,true);assert.equal(next.read().count,0);assert.equal(next.read().unboundDispatched,0n);a.owner.close(1);b.owner.close(9);snapshot=ledger.read();assert.ok(snapshot.nodes.every((entry)=>entry.closed));assert.ok(snapshot.nodes.every((entry)=>entry.nativeConnect===1n));assert.equal(snapshot.nodes[generation-1].dispatchedByType[TYPE],1n);
+});
+
+// 실제 frame은 observer0 뒤 FIFO에 게시되고 wall의 엄격 경계 뒤에만 같은 F에 도달한다.
+test('TCP 실제 지연 수신은 hook 인계/현재 등록 교체 뒤에도 설치 큐와 저장 F를 유지한다',async(t)=>{
+    const s=await pair(t),globals=new PacketDelayGlobals();let wall=0,draws=0,calls=0;globals.wall=()=>wall;globals.random=()=>{draws++;return 0;};s.a.owner.rebindHooks({...s.a.hooks,delay:globals});s.a.owner.dispatch.registerCanonicalDirect(TYPE,0x49cb50,(sender,node,bytes)=>{assert.equal(sender,1);assert.equal(node,s.pending);assert.equal(node.depth,1);assert.equal(bytes[4],77);calls++;});assert.equal(s.b.owner.send(9,Uint8Array.of(1,TYPE,5,0,77)),true);await until(()=>{cycle(s);return s.pending.delayQueue?.pending()===1;});const queue=s.pending.delayQueue;assert.equal(calls,0);assert.equal(draws,2);s.a.owner.dispatch.registerCanonicalDirect(TYPE,0x49d000,()=>{throw new Error('새 F를 다시 선택하면 안 됨');});s.a.owner.rebindHooks(s.a.hooks);s.a.owner.poll();assert.equal(calls,0);assert.equal(s.pending.delayQueue,queue);wall=1;s.a.owner.poll();assert.equal(calls,1);assert.equal(queue.pending(),0);assert.equal(s.pending.depth,0);
+});
+
+// 지연된 실제2번 수신기가 닫기 전까지 Fail은 terminate/close/free를 앞당기지 않는다.
+test('TCP 실제 EOF의 Native2는 지연 F가 처리한 뒤만 같은 Node를 반납한다',async(t)=>{
+    const s=await pair(t),globals=new PacketDelayGlobals();let wall=0,calls=0;globals.wall=()=>wall;globals.random=()=>0;s.a.owner.rebindHooks({...s.a.hooks,delay:globals});s.a.owner.dispatch.registerCanonicalDirect(2,0x49d000,(sender,node)=>{assert.equal(node,s.pending);assert.equal(node.depth,1);calls++;s.a.owner.close(sender);assert.equal(s.a.owner.connection(1),node);});s.a.owner.poll();s.b.owner.close(9);await until(()=>{s.a.owner.poll();return s.pending.delayQueue.pending()===1;});assert.equal(calls,0);assert.equal(s.a.owner.connection(1),s.pending);assert.ok(s.pending.flags&0x10);assert.equal(s.a.events.filter((event)=>['close','release','terminate'].includes(event[1])).length,0);wall=1;s.a.owner.poll();assert.equal(calls,1);assert.equal(s.a.owner.connection(1),null);assert.equal(s.a.events.filter((event)=>event[1]==='terminate').length,0);assert.equal(s.a.events.filter((event)=>event[1]==='close').length,1);assert.equal(s.a.events.filter((event)=>event[1]==='release').length,1);assert.equal(s.pending.delayQueue,null);
 });

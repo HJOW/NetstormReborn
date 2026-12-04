@@ -2672,3 +2672,8 @@ elecpj/tests/fixtures/tcp-owner-cpp-20261204.tsv.json text eol=lf
 elecpj/tools/packet-execution-probe.cpp text eol=lf
 elecpj/tests/fixtures/packet-execution-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/packet-execution-cpp-20261204.tsv.json text eol=lf
+
+# 실제 CPP 지연 FIFO 관측의 바이트/해시를 고정한다.
+elecpj/tools/packet-delay-probe.cpp text eol=lf
+elecpj/tests/fixtures/packet-delay-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/packet-delay-cpp-20261204.tsv.json text eol=lf
