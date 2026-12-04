@@ -41,5 +41,12 @@ public sealed class ClientNativeMetaStateGameTests
         hooks.InputVisible!(1); hooks.Request!(34);
         Assert.Equal(34u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Immediate.Span));
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
+        // 연결 상태도 같은 Game의 현재 캐시와 포트를 그대로 빌린다.
+        var connected = game.BindNativeMetaConnectedGlobals();
+        Assert.Same(local.State, connected.State); Assert.Same(local.MetadataMode, connected.MetadataMode);
+        Assert.Same(local.MetaConnected, connected.Connected); Assert.Same(local.ConnectionNotified, connected.Notified);
+        Assert.Same(local.CachedPeerIndex, connected.PeerIndex); Assert.Same(local.CachedPeerValue, connected.PeerValue);
+        Assert.Same(local.CachedPeerFieldA4, connected.Battle); Assert.Same(local.CachedPeerFieldA8, connected.Seat);
+        Assert.Same(gameplay.GameServerPort, connected.GamePort); Assert.Equal(34u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Immediate.Span));
     }
 }
