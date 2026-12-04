@@ -300,4 +300,30 @@ public sealed class ClientStateBattleStartTests
         noNul.AsSpan().Fill(0x41);
         Assert.Throws<ArgumentOutOfRangeException>(() => ClientStateBattleStart.ReceivePeer(peerScene.Hooks(), noNul));
     }
+    /// <summary>복제나 후속 분배가 실패하면 선택한 구역 Source 대여를 반납한다.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ZoneFailureReleasesSelectedSource(bool failDuplicate)
+    {
+        var scene = new Scene(); scene.Phase(29); var source = FakeSource(); var hooks = scene.Hooks();
+        if (failDuplicate) hooks.Duplicate = _ => throw new IOException("복제 실패");
+        var dispatch = Dispatch();
+        ClientStateBattleStart.Install(dispatch, hooks, _ => source, (_, _) => throw new IOException("분배 실패"));
+        Assert.Throws<IOException>(() => dispatch.InvokeDirect(0x1a, 9, null, Scene.ZonePacket(1, 0x10)));
+        Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(scene.State.Next.Span));
+        Assert.Equal(failDuplicate ? 0u : 1u, scene.ZonePending.Value);
+        Assert.Throws<ObjectDisposedException>(() => { _ = source.Device; });
+    }
+
+    /// <summary>상대 전투의 동기 분배 실패도 선택한 Source 대여를 반납한다.</summary>
+    [Fact]
+    public void PeerFailureReleasesSelectedSource()
+    {
+        var scene = new Scene(); scene.Phase(29); var source = FakeSource(); var dispatch = Dispatch();
+        ClientStateBattleStart.Install(dispatch, scene.Hooks(), _ => source, (_, _) => throw new IOException("분배 실패"));
+        Assert.Throws<IOException>(() => dispatch.InvokeDirect(0x1b, 9, null, Scene.PeerPacket(0x10, "127.0.0.1")));
+        Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(scene.State.Current.Span));
+        Assert.Throws<ObjectDisposedException>(() => { _ = source.Device; });
+    }
 }

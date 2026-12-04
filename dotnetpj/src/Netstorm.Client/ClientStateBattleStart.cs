@@ -91,6 +91,17 @@ public static class ClientStateBattleStart
     /// <summary>선택된 실제 값 대리자만 요구하며 가짜 성공으로 대신하지 않는다. 0.951에서 추가됐다.</summary>
     private static T NeedDelegate<T>(T? value) where T : Delegate => value ?? throw new InvalidOperationException("전투 시작 수신의 선택된 실제 장치 미연결");
 
+    /// <summary>실패한 배송의 실제 Source를 반납하고 정리 실패는 최초 예외에 기록한다.</summary>
+    private static void ReleaseFailedSource(NativeBattleSource? source, Exception failure)
+    {
+        try { source?.Dispose(); }
+        catch (Exception cleanup)
+        {
+            try { failure.Data["BattleSourceDisposeException"] = cleanup; }
+            catch { /* 진단 기록 실패가 최초 오류를 대체하지 않게 한다. */ }
+        }
+    }
+
     /// <summary>원문 비정렬 BYTE 폭을 낮은 자리부터 조립한다. 0.951에서 추가됐다.</summary>
     private static uint Read(ReadOnlySpan<byte> bytes, int offset, int width = 4)
     {
@@ -277,15 +288,23 @@ public static class ClientStateBattleStart
                 selected = selectSource(connection) ?? throw new InvalidOperationException("전투 시작의 실제 Source 미연결");
                 return rawDuplicate(packet);
             };
-            byte[] copy = packet.ToArray();
-            ReceiveZone(zoneHooks, copy);
-            if (selected is null)
+            try
             {
-                throw new InvalidOperationException("전투 시작의 실제 Source 미선택");
-            }
+                byte[] copy = packet.ToArray();
+                ReceiveZone(zoneHooks, copy);
+                if (selected is null)
+                {
+                    throw new InvalidOperationException("전투 시작의 실제 Source 미선택");
+                }
 
-            // 원래 next7만 실제 UI State 부모에 인계하며 즉시 Run/새 명령을 만들지 않는다.
-            dispatchBattle(selected, false);
+                // 정상 복귀 시 실제 UI 부모가 Source 소유권을 받는다.
+                dispatchBattle(selected, false);
+            }
+            catch (Exception failure)
+            {
+                ReleaseFailedSource(selected, failure);
+                throw;
+            }
         });
         dispatch.Observe(PeerType, static _ => { });
         dispatch.Version(PeerType, 1, 0);
@@ -297,7 +316,8 @@ public static class ClientStateBattleStart
             peerHooks.Run = () =>
             {
                 NativeBattleSource source = selectSource(connection) ?? throw new InvalidOperationException("전투 시작의 실제 Source 미연결");
-                dispatchBattle(source, true);
+                try { dispatchBattle(source, true); }
+                catch (Exception failure) { ReleaseFailedSource(source, failure); throw; }
             };
             // server/pending 자연 반환 앞에 Source를 요구하지 않는다.
             ReceivePeer(peerHooks, packet);
