@@ -8,6 +8,19 @@ namespace Netstorm.Core.Tests;
 /// <summary>전체 옵션·비용·사용표·x87 특수float와 현재 저장소 변경을 검증한다.</summary>
 public sealed class MissionBattleOptionsTests
 {
+    /// <summary>float 별칭 생성은 값을 읽지 않으며 실제 getter/setter가 부호0·NaN payload를 산술 없이 보존한다.</summary>
+    [Fact]
+    public void FloatAliasesKeepActualBitsWithoutConstructionReads()
+    {
+        float value = BitConverter.UInt32BitsToSingle(0x80000000); int reads = 0, writes = 0;
+        var box = new FloatBox(() => { reads++; return value; }, next => { writes++; value = next; });
+        Assert.Equal(0, reads | writes); Assert.Equal(0x80000000u, BitConverter.SingleToUInt32Bits(box.Value));
+        // 실제 입력을 런타임에 해석해 JIT의 signaling NaN 상수 접힘과 값 복사를 구별한다.
+        uint signal = uint.Parse("7f800123", System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture);
+        box.Value = BitConverter.UInt32BitsToSingle(signal); Assert.Equal(1, writes); Assert.Equal(signal, BitConverter.SingleToUInt32Bits(value));
+        value = BitConverter.UInt32BitsToSingle(0xffc05678); Assert.Equal(0xffc05678u, BitConverter.SingleToUInt32Bits(box.Value)); Assert.Equal(2, reads);
+    }
+
     /// <summary>실제float32 비트 두 개를 원문 순서로 표현한다.</summary>
     private static string Range(FloatBox range, FloatBox squared)
     {

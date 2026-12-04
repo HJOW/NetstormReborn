@@ -77,7 +77,7 @@ public sealed partial class ClientGameplayGlobals
 
     /// <summary>같은 공급 제곱 반경이다(energy.radiusSquared). 옵션 해석이 같은 값을 쓴다.</summary>
     /// <remarks>2026-11-24 0.959에서 추가했다. 근거: cpppj o/RawMissionBattleOptions.cpp UpdateMissionOptionSupplyRange의 squared 쓰기.</remarks>
-    public float ManaRadiusSquared { get; set; }
+    public float ManaRadiusSquared { get => Energy.RadiusSquared; set => Energy.RadiusSquared = value; }
 
     /// <summary>005318e8의 현재 게임 포트 DWORD다. 상태/일반 로그인/메타 listener가 같은 주소에서 읽는다.</summary>
     /// <remarks>2026-11-24 0.951에서 R4-6 배틀 시작 수신 결선용으로 추가했다. 근거: cpppj client/ClientGameplayGlobals.h GameServerPort(최초 6799).</remarks>

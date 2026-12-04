@@ -172,6 +172,8 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.Throws<InvalidOperationException>(() => battle.PathStarter);
         Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleModules(battle));
         Assert.Throws<InvalidOperationException>(() => game.InstallNativeGeneralBattleZone(battle));
+        Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleOptions(battle));
+        Assert.Throws<InvalidOperationException>(() => battle.GeneralBattleOptions);
         Assert.False(burning.ConstructionPrepared); Assert.False(battle.NativeLoaded);
         Assert.Throws<InvalidOperationException>(() => game.PrepareNativeDevastationWorld());
         Assert.Throws<InvalidOperationException>(() => battle.Load(new()));
@@ -202,6 +204,23 @@ public sealed class ClientNativeMetaEnterGameTests
             Assert.False(battle.GeneralBattleModulesPreparing); Assert.Equal(known, gameplay.Player.PlayerKnown);
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleModules(battle));
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeCursorWorld());
+            // Login 옵션 생성은 같은 현재 TYPE/범위/사용표만 빌리며 생성 시 현재 값과 난수를 보존한다.
+            byte[] optionBytes = gameplay.BattleOptions.ToArray(); gameplay.GameAux.TypeUse.AsSpan().Fill(0x73);
+            var optionRandom = battle.Game.State(); float radius = gameplay.ManaRadius, radiusSquared = gameplay.Energy.RadiusSquared;
+            uint selected = gameplay.GameAux.GeyserType; float cost = surface.Storage.Types[(int)selected].Cost;
+            RawMissionBattleOptions options = game.PrepareNativeGeneralBattleOptions(battle); Assert.Same(options, battle.GeneralBattleOptions);
+            Assert.Equal(optionBytes, gameplay.BattleOptions); Assert.All(gameplay.GameAux.TypeUse, value => Assert.Equal(0x73, value));
+            Assert.Equal(radius, gameplay.ManaRadius); Assert.Equal(radiusSquared, gameplay.Energy.RadiusSquared);
+            Assert.Equal(cost, surface.Storage.Types[(int)selected].Cost); Assert.Equal(optionRandom, battle.Game.State());
+            Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleOptions(battle));
+            gameplay.ManaRanges[0] = 12.5f; gameplay.BattleOptions[4] = 0; gameplay.BattleOptions[0x10] = 0; gameplay.BattleOptions[0xf] = 4;
+            options.ApplyDerived(); Assert.Equal(12.5f, gameplay.ManaRadius); Assert.Equal(156.25f, gameplay.ManaRadiusSquared);
+            Assert.Equal(156.25f, gameplay.Energy.RadiusSquared); Assert.Equal(1000f, surface.Storage.Types[(int)selected].Cost); Assert.Equal(100u, gameplay.GameAux.RefundPercent);
+            gameplay.GameAux.GeyserType = selected + 1; options.SetSelectedTypeCost(321.5f);
+            Assert.Equal(321.5f, surface.Storage.Types.Memory.Span[(int)selected + 1].Cost); Assert.Equal(1000f, surface.Storage.Types[(int)selected].Cost);
+            options.ClearTypes(); Assert.All(gameplay.GameAux.TypeUse, value => Assert.Equal(0, value)); Assert.Equal(optionRandom, battle.Game.State());
+            gameplay.Energy.RadiusSquared = 625; Assert.Equal(625f, gameplay.ManaRadiusSquared);
+            gameplay.ManaRadiusSquared = 156.25f; Assert.Equal(156.25f, gameplay.Energy.RadiusSquared);
         }
         Assert.False(battle.EditorCheckpointReady); Assert.False(battle.EditorWorldLoaded);
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span)); Assert.NotEqual(8u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));

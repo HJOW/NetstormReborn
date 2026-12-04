@@ -1,9 +1,22 @@
+using Netstorm.Core.Original;
+
 // 같은 실제 Runtime의 Editor 또는 일반 전투 게임 모듈을 원문 위치에 연결한다.
 namespace Netstorm.Client.Host;
 
 /// <summary>Editor checkpoint와 일반 전투의 State7 동기 범위를 구별하는 공통 Game 장치다.</summary>
 public sealed partial class ClientHostGame
 {
+    /// <summary>같은 실제 일반 전투 Runtime의 Login 옵션 장치를 생성한다. 생성만으로 옵션/난수/범위를 초기화하지 않는다.</summary>
+    public RawMissionBattleOptions PrepareNativeGeneralBattleOptions(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!ReferenceEquals(_missionSession, session) || _missionRuntime is null || _missionRuntime.Released
+            || !ReferenceEquals(_missionRuntime.Session, session) || !ReferenceEquals(session.Gameplay, _gameplay)
+            || !ReferenceEquals(session.LocalState, _localState) || !ReferenceEquals(session.Pool, _surfaceGlobals.Storage.Pool))
+            throw new ArgumentException("일반 전투 Login 옵션의 같은 Game/Session/Runtime 필요", nameof(session));
+        return session.PrepareGeneralBattleOptionDevices();
+    }
+
     /// <summary>같은 실제 Runtime의 완료 Editor 또는 실행 중인 일반 전투 모듈 범위만 허용한다.</summary>
     /// <param name="module">실제 호출 지점의 이름이며 종전 Editor 진단을 유지한다.</param>
     private HostSession RequireNativeWorldModulePreparation(string module)

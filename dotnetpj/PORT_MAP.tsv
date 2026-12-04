@@ -2778,3 +2778,4 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.BattleZone.
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/ClientLocalClockSynchronization.cs	798369eb46de2ba2c23119c185804a6c37822863	session
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Client/ClientLocalClockSynchronization.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.ClockSynchronization.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralBattleOptions.cs	798369eb46de2ba2c23119c185804a6c37822863	session
