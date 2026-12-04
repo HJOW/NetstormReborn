@@ -157,7 +157,8 @@ test('실제 Root21→22→23/0Fh→24→25→26/1Ch→27은 같은 Client의 �
 test('실제 메타 실패20의 다음3은 일반 Fort/Native 메뉴로 인계되고 다음 프레임4까지 같은 상태를 확정한다',async(t)=>{
     const s=scene(t,true),root=await runningRoot(s),frames=prepareNetworkFrames(s,root),app=s.app;
     try {
-        const driver=await s.owner.activateState(frames.ui),runtime=await s.owner.ensureMeta(),state=app._clientLocal.state();
+        const driver=await s.owner.activateState(frames.ui),runtime=await s.owner.ensureMeta(),state=app._clientLocal.state(),cs=s.owner.client().challengeGlobals();
+        assert.equal(cs,app._clientChallenge);assert.equal(cs.current,0);assert.equal(cs.geometry().initialized,0);assert.equal(cs.prepare(),true);const csBytes=cs.bytes(),geometry=cs.geometry();csBytes[100]=77; // CS 할당과 메타 표시 활성화는 별개다.
         app._gameData.set('intro',1);app._gameData.set('WelcomeGiven',1);app._state=AppState.MAIN_MENU;
         assert.equal(await runtime.connect('127.0.0.1',root.port,1),true);await until(()=>runtime.sharedNetwork().tcp.status(11)>0);
         state.next[0]=20;await frames.frame();assert.equal(state.phase[0],20);assert.equal(state.next[0],3);assert.equal(driver.destination(),3);
@@ -166,8 +167,10 @@ test('실제 메타 실패20의 다음3은 일반 Fort/Native 메뉴로 인계�
         assert.equal(app._clientGameplay.server().value,true);assert.equal(app._clientGameplay.boss().value,true);assert.equal(runtime.sharedNetwork().tcp.isOpen(11),false);
         assert.equal(app._clientFort.current(),'');assert.equal(app._clientFort.pending(),'');assert.equal(driver.active(),false);
         await frames.frame();assert.equal(state.phase[0],4);assert.equal(state.old[0],3);assert.equal(state.next[0],0);assert.equal(driver.destination(),0);
+        assert.equal(s.owner.client().challengeGlobals(),cs);assert.equal(cs.bytes(),csBytes);assert.equal(cs.geometry(),geometry);assert.equal(csBytes[100],77); // 일반 State 정리가 장기 CS를 재생성/Reset하지 않는다.
         assert.equal(app.platform.extensions.invoke('state.poll',()=>assert.fail('실제 Poll 누락'),app),false);
         await app.platform.extensions.invoke('client.dispose',()=>assert.fail('실제 Client 반납 누락'),app);
+        assert.throws(()=>cs.bytes(),/반납/u);
     }finally{await s.finish();await root.service.stop();}
 });
 

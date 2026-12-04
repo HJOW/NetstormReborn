@@ -691,6 +691,7 @@ export class Netstorm {
         this._clock = new FrameClock();
         // Client 게임 시계와 보정 전역은 init에서 생성하고 destroy에서 반납한다.
         this._clientLocal = null; this._clientNsInfo = null; this._clientHelpPopup = null; this._gameClock = null; this._hiddenGamePause = false;
+        this._clientChallenge = null; // 메타를 제공하는 호스트만 실제 Client 수명의 CS owner를 설치한다.
         // 모드 관리자/시계 장벽/설치 검증 취소는 앱 수명마다 새로 만든다.
         this._mods = null; this._modTimeSource = null; this._modValidation = null;
         // 웹 전용 모드 관리 DOM과 그 정지 한 단계는 같은 앱 수명에만 유지한다.
@@ -1030,6 +1031,7 @@ export class Netstorm {
         initializeClientPlayerRecords({ gameplayGlobals: () => gameplay, playerRecords: () => players });
         if (hidden) clock.pushGamePause();
         this._clientNsInfo = this.platform.extensions.invoke('client.nsInfoGlobals', () => new ClientNsInfoGlobals()); this._clientHelpPopup = new QuickHelpPopupState();
+        this._clientChallenge = this.platform.extensions.invoke('client.challengeGlobals', () => null); // 기본 웹은 제외된 메타 객체를 생성하지 않는다.
         this._clientRandom = random; this._clientSp = sp; this._clientLocal = local; this._gameClock = clock; this._hiddenGamePause = Boolean(hidden);
         bindClientMenuAudioState(this, local);
         this._clientKencloud = cloud; this._clientHtml = html; this._clientConnections = connections; this._clientConnectionActivity = activity;
@@ -2620,6 +2622,7 @@ export class Netstorm {
         this._surfaceStorage?.dispose();
         this._clientSoundDevice?.dispose(); this._clientSoundDevice = null; this._clientSoundPlayer = null; this._clientSoundState = null; this._clientSoundPrepare = null;
         this._gameClock = null; this._modTimeSource = null; this._clientClockPreparing = false; this._clientLocal = null; this._clientNsInfo = null; this._clientHelpPopup = null; this._hiddenGamePause = false; this._clientSoundNames = null;
+        this._clientChallenge = null; // 호스트에 최종 반납을 맡긴 장기 CS 참조도 놓는다.
         this._clientSp = null; this._clientRandom = null;
         this._clientChatRecords = null; this._clientChatChannels = null; this._clientChatWindows = null;
         this._clientChatManager = null; this._clientDotCommands = null; this._clientChatInitialized = false;

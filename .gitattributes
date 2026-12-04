@@ -2758,3 +2758,9 @@ elecpj/tests/fixtures/challenge-reply-cpp-20261205.tsv -text whitespace=-blank-a
 elecpj/tests/fixtures/challenge-reply-cpp-20261205.tsv.json text eol=lf
 elecpj/tools/challenge-reply-probe.cpp text eol=lf
 elecpj/tools/challenge-reply-oracle.mjs text eol=lf
+
+# E1736 실제 Client CS의 전체 기록/float 비트와 수집 도구의 출처 해시를 보존한다.
+elecpj/tests/fixtures/client-challenge-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/client-challenge-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/client-challenge-probe.cpp text eol=lf
+elecpj/tools/client-challenge-oracle.mjs text eol=lf

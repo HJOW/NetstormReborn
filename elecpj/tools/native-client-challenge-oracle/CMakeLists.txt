@@ -1,0 +1,10 @@
+# 실제 CPP CS 생성자/장기 owner만 콘솔에서 관측하며 제품 파일을 수정하지 않는다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormClientChallengeOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(client-challenge-oracle ../client-challenge-probe.cpp "${NETSTORM_REPO}/cpppj/src/o/RawChallengeState.cpp" "${NETSTORM_REPO}/cpppj/src/client/ClientChallengeGlobals.cpp")
+target_compile_features(client-challenge-oracle PRIVATE cxx_std_20)
+target_compile_options(client-challenge-oracle PRIVATE /utf-8 /W4)
+target_include_directories(client-challenge-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+target_link_directories(client-challenge-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(client-challenge-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)

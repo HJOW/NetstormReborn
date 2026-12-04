@@ -2,12 +2,13 @@
 import {ClientLanConnectionGlobals} from '../network/client-lan-connection-globals.js';
 import {ClientLanNsInfoGlobals} from '../network/client-lan-ns-info-globals.js';
 import {NetstormNetworkClient} from '../network/netstorm-network-client.js';
+import {ClientChallengeGlobals} from '../network/client-challenge-globals.js'; // CS와 공통 좌표는 같은 자연 Client가 장기 소유한다.
 // 필요한 보호 장치가 없는 host는 LAN을 광고하거나 Client 전역을 바꾸지 않는다.
 export function createNetworkClientExtensions(host) {
     if([host?.lan?.open,host?.rootServers?.load,host?.rootServers?.save,host?.packetRecord?.open,host?.packetRecord?.write,host?.packetRecord?.close].some((method)=>typeof method!=='function'))return{};const owners=new WeakMap(); // 실제 앱마다 현재 Client 한 세대만 보관한다.
     // 같은 물리면 재사용하며 이전 owner를 새 세대로 위장하지 않는다.
     const ready=(app)=>{let owner=owners.get(app);if(!owner){owner=new NetstormNetworkClient(app,host);owners.set(app,owner);}return owner;};
     // 동기 Native 정리 거부 시 장부를 유지하고, 시작한 실제 종료는 그 세대의 Promise로 기다린다.
-    const dispose=(app)=>{const owner=owners.get(app);if(!owner)return;const pending=owner.dispose();owners.delete(app);return pending;};
-    return{'client.connectionGlobals':(local)=>new ClientLanConnectionGlobals(local),'client.nsInfoGlobals':()=>new ClientLanNsInfoGlobals(),'client.ready':ready,'client.optionsInterpreted':(app)=>owners.get(app)?.interpretOptions(),'network.client':(app)=>{const owner=owners.get(app);if(!owner)throw new Error('현재 자연 Client 네트워크 준비 전');return owner;},'state.poll':(app)=>owners.get(app)?.pollState()??false,'network.pump':(app)=>owners.get(app)?.pumpState()??false,'network.stateDestination':(app)=>owners.get(app)?.stateDestination()??0,'client.awaitCallbacks':(app)=>owners.get(app)?.waitForCallbacks(),'client.assertCanDispose':(app)=>owners.get(app)?.assertCanDispose(),'client.dispose':dispose,'client.prepareQuit':dispose};
+    const dispose=(app)=>{const owner=owners.get(app);if(!owner){app._clientChallenge?.dispose();return;}const pending=owner.dispose();owners.delete(app);return pending;}; // ready 전 실패한 Client의 BSS owner도 최종 반납한다.
+    return{'client.connectionGlobals':(local)=>new ClientLanConnectionGlobals(local),'client.nsInfoGlobals':()=>new ClientLanNsInfoGlobals(),'client.challengeGlobals':()=>new ClientChallengeGlobals(),'client.ready':ready,'client.optionsInterpreted':(app)=>owners.get(app)?.interpretOptions(),'network.client':(app)=>{const owner=owners.get(app);if(!owner)throw new Error('현재 자연 Client 네트워크 준비 전');return owner;},'state.poll':(app)=>owners.get(app)?.pollState()??false,'network.pump':(app)=>owners.get(app)?.pumpState()??false,'network.stateDestination':(app)=>owners.get(app)?.stateDestination()??0,'client.awaitCallbacks':(app)=>owners.get(app)?.waitForCallbacks(),'client.assertCanDispose':(app)=>owners.get(app)?.assertCanDispose(),'client.dispose':dispose,'client.prepareQuit':dispose};
 }
