@@ -7,6 +7,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Player;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
+using Netstorm.Net;
 
 // State19의 메타 World가 현재 Client 물리를 인계받는지 검사한다.
 namespace Netstorm.Client.Tests;
@@ -31,6 +32,13 @@ public sealed class ClientNativeMetaWorldGameTests
             Initialize("PrepareNativeAssetTables");
             var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
             typeof(ClientHostGame).GetField("_mainMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, menu);
+            var strings = Field<ScriptStringRing>("_scriptStrings"); var windows = new HostHtmlWindows(menu, input, () => 1, _ => { });
+            windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, input, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => { } }));
+            var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { }); text.Bind(windows);
+            var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
+            var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
+            void SetField(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            SetField("_htmlWindows", windows); SetField("_htmlText", text); SetField("_htmlMenus", menus); SetField("_htmlFactory", factory);
             game.BindNativeMapView(() => menu.CurrentMapView); Initialize("PrepareNativeRenderer");
             var resources = Field<ClientStateResources>("_stateResources");
             var workspace = new EditorCatalogWorkspace(new GameFileSystem(temp.Source, []), temp.Work);
@@ -76,6 +84,23 @@ public sealed class ClientNativeMetaWorldGameTests
             // 실제 제품 월드 프레임도 미션 전용 연소 장치 없이 같은 메타 Session을 진행한다.
             typeof(ClientHostGame).GetMethod("RunNativeWorldFrame", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, [session]);
             _ = session.CollectWorldDrawing(new ScreenRect(0, 0, 640, 480));
+            // 준비된 현재 메타 World에서 로그인 성공과 즉시 State29를 실제 프레임으로 실행한다.
+            var dispatch = new RawPacketDispatch(OriginalEdition.Patch1078, new()
+            { Now = () => 0, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } });
+            typeof(ClientHostGame).GetMethod("InstallClientPacketDefaults", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, [dispatch]);
+            BinaryPrimitives.WriteUInt32LittleEndian(local.State.Current.Span, 0);
+            BinaryPrimitives.WriteUInt32LittleEndian(local.State.Phase.Span[0x34..], 7);
+            BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 28);
+            BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span[0x38..], 1);
+            gameplay.GameServerPort.Value = 0; gameplay.Player.PlayerKnown = 1;
+            typeof(ClientHostGame).GetMethod("PrepareNativeFrameInput", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+            Assert.Same(session, gameplay.RequireSession());
+            Assert.Equal(28u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Old.Span));
+            Assert.Equal(29u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span));
+            Assert.Equal(33u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
+            Assert.Equal(7u, Field<ClientNsInfoGlobals>("_nsInfoGlobals").Zone.Value);
+            Assert.Equal(1u, local.MetaConnected.Value);
+            Assert.True(game.EnsureNativeMetaTransport().Tcp.IsListening());
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeMetaWorldDrawing(session));
             Assert.Throws<InvalidOperationException>(() => game.PrepareNativeMetaWorld());
             var transport = game.BindNativeCampaignTransport(session, runtime); gameplay.Authority.Server = true;
