@@ -135,6 +135,8 @@ export class NetstormEditorNameUi {
     update(now) { this.#notice?.update(now); this.#app._clientGump.lifetime().cleanup(); this.#app._clientGump.idle(); return true; }
     // 진단·실제 UI 시험에 같은 표시 버튼의 중심을 제공한다.
     controlPoint(label) { if (this.#notice) return this.#notice.controlPoint(label); const token = this.current(); if (!token || !['OK', 'Cancel'].includes(label)) return null; const node = this.#app._clientGump.node(token), bounds = this.#app._clientGump.collection().bounds(label === 'OK' ? node.ok : node.cancel); return { x: (bounds.left + bounds.right) >> 1, y: (bounds.top + bounds.bottom) >> 1 }; }
+    // Client 최종 종료의 예비 검사다. 이름 입력 프레임이 복귀하기 전 UI를 닫지 않는다.
+    assertCanDispose() { if(this.#running)throw new Error('이름 UI callback 실행 중 Client 반납'); }
     // 모달을 닫고 자신이 가린 같은 목록만 복원한다. 다른 창을 뒤늦게 덮어쓰지 않는다.
     close() { const app = this.#app; this.#dialog?.close(); this.#dialog = null; this.#notice = null; if (app._mainMenu.dialog === this) app._mainMenu.setDialog(this.#previous); this.#previous = null; app._displayDirty = true; }
 }

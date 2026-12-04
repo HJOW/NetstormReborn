@@ -50,6 +50,8 @@ export class MetaConnectionRuntime {
     get options() { return this.#ui.options; }
     // 현재 공통 등록표의 진단/장기 Client 설치 facade다.
     get dispatch() { return this.#tcp.dispatch; }
+    // UI/World를 정리하기 전 현재 수신·송신·등록 callback 대여만 검사한다.
+    assertCanDispose() { if(!this.#disposal&&(this.#pumping||this.#active||this.#tcp.dispatch.registrations.connectionCallbackActive()))throw new Error('메타 callback 복귀 전 최종 반납 금지'); }
     // 최종 Client 반납 전용이다. SharedNetwork를 인계한 World 전환에서는 등록 대여만 반납한다.
-    dispose() { if(this.#disposal)return this.#disposal;if(this.#pumping||this.#active||this.#tcp.dispatch.registrations.connectionCallbackActive())throw new Error('메타 callback 복귀 전 최종 반납 금지');this.#disposed=true;this.#disposal=(async()=>{const result=await Promise.allSettled([this.#tcp.dispose(),this.#udp.dispose()]);while(this.#pending.size)await Promise.allSettled([...this.#pending]);this.#client=this.#ui=null;const failed=result.find((entry)=>entry.status==='rejected');if(failed)throw failed.reason;})();return this.#disposal; } // 다른 Client/Source의 Registry 전체를 초기화하지 않는다.
+    dispose() { if(this.#disposal)return this.#disposal;this.assertCanDispose();this.#disposed=true;this.#disposal=(async()=>{const result=await Promise.allSettled([this.#tcp.dispose(),this.#udp.dispose()]);while(this.#pending.size)await Promise.allSettled([...this.#pending]);this.#client=this.#ui=null;const failed=result.find((entry)=>entry.status==='rejected');if(failed)throw failed.reason;})();return this.#disposal; } // 다른 Client/Source의 Registry 전체를 초기화하지 않는다.
 }

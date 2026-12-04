@@ -33,6 +33,10 @@ export function createEditorExtensions(host) {
         }
         return current;
     };
+    // 최종 Client 종료에서만 기존 소비자를 조회한다. 정리 때문에 새 파일/State를 생성하지 않는다.
+    const assertCanDispose = (app) => { const current=states.get(app);current?.state.assertCanDispose();current?.nameUi.assertCanDispose(); };
+    // 같은 Root의 모달과 실제 편집 World를 반납한 뒤에만 이전 Client 참조를 장부에서 제거한다.
+    const dispose = (app) => { const current=states.get(app);if(!current)return;assertCanDispose(app);current.nameUi.close();current.state.dispose();states.delete(app); };
     // 뗌은 Native 파일 owner를 만들기 전 소비하며 누름일 때만 실제 장치를 선택한다.
     const deleteCommand = (app, event) => dispatchSavedStateDelete(event, () => state(app).state.deleteSavedState());
     // release/미허용 모드/선택0은 파일·World owner를 만들지 않는다. 선택된 가상 변경만 실제 편집 Session을 요구한다.
@@ -44,6 +48,9 @@ export function createEditorExtensions(host) {
         }, follow: (sid) => state(app).state.followObjectOwner(sid),
     });
     return { ...catalog,
+        'client.assertCanDispose': assertCanDispose,
+        'client.dispose': dispose,
+        'client.prepareQuit': dispose,
         // 최초 시작 제목은 기존 경로에 남기고 실제 Native42가 보유한 표시/캡처만 계속한다.
         'title.complete': (app) => netstormNativeTitle(app)?.finish() ?? false,
         'title.frameExclusive': (app) => netstormNativeTitle(app)?.waiting() ?? false,

@@ -26,6 +26,7 @@ import { NetstormEditorScenarioUi } from './netstorm-editor-scenario-ui.js';
 import { isExistingFortEntry } from './existing-fort-entry.js';
 import { requestNetstormGuideFort, runNetstormPreparedGuideFortStarting } from './netstorm-guide-fort-request.js';
 import { netstormNativeTitle } from './netstorm-native-title.js';
+import { assertClientConnectionIdle } from '../network/client-disposal-guard.js';
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
@@ -56,7 +57,7 @@ export class NetstormEditorState {
     }
 
     // 반납 뒤 같은 앱/Client를 다음 세대의 편집 owner로 사용하지 못하게 한다.
-    #live() { if (this.#disposed) throw new Error('반납한 앱 편집 State'); return this.#app; }
+    #live() { if (this.#disposed) throw new Error('반납한 앱 편집 State'); if(this.#app._clientLocal!==this.#context.local)throw new Error('교체한 앱 편집 State'); return this.#app; }
 
     // 원문 pending/next 예약만 수행한다. 실제 파일 읽기/World 교체는 후속 Poll까지 지연한다.
     request(name) {
@@ -254,10 +255,16 @@ export class NetstormEditorState {
         } finally { this.#polling = false; }
     }
 
+    // UI/World를 닫기 전 실제 Poll·World callback·Native 연결표 대여만 검사한다.
+    assertCanDispose() {
+        if(this.#disposed)return;const app=this.#live();
+        if(this.#polling||app._campaignWorld?.session().connectionCallbackActive())throw new Error('앱 편집 State callback 실행 중 반납');
+        assertClientConnectionIdle(this.#context.connections);
+    }
+
     // 명시 종료 시 자신이 게시한 실제 World만 전체 정리하고 자체 파일 조회/전송 수명을 반납한다.
     dispose() {
-        if (this.#disposed) return; const app = this.#live();
-        if (this.#polling || app._campaignWorld?.session().connectionCallbackActive()) throw new Error('앱 편집 State 실행 중 반납');
+        if (this.#disposed) return; this.assertCanDispose(); const app = this.#live();
         netstormNativeTitle(app)?.dispose();
         this.#active?.islandUi?.close();
         this.#active?.scenarioUi?.dispose();

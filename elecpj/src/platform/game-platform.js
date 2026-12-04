@@ -38,5 +38,10 @@ export async function createLocalJapaneseGlyphRasterizer({ document }) {
 // 연결된 해상도·종료·파일 저장·확인된 초기화를 제공한다. 전체화면·Edit·LAN은 각 후속 단계에서 켠다.
 export function createElectronPlatform(host = electronHost()) {
     if (!host) throw new Error('Electron 호스트 연결이 없습니다.');
-    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...createEditorExtensions(host), ...createNetworkClientExtensions(host) }, createColorMapFiles: () => createColorMapFiles(host) };
+    const editor=createEditorExtensions(host),network=createNetworkClientExtensions(host); // 같은 앱의 두 실제 소비자이며 단순 spread로 정리 훅을 덮어쓰지 않는다.
+    // 양쪽 callback 예비 검사를 모두 통과해야 Native 연결표/메뉴의 실제 정리를 시작한다.
+    const assertCanDispose=(app)=>{network['client.assertCanDispose']?.(app);editor['client.assertCanDispose']?.(app);};
+    // CPP Client 소멸자의 DisposeMods→ShutdownDevices→menu.reset 순서다. 같은 Player/시계가 살아 있을 때 Editor도 반납하고 OS 완료는 기다린다.
+    const dispose=(app)=>{assertCanDispose(app);app._mods?.end('destroy');const pending=network['client.dispose']?.(app);editor['client.dispose']?.(app);return pending;};
+    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':dispose }, createColorMapFiles: () => createColorMapFiles(host) };
 }

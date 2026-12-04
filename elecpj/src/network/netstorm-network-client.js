@@ -7,6 +7,7 @@ import {openClientLanPort} from './open-client-lan-port.js';
 import {loadClientRootServerList} from './root-server-list-disk.js';
 import {RawFileName} from '../../../webpj/www/core/raw-file-name.js';
 import {clearMetaZoneRecords,clearMetaZoneMarker} from '../../../webpj/www/core/raw-meta-zone-cleanup.js';
+import {assertClientConnectionIdle} from './client-disposal-guard.js';
 // 사용: 자산 준비 뒤 new NetstormNetworkClient(app,host). 소켓은 ensureMeta(ui)에서만 연다.
 export class NetstormNetworkClient {
     #app;#host;#open;#context;#client;#record;#names=new RawFileName(); // 같은 앱 세대/실제 장기 물리와 원문 파일명 고리다.
@@ -32,9 +33,11 @@ export class NetstormNetworkClient {
         this.#live();if(this.#runtime)return Promise.resolve(this.#runtime);if(this.#opening)return this.#opening;const options=this.#context.gameplay.battleOptionsOwner();if(ui?.options&&ui.options!==options)throw new Error('자연 Client의 같은87BYTE 옵션 필요');this.#ui={...ui,options};
         this.#opening=(async()=>{const channel=await this.#open();if(this.#disposed){channel.dispose();throw new Error('자연 Client 포트 준비 중 최종 반납');}this.#channel=channel;try{loadClientRootServerList(this.#client,this.#host);const runtime=new MetaConnectionRuntime(this.#client,channel,this.#host,this.#ui);this.#runtime=runtime;this.#context.connections.packetSources().publishMeta(runtime);return runtime;}catch(error){channel.dispose();this.#channel=null;throw error;}})();const pending=this.#opening;pending.then(()=>{if(this.#opening===pending)this.#opening=null;},()=>{if(this.#opening===pending)this.#opening=null;});return pending;
     }
+    // 편집 소비자도 정리하기 전 같은 Native 표와 메타 callback 대여를 효과 없이 검사한다.
+    assertCanDispose() { if(this.#closing)return;this.#live();this.#runtime?.assertCanDispose();assertClientConnectionIdle(this.#context.connections); }
     // 최종 Client 전용이다. callback/등록 대여가 살아 있으면 어떤 종료 store도 앞당기지 않는다.
     dispose() {
-        if(this.#closing)return this.#closing;const runtime=this.#runtime;if(runtime&&(runtime.callbackActive()||runtime.dispatch.registrations.connectionCallbackActive()))throw new Error('자연 Client callback 복귀 전 최종 반납 금지');this.#context.connections.shutdownDevices();this.#disposed=true;const opening=this.#opening;
+        if(this.#closing)return this.#closing;this.assertCanDispose();const runtime=this.#runtime;this.#context.connections.shutdownDevices();this.#disposed=true;const opening=this.#opening;
         this.#closing=(async()=>{let failure;try{if(runtime)await runtime.dispose();if(opening)await Promise.allSettled([opening]);}catch(error){failure=error;}finally{try{this.#record.close();}catch(error){failure??=error;}this.#channel?.dispose();this.#channel=null;this.#runtime=this.#ui=this.#client=this.#context=this.#record=this.#host=this.#open=null;this.#app=null;}if(failure)throw failure;})();return this.#closing;
     }
 }
