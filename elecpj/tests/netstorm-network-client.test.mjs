@@ -201,6 +201,19 @@ test('자연 Client의 FortDescend는 World 없는 일반 Fort에서 같은 Temp
     }finally{await s.finish();}
 });
 
+test('자연 Client의 LAN 옵션 공장은 World 없이 같은 HUD/모달/serial 입력과 현재 이름을 빌리고 최종 반납에서 닫힌다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);assert.equal(app._campaignWorld,null);const ui=s.owner.multiplayerWindow(),root=app._clientGump,local=app._clientLocal.state(),before=local.next.slice(),actions=[],remembered=[];let fort='CurrentFort';
+        assert.equal(s.owner.multiplayerWindow(),ui);const context={editor:{now:()=>app._gameClock.wallSeconds()},translate:(text)=>app._resources.translate(text),fortName:()=>fort,playerName:()=> 'Local Host',serverName:()=> '127.0.0.1',rememberFort:(name)=>remembered.push(name),action:(action)=>actions.push(action),special:()=>false};
+        const token=s.owner.client().menu().showMultiplayerOptions(context),node=root.node(token);assert.equal(node.vtable,0x00515c88);assert.equal(node.command,61);assert.equal(node.parent,root.createState().entries[0]);assert.equal(root.node(node.entry).parent,0);assert.equal(root.node(node.arrows[3]).flags&1,0);assert.equal(root.lifetimeState().dialogs[root.lifetimeState().dialogCount-1],token);
+        fort='NextFort';s.owner.client().menu().refreshMultiplayerOptions(token);assert.deepEqual(remembered,['CurrentFort','NextFort']);
+        root.input().route(0x0200002c,root.node(node.arrows[1]).serial,17,true);assert.deepEqual(actions,[1]);assert.equal(node.flags&0x10004,0);
+        root.input().route(0x0200002c,root.node(node.cancel).serial,17,true);assert.deepEqual(actions,[1,5]);assert.notEqual(node.flags&0x10000,0);root.lifetime().cleanup();assert.equal(root.node(token),null);ui.refresh(token);assert.equal(app._campaignWorld,null);assert.deepEqual(local.next,before);
+        await s.finish();assert.throws(()=>ui.show(context),/반납/u);assert.throws(()=>s.owner.multiplayerWindow(),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {

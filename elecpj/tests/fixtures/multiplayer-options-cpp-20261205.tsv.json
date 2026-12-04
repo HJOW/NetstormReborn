@@ -1,0 +1,27 @@
+{
+  "kind": "CPP actual RawMenuControls MultiplayerOptions factory attach handle public observations",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 37,
+  "rows": 629,
+  "sha256": "3b7a2f92baa8c178038d857d05d3c00aa02d7edea39ae924a966593cd3c039ea",
+  "executableSha256": "f63bfcae6a7ce642076675c08a861696661a361dee6ba74ea116c681421ef2b1",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "fontFamily": "Arial",
+  "sources": {
+    "cpppj/src/client/RawMenuMultiplayer.inc": "b09090ba061be260ad144818dfcd6caae972db9cf50f91decbbd7b0f28c5c7fa",
+    "cpppj/src/client/MultiplayerOptionsWindow.h": "f017c684082d8d2e1bd516b3813c6c23b148092e9c80646908409404b6f16dc5",
+    "cpppj/src/client/RawMenuControls.cpp": "e58b9dda9fe9ce00c7dde91bbf7516ba6cc5a977b517e1d4172c393deb6b7b77",
+    "cpppj/src/client/RawMenuControls.h": "41ff3fb636276c826bc1388489284ea044412bcff9393ffde2130c291158401e",
+    "cpppj/src/client/RawTextEntryControls.cpp": "eb4c818ff0521b50f408d8ce440649c6dcf8afc34e3566e7ec2563c94345a782",
+    "cpppj/src/client/GumpCreate.h": "0c1e2c968d74bef585440eece90c852f3fd77cea01c3a5413a5ff999ebbcd0b1",
+    "cpppj/src/client/GumpTree.cpp": "e51d8d8414da1f36ea73da0301241670f7bf6d7d5f4f7c8fcce1cada4dd276b1",
+    "cpppj/src/client/BitmapFont.cpp": "81fb6bfe8f6c928e238cde2e7d5e543c90a3d1ba5fca1eb514c64987f7b018bb",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "originals/netstorm.tarc": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6",
+    "elecpj/tools/multiplayer-options-probe.cpp": "213e5116e3bb6d3aeb6058b899978048642ffb6fe443b68b3a30aa31ea1ca12d",
+    "elecpj/tools/multiplayer-options-oracle.mjs": "edc4c20ed82cff2dfa4e21be310f8aca290f3c68dc6f7ca3d3b36e1ed0dba41b",
+    "elecpj/tools/native-multiplayer-options-oracle/CMakeLists.txt": "f5e673971e043926042296d786a7cda3c4ef271f1cc0fb2d55bc73f0eed653be",
+    "elecpj/tests/multiplayer-options-support.mjs": "8fca72b4b27a51cfe1241004f957e9d620ebd6ead5f05679b1fd1bc89cde9487"
+  }
+}

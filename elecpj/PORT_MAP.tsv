@@ -57,7 +57,7 @@ cpppj/src/client/MissionNetwork.h	mp	elecpj/src/network/mission-network.js;elecp
 cpppj/src/client/MovieLifecycle.cpp	host		17fd1f7d9	skip	[exclude-host]; WB04-E1510: skip: D-EL-2의 기존 인트로 제외 결정을 유지한다. 영상/Smacker/PCM 전용 경계.
 cpppj/src/client/MoviePcmOutput.cpp	host		f5b45f3df	skip	[exclude-host]; WB04-E1510: skip: D-EL-2의 기존 인트로 제외 결정을 유지한다. 영상/Smacker/PCM 전용 경계.
 cpppj/src/client/MoviePlayback.cpp	host		87c90efdb	skip	[exclude-host]; WB04-E1510: skip: D-EL-2의 기존 인트로 제외 결정을 유지한다. 영상/Smacker/PCM 전용 경계.
-cpppj/src/client/MultiplayerOptionsWindow.h	mp			todo	[exclude-mp]
+cpppj/src/client/MultiplayerOptionsWindow.h	mp	src/network/client-multiplayer-options.js	3ca2516bdd0425bfcfc9c3e8e8f6d912a08bfa94	port	[exclude-mp] E1741 EL-9c3c1: 실제 250x145 옵션 창의 원문 공장/Attach/현재 번역과 getter 순서/설정/float 상대 배치/숨은 Entry/serial 입력/Push 갱신/모달/부분 생성 반납을 같은 Client Gump에 이식. 실제 CPP37사례/629행의 전체 선택 필드와 float 비트 및 자연 Client의 World 없는 같은 HUD/최종 반납 대조. 제품 State6/선택/실제 Connect 부모는 c3c3~4, 전체 Native 저장은 c3c2에 남음. docs/elecpj-multiplayer-options-1741-20261205.md
 cpppj/src/client/NativeBattleInfoInput.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeBattleInfoMenus.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeCameraRig.cpp	mp			todo	[exclude-mp]
@@ -97,7 +97,7 @@ cpppj/src/client/RawCampaignNewFort.inc	edit	src/editor/session-new-fort-data.js
 cpppj/src/client/RawCaptureSequence.cpp	host		034811529	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-7: 연속 BMP/도움말 HTML 파일·캡처 명령은 Canvas PNG/GIF/WebM·사용자 Captures/Diagnostics 저장으로 연결한다. 구현 대기.
 cpppj/src/client/RawIndexedBitmap.cpp	host		0324e343d	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-7: 연속 BMP/도움말 HTML 파일·캡처 명령은 Canvas PNG/GIF/WebM·사용자 Captures/Diagnostics 저장으로 연결한다. 구현 대기.
 cpppj/src/client/RawMenuEditorIsland.inc	edit	src/editor/client-editor-island-window.js	1e8ff82539281da0f3373872159c69b2690d22a7	port	[exclude-edit] E1615~E1616: 실제432×412 부모/일곱 자식·동일 HtmlBody/21개 MetaImage 목록·Session 그림·factory/모달/Idle/Done/재열기와 실제 Motion/Drop·카메라/갱신 표시·이미지/선택/dirty 반납을 연결했다. 실제 창의 거부/합법 추가(섬4→5)/같은 World/파일·오류0·Electron374/374. E1617 추가 섬 저장 교차와 E1618 지형 삭제/재생성 범위를 확인했다. 사용자가 원본 범위 마감을 확인해 섬 전체 이동/삭제 신규 확장은 제외한다.
-cpppj/src/client/RawMenuMultiplayer.inc	mp			todo	[exclude-mp]
+cpppj/src/client/RawMenuMultiplayer.inc	mp	src/network/client-multiplayer-options.js;src/network/netstorm-multiplayer-window.js;src/network/netstorm-network-client.js	f7ed546a396ebd7b6e533bb2912f4faca8f7073c	port	[exclude-mp] E1741 EL-9c3c1: 실제 250x145 옵션 창의 원문 공장/Attach/현재 번역과 getter 순서/설정/float 상대 배치/숨은 Entry/serial 입력/Push 갱신/모달/부분 생성 반납을 같은 Client Gump에 이식. 실제 CPP37사례/629행의 전체 선택 필드와 float 비트 및 자연 Client의 World 없는 같은 HUD/최종 반납 대조. 제품 State6/선택/실제 Connect 부모는 c3c3~4, 전체 Native 저장은 c3c2에 남음. docs/elecpj-multiplayer-options-1741-20261205.md
 cpppj/src/client/RawMovieControls.cpp	host		c91d9b849	skip	[exclude-host]; WB04-E1510: skip: D-EL-2의 기존 인트로 제외 결정을 유지한다. 영상/Smacker/PCM 전용 경계.
 cpppj/src/client/RawNsInfoContext.h	mp			todo	[exclude-mp]
 cpppj/src/client/RawObjectDump.cpp	host		3a5a7c238	todo	[exclude-host]; WB04-E1510: adapt 계획 EL-4/EL-7: 할당/프로세스 종료와 객체·프로세스 덤프는 JS 예외/렌더러 감시·사용자 logs/Diagnostics로 연결한다. 구현 대기.
