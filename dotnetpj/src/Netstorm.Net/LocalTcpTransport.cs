@@ -4,11 +4,11 @@ using System.Runtime.InteropServices;
 
 namespace Netstorm.Net;
 
-// 루프백 LAN의 TCP 리스너·수락 노드·클라이언트 22칸을 같은 실제 연결 표 없이 .NET 소켓으로 미리 둔다.
+// 로컬 LAN의 TCP 리스너·수락 노드·클라이언트 22칸을 같은 실제 연결 표 없이 .NET 소켓으로 미리 둔다.
 // 실제 Login/UI 분배·연결 등록표·송신 기록은 세션·호스트 연결 때 잇는다.
 // 근거: cpppj/src/client/LocalTcpTransport.h·LocalTcpTransport.cpp. (2026-11-10 멀티플레이 사전 구현에서 추가했다)
-/// <summary>루프백 TCP 전송의 사전 구현이다. 검사 없이 cpppj 소스만 참고해 먼저 만들며 실제 분배·등록 연결은 세션에서 잇는다.
-/// 외부 도메인·IP 접속은 거부하고 루프백만 허용한다.</summary>
+/// <summary>로컬 LAN TCP 전송의 사전 구현이다. 검사 없이 cpppj 소스만 참고해 먼저 만들며 실제 분배·등록 연결은 세션에서 잇는다.
+/// 첫 IPv4가 LAN 범위 밖인 이름과 외부 IP 접속을 거부한다.</summary>
 public sealed class LocalTcpTransport : IDisposable
 {
     /// <summary>유선 헤더 바이트 수(version·type·길이 WORD)다.</summary>
@@ -165,7 +165,7 @@ public sealed class LocalTcpTransport : IDisposable
         // 각 칸의 0~255 숫자 필드만 허용한다.
         for (int index = 0; index < 4; ++index)
         {
-            if (!byte.TryParse(parts[index], out byte value))
+            if (parts[index].Length == 0 || parts[index].Any(ch => ch is < '0' or > '9') || !byte.TryParse(parts[index], out byte value))
                 throw new ArgumentException("LAN TCP IPv4 필드 범위 오류", nameof(text));
             result[index] = value;
         }
@@ -194,7 +194,7 @@ public sealed class LocalTcpTransport : IDisposable
         _dispatch = dispatch ?? throw new ArgumentNullException(nameof(dispatch));
     }
 
-    /// <summary>TCP 리스너만 연다. 바인드 주소는 와일드카드 또는 루프백 IPv4 숫자 주소다.</summary>
+    /// <summary>TCP 리스너만 연다. 바인드 주소는 와일드카드 또는 LAN IPv4 숫자 주소다.</summary>
     /// <param name="port">묶을 포트다. 0이면 OS가 고른다.</param>
     /// <param name="bindAddress">바인드 주소다. 기본 와일드카드다.</param>
     public void Listen(uint port, string bindAddress = "0.0.0.0")
@@ -213,7 +213,7 @@ public sealed class LocalTcpTransport : IDisposable
         else
         {
             byte[] raw = ParseAddress(bindAddress);
-            LocalNetworkPolicy.RequireLoopback(new IPAddress(raw).ToString());
+            LocalNetworkPolicy.RequireLanAddress(new IPAddress(raw));
             bind = new IPAddress(raw);
         }
         var listener = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -256,7 +256,7 @@ public sealed class LocalTcpTransport : IDisposable
     }
 
     /// <summary>기존 소켓 준비값이 1이어서 비어 있으면 1을 반환한다. 새 접속은 실패하면 거짓을 돌려주고 빈 범위는 null을 둔다.</summary>
-    /// <param name="address">접속할 루프백 IPv4 숫자 주소 또는 호스트 이름이다.</param>
+    /// <param name="address">접속할 LAN IPv4 숫자 주소 또는 호스트 이름이다.</param>
     /// <param name="port">접속할 포트다.</param>
     /// <param name="id">맡길 트랜시버 번호다. 기본 9다.</param>
     /// <param name="initialPacket">접속 뒤 처음에 보낼 패킷이다. 없으면 빈 범위다.</param>
@@ -270,7 +270,7 @@ public sealed class LocalTcpTransport : IDisposable
         if (_nodes.TryGetValue(id, out Node? current) && !current.Retired && current.Socket is not null)
             return true;
         ArgumentNullException.ThrowIfNull(address);
-        IPAddress target = ResolveLoopback(address);
+        IPAddress target = ResolveLan(address);
         var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         try
         {
@@ -303,11 +303,13 @@ public sealed class LocalTcpTransport : IDisposable
         return true;
     }
 
-    /// <summary>호스트 이름을 첫 IPv4로 풀되 루프백만 허용한다. 숫자 주소는 점 파서로만 읽는다.</summary>
+    /// <summary>호스트 이름을 첫 IPv4로 풀고 LAN 범위만 허용한다. 숫자 주소는 점 파서로만 읽는다.</summary>
     /// <param name="address">풀 주소 문자열이다.</param>
-    private static IPAddress ResolveLoopback(string address)
+    private static IPAddress ResolveLan(string address)
     {
-        bool numeric = address.Length != 0;
+        if (address.Length == 0 || address.Length > 79 || address.Contains('\0'))
+            throw new ArgumentException("LAN TCP 호스트 이름 범위 오류", nameof(address));
+        bool numeric = true;
         // 축약·8진 해석을 막으려 숫자 주소는 DNS 조회로 풀지 않는다.
         foreach (char value in address)
         {
@@ -318,7 +320,7 @@ public sealed class LocalTcpTransport : IDisposable
         {
             byte[] raw = ParseAddress(address);
             var literal = new IPAddress(raw);
-            LocalNetworkPolicy.RequireLoopback(literal.ToString());
+            LocalNetworkPolicy.RequireLanAddress(literal);
             return literal;
         }
         IPAddress[] resolved;
@@ -335,7 +337,7 @@ public sealed class LocalTcpTransport : IDisposable
         {
             if (candidate.AddressFamily != AddressFamily.InterNetwork)
                 continue;
-            LocalNetworkPolicy.RequireLoopback(candidate.ToString());
+            LocalNetworkPolicy.RequireLanAddress(candidate);
             return candidate;
         }
         throw new ArgumentException("LAN TCP IPv4 호스트가 아니다: " + address, nameof(address));
@@ -635,7 +637,7 @@ public sealed class LocalTcpTransport : IDisposable
                 return;
             }
             var remote = (IPEndPoint)accepted.RemoteEndPoint!;
-            if (!IsLoopback(remote.Address))
+            if (!LocalNetworkPolicy.IsLanAddress(remote.Address))
             {
                 accepted.Dispose();
                 continue;
@@ -665,10 +667,6 @@ public sealed class LocalTcpTransport : IDisposable
         }
         return count;
     }
-
-    /// <summary>루프백 주소인지 확인한다.</summary>
-    /// <param name="address">확인할 주소다.</param>
-    private static bool IsLoopback(IPAddress address) => IPAddress.IsLoopback(address.MapToIPv4());
 
     /// <summary>같은 닫힘 ID의 현재 부분 수신과 미전송 송신만 전진시킨다.</summary>
     /// <param name="id">받을 번호다.</param>

@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Sockets;
+
 namespace Netstorm.Net;
 
 /// <summary>
@@ -24,6 +27,24 @@ public static class LocalNetworkPolicy
 
     /// <summary>허용하는 원격·접속 주소다. 루프백만 허용한다.</summary>
     public const string LoopbackAddress = "127.0.0.1";
+
+    /// <summary>원문 LAN 전송이 허용하는 IPv4 루프백·사설·링크 로컬 범위인지 검사한다.</summary>
+    /// <param name="address">실제 IPv4 주소다.</param>
+    /// <returns>LAN 범위이면 참이다. 와일드카드와 IPv6는 목적지가 아니다.</returns>
+    public static bool IsLanAddress(IPAddress address)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        if (address.AddressFamily != AddressFamily.InterNetwork) return false;
+        byte[] bytes = address.GetAddressBytes();
+        return bytes[0] == 127 || bytes[0] == 10 || (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31)
+            || (bytes[0] == 192 && bytes[1] == 168) || (bytes[0] == 169 && bytes[1] == 254);
+    }
+
+    /// <summary>실제 TCP 목적지나 명시 리스너가 허용된 LAN IPv4인지 요구한다.</summary>
+    public static void RequireLanAddress(IPAddress address)
+    {
+        if (!IsLanAddress(address)) throw new ArgumentException("로컬 전송의 LAN IPv4 범위 밖 주소", nameof(address));
+    }
 
     /// <summary>
     /// 외부 도메인·IP 접속을 거부하고 루프백만 허용한다.
