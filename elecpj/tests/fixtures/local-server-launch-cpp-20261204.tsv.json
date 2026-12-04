@@ -1,0 +1,12 @@
+{
+  "kind": "C++ NativeLocalServerLaunch State37",
+  "host": "HJOW-Athlon",
+  "rows": 18,
+  "sha256": "80e5cb2cff626c442343e0d75cde3f23370424c20e947c57dc927a1b6a69e81a",
+  "sources": {
+    "cpppj/src/client/NativeLocalServerLaunch.cpp": "f62c40c2b717a5855583f577c81dcf62158dd5b104e8cf490591cb40e835d8bf",
+    "cpppj/src/client/NativeLocalServerLaunch.h": "d24b25ab31705fda8c6cd31b12794947ece615d31ece29b17bcc7d1f3dd44ada",
+    "elecpj/tools/local-server-launch-probe.cpp": "098015aebcabb8cb30db5f584e4c0731acb9348e1021b8c440f5fecea5da4399"
+  },
+  "sourceCommit": "dcf0013e7a637bc1a0d05f33c0fd8d226d7eb08e"
+}

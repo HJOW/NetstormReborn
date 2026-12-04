@@ -8,3 +8,10 @@ target_include_directories(local-discovery-oracle PRIVATE "${NETSTORM_REPO}/cppp
 if(MSVC)
     target_compile_options(local-discovery-oracle PRIVATE /utf-8 /W4)
 endif()
+# State37 관측도 같은 헤더/복원 몸체만 직접 빌드한다.
+add_executable(local-server-launch-oracle ../local-server-launch-probe.cpp "${NETSTORM_REPO}/cpppj/src/client/NativeLocalServerLaunch.cpp")
+target_compile_features(local-server-launch-oracle PRIVATE cxx_std_20)
+target_include_directories(local-server-launch-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+if(MSVC)
+    target_compile_options(local-server-launch-oracle PRIVATE /utf-8 /W4)
+endif()

@@ -8,14 +8,17 @@ import {MissionNetwork} from './mission-network.js';
 import {resolveRootServerEndpoint} from './root-server-endpoint.js';
 import {installClientRootReplyReceiver} from './client-root-reply-receiver.js';
 import {installClientLocalServerDiscovery} from './client-local-server-discovery.js';
+import {startElectronLocalRoot} from './local-server-launch.js'; // 외부 R.exe 대신 실제 main 서버 준비를 기다린다.
+import {LocalMissionParentResult} from '../../../webpj/www/core/raw-local-mission-state.js'; // 공통 State 확정은 바깥 Run의 책임이다.
 // 지정한 x86 폭의 바이트만 쓴다. 현재 packet의 미작성 뒤 scratch를 지우지 않는다.
 function put(bytes,at,value,width=4) { if(at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('메타 요청 실제 쓰기 물리 부족');for(let byte=0;byte<width;byte++)bytes[at+byte]=value>>>(8*byte); } // 낮은 BYTE부터 지정 폭만 덮는다.
 // 같은 실제 Client/Player/Registry와 장기 callback owner를 유지하며 생성 자체는 소켓을 열지 않는다.
 export class MetaConnectionRuntime {
-    #client;#ui;#tcp;#udp; // 현재 Client·UI 전체 callback과 같은 실제 OS owner다.
+    #client;#ui;#tcp;#udp;#host;#launching=false; // 현재 Client·UI/보호 서버 장치와 중복 State37 시작 guard다.
     #pumping=false;#active=0;#disposed=false;#pending=new Set();#disposal=null; // 수신 대여·동기 송신·비동기 OS 완료/최종 Client 반납을 구별한다.
     // 사용: new MetaConnectionRuntime(client,실제LanSocketPort,host,{progress,request,processState,tell,refreshInfo,options87,recreateHud,battleState,chatReceive}).
     constructor(client,channel,host,ui) {
+        this.#host=host; // main 소유 서버는 Client 교체 때 종료하지 않는다.
         for(const name of ['progress','request','processState','tell','refreshInfo','recreateHud','battleState','chatReceive'])if(typeof ui?.[name]!=='function')throw new TypeError('메타 연결의 실제 UI/Run 장치 누락:'+name); // 원문 전체 callback owner를 같은 수명으로 보유한다.
         if(!(ui.options instanceof Uint8Array)||ui.options.length!==87||!client.playerRecords().initialized())throw new TypeError('메타 연결의 실제 Player/전역87BYTE 옵션 누락');this.#client=client;this.#ui=ui;
         const record=client.packetRecordOwner(),hooks={now:()=>client.wallSeconds()>>>0,players:()=>client.playerRecords().records(),delay:client.packetDelays(),execution:client.executionLedger(),executionChannel:'meta',record:(node,packet,length)=>record.write(false,node,packet,length),sent:(node,packet,length)=>record.write(true,node,packet,length),terminate:(node)=>{node.flags|=0x40;},close:()=>{},release:()=>{}}; // 현재 Client만 캡처하고 Meta/이전 World를 시계·기록 장치에 저장하지 않는다.
@@ -45,6 +48,14 @@ export class MetaConnectionRuntime {
     }
     // 원문 MetaRefresh(c6)는 별도 상태 요청/성공 ACK 없이 현재11로 같은 요청을 전송한다.
     refreshZones() { return this.sendRootLogin(11); }
+    // 같은 main 소유 서버를 실제 준비한다. State/Player/known/접속 성공은 쓰지 않는다.
+    startLocalRoot(basePort,broadcastPort) { this.#live();return this.#track(startElectronLocalRoot(this.#host,basePort,broadcastPort)); }
+    // State37 어댑터다. 안내→현재12/13 닫기→현재 포트→내부 서버 실제 준비→다음38이며 공통 확정은 caller다.
+    launchLocalServer() {
+        this.#live();const state=this.#client.localStateGlobals().state();if(state.current[0]!==37||this.#launching)throw new Error('현재37/비중첩 로컬 서버 시작 계약');this.#launching=true;
+        const pending=(async()=>{let port,broadcastPort;this.#active++;try{this.progress('Becoming local %s server.',true);this.#udp.close();this.#client.connectionGlobals().disconnect(13);port=this.#client.configuration().getInt('rootServerBasePort');broadcastPort=this.#client.configuration().getInt('rootServerBroadcastPort');}finally{this.#active--;}await this.startLocalRoot(port,broadcastPort);this.#live();if(this.#client.localStateGlobals().state()!==state||state.current[0]!==37)throw new Error('내부 서버 준비 중 현재 State37 교체');state.next[0]=38;return LocalMissionParentResult.Commit;})();
+        const tracked=pending.finally(()=>{this.#launching=false;});return this.#track(tracked);
+    }
     // 같은 번역 결과에서 첫 고정 %s만 TCP/IP로 치환하고 실제 현재 HTML에 전달한다.
     progress(source,protocol=false) { this.#live();const text=this.#client.translate(source);this.#ui.progress(protocol?text.replace('%s','TCP/IP'):text); }
     // 같은 전역87BYTE를 실제 메타/전투 caller가 빌린다.

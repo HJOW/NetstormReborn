@@ -8,7 +8,7 @@
 - `Continue`는 재송신을 먼저 검사하고 만료 때 searchEnd를 먼저0으로 만든 뒤 실제 서버 존재를 묻는다. 서버가 없으면 immediate37/next35, 있으면 새 wall+4/next35다. 미선택 장치 조회나 Request 진단을 추가하지 않는다.
 - `ClientCampaignTransport.cpp`의 66h `004b8a10`은 version1/길이12/빈 observer와 nullable canonical F를 등록한다. 별도 Meta/World/known 조건이 없다. 명령1에서 현재36을 먼저 쓰고 현재 sender의 실제20BYTE IP:sourcePort를 조회한다. 주소+NUL 기록 뒤 packet+8을 다시 읽어 current+0x30에 쓰고 현재 State Run을 호출한다. packet과 current가 같은 물리인 경우도 이 순서를 지킨다. 그 외 명령은 signed32 토큰이 작을 때만 wall+12다.
 - `CampaignTransportServices.cpp`의 주소 형식은 IP가 전부0이면 `*:port`, 아니면 IPv4:port이며 SPX family6만 거부한다. DNS를 추가하지 않는다.
-- 일반 Fort의 `UberEditor.inc`→`UberLan.inc`의 `OpenLanChoice`/`StartLanLobby`는 별도 `LanBattleLobby` 제어 프로토콜과 MOD 구성/경로 합의를 쓴다. 원본 State34/35 검색→36 접속→37 시작/38 대기와 같은 기능으로 간주하지 않는다.
+- 일반 Fort의 `UberEditor.inc`→`UberLan.inc`의 `OpenLanChoice`/`StartLanLobby`는 별도 `LanBattleLobby` 제어 프로토콜과 MOD 구성/경로 합의를 쓴다. 원본 State34/35 검색→36 발견 주소 접속→37 서버 시작→38 실제 로컬 IPv4 조회/Challenge 접속과 같은 기능으로 간주하지 않는다(E1720에서38의 실제 본문을 추가 확인).
 - `NativeLocalServerLaunch`의 원문은 State37에서 closeDiscovery 뒤 외부 R.exe의 여섯 후보를 찾는다. elecpj는 외부 R.exe를 배포하지 않으므로 다음 단위에서 내부 `LocalRootService`로 어댑트해야 한다. 원문 다음/즉시 상태와 실패 경계는 유지해야 한다.
 
 ## 대조 방법과 결과

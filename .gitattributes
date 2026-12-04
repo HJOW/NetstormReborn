@@ -2742,3 +2742,8 @@ elecpj/tests/fixtures/client-packet-record-cpp-20261204.tsv.json text eol=lf
 elecpj/tests/fixtures/local-discovery-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/local-discovery-cpp-20261204.tsv.json text eol=lf
 elecpj/tools/local-discovery-probe.cpp text eol=lf
+
+# E1720 State37 실제 출력은 원문 바이트를 보존한다.
+elecpj/tests/fixtures/local-server-launch-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/local-server-launch-cpp-20261204.tsv.json text eol=lf
+elecpj/tools/local-server-launch-probe.cpp text eol=lf
