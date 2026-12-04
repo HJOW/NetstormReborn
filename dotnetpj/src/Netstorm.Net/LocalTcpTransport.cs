@@ -1223,10 +1223,16 @@ public sealed class LocalTcpTransport : IDisposable
         catch (SocketException exception)
         {
             node.Error = _lastError = exception.ErrorCode;
+            CloseSocket(node);
             return -1;
         }
         if (error)
+        {
+            try { node.Error = _lastError = (int)node.Socket.GetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Error)!; }
+            catch (SocketException exception) { node.Error = _lastError = exception.ErrorCode; }
+            CloseSocket(node);
             return -1;
+        }
         return writable ? 1 : 0;
     }
 

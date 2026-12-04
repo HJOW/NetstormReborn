@@ -330,4 +330,24 @@ public sealed class LocalTcpRegistryPublicationTests
         }
         finally { listener.Stop(); }
     }
+
+    /// <summary>접속 거부의 준비 조회는 소켓만 닫고 실제 연결 등록과 종료 통지를 보존한다.</summary>
+    [Fact]
+    public void RefusedConnectReadinessClosesSocketWithoutReleasingRegistryNode()
+    {
+        using var reserved = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.InterNetwork,
+            System.Net.Sockets.SocketType.Stream, System.Net.Sockets.ProtocolType.Tcp);
+        reserved.Bind(new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, 0));
+        uint port = (uint)((System.Net.IPEndPoint)reserved.LocalEndPoint!).Port;
+        var registry = new RawConnectionRegistry(); var routes = new ClientPacketSources(); routes.BindRegistry(registry);
+        var tcp = new LocalTcpTransport(); var source = new MetaConnectionTransport(tcp, new LocalUdpTransport(), registry);
+        routes.Publish(source); tcp.BindNativeRegistry(registry); int terminated = 0;
+        tcp.RegisterDispatch(frame => { if (frame[1] == 2) terminated++; return true; });
+        Assert.True(tcp.Connect("127.0.0.1", port, 10)); uint token = registry.Cleanup().Transceivers[10];
+        // 리스너가 없는 예약 포트의 비동기 접속 오류가 드러날 때까지 조회한다.
+        Assert.True(SpinWait.SpinUntil(() => tcp.Status(10) < 0, TimeSpan.FromSeconds(5)));
+        Assert.False(tcp.IsOpen(10)); Assert.True(tcp.HasConnection(10)); Assert.True(registry.Owns(token));
+        Assert.Equal(0, tcp.Status(10)); Assert.Equal(0, terminated); Assert.NotEqual(0, tcp.LastError());
+        registry.Disconnect(10); source.Dispose(); Assert.True(source.Released);
+    }
 }
