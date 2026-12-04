@@ -20,8 +20,10 @@ namespace Netstorm.Client.Tests;
 public sealed class ClientNativeMetaEnterGameTests
 {
     /// <summary>예약된 State19가 공통 분배와 실제 소유자를 지나 검색으로 이어진다.</summary>
-    [Fact]
-    public void FrameEntersMetaWorldAndSearches()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FrameEntersMetaWorldAndSearches(bool reconnect)
     {
         using var temp = new EditorTempRoot();
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
@@ -47,6 +49,9 @@ public sealed class ClientNativeMetaEnterGameTests
         var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
         var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
         Set("_htmlWindows", windows); Set("_htmlText", text); Set("_htmlMenus", menus); Set("_htmlFactory", factory); menus.BindInput(input, _ => { }, (_, _) => { });
+        // 일반 피해의 Tell과 경고도 같은 실제 메뉴/HTML 장치에 연결한다.
+        Set("_menuInput", new HostMenuInput(menu, windows, factory, input, strings, () => { }, action => throw new InvalidOperationException(action.ToString())));
+        Init("InitializeNativeWarningMessages");
         var surface = Field<ClientSurfaceGlobals>("_surfaceGlobals");
         var colors = game.ColorSortInput; colors.CaptureWithPrimary(screen.LogicalPalette, new byte[0x3800]);
         colors.OwnerTables.Initialize(colors.Primary, surface.Storage.Types.Count, 82, new()); colors.Rebuild(0);
@@ -77,7 +82,8 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.NotEqual(0u, deckToken);
         uint zoneToken = local.ZonePackets.Adopt(new byte[15]);
         BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span, 7); BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x80..], zoneToken);
-        local.ZonePending.Value = 1; var request = new ClientNativeBattleStartingRequest(); bool loading = false;
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x84..], reconnect ? 1u : 0);
+        local.ZonePending.Value = 1; var request = new ClientNativeBattleStartingRequest { Reconnect = reconnect }; bool loading = false;
         var globals = game.BindNativeBattleStartingGlobals(); Assert.Same(local.State, globals.State); Assert.Same(local.ZonePending, globals.ZonePending);
         game.PrepareOwnedNativeBattleStarting(request, () => loading = true);
         Assert.True(loading); Assert.True(request.StoredZone); Assert.Equal(zoneToken, request.ZoneToken);
@@ -107,5 +113,45 @@ public sealed class ClientNativeMetaEnterGameTests
         Array.Fill(handle, (byte)0xff);
         Assert.Throws<ArgumentOutOfRangeException>(() => game.PrepareOwnedNativeBattleWorldHandoff(request, pin));
         Assert.Equal("H\u0080", request.Handle);
+        // 실제 모드 관문은 새 World를 빌리기 전에 검사하며 State8이나 PlayerKnown을 합성하지 않는다.
+        var players = gameplay.PlayerRecords.Records; byte[] playerSnapshot = players.ToArray();
+        var core = gameplay.CoreData.Current;
+        var random = Field<GameRandom>("_gameRandom"); var crt = Field<CrtRandom>("_crtRandom");
+        uint randomState = random.State(), crtState = crt.State();
+        var sp = Field<ClientSpGlobals>("_spGlobals").Store; bool spReady = sp.Initialized; uint spOffset = sp.Offset;
+        gameplay.World.MissionPost = true;
+        Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleSession(request));
+        gameplay.World.MissionPost = false;
+        // 생성자 중간의 이름 실패도 앞선 모드 쓰기는 유지하고 이번 실제 대여만 반납한다.
+        surface.IslandModes.ChaffMode = true; surface.IslandModes.Special = true; surface.IslandModes.Fort = true;
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x84..], reconnect ? 0u : 1);
+        Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleSession(request));
+        Assert.False(gameplay.Borrowed()); Assert.False(surface.Storage.Borrowed());
+        Assert.False(surface.IslandModes.Special); Assert.False(surface.IslandModes.Fort); Assert.False(surface.IslandModes.ChaffMode);
+        Assert.Equal(playerSnapshot, players.ToArray()); Assert.Equal(core, gameplay.CoreData.Current);
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x84..], reconnect ? 1u : 0);
+        request.CaptureCurrentHandle([0]);
+        if (!reconnect)
+        {
+            Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleSession(request));
+            Assert.False(gameplay.Borrowed()); Assert.False(surface.Storage.Borrowed());
+            request.CaptureCurrentHandle([(byte)'H', 0x80, 0]);
+        }
+        HostSession battle = game.PrepareNativeGeneralBattleSession(request);
+        Assert.Same(battle, gameplay.RequireSession()); Assert.Same(battle, Field<HostMissionRuntime>("_missionRuntime").Session);
+        Assert.Equal(core, gameplay.CoreData.Current); Assert.Equal(playerSnapshot, players.ToArray());
+        Assert.Same(surface.Storage.Pool, battle.Pool); Assert.Same(surface.IslandModes, battle.IslandModes);
+        Assert.Same(random, battle.Game); Assert.Same(crt, battle.Crt); Assert.Same(sp, battle.Sp);
+        Assert.Equal(randomState, random.State()); Assert.Equal(crtState, crt.State());
+        Assert.Equal(spReady, sp.Initialized); Assert.Equal(spOffset, sp.Offset);
+        Assert.False(battle.PriestState.Regen.ModeBlocked); Assert.False(battle.NativeLoaded);
+        var objectState = (FortObjectLoadState)typeof(HostSession).GetField("_fortState", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(battle)!;
+        Assert.False(objectState.Mission); Assert.False(objectState.Fort); Assert.False(objectState.Special); Assert.False(objectState.ChaffMode);
+        uint scope = resources.Templates.SerializationGlobals.Scope;
+        objectState.Scope = scope ^ 1; Assert.Equal(scope ^ 1, resources.Templates.SerializationGlobals.Scope); objectState.Scope = scope;
+        Assert.Equal(reconnect ? new byte[] { 0, 0xff, 0xff, 0xff } : new byte[] { (byte)'H', 0x80, 0, 0xff }, handle[..4]);
+        Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span));
+        Assert.Same(source.Tcp, pin.Network.Tcp); Assert.False(source.Released);
+        Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleSession(request));
     }
 }

@@ -25,6 +25,8 @@ public sealed class ClientNativeBattleStartingGlobals
 /// <summary>한 번의 원문 전투 진입이 보관하는 정리 전 지역값이다.</summary>
 public sealed class ClientNativeBattleStartingRequest
 {
+    /// <summary>요청을 만든 실제 새 전투/저장 복구 경로의 표식이다. Session 생성 때 현재 State7의 재접속 DWORD와 대조한다.</summary>
+    public bool Reconnect { get; init; }
     /// <summary>한 번만 캡처하는 원문 State7 지역값이다.</summary>
     public LocalMissionStartingSnapshot? Starting { get; internal set; }
     /// <summary>실제 구역 패킷을 저장했는지다.</summary>

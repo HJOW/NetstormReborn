@@ -1,9 +1,9 @@
 using Netstorm.Core.Original;
 
-// 실제 Fort prefix가 준비한 Player/Core와 장기 장치를 같은 Editor Session/Runtime에 인계한다.
+// 실제 prefix가 준비한 Player/Core와 장기 장치를 같은 Native Session/Runtime에 인계한다.
 namespace Netstorm.Client.Host;
 
-/// <summary>파일/checkpoint가 사용할 실제 기존 Editor Session의 무초기화 조립과 Game 소유권 공개다.</summary>
+/// <summary>기존 Editor와 일반 전투 Session의 무초기화 장치 조립과 Game 소유권 공개다.</summary>
 public sealed partial class ClientHostGame
 {
     /// <summary>같은 실제 prefix 뒤 단일 Session을 조립한다. 파일/World/후반 UI/최종 loaded는 실행하지 않는다. Game이 반환 Session과 Runtime의 수명을 소유한다.</summary>
@@ -22,6 +22,15 @@ public sealed partial class ClientHostGame
         if (players.Length != 9 * 180 || !_gameplay.CoreData.Players.Equals(players)
             || !_gameplay.CoreData.Current.Equals(players.Slice(180 + 0x6c, 10)))
             throw new InvalidOperationException("Editor Session의 같은 준비 Player/Core 별칭 필요");
+        return CreateNativePreparedWorldSession(null);
+    }
+
+    /// <summary>현재 준비된 Player/Surface를 재초기화하지 않고 Editor 또는 일반 전투의 같은 장기 장치에 대여한다.</summary>
+    /// <param name="battle">일반 전투의 실제 State7 요청이며 기존 Editor이면 null이다.</param>
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    private HostSession CreateNativePreparedWorldSession(ClientNativeBattleStartingRequest? battle)
+    {
+        var storage = _surfaceGlobals.Storage;
         var startup = _startup ?? throw new InvalidOperationException("Editor Session 실제 시작 자료 없음");
         var menu = _mainMenu ?? throw new InvalidOperationException("Editor Session 실제 UI 없음");
         var audio = _missionAudio ?? throw new InvalidOperationException("Editor Session 실제 장기 음향 없음");
@@ -36,16 +45,23 @@ public sealed partial class ClientHostGame
                 sharedPlayerProcesses: _surfaceGlobals.Processes, sharedTemplates: _stateResources.Templates,
                 sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals);
             // 같은 준비 factory의 일반 Fort 허용 모드를 보관하며 뒤 Editor 값 변화로 다시 추정하지 않는다.
-            session.BindExistingEditorUiEntry(_gameplay.World.Editor == 0);
+            if (battle is null) session.BindExistingEditorUiEntry(_gameplay.World.Editor == 0);
             // 파일 재선택의 이름 변경/Notify가 첫 저장을 선택하기 전에 같은 실제 작업 namespace writer를 설치한다.
             var editor = _editor ?? throw new InvalidOperationException("Editor Session 실제 작업 장부 없음");
             session.BuildTemplateSaveDevices(storage.Types, editor.Workspace.Files.Writer(), () => _stateResources.ReadOnlyForts.Value);
-            // 원문 ExistingEditor 생성 모드만 준비한다. prefix의 Player/World DWORD와 다섯 직렬화 전역은 덮지 않는다.
-            _surfaceGlobals.IslandModes.ChaffMode = true; _surfaceGlobals.IslandModes.Special = true; _surfaceGlobals.IslandModes.Fort = true;
-            session.PriestState.Regen.ModeBlocked = true;
+            // 원문 Editor는 세 Fort 모드를 켜고 일반 전투는 끈다. prefix의 Player/World DWORD와 다섯 직렬화 전역은 덮지 않는다.
+            _surfaceGlobals.IslandModes.ChaffMode = battle is null; _surfaceGlobals.IslandModes.Special = battle is null; _surfaceGlobals.IslandModes.Fort = battle is null;
+            session.PriestState.Regen.ModeBlocked = battle is null;
+            if (battle is not null) CopyNativeBattleHandle(battle);
             session.BuildTerrainPopDevices(storage.Types, assets.Shapes, storage.FactoryExecutor(), storage.Hash, storage.Spots);
             storage.BuildingSpaceState.IslandType = session.TerrainGlobals.IslandType;
-            session.BuildFortObjectDevices(storage.Types, assets.Frames, storage.FactoryExecutor(), storage.BuildingExecutor());
+            session.BuildFortObjectDevices(storage.Types, assets.Frames, storage.FactoryExecutor(), storage.BuildingExecutor(),
+                battle is null ? null : new FortObjectLoadState(_stateResources.Templates.SerializationGlobals)
+                {
+                    Mission = false, Fort = false, Special = false, ChaffMode = false,
+                    SharedFullDeck = () => _gameplay.FullDeckBox.Value,
+                    SharedFortKeepGenus = () => _gameplay.FortKeepGenus.Value,
+                });
             session.BuildIslandPostPopDevices(storage.Types, assets.Frames); session.BuildWorldGraphDevices(storage.Types);
             session.WireTerrainPostPopGraph(); session.BuildPriestWorldDevices(MakeNativePriestEffects(audio, session));
             burning = new(session, startup, _driver.Screen, storage.Types, assets.Definitions, assets.Shapes, assets.ShapeImage, audio, ColorSortInput.OwnerTables);
