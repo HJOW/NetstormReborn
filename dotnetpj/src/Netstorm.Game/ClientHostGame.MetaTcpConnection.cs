@@ -36,6 +36,26 @@ public sealed partial class ClientHostGame
         ShowNativeLoginWaiting(text);
     }
 
+    /// <summary>현재 State34·35를 같은 Game의 UDP 검색·시간·난수와 표시 장치에 연결한다.</summary>
+    public LocalMissionParentResult RunOwnedNativeMetaSearchState(uint selected)
+    {
+        if (selected is < 34 or > 35 || BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span) != selected)
+            throw new InvalidOperationException("메타 검색의 실제 현재 상태 계약");
+        var startup = _startup ?? throw new InvalidOperationException("메타 검색의 실제 설정 없음");
+        LocalUdpTransport udp = BindOwnedNativeMetaUdp();
+        var search = new ClientLocalServerSearchHooks
+        {
+            State = _localState.State, Token = _localState.LocalServerToken, SearchEnd = _localState.LocalServerSearchEnd,
+            RetryEnd = _localState.LocalServerRetryEnd, Wall = _surfaceGlobals.WallSeconds,
+            Open = () => { _ = udp.Open(unchecked((uint)_nsInfoGlobals.RootServerBroadcastPort.Value)); },
+            Broadcast = packet => { _ = udp.Broadcast(packet, unchecked((uint)_nsInfoGlobals.RootServerBroadcastPort.Value)); },
+            Progress = () => ShowNativeMetaSearchProgress("Searching for local %s server.", true),
+            Palette = () => ChangeNativeFortPalette(System.Text.Encoding.UTF8.GetBytes(startup.Configuration.PathSpec("chalPal") + '\0')),
+            ServerWindowExists = WindowsLocalServerProcess.RootServerWindowExists,
+        };
+        return ClientMetaSearchState.Run(selected, _localState.State, new() { Search = search, Random = _crtRandom });
+    }
+
     /// <summary>현재 State36의 발견 주소를 같은 Game의 UDP·TCP와 상태 저장소에 연결한다.</summary>
     public LocalMissionParentResult RunOwnedNativeMetaFoundState()
     {

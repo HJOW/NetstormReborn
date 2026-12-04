@@ -1,4 +1,5 @@
 using Netstorm.Client.Host;
+using System.Runtime.InteropServices;
 
 // Windows 로컬 서버 후보의 실제 버전 리소스와 실행 거부를 검사한다.
 namespace Netstorm.Client.Tests;
@@ -6,6 +7,14 @@ namespace Netstorm.Client.Tests;
 /// <summary>로컬 서버 실행 전 식별 경계다.</summary>
 public sealed class WindowsLocalServerProcessTests
 {
+    /// <summary>테스트용 숨긴 최상위 창을 만든다.</summary>
+    [DllImport("user32.dll", EntryPoint = "CreateWindowExW", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateWindow(uint extended, string className, string title, uint style, int x, int y, int width, int height,
+        IntPtr parent, IntPtr menu, IntPtr instance, IntPtr parameter);
+    /// <summary>테스트가 만든 창 하나를 반납한다.</summary>
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DestroyWindow(IntPtr window);
     /// <summary>검사 실행 위치에서 저장소 루트의 실제 경로를 찾는다.</summary>
     private static string? RepositoryRoot()
     {
@@ -51,5 +60,18 @@ public sealed class WindowsLocalServerProcessTests
         string copy = Path.Combine(directory, "R.exe");
         try { File.Copy(rebuilt, copy); Assert.True(WindowsLocalServerProcess.IsRebuilt(copy)); }
         finally { File.Delete(copy); Directory.Delete(directory); }
+    }
+
+    /// <summary>숨긴 최상위 창의 고유한 제목을 현재 창 목록에서 찾아낸다.</summary>
+    [Fact]
+    public void FindsHiddenRootServerTitle()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows 창 열거 검사입니다");
+        string title = "Netstorm window test " + Guid.NewGuid().ToString("N");
+        IntPtr window = CreateWindow(0, "STATIC", title, 0x80000000, 0, 0, 1, 1,
+            IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        Assert.NotEqual(IntPtr.Zero, window);
+        try { Assert.True(WindowsLocalServerProcess.WindowTitleExists(title)); }
+        finally { Assert.True(DestroyWindow(window)); }
     }
 }

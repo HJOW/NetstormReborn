@@ -115,6 +115,35 @@ public static class WindowsLocalServerProcess
     [DllImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool CloseHandle(IntPtr handle);
+    /// <summary>최상위 창 하나의 실제 핸들과 호출자 인자를 받는다.</summary>
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private delegate bool EnumWindowCallback(IntPtr window, IntPtr argument);
+    /// <summary>Windows 최상위 창들을 실제 순서로 열거한다.</summary>
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool EnumWindows(EnumWindowCallback callback, IntPtr argument);
+    /// <summary>현재 창 제목을 지정 길이의 Unicode 버퍼에 읽는다.</summary>
+    [DllImport("user32.dll", EntryPoint = "GetWindowTextW", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr window, StringBuilder text, int capacity);
+
+    /// <summary>지정한 현재 최상위 창 제목의 부분 문자열을 실제 창 목록에서 찾는다.</summary>
+    public static bool WindowTitleExists(string fragment)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(fragment);
+        if (!OperatingSystem.IsWindows()) return false;
+        bool found = false;
+        // 각 실제 창의 제목을 읽고 발견 이후에도 원문처럼 열거를 계속한다.
+        EnumWindowCallback callback = (window, _) =>
+        {
+            var title = new StringBuilder(256); _ = GetWindowText(window, title, title.Capacity);
+            if (title.ToString().Contains(fragment, StringComparison.Ordinal)) found = true;
+            return true;
+        };
+        _ = EnumWindows(callback, IntPtr.Zero); GC.KeepAlive(callback); return found;
+    }
+
+    /// <summary>원문 서버 제목을 현재 최상위 창 목록에서 찾는다.</summary>
+    public static bool RootServerWindowExists() => WindowTitleExists("Netstorm Root Server");
 
     /// <summary>실제 파일의 11.01 고정 버전·실행 파일 종류·원래 R.exe 이름을 확인한다.</summary>
     public static bool IsRebuilt(string program)

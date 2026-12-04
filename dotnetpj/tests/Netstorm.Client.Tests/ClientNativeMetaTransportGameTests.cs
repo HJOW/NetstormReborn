@@ -70,7 +70,8 @@ public sealed class ClientNativeMetaTransportGameTests
             var delay = connections.PacketDelays(); Assert.Same(ReadField<ClientSurfaceGlobals>("_surfaceGlobals"), delay.Wall!.Target);
             Assert.Same(ReadField<CrtRandom>("_crtRandom"), delay.Random!.Target);
             // 실제 발견 패킷의 발신 주소가 상태36의 IP:포트 문자열에 들어간다.
-            int peerPort = ((IPEndPoint)peer.LocalEndPoint!).Port; var listener = new TcpListener(IPAddress.Any, 0); listener.Start();
+            int peerPort = ((IPEndPoint)peer.LocalEndPoint!).Port; uint activeSearchToken = 0;
+            var listener = new TcpListener(IPAddress.Any, 0); listener.Start();
             try
             {
                 uint challengePort = (uint)((IPEndPoint)listener.LocalEndpoint).Port;
@@ -109,11 +110,31 @@ public sealed class ClientNativeMetaTransportGameTests
                         Assert.True(source.Tcp.IsOpen(11));
                     }
                 }
+                // 같은 Game의 실제 팔레트와 검색 포트로34→35 및 브로드캐스트를 진행한다.
+                connections.Registry.Disconnect(11);
+                typeof(ClientHostGame).GetMethod("PrepareNativeAssetTables", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+                typeof(ClientHostGame).GetMethod("PrepareNativeRenderer", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+                var surface = ReadField<ClientSurfaceGlobals>("_surfaceGlobals"); var colors = game.ColorSortInput;
+                colors.CaptureWithPrimary(screen.LogicalPalette, new byte[0x3800]);
+                colors.OwnerTables.Initialize(colors.Primary, surface.Storage.Types.Count, 82, new()); colors.Rebuild(0);
+                using var discovery = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+                discovery.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true); discovery.Bind(new IPEndPoint(IPAddress.Any, 0));
+                uint searchPort = (uint)((IPEndPoint)discovery.LocalEndPoint!).Port;
+                ReadField<ClientNsInfoGlobals>("_nsInfoGlobals").RootServerBroadcastPort.Value = (int)searchPort;
+                BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 34); frame.Invoke(game, null);
+                Assert.Equal(35u, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span));
+                Assert.Equal(35u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span)); Assert.True(udp.IsOpen(12));
+                activeSearchToken = connections.Registry.Cleanup().Transceivers[12]; Assert.NotEqual(0u, activeSearchToken);
+                Assert.True(SpinWait.SpinUntil(() => discovery.Poll(0, SelectMode.SelectRead), TimeSpan.FromSeconds(5)));
+                byte[] announced = new byte[32]; int received = discovery.Receive(announced);
+                Assert.Equal(12, received); Assert.Equal(0x66, announced[1]); Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(announced.AsSpan(4)));
+                Assert.Equal(ReadField<ClientLocalStateGlobals>("_localState").LocalServerToken.Value, BinaryPrimitives.ReadUInt32LittleEndian(announced.AsSpan(8)));
             }
             finally { listener.Stop(); }
             game.Dispose(); disposed = true; Assert.True(source.Released); Assert.False(source.Tcp.HasConnection(10));
             Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[10]); Assert.False(connections.Registry.Owns(token));
             Assert.Equal(0u, connections.Registry.Cleanup().Transceivers[12]); Assert.False(connections.Registry.Owns(udpToken));
+            Assert.False(connections.Registry.Owns(activeSearchToken));
             Assert.Throws<ObjectDisposedException>(() => source.SharedNetwork());
         }
         finally { if (!disposed) game.Dispose(); }

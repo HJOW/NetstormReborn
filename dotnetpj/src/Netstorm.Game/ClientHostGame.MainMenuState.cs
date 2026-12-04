@@ -100,6 +100,7 @@ public sealed partial class ClientHostGame
                     NativeFortParentKind.MetaLogin => ClientMetaLoginState.Run(BindNativeMetaLoginGlobals(), BindNativeMetaLoginHooks()),
                     NativeFortParentKind.MetaConnected => RunOwnedNativeMetaConnectedState(selected),
                     NativeFortParentKind.MetaPeer => RunOwnedNativeMetaPeerState(),
+                    NativeFortParentKind.MetaSearch => RunOwnedNativeMetaSearchState(selected),
                     NativeFortParentKind.MetaFound => RunOwnedNativeMetaFoundState(),
                     NativeFortParentKind.MetaLaunch => RunOwnedNativeMetaLaunchState(),
                     NativeFortParentKind.MetaLocalAddress => RunOwnedNativeMetaLocalAddressState(),
@@ -133,7 +134,7 @@ public sealed partial class ClientHostGame
                 CompleteNativeEditorInstall();
             return;
         }
-        if (next != 3 && next is not (>= 36 and <= 38) && next is not (>= 20 and <= 33) && next is not (>= 39 and <= 42) && !(next == 4 && _nativeStateDispatcher is not null)
+        if (next != 3 && next is not (>= 20 and <= 38) && next is not (>= 39 and <= 42) && !(next == 4 && _nativeStateDispatcher is not null)
             && !ShouldPollNativeMeta(_surfaceGlobals.Storage.OwnerMode.Challenge,_localState.MetaRebuild.Value,_localState.MetaRefresh.Value)) return;
         if (_nativeEditorTransport?.Dispatch.Registrations.ConnectionCallbackActive() == true) throw new InvalidOperationException("현재 Editor 패킷 callback 안의 Native Poll 금지");
         EnsureNativeStateDispatcher().Poll();
