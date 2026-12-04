@@ -1,14 +1,14 @@
 // 렌더러 전용 MessagePort의 고정 TCP/UDP 연산만 실제 Node 소켓에 연결한다. Node 객체/경로/임의 실행은 넘기지 않는다.
 // 사용: 검증된 최상위 문서에만 넘긴 MessagePortMain으로 생성하고 문서/앱 반납에서 dispose 완료를 기다린다.
 'use strict';
-const {RootSocketDevice}=require('./root-socket-device.js'); // 같은 실제 LAN TCP·부분 IO/최종 OS 닫힘 구현이다.
+const {RootSocketDevice}=require('./root-socket-device.js'); // 같은 실제 LAN TCP/UDP·부분 IO/최종 OS 닫힘 구현이다.
 const {resolveLanIpv4Name}=require('./lan-name-resolver.js'); // OS 이름 조회는 현재 문서의 고정 연산에서만 실행한다.
 // 원문의 정상22+pending31과 listener를 수용하되 악성 요청의 무한 자원 생성을 막는다.
 const SOCKET_LIMIT=64, REQUEST_LIMIT=64, BYTE_LIMIT=100000, READ_LIMIT=65535;
 const DATAGRAM_LIMIT=4096; // Client UDP의 단일 수신/송신 물리 상한이며 TCP 스트림 크기와 구별한다.
 // 실제 고정 메시지 키만 받는다. prototype/클래스/여분 필드는 Node 인자로 전달하지 않는다.
 function shape(value,keys) { return value&&typeof value==='object'&&!Array.isArray(value)&&Object.getPrototypeOf(value)===Object.prototype&&Object.keys(value).length===keys.length&&keys.every((key)=>Object.hasOwn(value,key)); }
-// 게임 포트는 원문의 유효 WORD 범위이며 bind0은 renderer에 제공하지 않는다.
+// TCP 게임 포트/UDP 목적지 포트는 유효 WORD 비영 범위다. UDP bind만 별도로0을 허용한다.
 function portNumber(value) { if(!Number.isInteger(value)||value<1||value>65535)throw new RangeError('LAN 포트는 1~65535 정수여야 합니다.');return value; }
 // Client bind의 실제 네 BYTE만 허용하고 wildcard 또는 LAN IPv4를 정규 문자열로 만든다.
 function bindAddress(bytes) { if(!(bytes instanceof Uint8Array)||bytes.length!==4)throw new RangeError('LAN bind IPv4 네 BYTE 필요');const[a,b]=bytes;if(!bytes.every((value)=>value===0)&&!(a===127||a===10||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===169&&b===254)))throw new RangeError('LAN bind는 wildcard/사설/link-local IPv4여야 합니다.');return Array.from(bytes).join('.'); }
@@ -78,7 +78,7 @@ class LanSocketSession {
                 if(message.op!=='status'&&message.op!=='close'&&message.op.startsWith('udp')!==this.#datagrams.has(message.socket))throw new TypeError('LAN TCP/UDP 소켓 종류가 연산과 다릅니다.');
                 if(message.op==='status')result=this.#state(socket);
                 else if(message.op==='close'){this.#sockets.delete(message.socket);this.#datagrams.delete(message.socket);this.#close(socket);result={closed:true};}
-                else if(message.op==='udpRead'){const bytes=new Uint8Array(message.size),source=new Uint8Array(20),count=socket.receiveDatagram(bytes,source);result={count,error:socket.lastError(),bytes:count>0?bytes.slice(0,count):new Uint8Array(0),source:source[0]===2?source:null};}
+                else if(message.op==='udpRead'){const bytes=new Uint8Array(message.size),source=new Uint8Array(20),count=socket.receiveDatagram(bytes,source),error=socket.lastError();result={count,error,bytes:count>0?bytes.slice(0,count):count<0&&error===10040?bytes:new Uint8Array(0),source:source[0]===2?source:null};} // WSAEMSGSIZE도 recvfrom이 덮은 물리 접두는 후속 종료 통지를 위해 돌려준다.
                 else if(message.op==='udpSendTo'||message.op==='udpWrite'){const count=message.op==='udpSendTo'?await socket.sendTo(message.bytes,udpAddress(message.address)):socket.send(message.bytes);result={count,error:socket.lastError()};}
                 else if(message.op==='accept'){if(this.#sockets.size+this.#opening.size>=SOCKET_LIMIT)throw new RangeError('LAN 소켓 수 상한');const accepted=socket.accept();result=accepted.result===1?{count:1,...this.#publish(accepted.device)}:{count:accepted.result,error:socket.lastError()};}
                 else if(message.op==='read'){const bytes=new Uint8Array(message.size),count=socket.receive(bytes);result={count,error:socket.lastError(),bytes:count>0?bytes.slice(0,count):new Uint8Array(0)};}

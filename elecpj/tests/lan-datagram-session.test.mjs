@@ -39,7 +39,7 @@ test('UDP 짧은 수신은10040으로 한 패킷만 버리고 후속 패킷과 �
     const s=scene(t),a=await open(s),b=await open(s);
     assert.equal((await s.call({op:'udpSendTo',socket:a.socket,bytes:Uint8Array.of(1,2,3),address:address(b)})).value.count,3);
     assert.equal((await s.call({op:'udpSendTo',socket:a.socket,bytes:Uint8Array.of(9),address:address(b)})).value.count,1);
-    const short=await receive(s,b.socket,2);assert.equal(short.count,-1);assert.equal(short.error,10040);
+    const short=await receive(s,b.socket,2);assert.equal(short.count,-1);assert.equal(short.error,10040);assert.deepEqual([...short.bytes],[1,2]);
     const next=await receive(s,b.socket,2);assert.equal(next.count,1);assert.equal(next.error,10040);assert.deepEqual([...next.bytes],[9]);
     const write=await s.call({op:'udpWrite',socket:a.socket,bytes:Uint8Array.of(1)});assert.equal(write.ok,true);assert.equal(write.value.count,-1);assert.equal(write.value.error,10039);
 });
