@@ -51,6 +51,12 @@ export function createEditorExtensions(host) {
         'client.assertCanDispose': assertCanDispose,
         'client.dispose': dispose,
         'client.prepareQuit': dispose,
+        // 일반 메타 실패의 실제 next3을 기존 메뉴/Fort 준비 부모가 한 번 소비한다. 미선택 때 파일 owner를 만들지 않는다.
+        'state.pollMainMenu': (app) => {
+            const current=state(app);if(current.error)throw current.error;
+            if(!app._clientSoundPlayer){current.audioTask??=app._prepareCampaignAudio().catch((error)=>{current.error=error;});return true;} // 실제 음향 준비 동안 원래 next3과 현재 State를 보존한다.
+            return current.state.pollMainMenu();
+        },
         // 최초 시작 제목은 기존 경로에 남기고 실제 Native42가 보유한 표시/캡처만 계속한다.
         'title.complete': (app) => netstormNativeTitle(app)?.finish() ?? false,
         'title.frameExclusive': (app) => netstormNativeTitle(app)?.waiting() ?? false,

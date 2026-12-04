@@ -13,6 +13,8 @@ import {ClientLanNsInfoGlobals} from '../src/network/client-lan-ns-info-globals.
 import {createElectronPlatform} from '../src/platform/game-platform.js'; // 실제 종료/편집/네트워크 합성도 같은 앱에서 검사한다.
 import {retireNetstormStateWorld} from '../../webpj/www/core/netstorm-state-world.js'; // 준비용 이전 World를 실제 반납 경계로 정리한다.
 import {MemoryColorMapFiles} from '../../webpj/www/core/color-map-files.js'; // 표시 캐시는 기존 fixture와 동일한 실제 메모리 저장소를 사용한다.
+import {AppState} from '../../webpj/www/netstorm.js'; // 실제 공유 프레임의 메인 메뉴/Guide 분기를 선택한다.
+import {Settings} from '../../webpj/www/platform/settings.js'; // 음향 준비는 실제 기본 설정 owner를 읽는다.
 // 실사용 main의 소켓/파일/worker를 같은 유계 검사 범위에서 빌린다.
 const require=createRequire(import.meta.url),{LanSocketSession}=require('../main/lan-socket-session.js'),{RootSocketDevice}=require('../main/root-socket-device.js'),{LocalRootService}=require('../main/local-root-service.js'),{ClientRootServerListFile}=require('../main/client-root-server-list.js'),{ClientPacketRecordFiles}=require('../main/client-packet-record.js');
 // Node MessagePort 사건의 data만 Electron과 같은 외형으로 전달한다.
@@ -21,7 +23,8 @@ function mainPort(port) { const listeners=new Map();return{on:(name,fn)=>{const 
 async function until(read) { const end=performance.now()+15000;while(performance.now()<end){const value=await read();if(value)return value;await new Promise((resolve)=>setTimeout(resolve,3));}throw new Error('자연 Client 실제 진행 기한 초과'); } // 각 순회에 실제 소켓/worker 콜백 기회를 준다.
 // 실제 앱·기존 Fort 전체 설치·같은 파일/포트 장치를 준비하고 Player/Core 성공 비트는 직접 쓰지 않는다.
 function scene(t,combined=false) {
-    let records,list,deliver;const sessions=[],host={resetAll:()=>{throw new Error('선택하지 않은 초기화');},quit:()=>{throw new Error('선택하지 않은 창 종료');},display:{read:()=>({width:1280,height:720}),apply:()=>{throw new Error('선택하지 않은 화면 변경');}},storage:Object.fromEntries(['getItem','setItem','removeItem'].map((name)=>[name,()=>{throw new Error('선택하지 않은 저장 장치:'+name);}])),lan:{open:(token)=>deliver(token)},packetRecord:{open:(...args)=>records.open(...args),write:(...args)=>records.write(...args),close:(...args)=>records.close(...args)},rootServers:{load:()=>list.load(),save:(rows)=>list.save(rows)}},extensions=createNetworkClientExtensions(host),s=netstormEditorInstallScene(t,'TEST01',0,()=>{},{platform:combined?{...createElectronPlatform(host),createColorMapFiles:()=>new MemoryColorMapFiles()}:{kind:'electron',capabilities:{canQuit:true},extensions}}),{app}=s,view={crypto:globalThis.crypto,location:{origin:'netstorm-app://game'},listeners:new Set(),addEventListener:(_name,listener)=>view.listeners.add(listener),removeEventListener:(_name,listener)=>view.listeners.delete(listener)};app._root.ownerDocument.defaultView=view;records=new ClientPacketRecordFiles(s.metadataRoot);list=new ClientRootServerListFile(s.metadataRoot,fileURLToPath(new URL('../../originals/d',import.meta.url)));
+    let records,list,deliver;const sessions=[],host={editorFiles:{root:()=>{throw new Error('실제 파일 장치 준비 전');}},savedState:{path:()=>{throw new Error('실제 저장 장치 준비 전');}},resetAll:()=>{throw new Error('선택하지 않은 초기화');},quit:()=>{throw new Error('선택하지 않은 창 종료');},display:{read:()=>({width:1280,height:720}),apply:()=>{throw new Error('선택하지 않은 화면 변경');}},storage:Object.fromEntries(['getItem','setItem','removeItem'].map((name)=>[name,()=>{throw new Error('선택하지 않은 저장 장치:'+name);}])),lan:{open:(token)=>deliver(token)},packetRecord:{open:(...args)=>records.open(...args),write:(...args)=>records.write(...args),close:(...args)=>records.close(...args)},rootServers:{load:()=>list.load(),save:(rows)=>list.save(rows)}},extensions=createNetworkClientExtensions(host),s=netstormEditorInstallScene(t,'TEST01',0,()=>{},{platform:combined?{...createElectronPlatform(host),createColorMapFiles:()=>new MemoryColorMapFiles()}:{kind:'electron',capabilities:{canQuit:true},extensions}}),{app}=s,view={crypto:globalThis.crypto,location:{origin:'netstorm-app://game'},listeners:new Set(),addEventListener:(_name,listener)=>view.listeners.add(listener),removeEventListener:(_name,listener)=>view.listeners.delete(listener)};app._root.ownerDocument.defaultView=view;records=new ClientPacketRecordFiles(s.metadataRoot);list=new ClientRootServerListFile(s.metadataRoot,fileURLToPath(new URL('../../originals/d',import.meta.url)));
+    host.editorFiles=s.host.editorFiles;host.savedState=s.savedState; // 같은 fixture가 준비한 실제 보호 파일/저장 장치를 지연 소비자에 연결한다.
     deliver=async(token)=>{const {port1,port2}=new MessageChannel();sessions.push(new LanSocketSession(mainPort(port1)));for(const listener of [...view.listeners])listener({source:view,origin:view.location.origin,data:{type:'netstorm:lan-port',token},ports:[port2]});}; // 보호 인계 모양만 어댑트하며 실제 소켓 응답/접속 상태는 main이 결정한다.
     const owner=app.platform.extensions.invoke('client.ready',()=>assert.fail('실제 Client ready 누락'),app),unsupported=()=>{throw new Error('이 검사에서 선택하지 않은 실제 메타 UI');},ui=Object.fromEntries(['progress','request','processState','tell','refreshInfo','recreateHud','battleState','chatReceive'].map((name)=>[name,unsupported]));
     return{...s,host,owner,view,ui,step:(runtime)=>{app._gameClock.captureFrame();runtime.pump();},finish:async()=>{await owner.dispose();await Promise.all(sessions.map((session)=>session.dispose()));records.dispose();}};
@@ -149,6 +152,61 @@ test('실제 Root21→22→23/0Fh→24→25→26/1Ch→27은 같은 Client의 �
         assert.equal(runtime.sharedNetwork().tcp.isOpen(10),false);assert.equal(runtime.sharedNetwork().tcp.isOpen(11),true); // Root 조회의 실제 일회 응답/닫힘과 Challenge의 지속 소켓을 구별한다.
         assert.ok(fs.existsSync(path.join(s.metadataRoot,'Saves','!rootservers.dat')));assert.ok(frames.events.includes('Contacting Root Server.'));assert.ok(frames.events.includes('Contacting Challenge Server.'));
     }finally{await s.finish();await root.service.stop();}
+});
+
+test('실제 메타 실패20의 다음3은 일반 Fort/Native 메뉴로 인계되고 다음 프레임4까지 같은 상태를 확정한다',async(t)=>{
+    const s=scene(t,true),root=await runningRoot(s),frames=prepareNetworkFrames(s,root),app=s.app;
+    try {
+        const driver=await s.owner.activateState(frames.ui),runtime=await s.owner.ensureMeta(),state=app._clientLocal.state();
+        app._gameData.set('intro',1);app._gameData.set('WelcomeGiven',1);app._state=AppState.MAIN_MENU;
+        assert.equal(await runtime.connect('127.0.0.1',root.port,1),true);await until(()=>runtime.sharedNetwork().tcp.status(11)>0);
+        state.next[0]=20;await frames.frame();assert.equal(state.phase[0],20);assert.equal(state.next[0],3);assert.equal(driver.destination(),3);
+        await frames.frame();assert.equal(state.phase[0],3);assert.equal(state.old[0],20);assert.equal(state.next[0],4);assert.equal(app._campaignWorld,null);
+        assert.equal(app._surfaceStorage.ownerMode.fort,true);assert.equal(Number(app._surfaceStorage.ownerMode.challenge),0);assert.equal(app._clientGameplay.world.editor,0);assert.equal(app._clientGameplay.player.fortMode,true);
+        assert.equal(app._clientGameplay.server().value,true);assert.equal(app._clientGameplay.boss().value,true);assert.equal(runtime.sharedNetwork().tcp.isOpen(11),false);
+        assert.equal(app._clientFort.current(),'');assert.equal(app._clientFort.pending(),'');assert.equal(driver.active(),false);
+        await frames.frame();assert.equal(state.phase[0],4);assert.equal(state.old[0],3);assert.equal(state.next[0],0);assert.equal(driver.destination(),0);
+        assert.equal(app.platform.extensions.invoke('state.poll',()=>assert.fail('실제 Poll 누락'),app),false);
+        await app.platform.extensions.invoke('client.dispose',()=>assert.fail('실제 Client 반납 누락'),app);
+    }finally{await s.finish();await root.service.stop();}
+});
+
+test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
+    const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
+    try {
+        const driver=await s.owner.activateState(frames.ui),state=app._clientLocal.state();app._state=AppState.MAIN_MENU;
+        state.next[0]=27;app._gameClock.captureFrame();await driver.poll();
+        app._clientGuide.begin('Tutorial1');app._clientGuide.run();app._clientGuide.run();
+        const request=app._clientGuide.fortRequest(),guide=app._clientGuide.current();assert.equal(state.next[0],7);assert.equal(driver.destination(),7);assert.equal(request.consumed,false);
+        await frames.frame();assert.equal(request.consumed,true);assert.equal(app._clientGuide.current().runtime,guide.runtime);assert.equal(app._clientGuide.current().script,guide.script);assert.ok(app._campaignWorld);assert.equal(app._campaignWorld.connecting,true);assert.equal(driver.active(),false);assert.equal(driver.destination(),0);
+        assert.equal(state.phase[0],8);assert.equal(state.old[0],7);assert.equal(state.next[0],9);
+    }finally{await s.finish();}
+});
+
+test('메타 메뉴 복귀는 실제 음향 준비 동안 next3을 보유하고 준비 뒤 Native 앞단을 한 번 실행한다',async(t)=>{
+    const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;let release;
+    const gate=new Promise((resolve)=>{release=resolve;});
+    try {
+        const driver=await s.owner.activateState(frames.ui),state=app._clientLocal.state(),prepare=app._prepareCampaignAudio.bind(app);let preparing,calls=0;
+        app._gameData.set('intro',1);app._gameData.set('WelcomeGiven',1);state.next[0]=20;app._gameClock.captureFrame();await driver.poll();app._clientSoundPlayer=null;app._settings=new Settings(); // 저장 장치 없는 실행의 실제 메모리 기본값이다.
+        app._prepareCampaignAudio=()=>{calls++;preparing=gate.then(prepare);return preparing;}; // 실제 비활성 음향 장치 생성은 유지하고 준비 시점만 지연한다.
+        const poll=()=>app.platform.extensions.invoke('state.poll',()=>assert.fail('실제 Poll 누락'),app);
+        assert.equal(poll(),true);assert.equal(poll(),true);assert.equal(calls,1);assert.equal(state.phase[0],20);assert.equal(state.next[0],3);assert.equal(state.current[0],0);
+        release();await preparing;assert.ok(app._clientSoundPlayer);assert.equal(poll(),true);assert.equal(state.phase[0],3);assert.equal(state.next[0],4);assert.equal(poll(),true);assert.equal(state.phase[0],4);assert.equal(calls,1);
+    }finally{release();await app.platform.extensions.invoke('client.dispose',()=>{},app);await s.finish();}
+});
+
+test('실제1Dh 버전 거부12는 같은 Raw 확정 뒤 메타 Poll 소유권을 반납하고 다음 예약을 합성하지 않는다',async(t)=>{
+    const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
+    try {
+        const driver=await s.owner.activateState(frames.ui),runtime=await s.owner.ensureMeta(),state=app._clientLocal.state();app._gameData.setInt('suppressVersionMessage',0);
+        state.next[0]=23;app._gameClock.captureFrame();await driver.poll();
+        runtime.dispatch.invokeDirect(0x1d,0,null,Buffer.from('011d0d000b004e000403020106','hex'));await driver.pending();
+        assert.equal(state.phase[0],12);assert.equal(state.old[0],23);assert.equal(state.phase[14],0);assert.equal(state.next[0],0);assert.equal(app._clientSubscriber.mySubscriber().value,0x01020304);
+        assert.ok(app._tellDialog);assert.equal(app._tellDialog.closed,false); // 실제 Native 버전 안내 창이 열려야 한다.
+        assert.equal(driver.active(),false);assert.equal(driver.destination(),0);assert.equal(s.owner.pollState(),false);
+        assert.equal(app.platform.extensions.invoke('state.poll',()=>assert.fail('실제 Poll 누락'),app),false);
+    }finally{await s.finish();}
 });
 
 test('검색은 실제 Client CRT를 빌리고 설정 해석은 현재 NSInfo 포트를 갱신하며 누락 때 보존한다',async(t)=>{

@@ -30,6 +30,8 @@ export class NetstormNetworkState {
     }
     // 실제 phase/current/next 또는 메타 장면이 있을 때만 이 상태 owner가 프레임을 맡는다.
     active() { this.#live();const state=this.#local.state();return Boolean(this.#pending||this.#client.surfaceStorage().ownerMode.challenge||metaState(state.phase[0])||metaState(state.current[0])||metaState(state.next[0])); }
+    // 같은 메타 수명이 예약한 범위 밖 next만 알려준다.12는 원문 공통 확정이므로 이 Raw owner가 처리한다.
+    destination() { this.#live();if(this.#pending||!this.active())return 0;const selected=this.#local.state().next[0];return selected&&!metaState(selected)&&selected!==12?selected:0; }
     // 수신 FIFO는 이 실제 Run 완료를 기다리며 가짜 완료/별도 상태 번호를 만들지 않는다.
     pending() { this.#live();return this.#pending; }
     // 같은 원문 immediate만 기록한다.

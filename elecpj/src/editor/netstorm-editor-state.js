@@ -227,6 +227,14 @@ export class NetstormEditorState {
     // 실제 진단/IME 경계는 같은 현재 모달의 토큰만 읽는다.
     scenarioDialog() { return this.#active?.scenarioUi?.current() ?? 0; }
 
+    // 메타 실패가 예약한 실제 next3을 같은 Native 메뉴 부모에 맡긴다. 별도 State 요청이나 공통 확정을 만들지 않는다.
+    pollMainMenu() {
+        const app=this.#live();if(this.#polling)throw new Error('앱 메뉴 State Poll 재진입');
+        if(this.#context.local.state().next[0]!==3)throw new Error('메타 복귀의 실제 next3 계약');
+        if(app._campaignWorld?.session().connectionCallbackActive())return false;
+        this.#mainMenuPending=true;return this.poll();
+    }
+
     // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.
     poll() {
         const app = this.#live(), next = this.#context.local.state().next[0];
@@ -243,7 +251,7 @@ export class NetstormEditorState {
                 });
             } finally { this.#polling = false; }
         }
-        if (next !== 1 && next !== 2 && !(next >= 39 && next <= 42) && !(next === 3 && this.#active?.world === app._campaignWorld) && !(next === 4 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld))) return false;
+        if (next !== 1 && next !== 2 && !(next >= 39 && next <= 42) && !(next === 3 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld)) && !(next === 4 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld))) return false;
         if (app._campaignWorld?.session().connectionCallbackActive()) return false;
         this.#polling = true;
         try {

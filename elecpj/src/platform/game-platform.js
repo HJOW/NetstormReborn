@@ -44,7 +44,17 @@ export function createElectronPlatform(host = electronHost()) {
     // CPP Client 소멸자의 DisposeMods→ShutdownDevices→menu.reset 순서다. 같은 Player/시계가 살아 있을 때 Editor도 반납하고 OS 완료는 기다린다.
     const dispose=(app)=>{assertCanDispose(app);app._mods?.end('destroy');const pending=network['client.dispose']?.(app);editor['client.dispose']?.(app);return pending;};
     // 네트워크가 맡지 않은 실제 편집 Poll만 같은 위치에서 실행한다. Promise의 진릿값으로 소비 여부를 추정하지 않는다.
-    const poll=(app)=>{const selected=network['state.poll']?.(app)??false;return selected?.then?selected.then((handled)=>handled||editor['state.poll']?.(app)||false):selected||editor['state.poll']?.(app)||false;};
+    const poll=(app)=>{
+        const destination=network['network.stateDestination']?.(app)??0; // 실제 현재 메타가 예약한 같은 next만 다른 Native 부모에 넘긴다.
+        if(destination===3){if(typeof editor['state.pollMainMenu']!=='function')throw new Error('메타 복귀의 실제 메뉴 부모 미연결');return editor['state.pollMainMenu'](app);}
+        if(destination===7){
+            if(editor['state.poll']?.(app))return true;
+            if(!app._campaignWorld&&app._clientGuide?.pending().pending())return false; // World 없는 실제 Guide 요청은 공유 앱의 기존 State7 부모가 소비한다.
+            throw new Error('메타 인계의 실제 Guide/World State7 부모 미연결');
+        }
+        if(destination)throw new Error('메타 인계의 실제 Native 부모 미연결:'+destination);
+        const selected=network['state.poll']?.(app)??false;return selected?.then?selected.then((handled)=>handled||editor['state.poll']?.(app)||false):selected||editor['state.poll']?.(app)||false;
+    };
     // 비동기 Native 배송 중 종료는 실제 callback 복귀를 기다린 뒤 동일 세대의 정리를 시작한다.
     const prepareQuit=(app)=>{const connections=app._clientConnections,local=app._clientLocal,pending=network['client.awaitCallbacks']?.(app);if(!pending)return dispose(app);return pending.then(()=>{if(app._clientConnections!==connections||app._clientLocal!==local)throw new Error('종료 대기 중 자연 Client 교체');return dispose(app);});};
     return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'state.poll':poll, 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit }, createColorMapFiles: () => createColorMapFiles(host) };

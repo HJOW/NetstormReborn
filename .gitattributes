@@ -2752,3 +2752,9 @@ elecpj/tools/local-server-launch-probe.cpp text eol=lf
 elecpj/tests/fixtures/local-connection-state-cpp-20261204.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
 elecpj/tests/fixtures/local-connection-state-cpp-20261204.tsv.json text eol=lf
 elecpj/tools/local-connection-state-probe.cpp text eol=lf
+
+# E1734 CPP1Dh의 빈 마지막 로그 열과 원문 출력/출처 해시를 체크아웃 사이에도 보존한다.
+elecpj/tests/fixtures/challenge-reply-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/challenge-reply-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/challenge-reply-probe.cpp text eol=lf
+elecpj/tools/challenge-reply-oracle.mjs text eol=lf
