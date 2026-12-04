@@ -2592,3 +2592,4 @@ cpppj/src/client/UberMeta.inc	Netstorm.Game/ClientHostGame.MetaWorld.cs	8defb347
 cpppj/src/client/NativeMetaObjectInput.cpp	Netstorm.Client/NativeMetaObjectInput.cs	bcf8a66311d15a70a63185f6e4830777d64d8f88	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaConnectionState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaSearchState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
+cpppj/src/client/NativeMetaConnectedState.cpp	Netstorm.Client/ClientMetaConnectedState.cs	71636c9574801ce4f288783fcd32f1fea03fdc5a	port
