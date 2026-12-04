@@ -238,7 +238,9 @@ public sealed partial class RawGameAuxState
     public uint EdgeFarmType { get; set; } = 121u;
 
     /// <summary>00542654의 현재 공백·육지·분할 범위에 속한 생성 값이며 같은 주소를 둔다.</summary>
-    public int WorldGeyserMargin { get; set; } = 2;
+    public int WorldGeyserMargin { get => WorldGeyserMarginBox.Value; set => WorldGeyserMarginBox.Value = value; }
+    /// <summary>지형 성장·간헐천 배치가 같은 현재00542654를 읽고 쓰는 실제 signed DWORD다.</summary>
+    public IntBox WorldGeyserMarginBox { get; } = new() { Value = 2 };
 
     /// <summary>005411e8·00541338·005411ec·0054133c의 현재 나무 둘·유적·나무 셋·기념물 순서다.</summary>
     public uint[] WorldDecorationTypes { get; } = [100u, 184u, 101u, 185u];

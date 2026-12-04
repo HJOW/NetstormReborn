@@ -1098,8 +1098,8 @@ cpppj/src/o/RawCarrierPostPop.h	Netstorm.Core/Original/RawCarrierPostPop.cs	0a67
 cpppj/src/o/RawCarrierPostPop.h	Netstorm.Core/Original/RawSurfaceStorage.Resources.cs	bd2941f45080bdd3254baaa727a14ac4137d64cf	port
 cpppj/src/o/RawCarrierPreDestroy.cpp	Netstorm.Core/Original/RawCarrierPreDestroy.cs	88743a5a69d05ae9a038f4abe1dd45ceaebfea6f	L1
 cpppj/src/o/RawCarrierPreDestroy.h	Netstorm.Core/Original/RawCarrierPreDestroy.cs	88743a5a69d05ae9a038f4abe1dd45ceaebfea6f	L1
-cpppj/src/o/RawCentralIsland.cpp	Netstorm.Core/Original/RawCentralIsland.cs	9cb0547f5488d69fecc11fc3eb0eb591507140ec	port
-cpppj/src/o/RawCentralIsland.h	Netstorm.Core/Original/RawCentralIsland.cs	9cb0547f5488d69fecc11fc3eb0eb591507140ec	port
+cpppj/src/o/RawCentralIsland.cpp	Netstorm.Core/Original/RawCentralIsland.cs	9cb0547f5488d69fecc11fc3eb0eb591507140ec	session
+cpppj/src/o/RawCentralIsland.h	Netstorm.Core/Original/RawCentralIsland.cs	9cb0547f5488d69fecc11fc3eb0eb591507140ec	session
 cpppj/src/o/RawChallengeState.cpp	Netstorm.Core/Original/RawChallengeState.cs	6c50644e6130630715d4221d356ef4908de7a2c5	port
 cpppj/src/o/RawChallengeState.h	Netstorm.Core/Original/RawChallengeState.cs	6c50644e6130630715d4221d356ef4908de7a2c5	port
 cpppj/src/o/RawChatManagerPrefix.cpp	Netstorm.Core/Original/RawChatManagerPrefix.cs	2ede402738f34e759293df90663c01f4efdd5604	port
@@ -2779,3 +2779,5 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/ClientLocalClockSynchron
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Client/ClientLocalClockSynchronization.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.ClockSynchronization.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralBattleOptions.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralBattleTerrain.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Game/ClientHostGame.BattleTerrain.cs	798369eb46de2ba2c23119c185804a6c37822863	session

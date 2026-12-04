@@ -27,6 +27,7 @@ public sealed class ClientNativeMetaEnterGameTests
     [InlineData(false, false, 1)]
     [InlineData(false, false, 2)]
     [InlineData(false, false, 3)]
+    [InlineData(false, false, 4)]
     public void FrameEntersMetaWorldAndSearches(bool reconnect, bool failModules, int zoneCase)
     {
         using var temp = new EditorTempRoot();
@@ -173,12 +174,13 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleModules(battle));
         Assert.Throws<InvalidOperationException>(() => game.InstallNativeGeneralBattleZone(battle));
         Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleOptions(battle));
+        Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleTerrain(battle));
         Assert.Throws<InvalidOperationException>(() => battle.GeneralBattleOptions);
         Assert.False(burning.ConstructionPrepared); Assert.False(battle.NativeLoaded);
         Assert.Throws<InvalidOperationException>(() => game.PrepareNativeDevastationWorld());
         Assert.Throws<InvalidOperationException>(() => battle.Load(new()));
         Assert.Throws<InvalidOperationException>(() => battle.WithEditorPrefixUi(() => Assert.Fail("일반 전투에서 Editor prefix를 호출하면 안 된다")));
-        bool zoneHost = zoneCase is 1 or 3;
+        bool zoneHost = zoneCase is 1 or 3 or 4;
         using var transport = game.BindNativeCampaignTransport(battle, Field<HostMissionRuntime>("_missionRuntime"), pin.Network, zoneHost ? CompositeTransportRole.LanHost : CompositeTransportRole.LanClient);
         Assert.Same(source.Tcp, transport.SharedNetwork().Tcp); Assert.Same(source.Udp, transport.SharedNetwork().Udp);
         Assert.Same(source, transport.SharedNetwork().Lifetime); Assert.Same(transport, battle.CampaignTransport.Transport);
@@ -221,10 +223,28 @@ public sealed class ClientNativeMetaEnterGameTests
             options.ClearTypes(); Assert.All(gameplay.GameAux.TypeUse, value => Assert.Equal(0, value)); Assert.Equal(optionRandom, battle.Game.State());
             gameplay.Energy.RadiusSquared = 625; Assert.Equal(625f, gameplay.ManaRadiusSquared);
             gameplay.ManaRadiusSquared = 156.25f; Assert.Equal(156.25f, gameplay.Energy.RadiusSquared);
+            gameplay.GameAux.GeyserType = selected;
+            if (!reconnect && zoneCase is 0 or 4)
+            {
+                // 실제 Native 중앙섬은 같은 범위/군도 전역·공간 해시와 Graph를 사용하며 준비 자체는 지형/난수를 만들지 않는다.
+                if (zoneCase == 4) { gameplay.Authority.Server = true; gameplay.Authority.Boss = true; gameplay.GameAux.TerrainEnabled = 0; }
+                Assert.Throws<InvalidOperationException>(() => battle.BuildGeneralBattleCentralIsland(new byte[] { 3, 1, 0, 0, 0, 0 }));
+                uint islandCount = battle.TerrainBinding!.Islands.Count(); var beforeTerrainRandom = battle.Game.State();
+                game.PrepareNativeGeneralBattleTerrain(battle);
+                Assert.Equal(islandCount, battle.TerrainBinding.Islands.Count()); Assert.Equal(beforeTerrainRandom, battle.Game.State());
+                Assert.Throws<InvalidOperationException>(() => game.PrepareNativeGeneralBattleTerrain(battle));
+                byte[] central = [3, 1, 0, 0, 0, 0]; ChunkRect bounds = surface.Construction.PlayerBounds().OriginPlacement(central);
+                battle.BuildGeneralBattleCentralIsland(central);
+                Assert.True(battle.TerrainBinding.Islands.Count() > 0); Assert.Contains(surface.Storage.Hash.BorrowEntries(0), sid => sid != 0);
+                Assert.Equal((float)(bounds.Left + bounds.Right) * 8, gameplay.GameAux.CentralPosition[0]);
+                Assert.Equal((float)(bounds.Top + bounds.Bottom) * 8, gameplay.GameAux.CentralPosition[1]);
+                Assert.Equal(zoneCase == 4 ? 0u : 1u, gameplay.GameAux.Archipelago);
+                if (zoneCase == 4) Assert.True(battle.IslandResidences.Count > 0);
+            }
         }
         Assert.False(battle.EditorCheckpointReady); Assert.False(battle.EditorWorldLoaded);
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span)); Assert.NotEqual(8u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));
-        if (zoneCase == 0) return;
+        if (zoneCase is 0 or 4) return;
         gameplay.Subscribers!.MySubscriber.Value = 0x11223344; gameplay.Authority.Server = false; gameplay.Authority.Boss = false;
         gameplay.GameAux.TerrainEnabled = 1; local.CaptureEnd.Value = 0;
         local.ZoneStorage.Span[4..].Fill(0xe5); players.Span.Slice(2 * 180 + 12, 32).Fill(0xa6);

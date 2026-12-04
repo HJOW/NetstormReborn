@@ -43,7 +43,7 @@ public sealed partial class HostSession
             Island = (owner, region) => RawFortTerritorySave.FindFortTerritoryIsland(IslandRecords, OwnerMode.Fort, unchecked((int)owner), region),
             Place = finish.PlaceRandom,
         });
-        CreateEditorIslandPopulation(surface, finish, refreshProduction).Populate(0);
+        CreateNativeIslandPopulation(surface, finish, refreshProduction).Populate(0);
         if (created != 0)
         {
             if (created > ushort.MaxValue || created >= Pool.Capacity)
@@ -53,7 +53,7 @@ public sealed partial class HostSession
     }
 
     /// <summary>현재 실제 World/섬/HP/공장/프레임/가상 소유자·공간을 같은 population 본체에 연결한다.</summary>
-    private RawIslandPopulation CreateEditorIslandPopulation(ClientSurfaceGlobals surface, RawFortFinishOwner finish, Action? refreshProduction)
+    private RawIslandPopulation CreateNativeIslandPopulation(ClientSurfaceGlobals surface, RawFortFinishOwner finish, Action? refreshProduction)
     {
         RawSquidReward hp = surface.Storage.Reward();
         return new RawIslandPopulation(Pool, World, World, TerrainBinding!.Islands, finish,
@@ -76,7 +76,7 @@ public sealed partial class HostSession
     public void PopulateInitialEditorFortPriest(ClientSurfaceGlobals surface, int region, Action? refreshProduction, Action<uint, string>? log)
     {
         RawFortFinishOwner finish = EditorPopulationPlacement(surface, log); ChunkRect rect = World.Bounds(region);
-        CreateEditorIslandPopulation(surface, finish, refreshProduction).ReplaceInitial(new(
+        CreateNativeIslandPopulation(surface, finish, refreshProduction).ReplaceInitial(new(
             (float)unchecked(rect.Left << 4), (float)unchecked(rect.Top << 4),
             (float)unchecked(rect.Right << 4), (float)unchecked(rect.Bottom << 4)), region);
     }

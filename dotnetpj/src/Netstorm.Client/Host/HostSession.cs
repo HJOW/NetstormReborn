@@ -820,7 +820,7 @@ public sealed partial class HostSession
     /// <summary>세션 장기 전역에서 지형 생성 입력을 묶는다. 원문 terrainGeneration 15종의 세션 소유 결선이다.</summary>
     /// <returns>세션 상자·기록을 공유하는 입력 묶음이다. 같은 인스턴스(GenerationInputs)를 돌려준다.</returns>
     /// <remarks>2026-11-12 0.453에서 지형 바인딩 입력 결선용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 1831~1853행.
-    /// 건설 PlayerBounds(R6)·세션 로그 0x1d(R6)·성장 assertion은 미연결(null)로 두어 GenerateOriginal이 명시 거부한다.</remarks>
+    /// 건설 PlayerBounds·로그·성장 assertion은 실제 Native 부모가 선택 시 연결한다. 수치 상자는 같은 장기 전역을 직접 빌린다.</remarks>
     public TerrainGenerationInputs BuildTerrainGenerationInputs()
     {
         TerrainGenerationInputs inputs = GenerationInputs;
@@ -829,11 +829,11 @@ public sealed partial class HostSession
         inputs.Mission = new RawCheckingFlag(() => BridgeState.Mission);
         inputs.Layout = () => BattleOptions[5];
         inputs.Spacing = () => RawWorldGeyserSpacing.Spacing(BattleOptions[6]);
-        inputs.Span.Value = GameAux.WorldGeyserMargin;
-        inputs.Minimum.Value = GameAux.ArchipelagoMinimum;
-        inputs.Maximum.Value = GameAux.ArchipelagoMaximum;
-        inputs.Percent.Value = GameAux.ArchipelagoPercent;
-        inputs.Archipelago.Value = GameAux.Archipelago;
+        inputs.Span = GameAux.WorldGeyserMarginBox;
+        inputs.Minimum = GameAux.ArchipelagoMinimumBox;
+        inputs.Maximum = GameAux.ArchipelagoMaximumBox;
+        inputs.Percent = GameAux.ArchipelagoPercentBox;
+        inputs.Archipelago = GameAux.ArchipelagoBox;
         inputs.Subscriber = ReadPlayerSubscriber;
         inputs.Growth.Checking.Bind(() => AiChecking.Read());
         return inputs;

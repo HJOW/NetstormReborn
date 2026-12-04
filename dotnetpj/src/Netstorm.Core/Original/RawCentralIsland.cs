@@ -8,6 +8,32 @@ namespace Netstorm.Core.Original;
 // 중앙섬 생성 시 읽고 쓰는 현재 전역 상태를 묶는 클래스다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
 public sealed class CentralIslandGlobals
 {
+    /// <summary>실제 장기 전투/방장/지형/지역 owner이며 독립 원문 입력은 기존 필드를 사용한다.</summary>
+    private readonly SquidOwnerMode? _mode;
+    /// <summary>현재 같은 방장 권한이다.</summary>
+    private readonly RawAuthorityState? _authority;
+    /// <summary>현재 지형/군도/중심 전역의 실제 owner다.</summary>
+    private readonly RawGameAuxState? _roles;
+    /// <summary>현재 invalidRegion을 읽는 같은 섬 모드다.</summary>
+    private readonly FortFinishOwnerState? _islandModes;
+    /// <summary>기존 독립 원문 입력 필드의 저장소를 만든다.</summary>
+    public CentralIslandGlobals() { }
+    /// <summary>현재 실제 전역을 복사하지 않고 빌리며 중심 배열도 같은 두 float를 사용한다.</summary>
+    public CentralIslandGlobals(SquidOwnerMode mode, RawAuthorityState authority, RawGameAuxState roles, FortFinishOwnerState islandModes)
+    {
+        ArgumentNullException.ThrowIfNull(mode); ArgumentNullException.ThrowIfNull(authority); ArgumentNullException.ThrowIfNull(roles); ArgumentNullException.ThrowIfNull(islandModes);
+        _mode = mode; _authority = authority; _roles = roles; _islandModes = islandModes; Position = roles.CentralPosition;
+    }
+    /// <summary>진단 위치의 현재 전투 모드를 읽는다.</summary>
+    public bool CurrentBattle() => _mode?.Battle ?? Battle;
+    /// <summary>지형 생성 뒤 현재 방장 권한을 다시 읽는다.</summary>
+    public bool CurrentBoss() => _authority?.Boss ?? Boss;
+    /// <summary>지형 생성 뒤 현재 활성 DWORD를 다시 읽는다.</summary>
+    public uint CurrentTerrainEnabled() => _roles?.TerrainEnabled ?? TerrainEnabled;
+    /// <summary>지형 생성이 쓴 같은 군도 DWORD를 다음 선택 위치에서 읽는다.</summary>
+    public uint CurrentArchipelago() => _roles?.Archipelago ?? Archipelago;
+    /// <summary>실제 배치 직전의 현재 invalidRegion을 읽는다.</summary>
+    public int CurrentUnassignedTerritory() => _islandModes?.InvalidRegion ?? UnassignedTerritory;
     // 현재 전투 모드 불리언 필드다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
     public bool Battle;
 
@@ -120,7 +146,7 @@ public sealed class RawCentralIsland
 
         byte[] recordCopy = record[..6].ToArray();
         RawIslandBuilderState state = new(new ChunkRect(-1, -1, -1, -1), 0u, _hooks.DecoderDiagnostics);
-        if (!_globals.Battle)
+        if (!_globals.CurrentBattle())
         {
             CentralNeed(_hooks.Assertion)("inBattleMode", 0xeau);
         }
@@ -144,14 +170,14 @@ public sealed class RawCentralIsland
         _globals.Position[0] = (float)(((double)CentralCell(state.Bounds.Right) + CentralCell(state.Bounds.Left)) * 0.5);
         _globals.Position[1] = (float)(((double)CentralCell(state.Bounds.Bottom) + CentralCell(state.Bounds.Top)) * 0.5);
         RawIslandBuilder builder = new(_world, _world, _islands, _frames, _getPuzzlePiece, state, _hooks.BuilderAssertion);
-        uint island = builder.Place(recordCopy, unchecked((uint)_globals.UnassignedTerritory), true);
+        uint island = builder.Place(recordCopy, unchecked((uint)_globals.CurrentUnassignedTerritory()), true);
         CentralNeed(_hooks.Generate)(state, unchecked((int)island));
-        if (_globals.Boss && _globals.TerrainEnabled == 0u)
+        if (_globals.CurrentBoss() && _globals.CurrentTerrainEnabled() == 0u)
         {
             CentralNeed(_hooks.Residence)(unchecked((int)island));
         }
 
-        if (_globals.Archipelago != 0u)
+        if (_globals.CurrentArchipelago() != 0u)
         {
             CentralNeed(_hooks.Partition)();
         }

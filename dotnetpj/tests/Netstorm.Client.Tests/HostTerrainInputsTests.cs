@@ -44,6 +44,9 @@ public sealed class HostTerrainInputsTests
         var session = new HostSession(new Kernel(), new GameRandom(), new CrtRandom());
         TerrainGenerationInputs inputs = session.BuildTerrainGenerationInputs();
         Assert.Same(session.GenerationInputs, inputs);
+        Assert.Same(session.GameAux.WorldGeyserMarginBox, inputs.Span);
+        Assert.Same(session.GameAux.ArchipelagoMinimumBox, inputs.Minimum); Assert.Same(session.GameAux.ArchipelagoMaximumBox, inputs.Maximum);
+        Assert.Same(session.GameAux.ArchipelagoPercentBox, inputs.Percent); Assert.Same(session.GameAux.ArchipelagoBox, inputs.Archipelago);
         Assert.True(inputs.Enabled.IsEnabled);
         Assert.True(inputs.Battle.IsEnabled);
         Assert.True(inputs.Mission.IsEnabled);
@@ -59,6 +62,10 @@ public sealed class HostTerrainInputsTests
         Assert.Null(inputs.Placement);
         Assert.Null(inputs.LogPercent);
         Assert.Null(inputs.Growth.Assertion);
+        session.GameAux.ArchipelagoMinimum = 21; Assert.Equal(21, inputs.Minimum.Value);
+        inputs.Percent.Value = 34; Assert.Equal(34u, session.GameAux.ArchipelagoPercent);
+        TerrainGenerationInputs clone = inputs.Clone(); clone.Archipelago.Value = 1; Assert.Equal(1u, session.GameAux.Archipelago);
+        clone.Span.Value = 3; Assert.Equal(3, session.GameAux.WorldGeyserMargin);
     }
 
     /// <summary>세션 값을 바꾸면 입력 묶음이 같은 장기 값을 읽는지 확인한다.</summary>
