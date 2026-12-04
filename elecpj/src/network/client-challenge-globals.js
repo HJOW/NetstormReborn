@@ -1,4 +1,4 @@
-// CPP ClientChallengeGlobals의 현재 CS·좌표/투영·조회 물리를 Client 수명에 보유한다. 가변 배열/이미지는 다음 단위다.
+// CPP ClientChallengeGlobals의 현재 CS·좌표/투영·조회와 독립 가변 배열을 Client 수명에 보유한다.
 import {CHALLENGE_BYTES,CHALLENGE_BATTLE_OFFSET,CHALLENGE_BATTLE_BYTES,CHALLENGE_BATTLES,CHALLENGE_PARTICIPANT_OFFSET,CHALLENGE_PARTICIPANT_BYTES,CHALLENGE_PARTICIPANTS,createChallengeGeometry,constructChallengeState,resetChallengeState} from './raw-challenge-state.js';
 import {MetaProjectionState} from './native-meta-projection.js'; // 기록 Reset과 독립인 같은 초기 카메라/기준값이다.
 
@@ -16,8 +16,9 @@ export class ClientChallengeGlobals {
     #current=0;#nextToken=1;#allocations=new Map(); // 현재 DWORD·단조 토큰과 옛 할당까지 유지하는 실제 저장소다.
     #geometry=createChallengeGeometry();#allocate;#disposed=false; // 같은 Client의 공통 좌표와 실제 할당 장치/최종 수명이다.
     #projection=new MetaProjectionState();#scalars=Uint32Array.of(0,161,108,109); // 현재 투영과 geometryMode/존/참가자/전투 TYPE의 실제 DWORD다.
+    #arrays=new Map();#nextArrayToken=1;#allocateArray; // CS와 별도인 가변 배열 주소공간·단조 DWORD 토큰·실제 할당 장치다.
     // 명시 allocate는 실패 관측용 실제 할당 공급자다. 제품은 같은 크기의 Uint8Array를 만들며 생성 자체는 CS를 할당하지 않는다.
-    constructor({allocate=allocateChallenge}={}) { if(typeof allocate!=='function')throw new TypeError('CS 실제 할당 장치 필요');this.#allocate=allocate; }
+    constructor({allocate=allocateChallenge,allocateArray=allocate}={}) { if(typeof allocate!=='function'||typeof allocateArray!=='function')throw new TypeError('CS 실제 할당 장치 필요');this.#allocate=allocate;this.#allocateArray=allocateArray; }
     // 최종 Client 반납 뒤에는 남은 외부 참조로 이전 할당을 다시 사용하지 못한다.
     #live() { if(this.#disposed)throw new Error('반납한 Client CS owner'); }
     // 같은 현재DWORD만 읽고 쓰며 별도 성공/준비 비트는 만들지 않는다.
@@ -80,6 +81,23 @@ export class ClientChallengeGlobals {
         }
         put(record,0x1c,minimum);put(record,0x18,maximum);
     }
-    // World 전환이 아니라 최종 Client 반납에서만 모든 CS 할당과 장치 참조를 놓는다.
-    dispose() { if(this.#disposed)return;this.#disposed=true;this.#allocations.clear();this.#geometry=this.#projection=this.#scalars=this.#allocate=null; }
+    // 현재 CS와 독립인 size_t 할당이다. 실패는 토큰을 소비하지 않고 공급자가 준 미작성 BYTE를 보존한다.
+    allocateArray(size) {
+        this.#live();if(!this.#nextArrayToken)throw new RangeError('CS 가변 배열 토큰 소진');
+        if(typeof size!=='bigint'&&(typeof size!=='number'||!Number.isFinite(size)))throw new TypeError('CS 배열의 실제 size_t 필요');
+        const nativeSize=BigInt.asUintN(64,typeof size==='bigint'?size:BigInt(Math.trunc(size)));if(nativeSize>BigInt(Number.MAX_SAFE_INTEGER))return 0;
+        const bytes=this.#allocateArray(Number(nativeSize));this.#live();if(bytes===null)return 0;
+        if(!(bytes instanceof Uint8Array)||bytes.length!==Number(nativeSize))throw new RangeError('CS 배열의 실제 할당 BYTE 폭 불일치');
+        const token=this.#nextArrayToken;this.#arrays.set(token,bytes);this.#nextArrayToken=(token+1)>>>0;return token;
+    }
+    // 실제0BYTE 할당도 유효한 토큰이며 미등록/해제 포인터를 빈 배열로 바꾸지 않는다.
+    arrayBytes(token) { this.#live();token>>>=0;const bytes=this.#arrays.get(token);if(!token||!bytes)throw new Error('CS 가변 배열의 실제 할당 미등록');return bytes; }
+    // 두 현재 포인터의 free가 모두 끝나야 헤더를 지운다. 둘째 실패는 첫 free와 원래 헤더를 남긴다.
+    clearArray(header) {
+        this.#live();if(!(header instanceof Uint8Array)||header.length<16)throw new RangeError('CS 가변 배열의 실제16BYTE 헤더 부족');
+        for(const at of [0,4]) { const token=read(header,at);if(token&&!this.#arrays.delete(token))throw new Error('CS 가변 배열 free의 실제 할당 미등록'); } // NULL만 건너뛰며 같은 토큰의 중복 해제를 숨기지 않는다.
+        for(const at of [0,4,12,8])put(header,at,0); // 이미지의 +10을 포함한16BYTE 뒤 꼬리는 그대로 둔다.
+    }
+    // World 전환이 아니라 최종 Client 반납에서만 모든 CS/가변 할당과 장치 참조를 놓는다.
+    dispose() { if(this.#disposed)return;this.#disposed=true;this.#allocations.clear();this.#arrays.clear();this.#geometry=this.#projection=this.#scalars=this.#allocate=this.#allocateArray=null; }
 }

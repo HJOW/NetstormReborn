@@ -2771,3 +2771,10 @@ elecpj/tests/fixtures/client-challenge-query-cpp-20261205.tsv.json text eol=lf
 elecpj/tools/client-challenge-query-probe.cpp text eol=lf
 elecpj/tools/client-challenge-query-oracle.mjs text eol=lf
 elecpj/tests/client-challenge-query-support.mjs text eol=lf
+
+# E1738 가변 배열의 CPP 전체 바이트와 독립 입력 해시를 보존한다.
+elecpj/tests/fixtures/client-challenge-array-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/client-challenge-array-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/client-challenge-array-probe.cpp text eol=lf
+elecpj/tools/client-challenge-array-oracle.mjs text eol=lf
+elecpj/tests/client-challenge-array-support.mjs text eol=lf

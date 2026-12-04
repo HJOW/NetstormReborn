@@ -1,0 +1,21 @@
+{
+  "kind": "CPP ClientChallengeGlobals actual AllocateArray ArrayBytes ClearArray public calls",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 25,
+  "rows": 200,
+  "sha256": "7a9760bff714345f89a97ad164b63e44308c4932bde8f27c66ef20f9740414fc",
+  "executableSha256": "911f6a94d2ff9febe8c18dba772580b6dfbac619a266ed2ff4d19f07a188ea87",
+  "sources": {
+    "cpppj/src/client/ClientChallengeGlobals.cpp": "332c2ee4994e4785ae56f41a63db5da834afd4bb7950d8caae4c5d2ec2d1bfe1",
+    "cpppj/src/client/ClientChallengeGlobals.h": "1fd10e1ac9fb83c73f93b29683d553f5d0651d07fdf9f36765a17076a45fe74c",
+    "cpppj/src/client/NativeMetaProjection.cpp": "8ccd42553ee665f9a299e4b547a9677b9afac7ff0b39006d75794c3b9adbc6d1",
+    "cpppj/src/client/NativeMetaProjection.h": "f066666e8d6be8547598a8df1e9a9f14939f2c2b271dddc372e1c7252821cc8c",
+    "cpppj/src/o/RawChallengeState.cpp": "9d137a983a1fadc85a9d78d95929786585388c5e3f6f7d4e1981144d4ee7cc58",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/client-challenge-array-probe.cpp": "fc9cd979530ee310769718982e636a4adbdb2dbbcf868b0d9d9df35814935bce",
+    "elecpj/tools/client-challenge-array-oracle.mjs": "efa9746df7f4f15654f85e166323ec6fd2cc510d527c3c86878c5957d583e582",
+    "elecpj/tools/native-client-challenge-array-oracle/CMakeLists.txt": "7131c766f7137e4363098993f8e45452b4f5253fe18457a8312b7a83577bea01",
+    "elecpj/tests/client-challenge-array-support.mjs": "ca68e3bc8cf2efc8030116751d07dffe6dcd730c252be839fff60b1b574ad0b3"
+  }
+}
