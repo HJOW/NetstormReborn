@@ -234,4 +234,35 @@ public sealed class ClientMetaGameLoginTests
         Assert.Equal(0x2100u, BinaryPrimitives.ReadUInt32LittleEndian(sent.Packet.AsSpan(8, 4)));
         Assert.Equal(0x2100u, BinaryPrimitives.ReadUInt32LittleEndian(scene.Challenge.Participant(1).Span.Slice(0x64, 4)));
     }
+    /// <summary>Master 검색 뒤 현재 구독자와 다시 읽은 소유자의 실제 전투·좌석을 전송한다.</summary>
+    [Fact]
+    public void RequestUsesCapturedChallengeAndCurrentOwnerInNativeOrder()
+    {
+        var scene = new Scene(); scene.BattleOf(1, 1); scene.BattleOf(3, 2); scene.SeatOf(3, 7);
+        scene.CandidatesOf(1, 2); scene.FlagsOf(2, 4); scene.SubscriberOf(2, 0x55667788);
+        var hooks = scene.Hooks(); var calls = new List<string>();
+        hooks.BattleOwner = () => { calls.Add("owner"); return scene.Owner; };
+        hooks.CurrentSubscriber = () => { calls.Add("subscriber"); scene.Owner = 3; return scene.Subscriber; };
+        ClientMetaGameLogin.SendRequest(hooks);
+        Assert.Equal(new[] { "owner", "subscriber", "owner" }, calls);
+        var sent = Assert.Single(scene.Sent); Assert.Equal(9, sent.Id);
+        Assert.Equal(new byte[] { 1, 0x7c, 28, 0 }, sent.Packet[..4]);
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(sent.Packet.AsSpan(4)));
+        Assert.Equal(0x55667788u, BinaryPrimitives.ReadUInt32LittleEndian(sent.Packet.AsSpan(8)));
+        Assert.Equal(3u, BinaryPrimitives.ReadUInt32LittleEndian(sent.Packet.AsSpan(12)));
+        Assert.Equal(scene.Subscriber, BinaryPrimitives.ReadUInt32LittleEndian(sent.Packet.AsSpan(16)));
+        Assert.Equal(2u, BinaryPrimitives.ReadUInt32LittleEndian(sent.Packet.AsSpan(20)));
+        Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(sent.Packet.AsSpan(24)));
+    }
+
+    /// <summary>Master가 없으면 원문 진단 뒤 실제 참가자 범위에서 실패하며 송신하지 않는다.</summary>
+    [Fact]
+    public void RequestReportsMissingMasterBeforeParticipantRead()
+    {
+        var scene = new Scene(); var hooks = scene.Hooks(); int assertions = 0;
+        hooks.Assertion = (expression, file, line) => { Assert.Equal("master >= 0", expression); Assert.Equal(@".\State.cpp", file); Assert.Equal(0x6f7u, line); assertions++; };
+        Assert.Throws<ArgumentOutOfRangeException>(() => ClientMetaGameLogin.SendRequest(hooks));
+        Assert.Equal(1, assertions); Assert.Empty(scene.Sent);
+    }
+
 }

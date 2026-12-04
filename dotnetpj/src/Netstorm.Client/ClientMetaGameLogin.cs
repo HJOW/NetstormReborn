@@ -36,6 +36,9 @@ public sealed class ClientMetaGameLoginHooks
 
     /// <summary>현재 캐시한 참가자 번호를 쓴다.</summary>
     public Action<uint>? SetCachedPeer { get; set; }
+
+    /// <summary>Master 검색 실패의 원문 식·파일·행을 현재 진단 장치에 전달한다.</summary>
+    public Action<string, string, uint>? Assertion { get; set; }
 }
 
 // 004b2c00 전체이며 상태 2 이외는 원문 분기 순서와 실패 시 이전 서버값 미복원을 보존한다. 메뉴·세션을 요구하지 않는다.
@@ -108,6 +111,30 @@ public static class ClientMetaGameLogin
         Put(packet, 8, flags);
         // Source는 실제11 송신 Binding 선택 뒤에만 pin한다.
         Need(hooks.Send)(NotifyTarget, packet);
+    }
+
+    /// <summary>캡처한 같은 CS 물리에서 실제 참가자 한 기록을 빌린다.</summary>
+    private static ReadOnlyMemory<byte> CapturedParticipant(ReadOnlyMemory<byte> bytes, uint index)
+    {
+        if (index >= RawChallengeState.ParticipantCount) throw new ArgumentOutOfRangeException(nameof(index), "메타 게임 로그인 참가자 범위");
+        return bytes.Slice(checked(RawChallengeState.ParticipantOffset + (int)index * RawChallengeState.ParticipantBytes), RawChallengeState.ParticipantBytes);
+    }
+
+    /// <summary>현재 Master와 자기 참가자 기록으로 28바이트 게임 로그인 요청을 9번에 송신한다.</summary>
+    /// <param name="hooks">같은 CS·Player·구독자·진단·실제 송신 장치다.</param>
+    public static void SendRequest(ClientMetaGameLoginHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(hooks);
+        ClientChallengeGlobals challenge = hooks.Challenge ?? throw new InvalidOperationException("메타 게임 요청의 실제 CS 미연결");
+        byte[] packet = new byte[28]; packet[0] = 1; packet[1] = (byte)Type; packet[2] = 28;
+        int master = ClientMetaPeerState.FindMaster(challenge, Need(hooks.BattleOwner)());
+        if (master < 0) Need(hooks.Assertion)("master >= 0", @".\State.cpp", 0x6f7);
+        ReadOnlyMemory<byte> captured = challenge.Bytes;
+        Put(packet, 8, Read(CapturedParticipant(captured, unchecked((uint)master)).Span, 4));
+        uint subscriber = Need(hooks.CurrentSubscriber)(); uint owner = Need(hooks.BattleOwner)();
+        Put(packet, 12, owner); ReadOnlyMemory<byte> own = CapturedParticipant(captured, owner);
+        Put(packet, 16, subscriber); Put(packet, 20, Read(own.Span, 0xa4)); Put(packet, 24, Read(own.Span, 0xa8));
+        _ = Need(hooks.Send)(9, packet);
     }
 
     /// <summary>원문 status 각 분기에서 선택한 현재 CS만 쓰고 Meta/Session을 앞에서 요구하지 않는다. 0.946에서 추가됐다.</summary>
