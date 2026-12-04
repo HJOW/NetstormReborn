@@ -173,6 +173,11 @@ public sealed class RawPacketDispatch
     }
     /// <summary>집합과 은퇴 검증 정책을 포함한 같은 실제 프레임 부모로 분배한다.</summary>
     public bool DispatchFrame(PacketConnection connection, Memory<byte> frame) => RawPacketFrame.Dispatch(this, connection, frame, _hooks);
+    /// <summary>실제 전송 시도 뒤 같은 연결과 현재 선언 길이를 송신 기록 장치에 전달한다.</summary>
+    public void RecordSent(PacketConnection connection, ReadOnlyMemory<byte> packet, ushort length)
+    {
+        ArgumentNullException.ThrowIfNull(connection); _hooks.Sent?.Invoke(connection, packet, length);
+    }
     /// <summary>4BYTE 확보 뒤에만 선언 길이 WORD를 읽는다.</summary>
     internal static ushort Length(ReadOnlySpan<byte> packet) => BinaryPrimitives.ReadUInt16LittleEndian(packet[2..]);
     /// <summary>선택한 현재 Player base의 owner+50 낮은 BYTE만 읽는다.</summary>

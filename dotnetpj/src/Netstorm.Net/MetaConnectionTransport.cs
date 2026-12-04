@@ -24,9 +24,10 @@ public sealed class MetaConnectionTransport : IDisposable
         Registry = registry ?? throw new ArgumentNullException(nameof(registry));
         _lifetime = new(this, static owner => ((MetaConnectionTransport)owner).ReleaseDevice());
         Tcp.BindSourcePin(Pin);
+        Udp.BindSourcePin(Pin);
     }
-    /// <summary>현재 소켓의 실제 연결 객체인지 검사한다. UDP 연결 물리는 후속이다.</summary>
-    public bool OwnsConnection(PacketConnection connection) => Tcp.OwnsConnection(connection);
+    /// <summary>현재 TCP 또는 UDP 소켓의 같은 실제 연결 객체인지 검사한다.</summary>
+    public bool OwnsConnection(PacketConnection connection) => Tcp.OwnsConnection(connection) || Udp.OwnsConnection(connection);
     /// <summary>같은 실제 메타 소유자의 동기 호출 수명을 빌린다.</summary>
     internal ConnectionDevicePin Pin() => _lifetime.Pin();
     /// <summary>현재 TCP·UDP와 같은 전체 소유자를 배송 기간에 보유한다.</summary>
