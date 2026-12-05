@@ -2845,3 +2845,4 @@ cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.Battle
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.BattleLoginServer.cs	d46d19343b6a1a0138f8dcfd700a2e707c997c7a	session
 cpppj/src/client/RawEdgeScroll.cpp	Netstorm.Client/Input/NativeEdgeScroll.cs	72df1d73145ff3e6c814fa4cae54fcfe72cd4261	port
 cpppj/src/client/RawEdgeScroll.cpp	Netstorm.Game/ClientHostGame.EdgeScroll.cs	72df1d73145ff3e6c814fa4cae54fcfe72cd4261	port
+cpppj/src/client/ClientDiagnostics.cpp	Netstorm.Game/ClientHostGame.Diagnostics.cs	aed29e3d1540271664d155e80162d66ac0ac7d84	port

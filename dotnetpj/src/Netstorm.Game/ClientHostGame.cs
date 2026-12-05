@@ -212,7 +212,8 @@ public sealed partial class ClientHostGame : Game
         _surfaceGlobals = new ClientSurfaceGlobals(_gameplay, _clientClock, _kernel, () => _clock.Milliseconds, installDevices: owner =>
         {
             owner.Storage.BindSerializationGlobals(_stateResources.Templates.SerializationGlobals);
-            owner.BindDisplayDiagnostics(ErrorLog.RecordAssertion);
+            // 표시 진단의 TYPE/프레임 상세를 assertion보다 먼저 같은 오류 파일에 남긴다.
+            owner.BindDisplayDiagnostics(NativeDisplayAssertion);
             owner.Storage.BindGraphTrace(WriteNativeDiagnosticLog);
             // 첫 공통 삭제기 전에 PATCH 원본의 현재 가상표와 진단 경로를 선택한다.
             owner.Storage.EnablePatchDestroyDiagnostics();

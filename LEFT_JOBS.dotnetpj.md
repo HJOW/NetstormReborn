@@ -1,6 +1,6 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**2026-12-05 제품1.778 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · L2 1.175 0/34 · 정기1.772 9,594통과·음향2미실행 · fixture644 · PORT_MAP2,847줄(비커밋 base0·신규 C#행 누락0).** 다음은 [0.1](#now)의 H-1f3a3b3d 나머지 Login 효과부터다. DN-MP-06 네트워크 시계 경계는1.777, R5-5a 전체화면 가장자리 스크롤 제품 결선은1.778에서 닫았다. cpppj는 제품1447·ZIP1431(배포 제품1428)이며 DN 이식 기준1323/오라클1322는 유지한다. 후순위 요구는 [0.2~0.7](#first-run)·[3절](#dotnet-r8-requirements), 다음 정기 시점은 [5절](#regression-next)만 따른다.
+**2026-12-05 제품1.779 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · L2 1.175 0/34 · 정기1.772 9,594통과·음향2미실행 · fixture644 · PORT_MAP2,848줄(비커밋 base0·신규 C#행 누락0).** 다음은 [0.1](#now)의 H-1f3a3b3d 나머지 Login 효과부터다. DN-MP-06 네트워크 시계 경계는1.777, R5-5a 전체화면 가장자리 스크롤 제품 결선은1.778, R8 7차 표시 진단 상세 선행 기록은1.779에서 닫았다. cpppj는 제품1447·ZIP1431(배포 제품1428)이며 DN 이식 기준1323/오라클1322는 유지한다. 후순위 요구는 [0.2~0.7](#first-run)·[3절](#dotnet-r8-requirements), 다음 정기 시점은 [5절](#regression-next)만 따른다.
 
 현행 인계는 이 문서가 기준이다. 정리 직전 전문과 상세 완료 이력은 [1.775 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261205-through-1775)에 보존했다. 이전 보관본은 [old 문서 머리 색인](LEFT_JOBS.dotnetpj.old.md), 이번 정리 판정은 [6절](#dotnet-archive-log)을 본다. 단위 근거는 `docs/dotnet-canon-0NNN-*.md`·`docs/dotnet-canon-1NNN-*.md`다(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md), 1.415는 [메뉴 높이](docs/main-menu-full-height-20261201.md)). cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹·Electron은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
@@ -21,7 +21,7 @@
 
 <a id="dotnet-pause-1274-20261129"></a><a id="resume-1394-1395"></a>
 
-**현재 위치(제품1.778).** H-1f1·H-1f2·H-1f3a1·H-1f3a3a·H-1f3a3b1~b2·H-1f3a3b3c와 DN-ARC0-1~2·DN-MP-06·R5-5a는 완료했다. H-1f3a3b3은 준비된 World/Session·Zone·Login 하위 장치와 실제 파일/타이머·서버 일부 효과·재접속 정리까지 이었으며, 전체 로그인·State8·자연 프레임 소비는 남았다. 완료 범위는 아래 주제 표, 남은 일과 완료 기준은 체크 목록을 따른다. R4/R5 완료 수와 L2 판정은 유지한다.
+**현재 위치(제품1.779).** H-1f1·H-1f2·H-1f3a1·H-1f3a3a·H-1f3a3b1~b2·H-1f3a3b3c와 DN-ARC0-1~2·DN-MP-06·R5-5a·R8 7차 표시 진단은 완료했다. H-1f3a3b3은 준비된 World/Session·Zone·Login 하위 장치와 실제 파일/타이머·서버 일부 효과·재접속 정리까지 이었으며, 전체 로그인·State8·자연 프레임 소비는 남았다. 완료 범위는 아래 주제 표, 남은 일과 완료 기준은 체크 목록을 따른다. R4/R5 완료 수와 L2 판정은 유지한다.
 
 **재개 지점.** 이번 요청은 중단된 1.776 단위의 마무리까지만이다. 이후 구현 재개 시 **H-1f3a3b3d 나머지 Login 효과/상태/로딩 → b3e 수송 잔여 → b3f 자연 State7→8 → b4~b5(H-1f3a2 함께) → H-1f3a3c → H-1f3a4a~c → H-1f3a5 → H-1f3b~c → H-1f4a~c → H-1g1~3 → H-2 → H-3** 순서로 잇고, 이후 [R5 순서](#r5-detail)로 돌아간다. 다음 정기는 [5절 단일 기준](#regression-next)을 따른다.
 
@@ -407,7 +407,7 @@ AGENTS.md의 현행 4~16차와 이후 사용자 결정을 아래에 반영했다
 | 4 로컬 MCP·와이드 | stdio JSON-RPC로 모든 조작·상태 조회·화면 캡처·소리 포함 녹화. 기본 논리 크기는 최대1280×720·800·960·1024(16:9·16:10·4:3·5:4), 그래픽 크기 유지. [DN-RES-1~4 체크(3.2)](#dotnet-resolution-1280)·[계획](docs/dotnet-resolution-1280-plan-20261128.md). [MCP](docs/exe/cpp-mcp-server-20261106.md) · [와이드](docs/exe/cpp-wide-resolution-20261106.md) |
 | 5 사용자 데이터 | Windows `%USERPROFILE%\Saved Games\Netstorm\` 아래 모든 런타임 생성물. 설정·진행은 `Saves/`, 맵은 설치 경로와 `CustomMaps/` 양쪽 읽기, 새 Edit 맵은 `CustomMaps/` 저장. 목록 무제한 스크롤과 읽기 전용 설치 확인. [cpppj 사용자 루트](docs/exe/cpp-user-data-root-20261105.md) · DN 결선 완료: 1.041 옵션 경로·1.042 CustomMaps 읽기·저장·1.043 목록 스크롤·1.044 읽기 전용 확인(단위 문서 제목의 `WP-5a~d`는 [1.1](#r4-detail) WP-5 RawGunTarget과 다른 묶음) |
 | 6 한국어 | 외부 갈무리11과 한국어 명칭 규칙. 표시용 부호화·`DisplayTextInput`의 선행 이식을 화면·번역과 연결한다. [전환 체크](#korean-font-change) |
-| 7 오류·로그 | 공통 오류/예외 처리와 상세 로그(`logs/yyyyMMddHHmmss.log`), 시작 실패부터 추적 가능해야 한다. **1.576 대조 미완료:** CP `LogClientDisplayAssertion`은 현재 `AssertionDetail`의 TYPE/프레임 상세를 assertion 전에 로그에 남기지만 DN 실제 `ClientHostGame`은 `ErrorLog.RecordAssertion`만 연결한다. 같은 장기 상세를 로그에 먼저 기록하고 빈 값·기존 assertion 및 선택 창 순서를 검증한다. [cpppj 로그](docs/exe/cpp-error-log-20261111.md) |
+| 7 오류·로그 | 공통 오류/예외 처리와 상세 로그(`logs/yyyyMMddHHmmss.log`), 시작 실패부터 추적 가능해야 한다. **1.576 대조 항목은1.779에서 닫았다:** DN 실제 `ClientHostGame`의 표시 진단이 `LogClientDisplayAssertion`처럼 `AiDebug.AssertionDetail` 상세를 assertion보다 먼저 같은 사용자 오류 파일에 기록하고, 빈 상세·기존 선택 창 순서를 집중 검사했다. 시작 실패·전체 예외 공통 구조의 나머지 검증은 계속 이 절에서 본다. [cpppj 로그](docs/exe/cpp-error-log-20261111.md) · [1.779](docs/dotnet-canon-1779-20261205.md) |
 | 8 AA·FSR 1.0 | AA는 Options에서 별도 선택하며 기본OFF. **2026-11-29 후속:** FSR은 가로1280 초과 지원 해상도에서 자동ON,1280 이하로 낮추면 자동OFF·저장하며 FSR 직접 선택 항목은 지원 여부와 관계없이 제거한다. 미지원 환경에서는1280 초과 해상도를 선택할 수 없다. 지원 환경의1920·2560·3840 폭/네 화면비는 같은 화면비의1280 입력에서 확대한다.3840의16:9·16:10·4:3·5:4 높이는2160·2400·2880·3072. **DN 미완료**, [DN-RES 체크(3.2)](#dotnet-resolution-1280)·[계획](docs/dotnet-resolution-1280-plan-20261128.md)·[CP1389 계약](docs/exe/cpp-resolution-auto-fsr-1389-20261129.md). |
 | 9 시나리오 Edit | 새 맵 기본 `.english` 자동 생성, 누락 시 Test Battle 종료 오류 교정, 편집 UI에서 초기 SP·테크·플레이어·동맹 수정. [cpppj 편집](docs/exe/cpp-scenario-s3-ui-20261111.md) |
 | 10 알려진 버그 | cpppj의 34건 판정과 수정 10건을 해당 파일의 이식·검증에 반영하고 NB 번호를 기록한다. [판정표](docs/exe/cpp-known-bugs-status-20261111.md) |
@@ -523,7 +523,7 @@ AGENTS.md의 현행 4~16차와 이후 사용자 결정을 아래에 반영했다
 ## 4. cpppj 동기화와 이식 목록
 
 - **현행 기준.** CPP 제품1447/11.01·최신 ZIP1431(배포 제품1428). DN 이식 기준1323/오라클1322를 임의로 올리지 않는다. 커밋된 CPP 소스와 해당 fixture/검사를 실제 소비자 단위로 대조한 뒤에만 PORT_MAP base를 올린다. 부분 메서드/호스트 결선을 큰 파일 전체 이식으로 세지 않는다. 새 base는 blob/floor가 아닌 대조한 CPP 파일의 마지막 변경 커밋(40자)이다.
-- **현재 재집계(2026-12-05, 제품1.778).** PORT_MAP 물리2,847줄/자료2,846행(port1,858·L1 642·session342), 고유 base771개 모두 commit, fixture644개. `5e173e3bb` 뒤 새 C#633파일은 대응 행 누락0이다(1.778의 제품 두 파일 포함). 과거 비커밋20행과 미등록115파일/148행은1.740~1.743에서 교정·등록을 마쳤다([등록 감사](docs/dotnet-canon-1743-20261205.md)). 새 파일/행을 더할 때 누락 목록을 다시 확인한다.
+- **현재 재집계(2026-12-05, 제품1.779).** PORT_MAP 물리2,848줄/자료2,847행(port1,859·L1 642·session342), 고유 base771개 모두 commit, fixture644개. `5e173e3bb` 뒤 새 C#634파일은 대응 행 누락0이다(1.778~1.779의 제품 세 파일 포함). 과거 비커밋20행과 미등록115파일/148행은1.740~1.743에서 교정·등록을 마쳤다([등록 감사](docs/dotnet-canon-1743-20261205.md)). 새 파일/행을 더할 때 누락 목록을 다시 확인한다.
 - **CPP 변경 재대조 대기.** 각 행의 base 시점과 커밋된 HEAD의 해당 CPP blob을 일괄 대조한 결과 **503행/CPP168파일**에 차이가 남는다. 등록 누락0과 기능 반영 완료는 다른 판정이다. 대표 큰 파일은 `RawCampaignSession.cpp`131행·`ClientMain.h`26행·`RawCampaignSession.h`25행·`ClientCampaignTransport.cpp`20행·`RawMenuControls.cpp`/`UberGump.cpp`각15행이다. 파일별 반복 `git log`를 쓰는 `cpp_sync.py --ports`는 오래 걸렸으므로 정리에서 반복하지 않았다. 과거 집계/행별 변경 이력은 [1.775 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261205-through-1775) 4절을 본다.
 - **인벤토리의 범위.** `tools/port_inventory.py` 재실행은 CPP1,273단위/174,984줄 중 DN 대응928단위/143,307줄, 미대응345단위/31,677줄이다(이전1.743은918/355단위). 대응 행이 있으면 파일 전체를 대응으로 세므로 구현/세션/자연 플레이 완료 수가 아니다. `RawSurfaceRitual.cpp`는 보호막 getter/분배만 대응한다. 현행 [PORT_MAP](dotnetpj/PORT_MAP.tsv)·`python -X utf8 tools/port_inventory.py --families dn`과 아래 후속을 함께 본다.
 
@@ -533,7 +533,7 @@ AGENTS.md의 현행 4~16차와 이후 사용자 결정을 아래에 반영했다
 | 1345 확장 AI 이름31BYTE | 언어 무관 후속. 해당 AI/표시 소비자에서 제한을 대조 |
 | 1363~1375 도움말·LAN, 1380 기존ID 복구 | DN-MP-01·DN-MP-06(1.777) 완료·나머지 [DN-MP-02~05·07~09](#now)/R11. 전투 중 새ID 참가는 추가하지 않음 |
 | 1371~1372 튜토리얼 안내 | [DN-TUT-1~4](#tutorial-objective-port) 미완료 |
-| 1377·1.576 assertion 상세 로그 대조 | R8 7차/실제 로그 소비자 미완료 |
+| 1377·1.576 assertion 상세 로그 대조 | 1.779 완료(표시 진단 상세 선행·빈 값/선택 창 순서 집중 검사). 7차의 시작 실패/전체 예외 구조 잔여는 R8 |
 | 1382~1383 가격/난이도/F3/정지 커서·1386 생산 격자 | 1.215·1.230 완료, 실제 입력/자연 건설은 R6 |
 | 1384·1389 해상도/FSR | [DN-RES](#dotnet-resolution-1280) 미완료. 기본 목록 선행만 있음 |
 | 1387 스커미시·1390~1391 출력 프레임·1392~1394 언어 | R8 12차·[DN-FR](#dotnet-output-frame-quality)·[DN-LANG](#dotnet-language-expansion) 미완료 |
@@ -583,7 +583,7 @@ AGENTS.md의 현행 4~16차와 이후 사용자 결정을 아래에 반영했다
 | --- | --- |
 | 1.034~1.736 | WP/DI/SL·R5 표시·Scene/State·H-1f1/f2·메타/수송 선행. 상세는 [old 색인](LEFT_JOBS.dotnetpj.old.md)과[0.1 주제 표](#now) |
 | 1.737~1.775 | H-1f3a3b1~b2·b3a~b3b의 범위 완료, PORT_MAP 교정/등록. b3c~f·전체 자연 로그인은 미완료 |
-| 1.776~1.778 | 재접속63h 정리·환급(Game 결선), 네트워크 시계 음수 경과/월드 역행 교정, R5-5a 전체화면 가장자리 스크롤 제품 결선. [1.776](docs/dotnet-canon-1776-20261205.md)·[1.777](docs/dotnet-canon-1777-20261205.md)·[1.778](docs/dotnet-canon-1778-20261205.md) |
+| 1.776~1.779 | 재접속63h 정리·환급(Game 결선), 네트워크 시계 음수 경과/월드 역행 교정, R5-5a 전체화면 가장자리 스크롤 제품 결선, R8 7차 표시 진단 상세 선행 기록. [1.776](docs/dotnet-canon-1776-20261205.md)·[1.777](docs/dotnet-canon-1777-20261205.md)·[1.778](docs/dotnet-canon-1778-20261205.md)·[1.779](docs/dotnet-canon-1779-20261205.md) |
 | 정기 회귀 | 1.680~1.772의24회 차례 수행. 최초 실패/재실행·SDL 경과는 [보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261205-through-1775)과 각 단위 문서. 다음 시점은5절만 갱신 |
 
 **이전 이관 색인.** 전체 보관본은 [old 문서 머리](LEFT_JOBS.dotnetpj.old.md)에 날짜/범위별로 연결돼 있다. 최근 이전 정리는 [1.736](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261204-through-1736)·[1.679](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261204-through-1679)·[1.564](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261203-through-1564)이다. 아래는 외부 문서의 기존 링크를 보존하는 앵커이며 같은 이름의 상세는 보관본에서 찾는다.

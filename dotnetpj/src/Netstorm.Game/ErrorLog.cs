@@ -371,6 +371,23 @@ public static class ErrorLog
         }
     }
 
+    /// <summary>
+    /// 표시 진단의 TYPE/프레임 상세를 같은 사용자 오류 파일에 먼저 남긴 뒤 원문 assertion을 기록한다.
+    /// </summary>
+    /// <param name="detail">표시 진단 직전에 같은 Client가 저장한 상세 문구다. null/빈 값이면 상세 줄을 쓰지 않는다.</param>
+    /// <param name="expression">원문 식이다.</param><param name="file">원문 파일이다.</param><param name="line">원문 행이다.</param>
+    /// <remarks>
+    /// 사용법: 표시 진단 장치를 이 메서드에 묶으면 상세가 있으면 WARN assertion-detail 줄, 이어서 WARN assertion 줄이 순서대로 남는다.
+    /// 2026-12-05 1.779에서 cpppj ClientDiagnostics.cpp의 LogClientDisplayAssertion(00436d20 상세를 RecordAssertion 앞에 기록)을
+    /// DN 제품 ClientHostGame의 표시 진단 결선에 반영하려고 추가했다. 선택 창은 기존 RecordAssertion 순서를 그대로 따른다.
+    /// </remarks>
+    public static void RecordDisplayAssertion(string? detail, string expression, string file, uint line)
+    {
+        // 상세가 비어 있으면 원문 선택 창의 assertion 한 줄만 남긴다.
+        if (!string.IsNullOrEmpty(detail)) Record(LogLevel.Warning, "assertion-detail", detail);
+        RecordAssertion(expression, file, line);
+    }
+
     /// <summary>확인 창이다. assert 창 표시에만 쓴다.</summary>
     /// <param name="owner">소유 창, 없으면 0이다.</param><param name="text">본문이다.</param><param name="caption">제목이다.</param><param name="style">형식 비트다.</param>
     /// <returns>누른 단추 번호다.</returns>
