@@ -290,6 +290,11 @@ public static class ErrorLog
             return "(중첩 예외가 너무 깊어 생략)";
         }
         string text = (error.GetType().FullName ?? error.GetType().Name) + ": " + error.Message;
+        // 진단 재현에서 호출 사슬이 필요할 때만 환경 변수로 스택을 덧붙인다. 기본 로그 형식은 유지한다.
+        if (Environment.GetEnvironmentVariable("NETSTORM_LOG_STACK") == "1" && !string.IsNullOrEmpty(error.StackTrace))
+        {
+            text += "\n" + error.StackTrace;
+        }
         if (error.InnerException is not null)
         {
             text += "\n  원인: " + DescribeException(error.InnerException, depth + 1);

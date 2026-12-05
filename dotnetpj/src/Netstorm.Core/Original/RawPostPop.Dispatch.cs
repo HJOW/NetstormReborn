@@ -170,7 +170,10 @@ public sealed partial class RawPostPop
         try
         {
             uint table = Read(_pool.Slot(sid), 0, 4);
-            if (_defaultDevices.AiNotice is not null && !HandlesDerived(sid)
+            // 실제 Native PATCH 저장소는 AI가 없는 Editor에서도 자원 전용 후처리를 써야 한다.
+            // 2026-12-05 1.798에서 Editor Fort 월드 적재의 Balloon(TYPE111, 0x5040c0)이
+            // AiNotice 부재로 전용 분기에 도달하지 못하던 것을 실제 장기 분배 설치 여부로 판정하도록 고쳤다.
+            if (_defaultResourcePostPop is not null && !HandlesDerived(sid)
                 && (PatchResourceTables.Contains(table) || RawAssetPostPop.HasDedicatedVtable(_pool.Edition, table)
                     || PatchCarrierTables.Contains(table) || PatchDamageableTables.Contains(table)))
             {
@@ -217,7 +220,7 @@ public sealed partial class RawPostPop
             }
             // 실제 선택된 슬롯·타입·가상표를 함께 남겨 미연결 파생의 원인을 추적한다.
             else if (!OriginalPopDisplay.Supports(_pool.Edition, Read(_pool.Slot(sid), 0, 4), flags))
-                throw new InvalidOperationException($"현재 가상 후처리 몸체 미복원: SID {sid}, TYPE {_pool.Slot(sid)[10]}, 가상표 0x{Read(_pool.Slot(sid), 0, 4):x8}");
+                throw new InvalidOperationException($"현재 가상 후처리 몸체 미복원: SID {sid}, TYPE {_pool.Slot(sid)[10]}, 가상표 0x{Read(_pool.Slot(sid), 0, 4):x8}, 기본자원분배={_defaultResourcePostPop is not null}");
             PostPop(sid, flags);
         }
         finally { RawRuntimePin.Release(owner); }

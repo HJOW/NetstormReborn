@@ -99,6 +99,9 @@ public sealed partial class HostSession
         inner.SetSurfacePrefix((sid, flags) => (_islandPostPop ?? throw new InvalidOperationException("월드 공통 표면 접두 미연결")).Prefix(sid, flags));
         // 실제 호스트의 같은 현재 TYPE를 빌리되 최초 비용 snapshot은 별도로 보존한다.
         inner.BindCurrentTypes(types);
+        // 월드 적재의 Balloon/전용 자원도 같은 Native 저장소의 기본 자원 분배로 잇는다.
+        if (_surfaceStorage is { } resourceStorage && resourceStorage.UsesNativeTransmissionDevices())
+            resourceStorage.BindNativeDefaultResourcePostPop(inner);
         // 전용 장치가 먼저 준비된 경우도 같은 실제 후처리 본체를 빌린다.
         if (_vortexAssetPostPop is not null) inner.SetAssetPostPop(_vortexAssetPostPop);
         if (_factoryPostPop is not null) inner.SetFactoryPostPop(_factoryPostPop);

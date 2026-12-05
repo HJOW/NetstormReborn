@@ -23,9 +23,20 @@ public sealed partial class RawSurfaceStorage
         }
         return _bombPostPop;
     }
-    /// <summary>현재 Native 가상표의 실제 자원 몸체를 선택하며 접두만 있는 몸체 뒤 공통 깊이는 한 번 줄인다.</summary>
-    private void DispatchNativeResourcePostPop(int sid, uint flags)
+    /// <summary>월드 공통 Pop도 같은 Native 자원 전용 후처리(Balloon 등)를 쓰게 한다.</summary>
+    /// <param name="post">같은 Session이 조립한 실제 월드 공통 후처리다.</param>
+    /// <remarks>
+    /// 사용법은 월드 공통 RawPostPop 조립 뒤 한 번 호출한다. 2026-12-05 1.798에서
+    /// Editor Fort 적재의 Balloon(TYPE111, 0x5040c0)이 기본 자원 분배 없이 실패하던 것을 이었다.
+    /// </remarks>
+    public void BindNativeDefaultResourcePostPop(RawPostPop post)
     {
+        ArgumentNullException.ThrowIfNull(post);
+        if (!UsesNativeTransmissionDevices()) throw new InvalidOperationException("월드 공통 자원 후처리의 실제 Native 장치 미연결");
+        post.BindDefaultResourcePostPop(DispatchNativeResourcePostPop);
+    }
+    /// <summary>현재 Native 가상표의 실제 자원 몸체를 선택하며 접두만 있는 몸체 뒤 공통 깊이는 한 번 줄인다.</summary>
+    private void DispatchNativeResourcePostPop(int sid, uint flags)    {
         uint table = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));
         if (table is 0x509148 or 0x509210) { FactoryPostPop().PostPop(sid, flags); return; }
         if (table is 0x503d80 or 0x503e50 or 0x50e568) { ResourceCarrierPostPop().PostPop(sid, flags); return; }

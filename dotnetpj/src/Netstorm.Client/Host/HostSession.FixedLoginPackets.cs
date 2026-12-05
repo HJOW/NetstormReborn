@@ -84,7 +84,10 @@ public sealed partial class HostSession
         });
     }
     /// <summary>선택된실제큰하위만요구하고앞선메모리/방송효과를보존한다.</summary>
-    private static T FixedPacketNeed<T>(T? effect) where T : class => effect ?? throw new InvalidOperationException("고정수신의실제선택본문/효과미연결");
+    /// <remarks>2026-12-05 1.798에서 진단 로그가 호출자를 추적할 수 있게 선택 멤버/줄을 메시지에 덧붙였다.</remarks>
+    private static T FixedPacketNeed<T>(T? effect, [System.Runtime.CompilerServices.CallerMemberName] string member = "",
+        [System.Runtime.CompilerServices.CallerLineNumber] int line = 0) where T : class =>
+        effect ?? throw new InvalidOperationException("고정수신의실제선택본문/효과미연결: " + member + ":" + line);
     /// <summary>동맹두본문은현재Login없이도실행하며현재Login은최초선택해끝까지보유한다.</summary>
     private void ReceiveFixedAlliancePacket(uint entry, ReadOnlyMemory<byte> packet)
     {
