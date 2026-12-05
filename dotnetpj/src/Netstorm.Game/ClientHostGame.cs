@@ -434,7 +434,7 @@ public sealed partial class ClientHostGame : Game
         EditorCatalogWorkspace? editorWorkspace = null;
         try { editorWorkspace = new EditorCatalogWorkspace(_startup.Files, UserDataRoot.Resolve().CustomMaps()); }
         catch (InvalidOperationException) { }
-        _editor = new HostEditorSelection(_startup, _scriptStrings, _menuInput.ShowTell, workspace: editorWorkspace, sharedTemplates: _stateResources.Templates, fortNames: _stateResources.FortNames, importLoading: NativeEditorImportLoading());
+        _editor = new HostEditorSelection(_startup, _scriptStrings, _menuInput.ShowTell, workspace: editorWorkspace, sharedTemplates: _stateResources.Templates, fortNames: _stateResources.FortNames, importLoading: NativeEditorImportLoading(), stateNext: _localState.State.Next);
         _htmlFactory.BindMapCatalog(_editor.Catalog, _htmlMenus, _scriptStrings, () => _editor.CurrentName, () => _editor.PendingName);
         _menuInput.BindEditor(_editor);
         // R4-5d: 같은 메뉴 입력이 현재 전투 Session의 AI/간헐천 세 명령을 원문 순서로 전달한다.

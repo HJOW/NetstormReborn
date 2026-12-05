@@ -13,10 +13,11 @@ public sealed partial class ClientHostGame
     {
         if (_clientClock.Initialized) _clientClock.CaptureFrame(_clock.Milliseconds);
         _missionAudio?.SetFrame(unchecked((uint)_clientClock.Frame.Value.Number));
-        PollNativeMainMenuState();
-        // 연결 중 로그인 상태(8~18)는 같은 프레임에서 실제 공통 Poll로 소비한다. 메뉴3/메타 예약은 위 분배기가 맡는다.
-        PollNativeGeneralBattleLoginFrame();
+        // 메뉴 Tick이 예약한 Fort State(예: Edit 목록의 next1)를 같은 프레임의 실제 분배기가 먼저 소비한다.
+        // 그 뒤에 편집 선택 Poll이 남은 예약을 잘못 가로채지 않게 순서를 지킨다.
         _menuInput?.Tick();
+        PollNativeMainMenuState();
+        PollNativeGeneralBattleLoginFrame();
         _editor?.Poll();
         // 메뉴 Tick 이후 같은 메타 전송의 송신과 수신을 입력보다 먼저 진행한다.
         _nativeMetaTransport?.Pump();

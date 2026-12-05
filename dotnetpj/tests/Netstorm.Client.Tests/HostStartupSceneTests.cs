@@ -684,7 +684,7 @@ public sealed class HostStartupSceneTests
         Assert.Equal(0x020000cau, first.Items[0].Command); string target = strings.Resolve(parameter);
         var position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[first.Id]); int x = position.X + 8, y = position.Y + (int)first.Offsets[0] + 3;
         router.NotifyPointer(new(0, x, y)); queue.Push(InputCode.LeftButton, x, y); Assert.False(driver.ProcessInput());
-        Assert.Equal(target, editor.PendingName); Assert.Equal(1u, editor.State.Next[0]); Assert.Throws<InvalidOperationException>(() => editor.Poll());
+        Assert.Equal(target, editor.PendingName); Assert.Equal(1u, editor.State.Next[0]); editor.Poll(); Assert.Equal(1u, editor.State.Next[0]);
         windows.CloseAll();
     }
 

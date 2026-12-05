@@ -8,13 +8,36 @@ namespace Netstorm.Client.Mission;
 public sealed class FortSelectionGlobals
 {
     public uint Mode { get; set; }
-    public uint[] Next { get; }
+    /// <summary>독립/검사용 36 DWORD next다. 실제 Client는 <see cref="ReadNext"/>·<see cref="WriteNext"/>로 같은144BYTE를 빌린다.</summary>
+    public uint[] Next => _words ?? throw new InvalidOperationException("실제 next는 DWORD 배열 대신 ReadNext/WriteNext를 사용해야 합니다");
     /// <summary>Client가 이미 소유한 144바이트 다음 State를 그대로 빌린다.</summary>
     public FortSelectionGlobals(uint[]? next = null)
     {
-        Next = next ?? new uint[36];
-        if (Next.Length != 36) throw new ArgumentException("Fort 선택의 실제 State144BYTE 크기 오류", nameof(next));
+        _words = next ?? new uint[36];
+        if (_words.Length != 36) throw new ArgumentException("Fort 선택의 실제 State144BYTE 크기 오류", nameof(next));
     }
+    /// <summary>
+    /// 실제 Client의 같은 144BYTE 다음 State를 바이트 뷰로 빌린다.
+    /// 2026-12-05 1.797에서 Edit 선택이 메뉴 분배기와 같은 State.Next를 쓰도록 추가했다.
+    /// </summary>
+    /// <param name="next">같은 Client의 next144BYTE다.</param>
+    public FortSelectionGlobals(Memory<byte> next)
+    {
+        if (next.Length != 144) throw new ArgumentException("Fort 선택의 실제 State144BYTE 크기 오류", nameof(next));
+        _bytes = next;
+    }
+    /// <summary>같은 next의 한 DWORD를 원문 little endian으로 읽는다.</summary>
+    public uint ReadNext(int index) => _words is not null ? _words[index] : BinaryPrimitives.ReadUInt32LittleEndian(_bytes.Span.Slice(checked(index * 4), 4));
+    /// <summary>같은 next의 한 DWORD만 원문 little endian으로 쓴다.</summary>
+    public void WriteNext(int index, uint value)
+    {
+        if (_words is not null) { _words[index] = value; return; }
+        BinaryPrimitives.WriteUInt32LittleEndian(_bytes.Span.Slice(checked(index * 4), 4), value);
+    }
+    /// <summary>독립 검사용 DWORD 배열이다. 실제 Client는 null이고 <see cref="_bytes"/>를 쓴다.</summary>
+    private readonly uint[]? _words;
+    /// <summary>실제 Client next의 바이트 뷰다. 독립 검사는 비어 있다.</summary>
+    private readonly Memory<byte> _bytes;
     public uint InBattle { get; set; }
     public uint CurrentState { get; set; }
     public uint TemplateOwner { get; set; }
@@ -86,12 +109,12 @@ public static class FortSelection
     }
 
     /// <summary>일반 맵 읽기 State6을 같은 다음 블록에 예약한다.</summary>
-    public static void RequestRead(FortSelectionGlobals state) => state.Next[0] = 6;
+    public static void RequestRead(FortSelectionGlobals state) => state.WriteNext(0, 6);
 
     /// <summary>Editor State1을 예약하고 전투 복귀일 때 현재 파일과 State를 원본 순서로 갱신한다.</summary>
     public static void RequestEdit(FortSelectionGlobals state, FortSelectionHooks hooks)
     {
-        state.Next[0] = 1;
+        state.WriteNext(0, 1);
         if (state.InBattle == 0 || state.CurrentState != 14) return;
         string path = Need(hooks.CurrentFortPath)(); Need(hooks.LoadFort)(state.TemplateOwner, path);
         Core(hooks, state.TemplateOwner).Span[0] &= 0xfd;

@@ -36,9 +36,9 @@ public sealed class HostEditorSelection : IDisposable
     /// </summary>
     /// <param name="sharedTemplates">실제Client의직렬화버전/이름표를목록의두임시manager가함께빌린다. null인독립호출만자체owner를쓴다.</param>
     /// <param name="fortNames">실제 Client 장기 이름 owner다. 독립 호출만 새 owner를 만든다.</param>
-    public HostEditorSelection(HostStartupScene startup, ScriptStringRing strings, Action<string> tell, uint[]? next = null, EditorCatalogWorkspace? workspace = null, CampaignTemplateStorage? sharedTemplates = null, ClientFortGlobals? fortNames = null, EditorImportLoading? importLoading = null)
+    public HostEditorSelection(HostStartupScene startup, ScriptStringRing strings, Action<string> tell, uint[]? next = null, EditorCatalogWorkspace? workspace = null, CampaignTemplateStorage? sharedTemplates = null, ClientFortGlobals? fortNames = null, EditorImportLoading? importLoading = null, Memory<byte>? stateNext = null)
     {
-        _startup = startup; _strings = strings; _tell = tell; State = new FortSelectionGlobals(next); FortNames = fortNames ?? new();
+        _startup = startup; _strings = strings; _tell = tell; State = stateNext is { } selected ? new FortSelectionGlobals(selected) : new FortSelectionGlobals(next); FortNames = fortNames ?? new();
         Workspace = workspace ?? new EditorCatalogWorkspace(startup.Files);
         _importLoading = importLoading;
         if (importLoading is not null) Workspace.SetImportProgress(importLoading.Progress);
@@ -108,9 +108,15 @@ public sealed class HostEditorSelection : IDisposable
         }
     });
 
-    /// <summary>State 소비 전에 미이식 월드 경계를 명시한다.</summary>
+    /// <summary>
+    /// Fort State 소비는 실제 메뉴 분배기가 맡는다. 이 선택기는 다음 State를 직접 해석하지 않는다.
+    /// </summary>
+    /// <remarks>
+    /// 2026-12-05 1.797에서 Edit 선택의 next를 같은 Client 144BYTE에 별칭하고 메뉴 분배기가 먼저 소비하도록 바꾸면서
+    /// 이 선택기의 중복 미연결 예외를 제거했다. 남은 State(4/7 등)는 다음 프레임의 실제 분배기가 원문 순서로 처리한다.
+    /// </remarks>
     public void Poll()
     {
-        if (State.Next[0] != 0) throw new InvalidOperationException("편집 Fort State 설치와 월드 소유자 미연결: " + State.Next[0]);
+        // 선택기는 현재 이름/목록만 유지하며 State.Next를 소비하지 않는다.
     }
 }
