@@ -59,7 +59,7 @@ import { beginSquidVerification, receiveFreeSquidVerification } from './raw-squi
 import { RawUserSelection } from './raw-user-selection.js';
 import { RawCampaignSessionCarrierInput } from './raw-campaign-session-carrier-input.js';
 import { RawMissionServerPackets } from './raw-mission-server-packets.js';
-import { campaignPeerAddressText } from './campaign-transport-services.js';
+import { campaignPeerAddressText, bindCompositeCampaignTransport } from './campaign-transport-services.js';
 import { RawSquidSelection, selectionUsesRange, startSelectionContentPreview } from './raw-squid-selection.js';
 import { createCursorManaProcess } from './raw-cursor-mana.js';
 import { createCursorRangeProcess } from './raw-cursor-range.js';
@@ -285,12 +285,24 @@ export class RawCampaignSession {
     }
     // 생성과 실제 설치 완료를 구별한다.
     get loaded() { return this.#live().loaded; }
+    // 실제 World 생성 뒤 Login/Load 앞에서 같은 복합 전송을 대여하고 전체 runtime owner를 약하게 공개한다.
+    bindConnectionTransport(transport,runtimeOwner) {
+        const o=this.#live();
+        if(o.loaded||this.#login||o.packetTransport||!o.services.localLogin||o.services.localLogin.transport)throw new Error('현재 Session의 초기 전송 대여 시점/중복 오류');
+        if(!transport||o.services.connectionRegistry&&o.services.connectionRegistry!==transport.registry)throw new Error('현재 Session과 복합 전송의 실제 owner/Registry 불일치');
+        const devices=bindCompositeCampaignTransport(transport,runtimeOwner);o.services.connectionRegistry=devices.registry;o.services.localLogin.transport=devices;
+        o.gameplayGlobals.bindRuntimeOwner(this,runtimeOwner);
+    }
+    // 같은 현재 coordinator를 다음 State7에 인계하며 새 전송/연결을 만들지 않는다.
+    sharedConnectionTransport() { return this.#live().services.localLogin?.transport?.composite??null; }
     // 실제 Login 소유자를 만들고 27h 수신 시 같은 Session의 Load·게임 수신 등록을 원본 순서로 실행한다.
     #beginLocalConnection(parentRunning) {
         const o = this.#live();
         if (o.loaded || this.#login || !o.services.localLogin) throw new Error('실제 로컬 Login의 새 수명/장치 계약 오류');
         const create = o.services.worldInstall?.createLogin; // 명시 설치가 소유한 로그인 생성 경계이며 기본 미션은 기존 공장을 그대로 쓴다.
         if (create !== undefined && typeof create !== 'function') throw new TypeError('명시 World 설치의 로그인 공장 누락');
+        const prepare=o.services.worldInstall?.prepareLogin; // 일반 분기의 실제 게임 모듈 준비이며 기본 미션은 기존 Load를 유지한다.
+        if(prepare!==undefined){if(typeof prepare!=='function')throw new TypeError('명시 World 설치의 로그인 준비 장치 누락');prepare(o,this);}
         const login = create ? create(o, o.services.localLogin, this) : new RawCampaignSessionLoginFront(o, o.services.localLogin, this);
         try {
             if (!login || ['bindServer', 'bindClient', 'registerReceivers', 'begin', 'dispose'].some((name) => typeof login[name] !== 'function')) throw new TypeError('명시 World 설치의 실제 로그인 수명 계약');
@@ -302,7 +314,9 @@ export class RawCampaignSession {
             });
             login.bindClient(); login.registerReceivers();
         } catch (error) { if (typeof login?.dispose === 'function') login.dispose(); throw error; }
-        this.#login = login; o.login = login; return login.begin(parentRunning);
+        this.#login = login; o.login = login;
+        if(prepare){this.registerCarrierCommandPrefix(login.transport.dispatch);this.registerConstructionCommands(login.transport.dispatch);this.registerFactoryResearchCommands(login.transport.dispatch);} // 실제 일반 모듈/Front 뒤 같은 수신 표를 준비하고 나서 Begin을 시작한다.
+        return login.begin(parentRunning);
     }
     // 독립 미션의 같은 상태8 시작을 실행한다.
     startLocalConnection() { return this.#beginLocalConnection(false); }

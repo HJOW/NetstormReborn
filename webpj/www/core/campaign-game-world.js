@@ -136,12 +136,12 @@ export class CampaignGameWorld {
     // 외곽이 Session을 공개한 뒤 같은 World의 비동기 로컬 연결을 시작한다.
     startLocalConnection() {
         const session = this.#live(); if (this.#connecting || session.hasCursorRuntimeForState()) throw new Error('비동기 World 로그인 새 수명 계약 오류');
-        this.#connecting = true; session.startLocalConnection();
+        this.#connecting = true; return session.startLocalConnection();
     }
     // 이전 World를 반납한 State 부모가 같은 Session의 후반 로그인을 준비한다.
     prepareLocalConnectionForState() {
         const session = this.#live(); if (this.#connecting || session.hasCursorRuntimeForState()) throw new Error('부모 State7 World 로그인 새 수명 계약 오류');
-        this.#connecting = true; session.prepareLocalConnectionForState();
+        this.#connecting = true; return session.prepareLocalConnectionForState();
     }
     // 실제 Ready 뒤 현재 슬롯의 표시·선택용 보기를 갱신하고 한 번만 로그인 관문을 연다.
     completeLocalConnection() {
@@ -379,6 +379,7 @@ export class CampaignGameWorld {
     // 표시기를 Session보다 먼저 놓고 같은 외곽 수명을 반납한다.
     dispose() {
         if (this.#disposed) return;
+        if (this.#session?.connectionCallbackActive()) throw new Error('실제 World 콜백/배송 종료 전 반납'); // 실제 배송이 끝나기 전에는 Session·표시기와 입력 owner를 보존한다.
         this.#input = null; this.#selection = null; this.#factoryDisplay = null;
         try { this.#session?.dispose(); } finally { this.#session = null; this.#disposed = true; }
     }

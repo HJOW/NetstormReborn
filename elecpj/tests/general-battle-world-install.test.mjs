@@ -28,7 +28,7 @@ test('일반 외곽 생성자는 실제 현재7/Player/Core/표면을 빌리며 
     const s=scene(t),o=s.owner,c=s.native.context;
     assert.equal(s.extension.state.configured,true);assert.equal(s.extension.state.bound,true);assert.equal(o.loaded,false);assert.equal(o.login,null);assert.equal(c.gameplay.borrowed(),true);assert.equal(c.storage.borrowed,true);assert.equal(o.world.storage,c.storage);assert.equal(o.players,s.before.players);assert.equal(c.players.records(),s.before.players);assert.equal(c.coreData.current,s.before.core);assert.deepEqual(c.coreData.current,s.before.coreBytes);assert.deepEqual(c.templates.headers(),s.before.headers);assert.deepEqual(c.local.state().phase,s.before.phase);assert.deepEqual(c.local.state().next,s.before.next);
     assert.deepEqual([o.core.ownerMode.fort,o.core.ownerMode.battle,o.core.ownerMode.challenge,o.core.bridgeState.mission],[false,true,false,false]);assert.deepEqual([o.objectState.mission,o.objectState.fort,o.objectState.special,o.objectState.chaffMode,o.finishState.chaffMode,o.finishState.special,o.finishState.fort],[false,false,false,false,false,false,false]);assert.equal(o.state.assetState.localOwner,c.gameplay.player.battleOwner&255);assert.ok(samePointer(o.coreDataGlobals.current,o.players.subarray(288)));assert.equal(String.fromCharCode(...o.handle.subarray(0,8)),'General\0');
-    assert.throws(()=>s.session.prepareLocalConnectionForState(),/EL-9e1c2b/);assert.equal(o.loaded,false);assert.equal(o.login,null);
+    assert.equal(typeof s.extension.prepareLogin,'function');assert.equal(typeof s.extension.createLogin,'function');assert.equal(o.loaded,false);assert.equal(o.login,null);
     s.session.dispose();assert.equal(c.gameplay.borrowed(),false);assert.equal(c.storage.borrowed,false);
 });
 
@@ -47,12 +47,12 @@ test('잘못된 일반 모드·파일 선택·복구/이름·Core는 실제 생�
 
 test('로그인 공장은 같은 실제 owner/외곽으로 선택되며 실패는 미션 로그인으로 대체되지 않는다',(t)=>{
     let selected;const s=scene(t,{loginFactory:(owner,effects,session)=>{selected={owner,effects,session};throw new Error('선택된 로그인 공장 중단');}});
-    assert.throws(()=>s.session.prepareLocalConnectionForState(),/선택된 로그인 공장 중단/);assert.equal(selected.owner,s.owner);assert.equal(selected.session,s.session);assert.equal(selected.effects,s.owner.services.localLogin);assert.equal(s.owner.login,null);assert.equal(s.owner.loaded,false);
+    assert.throws(()=>s.session.prepareLocalConnectionForState(),/선택된 로그인 공장 중단/);assert.equal(selected.owner,s.owner);assert.equal(selected.session,s.session);assert.equal(selected.effects,s.owner.services.localLogin);assert.equal(s.owner.login,null);assert.equal(s.owner.loaded,true);assert.equal(s.session.hasCursorRuntimeForState(),true);
 });
 
 test('불완전한 로그인 공장의 실제 반납 장치도 검증 실패에서 한 번 호출한다',(t)=>{
     let disposed=0;const s=scene(t,{loginFactory:()=>({dispose:()=>{disposed++;}})});
-    assert.throws(()=>s.session.prepareLocalConnectionForState(),/실제 로그인 수명 계약/);assert.equal(disposed,1);assert.equal(s.owner.login,null);assert.equal(s.owner.loaded,false);
+    assert.throws(()=>s.session.prepareLocalConnectionForState(),/실제 로그인 수명 계약/);assert.equal(disposed,1);assert.equal(s.owner.login,null);assert.equal(s.owner.loaded,true);assert.equal(s.session.hasCursorRuntimeForState(),true);
 });
 
 // CPP 공개 생성자의 입력/생성·반납 결과와 불변 관측/재생 출처를 읽는다.

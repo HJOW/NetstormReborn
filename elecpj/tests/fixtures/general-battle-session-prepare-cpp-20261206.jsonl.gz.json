@@ -1,0 +1,37 @@
+{
+  "kind": "CPP actual RawCampaignSession BindConnectionTransport and PrepareLocalConnectionForState with actual internal composite and module/registration/partial failure observations; no delivery/Run/GUI/OS sockets/original writes; visibility-only Session header",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 18,
+  "calls": 18,
+  "stderr": "",
+  "bytes": 244560,
+  "archiveBytes": 2867,
+  "sha256": "bdf04505dec527cf90758c78503bda9d21955dd9a58df895fbceccf17c325197",
+  "archiveSha256": "468bf7a53ff4978c8f7105809f83a88a5c40532c7043a29e3e0baee9bec3d805",
+  "executableSha256": "59cabecfe7f9f581b39d64d52e33802d86bf94da274a525438af7695bbfbaeca",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "exposureHeaders": {
+    "client/RawCampaignSession.h": "a099bbf523b1fd3c7189cb0be637613187785dd88924ed70bcf3a8e3caae7977"
+  },
+  "inputs": {
+    "originals/d/TEST01.fort": "3c8a7d73be785f5b06f4c94aea633697b52d95129ed502ebc43f1efe326bad8f",
+    "originals/netstorm.tarc": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6"
+  },
+  "sources": {
+    "cpppj/src/client/RawCampaignSession.cpp": "94836885de9cea52167101e6b854a6d16974bf8f10c2a613889f4003f6475fbe",
+    "cpppj/src/client/RawCampaignSession.h": "e6eba11ecbf928454150f14de6cd9aa992bfe83ec45ba7c807ebb40aa29205ce",
+    "cpppj/src/client/RawSurfaceWorld.cpp": "c36a0075926919e2abad82b82cb76f0caa760a17d726311ffa658b32f6edbc0f",
+    "cpppj/src/client/CampaignTemplateStorage.cpp": "1b11f2b2a9ab6528177eb95ef73698a7b41b96fe8c036de22e5ec6eeec3935c0",
+    "cpppj/src/client/RawCampaignSessionLogin.inc": "0071d30a2790d42f38fb52355463bbd80392b8a606c9bc4811a553a515252759",
+    "cpppj/src/o/RawOrdinaryBattleStart.cpp": "4e75ccaf5afd03821d2146df766d47ef439382c2593b4eb8287fd9e8ce44c43f",
+    "cpppj/src/o/RawPlayerCoreData.cpp": "38ac41076f3e6411bebcb0814dee30ba5ddf887b4586720ed290c1c58391cef7",
+    "cpppj/src/o/RawFortCoreWrite.cpp": "17ee11c0b08b15e637ed7ddd63206f11a7df94e3f7b78ae2fc72de9a12afe77f",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/general-battle-session-prepare-probe.cpp": "258277182f7fbc3d99e7f4d55eeeb1ff0272399478af102b1101b5a24221d2cd",
+    "elecpj/tools/general-battle-session-prepare-oracle.mjs": "36f8e2eee57c2136d3b0f1f271fbfef156ec4d93f6116163bb0aa22c12b26c3c",
+    "elecpj/tools/general-battle-session-prepare-oracle/CMakeLists.txt": "b3d7aab1de6efbb07af0068523fa589f9b06d8e2bea5cd415a0d9f2ee6e528a1",
+    "elecpj/tests/general-battle-session-prepare-support.mjs": "bfb213a8a68956e25977088dfcfcbf8fd257d24827606bce529b5539095e6eb4",
+    "elecpj/tests/general-battle-login-begin-support.mjs": "130b0ca163252591db18a7f1fd06d41258e931fddc450e1585c6ceb6aced61f6"
+  }
+}

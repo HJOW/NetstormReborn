@@ -3024,3 +3024,13 @@ elecpj/tools/general-battle-surrounded-central-probe.cpp text eol=crlf
 elecpj/tools/native-fort-descend-snapshot-oracle.mjs text eol=crlf
 elecpj/tools/native-fort-descend-snapshot-oracle/CMakeLists.txt text eol=crlf
 elecpj/tools/native-fort-descend-snapshot-probe.cpp text eol=crlf
+
+# E1778 공개 Session 전송 대여/준비 관측과 재생 원문을 LF BYTE로 고정한다.
+elecpj/tests/fixtures/general-battle-session-prepare-cpp-20261206.jsonl.gz -text
+elecpj/tests/fixtures/general-battle-session-prepare-cpp-20261206.jsonl.gz.json text eol=lf
+elecpj/src/network/general-battle-session-prepare.js text eol=lf
+elecpj/tools/general-battle-session-prepare-probe.cpp text eol=lf
+elecpj/tools/general-battle-session-prepare-oracle.mjs text eol=lf
+elecpj/tools/general-battle-session-prepare-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/general-battle-session-prepare-support.mjs text eol=lf
+elecpj/tests/general-battle-session-prepare.test.mjs text eol=lf

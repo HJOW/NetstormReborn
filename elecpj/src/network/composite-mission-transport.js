@@ -2,7 +2,7 @@
 import {LocalMissionTransport} from '../../../webpj/www/core/local-mission-transport.js';
 import {CompositeTransportRole} from '../../../webpj/www/core/composite-mission-transport.js';
 import {PacketRegistrationTable} from '../../../webpj/www/core/packet-registration-table.js';
-import {RawConnectionRegistry} from '../../../webpj/www/core/raw-connection-registry.js';
+import {RawConnectionRegistry,registerConnectPacketReceiver} from '../../../webpj/www/core/raw-connection-registry.js';
 import {currentTransportToken,transportPollResult} from '../../../webpj/www/core/raw-transport-polling.js';
 import {EditorLocalTransport} from '../editor/editor-local-transport.js';
 import {LocalTcpTransport} from './local-tcp-transport.js';
@@ -30,6 +30,7 @@ export class ElectronCompositeMissionTransport {
         this.#role=role;this.#players=players;this.#serverSource=server;this.#server=liveServer(server);this.#hooks=hooksInput(hooks);this.#globalsLifetime=globalsLifetime;this.#channel=channel;this.#registry=registry;
         const inherited=new MissionNetwork(network);this.#registrations=inherited.tcp?.dispatch.registrations??inherited.editor?.dispatch.registrations??new PacketRegistrationTable();bindInheritedMissionNetwork(inherited,role,registry,this.#registrations,hooks);this.#inheritedNetwork=inherited.lifetime;this.#editor=inherited.editor;this.#tcp=inherited.tcp;this.#udp=inherited.udp;
         if(role===ROLE.Editor){if(!this.#editor)this.#editor=new EditorLocalTransport(players,server,hooks,registry,this.#registrations);}else if(role!==ROLE.LanClient)this.#internal=new LocalMissionTransport(players,server,hooks,registry,this.#registrations);
+        if(this.#internal)registerConnectPacketReceiver(this.#internal.dispatch,registry); // CPP 내부 backend와 같은 실제 type1 통지를 연결하며 웹 전용 내부 역할의 제외 경계는 유지한다.
         if(!this.#tcp&&(role===ROLE.LanHost||role===ROLE.LanClient))this.#tcp=new LocalTcpTransport(players,server,hooks,channel,registry,this.#registrations);
     }
     // 같은 생성 계약을 명시하는 정적 입구이며 원문처럼 생성 단계에 성공/Ready를 쓰지 않는다.

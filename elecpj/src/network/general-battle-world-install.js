@@ -1,6 +1,8 @@
 // RawCampaignSession 생성자의 GeneralBattle 분기를 명시 World 설치 확장으로 연결한다.
 // 준비된 Client의 모드/Player/Core를 빌리며 파일·로그인·완료 상태는 해당 후속 부모가 소비한다.
 import {samePointer} from '../../../webpj/www/core/raw-player-core-data.js'; // CPP의 실제 span 시작 주소 비교를 같은 버퍼/오프셋으로 보존한다.
+import {createGeneralBattleSessionLogin} from './general-battle-session-login-front.js'; // 실제 같은 요청을 소비하는 일반 Login 공장이다.
+import {prepareGeneralBattleSession} from './general-battle-session-prepare.js'; // 미션 파일 Load를 거치지 않는 원문 게임 모듈 준비다.
 
 // request의 좁은 BYTE 이름을 읽는다. LAN 캡처의64BYTE NUL 버퍼와 Native의 값형 문자열을 같은 계약에 맞춘다.
 function handleBytes(value){
@@ -31,6 +33,7 @@ export function makeGeneralBattleWorldInstall(request){
         },
         prepareTemplate:(owner)=>{check(owner);if(state.bound)throw new Error('일반 World Template 준비의 반복 호출');state.bound=true;if(owner.services.missionFortImage)throw new Error('지연 일반 Fort 선택에 선행 이미지 중복');}, // 원문의 파일 선택/로그인 분기는 여기서 Install/Clear/읽기를 실행하지 않는다.
         existingFort:null, // 일반 Fort/전투섬은 후속 Native 로그인 부모가 같은 Runtime 밖에서 적재하므로 child 부재를 명시한다.
-        createLogin:()=>{throw new Error('일반 World의 실제 State7 후반/Native 로그인 연결은 EL-9e1c2b~d 단계');}, // 준비 생성자와 실제 로그인 시작의 경계를 유지한다. 후속 단위에서 같은 owner/전송을 연결한다.
+        prepareLogin:(owner)=>{check(owner);prepareGeneralBattleSession(owner);}, // 생성 뒤 실제 Begin이 선택한 시점에만 같은 게임 모듈을 준비한다.
+        createLogin:(owner,effects,session)=>{check(owner);return createGeneralBattleSessionLogin(owner,effects,session,request);}, // 실제 전송 대여 뒤 같은 World/요청으로 일반 Front를 생성한다.
     };
 }

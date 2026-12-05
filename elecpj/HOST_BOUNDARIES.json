@@ -12,7 +12,7 @@
     },
     {
       "module": "webpj/www/core/campaign-game-world.js",
-      "sha256": "cd352e32dbd7df8f3c30694df067d9dbb672acaad2e23d02411211e639209093"
+      "sha256": "ebdc9ed65db07b91445113148fddc59c5b7687f6bf7f34bc92dbef1ac71da280"
     },
     {
       "module": "webpj/www/core/campaign-transport-services.js",
@@ -92,7 +92,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session.js",
-      "sha256": "a3da03e8b9655a15b199f031487a531c81911922644749cc7229c702626ca242"
+      "sha256": "83ad7de17f171dde57704c066f407d75548d94391f728fd1c599d42d847d1daf"
     },
     {
       "module": "webpj/www/core/raw-campaign-vortex.js",
