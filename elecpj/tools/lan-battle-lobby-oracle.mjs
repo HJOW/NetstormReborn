@@ -1,0 +1,15 @@
+// 실제 CPP 공개 대기실의 loopback TCP 상태/전체 BYTE/장부를 새 JSONL에만 동결한다.
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+// 실제 실행물/신규 출력과 원시 BYTE SHA를 준비한다.
+const [executable,output]=process.argv.slice(2),repository=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..'),sha=(bytes)=>createHash('sha256').update(bytes).digest('hex');
+if(!executable||!output||fs.existsSync(output)||fs.existsSync(output+'.json'))throw new Error('사용법: lan-battle-lobby-oracle.mjs EXE 새JSONL');
+const result=spawnSync(path.resolve(executable),[repository],{encoding:'utf8',windowsHide:true,timeout:60000,maxBuffer:8*1024*1024});if(result.error)throw result.error;if(result.status!==0)throw new Error('CPP 실제 LAN 대기실 관측 실패:'+result.stderr);
+const bytes=Buffer.from(result.stdout.replace(/\r\n/gu,'\n')),rows=bytes.toString('utf8').trimEnd().split('\n').map((line)=>JSON.parse(line)),sources={};
+if(rows.filter((row)=>row.kind==='input').length!==12||rows.filter((row)=>row.kind==='state').length!==86)throw new Error('CPP LAN 관측 입력/상태 수 불일치');
+for(const name of ['cpppj/src/client/LanBattleLobby.cpp','cpppj/src/client/LanBattleLobby.h','cpppj/src/client/LanBattleRoutes.cpp','cpppj/src/client/LanBattleRoutes.h','cpppj/src/client/LocalTcpTransport.cpp','cpppj/src/client/LocalTcpTransport.h','cpppj/src/client/ModLanAdmission.cpp','cpppj/src/client/ModLanAdmission.h','cpppj/src/client/ModLanSnapshot.cpp','cpppj/src/client/ModLanSnapshot.h','cpppj/src/platform/ModLanConfig.cpp','cpppj/src/platform/ModLanConfig.h','cpppj/src/platform/ModPackage.h','cpppj/src/platform/Json.cpp','cpppj/src/platform/Json.h','cpppj/src/o/PacketExecutionLedger.cpp','cpppj/src/o/PacketExecutionLedger.h','cpppj/build/lib/Release/netstorm.lib','shared/modding/lan-v1/conformance/config-vectors.json','cpppj/assets/modding/v0/mod-api.js','cpppj/assets/modding/v0/mod-math.js','elecpj/tools/lan-battle-lobby-probe.cpp','elecpj/tools/lan-battle-lobby-oracle.mjs','elecpj/tools/lan-battle-lobby-oracle/CMakeLists.txt','elecpj/tests/lan-battle-lobby-cpp-support.mjs','elecpj/tests/lan-battle-lobby-support.mjs'])sources[name]=sha(fs.readFileSync(path.join(repository,name))); // 실제 CPP/링크·공통 원문/명시 입력과 재생 출처만 기록한다.
+const metadata={kind:'CPP actual public LanBattleLobby with loopback TCP MOD admission immutable routes complete states players battle and execution ledgers; no GUI game or guest execution',host:process.env.COMPUTERNAME,node:process.version,cases:12,states:86,rows:rows.length,portMapping:'Only OS-selected control listen input and its serverAddress bytes 2/3 are substituted during real JS replay; no game or ledger masks.',sha256:sha(bytes),executableSha256:sha(fs.readFileSync(executable)),decoderSha256:sha(fs.readFileSync(path.join(path.dirname(executable),'NetstormSmacker.dll'))),sources};
+fs.writeFileSync(output,bytes,{flag:'wx'});fs.writeFileSync(output+'.json',JSON.stringify(metadata,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({cases:metadata.cases,states:metadata.states,rows:metadata.rows,sha256:metadata.sha256}));

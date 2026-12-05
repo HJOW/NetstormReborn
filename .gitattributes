@@ -2914,3 +2914,12 @@ elecpj/tools/lan-lobby-wire-probe.cpp text eol=lf
 elecpj/tools/lan-lobby-wire-oracle.mjs text eol=lf
 elecpj/tools/lan-lobby-wire-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/lan-lobby-wire-support.mjs text eol=lf
+
+# E1759 실제 CPP 대기실/TCP·명단/요청/장부와 명시 재생 입력의 출처다.
+elecpj/tests/fixtures/lan-battle-lobby-cpp-20261205.jsonl -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/lan-battle-lobby-cpp-20261205.jsonl.json text eol=lf
+elecpj/tools/lan-battle-lobby-probe.cpp text eol=lf
+elecpj/tools/lan-battle-lobby-oracle.mjs text eol=lf
+elecpj/tools/lan-battle-lobby-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/lan-battle-lobby-cpp-support.mjs text eol=lf
+elecpj/tests/lan-battle-lobby-support.mjs text eol=lf
