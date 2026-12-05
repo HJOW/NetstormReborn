@@ -269,6 +269,15 @@ test('자연 Client Deck 저장은 현재 무료 기술과 같은 블록을 고�
     }finally{await s.finish();}
 });
 
+test('자연 Client 기술 저장은 NoWorld의 현재 Player SID와 같은 Pool/TYPE를 사용하고 State를 보존한다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const client=s.owner.client(),game=app._clientGameplay,storage=app._surfaceStorage,pool=storage.pool,players=app._clientPlayers,templates=app._clientTemplates,sections=SECTION_NAMES.map(()=>new Uint8Array()),state=new Uint8Array(28).fill(0x5a);sections[SECTION_NAMES.indexOf('State')]=state;templates.install(1,{sections},'client-technology.fort');assert.equal(game.player.playerKnown,1);const fields=new DataView(players.records().buffer),at=game.player.battleOwner*180+0x9c,previous=fields.getUint32(at,true),parent=pool.allocate(),first=pool.allocate(),raw=(sid)=>pool.allocated(sid),kind=storage.types.findIndex((type,index)=>index>0&&!(type.flags1&0x23000)&&!type.contentListFlags&&!type.containerListFlags),before=app._clientLocal.state().next.slice();assert.ok(kind>0&&kind<256);raw(parent)[10]=kind;raw(first)[10]=game.finder.containedType;raw(first)[20]=4;new DataView(raw(parent).buffer,raw(parent).byteOffset+6,2).setUint16(0,first,true);new DataView(raw(first).buffer,raw(first).byteOffset+18,2).setUint16(0,kind,true);new DataView(raw(first).buffer,raw(first).byteOffset+4,2).setUint16(0,0,true);fields.setUint32(at,parent,true);
+        client.saveFortTechnology(1);assert.deepEqual([...templates.template(1).sections[SECTION_NAMES.indexOf('Technology')]],[1,kind,4]);assert.deepEqual(templates.state(1).bytes,state);assert.equal(app._campaignWorld,null);assert.deepEqual(app._clientLocal.state().next,before);fields.setUint32(at,previous,true);pool.release(first);pool.release(parent);
+        await s.finish();assert.throws(()=>client.saveFortTechnology(1),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {
