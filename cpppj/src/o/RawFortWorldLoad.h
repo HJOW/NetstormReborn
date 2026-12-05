@@ -30,6 +30,8 @@ struct FortWorldLoadHooks {
     std::function<void(bool)> rebuildGraph; // 마지막00463110/CD0045bd60의인자0(false)를그대로전달한다.
     const CanonDecoderDiagnostics* decoderDiagnostics{}; // 현재 Canon 진단 owner를 같은 섬/지형/설치 수명 동안 빌린다.
 };
+// 영역 표만 필요한 부모가 같은120BYTE reader를 사용한다. 해당 판본의 읽기/진단/깊이 장치만 요구하며 전체 Fort child는 실행하지 않는다.
+void ReadFortWorldTerritory(OriginalEdition edition,std::uint32_t& loadingDepth,std::uint32_t templateSlot,std::span<std::uint8_t,120> output,const FortWorldLoadHooks& hooks);
 // 새부모는기존Builder/Runtime를재사용하고미복원전체child를기본성공값으로대체하지않는다.
 class RawFortWorldLoad {
 public:

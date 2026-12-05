@@ -136,6 +136,26 @@ TEST_CASE(FortWorldLoad_RejectsForeignPoolMissingChildAndTruncatedTerritory) {
     CHECK(Throws([&] { loader.ReadTerritory(1,output); }));CHECK(scene.stream.position==0);
 }
 
+// 지역 Template의 영역 표만 읽을 때 전체 Fort child 없이 동일 진단·CD 깊이·120BYTE와 물리 실패 접두를 보존한다.
+TEST_CASE(FortWorldLoad_StandaloneTerritoryPreservesPartialReadAndBothEditions) {
+    for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) { // 두 판본의 기존 reader 순서를 같은 명시 입력으로 검사한다.
+        std::array<std::uint8_t,128> source{};std::array<std::uint8_t,120> output{};std::uint32_t depth=9;std::vector<std::uint32_t> events; // 실제 읽기 위치/깊이와 진단 관측이다.
+        for (std::size_t index=0;index<source.size();++index) source[index]=static_cast<std::uint8_t>(index*17U); // 입력BYTE만 생성하며 기대 reader 결과는 별도 위치로 비교한다.
+        FortTerritoryStream stream{source,4,123};FortWorldLoadHooks hooks; // 읽기/진단만 연결하고 전체 Fort child는 비어 있다.
+        hooks.templatePresent=[&](auto slot) { CHECK(slot==0);events.push_back(1);return false; };
+        hooks.territory=[&](auto slot)->FortTerritoryStream& { CHECK(slot==0);events.push_back(3);return stream; };
+        hooks.assertion=[&](auto reason) { events.push_back(reason==FortWorldLoadAssertion::MissingTerritoryTemplate?2U:4U); };
+        hooks.loadingDepthChanged=[&](auto value) { CHECK(value==depth);events.push_back(value); };
+        ReadFortWorldTerritory(edition,depth,0,output,hooks);CHECK(depth==9 && stream.position==124 && stream.end==123);
+        for (std::size_t index=0;index<output.size();++index) CHECK(output[index]==source[index+4]); // 원본의 실제 시작 위치와 전체120BYTE를 비교한다.
+        CHECK(events==(edition==OriginalEdition::Patch1078?std::vector<std::uint32_t>{1,2,3,4}:std::vector<std::uint32_t>{10,9,1,2,3,4}));
+        stream.bytes=std::span<const std::uint8_t>(source).first(123);stream.position=4;output.fill(0xa5);events.clear();
+        CHECK(Throws([&] { ReadFortWorldTerritory(edition,depth,0,output,hooks); }));CHECK(stream.position==4 && depth==9);
+        for (auto byte:output) CHECK(byte==0xa5); // 물리 범위 거부는 쓰기/위치 증가보다 앞선다.
+        hooks.territory={};CHECK(Throws([&] { ReadFortWorldTerritory(edition,depth,0,output,hooks); }));
+    }
+}
+
 // Fort 부모의 선택 진단 owner가 지역 Builder까지 전달되어 생성/Objects 후처리 전에 중단한다.
 TEST_CASE(CanonConsumers_FortLoaderBeforeWorldGeneration) {
     FortWorldReplayScene scene(OriginalEdition::Patch1078,"0,0,1,0,0,1,0,120,0,0,1");auto codes=scene.frames[scene.piece].Codes();std::vector<FrameCode> cracked(codes.begin(),codes.end());

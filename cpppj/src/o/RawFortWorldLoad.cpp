@@ -16,19 +16,22 @@ RawFortWorldLoad::RawFortWorldLoad(const SidPool& pool,ChunkMap& world,RawIsland
         throw std::invalid_argument("Fort World 실제자료/필수child/진단연결누락");
 }
 // 현재pointer의120BYTE를직접읽으며CD는진단/lookup앞에서깊이를즉시복구한다.
-void RawFortWorldLoad::ReadTerritory(std::uint32_t templateSlot,std::span<std::uint8_t,120> output) const {
-    if (pool_.Edition()==OriginalEdition::Cd1072) {
-        ++loadingDepth_;hooks_.loadingDepthChanged(loadingDepth_);--loadingDepth_;hooks_.loadingDepthChanged(loadingDepth_);
+void ReadFortWorldTerritory(OriginalEdition edition,std::uint32_t& loadingDepth,std::uint32_t templateSlot,std::span<std::uint8_t,120> output,const FortWorldLoadHooks& hooks) {
+    if (!hooks.templatePresent || !hooks.territory || !hooks.assertion || (edition==OriginalEdition::Cd1072 && !hooks.loadingDepthChanged)) throw std::invalid_argument("Fort Territory 실제 읽기/진단 장치 미연결");
+    if (edition==OriginalEdition::Cd1072) {
+        ++loadingDepth;hooks.loadingDepthChanged(loadingDepth);--loadingDepth;hooks.loadingDepthChanged(loadingDepth);
     }
-    if (!hooks_.templatePresent(templateSlot)) hooks_.assertion(FortWorldLoadAssertion::MissingTerritoryTemplate);
-    auto& stream=hooks_.territory(templateSlot);const auto position=stream.position;
+    if (!hooks.templatePresent(templateSlot)) hooks.assertion(FortWorldLoadAssertion::MissingTerritoryTemplate);
+    auto& stream=hooks.territory(templateSlot);const auto position=stream.position;
     if (position>stream.bytes.size() || stream.bytes.size()-position<output.size())
         throw std::out_of_range("Fort Territory 현재물리120BYTE누락");
     // 실제DWORD30개복사와동일한120BYTE만읽으며사용하지않는꼬리는보존한다.
     for (std::size_t index=0;index<output.size();++index) output[index]=stream.bytes[position+index];
     stream.position=position+120U;
-    if (std::bit_cast<std::int32_t>(stream.end)<std::bit_cast<std::int32_t>(stream.position)) hooks_.assertion(FortWorldLoadAssertion::TerritoryPastEnd);
+    if (std::bit_cast<std::int32_t>(stream.end)<std::bit_cast<std::int32_t>(stream.position)) hooks.assertion(FortWorldLoadAssertion::TerritoryPastEnd);
 }
+// 전체 Fort 부모도 같은 독립 reader를 호출하며 생성자의 전체 child 검사는 그대로 유지한다.
+void RawFortWorldLoad::ReadTerritory(std::uint32_t templateSlot,std::span<std::uint8_t,120> output) const { ReadFortWorldTerritory(pool_.Edition(),loadingDepth_,templateSlot,output,hooks_); }
 // 최초builder owner1/기본bounds와실제world주소를붙인뒤모든child를원본순서로소비한다.
 void RawFortWorldLoad::Load(std::int32_t alternate) const {
     RawIslandBuilderState state;state.decoderDiagnostics=hooks_.decoderDiagnostics;RawIslandBuilder builder(world_,world_,islands_,frames_,puzzlePiece_,state,hooks_.builderAssertion);

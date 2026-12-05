@@ -3283,8 +3283,8 @@ struct RawCampaignSession::Impl {
         FortWorldLoadHooks territory;territory.templatePresent=[&sourceStorage](auto slot) { return Read(sourceStorage.Headers(),static_cast<std::size_t>(slot)*20)!=0; };
         territory.territory=[&sourceStorage](auto slot)->FortTerritoryStream& { return sourceStorage.SelectTerritory(slot); };
         territory.assertion=[this](auto reason) { if (!services.ai.assertion) throw std::logic_error("특수 중앙섬 Territory의 실제 진단 미연결");services.ai.assertion(reason==FortWorldLoadAssertion::MissingTerritoryTemplate ? "tm" : "position <= end"); };
-        std::uint32_t localOwner{};std::array<std::uint8_t,120> records{};
-        RawFortWorldLoad(core.pool,chunks,*islands,core.frames,piece,localOwner,noRegion,objectState.loadingDepth,std::move(territory)).ReadTerritory(0,records);
+        std::array<std::uint8_t,120> records{};
+        ReadFortWorldTerritory(core.pool.Edition(),objectState.loadingDepth,0,records,territory); // 영역 표만 읽으며 사용하지 않는 전체 Fort child를 요구하지 않는다.
         RawIslandBuilderState state;state.decoderDiagnostics=&metadata.geometry.decoderDiagnostics;const auto diagnostic=[this](auto) { if (!services.ai.assertion) throw std::logic_error("특수 중앙섬 builder 진단 미연결");services.ai.assertion("특수 중앙섬 IslandBuilder 진단"); };
         RawIslandBuilder builder(chunks,chunks,*islands,core.frames,piece,state,diagnostic);builder.PlaceAll(records,0,20);
         if (!normal || !runtime) throw std::logic_error("특수 중앙섬의 실제 지형/객체 부모 미설치");normal->GenerateOriginal(state.owner,state.bounds,noRegion);ReadFortObjectStreams(runtime->Objects(),0,0,20,&sourceStorage);
