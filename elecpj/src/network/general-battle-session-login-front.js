@@ -3,6 +3,7 @@ import {RawCampaignSessionLoginFront} from '../../../webpj/www/core/raw-campaign
 import {beginGeneralBattleLoginAsync} from './general-battle-login-begin.js';
 import {loadGeneralBattleLocalFort} from './general-battle-local-fort.js';
 import {openGeneralBattleRemoteFort,readGeneralBattleRemoteFort} from './general-battle-remote-fort.js';
+import {buildGeneralBattleIsland} from './general-battle-island.js';
 
 // Native Fort/완료의 추가 수신 정책과 제품 caller는 각 후속 부모에서 연결한다. 미션 Begin/86BYTE fallback은 선택하지 않는다.
 export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront{
@@ -16,7 +17,9 @@ export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront
     // 실제 Login/전체 Session이 반납된 뒤 Fort 수신 콜백이 낡은 World를 쓰지 못하게 한다.
     #fortOwner(){if(this.#disposed)throw new Error('반납한 일반 Login Fort 장치');void this.#session.loaded;return this.#owner;}
     // 자기/원격 Fort 패킷을 같은 일반 World와 현재 사용자 파일 장치에 연결한다.
-    clientFortDevices(){return{...super.clientFortDevices(),localFort:(slot)=>loadGeneralBattleLocalFort(this.#fortOwner(),slot,(value)=>this.reloadFortForLogin(value)),openFortImage:(slot)=>openGeneralBattleRemoteFort(this.#fortOwner(),slot),readFortImage:(slot,image)=>readGeneralBattleRemoteFort(this.#fortOwner(),slot,image)};}
+    clientFortDevices(){return{...super.clientFortDevices(),localFort:(slot)=>loadGeneralBattleLocalFort(this.#fortOwner(),slot,(value)=>this.reloadFortForLogin(value)),openFortImage:(slot)=>openGeneralBattleRemoteFort(this.#fortOwner(),slot),readFortImage:(slot,image)=>readGeneralBattleRemoteFort(this.#fortOwner(),slot,image),buildFort:(slot)=>buildGeneralBattleIsland(this.#fortOwner(),slot)};}
+    // 서버의 신규 원격 로그인은 같은 슬롯에 준비/이미지를 순서대로 읽고 현재 참가자 섬만 생성한다.
+    serverFortDevices(){return{...super.serverFortDevices(),loadFortImage:(slot,image)=>{openGeneralBattleRemoteFort(this.#fortOwner(),slot);readGeneralBattleRemoteFort(this.#fortOwner(),slot,image);},makeBattleIsland:(slot)=>buildGeneralBattleIsland(this.#fortOwner(),slot)};}
     // 각 비동기 OS 완료 뒤에도 같은 Session의 현재 Login/State7인지를 확인한다.
     #assertCurrent(){
         if(this.#disposed||this.#owner.login!==this||this.#owner.localStateGlobals.state().current[0]!==7)throw new Error('일반 Login OS 완료 뒤 현재 Session/State7 소유자 변경');

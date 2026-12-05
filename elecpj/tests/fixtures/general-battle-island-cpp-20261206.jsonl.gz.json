@@ -1,0 +1,37 @@
+{
+  "kind": "CPP actual Session BuildBattleIsland with actual LocalFort; entire pool/spots/hash/islands/chunks/Graph and whole Session before/after; explicit Native-equivalent display and audio request devices; visibility-only two headers; no Run GUI sockets or original writes",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 15,
+  "bytes": 116061883,
+  "archiveBytes": 2754522,
+  "sha256": "d754bf2cb1848c8c1bca8b433db1d04b8075984399d46333a98b16e3bbe8bb61",
+  "archiveSha256": "f3e500fe6e461d79e82cce1d5ba58a409b4abd4aee3a80a4cd3e2db7b1300691",
+  "executableSha256": "2e24e429493ac13bf1ddbaf829c992a1160ba3743198cecb4aa6b79e41616e35",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "exposureHeaders": {
+    "client/RawCampaignSession.h": "a099bbf523b1fd3c7189cb0be637613187785dd88924ed70bcf3a8e3caae7977",
+    "o/RawIslandRuntime.h": "91f39d060043b8099d0101469e88fd1b5af74888936f8eb9fedfdab01da423b4"
+  },
+  "inputs": {
+    "originals/d/TEST01.fort": "3c8a7d73be785f5b06f4c94aea633697b52d95129ed502ebc43f1efe326bad8f",
+    "originals/netstorm.tarc": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6"
+  },
+  "sources": {
+    "cpppj/src/client/RawCampaignSession.cpp": "320318f51d57d72944f1f2f9b55a9102e375ccfc4c0d02f959a614c014e058a7",
+    "cpppj/src/client/RawCampaignSession.h": "e6eba11ecbf928454150f14de6cd9aa992bfe83ec45ba7c807ebb40aa29205ce",
+    "cpppj/src/client/RawSurfaceWorld.cpp": "c36a0075926919e2abad82b82cb76f0caa760a17d726311ffa658b32f6edbc0f",
+    "cpppj/src/client/CampaignTemplateStorage.cpp": "1b11f2b2a9ab6528177eb95ef73698a7b41b96fe8c036de22e5ec6eeec3935c0",
+    "cpppj/src/client/RawCampaignSessionLogin.inc": "0071d30a2790d42f38fb52355463bbd80392b8a606c9bc4811a553a515252759",
+    "cpppj/src/o/RawBattleIsland.cpp": "8f326ec64d9fd8933f5c51ec4c26bf81c22990728d6f2d6e8fc7a8016fd9fcd4",
+    "cpppj/src/o/RawIslandRuntime.h": "37416eb514c026d733a75f2ee80292e85b3813d54f86be1fd207bebf0b37d781",
+    "cpppj/src/o/RawIslandRuntime.cpp": "cffd4acbc0292affc294c72c8f8f58bef7e330a621fca185ddd83fb94ec521b4",
+    "cpppj/src/o/RawAssetPostPop.cpp": "fe5d30a7068f96a21fb579667f509d53205b1afbd3d9c1a1d6b9b40de3c73074",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/general-battle-island-probe.cpp": "74a80b8c1ddfbd72fca627939173278da13ae848d9a9b280a1653f5eed2c496c",
+    "elecpj/tools/general-battle-island-oracle.mjs": "693a9b4711127d3c107a5f0233df0e3834f97d935924d99e7bd916d081b21011",
+    "elecpj/tools/general-battle-island-oracle/CMakeLists.txt": "bb166634ff7a813124b4a726d927ca8e579febef7a363b719f659e469de169f2",
+    "elecpj/tests/general-battle-island-support.mjs": "ab7282c0b505ca78e6ada2e4b33ed1691941a70e282d87aca06646458ee299ee",
+    "elecpj/tests/general-battle-island-scene.mjs": "fa102d6a125ee9bda11e8d206ec440b81dd36139c31b514c1f4a8fdfbe4d63d3"
+  }
+}

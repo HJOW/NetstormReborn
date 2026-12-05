@@ -328,7 +328,8 @@ export class RawSurfaceWorld {
             setFrame: (sid, number, flags) => { this.#frame.set(sid, number, flags); this.#changed = true; },
             notifySurface: (sid) => this.#building.notifySurface(sid),
         };
-        this.#assetOwner = makeAssetOwnerDispatch(pool, links, () => book.productionDirty, (sid, player) => this.#owner.set(sid, player));
+        // 자산 소유자 분배는 읽기/쓰기를 같은 장기 생산 카운터에 적용한다. getter 함수만 전달하면 쓰기가 장부에 반영되지 않는다.
+        this.#assetOwner = makeAssetOwnerDispatch(pool, links, { get value() { return book.productionDirty; }, set value(value) { book.productionDirty = value >>> 0; } }, (sid, player) => this.#owner.set(sid, player));
         objects.setOwner = (sid, player) => { this.#assetOwner(sid, player); this.#changed = true; };
         this.#connect = new RawBridgeConnect(pool, this.#neighbors, links, objects);
         this.#surface = new RawIslandPostPop(pool, hash.view(0), types, storage.codes, links, this.#loadState, {

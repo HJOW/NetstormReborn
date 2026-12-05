@@ -233,6 +233,14 @@ export class RawCampaignSessionLoginFront {
             serverAssertion: () => this.#assertion('server'),
         };
     }
+    // 호스트별 서버의 원격 이미지/참가자 섬 장치를 선택한다. 기본 미션은 기존 범위 경계를 유지한다.
+    serverFortDevices() {
+        this.#live();
+        return {
+            loadFortImage: () => { throw new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖'); },
+            makeBattleIsland: () => { throw new Error('스커미시 전투섬 생성은 후속 단계'); },
+        };
+    }
     // 서버 로그인은 같은 Player·Core·권한·시계와 장기 타입/디버그 전역을 읽고 쓴다.
     #serverGlobals() {
         const o = this.#live(), self = this, local = o.localStateGlobals, aux = o.gameplayGlobals.gameAux(), core = o.coreDataGlobals;
@@ -284,9 +292,8 @@ export class RawCampaignSessionLoginFront {
             sendFort: (owner, target, count) => this.forts.sendFort(owner, target, count),
             loadWorld: () => { if (!install) throw new Error('현재 Session Load 설치 미연결'); install(); },
             sendSettings: (target) => this.settings.send(target), restoreCoreData: (owner) => this.#restoreCoreData(owner),
-            loadFortImage: () => { throw new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖'); },
+            ...this.serverFortDevices(),
             synchronizePeer: (owner) => o.world.synchronizePeer(owner),
-            makeBattleIsland: () => { throw new Error('스커미시 전투섬 생성은 후속 단계'); },
             assertion: (expression) => this.#assertion(expression),
             setSp: (owner, amount) => setPlayerSpAmount(owner | 0, amount | 0, o.sp, { clientActive: () => o.playerState.playerKnown, localOwner: () => o.playerState.battleOwner, editor: () => o.globals.editor }, () => this.#need('refresh', '현재 SP 갱신')()),
             cleanupReconnectClients: () => { throw new Error('비미션 재접속 정리는 후속 단계'); }, checkingAssertions: () => o.state.gunState.checking, log: effects.log,

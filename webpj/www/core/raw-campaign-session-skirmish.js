@@ -46,9 +46,9 @@ export class RawCampaignSessionSkirmish {
 
     // 참가자 owner 의 시작 섬을 만든다. sourceStorage 가 있으면 현재 Template 대신 그 지역 Template 의 owner 슬롯에서 영역/객체를 읽고 territoryChoice 영역을 전투섬으로 고른다. (2026-11-20 WB04-E1105)
     buildBattleIsland(owner, sourceStorage = null, territoryChoice = -1) {
-        const o = this.#owner, c = o.core, assertion = o.services.ai.assertion;
+        const o = this.#owner, c = o.core;
         const hooks = {
-            assertion: () => need(assertion, '전투섬 owner 진단 미연결')('playerId != INVALID_PLAYER_ID'),
+            assertion: () => need(o.services.ai.assertion, '전투섬 owner 진단 미연결')('playerId != INVALID_PLAYER_ID'),
             territory: (slot, output) => {
                 if (!sourceStorage) { if (!o.runtime) throw new Error('전투섬의 현재 Territory 부모 미설치'); o.runtime.readTerritory(slot, output); return; }
                 this.readSkirmishTerritory(sourceStorage, slot, territoryChoice, output);
@@ -62,7 +62,7 @@ export class RawCampaignSessionSkirmish {
             boss: () => Boolean(o.state.assetState.readBoss()),
             objects: (slot, start, end) => { if (!o.runtime) throw new Error('전투섬의 실제 Objects 부모 미설치'); o.readFortObjectStreams(o.runtime.objects, slot, start, end, sourceStorage); },
             graph: (reset) => { c.graph.rebuild(reset); },
-            builderAssertion: () => need(assertion, '전투섬의 builder 진단 미연결')('전투섬 IslandBuilder 진단'),
+            builderAssertion: () => need(o.services.ai.assertion, '전투섬의 builder 진단 미연결')('전투섬 IslandBuilder 진단'),
             decoderDiagnostics: o.metadata.geometry.decoderDiagnostics,
         };
         new RawBattleIsland(c.pool, o.chunks, o.islands, c.frames.map((table) => table.codes), () => o.piece, hooks).build(owner); // 프레임 표는 타입별 코드 배열만 넘긴다(월드 런타임과 같다).

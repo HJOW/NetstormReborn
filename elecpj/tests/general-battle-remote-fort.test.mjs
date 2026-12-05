@@ -44,8 +44,8 @@ function register(s){
     const packet=new Uint8Array(17+input.length),v=new DataView(packet.buffer);packet.set([1,0x2a]);v.setUint16(2,packet.length,true);v.setUint32(4,2,true);v.setUint32(12,input.length,true);packet.set(input,17);return{front,receive:()=>dispatch.invokeDirect(0x2a,0,new PacketConnection({sender:0}),packet),dispose:()=>{front.dispose();lease.detach();}};
 }
 
-test('등록된2ah 클라이언트는 원격 준비/이미지/Changed 뒤 남은 전투 섬 경계에서 멈춘다',(t)=>{
-    const s=scene(t),r=register(s),o=s.owner;try{const before=o.revision;assert.throws(()=>r.receive(),/전투섬/);assert.equal(o.templateStorage.ownedImages(),1);assert.ok(o.templateStorage.sectionOrder(2).length>0);assert.equal(o.revision,before);assert.equal(o.loaded,false);r.dispose();assert.throws(()=>r.front.client.hooks.openFortImage(2),/반납/);}finally{r.dispose();}
+test('등록된2ah 클라이언트는 원격 준비/이미지/Changed 뒤 전투 섬 장치 실패를 보존한다',(t)=>{
+    const s=scene(t),r=register(s),o=s.owner;try{const before=o.revision;r.front.client.hooks.buildFort=()=>{throw new Error('명시 전투 섬 장치 실패');};assert.throws(()=>r.receive(),/전투 섬 장치 실패/);assert.equal(o.templateStorage.ownedImages(),1);assert.ok(o.templateStorage.sectionOrder(2).length>0);assert.equal(o.revision,before);assert.equal(o.loaded,false);r.dispose();assert.throws(()=>r.front.client.hooks.openFortImage(2),/반납/);}finally{r.dispose();}
 });
 
 test('서버와 숨긴 원격 owner의 실제 관문은 선택하지 않은 파일/이미지·전투 섬을 실행하지 않는다',(t)=>{
