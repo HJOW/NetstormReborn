@@ -47,5 +47,5 @@ public sealed partial class HostSession
     /// <summary>준비 전과 World 반납 뒤 이번 본체의 호출을 거부한다.</summary>
     private void RequireLocalGeyserWorld() { RequireConstructionConfirmWorld(); if (_worldLocalGeyser is null) throw new InvalidOperationException("실제 로컬 간헐천 미설치"); }
     /// <summary>장기 상태/최근 목록/자원은 보존하고 이번 본체 대여만 반납한다.</summary>
-    private void ReleaseLocalGeyserWorld() { _worldLocalGeyser = null; _worldLocalGeyserState = null; }
+    private void ReleaseLocalGeyserWorld() { ReleaseWorldGeyserWorld(); _worldLocalGeyser = null; _worldLocalGeyserState = null; }
 }

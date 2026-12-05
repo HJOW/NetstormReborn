@@ -135,6 +135,7 @@ public sealed partial class HostSession
             throw new ArgumentException("동일188슬롯의실제프레임표필요", nameof(sharedWorldFrames));
         ValidateSharedSurface(sharedSurface, kernel, sharedGameplay, sharedLists, pool, sharedPlayerProcesses, sharedTemplates, sharedProcessTime, sharedLocal, sharedConnections);
         _surfaceStorage = sharedSurface?.Storage;
+        _placementOwner = sharedSurface is not null && sharedSurface.Storage.UsesNativeTransmissionDevices() ? sharedSurface.Construction : null;
         // 현재 Builder/섬/표면 조회는 장기 Storage와 같은 물리를 빌리며 준비된 내용을 초기화하지 않는다.
         World = _surfaceStorage?.Chunks ?? new ChunkMap();
         IslandRecords = _surfaceStorage?.Islands.Records ?? new byte[RawIslandStorage.Bytes];
@@ -158,6 +159,8 @@ public sealed partial class HostSession
         ProcessTime = sharedProcessTime ?? sharedSurface?.Clock.GameTime ?? new DoubleBox();
         Gameplay = sharedGameplay ?? sharedLocal?.Gameplay ?? sharedConnections?.LocalState.Gameplay ?? sharedSurface?.Gameplay ?? new ClientGameplayGlobals();
         if (sharedSurface is not null && !ReferenceEquals(sharedSurface.Gameplay, Gameplay)) throw new ArgumentException("실제 Surface와 세션 Gameplay 소유자 불일치", nameof(sharedSurface));
+        // Native 배치의 실제 backing 참조만 결합한다. Player/TYPE/게임값은 조회하지 않는다.
+        _placementOwner?.BindPlayerBounds(Gameplay);
         HandleBuffer = Gameplay.Subscribers?.Handle ?? new byte[64];
         // 비소유 진단 뷰는 짧은 Session 전체 대신 같은 장기 진단 소유자만 보유한다.
         ClientAiDebugGlobals checkingOwner = Gameplay.AiDebug;
@@ -349,10 +352,10 @@ public sealed partial class HostSession
     /// <summary>원문 세 일반 명령을 실제 AI 직접 상태 writer와 세계 간헐천 생성에 전달한다. crankMoney·parameter는 세션 AI 메모리에 닿는다.</summary>
     /// <param name="event">받은 입력 사건이다.</param>
     /// <returns>소비했으면 참이다.</returns>
-    /// <remarks>2026-11-25 R4-5d AI 직접 명령 입력 연결용으로 추가했다. 근거: cpppj src/client/UberGump.cpp의 aiCommands 조립과 AiUtilityCommandInput.h의 Dispatch다. 초기 간헐천 생성(GenerateWorldGeysers)은 DN 세션에 아직 없어 명시 거부한다.</remarks>
+    /// <remarks>cpppj src/client/UberGump.cpp의 aiCommands 조립과 AiUtilityCommandInput.h의 Dispatch다. 초기 간헐천은 같은 실제 World 전체 생성 부모를 사용하며 준비 전/반납 뒤에는 해당 실제 관문에서 거부한다.</remarks>
     public bool DispatchAiUtilityCommand(InputEvent @event) => AiUtilityCommandInput.DispatchAiUtilityCommandInput(@event, new AiUtilityCommandHooks
     {
-        InitialGeysers = () => throw new InvalidOperationException("AI 초기 간헐천 생성 미연결(R6)"),
+        InitialGeysers = GenerateWorldGeysers,
         CrankMoney = () => CrankAiMoney(),
         Parameter = packed => SetAiParameter(packed),
     });
@@ -756,9 +759,13 @@ public sealed partial class HostSession
     /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다. 바인딩·생성 연결은 다음 단위다.</remarks>
     public TerrainContextGlobals TerrainGlobals { get; } = new();
 
-    /// <summary>세션이 소유한 임의 배치 타입 전역이다. 섬·농지 타입과 지역 owner 규칙을 둔다.</summary>
+    /// <summary>Native에서는 같은 건설 전역의 현재 배치 상태를 빌리고 독립 입력에서는 지역 상태를 사용한다.</summary>
     /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다. 바인딩·생성 연결은 다음 단위다.</remarks>
-    public FortRandomPlacementState PlacementState { get; } = new();
+    public FortRandomPlacementState PlacementState => _placementOwner?.RandomPlacementState() ?? _independentPlacementState;
+    /// <summary>Native 단일 배치/지형/Farm이 공유하는 실제 장기 Client owner다.</summary>
+    private readonly ClientConstructionGlobals? _placementOwner;
+    /// <summary>기존 독립 입력만 사용하는 지역 배치 상태다.</summary>
+    private readonly FortRandomPlacementState _independentPlacementState = new();
 
     /// <summary>세션이 소유한 수명 긴 초기 캐시 상태다. 기본 섬·경계·장식 타입과 지역 없음 값을 둔다.</summary>
     /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다. 바인딩·생성 연결은 다음 단위다.</remarks>

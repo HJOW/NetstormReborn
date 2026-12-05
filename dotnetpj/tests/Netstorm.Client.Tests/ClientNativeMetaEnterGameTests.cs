@@ -7,6 +7,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Display;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
+using Netstorm.Client.Input;
 using Netstorm.Client.Player;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
@@ -529,6 +530,36 @@ public sealed class ClientNativeMetaEnterGameTests
             float gx = BinaryPrimitives.ReadSingleLittleEndian(generated[14..]), gy = BinaryPrimitives.ReadSingleLittleEndian(generated[18..]); Assert.NotEqual(0, surface.Storage.Spots[(int)gy * 256 + (int)gx] & 2);
             // 비권한 요청은 실제 최근 목록을 지우지 않는다. 수량0도 원본 권한 관문을 따른다.
             gameplay.Authority.Boss = false; battle.PopulateGeysers(0, new GameRandom(123), default, new()); Assert.Equal(1u, geysers.Recent.Count);
+            Assert.Same(battle.PlacementState, surface.Construction.RandomPlacementState());
+            // 실제 전체 생성 부모를 일반 명령 입력으로 호출해 Even/전체 두 분기의 세계 배치를 확인한다.
+            gameplay.Authority.Boss = true; startup.Configuration.SetInt("predictableGeysers", 1); gameplay.GameAux.FirstLocalGeyserQuantityBox.Value = 0; gameplay.GameAux.LastLocalGeyserQuantityBox.Value = 0;
+            battle.BattleOptions[9] = 0; battle.BattleOptions[17] = 1; battle.BattleOptions[6] = 1; battle.BattleOptions.AsSpan(63, 8).Clear();
+            // 로컬 수량0은 앞 단위의 실제 생성과 분리해 이번 세계 배치의 추가 등록을 관측하기 위한 입력이다.
+            for (int owner = 1; owner <= 8; owner++) BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(owner * 180 + 0x2c, 4), owner <= 2 ? 1u : 0u);
+            foreach (byte mode in new byte[] { 2, 1 })
+            {
+                int countBefore = battle.SidLists.Geysers.Items().Length; battle.BattleOptions[18] = mode; gameplay.GameAux.ResourcePool = 100000;
+                Assert.True(battle.DispatchAiUtilityCommand(new(AiUtilityCommandInput.CreateInitialGeysersCommand, 0, 0)));
+                int added = battle.SidLists.Geysers.Items().Length - countBefore; Assert.True(added > 0, "실제 세계 배치의 추가 간헐천 없음: " + mode); Assert.Equal(100000 - added * 1000, gameplay.GameAux.ResourcePool);
+                Assert.InRange(geysers.Recent.Count, 0u, 5u); Assert.Equal(2, gameplay.GameAux.WorldGeyserMargin);
+            }
+            Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span)); Assert.False(battle.EditorWorldLoaded);
+        }
+        if (zoneCase == 0 && !reconnect)
+        {
+            // 실제 중앙섬 지형 위에서 현재 장식 역할을 전체 MayPlace/Native factory·Pop으로 배치한다.
+            Assert.Same(battle.PlacementState, surface.Construction.RandomPlacementState()); gameplay.Authority.Boss = true; gameplay.Authority.Server = true;
+            gameplay.GameAux.FirstLocalGeyserQuantityBox.Value = 0; gameplay.GameAux.LastLocalGeyserQuantityBox.Value = 0; startup.Configuration.SetInt("predictableGeysers", 1); battle.BattleOptions[9] = 1; battle.BattleOptions[18] = 0;
+            // 현재 역할의 살아 있는 슬롯을 센다. 생성은 실제 전체 부모만 수행한다.
+            int Decorations() => Enumerable.Range(5, battle.Pool.Capacity - 5).Count(sid => gameplay.GameAux.WorldDecorationTypes.Contains((uint)battle.Pool.Slot(sid)[10]) && (battle.Pool.Slot(sid)[11] & 7) == 0);
+            int beforeDecorations = Decorations();
+            if (failModules)
+            {
+                // 모듈 실패 접두에는 중앙섬을 만들지 않았으므로 원문 범위 진단과 객체 보존을 확인한다.
+                Assert.Contains("ChunkMap.bounds", Assert.Throws<InvalidOperationException>(battle.GenerateWorldGeysers).Message);
+                Assert.Equal(beforeDecorations, Decorations());
+            }
+            else { battle.GenerateWorldGeysers(); Assert.True(Decorations() > beforeDecorations, "실제 세계 장식 생성 없음"); }
             Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span)); Assert.False(battle.EditorWorldLoaded);
         }
         if (zoneCase is 0 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13) return;

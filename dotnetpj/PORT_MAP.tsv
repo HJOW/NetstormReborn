@@ -2816,3 +2816,7 @@ cpppj/src/client/RawCampaignConstructionBindings.cpp	Netstorm.Client/Host/HostSe
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.LocalGeyser.cs	798369eb46de2ba2c23119c185804a6c37822863	session
 cpppj/src/client/ClientConstructionDevices.cpp	Netstorm.Client/Host/HostSession.LocalGeyser.cs	f0d065dce9957861dce6b7e034007afc5dfe4638	session
 cpppj/src/client/ClientConstructionGlobals.cpp	Netstorm.Game/ClientHostGame.CarrierDrop.cs	7fa2b600ba8868a614ad32fad7892477e86b4ba1	session
+cpppj/src/o/RawWorldGeyser.cpp	Netstorm.Core/Original/RawWorldGeyser.cs	2ef238cf6d3d048012d3fb0eae3cc849c5d4e575	L1
+cpppj/src/o/RawWorldGeyser.h	Netstorm.Core/Original/RawWorldGeyser.cs	2ef238cf6d3d048012d3fb0eae3cc849c5d4e575	L1
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.WorldGeyser.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/RawNormalTerrainWorldBinding.cpp	Netstorm.Client/Host/HostSession.WorldGeyser.cs	f7f58f5a19cffe2d0af94e6b484c0145be0e45e1	session

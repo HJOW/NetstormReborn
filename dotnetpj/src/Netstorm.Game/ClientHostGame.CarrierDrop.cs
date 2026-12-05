@@ -33,10 +33,17 @@ public sealed partial class ClientHostGame
         session.BuildConstructionRequestWorldDevices(_surfaceGlobals.Construction);
         session.BuildConstructionCommandWorldDevices();
         // 같은 실제 건설 확정 뒤 로컬 간헐천을 준비하며 생성은 Login/미션의 원래 호출 위치까지 미룬다.
-        session.BuildLocalGeyserWorldDevices(replayOwner, (key, fallback) =>
+        // 두 실제 생성 부모가 같은 현재 설정 조회를 사용한다. 구성 시 조회하지 않는다.
+        int ReadGeyserConfig(string key, int fallback)
         {
             (_startup ?? throw new InvalidOperationException("간헐천 설정의 실제 Startup 미설치")).Configuration.ReadInt(key, ref fallback); return fallback;
-        }, _surfaceGlobals.WallSeconds);
+        }
+        session.BuildLocalGeyserWorldDevices(replayOwner, ReadGeyserConfig, _surfaceGlobals.WallSeconds);
+        session.BuildWorldGeyserWorldDevices(new()
+        {
+            ConfigInt = ReadGeyserConfig, WallSeconds = _surfaceGlobals.WallSeconds,
+            Demo = () => CurrentMissionGuide?.Gate.Demo ?? 0, Log = text => WriteNativeDiagnosticLog(0x1d, text),
+        });
         // 서버 주문은 실제 입력 큐에 넣고 선택은 같은 살아 있는 선택 객체로 보낸다.
         session.BuildCarrierDropWorldDevices(new CarrierDropPresentation
         {
