@@ -211,4 +211,9 @@ public sealed record LocalMissionStateHooks
     public Action? MetaThird { get; init; }
     /// <summary>상태15에서 같은 월드/Player/전송/시계 부모를 실행한다. 즉시16 요청도 공통 확정한다.</summary>
     public Action? TakeServer { get; init; }
+    /// <summary>
+    /// 상태17/18의 실제 재접속 결과 로그를 실행한다. 17은 수락, 18은 거절이다.
+    /// </summary>
+    /// <remarks>2026-12-05 1.781에서 DN-MP-04의 17/18 누락 항목을 원문 RawLocalMissionState.cpp 101~102행에 맞춰 추가했다.</remarks>
+    public Action<bool>? ReconnectResult { get; init; }
 }

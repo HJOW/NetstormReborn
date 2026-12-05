@@ -110,6 +110,8 @@ public sealed partial class ClientHostGame
                     _ => throw new InvalidOperationException("선택된 Native 상태 부모 미연결:" + selected),
                 },
                 InvalidState = selected => throw new InvalidOperationException("선택된 Native 상태 미연결:" + selected),
+                // 상태17/18의 원문 재접속 결과 로그를 같은 진단 로그 장치로 남긴다.
+                ReconnectResult = accepted => WriteNativeDiagnosticLog(29, accepted ? "Reconnection accepted\n" : "Reconnection denied\n"),
             });
     }
 

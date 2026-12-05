@@ -220,4 +220,28 @@ public sealed class LocalMissionStateTests
         Assert.Equal(8u, Word(scene.Blocks[1], 0)); Assert.Equal(9u, Word(scene.Blocks[4], 0));
     }
 
+    /// <summary>
+    /// 재접속 결과 상태17은 수락 로그 뒤 즉시14를, 18은 거절 로그·출처0·다음 메뉴3을 원문 순서로 실행하는지 검사한다.
+    /// 2026-12-05 1.781에서 DN-MP-04의 17/18 누락을 원문 RawLocalMissionState.cpp 101~102행에 맞춰 추가하며 넣었다.
+    /// </summary>
+    [Fact]
+    public void ReconnectResultStatesRunLogAndScheduleNext()
+    {
+        // 17은 실제 로그 뒤 같은 Run 안에서 14를 공통 확정한다.
+        var accepted = new Scene("Run", 17, 0, 0); bool result = false;
+        accepted.Body = accepted.Create(accepted.Hooks() with { ReconnectResult = value => { result = value; accepted.Trace.Add("ReconnectResult"); } });
+        accepted.Body.Run();
+        Assert.True(result); Assert.Equal(14u, Word(accepted.Blocks[1], 0));
+        Assert.Contains("ReconnectResult", accepted.Trace); Assert.Contains("State,14", accepted.Trace);
+        // 18은 거절 로그·현재 출처 지우기 뒤 다음 블록에 메뉴3을 예약한다.
+        var denied = new Scene("Run", 18, 0, 0); denied.Source.Value = 0x55;
+        denied.Body = denied.Create(denied.Hooks() with { ReconnectResult = value => { Assert.False(value); denied.Trace.Add("ReconnectResult"); } });
+        denied.Body.Run();
+        Assert.Equal(18u, Word(denied.Blocks[1], 0)); Assert.Equal(0u, denied.Source.Value); Assert.Equal(3u, Word(denied.Blocks[4], 0));
+        Assert.Contains("ReconnectResult", denied.Trace);
+        // 장치가 빠지면 같은 위치에서 명시 실패하고 선행 블록 확정을 가장하지 않는다.
+        var missing = new Scene("Run", 17, 0, 0); uint phaseBefore = Word(missing.Blocks[1], 0); missing.Body = missing.Create(missing.Hooks() with { ReconnectResult = null });
+        Assert.Throws<InvalidOperationException>(missing.Body.Run); Assert.Equal(17u, Word(missing.Blocks[3], 0)); Assert.Equal(phaseBefore, Word(missing.Blocks[1], 0));
+    }
+
 }

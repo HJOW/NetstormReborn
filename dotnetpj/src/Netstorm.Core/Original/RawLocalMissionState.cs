@@ -125,6 +125,9 @@ public sealed class RawLocalMissionState
                 if (!Need(_hooks.ConnectionOpen)(9)) { Need(_hooks.Progress)(LocalMissionProgress.ServerLost, 0); _globals.SourceType.Value = 0; Word(_state.Next, 0, 3); } else Word(_state.Next, 0, 10); break;
             case 13: Connected(); break;
             case 15: Need(_hooks.TakeServer)(); break;
+            // 상태17은 실제 결과 로그 뒤 즉시14를 공통 확정으로 실행하고, 18은 로그·출처 지우기 뒤 다음 Poll의 메뉴3을 예약한다.
+            case 17: Need(_hooks.ReconnectResult)(true); Request(14); break;
+            case 18: Need(_hooks.ReconnectResult)(false); _globals.SourceType.Value = 0; Word(_state.Next, 0, 3); break;
             case 4: case 12: case 14: case 16: break;
             case 1: case 2: case 3: case 6: case 19: case 20: case 21: case 22: case 23: case 24: case 25: case 26: case 27: case 28: case 29: case 30: case 31: case 32: case 33: case 34: case 35: case 36: case 37: case 38: case 39: case 40: case 41: case 42:
                 return Need(_hooks.ParentState)(state) == LocalMissionParentResult.ReturnWithoutCommit;
