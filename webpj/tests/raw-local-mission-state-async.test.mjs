@@ -116,3 +116,32 @@ test('State7 비동기 잘못된 선택/몸체는 쓰기 전에 거부하고 실
     const invalid=scene(34),before=snapshot(invalid.state);assert.throws(()=>invalid.body.runStartingAsync(()=>{},()=>{}),/State7/u);assert.throws(()=>invalid.body.pollStartingAsync(()=>{},()=>{}),/next7/u);invalid.state.current[0]=7;assert.throws(()=>invalid.body.runStartingAsync(null,()=>{}),/몸체/u);invalid.state.current[0]=34;assert.deepEqual(snapshot(invalid.state),before);
     const s=scene(7),gate=deferred(),saved=snapshot(s.state),task=s.body.runStartingAsync(()=>{s.state.current[12]=900;return gate.promise;},()=>{});gate.reject(new Error('실제 State7 하위 실패'));await assert.rejects(task,/하위 실패/u);assert.deepEqual(s.state.old,saved.old);assert.deepEqual(s.state.phase,saved.phase);assert.equal(s.state.current[0],7);assert.equal(s.state.current[12],900);
 });
+
+// 실제 State8 하위의 Promise도 큰 부모와 같은 owner/물리 검사 뒤 공통 확정에 복귀한다.
+function connectionScene(){const s=scene(8);Object.assign(s.globals,{connectEnd:0,missionPost:false,savedGame:false});s.hooks.wallSeconds=()=>45.75;s.hooks.progress=(kind,value)=>s.trace.push([kind,value]);return s;}
+
+test('State8은 실제 접속 Promise 완료 전 next9/phase8·수신 확정을 기다리며 false 응답도 성공 비트로 바꾸지 않는다',async()=>{
+    for(const answer of [undefined,false,true]){ // 접속 API의 반환값은 원문처럼 상태9의 현재 조회와 구별한다.
+        const s=connectionScene(),gate=deferred(),before=snapshot(s.state);s.hooks.connectServer=(address,port)=>{assert.equal(s.state.current[0],8);assert.equal(address.buffer,s.state.current.buffer);assert.equal(address.byteOffset,s.state.current.byteOffset+0x54);assert.equal(port,before.current[31]);return gate.promise;};
+        const pending=s.body.runAsync(()=>{});assert.equal(s.globals.connectEnd,75.75);assert.deepEqual(s.state.phase,before.phase);assert.deepEqual(s.state.old,before.old);assert.deepEqual(s.state.next,numbered(before.current,0));assert.throws(()=>s.body.dispatchQueued(),/확정전/u);assert.throws(()=>s.body.poll(),/비동기/u);
+        gate.resolve(answer);await pending;assert.deepEqual(s.state.old,before.phase);assert.deepEqual(s.state.phase,before.current);assert.deepEqual(s.state.current,numbered(before.current,0));assert.deepEqual(s.state.immediate,numbered(before.current,0));assert.deepEqual(s.state.next,numbered(before.current,9));assert.deepEqual(s.globals.player,{});
+    }
+});
+
+test('State8 접속 거절과 owner/현재 명령·다섯 물리 교체는 기한 접두만 남기며 next9를 쓰지 않는다',async()=>{
+    for(const kind of ['reject','disposed','command','old','phase','immediate','current','next']){ // 실제 각 대기 경계가 다른 물리에 완료를 쓰지 않게 한다.
+        const s=connectionScene(),gate=deferred(),before=snapshot(s.state);let alive=true;s.hooks.connectServer=()=>gate.promise;const pending=s.body.runAsync(()=>{if(!alive)throw new Error('실제 Client 반납');});
+        if(kind==='disposed')alive=false;else if(kind==='command')s.state.current[0]=7;else if(kind!=='reject')s.state[kind]=new Uint32Array(36);
+        const stopped=snapshot(s.state);if(kind==='reject')gate.reject(new Error('실제 TCP 접속 실패'));else gate.resolve();
+        await assert.rejects(pending,kind==='reject'?/TCP 접속 실패/u:kind==='disposed'?/Client 반납/u:kind==='command'?/현재명령교체/u:/물리블록교체/u);assert.deepEqual(snapshot(s.state),stopped);assert.equal(s.globals.connectEnd,75.75);if(kind==='reject')assert.deepEqual(s.state.phase,before.phase);
+    }
+});
+
+test('동기 State8에 Promise를 연결하면 next9/phase8을 앞당기지 않고 거절도 유실하지 않는다',async()=>{
+    const s=connectionScene(),before=snapshot(s.state);s.hooks.connectServer=()=>Promise.reject(new Error('실제 비동기 접속 실패'));assert.throws(()=>s.body.run(),/동기상태에비동기부모/u);await new Promise(setImmediate);assert.deepEqual(s.state.phase,before.phase);assert.deepEqual(s.state.old,before.old);assert.deepEqual(s.state.next,numbered(before.current,0));
+});
+
+test('비동기 State7의 즉시8은 같은 준비 완료 뒤에만 접속하고 접속 완료 뒤 phase8/next9를 확정한다',async()=>{
+    const s=connectionScene(),prepare=deferred(),connect=deferred();s.state.current[0]=7;s.hooks.connectServer=()=>connect.promise;const before=snapshot(s.state),task=s.body.runStartingAsync(async()=>{await prepare.promise;s.body.request(8);},()=>{});
+    assert.deepEqual(s.state.phase,before.phase);prepare.resolve();await new Promise(setImmediate);assert.equal(s.state.phase[0],7);assert.equal(s.state.current[0],8);assert.equal(s.state.next[0],0);assert.equal(s.globals.connectEnd,75.75);connect.resolve();await task;assert.equal(s.state.old[0],7);assert.equal(s.state.phase[0],8);assert.equal(s.state.current[0],0);assert.equal(s.state.next[0],9);
+});

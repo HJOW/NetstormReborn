@@ -1,6 +1,6 @@
 // 단독 미션 상태 7~10/13/14 의 현재 블록 복사·확정·전송 수신 시점을 옮긴 모듈이다(cpppj `o/RawLocalMissionState.cpp/.h`, 10.78: 004b2bc0 Request, 004b88c0 Poll, 004b6dd0 Run 과 상태 7·8·9·10·13·15 의 작은 몸체).
 // 사용: const state = new RawLocalMissionState({ old, phase, immediate, current, next }, globals, hooks); state.request(14); state.poll(); state.run(); state.enqueueReceive(() => {...}); state.dispatchQueued();
-// 큰 부모의 OS 완료를 기다릴 때에는 await state.pollAsync(assertCurrent)/runAsync(assertCurrent)를 쓴다. owner 검사와 작은 상태의 하위 장치는 동기 계약이며, 비동기 부모 자체도 각 OS 대기 뒤 owner/현재 명령을 확인한 후 자기 필드를 써야 한다.
+// 큰 부모의 OS 완료를 기다릴 때에는 await state.pollAsync(assertCurrent)/runAsync(assertCurrent)를 쓴다. owner 검사는 동기 계약이고 State8 접속과 큰 부모는 실제 Promise를 기다리며, 비동기 부모 자체도 각 OS 대기 뒤 owner/현재 명령을 확인한 후 자기 필드를 써야 한다.
 //   블록 = 정확히 36DWORD(0x90BYTE) `Uint32Array` 다섯 개이며 서로 겹치지 않는 실제 저장소이고 첫 DWORD 만 상태 번호다: old(005c8630: 마지막 확정 때의 이전 phase)·phase(005c8758: 마지막으로 공통부가 확정한 상태)·immediate(005c86c8: 같은 Run 에서 이어서 처리할 요청)·current(005c87e8: 실행 중인 명령)·next(005c8878: 다음 Poll 이 소비할 명령).
 //   immediate+0x84 의 DWORD 는 원본 큰 진행창 전역(005c874c `menuWindow`)과 같은 칸이라 globals 에 따로 두지 않고 이 칸을 직접 읽고 쓴다(별칭을 생성 시점에 보장).
 //   globals = 실제 전역 묶음이며 속성으로 매번 현재값을 읽고 쓴다(사본 없음): server·boss·inBattle·missionPost·savedGame(00540bc0/bc4/00594fbc/fa4/005c85d4)·missionWorld·simulconnect·metamap(읽기 전용 00594fa0/0054db50/00594fc8)·player(PlayerWorldState: playerKnown 과 두 owner)·
@@ -278,7 +278,10 @@ export class RawLocalMissionState {
             if (state.current[0] === 7 && starting) {
                 const result = starting(); // 기존 외부 State7의 반환값은 원문처럼 확정/early return을 바꾸지 않는다.
                 yield isPending(result) ? Promise.resolve(result).then(() => false) : false;
-            } else if (yield this.#step()) break;
+            } else {
+                const stopped = yield* this.#step(); // State8의 실제 OS 완료도 공통 owner/물리 검사 뒤에만 이어 간다.
+                if (yield stopped) break;
+            }
             const again = state.immediate[0] !== 0; // 부모가 마지막에 쓴 같은 즉시 요청을 확정 전에 선택한다.
             state.old.set(state.phase);
             state.phase.set(state.current);
@@ -375,7 +378,7 @@ export class RawLocalMissionState {
     }
 
     // 선택 상태의 일반 반환은 공통부로 돌아가고 원문 timeout 만 early return 한다(true 이면 공통 확정 없이 반환). (2026-11-11 WB04-E320)
-    #step() {
+    *#step() {
         const state = this.#state;
         const globals = this.#globals;
         const hooks = this.#hooks;
@@ -384,16 +387,18 @@ export class RawLocalMissionState {
             case 7:
                 this.#starting();
                 break;
-            case 8:
+            case 8: {
                 // 연결 만료가 아직 예약되지 않았으면 현재 벽시각 + 30 으로 예약하고 일반 전투라면 연결/재접속 안내를 띄운다.
                 if (globals.connectEnd === 0.0) {
                     const now = need(hooks.wallSeconds, '연결현재벽시각미연결')();
                     globals.connectEnd = now + CONNECT_TIMEOUT;
                     if (!globals.missionPost) need(hooks.progress, '일반 연결/재접속 안내 미연결')(globals.savedGame ? LocalMissionProgress.Reconnecting : LocalMissionProgress.Connecting, 0);
                 }
-                need(hooks.connectServer, '실제서버연결미연결')(new Uint8Array(state.current.buffer, state.current.byteOffset + ADDRESS_BYTES, ADDRESS_SIZE), state.current[CONNECT_VALUE]);
+                const connecting = need(hooks.connectServer, '실제서버연결미연결')(new Uint8Array(state.current.buffer, state.current.byteOffset + ADDRESS_BYTES, ADDRESS_SIZE), state.current[CONNECT_VALUE]);
+                if (isPending(connecting)) yield connecting; // 완료/실패와 외곽 owner 검사가 끝나기 전에는 next9나 phase8을 쓰지 않는다.
                 state.next[0] = 9;
                 break;
+            }
             case 9: {
                 let connected = need(hooks.connectionStatus, '현재연결상태미연결')(9) | 0;
                 if (connected < 1 && !globals.server) {

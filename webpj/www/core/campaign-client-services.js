@@ -124,7 +124,7 @@ export function prepareCampaignMissionStarting(client, request) {
 }
 
 // World 교체 중에도 같은 Client·표면·State를 빌려 State7과 후속 State8을 공통 부모에서 확정한다.
-export function runCampaignMissionStarting(client, body, connect) {
+function makeCampaignMissionStartingState(client, body, connect, effects = {}) {
     const storage = client.surfaceStorage();
     if (client.edition() !== 'patch1078' || !storage || typeof body !== 'function' || typeof connect !== 'function') throw new Error('실제 미션 부모의 판본/장기 표면/몸체/접속 장치 계약 오류');
     const local = client.localStateGlobals(), game = client.gameplayGlobals(), title = client.htmlWindowGlobals().text.background;
@@ -146,7 +146,18 @@ export function runCampaignMissionStarting(client, body, connect) {
         get activityEnd() { return local.activityEnd().value; }, set activityEnd(value) { local.activityEnd().value = value; },
         get gameSeconds() { return client.time().game; }, get wallCached() { return client.time().wall; },
     };
-    const hooks = { logState: (value) => console.info(`State ${value}`), wallSeconds: () => client.wallSeconds(), connectServer: connect,
+    const hooks = { logState: (value) => console.info(`State ${value}`), wallSeconds: () => client.wallSeconds(), connectServer: connect, progress: effects.progress,
         invalidState: (value) => { throw new Error(`미션 부모의 선택된 다른 Native 상태 미연결:${value}`); } };
-    new RawLocalMissionState(local.state(), globals, hooks).pollStarting(body);
+    return new RawLocalMissionState(local.state(), globals, hooks);
+}
+
+// 기존 동기 미션은 같은 State7/8 공통 실행기를 사용하며 실제 Promise를 연결하면 확정 전에 명시 거부한다.
+export function runCampaignMissionStarting(client, body, connect, effects = {}) {
+    makeCampaignMissionStartingState(client, body, connect, effects).pollStarting(body);
+}
+
+// 실제 OS 완료가 있는 State7/8은 같은 Client/상태와 외부 전체 owner 검사를 빌려 비동기 실행기를 사용한다.
+// 호출자는 각 대기 뒤에도 현재 Client/World가 살아 있는지 assertCurrent로 검사해야 한다.
+export function runCampaignMissionStartingAsync(client, body, connect, assertCurrent, effects = {}) {
+    return makeCampaignMissionStartingState(client, body, connect, effects).pollStartingAsync(body, assertCurrent);
 }

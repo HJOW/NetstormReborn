@@ -457,7 +457,7 @@ export class RawCampaignSessionLoginFront {
     // 선택된 연결의 송신 관찰기가 같은 버퍼의 길이를 확정한 뒤 큐에 복사한다.
     sendMutable(target, packet) { this.#send(target, packet, true); }
     // 실제 상태8의 주소·포트를 기존 연결 장치에 그대로 전달한다.
-    connectForState(address, port) { this.#connect(address, port); }
+    connectForState(address, port) { return this.#connect(address, port); }
     // 현재 수신의 원문 종류를 기록하고 선택된 관찰 장치에 같은 패킷을 전달한다.
     record(connection, packet) {
         const o = this.#live(); if (packet.length < 4) throw new RangeError('현재 수신 기록의 실제 헤더 부족');
@@ -475,7 +475,7 @@ export class RawCampaignSessionLoginFront {
         const o = this.#live(), current = o.localStateGlobals.state().current;
         if (!(address instanceof Uint8Array) || address.length !== 20 || current[0] !== 8) throw new Error('현재 State8/주소20BYTE 접속 계약 오류');
         if (o.services.generalBattleStart?.textAddress || current[33]) throw new Error('일반 또는 저장 재접속 주소 처리는 후속 단계');
-        this.#transport('connect')(address, port);
+        return this.#transport('connect')(address, port);
     }
     // 원문 StateHooks 중 실제 장기 owner와 연결된 앞단이다. 시작 공통 부모는 후속이다.
     #stateHooks() {
