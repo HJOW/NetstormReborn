@@ -1,0 +1,26 @@
+{
+  "kind": "CPP actual RawStateBattleStart + RawPacketCopies/PacketRegistrationTable lease; no game GUI sockets",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 56,
+  "sha256": "4687a8b52e3921397cdfba06cb34ceea8267ff91690485d5f8e1953955e9b406",
+  "executableSha256": "6f26f8361cb8f327802fb8951f512e4f4232a056dab74a23f3f33eab5c041bd6",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/o/RawStateBattleStart.cpp": "830bc57e6ecaf811a35227b1ab62d62c4c3ee6e13edccf339645ac00ef015111",
+    "cpppj/src/o/RawStateBattleStart.h": "deb0b630a21640019181cdcbfad0b4a17c41d009fbeba4b738ee2b347b3b37d8",
+    "cpppj/src/o/RawCheckingFlag.h": "6a047f285a8d0330dbd7c8426537032164c31070c480824208b2df60f5136c64",
+    "cpppj/src/o/RawLocalMissionState.h": "1c62424fc115f4f9b050bc9a8fb9cfab93337e610c5d75fd00a5f8181ab1fed4",
+    "cpppj/src/o/RawPacketCopy.cpp": "cfcbe4c039fed7526366342c2dc6668e0f1607b25d2ddde6d67f3816c5c0f25b",
+    "cpppj/src/o/RawPacketCopy.h": "12a7fd8dc2e935392a1f7bc281cb26bb2bdc7a06990cb8ab8f8ff2f0d7f08c7e",
+    "cpppj/src/o/PacketRegistrationTable.cpp": "69ac4f4deac94278b11e796ca2e5603c9afe2ccfa75310b59e0c61ce7aab5627",
+    "cpppj/src/o/PacketRegistrationTable.h": "20c2153fa082387f61f76332ef15a268b1c0e2391bb6d1c7f54fe05e3c578b28",
+    "cpppj/src/o/RawPacketDispatch.cpp": "4990ee9a62c5adc53677cc6e39706482e2c7ebe6e4223a954366b508f4f709d7",
+    "cpppj/src/o/RawPacketDispatch.h": "6c6b81e88add4136aacc36b3053b76824a5c2def6e182036344ee71fd4447d5b",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/state-battle-start-probe.cpp": "2d165feba711ddac6e1b4b160683b5e28860400646072a9d7164508b9a63f831",
+    "elecpj/tools/state-battle-start-oracle.mjs": "d6cd165d6661925533fe9966ef4cabcde31f718380cfb5147a19a22cc5425dfe",
+    "elecpj/tools/state-battle-start-oracle/CMakeLists.txt": "d73ae1043f6c959d94eba12d25f4b1915bf5c04fe765cbd1c6e8f51c28da9559",
+    "elecpj/tests/state-battle-start-support.mjs": "8f1af42415680194568945168641eb8c2d8e145a55c8644850504bde278581f8"
+  }
+}

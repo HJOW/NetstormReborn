@@ -2931,3 +2931,11 @@ elecpj/tools/ordinary-battle-start-probe.cpp text eol=lf
 elecpj/tools/ordinary-battle-start-oracle.mjs text eol=lf
 elecpj/tools/ordinary-battle-start-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/ordinary-battle-start-support.mjs text eol=lf
+
+# E1764 상태 시작 수신과 실제 CPP 등록/소유 복제의 전체 관측 출처다.
+elecpj/tests/fixtures/state-battle-start-cpp-20261205.jsonl -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/state-battle-start-cpp-20261205.jsonl.json text eol=lf
+elecpj/tools/state-battle-start-probe.cpp text eol=lf
+elecpj/tools/state-battle-start-oracle.mjs text eol=lf
+elecpj/tools/state-battle-start-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/state-battle-start-support.mjs text eol=lf
