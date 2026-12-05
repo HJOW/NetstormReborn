@@ -31,6 +31,7 @@ import { NetstormMultiplayerFortUi } from './netstorm-multiplayer-fort-ui.js'; /
 import { installNetstormMultiplayerFortState } from './netstorm-multiplayer-fort-state.js'; // 결과/출처를 보관하는 State6 실제 준비 부모다.
 import { assertClientConnectionIdle } from '../network/client-disposal-guard.js';
 import { prepareGeneralBattleStartPrefix } from '../network/general-battle-start-prefix.js'; // 같은 일반 Fort를 State7 캡처/정리 경계에 인계한다.
+import { runNetstormLanBattleStarting } from '../network/netstorm-general-battle-start.js'; // 제품 일반 World/전송과 실제 State7/8 준비 API다.
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
@@ -48,6 +49,7 @@ export class NetstormEditorState {
     // 원문의 현재 Fort 선택 모드이며 Test Battle 복귀 부모가2를 기록한다.
     #selection = { mode: 2 };
     #multiplayer; // 같은 앱의 일반 Fort 입력/옵션 장치이며 World를 소유하지 않는다.
+    #lanStarting=null;#lanWorld=null; // 명시 일반 시작 API의 실제 비동기 준비와 자신이 게시한 전체 World다.
 
     // 앱 초기화 뒤 생성한다. 실제 State1/2·4에 필요한 현재 메타 Poll 필드만 같은 owner에서 조회한다.
     constructor(app, files, savedState, controls = {}) {
@@ -106,6 +108,14 @@ export class NetstormEditorState {
             startScene:()=>app._beginSceneMusic(),currentWorld:()=>app._campaignWorld,
             ensureFortFiles:()=>{if(!this.#editor.paths)throw new Error('LAN State7의 현재 Fort 파일 장치 누락');return this.#editor.paths;},
         });
+    }
+
+    // HUD/일반 완료 공개를 붙이기 전까지 메뉴 Poll은 선택하지 않는 제품 준비 API다. 실제 현재 next7만 소비한다.
+    startLanBattle(request){
+        const app=this.#live();if(this.#lanStarting||this.#polling)throw new Error('제품 일반 State7 준비 재진입');
+        const network=app.platform.extensions.invoke('network.client',()=>{throw new Error('제품 일반 시작의 현재 네트워크 Client 미연결');},app);
+        const pending=runNetstormLanBattleStarting(app,this.#context,this.#files,this.#savedState,request,network,(value,source)=>this.prepareLanBattlePrefix(value,source),world=>{this.#lanWorld=world;});this.#lanStarting=pending;
+        pending.then(()=>{if(this.#lanStarting===pending)this.#lanStarting=null;},()=>{if(this.#lanStarting===pending)this.#lanStarting=null;});return pending;
     }
 
     // pending 기록 뒤 현재 Battle/State14 분기에서만 실제 파일을 다시 읽고 원문 State 비트/시각을 보존한다.
@@ -317,7 +327,7 @@ export class NetstormEditorState {
     // UI/World를 닫기 전 실제 Poll·World callback·Native 연결표 대여만 검사한다.
     assertCanDispose() {
         if(this.#disposed)return;const app=this.#live();
-        if(this.#polling||app._campaignWorld?.session().connectionCallbackActive())throw new Error('앱 편집 State callback 실행 중 반납');
+        if(this.#polling||this.#lanStarting||app._campaignWorld?.session().connectionCallbackActive())throw new Error('앱 편집 State callback 실행 중 반납');
         assertClientConnectionIdle(this.#context.connections);
     }
 
@@ -328,6 +338,7 @@ export class NetstormEditorState {
         this.#active?.islandUi?.close();
         this.#active?.scenarioUi?.dispose();
         if (this.#active?.world === app._campaignWorld) cleanupNetstormStateWorld(app, 0);
+        if(this.#lanWorld&&this.#lanWorld===app._campaignWorld)cleanupNetstormStateWorld(app,0);this.#lanWorld=null; // 준비 중 일반 World도 기존 Session 저장/전체 정리의 같은 선택 관문을 사용한다.
         this.#active?.install.dispose(); this.#active = null; this.#multiplayer.dispose(); this.#editor.transport?.closeListener(); this.#disposed = true;
     }
 }

@@ -44,7 +44,7 @@ function bindEditorInput(app, world, owner) {
 }
 
 // 같은 실제 Gump/화면/Root 커서 효과만 연결한다. 클릭/전송 등 게임 행동은 실제 입력 시점까지 실행하지 않는다.
-function bindEditorCursor(app, world) {
+export function bindNetstormWorldCursor(app, world, complete = true) {
     const session = world.session(), cursor = session.cursor(), gump = app._clientGump;
     gump.setFormHost(session.gumpFormHost());
     const client = { getRenderer: () => app._clientRenderer, fonts: () => app._resources.fonts, translate: (text) => app._resources.translate(text), poll: (code) => app._clientInputPoll.poll(code),
@@ -53,8 +53,10 @@ function bindEditorCursor(app, world) {
     const controls = { pickGump: (point) => gump.events().pickTopLevel(point), dispatchGump: (token, ...args) => gump.events().dispatch(token, ...args), gumpParentSid: (token) => node(token).object,
         handleGump: (token, ...args) => gump.handle(token, ...args), requestClosePopups: () => app._closeCampaignPopups(), menus: () => app._campaignProduction?.ui ?? null };
     const effects = makeCampaignCursorClientEffects(client, controls);
-    effects.lifecycle.highlight = (mode) => world.highlight(mode); effects.send = (target, packet) => session.sendLocalPacket(target | 0, packet);
-    effects.drop.refresh = (sid, force, move) => { if (force || move !== 1) throw new Error('편집 커서 선택 갱신 인자 오류'); world.select(sid); };
+    if (complete) { // 일반 State7의 초기 표시 결선은 게임 송신/선택을 아직 공개하지 않는다.
+        effects.lifecycle.highlight = (mode) => world.highlight(mode); effects.send = (target, packet) => session.sendLocalPacket(target | 0, packet);
+        effects.drop.refresh = (sid, force, move) => { if (force || move !== 1) throw new Error('편집 커서 선택 갱신 인자 오류'); world.select(sid); };
+    }
     cursor.setEffects(effects); cursor.display.setExternal((token) => node(token).depth, null); cursor.display.setText(app._resources.fonts, (text) => app._resources.translate(text));
 }
 
@@ -82,7 +84,7 @@ export function makeNetstormEditorUi(app, owner, checkpoint) {
             hud: (command) => app._clientGump.input().route(command, 1, 0, true), wallSeconds: () => app._gameClock.wallSeconds(),
             requestMusic: (name) => { music.request(name); music.restore(); },
             fortPalette: () => app._changeClientFortPalette(app._gameData.pathSpec('fortPal')), islandCount: () => owner.islands.count, battleOver, // 일반 State6만 선택하는 실제 결과/옵션 후반이다.
-        }, () => { bindEditorInput(app, world, owner); bindEditorCursor(app, world); world.resize(app._layout.logicalWidth, app._layout.logicalHeight); additional(); }),
+        }, () => { bindEditorInput(app, world, owner); bindNetstormWorldCursor(app, world); world.resize(app._layout.logicalWidth, app._layout.logicalHeight); additional(); }),
         complete: () => {
             world.completeDeferredInstallation(() => ui.commit(app._clientLocal));
             bindEditorProduction(app, world);

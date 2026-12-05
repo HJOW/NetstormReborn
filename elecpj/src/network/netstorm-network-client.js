@@ -31,6 +31,7 @@ import {NativeFortSaveVirtual} from './native-fort-save-virtual.js'; // 동기 �
 import {LanBattleLobby} from './lan-battle-lobby.js'; // 같은 Client의 별도 실제 제어 TCP다.
 import {NetstormLanLobbyUi} from './netstorm-lan-lobby-ui.js'; // 일반 Fort HTML/Poll·시작 예약의 실제 부모다.
 import {joinNativeTestBattle,dispatchNativeTestBattleInput} from './native-join-test-battle.js'; // 같은 현재 Client의 직접1bh와 선행 저장 입력이다.
+import {makeClientCampaignTransport} from './client-campaign-transport.js'; // 같은 실제 World/시계/전송을 제품 일반 부모에 제공한다.
 // 사용: 자산 준비 뒤 new NetstormNetworkClient(app,host). 소켓은 ensureMeta(ui)에서만 연다.
 export class NetstormNetworkClient {
     #app;#host;#open;#context;#client;#record;#names=new RawFileName(); // 같은 앱 세대/실제 장기 물리와 원문 파일명 고리다.
@@ -39,6 +40,7 @@ export class NetstormNetworkClient {
     #multiplayer=null; // 같은 Client 수명에 여러 옵션 창/부분 생성 자식을 보유하는 지연 UI owner다.
     #readOnlyForts=0; // 옵션 해석 때만 갱신하고 누락된 설정은 이전 DWORD를 유지하는 같은 Client의 저장 정책이다.
     #channelOpening=null;#lobbies=new Set();#lanUi=null; // 메타/LAN 공유 채널과 자기 제어 소켓의 반납 장부다.
+    #battleTransports=new Set(); // 실제 Client가 만든 coordinator의 최종 OS 반납을 World 정리 뒤까지 보유한다.
     // 명시 openChannel은 실제 Node MessageChannel 검사용 장치이며 제품은 보호 window 포트만 사용한다.
     constructor(app,host,{openChannel=()=>openClientLanPort(host,app._view())}={}) {
         const connections=app._clientConnections,ns=app._clientNsInfo,clock=app._gameClock,random=app._clientRandom,players=app._clientPlayers,gameplay=app._clientGameplay,storage=app._surfaceStorage,data=app._gameData;
@@ -127,6 +129,8 @@ export class NetstormNetworkClient {
     }
     // 현재 Player/시계/장부만 빌리며 Host/Join 전까지 실제 TCP를 열지 않는다.
     async createLobby(mods){const channel=await this.ensureChannel();this.#live();const context=this.#context,lobby=new LanBattleLobby(context.players.records(),context.players,()=>context.clock.wallSeconds(),channel,mods,context.connections.executionLedger());this.#lobbies.add(lobby);return lobby;}
+    // 현재 게시된 같은 World만 실제 공장에 연결한다. 포트 대기 중 Client/World가 바뀌면 새 Source를 게시하지 않는다.
+    async createBattleTransport(role,world,{network={},meta=null,modAdmission=null}={}){const channel=await this.ensureChannel();this.#live();if(this.#app._campaignWorld!==world)throw new Error('제품 전송 준비 중 현재 일반 World 교체');const wire=makeClientCampaignTransport(this.#client,role,world,this.#context.clock,channel,{network,meta,modAdmission});this.#battleTransports.add(wire);return wire;}
     // UI가 닫은 소켓도 실제 OS 반납 완료 전에는 Client 장부에서 빼지 않는다.
     releaseLobby(lobby){const pending=lobby.dispose();pending.then(()=>this.#lobbies.delete(lobby),()=>{});return pending;}
     // 첫 LAN 선택에만 실제 표시 owner를 만들며 현재 일반 Fort의 시작/취소를 연결한다.
@@ -163,6 +167,7 @@ export class NetstormNetworkClient {
             try{if(lan)await lan;}catch(error){failure=error;}
             const results=await Promise.allSettled([...this.#lobbies].map((lobby)=>lobby.dispose()).concat(runtime?[runtime.dispose()]:[]));
             for(const result of results)if(result.status==='rejected')failure??=result.reason; // 한 자식 실패도 나머지 실제 소켓의 반납을 건너뛰지 않는다.
+            const battles=await Promise.allSettled([...this.#battleTransports].map((wire)=>wire.dispose()));for(const result of battles)if(result.status==='rejected')failure??=result.reason;this.#battleTransports.clear(); // 동기 앱/Session 정리 뒤 실제 전투 소켓의 종료 완료까지 기다린다.
             await Promise.allSettled([opening,channelOpening,state,this.#activating].filter(Boolean));
             try{this.#record.close();}catch(error){failure??=error;}
             try{this.#context.challenge.dispose();}catch(error){failure??=error;}

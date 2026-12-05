@@ -68,6 +68,8 @@ export function createEditorExtensions(host) {
         'multiplayer.requestFort': (app,name) => state(app).state.requestMultiplayer(name),
         // State7 전투 부모가 현재 일반 Fort의 실제 캡처/정리 앞단만 소비한다. 이 호출은 World/로그인을 만들지 않는다.
         'battle.prepareLanPrefix':(app,request,source)=>state(app).state.prepareLanBattlePrefix(request,source),
+        // 제품 World/전송의 실제 준비 API다. 메뉴 Start의 자동 소비/완료 HUD는 후속 공개 부모가 연결한다.
+        'battle.startLan':(app,request)=>state(app).state.startLanBattle(request),
         // 최초 시작 제목은 기존 경로에 남기고 실제 Native42가 보유한 표시/캡처만 계속한다.
         'title.complete': (app) => netstormNativeTitle(app)?.finish() ?? false,
         'title.frameExclusive': (app) => netstormNativeTitle(app)?.waiting() ?? false,
