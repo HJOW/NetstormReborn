@@ -42,6 +42,7 @@ banner-option-x86.tsv	152b5c01100c57dae91241577d483ca140e1fe83cb1a1b0c2708a26974
 basefile-io-x86.tsv	0cd66ec887a04a8539ce74efb3f0b63a7f9a8e0f488b40f72b71785e4d808f8c	322	cpppj	Core
 basefile-open-policy-x86.tsv	4db519605387abc0f14be39734fab0f65ee24d29e35ad9dfca3b3a8337fe97ca	1364	cpppj	Assets
 basefile-read-key-x86.tsv	e2c9072d49f8946152535de57a526913311a56cbdc6749c5df3c48ba89d19f82	235	cpppj	Core
+basefile-whole-read-x86.tsv	1dffc063ab8001e7dee854a7b0843c74a120a6f00521d36207561e5b6ae3b5b1	133	cpppj	Core
 baseprocess-attach-current-local-x86.tsv	6d8c548585021e94997957ac42d59d76443891da387c2022f6d41c83c331b6d6	48	cpppj	Core
 battle-abort-state-x86.tsv	e63b6a4a287d4e334c50ed31e529ea14f0331cabc867ee83c714aefd5cfedda1	8	cpppj	Client
 battle-leave-reason-x86.tsv	9b82e520c0fe4a7864f7d64e283381170503df262d008b60de46bd22a53ff969	22	cpppj	Client
