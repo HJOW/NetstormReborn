@@ -2858,3 +2858,11 @@ elecpj/tools/native-fort-core-refresh-probe.cpp text eol=lf
 elecpj/tools/native-fort-core-refresh-oracle.mjs text eol=lf
 elecpj/tools/native-fort-core-refresh-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-core-refresh-support.mjs text eol=lf
+
+# E1750 CoreData/seed/SP 전체 관측의 독립 입력과 수집 출처 해시를 보존한다.
+elecpj/tests/fixtures/native-fort-core-data-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-core-data-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-core-data-probe.cpp text eol=lf
+elecpj/tools/native-fort-core-data-oracle.mjs text eol=lf
+elecpj/tools/native-fort-core-data-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-core-data-support.mjs text eol=lf

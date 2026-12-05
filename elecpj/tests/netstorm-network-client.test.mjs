@@ -288,6 +288,15 @@ test('자연 Client Core 갱신은 NoWorld에서 같은 현재 포인터와 기�
     }finally{await s.finish();}
 });
 
+test('자연 Client CoreData는 NoWorld의 실제 모드로 같은 Core·seed·난수를 고정 stream에 저장한다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const client=s.owner.client(),game=app._clientGameplay,templates=app._clientTemplates,sections=SECTION_NAMES.map(()=>new Uint8Array()),state=new Uint8Array(28).fill(0x5a);sections[SECTION_NAMES.indexOf('State')]=state;templates.install(1,{sections},'client-core-data.fort');assert.equal(game.world.missionPost,false);assert.equal(app._campaignWorld,null);const current=app._clientCoreData.current,random=app._clientRandom,beforeRandom=[random.game.state,random.crt.state,random.gameMode,random.fortCoreSeed],before=app._clientLocal.state().next.slice();
+        client.saveFortCoreData(1);const saved=templates.template(1).sections[SECTION_NAMES.indexOf('CoreData')];assert.equal(saved.length,276);assert.deepEqual(saved.subarray(0,10),current);assert.deepEqual(templates.state(1).bytes,state);assert.equal(app._clientCoreData.current,current);assert.equal(random.fortCoreSeed>>>16,beforeRandom[3]>>>16);assert.notEqual(random.fortCoreSeed&65535,0);assert.equal(random.gameMode,beforeRandom[2]);assert.deepEqual([...saved.subarray(10,12)],[random.fortCoreSeed&255,(random.fortCoreSeed>>>8)&255]);assert.equal(game.world.missionPost,false);assert.equal(app._campaignWorld,null);assert.deepEqual(app._clientLocal.state().next,before);
+        await s.finish();assert.throws(()=>client.saveFortCoreData(1),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {
