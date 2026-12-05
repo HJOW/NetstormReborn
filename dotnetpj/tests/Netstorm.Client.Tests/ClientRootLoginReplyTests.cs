@@ -109,6 +109,13 @@ public sealed class ClientRootLoginReplyTests
         Assert.NotNull(row.PacketObserver);
         Assert.Null(row.Observer);
         Assert.Equal(0x004b4250u, dispatch.SnapshotReceiver(0x0f)!.NativeEntry);
+        // 설치된 지연 관찰기도 완성 strict10.71 compact 길이를 보존한다.
+        byte[] compact = Scene.Packet(10, 71, 23);
+        BinaryPrimitives.WriteUInt32LittleEndian(compact.AsSpan(12, 4), 0);
+        compact[10] = 1;
+        BinaryPrimitives.WriteUInt16LittleEndian(compact.AsSpan(2, 2), 23);
+        row.PacketObserver!(compact, 1);
+        Assert.Equal(23, BinaryPrimitives.ReadUInt16LittleEndian(compact.AsSpan(2, 2)));
     }
 
     /// <summary>수신 방향 관찰기는 버퍼를 읽지 않는다. 0.953에서 추가됐다.</summary>
@@ -140,6 +147,35 @@ public sealed class ClientRootLoginReplyTests
         full.AsSpan().Fill(0xff);
         ClientRootLoginReply.Observe(full, 1, (expression, file, line) => assertions.Add((expression, file, line)));
         Assert.Equal(3, assertions.Count);
+    }
+
+    /// <summary>지연 복제의 완성 strict10.71 compact 길이는 보존하고 나머지는 원문 관찰기로 넘긴다.</summary>
+    /// <remarks>2026-12-05 1.800에서 DN-CP1447-1의 실제28BYTE 응답 길이 초과를 고정하려고 추가했다.</remarks>
+    [Fact]
+    public void CompatibleObserverPreservesCompletedCompactLength()
+    {
+        // rootServerLen0·존1·친구0이면 주소록3BYTE 형식의 실제 길이는23BYTE다.
+        byte[] compact = Scene.Packet(10, 71, 23);
+        BinaryPrimitives.WriteUInt32LittleEndian(compact.AsSpan(12, 4), 0);
+        compact[10] = 1;
+        BinaryPrimitives.WriteUInt16LittleEndian(compact.AsSpan(2, 2), 23);
+        ClientRootLoginReply.ObserveCompatible(compact, 1, (_, _, _) => { });
+        Assert.Equal(23, BinaryPrimitives.ReadUInt16LittleEndian(compact.AsSpan(2, 2)));
+
+        // 선언 길이가 실제와 다른 10.71 확장 응답은 compact로 추정하지 않고 원문47BYTE 길이를 쓴다.
+        byte[] mismatched = Scene.Packet(10, 71, 28);
+        BinaryPrimitives.WriteUInt32LittleEndian(mismatched.AsSpan(12, 4), 0);
+        mismatched[10] = 1;
+        BinaryPrimitives.WriteUInt16LittleEndian(mismatched.AsSpan(2, 2), 72);
+        ClientRootLoginReply.ObserveCompatible(mismatched, 1, (_, _, _) => { });
+        Assert.Equal(67, BinaryPrimitives.ReadUInt16LittleEndian(mismatched.AsSpan(2, 2)));
+
+        // 실제 신버전47BYTE 응답은 기존 관찰기가 선언 길이를 다시 계산한다.
+        byte[] normal = Scene.Packet(10, 78, 67);
+        BinaryPrimitives.WriteUInt32LittleEndian(normal.AsSpan(12, 4), 0);
+        normal[10] = 1;
+        ClientRootLoginReply.ObserveCompatible(normal, 1, (_, _, _) => { });
+        Assert.Equal(67, BinaryPrimitives.ReadUInt16LittleEndian(normal.AsSpan(2, 2)));
     }
 
     /// <summary>버전 거부는 next12/+50만 쓰고 목록·존을 건드리지 않는다. 0.953에서 추가됐다.</summary>

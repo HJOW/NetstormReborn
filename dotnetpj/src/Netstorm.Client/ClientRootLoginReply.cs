@@ -150,6 +150,26 @@ public static class ClientRootLoginReply
         BinaryPrimitives.WriteUInt16LittleEndian(packet.Span.Slice(2, 2), unchecked((ushort)length));
     }
 
+    /// <summary>지연 복제가 이미 완성된 strict10.71 compact(3BYTE 존) 응답의 길이를 원문47BYTE 식으로 덮지 않게 한다.</summary>
+    /// <param name="packet">같은 현재 버퍼의 실제 물리다.</param>
+    /// <param name="sending">원문 송신 방향 여부다.</param>
+    /// <param name="assertion">실제 진단 장치다.</param>
+    /// <remarks>
+    /// 사용법은 실제 지연/복제 수신의 packet 관찰기에서 <see cref="Observe"/> 대신 호출한다.
+    /// 2026-12-05 1.800에서 DN-CP1447-1의 지연 compact 길이 초과를 막기 위해 추가했다.
+    /// 근거: cpppj/src/o/RawRootLoginReply.cpp의 ObserveCompatibleRootLoginReply.
+    /// </remarks>
+    public static void ObserveCompatible(Memory<byte> packet, uint sending, Action<string, string, uint>? assertion)
+    {
+        // 송신 방향의 실제 길이=선언 길이인 완성 strict10.71 compact만 원문 관찰기에서 제외한다.
+        if (sending != 0 && packet.Length >= 22 && Read(packet.Span, 2, 2) == packet.Length && Compact1071(packet.Span))
+        {
+            return;
+        }
+
+        Observe(packet, sending, assertion);
+    }
+
     /// <summary>버전 거부·서버 목록·존·친구·현재 phase 분기를 원문 순서로 수행한다. 0.953에서 추가됐다.</summary>
     /// <param name="hooks">실제 상태·기록·갱신·버전·정리·값·목록·저장 장치다.</param>
     /// <param name="packet">원문 0x0f 패킷이다.</param>
@@ -279,7 +299,7 @@ public static class ClientRootLoginReply
     {
         ArgumentNullException.ThrowIfNull(dispatch);
         ArgumentNullException.ThrowIfNull(hooks);
-        dispatch.ObservePacket(Type, (packet, sending) => Observe(packet, sending, hooks.Assertion));
+        dispatch.ObservePacket(Type, (packet, sending) => ObserveCompatible(packet, sending, hooks.Assertion));
         dispatch.Version(Type, 1, 0);
         dispatch.RequireLength(Type, ushort.MaxValue);
         // 발신자/nullable 연결/phase/known을 앞단 필터로 추가하지 않는다.
