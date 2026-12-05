@@ -30,6 +30,7 @@ import { changeSessionFortSubscriber } from './session-fort-subscriber-change.js
 import { NetstormMultiplayerFortUi } from './netstorm-multiplayer-fort-ui.js'; // 일반 Fort의 실제 입력/옵션 토큰 수명이다.
 import { installNetstormMultiplayerFortState } from './netstorm-multiplayer-fort-state.js'; // 결과/출처를 보관하는 State6 실제 준비 부모다.
 import { assertClientConnectionIdle } from '../network/client-disposal-guard.js';
+import { prepareGeneralBattleStartPrefix } from '../network/general-battle-start-prefix.js'; // 같은 일반 Fort를 State7 캡처/정리 경계에 인계한다.
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
@@ -86,6 +87,26 @@ export class NetstormEditorState {
     // 실제 옵션 선택을 같은 현재 Client 수명에 전달한다.
     multiplayerAction(value) { this.#live();return this.#multiplayer.action(value); }
     multiplayerToken() { this.#live();return this.#multiplayer.current(); } // 실제 마지막 창의 비소유 토큰만 빌린다.
+
+    // 준비된 일반 LAN Fort의 같은 현재7 앞단만 실행한다. 후속 Session 설치/공통 State 확정은 전투 부모가 맡는다.
+    prepareLanBattlePrefix(request,source={}) {
+        const app=this.#live(),active=this.#active,context=this.#context;
+        if(!active||active.world!==app._campaignWorld||!active.world.session().loaded||!context.storage.ownerMode.fort||context.gameplay.world.editor||request.nativeState||source.meta)throw new Error('LAN State7 앞단의 실제 일반 Fort/비메타 요청 필요');
+        return prepareGeneralBattleStartPrefix(context,request,source,{
+            hasMission:()=>Boolean(app._clientGuide?.current()),loading:()=>{app._displayDirty=true;},
+            cleanupWorld:(reason)=>{
+                if(app._campaignWorld?.session().connectionCallbackActive())throw new Error('패킷 콜백 실행 중 LAN State7 정리 금지');assertClientConnectionIdle(context.connections);
+                this.#multiplayer.close();active.islandUi?.close();active.scenarioUi?.dispose();active.install.dispose();
+                const network=app.platform.extensions.invoke('network.client',()=>{throw new Error('LAN 정리의 같은 Native 저장 장치 미연결');},app);
+                try{cleanupNetstormStateWorld(app,reason,{saveFort:(slot)=>network.saveFortSnapshot(slot,false)});}
+                finally{if(this.#active?.world!==app._campaignWorld)this.#active=null;}
+            },
+            // 광학 드라이브/CD 확인은 Electron 제외 정책이다(PORT_MAP CdPresence). 미제공 기능을 성공으로 표시하지 않는다.
+            cdPresent:()=>0,commandGump:this.#devices.commandGump,bubbleGump:this.#devices.bubbleGump,
+            startScene:()=>app._beginSceneMusic(),currentWorld:()=>app._campaignWorld,
+            ensureFortFiles:()=>{if(!this.#editor.paths)throw new Error('LAN State7의 현재 Fort 파일 장치 누락');return this.#editor.paths;},
+        });
+    }
 
     // pending 기록 뒤 현재 Battle/State14 분기에서만 실제 파일을 다시 읽고 원문 State 비트/시각을 보존한다.
     #requestEdit() {

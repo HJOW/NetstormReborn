@@ -66,6 +66,8 @@ export function createEditorExtensions(host) {
         'multiplayer.openInput':(app,server)=>state(app).state.multiplayerInput(Boolean(server)), // 실제 옵션 서버 선택의 동기 HTML 입력 공장이다.
         'multiplayer.connect':(app)=>state(app).state.queueMultiplayerConnect(0), // 실제 메인 버튼 caller가 사용할 원문0 예약이며 World는 다음 Poll까지 보존한다.
         'multiplayer.requestFort': (app,name) => state(app).state.requestMultiplayer(name),
+        // State7 전투 부모가 현재 일반 Fort의 실제 캡처/정리 앞단만 소비한다. 이 호출은 World/로그인을 만들지 않는다.
+        'battle.prepareLanPrefix':(app,request,source)=>state(app).state.prepareLanBattlePrefix(request,source),
         // 최초 시작 제목은 기존 경로에 남기고 실제 Native42가 보유한 표시/캡처만 계속한다.
         'title.complete': (app) => netstormNativeTitle(app)?.finish() ?? false,
         'title.frameExclusive': (app) => netstormNativeTitle(app)?.waiting() ?? false,
