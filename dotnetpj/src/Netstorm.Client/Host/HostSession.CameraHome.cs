@@ -39,4 +39,23 @@ public sealed partial class HostSession
         });
         home.Reset();
     }
+    /// <summary>현재 Native 일반 전투 풀/TYPE·모드·공유 적재 깊이로 고향을 고르고 같은 화면 Commit을 동기 실행한다.</summary>
+    public void ResetGeneralBattleCamera(int width, int height, Action commit)
+    {
+        ArgumentNullException.ThrowIfNull(commit); RequireGeneralBattleTerrainWorld();
+        var state = new CameraHomeState
+        {
+            LocalPlayer = MissionPlayer.BattleOwner, Fort = OwnerMode.Fort, Battle = OwnerMode.Battle,
+            Challenge = OwnerMode.Challenge, Width = width, Height = height,
+        };
+        new RawCameraHome(Pool, _surfaceStorage!.Types, state,
+            (x, y) => Gameplay.Camera.CenterImmediately(x, y, width, height, CameraWorldRedraw, LocalState.MetaRebuild, commit), new()
+        {
+            SuppressionDepth = () => _islandLoadingDepth.Value, SetSuppressionDepth = SetWorldLoadingDepth,
+            ContentPreview = sid => RawSquidSelection.StartContentPreview(Pool, sid, _islandLoadingDepth.Value,
+                (parent, @event, payload) => { _ = PlayerProcesses.AddRegular(parent, @event, payload); },
+                () => throw new InvalidOperationException("일반 전투 카메라 내용물 표시의 실제 Form 진단")),
+        }).Reset();
+    }
+
 }

@@ -2838,3 +2838,5 @@ cpppj/src/client/DataManagerFileRead.cpp	Netstorm.Client/Host/DataManagerFileRea
 cpppj/src/client/DataManagerFileRead.h	Netstorm.Client/Host/DataManagerFileRead.cs	ddf77d103039692d41078e89a8764c619b220922	session
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.BattleLoginTimer.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
 cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.BattleLoginTimer.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.CameraHome.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/GameWorld.cpp	Netstorm.Game/ClientHostGame.BattleLoginTimer.cs	a3bea51fa0729e30332302799c4fdedf16effe93	session

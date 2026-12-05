@@ -487,7 +487,7 @@ public sealed class ClientNativeMetaEnterGameTests
                         timerEffects.CloseProgress!(); Assert.Equal(0u, local.LoginProgressSerial.Value);
                     }
                     finally { local.LoginEnd.Value = oldEnd; local.Begin.Value = oldBegin; gameplay.Authority.Server = oldServer; clientClock.Frame.Value.Wall = oldFrameWall; }
-                    // 실제 일반 시작/세계 생성/사제 갱신/사용자 저장/창 닫기 뒤 아직 미연결인 카메라에서만 멈춘다.
+                    // 실제 일반 시작/세계 생성/사제 갱신/사용자 저장/창 닫기와 같은 화면의 즉시 카메라 적용을 실행한다.
                     string? previousUserRoot = Environment.GetEnvironmentVariable(UserDataRoot.OverrideVariable);
                     string timerUserRoot = Path.Combine(temp.Root, "timer-completion-user"); bool savedBossForCompletion = gameplay.Authority.Boss;
                     var readyObserver = transport.Dispatch.Registration(0x6e).Observer; Assert.NotNull(readyObserver); int beginBroadcasts = 0;
@@ -514,13 +514,24 @@ public sealed class ClientNativeMetaEnterGameTests
                         int beforeInitialGeysers = battle.SidLists.Geysers.Items().Length;
                         local.Begin.Value = 0; local.ScriptBreak.Value = 77; login!.Timer.Run(true); game.UpdateNativeGeneralBattleLoginProgress(battle);
                         uint completingSerial = local.LoginProgressSerial.Value; var completingNode = Assert.IsType<HtmlWindowGumpNode>(menu.Tree.Node(menu.Tree.Reference(completingSerial)));
-                        InvalidOperationException camera = Assert.Throws<InvalidOperationException>(() => login.Timer.Run(false)); Assert.Equal("미션 패킷의 실제 하위 미연결", camera.Message);
+                        uint beforeCompletionCameraRevision = local.MetaRebuild.Value, beforeCompletionLoadingDepth = surface.Storage.LoadingDepthBox.Value;
+                        login.Timer.Run(false);
+                        Assert.Equal(unchecked(beforeCompletionCameraRevision + 1), local.MetaRebuild.Value); Assert.Equal(beforeCompletionLoadingDepth, surface.Storage.LoadingDepthBox.Value);
+                        var completionCamera = gameplay.Camera; Assert.Equal(completionCamera.Target.Pixels, completionCamera.RendererView.Pixels); Assert.Equal(completionCamera.RendererView.Pixels, completionCamera.Snapshot.Pixels);
+                        var completionView = surface.Storage.CurrentDisplayView(); Assert.Equal(completionCamera.RendererView.Pixels[0], completionView.CameraX); Assert.Equal(completionCamera.RendererView.Pixels[1], completionView.CameraY);
                         Assert.True(beginBroadcasts > 0); Assert.Equal(0u, local.Begin.Value); Assert.Equal(0u, local.ScriptBreak.Value); Assert.Equal(0, local.LoginEnd.Value);
                         Assert.Equal(5u, gameplay.GameAux.SavedGeyserCount); Assert.Equal(battle.PlayerProcessClock.Now + 180, gameplay.GameAux.SpellDeadline);
                         Assert.True(battle.SidLists.Geysers.Items().Length > beforeInitialGeysers); Assert.Equal(0u, surface.Storage.PriestOwnerState[1]); Assert.Equal(2u, surface.Storage.PriestOwnerState[2]);
                         Assert.Equal(0u, local.LoginProgressSerial.Value); Assert.Equal(completingSerial, windows.State.TransientSerial); Assert.NotEqual(0u, completingNode.Flags & 0x10000);
                         string written = Path.Combine(timerUserRoot, UserDataRoot.SavesFolder, "!state.dat"); byte[] savedBytes = File.ReadAllBytes(written); Assert.Equal(SavedStateFormat.Signature, BinaryPrimitives.ReadUInt32LittleEndian(savedBytes));
-                        Assert.Equal(1u, local.RestoreOwner.Value); using var exclusiveSavedState = File.Open(written, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                        Assert.Equal(1u, local.RestoreOwner.Value); using (File.Open(written, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+                        // 현재 사용자 파일을 닫은 뒤 실제 타이머 중단이 같은 상태/파일/선택 창을 원문 순서로 정리한다.
+                        login.Timer.Run(true); game.UpdateNativeGeneralBattleLoginProgress(battle);
+                        uint abortSerial = local.LoginProgressSerial.Value; var abortNode = Assert.IsType<HtmlWindowGumpNode>(menu.Tree.Node(menu.Tree.Reference(abortSerial)));
+                        login.Timer.Abort(); Assert.Equal(0u, local.Begin.Value); Assert.Equal(0, local.LoginEnd.Value); Assert.Equal(1u, local.ScriptBreak.Value);
+                        Assert.Equal(1u, local.AbortPending.Value); Assert.Equal(4u, resources.Music.ResultState); Assert.Equal(6u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
+                        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span[132..])); Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span[132..])); Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span[132..]));
+                        Assert.False(File.Exists(written)); Assert.Equal(0u, local.LoginProgressSerial.Value); Assert.Equal(abortSerial, windows.State.TransientSerial); Assert.NotEqual(0u, abortNode.Flags & 0x10000);
                         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span));
                     }
                     finally
