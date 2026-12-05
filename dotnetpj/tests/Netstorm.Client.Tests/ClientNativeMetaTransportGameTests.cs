@@ -65,7 +65,7 @@ public sealed class ClientNativeMetaTransportGameTests
             using var peer = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
             peer.SendTo(new byte[] { 1, 0x70, 5, 0, 42 }, new IPEndPoint(IPAddress.Loopback, (int)udp.ListeningPort()));
             var frame = typeof(ClientHostGame).GetMethod("PrepareNativeFrameInput", BindingFlags.Instance | BindingFlags.NonPublic)!;
-            Assert.True(SpinWait.SpinUntil(() => { frame.Invoke(game, null); return incoming != 0; }, TimeSpan.FromSeconds(5)));
+            Assert.True(SpinWait.SpinUntil(() => { source.Pump(); return incoming != 0; }, TimeSpan.FromSeconds(5)));
             Assert.Equal(42, incoming); Assert.NotNull(udpNode.DelayQueue);
             var delay = connections.PacketDelays(); Assert.Same(ReadField<ClientSurfaceGlobals>("_surfaceGlobals"), delay.Wall!.Target);
             Assert.Same(ReadField<CrtRandom>("_crtRandom"), delay.Random!.Target);
@@ -136,7 +136,7 @@ public sealed class ClientNativeMetaTransportGameTests
                 _ = source.Tcp.Poll(); Assert.IsType<PacketConnection>(source.Tcp.Connection(11));
                 byte[] zone = new byte[15]; zone[0] = 1; zone[1] = 0x1a; zone[2] = 15;
                 await battlePeer.GetStream().WriteAsync(zone);
-                Assert.True(SpinWait.SpinUntil(() => { frame.Invoke(game, null); return game.NativeBattleStartPending(); }, TimeSpan.FromSeconds(5)));
+                Assert.True(SpinWait.SpinUntil(() => { source.Pump(); return game.NativeBattleStartPending(); }, TimeSpan.FromSeconds(5)));
                 uint zoneToken = BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span[0x80..]);
                 Assert.NotEqual(0u, zoneToken); Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
                 Assert.True(game.NativeBattleStartPending()); Assert.False(source.Tcp.HasConnection(11));

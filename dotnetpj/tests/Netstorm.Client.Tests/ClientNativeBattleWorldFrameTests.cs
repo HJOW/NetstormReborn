@@ -11,6 +11,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Player;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
 using Netstorm.Net;
 
 namespace Netstorm.Client.Tests;
@@ -113,5 +114,23 @@ public sealed class ClientNativeBattleWorldFrameTests
         Assert.Equal(1u, gameplay.Player.PlayerKnown);
         Assert.True(gameplay.Authority.Server);
         Assert.Equal(1u, gameplay.Player.BattleOwner);
+        // 실제 63h 재접속 수신: owner1 subscriber를 맞추고 현재 World의 실제 SID를 정리·환급·파괴한다.
+        var records = gameplay.PlayerRecords.Records;
+        const uint subscriber = 0x11223344;
+        BinaryPrimitives.WriteUInt32LittleEndian(records.Span.Slice(180 + 0x2c, 4), subscriber);
+        int candidate = battle.Pool.Allocate(SidAllocation.Client);
+        Assert.InRange(candidate, 5, 14999);
+        Span<byte> planted = battle.Pool.AllocatedBytes(candidate);
+        planted.Clear();
+        BinaryPrimitives.WriteUInt32LittleEndian(planted, 0x005040c0);
+        planted[10] = 111; planted[11] = 0; planted[34] = 1; planted[40] = 1;
+        uint freeBefore = battle.Pool.FreeCount;
+        byte[] reconnect = new byte[8];
+        reconnect[1] = 0x63; BinaryPrimitives.WriteUInt16LittleEndian(reconnect.AsSpan(2, 2), 8);
+        BinaryPrimitives.WriteUInt32LittleEndian(reconnect.AsSpan(4, 4), subscriber);
+        uint spBefore = battle.Sp.Get(1);
+        battle.ReceiveFixedLoginPacket(0x004a7510, 1, null, reconnect);
+        Assert.True(battle.Pool.FreeCount > freeBefore, "63h 재접속 정리가 실제 World SID를 파괴하지 않음");
+        Assert.True(battle.Sp.Get(1) >= spBefore, "63h 재접속 정리가 현재 SP를 줄임");
     }
 }

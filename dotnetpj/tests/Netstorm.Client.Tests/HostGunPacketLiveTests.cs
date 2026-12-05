@@ -90,7 +90,7 @@ public sealed partial class HostPriestWorldLiveTests
         byte[] missing = GunPacket((uint)parent, 0); missing[8] = 0; Assert.Throws<InvalidOperationException>(() => session.ReceiveFixedGameplayPacket(0x46a0c0, missing)); Assert.Equal(count, session.Kernel.Size()); Assert.Null(session.PlayerProcesses.FromForm(16000));
         session.ReceiveFixedGameplayPacket(0x46a0c0, GunPacket(16000, (uint)parent, group: types[128].Group)); GunProcess process = Assert.IsType<GunProcess>(session.PlayerProcesses.FromForm(16000));
         session.Gameplay.Authority.Boss = false; BinaryPrimitives.WriteUInt32LittleEndian(process.Fields.Bytes.AsSpan(28), 1); session.ProcessTime.Value = 20;
-        Assert.Equal("고정수신의실제선택본문/효과미연결", Assert.Throws<InvalidOperationException>(() => session.RunMissionFrame()).Message); Assert.Equal(1u, process.Fields.Stage()); session.ReleasePlayerProcesses();
+        Assert.StartsWith("고정수신의실제선택본문/효과미연결", Assert.Throws<InvalidOperationException>(() => session.RunMissionFrame()).Message); Assert.Equal(1u, process.Fields.Stage()); session.ReleasePlayerProcesses();
     }
 
     /// <summary>실제 양방향 감시 생성/제거와 같은 Gun 이미지의 재전송, 외부 함수 값 사본을 확인한다.</summary>

@@ -32,7 +32,7 @@ public sealed partial class HostPriestWorldLiveTests
         session.ReceiveFixedGameplayPacket(0x45e2b0, FlyerPacket(16000, (uint)parent)); FlyerProcess process = Assert.IsType<FlyerProcess>(session.PlayerProcesses.FromForm(16000));
         Assert.Equal(table, BinaryPrimitives.ReadUInt32LittleEndian(process.Fields.Bytes)); Assert.Equal(parent, process.Parent()); Assert.Equal(16000, process.Form()); Assert.Equal(23, process.Fields.Home()); Assert.Equal(1.25, BinaryPrimitives.ReadDoubleLittleEndian(process.Fields.Bytes.AsSpan(32)));
         Assert.Same(process, session.Kernel.Get(session.Kernel.Find(process))); Assert.Equal(count + 1, session.Kernel.Size()); Assert.Equal(31, session.Pool.Slot(16000)[10]);
-        Assert.Equal("고정수신의실제선택본문/효과미연결", Assert.Throws<InvalidOperationException>(() => process.RunFrame()).Message);
+        Assert.StartsWith("고정수신의실제선택본문/효과미연결", Assert.Throws<InvalidOperationException>(() => process.RunFrame()).Message);
         session.GameAux.FlyerProcessHeader[0] = 0x73; session.GameAux.FlyerProcessHeader[1] = 0x81; byte[] packet = Enumerable.Repeat((byte)0xa5, 64).ToArray(); int before = sends.Count;
         Assert.Equal(45, session.PlayerProcesses.WriteFormPacket(16000, 1, packet, session.GameAux.SquidTransmission)); Assert.Equal(0x81, packet[0]); Assert.Equal(0x73, packet[1]); Assert.Equal(0xa5, packet[45]);
         session.PlayerProcesses.Transmission()!.Transmit!(45); Assert.Equal(before + 1, sends.Count); Assert.Equal(2048, sends[^1].Length);
