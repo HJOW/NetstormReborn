@@ -2834,3 +2834,11 @@ elecpj/tools/native-fort-type-names-probe.cpp text eol=lf
 elecpj/tools/native-fort-type-names-oracle.mjs text eol=lf
 elecpj/tools/native-fort-type-names-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-type-names-support.mjs text eol=lf
+
+# E1746 현재 공유 Deck 전체와 공개 Battle 접두의 CPP 수집 해시를 보존한다.
+elecpj/tests/fixtures/native-fort-deck-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-deck-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-deck-probe.cpp text eol=lf
+elecpj/tools/native-fort-deck-oracle.mjs text eol=lf
+elecpj/tools/native-fort-deck-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-deck-support.mjs text eol=lf

@@ -251,6 +251,15 @@ test('자연 Client의 TypeNames 저장은 World 없이 현재 전체 TYPE와 �
     }finally{await s.finish();}
 });
 
+test('자연 Client Native Deck은 같은 Player 블록과 금지표를 빌리고 NoWorld에서 현재 설정으로 갱신한다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const client=s.owner.client(),players=app._clientPlayers,storage=app._surfaceStorage,game=app._clientGameplay,restrictions=new Uint32Array(256),body=client.createFortProductionDeck(restrictions),token=body.get(1),bytes=body.bytes(token),before=app._clientLocal.state().next.slice();assert.equal(bytes,players.productionDeckMemory().bytes(token));bytes.fill(0x5a);const fields=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);fields.setUint32(0x14c,0,true);fields.setUint32(0x150,0,true);body.append(token,100);body.activate(token,100);assert.equal(body.count(token),1);assert.equal(bytes[2],2);restrictions[100]=1;assert.equal(body.allowed(100),false);assert.equal(body.get(1),token);
+        assert.equal(storage.postPopState.currentFactories().readCount(),0);game.fullDeck().value=0;app._gameData.set('getTeleportTechFree',1);restrictions[game.gameAux().freeTechnologyType]=1;body.refresh(1);assert.equal(body.get(1),token);assert.equal(body.bytes(token),bytes);assert.equal(body.count(token),1);assert.equal(bytes[0],game.gameAux().freeTechnologyType);assert.equal(bytes[2],1);assert.equal(fields.getUint32(0x150,true),1);assert.equal(app._campaignWorld,null);assert.deepEqual(app._clientLocal.state().next,before);assert.throws(()=>client.createFortProductionDeck(new Uint32Array(255)),/256DWORD/u);
+        await s.finish();assert.throws(()=>client.createFortProductionDeck(restrictions),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {
