@@ -6,29 +6,29 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-06 E1772)
+### 0.1 현재 값 (2026-12-06 E1773)
 
-**중단 인계 — 사용자 요청(E1772 뒤 일시 중지):** 다음 재개는 E1773 `EL-9e1c2c3b1` 일반 중앙섬이며 아직 착수 전이다(Surrounded는 b2로 분리). 다음 정기 전체는 Electron E1774·웹 Node26/22 E1776이다. 아래 재개 조건(공격/포획·희생·승리 검사 제한, 원본/CD·다른 채팅 변경 보존, push 금지)을 유지한다. E1772의 C++/Node/Chromium 검사 프로세스는 모두 종료했다.
+**사용자 목표 재개 — E1773 일반 중앙섬 완료:** `EL-9e1c2c3b1`의 실제72h metadata·중앙 기록/지형·거주 구역·군도/Graph를 연결했고 CPP 전체 월드24사례와 대조했다. 다음 구현은 E1774 `EL-9e1c2c3b2` Surrounded다. 다음 정기 전체는 Electron E1774·웹 Node26/22 E1776이다. 공격/포획·희생·승리 검사 제한, 원본/CD·다른 채팅 변경 보존과 push 금지를 유지한다. [E1773 근거](docs/elecpj-general-battle-central-island-1773-20261206.md)
 
 **2026-12-05~06 사용자 목표 재개(E1760~E1772):** 남은 작업을 단위별 구현·검증·문서·커밋으로 진행해 LAN 대기실 진입(E1760~E1762)과 일반 전투 시작 앞단(E1763~E1772)을 이었다. 묶음별 완료/남음은 아래 ‘현재 LAN 경계’, 하위 체크는 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절에 있다.
 
 | 프로젝트 | 실행·플레이 | 원본과의 동일성·남은 확인 |
 | --- | --- | --- |
 | webpj | 클릭 시작·메뉴·설정·도움말·6개 언어, 일반31·데모3경로 진입과 스커미시가 동작한다. 생산·건설·주문·게임 메뉴·승패 흐름·진행 저장을 연결했다. | 고정 기준선의 이식 대상 partial/todo0. L2 세 화면비와 허용된 L3를 대조했다. 캠페인 목표 수행 전반의 동일성·소리 청취·물리 환경·사람 문장 검수는 미완료다. |
-| elecpj | 개발 실행과 Windows x64 ZIP에서 메뉴·미션·파일 저장·정상 종료, 해상도/전체화면이 동작한다. Edit·Test Battle 왕복·시나리오 편집, 내장 로컬 서버와 메인 Multiplayer의 LAN 대기실 입장/취소를 연결했다(대기실 Start 뒤 전투는 아직 시작되지 않음). | 게임 코어는 웹 판정을 공유한다. 파일·패킷·저장/메뉴 장치는 CPP 관측과 대조했다. LAN은 일반 전투 시작 앞단(E1763~E1772)까지 모듈 단위로 대조했고, 중앙섬·제품 Start caller·전투/메타/재접속, Electron 창의 CPP L2 직접 픽셀 대조와 자연 완주는 남았다. |
+| elecpj | 개발 실행과 Windows x64 ZIP에서 메뉴·미션·파일 저장·정상 종료, 해상도/전체화면이 동작한다. Edit·Test Battle 왕복·시나리오 편집, 내장 로컬 서버와 메인 Multiplayer의 LAN 대기실 입장/취소를 연결했다(대기실 Start 뒤 전투는 아직 시작되지 않음). | 게임 코어는 웹 판정을 공유한다. 파일·패킷·저장/메뉴 장치는 CPP 관측과 대조했다. LAN은 일반 전투 시작 앞단(E1763~E1773)까지 모듈 단위로 대조했고, Surrounded 중앙섬·제품 Start caller·전투/메타/재접속, Electron 창의 CPP L2 직접 픽셀 대조와 자연 완주는 남았다. |
 
 - **사용자 실제 완주(webpj):** 캠페인1-1~1-6·2-1~2-5·3-1, 사제 훈련 ‘비밀’ 제외8개. 자연 완주 보고는 L3/L4b 오라클 일치나 재실행 후 저장 확인으로 합산하지 않는다. [보고](docs/webpj-manual-play-results-20261201.md) · [사제 훈련 기록 보완](docs/webpj-priest-training-progress-20261201.md)
 - **동일성 기준:** Tutorial1 Load/Start의 시드·덤프·논리 화면, 일반31미션 시작5/30/120프레임, 캠페인16개 브리핑/시작/대기1200프레임을 대조했다. L2는 4:3·16:9·16:10에서 화면 차이0픽셀, 덤프 허용 차이는 `sp 1`·`player:*`다. 과거 M1 메뉴는 E1541 확대 전 표시 조건으로 비교한다(3.3절). Tutorial4 `a220` 생산 하위 메뉴의 알려진8,656픽셀 차이는 유지한다.
 - **현재 LAN 경계(7.4절 EL-9):** 모듈 port·CPP/Node 대조와 제품 GUI 완료(E1762)를 구분한다. [두 앱 입장](docs/elecpj-multiplayer-menu-1762-20261205.md) · [참가자 섬](docs/elecpj-general-battle-island-1772-20261206.md)
-  - 완료: EL-9a 서버·EL-9b 전송/수명, 검색·로그인·CS·Native 전체 저장·Fort/서버 선택·State6/Connect0·대기실 백엔드(E1723~E1759), LAN 선택/주소 복귀·대기실 화면/owner·한 번 next7/Zone 예약·메인 Multiplayer와 개발/배포 두 앱 입장/취소(E1760~E1762). 일반 전투 시작 앞단은 완료 규칙·상태 시작 수신/소유 복제(E1763~E1764), State7 캡처/Native 저장·World/owner(E1765~E1766), Login 후반 몸체·공통 Begin/비동기 State7·실제 TCP 완료(E1767~E1768), 자기/원격 Fort 수신·참가자 섬(E1769~E1772)을 CPP 사례로 대조했다. E1772는 공유 `RawSurfaceWorld`의 생산 변경 카운터 참조 누락도 고쳤다(웹 전체 회귀 통과).
-  - 남음: 중앙/Surrounded 섬·FortDescend/snapshot·제품 Start caller·LAN 전송·MOD 전투·두 앱 Start(다음 작업 1), 대기실 Start 뒤 State7 World 소비(c4b3b), 메타 수신 중 인계(c1b)·메타 장면(EL-9d)·저장/재접속(EL-9e2~3)·실제 검색 두 앱 마감(c3a2/c3a3)·실물/교차 검증(EL-9g).
+  - 완료: EL-9a 서버·EL-9b 전송/수명, 검색·로그인·CS·Native 전체 저장·Fort/서버 선택·State6/Connect0·대기실 백엔드(E1723~E1759), LAN 선택/주소 복귀·대기실 화면/owner·한 번 next7/Zone 예약·메인 Multiplayer와 개발/배포 두 앱 입장/취소(E1760~E1762). 일반 전투 시작 앞단은 완료 규칙·상태 시작 수신/소유 복제(E1763~E1764), State7 캡처/Native 저장·World/owner(E1765~E1766), Login 후반 몸체·공통 Begin/비동기 State7·실제 TCP 완료(E1767~E1768), 자기/원격 Fort 수신·참가자 섬(E1769~E1772), 일반 중앙섬/거주 구역·군도/Graph와 실제72h(E1773)를 CPP 사례로 대조했다. E1772는 공유 `RawSurfaceWorld`의 생산 변경 카운터 참조 누락도 고쳤다(웹 전체 회귀 통과).
+  - 남음: Surrounded 섬·FortDescend/snapshot·제품 Start caller·LAN 전송·MOD 전투·두 앱 Start(다음 작업 1), 대기실 Start 뒤 State7 World 소비(c4b3b), 메타 수신 중 인계(c1b)·메타 장면(EL-9d)·저장/재접속(EL-9e2~3)·실제 검색 두 앱 마감(c3a2/c3a3)·실물/교차 검증(EL-9g).
 
 | 기준 값 | 최신 근거 |
 | --- | --- |
 | cpppj | 제품1447 `798369eb4`; 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731에서 판정 완료(3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0. 제외153행은 Electron 범위로 추적한다. |
 | Electron 대응표 | 211행: port102·adapt25·partial5·todo66·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹5,925,706바이트(E1772, Git 추적); Electron6,776,660바이트(E1772, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
+| 번들·자료 | 웹5,925,804바이트(E1773, Git 추적); Electron6,776,758바이트(E1773, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
 | 공유 경계 | 57파일·직접 throw29곳/15파일. 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
@@ -36,7 +36,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | Electron 전체 E1771 | 1,322/1,322, 483.148902초 | E1774 |
 | 웹 Node26 E1772, v26.13.0 | 7,173/7,173, 655.2282337초 | E1776 |
 | 웹 Node22 E1768, v22.23.3 | 7,173/7,173, 603.1728583초 | E1776 |
-| 고정 시각 Chromium E1772 | 4/4(2.1분), 세 화면비0픽셀·90/130프레임 덤프 허용 밖 차이0 | 공유 화면/프레임 변경 때 |
+| 고정 시각 Chromium E1773 | 4/4(5.8분), 세 화면비0픽셀·90/130프레임 덤프 허용 밖 차이0 | 공유 화면/프레임 변경 때 |
 
 위 최신 전체 검사는 실패·취소·미실행·todo0이다. 실패 뒤 재시험(E1762 Electron 첫 전체 등)은 정기 완료로 합산하지 않았다. 그 상세는 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절, 예전 전체 e2e 부하 관측·옵트인 결과는 [E1759 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261205-through-wb04-e1759) 0.1에 있다. 최신 집중 검사와 범위를 혼동하지 않는다.
 
@@ -44,12 +44,11 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-1. **재개 순서 — EL-9e1 일반 전투 시작(E1773부터).** 순수 규칙/준비 앞단 port는 실제 대기실 Start/전투 완료를 뜻하지 않는다.
-   1. **E1773 `EL-9e1c2c3b1` 일반 중앙섬** — 실제 중앙 기록·현재 지형/거주 구역·군도 분리/Graph와 metadata 소비자를 CPP 전체 월드/부분 실패·난수/옵션으로 대조한다.
-   2. `EL-9e1c2c3b2` Surrounded — 고정 지역 Template 읽기/전체 배치·객체/반납.
-   3. `EL-9e1c2c4` FortDescend/snapshot — 실제 Native caller와 전체 snapshot/파일 저장으로 기존 c3c4c를 닫는다.
-   4. `EL-9e1c2d` 완료/제품 caller — 실제 일반 Session/State7 부모. c1b 메타 수신 중 Source 인계는 해당 메타/전송 부모와 함께 닫는다.
-   5. `EL-9e1c3` LAN 전송 → `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음).
+1. **재개 순서 — EL-9e1 일반 전투 시작(E1774부터).** 순수 규칙/준비 앞단 port는 실제 대기실 Start/전투 완료를 뜻하지 않는다.
+   1. **E1774 `EL-9e1c2c3b2` Surrounded** — 고정 지역 Template 읽기/전체 배치·객체/반납.
+   2. `EL-9e1c2c4` FortDescend/snapshot — 실제 Native caller와 전체 snapshot/파일 저장으로 기존 c3c4c를 닫는다.
+   3. `EL-9e1c2d` 완료/제품 caller — 실제 일반 Session/State7 부모. c1b 메타 수신 중 Source 인계는 해당 메타/전송 부모와 함께 닫는다.
+   4. `EL-9e1c3` LAN 전송 → `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음).
 2. **이후 LAN:** EL-9d 메타19/28~33·투영/표시, EL-9e2~3 저장/재접속을 진행한다. 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)도 닫는다. EL-9f 행별 판정·EL-9g 실물 검증은 각 소비자와 함께 진행한다.
 3. **후속:** EL-5a1b 종료 지연 감사, EL-8 남은 편집 확인·Yes 복귀/LAN 기록 정리 → EL-6 → EL-7 → EL-10 → EL-11c/d → EL-13. 보안 EL-12는 단계마다 확인한다.
 4. **대기:** M4 남은 자연 완주·한국어/신규3개 언어 사람 검수, M5 물리 모니터·와이드 육안/청취, DN MOD-2~4 결과 대조, 원본 알려진 버그14건의 재현 자료. 새 근거 없이 완료 처리하지 않는다.
@@ -171,6 +170,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E1742~E1757 | NoWorld 전체 Native 저장·현재 이름·Fort/서버 선택·State6·Connect0 예약. [전체 저장](docs/elecpj-native-fort-snapshot-1754-20261205.md) · [선택/State6](docs/elecpj-multiplayer-fort-state-1756-20261205.md) · [Connect0](docs/elecpj-multiplayer-connect-1757-20261205.md) |
 | E1758~E1762 | 대기실 제어 wire·불변 광고 경로·실제 TCP/MOD 합의 백엔드, 같은 일반 Fort의 LAN 선택/주소 복귀, 실제 대기실 화면/owner·한 번 next7/Zone 예약, 메인 Multiplayer와 개발/배포 두 앱 입장/취소. [실제 TCP](docs/elecpj-lan-battle-lobby-1759-20261205.md) · [선택/주소](docs/elecpj-lan-choice-1760-20261205.md) · [두 앱 입장](docs/elecpj-multiplayer-menu-1762-20261205.md) |
 | E1763~E1772 | 일반 전투 시작 앞단: 완료 규칙·상태 시작 수신/소유 복제, 일반 LAN State7 캡처/저장·World/owner, Login 후반/공통 Begin·비동기 State7, 자기/원격 Fort 수신, 참가자 섬. 중앙섬·제품 Start caller·전투 World 소비는 남음. [완료 규칙](docs/elecpj-ordinary-battle-start-1763-20261205.md) · [공통 Begin](docs/elecpj-general-battle-login-front-1768-20261205.md) · [참가자 섬](docs/elecpj-general-battle-island-1772-20261206.md) |
+| E1773 | 일반 중앙섬·거주 구역/군도/Graph와 실제72h metadata. CPP 전체 월드24사례 일치. Surrounded·제품 Start caller는 남음. [근거](docs/elecpj-general-battle-central-island-1773-20261206.md) |
 
 ## 3. webpj 남은 작업과 실행 순서
 
@@ -404,7 +404,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-6 | 업스케일링(8차)·안티앨리어싱(후순위) | 미착수 |
 | EL-7 | 4차 MCP(WebMCP, 미지원 시 electron-mcp-server) | 미착수·대안 확정(E1515) |
 | EL-8 | Edit(5차 맵 목록·9차 시나리오) | 진행 중(목록·로딩창·편집 Session·저장/cpppj 교차·제품 진입/복귀·객체/섬/지형 편집·Test Battle 왕복·시나리오 UI E1526~E1625, 특별 복귀 E1626~E1631, 편집 Client 수명 E1717 완료; Yes 재접속·LAN 복구 정리(EL-9e 뒤)·새 맵 조작/편집 중 건설 확인 남음) |
-| EL-9 | LAN 멀티(3차·로컬 서버) | 진행 중(서버·Client 전송/수명, 검색/로그인·CS·Native 저장·Fort/서버 선택·대기실 백엔드(~E1759), LAN 선택·대기실 화면·메인 메뉴/두 앱 입장·취소(E1760~E1762), 일반 전투 시작 앞단의 완료 규칙~참가자 섬(E1763~E1772) 완료; 중앙/Surrounded 섬·FortDescend·제품 Start caller·LAN 전송·메타/재접속·실제 검색 두 앱 마감·교차 검증 남음) |
+| EL-9 | LAN 멀티(3차·로컬 서버) | 진행 중(서버·Client 전송/수명, 검색/로그인·CS·Native 저장·Fort/서버 선택·대기실 백엔드(~E1759), LAN 선택·대기실 화면·메인 메뉴/두 앱 입장·취소(E1760~E1762), 일반 전투 시작 앞단의 완료 규칙~참가자 섬(E1763~E1772) 완료; 일반 중앙섬/72h E1773 완료; Surrounded 섬·FortDescend·제품 Start caller·LAN 전송·메타/재접속·실제 검색 두 앱 마감·교차 검증 남음) |
 | EL-10 | 10차 멀티·Edit 관련 버그 | 미착수 |
 | EL-11 | 배포 스크립트·패키징 | 일부(a·b1·b2·e E1523~1525 완료, b3 ARM64 실제 실행·c·d 남음) |
 | EL-12 | 보안·CSP·외부 접속 문서 | 일부(EL-0 보안 기본값, E1703 LAN 이름 조회 접속 기록) |
@@ -537,7 +537,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
             - [ ] EL-9e1c2c3 전투 섬 — 실제 참가자 섬과 중앙섬 부모를 나눠 연결한다.
               - [x] EL-9e1c2c3a 참가자 전투 섬(E1772) — 일반 Login의 client/server 실제 섬과 서버 원격 이미지를 연결하고 CPP15사례(Pool·공간/섬/Graph·공유 장부/난수/부분 실패)와 대조했다. 공유 `RawSurfaceWorld`의 생산 변경 카운터 참조 누락도 교정했다. 제품 caller는 c2d다. [근거](docs/elecpj-general-battle-island-1772-20261206.md)
               - [ ] EL-9e1c2c3b 중앙/Surrounded 섬 — 아래 공개 부모로 나누어 실제 metadata 수신에 연결한다.
-                - [ ] EL-9e1c2c3b1 일반 중앙섬 — 실제 중앙 기록/거주 구역·군도 분리/Graph와 현재 모드/난수·metadata 관문을 CPP 전체 월드와 대조한다. 완료 기준: CPP 전체 월드·부분 실패·난수/옵션 사례 일치와 실제 metadata 수신 소비자 연결.
+                - [x] EL-9e1c2c3b1 일반 중앙섬(E1773) — 실제72h metadata와 같은 World의 중앙 기록/지형·거주 구역·군도/Graph를 연결했다. CPP 전체 Pool·공간·섬/Graph·장기 중심·난수/옵션·부분 실패24사례 일치, Node26/22 집중 각29·관련259 통과. 제품 Start caller는 c2d다. [근거](docs/elecpj-general-battle-central-island-1773-20261206.md)
                 - [ ] EL-9e1c2c3b2 Surrounded — 고정 SURROUNDED 지역 Template의 실제 읽기/반납·전체 배치/지형/객체와 부분 실패를 연결한다. 완료 기준: Template 읽기/반납·전체 배치/지형/객체·부분 실패의 CPP 사례 대조.
             - [ ] EL-9e1c2c4 FortDescend/snapshot — 실제 Native caller와 전체 snapshot/파일 저장을 연결해 기존 c3c4c를 닫는다. 완료 기준: 실제 Native caller 경로의 FortDescend/전체 snapshot·파일 저장 관측이 CPP와 같다.
           - [ ] EL-9e1c2d 완료/제품 caller — 일반 완료 규칙(e1a)·타이머/현재 Player와 실제 일반 Session/State7 부모·후속 HUD/입력 공개를 연결한다. 실제 전송의 최종 왕복은 c3/e에서 검증한다. 완료 기준: 제품 경로의 같은 Session State7 부모·완료 규칙·현재 Player·HUD/입력 공개 순서가 CPP 관측과 같다.

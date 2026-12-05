@@ -75,8 +75,7 @@ export class RawCampaignSessionLoginFront {
                 assertion: (expression) => this.#assertion(expression), creatingIslands: this.#effects.creatingIslands,
                 setArchipelago: (value) => { aux.archipelagoPercent = value; }, setCentralCreated: (value) => { local.centralCreated().value = value; },
                 layout: () => owner.battleOptions[5], predictableCount: () => owner.core.pool.predictableCursor,
-                randomCentral: () => { throw new Error('스커미시 중앙섬 생성은 후속 단계'); },
-                surroundedCentral: () => { throw new Error('스커미시 특수 중앙섬 생성은 후속 단계'); },
+                ...this.centralIslandDevices(),
             });
             this.forts = new RawMissionLoginPackets(owner.players, {
                 current: (slot) => {
@@ -264,6 +263,13 @@ export class RawCampaignSessionLoginFront {
             get currentCoreData() { return core.current; }, set currentCoreData(value) { core.current = value; },
             cachedCoreData: core.cached(), zoneAddress: local.zone(), battleOptions: o.battleOptions,
             get savedGame() { return local.savedGame().value; }, get inBattle() { return o.state.assetState.inBattle; },
+        };
+    }
+    // 일반 LAN 구현이 선택하는 중앙섬 부모 확장점이다. 웹의 기존 미지원 경계는 유지한다.
+    centralIslandDevices() {
+        return {
+            randomCentral: () => { throw new Error('스커미시 중앙섬 생성은 후속 단계'); },
+            surroundedCentral: () => { throw new Error('스커미시 특수 중앙섬 생성은 후속 단계'); },
         };
     }
     // 실제 장기 Core 복원과 선택된 Chat 재초기화를 같은 Player에 적용한다.

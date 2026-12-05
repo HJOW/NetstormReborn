@@ -4,6 +4,7 @@ import {beginGeneralBattleLoginAsync} from './general-battle-login-begin.js';
 import {loadGeneralBattleLocalFort} from './general-battle-local-fort.js';
 import {openGeneralBattleRemoteFort,readGeneralBattleRemoteFort} from './general-battle-remote-fort.js';
 import {buildGeneralBattleIsland} from './general-battle-island.js';
+import {buildGeneralBattleCentralIsland} from './general-battle-central-island.js';
 
 // Native Fort/완료의 추가 수신 정책과 제품 caller는 각 후속 부모에서 연결한다. 미션 Begin/86BYTE fallback은 선택하지 않는다.
 export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront{
@@ -16,6 +17,8 @@ export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront
     }
     // 실제 Login/전체 Session이 반납된 뒤 Fort 수신 콜백이 낡은 World를 쓰지 못하게 한다.
     #fortOwner(){if(this.#disposed)throw new Error('반납한 일반 Login Fort 장치');void this.#session.loaded;return this.#owner;}
+    // 등록72h metadata가 선택한 일반 중앙섬만 현재 World에서 만든다. 특수 중앙섬은 다음 단위에서 연결한다.
+    centralIslandDevices(){return{...super.centralIslandDevices(),randomCentral:(record)=>buildGeneralBattleCentralIsland(this.#fortOwner(),record)};}
     // 자기/원격 Fort 패킷을 같은 일반 World와 현재 사용자 파일 장치에 연결한다.
     clientFortDevices(){return{...super.clientFortDevices(),localFort:(slot)=>loadGeneralBattleLocalFort(this.#fortOwner(),slot,(value)=>this.reloadFortForLogin(value)),openFortImage:(slot)=>openGeneralBattleRemoteFort(this.#fortOwner(),slot),readFortImage:(slot,image)=>readGeneralBattleRemoteFort(this.#fortOwner(),slot,image),buildFort:(slot)=>buildGeneralBattleIsland(this.#fortOwner(),slot)};}
     // 서버의 신규 원격 로그인은 같은 슬롯에 준비/이미지를 순서대로 읽고 현재 참가자 섬만 생성한다.

@@ -70,11 +70,11 @@ export class RawCampaignSessionSkirmish {
 
     // 중앙섬의 거주 구역(0046df80)은 기존 실제 거주 구역 배치·seed·게임 객체 생성 부모를 쓴다. (2026-11-20 WB04-E1105)
     populateCentralResidences(region) {
-        const o = this.#owner, c = o.core, assertion = o.services.ai.assertion;
+        const o = this.#owner, c = o.core;
         if (!o.finish) throw new Error('중앙 거주 구역의 실제 랜덤 배치 부모 미설치');
         const inputs = { boss: () => o.state.assetState.readBoss(), fort: () => c.ownerMode.fort, residence: () => o.finishState.residenceType, primary: () => o.tutorialArcherType, fallback: () => o.templeProduct, replacement: () => o.rewardState.types.priest };
         const hooks = {
-            assertion: () => need(assertion, '중앙 거주 구역의 실제 진단 미연결')('중앙섬 IslandPopulation 진단'), wallSeconds: () => need(o.services.sound.wallSeconds, '중앙 거주 구역의 실제 벽시각 미연결')(),
+            assertion: () => need(o.services.ai.assertion, '중앙 거주 구역의 실제 진단 미연결')('중앙섬 IslandPopulation 진단'), wallSeconds: () => need(o.services.sound.wallSeconds, '중앙 거주 구역의 실제 벽시각 미연결')(),
             position: (sid) => c.neighbors.center(sid), destroy: (sid, flags) => o.world.destroy(sid, flags), create: (type, flags) => o.world.create(type, flags),
             defaultFrame: (type) => { if (type < 70 || type - 70 >= o.assets.game.types().length) throw new RangeError('중앙 거주 구역의 실제 TYPE 기본 프레임 범위'); return o.assets.game.types()[type - 70].definition.defaultFrame; },
             typeHitPoints: (type) => o.hp.typeHitPoints(type), hasHitPoints: (sid) => o.hp.hasHitPoints(sid), setOwner: (sid, owner) => o.ownership.setOwner(sid, owner),
@@ -85,17 +85,18 @@ export class RawCampaignSessionSkirmish {
 
     // metadata 의 일반 $Random 중앙섬 요청을 같은 지형/현재 중심/군도 분리/Graph 에 연결한다. record 는 Zone 6바이트 영역 기록이다. (2026-11-20 WB04-E1105)
     buildCentralIsland(record) {
-        const o = this.#owner, c = o.core, assertion = o.services.ai.assertion, aux = o.gameplayGlobals.gameAux();
-        const diagnostic = (reason) => need(assertion, '군도 지역의 실제 진단 미연결')(reason === SQUID_REGION_ASSERT.unsupportedGenus ? 'genus & (gISLAND|gBRIDGE|gISLAND3x3)' : 'regionNum == noRegion');
+        const o = this.#owner, c = o.core, aux = o.gameplayGlobals.gameAux();
+        // 원문 [this] 콜백처럼 진단마다 현재 서비스와 교체/예외를 다시 조회한다.
+        const diagnostic = (reason) => need(o.services.ai.assertion, '군도 지역의 실제 진단 미연결')(reason === SQUID_REGION_ASSERT.unsupportedGenus ? 'genus & (gISLAND|gBRIDGE|gISLAND3x3)' : 'regionNum == noRegion');
         const hooks = {
-            assertion: (expression) => need(assertion, '중앙섬의 실제 진단 미연결')(expression),
+            assertion: (expression) => need(o.services.ai.assertion, '중앙섬의 실제 진단 미연결')(expression),
             placement: (territory) => { if (!o.construction) throw new Error('중앙섬의 실제 원점 배치 부모 미설치'); return o.construction.playerBounds.originPlacement(territory); },
             generate: (state, region) => { if (!o.normal) throw new Error('중앙섬의 실제 지형 부모 미설치'); o.normal.generateOriginal(state.owner, state.bounds, region); },
             residence: (region) => this.populateCentralResidences(region),
             partition: () => new RawIslandPartition(c.pool, c.hash.view(0), c.frames.map((table) => table.codes), () => aux.terrainType, o.islands, () => { o.worldRedraw.value = (o.worldRedraw.value + 1) >>> 0; },
                 (sid) => getSquidRegion(c.pool, c.types, sid, o.noRegion >>> 0, diagnostic), (sid, region) => setSquidRegion(c.pool, c.types, sid, region, o.noRegion >>> 0, diagnostic)).split(),
             graph: (reset) => { c.graph.rebuild(reset); },
-            builderAssertion: () => need(assertion, '중앙섬의 builder 진단 미연결')('중앙섬 IslandBuilder 진단'),
+            builderAssertion: () => need(o.services.ai.assertion, '중앙섬의 builder 진단 미연결')('중앙섬 IslandBuilder 진단'),
             decoderDiagnostics: o.metadata.geometry.decoderDiagnostics,
         };
         const globals = {
