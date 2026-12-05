@@ -5,6 +5,8 @@ import { MessageChannel } from 'node:worker_threads';
 import { createRequire } from 'node:module';
 import { multiplayerFortScene, acceptPlayerName } from './netstorm-multiplayer-connect-support.mjs';
 import { chooseLobbyPort, untilLobby } from './lan-battle-lobby-support.mjs';
+import { RawUberRootLookup } from '../../webpj/www/ui/raw-uber-root-lookup.js';
+import { HtmlWindowGumpNode } from '../../webpj/www/ui/html-window-gump.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
@@ -32,7 +34,8 @@ test('실제 대기실 요청은 같은 제품 World/전송·현재 파일 장�
     const pending = s.start(); assert.throws(() => s.start(), /재진입/u); assert.throws(() => app.platform.extensions.invoke('client.assertCanDispose', () => {}, app), /callback/u); await pending;
     assert.notEqual(app._campaignWorld, before); assert.equal(state.phase[0], 8); assert.equal(state.old[0], 7); assert.equal(state.next[0], 9); assert.equal(state.current[0], 0); assert.equal(s.request.consumed, true); assert.equal(s.request.zoneToken, 0); assert.equal(local.zonePackets().size, 0);
     const world = app._campaignWorld, session = world.session(), wire = session.sharedConnectionTransport(); assert.equal(world.connecting, true); assert.equal(session.loaded, true); assert.equal(session.localConnectionReady(), false); assert.equal(app._clientGameplay.player.playerKnown, 0); assert.equal(wire.role, 'LanHost'); assert.equal(wire.globalsLifetime.players, app._clientPlayers); assert.equal(wire.globalsLifetime.game, app._clientGameplay); assert.equal(wire.globalsLifetime.clock, app._gameClock); assert.equal(session.hasCursorRuntimeForState(), true); assert.equal(app._campaignUserInput, null); assert.equal(app._campaignProduction.worldBound, false);
-    await s.finish(); assert.equal(app._surfaceStorage.borrowed, false); assert.equal(app._clientGameplay.borrowed(), false);
+    const progress = new RawUberRootLookup(app._clientGump).reference(app._clientHtml.window.transientSerial); assert.ok(app._clientGump.node(progress) instanceof HtmlWindowGumpNode); assert.equal(app._clientHtml.window.instances, 1); assert.equal(app._missionLoadingWindow, null);
+    await s.finish(); assert.equal(app._clientHtml.window.instances, 0); assert.equal(app._surfaceStorage.borrowed, false); assert.equal(app._clientGameplay.borrowed(), false);
 });
 
 test('실제 게임 listener bind 실패는 이전 Fort 정리 뒤의 부분 World/Zone/current7을 보존하고 phase8을 쓰지 않는다', async t => {

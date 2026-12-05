@@ -32,6 +32,7 @@ import { installNetstormMultiplayerFortState } from './netstorm-multiplayer-fort
 import { assertClientConnectionIdle } from '../network/client-disposal-guard.js';
 import { prepareGeneralBattleStartPrefix } from '../network/general-battle-start-prefix.js'; // 같은 일반 Fort를 State7 캡처/정리 경계에 인계한다.
 import { runNetstormLanBattleStarting } from '../network/netstorm-general-battle-start.js'; // 제품 일반 World/전송과 실제 State7/8 준비 API다.
+import { ClientLoginWindow } from '../network/client-login-window.js'; // 같은 일반 전투의 실제 HTML serial·타이머/단추 수명이다.
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
@@ -50,6 +51,7 @@ export class NetstormEditorState {
     #selection = { mode: 2 };
     #multiplayer; // 같은 앱의 일반 Fort 입력/옵션 장치이며 World를 소유하지 않는다.
     #lanStarting=null;#lanWorld=null; // 명시 일반 시작 API의 실제 비동기 준비와 자신이 게시한 전체 World다.
+    #lanProgress=null; // 앞단 정리 뒤 새 HUD에 조립한 같은 일반 로그인 창 소유자다.
 
     // 앱 초기화 뒤 생성한다. 실제 State1/2·4에 필요한 현재 메타 Poll 필드만 같은 owner에서 조회한다.
     constructor(app, files, savedState, controls = {}) {
@@ -114,7 +116,7 @@ export class NetstormEditorState {
     startLanBattle(request){
         const app=this.#live();if(this.#lanStarting||this.#polling)throw new Error('제품 일반 State7 준비 재진입');
         const network=app.platform.extensions.invoke('network.client',()=>{throw new Error('제품 일반 시작의 현재 네트워크 Client 미연결');},app);
-        const pending=runNetstormLanBattleStarting(app,this.#context,this.#files,this.#savedState,request,network,(value,source)=>this.prepareLanBattlePrefix(value,source),world=>{this.#lanWorld=world;});this.#lanStarting=pending;
+        const pending=runNetstormLanBattleStarting(app,this.#context,this.#files,this.#savedState,request,network,(value,source)=>this.prepareLanBattlePrefix(value,source),world=>{this.#lanWorld=world;},()=>{this.#lanProgress?.dispose();return this.#lanProgress=new ClientLoginWindow(app);});this.#lanStarting=pending;
         pending.then(()=>{if(this.#lanStarting===pending)this.#lanStarting=null;},()=>{if(this.#lanStarting===pending)this.#lanStarting=null;});return pending;
     }
 
@@ -335,6 +337,7 @@ export class NetstormEditorState {
     dispose() {
         if (this.#disposed) return; this.assertCanDispose(); const app = this.#live();
         netstormNativeTitle(app)?.dispose(); this.#multiplayer.close(); // 같은 World/Root를 반납하기 전에 현재 모달/자기 LAN 창을 먼저 정리한다.
+        this.#lanProgress?.dispose();this.#lanProgress=null; // 실패한 부분 생성도 World/Root보다 먼저 실제 HTML 인스턴스와 자식을 반납한다.
         this.#active?.islandUi?.close();
         this.#active?.scenarioUi?.dispose();
         if (this.#active?.world === app._campaignWorld) cleanupNetstormStateWorld(app, 0);

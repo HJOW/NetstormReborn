@@ -39,6 +39,8 @@ export class ClientScrollingText {
     style(token, value) { this.#parser.parse(token, this.#fonts.encode(value)); }
     // 줄바꿈 없이 실제 내용과 여백에 맞춘다.
     fit(token, width = 0, height = 0) { this.#body.fitContent(token, width, height); }
+    // 현재 폭을 유지하고 원문 줄바꿈 결과의 높이만 다시 계산한다. HTML 창의 가상 Fit에서 사용한다.
+    fitHeight(token) { this.#body.fitHeight(token); }
     // 현재 다중 줄 표시기의 원본 스크롤 요청을 전달한다.
     requestScroll(token, position) { this.#body.requestScroll(token, position); }
     // 현재 Slider 표시 여부를 원본 가상 부착으로 적용한다.
