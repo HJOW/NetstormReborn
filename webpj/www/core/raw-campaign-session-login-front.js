@@ -216,6 +216,8 @@ export class RawCampaignSessionLoginFront {
         const o = this.#live(); if (o.globals.missionPost || !o.playerState.playerKnown) return;
         throw new Error('비미션 재접속 저장은 웹 후속 단계');
     }
+    // 일반 파일 저장은 호스트 Front가 같은 Session의 실제 writer를 선택하며 기본 미션의 자연 관문/기존 오류는 유지한다.
+    reconnectSaveDevices() { return { saveReconnect: () => this.#saveReconnect() }; }
     // 현재 Player/연결·사제/시계와 선택된 UI 효과를 실제 타이머에 연결한다.
     #timerHooks() {
         const o = this.#live(), effects = this.#effects, local = o.localStateGlobals;
@@ -223,7 +225,7 @@ export class RawCampaignSessionLoginFront {
             configInt: (key) => this.#need('configInt', '로그인 타이머 설정')(key, 30), wallSeconds: effects.wallSeconds, clock: effects.clock,
             broadcast: (packet) => { if (effects.observePacket) this.#need('log', '타이머 방송')(`Timer broadcast local${o.state.assetState.localOwner}\n`); o.tables.broadcast.send(packet); },
             priestRefresh: (owner) => o.priestParticipation.refresh(owner), connection: (id) => id === 9 && this.#transport('exists')(9),
-            remoteStatus: (id) => o.state.connectionActivity.receive(id), saveReconnect: () => this.#saveReconnect(),
+            remoteStatus: (id) => o.state.connectionActivity.receive(id), ...this.reconnectSaveDevices(),
             closeProgress: () => { if (effects.closeTimerProgress) effects.closeTimerProgress(); else this.#closeProgress(); },
             log: (_kind, text) => this.#need('log', '로그인 타이머 기록')(text), abortBattle: effects.abortBattle,
             progress: () => { const body = this.timer.progressText(this.#need('frameWallSeconds', '로그인 진행 시각')(), this.#need('translate', '로그인 진행 번역')); local.loginProgressSerial().value = this.#need('showTimerProgress', '로그인 진행 창')(body); },

@@ -1,0 +1,38 @@
+{
+  "kind": "CPP actual RawCampaignSession Impl WriteReconnect and RawSavedStateWrite with real SP/Client and external synchronous File request capture; no File/Run/GUI/OS sockets/original writes; visibility-only Session header",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 32,
+  "calls": 32,
+  "stderr": "",
+  "bytes": 568559,
+  "archiveBytes": 11641,
+  "sha256": "e80ed8ee346a6fa3e954433fa8e3d0617a4a01d4c361dddd8f5817d2f93736c5",
+  "archiveSha256": "e605a4d55b825e368417cec7484e5e0cce31fa1458363afe53fe498eaae0ade6",
+  "executableSha256": "6b2dd0014f5ed02b5d28134df0808e4bcd577d3c04fc9f87c335e66004025d82",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "exposureHeaders": {
+    "client/RawCampaignSession.h": "a099bbf523b1fd3c7189cb0be637613187785dd88924ed70bcf3a8e3caae7977"
+  },
+  "inputs": {
+    "originals/d/TEST01.fort": "3c8a7d73be785f5b06f4c94aea633697b52d95129ed502ebc43f1efe326bad8f",
+    "originals/netstorm.tarc": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6"
+  },
+  "sources": {
+    "cpppj/src/client/RawCampaignSession.cpp": "94836885de9cea52167101e6b854a6d16974bf8f10c2a613889f4003f6475fbe",
+    "cpppj/src/client/RawCampaignSession.h": "e6eba11ecbf928454150f14de6cd9aa992bfe83ec45ba7c807ebb40aa29205ce",
+    "cpppj/src/client/RawSurfaceWorld.cpp": "c36a0075926919e2abad82b82cb76f0caa760a17d726311ffa658b32f6edbc0f",
+    "cpppj/src/client/CampaignTemplateStorage.cpp": "1b11f2b2a9ab6528177eb95ef73698a7b41b96fe8c036de22e5ec6eeec3935c0",
+    "cpppj/src/client/RawCampaignSessionLogin.inc": "0071d30a2790d42f38fb52355463bbd80392b8a606c9bc4811a553a515252759",
+    "cpppj/src/o/RawSavedStateWrite.cpp": "1e20588f17a54e3914cbed0a8014e558f6fc8515ba4212f5cb16e5a359ea11bc",
+    "cpppj/src/client/SavedStateFileWrite.cpp": "c859a9ff9e18de89a9a79ee0627597b0bb9d238d865983bb101b8390badb7e64",
+    "cpppj/src/o/RawPlayerCoreData.cpp": "38ac41076f3e6411bebcb0814dee30ba5ddf887b4586720ed290c1c58391cef7",
+    "cpppj/src/o/RawFortCoreWrite.cpp": "17ee11c0b08b15e637ed7ddd63206f11a7df94e3f7b78ae2fc72de9a12afe77f",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/general-battle-reconnect-write-probe.cpp": "2ac176e5c9a4d3850d041d4e4dc5a01b7c83a08cd3affba2c557890faf1da2d4",
+    "elecpj/tools/general-battle-reconnect-write-oracle.mjs": "a7385c020971c65f98cde0d407ca7363138a80c524fe80bb2717055d307693a7",
+    "elecpj/tools/general-battle-reconnect-write-oracle/CMakeLists.txt": "b34e10b4529aecb92501f0aa5ad28854197f5442a409019ad0084a769e8c477a",
+    "elecpj/tests/general-battle-reconnect-write-support.mjs": "ccdb3e8f868631959bce511108f894f7e9c4d3ad90dbd52371902b7b3949e84f",
+    "elecpj/tests/general-battle-login-begin-support.mjs": "130b0ca163252591db18a7f1fd06d41258e931fddc450e1585c6ceb6aced61f6"
+  }
+}

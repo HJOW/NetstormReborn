@@ -3034,3 +3034,11 @@ elecpj/tools/general-battle-session-prepare-oracle.mjs text eol=lf
 elecpj/tools/general-battle-session-prepare-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/general-battle-session-prepare-support.mjs text eol=lf
 elecpj/tests/general-battle-session-prepare.test.mjs text eol=lf
+
+# E1780 실제 재접속 writer 관측/입력 원문의 LF BYTE를 고정한다.
+elecpj/tests/fixtures/general-battle-reconnect-write-cpp-20261206.jsonl.gz -text
+elecpj/tests/fixtures/general-battle-reconnect-write-cpp-20261206.jsonl.gz.json text eol=lf
+elecpj/tools/general-battle-reconnect-write-probe.cpp text eol=lf
+elecpj/tools/general-battle-reconnect-write-oracle.mjs text eol=lf
+elecpj/tools/general-battle-reconnect-write-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/general-battle-reconnect-write-support.mjs text eol=lf

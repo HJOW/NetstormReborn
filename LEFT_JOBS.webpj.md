@@ -6,9 +6,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-06 E1779)
+### 0.1 현재 값 (2026-12-06 E1780)
 
-**사용자 목표 재개 — E1779 State8 실제 접속 대기 완료:** `EL-9e1c2d2b1`의 실제 Front/Session 접속 반환과 비동기 State7/즉시8 공통 부모를 연결했다. TCP Promise와 현재 owner/상태 물리 검사가 끝나기 전에 next9/phase8을 쓰던 문제를 고쳤다. 기존 x86상태33행 포함 집중43·실제 MessagePort/TCP3사례 포함 Electron 관련44·웹89·메타/Client118·양쪽 lint/빌드/번들 일치1 통과다. 다음 E1780은 b2의 실제 제품 World/전송 공장·HUD/입력이며 Electron/웹 Node26 정기 전체 차수다. Guide/Gump·ViewMeta는 c4b2/9d에 남고 실제 Start/전투 완료로 합산하지 않는다. 원본/CD·다른 채팅 변경 보존·push 금지와 공격/포획·희생·승리 제한을 유지한다. [E1779](docs/elecpj-general-battle-state8-1779-20261206.md)
+**사용자 목표 재개 — E1780 재접속 저장 writer:** 제품 일반 Login 완료가 SaveReconnect를 먼저 호출하는 의존성을 확인해 `EL-9e2a`의 원문 writer와 실제 Session/SP 진단·General Front 타이머를 연결했다. CPP32사례의 전체976BYTE/부분 파일·현재 전역과 예외 순서가 일치하고 집중36·Electron 관련84·웹80·양쪽 lint/빌드가 통과했다. 정기 Electron1,458·웹 Node26 7,177도 모두 통과했고 다음 정기 차수는 아래 표에 기록한다. 다음 E1781은 고정 사용자 File writer/엄격한 IPC인 e2b이며, 이어 b2 제품 World/전송 공장·HUD/입력을 연결한다. 실제 디스크 저장·제품 Start/전투 완료로 합산하지 않는다. 원본/CD·다른 채팅 변경 보존·push 금지와 공격/포획·희생·승리 제한을 유지한다. [E1780](docs/elecpj-general-battle-reconnect-write-1780-20261206.md)
 
 **2026-12-05~06 사용자 목표 재개(E1760~E1772):** 남은 작업을 단위별 구현·검증·문서·커밋으로 진행해 LAN 대기실 진입(E1760~E1762)과 일반 전투 시작 앞단(E1763~E1772)을 이었다. 묶음별 완료/남음은 아래 ‘현재 LAN 경계’, 하위 체크는 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절에 있다.
 
@@ -27,14 +27,14 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | --- | --- |
 | cpppj | 제품1448 `36f16c42a`; 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료(3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0. 제외153행은 Electron 범위로 추적한다. |
-| Electron 대응표 | 211행: port103·adapt25·partial5·todo65·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹5,928,281바이트(E1779, Git 추적); Electron6,784,011바이트(E1779, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
+| Electron 대응표 | 211행: port104·adapt25·partial5·todo64·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
+| 번들·자료 | 웹5,928,343바이트(E1780, Git 추적); Electron6,784,073바이트(E1780, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
 | 공유 경계 | 57파일·직접 throw29곳/15파일. 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E1777 | 1,398/1,398, 391.8952512초 | E1780 |
-| 웹 Node26 E1776, v26.13.0 | 7,173/7,173, 1,055.430302초 | E1780 |
+| Electron 전체 E1780 | 1,458/1,458, 399.337582초 | E1783 |
+| 웹 Node26 E1780, v26.13.0 | 7,177/7,177, 466.3514756초 | E1784 |
 | 웹 Node22 E1776, v22.23.3 | 7,173/7,173, 880.1643027초 | E1784 |
 | 고정 시각 Chromium E1774 | 4/4(5.0분), 세 화면비0픽셀·90/130프레임 덤프 허용 밖 차이0 | 공유 화면/프레임 변경 때 |
 
@@ -44,8 +44,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-1. **재개 순서 — EL-9e1 일반 전투 시작(E1780부터).** 순수 규칙/준비 앞단 port는 실제 대기실 Start/전투 완료를 뜻하지 않는다.
-   1. **E1780 `EL-9e1c2d2b2` 실제 제품 World/전송 공장·HUD** — c2d1 완료 타이머는 E1777, c2d2a 공개 Session/일반 준비·공장은 E1778, b1 State7/8 비동기 실제 접속 대기는 E1779에서 닫았다. 이제 제품 부모가 같은 World·요청·전송을 구성하고 후속 HUD/입력을 공개하도록 연결한다. c1b 메타 수신 중 Source 인계는 해당 메타/전송 부모와 함께 닫는다.
+1. **재개 순서 — EL-9e2 저장 장치 선행 후 일반 전투 시작(E1781부터).** 순수 규칙/준비 앞단 port는 실제 대기실 Start/전투 완료를 뜻하지 않는다.
+   1. **E1781 `EL-9e2b` 실제 사용자 File writer → `EL-9e1c2d2b2` 제품 World/전송 공장·HUD** — 완료 타이머/E1777·Session 준비/E1778·비동기 State7/8/E1779를 연결했고, 완료가 선행하는 원문 저장 writer/e2a를 E1780에서 닫았다. 이제 고정 사용자 File/IPC 쓰기와 실제976BYTE/부분 파일을 먼저 검증한 뒤 같은 World·요청·전송을 구성하고 후속 HUD/입력을 공개한다. c1b 메타 수신 중 Source 인계는 해당 메타/전송 부모와 함께 닫는다.
    2. `EL-9e1c2c4b2` 제품 입력 — c2d 부모를 선행한 뒤 Guide/Gump의 JoinTestBattle·ViewMeta/next19와 실제 Source를 연결한다. Native 준비/전체 저장·직접 Join 입력 API(c4a/b1)는 E1775~E1776 완료다. 제품 접속 마감(c4c)은 e1e/9d에서 닫는다.
    3. `EL-9e1c3` LAN 전송 → `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음).
 2. **이후 LAN:** EL-9d 메타19/28~33·투영/표시, EL-9e2~3 저장/재접속을 진행한다. 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)도 닫는다. EL-9f 행별 판정·EL-9g 실물 검증은 각 소비자와 함께 진행한다.
@@ -176,6 +176,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E1777 | 실제 General Front 타이머의 Core/Template·metadata/Player·스펠/동맹 완료 콜백. CPP24사례/26호출·관련121·Electron1,398 통과. 제품 State7/HUD는 남음. [근거](docs/elecpj-general-battle-completion-1777-20261206.md) |
 | E1778 | 공개 Session의 전송 대여/일반 모듈 준비·Front 공장·World Promise/반납. CPP18사례와 실제 World/편집 World26·관련103·웹95/63/130 통과. 제품 State7/HUD는 c2d2b에 남음. [근거](docs/elecpj-general-battle-session-prepare-1778-20261206.md) |
 | E1779 | State8 실제 TCP Promise·반납/상태 물리 검사와 비동기 State7/즉시8 부모. x8633행 포함 집중43·실제 TCP3포함 관련44·웹89·메타118·번들1 통과. 제품 조립/HUD는 c2d2b2에 남음. [근거](docs/elecpj-general-battle-state8-1779-20261206.md) |
+| E1780 | 재접속 원문 writer·실제 Session/SP 진단과 General Front 타이머. CPP32사례 전체976BYTE/부분 파일·현재 전역/예외 일치, 집중36·관련84·웹80·양쪽 lint/빌드 통과. 실제 File/제품 연결은 e2b/c에 남음. [근거](docs/elecpj-general-battle-reconnect-write-1780-20261206.md) |
 
 ## 3. webpj 남은 작업과 실행 순서
 
@@ -557,11 +558,14 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
               - [x] EL-9e1c2d2a Session 전송 대여/일반 준비(E1778) — 공개 bind/shared API·동일 Registry/전체 owner·실제 일반 모듈 준비와 Front 공장/명령 등록·World Promise를 연결했다. CPP18사례 전체 관측·재수집 SHA·실제 World/편집 World26·관련103·웹95/63/130 통과. Electron 내부 type1 등록과 실행 pin 중 World 반납 결함도 교정했다. 제품 부모는 b다. [근거](docs/elecpj-general-battle-session-prepare-1778-20261206.md)
               - [ ] EL-9e1c2d2b 제품 State7/World·HUD — 같은 요청·전체 World·현재 전송을 실제 제품 부모에서 구성하고 일반 완료 뒤 HUD/입력을 공개한다. 완료 기준은 부모 c2d2와 같으며 최종 LAN 왕복은 c3/e에서 닫는다.
                 - [x] EL-9e1c2d2b1 State7/8 비동기 접속(E1779) — 실제 Front/Session 반환과 같은 Client 비동기 공통 부모를 연결했다. State8의 OS 완료/실패·owner/명령·다섯 물리 검사 전에 next9/phase8을 확정하지 않는다. x8633행 포함 집중43·실제 TCP3포함 관련44·웹89·메타118·양쪽 lint/빌드/번들1 통과. [근거](docs/elecpj-general-battle-state8-1779-20261206.md)
-                - [ ] EL-9e1c2d2b2 실제 제품 조립/공개 — 같은 요청·World·현재 전송/Source를 제품 공장에서 구성하고 State7/8 부모 및 후속 HUD/입력을 연결한다. 완료 기준은 b의 제품 관측과 같다.
+                - [ ] EL-9e1c2d2b2 실제 제품 조립/공개 — 같은 요청·World·현재 전송/Source를 제품 공장에서 구성하고 State7/8 부모 및 후속 HUD/입력을 연결한다. 완료 기준은 b의 제품 관측과 같다. 일반 완료가 선행하는 SaveReconnect의 e2b 실제 File 장치를 먼저 연결한다.
         - [ ] EL-9e1c3 LAN 전송 — 실제 Composite/TCP/UDP·State8/9/10과 상대 패킷/Native 수신을 같은 Session에 연결한다. 완료 기준: 실제 소켓/Current Player·시드/월드와 반납 대조.
       - [ ] EL-9e1d MOD 전투 — `ModLanBattle`와 같은 고정 구성/seed·오류/입장 정책을 연결한다(EL-9f2c). 완료 기준: 같은 실제 전투 소비자 관측 대조.
       - [ ] EL-9e1e 개발/배포 두 앱 시작 — 실제 Start/ACK 뒤 State7~10과 두 현재 월드·정상 종료를 확인하고 c4a/c4b3 제품 시작 기준을 닫는다. 공격/포획·희생·승리 검사는 사용자 제한을 따른다.
     - [ ] EL-9e2 진행 상태 저장 — `SavedStateFiles`·`SavedStateFileWrite`·`RawSavedStateWrite`(읽기 `SavedStateFileRead`·`RawSavedStateRead`는 port). 완료 기준: 전투 중 저장 파일 바이트와 결과별 삭제/보존이 cpppj와 같다.
+        - [x] EL-9e2a 원문 writer·Session 진단(E1780) — `RawSavedStateWrite`의 현재 전역·976BYTE 개별 쓰기/부분 실패와 실제 SP 진단을 General Front 타이머에 연결했다. CPP32사례·집중36·관련84·웹80·양쪽 lint/빌드 통과. OS File 쓰기는 수행하지 않았다. [근거](docs/elecpj-general-battle-reconnect-write-1780-20261206.md)
+        - [ ] EL-9e2b 고정 사용자 File writer — `SavedStateFiles`/`SavedStateFileWrite`의 같은 이름 고리·사용자 Saves/!state.dat·엄격한 IPC/preload 쓰기/반납을 연결한다. 완료 기준: 실제976BYTE/부분 디스크 파일·읽기/삭제·잘못된 대여/경로 차단과 CPP 파일 장치 대조다.
+        - [ ] EL-9e2c 제품 저장 마감 — 같은 writer를 전투 주기·서버 장애/복구·checkpoint 관찰/메타데이터와 제품 부모에 연결한다. 완료 기준: 실제 전투 파일 바이트·실패별 삭제/보존/재개와 두 앱 관측이다.
     - [ ] EL-9e3 재접속·LAN 복구 — 아래 셋을 완료한 뒤 EL-8b3a2b2c Yes 복귀·c2 복구 기록 정리를 잇는다.
       - [ ] EL-9e3a 복구 자료/저장소 — `LanRecoveryCapsule`·`LanRecoveryStore`. 완료 기준: CPP와 저장/읽기 바이트·검증·삭제/보존 관측 일치.
       - [ ] EL-9e3b 실제 재접속 — `RawBattleReconnect`·`ClientLanRecovery`. 완료 기준: 현재 Client ID/전투 상태·MOD 구성/기존 seed의 실제 재접속·실패/취소 수명 검사.
