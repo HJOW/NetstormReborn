@@ -208,6 +208,7 @@ public sealed partial class ClientHostGame
             SaveReconnect = () => WriteNativeSavedState(session),
             PlayerNotice = (kind, owner, parameter) => NativeWarnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)parameter)),
             AddChat = (subscriber, name, channel) => _ = _chatGlobals.Channels.AddToChannel(subscriber, name, channel),
+            RemoveChat = (subscriber, channel) => _chatGlobals.Channels.RemoveFromChannel(subscriber, channel),
             ObserverAssertion = (expression, file, line) => _surfaceGlobals.Storage.AssertDisplay(expression, file, line),
             RunState = RunNativeBattleLoginState,
         };

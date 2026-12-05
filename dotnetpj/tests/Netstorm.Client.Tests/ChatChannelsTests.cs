@@ -192,6 +192,30 @@ public sealed class ChatChannelsTests
         Assert.Equal(3, calls.Count);
     }
 
+    /// <summary>
+    /// 00444ff0처럼 일치하는 모든 행의 채널 비트만 지우고 이름·식별자·다른 비트를 보존하는지 검사한다.
+    /// 2026-12-05 1.788에서 DN-MP-04의 누락6 수신/채널 해제 중 채널 마스크 제거를 이식하며 추가했다.
+    /// </summary>
+    [Fact]
+    public void RemoveFromChannelClearsMaskOnlyForMatchingSubscribers()
+    {
+        byte[] records = ChatInput(0); const uint subscriber = 0x12345678u, other = 0x87654321u;
+        // 앞·중간·마지막과 다른 식별자 행을 0xff 플래그로 구성한다.
+        foreach (int index in new[] { 0, 52, 99 }) { Put(records, index * RawChatChannels.Stride + 44, subscriber); records[index * RawChatChannels.Stride + 40] = 0xff; }
+        records[7 * RawChatChannels.Stride + 40] = 0xff; Put(records, 7 * RawChatChannels.Stride + 44, other);
+        byte[] expected = (byte[])records.Clone();
+        foreach (int index in new[] { 0, 52, 99 }) expected[index * RawChatChannels.Stride + 40] = 0xdf;
+        bool observed = false;
+        var channels = new RawChatChannels(OriginalEdition.Patch1078, records,
+            () => throw new InvalidOperationException("채널 제거의 현재 사용자 조회 불필요"), (_, _) => observed = true);
+        channels.RemoveFromChannel(subscriber, 0x20);
+        Assert.Equal(expected, records); Assert.False(observed);
+        // 상위 비트는 원문처럼 무시하고 하위 BYTE만 지운다.
+        channels.RemoveFromChannel(subscriber, 0x140);
+        foreach (int index in new[] { 0, 52, 99 }) Assert.Equal(0x9f, records[index * RawChatChannels.Stride + 40]);
+        Assert.Equal(0xff, records[7 * RawChatChannels.Stride + 40]);
+    }
+
     /// <summary>중복·0·높은 식별자도 모든 일치 행만 지우고 관찰 및 현재 사용자 조회를 호출하지 않는다.</summary>
     [Theory]
     [InlineData(0u)]

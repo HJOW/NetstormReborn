@@ -202,6 +202,25 @@ public sealed class RawChatChannels
         }
     }
 
+    /// <summary>
+    /// 같은 식별자의 모든 기록에서 flags 하위 BYTE의 지정 채널 비트만 지운다.
+    /// </summary>
+    /// <param name="subscriber">지울 식별자다. 0과 자기 식별자도 제외하지 않는다.</param>
+    /// <param name="mask">지울 채널 마스크다. 원문처럼 하위 BYTE만 쓴다.</param>
+    /// <remarks>
+    /// 2026-12-05 1.788에서 cpppj RawChatChannels.cpp 00444ff0을 이식했다. 첫 일치에서 멈추지 않고 100행을 모두 방문하며,
+    /// 이름·식별자·다른 채널 비트는 보존하고 관찰/현재 사용자 조회를 호출하지 않는다.
+    /// </remarks>
+    public void RemoveFromChannel(uint subscriber, uint mask)
+    {
+        byte clear = (byte)~(byte)mask;
+        // 같은 식별자의 모든 행에서 채널 비트만 지우는 원문100행 순회다.
+        for (int index = 0; index < Count; ++index)
+        {
+            if (Subscriber(index) == subscriber) _records[index * Stride + FlagsOffset] &= clear;
+        }
+    }
+
     /// <summary>일치하는 모든 기록의 48바이트를 지우며 빈 식별자도 같은 방식으로 처리한다.</summary>
     /// <param name="subscriber">지울 현재 식별자다.</param>
     public void Forget(uint subscriber)
