@@ -14,6 +14,8 @@ public sealed partial class ClientHostGame
         if (_clientClock.Initialized) _clientClock.CaptureFrame(_clock.Milliseconds);
         _missionAudio?.SetFrame(unchecked((uint)_clientClock.Frame.Value.Number));
         PollNativeMainMenuState();
+        // 연결 중 로그인 상태(8~18)는 같은 프레임에서 실제 공통 Poll로 소비한다. 메뉴3/메타 예약은 위 분배기가 맡는다.
+        PollNativeGeneralBattleLoginFrame();
         _menuInput?.Tick();
         _editor?.Poll();
         // 메뉴 Tick 이후 같은 메타 전송의 송신과 수신을 입력보다 먼저 진행한다.

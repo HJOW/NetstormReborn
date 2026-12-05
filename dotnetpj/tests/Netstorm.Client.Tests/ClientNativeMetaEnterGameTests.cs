@@ -369,6 +369,14 @@ public sealed class ClientNativeMetaEnterGameTests
                         reply[9] = 1; battle.ReceiveFixedLoginPacket(0x004b8940u, 1, null, reply);
                         Assert.Equal(14u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span));
                         Assert.Contains("Reconnection accepted", Encoding.Latin1.GetString(diagnostics.ToArray()));
+                        // 연결 중 프레임은 예약된 로그인 상태14를 실제 공통 Poll로 소비하고 다른 예약은 건드리지 않는다.
+                        currentBlob.CopyTo(local.State.Current.Span); nextBlob.CopyTo(local.State.Next.Span); phaseBlob.CopyTo(local.State.Phase.Span);
+                        BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 14); game.PollNativeGeneralBattleLoginFrame();
+                        Assert.Equal(14u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span));
+                        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Current.Span)); Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
+                        // 로그인 범위 밖(메뉴3) 예약은 이 프레임 소비자가 가져가지 않는다.
+                        BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 3); game.PollNativeGeneralBattleLoginFrame();
+                        Assert.Equal(3u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
                     }
                     finally { phaseBlob.CopyTo(local.State.Phase.Span); currentBlob.CopyTo(local.State.Current.Span); nextBlob.CopyTo(local.State.Next.Span); local.SourceType.Value = sourceBeforeState; }
                 }

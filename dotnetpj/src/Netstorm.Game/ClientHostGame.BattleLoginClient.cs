@@ -82,6 +82,22 @@ public sealed partial class ClientHostGame
     public void RunNativeBattleLoginState() =>
         (_nativeBattleLoginState ?? throw new InvalidOperationException("일반 전투 로그인 상태 분배기 미준비")).Run();
 
+    /// <summary>
+    /// 연결 중 프레임이 예약된 로그인 상태(8~18)를 실제 공통 Poll로 소비한다.
+    /// </summary>
+    /// <remarks>
+    /// 사용법: 제품 프레임이 입력 뒤 한 번 부른다. 준비 전이거나 예약 상태가 로그인 범위 밖이면 아무 것도 하지 않으며,
+    /// 메뉴3/메타19~42 예약은 같은 720BYTE를 쓰는 기존 메뉴 분배기가 소비한다. 2026-12-05 1.787에서 b3f의 연결 중 프레임
+    /// 관문 중 로그인 상태 소비를 먼저 연결했다. 자연 State7→8 생성 호출자 전체는 아직 b3f 후속이다.
+    /// </remarks>
+    public void PollNativeGeneralBattleLoginFrame()
+    {
+        if (_nativeBattleLoginState is null) return;
+        uint next = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span);
+        if (next is < 8 or > 18) return;
+        _nativeBattleLoginState.Poll();
+    }
+
     /// <summary>원문 UberGump::ShowLoginProgress의 번역·%s 제거·%d 치환·현재 진행 창 표시다.</summary>
     /// <param name="kind">현재 LocalMissionProgress 종류다.</param>
     /// <param name="remaining">카운트다운 남은 초이며 다른 종류에서는 쓰지 않는다.</param>
