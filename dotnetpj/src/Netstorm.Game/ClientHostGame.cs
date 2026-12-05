@@ -911,6 +911,8 @@ public sealed partial class ClientHostGame : Game
         catch (NativeTitleQuit) { Exit(); return; } // 실제 창 닫기는 State41 후반을 합성하지 않고 프레임워크 정상 종료로 전달한다.
         PumpKeyboard();
         PumpMouse();
+        // AGENTS.md 전체화면 가장자리 스크롤: 실제 포인터를 갱신한 뒤 같은 카메라 목표에 매 프레임 적용한다.
+        if (_missionSession is { } edgeMission && !_localState.IsMovieUpdateLocked) ApplyNativeEdgeScrollFrame(edgeMission, gameTime);
         _menuInput?.NotifyPointer(Poll(0xffff));
         // Pan이 소비한 프레임은 같은 입력 큐를 버리고 일반 명령을 분배하지 않는다.
         if (_driver.ProcessInput(_menuInput?.CameraPanConsumed == true)) { Exit(); return; }
