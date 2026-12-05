@@ -2853,3 +2853,4 @@ cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/EditorImportLoading.cs	d46d19
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.EditorImportLoading.cs	d46d19343b6a1a0138f8dcfd700a2e707c997c7a	port
 cpppj/src/client/EmbeddedBitmapFont.cpp	Netstorm.Client/Display/EmbeddedBitmapFont.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
 cpppj/src/client/KoreanFontSettings.h	Netstorm.Client/Display/KoreanFontFamily.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
+cpppj/src/client/KoreanFontSettings.h	Netstorm.Client/Display/KoreanGlyphMix.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
