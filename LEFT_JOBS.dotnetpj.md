@@ -1,6 +1,6 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**2026-12-05 제품1.776 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · L2 1.175 0/34 · 정기1.772 9,594통과·음향2미실행 · fixture644 · PORT_MAP2,845줄(비커밋 base0·신규 C#행 누락0).** 다음은 [0.1](#now)의 H-1f3a3b3d 나머지 Login 효과부터다. cpppj는 제품1447·ZIP1431(배포 제품1428)이며 DN 이식 기준1323/오라클1322는 유지한다. 후순위 요구는 [0.2~0.7](#first-run)·[3절](#dotnet-r8-requirements), 다음 정기 시점은 [5절](#regression-next)만 따른다.
+**2026-12-05 제품1.777 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · L2 1.175 0/34 · 정기1.772 9,594통과·음향2미실행 · fixture644 · PORT_MAP2,845줄(비커밋 base0·신규 C#행 누락0).** 다음은 [0.1](#now)의 H-1f3a3b3d 나머지 Login 효과부터다. DN-MP-06 네트워크 시계 경계는1.777에서 닫았다. cpppj는 제품1447·ZIP1431(배포 제품1428)이며 DN 이식 기준1323/오라클1322는 유지한다. 후순위 요구는 [0.2~0.7](#first-run)·[3절](#dotnet-r8-requirements), 다음 정기 시점은 [5절](#regression-next)만 따른다.
 
 현행 인계는 이 문서가 기준이다. 정리 직전 전문과 상세 완료 이력은 [1.775 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261205-through-1775)에 보존했다. 이전 보관본은 [old 문서 머리 색인](LEFT_JOBS.dotnetpj.old.md), 이번 정리 판정은 [6절](#dotnet-archive-log)을 본다. 단위 근거는 `docs/dotnet-canon-0NNN-*.md`·`docs/dotnet-canon-1NNN-*.md`다(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md), 1.415는 [메뉴 높이](docs/main-menu-full-height-20261201.md)). cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹·Electron은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
@@ -21,7 +21,7 @@
 
 <a id="dotnet-pause-1274-20261129"></a><a id="resume-1394-1395"></a>
 
-**현재 위치(제품1.776).** H-1f1·H-1f2·H-1f3a1·H-1f3a3a·H-1f3a3b1~b2·H-1f3a3b3c와 DN-ARC0-1~2는 완료했다. H-1f3a3b3은 준비된 World/Session·Zone·Login 하위 장치와 실제 파일/타이머·서버 일부 효과·재접속 정리까지 이었으며, 전체 로그인·State8·자연 프레임 소비는 남았다. 완료 범위는 아래 주제 표, 남은 일과 완료 기준은 체크 목록을 따른다. R4/R5 완료 수와 L2 판정은 유지한다.
+**현재 위치(제품1.777).** H-1f1·H-1f2·H-1f3a1·H-1f3a3a·H-1f3a3b1~b2·H-1f3a3b3c와 DN-ARC0-1~2·DN-MP-06는 완료했다. H-1f3a3b3은 준비된 World/Session·Zone·Login 하위 장치와 실제 파일/타이머·서버 일부 효과·재접속 정리까지 이었으며, 전체 로그인·State8·자연 프레임 소비는 남았다. 완료 범위는 아래 주제 표, 남은 일과 완료 기준은 체크 목록을 따른다. R4/R5 완료 수와 L2 판정은 유지한다.
 
 **재개 지점.** 이번 요청은 중단된 1.776 단위의 마무리까지만이다. 이후 구현 재개 시 **H-1f3a3b3d 나머지 Login 효과/상태/로딩 → b3e 수송 잔여 → b3f 자연 State7→8 → b4~b5(H-1f3a2 함께) → H-1f3a3c → H-1f3a4a~c → H-1f3a5 → H-1f3b~c → H-1f4a~c → H-1g1~3 → H-2 → H-3** 순서로 잇고, 이후 [R5 순서](#r5-detail)로 돌아간다. 다음 정기는 [5절 단일 기준](#regression-next)을 따른다.
 
@@ -42,7 +42,7 @@
 - [ ] **DN-MP-05 실제 두 참가자 TCP 검증.** R11에서 격리 사용자/새 Fort·실시간 상대 봇으로 명단→시작ACK→로그인14/PlayerKnown→월드·단순 생산/건설→이탈/종료를 확인한다. CP 봇은 DN 지원으로 세지 않으며 사용자 직접 확인 범위는 유지한다. State37은 검증된 11.01 `R.exe`만 실행하지만 현재 dotnet 배포판에는 서버가 없으므로 R11에서 서버 이식 또는 재빌드 서버 포함과 별도 실행 파일 사용법 문서화도 필요하다([1.728](docs/dotnet-canon-1728-20261204.md)). 서버를 넣거나 옮길 때는 LAN 서버 UDP를 첫 bind부터 공유하는 CP-UDPREUSE 정책·그 수정이 들어간 R.exe를 쓴다([LEFT_JOBS.md 0.12](LEFT_JOBS.md#lan-udp-reuse), 2026-12-04 사용자 결정). DN Client 탐색 소켓(`Netstorm.Net/LocalUdpTransport.cs`)은 이미 처음부터 공유하고 R.exe 식별은 버전 정보(11.01)라 코드 변경은 없다.
 - [ ] **DN-CP1447-1 Root compact 지연 복제(R11).** CP1447 실제 발견·로그인 시험에서 strict10.71 compact0Fh의 지연 observer1이28BYTE 응답을72BYTE로 바꾸는 오류를 재현했다. DN `ClientRootLoginReply.Install`은 아직 원문 `Observe`만 등록하므로 미반영이다. 완성 strict compact(실제 길이=선언 길이·정확한 판본/3BYTE 공식)에서만 길이를 유지하고 넓은 송신 scratch/원문47BYTE 관찰기는 유지한다. 완료 기준: 실제 지연 FIFO 복제/배송·잘못된 길이 거부·넓은 scratch 회귀 및 DN 실제 Root 로그인/종료0. [CP 구현/검증](docs/exe/cpp-lan-udp-reuse-1447-20261205.md)
 - [ ] **DN-CP1447-2 메타 그림 삭제(R6/R11).** CP1447은 일반 Session의 메타 TYPE108/109/161·VT50c9f0에 공통 가상 삭제/Pre/Post를 연결해 실제 로그인 뒤 종료의 미연결 예외를 고쳤다. DN에는 해당 `RawCampaignLifetimeBindings` 대응이 없어 이식 단계에서 반영한다. 완료 기준: 원문 VT+10/+14/+18 대조·같은 Pool 생성/삭제/Pre/Post/SID 반납 및 실제 메타 접속 종료0, 다른 TYPE/VT의 미연결 방어 유지. [CP 근거](docs/exe/cpp-lan-udp-reuse-1447-20261205.md)
-- [ ] **DN-MP-06 네트워크 시계/프레임 경과.** DN `RawCampaignArcherBindings.cs:135`의 Delta<0와 `RawSurfaceWorld.cs:783`(1.269 뒤 줄 번호)의 Game<이전Game 거부를 원문00460e90/00467c80에 맞춰 교정한다. CP1368이 두 조건을 교정·검증했다. 유한성 거부·상태 보존은 유지하고 공유 현재 시각·보정 증가/감소·정지/재개·인수 경계를 검증한다. DN은 정적 확인만 했으며 실제 수정/검증은 다음 작업이다.
+- [x] **DN-MP-06 네트워크 시계/프레임 경과(1.777).** 원문00460e90/00467c80대로 `RawCampaignArcherBindings.PrepareFrame`의 음수 Delta 거부를, `RawSurfaceWorld.PrepareFrame`의 역행 Game 거부를 제거하고 비유한 값 거부만 남겼다. Core `RawSurfaceWorldTests`126건·Client `RawCampaignArcherBindingsTests`16건이 역행 저장·비양수 적분 건너뜀·거부 시 상태 보존을 확인했고, PORT_MAP 두 소비자 행 base를 `a7509bbc7…`로 올렸다. 실제 두 참가자 TCP·정지/재개 장기 검증은 R11이다. [1.777](docs/dotnet-canon-1777-20261205.md)
 - [ ] **DN-MP-07 배치 비용 차감 뒤 복구 저장.** CP1370 LAN 신전 배치에서 누락된 역사적 battleRefresh의 실제004b54e0은 UI 갱신이 아닌 복구 상태 저장이다. R6 Drop/건설·R11 일반 LAN에서 비용 차감/표시 뒤 같은 SP/Player·공통 작성자를 연결하고 사용자 저장 파일을 검증한다. DN은 CursorDropState 데이터만 정적으로 확인했으며 실제 본체 결함 확인/교정으로 세지 않는다. [건별 근거](docs/dotnet-cpp-lan-followup-20261126.md). DN의 기존 HostSession.SavedState/RawSavedState와 실제 장치를 공유한다.
 
 - [ ] **DN-MP-08 기존 ID 재시작·저장 복구.** CP1375의 epoch/DWORD 시계·State13 로컬 SP·Residence 실제 SavedGame 교정을 R11의 같은 Client/Player/Surface에 대응시킨다. 1.572에서 CP `InitFullTime`의 초 경계·epoch 기준·최초 프레임 캡처가 DN `ClientClockGlobals.InitializeFullTime`/`GameClock.Initialize`에 없음을 정적으로 확인했다. 일반 미션 시각에도 영향을 줄 수 있으므로 L2 실제 시각 정렬 재평가 전에 먼저 확인하며, 고정 시각 경로는 원래 별도이므로 실제 시각과 각각 대조한다. 완료 기준: 같은 기존 ID의 실제 재시작·복구와 양쪽 월드/SP/정상 종료를 확인한다. 새 ID 중도 참가를 추가하지 않으며 CP 재현을 DN 결함/완료로 세지 않는다. [계약/CP1380 결정](docs/dotnet-cpp-lan-followup-20261126.md).
@@ -531,7 +531,7 @@ AGENTS.md의 현행 4~16차와 이후 사용자 결정을 아래에 반영했다
 | --- | --- |
 | 1328~1330 방향키·게임 메뉴 한국어·About | [0.1 사용자 추가 요구](#now) 미완료 |
 | 1345 확장 AI 이름31BYTE | 언어 무관 후속. 해당 AI/표시 소비자에서 제한을 대조 |
-| 1363~1375 도움말·LAN, 1380 기존ID 복구 | DN-MP-01 완료·나머지 [DN-MP-02~09](#now)/R11. 전투 중 새ID 참가는 추가하지 않음 |
+| 1363~1375 도움말·LAN, 1380 기존ID 복구 | DN-MP-01·DN-MP-06(1.777) 완료·나머지 [DN-MP-02~05·07~09](#now)/R11. 전투 중 새ID 참가는 추가하지 않음 |
 | 1371~1372 튜토리얼 안내 | [DN-TUT-1~4](#tutorial-objective-port) 미완료 |
 | 1377·1.576 assertion 상세 로그 대조 | R8 7차/실제 로그 소비자 미완료 |
 | 1382~1383 가격/난이도/F3/정지 커서·1386 생산 격자 | 1.215·1.230 완료, 실제 입력/자연 건설은 R6 |
@@ -583,6 +583,7 @@ AGENTS.md의 현행 4~16차와 이후 사용자 결정을 아래에 반영했다
 | --- | --- |
 | 1.034~1.736 | WP/DI/SL·R5 표시·Scene/State·H-1f1/f2·메타/수송 선행. 상세는 [old 색인](LEFT_JOBS.dotnetpj.old.md)과[0.1 주제 표](#now) |
 | 1.737~1.775 | H-1f3a3b1~b2·b3a~b3b의 범위 완료, PORT_MAP 교정/등록. b3c~f·전체 자연 로그인은 미완료 |
+| 1.776~1.777 | 재접속63h 정리·환급(Game 결선)과 네트워크 시계 음수 경과/월드 역행 교정. [1.776](docs/dotnet-canon-1776-20261205.md)·[1.777](docs/dotnet-canon-1777-20261205.md) |
 | 정기 회귀 | 1.680~1.772의24회 차례 수행. 최초 실패/재실행·SDL 경과는 [보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261205-through-1775)과 각 단위 문서. 다음 시점은5절만 갱신 |
 
 **이전 이관 색인.** 전체 보관본은 [old 문서 머리](LEFT_JOBS.dotnetpj.old.md)에 날짜/범위별로 연결돼 있다. 최근 이전 정리는 [1.736](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261204-through-1736)·[1.679](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261204-through-1679)·[1.564](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261203-through-1564)이다. 아래는 외부 문서의 기존 링크를 보존하는 앵커이며 같은 이름의 상세는 보관본에서 찾는다.

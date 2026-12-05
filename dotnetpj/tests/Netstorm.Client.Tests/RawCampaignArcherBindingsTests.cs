@@ -103,7 +103,9 @@ public sealed class RawCampaignArcherBindingsTests
         RawCampaignArcherBindings binding = scene.Bind(effects); Assert.Same(scene.Core.Pool, binding.Pool); Assert.Same(scene.Core.Pool, binding.Missile.Pool); Assert.Same(scene.Core.Pool, binding.Animation.Pool);
         Assert.Equal(new GameRandom(123).Next(65536), scene.Random.Next(65536)); Assert.Null(effects.Beam.Random); Assert.Null(effects.Missile.Create); Assert.Null(effects.Animation.Common.Unpop);
         binding.PrepareFrame(new() { Game = 23.75, Delta = .25 }); Assert.Equal(23.75, scene.AnimationState.Now); Assert.Equal(.25, scene.AnimationState.Delta); Assert.Equal(23.75, scene.MissileState.Now);
-        Assert.Throws<ArgumentException>(() => binding.PrepareFrame(new() { Game = double.NaN, Delta = 1 })); Assert.Throws<ArgumentException>(() => binding.PrepareFrame(new() { Game = 1, Delta = -.1 })); Assert.Equal(23.75, scene.MissileState.Now);
+        // 2026-12-05 DN-MP-06: 원문00460e90/00467c80처럼 음수 경과를 저장하고 비유한 값만 거부한다.
+        binding.PrepareFrame(new() { Game = 23.5, Delta = -.1 }); Assert.Equal(23.5, scene.MissileState.Now); Assert.Equal(-.1, scene.AnimationState.Delta);
+        Assert.Throws<ArgumentException>(() => binding.PrepareFrame(new() { Game = double.NaN, Delta = 1 })); Assert.Throws<ArgumentException>(() => binding.PrepareFrame(new() { Game = 1, Delta = double.PositiveInfinity })); Assert.Equal(23.5, scene.MissileState.Now);
         var other = new RawSidPool(24000); var target = new RawGunTarget(other, new(), scene.Core.Types, Enumerable.Range(0,188).Select(_ => new GunTargetType()).ToArray(), scene.Core.Shapes, new());
         Assert.Throws<ArgumentException>(() => new RawCampaignArcherBindings(scene.World, target, scene.Random, scene.Directions, scene.Frames, scene.Missiles, scene.AnimationState, scene.MissileState, new()));
     }

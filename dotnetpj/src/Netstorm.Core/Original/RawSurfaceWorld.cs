@@ -770,7 +770,11 @@ public sealed partial class RawSurfaceWorld : IDisposable
         return result;
     }
 
-    /// <summary>같은 시각만 공급한다. 실제 Client는 이후 전역 Kernel을 정확히 한 번 실행한다. 2026-11-07 F2d 월드 본체 PrepareFrame 이식에서 추가됐다.</summary>
+    /// <summary>
+    /// 같은 시각만 공급한다. 실제 Client는 이후 전역 Kernel을 정확히 한 번 실행한다. 2026-11-07 F2d 월드 본체 PrepareFrame 이식에서 추가됐다.
+    /// 2026-12-05 DN-MP-06에서 원문 00460e90/00467c80 대조로 역행 게임 시각 거부를 제거했다. 네트워크 보정 증가로
+    /// 현재 게임 시각이 직전 값보다 작아질 수 있으므로 원문처럼 그대로 저장하고, 비유한 시각만 거부한다.
+    /// </summary>
     /// <param name="time">공급할 프레임 시각이다.</param>
     public void PrepareFrame(FrameTime time)
     {
@@ -780,9 +784,9 @@ public sealed partial class RawSurfaceWorld : IDisposable
             time.Game = _processState.Now;
         }
 
-        if (!double.IsFinite(time.Game) || time.Game < _time.Game)
+        if (!double.IsFinite(time.Game))
         {
-            throw new ArgumentException("원본 월드의 역행·비유한 게임 시각입니다.", nameof(time));
+            throw new ArgumentException("원본 월드의 비유한 게임 시각입니다.", nameof(time));
         }
 
         // bound Client 시각은 스냅샷으로 역쓰기하지 않는다.

@@ -168,15 +168,21 @@ public sealed class RawSurfaceWorldTests
         Assert.Equal(1.0, world.Storage().Processes().State().Now);
     }
 
-    /// <summary>역행 게임 시각을 거부하는지 검증한다. 2026-11-07 F2d 월드 본체 PrepareFrame 이식에서 추가됐다.</summary>
+    /// <summary>
+    /// 역행 게임 시각을 합법 값으로 저장하는지 검증한다.
+    /// 2026-11-07 F2d 월드 본체 PrepareFrame 이식에서 추가됐고, 2026-12-05 DN-MP-06에서 원문00460e90 대조로
+    /// 거부 기대를 합법 역행 처리 검사로 교체했다. 네트워크 보정 증가 시 실시간 시계가 진행해도 게임 시각은 역행할 수 있다.
+    /// </summary>
     [Fact]
-    public void PrepareFrameRejectsBackwardTime()
+    public void PrepareFrameStoresBackwardTime()
     {
-        // 역행 시각은 저장 전에 명시 오류로 멈춘다.
+        // 역행 시각도 원문처럼 저장하고 이전 값을 합성 보정하지 않는다.
         var world = new RawSurfaceWorld(OriginalEdition.Patch1078, Types188(), 97u);
         world.PrepareFrame(new FrameTime { Game = 2.0 });
-        Assert.Throws<ArgumentException>(() => world.PrepareFrame(new FrameTime { Game = 1.0 }));
         Assert.Equal(2.0, world.CurrentTime().Game);
+        world.PrepareFrame(new FrameTime { Game = 1.0 });
+        Assert.Equal(1.0, world.CurrentTime().Game);
+        Assert.Equal(1.0, world.Storage().Processes().State().Now);
     }
 
     /// <summary>비유한 게임 시각을 거부하는지 검증한다. 2026-11-07 F2d 월드 본체 PrepareFrame 이식에서 추가됐다.</summary>

@@ -403,7 +403,7 @@ cpppj/src/client/RawCameraView.h	Netstorm.Client/Audio/SoundGeometry.cs	0c24d018
 cpppj/src/client/RawCameraView.h	Netstorm.Client/Display/RawCameraView.cs	e210c755978df59fd316edb922b7938ebe8540c7	port
 cpppj/src/client/RawCampaignArcherBindings.cpp	Netstorm.Client/Mission/RawCampaignArcherBindings.Factories.cs	920346fd84a4e9b5d151135d16cecdabe1d22d56	port
 cpppj/src/client/RawCampaignArcherBindings.cpp	Netstorm.Client/Mission/RawCampaignArcherBindings.Receive.cs	782faf5df77cac8d935cf5a17f554b8e8389b561	port
-cpppj/src/client/RawCampaignArcherBindings.cpp	Netstorm.Client/Mission/RawCampaignArcherBindings.cs	920346fd84a4e9b5d151135d16cecdabe1d22d56	port
+cpppj/src/client/RawCampaignArcherBindings.cpp	Netstorm.Client/Mission/RawCampaignArcherBindings.cs	a7509bbc750503ddd6f2121303c2b0c532bf20a9	port
 cpppj/src/client/RawCampaignArcherBindings.h	Netstorm.Client/Mission/RawCampaignArcherBindings.Factories.cs	920346fd84a4e9b5d151135d16cecdabe1d22d56	port
 cpppj/src/client/RawCampaignArcherBindings.h	Netstorm.Client/Mission/RawCampaignArcherBindings.Receive.cs	782faf5df77cac8d935cf5a17f554b8e8389b561	port
 cpppj/src/client/RawCampaignArcherBindings.h	Netstorm.Client/Mission/RawCampaignArcherBindings.cs	920346fd84a4e9b5d151135d16cecdabe1d22d56	port
@@ -660,7 +660,7 @@ cpppj/src/client/RawSurfaceWorld.cpp	Netstorm.Core/Original/RawSurfaceWorld.Life
 cpppj/src/client/RawSurfaceWorld.cpp	Netstorm.Core/Original/RawSurfaceWorld.PopCurrent.cs	7313ba1c6a0e4984b434bb562c7335d4383bb075	port
 cpppj/src/client/RawSurfaceWorld.cpp	Netstorm.Core/Original/RawSurfaceWorld.Transmission.cs	f55ae26e38d0a1676eb7c343470949b4e80d6924	port
 cpppj/src/client/RawSurfaceWorld.cpp	Netstorm.Core/Original/RawSurfaceWorld.UnpopCurrent.cs	c102cdbf36fca4e8661d0699ea2ce5f2f44b2934	port
-cpppj/src/client/RawSurfaceWorld.cpp	Netstorm.Core/Original/RawSurfaceWorld.cs	b8cadde14fbf9cd9e2d89a3102c5db2d5645c494	port
+cpppj/src/client/RawSurfaceWorld.cpp	Netstorm.Core/Original/RawSurfaceWorld.cs	a7509bbc750503ddd6f2121303c2b0c532bf20a9	port
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Client/Host/HostSession.PlayerWorld.cs	14fd017c3b6ca87880374e044e3ac00bf0575c2e	port
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Client/Host/HostSession.Runtime.cs	14fd017c3b6ca87880374e044e3ac00bf0575c2e	port
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Client/Host/HostSession.StateRuntime.cs	14fd017c3b6ca87880374e044e3ac00bf0575c2e	port

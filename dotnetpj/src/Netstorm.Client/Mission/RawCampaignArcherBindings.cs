@@ -129,10 +129,15 @@ public sealed partial class RawCampaignArcherBindings
     public RawMissile Missile => _missile;
     /// <summary>현재 같은 실제 Pool의 정체성이다.</summary>
     public RawSidPool Pool => _core.Pool;
-    /// <summary>다음 전체 Kernel 실행 전에 같은 현재 게임 시각/경과를 모든 파생에 공급한다.</summary>
+    /// <summary>
+    /// 다음 전체 Kernel 실행 전에 같은 현재 게임 시각/경과를 모든 파생에 공급한다.
+    /// 사용법: <see cref="PrepareFrame"/>에 유한한 게임 시각/경과를 넘기면 현재 Archer/Missile/Cannon 상태의 Now/Delta가 함께 갱신된다.
+    /// 2026-12-05 DN-MP-06에서 원문 00460e90/00467c80 대조로 음수 경과 거부를 제거했다. 네트워크 보정으로 게임 시각이 역행해도
+    /// 원문처럼 경과를 그대로 전달하며, 실제 적분은 Animation Fire가 비양수 경과를 건너뛰어 보존한다. 비유한 값 거부는 유지한다.
+    /// </summary>
     public void PrepareFrame(FrameTime time)
     {
-        if (!double.IsFinite(time.Game) || !double.IsFinite(time.Delta) || time.Delta < 0) throw new ArgumentException("Archer 현재 clock/경과 오류", nameof(time));
+        if (!double.IsFinite(time.Game) || !double.IsFinite(time.Delta)) throw new ArgumentException("Archer 현재 clock/경과 오류", nameof(time));
         _animationState.Now = time.Game; _animationState.Delta = time.Delta; _missileState.Now = time.Game; _cannonState.Now = time.Game;
         _crossbowRotateState.Now = time.Game; _crossbowRotateState.Delta = time.Delta; _crossbowState.Now = time.Game;
         _thunderRotateState.Now = time.Game; _sunFireState.Now = time.Game; _thunderFireState.Now = time.Game; _vanderFireState.Now = time.Game; _iceState.Now = time.Game;
