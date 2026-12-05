@@ -3,7 +3,7 @@ using Netstorm.Core.Original;
 // 일반 로그인 타이머의 실제 진행 창/현재 serial과 같은 사용자 저장 부모를 연결한다.
 namespace Netstorm.Client.Host;
 
-/// <summary>CampaignClientServices.cpp의 타이머 UI·파일 효과이며 나머지 큰 효과는 상위 Game 조립에서 결합한다.</summary>
+/// <summary>CampaignClientServices.cpp의 진행·파일·일반 초기화/간헐천 효과이며 나머지 큰 효과는 상위 Game 조립에서 결합한다.</summary>
 public sealed partial class ClientHostGame
 {
     /// <summary>현재 값/시각/파일을 읽지 않고 선택된 같은 Game/Session의 UI·저장·진단 장치만 만든다.</summary>
@@ -15,6 +15,8 @@ public sealed partial class ClientHostGame
             Progress = () => UpdateNativeGeneralBattleLoginProgress(session),
             CloseProgress = () => CloseNativeGeneralBattleLoginProgress(session),
             SaveReconnect = () => WriteNativeSavedState(session),
+            InitializeGeneral = () => InitializeNativeGeneralBattleStart(session),
+            CreateInitialGeysers = () => { RequireNativeGeneralBattleFortSession(session); session.GenerateWorldGeysers(); },
             Log = (_, text) => WriteNativeDiagnosticLog(29, text),
         };
     }

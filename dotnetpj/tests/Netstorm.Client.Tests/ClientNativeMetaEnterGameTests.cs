@@ -416,7 +416,7 @@ public sealed class ClientNativeMetaEnterGameTests
                 {
                     // 실제 내부 양끝과 고정6eh F가 같은 현재 Login을 선택해 Ready 입력을 적용한다.
                     battle.CampaignTransport.Connect(new byte[20], source.Tcp.ListeningPort()); Assert.Equal(0, battle.CampaignTransport.Poll());
-                    battle.CampaignTransport.Assign(-1, 1);
+                    battle.CampaignTransport.Assign(-1, 2);
                     BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(2 * 180 + 0x50, 4), 0x41);
                     login!.Server.SendReady(9);
                     BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(2 * 180 + 0x50, 4), 1);
@@ -487,6 +487,47 @@ public sealed class ClientNativeMetaEnterGameTests
                         timerEffects.CloseProgress!(); Assert.Equal(0u, local.LoginProgressSerial.Value);
                     }
                     finally { local.LoginEnd.Value = oldEnd; local.Begin.Value = oldBegin; gameplay.Authority.Server = oldServer; clientClock.Frame.Value.Wall = oldFrameWall; }
+                    // 실제 일반 시작/세계 생성/사제 갱신/사용자 저장/창 닫기 뒤 아직 미연결인 카메라에서만 멈춘다.
+                    string? previousUserRoot = Environment.GetEnvironmentVariable(UserDataRoot.OverrideVariable);
+                    string timerUserRoot = Path.Combine(temp.Root, "timer-completion-user"); bool savedBossForCompletion = gameplay.Authority.Boss;
+                    var readyObserver = transport.Dispatch.Registration(0x6e).Observer; Assert.NotNull(readyObserver); int beginBroadcasts = 0;
+                    transport.Dispatch.Observe(0x6e, sending => { readyObserver!(sending); if (sending != 0) beginBroadcasts++; });
+                    Environment.SetEnvironmentVariable(UserDataRoot.OverrideVariable, timerUserRoot);
+                    try
+                    {
+                        gameplay.Authority.Server = true; gameplay.Authority.Boss = true;
+                        // 처음 수락한 실제 상대2 연결을 그대로 사용해 자기1을 제외하는 Native 방송도 실제 송신한다.
+                        Assert.True(battle.CampaignTransport.Exists(2));
+                        // 이미 실제6eh가 쓴 Ready 비트를 유지한 채 두 참가자의 구독자/로그인 완료 입력만 준비한다.
+                        gameplay.Subscribers!.MySubscriber.Value = 0xf001; BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(180 + 0x2c, 4), gameplay.Subscribers.MySubscriber.Value);
+                        BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(180 + 0x50, 4), BinaryPrimitives.ReadUInt32LittleEndian(players.Span.Slice(180 + 0x50, 4)) | 3);
+                        BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(2 * 180 + 0x50, 4), BinaryPrimitives.ReadUInt32LittleEndian(players.Span.Slice(2 * 180 + 0x50, 4)) | 3);
+                        // 타이머 직전 두 Fort 도착 입력도 준비해 실제 일반 시작의 미도착 정리가 참가자를 제거하지 않게 한다.
+                        BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(180 + 0x60, 4), 1); BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(2 * 180 + 0x60, 4), 1);
+                        var completionCounts = new MissionLoginPlayerCounts(battle.Pool.Edition, players); Assert.Equal(2u, completionCounts.Subscribers()); Assert.Equal(2u, completionCounts.Ready());
+                        battle.BuildGeneralBattleCentralIsland(new byte[] { 3, 1, 0, 0, 0, 0 }); battle.BuildGeneralBattleIsland(1);
+                        Assert.NotEqual(0u, battle.FindPriestParticipation(1));
+                        startup.Configuration.SetInt("predictableGeysers", 1); gameplay.GameAux.ResourcePool = 100000;
+                        gameplay.GameAux.FirstLocalGeyserQuantityBox.Value = 0; gameplay.GameAux.LastLocalGeyserQuantityBox.Value = 0;
+                        gameplay.BattleOptions[9] = 0; gameplay.BattleOptions[17] = 1; gameplay.BattleOptions[6] = 1; gameplay.BattleOptions[18] = 1;
+                        gameplay.BattleOptions.AsSpan(63, 8).Clear(); gameplay.BattleOptions[8] = 1; gameplay.BattleOptions[0x47] = 4; gameplay.BattleOptions[0x48] = 4;
+                        int beforeInitialGeysers = battle.SidLists.Geysers.Items().Length;
+                        local.Begin.Value = 0; local.ScriptBreak.Value = 77; login!.Timer.Run(true); game.UpdateNativeGeneralBattleLoginProgress(battle);
+                        uint completingSerial = local.LoginProgressSerial.Value; var completingNode = Assert.IsType<HtmlWindowGumpNode>(menu.Tree.Node(menu.Tree.Reference(completingSerial)));
+                        InvalidOperationException camera = Assert.Throws<InvalidOperationException>(() => login.Timer.Run(false)); Assert.Equal("미션 패킷의 실제 하위 미연결", camera.Message);
+                        Assert.True(beginBroadcasts > 0); Assert.Equal(0u, local.Begin.Value); Assert.Equal(0u, local.ScriptBreak.Value); Assert.Equal(0, local.LoginEnd.Value);
+                        Assert.Equal(5u, gameplay.GameAux.SavedGeyserCount); Assert.Equal(battle.PlayerProcessClock.Now + 180, gameplay.GameAux.SpellDeadline);
+                        Assert.True(battle.SidLists.Geysers.Items().Length > beforeInitialGeysers); Assert.Equal(0u, surface.Storage.PriestOwnerState[1]); Assert.Equal(2u, surface.Storage.PriestOwnerState[2]);
+                        Assert.Equal(0u, local.LoginProgressSerial.Value); Assert.Equal(completingSerial, windows.State.TransientSerial); Assert.NotEqual(0u, completingNode.Flags & 0x10000);
+                        string written = Path.Combine(timerUserRoot, UserDataRoot.SavesFolder, "!state.dat"); byte[] savedBytes = File.ReadAllBytes(written); Assert.Equal(SavedStateFormat.Signature, BinaryPrimitives.ReadUInt32LittleEndian(savedBytes));
+                        Assert.Equal(1u, local.RestoreOwner.Value); using var exclusiveSavedState = File.Open(written, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                        Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span));
+                    }
+                    finally
+                    {
+                        Environment.SetEnvironmentVariable(UserDataRoot.OverrideVariable, previousUserRoot); gameplay.Authority.Boss = savedBossForCompletion;
+                        transport.Dispatch.Observe(0x6e, readyObserver);
+                    }
                 }
             }
             else if (zoneCase is 10 or 11)

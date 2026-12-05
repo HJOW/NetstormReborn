@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Runtime.InteropServices;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
@@ -140,6 +141,13 @@ public sealed partial class HostSession
             PriestRefresh = RefreshPriestParticipation,
             // wire64h와 같은 현재 장기 본체를 사용하며 미사용 Native 두 인자는 상태 쓰기로 합성하지 않는다.
             RemoteStatus = (peer, _, _) => { RequireWorldEffectLifetime(); Connections.Activity.ReceiveNative(peer); },
+            // 원문 Begin의 같은 전체 예약을 Native mutable 방송에 빌리며 별도 성공 송신기를 만들지 않는다.
+            Broadcast = packet =>
+            {
+                RequireWorldEffectLifetime();
+                (_surfaceStorage ?? throw new InvalidOperationException("일반 Login 방송의 실제 Native 저장소 없음"))
+                    .BroadcastAssetPacket(MemoryMarshal.AsMemory(packet));
+            },
         });
         var login = new HostGeneralBattleLogin { Server = server, Client = client, Timer = timer, BeginSeed = beginSeed, Timeout = timeout };
         try
