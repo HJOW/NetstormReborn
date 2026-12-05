@@ -1,0 +1,28 @@
+{
+  "kind": "CPP actual public Native Fort snapshot TypeNames prefix with Technology generation proof and outer failure observations",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 16,
+  "rows": 64,
+  "sha256": "20e5d01d5e6c71da086a7537c155badfdce0a653536c316bce6540bc15d6417d",
+  "executableSha256": "e05a07244ec790cb0ef57e2c5591473123791db0c97ad498631085419c541743",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/NativeFortSnapshot.cpp": "eb7a84440f198337f996a3ea8cc8cf3dfe867c159aeba4e22fd65dc6ea5e01a1",
+    "cpppj/src/client/NativeFortSnapshot.h": "08bcf2caca1efe540d39cd969ff112334729655070f71cc2108dd30cbee0f71f",
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/CurrentAllocationBytes.h": "1bd329bde4832cab2eea9143497466f566bdaa4f1f7a537daad2d27cad0d63a6",
+    "cpppj/src/client/CampaignTemplateStorage.cpp": "1b11f2b2a9ab6528177eb95ef73698a7b41b96fe8c036de22e5ec6eeec3935c0",
+    "cpppj/src/o/RawFortSnapshotBasics.cpp": "b0b5400e70f41c37e01e44e88f2e37aac8184aa037e4da21c55229785314520d",
+    "cpppj/src/o/RawFortSnapshotParent.cpp": "9aacc95449cf1fcf4930c3d29ef37a62e2ea242f08567b695e30707c92ce09eb",
+    "cpppj/src/o/RawPlayerTemplateState.cpp": "1c62377bd3be1ea2c9d553ef1bcf1823549258ad431d169f37a89b3dccb55b5d",
+    "cpppj/src/o/RawSquidLevel.cpp": "9733886a8f449821080a54edb5426006e9117117b5f00f22954533b76ad1c83f",
+    "cpppj/src/o/RawSquidFinder.cpp": "e799426b89f14230730824c52713580012bb881fd4a38856f1b38bfb495976d9",
+    "cpppj/src/o/RawPathAnimation.cpp": "c299dc8b5220aabc3f4244e8a2fd94d0cb08ff3c78ed1120521c5b99e5d40a53",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/native-fort-type-names-probe.cpp": "4c8095136b81043e6855c5490710d4d18f847a8b94d31ad74e26f27fc0398c9f",
+    "elecpj/tools/native-fort-type-names-oracle.mjs": "1037dddb0fa3e2aea58b8f391029dd92d44ad88b01fe3accc3b1c8499857baad",
+    "elecpj/tools/native-fort-type-names-oracle/CMakeLists.txt": "9150354c41629dbf59eb504a3f82fe874fc9502d5919e4e63b0e4d55b3940500",
+    "elecpj/tests/native-fort-type-names-support.mjs": "7a4111b1223a6ce141cca1d962928c95a625d82b3091b30992b6902ef6ae56fd"
+  }
+}

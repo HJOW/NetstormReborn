@@ -243,6 +243,14 @@ test('자연 Client 저장 cursor는 World 없이 현재 finder TYPE·선행 nex
     }finally{await s.finish();}
 });
 
+test('자연 Client의 TypeNames 저장은 World 없이 현재 전체 TYPE와 같은 State를 쓰고 반납 뒤 거부한다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const templates=app._clientTemplates,sections=SECTION_NAMES.map(()=>new Uint8Array()),state=new Uint8Array(28);state[17]=1;sections[SECTION_NAMES.indexOf('State')]=state;templates.install(1,{sections},'client-names.fort');app._clientGameplay.player.templateOwner=1;const client=s.owner.client(),before=app._clientLocal.state().next.slice();client.saveFortTypeNames(1);const names=templates.template(1).sections[SECTION_NAMES.indexOf('TypeNames')];assert.equal(names.length,1+app._surfaceStorage.types.length*4);assert.equal(names[0],app._surfaceStorage.types.length&255);assert.deepEqual(templates.state(1).bytes,state);assert.equal(app._campaignWorld,null);assert.deepEqual(app._clientLocal.state().next,before);
+        await s.finish();assert.throws(()=>client.saveFortTypeNames(1),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {

@@ -2826,3 +2826,11 @@ elecpj/tools/native-fort-cursor-probe.cpp text eol=lf
 elecpj/tools/native-fort-cursor-oracle.mjs text eol=lf
 elecpj/tools/native-fort-cursor-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-cursor-support.mjs text eol=lf
+
+# E1745 공개 Native 저장 접두의 전체 관측과 수집 입력을 보존한다.
+elecpj/tests/fixtures/native-fort-type-names-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-type-names-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-type-names-probe.cpp text eol=lf
+elecpj/tools/native-fort-type-names-oracle.mjs text eol=lf
+elecpj/tools/native-fort-type-names-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-type-names-support.mjs text eol=lf
