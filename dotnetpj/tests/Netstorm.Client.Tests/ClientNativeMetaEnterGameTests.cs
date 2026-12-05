@@ -394,6 +394,14 @@ public sealed class ClientNativeMetaEnterGameTests
                 Assert.NotEqual(0u, battle.WorldProductionDeck.Get(1));
                 Assert.Equal(0u, resources.FortTypeConversion.Current());
                 Assert.Equal(0u, resources.Templates.SerializationGlobals.LoadingDepth);
+                // 원문 State9의 지역 readonly Fort 이미지 27h 패킷이 현재 이름과 정확한 선언 길이를 쓴다.
+                byte[] loginPacket = game.CreateNativeGeneralBattleLoginPacket(battle);
+                Assert.Equal(1, loginPacket[0]); Assert.Equal(0x27, loginPacket[1]);
+                Assert.Equal(loginPacket.Length, BinaryPrimitives.ReadUInt16LittleEndian(loginPacket.AsSpan(2)));
+                Assert.Contains("H\u0080", Encoding.Latin1.GetString(loginPacket));
+                Assert.Contains("Connecting to Game Server", ClientHostGame.FormatNativeLoginProgressText("Connecting to Game Server %s", 0));
+                Assert.Equal("Connecting to Game Server  - Countdown 17.", ClientHostGame.FormatNativeLoginProgressText("Connecting to Game Server %s - Countdown %d.", 17));
+                Assert.Equal("Starting Mission...", ClientHostGame.FormatNativeLoginProgressText("Starting Mission...", 3));
                 if (zoneCase == 12)
                 {
                     // 실제 LocalFort가 선택한 Core와 같은 Player/옵션에 도착·미도착 입력을 제공한다.

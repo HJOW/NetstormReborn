@@ -27,5 +27,7 @@ public sealed partial class ClientHostGame
         }, unchecked((uint)ConfigInt("gameServerPort", 6799)));
         // 원문은 실제 Zone 반납이 끝난 뒤에만 같은5번 수신기/송수신 수/서버 응답모드를 설치한다.
         synchronization.InitializeServer(session.CampaignTransport.Dispatch);
+        // State13의 실제 Commander 연결과 같은 시계 보정 owner를 보관한다.
+        _nativeBattleClockSynchronization = synchronization;
     }
 }

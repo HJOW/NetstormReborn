@@ -1,28 +1,35 @@
+using System.Buffers.Binary;
+using System.Globalization;
+using System.Text;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
+using Netstorm.Net;
 
 // 일반 전투 로그인 상태기계와 클라이언트 큰 효과를 같은 Game 장치에 연결한다.
 namespace Netstorm.Client.Host;
 
 /// <summary>
-/// 원문 CampaignClientServices/StateHooks의 로그인8~18 상태와 28h/2b/67 수신 효과를 실제 Game 소유자에 결선한다.
+/// 원문 CampaignClientServices/StateHooks의 로그인8~18 상태와 2b/28/67 수신 효과를 실제 Game 소유자에 결선한다.
 /// 사용법: 일반 전투 준비 뒤 <see cref="PrepareNativeBattleLoginState"/>로 같은 720BYTE 분배기를 만들고
 /// <see cref="CreateNativeGeneralBattleLoginClientEffects"/>를 <see cref="HostGeneralBattleLoginServices.Client"/>로 넘긴 뒤
 /// <see cref="HostSession.PrepareGeneralBattleLogin"/>을 호출한다. 자연 State7→8 프레임 소비는 b3f가 이 RunState를 부른다.
-/// 2026-12-05 1.785 H-1f3a3b3d에서 로그인9~14 상태 소비와 나머지 큰 효과의 Game 결선을 시작하려고 추가했다.
+/// 2026-12-05 1.785에서 분배기/클라이언트 효과를 시작했고, 1.786에서 연결·송신·진행·Fort/주소 갈래를 같은 장치에 이었다.
 /// </summary>
 public sealed partial class ClientHostGame
 {
     /// <summary>이번 일반 전투가 소유하는 로그인 상태 분배기다. 준비 전 조회는 명시 실패한다.</summary>
     private RawLocalMissionState? _nativeBattleLoginState;
 
+    /// <summary>State13의 Commander 연결이 State7 Zone 설치와 같은 시계 보정을 쓰도록 보관한다.</summary>
+    private RawClockSynchronization? _nativeBattleClockSynchronization;
+
     /// <summary>
     /// 같은 720BYTE 블록과 HTML 배경으로 로그인 상태8~18 분배기를 실제 Game 장치에 결선한다.
     /// </summary>
     /// <param name="session">같은 준비된 일반 전투 Session이다.</param>
     /// <remarks>
-    /// 이 단계에서 실제로 연결하는 것은 상태 로그/진단, 벽시각, 17/18 결과 로그, 로그인 타이머, 진행 창 정리다.
-    /// 연결/송신/이미지 같은 나머지 갈래는 b3f에서 같은 분배기에 추가하며, 누락은 해당 상태에 도달할 때 명시 실패한다.
+    /// 실제 연결/상태/해제, 로그인 송신, 진행 창, Fort 존재·Core·주소·갱신, 서버 연결/Commander, 재접속 SP와 HUD 모드를
+    /// 현재 Game/Session/수송에 연결한다. State15 서버 인수는 b4/R11, 미션 전용 World 설치는 R6이다.
     /// </remarks>
     public void PrepareNativeBattleLoginState(HostSession session)
     {
@@ -36,11 +43,38 @@ public sealed partial class ClientHostGame
                 Assertion = () => throw new InvalidOperationException("로그인 Native 즉시 요청의 기존 첫DWORD 비영"),
                 InvalidState = value => throw new InvalidOperationException("로그인 Native 상태 미연결:" + value),
                 WallSeconds = _surfaceGlobals.WallSeconds,
-                // 원문 State17/18과 같은 레벨1d 결과 로그를 현재 진단 장치에 남긴다.
+                // State17/18과 같은 레벨1d 결과 로그를 현재 진단 장치에 남긴다.
                 ReconnectResult = accepted => WriteNativeDiagnosticLog(29, accepted ? "Reconnection accepted\n" : "Reconnection denied\n"),
                 // State13의 실제 로그인 타이머 시작은 같은 장기 Login이 소유한다.
                 LoginTimer = start => session.GeneralBattleLogin.Timer.Run(start),
                 CloseProgress = CloseNativeMissionLoading,
+                Progress = ShowNativeLoginProgress,
+                ConnectServer = (address, port) => session.CampaignTransport.Connect(address, port),
+                ConnectionStatus = target => session.CampaignTransport.Status(target),
+                ConnectionOpen = target => session.CampaignTransport.IsOpen(target),
+                CloseConnection = target => session.CampaignTransport.Close(target),
+                RenameConnection = (pending, owner) => session.CampaignTransport.Assign(pending, owner),
+                LogConnection = (line, value) => WriteNativeDiagnosticLog(29, "연결 진단 " + line + ":" + value + "\n"),
+                SendLogin = () => SendNativeGeneralBattleLoginPacket(session),
+                ConnectedProgress = () => ShowNativeLoginProgress(_gameplay.World.MissionPost
+                    ? LocalMissionProgress.MissionTransferring : _localState.SavedGame.Value ? LocalMissionProgress.ReconnectTransferring : LocalMissionProgress.Transferring, 0),
+                ServerConnection = () => session.CampaignTransport.Registry.Cleanup().Transceivers[9],
+                AttachCommander = token => (_nativeBattleClockSynchronization
+                    ?? throw new InvalidOperationException("로그인 Commander의 실제 시계 보정 미설치")).Attach(session.CampaignTransport.Dispatch, token),
+                FortAvailable = owner => owner < 9 && BinaryPrimitives.ReadUInt32LittleEndian(session.WorldTemplates.AsSpan(unchecked((int)owner) * 20, 4)) != 0,
+                LoadCurrentFort = () => ReloadNativeGeneralBattleFort(session, session.MissionPlayer.TemplateOwner),
+                FortCore = owner => NativeGeneralBattleCoreSection(session, owner),
+                LocalAddress = () => session.CampaignTransport.Address(9),
+                TouchFort = owner => session.NotifyPlayerTemplateState(owner),
+                UiMode = ApplyNativeHudMode,
+                RefreshFort = RefreshNativeWindowTitle,
+                SetReconnectSp = amount =>
+                {
+                    float value = _gameplay.World.Editor != 0 ? 194162f : amount;
+                    if (session.MissionPlayer.PlayerKnown != 0) session.Sp.Set(session.MissionPlayer.BattleOwner, BitConverter.SingleToUInt32Bits(value));
+                    RefreshNativeGeneralBattleLogin();
+                },
+                InputMode = _ => RefreshNativeGeneralBattleLogin(),
             });
     }
 
@@ -48,12 +82,97 @@ public sealed partial class ClientHostGame
     public void RunNativeBattleLoginState() =>
         (_nativeBattleLoginState ?? throw new InvalidOperationException("일반 전투 로그인 상태 분배기 미준비")).Run();
 
+    /// <summary>원문 UberGump::ShowLoginProgress의 번역·%s 제거·%d 치환·현재 진행 창 표시다.</summary>
+    /// <param name="kind">현재 LocalMissionProgress 종류다.</param>
+    /// <param name="remaining">카운트다운 남은 초이며 다른 종류에서는 쓰지 않는다.</param>
+    /// <remarks>
+    /// 2026-12-05 1.786에서 State7/8/9/10과 13의 진행 안내를 실제 HostMissionLoading에 연결하려고 추가했다.
+    /// 주소 formatter 결과 대신 원문처럼 빈 %s를 지우고, %d만 정수 문자열로 바꾼 뒤 Cancel을 붙인다.
+    /// </remarks>
+    public void ShowNativeLoginProgress(LocalMissionProgress kind, int remaining)
+    {
+        string source = kind switch
+        {
+            LocalMissionProgress.MissionStarting => "Initializing.",
+            LocalMissionProgress.ReconnectStarting => "Game Server disconnected.  Reconnecting to new Game Server.",
+            LocalMissionProgress.ConnectingCountdown => "Connecting to Game Server %s - Countdown %d.",
+            LocalMissionProgress.ReconnectCountdown => "Reconnecting to Game Server %s - Countdown %d.",
+            LocalMissionProgress.ServerLost => "Connection to Game Server lost.",
+            LocalMissionProgress.ConnectingStarting => "Connecting to Game Server. %s",
+            LocalMissionProgress.Connecting => "Connecting to Game Server %s",
+            LocalMissionProgress.Reconnecting => "Reconnecting to Game Server %s",
+            LocalMissionProgress.Transferring => "Connected to server %s - Transferring.",
+            LocalMissionProgress.ReconnectTransferring => "Reconnecting to new Game Server. Transferring.",
+            LocalMissionProgress.MissionTransferring => "Starting Mission...",
+            _ => throw new ArgumentOutOfRangeException(nameof(kind), "현재 로그인 안내 종류 범위"),
+        };
+        string text = FormatNativeLoginProgressText(TranslateNativeChatText(source), remaining);
+        _ = ShowNativeLoginWaiting(text);
+    }
+
+    /// <summary>번역된 로그인 진행 문구에서 빈 %s를 지우고 %d를 남은 초로 바꾼다.</summary>
+    /// <param name="translated">현재 표시 부호화로 번역된 원문 문구다.</param>
+    /// <param name="remaining">%d에 넣을 정수다.</param>
+    /// <returns>원문처럼 두 치환만 마친 문구다.</returns>
+    /// <remarks>2026-12-05 1.786에서 UberGump::ShowLoginProgress의 치환 규칙을 검사 가능한 순수 경계로 분리했다.</remarks>
+    public static string FormatNativeLoginProgressText(string translated, int remaining)
+    {
+        ArgumentNullException.ThrowIfNull(translated);
+        int address = translated.IndexOf("%s", StringComparison.Ordinal);
+        string text = address >= 0 ? translated.Remove(address, 2) : translated;
+        int countdown = text.IndexOf("%d", StringComparison.Ordinal);
+        return countdown >= 0 ? text.Remove(countdown, 2).Insert(countdown, remaining.ToString(CultureInfo.InvariantCulture)) : text;
+    }
+
+    /// <summary>원문 State9의 지역 readonly Fort 이미지 27h 로그인 패킷을 만든다.</summary>
+    /// <param name="session">같은 일반 전투 Session이다.</param>
+    /// <returns>현재 구독자·이름·Fort 로그인 이미지로 작성한 완성 패킷 사본이다.</returns>
+    /// <remarks>2026-12-05 1.786에서 SendLogin의 실제 본체를 검사 가능한 경계로 분리했다. 파일 읽기·임시 Template 반납은 ReadLoginImage가 맡는다.</remarks>
+    public byte[] CreateNativeGeneralBattleLoginPacket(HostSession session)
+    {
+        RequireNativeGeneralBattleFortSession(session);
+        HostStartupScene startup = _startup ?? throw new InvalidOperationException("로그인 27h의 실제 VFS 없음");
+        string path = PrepareNativeMetaFortPath();
+        // 원문 템플릿 덤프는 같은 Client 레벨29 로그를 쓰며, 장치가 없으면 이미지 읽기가 거부된다.
+        session.Templates.BindDiagnosticLog((level, text) => WriteNativeDiagnosticLog(level, text));
+        FortImageData image = session.Templates.ReadLoginImage(path,
+            DataManagerFileRead.Bind(NativeMetaFortLoadHooks(), startup.Files, () => new WindowsBaseFileDevice()), _localState.BattleTerritory.Value);
+        int end = Array.IndexOf(session.HandleBuffer, (byte)0);
+        if (end < 0) throw new InvalidOperationException("로그인 27h 이름의 NUL 누락");
+        string handle = Encoding.Latin1.GetString(session.HandleBuffer, 0, end);
+        uint subscriber = session.Gameplay.Subscribers?.MySubscriber.Value ?? throw new InvalidOperationException("로그인 27h의 실제 구독자 없음");
+        return LocalMissionPackets.MakeLocalMissionLogin(subscriber, handle, image.Bytes()).Bytes().ToArray();
+    }
+
+    /// <summary>같은 완성 27h 패킷을 현재 서버9 연결에 실제 송신한다.</summary>
+    /// <param name="session">같은 일반 전투 Session이다.</param>
+    private void SendNativeGeneralBattleLoginPacket(HostSession session)
+    {
+        byte[] packet = CreateNativeGeneralBattleLoginPacket(session);
+        if (!session.CampaignTransport.SendMutable(9, packet)) throw new InvalidOperationException("로그인 27h의 실제 연결 송신 실패");
+        session.CampaignTransport.Flush();
+    }
+
+    /// <summary>현재 Template의 CoreData 섹션을 같은 저장소 Memory로 빌린다. 없는 섹션은 명시 실패한다.</summary>
+    /// <param name="session">같은 일반 전투 Session이다.</param>
+    /// <param name="owner">현재 Template 소유자다.</param>
+    private static Memory<byte> NativeGeneralBattleCoreSection(HostSession session, uint owner)
+    {
+        if (owner >= 9) throw new ArgumentOutOfRangeException(nameof(owner), "로그인 FortCore 소유자 범위");
+        FortTemplate template = session.Templates.Template(owner);
+        IReadOnlyList<string> names = FortTemplate.SectionNames;
+        // 원문 섹션 이름표와 같은 순서로 CoreData를 찾는다.
+        for (int index = 0; index < names.Count && index < template.Sections.Count; index++)
+            if (string.Equals(names[index], "CoreData", StringComparison.OrdinalIgnoreCase)) return template.Sections[index].Memory;
+        throw new InvalidOperationException("로그인 FortCore의 CoreData 섹션 없음");
+    }
+
     /// <summary>
     /// 같은 Session의 로그인 클라이언트 큰 효과를 실제 Game 장치로 만든다.
     /// </summary>
     /// <param name="session">같은 준비된 일반 전투 Session이다.</param>
     /// <returns>고정 수신 2b/67/81 등이 사용할 효과 묶음이다. 아직 결선하지 않은 갈래는 null로 남겨 도달 시 명시 실패한다.</returns>
-    /// <remarks>2026-12-05 1.785에서 H-1f3a3b3d의 나머지 클라이언트 효과 중 실제 장치가 있는 항목만 연결했다.</remarks>
+    /// <remarks>2026-12-05 1.785~1.786에서 나머지 클라이언트 효과 중 실제 장치가 있는 항목을 연결했다.</remarks>
     public MissionClientPacketHooks CreateNativeGeneralBattleLoginClientEffects(HostSession session)
     {
         RequireNativeGeneralBattleFortSession(session);
