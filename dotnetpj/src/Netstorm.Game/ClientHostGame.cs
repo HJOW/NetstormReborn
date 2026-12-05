@@ -595,7 +595,7 @@ public sealed partial class ClientHostGame : Game
         bool minimapBound = false;
         try
         {
-            session = new HostSession(_kernel, _gameRandom, _crtRandom, sharedSp: _spGlobals.Store, sharedCrtBox: _spCrtBox, sharedGameplay: _gameplay, sharedLists: _sidLists, pool: storage.Pool, sharedLocal: _localState, sharedConnections: _connections, sharedPlayerRecords: _gameplay.PlayerRecords, sharedProcessTime: _clientClock.GameTime, sharedPlayerProcesses: _surfaceGlobals.Processes, sharedTemplates: _stateResources.Templates, sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals);
+            session = new HostSession(_kernel, _gameRandom, _crtRandom, sharedSp: _spGlobals.Store, sharedCrtBox: _spCrtBox, sharedGameplay: _gameplay, sharedLists: _sidLists, pool: storage.Pool, sharedLocal: _localState, sharedConnections: _connections, sharedPlayerRecords: _gameplay.PlayerRecords, sharedProcessTime: _clientClock.GameTime, sharedPlayerProcesses: _surfaceGlobals.Processes, sharedTemplates: _stateResources.Templates, sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals, sharedConstruction: _surfaceGlobals.Construction);
             // 개발용일반미션의실제manager1을최초읽기의같은이미지/경로로설치한다. Native로그인의지연파일선택은별도부모에서연결한다.
             MissionFortSourceImage image = fort.SourceImage ?? throw new InvalidOperationException("현재미션의최초요새이미지미연결");
             session.Templates.InstallFile(1, fort.Fort, image.Image, image.FileName, types.Types.Count);

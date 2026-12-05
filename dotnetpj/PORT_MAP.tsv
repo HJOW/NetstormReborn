@@ -2820,3 +2820,5 @@ cpppj/src/o/RawWorldGeyser.cpp	Netstorm.Core/Original/RawWorldGeyser.cs	2ef238cf
 cpppj/src/o/RawWorldGeyser.h	Netstorm.Core/Original/RawWorldGeyser.cs	2ef238cf6d3d048012d3fb0eae3cc849c5d4e575	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.WorldGeyser.cs	798369eb46de2ba2c23119c185804a6c37822863	session
 cpppj/src/client/RawNormalTerrainWorldBinding.cpp	Netstorm.Client/Host/HostSession.WorldGeyser.cs	f7f58f5a19cffe2d0af94e6b484c0145be0e45e1	session
+cpppj/src/client/RawSurfaceWorld.cpp	Netstorm.Client/Host/HostSession.PeerWorldSync.cs	a7509bbc750503ddd6f2121303c2b0c532bf20a9	session
+cpppj/src/client/RawSurfaceWorld.h	Netstorm.Client/Host/HostSession.PeerWorldSync.cs	14fd017c3b6ca87880374e044e3ac00bf0575c2e	session

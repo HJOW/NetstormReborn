@@ -43,7 +43,7 @@ public sealed partial class ClientHostGame
                 sharedGameplay: _gameplay, sharedLists: _sidLists, pool: storage.Pool, sharedLocal: _localState, sharedConnections: _connections,
                 sharedPlayerRecords: _gameplay.PlayerRecords, adoptInitializedPlayers: true, sharedProcessTime: _clientClock.GameTime,
                 sharedPlayerProcesses: _surfaceGlobals.Processes, sharedTemplates: _stateResources.Templates,
-                sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals);
+                sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals, sharedConstruction: _surfaceGlobals.Construction);
             // 같은 준비 factory의 일반 Fort 허용 모드를 보관하며 뒤 Editor 값 변화로 다시 추정하지 않는다.
             if (battle is null) session.BindExistingEditorUiEntry(_gameplay.World.Editor == 0);
             else session.BindGeneralBattleEntry(battle);

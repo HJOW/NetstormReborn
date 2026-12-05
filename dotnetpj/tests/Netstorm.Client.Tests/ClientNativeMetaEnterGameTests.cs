@@ -7,7 +7,6 @@ using Netstorm.Assets;
 using Netstorm.Client.Display;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
-using Netstorm.Client.Input;
 using Netstorm.Client.Player;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
@@ -507,7 +506,44 @@ public sealed class ClientNativeMetaEnterGameTests
                 uint region = BinaryPrimitives.ReadUInt32LittleEndian(players.Span.Slice(2 * 180 + 0x78, 4));
                 Assert.True(region < battle.TerrainBinding.Islands.Count());
                 Assert.Equal(2u, battle.TerrainBinding.Islands.Owner(unchecked((int)region)));
-                if (zoneCase == 6) Assert.Contains(battle.SidLists.Temples.Items().ToArray(), sid => battle.Pool.Slot(checked((int)sid))[34] == 2);
+                if (zoneCase == 6)
+                {
+                    Assert.Contains(battle.SidLists.Temples.Items().ToArray(), sid => battle.Pool.Slot(checked((int)sid))[34] == 2);
+                    // 실제 내부 양끝의 Player1 대상 송신은 같은 Native writer/Registry의 전체 예약을 사용한다.
+                    battle.CampaignTransport.Connect(new byte[20], source.Tcp.ListeningPort()); Assert.Equal(0, battle.CampaignTransport.Poll());
+                    battle.CampaignTransport.Assign(-1, 1); players.Span[180 + 0x50] |= 1;
+                    var sync = gameplay.GameAux.SquidTransmission; int sent = 0; bool failSend = false;
+                    var registrations = new uint[] { 0x2c, 0x7a }.Select(type => transport.Dispatch.Registration(type)).ToArray();
+                    var observers = registrations.Select(row => (row.PacketObserver, row.Observer)).ToArray();
+                    // 두 실제 기본/압축 패킷 observer를 빌리고 기존 관찰 효과도 보존한다.
+                    for (int index = 0; index < registrations.Length; index++)
+                    {
+                        int selected = index;
+                        transport.Dispatch.ObservePacket(index == 0 ? 0x2cu : 0x7au, (packet, sending) =>
+                        {
+                            if (observers[selected].PacketObserver is { } previous) previous(packet, sending); else observers[selected].Observer?.Invoke(sending);
+                            if (sending == 0) return;
+                            Assert.Equal(2048, packet.Length); sent++; if (failSend) throw new IOException("실제 세계 동기화 송신 실패");
+                        });
+                    }
+                    try
+                    {
+                        int[] walkers = Enumerable.Range(5, battle.Pool.Capacity - 5).Where(sid => (battle.Pool.Slot(sid)[11] & 1) == 0 && (surface.Storage.Types[battle.Pool.Slot(sid)[10]].Flags2 & 0x10000) != 0).ToArray();
+                        Assert.NotEmpty(walkers); byte[][] positions = walkers.Select(sid => battle.Pool.Slot(sid).Slice(14, 8).ToArray()).ToArray();
+                        battle.SynchronizeGeneralBattlePeer(1); Assert.True(sent > 0); Assert.Empty(battle.WorldPackets);
+                        Assert.Equal(0u, sync.ClientSidAllowed); Assert.Equal(0u, sync.SameOwnerEnabled); Assert.Equal(1u, sync.SyncTarget);
+                        // 같은 실제 walker 좌표와 살아 있는 슬롯을 공간 재등록 뒤 확인한다.
+                        for (int index = 0; index < walkers.Length; index++) { Assert.Equal(positions[index], battle.Pool.Slot(walkers[index]).Slice(14, 8).ToArray()); Assert.Equal(0, battle.Pool.Slot(walkers[index])[11] & 1); }
+                        failSend = true; int beforeFailure = sent;
+                        Assert.Equal("실제 세계 동기화 송신 실패", Assert.Throws<IOException>(() => battle.SynchronizeGeneralBattlePeer(1)).Message);
+                        Assert.Equal(beforeFailure + 1, sent); Assert.Equal(1u, sync.ClientSidAllowed); Assert.Equal(1u, sync.SameOwnerEnabled); Assert.Equal(1u, sync.SyncTarget);
+                    }
+                    finally
+                    {
+                        // 현재 검사 observer만 반납하고 실패 접두의 실제 전역은 정상화하지 않는다.
+                        for (int index = 0; index < registrations.Length; index++) { registrations[index].PacketObserver = observers[index].PacketObserver; registrations[index].Observer = observers[index].Observer; }
+                    }
+                }
             }
             if (zoneCase is not (8 or 9 or 12 or 13)) Assert.True(battle.TerrainBinding.Islands.Count() > beforeIslands);
             if (zoneCase is not (8 or 9 or 12 or 13)) Assert.Contains(surface.Storage.Hash.BorrowEntries(0), sid => sid != 0);

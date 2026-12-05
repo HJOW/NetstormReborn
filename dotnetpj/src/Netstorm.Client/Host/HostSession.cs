@@ -126,7 +126,8 @@ public sealed partial class HostSession
     /// <param name="sharedTemplates">같은Client의실제manager9개와헤더를빌린다. 독립호출만Session수명의소유자를만든다.</param>
     /// <param name="sharedSurface">장기 Client의 실제 저장소다. 준비 상태와 장부·Graph·모드·깊이를 초기화 없이 빌리며 같은 Template/Kernel/Pool/목록/Host만 허용한다.</param>
     /// <param name="sharedWorldFrames">첫 메뉴 전에 준비한 동일 물리 프레임 배열이다. 빌린 표는 세션에서 다시 채우지 않는다.</param>
-    public HostSession(Kernel kernel, GameRandom game, CrtRandom crt, int poolCapacity = 0, RawSpStore? sharedSp = null, UIntBox? sharedCrtBox = null, ClientGameplayGlobals? sharedGameplay = null, RawStateSidLists? sharedLists = null, RawSidPool? pool = null, ClientLocalStateGlobals? sharedLocal = null, ClientConnectionGlobals? sharedConnections = null, ClientPlayerRecords? sharedPlayerRecords = null, bool adoptInitializedPlayers = false, DoubleBox? sharedProcessTime = null, RawProcessHostStorage? sharedPlayerProcesses = null, CampaignTemplateStorage? sharedTemplates = null, RiftTypeFrames[]? sharedWorldFrames = null, ClientSurfaceGlobals? sharedSurface = null)
+    /// <param name="sharedConstruction">실제 Game이 명시한 같은 장기 Native 건설 소유자다. 독립/부분 조립 입력은 미설치 장치를 조회하지 않고 기존 지역 배치 상태를 유지한다.</param>
+    public HostSession(Kernel kernel, GameRandom game, CrtRandom crt, int poolCapacity = 0, RawSpStore? sharedSp = null, UIntBox? sharedCrtBox = null, ClientGameplayGlobals? sharedGameplay = null, RawStateSidLists? sharedLists = null, RawSidPool? pool = null, ClientLocalStateGlobals? sharedLocal = null, ClientConnectionGlobals? sharedConnections = null, ClientPlayerRecords? sharedPlayerRecords = null, bool adoptInitializedPlayers = false, DoubleBox? sharedProcessTime = null, RawProcessHostStorage? sharedPlayerProcesses = null, CampaignTemplateStorage? sharedTemplates = null, RiftTypeFrames[]? sharedWorldFrames = null, ClientSurfaceGlobals? sharedSurface = null, ClientConstructionGlobals? sharedConstruction = null)
     {
         ArgumentNullException.ThrowIfNull(kernel);
         ArgumentNullException.ThrowIfNull(game);
@@ -135,7 +136,9 @@ public sealed partial class HostSession
             throw new ArgumentException("동일188슬롯의실제프레임표필요", nameof(sharedWorldFrames));
         ValidateSharedSurface(sharedSurface, kernel, sharedGameplay, sharedLists, pool, sharedPlayerProcesses, sharedTemplates, sharedProcessTime, sharedLocal, sharedConnections);
         _surfaceStorage = sharedSurface?.Storage;
-        _placementOwner = sharedSurface is not null && sharedSurface.Storage.UsesNativeTransmissionDevices() ? sharedSurface.Construction : null;
+        if (sharedConstruction is not null && (sharedSurface is null || !sharedSurface.Storage.UsesNativeTransmissionDevices() || !ReferenceEquals(sharedConstruction, sharedSurface.Construction)))
+            throw new ArgumentException("공유 배치의 같은 실제 Native 건설 소유자 필요", nameof(sharedConstruction));
+        _placementOwner = sharedConstruction;
         // 현재 Builder/섬/표면 조회는 장기 Storage와 같은 물리를 빌리며 준비된 내용을 초기화하지 않는다.
         World = _surfaceStorage?.Chunks ?? new ChunkMap();
         IslandRecords = _surfaceStorage?.Islands.Records ?? new byte[RawIslandStorage.Bytes];
@@ -759,12 +762,12 @@ public sealed partial class HostSession
     /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다. 바인딩·생성 연결은 다음 단위다.</remarks>
     public TerrainContextGlobals TerrainGlobals { get; } = new();
 
-    /// <summary>Native에서는 같은 건설 전역의 현재 배치 상태를 빌리고 독립 입력에서는 지역 상태를 사용한다.</summary>
+    /// <summary>실제 Game이 명시한 같은 건설 전역의 현재 배치 상태를 빌리고 독립/부분 조립 입력에서는 지역 상태를 사용한다.</summary>
     /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다. 바인딩·생성 연결은 다음 단위다.</remarks>
     public FortRandomPlacementState PlacementState => _placementOwner?.RandomPlacementState() ?? _independentPlacementState;
     /// <summary>Native 단일 배치/지형/Farm이 공유하는 실제 장기 Client owner다.</summary>
     private readonly ClientConstructionGlobals? _placementOwner;
-    /// <summary>기존 독립 입력만 사용하는 지역 배치 상태다.</summary>
+    /// <summary>기존 독립/부분 조립 입력만 사용하는 지역 배치 상태다.</summary>
     private readonly FortRandomPlacementState _independentPlacementState = new();
 
     /// <summary>세션이 소유한 수명 긴 초기 캐시 상태다. 기본 섬·경계·장식 타입과 지역 없음 값을 둔다.</summary>

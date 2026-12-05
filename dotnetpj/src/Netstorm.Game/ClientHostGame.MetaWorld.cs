@@ -42,7 +42,7 @@ public sealed partial class ClientHostGame
                 sharedGameplay: _gameplay, sharedLists: _sidLists, pool: storage.Pool, sharedLocal: _localState,
                 sharedConnections: _connections, sharedPlayerRecords: _gameplay.PlayerRecords, adoptInitializedPlayers: true,
                 sharedProcessTime: _clientClock.GameTime, sharedPlayerProcesses: _surfaceGlobals.Processes,
-                sharedTemplates: _stateResources.Templates, sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals);
+                sharedTemplates: _stateResources.Templates, sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals, sharedConstruction: _surfaceGlobals.Construction);
             // 메타 객체의 실제 공장·지형·가상 삭제와 현재 표면을 같은 Session에 연결한다.
             session.BuildTerrainPopDevices(storage.Types, assets.Shapes, storage.FactoryExecutor(), storage.Hash, storage.Spots);
             session.BuildFortObjectDevices(storage.Types, assets.Frames); session.BuildWorldGraphDevices(storage.Types);

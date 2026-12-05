@@ -101,6 +101,7 @@ public sealed partial class HostSession
             SendPlayer = (owner, target) => writers.Metadata.SendPlayer(owner, unchecked((int)target)), SendFortMetadata = target => writers.Metadata.SendMetadata(unchecked((int)target)),
             SendFort = (owner, target, count) => { _ = writers.Forts.SendFort(owner, unchecked((int)target), count); },
             SendSettings = target => writers.Settings.Send(unchecked((int)target)), RestoreCoreData = Restore, MakeBattleIsland = BuildGeneralBattleIsland,
+            SynchronizePeer = SynchronizeGeneralBattlePeer,
             CheckingAssertions = () => AiChecking.Read() != 0,
         });
         client = new(PlayerRecords, effects.Participation, Sp, new()
