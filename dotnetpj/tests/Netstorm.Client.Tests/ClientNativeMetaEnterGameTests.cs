@@ -322,6 +322,7 @@ public sealed class ClientNativeMetaEnterGameTests
                     var canonical = transport.Dispatch.SnapshotReceiver(0x6e); uint resultBeforeLogin = resources.Music.ResultState;
                     int configQueries = 0, wallQueries = 0;
                     startup.Configuration.SetInt("loginTimeout", 47);
+                    game.PrepareNativeBattleLoginState(battle); var clientEffects = game.CreateNativeGeneralBattleLoginClientEffects(battle);
                     var services = new HostGeneralBattleLoginServices
                     {
                         Participation = party, RequestPhase = resources.Music.ResultStateBox, Outpost = () => Field<ClientChallengeGlobals>("_challengeGlobals").Current,
@@ -333,7 +334,7 @@ public sealed class ClientNativeMetaEnterGameTests
                             Assert.Equal(7u, kind); Assert.Equal(1u, owner); Assert.Equal(2u, parameter); allianceNotices++;
                             game.NativeWarnings.BattleStatus((int)kind, (int)owner, (int)parameter);
                         },
-                        Client = new() { PlayerNotice = (_, _, _) => throw new IOException("동맹이 일반 참가자 알림 슬롯을 사용함") },
+                        Client = clientEffects with { PlayerNotice = (_, _, _) => throw new IOException("동맹이 일반 참가자 알림 슬롯을 사용함") },
                         Timer = game.CreateNativeGeneralBattleLoginTimerEffects(battle),
                     };
                     // 같은 배열을 가진 다른 효과 부모는 준비 래치/전역을 쓰기 전에 거부한다.
@@ -351,6 +352,25 @@ public sealed class ClientNativeMetaEnterGameTests
                     double beforeStart = surface.WallSeconds(); login.Timer.Run(true); double afterStart = surface.WallSeconds();
                     Assert.Equal(47, login.Timeout.Value); Assert.InRange(local.LoginEnd.Value, beforeStart + 47, afterStart + 47);
                     Assert.Equal(1, configQueries); Assert.Equal(1, wallQueries); Assert.Equal(resultBeforeLogin, resources.Music.ResultState);
+                    // 28h 응답이 같은 RunState를 거쳐 로그인 상태18/17을 원문 순서로 확정한다.
+                    byte[] phaseBlob = local.State.Phase.ToArray(), currentBlob = local.State.Current.ToArray(), nextBlob = local.State.Next.ToArray();
+                    uint sourceBeforeState = local.SourceType.Value;
+                    try
+                    {
+                        byte[] reply = new byte[18]; reply[0] = 1; reply[1] = 0x28; reply[2] = 18;
+                        BinaryPrimitives.WriteUInt16LittleEndian(reply.AsSpan(4), 10); BinaryPrimitives.WriteUInt16LittleEndian(reply.AsSpan(6), 0x4e);
+                        reply[8] = 1; reply[9] = 0; BinaryPrimitives.WriteUInt32LittleEndian(local.State.Phase.Span, 16);
+                        battle.ReceiveFixedLoginPacket(0x004b8940u, 1, null, reply);
+                        Assert.Equal(18u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span)); Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Current.Span));
+                        Assert.Equal(0u, local.SourceType.Value); Assert.Equal(3u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
+                        Assert.Contains("Reconnection denied", Encoding.Latin1.GetString(diagnostics.ToArray()));
+                        // 수락 응답은 즉시14를 같은 Run에서 확정한다.
+                        currentBlob.CopyTo(local.State.Current.Span); nextBlob.CopyTo(local.State.Next.Span); BinaryPrimitives.WriteUInt32LittleEndian(local.State.Phase.Span, 16);
+                        reply[9] = 1; battle.ReceiveFixedLoginPacket(0x004b8940u, 1, null, reply);
+                        Assert.Equal(14u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span));
+                        Assert.Contains("Reconnection accepted", Encoding.Latin1.GetString(diagnostics.ToArray()));
+                    }
+                    finally { phaseBlob.CopyTo(local.State.Phase.Span); currentBlob.CopyTo(local.State.Current.Span); nextBlob.CopyTo(local.State.Next.Span); local.SourceType.Value = sourceBeforeState; }
                 }
             }
             if (zoneCase is 6 or 8 or 9 or 10 or 11 or 12 or 13)
