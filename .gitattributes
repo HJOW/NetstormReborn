@@ -2955,3 +2955,11 @@ elecpj/tools/general-battle-begin-probe.cpp text eol=lf
 elecpj/tools/general-battle-begin-oracle.mjs text eol=lf
 elecpj/tools/general-battle-begin-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/general-battle-login-begin-support.mjs text eol=lf
+
+# E1769 자기 일반 Fort의 실제 CPP 몸체/하위 물리 전체 관측 출처다.
+elecpj/tests/fixtures/general-battle-local-fort-cpp-20261205.jsonl -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/general-battle-local-fort-cpp-20261205.jsonl.json text eol=lf
+elecpj/tools/general-battle-local-fort-probe.cpp text eol=lf
+elecpj/tools/general-battle-local-fort-oracle.mjs text eol=lf
+elecpj/tools/general-battle-local-fort-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/general-battle-local-fort-support.mjs text eol=lf

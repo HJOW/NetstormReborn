@@ -182,6 +182,8 @@ export class RawCampaignSessionLoginFront {
         const selected = this.#selectFortFile(); if (!selected?.fileName) throw new Error('미션 파일 선택기의 실제 파일 이름 누락');
         o.templateStorage.loadFile(owner, {}, selected.fileName, this.#fortFileHooks(selected));
     }
+    // 호스트별 로그인 부모가 같은 실제 파일 선택/manager 읽기를 빌린다. 파일 정책과 소유 검사는 공통 경로를 따른다.
+    reloadFortForLogin(owner) { return this.#reloadFort(owner); }
     // 실제 선택 파일은 지역 Template를 읽어 다섯 섹션만 송신하며 독립 입력은 현재 manager 이미지를 사용한다.
     #sendLogin() {
         const o = this.#live(); let image;
@@ -318,6 +320,16 @@ export class RawCampaignSessionLoginFront {
             cachedCoreData: core.cached(), zoneAddress: local.zone(), battleOptions: o.battleOptions, currentHandle: o.handle, hidden: o.hiddenPlayers,
         };
     }
+    // 호스트별 일반 Fort 장치를 선택한다. 기본 미션 부모는 기존 범위 오류를 그대로 유지한다.
+    clientFortDevices() {
+        this.#live();
+        return {
+            localFort: () => { throw new Error('일반 전투 Fort는 웹 후속 스커미시 단계'); },
+            openFortImage: () => { throw new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖'); },
+            readFortImage: () => { throw new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖'); },
+            buildFort: () => { throw new Error('스커미시 전투섬 생성은 후속 단계'); },
+        };
+    }
     // 서버 준비 뒤 클라이언트의 실제 패킷 몸체를 같은 현재 owner에 연결한다. 수신기 등록은 후속이다.
     bindClient() {
         const o = this.#live(), effects = this.#effects;
@@ -327,10 +339,7 @@ export class RawCampaignSessionLoginFront {
             clock: effects.clock, wallSeconds: effects.wallSeconds, runState: () => this.state.run(), resetCamera: o.services.install.resetCamera, refreshSp: o.services.refreshSp ?? effects.refresh,
             observerAssertion: (expression, file, line) => o.world.storage.assertDisplay(expression, file, line),
             outpostOptions: effects.metaBattleOptions, reconnectUi: effects.reconnectUi,
-            localFort: () => { throw new Error('일반 전투 Fort는 웹 후속 스커미시 단계'); },
-            openFortImage: () => { throw new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖'); },
-            readFortImage: () => { throw new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖'); },
-            buildFort: () => { throw new Error('스커미시 전투섬 생성은 후속 단계'); },
+            ...this.clientFortDevices(),
             updateRange: () => this.options.updateRange(), requiredEnergy: () => this.options.typeCost(),
             setEnergyType: (value) => this.options.setSelectedTypeCost(value), readOptionValue: () => this.options.currentValue(),
             addChat: o.services.ai.participation.addChat, playerUiBusy: effects.playerUiBusy, playerNotice: effects.playerNotice,
