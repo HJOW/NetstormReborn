@@ -57,6 +57,34 @@ public sealed class EditorCatalogWorkspaceTests
         });
     }
 
+    /// <summary>
+    /// 이관 안내 판정과 진행률이 실제 복사 파일만 세고 4개마다·마지막에서 갱신되는지 검사한다.
+    /// 2026-12-05 1.792에서 DN-EDLOAD-2 계약의 판정/분모를 추가하며 넣었다.
+    /// </summary>
+    [Fact]
+    public void ImportProgressCountsOnlyActualCopiesAndNeedsImportHasNoSideEffects()
+    {
+        using var temp = new EditorTempRoot();
+        // 원본7개 중 F1은 사용자가 이미 만든 작업본이라 복사 분모에서 빠진다.
+        for (int index = 1; index <= 7; index++) temp.Seed($"d/F{index}.fort", Image((byte)index));
+        string workFolder = Path.Combine(temp.Work, "d"); Directory.CreateDirectory(workFolder);
+        File.WriteAllBytes(Path.Combine(workFolder, "F1.fort"), Image(0));
+        // 판정만으로는 작업본 디렉터리를 만들지 않는다.
+        using (var fresh = new EditorTempRoot())
+        {
+            fresh.Seed("d/F1.fort", Image(1));
+            using var probe = Open(fresh);
+            Assert.True(probe.NeedsImport("d/*.fort")); Assert.False(Directory.Exists(fresh.Work));
+        }
+        using var workspace = Open(temp);
+        var progress = new List<(int Done, int Total)>();
+        workspace.SetImportProgress((done, total) => progress.Add((done, total)));
+        workspace.ImportDisk("d/*.fort");
+        Assert.Equal(new[] { (0, 6), (4, 6), (6, 6) }, progress);
+        // 두 번째 호출은 완료 상태라 안내/복사가 없다.
+        progress.Clear(); workspace.ImportDisk("d/*.fort"); Assert.Empty(progress); Assert.False(workspace.NeedsImport("d/*.fort"));
+    }
+
     /// <summary>구분자만 통일한다. "."·".." 후보나 물리 파일명은 바꾸지 않는다.</summary>
     private static string[] Slash(IEnumerable<string> paths) => paths.Select(path => path.Replace('\\', '/')).ToArray();
 

@@ -21,6 +21,8 @@ public sealed class EditorCatalogWorkspace : IDisposable
     private readonly EditorCatalogLedger _ledger;
     /// <summary>원본 loose 디스크 열거와 등록 아카이브 읽기를 빌려 주는 읽기 전용 원본 파일 시스템이다.</summary>
     private readonly GameFileSystem _source;
+    /// <summary>현재 이관의 진행률 콜백이다. 표시하지 않는 호출은 null이다.</summary>
+    private Action<int, int>? _importProgress;
 
     /// <summary>
     /// 원본 파일 시스템과 작업 루트를 정한다. 생성은 경로만 검증하고 장부·잠금·작업본은 첫 실제 사용 전에는 만들지 않는다.
@@ -65,25 +67,28 @@ public sealed class EditorCatalogWorkspace : IDisposable
     /// </summary>
     /// <param name="key">작업본 기준 상대 키.</param>
     /// <param name="archive">명시적으로 설치할 아카이브 내용. 없으면 null.</param>
-    private void Import(string key, byte[]? archive = null)
+    /// <returns>실제 파일 복사를 수행했으면 참이다. 디렉터리 생성·기존 작업본·Pending 복구는 거짓이다.</returns>
+    /// <remarks>2026-12-05 1.792에서 DN-EDLOAD-2 진행률 분모를 위해 복사 여부를 돌려주도록 확장했다. 복사/장부 순서는 바꾸지 않았다.</remarks>
+    private bool Import(string key, byte[]? archive = null)
     {
         uint found = _ledger.State(key); string target = _files.ResolvePath(key);
         bool exists = File.Exists(target) || Directory.Exists(target);
         if (found != 0)
         {
-            if (found == 2) return;
+            if (found == 2) return false;
             if (!exists) throw new InvalidOperationException("편집 이관 중단 Pending 항목의 작업본이 없습니다:" + key);
-            _ledger.SetState(key, 2); return;
+            _ledger.SetState(key, 2); return false;
         }
         // 장부에 없지만 사용자가 이미 만든 작업본은 원본 복사 없이 완료로 기록한다.
-        if (exists) { _ledger.SetState(key, 2); return; }
+        if (exists) { _ledger.SetState(key, 2); return false; }
         string physical = SourcePath(key); bool isDirectory = Directory.Exists(physical), present = isDirectory || File.Exists(physical);
-        if (!present && archive is null) return;
+        if (!present && archive is null) return false;
         _ledger.SetState(key, 1);
+        bool copied = false;
         if (present && isDirectory) _files.EnsureDirectory(key);
-        else if (present) _files.CopyMissing(physical, key);
+        else if (present) { _files.CopyMissing(physical, key); copied = true; }
         else _files.PreparePath(key, archive!);
-        _ledger.SetState(key, 2);
+        _ledger.SetState(key, 2); return copied;
     }
 
     /// <summary>
@@ -98,18 +103,72 @@ public sealed class EditorCatalogWorkspace : IDisposable
     /// 만들어 OS의 "."·".." 후보를 실제로 열거하게 한다. 명시 부재는 기록하지 않는다.
     /// </summary>
     /// <param name="configuredPattern">폴더에는 와일드카드가 없는 패턴.</param>
+    /// <remarks>
+    /// 2026-12-05 1.792에서 DN-EDLOAD-2 계약을 반영했다. 안내가 필요할 때만 복사 전0%를 알리고, 실제 파일 복사 성공4개마다
+    /// 또는 마지막 잔여에서 진행률을 갱신한다. 판정/복사/장부 순서는 바꾸지 않는다.
+    /// </remarks>
     public void ImportDisk(string configuredPattern)
     {
         string pattern = Key(configuredPattern); string name = Path.GetFileName(pattern);
         string parent = Path.GetDirectoryName(pattern)?.Replace('\\', '/') ?? "", folder = parent.Length == 0 ? "." : parent;
         if (HasWildcard(name) && Directory.Exists(SourcePath(folder))) _files.EnsureDirectory(folder);
-        // 원본 loose 디스크 열거 결과마다 장부를 거쳐 한 번씩 이관한다. 점 두 후보는 복사하지 않는다.
+        // 점 두 후보를 제외한 실제 원본 항목과 이번에 실제 복사할 파일 수를 먼저 센다.
+        var keys = new List<string>();
         foreach (string path in _source.MatchDisk(pattern))
         {
             string leaf = Path.GetFileName(path.Replace('\\', '/'));
             if (leaf is "." or "..") continue;
-            Import(Key(path));
+            keys.Add(Key(path));
         }
+        bool needs = false; int total = 0;
+        foreach (string key in keys)
+        {
+            if (_ledger.State(key) != 2) needs = true;
+            if (WouldCopy(key)) total++;
+        }
+        Action<int, int>? progress = _importProgress;
+        if (needs && progress is not null) progress(0, total);
+        int copied = 0;
+        // 원본 loose 디스크 열거 순서대로 장부를 거쳐 한 번씩 이관한다.
+        foreach (string key in keys)
+        {
+            if (!Import(key)) continue;
+            copied++;
+            if (progress is not null && (copied % 4 == 0 || copied == total)) progress(copied, total);
+        }
+    }
+
+    /// <summary>현재 원본 패턴에 아직 완료되지 않은 실제 항목이 있는지 복사·장부 변경 없이 판정한다.</summary>
+    /// <param name="configuredPattern">폴더에는 와일드카드가 없는 패턴.</param>
+    /// <returns>안내가 필요하면 참이다. Pending/기존 작업본도 완료 전이므로 참이다.</returns>
+    /// <remarks>2026-12-05 1.792에서 DN-EDLOAD-2의 "이관이 필요할 때만 표시" 판정을 위해 추가했다.</remarks>
+    public bool NeedsImport(string configuredPattern)
+    {
+        string pattern = Key(configuredPattern);
+        // 폴더 생성이나 Import를 하지 않고 원본 열거와 장부 조회만 한다.
+        foreach (string path in _source.MatchDisk(pattern))
+        {
+            string leaf = Path.GetFileName(path.Replace('\\', '/'));
+            if (leaf is "." or "..") continue;
+            if (_ledger.State(Key(path)) != 2) return true;
+        }
+        return false;
+    }
+
+    /// <summary>이번 이관의 진행률 콜백을 설정한다. null이면 다음 호출부터 알리지 않는다.</summary>
+    /// <param name="progress">완료 파일 수/실제 복사 대상 수를 받는 콜백이다.</param>
+    /// <remarks>2026-12-05 1.792에서 DN-EDLOAD-2 표시 장치가 같은 이관 진행을 받도록 추가했다.</remarks>
+    public void SetImportProgress(Action<int, int>? progress) => _importProgress = progress;
+
+    /// <summary>장부/작업본/원본 상태로 이번 ImportDisk가 실제 파일 복사를 할 키인지 판정한다.</summary>
+    /// <param name="key">작업본 기준 상대 키.</param>
+    private bool WouldCopy(string key)
+    {
+        if (_ledger.State(key) != 0) return false;
+        string target = _files.ResolvePath(key);
+        if (File.Exists(target) || Directory.Exists(target)) return false;
+        string physical = SourcePath(key);
+        return File.Exists(physical) && !Directory.Exists(physical);
     }
 
     /// <summary>

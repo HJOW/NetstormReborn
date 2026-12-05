@@ -36,10 +36,12 @@ public sealed class HostEditorSelection : IDisposable
     /// </summary>
     /// <param name="sharedTemplates">실제Client의직렬화버전/이름표를목록의두임시manager가함께빌린다. null인독립호출만자체owner를쓴다.</param>
     /// <param name="fortNames">실제 Client 장기 이름 owner다. 독립 호출만 새 owner를 만든다.</param>
-    public HostEditorSelection(HostStartupScene startup, ScriptStringRing strings, Action<string> tell, uint[]? next = null, EditorCatalogWorkspace? workspace = null, CampaignTemplateStorage? sharedTemplates = null, ClientFortGlobals? fortNames = null)
+    public HostEditorSelection(HostStartupScene startup, ScriptStringRing strings, Action<string> tell, uint[]? next = null, EditorCatalogWorkspace? workspace = null, CampaignTemplateStorage? sharedTemplates = null, ClientFortGlobals? fortNames = null, EditorImportLoading? importLoading = null)
     {
         _startup = startup; _strings = strings; _tell = tell; State = new FortSelectionGlobals(next); FortNames = fortNames ?? new();
         Workspace = workspace ?? new EditorCatalogWorkspace(startup.Files);
+        _importLoading = importLoading;
+        if (importLoading is not null) Workspace.SetImportProgress(importLoading.Progress);
         string language = startup.Configuration.Configuration.Get("currentLanguage") ?? "english";
         byte[]? bytes = startup.Files.TryReadAllBytes("d/xlat." + language);
         var translation = bytes == null ? null : Netstorm.Assets.XlatTable.FromFileBytes(bytes);
@@ -55,7 +57,14 @@ public sealed class HostEditorSelection : IDisposable
             AllocationBytes = ClientAllocationBytes.ReadCurrent,
             UserName = () => UserName,
             Translate = text => translation?.Translate(text) ?? text,
-            EnumeratePaths = Workspace.Enumerate,
+            EnumeratePaths = pattern =>
+            {
+                // 최초 Edit 이관이 필요할 때만 같은 로딩 창을 열고, 끝나면 해당 창만 닫는다.
+                bool needs = Workspace.NeedsImport(pattern);
+                if (needs) _importLoading?.Start();
+                try { return Workspace.Enumerate(pattern); }
+                finally { if (needs) _importLoading?.Close(); }
+            },
             ReadFile = Workspace.Read
         });
         // 5차: Edit 목록 개수 제한(원문 50)을 없앤다. 긴 목록은 50행 창으로 스크롤한다.
@@ -78,6 +87,8 @@ public sealed class HostEditorSelection : IDisposable
         int length = Encoding.UTF8.GetBytes(text, target); target[length] = 0;
     }
 
+    /// <summary>최초 Edit 이관 표시 장치다. 없으면 기존처럼 목록만 만든다.</summary>
+    private readonly EditorImportLoading? _importLoading;
     /// <summary>작업본 장부 잠금을 반납한다. 기록된 장부와 작업본은 보존한다.</summary>
     public void Dispose() => Workspace.Dispose();
 

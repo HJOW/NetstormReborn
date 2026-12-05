@@ -2849,3 +2849,5 @@ cpppj/src/client/ClientDiagnostics.cpp	Netstorm.Game/ClientHostGame.Diagnostics.
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.BattleLoginClient.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.AiCommands.cs	d46d19343b6a1a0138f8dcfd700a2e707c997c7a	port
 cpppj/src/client/TutorialObjectiveCatalog.inc	Netstorm.Client/Mission/TutorialObjectiveCatalog.cs	b4b434534b43769a6c0030b882a27bae5b5762bf	port
+cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/EditorImportLoading.cs	d46d19343b6a1a0138f8dcfd700a2e707c997c7a	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.EditorImportLoading.cs	d46d19343b6a1a0138f8dcfd700a2e707c997c7a	port
