@@ -87,10 +87,10 @@ export function bindCompositeCampaignTransport(transport, sessionOwner) {
     // 다른 하위 전송의 노드 주소도 현재 ID 검증을 거친다.
     services.address = (id) => transport.address(id);
     services.peerAddress = (id) => campaignPeerAddressText(services.address(id));
-    services.serve = (port) => { transport.serve(port); };
-    services.listen = (port) => { transport.listenLan(port); };
-    services.connect = (address, port) => { transport.connect(address, port); };
-    services.connectPeerText = (address, port) => { transport.connectPeerText(address, port); };
+    services.serve = (port) => transport.serve(port); // 선택된 실제 장치의 완료를 외부 부모가 그대로 기다릴 수 있다.
+    services.listen = (port) => transport.listenLan(port); // 선택된 실제 장치의 완료를 외부 부모가 그대로 기다릴 수 있다.
+    services.connect = (address, port) => transport.connect(address, port); // 선택된 실제 장치의 완료를 외부 부모가 그대로 기다릴 수 있다.
+    services.connectPeerText = (address, port) => transport.connectPeerText(address, port); // 선택된 실제 장치의 완료를 외부 부모가 그대로 기다릴 수 있다.
     services.assign = (pending, owner) => { transport.assign(pending, owner); };
     services.flush = () => { transport.flush(); };
     services.peer = (owner) => transport.peer(owner);

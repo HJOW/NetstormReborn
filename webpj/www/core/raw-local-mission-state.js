@@ -202,22 +202,32 @@ export class RawLocalMissionState {
     // 사용: await state.pollAsync(assertCurrent). 메타 선행 효과→next 복사→큰 부모 완료→공통 확정을 같은 순서로 실행한다.
     pollAsync(assertCurrent) { return this.#beginAsync(true, assertCurrent); }
 
+    // 실제 현재7의 외부 몸체만 기다리며 기존 공통 확정과 즉시 요청 실행기를 공유한다.
+    runStartingAsync(body, assertCurrent) {
+        if (this.#state.current[0] !== 7 || typeof body !== 'function') throw new Error('실제 State7 비동기 몸체/현재 상태 계약 오류');
+        return this.#beginAsync(false, assertCurrent, body);
+    }
+    // 실제 next7을 한 번 복사한 뒤 같은 외부 몸체 완료를 기다린다. 다른 상태를7로 만들지 않는다.
+    pollStartingAsync(body, assertCurrent) {
+        if (this.#state.next[0] !== 7 || typeof body !== 'function') throw new Error('실제 next7/비동기 부모 몸체 계약 오류');
+        return this.#beginAsync(true, assertCurrent, body);
+    }
     // 재진입·미연결 수명 검사는 어떤 Poll/Run 쓰기보다 먼저 수행한다.
-    #beginAsync(polling, assertCurrent) {
+    #beginAsync(polling, assertCurrent, starting = null) {
         if (this.#running) throw new Error('상태실행중동기수신재진입: 실제수신큐를사용해야함');
         if (typeof assertCurrent !== 'function') throw new TypeError('비동기상태의현재소유자검사미연결');
         this.#running = this.#asynchronous = true;
-        return this.#runAsyncBody(polling, assertCurrent);
+        return this.#runAsyncBody(polling, assertCurrent, starting);
     }
 
     // 대기 전후 같은 다섯 물리 블록을 빌린다. 외부 부모는 자기 OS 대기 뒤 쓰기도 같은 수명 검사로 보호해야 한다.
-    async #runAsyncBody(polling, assertCurrent) {
+    async #runAsyncBody(polling, assertCurrent, starting) {
         let steps = null; // 실제 Run을 선택한 경우에만 공통 실행기를 소유한다.
         try {
             assertOwner(assertCurrent);
             const state = this.#state, names = ['old', 'phase', 'immediate', 'current', 'next'], blocks = names.map((name) => state[name]); // 유효한 현재 Client의 실제 저장소 정체성만 보관한다.
             if (polling && !this.#preparePoll()) return;
-            steps = this.#runSteps(null);
+            steps = this.#runSteps(starting);
             // 동기 효과는 같은 호출 안에서 진행하고 실제 Promise를 만난 위치에서만 양보한다.
             for (let item = steps.next(); !item.done;) {
                 let stopped = item.value; // 큰 부모의 원문 early return 여부이며 일반 상태는 false다.

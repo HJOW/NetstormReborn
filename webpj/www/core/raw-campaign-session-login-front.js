@@ -378,9 +378,9 @@ export class RawCampaignSessionLoginFront {
             });
         } catch (error) { this.dispose(); throw error; }
     }
-    // 원본 Begin의 미션 Zone과 현재 연결 장치를 설치하고 준비된 State7 또는 독립 State8을 실행한다.
-    begin(parentRunning = false) {
-        const o = this.#live(), local = o.localStateGlobals, blocks = local.state(), effects = this.#effects;
+    // 등록을 마친 같은 Login 장치/owner와 연결 앞단을 준비한다. 명시 설치도 같은 실제 효과 묶음만 빌린다.
+    prepareBegin() {
+        const o = this.#live(), local = o.localStateGlobals;
         if (!this.#registered) throw new Error('Login 시작의 실제 수신 등록 전제 누락');
         if (!o.services.subscriberGlobals) { o.globals.loginSubscriber = o.services.missionSubscriber ?? 1; o.globals.mySubscriber = o.globals.loginSubscriber; }
         o.connectionAssign = (pending, owner) => {
@@ -394,6 +394,11 @@ export class RawCampaignSessionLoginFront {
         };
         o.services.ai.localTransport = () => { this.#live(); return local.simulconnect().value; };
         o.services.carrierRequest = (target, packet) => this.#send(target, packet, false);
+        return { owner: o, effects: this.#effects };
+    }
+    // 원본 Begin의 미션 Zone을 설치하고 준비된 State7 또는 독립 State8을 실행한다.
+    begin(parentRunning = false) {
+        const { owner: o, effects } = this.prepareBegin(), local = o.localStateGlobals, blocks = local.state();
         const request = o.services.missionFortRequest;
         if (o.services.adoptInitializedPlayers && !request) throw new Error('실제 Client 미션의 State7 요청 누락');
         if (request) {
@@ -510,14 +515,16 @@ export class RawCampaignSessionLoginFront {
             get currentCoreData() { return o.coreDataGlobals.current; }, set currentCoreData(value) { o.coreDataGlobals.current = value; },
             get cachedCoreData() { return o.coreDataGlobals.cached(); },
         };
+        let completion; // 마지막 Serve 장치의 실제 완료를 외부 부모에게 그대로 돌려준다.
         const hooks = {
             loginTimeout: () => this.#need('configInt', 'Zone 로그인 제한')('loginTimeout', 30),
             seconds: () => this.#need('wallSeconds', 'Zone 벽시각')(),
             storeName: (subscriber, name, storage) => sanitizeMissionPlayerName(subscriber, storage.subarray(0, name.length + 1)), // C++ string_view의 길이와 NUL 한 칸만 빌린다.
-            serve: (port) => { if (typeof this.transport.serve !== 'function') throw new Error('Zone 서버 전송 장치 누락'); this.transport.serve(port); },
+            serve: (port) => { if (typeof this.transport.serve !== 'function') throw new Error('Zone 서버 전송 장치 누락'); completion = this.transport.serve(port); },
             assertion: (expression) => { if (typeof o.services.ai?.assertion !== 'function') throw new Error('Zone 진단 장치 누락'); o.services.ai.assertion(expression); },
         };
         installLocalMissionZone(zone, o.players, o.playerState, globals, hooks, this.#need('configInt', 'Zone 서버 포트')('gameServerPort', 6799) >>> 0);
+        return completion;
     }
 
     // 외부 등록 대여 또는 내부 두 끝을 실제 소유 방식에 따라 반납한다.

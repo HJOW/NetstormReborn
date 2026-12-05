@@ -302,21 +302,21 @@ export class RawCampaignSession {
             });
             login.bindClient(); login.registerReceivers();
         } catch (error) { if (typeof login?.dispose === 'function') login.dispose(); throw error; }
-        this.#login = login; o.login = login; login.begin(parentRunning);
+        this.#login = login; o.login = login; return login.begin(parentRunning);
     }
     // 독립 미션의 같은 상태8 시작을 실행한다.
-    startLocalConnection() { this.#beginLocalConnection(false); }
+    startLocalConnection() { return this.#beginLocalConnection(false); }
     // 독립 접합의 원문 편의 진입이다. 같은 상태 Poll과 Pump를 한 번씩 실행하고 실제 준비를 확인한다.
     loadLocalConnection() {
         this.startLocalConnection(); this.#login.state.poll(); this.#login.pump();
         if (!this.localConnectionReady()) throw new Error('실제 로컬 미션 로그인 미완료');
     }
     // 외부 State7 부모의 공통 확정을 중첩하지 않고 실제 후반만 준비한다.
-    prepareLocalConnectionForState() { this.#beginLocalConnection(true); }
+    prepareLocalConnectionForState() { return this.#beginLocalConnection(true); }
     // 외부 상태8이 전달한 주소와 포트를 현재 Login의 실제 연결에 넘긴다.
     connectLocalConnectionForState(address, port) {
         this.#live(); if (!this.#login) throw new Error('실제 로그인 없는 부모 상태8 접속');
-        this.#login.connectForState(address, port);
+        return this.#login.connectForState(address, port);
     }
     // 장기 전송이 현재 Session을 찾았을 때만 같은 Login의 수신 관찰기를 실행한다.
     recordConnectionPacket(connection, packet) { this.#live(); if (this.#login) this.#login.record(connection, packet); }

@@ -102,3 +102,17 @@ test('동기 API에 잘못 연결한 Promise는 상태 확정과 미처리 거�
     const s=scene(),before=snapshot(s.state);s.hooks.parentState=()=>Promise.reject(new Error('잘못 연결된 실제 거절'));assert.throws(()=>s.body.run(),/동기상태에비동기부모/u);assert.deepEqual(s.state.phase,before.phase);assert.deepEqual(s.state.old,before.old);await new Promise(setImmediate);
     s.state.current[0]=7;assert.throws(()=>s.body.runStarting(()=>Promise.resolve()),/동기상태에비동기부모/u);s.body.runStarting(()=>LocalMissionParentResult.ReturnWithoutCommit);assert.equal(s.state.phase[0],7);
 });
+
+// 외부 State7의 비동기 몸체는 기존 큰 부모와 같은 전체144BYTE 확정/즉시 상태 실행기를 사용한다.
+test('State7 비동기 run/poll은 같은 현재/next만 소비하고 완료 전에 phase를 확정하지 않는다',async()=>{
+    for(const polling of [false,true]){ // 현재7과 실제 next7의 진입 API를 각각 확인한다.
+        const s=scene(7),gate=deferred(),before=snapshot(s.state);s.state.next[0]=7;
+        const body=()=>{s.state.current[13]=991;return gate.promise;},task=polling?s.body.pollStartingAsync(body,()=>{}):s.body.runStartingAsync(body,()=>{});
+        assert.deepEqual(s.state.phase,before.phase);assert.equal(s.state.current[0],7);assert.equal(s.state.current[13],991);assert.throws(()=>s.body.runStartingAsync(body,()=>{}),/재진입/u);gate.resolve();await task;assert.equal(s.state.phase[0],7);assert.equal(s.state.phase[13],991);assert.equal(s.state.current[0],0);
+    }
+});
+
+test('State7 비동기 잘못된 선택/몸체는 쓰기 전에 거부하고 실패는 앞선 접두를 보존한다',async()=>{
+    const invalid=scene(34),before=snapshot(invalid.state);assert.throws(()=>invalid.body.runStartingAsync(()=>{},()=>{}),/State7/u);assert.throws(()=>invalid.body.pollStartingAsync(()=>{},()=>{}),/next7/u);invalid.state.current[0]=7;assert.throws(()=>invalid.body.runStartingAsync(null,()=>{}),/몸체/u);invalid.state.current[0]=34;assert.deepEqual(snapshot(invalid.state),before);
+    const s=scene(7),gate=deferred(),saved=snapshot(s.state),task=s.body.runStartingAsync(()=>{s.state.current[12]=900;return gate.promise;},()=>{});gate.reject(new Error('실제 State7 하위 실패'));await assert.rejects(task,/하위 실패/u);assert.deepEqual(s.state.old,saved.old);assert.deepEqual(s.state.phase,saved.phase);assert.equal(s.state.current[0],7);assert.equal(s.state.current[12],900);
+});

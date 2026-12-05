@@ -1,0 +1,30 @@
+// 명시 일반 Login의 공통 연결 앞단과 State7 후반을 같은 실제 Session/장치에 접합한다.
+import {RawCampaignSessionLoginFront} from '../../../webpj/www/core/raw-campaign-session-login-front.js';
+import {beginGeneralBattleLoginAsync} from './general-battle-login-begin.js';
+
+// Native Fort/완료의 추가 수신 정책과 제품 caller는 각 후속 부모에서 연결한다. 미션 Begin/86BYTE fallback은 선택하지 않는다.
+export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront{
+    #owner;#session;#request; // 같은 실제 World/Session과 정리 전 캡처를 보유한다.
+    #started=false;#disposed=false; // 한 번의 외부 Begin과 반납 뒤 OS 완료를 구별한다.
+    // 생성은 기존 공통 Login의 같은 등록표/장치만 빌리며 listener/serve나 상태 확정을 실행하지 않는다.
+    constructor(owner,effects,session,request){
+        if(!session||typeof session.prepareLocalConnectionForState!=='function'||!request||typeof request!=='object')throw new TypeError('일반 Login의 같은 실제 Session/요청 필요');
+        super(owner,effects,session);this.#owner=owner;this.#session=session;this.#request=request;
+    }
+    // 각 비동기 OS 완료 뒤에도 같은 Session의 현재 Login/State7인지를 확인한다.
+    #assertCurrent(){
+        if(this.#disposed||this.#owner.login!==this||this.#owner.localStateGlobals.state().current[0]!==7)throw new Error('일반 Login OS 완료 뒤 현재 Session/State7 소유자 변경');
+        void this.#session.loaded; // 외곽 Session의 실제 반납 관문을 조회하며 loaded 성공을 쓰지 않는다.
+    }
+    // 공통 Begin의 실제 효과 묶음을 그대로 사용하고 큰 외부 부모가 완료 Promise를 기다리게 한다.
+    begin(parentRunning=false){
+        if(this.#started)throw new Error('일반 Login Begin의 반복 실행');const{owner,effects}=this.prepareBegin();this.#started=true;
+        if(!parentRunning)throw new Error('일반 Login은 실제 외부 State7 부모에서 시작해야 합니다.');
+        return beginGeneralBattleLoginAsync(this,owner,effects,this.#request,parentRunning,()=>this.#assertCurrent());
+    }
+    // 진행 중 OS 완료도 낡은 World를 다시 쓰지 못하게 한 뒤 실제 등록 대여를 반납한다.
+    dispose(){if(this.#disposed)return;this.#disposed=true;super.dispose();}
+}
+
+// 명시 World 설치의 공장 서명에 같은 요청을 덧붙인다. 전체 게임 모듈 준비/제품 연결은 caller가 수행한다.
+export function createGeneralBattleSessionLogin(owner,effects,session,request){return new GeneralBattleSessionLoginFront(owner,effects,session,request);}
