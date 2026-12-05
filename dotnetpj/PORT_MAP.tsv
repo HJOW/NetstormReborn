@@ -2803,3 +2803,4 @@ cpppj/src/o/RawOrdinaryBattleStart.h	Netstorm.Core/Original/RawOrdinaryBattleSta
 cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Client/Host/HostSession.GeneralBattleStart.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
 cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.BattleStart.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.BattleStart.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
+cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Client/Host/HostSession.GeneralBattleLogin.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
