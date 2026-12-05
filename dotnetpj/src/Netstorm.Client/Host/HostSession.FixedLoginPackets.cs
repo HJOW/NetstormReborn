@@ -56,7 +56,8 @@ public sealed partial class HostSession
     public void BindFixedAlliancePackets(RawPlayerParticipation participation, HostAlliancePacketEffects effects)
     {
         ArgumentNullException.ThrowIfNull(participation); ArgumentNullException.ThrowIfNull(effects);
-        if (!participation.Players.Equals((Memory<byte>)PlayerRecords) || !ReferenceEquals(participation.Alliances, Alliances)
+        if ((_generalBattleParticipation is not null && !ReferenceEquals(participation, _generalBattleParticipation))
+            || !participation.Players.Equals((Memory<byte>)PlayerRecords) || !ReferenceEquals(participation.Alliances, Alliances)
             || !participation.Hidden.Equals(HiddenPlayers)) throw new ArgumentException("고정동맹의실제Player/방향표/숨김부분뷰불일치", nameof(participation));
         _fixedAllianceParticipation = participation; _fixedAllianceEffects = effects with { };
     }

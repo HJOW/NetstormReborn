@@ -66,7 +66,8 @@ public sealed partial class HostSession
         if (!_nativeLoaded || _generalBattleModulesPreparing || _generalBattleZoneStarted || _generalBattleLoginStarted
             || _campaignTransport is null || _generalBattleWriters is null || _generalBattleOptions is null)
             throw new InvalidOperationException("일반 Login의 실제 writer/준비/Zone 이전/한 번 생성 계약");
-        if (!services.Participation.Players.Equals((Memory<byte>)PlayerRecords) || !ReferenceEquals(services.Participation.Alliances, Alliances)
+        if (!ReferenceEquals(services.Participation, _generalBattleParticipation) || !ReferenceEquals(services.Participation, _fixedAllianceParticipation)
+            || !services.Participation.Players.Equals((Memory<byte>)PlayerRecords) || !ReferenceEquals(services.Participation.Alliances, Alliances)
             || !services.Participation.Hidden.Equals(HiddenPlayers)) throw new ArgumentException("일반 Login의 같은 실제 Player/동맹/숨김 필요", nameof(services));
         HostGeneralBattleLoginServices effects = services with { }; HostGeneralBattlePacketWriters writers = _generalBattleWriters;
         _generalBattleLoginStarted = true;

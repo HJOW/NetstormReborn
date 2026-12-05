@@ -311,7 +311,7 @@ public sealed class ClientNativeMetaEnterGameTests
                 if (zoneCase == 13)
                 {
                     // 같은 실제 모듈의 생성은 Player/상태/옵션/시드/난수와 장기 고정 F를 변경하지 않는다.
-                    var party = (RawPlayerParticipation)typeof(HostSession).GetField("_fixedAllianceParticipation", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(battle)!;
+                    RawPlayerParticipation party = battle.GeneralBattleParticipation;
                     byte[] blocks = new[] { state.Old, state.Phase, state.Immediate, state.Current, state.Next }.SelectMany(value => value.ToArray()).ToArray();
                     byte[] optionsBeforeLogin = gameplay.BattleOptions.ToArray(), playersBeforeLogin = players.ToArray();
                     Memory<byte> currentCore = gameplay.CoreData.Current; int resourceBits = gameplay.GameAux.ResourcePool;
@@ -332,6 +332,10 @@ public sealed class ClientNativeMetaEnterGameTests
                         Client = new() { PlayerNotice = (_, _, _) => throw new IOException("동맹이 일반 참가자 알림 슬롯을 사용함") },
                         Timer = new() { Log = (_, text) => game.WriteNativeDiagnosticLog(29, text) },
                     };
+                    // 같은 배열을 가진 다른 효과 부모는 준비 래치/전역을 쓰기 전에 거부한다.
+                    var differentParty = new RawPlayerParticipation(OriginalEdition.Patch1078, players, battle.Alliances, battle.HiddenPlayers, new(), new());
+                    Assert.Throws<ArgumentException>(() => battle.PrepareGeneralBattleLogin(services with { Participation = differentParty }));
+                    Assert.Throws<ArgumentException>(() => battle.BindFixedAlliancePackets(differentParty, new()));
                     login = battle.PrepareGeneralBattleLogin(services); Assert.Same(login, battle.GeneralBattleLogin);
                     Assert.Equal(0, configQueries); Assert.Equal(0, wallQueries); Assert.Equal(0u, login.BeginSeed.Value); Assert.Equal(0, login.Timeout.Value);
                     Assert.Equal(blocks, new[] { state.Old, state.Phase, state.Immediate, state.Current, state.Next }.SelectMany(value => value.ToArray()).ToArray());
@@ -423,6 +427,23 @@ public sealed class ClientNativeMetaEnterGameTests
                     battle.CampaignTransport.Flush(); Assert.True(battle.CampaignTransport.Poll() >= 1); Assert.Equal(1, allianceNotices);
                     Assert.Same(login, battle.GeneralBattleLogin); Assert.Equal(0x004a7050u, transport.Dispatch.SnapshotReceiver(0x6e)!.NativeEntry);
                     Assert.Contains("login status timer start", Encoding.Latin1.GetString(diagnostics.ToArray()));
+                    // 실제 3dh 요청이 내부 양끝/고정 F를 지나 같은 참여/Chat 상태에 적용된다.
+                    RawPlayerParticipation party = battle.GeneralBattleParticipation; var chat = Field<ClientChatGlobals>("_chatGlobals").Channels;
+                    const uint remoteSubscriber = 0xf002; // 같은 실제 Chat의 자기 구독자와 구별하는 상대 입력이다.
+                    Assert.NotEqual(remoteSubscriber, gameplay.Subscribers!.MySubscriber.Value);
+                    BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(2 * 180 + 0x2c, 4), remoteSubscriber);
+                    Encoding.Latin1.GetBytes("Peer2\0").CopyTo(players.Span.Slice(2 * 180 + 12, 32));
+                    party.SetAlliance(1, 0); party.SetAlliance(2, 1u << 1);
+                    // 실제100개 채널의 현재 비트만 관측하며 고정 F/원문 빈 observer를 검사 장치로 교체하지 않는다.
+                    bool HasPeerAllyChannel() => Enumerable.Range(0, 100).Any(index => BinaryPrimitives.ReadUInt32LittleEndian(chat.Records.AsSpan(index * 48 + 0x2c, 4)) == remoteSubscriber && (chat.Records[index * 48 + 0x28] & 0x40) != 0);
+                    var allianceReceiver = transport.Dispatch.SnapshotReceiver(0x3d); Assert.NotNull(allianceReceiver); Assert.Equal(0x00491220u, allianceReceiver.NativeEntry);
+                    Assert.False(HasPeerAllyChannel()); party.AddAlly(1, 2); Assert.False(HasPeerAllyChannel());
+                    battle.CampaignTransport.Flush(); int alliancePackets = battle.CampaignTransport.Poll();
+                    Assert.True(alliancePackets >= 1, "실제 내부 동맹 수신 없음"); Assert.True(HasPeerAllyChannel(), "실제 고정 동맹 수신 뒤 채널 반영 없음");
+                    Assert.Same(allianceReceiver, transport.Dispatch.SnapshotReceiver(0x3d));
+                    Assert.Same(party, battle.GeneralBattleParticipation); Assert.Equal(1u, battle.Alliances[1 * 9 + 2]);
+                    int chatIndex = Enumerable.Range(0, 100).Single(index => BinaryPrimitives.ReadUInt32LittleEndian(chat.Records.AsSpan(index * 48 + 0x2c, 4)) == remoteSubscriber);
+                    Assert.Equal(0x40, chat.Records[chatIndex * 48 + 0x28] & 0x40);
                 }
             }
             else if (zoneCase is 10 or 11)

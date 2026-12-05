@@ -2822,3 +2822,6 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.WorldGe
 cpppj/src/client/RawNormalTerrainWorldBinding.cpp	Netstorm.Client/Host/HostSession.WorldGeyser.cs	f7f58f5a19cffe2d0af94e6b484c0145be0e45e1	session
 cpppj/src/client/RawSurfaceWorld.cpp	Netstorm.Client/Host/HostSession.PeerWorldSync.cs	a7509bbc750503ddd6f2121303c2b0c532bf20a9	session
 cpppj/src/client/RawSurfaceWorld.h	Netstorm.Client/Host/HostSession.PeerWorldSync.cs	14fd017c3b6ca87880374e044e3ac00bf0575c2e	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralBattleParticipation.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Client/Host/HostSession.GeneralBattleParticipation.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
+cpppj/src/client/CampaignClientServices.cpp	Netstorm.Client/Host/HostSession.GeneralBattleParticipation.cs	452b8a9d4122f8104060daeb6d202a639041b463	session

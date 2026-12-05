@@ -20,11 +20,19 @@ public sealed partial class ClientHostGame
         session.BuildCursorRangeWorldDevices((color, text) => WriteNativeDiagnosticLog(unchecked((int)color), text));
         // 동맹 장치를 먼저 자동 설치한다. 무시 목록은 같은 장기 Chat 목록, Tell은 같은 현재 메뉴, 방송은 같은 전송 장치, 상태는 같은 메시지 UI를 사용한다.
         HostWarningMessages warnings = _nativeWarnings ?? throw new InvalidOperationException("동맹 상태의 실제 메시지 UI 미설치");
-        session.InstallNativeAllianceDevices(
-            _chatWindowGlobals.Ignored.Contains,
-            ShowNativeConstructionTell,
-            packet => _surfaceGlobals.Storage.BroadcastAssetPacket(packet.ToArray()),
-            (kind, owner, target) => warnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)target)));
+        if (session.GeneralBattleModulesPreparing)
+            session.InstallNativeGeneralBattleAllianceDevices(_chatGlobals.Channels, new()
+            {
+                IgnoredSubscriber = _chatWindowGlobals.Ignored.Contains, Tell = ShowNativeConstructionTell,
+                Broadcast = packet => _surfaceGlobals.Storage.BroadcastAssetPacket(packet.ToArray()),
+                Status = (kind, owner, target) => warnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)target)),
+            }, kind => WriteNativeDiagnosticLog(29, "Player 참여 원문 진단: " + kind + "\n"));
+        else
+            session.InstallNativeAllianceDevices(
+                _chatWindowGlobals.Ignored.Contains,
+                ShowNativeConstructionTell,
+                packet => _surfaceGlobals.Storage.BroadcastAssetPacket(packet.ToArray()),
+                (kind, owner, target) => warnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)target)));
         // 건설 통지의 실제 owner를 공유하고 요청 전에 확정 본체를 설치한다. 재생 객체 조회/기록은 같은 장기 owner의 실제 재생 상태를 잇는다.
         ClientConstructionGlobals replayOwner = _surfaceGlobals.Construction;
         session.BuildConstructionConfirmWorldDevices(replayOwner, replayOwner.ReplayEffects(
