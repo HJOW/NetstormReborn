@@ -874,5 +874,7 @@
     <None Include="../../../cpppj/tests/fixtures/priest-participation-x86.tsv" Link="X86/priest-participation-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- 전체 파일 읽기 부모의 독립 x86 133입력을 같은 Core에서 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/basefile-whole-read-x86.tsv" Link="X86/basefile-whole-read-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 실제 존재 조회 출처/검색 수명과 첫 고리의 독립 x86 640입력을 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/file-probe-consumers-x86.tsv" Link="X86/file-probe-consumers-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

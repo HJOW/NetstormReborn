@@ -11,6 +11,43 @@ namespace Netstorm.Client.Tests; // 실제 OS FILE과 같은 캐시/등록 snaps
 /// <summary>Source 실제 디스크/TAFF 소비와 같은 ColorMap reader/writer 수명이다.</summary>
 public sealed class WindowsBaseFileDeviceTests
 {
+    /// <summary>실제 rb/close·기본/보조 metadata와 같은 고리의 출처를 확인하며 내용은 읽지 않는다.</summary>
+    [Fact]
+    public void ActualProbeKeepsArchiveFirstAndAllFiveSources()
+    {
+        string root = Work(), primary = Path.Combine(root, "primary"), secondary = Path.Combine(root, "secondary");
+        Directory.CreateDirectory(Path.Combine(primary, "d")); Directory.CreateDirectory(Path.Combine(secondary, "d"));
+        string archive = Path.Combine(primary, "first.tarc"); File.WriteAllBytes(archive, Archive());
+        // 별도 보조 입력의 고정 이름 BYTE만 b로 정하며 payload는 존재 조회에 공급하지 않는다.
+        byte[] second = Archive(); second[0x4b] = (byte)'b'; File.WriteAllBytes(Path.Combine(secondary, "second.tarc"), second);
+        File.WriteAllBytes(Path.Combine(primary, "d", "disk.gif"), [7]); File.WriteAllBytes(Path.Combine(secondary, "d", "second.gif"), [11]);
+        File.WriteAllBytes(Path.Combine(primary, "d", "a"), [13]); var files = GameFileSystem.Open(primary, secondary); using var device = new WindowsBaseFileDevice();
+        var open = device.IO.Open!; var close = device.IO.Close!; int opens = 0, closes = 0;
+        device.IO.Open = (name, mode) => { Assert.Equal("rb", mode); opens++; return open(name, mode); };
+        device.IO.Close = file => { closes++; close(file); };
+        device.IO.Read = (_, _, _, _) => throw new IOException("존재 조회의 payload 읽기"); device.IO.ReadSpan = (_, _, _, _) => throw new IOException("존재 조회의 Span 읽기");
+        // 같은 FileNameOwner의 실제 소비량과 성공 rb의 정확한 한 번 반납을 관찰한다.
+        void Check(string name, uint source, int ring, int diskOpens)
+        {
+            int before = files.FileNameOwner.Index, opened = opens, closed = closes;
+            Assert.Equal(source, RawBaseFileProbeEnvironment.Probe(files, Name(name), device.IO));
+            Assert.Equal((before + ring) % 10, files.FileNameOwner.Index); Assert.Equal(diskOpens, opens - opened);
+            Assert.Equal(source is 1 or 3 or 5 ? 1 : 0, closes - closed); Assert.Equal((nuint)0, device.State.File); Assert.Equal((nuint)0, device.State.Key);
+        }
+        Check("d/a", 2, 1, 0); Check("d/disk.gif", 1, 2, 1); Check("d/second.gif", 3, 3, 2); Check("d/b", 4, 3, 2); Check("d/missing.gif", 0, 3, 2);
+        Check(Path.Combine(primary, "d", "disk.gif"), 5, 1, 1); Check(Path.Combine(primary, "d", "missing.gif"), 0, 1, 1);
+        File.Move(archive, Path.Combine(primary, "moved.tarc")); Check("d/a", 2, 1, 0);
+    }
+
+    /// <summary>익명 TAFF의 metadata 성공은 OS 파일명과 루트 절대화·디스크 장치를 요구하지 않는다.</summary>
+    [Fact]
+    public void AnonymousArchiveProbeNeedsNoBackingFileOrRootResolution()
+    {
+        var files = new GameFileSystem("\0", [new TaffArchive(Archive())]);
+        Assert.True(files.ContainsArchiveOnly("D/A\0ignored"u8.ToArray())); Assert.False(files.ContainsArchiveOnly("d/a"u8.ToArray(), secondary: true));
+        Assert.Equal(2u, RawBaseFileProbeEnvironment.Probe(files, "d/a\0ignored"u8.ToArray(), new())); Assert.Equal(1, files.FileNameOwner.Index);
+        Assert.Throws<InvalidOperationException>(() => files.FindArchiveOpen("d/a"u8.ToArray()));
+    }
     /// <summary>보호 원본 밖의 이번 검사만 소유하는 고유 Unicode 폴더다.</summary>
     private static string Work()
     {

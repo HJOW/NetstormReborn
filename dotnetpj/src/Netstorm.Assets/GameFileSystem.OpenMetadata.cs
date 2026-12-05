@@ -9,6 +9,16 @@ public sealed record GameArchiveOpenMetadata(string FileName, int Offset, int Le
 /// <summary>현재 등록 순서/목록을 같은 소유자에서 빌리는 실제 열기 메타데이터다.</summary>
 public sealed partial class GameFileSystem
 {
+    /// <summary>선택 목록의 첫 이름 일치만 확인하며 실제 파일명·payload·현재 파일 존재는 요구하지 않는다.</summary>
+    public bool ContainsArchiveOnly(ReadOnlyMemory<byte> name, bool secondary = false)
+    {
+        string key = RawArchiveKey(name.Span); int start = secondary ? _primaryArchiveCount : 0, end = secondary ? Archives.Count : _primaryArchiveCount;
+        // 등록 순서의 같은 BYTE 이름만 확인하고 익명 메모리 TAFF도 metadata로 유지한다.
+        for (int index = start; index < end; index++)
+            foreach (TaffEntry entry in Archives[index].Entries)
+                if (RawArchiveKey(Encoding.Latin1.GetBytes(entry.Name)) == key) return true;
+        return false;
+    }
     /// <summary>Source AsciiLower/구분자/처음./한번·선행slash 규칙이다. UTF-8 BYTE를 Unicode 대소문자로 바꾸지 않는다.</summary>
     private static string RawArchiveKey(ReadOnlySpan<byte> value)
     {
