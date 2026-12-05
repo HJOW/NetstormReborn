@@ -167,7 +167,7 @@ export class RawCampaignSessionLoginFront {
         return { fileName: name, read: () => o.services.missionFortRead ? o.services.missionFortRead(name) : o.assets.files.read(`d/${name}.fort`) };
     }
     // 선택된 경로의 읽기와 현재 TYPE/owner/제목을 같은 Template 부모에 빌린다.
-    #fortFileHooks(selected) {
+    fortFileHooks(selected) {
         const o = this.#live(), hooks = { ...o.services.missionFortLoad };
         hooks.read = () => { if (typeof selected?.read !== 'function') throw new Error('선택된 미션 파일 읽기 미연결'); return selected.read(); };
         hooks.sameName = (first, second) => ClientHelpWord.equalsIgnoreCase(String(first).split('\0', 1)[0], String(second).split('\0', 1)[0]);
@@ -179,7 +179,7 @@ export class RawCampaignSessionLoginFront {
     #reloadFort(owner) {
         const o = this.#live(); if ((owner >>> 0) >= 9) throw new RangeError('현재 미션 Template의 실제9슬롯 범위');
         const selected = this.#selectFortFile(); if (!selected?.fileName) throw new Error('미션 파일 선택기의 실제 파일 이름 누락');
-        o.templateStorage.loadFile(owner, {}, selected.fileName, this.#fortFileHooks(selected));
+        o.templateStorage.loadFile(owner, {}, selected.fileName, this.fortFileHooks(selected));
     }
     // 호스트별 로그인 부모가 같은 실제 파일 선택/manager 읽기를 빌린다. 파일 정책과 소유 검사는 공통 경로를 따른다.
     reloadFortForLogin(owner) { return this.#reloadFort(owner); }
@@ -188,7 +188,7 @@ export class RawCampaignSessionLoginFront {
         const o = this.#live(); let image;
         if (o.services.missionFortFileSelect) {
             const selected = this.#selectFortFile();
-            image = o.templateStorage.readLoginImage(selected.fileName, this.#fortFileHooks(selected), o.localStateGlobals.battleTerritory().value);
+            image = o.templateStorage.readLoginImage(selected.fileName, this.fortFileHooks(selected), o.localStateGlobals.battleTerritory().value);
         } else image = new RawFortImage('patch1078', o.templateStorage.template(o.playerState.templateOwner), { typeCount: () => o.core.types.length }).save();
         const packet = makeLocalMissionLogin(o.globals.mySubscriber, o.handle, image.bytes()); this.#send(9, packet.bytes(), false);
     }

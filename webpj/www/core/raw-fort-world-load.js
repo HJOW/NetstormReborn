@@ -20,6 +20,20 @@ const TYPE_COUNT = 188;
 // 필수 child 훅 이름이다. (2026-11-11 WB04-E286)
 const REQUIRED_HOOKS = ['templatePresent', 'territory', 'currentTemplate', 'assertion', 'builderAssertion', 'generate', 'objects', 'money', 'badges', 'technology', 'populateIsland', 'rebuildGraph'];
 
+// 지역 Template를 포함한 같은 실제 Territory reader이다. 현재 위치의120BYTE와 진단/부분 실패를 보존하며 전체 Fort child를 요구하지 않는다.
+export function readFortWorldTerritory(templateSlot, output, hooks) {
+    if (!(output instanceof Uint8Array) || output.length !== TERRITORY_BYTES) throw new RangeError('Fort Territory 출력은 120BYTE 여야 합니다.');
+    if (typeof hooks?.templatePresent !== 'function' || typeof hooks?.territory !== 'function' || typeof hooks?.assertion !== 'function') throw new TypeError('Fort Territory 실제 읽기/진단 장치 미연결');
+    if (!hooks.templatePresent(templateSlot)) hooks.assertion(FORT_WORLD_LOAD_ASSERTION.missingTerritoryTemplate);
+    const stream = hooks.territory(templateSlot);
+    const position = stream.position >>> 0;
+    if (position > stream.bytes.length || stream.bytes.length - position < TERRITORY_BYTES) throw new RangeError('Fort Territory 현재 물리 120BYTE 누락');
+    // 실제 DWORD30개와 같은 범위만 복사하며 사용하지 않는 꼬리는 보존한다.
+    for (let index = 0; index < TERRITORY_BYTES; index += 1) output[index] = stream.bytes[position + index];
+    stream.position = (position + TERRITORY_BYTES) >>> 0;
+    if ((stream.end | 0) < (stream.position | 0)) hooks.assertion(FORT_WORLD_LOAD_ASSERTION.territoryPastEnd);
+}
+
 // 사용: new RawFortWorldLoad(pool, world, islands, frames, puzzlePiece, localOwner, noRegion, hooks).load(0). hooks = { templatePresent(slot)→bool, territory(slot)→{bytes,position,end}, currentTemplate(slot)→Template, assertion(종류), builderAssertion(종류),
 //  generate(state, region), objects/money/badges/technology(template, owner), populateIsland(state, region), rebuildGraph(reset), decoderDiagnostics? }. (2026-11-11 WB04-E286)
 export class RawFortWorldLoad {
@@ -40,15 +54,7 @@ export class RawFortWorldLoad {
 
     // 004bd660: 현재 pointer 의 120BYTE 를 직접 읽는다. output 은 정확히 120BYTE 이다. (2026-11-11 WB04-E286)
     readTerritory(templateSlot, output) {
-        if (!(output instanceof Uint8Array) || output.length !== TERRITORY_BYTES) throw new RangeError('Fort Territory 출력은 120BYTE 여야 합니다.');
-        if (!this.hooks.templatePresent(templateSlot)) this.hooks.assertion(FORT_WORLD_LOAD_ASSERTION.missingTerritoryTemplate);
-        const stream = this.hooks.territory(templateSlot);
-        const position = stream.position >>> 0;
-        if (position > stream.bytes.length || stream.bytes.length - position < TERRITORY_BYTES) throw new RangeError('Fort Territory 현재 물리 120BYTE 누락');
-        // 실제 DWORD 30개 복사와 동일한 120BYTE 만 읽으며 사용하지 않는 꼬리는 보존한다.
-        for (let index = 0; index < TERRITORY_BYTES; index += 1) output[index] = stream.bytes[position + index];
-        stream.position = (position + TERRITORY_BYTES) >>> 0;
-        if ((stream.end | 0) < (stream.position | 0)) this.hooks.assertion(FORT_WORLD_LOAD_ASSERTION.territoryPastEnd);
+        readFortWorldTerritory(templateSlot, output, this.hooks);
     }
 
     // 004b5f70: ctor/attach → zero120 → Territory → PlaceAll → Generate → 모드별 후처리 → Graph 0 이다. alternate 는 signed DWORD 이다. (2026-11-11 WB04-E286)

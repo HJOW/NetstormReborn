@@ -84,7 +84,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "sha256": "940dedb697074921704fcdaaa62e5425f112d37ada78820c13d9923486410bc8"
+      "sha256": "58644332e8d23dc659e2287d415fbf70bd64b18db1af20ee7b6363e6023afa28"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-state.js",
