@@ -260,6 +260,15 @@ test('자연 Client Native Deck은 같은 Player 블록과 금지표를 빌리�
     }finally{await s.finish();}
 });
 
+test('자연 Client Deck 저장은 현재 무료 기술과 같은 블록을 고정 stream에 쓰고 최종 반납 뒤 거부한다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const client=s.owner.client(),templates=app._clientTemplates,sections=SECTION_NAMES.map(()=>new Uint8Array()),state=new Uint8Array(28).fill(0x5a);sections[SECTION_NAMES.indexOf('State')]=state;templates.install(1,{sections},'client-deck.fort');const restrictions=new Uint32Array(256),deck=client.createFortProductionDeck(restrictions),token=deck.get(1),bytes=deck.bytes(token),before=app._clientLocal.state().next.slice();new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).setUint32(0x14c,0,true);app._clientGameplay.fullDeck().value=0;app._gameData.set('getTeleportTechFree',1);restrictions[app._clientGameplay.gameAux().freeTechnologyType]=1;
+        client.saveFortDeck(1,restrictions);assert.deepEqual([...templates.template(1).sections[SECTION_NAMES.indexOf('Deck')]],[1,app._clientGameplay.gameAux().freeTechnologyType,1,1,255]);assert.equal(deck.get(1),token);assert.equal(deck.bytes(token),bytes);assert.equal(bytes[4],0);assert.deepEqual(templates.state(1).bytes,state);assert.equal(app._campaignWorld,null);assert.deepEqual(app._clientLocal.state().next,before);
+        await s.finish();assert.throws(()=>client.saveFortDeck(1,restrictions),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {
