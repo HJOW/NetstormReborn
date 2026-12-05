@@ -1,0 +1,28 @@
+{
+  "kind": "CPP actual internal NativeContentCursor included directly and public spatial finder with no World",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 28,
+  "rows": 28,
+  "sha256": "9a9f75c7754e034c9c9d74936cdac804175856dc33a06ee88baa42941aec1898",
+  "executableSha256": "b5c10de710b61fcb6779ed7fb81a26bce75ca97bdaa6396c757fd188a326a6aa",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/NativeFortSnapshot.cpp": "eb7a84440f198337f996a3ea8cc8cf3dfe867c159aeba4e22fd65dc6ea5e01a1",
+    "cpppj/src/client/NativeFortSnapshot.h": "08bcf2caca1efe540d39cd969ff112334729655070f71cc2108dd30cbee0f71f",
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/o/RawSquidLevel.cpp": "9733886a8f449821080a54edb5426006e9117117b5f00f22954533b76ad1c83f",
+    "cpppj/src/o/RawSquidFinder.cpp": "e799426b89f14230730824c52713580012bb881fd4a38856f1b38bfb495976d9",
+    "cpppj/src/o/RawPathAnimation.cpp": "c299dc8b5220aabc3f4244e8a2fd94d0cb08ff3c78ed1120521c5b99e5d40a53",
+    "cpppj/src/client/ClientGameplayGlobals.cpp": "db27e8a7376fabde91719a24235a28ff7db3e10835cdbbadf0932b8ab14b5b14",
+    "cpppj/src/client/RawSurfaceContent.cpp": "3c0dc611ebbee56ce29227290981acebe63adb703e6dbbd517662952bfabb497",
+    "cpppj/src/client/RawCursorPosition.cpp": "db3b59d8211cee4f22583db354962f2da543512bd78ad86ed91c8725f0dda7a4",
+    "cpppj/src/client/RawCarrierDropPoint.cpp": "a0c2130de14992eb2f3debda71840b9e0c9889398d17cfd92c2c8cb050b2acd5",
+    "cpppj/src/o/RawFortObjectSave.cpp": "c9886d802d892825e06efaa8c2eb0ab35c98be430d5cbe0df714ee569b74a692",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/native-fort-cursor-probe.cpp": "942a6710f4a674b2ce435fc6ad02168415cac7e8d5d7a03ebc1d70f367251fd5",
+    "elecpj/tools/native-fort-cursor-oracle.mjs": "320081d6f6f8be9bf44677b0f2b6145dc024bc3a0706e03230cc4f99f71fa620",
+    "elecpj/tools/native-fort-cursor-oracle/CMakeLists.txt": "b4e6011b10c43644754d52bf7df63c2e4f701fc1089430415501645b5c18209b",
+    "elecpj/tests/native-fort-cursor-support.mjs": "17017c9a7b529f95fff4a2c97e13e2d450f983d8ad3c67f6e754512e688f8494"
+  }
+}

@@ -2818,3 +2818,11 @@ elecpj/tools/native-fort-state-stream-probe.cpp text eol=lf
 elecpj/tools/native-fort-state-stream-oracle.mjs text eol=lf
 elecpj/tools/native-fort-state-stream-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-state-stream-support.mjs text eol=lf
+
+# E1744 NoWorld cursor의 실제 CPP 관측과 입력/빌드 해시를 보존한다.
+elecpj/tests/fixtures/native-fort-cursor-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-cursor-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-cursor-probe.cpp text eol=lf
+elecpj/tools/native-fort-cursor-oracle.mjs text eol=lf
+elecpj/tools/native-fort-cursor-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-cursor-support.mjs text eol=lf

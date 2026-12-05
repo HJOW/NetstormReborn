@@ -232,6 +232,17 @@ test('자연 Client의 NoWorld State와 저장 stream은 같은 Template를 빌�
     }finally{await s.finish();}
 });
 
+test('자연 Client 저장 cursor는 World 없이 현재 finder TYPE·선행 next와 같은 공간 해시를 빌린다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const storage=app._surfaceStorage,pool=storage.pool,client=s.owner.client(),game=app._clientGameplay,before=app._clientLocal.state().next.slice(),parent=pool.allocate(),first=pool.allocate(),second=pool.allocate(),raw=(sid)=>pool.allocated(sid),put=(sid,at,value)=>new DataView(raw(sid).buffer,raw(sid).byteOffset+at,2).setUint16(0,value,true);put(parent,6,first);put(first,4,second);put(second,4,0);raw(first)[10]=6;raw(second)[10]=7;game.finder.containedType=6;
+        const content=client.createFortContentCursor(parent);assert.equal(content.current(),first);put(first,4,0);game.finder.containedType=7;content.next();assert.equal(content.current(),second);content.next();assert.equal(content.current(),0);assert.equal(storage.containedType,6);
+        raw(first)[10]=82;const point=new DataView(raw(first).buffer,raw(first).byteOffset,50);point.setFloat32(14,16,true);point.setFloat32(18,17,true);storage.hash.setCell(0,16,17,first);const space=client.createFortChunkCursor({left:16,top:17,right:16,bottom:17});assert.equal(space.current(),first);space.next();assert.equal(space.current(),0);assert.equal(app._campaignWorld,null);assert.deepEqual(app._clientLocal.state().next,before);storage.hash.setCell(0,16,17,0);
+        for(const sid of [parent,first,second])pool.release(sid); // 검사에서 할당한 세 슬롯만 실제 Pool에 반납한다.
+        await s.finish();assert.throws(()=>client.createFortContentCursor(parent),/반납/u);assert.throws(()=>client.createFortChunkCursor({}),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {
