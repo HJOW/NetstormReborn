@@ -318,6 +318,17 @@ test('자연 Client 저장 후단은 NoWorld의 실제 Guide/Mission과 장기 B
     }finally{await s.finish();}
 });
 
+test('자연 Client 통지는 NoWorld의 같은 Template를 보호 IPC 파일에 저장하고 현재 옵션과 숨김 정책을 따른다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const client=s.owner.client(),templates=app._clientTemplates,sections=SECTION_NAMES.map(()=>new Uint8Array()),state=new Uint8Array(28).fill(0x5a),label='자연 통지.fort',name=Buffer.from(label).toString('latin1');sections[SECTION_NAMES.indexOf('State')]=state;templates.install(1,{sections},name);s.files.work.prepare(label,Buffer.alloc(4096,0xcc));const random=app._clientRandom.game.state,next=app._clientLocal.state().next.slice(),savedPolicy=client.readOnlyForts(),options=app._clientGameplay.battleOptionsOwner(),owner=app._clientGameplay.player.battleOwner,hidden=options[0x3e+owner];
+        app._gameData.setInt('readOnlyForts',0);s.owner.interpretOptions();client.notifyFortTemplate(1);const saved=Buffer.from(s.files.work.read(label));assert.equal(saved.length,4096);assert.equal(saved[0],0x46);assert.deepEqual([...saved.subarray(6,34)],[...state]);assert.deepEqual(saved.subarray(-16),Buffer.alloc(16,0xcc));assert.equal(templates.currentSection(1),'Terr19');
+        app._gameData.setInt('readOnlyForts',1);assert.equal(client.readOnlyForts(),0);app.platform.extensions.invoke('client.optionsInterpreted',()=>assert.fail('현재 옵션 해석 미연결'),app);assert.equal(client.readOnlyForts(),1);templates.state(1).bytes[0]=77;client.notifyFortTemplate(1);assert.deepEqual(Buffer.from(s.files.work.read(label)),saved);assert.equal(templates.currentSection(1),'Terr19');
+        app._gameData.setInt('readOnlyForts',0);s.owner.interpretOptions();options[0x3e+owner]=1;client.notifyFortTemplate(1);assert.deepEqual(Buffer.from(s.files.work.read(label)),saved);options[0x3e+owner]=hidden;client.notifyFortTemplate(1);assert.equal(s.files.work.read(label)[6],77);
+        templates.install(2,{sections},Buffer.from(path.join(s.sourceRoot,'d','TEST01.fort')).toString('latin1'));client.notifyFortTemplate(2);assert.deepEqual(fs.readFileSync(path.join(s.sourceRoot,'d','TEST01.fort')),s.original);assert.equal(s.files.work.read('d/TEST01.fort')[0],0x46);assert.equal(templates.currentSection(2),'Terr19');templates.install(3,{sections},Buffer.from(path.join(s.base,'outside.fort')).toString('latin1'));assert.throws(()=>client.notifyFortTemplate(3),/경로|보호|루트|밖/u);assert.equal(fs.existsSync(path.join(s.base,'outside.fort')),false);assert.equal(app._campaignWorld,null);assert.equal(app._clientRandom.game.state,random);assert.deepEqual(app._clientLocal.state().next,next);app._gameData.setInt('readOnlyForts',savedPolicy|0);s.owner.interpretOptions();await s.finish();assert.throws(()=>client.notifyFortTemplate(1),/반납/u);assert.throws(()=>client.readOnlyForts(),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {

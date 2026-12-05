@@ -2882,3 +2882,11 @@ elecpj/tools/native-fort-tail-probe.cpp text eol=lf
 elecpj/tools/native-fort-tail-oracle.mjs text eol=lf
 elecpj/tools/native-fort-tail-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-tail-support.mjs text eol=lf
+
+# E1753 Native 통지의 실제 디스크 이미지와 현재 정책/헤더 출처를 보존한다.
+elecpj/tests/fixtures/native-fort-notify-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-notify-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-notify-probe.cpp text eol=lf
+elecpj/tools/native-fort-notify-oracle.mjs text eol=lf
+elecpj/tools/native-fort-notify-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-notify-support.mjs text eol=lf
