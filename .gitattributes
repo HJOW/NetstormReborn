@@ -2850,3 +2850,11 @@ elecpj/tools/native-fort-contents-probe.cpp text eol=lf
 elecpj/tools/native-fort-contents-oracle.mjs text eol=lf
 elecpj/tools/native-fort-contents-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-contents-support.mjs text eol=lf
+
+# E1749 현재 Core 갱신의 CPP 관측과 수집 입력 출처를 LF로 보존한다.
+elecpj/tests/fixtures/native-fort-core-refresh-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-core-refresh-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-core-refresh-probe.cpp text eol=lf
+elecpj/tools/native-fort-core-refresh-oracle.mjs text eol=lf
+elecpj/tools/native-fort-core-refresh-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-core-refresh-support.mjs text eol=lf

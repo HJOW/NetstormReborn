@@ -278,6 +278,16 @@ test('자연 Client 기술 저장은 NoWorld의 현재 Player SID와 같은 Pool
     }finally{await s.finish();}
 });
 
+test('자연 Client Core 갱신은 NoWorld에서 같은 현재 포인터와 기술/다이스를 사용하고 난수를 소비하지 않는다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const client=s.owner.client(),game=app._clientGameplay,storage=app._surfaceStorage,pool=storage.pool,players=app._clientPlayers,current=app._clientCoreData.current,original=current.slice(),fields=new DataView(players.records().buffer),at=game.player.battleOwner*180+0x9c,previous=fields.getUint32(at,true),parent=pool.allocate(),first=pool.allocate(),dais=pool.allocate(),raw=(sid)=>pool.allocated(sid),kind=storage.types.findIndex((type,index)=>index>0&&type.techBitIndex>=0&&type.techBitIndex<32),before=app._clientLocal.state().next.slice(),random=app._clientRandom.game.state;assert.equal(game.player.playerKnown,1);assert.ok(kind>0&&kind<256);raw(parent)[10]=50;raw(first)[10]=game.finder.containedType;raw(first)[20]=4;new DataView(raw(parent).buffer,raw(parent).byteOffset+6,2).setUint16(0,first,true);new DataView(raw(first).buffer,raw(first).byteOffset+18,2).setUint16(0,kind,true);new DataView(raw(first).buffer,raw(first).byteOffset+4,2).setUint16(0,0,true);fields.setUint32(at,parent,true);raw(dais)[10]=game.gameAux().daisType;raw(dais)[34]=game.player.battleOwner;const daisFields=new DataView(raw(dais).buffer,raw(dais).byteOffset,50);daisFields.setUint32(0,0x507950,true);daisFields.setUint32(36,120,true);assert.equal(client.createFortSaveVirtual().level(dais),3);current[5]=0;new DataView(current.buffer,current.byteOffset+6,4).setUint32(0,0xffffffff,true);
+        client.refreshFortCore();assert.equal(app._clientCoreData.current,current);assert.equal(new DataView(current.buffer,current.byteOffset+6,4).getUint32(0,true),(1<<storage.types[kind].techBitIndex)>>>0);assert.equal(current[5],2);assert.equal(app._clientRandom.game.state,random);assert.equal(app._campaignWorld,null);assert.deepEqual(app._clientLocal.state().next,before);current.set(original);fields.setUint32(at,previous,true);
+        for(const sid of [first,parent,dais])pool.release(sid); // 검사에서 추가한 세 실제 슬롯만 반납한다.
+        await s.finish();assert.throws(()=>client.refreshFortCore(),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {
