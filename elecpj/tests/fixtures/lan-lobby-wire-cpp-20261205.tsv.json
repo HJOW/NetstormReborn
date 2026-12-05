@@ -1,0 +1,25 @@
+{
+  "kind": "CPP actual LanBattleLobby anonymous wire functions and LanBattleRoutes without Host Join Poll sockets or game",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 82,
+  "rows": 82,
+  "sha256": "a1af3bfe1f616d2fd1b69a130f76c6d03b640de5f49282d59ae74bbd5407984f",
+  "executableSha256": "370865b8612b4b38018c39407ad0ba8acb930abf5519dc28108e2bbf18ed8e46",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/LanBattleLobby.cpp": "8451e98b89c035b6a8ba520f1a2938e90731cfdf885aa34b78cd0b3bf4032b42",
+    "cpppj/src/client/LanBattleLobby.h": "445e7b5d30ef51a4cb5530cb212f8b85f68e876f26dab2812780925754bbdd10",
+    "cpppj/src/client/LanBattleRoutes.cpp": "6703a8d1029bbdefc49eee757a106160c3a55c3bd8851f86f828073111243f54",
+    "cpppj/src/client/LanBattleRoutes.h": "08a559cfb90d36125082bfff2932e365402ad8b1d4d2d411a5e33c96a887df96",
+    "cpppj/src/client/LocalTcpTransport.cpp": "b0a7ee830fe455c8bef16bee4b9fce7b2bef54c1f8df9c8a18347b44d7a72729",
+    "cpppj/src/client/LocalTcpTransport.h": "4bff705c17e70ec93e2fde5393c8fc2c54df95035a07be37ed3c209ef344d2cc",
+    "cpppj/src/client/ModLanAdmission.cpp": "b123a88664cd89d95b4d7c7cecf0b3e18b5c5853b03de57d2afee555c1fa7303",
+    "cpppj/src/client/ModLanSnapshot.cpp": "e45cf810a3657342c4d88cf38ba227f39f7b7e3b9eee737acf6c3db9202f00e6",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/lan-lobby-wire-probe.cpp": "984095e912316113decffce00f4092418ba5d7031d6902783b090aa6ba812df8",
+    "elecpj/tools/lan-lobby-wire-oracle.mjs": "a5d9c490461389811c1f14f1025455aca3c7208537a8a3e7d713dfe60f150cae",
+    "elecpj/tools/lan-lobby-wire-oracle/CMakeLists.txt": "9e25edd77091107b6262645820826c603f9ef354b9715a929aed27677461855e",
+    "elecpj/tests/lan-lobby-wire-support.mjs": "f78bf6c0c87db765bf1a3ade626f15b6d594774e5105745a2b7f16c9a130b073"
+  }
+}

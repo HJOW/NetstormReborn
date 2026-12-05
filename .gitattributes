@@ -2906,3 +2906,11 @@ elecpj/tools/native-fort-current-name-probe.cpp text eol=lf
 elecpj/tools/native-fort-current-name-oracle.mjs text eol=lf
 elecpj/tools/native-fort-current-name-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-current-name-support.mjs text eol=lf
+
+# E1758 LAN 제어 포장/고정 필드와 불변 광고 경로의 실제 CPP 관측/입력 출처다.
+elecpj/tests/fixtures/lan-lobby-wire-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/lan-lobby-wire-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/lan-lobby-wire-probe.cpp text eol=lf
+elecpj/tools/lan-lobby-wire-oracle.mjs text eol=lf
+elecpj/tools/lan-lobby-wire-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/lan-lobby-wire-support.mjs text eol=lf
