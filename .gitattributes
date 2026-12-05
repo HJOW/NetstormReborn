@@ -2939,3 +2939,11 @@ elecpj/tools/state-battle-start-probe.cpp text eol=lf
 elecpj/tools/state-battle-start-oracle.mjs text eol=lf
 elecpj/tools/state-battle-start-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/state-battle-start-support.mjs text eol=lf
+
+# E1766 일반 World 생성자의 실제 CPP 입력/생성·반납 전체 공개 관측 출처다.
+elecpj/tests/fixtures/general-battle-world-cpp-20261205.jsonl -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/general-battle-world-cpp-20261205.jsonl.json text eol=lf
+elecpj/tools/general-battle-world-probe.cpp text eol=lf
+elecpj/tools/general-battle-world-oracle.mjs text eol=lf
+elecpj/tools/general-battle-world-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/general-battle-world-support.mjs text eol=lf

@@ -104,7 +104,7 @@ function gameplayOwner(input) {
     if (input.installMode !== undefined && input.installMode !== 'campaign') throw new TypeError('캠페인 소유 자료의 설치 모드 불일치');
     if (input.editorTransport || input.deferExistingEditorFile || input.generalBattleStart) throw new TypeError('플랫폼별 Editor/LAN 설치는 명시 World 확장으로 연결해야 하며 직접 대여는 지원하지 않습니다');
     // 준비된 대여는 기존 초기화를 생략하므로 독립 기본값으로 빠질 수 있는 모든 장기 owner를 앞서 요구한다.
-    if (input.adoptPreparedWorld && (!input.adoptInitializedPlayers || !input.gameplayGlobals || !input.surfaceStorage || !input.localStateGlobals || !input.playerRecords || !input.coreDataGlobals || !input.randomGlobals || !input.spGlobals || !input.processKernel || typeof input.worldInstall?.configureOwner !== 'function' || input.localLogin)) throw new TypeError('준비된 World의 같은 실제 전역/표면/State/Player/Core/SP/Kernel·명시 설치 대여 계약 불일치');
+    if (input.adoptPreparedWorld && (!input.adoptInitializedPlayers || !input.gameplayGlobals || !input.surfaceStorage || !input.localStateGlobals || !input.playerRecords || !input.coreDataGlobals || !input.randomGlobals || !input.spGlobals || !input.processKernel || typeof input.worldInstall?.configureOwner !== 'function' || (input.localLogin && typeof input.worldInstall?.createLogin !== 'function'))) throw new TypeError('준비된 World의 같은 실제 전역/표면/State/Player/Core/SP/Kernel·명시 설치 대여 계약 불일치'); // 준비된 설치의 로그인은 같은 확장이 제공하는 실제 공장이 있을 때만 허용한다.
     const gameplay = input.gameplayGlobals; const storage = input.surfaceStorage;
     if (gameplay && gameplay.subscribers() !== (input.subscriberGlobals ?? null)) throw new TypeError('Session의 실제 현재 전역/Subscriber 소유자 불일치');
     if (gameplay && storage && gameplay.authority() !== storage.authority) throw new TypeError('Session의 실제 현재 전역/표면 권한 소유자 불일치');

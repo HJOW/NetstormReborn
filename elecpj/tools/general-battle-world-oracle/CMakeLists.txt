@@ -1,0 +1,11 @@
+# 수정 없는 CPP Session 생성자 본문을 직접 컴파일하고 현재 실제 하위 라이브러리와 연결한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormGeneralBattleWorldOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(general-battle-world-oracle ../general-battle-world-probe.cpp "${NETSTORM_REPO}/cpppj/src/client/RawCampaignSession.cpp")
+target_compile_features(general-battle-world-oracle PRIVATE cxx_std_20)
+target_compile_options(general-battle-world-oracle PRIVATE /utf-8 /W4 /bigobj)
+target_include_directories(general-battle-world-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+target_link_directories(general-battle-world-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(general-battle-world-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET general-battle-world-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:general-battle-world-oracle>/NetstormSmacker.dll")

@@ -289,8 +289,11 @@ export class RawCampaignSession {
     #beginLocalConnection(parentRunning) {
         const o = this.#live();
         if (o.loaded || this.#login || !o.services.localLogin) throw new Error('실제 로컬 Login의 새 수명/장치 계약 오류');
-        const login = new RawCampaignSessionLoginFront(o, o.services.localLogin, this);
+        const create = o.services.worldInstall?.createLogin; // 명시 설치가 소유한 로그인 생성 경계이며 기본 미션은 기존 공장을 그대로 쓴다.
+        if (create !== undefined && typeof create !== 'function') throw new TypeError('명시 World 설치의 로그인 공장 누락');
+        const login = create ? create(o, o.services.localLogin, this) : new RawCampaignSessionLoginFront(o, o.services.localLogin, this);
         try {
+            if (!login || ['bindServer', 'bindClient', 'registerReceivers', 'begin', 'dispose'].some((name) => typeof login[name] !== 'function')) throw new TypeError('명시 World 설치의 실제 로그인 수명 계약');
             login.bindServer(() => {
                 this.load();
                 this.registerCarrierCommandPrefix(login.transport.dispatch);
@@ -298,7 +301,7 @@ export class RawCampaignSession {
                 this.registerFactoryResearchCommands(login.transport.dispatch);
             });
             login.bindClient(); login.registerReceivers();
-        } catch (error) { login.dispose(); throw error; }
+        } catch (error) { if (typeof login?.dispose === 'function') login.dispose(); throw error; }
         this.#login = login; o.login = login; login.begin(parentRunning);
     }
     // 독립 미션의 같은 상태8 시작을 실행한다.

@@ -64,13 +64,13 @@ export class RawCampaignSessionInstall {
     constructor(owner) { this.#owner = owner; }
 
     // 기본 캠페인 선택 또는 명시 부모의 Template 준비·일반 child 조립 뒤 같은 Runtime만 만든다.
-    // extension은 { prepareTemplate(owner, fort), existingFort(owner, objects) }이며 정책/파일 구현은 호출자가 소유한다.
+    // extension은 { prepareTemplate(owner, fort), existingFort(owner, objects) 또는 null }이다. generic Runtime만 쓰는 설치는 child 부재를 null로 명시한다.
     bind(fort, extension = null) {
         const o = this.#owner; const c = o.core;
         if (this.#disposed || !o.terrainModules?.ready || this.#started) throw new Error('Session 설치의 초기화 전/반복 결선');
         this.#started = true;
         const selected = extension && { ...extension }; // 호출 중 바뀌는 원본 함수 표와 구별한 값형 선택이다.
-        if (selected && (typeof selected.prepareTemplate !== 'function' || typeof selected.existingFort !== 'function')) throw new TypeError('명시 World 설치의 Template/child 준비 장치 누락');
+        if (selected && (typeof selected.prepareTemplate !== 'function' || (selected.existingFort !== null && typeof selected.existingFort !== 'function'))) throw new TypeError('명시 World 설치의 Template/child 준비 장치 누락');
         if (selected) selected.prepareTemplate(o, fort);
         else if (o.services.missionFortFileSelect && o.services.localLogin) {
             if (o.services.missionFortImage) throw new Error('지연 미션 파일 선택에 선행 이미지가 함께 전달됨');
@@ -86,7 +86,7 @@ export class RawCampaignSessionInstall {
             populateIsland: (builder) => this.populateAlternate(builder), virtualCount: (sid) => { this.#live(); return o.rewardCount(sid) | 0; },
         });
         const data = { headers: o.headers, handle: o.handle, templateAt: (slot) => { this.#live(); return o.templateStorage.template(slot); }, territoryAt: (slot) => { this.#live(); return o.templateStorage.selectTerritory(slot); }, campaignObjects: (objects, slot) => { this.#live(); o.readFortObjectStreams(objects, slot); } }; this.data = data;
-        if (selected) data.existingFort = (objects) => selected.existingFort(o, objects);
+        if (typeof selected?.existingFort === 'function') data.existingFort = (objects) => selected.existingFort(o, objects);
         o.runtime = new RawCampaignWorldRuntime(o.world, o.chunks, o.islands, o.player, o.normal, o.random, o.hp, o.ownership, o.finish, o.contained, o.objectState, o.globals, reference(o, 'piece'), reference(o, 'noRegion'), data, hooks);
         this.#ready = true;
     }

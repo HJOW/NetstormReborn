@@ -1,0 +1,23 @@
+{
+  "kind": "CPP actual GeneralBattle RawCampaignSession constructor; public bytes before/created/after destruction; no Run GUI sockets writes",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 24,
+  "sha256": "a10d9d9f1d1cbf6aa438fc0e34b69f766e906ccb6f085980c8de78690aba7c0e",
+  "executableSha256": "096afe3f4e8e5b4b8d8d0f78864eb5d6b39e8910ce1b4695c01d71fc6459f06f",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawCampaignSession.cpp": "320318f51d57d72944f1f2f9b55a9102e375ccfc4c0d02f959a614c014e058a7",
+    "cpppj/src/client/RawCampaignSession.h": "e6eba11ecbf928454150f14de6cd9aa992bfe83ec45ba7c807ebb40aa29205ce",
+    "cpppj/src/client/RawCampaignSessionLogin.inc": "0071d30a2790d42f38fb52355463bbd80392b8a606c9bc4811a553a515252759",
+    "cpppj/src/client/ClientMain.cpp": "879ebfe81a76a4c82153fcbb4e9508bff26602e9a8ae376c2ca26dee5bc63187",
+    "cpppj/src/client/ClientPlayerRecords.cpp": "95af00a2d5a68bf6dfe69e5295f99595a86a1e05a3ae608c5539eb5cd2556fa4",
+    "cpppj/src/client/ClientCoreDataGlobals.cpp": "b602544104fb1052da858f445e43bcf68642757b4d72ddcd931bc25bd2c6979f",
+    "cpppj/src/client/RawSurfaceWorld.cpp": "c36a0075926919e2abad82b82cb76f0caa760a17d726311ffa658b32f6edbc0f",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/general-battle-world-probe.cpp": "4173a8c3b322e641779bb0c221c84f61a0e1871a03f37ec61383c35f0c56117a",
+    "elecpj/tools/general-battle-world-oracle.mjs": "a8fac68680674c136d534a7eb80c386b37229f20e40a16a87d95db138b1c81c2",
+    "elecpj/tools/general-battle-world-oracle/CMakeLists.txt": "c6793d67a7ddf6a826b6d7c0c8a21350882cae5d6d842520a0f4e1128241d62b",
+    "elecpj/tests/general-battle-world-support.mjs": "730289cbf45626dce7a9d9eeec1147a17c844749f54e872ec5ecbb59e2e8f647"
+  }
+}
