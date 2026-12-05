@@ -64,3 +64,11 @@ export function prepareNativeFortDescend(client,templates,controls,territory,sna
     if(typeof snapshot!=='function')throw new Error('Native Fort 전체 snapshot의 실제 장기 저장 owner 미연결');snapshot(client.gameplayGlobals().player.templateOwner);
     return records.slice(at,at+6);
 }
+
+// Native 입력 부모의 준비→전체 Fort 저장을 같은 현재 Client에 연결한다. 저장 장치는 준비의 지도/쓰기 효과 뒤에서만 선택한다.
+export function prepareNativeFortDescendSnapshot(client,templates,controls,territory) {
+    return prepareNativeFortDescend(client,templates,controls,territory,(slot)=>{
+        if(typeof client.saveFortSnapshot!=='function')throw new Error('Native FortDescend의 실제 전체 snapshot 저장 장치 미연결');
+        client.saveFortSnapshot(slot,false);
+    });
+}

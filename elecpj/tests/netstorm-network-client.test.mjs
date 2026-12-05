@@ -337,6 +337,20 @@ test('자연 Client 전체 Native Fort 저장은 NoWorld의 같은 금지표/장
     }finally{await s.finish();}
 });
 
+// 새 준비/전체 저장 API가 실제 같은 Client와 Gump·파일 owner를 선택하고 반납 뒤 실행을 거부한다.
+test('자연 Client FortDescend 전체 저장은 실제 Route 뒤 같은 파일·35섹션을 저장하고 상태/World를 보존한다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try{
+        prepareNativeFortState(false,s.context,s.devices);const client=s.owner.client(),templates=app._clientTemplates,storage=app._surfaceStorage,game=app._clientGameplay,slot=game.player.templateOwner>>>0,records=new Uint8Array(120);records.set([2,1,3,4,5,6]);
+        const sections=SECTION_NAMES.map(()=>new Uint8Array());sections[SECTION_NAMES.indexOf('State')]=new Uint8Array(28);sections[SECTION_NAMES.indexOf('State')][17]=1;sections[SECTION_NAMES.indexOf('Territory')]=records;templates.install(slot,{sections,territory:records},'native-descend-full.fort');game.player.battleOwner=1;app._gameData.setInt('readOnlyForts',0);s.owner.interpretOptions();
+        const islands=storage.islands,view=new DataView(islands.buffer,islands.byteOffset,islands.byteLength);view.setUint32(0,1,true);view.setUint32(8,1,true);view.setUint32(12,0,true);islands[16]=0;storage.chunks.at(0,0).island=0;
+        const state=app._clientLocal.state(),names=['old','phase','immediate','current','next'],before=names.map((name)=>state[name].slice()),input=app._clientGump.input(),route=input.route.bind(input),events=[];
+        input.route=(...args)=>{events.push(args);assert.equal(s.files.work.read('native-descend-full.fort'),null);return route(...args);}; // 실제 Route의 시점과 이후 실제 파일 생성만 관측한다.
+        const result=client.prepareFortDescendSnapshot(0),file=s.files.work.read('native-descend-full.fort');assert.deepEqual([...result],[2,5,3,4,5,6]);assert.deepEqual(events,[[0x02000003,0,0,true]]);assert.equal(file[0],0x46);assert.equal(templates.template(slot).sections.length,SECTION_NAMES.length);assert.ok(templates.template(slot).sections[SECTION_NAMES.indexOf('TypeNames')].length>0);assert.equal(templates.template(slot).sections[SECTION_NAMES.indexOf('Money')].length,4);assert.equal(templates.template(slot).sections[SECTION_NAMES.indexOf('Territory')].length,120);assert.equal(app._campaignWorld,null);assert.deepEqual(names.map((name)=>state[name]),before);
+        await s.finish();assert.throws(()=>client.prepareFortDescendSnapshot(0),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('자연 Client 현재 이름은 NoWorld의 같은 Native 저장/통지·설정/제목과 기본/원격 경로를 사용한다',async(t)=>{
     const s=scene(t,true),app=s.app;
     try {
