@@ -55,6 +55,14 @@ public sealed class HostMenuInput
     public Func<bool>? CursorInputPaused { get; set; }
     /// <summary>활성 커서의 좌클릭 누름을 내려놓기로 소비한다.</summary>
     public Func<InputEvent, bool>? CursorDrop { get; set; }
+    /// <summary>
+    /// 원문 UberGump의 AI/간헐천 일반 명령 세 개를 현재 세션에 전달한다.
+    /// </summary>
+    /// <remarks>
+    /// 2026-12-05 1.790에서 R4-5d의 자연 입력 꼬리를 연결하려고 추가했다. 호출 위치는 Guide/Gump/편집 처리 뒤이며
+    /// Console/공통 정지 앞이다. 소비하면 참을 돌려주며 이후 월드 입력은 처리하지 않는다.
+    /// </remarks>
+    public Func<InputEvent, bool>? AiUtilityCommand { get; set; }
     /// <summary>활성 커서 뒤 선택 모드의 실제 월드 객체 취득을 처리한다.</summary>
     public Func<InputEvent, bool>? WorldObjectPickup { get; set; }
     /// <summary>공통 모달 뒤 정지 판정 전에 F8 표시 키를 처리한다.</summary>
@@ -134,6 +142,8 @@ public sealed class HostMenuInput
         if (_menu.Tree.LifeState.DialogCount == 0 && ChatToggleKey?.Invoke(input) == true) { _changed(); return false; } // 모달을 보존하면서 F3가 활성 채팅 입력줄에 갇히지 않게 한다.
         if (_menu.Route(input) != 0) { _changed(); return false; }
         if (_editor?.Dispatch(input) == true) { _changed(); return false; }
+        // 원문 Guide/Gump/편집 처리 뒤·Console/공통 정지 앞의 AI/간헐천 세 명령이다.
+        if (AiUtilityCommand?.Invoke(input) == true) return false;
         if ((input.Code & 0x03ffffff) == RawIntroMenu.PlayIntroCommand)
         {
             _ = RawIntroMenu.DispatchPlayIntroInput(input, _introState ?? throw new InvalidOperationException("PlayIntro의 실제 Native 상태 미연결"));

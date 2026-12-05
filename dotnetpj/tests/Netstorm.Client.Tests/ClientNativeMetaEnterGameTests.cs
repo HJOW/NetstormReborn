@@ -343,6 +343,10 @@ public sealed class ClientNativeMetaEnterGameTests
                     Assert.Throws<ArgumentException>(() => battle.BindFixedAlliancePackets(differentParty, new()));
                     login = battle.PrepareGeneralBattleLogin(services); Assert.Same(login, battle.GeneralBattleLogin);
                     Assert.True(battle.HasGeneralBattleLogin);
+                    // 원문 UberGump의 AI/간헐천 세 명령이 같은 메뉴 입력에서 현재 Session으로 전달된다.
+                    game.BindNativeAiUtilityCommand(); var nativeMenuInput = Field<HostMenuInput>("_menuInput");
+                    Assert.True(nativeMenuInput.AiUtilityCommand!(new InputEvent(AiUtilityCommandInput.BrainCrankMoneyCommand, 0, 0)));
+                    Assert.False(nativeMenuInput.AiUtilityCommand!(new InputEvent(0x00012345, 0, 0)));
                     Assert.Equal(0, configQueries); Assert.Equal(0, wallQueries); Assert.Equal(0u, login.BeginSeed.Value); Assert.Equal(0, login.Timeout.Value);
                     Assert.Equal(blocks, new[] { state.Old, state.Phase, state.Immediate, state.Current, state.Next }.SelectMany(value => value.ToArray()).ToArray());
                     Assert.Equal(optionsBeforeLogin, gameplay.BattleOptions); Assert.Equal(playersBeforeLogin, players.ToArray());
