@@ -2874,3 +2874,11 @@ elecpj/tools/native-fort-objects-probe.cpp text eol=lf
 elecpj/tools/native-fort-objects-oracle.mjs text eol=lf
 elecpj/tools/native-fort-objects-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-objects-support.mjs text eol=lf
+
+# E1752 Money/Mission/Badges의 CPP 전체 후단과 조회 순서의 출처를 보존한다.
+elecpj/tests/fixtures/native-fort-tail-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-tail-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-tail-probe.cpp text eol=lf
+elecpj/tools/native-fort-tail-oracle.mjs text eol=lf
+elecpj/tools/native-fort-tail-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-tail-support.mjs text eol=lf

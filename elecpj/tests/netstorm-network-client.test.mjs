@@ -307,6 +307,17 @@ test('자연 Client 객체/지형 저장은 NoWorld의 같은 Pool/Hash·섬/청
     }finally{await s.finish();}
 });
 
+test('자연 Client 저장 후단은 NoWorld의 실제 Guide/Mission과 장기 Badges 및 단일 게임 난수를 쓴다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const client=s.owner.client(),templates=app._clientTemplates,sections=SECTION_NAMES.map(()=>new Uint8Array()),state=new Uint8Array(28).fill(0x5a);sections[SECTION_NAMES.indexOf('State')]=state;templates.install(1,{sections},'client-tail.fort');const badges=client.fortBadges(),records=badges.records(),original=records.slice(),fields=new DataView(records.buffer),type=fields.getUint32(0,true);assert.equal(badges,app._clientFortBadges);assert.ok(type<255);
+        for(let index=0;index<28;index++)fields.setUint32(index*220+216,0,true); // 같은 실제 장부에 검사 수량만 입력한다.
+        fields.setUint32(216,2,true);const random=app._clientRandom.game,previous=random.state;client.saveFortMoney(1);const money=templates.template(1).sections[SECTION_NAMES.indexOf('Money')];assert.equal(money.length,4);const value=new DataView(money.buffer,money.byteOffset,4).getFloat32(0,true);assert.ok(value>=333&&value<=1342);assert.notEqual(random.state,previous);client.saveFortBadges(1);assert.deepEqual([...templates.template(1).sections[SECTION_NAMES.indexOf('Badges')]],[1,type,2]);assert.equal(client.fortBadges(),badges);
+        app._clientGuide.begin('Tutorial1');const runtime=app._clientGuide.current().runtime,hooks=client.createFortMissionSaveHooks(),before=app._clientLocal.state().next.slice(),beforeRandom=random.state;assert.equal(hooks.current(),runtime.saveToken);client.saveFortMission(1);const mission=templates.template(1).sections[SECTION_NAMES.indexOf('Mission')],name=Uint8Array.from(runtime.init.name,(letter)=>letter.charCodeAt(0)&255),view=new DataView(mission.buffer,mission.byteOffset,mission.byteLength);assert.equal(view.getUint16(0,true),name.length);assert.deepEqual(mission.subarray(2,2+name.length),name);assert.equal(view.getUint32(2+name.length,true),runtime.state.sequence>>>0);assert.equal(view.getUint32(6+name.length,true),runtime.state.flags>>>0);assert.equal(app._clientGuide.current().runtime,runtime);assert.equal(random.state,beforeRandom);assert.deepEqual(templates.state(1).bytes,state);assert.equal(app._campaignWorld,null);assert.deepEqual(app._clientLocal.state().next,before);
+        app._clientGuide.close();assert.equal(hooks.current(),0);assert.throws(()=>hooks.field(runtime.saveToken,0x58),/수명/u);client.saveFortMission(1);assert.equal(templates.template(1).sections[SECTION_NAMES.indexOf('Mission')].length,0);records.set(original);await s.finish();assert.throws(()=>client.saveFortMoney(1),/반납/u);assert.throws(()=>client.saveFortMission(1),/반납/u);assert.throws(()=>client.saveFortBadges(1),/반납/u);assert.throws(()=>hooks.current(),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {
