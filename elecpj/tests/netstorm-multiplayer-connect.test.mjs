@@ -5,9 +5,21 @@ import {multiplayerFortScene,acceptPlayerName} from './netstorm-multiplayer-conn
 import {NetstormMultiplayerFortUi,MULTIPLAYER_CONNECT} from '../src/editor/netstorm-multiplayer-fort-ui.js';
 import {InputQueue,InputCode} from '../../webpj/www/core/input-queue.js';
 import {ScriptStringRing} from '../../webpj/www/ui/script-command.js';
+import {MainMenuScreen} from '../../webpj/www/ui/main-menu.js'; // 실제 원문 버튼 배치/누름의 같은 공유 부모다.
+import {Netstorm} from '../../webpj/www/netstorm.js'; // 웹 기본 기능 선언을 함께 대조한다.
 
 // 실제 앱의 호스트 입력 위치만 선택하며 파일/World 설치를 앞당기지 않는다.
 const frame=(app)=>app.platform.extensions.invoke('input.frame',()=>assert.fail('같은 입력 프레임 미연결'),app);
+
+test('제품 Multiplayer 돌 버튼은 같은 Connect0 큐/State6으로 들어가고 웹 기본은 버튼과 진입 제공자를 요구하지 않는다',async(t)=>{
+    const s=multiplayerFortScene(t),app=s.app;
+    try{
+        assert.equal(app._canMultiplayer(),true);app._mainMenu=new MainMenuScreen({resources:app._resources,canMultiplayer:app._canMultiplayer(),onCommand:(command,label,point)=>app._onMenuCommand(command,label,point)});app._mainMenu.resize(1280,720);
+        const point=app._mainMenu.controlPoint('Multiplayer');assert.ok(point);app._gameData.set('lastMultiplayerFort','ActualButton');app._mainMenu.pointerDown(point.x,point.y);app._mainMenu.pointerUp(point.x,point.y);assert.deepEqual(app._clientInputQueue.peek(),{code:MULTIPLAYER_CONNECT,x:0,y:0});assert.equal(app._campaignWorld,null);frame(app);assert.equal(app._clientLocal.state().next[0],6);s.poll();assert.equal(app._clientFort.current(),'ActualButton');assert.equal(app._campaignWorld.session().loaded,true);
+        const web=new Netstorm();assert.equal(web._canMultiplayer(),false);const menu=new MainMenuScreen({resources:app._resources});menu.resize(1280,720);assert.equal(menu.controlPoint('Multiplayer'),null);
+        const declared=new Netstorm({platform:{capabilities:{hasLan:true}}});assert.equal(declared._canMultiplayer(),false);const provider=new Netstorm({platform:{extensions:{'multiplayer.connect':()=>assert.fail('기능 선언 없는 웹 진입')}}});assert.equal(provider._canMultiplayer(),false);
+    }finally{await s.finish();}
+});
 
 test('메뉴 Connect0은 마지막 Fort를 같은 큐에서 pending/next6에 예약하고 다음 Poll에서만 일반 Fort를 설치한다',async(t)=>{
     const s=multiplayerFortScene(t),app=s.app,state=app._clientLocal.state(),players=app._clientPlayers,connections=app._clientConnections;app._gameData.set('lastMultiplayerFort','MenuConnect');

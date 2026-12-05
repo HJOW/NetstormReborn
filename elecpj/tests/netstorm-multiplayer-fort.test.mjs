@@ -7,6 +7,7 @@ import {editorFileIpcScene} from './editor-files-ipc-support.mjs';
 import {createElectronPlatform} from '../src/platform/game-platform.js';
 import {MultiplayerOptionsWindowNode} from '../src/network/client-multiplayer-options.js';
 import {NetstormMultiplayerFortUi} from '../src/editor/netstorm-multiplayer-fort-ui.js';
+import {HostExtensions} from '../../webpj/www/platform/host-extensions.js'; // 미등록 선택 정리의 실제 fallback 계약도 같은 등록소로 검사한다.
 import {MemoryColorMapFiles} from '../../webpj/www/core/color-map-files.js';
 import {InputQueue} from '../../webpj/www/core/input-queue.js';
 import {RawCampaignSessionConstruction} from '../../webpj/www/core/raw-campaign-session-construction.js';
@@ -87,6 +88,6 @@ test('현재 일반 Fort 이름 모달을 연 채 종료해도 같은 World보�
 // 실제 표시 codec의 확장BYTE 이름은 UI 경계에서 Unicode로 풀며 현재64BYTE 원본을 변경하지 않는다.
 test('현재 옵션 이름 getter는 번역된 Unnamed와 같은 표시 문자열을 반환한다',()=>{
     const handle=new Uint8Array(64);handle.set(displayTextCodec.encode('무명'));const before=handle.slice();let context;
-    const factory={show:(input)=>{context=input;return 42;}},app={_clientLocal:{},_campaignWorld:{},_clientGameplay:{world:{editor:0},player:{special:0}},_clientSubscriber:{handle:()=>handle},_clientFort:{current:()=> 'Current'},_gameData:{get:()=>'',set:()=>{}},_resources:{translate:(text)=>text==='Unnamed'?'무명':text},platform:{extensions:{invoke:(name)=>{assert.equal(name,'network.client');return{multiplayerWindow:()=>factory};}}}}; // UI 공장 경계만 관측하며 World/State 설치의 증빙으로 사용하지 않는다.
-    const owner=new NetstormMultiplayerFortUi(app,()=>assert.fail('이름 표시에서 요청 금지'));try{assert.equal(owner.showOptions(),42);assert.equal(context.playerName(),context.translate('Unnamed'));assert.deepEqual(handle,before);}finally{owner.dispose();}
+    const factory={show:(input)=>{context=input;return 42;}},extensions=new HostExtensions({'network.client':()=>({multiplayerWindow:()=>factory})}),app={_clientLocal:{},_campaignWorld:{},_clientGameplay:{world:{editor:0},player:{special:0}},_clientSubscriber:{handle:()=>handle},_clientFort:{current:()=> 'Current'},_gameData:{get:()=>'',set:()=>{}},_resources:{translate:(text)=>text==='Unnamed'?'무명':text},platform:{extensions}}; // UI 공장 경계만 관측하며 World/State 설치의 증빙으로 사용하지 않는다.
+    const owner=new NetstormMultiplayerFortUi(app,()=>assert.fail('이름 표시에서 요청 금지'));try{assert.equal(owner.showOptions(),42);assert.equal(context.playerName(),context.translate('Unnamed'));assert.deepEqual(handle,before);}finally{owner.dispose();}assert.deepEqual(extensions.names(),['network.client']);
 });

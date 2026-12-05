@@ -55,9 +55,9 @@ const SECOND_ROW_OFFSET = 0x4e;
 // 빈 칸은 null 로 남겨 배치 규칙이 원본 빈 칸 처리와 같게 동작하게 한다. (2026-10-23 WB03-M1)
 // translate(원문)는 번역 함수, encode(문구)는 FontSet 부호화 함수다. canQuit은 실제 종료 제공자가 연결됐을 때만 true이며 웹 기본값은false다.
 // (2026-10-31 WB03-N: 한국어 라벨 번역·부호화 추가)
-export function createMainMenuButtons(slots = MAIN_MENU_SLOTS, includeAll = false, { translate = (text) => text, encode, canQuit = false, canEdit = false } = {}) {
+export function createMainMenuButtons(slots = MAIN_MENU_SLOTS, includeAll = false, { translate = (text) => text, encode, canQuit = false, canEdit = false, canMultiplayer = false } = {}) {
     return slots.map((slot) => {
-        const enabled = includeAll ? slot.label !== 'Intro' : slot.web || (canQuit && slot.command.type === 'quit') || (canEdit && slot.command.type === 'edit');
+        const enabled = includeAll ? slot.label !== 'Intro' : slot.web || (canQuit && slot.command.type === 'quit') || (canEdit && slot.command.type === 'edit') || (canMultiplayer && slot.command.type === 'multiplayer');
         return enabled ? new StoneButton({ label: slot.label, command: slot.command, display: translate(slot.label), encode }) : null;
     });
 }
@@ -126,7 +126,7 @@ export function drawMainMenuBackground(surface, resources, title, cloudCache = n
 // resources: { font, clouds, title, texture, textureMetrics, shadeMaps, buttonPalette, textContexts }. (2026-10-23 WB03-M1)
 export class MainMenuScreen {
     // 화면 자원과 콜백으로 메뉴를 만든다. includeAllButtons 는 원본 비교용으로 8개 버튼을 모두 만들지 여부다.
-    constructor({ resources, onCommand = null, onButtonSound = null, includeAllButtons = false, cloudSource = null, canQuit = false, canEdit = false, translate = resources.translate }) {
+    constructor({ resources, onCommand = null, onButtonSound = null, includeAllButtons = false, cloudSource = null, canQuit = false, canEdit = false, canMultiplayer = false, translate = resources.translate }) {
         // 그리기에 쓰는 원본 자원 묶음이다.
         this.resources = resources;
         // 메인 메뉴 배경(Kencloud 구름 캐시)을 주는 콜백이다: `() => { width, height, pixels } | null`. 없거나 null 을 돌려주면 구름 GIF 를 그대로 깐다. (2026-11-24 WB04-E1298)
@@ -138,7 +138,7 @@ export class MainMenuScreen {
         // 버튼 칸 배열(빈 칸은 null)이다.
         // 라벨은 자원 묶음의 번역 함수(한국어면 번역표 조회, 영어는 원문)와 글꼴 묶음의 부호화로 만든다. (2026-10-31 WB03-N)
         // 종료 제공자가 연결된 호스트만 Quit 칸을 추가한다. 기본 웹은 기존5버튼을 유지한다.
-        this.slots = createMainMenuButtons(MAIN_MENU_SLOTS, includeAllButtons, { translate, encode: (text) => resources.fonts.encode(text), canQuit, canEdit });
+        this.slots = createMainMenuButtons(MAIN_MENU_SLOTS, includeAllButtons, { translate, encode: (text) => resources.fonts.encode(text), canQuit, canEdit, canMultiplayer });
         // cpppj 기본8개 라벨의 폭 측정 전용 버튼이다. 부착·그리기·입력·명령 실행에는 등록하지 않는다.
         this.widthReferenceSlots = createMainMenuButtons(MAIN_MENU_SLOTS, true, { translate, encode: (text) => resources.fonts.encode(text) });
         // 화면 가로 크기(논리 픽셀)다.

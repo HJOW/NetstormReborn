@@ -176,7 +176,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "sha256": "c193dc5c01e5ada24f5ddd18ae00d85d68fabe662a9c2f8b1d350eb4ed5db6df"
+      "sha256": "211d32a9eac625400d2c115d6c6eb372962e0c7c3c4f0aa7bd1ec815ccad1e09"
     },
     {
       "module": "webpj/www/render/raw-campaign-particles.js",
@@ -196,7 +196,7 @@
     },
     {
       "module": "webpj/www/ui/main-menu.js",
-      "sha256": "29c5b36967df139a31e73812686e40ac61a656e8ecde8c25639118b32f379305"
+      "sha256": "64e83ff208ac3f326ed86526113cfad7e9d41e32a44f819a7e4193be1f9093df"
     },
     {
       "module": "webpj/www/ui/message-gump.js",

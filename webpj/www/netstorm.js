@@ -2942,6 +2942,7 @@ export class Netstorm {
                 includeAllButtons: this.options.originalComparison,
                 canQuit: this._canQuit(),
                 canEdit: this._canEdit(),
+                canMultiplayer: this._canMultiplayer(), // 실제 LAN 기능과 진입 제공자가 함께 있는 호스트만 원문 칸을 공개한다.
                 translate: (key) => this._menuLabel(key),
                 // 메인 메뉴 배경은 팔레트 전환이 만든 Kencloud 구름 캐시이다(원본 DrawKencloud). 캐시가 없으면 메뉴가 구름 GIF 를 깐다. (2026-11-24 WB04-E1298)
                 cloudSource: () => this._clientKencloud?.cacheImage() ?? null,
@@ -2996,6 +2997,7 @@ export class Netstorm {
         }
         if (command.type === 'quit' && this._canQuit()) { this._queueQuitCommand(0x02000094, 0, 0); return; }
         if (command.type === 'edit' && this._canEdit()) { this.platform.extensions.invoke('editor.openList', () => false, this); return; }
+        if (command.type === 'multiplayer' && this._canMultiplayer()) { this.platform.extensions.invoke('multiplayer.connect', () => false, this); return; }
         console.info(`Netstorm: 메인 메뉴 '${label}' 실행(다음 화면은 아직 구현되지 않음)`, command);
     }
 
@@ -3004,6 +3006,9 @@ export class Netstorm {
 
     // 목록 기능 선언과 제공자가 함께 있어야 Edit를 표시한다. 기본 웹은 제공하지 않는다.
     _canEdit() { return this.platform.capabilities.hasEditor && this.platform.extensions.has('editor.openList'); }
+
+    // 기능 선언과 같은 Client 입력 큐의 실제 진입 제공자가 모두 있어야 Multiplayer를 표시한다.
+    _canMultiplayer() { return this.platform.capabilities.hasLan && this.platform.extensions.has('multiplayer.connect'); }
 
     // 실제 표시 제공자의 메뉴만 공개한다. 웹에는 해상도 선택을 추가하지 않는다.
     _displayResolutions() { return this.platform.capabilities.hasDisplayModes ? this.platform.extensions.invoke('display.resolutions', () => []) : []; }
