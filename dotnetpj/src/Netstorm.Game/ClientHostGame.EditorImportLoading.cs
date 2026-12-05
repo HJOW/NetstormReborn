@@ -22,6 +22,7 @@ public sealed partial class ClientHostGame
     {
         _nativeEditImportLoading = true;
         ShowNativeEditImportLoading(0, 0, forceZero: true);
+        WriteNativeDiagnosticLog(29, "Edit catalog loading: presented 0%\n");
     }
 
     /// <summary>현재 완료 수/분모로 같은 창의 퍼센트만 갱신하고 화면까지 출력한다.</summary>
@@ -31,6 +32,7 @@ public sealed partial class ClientHostGame
     {
         if (!_nativeEditImportLoading) return;
         ShowNativeEditImportLoading(done, total, forceZero: false);
+        WriteNativeDiagnosticLog(29, "Edit catalog progress: completed=" + done + " total=" + total + "\n");
     }
 
     /// <summary>현재 이관 창만 지연 정리하고 목록 표시로 돌아가게 한다.</summary>
@@ -39,6 +41,7 @@ public sealed partial class ClientHostGame
         if (!_nativeEditImportLoading) return;
         _nativeEditImportLoading = false;
         CloseNativeMissionLoading(); _menuDirty = true;
+        WriteNativeDiagnosticLog(29, "Edit catalog loading: closed\n");
     }
 
     /// <summary>번역 문구와 퍼센트로 같은 HTML 창을 만들거나 갱신한 뒤 현재 화면을 한 번 출력한다.</summary>
