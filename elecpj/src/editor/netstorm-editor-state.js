@@ -100,7 +100,7 @@ export class NetstormEditorState {
     // 실제 State 부모가 Native 정리→같은 World→파일 전 HUD→checkpoint→후반 UI를 실행한다. 공통 State 확정은 분배기만 수행한다.
     #install(selected) {
         const app = this.#live();
-        if(selected!==4)this.#multiplayer.closeInput(); // 같은 World보다 먼저 보류 입력 참조를 반납한다.
+        if(selected!==4)this.#multiplayer.close(); // 같은 World보다 먼저 보류 입력/자기 LAN 창 참조를 반납한다.
         if (selected !== 4) this.#active?.islandUi?.close(); // 같은 Session을 반납하기 전에 창의 비소유 지도/이미지 참조를 정리한다.
         if (selected !== 4) this.#active?.scenarioUi?.dispose(); // Scenario의 보류 문서/모달도 같은 World보다 먼저 반납한다.
         if (selected >= 39 && selected <= 42 && this.#polling) {
@@ -303,7 +303,7 @@ export class NetstormEditorState {
     // 명시 종료 시 자신이 게시한 실제 World만 전체 정리하고 자체 파일 조회/전송 수명을 반납한다.
     dispose() {
         if (this.#disposed) return; this.assertCanDispose(); const app = this.#live();
-        netstormNativeTitle(app)?.dispose(); this.#multiplayer.closeInput(); // 같은 World/Root를 반납하기 전에 현재 모달을 먼저 정리한다.
+        netstormNativeTitle(app)?.dispose(); this.#multiplayer.close(); // 같은 World/Root를 반납하기 전에 현재 모달/자기 LAN 창을 먼저 정리한다.
         this.#active?.islandUi?.close();
         this.#active?.scenarioUi?.dispose();
         if (this.#active?.world === app._campaignWorld) cleanupNetstormStateWorld(app, 0);

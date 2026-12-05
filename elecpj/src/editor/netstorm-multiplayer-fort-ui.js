@@ -9,6 +9,7 @@ import {ClientGumpBackground} from '../../../webpj/www/ui/client-gump-background
 import {ClientGumpDecoration,createClientDecorationState} from '../../../webpj/www/ui/client-gump-decoration.js';
 import {ClientTextGump} from '../../../webpj/www/ui/client-text-gump.js';
 import {GumpHelp,GumpHelpState} from '../../../webpj/www/ui/gump-help.js';
+import {NetstormLanChoice} from './netstorm-lan-choice.js'; // 같은 Client의 LAN 선택과 주소 입력 복귀 수명이다.
 // 원문 일반 Connect의 공통 명령 ID다. y0은 마지막 Fort 선택이며 나머지 LAN 선택은 별도 caller다.
 export const MULTIPLAYER_CONNECT=0x020000c4;
 // 선택한 플랫폼 장치만 그 위치에서 요구한다.
@@ -18,8 +19,9 @@ function missing(name) { throw new Error('일반 Fort의 실제 선택 장치 �
 export class NetstormMultiplayerFortUi {
     #app;#request;#local;#changeName;#dialog=null;#inputWorld=null;#nativeInputPrevious=null; // 실제 입력 모달과 같은 World 수명·문자 분배 복원 값이다.
     #strings;#token=0;#disposed=false; // 같은 Client 수명과 원문80문자열/40입력·마지막 실제 창 토큰이다.
+    #lan;#resumeLan=false; // 주소 모달의 실제 반납 뒤에만 자기 LAN 선택을 다시 연다.
     // 생성은 큐/State/파일/창을 변경하지 않는다.
-    constructor(app,request,changeName,strings) { this.#app=app;this.#request=request;this.#changeName=changeName;this.#strings=strings??new ScriptStringRing();this.#local=app._clientLocal; }
+    constructor(app,request,changeName,strings) { this.#app=app;this.#request=request;this.#changeName=changeName;this.#strings=strings??new ScriptStringRing();this.#local=app._clientLocal;this.#lan=new NetstormLanChoice(app,{input:()=>this.openInput(true),options:()=>this.showOptions(),start:(host,startOnly)=>app.platform.extensions.invoke('multiplayer.startLobby',()=>missing('LAN 대기실 시작 부모'),app,host,startOnly)}); }
     // 반납/교체한 Client의 입력이나 World를 새 세대에 사용하지 않는다.
     #live() { if(this.#disposed||this.#app._clientLocal!==this.#local)throw new Error('반납/교체한 일반 Fort 선택 장치');return this.#app; }
     // 같은 원문 parser/문자열 고리로 ReadFort만 큐에 넣는다. pending/State는 실제 입력 소비 때 쓴다.
@@ -27,9 +29,9 @@ export class NetstormMultiplayerFortUi {
     // HTML Connect도 같은 원문 parser·80문자열·40입력을 사용해 숫자/문자 인자 구분을 보존한다.
     queueConnect(argument){const app=this.#live();queueScriptCommand('Connect,'+String(argument??''),app._clientInputQueue,this.#strings,{lookup:()=>MULTIPLAYER_CONNECT});}
     // 이미 일반 입력 부모가 선택한 사건의 문자열을 해석하고 원문 next6만 예약한다.
-    event(event) { const app=this.#live();if((event.code&0x03ffffff)===MULTIPLAYER_CONNECT){if(event.code&InputCode.release)return true;if(event.y!==0)return false;app._clientFort.selectionMode().value=0;const name=app._gameData.pathSpec('lastMultiplayerFort');this.#request(name);return true;}if((event.code&0x03ffffff)===0x020000b9){if(!(event.code&InputCode.release)){if(!app._campaignWorld||app._clientGameplay.world.editor)throw new Error('이름 입력의 실제 일반 Fort 없음');this.openInput(false);}return true;}if((event.code&0x03ffffff)!==READ_FORT||event.code&InputCode.release)return false;this.#request(this.#strings.resolve(event.y>>>0));return true; }
+    event(event) { const app=this.#live();if((event.code&0x03ffffff)===MULTIPLAYER_CONNECT){if(event.code&InputCode.release)return true;if(event.y!==0)return this.#lan.event(event.y);app._clientFort.selectionMode().value=0;const name=app._gameData.pathSpec('lastMultiplayerFort');this.#request(name);return true;}if((event.code&0x03ffffff)===0x020000b9){if(!(event.code&InputCode.release)){if(!app._campaignWorld||app._clientGameplay.world.editor)throw new Error('이름 입력의 실제 일반 Fort 없음');this.openInput(false);}return true;}if((event.code&0x03ffffff)!==READ_FORT||event.code&InputCode.release)return false;this.#request(this.#strings.resolve(event.y>>>0));return true; }
     // World 없는 메뉴의 큐 앞 ReadFort/Connect0·Connect 뗌만 소비한다. World 입력은 같은 Guide/Gump 뒤 일반 부모가 맡는다.
-    frame() { const app=this.#live(),queue=app._clientInputQueue;if(this.#dialog){if(this.#inputWorld!==app._campaignWorld)throw new Error('교체한 Fort의 보류 이름 입력');while(this.inputToken()&&queue.peek()){const event=queue.pop(false);app._clientGump.input().route(event.code,event.x,event.y);}if(!this.inputToken())this.closeInput();return true;}if(app._campaignWorld)return false;let handled=false;while(queue.peek()&&((queue.peek().code&0x03ffffff)===READ_FORT||((queue.peek().code&0x03ffffff)===MULTIPLAYER_CONNECT&&(queue.peek().y===0||(queue.peek().code&InputCode.release))))){handled=this.event(queue.pop(false))||handled;}return handled; } // 연속 요청도 현재 순서대로 pending/next를 덮어쓴다.
+    frame() { const app=this.#live(),queue=app._clientInputQueue;if(this.#dialog){if(this.#inputWorld!==app._campaignWorld)throw new Error('교체한 Fort의 보류 이름 입력');while(this.inputToken()&&queue.peek()){const event=queue.pop(false);app._clientGump.input().route(event.code,event.x,event.y);}if(!this.inputToken()){const resume=this.#resumeLan;this.closeInput();if(resume)this.#lan.resume();}return true;}if(app._campaignWorld)return false;let handled=false;while(queue.peek()&&((queue.peek().code&0x03ffffff)===READ_FORT||((queue.peek().code&0x03ffffff)===MULTIPLAYER_CONNECT&&(queue.peek().y===0||(queue.peek().code&InputCode.release))))){handled=this.event(queue.pop(false))||handled;}return handled; } // 연속 요청도 현재 순서대로 pending/next를 덮어쓴다.
     // 옵션 창과 모든 현재 getter는 같은 실제 일반 Fort/Subscriber/설정을 읽는다.
     showOptions() {
         const app=this.#live();if(!app._campaignWorld||app._clientGameplay.world.editor)throw new Error('Multiplayer Options의 실제 일반 Fort World 누락');
@@ -51,17 +53,19 @@ export class NetstormMultiplayerFortUi {
         const app=this.#live(),world=app._campaignWorld;if(!world||app._clientGameplay.world.editor||!world.session().loaded)throw new Error('입력의 설치 완료된 실제 일반 Fort 없음');if(this.inputToken())return this.inputToken();this.closeInput();
         const root=app._clientGump,game=app._gameAssets,screen=app._clientPaletteScreen,help=new GumpHelp(root.createState(),new GumpHelpState(),{node:(token)=>root.node(token)}),base=(...args)=>help.handle(...args),backgroundType=game.find('fortGump').block+70,background=new ClientGumpBackground(root,game,()=>35,()=>screen.shadeMaps(),()=>screen.colors(),base),decoration=new ClientGumpDecoration(root,game,background,createClientDecorationState(backgroundType),base,(rect)=>app._clientRenderer.invalidate(rect,0)),text=new ClientTextGump(root,app._resources.fonts,base),key=server?'LanServerAddress':'LanPlayerName';
         const dialog=new ClientFortNameDialog(root,game,app._resources.fonts,screen,{text,decoration,background,backgroundType,html:true},{now:()=>app._gameClock.wallSeconds(),poll:(code)=>app._clientInputPoll.poll(code),sound:(name)=>app._audio?.playSound(name),baseHandle:base,translate:(value)=>app._resources.translate(value),changed:()=>{app._displayDirty=true;},clipboardRead:(bytes)=>app._chatClipboardRead(bytes),clipboardWrite:(bytes)=>app._chatClipboardWrite(bytes),tell:(section)=>{
-            this.#live();if(app._campaignWorld!==world)throw new Error('교체한 Fort의 입력 확정');const prefix=key+'(';if(!section.startsWith(prefix)||!section.endsWith(')')){app._openTell(section);return;}const value=section.slice(prefix.length,-1);
-            if(server)app._gameData.set('lanServerAddress',value);else {if(typeof this.#changeName!=='function')missing('현재 Session Subscriber 변경');this.#changeName(Uint8Array.from(value+'\0',(letter)=>letter.charCodeAt(0)));}this.#refresh();
+            this.#live();if(app._campaignWorld!==world)throw new Error('교체한 Fort의 입력 확정');const prefix=key+'(';if(!section.startsWith(prefix)||!section.endsWith(')')){app._openTell(section);if(server&&section.toLowerCase()==='blank')this.#resumeLan=this.#lan.choosing();return;}const value=section.slice(prefix.length,-1);
+            if(server)app._gameData.set('lanServerAddress',value);else {if(typeof this.#changeName!=='function')missing('현재 Session Subscriber 변경');this.#changeName(Uint8Array.from(value+'\0',(letter)=>letter.charCodeAt(0)));}this.#refresh();if(server)this.#resumeLan=this.#lan.choosing();
         }});
-        this.#inputWorld=world;try{this.#dialog=dialog;const token=dialog.openHtml(1,server?'Local TCP/IP Server Address?':'Player Name?',key);this.#nativeInputPrevious=app._clientNativeInputEnabled;app._clientNativeInputEnabled=true;if(app._canvas&&app._layout.visible){const bounds=root.collection().bounds(root.node(token).entry);app._activateClientTextInput(bounds.left,bounds.top);}return token;}catch(error){this.closeInput();throw error;}
+        this.#inputWorld=world;try{this.#dialog=dialog;const token=dialog.openHtml(1,server?'Local TCP/IP Server Address?':'Player Name?',key);this.#resumeLan=server&&this.#lan.choosing();this.#nativeInputPrevious=app._clientNativeInputEnabled;app._clientNativeInputEnabled=true;if(app._canvas&&app._layout.visible){const bounds=root.collection().bounds(root.node(token).entry);app._activateClientTextInput(bounds.left,bounds.top);}return token;}catch(error){this.closeInput();throw error;}
     }
     // 현재 실제 모달만 브라우저 문자 경계에 공개한다.
     inputToken(){return this.#dialog?.current()??0;}
     // World 반납/부분 실패 전에 모달과 문자 분배를 원래 상태로 돌린다.
-    closeInput(){if(this.#nativeInputPrevious!==null){if(this.#app._canvas&&this.#app._layout.visible)this.#app._deactivateClientTextInput();this.#app._clientNativeInputEnabled=this.#nativeInputPrevious;this.#nativeInputPrevious=null;}this.#dialog?.close();this.#dialog=null;this.#inputWorld=null;}
+    closeInput(){this.#resumeLan=false;if(this.#nativeInputPrevious!==null){if(this.#app._canvas&&this.#app._layout.visible)this.#app._deactivateClientTextInput();this.#app._clientNativeInputEnabled=this.#nativeInputPrevious;this.#nativeInputPrevious=null;}this.#dialog?.close();this.#dialog=null;this.#inputWorld=null;}
+    // World가 교체되기 전에 입력/자기 LAN 창을 함께 정리한다. 옵션 공장 소유 창은 별도로 남긴다.
+    close(){this.closeInput();this.#lan.close();}
     // 같은 Root에 실제 생성한 마지막 토큰이며 새 창을 만들지 않는다.
     current() { this.#live();return this.#token; }
     // Gump 노드는 실제 Client 옵션 공장이 반납한다. 이 비소유 선택 장치만 먼저 닫는다.
-    dispose() { this.closeInput();this.#disposed=true;this.#token=0;this.#app=this.#request=this.#local=this.#changeName=null; }
+    dispose() { this.closeInput();this.#lan.dispose();this.#disposed=true;this.#token=0;this.#app=this.#request=this.#local=this.#changeName=null; }
 }

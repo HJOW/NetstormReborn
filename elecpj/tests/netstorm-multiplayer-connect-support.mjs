@@ -22,7 +22,7 @@ export function acceptPlayerName(app,name){
     app._runCampaignInputFrame();assert.ok(app._campaignInputDialogOpen());replaceInput(app,name);assert.equal(Buffer.from(app._clientSubscriber.handle()).toString('latin1').split('\0')[0],name);
 }
 // 같은 실제 HTML 입력의 전체 선택 범위를 현재 키/문자 큐로 교체한다.
-function replaceInput(app,name){
+export function replaceInput(app,name){
     const key=(value,code,shiftKey=false)=>app._onKeyDown({key:value,code,shiftKey,repeat:false,preventDefault:()=>{}}); // 실제 앱의 가상키/문자 분배만 사용한다.
     key('Home','Home');key('End','End',true);for(const letter of name)key(letter,'Key'+letter.toUpperCase()); // 원문 선택 범위를 덮어쓰며40칸 고리 상한 안에서 입력한다.
     key('Enter','Enter');app._runCampaignInputFrame();assert.equal(app._campaignInputDialogOpen(),0);
