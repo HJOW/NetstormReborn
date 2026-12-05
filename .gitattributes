@@ -2963,3 +2963,11 @@ elecpj/tools/general-battle-local-fort-probe.cpp text eol=lf
 elecpj/tools/general-battle-local-fort-oracle.mjs text eol=lf
 elecpj/tools/general-battle-local-fort-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/general-battle-local-fort-support.mjs text eol=lf
+
+# E1770 원격 수신 저장소의 실제 CPP 전체 관측/공유 병합 장치 출처다.
+elecpj/tests/fixtures/template-remote-image-cpp-20261205.jsonl -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/template-remote-image-cpp-20261205.jsonl.json text eol=lf
+elecpj/tools/template-remote-image-probe.cpp text eol=lf
+elecpj/tools/template-remote-image-oracle.mjs text eol=lf
+elecpj/tools/template-remote-image-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/template-remote-image-support.mjs text eol=lf

@@ -1,0 +1,26 @@
+{
+  "kind": "CPP actual CampaignTemplateStorage::ReadImage; whole headers/managers and all section16BYTE/physical buffers; fixed signature this/current body/Changed; no GUI network writes",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 24,
+  "sha256": "2d5a3cf938bd35386c5c4c471f667ce35961972d84f0024d1f6eaefa95ce4aec",
+  "executableSha256": "4ee7de07d0438fd2f2d6bdaf3032dca066d9ac5ecbdc859fc21fb9a85a682e20",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/CampaignTemplateStorage.cpp": "1b11f2b2a9ab6528177eb95ef73698a7b41b96fe8c036de22e5ec6eeec3935c0",
+    "cpppj/src/client/CampaignTemplateStorage.h": "b611a4aa9051d1c8dc78e5db65678ce9fb4d892832730912ae5c877865a5223e",
+    "cpppj/src/o/RawDataManagerImage.cpp": "33c130a552928db5c948e1bf7dbf31bc0432502648cbc96141ff29c3088fef9e",
+    "cpppj/src/o/RawDataManagerResize.cpp": "d57f4a4bd1961b71ea888b54bc711b238c1808a500e0e385f98d625d6ad270f9",
+    "cpppj/src/o/RawDataManagerSelection.cpp": "c040a2b2e1531addc57adffa20e2e0b559fea2c48a5d6376687047e5da918e69",
+    "cpppj/src/o/RawMemStream.cpp": "e0efb4dd7f4090a1a373bbb0a75428dc710146cea6b3cf9b2bc971f9e1176652",
+    "cpppj/src/o/RawTemplateLoad.cpp": "98d028fce9b75e0474bc93f6d90249cfc84968e0db7eb170585e241306df77fe",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/template-remote-image-probe.cpp": "54bd22cc9a74255d92240d1262792c6b742ccee6f99ac1e558d403be4dc1df54",
+    "elecpj/tools/template-remote-image-oracle.mjs": "56b26ed274e3df07116d8714e4cc71f06e89afb024c477282c7ca1b1d6041a2a",
+    "elecpj/tools/template-remote-image-oracle/CMakeLists.txt": "c868270524e1b3e403d9a6b64725c72179ba9d6ae52bc4ca1a8112e909c90795",
+    "elecpj/tests/template-remote-image-support.mjs": "98a541522e678ab9b1c4edff762d4f1117a0b3fdb302ddc08f270fb942f737fc"
+  },
+  "inputs": {
+    "originals/d/TEST01.fort": "3c8a7d73be785f5b06f4c94aea633697b52d95129ed502ebc43f1efe326bad8f"
+  }
+}

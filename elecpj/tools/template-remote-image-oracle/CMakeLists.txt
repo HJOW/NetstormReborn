@@ -1,0 +1,11 @@
+# 실제 CPP Template 수신 부모를 기존 제품 정적 라이브러리에서 콘솔 관측한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormTemplateRemoteImageOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(template-remote-image-oracle ../template-remote-image-probe.cpp)
+target_compile_features(template-remote-image-oracle PRIVATE cxx_std_20)
+target_compile_options(template-remote-image-oracle PRIVATE /utf-8 /W4 /bigobj)
+target_include_directories(template-remote-image-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+target_link_directories(template-remote-image-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(template-remote-image-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET template-remote-image-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:template-remote-image-oracle>/NetstormSmacker.dll")

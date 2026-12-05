@@ -5,7 +5,7 @@
 //    노드 토큰·manager 핸들은 호스트 포인터가 아닌 불투명 번호다(버퍼 토큰 = 0x10000000 + 노드 핸들, 임시 할당 토큰 = 0x20000000 + 핸들). 표준 35개 이름은 `fort.sections` 의 위치를 쓰고 그 밖의 이름(Temp 등)은 노드가 소유한 별도 버퍼를 쓴다.
 //  - 버퍼는 `ByteVector`(std::vector<uint8_t> 의 size/capacity 의미: resize 는 늘릴 때 새 칸을 0 으로 채우고 용량 안에서는 같은 저장소를 쓰며, 이동/교환은 원본을 비움)로 소유하고, 표준 위치의 변화는 `fort.sections[i]` 에 현재 논리 크기의 뷰로 반영한다.
 //  - 표기: 반환 `TemplateWriteStream` = `{ manager, section, generation }`(같은 이름 재생성 뒤 이전 참조로 쓰는 것을 거부하는 생성 수명). cursor 는 State/Badges/Technology `{ bytes, position, end, present }`, Territory `{ bytes, position, end }`, Money `{ position, end }`.
-//  - 제외: `BindCurrentName`(Editor 전용 `RawFortCurrentName`), `SaveFile`(Fort 저장 `RawDataManagerFileSave`, PORT_MAP exclude-edit), `Dump`(level29 덤프 `RawDataManagerDump`, exclude-host)는 옮기지 않는다. 기준선 뒤 변경(+41/−8줄 .cpp, +18줄 .h: 원격 수신 `ReadImage` 와 파일 읽기의 이미지 장치 공용화)은 3.6절 ①(결과 동일)/MP 이며 웹은 기준선 판을 옮긴다.
+//  - 제외: `BindCurrentName`(Editor 전용 `RawFortCurrentName`), `SaveFile`(Fort 저장 `RawDataManagerFileSave`, PORT_MAP exclude-edit), `Dump`(level29 덤프 `RawDataManagerDump`, exclude-host)는 옮기지 않는다. 기준선 뒤 변경(+41/−8줄 .cpp, +18줄 .h: 원격 수신 `ReadImage` 와 파일 읽기의 이미지 장치 공용화)은 E1770에서 호스트 선택 확장으로 옮겼다. 웹의 기존 파일 경로/호출자는 유지한다.
 //  이 모듈은 DOM 을 쓰지 않는다. (2026-11-12 WB04-E345: 4-D B 구획 CampaignTemplateStorage 1부 이식)
 import { SECTION_NAMES } from '../assets/fort.js';
 import { FortSerializationGlobals } from './fort-serialization-globals.js';
@@ -13,10 +13,10 @@ import { ClientTemplateSectionNames } from './client-template-section-names.js';
 import { compareDataManagerSectionNames, findDataManagerSection, selectDataManagerSection } from './raw-data-manager-selection.js';
 import { cloneDataManagerStream, createDataManagerStream, ensureDataManagerStreamSize, renameDataManagerStream } from './raw-data-manager-resize.js';
 import { RawFortImage } from './raw-fort-image.js';
-import { destroyDataManager } from './raw-data-manager-lifetime.js';
+import { destroyDataManager, destroyMemStream } from './raw-data-manager-lifetime.js';
 import { initializeDataManager } from './raw-data-manager-initialize.js';
-import { compactMemStream, writeMemStream } from './raw-mem-stream.js';
-import { readDataManagerFile, readTemplateFileSignature } from './raw-data-manager-image.js';
+import { allocateMemStream, compactMemStream, writeMemStream } from './raw-mem-stream.js';
+import { readDataManagerFile, readDataManagerImage, readTemplateFileSignature } from './raw-data-manager-image.js';
 import { constructTemplateDataManager, loadTemplateFile, templateDataManagerFileName } from './raw-template-load.js';
 import { clearTemplateHeaders, initializeTemplateHeader, releaseTemplateHeader } from './raw-template-lifetime.js';
 
@@ -670,6 +670,47 @@ class Image {
         Object.assign(this.territory, { bytes: new Uint8Array(0), position: 0, end: 0 });
     }
 
+    // 파일과 원격 이미지가 같은 기존 섹션 병합/노드 할당 장치를 쓴다. counts와 입력은 호출 동안 같은 지역 수명을 유지한다.
+    imageReadDevices(sourceBuffer,counts) {
+        const fileBuffer = (pointer) => {
+            if (pointer === FILE_TOKEN) return sourceBuffer();
+            if (pointer <= BUFFER_TOKEN_BASE || !this.streams.has(pointer - BUFFER_TOKEN_BASE)) throw new RangeError('Template 파일 이미지의 실제 버퍼 토큰 범위');
+            return this.buffer(pointer - BUFFER_TOKEN_BASE).bytes;
+        }; // 입력과 새 임시 할당 및 기존 노드 모두 현재 실제 버퍼를 빌린다.
+        return {
+            names: () => this.sectionNames.names(),
+            assertion: () => { throw new Error('Template 실제 파일 이미지의 원본 진단'); },
+            streams: {
+                selection: { stream: (handle) => this.streams.get(handle).bytes },
+                list: this.listEffects(),
+                allocateStream: (size) => {
+                    if (size !== NODE_BYTES || counts.created >= SECTION_COUNT) throw new Error('Template 파일 이미지의 새 노드 계약 위반');
+                    counts.created += 1;
+                    counts.allocating = this.allocateStream();
+                    return counts.allocating;
+                }, // 기존 canonical 버퍼는 원문 제거 전까지 덮어쓰지 않는다.
+                memory: {
+                    buffer: fileBuffer,
+                    allocate: (size) => {
+                        const buffer = this.buffer(counts.allocating);
+                        if (buffer.size !== 0) throw new Error('Template 파일 이미지의 새 버퍼 중복 할당');
+                        buffer.resize(size);
+                        return Image.bufferToken(counts.allocating);
+                    },
+                    assertion: () => { throw new Error('Template 파일 이미지의 실제 MemStream 진단'); },
+                },
+            },
+        };
+    }
+
+    // 서명 뒤 현재 manager에 같은 수신 MarkStream을 병합한다. 실패에서도 앞선 노드/typed cursor를 공개한다.
+    readImageSource(cursor,input) {
+        this.requireNoAccess();this.syncStreams();
+        const counts={allocating:0,created:0},hooks=this.imageReadDevices(()=>input,counts); // 실제 지역 입력과 할당 수만 보관한다.
+        try{readDataManagerImage(this.manager,cursor,hooks);this.bindFileStreams();}
+        catch(error){this.bindFileStreams();throw error;}
+    }
+
     // 같은 raw reader 의 bool 을 유지한다. 새 임시 버퍼는 기존 같은 이름을 제거하기 전까지 별개로 소유한다. fileEffects = TemplateFileLoadHooks
     //  { read(이름) → Uint8Array, readWhole?(이름) → { storage, length } | null, typeCount(), tooManyTypes(), rejectFile(이름) } 이며 선택된 호출만 연결을 요구한다. (2026-11-13 WB04-E346)
     readFile(fileEffects) {
@@ -678,37 +719,8 @@ class Image {
         else this.syncStreams();
         let source = new Uint8Array(0);
         let wholeSource = null;
-        let allocating = 0;
-        let created = 0; // 파일 할당은 지역 소유지만 이름표는 같은 Client 에서 빌린다.
-        const fileBuffer = (pointer) => {
-            if (pointer === FILE_TOKEN) return wholeSource ? wholeSource.storage : source;
-            if (pointer <= BUFFER_TOKEN_BASE || !this.streams.has(pointer - BUFFER_TOKEN_BASE)) throw new RangeError('Template 파일 이미지의 실제 버퍼 토큰 범위');
-            return this.buffer(pointer - BUFFER_TOKEN_BASE).bytes;
-        }; // 입력과 새 임시 할당 및 기존 노드 모두 현재 실제 버퍼를 빌린다.
-        const imageHooks = {
-            names: () => this.sectionNames.names(),
-            assertion: () => { throw new Error('Template 실제 파일 이미지의 원본 진단'); },
-            streams: {
-                selection: { stream: (handle) => this.streams.get(handle).bytes },
-                list: this.listEffects(),
-                allocateStream: (size) => {
-                    if (size !== NODE_BYTES || created >= SECTION_COUNT) throw new Error('Template 파일 이미지의 새 노드 계약 위반');
-                    created += 1;
-                    allocating = this.allocateStream();
-                    return allocating;
-                }, // 기존 canonical 버퍼는 원문 제거 전까지 덮어쓰지 않는다.
-                memory: {
-                    buffer: fileBuffer,
-                    allocate: (size) => {
-                        const buffer = this.buffer(allocating);
-                        if (buffer.size !== 0) throw new Error('Template 파일 이미지의 새 버퍼 중복 할당');
-                        buffer.resize(size);
-                        return Image.bufferToken(allocating);
-                    },
-                    assertion: () => { throw new Error('Template 파일 이미지의 실제 MemStream 진단'); },
-                },
-            },
-        };
+        const counts={allocating:0,created:0}; // 같은 파일 읽기가 소유한 노드 할당 진행이다.
+        const imageHooks=this.imageReadDevices(()=>wholeSource?wholeSource.storage:source,counts),fileBuffer=imageHooks.streams.memory.buffer;
         const currentFileName = () => nameOfManager(this.manager);
         const file = {
             image: imageHooks,
@@ -742,7 +754,7 @@ class Image {
         try {
             const success = readDataManagerFile(this.manager, file);
             this.bindFileStreams();
-            if (success && created !== SECTION_COUNT) throw new Error('Template 실제 파일의 전체 이름 표 불일치');
+            if (success && counts.created !== SECTION_COUNT) throw new Error('Template 실제 파일의 전체 이름 표 불일치');
             return success;
         } catch (error) {
             this.bindFileStreams();
@@ -1010,6 +1022,22 @@ export class CampaignTemplateStorage {
             lifetime: this.#effects(),
         };
         loadTemplateFile(this.#header(slot), name, hooks);
+    }
+
+    // 원격 수신의 고정 헤더/서명 this와 본문 재조회·Changed를 원문 순서로 실행한다. hooks는 선택된 지점에서만 요구한다.
+    readImage(slot,input,inBattle,hooks) {
+        const header=this.#header(slot);
+        if(!read(header,0))need(hooks.assertion,'Template 수신 이미지 진단 미연결')('MissingManager');
+        if(!(typeof inBattle==='function'?inBattle():inBattle))need(hooks.assertion,'Template 수신 이미지 진단 미연결')('NotInBattle');
+        if(!(input instanceof Uint8Array)||input.length>0xffffffff)throw new RangeError('Template 수신 이미지의 실제 DWORD 입력 범위');
+        const source=new Uint8Array(20);put(source,16,0xffffffff);let allocation=new Uint8Array(0),released=false; // 지역 MarkStream의 실제 복사와 단일 반납 수명이다.
+        const memory={buffer:(token)=>{if(token!==FILE_TOKEN)throw new RangeError('Template 수신 버퍼 토큰 불일치');return allocation;},allocate:(size)=>{allocation=new Uint8Array(size);return FILE_TOKEN;},release:(token)=>{if(released||token!==FILE_TOKEN)throw new Error('Template 수신 버퍼 중복/잘못된 반납');released=true;allocation=new Uint8Array(0);},assertion:()=>{throw new Error('Template 수신 MarkStream의 원문 진단');}};
+        try{
+            allocateMemStream(source,input.length,memory);writeMemStream(source,input,input.length,memory);put(source,4,0);
+            const signatureImage=this.#current(slot); // 가상 서명의 this는 고정하며 진단 뒤 본문은 고정 헤더에서 다시 읽는다.
+            if(!readTemplateFileSignature(signatureImage.manager,source,{buffer:memory.buffer,typeCount:hooks.typeCount,tooManyTypes:hooks.tooManyTypes,rejectFile:hooks.rejectFile,fileName:()=>nameOfManager(signatureImage.manager)}))need(hooks.assertion,'Template 수신 이미지 진단 미연결')('InvalidImage');
+            this.#current(slot).readImageSource(source,allocation);need(hooks.changed,'Template 수신 이미지 변경 통지 미연결')();destroyMemStream(source,memory.release);
+        }finally{if(!released)allocation=new Uint8Array(0);} // 예외에도 지역 입력만 반납하며 실제 manager/부분 병합은 보존한다.
     }
 
     // 송신용 지역 Template 와 strip 용 NONAME 은 같은 Client 전역을 빌리며 완료/예외 모두 target 부터 source 순서로 반납한다. 원본 004b63d0/004bf3e0: 지역 Template 를 읽고(readonly 사전 설정 1, 전역 현재 슬롯과 항상 다른 9,
