@@ -6,6 +6,7 @@ using System.Text;
 using Netstorm.Assets;
 using Netstorm.Client.Display;
 using Netstorm.Client.Host;
+using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 using Netstorm.Client.Player;
 using Netstorm.Client.Scripting;
@@ -445,6 +446,34 @@ public sealed class ClientNativeMetaEnterGameTests
                     Assert.Same(party, battle.GeneralBattleParticipation); Assert.Equal(1u, battle.Alliances[1 * 9 + 2]);
                     int chatIndex = Enumerable.Range(0, 100).Single(index => BinaryPrimitives.ReadUInt32LittleEndian(chat.Records.AsSpan(index * 48 + 0x2c, 4)) == remoteSubscriber);
                     Assert.Equal(0x40, chat.Records[chatIndex * 48 + 0x28] & 0x40);
+                    // 고정64h는 같은 실제 프레임/벽시각을 기록하고 현재 WarningMessages의 같은 키를 지연 제거한다.
+                    var activity = Field<ClientConnectionGlobals>("_connections").Activity; Assert.Same(activity, battle.Connections.Activity);
+                    RawConnectionActivity activityBody = activity.Native; var activityReceiver = transport.Dispatch.SnapshotReceiver(0x64); Assert.NotNull(activityReceiver); Assert.Equal(0x004b6180u, activityReceiver.NativeEntry);
+                    uint expectedFrame = unchecked((uint)Field<ClientClockGlobals>("_clientClock").Frame.Value.Number);
+                    game.NativeWarnings.BattleStatus(2, 2, 0);
+                    MessageBoardRecord warning = game.NativeWarnings.Serials.ToArray().Select(serial => game.NativeWarnings.Lookup(serial)).Single(record => record is { Kind: 2, Player: 2 })!.Value;
+                    activity.Frames[2] = 0xabcdef; activity.WallSeconds[2] = uint.MaxValue;
+                    activityReceiver.Invoke(2, null, ReadOnlyMemory<byte>.Empty); Assert.Equal(expectedFrame, activity.Frames[2]); Assert.NotEqual(uint.MaxValue, activity.WallSeconds[2]); Assert.Null(game.NativeWarnings.Lookup(warning.Serial));
+                    game.NativeWarnings.BattleStatus(2, 2, 0);
+                    MessageBoardRecord retained = game.NativeWarnings.Serials.ToArray().Select(serial => game.NativeWarnings.Lookup(serial)).Single(record => record is { Kind: 2, Player: 2 })!.Value;
+                    gameplay.World.MissionPost = true;
+                    try { activityReceiver.Invoke(2, null, ReadOnlyMemory<byte>.Empty); Assert.NotNull(game.NativeWarnings.Lookup(retained.Serial)); }
+                    finally { gameplay.World.MissionPost = false; }
+                    game.NativeWarnings.Remove(2, 2, 0);
+                    // 실제 client 타이머는 같은 본체/표와 UI 제거 뒤 미연결 Progress에서만 멈추며 완료를 합성하지 않는다.
+                    double oldEnd = local.LoginEnd.Value; uint oldBegin = local.Begin.Value; bool oldServer = gameplay.Authority.Server;
+                    local.LoginEnd.Value = surface.WallSeconds() + 60; local.Begin.Value = 0; gameplay.Authority.Server = false;
+                    try
+                    {
+                        Assert.False(battle.PlayerProcessClock.Server); Assert.True(battle.CampaignTransport.Exists(9));
+                        game.NativeWarnings.BattleStatus(1, 0, 0);
+                        MessageBoardRecord connecting = game.NativeWarnings.Serials.ToArray().Select(serial => game.NativeWarnings.Lookup(serial)).Single(record => record is { Kind: 1, Player: 0 })!.Value;
+                        activity.Frames[9] = 0xabcdef; activity.WallSeconds[9] = uint.MaxValue;
+                        InvalidOperationException progress = Assert.Throws<InvalidOperationException>(() => login!.Timer.Run(false)); Assert.Equal("미션 패킷의 실제 하위 미연결", progress.Message);
+                        Assert.Same(activityBody, activity.Native); Assert.Equal(expectedFrame, activity.Frames[9]); Assert.NotEqual(uint.MaxValue, activity.WallSeconds[9]); Assert.Null(game.NativeWarnings.Lookup(connecting.Serial));
+                        Assert.NotEqual(0, local.LoginEnd.Value); Assert.Equal(0u, local.Begin.Value);
+                    }
+                    finally { local.LoginEnd.Value = oldEnd; local.Begin.Value = oldBegin; gameplay.Authority.Server = oldServer; }
                 }
             }
             else if (zoneCase is 10 or 11)

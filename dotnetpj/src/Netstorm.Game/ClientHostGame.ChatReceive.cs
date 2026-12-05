@@ -101,6 +101,13 @@ public sealed partial class ClientHostGame
         WallSeconds = () => _clock.NowSeconds,
         FrameNumber = () => unchecked((uint)_clientClock.Frame.Value.Number),
         Server = () => _gameplay.Authority.Server,
-        EraseStatus = (_, _) => throw new InvalidOperationException("연결 활성 정리 미연결(R11)"),
+        EraseStatus = RemoveNativeConnectionStatus,
     };
+
+    /// <summary>004d3090의 미션 선행관문 뒤에만 실제 WarningMessages의 같은 키를 지연 제거한다.</summary>
+    private void RemoveNativeConnectionStatus(uint kind, uint player)
+    {
+        if (_gameplay.World.MissionPost && kind is not (11 or 16)) return;
+        NativeWarnings.Remove(unchecked((int)kind), unchecked((int)player), 0);
+    }
 }

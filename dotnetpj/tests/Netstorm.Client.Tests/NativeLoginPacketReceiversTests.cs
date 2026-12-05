@@ -10,6 +10,23 @@ namespace Netstorm.Client.Tests;
 /// <summary>고정F/metadata/현재모듈/전체Runtime호출수명을실제장치로대조한다.</summary>
 public sealed class NativeLoginPacketReceiversTests
 {
+    /// <summary>설치 전 선택은 실패하고 App 재설치도 고정 F와 직접 호출이 같은 현재 본체/표를 사용한다.</summary>
+    [Fact]
+    public void CurrentActivityOwnerIsSharedByFixedReceiverAndDirectCaller()
+    {
+        var game = new ClientGameplayGlobals(); var dispatch = Dispatch(); var connections = new ClientConnectionGlobals(new(game, new()));
+        connections.Activity.Frames.AsSpan().Fill(77); connections.Activity.WallSeconds.AsSpan().Fill(88); Assert.Throws<InvalidOperationException>(() => connections.Activity.ReceiveNative(9));
+        int queries = 0; var erased = new List<(uint, uint)>();
+        // 생성 때 현재 값을 조회하지 않고 각 Receive가 사용할 실제 장치만 묶는다.
+        ConnectionActivityHooks Hooks(uint frame) => new() { WallSeconds = () => { queries++; return 12.75; }, FrameNumber = () => frame, Server = () => false, EraseStatus = (kind, player) => erased.Add((kind, player)) };
+        NativeLoginPacketReceivers.Install(game, connections, dispatch, (_, _, _) => throw new IOException("선택하지 않은 진단"), Hooks(31));
+        Assert.Equal(0, queries); Assert.All(connections.Activity.Frames, value => Assert.Equal(77u, value)); Assert.All(connections.Activity.WallSeconds, value => Assert.Equal(88u, value));
+        RawConnectionActivity first = connections.Activity.Native; CanonicalPacketReceiver fixedF = dispatch.SnapshotReceiver(0x64)!;
+        fixedF.Invoke(2, null, ReadOnlyMemory<byte>.Empty); Assert.Equal(31u, connections.Activity.Frames[2]); Assert.Equal(12u, connections.Activity.WallSeconds[2]); Assert.Same(first, connections.Activity.Native);
+        connections.Activity.ReceiveNative(9); Assert.Equal(31u, connections.Activity.Frames[9]); Assert.Equal(2, queries); Assert.Equal(new[] { (1u, 0u), (1u, 0u) }, erased);
+        NativeLoginPacketReceivers.Install(game, connections, dispatch, (_, _, _) => throw new IOException("선택하지 않은 진단"), Hooks(43)); Assert.NotSame(first, connections.Activity.Native); Assert.Equal(2, queries);
+        fixedF.Invoke(3, null, ReadOnlyMemory<byte>.Empty); Assert.Equal(43u, connections.Activity.Frames[3]); connections.Activity.ReceiveNative(9); Assert.Equal(43u, connections.Activity.Frames[9]); Assert.Equal(4, queries);
+    }
     /// <summary>원문15행을기대값으로독립기록한다.</summary>
     private static readonly (uint Type, uint Entry, ushort Length, bool Mutable)[] Rows =
     [

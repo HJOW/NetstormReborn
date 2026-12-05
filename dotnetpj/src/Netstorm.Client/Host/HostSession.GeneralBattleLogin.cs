@@ -138,6 +138,8 @@ public sealed partial class HostSession
             ConfigInt = key => effects.ConfigInt(key, 30), WallSeconds = effects.WallSeconds, Clock = effects.Clock,
             Connection = peer => peer == 9 && CampaignTransport.Exists(9),
             PriestRefresh = RefreshPriestParticipation,
+            // wire64h와 같은 현재 장기 본체를 사용하며 미사용 Native 두 인자는 상태 쓰기로 합성하지 않는다.
+            RemoteStatus = (peer, _, _) => { RequireWorldEffectLifetime(); Connections.Activity.ReceiveNative(peer); },
         });
         var login = new HostGeneralBattleLogin { Server = server, Client = client, Timer = timer, BeginSeed = beginSeed, Timeout = timeout };
         try

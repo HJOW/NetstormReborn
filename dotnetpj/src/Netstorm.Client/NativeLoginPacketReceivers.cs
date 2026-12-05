@@ -44,7 +44,7 @@ public static class NativeLoginPacketReceivers
         ArgumentNullException.ThrowIfNull(game); ArgumentNullException.ThrowIfNull(connections);
         ArgumentNullException.ThrowIfNull(dispatch); ArgumentNullException.ThrowIfNull(assertion);
         if (!ReferenceEquals(connections.LocalState.Gameplay, game)) throw new ArgumentException("고정App의실제Client소유자불일치", nameof(connections));
-        var activityBody = new Net.RawConnectionActivity(connections.Activity.Tables, activity);
+        connections.Activity.InstallNative(activity);
         // 기존67h를유지하고각F는변하지않는자기Native엔트리만캡처한다.
         foreach (ReceiverSpec spec in Receivers)
         {
@@ -62,7 +62,7 @@ public static class NativeLoginPacketReceivers
                 var players = game.PlayerRecords;
                 dispatch.RegisterCanonicalDirect(spec.Type, spec.Entry, (sender, _, _) => RawBattleLeave.Receive(sender, players.Records));
             }
-            else if (spec.Type == 0x64) dispatch.RegisterCanonicalDirect(spec.Type, spec.Entry, (sender, _, _) => activityBody.Receive(unchecked((int)sender)));
+            else if (spec.Type == 0x64) dispatch.RegisterCanonicalDirect(spec.Type, spec.Entry, (sender, _, _) => connections.Activity.ReceiveNative(unchecked((int)sender)));
             else dispatch.RegisterCanonicalDirect(spec.Type, spec.Entry, (sender, node, packet) =>
             {
                 var session = game.RequireSession();
