@@ -328,7 +328,7 @@ cpppj/src/client/MetaImageList.h	Netstorm.Client/Gump/MetaImageList.cs	27075f9bd
 cpppj/src/client/MinimapGeometry.cpp	Netstorm.Client/Gump/MinimapGeometry.cs	560df210e1d9ce5c7d413f53bf67d28e105e80ce	port
 cpppj/src/client/MinimapGeometry.h	Netstorm.Client/Gump/MinimapGeometry.cs	560df210e1d9ce5c7d413f53bf67d28e105e80ce	port
 cpppj/src/client/Mission.cpp	Netstorm.Client/Mission/GuideMissionScriptLifetime.cs	8f8ddf6c22931cb635cd2e6dec97a1d93ba5e478	port
-cpppj/src/client/Mission.cpp	Netstorm.Client/Mission/MissionScript.cs	af7e11ff1dfb2feb4a84a55ac911dbd690c3c942	port
+cpppj/src/client/Mission.cpp	Netstorm.Client/Mission/MissionScript.cs	66cfb05ad85e170268e40316516d67f92c2f5ebc	port
 cpppj/src/client/Mission.h	Netstorm.Client/Mission/GuideMissionScriptLifetime.cs	8f8ddf6c22931cb635cd2e6dec97a1d93ba5e478	port
 cpppj/src/client/Mission.h	Netstorm.Client/Mission/MissionScript.cs	af7e11ff1dfb2feb4a84a55ac911dbd690c3c942	port
 cpppj/src/client/MissionFortRequest.cpp	Netstorm.Client/Mission/MissionFortRequest.cs	604e34521d969fe0a0dc55fceebba34f37979fd7	port

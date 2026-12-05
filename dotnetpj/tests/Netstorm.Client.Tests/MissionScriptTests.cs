@@ -76,6 +76,40 @@ public sealed class MissionScriptTests
             Assert.Equal("\\D\\nofile.fort", missing.FortPath());
         }
     }
+    /// <summary>
+    /// 사제 훈련 첫 두 단계의 성공 섹션에 공식 완료 명령이 앞에 붙고 다른 섹션·미션은 그대로인지 검사한다.
+    /// 2026-12-05 1.784에서 cpppj Mission.cpp의 PriestTrainingProgressBody(11.01 결함 수정1433)를 옮기며 추가했다.
+    /// </summary>
+    [Fact]
+    public void PriestTrainingSuccessSectionsAppendOfficialDoneCommand()
+    {
+        var files = new Dictionary<string, byte[]>(StringComparer.Ordinal)
+        {
+            ["bc1"] = Latin1("missionType=\"Battle\"\n[AI1PriestCaptured]\nOne.\n[AI2PriestCaptured]\nTwo.\n[AI7PriestCaptured]\nSeven.\n[AI8PriestCaptured]\nEight.\n"),
+            ["bc2"] = Latin1("[AI2PriestCaptured]\nTwo.\n[Succeeded]\nDone.\n[Failed]\nNo.\n"),
+        };
+        var config = new ConfigInterface(Reader(files)); config.Configuration.Assign("missionSpec=bc1\n");
+        using (var mission = new MissionScript(config, "bc1menu76"))
+        {
+            Assert.StartsWith("<$Config,Donebc1menu76=1>Two.", mission.Section("AI2PriestCaptured"));
+            Assert.StartsWith("<$Config,Donebc1menu76=1>Seven.", mission.Section("AI7PriestCaptured"));
+            // AI1·AI8·없는 섹션은 바꾸지 않고, 조회만으로 설정을 쓰지 않는다.
+            Assert.StartsWith("One.", mission.Section("AI1PriestCaptured")); Assert.StartsWith("Eight.", mission.Section("AI8PriestCaptured"));
+            Assert.DoesNotContain("$Config", mission.Section("AI1PriestCaptured")); Assert.DoesNotContain("$Config", mission.Section("AI8PriestCaptured"));
+            Assert.Null(mission.Section("Missing")); Assert.Null(config.Configuration.GetRaw("Donebc1menu76"));
+        }
+        // 구판 이름도 대소문자와 무관하게 같은 공식 완료 키를 쓴다.
+        using (var alias = new MissionScript(config, "BC1Menu"))
+            Assert.StartsWith("<$Config,Donebc1menu76=1>Two.", alias.Section("ai2priestcaptured"));
+        var second = new ConfigInterface(Reader(files)); second.Configuration.Assign("missionSpec=bc2\n");
+        using (var bridging = new MissionScript(second, "bc2bridging76"))
+        {
+            Assert.StartsWith("<$Config,Donebc2bridging76=1>Two.", bridging.Section("AI2PriestCaptured"));
+            Assert.StartsWith("<$Config,Donebc2bridging76=1>Done.", bridging.Section("Succeeded"));
+            Assert.StartsWith("No.", bridging.Section("Failed")); Assert.DoesNotContain("$Config", bridging.Section("Failed"));
+            Assert.Null(second.Configuration.GetRaw("Donebc2bridging76"));
+        }
+    }
     /// <summary>선택된 파일 경계와 현재 경로 설정이 미션 반납 뒤에도 유지되고 부재를 다른 reader로 우회하지 않는다.</summary>
     [Fact]
     public void FortReaders_PreserveSourceAndResolveCurrentPathAfterDisposal()

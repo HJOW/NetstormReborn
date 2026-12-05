@@ -163,13 +163,37 @@ public sealed class MissionScript : IDisposable
 
     /// <summary>미션 파일의 원본 브리핑 본문을 설정 치환 없이 찾는다. 명시 CustomMaps reader도 그대로 사용하고 부재는 기존 본문으로 돌아간다.</summary>
     /// <param name="name">섹션 이름.</param>
-    /// <remarks>2026-11-11 0.349에서 cpppj HEAD(K1 표시 분리)를 반영했다.</remarks>
+    /// <remarks>2026-11-11 0.349에서 cpppj HEAD(K1 표시 분리)를 반영했다. 2026-12-05 1.784에서 사제 훈련 성공 기록 보완(CP1433)을 반영했다.</remarks>
     public string? Section(string name)
     {
         using Config? display = LocalizedDisplayScript();
         string? body = display?.Section(name);
-        if (body != null) return body;
-        return _script.Section(name);
+        if (body != null) return PriestTrainingProgressBody(_name, name, body);
+        string? current = _script.Section(name);
+        return current is null ? null : PriestTrainingProgressBody(_name, name, current);
+    }
+
+    /// <summary>
+    /// 사제 훈련 첫 두 단계의 성공 안내에 공식 목록이 읽는 완료 명령을 앞에 붙인다.
+    /// </summary>
+    /// <param name="missionName">현재 미션 이름이며 대소문자를 구별하지 않는다.</param>
+    /// <param name="sectionName">Antialiasing 없이 원문 사건 이름이다.</param>
+    /// <param name="body">현재 언어의 실제 성공 본문이다.</param>
+    /// <returns>해당 성공 사건이면 <c>&lt;$Config,Done...=1&gt;</c> 접두가 붙은 같은 본문, 아니면 원문 본문이다.</returns>
+    /// <remarks>
+    /// 사용법: <see cref="Section"/>이 표시/실행 본문을 찾은 직후 호출한다. 조회 자체는 설정을 쓰지 않으며,
+    /// 실제 Tell의 기존 Config 명령 경로가 값을 기록·저장한다. 브리핑·실패·시간 초과·다른 미션은 바꾸지 않는다.
+    /// 2026-12-05 1.784에서 cpppj Mission.cpp의 PriestTrainingProgressBody(11.01 결함 수정1433)를 DN에 옮겼다.
+    /// 태그를 본문 앞에 붙여 태그 제거 뒤 원래 줄바꿈과 버튼 배치를 유지한다.
+    /// </remarks>
+    private static string PriestTrainingProgressBody(string missionName, string sectionName, string body)
+    {
+        string mission = missionName.ToLowerInvariant(), section = sectionName.ToLowerInvariant(), key;
+        if ((mission is "bc1menu76" or "bc1menu") && section.Length == 17 && section.StartsWith("ai", StringComparison.Ordinal)
+            && section[2] is >= '2' and <= '7' && section[3..] == "priestcaptured") key = "Donebc1menu76";
+        else if ((mission is "bc2bridging76" or "bc2bridging") && section is "ai2priestcaptured" or "succeeded") key = "Donebc2bridging76";
+        else return body;
+        return "<$Config," + key + "=1>" + body;
     }
 
     /// <summary>표시 언어가 바뀌어도 현재 월드의 실행 대본을 교체하지 않는다. 언어 파일 경로가 바뀐 경우만 동일 source로 익명 임시 Config를 읽는다. 실행 인공지능·SP·상태와 원문 키는 수정하지 않는다.</summary>
