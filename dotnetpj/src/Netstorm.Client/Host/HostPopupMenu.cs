@@ -62,13 +62,13 @@ public sealed class HostPopupMenu
     /// <summary>Options 팝업의 실제 전체 행을 앵커 버튼에 붙인다.
     /// 근거: cpppj/src/client/RawGameMenus.cpp 107~160행의 <c>Options()</c>를 메인 메뉴 맥락(미션·전투·편집 없음)으로 옮긴 것이다.</summary>
     /// <remarks>2026-11-12 0.384에서 L4a menu-options 비교로 옛 12행 자리표시를 실제 구성으로 바꿨다.
-    /// Language·Frame Rate·Difficulty 하위 메뉴와 Anti-Aliasing·FSR 1.0 토글, 구분선 3개, 앵커 부착을 더했다.
+    /// Language·Frame Rate·Difficulty 하위 메뉴와 Anti-Aliasing 토글, 구분선 3개, 앵커 부착을 더했다.
     /// 하위 메뉴는 원문의 펼침 자식 대신 기존 방식의 중앙 팝업으로 연다(펼침 표시·입력은 R3 잔여).
     /// 후처리 토글 행은 항상 보이며 장치 판정은 R8 8차에서 잇는다. 마지막 진단 행은 원문처럼 항상 사용이다.</remarks>
     /// <summary>Options 팝업의 실제 전체 행을 앵커 버튼에 붙인다.
     /// 근거: cpppj/src/client/RawGameMenus.cpp 107~160행의 <c>Options()</c>를 메인 메뉴 맥락(미션·전투·편집 없음)으로 옮긴 것이다.</summary>
     /// <remarks>2026-11-12 0.384에서 L4a menu-options 비교로 옛 12행 자리표시를 실제 구성으로 바꿨다.
-    /// Language·Frame Rate·Difficulty 하위 메뉴와 Anti-Aliasing·FSR 1.0 토글, 구분선 3개를 더했다.
+    /// Language·Frame Rate·Difficulty 하위 메뉴와 Anti-Aliasing 토글, 구분선 3개를 더했다.
     /// 하위 메뉴 6종은 원문처럼 미리 만들어 부모 행에 자식으로 붙인다(AddSubmenu). 자식 행의 실제 명령은 큐에 그대로 넣는다.
     /// 자식 펼침 선택 흐름도 원문과 같은 공통 메뉴 엔진을 쓰므로 펼침 장면의 픽셀도 같은 코드에서 나온다.
     /// 음량 선택은 기존 동작(설정 쓰기·음향 반영·팝업 닫기)을 유지하려고 <c>HostMenuInput</c>의 원시 분기에서
@@ -160,7 +160,7 @@ public sealed class HostPopupMenu
         ParentGap();
         ParentAscii("Edge Scroll in Fullscreen", "Toggle", "edgeScroll", Get("edgeScroll") != 0);
         ParentAscii("Auto-Demo", "Toggle", "autoDemo", Get("autoDemo") != 0); ParentAscii("Tell Tips at Startup", "Toggle", "tellTips", Get("tellTips") != 0);
-        ParentAscii("Anti-Aliasing", "Toggle", "antiAliasing", GetOr("antiAliasing", 0) != 0); ParentAscii("FSR 1.0 Upscaling", "Toggle", "fsr1", GetOr("fsr1", 0) != 0);
+        ParentAscii("Anti-Aliasing", "Toggle", "antiAliasing", GetOr("antiAliasing", 0) != 0);
         ParentGap();
         ParentAscii("Pass Server Diagnostic ", "Tell", "ChangeFirewall");
         _actions = actions.ToArray();
