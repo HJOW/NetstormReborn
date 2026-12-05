@@ -1,0 +1,24 @@
+{
+  "kind": "CPP actual public JoinNativeTestBattle and ReceiveClientBattleStartPeer, full state globals diagnostics actual record file and Source failure",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 25,
+  "rows": 180,
+  "sha256": "8e09efb882eb81a6825afa37173964cd404f05ccdf6fa6c5356ffa725ec556de",
+  "executableSha256": "2d403b299e11fbcdc52149688fd336fd957cf64fd6f94ac96ea54e21f759d5f0",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/NativeJoinTestBattle.cpp": "a2afb1f8547600679639c2911806f109643b877b829e9855807f2fa4b27adb8f",
+    "cpppj/src/client/ClientCampaignTransport.cpp": "19e02aec49a3df18491bc5aafb291fdaeb3e521fa1dca21dcb8349129e50ded7",
+    "cpppj/src/o/RawStateBattleStart.cpp": "830bc57e6ecaf811a35227b1ab62d62c4c3ee6e13edccf339645ac00ef015111",
+    "cpppj/src/o/RawGameAuxState.h": "bfdd3b7d5d7e97eb430cda0cf351b003df84ff2259d38d86eb049d666cc658f2",
+    "cpppj/src/client/ClientLocalStateGlobals.h": "a9d2516c69b55dc4f32fd6351f2c7b4a4c1da3cf1c6516faaeeba888f6c1c1d5",
+    "cpppj/src/client/ClientPacketRecord.cpp": "b801ccdd8ea31992cac4a38a27f9e47dd253366b106add316a073b8d5237ffcc",
+    "cpppj/src/client/CurrentAllocationBytes.h": "1bd329bde4832cab2eea9143497466f566bdaa4f1f7a537daad2d27cad0d63a6",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/native-join-test-battle-probe.cpp": "6f4044657946717565c10c3052aa87c7f040e9476ee3f4b73772ae2dd2960961",
+    "elecpj/tools/native-join-test-battle-oracle.mjs": "9c74e3fc65503b699dd145b92284df9089f8701c9dad0a9f29b024546c795e92",
+    "elecpj/tools/native-join-test-battle-oracle/CMakeLists.txt": "e73ce353c5c302d9e1c4ec19d396aeb65d0599a964830807344f1808fce73e69",
+    "elecpj/tests/native-join-test-battle-support.mjs": "df10841b20a80bb4485e24dd9c467ce16ffbdac02b32187e1ee9f4a40562a96c"
+  }
+}

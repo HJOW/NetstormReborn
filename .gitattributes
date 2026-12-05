@@ -2988,3 +2988,13 @@ elecpj/tools/general-battle-island-oracle.mjs text eol=lf
 elecpj/tools/general-battle-island-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/general-battle-island-support.mjs text eol=lf
 elecpj/tests/general-battle-island-scene.mjs text eol=lf
+
+# E1776 직접 Join 관측의 빈 마지막 TSV 열과 출처 원문 BYTE를 그대로 보존한다.
+elecpj/tests/fixtures/native-join-test-battle-cpp-20261206.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-join-test-battle-cpp-20261206.tsv.json text eol=lf
+elecpj/src/network/native-join-test-battle.js text eol=lf
+elecpj/tools/native-join-test-battle-probe.cpp text eol=lf
+elecpj/tools/native-join-test-battle-oracle.mjs text eol=lf
+elecpj/tools/native-join-test-battle-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-join-test-battle-support.mjs text eol=lf
+elecpj/tests/native-join-test-battle.test.mjs text eol=lf

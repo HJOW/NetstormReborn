@@ -219,6 +219,8 @@ export class GameAuxState {
     #typeUse = new Uint8Array(256);
     // 0052ed54/55의 디버그 패킷 헤더와 00544c24의 최초 BSS 길이 WORD다.
     #packet0cHeader = Uint8Array.of(0x0c, 1); #packet0cLength = new Uint16Array(1);
+    // 0052ed78/79/7c의 직접1bh 생성자 헤더다. 수신 등록표와 독립이며 같은 Client에서 현재 값을 유지한다.
+    #battleStartPeerHeader = { message: 0x1b, protocol: 1, length: 38 };
 
     // 필드 값을 읽는다(접근자 공통 구현).
     #read(name) { if (name === 'savedGeyserCount') return this.#savedGeyserWord.getUint32(0, true); if (name === 'lostX') return this.#lostPosition[0]; if (name === 'lostY') return this.#lostPosition[1]; if (this.#wideValues.has(name)) return this.#wideValues.get(name)[0]; return this.#values.get(name); }
@@ -242,6 +244,9 @@ export class GameAuxState {
     // 원문 00540468/69·0054046e/6f의 현재 메시지/프로토콜 BYTE를 직접 빌려 준다. (2026-11-16 WB04-E567)
     get rotateAnimationHeader() { return this.#rotateAnimationHeader; }
     get fireAnimationHeader() { return this.#fireAnimationHeader; }
+
+    // JoinTestBattle의 지역 패킷 생성자가 읽는 같은 BYTE/BYTE/WORD owner를 빌린다.
+    battleStartPeerHeader() { return this.#battleStartPeerHeader; }
 
     // 로컬 예측 배치와 실제 요청 생성자가 같은 현재 BYTE 두 개와 길이WORD를 읽는다. (2026-11-16 WB04-E569)
     get constructionRequestHeader() { return this.#constructionRequestHeader; }
