@@ -2890,3 +2890,11 @@ elecpj/tools/native-fort-notify-probe.cpp text eol=lf
 elecpj/tools/native-fort-notify-oracle.mjs text eol=lf
 elecpj/tools/native-fort-notify-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-notify-support.mjs text eol=lf
+
+# E1754 전체 Native 저장의 모든 섹션/현재값/파일·부분 실패 출처를 보존한다.
+elecpj/tests/fixtures/native-fort-snapshot-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-snapshot-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-snapshot-probe.cpp text eol=lf
+elecpj/tools/native-fort-snapshot-oracle.mjs text eol=lf
+elecpj/tools/native-fort-snapshot-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-snapshot-support.mjs text eol=lf
