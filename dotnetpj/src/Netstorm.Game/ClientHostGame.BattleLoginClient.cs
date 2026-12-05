@@ -75,6 +75,7 @@ public sealed partial class ClientHostGame
                     RefreshNativeGeneralBattleLogin();
                 },
                 InputMode = _ => RefreshNativeGeneralBattleLogin(),
+                TakeServer = () => TakeNativeGeneralBattleServer(session),
             });
     }
 

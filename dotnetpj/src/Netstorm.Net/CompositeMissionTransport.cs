@@ -24,7 +24,7 @@ public sealed class CompositeMissionTransport : IDisposable
     /// <summary>현재 실제 서버 권한을 읽으며 새 권한을 만들지 않는다. 재결합에서 같은 Client 권한으로 바꾼다.</summary>
     private Func<bool> _server;
     /// <summary>내부 미션/LAN host의 실제 양끝과 완성 프레임/출력 큐다. LAN client는 null이다.</summary>
-    private readonly LocalMissionTransport? _internal;
+    private LocalMissionTransport? _internal;
     /// <summary>메타에서 인계한 실제 TCP·UDP 전체 소유자이며 새 소켓을 대신 만들지 않는다.</summary>
     private readonly MetaConnectionTransport? _native;
     /// <summary>메타 외부 소유권 반납 뒤에도 같은 두 실제 장치를 유지하는 대여다.</summary>
@@ -109,6 +109,55 @@ public sealed class CompositeMissionTransport : IDisposable
     /// <param name="server">현재 실제 서버 권한 조회다.</param>
     /// <param name="hooks">같은 실제 World의 현재 장치다.</param>
     /// <param name="globalsLifetime">같은 실제 Client 물리를 유지하는 새 owner다.</param>
+    /// <summary>현재 LAN client가 실제 내부 수송을 만들어 host로 승격할 수 있는지 실행 없이 조회한다.</summary>
+    public bool CanPromoteToLanHost => !_released && _native is not null && Role == CompositeTransportRole.LanClient && _internal is null;
+
+    /// <summary>같은 메타 TCP/UDP를 유지한 채 내부 host 양끝을 만들어 Serve/Connect/서버 인수를 가능하게 한다.</summary>
+    /// <param name="players">같은 실제 Player9 1620BYTE 기록이다.</param>
+    /// <param name="server">승격 뒤 현재 서버 권한 조회다.</param>
+    /// <param name="hooks">같은 실제 World의 현재 분배 장치다.</param>
+    /// <param name="globalsLifetime">같은 실제 Client 물리를 유지하는 전체 owner다.</param>
+    /// <remarks>
+    /// 사용법은 State15 서버 인수 직전에 한 번 호출한다. 이미 host이거나 내부 양끝이 있으면 거부하며,
+    /// 수신 callback 안에서는 재결선하지 않는다. 새 내부 분배기로 native TCP/UDP 수신을 다시 묶고
+    /// 실패하면 새 내부 수송만 반납해 기존 client 상태를 보존한다.
+    /// 2026-12-06 1.806에서 b3e 역할 전환에 추가했다.
+    /// </remarks>
+    public void PromoteToLanHost(ReadOnlyMemory<byte> players, Func<bool> server, PacketDispatchHooks hooks, object globalsLifetime)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        ArgumentNullException.ThrowIfNull(hooks);
+        ArgumentNullException.ThrowIfNull(globalsLifetime);
+        if (!CanPromoteToLanHost) throw new NotSupportedException("현재 LAN client의 실제 host 승격 계약");
+        if (players.Length != 1620) throw new ArgumentException("승격의 실제 Player9 누락", nameof(players));
+        if (hooks.Now is null || hooks.Record is null || hooks.Terminate is null || hooks.Close is null || hooks.Release is null)
+            throw new ArgumentException("승격의 실제 분배 장치 누락", nameof(hooks));
+        if (ConnectionCallbackActive()) throw new InvalidOperationException("다른 Session callback 복귀 중 LAN host 승격 금지");
+        LocalMissionTransport promoted = new(players, server, hooks, Registry, Dispatch.Registrations);
+        try
+        {
+            _native!.Tcp.BindPacketReceiver(promoted.Dispatch);
+            _native!.Udp.BindPacketReceiver(promoted.Dispatch);
+        }
+        catch
+        {
+            promoted.Dispose();
+            throw;
+        }
+        _internal = promoted;
+        _nativeDispatch = null;
+        _server = server;
+        Role = CompositeTransportRole.LanHost;
+        _globalsLifetime = globalsLifetime;
+    }
+
+    /// <summary>이미 같은 실제 분배기/전체 owner를 쓰는 상태에서 Player9와 서버 권한만으로 host로 승격한다.</summary>
+    /// <param name="players">같은 실제 Player9 1620BYTE 기록이다.</param>
+    /// <param name="server">승격 뒤 현재 서버 권한 조회다.</param>
+    /// <remarks>2026-12-06 1.806에서 State15 TakeServer가 현재 수송 장치를 그대로 승격하도록 추가했다.</remarks>
+    public void PromoteToLanHost(ReadOnlyMemory<byte> players, Func<bool> server) =>
+        PromoteToLanHost(players, server, Dispatch.Hooks, _globalsLifetime);
+
     public void RebindWorld(CompositeTransportRole role, ReadOnlyMemory<byte> players, Func<bool> server, PacketDispatchHooks hooks, object globalsLifetime)
     {
         ArgumentNullException.ThrowIfNull(server);

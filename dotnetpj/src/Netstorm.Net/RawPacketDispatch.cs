@@ -36,6 +36,9 @@ public sealed class RawPacketDispatch
     private readonly PacketDispatchHooks _hooks;
     /// <summary>Local/TCP/Editor가 같은 owner로 빌릴 실제 표다.</summary>
     public PacketRegistrationTable Registrations { get; }
+    /// <summary>같은 실제 분배기의 현재 시계·기록·연결 수명 장치다. 읽기 참조만 제공한다.</summary>
+    /// <remarks>2026-12-06 1.806에서 LAN client→host 승격이 같은 장치를 재사용하도록 추가했다.</remarks>
+    public PacketDispatchHooks Hooks => _hooks;
     /// <summary>필수 실제 장치와 공유 표 판본을 효과 없이 확인한다.</summary>
     public RawPacketDispatch(OriginalEdition edition, PacketDispatchHooks hooks, PacketRegistrationTable? registrations = null)
     {

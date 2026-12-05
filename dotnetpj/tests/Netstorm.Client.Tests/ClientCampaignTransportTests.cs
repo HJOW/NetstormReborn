@@ -3,6 +3,8 @@
 // CompositeMissionTransport::Create·SharesNetwork·RebindWorld·SharedNetwork를 대조한다.
 // 0.967에서 R4-6 전송·수신(수송 팩토리) 묶음용으로 추가됐다.
 using System.Buffers.Binary;
+using System.Net;
+using System.Net.Sockets;
 using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 using Netstorm.Net;
@@ -716,5 +718,38 @@ public sealed class ClientCampaignTransportTests
         Assert.Equal(5, transport.Dispatch.Registration(0x24).Length);
         Assert.Equal(0x004b47e0u, transport.Dispatch.SnapshotReceiver(0x25)!.NativeEntry);
         Assert.Equal(8, transport.Dispatch.Registration(0x25).Length);
+    }
+
+    /// <summary>LAN client가 같은 메타 TCP/UDP를 유지한 채 host로 승격해 내부 Serve/Connect를 사용할 수 있다.</summary>
+    /// <remarks>2026-12-06 1.806에서 b3e 역할 전환의 실제 수송 경계를 검사하려고 추가했다.</remarks>
+    [Fact]
+    public void LanClientPromotesToHostAndServesSameNetwork()
+    {
+        var scene = new Scene();
+        scene.Game.PlayerRecords.Initialize((_, _) => { });
+        RawConnectionRegistry registry = scene.Connections.Registry;
+        var tcp = new LocalTcpTransport(); var udp = new LocalUdpTransport();
+        using var meta = new MetaConnectionTransport(tcp, udp, registry);
+        tcp.BindNativeRegistry(registry); udp.BindNativeRegistry(registry);
+        scene.Connections.PacketSources.Publish(meta);
+        var network = new MissionNetwork { Tcp = tcp, Udp = udp, Lifetime = meta };
+        using var transport = scene.Make(CompositeTransportRole.LanClient, network: network);
+        Assert.True(transport.CanPromoteToLanHost); Assert.Equal(CompositeTransportRole.LanClient, transport.Role);
+        var hooks = new PacketDispatchHooks
+        {
+            Now = () => 1, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { },
+        };
+        Assert.Throws<ArgumentException>(() => transport.PromoteToLanHost(new byte[10], () => true, hooks, new object()));
+        Assert.Equal(CompositeTransportRole.LanClient, transport.Role);
+        transport.PromoteToLanHost(scene.Game.PlayerRecords.Records, () => true, hooks, new object());
+        Assert.False(transport.CanPromoteToLanHost); Assert.Equal(CompositeTransportRole.LanHost, transport.Role);
+        Assert.Throws<NotSupportedException>(() => transport.PromoteToLanHost(scene.Game.PlayerRecords.Records, () => true, hooks, new object()));
+        // 실제 같은 포트에 내부 listener를 열고 host 기본 local 연결을 시작한다.
+        var probe = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0); probe.Start();
+        int port = ((IPEndPoint)probe.LocalEndpoint).Port; probe.Stop();
+        transport.Serve(unchecked((uint)port));
+        Assert.True(transport.InternalTransport.IsOpen());
+        transport.Connect(new byte[20], unchecked((uint)port));
+        Assert.True(transport.InternalTransport.IsOpen());
     }
 }

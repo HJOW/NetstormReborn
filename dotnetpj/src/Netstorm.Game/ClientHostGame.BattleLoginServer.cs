@@ -130,4 +130,53 @@ public sealed partial class ClientHostGame
         NativeRenderer.InvalidateAll();
         if (_mainMenu is not null) { _menuDirty = true; NativeRenderer.InvalidateAll(); }
     }
+
+    /// <summary>
+    /// State15 서버 인수: 같은 LAN client 수송을 host로 승격하고 서버 권한·63h·flag/타이머·즉시16을 원문 순서로 실행한다.
+    /// </summary>
+    /// <param name="session">같은 준비된 일반 전투 Session이다.</param>
+    /// <remarks>
+    /// 사용법은 로그인 상태 분배기 State15가 이 Game 장치를 부를 때 한 번 실행한다.
+    /// 2026-12-06 1.806에서 b3e host 승격과 State15를 연결했다. 근거: cpppj RawCampaignSessionLogin.inc의 TakeServer.
+    /// 실제 두 참가자 역할 교환은 R11에서 확인한다.
+    /// </remarks>
+    public void TakeNativeGeneralBattleServer(HostSession session)
+    {
+        RequireNativeGeneralBattleFortSession(session);
+        if (session.CampaignTransport.Transport.ConnectionCallbackActive())
+            throw new InvalidOperationException("수신 callback 복귀 전 State15 서버 인수 금지");
+        session.CampaignTransport.Transport.PromoteToLanHost(session.PlayerRecords, () => _gameplay.Authority.Server);
+        WriteNativeDiagnosticLog(0x1d, "Server takeover\n");
+        _localState.SavedGame.Value = true;
+        session.CampaignTransport.Registry.CloseAll();
+        _gameplay.Authority.Server = true; _gameplay.Authority.Boss = true;
+        NativeWarnings.Remove(1, 0, 0);
+        var startup = _startup ?? throw new InvalidOperationException("서버 인수의 실제 시작 설정 없음");
+        int port = 6799; startup.Configuration.ReadInt("gameServerPort", ref port);
+        session.CampaignTransport.Serve(unchecked((uint)port));
+        byte[] address = new byte[20];
+        System.Text.Encoding.ASCII.GetBytes("zlocal,*\0").CopyTo(address, 0);
+        session.CampaignTransport.Connect(address, unchecked((uint)port));
+        byte[] packet = new byte[8];
+        packet[1] = 0x63; System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(2, 2), 8);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(4, 4), _gameplay.Subscribers?.MySubscriber.Value ?? 0);
+        _ = session.CampaignTransport.Send(9, packet);
+        Memory<byte> records = session.PlayerRecords;
+        for (uint owner = 1; owner < 9; owner++)
+        {
+            int at = unchecked((int)(owner * 180));
+            if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(records.Span.Slice(at + 0x2c, 4)) == 0) continue;
+            uint flags = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(records.Span.Slice(at + 0x50, 4));
+            if ((flags & 2u) != 0 && (flags & 1u) == 0) flags |= 0x102u;
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(records.Span.Slice(at + 0x50, 4), flags & 0x702u);
+        }
+        if (!_gameplay.Authority.Server) WriteNativeGeneralBattleLoginAssertion("server");
+        session.Pool.RebuildServer();
+        session.GeneralBattleLogin.Timer.Run(true);
+        uint savedTicks = _localState.GameTicks.Value;
+        RawClockSyncReset.Reset(_localState.ClockSynchronization);
+        _gameplay.MapRevision.Value = unchecked(_gameplay.MapRevision.Value + 1);
+        (_nativeBattleLoginState ?? throw new InvalidOperationException("서버 인수의 실제 로그인 분배기 없음")).Request(16);
+        _localState.GameTicks.Value = savedTicks;
+    }
 }

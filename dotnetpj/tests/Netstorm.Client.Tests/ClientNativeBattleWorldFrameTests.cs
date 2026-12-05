@@ -220,5 +220,18 @@ public sealed class ClientNativeBattleWorldFrameTests
         var tcp = battle.CampaignTransport.Transport.SharedNetwork().Tcp;
         Assert.True(SpinWait.SpinUntil(() => server.Pending() || tcp.HasConnection(9), TimeSpan.FromSeconds(5)), "LanClient 즉시8 실제 TCP 접속 없음");
         if (server.Pending()) { using var accepted = server.AcceptTcpClient(); Assert.True(accepted.Connected); }
+        // 실제 로그인 분배기 State15가 같은 수송을 host로 승격하고 서버 인수/즉시16을 실행한다.
+        var gamePortProbe = new TcpListener(IPAddress.Loopback, 0); gamePortProbe.Start();
+        int gamePort = ((IPEndPoint)gamePortProbe.LocalEndpoint).Port; gamePortProbe.Stop();
+        startup.Configuration.SetInt("gameServerPort", gamePort);
+        uint revisionBefore = gameplay.MapRevision.Value, ticksBefore = local.GameTicks.Value;
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 15);
+        game.PollNativeGeneralBattleLoginFrame();
+        Assert.Equal(CompositeTransportRole.LanHost, battle.CampaignTransport.Transport.Role);
+        Assert.True(gameplay.Authority.Server); Assert.True(gameplay.Authority.Boss);
+        Assert.True(local.SavedGame.Value); Assert.Equal(ticksBefore, local.GameTicks.Value);
+        Assert.Equal(revisionBefore + 1, gameplay.MapRevision.Value);
+        Assert.True(local.LoginEnd.Value > 0);
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
     }
 }
