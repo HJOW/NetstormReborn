@@ -227,10 +227,14 @@ export class RawCampaignSessionLoginFront {
             closeProgress: () => { if (effects.closeTimerProgress) effects.closeTimerProgress(); else this.#closeProgress(); },
             log: (_kind, text) => this.#need('log', '로그인 타이머 기록')(text), abortBattle: effects.abortBattle,
             progress: () => { const body = this.timer.progressText(this.#need('frameWallSeconds', '로그인 진행 시각')(), this.#need('translate', '로그인 진행 번역')); local.loginProgressSerial().value = this.#need('showTimerProgress', '로그인 진행 창')(body); },
-            initializeGeneral: () => { throw new Error('스커미시 일반 전투 초기화는 후속 단계'); },
+            ...this.generalStartDevices(),
             createInitialGeysers: o.createWorldGeysers ?? undefined, resetCamera: o.services.install.resetCamera,
             serverAssertion: () => this.#assertion('server'),
         };
+    }
+    // 일반 Login 완료의 호스트 확장점이다. 웹의 기존 미지원 오류는 같은 선택 위치에 남긴다.
+    generalStartDevices() {
+        return { initializeGeneral: () => { throw new Error('스커미시 일반 전투 초기화는 후속 단계'); } };
     }
     // 호스트별 서버의 원격 이미지/참가자 섬 장치를 선택한다. 기본 미션은 기존 범위 경계를 유지한다.
     serverFortDevices() {

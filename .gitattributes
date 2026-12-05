@@ -2998,3 +2998,29 @@ elecpj/tools/native-join-test-battle-oracle.mjs text eol=lf
 elecpj/tools/native-join-test-battle-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-join-test-battle-support.mjs text eol=lf
 elecpj/tests/native-join-test-battle.test.mjs text eol=lf
+
+# E1777 실제 Login 완료의 가역 관측과 독립 입력 원문을 고정한다.
+elecpj/tests/fixtures/general-battle-completion-cpp-20261206.jsonl.gz -text
+elecpj/tests/fixtures/general-battle-completion-cpp-20261206.jsonl.gz.json text eol=lf
+elecpj/src/network/general-battle-completion.js text eol=lf
+elecpj/tools/general-battle-completion-probe.cpp text eol=crlf
+elecpj/tools/general-battle-completion-oracle.mjs text eol=crlf
+elecpj/tools/general-battle-completion-oracle/CMakeLists.txt text eol=crlf
+elecpj/tests/general-battle-completion-support.mjs text eol=crlf
+elecpj/tests/general-battle-completion-scene.mjs text eol=crlf
+elecpj/tests/general-battle-completion.test.mjs text eol=lf
+
+# E1773~E1775의 SHA 고정 관측/입력은 새 Windows 체크아웃에서도 원문 BYTE를 유지한다.
+elecpj/tests/fixtures/native-fort-descend-snapshot-cpp-20261206.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/general-battle-central-island-support.mjs text eol=crlf
+elecpj/tests/general-battle-surrounded-central-support.mjs text eol=crlf
+elecpj/tests/native-fort-descend-snapshot-support.mjs text eol=crlf
+elecpj/tools/general-battle-central-island-oracle.mjs text eol=crlf
+elecpj/tools/general-battle-central-island-oracle/CMakeLists.txt text eol=crlf
+elecpj/tools/general-battle-central-island-probe.cpp text eol=crlf
+elecpj/tools/general-battle-surrounded-central-oracle.mjs text eol=crlf
+elecpj/tools/general-battle-surrounded-central-oracle/CMakeLists.txt text eol=crlf
+elecpj/tools/general-battle-surrounded-central-probe.cpp text eol=crlf
+elecpj/tools/native-fort-descend-snapshot-oracle.mjs text eol=crlf
+elecpj/tools/native-fort-descend-snapshot-oracle/CMakeLists.txt text eol=crlf
+elecpj/tools/native-fort-descend-snapshot-probe.cpp text eol=crlf

@@ -6,18 +6,22 @@ import {openGeneralBattleRemoteFort,readGeneralBattleRemoteFort} from './general
 import {buildGeneralBattleIsland} from './general-battle-island.js';
 import {buildGeneralBattleCentralIsland} from './general-battle-central-island.js';
 import {loadGeneralBattleSurroundedCentral} from './general-battle-surrounded-central.js';
+import {initializeGeneralBattle} from './general-battle-completion.js';
 
 // Native Fort/완료의 추가 수신 정책과 제품 caller는 각 후속 부모에서 연결한다. 미션 Begin/86BYTE fallback은 선택하지 않는다.
 export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront{
     #owner;#session;#request; // 같은 실제 World/Session과 정리 전 캡처를 보유한다.
+    #completionEffects; // CPP 값형 Login 서비스가 보유하는 현재 status/동맹 콜백의 같은 복사본이다.
     #started=false;#disposed=false; // 한 번의 외부 Begin과 반납 뒤 OS 완료를 구별한다.
     // 생성은 기존 공통 Login의 같은 등록표/장치만 빌리며 listener/serve나 상태 확정을 실행하지 않는다.
     constructor(owner,effects,session,request){
         if(!session||typeof session.prepareLocalConnectionForState!=='function'||!request||typeof request!=='object')throw new TypeError('일반 Login의 같은 실제 Session/요청 필요');
-        super(owner,effects,session);this.#owner=owner;this.#session=session;this.#request=request;
+        super(owner,effects,session);this.#owner=owner;this.#session=session;this.#request=request;this.#completionEffects={status:effects.status,queueAlliance:effects.queueAlliance};
     }
     // 실제 Login/전체 Session이 반납된 뒤 Fort 수신 콜백이 낡은 World를 쓰지 못하게 한다.
     #fortOwner(){if(this.#disposed)throw new Error('반납한 일반 Login Fort 장치');void this.#session.loaded;return this.#owner;}
+    // 실제 Login 타이머가 선택한 완료 위치에서만 같은 Core/Template·metadata 송신과 동맹 입력을 실행한다.
+    generalStartDevices(){return{initializeGeneral:()=>initializeGeneralBattle(this.#fortOwner(),this.#completionEffects,()=>this.metadata)};}
     // 등록72h metadata가 선택한 일반/특수 중앙섬을 같은 현재 World와 지역 파일 정책에 연결한다.
     centralIslandDevices(){return{randomCentral:(record)=>buildGeneralBattleCentralIsland(this.#fortOwner(),record),surroundedCentral:()=>loadGeneralBattleSurroundedCentral(this.#fortOwner(),(selected)=>this.fortFileHooks(selected))};}
     // 자기/원격 Fort 패킷을 같은 일반 World와 현재 사용자 파일 장치에 연결한다.
