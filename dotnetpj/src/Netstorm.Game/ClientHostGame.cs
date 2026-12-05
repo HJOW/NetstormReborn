@@ -921,6 +921,9 @@ public sealed partial class ClientHostGame : Game
         // 근거: cpppj ClientMain.cpp 598행(원문439abe은 Moviegump 소유 0054dc58의 양수만 검사)과 618행(잠금 중 Idle만 계속). 영상 재생(R6) 없이는 잠기지 않는다.
         bool movieLocked = _localState.IsMovieUpdateLocked;
         if (_startup?.Configuration.Configuration.Changed == true && !movieLocked) _startup.SaveOptions();
+        // 원문439ae3: 입력 뒤·주변음 앞에서 현재 World Session의 Login 타이머를 매 프레임 한 번 실행한다.
+        // Login이 없는 메타/편집 Session은 아무 것도 하지 않는다.
+        if (!movieLocked) _missionSession?.RunGeneralBattleLoginTimer();
         if (_clientClock.Initialized && !movieLocked)
         {
             // 원문439aeb/439af0의주변음→바람은입력/설정저장뒤이며Kernel보다먼저같은난수를소비한다.

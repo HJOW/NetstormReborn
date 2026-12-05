@@ -175,6 +175,8 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.Equal(randomState, random.State()); Assert.Equal(crtState, crt.State());
         Assert.Equal(spReady, sp.Initialized); Assert.Equal(spOffset, sp.Offset);
         Assert.False(battle.PriestState.Regen.ModeBlocked); Assert.False(battle.NativeLoaded);
+        // Login을 준비하기 전 원문439ae3 자연 타이머 호출자는 아무 것도 하지 않는다.
+        Assert.False(battle.HasGeneralBattleLogin); battle.RunGeneralBattleLoginTimer();
         var objectState = (FortObjectLoadState)typeof(HostSession).GetField("_fortState", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(battle)!;
         Assert.False(objectState.Mission); Assert.False(objectState.Fort); Assert.False(objectState.Special); Assert.False(objectState.ChaffMode);
         uint scope = resources.Templates.SerializationGlobals.Scope;
@@ -339,6 +341,7 @@ public sealed class ClientNativeMetaEnterGameTests
                     Assert.Throws<ArgumentException>(() => battle.PrepareGeneralBattleLogin(services with { Participation = differentParty }));
                     Assert.Throws<ArgumentException>(() => battle.BindFixedAlliancePackets(differentParty, new()));
                     login = battle.PrepareGeneralBattleLogin(services); Assert.Same(login, battle.GeneralBattleLogin);
+                    Assert.True(battle.HasGeneralBattleLogin);
                     Assert.Equal(0, configQueries); Assert.Equal(0, wallQueries); Assert.Equal(0u, login.BeginSeed.Value); Assert.Equal(0, login.Timeout.Value);
                     Assert.Equal(blocks, new[] { state.Old, state.Phase, state.Immediate, state.Current, state.Next }.SelectMany(value => value.ToArray()).ToArray());
                     Assert.Equal(optionsBeforeLogin, gameplay.BattleOptions); Assert.Equal(playersBeforeLogin, players.ToArray());
@@ -471,16 +474,16 @@ public sealed class ClientNativeMetaEnterGameTests
                         game.NativeWarnings.BattleStatus(1, 0, 0);
                         MessageBoardRecord connecting = game.NativeWarnings.Serials.ToArray().Select(messageSerial => game.NativeWarnings.Lookup(messageSerial)).Single(record => record is { Kind: 1, Player: 0 })!.Value;
                         activity.Frames[9] = 0xabcdef; activity.WallSeconds[9] = uint.MaxValue;
-                        login!.Timer.Run(false);
+                        battle.RunGeneralBattleLoginTimer();
                         Assert.Same(activityBody, activity.Native); Assert.Equal(expectedFrame, activity.Frames[9]); Assert.NotEqual(uint.MaxValue, activity.WallSeconds[9]); Assert.Null(game.NativeWarnings.Lookup(connecting.Serial));
                         Assert.NotEqual(0, local.LoginEnd.Value); Assert.Equal(0u, local.Begin.Value);
                         uint serial = local.LoginProgressSerial.Value; Assert.NotEqual(0u, serial); Assert.Equal(serial, windows.State.TransientSerial);
                         uint progressToken = menu.Tree.Reference(serial); var progressNode = Assert.IsType<HtmlWindowGumpNode>(menu.Tree.Node(progressToken)); Assert.Equal(0u, progressNode.UpdateDepth); uint firstBody = progressNode.Body; Assert.NotEqual(0u, firstBody);
-                        clientClock.Frame.Value.Wall = local.LoginEnd.Value - 7.75; login.Timer.Run(false);
+                        clientClock.Frame.Value.Wall = local.LoginEnd.Value - 7.75; battle.RunGeneralBattleLoginTimer();
                         Assert.Equal(serial, local.LoginProgressSerial.Value); Assert.Same(progressNode, menu.Tree.Node(progressToken)); Assert.NotEqual(firstBody, progressNode.Body); Assert.Equal(0u, progressNode.UpdateDepth);
                         var timerEffects = game.CreateNativeGeneralBattleLoginTimerEffects(battle); Set("_menuDirty", false); timerEffects.CloseProgress!();
                         Assert.Equal(0u, local.LoginProgressSerial.Value); Assert.Equal(serial, windows.State.TransientSerial); Assert.NotEqual(0u, progressNode.Flags & 0x10000); Assert.True((bool)typeof(ClientHostGame).GetField("_menuDirty", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!);
-                        login.Timer.Run(false); Assert.NotEqual(0u, local.LoginProgressSerial.Value); Assert.NotEqual(serial, local.LoginProgressSerial.Value);
+                        battle.RunGeneralBattleLoginTimer(); Assert.NotEqual(0u, local.LoginProgressSerial.Value); Assert.NotEqual(serial, local.LoginProgressSerial.Value);
                         uint known = battle.MissionPlayer.PlayerKnown; battle.MissionPlayer.PlayerKnown = 0;
                         try { timerEffects.SaveReconnect!(); Assert.Equal(0u, battle.MissionPlayer.PlayerKnown); }
                         finally { battle.MissionPlayer.PlayerKnown = known; }

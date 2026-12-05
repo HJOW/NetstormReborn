@@ -60,6 +60,18 @@ public sealed partial class HostSession
     {
         get { RequireGeneralBattleTerrainWorld(); return _generalBattleLogin ?? throw new InvalidOperationException("일반 Login 본문 미설치"); }
     }
+    /// <summary>현재 Session이 실제 Login 타이머를 소유하는지 값 조회로 확인한다. 시작/진행을 실행하지 않는다.</summary>
+    /// <remarks>2026-12-05 1.780에서 원문439ae3 자연 프레임 호출자가 Login 없는 메타/편집 Session에서도 안전하게 조회하도록 추가했다.</remarks>
+    public bool HasGeneralBattleLogin => _generalBattleLogin is not null;
+    /// <summary>
+    /// 원문 RawCampaignSession::RunConnectionLoginTimer(4285행)의 실제 Login 타이머 한 번 실행이다.
+    /// </summary>
+    /// <remarks>
+    /// 사용법: 제품 프레임이 입력 뒤·주변음 앞(원문439ae3)에서 매 프레임 한 번 부른다. Login이 없으면 아무 것도 하지 않고,
+    /// 있으면 같은 <see cref="RawMissionLoginTimer.Run"/>에 start=false를 넘긴다. 타이머 자체가 현재 LoginEnd 0 관문과
+    /// 진행/중단/완료 효과를 결정하므로 여기서 상태를 합성하지 않는다. 2026-12-05 1.780 H-1f3a3b3d에서 추가했다.
+    /// </remarks>
+    public void RunGeneralBattleLoginTimer() => _generalBattleLogin?.Timer.Run(false);
     /// <summary>기존 writer 뒤·Zone 이전에 실제 모듈을 한 번 조립한다. 생성 자체는 시계·Player·상태·난수를 쓰지 않는다.</summary>
     public HostGeneralBattleLogin PrepareGeneralBattleLogin(HostGeneralBattleLoginServices services)
     {
