@@ -21,6 +21,22 @@ public sealed class ClientNativePrefixTests
         local.GameTicks.Value = 10; FrameTime second = owner.CaptureFrame(1050); Assert.Equal(0.04, second.Game); Assert.Equal(0.05, second.Wall); Assert.Equal(2ul, second.Number); Assert.Equal(second.Delta, frame.Value.Delta);
         Assert.Throws<InvalidOperationException>(() => owner.InitializeFullTime(99)); Assert.Equal(10u, local.GameTicks.Value); Assert.Equal(2ul, frame.Value.Number);
     }
+    /// <summary>
+    /// epoch 기준 초가 같은 장기 시계의 벽/게임 시각에 반영되는지 검사한다.
+    /// 2026-12-05 1.783 DN-MP-08에서 InitFullTime의 baseSeconds를 반영하며 추가했다.
+    /// </summary>
+    [Fact]
+    public void EpochBaseSecondsReachSameClock()
+    {
+        var game = new ClientGameplayGlobals(); var local = new ClientLocalStateGlobals(game, new()); var owner = new ClientClockGlobals(local);
+        const uint epoch = 0x32c85780u, origin = 1000u, now = 1025u;
+        uint expected = unchecked((now - origin) + epoch * 1000U);
+        double seconds = (double)(expected / 1000u) + (double)(expected % 1000u) * 0.001;
+        owner.InitializeFullTime(origin, epoch);
+        FrameTime first = owner.CaptureFrame(now);
+        Assert.Equal(seconds, first.Wall); Assert.Equal(seconds, first.Game); Assert.Equal(1ul, first.Number);
+    }
+
     /// <summary>known0공통시작이아홉공장과81동맹을쓰고기존옵션/숨김/현재Player상태를읽거나덮지않는다.</summary>
     [Fact]
     public void PlayerPrefixInitializesSamePhysicalOwnerBeforeAnySession()

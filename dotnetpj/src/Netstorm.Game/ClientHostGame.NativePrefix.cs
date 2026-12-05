@@ -22,7 +22,31 @@ public sealed partial class ClientHostGame
     /// <summary>팔레트뒤Clock값대입/보정연결/실제Player초기화를순서대로실행하고정상복귀뒤만완료를기록한다.</summary>
     private void InitializeNativePrefix()
     {
-        _nativeClockStartup.Run(() => _clientClock.InitializeFullTime(_clock.Milliseconds));
+        _nativeClockStartup.Run(InitializeNativeFullTime);
         _nativePlayerStartup.Run(() => ClientPlayerRuntime.Initialize(_gameplay));
+    }
+
+    /// <summary>
+    /// 원문00461090 앞뒤의 InitFullTime이다. epoch 기준 초와 최초 프레임 캡처를 같은 시계에 반영한다.
+    /// </summary>
+    /// <remarks>
+    /// 사용법: 제품 시작의 팔레트 뒤 한 번만 호출한다. 고정 시각 모드가 아니면 원문처럼 UTC 초가 바뀐 뒤
+    /// 밀리초 원점과 epoch 기준 초(0x32c85780)를 함께 잡고, 최초 FrameTime을 캡처해 첫 프레임 delta에 epoch 전체가 들어가지 않게 한다.
+    /// 2026-12-05 1.783 DN-MP-08에서 cpppj ClientMain.cpp 402~404행의 초 경계/epoch 기준/최초 캡처 누락을 반영하려고 추가했다.
+    /// </remarks>
+    private void InitializeNativeFullTime()
+    {
+        const uint ClockEpoch = 0x32c85780U;
+        uint origin = _clock.Milliseconds, baseSeconds = 0;
+        if (!_clock.FixedEnabled)
+        {
+            // 원본은 UTC 초가 바뀐 뒤 밀리초 원점과 time32 기준 초를 함께 잡는다. 바쁜 대기 대신 OS에 양보한다.
+            int previousSecond = _clock.UnixSeconds;
+            while (_clock.UnixSeconds == previousSecond) Thread.Sleep(1);
+            origin = _clock.Milliseconds; baseSeconds = unchecked((uint)_clock.UnixSeconds - ClockEpoch);
+        }
+        _clientClock.InitializeFullTime(origin, baseSeconds);
+        // 실제 InitFullTime의 최초 캡처이며, 고정 시각 검사 모드는 기존 프레임 번호 순서를 유지한다.
+        if (!_clock.FixedEnabled) _clientClock.CaptureFrame(_clock.Milliseconds);
     }
 }

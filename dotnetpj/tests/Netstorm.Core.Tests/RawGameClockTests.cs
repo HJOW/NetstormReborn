@@ -187,6 +187,26 @@ public sealed class RawGameClockTests
         Assert.Equal(3ul, next.Number);
     }
 
+    /// <summary>
+    /// epoch 기준 초가 벽/게임 시각에 원문 부호 없는32비트 감김으로 반영되고 생성자·Initialize가 같은 값을 쓰는지 검사한다.
+    /// 2026-12-05 1.783 DN-MP-08에서 원문 GameClock.cpp baseSeconds를 반영하며 추가했다.
+    /// </summary>
+    [Fact]
+    public void EpochBaseSecondsShiftWallAndGameBeforeDwordWrap()
+    {
+        const uint epoch = 0x32c85780u, origin = 1000u, now = 2000u;
+        uint expected = unchecked((now - origin) + epoch * 1000U);
+        double seconds = (double)(expected / 1000u) + (double)(expected % 1000u) * 0.001;
+        var clock = new GameClock(origin, epoch);
+        Assert.Equal(seconds, clock.WallSeconds(now)); Assert.Equal(seconds, clock.GameSeconds(now));
+        // 같은 원점/epoch를 Initialize로 다시 대입해도 계산이 같다.
+        var second = new GameClock(); second.Initialize(origin, epoch);
+        Assert.Equal(seconds, second.WallSeconds(now)); Assert.Equal(seconds, second.GameSeconds(now));
+        // 기본0은 기존 독립 검사 입력을 보존한다.
+        var plain = new GameClock(origin);
+        Assert.Equal(1.0, plain.WallSeconds(now));
+    }
+
     /// <summary>묶은 보정 DWORD를 매 게임 시각 조회에 직접 반영한다. 2026-11-07 F2d 게임 시계 이식에서 추가됐다.</summary>
     [Fact]
     public void BoundSynchronizationTicksShiftGameSeconds()

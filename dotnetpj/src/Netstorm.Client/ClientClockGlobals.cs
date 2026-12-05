@@ -33,10 +33,15 @@ public sealed class ClientClockGlobals
     /// <summary>현재값을읽거나초기화하지않고같은장기보정owner만보관한다.</summary>
     public ClientClockGlobals(ClientLocalStateGlobals local) { ArgumentNullException.ThrowIfNull(local); _local = local; GameTime = new FrameGame(Frame); }
     /// <summary>팔레트뒤원문위치에서한번호출한다. 시간값대입뒤같은실제보정주소를연결하고외부Frame값은보존한다.</summary>
-    public void InitializeFullTime(uint milliseconds)
+    /// <remarks>2026-12-05 1.783에서 원문 InitFullTime의 epoch 기준 초를 함께 받도록 확장했다. 기본0은 기존 호출을 보존한다.</remarks>
+    public void InitializeFullTime(uint milliseconds) => InitializeFullTime(milliseconds, 0u);
+    /// <summary>원문 InitFullTime의 시작 밀리초와 epoch 기준 초를 같은 장기 시계에 대입한다.</summary>
+    /// <param name="milliseconds">시작 밀리초다.</param>
+    /// <param name="baseSeconds">time32에서 원본 epoch 0x32c85780을 뺀 시작 초다.</param>
+    public void InitializeFullTime(uint milliseconds, uint baseSeconds)
     {
         if (Initialized) throw new InvalidOperationException("같은Client의init full time중복호출");
-        Clock.Initialize(milliseconds); Clock.BindSynchronizationTicks(() => _local.GameTicks.Value, _local); Initialized = true;
+        Clock.Initialize(milliseconds, baseSeconds); Clock.BindSynchronizationTicks(() => _local.GameTicks.Value, _local); Initialized = true;
     }
     /// <summary>실제한번의Capture결과를같은외부Frame주소에도대입한다. 호출자는원문프레임위치에서시간값을공급한다.</summary>
     public FrameTime CaptureFrame(uint milliseconds)
