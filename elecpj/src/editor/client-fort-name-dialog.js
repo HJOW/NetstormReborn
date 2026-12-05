@@ -16,6 +16,8 @@ import { GumpBackgroundNode } from '../../../webpj/www/ui/gump-background-create
 import { GumpBackgroundAssets } from '../../../webpj/www/render/gump-background-draw.js';
 import { displayTextCodec } from '../../../webpj/www/assets/display-text.js';
 import { GumpGlyphColorState, decodeGumpTextContext } from '../../../webpj/www/render/gump-text-draw.js';
+import { HtmlInputDialog } from './html-input-dialog.js';
+import { confirmHtmlInput } from '../../../webpj/www/ui/html-input-dialog.js';
 import { ScenarioInputDialog } from './scenario-input-dialog.js';
 import { GUMP_DRAW_CLIP } from '../../../webpj/www/render/gump-draw.js';
 
@@ -37,14 +39,14 @@ export class ClientFortNameDialog {
     // 생성 중 실제 부모와 재진입 관문은 최종 공개한 모달 토큰과 별개다.
     #buildingRoot = 0; #opening = false;
     // 같은 위젯의 Scenario 전용 부모 선택과 현재 다중 줄 Enter 처리 방식이다.
-    #scenario = false; #multiline = false;
+    #scenario = false; #multiline = false; #html = false; // HTML 후속 섹션 확인은 원문 공통 확정기를 사용한다.
     // 지금 출력 중인 현재 표면과 글자 색 상태, 장치 묶음이다.
     #glyphColors = new GumpGlyphColorState(); #fonts; #screen; #text; #decoration; #background; #backgroundType; #output = null;
     // 같은 Client 의 Gump 루트·자산·글꼴·팔레트와 이미 조립된 글자·장식·배경 공장을 빌린다.
     constructor(root, game, fonts, screen, parts, devices) {
-        const required = ['now', 'poll', 'sound', 'baseHandle', 'translate', 'changed', ...(parts?.scenario ? ['accept', 'cancel'] : ['currentName', 'alnum', 'path', 'exists', 'tell'])]; // 선택한 부모가 실제 사용하는 장치만 요구한다.
+        const required = ['now', 'poll', 'sound', 'baseHandle', 'translate', 'changed', ...(parts?.scenario ? ['accept', 'cancel'] : parts?.html ? ['tell'] : ['currentName', 'alnum', 'path', 'exists', 'tell'])]; // 선택한 부모가 실제 사용하는 장치만 요구한다.
         if (!root || !game || !fonts || !screen || !parts?.text || !parts?.decoration || !parts?.background || !Number.isInteger(parts.backgroundType) || !devices || required.some((name) => typeof devices[name] !== 'function')) throw new TypeError('편집 입력 창의 실제 장치 누락');
-        this.#scenario = Boolean(parts.scenario);
+        this.#scenario = Boolean(parts.scenario); this.#html = Boolean(parts.html);
         this.#root = root; this.#fonts = fonts; this.#screen = screen; this.#text = parts.text; this.#decoration = parts.decoration; this.#background = parts.background; this.#backgroundType = parts.backgroundType; this.#devices = { ...devices };
         const colors = screen.colors(), assets = new GumpBackgroundAssets(game), measureMixed = createMixedGumpTextMeasure(fonts);
         // 입력창·돌 버튼 상태는 생산 메뉴와 같은 원본 전역 값이다.
@@ -62,7 +64,7 @@ export class ClientFortNameDialog {
         // 입력창 출력은 출력 시점의 표면으로 매번 새로 만든다(앱의 Gump 출력은 항목마다 표면을 넘긴다).
         this.#entries = new ClientTextEntryControls(root, { ...shared, entryState, fonts, clipboardRead: devices.clipboardRead, clipboardWrite: devices.clipboardWrite,
             drawBackground: (token) => this.#active().drawBackground(token), drawText: (...args) => this.#active().drawText(...args), fill: (...args) => this.#active().fill(...args) });
-        this.#dialog = this.#scenario ? new ScenarioInputDialog(root.createState(), this.#hooks()) : new FortNameDialog(root.createState(), this.#hooks());
+        this.#dialog = this.#html ? new HtmlInputDialog(root.createState(), this.#hooks()) : this.#scenario ? new ScenarioInputDialog(root.createState(), this.#hooks()) : new FortNameDialog(root.createState(), this.#hooks());
     }
     // 지금 출력 중인 입력창 출력 장치이다(출력 밖에서 불리면 거부).
     #active() { if (!this.#output) throw new Error('편집 이름 창의 현재 출력 표면 누락'); return this.#output; }
@@ -84,7 +86,7 @@ export class ClientFortNameDialog {
                     return token;
                 }
                 if (bytes === 0x170) { const token = this.#stones.allocate(); root.bindDraw(token, (current, target) => this.#stones.backend().draw(current, root.collection(), createMixedGumpTextDrawer(this.#fonts, target, this.#glyphColors), target)); return token; }
-                if (bytes === 0xdc || (this.#scenario && bytes === 0x128)) { const token = this.#own(this.#decoration.allocate(SaveFortNameDialogNode, (token, event, first, second) => this.#scenario && this.#multiline && (event & 0x03ffffff) === 0x02000038 ? 1 : this.#dialog.handle(token, event, first, second))); this.#buildingRoot = token; return token; }
+                if (bytes === 0xdc || ((this.#scenario || this.#html) && bytes === 0x128)) { const token = this.#own(this.#decoration.allocate(SaveFortNameDialogNode, (token, event, first, second) => this.#scenario && this.#multiline && (event & 0x03ffffff) === 0x02000038 ? 1 : this.#dialog.handle(token, event, first, second))); this.#buildingRoot = token; return token; }
                 if (bytes === 0xb8) {
                     const node = new GumpBackgroundNode(); let token = 0;
                     token = root.allocateDerived(node, (event, first, second) => devices.baseHandle(token, event, first, second), (current, flags) => root.lifetime().deleteScalar(current, flags), null, () => {});
@@ -118,6 +120,7 @@ export class ClientFortNameDialog {
                     return devices.accept(buffer.text()) ? 1 : 0; // 256BYTE scratch 대신 실제 저장소의 전체 현재 표시 문자열을 넘긴다.
                 }
                 const node = root.node(token), mode = { get value() { return node.fortMode; } };
+                if(this.#html)return confirmHtmlInput(mode,node.inputSection,{copyText:(bytes)=>this.#entries.backend().copyText(node.entry,bytes),space:(value)=>value===32||(value>=9&&value<=13),parseLong:(value)=>Number.parseInt(value,10)||0,format:(section,value)=>section+'('+value+')',tell:devices.tell});
                 try { return confirmFortName(mode, { copyText: (bytes) => this.#entries.backend().copyText(node.entry, bytes), alnum: devices.alnum,
                     path: devices.path, exists: devices.exists, header: devices.header, setName: devices.setName, tell: devices.tell, readFort: devices.readFort }); }
                 catch (error) { if (!devices.reportError) throw error; devices.reportError(error.message); return 0; }
@@ -142,7 +145,7 @@ export class ClientFortNameDialog {
     }
     // 같은 실제 현재 이름으로 신규/Save as 창을 연다. 초기 빈 문자열과 null은 원문처럼 구분한다.
     open(fortMode, canCancel = 1, initial = null) {
-        if (this.#scenario) throw new Error('Scenario 입력은 openScenario로 열어야 합니다');
+        if (this.#scenario || this.#html) throw new Error('전용 입력은 openScenario/openHtml로 열어야 합니다');
         if (this.#opening) throw new Error('이름 모달 생성 중 재진입');
         const existing = this.current(); if (existing) return existing;
         // 이전 모달의 실제 삭제 뒤 남은 비소유 토큰만 소유 목록에서 뺀다.
@@ -151,6 +154,12 @@ export class ClientFortNameDialog {
         try { this.#current = this.#dialog.showName(fortMode, canCancel, this.#devices.currentName(), initial); this.#devices.changed(); return this.#current; }
         catch (error) { this.#current = 0; this.close(); throw error; }
         finally { this.#buildingRoot = 0; this.#opening = false; }
+    }
+    // 원문 HTML 안내·모드·후속 섹션으로 공통 모달을 연다. 부분 생성 실패도 같은 소유 목록으로 정리한다.
+    openHtml(mode,title,continuation) {
+        if(!this.#html)throw new Error('HTML 입력 전용 부모 필요');if(this.#opening)throw new Error('HTML 입력 생성 중 재진입');const existing=this.current();if(existing)return existing;
+        for(const token of [...this.#owned])if(!this.#root.node(token))this.#owned.delete(token); // 이전 지연 삭제의 비소유 토큰만 정리한다.
+        this.#opening=true;try{this.#current=this.#dialog.showInput(mode,title,continuation);this.#devices.changed();return this.#current;}catch(error){this.#current=0;this.close();throw error;}finally{this.#buildingRoot=0;this.#opening=false;}
     }
     // UTF-8 편집 요청을 같은 실제 표시 바이트 저장소에 설치한다. 생성 실패 시 부분 자식도 반납한다.
     openScenario(request) {

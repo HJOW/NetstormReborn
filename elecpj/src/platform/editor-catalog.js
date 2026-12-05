@@ -17,44 +17,51 @@ const COPY = Object.freeze({
 // 목록의 첫 행/일회 캐시 유지 표식은 한 renderer 수명에만 존재한다. 세션/저장은 별도 편집 장치가 맡는다.
 export function createEditorCatalogExtensions(host) {
     if (typeof host?.editorCatalog?.list !== 'function') return {};
-    let first = 0, keepCache = false;
+    let first = 0, keepCache = false, fortMode = false; // 현재 목록이 고른 원문 Fort0/Edit2만 같은 렌더러 수명에 보유한다.
     // 로딩 중의 중복 Edit 요청은 같은 작업을 빌리며 새 이관/목록을 끼워 넣지 않는다.
     let importing = null;
     // 현재 언어/필터는 요청 시작 때 읽고 이관 뒤 같은 값으로 목록 캐시를 사용한다.
-    const request = (app, refresh) => ({ refresh, includeMissions: Number(app._gameData.get('mayEditMissions') ?? 0) !== 0, userName: String(app._gameData.get('handle') ?? ''), corruptFormat: app._resources.translate('%s (~rCORRUPT~.)') });
+    // 일반 Fort의 사용자 이름은 같은 실제64BYTE 버퍼이며 편집 목록의 기존 설정 조회는 유지한다.
+    const userName = (app) => { if (!fortMode) return String(app._gameData.get('handle') ?? ''); const bytes=app._clientSubscriber?.handle(); if (!(bytes instanceof Uint8Array)) throw new Error('일반 Fort 목록의 실제 사용자 이름 미연결'); const end=bytes.indexOf(0); return String.fromCharCode(...bytes.subarray(0,end<0?bytes.length:end)); };
+    const request = (app, refresh) => ({ refresh, includeMissions: Number(app._gameData.get('mayEditMissions') ?? 0) !== 0, userName: userName(app), corruptFormat: app._resources.translate('%s (~rCORRUPT~.)'), ...(fortMode ? {listMode: 0, current: app._clientFort.current()} : {}) });
     // 새 진입은 다시 열거하고 스크롤 명령은 같은 캐시를 소비한다.
-    const open = (app, fresh) => {
+    const open = (app, fresh, multiplayer = false) => {
         if (importing) return importing;
+        fortMode = Boolean(multiplayer); const target = fortMode ? 'LoadMultiplayer' : 'LoadEditable';
+        if (app._clientFort) { app._clientFort.selectionMode().value = fortMode ? 0 : 2; if (fortMode) { app._clientFort.fileSpec().selectFort(); app._clientFort.selectFileSpec(); } }
         if (fresh) {
             first = 0; keepCache = false;
             if (typeof host.editorCatalog.needsImport === 'function' && host.editorCatalog.needsImport()) {
-                importing = runEditorImport(app, host, request(app, true)).then(() => { keepCache = true; return app._openTell('LoadEditable'); })
+                importing = runEditorImport(app, host, request(app, true)).then(() => { keepCache = true; return app._openTell(target); })
                     .catch((error) => { reportGameError('editor-import', error, { language: app._gameData?.language }); return false; }).finally(() => { importing = null; });
                 return importing;
             }
         }
-        return app._openTell('LoadEditable');
+        return app._openTell(target);
     };
     return {
         'editor.openList': (app) => open(app, true),
+        'multiplayer.openFortList': (app) => open(app, true, true),
+        'editor.readMode': () => fortMode ? 0 : 2,
         'presentation.editor': (body, target, language) => {
             if (target.toLowerCase() !== 'loadeditable' || language === 'english') return body;
             const [title, text, create, cancel] = COPY[language] ?? COPY.english;
             return `<h2>{H2}${title}</h2>\n<p>{Text}\n${text}\n$Menu=*SOLOLIST*,DoNothing,0\n$Button=${create},tell,LOADLOADFORT\n$Button=${cancel},Tell,Blank\n`;
         },
         'editor.tellHooks': (app, target) => {
-            if (target.toLowerCase() !== 'loadeditable') return {};
+            const multiplayer = target.toLowerCase() === 'loadmultiplayer';
+            if (!multiplayer && target.toLowerCase() !== 'loadeditable') return {}; fortMode = multiplayer;
             const scrolling = keepCache; // 이번 Tell의 갱신 정책을 일회 표식 소비 전에 보존한다.
             return {
                 createMenu: (input) => new MenuColumns(input),
                 expandSpecialMenu: (label) => {
-                    if (label.toLowerCase() !== '*sololist*') return null;
+                    if (label.toLowerCase() !== (multiplayer ? '*fortlist*' : '*sololist*')) return null;
                     const items = [], menuCount = { value: 0 }, words = COPY[app._gameData.language] ?? COPY.english;
                     let rows = []; // 현재 표시 행 사본이며 호스트 캐시의 소유권을 갖지 않는다.
                     appendTellMapMenus(label, menuCount, {
                         beginVertical: () => { if (menuCount.value) items.push({ kind: 'column' }); },
                         takeKeepCache: () => { const saved = keepCache; keepCache = false; return saved; },
-                        invalidate: () => {}, reuseCache: () => {}, selectFileSpec: () => {},
+                        invalidate: () => {}, reuseCache: () => {}, selectFileSpec: (solo) => { if (app._clientFort) { if (solo) app._clientFort.fileSpec().selectSolo(); else app._clientFort.fileSpec().selectFort(); app._clientFort.selectFileSpec(); } },
                         refresh: () => { rows = host.editorCatalog.list(request(app, !scrolling)).rows; },
                         count: () => rows.length,
                         windowFirst: () => first, setWindowFirst: (value) => { first = value; },
@@ -69,10 +76,10 @@ export function createEditorCatalogExtensions(host) {
         'editor.command': (app, command) => {
             const name = String(command.name).toLowerCase();
             // LOADLOADFORT 원문의 첫 인라인 Tell도 같은 실제 목록을 복구한 뒤 NewFort를 예약한다.
-            if (name === 'tell' && String(command.argument).toLowerCase() === 'loadeditable') { open(app, true); return true; }
+            if (name === 'tell' && String(command.argument).toLowerCase() === 'loadeditable') { open(app, true, fortMode); return true; } // 신규 이름의 인라인 목록 복귀는 기존 Fort0/Edit2 선택을 유지한다.
             if (name === 'askeditfort') { open(app, true); return true; }
             if (name !== 'scrollmaplist') return false;
-            first = Math.max(0, first + (Number.parseInt(command.argument, 10) | 0)); keepCache = true; open(app, false); return true;
+            first = Math.max(0, first + (Number.parseInt(command.argument, 10) | 0)); keepCache = true; open(app, false, fortMode); return true;
         },
     };
 }

@@ -1,6 +1,7 @@
 // 실제 Edit 목록/ReadFort와 같은 앱의 Native State Poll을 연결한다. 파일 장치는 첫 선택 때만 만든다.
 import { createEditorCatalogExtensions } from './editor-catalog.js';
 import { createEditorFiles } from './editor-files.js';
+import { ScriptStringRing } from '../../../webpj/www/ui/script-command.js'; // 신규 이름과 일반 목록이 같은 원문80칸 문자열을 빌린다.
 import { NetstormEditorState } from '../editor/netstorm-editor-state.js';
 import { NetstormEditorNameUi } from '../editor/netstorm-editor-name-ui.js';
 import { EditorGameMenus, EditorTestBattleGameMenus } from '../editor/editor-game-menus.js';
@@ -12,6 +13,7 @@ import { ADD_ISLAND_COMMAND, dispatchEditorIslandDialog } from '../editor/editor
 import { EDITOR_TEST_BATTLE } from '../editor/editor-test-battle.js';
 import { EditorScenarioCommand, isEditorScenarioCommand } from '../editor/editor-scenario-controller.js';
 import { prepareScenarioFonts } from '../editor/scenario-fonts.js';
+import { READ_FORT } from '../editor/fort-selection.js'; // 일반 Fort도 기존 원문 ReadFort 번호/문자열 고리를 사용한다.
 import { netstormNativeTitle } from '../editor/netstorm-native-title.js';
 
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
@@ -28,8 +30,8 @@ export function createEditorExtensions(host) {
     const state = (app) => {
         let current = states.get(app);
         if (!current) {
-            const files = createEditorFiles(host), native = new NetstormEditorState(app, files, host.savedState);
-            current = { state: native, nameUi: new NetstormEditorNameUi(app, files, (name) => native.request(name), { header: () => native.fortNameHeader(), setName: (name) => native.saveAs(name) }), audioTask: null, error: null }; states.set(app, current);
+            const files = createEditorFiles(host), strings=new ScriptStringRing(), native = new NetstormEditorState(app, files, host.savedState, {fortSelectionStrings:strings});
+            current = { state: native, nameUi: new NetstormEditorNameUi(app, files, (name) => catalog['editor.readMode']?.() === 0 ? native.requestMultiplayer(name) : native.request(name), { strings, header: () => native.fortNameHeader(), setName: (name) => native.saveAs(name) }), audioTask: null, error: null }; states.set(app, current);
         }
         return current;
     };
@@ -57,6 +59,11 @@ export function createEditorExtensions(host) {
             if(!app._clientSoundPlayer){current.audioTask??=app._prepareCampaignAudio().catch((error)=>{current.error=error;});return true;} // 실제 음향 준비 동안 원래 next3과 현재 State를 보존한다.
             return current.state.pollMainMenu();
         },
+        // 일반 Fort State6도 실제 음향 준비 동안 같은 next를 유지하고 파일/World를 앞당겨 설치하지 않는다.
+        'state.pollMultiplayerFort': (app) => { const current=state(app);if(current.error)throw current.error;if(!app._clientSoundPlayer){current.audioTask??=app._prepareCampaignAudio().catch((error)=>{current.error=error;});return true;}return current.state.pollMultiplayerFort(); },
+        // 실제 입력 부모가 예약할 pending/next6이며 메뉴 callback에서 World를 만들지 않는다.
+        'multiplayer.openInput':(app,server)=>state(app).state.multiplayerInput(Boolean(server)), // 실제 옵션 서버 선택의 동기 HTML 입력 공장이다.
+        'multiplayer.requestFort': (app,name) => state(app).state.requestMultiplayer(name),
         // 최초 시작 제목은 기존 경로에 남기고 실제 Native42가 보유한 표시/캡처만 계속한다.
         'title.complete': (app) => netstormNativeTitle(app)?.finish() ?? false,
         'title.frameExclusive': (app) => netstormNativeTitle(app)?.waiting() ?? false,
@@ -71,10 +78,10 @@ export function createEditorExtensions(host) {
             if (name === 'setallbridge') { app._clientInputQueue.pushCommand(SET_ALL_BRIDGE, 0, Number(command.argument) | 0); return true; }
             if (name === 'setowner') { app._clientInputQueue.pushCommand(SET_OBJECT_OWNER_COMMAND, 0, Number(command.argument) | 0); return true; }
             if (name !== 'readfort') return false;
-            state(app).state.request(String(command.argument ?? '')); return true;
+            if(catalog['editor.readMode']?.()===0)state(app).state.queueMultiplayerRead(String(command.argument??''));else state(app).state.request(String(command.argument??'')); return true;
         },
         // 같은 입력 단계와 문자/붙여넣기 경계만 빌린다. World/Guide를 만들어 모달을 가장하지 않는다.
-        'input.dialog': (app) => states.get(app)?.state.scenarioDialog() || states.get(app)?.nameUi.current() || 0,
+        'input.dialog': (app) => states.get(app)?.state.scenarioDialog() || states.get(app)?.state.multiplayerInputToken() || states.get(app)?.nameUi.current() || 0,
         'input.frame': (app) => {
             const current = states.get(app), queue = app._clientInputQueue; let handled = false;
             current?.state.moveIslandPointer(app._input.pointer.x | 0, app._input.pointer.y | 0); // 같은 실제 포인터 폴링으로 열린 섬 창의 미리보기만 갱신한다.
@@ -86,11 +93,13 @@ export function createEditorExtensions(host) {
                     const event = queue.pop(false); if (((event.code & 0x03ffffff) >>> 0) === SET_OBJECT_OWNER_COMMAND) objectOwnerCommand(app, event); else deleteCommand(app, event); handled = true;
                 }
             }
-            return (states.get(app)?.nameUi.frame() ?? false) || handled;
+            return (states.get(app)?.nameUi.frame() ?? false) || (states.get(app)?.state.multiplayerFrame() ?? false) || handled;
         },
         // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
         'input.command': (app, event) => {
             const code = (event.code & 0x03ffffff) >>> 0;
+            if(code===0x020000b9)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 원문 큐 머리의 이름 요청도 Guide/Gump 뒤에서만 연다.
+            if(code===READ_FORT&&catalog['editor.readMode']?.()===0&&!states.get(app)?.nameUi.current())return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);};
             if (isEditorScenarioCommand(code)) return () => {
                 if (event.code & InputCode.release || !app._clientGameplay.world.editor || !app._campaignWorld?.session().loaded) return;
                 const current = state(app);
@@ -141,7 +150,7 @@ export function createEditorExtensions(host) {
             const current = states.get(app); if (!current) return false;
             if (current.error) throw current.error;
             if (!app._clientSoundPlayer) {
-                if (![1, 2].includes(app._clientLocal.state().next[0])) return false;
+                if (![1, 2, 6].includes(app._clientLocal.state().next[0])) return false;
                 // 웹 음향의 실제 비동기 준비가 끝날 때까지 같은 next 요청을 보존한다. Game/State 효과를 먼저 실행하지 않는다.
                 current.audioTask ??= app._prepareCampaignAudio().catch((error) => { current.error = error; });
                 return true;

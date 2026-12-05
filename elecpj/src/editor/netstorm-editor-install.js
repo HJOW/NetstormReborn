@@ -12,6 +12,7 @@ import { EditorFortFileDevices } from './editor-fort-file-devices.js';
 import { SoloMapCatalog, SoloMapFileSpec } from './solo-map-catalog.js';
 import { makeClientSavedStateReader } from './client-saved-state-reader.js';
 import { decodeEditorManagerName } from './new-fort-manager-devices.js';
+import { prepareSessionFortGameplayPlacement } from './session-fort-gameplay-placement.js'; // 일반 Fort의 초기 MayPlace와 UI가 같은 실제 파이프라인을 사용한다.
 
 // Native 표시 문자열을 같은 codec/NUL로 작성한다. 파일 경로의 UTF-8과 혼용하지 않는다.
 function textBytes(value) { const bytes = displayTextCodec.encode(String(value)), output = new Uint8Array(bytes.length + 1); output.set(bytes); return output; }
@@ -29,6 +30,7 @@ export function makeNetstormEditorServices(app, context, adoptMainMenuFort = fal
     return makePreparedEditorClientServices(context, {
         ...app._campaignGameplayServices(), ...app._campaignSharedServices(), install: app._campaignInstallServices(), missionFortRequest: undefined,
         adoptMainMenuFort,
+        prepareGameplayPlacement: adoptMainMenuFort ? prepareSessionFortGameplayPlacement : undefined,
         fortTypeConversion: editor.fortTypeConversion, subscriber: { ...subscriber, clock: () => app._gameClock.milliseconds() | 0 },
         fortTechnologyUi: () => refreshClientChatRankPrefix(app._campaignChatClient(), app._gameAssets, app._surfaceStorage),
         cameraCommit: (camera) => app._commitCampaignCamera(camera),

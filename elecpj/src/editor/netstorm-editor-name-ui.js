@@ -19,7 +19,7 @@ const NEW_FORT = 0x02000079, MAX_GUMPS = 1000;
 // 같은 앱 수명의 이름 창/명령 문자열을 보유한다. 파일 생성·World 설치는 실제 State 부모에 맡긴다.
 export class NetstormEditorNameUi {
     // 실제 앱/보호 workspace/다음 State 요청과 원문80칸 문자열 고리다.
-    #app; #files; #request; #strings = new ScriptStringRing();
+    #app; #files; #request; #strings;
     // Save as 확인 시점에만 빌리는 현재 헤더/전체 이름 저장 장치다.
     #controls;
     // 현재 UI 소유자·가려 둔 목록/실제 Tell 질문과 프레임 재진입 관문이다.
@@ -28,7 +28,7 @@ export class NetstormEditorNameUi {
     screen;
 
     // 최초 NewFort 명령까지 문자/파일/창 효과를 만들지 않는다.
-    constructor(app, files, request, controls = {}) { this.#app = app; this.#files = files; this.#request = request; this.#controls = { ...controls }; this.screen = { width: app._mainMenu.width, height: app._mainMenu.height }; }
+    constructor(app, files, request, controls = {}) { this.#app = app; this.#files = files; this.#request = request; this.#controls = { ...controls }; this.#strings=controls.strings??new ScriptStringRing(); this.screen = { width: app._mainMenu.width, height: app._mainMenu.height }; }
 
     // HTML 원문 NewFort는 실제 일반 입력 큐에 mode를 보존해 예약한다. Save as는 실제 Editor 밖에서 거부한다.
     queue(mode) {

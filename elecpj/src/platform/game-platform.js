@@ -47,6 +47,7 @@ export function createElectronPlatform(host = electronHost()) {
     const poll=(app)=>{
         const destination=network['network.stateDestination']?.(app)??0; // 실제 현재 메타가 예약한 같은 next만 다른 Native 부모에 넘긴다.
         if(destination===3){if(typeof editor['state.pollMainMenu']!=='function')throw new Error('메타 복귀의 실제 메뉴 부모 미연결');return editor['state.pollMainMenu'](app);}
+        if(destination===6){if(typeof editor['state.pollMultiplayerFort']!=='function')throw new Error('메타 복귀의 실제 일반 Fort 부모 미연결');return editor['state.pollMultiplayerFort'](app);}
         if(destination===7){
             if(editor['state.poll']?.(app))return true;
             if(!app._campaignWorld&&app._clientGuide?.pending().pending())return false; // World 없는 실제 Guide 요청은 공유 앱의 기존 State7 부모가 소비한다.

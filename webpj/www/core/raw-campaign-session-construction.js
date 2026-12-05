@@ -112,7 +112,10 @@ export class RawCampaignSessionConstruction {
 
     // 현재 실제 파이프라인에 Player/방향 동맹/Graph·섬 기록을 원문 소비 위치로 공급한다.
     mayPlace(query) {
-        this.#live(); const o = this.#owner; const c = o.core; const pipeline = need(o.gameplayPipeline, '게임 요청의 전체 MayPlace 미설치'); const state = o.state.gameplayPlacement;
+        this.#live(); const o = this.#owner; const c = o.core;
+        // 일반 Fort 초기 배치도 실제 전체 파이프라인을 선택할 수 있다. 장치가 없는 기존 호출의 물리 관문은 유지한다.
+        if (!o.gameplayPipeline && typeof o.services.prepareGameplayPlacement === 'function') o.services.prepareGameplayPlacement(o);
+        const pipeline = need(o.gameplayPipeline, '게임 요청의 전체 MayPlace 미설치'); const state = o.state.gameplayPlacement;
         state.placement.localPlayer = o.playerState.battleOwner | 0; state.permission.editor = o.globals.editor; state.permission.graphReady = o.state.anchorState.graphReady; state.permission.alliances = o.alliances; Object.assign(state.anchor, o.state.anchorState);
         state.collision.clientMode = c.processState.server ? 1 : 0; state.collision.ignoredGenus = o.state.buildingState.read('pushGenus'); state.geometry.patternTypes = o.state.constructionState.confirm.patternTypes; state.relations.islandCount = o.islands.count;
         const raw = new DataView(o.islandBytes.buffer, o.islandBytes.byteOffset, o.islandBytes.byteLength);

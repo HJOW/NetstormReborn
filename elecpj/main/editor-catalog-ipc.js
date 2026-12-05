@@ -6,7 +6,7 @@ const { EditorCatalogWorkspace } = require('./editor-catalog-workspace.js');
 // 실제 편집 부모도 목록과 같은 workspace만 빌리도록 요청을 검증한다.
 const { normalizeEditorFileRequest } = require('./editor-files-ipc.js');
 // 요청 가능한 필드는 목록 갱신·필터·선택/번역뿐이다. 파일 I/O 경로는 고정한다.
-const REQUEST_FIELDS = Object.freeze(['refresh', 'includeMissions', 'userName', 'current', 'fallback', 'corruptFormat']);
+const REQUEST_FIELDS = Object.freeze(['refresh', 'includeMissions', 'userName', 'current', 'fallback', 'corruptFormat', 'listMode']);
 
 // 개발은 보호 원본 loose 입력, 배포는 별도 editor-maps를 읽고 생성 파일은 사용자 루트에만 둔다.
 function editorCatalogRoots({ isPackaged, resourcesPath, repositoryRoot, userRoot }) {
@@ -16,6 +16,7 @@ function editorCatalogRoots({ isPackaged, resourcesPath, repositoryRoot, userRoo
 function normalizeCatalogRequest(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input) || ![Object.prototype, null].includes(Object.getPrototypeOf(input)) || Object.keys(input).some((name) => !REQUEST_FIELDS.includes(name))) throw new Error('허용하지 않은 편집 목록 요청입니다.');
     const result = { refresh: true, includeMissions: false, userName: '', current: '', fallback: '', corruptFormat: '%s (~rCORRUPT~.)', ...input };
+    if (result.listMode !== undefined && result.listMode !== 0 && result.listMode !== 2) throw new TypeError('맵 목록의 실제 Fort0/Edit2 모드만 허용합니다.');
     if (typeof result.refresh !== 'boolean' || typeof result.includeMissions !== 'boolean') throw new Error('편집 목록 설정은 불리언이어야 합니다.');
     for (const name of ['userName', 'current', 'fallback', 'corruptFormat']) { // 표시 문자열은 코드/경로로 평가하지 않고 크기만 제한한다.
         if (typeof result[name] !== 'string' || result[name].length > 4096 || result[name].includes('\0')) throw new Error('편집 목록 표시 문자열이 올바르지 않습니다.');
@@ -49,7 +50,7 @@ class EditorCatalogDevice {
     constructor(roots, { createModel = null, workspace = null } = {}) {
         this.#workspace = workspace ?? new EditorCatalogWorkspace(roots);
         const create = createModel ?? require('../app/dist/editor-host.cjs').createEditorCatalogModel;
-        this.#model = create({ pathSpec: (key, name) => 'd/' + name + '.fort', fileSpecKey: () => 'SOLOSpec',
+        this.#model = create({ pathSpec: (key, name) => 'd/' + name + '.fort', fileSpecKey: () => (this.#values.listMode ?? 2) === 0 ? 'fortSpec' : 'SOLOSpec',
             enumeratePaths: (pattern) => this.#workspace.enumerate(pattern), readFile: (file) => catalogFortBytes(this.#workspace.read(file), file),
             mayEditMissions: () => Number(this.#values.includeMissions), typeCount: () => 188, allocationBytes: (bytes) => bytes.fill(0), userName: () => this.#values.userName, translate: () => this.#values.corruptFormat });
     }
@@ -57,7 +58,8 @@ class EditorCatalogDevice {
     list(input) {
         if (this.#closed) throw new Error('반납한 편집 목록 장치입니다.');
         if (this.#importJob) throw new Error('편집 이관 진행 중에는 다른 목록을 열 수 없습니다.');
-        this.#values = normalizeCatalogRequest(input); if (this.#values.refresh) this.#model.invalidate(); this.#model.refresh(2);
+        const previous = this.#values.listMode ?? 2; this.#values = normalizeCatalogRequest(input); const mode = this.#values.listMode ?? 2;
+        if (this.#values.refresh || previous !== mode) this.#model.invalidate(); this.#model.refresh(mode);
         const rows = [];
         for (let index = 0; index < this.#model.cached.count; index++) rows.push({ ...this.#model.row(index, this.#values.current, this.#values.fallback), flags: this.#model.cached.flags[index] >>> 0 }); // 전체 수를50개로 자르지 않고 UI가 표시 창을 선택하게 한다.
         return { total: rows.length, rows };

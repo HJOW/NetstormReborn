@@ -6,7 +6,7 @@ import { makeNetstormEditorClient } from './netstorm-editor-client.js';
 import { makeNetstormEditorServices, makeNetstormEditorCheckpoint } from './netstorm-editor-install.js';
 import { makeNetstormEditorUi } from './netstorm-editor-ui.js';
 import { prepareNativeFortState } from './native-fort-state.js';
-import { requestFortEdit, setPendingFortName } from './fort-selection.js';
+import { requestFortEdit, requestFortRead, setPendingFortName } from './fort-selection.js';
 import { EditorScenarioFiles, makeEditorScenarioFileHooks } from './editor-scenario-files.js';
 import { installNetstormEditorMainMenu, installNetstormEditorIntro, reinstallNetstormEditorPlayers } from './netstorm-editor-main-menu.js';
 import { dispatchEditorSaveGoMain, snapshotCurrentMap } from './editor-save-go-main.js';
@@ -26,6 +26,9 @@ import { NetstormEditorScenarioUi } from './netstorm-editor-scenario-ui.js';
 import { isExistingFortEntry } from './existing-fort-entry.js';
 import { requestNetstormGuideFort, runNetstormPreparedGuideFortStarting } from './netstorm-guide-fort-request.js';
 import { netstormNativeTitle } from './netstorm-native-title.js';
+import { changeSessionFortSubscriber } from './session-fort-subscriber-change.js'; // 같은 일반 Fort의 실제 Subscriber writer/통지를 빌린다.
+import { NetstormMultiplayerFortUi } from './netstorm-multiplayer-fort-ui.js'; // 일반 Fort의 실제 입력/옵션 토큰 수명이다.
+import { installNetstormMultiplayerFortState } from './netstorm-multiplayer-fort-state.js'; // 결과/출처를 보관하는 State6 실제 준비 부모다.
 import { assertClientConnectionIdle } from '../network/client-disposal-guard.js';
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
@@ -43,10 +46,12 @@ export class NetstormEditorState {
     #mainMenuPending = false;
     // 원문의 현재 Fort 선택 모드이며 Test Battle 복귀 부모가2를 기록한다.
     #selection = { mode: 2 };
+    #multiplayer; // 같은 앱의 일반 Fort 입력/옵션 장치이며 World를 소유하지 않는다.
 
     // 앱 초기화 뒤 생성한다. 실제 State1/2·4에 필요한 현재 메타 Poll 필드만 같은 owner에서 조회한다.
     constructor(app, files, savedState, controls = {}) {
         this.#app = app; this.#files = files; this.#savedState = savedState;
+        this.#multiplayer = new NetstormMultiplayerFortUi(app, (name) => this.requestMultiplayer(name), (name) => { const active=this.#active;if(!active||active.world!==app._campaignWorld||!active.world.session().loaded||app._clientGameplay.world.editor)throw new Error('이름 확정의 같은 실제 일반 Fort Session 누락');changeSessionFortSubscriber(active.owner,app._clientSubscriber.mySubscriber().value,name); }, controls.fortSelectionStrings);
         this.#controls = { ...controls, startup: { ...makeNetstormStartupUi(app), ...controls.startup } }; // 두 Native 부모가 같은 실제 번역/Html 장치를 빌리며 명시 주입은 보존한다.
         const { context, devices } = makeNetstormEditorClient(app, this.#editor); this.#context = context; this.#devices = devices;
         const local = context.local, storage = context.storage;
@@ -61,10 +66,24 @@ export class NetstormEditorState {
 
     // 원문 pending/next 예약만 수행한다. 실제 파일 읽기/World 교체는 후속 Poll까지 지연한다.
     request(name) {
-        const app = this.#live();
+        const app = this.#live(); app._clientFort.selectionMode().value=2;
         setPendingFortName(app._clientFort.pendingBytes(), new TextEncoder().encode(String(name) + '\0'), () => { throw new Error('편집 이름에 확장자를 넣을 수 없습니다'); });
         this.#requestEdit();
     }
+
+    // 실제 일반 Fort 선택은 pending과 next6만 쓰고 파일/World 설치는 다음 Poll에 남긴다.
+    requestMultiplayer(name) { const app=this.#live(),state=this.#context.local.state();app._clientFort.selectionMode().value=0;setPendingFortName(app._clientFort.pendingBytes(),new TextEncoder().encode(String(name)+'\0'),()=>{throw new Error('일반 Fort 이름의 확장자 진단');});requestFortRead({set nextState(value){state.next[0]=value;}}); }
+    // 실제 HTML 행은 원문 문자열/40칸 입력 큐로 예약한다.
+    queueMultiplayerRead(name) { this.#live();this.#multiplayer.queueRead(name); }
+    // World의 Guide/Gump 뒤 또는 World 없는 같은 입력 위치에서만 실제 사건을 소비한다.
+    multiplayerEvent(event) { this.#live();return this.#multiplayer.event(event); }
+    multiplayerFrame() { this.#live();return this.#multiplayer.frame(); } // 미선택 큐 머리는 원래 부모에 남긴다.
+    // 같은 일반 Fort의 현재 HTML 입력 모달을 빌린다. 생성은 명시 선택에서만 수행한다.
+    multiplayerInput(server){this.#live();return this.#multiplayer.openInput(server);}
+    multiplayerInputToken(){this.#live();return this.#multiplayer.inputToken();} // 문자 입력 경계의 실제 모달 토큰이다.
+    // 실제 옵션 선택을 같은 현재 Client 수명에 전달한다.
+    multiplayerAction(value) { this.#live();return this.#multiplayer.action(value); }
+    multiplayerToken() { this.#live();return this.#multiplayer.current(); } // 실제 마지막 창의 비소유 토큰만 빌린다.
 
     // pending 기록 뒤 현재 Battle/State14 분기에서만 실제 파일을 다시 읽고 원문 State 비트/시각을 보존한다.
     #requestEdit() {
@@ -79,6 +98,7 @@ export class NetstormEditorState {
     // 실제 State 부모가 Native 정리→같은 World→파일 전 HUD→checkpoint→후반 UI를 실행한다. 공통 State 확정은 분배기만 수행한다.
     #install(selected) {
         const app = this.#live();
+        if(selected!==4)this.#multiplayer.closeInput(); // 같은 World보다 먼저 보류 입력 참조를 반납한다.
         if (selected !== 4) this.#active?.islandUi?.close(); // 같은 Session을 반납하기 전에 창의 비소유 지도/이미지 참조를 정리한다.
         if (selected !== 4) this.#active?.scenarioUi?.dispose(); // Scenario의 보류 문서/모달도 같은 World보다 먼저 반납한다.
         if (selected >= 39 && selected <= 42 && this.#polling) {
@@ -93,6 +113,11 @@ export class NetstormEditorState {
                 this.#mainMenuPending = this.#context.local.state().next[0] === 4; return result;
             } finally { if (this.#active?.world !== app._campaignWorld) this.#active = null; }
         }
+        if (selected === 6 && this.#polling) {
+            this.#active?.install.dispose(); this.#mainMenuPending=false;
+            try { return installNetstormMultiplayerFortState(app,this.#context,this.#devices,this.#savedState,(battleOver)=>this.#installPreparedFort(true,battleOver),{...this.#controls,multiplayerOptions:()=>this.#multiplayer.showOptions()}); }
+            finally { if(this.#active?.world!==app._campaignWorld)this.#active=null; }
+        }
         if ((selected !== 1 && selected !== 2) || !this.#polling) throw new Error('편집 앱의 실제 State1/2 Poll 부모 계약');
         this.#active?.install.dispose(); this.#active = null; this.#mainMenuPending = false;
         prepareNativeFortState(true, this.#context, this.#devices);
@@ -100,7 +125,7 @@ export class NetstormEditorState {
     }
 
     // 이미 실행한 Native prefix/HUD를 반복하지 않고 같은 준비 Client의 파일·World·UI 꼬리만 설치한다.
-    #installPreparedFort(prefixHud) {
+    #installPreparedFort(prefixHud, battleOver = null) {
         const app = this.#live(), selected = this.#context.local.state().current[0], ordinary = !prefixHud || selected === 6;
         if (!this.#polling || app._campaignWorld || !isExistingFortEntry(selected, ordinary)) throw new Error('준비된 Fort 설치의 실제 State1/2/6·빈 World 계약');
         this.#active = null;
@@ -118,7 +143,7 @@ export class NetstormEditorState {
             try { this.#scenario.ensureEnglish(app._clientFort.current()); }
             catch (error) { app._runScriptCommand({ name: 'Warning', argument: error.message }); }
         }
-        ui.prepare(); return LocalMissionParentResult.Commit;
+        ui.prepare(() => {}, battleOver); return LocalMissionParentResult.Commit;
     }
 
     // Save as는 지금 게시한 같은 편집 Session/정상 checkpoint만 빌린다. 다른 World의 저장 장치를 재사용하지 않는다.
@@ -227,6 +252,9 @@ export class NetstormEditorState {
     // 실제 진단/IME 경계는 같은 현재 모달의 토큰만 읽는다.
     scenarioDialog() { return this.#active?.scenarioUi?.current() ?? 0; }
 
+    // 선택한 next6만 같은 Native Poll로 소비하며 일반 메뉴 요청/State를 새로 합성하지 않는다.
+    pollMultiplayerFort() { const app=this.#live();if(app._clientLocal.state().next[0]!==6)throw new Error('일반 Fort 복귀의 실제 next6 계약');return this.poll(); }
+
     // 메타 실패가 예약한 실제 next3을 같은 Native 메뉴 부모에 맡긴다. 별도 State 요청이나 공통 확정을 만들지 않는다.
     pollMainMenu() {
         const app=this.#live();if(this.#polling)throw new Error('앱 메뉴 State Poll 재진입');
@@ -251,7 +279,7 @@ export class NetstormEditorState {
                 });
             } finally { this.#polling = false; }
         }
-        if (next !== 1 && next !== 2 && !(next >= 39 && next <= 42) && !(next === 3 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld)) && !(next === 4 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld))) return false;
+        if (next !== 1 && next !== 2 && next !== 6 && !(next >= 39 && next <= 42) && !(next === 3 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld)) && !(next === 4 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld))) return false;
         if (app._campaignWorld?.session().connectionCallbackActive()) return false;
         this.#polling = true;
         try {
@@ -273,10 +301,10 @@ export class NetstormEditorState {
     // 명시 종료 시 자신이 게시한 실제 World만 전체 정리하고 자체 파일 조회/전송 수명을 반납한다.
     dispose() {
         if (this.#disposed) return; this.assertCanDispose(); const app = this.#live();
-        netstormNativeTitle(app)?.dispose();
+        netstormNativeTitle(app)?.dispose(); this.#multiplayer.closeInput(); // 같은 World/Root를 반납하기 전에 현재 모달을 먼저 정리한다.
         this.#active?.islandUi?.close();
         this.#active?.scenarioUi?.dispose();
         if (this.#active?.world === app._campaignWorld) cleanupNetstormStateWorld(app, 0);
-        this.#active?.install.dispose(); this.#active = null; this.#editor.transport?.closeListener(); this.#disposed = true;
+        this.#active?.install.dispose(); this.#active = null; this.#multiplayer.dispose(); this.#editor.transport?.closeListener(); this.#disposed = true;
     }
 }

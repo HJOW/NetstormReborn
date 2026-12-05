@@ -65,7 +65,7 @@ test('실제 host 번들은 두 루트의64개 맵·캐시/갱신·미션 필터
 
 test('미신뢰 호출자·다중 인수·임의 경로/연산·잘못된 값은 목록 장치 생성 전에 거부한다', () => {
     let created = 0; const handler = makeEditorCatalogHandler({ getCatalog: () => { created++; return { list: (request) => request }; }, isTrustedSender: (event) => event.trusted });
-    const bad = [null, [], { path: 'd/TEST01.fort' }, { op: 'read' }, { refresh: 1 }, { includeMissions: 'yes' }, { current: '\0' }, { userName: 'a'.repeat(4097) }, { corruptFormat: '%s %s' }, Object.create({ unexpected: true })];
+    const bad = [null, [], { path: 'd/TEST01.fort' }, { op: 'read' }, { refresh: 1 }, { includeMissions: 'yes' }, { listMode: 1 }, { listMode: 3 }, { listMode: '0' }, { current: '\0' }, { userName: 'a'.repeat(4097) }, { corruptFormat: '%s %s' }, Object.create({ unexpected: true })];
     for (const input of bad) { const event = { trusted: true }; handler(event, input); assert.equal(event.returnValue.ok, false); } // 불허 값은 파일 장치를 호출하지 않는다.
     const untrusted = { trusted: false }; handler(untrusted, {}); assert.equal(untrusted.returnValue.ok, false); const extra = { trusted: true }; handler(extra, {}, 'extra'); assert.equal(extra.returnValue.ok, false); assert.equal(created, 0);
     const valid = { trusted: true }; handler(valid, { current: '../표시 문자열' }); assert.equal(valid.returnValue.ok, true); assert.equal(valid.returnValue.value.current, '../표시 문자열'); assert.equal(created, 1);
@@ -82,4 +82,11 @@ test('손상된 signed 섹션 길이를 거대한 Template 할당 전에 명시 
     t.after(() => { device?.dispose(); const resolved = path.resolve(base); assert.equal(path.dirname(resolved), path.resolve(os.tmpdir())); assert.match(path.basename(resolved), /^netstorm-editor-ipc-corrupt-/u); fs.rmSync(resolved, { recursive: true, force: true }); });
     fs.mkdirSync(path.join(sourceRoot, 'd'), { recursive: true }); fs.writeFileSync(path.join(sourceRoot, 'd/Overflow.fort'), Buffer.from([70, 0, 255, 255]));
     device = new EditorCatalogDevice({ sourceRoot, workRoot, metadataRoot }); assert.throws(() => device.list({}), /편집 맵 섹션 길이.*Overflow/u);
+});
+
+// 같은 실제 원문 사본에서 종류 BYTE만 바꾸며 Fort0/Edit2 목록과 모드 전환 캐시를 검증한다.
+test('같은 보호 목록은 Fort0/Edit2의 원래 분류를 선택하고 refresh=false에서도 모드 전환을 다시 분류한다',(t)=>{
+    const base=fs.mkdtempSync(path.join(os.tmpdir(),'netstorm-catalog-fort-mode-')),roots={sourceRoot:path.join(base,'source'),workRoot:path.join(base,'work'),metadataRoot:path.join(base,'metadata')},{edit,mission}=inputs(),fort=Buffer.from(edit),state=2+fort.readUInt16LE(2)+2;fort[state+17]=0;let device;
+    t.after(()=>{device?.dispose();assert.equal(path.dirname(path.resolve(base)),path.resolve(os.tmpdir()));assert.match(path.basename(base),/^netstorm-catalog-fort-mode-/u);fs.rmSync(base,{recursive:true});});fs.mkdirSync(path.join(roots.sourceRoot,'d'),{recursive:true});for(const [name,bytes] of [['Editable',edit],['Mission',mission],['Multiplayer',fort]])fs.writeFileSync(path.join(roots.sourceRoot,'d',name+'.fort'),bytes); // 다른 실제 메타는 보존한다.
+    device=new EditorCatalogDevice(roots);assert.deepEqual(device.list({listMode:0}).rows.map((row)=>row.name),['Multiplayer']);assert.deepEqual(device.list({refresh:false}).rows.map((row)=>row.name),['Editable']);assert.deepEqual(device.list({listMode:0,refresh:false}).rows.map((row)=>row.name),['Multiplayer']);assert.deepEqual(device.list({refresh:false,includeMissions:true}).rows.map((row)=>row.name),['Editable','Mission']);assert.deepEqual(fs.readFileSync(path.join(roots.sourceRoot,'d','Multiplayer.fort')),fort);
 });

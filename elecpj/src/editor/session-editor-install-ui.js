@@ -3,6 +3,7 @@ import { applyExistingEditorAfterCheckpoint } from './existing-editor-after-chec
 import { registerSessionEditorPackets } from './session-editor-packets.js';
 import { withCampaignUiInstallation } from '../../../webpj/www/core/raw-campaign-ui-installation.js';
 import { isExistingFortEntry } from './existing-fort-entry.js';
+import { hasPreparedSessionFortGameplayPlacement } from './session-fort-gameplay-placement.js'; // 일반 Fort의 실제 초기 배치만 후반 UI가 이어 사용한다.
 
 // 다섯 블록의 인접 stale DWORD까지 같은 실제36칸을 비교한다.
 function same(first, second, start = 0) { return first.length === second.length && first.every((value, index) => index < start || value === second[index]); }
@@ -18,9 +19,10 @@ export function makeSessionEditorInstallUi(owner, checkpoint) {
         state,
         prepare: (current, input, effects, prepareUi) => {
             live(); const blocks = current.state();
-            if (owner.localStateGlobals !== current || owner.loaded || !checkpoint.state.ready || !checkpoint.world.state.ready || checkpoint.state.running || state.started || owner.cursor || owner.gameplayPipeline || owner.buildingMover || !isExistingFortEntry(blocks.current[0], owner.services.adoptMainMenuFort) || blocks.immediate[0] || typeof prepareUi !== 'function') throw new Error('편집 UI의 같은 State/정상 checkpoint/한 번 준비 계약');
+            const preparedPlacement = hasPreparedSessionFortGameplayPlacement(owner); // 외부가 넣은 객체와 같은 실제 초기 배치를 구별한다.
+            if (owner.localStateGlobals !== current || owner.loaded || !checkpoint.state.ready || !checkpoint.world.state.ready || checkpoint.state.running || state.started || owner.cursor || (owner.gameplayPipeline && !preparedPlacement) || owner.buildingMover || !isExistingFortEntry(blocks.current[0], owner.services.adoptMainMenuFort) || blocks.immediate[0] || typeof prepareUi !== 'function') throw new Error('편집 UI의 같은 State/정상 checkpoint/한 번 준비 계약');
             state.started = true; globals = current; request = blocks.current.slice(); previousPhase = blocks.phase.slice();
-            owner.connectDevastation(); owner.connectCarrierDrop(); owner.connectPriestPrayer(); owner.connectBuilder(); owner.connectGameplayPlacement(); owner.connectCursor(); state.prepared = true;
+            owner.connectDevastation(); owner.connectCarrierDrop(); owner.connectPriestPrayer(); owner.connectBuilder(); if (!preparedPlacement) owner.connectGameplayPlacement(); owner.connectCursor(); state.prepared = true;
             state.installing = true;
             try {
                 withCampaignUiInstallation(owner, () => {
