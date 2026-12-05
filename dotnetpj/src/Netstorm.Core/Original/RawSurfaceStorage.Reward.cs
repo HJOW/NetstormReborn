@@ -106,8 +106,9 @@ public sealed partial class RawSurfaceStorage
                 RewardState(),
                 _rewardDevices.Sp,
                 new SquidRewardHooks { RefreshSp = _rewardDevices.RefreshSp });
-            // 실제 PATCH 월드의 주소 고정 TYPE 표 별칭은 같은 장기 물리 배열 미러로 빌린다. 최초 로딩 정수 비용표(BindLoadedCosts)와 FortSaveVirtual Level은 잔여다.
+            // 현재 HP/플래그의 물리 TYPE와 최초 로딩 정수 비용표를 서로 다른 실제 소유자로 빌린다. 가상 Count의 별도 결선은 잔여다.
             reward.BindCurrentTypes(PhysicalTypes());
+            reward.BindLoadedCosts(Source()!.LoadedTypes ?? throw new InvalidOperationException("보상의 실제 최초 로딩 비용표 누락"));
             reward.BindHitPointDiagnostics(AssertDisplay);
             reward.BindPatchWallet(_rewardDevices.CreditWallet ?? throw new InvalidOperationException("장기 HP/보상의 실제 지갑 장치 미연결"));
             _reward = reward;

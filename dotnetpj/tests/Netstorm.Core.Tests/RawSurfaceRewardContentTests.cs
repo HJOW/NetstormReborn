@@ -12,7 +12,7 @@ public sealed class RawSurfaceRewardContentTests
     }
 
     /// <summary>현재 TYPE/프레임/셰이프와 원문 생성자를 갖는 독립 장기 물리다.</summary>
-    private static Netstorm.Core.Original.RawSurfaceStorage Storage(bool withSource = false)
+    private static Netstorm.Core.Original.RawSurfaceStorage Storage(bool withSource = false, System.Collections.Generic.IReadOnlyList<Netstorm.Core.Original.OriginalTypeRecord>? loadedTypes = null)
     {
         var types = Enumerable.Range(0, 188).Select(index => new Netstorm.Core.Original.OriginalTypeRecord
         {
@@ -24,7 +24,7 @@ public sealed class RawSurfaceRewardContentTests
         }).ToArray();
         var frames = Enumerable.Range(0, 188).Select(_ => new Netstorm.Core.Original.RiftTypeFrames([])).ToArray();
         var shapes = Enumerable.Range(0, 188).Select(_ => new Netstorm.Core.Original.SquidDisplayShape()).ToArray();
-        Netstorm.Core.Original.IRawSurfaceAssetSource? source = withSource ? new StubSource(types) : null;
+        Netstorm.Core.Original.IRawSurfaceAssetSource? source = withSource ? new StubSource(loadedTypes ?? types) : null;
         var storage = new Netstorm.Core.Original.RawSurfaceStorage(Netstorm.Core.Original.OriginalEdition.Patch1078, types, frames, shapes, assetSource: source);
         storage.GameAux().SquidTransmission.Compress = 0;
         storage.GameAux().SquidTransmission.ClientSidAllowed = 1;
@@ -229,4 +229,29 @@ public sealed class RawSurfaceRewardContentTests
         BindContent(noReward);
         Assert.Throws<InvalidOperationException>(() => noReward.ProcessFormDispatch());
     }
+    /// <summary>Native 보상의 최초 비용은 첫 생성 전 바뀐 현재 TYPE와 구별하며 이후에도 같은 로딩 표를 빌린다.</summary>
+    [Fact]
+    public void NativeRewardBorrowsInitialCostsSeparatelyFromCurrentTypes()
+    {
+        var loaded = Enumerable.Range(0, 188).Select(_ => new Netstorm.Core.Original.OriginalTypeRecord()).ToArray(); loaded[70].Cost = 123;
+        var storage = Storage(true, loaded); BindTransmission(storage); storage.BindRewardDevices(RewardDevices());
+        storage.Types[70].Cost = 777;
+        var reward = storage.Reward(); Assert.Equal(123, reward.TypeCostUnits(70));
+        loaded[70].Cost = 321; storage.Types[70].Cost = 888; Assert.Same(reward, storage.Reward()); Assert.Equal(321, reward.TypeCostUnits(70));
+    }
+    /// <summary>명시 비용 대여의 현재 표 독립성·잘못된 요청의 기존 연결 보존·빈 대여 해제를 검사한다.</summary>
+    [Fact]
+    public void LoadedCostBindingKeepsPreviousTableUntilValidReplacement()
+    {
+        var initial = Enumerable.Range(0, 188).Select(_ => new Netstorm.Core.Original.OriginalTypeRecord()).ToArray(); initial[70].Cost = 11;
+        var current = Enumerable.Range(0, 188).Select(_ => new Netstorm.Core.Original.OriginalTypeRecord()).ToArray(); current[70].Cost = 777;
+        var loaded = Enumerable.Range(0, 188).Select(_ => new Netstorm.Core.Original.OriginalTypeRecord()).ToArray(); loaded[70].Cost = 123;
+        var reward = new Netstorm.Core.Original.RawSquidReward(new Netstorm.Core.Original.RawSidPool(24000, false), initial,
+            new Netstorm.Core.Original.RawPostPopState(), new Netstorm.Core.Original.SquidRewardState(), RewardDevices().Sp);
+        reward.BindCurrentTypes(current); Assert.Equal(11, reward.TypeCostUnits(70)); reward.BindLoadedCosts(loaded); Assert.Equal(123, reward.TypeCostUnits(70));
+        Assert.Throws<ArgumentException>(() => reward.BindLoadedCosts(new Netstorm.Core.Original.OriginalTypeRecord[187])); Assert.Equal(123, reward.TypeCostUnits(70));
+        loaded[70].Cost = 321; Assert.Equal(321, reward.TypeCostUnits(70));
+        reward.BindLoadedCosts([]); Assert.Equal(11, reward.TypeCostUnits(70)); reward.BindLoadedCosts(loaded); reward.BindLoadedCosts(null); Assert.Equal(11, reward.TypeCostUnits(70));
+    }
+
 }

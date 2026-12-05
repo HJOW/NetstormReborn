@@ -220,6 +220,9 @@ public sealed class RawSquidReward
     /// <summary>명시 연결한 같은 물리 TYPE 뷰다. 비용표의 생성 시 입력과 구별한다.</summary>
     private ArraySegment<OriginalTypeRecord>? _currentTypes;
 
+    /// <summary>현재 TYPE와 구별하는 최초 로딩 비용188개 표이며 빈 대여는 생성 시 비용으로 복귀한다.</summary>
+    private IReadOnlyList<OriginalTypeRecord>? _loadedCosts;
+
     /// <summary>현재 HP 진단이 선택하는 실제 장치다.</summary>
     private Action<string, string, uint>? _hitPointAssertion;
 
@@ -308,6 +311,14 @@ public sealed class RawSquidReward
         _currentTypes = selected;
     }
 
+    /// <summary>최초 로딩 비용표의 같은 참조만 빌린다. 유효하지 않은 요청은 기존 연결을 보존하며 null/빈 표는 대여를 해제한다.</summary>
+    public void BindLoadedCosts(IReadOnlyList<OriginalTypeRecord>? types)
+    {
+        if (types is { Count: > 0 } && (_pool.Edition != OriginalEdition.Patch1078 || types.Count != OriginalConstructors.TypeCount))
+            throw new ArgumentException("보상 로딩 비용표 대여의 판본/길이 오류", nameof(types));
+        _loadedCosts = types is { Count: > 0 } ? types : null;
+    }
+
     /// <summary>선택된 HP 진단만 실제 장치로 전달한다. null은 그 경계를 명시 미연결로 둔다.</summary>
     public void BindHitPointDiagnostics(Action<string, string, uint>? assertion) => _hitPointAssertion = assertion;
 
@@ -379,11 +390,12 @@ public sealed class RawSquidReward
     /// <param name="type">타입 번호.</param>
     public int TypeCostUnits(uint type)
     {
-        if (type >= _types.Length)
+        IReadOnlyList<OriginalTypeRecord> costs = _loadedCosts ?? _types;
+        if (type >= costs.Count)
         {
-            throw new ArgumentOutOfRangeException(nameof(type), type, "보상 비용 타입 번호 범위 오류");
+            throw new ArgumentOutOfRangeException(nameof(type), type, "보상 로딩 비용표 번호 범위 오류");
         }
-        double encoded = (double)_types[(int)type].Cost + (double)((long)type * CostBias);
+        double encoded = (double)costs[(int)type].Cost + (double)((long)type * CostBias);
         if (encoded < -2147483648.0 || encoded >= 2147483648.0)
         {
             throw new ArgumentOutOfRangeException(nameof(type), encoded, "보상 패치 비용 범위 오류");
