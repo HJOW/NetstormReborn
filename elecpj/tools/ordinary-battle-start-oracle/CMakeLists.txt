@@ -1,0 +1,10 @@
+# 같은 CPP 일반 시작 구현 두 파일만 직접 컴파일한다. 게임/GUI/네트워크 라이브러리를 링크하지 않는다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormOrdinaryBattleStartOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(ordinary-battle-start-oracle ../ordinary-battle-start-probe.cpp "${NETSTORM_REPO}/cpppj/src/o/RawOrdinaryBattleStart.cpp")
+target_compile_features(ordinary-battle-start-oracle PRIVATE cxx_std_20)
+target_include_directories(ordinary-battle-start-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+if(MSVC)
+    target_compile_options(ordinary-battle-start-oracle PRIVATE /utf-8 /W4)
+endif()

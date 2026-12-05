@@ -6,9 +6,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-05 E1762)
+### 0.1 현재 값 (2026-12-05 E1763)
 
-**2026-12-05 사용자 목표 재개: 남은 작업을 단위별 구현·검증·문서·커밋한다.** E1761에서 EL-9c4b2 실제 TCP 대기실 화면/owner·MOD 고정·한 번 next7/Zone 예약을 연결했다. E1762에서 실제 메인 Multiplayer/Cancel·실패 안내(EL-9c3c4b)와 개발/배포 두 앱 입장/취소·재참가·포트 재사용을 확인했다. 다음은 E1763 EL-9e1a 일반 전투 완료 규칙이다. 두 앱 시작의 실제 State7 소비는 EL-9e1e와 함께 검증한다.
+**2026-12-05 사용자 목표 재개: 남은 작업을 단위별 구현·검증·문서·커밋한다.** E1761에서 EL-9c4b2 실제 TCP 대기실 화면/owner·MOD 고정·한 번 next7/Zone 예약을 연결했다. E1762에서 실제 메인 Multiplayer/Cancel·실패 안내(EL-9c3c4b)와 개발/배포 두 앱 입장/취소·재참가·포트 재사용을 확인했다. E1763에서 일반 전투 완료 규칙(EL-9e1a)을 CPP25사례로 이식했다. 다음은 E1764 EL-9e1b 상태 시작 수신이며 두 앱 시작의 실제 State7 소비는 EL-9e1e와 함께 검증한다.
 
 | 프로젝트 | 실행·플레이 | 원본과의 동일성·남은 확인 |
 | --- | --- | --- |
@@ -23,8 +23,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | --- | --- |
 | cpppj | 제품1447 `798369eb4`; 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731에서 판정 완료(3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0. 제외153행은 Electron 범위로 추적한다. |
-| Electron 대응표 | 211행: port100·adapt25·partial5·todo68·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹5,922,589바이트(E1762, Git 추적); Electron6,770,353바이트(E1762, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
+| Electron 대응표 | 211행: port101·adapt25·partial5·todo67·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
+| 번들·자료 | 웹5,922,589바이트(E1762, Git 추적); Electron6,770,353바이트(E1763, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
 | 공유 경계 | 57파일·직접 throw29곳/15파일. 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
@@ -40,7 +40,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-1. **E1763: EL-9e1a 일반 전투 완료 규칙.** 대기실 시작을 실제 World에 연결하기 위한 선행인 RawOrdinaryBattleStart의 Core/현재 Player·스펠 예약·팀 입력을 CPP 관측과 대조한다. 이어 e1b 실제1a/1b 수신·e1c State7/Session/전송·e1d MOD 고정/seed·e1e 개발/배포 시작을 잇는다. 준비 원문은 Git 제외 `elecpj/out/e1763-prep/`에 있으며 아직 제품/대응표/fixture에 넣지 않았다.
+1. **E1764: EL-9e1b 상태 시작 수신.** 완료한 일반 규칙 뒤 RawStateBattleStart의1a/1b observer/복제·현재/다음 상태/주소/포트·Zone/기록/연결 정리와 직접 Run을 CPP 관측과 대조한다. 이어 e1c State7/Session/전송·e1d MOD 고정/seed·e1e 개발/배포 시작을 잇는다. E1763의 순수 규칙 port는 Native 로그인/State7 연결 완료를 뜻하지 않는다.
 2. **이후 LAN:** c3c4c FortDescend/전체 snapshot·Native caller와 EL-9e1 전투 시작을 연결하고 EL-9d 메타19/28~33·투영/표시, EL-9e2~3 저장/재접속을 진행한다. 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)도 닫는다. EL-9f 행별 판정·EL-9g 실물 검증은 각 소비자와 함께 진행한다.
 3. **후속:** EL-5a1b 종료 지연 감사, EL-8 남은 편집 확인·Yes 복귀/LAN 기록 정리 → EL-6 → EL-7 → EL-10 → EL-11c/d → EL-13. 보안 EL-12는 단계마다 확인한다.
 4. **대기:** M4 남은 자연 완주·한국어/신규3개 언어 사람 검수, M5 물리 모니터·와이드 육안/청취, DN MOD-2~4 결과 대조, 원본 알려진 버그14건의 재현 자료. 새 근거 없이 완료 처리하지 않는다.
@@ -160,7 +160,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E1603~E1721 | 타이틀 RGB·아크 스파이어 예외, Edit 로딩/섬/지형·Test Battle·시나리오·특별 복귀, EL-9a 서버·EL-9b 전송/수명, 종료 진단·검색/내부 서버/36·38 접속. [보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261204-through-wb04-e1721) |
 | E1722~E1741 | 검색34/35 장치·OS 공통 서버 존재·비동기 프레임/수신·로그인20~27·CS/이미지·FortDescend 선행·LAN 옵션. [프레임/수신](docs/elecpj-native-frame-receive-1733-20261205.md) · [옵션](docs/elecpj-multiplayer-options-1741-20261205.md) |
 | E1742~E1757 | NoWorld 전체 Native 저장·현재 이름·Fort/서버 선택·State6·Connect0 예약. [전체 저장](docs/elecpj-native-fort-snapshot-1754-20261205.md) · [선택/State6](docs/elecpj-multiplayer-fort-state-1756-20261205.md) · [Connect0](docs/elecpj-multiplayer-connect-1757-20261205.md) |
-| E1758~E1762 | 대기실 제어 wire·불변 광고 경로·실제 TCP/MOD 합의 백엔드와 같은 일반 Fort의 LAN 선택/주소 복귀. E1761 실제 대기실 화면/owner·한 번 next7/Zone 예약 완료, E1762 메인 메뉴/실제 개발·배포 두 앱 입장/취소 완료, 전투 소비는 남음. [실제 TCP](docs/elecpj-lan-battle-lobby-1759-20261205.md) · [선택/주소](docs/elecpj-lan-choice-1760-20261205.md) |
+| E1758~E1763 | 대기실 제어 wire·불변 광고 경로·실제 TCP/MOD 합의 백엔드와 같은 일반 Fort의 LAN 선택/주소 복귀. E1761 실제 대기실 화면/owner·한 번 next7/Zone 예약 완료, E1762 메인 메뉴/실제 개발·배포 두 앱 입장/취소 완료, E1763 일반 완료 규칙 CPP25사례 이식 완료, 전투 소비는 남음. [실제 TCP](docs/elecpj-lan-battle-lobby-1759-20261205.md) · [선택/주소](docs/elecpj-lan-choice-1760-20261205.md) |
 
 ## 3. webpj 남은 작업과 실행 순서
 
@@ -374,7 +374,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 - `elecpj/main`(메인 프로세스: 창·앱 전용 주소 `netstorm-app://game/`·권한/외부 링크 정책·파일 저장/로그·종료/화면 IPC·Edit 장치, 내장 Root worker/존재 조회·LAN TCP/UDP MessagePort 세션·서버 목록/패킷 기록; Electron 프로필은 사용자 루트의 `ElectronProfile`), `elecpj/preload`(sandbox, `window.netstormHost`의 제한된 info/종료·storage/colorCache/log·display/screenMode·editorCatalog/editorFiles/savedState·rootServers/packetRecord/lan/localRoot·resetAll API 공개), `elecpj/src`(렌더러 진입 `bootstrap-electron.js`가 `webpj/www/netstorm.js`를 import, `platform/`·`host/`·`editor/`·`network/`·`root/` 이식 모듈), `elecpj/app`(index.html·Git 제외 dist), `elecpj/tests`, `elecpj/tools`(대응표 `port-map-seed.mjs`·경계·패키징·실제 창 smoke 도구)와 Windows 배포 bat 둘.
 - 번들은 webpj의 webpack·Terser·ESLint 관문·모드 실행기 플러그인을 빌려 써서 webpack 인스턴스를 하나로 맞춘다. elecpj 번들은 Git에 넣지 않는다(D-EL-1).
-- **elecpj 이식 대응표 211행:** mp74·edit42·host37·legacy1(이식 안 함)·root57(cpppj 로컬 서버). 원천은 webpj 제외 행, webpj에서는 port지만 LAN 분기가 남은 분할 단위(`elecpj/tools/port-map-seed.mjs`의 `WEB_SPLIT_UNITS`, 출처 태그 `[web-split]`; 2026-12-04 사용자 결정으로 `UberReconnect.inc` 추가), cpppj root다. 2026-12-05 E1762 뒤 집계 port100·adapt25·partial5·todo68·skip12·-1이다(root57은 port45·adapt12, mp는 port19·adapt3·partial3·todo49, edit는 port36·adapt3·partial2·todo1, host는 adapt7·skip12·todo18). 원천 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
+- **elecpj 이식 대응표 211행:** mp74·edit42·host37·legacy1(이식 안 함)·root57(cpppj 로컬 서버). 원천은 webpj 제외 행, webpj에서는 port지만 LAN 분기가 남은 분할 단위(`elecpj/tools/port-map-seed.mjs`의 `WEB_SPLIT_UNITS`, 출처 태그 `[web-split]`; 2026-12-04 사용자 결정으로 `UberReconnect.inc` 추가), cpppj root다. 2026-12-05 E1763 뒤 집계 port101·adapt25·partial5·todo67·skip12·-1이다(root57은 port45·adapt12, mp는 port20·adapt3·partial3·todo48, edit는 port36·adapt3·partial2·todo1, host는 adapt7·skip12·todo18). 원천 일치는 `npm --prefix elecpj run port-map`과 `elecpj/tests/port-map.test.mjs`가 검사한다.
 - **경계 검사:** `webpj/tests/elecpj-separation.test.mjs`(webpj 전체 회귀에 포함)가 `webpj/www`의 elecpj import·require를 막고 webpj 번들 진입·출력을 고정한다.
 
 <a id="elecpj-board"></a>
@@ -506,7 +506,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
     - d1~d3의 파일 배정은 착수 때 실제 호출 관계를 확인해 조정한다.
   - [ ] EL-9e 전투 시작·재접속·저장 — RawOrdinaryBattleStart·RawStateBattleStart·SavedState*(`SavedStateFiles`·`SavedStateFileWrite`)·RawSavedStateWrite·RawBattleReconnect·UberReconnect. 완료 기준: 전투 시작·재접속·상태 복구 검사.
     - [ ] EL-9e1 전투 시작 — `RawOrdinaryBattleStart`·`RawStateBattleStart`. 완료 기준: 대기실 시작 합의(EL-9c4) 뒤 일반/상태 전투 시작의 State·전송 관측이 cpppj와 같다.
-      - [ ] EL-9e1a 일반 완료 규칙 — `RawOrdinaryBattleStart`. 완료 기준: 현재 Core/Player·스펠·팀 입력의 전체 BYTE/호출 순서·부분 실패를 CPP와 대조한다.
+      - [x] EL-9e1a 일반 완료 규칙(E1763) — `RawOrdinaryBattleStart`의 현재 Core/Player·옵션·스펠·팀 입력과 부분 실패·생성 시 span/함수 사본/현재 스칼라 참조·반복 Run을 실제 CPP25사례의 전체 BYTE/호출로 대조했다. 양쪽 Node 집중27·관련37·lint/빌드 통과. Native caller는 e1c2다. [근거](docs/elecpj-ordinary-battle-start-1763-20261205.md)
       - [ ] EL-9e1b 상태 시작 수신 — `RawStateBattleStart`1a/1b. 완료 기준: observer/복제·현재/다음 상태/주소/포트·소유 Zone·기록/연결 정리와 직접 Run을 CPP와 대조한다.
       - [ ] EL-9e1c State7의 실제 World/전송 — 큰 부모를 세 호출 경계로 나눈다.
         - [ ] EL-9e1c1 캡처/정리·복원 — `LoadGeneralBattleWorldBody` 앞단과 같은 실제 현재7·Zone/게임 시각·출처·이전 World/내부 전송 정리. 완료 기준: 순서/소유권·실패 시 부분 효과 대조.
@@ -531,7 +531,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
     - [ ] EL-9g2 cpppj 교차 접속 — 수정된 CP1446~1447의 R.exe/Netstorm.exe로 서버 선기동/Client 선기동 양쪽 순서를 확인한다. 완료 기준: 교차 접속 결과 기록(추가 확인). [CPP 수정](docs/exe/cpp-lan-udp-reuse-1447-20261205.md)
       - [x] EL-CP1447-META 메타 그림 삭제 대조(E1731). 기존 E1215 공통 삭제가 TYPE108/109/161의 VT50c9f0·Pool/SID/Pre/Post를 처리함을 확인했다. 실제 메타 장면/종료0은 EL-9d/g에 남는다. [근거](docs/webpj-cpp1447-audit-1731-20261205.md)
       - 서버의 첫 bind 공유 정책(D-EL-6)과 과거 Windows10013/10048 관측의 전문은 [E1759 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261205-through-wb04-e1759) 7.4절에 있다. CPP 수정은 완료됐으며 교차 실물 검사만 남는다.
-  - **아직 세부 단계에 배정하지 않은 mp todo14행(전체 mp todo49행 중):** `HtmlZsend`·`HudNsInfoMeta`·`HudPlayerButtonDraw`·`NativeBattleInfoInput`·`NativeBattleInfoMenus`·`NativeCameraRig`·`NativeIslandRig`·`NativeJoinTestBattle`·`NativeNsInfoInput`·`NativePlayerInfoInput`·`NativeSpring3d`·`RawNsInfoContext.h`·`RawBattleOptionMutation`·`RawBattleOptionText`. 착수 시 실제 호출 관계를 확인해 c~e에 배정한다.
+  - **아직 세부 단계에 배정하지 않은 mp todo14행(전체 mp todo48행 중):** `HtmlZsend`·`HudNsInfoMeta`·`HudPlayerButtonDraw`·`NativeBattleInfoInput`·`NativeBattleInfoMenus`·`NativeCameraRig`·`NativeIslandRig`·`NativeJoinTestBattle`·`NativeNsInfoInput`·`NativePlayerInfoInput`·`NativeSpring3d`·`RawNsInfoContext.h`·`RawBattleOptionMutation`·`RawBattleOptionText`. 착수 시 실제 호출 관계를 확인해 c~e에 배정한다.
 - [ ] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 완료 기준: 건별 판정·수정 기록.
   - [ ] EL-10a Edit·UCM 5건(EL-8 뒤) — NB07 새 맵 이름 중복·NB08 User Made Campaign 목록·NB14 MP fort를 Edit로 여는 필터·NB24 UCM 긴 제목·NB33 아이스 타워 섬 삭제. 완료 기준: 건별 재현/수정 검사.
     - [ ] EL-10a1 NB07 새 맵 이름 중복 — E1588이 중복 이름에 NameRequired Tell을 띄우고 같은 입력 창으로 돌린다. 완료 기준: 건별 판정 기록.

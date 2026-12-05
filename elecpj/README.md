@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계(2026-12-05 E1762 실제 메인 Multiplayer/대기실 입장): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위 5/14).** Edit 목록/로딩·기존/신규 편집·저장/CPP 교차·객체/섬/지형·Test Battle·시나리오 UI, 내장 Root 서버57단위, Client TCP/UDP 전송과 장기 수명·검색/로그인·CS·Native 전체 저장·일반 Fort/이름/옵션 State6·Connect0을 지원한다. 실제 TCP/MOD 대기실 백엔드(E1759)와 같은 일반 Fort의 LAN 선택·주소 확정/취소 복귀(E1760)를 연결했다. 실제 대기실 화면/owner·MOD 고정·ACK/drain 뒤 한 번 next7/Zone 예약(E1761)도 연결했다. 메인 Multiplayer와 실제 개발/배포 두 앱의 입장·명단·취소·실패/재참가·포트 재사용/종료도 확인했다(E1762). 다음은 State7의 전투 World 소비다. 실제 검색 두 앱 마감·대기실 시작/State7·메타/전투/재접속, 편집 일부 확인·업스케일링·MCP·버그·비 Windows 배포·보안은 남았다. 상세 범위와 검증 주기는 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다.
+> 현재 단계(2026-12-05 E1763 일반 전투 완료 규칙 이식): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위 5/14).** Edit 목록/로딩·기존/신규 편집·저장/CPP 교차·객체/섬/지형·Test Battle·시나리오 UI, 내장 Root 서버57단위, Client TCP/UDP 전송과 장기 수명·검색/로그인·CS·Native 전체 저장·일반 Fort/이름/옵션 State6·Connect0을 지원한다. 실제 TCP/MOD 대기실 백엔드(E1759)와 같은 일반 Fort의 LAN 선택·주소 확정/취소 복귀(E1760)를 연결했다. 실제 대기실 화면/owner·MOD 고정·ACK/drain 뒤 한 번 next7/Zone 예약(E1761)도 연결했다. 메인 Multiplayer와 실제 개발/배포 두 앱의 입장·명단·취소·실패/재참가·포트 재사용/종료도 확인했다(E1762). 일반 전투 완료 규칙도 CPP25사례와 대조했다(E1763). 다음은 상태 시작 수신과 State7의 전투 World 소비다. 실제 검색 두 앱 마감·대기실 시작/State7·메타/전투/재접속, 편집 일부 확인·업스케일링·MCP·버그·비 Windows 배포·보안은 남았다. 상세 범위와 검증 주기는 [인계7절](../LEFT_JOBS.webpj.md#elecpj)을 따른다.
 
 ## 폴더 구조
 

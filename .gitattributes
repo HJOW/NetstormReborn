@@ -2923,3 +2923,11 @@ elecpj/tools/lan-battle-lobby-oracle.mjs text eol=lf
 elecpj/tools/lan-battle-lobby-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/lan-battle-lobby-cpp-support.mjs text eol=lf
 elecpj/tests/lan-battle-lobby-support.mjs text eol=lf
+
+# E1763 일반 전투 완료 규칙의 실제 CPP 전체 BYTE/외부 효과와 관측 출처다.
+elecpj/tests/fixtures/ordinary-battle-start-cpp-20261205.jsonl -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/ordinary-battle-start-cpp-20261205.jsonl.json text eol=lf
+elecpj/tools/ordinary-battle-start-probe.cpp text eol=lf
+elecpj/tools/ordinary-battle-start-oracle.mjs text eol=lf
+elecpj/tools/ordinary-battle-start-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/ordinary-battle-start-support.mjs text eol=lf

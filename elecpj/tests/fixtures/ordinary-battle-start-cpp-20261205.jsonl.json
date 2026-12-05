@@ -1,0 +1,16 @@
+{
+  "kind": "CPP actual RawOrdinaryBattleStart constructor/Run; no Session game GUI sockets",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 25,
+  "sha256": "7ca8814aa3c89cafa24c5d8d6dd1faa2ca76ea54ff40e6a16d425e91e4543093",
+  "executableSha256": "9fddfe94b310b80ee2e300b6580f1db876a48707c35a69b84e901259c37b2e38",
+  "sources": {
+    "cpppj/src/o/RawOrdinaryBattleStart.cpp": "4e75ccaf5afd03821d2146df766d47ef439382c2593b4eb8287fd9e8ce44c43f",
+    "cpppj/src/o/RawOrdinaryBattleStart.h": "8e437ad2e9484e7ce646e0df9ca9e675c279fce866ef592c605fc759fce911fe",
+    "elecpj/tools/ordinary-battle-start-probe.cpp": "dbde770e5f1c92b266a1f37044cea70d40a0d25520d0a4a38e69a23abe4278b8",
+    "elecpj/tools/ordinary-battle-start-oracle.mjs": "d4823a53428c061eed4cf9d57ca5e8acfe8f105a26e28c402e76c476ac8750da",
+    "elecpj/tools/ordinary-battle-start-oracle/CMakeLists.txt": "6b23fa6d28f34e49b34e681581b7a0275b95bab8c2f93669205f3d7ab9d97da5",
+    "elecpj/tests/ordinary-battle-start-support.mjs": "57ce685251c5c1d9d7fb897cc29e4c9c165dc24d5894ebecd18d30eeccbea194"
+  }
+}
