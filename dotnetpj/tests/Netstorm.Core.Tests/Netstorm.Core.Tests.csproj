@@ -865,5 +865,8 @@
     <None Include="../../../cpppj/tests/fixtures/streak-lifetime-x86.tsv" Link="X86/streak-lifetime-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- 세계 간헐천 범위·현재 모드/옵션·Player 예산의 독립 x86 820입력을 단일 Core 소비자에서 읽는다. -->
     <None Include="../../../cpppj/tests/fixtures/world-geyser-bounds-x86.tsv" Link="X86/world-geyser-bounds-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 로컬 후보/생성221행과 일반 허용/제외183행의 독립 x86 입력을 사본 없이 단일 Core에서 읽는다. -->
+    <None Include="../../../cpppj/tests/fixtures/local-geyser-x86.tsv" Link="X86/local-geyser-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/geyser-placement-x86.tsv" Link="X86/geyser-placement-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

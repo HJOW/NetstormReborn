@@ -30,6 +30,8 @@ public sealed partial class RawSurfaceStorage
         Array.Clear(Graph.Records);
         Array.Clear(Graph.Stack);
         RawGraphStorage.ResetTable(Graph);
+        // 일반 fresh의 새 최근 목록 의미만 유지하며 AcquirePrepared와 반납은 이 값을 쓰지 않는다.
+        RecentGeysers.Storage.Clear(); RecentGeysers.Count = 0;
         SidLists.PrepareGeneralWorld();
         ResetSharedStatesForGeneralWorld();
         Array.Clear(TotalMade.LocalCounts);

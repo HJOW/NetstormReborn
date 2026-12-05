@@ -515,6 +515,22 @@ public sealed class ClientNativeMetaEnterGameTests
         }
         Assert.False(battle.EditorCheckpointReady); Assert.False(battle.EditorWorldLoaded);
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span)); Assert.NotEqual(8u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));
+        if (zoneCase == 4)
+        {
+            // 같은 Game의 실제 생성기는 전체 장부와 별도 최근5목록·현재 자원/역할을 직접 빌린다.
+            RawLocalGeyser geysers = battle.WorldLocalGeyser; Assert.Same(battle.Pool, geysers.Pool); Assert.Same(surface.Storage.RecentGeysers, geysers.Recent); Assert.Same(gameplay.GameAux.ResourcePoolBox, geysers.ResourcePool);
+            Assert.Equal(3, gameplay.GameAux.FirstLocalGeyserQuantityBox.Value); Assert.Equal(4, gameplay.GameAux.LastLocalGeyserQuantityBox.Value);
+            Assert.Equal(1000f, surface.Storage.Types[(int)gameplay.GameAux.GeyserType].Cost); gameplay.GameAux.ResourcePool = 8000;
+            uint[] stale = [31, 32, 33, 34, 35]; stale.CopyTo(geysers.Recent.Storage); geysers.Recent.Count = 3; int totalBefore = battle.SidLists.Geysers.Items().Length;
+            battle.PopulateGeysers(1, new GameRandom(0xfed), new(16, 24, 48, 56), new());
+            Assert.Equal(1u, geysers.Recent.Count); int created = (int)geysers.Recent.Storage[0]; ReadOnlySpan<byte> generated = battle.Pool.Slot(created);
+            Assert.Equal(gameplay.GameAux.GeyserType, (uint)generated[10]); Assert.Equal(0, generated[11] & 7); Assert.Equal(7000, gameplay.GameAux.ResourcePool);
+            Assert.Equal(stale.AsSpan(1).ToArray(), geysers.Recent.Storage[1..].ToArray()); Assert.Equal(totalBefore + 1, battle.SidLists.Geysers.Items().Length); Assert.Contains((uint)created, battle.SidLists.Geysers.Items().ToArray());
+            float gx = BinaryPrimitives.ReadSingleLittleEndian(generated[14..]), gy = BinaryPrimitives.ReadSingleLittleEndian(generated[18..]); Assert.NotEqual(0, surface.Storage.Spots[(int)gy * 256 + (int)gx] & 2);
+            // 비권한 요청은 실제 최근 목록을 지우지 않는다. 수량0도 원본 권한 관문을 따른다.
+            gameplay.Authority.Boss = false; battle.PopulateGeysers(0, new GameRandom(123), default, new()); Assert.Equal(1u, geysers.Recent.Count);
+            Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span)); Assert.False(battle.EditorWorldLoaded);
+        }
         if (zoneCase is 0 or 4 or 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13) return;
         gameplay.Subscribers!.MySubscriber.Value = 0x11223344; gameplay.Authority.Server = false; gameplay.Authority.Boss = false;
         gameplay.GameAux.TerrainEnabled = 1; local.CaptureEnd.Value = 0;

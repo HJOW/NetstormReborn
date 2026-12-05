@@ -2807,3 +2807,12 @@ cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Client/Host/HostSession.Ge
 cpppj/src/o/RawWorldGeyserBounds.cpp	Netstorm.Core/Original/RawWorldGeyserBounds.cs	2ef238cf6d3d048012d3fb0eae3cc849c5d4e575	L1
 cpppj/src/o/RawWorldGeyserBounds.h	Netstorm.Core/Original/RawWorldGeyserBounds.cs	2ef238cf6d3d048012d3fb0eae3cc849c5d4e575	L1
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.WorldGeyserBounds.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/o/RawLocalGeyser.cpp	Netstorm.Core/Original/RawLocalGeyser.cs	5f4b9d304faa9db5d312fb0ad01b6affd3573880	L1
+cpppj/src/o/RawLocalGeyser.h	Netstorm.Core/Original/RawLocalGeyser.cs	5f4b9d304faa9db5d312fb0ad01b6affd3573880	L1
+cpppj/src/o/RawGameAuxState.h	Netstorm.Core/Original/RawGameAuxState.LocalGeyser.cs	8defb347c7c894599f1c9ebf1ad7d55c98f35df0	session
+cpppj/src/client/RawSurfaceStorage.cpp	Netstorm.Core/Original/RawSurfaceStorage.LocalGeyser.cs	14fd017c3b6ca87880374e044e3ac00bf0575c2e	session
+cpppj/src/client/ClientConstructionGlobals.cpp	Netstorm.Client/ClientConstructionGlobals.LocalGeyser.cs	7fa2b600ba8868a614ad32fad7892477e86b4ba1	session
+cpppj/src/client/RawCampaignConstructionBindings.cpp	Netstorm.Client/Host/HostSession.LocalGeyser.cs	bbcd59296f2289d5303c197f081d059d4fdcd8c3	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.LocalGeyser.cs	798369eb46de2ba2c23119c185804a6c37822863	session
+cpppj/src/client/ClientConstructionDevices.cpp	Netstorm.Client/Host/HostSession.LocalGeyser.cs	f0d065dce9957861dce6b7e034007afc5dfe4638	session
+cpppj/src/client/ClientConstructionGlobals.cpp	Netstorm.Game/ClientHostGame.CarrierDrop.cs	7fa2b600ba8868a614ad32fad7892477e86b4ba1	session

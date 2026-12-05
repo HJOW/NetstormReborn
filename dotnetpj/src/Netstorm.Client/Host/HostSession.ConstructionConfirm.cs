@@ -48,5 +48,5 @@ public sealed partial class HostSession
     /// <summary>준비 전과 세션 반납 뒤 실제 본체를 거부한다.</summary>
     private void RequireConstructionConfirmWorld() { RequireWorldEffectLifetime(); if (_worldConstructionConfirm is null) throw new InvalidOperationException("실제 건설 확정 미설치"); }
     /// <summary>Host 자식 반납 뒤 이번 Session의 대여만 해제한다.</summary>
-    private void ReleaseConstructionConfirmWorld() { _worldConstructionConfirm = null; _worldConstructionConfirmOwner = null; }
+    private void ReleaseConstructionConfirmWorld() { ReleaseLocalGeyserWorld(); _worldConstructionConfirm = null; _worldConstructionConfirmOwner = null; }
 }
