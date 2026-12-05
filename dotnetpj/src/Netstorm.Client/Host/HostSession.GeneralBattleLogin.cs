@@ -98,6 +98,7 @@ public sealed partial class HostSession
                 _ = CampaignTransport.Send(id, packet);
             },
             PeerAddress = owner => CampaignTransport.PeerAddress(unchecked((int)owner)), Send = (target, packet) => { _ = CampaignTransport.SendMutable(target, packet); },
+            Broadcast = BroadcastGeneralBattleLoginPacket,
             Flush = CampaignTransport.Flush, WallSeconds = effects.WallSeconds, Clock = effects.Clock, SpBits = Sp.Get,
             ApplyOptions = bytes => FixedPacketNeed(client).Options(0, bytes), ClearTypes = _generalBattleOptions.ClearTypes,
             SendPlayer = (owner, target) => writers.Metadata.SendPlayer(owner, unchecked((int)target)), SendFortMetadata = target => writers.Metadata.SendMetadata(unchecked((int)target)),
@@ -141,13 +142,8 @@ public sealed partial class HostSession
             PriestRefresh = RefreshPriestParticipation,
             // wire64h와 같은 현재 장기 본체를 사용하며 미사용 Native 두 인자는 상태 쓰기로 합성하지 않는다.
             RemoteStatus = (peer, _, _) => { RequireWorldEffectLifetime(); Connections.Activity.ReceiveNative(peer); },
-            // 원문 Begin의 같은 전체 예약을 Native mutable 방송에 빌리며 별도 성공 송신기를 만들지 않는다.
-            Broadcast = packet =>
-            {
-                RequireWorldEffectLifetime();
-                (_surfaceStorage ?? throw new InvalidOperationException("일반 Login 방송의 실제 Native 저장소 없음"))
-                    .BroadcastAssetPacket(MemoryMarshal.AsMemory(packet));
-            },
+            // Begin과 서버 Ready가 같은 Native 예약/현재 연결 선택/가상 송신을 공유한다.
+            Broadcast = BroadcastGeneralBattleLoginPacket,
         });
         var login = new HostGeneralBattleLogin { Server = server, Client = client, Timer = timer, BeginSeed = beginSeed, Timeout = timeout };
         try
@@ -160,4 +156,12 @@ public sealed partial class HostSession
         }
         catch { BindFixedLoginPackets(null); CampaignTransport.DetachSession(); throw; }
     }
+    /// <summary>서버 Ready와 타이머 Begin의 같은 전체8BYTE 배열을 현재 Native 송신 장치에 복사 없이 빌린다.</summary>
+    private void BroadcastGeneralBattleLoginPacket(ReadOnlyMemory<byte> packet)
+    {
+        RequireWorldEffectLifetime();
+        (_surfaceStorage ?? throw new InvalidOperationException("일반 Login 방송의 실제 Native 저장소 없음"))
+            .BroadcastAssetPacket(MemoryMarshal.AsMemory(packet));
+    }
+
 }

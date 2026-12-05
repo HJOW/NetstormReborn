@@ -19,6 +19,7 @@ public sealed partial class ClientHostGame
             CreateInitialGeysers = () => { RequireNativeGeneralBattleFortSession(session); session.GenerateWorldGeysers(); },
             ResetCamera = () => ResetNativeGeneralBattleCamera(session),
             AbortBattle = () => AbortNativeGeneralBattle(session),
+            ServerAssertion = () => WriteNativeGeneralBattleLoginAssertion("server"),
             Log = (_, text) => WriteNativeDiagnosticLog(29, text),
         };
     }

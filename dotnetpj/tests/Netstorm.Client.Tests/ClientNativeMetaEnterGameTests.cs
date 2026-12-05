@@ -325,7 +325,7 @@ public sealed class ClientNativeMetaEnterGameTests
                         Participation = party, RequestPhase = resources.Music.ResultStateBox, Outpost = () => Field<ClientChallengeGlobals>("_challengeGlobals").Current,
                         Clock = WindowsCrtClock.Read, WallSeconds = () => { wallQueries++; return surface.WallSeconds(); },
                         ConfigInt = (key, fallback) => { configQueries++; startup.Configuration.ReadInt(key, ref fallback); return fallback; },
-                        Server = new() { Log = text => game.WriteNativeDiagnosticLog(29, text), Assertion = text => game.WriteNativeDiagnosticLog(29, text) },
+                        Server = game.CreateNativeGeneralBattleLoginServerEffects(battle),
                         Status = (kind, owner, parameter) =>
                         {
                             Assert.Equal(7u, kind); Assert.Equal(1u, owner); Assert.Equal(2u, parameter); allianceNotices++;
@@ -498,6 +498,15 @@ public sealed class ClientNativeMetaEnterGameTests
                         gameplay.Authority.Server = true; gameplay.Authority.Boss = true;
                         // 처음 수락한 실제 상대2 연결을 그대로 사용해 자기1을 제외하는 Native 방송도 실제 송신한다.
                         Assert.True(battle.CampaignTransport.Exists(2));
+                        var actualServerEffects = game.CreateNativeGeneralBattleLoginServerEffects(battle);
+                        // 실제 SP 지정은 비로컬에서 표시를 건너뛰고 확정된 로컬에서만 원문 전체 Refresh를 실행한다.
+                        Set("_menuDirty", false); actualServerEffects.SetSp!(2, 42); Assert.Equal(BitConverter.SingleToUInt32Bits(42f), sp.Get(2)); Assert.False((bool)typeof(ClientHostGame).GetField("_menuDirty", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!);
+                        actualServerEffects.SetSp!(1, 777); Assert.Equal(BitConverter.SingleToUInt32Bits(777f), sp.Get(1)); Assert.True((bool)typeof(ClientHostGame).GetField("_menuDirty", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!);
+                        // 현재 표준 오류 장치의 원문 진단을 관측하고 이전 전역 출력 장치는 반드시 복원한다.
+                        TextWriter previousLoginError = Console.Error; using var actualLoginError = new StringWriter();
+                        try { Console.SetError(actualLoginError); actualServerEffects.Assertion!("server"); game.CreateNativeGeneralBattleLoginTimerEffects(battle).ServerAssertion!(); Assert.Equal("AI 원본 진단: server" + Environment.NewLine + "AI 원본 진단: server" + Environment.NewLine, actualLoginError.ToString()); }
+                        finally { Console.SetError(previousLoginError); }
+                        login!.Server.SendReady(0); Assert.True(beginBroadcasts > 0); beginBroadcasts = 0;
                         // 이미 실제6eh가 쓴 Ready 비트를 유지한 채 두 참가자의 구독자/로그인 완료 입력만 준비한다.
                         gameplay.Subscribers!.MySubscriber.Value = 0xf001; BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(180 + 0x2c, 4), gameplay.Subscribers.MySubscriber.Value);
                         BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(180 + 0x50, 4), BinaryPrimitives.ReadUInt32LittleEndian(players.Span.Slice(180 + 0x50, 4)) | 3);
