@@ -1,6 +1,6 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**2026-12-05 제품1.781 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · L2 1.175 0/34 · 정기1.780 9,610통과·선행1실패·음향2미실행 · fixture644 · PORT_MAP2,848줄(비커밋 base0·신규 C#행 누락0).** 다음은 [0.1](#now)의 H-1f3a3b3d 나머지 Login 효과부터다. DN-MP-06은1.777, R5-5a는1.778, R8 7차 표시 진단은1.779, Login 타이머 자연 호출자는1.780, DN-MP-04 상태17/18은1.781에서 닫았다. cpppj는 제품1447·ZIP1431(배포 제품1428)이며 DN 이식 기준1323/오라클1322는 유지한다. 후순위 요구는 [0.2~0.7](#first-run)·[3절](#dotnet-r8-requirements), 다음 정기 시점은 [5절](#regression-next)만 따른다.
+**2026-12-05 제품1.782 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · L2 1.175 0/34 · 정기1.780 9,610통과·선행1실패·음향2미실행 · fixture644 · PORT_MAP2,848줄(비커밋 base0·신규 C#행 누락0).** 다음은 [0.1](#now)의 H-1f3a3b3d 나머지 Login 효과부터다. DN-MP-06은1.777, R5-5a는1.778, R8 7차 표시 진단은1.779, Login 타이머 자연 호출자는1.780, DN-MP-04 상태17/18은1.781, DN-MP-09 simulconnect는1.782에서 닫았다. cpppj는 제품1447·ZIP1431(배포 제품1428)이며 DN 이식 기준1323/오라클1322는 유지한다. 후순위 요구는 [0.2~0.7](#first-run)·[3절](#dotnet-r8-requirements), 다음 정기 시점은 [5절](#regression-next)만 따른다.
 
 현행 인계는 이 문서가 기준이다. 정리 직전 전문과 상세 완료 이력은 [1.775 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261205-through-1775)에 보존했다. 이전 보관본은 [old 문서 머리 색인](LEFT_JOBS.dotnetpj.old.md), 이번 정리 판정은 [6절](#dotnet-archive-log)을 본다. 단위 근거는 `docs/dotnet-canon-0NNN-*.md`·`docs/dotnet-canon-1NNN-*.md`다(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md), 1.415는 [메뉴 높이](docs/main-menu-full-height-20261201.md)). cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹·Electron은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
@@ -47,7 +47,7 @@
 
 - [ ] **DN-MP-08 기존 ID 재시작·저장 복구.** CP1375의 epoch/DWORD 시계·State13 로컬 SP·Residence 실제 SavedGame 교정을 R11의 같은 Client/Player/Surface에 대응시킨다. 1.572에서 CP `InitFullTime`의 초 경계·epoch 기준·최초 프레임 캡처가 DN `ClientClockGlobals.InitializeFullTime`/`GameClock.Initialize`에 없음을 정적으로 확인했다. 일반 미션 시각에도 영향을 줄 수 있으므로 L2 실제 시각 정렬 재평가 전에 먼저 확인하며, 고정 시각 경로는 원래 별도이므로 실제 시각과 각각 대조한다. 완료 기준: 같은 기존 ID의 실제 재시작·복구와 양쪽 월드/SP/정상 종료를 확인한다. 새 ID 중도 참가를 추가하지 않으며 CP 재현을 DN 결함/완료로 세지 않는다. [계약/CP1380 결정](docs/dotnet-cpp-lan-followup-20261126.md).
 
-- [ ] **DN-MP-09 simulconnect 설정 해석.** 1.572 대응표 대조에서 CP `Client::InterpretNetworkOptions`가 `simulconnect`를 현재 값으로 시작해 설정이 있으면 읽고 0이 아닌 값을 참으로 저장하는 반면 DN `ClientValueOptions.InterpretNetwork`는 이를 읽지 않는 것을 확인했다. R11 네트워크 옵션/복구 결선에서 같은 `ClientLocalStateGlobals.Simulconnect`에 누락 시 기존 값 보존·0/비0 해석을 연결하고 최초/변경 알림과 미션 시작 소비자를 검사한다. 지금은 구현하지 않았다. [대조 근거](docs/dotnet-canon-1572-20261204.md).
+- [x] **DN-MP-09 simulconnect 설정 해석(1.782).** 원문 `ClientMain.cpp`791행처럼 현재 값0/1에서 `simulconnect`를 읽고 0/비0을 실제 bool에 반영하며 누락은 보존한다. 설정 변경 콜백도 같은 `InterpretNetwork`를 쓴다. `ClientValueOptionsTests`12건이 누락/0/비0/재해석과 주소 실패 시 선행 쓰기 보존을 확인했다. 실제 listener 소비자는 b3e/R11이다. [1.782](docs/dotnet-canon-1782-20261205.md)
 
 1. **다음 — H(State7/정리/결과의 실제 호출자) → R5-4c3c → R5-4c4 → R5-4d → R5-3 → R5-5 → R6.** Scene 후속 A–G와 H 선행(1.213~1.229)은 끝났다(요약표). 남은 H를 아래 세 단위로 닫은 뒤 R5 순서([1.4](#r5-detail))로 돌아간다. 개발용 직접 진입은 아직 바꾸지 않았고 전체 Native Load9단계·로그인/AI 프레임·플레이 완료는 R6 의존이다. 튜토리얼 안내는 [0.5 DN-TUT-1~4](#tutorial-objective-port)를 R5 표시/R6 진행 소비자에 맞춰 구현한다.
    - [ ] **H-1 cleanup/UI/저장 장치와 옵션 부모 호출.** 완료 기준: 두 cleanup이 원문 위치에서 실행되어1.180~1.181의 SP 쓰기(소유자1~8 각 두 번)가 같은 경로에서 생기고, 명시 실패 없이 집중 검사·대표3경로 정상 종료를 확인한다(덤프 변화는 CPP 근거로 설명). 일회성 진단의 실제 정리 네 경로 성공은 원문 부모 연결/GUI 왕복 완료가 아니다. 일곱 세부 중 H-1a~e는 완료했고 H-1f·H-1g가 닫히면 체크한다.
@@ -584,7 +584,7 @@ AGENTS.md의 현행 4~16차와 이후 사용자 결정을 아래에 반영했다
 | --- | --- |
 | 1.034~1.736 | WP/DI/SL·R5 표시·Scene/State·H-1f1/f2·메타/수송 선행. 상세는 [old 색인](LEFT_JOBS.dotnetpj.old.md)과[0.1 주제 표](#now) |
 | 1.737~1.775 | H-1f3a3b1~b2·b3a~b3b의 범위 완료, PORT_MAP 교정/등록. b3c~f·전체 자연 로그인은 미완료 |
-| 1.776~1.781 | 재접속63h 정리·환급(Game 결선), 네트워크 시계 음수 경과/월드 역행 교정, R5-5a 가장자리 스크롤, R8 7차 표시 진단 상세, Login 타이머 자연 프레임 호출자, 로컬 상태17/18. [1.776](docs/dotnet-canon-1776-20261205.md)·[1.777](docs/dotnet-canon-1777-20261205.md)·[1.778](docs/dotnet-canon-1778-20261205.md)·[1.779](docs/dotnet-canon-1779-20261205.md)·[1.780](docs/dotnet-canon-1780-20261205.md)·[1.781](docs/dotnet-canon-1781-20261205.md) |
+| 1.776~1.782 | 재접속63h 정리·환급(Game 결선), 네트워크 시계 음수 경과/월드 역행 교정, R5-5a 가장자리 스크롤, R8 7차 표시 진단 상세, Login 타이머 자연 프레임 호출자, 로컬 상태17/18, DN-MP-09 simulconnect. [1.776](docs/dotnet-canon-1776-20261205.md)·[1.777](docs/dotnet-canon-1777-20261205.md)·[1.778](docs/dotnet-canon-1778-20261205.md)·[1.779](docs/dotnet-canon-1779-20261205.md)·[1.780](docs/dotnet-canon-1780-20261205.md)·[1.781](docs/dotnet-canon-1781-20261205.md)·[1.782](docs/dotnet-canon-1782-20261205.md) |
 | 정기 회귀 | 1.680~1.772의24회에 이어1.780이25번째 수행(Assets383·Core4,681·Client4,546통과·Client1사전 실패). 최초 실패/재실행·SDL 경과는 [보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261205-through-1775)과 각 단위 문서. 다음 시점은5절만 갱신 |
 
 **이전 이관 색인.** 전체 보관본은 [old 문서 머리](LEFT_JOBS.dotnetpj.old.md)에 날짜/범위별로 연결돼 있다. 최근 이전 정리는 [1.736](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261204-through-1736)·[1.679](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261204-through-1679)·[1.564](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261203-through-1564)이다. 아래는 외부 문서의 기존 링크를 보존하는 앵커이며 같은 이름의 상세는 보관본에서 찾는다.

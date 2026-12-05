@@ -38,9 +38,12 @@ public sealed class ClientValueOptionsTests
         scene.Local.TellTips.Value = 0x80000001; scene.Local.TipNumber.Value = uint.MaxValue; scene.Local.AutoDemo.Value = 0x81234567;
         scene.ReadOnly.Value = 0x80000000; scene.NsInfo.ServerSelection.Value = -17; scene.Game.GameServerPort.Value = 0xfedcba98;
         scene.Local.TestBattleAddress.Span.Fill(0xa5);
+        scene.Local.Simulconnect.Value = true;
         scene.Options.InterpretCursor(); scene.Options.InterpretMainMenu(); scene.Options.InterpretFortFiles(); scene.Options.InterpretNetwork();
         Assert.Equal(0u, scene.Game.CursorGlobals.RotationMode.Value); Assert.Equal(0x80000001u, scene.Local.TellTips.Value);
         Assert.Equal(uint.MaxValue, scene.Local.TipNumber.Value); Assert.Equal(0x81234567u, scene.Local.AutoDemo.Value);
+        // simulconnect 설정이 없으면 현재 참 값을 보존한다.
+        Assert.True(scene.Local.Simulconnect.Value);
         Assert.Equal(0x80000000u, scene.ReadOnly.Value); Assert.Equal(-17, scene.NsInfo.ServerSelection.Value); Assert.Equal(0xfedcba98u, scene.Game.GameServerPort.Value);
         Assert.All(scene.Local.TestBattleAddress.ToArray(), value => Assert.Equal(0xa5, value));
     }
@@ -51,16 +54,34 @@ public sealed class ClientValueOptionsTests
         var scene = new Scene();
         scene.Config.Set("rotmode", "-2147483648"); scene.Config.Set("tellTips", "-1"); scene.Config.Set("tipNumber", "-2"); scene.Config.Set("autoDemo", "-3");
         scene.Config.Set("readOnlyForts", "-4"); scene.Config.Set("curServer", "-5"); scene.Config.Set("rootServerBroadcastPort", "-6"); scene.Config.Set("passedDiags", "-7");
-        scene.Config.Set("gameServerPort", "-8"); scene.Config.Set("testBattleAddress", "é.host"); scene.Config.Set("lag", "2");
+        scene.Config.Set("gameServerPort", "-8"); scene.Config.Set("testBattleAddress", "é.host"); scene.Config.Set("lag", "2"); scene.Config.Set("simulconnect", "3");
         scene.Options.InterpretCursor(); scene.Options.InterpretMainMenu(); scene.Options.InterpretFortFiles(); scene.Options.InterpretNetwork();
         Assert.Equal(0x80000000u, scene.Game.CursorGlobals.RotationMode.Value); Assert.Equal(uint.MaxValue, scene.Local.TellTips.Value);
         Assert.Equal(unchecked((uint)-2), scene.Local.TipNumber.Value); Assert.Equal(unchecked((uint)-3), scene.Local.AutoDemo.Value);
         Assert.Equal(unchecked((uint)-4), scene.ReadOnly.Value); Assert.Equal(-5, scene.NsInfo.ServerSelection.Value);
         Assert.Equal(-6, scene.NsInfo.RootServerBroadcastPort.Value); Assert.Equal(-7, scene.NsInfo.PassedDiags.Value); Assert.Equal(unchecked((uint)-8), scene.Game.GameServerPort.Value);
+        Assert.True(scene.Local.Simulconnect.Value);
         Assert.Equal(new byte[] { 0xe9, 46, 104, 111, 115, 116, 0 }, scene.Local.TestBattleAddress.Span[..7].ToArray());
         Assert.Equal(new sbyte[] { 0, 0, 0, 0, 1, -1 }, scene.Connections.PacketDelays().Distribution);
-        scene.Config.Set("gameServerPort", "42"); scene.Config.Set("lag", "0"); scene.Options.InterpretNetwork();
-        Assert.Equal(42u, scene.Game.GameServerPort.Value); Assert.Equal(new sbyte[] { 0, 0, 0, 0, 1, -1 }, scene.Connections.PacketDelays().Distribution);
+        scene.Config.Set("gameServerPort", "42"); scene.Config.Set("lag", "0"); scene.Config.Set("simulconnect", "0"); scene.Options.InterpretNetwork();
+        Assert.Equal(42u, scene.Game.GameServerPort.Value); Assert.False(scene.Local.Simulconnect.Value); Assert.Equal(new sbyte[] { 0, 0, 0, 0, 1, -1 }, scene.Connections.PacketDelays().Distribution);
+    }
+
+    /// <summary>
+    /// simulconnect 설정의 누락/0/비0 해석이 현재 같은 실제 bool에 반영되는지 검사한다.
+    /// 2026-12-05 1.782에서 원문 ClientMain.cpp 791행 대조로 추가했다.
+    /// </summary>
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData("0", false)]
+    [InlineData("1", true)]
+    [InlineData("-3", true)]
+    public void NetworkSimulconnectKeepsCurrentAndMapsNonZero(string? configured, bool expected)
+    {
+        var scene = new Scene(); scene.Local.Simulconnect.Value = false;
+        if (configured is not null) scene.Config.Set("simulconnect", configured);
+        scene.Options.InterpretNetwork();
+        Assert.Equal(expected, scene.Local.Simulconnect.Value);
     }
     /// <summary>특수 두 필드는 항상0이며 현재 치트는 원문의 단일 허용값만 유지한다.</summary>
     [Theory]
@@ -79,10 +100,11 @@ public sealed class ClientValueOptionsTests
     [Fact]
     public void NetworkAddressFailureKeepsEarlierWritesAndSkipsLag()
     {
-        var scene = new Scene(); scene.Config.Set("gameServerPort", "7001"); scene.Config.Set("testBattleAddress", new string('X', 65)); scene.Config.Set("lag", "3");
+        var scene = new Scene(); scene.Config.Set("gameServerPort", "7001"); scene.Config.Set("testBattleAddress", new string('X', 65)); scene.Config.Set("lag", "3"); scene.Config.Set("simulconnect", "1");
         sbyte[] before = scene.Connections.PacketDelays().Distribution;
         Assert.Throws<ArgumentOutOfRangeException>(scene.Options.InterpretNetwork);
-        Assert.Equal(7001u, scene.Game.GameServerPort.Value); Assert.All(scene.Local.TestBattleAddress.ToArray(), value => Assert.Equal((byte)'X', value));
+        // 주소 실패 앞의 포트와 simulconnect 쓰기는 보존한다.
+        Assert.Equal(7001u, scene.Game.GameServerPort.Value); Assert.True(scene.Local.Simulconnect.Value); Assert.All(scene.Local.TestBattleAddress.ToArray(), value => Assert.Equal((byte)'X', value));
         Assert.Same(before, scene.Connections.PacketDelays().Distribution);
     }
     /// <summary>서로 다른 Client의 현재 값 조합은 구성 시 거부한다.</summary>

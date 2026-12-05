@@ -62,10 +62,18 @@ public sealed class ClientValueOptions
         Read("userCheat", _game.UserCheat);
         if (_game.UserCheat.Value != AllowedCheat) _game.UserCheat.Value = 0;
     }
-    /// <summary>현재 게임 포트→고정64BYTE Test Battle 주소→선택 지연 분포 순서이며 접속/시계/난수를 실행하지 않는다.</summary>
+    /// <summary>현재 게임 포트→동시접속 설정→고정64BYTE Test Battle 주소→선택 지연 분포 순서이며 접속/시계/난수를 실행하지 않는다.</summary>
+    /// <remarks>
+    /// 2026-12-05 1.782에서 DN-MP-09를 반영했다. 원문 ClientMain.cpp 791행 `InterpretNetworkOptions`처럼
+    /// 현재 Simulconnect를 0/1로 시작해 설정이 있으면 읽고 0이 아닌 값을 참으로 저장한다. 키가 없으면 기존 값을 보존한다.
+    /// </remarks>
     public void InterpretNetwork()
     {
         Read("gameServerPort", _game.GameServerPort);
+        // 누락 키는 현재 값을 보존하고, 있는 값은 0/비0만 참·거짓으로 반영한다.
+        int simul = _local.Simulconnect.Value ? 1 : 0;
+        _configuration.ReadInt("simulconnect", ref simul);
+        _local.Simulconnect.Value = simul != 0;
         _configuration.ReadStringBytes("testBattleAddress", _local.TestBattleAddress.Span);
         _connections.PacketDelays().SelectLag(_configuration.GetInt("lag"));
     }
