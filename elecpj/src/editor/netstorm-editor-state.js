@@ -75,6 +75,8 @@ export class NetstormEditorState {
     requestMultiplayer(name) { const app=this.#live(),state=this.#context.local.state();app._clientFort.selectionMode().value=0;setPendingFortName(app._clientFort.pendingBytes(),new TextEncoder().encode(String(name)+'\0'),()=>{throw new Error('일반 Fort 이름의 확장자 진단');});requestFortRead({set nextState(value){state.next[0]=value;}}); }
     // 실제 HTML 행은 원문 문자열/40칸 입력 큐로 예약한다.
     queueMultiplayerRead(name) { this.#live();this.#multiplayer.queueRead(name); }
+    // HTML/메인 메뉴의 Connect 인자는 같은 공통 parser와 입력 큐에만 예약한다.
+    queueMultiplayerConnect(argument){this.#live();this.#multiplayer.queueConnect(argument);}
     // World의 Guide/Gump 뒤 또는 World 없는 같은 입력 위치에서만 실제 사건을 소비한다.
     multiplayerEvent(event) { this.#live();return this.#multiplayer.event(event); }
     multiplayerFrame() { this.#live();return this.#multiplayer.frame(); } // 미선택 큐 머리는 원래 부모에 남긴다.

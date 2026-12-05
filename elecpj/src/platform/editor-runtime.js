@@ -13,6 +13,7 @@ import { ADD_ISLAND_COMMAND, dispatchEditorIslandDialog } from '../editor/editor
 import { EDITOR_TEST_BATTLE } from '../editor/editor-test-battle.js';
 import { EditorScenarioCommand, isEditorScenarioCommand } from '../editor/editor-scenario-controller.js';
 import { prepareScenarioFonts } from '../editor/scenario-fonts.js';
+import { MULTIPLAYER_CONNECT } from '../editor/netstorm-multiplayer-fort-ui.js'; // 같은 일반 Connect 입력의 선택된0/뗌만 맡는다.
 import { READ_FORT } from '../editor/fort-selection.js'; // 일반 Fort도 기존 원문 ReadFort 번호/문자열 고리를 사용한다.
 import { netstormNativeTitle } from '../editor/netstorm-native-title.js';
 
@@ -63,6 +64,7 @@ export function createEditorExtensions(host) {
         'state.pollMultiplayerFort': (app) => { const current=state(app);if(current.error)throw current.error;if(!app._clientSoundPlayer){current.audioTask??=app._prepareCampaignAudio().catch((error)=>{current.error=error;});return true;}return current.state.pollMultiplayerFort(); },
         // 실제 입력 부모가 예약할 pending/next6이며 메뉴 callback에서 World를 만들지 않는다.
         'multiplayer.openInput':(app,server)=>state(app).state.multiplayerInput(Boolean(server)), // 실제 옵션 서버 선택의 동기 HTML 입력 공장이다.
+        'multiplayer.connect':(app)=>state(app).state.queueMultiplayerConnect(0), // 실제 메인 버튼 caller가 사용할 원문0 예약이며 World는 다음 Poll까지 보존한다.
         'multiplayer.requestFort': (app,name) => state(app).state.requestMultiplayer(name),
         // 최초 시작 제목은 기존 경로에 남기고 실제 Native42가 보유한 표시/캡처만 계속한다.
         'title.complete': (app) => netstormNativeTitle(app)?.finish() ?? false,
@@ -72,6 +74,7 @@ export function createEditorExtensions(host) {
         'editor.command': (app, command) => {
             if (catalog['editor.command']?.(app, command)) return true;
             const name = String(command.name).toLowerCase();
+            if(name==='connect'){state(app).state.queueMultiplayerConnect(command.argument);return true;} // 비숫자 인자도 원문 parser의 문자열 토큰으로 보존한다.
             if (name === 'newfort') { state(app).nameUi.queue(command.argument ?? 0); return true; }
             if (name === 'savegomain') { app._clientInputQueue.pushCommand(SAVE_GO_MAIN, 0, Number(command.argument) >>> 0); return true; }
             if (name === 'delstatefile') { app._clientInputQueue.pushCommand(DELETE_SAVED_STATE, 0, 0); return true; }
@@ -98,6 +101,7 @@ export function createEditorExtensions(host) {
         // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
         'input.command': (app, event) => {
             const code = (event.code & 0x03ffffff) >>> 0;
+            if(code===MULTIPLAYER_CONNECT&&(event.y===0||(event.code&InputCode.release)))return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 일반 Connect0도 Guide/Gump 뒤 실제 큐 소비 때만 다음6을 예약한다.
             if(code===0x020000b9)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 원문 큐 머리의 이름 요청도 Guide/Gump 뒤에서만 연다.
             if(code===READ_FORT&&catalog['editor.readMode']?.()===0&&!states.get(app)?.nameUi.current())return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);};
             if (isEditorScenarioCommand(code)) return () => {

@@ -1,5 +1,5 @@
 // 일반 Fort의 원문 ReadFort 입력과 같은 현재 Client의 Multiplayer Options 장치를 연결한다.
-import {ScriptStringRing} from '../../../webpj/www/ui/script-command.js';
+import {ScriptStringRing,queueScriptCommand} from '../../../webpj/www/ui/script-command.js';
 import {displayTextCodec} from '../../../webpj/www/assets/display-text.js'; // 원문64BYTE 이름을 현재 UI 문자열 경계에서만 해독한다.
 import {InputCode} from '../../../webpj/www/core/input-queue.js';
 import {queueFortSelectionAction,READ_FORT} from './fort-selection.js';
@@ -9,6 +9,8 @@ import {ClientGumpBackground} from '../../../webpj/www/ui/client-gump-background
 import {ClientGumpDecoration,createClientDecorationState} from '../../../webpj/www/ui/client-gump-decoration.js';
 import {ClientTextGump} from '../../../webpj/www/ui/client-text-gump.js';
 import {GumpHelp,GumpHelpState} from '../../../webpj/www/ui/gump-help.js';
+// 원문 일반 Connect의 공통 명령 ID다. y0은 마지막 Fort 선택이며 나머지 LAN 선택은 별도 caller다.
+export const MULTIPLAYER_CONNECT=0x020000c4;
 // 선택한 플랫폼 장치만 그 위치에서 요구한다.
 function missing(name) { throw new Error('일반 Fort의 실제 선택 장치 미연결:'+name); }
 
@@ -22,10 +24,12 @@ export class NetstormMultiplayerFortUi {
     #live() { if(this.#disposed||this.#app._clientLocal!==this.#local)throw new Error('반납/교체한 일반 Fort 선택 장치');return this.#app; }
     // 같은 원문 parser/문자열 고리로 ReadFort만 큐에 넣는다. pending/State는 실제 입력 소비 때 쓴다.
     queueRead(name) { const app=this.#live();queueFortSelectionAction('ReadFort',name,app._clientInputQueue,this.#strings); }
+    // HTML Connect도 같은 원문 parser·80문자열·40입력을 사용해 숫자/문자 인자 구분을 보존한다.
+    queueConnect(argument){const app=this.#live();queueScriptCommand('Connect,'+String(argument??''),app._clientInputQueue,this.#strings,{lookup:()=>MULTIPLAYER_CONNECT});}
     // 이미 일반 입력 부모가 선택한 사건의 문자열을 해석하고 원문 next6만 예약한다.
-    event(event) { const app=this.#live();if((event.code&0x03ffffff)===0x020000b9){if(!(event.code&InputCode.release)){if(!app._campaignWorld||app._clientGameplay.world.editor)throw new Error('이름 입력의 실제 일반 Fort 없음');this.openInput(false);}return true;}if((event.code&0x03ffffff)!==READ_FORT||event.code&InputCode.release)return false;this.#request(this.#strings.resolve(event.y>>>0));return true; }
-    // World 없는 메뉴의 큐 앞 ReadFort만 소비한다. World 입력은 같은 Guide/Gump 뒤 일반 부모가 맡는다.
-    frame() { const app=this.#live(),queue=app._clientInputQueue;if(this.#dialog){if(this.#inputWorld!==app._campaignWorld)throw new Error('교체한 Fort의 보류 이름 입력');while(this.inputToken()&&queue.peek()){const event=queue.pop(false);app._clientGump.input().route(event.code,event.x,event.y);}if(!this.inputToken())this.closeInput();return true;}if(app._campaignWorld)return false;let handled=false;while(queue.peek()&&(queue.peek().code&0x03ffffff)===READ_FORT){handled=this.event(queue.pop(false))||handled;}return handled; } // 연속 요청도 현재 순서대로 pending/next를 덮어쓴다.
+    event(event) { const app=this.#live();if((event.code&0x03ffffff)===MULTIPLAYER_CONNECT){if(event.code&InputCode.release)return true;if(event.y!==0)return false;app._clientFort.selectionMode().value=0;const name=app._gameData.pathSpec('lastMultiplayerFort');this.#request(name);return true;}if((event.code&0x03ffffff)===0x020000b9){if(!(event.code&InputCode.release)){if(!app._campaignWorld||app._clientGameplay.world.editor)throw new Error('이름 입력의 실제 일반 Fort 없음');this.openInput(false);}return true;}if((event.code&0x03ffffff)!==READ_FORT||event.code&InputCode.release)return false;this.#request(this.#strings.resolve(event.y>>>0));return true; }
+    // World 없는 메뉴의 큐 앞 ReadFort/Connect0·Connect 뗌만 소비한다. World 입력은 같은 Guide/Gump 뒤 일반 부모가 맡는다.
+    frame() { const app=this.#live(),queue=app._clientInputQueue;if(this.#dialog){if(this.#inputWorld!==app._campaignWorld)throw new Error('교체한 Fort의 보류 이름 입력');while(this.inputToken()&&queue.peek()){const event=queue.pop(false);app._clientGump.input().route(event.code,event.x,event.y);}if(!this.inputToken())this.closeInput();return true;}if(app._campaignWorld)return false;let handled=false;while(queue.peek()&&((queue.peek().code&0x03ffffff)===READ_FORT||((queue.peek().code&0x03ffffff)===MULTIPLAYER_CONNECT&&(queue.peek().y===0||(queue.peek().code&InputCode.release))))){handled=this.event(queue.pop(false))||handled;}return handled; } // 연속 요청도 현재 순서대로 pending/next를 덮어쓴다.
     // 옵션 창과 모든 현재 getter는 같은 실제 일반 Fort/Subscriber/설정을 읽는다.
     showOptions() {
         const app=this.#live();if(!app._campaignWorld||app._clientGameplay.world.editor)throw new Error('Multiplayer Options의 실제 일반 Fort World 누락');
