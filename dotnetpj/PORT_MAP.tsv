@@ -2856,3 +2856,5 @@ cpppj/src/client/KoreanFontSettings.h	Netstorm.Client/Display/KoreanFontFamily.c
 cpppj/src/client/KoreanFontSettings.h	Netstorm.Client/Display/KoreanGlyphMix.cs	635906357ca59e96fdae54d6a3ee48cc9fa69075	port
 cpppj/src/client/EditorSaveGoMain.cpp	Netstorm.Client/EditorSaveGoMain.cs	b37bd01a56f529cf65cf8b015ae888b094885d6d	port
 cpppj/src/client/EditorSaveGoMain.h	Netstorm.Client/EditorSaveGoMain.cs	b37bd01a56f529cf65cf8b015ae888b094885d6d	port
+cpppj/src/client/UberLan.inc	Netstorm.Game/ClientHostGame.NativeBattleWorld.cs	7d38e666fdb7e571bab8a2f881bf8739d7cd6c90	port
+cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.NativeBattleWorld.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	port

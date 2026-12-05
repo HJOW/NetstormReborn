@@ -1,0 +1,112 @@
+using System.Buffers.Binary;
+using System.Text;
+using Netstorm.Core.Original;
+using Netstorm.Net;
+
+namespace Netstorm.Client.Host;
+
+/// <summary>
+/// 예약된 일반 전투 State7을 실제 제품 프레임에서 소비하고 Zone/새 Session/즉시8 접속까지 잇는다.
+/// </summary>
+/// <remarks>
+/// 사용법은 제품 프레임의 입력 앞 <see cref="PrepareNativeFrameInput"/> 마지막에서
+/// <see cref="RunPendingNativeBattleStartFrame"/>을 한 번 부르는 것이다. 예약이 없으면 아무 것도 하지 않는다.
+/// 2026-12-05 1.801에서 b3f의 자연 State7→8 생성 소비자와 H-2c Zone/즉시8 부모를 이었다.
+/// 실제 월드 설치 순서는 ClientNativeMetaEnterGameTests의 검증된 수동 호출 순서를 그대로 제품 호출로 옮겼다.
+/// </remarks>
+public sealed partial class ClientHostGame
+{
+    /// <summary>현재 프레임에 예약된 State7 전투 시작을 실제 Source와 함께 소비한다.</summary>
+    /// <returns>예약을 소비했으면 참이다. 예약이 없으면 거짓이다.</returns>
+    /// <remarks>
+    /// 2026-12-05 1.801에서 b3f 자연 프레임 호출자로 추가했다. 직접 API 호출이나 7/8 합성으로 대신하지 않고,
+    /// 원래 예약 Source를 약한 장치에서 다시 잠근 뒤 같은 원문 순서의 월드 설치로 넘긴다.
+    /// </remarks>
+    public bool RunPendingNativeBattleStartFrame()
+    {
+        if (!NativeBattleStartPending()) return false;
+        NativeBattleSource source = _pendingNativeBattleSource!.Lock()
+            ?? throw new InvalidOperationException("전투 시작 State7의 원래 Source 반납");
+        _pendingNativeBattleSource = null; _pendingNativeBattleZone = 0;
+        try
+        {
+            LoadOwnedNativeBattleWorld(source);
+        }
+        finally
+        {
+            // 월드/수송이 같은 Network 대여를 보유하므로 이번 배송 참조만 반납한다.
+            source.Dispose();
+        }
+        return true;
+    }
+
+    /// <summary>같은 State7의 정리·캡처·CD·전투 prefix 뒤 새 전투 Session과 Zone·즉시8을 원문 순서로 설치한다.</summary>
+    /// <param name="source">원래 예약 Source가 다시 잠근 실제 장치/네트워크다.</param>
+    private void LoadOwnedNativeBattleWorld(NativeBattleSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        HostStartupScene startup = _startup ?? throw new InvalidOperationException("전투 State7 월드의 실제 시작 자료 없음");
+        LocalMissionStateStorage state = _localState.State;
+        if (BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span) != 7)
+            throw new InvalidOperationException("전투 State7 월드의 실제 다음7 예약 필요");
+
+        // 원문 공통부는 부모 몸체 전에 next7을 current로 복사하고 다음 첫DWORD를 지운다.
+        state.Next.Span.CopyTo(state.Current.Span);
+        BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 0);
+        bool reconnect = BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span[0x84..]) != 0;
+        var request = new ClientNativeBattleStartingRequest { Reconnect = reconnect };
+        // BeginLoading은 미션 로딩 UI(H-1f3c)가 이어지기 전까지 아무 창도 앞당기지 않는다.
+        PrepareOwnedNativeBattleStarting(request, () => { });
+        PrepareOwnedNativeBattleWorldHandoff(request, source);
+
+        HostSession session = PrepareNativeGeneralBattleSession(request);
+        HostMissionRuntime runtime = _missionRuntime ?? throw new InvalidOperationException("전투 State7 월드의 실제 Runtime 없음");
+        bool host = request.StoredZone;
+        _ = BindNativeCampaignTransport(session, runtime, source.Network,
+            host ? CompositeTransportRole.LanHost : CompositeTransportRole.LanClient);
+
+        // 검증된 순서: 모듈→옵션→지형→섬→writer→로그인 상태/효과→Login→Zone→로컬 Fort.
+        PrepareNativeGeneralBattleModules(session);
+        _ = PrepareNativeGeneralBattleOptions(session);
+        PrepareNativeGeneralBattleTerrain(session);
+        PrepareNativeGeneralBattleIslands(session);
+        _ = PrepareNativeGeneralBattlePacketWriters(session);
+        PrepareNativeBattleLoginState(session);
+        HostGeneralBattleLoginServices services = new()
+        {
+            Participation = session.GeneralBattleParticipation,
+            RequestPhase = _stateResources.Music.ResultStateBox,
+            Outpost = () => _challenge.Current,
+            Clock = WindowsCrtClock.Read,
+            WallSeconds = () => _surfaceGlobals.WallSeconds(),
+            ConfigInt = (key, fallback) => { startup.Configuration.ReadInt(key, ref fallback); return fallback; },
+            Server = CreateNativeGeneralBattleLoginServerEffects(session),
+            Status = (kind, owner, parameter) => NativeWarnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)parameter)),
+            Client = CreateNativeGeneralBattleLoginClientEffects(session),
+            Timer = CreateNativeGeneralBattleLoginTimerEffects(session),
+        };
+        _ = session.PrepareGeneralBattleLogin(services);
+        if (host) InstallNativeGeneralBattleZone(session);
+        if (host) LoadNativeGeneralBattleLocalFort(session, 1);
+
+        // State7 tail과 즉시8 요청은 같은 로그인 상태 분배기의 공통 확정 안에서 실행한다.
+        RawLocalMissionState login = _nativeBattleLoginState ?? throw new InvalidOperationException("전투 State7 로그인 분배기 미준비");
+        login.RunStarting(() =>
+        {
+            _localState.ActivityEnd.Value = _surfaceGlobals.WallSeconds() + 10;
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Immediate.Span.Slice(4, 4), 20);
+            login.Request(8);
+            if (reconnect)
+            {
+                ShowNativeLoginProgress(LocalMissionProgress.ReconnectStarting, 0);
+            }
+            else
+            {
+                _chatGlobals.Channels.Clear(0x40);
+                _chatGlobals.Channels.Clear(0x80);
+                ShowNativeLoginProgress(LocalMissionProgress.ConnectingStarting, 0);
+            }
+            ChangeNativeFortPalette(Encoding.UTF8.GetBytes(startup.Configuration.PathSpec("battlePal") + '\0'));
+        });
+    }
+}
