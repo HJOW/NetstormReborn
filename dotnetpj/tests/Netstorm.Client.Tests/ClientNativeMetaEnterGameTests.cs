@@ -377,6 +377,13 @@ public sealed class ClientNativeMetaEnterGameTests
                         // 로그인 범위 밖(메뉴3) 예약은 이 프레임 소비자가 가져가지 않는다.
                         BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 3); game.PollNativeGeneralBattleLoginFrame();
                         Assert.Equal(3u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
+                        // 버전 불일치 28h는 실제 Tell 경로를 거쳐 상태12를 공통 확정한다.
+                        currentBlob.CopyTo(local.State.Current.Span); nextBlob.CopyTo(local.State.Next.Span); phaseBlob.CopyTo(local.State.Phase.Span);
+                        byte[] oldVersion = new byte[18]; oldVersion[0] = 1; oldVersion[1] = 0x28; oldVersion[2] = 18;
+                        BinaryPrimitives.WriteUInt16LittleEndian(oldVersion.AsSpan(4), 9); BinaryPrimitives.WriteUInt16LittleEndian(oldVersion.AsSpan(6), 0);
+                        oldVersion[8] = 1; oldVersion[9] = 1;
+                        battle.ReceiveFixedLoginPacket(0x004b8940u, 1, null, oldVersion);
+                        Assert.Equal(12u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Phase.Span)); Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Current.Span));
                     }
                     finally { phaseBlob.CopyTo(local.State.Phase.Span); currentBlob.CopyTo(local.State.Current.Span); nextBlob.CopyTo(local.State.Next.Span); local.SourceType.Value = sourceBeforeState; }
                 }

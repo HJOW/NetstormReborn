@@ -197,6 +197,12 @@ public sealed partial class ClientHostGame
         {
             Assertion = WriteNativeGeneralBattleLoginAssertion,
             ConfigInt = key => { int value = 0; startup.Configuration.ReadInt(key, ref value); return value; },
+            // 버전 차이 Tell은 실제 공장에 알리고 섹션이 없으면 원문 로그만 남긴다.
+            Tell = target =>
+            {
+                var input = _menuInput ?? throw new InvalidOperationException("로그인 Tell의 실제 메뉴 입력 없음");
+                if (!input.TryShowTell(target)) ErrorLog.Note("TELL cannot find \"" + target + "\".");
+            },
             WallSeconds = _surfaceGlobals.WallSeconds,
             Clock = WindowsCrtClock.Read,
             ResetCamera = () => ResetNativeGeneralBattleCamera(session),
