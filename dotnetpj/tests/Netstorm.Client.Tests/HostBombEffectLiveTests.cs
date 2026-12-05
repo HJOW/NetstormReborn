@@ -64,13 +64,21 @@ public sealed partial class HostPriestWorldLiveTests
         using var scene = new BombStrikeContext(); PrepareBombEffect(scene); HostSession session = scene.Session; using var owner = HostMissionRuntime.Create(session, scene.Surface.Storage); var (target, qa) = StrikeActors(scene); int parent = TargetBombParent(scene, name, qa); session.WorldGlobals.MissionPost = true; session.WorldGlobals.Editor = 1; session.Alliances[10] = 0;
         session.ReceiveWorldBombEffect(BombEffectPacket(parent, target)); Assert.Equal(9000, BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(target)[26..])); Assert.NotEqual(0, session.Pool.Slot(parent)[11] & 3); Assert.Equal(0, session.WorldBombEffectReservations); Assert.Equal(0u, scene.Surface.Storage.BaseDestroy().PreDepth); Assert.Equal(0u, scene.Surface.Storage.BaseDestroy().PostDepth);
     }
-    /// <summary>현재 첫493을 모두 종료하고 다른 사건은 보존하며 같은 자원 DWORD의 비용 wrap 가산과 부모 삭제 미환급 장부를 합성한다.</summary>
-    [Fact, SupportedOSPlatform("windows")]
-    public void NativeBombEffectStopsActualCastsAndAccumulatesSharedCurrentCost()
+    /// <summary>현재 시전 비용과 최초 로딩 삭제 비용을 구별해 같은 자원 DWORD에 누적하며, 보상의 지연 생성 순서와 signed 절삭·wrap 및493 종료를 확인한다.</summary>
+    [Theory, SupportedOSPlatform("windows")]
+    [InlineData(false, 37.75f, 236u)] [InlineData(true, 37.75f, 236u)]
+    [InlineData(false, -3.75f, 196u)] [InlineData(true, -3.75f, 196u)]
+    public void NativeBombEffectStopsActualCastsAndAccumulatesSharedCurrentCost(bool prepareRewardFirst, float currentCost, uint expectedPool)
     {
-        using var scene = new BombStrikeContext(); PrepareBombEffect(scene); HostSession session = scene.Session; using var owner = HostMissionRuntime.Create(session, scene.Surface.Storage); var (carrier, qa) = StrikeActors(scene); int parent = TargetBombParent(scene, "bombHeal", carrier), kind = session.Pool.Slot(parent)[10]; scene.Types[kind].Cost = 37.75f; session.GameAux.StoreResourcePoolBits(uint.MaxValue); session.WorldGlobals.Editor = 1;
+        using var scene = new BombStrikeContext(); PrepareBombEffect(scene); HostSession session = scene.Session; using var owner = HostMissionRuntime.Create(session, scene.Surface.Storage); var (carrier, qa) = StrikeActors(scene); int parent = TargetBombParent(scene, "bombHeal", carrier), kind = session.Pool.Slot(parent)[10];
+        var loadedTypes = scene.Surface.Storage.Source()!.LoadedTypes; Assert.NotNull(loadedTypes); Assert.Equal(200f, loadedTypes[kind].Cost);
+        // CPP RawSurfaceReward/SquidReward처럼 삭제 비용은 최초 표의200이다. 보상을 미리 만들지 않아도 현재 TYPE 변경과 독립적이어야 한다.
+        if (prepareRewardFirst) Assert.Equal(200, scene.Surface.Storage.Reward().TypeCostUnits((uint)kind));
+        scene.Types[kind].Cost = currentCost; Assert.Equal(currentCost, session.WorldBombEffectTypes[kind].ReadCost()); session.GameAux.StoreResourcePoolBits(uint.MaxValue); session.WorldGlobals.Editor = 1;
         RegularProcess first = Assert.IsType<RegularProcess>(session.PlayerProcesses.AddRegular(carrier, 0x493, 1)), second = Assert.IsType<RegularProcess>(session.PlayerProcesses.AddRegular(carrier, 0x493, 1)), other = Assert.IsType<RegularProcess>(session.PlayerProcesses.AddRegular(carrier, 0x494, 1));
-        session.ReceiveWorldBombEffect(BombEffectPacket(parent)); Assert.Null(session.PlayerProcesses.FindEvent(carrier, 0x493)); Assert.Equal(0u, session.Kernel.Find(first)); Assert.Equal(0u, session.Kernel.Find(second)); Assert.NotEqual(0u, session.Kernel.Find(other)); Assert.Equal(73u, session.GameAux.ResourcePoolBits()); Assert.NotEqual(0, session.Pool.Slot(parent)[11] & 3); Assert.Equal(0, session.WorldBombEffectReservations);
+        // 0xffffffff에 현재 비용의 절삭37 또는-3을 더한 뒤 부모 삭제의200을 더하므로 최종 값은236 또는196이다.
+        session.ReceiveWorldBombEffect(BombEffectPacket(parent)); Assert.Null(session.PlayerProcesses.FindEvent(carrier, 0x493)); Assert.Equal(0u, session.Kernel.Find(first)); Assert.Equal(0u, session.Kernel.Find(second)); Assert.NotEqual(0u, session.Kernel.Find(other)); Assert.Equal(expectedPool, session.GameAux.ResourcePoolBits()); Assert.NotEqual(0, session.Pool.Slot(parent)[11] & 3); Assert.Equal(0, session.WorldBombEffectReservations);
+        Assert.Equal(200, scene.Surface.Storage.Reward().TypeCostUnits((uint)kind)); Assert.Equal(200f, loadedTypes[kind].Cost); Assert.Equal(currentCost, scene.Types[kind].Cost);
     }
     /// <summary>원본 빈c0 네 가상 표는 실제 소환 자격을 다시 호출하지 않고 수신/부모 삭제만 마친다.</summary>
     [Theory, SupportedOSPlatform("windows")]
