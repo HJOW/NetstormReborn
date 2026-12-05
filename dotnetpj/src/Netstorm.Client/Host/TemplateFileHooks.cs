@@ -29,6 +29,8 @@ public sealed record TemplateFileLoadHooks
 {
     /// <summary>실제 읽기 시점의 파일 할당이다. 빈 배열은 원문 open 실패이며 예외와 구별한다.</summary>
     public Func<string, byte[]>? Read { get; init; }
+    /// <summary>명시 Native의 최소4 물리/논리 길이를 우선 읽으며 null과 존재하는 빈 파일을 구별한다.</summary>
+    public Func<string, DataManagerFileAllocation?>? ReadWhole { get; init; }
     /// <summary>기존 manager 이름과 요청 이름의 실제 CRT <c>stricmp==0</c> 비교다.</summary>
     public Func<string, string, bool>? SameName { get; init; }
     /// <summary>기존 다른 이름의 isCalled 진단이다. 반환하면 원문대로 기존 manager를 유지한다.</summary>

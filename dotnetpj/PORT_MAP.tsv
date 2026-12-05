@@ -2833,4 +2833,6 @@ cpppj/src/o/RawBaseFileWholeRead.cpp	Netstorm.Core/Original/RawBaseFileWholeRead
 cpppj/src/o/RawBaseFileWholeRead.h	Netstorm.Core/Original/RawBaseFileWholeRead.cs	b9b13e7dd68797c8880ed1c8c5f78f2601b1bde3	L1
 cpppj/src/o/RawBaseFileReadPolicy.cpp	Netstorm.Core/Original/RawBaseFileProbe.cs	d12766b6c2c872764640a95903c5c07bc3a6c87c	L1
 cpppj/src/o/RawBaseFileReadPolicy.h	Netstorm.Core/Original/RawBaseFileProbe.cs	d12766b6c2c872764640a95903c5c07bc3a6c87c	L1
-cpppj/src/o/BaseFile.cpp	Netstorm.Core/Original/RawBaseFileProbeEnvironment.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port
+cpppj/src/o/BaseFile.cpp	Netstorm.Core/Original/RawBaseFileProbeEnvironment.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	session
+cpppj/src/client/DataManagerFileRead.cpp	Netstorm.Client/Host/DataManagerFileRead.cs	ddf77d103039692d41078e89a8764c619b220922	session
+cpppj/src/client/DataManagerFileRead.h	Netstorm.Client/Host/DataManagerFileRead.cs	ddf77d103039692d41078e89a8764c619b220922	session

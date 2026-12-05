@@ -1,3 +1,5 @@
+using Netstorm.Core.Original;
+
 // 일반 전투 Login의 현재 Fort 파일과 실제 장기 배지·변환표·Core seed를 연결한다.
 namespace Netstorm.Client.Host;
 
@@ -44,7 +46,9 @@ public sealed partial class ClientHostGame
         RequireNativeGeneralBattleFortSession(session);
         if (slot >= 9) throw new ArgumentOutOfRangeException(nameof(slot), "현재 Fort 실제9슬롯 범위");
         string path = PrepareNativeMetaFortPath();
-        LoadNativeMetaFort(slot, path);
+        var startup = _startup ?? throw new InvalidOperationException("일반 Fort 전체 읽기의 실제 VFS 없음");
+        _stateResources.Templates.LoadFile(slot, new FortTemplate(), path,
+            DataManagerFileRead.Bind(NativeMetaFortLoadHooks(), startup.Files, () => new WindowsBaseFileDevice()));
     }
 
     /// <summary>같은 실제 Fort 파일·Player·CoreData·Technology/Deck과 두 UI 갱신을 원문 LocalFort 순서로 실행한다.</summary>

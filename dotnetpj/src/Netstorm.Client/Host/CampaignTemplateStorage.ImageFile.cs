@@ -86,8 +86,9 @@ public sealed partial class CampaignTemplateStorage
             }
             // 파일 할당은 지역 소유지만 이름표는 같은 Client에서 빌린다
             byte[] source = [];
+            DataManagerFileAllocation? wholeSource = null; // Native 소유 블록은 parser/반납까지 같은 물리를 유지한다.
             var counts = new ImageReadCounts();
-            DataManagerImageHooks hooks = ImageReadDevices(() => source, counts);
+            DataManagerImageHooks hooks = ImageReadDevices(() => wholeSource?.Storage ?? source, counts);
             DataManagerFileHooks file = new()
             {
                 Image = hooks,
@@ -98,6 +99,13 @@ public sealed partial class CampaignTemplateStorage
                     if (mode != 1 || flags != 0 || length.Length != 4)
                     {
                         throw new InvalidOperationException("Template 파일 읽기의 실제 요청 인수 불일치");
+                    }
+                    if (fileEffects.ReadWhole is { } readWhole)
+                    {
+                        wholeSource = readWhole(TemplateFileNames.FromManager(fileName)); if (wholeSource is null) return 0u;
+                        if (wholeSource.Length < 0 || wholeSource.Storage.Length < 4 || (uint)wholeSource.Length > (uint)wholeSource.Storage.Length)
+                            throw new ArgumentOutOfRangeException(nameof(fileEffects), "Template Native 파일의 실제 할당/논리 길이 불일치");
+                        Put(length, 0, (uint)wholeSource.Length); return FileInputToken;
                     }
                     source = NeedFile(fileEffects.Read)(TemplateFileNames.FromManager(fileName)) ?? throw new InvalidOperationException("Template 실제 파일 Load 장치 미연결");
                     Put(length, 0, (uint)source.Length);
@@ -110,7 +118,7 @@ public sealed partial class CampaignTemplateStorage
                     {
                         throw new InvalidOperationException("Template 파일 읽기 부모의 실제 할당 반납 불일치");
                     }
-                    source = [];
+                    wholeSource = null; source = [];
                 },
             };
             file.Signature = cursor =>

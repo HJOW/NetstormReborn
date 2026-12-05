@@ -363,4 +363,9 @@
     <!-- 원본 x86 섬 bitmap 전체 부모의 12행 픽셀을 실제 자산으로 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/island-bitmap-parent-x86.tsv" Link="X86/island-bitmap-parent-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- DataManager 전체 읽기/서명/본문/반납의 원본60행과 독립 본문4행을 같은 Client에서 대조한다. -->
+    <None Include="../../../cpppj/tests/fixtures/datamanager-live-read-x86.tsv" Link="X86/datamanager-live-read-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../cpppj/tests/fixtures/datamanager-live-body-x86.tsv" Link="X86/datamanager-live-body-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -33,6 +33,8 @@ public sealed partial class ClientHostGame
             TypeCount = () => _surfaceGlobals.Storage.Types.Count, CurrentSlot = () => 9,
             TooManyTypes = () => WriteNativeDiagnosticLog(29, "numTypes < 256"), RejectFile = selected => editor.Workspace.Files.Delete(editor.Workspace.Resolve(selected)),
         };
+        // 일반 Native만 실제 소유 블록/논리 길이 읽기를 선택하며 지역 manager와 같은 VFS를 사용한다.
+        hooks = DataManagerFileRead.Bind(hooks, startup.Files, () => new WindowsBaseFileDevice());
         try
         {
             temporary.LoadFile(0, new FortTemplate(), name, hooks);

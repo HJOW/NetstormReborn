@@ -35,14 +35,20 @@ public sealed partial class ClientHostGame
     public void LoadNativeMetaFort(uint owner, string path)
     {
         ArgumentNullException.ThrowIfNull(path);
+        _stateResources.Templates.LoadFile(owner, new FortTemplate(), path, NativeMetaFortLoadHooks());
+    }
+
+    /// <summary>같은 작업 namespace의 현재 권한/이름/서명/제목 효과를 빌리며 Native 전체 읽기는 호출자가 명시 선택한다.</summary>
+    private TemplateFileLoadHooks NativeMetaFortLoadHooks()
+    {
         var editor = _editor ?? throw new InvalidOperationException("State19 Fort의 실제 작업 공간 없음");
         var files = NativeMetaFortFiles();
-        _stateResources.Templates.LoadFile(owner, new FortTemplate(), path, files.BindLoad(new()
+        return files.BindLoad(new()
         {
             WrongName = () => WriteNativeDiagnosticLog(29, "메타 Fort 파일명 불일치"),
             TooManyTypes = () => WriteNativeDiagnosticLog(29, "메타 Fort TYPE 개수 진단"),
             RejectFile = editor.Workspace.Files.Delete, TypeCount = () => AssetTables.TypeTable.Types.Count,
             CurrentSlot = () => _gameplay.Player.TemplateOwner, RefreshTitle = RefreshNativeWindowTitle,
-        }));
+        });
     }
 }

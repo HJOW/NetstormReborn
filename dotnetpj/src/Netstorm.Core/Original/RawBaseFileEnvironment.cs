@@ -12,6 +12,13 @@ public interface IRawBaseFileDevice : IDisposable
     RawBaseFileIOHooks IO { get; }
 }
 
+/// <summary>실제 CRT의 부분 반환을 raw 읽기 규칙과 별도로 기록하는 한 번의 파일 소유자다.</summary>
+public interface IRawBaseFileReadDevice : IRawBaseFileDevice
+{
+    /// <summary>이 소유자의 모든 비영 fread가 요청 element를 끝까지 읽었는지 누적한다.</summary>
+    bool ReadComplete { get; }
+}
+
 /// <summary>BaseFile.cpp의 현재 root/등록 TAFF/가상 게임 CWD를 RawOpenPolicy에 연결한다. 언어/Probe 상위는 별도다.</summary>
 public static class RawBaseFileEnvironment
 {
