@@ -863,5 +863,7 @@
     <None Include="../../../cpppj/tests/fixtures/carrier-escape-x86.tsv" Link="X86/carrier-escape-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
     <!-- Streak 생성의 두 정밀도와 공유 색 관측을 단일 Core 소비자에서 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/streak-lifetime-x86.tsv" Link="X86/streak-lifetime-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 세계 간헐천 범위·현재 모드/옵션·Player 예산의 독립 x86 820입력을 단일 Core 소비자에서 읽는다. -->
+    <None Include="../../../cpppj/tests/fixtures/world-geyser-bounds-x86.tsv" Link="X86/world-geyser-bounds-x86.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

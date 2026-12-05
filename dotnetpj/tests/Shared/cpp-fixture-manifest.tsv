@@ -639,3 +639,4 @@ wind-flyer-x86.tsv	f405cf9f4d89da2daab5f3746838393fb2d90d4208e4e3d749dcda8accfb1
 wind-spell-x86.tsv	d76c1e931e38c3c880fdbeb5a8a4de3ba47dbbe0536d970a301032b7da9080c2	300	cpppj	Core
 wind-tower-zero-x86.tsv	eb6db5547fc9bae7a945fd5903e24c9eea88a9fd2d106ebafcb5df5fc8e78336	216	cpppj	Core
 window-title-x86.tsv	60bbb56a8094273045859212dc60ac06d4e00e320b12f0be0ebccfabb0b898ef	1152	cpppj	Client
+world-geyser-bounds-x86.tsv	275d968ce263959d60847f4523aac3008ce021946226086e74f7cda1d993fa7c	820	cpppj	Core

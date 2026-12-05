@@ -2804,3 +2804,6 @@ cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Client/Host/HostSession.Ge
 cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.BattleStart.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.BattleStart.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
 cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Client/Host/HostSession.GeneralBattleLogin.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
+cpppj/src/o/RawWorldGeyserBounds.cpp	Netstorm.Core/Original/RawWorldGeyserBounds.cs	2ef238cf6d3d048012d3fb0eae3cc849c5d4e575	L1
+cpppj/src/o/RawWorldGeyserBounds.h	Netstorm.Core/Original/RawWorldGeyserBounds.cs	2ef238cf6d3d048012d3fb0eae3cc849c5d4e575	L1
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.WorldGeyserBounds.cs	798369eb46de2ba2c23119c185804a6c37822863	session

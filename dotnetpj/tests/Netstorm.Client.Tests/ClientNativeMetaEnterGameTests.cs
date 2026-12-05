@@ -254,6 +254,24 @@ public sealed class ClientNativeMetaEnterGameTests
                 Assert.Equal((float)(bounds.Top + bounds.Bottom) * 8, gameplay.GameAux.CentralPosition[1]);
                 Assert.Equal(zoneCase == 4 ? 0u : 1u, gameplay.GameAux.Archipelago);
                 if (zoneCase == 4) Assert.True(battle.IslandResidences.Count > 0);
+                if (zoneCase == 4)
+                {
+                    // 같은 실제 청크/옵션을 빌리고 공유00542654를 즉시 쓰며 현재 World 수명을 유지한다.
+                    byte oldSize = battle.BattleOptions[6]; int oldMargin = gameplay.GameAux.WorldGeyserMargin;
+                    battle.BattleOptions[6] = 3; FortRandomRectangle whole = battle.WorldGeyserWholeBounds(); Assert.Equal(4, gameplay.GameAux.WorldGeyserMargin);
+                    FortRandomRectangle firstCell = battle.WorldGeyserPartitionBounds(1, 3), lastCell = battle.WorldGeyserPartitionBounds(9, 3);
+                    Assert.Equal(whole.Left, firstCell.Left); Assert.Equal(whole.Top, firstCell.Top); Assert.Equal(whole.Right, lastCell.Right); Assert.Equal(whole.Bottom, lastCell.Bottom);
+                    gameplay.GameAux.WorldGeyserMargin = 17; Assert.Throws<ArgumentOutOfRangeException>(() => battle.WorldGeyserPartitionBounds(0, 0)); Assert.Equal(17, gameplay.GameAux.WorldGeyserMargin);
+                    battle.BattleOptions[6] = oldSize; gameplay.GameAux.WorldGeyserMargin = oldMargin;
+                    uint[] presence = Enumerable.Range(0, 9).Select(owner => BinaryPrimitives.ReadUInt32LittleEndian(players.Span.Slice(owner * 180 + 0x2c, 4))).ToArray(); byte[] hidden = battle.HiddenPlayers.ToArray();
+                    // 원문 예산의 현재+2c와 숨김BYTE만 입력하고 다음 실제 Login을 위해 원래 필드를 돌려놓는다.
+                    for (int owner = 0; owner < 9; owner++) BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(owner * 180 + 0x2c, 4), owner is 0 or 1 or 2 ? 0x80000000u : 0u);
+                    // 숨김9BYTE 뷰의0번은 owner0/옵션62이며 참가자1~8은1~8번/옵션63~70이다.
+                    battle.HiddenPlayers.Span[1..].Clear(); Assert.Equal(20, battle.WorldGeyserBudget()); battle.HiddenPlayers.Span[1] = 0x80; Assert.Equal(11, battle.WorldGeyserBudget());
+                    // 나머지 Player 필드와 실제 옵션은 이 검사에서 변경하지 않는다.
+                    for (int owner = 0; owner < 9; owner++) BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(owner * 180 + 0x2c, 4), presence[owner]);
+                    hidden.CopyTo(battle.HiddenPlayers.Span);
+                }
             }
         }
         if (zoneCase is 5 or 6 or 7 or 8 or 9 or 10 or 11 or 12 or 13)
