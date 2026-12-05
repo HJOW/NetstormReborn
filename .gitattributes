@@ -2810,3 +2810,11 @@ elecpj/tools/native-fort-save-virtual-probe.cpp text eol=lf
 elecpj/tools/native-fort-save-virtual-oracle.mjs text eol=lf
 elecpj/tools/native-fort-save-virtual-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-save-virtual-support.mjs text eol=lf
+
+# E1743 현재 State와 고정 stream의 CPP 관측/입력 해시를 보존한다.
+elecpj/tests/fixtures/native-fort-state-stream-cpp-20261205-v2.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-state-stream-cpp-20261205-v2.tsv.json text eol=lf
+elecpj/tools/native-fort-state-stream-probe.cpp text eol=lf
+elecpj/tools/native-fort-state-stream-oracle.mjs text eol=lf
+elecpj/tools/native-fort-state-stream-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-state-stream-support.mjs text eol=lf

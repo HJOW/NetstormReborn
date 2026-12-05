@@ -223,6 +223,15 @@ test('자연 Client의 저장 가상 공장은 World 없이 현재 Pool을 읽�
     }finally{await s.finish();}
 });
 
+test('자연 Client의 NoWorld State와 저장 stream은 같은 Template를 빌리고 현재 선택 뒤 원래 반환에 쓴다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const templates=app._clientTemplates,sections=SECTION_NAMES.map(()=>new Uint8Array());sections[SECTION_NAMES.indexOf('State')]=Uint8Array.of(1,2,3,4,5,6);templates.install(1,{sections},'native-state.fort');const client=s.owner.client(),before=app._clientLocal.state().next.slice(),state=client.getFortTemplateState(1);assert.equal(state.length,28);assert.deepEqual([...state.subarray(0,8)],[1,2,3,4,5,6,0,0]);assert.equal(templates.state(1).position,28);assert.equal(app._campaignWorld,null);
+        const streams=client.createFortSnapshotStreams(),token=streams.remember(templates.selectSection(1,'State',true));streams.write(token,Uint8Array.of(9,8));streams.create(1,streams.manager(1),'Temp');streams.write(token,Uint8Array.of(7,6));assert.deepEqual([...templates.state(1).bytes.subarray(0,8)],[9,8,7,6,5,6,0,0]);assert.deepEqual(app._clientLocal.state().next,before);assert.equal(app._campaignWorld,null);
+        await s.finish();assert.throws(()=>client.getFortTemplateState(1),/반납/u);assert.throws(()=>client.createFortSnapshotStreams(),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {

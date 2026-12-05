@@ -1,0 +1,50 @@
+{
+  "uninitializedMask": {
+    "applies": [
+      "empty"
+    ],
+    "range": [
+      0,
+      28
+    ],
+    "byte0Mask": 7,
+    "definedRanges": [
+      [
+        4,
+        10
+      ],
+      [
+        12,
+        18
+      ],
+      [
+        22,
+        26
+      ]
+    ]
+  },
+  "kind": "CPP actual Native State Get and captured Template streams with no World",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 18,
+  "rows": 54,
+  "sha256": "261a9a78a9dea9a12c3e2ff28a16b148e8089fa7c24f02f64c8e8d00d0a43ebb",
+  "executableSha256": "ca7dcb93622fed4f88a984b2951489bcb9efccd443dc39b3928c05070be2a47f",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/NativeFortSnapshot.cpp": "eb7a84440f198337f996a3ea8cc8cf3dfe867c159aeba4e22fd65dc6ea5e01a1",
+    "cpppj/src/client/NativeFortSnapshot.h": "08bcf2caca1efe540d39cd969ff112334729655070f71cc2108dd30cbee0f71f",
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/CurrentAllocationBytes.h": "1bd329bde4832cab2eea9143497466f566bdaa4f1f7a537daad2d27cad0d63a6",
+    "cpppj/src/client/CampaignTemplateStorage.cpp": "1b11f2b2a9ab6528177eb95ef73698a7b41b96fe8c036de22e5ec6eeec3935c0",
+    "cpppj/src/o/RawPlayerTemplateState.cpp": "1c62377bd3be1ea2c9d553ef1bcf1823549258ad431d169f37a89b3dccb55b5d",
+    "cpppj/src/o/RawSquidLevel.cpp": "9733886a8f449821080a54edb5426006e9117117b5f00f22954533b76ad1c83f",
+    "cpppj/src/o/RawSquidFinder.cpp": "e799426b89f14230730824c52713580012bb881fd4a38856f1b38bfb495976d9",
+    "cpppj/src/o/RawPathAnimation.cpp": "c299dc8b5220aabc3f4244e8a2fd94d0cb08ff3c78ed1120521c5b99e5d40a53",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/native-fort-state-stream-probe.cpp": "97f09eebcf87bcb39351d0258c890ede267add0fd30aa20707eda5428cb970cc",
+    "elecpj/tools/native-fort-state-stream-oracle.mjs": "7c7fa4e6d365cc533c74f6175fefc9bb7882c3d974109b6afd885097da290699",
+    "elecpj/tools/native-fort-state-stream-oracle/CMakeLists.txt": "f2e95b40235c4e6b2397f1c43e72d7d6998e3a1a0af63515defb490e7bccfd47",
+    "elecpj/tests/native-fort-state-stream-support.mjs": "d1e0de029ba6cf61d3a2b6458d178fd1e2ee87e82d4a58077505cf15674d1d35"
+  }
+}
