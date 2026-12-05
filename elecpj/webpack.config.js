@@ -6,6 +6,7 @@
 'use strict';
 
 const path = require('node:path');
+const fs = require('node:fs'); // LAN 구성의 신뢰 실행 원문을 빌드 시 읽고 임의 런타임 파일 접근은 제공하지 않는다.
 const { createRequire } = require('node:module');
 
 // webpj 폴더의 절대 경로와, 그 폴더의 node_modules 에서 패키지를 찾는 require 다. webpack 인스턴스를 하나로 맞추기 위해 elecpj 는 webpack 을 따로 설치하지 않는다. (2026-12-01 WB04-E1506)
@@ -39,6 +40,7 @@ function config(env, argv = {}) {
             new ESLintBeforeBuildPlugin(__dirname),
             new ModWorkerBundlePlugin({ bundle: BUNDLE_NAME }),
             new webpack.DefinePlugin({ 'process.env.BABEL_8_BREAKING': 'false', 'process.env.BABEL_TYPES_8_BREAKING': 'false' }),
+            new webpack.DefinePlugin({ NETSTORM_LAN_TRUSTED_SOURCES: JSON.stringify({api:fs.readFileSync(path.join(WEBPJ_ROOT,'../cpppj/assets/modding/v0/mod-api.js'),'utf8'),math:fs.readFileSync(path.join(WEBPJ_ROOT,'../cpppj/assets/modding/v0/mod-math.js'),'utf8')}) }),
         ],
         optimization: {
             minimize: production,

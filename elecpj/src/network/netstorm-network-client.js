@@ -28,6 +28,8 @@ import {snapshotNativeFortTypeNames} from './native-fort-type-names.js'; // 같�
 import {NativeFortContentCursor,makeNativeFortChunkCursor} from './native-fort-save-cursors.js'; // 현재 내용물/공간을 한 동기 저장 동안 독립 탐색한다.
 import {NativeFortSnapshotStreams,makeNativeFortTemplateState} from './native-fort-snapshot-streams.js'; // 현재 Template의 동기 stream 수명과 순수 State Get이다.
 import {NativeFortSaveVirtual} from './native-fort-save-virtual.js'; // 동기 저장 호출이 같은 장기 물리만 빌리는 순수 가상 조회다.
+import {LanBattleLobby} from './lan-battle-lobby.js'; // 같은 Client의 별도 실제 제어 TCP다.
+import {NetstormLanLobbyUi} from './netstorm-lan-lobby-ui.js'; // 일반 Fort HTML/Poll·시작 예약의 실제 부모다.
 // 사용: 자산 준비 뒤 new NetstormNetworkClient(app,host). 소켓은 ensureMeta(ui)에서만 연다.
 export class NetstormNetworkClient {
     #app;#host;#open;#context;#client;#record;#names=new RawFileName(); // 같은 앱 세대/실제 장기 물리와 원문 파일명 고리다.
@@ -35,6 +37,7 @@ export class NetstormNetworkClient {
     #state=null;#activating=null; // 명시 메타 UI가 준비한 실제 상태 어댑터이며 자동 LAN 진입은 하지 않는다.
     #multiplayer=null; // 같은 Client 수명에 여러 옵션 창/부분 생성 자식을 보유하는 지연 UI owner다.
     #readOnlyForts=0; // 옵션 해석 때만 갱신하고 누락된 설정은 이전 DWORD를 유지하는 같은 Client의 저장 정책이다.
+    #channelOpening=null;#lobbies=new Set();#lanUi=null; // 메타/LAN 공유 채널과 자기 제어 소켓의 반납 장부다.
     // 명시 openChannel은 실제 Node MessageChannel 검사용 장치이며 제품은 보호 window 포트만 사용한다.
     constructor(app,host,{openChannel=()=>openClientLanPort(host,app._view())}={}) {
         const connections=app._clientConnections,ns=app._clientNsInfo,clock=app._gameClock,random=app._clientRandom,players=app._clientPlayers,gameplay=app._clientGameplay,storage=app._surfaceStorage,data=app._gameData;
@@ -109,10 +112,24 @@ export class NetstormNetworkClient {
     packetRecord() { this.#live();return this.#record; }
     // 옵션 해석은 현재 lag/검색 포트/저장 정책을 갱신하고 기록 요청 DWORD만0으로 쓴다. 누락된 설정은 기존 값을 보존한다.
     interpretOptions() { this.#live();const {connections,data,ns}=this.#context;connections.packetDelays().selectLag(data.getInt('lag'));this.#readOnlyForts=data.readInt('readOnlyForts',this.#readOnlyForts|0).value>>>0;ns.rootServerBroadcastPort=data.readInt('rootServerBroadcastPort',ns.rootServerBroadcastPort).value;this.#record.requested=0; }
+    // 메타와 대기실은 같은 보호 채널을 최초 한 번만 열며 서로의 자식 소켓은 소유하지 않는다.
+    ensureChannel(){
+        this.#live();if(this.#channel)return Promise.resolve(this.#channel);if(this.#channelOpening)return this.#channelOpening;
+        const pending=(async()=>{const channel=await this.#open();if(this.#disposed){channel.dispose();throw new Error('자연 Client 포트 준비 중 최종 반납');}this.#channel=channel;return channel;})();this.#channelOpening=pending;
+        pending.then(()=>{if(this.#channelOpening===pending)this.#channelOpening=null;},()=>{if(this.#channelOpening===pending)this.#channelOpening=null;});return pending;
+    }
+    // 현재 Player/시계/장부만 빌리며 Host/Join 전까지 실제 TCP를 열지 않는다.
+    async createLobby(mods){const channel=await this.ensureChannel();this.#live();const context=this.#context,lobby=new LanBattleLobby(context.players.records(),context.players,()=>context.clock.wallSeconds(),channel,mods,context.connections.executionLedger());this.#lobbies.add(lobby);return lobby;}
+    // UI가 닫은 소켓도 실제 OS 반납 완료 전에는 Client 장부에서 빼지 않는다.
+    releaseLobby(lobby){const pending=lobby.dispose();pending.then(()=>this.#lobbies.delete(lobby),()=>{});return pending;}
+    // 첫 LAN 선택에만 실제 표시 owner를 만들며 현재 일반 Fort의 시작/취소를 연결한다.
+    lanLobby(){this.#live();return this.#lanUi??=new NetstormLanLobbyUi(this.#app,this);}
+    // 미선택 Client에서는 LAN owner를 생성하지 않는다.
+    closeLobby(){this.#lanUi?.close();}
     // 현재 UI/87BYTE 옵션과 실제 보호 포트가 준비된 뒤 같은 메타 Source를 한 번만 공개한다.
     ensureMeta(ui) {
         this.#live();if(this.#runtime)return Promise.resolve(this.#runtime);if(this.#opening)return this.#opening;const options=this.#context.gameplay.battleOptionsOwner();if(ui?.options&&ui.options!==options)throw new Error('자연 Client의 같은87BYTE 옵션 필요');this.#ui={...ui,options};
-        this.#opening=(async()=>{const channel=await this.#open();if(this.#disposed){channel.dispose();throw new Error('자연 Client 포트 준비 중 최종 반납');}this.#channel=channel;try{loadClientRootServerList(this.#client,this.#host);const runtime=new MetaConnectionRuntime(this.#client,channel,this.#host,this.#ui);this.#runtime=runtime;this.#context.connections.packetSources().publishMeta(runtime);return runtime;}catch(error){channel.dispose();this.#channel=null;throw error;}})();const pending=this.#opening;pending.then(()=>{if(this.#opening===pending)this.#opening=null;},()=>{if(this.#opening===pending)this.#opening=null;});return pending;
+        this.#opening=(async()=>{const channel=await this.ensureChannel();this.#live();loadClientRootServerList(this.#client,this.#host);const runtime=new MetaConnectionRuntime(this.#client,channel,this.#host,this.#ui);this.#runtime=runtime;this.#context.connections.packetSources().publishMeta(runtime);return runtime;})();const pending=this.#opening;pending.then(()=>{if(this.#opening===pending)this.#opening=null;},()=>{if(this.#opening===pending)this.#opening=null;});return pending;
     }
     // 메뉴 부모가 실제 UI를 준비한 뒤 활성화한다. 이미 존재하는 Runtime/소켓/등록표는 재생성하지 않는다.
     activateState(ui) {
@@ -121,7 +138,7 @@ export class NetstormNetworkClient {
         pending.then(()=>{if(this.#activating===pending)this.#activating=null;},()=>{if(this.#activating===pending)this.#activating=null;});return pending;
     }
     // 플랫폼 slot2/slot4가 같은 실제 Client의 활성 상태만 조회한다.
-    pollState() { this.#live();return this.#state?.poll()??false; }
+    pollState() { this.#live();this.#lanUi?.poll();return this.#state?.poll()??false; }
     // 일반 Fort/Guide의 실제 부모가 같은 next를 소비하도록 번호만 빌린다. 상태/소켓을 먼저 변경하지 않는다.
     stateDestination() { this.#live();return this.#state?.destination()??0; }
     pumpState() { this.#live();return this.#state?.active()?this.#runtime.pumpAsync().then(()=>true):false; }
@@ -131,7 +148,19 @@ export class NetstormNetworkClient {
     assertCanDispose() { if(this.#closing)return;this.#live();this.#runtime?.assertCanDispose();assertClientConnectionIdle(this.#context.connections); }
     // 최종 Client 전용이다. callback/등록 대여가 살아 있으면 어떤 종료 store도 앞당기지 않는다.
     dispose() {
-        if(this.#closing)return this.#closing;this.assertCanDispose();const runtime=this.#runtime;this.#context.connections.shutdownDevices();const state=this.#state?.dispose();this.#disposed=true;const opening=this.#opening;
-        this.#closing=(async()=>{let failure;try{if(runtime)await runtime.dispose();if(opening)await Promise.allSettled([opening]);if(state)await Promise.allSettled([state]);if(this.#activating)await Promise.allSettled([this.#activating]);}catch(error){failure=error;}finally{try{this.#multiplayer?.dispose();}catch(error){failure??=error;}try{this.#record.close();}catch(error){failure??=error;}try{this.#context.challenge.dispose();}catch(error){failure??=error;}this.#channel?.dispose();this.#channel=null;this.#runtime=this.#ui=this.#client=this.#context=this.#record=this.#host=this.#open=this.#state=null;this.#multiplayer=null;this.#app=null;}if(failure)throw failure;})();return this.#closing;
+        if(this.#closing)return this.#closing;this.assertCanDispose();const runtime=this.#runtime;this.#context.connections.shutdownDevices();
+        const state=this.#state?.dispose(),lan=this.#lanUi?.dispose();this.#multiplayer?.dispose();this.#multiplayer=null; // 동기 앱 destroy가 Root를 반납하기 전에 자기 Gump를 먼저 닫는다.
+        this.#disposed=true;const opening=this.#opening,channelOpening=this.#channelOpening;
+        this.#closing=(async()=>{
+            let failure;
+            try{if(lan)await lan;}catch(error){failure=error;}
+            const results=await Promise.allSettled([...this.#lobbies].map((lobby)=>lobby.dispose()).concat(runtime?[runtime.dispose()]:[]));
+            for(const result of results)if(result.status==='rejected')failure??=result.reason; // 한 자식 실패도 나머지 실제 소켓의 반납을 건너뛰지 않는다.
+            await Promise.allSettled([opening,channelOpening,state,this.#activating].filter(Boolean));
+            try{this.#record.close();}catch(error){failure??=error;}
+            try{this.#context.challenge.dispose();}catch(error){failure??=error;}
+            this.#channel?.dispose();this.#channel=null;this.#runtime=this.#ui=this.#client=this.#context=this.#record=this.#host=this.#open=this.#state=this.#lanUi=null;this.#app=null;
+            if(failure)throw failure;
+        })();return this.#closing;
     }
 }

@@ -19,6 +19,7 @@ export class NetstormLanChoice {
     #fort() { const app=this.#live(),world=app._campaignWorld;if(!world||!world.session().loaded||!app._surfaceStorage.ownerMode.fort||app._clientGameplay.world.editor)throw new Error('LAN 선택의 설치 완료된 실제 일반 Fort 필요');return world; }
     // 자기 HTML만 정리한다. 다른 Tell/옵션 창이나 Client의 소켓/State를 닫지 않는다.
     close() {
+        this.#actions.close?.(); // 같은 Fort의 실제 대기실 준비/소켓도 World보다 먼저 정리한다.
         const app=this.#app,dialog=this.#dialog;this.#dialog=null;this.#world=null;this.#choosing=false;
         if(dialog) { dialog.close();if(app._mainMenu?.dialog===dialog)app._mainMenu.setDialog(null);if(app._tellDialog===dialog){app._tellDialog=null;app._tellBriefing=false;}app._displayDirty=true; }
     }
@@ -41,7 +42,7 @@ export class NetstormLanChoice {
         this.#fort();
         switch(value) {
         case 1:this.open();break;
-        case 2:case 3:this.#actions.start(value===2,false);break;
+        case 2:case 3:this.close();this.#actions.start(value===2,false);break;
         case 4:this.#actions.input();break;
         case 5:this.#actions.start(true,true);break;
         case 6:this.close();this.#actions.options();break;

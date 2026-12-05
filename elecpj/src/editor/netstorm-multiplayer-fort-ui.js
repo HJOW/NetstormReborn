@@ -21,7 +21,7 @@ export class NetstormMultiplayerFortUi {
     #strings;#token=0;#disposed=false; // 같은 Client 수명과 원문80문자열/40입력·마지막 실제 창 토큰이다.
     #lan;#resumeLan=false; // 주소 모달의 실제 반납 뒤에만 자기 LAN 선택을 다시 연다.
     // 생성은 큐/State/파일/창을 변경하지 않는다.
-    constructor(app,request,changeName,strings) { this.#app=app;this.#request=request;this.#changeName=changeName;this.#strings=strings??new ScriptStringRing();this.#local=app._clientLocal;this.#lan=new NetstormLanChoice(app,{input:()=>this.openInput(true),options:()=>this.showOptions(),start:(host,startOnly)=>app.platform.extensions.invoke('multiplayer.startLobby',()=>missing('LAN 대기실 시작 부모'),app,host,startOnly)}); }
+    constructor(app,request,changeName,strings) { this.#app=app;this.#request=request;this.#changeName=changeName;this.#strings=strings??new ScriptStringRing();this.#local=app._clientLocal;this.#lan=new NetstormLanChoice(app,{input:()=>this.openInput(true),options:()=>this.showOptions(),close:()=>app.platform?.extensions.invoke('multiplayer.closeLobby',()=>{},app),start:(host,startOnly)=>app.platform.extensions.invoke('multiplayer.startLobby',()=>missing('LAN 대기실 시작 부모'),app,host,startOnly)}); }
     // 반납/교체한 Client의 입력이나 World를 새 세대에 사용하지 않는다.
     #live() { if(this.#disposed||this.#app._clientLocal!==this.#local)throw new Error('반납/교체한 일반 Fort 선택 장치');return this.#app; }
     // 같은 원문 parser/문자열 고리로 ReadFort만 큐에 넣는다. pending/State는 실제 입력 소비 때 쓴다.
