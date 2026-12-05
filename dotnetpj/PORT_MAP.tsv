@@ -2825,3 +2825,7 @@ cpppj/src/client/RawSurfaceWorld.h	Netstorm.Client/Host/HostSession.PeerWorldSyn
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.GeneralBattleParticipation.cs	798369eb46de2ba2c23119c185804a6c37822863	session
 cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Client/Host/HostSession.GeneralBattleParticipation.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session
 cpppj/src/client/CampaignClientServices.cpp	Netstorm.Client/Host/HostSession.GeneralBattleParticipation.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
+cpppj/src/o/RawPriestParticipation.cpp	Netstorm.Core/Original/RawPriestParticipation.cs	da6c61ae3c8b9de7a45b597c59b7ac45b0cfded4	L1
+cpppj/src/o/RawPriestParticipation.h	Netstorm.Core/Original/RawPriestParticipation.cs	a4b632705e09b2cea3d0ebaf0df8ec1a04016c91	L1
+cpppj/src/client/RawSurfaceDaisDeletion.cpp	Netstorm.Core/Original/RawSurfaceStorage.PriestParticipation.cs	4ee213870fe6716f970ee9df7c5c1effd7f85c13	session
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.PriestParticipation.cs	798369eb46de2ba2c23119c185804a6c37822863	session

@@ -222,6 +222,8 @@ public sealed partial class HostSession
             }
             PriestState = new(GameAux.PriestTypeBox, GameAux);
             PriestState.Priests.SharedPriests = SidLists.Priests;
+            // Native의 장기9DWORD를 등록/삭제/참여가 같이 빌리며 생성 시 기존 값은 초기화하지 않는다.
+            if (_surfaceStorage is { } priestStorage && priestStorage.UsesNativeTransmissionDevices()) PriestState.Priests.SharedOwnerState = priestStorage.PriestOwnerState;
             PriestState.Regen.SharedPriestType = GameAux.PriestTypeBox;
             PriestState.Regen.Patch.SharedSample = Gameplay.PatchSample;
             PriestState.Regen.Patch.SharedChangedSample = Gameplay.PatchDiagnostic;

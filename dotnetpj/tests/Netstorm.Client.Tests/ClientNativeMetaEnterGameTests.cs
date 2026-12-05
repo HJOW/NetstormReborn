@@ -169,6 +169,7 @@ public sealed class ClientNativeMetaEnterGameTests
         Assert.Same(battle, gameplay.RequireSession()); Assert.Same(battle, Field<HostMissionRuntime>("_missionRuntime").Session);
         Assert.Equal(core, gameplay.CoreData.Current); Assert.Equal(playerSnapshot, players.ToArray());
         Assert.Same(surface.Storage.Pool, battle.Pool); Assert.Same(surface.IslandModes, battle.IslandModes);
+        Assert.Same(surface.Storage.PriestOwnerState, battle.PriestState.Priests.GetOwnerState());
         Assert.Same(random, battle.Game); Assert.Same(crt, battle.Crt); Assert.Same(sp, battle.Sp);
         Assert.Equal(randomState, random.State()); Assert.Equal(crtState, crt.State());
         Assert.Equal(spReady, sp.Initialized); Assert.Equal(spOffset, sp.Offset);
@@ -530,6 +531,13 @@ public sealed class ClientNativeMetaEnterGameTests
                 if (zoneCase == 6)
                 {
                     Assert.Contains(battle.SidLists.Temples.Items().ToArray(), sid => battle.Pool.Slot(checked((int)sid))[34] == 2);
+                    // 실제 기존 사제를 조회하고 같은 장기9DWORD만 갱신하며 독립 fallback/예약0은 보존한다.
+                    uint priest = battle.FindPriestParticipation(2); Assert.NotEqual(0u, priest); Assert.Equal(gameplay.GameAux.PriestTypeBox.Value, (uint)battle.Pool.Slot((int)priest)[10]);
+                    uint[] participationStates = surface.Storage.PriestOwnerState; uint[] fallbackStates = battle.PriestState.Priests.OwnerState.ToArray();
+                    participationStates[0] = 0x7788; participationStates[1] = 77; participationStates[2] = 77;
+                    battle.RefreshPriestParticipation(2); Assert.Equal(0u, participationStates[2]); Assert.Equal(0u, battle.FindPriestParticipation(1));
+                    battle.RefreshPriestParticipation(1); Assert.Equal(2u, participationStates[1]); battle.RefreshPriestParticipation(0); Assert.Equal(0x7788u, participationStates[0]);
+                    Assert.Equal(fallbackStates, battle.PriestState.Priests.OwnerState);
                     // 실제 내부 양끝의 Player1 대상 송신은 같은 Native writer/Registry의 전체 예약을 사용한다.
                     battle.CampaignTransport.Connect(new byte[20], source.Tcp.ListeningPort()); Assert.Equal(0, battle.CampaignTransport.Poll());
                     battle.CampaignTransport.Assign(-1, 1); players.Span[180 + 0x50] |= 1;

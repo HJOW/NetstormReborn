@@ -137,6 +137,7 @@ public sealed partial class HostSession
         {
             ConfigInt = key => effects.ConfigInt(key, 30), WallSeconds = effects.WallSeconds, Clock = effects.Clock,
             Connection = peer => peer == 9 && CampaignTransport.Exists(9),
+            PriestRefresh = RefreshPriestParticipation,
         });
         var login = new HostGeneralBattleLogin { Server = server, Client = client, Timer = timer, BeginSeed = beginSeed, Timeout = timeout };
         try
