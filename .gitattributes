@@ -2866,3 +2866,11 @@ elecpj/tools/native-fort-core-data-probe.cpp text eol=lf
 elecpj/tools/native-fort-core-data-oracle.mjs text eol=lf
 elecpj/tools/native-fort-core-data-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-core-data-support.mjs text eol=lf
+
+# E1751 객체/지형 전체 접두와 미작성 countWORD 관측의 입력/출처를 보존한다.
+elecpj/tests/fixtures/native-fort-objects-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-objects-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-objects-probe.cpp text eol=lf
+elecpj/tools/native-fort-objects-oracle.mjs text eol=lf
+elecpj/tools/native-fort-objects-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-objects-support.mjs text eol=lf
