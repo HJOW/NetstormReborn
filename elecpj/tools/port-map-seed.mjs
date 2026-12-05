@@ -25,7 +25,11 @@ const CLASS_FROM_WEBPJ = new Map([['exclude-mp', 'mp'], ['exclude-edit', 'edit']
 // cpp 는 webpj 대응표의 cpp 열과 같게 쓰고 class 는 elecpj 분류다. 새 단위는 한 항목을 더한 뒤 `node tools/port-map-seed.mjs --write` 로 행을 만든다.
 // webpj 가 나중에 이 단위를 제외 분류로 바꾸면 ① 원천이 맡으므로 webSplitUnits 가 건너뛴다.
 // (2026-12-04 사용자 결정: webpj 에서는 단독 연결 감시만 port 인 UberReconnect.inc 의 LAN 재접속 분기를 EL-9e3 에서 판정하도록 추가)
-const WEB_SPLIT_UNITS = [{ cpp: 'cpppj/src/client/UberReconnect.inc', class: 'mp' }];
+const WEB_SPLIT_UNITS = [
+    { cpp: 'cpppj/src/client/UberReconnect.inc', class: 'mp' },
+    // 단독 웹 공장과 분리한 실제 LAN coordinator/Client 장기 장치·Native 기본표를 추적한다.
+    { cpp: 'cpppj/src/client/ClientCampaignTransport.cpp', class: 'mp' },
+];
 
 // 로컬 서버 소스 단위로 세는 확장자와, 한 묶음의 대표 파일을 고르는 우선순위다(.cpp → .h → .inc). (2026-12-01 WB04-E1506)
 const SOURCE_EXTENSIONS = ['.cpp', '.h', '.inc'];
