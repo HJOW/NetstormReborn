@@ -2898,3 +2898,11 @@ elecpj/tools/native-fort-snapshot-probe.cpp text eol=lf
 elecpj/tools/native-fort-snapshot-oracle.mjs text eol=lf
 elecpj/tools/native-fort-snapshot-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-fort-snapshot-support.mjs text eol=lf
+
+# E1755 Native 이름 장치의 전체 버퍼/경로/설정과 저장·파일 출처를 보존한다.
+elecpj/tests/fixtures/native-fort-current-name-cpp-20261205.tsv -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/native-fort-current-name-cpp-20261205.tsv.json text eol=lf
+elecpj/tools/native-fort-current-name-probe.cpp text eol=lf
+elecpj/tools/native-fort-current-name-oracle.mjs text eol=lf
+elecpj/tools/native-fort-current-name-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-fort-current-name-support.mjs text eol=lf

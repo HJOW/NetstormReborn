@@ -337,6 +337,14 @@ test('자연 Client 전체 Native Fort 저장은 NoWorld의 같은 금지표/장
     }finally{await s.finish();}
 });
 
+test('자연 Client 현재 이름은 NoWorld의 같은 Native 저장/통지·설정/제목과 기본/원격 경로를 사용한다',async(t)=>{
+    const s=scene(t,true),app=s.app;
+    try {
+        prepareNativeFortState(false,s.context,s.devices);const client=s.owner.client(),templates=app._clientTemplates,names=app._clientFort,game=app._clientGameplay,slot=game.player.templateOwner>>>0,pending=names.pendingBytes().slice(),next=app._clientLocal.state().next.slice();templates.clear(slot);const random=app._clientRandom.game,before=random.state;client.selectConfiguredNewFort();assert.equal(names.current(),app._gameData.pathSpec('newFort'));assert.equal(random.state,before);const remote=client.remoteFortPath(0xffffffff);assert.equal(remote,app._gameData.pathSpec('BattleFortSpec',names.current(),'-1'));
+        const sections=SECTION_NAMES.map(()=>new Uint8Array());sections[SECTION_NAMES.indexOf('State')]=new Uint8Array(28);sections[SECTION_NAMES.indexOf('Territory')]=new Uint8Array(120);templates.install(slot,{sections},'d/Old.fort');const headers=new DataView(templates.headers().buffer);headers.setUint32(slot*20+8,1,true);headers.setUint32(slot*20+16,1,true);const dirty=names.catalogDirty().value;client.setCurrentFortName('NamedNative');assert.equal(app._clientFort,names);assert.equal(names.current(),'NamedNative');assert.equal(templates.name(slot),Buffer.from(app._gameData.pathSpec('fortSpec','NamedNative')).toString('latin1'));assert.equal(headers.getUint32(slot*20+8,true),0);assert.equal(app._gameData.get('lastMultiplayerFort'),'NamedNative');assert.notEqual(names.catalogDirty().value,dirty);assert.equal(templates.template(slot).sections[SECTION_NAMES.indexOf('Money')].length,4);assert.notEqual(random.state,before);assert.equal(app._campaignWorld,null);assert.deepEqual(names.pendingBytes(),pending);assert.deepEqual(app._clientLocal.state().next,next);await s.finish();assert.throws(()=>client.setCurrentFortName('After'),/반납/u);assert.throws(()=>client.selectConfiguredNewFort(),/반납/u);assert.throws(()=>client.remoteFortPath(2),/반납/u);
+    }finally{await s.finish();}
+});
+
 test('메타27에서 실제 Guide의 다음7은 공유 앱의 같은 요청을 소비하고 내부 미션 World에 인계된다',async(t)=>{
     const s=scene(t,true),frames=prepareNetworkFrames(s,{broadcastPort:0,service:{status:()=>{throw new Error('선택하지 않은 Root 조회');}}}),app=s.app;
     try {
