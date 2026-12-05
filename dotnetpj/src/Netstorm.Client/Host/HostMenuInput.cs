@@ -63,6 +63,12 @@ public sealed class HostMenuInput
     /// Console/공통 정지 앞이다. 소비하면 참을 돌려주며 이후 월드 입력은 처리하지 않는다.
     /// </remarks>
     public Func<InputEvent, bool>? AiUtilityCommand { get; set; }
+    /// <summary>Editor SaveGoMain(0x020000cb)을 현재 지도 저장·next3 예약에 연결한다.</summary>
+    /// <remarks>
+    /// 2026-12-05 1.798에서 H-1f4c 메뉴 복귀 선행으로 추가했다. 호출 위치는 AI/간헐천 일반 명령과 같은
+    /// Guide/Gump/편집 처리 뒤이며, 소비하면 참을 돌려주고 이후 월드 입력은 처리하지 않는다.
+    /// </remarks>
+    public Func<InputEvent, bool>? EditorSaveGoMain { get; set; }
     /// <summary>활성 커서 뒤 선택 모드의 실제 월드 객체 취득을 처리한다.</summary>
     public Func<InputEvent, bool>? WorldObjectPickup { get; set; }
     /// <summary>공통 모달 뒤 정지 판정 전에 F8 표시 키를 처리한다.</summary>
@@ -144,6 +150,8 @@ public sealed class HostMenuInput
         if (_editor?.Dispatch(input) == true) { _changed(); return false; }
         // 원문 Guide/Gump/편집 처리 뒤·Console/공통 정지 앞의 AI/간헐천 세 명령이다.
         if (AiUtilityCommand?.Invoke(input) == true) return false;
+        // 편집 SaveGoMain도 같은 위치에서 실제 저장 뒤 next3으로 메뉴 복귀를 예약한다.
+        if (EditorSaveGoMain?.Invoke(input) == true) { _changed(); return false; }
         if ((input.Code & 0x03ffffff) == RawIntroMenu.PlayIntroCommand)
         {
             _ = RawIntroMenu.DispatchPlayIntroInput(input, _introState ?? throw new InvalidOperationException("PlayIntro의 실제 Native 상태 미연결"));

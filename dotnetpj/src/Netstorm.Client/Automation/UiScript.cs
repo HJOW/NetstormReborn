@@ -202,12 +202,30 @@ public sealed class UiScriptRunner
             case "pointer":
                 ScriptPointer = ParsePointer(step.Argument);
                 return;
+            case "command":
+                Command(step);
+                return;
             case "click" or "click-if" or "down" or "up" or "up-if" or "right" or "outside":
                 Pointer(step);
                 return;
             default:
                 throw new NotSupportedException($"UI 동작 미이식: {step.Operation} (해당 계층을 옮긴 뒤 지원한다)");
         }
+    }
+
+    /// <summary>command 단계: 실제 InputQueue에 일반 명령 코드를 넣는다. 인자는 "code" 또는 "code,y"이고 0x 접두는 16진이다.</summary>
+    /// <param name="step">명령 코드와 선택 y 인자를 가진 단계다.</param>
+    /// <remarks>2026-12-05 1.798에서 상단 메뉴 껍데기가 아직 그려지지 않는 Editor SaveGoMain을
+    /// 실제 입력 큐 경로로 검증하려고 추가했다. 상태를 직접 바꾸지 않고 일반 명령만 예약한다.</remarks>
+    private void Command(UiStep step)
+    {
+        string[] parts = step.Argument.Split(',', StringSplitOptions.TrimEntries);
+        // 코드와 y는 10진 또는 0x16진 표기를 모두 받는다.
+        static uint Number(string text) => text.StartsWith("0x", StringComparison.OrdinalIgnoreCase)
+            ? Convert.ToUInt32(text[2..], 16) : uint.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
+        uint code = Number(parts[0]);
+        int y = parts.Length > 1 ? checked((int)Number(parts[1])) : 0;
+        _input.PushCommand(code, 0, y);
     }
 
     /// <summary>text 단계: IME와 같은 검증·배치 규칙의 확정 본문을 원자적으로 큐에 넣는다. TextEntry 상태를 직접 바꾸지 않는다.</summary>

@@ -439,6 +439,9 @@ public sealed partial class ClientHostGame : Game
         _menuInput.BindEditor(_editor);
         // R4-5d: 같은 메뉴 입력이 현재 전투 Session의 AI/간헐천 세 명령을 원문 순서로 전달한다.
         BindNativeAiUtilityCommand();
+        // H-1f4c: 편집 SaveGoMain은 실제 현재 지도를 저장한 뒤 next3으로 메뉴 복귀를 예약한다.
+        _menuInput.EditorSaveGoMain = input => _missionSession is { NativeLoaded: true } && _gameplay.World.Editor != 0
+            && EditorSaveGoMain.Dispatch(input, _localState.State.Next, () => SnapshotNativeCurrent(true));
         var fortConfirmation = new HostFortNameConfirmation(_startup, _mainMenu, _textEntry, _driver.Input, _scriptStrings, _editor.Workspace, _menuInput.ShowTell);
         _saveFortDialog = new HostSaveFortDialog(_mainMenu, _htmlWindows, _htmlText, _textEntry, _startup, _driver.Screen,
             fortConfirmation.Confirm, _menuInput.ShowTell);

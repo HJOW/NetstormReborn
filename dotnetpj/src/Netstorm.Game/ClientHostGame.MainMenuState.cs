@@ -142,7 +142,8 @@ public sealed partial class ClientHostGame
         if (_nativeEditorTransport?.Dispatch.Registrations.ConnectionCallbackActive() == true) throw new InvalidOperationException("현재 Editor 패킷 callback 안의 Native Poll 금지");
         EnsureNativeStateDispatcher().Poll();
         // State3의 Fort continuation은 일반 메뉴 복원이 아닌 같은 Session 확정 경로다.
-        if (next == 3 && _missionSession is { EditorUiTailReady: true })
+        // 최종 공개 뒤(NativeLoaded)의 next3은 Editor SaveGoMain 복귀이므로 일반 State3 정리로 보낸다.
+        if (next == 3 && _missionSession is { EditorUiTailReady: true, NativeLoaded: false })
         {
             if (BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) != 7)
                 CompleteNativeEditorInstall();
