@@ -2971,3 +2971,11 @@ elecpj/tools/template-remote-image-probe.cpp text eol=lf
 elecpj/tools/template-remote-image-oracle.mjs text eol=lf
 elecpj/tools/template-remote-image-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/template-remote-image-support.mjs text eol=lf
+
+# E1771 원격 일반 Fort의 실제 전체 Session/파일·모든 섹션 관측 출처다.
+elecpj/tests/fixtures/general-battle-remote-fort-cpp-20261205.jsonl -text whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab
+elecpj/tests/fixtures/general-battle-remote-fort-cpp-20261205.jsonl.json text eol=lf
+elecpj/tools/general-battle-remote-fort-probe.cpp text eol=lf
+elecpj/tools/general-battle-remote-fort-oracle.mjs text eol=lf
+elecpj/tools/general-battle-remote-fort-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/general-battle-remote-fort-support.mjs text eol=lf

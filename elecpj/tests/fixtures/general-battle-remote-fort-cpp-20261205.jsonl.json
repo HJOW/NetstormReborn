@@ -1,0 +1,30 @@
+{
+  "inputs": {
+    "originals/d/TEST01.fort": "3c8a7d73be785f5b06f4c94aea633697b52d95129ed502ebc43f1efe326bad8f",
+    "originals/netstorm.tarc": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6"
+  },
+  "exposureHeaderSha256": "a099bbf523b1fd3c7189cb0be637613187785dd88924ed70bcf3a8e3caae7977",
+  "kind": "CPP actual RawCampaignSession::Impl::Login::OpenRemoteFort/ReadRemoteFort; whole Session/all section16BYTE and buffers/manager lifetimes and actual protected temporary files/Changed; visibility-only header; same argument refusal category; no Run GUI sockets or original writes",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 16,
+  "sha256": "723035fa0322ec5bc5fa725bc61193483420cc614f290bef9a8cd0af73a11c04",
+  "executableSha256": "14baa2edd4dd76a86bf65ce3219392dde1021be1771090a21dbc74fc5d1709b8",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawCampaignSession.cpp": "320318f51d57d72944f1f2f9b55a9102e375ccfc4c0d02f959a614c014e058a7",
+    "cpppj/src/client/RawCampaignSession.h": "e6eba11ecbf928454150f14de6cd9aa992bfe83ec45ba7c807ebb40aa29205ce",
+    "cpppj/src/client/CampaignTemplateStorage.cpp": "1b11f2b2a9ab6528177eb95ef73698a7b41b96fe8c036de22e5ec6eeec3935c0",
+    "cpppj/src/client/EditorFiles.cpp": "08e78b3788011a455c7ee35885fe18626271862447598564b3da673c457a8c0f",
+    "cpppj/src/client/RawCampaignSessionLogin.inc": "0071d30a2790d42f38fb52355463bbd80392b8a606c9bc4811a553a515252759",
+    "cpppj/src/client/ClientMain.cpp": "879ebfe81a76a4c82153fcbb4e9508bff26602e9a8ae376c2ca26dee5bc63187",
+    "cpppj/src/client/ClientPlayerRecords.cpp": "95af00a2d5a68bf6dfe69e5295f99595a86a1e05a3ae608c5539eb5cd2556fa4",
+    "cpppj/src/client/ClientCoreDataGlobals.cpp": "b602544104fb1052da858f445e43bcf68642757b4d72ddcd931bc25bd2c6979f",
+    "cpppj/src/client/RawSurfaceWorld.cpp": "c36a0075926919e2abad82b82cb76f0caa760a17d726311ffa658b32f6edbc0f",
+    "cpppj/build/lib/Release/netstorm.lib": "b92d0ceb733d092d25666f5f0de306a51ea3a82de6b4f3bad02cb1f55158a839",
+    "elecpj/tools/general-battle-remote-fort-probe.cpp": "a41f0d07c38ca0bf38ea42abf26f1fcd7e1f05abe0422ce3e6916f1626f25634",
+    "elecpj/tools/general-battle-remote-fort-oracle.mjs": "7c019d3553b791d27605eb8e9948cbb9cb8e50eaa57794cc55533cdc571055fb",
+    "elecpj/tools/general-battle-remote-fort-oracle/CMakeLists.txt": "55cf5265f603ce5e401d8756f711d5ac03b729cdde78d4d7a65cf1b9913ace60",
+    "elecpj/tests/general-battle-remote-fort-support.mjs": "d928e5bbfe491c3ceb68405aa8cf8d4dfe26a5bdefd1355740afe2eaff214a69"
+  }
+}

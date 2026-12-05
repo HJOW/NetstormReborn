@@ -59,8 +59,8 @@ test('실제 일반 Login의 등록된2ah 수신기는 공통 파일 선택과 �
     const s=packetScene(),o=s.owner;try{o.core.processState.server=true;const free=o.core.pool.freeCount,before=o.revision;s.receive();assert.equal(s.selected.length,1);assert.ok(o.core.pool.freeCount<free);assert.equal(o.revision,(before+1)>>>0);assert.equal(o.loaded,false);assert.equal(s.session.localConnectionReady(),false);assert.equal(s.context.local.state().current[0],7);s.front.dispose();assert.throws(()=>s.front.reloadFortForLogin(1),/반납|수명/);}finally{s.dispose();}
 });
 
-test('실제 클라이언트 수신은 자기 Fort 접두 뒤 미연결 이미지 경계에서 멈추고 revision을 확정하지 않는다',()=>{
-    const s=packetScene(),o=s.owner;try{const free=o.core.pool.freeCount,before=o.revision;assert.throws(()=>s.receive(),/원격 Fort/);assert.equal(s.selected.length,1);assert.ok(o.core.pool.freeCount<free);assert.equal(o.revision,before);assert.equal(o.loaded,false);assert.equal(o.objectState.loadingDepth,0);}finally{s.dispose();}
+test('실제 클라이언트 수신은 자기 Fort 접두 뒤 이미지 장치 실패에서 멈추고 revision을 확정하지 않는다',()=>{
+    const s=packetScene(),o=s.owner;try{const free=o.core.pool.freeCount,before=o.revision;s.front.client.hooks.readFortImage=()=>{throw new Error('명시 이미지 장치 실패');};assert.throws(()=>s.receive(),/이미지 장치 실패/);assert.equal(s.selected.length,1);assert.ok(o.core.pool.freeCount<free);assert.equal(o.revision,before);assert.equal(o.loaded,false);assert.equal(o.objectState.loadingDepth,0);}finally{s.dispose();}
 });
 
 // 실제 CPP LocalFort의 전체 입력/결과와 보호 자산·관측 도구 출처를 보존한다.
