@@ -26,8 +26,9 @@ public sealed partial class HostPriestWorldLiveTests
         var fort = new ClientFortGlobals(); "TEST"u8.CopyTo(fort.CurrentBytes());
         string root = Path.Combine(Path.GetTempPath(), "Netstorm-SavedWrite-" + Guid.NewGuid().ToString("N"), "한글😀"); string path = Path.Combine(root, "Saves", "!state.dat");
         var files = new GameFileSystem(root, []); int devices = 0;
-        SavedStateFileWrite.Write(session, fort, files, path, () => { devices++; return new WindowsBaseFileDevice(); }, () => 123, (_, _) => throw new InvalidOperationException());
-        Assert.Equal(1, devices); Assert.Equal(42u, game.PatchDiagnostic.Value); Assert.Equal(0u, session.PriestState.Regen.Patch.Remaining);
+        int pathQueries = 0;
+        SavedStateFileWrite.WriteSelectedPath(session, fort, files, () => { pathQueries++; return path; }, () => { devices++; return new WindowsBaseFileDevice(); }, () => 123, (_, _) => throw new InvalidOperationException());
+        Assert.Equal(1, pathQueries); Assert.Equal(1, devices); Assert.Equal(42u, game.PatchDiagnostic.Value); Assert.Equal(0u, session.PriestState.Regen.Patch.Remaining);
         byte[] bytes = File.ReadAllBytes(path); Assert.Equal(SavedStateFormat.Signature, BinaryPrimitives.ReadUInt32LittleEndian(bytes));
         Assert.Equal(11u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 16))); Assert.Equal(12u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 12))); Assert.Equal(13u, BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 8)));
         Assert.Equal(1u, local.RestoreOwner.Value); Assert.Equal(7u, local.RestoreSubscriber.Value); Assert.Equal((byte)'H', local.PreviousHandle.Span[0]);
@@ -52,8 +53,11 @@ public sealed partial class HostPriestWorldLiveTests
         session.WorldGlobals.MissionPost = true; session.MissionPlayer.PlayerKnown = 1;
         SavedStateFileWrite.Write(session, new(), files, "상대 경로", device, () => 123, (_, _) => throw new InvalidOperationException());
         SavedStateFileWrite.Write(session, new(), files, path, device, () => 123, (_, _) => throw new InvalidOperationException());
+        int pathQueries = 0;
+        SavedStateFileWrite.WriteSelectedPath(session, new(), files, () => { pathQueries++; throw new IOException("선택하지 않은 사용자 경로"); }, device, () => 123, (_, _) => throw new InvalidOperationException());
         session.WorldGlobals.MissionPost = false; session.MissionPlayer.PlayerKnown = 0;
         SavedStateFileWrite.Write(session, new(), files, path, device, () => 123, (_, _) => throw new InvalidOperationException());
-        Assert.Equal(0, calls); Assert.False(Directory.Exists(root));
+        SavedStateFileWrite.WriteSelectedPath(session, new(), files, () => { pathQueries++; throw new IOException("선택하지 않은 사용자 경로"); }, device, () => 123, (_, _) => throw new InvalidOperationException());
+        Assert.Equal(0, pathQueries); Assert.Equal(0, calls); Assert.False(Directory.Exists(root));
     }
 }

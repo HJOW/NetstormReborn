@@ -22,6 +22,15 @@ public static class SavedStateFileWrite
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(fort); ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(path); ArgumentNullException.ThrowIfNull(devices); ArgumentNullException.ThrowIfNull(wallSeconds); ArgumentNullException.ThrowIfNull(assertion);
+        WriteSelectedPath(session, fort, files, () => path, devices, wallSeconds, assertion);
+    }
+
+    /// <summary>원문 저장 관문을 지나 실제 Open을 요청한 자리에서만 현재 사용자 경로와 파일명 고리를 선택한다.</summary>
+    public static void WriteSelectedPath(HostSession session, ClientFortGlobals fort, GameFileSystem files, Func<string> selectPath,
+        Func<IRawBaseFileDevice> devices, Func<double> wallSeconds, Action<string, uint> assertion)
+    {
+        ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(fort); ArgumentNullException.ThrowIfNull(files);
+        ArgumentNullException.ThrowIfNull(selectPath); ArgumentNullException.ThrowIfNull(devices); ArgumentNullException.ThrowIfNull(wallSeconds); ArgumentNullException.ThrowIfNull(assertion);
         IRawBaseFileDevice? writer = null;
         try
         {
@@ -31,6 +40,7 @@ public static class SavedStateFileWrite
                 Open = (mode, create) =>
                 {
                     if (writer is not null) throw new InvalidOperationException("저장 상태 파일 중복 열기");
+                    string path = selectPath();
                     if (!Path.IsPathFullyQualified(path)) throw new ArgumentException("저장 상태의 사용자 절대 경로가 필요합니다", nameof(path));
                     byte[] name = new UTF8Encoding(false, true).GetBytes(path + '\0');
                     Directory.CreateDirectory(Path.GetDirectoryName(path) ?? throw new ArgumentException("저장 상태 부모 경로 없음", nameof(path)));

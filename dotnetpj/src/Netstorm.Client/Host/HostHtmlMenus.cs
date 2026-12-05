@@ -71,6 +71,26 @@ public sealed class HostHtmlMenus
     /// <summary>메뉴 객체 참조를 현재 물리의 실제 Form 생성·소유·부착에 연결한다.</summary>
     public void BindObjectForms(RawGumpFormHost forms) => GumpFormBinding.BindMenuGumpForms(_tree.Create, _widgetState, _widgetHooks, forms);
 
+    /// <summary>004c8d90처럼 현재 인자의 serial만 찾아 지연 Kill한 뒤 그 DWORD를0으로 쓰고 변경을 알린다.</summary>
+    public void CloseHtmlSerial(UIntBox serial, Action changed)
+    {
+        uint token = ReferenceLiveHtmlSerial(serial.Value); if (token != 0) _tree.Lifetime.Kill(token);
+        serial.Value = 0; changed();
+    }
+
+    /// <summary>RawMenuControls의 전용 참조처럼 루트 칸0과 죽은 노드를 제외하고 현재 전체 등록표를 조회한다.</summary>
+    private uint ReferenceLiveHtmlSerial(uint serial)
+    {
+        if (serial == 0) return 0;
+        // 일반 Gump 참조와 달리 같은 serial의 삭제 대기 노드 뒤에 있는 살아 있는 창을 찾는다.
+        for (int index = 1; index < _tree.Create.Entries.Length; index++)
+        {
+            uint token = _tree.Create.Entries[index]; var node = _tree.Node(token);
+            if (token != 0 && node is not null && node.Serial == serial && (node.Flags & 0x10000) == 0) return token;
+        }
+        return 0;
+    }
+
     /// <summary>원본 크기에 맞는 메뉴·장식·제목을 공통 트리에 할당하고 부분 생성 수명도 추적한다.</summary>
     private uint Allocate(int size)
     {

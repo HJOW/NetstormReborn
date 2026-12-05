@@ -2836,3 +2836,5 @@ cpppj/src/o/RawBaseFileReadPolicy.h	Netstorm.Core/Original/RawBaseFileProbe.cs	d
 cpppj/src/o/BaseFile.cpp	Netstorm.Core/Original/RawBaseFileProbeEnvironment.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	session
 cpppj/src/client/DataManagerFileRead.cpp	Netstorm.Client/Host/DataManagerFileRead.cs	ddf77d103039692d41078e89a8764c619b220922	session
 cpppj/src/client/DataManagerFileRead.h	Netstorm.Client/Host/DataManagerFileRead.cs	ddf77d103039692d41078e89a8764c619b220922	session
+cpppj/src/client/CampaignClientServices.cpp	Netstorm.Game/ClientHostGame.BattleLoginTimer.cs	452b8a9d4122f8104060daeb6d202a639041b463	session
+cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.BattleLoginTimer.cs	84182644ad4805ae95e95e9a2b97df73f8decf81	session

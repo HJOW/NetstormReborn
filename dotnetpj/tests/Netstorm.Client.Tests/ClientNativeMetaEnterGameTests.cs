@@ -332,7 +332,7 @@ public sealed class ClientNativeMetaEnterGameTests
                             game.NativeWarnings.BattleStatus((int)kind, (int)owner, (int)parameter);
                         },
                         Client = new() { PlayerNotice = (_, _, _) => throw new IOException("동맹이 일반 참가자 알림 슬롯을 사용함") },
-                        Timer = new() { Log = (_, text) => game.WriteNativeDiagnosticLog(29, text) },
+                        Timer = game.CreateNativeGeneralBattleLoginTimerEffects(battle),
                     };
                     // 같은 배열을 가진 다른 효과 부모는 준비 래치/전역을 쓰기 전에 거부한다.
                     var differentParty = new RawPlayerParticipation(OriginalEdition.Patch1078, players, battle.Alliances, battle.HiddenPlayers, new(), new());
@@ -451,29 +451,42 @@ public sealed class ClientNativeMetaEnterGameTests
                     RawConnectionActivity activityBody = activity.Native; var activityReceiver = transport.Dispatch.SnapshotReceiver(0x64); Assert.NotNull(activityReceiver); Assert.Equal(0x004b6180u, activityReceiver.NativeEntry);
                     uint expectedFrame = unchecked((uint)Field<ClientClockGlobals>("_clientClock").Frame.Value.Number);
                     game.NativeWarnings.BattleStatus(2, 2, 0);
-                    MessageBoardRecord warning = game.NativeWarnings.Serials.ToArray().Select(serial => game.NativeWarnings.Lookup(serial)).Single(record => record is { Kind: 2, Player: 2 })!.Value;
+                    MessageBoardRecord warning = game.NativeWarnings.Serials.ToArray().Select(messageSerial => game.NativeWarnings.Lookup(messageSerial)).Single(record => record is { Kind: 2, Player: 2 })!.Value;
                     activity.Frames[2] = 0xabcdef; activity.WallSeconds[2] = uint.MaxValue;
                     activityReceiver.Invoke(2, null, ReadOnlyMemory<byte>.Empty); Assert.Equal(expectedFrame, activity.Frames[2]); Assert.NotEqual(uint.MaxValue, activity.WallSeconds[2]); Assert.Null(game.NativeWarnings.Lookup(warning.Serial));
                     game.NativeWarnings.BattleStatus(2, 2, 0);
-                    MessageBoardRecord retained = game.NativeWarnings.Serials.ToArray().Select(serial => game.NativeWarnings.Lookup(serial)).Single(record => record is { Kind: 2, Player: 2 })!.Value;
+                    MessageBoardRecord retained = game.NativeWarnings.Serials.ToArray().Select(messageSerial => game.NativeWarnings.Lookup(messageSerial)).Single(record => record is { Kind: 2, Player: 2 })!.Value;
                     gameplay.World.MissionPost = true;
                     try { activityReceiver.Invoke(2, null, ReadOnlyMemory<byte>.Empty); Assert.NotNull(game.NativeWarnings.Lookup(retained.Serial)); }
                     finally { gameplay.World.MissionPost = false; }
                     game.NativeWarnings.Remove(2, 2, 0);
-                    // 실제 client 타이머는 같은 본체/표와 UI 제거 뒤 미연결 Progress에서만 멈추며 완료를 합성하지 않는다.
+                    // 실제 client 대기 타이머는 같은 본체/표와 UI 제거 뒤 현재 Frame.wall의 진행 창을 갱신한다.
                     double oldEnd = local.LoginEnd.Value; uint oldBegin = local.Begin.Value; bool oldServer = gameplay.Authority.Server;
+                    var clientClock = Field<ClientClockGlobals>("_clientClock"); double oldFrameWall = clientClock.Frame.Value.Wall;
                     local.LoginEnd.Value = surface.WallSeconds() + 60; local.Begin.Value = 0; gameplay.Authority.Server = false;
+                    clientClock.Frame.Value.Wall = local.LoginEnd.Value - 12.75;
                     try
                     {
                         Assert.False(battle.PlayerProcessClock.Server); Assert.True(battle.CampaignTransport.Exists(9));
                         game.NativeWarnings.BattleStatus(1, 0, 0);
-                        MessageBoardRecord connecting = game.NativeWarnings.Serials.ToArray().Select(serial => game.NativeWarnings.Lookup(serial)).Single(record => record is { Kind: 1, Player: 0 })!.Value;
+                        MessageBoardRecord connecting = game.NativeWarnings.Serials.ToArray().Select(messageSerial => game.NativeWarnings.Lookup(messageSerial)).Single(record => record is { Kind: 1, Player: 0 })!.Value;
                         activity.Frames[9] = 0xabcdef; activity.WallSeconds[9] = uint.MaxValue;
-                        InvalidOperationException progress = Assert.Throws<InvalidOperationException>(() => login!.Timer.Run(false)); Assert.Equal("미션 패킷의 실제 하위 미연결", progress.Message);
+                        login!.Timer.Run(false);
                         Assert.Same(activityBody, activity.Native); Assert.Equal(expectedFrame, activity.Frames[9]); Assert.NotEqual(uint.MaxValue, activity.WallSeconds[9]); Assert.Null(game.NativeWarnings.Lookup(connecting.Serial));
                         Assert.NotEqual(0, local.LoginEnd.Value); Assert.Equal(0u, local.Begin.Value);
+                        uint serial = local.LoginProgressSerial.Value; Assert.NotEqual(0u, serial); Assert.Equal(serial, windows.State.TransientSerial);
+                        uint progressToken = menu.Tree.Reference(serial); var progressNode = Assert.IsType<HtmlWindowGumpNode>(menu.Tree.Node(progressToken)); Assert.Equal(0u, progressNode.UpdateDepth); uint firstBody = progressNode.Body; Assert.NotEqual(0u, firstBody);
+                        clientClock.Frame.Value.Wall = local.LoginEnd.Value - 7.75; login.Timer.Run(false);
+                        Assert.Equal(serial, local.LoginProgressSerial.Value); Assert.Same(progressNode, menu.Tree.Node(progressToken)); Assert.NotEqual(firstBody, progressNode.Body); Assert.Equal(0u, progressNode.UpdateDepth);
+                        var timerEffects = game.CreateNativeGeneralBattleLoginTimerEffects(battle); Set("_menuDirty", false); timerEffects.CloseProgress!();
+                        Assert.Equal(0u, local.LoginProgressSerial.Value); Assert.Equal(serial, windows.State.TransientSerial); Assert.NotEqual(0u, progressNode.Flags & 0x10000); Assert.True((bool)typeof(ClientHostGame).GetField("_menuDirty", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!);
+                        login.Timer.Run(false); Assert.NotEqual(0u, local.LoginProgressSerial.Value); Assert.NotEqual(serial, local.LoginProgressSerial.Value);
+                        uint known = battle.MissionPlayer.PlayerKnown; battle.MissionPlayer.PlayerKnown = 0;
+                        try { timerEffects.SaveReconnect!(); Assert.Equal(0u, battle.MissionPlayer.PlayerKnown); }
+                        finally { battle.MissionPlayer.PlayerKnown = known; }
+                        timerEffects.CloseProgress!(); Assert.Equal(0u, local.LoginProgressSerial.Value);
                     }
-                    finally { local.LoginEnd.Value = oldEnd; local.Begin.Value = oldBegin; gameplay.Authority.Server = oldServer; }
+                    finally { local.LoginEnd.Value = oldEnd; local.Begin.Value = oldBegin; gameplay.Authority.Server = oldServer; clientClock.Frame.Value.Wall = oldFrameWall; }
                 }
             }
             else if (zoneCase is 10 or 11)

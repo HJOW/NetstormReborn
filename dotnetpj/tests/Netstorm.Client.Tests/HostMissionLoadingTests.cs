@@ -4,6 +4,7 @@ using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Client.Scripting;
+using Netstorm.Core.Original;
 
 // 실제 자산과 공통 트리의 진행 HTML 연결을 검사한다.
 namespace Netstorm.Client.Tests;
@@ -41,6 +42,14 @@ public sealed class HostMissionLoadingTests
         // 삭제 대기 노드가 앞에 있어도 같은 serial의 살아 있는 창을 찾는다.
         node.Serial = replacement;
         Assert.Equal(replacement, loading.Show("Still waiting", () => "Cancel")); Assert.Equal(5, changes);
+        // 같은 serial의 죽은 노드는 건너뛰고 선택된 DWORD만 비우며 transient는 보존한다.
+        var selected = new UIntBox { Value = replacement }; uint live = menu.Tree.Create.Entries.Skip(1).Single(candidate => candidate != 0 && menu.Tree.Node(candidate) is { } current && current.Serial == replacement && (current.Flags & 0x10000) == 0);
+        Assert.NotEqual(0u, live); menus.CloseHtmlSerial(selected, () => changes++);
+        Assert.Equal(0u, selected.Value); Assert.Equal(replacement, windows.State.TransientSerial); Assert.NotEqual(0u, menu.Tree.Node(live)!.Flags & 0x10000); Assert.Equal(6, changes);
+        selected.Value = replacement; menus.CloseHtmlSerial(selected, () => changes++); Assert.Equal(0u, selected.Value); Assert.Equal(7, changes);
+        menus.CloseHtmlSerial(selected, () => changes++); Assert.Equal(8, changes);
+        uint root = menu.Tree.Create.Entries[0]; uint rootFlags = menu.Tree.Node(root)!.Flags; selected.Value = menu.Tree.Node(root)!.Serial;
+        menus.CloseHtmlSerial(selected, () => changes++); Assert.Equal(0u, selected.Value); Assert.Equal(rootFlags, menu.Tree.Node(root)!.Flags); Assert.Equal(9, changes);
         windows.CloseAll();
     }
 }
