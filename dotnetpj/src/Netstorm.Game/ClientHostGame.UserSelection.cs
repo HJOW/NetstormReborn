@@ -26,7 +26,7 @@ public sealed partial class ClientHostGame
     /// <param name="types">같은 실제 Session의 현재 188TYPE 표다. 사본이나 다른 판본으로 바꾸지 않는다.</param>
     /// <param name="storage">같은 실제 전송·게임·풀의 Native 저장소다. 표시 갱신에 쓴다.</param>
     /// <returns>Game이 소유하는 살아 있는 실제 선택 객체다. Session의 약한 연결을 교체한다.</returns>
-    /// <remarks>사용법은 checkpoint 뒤 `PrepareNativeCarrierDropWorld` 앞에서 호출해 `SelectViaActiveSelection`의 선택 수명 거부를 없앤다. 원문 `RawCampaignSession::MakeUserSelection`의 실제 후크(`CampaignUserInputServices`·`ClientMetaPointerInput`·`RawCampaignSession.cpp` 6336행)를 같은 DN 장치에 연결한다. 마나·사정거리 표시는 같은 세션의 실제 몸체에 잇고, 제단 조회·이동 강조는 실제 몸체가 없어 R6 명시 실패로 남긴다. 부분 실패는 앞선 선택을 유지한 채 호출자에게 전달한다. 2026-12-02 H-1f1b21c1에서 추가됐고 1.421에서 마나 표시·1.422에서 사정거리 표시를 실제 결선했다.
+    /// <remarks>사용법은 checkpoint 뒤 `PrepareNativeCarrierDropWorld` 앞에서 호출해 `SelectViaActiveSelection`의 선택 수명 거부를 없앤다. 원문 `RawCampaignSession::MakeUserSelection`의 실제 후크(`CampaignUserInputServices`·`ClientMetaPointerInput`·`RawCampaignSession.cpp` 6336행)를 같은 DN 장치에 연결한다. 마나·사정거리 표시는 같은 세션의 실제 몸체에 잇고, 이동 강조는 같은 세션의 실제 운반체 입력에 잇는다. 제단 조회는 실제 몸체가 없어 R6 명시 실패로 남긴다. 부분 실패는 앞선 선택을 유지한 채 호출자에게 전달한다. 2026-12-02 H-1f1b21c1에서 추가됐고 1.421에서 마나 표시·1.422에서 사정거리 표시·1.853에서 이동 강조를 실제 결선했다.
     public RawUserSelection EnsureNativeUserSelection(HostSession session, IReadOnlyList<OriginalTypeRecord> types, RawSurfaceStorage storage)
     {
         // 인자의 null을 먼저 거부해 이후 관문에서 실제 owner를 읽는다.
@@ -59,8 +59,8 @@ public sealed partial class ClientHostGame
                 (float worldX, float worldY) = RawCameraView.ScreenToWorld(session.Gameplay.Camera.Snapshot, x, y);
                 return (BitConverter.SingleToUInt32Bits(worldX), BitConverter.SingleToUInt32Bits(worldY));
             },
-            // 운반체 이동 강조는 실제 입력 본체가 없어 R6에서 잇는다.
-            Move = (_, _, _, _) => throw new InvalidOperationException("선택 이동 강조의 실제 운반체 미연결(R6)"),
+            // 같은 실제 운반체 입력 본체에 이동 강조를 잇는다. 입력 본체가 설치된 뒤에만 호출한다.
+            Move = (sid, x, y, force) => session.WorldCarrierInput.Highlight(sid, new RawPathPoint(BitConverter.UInt32BitsToSingle(x), BitConverter.UInt32BitsToSingle(y)), force),
         });
         // 실제 표시 갱신을 같은 장기 저장소에 연결한다.
         void Refresh(int sid) => storage.DisplayExecutor().Update(session.Pool.Slot(sid));

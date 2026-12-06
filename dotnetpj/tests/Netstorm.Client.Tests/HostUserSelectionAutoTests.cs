@@ -1,4 +1,5 @@
 // Game 소유 실제 선택 객체가 운반물 요청의 선택 수명 경계를 잇는지 검증한다.
+using System.Reflection;
 using Netstorm.Client.Display;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
@@ -127,5 +128,32 @@ public sealed partial class HostPriestWorldLiveTests
         // 같은 실제 풀에 마나 표시 객체가 살아 있다.
         Assert.Contains(Enumerable.Range(5, session.Pool.Capacity - 5),
             sid => session.Pool.Slot(sid)[10] == 103 && (session.Pool.Slot(sid)[11] & 3) == 0);
+    }
+
+    /// <summary>Game 소유 선택의 이동 강조가 실제 운반체 입력에 닿는다.</summary>
+    [Fact]
+    public void ProductUserSelectionMoveHighlightUsesSessionCarrierInput()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext();
+        HostSession session = scene.Session;
+        using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage);
+        var definitions = Assert.IsAssignableFrom<IRawSurfaceSpellAssetSource>(scene.Surface.Storage.Source()).Definitions;
+        using var game = MinimalUserSelectionGame();
+        _ = game.EnsureNativeUserSelection(session, scene.Types, scene.Surface.Storage);
+        var highlight = (RawUserHighlight)typeof(ClientHostGame).GetField("_nativeUserHighlight", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        session.Gameplay.Selection.MouseX.Value = 100; session.Gameplay.Selection.MouseY.Value = 111;
+        // 입력 본체가 없으면 세션 수명으로 거부한다(R6 막다른 대신 실제 결선 순서).
+        var missing = Assert.Throws<InvalidOperationException>(() => highlight.Highlight(5));
+        Assert.Contains("운반체 입력", missing.Message);
+        // 실제 입력 본체를 이으면 강조가 끝까지 간다.
+        session.BuildGunTargetWorldDevices(definitions); _ = PrepareGemReward(scene); var owner = PrepareConstructionPlacement(scene); session.BuildMotionRootDevices(definitions);
+        IReadOnlyList<CarrierInputType> audio = CarrierInputAudio.Build(definitions, scene.Types.Count, _ => 0u);
+        session.BuildCarrierInputWorldDevices(CarrierInputCaller(), audio, _ => 0u, _ => { }, owner);
+        int priest = PlacePriest(session, scene.Types, 0, 9);
+        session.Gameplay.Selection.Selected.Value = unchecked((uint)priest);
+        session.Gameplay.Selection.Mode.Value = 0;
+        highlight.Highlight(5);
+        Assert.Equal(5u, session.Gameplay.Selection.Mode.Value);
     }
 }
