@@ -1,6 +1,6 @@
 # 왼쪽 길게 누르기 → 오른쪽 클릭(LPRC) 공통 계약 — 2026-12-06 사용자 요구
 
-**상태: CP-LPRC-1~3(단위1450~1452) 완료(2026-12-06). 순수 판정·설정·6개 언어 Options와 입력 변환을 구현·검사했고(2.4~2.6절), CP-LPRC-4 실제 대상별 GUI 확인은 전경 창 확보 실패로 남았다. dotnetpj·webpj·elecpj는 미착수.** 이 문서는 네 판본이 따를 공통 계약과 등록 시점의 코드 대응 위치를 적는다. cpppj가 CP-LPRC-1~4에서 먼저 구현하며 확정값(설정 키·라벨·이동 허용치·UI 제외 목록)으로 이 문서를 갱신하고, DN·WB·EL은 그 확정값을 따른다. 작업 체크는 [LEFT_JOBS.md 0.13](../LEFT_JOBS.md#long-press-right-click)·[LEFT_JOBS.dotnetpj.md 0.8](../LEFT_JOBS.dotnetpj.md#long-press-right-click)·[LEFT_JOBS.webpj.md 0.10](../LEFT_JOBS.webpj.md#long-press-right-click)에 있다.
+**상태: CP-LPRC-1~3(단위1450~1452) 완료(2026-12-06). 순수 판정·설정·6개 언어 Options와 입력 변환을 구현·검사했고(2.4~2.6절), CP-LPRC-4a 월드12종은1453에서 실제 입력 대조를 마쳤고 UI·편집·메타(4b~4d)가 남았다. dotnetpj·webpj·elecpj는 미착수.** 이 문서는 네 판본이 따를 공통 계약과 등록 시점의 코드 대응 위치를 적는다. cpppj가 CP-LPRC-1~4에서 먼저 구현하며 확정값(설정 키·라벨·이동 허용치·UI 제외 목록)으로 이 문서를 갱신하고, DN·WB·EL은 그 확정값을 따른다. 작업 체크는 [LEFT_JOBS.md 0.13](../LEFT_JOBS.md#long-press-right-click)·[LEFT_JOBS.dotnetpj.md 0.8](../LEFT_JOBS.dotnetpj.md#long-press-right-click)·[LEFT_JOBS.webpj.md 0.10](../LEFT_JOBS.webpj.md#long-press-right-click)에 있다.
 
 ## 1. 요구와 사용자 결정
 
