@@ -1,0 +1,30 @@
+{
+  "kind": "CPP public RawSurfaceStorage Reward with actual read-only GameAssets/initial188 costs/current HP/native virtual80/SP/wallet/refresh and partial failure",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 214,
+  "sha256": "678e9588f3bd9f0f95d61ed7e143fb9f50309df819d9b40c49be9ced1198b3a0",
+  "executableSha256": "1476cb4b48986de40ba72957abe82ab3940fc149ec635357655cdf768c2c7b52",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawSurfaceReward.cpp": "4eb349bba30f1f3f122e7ac85a07056dccf610fed85ffd1fa0bcdddbe42ccbca",
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/o/SquidReward.cpp": "02f7d8331dfdd1862da6cbfd72864ce81fce5ef55759fc98ffec62341acf267f",
+    "cpppj/src/o/SquidReward.h": "baeebaf70c2946e3e9afdac8840c943fd587ac71259173e9bceecd5520529e62",
+    "cpppj/src/o/SpStore.cpp": "0566deece7680abe4db78789c414b2771dece15c11a843e9df24e9feecf914e4",
+    "cpppj/src/o/SpStore.h": "4e01e42b529126918b6edaff7e23acd3086fe1c5d002e64bac3ce1bd28197ecc",
+    "cpppj/src/o/RawGameAuxState.h": "bfdd3b7d5d7e97eb430cda0cf351b003df84ff2259d38d86eb049d666cc658f2",
+    "cpppj/src/o/RawCheckingFlag.h": "6a047f285a8d0330dbd7c8426537032164c31070c480824208b2df60f5136c64",
+    "cpppj/src/client/NativeFortSaveVirtual.cpp": "8824c450636b0adbaefe84a91369567e520424534a4fe02fea157e987a8c8256",
+    "cpppj/src/client/GameAssets.cpp": "0056f47ea8ae0922a89b7272613435dbe67c87ef4052bdd6e3e10c282e55a2ae",
+    "cpppj/src/o/RiftTypeTable.cpp": "e55bfe507cf4a62bd17c78d59e9a95643305982e7214ee9fe068b9cb6e7bd601",
+    "originals/netstorm.tarc": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6",
+    "originals/d/_shapes.shp": "c878353c8054208deef832e34c514b30fe670e175505b129333a5728ba70f68e",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/reward-owner-probe.cpp": "98beb8cfec60ebef63eb60f56090092d0486c3b3aa292196dccac421a2eff6fa",
+    "elecpj/tools/reward-owner-oracle.mjs": "3f1207883b42875fcf3a252622531aa3c144f6f6ae088e8e973763398351e0c6",
+    "elecpj/tools/reward-owner-oracle/CMakeLists.txt": "d0df26537ae4022065d2893d5025adaece8ab41d638913b79dae5d32a232dc9e",
+    "elecpj/tests/reward-owner.test.mjs": "fd205d007e98973d63f72ad8779bcfc8c9fa387febb4e090459efe4730075553"
+  }
+}

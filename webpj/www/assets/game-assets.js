@@ -10,6 +10,7 @@
 // 타입 정의를 읽지 못한 타입(definition null)은 typename 검색에서 건너뛰고 frameIndex 는 거부한다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-13 WB04-E385: 5-A GameAssets 이월분으로 추가, 기준선 뒤 cpppj 변경 없음)
 import { FIRST_ASSET_TYPE_NUMBER, TYPE_LOAD_ORDER } from './type-table.js';
 import { GamePalette } from './palette.js';
+import { buildTypeRecords } from './type-flags.js';
 
 // setup.cfg의 battlePal과 같은 기본 팔레트 경로다. 파일 읽기는 호출자의 동일 VFS 로더가 수행한다(WB04-E584).
 export const DEFAULT_GAME_PALETTE_PATH = 'd/gifcloud.col';
@@ -24,6 +25,8 @@ export class GameAssets {
     #table;
     #shapes;
     #types;
+    // CPP TypeTable.Types와 같은 최초188레코드다. 현재 World TYPE 비용 수정과 독립된 로딩 비용을 보존한다.
+    #loadedTypeRecords = null;
     // 같은 게임의 실제 팔레트다. 팔레트가 필요 없는 기존 조회 호출자는 생략할 수 있다.
     #palette;
 
@@ -33,6 +36,8 @@ export class GameAssets {
         if (table.definitions.length !== TYPE_LOAD_ORDER.length) throw new Error('타입 정의 수가 로딩 순서와 다릅니다.');
         this.#table = table;
         this.#shapes = shapes;
+        // 이름/SHP 조회만 가능한 불완전 정의는 기존처럼 허용한다. 실제 최초 비용표는 완전한 파싱 결과가 있을 때만 만든다.
+        if (table.definitions.every(definition => definition && Array.isArray(definition.flags) && Array.isArray(definition.properties) && Array.isArray(definition.clusters))) this.#loadedTypeRecords = Object.freeze(buildTypeRecords(table.definitions));
         if (palette !== null && !(palette instanceof GamePalette)) throw new TypeError('GameAssets의 실제 GamePalette 필요');
         this.#palette = palette;
         // 다른 판본의 추가 타입이나 디렉터리 정렬 순서를 섞지 않는다.
@@ -73,6 +78,8 @@ export class GameAssets {
     // 연결한 SHP 데이터베이스와 타입 표이다. (2026-11-13 WB04-E385)
     get shapes() { return this.#shapes; }
     get typeTable() { return this.#table; }
+    // 실제 최초 GameAssets가 소유한 비용/TYPE 표다. 장기 보상은 현재 Storage.types 대신 이 표를 빌린다.
+    get loadedTypeRecords() { if (!this.#loadedTypeRecords) throw new Error('GameAssets 실제 최초 TYPE 정의 미연결'); return this.#loadedTypeRecords; }
     // 같은 로더가 읽은 팔레트 객체를 빌린다. 입자 경로에서 누락을 빈 색표로 대체하지 않는다(WB04-E584).
     get palette() { if (!this.#palette) throw new Error('GameAssets 실제 팔레트 미연결'); return this.#palette; }
 }

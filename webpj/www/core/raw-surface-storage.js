@@ -10,6 +10,7 @@
 // CD(10.72)의 시작 값/분기는 옮기지 않았다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E298: 4-B RawSurfaceStorage 이식)
 import { releaseRuntimePin } from './runtime-pin.js';
 import { ChunkMap } from '../assets/territory.js';
+import { GameAssets } from '../assets/game-assets.js';
 import { BoardTargetState } from './raw-board-target.js';
 import { BridgeConnectState } from './raw-bridge-connect.js';
 import { createAmbientWindState, stepAmbientWind } from './raw-ambient-wind.js';
@@ -28,7 +29,8 @@ import { SquidDisplay, buildSquidFrameAssertionDetail } from './squid-display.js
 import { SquidFactory } from './squid-factory.js';
 import { SquidUnpop } from './squid-unpop.js';
 import { RawSquidDestroy } from './squid-destroy.js';
-import { SquidRewardState } from './squid-reward.js';
+import { SquidReward, SquidRewardState } from './squid-reward.js';
+import { NativeFortSaveVirtual } from './raw-fort-save-virtual.js';
 import { ScrambledSpStore } from './sp-store.js';
 import { RawBuildingSpace } from './squid-space.js';
 import { RawSquidContainedUnpop, commonContainedParent, commonContainedPrevious, commonContainedSetPrevious } from './squid-contained-unpop.js';
@@ -98,10 +100,11 @@ export class RawSurfaceStorage {
     // 첫 Host/공통 삭제기 전에 보관한 실제 장기 선택/해제 함수와 지연 공통 삭제기다.
     #processDevices = null;
     #baseDestroy = null;
-    // 실제 Client SP/editor/표시/지갑 장치와 같은 장기 보상 상태다. 보상 실행기 자체는 후속 최초 자산 결선에서 구성한다.
+    // 실제 Client SP/editor/표시/지갑 장치와 같은 장기 보상 상태/실행기, 현재 물리의 순수 가상 조회기다.
     #rewardDevices = null;
     #rewardState = new SquidRewardState();
     #reward = null;
+    #fortSaveVirtual = null;
     #source;
     #lease = null;
     #generation = 0;
@@ -267,6 +270,26 @@ export class RawSurfaceStorage {
     get rewardState() {
         if (!this.#rewardDevices?.sp) throw new Error('장기 HP/보상의 실제 SP owner 미연결');
         return this.#rewardState;
+    }
+
+    // 현재 Pool/TYPE/Hash/프레임과 같은 GameAux만 빌린다. 조회기 생성은 World/Runtime이나 전역 초기화를 요구하지 않는다.
+    get fortSaveVirtual() {
+        if (!this.#fortSaveVirtual) this.#fortSaveVirtual = new NativeFortSaveVirtual(this, this.#gameAux);
+        return this.#fortSaveVirtual;
+    }
+
+    // 실제 최초 GameAssets 비용과 현재 TYPE·장부/SP의 보상 본체를 한 번 결합한다. Source 검사는 SP owner보다 먼저다.
+    get reward() {
+        if (!this.#reward) {
+            if (!this.#source) throw new Error('장기 HP/보상의 실제 최초 로딩 자산 미연결');
+            if (!(this.#source instanceof GameAssets)) throw new TypeError('장기 HP/보상의 실제 GameAssets 계약');
+            this.#reward = new SquidReward(this.pool, this.types, this.postPopState, this.rewardState, this.#rewardDevices.sp, { virtualCount: sid => this.fortSaveVirtual.level(sid) | 0, refreshSp: this.#rewardDevices.refreshSp });
+            this.#reward.bindCurrentTypes(this.types);
+            this.#reward.bindLoadedCosts(this.#source.loadedTypeRecords);
+            this.#reward.bindHitPointDiagnostics((expression, file, line) => this.assertDisplay(expression, file, line));
+            this.#reward.bindPatchWallet(this.#rewardDevices.creditWallet);
+        }
+        return this.#reward;
     }
 
     // 같은 Storage 의 장기 Host/상태와 현재 World 대여를 제공한다(첫 사용에 만들고 이후 같은 객체). (2026-11-11 WB04-E298)
