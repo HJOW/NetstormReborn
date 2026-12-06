@@ -42,6 +42,7 @@ public sealed partial class ClientHostGame
     {
         var startup = _startup ?? throw new InvalidOperationException("Native State3의 실제 설정 없음");
         var dispatcher = _nativeStateDispatcher ?? throw new InvalidOperationException("Native State3의 같은 분배기 없음");
+        CloseNativeLoadingAtGate();
         return NativeMainMenuState.InstallNativeMainMenuState(BindNativeMainMenuStateGlobals(), new()
         {
             ConfigInt = key => startup.Configuration.GetInt(key), Request = dispatcher.Request,

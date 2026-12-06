@@ -4,8 +4,8 @@ using Netstorm.Client.Gump;
 // 진행 안내를 실제 공통 HTML 창과 수명에 연결한다.
 namespace Netstorm.Client.Host;
 
-/// <summary>같은 공통 트리의 진행 창을 생성·갱신하고 지연 정리한다.</summary>
-public sealed class HostMissionLoading
+/// <summary>같은 공통 트리의 진행 창을 생성·갱신하고 지연 정리와 반납 수명을 관리한다.</summary>
+public sealed class HostMissionLoading : IDisposable
 {
     /// <summary>현재 공통 창 트리다.</summary>
     private readonly HostMainMenu _menu;
@@ -17,6 +17,8 @@ public sealed class HostMissionLoading
     private readonly HtmlWindowMetadata _metadata;
     /// <summary>화면 변경을 상위 소유자에게 알린다.</summary>
     private readonly Action _changed;
+    /// <summary>이미 명시 반납된 선택 로딩 UI인지다. 반납 뒤 Show/Close/Retire 재호출을 막는다.</summary>
+    private bool _retired;
 
     /// <summary>동일한 창 트리·HTML 장치와 화면 변경 통지를 빌린다.</summary>
     public HostMissionLoading(HostMainMenu menu, HostHtmlWindows windows, HostHtmlFactory factory, Action changed)
@@ -56,9 +58,22 @@ public sealed class HostMissionLoading
         return Encoding.Latin1.GetString(buffer, 0, length);
     }
 
+    /// <summary>선택한 로딩 UI가 이미 반납됐는지 조회한다.</summary>
+    public bool Retired => _retired;
+
+    /// <summary>현재 살아 있는 진행 창이 열려 있는지 조회한다. 반납 뒤에는 거짓이다.</summary>
+    public bool IsOpen => !_retired && Reference(_windows.State.TransientSerial) != 0;
+
+    /// <summary>반납 뒤 모든 상태 전이·표시 호출을 거부한다.</summary>
+    private void EnsureActive()
+    {
+        if (_retired) throw new InvalidOperationException("이미 반납한 미션 로딩 UI 재호출");
+    }
+
     /// <summary>현재 메시지를 실제 HTML 창에 표시하거나 기존 창을 갱신한다.</summary>
     public uint Show(string formatted, Func<string> cancelText)
     {
+        EnsureActive();
         uint serial = ClientMissionLoading.Show(_windows.State, formatted, new()
         {
             CancelText = cancelText, FindSerial = Reference, Node = Node, Metadata = Metadata,
@@ -72,9 +87,24 @@ public sealed class HostMissionLoading
     /// <summary>현재 살아 있는 진행 창을 Kill하고 serial을 비워 일반 정리를 기다린다.</summary>
     public void Close()
     {
+        EnsureActive();
         uint token = Reference(_windows.State.TransientSerial);
         if (token != 0) _menu.Tree.Lifetime.Kill(token);
         _windows.State.TransientSerial = 0;
         _changed();
+    }
+
+    /// <summary>열린 진행 창을 닫고 이 로딩 UI 선택 수명을 영구 반납한다. 반납 뒤 Show/Close/Retire는 예외로 거부한다.</summary>
+    public void Retire()
+    {
+        EnsureActive();
+        Close();
+        _retired = true;
+    }
+
+    /// <summary>소유자 정리를 위한 멱등 반납이다. 이미 반납된 경우에는 추가 예외 없이 종료한다.</summary>
+    public void Dispose()
+    {
+        if (!_retired) Retire();
     }
 }

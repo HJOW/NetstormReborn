@@ -52,4 +52,40 @@ public sealed class HostMissionLoadingTests
         menus.CloseHtmlSerial(selected, () => changes++); Assert.Equal(0u, selected.Value); Assert.Equal(rootFlags, menu.Tree.Node(root)!.Flags); Assert.Equal(9, changes);
         windows.CloseAll();
     }
+
+    /// <summary>선택된 진행 창 반납(Retire) 뒤 Show·Close·Retire 재호출을 거부하고 Dispose는 멱등 유지한다.</summary>
+    /// <remarks>2026-12-06 1.809 H-1f3c에서 선택 로딩 UI 반납 수명 계약을 검증하려고 추가했다.</remarks>
+    [Fact]
+    public void RetireClosesOpenProgressWindowAndRefusesFurtherCalls()
+    {
+        string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        var startup = new HostStartupScene(data); var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        var menu = new HostMainMenu(startup, screen, new GumpButtonTreeHooks
+        { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+        var queue = new InputQueue(); var strings = new ScriptStringRing();
+        var windows = new HostHtmlWindows(menu, queue, () => 1, _ => throw new InvalidOperationException());
+        windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, queue, strings,
+            new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => throw new InvalidOperationException() }));
+        var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { });
+        text.Bind(windows); var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
+        using var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, queue, strings, () => 1, _ => 0,
+            _ => throw new InvalidOperationException());
+        var loading = new HostMissionLoading(menu, windows, factory, () => { });
+        Assert.False(loading.IsOpen); Assert.False(loading.Retired);
+        uint serial = loading.Show("Loading", () => "Cancel");
+        Assert.True(loading.IsOpen);
+        var node = Assert.IsType<HtmlWindowGumpNode>(menu.Tree.Node(menu.Tree.Reference(serial)));
+
+        loading.Retire();
+        Assert.True(loading.Retired);
+        Assert.False(loading.IsOpen);
+        Assert.Equal(0u, windows.State.TransientSerial);
+        Assert.NotEqual(0u, node.Flags & 0x10000);
+        Assert.Throws<InvalidOperationException>(() => loading.Show("After", () => "Cancel"));
+        Assert.Throws<InvalidOperationException>(() => loading.Close());
+        Assert.Throws<InvalidOperationException>(() => loading.Retire());
+        loading.Dispose();
+        windows.CloseAll();
+    }
 }

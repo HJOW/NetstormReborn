@@ -67,5 +67,6 @@ public sealed partial class ClientHostGame
         RequireNativeGeneralBattleFortSession(session);
         (_htmlMenus ?? throw new InvalidOperationException("일반 로그인 종료의 실제 HTML 메뉴 없음"))
             .CloseHtmlSerial(_localState.LoginProgressSerial, () => _menuDirty = true);
+        _nativeLoadingActive = false;
     }
 }

@@ -306,6 +306,7 @@ public sealed partial class ClientHostGame : Game
             ReleaseNativeMetaSceneLabels();
             // 객체 안내의 Form과 노드를 공통 트리와 실제 Form보다 먼저 반납한다.
             _nativeObjectHints?.Dispose(); _nativeObjectHints = null;
+            DisposeNativeMissionLoading();
             _htmlWindows?.CloseAll();
             _gumpFormRuntime?.Dispose(); _gumpFormRuntime = null;
             // 객체 출력기는 빌린 세션·색표보다 먼저 반납한다.

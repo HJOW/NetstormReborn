@@ -55,70 +55,79 @@ public sealed partial class ClientHostGame
         BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 0);
         bool reconnect = BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span[0x84..]) != 0;
         var request = new ClientNativeBattleStartingRequest { Reconnect = reconnect };
-        // BeginLoading은 미션 로딩 UI(H-1f3c)가 이어지기 전까지 아무 창도 앞당기지 않는다.
-        PrepareOwnedNativeBattleStarting(request, () => { });
-        PrepareOwnedNativeBattleWorldHandoff(request, source);
-
-        HostSession session = PrepareNativeGeneralBattleSession(request);
-        HostMissionRuntime runtime = _missionRuntime ?? throw new InvalidOperationException("전투 State7 월드의 실제 Runtime 없음");
-        bool host = request.StoredZone;
-        _ = BindNativeCampaignTransport(session, runtime, source.Network,
-            host ? CompositeTransportRole.LanHost : CompositeTransportRole.LanClient);
-
-        // 검증된 순서: 모듈→옵션→지형→섬→writer→시계 보정→로그인 상태/효과→Login→동시접속/Zone→로컬 Fort.
-        PrepareNativeGeneralBattleModules(session);
-        _ = PrepareNativeGeneralBattleOptions(session);
-        PrepareNativeGeneralBattleTerrain(session);
-        PrepareNativeGeneralBattleIslands(session);
-        _ = PrepareNativeGeneralBattlePacketWriters(session);
-        // LanClient의 State13 AttachCommander와 프레임 Poll도 같은 시계 보정을 사용한다.
-        _nativeBattleClockSynchronization = CreateNativeClockSynchronization();
-        PrepareNativeBattleLoginState(session);
-        HostGeneralBattleLoginServices services = new()
+        try
         {
-            Participation = session.GeneralBattleParticipation,
-            RequestPhase = _stateResources.Music.ResultStateBox,
-            Outpost = () => _challenge.Current,
-            Clock = WindowsCrtClock.Read,
-            WallSeconds = () => _surfaceGlobals.WallSeconds(),
-            ConfigInt = (key, fallback) => { startup.Configuration.ReadInt(key, ref fallback); return fallback; },
-            Server = CreateNativeGeneralBattleLoginServerEffects(session),
-            Status = (kind, owner, parameter) => NativeWarnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)parameter)),
-            Client = CreateNativeGeneralBattleLoginClientEffects(session),
-            Timer = CreateNativeGeneralBattleLoginTimerEffects(session),
-        };
-        _ = session.PrepareGeneralBattleLogin(services);
-        if (_localState.Simulconnect.Value)
-        {
-            int listenPort = 6799; startup.Configuration.ReadInt("gameServerPort", ref listenPort);
-            session.CampaignTransport.Transport.ListenLan(unchecked((uint)listenPort));
+            // BeginLoading은 선택된 실제 로딩 UI를 검증하고 원문 LoadingMission 구간으로 진입한다.
+            PrepareOwnedNativeBattleStarting(request, BeginNativeLoading);
+            PrepareOwnedNativeBattleWorldHandoff(request, source);
+
+            HostSession session = PrepareNativeGeneralBattleSession(request);
+            HostMissionRuntime runtime = _missionRuntime ?? throw new InvalidOperationException("전투 State7 월드의 실제 Runtime 없음");
+            bool host = request.StoredZone;
+            _ = BindNativeCampaignTransport(session, runtime, source.Network,
+                host ? CompositeTransportRole.LanHost : CompositeTransportRole.LanClient);
+
+            // 검증된 순서: 모듈→옵션→지형→섬→writer→시계 보정→로그인 상태/효과→Login→동시접속/Zone.
+            PrepareNativeGeneralBattleModules(session);
+            _ = PrepareNativeGeneralBattleOptions(session);
+            PrepareNativeGeneralBattleTerrain(session);
+            PrepareNativeGeneralBattleIslands(session);
+            _ = PrepareNativeGeneralBattlePacketWriters(session);
+            // LanClient의 State13 AttachCommander와 프레임 Poll도 같은 시계 보정을 사용한다.
+            _nativeBattleClockSynchronization = CreateNativeClockSynchronization();
+            PrepareNativeBattleLoginState(session);
+            HostGeneralBattleLoginServices services = new()
+            {
+                Participation = session.GeneralBattleParticipation,
+                RequestPhase = _stateResources.Music.ResultStateBox,
+                Outpost = () => _challenge.Current,
+                Clock = WindowsCrtClock.Read,
+                WallSeconds = () => _surfaceGlobals.WallSeconds(),
+                ConfigInt = (key, fallback) => { startup.Configuration.ReadInt(key, ref fallback); return fallback; },
+                Server = CreateNativeGeneralBattleLoginServerEffects(session),
+                Status = (kind, owner, parameter) => NativeWarnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)parameter)),
+                Client = CreateNativeGeneralBattleLoginClientEffects(session),
+                Timer = CreateNativeGeneralBattleLoginTimerEffects(session),
+            };
+            _ = session.PrepareGeneralBattleLogin(services);
+            if (_localState.Simulconnect.Value)
+            {
+                int listenPort = 6799; startup.Configuration.ReadInt("gameServerPort", ref listenPort);
+                session.CampaignTransport.Transport.ListenLan(unchecked((uint)listenPort));
+            }
+            // 동시접속 listener와 호스트 Zone 설치만 수행하며 자기 Fort 적재는 2Ah 수신으로 남긴다.
+            if (host) InstallNativeGeneralBattleZone(session);
+
+            // State7 tail과 즉시8 요청은 같은 로그인 상태 분배기의 공통 확정 안에서 실행한다.
+            RawLocalMissionState login = _nativeBattleLoginState ?? throw new InvalidOperationException("전투 State7 로그인 분배기 미준비");
+            login.RunStarting(() =>
+            {
+                _localState.ActivityEnd.Value = _surfaceGlobals.WallSeconds() + 10;
+                BinaryPrimitives.WriteUInt32LittleEndian(state.Immediate.Span.Slice(4, 4), 20);
+                login.Request(8);
+                if (reconnect)
+                {
+                    _localState.SavedGame.Value = true;
+                    SelectNativeReconnectFortName(session);
+                    ShowNativeLoginProgress(LocalMissionProgress.ReconnectStarting, 0);
+                }
+                else
+                {
+                    if (_gameplay.Authority.Server)
+                        session.GeneralBattleOptions.InitializeDensity(session.Game,
+                            _gameplay.GameAux.ArchipelagoMinimumBox, _gameplay.GameAux.ArchipelagoMaximumBox, _gameplay.GameAux.ArchipelagoPercentBox);
+                    _chatGlobals.Channels.Clear(0x40);
+                    _chatGlobals.Channels.Clear(0x80);
+                    ShowNativeLoginProgress(LocalMissionProgress.ConnectingStarting, 0);
+                }
+                ChangeNativeFortPalette(Encoding.UTF8.GetBytes(startup.Configuration.PathSpec("battlePal") + '\0'));
+            });
         }
-        // 동시접속 listener와 호스트 Zone 설치만 수행하며 자기 Fort 적재는 2Ah 수신으로 남긴다.
-        if (host) InstallNativeGeneralBattleZone(session);
-
-        // State7 tail과 즉시8 요청은 같은 로그인 상태 분배기의 공통 확정 안에서 실행한다.
-        RawLocalMissionState login = _nativeBattleLoginState ?? throw new InvalidOperationException("전투 State7 로그인 분배기 미준비");
-        login.RunStarting(() =>
+        catch
         {
-            _localState.ActivityEnd.Value = _surfaceGlobals.WallSeconds() + 10;
-            BinaryPrimitives.WriteUInt32LittleEndian(state.Immediate.Span.Slice(4, 4), 20);
-            login.Request(8);
-            if (reconnect)
-            {
-                _localState.SavedGame.Value = true;
-                SelectNativeReconnectFortName(session);
-                ShowNativeLoginProgress(LocalMissionProgress.ReconnectStarting, 0);
-            }
-            else
-            {
-                if (_gameplay.Authority.Server)
-                    session.GeneralBattleOptions.InitializeDensity(session.Game,
-                        _gameplay.GameAux.ArchipelagoMinimumBox, _gameplay.GameAux.ArchipelagoMaximumBox, _gameplay.GameAux.ArchipelagoPercentBox);
-                _chatGlobals.Channels.Clear(0x40);
-                _chatGlobals.Channels.Clear(0x80);
-                ShowNativeLoginProgress(LocalMissionProgress.ConnectingStarting, 0);
-            }
-            ChangeNativeFortPalette(Encoding.UTF8.GetBytes(startup.Configuration.PathSpec("battlePal") + '\0'));
-        });
+            // State7 실패 시 열린 진행 창과 로딩 구간을 원문 LoadingRetirement처럼 자연 반납하고 원래 실패를 보존한다.
+            CloseNativeLoadingAtGate();
+            throw;
+        }
     }
 }

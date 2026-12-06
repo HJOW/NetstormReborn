@@ -254,6 +254,7 @@ public sealed partial class ClientHostGame
         if (_editor is null) throw new InvalidOperationException("일반 복귀 State6의 실제 장기 장치 없음");
         var startup = _startup ?? throw new InvalidOperationException("일반 복귀 State6의 실제 시작 설정 없음");
         var background = (_htmlWindows?.Parser ?? throw new InvalidOperationException("일반 복귀 State6의 실제 HTML 배경 없음")).Globals.Background;
+        CloseNativeLoadingAtGate();
         return NativeBattleReturnState.Install(
             new NativeBattleReturnGlobals(_localState.State, _localState.SourceType, _stateResources.Music.ResultStateBox,
                 () => _surfaceGlobals.Storage.OwnerMode.Battle, background),
