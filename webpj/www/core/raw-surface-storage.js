@@ -21,7 +21,8 @@ import { RawAuthorityState } from './raw-authority-state.js';
 import { RawGraph, RawGraphStorage, resetRawGraphTable } from './raw-graph.js';
 import { GRAPH_RECOVERY } from './graph.js';
 import { RawSquidNeighbors } from './raw-squid-neighbors.js';
-import { SquidDeletionState } from './squid-destroy-lifecycle.js';
+import { SquidDeletionState, SquidDestroyLifecycle, SQUID_DELETION_EFFECT } from './squid-destroy-lifecycle.js';
+import { nativeAssetDeletionEntry } from './raw-asset-deletion-vtables.js';
 import { FortSerializationGlobals } from './fort-serialization-globals.js';
 import { createRawIslandStorage, resetRawIslandRecords } from './raw-island-runtime.js';
 import { RawProcessHostStorage } from './raw-process-host-storage.js';
@@ -33,7 +34,7 @@ import { SquidOwnerMode } from './squid-owner.js';
 import { SquidDisplay, buildSquidFrameAssertionDetail } from './squid-display.js';
 import { SquidFactory } from './squid-factory.js';
 import { SquidUnpop } from './squid-unpop.js';
-import { RawSquidDestroy } from './squid-destroy.js';
+import { RawSquidDestroy, SQUID_DESTROY_EFFECT } from './squid-destroy.js';
 import { SquidReward, SquidRewardState } from './squid-reward.js';
 import { NativeFortSaveVirtual } from './raw-fort-save-virtual.js';
 import { ContentLifetimeState } from './content-form-lifetime.js';
@@ -106,6 +107,15 @@ export class RawSurfaceStorage {
     // 첫 Host/공통 삭제기 전에 보관한 실제 장기 선택/해제 함수와 지연 공통 삭제기다.
     #processDevices = null;
     #baseDestroy = null;
+    // 실제 최초 Client 후처리/삭제 장치와 같은 장기 공통 부모다. 전용 PostPop getter 소비는 별도 이식 단위다.
+    #postPopDevices = null;
+    #postPop = null;
+    #deletionDevices = null;
+    #commonDeletion = null;
+    // 현재 파생 owner는 약하게 빌리며 선택 호출이 임시 보유한 동안의 만료를 지연한다.
+    #deletionRuntime = null;
+    // 실제 최초 비용 span의 지연 읽기 view다. 독립 JS 자산의 검증을 실제 비용 소비보다 앞당기지 않는다.
+    #loadedDestroyCosts = null;
     // 같은 실제 Graph 물리·현재 TYPE/프레임을 빌리는 장기 실행기 두 개다. World 대여가 객체를 바꾸지 않는다.
     #graphRuntime = null;
     #neighbors = null;
@@ -293,6 +303,110 @@ export class RawSurfaceStorage {
             this.#neighbors = neighbors;
         }
         return this.#neighbors;
+    }
+
+    // 최초 실제 Client 장치만 보관한다. Native 송신 유무를 등록 관문에 더하지 않으며 재결합은 함수 값만 교체한다.
+    bindPostPopDevices(devices) {
+        if (this.pool.edition !== 'patch1078' || typeof devices?.aiNotice !== 'function' || typeof devices.localOwner !== 'function' || typeof devices.recheckSelection !== 'function') throw new TypeError('장기공통후처리의실제Client장치누락');
+        const first = !this.#postPopDevices?.aiNotice;
+        if (first && (this.#lease || this.#postPop)) throw new Error('Native공통후처리장치는첫World/실행기전에필요');
+        this.#postPopDevices = { aiNotice: devices.aiNotice, localOwner: devices.localOwner, recheckSelection: devices.recheckSelection };
+        if (first) { this.postPopState.graphsEnabled = true; this.postPopState.sharedSuppressed = () => this.ownerMode.challenge; }
+        if (this.#postPop) this.#postPop.bindDefaultPatchDevices(this.#postPopDevices);
+    }
+
+    // 실제 Client 장치의 결합 여부만 조회하며 게임값/효과를 만들지 않는다.
+    usesNativePostPopDevices() { return Boolean(this.#postPopDevices?.aiNotice); }
+
+    // 같은 실제 SP와 Native 장치가 먼저 있어야 하며 공통 부모/World 앞에 함수 값을 한 번만 설치한다.
+    bindDeletionDevices(devices) {
+        if (!this.usesNativeTransmissionDevices() || !this.#rewardDevices?.sp || this.#lease || this.#commonDeletion || this.#deletionDevices?.unitLost || typeof devices?.unitLost !== 'function' || typeof devices.rememberPlacement !== 'function') throw new TypeError('장기 공통 삭제의 실제 Native 최초 장치 계약');
+        this.#deletionDevices = { unitLost: devices.unitLost, rememberPlacement: devices.rememberPlacement };
+    }
+
+    // 실제 현재 Template/모드/TYPE owner를 다시 결합한다. 현재값은 쓰거나 초기화하지 않는다.
+    #restoreDeletionGlobals() {
+        if (!this.#serializationGlobals) throw new Error('공통 삭제의 실제 현재 로딩 깊이 owner 미연결');
+        const storage = this;
+        this.deletionState.sharedLoadingDepth = { get value() { return storage.loadingDepth; } };
+        this.deletionState.sharedFortMode = { get value() { return storage.ownerMode.fort; } };
+        this.deletionState.sharedSilentType = { get value() { return storage.#gameAux.rainBlockerType; } };
+        this.deletionState.sharedSpecialSurfaceType = { get value() { return storage.links.noIslandType; } };
+        this.deletionState.sharedReplacementSurfaceType = { get value() { return storage.#gameAux.fakeSurfaceType; } };
+        this.deletionState.sharedLargeSurfaceType = { get value() { return storage.#gameAux.fakeSurfaceType; } };
+    }
+
+    // 명시 반납은 외부 owner의 소멸 대응이다. 선택 중인 현재 binding의 임시 강한 보유가 끝나기 전에는 새 등록을 허용하지 않는다.
+    #currentDeletionRuntime() {
+        const record = this.#deletionRuntime;
+        return record && (!record.released || record.active) ? record.reference.deref() : null;
+    }
+
+    // 파생 forward를 소유한 같은 현재 외곽만 약하게 등록한다. pin은 실제 선택 위치에서 요구한다.
+    bindDeletionRuntime(runtime) {
+        if (!runtime || typeof runtime !== 'object' || typeof runtime.hooks?.forward !== 'function' || this.#currentDeletionRuntime()) throw new TypeError('현재 공통 삭제 파생 대여의 중복/실제 종단 누락');
+        const record = { reference: new WeakRef(runtime), released: false, active: 0 };
+        this.#deletionRuntime = record;
+        return { release: () => { record.released = true; if (!record.active && this.#deletionRuntime === record) this.#deletionRuntime = null; } };
+    }
+
+    // 기본 실제 선택/공장/전송과 현재 자산 가상 효과를 같은 Storage로 연결한다.
+    #defaultProcessAssetHooks() {
+        return { selectedRaw: () => this.currentProcessSelection(), unpopForm: sid => this.factory.unpopForm(sid), emit: event => {
+            if (event.effect === SQUID_DESTROY_EFFECT.transmit) { this.transmission.transmit(event.sid, -1, -2, 0, event.flags); return; }
+            if (event.effect === SQUID_DESTROY_EFFECT.clearSelection) { const clear = this.#processDevices?.clearSelection; if (typeof clear !== 'function') throw new Error('장기Process삭제의실제선택정리미연결'); clear(); return; }
+            this.#emitDefaultAssetEffect(event);
+        } };
+    }
+
+    // 현재 VT만 읽고 실제 빈 ret8/공통 부모를 선택한다. 큰 전용 몸체/통지는 d2의 미완료 경계에서 명시 중단한다.
+    #emitDefaultAssetEffect(event) {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 자산 가상 효과의 Native 판본 계약');
+        const raw = this.pool.slot(event.sid), table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0, entry = nativeAssetDeletionEntry(table);
+        if (!entry) throw new Error('장기 자산 삭제의 미지 VT: ' + table);
+        if (event.effect === SQUID_DESTROY_EFFECT.releaseDependent) {
+            if (entry.notice === 0x0041c100) return;
+            throw new Error('장기 자산의 전용 부모 삭제 통지 미연결: ' + entry.notice);
+        }
+        const pre = event.effect === SQUID_DESTROY_EFFECT.preDestroy;
+        if (!pre && event.effect !== SQUID_DESTROY_EFFECT.postDestroy) throw new Error('장기 자산의 가상 삭제 효과 종류 오류');
+        const method = pre ? entry.pre : entry.post;
+        if (method === 0x0041f910 || method === 0x004b0950) { this.commonDeletion.preDestroy(event.sid, event.flags); return; }
+        if (method === 0x004b0840) { this.commonDeletion.postDestroy(event.sid, event.flags); return; }
+        throw new Error('장기 자산의 전용 삭제 몸체 미연결: ' + method);
+    }
+
+    // 실제 같은 Reward/Graph/장부의 공통 부모다. 파생 forward만 현재 owner를 선택 호출 동안 보유한다.
+    get commonDeletion() {
+        if (!this.usesNativeTransmissionDevices() || !this.#deletionDevices?.unitLost || !this.#postPopDevices?.aiNotice || !this.#postPopDevices?.localOwner) throw new Error('장기 공통 삭제의 실제 Client 장치 미연결');
+        this.#restoreDeletionGlobals();
+        if (!this.#commonDeletion) {
+            const hooks = { selectedRaw: () => this.currentProcessSelection(), localOwner: () => { const owner = this.#postPopDevices.localOwner; return owner(); }, rememberPlacement: (x, y, type) => { const remember = this.#deletionDevices.rememberPlacement; remember(x, y, type); }, emit: event => {
+                if (event.effect === SQUID_DELETION_EFFECT.clearSelection) { this.#defaultProcessAssetHooks().emit({ effect: SQUID_DESTROY_EFFECT.clearSelection, sid: event.sid, parent: 0, flags: 0 }); return; }
+                if (event.effect === SQUID_DELETION_EFFECT.unitLostSound) { const sound = this.#deletionDevices.unitLost; sound(event.sid); return; }
+                throw new Error('장기 공통 삭제 Refund는 같은 실제 HP/보상만 사용합니다');
+            }, forward: event => {
+                const current = this.#currentDeletionRuntime(), record = this.#deletionRuntime;
+                if (!current) { this.#defaultProcessAssetHooks().emit(event); return; }
+                record.active += 1;
+                let hold = null;
+                try {
+                    const pin = current.pin; if (typeof pin !== 'function') throw new Error('공통 삭제 파생 전달의 실제 전체 Runtime pin 미연결');
+                    hold = pin(); if (!hold) throw new Error('공통 삭제 파생 전달의 실제 전체 Runtime owner 반납');
+                    const forward = current.hooks.forward; if (typeof forward !== 'function') throw new Error('공통 삭제의 선택된 실제 파생 전달 미연결');
+                    forward(event);
+                } finally {
+                    releaseRuntimePin(hold); record.active -= 1;
+                    if (record.released && !record.active && this.#deletionRuntime === record) this.#deletionRuntime = null;
+                }
+            } };
+            // 실제 MSVC 공개 getter 관측의 Reward→Graph→BaseDestroy 순서를 보존해 실패/표시 조회를 앞당기지 않는다.
+            const reward = this.reward, graph = this.graphRuntime, destroy = this.baseDestroy;
+            const common = new SquidDestroyLifecycle(this.pool, this.types, this.postPopState, this.deletionState, destroy, hooks, graph, reward);
+            common.bindPatchAiNotice((owner, sid, added) => { const notice = this.#postPopDevices.aiNotice; notice(owner, sid, added); });
+            this.#commonDeletion = common;
+        }
+        return this.#commonDeletion;
     }
 
     // 사용: bindProcessDevices({ selected, clearSelection }). 최초 Native 장치만 값으로 보관하고 선택·삭제를 실행하지 않는다.
@@ -664,7 +778,15 @@ export class RawSurfaceStorage {
     // 첫 World 설치 전에 원본 공통 삭제 경로를 선택한다. 현재 Client의 진단/로그 함수는 실행 순간에 다시 읽는다.
     enablePatchDestroyDiagnostics() { this.#patchDestroyDiagnostics = true; }
     // 같은 장기 Client owner를 빌리는 삭제 진단 묶음이다. 독립 저장소는 null로 기존 typed 경로를 유지한다.
-    destroyDiagnostics() { return this.#patchDestroyDiagnostics ? { assertion: (expression, file, line) => this.assertDisplay(expression, file, line), trace: (level, text) => this.traceGraph(level, text) } : null; }
+    destroyDiagnostics() {
+        if (!this.#patchDestroyDiagnostics) return null;
+        if (this.#source && !this.#loadedDestroyCosts) {
+            const source = this.#source;
+            // 초기188칸 span 형태는 고정하고 실제 레코드만 선택된 비용 읽기에서 조회한다. 부분 JS 자산의 기존 검증 시점을 보존한다.
+            this.#loadedDestroyCosts = new Proxy(new Array(188).fill(undefined), { get: (target, key) => typeof key === 'string' && /^(0|[1-9]\d*)$/u.test(key) ? source.loadedTypeRecords[Number(key)] : Reflect.get(target, key), set: () => { throw new TypeError('최초 로딩 비용 view는 읽기 전용입니다'); } });
+        }
+        return { assertion: (expression, file, line) => this.assertDisplay(expression, file, line), trace: (level, text) => this.traceGraph(level, text), loadedCostTypes: this.#loadedDestroyCosts };
+    }
 
     // 장기 물리는 현재 Client 장치만 보관하며 실제 소진 전에는 덤프/대화상자를 실행하지 않는다. (2026-11-11 WB04-E298)
     bindAllocationDiagnostics(dump, tell) {
@@ -741,12 +863,14 @@ export class RawSurfaceStorage {
         this.sidLists.prepareGeneralWorld();
         // 일반 대여의 새 값 대입만 호환한다. 준비 대여/반납은 현재 공장 깊이·owner 목록을 보존한다.
         this.postPopState.resetForGeneralWorld();
+        this.postPopState.sharedSuppressed = this.#postPopDevices?.aiNotice ? () => this.ownerMode.challenge : null;
         // CPP의 같은 주소에 대한 fresh 값 대입만 복원한다. 현재 손실 좌표의 GameAux owner는 그대로 빌린다.
         const aux = this.#gameAux;
         Object.assign(this.deletionState, new SquidDeletionState(), {
             sharedLostX: { get value() { return aux.lostX; }, set value(value) { aux.lostX = value; } },
             sharedLostY: { get value() { return aux.lostY; }, set value(value) { aux.lostY = value; } },
         });
+        if (this.#deletionDevices?.unitLost) this.#restoreDeletionGlobals();
         // 기존 일반 World 의 새 장부 3×256 전체 0 의미만 유지한다(Native 의 각 255칸 부분 reset 과 구별).
         this.totalMade.localCounts.fill(0);
         this.totalMade.localSecondaryCounts.fill(0);

@@ -3228,3 +3228,12 @@ elecpj/tools/checking-refresh-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/checking-refresh.test.mjs text eol=lf
 elecpj/tests/fixtures/checking-refresh-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/checking-refresh-cpp-20261206.tsv.json text eol=lf
+
+# E1816 실제 장기 공통 삭제 관측/출처의 BYTE를 LF로 고정한다.
+elecpj/tools/common-deletion-probe.cpp text eol=lf
+elecpj/tools/common-deletion-oracle.mjs text eol=lf
+elecpj/tools/common-deletion-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/common-deletion.test.mjs text eol=lf
+elecpj/tests/fixtures/common-deletion-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/common-deletion-cpp-20261206.tsv.json text eol=lf
+webpj/www/core/raw-asset-deletion-vtables.js text eol=lf
