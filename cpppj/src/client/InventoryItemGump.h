@@ -59,6 +59,7 @@ public:
     void Draw(std::uint32_t token) const; // 실제43cdc0 장식만 그리며 아이콘은 자식이 그린다.
     std::uint32_t Handle(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second) const; // 실제43d4c0 전체다.
     std::uint32_t Affordable(o::Sid content) const; // 실제4af010의 비용float→현재SP→에디터 판정이다.
+    bool RightTarget(std::uint32_t token,ScreenPoint point) const; // 실제 입력 관문/자식 이미지 적중만 읽으며 생산/정보 메뉴는 실행하지 않는다.
 private:
     InventoryItemNode& Node(std::uint32_t token) const; // 같은 파생 저장소만 공급한다.
     GumpCreateNode& Base(std::uint32_t token) const; // 같은 실제 그림/TextGump 저장소다.

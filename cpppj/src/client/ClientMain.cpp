@@ -102,6 +102,7 @@
 #include <cerrno>
 #include <fstream>
 #include <iostream>
+#include <chrono> // 출력/게임 정지와 독립인 길게 누르기 실제 경과 시간이다.
 #include <sstream>
 #include <stdexcept>
 #include <vector>
@@ -115,6 +116,14 @@
 
 namespace netstorm::client {
 namespace {
+// 고정 검사 게임 시계와도 독립인 단조 벽시계 초다.
+double LongPressNow() { return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count(); }
+// 밀린 창 메시지도 실제 발생 시각으로 비교한다. DWORD 차이는 시스템 시각의 32비트 감김을 보존한다.
+double LongPressMessageNow() { return LongPressNow()-static_cast<DWORD>(GetTickCount()-static_cast<DWORD>(GetMessageTime()))/1000.0; }
+// 누락한 기본값을 파일에 쓰지 않고 현재 정수 설정만 빌린다.
+std::optional<int> LongPressConfig(o::ConfigInterface& config,std::string_view key) {
+    std::string value;config.ReadString(key,value);return ParseLongPressConfigInt(value);
+}
 // 새 품질 키는 정수 앞부분을 읽지 않고 정확한0/1만 인정하고 저장한다.
 int ReadFrameQuality(o::ConfigInterface& config) {
     std::string value;config.ReadString(kFrameQualityConfigKey,value); // 원본 치환은 유지하되1.5·1bad를 향상으로 읽지 않는다.
@@ -358,6 +367,8 @@ int Client::Run() {
         kInitialWindowWidth, kInitialWindowHeight, nullptr, nullptr, static_cast<HINSTANCE>(instance_), nullptr);
     if (!window) return 0;
     window_ = window;
+    // Windows 터치/펜이 같은 누름을 자체 우클릭으로 다시 합성하지 않게 게임 창에서만 끈다.
+    if (!SetPropW(window,L"MicrosoftTabletPenServiceProperty",reinterpret_cast<HANDLE>(static_cast<std::uintptr_t>(1)))) throw std::runtime_error("Windows 길게 누르기 창 속성 설정 실패");
     RECT windowRect{}, clientRect{};
     GetWindowRect(window, &windowRect);
     if (options_.edition==o::OriginalEdition::Patch1078) spGlobals_->Store().Initialize(); //004391ed의 실제 공통 SP 초기화이며 옵션/화면/구름/Session보다 먼저 같은 장기 SP를 구성한다.
@@ -1316,6 +1327,7 @@ bool Client::PumpMessages() {
 
 // 원본 00436020: 글자가 되는 키는 WM_CHAR에서 넣으므로 여기서는 건너뛴다.
 void Client::KeyEvent(NativeHandle windowHandle, unsigned message, std::uintptr_t wParam, std::intptr_t lParam) {
+    EmitLongPress(longPress_.Cancel()); // 키로 모드/정지/화면을 바꾸기 전에 원래 왼쪽 누름을 전달한다.
     const HWND window = static_cast<HWND>(windowHandle);
     if (imeComposing_ || wParam==VK_PROCESSKEY) {
         if (message==WM_KEYDOWN || message==WM_SYSKEYDOWN) { imeKeyConsumed_=true;imeKeyToken_=(std::uint64_t(static_cast<std::uint32_t>(GetMessageTime()))<<32)|(static_cast<std::uint32_t>(lParam)&0x01ffffffU); } // 같은 조합 키에서 TranslateMessage가 만든 지연 WM_CHAR도 삼킨다.
@@ -1338,6 +1350,7 @@ void Client::KeyEvent(NativeHandle windowHandle, unsigned message, std::uintptr_
 }
 // 원본 00436190: 글자 코드를 아래 비트에 넣는다.
 void Client::CharacterEvent(NativeHandle windowHandle, std::uintptr_t wParam,std::intptr_t lParam) {
+    EmitLongPress(longPress_.Cancel()); // 문자 단축키와 입력 모달 전환도 같은 순서로 보존한다.
     const auto keyToken=(std::uint64_t(static_cast<std::uint32_t>(GetMessageTime()))<<32)|(static_cast<std::uint32_t>(lParam)&0x01ffffffU); // 조합 종료 뒤 도착한 동일 키 문자도 버퍼 제출/삭제로 중복 실행하지 않는다.
     if (imeComposing_ || (imeKeyConsumed_ && imeKeyToken_==keyToken)) return;
     POINT cursor{};
@@ -1380,7 +1393,31 @@ InputEvent Client::Poll(std::uint32_t code) const {
     // 좌표는 화면 안으로 넣는다(0 ~ 폭, 0 ~ 높이).
     const auto point=screen_ ? screen_->ToLogicalPoint({cursor.x,cursor.y}) : ScreenPoint{cursor.x,cursor.y};
     const std::int32_t x=std::clamp<std::int32_t>(point.x,0,screenWidth_),y=std::clamp<std::int32_t>(point.y,0,screenHeight_);
-    return {result, x, y};
+    return {longPress_.FilterPoll(result), x, y};
+}
+
+// 실제 FIFO 크기/버림 정책은 기존 Push와 같다. 보류하지 않은 입력도 같은 경계를 쓴다.
+void Client::EmitLongPress(const LongPressTracker::Emits& events) {
+    for (const auto& event:events) input_.Push(event.code,event.x,event.y); // 한 누름에서 만든 사건 순서를 유지한다.
+}
+// 설정은 누름 때 고정하고 이후에는 실제 입력 문맥만 검사한다.
+void Client::ValidateLongPress() {
+    if (!longPress_.Pending()) return;
+    bool valid=active_ && menu_ && longPressContext_==menu_->LongPressContext(longPressOrigin_);
+    if (valid) { auto facts=menu_->LongPressAt(longPressOrigin_);facts.enabled=true;facts.physical=true;valid=DecideLongPress(facts).hold; }
+    if (!valid) EmitLongPress(longPress_.Cancel());
+}
+// 멈춘 포인터·창 밖 뗌도 확인하며 취소 조건은 시간 만료보다 먼저 판정한다.
+void Client::UpdateLongPress() {
+    if (!longPress_.Active()) return;
+    ValidateLongPress();
+    if (!longPress_.Active()) return;
+    POINT cursor{};GetCursorPos(&cursor);ScreenToClient(static_cast<HWND>(window_),&cursor);
+    const auto point=screen_ ? screen_->ToLogicalPoint({cursor.x,cursor.y}) : ScreenPoint{cursor.x,cursor.y};
+    EmitLongPress(longPress_.Move(point.x,point.y));
+    if (!(GetAsyncKeyState(VK_LBUTTON)&0x8000)) { longPressPolledRelease_=true;EmitLongPress(longPress_.LeftUp(point.x,point.y,ModifierBits()));return; }
+    if ((GetAsyncKeyState(VK_RBUTTON)|GetAsyncKeyState(VK_MBUTTON)|GetAsyncKeyState(VK_XBUTTON1)|GetAsyncKeyState(VK_XBUTTON2))&0x8000) EmitLongPress(longPress_.Cancel());
+    EmitLongPress(longPress_.Tick(LongPressNow()));
 }
 
 //00435ae0은 현재 등록 ID로 외부 설정 도구를 깨우며 응답을 기다린다.
@@ -1401,6 +1438,7 @@ std::intptr_t Client::HandleMessage(NativeHandle windowHandle, unsigned message,
     case WM_IME_ENDCOMPOSITION:
         imeComposing_=false;break; // 취소/확정 모두 미완성 본문을 편집 버퍼에 남기지 않는다.
     case WM_KILLFOCUS: {
+        EmitLongPress(longPress_.Cancel());
         if (imeComposing_) { const HIMC context=ImmGetContext(window);if (context) { ImmNotifyIME(context,NI_COMPOSITIONSTR,CPS_CANCEL,0);ImmReleaseContext(window,context); }imeComposing_=false; }break; // 다른 창으로 이동할 때 미완성 조합만 취소한다.
     }
     case WM_IME_COMPOSITION:
@@ -1421,10 +1459,12 @@ std::intptr_t Client::HandleMessage(NativeHandle windowHandle, unsigned message,
         KeyEvent(window, message, wParam, lParam);
         break;
     case WM_DESTROY:
+        RemovePropW(window,L"MicrosoftTabletPenServiceProperty"); // 게임 창이 소유한 터치/펜 속성을 마지막에 반납한다.
         if (options_.edition==o::OriginalEdition::Patch1078) static_cast<void>(CleanupNativeGameForExit()); // 원문의 현재 관문 뒤 기존 전체 State 정리를 공유한다.
         PostQuitMessage(0);
         break;
     case WM_SIZE:
+        EmitLongPress(longPress_.Cancel()); // 창 크기 변경 뒤에는 이전 좌표의 누름을 변환하지 않는다.
         clientWidth_ = LOWORD(lParam);
         clientHeight_ = HIWORD(lParam);
         if (screen_) screen_->SetActive(active_);
@@ -1432,11 +1472,13 @@ std::intptr_t Client::HandleMessage(NativeHandle windowHandle, unsigned message,
         break;
     case WM_DISPLAYCHANGE:
     case WM_DPICHANGED:
+        EmitLongPress(longPress_.Cancel());
         // 원본 독점 모드 복구와 달리 현대 Windows 모니터/DPI 변경은 같은 DIB의 출력/입력 범위만 갱신한다.
         if (screen_) screen_->RelayoutFullscreen();
         if (renderer_) renderer_->InvalidateAll();
         break;
     case WM_ACTIVATE:
+        if (LOWORD(wParam)==WA_INACTIVE) EmitLongPress(longPress_.Cancel());
         // 원본과 다른 borderless는 강제 최소화 없이 다른 앱에 커서를 반납한다.
         // 클릭으로 활성화됐으면 그 클릭은 게임 입력으로 넣지 않는다(제목 표시줄 클릭은 예외).
         activatedByClick_ = LOWORD(wParam) == WA_CLICKACTIVE && !nonClientClick_;
@@ -1462,6 +1504,7 @@ std::intptr_t Client::HandleMessage(NativeHandle windowHandle, unsigned message,
         return 1;
     case WM_ACTIVATEAPP:
         active_ = wParam != 0;
+        if (!active_) EmitLongPress(longPress_.Cancel());
         if (screen_) screen_->SetActive(active_);
         if (active_ && renderer_) renderer_->InvalidateAll();
         if (!active_) {
@@ -1516,6 +1559,14 @@ std::intptr_t Client::HandleMessage(NativeHandle windowHandle, unsigned message,
         // [원본] 창 모드에서 논리 팔레트를 다시 고르고 창을 다시 그리게 한다. 256색 화면에서만 뜻이 있다.
         if (screen_) InvalidateRect(window, nullptr, TRUE);
         return 1;
+    case WM_MOUSEMOVE: {
+        const ScreenPoint actual{static_cast<std::int16_t>(LOWORD(lParam)),static_cast<std::int16_t>(HIWORD(lParam))};const auto point=screen_ ? screen_->ToLogicalPoint(actual) : actual;
+        ValidateLongPress();EmitLongPress(longPress_.Tick(LongPressMessageNow()));EmitLongPress(longPress_.Move(point.x,point.y));break;
+    }
+    case WM_CANCELMODE:
+    case WM_CAPTURECHANGED:
+    case WM_XBUTTONDOWN:
+        EmitLongPress(longPress_.Cancel());break;
     case WM_LBUTTONDOWN:
     case WM_RBUTTONDOWN:
     case WM_MBUTTONDOWN:
@@ -1532,7 +1583,26 @@ std::intptr_t Client::HandleMessage(NativeHandle windowHandle, unsigned message,
         const std::uint32_t button = message == WM_LBUTTONUP || message == WM_LBUTTONDOWN ? InputCode::kLeftButton
             : message == WM_RBUTTONUP || message == WM_RBUTTONDOWN ? InputCode::kRightButton : InputCode::kMiddleButton;
         const ScreenPoint actual{static_cast<std::int16_t>(LOWORD(lParam)),static_cast<std::int16_t>(HIWORD(lParam))};const auto point=screen_ ? screen_->ToLogicalPoint(actual) : actual; // 캡처된 음수 좌표/확대 좌표를 signed로 유지한다.
-        input_.Push(button | ModifierBits() | (release ? InputCode::kRelease : 0u),point.x,point.y);
+        const auto modifiers=ModifierBits(); // 누름 시점의 수정 키를 보류 사건에도 그대로 보존한다.
+        if (button==InputCode::kLeftButton) {
+            if (!release) {
+                longPressPolledRelease_=false;const bool enabled=NormalizeLongPressEnabled(LongPressConfig(configuration_,kLongPressConfigKey));
+                auto facts=enabled && menu_ ? menu_->LongPressAt({button|modifiers,point.x,point.y}) : LongPressFacts{};
+                facts.enabled=enabled;facts.physical=true;
+                facts.otherButtonDown=(wParam&(MK_RBUTTON|MK_MBUTTON|MK_XBUTTON1|MK_XBUTTON2))!=0;
+                const auto decision=DecideLongPress(facts);longPressOrigin_={button|modifiers,point.x,point.y};longPressContext_=decision.hold ? menu_->LongPressContext(longPressOrigin_) : std::string{};
+                EmitLongPress(longPress_.LeftDown(point.x,point.y,modifiers,LongPressMessageNow(),decision,decision.hold ? NormalizeLongPressMs(LongPressConfig(configuration_,kLongPressMsConfigKey))/1000.0 : 0));
+            } else {
+                if (longPressPolledRelease_) { longPressPolledRelease_=false;break; }
+                ValidateLongPress();
+                EmitLongPress(longPress_.Move(point.x,point.y));
+                EmitLongPress(longPress_.Tick(LongPressMessageNow())); // 프레임 사이에 기준 시간을 넘어 뗀 경우도 경계를 지킨다.
+                EmitLongPress(longPress_.LeftUp(point.x,point.y,modifiers));
+            }
+        } else {
+            if (!release) EmitLongPress(longPress_.Cancel());
+            input_.Push(button|modifiers|(release ? InputCode::kRelease : 0U),point.x,point.y);
+        }
         break;
     }
     default:

@@ -202,6 +202,9 @@ public:
     void CloseHelp(); // Session 해제 전에 같은 창과 지연 삭제 큐를 정리한다.
     // 공통 기본 생성/가상 분배에서 현재 파생 노드를 직접 조회한다. 없는 토큰은 nullptr다.
     GumpCreateNode* Node(std::uint32_t token) const;
+    // 현재 파생 저장소로 끌기/문자 입력 제외와 오른쪽 태그 적중 여부를 조회한다.
+    bool LongPressExcluded(std::uint32_t token) const;
+    bool LongPressRightTag(std::uint32_t token,ScreenPoint point) const; // 오른쪽 태그 조각 위에서만 참이다.
     StoneButtonGumpNode* Button(std::uint32_t token) const;
     GumpBackgroundNode* Background(std::uint32_t token) const;
     // 공통 트리가 호출하는 실제 파생 가상 동작이다. 기본 노드에는 위임하지 않는다.

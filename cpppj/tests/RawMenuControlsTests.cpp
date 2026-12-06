@@ -136,6 +136,19 @@ TEST_CASE(RawMenuControls_OwnedHelpStringsDriveRealMenuAndRelease) {
     if (client.commands.size()==1) CHECK(client.commands[0][0]==0x02000017U && client.helpStrings.Resolve(client.commands[0][2]&0x0fffffffU)=="teleportViewHelp"); // 실제 클릭의 주제 토큰을 외부 문자열 고리에서 관측한다.
     client.buttons.KillGump(token);client.buttons.CleanupGumps();CHECK(client.menus->Report().find("raw_gump_help_strings\t6\n")!=std::string::npos);client.buttons.DisableProduction();CHECK(client.menus->Report().find("raw_gump_help_strings\t0\n")!=std::string::npos);
 }
+// 길게 누르기의 오른쪽 사건열이 실제 전용 Help 장치가 연결된 버튼의 기존 메뉴/주제를 연다.
+TEST_CASE(RawMenuControls_LongPressToOriginalHelpMenu) {
+    MenuClient client;client.EnableHelp();const auto token=client.buttons.ControlGump(0);
+    client.menus->SetHelpText(token,"Under");client.menus->SetHelpWord(token,"moneyGump");
+    const auto target=client.buttons.LongPressAt({30,20});CHECK(target.rightEffect && target.token==token);
+    LongPressTracker tracker;CHECK(tracker.LeftDown(30,20,0,0,{true,LongPressReason::UiTarget},1.5).empty());
+    CHECK(!client.buttons.HasCapture() && !client.menus->HasMenus());
+    for (const auto& event:tracker.Tick(1.5)) static_cast<void>(client.buttons.Event({event.code,event.x,event.y})); // 실제 원본 FIFO 소비와 같은 Gump 입력 분배다.
+    CHECK(client.menus->Point("Help").has_value() && client.menus->Point("Under").has_value());
+    CHECK(client.sounds==std::vector<std::string>{"opengump.wav"} && client.commands.empty() && tracker.LeftUp(30,20,0).empty());
+    const auto help=client.menus->Point("Help");if (help) client.Click(*help);
+    CHECK(client.commands.size()==1);if (client.commands.size()==1) CHECK(client.commands[0][0]==0x02000017U && client.helpStrings.Resolve(client.commands[0][2]&0x0fffffffU)=="moneyGumpHelp");
+}
 // 공통 setter의 빈 값/재설정/문자열 반납과 원문 LOOK/HELP 플래그의 비대칭을 검사한다.
 TEST_CASE(RawMenuControls_HelpSettersPreserveOriginalFlagsAndEmptyOwnership) {
     MenuClient client;client.EnableHelp();const auto token=client.menus->OpenHelp(0x61000001U);auto* node=client.menus->Node(token);CHECK(node);if (!node) return; // 실제 등록된 도움말 창의 같은 공통 필드를 사용한다.

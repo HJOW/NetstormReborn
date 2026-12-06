@@ -336,9 +336,7 @@ std::vector<GameMenuLanguage> DifficultyMenuChoices(std::int32_t current) {
 }
 // 키가 설정에 있을 때만 정수를 돌려준다. 값이 없으면 빈 값이며 기본값을 파일에 쓰지 않는다(길게 눌러 오른쪽 클릭 설정 읽기).
 std::optional<std::int32_t> ReadOptionalConfigInt(o::ConfigInterface& config,std::string_view key) {
-    constexpr auto kMissing=std::numeric_limits<std::int32_t>::min(); // 설정에 나올 수 없는 표식이다.
-    std::int32_t value=kMissing;config.ReadInt(key,value); // 키가 있으면 값이 바뀐다.
-    return value==kMissing ? std::nullopt : std::optional<std::int32_t>{value};
+    std::string value;config.ReadString(key,value);return ParseLongPressConfigInt(value); // 잘못된 문자열도 누락과 같은 기본값을 쓴다.
 }
 // 11.01: 메인 Options의 길게 눌러 오른쪽 클릭 토글 한 행이다. 누락은 기본 켜짐이고 number는 선택하면 저장할 다음 값이다.
 std::vector<GameMenuLanguage> LongPressToggleChoice(o::ConfigInterface& config) {
@@ -1993,7 +1991,29 @@ void UberGump::Event(InputEvent event) {
     }
 }
 // 네이티브 입력 큐의 버튼 사건과 폴링 좌표를 같은 Gump 판정기에 전달한다.
+// 조각·정지·모달 관문과 실제 오른쪽 객체 선택기를 공유한다.
+LongPressFacts UberGump::LongPressAt(InputEvent event) const {
+    LongPressFacts facts;const auto& drop=client_.GameplayGlobals()->cursor;
+    facts.pieceHeld=drop.lockDepth==0 && drop.preview!=0;facts.paused=client_.Paused();facts.captured=rawButtons_->HasCapture();facts.modal=!popup_.empty() || rawButtons_->CurrentDialog()!=0;
+    const auto ui=rawButtons_->LongPressAt({event.x,event.y});
+    if (ui.present) { facts.surface=LongPressSurface::Ui;facts.uiRightEffect=ui.rightEffect;facts.uiExcluded=ui.excluded;return facts; }
+    if (facts.modal || facts.paused) return facts;
+    if (world_ && userInput_ && state_.phase==ClientPhase::Mission && GumpControlInput::Contains(world_->MapView(),{event.x,event.y})) {
+        facts.surface=LongPressSurface::World;facts.inputMode=world_->InputMode();
+        if (!facts.pieceHeld && !facts.inputMode) { const auto force=(event.code&InputCode::kControl) && (client_.GameplayGlobals()->player.special || world_->Session().Editor()) ? 1U:0U;facts.pickedObject=world_->Pick({event.x,event.y},force)!=0; }
+    } else if (!world_ && editor_ && editor_->metaInput) {
+        const auto meta=editor_->metaInput->LongPressAt(event);facts.surface=meta.surface;facts.inputMode=meta.inputMode;facts.pickedObject=meta.pickedObject;facts.metaSailMenu=meta.metaSailMenu;
+    }
+    return facts;
+}
+// 같은 화면 위치에 새 객체/UI가 생겨도 이전 누름을 새 모달의 오른쪽 클릭으로 바꾸지 않는다.
+std::string UberGump::LongPressContext(InputEvent event) const {
+    const auto ui=rawButtons_->LongPressAt({event.x,event.y});std::ostringstream out;
+    out<<world_.get()<<':'<<editor_.get()<<':'<<static_cast<int>(state_.phase)<<':'<<popup_<<':'<<rawButtons_->CurrentDialog()<<':'<<client_.Paused()<<':'<<client_.GameplayGlobals()->selection.mode<<':'<<ui.token<<':'<<ui.serial;
+    return out.str();
+}
 bool UberGump::Input() {
+    client_.UpdateLongPress(); // 정지 포인터도 벽시계 기준으로 처리하고 아래 모든 물리 폴링과 큐를 일치시킨다.
     // 사건 순서를 유지한다. 첫 상태 전환만 다음 프레임에 예약된다.
     const auto mouse=PrepareGumpPointerBoundary(pointerBoundary_,static_cast<std::uint32_t>(client_.LanguageNumber()),
         [this](auto code) { return client_.Poll(code); },client_.Input()); // Alt/언어3 Ctrl·재진입 release를 같은 원본40칸 큐에 연결한다.

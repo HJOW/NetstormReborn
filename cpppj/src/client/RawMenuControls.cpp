@@ -801,6 +801,14 @@ void RawMenuControls::InvalidateHelpLanguage() { if (!impl_->helpWindow || !impl
 void RawMenuControls::CloseHelp() { if (const auto token=impl_->Reference(impl_->helpState.id)) impl_->common.lifetime.Kill(token);impl_->common.lifetime.Cleanup();impl_->common.changed(); } // Session보다 먼저 삭제한다.
 // 공통 생성과 분배는 별도 기본 노드 복사본을 만들지 않는다.
 GumpCreateNode* RawMenuControls::Node(std::uint32_t token) const { return impl_->Node(token); }
+// Slider의 화살표/손잡이도 같은 끌기 계열이고 문자 입력은 즉시 반응을 유지한다.
+bool RawMenuControls::LongPressExcluded(std::uint32_t token) const {
+    return impl_->sliders.contains(token) || impl_->arrows.contains(token) || impl_->thumbs.contains(token) || (impl_->textEntries && impl_->textEntries->Node(token));
+}
+// 오른쪽 태그가 있는 텍스트의 실제 조각 위에서만 보류한다.
+bool RawMenuControls::LongPressRightTag(std::uint32_t token,ScreenPoint point) const {
+    return impl_->titles.contains(token) && impl_->titleWidgets->HasRightTagAt(token,point);
+}
 // 스크롤 화살표도 같은 ButtonGump 상태를 사용한다.
 StoneButtonGumpNode* RawMenuControls::Button(std::uint32_t token) const { if (auto* node=Find(impl_->helpButtons,token)) return node;return Find(impl_->arrows,token); }
 // 메뉴·장식·손잡이의 실제 배경을 반환한다.

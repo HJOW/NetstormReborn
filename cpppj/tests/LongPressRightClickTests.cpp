@@ -1,6 +1,8 @@
 // 길게 눌러 오른쪽 클릭(CP-LPRC-1)의 설정 정규화와 보류 판정을 창·게임 없이 검사한다.
 #include "TestSupport.h"
 #include "client/LongPressRightClick.h"
+#include "client/InputEvent.h" // 실제 큐/폴링과 같은 비트로 사건열을 검사한다.
+#include <limits>
 #include <string>
 
 using namespace netstorm::client;
@@ -32,6 +34,14 @@ TEST_CASE(LongPress_NormalizeMs) {
     CHECK(NormalizeLongPressMs(std::nullopt)==1500);
     for (const int bad:{0,500,999,1001,1250,3500,3001,-1500,100000}) CHECK(NormalizeLongPressMs(bad)==1500); // 범위 밖/500의 배수가 아닌 값이다.
     CHECK(kLongPressMsChoices.front()==1000 && kLongPressMsChoices.back()==3000 && kLongPressDefaultMs==1500 && kLongPressMoveTolerance==8);
+}
+// 실제 Config의 값 변경 반환에 의존하지 않고 0과 잘못된 문자열을 구별한다.
+TEST_CASE(LongPress_ConfigStringParsing) {
+    CHECK(ParseLongPressConfigInt("0")==0 && !NormalizeLongPressEnabled(ParseLongPressConfigInt("0")));
+    CHECK(ParseLongPressConfigInt("2500")==2500 && NormalizeLongPressMs(ParseLongPressConfigInt("2500"))==2500);
+    for (const auto text:{"","no","0bad","1.5","-1","+0"," 0","1500 ","99999999999999999999999"}) { // 누락·무효 문자열은 기본값으로 읽는다.
+        CHECK(!ParseLongPressConfigInt(text));CHECK(NormalizeLongPressEnabled(ParseLongPressConfigInt(text)));CHECK(NormalizeLongPressMs(ParseLongPressConfigInt(text))==1500);
+    }
 }
 
 // 일반 조건(설정·입력 출처·다른 버튼·조각·캡처)은 좌표의 대상보다 앞서 즉시 전달로 정한다.
@@ -93,4 +103,75 @@ TEST_CASE(LongPress_ParseTargets) {
 // 메뉴 문구는 영어 번역 키 형식이다.
 TEST_CASE(LongPress_TimeLabels) {
     CHECK(LongPressTimeLabel(1000)=="1.0 sec" && LongPressTimeLabel(1500)=="1.5 sec" && LongPressTimeLabel(2000)=="2.0 sec" && LongPressTimeLabel(2500)=="2.5 sec" && LongPressTimeLabel(3000)=="3.0 sec");
+}
+
+// 기능을 끄면 누름 시점·좌표·수정 키·뗌 사건열을 지연 없이 보존한다.
+TEST_CASE(LongPress_TrackerDisabledSequence) {
+    LongPressTracker tracker;
+    const auto down=tracker.LeftDown(10,20,InputCode::kControl,5,{false,LongPressReason::Disabled},1.5);
+    CHECK(down.size()==1 && down[0].code==(InputCode::kLeftButton|InputCode::kControl) && down[0].x==10 && down[0].y==20);
+    CHECK(!tracker.Active() && tracker.Tick(100).empty() && tracker.Move(200,300).empty());
+    const auto up=tracker.LeftUp(200,300,InputCode::kShift);
+    CHECK(up.size()==1 && up[0].code==(InputCode::kLeftButton|InputCode::kRelease|InputCode::kShift) && up[0].x==200 && up[0].y==300);
+}
+// 짧은 클릭도 원래 누름 좌표와 수정 키를 복원한다.
+TEST_CASE(LongPress_TrackerShortClick) {
+    LongPressTracker tracker;
+    CHECK(tracker.LeftDown(10,20,InputCode::kControl,10,{true,LongPressReason::ObjectTarget},1.5).empty());
+    CHECK(tracker.Pending() && tracker.Tick(11.499).empty());
+    CHECK(tracker.Move(18,12).empty()); // 정확히 허용치만큼 이동한 경우다.
+    const auto up=tracker.LeftUp(18,12,0);
+    CHECK(up.size()==2 && up[0].code==(InputCode::kLeftButton|InputCode::kControl) && up[0].x==10 && up[0].y==20);
+    CHECK(up[1].code==(InputCode::kLeftButton|InputCode::kRelease) && up[1].x==18 && up[1].y==12 && !tracker.Active());
+}
+// 선택한 다섯 기한마다 바로 전에는 보류하고 경계에 정확히 한 번만 오른쪽 클릭을 낸다.
+TEST_CASE(LongPress_TrackerTimeBoundaries) {
+    for (const int milliseconds:kLongPressMsChoices) { // 모든 Options 기한을 같은 상태기계로 확인한다.
+        LongPressTracker tracker;const double seconds=milliseconds/1000.0;
+        CHECK(tracker.LeftDown(11,22,InputCode::kAlt|InputCode::kShift,0,{true,LongPressReason::UiTarget},seconds).empty());
+        CHECK(tracker.Tick(seconds-0.000001).empty());
+        const auto click=tracker.Tick(seconds);
+        CHECK(click.size()==2 && click[0].code==(InputCode::kRightButton|InputCode::kAlt|InputCode::kShift));
+        CHECK(click[1].code==(click[0].code|InputCode::kRelease) && click[0].x==11 && click[1].y==22);
+        CHECK(tracker.HidesLeft() && !tracker.Pending() && tracker.Tick(seconds+100).empty());
+        CHECK(tracker.Move(100,200).empty() && tracker.Cancel().empty() && tracker.LeftUp(100,200,0).empty() && !tracker.Active());
+    }
+}
+// 허용치를 넘으면 즉시 원래 누름을 내고 이후 이동/기한에서 다시 변환하지 않는다.
+TEST_CASE(LongPress_TrackerMovementCancels) {
+    for (const auto delta:{-9,9}) { // 가로/세로와 양방향 모두 같은 경계를 따른다.
+        for (const bool vertical:{false,true}) {
+            LongPressTracker tracker;tracker.LeftDown(0,0,0,0,{true,LongPressReason::ObjectTarget},1.5);
+            const auto moved=tracker.Move(vertical ? 0:delta,vertical ? delta:0);
+            CHECK(moved.size()==1 && moved[0].code==InputCode::kLeftButton && moved[0].x==0 && moved[0].y==0);
+            CHECK(!tracker.HidesLeft() && tracker.Tick(10).empty());
+            CHECK(tracker.LeftUp(0,0,0).size()==1);
+        }
+    }
+    LongPressTracker extreme;extreme.LeftDown(std::numeric_limits<int>::min(),0,0,0,{true,LongPressReason::ObjectTarget},1.5);
+    CHECK(extreme.Move(std::numeric_limits<int>::max(),0).size()==1); // 차이 계산 넘침 회귀다.
+}
+// 다른 버튼/포커스/문맥 취소는 원래 누름을 한 번 내고 물리 뗌을 유지한다.
+TEST_CASE(LongPress_TrackerCancellation) {
+    LongPressTracker tracker;tracker.LeftDown(10,20,InputCode::kShift,0,{true,LongPressReason::UiTarget},1.5);
+    const auto cancelled=tracker.Cancel();CHECK(cancelled.size()==1 && cancelled[0].code==(InputCode::kLeftButton|InputCode::kShift));
+    CHECK(tracker.Cancel().empty() && tracker.Tick(10).empty() && tracker.LeftUp(30,40,0).size()==1);
+    CHECK(tracker.LeftDown(30,40,0,20,{true,LongPressReason::UiTarget},1.5).empty() && tracker.Pending());
+}
+// 보류/우클릭 변환 중에만 왼쪽 폴링의 누름/지난 누름 비트를 숨기며 다른 키는 보존한다.
+TEST_CASE(LongPress_TrackerPollingAgreement) {
+    const auto physical=InputCode::kLeftButton|InputCode::kPressedSince|InputCode::kOutside;
+    LongPressTracker tracker;CHECK(tracker.FilterPoll(physical)==physical);
+    tracker.LeftDown(0,0,0,0,{true,LongPressReason::ObjectTarget},1.5);
+    CHECK(tracker.FilterPoll(physical)==(InputCode::kLeftButton|InputCode::kRelease|InputCode::kOutside));
+    CHECK(tracker.FilterPoll(InputCode::kRightButton|InputCode::kPressedSince)==(InputCode::kRightButton|InputCode::kPressedSince));
+    tracker.Tick(1.5);CHECK(tracker.FilterPoll(physical)&InputCode::kRelease);
+    tracker.LeftUp(0,0,0);CHECK(tracker.FilterPoll(physical)==physical);
+}
+// 대상 판정이 거절한 합성 입력/조각/빈 땅은 즉시 왼쪽 클릭으로 전달한다.
+TEST_CASE(LongPress_TrackerRejectedTargetsImmediate) {
+    for (const auto reason:{LongPressReason::Synthetic,LongPressReason::PieceHeld,LongPressReason::NotTarget,LongPressReason::ExcludedUi}) { // 변환 제외마다 사건 시점이 같다.
+        LongPressTracker tracker;const auto down=tracker.LeftDown(1,2,0,0,{false,reason},1.5);
+        CHECK(down.size()==1 && down[0].code==InputCode::kLeftButton && !tracker.Active() && tracker.Tick(10).empty());
+    }
 }

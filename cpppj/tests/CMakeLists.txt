@@ -4138,3 +4138,7 @@ target_sources(netstorm_tests PRIVATE LongPressRightClickTests.cpp)
 add_executable(netstorm_long_press_tests FocusedTestMain.cpp LongPressRightClickTests.cpp ../src/client/LongPressRightClick.cpp)
 target_include_directories(netstorm_long_press_tests PRIVATE ../src)
 netstorm_apply_compiler_options(netstorm_long_press_tests)
+# CP-LPRC-3: 실제 UI 도움말/생산 적중과 기존 입력 원문 회귀를 창 없이 연결한다.
+add_executable(netstorm_long_press_ui_tests FocusedTestMain.cpp LongPressUiTests.cpp InventoryItemGumpTests.cpp RawButtonControlsTests.cpp)
+target_link_libraries(netstorm_long_press_ui_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_long_press_ui_tests)

@@ -27,6 +27,7 @@ public:
     std::uint32_t Construct(); //0043e640/예산0043e490의 전체 생성만 한다. 추가 도킹/즉시 생산 동기화를 섞지 않는다.
     void Resize(int screenHeight); // 기존 하단80 예약을 유지하며 같은 패널을 새 화면 높이에 재부착한다. 같은 높이는 수명을 바꾸지 않는다.
     GumpCreateNode* Node(std::uint32_t token) const; // 같은 실제 파생 주소다.
+    bool LongPressRightTarget(std::uint32_t token,ScreenPoint point) const; // 생산 아이콘의 실제 이미지 적중/입력 관문을 조회한다.
     GumpBackgroundNode* Background(std::uint32_t token) const; // 같은 배경 자식이다.
     void Attach(std::uint32_t token,float x,float y,std::uint32_t parent,std::uint32_t mode); // 실제 파생 부착이다.
     std::uint32_t Handle(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second); // 실제 격자/항목/생산 사건이다.

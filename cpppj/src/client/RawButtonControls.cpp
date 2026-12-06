@@ -551,6 +551,30 @@ std::uint32_t RawButtonControls::HandleGump(std::uint32_t token,std::uint32_t ev
 }
 // 커서 Query의465ed0은 전체 자식 선택466020과 달리 루트 직계 자식만 검사한다.
 std::uint32_t RawButtonControls::PickGump(ScreenPoint point) const { return impl_->events->PickTopLevel(point); }
+// 실제 사건처럼 자식부터 보며 입력 처리기는 호출하지 않는다. 최상위 HUD 아래 생산 아이콘도 검사한다.
+LongPressUiTarget RawButtonControls::LongPressAt(ScreenPoint point) const {
+    auto& s=*impl_;const auto root=s.life.currentDialog ? s.life.currentDialog : PickGump(point);
+    if (!root) return {};
+    std::size_t visits{}; // 손상된 트리의 순환/한도 초과만 거부한다.
+    const auto visit=[&](auto&& self,std::uint32_t token)->LongPressUiTarget { // 자식 우선 조회이며 부모 도움말은 자식이 소비하지 않을 때만 선택한다.
+        if (++visits>kGumpRegistryCapacity) throw std::runtime_error("길게 누르기 UI 트리 순환/한도 초과");
+        const auto* node=s.Node(token);if (!node || !(node->flags&1U) || (node->flags&0x10000U)) return {};
+        const bool inside=GumpControlInput::Contains(s.collection->Bounds(token),point);
+        if (!inside && !(node->flags&0x20U)) return {};
+        if (inside && s.menus && s.menus->LongPressExcluded(token)) return {true,false,true,token,node->serial};
+        for (auto child=node->child;child;child=s.Node(child)->next) { // 원래 입력 분배와 같은 자식 순서로 오른쪽 동작을 찾는다.
+            const auto result=self(self,child);if (result.token) return result;
+        }
+        if (!inside || !(node->flags&0x200U)) return {};
+        if (auto* production=s.ProductionOwner(token);production && production->LongPressRightTarget(token,point)) return {true,true,false,token,node->serial};
+        const auto stone=s.stones.find(token);const auto* button=stone!=s.stones.end() ? stone->second.get() : (s.menus ? s.menus->BaseButton(token) : nullptr);
+        if (button && (button->buttonFlags&1U)) return {true,false,false,token,node->serial};
+        if (node->alternateTextPointer || (s.menus && s.menus->LongPressRightTag(token,point))) return {true,true,false,token,node->serial};
+        if (button) return {true,false,false,token,node->serial}; // 도움말 없는 오른쪽 버튼 통지는 부모 도움말로 넘기지 않는다.
+        return {};
+    };
+    auto result=visit(visit,root);result.present=true;return result;
+}
 // 같은 등록표/수명/현재 노드로4651b0을 호출하며 성공 처리기의 DWORD를 토큰으로 대체하는 원본 계약을 유지한다.
 std::uint32_t RawButtonControls::DispatchGump(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second,bool includeHidden) const {
     if (!token || !impl_->Node(token)) throw std::out_of_range("현재 재귀 Gump 처리 대상 없음");

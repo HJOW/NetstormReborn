@@ -7,6 +7,7 @@
 #include "client/RegisteredMessages.h" // 같은 Client의 등록 ID/도구 상태를 월드와 분리해 보유한다.
 #include "client/GameAssets.h"
 #include "client/InputEvent.h"
+#include "client/LongPressRightClick.h" // 창 물리 입력만 변환하는 Client 수명 상태다.
 #include "client/Screen.h"
 #include "client/Renderer.h"
 #include "client/Cursor.h"
@@ -195,6 +196,8 @@ public:
 
     // 원본 FUN_00452e00: 키·버튼의 현재 상태와 커서 위치를 읽는다. code는 가상 키를 16비트 민 값이다.
     InputEvent Poll(std::uint32_t code) const;
+    // 매 입력 프레임에서 보류 문맥·포인터·물리 뗌과 단조 벽시계 기한을 확인한다.
+    void UpdateLongPress();
 
     Screen& GetScreen();
     void RunInitialTitleBitmaps(); // 실제State42의GIF/표시/입력대기/반납부모다.
@@ -446,6 +449,12 @@ private:
     bool sceneVisible_{};
     // input_: 처리할 입력 또는 입력 분배기.
     InputQueue input_;
+    LongPressTracker longPress_; // 보류 중인 물리 누름이며 합성 입력 큐는 이 상태를 거치지 않는다.
+    InputEvent longPressOrigin_; // 누름 때의 좌표·수정 키로 판정 문맥을 재확인한다.
+    std::string longPressContext_; // 월드·모달·선택/UI 교체를 구별하는 최초 문맥이다.
+    void EmitLongPress(const LongPressTracker::Emits& events); // 변환 사건을 같은 원본 FIFO에 순서대로 넣는다.
+    void ValidateLongPress(); // 보류 문맥 취소를 프레임 확인과 실제 뗌 메시지에서 공유한다.
+    bool longPressPolledRelease_{}; // 창 밖 물리 뗌을 폴링으로 이미 소비했을 때 늦은 뗌 메시지만 중복 제거한다.
     bool imeComposing_{}; // 미완성 IME 조합이 BYTE 편집 버퍼/게임 단축키를 변경하지 않게 한다.
     bool imeKeyConsumed_{}; // 아래 식별자가 실제 조합 키에서 작성되었는지 구별한다.
     std::uint64_t imeKeyToken_{}; // 조합을 끝낸 Enter/Backspace의 동일 WM_CHAR를 시간/scan/repeat로 구별한다.

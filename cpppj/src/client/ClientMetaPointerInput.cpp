@@ -99,6 +99,18 @@ struct ClientMetaPointerInput::Impl { //같은 실제 저장소의 원본 처리
 ClientMetaPointerInput::ClientMetaPointerInput(Client& client,RawCampaignSession& session,RawCampaignFactoryDisplay& display,RawMenuControls& menus,std::function<ScreenRect()> view,std::function<std::uint32_t()> hide,std::function<void(std::string_view)> tell):impl_(std::make_unique<Impl>(client,session,display,menus,std::move(view),std::move(hide),std::move(tell))) {} //같은 현재 소유자의 원본 몸체를 한 번 조립한다.
 ClientMetaPointerInput::~ClientMetaPointerInput()=default; //비소유 Session 참조는 바깥 owner가 먼저 해제하지 않아야 한다.
 bool ClientMetaPointerInput::Event(InputEvent event) { return impl_->Event(event); } //실제 동일 입력 몸체에 위임한다.
+// 오른쪽 입력과 같은 Ctrl 강제/known/challenge/참가자 관문을 조회한다.
+LongPressFacts ClientMetaPointerInput::LongPressAt(InputEvent event) const {
+    auto& s=*impl_;LongPressFacts facts;
+    if (!GumpControlInput::Contains(s.view(),{event.x,event.y})) return facts;
+    facts.surface=LongPressSurface::Meta;facts.inputMode=s.Game().selection.mode;
+    const auto& drop=s.session.CursorDropSettings();facts.pieceHeld=drop.lockDepth==0 && drop.preview!=0;
+    if (s.client.Paused() || facts.inputMode) return facts;
+    const auto force=(event.code&InputCode::kControl) && (s.Game().player.special || s.Game().world.editor) ? 1U:0U;
+    facts.pickedObject=s.Valid(s.Pick(event,force));
+    facts.metaSailMenu=s.session.Core().ownerMode.challenge && s.Game().player.playerKnown && !Read(s.client.ChallengeGlobals()->Participant(s.Game().player.battleOwner),0xa4);
+    return facts;
+}
 void ClientMetaPointerInput::Poll(InputEvent pointer) { impl_->Poll(pointer); } //별도 프레임/통신 진행 없이 현재 포인터만 위임한다.
 void ClientMetaPointerInput::ResetSelection() { static_cast<void>(impl_->selection->Select(0,0,0)); } //정지 중에도 원문의 enabled/demo·정리·가상 통지 순서를 유지한다.
 void ClientMetaPointerInput::CenterOn(std::uint32_t sid) { impl_->CenterOn(sid); } //카메라 저장소를 복사하거나 별도 월드를 만들지 않는다.

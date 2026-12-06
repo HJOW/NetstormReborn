@@ -104,6 +104,20 @@ TEST_CASE(InventoryItemGump_Native132) {
     CHECK(count==132);
 }
 
+// 보류 판정은 항목의 실제 이미지 적중과 입력 관문만 읽고 생산/정보 통지는 실행하지 않는다.
+TEST_CASE(InventoryItemGump_LongPressRightTargetHasNoCommands) {
+    ItemScene scene;scene.item.child=kBorn;scene.bases[kBorn]={};scene.bases[kBorn].command=3;scene.item.requireImageHit=1;
+    bool hit=true,opened=false; // 현재 이미지와 지식 창 관문이다.
+    scene.hooks.local=[](auto,auto,auto,auto) { return std::array<float,2>{3,4}; };
+    scene.hooks.imageHit=[&](auto,float x,float y) { CHECK(x==3 && y==4);return hit ? 1U:0U; };
+    scene.hooks.knowledgeOpen=[&] { return opened ? 1U:0U; };
+    scene.hooks.forward=[](auto,auto,auto,auto)->std::uint32_t { CHECK(false);return 0; }; // 조회에서 명령을 보내면 실패한다.
+    scene.hooks.about=[](auto,auto,auto)->std::uint32_t { CHECK(false);return 0; };
+    InventoryItemGump item(scene.pool,scene.State(),scene.hooks);const auto before=EncodeItem(scene.item);
+    CHECK(item.RightTarget(kItem,{10,20}));hit=false;CHECK(!item.RightTarget(kItem,{10,20}));
+    hit=true;opened=true;CHECK(!item.RightTarget(kItem,{10,20}));opened=false;scene.disabled=1;CHECK(!item.RightTarget(kItem,{10,20}));
+    CHECK(before==EncodeItem(scene.item));
+}
 // 실제 자산의 전체 패턴 측정→이미지 자식→현재 트리/적중→같은 내용물SID 전달을 검사한다.
 TEST_CASE(InventoryItemGump_ActualAssetsTreePixelsAndClick) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078).game;

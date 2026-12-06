@@ -1,6 +1,7 @@
 // UberGump의 돌 버튼 입력을 복원된 Gump 트리/수명/캡처/프레임 처리기로 연결한다.
 #pragma once
 #include "client/Gump.h"
+#include "client/LongPressRightClick.h" // 입력 실행 없는 도움말 대상 조회 값이다.
 #include "client/GumpVisual.h"
 #include "client/GumpBackground.h"
 #include "o/RiftType.h"
@@ -147,6 +148,8 @@ public:
     std::uint32_t HandleGump(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second);
     // 00465ed0: 루트 직계 자식만 현재 화면 경계/visible/dead/signed 깊이로 고른다. 월드 영역은0이다.
     std::uint32_t PickGump(ScreenPoint point) const;
+    // 현재 모달/최상위 UI 안에서 자식 우선으로 길게 누르기 대상과 제외 대상을 조회한다.
+    LongPressUiTarget LongPressAt(ScreenPoint point) const;
     // 004651b0: 자식 우선의 필터/가상 처리를 실행하고 성공한 Gump 토큰을 반환한다.
     // 직접 가상 반환이 필요한 커서 허용 플래그/수신은 HandleGump를 사용한다.
     std::uint32_t DispatchGump(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second,bool includeHidden=false) const;

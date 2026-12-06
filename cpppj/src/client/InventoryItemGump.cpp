@@ -1,5 +1,6 @@
 // 원본 항목은 부착 뒤 자식을 다시 만들고 실제 내용물 flags·품질·수량을 현재 시점에 읽는다.
 #include "client/InventoryItemGump.h"
+#include "client/InputEvent.h" // 조회도 실제 오른쪽 버튼 사건 코드로 로컬 좌표를 구한다.
 #include <bit>
 #include <cmath>
 #include <stdexcept>
@@ -80,6 +81,17 @@ void InventoryItemGump::Draw(std::uint32_t token) const {
     Need(hooks_.background)({Add(point.x,3),Add(point.y,3),Ftol(static_cast<double>(point.x)+node.baseWidth),Ftol(static_cast<double>(point.y)+node.baseHeight)},0x100000,state_.backgroundType,state_.backgroundFrame);
 }
 // 사건을 로컬 좌표로 먼저 바꾸고 현재 지식/입력 관문을 읽는다.
+bool InventoryItemGump::RightTarget(std::uint32_t token,ScreenPoint screen) const {
+    const auto& node=Node(token);if (Need(hooks_.knowledgeOpen)() || state_.inputDisabled) return false;
+    const auto point=Need(hooks_.local)(token,InputCode::kRightButton,static_cast<std::uint32_t>(screen.x),static_cast<std::uint32_t>(screen.y));
+    std::unordered_set<std::uint32_t> visited; // 원래 항목 입력과 같은 자식 순환 검사를 유지한다.
+    for (auto child=node.child;child;child=Base(child).next) { // 자식 이미지의 실제 투명 픽셀 적중 조건을 공유한다.
+        if (!visited.insert(child).second) throw std::logic_error("생산 항목 자식 순환");
+        if (!node.requireImageHit || (Base(child).command==3 && Need(hooks_.imageHit)(child,point[0],point[1]))) return true;
+    }
+    return false;
+}
+// 원래 사건 실행은 부작용 없는 조회와 별도로 유지한다.
 std::uint32_t InventoryItemGump::Handle(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second) const {
     auto& node=Node(token);const auto point=Need(hooks_.local)(token,event,first,second);if (Need(hooks_.knowledgeOpen)() || state_.inputDisabled) return 0;const auto code=event&0x03ffffffU;
     if (code==kRepeat) { if (state_.lastType==Word(pool_.Slot(Content(node.content)),18)) return Need(hooks_.forward)(token,kChoose,node.content,node.serial);return 0; }

@@ -110,6 +110,8 @@ public:
     // 004bc890/004bc930/CD 004b5e70/004b7e70: 파생 표→현재 소유 버퍼 소멸/free/포인터 0→기본 scalar 소멸이다.
     // 빌린 버퍼는 포인터도 그대로 보존한다. 자식 Slider 삭제는 기존 자식 우선 Destroy가 맡는다.
     std::uint32_t DeleteScalar(std::uint32_t token,std::uint32_t flags) const;
+    // 오른쪽 태그 플래그와 현재 표시 조각의 적중만 읽고 사건/태그 통지는 실행하지 않는다.
+    bool HasRightTagAt(std::uint32_t token,ScreenPoint point) const;
 private:
     // 기본/파생/Slider의 동일 주소와 실제 도달 토큰을 검사한다.
     ScrollingTextGumpNode& Node(std::uint32_t token) const;

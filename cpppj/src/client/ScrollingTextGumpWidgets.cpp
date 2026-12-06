@@ -5,6 +5,10 @@
 #include <stdexcept>
 
 namespace netstorm::client {
+// 빈 글자 영역을 오른쪽 태그 대상으로 오인하지 않도록 실제 조각 적중을 공유한다.
+bool ScrollingTextGumpWidgets::HasRightTagAt(std::uint32_t token,ScreenPoint point) const {
+    return (Node(token).textFlags&16U) && Hit(token,static_cast<std::uint32_t>(point.x),static_cast<std::uint32_t>(point.y))!=0;
+}
 namespace {
 // 두 PE 다중 줄 가상 표와 생성 요청 크기·기본 버퍼/Slider 크기다. 주소는 실행 포인터가 아닌 근거 식별자다.
 constexpr std::uint32_t kVtable=0x51454c,kCdVtable=0x505d80;

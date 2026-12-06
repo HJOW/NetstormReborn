@@ -1,6 +1,6 @@
 # 왼쪽 길게 누르기 → 오른쪽 클릭(LPRC) 공통 계약 — 2026-12-06 사용자 요구
 
-**상태: CP-LPRC-1(단위1450)·CP-LPRC-2(단위1451) 완료(2026-12-06). 순수 판정·설정 정규화·메인 Options 메뉴와 6개 언어 번역은 cpppj에 구현·검사했고(2.4~2.5절), 입력 변환·실제 대상별 GUI 확인은 CP-LPRC-3~4가 남았다. dotnetpj·webpj·elecpj는 미착수.** 이 문서는 네 판본이 따를 공통 계약과 등록 시점의 코드 대응 위치를 적는다. cpppj가 CP-LPRC-1~4에서 먼저 구현하며 확정값(설정 키·라벨·이동 허용치·UI 제외 목록)으로 이 문서를 갱신하고, DN·WB·EL은 그 확정값을 따른다. 작업 체크는 [LEFT_JOBS.md 0.13](../LEFT_JOBS.md#long-press-right-click)·[LEFT_JOBS.dotnetpj.md 0.8](../LEFT_JOBS.dotnetpj.md#long-press-right-click)·[LEFT_JOBS.webpj.md 0.10](../LEFT_JOBS.webpj.md#long-press-right-click)에 있다.
+**상태: CP-LPRC-1~3(단위1450~1452) 완료(2026-12-06). 순수 판정·설정·6개 언어 Options와 입력 변환을 구현·검사했고(2.4~2.6절), CP-LPRC-4 실제 대상별 GUI 확인은 전경 창 확보 실패로 남았다. dotnetpj·webpj·elecpj는 미착수.** 이 문서는 네 판본이 따를 공통 계약과 등록 시점의 코드 대응 위치를 적는다. cpppj가 CP-LPRC-1~4에서 먼저 구현하며 확정값(설정 키·라벨·이동 허용치·UI 제외 목록)으로 이 문서를 갱신하고, DN·WB·EL은 그 확정값을 따른다. 작업 체크는 [LEFT_JOBS.md 0.13](../LEFT_JOBS.md#long-press-right-click)·[LEFT_JOBS.dotnetpj.md 0.8](../LEFT_JOBS.dotnetpj.md#long-press-right-click)·[LEFT_JOBS.webpj.md 0.10](../LEFT_JOBS.webpj.md#long-press-right-click)에 있다.
 
 ## 1. 요구와 사용자 결정
 
@@ -86,6 +86,16 @@
 | 저장·기본값 | 선택했을 때만 `longPressRightClick`·`longPressRightClickMs`를 `options.cfg`에 저장한다. 시작 때 기본값을 쓰지 않는다. 누락·무효 값은 읽을 때 정규화한다(켜짐·1500). Reset All 뒤 켜짐·1.5초다. |
 | 보조 Options | CD/호스트 보조 Options(`UberGump.cpp` `popup_=="options"`)에는 넣지 않는다. 그 메뉴에는 Difficulty·Language·Frame Output도 없고 CD 10.72 실행 복원은 D1 보류다. 재개하면 같은 두 Tell 명령으로 행을 더한다. |
 
+### 2.6 CP-LPRC-3 입력 변환 계약(2026-12-06, 단위1452)
+
+cpppj 구현·검사·제한은 [CP1452](exe/cpp-long-press-input-1452-20261206.md)에 있다. CP-LPRC-4의 대상별 실제 입력 검증은 아직 남았다.
+
+- 상태기계는 최초 좌표·수정 키·기한을 고정한다. 짧게 뗌은 왼쪽 누름/뗌, 취소는 왼쪽 누름 즉시 전달, 만료는 오른쪽 누름/뗌과 뒤 왼쪽 뗌 소비다. 변환 전후 왼쪽 폴링의 누름/지난 누름을 숨기고, 취소 뒤에는 다시 보류하지 않는다.
+- UI 조회는 최상위 UI/모달 내부의 **자식 우선** 적중을 검사한다. 2.4절의 최상위 Pick 결과만 부모 방향으로 보는 초기 설명을 보완한다. 비활성 버튼·Slider/화살표/손잡이·문자 입력은 제외하며 생산 항목은 원래 입력 관문/이미지 적중, 오른쪽 태그는 실제 글자 조각 적중까지 읽는다. 조회가 입력/명령을 실행해서는 안 된다.
+- 누름 중 월드·모달·팝업·정지·선택 모드·UI 토큰/생성 일련번호가 바뀌면 취소한다. 설정 변경은 다음 누름부터 적용한다. 창 크기/DPI 변경·포커스/캡처 상실도 취소다.
+- 설정 문자열 전체가 부호 없는 정수일 때만 정규화 함수에 전달한다. 빈 값·부호·공백·뒤 글자·넘침은 기본값으로 읽는다. 예: `0`은 꺼짐, `0bad`는 기본 켜짐이다. 기존 원문 정수 파서의 앞부분 숫자 해석은 새 두 설정에 사용하지 않는다.
+- 순수 17사례와 실제 UI 12사례는 각 프로젝트가 이식할 수 있는 검사 기준이다. 실제 물리 입력·대상별 GUI 검증은 별도로 완료해야 한다. D11 보류는 유지한다.
+
 ## 3. 등록 시점의 대응 위치(2026-12-06 조사)
 
 줄 번호는 등록 시점 기준이다. 착수 때 다시 확인한다.
@@ -106,7 +116,7 @@
 | 변환하지 않을 합성 입력 | `client/ModInputBoundary.cpp:166`, `app/main.cpp:819`(스크립트 right) | `Netstorm.Client/Automation/UiScript.cs:289~290` | elecpj `src/network/client-login-window-presenter.js:39`, `src/editor/netstorm-editor-name-ui.js:125` |
 | 기존 시험 | — | — | 웹 단위 `browser-mouse-events`·`browser-input-poll`·`gump-pointer-boundary`·`campaign-user-input-left`·`button-gump`·`raw-campaign-cursor`·`client-object-menu-open`·`settings-transfer`·`reset-all`, e2e `mission-unit-menu.spec.js`·`budget-help.spec.js`(오른쪽 도움말)·`mission-rotation-key.spec.js`·`object-menu-variants.spec.js`, elecpj `options-file-store.test.mjs`(모르는 키 보존) |
 
-길게 누르기·터치 전용 처리는 네 판본 모두 아직 없다(2026-12-06 `git grep -i 'long.\?press'`, DN `TouchPanel`·`hold`, 웹 `touchstart` 확인).
+등록 조사 시점에는 길게 누르기·터치 전용 처리가 네 판본 모두 없었다(2026-12-06 `git grep -i 'long.\?press'`, DN `TouchPanel`·`hold`, 웹 `touchstart` 확인).
 
 ## 4. 작업 단위
 

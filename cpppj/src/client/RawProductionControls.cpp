@@ -296,6 +296,10 @@ void RawProductionControls::Resize(int screenHeight) {
     impl_->root.baseHeight=impl_->root.height=height;impl_->common.tree.Push(impl_->rootToken);impl_->Attach(impl_->rootToken,0,0,impl_->common.create.collection.root,0);
 }
 GumpCreateNode* RawProductionControls::Node(std::uint32_t token) const { return impl_->Node(token); } // 같은 저장소다.
+// 일반 버튼 도움말 대신 생산 항목 자신의 입력 관문/이미지 적중을 사용한다.
+bool RawProductionControls::LongPressRightTarget(std::uint32_t token,ScreenPoint point) const {
+    return impl_->items.contains(token) && impl_->item->RightTarget(token,point);
+}
 GumpBackgroundNode* RawProductionControls::Background(std::uint32_t token) const { if (auto* divider=Find(impl_->dividers,token)) return divider;return Find(impl_->backgrounds,token); } // 같은 배경이다.
 void RawProductionControls::Attach(std::uint32_t token,float x,float y,std::uint32_t parent,std::uint32_t mode) { impl_->Attach(token,x,y,parent,mode); } // 가상+20이다.
 std::uint32_t RawProductionControls::Handle(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second) { return impl_->Handle(token,event,first,second); } // 가상+28이다.

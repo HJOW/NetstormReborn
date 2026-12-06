@@ -117,6 +117,10 @@ public:
     void StartMission(std::string name);
     // 입력 큐·커서 폴링으로 돌 버튼/목록/ESC를 처리한다. 종료 요구면 참.
     bool Input();
+    // 창 입력의 보류 대상을 현재 월드/메타/UI에서 부작용 없이 모은다.
+    LongPressFacts LongPressAt(InputEvent event) const;
+    // 보류 도중 월드·모달·선택 모드·UI 대상이 교체됐는지 비교할 문맥이다.
+    std::string LongPressContext(InputEvent event) const;
     // 검사도 실제 메뉴가 사용하는 같은 사건 처리기로 입력한다.
     void Event(InputEvent event);
     // 자동 검사에서 화면과 활성 상태를 읽는다.
