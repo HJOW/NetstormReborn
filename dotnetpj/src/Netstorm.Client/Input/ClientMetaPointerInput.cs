@@ -184,6 +184,36 @@ public static class ClientMetaPointerInput
         return false;
     }
 
+    /// <summary>원문 챌린지 빈 바다 항해 분배다.</summary>
+    /// <param name="evt">이번 클릭 사건이다.</param>
+    /// <param name="inside">앞선 폴링 좌표가 지도 영역 안인가.</param>
+    /// <param name="playerKnown">현재 참가자 인식이 됐는가.</param>
+    /// <param name="ownBattleFlag">내 참가자 기록 +0xa4이며 전투 중이면 0이 아니다.</param>
+    /// <param name="project">사건 좌표를 월드점으로 바꾸는 실제 역투영이다.</param>
+    /// <param name="pushCommand">같은 실제 입력 FIFO 예약이다.</param>
+    /// <param name="tell">현재 Tell UI 예약이다.</param>
+    /// <remarks>사용법은 챌린지 객체 분배 뒤·일반 선택 전에 호출한다. 영역·인식 안에서만 사건 좌표를 역투영·포장해 전투 중이 아니면 0x0200006c를 x=0·y=값으로 예약하고 전투 중이면 QueryLeaveChalBattle(값)을 알린다. 소비 여부를 돌려주지 않고 일반 선택으로 넘어간다. cpppj client/ClientMetaPointerInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static void DispatchMetaSail(InputEvent evt, bool inside, bool playerKnown, uint ownBattleFlag, Func<int, int, (float X, float Y)> project, Action<uint, int, int> pushCommand, Action<string> tell)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(pushCommand);
+        ArgumentNullException.ThrowIfNull(tell);
+        if (!inside || !playerKnown)
+        {
+            return;
+        }
+
+        (float worldX, float worldY) = project(evt.X, evt.Y);
+        uint packed = PackMetaSail(worldX, worldY);
+        if (ownBattleFlag == 0)
+        {
+            pushCommand(MetaSailPositionCommand, 0, unchecked((int)packed));
+            return;
+        }
+
+        tell("QueryLeaveChalBattle(" + unchecked((int)packed).ToString(System.Globalization.CultureInfo.InvariantCulture) + ")");
+    }
+
     /// <summary>원문 Poll의 현재 이동 강조·실제 활성 커서 갱신이다.</summary>
     /// <param name="pointer">현재 폴링 사건이다.</param>
     /// <param name="lockDepth">조각을 든 깊이이며 0이면 미리보기가 없다.</param>

@@ -257,4 +257,44 @@ public sealed class ClientMetaPointerInputTests
         Assert.Equal(0, opens);
         Assert.Equal(0, queued);
     }
+
+    /// <summary>항해 영역 밖·미인식은 아무것도 예약하지 않는다.</summary>
+    [Theory]
+    [InlineData(false, true, 0u)]
+    [InlineData(true, false, 0u)]
+    [InlineData(false, false, 1u)]
+    public void DispatchMetaSail_OutsideOrUnknownDoesNothing(bool inside, bool known, uint flag)
+    {
+        var evt = new InputEvent(0x00010000u, 100, 200);
+        int queued = 0;
+        int tells = 0;
+        ClientMetaPointerInput.DispatchMetaSail(evt, inside, known, flag, (x, y) => ((float)x, (float)y), (code, x, y) => queued++, _ => tells++);
+        Assert.Equal(0, queued);
+        Assert.Equal(0, tells);
+    }
+
+    /// <summary>항해 평시는 0x0200006c를 x=0·y=값으로 예약한다.</summary>
+    [Fact]
+    public void DispatchMetaSail_IdleQueuesSail()
+    {
+        var evt = new InputEvent(0x00010000u, 100, 200);
+        List<(uint Code, int X, int Y)> queued = [];
+        int tells = 0;
+        ClientMetaPointerInput.DispatchMetaSail(evt, true, true, 0, (x, y) => (10f, 20f), (code, x, y) => queued.Add((code, x, y)), _ => tells++);
+        Assert.Equal([(ClientMetaPointerInput.MetaSailPositionCommand, 0, unchecked((int)ClientMetaPointerInput.PackMetaSail(10, 20)))], queued);
+        Assert.Equal(0, tells);
+    }
+
+    /// <summary>항해 전투 중은 QueryLeaveChalBattle(값)을 알린다.</summary>
+    [Fact]
+    public void DispatchMetaSail_BattleTellsLeave()
+    {
+        var evt = new InputEvent(0x00010000u, 100, 200);
+        int queued = 0;
+        List<string> tells = [];
+        ClientMetaPointerInput.DispatchMetaSail(evt, true, true, 7, (x, y) => (10f, 20f), (code, x, y) => queued++, tells.Add);
+        Assert.Equal(0, queued);
+        uint packed = ClientMetaPointerInput.PackMetaSail(10, 20);
+        Assert.Equal(["QueryLeaveChalBattle(" + unchecked((int)packed).ToString(System.Globalization.CultureInfo.InvariantCulture) + ")"], tells);
+    }
 }
