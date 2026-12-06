@@ -1,4 +1,7 @@
 // DrawWater 일반 명령의 원문 이름표를 같은 Client 상태에 연결한다.
+using Netstorm.Client.Display;
+using Netstorm.Core.Original;
+
 namespace Netstorm.Client.Input;
 
 // 일반 물결 배경 선택과 구별되는 원문의 진단 사각형 표시 명령이다.
@@ -58,5 +61,107 @@ public static class DrawWaterCommandInput
         worldRedraw = 1;
         enabled = next;
         return true;
+    }
+
+    /// <summary>signed overflow 없이 원문 하위 DWORD를 유지한다.</summary>
+    /// <param name="value">더할 signed 값이다.</param>
+    /// <param name="delta">더할 DWORD 감김 값이다.</param>
+    /// <returns>감김 합이다.</returns>
+    /// <remarks>사용법은 투영 좌표·오른쪽/아래 계산 때 호출한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private static int Add(int value, uint delta) => unchecked((int)(unchecked((uint)value) + delta));
+
+    /// <summary>투영 좌표·반크기 빼기다.</summary>
+    /// <param name="value">뺄 signed 값이다.</param>
+    /// <param name="delta">뺄 signed 값이다.</param>
+    /// <returns>감김 차이다.</returns>
+    /// <remarks>사용법은 표시 사각형 계산 때 호출한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private static int Sub(int value, int delta) => unchecked((int)(unchecked((uint)value) - unchecked((uint)delta)));
+
+    /// <summary>원문 divide trap을 정상 가시영역으로 숨기지 않는다.</summary>
+    /// <param name="value">나눌 값이다.</param>
+    /// <param name="denominator">나눌 분모다.</param>
+    /// <returns>signed 몫이다.</returns>
+    /// <remarks>사용법은 가시영역 계산 때 호출한다. cpppj DrawWater.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private static int Divide(int value, int denominator)
+    {
+        if (denominator == 0 || (value == int.MinValue && denominator == -1))
+        {
+            throw new DivideByZeroException("DrawWater의 원문 viewport IDIV 예외");
+        }
+
+        return value / denominator;
+    }
+
+    /// <summary>41d770/41d7a0의 두 float 저장 및 최종 ftol이다.</summary>
+    /// <param name="value">바꿀 정수 좌표다.</param>
+    /// <param name="upper">오른쪽·아래면 참이다.</param>
+    /// <returns>절삭한 정수 좌표다.</returns>
+    /// <remarks>사용법은 finder 영역 계산 때 호출한다. 큰 정수의 선행 float32 반올림도 보존한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private static int FinderCoordinate(int value, bool upper)
+    {
+        float first = (float)value;
+        float snapped = (float)RawCameraView.FtolLow((double)first + (upper ? (double)BitConverter.UInt32BitsToSingle(0x3f7fff58u) : 0.0));
+        return RawCameraView.FtolLow(snapped);
+    }
+
+    /// <summary>ftol은 분수 원점을 절삭한 값이며 오른쪽/아래는 원문 signed 나눗셈 후 DWORD로 더한다.</summary>
+    /// <param name="renderer">현재 Renderer view다.</param>
+    /// <param name="width">전체 화면 폭이다.</param>
+    /// <param name="height">전체 화면 높이다.</param>
+    /// <returns>현재 가시영역이다.</returns>
+    /// <remarks>사용법은 표시 진입 때 읽는다. snapshot 대신 현재 Renderer view와 전체 화면 폭·높이를 읽는다. cpppj DrawWater.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static ScreenRect DrawWaterVisibleArea(RawCameraViewState renderer, int width, int height)
+    {
+        ArgumentNullException.ThrowIfNull(renderer);
+        int top = RawCameraView.FtolLow(BitConverter.UInt32BitsToSingle(renderer.WorldBits[1]));
+        int bottom = Add(top, unchecked((uint)Divide(height, renderer.CellPixels[1])));
+        int left = RawCameraView.FtolLow(BitConverter.UInt32BitsToSingle(renderer.WorldBits[0]));
+        return new ScreenRect(left, top, Add(left, unchecked((uint)Divide(width, renderer.CellPixels[0]))), bottom);
+    }
+
+    /// <summary>큰 정수의 선행 float32 반올림도 보존하며 finder의 현재 보드 제한은 기존 Begin이 수행한다.</summary>
+    /// <param name="visible">현재 가시영역이다.</param>
+    /// <returns>finder 탐색 영역이다.</returns>
+    /// <remarks>사용법은 표시 진입 때 호출한다. cpppj DrawWater.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static SquidSearchArea DrawWaterFinderArea(ScreenRect visible) => new(FinderCoordinate(visible.Left, false), FinderCoordinate(visible.Top, false), FinderCoordinate(visible.Right, true), FinderCoordinate(visible.Bottom, true));
+
+    /// <summary>원문 wrapper와 같은 상단/하단/왼쪽/오른쪽 순서이며 뒤 선이 같은 모서리를 다시 쓴다.</summary>
+    /// <param name="point">투영한 화면점이다.</param>
+    /// <param name="cellPixels">현재 칸 크기다.</param>
+    /// <returns>세 겹 사각형 좌표다.</returns>
+    /// <remarks>사용법은 이동 진단 표시 때 호출한다. 434970의 do-while 세 번 반복을 좌표 계산만으로 옮긴다. 감김은 부호 없는 DWORD 연산으로 정의된 동작으로 보존한다. cpppj DrawWater.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static ScreenRect[] PathMarkerRectangles((int X, int Y) point, (int X, int Y) cellPixels)
+    {
+        static uint Bits(int value) => unchecked((uint)value);
+        static int Wrap(uint value) => unchecked((int)value);
+        int right = point.X, bottom = point.Y, left = Wrap(Bits(point.X) - Bits(cellPixels.X)), top = Wrap(Bits(point.Y) - Bits(cellPixels.Y));
+        var result = new ScreenRect[3];
+        for (int index = 0; index < result.Length; index++)
+        {
+            bottom = Wrap(Bits(bottom) - 1u);
+            right = Wrap(Bits(right) - 1u);
+            top = Wrap(Bits(top) + 1u);
+            left = Wrap(Bits(left) + 1u);
+            result[index] = new ScreenRect(left, top, right, bottom);
+        }
+
+        return result;
+    }
+
+    /// <summary>원문 4a2270의 네 선을 기존 실제 VFX로 그린다.</summary>
+    /// <param name="pixels">그릴 바이트 이미지다.</param>
+    /// <param name="pitch">한 줄 바이트 수다.</param>
+    /// <param name="height">이미지 높이다.</param>
+    /// <param name="fullClip">전체 clip이다.</param>
+    /// <param name="rectangle">그릴 사각형이다.</param>
+    /// <param name="color">그릴 색이다.</param>
+    /// <remarks>사용법은 표시 진입 때 호출한다. right/bottom -1을 감김으로 보존하고 역전/0폭을 임의 생략하지 않는다. cpppj DrawWater.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static void DrawWaterRectangle(Span<byte> pixels, int pitch, int height, ScreenRect fullClip, ScreenRect rectangle, uint color)
+    {
+        int right = Add(rectangle.Right, 0xffffffffu), bottom = Add(rectangle.Bottom, 0xffffffffu);
+        VfxLine.DrawVfxLine(pixels, pitch, height, fullClip, new ScreenPoint(rectangle.Left, rectangle.Top), new ScreenPoint(right, rectangle.Top), color);
+        VfxLine.DrawVfxLine(pixels, pitch, height, fullClip, new ScreenPoint(rectangle.Left, bottom), new ScreenPoint(right, bottom), color);
+        VfxLine.DrawVfxLine(pixels, pitch, height, fullClip, new ScreenPoint(rectangle.Left, rectangle.Top), new ScreenPoint(rectangle.Left, bottom), color);
+        VfxLine.DrawVfxLine(pixels, pitch, height, fullClip, new ScreenPoint(right, rectangle.Top), new ScreenPoint(right, bottom), color);
     }
 }

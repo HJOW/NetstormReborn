@@ -1,4 +1,6 @@
+using Netstorm.Client.Display;
 using Netstorm.Client.Input;
+using Netstorm.Core.Original;
 
 // DrawWater 일반 명령의 원문 이름표를 검사한다.
 namespace Netstorm.Client.Tests;
@@ -54,5 +56,70 @@ public sealed class DrawWaterCommandInputTests
         Assert.True(DrawWaterCommandInput.DispatchDrawWater(new InputEvent(0x0200001au, 0, 0), ref enabled, ref redraw));
         Assert.Equal(expected, enabled);
         Assert.Equal(1u, redraw);
+    }
+
+    /// <summary>같은 Renderer view·화면 크기로 가시영역을 계산한다.</summary>
+    private static RawCameraViewState View(float x, float y, int cellX, int cellY)
+    {
+        var view = new RawCameraViewState();
+        view.WorldBits[0] = BitConverter.SingleToUInt32Bits(x);
+        view.WorldBits[1] = BitConverter.SingleToUInt32Bits(y);
+        view.CellPixels[0] = cellX;
+        view.CellPixels[1] = cellY;
+        return view;
+    }
+
+    /// <summary>ftol 원점과 signed 나눗셈 몫을 더한다.</summary>
+    [Fact]
+    public void VisibleAreaAddsQuotients()
+    {
+        ScreenRect area = DrawWaterCommandInput.DrawWaterVisibleArea(View(10, 20, 16, 11), 640, 480);
+        Assert.Equal(new ScreenRect(10, 20, 50, 63), area);
+    }
+
+    /// <summary>원문 IDIV 0 분모·최소값/-1을 거부한다.</summary>
+    [Fact]
+    public void VisibleAreaRejectsBadDivisor()
+    {
+        Assert.Throws<DivideByZeroException>(() => DrawWaterCommandInput.DrawWaterVisibleArea(View(0, 0, 0, 11), 640, 480));
+        Assert.Throws<DivideByZeroException>(() => DrawWaterCommandInput.DrawWaterVisibleArea(View(0, 0, 16, -1), 640, int.MinValue));
+    }
+
+    /// <summary>네 변을 같은 절삭 규칙으로 바꾼다.</summary>
+    [Fact]
+    public void FinderAreaSnapsFourSides()
+    {
+        SquidSearchArea area = DrawWaterCommandInput.DrawWaterFinderArea(new ScreenRect(10, 20, 50, 63));
+        Assert.Equal(new SquidSearchArea(10, 20, 50, 63), area);
+    }
+
+    /// <summary>먼저 줄이고 기록하는 세 겹 반복이다.</summary>
+    [Fact]
+    public void MarkerRectanglesShrinkThrice()
+    {
+        ScreenRect[] rectangles = DrawWaterCommandInput.PathMarkerRectangles((100, 200), (16, 11));
+        Assert.Equal([new ScreenRect(85, 190, 99, 199), new ScreenRect(86, 191, 98, 198), new ScreenRect(87, 192, 97, 197)], rectangles);
+    }
+
+    /// <summary>감김은 부호 없는 DWORD 연산으로 보존한다.</summary>
+    [Fact]
+    public void MarkerRectanglesWrapBelowZero()
+    {
+        ScreenRect[] rectangles = DrawWaterCommandInput.PathMarkerRectangles((0, 0), (16, 11));
+        Assert.Equal(new ScreenRect(-15, -10, -1, -1), rectangles[0]);
+    }
+
+    /// <summary>네 변을 같은 색 하위 바이트로 그린다.</summary>
+    [Fact]
+    public void RectangleDrawsFourSides()
+    {
+        var pixels = new byte[64];
+        DrawWaterCommandInput.DrawWaterRectangle(pixels, 8, 8, new ScreenRect(0, 0, 8, 8), new ScreenRect(2, 2, 4, 4), 0x12345678u);
+        Assert.Equal(0x78, pixels[2 + 2 * 8]);
+        Assert.Equal(0x78, pixels[3 + 2 * 8]);
+        Assert.Equal(0x78, pixels[2 + 3 * 8]);
+        Assert.Equal(0x78, pixels[3 + 3 * 8]);
+        Assert.Equal(0, pixels[0]);
+        Assert.Equal(0, pixels[4 + 4 * 8]);
     }
 }
