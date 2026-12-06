@@ -4133,3 +4133,8 @@ netstorm_apply_compiler_options(netstorm_root_reply_delay_tests)
 add_executable(netstorm_campaign_lifetime_tests FocusedTestMain.cpp CampaignLifetimeTests.cpp)
 target_link_libraries(netstorm_campaign_lifetime_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_campaign_lifetime_tests)
+# CP-LPRC-1: 길게 눌러 오른쪽 클릭의 설정 정규화와 보류 판정(창 없는 순수 검사, 단일 소스 직접 컴파일).
+target_sources(netstorm_tests PRIVATE LongPressRightClickTests.cpp)
+add_executable(netstorm_long_press_tests FocusedTestMain.cpp LongPressRightClickTests.cpp ../src/client/LongPressRightClick.cpp)
+target_include_directories(netstorm_long_press_tests PRIVATE ../src)
+netstorm_apply_compiler_options(netstorm_long_press_tests)

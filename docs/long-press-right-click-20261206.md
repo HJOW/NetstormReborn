@@ -1,6 +1,6 @@
 # 왼쪽 길게 누르기 → 오른쪽 클릭(LPRC) 공통 계약 — 2026-12-06 사용자 요구
 
-**상태: 등록만 했다(cpppj·dotnetpj·webpj·elecpj 모두 미착수, 구현·실행 없음).** 이 문서는 네 판본이 따를 공통 계약과 등록 시점의 코드 대응 위치를 적는다. cpppj가 CP-LPRC-1~4에서 먼저 구현하며 확정값(설정 키·라벨·이동 허용치·UI 제외 목록)으로 이 문서를 갱신하고, DN·WB·EL은 그 확정값을 따른다. 작업 체크는 [LEFT_JOBS.md 0.13](../LEFT_JOBS.md#long-press-right-click)·[LEFT_JOBS.dotnetpj.md 0.8](../LEFT_JOBS.dotnetpj.md#long-press-right-click)·[LEFT_JOBS.webpj.md 0.10](../LEFT_JOBS.webpj.md#long-press-right-click)에 있다.
+**상태: CP-LPRC-1 확정 완료(2026-12-06, 단위1450). 순수 판정·설정 정규화는 cpppj에 구현·검사했고(2.4절), 입력 변환·메뉴·실제 GUI 확인은 CP-LPRC-2~4가 남았다. dotnetpj·webpj·elecpj는 미착수.** 이 문서는 네 판본이 따를 공통 계약과 등록 시점의 코드 대응 위치를 적는다. cpppj가 CP-LPRC-1~4에서 먼저 구현하며 확정값(설정 키·라벨·이동 허용치·UI 제외 목록)으로 이 문서를 갱신하고, DN·WB·EL은 그 확정값을 따른다. 작업 체크는 [LEFT_JOBS.md 0.13](../LEFT_JOBS.md#long-press-right-click)·[LEFT_JOBS.dotnetpj.md 0.8](../LEFT_JOBS.dotnetpj.md#long-press-right-click)·[LEFT_JOBS.webpj.md 0.10](../LEFT_JOBS.webpj.md#long-press-right-click)에 있다.
 
 ## 1. 요구와 사용자 결정
 
@@ -53,6 +53,28 @@
 - **Windows(cpppj·dotnetpj).** 터치와 펜은 기본적으로 왼쪽 마우스 메시지로 승격되어 같은 경로를 탄다. Windows 자체의 '길게 눌러 오른쪽 클릭'(터치/펜 press-and-hold) 제스처가 켜져 있으면 이중 처리나 지연이 생길 수 있다. 실제 동작을 측정하고, 필요하면 게임 창에서 그 제스처를 끈다(후보: 창 속성 `MicrosoftTabletPenServiceProperty`에 `TABLET_DISABLE_PRESSANDHOLD`; 측정 뒤 결정).
 - **dotnetpj(MonoGame DesktopGL/SDL).** 마우스는 프레임마다 상태를 읽어 비교하므로 한 프레임 안의 누름·뗌을 놓치는 기존 한계는 그대로다(새 문제 아님). SDL의 터치→마우스 합성 동작도 측정한다.
 - **웹(webpj·elecpj).** 기존 `contextmenu` 차단(`webpj/www/netstorm.js:4160`)과 Canvas `touchAction='none'`(`netstorm.js:4042`)을 유지한다. 모바일 브라우저의 길게 누르기 기본 동작(문맥 메뉴·텍스트 선택·확대경·iOS 콜아웃)이 게임 변환과 겹치지 않는지 측정하고, 필요하면 Canvas에 `-webkit-touch-callout: none`·`user-select: none`을 적용한다. `isPrimary`가 아닌 두 번째 손가락은 변환에 쓰지 않는다. `pointercancel`(현재 release를 넣지 않음, `netstorm.js:4318~4323`)은 (나)로 처리한다.
+
+### 2.4 CP-LPRC-1 확정값(2026-12-06, 단위1450)
+
+네 판본이 따를 값이다. 구현 기준은 cpppj `cpppj/src/client/LongPressRightClick.h/.cpp`(순수 값 해석·판정, 창·게임 비의존)이고 검사는 `cpppj/tests/LongPressRightClickTests.cpp`(7사례, `netstorm_long_press_tests`)이다.
+
+| 항목 | 확정값 |
+| --- | --- |
+| 설정 키 | `longPressRightClick`(0 꺼짐·1 켜짐, **누락·그 밖의 값은 켜짐**), `longPressRightClickMs`(1000·1500·2000·2500·3000, 누락·범위 밖·500의 배수가 아닌 값은 1500). 기본값은 파일에 미리 쓰지 않는다. |
+| 이동 허용치 | **8 논리 화면 픽셀**(누름 좌표에서 가로·세로 각각). 넘으면 (나)로 취소하고 보류한 왼쪽 누름을 즉시 넣는다. 논리 좌표라서 해상도·확대(FSR·창 크기)와 무관하다. 웹은 CSS 픽셀이 아닌 게임 논리 좌표로 환산해 비교한다. |
+| 메뉴 라벨(영어) | 토글 `Long Press Right Click`, 하위 메뉴 `Long Press Time`, 선택지 `1.0 sec`·`1.5 sec`·`2.0 sec`·`2.5 sec`·`3.0 sec`(현재값에 체크). 한국어 `길게 눌러 오른쪽 클릭`·`길게 누르기 시간`·`1.0초`. 나머지 4개 언어는 CP-LPRC-2에서 정해 이 표에 더한다. |
+| 보류 판정(순서) | ① 설정 켜짐 ② 물리 입력 ③ 다른 마우스 버튼 안 눌림 ④ 조각을 들지 않음(D11) ⑤ 다른 Gump가 포인터를 캡처 중이 아님 ⑥ 좌표 종류. 하나라도 아니면 원본처럼 즉시 전달한다. |
+| 월드·메타 대상 | 모달이 없고 정지가 아닐 때, **선택 모드(InputMode≠0)이면 지도 안 어디서나** 대상이다(오른쪽 누름이 선택 해제/취소이므로 `UserInput.cpp:65`, `ClientMetaPointerInput.cpp:82`). 일반 모드(0)에서는 Ctrl 강제를 반영한 `Pick`이 유효 객체를 돌려줄 때만 대상이다(편집 모드 포함). 메타맵은 추가로 빈 바다에서 항해 메뉴가 열리는 상태가 대상이다. 지도 밖·빈 땅(일반 모드)은 대상이 아니다. |
+| UI 대상 | 좌표 아래 Gump(루트 직계 PickGump 결과에서 부모 방향)에 **도움말 문자열(+7c, `SetHelpWord`)이 있는 비활성 아닌 노드**, 또는 오른쪽 태그(`kRightTag`) 스크롤 텍스트가 있을 때만 대상이다. 모달 안의 UI는 계속 판정하고, 정지 중에도 UI는 판정한다(도움말은 정지와 무관). |
+| UI 변환 제외 | 슬라이더·스크롤 막대 끌기·텍스트 입력 칸은 오른쪽 동작이 있어도 변환하지 않는다(누르는 동안 의미가 있다). 자동 반복 버튼은 도움말이 없으면 대상이 아니라서 별도 제외 표가 필요 없다(도움말이 있는 반복 버튼은 길게 누르면 도움말이 열리고 반복은 일어나지 않는다). 비즉시 버튼(눌린 채 캡처 후 뗄 때 실행)은 제외하지 않는다. |
+| 조각 든 상태 | 변환하지 않는다(오른쪽 클릭은 회전). UI 위에서도 마찬가지다. 대체 방안은 D11. |
+| 합성 입력 | MOD·스크립트·MCP·live-probe가 큐에 넣는 입력(`Client::inspectPoll`, `ModInputBoundary`, `app/main.cpp` 스크립트)은 변환하지 않는다. 변환 지점은 창 메시지(`Client::HandleMessage`의 WM_LBUTTON*)와 물리 폴링(`Client::Poll`) 두 곳뿐이다. |
+| 폴링 경로 | 물리 왼쪽 상태를 직접 읽는 곳은 `Client::Poll`(`GetAsyncKeyState`) 하나다. 보류 중과 (다) 뒤 뗄 때까지는 왼쪽이 눌리지 않은 것으로 보고하고, (나) 이후에는 눌린 것으로 보고한다. 소비처는 `GumpPointerBoundary`(포인터 경계·창 밖 release), `ButtonGump` 캡처, 가장자리 스크롤, 카메라 패닝(가운데), 모드 입력 폴링이다. |
+| 시간 측정 | 단조 벽시계(`Client::WallSeconds` 계열이 아닌 별도 `steady_clock`)로 잰다. 게임 시계·일시정지·출력 프레임과 무관하다. 멈춘 포인터에서도 도달하도록 프레임 입력 단계(`UberGump::Input`)에서 한 번씩 확인한다. |
+| Windows 터치/펜 | 터치·펜은 왼쪽 마우스 메시지로 승격되어 같은 경로를 탄다. Windows 자체 길게 누르기(우클릭 합성)가 이중 동작하지 않도록 게임 창에 `MicrosoftTabletPenServiceProperty`=`TABLET_DISABLE_PRESSANDHOLD`를 설정한다(CP-LPRC-3). 실제 터치 장치에서의 체감은 사용자 확인이다. |
+| 표시 | 진행 표시·진동은 넣지 않는다(요구 없음). |
+
+판정 사실 구조(`LongPressFacts`)와 사유(`LongPressReason`)는 DN·WB가 같은 이름의 값 객체로 옮기면 사례 7개를 그대로 이식할 수 있다. 사실을 모으는 부작용 없는 조회(Pick·PickGump·도움말 유무)는 판본마다 구현이 다르다.
 
 ## 3. 등록 시점의 대응 위치(2026-12-06 조사)
 
@@ -119,3 +141,5 @@
 2026-12-06 사용자 요청으로 등록했다(문서만, 구현·게임 실행 없음). 대응 위치는 cpppj를 직접 읽고 dotnetpj·webpj/elecpj는 탐색 에이전트 조사 결과를 핵심 줄 grep으로 다시 확인했다.
 
 같은 날 후속(사용자 설명·지시): 에지 팜(Edge Farm)을 대상 예시에 명시했고, D11 조각 회전 대체 방안을 결정 대기에서 보류로 바꿨다.
+
+2026-12-06 단위1450(CP-LPRC-1): 2.4절의 값을 확정하고 순수 판정·정규화를 구현했다. 입력 경로(`Client::HandleMessage`→`InputQueue`, `Client::Poll`, `UberGump::Input/Event`)와 월드·UI 오른쪽 경로(`UserInput.cpp`, `GumpHelp.cpp`, `ButtonGump.cpp`, `ClientMetaPointerInput.cpp`)를 직접 읽어 판정 사실을 정했다. 게임은 실행하지 않았다.
