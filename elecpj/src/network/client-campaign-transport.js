@@ -5,6 +5,8 @@ import { samePointer } from '../../../webpj/www/core/raw-player-core-data.js';
 import { ClientFrameClock } from '../../../webpj/www/core/client-frame-clock.js';
 import { inheritCompositeMissionTransport } from './composite-mission-transport.js';
 import { MissionNetwork } from './mission-network.js';
+import { installNativeLoginPacketReceivers, bindNativeLoginPacketReceiver } from './native-login-packet-receivers.js';
+import { installClientMetaBattleOptionsReceiver } from './client-meta-battle-options.js';
 
 // World의 실제 Player base·현재 Client 판본/초기화와 장기 시계를 검사한 뒤 같은 Source를 게시한다.
 export function makeClientCampaignTransport(client, role, world, clock, channel, { network = {}, meta = null, modAdmission = null } = {}) {
@@ -33,5 +35,8 @@ export function makeClientCampaignTransport(client, role, world, clock, channel,
     if (!existing && modAdmission && !inheritedTcp) transport.setModAdmission(modAdmission); // 기존 coordinator/TCP의 고정 정책을 덮지 않는다.
     transport.bindMetaSource(meta); registry.packetSources().publishComposite(transport);
     installClientPacketDefaults(client, transport.dispatch); // bindSession보다 먼저 공통 기본 F/관찰기/metadata를 채운다.
+    installNativeLoginPacketReceivers(client, transport.dispatch); installClientMetaBattleOptionsReceiver(client, transport.dispatch);
+    // 실제 Native 기본표를 설치한 공장만 같은 F의 대여 장치를 제공한다. 독립 typed 전송에는 이 장치를 합성하지 않는다.
+    transport.bindLoginPacketReceiver = type => bindNativeLoginPacketReceiver(transport.dispatch, type);
     return transport;
 }

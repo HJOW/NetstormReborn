@@ -93,6 +93,8 @@ export function receiveCurrentMissionSettingsPacket(current, packet) {
 //  - 7칸 현재 설정 배열(Editor/현재 Session): 송신 객체 없이 같은 원문 7DWORD 수신을 등록하고 observer 는 비우며 길이 32 를 요구한다.
 // (2026-11-11 WB04-E316)
 export function registerMissionSettingsPacket(dispatch, target) {
+    const receiver = dispatch.registration(SETTINGS_TYPE).canonicalReceive;
+    if (receiver && receiver.nativeEntry === 0x0044dc20) { dispatch.registerCanonical(SETTINGS_TYPE, receiver); return; } // 실제 Client의32h 전역 F가 있으면 CPP처럼 target을 읽기 전에 같은 값만 대여한다.
     if (target instanceof RawMissionSettingsPacket) {
         dispatch.observe(SETTINGS_TYPE, () => {});
         dispatch.version(SETTINGS_TYPE, 1, 0);

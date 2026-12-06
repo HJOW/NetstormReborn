@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { multiplayerFortScene, acceptPlayerName } from './netstorm-multiplayer-connect-support.mjs';
 import { makeClientCampaignTransport } from '../src/network/client-campaign-transport.js';
+import { NATIVE_LOGIN_RECEIVERS } from '../src/network/native-login-packet-receivers.js';
+import { bindCompositeCampaignTransport } from '../../webpj/www/core/campaign-transport-services.js';
 import { RawConnectionRegistry } from '../../webpj/www/core/raw-connection-registry.js';
 import { MessageChannel } from 'node:worker_threads';
 import { LanSocketPort } from '../src/network/lan-socket-port.js';
@@ -29,6 +31,15 @@ test('실제 Client/World 공장은 세 장기 owner와 같은 기록/현재 시
         const hooks = wire.dispatch.hooks; assert.equal(hooks.execution, s.app._clientConnections.executionLedger());
         let reads = 0; const wall = s.clock.wallSeconds; s.clock.wallSeconds = function () { reads++; return wall.call(this); }; try { const frozen = { ...s.clock.time() }; assert.equal(Number.isInteger(hooks.now()), true); assert.equal(reads, 1); assert.deepEqual(s.clock.time(), frozen); } finally { s.clock.wallSeconds = wall; }
         assert.equal(wire.dispatch.registration(0x42).canonicalReceive.nativeEntry, 0x004437f0); assert.equal(wire.dispatch.registration(0x32).canonicalReceive.nativeEntry, 0x0044dc20); assert.equal(typeof wire.dispatch.registration(0x7b).packetObserver, 'function');
+        const ended = wire.dispatch.snapshotReceiver(2), technology = wire.dispatch.snapshotReceiver(0x69), fixed = new Map(NATIVE_LOGIN_RECEIVERS.map(([type]) => [type, wire.dispatch.snapshotReceiver(type)])), devices = bindCompositeCampaignTransport(wire, s.world);
+        try {
+            assert.equal(wire.dispatch.snapshotReceiver(2), ended); assert.equal(wire.dispatch.snapshotReceiver(0x69), technology);
+            // 실제 공장 기본표의 동일 F를 이번 Session에 대여하고 미연결 metadata는 즉시 거부한다.
+            for (const [type, entry, length] of NATIVE_LOGIN_RECEIVERS) { assert.equal(fixed.get(type).nativeEntry, entry); assert.equal(wire.dispatch.registration(type).length, length); devices.bindLoginPacketReceiver(type); assert.equal(wire.dispatch.snapshotReceiver(type), fixed.get(type)); }
+            wire.dispatch.requireLength(0x67, 3); assert.throws(() => devices.bindLoginPacketReceiver(0x67), /고정F\/metadata 불일치/u); wire.dispatch.requireLength(0x67, 0xffff); devices.bindLoginPacketReceiver(0x67);
+        } finally { devices.detachSession(); }
+        // 대여를 반납해도 같은 장기 기본 F가 복원된다.
+        for (const [type] of NATIVE_LOGIN_RECEIVERS) assert.equal(wire.dispatch.snapshotReceiver(type), fixed.get(type));
         assert.deepEqual(s.app._clientConnections.cleanup().transceivers, before); assert.deepEqual(s.app._clientPlayers.records(), players); assert.deepEqual(s.app._clientLocal.blocks(), state);
     } finally { await finish(s, wires); }
 });

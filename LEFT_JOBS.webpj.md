@@ -6,9 +6,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-06 E1793)
+### 0.1 현재 값 (2026-12-06 E1794)
 
-**사용자 목표 재개 — E1793 HUD 예외 반납:** `EL-9e1c3b2c`에서 새 루트/미니맵/생산 패널 생성 예외 뒤 현재 부분 루트·빈 등록과 호스트 별칭을 반납하도록 수정했다. 수정 전3실패→웹26·Node22 집중26·Electron 관련47·양쪽 lint/빌드·신선도1 통과를 확인해 상위 c3b2의 세 자식을 마감했다. 다음 E1794는 c3b3의 실제 제품 기본표14F+67h/Front 대여이며 이후 c3c의 전체 TCP 지연 수신·두 Ready를 잇는다. 정기 Electron E1795·웹 Node26 E1796/Node22 E1800을 유지한다. 원본/CD·다른 채팅 변경 보존·push 금지와 공격/포획·희생·승리 제한을 유지한다. [E1793](docs/elecpj-hud-recreate-failure-1793-20261206.md)
+**사용자 목표 재개 — E1794 제품 고정 수신표:** `EL-9e1c3b3a`의 실제 공장 Native14F/67h 기본표와 Front의 같은 F 대여를 연결했다. 종료2/기술69·설정32/활동64의 기존 고정 F도 보존한다. 수동 설치를 제거한 제품15F/metadata·현재 Session pin/반납·실제 단독 Ready/HUD, 관련 Electron66·웹83·Node22 제품2·대응표7·lint/빌드·신선도1을 확인했다. 상위 c3b3의 실제 TCP 지연 배송/이전 lease·World 반납은 b3b, 두 Client 전체 Ready는 c3c에 남긴다. 다음 E1795에서 이 실제 TCP 흐름을 이어서 검증하며 정기 Electron도 수행한다. 웹 Node26 E1796/Node22 E1800을 유지한다. 원본/CD·다른 채팅 변경 보존·push 금지와 공격/포획·희생·승리 제한을 유지한다. [E1794](docs/elecpj-native-login-product-binding-1794-20261206.md)
 
 **2026-12-05~06 사용자 목표 재개(E1760~E1772):** 남은 작업을 단위별 구현·검증·문서·커밋으로 진행해 LAN 대기실 진입(E1760~E1762)과 일반 전투 시작 앞단(E1763~E1772)을 이었다. 묶음별 완료/남음은 아래 ‘현재 LAN 경계’, 하위 체크는 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절에 있다.
 
@@ -28,7 +28,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | 제품1448 `36f16c42a`; 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료(3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0. 제외153행은 Electron 범위로 추적한다. |
 | Electron 대응표 | 213행: port106·adapt25·partial9·todo60·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹5,930,630바이트(E1793, Git 추적); Electron6,853,755바이트(E1793, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
+| 번들·자료 | 웹5,931,454바이트(E1794, Git 추적); Electron6,861,267바이트(E1794, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
 | 공유 경계 | 57파일·직접 throw29곳/15파일. 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
@@ -44,8 +44,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-1. **재개 순서 — EL-9e1 제품 기본 수신 활성화(E1794부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
-   1. `EL-9e1c3b3` 제품 기본표/Front 대여 — c3b1 Native14F/15행(E1789)·c3b2 메타 CS/장기 Client67h/실제 HUD 예외 반납(E1791~E1793)을 완료했다. 같은 Client의 실제 공장 기본표에14F+67h를 설치하고 Front가 그 고정 F를 대여하게 한다. 이어 c3c에서 전체 TCP 지연 수신/두 Ready·반납을 확인한다. 지연/고정 F 검사를 약화하지 않는다.
+1. **재개 순서 — EL-9e1 실제 TCP 지연 수신/두 Ready(E1795부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
+   1. `EL-9e1c3b3b` 실제 TCP 지연 배송 — 제품 공장 기본표/같은 Front 대여 b3a는 E1794 완료다. 실제 두 Client에서 전체 Login 패킷의 고정 F 배송/현재 Runtime pin과 이전 lease·World 반납 뒤 현재 본문을 확인한다. 이어 c3c의 전체 두 Ready·Player/시드/월드·HUD·일반 패킷/반납을 검증한다. 지연/고정 F 검사를 약화하지 않는다.
    2. `EL-9e1c2c4b2` 제품 입력 — JoinTestBattle의 Native 현재7/실제 Source와 ViewMeta/next19를 연결한다. Native 준비/전체 저장·직접 Join API(c4a/b1)는 E1775~E1776 완료, 일반 제품 부모 c2d는 E1787 완료다. 현재 TCP 수신의 선행인 c3를 먼저 닫고 c4b2/c1b를 진행하며 ViewMeta 장면은9d와 함께 닫는다.
    3. `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음). 저장 관찰/guard·복구 거래는 e2c/3에 남는다.
 2. **이후 LAN:** EL-9d 메타19/28~33·투영/표시, EL-9e2~3 저장/재접속을 진행한다. 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)도 닫는다. EL-9f 행별 판정·EL-9g 실물 검증은 각 소비자와 함께 진행한다.
@@ -190,6 +190,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E1791 | 메타67h 현재 CS 하위·음향 뒤 필드 재조회/겹친 복사·NSInfo. CPP39사례 전체3,174,472BYTE·관련 Electron53·Node22 집중40·웹9·양쪽 lint 통과. 제품 공통67h는 b2b/3에 남음. [근거](docs/elecpj-native-meta-battle-options-1791-20261206.md) |
 | E1792 | 장기 Client67h의87BYTE/CS·범위/비용/환불·현재 UI와 observer 보존. CPP32·관련93·Node22 집중34·웹34·lint/빌드, 정기 Electron1,570·웹 Node26/22 각7,178 통과. 첫 웹 전체 대응표2실패는 동맹 모듈 대응을 보완해 재시험. 추가 HUD 예외 반납은 c3b2c에 남음. [근거](docs/elecpj-client-meta-battle-options-1792-20261206.md) |
 | E1793 | HUD 재생성의 세 생성 예외 뒤 실제 부분 루트/빈 등록·별칭 반납과 첫 예외 보존. 수정 전3실패→웹26·Node22 집중26·관련 Electron47·lint/빌드·신선도1 통과. c3b2 마감, 제품 기본표/Front는 c3b3에 남음. [근거](docs/elecpj-hud-recreate-failure-1793-20261206.md) |
+| E1794 | 실제 공장 Native14F/67h 기본표와 Front의 같은 F 대여,2/69·32/64 보존. 수동 설치 없는 제품15F/metadata/현재 Runtime·관련66·웹83·Node22 제품2·대응표7·lint/빌드·신선도1 통과. 실제 TCP 지연 배송은 b3b, 두 Ready는 c3c에 남음. [근거](docs/elecpj-native-login-product-binding-1794-20261206.md) |
 
 ## 3. webpj 남은 작업과 실행 순서
 
@@ -591,6 +592,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
               - [x] EL-9e1c3b2b Client 공통87BYTE/현재 UI(E1792) — 실제 장기67h F·현재 CS/범위/비용/환불·선택 UI를 연결했다. CPP32사례 전체 BYTE/부분 실패와 실제 Ready 뒤 HUD 교체·같은 World를 대조했다. 관련93·웹34·Node22 집중34·lint/빌드·정기 Electron1,570·웹 Node26/22 각7,178 통과. [근거](docs/elecpj-client-meta-battle-options-1792-20261206.md)
               - [x] EL-9e1c3b2c HUD 부분 실패 반납(E1793) — 현재 등록0번/부분 루트와 호스트 별칭을 반납하고 첫 예외를 보존한다. 새 루트/미니맵/생산 패널 예외의 수정 전3실패→웹26·Node22 집중26·관련 Electron47·lint/빌드·신선도1을 확인했다. [근거](docs/elecpj-hud-recreate-failure-1793-20261206.md)
             - [ ] EL-9e1c3b3 실제 Front/기본표 활성화 — b1/b2의 같은 고정 F/metadata를 현재 전송의 기본표와 Front 대여에 연결한다. 완료 기준: 실제 TCP 지연 배송·이전 lease/World 반납 뒤 현재 본문과 전체 Login/예외 수명이 유지된다.
+              - [x] EL-9e1c3b3a 제품 기본표/Front 대여(E1794) — 실제 공장 Native14F/67h와 같은 F 대여 장치,2/69·32/64 보존을 연결했다. 수동 설치 없는 제품15F/metadata·현재 Runtime과 관련66·웹83·Node22 제품2·대응표7·lint/빌드·신선도1 통과. [근거](docs/elecpj-native-login-product-binding-1794-20261206.md)
+              - [ ] EL-9e1c3b3b 실제 TCP 지연 배송/수명 — 실제 두 Client의 Login 패킷 F 배송·현재 Runtime pin, 이전 lease/World 반납 뒤 현재 본문과 예외 수명을 확인한다. 단독 Ready/직접 F 호출을 이 완료로 합산하지 않는다.
           - [ ] EL-9e1c3c 실제 두 World/Ready — c3b 뒤 같은 두 Client의 전체 Login·Player/시드/월드·Ready/HUD·일반 패킷과 반납을 대조한다. 실제 개발/배포 두 창은 e에서 마감한다.
       - [ ] EL-9e1d MOD 전투 — `ModLanBattle`와 같은 고정 구성/seed·오류/입장 정책을 연결한다(EL-9f2c). 완료 기준: 같은 실제 전투 소비자 관측 대조.
       - [ ] EL-9e1e 개발/배포 두 앱 시작 — 실제 Start/ACK 뒤 State7~10과 두 현재 월드·정상 종료를 확인하고 c4a/c4b3 제품 시작 기준을 닫는다. 공격/포획·희생·승리 검사는 사용자 제한을 따른다.

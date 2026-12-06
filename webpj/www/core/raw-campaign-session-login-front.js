@@ -377,8 +377,12 @@ export class RawCampaignSessionLoginFront {
             registerDeveloperCommandPacket(dispatch, (text) => {
                 this.#live(); if (typeof o.executeDeveloperCommand !== 'function') throw new Error('실제 개발자 명령 해석기 미연결'); o.executeDeveloperCommand(text);
             }, (expression, file, line) => storage.assertDisplay(expression, file, line));
-            registerMissionLogin(dispatch, this.server); registerMissionClientPackets(dispatch, this.client);
-            registerMissionMetadata(dispatch, this.metadata); registerMissionSettingsPacket(dispatch, this.settings);
+            const bind = this.transport.bindLoginPacketReceiver;
+            if (typeof bind === 'function') {
+                // 실제 공장의 Native Login/Client/metadata 등록 순서에서 같은 F만 대여한다.
+                for (const type of [0x27, 0x63, 0x29, 0x67, 0x2b, 0x2a, 0x28, 0x81, 0x84, 0x6e, 0x72]) bind(type);
+            } else { registerMissionLogin(dispatch, this.server); registerMissionClientPackets(dispatch, this.client); registerMissionMetadata(dispatch, this.metadata); }
+            registerMissionSettingsPacket(dispatch, this.settings);
             registerStateMetaBattleDescription(dispatch, () => this.client.state.outpost, this.#effects.metaBattleDescription,
                 (expression) => storage.assertDisplay(expression, '\\Ns\\O\\_p_packets.cpp', 0xae3));
             registerConnectionActivity(dispatch, o.state.connectionActivity);
@@ -396,12 +400,15 @@ export class RawCampaignSessionLoginFront {
                 assertion: (line) => console.error(`Chat 패킷 원본 진단: ${line}`),
             });
             registerBattleLeavePacket(dispatch, o.players);
-            dispatch.observe(0x3d, () => {}); dispatch.version(0x3d, 1, 0);
-            dispatch.register(0x3d, (_sender, _connection, packet) => { this.#live(); receiveFixedAlliancePacket(o, 0x00491220, packet); });
-            dispatch.observe(0x78, null); dispatch.version(0x78, 1, 0); dispatch.requireLength(0x78, 6);
-            dispatch.register(0x78, (_sender, _connection, packet) => {
-                this.#live(); receiveFixedAlliancePacket(o, 0x0048f880, packet, (kind, owner, value) => this.statusForNative(kind, owner, value));
-            });
+            if (typeof bind === 'function') { bind(0x3d); bind(0x78); }
+            else {
+                dispatch.observe(0x3d, () => {}); dispatch.version(0x3d, 1, 0);
+                dispatch.register(0x3d, (_sender, _connection, packet) => { this.#live(); receiveFixedAlliancePacket(o, 0x00491220, packet); });
+                dispatch.observe(0x78, null); dispatch.version(0x78, 1, 0); dispatch.requireLength(0x78, 6);
+                dispatch.register(0x78, (_sender, _connection, packet) => {
+                    this.#live(); receiveFixedAlliancePacket(o, 0x0048f880, packet, (kind, owner, value) => this.statusForNative(kind, owner, value));
+                });
+            }
         } catch (error) { this.dispose(); throw error; }
     }
     // Native 수신의 현재 Login 효과를 같은 선택 위치에서만 읽는다. 설치 때 UI를 요구하지 않는다.

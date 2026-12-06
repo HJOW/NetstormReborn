@@ -68,19 +68,22 @@ export function bindInternalCampaignTransport(transport) {
 
 // 실제 Session/World 전체 owner 를 pin 하는 등록 대여까지 포함한 복합 전송 바인더이다. 하나의 조정자(CompositeMissionTransport)를 모든 writer/State/Chat/배치 부모에 공급하고 Session 수신 대여도 반납한다.
 // 순서: 등록 대여(bindSession) → 공통 칸 → composite 칸 → 종료 패킷 2 와 기술 0x69 의 기존 등록을 이번 대여로 다시 등록(실행 pin/정리 관문에 포함되고 detach 때 이전 전역 등록이 복원됨) → 대여 반납/콜백 활성 관문/주소/serve/listen/connect/배치/flush/peer/조회 칸.
-// 기준선 뒤 cpppj 변경 판정(LEFT_JOBS 3.6절): ② composite 칸·connectPeerText·종료 패킷 2/기술 0x69 재등록(`a76499e3`)을 옮긴다. 고정 Native 수신기(`canonicalReceive`)는 웹에 없어(3.6절 ③ 4-D) 그 분기는 두지 않고,
-//   일반 수신기(`receive`/`directReceive`)가 있을 때의 재등록만 한다. 웹 범위는 InternalMission 역할이라 `listen` 은 조정자의 명시 웹 제외 오류를 그대로 낸다. (2026-11-12 WB04-E327)
+// 기준선 뒤 cpppj 변경 판정: composite·connectPeerText와 종료2/기술69의 같은 canonical F 재대여를 공유한다. 독립 일반/직접 수신기는 기존 입구를 유지한다.
+// 실제 공장이 제공한 Login 고정 F 대여 장치만 전달하며 기본 InternalMission은 기존 typed 등록을 사용한다. listen은 조정자의 명시 웹 제외 오류를 유지한다.
 export function bindCompositeCampaignTransport(transport, sessionOwner) {
     if (!transport) throw new TypeError('복합 전송 실제 owner 누락');
     const lease = transport.bindSession(sessionOwner);
     const services = basicServices(transport);
     services.composite = transport;
-    // 종료 패킷 2 의 기존 일반 수신기를 이번 대여로 다시 등록해 대여 표식을 붙인다(없으면 등록하지 않는다).
+    if (typeof transport.bindLoginPacketReceiver === 'function') services.bindLoginPacketReceiver = type => transport.bindLoginPacketReceiver(type); // 실제 설치된 기본표의 현재 F만 이번 Front에 대여한다.
+    // 종료 패킷2의 기존 고정 F를 우선 대여하고 독립 일반 수신기는 같은 입구로 재등록한다.
     const ended = transport.dispatch.registration(2);
-    if (ended.receive) transport.dispatch.register(2, ended.receive);
-    // 기술 0x69 는 독립 즉시 등록의 기존 호환 입구만 있으면 같은 즉시 입구로 다시 등록한다.
+    if (ended.canonicalReceive) transport.dispatch.registerCanonical(2, ended.canonicalReceive);
+    else if (ended.receive) transport.dispatch.register(2, ended.receive);
+    // 기술69도 고정 F의 정체성을 우선 보존하고 독립 즉시 등록은 기존 호환 입구를 대여한다.
     const technology = transport.dispatch.registration(0x69);
-    if (technology.directReceive) transport.dispatch.registerDirect(0x69, technology.directReceive);
+    if (technology.canonicalReceive) transport.dispatch.registerCanonical(0x69, technology.canonicalReceive);
+    else if (technology.directReceive) transport.dispatch.registerDirect(0x69, technology.directReceive);
     // 자기 세대만 즉시 반납하며 실행 중 callback 은 같은 owner pin 으로 정상 복귀한다.
     services.detachSession = () => { lease.detach(); };
     services.callbacksActive = () => transport.connectionCallbackActive();

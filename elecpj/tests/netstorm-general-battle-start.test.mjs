@@ -15,8 +15,7 @@ import { RawUberRootLookup } from '../../webpj/www/ui/raw-uber-root-lookup.js';
 import { HtmlWindowGumpNode } from '../../webpj/www/ui/html-window-gump.js';
 import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
-import { installNativeLoginPacketReceivers } from '../src/network/native-login-packet-receivers.js'; // 같은 실제 World에서 장기 F의 현재 Session/예외 pin을 검증한다.
-import { installClientMetaBattleOptionsReceiver } from '../src/network/client-meta-battle-options.js';
+import { NATIVE_LOGIN_RECEIVERS } from '../src/network/native-login-packet-receivers.js'; // 제품 공장이 설치한 같은 실제 기본표를 대조한다.
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
 // 같은 제품 main의 TCP/포트와 실제 패키지 구문 검증기만 제공한다.
@@ -160,7 +159,11 @@ test('상대 리스너보다 이른 메뉴 Start의 실제 실패/재시도는 �
 });
 
 test('Native 고정 Login F는 실제 현재 Session/전체 Runtime을 빌리고 Fort 복귀 뒤 이전 Login을 보유하지 않는다', { timeout: 30000 }, async t => {
-    const s = await readyScene(t), { app, world, session } = s, game = app._clientGameplay, dispatch = session.sharedConnectionTransport().dispatch; installNativeLoginPacketReceivers(s.network.client(), dispatch); const fixed = dispatch.snapshotReceiver(0x84), alliance = dispatch.snapshotReceiver(0x78), receive = session.receiveFixedLoginPacket; let calls = 0;
+    const s = await readyScene(t), { app, world, session } = s, game = app._clientGameplay, dispatch = session.sharedConnectionTransport().dispatch;
+    // 별도 설치 없이 실제 제품 Front의15개 고정 F/길이/observer가 보존됐는지 확인한다.
+    for (const [type, entry, length, observer] of NATIVE_LOGIN_RECEIVERS) { const row = dispatch.registration(type); assert.equal(dispatch.snapshotReceiver(type).nativeEntry, entry); assert.equal(row.length, length); assert.equal(row.version, 1); assert.equal(row.mismatch, 0); assert.equal(Boolean(row.packetObserver), observer !== 'empty'); assert.equal(Boolean(row.observer), observer === 'empty'); }
+    assert.equal(dispatch.snapshotReceiver(0x32).nativeEntry, 0x0044dc20); // Login의32h도 실제 현재7DWORD 전역 F를 유지한다.
+    const fixed = dispatch.snapshotReceiver(0x84), alliance = dispatch.snapshotReceiver(0x78), receive = session.receiveFixedLoginPacket; let calls = 0;
     session.receiveFixedLoginPacket = function (entry, ...args) { calls += 1; assert.equal(entry, 0x004a6f30); assert.equal(game.runtimeCallActive(session), true); return receive.call(this, entry, ...args); }; // 실제 본문은 유지하며 진입값과 배송 구간의 pin만 관측한다.
     try { fixed.invoke(9, null, Uint8Array.of(1, 0x27, 8, 0, 1, 0, 0, 0)); assert.equal(calls, 1); const stamp = game.battleClockStamp().value; assert.equal(game.battleClockOrigin().value, ((stamp | 0) - 1000) >>> 0); assert.equal(game.runtimeCallActive(session), false); assert.throws(() => fixed.invoke(9, null, new Uint8Array()), RangeError); assert.equal(game.runtimeCallActive(session), false); } finally { session.receiveFixedLoginPacket = receive; }
     assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 Ready 공개'), app), true); app._clientInputQueue.pushCommand(0x020000c5, 3, 3); app._runCampaignInputFrame(); assert.equal(await s.poll(), true); const fort = app._campaignWorld; assert.notEqual(fort, world);
@@ -174,7 +177,7 @@ test('현재 저장 전투의67h HUD 재생성은 실제 Gump 자식을 교체�
     try {
         assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 Ready 공개'), app), true);
         const hud = app._campaignProduction.hud, root = app._clientGump, previous = hud.token, children = Object.values(hud.report().children); app._clientGameplay.battleOptionsOwner()[0xf] = 2;
-        const dispatch = world.session().sharedConnectionTransport().dispatch; installClientMetaBattleOptionsReceiver(s.network.client(), dispatch); app._clientLocal.savedGame().value = true; // 실제 Ready 뒤 저장 전투의 선택 조건만 독립 입력으로 둔다.
+        const dispatch = world.session().sharedConnectionTransport().dispatch; app._clientLocal.savedGame().value = true; // 실제 Ready 뒤 저장 전투의 선택 조건만 독립 입력으로 둔다.
         dispatch.snapshotReceiver(0x67).invoke(9, null, Uint8Array.of(1, 0x67, 7, 0, 1, 0, 0)); assert.notEqual(hud.token, previous); assert.notEqual(app._campaignProduction.ui.token(), 0); assert.equal(app._clientGameplay.gameAux().refundPercent, 50); assert.equal(root.node(previous), null); assert.equal(root.createState().entries[0], hud.token); assert.equal(app._campaignWorld, world);
         // 실제 기존 자식이 모두 삭제되고 새 HUD가 같은 루트에 도킹되는지 확인한다.
         for (const child of children) assert.equal(root.node(child), null);

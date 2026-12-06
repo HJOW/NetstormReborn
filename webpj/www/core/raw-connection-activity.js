@@ -57,6 +57,12 @@ export class RawConnectionActivity {
 
 // 실제 0040be79..0040be97 의 세 등록(관찰기 없음·버전 1/정책 0·수신 본문)을 분배기에 한다. 길이 5 는 기존 PE 길이 표의 현재값이며 암묵 초기화하지 않는다. activity 는 등록을 바꾸기 전까지 살아 있어야 한다. (2026-11-11 WB04-E309)
 export function registerConnectionActivity(dispatch, activity) {
+    const receiver = dispatch.registration(ACTIVITY_TYPE).canonicalReceive;
+    if (receiver && receiver.nativeEntry === 0x004b6180) {
+        const row = dispatch.registration(ACTIVITY_TYPE);
+        if (row.version !== 1 || row.mismatch !== 0 || row.length !== 5 || !row.observer || row.packetObserver) throw new Error('Native 연결 수신의 같은 metadata 불일치');
+        dispatch.registerCanonical(ACTIVITY_TYPE, receiver); return; // CPP와 같이 실제 장기 F를 대여하며 짧은 활동 owner를 캡처하지 않는다.
+    }
     // 0040b380 은 송신/수신 선택과 관계없이 아무 효과 없이 반환한다.
     dispatch.observe(ACTIVITY_TYPE, () => {});
     dispatch.version(ACTIVITY_TYPE, 1, 0);

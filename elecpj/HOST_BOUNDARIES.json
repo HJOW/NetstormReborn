@@ -16,7 +16,7 @@
     },
     {
       "module": "webpj/www/core/campaign-transport-services.js",
-      "sha256": "b835cbfa88343620fbb0f867df13b816b6140188a95e72e57fd4168892f7434a"
+      "sha256": "39df61b1a52006c352c6883e77ce561fac363eca26cb8376f45321b985ee4b1b"
     },
     {
       "module": "webpj/www/core/campaign-user-input.js",
@@ -84,7 +84,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "sha256": "9fc8aa783deeed20b4645db9d9ddab1fb6bfa84d42c08ce7bcb5d8e018812f66"
+      "sha256": "e24ae688f0d5b5385403e8ff93d2c79fbc88b8e11907c9ac2a31a0ddc5f4548c"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-state.js",
