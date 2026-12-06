@@ -3100,3 +3100,11 @@ elecpj/tools/native-process-write-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-process-write.test.mjs text eol=lf
 elecpj/tests/native-process-write-support.mjs text eol=lf
 elecpj/tests/fixtures/native-process-write-cpp-20261206.tsv.gz.json text eol=lf
+
+# E1800 Host 기본 전송의 전체 관측/실제 컴파일/독립 입력 LF BYTE를 고정한다.
+elecpj/tools/host-transmission-defaults-probe.cpp text eol=lf
+elecpj/tools/host-transmission-defaults-oracle.mjs text eol=lf
+elecpj/tools/host-transmission-defaults-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/host-transmission-defaults.test.mjs text eol=lf
+elecpj/tests/fixtures/host-transmission-defaults-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/host-transmission-defaults-cpp-20261206.tsv.json text eol=lf

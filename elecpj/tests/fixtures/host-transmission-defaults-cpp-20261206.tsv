@@ -1,0 +1,11 @@
+case	valid	-	-	-	-	ec9ea5eab8b050726f63657373466f726dec9d98ec8ba4eca09ceab8b0ebb3b8eca781eba0aced9994ec9ea5ecb998eab384ec95bd	0	1	0	0	0
+case	missingData	ec9ea5eab8b0486f7374eab8b0ebb3b8eca781eba0aced9994ec9d98ecb59cecb488ec9ea5ecb998eab384ec95bd	-	-	-	-	0	1	0	0	0
+case	missingFull	ec9ea5eab8b0486f7374eab8b0ebb3b8eca781eba0aced9994ec9d98ecb59cecb488ec9ea5ecb998eab384ec95bd	-	-	-	-	0	1	0	0	0
+case	missingPacket	ec9ea5eab8b0486f7374eab8b0ebb3b8eca781eba0aced9994ec9d98ecb59cecb488ec9ea5ecb998eab384ec95bd	-	-	-	-	0	1	0	0	0
+case	missingTransmit	ec9ea5eab8b0486f7374eab8b0ebb3b8eca781eba0aced9994ec9d98ecb59cecb488ec9ea5ecb998eab384ec95bd	-	-	-	-	0	1	0	0	0
+case	missingAssertion	ec9ea5eab8b0486f7374eab8b0ebb3b8eca781eba0aced9994ec9d98ecb59cecb488ec9ea5ecb998eab384ec95bd	-	-	-	-	0	1	0	0	0
+case	repeat	ec9ea5eab8b0486f7374eab8b0ebb3b8eca781eba0aced9994ec9d98ecb59cecb488ec9ea5ecb998eab384ec95bd	-	-	-	ec9ea5eab8b050726f63657373466f726dec9d98ec8ba4eca09ceab8b0ebb3b8eca781eba0aced9994ec9ea5ecb998eab384ec95bd	0	1	0	0	0
+case	hostFirst	ec9ea5eab8b0486f7374eab8b0ebb3b8eca781eba0aced9994ec9d98ecb59cecb488ec9ea5ecb998eab384ec95bd	-	-	-	-	0	1	0	0	0
+case	copy	-	-	-	-	ec9ea5eab8b050726f63657373466f726dec9d98ec8ba4eca09ceab8b0ebb3b8eca781eba0aced9994ec9ea5ecb998eab384ec95bd	0	1	0	0	0
+case	retry	ec9ea5eab8b0486f7374eab8b0ebb3b8eca781eba0aced9994ec9d98ecb59cecb488ec9ea5ecb998eab384ec95bd	-	-	-	ec9ea5eab8b050726f63657373466f726dec9d98ec8ba4eca09ceab8b0ebb3b8eca781eba0aced9994ec9ea5ecb998eab384ec95bd	0	1	0	0	0
+case	devices	-	-	-	-	ec9ea5eab8b050726f63657373466f726dec9d98ec8ba4eca09ceab8b0ebb3b8eca781eba0aced9994ec9ea5ecb998eab384ec95bd	1	1	1	17.5	0

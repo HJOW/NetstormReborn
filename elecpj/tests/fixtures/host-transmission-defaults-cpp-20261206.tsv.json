@@ -1,0 +1,23 @@
+{
+  "kind": "CPP public RawProcessHostStorage defaults guards/value copy/lazy Host/default installation/real Kernel clock",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 11,
+  "sha256": "2ee981a30f5f7eda3f24a224ca5919e7b4db9cf2d95f881da337f474c2864e2d",
+  "executableSha256": "a65b3dd585ce1b0eb2f34891665e62915a553a8ff4eb585b712c5a1e15713c9d",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawProcessHostStorage.cpp": "53b978acab7758404719dccb3e16121e1fab427c947ce0d92aeb61999fc31064",
+    "cpppj/src/client/RawProcessHostStorage.h": "3d5089b45641cdc63e67c500a8d8ebaf13d85888dd31f4cafa7e504ad7ef51dd",
+    "cpppj/src/o/SquidProcess.cpp": "bb5da0cd2d325b6b113fc9d79509d9ed5b4e3354dcb579a92ea195d5abc7a855",
+    "cpppj/src/o/SquidProcess.h": "19f538406a258cadc59f8af43546a3ade56e13155d57e38e522a70376ae11359",
+    "cpppj/src/o/Kernel.cpp": "bf2ddb54e02c4f5741cd215f23f02c7b83c5c7af8dfd78192d7e7d63b8b0cde6",
+    "cpppj/src/o/Kernel.h": "12e538301776c6babe8491f9f417141b88e5000428987510373c30e942b14071",
+    "cpppj/src/o/GameClock.h": "60e1fc82f9900555532be00dcab7cd40ad00d081e3ceb25081b300acfb646091",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/host-transmission-defaults-probe.cpp": "72b77c9c7f45f60af27116a571df8173e1e355d3cca341139595a2ea0e671db6",
+    "elecpj/tools/host-transmission-defaults-oracle.mjs": "3dcb8540527388558409d1d7dc95054c2209007d1394aace7be97bbb0f8348d5",
+    "elecpj/tools/host-transmission-defaults-oracle/CMakeLists.txt": "eb18b4e4bd646ee62d779400ba3f913d8dc9c32fa76577f3df63485e88071564",
+    "elecpj/tests/host-transmission-defaults.test.mjs": "f03b9c8c8528252147d58b71e45377e1568c9a525383535cd37faf8ab55ec85d"
+  }
+}

@@ -6,9 +6,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-06 E1799)
+### 0.1 현재 값 (2026-12-06 E1800)
 
-**사용자 목표 재개 — E1799 실제 ProcessForm 분배:** 공개 SerializeProcessForm의 실제14파생·같은 caller 예약/현재 장기 헤더·force DWORD·Path Pool 정체성·애니메이션 메타데이터 동기화를 연결했다. CPP1152행의 전체 버퍼/현재 필드/로그/첫 실패와 관련22·웹51·Node22 집중2·대응표13·양쪽 lint/빌드·신선도1이 통과했다. CPP 기본 writer는 private이므로 다음은 실제 Host 기본 전송/공장/Lifecycle 장치와 Storage 최초 결선이다. 그 뒤 Client3장치/Native Session/제품 최초 결합을 활성화한다. 전체 지연 TCP Login/두 Ready는 미완료다. 다음 정기는 웹 Node26/22 E1800·Electron E1801이다. 원본/CD/다른 채팅 변경 보존·push 금지·공격/포획·희생·승리 제한을 유지한다. [E1799](docs/elecpj-native-process-write-1799-20261206.md)
+**사용자 목표 재개 — E1800 Host 기본 전송 표:** 장기 저장소의 최초 기본 전송 값 보관·실패 재시도/복사·지연 실제 Kernel/시각과 첫 Host 기본표 인계를 구현했다. CPP11행·관련18·웹37·Node22 집중1이 통과했다. 정기 웹 Node26·Node22 전체를 순차 실행해 각각7,181/7,181로 통과했다. 다음은 Lifecycle/Factory 기본 owner와 Storage의 private 기본 writer 결선이며 Client3장치/Native Session/제품 최초 결합은 그 뒤다. 전체 지연 TCP Login/두 Ready는 미완료다. Electron 다음 정기는 E1801이다. 원본/CD/다른 채팅 변경 보존·push 금지·공격/포획·희생·승리 제한을 유지한다. [E1800](docs/elecpj-host-transmission-defaults-1800-20261206.md)
 
 **2026-12-05~06 사용자 목표 재개(E1760~E1772):** 남은 작업을 단위별 구현·검증·문서·커밋으로 진행해 LAN 대기실 진입(E1760~E1762)과 일반 전투 시작 앞단(E1763~E1772)을 이었다. 묶음별 완료/남음은 아래 ‘현재 LAN 경계’, 하위 체크는 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절에 있다.
 
@@ -27,15 +27,15 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | --- | --- |
 | cpppj | 제품1448 `36f16c42a`; 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료(3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0. 제외153행은 Electron 범위로 추적한다. |
-| Electron 대응표 | 215행: port106·adapt25·partial11·todo60·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹5,937,229바이트(E1799, Git 추적); Electron6,869,429바이트(E1799, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
+| Electron 대응표 | 216행: port106·adapt25·partial12·todo60·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
+| 번들·자료 | 웹5,937,603바이트(E1800, Git 추적); Electron6,869,803바이트(E1800, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
 | 공유 경계 | 57파일·직접 throw29곳/15파일. 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
 | Electron 전체 E1798 | 1,582/1,582, 390.8543417초 | E1801 |
-| 웹 Node26 E1796, v26.13.0 | 7,181/7,181, 693.1818083초 | E1800 |
-| 웹 Node22 E1792, v22.23.5 | 7,178/7,178, 633.9250146초 | E1800 |
+| 웹 Node26 E1800, v26.13.0 | 7,181/7,181, 402.6410454초 | E1804 |
+| 웹 Node22 E1800, v22.23.5 | 7,181/7,181, 513.326519초 | E1808 |
 | 고정 시각 Chromium E1786 | 4/4(1.9분), 세 화면비0픽셀·90/130프레임 덤프 허용 밖 차이0 | 공유 화면/프레임 변경 때 |
 
 위 최신 전체 검사는 실패·취소·미실행·todo0이다. 실패 뒤 재시험(E1762 Electron 첫 전체 등)은 정기 완료로 합산하지 않았다. 그 상세는 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절, 예전 전체 e2e 부하 관측·옵트인 결과는 [E1759 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261205-through-wb04-e1759) 0.1에 있다. 최신 집중 검사와 범위를 혼동하지 않는다.
@@ -44,8 +44,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-1. **재개 순서 — EL-9e1 Native Host 기본 장치(E1800부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
-   1. `EL-9e1c3b3b2b` Native 장기 mutable 송신 — E1796의26F/현재 Session/대여/CPP216행은 b2a 완료다. 실제 TCP7Ah가4BYTE인 원인은 storage의 읽기전용 fallback이 Native mutable observer를 통과하지 않는 것이다. 최초 BindTransmissionDevices·같은2048BYTE/ProcessForm 방송 API는 E1797 완료다. 장기 ProcessForm 머리/선언DWORD owner는 E1798 완료다. 공개 SerializeProcessForm14파생은 E1799 완료다. 다음은 private 기본 writer의 Host 기본 장치/최초 결선과 Client 장기3장치다. 기존 `usesNativeTransmissionDevices`의 미연결 Session 경로/소환 spawns/주문 정기·방송 분기를 원문에 맞춰 연결한 뒤 실제 제품 초기화/NativeGameplay guard를 활성화한다. 전체 지연 TCP Login/이전 World·두 Ready는 그 뒤 재시도한다. 임의 flag/길이 보정이나 지연 검사 우회로 대체하지 않는다.
+1. **재개 순서 — EL-9e1 Host Lifecycle/Factory 기본 장치(E1801부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
+   1. `EL-9e1c3b3b2b` Native 장기 mutable 송신 — E1796의26F/현재 Session/대여/CPP216행은 b2a 완료다. 실제 TCP7Ah가4BYTE인 원인은 storage의 읽기전용 fallback이 Native mutable observer를 통과하지 않는 것이다. 최초 BindTransmissionDevices·같은2048BYTE/ProcessForm 방송 API는 E1797 완료다. 장기 ProcessForm 머리/선언DWORD owner는 E1798 완료다. 공개 SerializeProcessForm14파생은 E1799 완료다. 기본 전송 표 보관/첫 Host 인계는 E1800 완료다. 다음은 Lifecycle/Factory 기본 owner와 private writer 최초 결선·Client 장기3장치다. 기존 `usesNativeTransmissionDevices`의 미연결 Session 경로/소환 spawns/주문 정기·방송 분기를 원문에 맞춰 연결한 뒤 실제 제품 초기화/NativeGameplay guard를 활성화한다. 전체 지연 TCP Login/이전 World·두 Ready는 그 뒤 재시도한다. 임의 flag/길이 보정이나 지연 검사 우회로 대체하지 않는다.
    2. `EL-9e1c2c4b2` 제품 입력 — JoinTestBattle의 Native 현재7/실제 Source와 ViewMeta/next19를 연결한다. Native 준비/전체 저장·직접 Join API(c4a/b1)는 E1775~E1776 완료, 일반 제품 부모 c2d는 E1787 완료다. 현재 TCP 수신의 선행인 c3를 먼저 닫고 c4b2/c1b를 진행하며 ViewMeta 장면은9d와 함께 닫는다.
    3. `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음). 저장 관찰/guard·복구 거래는 e2c/3에 남는다.
 2. **이후 LAN:** EL-9d 메타19/28~33·투영/표시, EL-9e2~3 저장/재접속을 진행한다. 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)도 닫는다. EL-9f 행별 판정·EL-9g 실물 검증은 각 소비자와 함께 진행한다.
@@ -87,7 +87,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.3 이식량
 
-고정 기준선 `225553df`의 대상1,007단위는 **port 이상1,007(100%; port275·session732), partial/todo0**이다(2026-12-06 재집계). 제외153단위(멀티73·Edit42·호스트37·구판1)를 합쳐 대응표는1,160행이다. 제외153단위와 cpppj root57단위·LAN 분할5단위(`UberReconnect.inc`·`ClientCampaignTransport.cpp`·`NativeLoginPacketReceivers.cpp`·`NativeGameplayPacketReceivers.cpp`·`RawSurfaceStorage.cpp`)는 Electron 대응표215행으로 추적한다. `session`은 Tutorial1 4:3 130프레임 V8 커버리지에서 행의 웹 모듈이 모두 실행된 판정이고 오라클 일치의 의미는 아니다(`oracle`0). [판정 근거](docs/webpj-port-map-session-20261123.md)
+고정 기준선 `225553df`의 대상1,007단위는 **port 이상1,007(100%; port275·session732), partial/todo0**이다(2026-12-06 재집계). 제외153단위(멀티73·Edit42·호스트37·구판1)를 합쳐 대응표는1,160행이다. 제외153단위와 cpppj root57단위·LAN 분할6단위(`UberReconnect.inc`·`ClientCampaignTransport.cpp`·`NativeLoginPacketReceivers.cpp`·`NativeGameplayPacketReceivers.cpp`·`RawSurfaceStorage.cpp`·`RawProcessHostStorage.cpp`)는 Electron 대응표216행으로 추적한다. `session`은 Tutorial1 4:3 130프레임 V8 커버리지에서 행의 웹 모듈이 모두 실행된 판정이고 오라클 일치의 의미는 아니다(`oracle`0). [판정 근거](docs/webpj-port-map-session-20261123.md)
 
 | 범위 | port / 대상 | partial | todo |
 | --- | --- | --- | --- |
@@ -196,6 +196,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E1797 | 최초 장기 송신 장치/실제 Native 선택·같은2048BYTE mutable 경로와 ProcessForm 방송 API를 이식. CPP27행 전체 버퍼/호출/첫 예외·관련26·웹49·Node22 집중3 통과. 실제 Client 최초 결합·ProcessForm writer/Session Native 분기·두 Ready는 남음. [근거](docs/elecpj-native-squid-transmission-1797-20261206.md) |
 | E1798 | Native ProcessForm의 현재 두BYTE/타이머 선언DWORD0·Path 머리를 장기 owner에 복원. CPP14행의 reset/실제 Storage 준비·일반 대여·반납·독립 owner/폭과 관련24·웹33·Node22 집중2·대응표13·양쪽 lint/빌드·신선도1·정기 Electron1,582 통과. 실제 파생 writer/제품 활성화·두 Ready는 남음. [근거](docs/elecpj-native-process-headers-1798-20261206.md) |
 | E1799 | 공개 SerializeProcessForm 실제14파생의 현재 헤더/force DWORD·전체 버퍼/필드/로그/첫 실패를 CPP1152행과 대조. 관련22·웹51·Node22 집중2·대응표13·양쪽 lint/빌드·신선도1 통과. private 기본 writer는 실제 Host 기본 장치로 도달해야 하므로 다음 단위에 남음. [근거](docs/elecpj-native-process-write-1799-20261206.md) |
+| E1800 | 장기 Host 기본 전송의 최초 값 보관·첫 Host 인계·실패 재시도/값 복사·실제 지연 Kernel/시각을 CPP11행과 대조. 관련18·웹37·Node22 집중1 통과. Lifecycle/Factory와 Storage private 기본 writer·제품 활성화는 남음. [근거](docs/elecpj-host-transmission-defaults-1800-20261206.md) |
 
 ## 3. webpj 남은 작업과 실행 순서
 
@@ -609,6 +610,9 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
                         - [x] EL-9e1c3b3b2b1b1 장기 머리 owner(E1798) — Gun/Flyer/Sun/Wind/Rain/Timer BYTE2·타이머 선언DWORD0·Path 머리, 같은 실제 Storage/reset·대여/반납 수명을 CPP14행과 관련24·웹33·Node22 집중2·대응표13·양쪽 lint/빌드·신선도1·정기 Electron1,582로 대조했다. [근거](docs/elecpj-native-process-headers-1798-20261206.md)
                         - [x] EL-9e1c3b3b2b1b2 실제 파생 writer(E1799) — 공개 SerializeProcessForm14파생의 현재 헤더·force DWORD·같은 예약/부분 실패·필드/로그·Path Pool 정체성과 애니메이션 메타데이터를 CPP1152행·관련22·웹51·Node22 집중2로 대조했다. [근거](docs/elecpj-native-process-write-1799-20261206.md)
                         - [ ] EL-9e1c3b3b2b1b3 Host Native 기본 장치 — RawProcessHostStorage의 BindFormTransmissionDefaults/BindFormFactoryDefaults/BindLifecycleDefaults와 Storage.Processes 최초 결선을 이식한다. private WriteDefaultForm을 임의 public API로 노출하지 않고 실제 public Host 경로로 같은 공통 예약/정상·부분 실패·대여 우선순위/반납을 대조한다.
+                          - [x] EL-9e1c3b3b2b1b3a 기본 전송 표 인계(E1800) — 저장소의 최초 값 보관·첫 Host 기본 전송/진단 설치·실패 재시도/값 복사·실제 지연 장치·동일 Host를 CPP11행·관련18·웹37·Node22 집중1로 대조했다. [근거](docs/elecpj-host-transmission-defaults-1800-20261206.md)
+                          - [ ] EL-9e1c3b3b2b1b3b Lifecycle/Factory 기본 owner — BindLifecycleDefaults/BindFormFactoryDefaults와 Host의 실제 NoWorld 공통 삭제/Regular/자산 분배·공장/깊이 선택을 구현하고 현재 대여 우선순위·반납/예외를 대조한다.
+                          - [ ] EL-9e1c3b3b2b1b3c Storage 최초 결선 — Storage.Processes의 실제 기본 전송/공장/Lifecycle과 private WriteDefaultForm을 연결한다. public Host 경로로 같은 공통 예약/현재 실제 파생·처리기 정상/부분 실패와 대여 반납을 확인한다.
                       - [ ] EL-9e1c3b3b2b1c Client 장기3장치 — 현재 Player→NULL 노드→로컬 제외/실제 Source 수명·Registry mutable 송신을 장기 Client 장치로 연결하고 순서/예외/반납을 대조한다. 첫 Factory/Host 앞 제품 설치는 b3에서 활성화한다.
                     - [ ] EL-9e1c3b3b2b2 Native Session 결선 — 현재 남은 명시 오류(경로 송신 헤더, 소환 spawns, 주문 정기/방송 등)를 실제 같은 장기 owner/원문 분기로 연결한다. 기존 typed 입력은 보존한다.
                     - [ ] EL-9e1c3b3b2b3 제품 활성화/최초 guard — 첫 Factory/Host 앞에 실제 장기 장치를 설치하고 NativeGameplay의 UsesNativeTransmissionDevices 선행 계약을 연결한다. 원래 전체 TCP 초안으로 실제7Ah와 양쪽 Login/두 Ready의 후속 경계를 확인한다.
