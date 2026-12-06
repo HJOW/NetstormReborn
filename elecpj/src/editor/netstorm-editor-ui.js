@@ -16,8 +16,8 @@ export function openNetstormEditorObjectMenu(app, world, sid, event) {
     return ui.openPriest(sid, event) || ui.openFactory(sid, event) || ui.openObject(sid, event);
 }
 
-// 같은 앱/World의 원래 선택·강조·운반 입력을 동기 UI 구성 범위에서 한 번 만든다.
-function bindEditorInput(app, world, owner) {
+// 같은 앱/World의 원래 선택·강조·운반 입력을 한 번 만든다. owner는 Editor 전용 경로에서만 사용한다.
+export function bindNetstormWorldInput(app, world, owner) {
     if (app._campaignUserInput) throw new Error('편집 앱 입력의 새 수명 계약');
     const missing = (name) => { throw new Error('편집 입력의 선택된 실제 ' + name + ' 미연결'); };
     const selectCursor = (number) => { app._campaignCursor = number >>> 0; app._applyCursor(); };
@@ -46,7 +46,9 @@ function bindEditorInput(app, world, owner) {
 // 같은 실제 Gump/화면/Root 커서 효과만 연결한다. 클릭/전송 등 게임 행동은 실제 입력 시점까지 실행하지 않는다.
 export function bindNetstormWorldCursor(app, world, complete = true) {
     const session = world.session(), cursor = session.cursor(), gump = app._clientGump;
-    gump.setFormHost(session.gumpFormHost());
+    const forms = session.gumpFormHost(); // State7 표시 준비와 Ready 완료는 같은 실제 Form 호스트를 공유한다.
+    if (!gump.formHost()) gump.setFormHost(forms);
+    else if (gump.formHost() !== forms) throw new Error('World 커서의 다른 실제 Gump Form 호스트');
     const client = { getRenderer: () => app._clientRenderer, fonts: () => app._resources.fonts, translate: (text) => app._resources.translate(text), poll: (code) => app._clientInputPoll.poll(code),
         getCursor: () => ({ set: (number) => { app._campaignCursor = number >>> 0; app._applyCursor(); } }) };
     const node = (token) => { const current = gump.node(token); if (!current) throw new Error('편집 커서의 실제 Gump 토큰 미연결'); return current; };
@@ -61,7 +63,7 @@ export function bindNetstormWorldCursor(app, world, complete = true) {
 }
 
 // 기존 Native HUD의 실제 생산 유지/World 도킹을 완료 공개 뒤 연결한다. 새 패널/Root를 중복 생성하지 않는다.
-function bindEditorProduction(app, world) {
+export function bindNetstormWorldProduction(app, world) {
     const session = world.session(), production = app._campaignProduction, globals = app._clientProductionGlobals;
     if (!production?.ui || !globals || production.maintenance || production.worldBound) throw new Error('편집 생산 UI의 같은 새 HUD/유지 수명 계약');
     globals.bridgeType = app._surfaceStorage.links.bridgeType; session.synchronizeProductionContents(); production.session = session;
@@ -84,10 +86,10 @@ export function makeNetstormEditorUi(app, owner, checkpoint) {
             hud: (command) => app._clientGump.input().route(command, 1, 0, true), wallSeconds: () => app._gameClock.wallSeconds(),
             requestMusic: (name) => { music.request(name); music.restore(); },
             fortPalette: () => app._changeClientFortPalette(app._gameData.pathSpec('fortPal')), islandCount: () => owner.islands.count, battleOver, // 일반 State6만 선택하는 실제 결과/옵션 후반이다.
-        }, () => { bindEditorInput(app, world, owner); bindNetstormWorldCursor(app, world); world.resize(app._layout.logicalWidth, app._layout.logicalHeight); additional(); }),
+        }, () => { bindNetstormWorldInput(app, world, owner); bindNetstormWorldCursor(app, world); world.resize(app._layout.logicalWidth, app._layout.logicalHeight); additional(); }),
         complete: () => {
             world.completeDeferredInstallation(() => ui.commit(app._clientLocal));
-            bindEditorProduction(app, world);
+            bindNetstormWorldProduction(app, world);
             if ((app._mainMenu?.dialog ?? null) === previousDialog) app._mainMenu?.setDialog(null);
             app._displayDirty = true;
         },

@@ -4673,7 +4673,10 @@ export class Netstorm {
         // Ready인 같은 미션에 Start·Tutorial을 준비한 뒤 World 연결 관문을 연다.
         const readyWorld = this._campaignWorld;
         if (this._state === AppState.MAIN_MENU && readyWorld?.connecting && !readyWorld.session().connectionCallbackActive() && readyWorld.session().localConnectionReady()) {
-            this._prepareCampaignMissionStart(); this._prepareCampaignUserInput(); this._prepareCampaignCursor(); this._prepareCampaignTutorial(); readyWorld.completeLocalConnection();
+            // 호스트 일반 전투는 같은 실제 Ready 뒤 자체 입력/HUD를 공개한다. 웹 미션의 기존 완료 순서는 유지한다.
+            if (!this.platform.extensions.invoke('battle.finishConnection', () => false, this)) {
+                this._prepareCampaignMissionStart(); this._prepareCampaignUserInput(); this._prepareCampaignCursor(); this._prepareCampaignTutorial(); readyWorld.completeLocalConnection();
+            }
         }
         // State7에서 생성한 HUD의 실제 Session/Form 도킹은 FinishMissionWorldLoad 위치에서 수행한다. Guide의 기술 추가보다 패널 Form(SID 순서)이 먼저다. (E1305·E1383)
         if (this._campaignDisplayActive() && !this._campaignProduction?.maintenance) this._prepareCampaignProduction();

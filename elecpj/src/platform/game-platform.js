@@ -42,7 +42,13 @@ export function createElectronPlatform(host = electronHost()) {
     // 양쪽 callback 예비 검사를 모두 통과해야 Native 연결표/메뉴의 실제 정리를 시작한다.
     const assertCanDispose=(app)=>{network['client.assertCanDispose']?.(app);editor['client.assertCanDispose']?.(app);};
     // CPP Client 소멸자의 DisposeMods→ShutdownDevices→menu.reset 순서다. 같은 Player/시계가 살아 있을 때 Editor도 반납하고 OS 완료는 기다린다.
-    const dispose=(app)=>{assertCanDispose(app);app._mods?.end('destroy');const pending=network['client.dispose']?.(app);editor['client.dispose']?.(app);return pending;};
+    const dispose=(app)=>{
+        assertCanDispose(app);app._mods?.end('destroy');network['client.shutdownDevices']?.(app);let failure; // Native Client의 파일/장부 조회는 World 반납이 끝날 때까지 유지한다.
+        try{editor['client.dispose']?.(app);}catch(error){failure=error;}
+        const pending=network['client.dispose']?.(app);
+        if(failure){pending?.catch?.(error=>console.error('World 반납 실패 뒤 네트워크 최종 종료:',error));throw failure;} // 첫 동기 실패를 보존하면서 이미 시작한 OS 종료도 마친다.
+        return pending;
+    };
     // 네트워크가 맡지 않은 실제 편집 Poll만 같은 위치에서 실행한다. Promise의 진릿값으로 소비 여부를 추정하지 않는다.
     const poll=(app)=>{
         const destination=network['network.stateDestination']?.(app)??0; // 실제 현재 메타가 예약한 같은 next만 다른 Native 부모에 넘긴다.

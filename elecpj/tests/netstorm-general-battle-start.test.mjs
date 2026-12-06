@@ -1,12 +1,16 @@
 // 실제 메뉴/일반 Fort·대기실 예약과 같은 제품 준비 API의 World/OS/State7~8 경계를 검사한다. 창은 실행하지 않는다.
 import test from 'node:test';
+import fs from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import { MessageChannel } from 'node:worker_threads';
 import { createRequire } from 'node:module';
 import { multiplayerFortScene, acceptPlayerName } from './netstorm-multiplayer-connect-support.mjs';
 import { chooseLobbyPort, untilLobby } from './lan-battle-lobby-support.mjs';
+import { AppState } from '../../webpj/www/netstorm.js';
 import { RawUberRootLookup } from '../../webpj/www/ui/raw-uber-root-lookup.js';
 import { HtmlWindowGumpNode } from '../../webpj/www/ui/html-window-gump.js';
+import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
@@ -15,10 +19,10 @@ const require = createRequire(import.meta.url), { LanSocketSession } = require('
 // Node의 event 인자만 Electron MessageEvent 외형으로 바꾼다.
 function mainPort(port) { const listeners = new Map(); return { on: (name, listener) => { const wrapped = name === 'message' ? data => listener({ data }) : listener; listeners.set(listener, wrapped); port.on(name, wrapped); }, off: (name, listener) => port.off(name, listeners.get(listener)), start: () => port.start(), postMessage: value => port.postMessage(value), close: () => port.close() }; }
 // 빈 구성도 실제 검증 관리자를 거치며 guest 실행은 선택하지 않는다.
-function manager(t) { const values = new Map(), store = new ModStore({ storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) }, validatePackage: text => readModPackage(text, { parse }) }), owner = new ModManager({ store, host: { dispose: () => {} }, source: {}, createWorker: () => assert.fail('대기실 고정 중 guest 실행') }); t.after(() => owner.dispose()); return owner; }
+function manager(t, app) { const values = new Map(), store = new ModStore({ storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) }, validatePackage: text => readModPackage(text, { parse }) }), owner = new ModManager({ store, host: new ModGameHost(app), source: app._modTimeSource, createWorker: () => assert.fail('대기실 고정 중 guest 실행') }); t.after(() => owner.dispose()); return owner; }
 // 같은 입력/보호 포트/main을 사용해 실제 next7/소유 Zone을 예약한다. World/known/Ready 성공을 직접 쓰지 않는다.
 async function scene(t, reserve = true) {
-    let finish; t.after(() => finish?.()); const s = multiplayerFortScene(t), app = s.app, sessions = []; app._mods = manager(t);
+    let finish; t.after(() => finish?.()); const s = multiplayerFortScene(t), app = s.app, sessions = []; app._mods = manager(t, app);
     s.host.lan.open = async token => { const { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1))); for (const listener of s.listeners.get('message') ?? []) listener({ source: app._view(), origin: app._view().location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); }; // 성공/접속 결과는 실제 main 장치만 결정한다.
     finish = async () => { await s.finish(); await Promise.all(sessions.map(session => session.dispose())); };
     app._gameData.set('lastMultiplayerFort', 'GeneralStart'); app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll(); acceptPlayerName(app, 'GeneralOwner');
@@ -46,4 +50,26 @@ test('실제 게임 listener bind 실패는 이전 Fort 정리 뒤의 부분 Wor
 
 test('실제 next7 없는 준비 API는 기존 Fort/Player/상태를 변경하지 않는다', async t => {
     const s = await scene(t, false), app = s.app, world = app._campaignWorld, players = app._clientPlayers.records().slice(), state = app._clientLocal.blocks().map(block => block.slice()); assert.throws(() => s.start(), /next7/u); assert.equal(app._campaignWorld, world); assert.deepEqual(app._clientPlayers.records(), players); assert.deepEqual(app._clientLocal.blocks(), state); await s.finish();
+});
+
+// 실제 OS/패킷/State/타이머를 반복하며 Ready를 기다린다. Player/phase/ready 값을 직접 성공으로 쓰지 않는다.
+async function readyScene(t) {
+    const s = await scene(t), app = s.app; app._state = AppState.MAIN_MENU; await s.start(); const world = app._campaignWorld, session = world.session();
+    assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('일반 완료 API'), app), false); assert.equal(world.connecting, true);
+    app._gameData.setInt('minBattlePlayers', 1);
+    // 실제 슬롯의 로그인/전송/타이머가 원래 성공 경로로 phase14를 만들 때까지 기다린다.
+    for (let count = 0; count < 400 && !session.localConnectionReady(); count += 1) { app._gameClock.captureFrame(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
+    assert.equal(session.localConnectionReady(), true); assert.equal(app._clientLocal.state().phase[0], 14); assert.equal(app._clientGameplay.player.playerKnown, 1); assert.equal(world.connecting, true); assert.equal(app._campaignUserInput, null); return { ...s, world, session };
+}
+
+test('같은 일반 World의 실제 로그인 Ready 뒤 제품 완료 API가 HUD/입력/표시와 정상 저장/종료를 공개한다', { timeout: 30000 }, async t => {
+    const s = await readyScene(t), { app, world, session } = s, forms = app._clientGump.formHost();
+    assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('일반 완료 API'), app), true); assert.equal(app._campaignWorld, world); assert.equal(world.connecting, false); assert.ok(app._campaignUserInput); assert.equal(app._campaignProduction.worldBound, true); assert.equal(app._campaignProduction.session, session); assert.ok(app._campaignProduction.maintenance); assert.equal(app._clientGuide.current(), null); assert.equal(app._campaignDisplayActive(), true); assert.equal(app._clientGump.formHost(), forms); assert.equal(forms, session.gumpFormHost());
+    const reconnect = fs.readFileSync(s.host.savedState.path()); assert.equal(reconnect.length, 976); assert.equal(reconnect.readUInt32LE(0), 0x0a004e); assert.ok(fs.existsSync(path.join(s.workRoot, 'd', 'GeneralStart.fort')));
+    assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('일반 완료 API'), app), false); await s.finish(); assert.equal(app._campaignWorld, null); assert.equal(app._clientHtml.window.instances, 0); assert.equal(app._clientGameplay.borrowed(), false); assert.equal(app._surfaceStorage.borrowed, false); assert.throws(() => s.network.client(), /반납/u);
+});
+
+test('공유 프레임은 실제 일반 Ready를 Guide 미션 부모 대신 호스트 완료로 전달한다', { timeout: 30000 }, async t => {
+    const s = await readyScene(t), { app, world, session } = s; app._startFrameLoop = () => {}; // rAF 재예약만 생략하고 입력/음향/Kernel/표시는 실제 제품 프레임을 수행한다.
+    app._onFrameAfterNetworkPump(performance.now(), true); assert.equal(world.connecting, false); assert.equal(app._campaignProduction.worldBound, true); assert.equal(app._campaignWorld, world); assert.equal(app._clientGuide.current(), null); assert.equal(app._campaignProduction.session, session); await s.finish();
 });

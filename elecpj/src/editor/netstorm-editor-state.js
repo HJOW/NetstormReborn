@@ -32,6 +32,7 @@ import { installNetstormMultiplayerFortState } from './netstorm-multiplayer-fort
 import { assertClientConnectionIdle } from '../network/client-disposal-guard.js';
 import { prepareGeneralBattleStartPrefix } from '../network/general-battle-start-prefix.js'; // 같은 일반 Fort를 State7 캡처/정리 경계에 인계한다.
 import { runNetstormLanBattleStarting } from '../network/netstorm-general-battle-start.js'; // 제품 일반 World/전송과 실제 State7/8 준비 API다.
+import { finishNetstormLanBattleWorld } from '../network/netstorm-general-battle-finish.js'; // 같은 일반 Ready 뒤의 실제 입력/HUD 공개 부모다.
 import { ClientLoginWindow } from '../network/client-login-window.js'; // 같은 일반 전투의 실제 HTML serial·타이머/단추 수명이다.
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
@@ -118,6 +119,14 @@ export class NetstormEditorState {
         const network=app.platform.extensions.invoke('network.client',()=>{throw new Error('제품 일반 시작의 현재 네트워크 Client 미연결');},app);
         const pending=runNetstormLanBattleStarting(app,this.#context,this.#files,this.#savedState,request,network,(value,source)=>this.prepareLanBattlePrefix(value,source),world=>{this.#lanWorld=world;},()=>{this.#lanProgress?.dispose();return this.#lanProgress=new ClientLoginWindow(app);});this.#lanStarting=pending;
         pending.then(()=>{if(this.#lanStarting===pending)this.#lanStarting=null;},()=>{if(this.#lanStarting===pending)this.#lanStarting=null;});return pending;
+    }
+
+    // 자신이 게시한 실제 일반 World의 Ready만 소비한다. 다른 미션/편집 World는 기존 완료 부모에 남긴다.
+    finishLanConnection() {
+        const app = this.#live(), world = this.#lanWorld;
+        if (!world || app._campaignWorld !== world || !world.connecting || !world.session().localConnectionReady()) return false;
+        if (this.#lanStarting || this.#polling) throw new Error('제품 일반 완료의 준비 callback 재진입');
+        return finishNetstormLanBattleWorld(app, world);
     }
 
     // pending 기록 뒤 현재 Battle/State14 분기에서만 실제 파일을 다시 읽고 원문 State 비트/시각을 보존한다.
@@ -341,7 +350,7 @@ export class NetstormEditorState {
         this.#active?.islandUi?.close();
         this.#active?.scenarioUi?.dispose();
         if (this.#active?.world === app._campaignWorld) cleanupNetstormStateWorld(app, 0);
-        if(this.#lanWorld&&this.#lanWorld===app._campaignWorld)cleanupNetstormStateWorld(app,0);this.#lanWorld=null; // 준비 중 일반 World도 기존 Session 저장/전체 정리의 같은 선택 관문을 사용한다.
+        if(this.#lanWorld&&this.#lanWorld===app._campaignWorld){const network=app.platform.extensions.invoke('network.client',()=>{throw new Error('일반 World 최종 저장의 현재 Native Client 누락');},app);cleanupNetstormStateWorld(app,0,{saveFort:slot=>network.saveFortSnapshot(slot,false),saveBattle:slot=>network.saveFortSnapshot(slot,true)});}this.#lanWorld=null; // 일반 World의 Fort/전투 snapshot은 Source 종료 뒤에도 살아 있는 같은 Native Client에서 저장하고 반납한다.
         this.#active?.install.dispose(); this.#active = null; this.#multiplayer.dispose(); this.#editor.transport?.closeListener(); this.#disposed = true;
     }
 }

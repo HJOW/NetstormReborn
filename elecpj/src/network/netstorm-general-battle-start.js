@@ -7,6 +7,7 @@ import { makeSavedStateFileWriteHooks } from './saved-state-file-writer.js';
 import { makeSubscriberClientServices } from '../editor/fort-subscriber-client.js';
 import { decodeEditorManagerName } from '../editor/new-fort-manager-devices.js';
 import { bindNetstormWorldCursor } from '../editor/netstorm-editor-ui.js';
+import { bindSessionFortFileSave } from '../editor/session-fort-file-save.js'; // 일반 Login의 실제 Notify도 같은 보호 Fort writer에 저장한다.
 
 // 공유 Template은 UTF-8 std::string의 각 BYTE를 한 글자로 받으며 실제 OS 경로는 별도 Unicode 문자열이다.
 function rawPath(value) { return String.fromCharCode(...new TextEncoder().encode(value)); }
@@ -22,8 +23,10 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
     const reconnectFile = { ...makeSavedStateFileWriteHooks(names, savedState, () => app._clientFort.currentBytes()), wallSeconds: () => app._gameClock.wallSeconds(), assertion: (expression, line) => diagnostic(line, expression) };
     const login = { ...app._campaignLoginServices(), ...progress.services(), reconnectFile, initializeChat: () => initializeClientChatManager(network.client()), selectReconnectFort: () => network.selectConfiguredNewFort(),
         queueAlliance: packed => app._clientInputQueue.pushCommand(0x02000122, packed | 0, packed | 0) }; // 같은 입력 DWORD를 원문처럼 두 인자에 쓴다.
+    const install = makeGeneralBattleWorldInstall(request), configure = install.configureOwner; let owner = null; // 실제 생성자가 준비한 같은 전체 owner만 파일 결선까지 빌린다.
+    install.configureOwner = current => { configure(current); owner = current; };
     const services = { ...base, ...app._campaignSharedServices(), install: app._campaignInstallServices(), localLogin: login,
-        adoptPreparedWorld: true, adoptInitializedPlayers: true, worldInstall: makeGeneralBattleWorldInstall(request), missionFortRequest: undefined,
+        adoptPreparedWorld: true, adoptInitializedPlayers: true, worldInstall: install, missionFortRequest: undefined,
         fortBadges: app._clientFortBadges, fortTypeConversion: conversion, subscriber: { ...subscriber, clock: () => app._gameClock.milliseconds() | 0 },
         fortTechnologyUi: () => refreshClientChatRankPrefix(app._campaignChatClient(), app._gameAssets, app._surfaceStorage), cameraCommit: camera => app._commitCampaignCamera(camera),
         missionFortFileSelect: () => { const path = paths.prepareCurrent(); return { fileName: rawPath(path), read: () => paths.read(path) }; },
@@ -31,6 +34,7 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
         remoteFortFiles: files.work, remoteFortPath: owner => files.resolve(network.remoteFortPath(owner)),
     };
     const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, {}, app._clientFort.current(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
+    bindSessionFortFileSave(owner, { get value() { return network.client().readOnlyForts(); } }, files.work.writer()); // 실제 Notify가 선택되기 전 파일/이미지를 만들지 않는다.
     app._campaignWorld = world; app._campaignWorldMissionToken = 0; app._campaignProduction.ui.routeHudModeCommands(true); return world;
 }
 

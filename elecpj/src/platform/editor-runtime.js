@@ -70,6 +70,8 @@ export function createEditorExtensions(host) {
         'battle.prepareLanPrefix':(app,request,source)=>state(app).state.prepareLanBattlePrefix(request,source),
         // 제품 World/전송의 실제 준비 API다. 메뉴 Start의 자동 소비/완료 HUD는 후속 공개 부모가 연결한다.
         'battle.startLan':(app,request)=>state(app).state.startLanBattle(request),
+        // 완료 때문에 새 Native owner를 만들지 않으며 같은 일반 Ready만 실제 입력/HUD에 공개한다.
+        'battle.finishConnection': app => states.get(app)?.state.finishLanConnection() ?? false,
         // 최초 시작 제목은 기존 경로에 남기고 실제 Native42가 보유한 표시/캡처만 계속한다.
         'title.complete': (app) => netstormNativeTitle(app)?.finish() ?? false,
         'title.frameExclusive': (app) => netstormNativeTitle(app)?.waiting() ?? false,

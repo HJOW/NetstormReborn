@@ -36,6 +36,7 @@ import {makeClientCampaignTransport} from './client-campaign-transport.js'; // �
 export class NetstormNetworkClient {
     #app;#host;#open;#context;#client;#record;#names=new RawFileName(); // 같은 앱 세대/실제 장기 물리와 원문 파일명 고리다.
     #runtime=null;#ui=null;#channel=null;#opening=null;#closing=null;#disposed=false; // 실제 비동기 생성과 최종 반납을 같은 수명에 보유한다.
+    #devicesShutdown=false; // 실제 Native 장치는 menu/World 반납 앞에서 한 번만 최종 종료한다.
     #state=null;#activating=null; // 명시 메타 UI가 준비한 실제 상태 어댑터이며 자동 LAN 진입은 하지 않는다.
     #multiplayer=null; // 같은 Client 수명에 여러 옵션 창/부분 생성 자식을 보유하는 지연 UI owner다.
     #readOnlyForts=0; // 옵션 해석 때만 갱신하고 누락된 설정은 이전 DWORD를 유지하는 같은 Client의 저장 정책이다.
@@ -157,9 +158,11 @@ export class NetstormNetworkClient {
     waitForCallbacks() { if(this.#closing)return this.#closing;this.#live();return this.#runtime?.waitForCallbacks()??null; }
     // 편집 소비자도 정리하기 전 같은 Native 표와 메타 callback 대여를 효과 없이 검사한다.
     assertCanDispose() { if(this.#closing)return;this.#live();this.#runtime?.assertCanDispose();assertClientConnectionIdle(this.#context.connections); }
+    // Native Client는 현재 상태로 유지하고 Source/Node/listener만 먼저 닫는다. World snapshot은 그 뒤 같은 Client를 빌린다.
+    shutdownForWorldRetirement() { this.assertCanDispose(); if(!this.#devicesShutdown){this.#context.connections.shutdownDevices();this.#devicesShutdown=true;} }
     // 최종 Client 전용이다. callback/등록 대여가 살아 있으면 어떤 종료 store도 앞당기지 않는다.
     dispose() {
-        if(this.#closing)return this.#closing;this.assertCanDispose();const runtime=this.#runtime;this.#context.connections.shutdownDevices();
+        if(this.#closing)return this.#closing;this.assertCanDispose();const runtime=this.#runtime;this.shutdownForWorldRetirement();
         const state=this.#state?.dispose(),lan=this.#lanUi?.dispose();this.#multiplayer?.dispose();this.#multiplayer=null; // 동기 앱 destroy가 Root를 반납하기 전에 자기 Gump를 먼저 닫는다.
         this.#disposed=true;const opening=this.#opening,channelOpening=this.#channelOpening;
         this.#closing=(async()=>{

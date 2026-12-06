@@ -134,6 +134,8 @@ export class ClientGumpRoot {
         this.#live(); if (this.#formHost || host?.pool?.edition !== 'patch1078') throw new Error('Client Gump Form 호스트의 현재 수명 오류');
         this.#formHost = host;
     }
+    // 준비 중 빌린 같은 Session 호스트를 완료 시 재확인한다. 새 연결이나 교체를 수행하지 않는다.
+    formHost() { this.#live(); return this.#formHost; }
     // 등록 ID와 실제 객체 SID를 같은 풀의 GumpForm으로 연결한다. 객체 0은 State HUD 생성 중 호스트 없이도 그대로 반환한다.
     bindObject(token, object) {
         this.#live(); const node = this.#nodes.get(token);

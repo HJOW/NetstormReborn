@@ -29,7 +29,7 @@ export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront
     // 등록72h metadata가 선택한 일반/특수 중앙섬을 같은 현재 World와 지역 파일 정책에 연결한다.
     centralIslandDevices(){return{randomCentral:(record)=>buildGeneralBattleCentralIsland(this.#fortOwner(),record),surroundedCentral:()=>loadGeneralBattleSurroundedCentral(this.#fortOwner(),(selected)=>this.fortFileHooks(selected))};}
     // 자기/원격 Fort 패킷을 같은 일반 World와 현재 사용자 파일 장치에 연결한다.
-    clientFortDevices(){return{...super.clientFortDevices(),localFort:(slot)=>loadGeneralBattleLocalFort(this.#fortOwner(),slot,(value)=>this.reloadFortForLogin(value)),openFortImage:(slot)=>openGeneralBattleRemoteFort(this.#fortOwner(),slot),readFortImage:(slot,image)=>readGeneralBattleRemoteFort(this.#fortOwner(),slot,image),buildFort:(slot)=>buildGeneralBattleIsland(this.#fortOwner(),slot)};}
+    clientFortDevices(){return{...super.clientFortDevices(),...this.reconnectSaveDevices(),localFort:(slot)=>loadGeneralBattleLocalFort(this.#fortOwner(),slot,(value)=>this.reloadFortForLogin(value)),openFortImage:(slot)=>openGeneralBattleRemoteFort(this.#fortOwner(),slot),readFortImage:(slot,image)=>readGeneralBattleRemoteFort(this.#fortOwner(),slot,image),buildFort:(slot)=>buildGeneralBattleIsland(this.#fortOwner(),slot)};}
     // 서버의 신규 원격 로그인은 같은 슬롯에 준비/이미지를 순서대로 읽고 현재 참가자 섬만 생성한다.
     serverFortDevices(){return{...super.serverFortDevices(),loadFortImage:(slot,image)=>{openGeneralBattleRemoteFort(this.#fortOwner(),slot);readGeneralBattleRemoteFort(this.#fortOwner(),slot,image);},makeBattleIsland:(slot)=>buildGeneralBattleIsland(this.#fortOwner(),slot)};}
     // 각 비동기 OS 완료 뒤에도 같은 Session의 현재 Login/State7인지를 확인한다.
