@@ -3083,3 +3083,11 @@ elecpj/tools/native-squid-transmission-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-squid-transmission.test.mjs text eol=lf
 elecpj/tests/fixtures/native-squid-transmission-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/native-squid-transmission-cpp-20261206.tsv.json text eol=lf
+
+# E1798 장기 머리 관측의 전체 원문/컴파일/독립 입력 LF BYTE를 고정한다.
+elecpj/tools/native-process-headers-probe.cpp text eol=lf
+elecpj/tools/native-process-headers-oracle.mjs text eol=lf
+elecpj/tools/native-process-headers-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-process-headers.test.mjs text eol=lf
+elecpj/tests/fixtures/native-process-headers-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/native-process-headers-cpp-20261206.tsv.json text eol=lf

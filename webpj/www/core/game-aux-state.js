@@ -207,6 +207,18 @@ export class GameAuxState {
     // 원문00532690/91·005325b8/b9의 Dais6ah/건설37h 현재 message·protocol BYTE다. (WB04-E618)
     #daisProcessHeader = Uint8Array.of(0x6a, 1);
     #constructionHeader = Uint8Array.of(0x37, 1);
+    // 005409b4/5·00532780/1의 Gun/Flyer 현재 메시지/프로토콜 BYTE이며 Client 수명에 한 번 만든다.
+    #gunProcessHeader = Uint8Array.of(0x3a, 1);
+    #flyerProcessHeader = Uint8Array.of(0x39, 1);
+    // 00532786/7·0053278a/b·0053278e/f의 Sun/Wind/Rain 순서다. Sun38h와 Rain73h를 서로 바꾸지 않는다.
+    #sunAviaryHeader = Uint8Array.of(0x38, 1);
+    #windAviaryHeader = Uint8Array.of(0x74, 1);
+    #rainAviaryHeader = Uint8Array.of(0x73, 1);
+    // 0052ee9a/b의 타이머 두BYTE와00544c98의 별도 BSS DWORD0이다. 반환 크기22+2count와 구별한다.
+    #bombTimerHeader = Uint8Array.of(0x7d, 1);
+    #bombTimerInitialLength = new Uint32Array(1);
+    // 0052edce/cf·00544c50의 같은 Path 머리이며 원문 RawPathDataHeader의 BYTE/BYTE/DWORD 초기값이다.
+    #pathPacketHeader = { packetId: 0x30, packetFlags: 1, packetLength: 0 };
     // 실제 공통 전송 버퍼와 압축/헤더 상태를 한 번만 소유하고 각 소비자에게 같은 객체를 빌린다. (2026-11-16 WB04-E567)
     #squidTransmission = createSquidTransmissionState();
     // 새 Client에서 한 번 만든 같은 미션 설정 물리다. 일반/준비 대여·반납과 reset은 재생성하거나0으로 지우지 않는다. (WB04-E572)
@@ -254,6 +266,24 @@ export class GameAuxState {
     get daisProcessHeader() { return this.#daisProcessHeader; }
     // 실제 건설 writer의 현재 헤더 두BYTE다. 다른 요청3eh 헤더와 구별한다. (WB04-E618)
     get constructionHeader() { return this.#constructionHeader; }
+    // Native 실제 Gun writer가 호출 때마다 같은 현재 두BYTE를 빌린다.
+    get gunProcessHeader() { return this.#gunProcessHeader; }
+    // Native 실제 Flyer writer의 현재 메시지/프로토콜 두BYTE다.
+    get flyerProcessHeader() { return this.#flyerProcessHeader; }
+    // Native Sun38h writer의 두BYTE이며 다른 Aviary 머리와 물리를 공유하지 않는다.
+    get sunAviaryHeader() { return this.#sunAviaryHeader; }
+    // Native Wind74h writer의 현재 두BYTE다.
+    get windAviaryHeader() { return this.#windAviaryHeader; }
+    // Native Rain73h writer의 현재 두BYTE다.
+    get rainAviaryHeader() { return this.#rainAviaryHeader; }
+    // Native 타이머의 현재 메시지/프로토콜 두BYTE다.
+    get bombTimerHeader() { return this.#bombTimerHeader; }
+    // 타이머 선언 길이의 DWORD 전체를 읽는다. writer의 최소4 비교 전에 WORD로 좁히지 않는다.
+    get bombTimerInitialLength() { return this.#bombTimerInitialLength[0]; }
+    // 사용: bombTimerInitialLength = 현재 unsigned32 입력. 같은 장기 DWORD만 바꾸고 다른 writer 상태는 보존한다.
+    set bombTimerInitialLength(value) { if (!Number.isInteger(value) || value < 0 || value > 0xffffffff) throw new RangeError('타이머 초기 길이DWORD 범위'); this.#bombTimerInitialLength[0] = value; }
+    // Native Path writer가 같은 현재 packetId/packetFlags/packetLength를 직접 빌린다.
+    get pathPacketHeader() { return this.#pathPacketHeader; }
     get constructionRequestLength() { return new DataView(this.#constructionRequest.buffer).getUint16(2, true); }
     set constructionRequestLength(value) { if (!Number.isInteger(value) || value < 0 || value > 65535) throw new RangeError('건설 요청 길이WORD 범위'); new DataView(this.#constructionRequest.buffer).setUint16(2, value, true); }
 

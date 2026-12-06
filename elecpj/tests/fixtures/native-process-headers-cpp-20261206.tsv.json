@@ -1,0 +1,20 @@
+{
+  "kind": "CPP public Native ProcessForm headers/current DWORD and shared GameAux/Storage leases",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 14,
+  "sha256": "fa2e322bae736b69ade3abcadfe79a0df66b0f5dd9bd2259392c5db974443f09",
+  "executableSha256": "6322cdd127bc815a079bd50b9c0e691995c8ec2564385ea33ba3732e4ad065a4",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/o/RawGameAuxState.h": "bfdd3b7d5d7e97eb430cda0cf351b003df84ff2259d38d86eb049d666cc658f2",
+    "cpppj/src/o/RawPathData.h": "c66de7d33a6b359bc949121bc2167910a549362f98185f4e02353f71cb6f8129",
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/native-process-headers-probe.cpp": "0412806d3dfc4af7c7672dc9263febcdda6af87c70cecb35532227369f1042ff",
+    "elecpj/tools/native-process-headers-oracle.mjs": "5ac9519562c59af97b846f49c043c8d3a3328e0586fa72a6b3f5f7e736672650",
+    "elecpj/tools/native-process-headers-oracle/CMakeLists.txt": "9af8077611284d7a74473a8fe6b1d70fbf50c10d69a946285171f6e70b9ef73c",
+    "elecpj/tests/native-process-headers.test.mjs": "fd241b7f34598cbf6fa301b63f7fab26c64d00a9a14a4eef9df76d517025531d"
+  }
+}
