@@ -36,9 +36,10 @@ function floatOf(bits) {
 // 객체 프레임 변경을 물리 프레임·통지·갱신 요청에 반영하는 처리기이다. pool 은 SidPool, types 는 { flags2 } 표(생성 때 복사),
 //   hooks = { frameSize(sid, frame) → [폭, 높이], update(sid, flags), unpop(sid, flags), pop(sid, x, y, flags) } 이며 모두 연결되어야 한다. (2026-11-08 WB04-E59)
 export class SquidFrame {
-    // 객체 슬롯의 생성·조회·반납에 쓰는 SID 풀, 복사한 타입 표, 외부 효과 묶음이다.
+    // 객체 슬롯의 생성·조회·반납에 쓰는 SID 풀, 복사한 타입 표, 대여한 현재 타입 표, 외부 효과 묶음이다.
     #pool;
     #types;
+    #currentTypes = null;
     #hooks;
 
     // 외부 효과는 빠짐없이 연결되어야 한다. (2026-11-08 WB04-E59)
@@ -57,6 +58,14 @@ export class SquidFrame {
         return this.#pool;
     }
 
+    // 실제 10.78 월드의 현재 TYPE 표(188칸, 복사 없이 대여)를 연결한다. null 이면 생성 사본으로 돌아간다. (2026-12-07 WB04-E1818)
+    bindCurrentTypes(types) {
+        if (types !== null && (!Array.isArray(types) || types.length !== this.#types.length)) {
+            throw new RangeError('프레임 지정 현재 TYPE 판본/길이 오류');
+        }
+        this.#currentTypes = types;
+    }
+
     // 현재 프레임 필드(+0x24 DWORD, 부호 있는 번호)를 읽는다. (2026-11-08 WB04-E59)
     #frame(sid) {
         return readDword(this.#pool.slot(sid), FRAME_OFFSET) | 0;
@@ -65,8 +74,9 @@ export class SquidFrame {
     // 004ace40: 객체의 현재 프레임으로 해시 단계를 구해 단계 바이트(+0x21)에 쓰고 돌려준다. island·bridge 는 프레임을 읽지 않는다. (2026-11-08 WB04-E59)
     storeLevel(sid) {
         const number = this.#pool.slot(sid)[TYPE_OFFSET];
-        if (number >= this.#types.length) throw new RangeError('프레임 지정 타입 범위 오류');
-        const genus = this.#types[number].flags2 >>> 0;
+        const types = this.#currentTypes ?? this.#types;
+        if (number >= types.length) throw new RangeError('프레임 지정 타입 범위 오류');
+        const genus = types[number].flags2 >>> 0;
         let level = 0;
         if ((genus & ISLAND_BRIDGE) === 0) {
             const size = this.#hooks.frameSize(sid, this.#frame(sid));

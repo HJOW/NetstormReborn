@@ -51,6 +51,8 @@ export class RawBuildingSpace {
     #types;
     // 타입 전역과 진단 상태이다.
     #state;
+    // 현재 섬 TYPE 을 돌려주는 함수이다. 없으면 state.islandType 이다. (2026-12-07 WB04-E1818)
+    #currentIslandType = null;
     // 현재 다리 TYPE 을 돌려주는 함수이다. 없으면 state.bridgeType 이다.
     #currentBridgeType = null;
     // 다리 표면 통지의 원문 진단 장치이다(선택된 경우에만 요구).
@@ -65,6 +67,12 @@ export class RawBuildingSpace {
         this.#hash = hash;
         this.#types = types;
         this.#state = state;
+    }
+
+    // 같은 월드의 현재 섬 TYPE 공급 함수를 빌린다(GameAuxState.terrainType 등). 함수가 아니면 오류이다. (2026-12-07 WB04-E1818)
+    bindCurrentIslandType(read) {
+        if (typeof read !== 'function') throw new TypeError('현재 섬 TYPE 공급자는 함수여야 합니다.');
+        this.#currentIslandType = read;
     }
 
     // 같은 월드의 현재 다리 TYPE 공급 함수를 빌린다(GameAuxState 등). 함수가 아니면 오류이다.
@@ -96,7 +104,8 @@ export class RawBuildingSpace {
     // 원본 boolean 섬 확인: 전달 좌표(Pop 은 건물 자체의 좌표)의 표면 SID 가 있고 그 현재 TYPE 이 섬 TYPE 이면 참이다. (2026-11-08 WB04-E1)
     hasIsland(x, y) {
         const sid = this.surface(RawBuildingSpace.#truncate(x), RawBuildingSpace.#truncate(y));
-        return sid !== 0 && this.#pool.slot(sid)[TYPE] === this.#state.islandType;
+        const island = this.#currentIslandType ? this.#currentIslandType() : this.#state.islandType;
+        return sid !== 0 && this.#pool.slot(sid)[TYPE] === island;
     }
 
     // Pop 의 옆면 한 칸: 유효 SID 의 현재 TYPE 이 표면(flags1 0x800)일 때만, 건물 좌표가 섬이면 표면 WORD 낮은 BYTE 의 bit2 를 지우고 bit1 을 켜고

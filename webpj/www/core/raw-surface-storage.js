@@ -29,15 +29,35 @@ import { RawProcessHostStorage } from './raw-process-host-storage.js';
 import { RawStateSidLists } from './raw-state-sid-lists.js';
 import { SidPool } from './sid-pool.js';
 import { RawTotalMadeStorage, SquidPostPopState, SquidPostPopList } from './squid-postpop-state.js';
+import { GameRandom } from './random.js';
+import { RegularProcess } from './squid-process.js';
 import { SquidHash } from './squid-hash.js';
-import { SquidOwnerMode } from './squid-owner.js';
+import { SquidOwner, SquidOwnerMode } from './squid-owner.js';
 import { SquidDisplay, buildSquidFrameAssertionDetail } from './squid-display.js';
+import { SquidPostPop } from './squid-postpop.js';
+import { SquidPop } from './squid-pop.js';
+import { RAW_POP_RESULT } from './raw-squid-pop-parent.js';
+import { SquidFrame } from './squid-frame.js';
+import { makeSquidFrameHooks } from './squid-frame-binding.js';
 import { SquidFactory } from './squid-factory.js';
 import { SquidUnpop } from './squid-unpop.js';
 import { RawSquidDestroy, SQUID_DESTROY_EFFECT } from './squid-destroy.js';
 import { RawSquidDestroyDispatch } from './raw-squid-destroy-dispatch.js';
 import { SquidReward, SquidRewardState } from './squid-reward.js';
 import { NativeFortSaveVirtual } from './raw-fort-save-virtual.js';
+import { makeAssetOwnerDispatch } from './raw-asset-owner.js';
+import { RawBridgeConnect } from './raw-bridge-connect.js';
+import { RawIslandPostPop } from './raw-island-post-pop.js';
+import { CarrierPostPopState, RawCarrierPostPop, makeCarrierPostPopHooks } from './raw-carrier-post-pop.js';
+import { AssetPostPopState } from './raw-asset-post-pop-state.js';
+import { RawAssetPostPop, makeAssetPostPopFinder } from './raw-asset-post-pop.js';
+import { RawForcefieldPostPop } from './raw-forcefield-lifecycle.js';
+import { RawBombPostPop } from './raw-bomb-post-pop.js';
+import { RawNuggetPostPop } from './raw-nugget-post-pop.js';
+import { RawBuriedPostPop } from './raw-buried-post-pop.js';
+import { createDudeSpawnState, RawDudePostPop, makeDudePostPopHooks } from './raw-dude-spawn.js';
+import { RawIceTower } from './raw-ice-tower.js';
+import { FactoryPostPopTypes, RawFactoryPostPop } from './raw-factory-post-pop.js';
 import { ContentLifetimeState } from './content-form-lifetime.js';
 import { ScrambledSpStore } from './sp-store.js';
 import { RawBuildingSpace } from './squid-space.js';
@@ -61,6 +81,24 @@ import { CannonFireProcess } from './raw-cannon-fire.js';
 import { ArcherAnimationProcess } from './raw-archer-animation.js';
 import { CrossbowAnimationProcess } from './raw-crossbow-animation.js';
 import { IceCannonFireProcess } from './raw-ice-cannon-fire.js';
+
+// 아이스 타워 표면 조회용 CRT 정수 변환이다(비유한/signed64 범위 밖은 0). (2026-12-07 WB04-E1818)
+function iceCell(value) {
+    const wide = Math.fround(value);
+    if (!Number.isFinite(wide) || wide < -9223372036854775808 || wide >= 9223372036854775808) return 0;
+    return Number(BigInt.asIntN(32, BigInt(Math.trunc(wide))));
+}
+
+// 정렬되지 않은 슬롯의 단정도 float 좌표를 읽는다. (2026-12-07 WB04-E1818)
+function floatAt(raw, offset) {
+    return new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getFloat32(offset, true);
+}
+
+// 신전(Vortex) 가상 소유자 재정의 대상인 네 가상 표 주소인지 확인한다. (2026-12-07 WB04-E1818)
+function handlesVortexOwnerVtable(raw) {
+    const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+    return table === 0x5196f0 || table === 0x519860 || table === 0x5197a8 || table === 0x519918;
+}
 
 // 기존 실제 월드의 SID 풀 크기(다음 대여에서 재확보하지 않음)와 원본 256×256 spot 배열의 바이트 수, 사제 owner 상태 DWORD 수(플레이어 8 + 1)이다. (2026-11-11 WB04-E298)
 const POOL_CAPACITY = 32768;
@@ -139,12 +177,38 @@ export class RawSurfaceStorage {
     #source;
     #lease = null;
     #generation = 0;
-    // 같은 물리에서 지연 생성하는 장기 공장·표시·공간/종속 해제와 건물 실행기다.
+    // 같은 물리에서 지연 생성하는 장기 공장·표시·공간/종속 해제·건물·소유자·프레임·Pop·연결·표면 실행기다. (2026-12-07 WB04-E1818: 전용 Pop/Frame/Owner/연결/표면 및 자원 후처리 소유 추가)
     #factory = null;
     #display = null;
     #unpop = null;
+    #pop = null;
+    #frame = null;
+    #owner = null;
+    #connections = null;
+    #surface = null;
     #containedUnpop = null;
     #building = null;
+    // 장기 자원 후처리의 실제 Client 장치와 파생 상태/본문이다. (2026-12-07 WB04-E1818)
+    #resourceDevices = null;
+    #resourceCarrierState = new CarrierPostPopState();
+    #resourceCarrier = null;
+    #resourceAssetState = new AssetPostPopState();
+    #dudePostPopState = null;
+    #dudePostPop = null;
+    #bombPostPop = null;
+    #resourceFactoryPostPop = null;
+    #resourceGeyser = null;
+    #resourceForcefield = null;
+    #resourceNugget = null;
+    #resourceRegular = null;
+    #buriedRandom = null;
+    #buriedChoose = null;
+    #buriedPostPop = null;
+    #buriedRegular = null;
+    #iceTowerTypes = null;
+    #iceTower = null;
+    #regionChanged = null;
+    #vortexOwner = null;
     // 현재 World/Session은 약하게 빌리고 실제 Client 표시/입력 장치만 장기 보관한다.
     #displayRuntime = null;
     #displayDevices = {};
@@ -202,6 +266,17 @@ export class RawSurfaceStorage {
         this.postPopState.bindFactories(this.sidLists.factories);
         const book = this.postPopState;
         this.postPopDepth = { get value() { return book.depth; }, set value(value) { book.depth = value >>> 0; } };
+        // 독립 기존 깊이만 fallback 으로 보존하고 실제 Client 는 공유 깊이/저장 게임 owner 를 읽는다. (2026-12-07 WB04-E1818)
+        const islandState = {
+            loadingDepthValue: 1,
+            ownerPropagationSuppressed: false,
+            sharedSavedGame: null,
+            sharedLoadingDepth: null,
+            get loadingDepth() { return islandState.sharedLoadingDepth ? (islandState.sharedLoadingDepth.value >>> 0) : (islandState.loadingDepthValue >>> 0); },
+            set loadingDepth(value) { islandState.loadingDepthValue = value >>> 0; },
+            savedGame() { return Boolean(islandState.sharedSavedGame ? islandState.sharedSavedGame.value : islandState.ownerPropagationSuppressed); },
+        };
+        this.islandPostPopState = islandState;
         // 독립 World의 기존 terrain/다리 입력과 현재 진단만 보유한다. 실제 Client의 isle TYPE 연결은 별도 Native 장치 단계다.
         this.buildingSpaceState = { islandType: 0, bridgeType: 0, checking: () => this.checking() };
         // 직렬화 전역을 빌리지 않는 독립 경로의 실제 공통 Form 초기값이다.
@@ -321,6 +396,341 @@ export class RawSurfaceStorage {
 
     // 실제 Client 장치의 결합 여부만 조회하며 게임값/효과를 만들지 않는다.
     usesNativePostPopDevices() { return Boolean(this.#postPopDevices?.aiNotice); }
+
+    // 실제 Client의 현재 005c85d4 { value } owner를 첫 World 전부터 빌리며 게임 값은 쓰지 않는다. (2026-12-07 WB04-E1818)
+    bindSavedGame(savedGame) {
+        if (!savedGame || typeof savedGame !== 'object' || !('value' in savedGame)) {
+            throw new TypeError('표면 저장 게임 상태는 { value } owner 여야 합니다.');
+        }
+        this.islandPostPopState.sharedSavedGame = savedGame;
+    }
+
+    // 공통 장부와 실제 표면/섬 접두·장기 자원 후처리를 결합한 장기 PostPop 실행기다. (2026-12-07 WB04-E1818)
+    get postPop() {
+        if (!this.#postPop) {
+            const post = new SquidPostPop(this.pool, this.types, this.postPopState, this.graphRuntime, (sid) => this.connections.connect(sid));
+            if (this.pool.edition === 'patch1078') {
+                post.bindCurrentTypes(this.types);
+                if (this.#source) post.bindLoadedCosts(this.#loadedCostView());
+            }
+            if (this.#postPopDevices?.aiNotice && this.pool.edition === 'patch1078') {
+                post.bindDefaultPatchDevices(this.#postPopDevices);
+                post.bindDefaultResourcePostPop((sid, flags) => this.#defaultResourcePostPop(sid, flags));
+            }
+            post.bindManaDiagnostics({ checking: () => this.checking(), assertion: (expression, file, line) => this.assertDisplay(expression, file, line) });
+            post.setIslandPrefix((sid, flags) => this.connections.islandPostPopPrefix(sid, flags));
+            post.setSurfacePrefix((sid, flags) => this.surface.prefix(sid, flags));
+            this.#postPop = post;
+        }
+        return this.#postPop;
+    }
+
+    // 첫 자원 파생 앞에 실제 장기 Client 장치만 값으로 보관하며 난수/생성/대여는 실행하지 않는다. (2026-12-07 WB04-E1818)
+    bindResourceDevices(devices) {
+        if (!this.usesNativeTransmissionDevices() || this.#resourceDevices?.random || this.#resourceCarrier ||
+            typeof devices?.random !== 'function' || typeof devices.carrierCheck !== 'function' ||
+            typeof devices.geyserRegistration !== 'function' || typeof devices.damageableRegular !== 'function' ||
+            typeof devices.startConstruction !== 'function' || typeof devices.destroy !== 'function') {
+            throw new TypeError('장기자원PostPop의실제최초Client장치계약');
+        }
+        this.#resourceDevices = {
+            random: devices.random,
+            carrierCheck: devices.carrierCheck,
+            geyserRegistration: devices.geyserRegistration,
+            damageableRegular: devices.damageableRegular,
+            startConstruction: devices.startConstruction,
+            destroy: devices.destroy,
+            carrierRegular: typeof devices.carrierRegular === 'function' ? devices.carrierRegular : null,
+        };
+    }
+
+    // 같은 물리/현재 전역의 장기 직접 Carrier/Damageable 후처리 부모다. (2026-12-07 WB04-E1818)
+    get resourceCarrierPostPop() {
+        if (!this.#resourceCarrier) {
+            if (!this.#serializationGlobals) throw new Error('장기자원후처리의실제Template로딩owner미연결');
+            this.#resourceCarrierState.sharedBoss = () => this.#authority.boss;
+            this.#resourceCarrierState.sharedLoadingDepth = () => this.loadingDepth;
+            this.#resourceCarrierState.sharedGeyserType = () => this.#gameAux.geyserType;
+            const hooks = makeCarrierPostPopHooks(
+                this.pool,
+                this.postPop,
+                (sid) => {
+                    const check = this.#resourceDevices?.carrierCheck;
+                    if (typeof check !== 'function') throw new Error('장기Carrier의현재가상확인미연결');
+                    check(sid);
+                },
+                (x, y, owner) => this.surface.setSupportOwner(x, y, owner),
+            );
+            const carrier = new RawCarrierPostPop(this.pool, this.types, this.#resourceCarrierState, hooks);
+            carrier.bindCurrentTypes(this.types);
+            this.#resourceCarrier = carrier;
+        }
+        return this.#resourceCarrier;
+    }
+
+    // 오벨리스크의 같은 게임 난수/보상 선택 owner 를 처음 한 번만 결합한다. (2026-12-07 WB04-E1818)
+    bindBuriedResource(random, choose) {
+        if (!this.usesNativeTransmissionDevices() || !(random instanceof GameRandom) || typeof choose !== 'function' ||
+            this.#buriedRandom || this.#buriedPostPop || this.#buriedRegular) {
+            throw new TypeError('장기 오벨리스크의 실제 최초 난수/보상 owner 필요');
+        }
+        this.#buriedRandom = random;
+        this.#buriedChoose = choose;
+    }
+
+    // 장기 현재 boss/로딩/Bridge TYPE 및 예약과 연결한 오벨리스크 후처리다. (2026-12-07 WB04-E1818)
+    get buriedPostPop() {
+        if (!this.#serializationGlobals) throw new Error('오벨리스크의 실제 장기 로딩 owner 미결합');
+        if (!this.#buriedPostPop) {
+            this.#buriedPostPop = new RawBuriedPostPop(
+                this.pool,
+                () => this.#authority.boss,
+                () => this.loadingDepth,
+                {
+                    chooseType: (value) => {
+                        const choose = this.#buriedChoose;
+                        if (typeof choose !== 'function') throw new Error('오벨리스크의 실제 현재 보상 선택 미결합');
+                        return choose(value);
+                    },
+                    reserveRegular: () => this.#allocateResourceRegular(),
+                    addRegular: (sid, event, payload) => this.#constructResourceRegular(sid, event, payload),
+                    validateBase: (sid, flags, projected) => this.postPop.validateBase(sid, flags, projected),
+                    base: (sid, flags) => this.postPop.postPopBase(sid, flags),
+                    notifySurface: (sid) => this.building.notifySurface(sid),
+                },
+                () => this.links.bridgeType,
+            );
+        }
+        return this.#buriedPostPop;
+    }
+
+    // 장기 Regular 부착 앞단의 단일 예약 슬롯 확보와 생성이다. (2026-12-07 WB04-E1818)
+    #allocateResourceRegular() {
+        if (this.#resourceRegular) throw new Error('장기자원Regular의확보메모리중복');
+        this.#resourceRegular = new RegularProcess(0, 0);
+        return true;
+    }
+
+    #constructResourceRegular(sid, event, payload) {
+        if (!this.#resourceRegular) throw new Error('장기자원Regular의실제확보메모리누락');
+        const reserved = this.#resourceRegular;
+        this.#resourceRegular = null;
+        reserved.initializeDetached(event, payload);
+        const attached = this.processes.host.attachRegular(reserved, sid);
+        if (attached) attached.resetTask(event, this.processes.state.now);
+    }
+
+    // 장기 Geyser·Generator·장식 Gun·Arc·Acid 가 공유하는 자산 전용 후처리다. (2026-12-07 WB04-E1818)
+    get resourceAssetPostPop() {
+        if (!this.#resourceGeyser) {
+            this.#resourceAssetState.sharedGeysers = this.sidLists.geysers;
+            this.#resourceAssetState.currentBridgeType = () => this.links.bridgeType;
+            this.#resourceAssetState.currentIslandType = () => this.links.islandType;
+            this.#resourceAssetState.currentStalagType = () => this.links.stalagType;
+            this.#resourceGeyser = new RawAssetPostPop(
+                this.pool,
+                this.types,
+                this.postPop,
+                this.resourceCarrierPostPop,
+                this.#resourceAssetState,
+                {
+                    reserveRegular: () => this.#allocateResourceRegular(),
+                    addRegular: (parent, event, payload) => this.#constructResourceRegular(parent, event, payload),
+                    geyserRegistration: (parent, operation) => {
+                        const registration = this.#resourceDevices?.geyserRegistration;
+                        if (typeof registration !== 'function') throw new Error('장기간헐천의현재PlayerAI등록미연결');
+                        registration(parent, operation);
+                    },
+                    notifySurface: (parent) => this.building.notifySurface(parent),
+                    unpop: (parent, value) => this.unpopAsset(parent, value),
+                    repop: (parent, value) => this.repopAsset(parent, value),
+                    visitAtPosition: makeAssetPostPopFinder(this.pool, this.hash, this.types, true),
+                },
+            );
+        }
+        return this.#resourceGeyser;
+    }
+
+    // 보호막의 두 독립 예약을 장기 Host 로 연결하는 접두다. (2026-12-07 WB04-E1818)
+    get forcefieldPostPop() {
+        if (!this.usesNativeTransmissionDevices() || this.pool.edition !== 'patch1078') {
+            throw new Error('보호막 최초 후처리의 실제 PATCH 장치 미연결');
+        }
+        if (!this.#resourceForcefield) {
+            this.#resourceForcefield = new RawForcefieldPostPop(this.pool, {
+                reserveRegular: () => this.#allocateResourceRegular(),
+                addRegular: (sid, event, payload) => this.#constructResourceRegular(sid, event, payload),
+            });
+        }
+        return this.#resourceForcefield;
+    }
+
+    // 세 주문 효과의 중복 검사·난수 소비·예약 접두다. (2026-12-07 WB04-E1818)
+    get bombPostPop() {
+        if (!this.usesNativeTransmissionDevices() || this.pool.edition !== 'patch1078') {
+            throw new Error('주문 최초 후처리의 실제 PATCH 장치 미연결');
+        }
+        if (!this.#bombPostPop) {
+            const random = this.#resourceDevices?.random;
+            if (typeof random !== 'function') throw new Error('주문 최초 후처리의 같은 게임 난수 미연결');
+            this.#bombPostPop = new RawBombPostPop(this.pool, random(), {
+                hasRegular: (parent, event) => this.processes.host.findEvent(parent, event) !== null,
+                reserveRegular: () => this.#allocateResourceRegular(),
+                addRegular: (parent, event, delay) => this.#constructResourceRegular(parent, event, delay),
+            });
+        }
+        return this.#bombPostPop;
+    }
+
+    // Dude 최초 QA/population/I 프레임과 공통 후처리를 Session 없이 제공한다. (2026-12-07 WB04-E1818)
+    get dudePostPop() {
+        if (!this.usesNativeTransmissionDevices() || this.pool.edition !== 'patch1078') {
+            throw new Error('Dude 최초 후처리의 실제 PATCH 장치 미연결');
+        }
+        if (!this.#dudePostPop) {
+            if (!this.#dudePostPopState) this.#dudePostPopState = createDudeSpawnState(this.sidLists.dudes);
+            const hooks = makeDudePostPopHooks(this.pool, this.frame, this.postPop);
+            hooks.notifySurface = (parent) => this.building.notifySurface(parent);
+            this.#dudePostPop = new RawDudePostPop(this.pool, this.frames, this.#dudePostPopState, hooks, () => this.links.bridgeType);
+        }
+        return this.#dudePostPop;
+    }
+
+    // 현재 완성형/성장형/noIsland TYPE 주소를 초기화 없이 빌리는 view 다. (2026-12-07 WB04-E1818)
+    iceTowerGlobals() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 아이스의 실제 Native 전역 미결합');
+        if (!this.#iceTowerTypes) {
+            const aux = this.#gameAux;
+            const links = this.links;
+            this.#iceTowerTypes = {
+                get ice() { return aux.rainBlockerType; },
+                get growing() { return aux.growingRainBlockerType; },
+                get noIsland() { return links.noIslandType; },
+            };
+        }
+        return this.#iceTowerTypes;
+    }
+
+    // 성장형 아이스 타워의 최초 예약·후처리를 장기 Host/공통 부모에 연결한다. (2026-12-07 WB04-E1818)
+    get iceTower() {
+        if (!this.#iceTower) {
+            const hooks = {
+                reserveRegular: () => this.#allocateResourceRegular(),
+                regular: (parent, event, period) => this.#constructResourceRegular(parent, event, period),
+                basePop: (parent, flags) => this.postPop.postPopBase(parent, flags),
+                grid: (x, y) => {
+                    const cx = iceCell(x);
+                    const cy = iceCell(y);
+                    return cx < 0 || cy < 0 || cx > 255 || cy > 255 ? 0 : this.hash.cell(0, cx, cy);
+                },
+                genusAt: () => { throw new Error('아이스 타워 파괴 후속 장기 DamageablePost 미연결'); },
+                create: (type, flags) => this.createAsset(type, flags),
+                unpop: (parent, flags) => this.unpopAsset(parent, flags),
+                word: (parent, value) => {
+                    const raw = this.pool.allocated(parent);
+                    raw[12] = value & 0xff;
+                    raw[13] = (value >>> 8) & 0xff;
+                    if (raw[10] === this.links.bridgeType) this.building.notifySurface(parent);
+                },
+                owner: (parent, owner) => this.setAssetOwner(parent, owner),
+                pop: (parent, x, y, flags) => { this.popAsset(parent, x, y, flags); },
+                destroy: (parent, flags) => { this.destroyAsset(parent, flags); },
+                dropIsland: () => { throw new Error('아이스 타워 장기 Damageable 장치 미연결'); },
+                damageablePost: () => { throw new Error('아이스 타워 파괴 후속 장기 DamageablePost 미연결'); },
+                basePost: (parent, flags) => this.commonDeletion.postDestroy(parent, flags),
+                setFrame: (parent, frame, flags) => this.frame.set(parent, frame, flags),
+            };
+            this.#iceTower = new RawIceTower(
+                this.pool,
+                this.frames,
+                this.iceTowerGlobals(),
+                () => this.#authority.server,
+                () => this.#authority.boss,
+                () => this.loadingDepth,
+                hooks,
+            );
+        }
+        return this.#iceTower;
+    }
+
+    // 현재 목록/TYPE/역할과 장기 예약·공통 후처리를 공유하는 Factory/아웃포스트 본체다. (2026-12-07 WB04-E1818)
+    get factoryPostPop() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('Factory 후처리의 실제 Native 장치 미연결');
+        if (!this.#resourceFactoryPostPop) {
+            this.#resourceAssetState.sharedAuthority = this.#authority;
+            this.#resourceAssetState.sharedResidences = this.sidLists.residences;
+            this.#resourceAssetState.sharedOutposts = this.sidLists.outposts;
+            const roles = new FactoryPostPopTypes();
+            roles.currentFirstTimer = () => this.#gameAux.firstTimerFactoryType;
+            roles.currentSecondTimer = () => this.#gameAux.secondTimerFactoryType;
+            roles.currentFixedFrame = () => this.#gameAux.outpostType;
+            const hooks = {
+                reserveRegular: () => this.#allocateResourceRegular(),
+                addRegular: (parent, event, payload) => this.#constructResourceRegular(parent, event, payload),
+                setFrame: (parent, value, flags) => this.frame.set(parent, value, flags),
+                virtualCount: (parent) => this.fortSaveVirtual.level(parent),
+                updateState: (parent) => this.display.update(this.pool.slot(parent)),
+                regionOwnership: (x, y) => {
+                    const current = this.#regionChanged;
+                    if (typeof current !== 'function') throw new Error('Factory 후처리의 같은 실제 영역 owner 미연결');
+                    current(x, y);
+                },
+                warnDuplicate: (_sid, x, y) => this.traceGraph(4, `WARNING!  Extra workshop destroyed at (${x | 0},${y | 0})\n`),
+                destroy: (parent, flags) => this.destroyAsset(parent, flags),
+            };
+            this.#resourceFactoryPostPop = new RawFactoryPostPop(
+                this.pool,
+                this.hash,
+                this.types,
+                this.frames,
+                this.postPop,
+                this.resourceCarrierPostPop,
+                this.#resourceAssetState,
+                hooks,
+                roles,
+            );
+        }
+        return this.#resourceFactoryPostPop;
+    }
+
+    // 같은 Host/난수/확보 메모리의 장기 너겟 후처리다. (2026-12-07 WB04-E1818)
+    #getResourceNugget() {
+        if (!this.#resourceNugget) {
+            this.#resourceNugget = new RawNuggetPostPop(this.pool, {
+                hasRegular: (parent, event) => this.processes.host.findEvent(parent, event) !== null,
+                allocate: () => this.#allocateResourceRegular(),
+                random: (low, high) => {
+                    const read = this.#resourceDevices?.random;
+                    if (typeof read !== 'function') throw new Error('장기너겟의실제게임난수미연결');
+                    return Math.fround(read().next(65536) * (1.0 / 65536.0) * Math.abs(Math.fround(high) - Math.fround(low)) + Math.fround(low));
+                },
+                construct: (parent, event, payload) => this.#constructResourceRegular(parent, event, payload),
+                damageable: (parent, value) => this.resourceCarrierPostPop.damageablePostPop(parent, value),
+            });
+        }
+        return this.#resourceNugget;
+    }
+
+    // 보호 PE 의 실제 현재 +20 VT 만 선택하고 미복원 전용 몸체를 base 성공으로 넘기지 않는다. (2026-12-07 WB04-E1818)
+    #defaultResourcePostPop(sid, flags) {
+        const raw = this.pool.slot(sid);
+        const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+        if (table === 0x509148 || table === 0x509210) { this.factoryPostPop.postPop(sid, flags); return; }
+        if (table === 0x503d80 || table === 0x503e50 || table === 0x50e568) { this.resourceCarrierPostPop.postPop(sid, flags); return; }
+        if (table === 0x5040c0 || table === 0x504198) throw new Error(`장기 자산의 전용 자원 PostPop 몸체 미연결: ${table}`);
+        if (table === 0x50a820 || table === 0x50a8e8) { this.resourceCarrierPostPop.damageablePostPop(sid, flags); return; }
+        if (table === 0x50a748) { this.buriedPostPop.postPop(sid, flags); return; }
+        if (table === 0x50e888) { this.iceTower.postPop(sid, flags); return; }
+        if (table === 0x509470) throw new Error(`장기 자산의 전용 자원 PostPop 몸체 미연결: ${table}`);
+        if (table === 0x50dc30) { this.#getResourceNugget().postPop(sid, flags); return; }
+        if (table === 0x508cc8) { this.dudePostPop.postPop(sid, flags); return; }
+        if (table === 0x502c38 || table === 0x502cf0 || table === 0x502db0) { this.bombPostPop.prefix(sid, flags); this.postPop.postPopBase(sid, flags); return; }
+        if (table === 0x50f540 && !(flags & 1)) { this.postPop.postPopBase(sid, flags); return; }
+        if (table === 0x50da88) { this.resourceAssetPostPop.geyserPostPop(sid, flags); return; }
+        if (table === 0x501ea0 || table === 0x50b570 || table === 0x50e668 || table === 0x50e738) { this.resourceAssetPostPop.postPop(sid, flags); return; }
+        if (table === 0x507770) { this.forcefieldPostPop.prefix(sid, flags); this.postPop.postPopBase(sid, flags); return; }
+        throw new Error('World없는현재VT의전용자원PostPop몸체미설치');
+    }
 
     // 같은 실제 SP와 Native 장치가 먼저 있어야 하며 공통 부모/World 앞에 함수 값을 한 번만 설치한다.
     bindDeletionDevices(devices) {
@@ -523,9 +933,15 @@ export class RawSurfaceStorage {
         return this.#contentState;
     }
 
-    // 같은 Storage 의 장기 Host/상태와 현재 World 대여를 제공한다(첫 사용에 만들고 이후 같은 객체). (2026-11-11 WB04-E298)
+    // 같은 Storage 의 장기 Host/상태와 현재 World 대여를 제공한다(첫 사용에 만들고 이후 같은 객체). (2026-11-11 WB04-E298, 2026-12-07 WB04-E1818: Native 장기 공장·공통 깊이 기본 결선)
     get processes() {
-        if (!this.#processes) this.#processes = new RawProcessHostStorage(this.pool, this.types, this.#authority, this.#gameAux);
+        if (!this.#processes) {
+            const processes = new RawProcessHostStorage(this.pool, this.types, this.#authority, this.#gameAux);
+            if (this.usesNativeTransmissionDevices()) {
+                processes.bindFormFactoryDefaults(() => this.factory, () => this.postPopState.depth);
+            }
+            this.#processes = processes;
+        }
         return this.#processes;
     }
 
@@ -614,15 +1030,142 @@ export class RawSurfaceStorage {
         return this.#containedUnpop;
     }
 
-    // 같은 실제 건물 공간 부모를 지연 구성하며 현재 다리 종류와 진단을 매번 읽는다.
+    // 같은 실제 건물 공간 부모를 지연 구성하며 현재 다리·섬 종류와 진단을 매번 읽는다. (2026-12-07 WB04-E1818: Native 현재 섬 TYPE 결합 추가)
     get building() {
         if (!this.#building) {
             const building = new RawBuildingSpace(this.pool, this.hash, this.types, this.buildingSpaceState);
+            if (this.usesNativePostPopDevices()) building.bindCurrentIslandType(() => this.#gameAux.terrainType);
             building.bindCurrentBridgeType(() => this.links.bridgeType);
             building.bindNotifyDiagnostics(() => this.checking(), (expression, file, line) => this.assertDisplay(expression, file, line));
             this.#building = building;
         }
         return this.#building;
+    }
+
+    // 공통 소유자 변경은 같은 장부와 모드를 공유한다. (2026-12-07 WB04-E1818)
+    get owner() {
+        if (!this.#owner) {
+            const owner = new SquidOwner(this.pool, this.types, this.postPopState, this.ownerMode);
+            owner.bindDiagnostics({ types: this.types, assertion: (expression, file, line) => this.assertDisplay(expression, file, line) });
+            this.#owner = owner;
+        }
+        return this.#owner;
+    }
+
+    // 같은 공간/장부/표시와 현재 전송 경계를 사용하는 실제 Pop 부모다. (2026-12-07 WB04-E1818)
+    get pop() {
+        if (!this.#pop) {
+            const pop = new SquidPop(this.pool, this.hash, this.spots, { display: this.display, postPop: this.postPop });
+            pop.bindDiagnostics({
+                checking: () => this.checking(),
+                types: this.types,
+                metamap: () => this.ownerMode.challenge,
+                trace: (level, text) => this.traceGraph(level, text),
+                assertion: (expression, file, line) => this.assertDisplay(expression, file, line),
+            });
+            pop.setBuildingSpace(this.building);
+            if (this.pool.edition === 'patch1078') pop.bindTransmission((sid, flags) => this.transmitPop(sid, flags));
+            this.#pop = pop;
+        }
+        return this.#pop;
+    }
+
+    // 장기 Pop/Unpop/표시와 현재 TYPE 표를 빌리는 프레임 변경기다. (2026-12-07 WB04-E1818)
+    get frame() {
+        if (!this.#frame) {
+            const frame = new SquidFrame(this.pool, this.types, makeSquidFrameHooks(this.pool, this.types, this.display, this.unpop, this.pop));
+            if (this.pool.edition === 'patch1078') frame.bindCurrentTypes(this.types);
+            this.#frame = frame;
+        }
+        return this.#frame;
+    }
+
+    // 장기 물리 조회 뒤 기존 World 와 동일한 공통 Unpop 을 수행한다. (2026-12-07 WB04-E1818)
+    unpopAsset(sid, flags = 0) {
+        const number = this.pool.slot(sid)[10];
+        if (number >= this.types.length) throw new RangeError('장기 Unpop 현재 TYPE 물리 범위 오류');
+        this.unpop.unpop(sid, this.types[number], flags);
+        this.noteChanged();
+    }
+
+    // 기존 World 와 같은 가상 소유자 분배를 공유해 생산 dirty·섬 받침·신전 접두를 보존한다. (2026-12-07 WB04-E1818)
+    setAssetOwner(sid, owner) {
+        const book = this.postPopState;
+        const dirtyBox = { get value() { return book.productionDirty; }, set value(value) { book.productionDirty = value >>> 0; } };
+        const set = makeAssetOwnerDispatch(this.pool, this.links, dirtyBox, (object, player) => {
+            if (this.usesNativeTransmissionDevices() && handlesVortexOwnerVtable(this.pool.slot(object))) {
+                const body = this.#vortexOwner;
+                if (typeof body !== 'function') throw new Error('장기 신전의 실제 가상 소유자 미결합');
+                body(object, player);
+            } else {
+                this.owner.set(object, player);
+            }
+        });
+        set(sid, owner);
+        this.noteChanged();
+    }
+
+    // 현재 슬롯의 SHP 크기·좌표로 공간과 후처리를 등록한다. (2026-12-07 WB04-E1818)
+    popAsset(sid, x, y, flags = 0) {
+        const result = this.pop.popCurrent(sid, x, y, flags);
+        if (result !== RAW_POP_RESULT.unchanged) this.noteChanged();
+        return result;
+    }
+
+    // 현재 슬롯의 정확한 두 float 좌표로 다시 등록한다. (2026-12-07 WB04-E1818)
+    repopAsset(sid, flags = 0) {
+        const raw = this.pool.slot(sid);
+        return this.popAsset(sid, floatAt(raw, 14), floatAt(raw, 18), flags);
+    }
+
+    // 현재 표시 대여에만 논리 변경을 알리고 장기 Factory 로 생성한다. (2026-12-07 WB04-E1818)
+    createAsset(type, flags = 0) {
+        this.noteChanged();
+        return this.factory.create(type, flags);
+    }
+
+    // 장기 자산 삭제 장치로 위임한다(ProcessFormDispatch 전체 연결은 E1820 에서 확장). (2026-12-07 WB04-E1818)
+    destroyAsset(sid, flags = 0) {
+        const destroy = this.#resourceDevices?.destroy;
+        if (typeof destroy !== 'function') throw new Error('장기 자산의 현재 가상 삭제 장치 미연결');
+        return destroy(sid, flags);
+    }
+
+    // 연결/받침이 공유하는 같은 실제 Factory/Owner/Pop/Frame/통지다. (2026-12-07 WB04-E1818)
+    #surfaceObjects() {
+        const book = this.postPopState;
+        const dirtyBox = { get value() { return book.productionDirty; }, set value(value) { book.productionDirty = value >>> 0; } };
+        const setOwner = makeAssetOwnerDispatch(this.pool, this.links, dirtyBox, (sid, owner) => this.owner.set(sid, owner));
+        return {
+            create: (type, flags) => { this.noteChanged(); return this.factory.create(type, flags); },
+            setOwner: (sid, owner) => { setOwner(sid, owner); this.noteChanged(); },
+            pop: (sid, x, y, flags) => { this.popAsset(sid, x, y, flags); },
+            setFrame: (sid, frame, flags) => { this.frame.set(sid, frame, flags); this.noteChanged(); },
+            notifySurface: (sid) => this.building.notifySurface(sid),
+        };
+    }
+
+    // 현재 표면 연결 생성/색/소유자 전파의 장기 몸체다. (2026-12-07 WB04-E1818)
+    get connections() {
+        if (!this.#connections) this.#connections = new RawBridgeConnect(this.pool, this.neighbors, this.links, this.#surfaceObjects());
+        return this.#connections;
+    }
+
+    // 현재 noIsland 의 실제 프레임/받침/소유자 전파 접두다. (2026-12-07 WB04-E1818)
+    get surface() {
+        if (!this.#surface) {
+            this.#surface = new RawIslandPostPop(this.pool, this.hash.view(0), this.types, this.codes, this.links, this.islandPostPopState, {
+                objects: this.#surfaceObjects(),
+                connect: (sid) => this.connections.connect(sid),
+                findTypeAt: (x, y, type) => this.connections.findTypeAt(x, y, type),
+                updateDisplay: (sid) => this.display.update(this.pool.slot(sid)),
+                incompleteSupport: () => { throw new Error('현재표면의불완전한받침묶음'); },
+                assertion: (expression, file, line) => this.assertDisplay(expression, file, line),
+                detail: (text) => this.recordAssertionDetail(text),
+                typeWas: () => this.#gameAux.supportTypeWas,
+            });
+        }
+        return this.#surface;
     }
 
     // 기본 Take/공통 해제도 같은 장기 표시·건물·현재 Session 종속 분리를 사용한다.
@@ -758,8 +1301,19 @@ export class RawSurfaceStorage {
     bindChecking(checking) {
         if (typeof checking !== 'function') throw new TypeError('checking 은 현재 DWORD 를 읽는 함수여야 합니다.');
         this.#checking = checking;
-        // 실제 CPP RefreshChecking처럼 기존 공개 Graph의 외부 진단 교체도 기본 Client 장치로 다시 결합한다.
-        if (this.#graphRuntime) this.#graphRuntime.bindDiagnostics({ checking: () => this.checking(), assertion: (expression, file, line) => this.assertDisplay(expression, file, line) });
+        this.#refreshChecking();
+    }
+
+    // 이미 구성한 장기 실행기들이 바뀐 현재 checking/진단을 다시 읽게 한다. (2026-12-07 WB04-E1818)
+    #refreshChecking() {
+        this.#rewardState.debugAsserts = () => this.checking();
+        const assertion = (expression, file, line) => this.assertDisplay(expression, file, line);
+        if (this.#graphRuntime) this.#graphRuntime.bindDiagnostics({ checking: () => this.checking(), assertion });
+        if (this.#building) this.#building.bindNotifyDiagnostics(() => this.checking(), assertion);
+        if (this.#factory) this.#factory.bindDiagnostics({ types: this.types, assertion, detail: (text) => this.recordAssertionDetail(text), checking: () => this.checking() });
+        if (this.#postPop) this.#postPop.bindManaDiagnostics({ checking: () => this.checking(), assertion });
+        if (this.#unpop) this.#unpop.bindDiagnostics({ checking: () => this.checking(), types: this.types, assertion });
+        if (this.#pop) this.#pop.bindDiagnostics({ checking: () => this.checking(), types: this.types, metamap: () => this.ownerMode.challenge, trace: (level, text) => this.traceGraph(level, text), assertion });
     }
 
     // 호출 위치에서 현재 owner 를 읽을 수 있는 같은 뷰이다. (2026-11-11 WB04-E298)
@@ -792,17 +1346,23 @@ export class RawSurfaceStorage {
         this.#displayAssertion(expression, file, line);
     }
 
+    // 실제 Source 최초 비용표의 188칸 지연 읽기 전용 view 를 돌려준다. (2026-12-07 WB04-E1818: PostPop/삭제 공용 추출)
+    #loadedCostView() {
+        if (!this.#source) return null;
+        if (!this.#loadedDestroyCosts) {
+            const source = this.#source;
+            // 초기188칸 span 형태는 고정하고 실제 레코드만 선택된 비용 읽기에서 조회한다. 부분 JS 자산의 기존 검증 시점을 보존한다.
+            this.#loadedDestroyCosts = new Proxy(new Array(188).fill(undefined), { get: (target, key) => typeof key === 'string' && /^(0|[1-9]\d*)$/u.test(key) ? source.loadedTypeRecords[Number(key)] : Reflect.get(target, key), set: () => { throw new TypeError('최초 로딩 비용 view는 읽기 전용입니다'); } });
+        }
+        return this.#loadedDestroyCosts;
+    }
+
     // 첫 World 설치 전에 원본 공통 삭제 경로를 선택한다. 현재 Client의 진단/로그 함수는 실행 순간에 다시 읽는다.
     enablePatchDestroyDiagnostics() { this.#patchDestroyDiagnostics = true; }
     // 같은 장기 Client owner를 빌리는 삭제 진단 묶음이다. 독립 저장소는 null로 기존 typed 경로를 유지한다.
     destroyDiagnostics() {
         if (!this.#patchDestroyDiagnostics) return null;
-        if (this.#source && !this.#loadedDestroyCosts) {
-            const source = this.#source;
-            // 초기188칸 span 형태는 고정하고 실제 레코드만 선택된 비용 읽기에서 조회한다. 부분 JS 자산의 기존 검증 시점을 보존한다.
-            this.#loadedDestroyCosts = new Proxy(new Array(188).fill(undefined), { get: (target, key) => typeof key === 'string' && /^(0|[1-9]\d*)$/u.test(key) ? source.loadedTypeRecords[Number(key)] : Reflect.get(target, key), set: () => { throw new TypeError('최초 로딩 비용 view는 읽기 전용입니다'); } });
-        }
-        return { assertion: (expression, file, line) => this.assertDisplay(expression, file, line), trace: (level, text) => this.traceGraph(level, text), loadedCostTypes: this.#loadedDestroyCosts };
+        return { assertion: (expression, file, line) => this.assertDisplay(expression, file, line), trace: (level, text) => this.traceGraph(level, text), loadedCostTypes: this.#loadedCostView() };
     }
 
     // 장기 물리는 현재 Client 장치만 보관하며 실제 소진 전에는 덤프/대화상자를 실행하지 않는다. (2026-11-11 WB04-E298)
@@ -888,6 +1448,10 @@ export class RawSurfaceStorage {
             sharedLostY: { get value() { return aux.lostY; }, set value(value) { aux.lostY = value; } },
         });
         if (this.#deletionDevices?.unitLost) this.#restoreDeletionGlobals();
+        this.islandPostPopState.loadingDepthValue = 1;
+        this.islandPostPopState.ownerPropagationSuppressed = false;
+        this.islandPostPopState.sharedSavedGame = null;
+        this.islandPostPopState.sharedLoadingDepth = null;
         // 기존 일반 World 의 새 장부 3×256 전체 0 의미만 유지한다(Native 의 각 255칸 부분 reset 과 구별).
         this.totalMade.localCounts.fill(0);
         this.totalMade.localSecondaryCounts.fill(0);
