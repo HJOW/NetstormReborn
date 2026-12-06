@@ -73,10 +73,12 @@ export class RawSquidDestroy {
     // 현재 postDestroy 깊이이다.
     get postDepth() { return this.#postDepth; }
 
-    // 현재 진단 장치 묶음을 대여한다. 미연결 함수는 실제 선택 위치에서 거부한다.
-    bindPatchDiagnostics(diagnostics) { if (!diagnostics || typeof diagnostics !== 'object') throw new TypeError('PATCH 삭제 진단 묶음 필요'); this.#patchDiagnostics = diagnostics; }
+    // 현재 진단 함수/비용 view 묶음을 값으로 소유한다. 실제 레코드는 빌리며 미연결 함수는 선택 위치에서 거부한다.
+    bindPatchDiagnostics(diagnostics) { if (!diagnostics || typeof diagnostics !== 'object') throw new TypeError('PATCH 삭제 진단 묶음 필요'); this.#patchDiagnostics = { ...diagnostics }; }
     // 공통 삭제 장부가 원본 진단 정상 복귀 경로를 선택하는지이다.
     get hasPatchDiagnostics() { return this.#patchDiagnostics !== null; }
+    // CPP 공통 삭제 장부의 friend 접근에 해당하는 최초 비용 view다. 묶음은 값 소유하되 실제 비용 레코드는 복사하지 않는다.
+    get loadedCostTypes() { return this.#patchDiagnostics?.loadedCostTypes ?? null; }
     // 식·파일·줄을 원본 지점에서 표시하고 복귀 뒤 caller가 현재 상태를 다시 읽게 한다.
     assertPatch(expression, line, file = '\\Ns\\O\\Squid.cpp') {
         const assertion = this.#patchDiagnostics?.assertion;

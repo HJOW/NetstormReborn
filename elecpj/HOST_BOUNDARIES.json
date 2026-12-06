@@ -172,7 +172,7 @@
     },
     {
       "module": "webpj/www/core/squid-destroy-lifecycle.js",
-      "sha256": "5194b268ae1ff5b30ba9b929ba6e7bd2dbee20f8931fd455e563355ac98a0f02"
+      "sha256": "23da4ffe6d72422be91e076748e22422801f591552337bd7d7e16ee53bdff62b"
     },
     {
       "module": "webpj/www/netstorm.js",

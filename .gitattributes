@@ -3188,3 +3188,11 @@ elecpj/tools/asset-pre-current-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/asset-pre-current.test.mjs text eol=lf
 elecpj/tests/fixtures/asset-pre-current-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/asset-pre-current-cpp-20261206.tsv.json text eol=lf
+
+# E1811 공통 삭제 공유 전역의 관측 출처 BYTE를 LF로 고정한다.
+elecpj/tools/deletion-globals-probe.cpp text eol=lf
+elecpj/tools/deletion-globals-oracle.mjs text eol=lf
+elecpj/tools/deletion-globals-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/deletion-globals.test.mjs text eol=lf
+elecpj/tests/fixtures/deletion-globals-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/deletion-globals-cpp-20261206.tsv.json text eol=lf

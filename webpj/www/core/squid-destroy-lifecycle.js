@@ -2,8 +2,8 @@
 // preDestroy 순서: 선택 복구(배치 기억·선택 해제) → Graph 분할/Free → (장부 억제가 아니면) 소유자 작업장 제거 → 보상 → 현재 타입 수·전역 수 감소 → 소리/손실 좌표 → 공급원 제거 → 현재 AI 통지 → 전체 작업장 제거 → 깊이 감소.
 // postDestroy 순서: 주변 표면 Add(Graph) → ordinary 이면 전역 비용 차감 → 깊이 감소. 모든 효과 사이에서 raw 슬롯의 현재 TYPE/상태를 다시 읽고 캐시하지 않는다.
 // 외부 효과(UI 선택 해제·보상·유닛 손실 소리)와 종속 가상 효과는 호출자 장치(emit/forward)이며, 선택된 장치가 없으면 해당 위치에서 오류다(빈 성공으로 채우지 않는다).
-// 기준선(`1f00a25a`)의 독립 typed 경로에 E1810의 Native 현재 selectedRaw/localOwner·원시 기억점/함수 값 소유권을 더했다. loading/fort/silent/surface 현재 DWORD와 Native 비용/목록 등 나머지 경계는 후속이다.
-// 실제 PATCH 진단(`!isForm()` 0x771)·현재 TYPE 표 빌림·선행 검사 생략은 E1321에서 반영했다. 남은 Native 전역/비용 경계 판정은 LEFT_JOBS.webpj.md 3.6절/EL-9를 따른다. CD 10.72는 웹 범위 밖이다.
+// 기준선(`1f00a25a`)의 독립 typed 경로에 E1810의 Native 현재 selectedRaw/localOwner·원시 기억점/함수 값 소유권과 E1811의 공유 loading/fort/silent/surface DWORD·현재 억제/최초 비용 view를 더했다. Native 목록과 실제 장기 부모 소비는 후속이다.
+// 실제 PATCH 진단(`!isForm()` 0x771)·현재 TYPE 표 빌림·선행 검사 생략은 E1321에서 반영했다. 남은 Native 목록/장기 부모 경계 판정은 LEFT_JOBS.webpj.md 3.6절/EL-9를 따른다. CD 10.72는 웹 범위 밖이다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-10 WB04-E213: 공통 삭제 장부 이식으로 추가)
 
 import { TypeFlag1 } from '../assets/type-flags.js';
@@ -92,6 +92,27 @@ export class SquidDeletionState {
     sharedLostX = null;
     sharedLostY = null;
 
+    // 실제 현재 loading/fort·소리 제외·세 표면 TYPE owner다. null이면 기존 독립 입력 필드를 읽는다.
+    sharedLoadingDepth = null;
+    sharedFortMode = null;
+    sharedSilentType = null;
+    sharedSpecialSurfaceType = null;
+    sharedReplacementSurfaceType = null;
+    sharedLargeSurfaceType = null;
+
+    // loading은 bool 사본이 아닌 같은 현재 전체 DWORD의 비영 여부다.
+    readLoadingSuppressed() { return this.sharedLoadingDepth ? (this.sharedLoadingDepth.value >>> 0) !== 0 : this.unitLostSuppressed1; }
+    // 같은 현재 fort 모드를 읽는다.
+    readFortSuppressed() { return this.sharedFortMode ? Boolean(this.sharedFortMode.value) : this.unitLostSuppressed2; }
+    // 소리 제외는 같은 현재 전체 TYPE를 비교한다.
+    readSilentType() { return (this.sharedSilentType ? this.sharedSilentType.value : this.silentType) >>> 0; }
+    // Graph H 치환 대상의 현재 전체 TYPE다.
+    readSpecialSurfaceType() { return (this.sharedSpecialSurfaceType ? this.sharedSpecialSurfaceType.value : this.specialSurfaceType) >>> 0; }
+    // H 프레임 뒤에 실제 소비하는 현재 대체 TYPE다.
+    readReplacementSurfaceType() { return (this.sharedReplacementSurfaceType ? this.sharedReplacementSurfaceType.value : this.specialSurfaceReplacementType) >>> 0; }
+    // 9칸 감소와 비교할 현재 전체 TYPE다.
+    readLargeSurfaceType() { return (this.sharedLargeSurfaceType ? this.sharedLargeSurfaceType.value : this.largeSurfaceType) >>> 0; }
+
     // 손실 X 의 현재 값이다. 소리 효과 뒤 현재 저장소를 읽는다. (2026-11-10 WB04-E213)
     readLostX() { return this.sharedLostX ? this.sharedLostX.value : this.lostX; }
 
@@ -168,13 +189,15 @@ export class SquidDestroyLifecycle {
     // 원본 unitLost 조건이다. 소리 제외 TYPE 은 좌표 기록과 별도로 소리에만 적용한다. (2026-11-10 WB04-E213)
     #lostNotice(sid, flags) {
         return this.#type(sid).group !== 10 && !(flags & (NO_REFUND | DESTROY_GRAPH)) && this.#owner(sid) === this.#localOwner() &&
-            !(this.#type(sid).flags2 & SILENT_GENUS) && !this.#state.unitLostSuppressed1 && !this.#state.unitLostSuppressed2;
+            !(this.#type(sid).flags2 & SILENT_GENUS) && !this.#state.readLoadingSuppressed() && !this.#state.readFortSuppressed();
     }
 
     // postDestroy 의 x87 뺄셈/0 방향 절삭을 low DWORD 로 보존한 다음 전역 비용이다. 비유한 비용·패치 비용 표 범위·누적 범위 밖은 거부한다. (2026-11-10 WB04-E213)
     #remainingCost(sid) {
         const number = this.#object(sid)[TYPE_OFFSET];
-        const cost = Math.fround(this.#types[number].cost ?? 0);
+        const loaded = this.#destroy.hasPatchDiagnostics ? this.#destroy.loadedCostTypes : null, costs = loaded?.length ? loaded : this.#types;
+        if (number >= costs.length) throw new RangeError('삭제 훅의 최초 로딩 비용표 물리 범위');
+        const cost = Math.fround(costs[number].cost ?? 0);
         let decoded = cost;
         if (!Number.isFinite(cost)) throw new TypeError('삭제 훅 유한 비용이 필요합니다');
         const bias = number * COST_BIAS;
@@ -207,11 +230,12 @@ export class SquidDestroyLifecycle {
             return;
         }
         let sourceType = null;
-        if (raw[TYPE_OFFSET] === this.#state.specialSurfaceType) {
+        if (raw[TYPE_OFFSET] === this.#state.readSpecialSurfaceType()) {
             if (graph.frame(sid).side !== SIDE_H) return;
-            sourceType = this.#state.specialSurfaceReplacementType;
+            sourceType = this.#state.readReplacementSurfaceType();
+            if (sourceType > 255) throw new RangeError('삭제 Graph의 현재 대체 TYPE BYTE 범위');
         }
-        const removed = (sourceType ?? raw[TYPE_OFFSET]) === this.#state.largeSurfaceType ? 9 : 1;
+        const removed = (sourceType ?? raw[TYPE_OFFSET]) === this.#state.readLargeSurfaceType() ? 9 : 1;
         if (validate) graph.validateDetach(sid, this.#state.rebuildGraph, removed, sourceType);
         else graph.detach(sid, this.#state.rebuildGraph, removed, sourceType);
     }
@@ -223,6 +247,7 @@ export class SquidDestroyLifecycle {
 
     // 손상 목록·미연결 Graph/AI/보상/소리 효과·비유한 비용을 장부 쓰기 전에 무효과로 거부한다(선택/Graph 는 통계 억제보다 먼저 실행되므로 그 분기대로 확인). (2026-11-10 WB04-E213)
     validatePre(sid, flags) {
+        if (this.#destroy.hasPatchDiagnostics) return; // 실제 PATCH의 명시 검증도 선행 조회/가상 개수를 실행하지 않는다.
         const raw = this.#object(sid);
         const type = this.#type(sid);
         const book = this.#book;
@@ -239,13 +264,14 @@ export class SquidDestroyLifecycle {
             if (this.#reward) this.#reward.plan(sid, (flags >>> 16) & 15, false);
             else if (!this.#hooks.emit) throw new TypeError('삭제 훅 보상 콜백 누락');
         }
-        if (this.#lostNotice(sid, flags) && raw[TYPE_OFFSET] !== this.#state.silentType && !this.#hooks.emit) throw new TypeError('삭제 훅 소리 콜백 누락');
+        if (this.#lostNotice(sid, flags) && raw[TYPE_OFFSET] !== this.#state.readSilentType() && !this.#hooks.emit) throw new TypeError('삭제 훅 소리 콜백 누락');
         if (type.flags1 & PROVIDER) book.currentProviders().items();
         if (type.flags2 & FACTORY_MASK) book.currentFactories().items();
     }
 
     // postDestroy 의 비용 효과는 억제와 무관하며 Graph 분기를 앞서 거부한다. (2026-11-10 WB04-E213)
     validatePost(sid, flags) {
+        if (this.#destroy.hasPatchDiagnostics) return; // 실제 post의 선택 지점 전에 비용/Graph를 미리 소비하지 않는다.
         this.#object(sid);
         if (this.#needsPostGraph(sid, flags)) {
             if (!this.#graph) throw new Error('공통 postDestroy Graph 효과 미연결');
@@ -275,7 +301,7 @@ export class SquidDestroyLifecycle {
             this.#clearSelection(sid);
         }
         this.#preGraph(sid, flags, false);
-        if (!book.suppressed) {
+        if (!book.readSuppressed()) {
             if (this.#type(sid).flags2 & FACTORY_MASK) {
                 const owner = this.#owner(sid);
                 if (owner) book.ownerFactories[owner].removeAll(sid);
@@ -291,7 +317,7 @@ export class SquidDestroyLifecycle {
                 // localSecondaryCounts 는 누적 생산 수이므로 줄이지 않는다.
                 book.globalCounts()[number] -= 1;
                 if (this.#lostNotice(sid, flags)) {
-                    if (this.#object(sid)[TYPE_OFFSET] !== state.silentType) this.#hooks.emit({ effect: SQUID_DELETION_EFFECT.unitLostSound, sid, recipient: 0 });
+                    if (this.#object(sid)[TYPE_OFFSET] !== state.readSilentType()) this.#hooks.emit({ effect: SQUID_DELETION_EFFECT.unitLostSound, sid, recipient: 0 });
                     const raw = this.#object(sid);
                     state.writeLostX(coordinate(raw, X_OFFSET));
                     state.writeLostY(coordinate(raw, Y_OFFSET));

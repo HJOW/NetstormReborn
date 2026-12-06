@@ -6,6 +6,7 @@ import { SquidHash } from '../www/core/squid-hash.js';
 import { SquidUnpop } from '../www/core/squid-unpop.js';
 import { SquidForms } from '../www/core/squid-forms.js';
 import { RawSquidDestroy } from '../www/core/squid-destroy.js';
+import { SquidPostPopState } from '../www/core/squid-postpop-state.js';
 import { SquidDeletionState, SquidDestroyLifecycle } from '../www/core/squid-destroy-lifecycle.js';
 import { put } from './raw-support.mjs';
 
@@ -78,7 +79,9 @@ test('DestroyPatch: 현재 Form VT로 Unpop을 고르고 새 void 결과 검사�
 
 test('DestroyPatch Lifecycle: !isForm 진단 복귀가 바꾼 현재 TYPE로 후속 장부를 처리한다', () => {
     const s = scene(), state = new SquidDeletionState(); s.pool.physical(s.root)[10] = 6;
-    const lifecycle = new SquidDestroyLifecycle(s.pool, s.types, { graphsEnabled: false, suppressed: true, totalCost: 0 }, state, s.destroy);
+    // 현재 억제 조회도 CPP와 같은 실제 장부를 사용하며 진단 복귀의 TYPE 변경을 유지한다.
+    const book = new SquidPostPopState(); book.graphsEnabled = false; book.suppressed = true;
+    const lifecycle = new SquidDestroyLifecycle(s.pool, s.types, book, state, s.destroy);
     s.assertion = (_expression, _file, line) => { if (line === 0x771) s.pool.physical(s.root)[10] = 74; };
     s.destroy.destroy(s.root, 0, lifecycle.hooks()); assert.deepEqual(s.lines, [0x771]);
     assert.equal(s.pool.deletions(true)[0].type, 74); assert.deepEqual([s.destroy.preDepth, s.destroy.postDepth], [0, 0]);

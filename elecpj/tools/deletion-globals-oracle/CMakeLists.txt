@@ -1,0 +1,11 @@
+# 공개 공통 자산 삭제의 현재 공유 전역·실제 SP/Graph와 최초 비용 view를 실제 CPP 라이브러리로 관측한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormDeletionGlobalsOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(deletion-globals-oracle ../deletion-globals-probe.cpp)
+target_compile_features(deletion-globals-oracle PRIVATE cxx_std_20)
+target_compile_options(deletion-globals-oracle PRIVATE /utf-8 /W4)
+target_include_directories(deletion-globals-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src" "${NETSTORM_REPO}/cpppj/tests")
+target_link_directories(deletion-globals-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(deletion-globals-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET deletion-globals-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:deletion-globals-oracle>/NetstormSmacker.dll")
