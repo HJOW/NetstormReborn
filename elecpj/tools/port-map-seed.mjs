@@ -41,6 +41,8 @@ const WEB_SPLIT_UNITS = [
     { cpp: 'cpppj/src/o/SquidFormDispatch.cpp', class: 'mp' },
     // Native 공통 삭제의 현재 raw DWORD 선택과 typed 호환 분기를 추적한다.
     { cpp: 'cpppj/src/o/RawSquidDestroy.cpp', class: 'mp' },
+    // Session 지역 보상과 분리한 Native HP/SP 장치·같은 장기 전역/보상 실행기를 추적한다.
+    { cpp: 'cpppj/src/client/RawSurfaceReward.cpp', class: 'mp' },
 ];
 
 // 로컬 서버 소스 단위로 세는 확장자와, 한 묶음의 대표 파일을 고르는 우선순위다(.cpp → .h → .inc). (2026-12-01 WB04-E1506)

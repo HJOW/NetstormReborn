@@ -1,0 +1,25 @@
+{
+  "kind": "CPP public RawSurfaceStorage reward devices/current shared modes and GameAux/full DWORD/live resource write/SP and RNG untouched",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 14,
+  "sha256": "ed62021b30f0dd19e40cfdadcf1bf3be7f9ce0a18c5d7ec673b8c1b0590d8b08",
+  "executableSha256": "1cc800bed623b9565f924cda29036dc9b24281774eedcb832716e6e520b85a3f",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawSurfaceReward.cpp": "4eb349bba30f1f3f122e7ac85a07056dccf610fed85ffd1fa0bcdddbe42ccbca",
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/o/SquidReward.cpp": "02f7d8331dfdd1862da6cbfd72864ce81fce5ef55759fc98ffec62341acf267f",
+    "cpppj/src/o/SquidReward.h": "baeebaf70c2946e3e9afdac8840c943fd587ac71259173e9bceecd5520529e62",
+    "cpppj/src/o/SpStore.cpp": "0566deece7680abe4db78789c414b2771dece15c11a843e9df24e9feecf914e4",
+    "cpppj/src/o/SpStore.h": "4e01e42b529126918b6edaff7e23acd3086fe1c5d002e64bac3ce1bd28197ecc",
+    "cpppj/src/o/RawGameAuxState.h": "bfdd3b7d5d7e97eb430cda0cf351b003df84ff2259d38d86eb049d666cc658f2",
+    "cpppj/src/o/RawCheckingFlag.h": "6a047f285a8d0330dbd7c8426537032164c31070c480824208b2df60f5136c64",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/reward-devices-probe.cpp": "59a3f913c496e5d35e5338dad33603469d7542dc80beb033c18ebf6dc927949d",
+    "elecpj/tools/reward-devices-oracle.mjs": "7d728c1e9a97bc4c149da9cc8ea20281647e94c3b4409004303108a884525643",
+    "elecpj/tools/reward-devices-oracle/CMakeLists.txt": "7823ecacc9adfdf726e0a9649819bd06b3c25da27d5e76aa54a46cb8c9a9825c",
+    "elecpj/tests/reward-devices.test.mjs": "66d42b1f202927754b2a0a3ed74eedba6c52d409f9614a9c6f3339b0ced7045e"
+  }
+}

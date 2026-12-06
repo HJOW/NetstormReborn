@@ -3148,3 +3148,11 @@ elecpj/tools/process-devices-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/process-devices.test.mjs text eol=lf
 elecpj/tests/fixtures/process-devices-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/process-devices-cpp-20261206.tsv.json text eol=lf
+
+# E1806 실제 장기 보상 장치/전역 alias 관측의 컴파일·독립 입력을 LF BYTE로 고정한다.
+elecpj/tools/reward-devices-probe.cpp text eol=lf
+elecpj/tools/reward-devices-oracle.mjs text eol=lf
+elecpj/tools/reward-devices-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/reward-devices.test.mjs text eol=lf
+elecpj/tests/fixtures/reward-devices-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/reward-devices-cpp-20261206.tsv.json text eol=lf

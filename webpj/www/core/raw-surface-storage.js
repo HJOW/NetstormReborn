@@ -28,6 +28,8 @@ import { SquidDisplay, buildSquidFrameAssertionDetail } from './squid-display.js
 import { SquidFactory } from './squid-factory.js';
 import { SquidUnpop } from './squid-unpop.js';
 import { RawSquidDestroy } from './squid-destroy.js';
+import { SquidRewardState } from './squid-reward.js';
+import { ScrambledSpStore } from './sp-store.js';
 import { RawBuildingSpace } from './squid-space.js';
 import { RawSquidContainedUnpop, commonContainedParent, commonContainedPrevious, commonContainedSetPrevious } from './squid-contained-unpop.js';
 import { RawContentParentNotice } from './content-parent-notice.js';
@@ -96,6 +98,10 @@ export class RawSurfaceStorage {
     // 첫 Host/공통 삭제기 전에 보관한 실제 장기 선택/해제 함수와 지연 공통 삭제기다.
     #processDevices = null;
     #baseDestroy = null;
+    // 실제 Client SP/editor/표시/지갑 장치와 같은 장기 보상 상태다. 보상 실행기 자체는 후속 최초 자산 결선에서 구성한다.
+    #rewardDevices = null;
+    #rewardState = new SquidRewardState();
+    #reward = null;
     #source;
     #lease = null;
     #generation = 0;
@@ -244,6 +250,23 @@ export class RawSurfaceStorage {
     get baseDestroy() {
         if (!this.#baseDestroy) { const destroy = new RawSquidDestroy(this.pool, this.unpop, this.types); const diagnostics = this.destroyDiagnostics(); if (diagnostics) destroy.bindPatchDiagnostics(diagnostics); this.#baseDestroy = destroy; }
         return this.#baseDestroy;
+    }
+
+    // 사용: bindRewardDevices({ sp, editor: { value }, refreshSp, creditWallet }). 실제 owner와 함수만 보관하며 SP/난수·현재 게임값을 읽거나 쓰지 않는다.
+    bindRewardDevices(devices) {
+        if (!this.usesNativeTransmissionDevices() || !(devices?.sp instanceof ScrambledSpStore) || !devices.editor || typeof devices.editor !== 'object' || !('value' in devices.editor) || typeof devices.refreshSp !== 'function' || typeof devices.creditWallet !== 'function' || this.#rewardDevices?.sp || this.#reward || this.#lease) throw new TypeError('장기 HP/보상의 실제 Native 최초 장치 계약');
+        this.#rewardDevices = { sp: devices.sp, editor: devices.editor, refreshSp: devices.refreshSp, creditWallet: devices.creditWallet };
+        this.#rewardState.bindGameAux(this.#gameAux);
+        this.#rewardState.share('fixedSpA', this.ownerMode, 'fort');
+        this.#rewardState.share('fixedSpB', this.#rewardDevices.editor, 'value');
+        this.#rewardState.share('halfHealthMode', this.ownerMode, 'battle');
+        this.#rewardState.debugAsserts = () => this.checking();
+    }
+
+    // 같은 장기 보상 전역 뷰다. 실제 SP owner가 결합되기 전에는 초기 상태 사본을 공개하지 않는다.
+    get rewardState() {
+        if (!this.#rewardDevices?.sp) throw new Error('장기 HP/보상의 실제 SP owner 미연결');
+        return this.#rewardState;
     }
 
     // 같은 Storage 의 장기 Host/상태와 현재 World 대여를 제공한다(첫 사용에 만들고 이후 같은 객체). (2026-11-11 WB04-E298)
