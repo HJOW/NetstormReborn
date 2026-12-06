@@ -156,7 +156,7 @@ public sealed partial class ClientHostGame
     /// <param name="prefixHud">참이면 실제 HUD1을 먼저 분배한다. State3 제목 뒤 continuation은 거짓으로 호출한다.</param>
     /// <returns>정상 복귀하면 Commit이며 미션 조기 반환은 checkpoint가 정한다.</returns>
     /// <remarks>사용법은 State1/2 외곽·State6 복귀·State3 ChangedState에서 실제 Session 조립 뒤 호출한다. 미션 조기 반환(false)은 공통 확정 없이 반환한다. 정상 checkpoint 뒤 편집 모드의 English 기본 파일과 같은 Session의 여섯 준비·HUD·월드 표시·tail을 순서대로 실행한다. State 공통 확정과 최종 공개는 호출자가 수행한다.</remarks>
-    public LocalMissionParentResult InstallNativePreparedFortState(bool prefixHud)
+    public LocalMissionParentResult InstallNativePreparedFortState(bool prefixHud, Action? battleOver = null)
     {
         CheckNativePreparedFortContract(_editor is not null, _missionSession is not null,
             BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span));
@@ -168,7 +168,20 @@ public sealed partial class ClientHostGame
         EnsureNativeEditorEnglish();
         // 같은 Session의 여섯 준비 뒤 실제 HUD와 월드 표시를 설치하고 현재 State의 tail을 실행한다.
         var startup = _startup ?? throw new InvalidOperationException("Editor UI의 실제 설정 없음");
-        InstallNativeEditorInstallUi(session, _localState, _driver.Input, NativeAfterCheckpointTailEffects(startup),
+        ExistingEditorAfterCheckpointEffects tailEffects = NativeAfterCheckpointTailEffects(startup);
+        if (battleOver is not null)
+        {
+            tailEffects = new()
+            {
+                Hud = tailEffects.Hud,
+                WallSeconds = tailEffects.WallSeconds,
+                RequestMusic = tailEffects.RequestMusic,
+                FortPalette = tailEffects.FortPalette,
+                IslandCount = tailEffects.IslandCount,
+                BattleOver = battleOver,
+            };
+        }
+        InstallNativeEditorInstallUi(session, _localState, _driver.Input, tailEffects,
             new HostEditorUiPreparationHooks(), () =>
             {
                 InstallNativeEditorHud(session);
@@ -239,8 +252,33 @@ public sealed partial class ClientHostGame
     {
         if (selected != 6) throw new InvalidOperationException("일반 복귀 State6의 실제 외곽 계약");
         if (_editor is null) throw new InvalidOperationException("일반 복귀 State6의 실제 장기 장치 없음");
-        PrepareNativeFortState(false);
-        _ = PrepareNativeExistingEditorSession();
-        return InstallNativePreparedFortState(true);
+        var startup = _startup ?? throw new InvalidOperationException("일반 복귀 State6의 실제 시작 설정 없음");
+        var background = (_htmlWindows?.Parser ?? throw new InvalidOperationException("일반 복귀 State6의 실제 HTML 배경 없음")).Globals.Background;
+        return NativeBattleReturnState.Install(
+            new NativeBattleReturnGlobals(_localState.State, _localState.SourceType, _stateResources.Music.ResultStateBox,
+                () => _surfaceGlobals.Storage.OwnerMode.Battle, background),
+            new NativeBattleReturnHooks
+            {
+                DeleteSavedState = () => { _ = SavedStateFiles.DeleteSavedStateFile(startup.Files.BaseDirectory, _staticStrings.FileNames(), Path.Combine(UserDataRoot.Resolve().Saves(), "!state.dat")); },
+                RequestMusic = NativeStateAudio.RequestSceneMusic,
+                SourceBackground = type =>
+                {
+                    var types = AssetTables.TypeTable.Types;
+                    if (type >= types.Count) throw new ArgumentOutOfRangeException(nameof(type), "State6의 현재 TYPE 이름 범위");
+                    string name = types[(int)type].Name;
+                    return startup.Files.TryReadAllBytes("d/" + name + ".gif") is null ? null : name;
+                },
+                LeaveBattle = SendNativeBattleLeaveForState,
+                Prefix = () => PrepareNativeFortState(false),
+                InstallFort = saved =>
+                {
+                    _ = PrepareNativeExistingEditorSession();
+                    return InstallNativePreparedFortState(true, () => NativeBattleReturnState.Complete(saved, _stateResources.Music.ResultStateBox, new NativeBattleReturnTailHooks
+                    {
+                        Tell = target => (_menuInput ?? throw new InvalidOperationException("일반 복귀의 실제 Tell 소비자 없음")).ShowTell(target),
+                        MultiplayerOptions = () => throw new InvalidOperationException("일반 복귀의 Multiplayer Options 미연결(R11)"),
+                    }));
+                },
+            });
     }
 }

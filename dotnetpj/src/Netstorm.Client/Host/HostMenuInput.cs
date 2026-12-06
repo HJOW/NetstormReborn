@@ -77,6 +77,12 @@ public sealed class HostMenuInput
     public Func<InputEvent, bool>? CameraPan { get; set; }
     /// <summary>실제 숫자·기호 입력의 저장 카메라 분배를 실행한다. 미연결이면 무시하고 거짓으로 둔다. 1.050에서 DI-4d 저장 카메라용으로 추가했다.</summary>
     public Func<InputEvent, bool>? SavedCameraKey { get; set; }
+    /// <summary>ServerForceBattleStart(0x020000f5) 누름 시 원문 Begin=1을 기록한다.</summary>
+    /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 로그인 대기 중 서버 강제 시작 버튼을 지원하려고 추가했다.</remarks>
+    public Action? ForceBattleStart { get; set; }
+    /// <summary>LeaveBattle(0x020000c5, reason>=1) 누름 시 원문 전투 이탈 준비를 실행한다.</summary>
+    /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 로그인 진행 창 Abort/Cancel 버튼을 지원하려고 추가했다.</remarks>
+    public Func<InputEvent, bool>? LeaveBattle { get; set; }
     /// <summary>숨은 입력줄의 문자 Enter를 실제 Chat 공장으로 연결한다.</summary>
     private Func<InputEvent, bool>? _chatEnter;
     /// <summary>미션의 F3 채팅 전환을 입력줄보다 먼저 처리하는 현재 장치다.</summary>
@@ -181,6 +187,13 @@ public sealed class HostMenuInput
         if (code == 0x020000e4) { if (!released) { (_acceptScreen ?? throw new InvalidOperationException("화면 모드 확인 미연결"))(); ShowTell("AdjustDirectDraw"); } return false; }
         if (code == 0x020000be) { _windows.RequestCloseAll(); _changed(); return false; }
         if (code == 0x02000089) return false;
+        if (code == 0x020000f5) { if (!released) (ForceBattleStart ?? throw new InvalidOperationException("강제 전투 시작 장치 미연결"))(); _changed(); return false; }
+        if (code == RawBattleLeave.LeaveBattleCommand)
+        {
+            if (RawBattleLeave.DispatchRetreatConfirmation(input, ShowTell)) { _changed(); return false; }
+            if ((LeaveBattle ?? throw new InvalidOperationException("전투 이탈 명령 장치 미연결"))(input)) _changed();
+            return false;
+        }
         // 원문 일반 명령은 뗌 비트도 구분하지 않으며 NULL과 빈 문자열을 보존한다.
         if (code == Scripting.ScriptCommand.ScriptWarning)
         {

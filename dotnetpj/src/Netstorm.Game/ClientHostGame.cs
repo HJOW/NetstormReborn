@@ -313,6 +313,8 @@ public sealed partial class ClientHostGame : Game
             _sessionDump?.BindSession(null);
             _missionSession?.ReleasePlayerRecordViews();
             _missionRuntime?.Dispose(); _missionRuntime = null;
+            _nativeBattleLoginState = null;
+            _nativeBattleClockSynchronization = null;
             ClearNativeUserSelectionOwner();
             ReleaseCurrentMissionData();
             _missionBurning?.Dispose();
@@ -442,6 +444,8 @@ public sealed partial class ClientHostGame : Game
         // H-1f4c: 편집 SaveGoMain은 실제 현재 지도를 저장한 뒤 next3으로 메뉴 복귀를 예약한다.
         _menuInput.EditorSaveGoMain = input => _missionSession is { NativeLoaded: true } && _gameplay.World.Editor != 0
             && EditorSaveGoMain.Dispatch(input, _localState.State.Next, () => SnapshotNativeCurrent(true));
+        // H-1f3a3b3d1: 진행 창 Start(ServerForceBattleStart)와 Abort/Cancel(LeaveBattle)을 원문 부모에 연결한다.
+        BindNativeBattleInputCommands();
         var fortConfirmation = new HostFortNameConfirmation(_startup, _mainMenu, _textEntry, _driver.Input, _scriptStrings, _editor.Workspace, _menuInput.ShowTell);
         _saveFortDialog = new HostSaveFortDialog(_mainMenu, _htmlWindows, _htmlText, _textEntry, _startup, _driver.Screen,
             fortConfirmation.Confirm, _menuInput.ShowTell);
@@ -531,6 +535,42 @@ public sealed partial class ClientHostGame : Game
         string gameDirectory = _startup?.Files.BaseDirectory ?? AppContext.BaseDirectory;
         string userFile = Path.Combine(UserDataRoot.Resolve().Saves(), "!state.dat");
         return SavedStateFiles.SavedStateFilePath(gameDirectory, _staticStrings.FileNames(), userFile);
+    }
+
+    /// <summary>원문 메뉴 입력의 ServerForceBattleStart·LeaveBattle 명령을 현재 Game 상태·저장소에 연결한다.</summary>
+    /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 로그인 진행 창의 Start·Abort 버튼을 제품과 검사 경로에 함께 연결하려고 추가했다.</remarks>
+    public void BindNativeBattleInputCommands()
+    {
+        HostMenuInput input = _menuInput ?? throw new InvalidOperationException("전투 입력 명령의 실제 메뉴 입력 없음");
+        input.ForceBattleStart = () => _localState.Begin.Value = 1;
+        input.LeaveBattle = eventInput =>
+        {
+            RawBattleLeave.PrepareLeave(eventInput.Y, new BattleLeaveStateGlobals
+            {
+                Abort = new BattleAbortStateGlobals
+                {
+                    State = _localState.State,
+                    AbortPending = _localState.AbortPending,
+                    Outcome = _stateResources.Music.ResultStateBox,
+                    MissionPost = () => _gameplay.World.MissionPost,
+                    Editor = () => _gameplay.World.Editor,
+                    Metamap = () => _surfaceGlobals.Storage.OwnerMode.Challenge,
+                    Battle = () => _surfaceGlobals.Storage.OwnerMode.Battle,
+                },
+                ScriptBreak = _localState.ScriptBreak,
+                SourceType = _localState.SourceType,
+                PlayerKnown = () => _gameplay.Player.PlayerKnown,
+            },
+            () =>
+            {
+                if (_startup is { } startup)
+                {
+                    _ = SavedStateFiles.DeleteSavedStateFile(startup.Files.BaseDirectory, _staticStrings.FileNames(),
+                        Path.Combine(UserDataRoot.Resolve().Saves(), "!state.dat"));
+                }
+            });
+            return true;
+        };
     }
 
     public static void InstallMissionStorageTables(RawSurfaceStorage storage, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeFrames> frames, IReadOnlyList<SquidDisplayShape> shapes)

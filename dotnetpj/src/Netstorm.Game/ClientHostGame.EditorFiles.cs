@@ -44,6 +44,40 @@ public sealed partial class ClientHostGame
         devices.Set(Encoding.UTF8.GetBytes((end < 0 ? name : name[..end]) + '\0'));
     }
 
+    /// <summary>재접속 State7에서 대기 Fort 이름을 원문 00460980 전체 이름 부모로 선택한다.</summary>
+    /// <param name="session">같은 준비된 일반 전투 Session이다.</param>
+    /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 cpppj `SelectReconnectFortForState`를 이식해 재접속 시 pending Fort 선택을 복원했다.</remarks>
+    public void SelectNativeReconnectFortName(HostSession session)
+    {
+        RequireNativeGeneralBattleFortSession(session);
+        Span<byte> current = _localState.State.Current.Span;
+        if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(current) != 7
+            || System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(current.Slice(0x84, 4)) == 0)
+        {
+            throw new InvalidOperationException("복구 Fort 이름 선택의 실제 State7/재접속 표식 누락");
+        }
+        var startup = _startup ?? throw new InvalidOperationException("복구 Fort 이름의 실제 Config 없음");
+        var editor = _editor ?? throw new InvalidOperationException("복구 Fort 이름의 실제 작업 장부 없음");
+        var names = _stateResources.FortNames;
+        if (!ReferenceEquals(names, editor.FortNames)) throw new InvalidOperationException("복구 Fort 이름의 장기 owner 불일치");
+        var devices = new FortCurrentNameDevices(names, session.Templates, startup.Configuration, new()
+        {
+            Owner = () => _gameplay.Player.TemplateOwner, Fort = () => _surfaceGlobals.Storage.OwnerMode.Fort ? 1u : 0u,
+            Editor = () => _gameplay.World.Editor, Mission = () => _nativeGuide.Script is null ? 0u : 1u,
+            Dirty = () => names.Catalog.Dirty, SetDirty = value => names.Catalog.Dirty = value,
+        }, new()
+        {
+            Snapshot = () => SnapshotNativeCurrent(false), Notify = NotifyNativeFort,
+            State = slot => session.CurrentPlayerTemplateState(slot).Span,
+            RefreshTitle = RefreshNativeWindowTitle,
+            Assertion = line => ErrorLog.RecordAssertion("Fort 현재 이름 원문 진단", @"\Ns\O\Fortspec.cpp", line),
+        }, _gameplay.World.Editor != 0 ? editor.Workspace.Files : null, editor.Workspace.Resolve);
+        byte[] pending = names.PendingBytes().ToArray();
+        int end = Array.IndexOf(pending, (byte)0);
+        if (end < 0) throw new InvalidOperationException("복구 Fort 대기 이름의 NUL 누락");
+        devices.Set(pending.AsSpan(0, end + 1));
+    }
+
     /// <summary>기존/부재/손상 재선택의 장치를 빌린다. 생성만으로 파일 준비·등록·이름 변경·저장을 실행하지 않는다.</summary>
     public HostEditorFileInstallServices BuildNativeEditorFileServices(HostSession session)
     {

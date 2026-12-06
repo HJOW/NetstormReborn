@@ -17,7 +17,7 @@ public sealed partial class ClientHostGame
         var startup = _startup ?? throw new InvalidOperationException("일반 전투 Zone의 실제 설정 미설치");
         // 설정의 현재 값이 존재할 때만 원문 기본값을 덮어쓴다.
         int ConfigInt(string key, int fallback) { startup.Configuration.ReadInt(key, ref fallback); return fallback; }
-        var synchronization = CreateNativeClockSynchronization();
+        var synchronization = _nativeBattleClockSynchronization ??= CreateNativeClockSynchronization();
         session.InstallGeneralBattleZone(new()
         {
             LoginTimeout = () => ConfigInt("loginTimeout", 30), Seconds = _surfaceGlobals.WallSeconds,

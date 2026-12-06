@@ -25,7 +25,7 @@ public static class DialogScriptCommands
             "getfulldeck" => 0x020000cd, "toggleminimap" => 0x02000037, "togglebottomgump" => 0x02000088,
             "addisland" => 0x02000022, "savegomain" => 0x020000cb, "telltip" => 0x020000eb,
             "newfort" => 0x02000079, "screenmodeabschange" => 0x02000030, "screenmodechange" => 0x02000002,
-            "acceptscreenmodechange" => 0x020000e4, _ => 0xffffffff
+            "acceptscreenmodechange" => 0x020000e4, "serverforcebattlestart" => 0x020000f5, _ => 0xffffffff
         };
         return command != 0xffffffff ? command : MissionGuideInput.ControlScriptCode(name);
     }

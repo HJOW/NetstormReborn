@@ -63,7 +63,7 @@ public sealed partial class ClientHostGame
                     ?? throw new InvalidOperationException("로그인 Commander의 실제 시계 보정 미설치")).Attach(session.CampaignTransport.Dispatch, token),
                 FortAvailable = owner => owner < 9 && BinaryPrimitives.ReadUInt32LittleEndian(session.WorldTemplates.AsSpan(unchecked((int)owner) * 20, 4)) != 0,
                 LoadCurrentFort = () => ReloadNativeGeneralBattleFort(session, session.MissionPlayer.TemplateOwner),
-                FortCore = owner => NativeGeneralBattleCoreSection(session, owner),
+                FortCore = session.CurrentPlayerTemplateState,
                 LocalAddress = () => session.CampaignTransport.Address(9),
                 TouchFort = owner => session.NotifyPlayerTemplateState(owner),
                 UiMode = ApplyNativeHudMode,
@@ -170,20 +170,6 @@ public sealed partial class ClientHostGame
         session.CampaignTransport.Flush();
     }
 
-    /// <summary>현재 Template의 CoreData 섹션을 같은 저장소 Memory로 빌린다. 없는 섹션은 명시 실패한다.</summary>
-    /// <param name="session">같은 일반 전투 Session이다.</param>
-    /// <param name="owner">현재 Template 소유자다.</param>
-    private static Memory<byte> NativeGeneralBattleCoreSection(HostSession session, uint owner)
-    {
-        if (owner >= 9) throw new ArgumentOutOfRangeException(nameof(owner), "로그인 FortCore 소유자 범위");
-        FortTemplate template = session.Templates.Template(owner);
-        IReadOnlyList<string> names = FortTemplate.SectionNames;
-        // 원문 섹션 이름표와 같은 순서로 CoreData를 찾는다.
-        for (int index = 0; index < names.Count && index < template.Sections.Count; index++)
-            if (string.Equals(names[index], "CoreData", StringComparison.OrdinalIgnoreCase)) return template.Sections[index].Memory;
-        throw new InvalidOperationException("로그인 FortCore의 CoreData 섹션 없음");
-    }
-
     /// <summary>
     /// 같은 Session의 로그인 클라이언트 큰 효과를 실제 Game 장치로 만든다.
     /// </summary>
@@ -208,11 +194,21 @@ public sealed partial class ClientHostGame
             Clock = WindowsCrtClock.Read,
             ResetCamera = () => ResetNativeGeneralBattleCamera(session),
             RefreshSp = RefreshNativeGeneralBattleLogin,
+            OutpostOptions = (_, packet) => ClientNativeMetaBattleOptions.Receive(_challenge, packet, new ClientNativeMetaBattleOptionsHooks
+            {
+                Owner = () => _gameplay.Player.BattleOwner,
+                Log = text => WriteNativeDiagnosticLog(9, text),
+                GuySound = () => (_missionAudio ?? throw new InvalidOperationException("일반 67h의 실제 음향 없음")).PlayGlobal("guy.wav"),
+                RefreshInfo = RefreshNativeMetaNsInfo,
+            }),
+            ReconnectUi = () => { NativeUberRoot.Recreate(); _menuDirty = true; },
             LocalFort = owner => LoadNativeGeneralBattleLocalFort(session, owner),
             OpenFortImage = owner => OpenNativeGeneralBattleRemoteFort(session, owner),
             ReadFortImage = (owner, image) => ReadNativeGeneralBattleRemoteFort(session, owner, image.Span),
             PeerAddress = owner => session.CampaignTransport.PeerAddress(unchecked((int)owner)),
             SaveReconnect = () => WriteNativeSavedState(session),
+            PlayerUiBusy = () => _surfaceGlobals.Storage.OwnerMode.Battle && !_gameplay.World.MissionPost
+                && _localState.ScriptBreak.Value == 0 && session.BattleFinished(),
             PlayerNotice = (kind, owner, parameter) => NativeWarnings.BattleStatus(unchecked((int)kind), unchecked((int)owner), unchecked((int)parameter)),
             AddChat = (subscriber, name, channel) => _ = _chatGlobals.Channels.AddToChannel(subscriber, name, channel),
             RemoveChat = (subscriber, channel) => _chatGlobals.Channels.RemoveFromChannel(subscriber, channel),

@@ -65,12 +65,14 @@ public sealed partial class ClientHostGame
         _ = BindNativeCampaignTransport(session, runtime, source.Network,
             host ? CompositeTransportRole.LanHost : CompositeTransportRole.LanClient);
 
-        // 검증된 순서: 모듈→옵션→지형→섬→writer→로그인 상태/효과→Login→Zone→로컬 Fort.
+        // 검증된 순서: 모듈→옵션→지형→섬→writer→시계 보정→로그인 상태/효과→Login→동시접속/Zone→로컬 Fort.
         PrepareNativeGeneralBattleModules(session);
         _ = PrepareNativeGeneralBattleOptions(session);
         PrepareNativeGeneralBattleTerrain(session);
         PrepareNativeGeneralBattleIslands(session);
         _ = PrepareNativeGeneralBattlePacketWriters(session);
+        // LanClient의 State13 AttachCommander와 프레임 Poll도 같은 시계 보정을 사용한다.
+        _nativeBattleClockSynchronization = CreateNativeClockSynchronization();
         PrepareNativeBattleLoginState(session);
         HostGeneralBattleLoginServices services = new()
         {
@@ -86,8 +88,13 @@ public sealed partial class ClientHostGame
             Timer = CreateNativeGeneralBattleLoginTimerEffects(session),
         };
         _ = session.PrepareGeneralBattleLogin(services);
+        if (_localState.Simulconnect.Value)
+        {
+            int listenPort = 6799; startup.Configuration.ReadInt("gameServerPort", ref listenPort);
+            session.CampaignTransport.Transport.ListenLan(unchecked((uint)listenPort));
+        }
+        // 동시접속 listener와 호스트 Zone 설치만 수행하며 자기 Fort 적재는 2Ah 수신으로 남긴다.
         if (host) InstallNativeGeneralBattleZone(session);
-        if (host) LoadNativeGeneralBattleLocalFort(session, 1);
 
         // State7 tail과 즉시8 요청은 같은 로그인 상태 분배기의 공통 확정 안에서 실행한다.
         RawLocalMissionState login = _nativeBattleLoginState ?? throw new InvalidOperationException("전투 State7 로그인 분배기 미준비");
@@ -98,10 +105,15 @@ public sealed partial class ClientHostGame
             login.Request(8);
             if (reconnect)
             {
+                _localState.SavedGame.Value = true;
+                SelectNativeReconnectFortName(session);
                 ShowNativeLoginProgress(LocalMissionProgress.ReconnectStarting, 0);
             }
             else
             {
+                if (_gameplay.Authority.Server)
+                    session.GeneralBattleOptions.InitializeDensity(session.Game,
+                        _gameplay.GameAux.ArchipelagoMinimumBox, _gameplay.GameAux.ArchipelagoMaximumBox, _gameplay.GameAux.ArchipelagoPercentBox);
                 _chatGlobals.Channels.Clear(0x40);
                 _chatGlobals.Channels.Clear(0x80);
                 ShowNativeLoginProgress(LocalMissionProgress.ConnectingStarting, 0);

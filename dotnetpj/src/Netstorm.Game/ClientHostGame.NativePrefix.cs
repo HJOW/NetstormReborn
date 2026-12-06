@@ -15,12 +15,24 @@ public sealed partial class ClientHostGame
         _missionAudio?.SetFrame(unchecked((uint)_clientClock.Frame.Value.Number));
         // 메뉴 Tick이 예약한 Fort State(예: Edit 목록의 next1)를 같은 프레임의 실제 분배기가 먼저 소비한다.
         // 그 뒤에 편집 선택 Poll이 남은 예약을 잘못 가로채지 않게 순서를 지킨다.
+        bool callbackActive = _missionSession is { HasCampaignTransport: true } activeSession
+            && activeSession.CampaignTransport.Transport.ConnectionCallbackActive();
         _menuInput?.Tick();
-        PollNativeMainMenuState();
-        PollNativeGeneralBattleLoginFrame();
+        if (!callbackActive)
+        {
+            PollNativeMainMenuState();
+            PollNativeGeneralBattleLoginFrame();
+        }
         _editor?.Poll();
         // 메뉴 Tick 이후 같은 메타 전송의 송신과 수신을 입력보다 먼저 진행한다.
         if (_nativeMetaTransport is { Released: false } meta) meta.Pump();
+        // 일반 전투 Session의 송신 flush·시계 보정 폴링·수신 Poll을 원문 PollMissionPackets 위치에서 진행한다.
+        if (_missionSession is { HasCampaignTransport: true, EditorWorldLoading: false } battle)
+        {
+            battle.CampaignTransport.Flush();
+            _nativeBattleClockSynchronization?.Poll();
+            _ = battle.CampaignTransport.Poll();
+        }
         // 예약된 State7 전투 시작은 이번 프레임에서 실제 Source/월드를 소비한다.
         // 월드 설치가 메타 Session을 정리하므로 같은 프레임의 메타 Pump 뒤에 둔다.
         RunPendingNativeBattleStartFrame();

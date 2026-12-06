@@ -63,6 +63,44 @@ public sealed partial class HostSession
     /// <summary>현재 Session이 실제 Login 타이머를 소유하는지 값 조회로 확인한다. 시작/진행을 실행하지 않는다.</summary>
     /// <remarks>2026-12-05 1.780에서 원문439ae3 자연 프레임 호출자가 Login 없는 메타/편집 Session에서도 안전하게 조회하도록 추가했다.</remarks>
     public bool HasGeneralBattleLogin => _generalBattleLogin is not null;
+
+    /// <summary>004922e0의 현재 활성 플래그와 사제 상태 DWORD로 지정 플레이어의 사제 사망 여부를 조회한다.</summary>
+    /// <param name="owner">조회할 플레이어 번호(1..8)다.</param>
+    /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 `RawBattleCompletion` 및 `2bh`의 `PlayerUiBusy` 결선을 위해 추가했다.</remarks>
+    public bool MissionPriestDead(uint owner)
+    {
+        if (owner < 1 || owner > 8) return true;
+        return (PlayerRecords[(int)owner * 180 + 0x50] & 0x22) == 0 || PriestState.Priests.GetOwnerState()[owner] == 2;
+    }
+
+    /// <summary>00449200의 팀/플래그 종료 관문을 현재 Session의 실제 Player·동맹·옵션·연결로 판정한다.</summary>
+    /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 `2bh` `PlayerUiBusy` 원문 결선을 위해 추가했다.</remarks>
+    public bool BattleFinished() => new RawBattleCompletion(new BattleCompletionGlobals
+    {
+        Players = PlayerRecords,
+        Options = BattleOptions,
+        Alliances = Alliances,
+        Battle = () => OwnerMode.Battle,
+        MissionPost = () => WorldGlobals.MissionPost,
+        Boss = () => Gameplay.Authority.Boss,
+        ScriptBreak = () => LocalState.ScriptBreak.Value,
+        LoginEnd = () => LocalState.LoginEnd.Value,
+    }, new BattleCompletionHooks
+    {
+        ServerConnection = () => CampaignTransport.Exists(9),
+        PriestDead = MissionPriestDead,
+        CurrentPlayers = () => PlayerRecords,
+    }).Finished();
+
+    /// <summary>cpppj `LocalConnectionReady`와 같이 실제 Phase14·적재 완료·PlayerKnown·접속 플래그1을 모두 만족할 때만 참을 반환한다.</summary>
+    /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 로그인 완료 관문 확인을 위해 추가했다.</remarks>
+    public bool LocalConnectionReady()
+    {
+        if (_generalBattleLogin is null || !_nativeLoaded) return false;
+        if (BinaryPrimitives.ReadUInt32LittleEndian(LocalState.State.Phase.Span) != 14 || MissionPlayer.PlayerKnown == 0) return false;
+        uint owner = MissionPlayer.BattleOwner;
+        return owner < 9 && (PlayerRecords[(int)owner * 180 + 0x50] & 1) != 0;
+    }
     /// <summary>
     /// 원문 RawCampaignSession::RunConnectionLoginTimer(4285행)의 실제 Login 타이머 한 번 실행이다.
     /// </summary>
