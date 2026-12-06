@@ -32,6 +32,22 @@ import { RawSquidContainedUnpop, commonContainedParent, commonContainedPrevious,
 import { RawContentParentNotice } from './content-parent-notice.js';
 import { RawSquidTransmission } from './raw-squid-transmission.js';
 import { finishSquidPoolReset } from './raw-squid-pool-reset.js';
+import { DaisProcess } from './raw-dais-process-data.js';
+import { ConstructionProcess } from './raw-construction-process.js';
+import { writeConstructionProcessData } from './raw-construction-data.js';
+import { GunProcess } from './raw-gun-process.js';
+import { FlyerProcess } from './raw-flyer-process.js';
+import { SunAviaryProcess } from './raw-sun-aviary-process.js';
+import { WindAviaryProcess } from './raw-wind-aviary-process.js';
+import { RainAviaryProcess } from './raw-rain-aviary-process.js';
+import { BombEffectTimerProcess } from './raw-bomb-effect-timer.js';
+import { RawPathProcess } from './raw-path-process.js';
+import { RawPathData } from './raw-path-data.js';
+import { GunAnimationProcess, gunAnimationUsesFirePacket, writeGunAnimationProcessData } from './raw-gun-animation.js';
+import { CannonFireProcess } from './raw-cannon-fire.js';
+import { ArcherAnimationProcess } from './raw-archer-animation.js';
+import { CrossbowAnimationProcess } from './raw-crossbow-animation.js';
+import { IceCannonFireProcess } from './raw-ice-cannon-fire.js';
 
 // 기존 실제 월드의 SID 풀 크기(다음 대여에서 재확보하지 않음)와 원본 256×256 spot 배열의 바이트 수, 사제 owner 상태 DWORD 수(플레이어 8 + 1)이다. (2026-11-11 WB04-E298)
 const POOL_CAPACITY = 32768;
@@ -374,6 +390,32 @@ export class RawSurfaceStorage {
         if (size < 0 || size > buffer.length) throw new RangeError('현재ProcessForm의공통송신예약범위');
         const send = this.#transmissionDevices?.broadcast; if (typeof send !== 'function') throw new Error('현재ProcessForm의실제Native방송장치미연결');
         if (size > 0) send(buffer);
+    }
+
+    // 실제 현재 파생만 같은 caller 예약/장기 헤더로 직렬화한다. 송신/부착/Frame을 실행하거나 미지 파생의 성공값을 만들지 않는다.
+    serializeProcessForm(process, buffer, parentChanged, force) {
+        const aux = this.#gameAux, full = (force >>> 0) !== 0;
+        if (process instanceof DaisProcess) { const header = aux.daisProcessHeader; return process.writePacket(buffer, parentChanged, full, header[1], header[0]); }
+        if (process instanceof ConstructionProcess) { const header = aux.constructionHeader; return writeConstructionProcessData(process, buffer, parentChanged, full, { protocol: header[1], message: header[0] }); }
+        if (process instanceof GunProcess) { const header = aux.gunProcessHeader; return process.writePacket(buffer, parentChanged, full, header[1], header[0]); }
+        if (process instanceof WindAviaryProcess) { const header = aux.windAviaryHeader; return process.writePacket(buffer, parentChanged, full, header[1], header[0]); }
+        if (process instanceof RainAviaryProcess) { const header = aux.rainAviaryHeader; return process.writePacket(buffer, parentChanged, full, header[1], header[0]); }
+        if (process instanceof SunAviaryProcess) { const header = aux.sunAviaryHeader; return process.writePacket(buffer, parentChanged, full, header[1], header[0]); }
+        if (process instanceof FlyerProcess) { const header = aux.flyerProcessHeader; return process.writePacket(buffer, parentChanged, full, header[1], header[0]); }
+        if (process instanceof BombEffectTimerProcess) { const header = aux.bombTimerHeader; return process.writePacket(buffer, aux.bombTimerInitialLength, header[1], header[0]) | 0; }
+        if (process instanceof RawPathProcess) {
+            if (process.pool !== this.pool) throw new TypeError('장기Path writer의실제Pool정체성불일치');
+            return new RawPathData().writeCurrent(process.runtime, process.form, process.parent, aux.pathPacketHeader, buffer, {
+                parentGenus: parent => this.#transmissionType(this.pool.slot(parent)[10]).flags2,
+                assertion: (expression, file, line) => this.assertDisplay(expression, file, line),
+                trace: text => this.traceGraph(aux.pathTraceLevel, text),
+            }); // 고정 머리 뒤 현재 부모/TYPE와 각 로그 시점의 현재 장기 수준을 조회한다.
+        }
+        let animation = null; // 같은 outer 접두를 실제로 소유한 다섯 클래스만 현재 필드 이미지를 빌린다.
+        if (process instanceof GunAnimationProcess || process instanceof CannonFireProcess || process instanceof ArcherAnimationProcess || process instanceof CrossbowAnimationProcess) animation = process.fields.bytes;
+        else if (process instanceof IceCannonFireProcess) animation = process.fields.common.bytes;
+        if (animation?.length) { process.onAttached(); const header = gunAnimationUsesFirePacket(animation) ? aux.fireAnimationHeader : aux.rotateAnimationHeader; return writeGunAnimationProcessData(animation, buffer, parentChanged, full, header[0], header[1]); } // OnAttached는 현재 Form/Parent 동기화만 수행하며 Frame을 앞당기지 않는다.
+        throw new Error('선택된ProcessForm의실제파생writer미연결');
     }
 
     // 같은 Factory/HP·TYPE·진단·2048BYTE 예약의 한 송신기다. Native mutable 장치/기본 Form writer 설치는 상위 Client 결선에 남는다.
