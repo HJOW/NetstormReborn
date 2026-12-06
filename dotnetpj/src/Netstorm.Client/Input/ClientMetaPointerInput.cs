@@ -130,6 +130,70 @@ public static class ClientMetaPointerInput
         return true;
     }
 
+    /// <summary>원문 우클릭 분배다.</summary>
+    /// <param name="evt">이번 클릭 사건이다.</param>
+    /// <param name="mode">현재 선택 모드이며 0이 아니면 해제만 한다.</param>
+    /// <param name="special">현재 특수 추상 값이다.</param>
+    /// <param name="editor">현재 편집 모드이며 0이 아니면 선택·따라가기를 한다.</param>
+    /// <param name="challenge">현재 챌린지 모드인가.</param>
+    /// <param name="playerKnown">현재 참가자 인식이 됐는가.</param>
+    /// <param name="ownBattleFlag">내 참가자 기록 +0xa4이며 전투 중이면 0이 아니다.</param>
+    /// <param name="pick">Ctrl 강제·특수/편집을 반영한 실제 객체 선택이다.</param>
+    /// <param name="valid">실제 SID 물리 범위 판정이다.</param>
+    /// <param name="select">같은 실제 선택 본체다.</param>
+    /// <param name="highlight">현재 강조 모드 쓰기다.</param>
+    /// <param name="follow">편집 모드의 실제 owner 따라가기다.</param>
+    /// <param name="open">현재 객체 메뉴 열기다.</param>
+    /// <param name="project">사건 좌표를 월드점으로 바꾸는 실제 역투영이다.</param>
+    /// <param name="openSail">빈 바다 항해 메뉴 열기며 번역 결선은 세션이 묶는다.</param>
+    /// <returns>우클릭은 항상 소비하므로 참이다.</returns>
+    /// <remarks>사용법은 오른쪽 버튼 때 호출한다. 모드가 있으면 강조·선택을 끄고, 유효 객체는 편집이면 선택·따라가기 뒤 메뉴를 열며, 빈 곳은 비챌린지·미인식이면 선택을 끄고 항해 가능이면 항해 메뉴를 연다. cpppj client/ClientMetaPointerInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool DispatchMetaRightClick(InputEvent evt, int mode, uint special, uint editor, bool challenge, bool playerKnown, uint ownBattleFlag, Func<InputEvent, uint, uint> pick, Func<uint, bool> valid, Func<uint, uint, uint, uint> select, Action<uint> highlight, Action<uint> follow, Action<uint, InputEvent> open, Func<int, int, (float X, float Y)> project, Action<uint, InputEvent> openSail)
+    {
+        ArgumentNullException.ThrowIfNull(pick);
+        ArgumentNullException.ThrowIfNull(valid);
+        ArgumentNullException.ThrowIfNull(select);
+        ArgumentNullException.ThrowIfNull(highlight);
+        ArgumentNullException.ThrowIfNull(follow);
+        ArgumentNullException.ThrowIfNull(open);
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(openSail);
+        if (mode != 0)
+        {
+            highlight(0);
+            _ = select(0, 0, 0);
+            return true;
+        }
+
+        bool control = (evt.Code & InputCode.Control) != 0;
+        uint force = control && (special != 0 || editor != 0) ? 1u : 0u;
+        uint sid = pick(evt, force);
+        if (valid(sid))
+        {
+            if (editor != 0)
+            {
+                _ = select(sid, 0, 0);
+                follow(sid);
+            }
+
+            open(sid, evt);
+            return true;
+        }
+
+        if (!challenge || !playerKnown)
+        {
+            _ = select(0, 0, 0);
+        }
+        else if (ownBattleFlag == 0)
+        {
+            (float worldX, float worldY) = project(evt.X, evt.Y);
+            uint packed = PackMetaSail(worldX, worldY);
+            openSail(packed, evt);
+        }
+
+        return true;
+    }
+
     /// <summary>구역 기록 조회 예약 명령(querydecendtochallevel)이다.</summary>
     /// <remarks>사용법은 챌린지 구역 표식 클릭 때 큐에 넣는다. cpppj client/GameMenuCommands.cpp의 querydecendtochallevel과 같은 값이며 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     public const uint MetaDescendCommand = 0x020000e8u;

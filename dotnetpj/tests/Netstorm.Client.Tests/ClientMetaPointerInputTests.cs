@@ -297,4 +297,83 @@ public sealed class ClientMetaPointerInputTests
         uint packed = ClientMetaPointerInput.PackMetaSail(10, 20);
         Assert.Equal(["QueryLeaveChalBattle(" + unchecked((int)packed).ToString(System.Globalization.CultureInfo.InvariantCulture) + ")"], tells);
     }
+
+    /// <summary>우클릭 모드 있음은 강조·선택을 끈다.</summary>
+    [Fact]
+    public void DispatchMetaRightClick_ModeClearsSelection()
+    {
+        var evt = new InputEvent(0x00020000u, 10, 20);
+        List<uint> highlights = [];
+        List<(uint Sid, uint Force, uint Activate)> selects = [];
+        int picks = 0;
+        bool handled = ClientMetaPointerInput.DispatchMetaRightClick(evt, 2, 0, 0, true, true, 0, (e, force) => { picks++; return 0; }, _ => false, (sid, force, activate) => { selects.Add((sid, force, activate)); return 0; }, highlights.Add, _ => Assert.Fail("따라가기가 호출되면 안 된다"), (sid, e) => Assert.Fail("열기가 호출되면 안 된다"), (x, y) => ((float)x, (float)y), (value, e) => Assert.Fail("항해가 호출되면 안 된다"));
+        Assert.True(handled);
+        Assert.Equal([0u], highlights);
+        Assert.Equal([(0u, 0u, 0u)], selects);
+        Assert.Equal(0, picks);
+    }
+
+    /// <summary>우클릭 유효 객체는 메뉴를 연다.</summary>
+    [Fact]
+    public void DispatchMetaRightClick_ValidOpens()
+    {
+        var evt = new InputEvent(0x00020000u, 30, 40);
+        List<(uint Sid, InputEvent Event)> opens = [];
+        bool handled = ClientMetaPointerInput.DispatchMetaRightClick(evt, 0, 0, 0, true, true, 0, (e, force) => { Assert.Equal(0u, force); return 9; }, sid => sid == 9, (sid, force, activate) => 0, _ => Assert.Fail("강조가 호출되면 안 된다"), _ => Assert.Fail("따라가기가 호출되면 안 된다"), (sid, e) => opens.Add((sid, e)), (x, y) => ((float)x, (float)y), (value, e) => Assert.Fail("항해가 호출되면 안 된다"));
+        Assert.True(handled);
+        Assert.Equal([(9u, evt)], opens);
+    }
+
+    /// <summary>우클릭 편집 유효 객체는 선택·따라가기 뒤 메뉴를 연다.</summary>
+    [Fact]
+    public void DispatchMetaRightClick_EditorFollowsBeforeOpen()
+    {
+        var evt = new InputEvent(0x00020000u | InputCode.Control, 30, 40);
+        List<(uint Sid, uint Force, uint Activate)> selects = [];
+        List<uint> follows = [];
+        List<uint> opens = [];
+        bool handled = ClientMetaPointerInput.DispatchMetaRightClick(evt, 0, 0, 1, false, false, 0, (e, force) => { Assert.Equal(1u, force); return 9; }, _ => true, (sid, force, activate) => { selects.Add((sid, force, activate)); return 0; }, _ => Assert.Fail("강조가 호출되면 안 된다"), follows.Add, (sid, e) => opens.Add(sid), (x, y) => ((float)x, (float)y), (value, e) => Assert.Fail("항해가 호출되면 안 된다"));
+        Assert.True(handled);
+        Assert.Equal([(9u, 0u, 0u)], selects);
+        Assert.Equal([9u], follows);
+        Assert.Equal([9u], opens);
+    }
+
+    /// <summary>우클릭 빈 곳 비챌린지는 선택을 끈다.</summary>
+    [Fact]
+    public void DispatchMetaRightClick_EmptyNonChallengeClears()
+    {
+        var evt = new InputEvent(0x00020000u, 10, 20);
+        List<(uint Sid, uint Force, uint Activate)> selects = [];
+        bool handled = ClientMetaPointerInput.DispatchMetaRightClick(evt, 0, 0, 0, false, true, 0, (e, force) => 0, _ => false, (sid, force, activate) => { selects.Add((sid, force, activate)); return 0; }, _ => Assert.Fail("강조가 호출되면 안 된다"), _ => Assert.Fail("따라가기가 호출되면 안 된다"), (sid, e) => Assert.Fail("열기가 호출되면 안 된다"), (x, y) => ((float)x, (float)y), (value, e) => Assert.Fail("항해가 호출되면 안 된다"));
+        Assert.True(handled);
+        Assert.Equal([(0u, 0u, 0u)], selects);
+    }
+
+    /// <summary>우클릭 빈 바다 항해 가능은 항해 메뉴를 연다.</summary>
+    [Fact]
+    public void DispatchMetaRightClick_EmptySailableOpensSail()
+    {
+        var evt = new InputEvent(0x00020000u, 100, 200);
+        List<(uint Value, InputEvent Event)> sails = [];
+        int selects = 0;
+        bool handled = ClientMetaPointerInput.DispatchMetaRightClick(evt, 0, 0, 0, true, true, 0, (e, force) => 0, _ => false, (sid, force, activate) => { selects++; return 0; }, _ => Assert.Fail("강조가 호출되면 안 된다"), _ => Assert.Fail("따라가기가 호출되면 안 된다"), (sid, e) => Assert.Fail("열기가 호출되면 안 된다"), (x, y) => (10f, 20f), (value, e) => sails.Add((value, e)));
+        Assert.True(handled);
+        Assert.Equal(0, selects);
+        uint expected = ClientMetaPointerInput.PackMetaSail(10, 20);
+        Assert.Equal([(expected, evt)], sails);
+    }
+
+    /// <summary>우클릭 전투 중 빈 바다는 아무것도 하지 않는다.</summary>
+    [Fact]
+    public void DispatchMetaRightClick_EmptyBattleDoesNothing()
+    {
+        var evt = new InputEvent(0x00020000u, 100, 200);
+        int selects = 0;
+        int sails = 0;
+        bool handled = ClientMetaPointerInput.DispatchMetaRightClick(evt, 0, 0, 0, true, true, 5, (e, force) => 0, _ => false, (sid, force, activate) => { selects++; return 0; }, _ => Assert.Fail("강조가 호출되면 안 된다"), _ => Assert.Fail("따라가기가 호출되면 안 된다"), (sid, e) => Assert.Fail("열기가 호출되면 안 된다"), (x, y) => ((float)x, (float)y), (value, e) => sails++);
+        Assert.True(handled);
+        Assert.Equal(0, selects);
+        Assert.Equal(0, sails);
+    }
 }
