@@ -140,3 +140,19 @@ test('일반 로그인의 실제 만료 중단은 저장 삭제/next6을 원래 
     for (let count = 0; count < 400 && app._clientLocal.state().next[0] !== 6; count += 1) { app._gameClock.captureFrame(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
     assert.equal(app._clientLocal.state().next[0], 6); assert.equal(app._clientLocal.abortPending().value, 1); assert.equal(app._clientSceneMusicState.resultState, 3); assert.equal(app._campaignWorld, world); assert.equal(s.poll(), true); assert.notEqual(app._campaignWorld, world); await s.finish();
 });
+
+test('상대 리스너보다 이른 메뉴 Start의 실제 실패/재시도는 비동기 Poll 뒤 TCP 로그인10으로 진행한다', { timeout: 30000 }, async t => {
+    const host = await scene(t, false), peer = await scene(t, false, 12346), scenes = [host, peer];
+    peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
+    // 두 실제 앱의 메뉴/입력 큐에서 Host/Join을 선택한다.
+    for (const [s, choice] of [[host, 2], [peer, 3]]) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(choice) }); s.app._runCampaignInputFrame(); }
+    await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
+    host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
+    await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.pendingLanBattle()); });
+    const app = peer.app, local = app._clientLocal, state = local.state(); await peer.poll(); // 상대는 아직 일반 Fort이므로 실제 게임 listener가 없다.
+    const world = app._campaignWorld, wire = world.session().sharedConnectionTransport(); assert.equal(state.phase[0], 8); assert.equal(state.next[0], 9); assert.equal(wire.isOpen(9), false); assert.equal(host.app._surfaceStorage.ownerMode.fort, true);
+    const failed = peer.poll(); try { assert.equal(typeof failed.then, 'function'); assert.equal(state.current[0], 8); assert.equal(state.next[0], 0); assert.equal(state.phase[0], 9); assert.throws(() => peer.poll(), /재진입/u); assert.throws(() => app.platform.extensions.invoke('client.assertCanDispose', () => {}, app), /callback/u); } finally { await failed; } assert.equal(state.next[0], 9); // State9를 확정한 뒤 즉시8의 OS 완료를 기다리며 실패도 원문 순서로8을 확정한다.
+    await host.poll(); const retried = peer.poll(); try { assert.equal(typeof retried.then, 'function'); assert.equal(state.current[0], 8); assert.equal(state.next[0], 0); assert.equal(state.phase[0], 9); } finally { await retried; } assert.equal(state.phase[0], 8); assert.equal(state.next[0], 9); assert.equal(wire.isOpen(9), true);
+    assert.equal(await peer.poll(), true); assert.equal(state.phase[0], 10); assert.equal(local.abortPending().value, 0); assert.equal(app._campaignWorld, world); assert.equal(world.connecting, true); assert.equal(world.session().localConnectionReady(), false); assert.equal(app._campaignProduction.worldBound, false); // 지연 Native 로그인 본문/두 Ready는 다음 c3b의 완료 기준이다.
+    await host.finish(); await peer.finish();
+});

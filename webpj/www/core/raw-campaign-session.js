@@ -340,6 +340,13 @@ export class RawCampaignSession {
         if (![8, 9, 10, 13, 14].includes(o.localStateGlobals.state().next[0])) return false;
         this.#login.state.poll(); return true;
     }
+    // Electron의 실제 State9→즉시8 재접속도 같은 공통 Poll에서 OS 완료 뒤 확정한다. 기본 웹의 동기 호출은 유지한다.
+    pollLocalConnectionStateAsync() {
+        const o = this.#live(), login = this.#login, local = o.localStateGlobals;
+        if (!login || ![8, 9, 10, 13, 14].includes(local.state().next[0])) return false;
+        const current = () => { if (this.#live() !== o || this.#login !== login || o.localStateGlobals !== local) throw new Error('비동기 로그인 Poll의 현재 Session/Client 교체'); }; // 기다림 전후 같은 실제 owner/Front만 사용한다.
+        return login.state.pollAsync(current).then(() => true);
+    }
     // 현재 Login 또는 명시 전송의 실제 큐만 진행한다. 비로그인 경로에는 Login State/timer를 추가하지 않는다.
     pumpLocalConnection() { const o = this.#live(); if (this.#login) this.#login.pump(); else if (o.packetTransport) o.packetTransport.poll(); }
     // 실제 Login과 현재 Player 연결을 사용해 5바이트 활동 패킷을 송신한다.

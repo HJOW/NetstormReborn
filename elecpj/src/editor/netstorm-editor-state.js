@@ -341,6 +341,13 @@ export class NetstormEditorState {
     poll() {
         const app = this.#live(), next = this.#context.local.state().next[0];
         if (this.#polling) throw new Error('앱 편집 State Poll 재진입');
+        if (this.#lanWorld && this.#lanWorld === app._campaignWorld && [8, 9, 10, 13, 14].includes(next)) {
+            if (app._campaignWorld.session().connectionCallbackActive()) return false;
+            this.#polling = true;
+            try { const pending = app._campaignWorld.session().pollLocalConnectionStateAsync(); return pending?.then ? pending.finally(() => { this.#polling = false; }) : (this.#polling = false, pending); }
+            catch (error) { this.#polling = false; throw error; }
+        }
+        if (next === 3 && this.#lanWorld && this.#lanWorld === app._campaignWorld) this.#mainMenuPending = true; // 실제 연결 만료가 예약한 메뉴 복귀도 같은 Native 정리 부모가 소비한다.
         if (next === 7 && this.#active?.world === app._campaignWorld && (this.#active.guideRequest || app._clientGuide?.current()?.runtime.mode64 === 1)) {
             if (app._campaignWorld.session().connectionCallbackActive()) return false;
             this.#polling = true;
