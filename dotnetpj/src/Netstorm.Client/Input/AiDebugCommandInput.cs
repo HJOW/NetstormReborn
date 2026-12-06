@@ -60,4 +60,114 @@ public static class AiDebugCommandInput
         code &= 0x03ffffffu;
         return code == AiReportingCommand || code == DebugSwitchCommand;
     }
+
+    /// <summary>실제 선택된 하위 물리만 요구한다.</summary>
+    /// <typeparam name="T">요구할 대리자 종류다.</typeparam>
+    /// <param name="hook">호출자가 묶은 실제 장치다.</param>
+    /// <returns>같은 실제 장치다.</returns>
+    /// <remarks>사용법은 실제 효과를 내기 직전에 호출한다. 빈 writer를 정상 토글로 세지 않는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private static T NeedAiInput<T>(T? hook) where T : Delegate => hook ?? throw new InvalidOperationException("AI 진단 입력 실제 경계 미연결");
+
+    /// <summary>원문 DWORD 읽기 폭을 보존한다.</summary>
+    /// <param name="bytes">현재 BYTE 행이다.</param>
+    /// <param name="offset">읽을 오프셋이다.</param>
+    /// <returns>낮은 BYTE부터 조립한 DWORD다.</returns>
+    /// <remarks>사용법은 토큰·진단 DWORD 조회 때 호출한다. 현재 BYTE만 읽는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private static uint AiInputWord(byte[] bytes, int offset)
+    {
+        ArgumentNullException.ThrowIfNull(bytes);
+        if (offset < 0 || offset > bytes.Length || bytes.Length - offset < 4)
+        {
+            throw new ArgumentOutOfRangeException(nameof(offset), "AI 진단 현재 DWORD 물리 범위");
+        }
+
+        uint value = 0;
+        for (int index = 0; index < 4; index++)
+        {
+            value |= (uint)bytes[offset + index] << (8 * index);
+        }
+
+        return value;
+    }
+
+    /// <summary>같은 현재 본문+0xb00과 실제 진단 DWORD만 쓰며 원문 추가 관문을 합성하지 않는다.</summary>
+    /// <param name="input">현재 실제 입력 사건이다.</param>
+    /// <param name="state">현재 Player·brain·진단 저장소 장치다.</param>
+    /// <remarks>사용법은 뗌이 아닐 때 분배에서 호출한다. 원문 raw child의 두 독립 if와 각 선택 지점의 부분 쓰기·실패를 보존한다. cpppj AiDebugCommandInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static void ApplyAiDebugCommandState(InputEvent input, AiDebugInputState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        uint code = input.Code & 0x03ffffffu;
+        if (code == AiReportingCommand && NeedAiInput(state.Metamap)() == 0 && input.Y > 0)
+        {
+            uint owner = unchecked((uint)input.Y);
+            if (owner >= 9)
+            {
+                throw new ArgumentOutOfRangeException(nameof(input), "AI Reporting Player owner 물리 범위");
+            }
+
+            uint token = AiInputWord(NeedAiInput(state.Player)(owner), 0xb0);
+            if (token != 0)
+            {
+                byte[] body = NeedAiInput(state.Body)(token);
+                uint value = AiInputWord(body, 0xb00) == 0 ? 1u : 0u;
+                for (int index = 0; index < 4; index++)
+                {
+                    body[0xb00 + index] = unchecked((byte)(value >> (8 * index)));
+                }
+            }
+        }
+
+        if (code == DebugSwitchCommand)
+        {
+            uint address = unchecked((uint)input.Y);
+            uint value = NeedAiInput(state.ReadDebug)(address);
+            NeedAiInput(state.WriteDebug)(address, value == 29 ? 99u : 29u);
+        }
+    }
+
+    /// <summary>뗌은 모드·Player·포인터 resolver를 읽지 않고 소비만한다.</summary>
+    /// <param name="input">현재 실제 입력 사건이다.</param>
+    /// <param name="state">현재 Player·brain·진단 저장소 장치다.</param>
+    /// <returns>두 진단 명령이면 참이고 다른 명령이면 거짓이다.</returns>
+    /// <remarks>사용법은 일반 입력 분배에서 호출한다. cpppj AiDebugCommandInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool DispatchAiDebugCommandInput(InputEvent input, AiDebugInputState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        if (!IsAiDebugCommand(input.Code))
+        {
+            return false;
+        }
+
+        if ((input.Code & InputCode.Release) == 0)
+        {
+            ApplyAiDebugCommandState(input, state);
+        }
+
+        return true;
+    }
+}
+
+/// <summary>현재 Player·brain·진단 저장소만 빌리고 장치를 열지 않는다.</summary>
+public sealed class AiDebugInputState
+{
+    /// <summary>AIReporting만 현재 MP 관문을 읽으며 양성 새 검사는 하지 않는다.</summary>
+    /// <remarks>사용법은 보고 토글 진입 때 읽는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public Func<uint>? Metamap { get; init; }
+
+    /// <summary>현재 owner의 Player 1620BYTE 중 한 행이다.</summary>
+    /// <remarks>사용법은 보고 토글 진입 때 읽는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public Func<uint, byte[]>? Player { get; init; }
+
+    /// <summary>같은 생존 brain 토큰의 본문이며 새 사본을 만들지 않는다.</summary>
+    /// <remarks>사용법은 토큰이 비영일 때 읽고 같은 DWORD를 덮어쓴다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public Func<uint, byte[]>? Body { get; init; }
+
+    /// <summary>알려진 안정 전역의 현재 DWORD를 주소 식별자로 읽는다.</summary>
+    /// <remarks>사용법은 전환 명령 진입 때 읽는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public Func<uint, uint>? ReadDebug { get; init; }
+
+    /// <summary>동일 주소 식별자의 실제 저장소에 원시 29/99를 쓴다.</summary>
+    /// <remarks>사용법은 전환 명령 진입 때 쓴다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public Action<uint, uint>? WriteDebug { get; init; }
 }
