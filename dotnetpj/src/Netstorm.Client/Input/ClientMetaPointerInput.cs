@@ -298,6 +298,26 @@ public static class ClientMetaPointerInput
         ObjectOwnerCommands.FinishEditorPrimarySelection(control, edit);
     }
 
+    /// <summary>원문 클릭 메뉴 열기와 열기 음향이다.</summary>
+    /// <param name="sid">열 대상 객체 SID다.</param>
+    /// <param name="evt">이번 클릭 사건이다.</param>
+    /// <param name="openMenu">현재 객체 메뉴 열기이며 열면 참이다.</param>
+    /// <param name="play">현재 월드 음향의 실제 이름 재생이다.</param>
+    /// <returns>메뉴를 열면 참이다.</returns>
+    /// <remarks>사용법은 유효 객체 클릭·챌린지 전투 섬 클릭 때 호출한다. 현재 실제 +ac가 비영이면 메뉴 없이 입력만 예약해도 원문 열기 음향을 재생한다. cpppj client/ClientMetaPointerInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool DispatchMetaOpen(uint sid, InputEvent evt, Func<uint, InputEvent, bool> openMenu, Action<string, uint, int, int, uint, int> play)
+    {
+        ArgumentNullException.ThrowIfNull(openMenu);
+        ArgumentNullException.ThrowIfNull(play);
+        if (openMenu(sid, evt))
+        {
+            play("opengump.wav", 0, 0, 0, 0, 0);
+            return true;
+        }
+
+        return false;
+    }
+
     /// <summary>원문 Poll의 현재 이동 강조·실제 활성 커서 갱신이다.</summary>
     /// <param name="pointer">현재 폴링 사건이다.</param>
     /// <param name="lockDepth">조각을 든 깊이이며 0이면 미리보기가 없다.</param>

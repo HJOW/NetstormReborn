@@ -416,4 +416,34 @@ public sealed class ClientMetaPointerInputTests
         Assert.Equal([11u], traces);
         Assert.Equal(["select", "project", "begin", "trace", "next", "edit"], calls);
     }
+
+    /// <summary>메뉴 열기는 열기 음향을 재생한다.</summary>
+    [Fact]
+    public void DispatchMetaOpen_OpenedPlaysSound()
+    {
+        var evt = new InputEvent(0x00010000u, 10, 20);
+        List<(uint Sid, InputEvent Event)> opens = [];
+        List<(string Name, uint Loop, int Volume, int Pan, uint Priority, int Limit)> plays = [];
+        bool opened = ClientMetaPointerInput.DispatchMetaOpen(9, evt, (sid, e) => { opens.Add((sid, e)); return true; }, (name, loop, volume, pan, priority, limit) => plays.Add((name, loop, volume, pan, priority, limit)));
+        Assert.True(opened);
+        Assert.Equal([(9u, evt)], opens);
+        Assert.Single(plays);
+        Assert.Equal("opengump.wav", plays[0].Name);
+        Assert.Equal(0u, plays[0].Loop);
+        Assert.Equal(0, plays[0].Volume);
+        Assert.Equal(0, plays[0].Pan);
+        Assert.Equal(0u, plays[0].Priority);
+        Assert.Equal(0, plays[0].Limit);
+    }
+
+    /// <summary>메뉴를 열지 않으면 음향 없이 거짓이다.</summary>
+    [Fact]
+    public void DispatchMetaOpen_ClosedSkipsSound()
+    {
+        var evt = new InputEvent(0x00010000u, 10, 20);
+        int plays = 0;
+        bool opened = ClientMetaPointerInput.DispatchMetaOpen(9, evt, (sid, e) => false, (name, loop, volume, pan, priority, limit) => plays++);
+        Assert.False(opened);
+        Assert.Equal(0, plays);
+    }
 }
