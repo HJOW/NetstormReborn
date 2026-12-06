@@ -3046,7 +3046,8 @@ elecpj/tests/general-battle-reconnect-write-support.mjs text eol=lf
 # E1789 Native 로그인의 실제 CPP 관측 BYTE와 독립 입력의 줄바꿈을 고정한다.
 elecpj/tests/fixtures/native-login-receivers-cpp-20261206.tsv -text
 elecpj/tests/fixtures/native-login-receivers-cpp-20261206.tsv.json text eol=lf
-elecpj/tools/native-login-receivers-probe.cpp text eol=lf
+# 이 CPP 관측 코드의 컴파일 당시 CRLF BYTE를 보존하며 CR은 끝 공백으로 판정하지 않는다.
+elecpj/tools/native-login-receivers-probe.cpp -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 elecpj/tools/native-login-receivers-oracle.mjs text eol=lf
 elecpj/tools/native-login-receivers-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-login-packet-receivers.test.mjs text eol=lf

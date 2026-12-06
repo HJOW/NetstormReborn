@@ -6,9 +6,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-06 E1789)
+### 0.1 현재 값 (2026-12-06 E1790)
 
-**사용자 목표 재개 — E1789 Native 로그인14F API:** `EL-9e1c3b1`에서 장기 Client의14개 고정 F/15행 대여·27h observer·현재 Session/Runtime pin과 두 동맹 공통 본문을 연결했다. 공개 CPP45행 전체 관측과 새 집중6·실제 제품 Runtime 집중1, 관련 Electron35·웹71·Node22 집중7·양쪽 lint/빌드가 통과했다. 번들 신선도1개와 정기 Electron 전체1,495개도 모두 통과했다. Native API는 아직 제품 전송의 기본표에 자동 활성화하지 않았다. 다음 E1790은 c3b2의 장기 Client67h를 준비하고 c3b3의 Front 대여/기본표 활성화·두 Ready를 잇는다. 원본/CD·다른 채팅 변경 보존·push 금지와 공격/포획·희생·승리 제한을 유지한다. [E1789](docs/elecpj-native-login-receivers-1789-20261206.md)
+**사용자 목표 재개 — E1790 관측 소스 BYTE 보존:** E1789의 커밋 바이트 감사에서 CPP 관측 코드의 컴파일 입력 CRLF가 Git 객체에서 LF로 변환된 것을 확인했다. 해당 파일만 실제 컴파일 BYTE/소스 SHA를 보존하도록 속성을 교정하고, 인덱스 SHA 일치·실제 CPP 재실행45행/13,415BYTE 동일·Native 집중6 통과를 확인했다. 게임 코드·fixture/JSON·번들은 그대로다. E1789의 Native14F API/현재 Session·정기 Electron1,495 통과 근거를 유지한다. 다음 E1791은 c3b2의 장기 Client67h이며 이후 c3b3의 제품 기본표/Front 대여·두 Ready를 잇는다. 원본/CD·다른 채팅 변경 보존·push 금지와 공격/포획·희생·승리 제한을 유지한다. [E1790](docs/elecpj-native-login-source-bytes-1790-20261206.md)
 
 **2026-12-05~06 사용자 목표 재개(E1760~E1772):** 남은 작업을 단위별 구현·검증·문서·커밋으로 진행해 LAN 대기실 진입(E1760~E1762)과 일반 전투 시작 앞단(E1763~E1772)을 이었다. 묶음별 완료/남음은 아래 ‘현재 LAN 경계’, 하위 체크는 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절에 있다.
 
@@ -44,7 +44,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-1. **재개 순서 — EL-9e1 장기 Client67h/수신 활성화(E1790부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
+1. **재개 순서 — EL-9e1 장기 Client67h/수신 활성화(E1791부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
    1. `EL-9e1c3b2` 장기 Client67h — c3b1의14F/15행·현재 Session API는 E1789에서 완료했다. CPP `ReceiveClientMetaBattleOptions`의 현재87BYTE/CS·옵션 갱신/HUD 부모를 연결한다. 이어 c3b3에서 실제 제품 기본표·Front 대여를 연결하고 c3c의 전체 TCP 지연 수신/두 Ready·반납을 확인한다. 지연/고정 F 검사를 약화하지 않는다.
    2. `EL-9e1c2c4b2` 제품 입력 — JoinTestBattle의 Native 현재7/실제 Source와 ViewMeta/next19를 연결한다. Native 준비/전체 저장·직접 Join API(c4a/b1)는 E1775~E1776 완료, 일반 제품 부모 c2d는 E1787 완료다. 현재 TCP 수신의 선행인 c3를 먼저 닫고 c4b2/c1b를 진행하며 ViewMeta 장면은9d와 함께 닫는다.
    3. `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음). 저장 관찰/guard·복구 거래는 e2c/3에 남는다.
@@ -186,6 +186,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E1787 | 일반 Cancel3/타이머 Abort·저장 삭제/State6 복귀·방/포트 반납과 메뉴 Host/Start 자동 Poll·Promise. 같은 포트 두 번째 Start/Ready·정상 종료 포함 제품10·관련 Electron76·Node22 집중15·웹20·lint 통과. 상위 c2d 완료, 실제 상대/두 창 Start는 c3/e다. [근거](docs/elecpj-general-battle-menu-start-1787-20261206.md) |
 | E1788 | 두 Client 메뉴 Start의 실제 listener 선행 실패/State9→즉시8 재접속을 비동기 Poll에 연결. 실제 TCP9/로그인10·중첩/반납 guard 집중1·관련 Electron55·웹58·Node22 집중1·lint/빌드 통과. Native 로그인 지연 F와 전체 두 Ready는 c3b/c3c다. [근거](docs/elecpj-lan-login-retry-1788-20261206.md) |
 | E1789 | Native 로그인14F/15행·27h observer·현재 Session/Runtime pin API와 동맹 공통 본문. CPP45행·새 집중6/실제 Runtime1·관련 Electron35·웹71·Node22 집중7·lint/빌드 통과. 제품 기본표/Front 대여는67h를 선행한 c3b2~3에 남음. [근거](docs/elecpj-native-login-receivers-1789-20261206.md) |
+| E1790 | Native CPP 관측 코드의 컴파일 CRLF BYTE/소스 SHA를 Git 인덱스에도 보존. 실제 재수집45행·13,415BYTE 동일, Native 집중6 통과. 게임/fixture/번들은 그대로이며 정기 차수 E1792 유지. [근거](docs/elecpj-native-login-source-bytes-1790-20261206.md) |
 
 ## 3. webpj 남은 작업과 실행 순서
 

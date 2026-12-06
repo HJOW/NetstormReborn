@@ -28,3 +28,5 @@ CPP 원천 마지막 변경은 `eeae45c69171943ad99db6c2930574ee7747ba76`이며 
 웹은 기존 Session 등록을 유지한다. Native14F API는 아직 제품 전송의 기본 표에 자동 활성화하지 않았다. 실제 현재 World에 설치하는 집중 검사만 수행했다. 장기 Client67h를 먼저 준비하고, 같은 F/metadata의 Front 대여와 전체 TCP 지연 배송을 c3b3에서 연결해 두 Ready/c3c를 마감한다. 고정 F/지연 FIFO 검사를 약화하지 않는다.
 
 웹의 Session closure와 다른 이 Native 소켓 경계는 대응표의 `web-split` 행으로 추가했다. 대응표는213행(port105·adapt25·partial8·todo62·skip12·-1), root57은 port45·adapt12다. Native Join/ViewMeta·메타 Source·MOD·실제 두 창/배포 Start·저장 관찰/복구는 후속이다. 실제 GUI·공격/포획·희생·승리는 이번 검증에 포함하지 않았다.
+
+E1790 바이트 감사에서 이 관측 CPP의 컴파일 당시 CRLF/소스 SHA를 Git 객체에도 보존하도록 파일 속성을 교정했다. 기존 fixture/JSON은 바꾸지 않았으며 실제 재수집45행 전체 일치를 확인했다. [보존 근거](elecpj-native-login-source-bytes-1790-20261206.md)
