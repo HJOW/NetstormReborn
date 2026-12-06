@@ -7,6 +7,9 @@ import { MessageChannel } from 'node:worker_threads';
 import { createRequire } from 'node:module';
 import { multiplayerFortScene, acceptPlayerName } from './netstorm-multiplayer-connect-support.mjs';
 import { chooseLobbyPort, untilLobby } from './lan-battle-lobby-support.mjs';
+import { ClientLoginWindowPresenter } from '../src/network/client-login-window-presenter.js';
+import { IndexedSurface } from '../../webpj/www/render/indexed-surface.js';
+import { InputCode } from '../../webpj/www/core/input-queue.js';
 import { AppState } from '../../webpj/www/netstorm.js';
 import { RawUberRootLookup } from '../../webpj/www/ui/raw-uber-root-lookup.js';
 import { HtmlWindowGumpNode } from '../../webpj/www/ui/html-window-gump.js';
@@ -72,4 +75,19 @@ test('같은 일반 World의 실제 로그인 Ready 뒤 제품 완료 API가 HUD
 test('공유 프레임은 실제 일반 Ready를 Guide 미션 부모 대신 호스트 완료로 전달한다', { timeout: 30000 }, async t => {
     const s = await readyScene(t), { app, world, session } = s; app._startFrameLoop = () => {}; // rAF 재예약만 생략하고 입력/음향/Kernel/표시는 실제 제품 프레임을 수행한다.
     app._onFrameAfterNetworkPump(performance.now(), true); assert.equal(world.connecting, false); assert.equal(app._campaignProduction.worldBound, true); assert.equal(app._campaignWorld, world); assert.equal(app._clientGuide.current(), null); assert.equal(app._campaignProduction.session, session); await s.finish();
+});
+
+// 실제 메뉴 표시·돌 버튼 좌표·raw 큐·Gump 경로만 사용하며 일반 Cancel 소비는 후속 부모에 남긴다.
+test('일반 대기 화면은 실제 Gump를 합성하고 메뉴 뒤 버튼을 막으며 같은 큐에 Cancel을 예약한다', async t => {
+    const s = await scene(t), app = s.app; await s.start(); const dialog = app._mainMenu.dialog, world = app._campaignWorld;
+    assert.ok(dialog instanceof ClientLoginWindowPresenter); assert.equal(world.connecting, true); assert.equal(app._campaignUserInput, null); const background = new IndexedSurface(app._layout.logicalWidth, app._layout.logicalHeight); app._mainMenu.renderBackground(background); app._mainMenu.render(app._surface); assert.ok(app._surface.pixels.some((byte, index) => byte !== background.pixels[index]));
+    const point = app._mainMenu.controlPoint('Cancel'); assert.ok(point); assert.equal(app._clientInputQueue.empty, true); const before = app._clientLocal.blocks().map(block => block.slice()); app._mainMenu.pointerDown(point.x, point.y); assert.equal(app._clientInputQueue.peek().code & InputCode.command, 0); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 대기 Gump 입력'), app);
+    assert.equal(app._clientInputQueue.peek().code, 0x020000c5); assert.equal(app._clientInputQueue.peek().y, 3); assert.deepEqual(app._clientLocal.blocks(), before); assert.equal(app._campaignWorld, world); assert.equal(app._clientHtml.window.instances, 1); app.platform.extensions.invoke('battle.idleWaiting', () => assert.fail('실제 대기 Idle'), app); assert.equal(app._clientHtml.window.instances, 0); assert.equal(app._mainMenu.dialog, dialog); assert.equal(world.connecting, true); await s.finish(); assert.equal(app._mainMenu.dialog, null);
+});
+
+test('대기 창의 화면비 변경은 같은 Native HTML Fit/실제 버튼/픽셀 장치를 사용한다', async t => {
+    const s = await scene(t), app = s.app; await s.start(); const dialog = app._mainMenu.dialog, serial = app._clientHtml.window.transientSerial;
+    // 제품 Root/보기와 메뉴 크기를 각각 실제 resize API에 적용한다.
+    for (const [width, height] of [[1024, 768], [1280, 720], [1280, 800]]) { app._layout.logicalWidth = width; app._layout.logicalHeight = height; app._clientGump.resize(width, height); app._mainMenu.resize(width, height); const surface = new IndexedSurface(width, height); app._mainMenu.render(surface); const point = dialog.controlPoint('Cancel'); assert.ok(point.x >= 0 && point.x < width && point.y >= 0 && point.y < height); assert.ok(surface.pixels.some(byte => byte !== 0)); assert.equal(app._clientHtml.window.transientSerial, serial); assert.equal(app._clientHtml.window.instances, 1); }
+    await s.finish();
 });

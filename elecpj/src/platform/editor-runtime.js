@@ -72,6 +72,8 @@ export function createEditorExtensions(host) {
         'battle.startLan':(app,request)=>state(app).state.startLanBattle(request),
         // 완료 때문에 새 Native owner를 만들지 않으며 같은 일반 Ready만 실제 입력/HUD에 공개한다.
         'battle.finishConnection': app => states.get(app)?.state.finishLanConnection() ?? false,
+        // 실제 일반 대기의 Gump 기한은 공통 프레임의 원래 Idle 위치에서만 처리한다.
+        'battle.idleWaiting': app => states.get(app)?.state.lanWaitingIdle() ?? false,
         // 최초 시작 제목은 기존 경로에 남기고 실제 Native42가 보유한 표시/캡처만 계속한다.
         'title.complete': (app) => netstormNativeTitle(app)?.finish() ?? false,
         'title.frameExclusive': (app) => netstormNativeTitle(app)?.waiting() ?? false,
@@ -93,6 +95,7 @@ export function createEditorExtensions(host) {
         'input.dialog': (app) => states.get(app)?.state.scenarioDialog() || states.get(app)?.state.multiplayerInputToken() || states.get(app)?.nameUi.current() || 0,
         'input.frame': (app) => {
             const current = states.get(app), queue = app._clientInputQueue; let handled = false;
+            if (current?.state.lanWaitingInput()) return true; // 대기 중에는 아직 World 입력기를 공개하지 않는다.
             current?.state.moveIslandPointer(app._input.pointer.x | 0, app._input.pointer.y | 0); // 같은 실제 포인터 폴링으로 열린 섬 창의 미리보기만 갱신한다.
             if (current?.state.testBattleStarting()) return true; // 원문 LoadingMission 구간의 이전 Editor 입력은 새 Tutorial 장치를 요구하지 않는다.
             if (current?.state.scenarioFrame()) return true; // Scenario 확장 명령/ESC는 같은 입력 큐의 일반 모달보다 먼저 분배한다.

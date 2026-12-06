@@ -1,4 +1,5 @@
 // 일반 전투의 실제 HTML 진행 창을 같은 Client Gump·원문 serial·입력 큐에 연결한다.
+import { ClientLoginWindowPresenter } from './client-login-window-presenter.js';
 import { GumpDecoration, GumpDecorationPixelTarget, bindGumpDecorationAssets } from '../../../webpj/www/ui/gump-decoration.js';
 import { createClientDecorationState } from '../../../webpj/www/ui/client-gump-decoration.js';
 import { ClientGumpBackground } from '../../../webpj/www/ui/client-gump-background.js';
@@ -68,7 +69,7 @@ function bufferOf(value, capacity) {
 export class ClientLoginWindow {
     #app; #root; #background; #decoration; #scroll; #stones; #title; #window; #fit; #metadata; #factory; // 같은 실제 UI 장치다.
     #owned = new Set(); #constructed = new Set(); #output = null; #glyphs = new GumpGlyphColorState(); // 부분 할당·생성 여부와 현재 출력 범위다.
-    #deletingFlags = 0; #disposed = false; // 파생 소멸 마지막의 기본 scalar 반납 인자와 최종 수명 관문이다.
+    #deletingFlags = 0; #disposed = false; #presenter = null; // 파생 소멸의 기본 scalar 반납 인자·최종 수명 관문과 같은 창의 메뉴 합성 어댑터다.
 
     // 생성 시 Gump/serial/큐를 바꾸지 않으며 같은 현재 HUD의 글자·버퍼·팔레트만 빌린다.
     constructor(app) {
@@ -160,8 +161,16 @@ export class ClientLoginWindow {
             updateDepth: token => { const node = root.node(token); return { get value() { return node.updateDepth; }, set value(depth) { node.updateDepth = depth >>> 0; } }; }, serial: token => root.node(token).serial,
             metadata: (token, box) => { const buffer = bufferOf(box.text, 1024); this.#metadata.process(token, buffer); box.text = String.fromCharCode(...buffer.subarray(0, buffer.indexOf(0))); },
             body: (token, text) => this.#window.setBody(token, text), create: (...args) => this.#factory.show(...args) });
-        app._displayDirty = true; return serial;
+        this.#presenter ??= new ClientLoginWindowPresenter(app, root, this); this.#presenter.present(); app._displayDirty = true; return serial;
     }
+    // 현재 transient의 실제 토큰이며 삭제 예약/반납한 창은0이다.
+    currentToken() { this.#live(); return this.reference(this.#app._clientHtml.window.transientSerial); }
+    // 실제 보기 변경 때만 같은 HTML의 가상 Attach로 배치한다.
+    fitForViewport() { this.#live(); const token = this.currentToken(); if (token) { const node = this.#root.node(token); this.#root.move(token, node.x, node.y, node.parent); } } // 같은 기존 노드는 원문 Move처럼 Push 뒤 가상 Attach한다.
+    // 공개한 Native 모달의 원시 입력과 기한을 각각 원래 Client 프레임 위치에 연결한다.
+    inputFrame(mode) { this.#live(); return this.#presenter?.inputFrame(mode) ?? false; }
+    // 대기 중에도 실제 Gump 소멸/Timeout을 같은 원래 위치에서 수행한다.
+    idleFrame() { this.#live(); this.#presenter?.idleFrame(); }
     // 표시 문자열은 여기에서만 BYTE로 바꾸며 타이머의 이미 부호화한 본문에는 showRaw를 사용한다.
     show(value) { return this.showRaw(narrow(value)); }
     // Native 로그인 진행 종류/남은 초는 기존 정확한 서식·번역기로 본문을 만든다.
@@ -178,7 +187,7 @@ export class ClientLoginWindow {
     close(serial = this.#app._clientHtml.window.transientSerial) { this.#live(); const token = this.reference(serial); if (token) this.#root.lifetime().kill(token); this.#app._displayDirty = true; }
     // World/루트 반납 전에 소유한 부분 창·자식을 정리한다. 다른 HTML 창의 serial/상태는 초기화하지 않는다.
     dispose() {
-        if (this.#disposed) return; this.#live(); const root = this.#root; root.lifetime().cleanup();
+        if (this.#disposed) return; this.#live(); this.#presenter?.detach(); this.#presenter = null; const root = this.#root; root.lifetime().cleanup();
         // 부모가 자식도 반납하므로 매번 현재 등록 여부를 다시 확인한다.
         for (const token of this.#owned) { const node = root.node(token); if (!node) continue; if (root.createState().entries[node.id] === token) root.remove(token); else root.discardUnregistered(token); }
         this.#owned.clear(); this.#constructed.clear(); this.#scroll.close(); this.#stones.close(); this.#disposed = true;

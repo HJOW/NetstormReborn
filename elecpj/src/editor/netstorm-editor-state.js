@@ -129,6 +129,11 @@ export class NetstormEditorState {
         return finishNetstormLanBattleWorld(app, world);
     }
 
+    // 준비한 같은 일반 World의 대기 모달만 원시 입력을 받는다. 일반 명령은 후속 상태 부모에 남긴다.
+    lanWaitingInput() { const app = this.#live(), world = this.#lanWorld; return world && app._campaignWorld === world && world.connecting ? this.#lanProgress.inputFrame(world.inputMode()) : false; }
+    // 활성 게임 Kernel을 열지 않고 원래 Gump 정리/Idle 단계만 대기 창에 전달한다.
+    lanWaitingIdle() { const app = this.#live(), world = this.#lanWorld; if (!world || app._campaignWorld !== world || !world.connecting) return false; this.#lanProgress.idleFrame(); return true; }
+
     // pending 기록 뒤 현재 Battle/State14 분기에서만 실제 파일을 다시 읽고 원문 State 비트/시각을 보존한다.
     #requestEdit() {
         const app = this.#live(), context = this.#context, state = context.local.state();
