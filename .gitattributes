@@ -3140,3 +3140,11 @@ elecpj/tools/destroy-selection-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/destroy-selection.test.mjs text eol=lf
 elecpj/tests/fixtures/destroy-selection-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/destroy-selection-cpp-20261206.tsv.json text eol=lf
+
+# E1805 실제 장기 선택/지연 공통 삭제기 관측의 컴파일·독립 입력을 LF BYTE로 고정한다.
+elecpj/tools/process-devices-probe.cpp text eol=lf
+elecpj/tools/process-devices-oracle.mjs text eol=lf
+elecpj/tools/process-devices-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/process-devices.test.mjs text eol=lf
+elecpj/tests/fixtures/process-devices-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/process-devices-cpp-20261206.tsv.json text eol=lf

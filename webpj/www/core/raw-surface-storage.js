@@ -27,6 +27,7 @@ import { SquidOwnerMode } from './squid-owner.js';
 import { SquidDisplay, buildSquidFrameAssertionDetail } from './squid-display.js';
 import { SquidFactory } from './squid-factory.js';
 import { SquidUnpop } from './squid-unpop.js';
+import { RawSquidDestroy } from './squid-destroy.js';
 import { RawBuildingSpace } from './squid-space.js';
 import { RawSquidContainedUnpop, commonContainedParent, commonContainedPrevious, commonContainedSetPrevious } from './squid-contained-unpop.js';
 import { RawContentParentNotice } from './content-parent-notice.js';
@@ -92,6 +93,9 @@ export class RawSurfaceStorage {
     #allocationTell = null;
     // 장기 process owner(첫 사용에 지연 생성), 최초 자산 정체성, 단일 대여와 호스트 관측 세대 번호이다.
     #processes = null;
+    // 첫 Host/공통 삭제기 전에 보관한 실제 장기 선택/해제 함수와 지연 공통 삭제기다.
+    #processDevices = null;
+    #baseDestroy = null;
     #source;
     #lease = null;
     #generation = 0;
@@ -223,6 +227,23 @@ export class RawSurfaceStorage {
     // Client 자산 정체성이다(독립 raw 검사에서는 null). (2026-11-11 WB04-E298)
     get source() {
         return this.#source;
+    }
+
+    // 사용: bindProcessDevices({ selected, clearSelection }). 최초 Native 장치만 값으로 보관하고 선택·삭제를 실행하지 않는다.
+    bindProcessDevices(devices) {
+        if (!this.usesNativeTransmissionDevices() || this.#lease || this.#processes || this.#baseDestroy || this.#processDevices?.selected || typeof devices?.selected !== 'function' || typeof devices?.clearSelection !== 'function') throw new TypeError('장기Process기본선택장치의최초Native계약');
+        this.#processDevices = { selected: devices.selected, clearSelection: devices.clearSelection };
+    }
+
+    // 현재 Client의 실제 선택 DWORD를 호출 위치에서 읽는다. 등록 때의 값 사본이나 SID 축소값을 사용하지 않는다.
+    currentProcessSelection() {
+        const selected = this.#processDevices?.selected; if (typeof selected !== 'function') throw new Error('장기Process삭제의현재선택조회미연결'); return selected() >>> 0;
+    }
+
+    // 같은 장기 Pool/Unpop/TYPE의 실제 공통 삭제기를 첫 사용에 한 번만 만든다. 진단 장치도 이 최초 생성 시점에 결합한다.
+    get baseDestroy() {
+        if (!this.#baseDestroy) { const destroy = new RawSquidDestroy(this.pool, this.unpop, this.types); const diagnostics = this.destroyDiagnostics(); if (diagnostics) destroy.bindPatchDiagnostics(diagnostics); this.#baseDestroy = destroy; }
+        return this.#baseDestroy;
     }
 
     // 같은 Storage 의 장기 Host/상태와 현재 World 대여를 제공한다(첫 사용에 만들고 이후 같은 객체). (2026-11-11 WB04-E298)

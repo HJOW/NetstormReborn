@@ -1,0 +1,24 @@
+{
+  "kind": "CPP public RawSurfaceStorage process devices first binding/current DWORD/value copy/real lazy BaseDestroy/display input",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 17,
+  "sha256": "e819769e7e14e845fb9cce655c22a6e30dce44dbc305d9c37238bdb2806c9006",
+  "executableSha256": "df02b2e1c9c105c81c0aa380071f3421f424c4d0914bfe03a8775fec73eecb93",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/o/RawSquidDestroy.cpp": "5054efd3c642c4e4b4f83cd2afe7edbfeff9d8a3cc55c8d4f2655e5ef0827425",
+    "cpppj/src/o/RawSquidDestroy.h": "5d2e0f4af1c207399ed402eefeac334e6e719b48e77cfcd1320c2883e8cd2eee",
+    "cpppj/src/o/SquidDisplay.cpp": "dac5a8645a48ca48d0feff7dcb24fc613814216b8fca6fc2e3a795ccd34c2579",
+    "cpppj/src/o/SquidDisplay.h": "324981782b29d4275cfcd5e6c5e4b6f6c46de473e7daa7301dfa8afd40b8d348",
+    "cpppj/src/o/SquidUnpop.cpp": "63859dda2c9f1f62cadce522e01b27bc71b0a2f65f9a629c7f89e562c60cd73b",
+    "cpppj/src/o/SidPool.cpp": "5c751be87e208060b4640fffdd625d45b820d71f28741ce191b8ec07f4e87c18",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/process-devices-probe.cpp": "abc4552a98be6c0f057d7322fb7425c22880d58c6cda492a8b7a39e56022dc05",
+    "elecpj/tools/process-devices-oracle.mjs": "68138864b8068eef8749b940be0dce485f565b61f29b851d2735bcc267478cc6",
+    "elecpj/tools/process-devices-oracle/CMakeLists.txt": "5074d41d0e676b9fc01d1ef23c6a7bd79ff9a63cbd7bf66729df52c3711dc3ac",
+    "elecpj/tests/process-devices.test.mjs": "f65786ace838c16784b271c3d471313f08e6d976b7ccffa2925689fbb4052b01"
+  }
+}

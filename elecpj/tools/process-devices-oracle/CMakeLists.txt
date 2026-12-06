@@ -1,0 +1,11 @@
+# 장기 선택 장치/실제 지연 공통 삭제기의 공개 API만 기존 CPP 라이브러리에 연결한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormProcessDevicesOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(process-devices-oracle ../process-devices-probe.cpp)
+target_compile_features(process-devices-oracle PRIVATE cxx_std_20)
+target_compile_options(process-devices-oracle PRIVATE /utf-8 /W4)
+target_include_directories(process-devices-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src")
+target_link_directories(process-devices-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(process-devices-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET process-devices-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:process-devices-oracle>/NetstormSmacker.dll")
