@@ -3108,3 +3108,11 @@ elecpj/tools/host-transmission-defaults-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/host-transmission-defaults.test.mjs text eol=lf
 elecpj/tests/fixtures/host-transmission-defaults-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/host-transmission-defaults-cpp-20261206.tsv.json text eol=lf
+
+# E1801 실제 Host 기본 owner 관측의 컴파일·독립 입력 BYTE를 고정한다.
+elecpj/tools/host-owner-defaults-probe.cpp text eol=lf
+elecpj/tools/host-owner-defaults-oracle.mjs text eol=lf
+elecpj/tools/host-owner-defaults-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/host-owner-defaults.test.mjs text eol=lf
+elecpj/tests/fixtures/host-owner-defaults-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/host-owner-defaults-cpp-20261206.tsv.json text eol=lf

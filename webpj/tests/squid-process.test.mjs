@@ -703,7 +703,7 @@ test('SquidProcessHost.borrowing: 현재 World 처리기 묶음 대여와 최종
     pool.allocated(parent)[11] = 0;
     pool.allocated(parent)[40] = 0;
     // 묶음이 없으면 소비 위치에서 거부한다. 거부 전에 등록된 프로세스는 되돌리지 않는다(Create 앞 Kernel 등록).
-    assert.throws(() => host.addRegular(parent, 1, 1.0), /현재 World/);
+    assert.throws(() => host.addRegular(parent, 1, 1.0), { message: 'World없는Host의실제장기공장미연결' }); // E1801 CPP 공개 regular/none과 같은 NoWorld 소비 위치다.
     assert.equal(kernel.size, 1);
     kernel.clear();
     state.now = 5;

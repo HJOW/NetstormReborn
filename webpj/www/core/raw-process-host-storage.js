@@ -5,7 +5,7 @@
 //   `use.returnForState(pass)` 는 같은 대여의 증빙·진행 중 호출 없음·Regular 이외 잔류 없음을 확인한 뒤 대여를 반납하고 `Returned`(같은 Kernel 보유)를 돌려준다.
 // 웹에는 C++ 소멸자가 없으므로 대여(`Use`)/레거시 회수 대여는 `release()` 로, 저장소 최종 소멸은 `dispose()` 로 명시한다(둘 다 멱등). 이 저장소는 장기 Host(`SquidProcessHost.borrowing`)를 첫 사용에 한 번만 만든다.
 // 잔류 Regular 는 old World 반납과 Pool reset 뒤에도 같은 Kernel 에 남고, 새 World 대여의 처리기를 그 위치에서 조회한다. CD(10.72) 독립 계약은 옮기지 않았다.
-// WB04-E1800: BindFormTransmissionDefaults의 값 보관/첫 Host 기본 전송 결합을 반영했다. Lifecycle/Factory 기본 장치와 해당 Native 하위는 Electron EL-9에서 계속 추적한다.
+// WB04-E1800~1801: 기본 전송·Lifecycle·Factory 값 보관/첫 Host 인계를 반영했다. Native Storage 최초 결선은 Electron EL-9에서 계속 추적한다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E297: 4-B RawProcessHostStorage 이식)
 import { Kernel, PROCESS_CAPACITY } from './kernel.js';
 import { SQUID_DESTROY_EFFECT } from './squid-destroy.js';
@@ -136,6 +136,12 @@ export class RawProcessHostStorage {
     // 첫 Host 전에 결합한 값형 기본 전송/진단이다. 현재 World 대여나 Kernel을 앞당겨 만들지 않는다.
     #formTransmission = null;
     #formAssertion = null;
+    // 같은 장기 기본 삭제/사건/가상 분배와 공장/공통 깊이 함수다. Host 생성 전에 값으로만 보관한다.
+    #destroy = null;
+    #regular = null;
+    #assets = null;
+    #formFactory = null;
+    #postPopDepth = null;
 
     // authority 는 RawAuthorityState(없으면 독립 값), gameAux 는 GameAuxState(없으면 독립 값; pollType 은 gameAux.geyserType 별칭이다)이다. (2026-11-11 WB04-E297)
     constructor(pool, types, authority = null, gameAux = null) {
@@ -185,6 +191,18 @@ export class RawProcessHostStorage {
         return this.#kernel;
     }
 
+    // 사용: bindLifecycleDefaults(destroyGetter, regular, assetsGetter). 첫 Host 앞에 실제 장기 기본 장치만 보관한다.
+    bindLifecycleDefaults(destroy, regular, assets) {
+        if (this.#host || this.#destroy || [destroy, regular, assets].some(device => typeof device !== 'function')) throw new TypeError('장기Host기본수명장치의최초결합계약');
+        this.#destroy = destroy; this.#regular = regular; this.#assets = assets;
+    }
+
+    // 사용: bindFormFactoryDefaults(factoryGetter, depthGetter). 장기 공장/깊이는 선택 위치까지 호출하지 않는다.
+    bindFormFactoryDefaults(factory, depth) {
+        if (this.#host || this.#formFactory || typeof factory !== 'function' || typeof depth !== 'function') throw new TypeError('장기Host기본공장의최초장치계약');
+        this.#formFactory = factory; this.#postPopDepth = depth;
+    }
+
     // 사용: bindFormTransmissionDefaults({ writeData, writeFullData, packet, transmit }, assertion). 첫 Host 앞에서 실제 callable만 값으로 보관한다.
     bindFormTransmissionDefaults(transmit, assertion) {
         if (this.#host || this.#formTransmission?.writeData || !transmit || ['writeData', 'writeFullData', 'packet', 'transmit'].some(name => typeof transmit[name] !== 'function') || typeof assertion !== 'function') throw new TypeError('장기Host기본직렬화의최초장치계약');
@@ -196,6 +214,8 @@ export class RawProcessHostStorage {
         if (!this.#host) {
             const host = SquidProcessHost.borrowing(this.#pool, this.#types, this.kernel, this.#state, () => this.#currentRuntime);
             if (this.#formTransmission?.writeData) host.bindDefaultFormTransmission(this.#formTransmission, this.#formAssertion);
+            if (this.#formFactory) host.bindDefaultFormFactory(this.#formFactory, this.#postPopDepth);
+            if (this.#destroy) host.bindDefaultLifecycle(this.#destroy, this.#regular, this.#assets);
             this.#host = host; // 같은 실제 기본 장치 결합이 정상 복귀한 뒤에만 Host를 게시한다.
         }
         return this.#host;

@@ -346,6 +346,12 @@ export class SquidProcessHost {
     #asset;
     #transmit;
     #factory = null;
+    // 현재 World가 없을 때만 선택하는 장기 기본 삭제/사건/가상 분배와 공장/공통 깊이 getter다.
+    #defaultDestroy = null;
+    #defaultRegular = null;
+    #defaultAssets = null;
+    #defaultFactory = null;
+    #defaultDepth = null;
     // 장기 호스트의 현재 World 처리기 묶음 getter 이다. 직접 호스트는 null.
     #current;
     // 별도 Kernel을 쓰는 독립 Host의 실제 전체 owner 장치다. 장기 Host는 현재 runtime.pin을 쓴다.
@@ -421,7 +427,11 @@ export class SquidProcessHost {
 
     // 소비 위치마다 현재 공통 삭제 몸체를 조회한다.
     #destroyer() {
-        return this.#current ? this.#runtime().destroy : this.#destroy;
+        if (!this.#current) return this.#destroy;
+        const current = this.#current();
+        if (current) { if (current.destroy?.pool !== this.#pool) throw new Error('현재Host삭제의실제Pool불일치'); return current.destroy; }
+        if (!this.#defaultDestroy) throw new Error('World없는Host의실제공통삭제미연결');
+        const destroy = this.#defaultDestroy(); if (destroy?.pool !== this.#pool) throw new Error('장기기본삭제의실제Pool불일치'); return destroy;
     }
 
     // 현재 TYPE 표 배열(직접 호스트의 사본, 장기 호스트의 실제 현재 표)이다.
@@ -438,12 +448,16 @@ export class SquidProcessHost {
 
     // 부모 Regular 사건 처리기이다(호출 중 현재 대여 반납이 있어도 복사한 함수의 수명을 지킨다).
     #regularHandler() {
-        return this.#current ? this.#runtime().regular : this.#regular;
+        if (!this.#current) return this.#regular;
+        const current = this.#current(); if (current) return current.regular;
+        if (!this.#defaultRegular) throw new Error('World없는Host의실제Regular미연결'); return this.#defaultRegular;
     }
 
     // 자산 가상 분배(현재 자산 효과)이다.
     #assetHooks() {
-        return this.#current ? this.#runtime().asset : this.#asset;
+        if (!this.#current) return this.#asset;
+        const current = this.#current(); if (current) return current.asset;
+        if (!this.#defaultAssets) throw new Error('World없는Host의실제종속삭제분배미연결'); return this.#defaultAssets();
     }
 
     // 현재 World에 네 장치 중 하나라도 있으면 그 표를 쓰고, 없으면 장기 기본 표를 쓴다(원문 Transmission, WB04-E591).
@@ -462,6 +476,15 @@ export class SquidProcessHost {
     bindFormFactory(factory) {
         if (this.#current || factory?.pool !== this.#pool || (this.#factory && this.#factory !== factory)) throw new TypeError('ProcessForm 직접 공장 연결의 같은 수명/Pool 계약');
         this.#factory = factory;
+    }
+
+    // 기본 getter는 결합 때 호출하지 않으며 소비 위치에서 현재 대여의 같은 Pool 공장을 우선한다.
+    #formFactory() {
+        if (!this.#current) return this.#factory;
+        const current = this.#current();
+        if (current) { if (current.factory?.pool !== this.#pool) throw new Error('현재World의동일Pool공장미연결'); return current.factory; }
+        if (!this.#defaultFactory) throw new Error('World없는Host의실제장기공장미연결');
+        const factory = this.#defaultFactory(); if (factory?.pool !== this.#pool) throw new Error('장기Host기본공장의실제Pool불일치'); return factory;
     }
 
     // 독립 입력도 같은 현재 표/진단 부모를 쓰는 공장을 만든다(고정 VT 경로를 추가하지 않는다).
@@ -483,13 +506,7 @@ export class SquidProcessHost {
             }
             return factory.create(type, (flags & CLIENT_FORM) ? 2 : 0);
         };
-        if (this.#current) {
-            const runtime = this.#runtime();
-            if (!runtime.factory) throw new Error('현재 World의 ProcessForm 공장 미연결');
-            return apply(runtime.factory);
-        }
-        if (this.#factory) return apply(this.#factory);
-        return apply(this.#independentFactory());
+        return apply(this.#formFactory() ?? this.#independentFactory());
     }
 
     // 이 호스트가 부착한 프로세스인지 본다(PID 나 SID 를 정규화하지 않는다).
@@ -551,12 +568,7 @@ export class SquidProcessHost {
                 },
                 // 파생 직렬화 접두 뒤에만 공통 현재 genus/링크/Pop 진단을 실행한다.
                 attach: (sid, into, popFlags) => {
-                    if (this.#current) {
-                        const runtime = this.#runtime();
-                        if (!runtime.factory) throw new Error('현재 World의 공통 Form 부착 공장 미연결');
-                        runtime.factory.attachForm(sid, into, popFlags);
-                    } else if (this.#factory) this.#factory.attachForm(sid, into, popFlags);
-                    else this.#independentFactory().attachForm(sid, into, popFlags);
+                    (this.#formFactory() ?? this.#independentFactory()).attachForm(sid, into, popFlags);
                 },
             };
             // TYPE 을 바꾸어도 실제 생성 VT 의 +74 를 선택한다.
@@ -574,16 +586,9 @@ export class SquidProcessHost {
 
     // 004ae140/004ac6b0: void 를 켜고, 부모가 free/dead 가 아니면 체인에서 뺀다(현재 World 공장 / 직접 공장 / 독립 공통 Unpop).
     #unpopForm(form) {
-        this.#withCall((runtime) => {
-            if (runtime) {
-                if (!runtime.factory) throw new Error('Process Unpop의 현재 공장 미연결');
-                runtime.factory.unpopForm(form);
-                return;
-            }
-            if (this.#factory) {
-                this.#factory.unpopForm(form);
-                return;
-            }
+        this.#withCall(() => {
+            const factory = this.#formFactory();
+            if (factory) { factory.unpopForm(form); return; }
             // 독립 호스트도 같은 공통 해제/진단 순서를 사용한다.
             new SquidForms(this.#pool, { unpop: { assertion: this.#state.assertion } }).unpop(form);
         });
@@ -665,8 +670,9 @@ export class SquidProcessHost {
         if (process instanceof RegularProcess) regularFriend.setShared(process, shared);
         if (shared) {
             this.#withCall(() => {
-                const runtime = this.#current ? this.#runtime() : null;
-                const depth = runtime ? runtime.postPopDepth : null;
+                const runtime = this.#current ? this.#current() : null;
+                if (this.#current && !runtime && !this.#defaultDepth) throw new Error('World없는SharedRegular의실제공통깊이미연결');
+                const depth = runtime ? runtime.postPopDepth : this.#defaultDepth;
                 if (runtime && typeof depth !== 'function') throw new Error('SharedRegular 현재 Pop 깊이 미연결');
                 if ((depth ? depth() : this.#state.postPopDepth) !== 0) {
                     const assertion = runtime ? runtime.assertion : this.#state.assertion;
@@ -698,6 +704,18 @@ export class SquidProcessHost {
     bindDefaultFormTransmission(transmit, assertion) {
         if (!this.#current || this.#transmit?.writeData || !transmit || ['writeData', 'writeFullData', 'packet', 'transmit'].some((name) => typeof transmit[name] !== 'function') || typeof assertion !== 'function') throw new TypeError('장기ProcessForm의실제기본직렬화장치계약');
         this.#transmit = { ...transmit }; this.#state.assertion = assertion;
+    }
+
+    // 사용: bindDefaultLifecycle(destroyGetter, regular, assetsGetter). 실제 장기 장치만 최초 보관하고 현재 World 대여를 만들지 않는다.
+    bindDefaultLifecycle(destroy, regular, assets) {
+        if (!this.#current || this.#defaultDestroy || [destroy, regular, assets].some(device => typeof device !== 'function')) throw new TypeError('장기Host의실제기본삭제/Regular장치계약');
+        this.#defaultDestroy = destroy; this.#defaultRegular = regular; this.#defaultAssets = assets;
+    }
+
+    // 사용: bindDefaultFormFactory(factoryGetter, depthGetter). 최초 결합에서는 Pool/공통 깊이를 조회하지 않는다.
+    bindDefaultFormFactory(factory, depth) {
+        if (!this.#current || this.#defaultFactory || typeof factory !== 'function' || typeof depth !== 'function') throw new TypeError('장기Host의실제기본공장/깊이계약');
+        this.#defaultFactory = factory; this.#defaultDepth = depth;
     }
 
     // 004ae360의 현재 부모 진단→실제 PID→일반/공유 Regular 또는 실제 파생 writer 순서다(원문 SquidProcess.cpp231..251, WB04-E591).
@@ -781,6 +799,15 @@ export class SquidProcessHost {
             const form = process.form;
             // 권한이 없고 form 이 서버 번호이며 client flag 도 없으면 아무것도 하지 않는다.
             if (!this.#state.boss && !(form > 4 && form < this.#pool.layout.serverFirst) && !((flags >>> 0) & CLIENT_FORM)) return;
+            if (this.#defaultDestroy) {
+                // 실제 Native 기본 장치가 있으면 원문 진단의 정상 복귀를 이어서 현재 가상 삭제 분배기를 선택한다.
+                const diagnose = (expression, line) => { const assertion = this.#assertionDevice(); if (typeof assertion !== 'function') throw new Error('NativeProcess Kill의실제진단미연결'); assertion(expression, BASEPROCESS_CPP, line); };
+                if (form === 0 || form >= this.#pool.capacity) diagnose('s.isValid()', 0x98);
+                if (form >= this.#pool.capacity) throw new RangeError('NativeProcess Kill진단후실제SID예약범위');
+                if (this.#pool.slot(form)[STATE] & DEAD) diagnose('!s.isDead()', 0x99);
+                const asset = this.#assetHooks(); if (typeof asset?.emit !== 'function') throw new Error('NativeProcess Kill의현재가상삭제분배미연결');
+                asset.emit({ effect: SQUID_DESTROY_EFFECT.destroyDependent, sid: form, parent: 0, flags: flags >>> 0 }); return;
+            }
             if (form === 0 || form >= this.#pool.capacity || (this.#pool.slot(form)[STATE] & DEAD)) throw new Error('프로세스 form 상태 오류');
             this.#destroyer().destroy(form, flags >>> 0, this.hooks());
         });
@@ -873,7 +900,7 @@ export class SquidProcessHost {
     // 공통 destroy 에 줄 훅이다. ProcessForm 루트/종속의 가상 pre/post/release/destroy/Unpop 을 처리하고 나머지는 자산으로 넘긴다.
     // pre/post 는 루트가, release/destroy 는 종속이 ProcessForm 일 때만 여기서 처리한다.
     hooks() {
-        return {
+        const hooks = {
             // form 은 선택 대상이 아니므로 자산 훅이 없으면 선택 없음(0)으로 답한다.
             selected: () => {
                 if (this.#current) return this.#withCall(() => {
@@ -909,6 +936,9 @@ export class SquidProcessHost {
                 });
             },
         };
+        // Native 기본 분배가 연결된 Host만 전체 DWORD 선택 장치를 노출하며 현재 대여의 누락은 실패시킨다.
+        if (this.#defaultAssets) hooks.selectedRaw = () => this.#withCall(() => { const asset = this.#assetHooks(); if (typeof asset?.selectedRaw !== 'function') throw new Error('현재Native Host의전체DWORD선택조회미연결'); return asset.selectedRaw(); });
+        return hooks;
     }
 }
 
