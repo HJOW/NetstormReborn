@@ -35,4 +35,28 @@ public static class DrawWaterCommandInput
         ArgumentNullException.ThrowIfNull(name);
         return LowerHead(name) == "drawwater" ? DrawWaterCommand : 0xffffffffu;
     }
+
+    /// <summary>원문은 현재 비영 전체 DWORD를 0으로 만들며 redraw 저장소가 flag 저장소보다 먼저다.</summary>
+    /// <param name="input">현재 실제 입력 사건이다.</param>
+    /// <param name="enabled">현재 진단 표시 DWORD이며 호출자가 보관한다.</param>
+    /// <param name="worldRedraw">같은 월드 다시 그리기 DWORD이며 호출자가 보관한다.</param>
+    /// <returns>DrawWater 명령이면 참이고 다른 명령이면 거짓이다.</returns>
+    /// <remarks>사용법은 일반 입력 분배에서 호출한다. 영역 finder·객체 표시 본체는 후속 단위에서 잇는다. cpppj DrawWater.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool DispatchDrawWater(InputEvent input, ref uint enabled, ref uint worldRedraw)
+    {
+        if ((input.Code & 0x03ffffffu) != DrawWaterCommand)
+        {
+            return false;
+        }
+
+        if ((input.Code & InputCode.Release) != 0)
+        {
+            return true;
+        }
+
+        uint next = enabled == 0 ? 1u : 0u;
+        worldRedraw = 1;
+        enabled = next;
+        return true;
+    }
 }

@@ -35,4 +35,32 @@ public static class CreateAtInput
         ArgumentNullException.ThrowIfNull(name);
         return LowerHead(name) == "createat" ? CreateAtCommand : 0xffffffffu;
     }
+
+    /// <summary>Guide/Gump/release 뒤 Editor OR mission이며 param2의 문자열 토큰을 그대로 전달한다.</summary>
+    /// <param name="input">현재 실제 입력 사건이다.</param>
+    /// <param name="editor">편집 모드면 참이다.</param>
+    /// <param name="mission">미션 중이면 참이다.</param>
+    /// <param name="create">실제 현재 Runtime 생성 부모다.</param>
+    /// <returns>CreateAt 명령이면 참이고 다른 명령이면 거짓이다.</returns>
+    /// <remarks>사용법은 일반 입력 분배에서 호출한다. Console/정지/로컬 소유자 조건을 새로 붙이지 않는다. cpppj CreateAtInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool DispatchCreateAtInput(InputEvent input, bool editor, bool mission, Action<uint>? create)
+    {
+        if ((input.Code & 0x03ffffffu) != CreateAtCommand)
+        {
+            return false;
+        }
+
+        if ((input.Code & InputCode.Release) != 0 || (!editor && !mission))
+        {
+            return true;
+        }
+
+        if (create is null)
+        {
+            throw new InvalidOperationException("CreateAt의 실제 현재 Runtime 생성 부모 미연결");
+        }
+
+        create(unchecked((uint)input.Y));
+        return true;
+    }
 }

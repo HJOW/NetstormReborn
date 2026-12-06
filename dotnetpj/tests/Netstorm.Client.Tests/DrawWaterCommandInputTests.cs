@@ -20,4 +20,39 @@ public sealed class DrawWaterCommandInputTests
     {
         Assert.Equal(expected, DrawWaterCommandInput.DrawWaterScriptCode(name));
     }
+
+    /// <summary>다른 명령은 false로 돌린다.</summary>
+    [Fact]
+    public void OtherCommandIsNotConsumed()
+    {
+        uint enabled = 3, redraw = 5;
+        Assert.False(DrawWaterCommandInput.DispatchDrawWater(new InputEvent(0x020000b7u, 0, 0), ref enabled, ref redraw));
+        Assert.Equal(3u, enabled);
+        Assert.Equal(5u, redraw);
+    }
+
+    /// <summary>뗌은 소비만 하고 뒤집지 않는다.</summary>
+    [Fact]
+    public void ReleaseIsConsumedWithoutToggling()
+    {
+        uint enabled = 0, redraw = 0;
+        Assert.True(DrawWaterCommandInput.DispatchDrawWater(new InputEvent(0x0200001au | InputCode.Release, 0, 0), ref enabled, ref redraw));
+        Assert.Equal(0u, enabled);
+        Assert.Equal(0u, redraw);
+    }
+
+    /// <summary>현재 비영 전체 DWORD를 0으로 만들고 redraw를 먼저 쓴다.</summary>
+    /// <param name="initial">시작 flag 값이다.</param>
+    /// <param name="expected">뒤집힌 flag 값이다.</param>
+    [Theory]
+    [InlineData(0u, 1u)]
+    [InlineData(1u, 0u)]
+    [InlineData(7u, 0u)]
+    public void PressTogglesAndMarksRedraw(uint initial, uint expected)
+    {
+        uint enabled = initial, redraw = 0;
+        Assert.True(DrawWaterCommandInput.DispatchDrawWater(new InputEvent(0x0200001au, 0, 0), ref enabled, ref redraw));
+        Assert.Equal(expected, enabled);
+        Assert.Equal(1u, redraw);
+    }
 }

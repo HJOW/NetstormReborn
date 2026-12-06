@@ -41,4 +41,53 @@ public static class MakeAiCommandInput
     /// <returns>MakeAi 명령이면 참이다.</returns>
     /// <remarks>사용법은 일반 입력 분배에서 분류 때 호출한다. 정확한 일반 명령 DWORD를 구별한다. cpppj MakeAiCommandInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     public static bool IsMakeAiCommand(uint code) => code == MakeAiCommand;
+
+    /// <summary>도달한 경계만 지연 검증한다.</summary>
+    /// <typeparam name="T">요구할 대리자 종류다.</typeparam>
+    /// <param name="hook">호출자가 묶은 실제 장치다.</param>
+    /// <returns>같은 실제 장치다.</returns>
+    /// <remarks>사용법은 실제 효과를 내기 직전에 호출한다. 무동작 분기에 불필요한 장치를 요구하지 않는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private static T Need<T>(T? hook) where T : Delegate => hook ?? throw new InvalidOperationException("MakeAi 입력의 실제 부모 미연결");
+
+    /// <summary>명령 뗌 뒤 현재 Editor/missionPost를 순서대로 읽는다.</summary>
+    /// <param name="input">현재 실제 입력 사건이다.</param>
+    /// <param name="hooks">현재 모드와 실제 MakeAi 부모 장치다.</param>
+    /// <returns>MakeAi 명령이면 참이고 다른 명령이면 거짓이다.</returns>
+    /// <remarks>사용법은 일반 입력 분배에서 호출한다. Editor가 비영이면 missionPost는 읽지 않는다. cpppj MakeAiCommandInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool DispatchMakeAiCommandInput(InputEvent input, MakeAiCommandHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(hooks);
+        if (!IsMakeAiCommand(input.Code & 0x03ffffffu))
+        {
+            return false;
+        }
+
+        if ((input.Code & InputCode.Release) != 0)
+        {
+            return true;
+        }
+
+        if (Need(hooks.Editor)() != 0 || Need(hooks.MissionPost)() != 0)
+        {
+            Need(hooks.MakeAi)(unchecked((uint)input.Y));
+        }
+
+        return true;
+    }
+}
+
+/// <summary>선택 분기에서 현재 모드를 읽고 원문 param2 전체를 전달한다.</summary>
+public sealed class MakeAiCommandHooks
+{
+    /// <summary>현재 Editor 모드 DWORD다.</summary>
+    /// <remarks>사용법은 분배 진입 때 먼저 읽는다. 비영이면 missionPost는 읽지 않는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public Func<uint>? Editor { get; init; }
+
+    /// <summary>현재 missionPost 모드 DWORD다.</summary>
+    /// <remarks>사용법은 Editor가 영일 때만 읽는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public Func<uint>? MissionPost { get; init; }
+
+    /// <summary>417fa0의 실제 부모이며 자체 battle 관문과 현재 AI 수명을 유지한다.</summary>
+    /// <remarks>사용법은 Editor OR missionPost일 때 원문 param2 전체를 전달한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public Action<uint>? MakeAi { get; init; }
 }
