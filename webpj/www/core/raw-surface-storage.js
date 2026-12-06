@@ -35,6 +35,7 @@ import { SquidDisplay, buildSquidFrameAssertionDetail } from './squid-display.js
 import { SquidFactory } from './squid-factory.js';
 import { SquidUnpop } from './squid-unpop.js';
 import { RawSquidDestroy, SQUID_DESTROY_EFFECT } from './squid-destroy.js';
+import { RawSquidDestroyDispatch } from './raw-squid-destroy-dispatch.js';
 import { SquidReward, SquidRewardState } from './squid-reward.js';
 import { NativeFortSaveVirtual } from './raw-fort-save-virtual.js';
 import { ContentLifetimeState } from './content-form-lifetime.js';
@@ -112,6 +113,9 @@ export class RawSurfaceStorage {
     #postPop = null;
     #deletionDevices = null;
     #commonDeletion = null;
+    // 실제 현재 boss/editor를 빌리는 장기 가상 삭제기와 기본 다리 모드다. Source의 debugKeep 기본false는 대여로 바꾸지 않는다.
+    #virtualDestroy = null;
+    #nativeDestroyMode = { server: true, authority: true, editor: false, debugRedraw: false, debugKeep: false };
     // 현재 파생 owner는 약하게 빌리며 선택 호출이 임시 보유한 동안의 만료를 지연한다.
     #deletionRuntime = null;
     // 실제 최초 비용 span의 지연 읽기 view다. 독립 JS 자산의 검증을 실제 비용 소비보다 앞당기지 않는다.
@@ -374,6 +378,19 @@ export class RawSurfaceStorage {
         if (method === 0x0041f910 || method === 0x004b0950) { this.commonDeletion.preDestroy(event.sid, event.flags); return; }
         if (method === 0x004b0840) { this.commonDeletion.postDestroy(event.sid, event.flags); return; }
         throw new Error('장기 자산의 전용 삭제 몸체 미연결: ' + method);
+    }
+
+    // 같은 실제 Pool/Graph/이웃과 현재 Native boss/editor의 가상10을 첫 사용에 한 번 결합한다.
+    get virtualDestroy() {
+        if (!this.usesNativeTransmissionDevices() || !this.#rewardDevices?.editor) throw new Error('장기 가상 삭제의 현재 Native editor owner 미연결');
+        if (!this.#virtualDestroy) {
+            // 공개 CPP getter의 현재 생성 순서는 Graph→Neighbors→BaseDestroy다. 기존 물리/모드를 초기화하지 않는다.
+            const graph = this.graphRuntime, neighbors = this.neighbors, destroy = this.baseDestroy;
+            const body = new RawSquidDestroyDispatch(destroy, neighbors, this.#nativeDestroyMode, graph);
+            body.bindCurrentModes(this.#authority, () => this.#rewardDevices.editor.value);
+            this.#virtualDestroy = body;
+        }
+        return this.#virtualDestroy;
     }
 
     // 실제 같은 Reward/Graph/장부의 공통 부모다. 파생 forward만 현재 owner를 선택 호출 동안 보유한다.
