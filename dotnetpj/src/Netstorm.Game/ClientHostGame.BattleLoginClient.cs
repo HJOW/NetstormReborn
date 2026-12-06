@@ -23,6 +23,10 @@ public sealed partial class ClientHostGame
     /// <summary>State13의 Commander 연결이 State7 Zone 설치와 같은 시계 보정을 쓰도록 보관한다.</summary>
     private RawClockSynchronization? _nativeBattleClockSynchronization;
 
+    /// <summary>이번 일반 전투의 State8 접속이 현재 0x54의 40바이트 문자열을 쓰면 참이다.</summary>
+    /// <remarks>2026-12-07 1.812에서 H-1f3a3b4(b4)의 1b 텍스트 접속을 잇려고 추가했다. cpppj RawCampaignSessionLogin.inc의 textAddress·재접속 분기에 대응하며, 1a·LAN 바이너리면 거짓이다. 로그인 분배기와 같은 수명을 공유하고 반납 때 지운다.</remarks>
+    private bool _nativeBattleUsesTextAddress;
+
     /// <summary>
     /// 같은 720BYTE 블록과 HTML 배경으로 로그인 상태8~18 분배기를 실제 Game 장치에 결선한다.
     /// </summary>
@@ -49,7 +53,21 @@ public sealed partial class ClientHostGame
                 LoginTimer = start => session.GeneralBattleLogin.Timer.Run(start),
                 CloseProgress = CloseNativeMissionLoading,
                 Progress = ShowNativeLoginProgress,
-                ConnectServer = (address, port) => session.CampaignTransport.Connect(address, port),
+                ConnectServer = (address, port) =>
+                {
+                    // 원문 general textAddress·재접속은 40바이트 문자열로 접속하고 1a·LAN은 20바이트 바이너리로 접속한다.
+                    if (_nativeBattleUsesTextAddress)
+                    {
+                        ReadOnlySpan<byte> field = _localState.State.Current.Span.Slice(0x54, 40);
+                        int end = field.IndexOf((byte)0);
+                        if (end < 0) throw new InvalidOperationException("일반 전투 텍스트 주소의 실제 NUL 누락");
+                        string target = System.Text.Encoding.Latin1.GetString(field[..end]);
+                        session.CampaignTransport.ConnectPeerText(target, port);
+                        return;
+                    }
+
+                    session.CampaignTransport.Connect(address, port);
+                },
                 ConnectionStatus = target => session.CampaignTransport.Status(target),
                 ConnectionOpen = target => session.CampaignTransport.IsOpen(target),
                 CloseConnection = target => session.CampaignTransport.Close(target),

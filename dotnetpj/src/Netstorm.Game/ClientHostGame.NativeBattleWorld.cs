@@ -45,7 +45,6 @@ public sealed partial class ClientHostGame
     private void LoadOwnedNativeBattleWorld(NativeBattleSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        HostStartupScene startup = _startup ?? throw new InvalidOperationException("전투 State7 월드의 실제 시작 자료 없음");
         LocalMissionStateStorage state = _localState.State;
         if (BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span) != 7)
             throw new InvalidOperationException("전투 State7 월드의 실제 다음7 예약 필요");
@@ -54,11 +53,53 @@ public sealed partial class ClientHostGame
         state.Next.Span.CopyTo(state.Current.Span);
         BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 0);
         bool reconnect = BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span[0x84..]) != 0;
-        var request = new ClientNativeBattleStartingRequest { Reconnect = reconnect };
+        var request = new ClientNativeBattleStartingRequest { Reconnect = reconnect, TextAddress = false };
+        InstallOwnedNativeBattleWorldCore(source, request);
+    }
+
+    /// <summary>상대 1b가 쓴 현재7을 같은 동기 호출에서 실제 World 설치로 소비한다.</summary>
+    /// <param name="source">현재 패킷이 실제로 빌린 같은 장치/네트워크다.</param>
+    /// <remarks>
+    /// 2026-12-07 1.812에서 H-1f3a3b4(b4)용으로 추가했다. cpppj UberGump::RunNativeBattleState의
+    /// RunStarting→LoadNativeBattleWorldBody와 같은 본체이며, ReceivePeer가 이미 현재 블록에
+    /// 주소·포트·7을 썼으므로 다음7 복사 없이 같은 설치 본체에 진입한다. 실패 시 다음7 예약과 같은
+    /// 반납(진행 창·로딩 구간·미완성 Session/Runtime/수송 대여 회수)을 수행하고 호출자가 빌린 배송만 반납한다.
+    /// </remarks>
+    private void RunOwnedNativeBattleDirect(NativeBattleSource source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        LocalMissionStateStorage state = _localState.State;
+        if (BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span) != 7)
+            throw new InvalidOperationException("전투 State7 월드의 실제 현재7 필요");
+        bool reconnect = BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span[0x84..]) != 0;
+        var request = new ClientNativeBattleStartingRequest { Reconnect = reconnect, TextAddress = true };
+        InstallOwnedNativeBattleWorldCore(source, request);
+    }
+
+    /// <summary>현재7이 확정된 뒤의 실제 전투 World 설치 본체다. 다음7·현재7 두 진입이 공유한다.</summary>
+    /// <param name="source">실제 장치/네트워크를 빌린 같은 배송이다. 소유권을 넘기지 않는다.</param>
+    /// <param name="request">같은 진입이 한 번 사용하는 실제 지역값이다.</param>
+    /// <remarks>
+    /// 2026-12-07 1.812에서 LoadOwnedNativeBattleWorld와 RunOwnedNativeBattleDirect가 공유하도록 분리했다.
+    /// 호출 전에 현재 블록이 7이어야 하며(request.Starting 미캡처), 이 본체는 정리·캡처·Session·수송·모듈·로그인·Zone·즉시8을 원문 순서로 설치한다.
+    /// </remarks>
+    private void InstallOwnedNativeBattleWorldCore(NativeBattleSource source, ClientNativeBattleStartingRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(request);
+        HostStartupScene startup = _startup ?? throw new InvalidOperationException("전투 State7 월드의 실제 시작 자료 없음");
+        LocalMissionStateStorage state = _localState.State;
+        if (BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span) != 7)
+            throw new InvalidOperationException("전투 State7 월드의 실제 현재7 필요");
+        if (request.Starting is not null)
+            throw new InvalidOperationException("전투 State7 월드의 실제 중복 캡처 오류");
+        bool reconnect = request.Reconnect;
         try
         {
             // BeginLoading은 선택된 실제 로딩 UI를 검증하고 원문 LoadingMission 구간으로 진입한다.
+            // 정리(Cleanup)가 이전 메타 Runtime 반납 때 텍스트 플래그를 지우므로, 플래그는 정리 뒤에 둔다.
             PrepareOwnedNativeBattleStarting(request, BeginNativeLoading);
+            _nativeBattleUsesTextAddress = request.TextAddress || reconnect;
             PrepareOwnedNativeBattleWorldHandoff(request, source);
 
             HostSession session = PrepareNativeGeneralBattleSession(request);
@@ -158,6 +199,7 @@ public sealed partial class ClientHostGame
         }
         _nativeBattleLoginState = null;
         _nativeBattleClockSynchronization = null;
+        _nativeBattleUsesTextAddress = false;
         ClearNativeUserSelectionOwner();
     }
 }

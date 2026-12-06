@@ -27,6 +27,9 @@ public sealed class ClientNativeBattleStartingRequest
 {
     /// <summary>요청을 만든 실제 새 전투/저장 복구 경로의 표식이다. Session 생성 때 현재 State7의 재접속 DWORD와 대조한다.</summary>
     public bool Reconnect { get; init; }
+    /// <summary>원문 Native 1b처럼 현재 0x54의 40바이트 문자열로 State8에 접속하면 참이다. 1a·LAN 바이너리면 거짓이다.</summary>
+    /// <remarks>2026-12-07 1.812에서 H-1f3a3b4(b4)의 텍스트 접속을 구분하려고 추가했다. cpppj LoadNativeBattleWorldBody의 textAddress=true와 LoadLanBattleWorldBody의 거짓에 대응한다.</remarks>
+    public bool TextAddress { get; init; }
     /// <summary>한 번만 캡처하는 원문 State7 지역값이다.</summary>
     public LocalMissionStartingSnapshot? Starting { get; internal set; }
     /// <summary>실제 구역 패킷을 저장했는지다.</summary>

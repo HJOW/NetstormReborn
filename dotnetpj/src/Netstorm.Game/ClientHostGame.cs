@@ -316,6 +316,7 @@ public sealed partial class ClientHostGame : Game
             _missionRuntime?.Dispose(); _missionRuntime = null;
             _nativeBattleLoginState = null;
             _nativeBattleClockSynchronization = null;
+            _nativeBattleUsesTextAddress = false;
             ClearNativeUserSelectionOwner();
             ReleaseCurrentMissionData();
             _missionBurning?.Dispose();

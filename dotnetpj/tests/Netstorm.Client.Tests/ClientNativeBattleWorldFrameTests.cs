@@ -1531,4 +1531,351 @@ public sealed class ClientNativeBattleWorldFrameTests
         Assert.All(connections.Registry.Cleanup().Transceivers, token => Assert.Equal(0u, token));
         Assert.All(connections.Registry.Cleanup().Pending, token => Assert.Equal(0u, token));
     }
+
+    /// <summary>1b 현재7 동기 진입이 실제 LanClient 월드와 즉시8 TCP 접속을 시작한다.</summary>
+    /// <remarks>2026-12-07 1.812 H-1f3a3b4(b4) 검증용으로 추가했다. ReceivePeer가 쓴 현재 블록 그대로 Dispatch(true)하면 같은 설치 본체가 Phase8·Next9·LanClient·PlayerKnown·Server거짓을 만든다.</remarks>
+    [Fact]
+    public void DirectPeerState7InstallsLanClientWorldAndConnects()
+    {
+        using var temp = new EditorTempRoot();
+        var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        const string fortName = "KQ98";
+        temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
+        startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
+        using var server = new TcpListener(IPAddress.Loopback, 0);
+        server.Start();
+        int port = ((IPEndPoint)server.LocalEndpoint).Port;
+        var input = new InputQueue();
+        using var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
+        try
+        {
+            game.NativeOptions.Window.LogicalWidth = 1024;
+            game.NativeOptions.Window.LogicalHeight = 768;
+            game.NativeOptions.Window.PresentWidth = 1024;
+            game.NativeOptions.Window.PresentHeight = 768;
+            T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+            Init("PrepareNativeAssetTables");
+            var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+            Set("_mainMenu", menu);
+            var strings = Field<ScriptStringRing>("_scriptStrings");
+            var windows = new HostHtmlWindows(menu, input, () => 1, _ => { });
+            windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, input, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => { } }));
+            var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { });
+            text.Bind(windows);
+            var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
+            var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
+            Set("_htmlWindows", windows);
+            Set("_htmlText", text);
+            Set("_htmlMenus", menus);
+            Set("_htmlFactory", factory);
+            menus.BindInput(input, _ => { }, (_, _) => { });
+            Set("_menuInput", new HostMenuInput(menu, windows, factory, input, strings, () => { }, action => throw new InvalidOperationException(action.ToString())));
+            Init("InitializeNativeWarningMessages");
+            var surface = Field<ClientSurfaceGlobals>("_surfaceGlobals");
+            var colors = game.ColorSortInput;
+            colors.CaptureWithPrimary(screen.LogicalPalette, new byte[0x3800]);
+            colors.OwnerTables.Initialize(colors.Primary, surface.Storage.Types.Count, 82, new());
+            colors.Rebuild(0);
+            Set("_textEntry", new HostTextEntry(menu, windows, text, screen, () => 1, (_, _) => { }));
+            Init("InitializeNativeChatEditing");
+            Init("InitializeNativeChatGeometry");
+            game.BindNativeMapView(() => menu.CurrentMapView);
+            Init("PrepareNativeRenderer");
+            Init("InitializeNativeGumpForms");
+            menus.BindObjectForms(surface.Storage.GumpForms());
+            Init("InitializeNativeTextPictures");
+            Init("InitializeNativeProductionContext");
+            Init("InitializeNativeChatWindows");
+            Init("InitializeNativeMinimap");
+            Init("InitializeNativeHudDock");
+            Init("InitializeNativeBackgroundGifs");
+            Init("InitializeNativeUberRoot");
+            Init("InstallClientPacketDispatch");
+            Init("InitializeNativeObjectHints");
+            Init("InitializeNativeFloatingSp");
+            var resources = Field<ClientStateResources>("_stateResources");
+            var audio = new HostMissionAudio(startup, () => 1, resources.Music);
+            audio.PushMute();
+            Set("_missionAudio", audio);
+            Init("BindNativeSceneMusic");
+            var workspace = new EditorCatalogWorkspace(new GameFileSystem(temp.Source, []), temp.Work);
+            var editor = new HostEditorSelection(startup, strings, _ => { }, workspace: workspace, sharedTemplates: resources.Templates, fortNames: resources.FortNames);
+            Set("_editor", editor);
+            Encoding.ASCII.GetBytes(fortName + "\0").CopyTo(resources.FortNames.CurrentBytes());
+            var gameplay = Field<ClientGameplayGlobals>("_gameplay");
+            var local = Field<ClientLocalStateGlobals>("_localState");
+            var state = local.State;
+            ClientPlayerRuntime.Initialize(gameplay);
+            using var discovery = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+            discovery.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+            discovery.Bind(new IPEndPoint(IPAddress.Any, 0));
+            Field<ClientNsInfoGlobals>("_nsInfoGlobals").RootServerBroadcastPort.Value = ((IPEndPoint)discovery.LocalEndPoint!).Port;
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 19);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x44..], uint.MaxValue);
+            Init("PrepareNativeFrameInput");
+            var connections = Field<ClientConnectionGlobals>("_connections");
+            var transport = game.EnsureNativeMetaTransport();
+            NativeBattleSource source = connections.PacketSources.Resolve(transport.Udp.Connection(12)!)!;
+            // 1b가 쓴 현재 블록 그대로 텍스트 주소(40바이트 문자열)로 동기 진입한다.
+            Span<byte> currentText = state.Current.Span.Slice(0x54, 40);
+            currentText.Clear();
+            Encoding.Latin1.GetBytes("127.0.0.1\0").CopyTo(currentText);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span, 7);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x7c..], unchecked((uint)port));
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x80..], 0);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x84..], 0);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 0);
+            local.ZonePending.Value = 0;
+            byte[] handle = Field<ClientSubscriberGlobals>("_subscriberGlobals").Handle;
+            Array.Clear(handle);
+            Encoding.Latin1.GetBytes("Direct\0").CopyTo(handle, 0);
+            game.DispatchOwnedNativeBattleStart(source, true);
+            Assert.False(game.NativeBattleStartPending());
+            Assert.Equal(8u, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span));
+            Assert.Equal(9u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
+            Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.Current.Span));
+            HostSession battle = gameplay.RequireSession();
+            Assert.True(battle.NativeLoaded);
+            Assert.True(battle.HasGeneralBattleLogin);
+            Assert.Equal(CompositeTransportRole.LanClient, battle.CampaignTransport.Transport.Role);
+            Assert.False(gameplay.Authority.Server);
+            // 빌린 배송 참조는 설치 뒤 반납되며 같은 전송 대여가 남지 않는다.
+            Assert.Throws<ObjectDisposedException>(() => { _ = source.Device; });
+            var tcp = battle.CampaignTransport.Transport.SharedNetwork().Tcp;
+            Assert.True(tcp is not null && (server.Pending() || tcp.HasConnection(9)), "1b 동기 진입의 실제 TCP9 접속 없음");
+            if (server.Pending()) { using var accepted = server.AcceptTcpClient(); Assert.True(accepted.Connected); }
+        }
+        finally
+        {
+            game.Dispose();
+        }
+    }
+
+    /// <summary>1b 동기 진입 실패가 같은 반납(진행 창·로딩 구간·미완성 대여 회수)과 Source 반납을 지킨다.</summary>
+    /// <remarks>2026-12-07 1.812 H-1f3a3b4(b4) 검증용으로 추가했다. 빈 사용자 이름으로 세션 조립을 실패시키고 1.733의 Source 반납과 1.811의 반제품 회수를 확인한다.</remarks>
+    [Fact]
+    public void DirectPeerState7FailureReleasesSourceAndRetiresWorld()
+    {
+        using var temp = new EditorTempRoot();
+        var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        const string fortName = "KQ98";
+        temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
+        startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
+        var input = new InputQueue();
+        using var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
+        try
+        {
+            game.NativeOptions.Window.LogicalWidth = 1024;
+            game.NativeOptions.Window.LogicalHeight = 768;
+            game.NativeOptions.Window.PresentWidth = 1024;
+            game.NativeOptions.Window.PresentHeight = 768;
+            T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+            Init("PrepareNativeAssetTables");
+            var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+            Set("_mainMenu", menu);
+            var strings = Field<ScriptStringRing>("_scriptStrings");
+            var windows = new HostHtmlWindows(menu, input, () => 1, _ => { });
+            windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, input, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => { } }));
+            var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { });
+            text.Bind(windows);
+            var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
+            var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
+            Set("_htmlWindows", windows);
+            Set("_htmlText", text);
+            Set("_htmlMenus", menus);
+            Set("_htmlFactory", factory);
+            menus.BindInput(input, _ => { }, (_, _) => { });
+            Set("_menuInput", new HostMenuInput(menu, windows, factory, input, strings, () => { }, action => throw new InvalidOperationException(action.ToString())));
+            Init("InitializeNativeWarningMessages");
+            var surface = Field<ClientSurfaceGlobals>("_surfaceGlobals");
+            var colors = game.ColorSortInput;
+            colors.CaptureWithPrimary(screen.LogicalPalette, new byte[0x3800]);
+            colors.OwnerTables.Initialize(colors.Primary, surface.Storage.Types.Count, 82, new());
+            colors.Rebuild(0);
+            Set("_textEntry", new HostTextEntry(menu, windows, text, screen, () => 1, (_, _) => { }));
+            Init("InitializeNativeChatEditing");
+            Init("InitializeNativeChatGeometry");
+            game.BindNativeMapView(() => menu.CurrentMapView);
+            Init("PrepareNativeRenderer");
+            Init("InitializeNativeGumpForms");
+            menus.BindObjectForms(surface.Storage.GumpForms());
+            Init("InitializeNativeTextPictures");
+            Init("InitializeNativeProductionContext");
+            Init("InitializeNativeChatWindows");
+            Init("InitializeNativeMinimap");
+            Init("InitializeNativeHudDock");
+            Init("InitializeNativeBackgroundGifs");
+            Init("InitializeNativeUberRoot");
+            Init("InstallClientPacketDispatch");
+            Init("InitializeNativeObjectHints");
+            Init("InitializeNativeFloatingSp");
+            var resources = Field<ClientStateResources>("_stateResources");
+            var audio = new HostMissionAudio(startup, () => 1, resources.Music);
+            audio.PushMute();
+            Set("_missionAudio", audio);
+            Init("BindNativeSceneMusic");
+            var workspace = new EditorCatalogWorkspace(new GameFileSystem(temp.Source, []), temp.Work);
+            var editor = new HostEditorSelection(startup, strings, _ => { }, workspace: workspace, sharedTemplates: resources.Templates, fortNames: resources.FortNames);
+            Set("_editor", editor);
+            Encoding.ASCII.GetBytes(fortName + "\0").CopyTo(resources.FortNames.CurrentBytes());
+            var gameplay = Field<ClientGameplayGlobals>("_gameplay");
+            var local = Field<ClientLocalStateGlobals>("_localState");
+            var state = local.State;
+            ClientPlayerRuntime.Initialize(gameplay);
+            using var discovery = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+            discovery.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+            discovery.Bind(new IPEndPoint(IPAddress.Any, 0));
+            Field<ClientNsInfoGlobals>("_nsInfoGlobals").RootServerBroadcastPort.Value = ((IPEndPoint)discovery.LocalEndPoint!).Port;
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 19);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x44..], uint.MaxValue);
+            Init("PrepareNativeFrameInput");
+            var connections = Field<ClientConnectionGlobals>("_connections");
+            var transport = game.EnsureNativeMetaTransport();
+            NativeBattleSource source = connections.PacketSources.Resolve(transport.Udp.Connection(12)!)!;
+            Span<byte> currentText = state.Current.Span.Slice(0x54, 40);
+            currentText.Clear();
+            Encoding.Latin1.GetBytes("127.0.0.1\0").CopyTo(currentText);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span, 7);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x7c..], 6799);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x80..], 0);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x84..], 0);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 0);
+            local.ZonePending.Value = 0;
+            // 빈 사용자 이름으로 세션 조립을 실패시킨다.
+            byte[] handle = Field<ClientSubscriberGlobals>("_subscriberGlobals").Handle;
+            Array.Clear(handle);
+            var failure = Assert.Throws<InvalidOperationException>(() => game.DispatchOwnedNativeBattleStart(source, true));
+            Assert.Contains("사용자 이름", failure.Message);
+            Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(state.Immediate.Span));
+            Assert.Throws<ObjectDisposedException>(() => { _ = source.Device; });
+            Assert.False(game.NativeLoadingActive);
+        }
+        finally
+        {
+            game.Dispose();
+        }
+    }
+
+    /// <summary>실제 1b 패킷 수신이 같은 Game에서 동기 월드 진입까지 잇는다.</summary>
+    /// <remarks>2026-12-07 1.812 H-1f3a3b4(b4) 검증용으로 추가했다. 실제 TCP 연결의 Source로 받은 38바이트 상대 패킷이 ReceivePeer→Run→동기 설치로 Phase8·Next9를 만든다.</remarks>
+    [Fact]
+    public void RealPacket1bViaDispatchInstallsWorldSynchronously()
+    {
+        using var temp = new EditorTempRoot();
+        var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        const string fortName = "KQ98";
+        temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
+        startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
+        using var server = new TcpListener(IPAddress.Loopback, 0);
+        server.Start();
+        int port = ((IPEndPoint)server.LocalEndpoint).Port;
+        var input = new InputQueue();
+        using var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
+        try
+        {
+            game.NativeOptions.Window.LogicalWidth = 1024;
+            game.NativeOptions.Window.LogicalHeight = 768;
+            game.NativeOptions.Window.PresentWidth = 1024;
+            game.NativeOptions.Window.PresentHeight = 768;
+            T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+            Init("PrepareNativeAssetTables");
+            var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+            Set("_mainMenu", menu);
+            var strings = Field<ScriptStringRing>("_scriptStrings");
+            var windows = new HostHtmlWindows(menu, input, () => 1, _ => { });
+            windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, input, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => { } }));
+            var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { });
+            text.Bind(windows);
+            var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
+            var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
+            Set("_htmlWindows", windows);
+            Set("_htmlText", text);
+            Set("_htmlMenus", menus);
+            Set("_htmlFactory", factory);
+            menus.BindInput(input, _ => { }, (_, _) => { });
+            Set("_menuInput", new HostMenuInput(menu, windows, factory, input, strings, () => { }, action => throw new InvalidOperationException(action.ToString())));
+            Init("InitializeNativeWarningMessages");
+            var surface = Field<ClientSurfaceGlobals>("_surfaceGlobals");
+            var colors = game.ColorSortInput;
+            colors.CaptureWithPrimary(screen.LogicalPalette, new byte[0x3800]);
+            colors.OwnerTables.Initialize(colors.Primary, surface.Storage.Types.Count, 82, new());
+            colors.Rebuild(0);
+            Set("_textEntry", new HostTextEntry(menu, windows, text, screen, () => 1, (_, _) => { }));
+            Init("InitializeNativeChatEditing");
+            Init("InitializeNativeChatGeometry");
+            game.BindNativeMapView(() => menu.CurrentMapView);
+            Init("PrepareNativeRenderer");
+            Init("InitializeNativeGumpForms");
+            menus.BindObjectForms(surface.Storage.GumpForms());
+            Init("InitializeNativeTextPictures");
+            Init("InitializeNativeProductionContext");
+            Init("InitializeNativeChatWindows");
+            Init("InitializeNativeMinimap");
+            Init("InitializeNativeHudDock");
+            Init("InitializeNativeBackgroundGifs");
+            Init("InitializeNativeUberRoot");
+            Init("InstallClientPacketDispatch");
+            Init("InitializeNativeObjectHints");
+            Init("InitializeNativeFloatingSp");
+            var resources = Field<ClientStateResources>("_stateResources");
+            var audio = new HostMissionAudio(startup, () => 1, resources.Music);
+            audio.PushMute();
+            Set("_missionAudio", audio);
+            Init("BindNativeSceneMusic");
+            var workspace = new EditorCatalogWorkspace(new GameFileSystem(temp.Source, []), temp.Work);
+            var editor = new HostEditorSelection(startup, strings, _ => { }, workspace: workspace, sharedTemplates: resources.Templates, fortNames: resources.FortNames);
+            Set("_editor", editor);
+            Encoding.ASCII.GetBytes(fortName + "\0").CopyTo(resources.FortNames.CurrentBytes());
+            var gameplay = Field<ClientGameplayGlobals>("_gameplay");
+            var local = Field<ClientLocalStateGlobals>("_localState");
+            var state = local.State;
+            ClientPlayerRuntime.Initialize(gameplay);
+            using var discovery = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+            discovery.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+            discovery.Bind(new IPEndPoint(IPAddress.Any, 0));
+            Field<ClientNsInfoGlobals>("_nsInfoGlobals").RootServerBroadcastPort.Value = ((IPEndPoint)discovery.LocalEndPoint!).Port;
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 19);
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span[0x44..], uint.MaxValue);
+            Init("PrepareNativeFrameInput");
+            var connections = Field<ClientConnectionGlobals>("_connections");
+            var transport = game.EnsureNativeMetaTransport();
+            var udpConnection = transport.Udp.Connection(12)!;
+            byte[] handle = Field<ClientSubscriberGlobals>("_subscriberGlobals").Handle;
+            Array.Clear(handle);
+            Encoding.Latin1.GetBytes("Packet\0").CopyTo(handle, 0);
+            byte[] packet = new byte[38];
+            packet[1] = 0x1b;
+            BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(4, 4), 0x11223344);
+            Encoding.Latin1.GetBytes("127.0.0.1\0").CopyTo(packet.AsSpan(8));
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x7c..], 0);
+            // 게임 포트는 로그인 tail이 아닌 패킷 이전 값으로 State8에 쓴다.
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Current.Span[0x7c..], unchecked((uint)port));
+            // 패킷 분배기가 실제 연결의 Source로 동기 설치까지 잇는다.
+            game.PacketDispatch.InvokeDirect(0x1b, 9, udpConnection, packet);
+            Assert.Equal(8u, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span));
+            Assert.Equal(9u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
+            HostSession battle = gameplay.RequireSession();
+            Assert.Equal(CompositeTransportRole.LanClient, battle.CampaignTransport.Transport.Role);
+            if (server.Pending()) { using var accepted = server.AcceptTcpClient(); Assert.True(accepted.Connected); }
+        }
+        finally
+        {
+            game.Dispose();
+        }
+    }
 }

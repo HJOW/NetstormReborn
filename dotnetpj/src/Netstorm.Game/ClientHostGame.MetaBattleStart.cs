@@ -21,17 +21,38 @@ public sealed partial class ClientHostGame
             && BinaryPrimitives.ReadUInt32LittleEndian(next[0x80..]) == _pendingNativeBattleZone;
     }
 
-    /// <summary>구역 응답의 Source를 약하게 기억하고 동기 전투 시작의 미연결을 알린다.</summary>
+    /// <summary>구역 응답의 Source를 약하게 기억하고 상대 1b의 현재7 동기 진입을 수행한다.</summary>
     /// <param name="source">현재 패킷이 실제로 빌린 같은 Source다.</param>
     /// <param name="direct">상대 전투의 즉시 State7 요청이면 참이다.</param>
+    /// <remarks>
+    /// 2026-12-07 1.812에서 H-1f3a3b4(b4) 동기 진입을 연결했다. 거짓이면 기존처럼 다음7을 약하게 예약하고,
+    /// 참이면 현재7을 같은 프레임의 실제 World 설치로 동기 실행한다. cpppj UberGump::DispatchNativeBattleStart의
+    /// direct 분기(RunNativeBattleState→RunStarting→LoadNativeBattleWorldBody)와 같은 순서이며,
+    /// DN은 로그인 분배기가 Phase를 소유하므로 바깥 메뉴 분배기 RunStarting으로 감싸지 않고
+    /// 같은 설치 본체에 직접 진입한다. 실패 시 설치 본체의 반납 뒤 빌린 배송 참조만 반납한다.
+    /// </remarks>
     public void DispatchOwnedNativeBattleStart(NativeBattleSource source, bool direct)
     {
         ArgumentNullException.ThrowIfNull(source);
+        if (!direct)
+        {
+            using (source)
+            {
+                _pendingNativeBattleSource = new WeakNativeBattleSource(source);
+                _pendingNativeBattleZone = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span[0x80..]);
+            }
+
+            return;
+        }
+
         using (source)
         {
-            if (direct) throw new InvalidOperationException("현재7의 실제 전투 World 부모 미연결");
-            _pendingNativeBattleSource = new WeakNativeBattleSource(source);
-            _pendingNativeBattleZone = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span[0x80..]);
+            // 1b 수신 본체(ReceivePeer)가 서버/예약 관문을 먼저 통과하므로 여기서는 현재7 계약만 확인한다.
+            if (BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Current.Span) != 7)
+                throw new InvalidOperationException("현재7의 실제 동기 진입 계약 오류");
+            if (_pendingNativeBattleSource is not null)
+                throw new InvalidOperationException("동기 진입 중 실제 다음7 예약 잔존");
+            RunOwnedNativeBattleDirect(source);
         }
     }
     /// <summary>같은 다음7의 Source를 빌린 뒤 예약을 지우고 실제 State Poll의 월드 부모를 실행한다.</summary>
