@@ -1,4 +1,5 @@
 using Netstorm.Client.Input;
+using Netstorm.Core.Original;
 
 // 원문 다섯 이름의 명령값과 분류를 검사한다.
 namespace Netstorm.Client.Tests;
@@ -40,5 +41,62 @@ public sealed class ScenarioObjectInputTests
     public void ClassificationMasksFlags(uint command, bool expected)
     {
         Assert.Equal(expected, ScenarioObjectInput.IsScenarioObjectCommand(command));
+    }
+
+    /// <summary>다른 명령은 가상 입력을 요구하지 않고 거짓이다.</summary>
+    [Fact]
+    public void OtherCommandIsNotConsumed()
+    {
+        uint Fail(Sid _, uint __)
+        {
+            Assert.Fail("호출 금지");
+            return 0;
+        }
+
+        Assert.False(ScenarioObjectInput.DispatchScenarioObjectInput(new InputEvent(0x02000049u, 0, 9), Fail));
+    }
+
+    /// <summary>뗌은 소비만 하고 가상 입력을 읽지 않는다.</summary>
+    [Fact]
+    public void ReleaseIsConsumedWithoutInput()
+    {
+        uint Fail(Sid _, uint __)
+        {
+            Assert.Fail("호출 금지");
+            return 0;
+        }
+
+        Assert.True(ScenarioObjectInput.DispatchScenarioObjectInput(new InputEvent(0x030000afu | InputCode.Release, 0, 9), Fail));
+    }
+
+    /// <summary>낮은 WORD SID와 전체 사건 코드를 그대로 전달한다.</summary>
+    [Fact]
+    public void PressForwardsLowWordAndFullCode()
+    {
+        var seen = new List<(ushort Sid, uint Code)>();
+        uint code = 0x030000afu | InputCode.Shift;
+        int y = unchecked((int)0x12340005u);
+        Assert.True(ScenarioObjectInput.DispatchScenarioObjectInput(new InputEvent(code, 0, y), (sid, full) => { seen.Add((sid.Value, full)); return 0; }));
+        Assert.Equal([(5, code)], seen);
+    }
+
+    /// <summary>SID 0이면 가상 입력을 호출하지 않는다.</summary>
+    [Fact]
+    public void ZeroTargetSkipsInput()
+    {
+        uint Fail(Sid _, uint __)
+        {
+            Assert.Fail("호출 금지");
+            return 0;
+        }
+
+        Assert.True(ScenarioObjectInput.DispatchScenarioObjectInput(new InputEvent(0x030000afu, 0, 0), Fail));
+    }
+
+    /// <summary>미연결 가상 입력은 요구 시점에 거부한다.</summary>
+    [Fact]
+    public void MissingInputThrows()
+    {
+        Assert.Throws<InvalidOperationException>(() => ScenarioObjectInput.DispatchScenarioObjectInput(new InputEvent(0x030000afu, 0, 9), null));
     }
 }

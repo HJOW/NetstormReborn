@@ -1,3 +1,5 @@
+using Netstorm.Core.Original;
+
 // 시나리오와 객체 메뉴의 공통 명령을 현재 월드의 가상 6c에 전달한다.
 namespace Netstorm.Client.Input;
 
@@ -68,5 +70,36 @@ public static class ScenarioObjectInput
         }
 
         return false;
+    }
+
+    /// <summary>현재 대상은 y의 낮은 WORD이며 메뉴·현재 선택·소유자는 추가 실행 조건이 아니다.</summary>
+    /// <param name="input">현재 실제 입력 사건이다.</param>
+    /// <param name="objectInput">실제 현재 가상 6c 입력이며 SID와 전체 사건 코드를 받는다.</param>
+    /// <returns>다섯 객체 명령이면 참이고 다른 명령이면 거짓이다.</returns>
+    /// <remarks>사용법은 일반 입력 분배에서 호출한다. 원문 4d6f09는 객체 반환값을 읽지 않고 사건의 y를 다시 읽는다. cpppj ScenarioObjectInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool DispatchScenarioObjectInput(InputEvent input, Func<Sid, uint, uint>? objectInput)
+    {
+        if (!IsScenarioObjectCommand(input.Code))
+        {
+            return false;
+        }
+
+        if ((input.Code & InputCode.Release) != 0)
+        {
+            return true;
+        }
+
+        var target = new Sid(unchecked((ushort)unchecked((uint)input.Y)));
+        if (target.Value != 0)
+        {
+            if (objectInput is null)
+            {
+                throw new InvalidOperationException("시나리오 객체 명령의 현재 가상 입력 미연결");
+            }
+
+            objectInput(target, input.Code);
+        }
+
+        return true;
     }
 }
