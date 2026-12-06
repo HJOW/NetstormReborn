@@ -1,0 +1,24 @@
+{
+  "kind": "CPP public SquidFormDispatch guards/value-copy/current selected WORD-DWORD/PATCH VT versus typed TYPE/original root preservation",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 266,
+  "sha256": "b278a9bb59dd97a07d338b895f16da6b1bc83a1b8c110ca6987137006ea179dd",
+  "executableSha256": "b0ef1aa0f3b627c4df802de9a9d3612abd77ca65a26702f15cce73912ff504b0",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/o/SquidFormDispatch.cpp": "b6caedaa8fa3a09c55767e044aac7b176fb30b7c6de27528a5c8048757716327",
+    "cpppj/src/o/SquidFormDispatch.h": "af916b81f4cd387bc27434cae310173d1a5d82bbc783a91a21d442b8dd9f2309",
+    "cpppj/src/o/RawSquidDestroy.cpp": "5054efd3c642c4e4b4f83cd2afe7edbfeff9d8a3cc55c8d4f2655e5ef0827425",
+    "cpppj/src/o/RawSquidDestroy.h": "5d2e0f4af1c207399ed402eefeac334e6e719b48e77cfcd1320c2883e8cd2eee",
+    "cpppj/src/o/SquidFactory.cpp": "f01745a0b366f7020eb35b05c4120896384f83b73109e470f0b744844de9074d",
+    "cpppj/src/o/SquidFactory.h": "d2518b0d8ed76a72ed47408770506433627d941593a3c4bb69e5788293a42f91",
+    "cpppj/src/o/SquidForms.cpp": "1ce5fdca376da3f456b2d932ef02f99b71f0e237e6e29b3ba765562ad999d84f",
+    "cpppj/src/o/SquidForms.h": "f1541ae0453c0856160ec848a186ee60b94a2cea69224118b5e17aa174192030",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/native-form-dispatch-probe.cpp": "3eecbbc6d7afe4f789e1b60b3a56144b4d462b1acaffa2d7772b6dbd0a0e10fb",
+    "elecpj/tools/native-form-dispatch-oracle.mjs": "d0f6711c793cb86a67e75a5e900597cc4f24d18e56e4e24de7769071a3e16b46",
+    "elecpj/tools/native-form-dispatch-oracle/CMakeLists.txt": "5bed11d734db17e669f310e4e6c1f9fb78a4da6e13645f224225865037e4846a",
+    "elecpj/tests/native-form-dispatch.test.mjs": "845866aca3562a8c844001f3f91157acec2bc38da86662b14dbd09c7a9b3c41e"
+  }
+}

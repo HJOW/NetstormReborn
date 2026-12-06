@@ -3124,3 +3124,11 @@ elecpj/tools/process-storage-pin-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/process-storage-pin.test.mjs text eol=lf
 elecpj/tests/fixtures/process-storage-pin-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/process-storage-pin-cpp-20261206.tsv.json text eol=lf
+
+# E1803 실제 Native Form 분배 관측의 컴파일·독립 입력을 LF BYTE로 고정한다.
+elecpj/tools/native-form-dispatch-probe.cpp text eol=lf
+elecpj/tools/native-form-dispatch-oracle.mjs text eol=lf
+elecpj/tools/native-form-dispatch-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-form-dispatch.test.mjs text eol=lf
+elecpj/tests/fixtures/native-form-dispatch-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/native-form-dispatch-cpp-20261206.tsv.json text eol=lf

@@ -37,6 +37,8 @@ const WEB_SPLIT_UNITS = [
     { cpp: 'cpppj/src/client/RawSurfaceStorage.cpp', class: 'mp' },
     // 웹의 짧은 현재 대여와 분리한 NoWorld Host의 장기 기본 장치를 추적한다.
     { cpp: 'cpppj/src/client/RawProcessHostStorage.cpp', class: 'mp' },
+    // 웹 typed 분배와 구분한 Native 현재 VT/전체 선택 DWORD·최초 자산 부모를 추적한다.
+    { cpp: 'cpppj/src/o/SquidFormDispatch.cpp', class: 'mp' },
 ];
 
 // 로컬 서버 소스 단위로 세는 확장자와, 한 묶음의 대표 파일을 고르는 우선순위다(.cpp → .h → .inc). (2026-12-01 WB04-E1506)
