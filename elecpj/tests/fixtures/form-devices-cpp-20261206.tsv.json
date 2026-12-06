@@ -1,0 +1,24 @@
+{
+  "kind": "CPP public RawSurfaceStorage four weak Form runtime registrations/content first devices/current ContentState and full DWORD aliases/no selected external effects",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 54,
+  "sha256": "1dd920f776f30f17c0936734cf4bdee49dd94fff95c14621a4c989c146e7d30b",
+  "executableSha256": "1e9d257449c30de05e1669b8d562b2e63162b70b371142d201861b96295d9115",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawSurfaceDepend.cpp": "683f288df54b0d2e1dccf7f68f954eba30f771b2dcaf1405777ed964949217f4",
+    "cpppj/src/client/RawSurfaceGump.cpp": "ca948faf08b48d787456f4ece5c0b665ed0447f0ee07c580ef2377c70bf51680",
+    "cpppj/src/client/RawSurfaceContent.cpp": "3c0dc611ebbee56ce29227290981acebe63adb703e6dbbd517662952bfabb497",
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/o/ContentFormLifetime.h": "6e0dcf1b2600f0d26d3059170ddb4967dd736b5a8a9314f6ab1e72edf94f283d",
+    "cpppj/src/o/RawAuthorityState.h": "a507a884c87dd338209928b7c5838abf7d41604196ab88100f9529d2678ef799",
+    "cpppj/src/o/RawGameAuxState.h": "bfdd3b7d5d7e97eb430cda0cf351b003df84ff2259d38d86eb049d666cc658f2",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/form-devices-probe.cpp": "67931870fa6a9f2937d8edaf17a9be60c4f942b97b6ac7543d5d32d986477d82",
+    "elecpj/tools/form-devices-oracle.mjs": "3ed4d7cae92bfa54edc96d421358e7d7c8597159d7fdc990b14c20f165b695b1",
+    "elecpj/tools/form-devices-oracle/CMakeLists.txt": "0bcaa0f8861876c45b80acce0608f47a465f8b2ac2811cdafc0b37e6d6c7a594",
+    "elecpj/tests/form-devices.test.mjs": "6e836e30cc216d7165fe485ff8dec192d4b1b90e55db1a3d82ffc7db168d1f6f"
+  }
+}

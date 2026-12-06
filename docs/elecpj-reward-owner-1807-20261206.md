@@ -34,3 +34,7 @@ RawSurfaceReward 공개 API는 port로 마감한다. Electron 대응표219행(po
 다음 E1808은 장기 Depend/Gump/Content 및 수명/현재 약한 통지·pin이다. DefaultProcessAssetHooks/ProcessFormDispatch·자산 실제 효과/선택 해제, Regular와 현재 World 장기 부모, private writer 최초 Host 결선·Client3장치/Native Session·실제 제품 설치/guard·두 Ready는 남는다. 다음 웹 Node26/22 정기는 E1808이다.
 
 원본/CD·다른 채팅 변경과 공격/포획·희생·승리 검사 제한을 보존했고 push하지 않았다.
+
+## E1808 후속 수정
+
+예정된 웹 정기 전체에서 GameAssets가 잘못된 숫자를 Session 자산 구성보다 먼저 거부한 회귀1건을 발견했다. 최초 정의를 값으로 보존하되 실제 표 요청에서 검증하도록 E1808에서 수정했다. 최초 비용/현재 TYPE 분리와 CPP214행 결과는 유지하며, SP 우선·잘못된 자산의 반복 getter 실패도 확인한다. 최종 결과는 [E1808](elecpj-form-devices-1808-20261206.md)에 기록한다.

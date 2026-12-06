@@ -31,6 +31,7 @@ import { SquidUnpop } from './squid-unpop.js';
 import { RawSquidDestroy } from './squid-destroy.js';
 import { SquidReward, SquidRewardState } from './squid-reward.js';
 import { NativeFortSaveVirtual } from './raw-fort-save-virtual.js';
+import { ContentLifetimeState } from './content-form-lifetime.js';
 import { ScrambledSpStore } from './sp-store.js';
 import { RawBuildingSpace } from './squid-space.js';
 import { RawSquidContainedUnpop, commonContainedParent, commonContainedPrevious, commonContainedSetPrevious } from './squid-contained-unpop.js';
@@ -105,6 +106,11 @@ export class RawSurfaceStorage {
     #rewardState = new SquidRewardState();
     #reward = null;
     #fortSaveVirtual = null;
+    // Depend/Gump World·Gump UI·Content 통지는 외곽 owner의 수명만 약하게 빌린다. 명시 반납은 이전 대여가 새 대여를 지우지 않는다.
+    #formRuntimes = new Map();
+    // 실제 Client의 최초 내용물 전역/효과 장치와 같은 장기 수명 상태다. 등록 자체는 전역값/효과를 선택하지 않는다.
+    #contentDevices = null;
+    #contentState = new ContentLifetimeState({ notice: 0x020000b4 }); // Client005429c4의 최초 수입 명령이며 World 대여로 덮어쓰지 않는다.
     #source;
     #lease = null;
     #generation = 0;
@@ -283,13 +289,56 @@ export class RawSurfaceStorage {
         if (!this.#reward) {
             if (!this.#source) throw new Error('장기 HP/보상의 실제 최초 로딩 자산 미연결');
             if (!(this.#source instanceof GameAssets)) throw new TypeError('장기 HP/보상의 실제 GameAssets 계약');
-            this.#reward = new SquidReward(this.pool, this.types, this.postPopState, this.rewardState, this.#rewardDevices.sp, { virtualCount: sid => this.fortSaveVirtual.level(sid) | 0, refreshSp: this.#rewardDevices.refreshSp });
+            // 실제 SP owner를 먼저 요구한다. JS의 조회 전용/잘못된 자산 표는 검증 완료 전 실행기를 게시하지 않는다.
+            const state = this.rewardState, loaded = this.#source.loadedTypeRecords;
+            this.#reward = new SquidReward(this.pool, this.types, this.postPopState, state, this.#rewardDevices.sp, { virtualCount: sid => this.fortSaveVirtual.level(sid) | 0, refreshSp: this.#rewardDevices.refreshSp });
             this.#reward.bindCurrentTypes(this.types);
-            this.#reward.bindLoadedCosts(this.#source.loadedTypeRecords);
+            this.#reward.bindLoadedCosts(loaded);
             this.#reward.bindHitPointDiagnostics((expression, file, line) => this.assertDisplay(expression, file, line));
             this.#reward.bindPatchWallet(this.#rewardDevices.creditWallet);
         }
         return this.#reward;
+    }
+
+    // 네 Form 통지의 동일/다른 owner 재등록을 모두 거부한다. UI만 최초 등록 때 실제 통지/pin을 요구한다.
+    #bindFormRuntime(kind, runtime, message, ui = false) {
+        if (!this.usesNativeTransmissionDevices() || !runtime || typeof runtime !== 'object' || this.#formRuntimes.get(kind)?.deref() || (ui && (typeof runtime.notice !== 'function' || typeof runtime.pin !== 'function'))) throw new TypeError(message);
+        const reference = new WeakRef(runtime);
+        this.#formRuntimes.set(kind, reference);
+        return { release: () => { if (this.#formRuntimes.get(kind) === reference) this.#formRuntimes.delete(kind); } };
+    }
+
+    // 현재 World의 감시 통지를 약하게 등록한다. 빈 통지는 실제 장기 VT 경로를 선택하므로 등록 때 pin을 요구하지 않는다.
+    bindDependRuntime(runtime) { return this.#bindFormRuntime('depend', runtime, '현재 Depend 알림 대여의 중복/누락'); }
+
+    // 현재 World의 UI 통지 대여다. 실제 함수/pin 선택은 통지 호출 위치의 후속 장기 부모가 담당한다.
+    bindGumpRuntime(runtime) { return this.#bindFormRuntime('gump', runtime, '현재 Gump World 통지 대여 중복/누락'); }
+
+    // World보다 오래 사는 실제 UI 등록표는 최초 통지와 수명 장치를 모두 요구한다.
+    bindGumpUiRuntime(runtime) { return this.#bindFormRuntime('gumpUi', runtime, '현재 Gump UI 등록표/수명 대여 중복/누락', true); }
+
+    // 큰 파생 부모/포획 통지는 약하게 등록하고 빈 함수/pin의 오류는 실제 선택 위치에 남긴다.
+    bindContentRuntime(runtime) { return this.#bindFormRuntime('content', runtime, '현재 Content 파생 통지 대여 중복/누락'); }
+
+    // 사용: bindContentDevices({ cursor, localOwner, contentType, effects }). 세 DWORD owner와 효과 함수를 값으로 보관하고 최초 한 번만 결합한다.
+    bindContentDevices(devices) {
+        // 현재 값을 읽지 않고 실제 DWORD 참조 계약만 확인한다.
+        const owner = value => value && typeof value === 'object' && 'value' in value;
+        const effects = devices?.effects;
+        if (!this.usesNativeTransmissionDevices() || this.#contentDevices?.cursor || this.#containedUnpop || this.#lease || !owner(devices?.cursor) || !owner(devices?.localOwner) || !owner(devices?.contentType) || typeof effects?.cancelCursor !== 'function' || typeof effects.localNotice !== 'function' || typeof effects.remoteNotice !== 'function' || typeof effects.sound !== 'function') throw new TypeError('장기 Content의 실제 최초 현재 전역/장치 계약');
+        this.#contentDevices = { cursor: devices.cursor, localOwner: devices.localOwner, contentType: devices.contentType, effects: { ...effects } };
+        this.#contentState.currentLocalOwner = () => this.#contentDevices.localOwner.value;
+    }
+
+    // 실제 finder의 현재 전체 DWORD이며 독립 저장소의 기존 containedType 입력도 유지한다.
+    get contentType() { return (this.#contentDevices?.contentType ? this.#contentDevices.contentType.value : this.containedType) >>> 0; }
+
+    // 같은 커서/권한/너겟 상태를 빌린다. 커서 owner 누락은 해당 조회 위치에서만 오류이며 상태 생성/조회로 장치를 초기화하지 않는다.
+    get contentState() {
+        this.#contentState.currentBoss = () => this.#authority.boss;
+        this.#contentState.currentNuggetType = () => this.#gameAux.nuggetType;
+        if (!this.#contentState.currentCursor) this.#contentState.currentCursor = () => { const cursor = this.#contentDevices?.cursor; if (!cursor) throw new Error('장기 Content의 실제 현재 cursor owner 미연결'); return cursor.value; };
+        return this.#contentState;
     }
 
     // 같은 Storage 의 장기 Host/상태와 현재 World 대여를 제공한다(첫 사용에 만들고 이후 같은 객체). (2026-11-11 WB04-E298)
@@ -371,7 +420,7 @@ export class RawSurfaceStorage {
     // 독립 기본 종속 부모도 같은 Pool/현재 종류·진단·모드·권한을 읽는다. Native 내용물 통지는 그 장치 연결 단계에 남는다.
     get containedUnpop() {
         if (!this.#containedUnpop) this.#containedUnpop = new RawSquidContainedUnpop(this.pool, {
-            contentFormType: () => this.containedType, gumpFormType: () => this.containedGumpType, uiEvent: () => this.containedUiEvent,
+            contentFormType: () => this.contentType, gumpFormType: () => this.containedGumpType, uiEvent: () => this.containedUiEvent,
             checking: () => this.checking(), inMetamapMode: () => this.ownerMode.challenge, boss: () => this.#authority.boss,
         }, {
             parent: (sid) => commonContainedParent(this.pool, sid), previous: (sid) => commonContainedPrevious(this.pool, sid),

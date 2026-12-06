@@ -60,6 +60,8 @@ export class ContentLifetimeState {
     currentCursor = null;
     currentBoss = null;
     currentNuggetType = null;
+    // 실제 Client의 현재 로컬 Player DWORD다. 독립 입력은 기존 localOwner 값을 사용한다.
+    currentLocalOwner = null;
 
     // 초기값을 덮어쓴다(알 수 없는 이름은 거부).
     constructor(values = {}) {
@@ -76,6 +78,8 @@ export class ContentLifetimeState {
     readBoss() { return Boolean(typeof this.currentBoss === 'function' ? this.currentBoss() : this.boss); }
     // 현재 너겟 TYPE DWORD 이다.
     readNuggetType() { return (typeof this.currentNuggetType === 'function' ? this.currentNuggetType() : this.nuggetType) >>> 0; }
+    // 알림/선가산 효과 뒤에 같은 소유자의 현재 전체 DWORD를 다시 읽는다.
+    readLocalOwner() { return (typeof this.currentLocalOwner === 'function' ? this.currentLocalOwner() : this.localOwner) >>> 0; }
 }
 
 // ContentForm 의 가상 삭제 수명이다(cpppj ContentFormLifetime, 10.78). types 는 188칸 TYPE 레코드 배열이며 콜백이 바꾼 현재 비용/발자국을 읽도록 복사하지 않는다.
@@ -157,7 +161,7 @@ export class ContentFormLifetime {
             const parent = word(pool.slot(form), PARENT);
             if (!parent || parent >= pool.capacity) throw new Error('Content 너겟 부모 번호 오류');
             if (!(pool.slot(parent)[STATE] & DEAD)) {
-                if (this.#owner(parent) === state.localOwner) need(hooks.localNotice, 'Content 로컬 수입 알림 경계 필요')(state.notice);
+                if (this.#owner(parent) === state.readLocalOwner()) need(hooks.localNotice, 'Content 로컬 수입 알림 경계 필요')(state.notice);
                 else if (state.readBoss()) need(hooks.remoteNotice, 'Content 원격 수입 알림 경계 필요')(this.#owner(parent));
                 if (!pool.slot(form)[PAID]) {
                     const recipient = this.#owner(parent);
@@ -167,7 +171,7 @@ export class ContentFormLifetime {
                     // 지갑 뒤 현재 owner/cost/localOwner 를 다시 읽어 SP 가산 경로를 고른다.
                     const owner = this.#owner(parent);
                     const cost = this.#cost();
-                    const local = owner === state.localOwner;
+                    const local = owner === state.readLocalOwner();
                     if (this.#reward) this.#reward.addSp(owner, cost);
                     else need(hooks.addSp, 'Content SP 가산 경계 필요')(owner, cost, local);
                     const sound = need(hooks.sound, 'Content 너겟 위치 소리 경계 필요');

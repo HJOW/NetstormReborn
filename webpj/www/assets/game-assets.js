@@ -27,6 +27,8 @@ export class GameAssets {
     #types;
     // CPP TypeTable.Types와 같은 최초188레코드다. 현재 World TYPE 비용 수정과 독립된 로딩 비용을 보존한다.
     #loadedTypeRecords = null;
+    // 최초 정의의 flags/속성/프레임 수 입력 사본이다. 검증은 최초 표를 실제 선택할 때 수행하여 기존 Session 오류 순서를 유지한다.
+    #loadedDefinitions;
     // 같은 게임의 실제 팔레트다. 팔레트가 필요 없는 기존 조회 호출자는 생략할 수 있다.
     #palette;
 
@@ -36,8 +38,12 @@ export class GameAssets {
         if (table.definitions.length !== TYPE_LOAD_ORDER.length) throw new Error('타입 정의 수가 로딩 순서와 다릅니다.');
         this.#table = table;
         this.#shapes = shapes;
-        // 이름/SHP 조회만 가능한 불완전 정의는 기존처럼 허용한다. 실제 최초 비용표는 완전한 파싱 결과가 있을 때만 만든다.
-        if (table.definitions.every(definition => definition && Array.isArray(definition.flags) && Array.isArray(definition.properties) && Array.isArray(definition.clusters))) this.#loadedTypeRecords = Object.freeze(buildTypeRecords(table.definitions));
+        // 파싱 결과를 값으로 보존하되 TYPE 기본값/숫자 AST를 여기서 검증하여 Session보다 앞서 실패시키지 않는다.
+        this.#loadedDefinitions = Object.freeze(table.definitions.map(definition => definition ? Object.freeze({ ...definition,
+            flags: Array.isArray(definition.flags) ? Object.freeze(definition.flags.slice()) : definition.flags,
+            properties: Array.isArray(definition.properties) ? Object.freeze(definition.properties.map(property => Object.freeze({ ...property }))) : definition.properties,
+            clusters: Array.isArray(definition.clusters) ? Object.freeze(definition.clusters.slice()) : definition.clusters,
+        }) : definition));
         if (palette !== null && !(palette instanceof GamePalette)) throw new TypeError('GameAssets의 실제 GamePalette 필요');
         this.#palette = palette;
         // 다른 판본의 추가 타입이나 디렉터리 정렬 순서를 섞지 않는다.
@@ -79,7 +85,13 @@ export class GameAssets {
     get shapes() { return this.#shapes; }
     get typeTable() { return this.#table; }
     // 실제 최초 GameAssets가 소유한 비용/TYPE 표다. 장기 보상은 현재 Storage.types 대신 이 표를 빌린다.
-    get loadedTypeRecords() { if (!this.#loadedTypeRecords) throw new Error('GameAssets 실제 최초 TYPE 정의 미연결'); return this.#loadedTypeRecords; }
+    get loadedTypeRecords() {
+        if (!this.#loadedTypeRecords) {
+            if (!this.#loadedDefinitions.every(definition => definition && Array.isArray(definition.flags) && Array.isArray(definition.properties) && Array.isArray(definition.clusters))) throw new Error('GameAssets 실제 최초 TYPE 정의 미연결');
+            this.#loadedTypeRecords = Object.freeze(buildTypeRecords(this.#loadedDefinitions));
+        }
+        return this.#loadedTypeRecords;
+    }
     // 같은 로더가 읽은 팔레트 객체를 빌린다. 입자 경로에서 누락을 빈 색표로 대체하지 않는다(WB04-E584).
     get palette() { if (!this.#palette) throw new Error('GameAssets 실제 팔레트 미연결'); return this.#palette; }
 }

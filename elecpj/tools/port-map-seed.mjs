@@ -43,6 +43,10 @@ const WEB_SPLIT_UNITS = [
     { cpp: 'cpppj/src/o/RawSquidDestroy.cpp', class: 'mp' },
     // Session 지역 보상과 분리한 Native HP/SP 장치·같은 장기 전역/보상 실행기를 추적한다.
     { cpp: 'cpppj/src/client/RawSurfaceReward.cpp', class: 'mp' },
+    // Native Form의 실제 최초 장치/약한 통지와 장기 부모를 Session 지역 경로와 구분한다.
+    { cpp: 'cpppj/src/client/RawSurfaceDepend.cpp', class: 'mp' },
+    { cpp: 'cpppj/src/client/RawSurfaceGump.cpp', class: 'mp' },
+    { cpp: 'cpppj/src/client/RawSurfaceContent.cpp', class: 'mp' },
 ];
 
 // 로컬 서버 소스 단위로 세는 확장자와, 한 묶음의 대표 파일을 고르는 우선순위다(.cpp → .h → .inc). (2026-12-01 WB04-E1506)

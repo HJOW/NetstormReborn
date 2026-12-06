@@ -3164,3 +3164,11 @@ elecpj/tools/reward-owner-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/reward-owner.test.mjs text eol=lf
 elecpj/tests/fixtures/reward-owner-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/reward-owner-cpp-20261206.tsv.json text eol=lf
+
+# Form 최초 장치/약한 대여 등록의 관측 입력과 결과를 LF로 고정한다.
+elecpj/tools/form-devices-probe.cpp text eol=lf
+elecpj/tools/form-devices-oracle.mjs text eol=lf
+elecpj/tools/form-devices-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/form-devices.test.mjs text eol=lf
+elecpj/tests/fixtures/form-devices-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/form-devices-cpp-20261206.tsv.json text eol=lf
