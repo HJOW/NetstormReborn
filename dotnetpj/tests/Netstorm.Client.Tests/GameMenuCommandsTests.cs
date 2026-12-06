@@ -119,4 +119,58 @@ public sealed class GameMenuCommandsTests
     {
         Assert.Equal(expected, GameMenuCommands.IsGameMenuCommand(code));
     }
+
+    /// <summary>체인 순서대로 잎 이름표를 먼저 조회한다.</summary>
+    /// <param name="name">조회할 이름이다.</param>
+    /// <param name="expected">같은 명령 ID다.</param>
+    [Theory]
+    [InlineData("makeai", 0x020000b7u)]
+    [InlineData("aiparamset", 0x02000078u)]
+    [InlineData("createat", 0x020000e0u)]
+    [InlineData("drawwater", 0x0200001au)]
+    [InlineData("togglereporting", 0x020000d0u)]
+    [InlineData("createhelplist", 0x0200009cu)]
+    [InlineData("changefontface", 0x0200001bu)]
+    [InlineData("takescreenshot", 0x0200001cu)]
+    [InlineData("changepal", 0x02000029u)]
+    [InlineData("startsmoke", 0x02000035u)]
+    [InlineData("makemine", 0x030000afu)]
+    [InlineData("wipeout", 0x0300006fu)]
+    public void ScriptChainResolvesLeaves(string name, uint expected)
+    {
+        Assert.Equal(expected, GameMenuCommands.GameMenuScriptCode(name));
+        Assert.Equal(expected, GameMenuCommands.GameMenuScriptCode(name.ToUpperInvariant()));
+    }
+
+    /// <summary>직접 이름표는 보호 PE의 실제 이름만 허용한다.</summary>
+    /// <param name="name">조회할 이름이다.</param>
+    /// <param name="expected">같은 명령 ID다.</param>
+    [Theory]
+    [InlineData("metarefresh", 0x020000c6u)]
+    [InlineData("jointestbattle", 0x0200002bu)]
+    [InlineData("chalsailpos", 0x0200006cu)]
+    [InlineData("querydecendtochallevel", 0x020000e8u)]
+    [InlineData("decendtochallevel", 0x020000a4u)]
+    [InlineData("requestmenu", 0x0200011cu)]
+    [InlineData("requestalliance", 0x020000fbu)]
+    [InlineData("serverforcebattlestart", 0x020000f5u)]
+    [InlineData("setlanguage", 0x020000a5u)]
+    [InlineData("playintro", 0x020000d8u)]
+    [InlineData("capture", 0x0200009du)]
+    [InlineData("addrandom", 0x02000098u)]
+    [InlineData("changemoney", 0x02000061u)]
+    [InlineData("viewpriest", 0x020000b8u)]
+    [InlineData("quitapp", 0x02000001u)]
+    [InlineData("pause", 0x020000cfu)]
+    [InlineData("techhelp", 0x02000049u)]
+    [InlineData("getnewtech", 0x020000d5u)]
+    [InlineData("getfulldeck", 0x020000cdu)]
+    [InlineData("savegomain", 0x020000cbu)]
+    [InlineData("telltip", 0x020000ebu)]
+    [InlineData("screenmodechange", 0x02000002u)]
+    [InlineData("unknownname", 0xffffffffu)]
+    public void ScriptDirectNamesResolve(string name, uint expected)
+    {
+        Assert.Equal(expected, GameMenuCommands.GameMenuScriptCode(name));
+    }
 }

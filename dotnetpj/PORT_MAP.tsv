@@ -2616,6 +2616,16 @@ cpppj/src/client/AiDebugCommandInput.cpp	Netstorm.Client/Input/AiDebugCommandInp
 cpppj/src/client/AiDebugCommandInput.h	Netstorm.Client/Input/AiDebugCommandInput.cs	8d6c325c04595818e133ac3104b5bb2f50137a45	port
 cpppj/src/client/QuickHelpList.cpp	Netstorm.Client/Input/QuickHelpCommandInput.cs	c42b1c5a9e8b0f24633b380d61ef7b47501f9a9c	port
 cpppj/src/client/QuickHelpList.h	Netstorm.Client/Input/QuickHelpCommandInput.cs	c42b1c5a9e8b0f24633b380d61ef7b47501f9a9c	port
+cpppj/src/client/PresentationCommandInput.cpp	Netstorm.Client/Input/PresentationCommandInput.cs	731c9dee99fdaf98338fc54f33c9d62a886251f6	port
+cpppj/src/client/PresentationCommandInput.h	Netstorm.Client/Input/PresentationCommandInput.cs	731c9dee99fdaf98338fc54f33c9d62a886251f6	port
+cpppj/src/client/ScenarioEffectInput.cpp	Netstorm.Client/Input/ScenarioEffectInput.cs	c148400ba498e011c2a911d5101300883fd4552e	port
+cpppj/src/client/ScenarioEffectInput.h	Netstorm.Client/Input/ScenarioEffectInput.cs	c148400ba498e011c2a911d5101300883fd4552e	port
+cpppj/src/client/ScenarioObjectInput.cpp	Netstorm.Client/Input/ScenarioObjectInput.cs	e5e2f43303b9bac75834082de338230ff3def0e3	port
+cpppj/src/client/ScenarioObjectInput.h	Netstorm.Client/Input/ScenarioObjectInput.cs	e5e2f43303b9bac75834082de338230ff3def0e3	port
+cpppj/src/client/VortexCommandInput.cpp	Netstorm.Client/Input/VortexCommandInput.cs	da2bf5b83b50cfb3898651d276f48b1268fe4004	port
+cpppj/src/client/VortexCommandInput.h	Netstorm.Client/Input/VortexCommandInput.cs	da2bf5b83b50cfb3898651d276f48b1268fe4004	port
+cpppj/src/client/RawKnowledgeMenu.cpp	Netstorm.Client/Input/KnowledgeMenuScript.cs	35df08ace2a1eb81ee38e69e7482dd35951d4b82	port
+cpppj/src/client/RawKnowledgeMenu.h	Netstorm.Client/Input/KnowledgeMenuScript.cs	35df08ace2a1eb81ee38e69e7482dd35951d4b82	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaConnectionState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaSearchState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/NativeMetaConnectedState.cpp	Netstorm.Client/ClientMetaConnectedState.cs	71636c9574801ce4f288783fcd32f1fea03fdc5a	port

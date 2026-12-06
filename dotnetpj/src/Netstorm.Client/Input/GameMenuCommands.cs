@@ -228,6 +228,360 @@ public static class GameMenuCommands
         return null;
     }
 
+    /// <summary>원본 이름 비교 전체를 ASCII 소문자로 바꾼다.</summary>
+    /// <param name="name">조회할 이름이다.</param>
+    /// <returns>소문자로 바꾼 이름이다.</returns>
+    /// <remarks>사용법은 원문 이름표 체인 뒤의 직접 이름 조회 때 호출한다. 이름 비교만 원문 ASCII 대소문자를 무시한다. cpppj GameMenuCommands.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private static string LowerName(string name)
+    {
+        char[] lowered = new char[name.Length];
+        for (int index = 0; index < name.Length; index++)
+        {
+            char value = name[index];
+            lowered[index] = value is >= 'A' and <= 'Z' ? (char)(value + 32) : value;
+        }
+
+        return new(lowered);
+    }
+
+    /// <summary>원본 name→ID표에서 확인한 메뉴 확인창의 필수 이름이다.</summary>
+    /// <param name="name">조회할 이름이다.</param>
+    /// <returns>같은 명령 ID며 미등록은 0xffffffff다.</returns>
+    /// <remarks>사용법은 스크립트·HTML·메뉴 버튼 이름 조회 때 호출한다. 체인 순서는 원문과 같고 직접 이름표는 보호 PE의 실제 이름만 허용하며 신규 메뉴를 추가하지 않는다. cpppj GameMenuCommands.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static uint GameMenuScriptCode(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        uint makeAi = MakeAiCommandInput.MakeAiCommandScriptCode(name);
+        if (makeAi != 0xffffffffu)
+        {
+            return makeAi;
+        }
+
+        uint ai = AiUtilityCommandInput.AiUtilityCommandScriptCode(name);
+        if (ai != 0xffffffffu)
+        {
+            return ai;
+        }
+
+        uint createAt = CreateAtInput.CreateAtScriptCode(name);
+        if (createAt != 0xffffffffu)
+        {
+            return createAt;
+        }
+
+        uint water = DrawWaterCommandInput.DrawWaterScriptCode(name);
+        if (water != 0xffffffffu)
+        {
+            return water;
+        }
+
+        uint aiDebug = AiDebugCommandInput.AiDebugCommandScriptCode(name);
+        if (aiDebug != 0xffffffffu)
+        {
+            return aiDebug;
+        }
+
+        uint helpList = QuickHelpCommandInput.CreateHelpListScriptCode(name);
+        if (helpList != 0xffffffffu)
+        {
+            return helpList;
+        }
+
+        uint presentation = PresentationCommandInput.PresentationCommandScriptCode(name);
+        if (presentation != 0xffffffffu)
+        {
+            return presentation;
+        }
+
+        uint utility = UtilityCommandInput.UtilityCommandScriptCode(name);
+        if (utility != 0xffffffffu)
+        {
+            return utility;
+        }
+
+        uint configured = ConfigurationCommandInput.ConfigurationCommandScriptCode(name);
+        if (configured != 0xffffffffu)
+        {
+            return configured;
+        }
+
+        uint effect = ScenarioEffectInput.ScenarioEffectScriptCode(name);
+        if (effect != 0xffffffffu)
+        {
+            return effect;
+        }
+
+        uint @object = ScenarioObjectInput.ScenarioObjectScriptCode(name);
+        if (@object != 0xffffffffu)
+        {
+            return @object;
+        }
+
+        uint vortex = VortexCommandInput.VortexCommandScriptCode(name);
+        if (vortex != 0xffffffffu)
+        {
+            return vortex;
+        }
+
+        string key = LowerName(name);
+        if (key == "metarefresh")
+        {
+            return 0x020000c6u;
+        }
+
+        if (key == "battledesc")
+        {
+            return 0x020000f3u;
+        }
+
+        if (key == "jointestbattle")
+        {
+            return 0x0200002bu;
+        }
+
+        if (key == "chalsailjoinbattle")
+        {
+            return 0x0200006bu;
+        }
+
+        if (key == "chalsailpos")
+        {
+            return 0x0200006cu;
+        }
+
+        if (key == "chalforcejoinbattle")
+        {
+            return 0x020000e3u;
+        }
+
+        if (key == "chaljoinbattlenowarning")
+        {
+            return 0x020000feu;
+        }
+
+        if (key == "querydecendtochallevel")
+        {
+            return 0x020000e8u;
+        }
+
+        if (key == "decendtochallevel")
+        {
+            return 0x020000a4u;
+        }
+
+        if (key == "requestmenu")
+        {
+            return 0x0200011cu;
+        }
+
+        if (key == "refreshplayers")
+        {
+            return 0x0200011eu;
+        }
+
+        if (key == "requestalliance")
+        {
+            return 0x020000fbu;
+        }
+
+        if (key == "breakalliance")
+        {
+            return 0x020000fau;
+        }
+
+        if (key == "confirmalliance")
+        {
+            return 0x0200007eu;
+        }
+
+        if (key == "declaredraw")
+        {
+            return 0x020000dbu;
+        }
+
+        if (key == "serverforcebattlestart")
+        {
+            return 0x020000f5u;
+        }
+
+        if (key == "delstatefile")
+        {
+            return 0x020000acu;
+        }
+
+        if (key == "statereconnect")
+        {
+            return 0x020000abu;
+        }
+
+        if (key == "forceserverdeath")
+        {
+            return 0x020000a9u;
+        }
+
+        if (key == "setlanguage")
+        {
+            return SetLanguageCommand;
+        }
+
+        if (key == "languagechanged")
+        {
+            return LanguageChangedCommand;
+        }
+
+        if (key == "playintro")
+        {
+            return PlayIntroCommand;
+        }
+
+        if (key == "url")
+        {
+            return UrlCommand;
+        }
+
+        if (key == "capture")
+        {
+            return CaptureCommand;
+        }
+
+        if (key == "recheckcd")
+        {
+            return RecheckCdCommand;
+        }
+
+        if (key == "addrandom")
+        {
+            return AddRandomCommand;
+        }
+
+        if (key == "destroyat")
+        {
+            return DestroyAtCommand;
+        }
+
+        if (key == "changemoney")
+        {
+            return 0x02000061u;
+        }
+
+        if (key == "playsound")
+        {
+            return 0x0200009au;
+        }
+
+        if (key == "viewpriest")
+        {
+            return 0x020000b8u;
+        }
+
+        if (key == "setallbridge")
+        {
+            return 0x020000d6u;
+        }
+
+        if (key == "digup")
+        {
+            return 0x0200002du;
+        }
+
+        if (key == "quitapp")
+        {
+            return 0x02000001u;
+        }
+
+        if (key == "requestquitapp")
+        {
+            return 0x02000094u;
+        }
+
+        if (key == "menujustclosed")
+        {
+            return 0x020000beu;
+        }
+
+        if (key == "reloadtheams")
+        {
+            return 0x02000123u;
+        }
+
+        if (key == "pause")
+        {
+            return 0x020000cfu;
+        }
+
+        if (key == "techhelp")
+        {
+            return 0x02000049u;
+        }
+
+        if (key == "getnewtech")
+        {
+            return GetNewTechCommand;
+        }
+
+        if (key == "requeststormpower")
+        {
+            return RequestStormpowerCommand;
+        }
+
+        if (key == "upgradealtar")
+        {
+            return UpgradeAltarCommand;
+        }
+
+        if (key == "getfulldeck")
+        {
+            return 0x020000cdu;
+        }
+
+        if (key == "toggleminimap")
+        {
+            return 0x02000037u;
+        }
+
+        if (key == "togglebottomgump")
+        {
+            return 0x02000088u;
+        }
+
+        if (key == "addisland")
+        {
+            return 0x02000022u;
+        }
+
+        if (key == "savegomain")
+        {
+            return 0x020000cbu;
+        }
+
+        if (key == "telltip")
+        {
+            return 0x020000ebu;
+        }
+
+        if (key == "newfort")
+        {
+            return 0x02000079u;
+        }
+
+        if (key == "screenmodeabschange")
+        {
+            return 0x02000030u;
+        }
+
+        if (key == "screenmodechange")
+        {
+            return 0x02000002u;
+        }
+
+        if (key == "acceptscreenmodechange")
+        {
+            return 0x020000e4u;
+        }
+
+        return 0xffffffffu;
+    }
+
     /// <summary>실제 큐 연결 허용과 선택 후 미연결 명령 진단에 같은 표를 쓴다.</summary>
     /// <param name="code">검사할 명령값이다.</param>
     /// <returns>실제 메뉴·하위 명령이면 참이다.</returns>
