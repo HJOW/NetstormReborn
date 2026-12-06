@@ -7,12 +7,22 @@
 // 잔류 Regular 는 old World 반납과 Pool reset 뒤에도 같은 Kernel 에 남고, 새 World 대여의 처리기를 그 위치에서 조회한다. CD(10.72) 독립 계약은 옮기지 않았다.
 // WB04-E1800~1801: 기본 전송·Lifecycle·Factory 값 보관/첫 Host 인계를 반영했다. Native Storage 최초 결선은 Electron EL-9에서 계속 추적한다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E297: 4-B RawProcessHostStorage 이식)
+import { releaseRuntimePin } from './runtime-pin.js';
 import { Kernel, PROCESS_CAPACITY } from './kernel.js';
 import { SQUID_DESTROY_EFFECT } from './squid-destroy.js';
 import { SquidProcessHost, SquidProcessState } from './squid-process.js';
 
 // 증빙 객체를 이 모듈 밖에서 만들지 못하게 하는 비공개 표식이다(C++ 의 private 생성자). (2026-11-11 WB04-E297)
 const TOKEN = Symbol('RawProcessHostStorage evidence');
+
+// 실제 Clear/Reclaim이 선택한 전체 Runtime owner를 효과의 정상/예외 복귀까지 보유한다(CPP ClearCall).
+function withStorageCall(runtime, work) {
+    const held = runtime.pin ? runtime.pin() : null;
+    runtime.activeCalls += 1;
+    try { return work(); }
+    finally { runtime.activeCalls -= 1; releaseRuntimePin(held); }
+}
+
 
 // 실제 단일 Kernel.clear 정상 복귀의 이동 전용 증빙이다. 같은 저장소/대여 정체성을 가리키며 returnForState 가 소비한다. (2026-11-11 WB04-E297)
 export class ClearPass {
@@ -71,12 +81,7 @@ export class Use {
         if (!this.#owner || this.#owner._current() !== this.#runtime) throw new Error('현재 ProcessHost 대여 없는 Native Clear');
         const runtime = this.#runtime;
         // Clear 의 가상 소멸 효과가 진행되는 동안 중첩 반납이 이 호출을 소비하지 못하게 한다.
-        runtime.activeCalls += 1;
-        try {
-            this.#owner.kernel.clear();
-        } finally {
-            runtime.activeCalls -= 1;
-        }
+        withStorageCall(runtime, () => this.#owner.kernel.clear());
         return new ClearPass(TOKEN, this.#owner, runtime);
     }
 
@@ -236,12 +241,10 @@ export class RawProcessHostStorage {
         const runtime = this.#currentRuntime;
         if (!runtime || !runtime.asset?.emit) throw new Error('SID 소진 복구의 현재 World 가상 삭제 미연결');
         // 호출이 끝나기 전에는 현재 대여를 반납할 수 없다.
-        runtime.activeCalls += 1;
-        try {
-            runtime.asset.emit({ effect: SQUID_DESTROY_EFFECT.destroyDependent, sid, parent: 0, flags: 0 });
-        } finally {
-            runtime.activeCalls -= 1;
-        }
+        withStorageCall(runtime, () => {
+            const emit = runtime.asset.emit; // 실제 owner 보유 뒤 선택한 함수의 값을 호출 끝까지 유지한다.
+            emit({ effect: SQUID_DESTROY_EFFECT.destroyDependent, sid, parent: 0, flags: 0 });
+        });
     }
 
     // raw 외부 Kernel 의 소유권은 바꾸지 않고 같은 현재 World 의 회수 callable 에만 단일 대여를 발급한다(release 로 반납). (2026-11-11 WB04-E297)

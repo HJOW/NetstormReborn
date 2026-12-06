@@ -1,0 +1,24 @@
+{
+  "kind": "CPP public RawProcessHostStorage actual ClearCall shared_ptr ownership/pin failure/reentry/exception/rebind",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 15,
+  "sha256": "321160dde9581fa89805df19091344a60226e343ac19005da9442d86ab38f8f4",
+  "executableSha256": "6f83c5f423491fa618860757a696558db9cd941bcb7de6009660a05f48087c53",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawProcessHostStorage.cpp": "53b978acab7758404719dccb3e16121e1fab427c947ce0d92aeb61999fc31064",
+    "cpppj/src/client/RawProcessHostStorage.h": "3d5089b45641cdc63e67c500a8d8ebaf13d85888dd31f4cafa7e504ad7ef51dd",
+    "cpppj/src/o/SquidProcess.cpp": "bb5da0cd2d325b6b113fc9d79509d9ed5b4e3354dcb579a92ea195d5abc7a855",
+    "cpppj/src/o/SquidProcess.h": "19f538406a258cadc59f8af43546a3ade56e13155d57e38e522a70376ae11359",
+    "cpppj/src/o/Kernel.cpp": "bf2ddb54e02c4f5741cd215f23f02c7b83c5c7af8dfd78192d7e7d63b8b0cde6",
+    "cpppj/src/o/Kernel.h": "12e538301776c6babe8491f9f417141b88e5000428987510373c30e942b14071",
+    "cpppj/src/o/GameClock.h": "60e1fc82f9900555532be00dcab7cd40ad00d081e3ceb25081b300acfb646091",
+    "cpppj/src/o/BaseProcess.h": "b67d712390fb7f7326aa7254df65285ab4a0d50ea1d6c6cb60adf04de7edf753",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/process-storage-pin-probe.cpp": "f89c79bb346f18bea67402d6a7e43e7dc05b116f97c9aaa070f9d5c39ed59812",
+    "elecpj/tools/process-storage-pin-oracle.mjs": "45fe4def6b5dbfefdf07de2f03f798c5652343f6d85d2a7ee5b605dee1f92e93",
+    "elecpj/tools/process-storage-pin-oracle/CMakeLists.txt": "174203b0b28d96a2062c70ccb340f8a13106d5938b6d784ff0835dba7b73fc5f",
+    "elecpj/tests/process-storage-pin.test.mjs": "e5d48ef162ef7b252ac2852b1903545bbc4c25bde88fcdaa468699590a9b6196"
+  }
+}

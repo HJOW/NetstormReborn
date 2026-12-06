@@ -3116,3 +3116,11 @@ elecpj/tools/host-owner-defaults-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/host-owner-defaults.test.mjs text eol=lf
 elecpj/tests/fixtures/host-owner-defaults-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/host-owner-defaults-cpp-20261206.tsv.json text eol=lf
+
+# E1802 실제 CPP ClearCall 보유 관측과 독립 입력을 LF BYTE로 고정한다.
+elecpj/tools/process-storage-pin-probe.cpp text eol=lf
+elecpj/tools/process-storage-pin-oracle.mjs text eol=lf
+elecpj/tools/process-storage-pin-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/process-storage-pin.test.mjs text eol=lf
+elecpj/tests/fixtures/process-storage-pin-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/process-storage-pin-cpp-20261206.tsv.json text eol=lf
