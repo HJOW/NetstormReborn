@@ -1,0 +1,22 @@
+{
+  "kind": "CPP public Storage serialization globals owner guard/identity/current full DWORD loadingDepth reference, null/different/borrowed first/retry/same owner and prepared-fresh lifetime, unchanged other globals and no transport effects",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 96,
+  "sha256": "aa05f501d2cc3831dd6f7e3047794d9617aedba4347c730400d1cdb5c3532235",
+  "executableSha256": "782c6881418145a17f0fe887421c34cf43e32a83f98d8f45af44338720cddc79",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/o/FortSerializationGlobals.h": "06e44ae6e1465b7abf81618a08d7016f3eaa8e09d29730b0fc8515456d637b5b",
+    "cpppj/src/o/RawGameAuxState.h": "bfdd3b7d5d7e97eb430cda0cf351b003df84ff2259d38d86eb049d666cc658f2",
+    "cpppj/src/o/SidPool.cpp": "5c751be87e208060b4640fffdd625d45b820d71f28741ce191b8ec07f4e87c18",
+    "cpppj/src/o/SidPool.h": "8e61d3adc9492f9a413486c308755057e4a732c4352d5af977752248e419a049",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/serialization-owner-probe.cpp": "a1e153cfca6df9096630ac560db745eb4e76832414aeed140bf8eb0dec3add48",
+    "elecpj/tools/serialization-owner-oracle.mjs": "ba2fa010a56ddab69126105cad4d6f5e8a678a6d16538559774485670ded58ff",
+    "elecpj/tools/serialization-owner-oracle/CMakeLists.txt": "dd921a31c543a9752720be3390581d1022c548ada54aadeeb8a221e5810c76e2",
+    "elecpj/tests/serialization-owner.test.mjs": "77ba8929df614d4bf24ff36e128c570cb5e228f17686129e58f80cbc07e31773"
+  }
+}

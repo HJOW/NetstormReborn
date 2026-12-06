@@ -3212,3 +3212,11 @@ elecpj/tools/surface-spatial-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/surface-spatial.test.mjs text eol=lf
 elecpj/tests/fixtures/surface-spatial-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/surface-spatial-cpp-20261206.tsv.json text eol=lf
+
+# E1814 직렬화 owner 관측/출처의 BYTE를 LF로 고정한다.
+elecpj/tools/serialization-owner-probe.cpp text eol=lf
+elecpj/tools/serialization-owner-oracle.mjs text eol=lf
+elecpj/tools/serialization-owner-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/serialization-owner.test.mjs text eol=lf
+elecpj/tests/fixtures/serialization-owner-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/serialization-owner-cpp-20261206.tsv.json text eol=lf

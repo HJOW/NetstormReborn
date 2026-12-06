@@ -22,6 +22,7 @@ import { RawGraph, RawGraphStorage, resetRawGraphTable } from './raw-graph.js';
 import { GRAPH_RECOVERY } from './graph.js';
 import { RawSquidNeighbors } from './raw-squid-neighbors.js';
 import { SquidDeletionState } from './squid-destroy-lifecycle.js';
+import { FortSerializationGlobals } from './fort-serialization-globals.js';
 import { createRawIslandStorage, resetRawIslandRecords } from './raw-island-runtime.js';
 import { RawProcessHostStorage } from './raw-process-host-storage.js';
 import { RawStateSidLists } from './raw-state-sid-lists.js';
@@ -118,6 +119,9 @@ export class RawSurfaceStorage {
     // 실제 Client의 최초 내용물 전역/효과 장치와 같은 장기 수명 상태다. 등록 자체는 전역값/효과를 선택하지 않는다.
     #contentDevices = null;
     #contentState = new ContentLifetimeState({ notice: 0x020000b4 }); // Client005429c4의 최초 수입 명령이며 World 대여로 덮어쓰지 않는다.
+    // 같은 Template/Core의 직렬화 전역 owner이며 독립 입력만 loadingDepth 초기1을 사용한다.
+    #serializationGlobals = null;
+    #localLoadingDepth = 1;
     #source;
     #lease = null;
     #generation = 0;
@@ -254,6 +258,17 @@ export class RawSurfaceStorage {
     get source() {
         return this.#source;
     }
+
+    // 첫 대여 전에 같은 실제 Template/Core owner만 결합한다. 재등록은 같은 객체만 허용하며 값/권한을 읽거나 초기화하지 않는다.
+    bindSerializationGlobals(globals) {
+        if (!(globals instanceof FortSerializationGlobals) || (this.#serializationGlobals && this.#serializationGlobals !== globals) || (this.#lease && !this.#serializationGlobals)) throw new TypeError('표면/Template의동일로딩깊이owner대여계약');
+        this.#serializationGlobals = globals;
+    }
+
+    // 같은 현재005c89b8 DWORD다. owner가 없는 독립 입력만 장기 지역 초기1을 읽는다.
+    get loadingDepth() { return this.#serializationGlobals ? this.#serializationGlobals.loadingDepth : this.#localLoadingDepth; }
+    // CPP 참조 대입처럼 현재 owner의 실제 칸만 쓰며 다른 직렬화 전역은 변경하지 않는다.
+    set loadingDepth(value) { if (this.#serializationGlobals) this.#serializationGlobals.loadingDepth = value >>> 0; else this.#localLoadingDepth = value >>> 0; }
 
     // 같은 255행/4096DWORD·Pool/Hash/spot과 현재 TYPE·전역을 빌리는 한 Graph 실행기다. 최초 조회는 물리를 초기화하지 않는다.
     get graphRuntime() {
