@@ -256,6 +256,8 @@ export class ClientGumpRoot {
     // 현재 기본 루트의 원본 지연 삭제와 정리를 실행한 뒤 소유자를 반납한다.
     dispose() {
         if (this.#disposed) return;
-        this.#lifetime.kill(this.#root); this.#lifetime.cleanup(); this.#root = 0; this.#disposed = true;
+        const current = this.#create.entries[0]; // 재생성 실패로 옛 별칭이 삭제됐어도 실제 현재 등록 루트만 반납한다.
+        if (current) this.#lifetime.kill(current); // 새 할당 전 실패의 빈 등록은 Kill 대상이 없다.
+        this.#lifetime.cleanup(); this.#root = 0; this.#disposed = true;
     }
 }

@@ -13,8 +13,9 @@ import { HudDividerNode } from '../www/ui/hud-dock.js';
 class PanelNode extends GumpCreateNode {}
 
 // 1024×768 실제 루트와 구분선 공장, 자식 공장 두 개로 HUD를 구성한다.
-function scene(width = 1024, height = 768) {
+function scene(width = 1024, height = 768, failure = null) {
     const calls = [], root = new ClientGumpRoot(width, height, () => 0, () => {});
+    let minimaps = 0, productions = 0; // 독립 생성 장치의 호출 차수를 세어 두 번째 생성의 예외만 선택한다.
     const divider = new ClientHudDivider(root, { backgroundColor: () => 35, dividerColor: () => 55, closePopups: () => calls.push('popups'), baseHandle: () => 0, menuInstances: () => 0, poll: () => ({ code: 0 }) });
     // 호출자가 이미 만든 실제 파생 노드를 공통 등록표에 두는 공장이다.
     const make = (baseWidth, baseHeight) => {
@@ -22,7 +23,8 @@ function scene(width = 1024, height = 768) {
         root.factory().construct(token, 0, baseWidth, baseHeight, 1); return token;
     };
     const hud = new ClientUberHud(root, { assets: { find: () => ({ block: -70 }) }, panelGlobals: { backgroundType: 0, backgroundFrame: 0, panelFrame: 0 }, divider,
-        fullDeck: () => ({ value: 0 }), mapRevision: () => ({ value: 0 }), createMinimap: () => make(128, 128), createProduction: () => make(40, height),
+        fullDeck: () => ({ value: 0 }), mapRevision: () => ({ value: 0 }),
+        createMinimap: () => { failure?.('minimap', ++minimaps); return make(128, 128); }, createProduction: () => { failure?.('production', ++productions); return make(40, height); },
         closePopups: () => calls.push('popups'), baseHandle: () => 0, invalidate: (rect, flags) => calls.push(['invalidate', { ...rect }, flags]), finishResize: () => calls.push('finish') });
     return { root, hud, calls };
 }
@@ -45,6 +47,17 @@ test('Uber HUD 설치: 모드 3 도킹이 구분선·생산 패널·미니맵을
     assert.ok(calls.includes('finish')); assert.ok(calls.some((entry) => Array.isArray(entry) && entry[0] === 'invalidate'));
     assert.deepEqual(hud.report().children, { vertical: uber.vertical, minimapDivider: uber.minimapDivider, chatDivider: uber.chatDivider, minimap: uber.minimap, production: uber.production });
     assert.throws(() => hud.install(), /중복/u); hud.close(); root.dispose();
+});
+
+// 실제 옛 루트 삭제 뒤 서로 다른 생성 위치에서 실패시켜 첫 예외와 현재 부분 트리/빈 등록의 반납을 확인한다.
+for (const stage of ['root', 'minimap', 'production']) test('Uber HUD 재생성 예외는 현재 부분 루트를 반납한다: ' + stage, () => {
+    const stop = new Error('external child stop: ' + stage), { root, hud } = scene(1024, 768, (selected, attempt) => { if (selected === stage && attempt === 2) throw stop; });
+    const previous = hud.install(), state = root.createState(), allocate = root.allocateDerived;
+    if (stage === 'root') root.allocateDerived = function (node, ...args) { if (node instanceof UberRootNode) throw stop; return allocate.call(this, node, ...args); }; // 실제 새 루트 할당 경계에서만 예외를 주입한다.
+    try { assert.throws(() => hud.recreateForState(), error => error === stop); } finally { root.allocateDerived = allocate; }
+    const partial = state.entries[0]; assert.notEqual(partial, previous); assert.equal(root.node(previous), null); assert.equal(hud.token, partial);
+    if (stage === 'root') assert.equal(partial, 0); else assert.ok(root.node(partial) instanceof UberRootNode);
+    hud.close(); root.dispose(); assert.equal(state.count, 0); assert.equal(state.entries[0], 0); root.dispose();
 });
 
 test('Uber HUD 재배치: 화면 크기가 바뀌면 하단 간격과 지도 영역을 유지한다', () => {

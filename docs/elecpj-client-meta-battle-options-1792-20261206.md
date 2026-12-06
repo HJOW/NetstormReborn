@@ -38,3 +38,5 @@
 이 API의 제품 기본표 자동 설치와 Front의 같은 F 대여는 `EL-9e1c3b3`에 남는다. 이어 실제 TCP 지연 배송에서 두 Client의 전체 Ready/반납을 검증한다. 실제 두 창 Start/전투·메타 장면·재접속은 아직 완료가 아니다. 사용자 제한에 따른 공격/포획·희생·승리 검사는 이번 단위에 포함하지 않았다.
 
 대응표213행은 port106·adapt25·partial9·todo60·skip12·-1, root57은 port45·adapt12다. `ClientMetaPacketReceivers.cpp`는67h만 완료했으므로 partial로 유지한다.
+
+후속: 확인한 HUD 부분 실패 반납은 [E1793](elecpj-hud-recreate-failure-1793-20261206.md)에서 세 생성 위치의 회귀 검사와 함께 수정했다.

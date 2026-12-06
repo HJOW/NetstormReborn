@@ -121,9 +121,9 @@ export class ClientUberHud {
     // 원문004c7880의 kill→cleanup→같은 공장 생성→임시 등록 해제→루트 교체다. 같은 Client Gump와 장치를 유지하며 World 도킹은 별도로 수행한다.
     recreateForState() {
         const root = this.#root, create = root.createState();
-        new UberRootGump(create, this.#hooks()).recreate();
-        this.#token = create.entries[0]; this.#previous = { width: create.screenWidth, height: create.screenHeight };
-        this.#worldDocked = false;
+        try { new UberRootGump(create, this.#hooks()).recreate(); }
+        finally { this.#token = create.entries[0]; this.#worldDocked = false; } // 예외여도 현재 부분 루트 또는 실제 빈 등록을 반납용 별칭으로 보유한다. 첫 예외는 그대로 전파한다.
+        this.#previous = { width: create.screenWidth, height: create.screenHeight };
         return this.#token;
     }
     // 같은 생성물에 최초 World 도킹만 적용한다. 반복 Ready 통지는 자식·채팅 상태를 다시 만들거나 전환하지 않는다.
