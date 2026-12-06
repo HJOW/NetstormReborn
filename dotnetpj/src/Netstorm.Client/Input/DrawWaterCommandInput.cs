@@ -164,4 +164,110 @@ public static class DrawWaterCommandInput
         VfxLine.DrawVfxLine(pixels, pitch, height, fullClip, new ScreenPoint(rectangle.Left, rectangle.Top), new ScreenPoint(rectangle.Left, bottom), color);
         VfxLine.DrawVfxLine(pixels, pitch, height, fullClip, new ScreenPoint(right, rectangle.Top), new ScreenPoint(right, bottom), color);
     }
+
+    /// <summary>정렬되지 않은 실제 pool+0e/+12의 float다.</summary>
+    /// <param name="slot">현재 물리 슬롯이다.</param>
+    /// <param name="at">읽을 오프셋이다.</param>
+    /// <returns>현재 float 비트다.</returns>
+    /// <remarks>사용법은 후보 투영 때 호출한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    internal static float Coordinate(ReadOnlySpan<byte> slot, int at)
+    {
+        uint value = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            value |= (uint)slot[at + i] << (8 * i);
+        }
+
+        return BitConverter.UInt32BitsToSingle(value);
+    }
+}
+
+/// <summary>실제 화면의 clip/외곽선/전체 viewport 출력만 장치에 위임한다.</summary>
+public sealed class DrawWaterHooks
+{
+    /// <summary>004a1580은 각 객체의 초기 0폭·비대칭 사각형을 그대로 쓴다.</summary>
+    /// <remarks>사용법은 후보마다 호출한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public Action<ScreenRect>? Clip { get; init; }
+
+    /// <summary>004a2270의 네 선·임시 전체 clip·잠금과 복구다.</summary>
+    /// <remarks>사용법은 후보마다 세 번 호출한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public Action<ScreenRect, uint>? Rectangle { get; init; }
+
+    /// <summary>004a46d0의 전체 viewport 즉시 출력 및 현재 clip 복구다.</summary>
+    /// <remarks>사용법은 순회 끝에서 한 번 호출한다. 후보가 0개여도 flag가 비영이면 실행한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public Action? Present { get; init; }
+}
+
+/// <summary>실제 Pool/Hash/TYPE를 복제하지 않고 같은 현재 네 단계 영역 finder를 빌린다.</summary>
+public sealed class RawDrawWater
+{
+    /// <summary>동일한 실제 객체·내용물 풀이다.</summary>
+    /// <remarks>사용법은 영역 탐색 때 읽는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private readonly RawSidPool _pool;
+
+    /// <summary>같은 장기 해시다.</summary>
+    /// <remarks>사용법은 영역 탐색 때 읽는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private readonly RawSquidHash _hash;
+
+    /// <summary>기존 finder가 현재 TYPE 발자국을 매 후보에서 다시 읽는다.</summary>
+    /// <remarks>사용법은 영역 탐색 때 읽는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private readonly IReadOnlyList<OriginalTypeRecord> _types;
+
+    /// <summary>도달한 실제 화면 효과만 요구한다.</summary>
+    /// <typeparam name="T">요구할 대리자 종류다.</typeparam>
+    /// <param name="value">호출자가 묶은 실제 장치다.</param>
+    /// <returns>같은 실제 장치다.</returns>
+    /// <remarks>사용법은 실제 효과를 내기 직전에 호출한다. flag 0·미선택 효과는 선행 요구하지 않는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private static T Need<T>(T? value) where T : Delegate => value ?? throw new InvalidOperationException("DrawWater 현재 화면 효과 미연결");
+
+    /// <summary>현재 실제 저장소를 빌리며 게임/해시 상태를 생성하지 않는다.</summary>
+    /// <param name="pool">동일한 실제 객체·내용물 풀이다.</param>
+    /// <param name="hash">같은 장기 해시다.</param>
+    /// <param name="types">현재 TYPE 표다.</param>
+    /// <remarks>사용법은 표시 진입 전에 한 번 연결한다. 생성 자체는 순회·표시·상태 변경을 하지 않는다. cpppj DrawWater.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public RawDrawWater(RawSidPool pool, RawSquidHash hash, IReadOnlyList<OriginalTypeRecord> types)
+    {
+        ArgumentNullException.ThrowIfNull(pool);
+        ArgumentNullException.ThrowIfNull(hash);
+        ArgumentNullException.ThrowIfNull(types);
+        _pool = pool; _hash = hash; _types = types;
+    }
+
+    /// <summary>전용 객체 bounds/지식/상태 필터를 추가하지 않고 실제 영역 탐색의 모든 현재 후보를 표시한다.</summary>
+    /// <param name="renderer">현재 Renderer view다.</param>
+    /// <param name="snapshot">현재 snapshot이다.</param>
+    /// <param name="width">전체 화면 폭이다.</param>
+    /// <param name="height">전체 화면 높이다.</param>
+    /// <param name="enabled">현재 표시 DWORD다.</param>
+    /// <param name="color">현재 색이다.</param>
+    /// <param name="hooks">실제 화면 장치다.</param>
+    /// <remarks>사용법은 표시 진입 때 호출한다. 원문 current의 다음 체인을 미리 저장하는 같은 네 단계 finder이며 free/dead/void를 새로 거르지 않는다. cpppj DrawWater.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public void Draw(RawCameraViewState renderer, RawCameraViewState snapshot, int width, int height, uint enabled, uint color, DrawWaterHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(renderer);
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(hooks);
+        if (enabled == 0)
+        {
+            return;
+        }
+
+        var finder = new RawSquidFinder(_pool, _hash, _types);
+        SquidSearchArea area = DrawWaterCommandInput.DrawWaterFinderArea(DrawWaterCommandInput.DrawWaterVisibleArea(renderer, width, height));
+        for (int sid = finder.Begin(area, 0); sid != 0; sid = finder.Next())
+        {
+            ReadOnlySpan<byte> slot = _pool.Slot(sid);
+            ScreenPoint point = RawCameraView.Project(snapshot, DrawWaterCommandInput.Coordinate(slot, 14), DrawWaterCommandInput.Coordinate(slot, 18));
+            int halfX = snapshot.CellPixels[0] / 2, halfY = snapshot.CellPixels[1] / 2;
+            var rectangle = new ScreenRect(unchecked(point.X - halfX), unchecked(point.Y - halfY), unchecked(point.X - halfX), unchecked(point.X - halfX));
+            Need(hooks.Clip)(rectangle);
+            for (uint index = 0; index < 3; index++)
+            {
+                Need(hooks.Rectangle)(rectangle, color);
+                rectangle = new ScreenRect(unchecked(rectangle.Left - 1), unchecked(rectangle.Top - 1), unchecked(rectangle.Right + 1), unchecked(rectangle.Bottom + 1));
+            }
+        }
+
+        Need(hooks.Present)();
+    }
 }

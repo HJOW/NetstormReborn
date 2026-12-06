@@ -1,6 +1,8 @@
+using System.Buffers.Binary;
 using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
 
 // DrawWater 일반 명령의 원문 이름표를 검사한다.
 namespace Netstorm.Client.Tests;
@@ -121,5 +123,106 @@ public sealed class DrawWaterCommandInputTests
         Assert.Equal(0x78, pixels[3 + 3 * 8]);
         Assert.Equal(0, pixels[0]);
         Assert.Equal(0, pixels[4 + 4 * 8]);
+    }
+
+    /// <summary>같은 장기 풀·해시·TYPE와 표시 장치 묶음이다.</summary>
+    private sealed class DrawScene
+    {
+        /// <summary>같은 실제 10.78 풀이다.</summary>
+        public readonly RawSidPool Pool = new(24000, false);
+
+        /// <summary>같은 장기 해시다.</summary>
+        public readonly RawSquidHash Hash = new();
+
+        /// <summary>현재 TYPE 표다.</summary>
+        public readonly List<OriginalTypeRecord> Types = [];
+
+        /// <summary>실제 호출 기록이다.</summary>
+        public readonly List<string> Calls = [];
+
+        /// <summary>현재 Renderer view다.</summary>
+        public readonly RawCameraViewState Renderer = new();
+
+        /// <summary>현재 snapshot이다.</summary>
+        public readonly RawCameraViewState Snapshot = new();
+
+        public DrawScene()
+        {
+            for (int index = 0; index < 256; index++)
+            {
+                Types.Add(new OriginalTypeRecord());
+            }
+
+            Renderer.WorldBits[0] = BitConverter.SingleToUInt32Bits(0);
+            Renderer.WorldBits[1] = BitConverter.SingleToUInt32Bits(0);
+            Renderer.CellPixels[0] = 16;
+            Renderer.CellPixels[1] = 11;
+            Snapshot.Pixels[0] = 0;
+            Snapshot.Pixels[1] = 0;
+            Snapshot.CellPixels[0] = 16;
+            Snapshot.CellPixels[1] = 11;
+        }
+
+        /// <summary>같은 풀 슬롯에 객체를 두고 해시 체인에 연결한다.</summary>
+        public void Put(int sid, float x, float y)
+        {
+            Assert.Equal(sid, Pool.Allocate(SidAllocation.Client));
+            Span<byte> raw = Pool.AllocatedBytes(sid);
+            raw.Clear();
+            raw[10] = 0;
+            BitConverter.GetBytes(x).CopyTo(raw[14..]);
+            BitConverter.GetBytes(y).CopyTo(raw[18..]);
+            ref ushort head = ref Hash.Bucket(0, x, y);
+            BinaryPrimitives.WriteUInt16LittleEndian(raw[4..], head);
+            head = unchecked((ushort)sid);
+        }
+
+        /// <summary>실제 표시 몸체를 만든다.</summary>
+        public RawDrawWater Body() => new(Pool, Hash, Types);
+
+        /// <summary>실제 갈고리 묶음을 만든다.</summary>
+        public DrawWaterHooks Hooks() => new()
+        {
+            Clip = rectangle => Calls.Add($"clip:{rectangle.Left},{rectangle.Top},{rectangle.Right},{rectangle.Bottom}"),
+            Rectangle = (rectangle, color) => Calls.Add($"rect:{rectangle.Left},{rectangle.Top},{rectangle.Right},{rectangle.Bottom},{color}"),
+            Present = () => Calls.Add("present"),
+        };
+    }
+
+    /// <summary>꺼져 있으면 finder·장치를 전혀 요구하지 않는다.</summary>
+    [Fact]
+    public void DisabledDrawSkipsAll()
+    {
+        var scene = new DrawScene();
+        scene.Put(5, 10, 10);
+        scene.Body().Draw(scene.Renderer, scene.Snapshot, 640, 480, 0, 7, scene.Hooks());
+        Assert.Empty(scene.Calls);
+    }
+
+    /// <summary>후보가 없어도 전체 viewport 출력은 한 번 실행한다.</summary>
+    [Fact]
+    public void EmptyAreaPresentsOnce()
+    {
+        var scene = new DrawScene();
+        scene.Body().Draw(scene.Renderer, scene.Snapshot, 640, 480, 1, 7, scene.Hooks());
+        Assert.Equal(["present"], scene.Calls);
+    }
+
+    /// <summary>후보마다 clip·세 사각형·present 순서다.</summary>
+    [Fact]
+    public void CandidateDrawsThreeRectangles()
+    {
+        var scene = new DrawScene();
+        scene.Put(5, 10, 10);
+        scene.Body().Draw(scene.Renderer, scene.Snapshot, 640, 480, 1, 7, scene.Hooks());
+        Assert.Equal(["clip:152,105,152,152", "rect:152,105,152,152,7", "rect:151,104,153,153,7", "rect:150,103,154,154,7", "present"], scene.Calls);
+    }
+
+    /// <summary>미연결 장치는 도달한 분기에서 거부한다.</summary>
+    [Fact]
+    public void MissingHookThrows()
+    {
+        var scene = new DrawScene();
+        Assert.Throws<InvalidOperationException>(() => scene.Body().Draw(scene.Renderer, scene.Snapshot, 640, 480, 1, 7, new DrawWaterHooks()));
     }
 }
