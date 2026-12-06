@@ -24,3 +24,5 @@
 - 보호 원본·AGENTS.md·기존 fixture·README 개요를 수정하지 않았으며 실제 Saved Games 대신 검사 전용 사용자 폴더를 사용했다. 물리 터치/펜·Windows 제스처 조합은 기존 사용자 확인 항목이다.
 
 제품 SHA-256: `Netstorm.exe` `9db132b14197aac5238eda37d7b95403cc35bff67ca4dd699bce488d05041b4b`, `R.exe` `480879ebbb0906f85d751a343d27d28623fe81f294e54117ce749cd550865117`. 최신 ZIP1431에는 이번 변경이 없다.
+
+추가 환경 확인(2026-12-06, 제품 변경 없음): `query session`에서 현재 BUZZ 세션2가 `Disc`(연결 끊김)이고 현재 도구 프로세스의 SessionId도2임을 확인했다. 원시는 `extracted/lprc-1453-environment/`에 보존했다. 물리 입력은 재시도하지 않았으며, 실제 검증은 사용자가 해당 세션에 재연결한 뒤 재개한다. 남은 `[ ]`를 다시 확인했으며 CPP 필수 실행 잔여는 CP-LPRC-4다. D1·D8·D11 보류, DN 위임 및 사용자 직접 확인 항목은 현재 지시대로 제외한다.
