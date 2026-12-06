@@ -2602,6 +2602,10 @@ cpppj/src/client/ObjectOwnerCommands.cpp	Netstorm.Client/Input/ObjectOwnerComman
 cpppj/src/client/ObjectOwnerCommands.h	Netstorm.Client/Input/ObjectOwnerCommands.cs	ea21e0e8a2e79db0e2ca5424bd053c65d8c8e4ad	port
 cpppj/src/client/GameMenuCommands.cpp	Netstorm.Client/Input/GameMenuCommands.cs	8defb347c7c894599f1c9ebf1ad7d55c98f35df0	port
 cpppj/src/client/GameMenuCommands.h	Netstorm.Client/Input/GameMenuCommands.cs	837187f2ae3764e05f458c0ea8d736f2e4d0b64a	port
+cpppj/src/client/ConfigurationCommandInput.cpp	Netstorm.Client/Input/ConfigurationCommandInput.cs	9e20b1c9f75d16a90f7a6edaf9c029f23a3b182a	port
+cpppj/src/client/ConfigurationCommandInput.h	Netstorm.Client/Input/ConfigurationCommandInput.cs	9e20b1c9f75d16a90f7a6edaf9c029f23a3b182a	port
+cpppj/src/client/UtilityCommandInput.cpp	Netstorm.Client/Input/UtilityCommandInput.cs	616ce4d03b23ec53acb54f85fdf349293a2c5d27	port
+cpppj/src/client/UtilityCommandInput.h	Netstorm.Client/Input/UtilityCommandInput.cs	616ce4d03b23ec53acb54f85fdf349293a2c5d27	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaConnectionState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaSearchState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/NativeMetaConnectedState.cpp	Netstorm.Client/ClientMetaConnectedState.cs	71636c9574801ce4f288783fcd32f1fea03fdc5a	port

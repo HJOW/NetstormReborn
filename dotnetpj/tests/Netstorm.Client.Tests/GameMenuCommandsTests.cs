@@ -97,4 +97,26 @@ public sealed class GameMenuCommandsTests
         Assert.False(GameMenuCommands.QueuePlayerListKey(new InputEvent(code, 0, 0), queue));
         Assert.True(queue.Empty);
     }
+
+    /// <summary>실제 메뉴 명령은 허용하고 문자·마우스는 거부한다.</summary>
+    /// <param name="code">검사할 명령값이다.</param>
+    /// <param name="expected">허용 결과다.</param>
+    [Theory]
+    [InlineData(0x02000029u, true)]
+    [InlineData(0x0200008au, true)]
+    [InlineData(0x020000c7u, true)]
+    [InlineData(0x0200001cu, true)]
+    [InlineData(0x0200005au, true)]
+    [InlineData(0x020000adu, true)]
+    [InlineData(0x02000001u, true)]
+    [InlineData(0x02000049u, true)]
+    [InlineData(0x02000002u, true)]
+    [InlineData(0x020000e4u, true)]
+    [InlineData(0x1bu, false)]
+    [InlineData(0x00010000u, false)]
+    [InlineData(0x020000ffu, false)]
+    public void MenuCommandAllowlist(uint code, bool expected)
+    {
+        Assert.Equal(expected, GameMenuCommands.IsGameMenuCommand(code));
+    }
 }

@@ -228,6 +228,34 @@ public static class GameMenuCommands
         return null;
     }
 
+    /// <summary>실제 큐 연결 허용과 선택 후 미연결 명령 진단에 같은 표를 쓴다.</summary>
+    /// <param name="code">검사할 명령값이다.</param>
+    /// <returns>실제 메뉴·하위 명령이면 참이다.</returns>
+    /// <remarks>사용법은 일반 입력 분배에서 메뉴 명령 분류 때 호출한다. 설정·유틸리티는 같은 분배가 처리하는 명령만 허용하고, 주소표 값과 TechnicalHelp·화면 조정/확인 세 기본 전역을 함께 허용한다. cpppj GameMenuCommands.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool IsGameMenuCommand(uint code)
+    {
+        if (ConfigurationCommandInput.IsConfigurationCommand(code))
+        {
+            return true;
+        }
+
+        if (UtilityCommandInput.IsUtilityCommand(code))
+        {
+            return true;
+        }
+
+        // 같은 값의 주소 항목이 여럿이어도 허용 결과는 같다.
+        foreach ((uint _, uint value) in Commands)
+        {
+            if (value == code)
+            {
+                return true;
+            }
+        }
+
+        return code == 0x02000049u || code == 0x02000002u || code == 0x020000e4u;
+    }
+
     /// <summary>원문은 uVar&amp;03ffffff 전체가 1b일 때만 ESC이며 일반 명령 ID의 하위 BYTE를 키로 쓰지 않는다.</summary>
     /// <param name="input">현재 실제 입력 사건이다.</param>
     /// <returns>ESC 누름이면 참이다.</returns>
