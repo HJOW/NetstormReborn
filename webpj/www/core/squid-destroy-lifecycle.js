@@ -2,8 +2,8 @@
 // preDestroy 순서: 선택 복구(배치 기억·선택 해제) → Graph 분할/Free → (장부 억제가 아니면) 소유자 작업장 제거 → 보상 → 현재 타입 수·전역 수 감소 → 소리/손실 좌표 → 공급원 제거 → 현재 AI 통지 → 전체 작업장 제거 → 깊이 감소.
 // postDestroy 순서: 주변 표면 Add(Graph) → ordinary 이면 전역 비용 차감 → 깊이 감소. 모든 효과 사이에서 raw 슬롯의 현재 TYPE/상태를 다시 읽고 캐시하지 않는다.
 // 외부 효과(UI 선택 해제·보상·유닛 손실 소리)와 종속 가상 효과는 호출자 장치(emit/forward)이며, 선택된 장치가 없으면 해당 위치에서 오류다(빈 성공으로 채우지 않는다).
-// 기준선(`1f00a25a`)의 독립 typed 경로에 E1810의 Native 현재 selectedRaw/localOwner·원시 기억점/함수 값 소유권과 E1811의 공유 loading/fort/silent/surface DWORD·현재 억제/최초 비용 view를 더했다. Native 목록과 실제 장기 부모 소비는 후속이다.
-// 실제 PATCH 진단(`!isForm()` 0x771)·현재 TYPE 표 빌림·선행 검사 생략은 E1321에서 반영했다. 남은 Native 목록/장기 부모 경계 판정은 LEFT_JOBS.webpj.md 3.6절/EL-9를 따른다. CD 10.72는 웹 범위 밖이다.
+// 기준선(`1f00a25a`)의 독립 typed 경로에 E1810의 Native 현재 selectedRaw/localOwner·원시 기억점/함수 값 소유권과 E1811의 공유 loading/fort/silent/surface DWORD·현재 억제/최초 비용 view를 더했다. E1812의 Native signed 목록/현재 포인터·물리 경계/꼬리 압축도 반영했다. 실제 장기 부모 소비는 후속이다.
+// 실제 PATCH 진단(`!isForm()` 0x771)·현재 TYPE 표 빌림·선행 검사 생략은 E1321에서 반영했다. 남은 Native 장기 부모 경계 판정은 LEFT_JOBS.webpj.md 3.6절/EL-9를 따른다. CD 10.72는 웹 범위 밖이다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-10 WB04-E213: 공통 삭제 장부 이식으로 추가)
 
 import { TypeFlag1 } from '../assets/type-flags.js';
@@ -60,6 +60,26 @@ function coordinateBits(raw, offset) { return (raw[offset] | (raw[offset + 1] <<
 function need(device, message) {
     if (typeof device !== 'function') throw new TypeError(message);
     return device;
+}
+
+// Native Array::remove는 signed 현재 count를 읽고 같은 반복의 포인터로만 압축한다. typed의 기존 사전 검사는 유지한다.
+function removeDeletionList(list, sid, native) {
+    if (!native) { list.removeAll(sid); return; }
+    let removed = 0, index = 0; // DWORD로 감기는 제거 개수와 실제 순회 번호다.
+    // count<=0이면 포인터/용량을 읽지 않으며 각 조건과 마지막 저장에서 현재 count를 다시 읽는다.
+    while ((index | 0) < (list.readCount() | 0)) {
+        const source = list.storage();
+        if (index >= source.length) throw new RangeError('PATCH 삭제 목록의 현재 DWORD 물리 부족');
+        const value = source[index] >>> 0;
+        if (value === sid) removed = (removed + 1) >>> 0;
+        else {
+            const destination = (index - removed) >>> 0;
+            if (destination >= source.length) throw new RangeError('PATCH 삭제 목록 압축의 현재 DWORD 물리 부족');
+            source[destination] = value;
+        }
+        index = (index + 1) >>> 0;
+    }
+    list.setCount((list.readCount() - removed) >>> 0);
 }
 
 // 삭제 처리 중 조회·갱신하는 상태 묶음이다. selected 는 현재 선택 SID(0 이면 없음), placementType/X/Y 는 abstract/buried 선택 객체가 남기는 배치 기억(0 이면 없음),
@@ -304,7 +324,7 @@ export class SquidDestroyLifecycle {
         if (!book.readSuppressed()) {
             if (this.#type(sid).flags2 & FACTORY_MASK) {
                 const owner = this.#owner(sid);
-                if (owner) book.ownerFactories[owner].removeAll(sid);
+                if (owner) removeDeletionList(book.ownerFactories[owner], sid, this.#destroy.hasPatchDiagnostics);
             }
             if (this.#ordinary(sid)) {
                 if (!(flags & NO_REFUND)) {
@@ -323,13 +343,13 @@ export class SquidDestroyLifecycle {
                     state.writeLostY(coordinate(raw, Y_OFFSET));
                 }
                 if (this.#type(sid).flags1 & PROVIDER) {
-                    book.currentProviders().removeAll(sid);
+                    removeDeletionList(book.currentProviders(), sid, this.#destroy.hasPatchDiagnostics);
                     book.productionDirty = (book.productionDirty + 1) >>> 0;
                 }
                 // 현재 owner 의 실제 AI 통지는 공급 목록 뒤·전체 작업장 목록 앞이다.
                 if (this.#aiNotice) this.#aiNotice(this.#owner(sid), sid, false);
                 if (this.#type(sid).flags2 & FACTORY_MASK) {
-                    book.currentFactories().removeAll(sid);
+                    removeDeletionList(book.currentFactories(), sid, this.#destroy.hasPatchDiagnostics);
                     book.productionDirty = (book.productionDirty + 1) >>> 0;
                 }
             }

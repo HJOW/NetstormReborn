@@ -3196,3 +3196,11 @@ elecpj/tools/deletion-globals-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/deletion-globals.test.mjs text eol=lf
 elecpj/tests/fixtures/deletion-globals-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/deletion-globals-cpp-20261206.tsv.json text eol=lf
+
+# E1812 현재 목록 관측/출처의 BYTE를 LF로 고정한다.
+elecpj/tools/deletion-lists-probe.cpp text eol=lf
+elecpj/tools/deletion-lists-oracle.mjs text eol=lf
+elecpj/tools/deletion-lists-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/deletion-lists.test.mjs text eol=lf
+elecpj/tests/fixtures/deletion-lists-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/deletion-lists-cpp-20261206.tsv.json text eol=lf

@@ -6,9 +6,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-06 E1811)
+### 0.1 현재 값 (2026-12-06 E1812)
 
-**사용자 목표 재개 — E1811 공통 삭제 공유 전역/최초 비용:** 현재 loading/fort/silent/surface 전체 DWORD·장부 억제·진단 묶음 값 소유/최초 비용 view·Native 명시 검증과 Graph H 대체 TYPE 범위를 실제 소비 위치에 연결했다. CPP74행·집중5·Node22 집중5·제품 관련26·웹 최종 관련128·대응표/경계15·양쪽 lint가 통과했다. 웹 첫 관련 실패는 임시 장부를 실제 SquidPostPopState로 교정해 기존 진단 복귀 조건을 유지했다. 양쪽 빌드와 번들 신선도1개·최종 출처19개 SHA도 확인했다. Native signed 목록/물리·꼬리와 장기 공통 부모/실제 장기 Form 통지·pin은 후속이다. Regular/현재 World·private writer·Client3장치/Native Session·제품 최초 설치·두 Ready도 남는다. 원본/CD/다른 채팅 변경 보존·push 금지·공격/포획·희생·승리 제한을 유지한다. [E1811](docs/elecpj-deletion-globals-1811-20261206.md)
+**사용자 목표 재개 — E1812 Native 현재 목록:** 공통 삭제의 signed count·매 반복 현재 포인터/물리 경계·같은 반복 압축/비활성 꼬리·첫 예외와 현재 AI/TYPE를 CPP160행으로 대조했다. 집중1·Node22 집중1·제품 관련27·웹 관련128·대응표/경계15·양쪽 lint/빌드와 웹 Node26 전체7,185/7,185(465.2947374초, 번들 신선도 포함)가 통과했다. 공개 SquidDestroyLifecycle 분할 행을 port로 바꿨다. 실제 장기 Graph/이웃 getter와 PostPop/삭제 장치·serialization owner/장기 CommonDeletion·Form 통지/pin은 후속이다. Regular/현재 World·private writer·Client3장치/Native Session·제품 최초 설치·두 Ready도 남는다. 원본/CD/다른 채팅 변경 보존·push 금지·공격/포획·희생·승리 제한을 유지한다. [E1812](docs/elecpj-deletion-lists-1812-20261206.md)
 
 **2026-12-05~06 사용자 목표 재개(E1760~E1772):** 남은 작업을 단위별 구현·검증·문서·커밋으로 진행해 LAN 대기실 진입(E1760~E1762)과 일반 전투 시작 앞단(E1763~E1772)을 이었다. 묶음별 완료/남음은 아래 ‘현재 LAN 경계’, 하위 체크는 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절에 있다.
 
@@ -27,14 +27,14 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | --- | --- |
 | cpppj | 제품1448 `36f16c42a`; 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료(3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0. 제외153행은 Electron 범위로 추적한다. |
-| Electron 대응표 | 226행: port113·adapt25·partial15·todo60·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹5,952,764바이트(E1811, Git 추적); Electron6,881,729바이트(E1811, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
+| Electron 대응표 | 226행: port114·adapt25·partial14·todo60·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
+| 번들·자료 | 웹5,953,300바이트(E1812, Git 추적); Electron6,882,265바이트(E1812, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
 | 공유 경계 | 57파일·직접 throw29곳/15파일. 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
 | Electron 전체 E1810 | 1,607/1,607, 419.2334544초 | E1813 |
-| 웹 Node26 E1808, v26.13.0 | 7,185/7,185, 437.4331248초 | E1812 |
+| 웹 Node26 E1812, v26.13.0 | 7,185/7,185, 465.2947374초 | E1816 |
 | 웹 Node22 E1808, v22.23.5 | 7,185/7,185, 486.9278325초 | E1816 |
 | 고정 시각 Chromium E1786 | 4/4(1.9분), 세 화면비0픽셀·90/130프레임 덤프 허용 밖 차이0 | 공유 화면/프레임 변경 때 |
 
@@ -44,8 +44,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-1. **재개 순서 — EL-9e1 공통 자산 목록/장기 Form 통지(E1812부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
-   1. `EL-9e1c3b3b2b` Native 장기 mutable 송신 — E1796의26F/현재 Session/대여/CPP216행은 b2a 완료다. 실제 TCP7Ah가4BYTE인 원인은 storage의 읽기전용 fallback이 Native mutable observer를 통과하지 않는 것이다. 최초 BindTransmissionDevices·같은2048BYTE/ProcessForm 방송 API는 E1797 완료다. 장기 ProcessForm 머리/선언DWORD owner는 E1798 완료다. 공개 SerializeProcessForm14파생은 E1799 완료다. 기본 전송 표 보관/첫 Host 인계는 E1800 완료다. Lifecycle/Factory 기본 owner/Host 소비는 E1801 완료다. Storage Clear/Reclaim 전체 owner pin은 E1802 완료다. Native Form 분배는 E1803 완료다. 공통 삭제 selectedRaw는 E1804 완료다. 선택 장치 결합/조회·BaseDestroy getter는 E1805 완료다. Content/Form의 선행인 보상 장치/상태는 E1806 완료다. 최초 실제 비용의 Reward 실행기는 E1807 완료다. 현재 Form 최초 장치/전역·네 약한 등록은 E1808 완료다. Native Form 본체는 E1809 완료다. 공통 자산 Pre의 현재 선택/owner는 E1810, 현재 공유 전역/최초 비용·Graph TYPE/대체 범위는 E1811 완료다. 다음은 공통 삭제의 Native signed 목록·기본 자산/장기 Form 부모/Regular·현재 World 장기 부모와 private writer 최초 결선·Client 장기3장치다. 기존 `usesNativeTransmissionDevices`의 미연결 Session 경로/소환 spawns/주문 정기·방송 분기를 원문에 맞춰 연결한 뒤 실제 제품 초기화/NativeGameplay guard를 활성화한다. 전체 지연 TCP Login/이전 World·두 Ready는 그 뒤 재시도한다. 임의 flag/길이 보정이나 지연 검사 우회로 대체하지 않는다.
+1. **재개 순서 — EL-9e1 장기 공간/공통 부모·Form 통지(E1813부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
+   1. `EL-9e1c3b3b2b` Native 장기 mutable 송신 — E1796의26F/현재 Session/대여/CPP216행은 b2a 완료다. 실제 TCP7Ah가4BYTE인 원인은 storage의 읽기전용 fallback이 Native mutable observer를 통과하지 않는 것이다. 최초 BindTransmissionDevices·같은2048BYTE/ProcessForm 방송 API는 E1797 완료다. 장기 ProcessForm 머리/선언DWORD owner는 E1798 완료다. 공개 SerializeProcessForm14파생은 E1799 완료다. 기본 전송 표 보관/첫 Host 인계는 E1800 완료다. Lifecycle/Factory 기본 owner/Host 소비는 E1801 완료다. Storage Clear/Reclaim 전체 owner pin은 E1802 완료다. Native Form 분배는 E1803 완료다. 공통 삭제 selectedRaw는 E1804 완료다. 선택 장치 결합/조회·BaseDestroy getter는 E1805 완료다. Content/Form의 선행인 보상 장치/상태는 E1806 완료다. 최초 실제 비용의 Reward 실행기는 E1807 완료다. 현재 Form 최초 장치/전역·네 약한 등록은 E1808 완료다. Native Form 본체는 E1809 완료다. 공통 자산 Pre의 현재 선택/owner는 E1810, 현재 공유 전역/최초 비용·Graph TYPE/대체 범위는 E1811, Native signed 목록은 E1812 완료다. 다음은 실제 장기 Graph/이웃·PostPop/공통 삭제 부모·기본 자산/장기 Form 부모/Regular·현재 World 장기 부모와 private writer 최초 결선·Client 장기3장치다. 기존 `usesNativeTransmissionDevices`의 미연결 Session 경로/소환 spawns/주문 정기·방송 분기를 원문에 맞춰 연결한 뒤 실제 제품 초기화/NativeGameplay guard를 활성화한다. 전체 지연 TCP Login/이전 World·두 Ready는 그 뒤 재시도한다. 임의 flag/길이 보정이나 지연 검사 우회로 대체하지 않는다.
    2. `EL-9e1c2c4b2` 제품 입력 — JoinTestBattle의 Native 현재7/실제 Source와 ViewMeta/next19를 연결한다. Native 준비/전체 저장·직접 Join API(c4a/b1)는 E1775~E1776 완료, 일반 제품 부모 c2d는 E1787 완료다. 현재 TCP 수신의 선행인 c3를 먼저 닫고 c4b2/c1b를 진행하며 ViewMeta 장면은9d와 함께 닫는다.
    3. `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음). 저장 관찰/guard·복구 거래는 e2c/3에 남는다.
 2. **이후 LAN:** EL-9d 메타19/28~33·투영/표시, EL-9e2~3 저장/재접속을 진행한다. 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)도 닫는다. EL-9f 행별 판정·EL-9g 실물 검증은 각 소비자와 함께 진행한다.
@@ -643,7 +643,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
                                     - [ ] EL-9e1c3b3b2b1b3c2c2d1 공통 자산 부모 — Native 현재 전역/비용/목록과 실제 장기 CommonDeletion을 구성한다.
                                       - [x] EL-9e1c3b3b2b1b3c2c2d1a 현재 선택/owner(E1810) — 실제 selectedRaw·원시 기억점·UI clear 뒤 논리 선택 보존·현재 localOwner/함수 값과 typed fallback을 CPP272행·집중1·Node22 집중1로 대조. [근거](docs/elecpj-asset-pre-current-1810-20261206.md)
                                       - [x] EL-9e1c3b3b2b1b3c2c2d1b 공유 전역/비용(E1811) — 현재 loading/fort/silent/surface DWORD·억제·진단 값 소유/최초 비용 view와 실제 SP/RNG·소리·Graph H 대체 범위·Native 명시 검증을 CPP74행·집중5/Node22 5·제품 관련26/웹128로 대조. [근거](docs/elecpj-deletion-globals-1811-20261206.md)
-                                      - [ ] EL-9e1c3b3b2b1b3c2c2d1c 목록/Graph — Native signed count/현재 물리 경계·inactive 꼬리를 대조한다. 현재 Graph TYPE/H 대체 범위는 E1811에서 완료했다.
+                                      - [x] EL-9e1c3b3b2b1b3c2c2d1c 목록/Graph(E1812) — Native signed count/현재 물리·반복별 포인터·압축과 inactive 꼬리/첫 예외·현재 AI/TYPE를 CPP160행·집중1/Node22 1·제품 관련27/웹128·Node26 전체7,185개로 대조. 현재 Graph TYPE/H 대체 범위는 E1811 완료. [근거](docs/elecpj-deletion-lists-1812-20261206.md)
                                       - [ ] EL-9e1c3b3b2b1b3c2c2d1d 장기 공통 부모 — 실제 PostPop/삭제 장치·현재 serialization owner와 같은 장기 CommonDeletion 및 약한 파생 전달/pin을 연결한다.
                                     - [ ] EL-9e1c3b3b2b1b3c2c2d2 자산 효과 — DefaultProcessAssetHooks·83VT pre/post/notice와 실제 선택 해제·장기 가상 삭제를 연결한다.
                                     - [ ] EL-9e1c3b3b2b1b3c2c2d3 공유 분배 — 실제 ProcessFormDispatch를 같은 Host/장기 Form에 최초 등록하고 정상/예외·대여 반납을 대조한다.
