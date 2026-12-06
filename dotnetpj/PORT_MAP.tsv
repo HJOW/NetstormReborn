@@ -2907,6 +2907,7 @@ cpppj/src/client/RawCampaignCursor.h	Netstorm.Client/Input/RawCursorHandleInput.
 cpppj/src/client/RawCampaignCarrierInput.inc	Netstorm.Client/Input/CarrierInputAudio.cs	bcf8a66311d15a70a63185f6e4830777d64d8f88	port
 cpppj/src/client/RawCampaignCarrierInput.inc	Netstorm.Client/Input/CarrierInputStateSetup.cs	bcf8a66311d15a70a63185f6e4830777d64d8f88	port
 cpppj/src/client/RawCampaignCarrierInput.inc	Netstorm.Client/Input/CarrierInputGuards.cs	bcf8a66311d15a70a63185f6e4830777d64d8f88	port
+cpppj/src/client/RawCampaignCarrierInput.inc	Netstorm.Client/Host/HostSession.CarrierInput.cs	bcf8a66311d15a70a63185f6e4830777d64d8f88	port
 cpppj/src/client/ClientMetaPointerInput.cpp	Netstorm.Client/Input/ClientMetaPointerInput.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/ClientMetaPointerInput.h	Netstorm.Client/Input/ClientMetaPointerInput.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/ClientMetaPointerInput.cpp	Netstorm.Client/Input/MetaEventDispatch.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
