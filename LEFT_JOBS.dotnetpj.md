@@ -223,14 +223,14 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 
 ### 0.8 사용자 추가 요구 — 길게 눌러 오른쪽 클릭(DN-LPRC-1~4, 2026-12-06 등록·미착수)
 
-**2026-12-06 사용자 요청(cpppj·dotnetpj·webpj·elecpj 공통).** 오른쪽 버튼을 쓸 수 없는 환경(터치스크린 등)을 위해 왼쪽 버튼을 오래 누르면 오른쪽 버튼과 똑같이 처리한다. 기본 켜짐, 기준 기본1.5초·0.5초 단위1.0~3.0초이며 설정은 메인 메뉴 Options에만 둔다. 대상은 ① 월드(편집·메타맵 포함) 객체 ② UI 오른쪽 클릭(버튼 도움말·생산 메뉴 아이콘 정보 등)이다. ③ 조각을 든 상태의 회전은 변환하지 않고 대체 방안을 따로 정한다(D11, [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)). 오른쪽 대상 위 왼쪽 누름은 판정 동안 보류했다가 뗄 때 실행한다(사용자 수용). 규칙·키(`longPressRightClick`·`longPressRightClickMs` 제안)·대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md), cpppj 단위는 [CP-LPRC-1~5](LEFT_JOBS.md#long-press-right-click)이며 **cpppj 계약 확정(CP-LPRC-1~4) 뒤 착수**한다. R8 추가 요구로 두되 월드 대상은 R6 객체 메뉴 이식에, 메타맵은 R11에 의존한다.
+**2026-12-06 사용자 요청(cpppj·dotnetpj·webpj·elecpj 공통).** 오른쪽 버튼을 쓸 수 없는 환경(터치스크린 등)을 위해 왼쪽 버튼을 오래 누르면 오른쪽 버튼과 똑같이 처리한다. 기본 켜짐, 기준 기본1.5초·0.5초 단위1.0~3.0초이며 설정은 메인 메뉴 Options에만 둔다. 대상은 ① 월드(편집·메타맵 포함) 객체 ② UI 오른쪽 클릭(버튼 도움말·생산 메뉴 아이콘 정보 등)이다. ③ 조각을 든 상태의 회전은 변환하지 않으며, 그 대체 방안은 사용자가 나중에 결정해 알려 줄 때까지 보류한다(D11, [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)). 오른쪽 대상 위 왼쪽 누름은 판정 동안 보류했다가 뗄 때 실행한다(사용자 수용). 규칙·키(`longPressRightClick`·`longPressRightClickMs` 제안)·대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md), cpppj 단위는 [CP-LPRC-1~5](LEFT_JOBS.md#long-press-right-click)이며 **cpppj 계약 확정(CP-LPRC-1~4) 뒤 착수**한다. R8 추가 요구로 두되 월드 대상은 R6 객체 메뉴 이식에, 메타맵은 R11에 의존한다.
 
 - **DN 현황(2026-12-06 조사).** 마우스는 `ClientHostGame.cs:1097~1131` `PumpMouse`/`PushButton`이 프레임마다 `Mouse.GetState()`를 직전 값과 비교해 큐에 넣는다. 물리 상태를 직접 읽는 곳은 `ClientHostGame.cs:1135~1156` `Poll`·`ButtonGump.cs:231`·`ScrollGump.cs:177`·`ClientHostGame.EdgeScroll.cs:45~50`이다. UI 도움말 `GumpHelp.cs:54~62`(생산 HUD `ClientHostGame.ProductionDeck.cs:87`)·rightEvent `ButtonGump.cs:208`·오른쪽 태그 `ScrollingTextGumpWidgets.cs:147`·조각 회전 `HostSession.Cursor.cs:280~292`는 있다. 월드 오른쪽 클릭 → 객체 메뉴(cpp `UserInput.cpp:64~70`)와 메타맵(`ClientMetaPointerInput.cpp`)은 미이식이다. 메인 Options는 `HostPopupMenu.cs:77~176` `OpenOptions`이며 새 키는 `GetOr`로 기본값을 줘야 한다(`Get`은 키가 없으면 예외). 길게 누르기·터치 처리는 없다.
 
 - [ ] **DN-LPRC-1 설정·메인 Options(CP-LPRC-2 뒤).** CP와 같은 두 키를 `options.cfg`에서 읽고 정규화하며, `OpenOptions`에 토글·시간 하위 메뉴(1.0~3.0초, 현재값 체크)와 6개 언어 라벨을 넣는다. 완료 기준: 누락·잘못된 값 → 기본값, 저장·재실행 유지, CP가 쓴 `options.cfg`와 같은 해석 집중 검사. Reset All(15차) 이식 때 기본값 복귀를 함께 확인한다.
 - [ ] **DN-LPRC-2 입력 변환·UI 대상(CP-LPRC-3 뒤).** `PumpMouse` 층에 CP 계약의 보류·(가)~(다)와 폴링 일치(`Poll`·ButtonGump 캡처·ScrollGump·가장자리 스크롤)를 구현한다. UI 대상(도움말·rightEvent·오른쪽 태그), 조각 상태 제외, `UiScript` 합성 입력 제외를 연결한다. 완료 기준: 꺼짐일 때 사건열 불변, 짧은 클릭 결과 동일, 생산 HUD 아이콘 길게 누르기 → 도움말 실제 GUI 확인, 시간 경계 검사.
-- [ ] **DN-LPRC-3 월드·메타 대상(R6 객체 메뉴·R11 메타맵 이식 뒤).** 완료 기준: CP-LPRC-4의 대상 종류별 사례(유닛·사제·신전·워크샾·제단·다리·거주 구역·간헐천·스톰 크리스탈·비석·편집 모드 객체)에서 길게 누른 결과가 오른쪽 클릭과 같고, 메타맵은 R11 실제 LAN 범위에서 확인한다.
-- [ ] **DN-LPRC-4 조각 회전 대체(D11 결정·CP-LPRC-5 뒤).** 완료 기준은 [공통 계약 5절](docs/long-press-right-click-20261206.md#d11)과 같다.
+- [ ] **DN-LPRC-3 월드·메타 대상(R6 객체 메뉴·R11 메타맵 이식 뒤).** 완료 기준: CP-LPRC-4의 대상 종류별 사례(유닛·사제·신전·워크샾·제단·다리·거주 구역·에지 팜(섬 가장자리 풀숲, 정보 창 `Edge Farm`)·간헐천·스톰 크리스탈·비석·편집 모드 객체)에서 길게 누른 결과가 오른쪽 클릭과 같고, 메타맵은 R11 실제 LAN 범위에서 확인한다.
+- [ ] **DN-LPRC-4 조각 회전 대체(D11 보류 — 사용자 결정 통보·CP-LPRC-5 뒤).** 완료 기준은 [공통 계약 5절](docs/long-press-right-click-20261206.md#d11)과 같다.
 
 ## 1. 단계별 작업과 완료 기준
 
