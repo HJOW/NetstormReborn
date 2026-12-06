@@ -213,4 +213,48 @@ public sealed class ClientMetaPointerInputTests
         Assert.Equal(0, plays);
         Assert.Equal([0u], highlights);
     }
+
+    /// <summary>챌린지 전투 섬은 메뉴를 열고 소비한다.</summary>
+    [Fact]
+    public void DispatchMetaChallengeObject_BattleOpens()
+    {
+        var evt = new InputEvent(InputCode.LeftButton, 100, 200);
+        List<(uint Sid, InputEvent Event)> opens = [];
+        List<(uint Code, int X, int Y)> queued = [];
+        bool handled = ClientMetaPointerInput.DispatchMetaChallengeObject(evt, 0, 0, (e, force) => { Assert.Equal(0u, force); return 5; }, sid => sid == 5, _ => 90, 90, 91, (sid, e) => opens.Add((sid, e)), _ => { Assert.Fail("구역 읽기가 호출되면 안 된다"); return 0; }, _ => { Assert.Fail("구역 읽기가 호출되면 안 된다"); return 0; }, (code, x, y) => queued.Add((code, x, y)));
+        Assert.True(handled);
+        Assert.Equal([(5u, evt)], opens);
+        Assert.Empty(queued);
+    }
+
+    /// <summary>챌린지 구역 표식은 기록을 읽어 0x020000e8을 예약한다.</summary>
+    [Fact]
+    public void DispatchMetaChallengeObject_ZoneQueuesRecord()
+    {
+        var evt = new InputEvent(InputCode.LeftButton | InputCode.Control, 100, 200);
+        List<(uint Code, int X, int Y)> queued = [];
+        int opens = 0;
+        bool handled = ClientMetaPointerInput.DispatchMetaChallengeObject(evt, 1, 0, (e, force) => { Assert.Equal(1u, force); return 6; }, _ => true, _ => 91, 90, 91, (sid, e) => opens++, _ => 3, at => { Assert.Equal(432u, at); return 0x12345678; }, (code, x, y) => queued.Add((code, x, y)));
+        Assert.True(handled);
+        Assert.Equal(0, opens);
+        Assert.Single(queued);
+        Assert.Equal(ClientMetaPointerInput.MetaDescendCommand, queued[0].Code);
+        Assert.Equal(0, queued[0].X);
+        Assert.Equal(unchecked((int)0x12345678), queued[0].Y);
+    }
+
+    /// <summary>챌린지 일반 객체·무효 선택은 넘긴다.</summary>
+    [Theory]
+    [InlineData(0u, 92u)]
+    [InlineData(7u, 92u)]
+    public void DispatchMetaChallengeObject_OtherFallsThrough(uint sid, uint type)
+    {
+        var evt = new InputEvent(0x00010000u, 10, 20);
+        int opens = 0;
+        int queued = 0;
+        bool handled = ClientMetaPointerInput.DispatchMetaChallengeObject(evt, 0, 0, (e, force) => sid, id => id != 0, _ => type, 90, 91, (id, e) => opens++, _ => 0, _ => 0, (code, x, y) => queued++);
+        Assert.False(handled);
+        Assert.Equal(0, opens);
+        Assert.Equal(0, queued);
+    }
 }

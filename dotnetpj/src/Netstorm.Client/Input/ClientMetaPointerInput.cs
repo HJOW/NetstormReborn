@@ -130,6 +130,60 @@ public static class ClientMetaPointerInput
         return true;
     }
 
+    /// <summary>구역 기록 조회 예약 명령(querydecendtochallevel)이다.</summary>
+    /// <remarks>사용법은 챌린지 구역 표식 클릭 때 큐에 넣는다. cpppj client/GameMenuCommands.cpp의 querydecendtochallevel과 같은 값이며 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public const uint MetaDescendCommand = 0x020000e8u;
+
+    /// <summary>원문 챌린지 객체 클릭 분배다.</summary>
+    /// <param name="evt">이번 클릭 사건이다.</param>
+    /// <param name="special">현재 특수 추상 값이다.</param>
+    /// <param name="editor">현재 편집 모드이며 0이 아니면 강제한다.</param>
+    /// <param name="pick">Ctrl 강제·특수/편집을 반영한 실제 객체 선택이다.</param>
+    /// <param name="valid">실제 SID 물리 범위 판정이다.</param>
+    /// <param name="readType">객체 원문 +10의 1바이트 종류 읽기다.</param>
+    /// <param name="battleType">현재 전투 섬 종류 값이다.</param>
+    /// <param name="zoneType">현재 구역 표식 종류 값이다.</param>
+    /// <param name="open">현재 객체 메뉴 열기다.</param>
+    /// <param name="readWord">객체 원문 +0xc의 2바이트 읽기다.</param>
+    /// <param name="readZoneRecord">구역 기록의 실제 DWORD 읽기다.</param>
+    /// <param name="pushCommand">같은 실제 입력 FIFO 예약이다.</param>
+    /// <returns>전투·구역이면 소비하므로 참, 아니면 거짓이다.</returns>
+    /// <remarks>사용법은 챌린지 모드에서 모드 분배 뒤 호출한다. 전투 섬은 메뉴를 열고, 구역 표식은 기록을 읽어 0x020000e8을 x=0·y=값으로 예약한다. 그 밖은 거짓을 돌려 항해·일반 선택으로 넘긴다. cpppj client/ClientMetaPointerInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool DispatchMetaChallengeObject(InputEvent evt, uint special, uint editor, Func<InputEvent, uint, uint> pick, Func<uint, bool> valid, Func<uint, uint> readType, uint battleType, uint zoneType, Action<uint, InputEvent> open, Func<uint, uint> readWord, Func<uint, uint> readZoneRecord, Action<uint, int, int> pushCommand)
+    {
+        ArgumentNullException.ThrowIfNull(pick);
+        ArgumentNullException.ThrowIfNull(valid);
+        ArgumentNullException.ThrowIfNull(readType);
+        ArgumentNullException.ThrowIfNull(open);
+        ArgumentNullException.ThrowIfNull(readWord);
+        ArgumentNullException.ThrowIfNull(readZoneRecord);
+        ArgumentNullException.ThrowIfNull(pushCommand);
+        bool control = (evt.Code & InputCode.Control) != 0;
+        uint force = control && (special != 0 || editor != 0) ? 1u : 0u;
+        uint sid = pick(evt, force);
+        if (!valid(sid))
+        {
+            return false;
+        }
+
+        uint type = readType(sid);
+        if (type == battleType)
+        {
+            open(sid, evt);
+            return true;
+        }
+
+        if (type == zoneType)
+        {
+            uint at = unchecked(readWord(sid) * 144u);
+            uint record = readZoneRecord(at);
+            pushCommand(MetaDescendCommand, 0, unchecked((int)record));
+            return true;
+        }
+
+        return false;
+    }
+
     /// <summary>원문 Poll의 현재 이동 강조·실제 활성 커서 갱신이다.</summary>
     /// <param name="pointer">현재 폴링 사건이다.</param>
     /// <param name="lockDepth">조각을 든 깊이이며 0이면 미리보기가 없다.</param>
