@@ -69,4 +69,58 @@ public sealed class BitmapFontTests
         GumpTextDraw.DrawBitmapGlyphText("NetStorm\0"u8, font, new(2, 2), new(6, 0, 255, 0, 0, 0, 1, 1), hooks); Assert.True(pixels.Count(p => p == 255) > 40);
         Assert.Throws<ArgumentException>(() => WindowsBitmapFont.Generate("Arial", 0, 700, FontStyle.Normal));
     }
+
+    /// <summary>전체 캐시를 먼저 비우고 7칸·원문 순서대로 다시 읽는다.</summary>
+    [Fact]
+    public void RebuildClearsCacheAndRegeneratesInOriginalOrder()
+    {
+        var generated = new List<(string, int, int, FontStyle)>(); BitmapFont font = GumpFontFixture.PixelFont();
+        var fonts = new FontStore(_ => null, "Arial", (face, height, weight, style) => { generated.Add((face, height, weight, style)); return font; });
+        Assert.Same(font, fonts.Get(0, FontStyle.Normal));
+        Assert.Single(generated);
+        fonts.Rebuild("Galmuri");
+        Assert.Equal(1 + 18, generated.Count);
+        var expected = new List<(string, int, int, FontStyle)>();
+        int[] heights = [14, 13, 0, 20, 48, 14, 12];
+        int[] weights = [700, 0, 0, 700, 0, 0, 0];
+        foreach (int slot in new int[] { 0, 1, 2, 3, 4, 5, 6 })
+        {
+            foreach (FontStyle style in new FontStyle[] { FontStyle.Normal, FontStyle.Italic, FontStyle.Bold, FontStyle.Underline, FontStyle.Strikeout })
+            {
+                if (!FontStore.Available(slot, style))
+                {
+                    continue;
+                }
+
+                string face = slot == 1 ? "Courier New" : "Galmuri";
+                int weight = style == FontStyle.Bold ? weights[slot] + (slot == 0 ? 100 : 700) : weights[slot];
+                expected.Add((face, heights[slot], weight, style));
+            }
+        }
+
+        Assert.Equal(expected, generated.GetRange(1, 18));
+        Assert.Same(font, fonts.Get(0, FontStyle.Normal));
+        Assert.Equal(1 + 18, generated.Count);
+        Assert.Equal("Galmuri", fonts.CurrentFace);
+    }
+
+    /// <summary>null은 Arial이며 유효 빈 이름·NUL 뒤·31자 상한을 구별한다.</summary>
+    [Fact]
+    public void RebuildFaceSemantics()
+    {
+        BitmapFont font = GumpFontFixture.PixelFont();
+        var fonts = new FontStore(_ => null, "Old", (_, _, _, _) => font);
+        fonts.Rebuild(null);
+        Assert.Equal("d/!Arial.normal.14.700.chfnt", fonts.CachePath(0));
+        Assert.Equal("Arial", fonts.CurrentFace);
+        fonts.Rebuild(string.Empty);
+        Assert.Equal("d/!.normal.14.700.chfnt", fonts.CachePath(0));
+        Assert.Equal(string.Empty, fonts.CurrentFace);
+        fonts.Rebuild("Ab\0cd");
+        Assert.Equal("d/!Ab.normal.14.700.chfnt", fonts.CachePath(0));
+        Assert.Equal("Ab", fonts.CurrentFace);
+        string longFace = new('x', 40);
+        fonts.Rebuild(longFace);
+        Assert.Equal(new string('x', 31), fonts.CurrentFace);
+    }
 }

@@ -1,4 +1,6 @@
 // 일반 입력의 글꼴/음질 변경을 기존 현재 캐시·Config·장치 수명에 전달한다.
+using Netstorm.Client.Display;
+
 namespace Netstorm.Client.Input;
 
 // Guide/Gump/공통 release 뒤이며 Console·정지 앞인 두 명령이다.
@@ -56,6 +58,19 @@ public static class PresentationCommandInput
     /// <returns>두 명령 중 하나면 참이다.</returns>
     /// <remarks>사용법은 일반 입력 분배에서 분류 때 호출한다. 원문처럼 마스크 없이 정확한 일반 명령 DWORD를 구별하며 키·다른 명령의 하위 BYTE와 혼동하지 않는다. cpppj PresentationCommandInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     public static bool IsPresentationCommand(uint code) => code == ChangeFontFaceCommand || code == ChangeSoundQualityCommand;
+
+    /// <summary>기존 FontStore가 글리프를 파기하기 전에 host Renderer의 주소 캐시를 명시 반납한다.</summary>
+    /// <param name="fonts">기존 글꼴 참조를 유지한 채 캐시를 다시 만드는 실제 소유자다.</param>
+    /// <param name="renderer">글리프 셰이프 주소로 저장한 압축 해제 이미지의 현재 소비자다.</param>
+    /// <param name="face">요청한 글꼴 이름이다.</param>
+    /// <remarks>사용법은 글꼴 변경 확정 때 호출한다. 이전 글리프 주소가 재사용되기 전에 표시 캐시를 반납하고 같은 FontStore를 재생성한다. 원문에는 없는 호스트 표시 캐시의 수명 처리다. cpppj PresentationCommandInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static void RebuildPresentationFonts(FontStore fonts, Renderer renderer, string? face)
+    {
+        ArgumentNullException.ThrowIfNull(fonts);
+        ArgumentNullException.ThrowIfNull(renderer);
+        renderer.ClearDecodedImages();
+        fonts.Rebuild(face);
+    }
 
     /// <summary>도달한 분기의 누락만 명시 오류로 거부한다.</summary>
     /// <typeparam name="T">요구할 대리자 종류다.</typeparam>

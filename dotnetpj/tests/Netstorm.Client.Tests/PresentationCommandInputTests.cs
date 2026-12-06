@@ -1,4 +1,6 @@
+using Netstorm.Client.Display;
 using Netstorm.Client.Input;
+using Netstorm.Tests;
 
 // 원문 두 이름의 명령값과 분류를 검사한다.
 namespace Netstorm.Client.Tests;
@@ -114,5 +116,28 @@ public sealed class PresentationCommandInputTests
     {
         Assert.Throws<InvalidOperationException>(() => PresentationCommandInput.DispatchPresentationCommandInput(new InputEvent(0x0200001bu, 0, 0), new PresentationCommandHooks()));
         Assert.Throws<InvalidOperationException>(() => PresentationCommandInput.DispatchPresentationCommandInput(new InputEvent(0x020000ddu, 0, 0), new PresentationCommandHooks()));
+    }
+
+    /// <summary>표시 캐시를 먼저 비우고 같은 저장소를 새 얼굴로 다시 읽는다.</summary>
+    [Fact]
+    public void RebuildClearsRendererAndFonts()
+    {
+        BitmapFont font = GumpFontFixture.PixelFont();
+        var fonts = new FontStore(_ => null, "Old", (_, _, _, _) => font);
+        var renderer = new Renderer(640, 480);
+        PresentationCommandInput.RebuildPresentationFonts(fonts, renderer, "Galmuri");
+        Assert.Equal("Galmuri", fonts.CurrentFace);
+        Assert.Equal("d/!Galmuri.normal.14.700.chfnt", fonts.CachePath(0));
+    }
+
+    /// <summary>미연결 저장소·표시기는 요구 시점에 거부한다.</summary>
+    [Fact]
+    public void MissingRebuildTargetThrows()
+    {
+        BitmapFont font = GumpFontFixture.PixelFont();
+        var fonts = new FontStore(_ => null, "Old", (_, _, _, _) => font);
+        var renderer = new Renderer(640, 480);
+        Assert.Throws<ArgumentNullException>(() => PresentationCommandInput.RebuildPresentationFonts(null!, renderer, "X"));
+        Assert.Throws<ArgumentNullException>(() => PresentationCommandInput.RebuildPresentationFonts(fonts, null!, "X"));
     }
 }

@@ -115,9 +115,12 @@ public sealed class FontStore
     /// <summary>캐시가 없거나 손상됐을 때 원본 GDI와 같은 메모리 글꼴을 생성하는 플랫폼 경계.</summary>
     private readonly Func<string, int, int, FontStyle, BitmapFont> _generate;
     /// <summary>설정의 fontFaceName. 빈 값은 Arial이다.</summary>
-    private readonly string _face;
+    private string _face;
     /// <summary>7슬롯×5스타일의 안정된 글꼴 참조.</summary>
     private readonly BitmapFont?[,] _fonts = new BitmapFont?[7, 5];
+    /// <summary>005accd8의 현재 요청 이름이다. GDI가 대신 고른 물리 글꼴 이름과 구별한다.</summary>
+    /// <remarks>사용법은 설정 기록 때 읽는다. 생성/캐시가 모두 자연 반환한 뒤에만 바뀐다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public string CurrentFace { get; private set; } = string.Empty;
 
     /// <summary>읽기/생성 경계를 빌린다. 생성 결과를 원본 캐시에 쓰지 않는다.</summary>
     public FontStore(Func<string, byte[]?> read, string face, Func<string, int, int, FontStyle, BitmapFont> generate)
@@ -148,5 +151,35 @@ public sealed class FontStore
             _fonts[slot, index] = font;
         }
         return font;
+    }
+
+    /// <summary>모든 이전 글리프를 먼저 반납하고 같은 저장소 참조 아래 18개 유효 캐시를 원문 순서로 다시 읽는다.</summary>
+    /// <param name="face">요청한 글꼴 이름이다. null은 Arial이며 유효 빈 이름은 null과 다르다.</param>
+    /// <remarks>사용법은 글꼴 변경 진입 때 호출한다. 원문 4a39f0도 7칸 전체 Clear를 새 글꼴 생성보다 먼저 수행한다. cpppj BitmapFont.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public void Rebuild(string? face)
+    {
+        Array.Clear(_fonts);
+        if (face is null)
+        {
+            _face = "Arial";
+        }
+        else
+        {
+            int end = face.IndexOf('\0');
+            _face = end < 0 ? face : face.Substring(0, end);
+        }
+
+        foreach (int slot in new int[] { 0, 1, 2, 3, 4, 5, 6 })
+        {
+            foreach (FontStyle style in new FontStyle[] { FontStyle.Normal, FontStyle.Italic, FontStyle.Bold, FontStyle.Underline, FontStyle.Strikeout })
+            {
+                if (Available(slot, style))
+                {
+                    _ = Get(slot, style);
+                }
+            }
+        }
+
+        CurrentFace = _face.Length <= 31 ? _face : _face.Substring(0, 31);
     }
 }
