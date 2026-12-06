@@ -75,6 +75,17 @@ test('Uber HUD 장치 누락: 필수 실제 장치 없이는 만들지 않는다
     assert.throws(() => new ClientUberHud(root, {}), /Uber HUD/u); assert.throws(() => new ClientUberHud(null, {}), /Uber HUD/u); root.dispose();
 });
 
+// 실제 기존 트리/자식을 죽이고 새 토큰으로 교체하며 반복 도킹과 최종 정리가 같은 owner에서 동작한다.
+test('Uber HUD 재생성은 같은 Client Gump의 옛 루트·자식을 반납하고 새 루트로 도킹한다', () => {
+    const { root, hud } = scene(); const first = hud.install(), old = hud.node(), children = [old.vertical, old.minimapDivider, old.chatDivider, old.minimap, old.production];
+    const second = hud.recreateForState(); assert.notEqual(second, first); assert.equal(root.node(first), null);
+    // 삭제된 모든 실제 자식 토큰을 확인한다.
+    for (const child of children) assert.equal(root.node(child), null);
+    assert.equal(root.createState().entries[0], second); assert.equal(hud.token, second); assert.ok(hud.node() instanceof UberRootNode);
+    hud.dockForWorld(); assert.deepEqual({ ...hud.mapView() }, { left: 85, top: 0, right: 1024, bottom: 768 });
+    const third = hud.recreateForState(); assert.notEqual(third, second); assert.equal(root.node(second), null); hud.dockForWorld(); hud.close(); root.dispose();
+});
+
 // State7 생성과 Ready 뒤 도킹 사이에 실제 자식의 정체·수명을 보존하고 중복 연결을 구별한다.
 test('Uber HUD 두 단계 수명: 생성은 World 후처리를 미루고 최초 도킹은 같은 자식을 재사용한다', () => {
     const { root, hud, calls } = scene();

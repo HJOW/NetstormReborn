@@ -16,6 +16,7 @@ import { HtmlWindowGumpNode } from '../../webpj/www/ui/html-window-gump.js';
 import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { installNativeLoginPacketReceivers } from '../src/network/native-login-packet-receivers.js'; // 같은 실제 World에서 장기 F의 현재 Session/예외 pin을 검증한다.
+import { installClientMetaBattleOptionsReceiver } from '../src/network/client-meta-battle-options.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
 // 같은 제품 main의 TCP/포트와 실제 패키지 구문 검증기만 제공한다.
@@ -166,4 +167,17 @@ test('Native 고정 Login F는 실제 현재 Session/전체 Runtime을 빌리고
     assert.throws(() => fixed.invoke(9, null, Uint8Array.of(1, 0x84, 8, 0, 1, 0, 0, 0)), /실제 현재 Login 미연결/u); assert.equal(game.runtimeCallActive(fort.session()), false); assert.equal(app._campaignWorld, fort);
     assert.throws(() => alliance.invoke(9, null, Uint8Array.of(1, 0x78, 6, 0, 1, 2)), /동맹 통지의 실제 MessageBoard 미연결/u); // CPP localLogin.reset 상태도 동맹 본문 뒤 이 UI 위치에서 실패한다.
     const players = app._clientPlayers.records(), view = new DataView(players.buffer, players.byteOffset, players.byteLength); assert.ok(view.getUint32(180 + 0x54, true) & 4); assert.ok(view.getUint32(360 + 0x54, true) & 2); assert.equal(game.runtimeCallActive(fort.session()), false); await s.finish();
+});
+
+test('현재 저장 전투의67h HUD 재생성은 실제 Gump 자식을 교체하고 같은 World를 보존한다', { timeout: 30000 }, async t => {
+    const s = await readyScene(t), { app, world } = s;
+    try {
+        assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 Ready 공개'), app), true);
+        const hud = app._campaignProduction.hud, root = app._clientGump, previous = hud.token, children = Object.values(hud.report().children); app._clientGameplay.battleOptionsOwner()[0xf] = 2;
+        const dispatch = world.session().sharedConnectionTransport().dispatch; installClientMetaBattleOptionsReceiver(s.network.client(), dispatch); app._clientLocal.savedGame().value = true; // 실제 Ready 뒤 저장 전투의 선택 조건만 독립 입력으로 둔다.
+        dispatch.snapshotReceiver(0x67).invoke(9, null, Uint8Array.of(1, 0x67, 7, 0, 1, 0, 0)); assert.notEqual(hud.token, previous); assert.notEqual(app._campaignProduction.ui.token(), 0); assert.equal(app._clientGameplay.gameAux().refundPercent, 50); assert.equal(root.node(previous), null); assert.equal(root.createState().entries[0], hud.token); assert.equal(app._campaignWorld, world);
+        // 실제 기존 자식이 모두 삭제되고 새 HUD가 같은 루트에 도킹되는지 확인한다.
+        for (const child of children) assert.equal(root.node(child), null);
+        hud.dockForWorld(); assert.ok(hud.node().production); assert.ok(hud.node().minimap);
+    } finally { await s.finish(); }
 });

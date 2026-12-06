@@ -6,9 +6,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-06 E1791)
+### 0.1 현재 값 (2026-12-06 E1792)
 
-**사용자 목표 재개 — E1791 메타67h 하위:** `EL-9e1c3b2a`의 같은 현재 CS/전투·자기 기록과 음향 뒤 길이/필드 재조회·DWORD/남은 BYTE 복사·조건부 NSInfo를 이식했다. CPP39사례의 이전/현재 CS·packet·부분 실패 전체3,174,472BYTE가 일치하며 관련 Electron53·Node22 집중40·웹9·양쪽 lint가 통과했다. 제품67h 등록/공통87BYTE 옵션 부모 완료로 합산하지 않는다. 다음 E1792는 b2b의 장기 Client67h 공통 부모와 현재 UI 결선이며 이후 c3b3의 Native 기본표/Front 대여·두 Ready를 잇는다. 정기 Electron·웹 Node26/22도 E1792다. 원본/CD·다른 채팅 변경 보존·push 금지와 공격/포획·희생·승리 제한을 유지한다. [E1791](docs/elecpj-native-meta-battle-options-1791-20261206.md)
+**사용자 목표 재개 — E1792 Client67h:** `EL-9e1c3b2b`의 현재87BYTE/CS·범위·비용·환불·선택 NSInfo/HUD 부모와 고정F/observer 보존을 연결했다. CPP32사례 전체 BYTE·관련 Electron93·웹34·Node22 집중34·양쪽 lint/빌드와 정기 Electron1,570·웹 Node26/22 각7,178이 통과했다. 웹 첫 전체의 대응표2건 실패는 E1789 공통 동맹 모듈의 대응 누락을 보완하고 재시험했다. 추가 재현한 HUD 생성 예외 뒤 옛 루트 Kill 오류는 새 `c3b2c`에 남겨 상위 c3b2를 닫지 않았다. 다음 E1793에서 이 부분 실패 반납을 먼저 수정한 뒤 c3b3 기본표/Front 대여·c3c 두 Ready를 잇는다. 원본/CD·다른 채팅 변경 보존·push 금지와 공격/포획·희생·승리 제한을 유지한다. [E1792](docs/elecpj-client-meta-battle-options-1792-20261206.md)
 
 **2026-12-05~06 사용자 목표 재개(E1760~E1772):** 남은 작업을 단위별 구현·검증·문서·커밋으로 진행해 LAN 대기실 진입(E1760~E1762)과 일반 전투 시작 앞단(E1763~E1772)을 이었다. 묶음별 완료/남음은 아래 ‘현재 LAN 경계’, 하위 체크는 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절에 있다.
 
@@ -27,15 +27,15 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | --- | --- |
 | cpppj | 제품1448 `36f16c42a`; 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료(3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0. 제외153행은 Electron 범위로 추적한다. |
-| Electron 대응표 | 213행: port106·adapt25·partial8·todo61·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹5,930,179바이트(E1789, Git 추적); Electron6,852,774바이트(E1789, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
+| Electron 대응표 | 213행: port106·adapt25·partial9·todo60·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
+| 번들·자료 | 웹5,930,587바이트(E1792, Git 추적); Electron6,853,712바이트(E1792, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
 | 공유 경계 | 57파일·직접 throw29곳/15파일. 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E1789 | 1,495/1,495, 476.6703352초 | E1792 |
-| 웹 Node26 E1788, v26.13.0 | 7,177/7,177, 919.5706638초 | E1792 |
-| 웹 Node22 E1784, v22.23.5 | 7,177/7,177, 515.8075494초 | E1792 |
+| Electron 전체 E1792 | 1,570/1,570, 439.41571초 | E1795 |
+| 웹 Node26 E1792, v26.13.0 | 7,178/7,178, 537.0963155초 | E1796 |
+| 웹 Node22 E1792, v22.23.5 | 7,178/7,178, 633.9250146초 | E1800 |
 | 고정 시각 Chromium E1786 | 4/4(1.9분), 세 화면비0픽셀·90/130프레임 덤프 허용 밖 차이0 | 공유 화면/프레임 변경 때 |
 
 위 최신 전체 검사는 실패·취소·미실행·todo0이다. 실패 뒤 재시험(E1762 Electron 첫 전체 등)은 정기 완료로 합산하지 않았다. 그 상세는 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절, 예전 전체 e2e 부하 관측·옵트인 결과는 [E1759 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261205-through-wb04-e1759) 0.1에 있다. 최신 집중 검사와 범위를 혼동하지 않는다.
@@ -44,8 +44,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-1. **재개 순서 — EL-9e1 장기 Client67h/수신 활성화(E1792부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
-   1. `EL-9e1c3b2b` 장기 Client67h 공통 부모 — c3b1의14F/15행·현재 Session API(E1789)와 메타 CS 옵션 하위 b2a(E1791)를 완료했다. CPP `ReceiveClientMetaBattleOptions`의 현재87BYTE/CS·옵션 갱신/HUD 부모를 연결한다. 이어 c3b3에서 실제 제품 기본표·Front 대여를 연결하고 c3c의 전체 TCP 지연 수신/두 Ready·반납을 확인한다. 지연/고정 F 검사를 약화하지 않는다.
+1. **재개 순서 — EL-9e1 HUD 예외 반납/수신 활성화(E1793부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
+   1. `EL-9e1c3b2c` HUD 예외 반납 — b2b의 장기 Client67h/현재 UI는 E1792 완료다. 생성 예외 뒤 현재 등록0번/부분 자식과 호스트 HUD 별칭을 반납하고 첫 예외를 보존한다. 이어 c3b3에서14F+67h 제품 기본표/Front의 같은 F 대여를 연결하고 c3c의 전체 TCP 지연 수신/두 Ready·반납을 확인한다. 지연/고정 F 검사를 약화하지 않는다.
    2. `EL-9e1c2c4b2` 제품 입력 — JoinTestBattle의 Native 현재7/실제 Source와 ViewMeta/next19를 연결한다. Native 준비/전체 저장·직접 Join API(c4a/b1)는 E1775~E1776 완료, 일반 제품 부모 c2d는 E1787 완료다. 현재 TCP 수신의 선행인 c3를 먼저 닫고 c4b2/c1b를 진행하며 ViewMeta 장면은9d와 함께 닫는다.
    3. `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음). 저장 관찰/guard·복구 거래는 e2c/3에 남는다.
 2. **이후 LAN:** EL-9d 메타19/28~33·투영/표시, EL-9e2~3 저장/재접속을 진행한다. 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)도 닫는다. EL-9f 행별 판정·EL-9g 실물 검증은 각 소비자와 함께 진행한다.
@@ -103,7 +103,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 ### 0.5 단위 착수와 종료
 
 1. AGENTS.md와 공통·dotnetpj·이 문서를 읽고 Git 상태·원격 변경을 확인한다. 같은 작업 트리의 다른 세션 변경을 고려해 파일명을 지정해 stage한다.
-2. webpj는 대응표 검사와 기준선 뒤 변경을, elecpj는 `npm --prefix elecpj run port-map`·`run boundaries`를 확인한다. 경계 표지/오류가 있는 웹 소스가 바뀌면 판정 후 `node elecpj/tools/feature-boundaries.mjs --write`로 목록/정규화 해시를 갱신한다. 3.1절·7.4절의 순서와 선행 조건에 맞춰 기준선 cpppj 코드, 기존 시험, fixture, 단위 문서를 읽는다. 큰 단위는 공개 API 경계로 나눈다.
+2. `webpj/www`에 모듈을 새로 추가/분리했으면 Electron 작업 중에도 웹 대응표의 모듈 완전성을 집중 검사한다(E1792의 E1789 동맹 모듈 누락 교정). webpj는 대응표 검사와 기준선 뒤 변경을, elecpj는 `npm --prefix elecpj run port-map`·`run boundaries`를 확인한다. 경계 표지/오류가 있는 웹 소스가 바뀌면 판정 후 `node elecpj/tools/feature-boundaries.mjs --write`로 목록/정규화 해시를 갱신한다. 3.1절·7.4절의 순서와 선행 조건에 맞춰 기준선 cpppj 코드, 기존 시험, fixture, 단위 문서를 읽는다. 큰 단위는 공개 API 경계로 나눈다.
 3. 원본/클론·오라클 수집·별도 창 실행(**elecpj 창 실행 포함**)에는 AGENTS.md의 확인·예외 규칙을 적용한다. webpj·elecpj 이식에는 디컴파일 소스 분석이 필요 없다.
 4. 단위 문서에 근거 커밋·fixture/오라클·검사·실패와 교정·미연결 경계를 기록한다. 대응표(webpj는 web·base·status·메모, elecpj는 elec·base·status·note)와 해당 manifest를 갱신한다. 현행 인계에는 현재 값·다음 작업·검증과 해당 체크만 갱신하고 완료 항목 상세는 정리 때 이관한다.
 5. 각 작업 단위마다 집중 검사와 연관 검사를 수행한다. 실제 창 도구와 무거운 전체 회귀도 서로 순차 실행한다(E1696). **elecpj를 바꾸거나 공유 소스를 바꾼 단위는 집중·연관 검사와 lint를 통과시키며, Electron 전체는 완료 단위3회당1회만 수행한다(2026-12-04 사용자 지시). 최신 결과와 다음 정기 차수는 0.1절 표에서만 갱신한다. 실패 재시험은 별도 정기 회차로 합산하지 않는다.** HJOW-Athlon에서는 완료된 작업 단위 4회마다 Node v26 전체 회귀를, 8회마다 Node v22 전체 회귀를 순차로 수행한다(동시 실행 금지). 다른 PC에서는 사용 가능한 최신 Node로 4회마다 전체 회귀를 수행하되, DESKTOP-HJOW처럼 10분 넘게 걸리는 전체 회귀가 어려운 PC에서는 다음 단위로 넘긴다는 기록을 남긴다. 신호 NaN 비트 대조 시험은 맨 위에 `import './nan-exact.mjs'`를 둔다(2026-11-19 사용자 지시).
@@ -188,6 +188,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E1789 | Native 로그인14F/15행·27h observer·현재 Session/Runtime pin API와 동맹 공통 본문. CPP45행·새 집중6/실제 Runtime1·관련 Electron35·웹71·Node22 집중7·lint/빌드 통과. 제품 기본표/Front 대여는67h를 선행한 c3b2~3에 남음. [근거](docs/elecpj-native-login-receivers-1789-20261206.md) |
 | E1790 | Native CPP 관측 코드의 컴파일 CRLF BYTE/소스 SHA를 Git 인덱스에도 보존. 실제 재수집45행·13,415BYTE 동일, Native 집중6 통과. 게임/fixture/번들은 그대로이며 정기 차수 E1792 유지. [근거](docs/elecpj-native-login-source-bytes-1790-20261206.md) |
 | E1791 | 메타67h 현재 CS 하위·음향 뒤 필드 재조회/겹친 복사·NSInfo. CPP39사례 전체3,174,472BYTE·관련 Electron53·Node22 집중40·웹9·양쪽 lint 통과. 제품 공통67h는 b2b/3에 남음. [근거](docs/elecpj-native-meta-battle-options-1791-20261206.md) |
+| E1792 | 장기 Client67h의87BYTE/CS·범위/비용/환불·현재 UI와 observer 보존. CPP32·관련93·Node22 집중34·웹34·lint/빌드, 정기 Electron1,570·웹 Node26/22 각7,178 통과. 첫 웹 전체 대응표2실패는 동맹 모듈 대응을 보완해 재시험. 추가 HUD 예외 반납은 c3b2c에 남음. [근거](docs/elecpj-client-meta-battle-options-1792-20261206.md) |
 
 ## 3. webpj 남은 작업과 실행 순서
 
@@ -279,7 +280,7 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
 ### 3.6 cpppj 변경 재반영
 
 대응표 검사에서 행 base 이후 변경을 확인한다. ① 웹 영향 없음, ② 웹 재반영, ③ 해당 소비 단계에서 처리로 판정하고, 근거를 대응표와 단위 문서에 기록한다. **elecpj 신설 뒤로는 같은 행에 elecpj 판정을 따로 남긴다**: 웹에서 ①인 LAN·Edit 변경도 elecpj에는 반영 대상일 수 있으므로, elecpj 판정은 해당 EL 단계(LAN은 EL-9f, Edit은 EL-8)의 단위 문서에 적는다.
-- **현재 재검사(2026-12-06 정리):** CP1448의 영역 reader/Session 변경2행은 E1774에서 판정·반영했다. 웹1,160행/오류0·port275/session732·partial/todo0. base 이후 변경4행은 모두 제외 분류의① 자동 기록이며 새 판정 필요0행, 대응표 밖48파일이다. Electron211행도 원천과 일치한다. Electron 도구는 base 신선도를 검사하지 않으므로 새로운 CPP 변경은 별도 감사한다.
+- **현재 재검사(2026-12-06 정리):** CP1448의 영역 reader/Session 변경2행은 E1774에서 판정·반영했다. 웹1,160행/오류0·port275/session732·partial/todo0. base 이후 변경4행은 모두 제외 분류의① 자동 기록이며 새 판정 필요0행, 대응표 밖48파일이다. Electron213행도 원천과 일치한다. Electron 도구는 base 신선도를 검사하지 않으므로 새로운 CPP 변경은 별도 감사한다.
 - **CP1447 판정 완료(E1731):** `ClientCampaignTransport` 웹①·EL②(기존 strict compact 보정), `RawCampaignLifetimeBindings` 웹①·EL②(기존 E1215 같은 VT50c9f0 공통 삭제), `RawCampaignSession` 웹②·EL②(공유 상세 진단). 세 행 base를 `798369eb4`로 올렸다. 실제 메타 장면·교차 접속/종료는 EL-9d/g에 남긴다. [행별 근거](docs/webpj-cpp1447-audit-1731-20261205.md)
 - **대응표 밖48파일:** 모드 단독/관리10·LAN14·진단8·기존 판정14·메뉴 RGB2파일이다. LAN14파일(7쌍)은 `ModLanSnapshot`·`ModLanAdmission`·`ModLanBattle`·`LanBattleRoutes`·`LanRecoveryCapsule`·`LanRecoveryStore`·`ClientLanRecovery`이며 EL-9f2에서 완료/미완료를 구분한다. 다음 재기준선 전까지 기존 완료율 분모에 섞지 않는다.
 - E1511의20행/제외13행, 메뉴/로딩/언어/출력 등의 지난 판정과 E1721 시점 대표 cpp/헤더 base 표기 차이는 [E1759 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261205-through-wb04-e1759) 3.6절과 [기존 근거](docs/webpj-cpp-delta-20261201.md)에 보존했다.
@@ -586,7 +587,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
             - [x] EL-9e1c3b1 고정14F/15행·현재 Session API(E1789) — CPP45행의 등록/대여·NoWorld/27h observer·Player52h/거부와 실제 제품 Runtime pin·예외/State6 복귀 뒤 새 Session/동맹 부분 실패를 확인했다. 제품 기본표 자동 활성화는 포함하지 않는다. [근거](docs/elecpj-native-login-receivers-1789-20261206.md)
             - [ ] EL-9e1c3b2 장기 Client67h — CPP의 같은 현재 BattleOptions/CS·옵션 갱신/HUD를 실제 Client 전역 F로 연결한다. 완료 기준: 실제 현재 전역/부분 실패/NoWorld·메타/일반 모드와 CPP 관측 일치.
               - [x] EL-9e1c3b2a 메타 CS 옵션 하위(E1791) — CPP39사례의 현재/이전 CS·음향 뒤 길이/필드/기록·겹침/DWORD/부분 실패와 NSInfo 전체 관측이 일치한다. 관련53·Node22 집중40·웹9·lint 통과. [근거](docs/elecpj-native-meta-battle-options-1791-20261206.md)
-              - [ ] EL-9e1c3b2b Client 공통87BYTE/현재 UI — 같은 전역 옵션·CS/메타 하위·범위·TYPE 비용·환불·선택 HUD를 실제 Client67h F에 연결한다. 완료 기준: NoWorld/일반/메타·실제 현재 UI·부분 실패와 CPP 공개 관측 일치.
+              - [x] EL-9e1c3b2b Client 공통87BYTE/현재 UI(E1792) — 실제 장기67h F·현재 CS/범위/비용/환불·선택 UI를 연결했다. CPP32사례 전체 BYTE/부분 실패와 실제 Ready 뒤 HUD 교체·같은 World를 대조했다. 관련93·웹34·Node22 집중34·lint/빌드·정기 Electron1,570·웹 Node26/22 각7,178 통과. [근거](docs/elecpj-client-meta-battle-options-1792-20261206.md)
+              - [ ] EL-9e1c3b2c HUD 부분 실패 반납 — E1792 추가 재현: 두 번째 미니맵 생성 장치의 `external child stop` 뒤 `root.dispose()`가 삭제된 옛 루트를 Kill해 `Gump 삭제 토큰/저장소 없음`이 난다(현재 등록 루트8). 현재 등록0번·부분 생성 자식과 호스트 HUD 별칭을 반납하고 원래 예외를 보존하는지 검사한다. 다음 E1793에서 기본표 연결 전 우선 수정한다.
             - [ ] EL-9e1c3b3 실제 Front/기본표 활성화 — b1/b2의 같은 고정 F/metadata를 현재 전송의 기본표와 Front 대여에 연결한다. 완료 기준: 실제 TCP 지연 배송·이전 lease/World 반납 뒤 현재 본문과 전체 Login/예외 수명이 유지된다.
           - [ ] EL-9e1c3c 실제 두 World/Ready — c3b 뒤 같은 두 Client의 전체 Login·Player/시드/월드·Ready/HUD·일반 패킷과 반납을 대조한다. 실제 개발/배포 두 창은 e에서 마감한다.
       - [ ] EL-9e1d MOD 전투 — `ModLanBattle`와 같은 고정 구성/seed·오류/입장 정책을 연결한다(EL-9f2c). 완료 기준: 같은 실제 전투 소비자 관측 대조.

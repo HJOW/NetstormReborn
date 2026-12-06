@@ -69,7 +69,7 @@ export class ClientGumpRoot {
     // 반납 뒤 이전 입력·노드를 다시 빌리지 못하게 한다.
     #live() { if (this.#disposed) throw new Error('반납한 Client Gump 루트'); }
     // 현재 원본 루트 노드를 빌린다.
-    root() { this.#live(); return this.#nodes.get(this.#root); }
+    root() { this.#live(); return this.#nodes.get(this.#create.entries[0]); } // 재생성 중에도 원문처럼 현재 등록0번을 읽는다. 최종 교체 전의 삭제된 별칭을 쓰지 않는다.
     // 같은 원본 등록표를 빌린다.
     createState() { this.#live(); return this.#create; }
     // 같은 삭제·dialog 수명 전역을 빌린다.
@@ -192,7 +192,7 @@ export class ClientGumpRoot {
     // 파생 가상 부착이 있으면 같은 토큰으로 분배하고 없으면 실제 기본 본체를 호출한다.
     #attach(token, ...args) { const attacher = this.#attachers.get(token); return attacher ? attacher(token, ...args) : this.#tree.attach(token, ...args); }
     // 등록된 노드를 가상 부착으로 지정 부모에 연결한다. 부모를 생략하면 루트다.
-    attach(token, x, y, parent = this.#root, mode = 0) { this.#live(); this.#attach(token, x, y, parent, mode); }
+    attach(token, x, y, parent = this.#create.entries[0], mode = 0) { this.#live(); this.#attach(token, x, y, parent, mode); } // 새 루트 생성 중 자식도 같은 현재 등록0번에 붙인다.
     // 파생 부착 본체가 재분배 없이 같은 공통 기본 부착을 호출한다.
     attachBase(token, x, y, parent, mode, bits = {}) { this.#live(); this.#tree.attach(token, x, y, parent, mode, bits); }
     // 원본 Move가 Push 뒤 실제 파생 가상 부착을 사용한다.

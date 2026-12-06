@@ -21,7 +21,7 @@ export class ClientMinimap {
             token: (node) => {
                 let token = 0;
                 token = root.allocateDerived(node, (event, first, second) => self.#control.handle(token, event, first, second),
-                    (current, flags) => { root.lifetime().deleteScalar(current, flags); self.#control.release(current); },
+                    (current, flags) => { root.lifetime().deleteScalar(current, flags); self.#control.release(current); if (self.#token === current) self.#token = 0; }, // 실제 scalar 반납 때 같은 호스트 별칭도 해제해 다음 Uber 생성에서 재사용한다.
                     (current, x, y, parent, mode) => self.#control.attach(current, x, y, parent, mode), () => {}, (current) => self.#control.idle(current));
                 root.bindDraw(token, (current, target) => self.#control.draw(current, target));
                 return token;

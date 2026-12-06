@@ -118,6 +118,14 @@ export class ClientUberHud {
         this.#worldDocked = false;
         return this.#token;
     }
+    // 원문004c7880의 kill→cleanup→같은 공장 생성→임시 등록 해제→루트 교체다. 같은 Client Gump와 장치를 유지하며 World 도킹은 별도로 수행한다.
+    recreateForState() {
+        const root = this.#root, create = root.createState();
+        new UberRootGump(create, this.#hooks()).recreate();
+        this.#token = create.entries[0]; this.#previous = { width: create.screenWidth, height: create.screenHeight };
+        this.#worldDocked = false;
+        return this.#token;
+    }
     // 같은 생성물에 최초 World 도킹만 적용한다. 반복 Ready 통지는 자식·채팅 상태를 다시 만들거나 전환하지 않는다.
     dockForWorld() {
         if (!this.#token) throw new Error('World 도킹 전 Uber HUD 생성 필요');

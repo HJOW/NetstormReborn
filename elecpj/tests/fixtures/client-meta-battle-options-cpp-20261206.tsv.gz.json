@@ -1,0 +1,24 @@
+{
+  "kind": "CPP actual public Client67h NoWorld globals/options/all TYPE costs/full CS/partial failures",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 32,
+  "diagnostics": [
+    "ERROR in handleBattleOptions: battle 1 is not valid!"
+  ],
+  "sha256": "98553576c78c5017cc0d32aebd1d6d08317836a54b3fd9755d84c8323e50225e",
+  "rawSha256": "a191584759c8c2841c987936ea32a85c678701df7495f50896e455c945c6253a",
+  "rawBytes": 320864,
+  "executableSha256": "b8a9de9383fe1320f60371cc0f4e2c6e6489c4653fba3ceadbe80a5976162e64",
+  "sources": {
+    "cpppj/src/client/ClientMetaPacketReceivers.cpp": "498cff53d2fd1437c75bb44fe8f0fb74241d9fe92f28b3e1dca50003e1ca00e7",
+    "cpppj/src/client/NativeMetaBattleOptions.cpp": "6cbf310aeb710a7047c85547b147f5673c654150f73996fa31b5d7b80ff8fde4",
+    "cpppj/src/o/RawStateBattleOptions.cpp": "bd35ca47ce29331741ce3c73d1106ed4d93026e8ea15bc0bdff66f2fdadb0a7b",
+    "cpppj/src/o/RawMissionBattleOptions.cpp": "f78d5dda1ecda497f0e9fe1698d0a88ebc04ab65ea1f32365d7b8d67e88957e8",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/client-meta-battle-options-probe.cpp": "7cfb6e15beca032339aab83f14d00da17fd9d616ba99acb1b516b4c310f9c23a",
+    "elecpj/tools/client-meta-battle-options-oracle.mjs": "e66805f772ed3a5564b3903d755f47c159215c5ded6fdf9e15b4aad5a08e9a7e",
+    "elecpj/tools/client-meta-battle-options-oracle/CMakeLists.txt": "453693707bf95868f07c118c28e1f8e5a95b989794c451da65c67cd30ab436a2",
+    "elecpj/tests/client-meta-battle-options-support.mjs": "1593d911b76c6718bd198efbbcf6edc2cfa7301dd13ab7fa2e70baa7e65c7073"
+  }
+}

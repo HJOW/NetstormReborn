@@ -46,6 +46,33 @@ export function resetMissionBattleOptions(options) {
     INITIAL_OPTIONS.forEach((value, index) => { options[index] = value; });
 }
 
+// 현재 옵션과 float 비트 저장소만 빌려 공급 반경·제곱을 갱신한다. TYPE 표를 선검사하지 않아 Client 전역67h의 부분 효과 순서를 유지한다.
+export function updateMissionOptionSupplyRange(options, rangeTable, range, rangeSquared) {
+    const index = options[4];
+    if (index >= rangeTable.length) throw new RangeError('미션 범위 옵션 인덱스');
+    range.bits = storeX87(rangeTable[index]);
+    const low = floatOf(rangeTable[0]), high = floatOf(rangeTable[2]), current = floatOf(range.bits), candidate = high < current ? high : current;
+    if (low > candidate) range.bits = storeX87(rangeTable[0]);
+    else if (high < floatOf(range.bits)) range.bits = storeX87(rangeTable[2]);
+    // NaN 제곱은 이미 quiet인 피연산자 비트를 그대로 보존한다.
+    const value = floatOf(range.bits);
+    rangeSquared.bits = Number.isNaN(value) ? range.bits : floatBits(Math.fround(value * value));
+}
+
+// 현재87BYTE의 비용 선택만 조회한다. 다른 옵션·TYPE의 유효성은 선택 시점에 판단한다.
+export function missionOptionTypeCost(options) {
+    const index = options[0x10];
+    if (index >= TYPE_COSTS.length) throw new RangeError('미션 TYPE 비용 옵션 인덱스');
+    return TYPE_COSTS[index];
+}
+
+// 같은 현재 환불 선택을 원문 표의 DWORD 값으로 바꾼다.
+export function missionOptionRefundPercent(options) {
+    const index = options[0xf];
+    if (index >= VALUES.length) throw new RangeError('미션 파생값 옵션 인덱스');
+    return VALUES[index];
+}
+
 // 범위 밖 인덱스가 원본 스택/인접 전역을 읽는 손상 경로는 호스트의 명시 오류로 구분한다. (2026-11-08 WB04-E37)
 export class RawMissionBattleOptions {
     #state;
@@ -61,32 +88,17 @@ export class RawMissionBattleOptions {
     // 원본은 초기 선택값을 먼저 저장한다. NaN 에서 clamp/min/max 로 바꾸지 않는다.
     updateRange() {
         const state = this.#state;
-        const index = state.options[4];
-        if (index >= state.rangeTable.length) throw new RangeError('미션 범위 옵션 인덱스');
-        state.range.bits = storeX87(state.rangeTable[index]);
-        const low = floatOf(state.rangeTable[0]);
-        const high = floatOf(state.rangeTable[2]);
-        const current = floatOf(state.range.bits);
-        const candidate = high < current ? high : current;
-        if (low > candidate) state.range.bits = storeX87(state.rangeTable[0]);
-        else if (high < floatOf(state.range.bits)) state.range.bits = storeX87(state.rangeTable[2]);
-        // NaN 제곱은 피연산자 NaN(이미 quiet)을 보존한다.
-        const range = floatOf(state.range.bits);
-        state.rangeSquared.bits = Number.isNaN(range) ? state.range.bits : floatBits(Math.fround(range * range));
+        updateMissionOptionSupplyRange(state.options, state.rangeTable, state.range, state.rangeSquared);
     }
 
     // 옵션 BYTE 는 호출 때마다 같은 원문에서 읽는다.
     typeCost() {
-        const index = this.#state.options[0x10];
-        if (index >= TYPE_COSTS.length) throw new RangeError('미션 TYPE 비용 옵션 인덱스');
-        return TYPE_COSTS[index];
+        return missionOptionTypeCost(this.#state.options);
     }
 
     // 이후 설정 변경을 이전 파생값 캐시로 가리지 않는다.
     currentValue() {
-        const index = this.#state.options[0xf];
-        if (index >= VALUES.length) throw new RangeError('미션 파생값 옵션 인덱스');
-        return VALUES[index];
+        return missionOptionRefundPercent(this.#state.options);
     }
 
     // 원문 옵션 BYTE 를 매 getter 마다 다시 읽으며 잘못된 인덱스는 호스트 오류로 구별한다. 상한 조회를 하한 조회의 선택값으로 고정하지 않는다.

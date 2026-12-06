@@ -16,7 +16,7 @@ cpppj/src/client/ClientChallengeImages.cpp	mp	src/network/client-challenge-globa
 cpppj/src/client/ClientMetaBattleDescription.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/ClientMetaBattleObjects.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/ClientMetaObjectInput.cpp	mp			todo	[exclude-mp]
-cpppj/src/client/ClientMetaPacketReceivers.cpp	mp			todo	[exclude-mp]
+cpppj/src/client/ClientMetaPacketReceivers.cpp	mp	src/network/client-meta-battle-options.js	a526af5e42bf5ab7d68099f057139f4800125a2c	partial	[E1792 EL-9e1c3b2b] 장기 Client67h 공통87BYTE/CS·범위·비용·환불·현재 UI 및 observer 보존. CPP32사례 전체 BYTE와 실제 저장 전투 HUD 재생성 대조. 다른20/21/22/23/24/25/88 수신은 EL-9d에 남음.
 cpppj/src/client/ClientMetaPlayerMenu.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/ClientMetaPointerInput.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/ClientMetaSpriteDraw.cpp	mp			todo	[exclude-mp]

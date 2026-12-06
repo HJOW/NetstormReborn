@@ -1867,7 +1867,13 @@ export class Netstorm {
             chat: { create: () => ui.chat().create(), setVisible: (visible) => ui?.chat()?.setVisible(visible), setInput: (visible) => ui?.chat()?.setInput(visible), refreshTechnology: () => ui.chat().refreshTechnology() },
             fullDeck: () => this._clientGameplay.fullDeck(), mapRevision: () => this._clientGameplay.mapRevision(),
             createMinimap: () => minimap.create(),
-            createProduction: () => { ui = createClientProductionAssembly(root, context, this._gameAssets, this._resources.fonts, screen, this._clientColorSort, this._clientProductionGlobals, production.panel, devices); return ui.construct(); },
+            createProduction: () => {
+                // 재생성에서는 이미 삭제된 옛 자식의 호스트 장치를 반납하고 현재 생산 UI 별칭을 새 실제 조립물로 바꾼다.
+                ui?.close(); ui = createClientProductionAssembly(root, context, this._gameAssets, this._resources.fonts, screen, this._clientColorSort, this._clientProductionGlobals, production.panel, devices);
+                const token = ui.construct(); production.ui = ui;
+                if (production.worldBound) ui.bindWorld(production.session); // 같은 살아 있는 World의 메뉴 장치만 다시 대여하며 새 World/Ready를 만들지 않는다.
+                return token;
+            },
             closePopups: () => this._closeCampaignPopups(), baseHandle: devices.baseHandle, invalidate: (rect, flags) => this._clientRenderer.invalidate(rect, flags),
             finishResize: () => { this._clientKencloud.worldRedraw().value = 1; this._campaignWorld?.resize(this._layout.logicalWidth, this._layout.logicalHeight); this._clientRenderer.invalidateAll(); this._displayDirty = true; } });
         production.hud = hud; production.minimap = minimap; hud.createForState(); production.ui = ui; return ui;

@@ -3059,3 +3059,11 @@ elecpj/tools/native-meta-battle-options-probe.cpp text eol=lf
 elecpj/tools/native-meta-battle-options-oracle.mjs text eol=lf
 elecpj/tools/native-meta-battle-options-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-meta-battle-options-support.mjs text eol=lf
+
+# E1792 Client67h 공개 관측의 압축 자료와 실제 컴파일/독립 입력 LF BYTE를 보존한다.
+elecpj/tests/fixtures/client-meta-battle-options-cpp-20261206.tsv.gz -text
+elecpj/tests/fixtures/client-meta-battle-options-cpp-20261206.tsv.gz.json text eol=lf
+elecpj/tools/client-meta-battle-options-probe.cpp text eol=lf
+elecpj/tools/client-meta-battle-options-oracle.mjs text eol=lf
+elecpj/tools/client-meta-battle-options-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/client-meta-battle-options-support.mjs text eol=lf
