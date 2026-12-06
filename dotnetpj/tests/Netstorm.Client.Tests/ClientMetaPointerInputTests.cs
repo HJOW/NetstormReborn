@@ -118,4 +118,63 @@ public sealed class ClientMetaPointerInputTests
         Assert.Equal(0, updates);
         Assert.Equal(0, highlights);
     }
+
+    /// <summary>모드2·5 Shift는 확장만 수행한다.</summary>
+    [Fact]
+    public void DispatchMetaMoveMode_ShiftExtendsOnly()
+    {
+        var evt = new InputEvent(InputCode.Shift, 100, 200);
+        List<(uint Sid, uint Force)> picks = [];
+        List<(uint Sid, uint Force)> extends = [];
+        List<(uint Code, int X, int Y)> queued = [];
+        int moves = 0;
+        int commits = 0;
+        bool handled = ClientMetaPointerInput.DispatchMetaMoveMode(evt, 0, 9, (x, y) => ((float)x, (float)y), (e, force) => { picks.Add((7, force)); return 7; }, (sid, force) => extends.Add((sid, force)), (code, x, y) => queued.Add((code, x, y)), (x, y, move) => moves++, (sid, point) => commits++);
+        Assert.True(handled);
+        Assert.Equal([(7u, 0u)], picks);
+        Assert.Equal([(7u, 0u)], extends);
+        Assert.Empty(queued);
+        Assert.Equal(0, moves);
+        Assert.Equal(0, commits);
+    }
+
+    /// <summary>모드2·5 일반 클릭은 목적지 통지·다중 전송·현재 선택 이동을 순서대로 수행한다.</summary>
+    [Fact]
+    public void DispatchMetaMoveMode_ClickPushesMovesAndCommits()
+    {
+        var evt = new InputEvent(InputCode.LeftButton | InputCode.Control, 50, 60);
+        List<(InputEvent Event, uint Force)> picks = [];
+        List<(uint Code, int X, int Y)> queued = [];
+        List<(uint Number, RawPathPoint Point)> commits = [];
+        uint seenX = 0;
+        uint seenY = 0;
+        bool handled = ClientMetaPointerInput.DispatchMetaMoveMode(evt, 3, 9, (x, y) => (200f, 222f), (e, force) => { picks.Add((e, force)); return 7; }, (sid, force) => Assert.Fail("Shift가 아닌데 확장이 호출됐다"), (code, x, y) => queued.Add((code, x, y)), (x, y, move) => { seenX = x; seenY = y; move(11, x, y); move(13, x, y); }, (sid, point) => commits.Add((sid, point)));
+        Assert.True(handled);
+        Assert.Equal([(evt, 1u)], picks);
+        Assert.Single(queued);
+        Assert.Equal(ClientMetaPointerInput.MetaWorldDestinationCommand, queued[0].Code);
+        Assert.Equal(200, queued[0].X);
+        Assert.Equal(222, queued[0].Y);
+        Assert.Equal(BitConverter.SingleToUInt32Bits(200f), seenX);
+        Assert.Equal(BitConverter.SingleToUInt32Bits(222f), seenY);
+        Assert.Equal(3, commits.Count);
+        Assert.Equal(11u, commits[0].Number);
+        Assert.Equal(13u, commits[1].Number);
+        Assert.Equal(9u, commits[2].Number);
+        foreach ((uint _, RawPathPoint point) in commits)
+        {
+            Assert.Equal(200f, point.X);
+            Assert.Equal(222f, point.Y);
+        }
+    }
+
+    /// <summary>모드2·5 Ctrl 없이 특수만으로는 강제하지 않는다.</summary>
+    [Fact]
+    public void DispatchMetaMoveMode_NoControlPassesZeroForce()
+    {
+        var evt = new InputEvent(InputCode.Shift, 10, 20);
+        List<uint> forces = [];
+        ClientMetaPointerInput.DispatchMetaMoveMode(evt, 5, 9, (x, y) => ((float)x, (float)y), (e, force) => { forces.Add(force); return 0; }, (sid, force) => { }, (code, x, y) => { }, (x, y, move) => { }, (sid, point) => { });
+        Assert.Equal([0u], forces);
+    }
 }

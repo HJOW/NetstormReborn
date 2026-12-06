@@ -60,6 +60,51 @@ public static class ClientMetaPointerInput
         return true;
     }
 
+    /// <summary>이동 목적지 예약 명령(WorldDestSelected)이다.</summary>
+    /// <remarks>사용법은 모드2·5 분배 때 큐에 넣는다. cpppj client/RawUserSelection.h의 kWorldDestinationSelectedCommand와 같은 값이며 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public const uint MetaWorldDestinationCommand = 0x02000044u;
+
+    /// <summary>원문 모드2·5의 운반체 이동 분배다.</summary>
+    /// <param name="evt">이번 클릭 사건이다.</param>
+    /// <param name="special">현재 특수 추상 값이며 0이 아니면 Ctrl 강제와 함께 1을 쓴다.</param>
+    /// <param name="selected">현재 선택 SID다.</param>
+    /// <param name="project">사건 좌표를 월드점으로 바꾸는 실제 역투영이다.</param>
+    /// <param name="pick">Ctrl 강제를 반영한 실제 객체 선택이다.</param>
+    /// <param name="extend">Shift 때 현재 다중 선택 확장이다.</param>
+    /// <param name="pushCommand">같은 실제 입력 FIFO 예약이다.</param>
+    /// <param name="moveMultiple">현재 다중 선택의 실제 운반체 전송이다.</param>
+    /// <param name="commit">같은 운반체 입력 본체의 실제 이동 요청이다.</param>
+    /// <returns>모드2·5는 항상 소비하므로 참이다.</returns>
+    /// <remarks>사용법은 선택 모드가 2·5일 때 호출한다. Shift면 확장만 하고, 아니면 사건 좌표를 절삭해 목적지 통지(Ftol 정수)·다중 전송(원본 float 비트)·현재 선택 이동을 원문 순서로 수행한다. cpppj client/ClientMetaPointerInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool DispatchMetaMoveMode(InputEvent evt, uint special, uint selected, Func<int, int, (float X, float Y)> project, Func<InputEvent, uint, uint> pick, Action<uint, uint> extend, Action<uint, int, int> pushCommand, Action<uint, uint, Action<uint, uint, uint>> moveMultiple, Action<uint, RawPathPoint> commit)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        ArgumentNullException.ThrowIfNull(pick);
+        ArgumentNullException.ThrowIfNull(extend);
+        ArgumentNullException.ThrowIfNull(pushCommand);
+        ArgumentNullException.ThrowIfNull(moveMultiple);
+        ArgumentNullException.ThrowIfNull(commit);
+        bool control = (evt.Code & InputCode.Control) != 0;
+        uint force = control && special != 0 ? 1u : 0u;
+        uint sid = pick(evt, force);
+        if ((evt.Code & InputCode.Shift) != 0)
+        {
+            extend(sid, force);
+            return true;
+        }
+
+        (float worldX, float worldY) = project(evt.X, evt.Y);
+        (float truncatedX, float truncatedY) = RawCursorPosition.TruncatePoint(worldX, worldY);
+        uint fixedX = unchecked((uint)RawCameraView.FtolLow(truncatedX));
+        uint fixedY = unchecked((uint)RawCameraView.FtolLow(truncatedY));
+        pushCommand(MetaWorldDestinationCommand, unchecked((int)fixedX), unchecked((int)fixedY));
+        uint bitX = BitConverter.SingleToUInt32Bits(truncatedX);
+        uint bitY = BitConverter.SingleToUInt32Bits(truncatedY);
+        moveMultiple(bitX, bitY, (number, x, y) => commit(number, new RawPathPoint(BitConverter.UInt32BitsToSingle(x), BitConverter.UInt32BitsToSingle(y))));
+        commit(selected, new RawPathPoint(truncatedX, truncatedY));
+        return true;
+    }
+
     /// <summary>원문 Poll의 현재 이동 강조·실제 활성 커서 갱신이다.</summary>
     /// <param name="pointer">현재 폴링 사건이다.</param>
     /// <param name="lockDepth">조각을 든 깊이이며 0이면 미리보기가 없다.</param>
