@@ -446,4 +446,38 @@ public sealed class ClientMetaPointerInputTests
         Assert.False(opened);
         Assert.Equal(0, plays);
     }
+
+    /// <summary>진입 마우스 판정은 좌·우 버튼만 고른다.</summary>
+    [Theory]
+    [InlineData(InputCode.LeftButton, true)]
+    [InlineData(InputCode.RightButton, true)]
+    [InlineData(InputCode.LeftButton | InputCode.Shift, true)]
+    [InlineData(InputCode.RightButton | InputCode.Control, true)]
+    [InlineData(0u, false)]
+    [InlineData(InputCode.MiddleButton, false)]
+    [InlineData(0x00000041u, false)]
+    public void IsMetaPointerButton_DetectsMouseButtons(uint code, bool expected)
+    {
+        Assert.Equal(expected, ClientMetaPointerInput.IsMetaPointerButton(code));
+    }
+
+    /// <summary>뗌·정지는 우회한다.</summary>
+    [Theory]
+    [InlineData(InputCode.LeftButton | InputCode.Release, false, true)]
+    [InlineData(0u, true, true)]
+    [InlineData(InputCode.LeftButton, false, false)]
+    [InlineData(0u, false, false)]
+    public void ShouldBypassMetaEvent_CoversReleaseAndPause(uint code, bool paused, bool expected)
+    {
+        Assert.Equal(expected, ClientMetaPointerInput.ShouldBypassMetaEvent(code, paused));
+    }
+
+    /// <summary>선택 해제는 Select(0,0,0) 한 번이다.</summary>
+    [Fact]
+    public void DispatchMetaResetSelection_SelectsZero()
+    {
+        List<(uint Sid, uint Force, uint Activate)> selects = [];
+        ClientMetaPointerInput.DispatchMetaResetSelection((sid, force, activate) => { selects.Add((sid, force, activate)); return 0; });
+        Assert.Equal([(0u, 0u, 0u)], selects);
+    }
 }

@@ -105,6 +105,35 @@ public static class ClientMetaPointerInput
         return true;
     }
 
+    /// <summary>원문 Event 진입의 마우스 판정이다.</summary>
+    /// <param name="code">검사할 사건 코드다.</param>
+    /// <returns>좌·우 버튼이면 참이다.</returns>
+    /// <remarks>사용법은 정지·뗌 우회와 모드 분기 전에 호출한다. 수식 비트를 걷어낸 뒤 좌·우 버튼만 구별한다. cpppj client/ClientMetaPointerInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool IsMetaPointerButton(uint code)
+    {
+        uint masked = code & 0x03ffffffu;
+        return masked == InputCode.LeftButton || masked == InputCode.RightButton;
+    }
+
+    /// <summary>원문 Event 진입의 정지·뗌 우회 판정이다.</summary>
+    /// <param name="code">검사할 사건 코드다.</param>
+    /// <param name="paused">현재 정지 여부다.</param>
+    /// <returns>우회하면 참이다.</returns>
+    /// <remarks>사용법은 마우스 판정 뒤 호출한다. 우회 때는 마우스 여부만 돌려주고 포인터·키 처리를 건너뛴다. cpppj client/ClientMetaPointerInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool ShouldBypassMetaEvent(uint code, bool paused)
+    {
+        return (code & InputCode.Release) != 0 || paused;
+    }
+
+    /// <summary>원문 ESC의 선택 해제 본체다.</summary>
+    /// <param name="select">같은 실제 선택 본체다.</param>
+    /// <remarks>사용법은 ESC 때 호출한다. 정지 중에도 enabled·demo·정리·가상 통지 순서를 같은 Select(0,0,0) 몸체로 실행한다. cpppj client/ClientMetaPointerInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static void DispatchMetaResetSelection(Func<uint, uint, uint, uint> select)
+    {
+        ArgumentNullException.ThrowIfNull(select);
+        _ = select(0, 0, 0);
+    }
+
     /// <summary>원문 모드1의 조각 줍기 분배다.</summary>
     /// <param name="evt">이번 클릭 사건이다.</param>
     /// <param name="pick">강제 0으로 고정한 실제 객체 선택이다.</param>
