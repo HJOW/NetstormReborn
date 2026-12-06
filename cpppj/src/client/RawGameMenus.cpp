@@ -153,6 +153,14 @@ std::uint32_t RawGameMenus::Options() const {
     if (Global(0x594fbc) || Global(0x5c85a4)) Toggle("cursorSnapToGrid","Cursor Snap To Grid");
     Toggle("autoDemo","Auto-Demo");Toggle("tellTips","Tell Tips at Startup");
     if (hooks_.postProcessOptions) Toggle("antiAliasing","Anti-Aliasing"); // 안티앨리어싱만 직접 선택하며 FSR은 해상도에 따라 자동으로 켜고 끈다.
+    if (!hooks_.compatibilityLongPress.empty()) { // 11.01 길게 눌러 오른쪽 클릭: 기본 켜짐이라 설정 누락을 Toggle로 읽지 않고 호출자가 정규화한 값을 Tell 구간(Patch1101.SetLongPress)으로 저장한다.
+        for (const auto& item:hooks_.compatibilityLongPress) Check(item.checked ? 1U : 0U,Text(item.label),0x542948,std::string("Patch1101.SetLongPress(")+std::to_string(item.number)+')'); // 현재 켜짐에 체크한다.
+        if (!hooks_.compatibilityLongPressTimes.empty()) { // 기준 시간 하위 메뉴다(1.0~3.0초, 현재값에 체크).
+            Need(hooks_.vertical)();
+            for (const auto& item:hooks_.compatibilityLongPressTimes) Check(item.checked ? 1U : 0U,Text(item.label),0x542948,std::string("Patch1101.SetLongPressMs(")+std::to_string(item.number)+')'); // 현재 기준 시간에 체크한다.
+            label=Text("Long Press Time");child=Need(hooks_.take)();Need(hooks_.submenu)(label,child,1,0);
+        }
+    }
     if (Global(0x594fa4) || Global(0x5c85a4)) { label=Text("Pause - ~iShift-F9~.");Check(std::bit_cast<std::int32_t>(Global(0x55b4b0))>0,label,0x542a30); }
     Need(hooks_.separator)();
     if (!Global(0x594fb8) && !Global(0x594fc8)) Toggle("rotmode","Counterclockwise Piece Rotation - ~iC~.");

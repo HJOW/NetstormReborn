@@ -20,7 +20,14 @@
     "Music": "Musik",
     "Reset All": "Alles zurücksetzen",
     "OK": "OK",
-    "Ok": "OK"
+    "Ok": "OK",
+    "Long Press Right Click": "Langer Druck = Rechtsklick",
+    "Long Press Time": "Dauer des langen Drucks",
+    "1.0 sec": "1.0 Sek.",
+    "1.5 sec": "1.5 Sek.",
+    "2.0 sec": "2.0 Sek.",
+    "2.5 sec": "2.5 Sek.",
+    "3.0 sec": "3.0 Sek."
   },
   "french": {
     "Options": "Options",
@@ -43,7 +50,14 @@
     "Music": "Musique",
     "Reset All": "Tout réinitialiser",
     "OK": "OK",
-    "Ok": "OK"
+    "Ok": "OK",
+    "Long Press Right Click": "Appui long = clic droit",
+    "Long Press Time": "Durée de l'appui long",
+    "1.0 sec": "1.0 s",
+    "1.5 sec": "1.5 s",
+    "2.0 sec": "2.0 s",
+    "2.5 sec": "2.5 s",
+    "3.0 sec": "3.0 s"
   },
   "spanish": {
     "Options": "Opciones",
@@ -66,6 +80,13 @@
     "Music": "Música",
     "Reset All": "Restablecer todo",
     "OK": "OK",
-    "Ok": "OK"
+    "Ok": "OK",
+    "Long Press Right Click": "Pulsación larga = clic derecho",
+    "Long Press Time": "Duración de la pulsación larga",
+    "1.0 sec": "1.0 s",
+    "1.5 sec": "1.5 s",
+    "2.0 sec": "2.0 s",
+    "2.5 sec": "2.5 s",
+    "3.0 sec": "3.0 s"
   }
 }

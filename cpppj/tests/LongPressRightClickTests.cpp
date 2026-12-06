@@ -1,6 +1,7 @@
 // 길게 눌러 오른쪽 클릭(CP-LPRC-1)의 설정 정규화와 보류 판정을 창·게임 없이 검사한다.
 #include "TestSupport.h"
 #include "client/LongPressRightClick.h"
+#include <string>
 
 using namespace netstorm::client;
 
@@ -79,4 +80,17 @@ TEST_CASE(LongPress_UiTargets) {
     auto drag=UiFacts();drag.uiRightEffect=true;drag.uiExcluded=true;CHECK(!DecideLongPress(drag).hold && DecideLongPress(drag).reason==LongPressReason::ExcludedUi);
     auto paused=UiFacts();paused.uiRightEffect=true;paused.paused=true;CHECK(DecideLongPress(paused).hold); // UI 도움말은 정지 중에도 열린다.
     auto modal=UiFacts();modal.uiRightEffect=true;modal.modal=true;CHECK(DecideLongPress(modal).hold); // 모달 안의 UI는 계속 판정한다.
+}
+
+// Tell 대상 해석: 정확한 형식만 인정하고 대소문자는 무시하며 선택지 밖·공백·부호·선행 0은 거부한다.
+TEST_CASE(LongPress_ParseTargets) {
+    CHECK(ParseLongPressEnabledTarget("Patch1101.SetLongPress(0)")==0 && ParseLongPressEnabledTarget("patch1101.SETLONGPRESS(1)")==1);
+    for (const char* bad:{"Patch1101.SetLongPress(2)","Patch1101.SetLongPress(01)","Patch1101.SetLongPress( 1)","Patch1101.SetLongPress(-1)","Patch1101.SetLongPress()","Patch1101.SetLongPress(1","Patch1101.SetLongPressMs(1000)","Patch1101.SetDifficulty(1)","SetLongPress(1)"}) CHECK(!ParseLongPressEnabledTarget(bad));
+    for (const int ms:kLongPressMsChoices) CHECK(ParseLongPressMsTarget("Patch1101.SetLongPressMs("+std::to_string(ms)+")")==ms);
+    for (const char* bad:{"Patch1101.SetLongPressMs(1250)","Patch1101.SetLongPressMs(500)","Patch1101.SetLongPressMs(3500)","Patch1101.SetLongPressMs(01500)","Patch1101.SetLongPressMs(+1500)","Patch1101.SetLongPressMs(1500 )","Patch1101.SetLongPressMs(1500.0)","Patch1101.SetLongPressMs()","Patch1101.SetLongPress(1500)","Patch1101.SetLongPressMs(99999999999)"}) CHECK(!ParseLongPressMsTarget(bad));
+}
+
+// 메뉴 문구는 영어 번역 키 형식이다.
+TEST_CASE(LongPress_TimeLabels) {
+    CHECK(LongPressTimeLabel(1000)=="1.0 sec" && LongPressTimeLabel(1500)=="1.5 sec" && LongPressTimeLabel(2000)=="2.0 sec" && LongPressTimeLabel(2500)=="2.5 sec" && LongPressTimeLabel(3000)=="3.0 sec");
 }

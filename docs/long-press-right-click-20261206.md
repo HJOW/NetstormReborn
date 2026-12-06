@@ -1,6 +1,6 @@
 # 왼쪽 길게 누르기 → 오른쪽 클릭(LPRC) 공통 계약 — 2026-12-06 사용자 요구
 
-**상태: CP-LPRC-1 확정 완료(2026-12-06, 단위1450). 순수 판정·설정 정규화는 cpppj에 구현·검사했고(2.4절), 입력 변환·메뉴·실제 GUI 확인은 CP-LPRC-2~4가 남았다. dotnetpj·webpj·elecpj는 미착수.** 이 문서는 네 판본이 따를 공통 계약과 등록 시점의 코드 대응 위치를 적는다. cpppj가 CP-LPRC-1~4에서 먼저 구현하며 확정값(설정 키·라벨·이동 허용치·UI 제외 목록)으로 이 문서를 갱신하고, DN·WB·EL은 그 확정값을 따른다. 작업 체크는 [LEFT_JOBS.md 0.13](../LEFT_JOBS.md#long-press-right-click)·[LEFT_JOBS.dotnetpj.md 0.8](../LEFT_JOBS.dotnetpj.md#long-press-right-click)·[LEFT_JOBS.webpj.md 0.10](../LEFT_JOBS.webpj.md#long-press-right-click)에 있다.
+**상태: CP-LPRC-1(단위1450)·CP-LPRC-2(단위1451) 완료(2026-12-06). 순수 판정·설정 정규화·메인 Options 메뉴와 6개 언어 번역은 cpppj에 구현·검사했고(2.4~2.5절), 입력 변환·실제 대상별 GUI 확인은 CP-LPRC-3~4가 남았다. dotnetpj·webpj·elecpj는 미착수.** 이 문서는 네 판본이 따를 공통 계약과 등록 시점의 코드 대응 위치를 적는다. cpppj가 CP-LPRC-1~4에서 먼저 구현하며 확정값(설정 키·라벨·이동 허용치·UI 제외 목록)으로 이 문서를 갱신하고, DN·WB·EL은 그 확정값을 따른다. 작업 체크는 [LEFT_JOBS.md 0.13](../LEFT_JOBS.md#long-press-right-click)·[LEFT_JOBS.dotnetpj.md 0.8](../LEFT_JOBS.dotnetpj.md#long-press-right-click)·[LEFT_JOBS.webpj.md 0.10](../LEFT_JOBS.webpj.md#long-press-right-click)에 있다.
 
 ## 1. 요구와 사용자 결정
 
@@ -62,7 +62,7 @@
 | --- | --- |
 | 설정 키 | `longPressRightClick`(0 꺼짐·1 켜짐, **누락·그 밖의 값은 켜짐**), `longPressRightClickMs`(1000·1500·2000·2500·3000, 누락·범위 밖·500의 배수가 아닌 값은 1500). 기본값은 파일에 미리 쓰지 않는다. |
 | 이동 허용치 | **8 논리 화면 픽셀**(누름 좌표에서 가로·세로 각각). 넘으면 (나)로 취소하고 보류한 왼쪽 누름을 즉시 넣는다. 논리 좌표라서 해상도·확대(FSR·창 크기)와 무관하다. 웹은 CSS 픽셀이 아닌 게임 논리 좌표로 환산해 비교한다. |
-| 메뉴 라벨(영어) | 토글 `Long Press Right Click`, 하위 메뉴 `Long Press Time`, 선택지 `1.0 sec`·`1.5 sec`·`2.0 sec`·`2.5 sec`·`3.0 sec`(현재값에 체크). 한국어 `길게 눌러 오른쪽 클릭`·`길게 누르기 시간`·`1.0초`. 나머지 4개 언어는 CP-LPRC-2에서 정해 이 표에 더한다. |
+| 메뉴 라벨(영어 키) | 토글 `Long Press Right Click`, 하위 메뉴 `Long Press Time`, 선택지 `1.0 sec`·`1.5 sec`·`2.0 sec`·`2.5 sec`·`3.0 sec`(현재값에 체크). 6개 언어 번역은 2.5절 표(공통 xlat에 이미 반영, CP-LPRC-2). |
 | 보류 판정(순서) | ① 설정 켜짐 ② 물리 입력 ③ 다른 마우스 버튼 안 눌림 ④ 조각을 들지 않음(D11) ⑤ 다른 Gump가 포인터를 캡처 중이 아님 ⑥ 좌표 종류. 하나라도 아니면 원본처럼 즉시 전달한다. |
 | 월드·메타 대상 | 모달이 없고 정지가 아닐 때, **선택 모드(InputMode≠0)이면 지도 안 어디서나** 대상이다(오른쪽 누름이 선택 해제/취소이므로 `UserInput.cpp:65`, `ClientMetaPointerInput.cpp:82`). 일반 모드(0)에서는 Ctrl 강제를 반영한 `Pick`이 유효 객체를 돌려줄 때만 대상이다(편집 모드 포함). 메타맵은 추가로 빈 바다에서 항해 메뉴가 열리는 상태가 대상이다. 지도 밖·빈 땅(일반 모드)은 대상이 아니다. |
 | UI 대상 | 좌표 아래 Gump(루트 직계 PickGump 결과에서 부모 방향)에 **도움말 문자열(+7c, `SetHelpWord`)이 있는 비활성 아닌 노드**, 또는 오른쪽 태그(`kRightTag`) 스크롤 텍스트가 있을 때만 대상이다. 모달 안의 UI는 계속 판정하고, 정지 중에도 UI는 판정한다(도움말은 정지와 무관). |
@@ -75,6 +75,16 @@
 | 표시 | 진행 표시·진동은 넣지 않는다(요구 없음). |
 
 판정 사실 구조(`LongPressFacts`)와 사유(`LongPressReason`)는 DN·WB가 같은 이름의 값 객체로 옮기면 사례 7개를 그대로 이식할 수 있다. 사실을 모으는 부작용 없는 조회(Pick·PickGump·도움말 유무)는 판본마다 구현이 다르다.
+
+### 2.5 CP-LPRC-2 확정값(2026-12-06, 단위1451) — 설정·메인 Options
+
+| 항목 | 확정값 |
+| --- | --- |
+| 번역(공통 xlat 7키) | 한국어 `길게 눌러 오른쪽 클릭`·`길게 누르기 시간`·`1.0초`~`3.0초`, 일본어 `長押しで右クリック`·`長押し時間`·`1.0秒`~`3.0秒`, 독일어 `Langer Druck = Rechtsklick`·`Dauer des langen Drucks`·`1.0 Sek.`~`3.0 Sek.`, 프랑스어 `Appui long = clic droit`·`Durée de l'appui long`·`1.0 s`~`3.0 s`, 스페인어 `Pulsación larga = clic derecho`·`Duración de la pulsación larga`·`1.0 s`~`3.0 s`. 영어는 키 그대로다. 유럽 3개 언어 소수점은 쉼표가 메뉴 명령 인자와 섞이지 않게 점을 쓴다. 파일: `assets/lang/<언어>/xlat.<언어>`(유럽은 `european-overrides.json`에 직접 번역을 넣고 `tools/build_european_languages.py --write`로 생성), 웹 복사본은 `node webpj/tools/prepare-assets.js`로 갱신한다. |
+| 메뉴 위치·형식 | 메인 Options에서 `Anti-Aliasing`(있으면)/`Tell Tips at Startup` 바로 뒤, `Pause` 행 앞에 토글 체크 행 1개와 `Long Press Time` 하위 메뉴(5개 체크 행)를 둔다. 게임 중 ESC Options에는 없다. |
+| Tell 명령 | 토글 행은 `Patch1101.SetLongPress(<선택하면 저장할 다음 값 0 또는 1>)`, 시간 행은 `Patch1101.SetLongPressMs(<밀리초>)`를 보낸다. 일반 `Toggle(key)` 행(반전 저장)을 쓰지 않는 이유는 기본이 켜짐인데 설정 누락을 0으로 읽는 기존 방식이 체크를 거꾸로 보이게 하기 때문이다. 직접 Tell도 같은 해석이며 선택지 밖·부호·공백·선행 0은 소비 없이 거부한다. |
+| 저장·기본값 | 선택했을 때만 `longPressRightClick`·`longPressRightClickMs`를 `options.cfg`에 저장한다. 시작 때 기본값을 쓰지 않는다. 누락·무효 값은 읽을 때 정규화한다(켜짐·1500). Reset All 뒤 켜짐·1.5초다. |
+| 보조 Options | CD/호스트 보조 Options(`UberGump.cpp` `popup_=="options"`)에는 넣지 않는다. 그 메뉴에는 Difficulty·Language·Frame Output도 없고 CD 10.72 실행 복원은 D1 보류다. 재개하면 같은 두 Tell 명령으로 행을 더한다. |
 
 ## 3. 등록 시점의 대응 위치(2026-12-06 조사)
 

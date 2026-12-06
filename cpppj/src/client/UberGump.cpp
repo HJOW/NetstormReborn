@@ -84,6 +84,7 @@
 #include "o/AiDifficulty.h" //11차: 옵션 메뉴 Difficulty 하위 메뉴의 단계 값이다.
 #include "client/SkirmishSetup.h" //12차: Campaign 스커미시 설정 화면과 시작 대본이다.
 #include "client/FrameRateOption.h" // 기본/향상 출력 선택과 폐기한 숫자 FPS 명령을 해석한다.
+#include "client/LongPressRightClick.h" // 11.01 길게 눌러 오른쪽 클릭의 메인 Options 설정과 Tell 명령을 해석한다.
 #include <cctype> // 12차: 스커미시 가상 파일 경로 비교.
 #include <random> // 12차: 스커미시 맵 선택 난수.
 #include "client/LanguageOptions.h" //6차: 옵션 메뉴 Language 하위 메뉴가 한국어 번호(kKoreanLanguageNumber)를 쓴다.
@@ -332,6 +333,25 @@ std::vector<GameMenuLanguage> FrameQualityMenuChoices(std::int32_t configured) {
 std::vector<GameMenuLanguage> DifficultyMenuChoices(std::int32_t current) {
     const auto level=o::AiDifficultyFromValue(static_cast<std::uint32_t>(current));
     return {{"Easy",1U,level==o::AiDifficulty::Easy},{"Normal",2U,level==o::AiDifficulty::Normal},{"Hard",3U,level==o::AiDifficulty::Hard}};
+}
+// 키가 설정에 있을 때만 정수를 돌려준다. 값이 없으면 빈 값이며 기본값을 파일에 쓰지 않는다(길게 눌러 오른쪽 클릭 설정 읽기).
+std::optional<std::int32_t> ReadOptionalConfigInt(o::ConfigInterface& config,std::string_view key) {
+    constexpr auto kMissing=std::numeric_limits<std::int32_t>::min(); // 설정에 나올 수 없는 표식이다.
+    std::int32_t value=kMissing;config.ReadInt(key,value); // 키가 있으면 값이 바뀐다.
+    return value==kMissing ? std::nullopt : std::optional<std::int32_t>{value};
+}
+// 11.01: 메인 Options의 길게 눌러 오른쪽 클릭 토글 한 행이다. 누락은 기본 켜짐이고 number는 선택하면 저장할 다음 값이다.
+std::vector<GameMenuLanguage> LongPressToggleChoice(o::ConfigInterface& config) {
+    const bool enabled=NormalizeLongPressEnabled(ReadOptionalConfigInt(config,kLongPressConfigKey)); // 현재 켜짐 여부다.
+    return {{"Long Press Right Click",enabled ? 0U : 1U,enabled}};
+}
+// 11.01: 기준 시간 하위 메뉴 다섯 항목이다. 누락·무효 값은 기본 1.5초에 체크한다.
+std::vector<GameMenuLanguage> LongPressTimeChoices(o::ConfigInterface& config) {
+    const int current=NormalizeLongPressMs(ReadOptionalConfigInt(config,kLongPressMsConfigKey)); // 현재 기준 시간이다.
+    std::vector<GameMenuLanguage> choices;
+    // 선택지마다 번역 키와 현재 체크를 만든다.
+    for (const int ms:kLongPressMsChoices) choices.push_back({LongPressTimeLabel(ms),static_cast<std::uint32_t>(ms),ms==current});
+    return choices;
 }
 // 후처리 장치가 있으면 옵션 메뉴 훅에 FSR 해상도와 Anti-Aliasing 토글을 연결한다. FSR 직접 선택은 없으며 표시 크기는 장치 여부와 무관하게 조회한다.
 }
@@ -893,6 +913,8 @@ bool UberGump::TryTell(std::string target,bool briefing,bool* windowCreated,std:
     if (o::AsciiLower(target).starts_with("patch1101.setdifficulty(") && (world_ || mission_)) return true; // 미션/편집 중에는 오래된 메뉴나 직접 Tell을 통해서도 난이도를 바꾸지 않는다.
     if (IsLegacyFrameRateTarget(target)) return true; // 폐기한 숫자 FPS 명령은 상태를 바꾸지 않고 소비한다.
     if (const auto quality=ParseFrameQualityTarget(target)) { client_.Configuration().SetInt(std::string(kFrameQualityConfigKey),*quality);client_.ApplyPresentationOptions();return true; } // 기본/향상을 저장하고 출력 경로에 즉시 반영한다.
+    if (const auto enabled=ParseLongPressEnabledTarget(target)) { client_.Configuration().SetInt(std::string(kLongPressConfigKey),*enabled);return true; } // 11.01: 길게 눌러 오른쪽 클릭 켜짐/꺼짐을 저장한다. 다음 왼쪽 누름부터 적용한다.
+    if (const auto milliseconds=ParseLongPressMsTarget(target)) { client_.Configuration().SetInt(std::string(kLongPressMsConfigKey),*milliseconds);return true; } // 기준 시간을 저장한다. 선택지 밖의 값은 위에서 거부한다.
     if (const auto skirmish=ParseSkirmishTarget(target);skirmish.kind==SkirmishScreen::Set || skirmish.kind==SkirmishScreen::Start) { // 12차 스커미시: 설정 변경과 시작은 창 본문 없이 먼저 처리한다.
         auto settings=CurrentSkirmishSettings();
         if (skirmish.kind==SkirmishScreen::Set) { const auto next=ApplySkirmishAction(settings,skirmish.args);StoreSkirmishSettings(settings);return TryTell(next,briefing,windowCreated,suppress); } // 변경 뒤 알맞은 화면을 다시 연다.
@@ -1333,6 +1355,7 @@ GameMenusHooks UberGump::CurrentGameMenuHooks() {
     hooks.compatibilityLanguages=LanguageMenuChoices(client_.LanguageNumber()); // 6차: 옵션 메뉴 Language 하위 메뉴(영어/한국어)다.
     hooks.compatibilityDifficulty=DifficultyMenuChoices(client_.Configuration().GetInt(std::string(o::kDifficultyConfigKey))); // 11차: 옵션 메뉴 Difficulty 하위 메뉴(쉬움/보통/어려움)다.
     hooks.compatibilityFrameQualities=FrameQualityMenuChoices(client_.Configuration().GetInt(std::string(kFrameQualityConfigKey))); // 메인 Options에 기본/향상 출력 선택을 제공한다.
+    hooks.compatibilityLongPress=LongPressToggleChoice(client_.Configuration());hooks.compatibilityLongPressTimes=LongPressTimeChoices(client_.Configuration()); // 11.01: 길게 눌러 오른쪽 클릭 토글과 시간 하위 메뉴이며 게임 중 ESC Options는 아래에서 비운다.
     ConnectPostProcessMenu(hooks); // 후처리 장치가 있으면 FSR 해상도와 Anti-Aliasing 토글을 추가한다.
     return hooks;
 }
@@ -1372,6 +1395,7 @@ void UberGump::OpenGameMenu(bool playerList) {
         hooks.compatibilityResolutions=kCompatibilityScreenResolutions; // 원본과 다른Windows10/11 DIB 호환 화면비만 명시 추가하며 기본 원문 검사는 빈 목록을 유지한다.
         hooks.compatibilityLanguages=LanguageMenuChoices(client_.LanguageNumber()); // 6차: 게임 중 옵션 메뉴에도 같은 Language 하위 메뉴를 둔다.
         hooks.compatibilityDifficulty.clear(); // 난이도 선택은 메인 메뉴 Options에서만 제공한다.
+        hooks.compatibilityLongPress.clear();hooks.compatibilityLongPressTimes.clear(); // 길게 눌러 오른쪽 클릭 설정도 메인 메뉴 Options에서만 제공한다.
         hooks.compatibilityFrameQualities=FrameQualityMenuChoices(client_.Configuration().GetInt(std::string(kFrameQualityConfigKey))); // 게임 중 Options에도 같은 기본/향상 출력 선택을 제공한다.
         ConnectPostProcessMenu(hooks); // 7차: 게임 중 옵션 메뉴에도 같은 후처리 항목을 둔다.
         RawGameMenus children(std::move(hooks));

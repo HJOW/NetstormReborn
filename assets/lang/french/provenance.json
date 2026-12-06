@@ -305,7 +305,7 @@
       "source": "originals/netstorm.tarc:d/vicious.english"
     }
   ],
-  "xlatKeys": 579,
+  "xlatKeys": 586,
   "originalXlatKeys": [],
   "correctedXlatKeys": [
     "Cancel",
@@ -323,7 +323,14 @@
     "Reset All",
     "Basic",
     "Enhanced",
-    "Enhanced (Locked)"
+    "Enhanced (Locked)",
+    "Long Press Right Click",
+    "Long Press Time",
+    "1.0 sec",
+    "1.5 sec",
+    "2.0 sec",
+    "2.5 sec",
+    "3.0 sec"
   ],
   "machineXlatKeys": [
     "EVERYONE",

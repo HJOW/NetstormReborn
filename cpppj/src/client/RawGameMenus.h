@@ -38,6 +38,8 @@ struct GameMenusHooks {
     std::function<void(std::int32_t,std::int32_t,std::uint32_t)> attachCurrent; // 실제가운데좌표/현재루트로controlled메뉴를부착한다.
     std::vector<GameMenuLanguage> compatibilityFrameQualities; // 기본/향상 출력 모드 항목(number는0/1, label은 번역 키)이다. 비어 있으면 하위 메뉴를 만들지 않는다.
     std::vector<GameMenuLanguage> compatibilityDifficulty; // 11차: 원본에 없는 Difficulty 하위 메뉴 항목(label은 영어 키, number는 설정값 1쉬움/2보통/3어려움)이다. 비어 있으면 하위 메뉴를 만들지 않는다.
+    std::vector<GameMenuLanguage> compatibilityLongPress; // 11.01 길게 눌러 오른쪽 클릭: 토글 한 행이다(label은 번역 키, number는 선택하면 저장할 다음 값 0/1, checked는 현재 켜짐). 비어 있으면 토글과 시간 하위 메뉴를 모두 만들지 않는다(게임 중 ESC Options 포함).
+    std::vector<GameMenuLanguage> compatibilityLongPressTimes; // 11.01 길게 눌러 오른쪽 클릭의 기준 시간 하위 메뉴 항목이다(label은 "1.5 sec" 형식 번역 키, number는 밀리초, checked는 현재 선택). compatibilityLongPress가 비면 쓰지 않는다.
     std::vector<GameMenuLanguage> compatibilityLanguages; // 6차: 원본에 없는 Language 하위 메뉴 항목이다. 비어 있으면 하위 메뉴를 만들지 않아 원문 메뉴 구성/조회 순서를 그대로 둔다.
     std::span<const std::array<std::uint32_t,2>> fsrResolutions; // 7차: FSR 1.0으로 만드는 표시 해상도(2560x1440, 3840x2160)이며 후처리 장치가 있을 때만 채운다. 비면 원문 구성 그대로다.
     std::function<std::array<std::uint32_t,2>()> presentSize; // 7차: 현재 표시(목표) 크기다. 있으면 호환/FSR 해상도의 체크를 논리 화면 크기 대신 이 값으로 한다.

@@ -5,6 +5,7 @@
 #include <array>
 #include <cstdint>
 #include <optional>
+#include <string>
 #include <string_view>
 
 namespace netstorm::client { // 게임 규칙·UI 없이 값 해석만 둔다.
@@ -23,6 +24,13 @@ inline constexpr int kLongPressMoveTolerance=8;
 bool NormalizeLongPressEnabled(std::optional<int> configured);
 // 기준 시간을 정규화한다. 선택지(1000·1500·2000·2500·3000) 밖이나 누락이면 1500이다.
 int NormalizeLongPressMs(std::optional<int> configured);
+
+// "Patch1101.SetLongPress(0|1)" Tell 대상을 해석한다. 대소문자는 무시하고 한 자리 0/1만 인정하며 그 밖은 빈 값이다. 메인 Options 토글이 쓴다(CP-LPRC-2).
+std::optional<int> ParseLongPressEnabledTarget(std::string_view target);
+// "Patch1101.SetLongPressMs(1000|1500|2000|2500|3000)" Tell 대상을 해석한다. 선택지 밖의 값·부호·공백·선행 0은 빈 값이다(CP-LPRC-2).
+std::optional<int> ParseLongPressMsTarget(std::string_view target);
+// 메뉴에 표시할 기준 시간 문구의 영어 키다(예: 1500 → "1.5 sec"). 번역 키와 같아야 하므로 형식을 바꾸지 않는다(CP-LPRC-2).
+std::string LongPressTimeLabel(int milliseconds);
 
 // 왼쪽 누름 좌표 아래에 무엇이 있는지 구별한다.
 enum class LongPressSurface : std::uint8_t {
