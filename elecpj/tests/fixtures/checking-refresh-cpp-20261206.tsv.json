@@ -1,0 +1,25 @@
+{
+  "kind": "CPP public Storage BindChecking/RefreshChecking rebinds existing Graph default diagnostics after public custom override, current full DWORD view/base-custom selection/first exception and unchanged reserved/same object",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 24,
+  "sha256": "c061b40bb562e94265d89c759f18ef522eaf9fdaa5f662be9f95a22ce341abab",
+  "executableSha256": "3e7950013cc47f8a5f1f582cbbec0eacf6704e98ad7976ad582070f68dd1f8ae",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/o/RawGraph.cpp": "3f19f58bdafdf0604dfc34e64f644aeee6b267e760bbc4cb2ae375d3abf83d43",
+    "cpppj/src/o/RawGraph.h": "8191088df116f90dab012cec3a833b4e1ba3f8dd0901731deee37b0d394e1c9e",
+    "cpppj/src/o/Graph.cpp": "8bc5570fffc9f077e42ae68645afaaaf58e3d067fe1a5f30068c00f81ad8fadc",
+    "cpppj/src/o/Graph.h": "ca3b96fdcbd698bb8d131c67c577201e3140648044385877ffc1d21bf031ac98",
+    "cpppj/src/o/SidPool.cpp": "5c751be87e208060b4640fffdd625d45b820d71f28741ce191b8ec07f4e87c18",
+    "cpppj/src/o/SidPool.h": "8e61d3adc9492f9a413486c308755057e4a732c4352d5af977752248e419a049",
+    "cpppj/src/o/RawCheckingFlag.h": "6a047f285a8d0330dbd7c8426537032164c31070c480824208b2df60f5136c64",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/checking-refresh-probe.cpp": "37d8697634426d16dc8b7847b0f583ac20e5bb1f795c43442cdd62ff3e1fa922",
+    "elecpj/tools/checking-refresh-oracle.mjs": "047ae4151fef883719b7b50f017f3c7a1a1aa2e114e501ed3dff698fe9fc2659",
+    "elecpj/tools/checking-refresh-oracle/CMakeLists.txt": "a9e357deadcf1c90755d3493f2be284e94181ae763b2428ee40c21416692313d",
+    "elecpj/tests/checking-refresh.test.mjs": "c78ad6577c3de3e83b2410aff8e406a56a6acedda93356e6b437eef7a3442d00"
+  }
+}

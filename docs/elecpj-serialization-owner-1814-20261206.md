@@ -23,6 +23,6 @@ loadingDepth getter/setter는 결합된 실제 현재 DWORD만 읽고 쓴다. ow
 
 ## 남은 경계
 
-현재 owner를 실제 삭제 상태의 loading/fort/silent/surface 주소로 다시 연결하는 RestoreDeletionGlobals와 장기 CommonDeletion/약한 forward·pin은 남는다. E1813에서 발견한 외부 Graph 진단 교체 뒤 BindChecking 기본 진단 재설치는 E1815로 추적한다. PostPop/삭제 최초 장치·기본 자산/Form/Regular·현재 World·private writer/Client3장치/Native Session·최초 제품 설치/두 Ready도 남는다.
+현재 owner를 실제 삭제 상태의 loading/fort/silent/surface 주소로 다시 연결하는 RestoreDeletionGlobals와 장기 CommonDeletion/약한 forward·pin은 남는다. E1813에서 발견한 외부 Graph 진단 교체 뒤 BindChecking 기본 진단 재설치는 [E1815](elecpj-checking-refresh-1815-20261206.md)에서 완료했다. PostPop/삭제 최초 장치·기본 자산/Form/Regular·현재 World·private writer/Client3장치/Native Session·최초 제품 설치/두 Ready도 남는다.
 
 Storage 분할 행은 partial을 유지한다. 대응표226행(port114·adapt25·partial14·todo60·skip12·-1), root57(port45·adapt12), 공유 표시57파일·직접 throw29곳/15파일이다. 원본/CD·다른 채팅 변경과 실제 공격/포획·희생·승리 제한을 보존하며 push하지 않는다.

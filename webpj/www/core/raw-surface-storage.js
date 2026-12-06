@@ -627,6 +627,8 @@ export class RawSurfaceStorage {
     bindChecking(checking) {
         if (typeof checking !== 'function') throw new TypeError('checking 은 현재 DWORD 를 읽는 함수여야 합니다.');
         this.#checking = checking;
+        // 실제 CPP RefreshChecking처럼 기존 공개 Graph의 외부 진단 교체도 기본 Client 장치로 다시 결합한다.
+        if (this.#graphRuntime) this.#graphRuntime.bindDiagnostics({ checking: () => this.checking(), assertion: (expression, file, line) => this.assertDisplay(expression, file, line) });
     }
 
     // 호출 위치에서 현재 owner 를 읽을 수 있는 같은 뷰이다. (2026-11-11 WB04-E298)

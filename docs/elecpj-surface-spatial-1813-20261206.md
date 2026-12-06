@@ -26,6 +26,6 @@ CPP 제품1448 `36f16c42a`, 라이브러리 SHA `7318d345de0a22a5d21b3124b79b3a2
 
 Storage 분할 행은 실제 PostPop·공통 삭제/기본 자산·Form/Regular·현재 World와 최초 Native 제품 결선이 남아 partial을 유지한다. 대응표226행(port114·adapt25·partial14·todo60·skip12·-1), root57(port45·adapt12), 공유 표시57파일·직접 throw29곳/15파일이다.
 
-추가 확인: 공개 Graph.bindDiagnostics로 외부 진단을 설치한 뒤 Storage.bindChecking을 호출하면 CPP RefreshChecking은 기본 Client 진단을 다시 설치한다. JS의 현재 기본 checking closure는 보통 사용에서 현재 값을 읽지만 이 외부 교체 후 재설치는 아직 남았다. 이 별도 RefreshChecking 경계는 E1815 후속으로 추적하며 getter/기본 연결 완료와 구분한다.
+추가 확인: 공개 Graph.bindDiagnostics로 외부 진단을 설치한 뒤 Storage.bindChecking을 호출하면 CPP RefreshChecking은 기본 Client 진단을 다시 설치한다. E1813 시점에는 JS 기본 checking closure만 현재 값을 읽고 외부 교체 후 재설치가 남았다. 이 별도 RefreshChecking 경계는 [E1815](elecpj-checking-refresh-1815-20261206.md)에서 CPP24행으로 대조·완료했다.
 
 다음은 최초 PostPop/삭제 장치와 현재 serialization owner, 실제 장기 공통 부모/약한 파생 전달 및 pin이다. 기존 Form 최초 장치/본문·Reward·공통 삭제 본문은 E1806~E1812 완료이며 그 실제 장기 부모 소비를 이어간다. private writer·Client3장치·Native Session 경로와 두 Ready도 남는다. 원본/CD·다른 채팅 변경과 실제 공격/포획·희생·승리 제한을 보존하며 push하지 않는다.
