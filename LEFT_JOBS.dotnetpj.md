@@ -1,6 +1,6 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**2026-12-06 제품1.811 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · L2 1.175 0/34 · 정기1.811 9,646통과·실패0·음향2미실행 · fixture644 · PORT_MAP2,864줄.** 1.776~1.811은 로그인/State7→8 자연 결선(H-1f3a3b3 전체: 전체 로그인·로딩 창 반납·신규 LAN 물리/Editor Composite·실패·중단·재진입 반납), Edit 진입 왕복, 개별 요구·공통 결함 수정과 DN-REG-1 정기 사전 실패 규명(1.807)을 닫았다([0.1 요약표](#now)). 다음은 [0.1](#now)의 b4~b5(H-1f3a2 함께)다. cpppj는 제품1448·ZIP1431(배포 제품1428)이며 DN 이식 기준1323/오라클1322는 유지한다. CP1448의 DN 반영 판정은 [DN-CP1448-1](#dn-cp1448-territory), 후순위 요구는 [0.2~0.7](#first-run)·[3절](#dotnet-r8-requirements), 다음 정기 시점은 [5절](#regression-next)만 따른다.
+**2026-12-06 제품1.811 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · L2 1.175 0/34 · 정기1.811 9,646통과·실패0·음향2미실행 · fixture644 · PORT_MAP2,864줄.** 1.776~1.811은 로그인/State7→8 자연 결선(H-1f3a3b3 전체: 전체 로그인·로딩 창 반납·신규 LAN 물리/Editor Composite·실패·중단·재진입 반납), Edit 진입 왕복, 개별 요구·공통 결함 수정과 DN-REG-1 정기 사전 실패 규명(1.807)을 닫았다([0.1 요약표](#now)). 다음은 [0.1](#now)의 b4~b5(H-1f3a2 함께)다. cpppj는 제품1448·ZIP1431(배포 제품1428)이며 DN 이식 기준1323/오라클1322는 유지한다. CP1448의 DN 반영 판정은 [DN-CP1448-1](#dn-cp1448-territory), 후순위 요구는 [0.2~0.8](#first-run)(2026-12-06 새 요구 [DN-LPRC-1~4](#long-press-right-click) 등록)·[3절](#dotnet-r8-requirements), 다음 정기 시점은 [5절](#regression-next)만 따른다.
 
 현행 인계는 이 문서가 기준이다. 정리 직전 전문과 1.807~1.811 단위 문장은 [1.811 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261206-through-1811), 1.776~1.806 단위 이력은 [1.806 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261206-through-1806), 그 이전 상세 완료 이력은 [1.775 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261205-through-1775)에 보존했다. 이전 보관본은 [old 문서 머리 색인](LEFT_JOBS.dotnetpj.old.md), 이번 정리 판정은 [6절](#dotnet-archive-log)을 본다. 단위 근거는 `docs/dotnet-canon-0NNN-*.md`·`docs/dotnet-canon-1NNN-*.md`다(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md), 1.415는 [메뉴 높이](docs/main-menu-full-height-20261201.md)). cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹·Electron은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
@@ -218,6 +218,19 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 - [x] **DN-ARC0-1 이웃 발자국 하한 0(1.565).** `RawSquidNeighbors.ReadObject`의 하한을0으로 고치고(음수·256 초과 치수·비유한 좌표 거부 유지) CP `cpppj/tests/NeighborTests.cpp`의 `neighbor_zero_footprint_dude_center_and_invalid_bounds`와 같은 독립 검사를 `RawNeighborTests`에 더해 통과했다. [1.565](docs/dotnet-canon-1565-20261204.md)
 - [x] **DN-ARC0-2 PORT_MAP과 빔 중심 훅 대조(1.576).** `RawSquidNeighbors.cpp` 행 base를 CP1444(`7f35da31d`)로 올리고 CP1441~1443 타이틀 RGB 대응73행을 1.566~1.576에서 행별 대조했다(미갱신0). 빔·소환 중심 훅은 1.567에서 연결했다. [1.576](docs/dotnet-canon-1576-20261204.md)
 - [ ] **DN-ARC0-3 실제 Session 회귀(R6 의존).** cpp `RawArcSpire` 정기·연쇄 빔 본체와 `ConnectArcSpire`를 이식해 DN 실제 Session이 아크 스파이어 빔을 돌릴 수 있게 된 뒤, CP `cpppj/tests/CampaignSessionTests.cpp`의 `CampaignArcSpire_TwoFactoriesAndBuildingNaturalDestruction`과 같이 실제 Vicious Fort에 동맹 스파이어 두 기와 적 워크샾 두 채/윈드 배터리를 둔 세 조합(86/86·87/88·88/86)을 각각150초 실제 Kernel로 돌린다. 완료 기준: 워크샾 자연 파괴 뒤 TYPE70 Dude를 대상으로 한 빔과 생존 스파이어의 정기 예약·정리 깊이가 예외 없이 유지된다. 실제 GUI 플레이는 사용자 확인 범위다.
+
+<a id="long-press-right-click"></a>
+
+### 0.8 사용자 추가 요구 — 길게 눌러 오른쪽 클릭(DN-LPRC-1~4, 2026-12-06 등록·미착수)
+
+**2026-12-06 사용자 요청(cpppj·dotnetpj·webpj·elecpj 공통).** 오른쪽 버튼을 쓸 수 없는 환경(터치스크린 등)을 위해 왼쪽 버튼을 오래 누르면 오른쪽 버튼과 똑같이 처리한다. 기본 켜짐, 기준 기본1.5초·0.5초 단위1.0~3.0초이며 설정은 메인 메뉴 Options에만 둔다. 대상은 ① 월드(편집·메타맵 포함) 객체 ② UI 오른쪽 클릭(버튼 도움말·생산 메뉴 아이콘 정보 등)이다. ③ 조각을 든 상태의 회전은 변환하지 않고 대체 방안을 따로 정한다(D11, [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)). 오른쪽 대상 위 왼쪽 누름은 판정 동안 보류했다가 뗄 때 실행한다(사용자 수용). 규칙·키(`longPressRightClick`·`longPressRightClickMs` 제안)·대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md), cpppj 단위는 [CP-LPRC-1~5](LEFT_JOBS.md#long-press-right-click)이며 **cpppj 계약 확정(CP-LPRC-1~4) 뒤 착수**한다. R8 추가 요구로 두되 월드 대상은 R6 객체 메뉴 이식에, 메타맵은 R11에 의존한다.
+
+- **DN 현황(2026-12-06 조사).** 마우스는 `ClientHostGame.cs:1097~1131` `PumpMouse`/`PushButton`이 프레임마다 `Mouse.GetState()`를 직전 값과 비교해 큐에 넣는다. 물리 상태를 직접 읽는 곳은 `ClientHostGame.cs:1135~1156` `Poll`·`ButtonGump.cs:231`·`ScrollGump.cs:177`·`ClientHostGame.EdgeScroll.cs:45~50`이다. UI 도움말 `GumpHelp.cs:54~62`(생산 HUD `ClientHostGame.ProductionDeck.cs:87`)·rightEvent `ButtonGump.cs:208`·오른쪽 태그 `ScrollingTextGumpWidgets.cs:147`·조각 회전 `HostSession.Cursor.cs:280~292`는 있다. 월드 오른쪽 클릭 → 객체 메뉴(cpp `UserInput.cpp:64~70`)와 메타맵(`ClientMetaPointerInput.cpp`)은 미이식이다. 메인 Options는 `HostPopupMenu.cs:77~176` `OpenOptions`이며 새 키는 `GetOr`로 기본값을 줘야 한다(`Get`은 키가 없으면 예외). 길게 누르기·터치 처리는 없다.
+
+- [ ] **DN-LPRC-1 설정·메인 Options(CP-LPRC-2 뒤).** CP와 같은 두 키를 `options.cfg`에서 읽고 정규화하며, `OpenOptions`에 토글·시간 하위 메뉴(1.0~3.0초, 현재값 체크)와 6개 언어 라벨을 넣는다. 완료 기준: 누락·잘못된 값 → 기본값, 저장·재실행 유지, CP가 쓴 `options.cfg`와 같은 해석 집중 검사. Reset All(15차) 이식 때 기본값 복귀를 함께 확인한다.
+- [ ] **DN-LPRC-2 입력 변환·UI 대상(CP-LPRC-3 뒤).** `PumpMouse` 층에 CP 계약의 보류·(가)~(다)와 폴링 일치(`Poll`·ButtonGump 캡처·ScrollGump·가장자리 스크롤)를 구현한다. UI 대상(도움말·rightEvent·오른쪽 태그), 조각 상태 제외, `UiScript` 합성 입력 제외를 연결한다. 완료 기준: 꺼짐일 때 사건열 불변, 짧은 클릭 결과 동일, 생산 HUD 아이콘 길게 누르기 → 도움말 실제 GUI 확인, 시간 경계 검사.
+- [ ] **DN-LPRC-3 월드·메타 대상(R6 객체 메뉴·R11 메타맵 이식 뒤).** 완료 기준: CP-LPRC-4의 대상 종류별 사례(유닛·사제·신전·워크샾·제단·다리·거주 구역·간헐천·스톰 크리스탈·비석·편집 모드 객체)에서 길게 누른 결과가 오른쪽 클릭과 같고, 메타맵은 R11 실제 LAN 범위에서 확인한다.
+- [ ] **DN-LPRC-4 조각 회전 대체(D11 결정·CP-LPRC-5 뒤).** 완료 기준은 [공통 계약 5절](docs/long-press-right-click-20261206.md#d11)과 같다.
 
 ## 1. 단계별 작업과 완료 기준
 

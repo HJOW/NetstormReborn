@@ -52,7 +52,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
    2. `EL-9e1c2c4b2` 제품 입력 — JoinTestBattle의 Native 현재7/실제 Source와 ViewMeta/next19를 연결한다. Native 준비/전체 저장·직접 Join API(c4a/b1)는 E1775~E1776 완료, 일반 제품 부모 c2d는 E1787 완료다. 현재 TCP 수신의 선행인 c3를 먼저 닫고 c4b2/c1b를 진행하며 ViewMeta 장면은9d와 함께 닫는다.
    3. `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음). 저장 관찰/guard·복구 거래는 e2c/3에 남는다.
 2. **이후 LAN:** EL-9d 메타19/28~33·투영/표시, EL-9e2~3 저장/재접속을 진행한다. 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)도 닫는다. EL-9f 행별 판정·EL-9g 실물 검증은 각 소비자와 함께 진행한다.
-3. **후속:** EL-5a1b 종료 지연 감사, EL-8 남은 편집 확인·Yes 복귀/LAN 기록 정리 → EL-6 → EL-7 → EL-10 → EL-11c/d → EL-13. 보안 EL-12는 단계마다 확인한다.
+3. **후속:** EL-5a1b 종료 지연 감사, EL-8 남은 편집 확인·Yes 복귀/LAN 기록 정리 → EL-6 → EL-7 → EL-10 → EL-11c/d → EL-13. 보안 EL-12는 단계마다 확인한다. 2026-12-06 등록한 길게 눌러 오른쪽 클릭 [WB-LPRC-1~4·EL-LPRC-1~2](#long-press-right-click)는 cpppj 계약(CP-LPRC-1~4) 확정 뒤 착수하며 착수 시점은 사용자 지시를 따른다.
 4. **대기:** M4 남은 자연 완주·한국어/신규3개 언어 사람 검수, M5 물리 모니터·와이드 육안/청취, DN MOD-2~4 결과 대조, 원본 알려진 버그14건의 재현 자료. 새 근거 없이 완료 처리하지 않는다.
 
 **재개 시 유지할 조건**
@@ -71,7 +71,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.2 webpj 단계 진행판
 
-`n/m`은 보관된 완료 항목을 포함한 상위 체크 수다. 2026-12-06 정리 재검사에서도 고정 기준선 `225553df` 대상의 partial/todo는 **0단위 / 0줄**이다. 기준선 이후 CPP 변경은3.6절에서 따로 판정하며 현재 판정 필요0행이다. 튜토리얼 조건 안내·출력 프레임·모딩은 이식 대상 밖 추가 기능이다. Electron은 [7.3절](#elecpj-board)을 따른다.
+`n/m`은 보관된 완료 항목을 포함한 상위 체크 수다. 2026-12-06 정리 재검사에서도 고정 기준선 `225553df` 대상의 partial/todo는 **0단위 / 0줄**이다. 기준선 이후 CPP 변경은3.6절에서 따로 판정하며 현재 판정 필요0행이다. 튜토리얼 조건 안내·출력 프레임·모딩과 길게 눌러 오른쪽 클릭([0.10](#long-press-right-click), 미착수)은 이식 대상 밖 추가 기능이다. Electron은 [7.3절](#elecpj-board)을 따른다.
 
 | 순서 | 단계 | 체크·상태 | 남은 단위 / 줄 | 남은 상위 체크(3.1) |
 | --- | --- | --- | --- | --- |
@@ -143,6 +143,21 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 ### 0.9 출력 프레임 — 기본만 사용·향상 잠금(WB-FR-1~3)
 
 **완료(E1503).** 메인/ESC Options의 숫자 FPS 선택을 **기본/향상**으로 바꿨다. 기본이 유일한 유효 모드이며 원본10.78 내부75 기준 일정을 유지하고, 향상은 잠금 문구와 비활성 행으로 표시한다(설정·백업·직접 Tell 우회 차단). 물리 주사율별 결과는 M5-a다. [공통 계약](LEFT_JOBS.md#output-frame-quality) · [구현/검증](docs/webpj-frame-output-basic-20261129.md)
+
+<a id="long-press-right-click"></a>
+
+### 0.10 사용자 추가 요구 — 길게 눌러 오른쪽 클릭(WB-LPRC-1~4·EL-LPRC-1~2, 2026-12-06 등록·미착수)
+
+**2026-12-06 사용자 요청(네 판본 공통).** 오른쪽 버튼을 쓸 수 없는 환경(터치스크린, 제스처 지원 브라우저 등)을 위해 왼쪽 버튼을 오래 누르면 오른쪽 버튼과 똑같이 처리한다. 기본 켜짐, 기준 기본1.5초·0.5초 단위1.0~3.0초이며 설정은 메인 메뉴 Options에만 둔다(게임 중 Options 제외). 대상은 ① 월드(편집 포함, elecpj는 메타맵도) 객체 ② UI 오른쪽 클릭(버튼 도움말·생산 메뉴 아이콘 정보 등)이다. ③ 조각을 든 상태의 회전은 변환하지 않고 대체 방안을 따로 정한다(D11, [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)). 오른쪽 대상 위 왼쪽 누름은 판정 동안 보류했다가 뗄 때 실행한다(사용자 수용). 규칙·키(`longPressRightClick`·`longPressRightClickMs` 제안)·대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md), cpppj 단위는 [CP-LPRC-1~5](LEFT_JOBS.md#long-press-right-click)이며 **cpppj 계약 확정 뒤 착수**한다. 공유 소스를 바꾸므로 webpj·elecpj 양쪽 검사를 통과해야 한다.
+
+- **웹 현황(2026-12-06 조사).** 입력은 Pointer Events만 쓴다(`netstorm.js:4144~4167` `_bindEvents`, `_onPointerDown` 4275~4296·`_onPointerUp` 4306~4315·`_onPointerCancel` 4318~4323, `platform/browser-mouse-events.js`). `contextmenu`는 막고(4160) Canvas는 `touchAction='none'`(4042)이다. 폴링은 `platform/browser-input-poll.js`의 `pointer.buttons`와 `ui/gump-pointer-boundary.js:47~54`다. 월드 오른쪽 클릭은 `core/campaign-user-input.js:51~64` → `netstorm.js:2403~2413`, 도움말은 `ui/gump-help.js`, rightEvent는 `ui/button-gump.js:28·84`, 조각 회전은 `core/raw-campaign-cursor.js:144~148`이다. 누르는 동안 의미가 있는 UI는 `ui/button-gump.js:11`(자동 반복)·`ui/slider.js`다. 설정은 `platform/settings.js:26~55`, 메인 Options는 `ui/option-menus.js:73~97`, JSON 검증은 `platform/settings-transfer.js:17~34`(모르는 키 거부)다. elecpj는 같은 DOM 입력을 쓰고 `elecpj/src/host/options-codec.js`가 웹 정의 키 이름 그대로 `options.cfg`에 쓴다(모르는 키 보존). 길게 누르기·터치 전용 처리는 없다.
+
+- [ ] **WB-LPRC-1 설정·메인 Options(CP-LPRC-2 뒤).** `SETTING_DEFINITIONS`에 두 키(기본1·1500, 정규화)를, `buildOptionsItems`에 토글·시간 하위 메뉴와 6개 언어 라벨을 넣고 게임 중 `ui/raw-game-menus.js`에는 넣지 않는다. 완료 기준: 누락·잘못된 값 → 기본값, localStorage 저장·재방문 유지, 설정 JSON 복사/불러오기 허용(옛 JSON은 기본값), Reset All 뒤 기본값 단위 검사.
+- [ ] **WB-LPRC-2 Pointer Events 변환(CP-LPRC-3 뒤).** `_onPointerDown/Up/Cancel` 층에 CP 계약의 보류·(가)~(다)를 구현하고 `recordMouseDown`·`pointer.buttons` 폴링을 큐 상태와 맞추며, 기준 시간 도달은 프레임 루프에서 확인한다. 두 번째 손가락(`isPrimary` 아님)은 무시하고 `pointercancel`은 (나)로 처리하며 조각 상태·elecpj 직접 큐 사건은 변환하지 않는다. 모바일 브라우저 기본 길게 누르기(문맥 메뉴·선택·확대경·iOS 콜아웃) 억제를 확인한다. 완료 기준: 꺼짐일 때 사건열 불변, 짧은 클릭 결과 동일, 시간 경계 단위 검사.
+- [ ] **WB-LPRC-3 검증.** 완료 기준: 기존 단위(`browser-mouse-events`·`browser-input-poll`·`gump-pointer-boundary`·`campaign-user-input-*`·`button-gump`·`client-object-menu-open`·`settings-transfer`·`reset-all`)와 e2e(`mission-unit-menu`·`budget-help`·`mission-rotation-key`·`object-menu-variants`) 통과. Playwright 마우스 누르고 기다리기와 `hasTouch` 터치 길게 누르기로 객체 메뉴 종류별·생산 메뉴 도움말을 확인하고, 고정 시각 L2/L3 기준선 불변·lint·번들 재생성을 확인한다. 실물 모바일·터치는 M5 사용자 확인이다.
+- [ ] **WB-LPRC-4 조각 회전 대체(D11 결정·CP-LPRC-5 뒤).** 완료 기준은 [공통 계약 5절](docs/long-press-right-click-20261206.md#d11)과 같다(elecpj는 공유 소스로 포함).
+- [ ] **EL-LPRC-1 `options.cfg` 교차 호환(WB-LPRC-1 뒤).** 완료 기준: cpppj가 쓴 두 키를 elecpj가 같은 값으로 읽고 elecpj가 쓴 값을 cpppj가 읽으며, 모르는 키 보존(`elecpj/tests/options-file-store.test.mjs`)과 Reset All 뒤 종료·재실행 기본값을 확인한다.
+- [ ] **EL-LPRC-2 Electron 전용 경로(WB-LPRC-2 뒤).** 편집기 오른쪽 클릭(`campaign-user-input.js:56~58` → `elecpj/src/editor/netstorm-editor-ui.js:30`)과 메타맵(EL-9d 이식 뒤) 대상을 확인하고, elecpj가 직접 큐에 넣는 사건(`client-login-window-presenter.js:39`·`netstorm-editor-name-ui.js:125`)이 변환되지 않음을 검사한다. 완료 기준: Electron 집중 검사와 실제 창(별도 창 실행 확인 규칙)에서 편집 모드 객체 메뉴·생산 메뉴 도움말 길게 누르기 확인.
 
 ## 1. 범위와 유지되는 결정
 
@@ -650,6 +665,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] EL-13a 실행 파일·도구 사용법 — Netstorm.exe 외 실행 파일 유무(로컬 서버는 내장)와 `elecpj/tools` 검사 도구 사용법. 완료 기준: 사용법 문서.
   - [x] EL-13b elecpj README 현행화(E1722, 2026-12-05) — 실제 `main/`·preload 제공 API·`src/editor`·`src/host`·`src/network`·`src/platform`·`src/root`·tools와 package 명령을 대조해 폴더 구조·빌드 명령·현재 기능 경계를 갱신했다. `npm --prefix elecpj run lint`와 `git diff --check` 통과. 코드와 실행 동작은 바꾸지 않았다. 현재 단계 줄은 이후에도 단위·README 최신화 때 갱신한다. [README](elecpj/README.md)
   - [ ] EL-13c 기술 도움말 — host 판정의 TechnicalHelp2를 앱 내부 기술 정보/도움말로 대체. 완료 기준: 기능과 검사.
+- **사용자 추가 요구 EL-LPRC-1~2(2026-12-06 등록, 상위 수에 세지 않음).** 체크와 완료 기준은 [0.10](#long-press-right-click)에 있다. 웹 공유 입력 변환(WB-LPRC-2) 위에서 `options.cfg` 교차 호환과 편집기·메타맵 경로를 확인한다.
 
 <a id="el-decisions"></a>
 
@@ -664,6 +680,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - **D-EL-4 확정: Electron 글꼴은 배포판 `fonts/`만.** AGENTS `309ffd034`와 일치하며 일본어도 로컬 TTF를 사용한다. 웹은 2026-12-02 사용자 결정으로 갈무리11 woff2 직접 제공·일본어 CDN의 현행을 유지한다(3.5절, 결정 대기 아님). 다른 OS 패키지도 같은 외장 글꼴을 동봉한다.
 - **D-EL-5 첫 Edit 로딩창 우선 지시 완료(E1604~E1606).** 두 열 목록은 원본 배치다. [근거](#el-edit-first-load)
 - **AGENTS 남은 줄 — 해소(2026-12-01 사용자 결정):** `3d4fe4701`로 주석 규칙·작업 전 읽을 문서·진행 요약·디컴파일 불필요·favicon 대상에 elecpj가 들어갔다. ‘Netstorm.exe 외 실행 파일 사용법 문서화’ 대상이 cpppj·dotnetpj뿐인 것은 의도다: Electron에서는 R.exe 같은 별도 실행 파일을 만들 수 없어 로컬 서버를 본 게임에 내장하므로 elecpj는 `Netstorm.exe` 외 실행 파일을 만들지 않는다(EL-9a 로컬 서버도 게임 안). 버전 표기 줄의 `wepbj` 오타는 사용자가 고쳤다(`4b9eb5a34`). 배포 스크립트 규칙은 elecpj 항목이 cpppj·dotnetpj 규칙을 따른다고 적어 해결됐다.
+- **D11(공통, 결정 대기, 2026-12-06): 조각 회전 대체 방안.** 길게 눌러 오른쪽 클릭에서 조각을 든 상태의 회전은 변환하지 않고 대체 방안을 정한다. 후보와 권고는 [공통 계약 5절](docs/long-press-right-click-20261206.md#d11), 결정 기록은 [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)에 있다.
 
 ## 8. 정리 기록
 
