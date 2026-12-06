@@ -64,8 +64,10 @@ public sealed partial class ClientHostGame
             HostSession session = PrepareNativeGeneralBattleSession(request);
             HostMissionRuntime runtime = _missionRuntime ?? throw new InvalidOperationException("전투 State7 월드의 실제 Runtime 없음");
             bool host = request.StoredZone;
-            _ = BindNativeCampaignTransport(session, runtime, source.Network,
+            CompositeMissionTransport transport = BindNativeCampaignTransport(session, runtime, source.Network,
                 host ? CompositeTransportRole.LanHost : CompositeTransportRole.LanClient);
+            // 신규 생성된 수송은 이제 Session의 CampaignTransportServices 대여가 수명을 보유하므로 초기 소유권을 반납해 세션 종료 시 함께 해제한다.
+            if (source.Network.Composite is null) transport.Dispose();
 
             // 검증된 순서: 모듈→옵션→지형→섬→writer→시계 보정→로그인 상태/효과→Login→동시접속/Zone.
             PrepareNativeGeneralBattleModules(session);
@@ -125,9 +127,37 @@ public sealed partial class ClientHostGame
         }
         catch
         {
-            // State7 실패 시 열린 진행 창과 로딩 구간을 원문 LoadingRetirement처럼 자연 반납하고 원래 실패를 보존한다.
+            // State7/즉시8 실패 시 열린 진행 창과 로딩 구간을 자연 반납하고 즉시8 잔여 예약을 지운다.
+            // 앞선 PrepareOwnedNativeBattleStarting의 부분 실패 접두(OwnerMode.Battle 등)는 보존하되 반제품 Session/Runtime/수송 대여는 즉시 회수한다.
             CloseNativeLoadingAtGate();
+            BinaryPrimitives.WriteUInt32LittleEndian(state.Immediate.Span, 0);
+            RetireAbortedNativeBattleWorld();
             throw;
         }
+    }
+
+    /// <summary>State7/즉시8 도중 실패한 미완성 Session·Runtime·수송·로그인 분배기를 앞선 부분 실패 접두 보존과 함께 반납한다.</summary>
+    private void RetireAbortedNativeBattleWorld()
+    {
+        if (_missionRuntime is { } runtime)
+        {
+            HostSession session = runtime.Session;
+            ReleaseNativeEditorPackets();
+            _sessionDump?.UnbindSession(session);
+            _worldSprites = null; _worldSpriteState = null; _worldTileModes = null;
+            _worldPrelude = null; _worldCloudQueue = null; _worldShapesDb = null; _worldLogicalPalette = null;
+            NativeMinimap.UnbindWorld();
+            _missionBurning?.Dispose();
+            _missionBurning = null;
+            _missionAudio?.UnbindAbortedMission(session);
+            session.BindFixedLoginPackets(null);
+            session.ReleasePlayerRecordViews();
+            runtime.Dispose();
+            _missionRuntime = null;
+            _missionSession = null;
+        }
+        _nativeBattleLoginState = null;
+        _nativeBattleClockSynchronization = null;
+        ClearNativeUserSelectionOwner();
     }
 }

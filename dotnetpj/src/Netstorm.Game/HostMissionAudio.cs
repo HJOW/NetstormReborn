@@ -72,6 +72,17 @@ public sealed partial class HostMissionAudio : IDisposable
         return true;
     }
 
+    /// <summary>State7/8 조립 중 실패로 중단된 현재 미션의 음향 연결만 안전하게 끊는다.</summary>
+    /// <param name="expected">중단된 같은 현재 세션이다.</param>
+    internal void UnbindAbortedMission(HostSession expected)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        if (!ReferenceEquals(expected, _soundSession)) return;
+        _soundSession = null;
+        _soundProcesses = null;
+        _processState = null;
+    }
+
     /// <summary>위치 음향이 사용할 현재 카메라와 지도 영역을 같은 재생 상태에 저장한다.</summary>
     /// <param name="view">실제 카메라 원점과 지도 영역이다.</param>
     public void SetView(SoundView view) { EnsureAudioAlive(); _state.View = view; }

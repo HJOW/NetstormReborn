@@ -63,7 +63,7 @@ public sealed partial class ClientHostGame
     {
         if (!_nativeMissionLoadingRetired && _htmlMenus is not null && _localState.LoginProgressSerial.Value != 0)
             _htmlMenus.CloseHtmlSerial(_localState.LoginProgressSerial, () => _menuDirty = true);
-        if (_nativeMissionLoading is { Retired: false } loading && loading.IsOpen) loading.Close();
+        if (_nativeMissionLoading is { Retired: false } loading) loading.Close();
     }
 
     /// <summary>State3/6 복귀·State7 실패·로그인 종료 관문에서 열린 진행 창을 자연 반납하고 로딩 구간을 닫는다.</summary>

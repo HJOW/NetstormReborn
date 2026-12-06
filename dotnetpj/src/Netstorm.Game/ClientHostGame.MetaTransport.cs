@@ -29,9 +29,12 @@ public sealed partial class ClientHostGame
         catch { source.Dispose(); throw; }
     }
 
-    /// <summary>현재 Game의 UDP 노드에 같은 실제 패킷 분배기와 수명 장치를 연결한다.</summary>
+    /// <summary>현재 Game의 메타 UDP·TCP 노드에 같은 실제 패킷 분배기와 수명 장치를 함께 연결한다.</summary>
     public LocalUdpTransport BindOwnedNativeMetaUdp()
     {
-        LocalUdpTransport udp = EnsureNativeMetaTransport().Udp; udp.BindPacketReceiver(PacketDispatch); return udp;
+        MetaConnectionTransport meta = EnsureNativeMetaTransport();
+        meta.Tcp.BindPacketReceiver(PacketDispatch);
+        meta.Udp.BindPacketReceiver(PacketDispatch);
+        return meta.Udp;
     }
 }
