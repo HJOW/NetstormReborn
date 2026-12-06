@@ -354,11 +354,32 @@ public sealed class ClientMenuLocalSearchGameTests
             var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
             var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
             menus.BindInput(input, _ => { }, (_, _) => { });
-            var popup = new HostPopupMenu(menu, windows, menus, screen, startup, () => { }, () => { }, strings);
+            var appliedAudio = new List<string>();
+            var popup = new HostPopupMenu(menu, windows, menus, screen, startup, () => { }, () => appliedAudio.Add("apply"), strings);
             Assert.True(popup.Open("help"));
             Assert.True(popup.Open("options"));
             Assert.False(popup.Open("bogus"));
-            Assert.NotNull(popup.Select(1));
+            var toggles = new List<MainMenuAction>();
+            for (uint index = 1; ; index++)
+            {
+                MainMenuAction candidate;
+                try { candidate = popup.Select(index); }
+                catch (ArgumentOutOfRangeException) { break; }
+                if (candidate.Command == "Toggle" && candidate.Argument == "edgeScroll") toggles.Add(candidate);
+            }
+            Assert.Single(toggles);
+            int before = startup.Configuration.GetInt("edgeScroll");
+            Assert.True(popup.Execute(toggles[0]));
+            Assert.Equal(before == 0 ? 1 : 0, startup.Configuration.GetInt("edgeScroll"));
+            Assert.Empty(appliedAudio);
+            Assert.True(popup.Execute(toggles[0]));
+            Assert.Equal(before, startup.Configuration.GetInt("edgeScroll"));
+            int configured = startup.Configuration.GetInt("soundVolume");
+            Assert.True(popup.Execute(new MainMenuAction("Volume", "soundVolume=3")));
+            Assert.Equal(3, startup.Configuration.GetInt("soundVolume"));
+            Assert.Equal(["apply"], appliedAudio);
+            Assert.False(popup.Execute(new MainMenuAction("Nope", "x")));
+            startup.Configuration.SetInt("soundVolume", configured);
             Assert.Throws<ArgumentOutOfRangeException>(() => popup.Select(0));
         }
         finally
