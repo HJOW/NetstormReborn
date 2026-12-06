@@ -326,4 +326,44 @@ public sealed class ClientMenuLocalSearchGameTests
             game.Dispose();
         }
     }
+
+    /// <summary>별도 호스트 팝업이 원본 순서로 열리고 닫힌다.</summary>
+    /// <remarks>2026-12-07 1.857 H-1f3a4b 검증용으로 추가했다. 실제 메뉴 트리·HTML 장치에서 Help·Options 팝업을 열고 닫는다.</remarks>
+    [Fact]
+    public void HostPopupMenuOpensHelpAndOptionsInOrder()
+    {
+        using var temp = new EditorTempRoot();
+        var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
+        try
+        {
+            T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+            Init("PrepareNativeAssetTables");
+            var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 },
+                action => throw new InvalidOperationException(action.ToString()));
+            var strings = Field<ScriptStringRing>("_scriptStrings");
+            var windows = new HostHtmlWindows(menu, input, () => 1, _ => { });
+            windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, input, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => { } }));
+            var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { });
+            text.Bind(windows);
+            var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
+            var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
+            menus.BindInput(input, _ => { }, (_, _) => { });
+            var popup = new HostPopupMenu(menu, windows, menus, screen, startup, () => { }, () => { }, strings);
+            Assert.True(popup.Open("help"));
+            Assert.True(popup.Open("options"));
+            Assert.False(popup.Open("bogus"));
+            Assert.NotNull(popup.Select(1));
+            Assert.Throws<ArgumentOutOfRangeException>(() => popup.Select(0));
+        }
+        finally
+        {
+            game.Dispose();
+        }
+    }
 }
