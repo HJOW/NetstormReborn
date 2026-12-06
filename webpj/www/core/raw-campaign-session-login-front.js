@@ -21,6 +21,7 @@ import { registerConnectionActivity } from './raw-connection-activity.js';
 import { registerChatPacket } from '../ui/raw-chat-relay.js';
 import { registerBattleLeavePacket } from './raw-battle-leave.js';
 import { resetAmbientSoundDeadline } from './raw-ambient-sound.js';
+import { receiveFixedAlliancePacket } from './raw-fixed-alliance-receive.js'; // 같은 typed/Native 동맹 수신 본문이다.
 
 // 004477d0의 Editor 정책이 현재 로컬 SP에 쓰는 원본float 금액이다. 웹Editor UI를 활성화하는 설정이 아니다.
 const RECONNECT_EDITOR_SP = 194162;
@@ -396,15 +397,25 @@ export class RawCampaignSessionLoginFront {
             });
             registerBattleLeavePacket(dispatch, o.players);
             dispatch.observe(0x3d, () => {}); dispatch.version(0x3d, 1, 0);
-            dispatch.register(0x3d, (_sender, _connection, packet) => { this.#live(); o.participation.receiveAlliance(packet, (outbound) => o.tables.broadcast.send(outbound)); });
+            dispatch.register(0x3d, (_sender, _connection, packet) => { this.#live(); receiveFixedAlliancePacket(o, 0x00491220, packet); });
             dispatch.observe(0x78, null); dispatch.version(0x78, 1, 0); dispatch.requireLength(0x78, 6);
             dispatch.register(0x78, (_sender, _connection, packet) => {
-                this.#live(); if (packet.length < 6) throw new RangeError('동맹 통지의 실제 6BYTE 미만 입력');
-                const owner = packet[4], target = packet[5];
-                if (o.state.assetState.readBoss()) { o.participation.addAlly(owner, target); o.participation.addAlly(target, owner); o.tables.broadcast.send(packet); }
-                this.#need('status', '동맹 통지')(7, owner, target);
+                this.#live(); receiveFixedAlliancePacket(o, 0x0048f880, packet, (kind, owner, value) => this.statusForNative(kind, owner, value));
             });
         } catch (error) { this.dispose(); throw error; }
+    }
+    // Native 수신의 현재 Login 효과를 같은 선택 위치에서만 읽는다. 설치 때 UI를 요구하지 않는다.
+    statusForNative(kind, owner, value) { this.#live(); return this.#need('status', '동맹 통지')(kind, owner, value); }
+    // 실제 고정 진입값으로 선택한 현재 Login 하위만 호출한다. packet 종류나 현재 등록 표를 다시 읽지 않는다.
+    receiveFixedLoginPacket(entry, sender, connection, packet) {
+        this.#live();
+        switch (entry) {
+        case 0x004a7800: return this.server.receiveDirect(sender | 0, connection, packet);
+        case 0x004a7510: return this.server.receiveReconnect(sender | 0, packet);
+        case 0x004b3b40: case 0x004912d0: case 0x004b3d30: case 0x004b8940: case 0x004b3e90: case 0x004a6f30: case 0x004a7050: return this.client.receiveFixed(entry, sender, packet);
+        case 0x004b3bc0: return this.metadata.receiveMetadata(packet);
+        default: throw new RangeError('알 수 없는 고정 Login 수신 본문');
+        }
     }
     // 등록을 마친 같은 Login 장치/owner와 연결 앞단을 준비한다. 명시 설치도 같은 실제 효과 묶음만 빌린다.
     prepareBegin() {

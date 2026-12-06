@@ -15,6 +15,7 @@ import { RawUberRootLookup } from '../../webpj/www/ui/raw-uber-root-lookup.js';
 import { HtmlWindowGumpNode } from '../../webpj/www/ui/html-window-gump.js';
 import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
+import { installNativeLoginPacketReceivers } from '../src/network/native-login-packet-receivers.js'; // 같은 실제 World에서 장기 F의 현재 Session/예외 pin을 검증한다.
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
 // 같은 제품 main의 TCP/포트와 실제 패키지 구문 검증기만 제공한다.
@@ -155,4 +156,14 @@ test('상대 리스너보다 이른 메뉴 Start의 실제 실패/재시도는 �
     await host.poll(); const retried = peer.poll(); try { assert.equal(typeof retried.then, 'function'); assert.equal(state.current[0], 8); assert.equal(state.next[0], 0); assert.equal(state.phase[0], 9); } finally { await retried; } assert.equal(state.phase[0], 8); assert.equal(state.next[0], 9); assert.equal(wire.isOpen(9), true);
     assert.equal(await peer.poll(), true); assert.equal(state.phase[0], 10); assert.equal(local.abortPending().value, 0); assert.equal(app._campaignWorld, world); assert.equal(world.connecting, true); assert.equal(world.session().localConnectionReady(), false); assert.equal(app._campaignProduction.worldBound, false); // 지연 Native 로그인 본문/두 Ready는 다음 c3b의 완료 기준이다.
     await host.finish(); await peer.finish();
+});
+
+test('Native 고정 Login F는 실제 현재 Session/전체 Runtime을 빌리고 Fort 복귀 뒤 이전 Login을 보유하지 않는다', { timeout: 30000 }, async t => {
+    const s = await readyScene(t), { app, world, session } = s, game = app._clientGameplay, dispatch = session.sharedConnectionTransport().dispatch; installNativeLoginPacketReceivers(s.network.client(), dispatch); const fixed = dispatch.snapshotReceiver(0x84), alliance = dispatch.snapshotReceiver(0x78), receive = session.receiveFixedLoginPacket; let calls = 0;
+    session.receiveFixedLoginPacket = function (entry, ...args) { calls += 1; assert.equal(entry, 0x004a6f30); assert.equal(game.runtimeCallActive(session), true); return receive.call(this, entry, ...args); }; // 실제 본문은 유지하며 진입값과 배송 구간의 pin만 관측한다.
+    try { fixed.invoke(9, null, Uint8Array.of(1, 0x27, 8, 0, 1, 0, 0, 0)); assert.equal(calls, 1); const stamp = game.battleClockStamp().value; assert.equal(game.battleClockOrigin().value, ((stamp | 0) - 1000) >>> 0); assert.equal(game.runtimeCallActive(session), false); assert.throws(() => fixed.invoke(9, null, new Uint8Array()), RangeError); assert.equal(game.runtimeCallActive(session), false); } finally { session.receiveFixedLoginPacket = receive; }
+    assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 Ready 공개'), app), true); app._clientInputQueue.pushCommand(0x020000c5, 3, 3); app._runCampaignInputFrame(); assert.equal(await s.poll(), true); const fort = app._campaignWorld; assert.notEqual(fort, world);
+    assert.throws(() => fixed.invoke(9, null, Uint8Array.of(1, 0x84, 8, 0, 1, 0, 0, 0)), /실제 현재 Login 미연결/u); assert.equal(game.runtimeCallActive(fort.session()), false); assert.equal(app._campaignWorld, fort);
+    assert.throws(() => alliance.invoke(9, null, Uint8Array.of(1, 0x78, 6, 0, 1, 2)), /동맹 통지의 실제 MessageBoard 미연결/u); // CPP localLogin.reset 상태도 동맹 본문 뒤 이 UI 위치에서 실패한다.
+    const players = app._clientPlayers.records(), view = new DataView(players.buffer, players.byteOffset, players.byteLength); assert.ok(view.getUint32(180 + 0x54, true) & 4); assert.ok(view.getUint32(360 + 0x54, true) & 2); assert.equal(game.runtimeCallActive(fort.session()), false); await s.finish();
 });

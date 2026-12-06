@@ -10,6 +10,7 @@ import { refreshLocalRitualData } from './raw-ritual-refresh.js';
 import { createCampaignAi, crankCampaignAiMoney, setCampaignAiParameter, prepareCampaignAi, initializeCampaignAi, makeCampaignAi } from './raw-campaign-session-ai-public.js';
 import { RawCampaignSessionAiActions } from './raw-campaign-session-ai-actions.js';
 import { RawCampaignSessionLoginFront } from './raw-campaign-session-login-front.js';
+import { receiveFixedAlliancePacket } from './raw-fixed-alliance-receive.js'; // Editor의 Login 없는 실제 동맹 수신도 같은 본문을 사용한다.
 import { registerFactoryResearchCommand } from './raw-factory-research.js';
 import { RawProductionMaintenance } from './raw-production-maintenance.js';
 import { ProductionControlContext } from './production-control-context.js';
@@ -334,6 +335,16 @@ export class RawCampaignSession {
     }
     // 장기 전송이 현재 Session을 찾았을 때만 같은 Login의 수신 관찰기를 실행한다.
     recordConnectionPacket(connection, packet) { this.#live(); if (this.#login) this.#login.record(connection, packet); }
+    // 배송 시점의 실제 Login만 정상/예외 복귀까지 보유한다. 두 동맹 수신은 Login 없는 Editor도 같은 본문을 사용한다.
+    receiveFixedLoginPacket(entry, sender, connection, packet) {
+        const owner = this.#live(), login = this.#login;
+        if (entry === 0x00491220 || entry === 0x0048f880) return receiveFixedAlliancePacket(owner, entry, packet, (kind, player, value) => {
+            if (login) return login.statusForNative(kind, player, value);
+            const status = owner.services.localLogin?.status; if (typeof status !== 'function') throw new Error('동맹 통지의 실제 MessageBoard 미연결'); return status(kind, player, value);
+        });
+        if (!login) throw new Error('고정 Login 수신의 실제 현재 Login 미연결');
+        return login.receiveFixedLoginPacket(entry, sender, connection, packet);
+    }
     // 원본의 로컬 로그인 상태만 Poll하고 큰 부모 상태는 호출자에게 남긴다.
     pollLocalConnectionState() {
         const o = this.#live(); if (!this.#login) return false;

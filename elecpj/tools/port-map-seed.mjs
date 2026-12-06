@@ -29,6 +29,8 @@ const WEB_SPLIT_UNITS = [
     { cpp: 'cpppj/src/client/UberReconnect.inc', class: 'mp' },
     // 단독 웹 공장과 분리한 실제 LAN coordinator/Client 장기 장치·Native 기본표를 추적한다.
     { cpp: 'cpppj/src/client/ClientCampaignTransport.cpp', class: 'mp' },
+    // 웹의 Session closure와 분리한 소켓 지연 큐의 장기 Native14F/현재 Runtime 수신을 추적한다.
+    { cpp: 'cpppj/src/client/NativeLoginPacketReceivers.cpp', class: 'mp' },
 ];
 
 // 로컬 서버 소스 단위로 세는 확장자와, 한 묶음의 대표 파일을 고르는 우선순위다(.cpp → .h → .inc). (2026-12-01 WB04-E1506)

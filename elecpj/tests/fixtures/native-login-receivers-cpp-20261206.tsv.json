@@ -1,0 +1,21 @@
+{
+  "kind": "CPP public Native Login14F/15rows, binding, NoWorld, 27h observer, actual Player52h",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 45,
+  "sha256": "e61dd1caeb07c45ec68ea3b35977667cae1ec7982da1c0f204922a95d3b7f7ef",
+  "executableSha256": "6611fb8156c607dcdd9e5cdbf8d61bac101dca81a2da95ec54af0cbd56fe1470",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/NativeLoginPacketReceivers.cpp": "018768d56122fc11b12fbb9a2bf3b2365d6aff7822a193166c17595758dfdf0a",
+    "cpppj/src/client/RawCampaignSession.cpp": "94836885de9cea52167101e6b854a6d16974bf8f10c2a613889f4003f6475fbe",
+    "cpppj/src/o/RawMissionClientPackets.cpp": "bef1c62412071ad1445c7f6c602ac7f44b907ff01836221b567971733e29a2c6",
+    "cpppj/src/o/RawMissionServerPackets.cpp": "1a1dfe7fb814fa5c5f5a5e5c29df765b27997f43acfcf6fb1185f13ea05bddd4",
+    "cpppj/src/client/ClientGameplayGlobals.cpp": "db27e8a7376fabde91719a24235a28ff7db3e10835cdbbadf0932b8ab14b5b14",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/native-login-receivers-probe.cpp": "e7aedfe0a9bd6d13635d83f42af777034845debf30760eaaadb1b2d788bbc139",
+    "elecpj/tools/native-login-receivers-oracle.mjs": "323e53adf898b74d5f545de6748131dd3aa35cb1e1dbdffb5e724a4f3eb97de6",
+    "elecpj/tools/native-login-receivers-oracle/CMakeLists.txt": "6d2305b4ac2aeef47660b2ddab671f5357f4d9955fbec05b82f8ef418f9891b6",
+    "elecpj/tests/native-login-packet-receivers.test.mjs": "23073fce97bb8a6cc0bcda4610f6634e9ecef1fe2426e546fd4d91ecffa2d5ba"
+  }
+}
