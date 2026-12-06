@@ -281,6 +281,8 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
 
 ### 3.6 cpppj 변경 재반영
 
+- [ ] **WB/EL-CP1456-1 메타 객체 기본 이름 결선.** CP1456 실제 TCP 메타맵에서 챌린지 링 우클릭이 전투 AI 전용 이름 장치 미설치로 종료됐다. 웹 공유 `raw-campaign-session-ai-actions.js::objectBaseName`에도 같은 `owner.objectNames` 관문이 있고 장치는 `raw-campaign-session-motion-runtime.js`의 전투 이동 설치 때만 생긴다. 웹에는 메타맵이 없지만 공유 기본 이름 API는 반영 대상이며, Electron `ClientMetaObjectInput.cpp` 대응은 todo라 EL-9d 자연 메타 입력 연결의 선행이다. 완료 기준: 같은 실제 Pool/TYPE·현재 언어/번역/설정 치환으로 전투 AI/Factory 레벨 없이 기본 이름을 조회하고 80BYTE 경계·현재 장치 변경/예외를 집중 검사한다. 기존 웹 이름 동작을 보존하고 웹/EL 판정·대응표를 갱신하며 실제 Electron 메타 우클릭 확인은 EL-9d에 남긴다. [CP 수정·검증](docs/exe/cpp-long-press-meta-1456-20261207.md)
+
 대응표 검사에서 행 base 이후 변경을 확인한다. ① 웹 영향 없음, ② 웹 재반영, ③ 해당 소비 단계에서 처리로 판정하고, 근거를 대응표와 단위 문서에 기록한다. **elecpj 신설 뒤로는 같은 행에 elecpj 판정을 따로 남긴다**: 웹에서 ①인 LAN·Edit 변경도 elecpj에는 반영 대상일 수 있으므로, elecpj 판정은 해당 EL 단계(LAN은 EL-9f, Edit은 EL-8)의 단위 문서에 적는다.
 - **현재 재검사(2026-12-06 E1816 뒤 정리):** `node webpj/tools/port-map.mjs` 재실행 결과 웹1,160행/오류0·port275/session732·partial/todo0이다. base 이후 변경4행(`EditorMapCatalogFiles`·`SoloMapCatalog`·`RawPacketDelay`·`RawRootLoginReply`)은 모두 제외 분류의① 자동 기록이며 새 판정 필요0행, 대응표 밖48파일이다. 지난 정리 뒤 `cpppj/src` 변경은 CP1448 `36f16c42a`(`RawFortWorldLoad.cpp`·`.h`, `RawCampaignSession.cpp`) 하나이며 E1774에서 웹②/EL②로 판정·반영했다(웹 `readFortWorldTerritory` 분리, 두 행 base `36f16c42a`, 3.4절). Electron226행도 원천과 일치한다(`npm --prefix elecpj run port-map`). Electron 도구는 base 신선도를 검사하지 않으므로 새로운 CPP 변경은 별도 감사한다.
 - **CP1447 판정 완료(E1731):** `ClientCampaignTransport` 웹①·EL②(기존 strict compact 보정), `RawCampaignLifetimeBindings` 웹①·EL②(기존 E1215 같은 VT50c9f0 공통 삭제), `RawCampaignSession` 웹②·EL②(공유 상세 진단). 세 행 base를 `798369eb4`로 올렸다. 실제 메타 장면·교차 접속/종료는 EL-9d/g에 남긴다. [행별 근거](docs/webpj-cpp1447-audit-1731-20261205.md)

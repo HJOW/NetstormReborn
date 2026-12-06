@@ -712,6 +712,11 @@ int RunClient(std::vector<std::string> arguments,std::shared_ptr<netstorm::o::Ra
                 }
                 // 그리기 뒤 관측 단계는 입력 큐에 넣지 않는다. session-dump는 2026-11-09 webpj/dotnetpj L2·L3 대조용으로 추가한 상태 덤프다.
                 if (step.operation == "snapshot" || step.operation=="snapshot-presented" || step.operation=="snapshot-output" || step.operation == "report" || step.operation=="report-presented" || step.operation=="refresh" || step.operation=="session-dump") continue;
+                // CLI 검사 중 합성 포인터 관측을 끝내고 실제 Win32 폴링으로 돌아간다. 입력/월드 상태는 바꾸지 않는다(CP-LPRC-4d).
+                if (step.operation=="test-physical-pointer") {
+                    if (mcp || !step.argument.empty()) throw std::invalid_argument("물리 포인터 검사는 인자 없는 CLI UI script만 허용");
+                    scriptPointer.reset();continue;
+                }
                 // 테스트 전용 임시 조작이며 원본 분석 결과가 아니다. 이미 생성된 조각은 바꾸지 않는다.
                 if (step.operation=="test-state-hud") { if (step.argument=="clear") { c.Menu()->KillGumpsForState();c.Menu()->CleanupGumpsForState(); }else if (step.argument=="replace") c.Menu()->ReplaceHudForState();else if (step.argument=="sp") c.Menu()->RefreshStormPower();else if (step.argument=="normal") c.Menu()->ApplyHudModeForState(3);else if (step.argument=="editor") c.Menu()->ApplyHudModeForState(4);else throw std::invalid_argument("State HUD 검사 동작은 clear/replace/sp/normal/editor만 허용");continue; } //검사 전용 실제 Native 자식 호출이며 State 전환/loaded 성공을 만들지 않는다.
                 if (step.operation=="test-state-world") { if (step.argument!="0") throw std::invalid_argument("전체 State 검사 reason0만 허용");c.Menu()->CleanupNativeStateWorld(0);continue; } //검사 전용 명시 호출이다. 자연 Edit 예약/State 확정을 대신하지 않는다.

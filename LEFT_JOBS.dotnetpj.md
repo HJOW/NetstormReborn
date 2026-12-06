@@ -36,6 +36,8 @@
 
 **다음 재개 선행 점검(2026-11-26 사용자 요청).** cpppj TCP/IP 상대 봇 검사에서 드러난 공통 결함/조립 누락을 DN에도 반영한다. DN-MP-01 도움말 setter·기존 검사 기대값은 1.077에서 교정했고 기존 R5 순서를 계속한다. 나머지는 해당 UI/로그인·수송을 연결하는 R6 SL-9/R11의 필수 선행 항목이다. DN-MP-08 기존 ID 복구도 필수 후속이다. 새 ID 전투 중 참가는1380 사용자 결정에 따라 추가하지 않는다. CP 재현을 DN 재현으로 세지 않는다. [건별 근거·대응 위치·완료 기준](docs/dotnet-cpp-lan-followup-20261126.md).
 
+- [ ] **DN-CP1456-1 메타 객체 기본 이름 결선(R6/R11·H-1f3a3c).** CP1456 실제 TCP 메타맵에서 챌린지 링 우클릭이 전투 AI 전용 `objectNames` 미설치로 종료되는 결함을 발견했다. CP는 `RawCampaignSession::ObjectBaseName`이 같은 현재 Pool/TYPE와 언어·번역·설정 치환을 직접 빌리도록 고쳤다. DN `NativeMetaObjectInput.cs`는 명령 경계만 이식됐고 객체 메뉴/이름 연결은 아직 없어 같은 제품 결함 재현으로 세지 않는다. `RawSquidName.cs` 대응과 `HostSession.SquidPackets.cs`의 별도 장치는 이 메뉴의 설치를 보장하지 않는다. 완료 기준: 메타 객체 메뉴를 연결할 때 전투 Load/AI/Factory 레벨 없이 현재 기본 이름을 조회하고, 언어·설정 변경 및 80BYTE 경계를 집중 검사한 뒤 자연 메타 우클릭을 확인한다. PORT_MAP의 해당 Session/메타 소비 행도 함께 판정한다. [CP 수정·검증](docs/exe/cpp-long-press-meta-1456-20261207.md)
+
 - [x] **DN-MP-01 공통 도움말 setter(1.077·1.079).** `GumpButtonTree.Ownership.cs`를 CP1363과 맞추고 생산 HUD 우클릭 도움말을 실제 확인했다. 원문은 [1.439 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261202-through-1439)에 있다.
 - [ ] **DN-MP-02 일반 MP 옵션 수명/스타일.** CP1364의 루트 Push/Attach·자식 Move·스타일 파서 교정을 참고해 이름/서버 반복 갱신·형제 순환·닫기를 검사한다. DN 일반 옵션 창의 실제 연결은 별도 확인한다.
 - [ ] **DN-MP-03 일반 로그인 안내 두 경계.** Client 장기 State7/즉시8의 Progress와 공통72h CreatingIslands를 실제 UI에 연결한다. 미션 전용 설정만으로 일반 LAN 완료를 판정하지 않는다(CP1365 안내 연결 완료, 전체 로그인은1367 확인).

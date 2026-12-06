@@ -143,12 +143,32 @@ class NativeGame:
 
     def click(self, x, y, seconds=.08, right=False):
         """논리1:1 점에서 실제 WM 버튼 누름/뗌이 생기도록 자체 전경 창만 조작한다."""
+        USER.SetThreadDpiAwarenessContext.argtypes = [ctypes.c_void_p]
+        USER.SetThreadDpiAwarenessContext.restype = ctypes.c_void_p
+        USER.SetThreadDpiAwarenessContext(ctypes.c_void_p(-4))  # 검사 스레드만 Per-Monitor V2로 맞춰 RDP DPI 좌표 가상화를 피한다.
         self.foreground()
         assert 0 <= x < 1024 and 0 <= y < 768, (x, y)
+        rect = wintypes.RECT()
+        assert USER.GetClientRect(self.handle, ctypes.byref(rect)) and (rect.right, rect.bottom) == (1024, 768), '실제 클라이언트와 논리 입력 크기가 다름'
         point = wintypes.POINT(round(x), round(y))
         USER.ClientToScreen(self.handle, ctypes.byref(point))
         USER.SetCursorPos(point.x, point.y)
         time.sleep(.06)
+        USER.WindowFromPoint.argtypes = [wintypes.POINT];USER.WindowFromPoint.restype = wintypes.HWND
+        USER.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT];USER.GetAncestor.restype = wintypes.HWND
+        hit = USER.GetAncestor(USER.WindowFromPoint(point), 2)  # GA_ROOT의 실제 점 소유자다.
+        if hit != self.handle:
+            USER.GetWindowRect.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.RECT)]
+            bounds = wintypes.RECT();USER.GetWindowRect(self.handle, ctypes.byref(bounds))
+            cursor = wintypes.POINT();USER.GetCursorPos(ctypes.byref(cursor))
+            owner = wintypes.DWORD();USER.GetWindowThreadProcessId(hit, ctypes.byref(owner))
+            target_owner = wintypes.DWORD();USER.GetWindowThreadProcessId(self.handle, ctypes.byref(target_owner))
+            USER.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+            USER.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+            title = ctypes.create_unicode_buffer(512);kind = ctypes.create_unicode_buffer(128)
+            USER.GetWindowTextW(hit,title,len(title));USER.GetClassNameW(hit,kind,len(kind))
+            save(self.folder / 'input-point-failure.json', {'logical': [x, y], 'screen': [point.x, point.y], 'cursor': [cursor.x, cursor.y], 'window': [bounds.left, bounds.top, bounds.right, bounds.bottom], 'target': self.handle, 'clientPid': target_owner.value, 'hit': hit, 'hitPid': owner.value, 'hitTitle': title.value, 'hitClass': kind.value, 'foreground': USER.GetForegroundWindow(), 'client': [rect.right, rect.bottom]})
+            raise AssertionError('물리 입력점이 자체 창 밖임')
         USER.mouse_event(8 if right else 2, 0, 0, 0, 0)
         try:
             time.sleep(seconds)

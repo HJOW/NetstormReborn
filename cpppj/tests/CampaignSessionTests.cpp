@@ -120,6 +120,21 @@ struct SessionServicesFixture {
         return s; // 실제 부모 VT 통지와 Player AI 조회 래퍼를 세션이 공급한다.
     }
 };
+// 전투 AI 설치 전에도 메타 TYPE 이름이 현재 언어/설정 치환을 사용하고 Factory 레벨을 요구하지 않는지 검사한다.
+TEST_CASE(CampaignSession_BaseNameBeforeBattleUsesCurrentClientServices) {
+    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;
+    std::uint32_t language=1;std::string prefix="first:"; // 실제 호출 시 다시 읽을 언어/설정 장치의 명시 입력이다.
+    auto services=external.Services();services.ai.names.language=[&] { return language; };
+    services.ai.names.translate=[](std::string_view text) { return "translated:"+std::string(text); };
+    services.ai.names.substitute=[&](std::string_view text) { return prefix+std::string(text); };
+    services.ai.names.level=[](Sid)->std::uint32_t { throw std::logic_error("기본 이름은 Factory 레벨을 조회하지 않는다"); };
+    auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());
+    RawCampaignSession session(assets.game,assets.files,std::move(fort),"thewarbegins",std::move(services));auto core=session.Core();
+    const auto parent=core.pool.Allocate(2);auto raw=core.pool.AllocatedBytes(parent);raw[10]=108; // 할당 상태 비트를 보존하고 메타 객체와 같은 실제 Session 풀의 TYPE만 이름 입력으로 제공한다.
+    CHECK(Throws([&] { session.ObjectName(parent); }));CHECK(session.ObjectBaseName(parent)==prefix+core.types[108].description);
+    language=2;prefix="current:";raw[10]=85;CHECK(session.ObjectBaseName(parent)==prefix+"translated:"+core.types[85].description);
+    prefix=std::string(80,'x');CHECK(Throws([&] { session.ObjectBaseName(parent); }));core.pool.Release(parent);
+}
 // 실제 훨리기그 전용 ClearBomb가 같은 Session의 생성·공간·공통 삭제를 끝내는지 검사한다.
 TEST_CASE(CampaignSession_SunFlyerBombClearsActualSessionLifetime) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;
