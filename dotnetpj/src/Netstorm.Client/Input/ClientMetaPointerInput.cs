@@ -278,6 +278,26 @@ public static class ClientMetaPointerInput
         tell("QueryLeaveChalBattle(" + unchecked((int)packed).ToString(System.Globalization.CultureInfo.InvariantCulture) + ")");
     }
 
+    /// <summary>원문 일반 좌클릭 선택 후처리다.</summary>
+    /// <param name="sid">선택할 대상 SID다.</param>
+    /// <param name="force">원문의 비선택·추상 관문 우회 값이다.</param>
+    /// <param name="control">Ctrl 누름 여부다.</param>
+    /// <param name="special">현재 특수 추상 값이다.</param>
+    /// <param name="evt">이번 클릭 사건이다.</param>
+    /// <param name="select">같은 실제 선택 본체다.</param>
+    /// <param name="trace">현재 special 지점 진단 장치다.</param>
+    /// <param name="edit">현재 편집 후처리 장치다.</param>
+    /// <remarks>사용법은 챌린지·항해 분배 뒤 일반 좌클릭 때 호출한다. 선택 뒤 현재 special 지점 진단·편집 후처리를 원문 순서로 실행한다. cpppj client/ClientMetaPointerInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static void DispatchMetaPrimary(uint sid, uint force, bool control, uint special, InputEvent evt, Func<uint, uint, uint, uint> select, SpecialPointerTraceHooks trace, ObjectOwnerCommands.EditorPrimarySelectionHooks edit)
+    {
+        ArgumentNullException.ThrowIfNull(select);
+        ArgumentNullException.ThrowIfNull(trace);
+        ArgumentNullException.ThrowIfNull(edit);
+        _ = select(sid, force, 1);
+        SpecialPointerTrace.TraceSpecialPointer(control, special, evt, trace);
+        ObjectOwnerCommands.FinishEditorPrimarySelection(control, edit);
+    }
+
     /// <summary>원문 Poll의 현재 이동 강조·실제 활성 커서 갱신이다.</summary>
     /// <param name="pointer">현재 폴링 사건이다.</param>
     /// <param name="lockDepth">조각을 든 깊이이며 0이면 미리보기가 없다.</param>

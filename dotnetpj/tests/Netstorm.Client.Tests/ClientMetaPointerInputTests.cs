@@ -376,4 +376,44 @@ public sealed class ClientMetaPointerInputTests
         Assert.Equal(0, selects);
         Assert.Equal(0, sails);
     }
+
+    /// <summary>일반 선택은 선택·지점 진단·편집 후처리 순서로 실행한다.</summary>
+    [Fact]
+    public void DispatchMetaPrimary_RunsSelectTraceFinishInOrder()
+    {
+        var evt = new InputEvent(0x00010000u, 50, 60);
+        List<string> calls = [];
+        List<(uint Sid, uint Force, uint Activate)> selects = [];
+        ObjectOwnerCommands.EditorPrimarySelectionHooks edit = new() { Editor = () => { calls.Add("edit"); return 0; } };
+        SpecialPointerTraceHooks trace = new()
+        {
+            Project = (x, y) => { calls.Add("project"); return new RawPathPoint(x, y); },
+            Begin = point => { calls.Add("begin"); return 0; },
+            Trace = _ => Assert.Fail("후보가 없는데 진단이 호출됐다"),
+            Next = () => { calls.Add("next"); return 0; },
+        };
+        ClientMetaPointerInput.DispatchMetaPrimary(7, 1, true, 0, evt, (sid, force, activate) => { calls.Add("select"); selects.Add((sid, force, activate)); return sid; }, trace, edit);
+        Assert.Equal([(7u, 1u, 1u)], selects);
+        Assert.Equal(["select", "edit"], calls);
+    }
+
+    /// <summary>일반 선택 Ctrl+특수는 지점 진단을 실행한다.</summary>
+    [Fact]
+    public void DispatchMetaPrimary_ControlSpecialTracesBeforeFinish()
+    {
+        var evt = new InputEvent(0x00010000u | InputCode.Control, 50, 60);
+        List<string> calls = [];
+        List<uint> traces = [];
+        ObjectOwnerCommands.EditorPrimarySelectionHooks edit = new() { Editor = () => { calls.Add("edit"); return 0; } };
+        SpecialPointerTraceHooks trace = new()
+        {
+            Project = (x, y) => { calls.Add("project"); return new RawPathPoint(x, y); },
+            Begin = point => { calls.Add("begin"); Assert.Equal(50f, point.X); Assert.Equal(60f, point.Y); return 11; },
+            Trace = sid => { calls.Add("trace"); traces.Add(sid); },
+            Next = () => { calls.Add("next"); return 0; },
+        };
+        ClientMetaPointerInput.DispatchMetaPrimary(7, 1, true, 4, evt, (sid, force, activate) => { calls.Add("select"); return sid; }, trace, edit);
+        Assert.Equal([11u], traces);
+        Assert.Equal(["select", "project", "begin", "trace", "next", "edit"], calls);
+    }
 }
