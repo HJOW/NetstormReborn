@@ -6,29 +6,29 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-06 E1786)
+### 0.1 현재 값 (2026-12-06 E1787)
 
-**사용자 목표 재개 — E1786 대기 Canvas/원시 입력:** `EL-9e1c2d2b2b2b2a`에서 실제 HTML Gump를 메뉴 Canvas에 원문 수집·CRT 정렬·8비트 출력으로 합성하고, 실제 돌 버튼 좌표·raw 마우스/Gump·원래 Cleanup/Idle과 세 화면비 재배치를 연결했다. 크기 변경의 Push 없는 재부착은 Native Move로 교정했다. 집중2 포함 관련 Electron98·Node22 집중12·웹52·양쪽 lint/빌드가 통과했으며 정기 Electron 전체1,484개·고정 시각4개도 모두 통과했으며 세 화면비0픽셀·90/130프레임 허용 밖 차이0이다. 다음 E1787은 b2b2b2b의 일반 Cancel/Start 소비·Native 중단/State6 복귀/다음 시작의 전송 반납과 메뉴 Start 자동 소비다. 실제 두 앱 Start/왕복 완료로 합산하지 않는다. 원본/CD·다른 채팅 변경 보존·push 금지와 공격/포획·희생·승리 제한을 유지한다. [E1786](docs/elecpj-login-window-presenter-1786-20261206.md)
+**사용자 목표 재개 — E1787 일반 명령/복귀·메뉴 Start:** 같은 큐의 Cancel3/강제 시작과 실제 타이머 Abort·사용자 저장 삭제/State6 Fort 복귀·방/listener 반납을 연결했다. 메뉴 Host/Start의 ACK 요청은 Poll에서 실제 비동기 State7/8로 자동 소비하며, Cancel 후 같은 포트의 두 번째 Start→Ready/HUD·정상 종료를 확인했다. 제품 집중10·관련 Electron76·Node22 집중15·웹20·양쪽 lint가 통과했다. 상위 일반 제품 조립 EL-9e1c2d를 닫으며 실제 두 앱 Start/왕복은 c3/e에 남긴다. 다음 E1788은 Native JoinTestBattle 입력/현재 Source와 일반 LAN 상대 전송의 선행 관계를 확인해 잇는다. 원본/CD·다른 채팅 변경 보존·push 금지와 공격/포획·희생·승리 제한을 유지한다. [E1787](docs/elecpj-general-battle-menu-start-1787-20261206.md)
 
 **2026-12-05~06 사용자 목표 재개(E1760~E1772):** 남은 작업을 단위별 구현·검증·문서·커밋으로 진행해 LAN 대기실 진입(E1760~E1762)과 일반 전투 시작 앞단(E1763~E1772)을 이었다. 묶음별 완료/남음은 아래 ‘현재 LAN 경계’, 하위 체크는 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절에 있다.
 
 | 프로젝트 | 실행·플레이 | 원본과의 동일성·남은 확인 |
 | --- | --- | --- |
 | webpj | 클릭 시작·메뉴·설정·도움말·6개 언어, 일반31·데모3경로 진입과 스커미시가 동작한다. 생산·건설·주문·게임 메뉴·승패 흐름·진행 저장을 연결했다. | 고정 기준선의 이식 대상 partial/todo0. L2 세 화면비와 허용된 L3를 대조했다. 캠페인 목표 수행 전반의 동일성·소리 청취·물리 환경·사람 문장 검수는 미완료다. |
-| elecpj | 개발 실행과 Windows x64 ZIP에서 메뉴·미션·파일 저장·정상 종료, 해상도/전체화면이 동작한다. Edit·Test Battle 왕복·시나리오 편집, 내장 로컬 서버와 메인 Multiplayer의 LAN 대기실 입장/취소를 연결했다(대기실 Start 뒤 전투는 아직 시작되지 않음). | 게임 코어는 웹 판정을 공유한다. 파일·패킷·저장/메뉴 장치는 CPP 관측과 대조했다. LAN은 일반 전투 시작 앞단(E1763~E1774)과 FortDescend/전체 저장·직접 Join API(E1775~E1776)를 모듈 단위로 대조했고, 실제 입력·제품 Start caller·전투/메타/재접속, Electron 창의 CPP L2 직접 픽셀 대조와 자연 완주는 남았다. |
+| elecpj | 개발 실행과 Windows x64 ZIP에서 메뉴·미션·파일 저장·정상 종료, 해상도/전체화면이 동작한다. Edit·Test Battle 왕복·시나리오 편집, 내장 로컬 서버와 메인 Multiplayer의 LAN 대기실 입장/취소를 연결했다(제품 메뉴 Start/Ready·Cancel/재시작은 실제 OS Node 장면 확인, 두 앱 Start는 미확인). | 게임 코어는 웹 판정을 공유한다. 파일·패킷·저장/메뉴 장치는 CPP 관측과 대조했다. LAN은 일반 전투 시작 앞단(E1763~E1774)과 FortDescend/전체 저장·직접 Join API(E1775~E1776)를 모듈 단위로 대조했고, 일반 제품 Start/Ready·Cancel 복귀는 E1787까지 연결했다. Native Join/ViewMeta 입력·실제 상대 전송/두 창 Start·메타/재접속, Electron 창의 CPP L2 직접 픽셀 대조와 자연 완주는 남았다. |
 
 - **사용자 실제 완주(webpj):** 캠페인1-1~1-6·2-1~2-5·3-1, 사제 훈련 ‘비밀’ 제외8개. 자연 완주 보고는 L3/L4b 오라클 일치나 재실행 후 저장 확인으로 합산하지 않는다. [보고](docs/webpj-manual-play-results-20261201.md) · [사제 훈련 기록 보완](docs/webpj-priest-training-progress-20261201.md)
 - **동일성 기준:** Tutorial1 Load/Start의 시드·덤프·논리 화면, 일반31미션 시작5/30/120프레임, 캠페인16개 브리핑/시작/대기1200프레임을 대조했다. L2는 4:3·16:9·16:10에서 화면 차이0픽셀, 덤프 허용 차이는 `sp 1`·`player:*`다. 과거 M1 메뉴는 E1541 확대 전 표시 조건으로 비교한다(3.3절). Tutorial4 `a220` 생산 하위 메뉴의 알려진8,656픽셀 차이는 유지한다.
 - **현재 LAN 경계(7.4절 EL-9):** 모듈 port·CPP/Node 대조와 제품 GUI 완료(E1762)를 구분한다. [두 앱 입장](docs/elecpj-multiplayer-menu-1762-20261205.md) · [참가자 섬](docs/elecpj-general-battle-island-1772-20261206.md)
   - 완료: EL-9a 서버·EL-9b 전송/수명, 검색·로그인·CS·Native 전체 저장·Fort/서버 선택·State6/Connect0·대기실 백엔드(E1723~E1759), LAN 선택/주소 복귀·대기실 화면/owner·한 번 next7/Zone 예약·메인 Multiplayer와 개발/배포 두 앱 입장/취소(E1760~E1762). 일반 전투 시작 앞단은 완료 규칙·상태 시작 수신/소유 복제(E1763~E1764), State7 캡처/Native 저장·World/owner(E1765~E1766), Login 후반 몸체·공통 Begin/비동기 State7·실제 TCP 완료(E1767~E1768), 자기/원격 Fort 수신·참가자 섬(E1769~E1772), 일반 중앙섬/거주 구역·군도/Graph와 실제72h(E1773), 고정 Surrounded 지역 Template/전체 배치·반납(E1774)을 CPP 사례로 대조했다. E1772는 공유 `RawSurfaceWorld`의 생산 변경 카운터 참조 누락도 고쳤다(웹 전체 회귀 통과).
-  - 남음: FortDescend 실제 입력/제품 접속 caller(c4a·c4b1 API는 E1775~E1776 완료)·제품 Start caller·LAN 전송·MOD 전투·두 앱 Start(다음 작업 1), 대기실 Start 뒤 State7 World 소비(c4b3b), 메타 수신 중 인계(c1b)·메타 장면(EL-9d)·저장/재접속(EL-9e2~3)·실제 검색 두 앱 마감(c3a2/c3a3)·실물/교차 검증(EL-9g).
+  - 남음: FortDescend 실제 입력/제품 접속 caller(c4a·c4b1 API는 E1775~E1776 완료)·LAN 전송·MOD 전투·두 앱 Start(다음 작업 1; 제품 Poll의 State7 World 소비는 E1787 완료), 메타 수신 중 인계(c1b)·메타 장면(EL-9d)·저장/재접속(EL-9e2~3)·실제 검색 두 앱 마감(c3a2/c3a3)·실물/교차 검증(EL-9g).
 
 | 기준 값 | 최신 근거 |
 | --- | --- |
 | cpppj | 제품1448 `36f16c42a`; 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료(3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0. 제외153행은 Electron 범위로 추적한다. |
 | Electron 대응표 | 212행: port104·adapt25·partial8·todo62·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹5,928,584바이트(E1786, Git 추적); Electron6,846,219바이트(E1786, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
+| 번들·자료 | 웹5,928,584바이트(E1786, Git 추적); Electron6,850,491바이트(E1787, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
 | 공유 경계 | 57파일·직접 throw29곳/15파일. 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
@@ -44,10 +44,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-1. **재개 순서 — EL-9e1 일반 전투 제품 시작(E1787부터).** 순수 규칙/준비 앞단 port는 실제 대기실 Start/전투 완료를 뜻하지 않는다.
-   1. **E1787 `EL-9e1c2d2b2b2b2b` 일반 명령/중단·복귀·메뉴 Start 공개** — 실제 HTML/서비스(E1784), 실제 TCP Login9/10/13/14·Ready/정상 저장·종료(E1785), Canvas/Gump 원시 입력·대기 Idle/세 화면비(E1786)를 연결했다. 이제 같은 큐의 Cancel/Start 명령을 Native 부모에서 소비하고 저장 삭제·State6 복귀와 다음 시작의 전송/방 반납을 확인한 뒤 실제 메뉴 Start를 Poll에서 자동 소비한다. 플랫폼 destination7의 Promise도 보존한다. 저장 관찰/guard·복구 거래는 e2c/3, 메타 수신 중 Source 인계는 c1b/9d에 남는다.
-   2. `EL-9e1c2c4b2` 제품 입력 — c2d 부모를 선행한 뒤 Guide/Gump의 JoinTestBattle·ViewMeta/next19와 실제 Source를 연결한다. Native 준비/전체 저장·직접 Join 입력 API(c4a/b1)는 E1775~E1776 완료다. 제품 접속 마감(c4c)은 e1e/9d에서 닫는다.
-   3. `EL-9e1c3` LAN 전송 → `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음).
+1. **재개 순서 — EL-9e1 Native 입력/상대 LAN(E1788부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작까지 c2d를 닫았다. 실제 두 앱 Start/전투·메타 Source·복구 완료를 뜻하지 않는다.
+   1. `EL-9e1c2c4b2` 제품 입력 — Guide/Gump의 JoinTestBattle·ViewMeta/next19와 실제 Source를 연결한다. Native 준비/전체 저장·직접 Join 입력 API(c4a/b1)는 E1775~E1776 완료이며 제품 일반 부모 c2d는 E1787 완료다. Native 현재7/Source와 상대 LAN 전송(c3)의 선행 관계를 먼저 확인하며, ViewMeta 장면 인계는9d에서 함께 닫는다. 메타 수신 중 Source 인계는 c1b/9d, 저장 관찰/guard·복구는 e2c/3에 남는다.
+   2. `EL-9e1c3` LAN 전송 → `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음).
 2. **이후 LAN:** EL-9d 메타19/28~33·투영/표시, EL-9e2~3 저장/재접속을 진행한다. 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)도 닫는다. EL-9f 행별 판정·EL-9g 실물 검증은 각 소비자와 함께 진행한다.
 3. **후속:** EL-5a1b 종료 지연 감사, EL-8 남은 편집 확인·Yes 복귀/LAN 기록 정리 → EL-6 → EL-7 → EL-10 → EL-11c/d → EL-13. 보안 EL-12는 단계마다 확인한다.
 4. **대기:** M4 남은 자연 완주·한국어/신규3개 언어 사람 검수, M5 물리 모니터·와이드 육안/청취, DN MOD-2~4 결과 대조, 원본 알려진 버그14건의 재현 자료. 새 근거 없이 완료 처리하지 않는다.
@@ -183,6 +182,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E1784 | 일반 준비 API의 실제 HTML 창/로그인·타이머 서비스. 같은 serial/모달/본문/돌 버튼·입력 큐·한국어 픽셀·부분 실패/반납 집중8·관련 Electron31·웹85·양쪽 lint/빌드 통과. 중단 소비·완료/메뉴는 b2b2b에 남음. [근거](docs/elecpj-client-login-window-1784-20261206.md) |
 | E1785 | 실제 TCP Login9/10/13/14·Ready 공개와 공유 프레임/정상 Native 저장·종료.2bh/Notify writer·같은 Form 호스트·Client 수명 연결. 집중5 포함 관련 Electron91·Node22 집중5·웹32·프레임/정리·메타27·양쪽 lint/빌드·고정 시각4 통과. 대기 입력/화면·메뉴는 b2b2b2에 남음. [근거](docs/elecpj-general-battle-ready-1785-20261206.md) |
 | E1786 | 실제 HTML의 Canvas/Native 수집·CRT 정렬/픽셀·모달과 돌 버튼 raw 큐/Gump·Idle/세 화면비. 같은 Move로 재배치. 집중2 포함 관련 Electron98·Node22 집중12·웹52·lint/빌드·정기 Electron1,484·고정 시각4·신선도1 통과. 일반 명령 소비/복귀·메뉴는 b2b2b2b에 남음. [근거](docs/elecpj-login-window-presenter-1786-20261206.md) |
+| E1787 | 일반 Cancel3/타이머 Abort·저장 삭제/State6 복귀·방/포트 반납과 메뉴 Host/Start 자동 Poll·Promise. 같은 포트 두 번째 Start/Ready·정상 종료 포함 제품10·관련 Electron76·Node22 집중15·웹20·lint 통과. 상위 c2d 완료, 실제 상대/두 창 Start는 c3/e다. [근거](docs/elecpj-general-battle-menu-start-1787-20261206.md) |
 
 ## 3. webpj 남은 작업과 실행 순서
 
@@ -558,23 +558,23 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
                 - [x] EL-9e1c2c4b1 Native Join/선행 저장 입력 API(E1776) — 같은 실제 Client의 네 이름 관문/40BYTE 지역 생성/직접1bh·현재7 뒤 Source 선택과 testBattleInput의 선행 전체 저장을 연결했다. CPP25사례 전체720BYTE·현재 전역·실제 기록 파일 일치, 실제 App의 release/저장 뒤 거부·Source 실패와 반납을 검증했다. Guide/Gump 제품 등록은 b2다. [근거](docs/elecpj-native-join-test-battle-1776-20261206.md)
                 - [ ] EL-9e1c2c4b2 제품 입력/메타 요청 — c2d의 실제 State7 부모·Source 인계를 선행하고 Guide/Gump 뒤 JoinTestBattle을 등록한다. ViewMeta 지역/서버·선행 저장/next19도 실제 메타 부모와 연결한다. 완료 기준: 제품 입력·전송/파일·부분 실패와 메타 장면 인계 기록. 메타 장면은 EL-9d에서 닫는다.
               - [ ] EL-9e1c2c4c 제품 접속 인계 마감 — 일반 LAN Start/메타 진입의 실제 전체 저장과 두 앱 인계를 EL-9e1e/9d에서 확인해 기존 c3c4c를 닫는다. 완료 기준: CPP가 선택하는 실제 저장 경로와 개발/배포 관측 기록. 일반 LAN의 State7 앞단 저장은 E1765 선행이며 FortDescend 입력을 임의 추가하지 않는다.
-          - [ ] EL-9e1c2d 완료/제품 caller — 일반 완료 규칙(e1a)·타이머/현재 Player와 실제 일반 Session/State7 부모·후속 HUD/입력 공개를 연결한다. 실제 전송의 최종 왕복은 c3/e에서 검증한다. 완료 기준: 제품 경로의 같은 Session State7 부모·완료 규칙·현재 Player·HUD/입력 공개 순서가 CPP 관측과 같다.
+          - [x] EL-9e1c2d (E1787 마감) 완료/제품 caller — 일반 완료 규칙(e1a)·타이머/현재 Player와 실제 일반 Session/State7 부모·후속 HUD/입력 공개를 연결한다. 실제 전송의 최종 왕복은 c3/e에서 검증한다. 완료 기준: 제품 경로의 같은 Session State7 부모·완료 규칙·현재 Player·HUD/입력 공개 순서가 CPP 관측과 같다.
             - [x] EL-9e1c2d1 일반 완료 타이머(E1777) — 실제 General Front 타이머 콜백에 Core writer·Template changed·현재 metadata/Player 요청·스펠/동맹을 연결했다. CPP24사례/26호출 전체 값·Node26/22 최종 집중 각2·관련121·웹42·정기 Electron1,398 통과. 제품 부모는 c2d2다. [근거](docs/elecpj-general-battle-completion-1777-20261206.md)
-            - [ ] EL-9e1c2d2 실제 일반 Session/State7·HUD — 제품 공장·같은 요청/World·전송 바인딩과 후속 HUD/입력 공개를 연결한다. 완료 기준: 실제 제품 State7의 순서·World/Player·완료 규칙·HUD/입력 공개 관측. 최종 LAN 왕복은 c3/e에서 닫는다.
+            - [x] EL-9e1c2d2 (E1787 마감) 실제 일반 Session/State7·HUD — 제품 공장·같은 요청/World·전송 바인딩과 후속 HUD/입력 공개를 연결한다. 완료 기준: 실제 제품 State7의 순서·World/Player·완료 규칙·HUD/입력 공개 관측. 최종 LAN 왕복은 c3/e에서 닫는다.
               - [x] EL-9e1c2d2a Session 전송 대여/일반 준비(E1778) — 공개 bind/shared API·동일 Registry/전체 owner·실제 일반 모듈 준비와 Front 공장/명령 등록·World Promise를 연결했다. CPP18사례 전체 관측·재수집 SHA·실제 World/편집 World26·관련103·웹95/63/130 통과. Electron 내부 type1 등록과 실행 pin 중 World 반납 결함도 교정했다. 제품 부모는 b다. [근거](docs/elecpj-general-battle-session-prepare-1778-20261206.md)
-              - [ ] EL-9e1c2d2b 제품 State7/World·HUD — 같은 요청·전체 World·현재 전송을 실제 제품 부모에서 구성하고 일반 완료 뒤 HUD/입력을 공개한다. 완료 기준은 부모 c2d2와 같으며 최종 LAN 왕복은 c3/e에서 닫는다.
+              - [x] EL-9e1c2d2b (E1787 마감) 제품 State7/World·HUD — 같은 요청·전체 World·현재 전송을 실제 제품 부모에서 구성하고 일반 완료 뒤 HUD/입력을 공개한다. 완료 기준은 부모 c2d2와 같으며 최종 LAN 왕복은 c3/e에서 닫는다.
                 - [x] EL-9e1c2d2b1 State7/8 비동기 접속(E1779) — 실제 Front/Session 반환과 같은 Client 비동기 공통 부모를 연결했다. State8의 OS 완료/실패·owner/명령·다섯 물리 검사 전에 next9/phase8을 확정하지 않는다. x8633행 포함 집중43·실제 TCP3포함 관련44·웹89·메타118·양쪽 lint/빌드/번들1 통과. [근거](docs/elecpj-general-battle-state8-1779-20261206.md)
-                - [ ] EL-9e1c2d2b2 실제 제품 조립/공개 — 같은 요청·World·현재 전송/Source를 제품 공장에서 구성하고 State7/8 부모 및 후속 HUD/입력을 연결한다. 완료 기준은 b의 제품 관측과 같다. 일반 완료가 선행하는 SaveReconnect의 원문/e2a·실제 File/e2b는 E1780~E1781에서 준비했다. 같은 장치를 현재 Client에 구성해 사용한다.
+                - [x] EL-9e1c2d2b2 (E1787 마감) 실제 제품 조립/공개 — 같은 요청·World·현재 전송/Source를 제품 공장에서 구성하고 State7/8 부모 및 후속 HUD/입력을 연결한다. 완료 기준은 b의 제품 관측과 같다. 일반 완료가 선행하는 SaveReconnect의 원문/e2a·실제 File/e2b는 E1780~E1781에서 준비했다. 같은 장치를 현재 Client에 구성해 사용한다.
                   - [x] EL-9e1c2d2b2a Client/World 전송 공장(E1782) — 실제 세 owner·현재 시계/기록/실행·coordinator/TCP/Editor Source 인계·공통 기본표를 연결했다. 실제 App/TCP 집중4 포함 관련30·웹/대응표32·lint 통과. 추가 Native/Meta F는9d/c1b에 남음. [근거](docs/elecpj-client-campaign-transport-1782-20261206.md)
-                  - [ ] EL-9e1c2d2b2b 제품 World/서비스·HUD — 같은 요청·보호 파일·일반 설치/로그인 서비스와 실제 공장/State7~8을 제품 부모에 구성하고, 일반 완료 뒤 실제 HUD/입력/표시를 공개한다. 완료 기준은 b2의 제품 관측과 같다.
+                  - [x] EL-9e1c2d2b2b (E1787 마감) 제품 World/서비스·HUD — 같은 요청·보호 파일·일반 설치/로그인 서비스와 실제 공장/State7~8을 제품 부모에 구성하고, 일반 완료 뒤 실제 HUD/입력/표시를 공개한다. 완료 기준은 b2의 제품 관측과 같다.
                     - [x] EL-9e1c2d2b2b1 제품 준비 API(E1783) — 실제 대기실 next7/소유 Zone·현재 파일/장기 장부·새 World/전송/커서 표시와 비동기 State7~8을 조립했다. 실제 OS bind 실패의 부분 World·known/상태·반납도 확인했다. 집중3 포함 관련32·Client/편집41·웹27·lint/빌드 통과. [근거](docs/elecpj-netstorm-general-battle-start-1783-20261206.md)
-                    - [ ] EL-9e1c2d2b2b2 완료/메뉴 공개 — 일반 대기/중단 UI·완료 HUD/입력/표시를 같은 실제 World에 연결하고, 이후 실제 메뉴 Start의 예약 요청을 Poll에서 자동 소비한다. 완료 기준은 b2의 제품 관측이며 실제 두 앱 Start/왕복은 c3/e에서 닫는다.
+                    - [x] EL-9e1c2d2b2b2 (E1787 마감) 완료/메뉴 공개 — 일반 대기/중단 UI·완료 HUD/입력/표시를 같은 실제 World에 연결하고, 이후 실제 메뉴 Start의 예약 요청을 Poll에서 자동 소비한다. 완료 기준은 b2의 제품 관측이며 실제 두 앱 Start/왕복은 c3/e에서 닫는다.
                       - [x] EL-9e1c2d2b2b2a 실제 HTML 창/로그인 서비스(E1784) — 같은 현재 HUD·HTML serial/본문/돌 버튼·모달/입력 큐·타이머/벽시각을 일반 준비 API에 연결했다. 실제 재사용·한국어 픽셀·부분 실패/반납 집중5 포함 제품8·관련 Electron31·웹85·양쪽 lint/빌드 통과. [근거](docs/elecpj-client-login-window-1784-20261206.md)
-                      - [ ] EL-9e1c2d2b2b2b 중단 소비·완료/메뉴 공개 — 실제 대기 입력/화면·중단과 실제 일반 Ready/정상 종료 및 메뉴 Poll 자동 Start를 연결한다. 완료 기준은 b2b2와 같다.
+                      - [x] EL-9e1c2d2b2b2b (E1787 마감) 중단 소비·완료/메뉴 공개 — 실제 대기 입력/화면·중단과 실제 일반 Ready/정상 종료 및 메뉴 Poll 자동 Start를 연결한다. 완료 기준은 b2b2와 같다.
                         - [x] EL-9e1c2d2b2b2b1 실제 Ready/입력·HUD/정상 종료(E1785) — 실제 TCP Login9/10/13/14·known1 뒤 같은 World 공개와 공유 프레임,2bh/Notify 파일 저장 및 Source→Native 전투 snapshot/World→Client/OS 반납을 연결했다. 실제976BYTE·Fort·반납 집중5 포함 관련 Electron91·Node22 집중5·웹32·프레임/정리·메타27·lint 통과. [근거](docs/elecpj-general-battle-ready-1785-20261206.md)
-                        - [ ] EL-9e1c2d2b2b2b2 대기 입력/화면·중단·메뉴 공개 — 실제 대기 Gump 입력의 Cancel/Start와 Native 중단 상태/저장 삭제, 대기 화면 합성, 메뉴 Poll Start 자동 소비를 연결한다. 완료 기준은 b2b2b와 같다.
+                        - [x] EL-9e1c2d2b2b2b2 (E1787 마감) 대기 입력/화면·중단·메뉴 공개 — 실제 대기 Gump 입력의 Cancel/Start와 Native 중단 상태/저장 삭제, 대기 화면 합성, 메뉴 Poll Start 자동 소비를 연결한다. 완료 기준은 b2b2b와 같다.
                           - [x] EL-9e1c2d2b2b2b2a Canvas/원시 Gump 입력(E1786) — 실제 수집/CRT 정렬·픽셀/모달·돌 버튼 좌표·raw 큐/Gump·같은 Cleanup/Idle·세 화면비를 연결했다. Move(Push→Attach) 재배치로 순환을 교정했다. 집중2 포함 관련 Electron98·Node22 집중12·웹52·lint/빌드 통과. [근거](docs/elecpj-login-window-presenter-1786-20261206.md)
-                          - [ ] EL-9e1c2d2b2b2b2b 일반 명령/중단·복귀·메뉴 공개 — 같은 큐의 Cancel/Start를 Native 부모에서 소비하고 중단/삭제·State6 복귀/다음 시작의 전송 반납과 메뉴 Poll 자동 Start를 연결한다. 완료 기준은 b2b2b2와 같다.
+                          - [x] EL-9e1c2d2b2b2b2b 일반 명령/중단·복귀·메뉴 공개(E1787) — 같은 큐 Cancel3/Start·타이머 Abort·실제 저장 삭제/State6 복귀·방/listener 반납과 메뉴 Poll의 비동기 Start를 연결했다. 같은 포트 두 번째 Start/Ready·정상 종료 포함 제품10·관련 Electron76·Node22 집중15·웹20·lint 통과. 실제 두 앱은 c3/e다. [근거](docs/elecpj-general-battle-menu-start-1787-20261206.md)
         - [ ] EL-9e1c3 LAN 전송 — 실제 Composite/TCP/UDP·State8/9/10과 상대 패킷/Native 수신을 같은 Session에 연결한다. 완료 기준: 실제 소켓/Current Player·시드/월드와 반납 대조.
       - [ ] EL-9e1d MOD 전투 — `ModLanBattle`와 같은 고정 구성/seed·오류/입장 정책을 연결한다(EL-9f2c). 완료 기준: 같은 실제 전투 소비자 관측 대조.
       - [ ] EL-9e1e 개발/배포 두 앱 시작 — 실제 Start/ACK 뒤 State7~10과 두 현재 월드·정상 종료를 확인하고 c4a/c4b3 제품 시작 기준을 닫는다. 공격/포획·희생·승리 검사는 사용자 제한을 따른다.

@@ -55,7 +55,7 @@ export function createElectronPlatform(host = electronHost()) {
         if(destination===3){if(typeof editor['state.pollMainMenu']!=='function')throw new Error('메타 복귀의 실제 메뉴 부모 미연결');return editor['state.pollMainMenu'](app);}
         if(destination===6){if(typeof editor['state.pollMultiplayerFort']!=='function')throw new Error('메타 복귀의 실제 일반 Fort 부모 미연결');return editor['state.pollMultiplayerFort'](app);}
         if(destination===7){
-            if(editor['state.poll']?.(app))return true;
+            const pending=editor['state.poll']?.(app);if(pending)return pending; // 실제 일반 시작의 비동기 완료/실패를 공유 프레임까지 보존한다.
             if(!app._campaignWorld&&app._clientGuide?.pending().pending())return false; // World 없는 실제 Guide 요청은 공유 앱의 기존 State7 부모가 소비한다.
             throw new Error('메타 인계의 실제 Guide/World State7 부모 미연결');
         }

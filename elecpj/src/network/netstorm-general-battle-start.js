@@ -15,13 +15,13 @@ function rawPath(value) { return String.fromCharCode(...new TextEncoder().encode
 function diagnostic(kind, value) { console.info('Netstorm General Battle:', kind, value); }
 
 // 앞단 정리가 끝난 현재7에서만 호출한다. 파일 선택/읽기는 실제 Login의 선택 위치까지 지연한다.
-export function createNetstormGeneralBattleWorld(app, context, files, savedState, request, network, progress) {
+export function createNetstormGeneralBattleWorld(app, context, files, savedState, request, network, progress, actions) {
     if (app._campaignWorld || app._clientLocal !== context.local || context.local.state().current[0] !== 7 || !request.starting || request.consumed) throw new Error('제품 일반 World의 같은 현재 State7/정리/요청 계약');
     const paths = context.editor.paths, conversion = context.editor.fortTypeConversion, names = context.editor.fileNames, base = app._campaignGameplayServices();
     if (!paths || !conversion || !names || !app._clientFortBadges) throw new Error('제품 일반 World의 현재 Fort 파일/변환표/장부/이름 고리 누락');
     const subscriber = makeSubscriberClientServices({ configuration: app._gameData, random: app._clientRandom, surface: app._surfaceStorage, unixSeconds: () => app._gameClock.unixSeconds(), clock: () => app._gameClock.milliseconds(), diagnosticLog: diagnostic });
     const reconnectFile = { ...makeSavedStateFileWriteHooks(names, savedState, () => app._clientFort.currentBytes()), wallSeconds: () => app._gameClock.wallSeconds(), assertion: (expression, line) => diagnostic(line, expression) };
-    const login = { ...app._campaignLoginServices(), ...progress.services(), reconnectFile, initializeChat: () => initializeClientChatManager(network.client()), selectReconnectFort: () => network.selectConfiguredNewFort(),
+    const login = { ...app._campaignLoginServices(), ...progress.services(), abortBattle: actions.abortBattle, reconnectFile, initializeChat: () => initializeClientChatManager(network.client()), selectReconnectFort: () => network.selectConfiguredNewFort(),
         queueAlliance: packed => app._clientInputQueue.pushCommand(0x02000122, packed | 0, packed | 0) }; // 같은 입력 DWORD를 원문처럼 두 인자에 쓴다.
     const install = makeGeneralBattleWorldInstall(request), configure = install.configureOwner; let owner = null; // 실제 생성자가 준비한 같은 전체 owner만 파일 결선까지 빌린다.
     install.configureOwner = current => { configure(current); owner = current; };
@@ -39,11 +39,11 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
 }
 
 // 준비/OS 접속의 실제 완료를 기다리며 State 확정·실패 앞의 부분 World를 그대로 보존한다. HUD 완료는 다음 공개 부모가 맡는다.
-export function runNetstormLanBattleStarting(app, context, files, savedState, request, network, preparePrefix, publish, createProgress) {
+export function runNetstormLanBattleStarting(app, context, files, savedState, request, network, preparePrefix, publish, createProgress, actions = {}) {
     const local = app._clientLocal; let world = null, progress = null; // 새 HUD의 같은 글자/버퍼를 앞단 정리 뒤에만 빌린다.
     const current = () => { if (app._clientLocal !== local || (world && app._campaignWorld !== world)) throw new Error('제품 일반 State7 대기 중 Client/World 교체'); if (world) void world.session().loaded; }; // 실제 다섯 블록의 추가 검사는 공통 비동기 부모가 수행한다.
     return runCampaignMissionStartingAsync(app._campaignStateClient(), async () => {
-        preparePrefix(request, {}); current(); progress = createProgress(); world = createNetstormGeneralBattleWorld(app, context, files, savedState, request, network, progress); publish(world);
+        preparePrefix(request, {}); current(); progress = createProgress(); world = createNetstormGeneralBattleWorld(app, context, files, savedState, request, network, progress, actions); publish(world);
         const wire = await network.createBattleTransport(request.host ? 'LanHost' : 'LanClient', world); current(); world.session().bindConnectionTransport(wire, world);
         let preparing; try { preparing = world.prepareLocalConnectionForState(); }
         finally { if (world.session().hasCursorRuntimeForState()) bindNetstormWorldCursor(app, world, false); } // OS 대기/실패에서도 이미 만든 실제 커서는 같은 Renderer/Gump로 반납할 수 있어야 한다.

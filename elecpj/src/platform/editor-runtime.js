@@ -68,7 +68,7 @@ export function createEditorExtensions(host) {
         'multiplayer.requestFort': (app,name) => state(app).state.requestMultiplayer(name),
         // State7 전투 부모가 현재 일반 Fort의 실제 캡처/정리 앞단만 소비한다. 이 호출은 World/로그인을 만들지 않는다.
         'battle.prepareLanPrefix':(app,request,source)=>state(app).state.prepareLanBattlePrefix(request,source),
-        // 제품 World/전송의 실제 준비 API다. 메뉴 Start의 자동 소비/완료 HUD는 후속 공개 부모가 연결한다.
+        // 메뉴 Poll과 같은 실제 비동기 State7/8 준비 API다. Ready 뒤 입력/HUD는 별도 완료 위치에서 공개한다.
         'battle.startLan':(app,request)=>state(app).state.startLanBattle(request),
         // 완료 때문에 새 Native owner를 만들지 않으며 같은 일반 Ready만 실제 입력/HUD에 공개한다.
         'battle.finishConnection': app => states.get(app)?.state.finishLanConnection() ?? false,
@@ -110,6 +110,7 @@ export function createEditorExtensions(host) {
         // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
         'input.command': (app, event) => {
             const code = (event.code & 0x03ffffff) >>> 0;
+            const battle = states.get(app)?.state.generalBattleCommand(event); if (battle) return battle; // 실제 일반 이탈/강제 시작은 같은 Guide/Gump 뒤 Native 부모에 맡긴다.
             if(code===MULTIPLAYER_CONNECT)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 일반 Connect와 LAN1~6 모두 Guide/Gump 뒤 같은 실제 큐에서 소비한다.
             if(code===0x020000b9)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 원문 큐 머리의 이름 요청도 Guide/Gump 뒤에서만 연다.
             if(code===READ_FORT&&catalog['editor.readMode']?.()===0&&!states.get(app)?.nameUi.current())return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);};

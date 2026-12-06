@@ -35,7 +35,7 @@ export class ClientLoginWindowPresenter {
     }
     // 같은 포인터 위치의 raw 사건을 기존40칸 큐에 보낸다. Native DOM 경로가 이미 예약했으면 중복하지 않는다.
     #button(x, y, released) {
-        this.#live(); if (!this.#window.currentToken()) return false;
+        this.#live(); if (!this.#window.currentToken() && !released) return false;
         const app = this.#app, poll = app._clientInputPoll; if (!app._clientNativeInputEnabled) queueBrowserMouseEvent(app._clientInputQueue, { button: 0, shiftKey: Boolean(poll.poll(16)), ctrlKey: Boolean(poll.poll(17)), altKey: Boolean(poll.poll(18)) }, { x, y }, released);
         return true;
     }
@@ -54,12 +54,12 @@ export class ClientLoginWindowPresenter {
         for (let index = 0; index < node.controlCount; index += 1) { const child = node.controls[index].child, button = this.#root.node(child); if (!button || button.flags & 0x10000) continue; const end = button.label.indexOf(0), text = displayTextCodec.decode(button.label.subarray(0, end < 0 ? button.label.length : end)); if (text !== expected) continue; const rect = this.#root.collection().bounds(child); return { x: Math.trunc((rect.left + rect.right) / 2), y: Math.trunc((rect.top + rect.bottom) / 2) }; }
         return null;
     }
-    // 원시 사건만 Native Gump에 보내며 일반 명령 머리는 후속 실제 상태 부모에 남긴다.
-    inputFrame(mode) {
+    // 원시 사건은 Native Gump로, 선택된 일반 명령은 같은 상태 부모로 순서대로 보낸다. 미선택 머리는 남긴다.
+    inputFrame(mode, command) {
         this.#live(); const app = this.#app, root = this.#root, queue = app._clientInputQueue; if (app._modPanel) return true;
         if (this.#window.currentToken()) root.notifyPointer(app._prepareClientPointer(originalLanguageNumber(app._gameData.language ?? app.options.language)), mode, false, true);
-        // 버튼이 같은 큐에 예약한 Leave/Start를 추월하거나 성공으로 소비하지 않는다.
-        while (queue.peek() && !(queue.peek().code & InputCode.command)) { const event = queue.pop(false); root.input().route(event.code, event.x, event.y); }
+        // 버튼이 같은 큐에 예약한 Leave/Start도 명시 선택한 실제 부모가 있을 때만 소비한다.
+        for (;;) { const next = queue.peek(); if (!next) break; if (next.code & InputCode.command) { const selected = command?.(next); if (!selected) break; queue.pop(false); selected(); } else { const event = queue.pop(false); root.input().route(event.code, event.x, event.y); } }
         app._displayDirty = true; return true;
     }
     // Client의 원래 Gump Cleanup/Idle 위치에서만 실제 기한/소멸을 실행한다.

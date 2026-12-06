@@ -136,6 +136,8 @@ export class NetstormNetworkClient {
     releaseLobby(lobby){const pending=lobby.dispose();pending.then(()=>this.#lobbies.delete(lobby),()=>{});return pending;}
     // 첫 LAN 선택에만 실제 표시 owner를 만들며 현재 일반 Fort의 시작/취소를 연결한다.
     lanLobby(){this.#live();return this.#lanUi??=new NetstormLanLobbyUi(this.#app,this);}
+    // 일반 State7 Poll은 이미 예약된 같은 요청만 빌린다. 조회 때문에 LAN UI/소켓을 새로 만들지 않는다.
+    pendingLanBattle(){this.#live();return this.#lanUi?.battleRequest()??null;}
     // 미선택 Client에서는 LAN owner를 생성하지 않는다.
     closeLobby(){this.#lanUi?.close();}
     // 현재 UI/87BYTE 옵션과 실제 보호 포트가 준비된 뒤 같은 메타 Source를 한 번만 공개한다.

@@ -24,11 +24,11 @@ function mainPort(port) { const listeners = new Map(); return { on: (name, liste
 // 빈 구성도 실제 검증 관리자를 거치며 guest 실행은 선택하지 않는다.
 function manager(t, app) { const values = new Map(), store = new ModStore({ storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) }, validatePackage: text => readModPackage(text, { parse }) }), owner = new ModManager({ store, host: new ModGameHost(app), source: app._modTimeSource, createWorker: () => assert.fail('대기실 고정 중 guest 실행') }); t.after(() => owner.dispose()); return owner; }
 // 같은 입력/보호 포트/main을 사용해 실제 next7/소유 Zone을 예약한다. World/known/Ready 성공을 직접 쓰지 않는다.
-async function scene(t, reserve = true) {
+async function scene(t, reserve = true, subscriber = 12345) {
     let finish; t.after(() => finish?.()); const s = multiplayerFortScene(t), app = s.app, sessions = []; app._mods = manager(t, app);
     s.host.lan.open = async token => { const { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1))); for (const listener of s.listeners.get('message') ?? []) listener({ source: app._view(), origin: app._view().location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); }; // 성공/접속 결과는 실제 main 장치만 결정한다.
     finish = async () => { await s.finish(); await Promise.all(sessions.map(session => session.dispose())); };
-    app._gameData.set('lastMultiplayerFort', 'GeneralStart'); app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll(); acceptPlayerName(app, 'GeneralOwner');
+    app._gameData.set('registeredSubId', subscriber); app._gameData.set('lastMultiplayerFort', 'GeneralStart'); app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll(); acceptPlayerName(app, 'GeneralOwner');
     const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort); // 실제 OS에서 두 독립 포트를 고른다.
     app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
     let request = null;
@@ -77,12 +77,15 @@ test('공유 프레임은 실제 일반 Ready를 Guide 미션 부모 대신 호�
     app._onFrameAfterNetworkPump(performance.now(), true); assert.equal(world.connecting, false); assert.equal(app._campaignProduction.worldBound, true); assert.equal(app._campaignWorld, world); assert.equal(app._clientGuide.current(), null); assert.equal(app._campaignProduction.session, session); await s.finish();
 });
 
-// 실제 메뉴 표시·돌 버튼 좌표·raw 큐·Gump 경로만 사용하며 일반 Cancel 소비는 후속 부모에 남긴다.
-test('일반 대기 화면은 실제 Gump를 합성하고 메뉴 뒤 버튼을 막으며 같은 큐에 Cancel을 예약한다', async t => {
+// 실제 메뉴 표시·raw 큐·Gump·중단/삭제와 다음 Native State6 복귀를 사용한다.
+test('일반 대기의 실제 Cancel은 두 저장 삭제/next6을 예약하고 Fort 복귀 뒤 같은 게임 포트를 반납한다', async t => {
     const s = await scene(t), app = s.app; await s.start(); const dialog = app._mainMenu.dialog, world = app._campaignWorld;
     assert.ok(dialog instanceof ClientLoginWindowPresenter); assert.equal(world.connecting, true); assert.equal(app._campaignUserInput, null); const background = new IndexedSurface(app._layout.logicalWidth, app._layout.logicalHeight); app._mainMenu.renderBackground(background); app._mainMenu.render(app._surface); assert.ok(app._surface.pixels.some((byte, index) => byte !== background.pixels[index]));
-    const point = app._mainMenu.controlPoint('Cancel'); assert.ok(point); assert.equal(app._clientInputQueue.empty, true); const before = app._clientLocal.blocks().map(block => block.slice()); app._mainMenu.pointerDown(point.x, point.y); assert.equal(app._clientInputQueue.peek().code & InputCode.command, 0); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 대기 Gump 입력'), app);
-    assert.equal(app._clientInputQueue.peek().code, 0x020000c5); assert.equal(app._clientInputQueue.peek().y, 3); assert.deepEqual(app._clientLocal.blocks(), before); assert.equal(app._campaignWorld, world); assert.equal(app._clientHtml.window.instances, 1); app.platform.extensions.invoke('battle.idleWaiting', () => assert.fail('실제 대기 Idle'), app); assert.equal(app._clientHtml.window.instances, 0); assert.equal(app._mainMenu.dialog, dialog); assert.equal(world.connecting, true); await s.finish(); assert.equal(app._mainMenu.dialog, null);
+    const file = s.host.savedState.path(); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, new Uint8Array(976)); const remove = s.host.savedState.remove.bind(s.host.savedState); let deletions = 0; s.host.savedState.remove = () => { deletions += 1; return remove(); }; // 실제 삭제 효과만 관측한다.
+    const point = app._mainMenu.controlPoint('Cancel'); assert.ok(point); assert.equal(app._clientInputQueue.empty, true); const phase = app._clientLocal.state().phase[0]; app._mainMenu.pointerDown(point.x, point.y); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 대기 Gump 입력'), app);
+    assert.equal(app._clientInputQueue.empty, true); assert.equal(app._clientLocal.state().next[0], 6); assert.equal(app._clientLocal.state().phase[0], phase); assert.equal(app._clientLocal.abortPending().value, 1); assert.equal(app._clientSceneMusicState.resultState, 3); assert.equal(deletions, 2); assert.equal(fs.existsSync(file), false); assert.equal(app._campaignWorld, world); app.platform.extensions.invoke('battle.idleWaiting', () => assert.fail('실제 대기 Idle'), app); assert.equal(app._clientHtml.window.instances, 0);
+    assert.equal(s.poll(), true); assert.notEqual(app._campaignWorld, world); assert.equal(app._clientLocal.state().phase[0], 6); assert.equal(app._surfaceStorage.ownerMode.fort, true); assert.equal(app._campaignWorld.connecting, false); assert.equal(app._clientHtml.window.instances, 0);
+    await new Promise(resolve => setTimeout(resolve, 20)); const check = new RootSocketDevice(); try { assert.equal(await check.listen(s.gamePort), true); } finally { check.close(); await check.waitClosed(); } await s.finish();
 });
 
 test('대기 창의 화면비 변경은 같은 Native HTML Fit/실제 버튼/픽셀 장치를 사용한다', async t => {
@@ -90,4 +93,50 @@ test('대기 창의 화면비 변경은 같은 Native HTML Fit/실제 버튼/픽
     // 제품 Root/보기와 메뉴 크기를 각각 실제 resize API에 적용한다.
     for (const [width, height] of [[1024, 768], [1280, 720], [1280, 800]]) { app._layout.logicalWidth = width; app._layout.logicalHeight = height; app._clientGump.resize(width, height); app._mainMenu.resize(width, height); const surface = new IndexedSurface(width, height); app._mainMenu.render(surface); const point = dialog.controlPoint('Cancel'); assert.ok(point.x >= 0 && point.x < width && point.y >= 0 && point.y < height); assert.ok(surface.pixels.some(byte => byte !== 0)); assert.equal(app._clientHtml.window.transientSerial, serial); assert.equal(app._clientHtml.window.instances, 1); }
     await s.finish();
+});
+
+// 실제 메뉴 Connect 선택/Host/Start와 OS ACK를 통해 자동 Poll의 Promise를 받는다.
+async function startFromMenu(s) {
+    const app = s.app; app._runScriptCommand({ name: 'Connect', argument: '1' }); app._runCampaignInputFrame();
+    app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '2' }); app._runCampaignInputFrame();
+    await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState(); return s.network.lanLobby().current() && app._mainMenu.dialog?.buttons?.some(button => button.command.argument === '5'); });
+    app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); app._runCampaignInputFrame();
+    let pending;
+    await untilLobby(() => { app._gameClock.captureFrame(); const value = s.poll(); if (value?.then) pending = value; return Boolean(pending); });
+    assert.equal(typeof pending.then, 'function'); await pending; return app._campaignWorld;
+}
+
+test('메뉴 Host/Start의 Poll은 실제 비동기 시작을 끝내고 Cancel 복귀 뒤 같은 포트에서 다시 Ready가 된다', { timeout: 30000 }, async t => {
+    const s = await scene(t, false), app = s.app; app._state = AppState.MAIN_MENU;
+    const first = await startFromMenu(s); assert.equal(first.connecting, true); assert.equal(s.network.pendingLanBattle().consumed, true);
+    const point = app._mainMenu.controlPoint('Cancel'); app._mainMenu.pointerDown(point.x, point.y); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 Cancel'), app); app._mainMenu.pointerUp(point.x, point.y); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 뗌'), app);
+    assert.equal(app._clientLocal.state().next[0], 6); assert.equal(s.poll(), true); assert.notEqual(app._campaignWorld, first);
+    const returned = app._mainMenu.dialog; assert.ok(returned?.buttons?.length); returned.onCommand(returned.buttons[0].command); // 실제 BattleOver3의 확인 버튼으로 다음 메뉴 입력을 연다.
+    app._gameData.setInt('minBattlePlayers', 1); const second = await startFromMenu(s), session = second.session(); assert.notEqual(second, first);
+    // 이전 listener/연결표를 되살리지 않고 새 실제 TCP/타이머의 Ready를 기다린다.
+    for (let count = 0; count < 400 && !session.localConnectionReady(); count += 1) { app._gameClock.captureFrame(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
+    assert.equal(session.localConnectionReady(), true); assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), app), true); assert.equal(app._campaignProduction.worldBound, true); assert.equal(app._campaignWorld, second); await s.finish();
+});
+
+test('일반 강제 시작 명령은 실제 Begin만 예약하고 다음 타이머가 로그인 완료를 실행한다', { timeout: 30000 }, async t => {
+    const s = await scene(t), app = s.app; await s.start(); const session = app._campaignWorld.session(), state = app._clientLocal.state(), before = state.phase[0];
+    app._clientInputQueue.push((0x020000f5 | InputCode.release) >>> 0, 0, 0); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 뗌'), app); assert.equal(app._clientLocal.begin().value, 0); // 명령 예약기의 release 마스킹 대신 입력 큐의 원래 뗌 사건을 사용한다.
+    app._clientInputQueue.pushCommand(0x020000f5, 0, 0); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 강제 시작'), app); assert.equal(app._clientLocal.begin().value, 1); assert.equal(state.phase[0], before); assert.equal(session.localConnectionReady(), false);
+    app._gameData.setInt('minBattlePlayers', 1);
+    // 누름에서 Ready/6e를 합성하지 않고 실제 원래 타이머/패킷이 처리하도록 한다.
+    for (let count = 0; count < 400 && !session.localConnectionReady(); count += 1) { app._gameClock.captureFrame(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
+    assert.equal(session.localConnectionReady(), true); assert.equal(state.phase[0], 14); await s.finish();
+});
+
+test('일반 로그인의 실제 만료 중단은 저장 삭제/next6을 원래 타이머에서 예약한다', { timeout: 30000 }, async t => {
+    const s = await scene(t, false), peer = await scene(t, false, 12346), app = s.app;
+    peer.app._gameData.setInt('lanLobbyPort', app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
+    await s.network.lanLobby().start(true, false); await peer.network.lanLobby().start(false, false);
+    await untilLobby(() => { s.network.pollState(); peer.network.pollState(); return s.network.lanLobby().current()?.participants().length === 2; });
+    await s.network.lanLobby().start(true, true);
+    await untilLobby(() => { s.network.pollState(); peer.network.pollState(); return s.network.pendingLanBattle() && peer.network.pendingLanBattle(); });
+    await peer.finish(); app._gameData.setInt('loginTimeout', 0); await app.platform.extensions.invoke('battle.startLan', () => assert.fail('실제 두 참가자 시작'), app, s.network.pendingLanBattle()); const world = app._campaignWorld, session = world.session();
+    // 실제 OS 배송과 만료 판단만 사용하고 Begin/로그인/결과를 직접 바꾸지 않는다.
+    for (let count = 0; count < 400 && app._clientLocal.state().next[0] !== 6; count += 1) { app._gameClock.captureFrame(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
+    assert.equal(app._clientLocal.state().next[0], 6); assert.equal(app._clientLocal.abortPending().value, 1); assert.equal(app._clientSceneMusicState.resultState, 3); assert.equal(app._campaignWorld, world); assert.equal(s.poll(), true); assert.notEqual(app._campaignWorld, world); await s.finish();
 });

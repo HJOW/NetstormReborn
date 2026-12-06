@@ -168,7 +168,7 @@ export class ClientLoginWindow {
     // 실제 보기 변경 때만 같은 HTML의 가상 Attach로 배치한다.
     fitForViewport() { this.#live(); const token = this.currentToken(); if (token) { const node = this.#root.node(token); this.#root.move(token, node.x, node.y, node.parent); } } // 같은 기존 노드는 원문 Move처럼 Push 뒤 가상 Attach한다.
     // 공개한 Native 모달의 원시 입력과 기한을 각각 원래 Client 프레임 위치에 연결한다.
-    inputFrame(mode) { this.#live(); return this.#presenter?.inputFrame(mode) ?? false; }
+    inputFrame(mode, command) { this.#live(); return this.#presenter?.inputFrame(mode, command) ?? false; }
     // 대기 중에도 실제 Gump 소멸/Timeout을 같은 원래 위치에서 수행한다.
     idleFrame() { this.#live(); this.#presenter?.idleFrame(); }
     // 표시 문자열은 여기에서만 BYTE로 바꾸며 타이머의 이미 부호화한 본문에는 showRaw를 사용한다.
