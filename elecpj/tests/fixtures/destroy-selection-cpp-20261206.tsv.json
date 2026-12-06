@@ -1,0 +1,26 @@
+{
+  "kind": "CPP public RawSquidDestroy typed/PATCH current WORD-DWORD priority/post-transmit replacement/first errors/full slot/real Pool release",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 600,
+  "sha256": "85f3e2485cbd7089a60dce349475176f7da0553ddffc0ccf6a2ea18a61587a3b",
+  "executableSha256": "2985bd15c038bbabf741f0474e5ccf3482fe7e0071e8fff3827db2f9c786da9e",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/o/RawSquidDestroy.cpp": "5054efd3c642c4e4b4f83cd2afe7edbfeff9d8a3cc55c8d4f2655e5ef0827425",
+    "cpppj/src/o/RawSquidDestroy.h": "5d2e0f4af1c207399ed402eefeac334e6e719b48e77cfcd1320c2883e8cd2eee",
+    "cpppj/src/o/SidPool.cpp": "5c751be87e208060b4640fffdd625d45b820d71f28741ce191b8ec07f4e87c18",
+    "cpppj/src/o/SidPool.h": "8e61d3adc9492f9a413486c308755057e4a732c4352d5af977752248e419a049",
+    "cpppj/src/o/SquidUnpop.cpp": "63859dda2c9f1f62cadce522e01b27bc71b0a2f65f9a629c7f89e562c60cd73b",
+    "cpppj/src/o/SquidUnpop.h": "d0dfa9fcd31ff364da0f7f5de5a29a4661b46c1dcdf8f58b1b6ec08921bc5d4f",
+    "cpppj/src/o/SquidHash.cpp": "f4fdf8ca397ee567f50ea8f8c36f88c4b6808eba265f4a9b5c4e591ec7b79cf9",
+    "cpppj/src/o/SquidHash.h": "91fa921e3a1e0799e6503d6bad0bb86dedab8a8304dbb3b8ed3beca278b1ab27",
+    "cpppj/src/o/SquidFactory.cpp": "f01745a0b366f7020eb35b05c4120896384f83b73109e470f0b744844de9074d",
+    "cpppj/src/o/SquidForms.cpp": "1ce5fdca376da3f456b2d932ef02f99b71f0e237e6e29b3ba765562ad999d84f",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/destroy-selection-probe.cpp": "00484fde0b025874c792e241646b03664bb9a7894daea375f4e03a3e54c453d6",
+    "elecpj/tools/destroy-selection-oracle.mjs": "ddcd239da2bb3c3bc449a29661db148cb3b62c26a569d3e36bf59b634ea164e5",
+    "elecpj/tools/destroy-selection-oracle/CMakeLists.txt": "7b417a2fff5252a26f6ced7d936170c15fb760235989ee1cd863b2a960675acd",
+    "elecpj/tests/destroy-selection.test.mjs": "1d2b2ff858cbc53d2c4c49f8144364427f3852a524899fab1b98075fb189665f"
+  }
+}

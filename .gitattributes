@@ -3132,3 +3132,11 @@ elecpj/tools/native-form-dispatch-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-form-dispatch.test.mjs text eol=lf
 elecpj/tests/fixtures/native-form-dispatch-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/native-form-dispatch-cpp-20261206.tsv.json text eol=lf
+
+# E1804 실제 공통 삭제 선택의 컴파일·독립 입력을 LF BYTE로 고정한다.
+elecpj/tools/destroy-selection-probe.cpp text eol=lf
+elecpj/tools/destroy-selection-oracle.mjs text eol=lf
+elecpj/tools/destroy-selection-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/destroy-selection.test.mjs text eol=lf
+elecpj/tests/fixtures/destroy-selection-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/destroy-selection-cpp-20261206.tsv.json text eol=lf

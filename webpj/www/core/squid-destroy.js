@@ -118,8 +118,10 @@ export class RawSquidDestroy {
         if (pool.slot(sid)[STATE] & FREE) this.assertPatch('!isFree()', 0x28f);
         if (pool.slot(sid)[STATE] & FREE) return;
         if (!(current & (CLIENT | DEPENDENT)) && pool.isServer && !client()) emit({ effect: SQUID_DESTROY_EFFECT.transmit, sid, parent: 0, flags: (current | SERVER) >>> 0 });
-        if (typeof hooks?.selected !== 'function') throw new Error('PATCH 공통 삭제의 현재 선택 조회 미연결');
-        if (hooks.selected() === sid) emit({ effect: SQUID_DESTROY_EFFECT.clearSelection, sid, parent: 0, flags: 0 });
+        // 전송 효과 뒤 현재 두 함수를 값으로 고르고 Native DWORD를 우선한다. 상위 비트를 SID로 선행 절단하지 않는다.
+        const selected = hooks?.selected, selectedRaw = hooks?.selectedRaw;
+        if (typeof selectedRaw !== 'function' && typeof selected !== 'function') throw new Error('PATCH 공통 삭제의 현재 선택 조회 미연결');
+        if ((typeof selectedRaw === 'function' ? selectedRaw() >>> 0 : selected()) === sid) emit({ effect: SQUID_DESTROY_EFFECT.clearSelection, sid, parent: 0, flags: 0 });
         if (!sid || sid >= pool.capacity) this.assertPatch('isValid()', 0x2a2);
         const raw = pool.slot(sid);
         if (!(raw[STATE] & VOID)) {
@@ -145,7 +147,7 @@ export class RawSquidDestroy {
     completePostDestroy() { this.#postDepth = (this.#postDepth - 1) >>> 0; }
 
     // 004af780: 이미 dead 이면 바로 끝난다. 원본 assert 에 해당하는 미지원 루트·권한은 dead 표시 전에 거부한다.
-    // hooks: { emit(event: { effect, sid, parent, flags }), selected(): SID, unpopForm?(sid) }. emit 은 같은 풀을 바꿀 수 있고 각 단계 뒤 현재 필드를 다시 읽는다.
+    // hooks: { emit(event: { effect, sid, parent, flags }), selected?(): SID, selectedRaw?(): DWORD, unpopForm?(sid) }. 현재 raw 함수가 있으면 우선하며 emit 뒤 현재 필드를 다시 읽는다.
     destroy(sid, flags, hooks) {
         if (this.#patchDiagnostics) return this.#destroyPatch(sid, flags, hooks);
         const pool = this.#pool;
@@ -158,7 +160,7 @@ export class RawSquidDestroy {
         if ((raw[STATE] & FREE) || raw[TYPE] >= this.#types.length || (form ? typeof hooks?.unpopForm !== 'function' : (raw[STATE] & CONTAINED) !== 0)) {
             throw new Error('Destroy unsupported root');
         }
-        if (typeof hooks?.emit !== 'function' || typeof hooks?.selected !== 'function') throw new TypeError('Destroy hooks');
+        if (typeof hooks?.emit !== 'function' || (typeof hooks?.selected !== 'function' && typeof hooks?.selectedRaw !== 'function')) throw new TypeError('Destroy hooks');
         let current = flags >>> 0;
         const client = sid < layout.serverFirst;
         if (!pool.isServer && !client && !(current & SERVER)) throw new Error('Destroy server authority');
@@ -187,7 +189,10 @@ export class RawSquidDestroy {
         if (!(current & (CLIENT | DEPENDENT)) && pool.isServer && !client) {
             hooks.emit({ effect: SQUID_DESTROY_EFFECT.transmit, sid, parent: 0, flags: (current | SERVER) >>> 0 });
         }
-        if (hooks.selected() === sid) hooks.emit({ effect: SQUID_DESTROY_EFFECT.clearSelection, sid, parent: 0, flags: 0 });
+        // 초기 검사 뒤 전송이 바꾼 실제 함수를 여기서 고른다. 빈 함수 호출의 CPP 원문 실패도 같은 부분 효과 뒤 보존한다.
+        const selectedRaw = hooks.selectedRaw, selected = hooks.selected;
+        if (typeof selectedRaw !== 'function' && typeof selected !== 'function') throw new Error('bad function call');
+        if ((typeof selectedRaw === 'function' ? selectedRaw() >>> 0 : selected()) === sid) hooks.emit({ effect: SQUID_DESTROY_EFFECT.clearSelection, sid, parent: 0, flags: 0 });
         raw = pool.slot(sid);
         // 파생 효과 뒤의 현재 TYPE/void 로 공간 해제를 고른다.
         if (!(raw[STATE] & VOID)) {

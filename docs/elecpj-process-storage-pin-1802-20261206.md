@@ -12,7 +12,7 @@
 
 - `elecpj/tools/process-storage-pin-probe.cpp`, `process-storage-pin-oracle.mjs`, `process-storage-pin-oracle/CMakeLists.txt`.
 - `elecpj/tests/fixtures/process-storage-pin-cpp-20261206.tsv`와 JSON, 독립 JS 입력 `process-storage-pin.test.mjs`.
-- 15행/1,707바이트, SHA-256 `321160dde9581fa89805df19091344a60226e343ac19005da9442d86ab38f8f4`.
+- 15행/1,692바이트, SHA-256 `321160dde9581fa89805df19091344a60226e343ac19005da9442d86ab38f8f4`.
 - 공개 CPP Host 저장소/Use, 실제 Pool·삭제기·Kernel과 shared_ptr의 use_count를 관측했다. Clear는 실제 Kernel 가상 소멸자를 사용하고 Reclaim은 실제 DestroyDependent/SID/부모0/flags0 입력을 확인한다.
 - 정상·빈 pin·pin 없음·pin 생성 첫 예외·이전 Clear 증빙의 반납 재진입 거부·효과 중 pin 교체 후 다음 호출 실패, Reclaim emit 첫 예외·미연결 emit·NoWorld를 비교한다. 소멸자의 noexcept를 깨는 가짜 CPP 삭제 예외는 만들지 않았다.
 - 효과 중 실제 보유 수·activeCalls, 종료 후 보유 수1/activeCalls0·Kernel 잔류·실제 재대여를 함께 비교했다. pin 실패의 Clear는 실제 미삭제 프로세스1개를 남기는 부분 효과도 보존한다.
