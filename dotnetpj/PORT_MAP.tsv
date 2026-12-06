@@ -2902,5 +2902,7 @@ cpppj/src/o/RawBattleCompletion.cpp	Netstorm.Core/Original/RawBattleCompletion.c
 cpppj/src/o/RawBattleCompletion.h	Netstorm.Core/Original/RawBattleCompletion.cs	3f766a97f7c4d5b290c195754be66a7ee5b929be	port
 cpppj/src/client/NativeBattleReturnState.cpp	Netstorm.Client/NativeBattleReturnState.cs	14369776e91c9240f50e8a13d83875b6f363905c	port
 cpppj/src/client/NativeBattleReturnState.h	Netstorm.Client/NativeBattleReturnState.cs	14369776e91c9240f50e8a13d83875b6f363905c	port
+cpppj/src/client/RawCampaignCursor.cpp	Netstorm.Client/Input/RawCursorHandleInput.cs	28290a62bfa7d802ff1169a0291940a8ab256d34	port
+cpppj/src/client/RawCampaignCursor.h	Netstorm.Client/Input/RawCursorHandleInput.cs	28290a62bfa7d802ff1169a0291940a8ab256d34	port
 cpppj/src/client/ClientMetaPointerInput.cpp	Netstorm.Client/Input/ClientMetaPointerInput.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/ClientMetaPointerInput.h	Netstorm.Client/Input/ClientMetaPointerInput.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
