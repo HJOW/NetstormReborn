@@ -19,14 +19,14 @@ import { registerConstructionData } from './raw-packet-dispatch.js';
 import { receiveConstructionReject } from './raw-construction-failure-packets.js';
 import { battleIncomeAmount, battleIncomePeriod } from './raw-battle-option-slots.js';
 import { decodeOriginalText } from '../assets/text-encoding.js';
-import { registerDeveloperCommandPacket } from './raw-developer-command-packet.js';
+import { registerDeveloperCommandPacket, receiveDeveloperCommandPacket } from './raw-developer-command-packet.js';
 import { registerMissionSettingsPacket } from './raw-mission-settings-packet.js';
 import { observePathData } from './raw-path-data.js';
 import { DaisProcess, readDaisProcessData } from './raw-dais-process-data.js';
 import { receiveSessionSquid } from './raw-campaign-session-squid.js';
 import { decodeCompressedSquid, observeCompressedSquid } from './raw-squid-compressed-receive.js';
 import { registerGeyserMined } from './raw-geyser-mined.js';
-import { registerRemoteTellPacket } from './raw-remote-tell-packet.js';
+import { registerRemoteTellPacket, receiveRemoteTellPacket } from './raw-remote-tell-packet.js';
 import { receiveRitualChoice } from './raw-ritual-choice.js';
 import { executeDeveloperSettings } from './raw-campaign-developer-settings.js';
 import { executeDeveloperPlayers } from './raw-campaign-developer-players.js';
@@ -836,10 +836,95 @@ export class RawCampaignSession {
         });
     }
 
-    // Carrier 등록의 전체 typed 수신기를 원본 순서대로 등록한다. 기존 공개 이름은 호출자 호환을 위해 유지한다.
-    registerCarrierCommandPrefix(dispatch) {
-        const o = this.#live(); if (!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) throw new Error('미설치 Session의 Carrier 수신 등록');
-        this.registerAllianceNegotiationCommands(dispatch);
+    // 현재 삭제 수신의 공유 Pool/SP 추적·환불/삭제 본문이다.
+    #receiveDeletedPacket(packet) {
+        const current = this.#live(), core = current.core, patch = current.priestState.regen.patch, sp = current.sp;
+        receiveDeletedSquid(core.pool, packet, {
+            boss: () => core.processState.boss,
+            assertion: (expression, file, line) => current.world.storage.assertDisplay(expression, file, line),
+            typeName: (sid) => { const type = core.pool.slot(sid)[10]; if (type >= core.types.length) throw new RangeError('삭제 수신의 현재 TYPE 물리 범위'); return core.types[type].name.split('\0', 1)[0]; },
+            log: current.services.player.log,
+            dependType: () => current.gameplayGlobals.gameAux().dependFormType,
+            refund: (sid, owner) => current.hp.refund(sid, owner, true),
+            destroy: (sid, flags) => current.world.destroy(sid, flags),
+            auditSp: () => {
+                let sample = patch.readSample();
+                if ((sp.offset >>> 0) !== (sp.trackingOffset >>> 0)) patch.writeChangedSample(sample);
+                if (patch.remaining) {
+                    if (current.playerState.playerKnown) {
+                        const money = spFloat(sp.get(current.playerState.battleOwner));
+                        sample = patch.readSample();
+                        if (money > 7000) patch.writeChangedSample(sample);
+                    }
+                    patch.remaining = (patch.remaining - 1) >>> 0;
+                }
+                if (!sp.firstPoolReady) patch.writeChangedSample(sample);
+                if (sp.permutation()[0] === -1) patch.writeChangedSample(sample);
+            },
+        });
+    }
+
+    // 현재 감시 Form의 실제 타입/가상 표와 부착 본문이다.
+    #receiveDependencyPacket(packet) {
+        const current = this.#live(), core = current.core;
+        receiveDependencySquid(core.pool, packet, {
+            dependType: () => current.gameplayGlobals.gameAux().dependFormType,
+            take: (type, sid) => core.factory.take(type, sid),
+            dependencyAttach: (sid, parent, flags) => {
+                const raw = core.pool.slot(sid);
+                if (new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(0, true) !== SQUID_FORM_VTABLES.depend) throw new Error('감시 수신의 현재 가상74 미연결');
+                core.factory.attachForm(sid, parent, flags);
+            },
+        });
+    }
+
+    // 같은 장기 압축 캐시/TYPE로 해독하고 객체 본문에 직접 전달한다.
+    #receiveCompressedPacket(packet) {
+        const current = this.#live(), core = current.core;
+        const image = decodeCompressedSquid(packet, current.gameplayGlobals.gameAux().squidTransmission, {
+            assertion: (expression, file, line) => current.world.storage.assertDisplay(expression, file, line),
+            defaultType: () => core.bridgeState.bridgeType,
+            type: (type) => { if (type >= core.types.length) throw new RangeError('압축 객체의 현재 TYPE 물리 범위'); return core.types[type]; },
+            maximumHp: (selected) => core.factory.readSelectedHitPoints(selected, core.types),
+        });
+        receiveSessionSquid(current, image);
+    }
+
+    // Native의 불변 코드값으로 현재 같은 gameplay 본문만 선택한다. 패킷 kind/현재 분배 표로 G를 다시 조회하지 않는다.
+    receiveFixedGameplayPacket(entry, packet) {
+        const o = this.#live();
+        switch (entry) {
+        case 0x004a71c0: return this.#receivePosition(packet);
+        case 0x004333f0: return this.#receiveCamera(packet);
+        case 0x0046e940: return this.#receiveDropIsland(packet);
+        case 0x00489ee0: if (!o.motion?.paths) throw new Error('Path 수신의 실제 이동 본체 미연결'); return o.motion.paths.receivePacket(packet);
+        case 0x0044a280: return this.#receiveDaisPacket(packet);
+        case 0x00433c30: return receiveSessionSquid(o, packet);
+        case 0x0046a0c0: return this.#receiveGunPacket(packet);
+        case 0x0045e2b0: return this.#receiveFlyerPacket(packet);
+        case 0x00497030: return o.core.processes.receiveSharedRegular(packet);
+        case 0x00426490: return this.#receiveFlyerCommand(packet);
+        case 0x004436b0: return receiveRemoteDeletedSquid(o.core.pool, packet, (sid, flags) => o.world.destroy(sid, flags));
+        case 0x00433120: return receiveRemoteDeletedSquids(o.core.pool, packet, (sid, flags) => o.world.destroy(sid, flags));
+        case 0x00434080: return this.#receiveCompressedPacket(packet);
+        case 0x00466d30: case 0x00466b60:
+            if (!o.combat) throw new Error('애니메이션 수신의 실제 전투 본체 미연결');
+            return o.combat.receiveAnimationPacket(entry === 0x00466d30 ? 0x3b : 0x3c, packet);
+        case 0x0045e410: case 0x0045e5d0: case 0x0045e4f0: return this.#receiveAviaryPacket(entry === 0x0045e410 ? 0x38 : entry === 0x0045e5d0 ? 0x73 : 0x74, packet);
+        case 0x00432710: case 0x004326e0: return this.#receiveVerification(packet, entry === 0x00432710);
+        case 0x004327b0: return this.#receiveContent(packet);
+        case 0x00433170: return this.#receiveDeletedPacket(packet);
+        case 0x00432850: return this.#receiveDependencyPacket(packet);
+        case 0x0044dba0: return receiveDeveloperCommandPacket(packet, text => { if (typeof o.executeDeveloperCommand !== 'function') throw new Error('실제 개발자 명령 해석기 미연결'); o.executeDeveloperCommand(text); });
+        case 0x004cf980: return receiveRemoteTellPacket(packet, text => { if (typeof o.services.factoryTell !== 'function') throw new Error('원격 Tell의 실제 현재 cf730 미연결'); o.services.factoryTell(decodeOriginalText(Uint8Array.from(text, letter => letter.charCodeAt(0)))); });
+        case 0x004266c0: return o.buildingModules.receiveGeyserMined(packet);
+        default: throw new RangeError('알 수 없는 고정 gameplay 수신 본문');
+        }
+    }
+
+    // Native 장치가 없는 독립 전송의 기존 gameplay 등록 본문이다. 원래 observer/등록 순서를 그대로 유지한다.
+    #registerTypedGameplayPackets(dispatch) {
+        const o = this.#live();
         registerDeveloperCommandPacket(dispatch, (text) => {
             this.#live(); if (typeof o.executeDeveloperCommand !== 'function') throw new Error('실제 개발자 명령 해석기 미연결'); o.executeDeveloperCommand(text);
         }, (expression, file, line) => o.world.storage.assertDisplay(expression, file, line));
@@ -892,62 +977,17 @@ export class RawCampaignSession {
         dispatch.register(0x2d, (_sender, _connection, packet) => this.#receiveContent(packet));
         // 삭제 통지는 같은 월드와 공유 SP 추적 상태를 사용한다. (2026-11-18 WB04-E733)
         dispatch.observe(0x2e, null); dispatch.version(0x2e, 1, 0); dispatch.requireLength(0x2e, 8);
-        dispatch.register(0x2e, (_sender, _connection, packet) => {
-            const current = this.#live(), core = current.core, patch = current.priestState.regen.patch, sp = current.sp;
-            receiveDeletedSquid(core.pool, packet, {
-                boss: () => core.processState.boss,
-                assertion: (expression, file, line) => current.world.storage.assertDisplay(expression, file, line),
-                typeName: (sid) => { const type = core.pool.slot(sid)[10]; if (type >= core.types.length) throw new RangeError('삭제 수신의 현재 TYPE 물리 범위'); return core.types[type].name.split('\0', 1)[0]; },
-                log: current.services.player.log,
-                dependType: () => current.gameplayGlobals.gameAux().dependFormType,
-                refund: (sid, owner) => current.hp.refund(sid, owner, true),
-                destroy: (sid, flags) => current.world.destroy(sid, flags),
-                auditSp: () => {
-                    let sample = patch.readSample();
-                    if ((sp.offset >>> 0) !== (sp.trackingOffset >>> 0)) patch.writeChangedSample(sample);
-                    if (patch.remaining) {
-                        if (current.playerState.playerKnown) {
-                            const money = spFloat(sp.get(current.playerState.battleOwner));
-                            sample = patch.readSample();
-                            if (money > 7000) patch.writeChangedSample(sample);
-                        }
-                        patch.remaining = (patch.remaining - 1) >>> 0;
-                    }
-                    if (!sp.firstPoolReady) patch.writeChangedSample(sample);
-                    if (sp.permutation()[0] === -1) patch.writeChangedSample(sample);
-                },
-            });
-        });
+        dispatch.register(0x2e, (_sender, _connection, packet) => this.#receiveDeletedPacket(packet));
         // 감시 Form은 현재 타입과 가상 표를 확인해 같은 공장에 부착한다. (2026-11-18 WB04-E732)
         dispatch.observe(0x65, null); dispatch.version(0x65, 1, 0); dispatch.requireLength(0x65, 13);
-        dispatch.register(0x65, (_sender, _connection, packet) => {
-            const current = this.#live(), core = current.core;
-            receiveDependencySquid(core.pool, packet, {
-                dependType: () => current.gameplayGlobals.gameAux().dependFormType,
-                take: (type, sid) => core.factory.take(type, sid),
-                dependencyAttach: (sid, parent, flags) => {
-                    const raw = core.pool.slot(sid);
-                    if (new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(0, true) !== SQUID_FORM_VTABLES.depend) throw new Error('감시 수신의 현재 가상74 미연결');
-                    core.factory.attachForm(sid, parent, flags);
-                },
-            });
-        });
+        dispatch.register(0x65, (_sender, _connection, packet) => this.#receiveDependencyPacket(packet));
         // 공유 예약은 현재 Process Host에 패킷의 시각과 횟수를 그대로 전달한다. (2026-11-18 WB04-E734)
         dispatch.observe(0x7e, null); dispatch.version(0x7e, 1, 0); dispatch.requireLength(0x7e, 28);
         dispatch.register(0x7e, (_sender, _connection, packet) => this.#live().core.processes.receiveSharedRegular(packet));
         // 압축 객체는 같은 전송 캐시와 TYPE에서 풀어 공통 객체 수신기로 전달한다. (2026-11-18 WB04-E735)
         dispatch.observePacket(0x7a, (packet, sending) => observeCompressedSquid(packet, sending, (expression, file, line) => storage.assertDisplay(expression, file, line)));
         dispatch.version(0x7a, 1, 0); dispatch.requireLength(0x7a, 0xffff);
-        dispatch.register(0x7a, (_sender, _connection, packet) => {
-            const current = this.#live(), core = current.core;
-            const image = decodeCompressedSquid(packet, current.gameplayGlobals.gameAux().squidTransmission, {
-                assertion: (expression, file, line) => current.world.storage.assertDisplay(expression, file, line),
-                defaultType: () => core.bridgeState.bridgeType,
-                type: (type) => { if (type >= core.types.length) throw new RangeError('압축 객체의 현재 TYPE 물리 범위'); return core.types[type]; },
-                maximumHp: (selected) => core.factory.readSelectedHitPoints(selected, core.types),
-            });
-            receiveSessionSquid(current, image);
-        });
+        dispatch.register(0x7a, (_sender, _connection, packet) => this.#receiveCompressedPacket(packet));
         // 기존 채집 등록의 metadata를 설정한 뒤 같은 Session의 현재 확인 상태를 사용하는 수신기로 교체한다. (2026-11-18 WB04-E736)
         registerGeyserMined(dispatch, o.geyserMined);
         // 원격 Tell의 원본 바이트는 실제 화면 소비자의 문자열 경계에서 해독한다.
@@ -957,6 +997,18 @@ export class RawCampaignSession {
             current.services.factoryTell(decodeOriginalText(Uint8Array.from(text, (letter) => letter.charCodeAt(0))));
         }, (expression, file, line) => storage.assertDisplay(expression, file, line));
         dispatch.register(0x5b, (_sender, _connection, packet) => this.#live().buildingModules.receiveGeyserMined(packet));
+    }
+
+    // Carrier 등록의 전체 typed 수신기를 원본 순서대로 등록한다. 기존 공개 이름은 호출자 호환을 위해 유지한다.
+    registerCarrierCommandPrefix(dispatch) {
+        const o = this.#live(); if (!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) throw new Error('미설치 Session의 Carrier 수신 등록');
+        this.registerAllianceNegotiationCommands(dispatch);
+        const bindGameplay = o.services.localLogin?.transport?.bindGameplayPacketReceiver;
+        if (typeof bindGameplay === 'function') {
+            bindGameplay(0x31); registerMissionSettingsPacket(dispatch, o.gameplayGlobals.gameAux().missionSettings());
+            // 원래 gameplay caller 순서에서 같은 Native F만 대여한다. typed observer나 단기 closure를 덧씌우지 않는다.
+            for (const type of [0x33, 0x34, 0x35, 0x30, 0x6a, 0x2c, 0x3a, 0x39, 0x86, 0x3b, 0x3c, 0x38, 0x73, 0x74, 0x53, 0x62, 0x4a, 0x4b, 0x2d, 0x2e, 0x65, 0x7e, 0x7a, 0x70, 0x5b]) bindGameplay(type);
+        } else this.#registerTypedGameplayPackets(dispatch);
         // 운반 명령 네 종류는 현재 Session의 해당 본체와 원본 패킷 길이를 사용한다. (2026-11-18 WB04-E737)
         for (const [type, length] of [[0x40, 18], [0x4f, 9], [0x50, 9], [0x60, 10]]) {
             dispatch.observe(type, null); dispatch.version(type, 1, 0); dispatch.requireLength(type, length);

@@ -15,6 +15,7 @@ import { RawUberRootLookup } from '../../webpj/www/ui/raw-uber-root-lookup.js';
 import { HtmlWindowGumpNode } from '../../webpj/www/ui/html-window-gump.js';
 import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
+import { NATIVE_GAMEPLAY_RECEIVERS } from '../src/network/native-gameplay-packet-receivers.js'; // 같은 제품 장기26F를 대조한다.
 import { NATIVE_LOGIN_RECEIVERS } from '../src/network/native-login-packet-receivers.js'; // 제품 공장이 설치한 같은 실제 기본표를 대조한다.
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
@@ -213,4 +214,21 @@ test('두 제품 Client의 실제 TCP27h는 원격 Fort를 사용자 작업 name
     } catch (error) { t.diagnostic('TCP Native deliveries ' + JSON.stringify(deliveries)); failure = error; }
     finally { const results = await Promise.allSettled(scenes.map(s => s.finish())); cleanupFailure = results.find(result => result.status === 'rejected')?.reason; } // 정리 결과를 보관하고 finally 밖에서 첫 오류를 우선 전파한다.
     if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;
+});
+
+// 제품 공장의 장기26F는 code entry로 현재 전체 Session을 빌리며 이전 World를 보유하지 않는다.
+test('Native Gameplay26F는 실제 제품의 현재 Runtime과 Fort 복귀 뒤 새 Session을 선택한다', { timeout: 30000 }, async t => {
+    const s = await readyScene(t), { app, world, session } = s, game = app._clientGameplay, dispatch = session.sharedConnectionTransport().dispatch, previous = session.receiveFixedGameplayPacket; let calls = 0;
+    session.receiveFixedGameplayPacket = function (entry, packet) { calls += 1; assert.equal(game.runtimeCallActive(session), true); return previous.call(this, entry, packet); }; // 실제 기존 본문과 첫 실패를 그대로 유지한다.
+    try {
+        // 현재 표의26개 metadata와 고정 entry를 확인하고 packet.kind가 다른 짧은 실제 입력을 각 F에 전달한다.
+        for (const [type, entry, length, observer] of NATIVE_GAMEPLAY_RECEIVERS) { const row = dispatch.registration(type), fixed = dispatch.snapshotReceiver(type); assert.equal(fixed.nativeEntry, entry); assert.deepEqual([row.length, row.version, row.mismatch, Boolean(row.observer), Boolean(row.packetObserver)], [length, 1, 0, observer === 'empty', !['none', 'empty'].includes(observer)]); let error; try { fixed.invoke(0, null, Uint8Array.of(1, 0xfd, 4, 0)); } catch (cause) { error = cause; } assert.doesNotMatch(error?.message ?? '', /실제 현재 Session|알 수 없는 고정 gameplay/u); assert.equal(game.runtimeCallActive(session), false); }
+        assert.equal(calls, 26);
+        const packet = Uint8Array.of(1, 0xfd, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0), data = new DataView(packet.buffer), revision = app._clientLocal.metaRebuild(), before = revision.value, snapshot = game.camera().snapshot().bytes.slice(); data.setFloat32(4, 80, true); data.setFloat32(8, 60, true); // 다른 packet.kind여도34h의 불변 F가 실제 카메라 목표를 쓴다.
+        dispatch.snapshotReceiver(0x34).invoke(0, null, packet); assert.equal(calls, 27); assert.deepEqual([...game.camera().target().pixels], [640, 300]); assert.equal(revision.value, (before + 1) >>> 0); assert.deepEqual(game.camera().snapshot().bytes, snapshot); assert.equal(game.runtimeCallActive(session), false);
+    } finally { session.receiveFixedGameplayPacket = previous; }
+    const fixed = dispatch.snapshotReceiver(0x34); assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 Ready 공개'), app), true); app._clientInputQueue.pushCommand(0x020000c5, 3, 3); app._runCampaignInputFrame(); assert.equal(await s.poll(), true); const fort = app._campaignWorld, current = fort.session(), receive = current.receiveFixedGameplayPacket; assert.notEqual(fort, world); let forwarded = 0;
+    current.receiveFixedGameplayPacket = function (entry, packet) { forwarded += 1; assert.equal(entry, 0x004333f0); assert.equal(game.runtimeCallActive(current), true); return receive.call(this, entry, packet); }; // 지난 F도 배송 시점의 실제 새 Session을 고른다.
+    try { assert.throws(() => fixed.invoke(0, null, Uint8Array.of(1, 0xfd, 4, 0)), RangeError); assert.equal(forwarded, 1); assert.equal(game.runtimeCallActive(current), false); } finally { current.receiveFixedGameplayPacket = receive; }
+    await s.finish();
 });

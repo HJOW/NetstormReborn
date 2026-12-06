@@ -1,0 +1,24 @@
+{
+  "kind": "CPP public Native Gameplay26F/26rows, binding, NoWorld, 26 observers",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 216,
+  "sha256": "ba1fac10c1ac1d236d2c058d114435def56fd3fb5034bb4b942457190e516029",
+  "executableSha256": "3637768072e5826741348f487ef412b36cc7d19af4109caa031edcaac0409651",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/NativeGameplayPacketReceivers.cpp": "5721959a90cf19c6f23d3518206b42caee07fb2920348e09a9717749d709dad8",
+    "cpppj/src/client/RawCampaignSession.cpp": "94836885de9cea52167101e6b854a6d16974bf8f10c2a613889f4003f6475fbe",
+    "cpppj/src/o/RawPathData.cpp": "da3f88c557c04edaf97e840400b0aee324f5bbd0ad860be4e0d066e05c735ae1",
+    "cpppj/src/o/RawDeveloperCommandPacket.cpp": "7b56a89a57615397fa694fe25947797037b0a19df520c4dd460706a94e632660",
+    "cpppj/src/o/RawRemoteTellPacket.cpp": "4cf212e436029406b43feeee97af0167f0a9554a4e81208453a2903ee18b72ea",
+    "cpppj/src/o/RawSquidMutationReceive.cpp": "096fc00e6de453306d4f6a1c7f216c3df6ef0cecb180185c3abf8386ef3ec0ae",
+    "cpppj/src/o/RawSquidCompressedReceive.cpp": "a26917bcb41f5583e4c1fe95fd02b96a72a413950f8f9a7bf547f4ba79a9ac1e",
+    "cpppj/src/client/ClientGameplayGlobals.cpp": "db27e8a7376fabde91719a24235a28ff7db3e10835cdbbadf0932b8ab14b5b14",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/native-gameplay-receivers-probe.cpp": "885e8addb697b1a66f62eb6e58c1f4c035099e2b55bd91a0d1256880a4903e05",
+    "elecpj/tools/native-gameplay-receivers-oracle.mjs": "701aa8fb18864f8ad743ee52e2e17d245b579e219df1dc62d523afc87f7a3133",
+    "elecpj/tools/native-gameplay-receivers-oracle/CMakeLists.txt": "6277eaee3723ee2d74dc6d1eb13cfe3816da969c98a452fadb384c534f1d3563",
+    "elecpj/tests/native-gameplay-packet-receivers.test.mjs": "dd580ea4f5b534a7419b79649b7ba8c96c1d9ed764c6682ffe1b81b976e5c1fa"
+  }
+}

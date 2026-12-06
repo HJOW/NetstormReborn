@@ -7,6 +7,7 @@ import { inheritCompositeMissionTransport } from './composite-mission-transport.
 import { MissionNetwork } from './mission-network.js';
 import { installNativeLoginPacketReceivers, bindNativeLoginPacketReceiver } from './native-login-packet-receivers.js';
 import { installClientMetaBattleOptionsReceiver } from './client-meta-battle-options.js';
+import { installNativeGameplayPacketReceivers, bindNativeGameplayPacketReceiver } from './native-gameplay-packet-receivers.js';
 
 // World의 실제 Player base·현재 Client 판본/초기화와 장기 시계를 검사한 뒤 같은 Source를 게시한다.
 export function makeClientCampaignTransport(client, role, world, clock, channel, { network = {}, meta = null, modAdmission = null } = {}) {
@@ -38,5 +39,7 @@ export function makeClientCampaignTransport(client, role, world, clock, channel,
     installNativeLoginPacketReceivers(client, transport.dispatch); installClientMetaBattleOptionsReceiver(client, transport.dispatch);
     // 실제 Native 기본표를 설치한 공장만 같은 F의 대여 장치를 제공한다. 독립 typed 전송에는 이 장치를 합성하지 않는다.
     transport.bindLoginPacketReceiver = type => bindNativeLoginPacketReceiver(transport.dispatch, type);
+    installNativeGameplayPacketReceivers(client, transport.dispatch);
+    transport.bindGameplayPacketReceiver = type => bindNativeGameplayPacketReceiver(transport.dispatch, type); // 실제 설치한26F의 같은 대여 장치다.
     return transport;
 }

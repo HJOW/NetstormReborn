@@ -374,9 +374,12 @@ export class RawCampaignSessionLoginFront {
         const o = this.#live(); if (!this.server || !this.client || this.#registered) throw new Error('Login 수신기의 서버/클라이언트 전제 또는 중복 등록 오류');
         this.#registered = true; const dispatch = this.transport.dispatch, storage = o.world.storage;
         try {
-            registerDeveloperCommandPacket(dispatch, (text) => {
-                this.#live(); if (typeof o.executeDeveloperCommand !== 'function') throw new Error('실제 개발자 명령 해석기 미연결'); o.executeDeveloperCommand(text);
-            }, (expression, file, line) => storage.assertDisplay(expression, file, line));
+            if (typeof this.transport.bindGameplayPacketReceiver === 'function') this.transport.bindGameplayPacketReceiver(0x31);
+            else {
+                registerDeveloperCommandPacket(dispatch, (text) => {
+                    this.#live(); if (typeof o.executeDeveloperCommand !== 'function') throw new Error('실제 개발자 명령 해석기 미연결'); o.executeDeveloperCommand(text);
+                }, (expression, file, line) => storage.assertDisplay(expression, file, line));
+            }
             const bind = this.transport.bindLoginPacketReceiver;
             if (typeof bind === 'function') {
                 // 실제 공장의 Native Login/Client/metadata 등록 순서에서 같은 F만 대여한다.

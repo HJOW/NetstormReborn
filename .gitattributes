@@ -3067,3 +3067,11 @@ elecpj/tools/client-meta-battle-options-probe.cpp text eol=lf
 elecpj/tools/client-meta-battle-options-oracle.mjs text eol=lf
 elecpj/tools/client-meta-battle-options-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/client-meta-battle-options-support.mjs text eol=lf
+
+# E1796 Native Gameplay 관측 원문과 컴파일/독립 입력 LF BYTE를 고정한다.
+elecpj/tools/native-gameplay-receivers-probe.cpp text eol=lf
+elecpj/tools/native-gameplay-receivers-oracle.mjs text eol=lf
+elecpj/tools/native-gameplay-receivers-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-gameplay-packet-receivers.test.mjs text eol=lf
+elecpj/tests/fixtures/native-gameplay-receivers-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/native-gameplay-receivers-cpp-20261206.tsv.json text eol=lf
