@@ -2628,6 +2628,8 @@ cpppj/src/client/RawCarrierInput.cpp	Netstorm.Client/Input/RawCarrierInput.cs	30
 cpppj/src/client/RawCarrierInput.h	Netstorm.Client/Input/RawCarrierInput.cs	30cc125c44cf5cdcb1337ceddefadaf68f9b620c	port
 cpppj/src/client/RawKnowledgeMenu.cpp	Netstorm.Client/Input/KnowledgeMenuScript.cs	35df08ace2a1eb81ee38e69e7482dd35951d4b82	port
 cpppj/src/client/RawKnowledgeMenu.h	Netstorm.Client/Input/KnowledgeMenuScript.cs	35df08ace2a1eb81ee38e69e7482dd35951d4b82	port
+cpppj/src/client/RawKnowledgeMenu.cpp	Netstorm.Client/Gump/RawKnowledgeMenu.cs	35df08ace2a1eb81ee38e69e7482dd35951d4b82	port
+cpppj/src/client/RawKnowledgeMenu.h	Netstorm.Client/Gump/RawKnowledgeMenu.cs	35df08ace2a1eb81ee38e69e7482dd35951d4b82	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaConnectionState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/MetaConnectionRuntime.cpp	Netstorm.Client/ClientMetaSearchState.cs	9580902335535eccdfbb32b25b04b32f8f108d2a	port
 cpppj/src/client/NativeMetaConnectedState.cpp	Netstorm.Client/ClientMetaConnectedState.cs	71636c9574801ce4f288783fcd32f1fea03fdc5a	port
