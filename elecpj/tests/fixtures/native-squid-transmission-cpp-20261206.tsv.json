@@ -1,0 +1,22 @@
+{
+  "kind": "CPP public Native storage transmission devices, actual shared writer and ProcessForm broadcast",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 27,
+  "sha256": "f29060e94a05e58dc8c1695b2c24e1013791cf40eb79302d3428bcef70ad66ab",
+  "executableSha256": "acc0d7c899f26d99bc3d448d1e45bd8428a7f6f7617d6a782e2cd2a629a3ce1e",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/o/RawSquidTransmission.cpp": "1dfdaec0eeca57fc9ee069edc6b415db2c6d49cb6e098695cf29d3ec388810ca",
+    "cpppj/src/o/RawSquidCompressedReceive.cpp": "a26917bcb41f5583e4c1fe95fd02b96a72a413950f8f9a7bf547f4ba79a9ac1e",
+    "cpppj/src/o/SquidFactory.cpp": "f01745a0b366f7020eb35b05c4120896384f83b73109e470f0b744844de9074d",
+    "cpppj/src/o/SidPool.cpp": "5c751be87e208060b4640fffdd625d45b820d71f28741ce191b8ec07f4e87c18",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/native-squid-transmission-probe.cpp": "df28e19ac3fa87c5f6d282fb73f4f74d7995b33e5c9546879bcbfe750023b4da",
+    "elecpj/tools/native-squid-transmission-oracle.mjs": "56318e139e2786f8858f665293d3360453398ff330042b38f3ffe1bcfdd6fabf",
+    "elecpj/tools/native-squid-transmission-oracle/CMakeLists.txt": "95e49305aec93e57965ff85d9ba4d3a83d5ec447b1365fb5924a1e910250a2aa",
+    "elecpj/tests/native-squid-transmission.test.mjs": "a93e5051d4574333295c3c75fee264057877d4d940112da00717ea8b3feb3a4c"
+  }
+}

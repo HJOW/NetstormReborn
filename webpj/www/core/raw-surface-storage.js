@@ -93,6 +93,8 @@ export class RawSurfaceStorage {
     // 같은 GameAux 공통 예약을 쓰는 장기 송신기와 현재 typed World의 짧은 송신 대여다.
     #transmission = null;
     #popRuntime = null;
+    // 첫 Factory/Host/World 앞에 실제로 결합한 장기 Native 방송/연결/대상 송신 장치다.
+    #transmissionDevices = null;
 
     // types/frames/shapes 는 같은 길이의 입력 표이며 복사해 보관한다. authority/gameAux 는 Client 와 공유하는 장기 owner 이다. (2026-11-11 WB04-E298)
     constructor(types, frames, shapes, { source = null, authority = null, gameAux = null } = {}) {
@@ -357,15 +359,35 @@ export class RawSurfaceStorage {
         return this.types[number];
     }
 
+    // 사용: bindTransmissionDevices({ broadcast(buffer), connected(target), send(target, buffer) }). 첫 writer/Factory/Host/World 전의 실제 장치만 값으로 보관하며 선택 효과는 실행하지 않는다.
+    bindTransmissionDevices(devices) {
+        if (this.pool.edition !== 'patch1078' || this.#lease || this.#factory || this.#processes || this.#transmission || typeof devices?.broadcast !== 'function' || typeof devices?.connected !== 'function' || typeof devices?.send !== 'function') throw new TypeError('장기Squid전송의실제Client장치계약');
+        this.#transmissionDevices = { broadcast: devices.broadcast, connected: devices.connected, send: devices.send }; // CPP의 값형 callable 세 칸처럼 호출자 그릇의 후속 변경을 보유하지 않는다.
+    }
+
+    // 실제 결합된 방송 callable의 유무만 읽는다. 현재 World/상태/전달 성공으로 Native 모드를 추정하지 않는다.
+    usesNativeTransmissionDevices() { return Boolean(this.#transmissionDevices?.broadcast); }
+
+    // 실제 writer의 양수 반환 뒤 같은 전체2048BYTE를 Native 장치에 전달한다. 범위→장치→양수 관문 순서와 첫 예외를 보존한다.
+    broadcastProcessForm(length) {
+        const size = length | 0, buffer = this.#gameAux.squidTransmission.buffer;
+        if (size < 0 || size > buffer.length) throw new RangeError('현재ProcessForm의공통송신예약범위');
+        const send = this.#transmissionDevices?.broadcast; if (typeof send !== 'function') throw new Error('현재ProcessForm의실제Native방송장치미연결');
+        if (size > 0) send(buffer);
+    }
+
     // 같은 Factory/HP·TYPE·진단·2048BYTE 예약의 한 송신기다. Native mutable 장치/기본 Form writer 설치는 상위 Client 결선에 남는다.
     get transmission() {
         if (!this.#transmission) this.#transmission = new RawSquidTransmission(this.pool, this.#gameAux.squidTransmission, {
             type: (number) => this.#transmissionType(number), defaultType: () => this.links.bridgeType,
             maxHp: (number) => this.factory.readSelectedHitPoints(this.#transmissionType(number), this.types),
             trace: (level, text) => this.traceGraph(level, text), assertion: (expression, file, line) => this.assertDisplay(expression, file, line),
-            connected: (target) => this.#callPop(this.#popRuntime?.deref(), 'connected', target),
-            broadcast: (packet) => this.#callPop(this.#popRuntime?.deref(), 'broadcast', packet),
-            send: (target, packet) => this.#callPop(this.#popRuntime?.deref(), 'send', target, packet),
+            connected: (target) => this.#transmissionDevices?.connected ? this.#transmissionDevices.connected(target) : this.#callPop(this.#popRuntime?.deref(), 'connected', target),
+            // Native는 같은 전체 예약의 mutable 장치만 선택하고 독립 typed는 기존 World의 읽기전용 대여를 사용한다.
+            ...(this.usesNativeTransmissionDevices() ? { broadcastMutable: this.#transmissionDevices.broadcast, sendMutable: this.#transmissionDevices.send } : {
+                broadcast: (packet) => this.#callPop(this.#popRuntime?.deref(), 'broadcast', packet),
+                send: (target, packet) => this.#callPop(this.#popRuntime?.deref(), 'send', target, packet),
+            }),
             processPacket: (form, packet, argument) => {
                 const current = this.#popRuntime?.deref();
                 if (current?.processPacket) return this.#callPop(current, 'processPacket', form, packet, argument);

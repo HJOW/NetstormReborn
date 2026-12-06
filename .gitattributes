@@ -3075,3 +3075,11 @@ elecpj/tools/native-gameplay-receivers-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-gameplay-packet-receivers.test.mjs text eol=lf
 elecpj/tests/fixtures/native-gameplay-receivers-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/native-gameplay-receivers-cpp-20261206.tsv.json text eol=lf
+
+# E1797 장기 송신 관측의 실제 컴파일/독립 입력과 전체 TSV를 LF로 고정한다.
+elecpj/tools/native-squid-transmission-probe.cpp text eol=lf
+elecpj/tools/native-squid-transmission-oracle.mjs text eol=lf
+elecpj/tools/native-squid-transmission-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-squid-transmission.test.mjs text eol=lf
+elecpj/tests/fixtures/native-squid-transmission-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/native-squid-transmission-cpp-20261206.tsv.json text eol=lf

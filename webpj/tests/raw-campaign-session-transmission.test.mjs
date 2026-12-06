@@ -93,7 +93,7 @@ test('Session 현재 Native 송신: 직접 writer와 broadcast 선택·장치 �
         const tx = o.worldHooks.transmit; // Native 여부는 실제 작성/송신마다 다시 읽는다.
         assert.equal(tx.writeData(new DaisProcess(), false), 17); tx.transmit(17);
         assert.equal(tx.writeData(new ConstructionProcess(o.building, createConstructionProcessFields()), false), 26); tx.transmit(26);
-        assert.deepEqual(calls, [17, 26]); delete storage.broadcastProcessForm; assert.throws(() => tx.transmit(26), TypeError);
+        assert.deepEqual(calls, [17, 26]); delete storage.broadcastProcessForm; assert.throws(() => tx.transmit(26), /현재ProcessForm의실제Native방송장치미연결/u); // 구현한 장기 API도 실제 장치가 없으면 같은 위치에서 거부한다.
     } finally { delete storage.usesNativeTransmissionDevices; delete storage.serializeProcessForm; delete storage.broadcastProcessForm; o.dispose(); }
 });
 

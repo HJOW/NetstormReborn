@@ -33,6 +33,8 @@ const WEB_SPLIT_UNITS = [
     { cpp: 'cpppj/src/client/NativeLoginPacketReceivers.cpp', class: 'mp' },
     // 웹의 단기 gameplay callback과 분리한26개 장기 Native F를 추적한다.
     { cpp: 'cpppj/src/client/NativeGameplayPacketReceivers.cpp', class: 'mp' },
+    // 웹 typed 부모와 분리한 Native 장기 송신/ProcessForm·Client 장치를 추적한다.
+    { cpp: 'cpppj/src/client/RawSurfaceStorage.cpp', class: 'mp' },
 ];
 
 // 로컬 서버 소스 단위로 세는 확장자와, 한 묶음의 대표 파일을 고르는 우선순위다(.cpp → .h → .inc). (2026-12-01 WB04-E1506)
