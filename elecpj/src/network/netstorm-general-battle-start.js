@@ -14,6 +14,13 @@ function rawPath(value) { return String.fromCharCode(...new TextEncoder().encode
 // 제품 진단을 기존 콘솔/공통 로그 경계에 남기며 실패를 빈 성공으로 대체하지 않는다.
 function diagnostic(kind, value) { console.info('Netstorm General Battle:', kind, value); }
 
+// 원본에 고정된 기본 BattleFortSpec만 게임 상대 경로로 바꿔 사용자 namespace에 연결한다. 다른 설정 경로의 보호 검사는 그대로 유지한다.
+function remoteFortWorkPath(files, data, configured) {
+    const shipped = 'c:/ns/d/{local.1}.player{local.2}'; // 원본 기본 서식의 정확한 ASCII 별칭이다. 임의 절대 경로를 축약하지 않는다.
+    const spec = String(data.get('BattleFortSpec') ?? '').replaceAll('\\', '/').toLowerCase();
+    return files.resolve(spec === shipped && /^c:\\ns\\d\\/iu.test(configured) ? configured.slice(5) : configured);
+}
+
 // 앞단 정리가 끝난 현재7에서만 호출한다. 파일 선택/읽기는 실제 Login의 선택 위치까지 지연한다.
 export function createNetstormGeneralBattleWorld(app, context, files, savedState, request, network, progress, actions) {
     if (app._campaignWorld || app._clientLocal !== context.local || context.local.state().current[0] !== 7 || !request.starting || request.consumed) throw new Error('제품 일반 World의 같은 현재 State7/정리/요청 계약');
@@ -31,7 +38,7 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
         fortTechnologyUi: () => refreshClientChatRankPrefix(app._campaignChatClient(), app._gameAssets, app._surfaceStorage), cameraCommit: camera => app._commitCampaignCamera(camera),
         missionFortFileSelect: () => { const path = paths.prepareCurrent(); return { fileName: rawPath(path), read: () => paths.read(path) }; },
         missionFortLoad: paths.bindLoad({ wrongName: () => diagnostic('load', '파일명 불일치'), tooManyTypes: () => diagnostic('load', 'TYPE 개수'), rejectFile: raw => files.work.remove(decodeEditorManagerName(raw)) }),
-        remoteFortFiles: files.work, remoteFortPath: owner => files.resolve(network.remoteFortPath(owner)),
+        remoteFortFiles: files.work, remoteFortPath: owner => remoteFortWorkPath(files, app._gameData, network.remoteFortPath(owner)),
     };
     const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, {}, app._clientFort.current(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
     bindSessionFortFileSave(owner, { get value() { return network.client().readOnlyForts(); } }, files.work.writer()); // 실제 Notify가 선택되기 전 파일/이미지를 만들지 않는다.

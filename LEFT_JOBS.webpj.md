@@ -6,9 +6,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-06 E1794)
+### 0.1 현재 값 (2026-12-06 E1795)
 
-**사용자 목표 재개 — E1794 제품 고정 수신표:** `EL-9e1c3b3a`의 실제 공장 Native14F/67h 기본표와 Front의 같은 F 대여를 연결했다. 종료2/기술69·설정32/활동64의 기존 고정 F도 보존한다. 수동 설치를 제거한 제품15F/metadata·현재 Session pin/반납·실제 단독 Ready/HUD, 관련 Electron66·웹83·Node22 제품2·대응표7·lint/빌드·신선도1을 확인했다. 상위 c3b3의 실제 TCP 지연 배송/이전 lease·World 반납은 b3b, 두 Client 전체 Ready는 c3c에 남긴다. 다음 E1795에서 이 실제 TCP 흐름을 이어서 검증하며 정기 Electron도 수행한다. 웹 Node26 E1796/Node22 E1800을 유지한다. 원본/CD·다른 채팅 변경 보존·push 금지와 공격/포획·희생·승리 제한을 유지한다. [E1794](docs/elecpj-native-login-product-binding-1794-20261206.md)
+**사용자 목표 재개 — E1795 실제 TCP27h:** 두 Client의 실제 메뉴/OS TCP·지연 Native27h에서 드러난 원격 Fort 확장자/옛 절대 경로를 사용자 workspace에 연결했다. 정확한 `.player0`~`.player8`만 허용하며 다른 확장자/루트 보호를 유지한다. 관련46·Node22 집중2·최종 집중2·lint/대응표/경계·빌드와 정기 Electron1,572/1,572(527.1826118초)이 통과했다. 전체 두 Ready 초안은 상대 gameplay7Ah에 장기 F가 없어 정해진 검사에서 중단됐다. 다음 E1796은 CPP NativeGameplay26F/현재 Session API와 대여 선행이며 이후 b3b의 전체 TCP 수명·c3c 두 Ready를 잇는다. 지연/F 검사를 약화하지 않는다. 웹 Node26 E1796/Node22 E1800·원본/CD/다른 채팅 변경 보존·push 금지·공격/포획·희생·승리 제한을 유지한다. [E1795](docs/elecpj-tcp-remote-fort-prefix-1795-20261206.md)
 
 **2026-12-05~06 사용자 목표 재개(E1760~E1772):** 남은 작업을 단위별 구현·검증·문서·커밋으로 진행해 LAN 대기실 진입(E1760~E1762)과 일반 전투 시작 앞단(E1763~E1772)을 이었다. 묶음별 완료/남음은 아래 ‘현재 LAN 경계’, 하위 체크는 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772) 0.1절에 있다.
 
@@ -28,12 +28,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | 제품1448 `36f16c42a`; 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료(3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0. 제외153행은 Electron 범위로 추적한다. |
 | Electron 대응표 | 213행: port106·adapt25·partial9·todo60·skip12·-1. root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹5,931,454바이트(E1794, Git 추적); Electron6,861,267바이트(E1794, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
+| 번들·자료 | 웹5,931,454바이트(E1794, Git 추적); Electron6,861,515바이트(E1795, Git 제외). 공개 자산510파일, 웹 fixture manifest1,340항목. |
 | 공유 경계 | 57파일·직접 throw29곳/15파일. 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E1792 | 1,570/1,570, 439.41571초 | E1795 |
+| Electron 전체 E1795 | 1,572/1,572, 527.1826118초 | E1798 |
 | 웹 Node26 E1792, v26.13.0 | 7,178/7,178, 537.0963155초 | E1796 |
 | 웹 Node22 E1792, v22.23.5 | 7,178/7,178, 633.9250146초 | E1800 |
 | 고정 시각 Chromium E1786 | 4/4(1.9분), 세 화면비0픽셀·90/130프레임 덤프 허용 밖 차이0 | 공유 화면/프레임 변경 때 |
@@ -44,8 +44,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-1. **재개 순서 — EL-9e1 실제 TCP 지연 수신/두 Ready(E1795부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
-   1. `EL-9e1c3b3b` 실제 TCP 지연 배송 — 제품 공장 기본표/같은 Front 대여 b3a는 E1794 완료다. 실제 두 Client에서 전체 Login 패킷의 고정 F 배송/현재 Runtime pin과 이전 lease·World 반납 뒤 현재 본문을 확인한다. 이어 c3c의 전체 두 Ready·Player/시드/월드·HUD·일반 패킷/반납을 검증한다. 지연/고정 F 검사를 약화하지 않는다.
+1. **재개 순서 — EL-9e1 Native Gameplay26F(E1796부터).** 일반 제품 Start/Ready·Cancel 복귀/재시작 c2d(E1787)와 실제 두 Client의 비동기 접속 재시도 c3a(E1788)를 연결했다. 두 Ready·실제 두 창 Start/전투·메타 Source·복구는 남는다.
+   1. `EL-9e1c3b3b2` Native Gameplay 선행 — E1795의 실제TCP27h는 원격 Fort manager 준비를 완료했으나 다음 상대7Ah에 고정 F가 없어 중단된다. CPP `NativeGameplayPacketReceivers.cpp`26F와 현재 Session 고정 진입·등록 대여를 이식한다. 이후 b3b의 전체 TCP 지연 수명/이전 World, c3c의 두 Ready·Player/시드/월드·HUD·일반 패킷/반납을 검증한다. b3a 제품 기본표/Front는 E1794 완료다.
    2. `EL-9e1c2c4b2` 제품 입력 — JoinTestBattle의 Native 현재7/실제 Source와 ViewMeta/next19를 연결한다. Native 준비/전체 저장·직접 Join API(c4a/b1)는 E1775~E1776 완료, 일반 제품 부모 c2d는 E1787 완료다. 현재 TCP 수신의 선행인 c3를 먼저 닫고 c4b2/c1b를 진행하며 ViewMeta 장면은9d와 함께 닫는다.
    3. `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음). 저장 관찰/guard·복구 거래는 e2c/3에 남는다.
 2. **이후 LAN:** EL-9d 메타19/28~33·투영/표시, EL-9e2~3 저장/재접속을 진행한다. 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)도 닫는다. EL-9f 행별 판정·EL-9g 실물 검증은 각 소비자와 함께 진행한다.
@@ -191,6 +191,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E1792 | 장기 Client67h의87BYTE/CS·범위/비용/환불·현재 UI와 observer 보존. CPP32·관련93·Node22 집중34·웹34·lint/빌드, 정기 Electron1,570·웹 Node26/22 각7,178 통과. 첫 웹 전체 대응표2실패는 동맹 모듈 대응을 보완해 재시험. 추가 HUD 예외 반납은 c3b2c에 남음. [근거](docs/elecpj-client-meta-battle-options-1792-20261206.md) |
 | E1793 | HUD 재생성의 세 생성 예외 뒤 실제 부분 루트/빈 등록·별칭 반납과 첫 예외 보존. 수정 전3실패→웹26·Node22 집중26·관련 Electron47·lint/빌드·신선도1 통과. c3b2 마감, 제품 기본표/Front는 c3b3에 남음. [근거](docs/elecpj-hud-recreate-failure-1793-20261206.md) |
 | E1794 | 실제 공장 Native14F/67h 기본표와 Front의 같은 F 대여,2/69·32/64 보존. 수동 설치 없는 제품15F/metadata/현재 Runtime·관련66·웹83·Node22 제품2·대응표7·lint/빌드·신선도1 통과. 실제 TCP 지연 배송은 b3b, 두 Ready는 c3c에 남음. [근거](docs/elecpj-native-login-product-binding-1794-20261206.md) |
+| E1795 | 실제 TCP27h의 원격 Fort 확장자/옛C:\NS 기본 경로를 보호 사용자 workspace에 연결. 현재 Runtime pin·원격2 manager/파일 경계, 관련46·Node22 집중2·lint/빌드·정기 Electron1,572 통과. 다음7Ah 고정 F가 미이식이라 두 Ready는 미완료, Native Gameplay26F 선행을 b3b2에 추적. [근거](docs/elecpj-tcp-remote-fort-prefix-1795-20261206.md) |
 
 ## 3. webpj 남은 작업과 실행 순서
 
@@ -594,6 +595,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
             - [ ] EL-9e1c3b3 실제 Front/기본표 활성화 — b1/b2의 같은 고정 F/metadata를 현재 전송의 기본표와 Front 대여에 연결한다. 완료 기준: 실제 TCP 지연 배송·이전 lease/World 반납 뒤 현재 본문과 전체 Login/예외 수명이 유지된다.
               - [x] EL-9e1c3b3a 제품 기본표/Front 대여(E1794) — 실제 공장 Native14F/67h와 같은 F 대여 장치,2/69·32/64 보존을 연결했다. 수동 설치 없는 제품15F/metadata·현재 Runtime과 관련66·웹83·Node22 제품2·대응표7·lint/빌드·신선도1 통과. [근거](docs/elecpj-native-login-product-binding-1794-20261206.md)
               - [ ] EL-9e1c3b3b 실제 TCP 지연 배송/수명 — 실제 두 Client의 Login 패킷 F 배송·현재 Runtime pin, 이전 lease/World 반납 뒤 현재 본문과 예외 수명을 확인한다. 단독 Ready/직접 F 호출을 이 완료로 합산하지 않는다.
+                - [x] EL-9e1c3b3b1 원격 Fort/TCP27h 접두(E1795) — 원본 `.player0`~`.player8` 확장자와 정확한 기본 BattleFortSpec의 옛C:\NS 루트를 사용자 namespace에 연결했다. 실제 TCP/지연27h·현재 Runtime pin과 원격2번 manager 준비, 관련46·Node22 집중2·lint/빌드·정기 Electron1,572 통과. [근거](docs/elecpj-tcp-remote-fort-prefix-1795-20261206.md)
+                - [ ] EL-9e1c3b3b2 Native Gameplay26F — 다음 실제 상대7Ah가 고정 본문 미전환으로 중단된다. CPP 등록26행/observer·고정 진입과 같은 현재 Session 본문/Runtime pin·대여를 이식한다. 이후 원래 지연 큐로 전체 TCP Login/두 Ready를 재시도한다.
           - [ ] EL-9e1c3c 실제 두 World/Ready — c3b 뒤 같은 두 Client의 전체 Login·Player/시드/월드·Ready/HUD·일반 패킷과 반납을 대조한다. 실제 개발/배포 두 창은 e에서 마감한다.
       - [ ] EL-9e1d MOD 전투 — `ModLanBattle`와 같은 고정 구성/seed·오류/입장 정책을 연결한다(EL-9f2c). 완료 기준: 같은 실제 전투 소비자 관측 대조.
       - [ ] EL-9e1e 개발/배포 두 앱 시작 — 실제 Start/ACK 뒤 State7~10과 두 현재 월드·정상 종료를 확인하고 c4a/c4b3 제품 시작 기준을 닫는다. 공격/포획·희생·승리 검사는 사용자 제한을 따른다.

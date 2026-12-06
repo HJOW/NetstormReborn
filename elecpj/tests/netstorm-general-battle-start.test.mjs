@@ -184,3 +184,33 @@ test('현재 저장 전투의67h HUD 재생성은 실제 Gump 자식을 교체�
         hud.dockForWorld(); assert.ok(hud.node().production); assert.ok(hud.node().minimap);
     } finally { await s.finish(); }
 });
+
+// 실제 두 메뉴/OS 소켓과 원래 지연 큐·로그인/타이머에서 서버27h 접두를 확인한다.
+test('두 제품 Client의 실제 TCP27h는 원격 Fort를 사용자 작업 namespace에서 준비한다', { timeout: 45000 }, async t => {
+    const host = await scene(t, false), peer = await scene(t, false, 12346), scenes = [host, peer], deliveries = []; let failure, cleanupFailure;
+    try {
+        peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
+        // 같은 실제 메뉴 입력으로 대기실 Host/Join을 선택한다.
+        for (const [s, choice] of [[host, 2], [peer, 3]]) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(choice) }); s.app._runCampaignInputFrame(); }
+        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
+        host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
+        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.pendingLanBattle()); });
+        await host.poll(); await peer.poll();
+        // 실제 Native 수신 외곽의 현재 Runtime pin과 TCP 노드 지연 큐만 관측하고 원래 본문을 그대로 호출한다.
+        for (const s of scenes) { const world = s.app._campaignWorld, session = world.session(), tcp = session.sharedConnectionTransport().sharedNetwork().tcp, receive = session.receiveFixedLoginPacket;
+            session.receiveFixedLoginPacket = function (entry, sender, connection, packet) { assert.equal(s.app._clientGameplay.runtimeCallActive(session), true); if (connection && tcp.ownsConnection(connection)) { assert.ok(connection.delayQueue); deliveries.push([s === host ? 'host' : 'peer', entry]); } return receive.call(this, entry, sender, connection, packet); };
+        }
+        // 실제 서버27h가 완료되면 이 접두의 관측을 끝낸다. 다음 gameplay7ah의 미이식 고정 F를 우회해 Ready를 만들지 않는다.
+        connectionFrames: for (let frame = 0; frame < 1600; frame += 1) {
+            for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); if (deliveries.some(([side, entry]) => side === 'host' && entry === 0x004a7800)) break connectionFrames; }
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        assert.ok(deliveries.some(([side, entry]) => side === 'host' && entry === 0x004a7800));
+        const headers = host.app._clientTemplates.headers(), view = new DataView(headers.buffer, headers.byteOffset, headers.byteLength); assert.notEqual(view.getUint32(2 * 20, true), 0);
+        assert.equal(scenes.every(s => s.app._campaignWorld.session().localConnectionReady()), false);
+        // 같은 실제 World는 아직 연결 중이며 전체 Ready/HUD 공개로 합산하지 않는다.
+        for (const s of scenes) assert.equal(s.app._campaignWorld.connecting, true);
+    } catch (error) { t.diagnostic('TCP Native deliveries ' + JSON.stringify(deliveries)); failure = error; }
+    finally { const results = await Promise.allSettled(scenes.map(s => s.finish())); cleanupFailure = results.find(result => result.status === 'rejected')?.reason; } // 정리 결과를 보관하고 finally 밖에서 첫 오류를 우선 전파한다.
+    if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;
+});
