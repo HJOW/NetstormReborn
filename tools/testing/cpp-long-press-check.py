@@ -195,8 +195,8 @@ class NativeGame:
                 self.keys('up' if y <= 10 else 'down', min(30, max(1, math.ceil(abs(y - 340) / 32))))
         raise AssertionError(('방향키로 대상을 화면 안으로 가져오지 못함', kind, x, y))
 
-    def compare_object(self, name, kind, cell=None):
-        """원래 오른쪽 클릭의 실제 대상/메뉴와 같은 자리의 물리 길게 누르기를 비교한다."""
+    def find_object(self, name, kind, cell=None):
+        """실제 오른쪽 메뉴에서 종류가 확인된 불투명 점과 대상 SID를 반환한다."""
         point = self.camera_point(kind, cell)
         signature = None
         candidates = [(0, 0), (0, -16), (16, 0), (-16, 0), (0, 16), (16, -16), (-16, -16), (0, -32)]  # 투명 중심인 그림도 실제 불투명 점을 찾는다.
@@ -213,6 +213,11 @@ class NativeGame:
                     point = x, y
                     break
         assert signature is not None, ('오른쪽 클릭의 실제 대상 선택 실패', name)
+        return point, signature
+
+    def compare_object(self, name, kind, cell=None):
+        """원래 오른쪽 클릭의 실제 대상/메뉴와 같은 자리의 물리 길게 누르기를 비교한다."""
+        point, signature = self.find_object(name, kind, cell)
         self.click(*point, seconds=1.7)
         held = self.report(name + '-held')
         actual = menu_signature(held)
@@ -243,6 +248,98 @@ class NativeGame:
             save(self.folder / 'process.json', {'pid': self.client.process.pid, 'exit': self.client.process.returncode})
 
 
+def ui_signature(text):
+    """UI 도움말/생산 정보의 현재 표시 명령·문구를 읽고 할당 토큰은 비교하지 않는다."""
+    entries = [(int(row[3]), row[6], bool(int(row[2]) & 0x200)) for row in rows(text, 'raw_menu_item') if row[5] == '1']
+    assert entries, '표시된 UI 메뉴 없음'
+    return {'headings': [row[-1] for row in rows(text, 'raw_menu_heading')], 'items': entries}
+
+
+def compare_ui(game, name, point, expected):
+    """현재 UI의 물리 우클릭과 길게 누르기를 같은 표시 결과로 비교한다."""
+    game.click(*point, right=True)
+    direct = ui_signature(game.report(name + '-right'))
+    assert any(expected in item[1] for item in direct['items']) or expected in direct['headings'], direct
+    game.keys('esc')
+    game.click(*point, seconds=1.7)
+    held = ui_signature(game.report(name + '-held'))
+    assert direct == held, (name, direct, held)
+    game.screenshot(name + '-held')
+    game.keys('esc')
+    result = {'name': name, 'point': point, 'signature': held}
+    save(game.folder / (name + '.json'), result)
+    print(json.dumps(result, ensure_ascii=False), flush=True)
+    return result
+
+
+def observe_hold(game, name, point, move=False):
+    """왼쪽 버튼을 실제로 누른 동안 초기·이동 후·기한 후 상태를 관측한다."""
+    game.foreground()
+    target = wintypes.POINT(round(point[0]), round(point[1]))
+    USER.ClientToScreen(game.handle, ctypes.byref(target));USER.SetCursorPos(target.x, target.y)
+    time.sleep(.06)
+    USER.mouse_event(2, 0, 0, 0, 0)
+    try:
+        time.sleep(.25)
+        early = game.report(name + '-early')
+        if move:
+            USER.SetCursorPos(target.x + 12, target.y)
+            time.sleep(.15)
+        moved = game.report(name + '-moved')
+        time.sleep(1.5)
+        late = game.report(name + '-late')
+    finally:
+        USER.mouse_event(4, 0, 0, 0, 0)
+    time.sleep(.15)
+    game.screenshot(name + '-late')
+    return early, moved, late
+
+
+def run_ui(out, data, disabled=False):
+    """UI 도움말/생산 항목·짧은 클릭·이동 취소와 기능 끔을 실제 입력으로 검증한다."""
+    game = NativeGame(out / 'run', data, settings='longPressRightClick=0;' if disabled else '')
+    results = []  # 부분 완료와 전체 완료를 구별할 관측이다.
+    error = None
+    try:
+        game.enter()
+        if not disabled:
+            results.append(compare_ui(game, 'budget-help', (40, 10), 'Storm Power Available'))
+        point, priest = game.find_object('regression-priest', 'priest')
+        assert value(game.report('before-short'), 'selected') == ['0']
+        if disabled:
+            early, _, late = observe_hold(game, 'disabled', point)
+            assert value(early, 'selected') == [str(priest['sid'])], '꺼짐에서 누름 즉시 선택되지 않음'
+            assert value(late, 'selected') == [str(priest['sid'])] and value(late, 'raw_menus')[:3] == ['0', '0', '0']
+            results.append({'name': 'disabled-immediate', 'sid': priest['sid'], 'earlySelected': True, 'noLongPressMenu': True})
+        else:
+            game.click(*point)
+            short = game.report('short-click')
+            assert value(short, 'selected') == [str(priest['sid'])] and value(short, 'raw_menus')[:3] == ['0', '0', '0']
+            results.append({'name': 'short-click', 'sid': priest['sid']})
+            game.click(*point, right=True)  # 선택 모드의 원래 오른쪽 누름으로 해제한다.
+            assert value(game.report('selection-cleared'), 'selected') == ['0']
+            early, moved, late = observe_hold(game, 'movement-cancel', point, move=True)
+            assert value(early, 'selected') == ['0'], '기한 전에 왼쪽 누름이 전달됨'
+            assert value(moved, 'selected') == [str(priest['sid'])], '이동 허용치 초과 뒤 원래 누름 누락'
+            assert value(late, 'raw_menus')[:3] == ['0', '0', '0'] and value(late, 'selected') == [str(priest['sid'])]
+            results.append({'name': 'movement-cancel', 'earlyPending': True, 'movedSelected': True, 'noLateMenu': True})
+            game.click(*point, right=True)
+            text = game.report('production-ready')
+            items = [row for row in rows(text, 'raw_production_item') if row[2] == '133']
+            assert len(items) == 1, items
+            item = items[0]
+            icon = ((int(item[3]) + int(item[5])) / 2, (int(item[4]) + int(item[6])) / 2)
+            results.append(compare_ui(game, 'production-icon', icon, 'Golem Level I'))
+            game.keys('f3');game.keys('enter')  # 원래 Chat 표시/입력줄 경로로 실제 도움말 버튼을 연다.
+            results.append(compare_ui(game, 'chat-helper-button', (90, 760), 'Chat Helper'))
+    except Exception as failure:
+        error = repr(failure)
+        raise
+    finally:
+        game.close()
+        save(out / 'summary.json', {'results': results, 'error': error, 'passed': error is None, 'exit': game.client.process.returncode, 'binarySha256': hashlib.sha256(BINARY.read_bytes()).hexdigest()})
+
+
 def run_cases(out, data, mission, cases):
     """각 사례를 같은 실제 Session에서 검사하고 실패해도 정상 종료와 부분 원시를 보존한다."""
     game = NativeGame(out / 'run', data, mission)
@@ -266,7 +363,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--data-root', type=Path)
     parser.add_argument('--prepare-only', action='store_true')
-    parser.add_argument('--mode', choices=('world', 'altar', 'obelisk', 'crystal'), default='world')
+    parser.add_argument('--mode', choices=('world', 'altar', 'obelisk', 'crystal', 'ui', 'off'), default='world')
     parser.add_argument('--only', help='선택한 사례 이름만 쉼표로 지정해 미확인 범위만 실행한다.')
     args = parser.parse_args()
     out = args.output.resolve()
@@ -276,6 +373,9 @@ def main():
     assert all(data != (ROOT / name).resolve() and (ROOT / name).resolve() not in data.parents for name in ('originals', 'originalCD'))
     if args.prepare_only:
         print(str(data))
+        return
+    if args.mode in ('ui', 'off'):
+        run_ui(out, data, disabled=args.mode == 'off')
         return
     mission = {'world': 'TEST02', 'altar': 'breakingthrough', 'obelisk': 'dissolvedalliance', 'crystal': 'TEST02'}[args.mode]
     groups = {'world': WORLD_CASES, 'altar': (('altar', 'altar', (163, 123)),), 'obelisk': (('obelisk', 'buried', (88, 119)),), 'crystal': (('crystal', 'nugget', (144, 185)),)}  # 원본 배치와 명시 변형의 검사 목록이다.
