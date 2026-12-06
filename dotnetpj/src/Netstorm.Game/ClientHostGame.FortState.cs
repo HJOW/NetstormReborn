@@ -63,11 +63,11 @@ public sealed partial class ClientHostGame
         _ => NativeFortParentKind.Unconnected,
     };
 
-    /// <summary>State가 생성한 로그인 없는 실제 listener/client9 장치다. 짧은 Session보다 오래 보관한다.</summary>
-    private EditorLocalTransport? _nativeEditorTransport;
+    /// <summary>State가 생성한 로그인 없는 실제 Editor 복합 전송 장치다. 짧은 Session보다 오래 보관한다.</summary>
+    private CompositeMissionTransport? _nativeEditorTransport;
 
-    /// <summary>현재 실제 장치만 관측한다. 조회로 생성/접속/수락을 실행하지 않는다.</summary>
-    public EditorLocalTransport? NativeEditorTransport => _nativeEditorTransport;
+    /// <summary>현재 실제 Editor 복합 전송 장치만 관측한다. 조회로 생성/접속/수락을 실행하지 않는다.</summary>
+    public CompositeMissionTransport? NativeEditorTransport => _nativeEditorTransport;
 
     /// <summary>실제 State3가 빌릴 BYTE 배경/두 Fort 이름/음악 결과/현재 모드 뷰다. 생성은 파일·정리·음악·상태를 실행하지 않는다.</summary>
     public NativeMainMenuStateGlobals BindNativeMainMenuStateGlobals()
@@ -120,13 +120,13 @@ public sealed partial class ClientHostGame
                 _surfaceGlobals.Storage.OwnerMode.Battle, SendNativeBattleLeaveForState);
         CleanupNativeWorld(0);
         HideNativeCommandWindow();
-        _nativeEditorTransport?.CloseListener();
-        EditorLocalTransport? previous = _nativeEditorTransport;
-        _nativeEditorTransport = new(_gameplay.PlayerRecords.Records, () => _gameplay.Authority.Server, NativeEditorPacketHooks(), _connections.Registry);
+        _nativeEditorTransport?.EditorTransport.CloseListener();
+        CompositeMissionTransport? previous = _nativeEditorTransport;
+        _nativeEditorTransport = new(CompositeTransportRole.Editor, _gameplay.PlayerRecords.Records, () => _gameplay.Authority.Server, NativeEditorPacketHooks(), _connections.Registry, this);
         previous?.Dispose();
         _connections.PacketSources.Publish(_nativeEditorTransport);
         InstallClientPacketDefaults(_nativeEditorTransport.Dispatch);
-        _nativeEditorTransport.Open(_gameplay.GameServerPort.Value);
+        _nativeEditorTransport.Serve(_gameplay.GameServerPort.Value);
         var storage = _surfaceGlobals.Storage;
         storage.OwnerMode.Fort = true; _gameplay.Player.FortMode = true;
         if (editing)

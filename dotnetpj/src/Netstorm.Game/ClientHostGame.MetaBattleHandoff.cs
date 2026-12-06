@@ -18,7 +18,7 @@ public sealed partial class ClientHostGame
             throw new InvalidOperationException("전투 정리 뒤 이전 World 대여 잔류");
         if (_nativeEditorTransport is { } editor)
         {
-            if (!ReferenceEquals(editor, network?.Editor)) editor.CloseOwnedConnections();
+            if (!ReferenceEquals(editor, network?.Composite) && !ReferenceEquals(editor.EditorTransport, network?.Editor)) editor.CloseRoom();
             _nativeEditorTransport = null; editor.Dispose();
         }
         _ = NativeMetaFortFiles();

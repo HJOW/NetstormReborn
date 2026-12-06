@@ -345,18 +345,34 @@ public sealed class ClientCampaignTransportTests
         Assert.Equal(1, selections); Assert.Equal(0, scene.Challenge.Battle(2).Span[0]); Assert.Equal(0, other.Battle(2).Span[0]);
     }
 
-    /// <summary>지원하지 않는 역할은 명시 실패하며 표를 바꾸지 않는다. 0.967에서 추가됐다.</summary>
-    [Theory]
-    [InlineData(CompositeTransportRole.Editor)]
-    [InlineData(CompositeTransportRole.LanHost)]
-    [InlineData(CompositeTransportRole.LanClient)]
-    public void UnsupportedRoleFailsExplicitly(CompositeTransportRole role)
+    /// <summary>지원하지 않는 열거 역할은 명시 실패하며 Editor·단독 LAN 역할은 유효한 수송을 만들고 정리한다. 0.967/1.810에서 갱신됐다.</summary>
+    [Fact]
+    public void FactoryValidatesRoleAndConstructsEditorAndStandaloneLanTransports()
     {
         var scene = new Scene();
         scene.Game.PlayerRecords.Initialize((_, _) => { });
         var hooks = new PacketDispatchHooks { Now = () => 0, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } };
-        Assert.Throws<NotSupportedException>(() => scene.Make(role));
-        Assert.Throws<NotSupportedException>(() => new CompositeMissionTransport(role, new byte[1620], () => false, hooks, scene.Connections.Registry, new object()));
+        Assert.Throws<ArgumentOutOfRangeException>(() => scene.Make((CompositeTransportRole)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CompositeMissionTransport((CompositeTransportRole)99, new byte[1620], () => false, hooks, scene.Connections.Registry, new object()));
+
+        foreach (var role in new[] { CompositeTransportRole.Editor, CompositeTransportRole.LanHost, CompositeTransportRole.LanClient })
+        {
+            using var transport = scene.Make(role);
+            Assert.Equal(role, transport.Role);
+            Assert.Same(scene.Connections.Registry, transport.Registry);
+            Assert.NotNull(transport.Dispatch.SnapshotReceiver(0x1a));
+            if (role == CompositeTransportRole.Editor)
+            {
+                Assert.Same(transport.EditorTransport, transport.SharedNetwork().Editor);
+                Assert.Null(transport.SharedNetwork().Tcp);
+            }
+            else
+            {
+                Assert.NotNull(transport.SharedNetwork().Tcp);
+                Assert.Null(transport.SharedNetwork().Udp);
+            }
+            transport.CloseRoom();
+        }
     }
 
     /// <summary>미초기화 Player로는 수송을 만들지 않는다. 0.967에서 추가됐다.</summary>
@@ -597,10 +613,18 @@ public sealed class ClientCampaignTransportTests
         Assert.Throws<ArgumentNullException>(() => transport.RebindWorld(CompositeTransportRole.InternalMission, new byte[1620], null!, hooks, new object()));
         Assert.Throws<ArgumentNullException>(() => transport.RebindWorld(CompositeTransportRole.InternalMission, new byte[1620], () => false, null!, new object()));
         Assert.Throws<ArgumentNullException>(() => transport.RebindWorld(CompositeTransportRole.InternalMission, new byte[1620], () => false, hooks, null!));
-        Assert.Throws<NotSupportedException>(() => transport.RebindWorld(CompositeTransportRole.LanHost, new byte[1620], () => false, hooks, new object()));
+        Assert.Throws<NotSupportedException>(() => transport.RebindWorld(CompositeTransportRole.Editor, new byte[1620], () => false, hooks, new object()));
+        Assert.Throws<ArgumentOutOfRangeException>(() => transport.RebindWorld((CompositeTransportRole)99, new byte[1620], () => false, hooks, new object()));
         Assert.Throws<ArgumentException>(() => transport.RebindWorld(CompositeTransportRole.InternalMission, new byte[10], () => false, hooks, new object()));
         var broken = new Netstorm.Net.PacketDispatchHooks { Now = null, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } };
         Assert.Throws<ArgumentException>(() => transport.RebindWorld(CompositeTransportRole.InternalMission, new byte[1620], () => false, broken, new object()));
+
+        // 기존 InternalMission 수송을 Make(..., LanHost, existing)으로 재결합해도 같은 coordinator와 소켓 부재/준비 상태를 유지한다.
+        var network = transport.SharedNetwork();
+        var rebound = scene.Make(CompositeTransportRole.LanHost, network: network);
+        Assert.Same(transport, rebound);
+        Assert.Equal(CompositeTransportRole.LanHost, transport.Role);
+        Assert.NotNull(transport.SharedNetwork().Tcp);
     }
 
     /// <summary>수송 팩토리도 같은 기본 표에 2번 연결 종료를 공유한다. 0.969에서 추가됐다.</summary>

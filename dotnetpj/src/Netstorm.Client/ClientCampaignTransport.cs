@@ -98,8 +98,8 @@ public static class ClientCampaignTransport
         ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(wallMilliseconds);
         ArgumentNullException.ThrowIfNull(record);
-        if (role is not (CompositeTransportRole.InternalMission or CompositeTransportRole.LanHost or CompositeTransportRole.LanClient))
-            throw new NotSupportedException("수송 팩토리의 Editor 실제 backend는 후속 이식 대상");
+        if (role is not (CompositeTransportRole.InternalMission or CompositeTransportRole.Editor or CompositeTransportRole.LanHost or CompositeTransportRole.LanClient))
+            throw new ArgumentOutOfRangeException(nameof(role));
         if (!game.PlayerRecords.Initialized) throw new InvalidOperationException("수송 생성의 실제 Player9 미초기화");
         // DN 분배기는 10.78로 고정하므로 원문 판본 분기를 두지 않는다. 월드 세션 기록 동일성 검사는 GameWorld 이식 뒤에 잇는다.
         ReadOnlyMemory<byte> players = game.PlayerRecords.Records;

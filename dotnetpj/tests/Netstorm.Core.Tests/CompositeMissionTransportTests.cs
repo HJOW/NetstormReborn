@@ -121,14 +121,194 @@ public sealed class CompositeMissionTransportTests
         source.Dispatch.Version(0x24, 1, 0); source.Dispatch.Register(0x24, (_, _, _) => throw failure); Assert.True(source.Send(9, Message())); source.Flush(); Assert.Same(failure, Assert.Throws<InvalidOperationException>(() => source.Poll())); Assert.Equal(0, source.Poll()); source.CloseRoom();
     }
 
-    /// <summary>미이식 실제 backend를 내부 연결 성공으로 대신하지 않는다.</summary>
-    [Theory]
-    [InlineData(CompositeTransportRole.Editor)]
-    [InlineData(CompositeTransportRole.LanHost)]
-    [InlineData(CompositeTransportRole.LanClient)]
-    public void UnportedBackendIsExplicitAndDoesNotTouchRegistry(CompositeTransportRole role)
+    /// <summary>지원하지 않는 역할과 누락 분배 후크는 생성 전 거부하며 Registry를 건드리지 않는다.</summary>
+    [Fact]
+    public void InvalidRoleAndBrokenHooksFailBeforeTouchingRegistry()
     {
-        var devices = new Devices(); Assert.Throws<NotSupportedException>(() => new CompositeMissionTransport(role, devices.Players, () => devices.Server, devices.Hooks(), devices.Registry, devices)); Assert.All(devices.Registry.Cleanup().Transceivers, token => Assert.Equal(0u, token)); Assert.Empty(devices.Effects);
+        var devices = new Devices();
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CompositeMissionTransport((CompositeTransportRole)99, devices.Players, () => devices.Server, devices.Hooks(), devices.Registry, devices));
+        var broken = new PacketDispatchHooks { Now = null, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } };
+        Assert.Throws<ArgumentException>(() => new CompositeMissionTransport(CompositeTransportRole.LanHost, devices.Players, () => devices.Server, broken, devices.Registry, devices));
+        Assert.All(devices.Registry.Cleanup().Transceivers, token => Assert.Equal(0u, token)); Assert.Empty(devices.Effects);
+    }
+
+    /// <summary>b3e1: 메타 인계 없는 단독 LAN Host/Client가 실제 루프백 TCP 수락·재배치·양방향 송수신·정리까지 수행한다.</summary>
+    [Fact]
+    public void StandaloneLanHostAndClientCompleteLoopbackHandshakeAndCleanup()
+    {
+        var hostDevices = new Devices { Server = true };
+        var clientDevices = new Devices { Server = false };
+        var hostSources = hostDevices.Sources();
+        var clientSources = clientDevices.Sources();
+        using var host = new CompositeMissionTransport(CompositeTransportRole.LanHost, hostDevices.Players, () => hostDevices.Server, hostDevices.Hooks(), hostDevices.Registry, hostDevices);
+        using var client = new CompositeMissionTransport(CompositeTransportRole.LanClient, clientDevices.Players, () => clientDevices.Server, clientDevices.Hooks(), clientDevices.Registry, clientDevices);
+        hostSources.Publish(host);
+        clientSources.Publish(client);
+
+        Assert.NotNull(host.SharedNetwork().Tcp);
+        Assert.Null(host.SharedNetwork().Udp);
+        Assert.Same(host.SharedNetwork().Tcp, host.SharedNetwork().Lifetime);
+        Assert.True(host.SharesNetwork(host.SharedNetwork()));
+        Assert.NotNull(client.SharedNetwork().Tcp);
+        Assert.True(client.SharesNetwork(client.SharedNetwork()));
+        Assert.True(client.CanPromoteToLanHost);
+
+        hostDevices.Players[180 + 0x50] = 1;
+        clientDevices.Players[180 * 8 + 0x50] = 1;
+        NoLogin(host);
+        var hostReceived = new List<byte>();
+        var clientReceived = new List<byte>();
+        host.Dispatch.Version(0x24, 1, 0);
+        host.Dispatch.Register(0x24, (_, _, packet) => hostReceived.Add(packet.Span[4]));
+        client.Dispatch.Version(0x24, 1, 0);
+        client.Dispatch.Register(0x24, (_, _, packet) => clientReceived.Add(packet.Span[4]));
+
+        host.Serve(0);
+        uint port = host.SharedNetwork().Tcp!.ListeningPort();
+        Assert.NotEqual(0u, port);
+        client.ConnectPeerText("127.0.0.1", port);
+
+        // 실제 비동기 루프백 수락이 완료될 때까지 양쪽을 폴링한다.
+        for (int turn = 0; turn < 100 && (!host.Exists(-1) || client.Status(9) != 1); turn++)
+        {
+            host.Poll();
+            client.Poll();
+            if (!host.Exists(-1) || client.Status(9) != 1) Thread.Sleep(5);
+        }
+
+        Assert.True(host.Exists(-1));
+        Assert.Equal(1, client.Status(9));
+        host.Assign(-1, 1);
+        Assert.True(host.Exists(1));
+
+        Assert.True(client.Send(9, Message(42)));
+        Assert.True(host.Send(1, Message(84)));
+        client.Flush();
+        host.Flush();
+
+        for (int turn = 0; turn < 100 && (hostReceived.Count == 0 || clientReceived.Count == 0); turn++)
+        {
+            host.Poll();
+            client.Poll();
+            if (hostReceived.Count == 0 || clientReceived.Count == 0) Thread.Sleep(5);
+        }
+
+        Assert.Equal(new byte[] { 42 }, hostReceived);
+        Assert.Equal(new byte[] { 84 }, clientReceived);
+
+        client.CloseRoom();
+        host.CloseRoom();
+        Assert.All(hostDevices.Registry.Cleanup().Transceivers, token => Assert.Equal(0u, token));
+        Assert.All(clientDevices.Registry.Cleanup().Transceivers, token => Assert.Equal(0u, token));
+        client.Dispose();
+        host.Dispose();
+        Assert.True(client.Released);
+        Assert.True(host.Released);
+    }
+
+    /// <summary>b3e1: RebindWorld가 내부→LAN 역할 전환 시 기존 연결·등록표·후크를 유지하고 Client→Host 승격을 허용한다.</summary>
+    [Fact]
+    public void RebindWorldSwitchesBetweenInternalAndLanRolesPreservingRegistrationsAndConnections()
+    {
+        var devices = new Devices { Server = true };
+        var sources = devices.Sources();
+        using var transport = devices.Source();
+        sources.Publish(transport);
+        Assigned(transport);
+        uint existingToken = devices.Registry.Cleanup().Transceivers[1];
+        Assert.NotEqual(0u, existingToken);
+
+        int calls = 0;
+        transport.Dispatch.Version(0x24, 1, 0);
+        transport.Dispatch.Register(0x24, (_, _, _) => calls++);
+
+        // 콜백 활성 중이 아니면 InternalMission -> LanHost 전환과 기존 내부 연결 유지를 허용한다.
+        var reboundOwner = new object();
+        transport.RebindWorld(CompositeTransportRole.LanHost, devices.Players, () => devices.Server, devices.Hooks(), reboundOwner);
+        Assert.Equal(CompositeTransportRole.LanHost, transport.Role);
+        Assert.NotNull(transport.SharedNetwork().Tcp);
+        Assert.Equal(existingToken, devices.Registry.Cleanup().Transceivers[1]);
+        Assert.True(transport.SharesNetwork(transport.SharedNetwork()));
+
+        Assert.True(transport.Send(9, Message(55)));
+        transport.Flush();
+        Assert.Equal(1, transport.Poll());
+        Assert.Equal(1, calls);
+
+        // Editor와 일반/LAN 간 교차 전환 및 잘못된 역할은 거부한다.
+        Assert.Throws<NotSupportedException>(() => transport.RebindWorld(CompositeTransportRole.Editor, devices.Players, () => devices.Server, devices.Hooks(), reboundOwner));
+        Assert.Throws<ArgumentOutOfRangeException>(() => transport.RebindWorld((CompositeTransportRole)99, devices.Players, () => devices.Server, devices.Hooks(), reboundOwner));
+        transport.CloseRoom();
+
+        // 단독 LAN Client도 Serve(port) 호출 시 host로 승격한다.
+        var lanClientDevices = new Devices { Server = true };
+        using var lanClient = new CompositeMissionTransport(CompositeTransportRole.LanClient, lanClientDevices.Players, () => lanClientDevices.Server, lanClientDevices.Hooks(), lanClientDevices.Registry, lanClientDevices);
+        lanClient.Dispatch.Version(0x27, 1, 0);
+        lanClient.Dispatch.Register(0x27, (_, _, _) => { });
+        Assert.True(lanClient.CanPromoteToLanHost);
+        lanClient.Serve(0);
+        Assert.Equal(CompositeTransportRole.LanHost, lanClient.Role);
+        Assert.False(lanClient.CanPromoteToLanHost);
+        Assert.NotEqual(0u, lanClient.SharedNetwork().Tcp!.ListeningPort());
+        lanClient.CloseRoom();
+    }
+
+    /// <summary>b3e2: CompositeTransportRole.Editor가 자체 생성 및 기존 EditorLocalTransport 인계를 지원하고 수명을 정상 반납한다.</summary>
+    [Fact]
+    public void EditorRoleSupportsFreshAndBorrowedEditorTransportAndFullLifecycle()
+    {
+        var devices = new Devices { Server = true };
+        var sources = devices.Sources();
+        using var composite = new CompositeMissionTransport(CompositeTransportRole.Editor, devices.Players, () => devices.Server, devices.Hooks(), devices.Registry, devices);
+        sources.Publish(composite);
+
+        Assert.Equal(CompositeTransportRole.Editor, composite.Role);
+        Assert.Same(composite.EditorTransport, composite.SharedNetwork().Editor);
+        Assert.Same(composite, composite.SharedNetwork().Composite);
+        Assert.True(composite.SharesNetwork(composite.SharedNetwork()));
+        Assert.Throws<InvalidOperationException>(() => _ = composite.InternalTransport);
+
+        int received = 0;
+        composite.Dispatch.Version(0x24, 1, 0);
+        composite.Dispatch.Register(0x24, (_, _, _) => received++);
+
+        composite.Serve(6799);
+        Assert.True(composite.IsOpen(9));
+        Assert.Equal(1, composite.Status(9));
+        Assert.Equal(0, composite.Poll());
+        Assert.True(composite.IsOpen(-1));
+        composite.Assign(-1, 1);
+        Assert.Same(composite.EditorTransport.Pending, composite.Connection(1));
+
+        // ClientPacketSources.Resolve 결과가 Editor와 Composite 모두를 동일하게 가리킨다.
+        using (var resolved = sources.Resolve(composite.EditorTransport.Client))
+        {
+            Assert.NotNull(resolved);
+            Assert.Same(composite, resolved.Network.Composite);
+            Assert.Same(composite.EditorTransport, resolved.Network.Editor);
+        }
+
+        Assert.True(composite.Send(9, Message(91)));
+        composite.Flush();
+        Assert.Equal(1, composite.Poll());
+        Assert.Equal(1, received);
+        composite.CloseRoom();
+        composite.Dispose();
+        Assert.True(composite.Released);
+        Assert.True(composite.EditorTransport.Released);
+
+        // 기존 EditorLocalTransport를 인계한 경우 외부 반납 전까지 유지한다.
+        var borrowDevices = new Devices { Server = true };
+        var borrowSources = borrowDevices.Sources();
+        using var ownedEditor = new EditorLocalTransport(borrowDevices.Players, () => borrowDevices.Server, borrowDevices.Hooks(), borrowDevices.Registry);
+        borrowSources.Publish(ownedEditor);
+        using NativeBattleSource borrowSource = Assert.IsType<NativeBattleSource>(borrowSources.Resolve(ownedEditor.Listener));
+        var wrapped = new CompositeMissionTransport(CompositeTransportRole.Editor, borrowDevices.Players, () => borrowDevices.Server, borrowDevices.Hooks(), borrowDevices.Registry, borrowDevices, network: borrowSource.Network);
+        Assert.Same(ownedEditor, wrapped.EditorTransport);
+        borrowSource.Dispose();
+        wrapped.Dispose();
+        Assert.True(wrapped.Released);
+        Assert.False(ownedEditor.Released);
     }
     /// <summary>이전 실제 장치의 수신 예외를 보존하고 두 Poll guard를 회수해 다음 진입을 허용한다.</summary>
     [Fact]
