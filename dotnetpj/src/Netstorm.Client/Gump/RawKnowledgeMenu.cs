@@ -167,6 +167,178 @@ public static class RawKnowledgeMenu
     /// <remarks>사용법은 실제 효과를 내기 직전에 호출한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     private static T Need<T>(T? effect) where T : Delegate => effect ?? throw new InvalidOperationException("지식 창의 실제 게임/GUI 효과 연결 누락");
 
+    /// <summary>원본 strlen/strcpy의 첫 NUL 뒤는 설명·마나에 포함하지 않는다.</summary>
+    /// <param name="value">원본 바이트 문자열이다.</param>
+    /// <returns>첫 NUL 앞부분이다.</returns>
+    /// <remarks>사용법은 마나·설명 조회 뒤 호출한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private static string KnowledgeText(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+        int end = value.IndexOf('\0');
+        return end < 0 ? value : value.Substring(0, end);
+    }
+
+    /// <summary>두 원문 카드의 동일 112BYTE 수집/정렬/행 배치를 공유하고 원소 범위와 머리만 구별한다.</summary>
+    /// <param name="types">같은 현재 TYPE 표다.</param>
+    /// <param name="state">화면/언어/아이콘 치수와 원본 타입/명령 전역이다.</param>
+    /// <param name="hooks">같은 실제 Gump 장치다.</param>
+    /// <param name="world">World 카드면 참이고 Storm 카드면 거짓이다.</param>
+    /// <returns>전체 카드 토큰을 생성 순서대로 반환한다.</returns>
+    /// <remarks>사용법은 Storm/World 진입 때 호출한다. false는 492b60의 Storm, true는 493210의 World다. 원본 타입 순서를 그대로 순회하고 내용물 조회 뒤 선택한 네 테마의 범위를 판정한다. cpppj RawKnowledgeMenu.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    private static List<uint> ShowKnowledgeThemeMenu(IReadOnlyList<OriginalTypeRecord> types, KnowledgeMenuState state, KnowledgeMenuHooks hooks, bool world)
+    {
+        if (Need(hooks.Blocked)())
+        {
+            return [];
+        }
+
+        Need(hooks.Cancel)();
+        uint technology = Need(hooks.CurrentTechnology)();
+        var records = new List<KnowledgeRecord>();
+        for (uint type = 0; type < (uint)types.Count; type++)
+        {
+            OriginalTypeRecord current = types[(int)type];
+            if (current.Group == 10 || (current.Flags2 & 0x200000u) != 0 || type == state.TempleProduct)
+            {
+                continue;
+            }
+
+            bool owned = Need(hooks.Owns)(technology, type);
+            string mana = KnowledgeText(Need(hooks.Mana)(type));
+            if (world ? current.Theme < 4 || current.Theme > 7 : current.Theme < 0 || current.Theme > 3)
+            {
+                continue;
+            }
+
+            var record = new KnowledgeRecord { Type = type, Mana = mana };
+            record.Available = owned || mana.Length == 0;
+            record.Description = KnowledgeText(Need(hooks.Description)(type));
+            record.InProduction = Need(hooks.InProduction)(type);
+            if (record.Mana.Length > 9 || record.Description.Length > 81)
+            {
+                throw new InvalidOperationException("원본 지식 행112BYTE의 문자열 범위");
+            }
+
+            records.Add(record);
+        }
+
+        if (records.Count > 96)
+        {
+            throw new InvalidOperationException("원본 지식 창의 머리 포함100개 메뉴 범위");
+        }
+
+        KnowledgeSort.SortKnowledgeRecords(records, types);
+        var offsets = new int[4];
+        var menus = new List<uint>();
+        string[] headings = world ? ["EARTH", "FIRE", "WATER.", "MOON"] : ["WIND", "RAIN", "THUN.", "SUN"];
+        for (int index = 0; index < records.Count + 4; index++)
+        {
+            uint token = Need(hooks.Begin)();
+            menus.Add(token);
+            Need(hooks.Node)(token).MenuFlags |= 0x1000000u;
+            uint theme;
+            if (index < 4)
+            {
+                theme = (uint)index;
+                Need(hooks.Title)(Need(hooks.Translate)(headings[index]));
+                Need(hooks.Separator)();
+                Need(hooks.Item)($"~[Imana.{index + (world ? 12 : 4)}]", state.HelpCommand, KnowledgeParameter.FromTheme("themeHelp"), true);
+                Need(hooks.Item)(string.Empty, state.HelpCommand, KnowledgeParameter.FromTheme("themeHelp"), true);
+                Need(hooks.Item)(string.Empty, state.HelpCommand, KnowledgeParameter.FromTheme("themeHelp"), true);
+            }
+            else
+            {
+                KnowledgeRecord record = records[index - 4];
+                theme = unchecked((uint)types[(int)record.Type].Theme);
+                Need(hooks.Item)($"~[I{record.Type}.{(record.Available ? "#" : "&")}]", state.HelpCommand, KnowledgeParameter.FromNumber(record.Type), true);
+                string first = record.Description;
+                string second = string.Empty;
+                bool splitName = false;
+                for (int split = first.Length; split > 0; split--)
+                {
+                    if (split < first.Length && (first[split] == ' ' || first[split] == '-') && split > 1 && first.Length > 8)
+                    {
+                        second = first.Substring(split + 1);
+                        first = first.Substring(0, split);
+                        splitName = true;
+                        break;
+                    }
+                }
+
+                if (Need(hooks.Excluded)(record.Type))
+                {
+                    Need(hooks.Item)(Need(hooks.Translate)("~y~EExcluded"), state.HelpCommand, KnowledgeParameter.FromNumber(record.Type), record.Available);
+                    Need(hooks.Item)(string.Empty, state.HelpCommand, KnowledgeParameter.FromNumber(record.Type), record.Available);
+                }
+                else if (state.Language == 3)
+                {
+                    Need(hooks.Item)(string.Empty, state.HelpCommand, KnowledgeParameter.FromNumber(record.Type), record.Available);
+                    Need(hooks.Item)(string.Empty, state.HelpCommand, KnowledgeParameter.FromNumber(record.Type), record.Available);
+                }
+                else
+                {
+                    Need(hooks.Item)("~5" + first, state.HelpCommand, KnowledgeParameter.FromNumber(record.Type), record.Available);
+                    Need(hooks.Item)(splitName ? "~5" + second : string.Empty, state.HelpCommand, KnowledgeParameter.FromNumber(record.Type), record.Available);
+                }
+            }
+
+            uint row = (theme + 1u) & 3u;
+            int step = state.IconHeight + 46;
+            int y = step * unchecked((int)row) - step * 4 / 2 - 18 + state.Height / 2;
+            int x = (int)((double)(state.Width / 2) - (double)state.IconWidth * 8.8 * 0.5) + offsets[row];
+            Need(hooks.Attach)(x, y);
+            Need(hooks.Push)(token);
+            Need(hooks.Width)(token, (float)((double)state.IconWidth * 1.1));
+            Need(hooks.Height)(token, (float)step);
+            Need(hooks.Pop)(token);
+            MenuGumpNode node = Need(hooks.Node)(token);
+            node.TargetWidth = (float)(((double)node.Width - node.TargetWidth) * 0.5 + node.TargetWidth);
+            offsets[row] = (int)((double)offsets[row] + node.BaseWidth + 2.0);
+            node.Flags &= ~0x4000u;
+        }
+
+        foreach (uint token in menus)
+        {
+            Need(hooks.Position)(token);
+        }
+
+        foreach (uint token in menus)
+        {
+            Need(hooks.Node)(token).Flags |= 0x4000u;
+        }
+
+        Need(hooks.Mark)(world ? GameMenuCommands.ShowTecMenu2Command : KnowledgeMenuScript.ShowTechnologyCommand);
+        return menus;
+    }
+
+    /// <summary>00492b60: 전체 카드 토큰을 생성 순서대로 반환한다.</summary>
+    /// <param name="types">같은 현재 TYPE 표다.</param>
+    /// <param name="state">화면/언어/아이콘 치수와 원본 타입/명령 전역이다.</param>
+    /// <param name="hooks">같은 실제 Gump 장치다.</param>
+    /// <returns>전체 카드 토큰을 생성 순서대로 반환한다.</returns>
+    /// <remarks>사용법은 Storm 진입 때 호출한다. 기존 Storm 호출의 공개 계약과 기본 F6를 유지한다. cpppj RawKnowledgeMenu.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static List<uint> ShowKnowledgeMenu(IReadOnlyList<OriginalTypeRecord> types, KnowledgeMenuState state, KnowledgeMenuHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(hooks);
+        return ShowKnowledgeThemeMenu(types, state, hooks, false);
+    }
+
+    /// <summary>00493210의 theme 4..7과 아이콘 12..15를 같은 정렬/실제 카드로 작성한다.</summary>
+    /// <param name="types">같은 현재 TYPE 표다.</param>
+    /// <param name="state">화면/언어/아이콘 치수와 원본 타입/명령 전역이다.</param>
+    /// <param name="hooks">같은 실제 Gump 장치다.</param>
+    /// <returns>전체 카드 토큰을 생성 순서대로 반환한다.</returns>
+    /// <remarks>사용법은 World 진입 때 호출한다. World 원소는 별도 명령으로만 선택한다. cpppj RawKnowledgeMenu.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static List<uint> ShowWorldKnowledgeMenu(IReadOnlyList<OriginalTypeRecord> types, KnowledgeMenuState state, KnowledgeMenuHooks hooks)
+    {
+        ArgumentNullException.ThrowIfNull(types);
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(hooks);
+        return ShowKnowledgeThemeMenu(types, state, hooks, true);
+    }
+
     /// <summary>원문 4938c0은 기술 보유/번역을 조회하지 않고 두고정 메뉴의 명령행만 작성한다.</summary>
     /// <param name="state">화면 치수다.</param>
     /// <param name="hooks">같은 실제 Gump 장치다.</param>
