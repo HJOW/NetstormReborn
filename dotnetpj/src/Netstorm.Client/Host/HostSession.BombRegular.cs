@@ -14,6 +14,22 @@ public sealed partial class HostSession
         RequireWorldEffectLifetime();
         if (_worldBombRegularBound) throw new InvalidOperationException("Devastation Session 중복 설치");
     }
+    /// <summary>Devastation 설치 실패 때 같은 세션의 주문 장치만 반납한다. 성공 설치의 재시도도 전체 재준비가 필요하다.</summary>
+    /// <remarks>사용법은 설치 진입의 실패 접두에서 호출한다. 부분 설치와 이전 설치를 함께 되돌리며 원본 오류는 호출자가 그대로 전달한다. 2026-12-07 H-1f3a4a에서 추가됐다.</remarks>
+    public void ReleaseNativeDevastationWorld()
+    {
+        RequireWorldEffectLifetime();
+        ReleaseBombStatusWorld();
+        ReleaseBombSummonsWorld();
+        ReleaseBombTreasonWorld();
+        ReleaseBombHealingWorld();
+        ReleaseBombStrikeWorld();
+        ReleaseBombTargetsWorld();
+        ReleaseBombActivationWorld();
+        ReleaseBombRegularWorld();
+        ReleaseBombEffectWorld();
+        ReleaseMeltdownWorld();
+    }
     /// <summary>현재 준비/반납을 확인한 뒤 같은 장기 본체를 반환한다.</summary>
     public RawBombRegular WorldBombRegular { get { RequireBombRegularWorld(); return _surfaceStorage!.BombRegular(); } }
     /// <summary>현재 권한/로컬owner와 같은 장기 패킷 헤더다.</summary>
