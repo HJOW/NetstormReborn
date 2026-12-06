@@ -5,7 +5,7 @@
 //     acquirePrepared(): 앞선 명시 정리가 끝난 물리를 초기화 없이 대여하고 같은 관문에서 중복을 거부한다. 반환 `Use.release()` 는 대여만 풀고(C++ ~Use) 물리는 그대로 둔다.
 //   - 장기 장치(Client 수명): 표시 진단·상세 owner, 할당 소진 진단, Graph 시계/추적, checking 뷰는 첫 World 전에 한 번 연결하며 World 마다 교체하지 않는다. 주변 바람은 Client 난수를 직접 소비한다.
 // C++ 의 `shared_ptr`/주소 동일성은 웹에서 객체 동일성이며, 대여가 "새 값 대입"인 곳은 같은 객체를 제자리에서 초기화해 참조를 유지한다. 웹에는 소멸자가 없으므로 `Use.release()` 와 `dispose()` 가 명시 반납이다.
-// E593의 Factory/표시/Unpop·건물·기본 종속 분리와 공통 후처리 상태, E1813의 실제 Graph/이웃 실행기·공통 삭제 상태를 Storage가 보유한다. Pop/후처리 등 나머지 실행기의 소유권 전환은 남았다.
+// E593의 Factory/표시/Unpop·건물·기본 종속 분리, E1813의 Graph/이웃, E1818의 Pop/후처리, E1819의 자산 삭제/통지를 장기 보유한다. Form/Regular/현재 World의 소유권 전환은 남았다.
 // E568의 실제 Path 검색기가 장기 거리표/큐도 빌린다. SID 소진의 진단/현재 World 다리 회수는 같은 장기 Pool에 연결한다. 실제 자산의 MakeRawSurfaceStorage는 Client 자산 단위다.
 // CD(10.72)의 시작 값/분기는 옮기지 않았다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E298: 4-B RawSurfaceStorage 이식)
 import { releaseRuntimePin } from './runtime-pin.js';
@@ -70,9 +70,6 @@ import { ConstructionProcess } from './raw-construction-process.js';
 import { writeConstructionProcessData } from './raw-construction-data.js';
 import { GunProcess } from './raw-gun-process.js';
 import { FlyerProcess } from './raw-flyer-process.js';
-import { SunAviaryProcess } from './raw-sun-aviary-process.js';
-import { WindAviaryProcess } from './raw-wind-aviary-process.js';
-import { RainAviaryProcess } from './raw-rain-aviary-process.js';
 import { BombEffectTimerProcess } from './raw-bomb-effect-timer.js';
 import { RawPathProcess } from './raw-path-process.js';
 import { RawPathData } from './raw-path-data.js';
@@ -81,6 +78,37 @@ import { CannonFireProcess } from './raw-cannon-fire.js';
 import { ArcherAnimationProcess } from './raw-archer-animation.js';
 import { CrossbowAnimationProcess } from './raw-crossbow-animation.js';
 import { IceCannonFireProcess } from './raw-ice-cannon-fire.js';
+import { DamageablePreDestroyState, RawDamageablePreDestroy, DAMAGEABLE_SOUND } from './raw-damageable-pre-destroy.js';
+import { DamageableReleaseState, RawDamageableRelease } from './raw-damageable-release.js';
+import { DamageablePostDestroyState, RawDamageablePostDestroy } from './raw-damageable-post-destroy.js';
+import { RawCarrierPreDestroy } from './raw-carrier-pre-destroy.js';
+import { RawBombPreDestroy } from './raw-bomb-pre-destroy.js';
+import { RawFlyerPreDestroy } from './raw-flyer-pre-destroy.js';
+import { RawBalloonBody } from './raw-balloon-body.js';
+import { RawGeyserLifetime } from './raw-geyser-lifetime.js';
+import { RawFenceNeighbors } from './raw-fence-neighbors.js';
+import { RawFenceLine } from './raw-fence-line.js';
+import { RawFenceMarkerCreate, RawFenceShieldCreate } from './raw-fence-create.js';
+import { RawFenceMarkerClear } from './raw-fence-marker-clear.js';
+import { RawFenceRebuild } from './raw-fence-rebuild.js';
+import { RawFencePostPop } from './raw-fence-post-pop.js';
+import { RawFenceLifetime } from './raw-fence-lifetime.js';
+import { RawDaisDeletion } from './raw-dais-deletion.js';
+import { RawDaisRegular } from './raw-dais-regular.js';
+import { RawPriestForcefield } from './raw-priest-forcefield.js';
+import { RawPriestPreDestroy } from './raw-priest-pre-destroy.js';
+import { RawPriestParticipation } from './raw-priest-participation.js';
+import { RawPriestWorldState } from './raw-priest-world-bindings.js';
+import { RawSurfaceLifecycle } from './raw-surface-lifecycle.js';
+import { RawOutpostLifecycle } from './raw-outpost-lifecycle.js';
+import { RawPlayerWorld } from './raw-player-world.js';
+import { RawDudeBehavior } from './raw-dude-behavior.js';
+import { RawSunAviaryProcess, SunAviaryProcess } from './raw-sun-aviary-process.js';
+import { RawRainAviaryProcess, RainAviaryProcess } from './raw-rain-aviary-process.js';
+import { RawWindAviaryProcess, WindAviaryProcess, findAttachedProcess } from './raw-wind-aviary-process.js';
+import { hasScheduledBridgeFall } from './squid-process.js';
+import { scheduleBridgeFallChecked } from './raw-bridge-fall-parent.js';
+import { removeStateSidList } from './raw-state-sid-lists.js';
 
 // 아이스 타워 표면 조회용 CRT 정수 변환이다(비유한/signed64 범위 밖은 0). (2026-12-07 WB04-E1818)
 function iceCell(value) {
@@ -209,6 +237,46 @@ export class RawSurfaceStorage {
     #iceTower = null;
     #regionChanged = null;
     #vortexOwner = null;
+    // 장기 자산 삭제/수명/통지의 실제 Client 장치와 파생 본문이다. (2026-12-07 WB04-E1819)
+    #vortexPre = null;
+    // 현재 finder/허용 genus 소유자와 Client 삭제 효과 함수들이다.
+    #damageableDevices = null;
+    // 같은 현재 물리의 종속 해방·전처리·후처리 실행기다.
+    #damageableRelease = null;
+    #damageablePre = null;
+    #damageablePost = null;
+    // Carrier 내용물 발견 뒤 호출하는 실제 보충 장치다.
+    #carrierReplenishment = null;
+    // Carrier·Bomb·Flyer·간헐천·벌룬의 고유 삭제 본문이다.
+    #carrierPre = null;
+    #bombPre = null;
+    #flyerPre = null;
+    #geyserLifetime = null;
+    #balloonBody = null;
+    // 현재 동맹 조회와 같은 펜스 공간/표식/차폐막/재생성/수명 실행기다.
+    #fenceAlliances = null;
+    #fenceNeighbors = null;
+    #fenceLine = null;
+    #fenceMarkerCreate = null;
+    #fenceShieldCreate = null;
+    #fenceMarkerClear = null;
+    #fenceRebuild = null;
+    #fencePostPop = null;
+    #fenceLifetime = null;
+    // 실제 희생 완료 함수와 제단/다이스 삭제 본문이다.
+    #daisFinish = null;
+    #daisDeletion = null;
+    // 사제 목록/소유자 상태와 보호막·참여·삭제 본문이다.
+    #priestState = null;
+    #priestForcefield = null;
+    #priestParticipation = null;
+    #priestPre = null;
+    // 현재 Player 기록 접근자와 최초 결합 여부다.
+    #playerRecordsRead = null;
+    #playerRecordsBound = false;
+    // 현재 표면 효과 Runtime의 약한 대여와 장기 수명 본문이다.
+    #surfaceLifetimeRuntime = null;
+    #surfaceLifetime = null;
     // 현재 World/Session은 약하게 빌리고 실제 Client 표시/입력 장치만 장기 보관한다.
     #displayRuntime = null;
     #displayDevices = {};
@@ -623,7 +691,7 @@ export class RawSurfaceStorage {
                     const cy = iceCell(y);
                     return cx < 0 || cy < 0 || cx > 255 || cy > 255 ? 0 : this.hash.cell(0, cx, cy);
                 },
-                genusAt: () => { throw new Error('아이스 타워 파괴 후속 장기 DamageablePost 미연결'); },
+                genusAt: (x, y, genus) => this.damageablePost.genusAt(x, y, genus),
                 create: (type, flags) => this.createAsset(type, flags),
                 unpop: (parent, flags) => this.unpopAsset(parent, flags),
                 word: (parent, value) => {
@@ -635,8 +703,11 @@ export class RawSurfaceStorage {
                 owner: (parent, owner) => this.setAssetOwner(parent, owner),
                 pop: (parent, x, y, flags) => { this.popAsset(parent, x, y, flags); },
                 destroy: (parent, flags) => { this.destroyAsset(parent, flags); },
-                dropIsland: () => { throw new Error('아이스 타워 장기 Damageable 장치 미연결'); },
-                damageablePost: () => { throw new Error('아이스 타워 파괴 후속 장기 DamageablePost 미연결'); },
+                dropIsland: (x, y, flags, owner) => {
+                    if (!this.#damageableDevices?.finder) throw new Error('아이스 타워 장기 Damageable 장치 미연결');
+                    this.#damageableDevices.dropIsland(x, y, flags, owner);
+                },
+                damageablePost: (sid, flags) => { this.damageablePost.postDestroy(sid, flags); },
                 basePost: (parent, flags) => this.commonDeletion.postDestroy(parent, flags),
                 setFrame: (parent, frame, flags) => this.frame.set(parent, frame, flags),
             };
@@ -717,11 +788,11 @@ export class RawSurfaceStorage {
         const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
         if (table === 0x509148 || table === 0x509210) { this.factoryPostPop.postPop(sid, flags); return; }
         if (table === 0x503d80 || table === 0x503e50 || table === 0x50e568) { this.resourceCarrierPostPop.postPop(sid, flags); return; }
-        if (table === 0x5040c0 || table === 0x504198) throw new Error(`장기 자산의 전용 자원 PostPop 몸체 미연결: ${table}`);
+        if (table === 0x5040c0 || table === 0x504198) { this.balloonBody.postPop(sid, flags); return; }
         if (table === 0x50a820 || table === 0x50a8e8) { this.resourceCarrierPostPop.damageablePostPop(sid, flags); return; }
         if (table === 0x50a748) { this.buriedPostPop.postPop(sid, flags); return; }
         if (table === 0x50e888) { this.iceTower.postPop(sid, flags); return; }
-        if (table === 0x509470) throw new Error(`장기 자산의 전용 자원 PostPop 몸체 미연결: ${table}`);
+        if (table === 0x509470) { this.fencePostPop.postPop(sid, flags); return; }
         if (table === 0x50dc30) { this.#getResourceNugget().postPop(sid, flags); return; }
         if (table === 0x508cc8) { this.dudePostPop.postPop(sid, flags); return; }
         if (table === 0x502c38 || table === 0x502cf0 || table === 0x502db0) { this.bombPostPop.prefix(sid, flags); this.postPop.postPopBase(sid, flags); return; }
@@ -764,6 +835,602 @@ export class RawSurfaceStorage {
         return { release: () => { record.released = true; if (!record.active && this.#deletionRuntime === record) this.#deletionRuntime = null; } };
     }
 
+    // 첫 메뉴 전에 같은 장기 신전/영역 장치를 결합한다(소유권 74·신전 삭제·지역 투표). (2026-12-07 WB04-E1819)
+    bindRegionLifecycle(vortexOwner, vortexPre, regionChanged) {
+        if (!this.usesNativeTransmissionDevices() || this.#lease || this.#vortexOwner || this.#vortexPre || this.#regionChanged ||
+            typeof vortexOwner !== 'function' || typeof vortexPre !== 'function' || typeof regionChanged !== 'function') {
+            throw new TypeError('장기 영역/신전 삭제의 실제 Native 최초 장치 계약');
+        }
+        this.#vortexOwner = vortexOwner;
+        this.#vortexPre = vortexPre;
+        this.#regionChanged = regionChanged;
+    }
+
+    // 첫 메뉴/객체 전에 실제 Damageable 해방/전/후처리 장치를 결합한다. (2026-12-07 WB04-E1819)
+    bindDamageableDevices(devices) {
+        if (!this.usesNativeTransmissionDevices() || !this.#deletionDevices?.unitLost || this.#lease || this.#damageableDevices?.finder ||
+            this.#damageableRelease || this.#damageablePre || this.#damageablePost || this.#carrierPre || this.#bombPre ||
+            !(devices?.finder instanceof Object) || !('currentBoss' in devices.finder) ||
+            !devices?.allowedGenus || typeof devices.allowedGenus !== 'object' || !('value' in devices.allowedGenus) ||
+            ['collapse', 'explosion', 'sound', 'spawnPriest', 'dropDude', 'dropIsland'].some(name => typeof devices[name] !== 'function')) {
+            throw new TypeError('장기 Damageable의 실제 Native 최초 Client 장치 계약');
+        }
+        this.#damageableDevices = {
+            finder: devices.finder,
+            allowedGenus: devices.allowedGenus,
+            collapse: devices.collapse,
+            explosion: devices.explosion,
+            sound: devices.sound,
+            spawnPriest: devices.spawnPriest,
+            dropDude: devices.dropDude,
+            dropIsland: devices.dropIsland,
+        };
+    }
+
+    // 실제 Carrier 내용물 발견 시 보충 콜백만 한 번 결합한다. (2026-12-07 WB04-E1819)
+    bindCarrierReplenishment(replenish) {
+        if (!this.usesNativeTransmissionDevices() || this.#lease || this.#carrierPre || this.#carrierReplenishment || typeof replenish !== 'function') {
+            throw new TypeError('장기 Carrier 보충의 실제 Native 최초 장치 계약');
+        }
+        this.#carrierReplenishment = replenish;
+    }
+
+    // 첫 메뉴/펜스 전에 현재 동맹 행렬 읽기 함수를 결합한다. (2026-12-07 WB04-E1819)
+    bindFenceAlliances(read) {
+        if (!this.usesNativeTransmissionDevices() || this.#lease || this.#fenceAlliances || typeof read !== 'function') {
+            throw new TypeError('장기 펜스 동맹의 실제 Native 최초 장치 계약');
+        }
+        this.#fenceAlliances = read;
+    }
+
+    // 첫 다이스24 완료 전의 실제 Client 완료 장치를 결합한다. (2026-12-07 WB04-E1819)
+    bindDaisFinish(finish) {
+        if (!this.usesNativeTransmissionDevices() || this.#lease || this.#daisFinish || typeof finish !== 'function') {
+            throw new TypeError('장기 다이스 희생 완료의 실제 Native 최초 장치 계약');
+        }
+        this.#daisFinish = finish;
+    }
+
+    // 실제 Player 9기록(9×0xb4) 소유자/읽기 함수를 첫 소비 전에 결합한다. (2026-12-07 WB04-E1819)
+    bindPlayerRecords(records) {
+        if (!this.usesNativeTransmissionDevices() || this.#lease || this.#playerRecordsBound) {
+            throw new TypeError('장기 Player 기록의 실제 Native 최초 장치 계약');
+        }
+        if (records instanceof Uint8Array) {
+            if (records.length !== 9 * 0xb4) throw new RangeError('장기 Player 9기록 크기 오류');
+            this.#playerRecordsRead = () => ({ records });
+        } else if (typeof records === 'function') {
+            this.#playerRecordsRead = () => {
+                const value = records();
+                return value instanceof Uint8Array ? { records: value } : value;
+            };
+        } else if (records && typeof records.records === 'function') {
+            this.#playerRecordsRead = () => ({ records: records.records() });
+        } else {
+            throw new TypeError('장기 Player 기록의 실제 Native 최초 장치 계약');
+        }
+        this.#playerRecordsBound = true;
+    }
+
+    // 현재 Player 9기록의 실제 보기를 호출 위치에서 얻는다. (2026-12-07 WB04-E1819)
+    #readPlayerRecords() {
+        if (!this.#playerRecordsRead) throw new Error('장기 Player 기록의 실제 Client 장치 미연결');
+        const access = this.#playerRecordsRead();
+        if (!(access?.records instanceof Uint8Array) || access.records.length !== 9 * 0xb4) {
+            throw new RangeError('장기 Player 현재 9기록 범위 오류');
+        }
+        return access;
+    }
+
+    // 현재 World 의 표면 수명(walker 낙하·다리 파편/소리) 파생 종단만 약하게 빌린다. (2026-12-07 WB04-E1819)
+    #currentSurfaceLifetimeRuntime() {
+        const record = this.#surfaceLifetimeRuntime;
+        return record && (!record.released || record.active) ? record.reference.deref() : null;
+    }
+
+    // 현재 표면 효과를 약하게 등록하고 release로 해당 대여만 반납한다.
+    bindSurfaceLifetimeRuntime(runtime) {
+        if (!this.usesNativeTransmissionDevices() || !runtime || typeof runtime !== 'object' ||
+            typeof runtime.fallWalker !== 'function' || typeof runtime.bridgeEffect !== 'function' ||
+            this.#currentSurfaceLifetimeRuntime()) {
+            throw new TypeError('장기 표면 수명의 실제 파생 대여 중복/누락');
+        }
+        const record = { reference: new WeakRef(runtime), released: false, active: 0 };
+        this.#surfaceLifetimeRuntime = record;
+        return { release: () => { record.released = true; if (!record.active && this.#surfaceLifetimeRuntime === record) this.#surfaceLifetimeRuntime = null; } };
+    }
+
+    // 실제 전체 Runtime을 pin한 뒤 현재 효과를 호출하고 정상/예외 모두 pin을 반납한다.
+    #callSurfaceLifetime(name, argument) {
+        const current = this.#currentSurfaceLifetimeRuntime(), record = this.#surfaceLifetimeRuntime;
+        if (!current) throw new Error('장기 표면 수명의 실제 파생 Runtime 미연결');
+        record.active += 1;
+        let hold = null;
+        try {
+            const pin = current.pin;
+            if (typeof pin !== 'function') throw new Error('표면 수명 파생 효과의 실제 전체 Runtime pin 미연결');
+            hold = pin();
+            if (!hold) throw new Error('표면 수명 파생 효과의 실제 전체 Runtime owner 반납');
+            const call = current[name];
+            if (typeof call !== 'function') throw new Error('표면 수명의 선택된 실제 큰 효과 미연결');
+            return call(argument);
+        } finally {
+            releaseRuntimePin(hold);
+            record.active -= 1;
+            if (record.released && !record.active && this.#surfaceLifetimeRuntime === record) this.#surfaceLifetimeRuntime = null;
+        }
+    }
+
+    // 같은 현재 권한/TYPE/공간의 장기 Damageable 종속 해방 본문이다. (2026-12-07 WB04-E1819)
+    get damageableRelease() {
+        if (!this.usesNativeTransmissionDevices() || !this.#damageableDevices?.finder) {
+            throw new Error('장기 Damageable 해방의 실제 Client 장치 미연결');
+        }
+        if (!this.#damageableRelease) {
+            const state = new DamageableReleaseState();
+            state.bindAllowedGenus(this.#damageableDevices.allowedGenus);
+            this.#damageableRelease = new RawDamageableRelease(this.pool, this.types, this.spots, this.#damageableDevices.finder, state, {
+                spawnPriest: (x, y, type, word) => this.#damageableDevices.spawnPriest(x, y, type, word),
+                create: (type, flags) => this.createAsset(type, flags),
+                setOwner: (sid, owner) => this.setAssetOwner(sid, owner),
+                pop: (sid, x, y, flags) => { this.popAsset(sid, x, y, flags); },
+                notifySurface: sid => this.building.notifySurface(sid),
+            });
+        }
+        return this.#damageableRelease;
+    }
+
+    // 같은 현재 사제 TYPE/공간/소리·붕괴·폭발의 장기 Damageable 전처리이다. (2026-12-07 WB04-E1819)
+    get damageablePre() {
+        if (!this.usesNativeTransmissionDevices() || !this.#damageableDevices?.finder) {
+            throw new Error('장기 Damageable 전처리의 실제 Client 장치 미연결');
+        }
+        if (!this.#damageablePre) {
+            const aux = this.#gameAux;
+            const state = new DamageablePreDestroyState();
+            state.bindPriestType({ get value() { return aux.priestType; } });
+            const pre = new RawDamageablePreDestroy(this.pool, this.spots, this.#damageableDevices.finder, state, {
+                collapse: sid => this.#damageableDevices.collapse(sid),
+                explosion: sid => this.#damageableDevices.explosion(sid),
+                sound: event => this.#damageableDevices.sound(event),
+                releaseContained: sid => this.damageableRelease.releaseNative(sid, () => this.ownerMode.battle, () => this.links.bridgeType),
+                validateBase: (sid, flags) => this.commonDeletion.validatePre(sid, flags),
+                base: (sid, flags) => this.commonDeletion.preDestroy(sid, flags),
+            });
+            pre.enableNativeBody();
+            this.#damageablePre = pre;
+        }
+        return this.#damageablePre;
+    }
+
+    // 같은 HP/해시/목록/Host 와 현재 TYPE/권한의 장기 Damageable 후처리이다. (2026-12-07 WB04-E1819)
+    get damageablePost() {
+        if (!this.usesNativeTransmissionDevices() || !this.#damageableDevices?.finder) {
+            throw new Error('장기 Damageable 후처리의 실제 Client 장치 미연결');
+        }
+        if (!this.#damageablePost) {
+            const authority = this.#authority;
+            const aux = this.#gameAux;
+            const ownerMode = this.ownerMode;
+            const state = new DamageablePostDestroyState();
+            state.bindBoss({ get value() { return authority.boss; } });
+            state.bindBattle({ get value() { return ownerMode.battle; } });
+            state.bindDudePopulation(this.sidLists.dudes);
+            state.bindSilentSurfaceType({ get value() { return aux.rainBlockerType; } });
+            state.bindDamageEvent({ get value() { return aux.damageRegularEvent; } });
+            state.bindExcludedDropType(0, { get value() { return aux.templeProductType; } });
+            state.bindExcludedDropType(1, { get value() { return aux.rainWalkerType; } });
+            state.bindExcludedDropType(2, { get value() { return aux.rainFlyerType; } });
+            state.bindExcludedDropType(3, { get value() { return aux.windFlyerType; } });
+            state.bindExcludedDropType(4, { get value() { return aux.emptyCarrierType; } });
+            state.bindSpecialDropType({ get value() { return aux.bulfType; } });
+            this.#damageablePost = new RawDamageablePostDestroy(this.pool, this.hash, this.types, this.codes, this.reward, this.neighbors, state, {
+                dropDude: (sid, index, random) => this.#damageableDevices.dropDude(sid, index, random),
+                dropIsland: (x, y, flags, owner) => this.#damageableDevices.dropIsland(x, y, flags, owner),
+                regular: (sid, event, payload, count) => {
+                    const process = this.processes.host.addRegular(sid, event, payload);
+                    if (!process) throw new Error('장기 DamageablePost 피해 Regular 확보 실패');
+                    process.setInitialCount(count);
+                },
+                hasBridgeFall: sid => hasScheduledBridgeFall(this.processes.host, sid),
+                notifySurface: sid => this.building.notifySurface(sid),
+                displayUpdate: sid => { this.display.update(this.pool.physical(sid)); },
+                destroy: (sid, flags) => { this.destroyAsset(sid, flags); },
+                base: (sid, flags) => { this.commonDeletion.postDestroy(sid, flags); },
+            });
+        }
+        return this.#damageablePost;
+    }
+
+    // 같은 장기 내용물 finder 와 보충/Damageable 경계의 Carrier 전처리이다. (2026-12-07 WB04-E1819)
+    get carrierPre() {
+        if (!this.usesNativeTransmissionDevices() || !this.#damageableDevices?.finder) {
+            throw new Error('장기 Carrier 전처리의 실제 Client 장치 미연결');
+        }
+        if (!this.#carrierPre) {
+            const carrier = new RawCarrierPreDestroy(this.pool, this.#damageableDevices.finder, {
+                validateDamageable: (sid, flags) => this.damageablePre.validate(sid, flags),
+                damageablePre: (sid, flags) => this.damageablePre.preDestroy(sid, flags),
+                dependentFound: () => {
+                    const replenish = this.#carrierReplenishment;
+                    if (typeof replenish !== 'function') throw new Error('장기 Carrier 내용물 보충의 실제 Client 장치 미연결');
+                    replenish();
+                },
+            });
+            carrier.enableNativeBody();
+            this.#carrierPre = carrier;
+        }
+        return this.#carrierPre;
+    }
+
+    // Point Blast 계열 Bomb(0x502370)의 장기 고유 전처리이다. (2026-12-07 WB04-E1819)
+    get bombPre() {
+        if (!this.usesNativeTransmissionDevices() || !this.#damageableDevices?.finder) {
+            throw new Error('장기 Bomb 전처리의 실제 Client 장치 미연결');
+        }
+        if (!this.#bombPre) {
+            this.#bombPre = new RawBombPreDestroy(this.pool, {
+                explosion: sid => this.#damageableDevices.explosion(sid),
+                sound: (x, y) => this.#damageableDevices.sound({ sound: DAMAGEABLE_SOUND.explosion, x, y }),
+                base: (sid, flags) => this.commonDeletion.preDestroy(sid, flags),
+            });
+        }
+        return this.#bombPre;
+    }
+
+    // 플라이어 세 VT 의 +8 WORD 대상 정리와 Damageable 전처리이다. (2026-12-07 WB04-E1819)
+    get flyerPre() {
+        if (!this.usesNativeTransmissionDevices() || !this.#damageableDevices?.finder) {
+            throw new Error('장기 Flyer 전처리의 실제 Client 장치 미연결');
+        }
+        if (!this.#flyerPre) {
+            this.#flyerPre = new RawFlyerPreDestroy(this.pool, {
+                destroy: (sid, flags) => { this.destroyAsset(sid, flags); },
+                damageable: (sid, flags) => { this.damageablePre.preDestroy(sid, flags); },
+            });
+        }
+        return this.#flyerPre;
+    }
+
+    // 같은 목록/편집 모드와 AI 제거·섬 정리를 잇는 간헐천 고유 수명 본체이다. (2026-12-07 WB04-E1819)
+    get geyserLifetime() {
+        if (!this.usesNativeTransmissionDevices() || !this.#damageableDevices?.finder || !this.#rewardDevices?.editor) {
+            throw new Error('장기 간헐천 수명의 실제 Client 장치 미연결');
+        }
+        if (!this.#geyserLifetime) {
+            this.#geyserLifetime = new RawGeyserLifetime(this.pool, this.sidLists.geysers, () => this.#rewardDevices.editor.value, {
+                defaultFrame: sid => {
+                    const type = this.pool.slot(sid)[10];
+                    if (type >= this.types.length) throw new RangeError('간헐천 장기 기본 프레임 TYPE 오류');
+                    return this.types[type].defaultFrame >>> 0;
+                },
+                update: sid => { this.display.update(this.pool.physical(sid)); },
+                registerAi: (sid, operation) => {
+                    const registration = this.#resourceDevices?.geyserRegistration;
+                    if (typeof registration !== 'function') throw new Error('장기 간헐천 수명의 현재 Player AI 등록 미연결');
+                    registration(sid, operation);
+                },
+                damageablePre: (sid, flags) => { this.damageablePre.preDestroy(sid, flags); },
+                damageablePost: (sid, flags) => { this.damageablePost.postDestroy(sid, flags); },
+                dropIsland: (x, y, flags, owner) => { this.#damageableDevices.dropIsland(x, y, flags, owner); },
+            });
+            this.#geyserLifetime.enableNativeBody();
+        }
+        return this.#geyserLifetime;
+    }
+
+    // 벌룬/에어십/클라우드 플로터(0x5040c0/0x504198)의 그림자 후처리와 우선 삭제 본체이다. (2026-12-07 WB04-E1819)
+    get balloonBody() {
+        if (!this.usesNativeTransmissionDevices() || !this.#damageableDevices?.finder) {
+            throw new Error('장기 벌룬 수명의 실제 Client 장치 미연결');
+        }
+        if (!this.#balloonBody) {
+            this.#balloonBody = new RawBalloonBody(this.pool, this.types, this.spots, () => this.#authority.boss, this.resourceCarrierPostPop, this.carrierPre, {
+                frames: type => this.frames[type].codes.length,
+                create: (type, flags) => this.createAsset(type, flags),
+                pop: (sid, x, y, flags) => { this.popAsset(sid, x, y, flags); },
+                unpop: (sid, flags) => { this.unpopAsset(sid, flags); },
+                destroy: (sid, flags) => { this.destroyAsset(sid, flags); },
+                check: sid => {
+                    const check = this.#resourceDevices?.carrierCheck;
+                    if (typeof check !== 'function') throw new Error('벌룬 check 의 실제 Carrier 장치 미연결');
+                    check(sid);
+                },
+                allocateRegular: () => this.#allocateResourceRegular(),
+                constructRegular: (sid, event, delay) => { this.#constructResourceRegular(sid, event, delay); },
+            });
+        }
+        return this.#balloonBody;
+    }
+
+    // 현재 TYPE 사거리와 동맹 행렬을 실시간 조회하는 썬 바리케이드 최근접 검색기이다. (2026-12-07 WB04-E1819)
+    fenceNeighbors() {
+        if (!this.usesNativeTransmissionDevices()) {
+            throw new Error('장기 펜스의 실제 Native 장치 계약');
+        }
+        if (!this.#fenceNeighbors) {
+            const storage = this;
+            const ranges = { length: this.types.length };
+            // 사거리 값 사본 대신 각 현재 TYPE 칸을 그대로 조회한다.
+            for (let type = 0; type < this.types.length; type += 1) {
+                Object.defineProperty(ranges, type, { enumerable: true, get: () => storage.types[type].range });
+            }
+            const alliances = { length: 81 };
+            // 원문9×9 동맹을 실제 선택 위치에서만 읽게 연결한다.
+            for (let index = 0; index < 81; index += 1) {
+                const row = Math.floor(index / 9), column = index % 9;
+                Object.defineProperty(alliances, index, {
+                    enumerable: true,
+                    get: () => {
+                        const read = storage.#fenceAlliances;
+                        if (typeof read !== 'function') throw new Error('장기 펜스의 선택된 실제 Player 동맹 미결합');
+                        return read(row, column);
+                    },
+                });
+            }
+            this.#fenceNeighbors = new RawFenceNeighbors(this.pool, this.hash, this.types, ranges, alliances);
+        }
+        return this.#fenceNeighbors;
+    }
+
+    // 현재 차폐막 TYPE/프레임과 실제 가상 삭제를 연결선 정리에 사용한다.
+    fenceLine() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 펜스 연결선의 실제 Native 장치 계약');
+        if (!this.#fenceLine) {
+            this.#fenceLine = new RawFenceLine(this.pool, this.hash, this.types, this.frames, () => this.#gameAux.fenceShieldType, (sid, flags) => { this.destroyAsset(sid, flags); });
+        }
+        return this.#fenceLine;
+    }
+
+    // 같은 장기 공장/소유자/Pop으로 연결 표식을 만든다.
+    fenceMarkers() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 펜스 표식 생성의 실제 Native 장치 계약');
+        if (!this.#fenceMarkerCreate) {
+            this.#fenceMarkerCreate = new RawFenceMarkerCreate(this.pool, this.neighbors, () => this.#gameAux.fenceMarkerType, {
+                create: (type, flags) => this.createAsset(type, flags),
+                notifySurface: sid => this.building.notifySurface(sid),
+                setOwner: (sid, owner) => this.setAssetOwner(sid, owner),
+                pop: (sid, x, y, flags) => { this.popAsset(sid, x, y, flags); },
+            });
+        }
+        return this.#fenceMarkerCreate;
+    }
+
+    // 같은 장기 프레임과 현재 차폐막 TYPE로 방어선을 만든다.
+    fenceShields() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 펜스 포스 필드 생성의 실제 Native 장치 계약');
+        if (!this.#fenceShieldCreate) {
+            this.#fenceShieldCreate = new RawFenceShieldCreate(this.pool, this.frames, () => this.#gameAux.fenceShieldType, {
+                create: (type, flags) => this.createAsset(type, flags),
+                notifySurface: sid => this.building.notifySurface(sid),
+                setOwner: (sid, owner) => this.setAssetOwner(sid, owner),
+                pop: (sid, x, y, flags) => { this.popAsset(sid, x, y, flags); },
+            });
+        }
+        return this.#fenceShieldCreate;
+    }
+
+    // 현재 표식 태그와 중심을 읽어 실제 표식만 가상 삭제한다.
+    fenceMarkerClear() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 펜스 표식 정리의 실제 Native 장치 계약');
+        if (!this.#fenceMarkerClear) {
+            this.#fenceMarkerClear = new RawFenceMarkerClear(this.pool, this.hash, this.types, this.neighbors, () => this.#gameAux.fenceMarkerType, (sid, flags) => { this.destroyAsset(sid, flags); });
+        }
+        return this.#fenceMarkerClear;
+    }
+
+    // 현재 동맹/사거리 검사 뒤 두 실제 생성기를 재사용한다.
+    fenceRebuild() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 펜스 재생성의 실제 Native 장치 계약');
+        if (!this.#fenceRebuild) {
+            this.#fenceRebuild = new RawFenceRebuild(this.pool, {
+                neighbor: (sid, direction) => this.fenceNeighbors().neighbor(sid, direction, true),
+                withinRange: (sid, points) => this.fenceNeighbors().withinRange(sid, points),
+                markers: (sid, other) => this.fenceMarkers().create(sid, other),
+                shields: (points, firstOwner, secondOwner, firstId, secondId) => this.fenceShields().create(points, firstOwner, secondOwner, firstId, secondId),
+            });
+        }
+        return this.#fenceRebuild;
+    }
+
+    // 현재 펜스 후처리의 Regular 예약과 Damageable 장부를 공유한다.
+    get fencePostPop() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 펜스 후처리의 실제 Native 장치 계약');
+        if (!this.#fencePostPop) {
+            this.#fencePostPop = new RawFencePostPop(this.pool, {
+                theme: sid => this.types[this.pool.slot(sid)[10]].theme >>> 0,
+                neighbor: (sid, direction) => this.fenceNeighbors().neighbor(sid, direction),
+                reserveRegular: () => this.#allocateResourceRegular(),
+                addRegular: (sid, event, payload) => { this.#constructResourceRegular(sid, event, payload); },
+                clearLine: points => this.fenceLine().clear(points),
+                connections: sid => this.fenceNeighbors().connections(sid),
+                validateBase: (sid, flags, projected) => this.postPop.validateBase(sid, flags, projected),
+                damageable: (sid, flags) => this.resourceCarrierPostPop.damageablePostPop(sid, flags),
+            });
+        }
+        return this.#fencePostPop;
+    }
+
+    // 실제 이웃/표식 정리와 재생성 뒤 Damageable 전처리로 전달한다.
+    get fenceLifetime() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 펜스 수명의 실제 Native 장치 계약');
+        if (!this.#fenceLifetime) {
+            this.#fenceLifetime = new RawFenceLifetime(this.pool, {
+                neighbor: (sid, direction, allied) => this.fenceNeighbors().neighbor(sid, direction, allied),
+                clearMarkers: (sid, other) => this.fenceMarkerClear().clear(sid, other),
+                clearLine: points => this.fenceLine().clear(points),
+                unpop: (sid, flags) => { this.unpopAsset(sid, flags); },
+                repop: (sid, flags) => { this.repopAsset(sid, flags); },
+                rebuild: sid => this.fenceRebuild().rebuild(sid),
+                reserveRegular: () => this.#allocateResourceRegular(),
+                addRegular: (sid, event, payload) => { this.#constructResourceRegular(sid, event, payload); },
+                damageable: (sid, flags) => this.damageablePre.preDestroy(sid, flags),
+            });
+        }
+        return this.#fenceLifetime;
+    }
+
+    // 사제 목록/소유자 상태와 이동 역할을 장기 보유한다. (2026-12-07 WB04-E1819)
+    get priestState() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 사제 상태의 실제 Native 장치 계약');
+        if (!this.#priestState) {
+            const state = new RawPriestWorldState({ priest: this.#gameAux, roles: this.#gameAux });
+            state.priests.sharedPriests = this.sidLists.priests;
+            state.priests.sharedOwnerState = this.priestOwnerState;
+            this.#priestState = state;
+        }
+        return this.#priestState;
+    }
+
+    // 현재 사제 보호막 TYPE과 같은 공간에서 기존 보호막을 찾는다.
+    get priestForcefield() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 사제 보호막 조회의 실제 Native 장치 계약');
+        if (!this.#priestForcefield) {
+            const aux = this.#gameAux;
+            this.#priestForcefield = new RawPriestForcefield(this.pool, this.hash, this.types, { get type() { return aux.priestForcefieldType; } });
+        }
+        return this.#priestForcefield;
+    }
+
+    // 현재 사제/제단/다이스 TYPE로 소유자의 참여 상태를 갱신한다.
+    get priestParticipation() {
+        if (!this.usesNativeTransmissionDevices() || !this.#damageableDevices?.finder) {
+            throw new Error('장기 사제 참여 갱신의 실제 Client 장치 미연결');
+        }
+        if (!this.#priestParticipation) {
+            const aux = this.#gameAux;
+            this.#priestParticipation = new RawPriestParticipation(this.pool, this.hash, this.types, this.priestState.priests, this.carrierPre, {
+                get priestType() { return aux.priestType; },
+                get altarType() { return aux.altarType; },
+                get daisType() { return aux.daisType; },
+            });
+        }
+        return this.#priestParticipation;
+    }
+
+    // 사제 목록/보호막 정리 뒤 같은 Carrier 부모를 호출한다.
+    get priestPre() {
+        if (!this.usesNativeTransmissionDevices() || !this.#damageableDevices?.finder) {
+            throw new Error('장기 사제 전처리의 실제 Client 장치 미연결');
+        }
+        if (!this.#priestPre) {
+            this.#priestPre = new RawPriestPreDestroy(this.pool, this.priestState.priests, {
+                findForcefield: sid => this.priestForcefield.find(sid),
+                destroyForcefield: (sid, flags) => { this.destroyAsset(sid, flags); },
+                validateCarrier: (sid, flags) => this.carrierPre.validate(sid, flags),
+                carrierPre: (sid, flags) => this.carrierPre.preDestroy(sid, flags),
+            });
+        }
+        return this.#priestPre;
+    }
+
+    // 다이스/제단의 고유 삭제 순서를 같은 현재 물리와 Client 완료 장치에 연결한다. (2026-12-07 WB04-E1819)
+    get daisDeletion() {
+        if (!this.usesNativeTransmissionDevices() || !this.#damageableDevices?.finder) {
+            throw new Error('장기 다이스 삭제의 실제 Client 장치 미연결');
+        }
+        if (!this.#daisDeletion) {
+            const aux = this.#gameAux;
+            this.#daisDeletion = new RawDaisDeletion(this.pool, this.hash, this.types, this.neighbors, () => aux.altarType, () => aux.runeType, {
+                findDais: sid => RawDaisDeletion.findTypeAt(this.pool, this.hash, this.types, sid, aux.daisType),
+                findAltar: sid => RawDaisDeletion.findTypeAt(this.pool, this.hash, this.types, sid, aux.altarType),
+                findPriest: sid => RawDaisDeletion.findTypeAt(this.pool, this.hash, this.types, sid, aux.priestType),
+                finishForms: (dais, altar) => RawDaisDeletion.finishForms(this.pool, this.processes.host, dais, altar, () => aux.regularProcessType, () => aux.sharedRegularProcessType, sid => {
+                    if (typeof this.#daisFinish !== 'function') throw new Error('장기 다이스 희생 완료의 실제 Client 장치 미연결');
+                    this.#daisFinish(sid);
+                }),
+                stopPriest: priest => RawDaisRegular.stopPriestRitualIn(this.pool, this.frames, this.processes.host, priest, (sid, frame, flags) => this.frame.set(sid, frame, flags)),
+                refreshOwner: owner => this.priestParticipation.refresh(owner),
+                boss: () => this.#authority.boss,
+                destroy: (sid, flags) => { this.destroyAsset(sid, flags); },
+                pre: (sid, flags) => this.damageablePre.preDestroy(sid, flags),
+                post: (sid, flags) => this.damageablePost.postDestroy(sid, flags),
+                players: () => ({ records: this.#readPlayerRecords().records }),
+            });
+        }
+        return this.#daisDeletion;
+    }
+
+    // 공통 Pre 앞뒤로 현재 Player 기록/소유자를 다시 읽는다.
+    #playerPreDestroy(sid, flags) {
+        RawPlayerWorld.preDestroyNative(this.pool, sid, flags, {
+            current: () => this.#readPlayerRecords().records,
+            base: (target, mode) => this.commonDeletion.preDestroy(target, mode),
+        });
+    }
+
+    // 현재 extra9 관문 뒤 거주 구역 목록을 제거하고 공통 Post로 전달한다.
+    #residencePostDestroy(sid, flags) {
+        if (!(this.pool.slot(sid)[40] & 9)) removeStateSidList(this.sidLists.residences, sid);
+        this.commonDeletion.postDestroy(sid, flags);
+    }
+
+    // 인간형 목록의 signed 압축과 공통 Post를 같은 물리로 실행한다.
+    #dudePostDestroy(sid, flags) {
+        RawDudeBehavior.postDestroyNative(this.pool, this.sidLists.dudes, sid, flags, (target, mode) => this.commonDeletion.postDestroy(target, mode));
+    }
+
+    // 섬/다리/noIsland 파생 수명을 공통 기본 훅과 약한 Runtime 종단에 연결한다. (2026-12-07 WB04-E1819)
+    get surfaceLifetime() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 표면 수명의 실제 Native 장치 계약');
+        if (!this.#surfaceLifetime) {
+            this.#surfaceLifetime = new RawSurfaceLifecycle(this.pool, this.neighbors, this.links.connectorType, this.commonDeletion.hooks(), {
+                scheduleFall: (sid, x, y) => { scheduleBridgeFallChecked(this.processes.host, this.pool, this.types, sid, x, y, () => this.checking(), (expression, file, line) => this.assertDisplay(expression, file, line)); },
+                destroy: (sid, flags) => { this.destroyAsset(sid, flags); },
+                fallWalker: sid => this.#callSurfaceLifetime('fallWalker', sid),
+                bridgeEffect: event => this.#callSurfaceLifetime('bridgeEffect', event),
+            });
+            this.#surfaceLifetime.bindCurrentConnectorType(() => this.links.connectorType);
+        }
+        return this.#surfaceLifetime;
+    }
+
+    // 서버만 현재 부착 Form/필드를 읽고 각 홈의 고유 통지·Host 갱신을 실행한다.
+    #notifyAviaryHome(home, notice) {
+        if (!this.#authority.server) return;
+        const host = this.processes.host;
+        if (notice === 0x0045b4a0) {
+            const form = findAttachedProcess(this.pool, home, this.#gameAux.sunAviaryProcessType);
+            const process = form ? host.fromForm(form) : null;
+            RawSunAviaryProcess.flyerDiedIn(this.pool, process instanceof SunAviaryProcess ? process.fields : null, home,
+                (sid, flags) => { this.unpopAsset(sid, flags); },
+                (sid, flags) => { this.repopAsset(sid, flags); },
+                (fields) => {
+                    const current = host.fromForm(fields.form);
+                    if (!(current instanceof SunAviaryProcess) || current.fields !== fields) throw new Error('훨리베이스 홈 통지의 Host/raw 이미지 불일치');
+                    host.refreshForm(current);
+                }, true);
+            return;
+        }
+        if (notice === 0x0045b5b0) {
+            const form = findAttachedProcess(this.pool, home, this.#gameAux.rainAviaryProcessType);
+            const process = form ? host.fromForm(form) : null;
+            if (!(process instanceof RainAviaryProcess)) throw new Error('맨 오 워 홈 통지의 현재 프로세스 NULL 원본 경계');
+            RawRainAviaryProcess.flyerDiedIn(process.fields, () => this.processes.state.now, () => {
+                const random = this.#resourceDevices?.random;
+                if (typeof random !== 'function') throw new Error('맨 오 워 홈 통지의 게임 난수 미연결');
+                return random();
+            }, (fields) => {
+                const current = host.fromForm(fields.form);
+                if (!(current instanceof RainAviaryProcess) || current.fields !== fields) throw new Error('맨 오 워 홈 통지의 Host/raw 이미지 불일치');
+                host.refreshForm(current);
+            });
+            return;
+        }
+        if (notice === 0x0045b680) {
+            const form = findAttachedProcess(this.pool, home, this.#gameAux.windAviaryProcessType);
+            const process = form ? host.fromForm(form) : null;
+            if (!(process instanceof WindAviaryProcess)) throw new Error('데빌메이커 홈 통지의 현재 프로세스 NULL 원본 경계');
+            RawWindAviaryProcess.flyerDiedIn(process.fields, (fields) => {
+                const current = host.fromForm(fields.bytes[60] | (fields.bytes[61] << 8));
+                if (!(current instanceof WindAviaryProcess) || current.fields !== fields) throw new Error('데빌메이커 홈 통지의 Host/raw 이미지 불일치');
+                host.refreshForm(current);
+            });
+            return;
+        }
+        throw new Error('장기 자산의 미지 플라이어 홈 통지: ' + notice);
+    }
+
     // 기본 실제 선택/공장/전송과 현재 자산 가상 효과를 같은 Storage로 연결한다.
     #defaultProcessAssetHooks() {
         return { selectedRaw: () => this.currentProcessSelection(), unpopForm: sid => this.factory.unpopForm(sid), emit: event => {
@@ -773,21 +1440,64 @@ export class RawSurfaceStorage {
         } };
     }
 
-    // 현재 VT만 읽고 실제 빈 ret8/공통 부모를 선택한다. 큰 전용 몸체/통지는 d2의 미완료 경계에서 명시 중단한다.
+    // 현재 VT만 읽고 실제 83자산 Pre/Post/Notice 장기 본문을 직접 실행한다. (2026-12-07 WB04-E1819)
     #emitDefaultAssetEffect(event) {
         if (!this.usesNativeTransmissionDevices()) throw new Error('장기 자산 가상 효과의 Native 판본 계약');
         const raw = this.pool.slot(event.sid), table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0, entry = nativeAssetDeletionEntry(table);
         if (!entry) throw new Error('장기 자산 삭제의 미지 VT: ' + table);
         if (event.effect === SQUID_DESTROY_EFFECT.releaseDependent) {
             if (entry.notice === 0x0041c100) return;
+            if (entry.notice === 0x0048f0a0) { this.destroyAsset(event.sid, 0); return; }
+            if (entry.notice === 0x0045b4a0 || entry.notice === 0x0045b5b0 || entry.notice === 0x0045b680) { this.#notifyAviaryHome(event.sid, entry.notice); return; }
             throw new Error('장기 자산의 전용 부모 삭제 통지 미연결: ' + entry.notice);
         }
         const pre = event.effect === SQUID_DESTROY_EFFECT.preDestroy;
         if (!pre && event.effect !== SQUID_DESTROY_EFFECT.postDestroy) throw new Error('장기 자산의 가상 삭제 효과 종류 오류');
         const method = pre ? entry.pre : entry.post;
-        if (method === 0x0041f910 || method === 0x004b0950) { this.commonDeletion.preDestroy(event.sid, event.flags); return; }
-        if (method === 0x004b0840) { this.commonDeletion.postDestroy(event.sid, event.flags); return; }
-        throw new Error('장기 자산의 전용 삭제 몸체 미연결: ' + method);
+        switch (method) {
+        case 0x0041f910:
+        case 0x004b0950: this.commonDeletion.preDestroy(event.sid, event.flags); return;
+        case 0x004b0840: this.commonDeletion.postDestroy(event.sid, event.flags); return;
+        case 0x004221b0:
+        case 0x00422300:
+        case 0x00442240:
+        case 0x00442640: this.surfaceLifetime.hooks().emit(event); return;
+        case 0x0044b4b0:
+        case 0x00484f80: this.damageablePre.preDestroy(event.sid, event.flags); return;
+        case 0x0044b9e0:
+        case 0x00448b60: this.damageablePost.postDestroy(event.sid, event.flags); return;
+        case 0x00426890: this.carrierPre.preDestroy(event.sid, event.flags); return;
+        case 0x0042ae80: this.balloonBody.preDestroy(event.sid, event.flags); return;
+        case 0x00455840:
+            RawOutpostLifecycle.preDestroyNative(this.pool, this.sidLists.outposts, this.sidLists.residences, event.sid, event.flags, {
+                regionChanged: (x, y) => {
+                    if (!this.#regionChanged) throw new Error('장기 Outpost 영역의 실제 Client 장치 미연결');
+                    this.#regionChanged(x, y);
+                },
+                damageablePre: (sid, flags) => this.damageablePre.preDestroy(sid, flags),
+            });
+            return;
+        case 0x00457990: this.fenceLifetime.preDestroy(event.sid, event.flags); return;
+        case 0x0044a4d0: this.daisDeletion.altarPre(event.sid, event.flags); return;
+        case 0x0044afd0: this.daisDeletion.daisPre(event.sid, event.flags); return;
+        case 0x00449580: this.daisDeletion.daisPost(event.sid, event.flags); return;
+        case 0x004919b0: this.priestPre.preDestroy(event.sid, event.flags); return;
+        case 0x004906c0: this.#playerPreDestroy(event.sid, event.flags); return;
+        case 0x0049a4a0: this.#residencePostDestroy(event.sid, event.flags); return;
+        case 0x00450920: this.#dudePostDestroy(event.sid, event.flags); return;
+        case 0x0045e7e0: this.flyerPre.preDestroy(event.sid, event.flags); return;
+        case 0x0041e960: this.bombPre.preDestroy(event.sid, event.flags); return;
+        case 0x00485580: this.geyserLifetime.preDestroy(event.sid, event.flags); return;
+        case 0x00485540: this.geyserLifetime.postDestroy(event.sid, event.flags); return;
+        case 0x0048eb80: this.iceTower.growingPostDestroy(event.sid, event.flags); return;
+        case 0x0048edf0: this.iceTower.postDestroy(event.sid, event.flags); return;
+        case 0x004dca50:
+            if (!this.#vortexPre) throw new Error('장기 신전 삭제의 실제 Client 장치 미연결');
+            this.#vortexPre(event.sid, event.flags);
+            return;
+        default:
+            throw new Error('장기 자산의 전용 삭제 몸체 미연결: ' + method);
+        }
     }
 
     // 같은 실제 Pool/Graph/이웃과 현재 Native boss/editor의 가상10을 첫 사용에 한 번 결합한다.
@@ -1124,8 +1834,18 @@ export class RawSurfaceStorage {
         return this.factory.create(type, flags);
     }
 
-    // 장기 자산 삭제 장치로 위임한다(ProcessFormDispatch 전체 연결은 E1820 에서 확장). (2026-12-07 WB04-E1818)
+    // 현재 삭제 대여가 없을 때 실제 자산 VT의 장기 가상 삭제를 실행한다. Form 분배는 E1820에서 연결한다. (2026-12-07 WB04-E1819)
     destroyAsset(sid, flags = 0) {
+        if (this.usesNativeTransmissionDevices() && this.#patchDestroyDiagnostics && !this.#currentDeletionRuntime()) {
+            const raw = this.pool.slot(sid);
+            const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+            if (!nativeAssetDeletionEntry(table)) throw new Error('장기 삭제의 자산 외 Form 분배 미연결: ' + table);
+            const hooks = this.#defaultProcessAssetHooks();
+            hooks.selected = () => this.currentProcessSelection();
+            const result = this.virtualDestroy.destroy(sid, flags, hooks);
+            if (result) this.noteChanged();
+            return result;
+        }
         const destroy = this.#resourceDevices?.destroy;
         if (typeof destroy !== 'function') throw new Error('장기 자산의 현재 가상 삭제 장치 미연결');
         return destroy(sid, flags);

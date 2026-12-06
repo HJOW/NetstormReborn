@@ -11,6 +11,8 @@
 // state = { checking(진단 모드: 불리언 또는 호출 시점에 읽는 함수), population: SquidPostPopList }, 훅 { task(sid, event, delay), movementType(type)→종류, find(sid, 종류, 0, true), destroy(sid, flags), basePostDestroy(sid, flags), assertion(line) } 는 도달한 지점에서만 요구한다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-08 WB04-E122: RawDudeBehavior 이식으로 추가)
 
+import { removeStateSidList } from './raw-state-sid-lists.js';
+
 // 원본 task WORD 값(대기/보행/복귀/투하/추락/막힘/알림)이다. (2026-11-08 WB04-E122)
 const IDLE = 0x5101;
 const WALK = 0x5102;
@@ -155,5 +157,12 @@ export class RawDudeBehavior {
     postDestroy(sid, flags) {
         if (!(this.#raw(sid)[40] & 9)) this.#state.population.removeAll(sid);
         need(this.#hooks.basePostDestroy)(sid, flags);
+    }
+
+    // 실제 가상 분배기는 VT 로 선택하고 같은 일반 객체의 signed 목록 제거 뒤 공통 Post 를 한 번 호출한다. (2026-12-07 WB04-E1819)
+    static postDestroyNative(pool, population, sid, flags, base) {
+        if (pool?.edition !== 'patch1078') throw new TypeError('Native Dude 후처리 판본 오류');
+        if (!(pool.slot(sid)[40] & 9)) removeStateSidList(population, sid);
+        need(base)(sid, flags);
     }
 }

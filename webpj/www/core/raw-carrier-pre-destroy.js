@@ -33,6 +33,8 @@ export class RawCarrierPreDestroy {
     #state;
     // Damageable 사전 검사·삭제 준비와 전역 후처리의 실제 연결이다.
     #hooks;
+    // 실제 Client 장기 몸체만 선택하며 독립 typed 계약은 유지한다. (2026-12-07 WB04-E1819)
+    #nativeBody = false;
 
     // 전체 Damageable 와 전역 후처리 경계를 공급해야 직접 호출할 수 있다.
     constructor(pool, state, hooks = {}) {
@@ -53,8 +55,12 @@ export class RawCarrierPreDestroy {
     // 진단 전에 독립 커서를 시작해야 하는 Dais 가 같은 현재 검색 전역을 빌린다(사본이 아니다).
     get finderState() { return this.#state; }
 
+    // 실제 Client 장기 몸체만 원문 위치의 순서를 선택하며 앞선 typed 검사를 추가하지 않는다. (2026-12-07 WB04-E1819)
+    enableNativeBody() { this.#nativeBody = true; }
+
     // 새 가상 지원이나 공간 해제 없이 순수 경계 검사만 한다: 할당 슬롯·free/contained 아님·자산 TYPE·하위 Damageable 사전 검사.
     validate(sid, flags) {
+        if (this.#nativeBody) return;
         const raw = this.#pool.allocated(sid);
         if ((raw[STATE_OFFSET] & FREE_CONTAINED) || raw[TYPE_OFFSET] < FIRST_ASSET_TYPE || raw[TYPE_OFFSET] >= TYPE_COUNT) throw new Error('Carrier preDestroy raw 자산 상태/타입 오류');
         this.#hooks.validateDamageable(sid, flags);

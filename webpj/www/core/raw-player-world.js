@@ -125,6 +125,28 @@ export class RawPlayerWorld {
         return sid;
     }
 
+    // PATCH 4906c0: 현재 Player +0x9c 의 자신 SID 만 0 → 공통 Pre → 재조회한 +0x50 bit0 clear → 다시 재조회한 bit8 set 순서이다. (2026-12-07 WB04-E1819)
+    static preDestroyNative(pool, sid, flags, hooks) {
+        if (pool?.edition !== 'patch1078') throw new TypeError('Native Player 전처리 판본 오류');
+        const current = need(hooks?.current, 'current');
+        const base = need(hooks?.base, 'base');
+        // 필드마다 현재 owner와 기록 base를 다시 읽어 같은 DWORD의 보기를 반환한다.
+        const field = (offset) => {
+            const owner = pool.slot(sid)[OWNER_OFFSET];
+            const records = current();
+            const start = owner * PLAYER_RECORD_STRIDE + offset;
+            if (!(records instanceof Uint8Array) || start + 4 > records.length) throw new RangeError('Player 전처리 현재 기록 범위');
+            return records.subarray(start, start + 4);
+        };
+        const previous = field(PLAYER_TECHNOLOGY_OFFSET);
+        if (getDword(previous, 0) === (sid >>> 0)) putDword(previous, 0, 0);
+        base(sid, flags);
+        const cleared = field(0x50);
+        putDword(cleared, 0, (getDword(cleared, 0) & 0xfffffffe) >>> 0);
+        const active = field(0x50);
+        putDword(active, 0, (getDword(active, 0) | 0x100) >>> 0);
+    }
+
     // 실제 Player 생성자 VT 만 분배 대상으로 인정한다. 10.78 은 물리 슬롯을 읽는다.
     handles(sid) { return getDword(this.#pool.slot(sid), 0) === PLAYER_VTABLE; }
 

@@ -341,7 +341,7 @@ test('CPP 장기 PostPop·BindSavedGame·Surface·Connections·Pop·Frame·Build
     }
 });
 
-test('장기 PostPop 최초 비용 지연 검증·장치 계약 및 미연결 E1819 자원 경계를 보존한다', () => {
+test('장기 PostPop 최초 비용 지연 검증과 실제 자원 Client 장치 계약을 보존한다', () => {
     const partial = new GameAssets({ definitions: new Array(116).fill(null) }, real.database);
     const owner = makeStorage(partial);
     try {
@@ -378,9 +378,11 @@ test('장기 PostPop 최초 비용 지연 검증·장치 계약 및 미연결 E1
         const fenceSid = allocObj(o2, 0x509470, 136, 4, 1, 20, 20);
         const vortexSid = allocObj(o2, 0x5196f0, 100, 4, 1, 20, 20);
         o2.postPop.activationDepth.value = 1;
-        assert.throws(() => o2.postPop.postPopVirtual(balloonSid, 1), /전용 자원 PostPop 몸체 미연결: 5259456/);
+        // 벌룬 본문은 E1819에서 연결됐으며 실제 Damageable 장치 누락만 선택 위치에서 거부한다.
+        assert.throws(() => o2.postPop.postPopVirtual(balloonSid, 1), /장기 벌룬 수명의 실제 Client 장치 미연결/);
         o2.postPop.activationDepth.value = 1;
-        assert.throws(() => o2.postPop.postPopVirtual(fenceSid, 1), /전용 자원 PostPop 몸체 미연결: 5280880/);
+        // 펜스 본문도 연결됐으며 이 장면은 추가 Client 효과를 선택하지 않고 정상 완료한다.
+        assert.doesNotThrow(() => o2.postPop.postPopVirtual(fenceSid, 1));
         assert.throws(() => o2.setAssetOwner(vortexSid, 2), /장기 신전의 실제 가상 소유자 미결합/);
     } finally {
         o2.dispose();

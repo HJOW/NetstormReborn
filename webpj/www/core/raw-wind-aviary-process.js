@@ -127,6 +127,11 @@ export class RawWindAviaryProcess {
     // 원문 45b680 에는 난수나 대기 시각 변경이 없다. (2026-11-09 WB04-E185)
     flyerDied(fields, refresh) {
         if (!this.#globals.server()) return;
+        RawWindAviaryProcess.flyerDiedIn(fields, refresh);
+    }
+
+    // 장기 Native 홈 통지도 같은 AP2/dirty4/실제 Form 갱신 본문을 공유한다. (2026-12-07 WB04-E1819)
+    static flyerDiedIn(fields, refresh) {
         setState(fields, 2);
         need(refresh)(fields);
     }

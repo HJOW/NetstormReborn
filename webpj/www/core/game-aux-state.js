@@ -82,6 +82,11 @@ export const GAME_AUX_FIELDS = Object.freeze([
     ['windArcherType', 0x00541288, 'u32', 140, 'windArcher', '크로스보우의 현재 TYPE'],
     // 주문과 다른 비행 소비자가 장기 보조 owner의 같은 번호를 읽는다.
     ['rainFlyerType', 0x00541298, 'u32', 144, 'rainFlyer', '현재 맨 오 워 TYPE'],
+    ['bulfType', 0x00541274, 'u32', 135, 'bulf', '현재 벌프 TYPE'],
+    ['rainWalkerType', 0x005412c8, 'u32', 156, 'rainWalker', '현재 크리스탈 크랩 TYPE'],
+    ['priestForcefieldType', 0x005412f4, 'u32', 167, 'forceField', '현재 사제 보호막 TYPE'],
+    ['damageRegularEvent', 0x005326c0, 'u32', 6699, null, '피해Regular의현재사건번호'],
+    ['dudePathType', 0x005410d0, 'u32', 24, 'dudeProcessType', '인간형 이동의 현재 프로세스 TYPE'],
     // Path 수신 trace가 공통 로그 임계값과 구별해 읽는 현재 signed 수준이다. (2026-11-16 WB04-E568)
     ['pathTraceLevel', 0x00540c68, 'i32', 99, null, '경로 수신의 현재 로그 수준'],
     ['fieryTailProcessType', 0x0054109c, 'u32', 11, 'fieryTailSystemProcessType', '불꽃 꼬리 생성자의 부착 TYPE'],
