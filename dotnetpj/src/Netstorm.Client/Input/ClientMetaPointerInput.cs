@@ -347,6 +347,55 @@ public static class ClientMetaPointerInput
         return false;
     }
 
+    /// <summary>원문 Event 초반 가드 분배다.</summary>
+    /// <param name="evt">이번 입력 사건이다.</param>
+    /// <param name="paused">현재 정지 여부다.</param>
+    /// <param name="readConfig">설정 정수 조회이며 없으면 0이다.</param>
+    /// <param name="writeSnap">스냅 DWORD 쓰기다.</param>
+    /// <param name="writeFlags">배치 불가 표시 쓰기다.</param>
+    /// <param name="lockDepth">조각을 든 깊이이다.</param>
+    /// <param name="rotateMode">현재 회전 모드이다.</param>
+    /// <param name="drop">실제 내려놓기 본체다.</param>
+    /// <param name="rotate">실제 회전 본체다.</param>
+    /// <param name="cancel">실제 취소 본체다.</param>
+    /// <param name="closePopups">팝업 닫기 효과다.</param>
+    /// <param name="production">현재 생산 단축 장치다.</param>
+    /// <param name="selection">현재 선택 키 장치다.</param>
+    /// <returns>소비하면 참, 마우스 판정으로 넘기면 거짓이다.</returns>
+    /// <remarks>사용법은 정지·뗌 우회 뒤 호출한다. 설정 읽기·커서 입력·생산 단축·선택 키를 원문 순서로 수행하고 마우스 검사는 호출자가 잇는다. cpppj client/ClientMetaPointerInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool DispatchMetaEarlyGuards(InputEvent evt, bool paused, Func<string, int> readConfig, Action<uint> writeSnap, Action<uint> writeFlags, uint lockDepth, uint rotateMode, Action drop, Action<int> rotate, Action cancel, Action closePopups, ProductionShortcutHooks production, SelectionKeyInputHooks selection)
+    {
+        ArgumentNullException.ThrowIfNull(readConfig);
+        ArgumentNullException.ThrowIfNull(writeSnap);
+        ArgumentNullException.ThrowIfNull(writeFlags);
+        ArgumentNullException.ThrowIfNull(drop);
+        ArgumentNullException.ThrowIfNull(rotate);
+        ArgumentNullException.ThrowIfNull(cancel);
+        ArgumentNullException.ThrowIfNull(closePopups);
+        ArgumentNullException.ThrowIfNull(production);
+        ArgumentNullException.ThrowIfNull(selection);
+        int snap = readConfig("cursorSnapToGrid");
+        int cannot = readConfig("cursorShowCannotPlace");
+        writeSnap(unchecked((uint)snap));
+        writeFlags(unchecked((uint)cannot));
+        if (lockDepth == 0 && RawCursorHandleInput.DispatchCursorHandleInput(evt, lockDepth, rotateMode, drop, rotate, cancel, closePopups))
+        {
+            return true;
+        }
+
+        if (ProductionShortcuts.Queue(evt, paused, production))
+        {
+            return true;
+        }
+
+        if (SelectionKeyInput.DispatchSelectionKeyInput(evt, selection))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
     /// <summary>원문 Poll의 현재 이동 강조·실제 활성 커서 갱신이다.</summary>
     /// <param name="pointer">현재 폴링 사건이다.</param>
     /// <param name="lockDepth">조각을 든 깊이이며 0이면 미리보기가 없다.</param>

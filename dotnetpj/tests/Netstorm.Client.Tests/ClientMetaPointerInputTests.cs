@@ -480,4 +480,67 @@ public sealed class ClientMetaPointerInputTests
         ClientMetaPointerInput.DispatchMetaResetSelection((sid, force, activate) => { selects.Add((sid, force, activate)); return 0; });
         Assert.Equal([(0u, 0u, 0u)], selects);
     }
+
+    /// <summary>초반 가드는 설정을 읽어 쓴다.</summary>
+    [Fact]
+    public void DispatchMetaEarlyGuards_AppliesConfig()
+    {
+        var evt = new InputEvent(0x00010000u, 0, 0);
+        List<uint> snaps = [];
+        List<uint> flags = [];
+        ProductionShortcutHooks production = new() { Command = () => 0, Queue = (command, slot, zero) => Assert.Fail("예약되면 안 된다"), RepeatCommand = () => 0 };
+        SelectionKeyInputHooks selection = new() { Paused = () => false };
+        bool consumed = ClientMetaPointerInput.DispatchMetaEarlyGuards(evt, false, key => key == "cursorSnapToGrid" ? 1 : 0, snaps.Add, flags.Add, 1, 0, () => Assert.Fail("내려놓기가 호출되면 안 된다"), _ => Assert.Fail("회전이 호출되면 안 된다"), () => Assert.Fail("취소가 호출되면 안 된다"), () => Assert.Fail("팝업 닫기가 호출되면 안 된다"), production, selection);
+        Assert.False(consumed);
+        Assert.Equal([1u], snaps);
+        Assert.Equal([0u], flags);
+    }
+
+    /// <summary>초반 가드 순서는 커서·생산·선택이다.</summary>
+    [Fact]
+    public void DispatchMetaEarlyGuards_CursorFirst()
+    {
+        var evt = new InputEvent(InputCode.LeftButton, 0, 0);
+        ProductionShortcutHooks production = new() { Command = () => 0, Queue = (command, slot, zero) => Assert.Fail("예약되면 안 된다"), RepeatCommand = () => 0 };
+        SelectionKeyInputHooks selection = new() { Paused = () => false };
+        bool consumed = ClientMetaPointerInput.DispatchMetaEarlyGuards(evt, false, _ => 0, _ => { }, _ => { }, 0, 0, () => { }, _ => Assert.Fail("회전이 호출되면 안 된다"), () => Assert.Fail("취소가 호출되면 안 된다"), () => Assert.Fail("팝업 닫기가 호출되면 안 된다"), production, selection);
+        Assert.True(consumed);
+    }
+
+    /// <summary>초반 가드 생산 단축은 예약을 소비한다.</summary>
+    [Fact]
+    public void DispatchMetaEarlyGuards_ProductionConsumes()
+    {
+        var evt = new InputEvent((uint)'q', 0, 0);
+        List<(uint Command, int Slot, int Zero)> queued = [];
+        ProductionShortcutHooks production = new() { Command = () => ProductionShortcuts.BridgeCommand, Queue = (command, slot, zero) => queued.Add((command, slot, zero)), RepeatCommand = () => ProductionShortcuts.RepeatCommand };
+        SelectionKeyInputHooks selection = new() { Paused = () => false };
+        bool consumed = ClientMetaPointerInput.DispatchMetaEarlyGuards(evt, false, _ => 0, _ => { }, _ => { }, 1, 0, () => Assert.Fail("내려놓기가 호출되면 안 된다"), _ => Assert.Fail("회전이 호출되면 안 된다"), () => Assert.Fail("취소가 호출되면 안 된다"), () => Assert.Fail("팝업 닫기가 호출되면 안 된다"), production, selection);
+        Assert.True(consumed);
+        Assert.Equal([(ProductionShortcuts.BridgeCommand, 0, 0)], queued);
+    }
+
+    /// <summary>초반 가드 선택 키는 예약을 소비한다.</summary>
+    [Fact]
+    public void DispatchMetaEarlyGuards_SelectionKeyConsumes()
+    {
+        var evt = new InputEvent((uint)'H', 0, 0);
+        List<(uint Command, uint First, uint Second)> queued = [];
+        ProductionShortcutHooks production = new() { Command = () => 0, Queue = (command, slot, zero) => Assert.Fail("예약되면 안 된다"), RepeatCommand = () => 0 };
+        SelectionKeyInputHooks selection = new() { Paused = () => false, Command = _ => 0x02000044u, Queue = (command, first, second) => queued.Add((command, first, second)), LocalOwner = () => 0, Next = _ => Assert.Fail("다음 호출이 아니면 안 된다"), Priest = () => Assert.Fail("사제 호출이 아니면 안 된다") };
+        bool consumed = ClientMetaPointerInput.DispatchMetaEarlyGuards(evt, false, _ => 0, _ => { }, _ => { }, 1, 0, () => Assert.Fail("내려놓기가 호출되면 안 된다"), _ => Assert.Fail("회전이 호출되면 안 된다"), () => Assert.Fail("취소가 호출되면 안 된다"), () => Assert.Fail("팝업 닫기가 호출되면 안 된다"), production, selection);
+        Assert.True(consumed);
+        Assert.Equal([(0x02000044u, 0u, 0u)], queued);
+    }
+
+    /// <summary>초반 가드 미소비는 거짓이다.</summary>
+    [Fact]
+    public void DispatchMetaEarlyGuards_PassesThrough()
+    {
+        var evt = new InputEvent(InputCode.LeftButton, 10, 20);
+        ProductionShortcutHooks production = new() { Command = () => 0, Queue = (command, slot, zero) => Assert.Fail("예약되면 안 된다"), RepeatCommand = () => 0 };
+        SelectionKeyInputHooks selection = new() { Paused = () => false };
+        bool consumed = ClientMetaPointerInput.DispatchMetaEarlyGuards(evt, false, _ => 0, _ => { }, _ => { }, 1, 0, () => Assert.Fail("내려놓기가 호출되면 안 된다"), _ => Assert.Fail("회전이 호출되면 안 된다"), () => Assert.Fail("취소가 호출되면 안 된다"), () => Assert.Fail("팝업 닫기가 호출되면 안 된다"), production, selection);
+        Assert.False(consumed);
+    }
 }
