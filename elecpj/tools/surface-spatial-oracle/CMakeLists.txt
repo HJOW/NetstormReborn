@@ -1,0 +1,11 @@
+# 공개 공통 자산 삭제의 실제 장기 Graph/이웃의 현재 물리·타입/프레임과 대여 수명를 실제 CPP 라이브러리로 관측한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormSurfaceSpatialOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(surface-spatial-oracle ../surface-spatial-probe.cpp)
+target_compile_features(surface-spatial-oracle PRIVATE cxx_std_20)
+target_compile_options(surface-spatial-oracle PRIVATE /utf-8 /W4)
+target_include_directories(surface-spatial-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src" "${NETSTORM_REPO}/cpppj/tests")
+target_link_directories(surface-spatial-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(surface-spatial-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET surface-spatial-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:surface-spatial-oracle>/NetstormSmacker.dll")

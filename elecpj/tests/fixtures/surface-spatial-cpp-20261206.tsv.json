@@ -1,0 +1,28 @@
+{
+  "kind": "CPP public Storage Graph/Neighbors same physical records-stack-pool-hash and current TYPE, separate value-owned frame codes, prepared/fresh lifetime and GameAux/deletion state, actual two clocks/current rebuild and first exceptions",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 19,
+  "sha256": "bb940fea880307cfc2a32cff34ff898150ebdd5de818a8892485d3a1546861f0",
+  "executableSha256": "d179420072a149afc1780cc9a0c6c9fb162f5c2a0e37677579257f03aa5bdd35",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/o/RawGraph.cpp": "3f19f58bdafdf0604dfc34e64f644aeee6b267e760bbc4cb2ae375d3abf83d43",
+    "cpppj/src/o/RawGraph.h": "8191088df116f90dab012cec3a833b4e1ba3f8dd0901731deee37b0d394e1c9e",
+    "cpppj/src/o/RawSquidNeighbors.cpp": "289c39e6dc4f20317e80affb17dfcae1d06cb92875d45b1efbe04e7517c7003a",
+    "cpppj/src/o/RawSquidNeighbors.h": "7493fa83e23e0cc884ddd2e2ae5b7f62889553924bca1df42adf6b53b45faa3e",
+    "cpppj/src/o/SidPool.cpp": "5c751be87e208060b4640fffdd625d45b820d71f28741ce191b8ec07f4e87c18",
+    "cpppj/src/o/SidPool.h": "8e61d3adc9492f9a413486c308755057e4a732c4352d5af977752248e419a049",
+    "cpppj/src/o/SquidHash.cpp": "f4fdf8ca397ee567f50ea8f8c36f88c4b6808eba265f4a9b5c4e591ec7b79cf9",
+    "cpppj/src/o/SquidHash.h": "91fa921e3a1e0799e6503d6bad0bb86dedab8a8304dbb3b8ed3beca278b1ab27",
+    "cpppj/src/o/RawGameAuxState.h": "bfdd3b7d5d7e97eb430cda0cf351b003df84ff2259d38d86eb049d666cc658f2",
+    "cpppj/src/o/SquidDestroyLifecycle.h": "0424f938bb9c4b6fa0f0186ed744f14ccc675654b18fc81fa5d4b6a3769228d3",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/surface-spatial-probe.cpp": "e8beb76c6b59eaf42b003a7ce8a1ec44da7fe44c077e9450dcc7cb3d82285ad4",
+    "elecpj/tools/surface-spatial-oracle.mjs": "7265452800ee443488316ed247ef51a767556e831e74b015ff86af45d5ac68d5",
+    "elecpj/tools/surface-spatial-oracle/CMakeLists.txt": "cdb7d9bdc1cb08a782b1186973acd88cb87b6db8de176b47f03cbb7bce89aa8d",
+    "elecpj/tests/surface-spatial.test.mjs": "c9983a7fd27939c445c188694046b03acf35eda0a0524111c07693e892d772cc"
+  }
+}

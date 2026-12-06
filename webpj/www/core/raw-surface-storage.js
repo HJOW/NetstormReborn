@@ -5,19 +5,23 @@
 //     acquirePrepared(): 앞선 명시 정리가 끝난 물리를 초기화 없이 대여하고 같은 관문에서 중복을 거부한다. 반환 `Use.release()` 는 대여만 풀고(C++ ~Use) 물리는 그대로 둔다.
 //   - 장기 장치(Client 수명): 표시 진단·상세 owner, 할당 소진 진단, Graph 시계/추적, checking 뷰는 첫 World 전에 한 번 연결하며 World 마다 교체하지 않는다. 주변 바람은 Client 난수를 직접 소비한다.
 // C++ 의 `shared_ptr`/주소 동일성은 웹에서 객체 동일성이며, 대여가 "새 값 대입"인 곳은 같은 객체를 제자리에서 초기화해 참조를 유지한다. 웹에는 소멸자가 없으므로 `Use.release()` 와 `dispose()` 가 명시 반납이다.
-// E593의 Factory/표시/Unpop·건물·기본 종속 분리와 공통 후처리 상태도 Storage가 보유한다. Graph/Pop/후처리 등 나머지 실행기의 소유권 전환은 남았다.
+// E593의 Factory/표시/Unpop·건물·기본 종속 분리와 공통 후처리 상태, E1813의 실제 Graph/이웃 실행기·공통 삭제 상태를 Storage가 보유한다. Pop/후처리 등 나머지 실행기의 소유권 전환은 남았다.
 // E568의 실제 Path 검색기가 장기 거리표/큐도 빌린다. SID 소진의 진단/현재 World 다리 회수는 같은 장기 Pool에 연결한다. 실제 자산의 MakeRawSurfaceStorage는 Client 자산 단위다.
 // CD(10.72)의 시작 값/분기는 옮기지 않았다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E298: 4-B RawSurfaceStorage 이식)
 import { releaseRuntimePin } from './runtime-pin.js';
 import { ChunkMap } from '../assets/territory.js';
 import { GameAssets } from '../assets/game-assets.js';
+import { FrameCodeTable } from '../assets/terrain-tiles.js';
 import { BoardTargetState } from './raw-board-target.js';
 import { BridgeConnectState } from './raw-bridge-connect.js';
 import { createAmbientWindState, stepAmbientWind } from './raw-ambient-wind.js';
 import { GameAuxState } from './game-aux-state.js';
 import { RawPathSearchStorage } from './raw-path-search.js';
 import { RawAuthorityState } from './raw-authority-state.js';
-import { RawGraphStorage, resetRawGraphTable } from './raw-graph.js';
+import { RawGraph, RawGraphStorage, resetRawGraphTable } from './raw-graph.js';
+import { GRAPH_RECOVERY } from './graph.js';
+import { RawSquidNeighbors } from './raw-squid-neighbors.js';
+import { SquidDeletionState } from './squid-destroy-lifecycle.js';
 import { createRawIslandStorage, resetRawIslandRecords } from './raw-island-runtime.js';
 import { RawProcessHostStorage } from './raw-process-host-storage.js';
 import { RawStateSidLists } from './raw-state-sid-lists.js';
@@ -101,6 +105,9 @@ export class RawSurfaceStorage {
     // 첫 Host/공통 삭제기 전에 보관한 실제 장기 선택/해제 함수와 지연 공통 삭제기다.
     #processDevices = null;
     #baseDestroy = null;
+    // 같은 실제 Graph 물리·현재 TYPE/프레임을 빌리는 장기 실행기 두 개다. World 대여가 객체를 바꾸지 않는다.
+    #graphRuntime = null;
+    #neighbors = null;
     // 실제 Client SP/editor/표시/지갑 장치와 같은 장기 보상 상태/실행기, 현재 물리의 순수 가상 조회기다.
     #rewardDevices = null;
     #rewardState = new SquidRewardState();
@@ -140,10 +147,10 @@ export class RawSurfaceStorage {
         this.#gameAux = gameAux ?? new GameAuxState();
         this.#source = source;
         this.types = types.map((type) => ({ ...type }));
-        this.frames = frames.slice();
+        this.frames = frames.map(table => new FrameCodeTable(table.codes));
         this.shapes = shapes.slice();
         // 같은 타입의 실제 프레임 코드만 최초 보관한다.
-        this.codes = this.frames.map((table) => table.codes.slice());
+        this.codes = this.frames.map((table) => table.codes.map(code => ({ ...code })));
         const authorityRef = this.#authority;
         const serverOwner = { get value() { return authorityRef.server; }, set value(next) { authorityRef.server = next; } };
         this.pool = new SidPool(POOL_CAPACITY, { server: true, serverOwner });
@@ -167,7 +174,11 @@ export class RawSurfaceStorage {
         // 공장·후처리·소유자가 World 반납 뒤에도 같은 깊이/생산 장부 주소를 사용한다.
         this.postPopState = new SquidPostPopState();
         this.postPopState.bindTotalMade(this.totalMade);
+        // Graph 분할/공통 삭제가 함께 빌리는 실제 장기 선택·분할·손실 상태다.
+        this.deletionState = new SquidDeletionState();
         const aux = this.#gameAux;
+        this.deletionState.sharedLostX = { get value() { return aux.lostX; }, set value(value) { aux.lostX = value; } };
+        this.deletionState.sharedLostY = { get value() { return aux.lostY; }, set value(value) { aux.lostY = value; } };
         this.postPopState.bindTotalCost({ get value() { return aux.totalCost; }, set value(value) { aux.totalCost = value; } });
         this.postPopState.bindProviders(this.sidLists.providers);
         this.postPopState.bindFactories(this.sidLists.factories);
@@ -242,6 +253,31 @@ export class RawSurfaceStorage {
     // Client 자산 정체성이다(독립 raw 검사에서는 null). (2026-11-11 WB04-E298)
     get source() {
         return this.#source;
+    }
+
+    // 같은 255행/4096DWORD·Pool/Hash/spot과 현재 TYPE·전역을 빌리는 한 Graph 실행기다. 최초 조회는 물리를 초기화하지 않는다.
+    get graphRuntime() {
+        if (!this.#graphRuntime) {
+            const graph = new RawGraph(this.pool, this.hash, this.spots, this.types, this.codes, { storage: this.graph, recovery: GRAPH_RECOVERY.fullPool });
+            graph.bindCurrentTypes(this.types);
+            graph.bindDiagnostics({ checking: () => this.checking(), assertion: (expression, file, line) => this.assertDisplay(expression, file, line) });
+            graph.bindTrace((level, text) => this.traceGraph(level, text));
+            graph.bindDetachState(() => this.postPopState.graphsEnabled, () => this.deletionState.rebuildGraph);
+            graph.bindClock(() => this.readGraphClock());
+            this.#graphRuntime = graph;
+        }
+        return this.#graphRuntime;
+    }
+
+    // 현재 프레임은 최초 조회 때 값으로 보관하고 현재 TYPE 발자국만 같은 장기 배열에서 읽는다.
+    get neighbors() {
+        if (!this.#neighbors) {
+            const frames = this.frames.map(table => table.codes.map(code => ({ ...code })));
+            const neighbors = new RawSquidNeighbors(this.pool, this.hash, this.spots, this.types, frames);
+            neighbors.bindCurrentTypes(this.types);
+            this.#neighbors = neighbors;
+        }
+        return this.#neighbors;
     }
 
     // 사용: bindProcessDevices({ selected, clearSelection }). 최초 Native 장치만 값으로 보관하고 선택·삭제를 실행하지 않는다.
@@ -688,6 +724,12 @@ export class RawSurfaceStorage {
         this.sidLists.prepareGeneralWorld();
         // 일반 대여의 새 값 대입만 호환한다. 준비 대여/반납은 현재 공장 깊이·owner 목록을 보존한다.
         this.postPopState.resetForGeneralWorld();
+        // CPP의 같은 주소에 대한 fresh 값 대입만 복원한다. 현재 손실 좌표의 GameAux owner는 그대로 빌린다.
+        const aux = this.#gameAux;
+        Object.assign(this.deletionState, new SquidDeletionState(), {
+            sharedLostX: { get value() { return aux.lostX; }, set value(value) { aux.lostX = value; } },
+            sharedLostY: { get value() { return aux.lostY; }, set value(value) { aux.lostY = value; } },
+        });
         // 기존 일반 World 의 새 장부 3×256 전체 0 의미만 유지한다(Native 의 각 255칸 부분 reset 과 구별).
         this.totalMade.localCounts.fill(0);
         this.totalMade.localSecondaryCounts.fill(0);

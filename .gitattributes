@@ -3204,3 +3204,11 @@ elecpj/tools/deletion-lists-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/deletion-lists.test.mjs text eol=lf
 elecpj/tests/fixtures/deletion-lists-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/deletion-lists-cpp-20261206.tsv.json text eol=lf
+
+# E1813 장기 공간 실행기 관측/출처의 BYTE를 LF로 고정한다.
+elecpj/tools/surface-spatial-probe.cpp text eol=lf
+elecpj/tools/surface-spatial-oracle.mjs text eol=lf
+elecpj/tools/surface-spatial-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/surface-spatial.test.mjs text eol=lf
+elecpj/tests/fixtures/surface-spatial-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/surface-spatial-cpp-20261206.tsv.json text eol=lf
