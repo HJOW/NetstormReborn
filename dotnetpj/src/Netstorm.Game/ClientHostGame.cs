@@ -423,7 +423,7 @@ public sealed partial class ClientHostGame : Game
         InitializeNativeChatReceive();
         InstallClientPacketDispatch();
         _menuInput = new HostMenuInput(_mainMenu, _htmlWindows, _htmlFactory, _driver.Input, _scriptStrings,
-            () => _menuDirty = true, action => throw new InvalidOperationException("메뉴 상위 명령 미연결: " + action));
+            () => _menuDirty = true, DispatchNativeMainMenuCommand);
         // Warning 명령은 같은 장기 메시지 게시판과 실제 문자열 고리를 사용한다.
         _menuInput.ScriptWarning = text => { if (text is null) NativeWarnings.AddNull(); else NativeWarnings.Add(text); };
         _menuInput.BindNativeIntro(_localState.State);

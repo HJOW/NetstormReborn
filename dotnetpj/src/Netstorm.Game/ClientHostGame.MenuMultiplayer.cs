@@ -1,0 +1,56 @@
+using System.Buffers.Binary;
+
+// 메뉴 입력에서 메타 접속·로컬 검색 State를 시작하는 실제 Game 부모다.
+namespace Netstorm.Client.Host;
+
+/// <summary>메인 메뉴 멀티플레이어 입력의 실제 다음 State 예약이다.</summary>
+/// <remarks>
+/// 사용법: 메인 메뉴 Multiplayer 버튼의 상위 명령이 실제 메뉴 입력 Tick에서 이 부모로 전달되면,
+/// 원본 로컬 서버 선택 예약(next19·현재+0x40 0·현재+0x44 0xffffffff)만 다음 State 블록에 쓰고 프레임 Poll이 실제 분배로 소비한다.
+/// 근거: cpppj app/main.cpp의 test-local-server-search(UI script local 인자)가 같은 예약을 수행하고,
+/// State19 본체(ClientNativeMetaState)가 현재+0x40·+0x44로 25(메타)·34(현지 검색)·21(메타 접속)을 가른다.
+/// 10.78의 포트(Fort) 우선 멀티플레이어 흐름 대신 11.01 TCP/IP 로컬 전용 방향으로 메뉴에서 직접 검색을 시작한다.
+/// 전투 예약(1a next7·1b current7)과 실행 중 월드를 덮어쓰지 않으며, R11 별도 PC 통신과 서버 발견(36) 이후는 후속이다.
+/// 2026-12-07 1.813에서 H-1f3a3b5(b5)용으로 추가했다.
+/// </remarks>
+public sealed partial class ClientHostGame
+{
+    /// <summary>원본 로컬 서버 선택 예약을 실제 다음 State 블록에 쓴다.</summary>
+    /// <remarks>
+    /// 다음 예약이 남아 있으면(전투 시작 등) 덮어쓰지 않고 명시 실패한다.
+    /// 실행 중인 월드가 있으면 메뉴 맥락이 아니므로 명시 실패한다.
+    /// 게임 내 메뉴 UI가 생기면 그 경로에서 다시 허용할 수 있다.
+    /// </remarks>
+    public void RequestNativeLocalServerSelection()
+    {
+        if (_missionSession is not null)
+            throw new InvalidOperationException("로컬 검색 시작의 실제 메뉴 맥락 없음");
+        var next = _localState.State.Next.Span;
+        if (BinaryPrimitives.ReadUInt32LittleEndian(next) != 0)
+            throw new InvalidOperationException("로컬 검색 예약 앞의 실제 다음 State 잔존");
+        BinaryPrimitives.WriteUInt32LittleEndian(next, 19);
+        BinaryPrimitives.WriteUInt32LittleEndian(next[0x40..], 0);
+        BinaryPrimitives.WriteUInt32LittleEndian(next[0x44..], uint.MaxValue);
+    }
+
+    /// <summary>상위 메뉴 명령을 실제 Game 동작에 연결한다.</summary>
+    /// <param name="action">현재 메뉴·HTML에서 선택한 실제 원본 명령과 인자다.</param>
+    /// <remarks>
+    /// 사용법: HostMenuInput의 처리되지 않은 상위 명령(_unhandled) 자리에 연결한다.
+    /// Tell·Menu·팝업·편집 등 기존 분기는 먼저 소비되므로 여기에는 Multiplayer 같은 상위 명령만 도달한다.
+    /// 원본 10.78 메인 버튼은 일반 Connect(0x020000c4) y0의 포트 우선 경로를 쓰지만,
+    /// 11.01은 공식 서버가 없어 메뉴에서 로컬 검색을 직접 시작한다.
+    /// 모르는 명령은 기존처럼 명시 실패한다.
+    /// 2026-12-07 1.813에서 H-1f3a3b5(b5)용으로 추가했다.
+    /// </remarks>
+    public void DispatchNativeMainMenuCommand(MainMenuAction action)
+    {
+        if (string.Equals(action.Command, "Multiplayer", StringComparison.OrdinalIgnoreCase))
+        {
+            RequestNativeLocalServerSelection();
+            return;
+        }
+
+        throw new InvalidOperationException("메뉴 상위 명령 미연결: " + action);
+    }
+}

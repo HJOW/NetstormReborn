@@ -708,7 +708,7 @@ public sealed class HostStartupSceneTests
             Assert.NotEqual(0U, menu.Route(new(InputCode.LeftButton, x, y)));
             Assert.NotEqual(0U, menu.Route(new(InputCode.LeftButton | InputCode.Release, x, y)));
         }
-        Assert.Equal(new MainMenuAction[] { new("Tell", "UCampaign"), new("Tell", "NotImplemented"), new("Tell", "Demoville"),
+        Assert.Equal(new MainMenuAction[] { new("Tell", "UCampaign"), new("Multiplayer", ""), new("Tell", "Demoville"),
             new("Menu", "help"), new("AskEditFort", "0"), new("Tell", "Credits"), new("Menu", "options"), new("RequestQuitApp", "0") }, actions);
         Assert.Equal(8, sounds);
         // 버튼 밖에서 떼면 캡처를 풀고 명령은 발생하지 않는다.
