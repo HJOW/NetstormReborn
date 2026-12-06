@@ -3051,3 +3051,11 @@ elecpj/tools/native-login-receivers-probe.cpp -text whitespace=blank-at-eol,blan
 elecpj/tools/native-login-receivers-oracle.mjs text eol=lf
 elecpj/tools/native-login-receivers-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-login-packet-receivers.test.mjs text eol=lf
+
+# E1791 메타67h 관측 자료와 실제 컴파일/독립 입력 BYTE의 줄바꿈을 고정한다.
+elecpj/tests/fixtures/native-meta-battle-options-cpp-20261206.tsv.gz -text
+elecpj/tests/fixtures/native-meta-battle-options-cpp-20261206.tsv.gz.json text eol=lf
+elecpj/tools/native-meta-battle-options-probe.cpp text eol=lf
+elecpj/tools/native-meta-battle-options-oracle.mjs text eol=lf
+elecpj/tools/native-meta-battle-options-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-meta-battle-options-support.mjs text eol=lf

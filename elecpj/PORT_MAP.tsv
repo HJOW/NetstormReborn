@@ -68,7 +68,7 @@ cpppj/src/client/NativeJoinTestBattle.cpp	mp	src/network/native-join-test-battle
 cpppj/src/client/NativeLocalServerLaunch.cpp	mp	elecpj/src/network/local-server-launch.js;elecpj/src/network/meta-connection-runtime.js	dcf0013e7a637bc1a0d05f33c0fd8d226d7eb08e	adapt	[exclude-mp]; E1720 EL-9c2: State37 원문 여섯 후보/부분 쓰기 CPP18관측. 제품은 외부 R.exe 식별/실행 대신 보호 main LocalRootService의 실제 준비/실패를 기다린다. 실패/Client 폐기/현재 상태 교체 시 다음38을 쓰지 않는다. 게임 검색 UI는 EL-9c3에 남음.
 cpppj/src/client/NativeMetaBattleCreate.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaBattleDescription.cpp	mp			todo	[exclude-mp]
-cpppj/src/client/NativeMetaBattleOptions.cpp	mp			todo	[exclude-mp]
+cpppj/src/client/NativeMetaBattleOptions.cpp	mp	src/network/native-meta-battle-options.js	d20f510c80dd758dd3e93f58fe0824b5d0e2e821	port	[exclude-mp] E1791 c3b2a: 실제 현재 CS의 전투/자기 기록 캡처·160포함상한/master·음향 뒤 현재 길이/필드와 DWORD/남은 BYTE·조건부 NSInfo를 이식. 공개 CPP39사례의 이전/현재 각21328BYTE·packet/trace/부분 실패·current교체/겹침 전체 일치. Node26 관련53·Node22 집중40·웹9·양쪽 lint 통과. 장기 Client67h 공통 부모/제품 등록은 c3b2b/3에 남음. docs/elecpj-native-meta-battle-options-1791-20261206.md
 cpppj/src/client/NativeMetaBattleRemove.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaConnectedState.cpp	mp			todo	[exclude-mp]
 cpppj/src/client/NativeMetaDisplay.cpp	mp			todo	[exclude-mp]

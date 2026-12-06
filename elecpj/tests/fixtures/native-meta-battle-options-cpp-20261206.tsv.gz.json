@@ -1,0 +1,21 @@
+{
+  "kind": "CPP actual public NativeMetaBattleOptions, full prior/current21328BYTE CS, packet/callback overlap and partial failure",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "cases": 39,
+  "sha256": "ec6b40e9cfb1f101358b0c23364e40222d34c89b503657dda4d4237439a109cb",
+  "rawSha256": "f56e15f0ea7e024d65356dd08966ac9f3adc075b08154da9bd70dc0569ddc04d",
+  "rawBytes": 3174472,
+  "executableSha256": "d01e37fe175cf5177fa70c842497390be79cda2b843a11c36ab95fb351a160b2",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/NativeMetaBattleOptions.cpp": "6cbf310aeb710a7047c85547b147f5673c654150f73996fa31b5d7b80ff8fde4",
+    "cpppj/src/client/ClientChallengeGlobals.cpp": "332c2ee4994e4785ae56f41a63db5da834afd4bb7950d8caae4c5d2ec2d1bfe1",
+    "cpppj/src/client/ClientChallengeGlobals.h": "1fd10e1ac9fb83c73f93b29683d553f5d0651d07fdf9f36765a17076a45fe74c",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/native-meta-battle-options-probe.cpp": "5e53f7732b344398995fae9a18f413cb627c37f64c3b461d1095ee36cc456b01",
+    "elecpj/tools/native-meta-battle-options-oracle.mjs": "6a7d786411b423a49023062f43906f1eba990d4e6797c0d55d731fa3033735a9",
+    "elecpj/tools/native-meta-battle-options-oracle/CMakeLists.txt": "601463e8554ed70af93ef6f66a8ddfef1c64d2f4e87ad2cdaa96c9901defe862",
+    "elecpj/tests/native-meta-battle-options-support.mjs": "551236b8b34afaf66430218b9b86b005754397bc23c1913c39f96d37c3155b11"
+  }
+}
