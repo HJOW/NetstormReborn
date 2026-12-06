@@ -177,4 +177,40 @@ public sealed class ClientMetaPointerInputTests
         ClientMetaPointerInput.DispatchMetaMoveMode(evt, 5, 9, (x, y) => ((float)x, (float)y), (e, force) => { forces.Add(force); return 0; }, (sid, force) => { }, (code, x, y) => { }, (x, y, move) => { }, (sid, point) => { });
         Assert.Equal([0u], forces);
     }
+
+    /// <summary>모드1 객체 있음은 취득·선택 음향 뒤 강조를 끈다.</summary>
+    [Fact]
+    public void DispatchMetaModeOne_PicksTakesPlaysAndClearsHighlight()
+    {
+        var evt = new InputEvent(0x00010000u, 100, 200);
+        List<(uint Sid, uint Flags)> takes = [];
+        List<(string Name, uint Loop, int Volume, int Pan, uint Priority, int Limit)> plays = [];
+        List<uint> highlights = [];
+        bool handled = ClientMetaPointerInput.DispatchMetaModeOne(evt, e => { Assert.Equal(evt, e); return 12; }, (sid, flags) => takes.Add((sid, flags)), (name, loop, volume, pan, priority, limit) => plays.Add((name, loop, volume, pan, priority, limit)), highlights.Add);
+        Assert.True(handled);
+        Assert.Equal([(12u, 0u)], takes);
+        Assert.Single(plays);
+        Assert.Equal("selectTab.wav", plays[0].Name);
+        Assert.Equal(0u, plays[0].Loop);
+        Assert.Equal(0, plays[0].Volume);
+        Assert.Equal(0, plays[0].Pan);
+        Assert.Equal(0u, plays[0].Priority);
+        Assert.Equal(0, plays[0].Limit);
+        Assert.Equal([0u], highlights);
+    }
+
+    /// <summary>모드1 빈 곳은 강조만 끈다.</summary>
+    [Fact]
+    public void DispatchMetaModeOne_EmptySkipsTakeAndPlay()
+    {
+        var evt = new InputEvent(0x00010000u, 10, 20);
+        int takes = 0;
+        int plays = 0;
+        List<uint> highlights = [];
+        bool handled = ClientMetaPointerInput.DispatchMetaModeOne(evt, _ => 0, (sid, flags) => takes++, (name, loop, volume, pan, priority, limit) => plays++, highlights.Add);
+        Assert.True(handled);
+        Assert.Equal(0, takes);
+        Assert.Equal(0, plays);
+        Assert.Equal([0u], highlights);
+    }
 }

@@ -105,6 +105,31 @@ public static class ClientMetaPointerInput
         return true;
     }
 
+    /// <summary>원문 모드1의 조각 줍기 분배다.</summary>
+    /// <param name="evt">이번 클릭 사건이다.</param>
+    /// <param name="pick">강제 0으로 고정한 실제 객체 선택이다.</param>
+    /// <param name="take">같은 세션 커서의 실제 조각 취득이다.</param>
+    /// <param name="play">현재 월드 음향의 실제 이름 재생이다.</param>
+    /// <param name="highlight">현재 강조 모드 쓰기다.</param>
+    /// <returns>모드1은 항상 소비하므로 참이다.</returns>
+    /// <remarks>사용법은 선택 모드가 1일 때 호출한다. 객체가 있을 때만 취득·선택 음향을 재생하고 강조는 항상 끈다. cpppj client/ClientMetaPointerInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    public static bool DispatchMetaModeOne(InputEvent evt, Func<InputEvent, uint> pick, Action<uint, uint> take, Action<string, uint, int, int, uint, int> play, Action<uint> highlight)
+    {
+        ArgumentNullException.ThrowIfNull(pick);
+        ArgumentNullException.ThrowIfNull(take);
+        ArgumentNullException.ThrowIfNull(play);
+        ArgumentNullException.ThrowIfNull(highlight);
+        uint sid = pick(evt);
+        if (sid != 0)
+        {
+            take(sid, 0);
+            play("selectTab.wav", 0, 0, 0, 0, 0);
+        }
+
+        highlight(0);
+        return true;
+    }
+
     /// <summary>원문 Poll의 현재 이동 강조·실제 활성 커서 갱신이다.</summary>
     /// <param name="pointer">현재 폴링 사건이다.</param>
     /// <param name="lockDepth">조각을 든 깊이이며 0이면 미리보기가 없다.</param>
