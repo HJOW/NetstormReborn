@@ -1,0 +1,121 @@
+// 메타 포인터 Poll·모드6 분배가 원문 순서와 FIFO 규격을 지키는지 창 없이 검증한다.
+using Netstorm.Client.Display;
+using Netstorm.Client.Input;
+using Netstorm.Core.Original;
+
+namespace Netstorm.Client.Tests;
+
+// 같은 실제 역투영·FIFO·강조 갈고리를 빌리는 메타 포인터 Poll·모드6 집중 검사다.
+public sealed class ClientMetaPointerInputTests
+{
+    /// <summary>원문 Pack의 기본 포장을 고정한다.</summary>
+    [Fact]
+    public void PackMetaSail_PacksHighLowWords()
+    {
+        Assert.Equal(0u, ClientMetaPointerInput.PackMetaSail(0, 0));
+        Assert.Equal(unchecked((1u << 16) | 2u), ClientMetaPointerInput.PackMetaSail(1, 2));
+    }
+
+    /// <summary>원문 Ftol의 음수·비유한 하위 DWORD를 고정한다.</summary>
+    [Fact]
+    public void PackMetaSail_NegativeAndNonFinite()
+    {
+        Assert.Equal(0xffffffffu, ClientMetaPointerInput.PackMetaSail(-1, -1));
+        Assert.Equal(0u, ClientMetaPointerInput.PackMetaSail(float.NaN, float.PositiveInfinity));
+    }
+
+    /// <summary>원문 Inside의 왼쪽 포함·오른쪽 제외 경계를 고정한다.</summary>
+    [Fact]
+    public void IsInsideMetaView_UsesLeftClosedRightOpen()
+    {
+        var view = new ScreenRect(10, 20, 110, 120);
+        Assert.True(ClientMetaPointerInput.IsInsideMetaView(view, 10, 20));
+        Assert.True(ClientMetaPointerInput.IsInsideMetaView(view, 109, 119));
+        Assert.False(ClientMetaPointerInput.IsInsideMetaView(view, 110, 20));
+        Assert.False(ClientMetaPointerInput.IsInsideMetaView(view, 10, 120));
+        Assert.False(ClientMetaPointerInput.IsInsideMetaView(view, 9, 20));
+    }
+
+    /// <summary>모드6 영역 안은 사건 좌표를 포장해 x=0·y=값으로 예약하고 강조를 끈다.</summary>
+    [Fact]
+    public void DispatchMetaModeSix_InsideQueuesSailAndClearsHighlight()
+    {
+        var view = new ScreenRect(0, 0, 1024, 768);
+        var evt = new InputEvent(0x00010000u, 100, 200);
+        List<(uint Code, int X, int Y)> queued = [];
+        List<uint> highlights = [];
+        bool handled = ClientMetaPointerInput.DispatchMetaModeSix(evt, view, 100, 200, (x, y) => ((float)x, (float)y), (code, x, y) => queued.Add((code, x, y)), highlights.Add);
+        Assert.True(handled);
+        uint expected = ClientMetaPointerInput.PackMetaSail(100, 200);
+        Assert.Single(queued);
+        Assert.Equal(ClientMetaPointerInput.MetaSailPositionCommand, queued[0].Code);
+        Assert.Equal(0, queued[0].X);
+        Assert.Equal(unchecked((int)expected), queued[0].Y);
+        Assert.Equal([0u], highlights);
+    }
+
+    /// <summary>모드6 영역 밖은 예약·강조 없이 소비만 한다.</summary>
+    [Fact]
+    public void DispatchMetaModeSix_OutsideSkipsQueueButConsumes()
+    {
+        var view = new ScreenRect(0, 0, 100, 100);
+        var evt = new InputEvent(0x00010000u, 500, 500);
+        List<(uint Code, int X, int Y)> queued = [];
+        List<uint> highlights = [];
+        bool handled = ClientMetaPointerInput.DispatchMetaModeSix(evt, view, 500, 500, (x, y) => ((float)x, (float)y), (code, x, y) => queued.Add((code, x, y)), highlights.Add);
+        Assert.True(handled);
+        Assert.Empty(queued);
+        Assert.Empty(highlights);
+    }
+
+    /// <summary>Poll 창 밖은 커서·강조를 건드리지 않는다.</summary>
+    [Fact]
+    public void PollMetaPointer_OutsideDoesNothing()
+    {
+        int updates = 0;
+        int highlights = 0;
+        ClientMetaPointerInput.PollMetaPointer(new InputEvent(InputCode.Outside, 10, 20), 1, 2, 7, 10, 20, (x, y) => updates++, (x, y) => ((float)x, (float)y), (sid, point, force) => highlights++);
+        Assert.Equal(0, updates);
+        Assert.Equal(0, highlights);
+    }
+
+    /// <summary>Poll 잠금 해제는 포인터 좌표로 커서만 갱신한다.</summary>
+    [Fact]
+    public void PollMetaPointer_UnlockedUpdatesCursorOnly()
+    {
+        List<(int X, int Y)> updates = [];
+        int highlights = 0;
+        ClientMetaPointerInput.PollMetaPointer(new InputEvent(0u, 30, 40), 0, 2, 7, 0, 0, (x, y) => updates.Add((x, y)), (x, y) => ((float)x, (float)y), (sid, point, force) => highlights++);
+        Assert.Equal([(30, 40)], updates);
+        Assert.Equal(0, highlights);
+    }
+
+    /// <summary>Poll 모드2·5는 폴링 좌표를 절삭해 같은 선택 강조를 호출한다.</summary>
+    [Theory]
+    [InlineData(2)]
+    [InlineData(5)]
+    public void PollMetaPointer_LockedSelectionModeHighlightsTruncatedPoint(int mode)
+    {
+        List<(uint Sid, RawPathPoint Point, uint Force)> highlights = [];
+        int updates = 0;
+        ClientMetaPointerInput.PollMetaPointer(new InputEvent(0u, 0, 0), 1, mode, 9, 100, 111, (x, y) => updates++, (x, y) => ((float)x * 2, (float)y * 2), (sid, point, force) => highlights.Add((sid, point, force)));
+        Assert.Equal(0, updates);
+        Assert.Single(highlights);
+        Assert.Equal(9u, highlights[0].Sid);
+        Assert.Equal(0u, highlights[0].Force);
+        (float expectedX, float expectedY) = RawCursorPosition.TruncatePoint(200, 222);
+        Assert.Equal(expectedX, highlights[0].Point.X);
+        Assert.Equal(expectedY, highlights[0].Point.Y);
+    }
+
+    /// <summary>Poll 잠금 중 모드1은 강조하지 않는다.</summary>
+    [Fact]
+    public void PollMetaPointer_LockedOtherModeDoesNothing()
+    {
+        int updates = 0;
+        int highlights = 0;
+        ClientMetaPointerInput.PollMetaPointer(new InputEvent(0u, 0, 0), 1, 1, 9, 100, 111, (x, y) => updates++, (x, y) => ((float)x, (float)y), (sid, point, force) => highlights++);
+        Assert.Equal(0, updates);
+        Assert.Equal(0, highlights);
+    }
+}
