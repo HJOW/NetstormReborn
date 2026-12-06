@@ -22,6 +22,9 @@ export class GumpFormHost {
     #destroy;
     #notice;
     #fallback;
+    // Native가 빌린 현재 TYPE getter와 실제 현재 클래스의 가상 삭제 함수다.
+    #currentType = null;
+    #virtualDestroy = null;
 
     // 생성/삭제와 같은 풀, 판본 크기(188)의 TYPE 표만 받는다(표는 크기 확인용이며 현재 TYPE 은 공장이 읽는다).
     constructor(pool, factory, types, destroy, { notice = null, fallback = {} } = {}) {
@@ -31,17 +34,26 @@ export class GumpFormHost {
         this.#factory = factory;
         this.#destroy = destroy;
         this.#notice = notice;
-        this.#fallback = fallback ?? {};
+        this.#fallback = { ...(fallback ?? {}) };
     }
+
+    // 같은 Client의 현재 전체 TYPE와 실제 가상 삭제를 빌린다. 등록은 TYPE 조회/삭제/공장 초기화를 실행하지 않는다.
+    bindCurrent(type, destroy) {
+        if (typeof type !== 'function' || typeof destroy !== 'function') throw new TypeError('Native Gump의 실제 PATCH 현재 TYPE/가상 삭제 필요');
+        this.#currentType = type; this.#virtualDestroy = destroy;
+    }
+
+    // 독립 typed는 기존3이며 Native는 소비 시점의 전체 현재 DWORD다.
+    currentType() { return this.#currentType ? this.#currentType() >>> 0 : GUMP_FORM_TYPE; }
 
     // 같은 풀인지 확인하기 위한 실제 풀이다.
     get pool() { return this.#pool; }
 
-    // 메뉴의 Form(type, flags)을 같은 공장의 현재 TYPE 3 생성자로 만든다(부모/소유 ID 는 쓰지 않음).
-    create(flags = 2) { return this.#factory.createGumpForm(flags); }
+    // Native는 현재 전체 TYPE을, 독립 typed는 기존 TYPE3 공장을 선택한다. 생성 자체는 부모/소유 ID를 쓰지 않는다.
+    create(flags = 2) { return this.#currentType ? this.#factory.create(this.currentType(), flags) : this.#factory.createGumpForm(flags); }
 
     // 서버/예측 번호를 수신한다. 사용 중이면 Form Unpop 뒤 소유 ID/payload 를 유지한다.
-    take(form) { return this.#factory.take(GUMP_FORM_TYPE, form); }
+    take(form) { return this.#factory.take(this.currentType(), form); }
 
     // 사용 중/dead 는 현재 Gump VT, 반납된 슬롯은 TYPE 기록(3)으로 판정한다.
     isGumpForm(form) {
@@ -52,7 +64,7 @@ export class GumpFormHost {
         return ((raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0) === SQUID_FORM_VTABLES.gump;
     }
 
-    // 삭제 중 dead 는 허용하고 반납된 슬롯의 필드 접근은 거부한다.
+    // 독립 typed의 필드 검사다. dead는 허용하고 반납 슬롯은 거부한다. Native의 원시 필드 진입은 이 검사를 사용하지 않는다.
     #form(form) {
         if (!this.isGumpForm(form) || (this.#pool.slot(form)[STATE] & FREE)) throw new Error('GumpForm 슬롯 상태 오류');
         return this.#pool.slot(form);
@@ -60,21 +72,21 @@ export class GumpFormHost {
 
     // +18 소유 ID DWORD 전체를 읽는다.
     owner(form) {
-        const raw = this.#form(form);
+        const raw = this.#currentType ? this.#pool.slot(form) : this.#form(form);
         return (raw[OWNER] | (raw[OWNER + 1] << 8) | (raw[OWNER + 2] << 16) | (raw[OWNER + 3] << 24)) >>> 0;
     }
 
     // Form +16 부모 WORD 를 읽는다.
     parent(form) {
-        const raw = this.#form(form);
+        const raw = this.#currentType ? this.#pool.slot(form) : this.#form(form);
         return raw[PARENT] | (raw[PARENT + 1] << 8);
     }
 
     // 004644e0: 소유 ID DWORD 를 쓴다(부착 전에도 허용, 옆 필드 보존).
     setOwner(form, owner) {
         if (!Number.isInteger(owner) || owner < 0 || owner > 0xffffffff) throw new RangeError('Gump 소유 ID 는 DWORD 여야 합니다.');
-        this.#form(form);
-        const raw = this.#pool.allocated(form);
+        if (!this.#currentType) this.#form(form);
+        const raw = this.#currentType ? this.#pool.physical(form) : this.#pool.allocated(form);
         // 네 바이트만 낮은 순서로 쓴다.
         for (let index = 0; index < 4; index += 1) raw[OWNER + index] = (owner >>> (index * 8)) & 0xff;
     }
@@ -96,6 +108,7 @@ export class GumpFormHost {
 
     // 가상 +0x10: 공통 삭제→실제 Unpop→SID 반납이다.
     destroy(form, flags = 0) {
+        if (this.#virtualDestroy) { const selected = this.#virtualDestroy; selected(form, flags >>> 0); return; }
         if (!this.isGumpForm(form)) throw new Error('GumpForm 삭제 타입 오류');
         this.#destroy.destroy(form, flags, this.hooks());
     }
@@ -105,6 +118,8 @@ export class GumpFormHost {
         const fallback = this.#fallback;
         return {
             selected: typeof fallback.selected === 'function' ? fallback.selected : () => 0,
+            // 최초 fallback의 실제 전체 선택 DWORD를 공통 삭제까지 전달한다.
+            ...(typeof fallback.selectedRaw === 'function' ? { selectedRaw: fallback.selectedRaw } : {}),
             // GumpForm 만 여기서 해제한다.
             unpopForm: (sid) => {
                 if (this.isGumpForm(sid)) {

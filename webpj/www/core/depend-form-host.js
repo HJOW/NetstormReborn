@@ -11,6 +11,7 @@ import { SquidForms } from './squid-forms.js';
 import { SquidFactory } from './squid-factory.js';
 import { SQUID_FORM_VTABLES } from './squid-vtables.js';
 import { SQUID_DESTROY_EFFECT } from './squid-destroy.js';
+import { commonContainedParent } from './squid-contained-unpop.js';
 
 // 원문 진단 파일 이름이다(10.78). (2026-11-06 WB04-D5a)
 const SQUID_CPP = '\\Ns\\O\\Squid.cpp';
@@ -81,6 +82,8 @@ export class DependFormHost {
     #creationAssertion = null;
     // Native 연결의 FormFinder 시작 진단이다(null 이면 독립 오류 계약). (2026-11-22 WB04-E1217)
     #beforeFind = null;
+    // Native만 현재 상대 VT의 실제 가상 삭제를 선택한다. 기존 typed 진단 대여와 구분한다.
+    #virtualDestroy = null;
 
     // 다른 풀의 삭제기를 거부한다.
     constructor(pool, destroy, { notice = null, fallback = {}, transmit = null } = {}) {
@@ -88,7 +91,7 @@ export class DependFormHost {
         this.#pool = pool;
         this.#destroy = destroy;
         this.#notice = notice;
-        this.#fallback = fallback ?? {};
+        this.#fallback = { ...(fallback ?? {}) };
         this.#transmit = transmit;
         this.#forms = new SquidForms(pool, { transmit });
     }
@@ -109,6 +112,12 @@ export class DependFormHost {
         this.#factory = factory;
         this.#dependType = dependType;
         this.#creationAssertion = assertion;
+    }
+
+    // 실제 현재 가상 삭제/검색 시작 진단을 값으로 보관한다. 등록은 슬롯/현재 TYPE/공장을 조회하거나 바꾸지 않는다.
+    bindVirtualDestroy(destroy, beforeFind) {
+        if (typeof destroy !== 'function' || typeof beforeFind !== 'function') throw new TypeError('Native Depend의 실제 가상 삭제/검색 진단 미연결');
+        this.#virtualDestroy = destroy; this.#beforeFind = beforeFind;
     }
 
     // 실제 World(원문 Native)가 연결하면 조회/제거/통지가 원문 진단을 표시하고 계속한다. beforeFind(parent)는 FormFinder 시작 진단(Squidfinder.cpp 0x158)이다. 연결하지 않은 독립 입력은 기존 오류 계약을 유지한다. (2026-11-22 WB04-E1217)
@@ -196,11 +205,11 @@ export class DependFormHost {
         return { watchedForm: object(pair.watched), watcherForm: object(pair.watcher) };
     }
 
-    // +18 watcherForm 의 Form 부모(상대 watcher 부모)를 읽는다. +18 이 0 이면 0 이다.
+    // +18이0이면0이다. Native는 상대 현재 VT의 실제 부모 getter를, 독립 typed는 기존 Form 부모 검사를 선택한다.
     watcher(form) {
-        this.#form(form);
+        if (!this.#virtualDestroy) this.#form(form);
         const partner = word(this.#pool.slot(form), WATCHER);
-        return partner ? this.#forms.parent(partner) : 0;
+        return partner ? (this.#virtualDestroy ? commonContainedParent(this.#pool, partner) : this.#forms.parent(partner)) : 0;
     }
 
     // watched 의 체인에서 현재 Depend TYPE 이고 상대 부모가 watcher 인 첫 Form 이 있는지 본다(free/dead/void 필터 없음). Native 연결에서는 범위 확인 대신 FormFinder 시작 진단을 먼저 표시한다.
@@ -215,7 +224,7 @@ export class DependFormHost {
             if (current >= pool.capacity || visited.has(current)) throw new Error('DependForm 조회 체인 손상');
             visited.add(current);
             const next = word(pool.slot(current), NEXT);
-            if (pool.slot(current)[TYPE] === this.#currentDependType() && this.watcher(current) === watcher) return true;
+            if ((!this.#virtualDestroy || pool.slot(current)[TYPE] < FIRST_ASSET_TYPE) && pool.slot(current)[TYPE] === this.#currentDependType() && this.watcher(current) === watcher) return true;
             current = next;
         }
         return false;
@@ -235,17 +244,17 @@ export class DependFormHost {
             if (current >= pool.capacity || visited.has(current)) throw new Error('DependForm 제거 체인 손상');
             visited.add(current);
             const next = word(pool.slot(current), NEXT);
-            if (pool.slot(current)[TYPE] === this.#currentDependType() && this.watcher(current) === watcher) this.destroy(current, flags);
+            if ((!this.#virtualDestroy || pool.slot(current)[TYPE] < FIRST_ASSET_TYPE) && pool.slot(current)[TYPE] === this.#currentDependType() && this.watcher(current) === watcher) this.destroy(current, flags);
             current = next;
         }
     }
 
     // 가상 +0x1c: 상대가 client 번호이거나 서버 권한이면 watcher 부모에 통지하고, 통지 뒤 watchedFid(+20)가 0 인지 다시 확인한다.
     notify(form, watched) {
-        this.#form(form);
+        if (!this.#virtualDestroy) this.#form(form);
         const partner = word(this.#pool.slot(form), WATCHER);
         if (!partner) return;
-        const parent = this.#forms.parent(partner);
+        const parent = this.#virtualDestroy ? commonContainedParent(this.#pool, partner) : this.#forms.parent(partner);
         if (partner < FIRST_SERVER_SID || this.#pool.isServer) {
             if (typeof this.#notice !== 'function') throw new Error('DependForm watcher 통지 경계 필요');
             this.#notice(parent, watched, form);
@@ -259,6 +268,7 @@ export class DependFormHost {
 
     // 가상 +0x10: 공통 삭제(상대 먼저 삭제→자신 Unpop→SID 반납)를 같은 훅으로 실행한다.
     destroy(form, flags = 0) {
+        if (this.#virtualDestroy) { const selected = this.#virtualDestroy; selected(form, flags >>> 0); return; }
         if (!this.isDependForm(form)) throw new Error('DependForm 삭제 타입 오류');
         this.#destroy.destroy(form, flags, this.hooks());
     }
@@ -268,6 +278,8 @@ export class DependFormHost {
         const fallback = this.#fallback;
         return {
             selected: typeof fallback.selected === 'function' ? fallback.selected : () => 0,
+            // 최초 fallback의 실제 전체 선택 DWORD를 공통 삭제까지 전달한다.
+            ...(typeof fallback.selectedRaw === 'function' ? { selectedRaw: fallback.selectedRaw } : {}),
             // 감시 Form 은 빌린 해제(없으면 독립 기본 해제), 그 밖은 fallback 이다.
             unpopForm: (sid) => {
                 if (this.isDependForm(sid)) {

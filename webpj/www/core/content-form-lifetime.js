@@ -111,8 +111,8 @@ export class ContentFormLifetime {
         this.#forms = forms;
         this.#destroy = destroy;
         this.#state = state;
-        this.#hooks = hooks ?? {};
-        this.#fallback = fallback ?? {};
+        this.#hooks = { ...(hooks ?? {}) };
+        this.#fallback = { ...(fallback ?? {}) };
         this.#reward = reward;
     }
 
@@ -194,6 +194,8 @@ export class ContentFormLifetime {
         const fallback = this.#fallback;
         return {
             selected: typeof fallback.selected === 'function' ? fallback.selected : () => 0,
+            // 같은 최초 fallback의 전체 선택 DWORD를 공통 삭제에 전달한다.
+            ...(typeof fallback.selectedRaw === 'function' ? { selectedRaw: fallback.selectedRaw } : {}),
             // Content 는 앞서 검증한 호스트의 실제 Unpop(부모 제거 통지 2), 그 밖은 fallback 이다.
             unpopForm: (form) => {
                 if (this.isContentForm(form)) {

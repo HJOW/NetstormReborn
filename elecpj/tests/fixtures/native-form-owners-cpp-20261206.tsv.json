@@ -1,0 +1,29 @@
+{
+  "kind": "CPP public typed/native Gump and Depend hosts/current whole TYPE and raw fields/actual factory and virtual destroy/three Form selectedRaw and value-owned hooks/all slot bytes and partial failures",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 252,
+  "sha256": "606da2239f77d184115584f87937e517071d7e67a6a634b25bb8417e6980e9a9",
+  "executableSha256": "6b0f85c0c9902095ad520eae78a635cdc01496e33361019f607d1ae15ed2a7e5",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/o/GumpFormHost.cpp": "1326f0fbc34d629bcce37e67eed99a8dd0f5277fdaa521cdd09dfa3e8b0b6a33",
+    "cpppj/src/o/GumpFormHost.h": "1d8c2f57c965cca7b0331d6c9d9812edec7b71e9dc73e4c17210e063be5e35cd",
+    "cpppj/src/o/DependFormHost.cpp": "e1797a2bd6c60b211837a5328b05e06427b207a84f3c7cc17d971ae9a89b7d12",
+    "cpppj/src/o/DependFormHost.h": "f394462caf09de38fa7ee58feebd23ce8bc546c45803586371c48e0fe98340f6",
+    "cpppj/src/o/ContentFormLifetime.cpp": "d0ec6f4bf3710255f8838adff21890469b10720a56419b1e2a72eaf2620093d6",
+    "cpppj/src/o/ContentFormLifetime.h": "6e0dcf1b2600f0d26d3059170ddb4967dd736b5a8a9314f6ab1e72edf94f283d",
+    "cpppj/src/o/ContentFormHost.cpp": "0dddc4a3edde143baca42b61e140e296d15e55ea08f89a40118ae6ea486d9b7e",
+    "cpppj/src/o/ContentFormHost.h": "e1480a368701523c8ee791d823bab5003f5b25673e45725c0cdef5cbea7a73f0",
+    "cpppj/src/o/RawSquidContainedUnpop.cpp": "252f2862f535e42016aa00a6c792af17bef75fa2e8eb5d065ec76296a6095aa8",
+    "cpppj/src/o/RawSquidDestroy.cpp": "5054efd3c642c4e4b4f83cd2afe7edbfeff9d8a3cc55c8d4f2655e5ef0827425",
+    "cpppj/src/o/SquidFactory.cpp": "f01745a0b366f7020eb35b05c4120896384f83b73109e470f0b744844de9074d",
+    "cpppj/src/o/SquidForms.cpp": "1ce5fdca376da3f456b2d932ef02f99b71f0e237e6e29b3ba765562ad999d84f",
+    "cpppj/tests/FormTypeInputs.h": "8cc8fa3cd318651a96eaa7d6e085134adff81b37d05db648224183044c16bc4b",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/native-form-owners-probe.cpp": "98cf817c0eacd32c50df1a069ed1bd8d8ece3a09c583aeae6cf3286392d0a82b",
+    "elecpj/tools/native-form-owners-oracle.mjs": "00511c4db9b34dc9e778e76a3d5078c84dab6f4cb3ebfd7a5fcdb3ccafc61178",
+    "elecpj/tools/native-form-owners-oracle/CMakeLists.txt": "989537c9eb40b69019d0066032ff4c54c4ba525df87dc107460b189a86ed179a",
+    "elecpj/tests/native-form-owners.test.mjs": "dad11cea933dd3ff4ddc717cc738c9c6be8029dcbb92f52faa020b9f8f33a129"
+  }
+}

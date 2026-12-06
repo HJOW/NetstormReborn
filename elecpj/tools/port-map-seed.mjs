@@ -47,6 +47,10 @@ const WEB_SPLIT_UNITS = [
     { cpp: 'cpppj/src/client/RawSurfaceDepend.cpp', class: 'mp' },
     { cpp: 'cpppj/src/client/RawSurfaceGump.cpp', class: 'mp' },
     { cpp: 'cpppj/src/client/RawSurfaceContent.cpp', class: 'mp' },
+    // 장기 Form 부모가 사용하는 Native 현재 TYPE/가상 삭제와 전체 선택 DWORD 본체를 추적한다.
+    { cpp: 'cpppj/src/o/GumpFormHost.cpp', class: 'mp' },
+    { cpp: 'cpppj/src/o/DependFormHost.cpp', class: 'mp' },
+    { cpp: 'cpppj/src/o/ContentFormLifetime.cpp', class: 'mp' },
 ];
 
 // 로컬 서버 소스 단위로 세는 확장자와, 한 묶음의 대표 파일을 고르는 우선순위다(.cpp → .h → .inc). (2026-12-01 WB04-E1506)

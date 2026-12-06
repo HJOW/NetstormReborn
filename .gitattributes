@@ -3172,3 +3172,11 @@ elecpj/tools/form-devices-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/form-devices.test.mjs text eol=lf
 elecpj/tests/fixtures/form-devices-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/form-devices-cpp-20261206.tsv.json text eol=lf
+
+# Native Form 본체의 CPP 관측과 독립 입력을 LF로 고정한다.
+elecpj/tools/native-form-owners-probe.cpp text eol=lf
+elecpj/tools/native-form-owners-oracle.mjs text eol=lf
+elecpj/tools/native-form-owners-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/native-form-owners.test.mjs text eol=lf
+elecpj/tests/fixtures/native-form-owners-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/native-form-owners-cpp-20261206.tsv.json text eol=lf
