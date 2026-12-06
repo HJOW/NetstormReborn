@@ -51,6 +51,8 @@ const WEB_SPLIT_UNITS = [
     { cpp: 'cpppj/src/o/GumpFormHost.cpp', class: 'mp' },
     { cpp: 'cpppj/src/o/DependFormHost.cpp', class: 'mp' },
     { cpp: 'cpppj/src/o/ContentFormLifetime.cpp', class: 'mp' },
+    // 실제 장기 자산 Pre의 Native 현재 선택/owner·공유 전역/비용/목록과 typed 장부를 구분한다.
+    { cpp: 'cpppj/src/o/SquidDestroyLifecycle.cpp', class: 'mp' },
 ];
 
 // 로컬 서버 소스 단위로 세는 확장자와, 한 묶음의 대표 파일을 고르는 우선순위다(.cpp → .h → .inc). (2026-12-01 WB04-E1506)

@@ -1,0 +1,24 @@
+{
+  "kind": "CPP public common asset Pre typed/native current selectedRaw/raw placement bits/localOwner/value-owned hooks/optional hooks and first exception/all slot-book-count-depth state",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 272,
+  "sha256": "0815a9235c98a8936bff85360fc1a0e9f4163eaf3135e94cdcc4fe0572499078",
+  "executableSha256": "3b981337a4995ee1916692e4875ef08a1e76f7ecc725612c9c16a8ecfb0919a1",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/o/SquidDestroyLifecycle.cpp": "b371d136eb22ef8adbc130f21b705bd1ebdf9f2bd3c54dc8fd7824f03d504967",
+    "cpppj/src/o/SquidDestroyLifecycle.h": "0424f938bb9c4b6fa0f0186ed744f14ccc675654b18fc81fa5d4b6a3769228d3",
+    "cpppj/src/o/RawSquidDestroy.cpp": "5054efd3c642c4e4b4f83cd2afe7edbfeff9d8a3cc55c8d4f2655e5ef0827425",
+    "cpppj/src/o/RawSquidDestroy.h": "5d2e0f4af1c207399ed402eefeac334e6e719b48e77cfcd1320c2883e8cd2eee",
+    "cpppj/src/o/SidPool.cpp": "5c751be87e208060b4640fffdd625d45b820d71f28741ce191b8ec07f4e87c18",
+    "cpppj/src/o/SidPool.h": "8e61d3adc9492f9a413486c308755057e4a732c4352d5af977752248e419a049",
+    "cpppj/src/o/SquidPostPop.cpp": "a99503157315f50636df948ddce52230901867a9c59bb376375119c84d57e28f",
+    "cpppj/src/o/SquidPostPop.h": "712a8bf2bffcbc0a43208b3bcf66da5cef62f05c900ad7e43422619b4ad79842",
+    "cpppj/build/lib/Release/netstorm.lib": "7318d345de0a22a5d21b3124b79b3a29bb5843aca461420bcc43628773d00052",
+    "elecpj/tools/asset-pre-current-probe.cpp": "450ba71630a400b057d893a2bb4b8aad98110976327f2072e6cf0b5f15e1b7e2",
+    "elecpj/tools/asset-pre-current-oracle.mjs": "e3684c9d16fa3c34735994f1113c902661121fbfd25efc16f0189814ef654a6e",
+    "elecpj/tools/asset-pre-current-oracle/CMakeLists.txt": "2838a479a5d6e5055828647b44f9bb5632a5ba662f5ebd9c4d036d47235cfc57",
+    "elecpj/tests/asset-pre-current.test.mjs": "c070f1f7b2a7f905093f87ba3dff316741517f08843261bf2d2c7059d47c08d7"
+  }
+}

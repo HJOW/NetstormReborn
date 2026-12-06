@@ -3180,3 +3180,11 @@ elecpj/tools/native-form-owners-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/native-form-owners.test.mjs text eol=lf
 elecpj/tests/fixtures/native-form-owners-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/native-form-owners-cpp-20261206.tsv.json text eol=lf
+
+# 공통 자산 Pre의 현재 전역 경계 관측을 LF로 고정한다.
+elecpj/tools/asset-pre-current-probe.cpp text eol=lf
+elecpj/tools/asset-pre-current-oracle.mjs text eol=lf
+elecpj/tools/asset-pre-current-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/asset-pre-current.test.mjs text eol=lf
+elecpj/tests/fixtures/asset-pre-current-cpp-20261206.tsv text eol=lf
+elecpj/tests/fixtures/asset-pre-current-cpp-20261206.tsv.json text eol=lf

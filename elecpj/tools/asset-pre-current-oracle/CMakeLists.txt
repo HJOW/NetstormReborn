@@ -1,0 +1,11 @@
+# 공개 공통 자산 Pre의 Native/typed 현재 선택·원시 기억점·로컬 owner를 실제 CPP 라이브러리로 관측한다.
+cmake_minimum_required(VERSION 3.25)
+project(NetstormAssetPreCurrentOracle LANGUAGES CXX)
+get_filename_component(NETSTORM_REPO "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+add_executable(asset-pre-current-oracle ../asset-pre-current-probe.cpp)
+target_compile_features(asset-pre-current-oracle PRIVATE cxx_std_20)
+target_compile_options(asset-pre-current-oracle PRIVATE /utf-8 /W4)
+target_include_directories(asset-pre-current-oracle PRIVATE "${NETSTORM_REPO}/cpppj/src" "${NETSTORM_REPO}/cpppj/tests")
+target_link_directories(asset-pre-current-oracle PRIVATE "${NETSTORM_REPO}/cpppj/build/lib/Release")
+target_link_libraries(asset-pre-current-oracle PRIVATE netstorm NetstormQuickJs NetstormSmacker ws2_32 version iphlpapi winmm d3d11 dxgi d3dcompiler dwmapi shell32 ole32 mmdevapi imm32 bcrypt)
+add_custom_command(TARGET asset-pre-current-oracle POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_REPO}/cpppj/build/bin/Release/NetstormSmacker.dll" "$<TARGET_FILE_DIR:asset-pre-current-oracle>/NetstormSmacker.dll")

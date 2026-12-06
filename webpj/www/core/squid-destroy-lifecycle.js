@@ -2,8 +2,8 @@
 // preDestroy 순서: 선택 복구(배치 기억·선택 해제) → Graph 분할/Free → (장부 억제가 아니면) 소유자 작업장 제거 → 보상 → 현재 타입 수·전역 수 감소 → 소리/손실 좌표 → 공급원 제거 → 현재 AI 통지 → 전체 작업장 제거 → 깊이 감소.
 // postDestroy 순서: 주변 표면 Add(Graph) → ordinary 이면 전역 비용 차감 → 깊이 감소. 모든 효과 사이에서 raw 슬롯의 현재 TYPE/상태를 다시 읽고 캐시하지 않는다.
 // 외부 효과(UI 선택 해제·보상·유닛 손실 소리)와 종속 가상 효과는 호출자 장치(emit/forward)이며, 선택된 장치가 없으면 해당 위치에서 오류다(빈 성공으로 채우지 않는다).
-// 이 모듈이 옮긴 판은 기준선(`1f00a25a`)의 독립 typed 경로다. 기준선 뒤 cpppj 3커밋이 더한 실제 PATCH(Native) 전용 분기 — 현재 전역 getter(selectedRaw·localOwner·loading/fort/silent/surface 현재 DWORD)·
-// 실제 PATCH 진단(`!isForm()` 0x771)·현재 TYPE 표 빌림·선행 검사 생략은 E1321에서 진단 정상 복귀 경로에 반영했다. 나머지 Native 전역/비용 경계 판정은 LEFT_JOBS.webpj.md 3.6절을 따른다. CD 10.72 는 웹 범위 밖이다.
+// 기준선(`1f00a25a`)의 독립 typed 경로에 E1810의 Native 현재 selectedRaw/localOwner·원시 기억점/함수 값 소유권을 더했다. loading/fort/silent/surface 현재 DWORD와 Native 비용/목록 등 나머지 경계는 후속이다.
+// 실제 PATCH 진단(`!isForm()` 0x771)·현재 TYPE 표 빌림·선행 검사 생략은 E1321에서 반영했다. 남은 Native 전역/비용 경계 판정은 LEFT_JOBS.webpj.md 3.6절/EL-9를 따른다. CD 10.72는 웹 범위 밖이다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-10 WB04-E213: 공통 삭제 장부 이식으로 추가)
 
 import { TypeFlag1 } from '../assets/type-flags.js';
@@ -52,6 +52,9 @@ function coordinate(raw, offset) {
     floatView.setUint32(0, (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0, true);
     return floatView.getFloat32(0, true);
 }
+
+// Native UI 기억점은 좌표를 float로 바꾸지 않고 같은 비정렬 DWORD 비트를 전달한다.
+function coordinateBits(raw, offset) { return (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0; }
 
 // 선택된 외부 효과가 없으면 그 위치에서 거부한다. (2026-11-10 WB04-E213)
 function need(device, message) {
@@ -128,7 +131,7 @@ export class SquidDestroyLifecycle {
         this.#book = bookkeeping;
         this.#state = state;
         this.#destroy = destroy;
-        this.#hooks = hooks ?? {};
+        this.#hooks = { ...(hooks ?? {}) };
         this.#graph = graph;
         this.#reward = reward;
         if (graph) {
@@ -156,12 +159,15 @@ export class SquidDestroyLifecycle {
     // 소유자 BYTE(+34)이다. (2026-11-10 WB04-E213)
     #owner(sid) { return this.#object(sid)[OWNER_OFFSET]; }
 
+    // Native만 실제 Client의 현재 전체 로컬 owner를 소비 위치에서 읽는다. 독립 typed는 기존 장부 BYTE다.
+    #localOwner() { return this.#destroy.hasPatchDiagnostics && typeof this.#hooks.localOwner === 'function' ? this.#hooks.localOwner() >>> 0 : this.#book.localOwner; }
+
     // abstract 또는 buried(extra 9)이면 글로벌 장부/비용 경로를 생략한다. 소유자 목록 제거와 구별한다. (2026-11-10 WB04-E213)
     #ordinary(sid) { return !(this.#object(sid)[EXTRA_OFFSET] & INVALID_STATE); }
 
     // 원본 unitLost 조건이다. 소리 제외 TYPE 은 좌표 기록과 별도로 소리에만 적용한다. (2026-11-10 WB04-E213)
     #lostNotice(sid, flags) {
-        return this.#type(sid).group !== 10 && !(flags & (NO_REFUND | DESTROY_GRAPH)) && this.#owner(sid) === this.#book.localOwner &&
+        return this.#type(sid).group !== 10 && !(flags & (NO_REFUND | DESTROY_GRAPH)) && this.#owner(sid) === this.#localOwner() &&
             !(this.#type(sid).flags2 & SILENT_GENUS) && !this.#state.unitLostSuppressed1 && !this.#state.unitLostSuppressed2;
     }
 
@@ -183,8 +189,11 @@ export class SquidDestroyLifecycle {
     // 선택 해제의 외부 UI 경계와 논리 선택 번호를 함께 처리한다. (2026-11-10 WB04-E213)
     #clearSelection(sid) {
         need(this.#hooks.emit, '삭제 훅 선택 해제 콜백 누락')({ effect: SQUID_DELETION_EFFECT.clearSelection, sid, recipient: 0 });
-        this.#state.selected = 0;
+        if (!this.#destroy.hasPatchDiagnostics || typeof this.#hooks.selectedRaw !== 'function') this.#state.selected = 0;
     }
+
+    // Native의 실제 선택 DWORD는 SID로 좁히지 않는다. 선택 함수는 호출이 끝날 때까지 값으로 보유한다.
+    #isSelected(sid) { const selected = this.#hooks.selectedRaw; return this.#destroy.hasPatchDiagnostics && typeof selected === 'function' ? (selected() >>> 0) === sid : this.#state.selected === sid; }
 
     // 선택 처리 뒤·장부 억제 앞의 실제 분할/Free 이다. 0x800 Free 를 noGraph 보다 먼저 판단하며 buried(extra 8)만 Graph 효과를 생략한다. validate 이면 변경하지 않는다. (2026-11-10 WB04-E213)
     #preGraph(sid, flags, validate) {
@@ -251,13 +260,17 @@ export class SquidDestroyLifecycle {
         else this.validatePre(sid, flags);
         const book = this.#book;
         const state = this.#state;
-        if (state.selected === sid) {
-            if (!this.#ordinary(sid) && (this.#type(sid).flags2 & PLACEMENT)) {
-                const raw = this.#object(sid);
-                state.placementX = coordinate(raw, X_OFFSET);
-                state.placementY = coordinate(raw, Y_OFFSET);
-                state.placementType = raw[TYPE_OFFSET];
-                book.pendingPlacement = true;
+        if (this.#isSelected(sid)) {
+            if (!this.#ordinary(sid)) {
+                if (this.#destroy.hasPatchDiagnostics && typeof this.#hooks.rememberPlacement === 'function') {
+                    const raw = this.#object(sid); this.#hooks.rememberPlacement(coordinateBits(raw, X_OFFSET), coordinateBits(raw, Y_OFFSET), raw[TYPE_OFFSET]);
+                } else if (this.#type(sid).flags2 & PLACEMENT) {
+                    const raw = this.#object(sid);
+                    state.placementX = coordinate(raw, X_OFFSET);
+                    state.placementY = coordinate(raw, Y_OFFSET);
+                    state.placementType = raw[TYPE_OFFSET];
+                    book.pendingPlacement = true;
+                }
             }
             this.#clearSelection(sid);
         }
@@ -274,7 +287,7 @@ export class SquidDestroyLifecycle {
                     else this.#hooks.emit({ effect: SQUID_DELETION_EFFECT.refund, sid, recipient: (flags >>> 16) & 15 });
                 }
                 const number = this.#object(sid)[TYPE_OFFSET];
-                if (this.#owner(sid) === book.localOwner) book.localCounts()[number] -= 1;
+                if (this.#owner(sid) === this.#localOwner()) book.localCounts()[number] -= 1;
                 // localSecondaryCounts 는 누적 생산 수이므로 줄이지 않는다.
                 book.globalCounts()[number] -= 1;
                 if (this.#lostNotice(sid, flags)) {
@@ -309,7 +322,7 @@ export class SquidDestroyLifecycle {
     // 공통 destroy 의 실제 가상 훅이다. 공통 Pre/Post/선택 해제는 이 몸체로, 종속 release/destroy·전파는 forward 로 보낸다(미연결이면 그 경계에서 오류).
     // 파생 다리 훅은 BasePre/BasePost 에서 이 몸체를 호출한다. (2026-11-10 WB04-E213)
     hooks() {
-        return {
+        const result = {
             emit: (event) => {
                 switch (event.effect) {
                 case SQUID_DESTROY_EFFECT.preDestroy: this.preDestroy(event.sid, event.flags); break;
@@ -321,6 +334,9 @@ export class SquidDestroyLifecycle {
             },
             selected: () => this.#state.selected,
         };
+        // 최초 훅의 존재 여부는 유지하고 후행 비교에서도 같은 실제 현재 Client 선택을 다시 읽는다.
+        if (this.#destroy.hasPatchDiagnostics && typeof this.#hooks.selectedRaw === 'function') result.selectedRaw = () => { const selected = this.#hooks.selectedRaw; if (typeof selected !== 'function') throw new Error('현재Native자산Pre의전체DWORD선택조회미연결'); return selected() >>> 0; };
+        return result;
     }
 
     // 공급 목록 제거 뒤·전체 작업장 제거 앞의 현재 AI 삭제 통지를 연결한다. 함수가 아니면(null 포함) 연결을 해제한다. (2026-11-10 WB04-E213)
