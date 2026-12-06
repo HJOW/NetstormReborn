@@ -340,13 +340,20 @@ def run_ui(out, data, disabled=False):
         save(out / 'summary.json', {'results': results, 'error': error, 'passed': error is None, 'exit': game.client.process.returncode, 'binarySha256': hashlib.sha256(BINARY.read_bytes()).hexdigest()})
 
 
-def run_cases(out, data, mission, cases):
+def run_cases(out, data, mission, cases, editor=False):
     """각 사례를 같은 실제 Session에서 검사하고 실패해도 정상 종료와 부분 원시를 보존한다."""
-    game = NativeGame(out / 'run', data, mission)
+    game = NativeGame(out / 'run', data, mission, settings='mayEditMissions=1;' if editor else '')
     results = []  # 정상 종료 뒤에도 사례별 결과를 확인할 수 있는 관측이다.
     error = None  # 부분 성공을 전체 성공으로 세지 않을 실패 원인이다.
     try:
-        game.enter()
+        if editor:
+            for command in ('AskEditFort,0', 'ReadFort,TEST02'):  # 메인 Edit와 맵 행이 쓰는 정상 명령만 실행한다.
+                reply = game.client.call('netstorm_input', actions=[{'op': 'script-command', 'arg': command}], wait_frames=10, screenshot=False)
+                assert not reply.get('isError'), reply
+            text = game.report('editor-entered')
+            assert value(text, 'raw_world_modes') == ['1', '1'] and value(text, 'page') == ['editor']
+        else:
+            game.enter()
         for case in cases:
             results.append(game.compare_object(*case))
     except Exception as failure:
@@ -363,7 +370,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--data-root', type=Path)
     parser.add_argument('--prepare-only', action='store_true')
-    parser.add_argument('--mode', choices=('world', 'altar', 'obelisk', 'crystal', 'ui', 'off'), default='world')
+    parser.add_argument('--mode', choices=('world', 'altar', 'obelisk', 'crystal', 'ui', 'off', 'editor'), default='world')
     parser.add_argument('--only', help='선택한 사례 이름만 쉼표로 지정해 미확인 범위만 실행한다.')
     args = parser.parse_args()
     out = args.output.resolve()
@@ -377,15 +384,15 @@ def main():
     if args.mode in ('ui', 'off'):
         run_ui(out, data, disabled=args.mode == 'off')
         return
-    mission = {'world': 'TEST02', 'altar': 'breakingthrough', 'obelisk': 'dissolvedalliance', 'crystal': 'TEST02'}[args.mode]
-    groups = {'world': WORLD_CASES, 'altar': (('altar', 'altar', (163, 123)),), 'obelisk': (('obelisk', 'buried', (88, 119)),), 'crystal': (('crystal', 'nugget', (144, 185)),)}  # 원본 배치와 명시 변형의 검사 목록이다.
+    mission = {'world': 'TEST02', 'altar': 'breakingthrough', 'obelisk': 'dissolvedalliance', 'crystal': 'TEST02', 'editor': ''}[args.mode]
+    groups = {'world': WORLD_CASES, 'altar': (('altar', 'altar', (163, 123)),), 'obelisk': (('obelisk', 'buried', (88, 119)),), 'crystal': (('crystal', 'nugget', (144, 185)),), 'editor': (('editor-priest', 'priest', None), ('editor-workshop', 'windFactory', None), ('editor-bridge', 'bridge', (119, 146)))}  # 원본 배치와 명시 변형의 검사 목록이다.
     cases = groups[args.mode]
     if args.only:
         requested = set(args.only.split(','))
         cases = tuple(case for case in cases if case[0] in requested)
         assert {case[0] for case in cases} == requested, requested
     with variant(data, {'geyser': 'nugget'}, out / 'variant') if args.mode == 'crystal' else nullcontext():
-        run_cases(out, data, mission, cases)
+        run_cases(out, data, mission, cases, editor=args.mode == 'editor')
 
 
 if __name__ == '__main__':
