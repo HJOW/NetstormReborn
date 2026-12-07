@@ -43,6 +43,7 @@ import { SquidFactory } from './squid-factory.js';
 import { SquidUnpop } from './squid-unpop.js';
 import { RawSquidDestroy, SQUID_DESTROY_EFFECT } from './squid-destroy.js';
 import { RawSquidDestroyDispatch } from './raw-squid-destroy-dispatch.js';
+import { SquidFormDispatch } from './squid-form-dispatch.js';
 import { SquidReward, SquidRewardState } from './squid-reward.js';
 import { NativeFortSaveVirtual } from './raw-fort-save-virtual.js';
 import { makeAssetOwnerDispatch } from './raw-asset-owner.js';
@@ -181,6 +182,8 @@ export class RawSurfaceStorage {
     #commonDeletion = null;
     // 실제 현재 boss/editor를 빌리는 장기 가상 삭제기와 기본 다리 모드다. Source의 debugKeep 기본false는 대여로 바꾸지 않는다.
     #virtualDestroy = null;
+    // 같은 Process Host와 공통/다리 가상 삭제를 묶는 장기 Form 분배기이며 첫 사용에 한 번만 만든다. (2026-12-07 WB04-E1820)
+    #processForms = null;
     #nativeDestroyMode = { server: true, authority: true, editor: false, debugRedraw: false, debugKeep: false };
     // 현재 파생 owner는 약하게 빌리며 선택 호출이 임시 보유한 동안의 만료를 지연한다.
     #deletionRuntime = null;
@@ -1649,6 +1652,8 @@ export class RawSurfaceStorage {
             const processes = new RawProcessHostStorage(this.pool, this.types, this.#authority, this.#gameAux);
             if (this.usesNativeTransmissionDevices()) {
                 processes.bindFormFactoryDefaults(() => this.factory, () => this.postPopState.depth);
+                // 현재 World가 없을 때의 기본 부모는 실제 장기 공통 삭제기와 Form 분배 훅이다. 기본 Regular 본문은 EL-9e1c3b3b2b1b3c2c3에서 닫으며 그 전에는 명시 오류로 둔다.
+                processes.bindLifecycleDefaults(() => this.baseDestroy, () => { throw new Error('장기 기본 Regular 분배 미연결'); }, () => this.processFormDispatch.hooks());
             }
             this.#processes = processes;
         }
@@ -1834,15 +1839,21 @@ export class RawSurfaceStorage {
         return this.factory.create(type, flags);
     }
 
-    // 현재 삭제 대여가 없을 때 실제 자산 VT의 장기 가상 삭제를 실행한다. Form 분배는 E1820에서 연결한다. (2026-12-07 WB04-E1819)
+    // 현재 World가 없어도 같은 실제 Process Host와 공통/다리의 가상10을 결합하는 장기 Form 분배기다. 첫 사용에 한 번 만들며
+    // Native 판본은 Depend/Gump/Content 호스트도 같은 분배기에 등록해야 하나 장기 Form 부모는 EL-9e1c3b3b2b1b3c2c2c에서 연결하므로 그 클래스의 VT는 미등록 오류다. (2026-12-07 WB04-E1820)
+    get processFormDispatch() {
+        if (!this.#processForms) {
+            const forms = new SquidFormDispatch(this.pool, this.baseDestroy, this.#defaultProcessAssetHooks(), (sid, flags, hooks) => this.virtualDestroy.destroy(sid, flags, hooks));
+            forms.bind(this.processes.host);
+            this.#processForms = forms;
+        }
+        return this.#processForms;
+    }
+
+    // 현재 삭제 대여가 없을 때 현재 VT가 고른 자산/Process Form의 장기 가상 삭제를 실행한다. (2026-12-07 WB04-E1819, E1820: 자산 외 Form을 실제 분배기로 확장)
     destroyAsset(sid, flags = 0) {
         if (this.usesNativeTransmissionDevices() && this.#patchDestroyDiagnostics && !this.#currentDeletionRuntime()) {
-            const raw = this.pool.slot(sid);
-            const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
-            if (!nativeAssetDeletionEntry(table)) throw new Error('장기 삭제의 자산 외 Form 분배 미연결: ' + table);
-            const hooks = this.#defaultProcessAssetHooks();
-            hooks.selected = () => this.currentProcessSelection();
-            const result = this.virtualDestroy.destroy(sid, flags, hooks);
+            const result = this.processFormDispatch.destroy(sid, flags);
             if (result) this.noteChanged();
             return result;
         }
