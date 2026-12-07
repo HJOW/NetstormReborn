@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계(2026-12-06 E1816 실제 장기 공통 삭제 부모, 사용자 요청으로 일시 중지): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위 5/14).** Edit 목록/로딩·기존/신규 편집·저장/CPP 교차·객체/섬/지형·Test Battle·시나리오 UI, 내장 Root 서버57단위, Client TCP/UDP 전송과 검색/로그인·Native 전체 저장을 지원한다. LAN은 대기실 입장/취소(E1762), 일반 전투 시작 앞단과 Surrounded 중앙섬(E1763~E1774, 이 대조로 찾은 cpppj 영역 읽기 결함은 CP1448에서 교정), 일반 제품 Start/Ready·Cancel 복귀(E1787), Native 로그인/게임플레이 수신(~E1796), 장기 mutable 송신·ProcessForm·공통 삭제 장치(E1797~E1816)까지 연결했다. 재개는 E1817 장기 VirtualDestroy getter부터이며 두 Ready·두 앱 Start/전투·메타맵 장면·재접속, FSR(EL-6)·MCP(EL-7)·리눅스/맥 배포가 남았다.
+> 현재 단계(2026-12-07 E1819 장기 자산 삭제 수명·통지, 사용자 요청 작업 마감): **EL-0~EL-4 완료, EL-5·8·9·11 일부(상위 5/14).** Edit 목록/로딩·기존/신규 편집·저장/CPP 교차·객체/섬/지형·Test Battle·시나리오 UI, 내장 Root 서버57단위, Client TCP/UDP 전송과 검색/로그인·Native 전체 저장을 지원한다. LAN은 대기실 입장/취소(E1762), 일반 전투 시작 앞단과 Surrounded 중앙섬(E1763~E1774, 이 대조로 찾은 cpppj 영역 읽기 결함은 CP1448에서 교정), 일반 제품 Start/Ready·Cancel 복귀(E1787), Native 로그인/게임플레이 수신(~E1796), 장기 mutable 송신·ProcessForm·공통 삭제 장치(E1797~E1816)와 장기 자산 삭제 수명·부모 통지(E1817~E1819)까지 연결했다. 재개는 E1820 공유 ProcessFormDispatch(d3)부터이며 두 Ready·두 앱 Start/전투·메타맵 장면·재접속, FSR(EL-6)·MCP(EL-7)·리눅스/맥 배포와 길게 눌러 오른쪽 클릭(EL-LPRC-1~2, cpppj 선행 완료·미착수)이 남았다.
 
 ## 폴더 구조
 
