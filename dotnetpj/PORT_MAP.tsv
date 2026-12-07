@@ -2919,5 +2919,10 @@ cpppj/src/client/LongPressRightClick.h	Netstorm.Client/Input/LongPressRightClick
 cpppj/src/client/LongPressRightClick.cpp	Netstorm.Client/Input/LongPressRightClick.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Client/Host/HostLongPressPump.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.LongPress.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
-cpppj/src/client/RawButtonControls.h	Netstorm.Client/Host/HostLongPressUi.cs	1d5b1f43700cd3c74f048bf791c460bc2f23f154	port
+cpppj/src/client/RawButtonControls.h	Netstorm.Client/Host/HostLongPressUi.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/RawButtonControls.cpp	Netstorm.Client/Host/HostLongPressUi.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/app/main.cpp	Netstorm.Game/ClientHostGame.MenuMultiplayer.cs	d00b85970c0a60a496b5a3c98a01e3ecb139ffe4	port
+cpppj/src/client/NativeMetaState.cpp	Netstorm.Game/ClientHostGame.MenuMultiplayer.cs	8efc76eb4034eebae91db18dc3707e2496aea969	port
+cpppj/src/client/ClientMetaPointerInput.cpp	Netstorm.Game/ClientHostGame.MetaPick.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GuideCommands.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GuideInit.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
