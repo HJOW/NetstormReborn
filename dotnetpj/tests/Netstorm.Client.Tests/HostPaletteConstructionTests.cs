@@ -8,6 +8,8 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client.Tests; // 실제 시작 owner를 빌리되 준비 전 identity 실패만 검사한다.
 
 /// <summary>잘못된 인계가 옵션/입력/파일·시각·난수의 초기 효과를 앞당기지 않음을 검사한다.</summary>
+// 현재는 base 이전 거부만 검사하지만 향후 성공 생성 검사도 같은 SDL 수명 경계를 따른다.
+[Collection("ErrorLogSerial")]
 public sealed class HostPaletteConstructionTests
 {
     /// <summary>실제 자산을 읽기 전용으로 준비한다. 아래 실패 검사 중에는 새 파일을 열지 않는다.</summary>

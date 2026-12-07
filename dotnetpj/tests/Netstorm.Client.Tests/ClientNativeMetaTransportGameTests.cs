@@ -20,8 +20,9 @@ namespace Netstorm.Client.Tests;
 public sealed class ClientNativeMetaTransportGameTests
 {
     /// <summary>실제 Game 수명의 동일 전송과 TCP 연결 Source를 공개하고 반납한다.</summary>
+    // 루프백 I/O 뒤에도 SDL 창을 생성한 스레드에서 조회·반납한다.
     [Fact]
-    public async Task GameOwnsAndPublishesSameActualMetaTransport()
+    public void GameOwnsAndPublishesSameActualMetaTransport() => SdlGameTestThread.Run(async () =>
     {
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
@@ -175,5 +176,5 @@ public sealed class ClientNativeMetaTransportGameTests
             Assert.Throws<ObjectDisposedException>(() => source.SharedNetwork());
         }
         finally { if (!disposed) game.Dispose(); }
-    }
+    });
 }

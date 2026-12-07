@@ -7,6 +7,8 @@ using Netstorm.Client.Input;
 namespace Netstorm.Client.Tests;
 
 // H-1f2e pending·현재 이름·Source 파일 키·144BYTE를 검사한다. 2026-12-02 H-1f2에서 추가됐다.
+// 생성자에서 만드는 실제 SDL 숨김 창의 전체 수명을 직렬 실행한다.
+[Collection("ErrorLogSerial")]
 public sealed class HostFortPreparedIdentityTests
 {
     private static ClientHostGame MinimalGame()

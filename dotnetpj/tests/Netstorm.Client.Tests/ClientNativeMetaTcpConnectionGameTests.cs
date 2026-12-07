@@ -20,8 +20,9 @@ namespace Netstorm.Client.Tests;
 public sealed class ClientNativeMetaTcpConnectionGameTests
 {
     /// <summary>실제 서버 행과 TCP를 선택하고 현재 Game의 Root 요청을 실제 유선에 쓴다.</summary>
+    // 루프백 I/O 뒤에도 SDL 창을 생성한 스레드에서 조회·반납한다.
     [Fact]
-    public async Task GameConnectStateSendsRootLoginToActualLoopbackSocket()
+    public void GameConnectStateSendsRootLoginToActualLoopbackSocket() => SdlGameTestThread.Run(async () =>
     {
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
@@ -170,5 +171,5 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
             finally { listener.Stop(); }
         }
         finally { if (!disposed) game.Dispose(); }
-    }
+    });
 }

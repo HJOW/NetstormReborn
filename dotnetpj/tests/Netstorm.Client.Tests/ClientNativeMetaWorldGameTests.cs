@@ -19,8 +19,9 @@ namespace Netstorm.Client.Tests;
 public sealed class ClientNativeMetaWorldGameTests
 {
     /// <summary>현재 Player·Core·표면을 유지해 실제 메타 전투를 만들고 Session을 반납한다.</summary>
+    // 루프백 I/O 뒤에도 SDL 창을 생성한 스레드에서 조회·반납한다.
     [Fact]
-    public async Task PreparedWorldAdoptsCurrentOwnersAndReceivesBattle()
+    public void PreparedWorldAdoptsCurrentOwnersAndReceivesBattle() => SdlGameTestThread.Run(async () =>
     {
         using var temp = new EditorTempRoot(); Directory.CreateDirectory(temp.Source);
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
@@ -139,5 +140,5 @@ public sealed class ClientNativeMetaWorldGameTests
             transport.CloseRoom(); session.ReleasePlayerRecordViews(); transport.Dispose();
         }
         finally { game.Dispose(); }
-    }
+    });
 }

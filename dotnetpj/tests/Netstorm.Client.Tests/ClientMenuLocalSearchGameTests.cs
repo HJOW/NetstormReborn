@@ -232,7 +232,7 @@ public sealed class ClientMenuLocalSearchGameTests
     /// <summary>버전 거부 1d 패킷이 실제 수송·분배를 거쳐 State12로 공통 확정한다.</summary>
     /// <remarks>2026-12-07 1.813 H-1f3a3b5(b5) 검증용으로 추가했다. 실제 루프백 TCP와 Pump만으로 수신하며 패킷 바이트는 검사 입력이다.</remarks>
     [Fact]
-    public async Task RealChallengeLoginRejectionConfirmsState12ViaDispatch()
+    public void RealChallengeLoginRejectionConfirmsState12ViaDispatch() => SdlGameTestThread.Run(async () =>
     {
         using var temp = new EditorTempRoot();
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
@@ -325,7 +325,7 @@ public sealed class ClientMenuLocalSearchGameTests
         {
             game.Dispose();
         }
-    }
+    });
 
     /// <summary>별도 호스트 팝업이 원본 순서로 열리고 닫힌다.</summary>
     /// <remarks>2026-12-07 1.857 H-1f3a4b 검증용으로 추가했다. 실제 메뉴 트리·HTML 장치에서 Help·Options 팝업을 열고 닫는다.</remarks>

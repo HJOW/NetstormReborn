@@ -9,6 +9,8 @@ using Netstorm.Core.Original;
 namespace Netstorm.Client.Tests;
 
 /// <summary>호스트 사제의 실제 등록·현재 owner/SP 회복·반납·미연결 경계를 검증한다.</summary>
+// 부분 클래스 전체의 실제 Game 생성·반납이 다른 SDL 소유자와 겹치지 않게 한다.
+[Collection("ErrorLogSerial")]
 public sealed partial class HostPriestWorldLiveTests
 {
     /// <summary>실자산과 시작 때 초기화한 SP·장기 목록을 같은 세션에 연결한다. 공유 표면 지정 시 제품처럼 같은 풀/게임/해시/점유 지도를 빌린다.</summary>

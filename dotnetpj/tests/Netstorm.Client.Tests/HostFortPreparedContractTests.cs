@@ -6,6 +6,8 @@ using Netstorm.Client.Input;
 namespace Netstorm.Client.Tests;
 
 // H-1f2e2 준비 설치 계약·checkpoint 조기 반환을 검사한다. 2026-12-02 H-1f2에서 추가됐다.
+// 생성자에서 만드는 실제 SDL 숨김 창의 전체 수명을 직렬 실행한다.
+[Collection("ErrorLogSerial")]
 public sealed class HostFortPreparedContractTests
 {
     private static ClientHostGame MinimalGame()
