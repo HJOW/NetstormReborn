@@ -18,6 +18,9 @@ public sealed partial class ClientHostGame
         bool callbackActive = _missionSession is { HasCampaignTransport: true } activeSession
             && activeSession.CampaignTransport.Transport.ConnectionCallbackActive();
         _menuInput?.Tick();
+        // Guide가 예약한 미션 전환(LoadMissionFort)은 단계 반복보다 먼저 다음 루프에 소비한다.
+        // 원문은 같은 전환 큐를 다음 루프에서 LoadMissionWorld(fort)로 설치한다(H-3a1).
+        PollNativeMissionTransition();
         // 메뉴 Tick이 예약한 Guide 단계(예: Begin 뒤 가상 단계)를 같은 프레임의 실제 분배기보다 먼저 진행한다.
         // 단계가 예약한 Fort/State(예: Init의 next7)는 뒤 Poll이 같은 순서로 소비한다.
         RunNativeGuideStages();

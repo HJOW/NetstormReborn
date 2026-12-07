@@ -2912,3 +2912,4 @@ cpppj/src/client/ClientMetaPointerInput.cpp	Netstorm.Client/Input/ClientMetaPoin
 cpppj/src/client/ClientMetaPointerInput.h	Netstorm.Client/Input/ClientMetaPointerInput.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/ClientMetaPointerInput.cpp	Netstorm.Client/Input/MetaEventDispatch.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/ClientMetaPointerInput.cpp	Netstorm.Game/ClientHostGame.MetaEvent.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MissionWorld.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port

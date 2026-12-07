@@ -88,13 +88,15 @@ public sealed class HostGuideStageDriverTests
         Assert.False(Field<ClientStateTransitionQueue>("_nativeTransitions").Pending);
     }
 
-    /// <summary>실제 프레임 입력이 Begin 뒤 단계 0·1을 자동 전진하고 Init 뒤 대기 관문이 다음 전진을 막는다.</summary>
+    /// <summary>실제 프레임 입력이 Begin 뒤 단계 0·1을 자동 전진하고 다음 루프에 전환을 소비한다.</summary>
     /// <remarks>
     /// 사용법은 제어 명령 큐잉 뒤 실제 메뉴 입력 분배와 프레임 입력만 호출한다. 원문 `RawMissionGuide.Run`의
-    /// 진행(현재→대기 관문→Flags&1 전진→단계→6 종료) 순서와 Init 뒤 재지연 대기를 실제 Game 장치로 확인한다.
+    /// 진행(현재→대기 관문→Flags&1 전진→단계→6 종료) 순서와 Init 뒤 전환 큐 소비(H-3a1)를 실제 Game 장치로 확인한다.
+    /// 1.867의 "Init 뒤 대기 관문이 다음 전진을 막고 조용히 유지"는 전환 소비자가 없던 때의 관측이며,
+    /// H-3a1에서 다음 루프 설치로 바뀌었으므로 셋째 프레임 기대를 교체한다.
     /// </remarks>
     [Fact]
-    public void RealFrameInputAdvancesStages01ThenHoldsOnInitRequest()
+    public void RealFrameInputAdvancesStages01ThenConsumesTransitionNextLoop()
     {
         if (!OperatingSystem.IsWindows())
             return;
@@ -117,12 +119,13 @@ public sealed class HostGuideStageDriverTests
         Assert.Equal(1u, local.ZonePending.Value);
         Assert.NotNull((MissionFortLoadRequest?)typeof(ClientHostGame).GetField("_nativeGuideFortRequest", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game));
         Assert.True(Field<ClientStateTransitionQueue>("_nativeTransitions").Pending);
-        // 셋째 프레임: 대기 관문(LoadMissionFort·next7)이 다음 전진을 막고 조용히 유지한다.
-        scene.Frame();
-        Assert.Equal(1u, owner.Runtime.State.Sequence);
-        Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
-        var pending = Field<ClientStateTransitionQueue>("_nativeTransitions").Take();
-        Assert.NotNull(pending);
-        Assert.Equal("LoadMissionFort", pending.Command);
+        // 셋째 프레임: H-3a1부터 전환 큐를 다음 루프에 소비하므로 이전(1.867)의 조용한 유지가 아니다.
+        // 전환 소비·next7 확정까지 진행한 뒤 State7 앞부분 장치에서 멈춘다. 이 최소 장면에는 실제
+        // 장기 장치(커서 렌더러·음향 등)가 없으므로 명시 실패한다(전체 장면 검사는 HostMissionTransitionTests).
+        var consumed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("미설치", consumed.InnerException?.Message ?? "");
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
+        Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Current.Span));
+        Assert.False(Field<ClientStateTransitionQueue>("_nativeTransitions").Pending);
     }
 }
