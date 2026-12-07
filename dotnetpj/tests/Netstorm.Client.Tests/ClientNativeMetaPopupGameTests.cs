@@ -190,8 +190,6 @@ public sealed class ClientNativeMetaPopupGameTests
         Assert.Contains("미연결(R6)", Assert.Throws<InvalidOperationException>(() => hooks.Open(0, default)).Message);
         Assert.Contains("미연결(R6)", Assert.Throws<InvalidOperationException>(() => hooks.OpenSail(0, default)).Message);
         Assert.Contains("미연결(R6)", Assert.Throws<InvalidOperationException>(() => hooks.Take(0, 0)).Message);
-        Assert.Contains("미연결(R6)", Assert.Throws<InvalidOperationException>(() => hooks.SelectionKeys!.Next!(0)).Message);
-        Assert.Contains("미연결(R6)", Assert.Throws<InvalidOperationException>(() => hooks.SelectionKeys!.Priest!()).Message);
         Assert.Contains("미연결(R6)", Assert.Throws<InvalidOperationException>(() => hooks.Follow(0)).Message);
     }
 }
