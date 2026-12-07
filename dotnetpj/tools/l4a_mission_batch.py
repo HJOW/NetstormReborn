@@ -1,9 +1,12 @@
 # 여러 미션의 진입·N프레임 논리 화면을 CPP 오라클과 DN 새 경로로 견준다 (R5-5b).
 # 사용법(저장소 루트): python -X utf8 dotnetpj/tools/l4a_mission_batch.py --missions thewarbegins,tutorial1,surrounded --frames 40,90
+# 데모 경로(데모 시작과 미션 시작은 별도 경로다. L2의 34경로 중 3데모에 해당)는 --demos 에 같은 키를 적는다.
+# 예: python -X utf8 dotnetpj/tools/l4a_mission_batch.py --missions demostormrages,guardmyback,dissolvedalliance --demos demostormrages,guardmyback,dissolvedalliance --out extracted/dotnet-l4a-group5
 # 각 미션·엔진마다 --window 1024x768 고정 조건으로 실행해 snapshot BMP를 남기고,
 # 미니맵 일치(0~1픽셀)로 정렬을 가드한 뒤 전체·영역별 차이를 JSON로 요약한다.
 # 실제 창이 뜨므로 AGENTS.md 예외 PC에서만 확인 없이 실행한다.
 # 2026-12-07 R5-5b1용으로 추가했다.
+# 2026-12-07 R5-5b2d용으로 데모 진입을 확장했다. L2(l2_compare.py)의 진입 규약을 따른다.
 import argparse
 import hashlib
 import json
@@ -33,10 +36,14 @@ def sha256(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def entry_steps(engine, frames):
-    """엔진별 ui-script 진입부를 만든다. CPP는 메뉴 클릭으로 들어가고 DN은 직접 미션을 연다."""
+def entry_steps(engine, frames, demo=False, mission=""):
+    """엔진·데모 여부에 따른 ui-script 진입부를 만든다. CPP 데모만 StartDemo 명령을 쓰고 DN은 직접 미션을 연다."""
+    # L2의 진입 규약을 따른다. CPP 데모는 메뉴 클릭 대신 StartDemo 로 데모를 시작한다.
+    # 2026-12-07 R5-5b2d 데모 3경로용으로 demo 분기를 추가했다.
     lines = []
-    if engine == "cpp":
+    if engine == "cpp" and demo:
+        lines.append(f"5\tscript-command\tStartDemo,{mission}")
+    elif engine == "cpp":
         # 검증된 순서(1.169)를 유지한다. 미션 안에서는 같은 이름의 버튼이 없어 조용히 넘어간다.
         lines.append("5\tclick-if\tPlay Mission")
         lines.append("30\tclick-if\tPlay Mission")
@@ -45,21 +52,27 @@ def entry_steps(engine, frames):
     return "\n".join(lines) + "\n"
 
 
-def run_mission(engine, mission, frames, out_dir, seed):
+def run_mission(engine, mission, frames, out_dir, seed, demo=False):
     """한 미션·한 엔진을 새 사용자 루트로 실행하고 프레임별 BMP를 남긴다."""
+    # L2의 진입 인자 규약을 따른다. CPP 데모는 --mission 없이 StartDemo 로 들어가고,
+    # DN 데모는 --mission 과 --handle 에 --demo 를 더한다(DN --demo 는 데모 1을 강제한다).
+    # 2026-12-07 R5-5b2d 데모 3경로용으로 demo 분기를 추가했다.
     dest = out_dir / mission / engine
     dest.mkdir(parents=True, exist_ok=True)
     steps = (dest / "steps.tsv")
-    steps.write_text(entry_steps(engine, frames).replace("{OUT}", dest.as_posix()), encoding="utf-8")
+    steps.write_text(entry_steps(engine, frames, demo=demo, mission=mission).replace("{OUT}", dest.as_posix()), encoding="utf-8")
     exe = ROOT / ("cpppj/build/bin/Release/Netstorm.exe" if engine == "cpp"
                   else "dotnetpj/src/Netstorm.Game/bin/Release/net10.0/Netstorm.exe")
     data = ROOT / "extracted/dotnet-oracle-data"
     args = [str(exe)]
     if engine == "cpp":
         args += ["--run", str(data)]
-    args += ["--mission", mission]
+    if not demo or engine == "dn":
+        args += ["--mission", mission]
     if engine == "dn":
         args += ["--handle", "Youpson"]
+        if demo:
+            args += ["--demo"]
     args += ["--window", "--mute-audio", "--frames", str(max(frames) + 30), "--fixed-frame-ms", "25",
              "--fixed-unix-seconds", str(seed), "--set", OPTIONS,
              "--ui-script", str(steps), "--ui-report", str(dest / "report.tsv")]
@@ -89,15 +102,18 @@ def main():
     parser.add_argument("--frames", default="40,90", help="쉼표로 구분한 촬영 프레임 목록")
     parser.add_argument("--seed", type=int, default=1760000000, help="고정 유닉스 시각")
     parser.add_argument("--out", default="extracted/dotnet-l4a-missions", help="산출물 루트(저장소 상대)")
+    parser.add_argument("--demos", default="", help="쉼표로 구분한 데모 경로 키 목록(L2의 3데모, StartDemo/--demo 진입)")
     args = parser.parse_args()
     missions = [m for m in args.missions.split(",") if m]
+    demos = {m for m in args.demos.split(",") if m}
     frames = sorted(int(f) for f in args.frames.split(",") if f)
     out = ROOT / args.out
     summary = {}
     for mission in missions:
         entry = {}
+        demo = mission in demos
         for engine in ("cpp", "dn"):
-            result = run_mission(engine, mission, frames, out, args.seed)
+            result = run_mission(engine, mission, frames, out, args.seed, demo=demo)
             entry[engine] = result
             if result.get("exit_code", 1) != 0:
                 entry["failed"] = engine
