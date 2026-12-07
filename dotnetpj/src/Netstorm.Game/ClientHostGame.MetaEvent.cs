@@ -46,7 +46,7 @@ public sealed partial class ClientHostGame
             Drop = () => throw new InvalidOperationException("메타 커서 내려놓기 미연결(R6)"),
             RotateCursor = _ => throw new InvalidOperationException("메타 커서 회전 미연결(R6)"),
             Cancel = () => throw new InvalidOperationException("메타 커서 취소 미연결(R6)"),
-            ClosePopups = () => throw new InvalidOperationException("메타 팝업 닫기 미연결(R6)"),
+            ClosePopups = () => (_htmlMenus ?? throw new InvalidOperationException("메타 팝업 닫기의 실제 메뉴 미연결")).RequestClosePopups(() => _menuDirty = true),
             Production = new() { Command = () => ProductionShortcuts.BridgeCommand, Queue = (command, slot, zero) => _driver.Input.PushCommand(command, slot, zero), RepeatCommand = () => ProductionShortcuts.RepeatCommand },
             SelectionKeys = new() { Paused = () => _clientClock.Clock.IsPaused(), Command = address => GameMenuCommands.GameMenuCommandValue(address) ?? throw new InvalidOperationException("메타 선택 키의 실제 명령 미등록"), LocalOwner = () => session.MissionPlayer.BattleOwner, Queue = (command, first, second) => _driver.Input.PushCommand(command, unchecked((int)first), unchecked((int)second)), Next = _ => throw new InvalidOperationException("메타 다음 유닛 선택 미연결(R6)"), Priest = () => throw new InvalidOperationException("메타 사제 선택 미연결(R6)") },
             Pick = (evt, force) => unchecked((uint)PickNativeMetaWorldObject(evt.X, evt.Y, force)),
