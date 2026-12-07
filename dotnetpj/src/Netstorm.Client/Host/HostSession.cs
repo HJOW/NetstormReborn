@@ -127,7 +127,8 @@ public sealed partial class HostSession
     /// <param name="sharedSurface">장기 Client의 실제 저장소다. 준비 상태와 장부·Graph·모드·깊이를 초기화 없이 빌리며 같은 Template/Kernel/Pool/목록/Host만 허용한다.</param>
     /// <param name="sharedWorldFrames">첫 메뉴 전에 준비한 동일 물리 프레임 배열이다. 빌린 표는 세션에서 다시 채우지 않는다.</param>
     /// <param name="sharedConstruction">실제 Game이 명시한 같은 장기 Native 건설 소유자다. 독립/부분 조립 입력은 미설치 장치를 조회하지 않고 기존 지역 배치 상태를 유지한다.</param>
-    public HostSession(Kernel kernel, GameRandom game, CrtRandom crt, int poolCapacity = 0, RawSpStore? sharedSp = null, UIntBox? sharedCrtBox = null, ClientGameplayGlobals? sharedGameplay = null, RawStateSidLists? sharedLists = null, RawSidPool? pool = null, ClientLocalStateGlobals? sharedLocal = null, ClientConnectionGlobals? sharedConnections = null, ClientPlayerRecords? sharedPlayerRecords = null, bool adoptInitializedPlayers = false, DoubleBox? sharedProcessTime = null, RawProcessHostStorage? sharedPlayerProcesses = null, CampaignTemplateStorage? sharedTemplates = null, RiftTypeFrames[]? sharedWorldFrames = null, ClientSurfaceGlobals? sharedSurface = null, ClientConstructionGlobals? sharedConstruction = null)
+    /// <param name="missionFortServices">미션 Fort 파일 선택·읽기 묶음이다. null이면 첫 읽기를 거부한다. 2026-12-08 1.917에서 R6 SL-9 (a)용으로 추가했다.</param>
+    public HostSession(Kernel kernel, GameRandom game, CrtRandom crt, int poolCapacity = 0, RawSpStore? sharedSp = null, UIntBox? sharedCrtBox = null, ClientGameplayGlobals? sharedGameplay = null, RawStateSidLists? sharedLists = null, RawSidPool? pool = null, ClientLocalStateGlobals? sharedLocal = null, ClientConnectionGlobals? sharedConnections = null, ClientPlayerRecords? sharedPlayerRecords = null, bool adoptInitializedPlayers = false, DoubleBox? sharedProcessTime = null, RawProcessHostStorage? sharedPlayerProcesses = null, CampaignTemplateStorage? sharedTemplates = null, RiftTypeFrames[]? sharedWorldFrames = null, ClientSurfaceGlobals? sharedSurface = null, ClientConstructionGlobals? sharedConstruction = null, HostSessionMissionFortServices? missionFortServices = null)
     {
         ArgumentNullException.ThrowIfNull(kernel);
         ArgumentNullException.ThrowIfNull(game);
@@ -159,6 +160,7 @@ public sealed partial class HostSession
         Kernel = kernel;
         Game = game;
         Crt = crt;
+        _missionFortServices = missionFortServices;
         ProcessTime = sharedProcessTime ?? sharedSurface?.Clock.GameTime ?? new DoubleBox();
         Gameplay = sharedGameplay ?? sharedLocal?.Gameplay ?? sharedConnections?.LocalState.Gameplay ?? sharedSurface?.Gameplay ?? new ClientGameplayGlobals();
         if (sharedSurface is not null && !ReferenceEquals(sharedSurface.Gameplay, Gameplay)) throw new ArgumentException("실제 Surface와 세션 Gameplay 소유자 불일치", nameof(sharedSurface));

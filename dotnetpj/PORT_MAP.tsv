@@ -2933,3 +2933,5 @@ cpppj/src/client/RawObjectMenuSlots.cpp	Netstorm.Client/RawMetaObjectMenuSlots.c
 cpppj/src/client/RawObjectMenuSlots.h	Netstorm.Client/RawMetaObjectMenuSlots.cs	01cc839599ad07166f584fd1923d55b4ed08e133	port
 cpppj/src/client/ClientMetaObjectInput.cpp	Netstorm.Game/ClientHostGame.MetaObjectMenu.cs	c551d159d8ba9b69ab082e6f4adf3930667a1e98	port
 cpppj/src/client/RawMenuControls.cpp	Netstorm.Game/ClientHostGame.MetaObjectMenu.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/RawCampaignSession.h	Netstorm.Client/Host/HostSession.MissionFortServices.cs	452b8a9d4122f8104060daeb6d202a639041b463	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.MissionFortServices.cs	d00b85970c0a60a496b5a3c98a01e3ecb139ffe4	port
