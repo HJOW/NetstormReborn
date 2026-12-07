@@ -864,13 +864,15 @@ public sealed partial class ClientHostGame : Game
                             WorldHeight = session.Gameplay.Camera.Target.Limits[1],
                         }, storage.Types, _driver.Screen.Width, _driver.Screen.Height);
                     },
-                    PreparePriests = () => session.PrepareMissionFortPriests(count =>
+                    PreparePriests = () => session.PrepareMissionFortPriests(_surfaceGlobals, count =>
                     {
                         // 원문 번역·서식 뒤 설정을 쓰며 키가 없으면 영어 원문을 그대로 쓴다.
                         string format = table?.Translate("%d Priest%s") ?? "%d Priest%s";
                         string text = format.Replace("%d", count.ToString(System.Globalization.CultureInfo.InvariantCulture)).Replace("%s", count == 1 ? "" : "s");
                         HostSession.BuildSetConfigHook(_startup.Configuration)("global.priests", System.Text.Encoding.Latin1.GetBytes(text + "\0"));
-                    }),
+                    },
+                    refreshProduction: null,
+                    log: (kind, text) => ErrorLog.Note($"미션 사제 배치 종류{kind}: {text}")),
                 });
             // 적재 중 내용물 통지는 pin 없이 진행한다. 본체 설치 뒤 Runtime이 pin을 넘겨받는다.
             // 근거: 세션 `WorldLoadBypassesContentPin`(H-3a2).

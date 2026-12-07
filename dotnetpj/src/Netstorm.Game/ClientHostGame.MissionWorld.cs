@@ -13,26 +13,33 @@ public sealed partial class ClientHostGame
     /// <remarks>
     /// 사용법은 제품 프레임 입력에서 메뉴 Tick 뒤·Guide 단계 반복 앞에 한 번 부른다. 예약이 없으면
     /// 아무 것도 하지 않는다. 원문은 같은 전환 큐를 다음 루프에서 `LoadMissionWorld(fort)`로 설치한다
-    /// (cpppj `UberGump.cpp`의 loadmissionfort 분기: "같은 전환 큐의 다음 루프에서만 설치한다").
-    /// Init이 예약한 다음7·Zone 순번·지연 요청을 같은 순서로 넘긴다.
+    /// (cpppj `UberGump.cpp`의 loadmissionfort/loadmissionworld 분기: "같은 전환 큐의 다음 루프에서만 설치한다").
+    /// Init이 예약한 다음7·Zone 순번·지연 요청을 같은 순서로 넘긴다. 비튜토리얼 전환은 요청을 즉시 작성한다(H-3a3).
     /// </remarks>
     public void PollNativeMissionTransition()
     {
         ClientDialogAction? action = _nativeTransitions.Take();
         if (action is null) return;
         if (action.Command == "LoadMissionFort") LoadOwnedNativeMissionWorld(action.Argument);
+        else if (action.Command == "LoadMissionWorld")
+        {
+            // 비튜토리얼 전환은 Init을 거치지 않으므로 요청을 즉시 작성한다(원문 본체의 `if (!missionFortRequest_)`).
+            if (_nativeGuideFortRequest is null) WriteNativeBattleMissionFortRequest(action.Argument);
+            LoadOwnedNativeMissionWorld(action.Argument);
+        }
         else throw new InvalidOperationException("미션 전환의 원문 명령 위반:" + action.Command);
     }
 
     /// <summary>같은 State7의 정리·캡처·CD·전투 prefix 뒤 이전 Session 참조 제거를 확인하고 월드 본체를 설치한다.</summary>
-    /// <param name="fortName">전환 큐가 다음 루프까지 소유한 요새 이름이다.</param>
+    /// <param name="fortName">전환 큐가 다음 루프까지 소유한 요새 이름이다. 비튜토리얼 전환은 요청 작성에 쓴다.</param>
     /// <remarks>
-    /// 사용법은 `PollNativeMissionTransition`에서 `LoadMissionFort` 전환마다 한 번 부른다. 원문
+    /// 사용법은 `PollNativeMissionTransition`에서 미션 전환마다 한 번 부른다. 원문
     /// `UberGump::LoadMissionWorld`의 10.78 분기(요청 확인→`RunCampaignMissionStarting`→본체)를 잇는다.
     /// 앞부분(캡처→정리→CD→명령 숨김→복원→전투 모드→장면 시작)은 전투 경로와 같은
     /// `PrepareOwnedNativeBattleStarting`(H-2)을 공유한다. 정리는 이전 미션 Runtime/Session을 반납하므로
     /// 그 뒤 이전 참조가 남아 있으면 원문과 같이 실패한다 (`if (world_) throw`). 본체는 개발용 직접 진입과
-    /// 같은 `BuildMissionSession`을 공유한다(H-3a2). 단계 Start(3)는 `StartOwnedNativeMission`에서 잇는다.
+    /// 같은 `BuildMissionSession`을 공유한다(H-3a2). 비튜토리얼 미션은 단계 Start가 없으므로 여기서 바로
+    /// 공개한다. 단계 Start(3)는 `StartOwnedNativeMission`에서 잇는다.
     /// </remarks>
     public void LoadOwnedNativeMissionWorld(string fortName)
     {
@@ -40,6 +47,8 @@ public sealed partial class ClientHostGame
         GuideMissionOwner owner = _nativeGuideOwner ?? throw new InvalidOperationException("미션 부모의 실제 Guide owner 없음");
         if (owner.Mission is null || owner.Runtime is null)
             throw new InvalidOperationException("미션 부모의 현재 Script/Runtime 계약 위반");
+        if (_nativeGuideFortRequest is null)
+            throw new InvalidOperationException("미션 Fort 요청 선행 필요");
         LocalMissionStateStorage state = _localState.State;
         if (BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span) != 7)
             throw new InvalidOperationException("미션 State7 월드의 실제 다음7 예약 필요");
@@ -55,6 +64,29 @@ public sealed partial class ClientHostGame
         MissionScript script = owner.Mission;
         HostSession session = BuildMissionSession(script, _options.Handle ?? "Player");
         _sessionDump?.BindSession(session);
+        // 비튜토리얼 미션은 단계 Start가 없으므로 설치 뒤 바로 공개한다.
+        if (!owner.Runtime.Guided) CloseNativeLoadingAtGate();
+    }
+
+    /// <summary>비튜토리얼 미션의 Fort 요청을 Init과 같은 순서로 즉시 작성해 지연 이미지와 함께 보관한다.</summary>
+    /// <param name="fortName">요청할 요새 이름이다. 전환 인자와 같다.</param>
+    /// <remarks>
+    /// 사용법은 `PollNativeMissionTransition`의 `LoadMissionWorld` 분기에서 지연 요청이 없을 때 한 번 부른다.
+    /// `HostTutorialInitialization`의 요청 효과와 같은 선택·복제·순번 장치를 쓴다.
+    /// </remarks>
+    private void WriteNativeBattleMissionFortRequest(string fortName)
+    {
+        if (_nativeGuideFortRequest is not null) throw new InvalidOperationException("미션 Fort 요청 중복 작성");
+        var request = new MissionFortLoadRequest();
+        var requestGlobals = new MissionFortRequestGlobals(_localState.State, _localState.ZonePending, _nativeGuideAddress, () => _gameplay.GameServerPort.Value);
+        MissionFortRequest.Write(fortName, requestGlobals, new MissionFortRequestHooks
+        {
+            SelectFort = selected => request.Fort = SelectNativeGuideFortName(selected),
+            Duplicate = packet => MissionFortRequest.CaptureZone(request, packet),
+        });
+        requestGlobals.CopyNextTo(request.NextSnapshot);
+        request.Sequence = requestGlobals.Sequence;
+        _nativeGuideFortRequest = request;
     }
 
     /// <summary>설치된 미션 월드의 단계 Start를 수행하고 로딩을 공개한다.</summary>

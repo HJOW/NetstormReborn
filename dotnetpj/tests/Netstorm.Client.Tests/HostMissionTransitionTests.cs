@@ -39,10 +39,14 @@ public sealed class HostMissionTransitionTests
         /// <summary>격리 작업본이다.</summary>
         public EditorTempRoot Temp { get; } = new();
 
+        /// <summary>실제 시작 설정·파일 namespace다. 합성 대본 경로 계산에 쓴다.</summary>
+        public HostStartupScene Startup { get; }
+
         /// <summary>실제 데이터와 자산으로 Game을 조립한다(State7 앞부분까지 도는 전체 장치).</summary>
         public TransitionScene()
         {
             var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
+            Startup = startup;
             var screen = new Screen(1024, 768);
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
             startup.Draw(screen);
@@ -240,9 +244,9 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(1u, owner.StartGlobals.Aux.OrdinaryGeysers);
     }
 
-    /// <summary>다음7 예약 없이 미션 월드 부모를 단독 호출하면 원문 계약 위반으로 실패한다.</summary>
+    /// <summary>Fort 요청 없이 미션 월드 부모를 단독 호출하면 원문 계약 위반으로 실패한다.</summary>
     [Fact]
-    public void StandaloneMissionWorldWithoutNext7ReservationFails()
+    public void StandaloneMissionWorldWithoutFortRequestFails()
     {
         if (!OperatingSystem.IsWindows())
             return;
@@ -251,7 +255,90 @@ public sealed class HostMissionTransitionTests
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
         var missing = Assert.Throws<InvalidOperationException>(() => game.LoadOwnedNativeMissionWorld("BC1Menu"));
-        Assert.Contains("다음7 예약 필요", missing.Message);
+        Assert.Contains("Fort 요청 선행 필요", missing.Message);
+    }
+
+    /// <summary>실제 메뉴 Begin(비튜토리얼)이 예고한 전환을 다음 루프에 소비해 같은 부모·본체로 설치하고 공개한다.</summary>
+    /// <remarks>
+    /// 사용법은 실제 메뉴 입력 분배 뒤 프레임 입력만 호출한다. 비튜토리얼 미션은 단계 반복을 타지 않으므로
+    /// Create 직후 `LoadMissionWorld` 전환을 예고하고, 다음 루프에서 요청 즉시 작성·next7 확정·State7 앞부분·
+    /// 이전 Session 부재 관문·월드 본체 설치·로딩 공개까지 같은 부모로 잇는다. 단계 Start는 거치지 않는다.
+    /// </remarks>
+    [Fact]
+    public void RealFrameInstallsBattleMissionThroughSameParent()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        var local = Field<ClientLocalStateGlobals>("_localState");
+        // 합성 전투형 대본으로 Begin한다. 출하 자료에는 비튜토리얼 미션이 없으므로 전환 예고·설치를 검증한다.
+        // 대본은 전투 형식·BC1Menu 요새 지정이며 요새 파일은 실제 자료를 쓴다.
+        string battlePath = scene.Startup.Configuration.PathSpec("missionSpec", "testbattle");
+        byte[] battleBytes = System.Text.Encoding.Latin1.GetBytes("[Header]\r\nmissiontype=\"battle\"\r\nloadFort=\"BC1Menu\"\r\nmystartmoney=0\r\nmyTech=\"\"\r\n[END]\r\n");
+        GuideMissionOwner beginOwner = (GuideMissionOwner)typeof(ClientHostGame).GetField("_nativeGuideOwner", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        beginOwner.Begin("testbattle", 0, 0, path => string.Equals(path, battlePath, System.StringComparison.Ordinal) ? battleBytes : scene.Startup.Files.TryReadAllBytes(path));
+        // Create 직후 비튜토리얼 전환이 예고된다. 단계는 돌지 않는다.
+        Assert.True(Field<ClientStateTransitionQueue>("_nativeTransitions").Pending);
+        GuideMissionOwner owner = beginOwner;
+        Assert.NotNull(owner.Runtime);
+        Assert.False(owner.Runtime.Guided);
+        Assert.Equal(0u, owner.Runtime.State.Sequence);
+        scene.SeedSp();
+        // 다음 프레임: 전환을 소비해 요청 즉시 작성·next7 확정·State7 앞부분·본체 설치·로딩 공개까지 잇는다.
+        scene.Frame();
+        Assert.False(Field<ClientStateTransitionQueue>("_nativeTransitions").Pending);
+        Assert.NotNull(Field<MissionFortLoadRequest>("_nativeGuideFortRequest"));
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
+        Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Current.Span));
+        uint[] after = scene.ReadSp();
+        for (uint o = 1; o <= 8; o++)
+            Assert.NotEqual(BitConverter.SingleToUInt32Bits(1000f + o), after[o]);
+        Assert.NotNull(Raw("_missionSession"));
+        Assert.NotNull(Raw("_missionRuntime"));
+        Assert.False(game.NativeLoadingActive);
+        Assert.Equal(0u, owner.Runtime.Gate.Started);
+        Assert.Equal(0u, owner.Runtime.State.Sequence);
+    }
+
+    /// <summary>미션 초기 사제 배치가 실제 설치 월드에서 원문 진단만을 내리는지 확인한다.</summary>
+    /// <remarks>
+    /// 사용법은 설치된 미션 세션에서 직접 호출한다. 출하 요새(BC1Menu)는 발동 조건(깃발 설정·빈 지역)에
+    /// 해당하지 않아 설치 중에는 호출되지 않으므로, 배선 자체를 검증하려고 임의 지역 0~8에 직접 내려본다.
+    /// 결과는 성공이거나 원문 배치 불가 진단(MissingPlacement)이어야 하며 DN 장치 미연결 진단이
+    /// 나오면 배선이 깨진 것이다. 2026-12-07 H-3a3에서 초기 사제 배치 연결을 고정하려고 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealMissionPriestPopulatePreservesOriginalDiagnostic()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        // 셋째 프레임은 설치·Start까지 돌고 단계 4에서 멈춘다. 세션은 살아 있다.
+        var staged = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", staged.InnerException?.Message ?? "");
+        var session = (HostSession)Raw("_missionSession")!;
+        var surface = Field<ClientSurfaceGlobals>("_surfaceGlobals");
+        for (int region = 0; region < 9; region++)
+        {
+            try
+            {
+                session.PopulateInitialMissionFortPriest(surface, region, null, (kind, text) => { });
+            }
+            catch (System.InvalidOperationException ex) when (ex.Message.Contains("MissingPlacement"))
+            {
+                continue;
+            }
+        }
     }
 
     /// <summary>원문에 없는 미션 전환 명령은 소비하지 않고 명시 실패한다.</summary>
@@ -267,4 +354,5 @@ public sealed class HostMissionTransitionTests
         var unknown = Assert.Throws<InvalidOperationException>(() => game.PollNativeMissionTransition());
         Assert.Contains("원문 명령 위반", unknown.Message);
     }
+
 }

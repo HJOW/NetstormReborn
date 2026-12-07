@@ -1,5 +1,6 @@
 // 실제 Game 메뉴 입력의 Guide 제어 사건을 원문 순서로 현재 Guide 수명에 연결한다.
 using System.Buffers.Binary;
+using Netstorm.Client;
 using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
@@ -46,7 +47,13 @@ public sealed partial class ClientHostGame
                 SetAllowAll = allow => TotalMade.SetAllowAll(_gameplay.ProductionRestrictions, unchecked((int)allow)),
                 Tell = target => menuInput.ShowTell(target),
                 // <c>CreateMission</c>의 이식 가능한 효과다. 일시 정지만 풀고 장면·표시·개시는 Start에서 잇는다.
-                Created = _ => PauseNativeGame(false),
+                // 비튜토리얼 미션은 단계 반복을 타지 않으므로 전환을 여기서 예고한다. 설치는 다음 루프의 같은 부모가 수행한다(H-3a3).
+                // 원문은 대본의 Fort 이름을 읽는다(`mission_->FortName()`).
+                Created = runtime =>
+                {
+                    PauseNativeGame(false);
+                    if (!runtime.Guided) _nativeTransitions.Post(new ClientDialogAction { Command = "LoadMissionWorld", Argument = _nativeGuideOwner?.Mission?.FortName() ?? runtime.Init.Name });
+                },
             });
         menuInput.GuideCommand = input => (_nativeGuideOwner ?? throw new InvalidOperationException("Guide 명령의 실제 owner 미연결")).Dispatch(input);
         // 원문 매 프레임의 Guide 현재 조회·대기 관문·단계 반복을 같은 순서로 잇는다.

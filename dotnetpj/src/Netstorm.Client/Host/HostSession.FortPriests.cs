@@ -60,14 +60,18 @@ public sealed partial class HostSession
     }
 
     /// <summary>미션 설치의 실제 기본 기술·지역 사제 후반을 실행한다. 설치 본체의 기술/사제 준비 부모다.</summary>
+    /// <param name="surface">같은 실제 Native Surface다. 지형·배치·보상 장치를 빌린다.</param>
     /// <param name="tellPriests">남은 사제 수를 알리는 효과다. 원문 번역·서식 후 설정에 쓴다.</param>
+    /// <param name="refreshProduction">생산 갱신 효과다. 초기 배치 경로(ReplaceInitial)는 호출하지 않는다.</param>
+    /// <param name="log">잘못된 TYPE 로그 효과다.</param>
     /// <remarks>
     /// 사용법은 미션 월드 적재 본체의 기술/사제 준비 갈고리에서 한 번 부른다. 원문 004923e0의 미션 경로 연결이며
-    /// 기술 4종은 설치 본체보다 먼저 확인한다. 지역 사제 정리는 편집기가 아닐 때만 수행하고 초기 사제 배치는
-    /// H-3a3에서 잇는다. 2026-12-07 H-3a2에서 메뉴 경로 미션 설치를 위해 추가했다.
+    /// 기술 4종은 설치 본체보다 먼저 확인한다. 지역 사제 정리는 편집기가 아닐 때만 수행한다.
+    /// 2026-12-07 H-3a2에서 메뉴 경로 미션 설치를 위해 추가했고 H-3a3에서 초기 사제 배치를 이었다.
     /// </remarks>
-    public void PrepareMissionFortPriests(Action<uint> tellPriests)
+    public void PrepareMissionFortPriests(ClientSurfaceGlobals surface, Action<uint> tellPriests, Action? refreshProduction, Action<uint, string>? log)
     {
+        ArgumentNullException.ThrowIfNull(surface);
         ArgumentNullException.ThrowIfNull(tellPriests);
         var globals = new FortPriestPreparationGlobals
         {
@@ -94,9 +98,41 @@ public sealed partial class HostSession
             Island = (owner, index) => RawFortTerritorySave.FindFortTerritoryIsland(IslandRecords, OwnerMode.Fort, unchecked((int)owner), unchecked((int)index)),
             Region = FortPriestRegion,
             SetOwner = (sid, owner) => SetFortObjectOwner(FortContentSid(sid), owner),
-            Populate = region => throw new InvalidOperationException("미션 초기 사제 배치 미연결(H-3a3)"),
+            Populate = region => PopulateInitialMissionFortPriest(surface, region, refreshProduction, log),
             TellPriests = tellPriests,
         });
         preparation.Run();
+    }
+
+    /// <summary>0040d900의 DWORD 감김16배→float32 저장 뒤 0040e2b0의 실제 사제 초기 배치를 미션 설치에서 실행한다.</summary>
+    /// <param name="surface">같은 실제 Native Surface다.</param>
+    /// <param name="region">초기 배치 지역 번호다.</param>
+    /// <param name="refreshProduction">생산 갱신 효과다. 초기 배치 경로(ReplaceInitial)는 호출하지 않는다.</param>
+    /// <param name="log">잘못된 TYPE 로그 효과다.</param>
+    /// <remarks>원문 `PopulateInitialFortPriest`의 미션 경로 대응이다. 편집기 lifetime·Fort 모드 관문 대신 전투 모드를 요구한다.</remarks>
+    public void PopulateInitialMissionFortPriest(ClientSurfaceGlobals surface, int region, Action? refreshProduction, Action<uint, string>? log)
+    {
+        ArgumentNullException.ThrowIfNull(surface);
+        if (!ReferenceEquals(surface.Storage, _surfaceStorage) || !ReferenceEquals(surface.Gameplay, Gameplay)
+            || !ReferenceEquals(surface.Kernel, Kernel) || !surface.Storage.UsesNativeTransmissionDevices())
+            throw new ArgumentException("미션 사제 배치의 같은 실제 Native Surface 필요", nameof(surface));
+        if (!OwnerMode.Battle || OwnerMode.Fort || OwnerMode.Challenge)
+            throw new InvalidOperationException("미션 사제 배치의 실제 전투 모드 필요");
+        var types = _terrainPopTypes ?? throw new InvalidOperationException("미션 사제 배치 실제 TYPE 미연결");
+        if (!ReferenceEquals(types, surface.Storage.Types) || _farmSingle is null || _fortFactory is null || _farmFrames is null)
+            throw new InvalidOperationException("미션 사제 배치 실제 TYPE/Factory/배치/기본 프레임 미연결");
+        var terrain = TerrainBinding ?? throw new InvalidOperationException("미션 사제 배치 실제 지형 바인딩 미연결");
+        var finish = new RawFortFinishOwner(Pool, types, IslandResidences, IslandModes, new()
+        {
+            RegionBounds = terrain.Islands.Bounds,
+            WallSeconds = surface.WallSeconds,
+            Place = (random, request) => _farmSingle.Place(random, request),
+            InvalidType = () => (log ?? throw new InvalidOperationException("미션 사제 배치 실제 잘못된 TYPE 로그 미연결"))(0x1d, "AddRandom: Invalid Type\n"),
+        });
+        finish.BindPlayerRecords(PlayerRecords);
+        ChunkRect rect = World.Bounds(region);
+        CreateNativeIslandPopulation(surface, finish, refreshProduction).ReplaceInitial(new(
+            (float)unchecked(rect.Left << 4), (float)unchecked(rect.Top << 4),
+            (float)unchecked(rect.Right << 4), (float)unchecked(rect.Bottom << 4)), region);
     }
 }
