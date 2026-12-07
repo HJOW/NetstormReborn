@@ -2915,3 +2915,5 @@ cpppj/src/client/ClientMetaPointerInput.cpp	Netstorm.Game/ClientHostGame.MetaEve
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.MissionWorld.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/LongPressRightClick.h	Netstorm.Client/Input/LongPressRightClick.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
 cpppj/src/client/LongPressRightClick.cpp	Netstorm.Client/Input/LongPressRightClick.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Client/Host/HostLongPressPump.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/ClientMain.cpp	Netstorm.Game/ClientHostGame.LongPress.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port

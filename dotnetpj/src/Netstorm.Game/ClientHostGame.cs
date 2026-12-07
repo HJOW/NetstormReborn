@@ -175,6 +175,7 @@ public sealed partial class ClientHostGame : Game
         _nativeOptionGlobals.Window.PresentWidth = driver.Screen.Width; _nativeOptionGlobals.Window.PresentHeight = driver.Screen.Height;
         _options = options;
         _startup = startup;
+        _longPressPump = new HostLongPressPump(startup?.Configuration);
         _nativeCdGlobals = startup?.CdGlobals ?? new ClientCdGlobals();
         _nativeLanguageGlobals = startup?.LanguageGlobals ?? new ClientLanguageGlobals();
         _staticStrings = new ClientStaticStrings(startup?.Files.FileNameOwner);
@@ -1153,17 +1154,35 @@ public sealed partial class ClientHostGame : Game
         PushButton(current.LeftButton, _previousMouse.LeftButton, HostMouseButton.Left, logical);
         PushButton(current.RightButton, _previousMouse.RightButton, HostMouseButton.Right, logical);
         PushButton(current.MiddleButton, _previousMouse.MiddleButton, HostMouseButton.Middle, logical);
+        _lastPumpLogical = logical;
+        PumpLongPressFrame();
         _previousMouse = current;
     }
 
-    /// <summary>버튼 상태가 바뀌었을 때만 누름·뗌 사건을 넣는다.</summary>
+    /// <summary>버튼 상태가 바뀌었을 때만 누름·뗌 사건을 넣는다. 왼쪽은 길게 누르기 펌프를 거친다.</summary>
     private void PushButton(ButtonState current, ButtonState previous, HostMouseButton button, ScreenPoint logical)
     {
+        if (button == HostMouseButton.Left)
+        {
+            // 왼쪽 상태가 바뀌었을 때만 펌프로 보낸다. 지난 누름 기록은 변환과 무관하게 물리 그대로 둔다.
+            if (current == ButtonState.Pressed && previous != ButtonState.Pressed) _pressedSince.Add(1);
+            uint modifiers = CurrentMouseModifiers();
+            if (current == ButtonState.Pressed && previous != ButtonState.Pressed)
+                _longPressPump.LeftDown(logical.X, logical.Y, modifiers, _clock.NowSeconds, _driver.Input);
+            else if (current != ButtonState.Pressed && previous == ButtonState.Pressed)
+                _longPressPump.LeftUp(logical.X, logical.Y, modifiers, _driver.Input);
+            return;
+        }
         if (current == previous)
         {
             return;
         }
-        if (current == ButtonState.Pressed) _pressedSince.Add(button switch { HostMouseButton.Left => 1, HostMouseButton.Right => 2, _ => 4 });
+        if (current == ButtonState.Pressed)
+        {
+            // 다른 버튼을 누르면 보류 중인 왼쪽 누름을 취소하고 원래 누름을 즉시 낸다.
+            _longPressPump.Cancel(_driver.Input);
+            _pressedSince.Add(button switch { HostMouseButton.Left => 1, HostMouseButton.Right => 2, _ => 4 });
+        }
         _driver.Input.Push(HostInputMapper.ButtonCode(button, released: current == ButtonState.Released),
             logical.X, logical.Y);
     }
@@ -1189,8 +1208,10 @@ public sealed partial class ClientHostGame : Game
             _ => false
         };
         Rectangle client = Window.ClientBounds;
-        return HostInputMapper.PhysicalPoll(code, down, _pressedSince.Remove(key), IsActive,
+        InputEvent polled = HostInputMapper.PhysicalPoll(code, down, _pressedSince.Remove(key), IsActive,
             new ScreenPoint(mouse.X, mouse.Y), OutputRect(client.Width, client.Height), _driver.Screen.Width, _driver.Screen.Height);
+        // 보류·변환 중에는 왼쪽 폴링의 누름/지난 누름을 숨겨 큐와 일치시킨다. 합성 폴링은 그대로 둔다.
+        return new InputEvent(_longPressPump.FilterPoll(polled.Code), polled.X, polled.Y);
     }
 
     /// <summary>창 모드와 전체화면 borderless 를 바꾼다. 논리 화면 크기는 그대로 둔다.</summary>

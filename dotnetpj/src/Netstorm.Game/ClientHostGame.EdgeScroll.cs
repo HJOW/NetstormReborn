@@ -47,7 +47,7 @@ public sealed partial class ClientHostGame
         var input = new EdgeScrollInput(
             mouse.X, mouse.Y, Math.Max(1, client.Width), Math.Max(1, client.Height),
             enabled != 0, (_driver.Screen.Flags & ScreenMode.FullScreen) != 0,
-            mouse.LeftButton == ButtonState.Pressed,
+            mouse.LeftButton == ButtonState.Pressed && !_longPressPump.HidesLeft,
             keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift),
             (_mainMenu?.Tree.LifeState.CurrentDialog ?? 0) != 0,
             // 현재 제품에는 상단에 상주하는 원문 게임 메뉴 막대가 없으므로 위쪽 스크롤을 막지 않는다.
