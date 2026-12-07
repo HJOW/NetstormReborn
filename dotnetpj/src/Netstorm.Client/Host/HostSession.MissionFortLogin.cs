@@ -162,4 +162,27 @@ public sealed partial class HostSession
         _campaignTransport.Flush();
         _ = _campaignTransport.Poll();
     }
+
+    /// <summary>미션 Fort 로컬 로그인 뒤 실제 게임 모듈 9단계를 원문 순서로 적재한다.</summary>
+    /// <param name="hooks">같은 실제 Game의 아홉 모듈이다. 각 본체는 호출자가 실제 장치로 공급한다.</param>
+    /// <remarks>2026-12-08 1.922에서 R6 SL-9 (d) `Load` 하위 본체 진입용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 4352~4358행의 <c>RawCampaignSession::Load</c>다.
+    /// 일반 전투의 <c>PrepareGeneralBattleModules</c>·Editor의 <c>WithEditorInstallUi</c>와 같은 호출자 공급 본문이며,
+    /// 미션 로그인 체인(선택→시작→Zone 설치) 뒤에만 실행한다. 단계는 8에 두며 상태 처리는 다음 묶음에서 잇는다.</remarks>
+    public void LoadMissionFortWorld(HostSessionLoadHooks hooks)
+    {
+        // 묶음·로그인·Zone 설치 계약이 어긋난 적재를 거부한다
+        ArgumentNullException.ThrowIfNull(hooks);
+        if (_missionFortServices is null || _missionFortLogin is null)
+        {
+            throw new InvalidOperationException("미션 로그인 실제 묶음/시작 계약 오류");
+        }
+
+        if (!_missionFortZoneInstalled)
+        {
+            throw new InvalidOperationException("미션 로그인 Zone 설치 미완료");
+        }
+
+        Load(hooks);
+    }
 }
