@@ -1,0 +1,33 @@
+{
+  "kind": "CPP public RawSurfaceStorage DependForms (pair creation, parent notice, World notice lease, NotifyDependency) oracle",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 25,
+  "sha256": "0844a35e9e39a5077b8e69351fe1b2f44cb2051ba4efa56c752dc22e5e112fd6",
+  "executableSha256": "21a5d616958e366cab7ed58758a85c5c6196f7b02aa07eaf27aca07b6d5f785e",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawSurfaceDepend.cpp": "683f288df54b0d2e1dccf7f68f954eba30f771b2dcaf1405777ed964949217f4",
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceAssetDeletion.cpp": "61f88da4c698f69859beec21645ae6a1319587689c1329aae3ad93e845c68e47",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/client/AssetDeletionVtables.inc": "536ee519458e9c1d64f09b0787ef42c8be6f13d52251aadf375fe02917cbddde",
+    "cpppj/src/o/DependFormHost.cpp": "e1797a2bd6c60b211837a5328b05e06427b207a84f3c7cc17d971ae9a89b7d12",
+    "cpppj/src/o/DependFormHost.h": "f394462caf09de38fa7ee58feebd23ce8bc546c45803586371c48e0fe98340f6",
+    "cpppj/src/o/SquidFormDispatch.cpp": "b6caedaa8fa3a09c55767e044aac7b176fb30b7c6de27528a5c8048757716327",
+    "cpppj/src/o/SquidFormDispatch.h": "af916b81f4cd387bc27434cae310173d1a5d82bbc783a91a21d442b8dd9f2309",
+    "cpppj/src/o/SquidProcess.cpp": "bb5da0cd2d325b6b113fc9d79509d9ed5b4e3354dcb579a92ea195d5abc7a855",
+    "originals/netstorm.tarc": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6",
+    "originals/d/_shapes.shp": "c878353c8054208deef832e34c514b30fe670e175505b129333a5728ba70f68e",
+    "cpppj/build/lib/Release/netstorm.lib": "044c3cbcecfc51ffc2df78d7d94dac28bc6092a7e8cb6338ebc041af9cfa9347",
+    "elecpj/tools/asset-deletion-probe.cpp": "89e1949708f6a814d4018da65e1c72fa9a6f4bdc7aaeffbf1f61f8bd08d8e177",
+    "elecpj/tools/depend-forms-probe.cpp": "6ffa8b5186dce0a64a163dbf79412f0d02fabc467c73651adf0d7878ef0bd36e",
+    "elecpj/tools/depend-forms-oracle.mjs": "a6789edce59c903df79f91c5d87c1196d2cf4803d4d6d8cc9dbad6902c788973",
+    "elecpj/tools/depend-forms-oracle/CMakeLists.txt": "580bd7c3109b7837bb5cc9c2aabc98fc0bca8984bc3f5ea0f93d43975d556a3f",
+    "elecpj/tests/depend-forms.test.mjs": "f8e1e4e876670d288dc59bc6e9ce038c25eceb147c6f71e8ae2e2c1bad54d054",
+    "webpj/www/core/raw-surface-storage.js": "66a15901ab88e76e093190ed8093dee66ad8e83d876ea0ccd81ae0d913254c1c",
+    "webpj/www/core/depend-form-host.js": "1363182769ee2dced8e39c65cb4ba576068b5e760766949d89f0ff6b96eb0231",
+    "webpj/www/core/squid-form-dispatch.js": "fda5ed131ceae7fb492797fa74912de09b233d4f6911b55c109611250e777ff3",
+    "webpj/www/core/squid-factory.js": "2aaba50f8fbc2180a15ad8a4615c67cc3a481f0df707750d08a87a2251697252"
+  }
+}

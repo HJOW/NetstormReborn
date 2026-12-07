@@ -44,6 +44,8 @@ import { SquidUnpop } from './squid-unpop.js';
 import { RawSquidDestroy, SQUID_DESTROY_EFFECT } from './squid-destroy.js';
 import { RawSquidDestroyDispatch } from './raw-squid-destroy-dispatch.js';
 import { SquidFormDispatch } from './squid-form-dispatch.js';
+import { DependFormHost } from './depend-form-host.js';
+import { SQUID_FORM_VTABLES } from './squid-vtables.js';
 import { SquidReward, SquidRewardState } from './squid-reward.js';
 import { NativeFortSaveVirtual } from './raw-fort-save-virtual.js';
 import { makeAssetOwnerDispatch } from './raw-asset-owner.js';
@@ -184,6 +186,8 @@ export class RawSurfaceStorage {
     #virtualDestroy = null;
     // 같은 Process Host와 공통/다리 가상 삭제를 묶는 장기 Form 분배기이며 첫 사용에 한 번만 만든다. (2026-12-07 WB04-E1820)
     #processForms = null;
+    // 같은 Pool/공장/가상 삭제를 World 밖에서도 쓰는 장기 감시 본체이며 첫 사용에 한 번만 만든다. (2026-12-07 WB04-E1821)
+    #dependForms = null;
     #nativeDestroyMode = { server: true, authority: true, editor: false, debugRedraw: false, debugKeep: false };
     // 현재 파생 owner는 약하게 빌리며 선택 호출이 임시 보유한 동안의 만료를 지연한다.
     #deletionRuntime = null;
@@ -1845,9 +1849,59 @@ export class RawSurfaceStorage {
         if (!this.#processForms) {
             const forms = new SquidFormDispatch(this.pool, this.baseDestroy, this.#defaultProcessAssetHooks(), (sid, flags, hooks) => this.virtualDestroy.destroy(sid, flags, hooks));
             forms.bind(this.processes.host);
+            // Native 판본은 감시 본체도 같은 분배기에 등록한다. Gump/Content는 EL-9e1c3b3b2b1b3c2c2c2c·c3 후속이다.
+            if (this.usesNativeTransmissionDevices()) forms.bind(this.dependForms);
             this.#processForms = forms;
         }
         return this.#processForms;
+    }
+
+    // Native PATCH Session과 World 없는 경로가 같은 주소로 쓰는 장기 감시 본체다. 공장·TYPE·가상 삭제는 호출 위치에서 현재 장치를 읽는다. (2026-12-07 WB04-E1821)
+    get dependForms() {
+        if (!this.usesNativeTransmissionDevices() || this.pool.edition !== 'patch1078') throw new Error('장기 Depend의 실제 PATCH Client 장치 미연결');
+        if (!this.#dependForms) {
+            // Form 전송은 같은 공장의 현재 Runtime/장기 기본 경계를 그대로 선택하므로 transmit을 따로 주지 않는다.
+            const body = new DependFormHost(this.pool, this.baseDestroy, { notice: (watcher, watched, form) => this.#deliverDependNotice(watcher, watched, form), fallback: this.#defaultProcessAssetHooks() });
+            body.bindCreation(this.factory, () => this.#gameAux.dependFormType, (expression, file, line) => this.assertDisplay(expression, file, line));
+            body.bindUnpop(sid => this.factory.unpopForm(sid));
+            body.bindVirtualDestroy((sid, flags) => { this.destroyAsset(sid, flags); }, parent => {
+                if (this.checking() && !this.ownerMode.challenge && (this.pool.slot(parent)[11] & 2) && !this.#authority.boss) this.assertDisplay('inMetamapMode || !cont.isDead() || boss || yesIKnowThatIShouldntLookInsideMyselfDuringADestroy', '\\Ns\\O\\Squidfinder.cpp', 0x158);
+            });
+            this.#dependForms = body;
+        }
+        return this.#dependForms;
+    }
+
+    // 현재 83자산의 실제 +34만 소비하고 다른 Form 클래스는 false로 남긴다. TYPE/owner/상태는 읽지 않는다. (2026-12-07 WB04-E1821)
+    notifyAssetDependency(receiver, parent, value) {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 자산 통지의 Native 판본 계약');
+        const raw = this.pool.slot(receiver), table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+        if (!nativeAssetDeletionEntry(table)) return false;
+        this.#emitDefaultAssetEffect({ effect: SQUID_DESTROY_EFFECT.releaseDependent, sid: receiver, parent, flags: value });
+        return true;
+    }
+
+    // 현재 자산 83개와 내장 Form 네 클래스의 실제 +34를 직접 선택한다. 세 Form 표는 빈 통지, Process는 서버 관문과 현재 PID 통지다. (2026-12-07 WB04-E1821)
+    notifyDependency(watcher, watched, form) {
+        if (this.notifyAssetDependency(watcher, watched, form)) return;
+        const raw = this.pool.slot(watcher), table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+        if (table === SQUID_FORM_VTABLES.depend || table === SQUID_FORM_VTABLES.gump || table === SQUID_FORM_VTABLES.content) return;
+        if (table === SQUID_FORM_VTABLES.process) { this.processes.host.notifyDependency(watcher, watched, form); return; }
+        throw new Error('현재 Depend 수신자의 실제 가상34 미연결');
+    }
+
+    // 약한 World 대여가 있으면 그 통지를 실제 전체 Runtime pin 아래서 호출하고, 없거나 빈 통지이면 장기 VT 분배를 쓴다. (2026-12-07 WB04-E1821)
+    #deliverDependNotice(watcher, watched, form) {
+        const current = this.#formRuntimes.get('depend')?.deref();
+        if (current?.notice) {
+            const pin = current.pin;
+            if (typeof pin !== 'function') throw new Error('Depend 통지의 실제 전체 Runtime pin 미연결');
+            const hold = pin();
+            if (!hold) throw new Error('Depend 통지의 실제 전체 Runtime owner 반납');
+            try { current.notice(watcher, watched, form); } finally { releaseRuntimePin(hold); }
+            return;
+        }
+        this.notifyDependency(watcher, watched, form);
     }
 
     // 현재 삭제 대여가 없을 때 현재 VT가 고른 자산/Process Form의 장기 가상 삭제를 실행한다. (2026-12-07 WB04-E1819, E1820: 자산 외 Form을 실제 분배기로 확장)
@@ -1919,6 +1973,8 @@ export class RawSurfaceStorage {
             factory.bindUnpop(() => this.unpop);
             factory.bindFormDetach((sid) => { const current = this.#currentContainedUnpop?.deref(); (current ?? this.containedUnpop).detach(sid); });
             factory.bindFormPopDepth(this.postPopDepth);
+            // Native Form도 같은 현재 깊이/내용물 번호와 장기 Pop 전송을 사용한다(C++ Factory의 BindFormAttach). (2026-12-07 WB04-E1821)
+            if (this.usesNativeTransmissionDevices()) factory.bindFormAttach(() => { const current = this.#currentContainedUnpop?.deref(); return (current ?? this.containedUnpop).contentFormType; }, (form, flags) => this.transmitPop(form, flags));
             factory.bindGameAux(this.#gameAux);
             this.#factory = factory;
         }
