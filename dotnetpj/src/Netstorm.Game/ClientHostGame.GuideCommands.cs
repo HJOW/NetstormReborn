@@ -1,0 +1,49 @@
+// 실제 Game 메뉴 입력의 Guide 제어 사건을 원문 순서로 현재 Guide 수명에 연결한다.
+using Netstorm.Client.Input;
+using Netstorm.Client.Mission;
+using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
+
+namespace Netstorm.Client.Host;
+
+// Guide Begin의 실제 Game 분배 부모다. 2026-12-07 H-1f3b1에서 추가됐다.
+public sealed partial class ClientHostGame
+{
+    /// <summary>실제 Game이 소유한 현재 Guide 미션 수명이다. Begin 전에는 null이다.</summary>
+    private GuideMissionOwner? _nativeGuideOwner;
+
+    /// <summary>실제 Game의 Guide가 공유하는 현재 미션 모드와 월드 토큰이다.</summary>
+    private readonly GuideMissionGlobals _nativeGuideGlobals = new();
+
+    /// <summary>실제 Game의 Guide가 소유한 지연 Fort/Zone 이미지다. Init이 만들기 전까지는 null이다.</summary>
+    private MissionFortLoadRequest? _nativeGuideFortRequest;
+
+    /// <summary>같은 메뉴 입력의 Guide 제어 사건을 실제 Game 소유 Guide 분배에 연결한다.</summary>
+    /// <remarks>
+    /// 사용법은 제품 시작에서 <c>_menuInput</c> 조립 뒤 한 번 부른다. 원문 <c>UberGump::Event</c>의 Guide 제어 분배
+    /// (cpppj <c>UberGump.cpp</c> 1585~1604행: 전이→Abort→First)를 <c>HostMenuInput.GuideCommand</c> 자리에서 같은 순서로 잇는다.
+    /// 전이의 생성(<c>CreateMission</c> 1039~1048행: 기존 잔존 거부·대본 적재 확인·형식 판정·토큰 소진) 순서는
+    /// <c>GuideMissionOwner</c>가 이미 고정하므로 여기서는 실제 장치만 공급한다.
+    /// 메뉴 토큰 Kill(<c>BeginMission</c> 1032~1037행)은 DN 대응이 없다. DN 메인 메뉴는 미션 세션 동안
+    /// <c>IsMissionActive</c>로 숨으며(R5-4c1) 대화창은 Gump가 아닌 HTML 창이라 원문의 dialogsClear 차단 사유가 해당하지 않는다.
+    /// 토큰 Kill이 필요해지면 메뉴 UI(H-1g)에서 잇는다. 비튜토리얼 즉시 개시(Compose/PresentScene/Post)는 Start(H-1f3b3)에서 잇는다.
+    /// </remarks>
+    public void BindNativeGuideCommands()
+    {
+        var startup = _startup ?? throw new InvalidOperationException("Guide 명령의 실제 시작 설정 없음");
+        var menuInput = _menuInput ?? throw new InvalidOperationException("Guide 명령의 실제 메뉴 입력 없음");
+        var start = new MissionStartGlobals { SharedDenySalvage = _gameplay.DenySalvageBox, SharedDenyAscend = _gameplay.DenyAscendBox };
+        // 실제 AI brains 반납은 현재 detach된 미션 범위 참여자를 쓴다. R6 live 틱이 연결되면 같은 세션의 실제 brains로 교체한다.
+        var players = new PlayerParticipation(new byte[9 * PlayerParticipation.PlayerStride], new uint[9 * PlayerParticipation.PlayerCount], new byte[9], new(), new());
+        _nativeGuideOwner = new GuideMissionOwner(startup.Configuration, _driver.Input, _scriptStrings, players, start,
+            _stateResources.Tutorial, _nativeGuideGlobals, new GuideMissionOwnerHooks
+            {
+                ReleaseFortRequest = () => MissionFortRequest.ReleaseLoad(_nativeTransitions, ref _nativeGuideFortRequest),
+                SetAllowAll = allow => TotalMade.SetAllowAll(_gameplay.ProductionRestrictions, unchecked((int)allow)),
+                Tell = target => menuInput.ShowTell(target),
+                // <c>CreateMission</c>의 이식 가능한 효과다. 일시 정지만 풀고 장면·표시·개시는 Start에서 잇는다.
+                Created = _ => PauseNativeGame(false),
+            });
+        menuInput.GuideCommand = input => (_nativeGuideOwner ?? throw new InvalidOperationException("Guide 명령의 실제 owner 미연결")).Dispatch(input);
+    }
+}

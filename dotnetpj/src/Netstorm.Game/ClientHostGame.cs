@@ -443,6 +443,8 @@ public sealed partial class ClientHostGame : Game
         _menuInput.BindEditor(_editor);
         // R4-5d: 같은 메뉴 입력이 현재 전투 Session의 AI/간헐천 세 명령을 원문 순서로 전달한다.
         BindNativeAiUtilityCommand();
+        // H-1f3b1: 같은 메뉴 입력의 Guide 제어 사건을 실제 Game 소유 Guide에 원문 순서로 전달한다.
+        BindNativeGuideCommands();
         // H-1f4c: 편집 SaveGoMain은 실제 현재 지도를 저장한 뒤 next3으로 메뉴 복귀를 예약한다.
         _menuInput.EditorSaveGoMain = input => _missionSession is { NativeLoaded: true } && _gameplay.World.Editor != 0
             && EditorSaveGoMain.Dispatch(input, _localState.State.Next, () => SnapshotNativeCurrent(true));

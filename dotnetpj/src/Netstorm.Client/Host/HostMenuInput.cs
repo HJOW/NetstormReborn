@@ -57,6 +57,15 @@ public sealed class HostMenuInput
     /// <summary>활성 커서의 좌클릭 누름을 내려놓기로 소비한다.</summary>
     public Func<InputEvent, bool>? CursorDrop { get; set; }
     /// <summary>
+    /// 원문 Guide 제어 사건(전이·Abort·First)을 현재 Game 소유 Guide에 전달한다.
+    /// </summary>
+    /// <remarks>
+    /// 2026-12-07 1.864에서 H-1f3b1 Guide Begin 분배용으로 추가했다. 호출 위치는 일반 Gump 라우팅보다 앞이며
+    /// F3 채팅 전환(DN 추가) 다음이다. 근거: cpppj UberGump.cpp 1585~1604행의 DispatchGuideMissionCommand·
+    /// DispatchMissionAbort·DispatchMissionFirst가 RouteInput(1616행)보다 앞선다. 소비하면 참을 돌려준다.
+    /// </remarks>
+    public Func<InputEvent, bool>? GuideCommand { get; set; }
+    /// <summary>
     /// 원문 UberGump의 AI/간헐천 일반 명령 세 개를 현재 세션에 전달한다.
     /// </summary>
     /// <remarks>
@@ -155,6 +164,8 @@ public sealed class HostMenuInput
     public bool Dispatch(InputEvent input)
     {
         if (_menu.Tree.LifeState.DialogCount == 0 && ChatToggleKey?.Invoke(input) == true) { _changed(); return false; } // 모달을 보존하면서 F3가 활성 채팅 입력줄에 갇히지 않게 한다.
+        // 원문 Guide 제어 사건은 일반 Gump 입력보다 먼저 소비한다(위 1.864 remark).
+        if (GuideCommand?.Invoke(input) == true) { _changed(); return false; }
         if (_menu.Route(input) != 0) { _changed(); return false; }
         if (_editor?.Dispatch(input) == true) { _changed(); return false; }
         // 원문 Guide/Gump/편집 처리 뒤·Console/공통 정지 앞의 AI/간헐천 세 명령이다.
