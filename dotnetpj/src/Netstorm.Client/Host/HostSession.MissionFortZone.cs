@@ -91,12 +91,13 @@ public sealed partial class HostSession
     /// <param name="request">같은 Init/State7이 작성한 미션 요청이다. 없으면 독립 세션 Zone을 설치한다.</param>
     /// <remarks>2026-12-08 1.919에서 추가했다. 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 292~300행의
     /// <c>Login::InstallZone</c>과 339~343행의 요청 소비다. 설치에는 전송 Serve가 필요하므로 호출자가 실제 수송 Serve를 묶는다.
-    /// 단계 전진·접속·패킷 교환은 전송 본체와 함께 (d)에서 잇는다.</remarks>
+    /// 설치 뒤 단계는 8(Zone 설치 완료·접속 대기)에 두며 접속·상태 처리는 (d)에서 잇는다.</remarks>
     public void InstallMissionFortLoginZone(LocalMissionZoneHooks hooks, uint port, MissionFortLoadRequest? request)
     {
         // 묶음·로그인·한 번 설치 계약이 어긋난 Zone 설치를 거부한다
         ArgumentNullException.ThrowIfNull(hooks);
-        if (_missionFortServices is null || _missionFortLogin is null)
+        HostSessionMissionFortLogin? login = _missionFortLogin;
+        if (_missionFortServices is null || login is null)
         {
             throw new InvalidOperationException("미션 로그인 Zone의 실제 묶음/시작 계약 오류");
         }
@@ -129,5 +130,7 @@ public sealed partial class HostSession
         var globals = new MissionFortLoginZoneGlobals(this);
         LocalMissionZone.Install(zone, PlayerRecords, MissionPlayer, globals, hooks, port);
         _missionFortZoneInstalled = true;
+        // Zone 설치 완료를 단계 8에 두고 접속 대기로 둔다
+        login.Phase = 8u;
     }
 }

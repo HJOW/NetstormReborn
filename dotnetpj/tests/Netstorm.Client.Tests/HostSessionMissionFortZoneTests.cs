@@ -129,9 +129,9 @@ public sealed class HostSessionMissionFortZoneTests
         Assert.NotEqual(0, session.PlayerRecords[1 * 180 + 0x50] & 0x08);
         Assert.True(session.Gameplay.Authority.Server);
         Assert.True(session.Gameplay.Authority.Boss);
-        Assert.Equal(0u, session.LocalConnectionPhase);
+        Assert.Equal(8u, session.LocalConnectionPhase);
         Assert.False(session.LocalConnectionReady());
-        Assert.False(session.PollMissionFortLoginState());
+        Assert.Throws<InvalidOperationException>(() => session.PollMissionFortLoginState());
     }
 
     /// <summary>요청이 없으면 독립 Zone을 설치한다.</summary>
@@ -145,6 +145,7 @@ public sealed class HostSessionMissionFortZoneTests
         session.InstallMissionFortLoginZone(ZoneHooks(scene), 6799u, null);
         Assert.Equal(1u, session.MissionPlayer.PlayerKnown);
         Assert.Equal(1u, session.MissionPlayer.BattleOwner);
+        Assert.Equal(8u, session.LocalConnectionPhase);
     }
 
     /// <summary>시작 없는 Zone 설치를 거부한다.</summary>

@@ -4,15 +4,16 @@ using System.Buffers.Binary;
 // 미션 Fort 로컬 로그인의 단계 상태와 완료 판정을 두는 네임스페이스다. 2026-12-08 1.918에서 R6 SL-9 (b)용으로 추가했다.
 namespace Netstorm.Client.Host;
 
-/// <summary>미션 Fort 로컬 로그인의 단계 상태다. 전송·상태기계 본체가 붙기 전까지 단계는 0에 머문다.</summary>
+/// <summary>미션 Fort 로컬 로그인의 단계 상태다. 시작하면 0이며 Zone 설치 뒤 8에 머문다. 8 이후는 접속·상태 본체가 전진시킨다.</summary>
 /// <remarks>2026-12-08 1.918에서 R6 SL-9 (b) LoadLocalConnection 14단계 골격용으로 추가했다.
 /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 4186~4196행의 <c>BeginLocalConnection</c>과
 /// <c>src/client/RawCampaignSessionLogin.inc</c> 322행의 <c>Login::Begin</c>이다.
-/// 단계 값은 cpp <c>blocks[1][0]</c> 상당이며 14가 완료다. 전송·상태기계·Zone 설치 본체는 (c)에서 잇는다.</remarks>
+/// 단계 값은 cpp <c>blocks[1][0]</c> 상당이며 14가 완료다. 1.919에서 Zone 설치 완료를 8로 둔다.
+/// 상태 8 이후의 실제 진행은 (d)에서 잇는다.</remarks>
 public sealed class HostSessionMissionFortLogin
 {
-    /// <summary>현재 로그인 단계다. 시작하면 0이며 전송 본체가 14까지 전진시킨다.</summary>
-    /// <remarks>2026-12-08 1.918에서 추가했다.</remarks>
+    /// <summary>현재 로그인 단계다. 시작하면 0이며 Zone 설치 뒤 8에 머문다.</summary>
+    /// <remarks>2026-12-08 1.918에서 추가했다. 1.919에서 Zone 설치 완료 값을 8로 둔다.</remarks>
     public uint Phase { get; internal set; }
 }
 
@@ -47,11 +48,11 @@ public sealed partial class HostSession
         }
     }
 
-    /// <summary>미션 Fort 로컬 로그인을 시작한다. 전송·상태기계 본체가 붙기 전까지 단계는 0에 머문다.</summary>
+    /// <summary>미션 Fort 로컬 로그인을 시작한다. Zone 설치 뒤 단계는 8에 머문다.</summary>
     /// <param name="parentRunning">외부 부모가 실행 중이면 참이다. 참이면 후반 몸체만 반환하며 상태8 확정은 부모가 잇는다.</param>
     /// <remarks>2026-12-08 1.918에서 추가했다. 근거: cpppj <c>RawCampaignSession.cpp</c> 4186~4196행의 <c>BeginLocalConnection</c>이다.
     /// 적재·로그인·장치 계약이 어긋나면 시작하지 않으며 일반 전투는 새 <c>NativeBattleWorld</c> 경로를 쓰고 이 레거시 입구를 쓰지 않는다.
-    /// 요청·Zone 소비와 후반 몸체는 전송 본체와 함께 (c)에서 잇는다.</remarks>
+    /// 요청·Zone 소비는 (c)에서 이었고 부모 실행 갈래의 후반 몸체는 전송 본체와 함께 (d)에서 잇는다.</remarks>
     public void BeginMissionFortLogin(bool parentRunning)
     {
         // 적재·로그인·장치 계약이 어긋난 시작을 거부한다
@@ -60,11 +61,36 @@ public sealed partial class HostSession
             throw new InvalidOperationException("실제로컬로그인 새수명/장치 계약 오류");
         }
 
-        // 부모 실행 갈래의 후반 몸체는 전송 본체와 함께 (c)에서 잇는다
+        // 부모 실행 갈래의 후반 몸체는 전송 본체와 함께 (d)에서 잇는다
         _ = parentRunning;
         // 시작하면 현재 알려진 owner를 지운다
         MissionPlayer.PlayerKnown = 0u;
         _missionFortLogin = new HostSessionMissionFortLogin();
+    }
+
+    /// <summary>Zone 설치 뒤의 미션 로그인을 실제 수송에 접속한다. 단계는 8에 머문다.</summary>
+    /// <param name="address">접속할 실제 typed 주소 20바이트다.</param>
+    /// <param name="port">접속할 실제 포트다.</param>
+    /// <remarks>2026-12-08 1.919에서 R6 SL-9 (d) 접속 배선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 383~391행의 <c>Login::Connect</c>다.
+    /// Zone 설치(단계 8)가 끝나야 접속하며 수송 대여는 호출자가 <c>BindCampaignTransport</c>로 묶는다.
+    /// 상태 8의 실제 처리는 (d) 다음 묶음에서 잇는다.</remarks>
+    public void ConnectMissionFortLogin(ReadOnlyMemory<byte> address, uint port)
+    {
+        // 로그인·수송·Zone 설치·주소 계약이 어긋난 접속을 거부한다
+        HostSessionMissionFortLogin? login = _missionFortLogin;
+        if (login is null || _campaignTransport is null)
+        {
+            throw new InvalidOperationException("미션 로그인 실제 수송 미연결");
+        }
+
+        if (login.Phase != 8u || address.Length != 20)
+        {
+            throw new InvalidOperationException("실제 현재8/typed주소20BYTE 접속 계약 오류");
+        }
+
+        // 실제 내부 연결을 연다
+        _campaignTransport.Connect(address, port);
     }
 
     /// <summary>같은 실제 원문 단계와 Player 기록으로만 미션 Fort 로그인의 접속 완료를 공개한다.</summary>
@@ -94,7 +120,7 @@ public sealed partial class HostSession
     /// <summary>부모·독립 상태의 다음 단계가 진행 가능할 때만 참을 돌려준다.</summary>
     /// <returns>로그인이 없거나 다음 단계가 대기 중이면 거짓이다.</returns>
     /// <remarks>2026-12-08 1.918에서 추가했다. 근거: cpppj <c>RawCampaignSession.cpp</c> 4198~4201행의 <c>PollLocalConnectionState</c>다.
-    /// 다음 단계 8·9·10·13·14의 실제 진행은 전송 본체와 함께 (c)에서 잇는다.</remarks>
+    /// 다음 단계 8·9·10·13·14의 실제 진행은 전송 본체와 함께 (d)에서 잇는다.</remarks>
     public bool PollMissionFortLoginState()
     {
         // 로그인이 없으면 진행할 단계가 없다
