@@ -26,7 +26,7 @@ public sealed class HostLongPressPump
     /// 왼쪽 누름 순간의 대상 사실을 돌려준다. 2c(UI)·3·R6(월드·메타)에서 실제 조회로 교체한다.
     /// 기본값은 대상 없음(보류하지 않음)이며 설정·물리 표식은 펌프가 덧쓴다.
     /// </summary>
-    public Func<LongPressFacts> QueryFacts { get; set; } = static () => new LongPressFacts { Surface = LongPressSurface.None };
+    public Func<int, int, LongPressFacts> QueryFacts { get; set; } = static (_, _) => new LongPressFacts { Surface = LongPressSurface.None };
 
     /// <summary>설정 장치와 함께 만든다. 설정이 없으면 누락 기본값으로만 동작한다.</summary>
     /// <param name="configuration">읽을 설정 장치. null이면 누락 기본값이다.</param>
@@ -46,9 +46,9 @@ public sealed class HostLongPressPump
     }
 
     // 이번 누름에 쓸 보류 판정과 기준 시간(초)을 만든다. 설정 변경은 다음 누름부터 적용된다.
-    private (LongPressDecision Decision, double HoldSeconds) DecidePress()
+    private (LongPressDecision Decision, double HoldSeconds) DecidePress(int x, int y)
     {
-        LongPressFacts facts = QueryFacts();
+        LongPressFacts facts = QueryFacts(x, y);
         // 설정 켜짐과 물리 출처는 펌프 층에서 확정한다(계약 2.2: 물리 포인터 입력에만 적용).
         facts.Enabled = LongPress.NormalizeEnabled(LongPress.ParseConfigInt(ReadRaw(LongPress.ConfigKey)));
         facts.Physical = true;
@@ -72,7 +72,7 @@ public sealed class HostLongPressPump
     /// <param name="queue">넣을 입력 큐다.</param>
     public void LeftDown(int x, int y, uint modifiers, double nowSeconds, InputQueue queue)
     {
-        (LongPressDecision decision, double holdSeconds) = DecidePress();
+        (LongPressDecision decision, double holdSeconds) = DecidePress(x, y);
         // 보류하지 않으면 수정 키를 뺀 원본 코드로 즉시 내 기존 사건열을 바꾸지 않는다.
         uint effective = decision.Hold ? modifiers : 0;
         PushAll(queue, _tracker.LeftDown(x, y, effective, nowSeconds, decision, holdSeconds));

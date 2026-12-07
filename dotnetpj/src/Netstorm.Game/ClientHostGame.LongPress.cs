@@ -5,6 +5,7 @@
 // 2026-12-07 DN-LPRC-2b용으로 추가했다.
 using Microsoft.Xna.Framework.Input;
 using Netstorm.Client.Display;
+using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 
 namespace Netstorm.Client.Host;
@@ -17,6 +18,9 @@ public sealed partial class ClientHostGame
 
     // 직전 프레임의 논리 포인터다. 매 프레임 보류 이동 확인에 쓴다.
     private ScreenPoint _lastPumpLogical;
+
+    // 길게 누르기 UI 조회 장치를 둔다. 실제 트리 결선은 BindLongPressUi에서 잇는다.
+    private readonly HostLongPressUiQuery _longPressUi = new();
 
     // 현재 눌린 수정 키 비트다. 변환 사건에만 싣고 기존 큐 코드는 바꾸지 않는다.
     private uint CurrentMouseModifiers()
@@ -34,5 +38,29 @@ public sealed partial class ClientHostGame
     {
         _longPressPump.Move(_lastPumpLogical.X, _lastPumpLogical.Y, _driver.Input);
         _longPressPump.Tick(_clock.NowSeconds, _driver.Input);
+    }
+
+    // 왼쪽 누름 좌표의 UI 사실을 만든다. 설정·물리 표식은 펌프가 덧쓴다.
+    private LongPressFacts QueryLongPressFacts(int x, int y) => _longPressUi.Query(x, y);
+
+    // 실제 공통 트리에서 UI 적중을 조회한다. 대상 조회는 입력 부작용을 실행하지 않는다.
+    private LongPressUiHit HitLongPressUi(int x, int y)
+    {
+        HostMainMenu? menu = _mainMenu;
+        if (menu is null) return default;
+        GumpButtonTree tree = menu.Tree;
+        ScreenPoint point = new(x, y);
+        if (_htmlText is { } text)
+            return HostLongPressUiHit.Hit(tree, point, (token, at) => text.Widgets.HasRightTagAt(token, at));
+        return HostLongPressUiHit.Hit(tree, point, null);
+    }
+
+    // 길게 누르기 UI 조회를 실제 트리·캡처·커서에 잇는다. 2c(UI) 범위이며 월드는 3·R6에서 잇는다.
+    private void BindLongPressUi()
+    {
+        _longPressPump.QueryFacts = QueryLongPressFacts;
+        _longPressUi.IsCaptured = () => (_mainMenu?.Tree.LifeState.Focus ?? 0) != 0;
+        _longPressUi.HoldsPiece = () => _gameplay.Cursor.Preview != 0;
+        _longPressUi.Hit = HitLongPressUi;
     }
 }

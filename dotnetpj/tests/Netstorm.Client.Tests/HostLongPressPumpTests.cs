@@ -21,7 +21,7 @@ public sealed class HostLongPressPumpTests
     // 보류 판정용 UI 대상 사실을 돌려준다. 설정·물리 표식은 펌프가 덧쓴다.
     private static void HoldOnUi(HostLongPressPump pump)
     {
-        pump.QueryFacts = () => new LongPressFacts { Surface = LongPressSurface.Ui, UiRightEffect = true };
+        pump.QueryFacts = (_, _) => new LongPressFacts { Surface = LongPressSurface.Ui, UiRightEffect = true };
     }
 
     // 큐에 남은 사건을 순서대로 꺼낸다.

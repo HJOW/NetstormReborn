@@ -171,6 +171,11 @@ public sealed class ButtonGump
     public void SetPressed(uint token, uint value) => WriteState(token, value, true);
     /// <summary>비활성 비트만 바꾸고 캡처/idle는 해제하지 않는다.</summary>
     public void SetEnabled(uint token, bool enabled) { ButtonGumpNode n = Node(token); n.ButtonFlags = enabled ? n.ButtonFlags & ~Disabled : n.ButtonFlags | Disabled; Redraw(token); }
+    /// <summary>버튼이 비활성(입력 무시)인가. 길게 누르기 UI 조회가 비활성 버튼을 대상에서 뺄 때 쓴다.</summary>
+    /// <param name="node">확인할 버튼 노드.</param>
+    /// <returns>비활성 비트가 있으면 참이다.</returns>
+    /// <remarks>Handle의 비활성 조기 반환과 같은 비트를 읽는다(2026-12-07 DN-LPRC-2c).</remarks>
+    public static bool IsDisabled(ButtonGumpNode node) => (node.ButtonFlags & Disabled) != 0;
     /// <summary>점멸 지정은 redraw를 추가하지 않는다.</summary>
     public void SetBlink(uint token, uint value) => Node(token).Blink = value;
     /// <summary>pulse 비트를 먼저 바꾸고 실제 idle 표/비트를 연결한다.</summary>

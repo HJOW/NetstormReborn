@@ -1,3 +1,4 @@
+using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
@@ -126,6 +127,21 @@ public sealed class ScrollingTextGumpWidgets
     private uint Tag(uint token) => token != 0 && _fragments.Fragments.TryGetValue(token, out var n) ? n.Metadata : throw new InvalidOperationException("다중 줄 Widget 태그 조각 없음");
     /// <summary>화면 DWORD를 signed로 전달하며 선택 자체는 자동 배치하지 않는다.</summary>
     private uint Hit(uint token, uint x, uint y) => _text.HitTest(token, new(unchecked((int)x), unchecked((int)y)));
+    /// <summary>지정한 점이 오른쪽 태그 조각 위인가. 위젯 노드가 아니면 거짓이며 입력 부작용을 일으키지 않는다.</summary>
+    /// <param name="token">확인할 다중 줄 위젯 토큰.</param>
+    /// <param name="point">논리 화면 점.</param>
+    /// <returns>오른쪽 태그 동작(TextFlags 16·태그 조각 적중)이 있으면 참이다.</returns>
+    /// <remarks>길게 누르기 UI 조회가 오른쪽 태그 대상을 판정할 때 쓴다. Handle의 오른쪽 분기와 같은 조건만 읽는다(2026-12-07 DN-LPRC-2c).</remarks>
+    public bool HasRightTagAt(uint token, ScreenPoint point)
+    {
+        ScrollingTextGumpNode? node = token != 0 ? _hooks.Node!(token) : null;
+        if (node is null || !ReferenceEquals(node, _hooks.Base!(token))) return false;
+        if ((node.TextFlags & 16) == 0) return false;
+        uint fragment = Hit(token, unchecked((uint)point.X), unchecked((uint)point.Y));
+        if (fragment == 0) return false;
+        // 태그 없는 조각은 Tag 조회가 예외이므로 조각 존재만 확인한다.
+        return token != 0 && _fragments.Fragments.TryGetValue(fragment, out var piece) && piece.Metadata != 0;
+    }
     /// <summary>Slider change/step·refresh 뒤에도 마우스/커서 분류를 계속 수행한다.태그0 왼쪽은 캡처,오른쪽은 조각 존재만 검사한다.</summary>
     public uint Handle(uint token, uint eventCode, uint first, uint second)
     {
