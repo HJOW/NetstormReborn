@@ -12,7 +12,6 @@ import { FortSerializationGlobals } from '../../webpj/www/core/fort-serializatio
 import { ContainedFinderState } from '../../webpj/www/core/raw-contained-finder.js';
 import { GameRandom } from '../../webpj/www/core/random.js';
 import { ScrambledSpStore } from '../../webpj/www/core/sp-store.js';
-import { SQUID_FORM_VTABLES } from '../../webpj/www/core/squid-vtables.js';
 import { BRIDGE_LIFECYCLE_EFFECT } from '../../webpj/www/core/bridge-lifecycle.js';
 import { RawSunAviaryProcess, SunAviaryProcess, SunAviaryProcessFields } from '../../webpj/www/core/raw-sun-aviary-process.js';
 import { RawWindAviaryProcess, WindAviaryProcess } from '../../webpj/www/core/raw-wind-aviary-process.js';
@@ -265,13 +264,7 @@ for (const row of rows.filter(row => row[0] === 'notify')) {
     });
 }
 
-test('장기 ProcessFormDispatch는 감시 본체를 등록하고 Gump/Content만 미등록 오류로 둔다', () => {
+test('장기 감시 본체는 같은 주소를 재사용한다', () => {
     const s = scene(), owner = s.storage;
-    try {
-        assert.equal(owner.dependForms, owner.dependForms);
-        for (const table of [SQUID_FORM_VTABLES.gump, SQUID_FORM_VTABLES.content]) {
-            const sid = asset(owner, 0x50eb98); put(owner.pool.allocated(sid), 0, table);
-            assert.throws(() => owner.destroyAsset(sid, 0x10), /미등록/, String(table));
-        }
-    } finally { s.use?.release(); owner.dispose(); }
+    try { assert.equal(owner.dependForms, owner.dependForms); } finally { s.use?.release(); owner.dispose(); }
 });

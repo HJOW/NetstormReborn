@@ -45,6 +45,7 @@ import { RawSquidDestroy, SQUID_DESTROY_EFFECT } from './squid-destroy.js';
 import { RawSquidDestroyDispatch } from './raw-squid-destroy-dispatch.js';
 import { SquidFormDispatch } from './squid-form-dispatch.js';
 import { DependFormHost } from './depend-form-host.js';
+import { GumpFormHost } from './gump-form-host.js';
 import { SQUID_FORM_VTABLES } from './squid-vtables.js';
 import { SquidReward, SquidRewardState } from './squid-reward.js';
 import { NativeFortSaveVirtual } from './raw-fort-save-virtual.js';
@@ -188,6 +189,8 @@ export class RawSurfaceStorage {
     #processForms = null;
     // 같은 Pool/공장/가상 삭제를 World 밖에서도 쓰는 장기 감시 본체이며 첫 사용에 한 번만 만든다. (2026-12-07 WB04-E1821)
     #dependForms = null;
+    // 같은 공장/현재 Gump TYPE/가상 삭제와 실제 UI 등록표를 쓰는 장기 UI 본체이며 첫 사용에 한 번만 만든다. (2026-12-07 WB04-E1822)
+    #gumpForms = null;
     #nativeDestroyMode = { server: true, authority: true, editor: false, debugRedraw: false, debugKeep: false };
     // 현재 파생 owner는 약하게 빌리며 선택 호출이 임시 보유한 동안의 만료를 지연한다.
     #deletionRuntime = null;
@@ -1849,8 +1852,8 @@ export class RawSurfaceStorage {
         if (!this.#processForms) {
             const forms = new SquidFormDispatch(this.pool, this.baseDestroy, this.#defaultProcessAssetHooks(), (sid, flags, hooks) => this.virtualDestroy.destroy(sid, flags, hooks));
             forms.bind(this.processes.host);
-            // Native 판본은 감시 본체도 같은 분배기에 등록한다. Gump/Content는 EL-9e1c3b3b2b1b3c2c2c2c·c3 후속이다.
-            if (this.usesNativeTransmissionDevices()) forms.bind(this.dependForms);
+            // Native 판본은 감시/UI 본체도 같은 분배기에 등록한다. Content는 EL-9e1c3b3b2b1b3c2c2c3 후속이다.
+            if (this.usesNativeTransmissionDevices()) { forms.bind(this.dependForms); forms.bind(this.gumpForms); }
             this.#processForms = forms;
         }
         return this.#processForms;
@@ -1870,6 +1873,34 @@ export class RawSurfaceStorage {
             this.#dependForms = body;
         }
         return this.#dependForms;
+    }
+
+    // Native PATCH Session과 World 없는 경로가 같은 주소로 쓰는 장기 UI 본체다. getter는 객체/TYPE/장치를 초기화하지 않고 같은 공장과 현재 Gump DWORD를 빌린다. (2026-12-07 WB04-E1822)
+    get gumpForms() {
+        if (!this.usesNativeTransmissionDevices() || this.pool.edition !== 'patch1078') throw new Error('장기 Gump의 실제 PATCH Client 장치 미연결');
+        if (!this.#gumpForms) {
+            const body = new GumpFormHost(this.pool, this.factory, this.types, this.baseDestroy, { notice: (owner, parent) => this.#deliverGumpNotice(owner, parent), fallback: this.#defaultProcessAssetHooks() });
+            body.bindCurrent(() => this.containedGumpType, (sid, flags) => { this.destroyAsset(sid, flags); });
+            this.#gumpForms = body;
+        }
+        return this.#gumpForms;
+    }
+
+    // 각 통지에서 현재 World 대여와 실제 UI 등록표를 고른다. World 통지가 있으면 그 pin을, UI 등록표가 있으면 항상 그 pin을 호출 종료까지 보유하고(빈 pin 함수는 건너뛴다), 통지가 하나도 없으면 오류다. (2026-12-07 WB04-E1822)
+    #deliverGumpNotice(owner, parent) {
+        const current = this.#formRuntimes.get('gump')?.deref(), ui = this.#formRuntimes.get('gumpUi')?.deref();
+        const runtimePin = current?.notice ? current.pin : null;
+        let runtimeOwner = null, uiOwner = null;
+        try {
+            if (typeof runtimePin === 'function') runtimeOwner = runtimePin();
+            const uiPin = ui?.pin;
+            if (typeof uiPin === 'function') uiOwner = uiPin();
+            const notice = current?.notice ? current.notice : ui?.notice;
+            if (typeof notice !== 'function') throw new Error('현재 Gump 실제 UI 등록표/가상 통지 미연결');
+            notice(owner, parent);
+        } finally {
+            releaseRuntimePin(uiOwner); releaseRuntimePin(runtimeOwner);
+        }
     }
 
     // 현재 83자산의 실제 +34만 소비하고 다른 Form 클래스는 false로 남긴다. TYPE/owner/상태는 읽지 않는다. (2026-12-07 WB04-E1821)

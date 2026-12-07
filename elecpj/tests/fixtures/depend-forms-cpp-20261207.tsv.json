@@ -24,8 +24,8 @@
     "elecpj/tools/depend-forms-probe.cpp": "6ffa8b5186dce0a64a163dbf79412f0d02fabc467c73651adf0d7878ef0bd36e",
     "elecpj/tools/depend-forms-oracle.mjs": "a6789edce59c903df79f91c5d87c1196d2cf4803d4d6d8cc9dbad6902c788973",
     "elecpj/tools/depend-forms-oracle/CMakeLists.txt": "580bd7c3109b7837bb5cc9c2aabc98fc0bca8984bc3f5ea0f93d43975d556a3f",
-    "elecpj/tests/depend-forms.test.mjs": "f8e1e4e876670d288dc59bc6e9ce038c25eceb147c6f71e8ae2e2c1bad54d054",
-    "webpj/www/core/raw-surface-storage.js": "66a15901ab88e76e093190ed8093dee66ad8e83d876ea0ccd81ae0d913254c1c",
+    "elecpj/tests/depend-forms.test.mjs": "24653830750910229bf7d301de1e5fcd74c321f3d4d8c5b83328e3e104607103",
+    "webpj/www/core/raw-surface-storage.js": "9ea5005344828c4ff6829e56b5e6638fe42aa84b9c684476ce42faff9bad0c21",
     "webpj/www/core/depend-form-host.js": "1363182769ee2dced8e39c65cb4ba576068b5e760766949d89f0ff6b96eb0231",
     "webpj/www/core/squid-form-dispatch.js": "fda5ed131ceae7fb492797fa74912de09b233d4f6911b55c109611250e777ff3",
     "webpj/www/core/squid-factory.js": "2aaba50f8fbc2180a15ad8a4615c67cc3a481f0df707750d08a87a2251697252"

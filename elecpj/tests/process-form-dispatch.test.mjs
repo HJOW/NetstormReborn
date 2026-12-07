@@ -239,8 +239,8 @@ test('장기 ProcessFormDispatch는 같은 Host를 한 번만 등록하고 미�
         // 같은 분배기와 같은 장기 Host를 공유하며 두 번째 조회가 다시 등록하지 않는다.
         assert.equal(owner.processFormDispatch, owner.processFormDispatch);
         assert.equal(owner.processes.host, owner.processes.host);
-        // Depend 감시 본체는 E1821에서 등록했고 Gump/Content 장기 부모는 EL-9e1c3b3b2b1b3c2c2c2c·c3 후속이라 현재 VT가 그 클래스이면 미등록 오류다(CPP는 등록돼 성공하므로 오라클 행에 넣지 않는다).
-        for (const table of [SQUID_FORM_VTABLES.gump, SQUID_FORM_VTABLES.content]) {
+        // Depend/Gump 본체는 E1821~E1822에서 등록했고 Content 장기 부모는 EL-9e1c3b3b2b1b3c2c2c3 후속이라 현재 VT가 그 클래스이면 미등록 오류다(CPP는 등록돼 성공하므로 오라클 행에 넣지 않는다).
+        for (const table of [SQUID_FORM_VTABLES.content]) {
             const sid = asset(owner, 0x50eb98); put(owner.pool.allocated(sid), 0, table);
             assert.throws(() => owner.destroyAsset(sid, 0x10), /미등록/, String(table));
         }
