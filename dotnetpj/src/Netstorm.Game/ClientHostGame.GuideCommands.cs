@@ -26,7 +26,7 @@ public sealed partial class ClientHostGame
     /// <c>GuideMissionOwner</c>가 이미 고정하므로 여기서는 실제 장치만 공급한다.
     /// 메뉴 토큰 Kill(<c>BeginMission</c> 1032~1037행)은 DN 대응이 없다. DN 메인 메뉴는 미션 세션 동안
     /// <c>IsMissionActive</c>로 숨으며(R5-4c1) 대화창은 Gump가 아닌 HTML 창이라 원문의 dialogsClear 차단 사유가 해당하지 않는다.
-    /// 토큰 Kill이 필요해지면 메뉴 UI(H-1g)에서 잇는다. 비튜토리얼 즉시 개시(Compose/PresentScene/Post)는 Start(H-1f3b3)에서 잇는다.
+    /// 토큰 Kill이 필요해지면 메뉴 UI(H-1g)에서 잇는다. 비튜토리얼 즉시 개시(Compose/PresentScene/Post)는 Start(H-1f3b3b)에서 잇는다.
     /// </remarks>
     public void BindNativeGuideCommands()
     {

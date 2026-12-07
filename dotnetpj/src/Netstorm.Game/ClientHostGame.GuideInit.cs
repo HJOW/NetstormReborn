@@ -19,7 +19,7 @@ public sealed partial class ClientHostGame
     /// RequestFort→Header) 순서를 `HostTutorialInitialization`으로 잇는다. 가격 공개는 자산 적재 때
     /// 이미 연결했고(`HostAssetTables`), get/set은 `GuideMissionOwner`가 소유하므로 여기서는 실제
     /// 저장소·옵션·제한·Fort 이름·요청·기술 표 장치만 공급한다. `RequestFort`는 실제 다음 State에 7을
-    /// 예약하고 지연 Fort/Zone 이미지를 보관한다. Start 단계는 H-1f3b3에서 잇는다.
+    /// 예약하고 지연 Fort/Zone 이미지를 보관한다. Start 단계는 H-1f3b3b에서 잇는다.
     /// </remarks>
     public void InitializeNativeGuideMission()
     {
@@ -35,20 +35,26 @@ public sealed partial class ClientHostGame
         _nativeGuideFortRequest = init.Request ?? throw new InvalidOperationException("Guide Init의 실제 Fort 요청 누락");
     }
 
-    /// <summary>실제 Game 소유 Guide의 가상 단계를 원문 순서로 실행한다. Init(1)만 연결하고 Start(3)는 후속에서 잇는다.</summary>
-    /// <param name="sequence">실행할 가상 단계 번호다. 1만 연결했다.</param>
+    /// <summary>실제 Game 소유 Guide의 가상 단계를 원문 순서로 실행한다. Init(1)·TellGlobal(2)까지 연결하고 Start(3)는 후속에서 잇는다.</summary>
+    /// <param name="sequence">실행할 가상 단계 번호다. 0~2만 연결했다.</param>
     /// <remarks>
     /// 사용법은 Begin 뒤 호출한다. 원문 `RawMissionGuide`의 단계 분배(`MissionLifecycle.RunTutorialStage`)를
-    /// 같은 순서로 잇는다. Start 갈고리는 H-1f3b3에서 실제 몸체로 교체한다.
+    /// 같은 순서로 잇는다. TellGlobal은 실제 메뉴 Tell("init" 섹션)로 알리고 Start 갈고리는 H-1f3b3b에서 실제 몸체로 교체한다.
     /// </remarks>
     public void RunNativeGuideStage(uint sequence)
     {
         var runtime = (_nativeGuideOwner ?? throw new InvalidOperationException("Guide 단계의 실제 owner 미연결")).Runtime
             ?? throw new InvalidOperationException("Guide 단계의 실제 미션 없음");
+        var menuInput = _menuInput ?? throw new InvalidOperationException("Guide 단계의 실제 메뉴 입력 없음");
         MissionLifecycle.RunTutorialStage(runtime.State, sequence, new TutorialMissionStageHooks
         {
             Initialize = InitializeNativeGuideMission,
-            Start = () => throw new InvalidOperationException("Guide Start 미연결(H-1f3b3)"),
+            TellGlobal = (name, mode) =>
+            {
+                if (mode != 1) throw new InvalidOperationException("Guide Tell의 원문 인자 위반");
+                _ = menuInput.TryShowTell(name);
+            },
+            Start = () => throw new InvalidOperationException("Guide Start 미연결(H-1f3b3b)"),
         });
     }
 
