@@ -93,9 +93,11 @@ public sealed partial class HostSession
     }).Finished();
 
     /// <summary>cpppj `LocalConnectionReady`와 같이 실제 Phase14·적재 완료·PlayerKnown·접속 플래그1을 모두 만족할 때만 참을 반환한다.</summary>
-    /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 로그인 완료 관문 확인을 위해 추가했다.</remarks>
+    /// <remarks>2026-12-06 1.808 H-1f3a3b3d1에서 로그인 완료 관문 확인을 위해 추가했다.
+    /// 2026-12-08 1.918에서 미션 Fort 로그인 갈래를 같은 이름으로 통합했다. 미션 로그인이 시작했으면 그 판정을 쓰고 아니면 일반 전투 판정을 유지한다.</remarks>
     public bool LocalConnectionReady()
     {
+        if (_missionFortLogin is not null) return MissionFortLoginReady();
         if (_generalBattleLogin is null || !_nativeLoaded) return false;
         if (BinaryPrimitives.ReadUInt32LittleEndian(LocalState.State.Phase.Span) != 14 || MissionPlayer.PlayerKnown == 0) return false;
         uint owner = MissionPlayer.BattleOwner;
