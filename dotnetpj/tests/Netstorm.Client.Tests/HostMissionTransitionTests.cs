@@ -1,7 +1,8 @@
 // H-3a1 미션 전환 소비·State7 부모: 메뉴 경로 LoadMissionFort 전환이 다음 루프에 소비되어
 // next7→current7 확정·State7 앞부분·이전 Session 부재 관문까지 도는지 검증한다.
 // 탐침의 명시 호출 없이(Prepare 직접 호출 없음) 실제 메뉴 입력 분배와 프레임 입력만으로 구동한다.
-// 2026-12-07 1.873에서 H-3a1용으로 추가했다.
+// 2026-12-07 1.873에서 H-3a1용으로 추가했고 H-3a2(설치·Start·공개)·H-3a3(비튜토리얼·사제 배치)·
+// R5-4c3c2(다음 미션 전환의 미니맵 대여 반납·재결속)까지 같은 장면으로 잇는다.
 using System.Buffers.Binary;
 using System.Reflection;
 using System.Text;
@@ -339,6 +340,55 @@ public sealed class HostMissionTransitionTests
                 continue;
             }
         }
+    }
+
+    /// <summary>두 번째 미션 설치가 이전 세션의 미니맵 대여 없이 같은 자리에 결속되는지 확인한다.</summary>
+    /// <remarks>
+    /// 사용법은 실제 메뉴 입력 분배 뒤 프레임 입력만 호출한다. 메뉴→미션→다음 미션 전환에서 이전 세션의
+    /// 미니맵 대여(추가 실행기 쌍)가 남지 않고 새 세션에 다시 결속됨을 실제 Game 장치로 확인한다(H-3 왕복과 함께).
+    /// 대여 중복이면 설치 본체가 `미니맵 월드 대여 중복`으로 실패하므로 설치 성공 자체가 반납의 증거다.
+    /// 2026-12-07 R5-4c3c2용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealSecondMissionInstallReleasesPreviousMinimapLease()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        int AdditionalPairs()
+        {
+            object minimap = game.NativeMinimap;
+            var pairs = (System.Collections.ICollection)minimap.GetType().GetField("_additionalPops", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(minimap)!;
+            return pairs.Count;
+        }
+        // 첫 미션 설치: 미니맵이 새 세션 실행기 쌍에 결속된다.
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        object? first = Raw("_missionSession");
+        Assert.NotNull(first);
+        Assert.Equal(2, AdditionalPairs());
+        // 같은 미션을 다시 시작하면 Begin이 이전 Guide를 반납하고 새로 만든다. 단계 0·1이 돌면 전환이 예약된다.
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        Assert.True(Field<ClientStateTransitionQueue>("_nativeTransitions").Pending);
+        Assert.Equal(2, AdditionalPairs());
+        Assert.Same(first, Raw("_missionSession"));
+        // 다음 루프 설치: 정리가 이전 Runtime·미니맵 대여를 반납하고 새 세션에 결속한다.
+        var installedAgain = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installedAgain.InnerException?.Message ?? "");
+        object? second = Raw("_missionSession");
+        Assert.NotNull(second);
+        Assert.NotSame(first, second);
+        Assert.Equal(2, AdditionalPairs());
     }
 
     /// <summary>원문에 없는 미션 전환 명령은 소비하지 않고 명시 실패한다.</summary>
