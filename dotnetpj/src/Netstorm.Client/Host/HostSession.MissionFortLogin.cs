@@ -118,9 +118,9 @@ public sealed partial class HostSession
     }
 
     /// <summary>부모·독립 상태의 다음 단계가 진행 가능할 때만 참을 돌려준다.</summary>
-    /// <returns>로그인이 없거나 다음 단계가 대기 중이면 거짓이다.</returns>
+    /// <returns>로그인이 없거나 다음 단계가 대기 중이면 거짓이다. 묶은 수송이 있으면 실제 수신을 진행하고 받은 패킷이 있으면 참을 돌려준다.</returns>
     /// <remarks>2026-12-08 1.918에서 추가했다. 근거: cpppj <c>RawCampaignSession.cpp</c> 4198~4201행의 <c>PollLocalConnectionState</c>다.
-    /// 다음 단계 8·9·10·13·14의 실제 진행은 전송 본체와 함께 (d)에서 잇는다.</remarks>
+    /// 1.921에서 묶은 수송의 실제 수신을 잇는다. 다음 단계 8·9·10·13·14의 실제 진행은 전송 본체와 함께 (d)에서 잇는다.</remarks>
     public bool PollMissionFortLoginState()
     {
         // 로그인이 없으면 진행할 단계가 없다
@@ -137,6 +137,29 @@ public sealed partial class HostSession
             return false;
         }
 
-        throw new InvalidOperationException("로컬 로그인 진행 미연결(R6/R11)");
+        // 묶은 수송이 없으면 다음 단계를 진행하지 않는다
+        if (_campaignTransport is null)
+        {
+            throw new InvalidOperationException("로컬 로그인 진행 미연결(R6/R11)");
+        }
+
+        // 실제 수신을 진행하고 받은 패킷이 있으면 계속 진행한다
+        return _campaignTransport.Poll() != 0;
+    }
+
+    /// <summary>실제 송신을 비우고 같은 수송의 수신을 진행한다.</summary>
+    /// <remarks>2026-12-08 1.921에서 R6 SL-9 (d) 패킷 교환용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 394행의 <c>Login::Pump</c>다.
+    /// 벽시계·프레임 타이머는 제품 프레임 루프에서 돌리며 여기서 합성하지 않는다.</remarks>
+    public void PumpMissionFortLogin()
+    {
+        // 로그인·수송이 없으면 펌프하지 않는다
+        if (_missionFortLogin is null || _campaignTransport is null)
+        {
+            throw new InvalidOperationException("미션 로그인 실제 수송 미연결");
+        }
+
+        _campaignTransport.Flush();
+        _ = _campaignTransport.Poll();
     }
 }

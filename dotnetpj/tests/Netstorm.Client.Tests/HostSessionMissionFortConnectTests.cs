@@ -134,7 +134,7 @@ public sealed class HostSessionMissionFortConnectTests
         session.ConnectMissionFortLogin(new byte[20], 6799u);
         Assert.Equal(8u, session.LocalConnectionPhase);
         Assert.False(session.LocalConnectionReady());
-        Assert.Throws<InvalidOperationException>(() => session.PollMissionFortLoginState());
+        Assert.False(session.PollMissionFortLoginState());
     }
 
     /// <summary>수송 대여 없는 접속을 거부한다.</summary>
