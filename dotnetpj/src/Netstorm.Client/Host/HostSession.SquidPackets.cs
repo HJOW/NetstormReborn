@@ -115,6 +115,20 @@ public sealed partial class HostSession
         if (offset + 4 > (ulong)records.Length) throw new ArgumentOutOfRangeException(nameof(owner), "객체 수신의 실제 Core 장부 물리 범위");
         return (BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan((int)offset, 4)) & (1u << (index & 31))) != 0;
     }
+    /// <summary>전투 Load/AI/Factory 없이 현재 기본 이름을 조회한다. 메타 객체 메뉴의 오른쪽 제목에 쓴다.</summary>
+    /// <param name="sid">현재 실제 객체 SID다.</param>
+    /// <returns>현재 언어·설정 치환을 거친 좁은 바이트 이름의 Latin1 문자열이다.</returns>
+    /// <remarks>
+    /// 사용법은 메타 우클릭 제목 작성 때 호출한다. 근거: cpppj RawCampaignSession::ObjectBaseName(원문0049af80)으로,
+    /// 현재 TYPE 설명만 읽고 Factory 레벨 접미사와 별도 loaded 관문을 추가하지 않는다(전투 AI 설치 전에도 돈다, CP1456).
+    /// 이름 장치가 없으면 명시 실패한다. 2026-12-07 DN-CP1456-1a용으로 추가했다.
+    /// </remarks>
+    public string ObjectBaseName(int sid)
+    {
+        RawSquidName names = _squidPacketNames ?? throw new InvalidOperationException("메타 기본 이름의 실제 이름 장치 미연결");
+        // 좁은 바이트 이름은 첫 NUL에서 끝나며 표시는 Latin1 일대일 문자다.
+        return System.Text.Encoding.Latin1.GetString(names.BaseName(sid));
+    }
     /// <summary>Player 이름 뷰를 먼저 선택하고 현재 설명 번역/치환 뒤 같은 현재 이름으로256BYTE Tell을 작성한다.</summary>
     private void SquidPacketNoMake(int sid)
     {
