@@ -187,7 +187,6 @@ public sealed class ClientNativeMetaPopupGameTests
     {
         using var scene = new Scene();
         MetaEventHooks hooks = scene.Hooks();
-        Assert.Contains("미연결(R6)", Assert.Throws<InvalidOperationException>(() => hooks.Open(0, default)).Message);
         Assert.Contains("미연결(R6)", Assert.Throws<InvalidOperationException>(() => hooks.OpenSail(0, default)).Message);
 
     }

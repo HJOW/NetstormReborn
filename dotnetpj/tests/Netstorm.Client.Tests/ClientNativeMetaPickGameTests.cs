@@ -115,9 +115,9 @@ public sealed class ClientNativeMetaPickGameTests
         Assert.Equal(0u, gameplay.Selection.Selected.Value);
     }
 
-    /// <summary>메타 사건 묶음은 전투 섬 메뉴를 R6으로 남긴다.</summary>
+    /// <summary>메타 사건 묶음은 전투 섬 좌석을 실제 입력 큐에 예약한다.</summary>
     [Fact]
-    public void MetaEventChallengeBattleRequiresMenu()
+    public void MetaEventChallengeBattleQueuesSeat()
     {
         using var scene = new Scene();
         HostSession session = scene.Session();
@@ -128,8 +128,9 @@ public sealed class ClientNativeMetaPickGameTests
         ScreenPoint center = RawCameraView.Project(gameplay.Camera.Snapshot, 32f, 35f);
         (int x, int y) = scene.LocatePickedIsland(sid, center.X, center.Y);
         MetaEventHooks hooks = scene.Game.BuildMetaEventHooks();
-        var failure = Assert.Throws<InvalidOperationException>(() => MetaEventDispatch.DispatchMetaEvent(new InputEvent(0x00010000u, x, y), hooks));
-        Assert.Contains("메타 객체 메뉴 미연결(R6)", failure.Message);
+        Assert.True(MetaEventDispatch.DispatchMetaEvent(new InputEvent(0x00010000u, x, y), hooks));
+        InputEvent queued = scene.Queue.Pop(false);
+        Assert.Equal(0x0200006bu, queued.Code);
     }
 
     /// <summary>메타 사건 묶음은 세션 없이 만들지 않는다.</summary>

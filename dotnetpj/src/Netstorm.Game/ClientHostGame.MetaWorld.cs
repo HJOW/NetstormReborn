@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text;
 using Netstorm.Core.Original;
 
 // State19의 현재 Client 장치를 메타 World 수명에 인계한다.
@@ -53,6 +54,21 @@ public sealed partial class ClientHostGame
             {
                 SetResidenceOwner = session.SetFortObjectOwner,
                 Assertion = reason => WriteNativeDiagnosticLog(29, $"메타 섬 진단:{reason}"),
+            });
+            // 메타 객체 메뉴의 기본 이름(TypeName·DN-CP1456-1b)이 전투 Load 없이 현재 언어·설정을 읽는다.
+            // 음향 없는 메타 세션에서도 이름 장치를 묶는다(전체 패킷 장치는 미션 경로에서 잇는다).
+            var metaNames = new RawSquidName(session.Pool, storage.Types, new SquidNameHooks
+            {
+                Language = () => ClientSurfaceGlobals.RootLanguageNumber(_startup.Configuration.Configuration.Get("currentLanguage") ?? "english"),
+                Substitute = bytes => ExtendedText.EncodeDisplayText(_startup.Configuration.SubstituteLocal(ExtendedText.DecodeDisplayText(bytes.Span))),
+            });
+            session.BindSquidPacketDevices(storage, metaNames, new HostSquidPacketEffects
+            {
+                Tell = bytes => ShowNativeConstructionTell(Encoding.Latin1.GetString(bytes.Span)),
+                Log = WriteNativeDiagnosticLog,
+                Command = (code, first, second) => _driver.Input.PushCommand(code, unchecked((int)first), unchecked((int)second)),
+                ScreenSize = () => ClientSurfaceGlobals.RootScreenSize(_driver.Screen),
+                VirtualDestroy = session.DestroyWorldObject,
             });
             // 현재 메타 Session의 카메라 Reset이 같은 화면과 Renderer에 즉시 반영된다.
             BindMissionCameraDevices(session);

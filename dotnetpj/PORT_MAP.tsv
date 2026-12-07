@@ -2929,3 +2929,7 @@ cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.GuideInit.cs	8b3b4957
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.MetaEdit.cs	d00b85970c0a60a496b5a3c98a01e3ecb139ffe4	port
 cpppj/src/o/RawBridgeEditor.cpp	Netstorm.Client/Host/HostSession.MetaEdit.cs	ea21e0e8a2e79db0e2ca5424bd053c65d8c8e4ad	port
 cpppj/src/o/RawBridgeEditor.h	Netstorm.Client/Host/HostSession.MetaEdit.cs	ea21e0e8a2e79db0e2ca5424bd053c65d8c8e4ad	port
+cpppj/src/client/RawObjectMenuSlots.cpp	Netstorm.Client/RawMetaObjectMenuSlots.cs	01cc839599ad07166f584fd1923d55b4ed08e133	port
+cpppj/src/client/RawObjectMenuSlots.h	Netstorm.Client/RawMetaObjectMenuSlots.cs	01cc839599ad07166f584fd1923d55b4ed08e133	port
+cpppj/src/client/ClientMetaObjectInput.cpp	Netstorm.Game/ClientHostGame.MetaObjectMenu.cs	c551d159d8ba9b69ab082e6f4adf3930667a1e98	port
+cpppj/src/client/RawMenuControls.cpp	Netstorm.Game/ClientHostGame.MetaObjectMenu.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
