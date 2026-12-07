@@ -512,6 +512,54 @@ public sealed class HostMissionTransitionTests
         Assert.Empty(uiHit);
     }
 
+    /// <summary>설치된 미션의 건설 과정 수집이 실제 출력기로 명시 실패 없이 도는지 확인한다.</summary>
+    /// <remarks>
+    /// 사용법은 메뉴 경로 미션 설치 뒤 실제 Game 장치만 쓴다. 라이브와 같이 뷰를 묶은 뒤 건설 과정을
+    /// 만들고 수집 항목을 제품이 묶은 출력기(_worldSprites)·효과(_missionBurning)로 제출한다.
+    /// UI 갈고리는 수집이 없으므로 호출되지 않아야 한다. 실제 게임 건설 조작(덱 취득·내려놓기)과
+    /// CPP 효과 픽셀 대조는 R5-5 실제 플레이 확인으로 남긴다.
+    /// 2026-12-07 R5-3e용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealInstalledMissionConstructionSubmitWithoutExplicitFailure()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        var menu = (HostMainMenu)typeof(ClientHostGame).GetField("_mainMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        var burning = Assert.IsType<HostMissionBurning>(Raw("_missionBurning"));
+        var view = menu.CurrentMapView;
+        burning.BindCurrentView(new Netstorm.Core.Display.DisplayRect(view.Left, view.Top, view.Right, view.Bottom));
+        int parent = session.BuildPlayerWorldHooks().Create!(85, 2);
+        Span<byte> raw = session.Pool.AllocatedBytes(parent); raw[11] &= 0xf8; raw[40] |= 1;
+        BinaryPrimitives.WriteSingleLittleEndian(raw[14..], 20); BinaryPrimitives.WriteSingleLittleEndian(raw[18..], 20);
+        BinaryPrimitives.WriteInt32LittleEndian(session.Pool.AllocatedBytes(parent)[26..], session.Reward.MaxHitPoints(parent) - 1);
+        _ = session.WorldConstruction.Add(parent, false);
+        burning.PrepareFrame(1.0, 1);
+        for (int frame = 0; frame < 24; frame++) { burning.PrepareFrame(1.0 + frame * 0.05, (uint)frame); session.Kernel.RunFrame(); }
+        var collected = session.CollectWorldDrawing(new(0, 0, 1024, 768));
+        Assert.Contains(collected.Entries, entry => entry.Kind == 3);
+        var shapesDb = Assert.IsType<Netstorm.Client.Display.ShapeDatabase>(Raw("_worldShapesDb"));
+        var sprites = Assert.IsType<SpriteWorldRenderer>(Raw("_worldSprites"));
+        typeof(ClientHostGame).GetMethod("RefreshWorldTileModes", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+        var modes = Assert.IsType<RawTileDrawModes>(Raw("_worldTileModes"));
+        byte[] pixels = new byte[1024 * 768];
+        var uiHit = new List<uint>();
+        var drawn3 = new List<uint>();
+        session.SubmitWorldDrawing(pixels, 1024, 768, new(0, 0, 1024, 768), shapesDb, modes, sprites, (token, cut) => { drawn3.Add(token); burning.DrawCollected(token, cut); }, ui: uiHit.Add);
+        Assert.NotEmpty(drawn3);
+        Assert.Empty(uiHit);
+    }
+
     /// <summary>원문에 없는 미션 전환 명령은 소비하지 않고 명시 실패한다.</summary>
     [Fact]
     public void UnknownMissionTransitionCommandFails()
