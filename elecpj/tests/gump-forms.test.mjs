@@ -12,7 +12,6 @@ import { FortSerializationGlobals } from '../../webpj/www/core/fort-serializatio
 import { ContainedFinderState } from '../../webpj/www/core/raw-contained-finder.js';
 import { GameRandom } from '../../webpj/www/core/random.js';
 import { ScrambledSpStore } from '../../webpj/www/core/sp-store.js';
-import { SQUID_FORM_VTABLES } from '../../webpj/www/core/squid-vtables.js';
 import { createRuntimePin } from '../../webpj/www/core/runtime-pin.js';
 import { BRIDGE_LIFECYCLE_EFFECT } from '../../webpj/www/core/bridge-lifecycle.js';
 
@@ -203,13 +202,5 @@ test('CPP 장기 Gump 대여 등록의 누락·중복 계약', () => {
         };
         for (const row of rows.filter(row => row[0] === 'bind')) assert.equal(Boolean(capture(checks[row[1]])), row[3] === 'ERR', row[1]);
         assert.equal(owner.gumpForms, owner.gumpForms);
-    } finally { s.use?.release(); owner.dispose(); }
-});
-
-test('장기 ProcessFormDispatch는 감시/UI 본체를 등록하고 Content만 미등록 오류로 둔다', () => {
-    const s = scene(), owner = s.storage;
-    try {
-        const sid = asset(owner, 0x50eb98); put(owner.pool.allocated(sid), 0, SQUID_FORM_VTABLES.content);
-        assert.throws(() => owner.destroyAsset(sid, 0x10), /미등록/);
     } finally { s.use?.release(); owner.dispose(); }
 });

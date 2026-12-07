@@ -20,8 +20,8 @@
     "elecpj/tools/gump-forms-probe.cpp": "9a63ff511a4b0a59dbda9c1b7740b60f6962271c7d171341bb2a2ce00b9bf2ec",
     "elecpj/tools/gump-forms-oracle.mjs": "09d053f44d679f83f2a463a34059362ae62d5f543ebc4fb731ac00ae29105328",
     "elecpj/tools/gump-forms-oracle/CMakeLists.txt": "3c4d95c283ea227d409cd6aecda1a8b0ae47f3c0a037c56f382ca188ecd7da2c",
-    "elecpj/tests/gump-forms.test.mjs": "2faf4cde9abfd302dd41048d661554bbacaab464e9905492243fce39b4da3e4b",
-    "webpj/www/core/raw-surface-storage.js": "9ea5005344828c4ff6829e56b5e6638fe42aa84b9c684476ce42faff9bad0c21",
+    "elecpj/tests/gump-forms.test.mjs": "7be0cb264ec3643ce5f9b550a1aec27f95c56da51b76912fc8cfb0963f18f99a",
+    "webpj/www/core/raw-surface-storage.js": "bc3a5e4f22a3e638807f488e3e9c57ccbb06073594df5cd5eacd7df0df2e7819",
     "webpj/www/core/gump-form-host.js": "d80395fa324f8f1c40d459e4bfa9b9fb678873674af3003dd30149ec5f786a20",
     "webpj/www/core/squid-form-dispatch.js": "fda5ed131ceae7fb492797fa74912de09b233d4f6911b55c109611250e777ff3",
     "webpj/www/core/runtime-pin.js": "fc2ea09f8fab1febaadc5afe5340e014ca537c0fc2f36ae9ad1c4945833731e6"

@@ -12,7 +12,6 @@ import { FortSerializationGlobals } from '../../webpj/www/core/fort-serializatio
 import { ContainedFinderState } from '../../webpj/www/core/raw-contained-finder.js';
 import { GameRandom } from '../../webpj/www/core/random.js';
 import { ScrambledSpStore } from '../../webpj/www/core/sp-store.js';
-import { SQUID_FORM_VTABLES } from '../../webpj/www/core/squid-vtables.js';
 import { BRIDGE_LIFECYCLE_EFFECT } from '../../webpj/www/core/bridge-lifecycle.js';
 import { RawSunAviaryProcess, SunAviaryProcess, SunAviaryProcessFields } from '../../webpj/www/core/raw-sun-aviary-process.js';
 import { RawWindAviaryProcess, WindAviaryProcess } from '../../webpj/www/core/raw-wind-aviary-process.js';
@@ -233,17 +232,12 @@ for (const row of rows.filter(row => row[0] === 'route')) {
     });
 }
 
-test('장기 ProcessFormDispatch는 같은 Host를 한 번만 등록하고 미연결 Form 클래스·기본 Regular를 명시 오류로 둔다', () => {
+test('장기 ProcessFormDispatch는 같은 Host를 한 번만 등록하고 기본 Regular를 명시 오류로 둔다', () => {
     const s = scene(), owner = s.storage;
     try {
         // 같은 분배기와 같은 장기 Host를 공유하며 두 번째 조회가 다시 등록하지 않는다.
         assert.equal(owner.processFormDispatch, owner.processFormDispatch);
         assert.equal(owner.processes.host, owner.processes.host);
-        // Depend/Gump 본체는 E1821~E1822에서 등록했고 Content 장기 부모는 EL-9e1c3b3b2b1b3c2c2c3 후속이라 현재 VT가 그 클래스이면 미등록 오류다(CPP는 등록돼 성공하므로 오라클 행에 넣지 않는다).
-        for (const table of [SQUID_FORM_VTABLES.content]) {
-            const sid = asset(owner, 0x50eb98); put(owner.pool.allocated(sid), 0, table);
-            assert.throws(() => owner.destroyAsset(sid, 0x10), /미등록/, String(table));
-        }
         // 기본 Regular 분배는 EL-9e1c3b3b2b1b3c2c3 후속이라 Host가 호출하면 임의 payload 대신 오류다.
         const parent = asset(owner, 0x509aa0), regular = owner.processes.host.addRegular(parent, 1, 0);
         assert.ok(regular);

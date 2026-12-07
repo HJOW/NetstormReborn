@@ -46,6 +46,7 @@ import { RawSquidDestroyDispatch } from './raw-squid-destroy-dispatch.js';
 import { SquidFormDispatch } from './squid-form-dispatch.js';
 import { DependFormHost } from './depend-form-host.js';
 import { GumpFormHost } from './gump-form-host.js';
+import { ContentFormHost } from './content-form-host.js';
 import { SQUID_FORM_VTABLES } from './squid-vtables.js';
 import { SquidReward, SquidRewardState } from './squid-reward.js';
 import { NativeFortSaveVirtual } from './raw-fort-save-virtual.js';
@@ -62,7 +63,7 @@ import { RawBuriedPostPop } from './raw-buried-post-pop.js';
 import { createDudeSpawnState, RawDudePostPop, makeDudePostPopHooks } from './raw-dude-spawn.js';
 import { RawIceTower } from './raw-ice-tower.js';
 import { FactoryPostPopTypes, RawFactoryPostPop } from './raw-factory-post-pop.js';
-import { ContentLifetimeState } from './content-form-lifetime.js';
+import { ContentLifetimeState, ContentFormLifetime } from './content-form-lifetime.js';
 import { ScrambledSpStore } from './sp-store.js';
 import { RawBuildingSpace } from './squid-space.js';
 import { RawSquidContainedUnpop, commonContainedParent, commonContainedPrevious, commonContainedSetPrevious } from './squid-contained-unpop.js';
@@ -191,6 +192,9 @@ export class RawSurfaceStorage {
     #dependForms = null;
     // 같은 공장/현재 Gump TYPE/가상 삭제와 실제 UI 등록표를 쓰는 장기 UI 본체이며 첫 사용에 한 번만 만든다. (2026-12-07 WB04-E1822)
     #gumpForms = null;
+    // 같은 공장/현재 TYPE/공통 깊이와 현재 가상50을 쓰는 장기 내용물 정렬 본체와 삭제 수명이며 첫 사용에 한 번만 만든다. (2026-12-07 WB04-E1823)
+    #contentForms = null;
+    #contentLifetime = null;
     #nativeDestroyMode = { server: true, authority: true, editor: false, debugRedraw: false, debugKeep: false };
     // 현재 파생 owner는 약하게 빌리며 선택 호출이 임시 보유한 동안의 만료를 지연한다.
     #deletionRuntime = null;
@@ -1745,7 +1749,7 @@ export class RawSurfaceStorage {
         }, {
             parent: (sid) => commonContainedParent(this.pool, sid), previous: (sid) => commonContainedPrevious(this.pool, sid),
             setPrevious: (sid, previous) => commonContainedSetPrevious(this.pool, sid, previous),
-            parentNotice: (parent, form, reason) => new RawContentParentNotice(this.pool).notice(parent, form, reason),
+            parentNotice: (parent, form, reason) => { if (this.usesNativeTransmissionDevices()) this.noticeContent(parent, form, reason); else new RawContentParentNotice(this.pool).notice(parent, form, reason); },
             command: (code, x, y) => { const command = this.#contentCommand; if (!command) throw new Error('공통 종속의 실제 입력 장치 미연결'); command(code, x, y); },
             assertion: (expression, file, line) => this.assertDisplay(expression, file, line),
         });
@@ -1852,8 +1856,8 @@ export class RawSurfaceStorage {
         if (!this.#processForms) {
             const forms = new SquidFormDispatch(this.pool, this.baseDestroy, this.#defaultProcessAssetHooks(), (sid, flags, hooks) => this.virtualDestroy.destroy(sid, flags, hooks));
             forms.bind(this.processes.host);
-            // Native 판본은 감시/UI 본체도 같은 분배기에 등록한다. Content는 EL-9e1c3b3b2b1b3c2c2c3 후속이다.
-            if (this.usesNativeTransmissionDevices()) { forms.bind(this.dependForms); forms.bind(this.gumpForms); }
+            // Native 판본은 감시/UI/내용물 본체도 같은 분배기에 등록한다.
+            if (this.usesNativeTransmissionDevices()) { forms.bind(this.dependForms); forms.bind(this.gumpForms); forms.bind(this.contentLifetime); }
             this.#processForms = forms;
         }
         return this.#processForms;
@@ -1901,6 +1905,69 @@ export class RawSurfaceStorage {
         } finally {
             releaseRuntimePin(uiOwner); releaseRuntimePin(runtimeOwner);
         }
+    }
+
+    // 같은 실제 공장/현재 TYPE/공통 깊이와 현재 가상50을 정렬 본체에 한 번 연결한다. 포획 안내는 약한 World 대여를 선택 위치에서 읽는다. (2026-12-07 WB04-E1823)
+    get contentForms() {
+        if (!this.usesNativeTransmissionDevices() || this.pool.edition !== 'patch1078') throw new Error('장기 Content의 실제 PATCH Client 장치 미연결');
+        if (!this.#contentForms) {
+            const state = { inBattle: () => this.ownerMode.battle, checkingLinks: () => this.checking(), contentType: () => this.contentType, assertion: (expression, file, line) => this.assertDisplay(expression, file, line) };
+            const body = new ContentFormHost(this.pool, this.types, (parent, form, reason) => this.noticeContent(parent, form, reason), { state, captured: (parent, previous) => {
+                const current = this.#formRuntimes.get('content')?.deref();
+                if (!current) throw new Error('Content의 실제 현재 포획 안내 Runtime 미연결');
+                const pin = current.pin;
+                if (typeof pin !== 'function') throw new Error('선택된 큰 후단의 실제 전체 Runtime pin 미연결');
+                const hold = pin();
+                if (!hold) throw new Error('선택된 큰 후단의 실제 전체 Runtime owner 반납');
+                try {
+                    const captured = current.captured;
+                    if (typeof captured !== 'function') throw new Error('Content의 실제 현재 포획 안내 장치 미연결');
+                    captured(parent, previous);
+                } finally { releaseRuntimePin(hold); }
+            } });
+            body.bindCurrentTypes(this.types);
+            body.bindPop((sid, flags) => this.factory.popForm(sid, flags));
+            body.bindUnpop(sid => this.factory.unpopForm(sid));
+            body.bindReattach((sid, parent, flags) => {
+                const raw = this.pool.slot(sid), table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+                if (table === SQUID_FORM_VTABLES.content) { this.contentForms.attach(sid, parent, flags); return; }
+                // 현재 네 내장 Form의 실제 가상50만 선택한다.
+                if (table === SQUID_FORM_VTABLES.depend || table === SQUID_FORM_VTABLES.process || table === SQUID_FORM_VTABLES.gump) { this.factory.attachForm(sid, parent, flags); return; }
+                throw new Error('Content Regular의 현재 가상50 미연결');
+            });
+            this.#contentForms = body;
+        }
+        return this.#contentForms;
+    }
+
+    // 같은 장기 Reward가 실제 지갑/SP를 처리하고 다른 효과는 현재 Client 장치를 소비 위치에서 선택한다. (2026-12-07 WB04-E1823)
+    get contentLifetime() {
+        if (!this.#contentLifetime) {
+            const device = (name, message) => (...args) => { const call = this.#contentDevices?.effects?.[name]; if (typeof call !== 'function') throw new Error(message); call(...args); };
+            const effects = {
+                cancelCursor: device('cancelCursor', 'Content의 실제 커서 취소 미연결'), localNotice: device('localNotice', 'Content의 실제 로컬 수입 큐 미연결'),
+                remoteNotice: device('remoteNotice', 'Content의 실제 원격 수입 송신 미연결'), sound: device('sound', 'Content의 실제 위치 소리 미연결'),
+            };
+            this.#contentLifetime = new ContentFormLifetime(this.pool, this.types, this.contentForms, this.baseDestroy, this.contentState, effects, this.#defaultProcessAssetHooks(), this.reward);
+        }
+        return this.#contentLifetime;
+    }
+
+    // 원문의 빈 가상24는 인수를 더 읽지 않으며 파생 호출만 약한 World 대여의 실제 전체 Runtime pin을 보유한다. (2026-12-07 WB04-E1823)
+    noticeContent(parent, form, reason) {
+        new RawContentParentNotice(this.pool, (selectedParent, selectedForm, selectedReason) => {
+            const current = this.#formRuntimes.get('content')?.deref();
+            if (!current) throw new Error('Content의 실제 현재 파생 부모 Runtime 미연결');
+            const pin = current.pin;
+            if (typeof pin !== 'function') throw new Error('선택된 큰 후단의 실제 전체 Runtime pin 미연결');
+            const hold = pin();
+            if (!hold) throw new Error('선택된 큰 후단의 실제 전체 Runtime owner 반납');
+            try {
+                const call = current.notice;
+                if (typeof call !== 'function') throw new Error('Content의 실제 현재 파생 부모 가상24 미연결');
+                call(selectedParent, selectedForm, selectedReason);
+            } finally { releaseRuntimePin(hold); }
+        }).notice(parent, form, reason);
     }
 
     // 현재 83자산의 실제 +34만 소비하고 다른 Form 클래스는 false로 남긴다. TYPE/owner/상태는 읽지 않는다. (2026-12-07 WB04-E1821)
