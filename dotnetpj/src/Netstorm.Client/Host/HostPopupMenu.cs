@@ -41,6 +41,39 @@ public sealed class HostPopupMenu
         return true;
     }
 
+    /// <summary>하위 메뉴의 실제 언어 명령(0x020000a5)을 현재 설정에 반영한다.</summary>
+    /// <remarks>사용법은 일반 입력 분배에서 언어 번호를 전달할 때 호출한다. 근거: cpppj LanguageRequest.cpp의 DispatchSetLanguage와 같은 번호→이름 대응이다.
+    /// 전체 용어표 적재·LanguageChanged 알림·화면 다시 그리기는 R8 13차에서 잇는다. 2026-12-07 1.859에서 H-1f3a4b1 펼침 선택 흐름용으로 추가했다.</remarks>
+    public bool TrySetLanguage(uint number)
+    {
+        // 원문 일곱+클론 하나 번호 중 DN 팝업이 제공하는 영어·한국어·일본어만 실제 설정에 쓴다.
+        // 다른 번호는 R8 13차에서 잇기로 하고 여기서는 명시 실패 없이 소비만 한다.
+        string name;
+        try { name = RootLanguageNumbers.Name(number); }
+        catch (ArgumentOutOfRangeException) { return false; }
+        if (number is 0 or 1 or 5 or 7)
+        {
+            _startup.Configuration.Set("currentLanguage", name); _changed();
+        }
+        return true;
+    }
+
+    /// <summary>폐기한 숫자 FPS Tell을 소비한다. 상태를 바꾸지 않는다.</summary>
+    /// <remarks>사용법은 Tell 경로에서 Patch1101.SetFrameRate(*)를 만났을 때 호출한다. 근거: cpppj FrameRateOption.cpp의 IsLegacyFrameRateTarget과 같다.
+    /// DN-FR에서 기본/향상으로 교체하기 전까지 옛 메뉴·직접 명령이 파일 열기로 우회하지 않게 한다. 2026-12-07 1.859에서 H-1f3a4b1용으로 추가했다.</remarks>
+    public static bool IsLegacyFrameRateTarget(string target)
+    {
+        const string prefix = "patch1101.setframerate("; // 이전 제품이 저장·메뉴에 쓰던 접두다. 원문처럼 소문자로 비교한다.
+        if (target.Length < prefix.Length) return false;
+        for (int index = 0; index < prefix.Length; index++)
+        {
+            char actual = target[index];
+            if (actual is >= 'A' and <= 'Z') actual = (char)(actual + 32);
+            if (actual != prefix[index]) return false;
+        }
+        return true;
+    }
+
     /// <summary>실제State와전용Help Back/지식카드가공유하는같은마지막도움말표식이다.</summary>
     public QuickHelpPopupState PopupState { get; }
 
@@ -102,42 +135,50 @@ public sealed class HostPopupMenu
         if ((_screen.Flags & ScreenMode.FullScreen) != 0) { ParentAscii("Adjust Direct Draw", "Tell", "AdjustDirectDraw"); ParentAscii("Window Mode", "ScreenModeAbsChange", "10"); }
         else ParentAscii("Direct Draw / Full Screen", "Tell", "DirectDrawManager");
         // 원문3행과1280 폭의 호환4행을 공유한다. FSR12출력은 실제 장치 판정/출력 연결 뒤 추가한다.
+        // 근거: cpppj RawGameMenus.cpp 113~115행의 Check(…,0x542948,SETSIZE…)와 GameMenuCommands.cpp의 (0x00542948→0x02000095) 대응이다.
+        // 원문 전역 0x542948을 읽으면 실제 Tell 명령 0x02000095가 나오므로 DN도 자식 행에 Tell을 직접 적는다.
         uint resolutions = TakeChild(() =>
         {
             foreach (var (width, height) in ScreenResolutions.Choices)
                 ChildChecked(_screen.Width == width && _screen.Height == height,
-                    Utf8($"{width} by {height}"), 0x542948U, _strings.Store($"SETSIZE({width},{height})"));
+                    Utf8($"{width} by {height}"), 0x02000095U, _strings.Store($"SETSIZE({width},{height})"));
         });
         ParentSubmenu(Utf8("Resolution"), resolutions);
         // 6차 한국어 항목이다. 각 언어 자신의 표기를 쓰고 표시 부호화로 바꾼다.
         // 현재 언어 번호 장치가 없어 영어를 기본 선택으로 두며(R8 6차·13차에서 잇는다).
+        // 근거: cpppj RawGameMenus.cpp 128~131행의 Check(…,0x542988,번호)와 GameMenuCommands.cpp의 (0x00542988→0x020000a5) 대응이다.
+        // 원문 전역 0x542988을 읽으면 실제 언어 명령 0x020000a5가 나오므로 DN도 자식 행에 그 값을 직접 적는다.
         uint languages = TakeChild(() =>
         {
-            ChildChecked(true, ExtendedText.EncodeDisplayText("English"), 0x542988U, 0);
-            ChildChecked(false, ExtendedText.EncodeDisplayText("한국어"), 0x542988U, 7);
-            ChildChecked(false, ExtendedText.EncodeDisplayText("日本語"), 0x542988U, 5);
+            ChildChecked(true, ExtendedText.EncodeDisplayText("English"), 0x020000a5U, 0);
+            ChildChecked(false, ExtendedText.EncodeDisplayText("한국어"), 0x020000a5U, 7);
+            ChildChecked(false, ExtendedText.EncodeDisplayText("日本語"), 0x020000a5U, 5);
         });
         ParentSubmenu(Utf8("Language"), languages);
         // 후순위 F1 항목이다. 설정이 없거나 범위 밖이면 원본 기본 75에 체크한다.
+        // 근거: cpppj RawGameMenus.cpp의 옛 숫자 FPS는 폐기하고 Tell로만 소비한다(FrameRateOption.cpp IsLegacyFrameRateTarget).
+        // DN도 자식 행에 Tell 0x02000095를 적고 실제 실행은 기존 Tell 경로에서 소비한다.
         uint frameRates = TakeChild(() =>
         {
             int configured = 0; _startup.Configuration.ReadInt("maxFPS", ref configured);
             int current = configured >= 1 && configured <= 1000 ? configured : 75;
             foreach (int rate in new[] { 60, 75, 120 })
                 ChildChecked(rate == current, Utf8($"{rate} FPS" + (rate == 75 ? " (Original)" : "")),
-                    0x542948U, _strings.Store($"Patch1101.SetFrameRate({rate})"));
+                    0x02000095U, _strings.Store($"Patch1101.SetFrameRate({rate})"));
         });
         ParentSubmenu(Utf8("Frame Rate"), frameRates);
         // 11차 난이도 항목이다. 설정이 없거나 범위 밖이면 보통에 체크한다.
+        // 근거: cpppj RawGameMenus.cpp 138~141행의 Check(…,0x542948,Patch1101.SetDifficulty…)와 같은 Tell 대응이다.
+        // DN도 자식 행에 Tell 0x02000095를 적고 실제 설정은 TrySetDifficulty에서 소비한다.
         if (CanEditDifficulty())
         {
             uint difficulty = TakeChild(() => // 메인 메뉴에서만 만드는 난이도 하위 메뉴 토큰이다.
             {
                 int configured = 0; _startup.Configuration.ReadInt("difficulty", ref configured);
                 AiDifficultyLevel level = AiDifficulty.FromValue(unchecked((uint)configured));
-                ChildChecked(level == AiDifficultyLevel.Easy, Utf8("Easy"), 0x542948U, _strings.Store("Patch1101.SetDifficulty(1)"));
-                ChildChecked(level == AiDifficultyLevel.Normal, Utf8("Normal"), 0x542948U, _strings.Store("Patch1101.SetDifficulty(2)"));
-                ChildChecked(level == AiDifficultyLevel.Hard, Utf8("Hard"), 0x542948U, _strings.Store("Patch1101.SetDifficulty(3)"));
+                ChildChecked(level == AiDifficultyLevel.Easy, Utf8("Easy"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(1)"));
+                ChildChecked(level == AiDifficultyLevel.Normal, Utf8("Normal"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(2)"));
+                ChildChecked(level == AiDifficultyLevel.Hard, Utf8("Hard"), 0x02000095U, _strings.Store("Patch1101.SetDifficulty(3)"));
             });
             ParentSubmenu(Utf8("Difficulty"), difficulty);
         }
@@ -149,12 +190,15 @@ public sealed class HostPopupMenu
         ParentAscii("Wind Noise", "Toggle", "playWind", Get("playWind") != 0, ready); ParentAscii("Speaker Swap L/R", "Toggle", "swapLeftRightSpeakers", Get("swapLeftRightSpeakers") != 0, ready);
         uint soundVolume = TakeChild(() =>
         {
-            for (int i = 1; i <= 5; i++) ChildChecked(Get("soundVolume") == i, Utf8($"Volume {i}"), 0x542a8cU, (uint)i);
+            // 근거: cpppj RawGameMenus.cpp 148~150행의 Check(…,0x542a8c,음량)과 GameMenuCommands.cpp의 (0x00542a8c→0x020000e6) 대응이다.
+            // 원문 전역 0x542a8c를 읽으면 실제 음량 명령 0x020000e6이 나오므로 DN도 자식 행에 그 값을 직접 적는다.
+            for (int i = 1; i <= 5; i++) ChildChecked(Get("soundVolume") == i, Utf8($"Volume {i}"), 0x020000e6U, (uint)i);
         });
         ParentSubmenu(Utf8("Sound Effect Volume"), soundVolume, ready);
         uint musicVolume = TakeChild(() =>
         {
-            for (int i = 1; i <= 5; i++) ChildChecked(Get("musicVolume") == i, Utf8($"Volume {i}"), 0x542a90U, (uint)i);
+            // 근거: cpppj의 (0x00542a90→0x020000e7) 대응이다. 위와 같은 실제 음악 음량 명령이다.
+            for (int i = 1; i <= 5; i++) ChildChecked(Get("musicVolume") == i, Utf8($"Volume {i}"), 0x020000e7U, (uint)i);
         });
         ParentSubmenu(Utf8("Music Volume"), musicVolume, ready);
         ParentGap();

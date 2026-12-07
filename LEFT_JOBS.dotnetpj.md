@@ -1,6 +1,6 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
-**2026-12-07 제품1.858 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · L2 1.175 0/34 · 정기1.856 10,165통과·3실패(부하 간헐·고립 통과)·음향2미실행 · fixture644 · PORT_MAP2,914줄.** 1.812~1.858은 메타 State 자연 분배의 마지막 b4·b5(1b 동기 진입·메뉴→19 자연 진입·버전 거부12·수송 호출자 판정)로 H-1f3a3b를 닫고, H-1f3a3c 메타 표시·입력 본체 40조각(1.815~1.854)과 H-1f3a4a·4b 첫 조각(1.855·1.857~1.858)을 이었다([0.1 요약표](#now)). 다음은 [0.1 재개 순서](#now)의 H-1f3a4b 나머지 → H-1f3a4c다(H-1f3a3c의 남은 메뉴 몸체·참가자 이미지는 R6/R11). cpppj는 제품1456·ZIP1431(배포 제품1428)이며 DN 이식 기준1323/오라클1322는 유지한다. CP1448·CP1456의 DN 반영 판정은 [DN-CP1448-1](#dn-cp1448-territory)·[DN-CP1456-1](#dn-cp1456-meta-name), 후순위 요구는 [0.2~0.8](#first-run)(길게 누르기 [DN-LPRC-1~4](#long-press-right-click)는 CP 선행 완료·DN 미착수)·[3절](#dotnet-r8-requirements), 다음 정기 시점은 [5절](#regression-next)만 따른다.
+**2026-12-07 제품1.859 · R4 2/8 · R5 2/5 · 아직 플레이 불가 · L2 1.175 0/34 · 정기1.856 10,165통과·3실패(부하 간헐·고립 통과)·음향2미실행 · fixture644 · PORT_MAP2,914줄.** 1.812~1.858은 메타 State 자연 분배의 마지막 b4·b5(1b 동기 진입·메뉴→19 자연 진입·버전 거부12·수송 호출자 판정)로 H-1f3a3b를 닫고, H-1f3a3c 메타 표시·입력 본체 40조각(1.815~1.854)과 H-1f3a4a·4b 첫 조각(1.855·1.857~1.859)을 이었다([0.1 요약표](#now)). 다음은 [0.1 재개 순서](#now)의 H-1f3a4c다(H-1f3a3c의 남은 메뉴 몸체·참가자 이미지는 R6/R11). cpppj는 제품1456·ZIP1431(배포 제품1428)이며 DN 이식 기준1323/오라클1322는 유지한다. CP1448·CP1456의 DN 반영 판정은 [DN-CP1448-1](#dn-cp1448-territory)·[DN-CP1456-1](#dn-cp1456-meta-name), 후순위 요구는 [0.2~0.8](#first-run)(길게 누르기 [DN-LPRC-1~4](#long-press-right-click)는 CP 선행 완료·DN 미착수)·[3절](#dotnet-r8-requirements), 다음 정기 시점은 [5절](#regression-next)만 따른다.
 
 현행 인계는 이 문서가 기준이다. 정리 직전 전문과 1.812~1.858 단위 문장은 [1.858 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261207-through-1858), 1.807~1.811은 [1.811 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261206-through-1811), 1.776~1.806 단위 이력은 [1.806 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261206-through-1806), 그 이전 상세 완료 이력은 [1.775 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261205-through-1775)에 보존했다. 이전 보관본은 [old 문서 머리 색인](LEFT_JOBS.dotnetpj.old.md), 이번 정리 판정은 [6절](#dotnet-archive-log)을 본다. 단위 근거는 `docs/dotnet-canon-0NNN-*.md`·`docs/dotnet-canon-1NNN-*.md`다(1.215는 [사용자 후속](docs/game-user-followups-20261128.md), 1.216은 [해상도 계획](docs/dotnet-resolution-1280-plan-20261128.md), 1.415는 [메뉴 높이](docs/main-menu-full-height-20261201.md)). cpppj·공통은 [LEFT_JOBS.md](LEFT_JOBS.md), 웹·Electron은 [LEFT_JOBS.webpj.md](LEFT_JOBS.webpj.md)가 기준이다.
 
@@ -22,14 +22,13 @@
 
 <a id="dotnet-pause-1274-20261129"></a><a id="resume-1394-1395"></a>
 
-**현재 위치(제품1.858).** 닫은 것: H-1a~e·H-1f1·H-1f2·H-1f3a1·H-1f3a3a·H-1f3a3b(b1~b5, 1.737~1.814)·H-1f3c·H-1f4c·H-2(a~c)와 DN-REG-1(1.807). 진행 중: H-1f3a3c(본체 40조각 1.815~1.854, 남은 c1 메뉴 몸체=R6·c2 참가자 이미지=R11)·H-1f3a4a(1.855 실패 접두)·H-1f3a4b(1.857~1.858 개폐·행 선택). 1.856은 정기 전체 회귀다. 단위별 완료 문장은 각 `docs/dotnet-canon-1NNN-*.md`와 [1.858 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261207-through-1858) 0.1에만 두고, 이 문서에는 아래 완료 묶음 요약의 범위만 둔다. R4/R5 완료 수와 L2 판정은 유지한다.
+**현재 위치(제품1.859).** 닫은 것: H-1a~e·H-1f1·H-1f2·H-1f3a1·H-1f3a3a·H-1f3a3b(b1~b5, 1.737~1.814)·H-1f3c·H-1f4c·H-2(a~c)와 DN-REG-1(1.807)·H-1f3a4b(1.857~1.859 개폐·행 선택·하위 펼침 선택). 진행 중: H-1f3a3c(본체 40조각 1.815~1.854, 남은 c1 메뉴 몸체=R6·c2 참가자 이미지=R11)·H-1f3a4a(1.855 실패 접두). 1.856은 정기 전체 회귀다. 단위별 완료 문장은 각 `docs/dotnet-canon-1NNN-*.md`와 [1.858 보관본](LEFT_JOBS.dotnetpj.old.md#archive-dotnet-20261207-through-1858) 0.1에만 두고, 이 문서에는 아래 완료 묶음 요약의 범위만 둔다. R4/R5 완료 수와 L2 판정은 유지한다.
 
-**재개 순서(1.858 단위 문서의 "다음" 기준).** 각 항목의 완료 기준은 아래 체크 목록을 따른다.
+**재개 순서(1.859 단위 문서의 "다음" 기준).** 각 항목의 완료 기준은 아래 체크 목록을 따른다.
 
-1. [H-1f3a4b1](#now) 하위 메뉴 펼침 선택 흐름.
-2. [H-1f3a4c](#now) prepareUi 커서 효과·크기/팔레트.
-3. [H-1f3a4a1~a2](#now) Devastation 나머지 선행 장치 식별·설치.
-4. H-1f3a5 → H-1f3b → H-1f4a~b → H-1g1~3 → H-3, 이후 [R5 순서](#r5-detail)로 돌아간다.
+1. [H-1f3a4c](#now) prepareUi 커서 효과·크기/팔레트.
+2. [H-1f3a4a1~a2](#now) Devastation 나머지 선행 장치 식별·설치.
+3. H-1f3a5 → H-1f3b → H-1f4a~b → H-1g1~3 → H-3, 이후 [R5 순서](#r5-detail)로 돌아간다.
 
 - 정기 전체 회귀는 [5절 단일 기준](#regression-next)의 다음 번호 전에 반드시 수행한다(1.823~1.855 차례를 건너뛴 적이 있다).
 - R6/R11로 넘긴 것: [H-1f3a3c1](#now) 메타 메뉴·명령 몸체([DN-CP1456-1](#dn-cp1456-meta-name) 이름 조회 포함)·[H-1f3a3c2](#now) 참가자 이미지 선택·H-3a 미션 경로 수송 바인딩·H-1f3a3b3e3 두 프로세스 역할 교환([DN-MP-05](#now)).
@@ -155,7 +154,7 @@
 | H-1f3a3b Source/State7·일반 전투 준비(1.733~1.776) | Source 실패 반납/예약/소비·State7 앞부분, b1~b2와 b3a~b3c 선행 묶음 | b3d~b5는 아래 로그인 행(1.780~1.814)에서 완료, R11 두 참가자 |
 | 로그인·State7→8 자연 결선(1.780·1.781·1.785~1.789·1.800~1.803·1.806·1.808~1.814) | Login 타이머 자연 호출자·로그인 상태 분배기/클라이언트 효과·State8~13/17/18 갈래·연결 중 프레임 소비·채널 마스크/Tell/State12·Root compact 관찰기·자연 State7 소비→즉시8(호스트·LanClient TCP)·63h 통합·client→host 승격/State15·실제 2b/67/28/27h 전체 로그인·선택 로딩 UI/진행 창 반납·단독 LAN/Editor Composite·State7/즉시8 실패·중단·재진입 반납(b3 전체)·1b 동기 진입·메뉴→19 예약·버전 거부 12 확정·메타 세션 무바인딩 고정 | DN-MP-03/04/08·R11 두 참가자(H-1f3a3b3e3) |
 | H-1f3a3c 메타 표시·입력 본체(1.815~1.854) | 객체 메뉴/좌석·파괴/반납·영역 하강·자연 프레임 Rig·카메라 통지·Pick·포인터 잎·메뉴 명령/이름표/분배·운반체 입력·DrawWater/QuickHelp/지식 메뉴·글꼴 재생성·메타 포인터 분배·사건 조립/Game 바인딩 | [H-1f3a3c1](#now) 메뉴 몸체(R6)·[c2](#now) 참가자 이미지(R11) |
-| H-1f3a4 Devastation·호스트 팝업(1.855·1.857~1.858) | Devastation 설치 실패 접두(주문 반납·재시도 재준비)·Help/Options 팝업 개폐·행 선택/음량 반영 | 4a1~4a2·4b1·4c |
+| H-1f3a4 Devastation·호스트 팝업(1.855·1.857~1.859) | Devastation 설치 실패 접두(주문 반납·재시도 재준비)·Help/Options 팝업 개폐·행 선택/음량 반영·하위 펼침 선택(실제 Tell·언어·옛 프레임·난이도·음량) | 4a1~4a2·4c |
 | Edit 진입·왕복(1.792~1.793·1.796~1.799) | 최초 이관 로딩 판정/진행/표시와 실제 GUI·Edit 선택 Next 별칭·Fort 월드 적재/표시·SaveGoMain 메뉴 왕복 | 상단 Game 메뉴 UI(H-1f3a5/H-1g)·Test Battle/복귀(R7) |
 | 개별 요구·공통 결함(1.777~1.779·1.782~1.784·1.790~1.791·1.794~1.795·1.804) | 시계 역행 허용(DN-MP-06)·가장자리 스크롤(R5-5a)·7차 표시 진단 상세·simulconnect(DN-MP-09)·InitFullTime(DN-MP-08 선행)·사제 훈련 기록·AI/간헐천 명령 꼬리(R4-5d)·튜토리얼 카탈로그(DN-TUT-1)·갈무리11 판독기/혼합 측정·FSR 수동 토글 제거(DN-RES-3a1) | R11 두 참가자·DN-TUT-2~4·6차 화면 연결·DN-RES-2/3a2/3b |
 | 사용자 후속·메뉴 타이틀(1.215·1.216/1.229·1.415·1.440) | 가격·메뉴 난이도·F3/정지 커서·1280 일부·타이틀 높이/RGB | DN-RES·물리F3·R6 자연 건설 |

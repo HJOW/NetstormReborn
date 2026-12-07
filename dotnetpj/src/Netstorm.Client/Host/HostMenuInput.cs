@@ -134,6 +134,7 @@ public sealed class HostMenuInput
     public void ShowTell(string target)
     {
         if (_popup?.TrySetDifficulty(target) == true) return; // 현재 문맥에서 설정하거나 차단한 난이도 명령은 HTML로 다시 보내지 않는다.
+        if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return; // 폐기한 숫자 FPS는 상태를 바꾸지 않고 소비한다.
         if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) _windows.RequestCloseAll();
         else if (!_factory.ShowTell(target).Found) throw new InvalidOperationException("Tell 섹션 없음: " + target);
         _changed();
@@ -143,6 +144,7 @@ public sealed class HostMenuInput
     public bool TryShowTell(string target)
     {
         if (_popup?.TrySetDifficulty(target) == true) return true; // 큐/직접 Tell도 동일한 메인 메뉴 제한을 적용한다.
+        if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return true; // 폐기한 숫자 FPS는 소비만 한다.
         if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) { _windows.RequestCloseAll(); _changed(); return true; }
         var (found, _) = _factory.ShowTell(target);
         if (found) _changed();
@@ -210,12 +212,23 @@ public sealed class HostMenuInput
         if (code == 0x02000017) { if (!released) throw new InvalidOperationException("도움말 주제 창 미연결(R3 잔여)"); return false; }
         if (code == 0x02000049) { if (!released) throw new InvalidOperationException("기술 도움말 실행 미연결(외부 실행 경계)"); return false; }
         // Options 음량 하위 행의 실제 명령이다. 기존 Volume 행동(설정 쓰기·음향 반영·팝업 닫기)과 같다.
-        // 근거: cpppj/src/client/RawGameMenus.cpp 149행(0x542a8c·0x542a90). 0.384에서 하위 메뉴를 펼침 자식으로 바꾸면서 연결했다.
-        // 큐 마스크(0x0100ffff) 뒤 코드가 0x02002a8c·0x02002a90이다.
-        if (code == 0x02002a8c || code == 0x02002a90)
+        // 근거: cpppj/src/client/RawGameMenus.cpp 149행(0x542a8c·0x542a90)과 GameMenuCommands.cpp의 (0x00542a8c→0x020000e6·0x00542a90→0x020000e7) 대응이다.
+        // 큐 마스크(0x0100ffff) 뒤 옛 코드는 0x02002a8c·0x02002a90이며, 1.859부터 자식 행은 실제 명령 0x020000e6·0x020000e7을 직접 적는다. 둘 다 같은 실행으로 잇는다.
+        if (code == 0x02002a8c || code == 0x02002a90 || code == 0x020000e6 || code == 0x020000e7)
         {
             if (!released) (_popup ?? throw new InvalidOperationException("팝업 메뉴 미연결"))
-                .Execute(new("Volume", $"{(code == 0x02002a8c ? "soundVolume" : "musicVolume")}={input.Y}"));
+                .Execute(new("Volume", $"{(code == 0x02002a8c || code == 0x020000e6 ? "soundVolume" : "musicVolume")}={input.Y}"));
+            return false;
+        }
+        // Options 언어 하위 행의 실제 명령이다. 원문 전역 0x542988의 실제 명령 0x020000a5와 같은 번호를 전달한다.
+        // 근거: cpppj LanguageRequest.cpp의 DispatchSetLanguage와 같다. 전체 용어표 적재·알림은 R8 13차에서 잇는다.
+        if (code == 0x020000a5)
+        {
+            if (!released)
+            {
+                if ((_popup ?? throw new InvalidOperationException("팝업 메뉴 미연결")).TrySetLanguage(unchecked((uint)input.Y)) == false)
+                    throw new InvalidOperationException("언어 번호 범위 오류");
+            }
             return false;
         }
         if (code == 0x02000095) { if (!released) ShowTell(_strings.Resolve(unchecked((uint)input.Y))); return false; }

@@ -622,17 +622,17 @@ public sealed class HostStartupSceneTests
         column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 19);
         position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[column.Id]); x = position.X + 8; y = position.Y + (int)column.Offsets[1] + 3;
         router.NotifyPointer(new(0, x, y)); queue.Push(InputCode.LeftButton, x, y); Assert.False(driver.ProcessInput()); router.FinishFrame();
-        var child = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 7 && node.Items[0].Command == 0x542948U);
+        var child = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 7 && node.Items[0].Command == 0x02000095U);
         // 펼친 자식은 보이게 된다.
         Assert.NotEqual(0U, ((GumpCreateNode)child).Flags & 1U);
-        // 해상도 자식 행은 실제 명령(0x542948 + SETSIZE 인자)을 직접 carry 한다.
-        Assert.All(child.Items.Take(7), item => Assert.Equal(0x542948U, item.Command));
+        // 해상도 자식 행은 실제 Tell 명령(0x02000095 + SETSIZE 인자)을 직접 carry 한다.
+        Assert.All(child.Items.Take(7), item => Assert.Equal(0x02000095U, item.Command));
         // 음량 자식 5행을 펼치고 Volume 2를 골라 기존 동작(설정 쓰기·음향 반영)을 확인한다.
         windows.CloseAll(); router.Post(new("Menu", "options")); router.Tick();
         column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 19);
         position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[column.Id]); x = position.X + 8; y = position.Y + (int)column.Offsets[10] + 3;
         router.NotifyPointer(new(0, x, y)); queue.Push(InputCode.LeftButton, x, y); Assert.False(driver.ProcessInput()); router.FinishFrame();
-        child = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 5 && node.Items[0].Command == 0x542a8cU);
+        child = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 5 && node.Items[0].Command == 0x020000e6U);
         Assert.NotEqual(0U, ((GumpCreateNode)child).Flags & 1U);
         position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[child.Id]); x = position.X + 8; y = position.Y + (int)child.Offsets[1] + 3;
         // 펼침 직후 자식은 expanding 상태라 입력을 받지 않는다. 원문과 같은 두 idle 뒤에 받는다(MenuGump.cpp Idle).

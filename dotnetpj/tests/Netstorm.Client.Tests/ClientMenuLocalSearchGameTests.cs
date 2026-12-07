@@ -387,4 +387,121 @@ public sealed class ClientMenuLocalSearchGameTests
             game.Dispose();
         }
     }
+
+    /// <summary>하위 메뉴 펼침 뒤 자식 선택이 원문 순서로 실행·닫힘까지 돈다.</summary>
+    /// <remarks>2026-12-07 1.859 H-1f3a4b1 검증용으로 추가했다. 실제 GUI 클릭·입력 Tick·프레임 Poll만으로 펼침→자식 명령→실행·닫힘을 확인하며 탐침 직접 호출을 쓰지 않는다.
+    /// 해상도 Tell·언어·옛 프레임·난이도·음량 자식을 순서대로 고르고 명시 실패 없이 설정·Tell·음향 반영을 고정한다.</remarks>
+    [Fact]
+    public void HostPopupSubmenuExpandsAndSelectsChildrenInOrder()
+    {
+        using var temp = new EditorTempRoot();
+        var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var queue = new InputQueue();
+        using var game = new ClientHostGame(new HostFrameDriver(screen, queue), HostOptions.Parse([]), startup);
+        try
+        {
+            T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+            Init("PrepareNativeAssetTables");
+            HostMenuInput? holder = null;
+            var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 },
+                action => holder!.Post(action));
+            var strings = Field<ScriptStringRing>("_scriptStrings");
+            var windows = new HostHtmlWindows(menu, queue, () => 1, _ => { });
+            windows.BindParser(startup, raw => ScriptCommand.QueueScriptCommand(raw, queue, strings, new() { Lookup = DialogScriptCommands.Lookup, Unknown = _ => { } }));
+            var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { });
+            text.Bind(windows);
+            var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { });
+            var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, queue, strings, () => 1, _ => 0, _ => { });
+            menus.BindInput(queue, _ => { }, (_, _) => { });
+            var appliedAudio = new List<string>();
+            var popup = new HostPopupMenu(menu, windows, menus, screen, startup, () => { }, () => appliedAudio.Add("apply"), strings);
+            var router = new HostMenuInput(menu, windows, factory, queue, strings, () => { }, action => throw new InvalidOperationException(action.ToString()));
+            holder = router;
+            router.BindPopup(popup);
+            var driver = new HostFrameDriver(screen, queue);
+            driver.BindInputHandler(router.Dispatch);
+            // 부모 열을 열고 지정 부모 행을 펼쳐 보이는 자식을 돌려준다.
+            MenuGumpNode OpenParent(int parentIndex)
+            {
+                windows.CloseAll();
+                router.Post(new("Menu", "options"));
+                router.Tick();
+                var column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 19);
+                var position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[column.Id]);
+                int x = position.X + 8, y = position.Y + (int)column.Offsets[parentIndex] + 3;
+                router.NotifyPointer(new(0, x, y));
+                queue.Push(InputCode.LeftButton, x, y);
+                Assert.False(driver.ProcessInput());
+                router.FinishFrame();
+                var child = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node is MenuGumpNode candidate && ((GumpCreateNode)candidate).Flags == 0 ? false : (((GumpCreateNode)node).Flags & 1U) != 0 && node.ItemCount != 19);
+                Assert.NotEqual(0U, ((GumpCreateNode)child).Flags & 1U);
+                return child;
+            }
+            // 보이는 자식의 지정 행을 골라 실제 명령을 분배한다.
+            void SelectChild(MenuGumpNode child, int childIndex)
+            {
+                var position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[child.Id]);
+                int x = position.X + 8, y = position.Y + (int)child.Offsets[childIndex] + 3;
+                router.FinishFrame();
+                router.NotifyPointer(new(0, x, y));
+                queue.Push(InputCode.LeftButton, x, y);
+                Assert.False(driver.ProcessInput());
+                router.Tick();
+                router.FinishFrame();
+            }
+            // 해상도 자식은 실제 Tell(0x02000095 + SETSIZE)이며 7행이다.
+            var resolutions = OpenParent(1);
+            Assert.Equal(7u, resolutions.ItemCount);
+            Assert.All(resolutions.Items.Take(7), item => Assert.Equal(0x02000095U, item.Command));
+            SelectChild(resolutions, 1);
+            Assert.Equal("SETSIZE", Encoding.Latin1.GetString(startup.TellState.Current).Split('\0')[0]);
+            // 언어 자식은 실제 언어 명령(0x020000a5)이며 3행이다.
+            var languages = OpenParent(2);
+            Assert.Equal(3u, languages.ItemCount);
+            Assert.All(languages.Items.Take(3), item => Assert.Equal(0x020000a5U, item.Command));
+            SelectChild(languages, 1);
+            Assert.Equal("korean", startup.Configuration.Configuration.Get("currentLanguage"));
+            startup.Configuration.Set("currentLanguage", "english");
+            // 옛 프레임 자식은 Tell 소비이며 상태를 바꾸지 않는다.
+            var frames = OpenParent(3);
+            Assert.Equal(3u, frames.ItemCount);
+            Assert.All(frames.Items.Take(3), item => Assert.Equal(0x02000095U, item.Command));
+            int beforeFps = 0;
+            try { beforeFps = startup.Configuration.GetInt("maxFPS"); } catch { beforeFps = 0; }
+            SelectChild(frames, 0);
+            int afterFps = 0;
+            try { afterFps = startup.Configuration.GetInt("maxFPS"); } catch { afterFps = 0; }
+            Assert.Equal(beforeFps, afterFps);
+            // 난이도 자식은 Tell(Patch1101.SetDifficulty)이며 설정에 반영된다.
+            var difficulty = OpenParent(4);
+            Assert.Equal(3u, difficulty.ItemCount);
+            Assert.All(difficulty.Items.Take(3), item => Assert.Equal(0x02000095U, item.Command));
+            SelectChild(difficulty, 0);
+            Assert.Equal(1, startup.Configuration.GetInt("difficulty"));
+            SelectChild(OpenParent(4), 1);
+            Assert.Equal(2, startup.Configuration.GetInt("difficulty"));
+            // 음량 자식은 실제 음량 명령(0x020000e6·0x020000e7)이며 설정·음향에 반영된다.
+            var soundVolume = OpenParent(10);
+            Assert.Equal(5u, soundVolume.ItemCount);
+            Assert.All(soundVolume.Items.Take(5), item => Assert.Equal(0x020000e6U, item.Command));
+            SelectChild(soundVolume, 1);
+            Assert.Equal(2, startup.Configuration.GetInt("soundVolume"));
+            Assert.Equal(1, appliedAudio.Count);
+            var musicVolume = OpenParent(11);
+            Assert.Equal(5u, musicVolume.ItemCount);
+            Assert.All(musicVolume.Items.Take(5), item => Assert.Equal(0x020000e7U, item.Command));
+            SelectChild(musicVolume, 3);
+            Assert.Equal(4, startup.Configuration.GetInt("musicVolume"));
+            Assert.Equal(2, appliedAudio.Count);
+            windows.CloseAll();
+        }
+        finally
+        {
+            game.Dispose();
+        }
+    }
 }
