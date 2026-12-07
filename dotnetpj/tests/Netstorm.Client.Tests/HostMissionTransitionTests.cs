@@ -474,6 +474,44 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(root.Production, panel.RootToken);
     }
 
+    /// <summary>설치된 미션의 일반 자산 제출이 실제 출력기로 명시 실패 없이 도는지 확인한다.</summary>
+    /// <remarks>
+    /// 사용법은 메뉴 경로 미션 설치 뒤 실제 Game 장치만 쓴다. 제품이 묶은 출력기(_worldSprites)와
+    /// 효과(_missionBurning)를 그대로 빌려 수집 항목을 제출하고 UI 갈고리는 비워 둔다(수집 없음).
+    /// 진입 시점 수집물은 그리기 대상이 없는 표시 항목뿐이므로 픽셀 단언은 두지 않는다(화소 일치는 R5-5 라이브 대조).
+    /// 다리 수명 숫자 표시·메타 전용 추가 그림·실제 비행 기한은 별도 원본 근거·R6 의존으로 남긴다.
+    /// 2026-12-07 R5-3d용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealInstalledMissionSubmitKind013WithoutExplicitFailure()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        var collected = session.CollectWorldDrawing(new(0, 0, 1024, 768));
+        Assert.NotEmpty(collected.Entries);
+        Assert.Contains(collected.Entries, entry => entry.Kind == 0);
+        var shapesDb = Assert.IsType<Netstorm.Client.Display.ShapeDatabase>(Raw("_worldShapesDb"));
+        var sprites = Assert.IsType<SpriteWorldRenderer>(Raw("_worldSprites"));
+        var burning = Assert.IsType<HostMissionBurning>(Raw("_missionBurning"));
+        typeof(ClientHostGame).GetMethod("RefreshWorldTileModes", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+        var modes = Assert.IsType<RawTileDrawModes>(Raw("_worldTileModes"));
+        byte[] pixels = new byte[1024 * 768];
+        var uiHit = new List<uint>();
+        // kind 2 수집이 없으므로 UI 출력기는 호출되지 않아야 한다(라이브와 같은 분리).
+        session.SubmitWorldDrawing(pixels, 1024, 768, new(0, 0, 1024, 768), shapesDb, modes, sprites, (token, cut) => burning.DrawCollected(token, cut), ui: uiHit.Add);
+        Assert.Empty(uiHit);
+    }
+
     /// <summary>원문에 없는 미션 전환 명령은 소비하지 않고 명시 실패한다.</summary>
     [Fact]
     public void UnknownMissionTransitionCommandFails()
