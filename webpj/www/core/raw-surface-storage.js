@@ -106,6 +106,15 @@ import { handleHealBurstRegular, handleGravityBurstRegular } from './raw-bomb-he
 import { runNativeGeyserRegular } from './raw-asset-regular.js';
 import { RawNuggetRegular } from './raw-nugget-regular.js';
 import { RawBuriedRegular } from './raw-buried-regular.js';
+import { RawFlare } from './raw-flare.js';
+import { RawGunImpact } from './raw-gun-impact.js';
+import { RawDiscRegular } from './raw-disc-regular.js';
+import { runDecorationRegular } from './raw-decoration-regular.js';
+import { ManaBoltArrivalState, RawManaBoltArrival } from './raw-mana-bolt-arrival.js';
+import { ManaBoltRegularState, RawManaBoltRegular } from './raw-mana-bolt-regular.js';
+import { removeAttachedProcesses } from './raw-process-removal.js';
+import { readRiftShapeFrame } from './raw-rift-shape-access.js';
+import { RawCursorPosition } from './raw-cursor-position.js';
 import { RawPriestForcefield } from './raw-priest-forcefield.js';
 import { RawPriestPreDestroy } from './raw-priest-pre-destroy.js';
 import { RawPriestParticipation } from './raw-priest-participation.js';
@@ -260,6 +269,16 @@ export class RawSurfaceStorage {
     #buriedRegular = null;
     // 장기 너겟 Regular 본체이며 PostPop 의 `#resourceNugget` 과 별개로 첫 사건에서 구성한다. (2026-12-08 WB04-E1825)
     #resourceNuggetRegular = null;
+    // 장기 시각 효과(플레어·마나 볼트)의 현재 Client 장치와 본문, 미부착 Regular 확보 메모리이다. (2026-12-08 WB04-E1826)
+    #flareDevices = null;
+    #flare = null;
+    #flareReservation = null;
+    #manaDevices = null;
+    #manaState = new ManaBoltRegularState();
+    #manaArrivalState = new ManaBoltArrivalState();
+    #manaArrival = null;
+    #manaRegular = null;
+    #manaReservation = null;
     #iceTowerTypes = null;
     #iceTower = null;
     #regionChanged = null;
@@ -1684,7 +1703,7 @@ export class RawSurfaceStorage {
         return this.#processes;
     }
 
-    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 나머지 파생 49개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825)
+    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)를 더했으며 나머지 파생 43개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826)
     #handleDefaultRegular(sid, event, count, payload) {
         const raw = this.pool.slot(sid);
         const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
@@ -1696,6 +1715,12 @@ export class RawSurfaceStorage {
         if (table === 0x50da88) return runNativeGeyserRegular(this.pool, this.types, sid, event, count, payload, (object, flags) => this.display.update(this.pool.slot(object), flags), (object, code, times, value) => this.#resourceDamageableRegular(object, code, times, value));
         if (table === 0x50dc30) return this.#getResourceNuggetRegular().handle(sid, event, count, payload);
         if (table === 0x50a748) return this.#getBuriedRegular().handle(sid, event, count, payload);
+        // 플레어(45a250)·마나 볼트(45a8e0)·충돌(45a6e0)·썬 디스크(469540)·장식/가장자리 팜(462420)은 같은 장기 현재 장치/Pool/Frame/Host 를 사용한다. (2026-12-08 WB04-E1826)
+        if (table === 0x5096a0) return this.flare.handle(sid, event, count, payload);
+        if (table === 0x509810) return this.manaRegular.run(sid, event, count);
+        if (table === 0x509758) return this.#impactRegular(sid, event, count, payload);
+        if (table === 0x50b570) return this.#discRegular(sid, payload);
+        if (table === 0x50a820 || table === 0x50a8e8) return this.#decorationRegular(sid, event, count, payload);
         if (table === 0x512208) return this.contentForms.damage(sid, count | 0, payload);
         if (DAMAGEABLE_REGULAR_VTABLES.has(table)) return this.#resourceDamageableRegular(sid, event, count, payload);
         if (BASE_REGULAR_VTABLES.has(table)) return payload;
@@ -1732,6 +1757,206 @@ export class RawSurfaceStorage {
         if (!this.#buriedRandom) throw new Error('오벨리스크의 실제 장기 난수 owner 미결합');
         if (!this.#buriedRegular) this.#buriedRegular = new RawBuriedRegular(this.pool, this.frames, this.frame, this.#buriedRandom);
         return this.#buriedRegular;
+    }
+
+    // 충돌 효과(45a6e0)의 프레임 구간 지정/종료이며 같은 장기 Pool·TYPE 프레임·현재 가상 삭제를 쓴다. 난수/카메라/Session 대여는 만들지 않는다. (2026-12-08 WB04-E1826)
+    #impactRegular(sid, event, count, payload) {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 충돌 Regular의 Native 판본 계약');
+        return RawGunImpact.handleIn(this.pool, this.frames, this.frame, (object, flags) => this.destroyAsset(object, flags), sid, event, count, payload);
+    }
+
+    // 썬 디스크(469540)의 방향별 반복 프레임이다. event/count 는 원문도 읽지 않으며 현재 TYPE 의 프레임 수/방향 수를 같은 레코드에서 읽는다. (2026-12-08 WB04-E1826)
+    #discRegular(sid, payload) {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 Disc Regular의 Native 판본 계약');
+        return RawDiscRegular.handleIn(this.pool, this.frame, (type) => {
+            if (type >= this.types.length) throw new RangeError('장기 Disc 현재 TYPE 범위');
+            return { frameCount: this.types[type].frameCount, directions: this.types[type].directions };
+        }, sid, payload, true);
+    }
+
+    // 현재 큰 가상98(피격) 분배를 World 수명 동안만 약하게 빌린다. 두 번째 대여는 앞의 것이 살아 있는 한 거부하며 반환 release 는 자기 대여만 푼다. (2026-12-08 WB04-E1826)
+    bindDamageableRuntime(runtime) {
+        return this.#bindFormRuntime('damageable', runtime, '현재 가상98 후단 대여 중복/누락');
+    }
+
+    // 장식/가장자리 팜(462420)의 수명 감소이다. 최대 HP 는 실제 Reward, 선택된 가상98 은 실제 전체 owner 를 보유한 채 함수 사본으로 호출하며 서버 권한은 호출 시점의 현재 값이다. (2026-12-08 WB04-E1826)
+    #decorationRegular(sid, event, count, payload) {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장식 Regular의 실제 Native 장치 미연결');
+        return runDecorationRegular(this.pool, () => this.#authority.boss, sid, event, count, payload, {
+            maxHitPoints: (parent) => this.reward.maxHitPoints(parent),
+            hitPoints: (parent, amount, owner, attacker) => {
+                const current = this.#formRuntimes.get('damageable')?.deref();
+                if (!current) throw new Error('장식의 실제 현재 가상98 Runtime 미연결');
+                if (typeof current.pin !== 'function') throw new Error('장식의 실제 전체 pin 미연결');
+                const hold = current.pin();
+                if (!hold) throw new Error('장식의 실제 전체 owner 반납');
+                try {
+                    const call = current.hitPoints;
+                    if (typeof call !== 'function') throw new Error('장식의 선택된 실제 현재 가상98 본문 미연결');
+                    call(parent, amount >>> 0, owner | 0, attacker);
+                } finally { releaseRuntimePin(hold); }
+            },
+            destroy: (parent, flags) => this.destroyAsset(parent, flags),
+            damageable: (parent, code, times, value) => this.#resourceDamageableRegular(parent, code, times, value),
+        });
+    }
+
+    // 플레어의 같은 억제 시각(`{ value }` 현재 double)과 실제 위치 음향 장치를 첫 효과 전에 한 번 연결한다. 값 초기화/재생은 하지 않는다. (2026-12-08 WB04-E1826)
+    bindFlareDevices(devices) {
+        if (!this.usesNativeTransmissionDevices() || this.#flareDevices || !devices?.suppression || typeof devices.suppression !== 'object' || !('value' in devices.suppression) || typeof devices.sound !== 'function') {
+            throw new TypeError('플레어의 실제 최초 Client 장치 계약');
+        }
+        this.#flareDevices = { suppression: devices.suppression, sound: devices.sound };
+    }
+
+    // 플레어 본체를 처음 한 번만 구성한다. 구성은 장치/난수를 소비하지 않고 선택한 효과만 현재 값으로 읽는다. 난수는 자원 장치의 같은 현재 게임 난수다. (2026-12-08 WB04-E1826)
+    get flare() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('플레어의 실제 Native 장치 미연결');
+        if (!this.#flare) {
+            const hooks = {
+                processCount: () => this.processes.kernel.size | 0,
+                create: (type, flags) => this.createAsset(type, flags),
+                sourceHotspot: (parent) => {
+                    const raw = this.pool.slot(parent);
+                    const frame = (raw[36] | (raw[37] << 8) | (raw[38] << 16) | (raw[39] << 24)) | 0;
+                    if (raw[10] >= this.shapes.length || frame < 0 || frame >= this.shapes[raw[10]].frames.length) throw new RangeError('플레어의 현재 SHP 기준점 물리 범위');
+                    const header = this.shapes[raw[10]].frames[frame];
+                    return [header.hotspotX, header.hotspotY];
+                },
+                owner: (parent, owner) => this.owner.set(parent, owner),
+                pop: (parent, x, y, flags) => { this.popAsset(parent, x, y, flags); },
+                reserveRegular: () => {
+                    if (this.#flareReservation) throw new Error('플레어 Regular 실제 확보 중첩');
+                    this.#flareReservation = new RegularProcess(0, 0);
+                    return true;
+                },
+                addRegular: (parent, event, payload) => {
+                    if (!this.#flareReservation) throw new Error('플레어 Regular 실제 확보 메모리 누락');
+                    const process = this.#flareReservation;
+                    this.#flareReservation = null;
+                    process.initializeDetached(event, payload);
+                    const attached = this.processes.host.attachRegular(process, parent);
+                    if (!attached) throw new Error('플레어 Regular 실제 부착 실패');
+                    attached.setNextTime(this.processes.state.now);
+                },
+                frame: (parent, frame, flags) => this.frame.set(parent, frame, flags),
+                update: (parent) => this.display.update(this.pool.slot(parent)),
+                destroy: (parent, flags) => this.destroyAsset(parent, flags),
+                sound: (x, y, name, flags) => {
+                    const play = this.#flareDevices?.sound;
+                    if (typeof play !== 'function') throw new Error('플레어의 현재 위치 음향 미연결');
+                    play(x, y, name, flags);
+                },
+            };
+            const storage = this;
+            const state = {
+                get suppressedTime() {
+                    const current = storage.#flareDevices?.suppression;
+                    if (!current) throw new Error('플레어의 같은 현재 억제 시각 미연결');
+                    return current.value;
+                },
+                get loadingDepth() { return storage.loadingDepth; },
+                get type() { return storage.#gameAux.bombFlareType; },
+            };
+            // 같은 현재 게임 난수를 선택 위치마다 자원 장치에서 읽는다.
+            const random = { next: (limit) => {
+                const read = this.#resourceDevices?.random;
+                if (typeof read !== 'function') throw new Error('플레어의 같은 현재 게임 난수 미연결');
+                return read().next(limit);
+            } };
+            this.#flare = new RawFlare(this.pool, this.types, this.frames, random, state, hooks);
+        }
+        return this.#flare;
+    }
+
+    // 마나 볼트(Fountain)의 같은 현재 카메라(`CameraView`)와 위치 음향 장치를 첫 효과 전에 한 번 연결한다. (2026-12-08 WB04-E1826)
+    bindManaDevices(devices) {
+        if (!this.usesNativeTransmissionDevices() || this.#manaDevices || !devices?.camera || typeof devices.camera.project !== 'function' || typeof devices.sound !== 'function') {
+            throw new TypeError('Fountain의 실제 최초 카메라/음향 계약');
+        }
+        this.#manaDevices = { camera: devices.camera, sound: devices.sound };
+    }
+
+    // 마나 볼트의 현재 간격/spacing 상태이며 같은 주소를 도착/주기 본문이 공유한다. (2026-12-08 WB04-E1826)
+    get manaState() { return this.#manaState; }
+
+    // 마나 볼트의 실제 현재 대상 검색·도착이다. 구성 중 장치를 호출하지 않으며 Host 예약은 선택한 효과에서만 만든다. (2026-12-08 WB04-E1826)
+    get manaArrival() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('Fountain의 실제 Native 도착 장치 미연결');
+        if (!this.#manaArrival) {
+            const state = this.#manaArrivalState;
+            state.currentRegularType = () => this.#gameAux.regularProcessType;
+            state.currentSharedRegularType = () => this.#gameAux.sharedRegularProcessType;
+            state.currentDelay = () => this.#manaState.interval;
+            this.#manaArrival = new RawManaBoltArrival(this.pool, this.hash, this.types, state, {
+                sound: (x, y, name) => {
+                    const play = this.#manaDevices?.sound;
+                    if (typeof play !== 'function') throw new Error('Fountain의 실제 위치 음향 미연결');
+                    play(x, y, name);
+                },
+                removeProcesses: (parent, type) => removeAttachedProcesses(this.processes, parent, type),
+                reserveRegular: () => {
+                    if (this.#manaReservation) throw new Error('Fountain의 실제 Regular 확보 중첩');
+                    this.#manaReservation = new RegularProcess(0, 0);
+                    return true;
+                },
+                addRegular: (parent, event, payload) => {
+                    if (!this.#manaReservation) throw new Error('Fountain의 실제 Regular 확보 누락');
+                    const process = this.#manaReservation;
+                    this.#manaReservation = null;
+                    process.initializeDetached(event, payload);
+                    const attached = this.processes.host.attachRegular(process, parent);
+                    if (!attached) throw new Error('Fountain의 실제 Regular 부착 실패');
+                    attached.setNextTime(this.processes.state.now);
+                },
+                destroy: (parent, flags) => this.destroyAsset(parent, flags),
+            });
+        }
+        return this.#manaArrival;
+    }
+
+    // 마나 볼트 주기 본문이다. 같은 장기 대상 검색·Frame·가상 공간과 현재 카메라를 선택 위치에서 읽는다. (2026-12-08 WB04-E1826)
+    get manaRegular() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('Fountain의 실제 Native 정기 장치 미연결');
+        if (!this.#manaRegular) {
+            const camera = () => {
+                const current = this.#manaDevices?.camera;
+                if (!current) throw new Error('Fountain의 현재 카메라 투영 미연결');
+                return current;
+            };
+            this.#manaRegular = new RawManaBoltRegular(this.pool, this.types, this.frames, this.shapes, this.manaArrival, this.#manaState, {
+                setFrame: (parent, value, flags) => this.frame.set(parent, value, flags),
+                sound: (x, y, name) => {
+                    const play = this.#manaDevices?.sound;
+                    if (typeof play !== 'function') throw new Error('Fountain의 실제 위치 음향 미연결');
+                    play(x, y, name);
+                },
+                project: (x, y) => { const point = camera().project(x, y); return [point.x, point.y]; },
+                inverse: (x, y) => RawCursorPosition.screenToWorld(x, y, [camera().data.getUint32(0, true), camera().data.getUint32(4, true)]),
+                unpop: (parent, flags) => this.unpopAsset(parent, flags),
+                pop: (parent, x, y, flags) => { this.popAsset(parent, x, y, flags); },
+                destroy: (parent, flags) => this.destroyAsset(parent, flags),
+                // 저장한 TYPE 의 프레임 0 SHP 를 Rift SHP 접근(00419850)으로 읽는다. 범위 밖·미적재·해제 표식은 진단 뒤 현재 SHP 의 프레임 0 을 계속 쓰고, 그 SHP 가 없을 때만 오류이다.
+                frameZero: (type) => {
+                    const shape = this.shapes[type];
+                    const record = this.types[type];
+                    readRiftShapeFrame({ token: type, flags1: record.flags1, frameCount: shape.frameCount, loaded: shape.loaded, header: record.maxHitPoints }, 0, 0, {
+                        typeNumber: (view) => view.token,
+                        frameError: (number, frame, abstract) => this.recordDisplayFrameError(number, frame, abstract),
+                        assertion: (expression, file, line) => this.assertDisplay(expression, file, line),
+                        shape: (selected, frame) => {
+                            const current = this.shapes[selected];
+                            if (!current.loaded || frame < 0 || frame >= (current.frames?.length ?? 0)) throw new RangeError('Fountain 진단 복귀 뒤 실제 SHP 범위');
+                            return [0, 0];
+                        },
+                    });
+                    const header = this.shapes[type].frames?.[0];
+                    if (!header) throw new RangeError('Fountain 진단 복귀 뒤 실제 SHP 프레임 0 없음');
+                    return header;
+                },
+            });
+        }
+        return this.#manaRegular;
     }
 
     // 피해는 현재 Client 효과, 건설 재시도는 실제 contained 조회와 같은 현재 전역을 사용한다. 다른 사건은 원문 공통 payload 반환이다. (2026-12-07 WB04-E1824)
