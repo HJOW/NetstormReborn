@@ -56,6 +56,37 @@ public sealed partial class ClientHostGame
         BindMissionWorldDrawing(assets.ShapeImage, session, assets.Definitions);
     }
 
+    /// <summary>prepareUi 순서의 커서 효과를 같은 실제 세션에 적용한다.</summary>
+    /// <param name="session">같은 UI 설치 범위의 실제 편집 Session이다.</param>
+    /// <remarks>사용법은 `InstallNativeEditorHud` 앞에서 원문 `SetEffects` 자리에서 호출한다. 근거: cpppj `UberEditor.inc` 121~126행의 `SetEffects`·`SetExternal` 뒤 `InstallHud` 순서다. DN은 여섯째 준비에서 조립한 같은 커서 본체의 실제 효과 경로를 재확인하며 미설치 후크를 새로 만들지 않는다. 2026-12-07 1.860에서 H-1f3a4c용으로 추가했다.</remarks>
+    public void PrepareNativeEditorCursorEffects(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!session.EditorUiInstalling) throw new InvalidOperationException("커서 효과의 실제 UI 설치 범위 필요");
+        if (!session.HasCursorRuntimeForState) throw new InvalidOperationException("커서 효과의 실제 커서 본체 미설치");
+        _ = session.RefreshCursorPlacement();
+    }
+
+    /// <summary>prepareUi 순서의 화면 크기를 같은 실제 세션 카메라에 적용한다.</summary>
+    /// <param name="session">같은 UI 설치 범위의 실제 편집 Session이다.</param>
+    /// <remarks>사용법은 월드 표시 조립 앞에서 원문 `Resize` 자리에서 호출한다. 근거: cpppj `UberEditor.inc` 126행의 `InstallHud` 뒤 `world-&gt;Resize` 순서와 `GameWorld.cpp` 392~396행의 현재 화면 크기·시야 적용이다. DN은 같은 지도 영역과 현재 화면 크기로 카메라 viewport를 갱신하며 목표·현재 좌표를 재설정하지 않는다. 2026-12-07 1.860에서 H-1f3a4c용으로 추가했다.</remarks>
+    public void PrepareNativeEditorWorldSize(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!session.EditorUiInstalling) throw new InvalidOperationException("월드 크기의 실제 UI 설치 범위 필요");
+        ConfigureMissionCameraViewport(session);
+    }
+
+    /// <summary>prepareUi 순서의 팔레트를 같은 실제 월드 표시에 적용한다.</summary>
+    /// <param name="session">같은 UI 설치 범위의 실제 편집 Session이다.</param>
+    /// <remarks>사용법은 월드 표시 조립 뒤에서 원문 `SetPalette` 자리에서 호출한다. 근거: cpppj `UberEditor.inc` 126행의 `Resize` 뒤 `world-&gt;SetPalette` 순서와 `GameWorld.cpp` 204~216행의 파일 팔레트·커서 대기 색 적용이다. DN은 같은 논리 팔레트로 타일 색표·객체 표시 상태를 갱신하며 미조립 월드는 조용히 건너뛴다. 2026-12-07 1.860에서 H-1f3a4c용으로 추가했다.</remarks>
+    public void PrepareNativeEditorWorldPalette(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        if (!session.EditorUiInstalling) throw new InvalidOperationException("월드 팔레트의 실제 UI 설치 범위 필요");
+        RefreshWorldTileModes();
+    }
+
     /// <summary>여섯 준비를 같은 실제 Game의 checkpoint 뒤 장치에 연결한다.</summary>
     /// <param name="others">기존 호출 계약을 확인할 장치 묶음이다. 제품 준비는 이 묶음의 대리 장치를 실행하지 않는다.</param>
     /// <returns>원문 순서에서 각각 실제 Game 준비를 부르는 여섯 장치다.</returns>

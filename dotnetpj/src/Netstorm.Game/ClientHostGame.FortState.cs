@@ -184,8 +184,14 @@ public sealed partial class ClientHostGame
         InstallNativeEditorInstallUi(session, _localState, _driver.Input, tailEffects,
             new HostEditorUiPreparationHooks(), () =>
             {
+                // 원문 prepareUi 순서다. 커서 효과→HUD→크기→월드 표시→팔레트.
+                // 근거: cpppj UberEditor.inc 121~126행의 SetEffects·SetExternal·InstallHud·Resize·SetPalette 순서다.
+                // DN의 월드 표시 조립은 크기를 전달받아 수집기를 만들므로 크기 확정 뒤에 둔다.
+                PrepareNativeEditorCursorEffects(session);
                 InstallNativeEditorHud(session);
+                PrepareNativeEditorWorldSize(session);
                 PrepareNativeEditorWorldDrawing(session);
+                PrepareNativeEditorWorldPalette(session);
             });
         return LocalMissionParentResult.Commit;
     }
