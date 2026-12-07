@@ -143,6 +143,8 @@ public sealed class HostMenuInput
     public void ShowTell(string target)
     {
         if (_popup?.TrySetDifficulty(target) == true) return; // 현재 문맥에서 설정하거나 차단한 난이도 명령은 HTML로 다시 보내지 않는다.
+        if (_popup?.TrySetLongPress(target) == true) return; // 길게 누르기 켜짐/꺼짐도 같은 메인 메뉴 제한을 적용한다.
+        if (_popup?.TrySetLongPressMs(target) == true) return; // 기준 시간도 같은 메인 메뉴 제한을 적용한다.
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return; // 폐기한 숫자 FPS는 상태를 바꾸지 않고 소비한다.
         if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) _windows.RequestCloseAll();
         else if (!_factory.ShowTell(target).Found) throw new InvalidOperationException("Tell 섹션 없음: " + target);
@@ -153,6 +155,8 @@ public sealed class HostMenuInput
     public bool TryShowTell(string target)
     {
         if (_popup?.TrySetDifficulty(target) == true) return true; // 큐/직접 Tell도 동일한 메인 메뉴 제한을 적용한다.
+        if (_popup?.TrySetLongPress(target) == true) return true;
+        if (_popup?.TrySetLongPressMs(target) == true) return true;
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return true; // 폐기한 숫자 FPS는 소비만 한다.
         if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) { _windows.RequestCloseAll(); _changed(); return true; }
         var (found, _) = _factory.ShowTell(target);

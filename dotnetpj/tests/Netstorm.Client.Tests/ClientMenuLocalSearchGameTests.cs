@@ -430,14 +430,14 @@ public sealed class ClientMenuLocalSearchGameTests
                 windows.CloseAll();
                 router.Post(new("Menu", "options"));
                 router.Tick();
-                var column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 19);
+                var column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node.ItemCount == 21);
                 var position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[column.Id]);
                 int x = position.X + 8, y = position.Y + (int)column.Offsets[parentIndex] + 3;
                 router.NotifyPointer(new(0, x, y));
                 queue.Push(InputCode.LeftButton, x, y);
                 Assert.False(driver.ProcessInput());
                 router.FinishFrame();
-                var child = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node is MenuGumpNode candidate && ((GumpCreateNode)candidate).Flags == 0 ? false : (((GumpCreateNode)node).Flags & 1U) != 0 && node.ItemCount != 19);
+                var child = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node is MenuGumpNode candidate && ((GumpCreateNode)candidate).Flags == 0 ? false : (((GumpCreateNode)node).Flags & 1U) != 0 && node.ItemCount != 21);
                 Assert.NotEqual(0U, ((GumpCreateNode)child).Flags & 1U);
                 return child;
             }

@@ -29,6 +29,42 @@ public sealed class HostPopupMenu
     /// <summary>난이도 변경을 허용하는 현재 메인 메뉴 문맥이다. 게임 호스트는 미션 수명을 조회한다.</summary>
     public Func<bool> CanEditDifficulty { get; set; } = () => true;
 
+    /// <summary>라벨 영어 원문을 현재 언어 표기로 바꾼다. 없으면 영어 원문을 그대로 쓴다.</summary>
+    /// <remarks>사용법은 Options 행을 만들 때 번역 표가 있으면 번역하고 없으면 영어로 둔다. 근거: d/xlat.언어 파일이 배포 자료에 없을 때 영어 원문을 그대로 쓰는 원본 규칙과 같다. 2026-12-07 DN-LPRC-1에서 6개 언어 라벨용으로 추가했다.</remarks>
+    public Func<string, string>? TranslateLabel { get; set; }
+
+    /// <summary>메인 메뉴의 길게 누르기 켜짐/꺼짐 Tell을 처리한다. 정확한 0/1 형식만 저장하고 접두 일치는 소비한다.</summary>
+    /// <param name="target">Tell 대상 원문.</param>
+    /// <returns>길게 누르기 접두이면 참이다.</returns>
+    /// <remarks>사용법은 메뉴 Tell 경로에서 Patch1101.SetLongPress(0|1)을 만났을 때 호출한다. 근거: cpppj LongPressToggleChoice의 호환 행과 같은 Tell 대응이다.</remarks>
+    public bool TrySetLongPress(string target)
+    {
+        const string prefix = "Patch1101.SetLongPress("; // 실제 메뉴가 보내는 설정 대상 접두어다.
+        if (!target.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !target.EndsWith(')')) return false;
+        int? value = LongPress.ParseEnabledTarget(target);
+        if (CanEditDifficulty() && value.HasValue)
+        {
+            _startup.Configuration.SetInt(LongPress.ConfigKey, value.Value); _changed();
+        }
+        return true;
+    }
+
+    /// <summary>메인 메뉴의 길게 누르기 기준 시간 Tell을 처리한다. 선택지 값만 저장하고 접두 일치는 소비한다.</summary>
+    /// <param name="target">Tell 대상 원문.</param>
+    /// <returns>기준 시간 접두이면 참이다.</returns>
+    /// <remarks>사용법은 메뉴 Tell 경로에서 Patch1101.SetLongPressMs(밀리초)을 만났을 때 호출한다. 근거: cpppj LongPressTimeChoices의 호환 행과 같은 Tell 대응이다.</remarks>
+    public bool TrySetLongPressMs(string target)
+    {
+        const string prefix = "Patch1101.SetLongPressMs("; // 실제 메뉴가 보내는 설정 대상 접두어다.
+        if (!target.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || !target.EndsWith(')')) return false;
+        int? value = LongPress.ParseMsTarget(target);
+        if (CanEditDifficulty() && value.HasValue)
+        {
+            _startup.Configuration.SetInt(LongPress.MsConfigKey, value.Value); _changed();
+        }
+        return true;
+    }
+
     /// <summary>메인 메뉴의 난이도 Tell을 처리하며 미션 중의 오래된 선택 명령도 소비하고 차단한다.</summary>
     public bool TrySetDifficulty(string target)
     {
@@ -129,6 +165,10 @@ public sealed class HostPopupMenu
         uint TakeChild(Action build)
         { _menus.Widgets.BeginVertical(); build(); return _menus.Menu.TakeCurrent(); }
         byte[] Utf8(string label) => Encoding.ASCII.GetBytes(label);
+        // 길게 누르기 설정 원문을 읽는다. 누락이면 빈 문자열(기본값 해석)이다.
+        string ReadLongPressRaw(string key) { string raw = ""; _startup.Configuration.ReadString(key, ref raw); return raw; }
+        // 길게 누르기 라벨을 현재 언어로 바꾼 뒤 표시 바이트로 부호화한다. 번역 표가 없으면 영어 원문이다.
+        byte[] LongPressLabel(string english) => ExtendedText.EncodeDisplayText(TranslateLabel?.Invoke(english) ?? english);
 
         _windows.RequestCloseAll();
         _menus.Widgets.BeginVertical();
@@ -205,6 +245,21 @@ public sealed class HostPopupMenu
         ParentAscii("Edge Scroll in Fullscreen", "Toggle", "edgeScroll", Get("edgeScroll") != 0);
         ParentAscii("Auto-Demo", "Toggle", "autoDemo", Get("autoDemo") != 0); ParentAscii("Tell Tips at Startup", "Toggle", "tellTips", Get("tellTips") != 0);
         ParentAscii("Anti-Aliasing", "Toggle", "antiAliasing", GetOr("antiAliasing", 0) != 0);
+        // 11.01 길게 눌러 오른쪽 클릭 토글·시간 하위 메뉴다. 기본 켜짐이라 설정 누락을 Toggle로 읽지 않고 호출자가 정규화한 값을 Tell 구간으로 저장한다.
+        // 근거: cpppj RawGameMenus.cpp의 호환 행(Check 0x542948)과 UberGump.cpp 1347~1349행의 메인 전용 채움이다. 게임 중 ESC Options에는 두지 않는다.
+        // 라벨은 현재 언어 번역 표가 있으면 번역하고 없으면 영어를 쓴다(6개 언어).
+        if (CanEditDifficulty())
+        {
+            uint longPressTimes = TakeChild(() =>
+            {
+                int current = LongPress.NormalizeMs(LongPress.ParseConfigInt(ReadLongPressRaw(LongPress.MsConfigKey)));
+                foreach (int ms in LongPress.MsChoices)
+                    ChildChecked(ms == current, LongPressLabel(LongPress.TimeLabel(ms)), 0x02000095U, _strings.Store($"Patch1101.SetLongPressMs({ms})"));
+            });
+            bool longPressOn = LongPress.NormalizeEnabled(LongPress.ParseConfigInt(ReadLongPressRaw(LongPress.ConfigKey)));
+            ParentChecked(longPressOn, LongPressLabel("Long Press Right Click"), new("Tell", $"Patch1101.SetLongPress({(longPressOn ? 0 : 1)})"), true);
+            ParentSubmenu(LongPressLabel("Long Press Time"), longPressTimes);
+        }
         ParentGap();
         ParentAscii("Pass Server Diagnostic ", "Tell", "ChangeFirewall");
         _actions = actions.ToArray();

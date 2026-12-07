@@ -2027,6 +2027,8 @@ cpppj/src/client/ClientMain.cpp	Netstorm.Game/WindowsClientWindowOptions.cs	329d
 cpppj/src/client/ClientMain.h	Netstorm.Game/WindowsClientWindowOptions.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	session
 cpppj/src/client/ScreenResolutions.h	Netstorm.Client/Host/HostOptions.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
 cpppj/src/client/ScreenResolutions.h	Netstorm.Client/Host/HostPopupMenu.cs	3f12a2bd4f539e3e30fc029d2cfb999bb9476a33	session
+cpppj/src/client/UberGump.cpp	Netstorm.Client/Host/HostPopupMenu.cs	8b3b4957476e3850185e7a3643bac79fc9277760	port
+cpppj/src/client/RawGameMenus.cpp	Netstorm.Client/Host/HostPopupMenu.cs	b72689dfc5329720e79c67999c562342609ceabf	port
 cpppj/src/client/NativeMetaDisplay.cpp	Netstorm.Client/NativeMetaDisplayCleanup.cs	aebe0f128aabbed592f132f57c5d8b87264ddacf	port
 cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshot.Objects.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port
 cpppj/src/client/NativeFortSnapshot.cpp	Netstorm.Client/Host/NativeFortSnapshot.Territory.cs	93d891ac8a1d3205ee73a30033094086c71cf730	port
