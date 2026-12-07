@@ -232,16 +232,17 @@ for (const row of rows.filter(row => row[0] === 'route')) {
     });
 }
 
-test('장기 ProcessFormDispatch는 같은 Host를 한 번만 등록하고 기본 Regular를 명시 오류로 둔다', () => {
+test('장기 ProcessFormDispatch는 같은 Host를 한 번만 등록하고 실제 기본 Regular를 소비한다', () => {
     const s = scene(), owner = s.storage;
     try {
         // 같은 분배기와 같은 장기 Host를 공유하며 두 번째 조회가 다시 등록하지 않는다.
         assert.equal(owner.processFormDispatch, owner.processFormDispatch);
         assert.equal(owner.processes.host, owner.processes.host);
-        // 기본 Regular 분배는 EL-9e1c3b3b2b1b3c2c3 후속이라 Host가 호출하면 임의 payload 대신 오류다.
+        // 현재 VT 509aa0의 사건1은 실제 Damageable 공통 반환이며 payload0이면 같은 Host가 Regular를 종료한다.
         const parent = asset(owner, 0x509aa0), regular = owner.processes.host.addRegular(parent, 1, 0);
         assert.ok(regular);
         owner.pool.allocated(parent)[11] = 0; // 생성 직후의 void 상태를 풀어 실제 Regular 실행 관문(VOID)을 통과시킨다.
-        assert.throws(() => owner.processes.host.runRegular(regular), /기본 Regular/);
+        owner.processes.host.runRegular(regular);
+        assert.equal(owner.processes.host.findEvent(parent, 1), null);
     } finally { s.use?.release(); owner.dispose(); }
 });

@@ -204,8 +204,8 @@ test('GameAuxState: 초기값이 원본10.78 PE 의 .data/BSS 와 같다', (t) =
         if (value !== aux.manoSpellTypes[index]) mismatches.push(`주문@${address.toString(16)}: ${value} ≠ ${aux.manoSpellTypes[index]}`);
     }
     assert.deepEqual(mismatches, []);
-    // 공급자 순환 칸을 포함한 필드99개와 장식4칸이다.
-    assert.deepEqual([GAME_AUX_FIELDS.length, WORLD_DECORATION_FIELDS.length], [99, 4]);
+    // 현재 건설 재시도 사건(005326c4)을 포함한 필드100개와 장식4칸이다. 각 초기값은 위에서 실제 PE와 대조한다. (WB04-E1824)
+    assert.deepEqual([GAME_AUX_FIELDS.length, WORLD_DECORATION_FIELDS.length], [100, 4]);
 });
 
 // 전투 종료 대기 BYTE는 일반 월드 초기화로 지우지 않으며 원본 폭만 허용한다.

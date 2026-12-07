@@ -3236,4 +3236,12 @@ elecpj/tools/common-deletion-oracle/CMakeLists.txt text eol=lf
 elecpj/tests/common-deletion.test.mjs text eol=lf
 elecpj/tests/fixtures/common-deletion-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/common-deletion-cpp-20261206.tsv.json text eol=lf
+
+# 장기 기본 Regular의 관측 바이트와 수집/검사 출처 해시를 Windows 체크아웃에서도 보존한다.
+elecpj/tools/default-regular-probe.cpp text eol=lf
+elecpj/tools/default-regular-oracle.mjs text eol=lf
+elecpj/tools/default-regular-oracle/CMakeLists.txt text eol=lf
+elecpj/tests/default-regular.test.mjs text eol=lf
+elecpj/tests/fixtures/default-regular-cpp-20261207.tsv text eol=lf
+elecpj/tests/fixtures/default-regular-cpp-20261207.tsv.json text eol=lf
 webpj/www/core/raw-asset-deletion-vtables.js text eol=lf

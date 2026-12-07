@@ -100,6 +100,8 @@ import { RawFencePostPop } from './raw-fence-post-pop.js';
 import { RawFenceLifetime } from './raw-fence-lifetime.js';
 import { RawDaisDeletion } from './raw-dais-deletion.js';
 import { RawDaisRegular } from './raw-dais-regular.js';
+import { RawContainedLookup } from './raw-contained-lookup.js';
+import { runSpriteRegular } from './raw-sprite-regular.js';
 import { RawPriestForcefield } from './raw-priest-forcefield.js';
 import { RawPriestPreDestroy } from './raw-priest-pre-destroy.js';
 import { RawPriestParticipation } from './raw-priest-participation.js';
@@ -137,6 +139,11 @@ function handlesVortexOwnerVtable(raw) {
 const POOL_CAPACITY = 32768;
 const SPOT_CELLS = 65536;
 const PRIEST_OWNER_COUNT = 9;
+
+// 현재 VT의 +5c가 실제 공통 496e70인 16개 표만 payload를 그대로 반환한다. TYPE/장르로 대체하지 않는다. (2026-12-07 WB04-E1824)
+const BASE_REGULAR_VTABLES = new Set([0x501dd0, 0x503360, 0x506d98, 0x506e50, 0x506f08, 0x5070c0, 0x5092d0, 0x509388, 0x509b98, 0x50c3b0, 0x50c9f0, 0x50db78, 0x50eb98, 0x512098, 0x512110, 0x512188]);
+// 현재 VT의 +5c가 실제 Damageable 44b900인 14개 표다. 파생 전용 본문은 이 부모의 성공 반환으로 가리지 않는다. (2026-12-07 WB04-E1824)
+const DAMAGEABLE_REGULAR_VTABLES = new Set([0x501ea0, 0x509930, 0x5099e8, 0x509aa0, 0x50a1e8, 0x50a388, 0x50b6e8, 0x50b7c0, 0x50b888, 0x50b9b8, 0x50bad0, 0x50e940, 0x50ea08, 0x50ead0]);
 
 // 증빙 객체를 이 모듈 밖에서 만들지 못하게 하는 비공개 표식이다(C++ 의 private Use 생성자). (2026-11-11 WB04-E298)
 const TOKEN = Symbol('RawSurfaceStorage lease');
@@ -1663,12 +1670,48 @@ export class RawSurfaceStorage {
             const processes = new RawProcessHostStorage(this.pool, this.types, this.#authority, this.#gameAux);
             if (this.usesNativeTransmissionDevices()) {
                 processes.bindFormFactoryDefaults(() => this.factory, () => this.postPopState.depth);
-                // 현재 World가 없을 때의 기본 부모는 실제 장기 공통 삭제기와 Form 분배 훅이다. 기본 Regular 본문은 EL-9e1c3b3b2b1b3c2c3에서 닫으며 그 전에는 명시 오류로 둔다.
-                processes.bindLifecycleDefaults(() => this.baseDestroy, () => { throw new Error('장기 기본 Regular 분배 미연결'); }, () => this.processFormDispatch.hooks());
+                // 현재 World가 없으면 같은 장기 부모의 실제 현재 VT로 Regular를 분배한다. 미이식 파생은 해당 위치의 명시 오류를 유지한다.
+                processes.bindLifecycleDefaults(() => this.baseDestroy, (sid, event, count, payload) => this.#handleDefaultRegular(sid, event, count, payload), () => this.processFormDispatch.hooks());
             }
             this.#processes = processes;
         }
         return this.#processes;
+    }
+
+    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content의 32개 VT가 이번 범위이며 다른 파생은 후속이다. (2026-12-07 WB04-E1824)
+    #handleDefaultRegular(sid, event, count, payload) {
+        const raw = this.pool.slot(sid);
+        const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+        if (table === 0x50cc08) return runSpriteRegular(this.pool, this.types, this.frame, sid, payload);
+        if (table === 0x512208) return this.contentForms.damage(sid, count | 0, payload);
+        if (DAMAGEABLE_REGULAR_VTABLES.has(table)) return this.#resourceDamageableRegular(sid, event, count, payload);
+        if (BASE_REGULAR_VTABLES.has(table)) return payload;
+        throw new Error('World없는현재VT의전용Regular몸체미설치');
+    }
+
+    // 피해는 현재 Client 효과, 건설 재시도는 실제 contained 조회와 같은 현재 전역을 사용한다. 다른 사건은 원문 공통 payload 반환이다. (2026-12-07 WB04-E1824)
+    #resourceDamageableRegular(sid, event, count, payload) {
+        if (event === this.#gameAux.damageRegularEvent) {
+            const hit = this.#resourceDevices?.damageableRegular;
+            if (typeof hit !== 'function') throw new Error('장기Damageable의실제피해사건미연결');
+            return hit(sid, event, count, payload);
+        }
+        if (event === this.#gameAux.constructionRegularEvent) {
+            if (this.pool.slot(sid)[40] & 1) {
+                const lookup = new RawContainedLookup(this.pool, (object, flags) => {
+                    const destroy = this.#resourceDevices?.destroy;
+                    if (typeof destroy !== 'function') throw new Error('장기Form의현재가상삭제미연결');
+                    destroy(object, flags);
+                });
+                if (!lookup.find(sid, this.#gameAux.constructionProcessType)) {
+                    const start = this.#resourceDevices?.startConstruction;
+                    if (typeof start !== 'function') throw new Error('장기Damageable의실제건설재시도미연결');
+                    start(sid);
+                }
+            }
+            return 0;
+        }
+        return payload;
     }
 
     // 현재 Client 표시 장치를 값 복사로 연결한다. 설치만으로 카메라/dirty/화면을 진행하지 않는다.

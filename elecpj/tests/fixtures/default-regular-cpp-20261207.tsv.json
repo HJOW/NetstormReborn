@@ -1,0 +1,31 @@
+{
+  "kind": "CPP public RawSurfaceStorage default Regular (current VT, Damageable events, Sprite and Content) oracle",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 94,
+  "sha256": "c83490433355c4881eb93709c16210ba53ac669c6f0119209406921c7ad210d1",
+  "executableSha256": "644811fa29a78764b4747ec7f5ef5379cdfc8a2fedd6ee0d4e1fbb423835230c",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/o/SquidProcess.cpp": "bb5da0cd2d325b6b113fc9d79509d9ed5b4e3354dcb579a92ea195d5abc7a855",
+    "cpppj/src/o/RawGameAuxState.h": "bfdd3b7d5d7e97eb430cda0cf351b003df84ff2259d38d86eb049d666cc658f2",
+    "cpppj/src/o/RawContainedLookup.cpp": "3347f0f9d8595b116435c553097291204367d62e5bee522c42eefb1b35c60c66",
+    "cpppj/src/o/RawSpriteRegular.cpp": "db97b01b861f25fd89586de47734726a7c9d226e7190207e8c5b3dcc005c3f27",
+    "cpppj/src/o/ContentFormHost.cpp": "0dddc4a3edde143baca42b61e140e296d15e55ea08f89a40118ae6ea486d9b7e",
+    "originals/netstorm.tarc": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6",
+    "originals/d/_shapes.shp": "c878353c8054208deef832e34c514b30fe670e175505b129333a5728ba70f68e",
+    "cpppj/build/lib/Release/netstorm.lib": "044c3cbcecfc51ffc2df78d7d94dac28bc6092a7e8cb6338ebc041af9cfa9347",
+    "elecpj/tools/asset-deletion-probe.cpp": "89e1949708f6a814d4018da65e1c72fa9a6f4bdc7aaeffbf1f61f8bd08d8e177",
+    "elecpj/tools/default-regular-probe.cpp": "10369f095dbeda14f994568bd9036f11c49319b4bb80bd41877421ddcd4996b0",
+    "elecpj/tools/default-regular-oracle.mjs": "f5871e18e5b2bc51f34a4cede126030e42ed0729f7ad5ef3cba88e86f5dad35f",
+    "elecpj/tools/default-regular-oracle/CMakeLists.txt": "6d9920bfdd309339a833dc73dd9ec14d6edbe0ac62ae001ed9c619c2f238a281",
+    "elecpj/tests/default-regular.test.mjs": "b1399a069bd39a934b2d8569d1a8ff3232d617812bdb96199abbe5c29fc85c53",
+    "webpj/www/core/raw-surface-storage.js": "ad2f8d08fc89a65917e1ddb5a7cb45a735660410c2836cd42c1ce7db87297a5e",
+    "webpj/www/core/game-aux-state.js": "f1ec3eea8d65a3e445732971dc8546aa88ba9b25a7ce2e441317c37230b72d9a",
+    "webpj/www/core/raw-contained-lookup.js": "cac9412ddcfa880a0cd09a8e499d8661bbcb0b52140c0ac69455a9d2280452c4",
+    "webpj/www/core/raw-sprite-regular.js": "3876fc5edec8e1a58a082679108887265f81e8d224d9f6bed3f5567aac3c617c",
+    "webpj/www/core/content-form-host.js": "107abe14d56098ec5f1c4c7ae43b50deffe952917e8c5b609f2bd244f13f84ac"
+  }
+}

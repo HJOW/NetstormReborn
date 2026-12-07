@@ -86,6 +86,8 @@ export const GAME_AUX_FIELDS = Object.freeze([
     ['rainWalkerType', 0x005412c8, 'u32', 156, 'rainWalker', '현재 크리스탈 크랩 TYPE'],
     ['priestForcefieldType', 0x005412f4, 'u32', 167, 'forceField', '현재 사제 보호막 TYPE'],
     ['damageRegularEvent', 0x005326c0, 'u32', 6699, null, '피해Regular의현재사건번호'],
+    // 장기 Damageable의 건설 재시도 분기가 소비 위치마다 읽는 현재 사건 번호다. (2026-12-07 WB04-E1824)
+    ['constructionRegularEvent', 0x005326c4, 'u32', 6700, null, '건설재시도Regular의현재사건번호'],
     ['dudePathType', 0x005410d0, 'u32', 24, 'dudeProcessType', '인간형 이동의 현재 프로세스 TYPE'],
     // Path 수신 trace가 공통 로그 임계값과 구별해 읽는 현재 signed 수준이다. (2026-11-16 WB04-E568)
     ['pathTraceLevel', 0x00540c68, 'i32', 99, null, '경로 수신의 현재 로그 수준'],
