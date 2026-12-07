@@ -23,8 +23,8 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>같은 실제 메타 Session의 장치로 클릭 분배 갈고리 묶음을 만든다.</summary>
-    /// <returns>같은 현재 장치에 연결된 분배 갈고리다. 항해 메뉴 열기는 R6에서 잇는다.</returns>
-    /// <remarks>사용법은 메타 입력 경로에서 사건마다 호출한다. 원문 `ClientMetaPointerInput::Impl` 생성자의 장치 결선을 같은 DN 장치에 연결한다. 2026-12-07 H-1f3a3c에서 추가했고 1c(다음·사제 선택)·1d1(조각 취득)·1d2(편집 따라가기)·1d3(소유자·다리 순환)·1e1(객체 메뉴 열기·DN-CP1456-1b)을 이었다.</remarks>
+    /// <returns>같은 현재 장치에 연결된 분배 갈고리다. R6 명시 실패가 남지 않는다.</returns>
+    /// <remarks>사용법은 메타 입력 경로에서 사건마다 호출한다. 원문 `ClientMetaPointerInput::Impl` 생성자의 장치 결선을 같은 DN 장치에 연결한다. 2026-12-07 H-1f3a3c에서 추가했고 1c(다음·사제 선택)·1d1(조각 취득)·1d2(편집 따라가기)·1d3(소유자·다리 순환)·1e1(객체 메뉴 열기·DN-CP1456-1b)·1e2(항해 메뉴 열기)를 이었다.</remarks>
     public MetaEventHooks BuildMetaEventHooks()
     {
         HostSession session = _missionSession ?? throw new InvalidOperationException("메타 사건의 실제 Session 없음");
@@ -103,7 +103,7 @@ public sealed partial class ClientHostGame
             Follow = sid => session.FollowObjectOwner(sid),
             Open = (sid, evt) => OpenNativeMetaObject(session, sid, evt),
             Project = (x, y) => { (float worldX, float worldY) = RawCameraView.ScreenToWorld(session.Gameplay.Camera.Snapshot, x, y); return (worldX, worldY); },
-            OpenSail = (_, _) => throw new InvalidOperationException("메타 항해 메뉴 미연결(R6)"),
+            OpenSail = (packed, evt) => OpenNativeMetaSail(packed, evt),
             ReadType = sid =>
             {
                 if (sid == 0 || sid >= (uint)session.Pool.Capacity) throw new ArgumentOutOfRangeException(nameof(sid), "메타 객체의 실제 SID 물리 범위");

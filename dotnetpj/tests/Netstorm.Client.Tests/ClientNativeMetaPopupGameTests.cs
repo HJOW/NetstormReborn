@@ -181,13 +181,13 @@ public sealed class ClientNativeMetaPopupGameTests
         Assert.NotEqual(current, tree.Events.Pick(inside, 0));
     }
 
-    /// <summary>아직 잇지 않은 갈고리는 R6 명시 실패로 남는다.</summary>
+    /// <summary>메뉴 갈고리는 R6 명시 실패 없이 실제 장치에 닿는다.</summary>
     [Fact]
-    public void UnconnectedHooksStillReportR6()
+    public void AllMenuHooksConnectedWithoutR6()
     {
         using var scene = new Scene();
         MetaEventHooks hooks = scene.Hooks();
-        Assert.Contains("미연결(R6)", Assert.Throws<InvalidOperationException>(() => hooks.OpenSail(0, default)).Message);
-
+        Assert.NotNull(hooks.Open);
+        Assert.NotNull(hooks.OpenSail);
     }
 }

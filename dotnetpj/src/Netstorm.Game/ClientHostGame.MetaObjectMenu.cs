@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Text;
 using Netstorm.Assets;
 using Netstorm.Client.Display;
+using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
@@ -69,5 +70,31 @@ public sealed partial class ClientHostGame
         }
         if (open != 0x4789b0u) throw new InvalidOperationException("실제 메타 객체+ac의 원문 입력 미등록");
         _ = NativeMetaObjectInput.InputNativeMetaObject(sid, raw.ToArray(), evt, globals, hooks);
+    }
+
+    /// <summary>같은 실제 메타 Session의 빈 바다 항해 메뉴를 연다.</summary>
+    /// <param name="parameter">역투영·포장한 항해 위치 값이다.</param>
+    /// <param name="evt">이번 입력 사건이다.</param>
+    /// <remarks>사용법은 메타 우클릭 빈 곳·챌린지 빈 바다 분배에서 전투 중이 아닐 때 호출한다. 원문 `RawMenuControls::OpenMetaSailMenu`(BeginFancy→제목→행→가운데 부착→popup·changed)를 같은 DN 메뉴 장치에 연결한다. 근거: cpppj `client/RawMenuControls.cpp:1029~1033`·`client/ClientMetaPointerInput.cpp:86`이다. 2026-12-08 H-1f3a3c1e2에서 추가했다.</remarks>
+    public void OpenNativeMetaSail(uint parameter, InputEvent evt)
+    {
+        HostStartupScene startup = _startup ?? throw new InvalidOperationException("메타 항해 메뉴의 실제 시작 장치 없음");
+        HostHtmlMenus menus = _htmlMenus ?? throw new InvalidOperationException("메타 항해 메뉴의 실제 메뉴 없음");
+        byte[] Bytes(string text) => Encoding.Latin1.GetBytes(text + '\0');
+        string Translate(string key)
+        {
+            byte[]? bytes = startup.Files.TryReadAllBytes("d/xlat." + (startup.Configuration.Configuration.Get("currentLanguage") ?? "english"));
+            XlatTable? table = bytes is null ? null : XlatTable.FromFileBytes(bytes);
+            return table?.Translate(key) ?? key;
+        }
+        menus.Widgets.BeginFancy();
+        menus.Controls.AddTitle(Bytes(Translate("Battle Island\n")));
+        menus.Controls.AddText(Bytes(Translate("Sail to here")), 0x0200006cu, parameter, true, true, false);
+        uint token = menus.Menu.Current();
+        var node = menus.Tree.Node(token) as MenuGumpNode ?? throw new InvalidOperationException("메타 항해 메뉴의 실제 current 없음");
+        int x = RawCameraView.FtolLow((double)evt.X - (double)node.BaseWidth * 0.5);
+        int y = RawCameraView.FtolLow((double)evt.Y - (double)node.BaseHeight * 0.5);
+        menus.Widgets.Attach(token, x, y, menus.MenuRoot, 0);
+        _menuDirty = true;
     }
 }
