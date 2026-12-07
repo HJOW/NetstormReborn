@@ -49,6 +49,14 @@ public sealed partial class HostSession
     }
     /// <summary>현재 실제 전체 owner를 선택된 하위 호출 끝까지 보유한다.</summary>
     public IDisposable PinRuntime() => (_runtimePin ?? throw new InvalidOperationException("세션의 실제 Runtime 대여 미공개"))();
+
+    /// <summary>월드 적재 중에는 내용물 통지의 Runtime pin을 생략하고 null 대여로 진행한다.</summary>
+    /// <remarks>
+    /// 사용법은 미션 월드 적재 본체(`worldLoad.Load()`) 전후에만 참으로 둔다. 적재 중에는 반납 경로가 없고
+    /// 원문에 pin 개념이 없으므로 대여 없이 통지한다. 적재가 끝나면 반드시 거짓으로 되돌린다.
+    /// 2026-12-07 H-3a2에서 메뉴 경로 미션 설치의 기술/사제 준비가 적재 중 통지를 내보낼 때 사용한다.
+    /// </remarks>
+    public bool WorldLoadBypassesContentPin { get; set; }
     /// <summary>미션 프레임의 월드·건설 효과를 현재 Runtime pin 안에서 실행한다. 미션 Runtime 미공개면 그대로 실행한다.</summary>
     /// <param name="frame">월드·건설 효과를 실행하는 호출이다. 예외가 나도 pin은 반납된다.</param>
     /// <remarks>1.040에서 WP-4d World/건설 효과 pin 전달용으로 추가했다. 근거: 원문 프레임 처리의 월드 pin 보유다. 적재 중(Runtime 미공개)에는 pin 없이 실행해 L2 덤프에 닿지 않는다.</remarks>

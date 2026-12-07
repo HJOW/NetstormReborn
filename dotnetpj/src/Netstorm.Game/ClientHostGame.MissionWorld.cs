@@ -24,15 +24,15 @@ public sealed partial class ClientHostGame
         else throw new InvalidOperationException("미션 전환의 원문 명령 위반:" + action.Command);
     }
 
-    /// <summary>같은 State7의 정리·캡처·CD·전투 prefix 뒤 이전 Session 참조 제거를 확인하고 월드 본체 설치로 넘긴다.</summary>
+    /// <summary>같은 State7의 정리·캡처·CD·전투 prefix 뒤 이전 Session 참조 제거를 확인하고 월드 본체를 설치한다.</summary>
     /// <param name="fortName">전환 큐가 다음 루프까지 소유한 요새 이름이다.</param>
     /// <remarks>
     /// 사용법은 `PollNativeMissionTransition`에서 `LoadMissionFort` 전환마다 한 번 부른다. 원문
-    /// `UberGump::LoadMissionWorld`의 10.78 분기(요청 확인→`RunCampaignMissionStarting`→본체) 중 요청 확인과
-    /// State7 앞부분을 잇는다. 앞부분(캡처→정리→CD→명령 숨김→복원→전투 모드→장면 시작)은 전투 경로와 같은
+    /// `UberGump::LoadMissionWorld`의 10.78 분기(요청 확인→`RunCampaignMissionStarting`→본체)를 잇는다.
+    /// 앞부분(캡처→정리→CD→명령 숨김→복원→전투 모드→장면 시작)은 전투 경로와 같은
     /// `PrepareOwnedNativeBattleStarting`(H-2)을 공유한다. 정리는 이전 미션 Runtime/Session을 반납하므로
-    /// 그 뒤 이전 참조가 남아 있으면 원문과 같이 실패한다 (`if (world_) throw`). 월드 본체 설치(개발용 직접
-    /// `StartMission` 본체의 이전)는 H-3a2에서 잇는다. H-1f3b3b의 Start도 그때 함께 닫는다.
+    /// 그 뒤 이전 참조가 남아 있으면 원문과 같이 실패한다 (`if (world_) throw`). 본체는 개발용 직접 진입과
+    /// 같은 `BuildMissionSession`을 공유한다(H-3a2). 단계 Start(3)는 `StartOwnedNativeMission`에서 잇는다.
     /// </remarks>
     public void LoadOwnedNativeMissionWorld(string fortName)
     {
@@ -52,7 +52,39 @@ public sealed partial class ClientHostGame
         // 원문은 정리의 실제 반납을 확인한 뒤에만 새 Session을 만든다.
         if (_missionSession is not null || _missionRuntime is not null)
             throw new InvalidOperationException("미션 State cleanup 뒤 이전 World 대여가 남아 있음");
-        // 월드 본체 설치는 H-3a2에서 잇는다.
-        throw new InvalidOperationException("미션 월드 본체 설치 미연결(H-3a2)");
+        MissionScript script = owner.Mission;
+        HostSession session = BuildMissionSession(script, _options.Handle ?? "Player");
+        _sessionDump?.BindSession(session);
+    }
+
+    /// <summary>설치된 미션 월드의 단계 Start를 수행하고 로딩을 공개한다.</summary>
+    /// <remarks>
+    /// 사용법은 단계 3에서 한 번 부른다. 원문 `StartMissionWorld`(`start->Start()`, 004c2b20) 중 본체 설치와
+    /// 겹치지 않는 개시 효과만 잇는다. SP/기술/AI/카메라는 `BuildMissionSession` 설치가 이미 수행했다.
+    /// 로딩 공개(진행 창 정리·구간 종료)와 시작 완료 표식(`Started=1`)·순번 전진을 수행한다. 단계 4의 실제
+    /// 프레임(튜토리얼 진행)은 R6에서 잇는다. 비튜토리얼 전투 미션의 즉시 개시는 H-3a3에서 잇는다.
+    /// </remarks>
+    public void StartOwnedNativeMission()
+    {
+        GuideMissionOwner owner = _nativeGuideOwner ?? throw new InvalidOperationException("Guide Start의 실제 owner 미연결");
+        GuideMissionRuntime runtime = owner.Runtime ?? throw new InvalidOperationException("Guide Start의 실제 미션 없음");
+        MissionScript script = owner.Mission ?? throw new InvalidOperationException("Guide Start의 실제 대본 없음");
+        if (_missionSession is null || _missionRuntime is null)
+            throw new InvalidOperationException("미션 Start 전 실제 월드 미설치");
+        MissionStartGlobals start = owner.StartGlobals;
+        runtime.State.FieldC0 = runtime.State.FieldC4 = 0;
+        string? Get(string key) => script.Get(key);
+        start.DenySalvage = Netstorm.Assets.ConfigNumbers.ParseLong(Get("denySalvage"));
+        start.DenyAscend = Netstorm.Assets.ConfigNumbers.ParseLong(Get("denyAscend"));
+        start.Aux.AllowAnyCapture = Netstorm.Assets.ConfigNumbers.ParseLong(Get("allowAnyCapture"));
+        start.Aux.OrdinaryGeysers = Netstorm.Assets.ConfigNumbers.ParseLong(Get("moreGeysers")) == 0 ? 1u : 0u;
+        int demoTimer = Netstorm.Assets.ConfigNumbers.ParseLong(Get("demoRestartTimer"));
+        if (demoTimer != 0) runtime.Gate.DemoEndSeconds = (double)demoTimer + _clientClock.Frame.Value.Game;
+        // 로딩 공개: 진행 창을 닫고 미션 장면을 연다. 브리핑 표시는 R6에서 잇는다.
+        CloseNativeLoadingAtGate();
+        runtime.Gate.StartSeconds = _clientClock.Frame.Value.Game;
+        runtime.Gate.Started = 1;
+        runtime.State.Sequence++;
+        runtime.State.Flags &= ~1u;
     }
 }

@@ -92,6 +92,10 @@ public sealed class GuideMissionOwner
     /// <summary>Client 수명에서 유지할 초기화 전역이다.</summary>
     public TutorialInitGlobals InitGlobals { get; } = new();
 
+    /// <summary>같은 Guide와 State7·반납이 공유하는 미션 시작 전역이다. 단계 Start가 개시 효과를 쓴다.</summary>
+    /// <remarks>2026-12-07 H-3a2에서 단계 Start의 DenySalvage/포획·간헐천 개시 효과를 잇기 위해 공개했다.</remarks>
+    public MissionStartGlobals StartGlobals => _startGlobals;
+
     /// <summary>현재 스크립트. 반납 후에는 null이다.</summary>
     public MissionScript? Mission => _mission;
     /// <summary>현재 Guide 상태. 생성이 끝나기 전에는 null이다.</summary>

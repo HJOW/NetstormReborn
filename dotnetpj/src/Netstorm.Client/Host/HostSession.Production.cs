@@ -181,7 +181,19 @@ public sealed partial class HostSession
             // Native 저장소는 현재 세션 본체와 외곽 Runtime만 빌린다. 포획 안내는 미복원 상태를 유지한다.
             if (_surfaceStorage is { } storage && storage.UsesNativeTransmissionDevices())
             {
-                var contentRuntime = new RawSurfaceContentBindings { Notice = NotifyProductionParentContent, Pin = () => PinRuntime() };
+                // 적재 중(Runtime 미공개)에는 pin 없이 실행한다. 원문에 pin 개념이 없고 적재 중 반납 경로가 없기 때문이다.
+                // 근거: `RunPinnedWorldFrame`의 같은 적재 중 무pin 실행(1.040). 적재 본체가 플래그를 true로 두는
+                // 동안만 생략하고, 그 밖에는 미연결이면 원문과 같이 실패한다.
+                var contentRuntime = new RawSurfaceContentBindings
+                {
+                    Notice = NotifyProductionParentContent,
+                    Pin = () =>
+                    {
+                        if (_runtimePin is not null) return PinRuntime();
+                        if (WorldLoadBypassesContentPin) return null;
+                        throw new InvalidOperationException("세션의 실제 Runtime 대여 미공개");
+                    },
+                };
                 storage.BindContentRuntime(contentRuntime); _nativeContentRuntime = contentRuntime;
             }
             _worldProductionDeck = deck; _worldProductionTotals = totals; _worldProduction = production;

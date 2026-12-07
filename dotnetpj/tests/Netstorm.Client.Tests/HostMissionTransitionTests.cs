@@ -186,11 +186,12 @@ public sealed class HostMissionTransitionTests
         public void Dispose() => Game.Dispose();
     }
 
-    /// <summary>실제 프레임이 LoadMissionFort 전환을 다음 루프에 소비해 State7 부모까지 잇는다.</summary>
+    /// <summary>실제 프레임이 LoadMissionFort 전환을 다음 루프에 소비해 State7 부모·월드 설치·Start까지 잇는다.</summary>
     /// <remarks>
     /// 사용법은 실제 메뉴 입력 분배 뒤 프레임 입력만 호출한다. 원문 `UberGump::LoadMissionWorld`의 10.78 분기 중
-    /// 요청 확인·next7→current7 확정·State7 앞부분·이전 Session 부재 관문을 실제 Game 장치로 확인한다.
-    /// 월드 본체는 H-3a2에서 이으므로 H-3a2 명시 실패로 끝난다.
+    /// 요청 확인·next7→current7 확정·State7 앞부분·이전 Session 부재 관문·월드 본체 설치와 단계 3 Start의
+    /// 개시·로딩 공개·순번 전진을 실제 Game 장치로 확인한다. BC1Menu에는 "init" 안내 섹션이 없어 TellGlobal이
+    /// 조용히 넘어가 같은 프레임에 Start까지 돈다. 단계 4의 실제 프레임은 R6에서 잇는다.
     /// </remarks>
     [Fact]
     public void RealFrameConsumesLoadMissionFortThroughState7Parent()
@@ -216,10 +217,11 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(1u, owner.Runtime.State.Sequence);
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
         Assert.True(Field<ClientStateTransitionQueue>("_nativeTransitions").Pending);
-        // 셋째 프레임: 전환을 다음 루프에 소비해 next7을 확정하고 State7 앞부분을 실행한다.
-        // 월드 본체는 H-3a2에서 이으므로 명시 실패로 끝난다.
-        var consumed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
-        Assert.Contains("H-3a2", consumed.InnerException?.Message ?? "");
+        // 셋째 프레임: 전환을 다음 루프에 소비해 next7을 확정하고 State7 앞부분 뒤 월드 본체를 설치한다.
+        // 이어서 단계 2 TellGlobal("init" 섹션이 없어 조용히 넘김)과 단계 3 Start가 같은 프레임에 돌고,
+        // 단계 4의 실제 프레임은 R6에서 이으므로 명시 실패로 끝난다.
+        var staged = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", staged.InnerException?.Message ?? "");
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Current.Span));
         Assert.False(Field<ClientStateTransitionQueue>("_nativeTransitions").Pending);
@@ -227,9 +229,15 @@ public sealed class HostMissionTransitionTests
         uint[] after = scene.ReadSp();
         for (uint o = 1; o <= 8; o++)
             Assert.NotEqual(BitConverter.SingleToUInt32Bits(1000f + o), after[o]);
-        // 이전 Session 참조가 남지 않았다.
-        Assert.Null(Raw("_missionSession"));
-        Assert.Null(Raw("_missionRuntime"));
+        // 설치된 월드 본체가 현재 Session·Runtime으로 살아 있고 Start가 공개·시작 표식을 남겼다.
+        Assert.NotNull(Raw("_missionSession"));
+        Assert.NotNull(Raw("_missionRuntime"));
+        Assert.False(game.NativeLoadingActive);
+        Assert.Equal(1u, owner.Runtime.Gate.Started);
+        Assert.Equal(4u, owner.Runtime.State.Sequence);
+        // Start의 대본 개시 효과가 같은 Guide 전역에 닿았다(BC1Menu 대본 값).
+        Assert.Equal(1, owner.StartGlobals.Aux.AllowAnyCapture);
+        Assert.Equal(1u, owner.StartGlobals.Aux.OrdinaryGeysers);
     }
 
     /// <summary>다음7 예약 없이 미션 월드 부모를 단독 호출하면 원문 계약 위반으로 실패한다.</summary>

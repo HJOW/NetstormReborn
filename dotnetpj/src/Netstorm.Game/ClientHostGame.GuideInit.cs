@@ -35,11 +35,12 @@ public sealed partial class ClientHostGame
         _nativeGuideFortRequest = init.Request ?? throw new InvalidOperationException("Guide Init의 실제 Fort 요청 누락");
     }
 
-    /// <summary>실제 Game 소유 Guide의 가상 단계를 원문 순서로 실행한다. Init(1)·TellGlobal(2)까지 연결하고 Start(3)는 후속에서 잇는다.</summary>
-    /// <param name="sequence">실행할 가상 단계 번호다. 0~2만 연결했다.</param>
+    /// <summary>실제 Game 소유 Guide의 가상 단계를 원문 순서로 실행한다. Init(1)·TellGlobal(2)·Start(3)까지 연결하고 단계 4의 실제 프레임은 R6에서 잇는다.</summary>
+    /// <param name="sequence">실행할 가상 단계 번호다. 0~3을 연결했다.</param>
     /// <remarks>
     /// 사용법은 Begin 뒤 호출한다. 원문 `RawMissionGuide`의 단계 분배(`MissionLifecycle.RunTutorialStage`)를
-    /// 같은 순서로 잇는다. TellGlobal은 실제 메뉴 Tell("init" 섹션)로 알리고 Start 갈고리는 H-1f3b3b에서 실제 몸체로 교체한다.
+    /// 같은 순서로 잇는다. TellGlobal은 실제 메뉴 Tell("init" 섹션)로 알리고 Start는 `StartOwnedNativeMission`
+    /// (설치된 월드의 개시·로딩 공개·순번 전진)으로 잇는다(H-3a2).
     /// </remarks>
     public void RunNativeGuideStage(uint sequence)
     {
@@ -54,7 +55,8 @@ public sealed partial class ClientHostGame
                 if (mode != 1) throw new InvalidOperationException("Guide Tell의 원문 인자 위반");
                 _ = menuInput.TryShowTell(name);
             },
-            Start = () => throw new InvalidOperationException("Guide Start 미연결(H-1f3b3b)"),
+            Start = StartOwnedNativeMission,
+            Frame = () => throw new InvalidOperationException("미션 단계 프레임 미연결(R6)"),
         });
     }
 

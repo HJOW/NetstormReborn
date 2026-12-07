@@ -100,8 +100,8 @@ public sealed class HostGuideStageDispatchTests
         var pending = Field<ClientStateTransitionQueue>("_nativeTransitions").Take();
         Assert.NotNull(pending);
         Assert.Equal("LoadMissionFort", pending.Command);
-        // 단계 3 Start는 H-1f3b3b에서 잇는다.
+        // 단계 3 Start는 설치된 월드가 없으면 개시 전에 계약 위반으로 실패한다(설치 경로는 HostMissionTransitionTests).
         var start = Assert.Throws<InvalidOperationException>(() => game.RunNativeGuideStage(3));
-        Assert.Contains("H-1f3b3b", start.Message);
+        Assert.Contains("월드 미설치", start.Message);
     }
 }
