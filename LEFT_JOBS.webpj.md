@@ -48,7 +48,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
    1. `EL-9e1c3b3b2b` Native 장기 mutable 송신 — 실제 TCP7Ah가4BYTE인 원인은 storage의 읽기전용 fallback이 Native mutable observer를 통과하지 않는 것이다. 임의 flag/길이 보정이나 지연 검사 우회로 대체하지 않는다.
       - 완료(E1796~E1824): 수신기/현재 Session(`EL-9e1c3b3b2a`, E1796)과 장기 storage API/장치 선행(`EL-9e1c3b3b2b1` 하위, E1797~E1824: 송신 장치부터 83VT 자산 삭제/통지(~E1819), 장기 Form 부모 ProcessFormDispatch·DependForms·GumpForms·ContentForms(E1820~E1823), 기본 Regular 공통32VT(E1824)). 묶음은2절 E1797~E1824 행, 단위별 체크는7.4절 `EL-9e1c3b3b2b1` 완료 줄에 있다.
       - 다음(E1825, 미착수): 기본 Regular 자원/버스트 첫6VT(`c2c3b1`) — Geyser·Nugget·Buried·Heal/Meteor/Gravity를 실제 장기 Pool/Frame/Host·현재 장치/난수 부모로 연결하고 CPP 공개 RunFrame과 대조한다. 공통32VT(c2c3a, E1824)는 끝났고 나머지55VT는 c2c3b~e로 나눴다. 임의 payload 성공 대체는 금지한다.
-      - 함께 정리(2026-12-08 문서 정리에서 발견): `webpj/www/core/raw-surface-storage.js` `processFormDispatch` 머리 주석이 E1820 시점의 ‘Depend/Gump/Content VT 미등록 오류’ 문장으로 남아 있다(E1821~E1823이 등록). Electron 대응표 `RawSurfaceDepend`·`RawSurfaceGump`·`RawSurfaceContent` 3행은 E1821~E1823 뒤에도 partial인데 note의 남은 범위가 다른 행 몫(Depend·Gump)이거나 없다(Content). 남은 함수(예: Depend 가상34·Content 가상50의 파생 수신자)를 note에 적거나 판정한다.
+      - 함께 정리(2026-12-08 문서 정리에서 발견): `webpj/www/core/raw-surface-storage.js` `processFormDispatch` 머리 주석이 E1820 시점의 ‘Depend/Gump/Content VT 미등록 오류’ 문장으로 남아 있다(E1821~E1823이 등록). Electron 대응표 `RawSurfaceDepend`·`RawSurfaceGump`·`RawSurfaceContent` 3행은 E1821~E1823 뒤에도 partial인데 note의 남은 범위가 다른 행 몫(Depend·Gump)이거나 없다(Content). 남은 함수(예: Depend 가상34·Content 가상50의 파생 수신자)를 note에 적거나 판정한다. 2026-12-08 사용자 결정으로 E1825에서 함께 처리한다.
       - 남음(순서): 기본 Regular 파생55VT(c2c3b~e)·현재 World 장기 부모(c2c4)·private writer 최초 결선(c2d)·Client 장기3장치(b1c) → Native Session 결선(b2a~d: 기존 `usesNativeTransmissionDevices`의 미연결 경로 송신/소환 spawns/주문 정기/Meltdown 방송) → 제품 초기화/NativeGameplay guard 활성화(b3) → 전체 지연 TCP Login/이전 World·두 Ready 재시도(c3b3b·c3c).
    2. `EL-9e1c2c4b2` 제품 입력 — JoinTestBattle의 Native 현재7/실제 Source와 ViewMeta/next19를 연결한다(선행 c4a/b1 E1775~E1776·c2d E1787 완료). 현재 TCP 수신의 선행인 c3를 먼저 닫고 c4b2/c1b를 진행하며 ViewMeta 장면은9d와 함께 닫는다.
    3. `EL-9e1d` MOD 전투(EL-9f2c) → `EL-9e1e` 개발/배포 두 앱 Start(c4a·c4b3b 제품 시작 기준을 함께 닫음). 저장 관찰/guard·복구 거래는 e2c/3에 남는다.
@@ -449,7 +449,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 
 ### 7.4 단계별 체크
 
-끝난 세부 체크의 연결·검증 전문은 [E1824 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261208-through-wb04-e1824)(E1820~E1824)·[E1819 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261207-through-wb04-e1819)(E1817~E1819)·[E1816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1816)(E1773~E1816)·[E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772)과 [E1759 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261205-through-wb04-e1759) 7.4절에 있다. 아래에는 완료 묶음·대표 근거와 남은 체크/완료 기준을 유지한다. 모듈의 port와 제품 GUI/전투 caller 완료를 구분한다.
+끝난 세부 체크의 연결·검증 전문은 [E1824 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261208-through-wb04-e1824)(E1820~E1824)·[E1819 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261207-through-wb04-e1819)(E1817~E1819)·[E1816 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1816)(E1773~E1816)·[E1772 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1772)과 [E1759 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261205-through-wb04-e1759) 7.4절에 있다. 아래에는 완료 묶음·대표 근거와 남은 체크/완료 기준을 유지한다(EL-8·EL-9 아래 끝난 `[x]` 세부는 다음 정리 때 완료 줄로 옮긴다, 2026-12-08 사용자 결정). 모듈의 port와 제품 GUI/전투 caller 완료를 구분한다.
 
 - [x] **EL-0 계획·구조(E1506).** 메인 프로세스·preload·렌더러 진입·번들·검사·이식 대응표 210행·webpj 경계 검사. [근거](docs/elecpj-plan-20261201.md)
 - [x] **EL-1 실행 셸 검증(E1507).** 실제 창 기동(1a)·로컬 자산/모드(1b)·독립 프로필과 외부 요청0(1c). [근거·한계](docs/elecpj-shell-verification-20261201.md)
@@ -708,5 +708,6 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 - **완료 상태 점검:** E1820~E1824가 닫은 체크는 모두 [x]였고 새로 닫을 열린 체크는 없다(웹·Electron 소스에 길게 누르기 없음, `objectBaseName`의 `owner.objectNames` 관문과 Session 명시 오류4곳 유지). 0.1 표의 ‘E1763~E1819’와 ‘2절 표(E1603~E1819 행)’를 E1824로 고쳤다. 웹8단계8/9·Electron 상위5/14는 유지했다.
 - **분할:** `EL-9e1c3b3b2b1c`→c1~c3(cpppj `ClientMain.cpp` `BindTransmissionDevices`의 세 함수), `EL-9e1c3b3b2b3`→3a·3b, `EL-9e2c`→c1~c3.
 - **재검사:** 웹 판정 필요9행(CP1450~1456)·대응표 밖50파일·1,160행 오류0, Electron226행 원천 일치·집계 불변, 웹 소스 마지막 변경 `91b1243f7`(E1824 공유 Storage), 번들(웹6,010,744·Electron6,939,709)·정기 차수(Electron E1825·웹 Node26 E1828/Node22 E1832)를 단위 문서와 대조했다. 새로 찾은 주석·대응표 정리 거리는 0.1 다음 작업 1.1에 적었다. 제품 소스/번들 변경과 게임 실행은 없다.
+- **정리 직후 사용자 결정(2026-12-08):** Electron 대응표 `RawSurfaceDepend`·`RawSurfaceGump`·`RawSurfaceContent` 3행의 partial 사유 정리와 `processFormDispatch` 머리 주석 수정은 E1825에서 함께 처리하고(0.1 다음 작업 1.1), 7.4 EL-8·EL-9 아래 끝난 `[x]` 세부는 다음 정리 때 완료 줄로 옮긴다(7.4 머리).
 
 이전 정리의 상세는 [E1824 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261208-through-wb04-e1824) 8절과 그 앞 날짜별 보관본을 따른다.
