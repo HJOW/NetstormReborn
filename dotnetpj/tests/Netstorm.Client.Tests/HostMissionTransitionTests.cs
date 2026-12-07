@@ -9,6 +9,7 @@ using System.Text;
 using Netstorm.Assets;
 using Netstorm.Client;
 using Netstorm.Client.Display;
+using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
@@ -432,6 +433,45 @@ public sealed class HostMissionTransitionTests
         // 유지 본체도 설치된 세션에서 만들고 돌릴 수 있다(미적재 관문에서 자연 반환).
         var maintenance = session.MakeProductionMaintenance(new ProductionMaintenanceGlobals(), new ProductionMaintenancePanel(), () => 1.0, _ => { });
         maintenance.Run();
+    }
+
+    /// <summary>미션 진입 Root가 UberRoot 패널(네 자식·메시지 공장)을 소유하는지 확인한다.</summary>
+    /// <remarks>
+    /// 사용법은 메뉴 경로 미션 설치 뒤 실제 Game 장치만 쓴다. 직접 진입과 달리 메뉴 경로는
+    /// State7 앞부분 정리(킬→청소→ReplaceUber)→본체 설치 순서로 돌고, 정리가 부순 패널 자리부터
+    /// Replace가 같은 트리에 UberRoot 루트를 세운다. 본체 설치는 임시 직접 생성이 아니라
+    /// CurrentNativeMissionHud 경로(RequireChild)로 같은 패널을 잇는다.
+    /// 탐침의 명시 호출 없이(Replace 직접 호출 없음) 진입만으로 소유한다.
+    /// 2026-12-07 R5-4d2용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealMissionEntryOwnsUberRootPanels()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        var menu = (HostMainMenu)typeof(ClientHostGame).GetField("_mainMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        uint before = menu.Tree.Create.Entries[0];
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        uint after = menu.Tree.Create.Entries[0];
+        Assert.NotEqual(before, after);
+        Assert.IsType<UberRootNode>(menu.Tree.Node(after));
+        Assert.True(game.NativeUberRoot.Current());
+        var root = Assert.IsType<UberRootNode>(HostUberRoot.CurrentRoot(menu.Tree, game.NativeUberRoot));
+        Assert.Same(root, menu.Tree.Node(after));
+        var missionRoot = typeof(ClientHostGame).GetMethod("CurrentNativeMissionHud", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+        Assert.Same(root, missionRoot);
+        var minimap = game.NativeMinimap;
+        var panel = Assert.IsType<HostProductionWindows>(Raw("_missionProduction"));
+        Assert.Equal(root.Minimap, minimap.RootToken);
+        Assert.Equal(root.Production, panel.RootToken);
     }
 
     /// <summary>원문에 없는 미션 전환 명령은 소비하지 않고 명시 실패한다.</summary>
