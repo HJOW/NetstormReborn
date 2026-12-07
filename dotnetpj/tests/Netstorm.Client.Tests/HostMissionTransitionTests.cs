@@ -391,6 +391,49 @@ public sealed class HostMissionTransitionTests
         Assert.Equal(2, AdditionalPairs());
     }
 
+    /// <summary>설치된 미션의 생산 사건·내용물 정렬·유지 Idle이 명시 실패 없이 도는지 확인한다.</summary>
+    /// <remarks>
+    /// 사용법은 메뉴 경로 미션 설치 뒤 실제 Game 장치만 쓴다. H-3a 설치는 Load9를 타지 않으므로
+    /// 완전 적재 표시(NativeLoaded)는 거짓이고 내용물 정렬 본체는 거짓으로 끝난다. 루트 유지 Idle과
+    /// 생산 동기 사건도 같은 관문에서 명시 실패 없이 돌고, 완전 적재 뒤 다시 켜는 조건(R6 Load9)은 잇지 않는다.
+    /// 2026-12-07 R5-4c4b용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealInstalledMissionProductionEventsAndSortingRunWithoutExplicitFailure()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        // H-3a 설치는 Load9(아홉 하위 단계)를 타지 않으므로 완전 적재 표시는 거짓이다(모듈 준비·로그인 완료와 구별).
+        Assert.False(session.NativeLoaded);
+        Assert.True(session.OwnerMode.Battle);
+        Assert.False(session.OwnerMode.Fort);
+        Assert.False(session.OwnerMode.Challenge);
+        // 내용물 정렬 본체는 미적재에서 거짓으로 끝나고 명시 실패를 내지 않는다.
+        Assert.False(session.UpdateProductionContents());
+        var panel = Assert.IsType<HostProductionWindows>(Raw("_missionProduction"));
+        Assert.NotEqual(0u, panel.RootToken);
+        // 생산 동기 사건(0x0200003d)은 동기 본체 없이 격자만 묶고 명시 실패 없이 돈다.
+        Assert.Equal(0u, panel.Handle(panel.RootToken, 0x0200003d, 0, 0));
+        // 동기 본체(전부 1)는 원문과 같이 미적재 진단을 그대로 내린다(설치 전 우회 금지).
+        var syncError = Assert.Throws<InvalidOperationException>(() => panel.Handle(panel.RootToken, 0x0200003d, 1, 0));
+        Assert.Contains("설치 전 생산 패널 갱신", syncError.Message);
+        // 루트 유지 Idle은 같은 관문에서 명시 실패 없이 돈다(다시 켜는 조건의 앞부분).
+        panel.Idle(panel.RootToken);
+        // 유지 본체도 설치된 세션에서 만들고 돌릴 수 있다(미적재 관문에서 자연 반환).
+        var maintenance = session.MakeProductionMaintenance(new ProductionMaintenanceGlobals(), new ProductionMaintenancePanel(), () => 1.0, _ => { });
+        maintenance.Run();
+    }
+
     /// <summary>원문에 없는 미션 전환 명령은 소비하지 않고 명시 실패한다.</summary>
     [Fact]
     public void UnknownMissionTransitionCommandFails()
