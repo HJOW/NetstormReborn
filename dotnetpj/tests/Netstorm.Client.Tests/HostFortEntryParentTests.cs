@@ -7,6 +7,7 @@ using System.Text;
 using Netstorm.Assets;
 using Netstorm.Client;
 using Netstorm.Client.Display;
+using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Client.Player;
@@ -160,5 +161,33 @@ public sealed class HostFortEntryParentTests
         Assert.True(session.EditorUiTailReady);
         Assert.True(session.NativeLoaded);
         Assert.Equal(4u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
+    }
+
+    /// <summary>실제 Fort 상태 전환에서 UberRoot 교체가 자동으로 도는지 확인한다.</summary>
+    /// <remarks>
+    /// 사용법은 Fort 진입 뒤 실제 Game 장치만 쓴다. PrepareNativeFortState의 CleanupNativeWorld(0)가
+    /// 원문 순서대로 ReplaceUber 효과를 내고 제품 갈고리가 NativeUberRoot.Replace로 잇는다.
+    /// 탐침의 명시 호출 없이(Replace 직접 호출 없음) 자연 State 전환만으로 교체된다.
+    /// 2026-12-07 R5-4d1용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealFortTransitionReplacesUberRootAutomatically()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new EntryScene();
+        scene.SeedFort("BC1Menu");
+        scene.NameFort("BC1Menu", "NoSuchFort");
+        var game = scene.Game;
+        T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        var local = Field<ClientLocalStateGlobals>("_localState");
+        var menu = Field<HostMainMenu>("_mainMenu");
+        uint before = menu.Tree.Create.Entries[0];
+        BinaryPrimitives.WriteUInt32LittleEndian(local.State.Next.Span, 1);
+        scene.Frame();
+        uint after = menu.Tree.Create.Entries[0];
+        Assert.NotEqual(before, after);
+        Assert.IsType<UberRootNode>(menu.Tree.Node(after));
+        Assert.True(game.NativeUberRoot.Current());
     }
 }
