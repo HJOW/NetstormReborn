@@ -23,6 +23,9 @@ public sealed partial class HostSession
     private RawTileGroupCollection? _worldTiles;
     /// <summary>같은 저장소의 일반 자산 수집기다.</summary>
     private RawObjectCollection? _worldObjects;
+    /// <summary>월드 제출에 UI 항목을 수집하는 장치다. null이면 UI를 수집하지 않는다.</summary>
+    /// <remarks>2026-12-07 R5-4d3용으로 추가했다. 근거: cpppj ClientRendererFrame.cpp 200행의 Menus()->CollectDrawing 결선이다. 실제 게임의 UI는 전용 Gump 그리기로 그리므로 제품 진입 경로에서는 비워 두고, 제출 분배의 kind 2 출력과 함께 검사·L4a 경로에서 잇는다.</remarks>
+    public Func<ScreenRect, int, IReadOnlyList<RenderCollectionEntry>>? WorldUiCollector { get; set; }
 
     /// <summary>같은 저장소·화면 크기로 타일·객체 수집기를 조립한다. 저장소·높이가 바뀌면 다시 만든다.</summary>
     /// <param name="hash">미션 공간 해시다.</param>
@@ -54,7 +57,7 @@ public sealed partial class HostSession
         _worldScreenWidth = screenWidth;
     }
 
-    /// <summary>수집한 타일 묶음·일반 자산을 정렬 뒤 현재 객체 출력기에 제출한다.</summary>
+    /// <summary>수집한 타일 묶음·일반 자산·UI를 정렬 뒤 실제 출력기에 제출한다.</summary>
     /// <param name="pixels">그리기 화면(행 간격 포함 8비트 버퍼). ref 구조체 캡처 제한 탓에 배열로 받는다.</param>
     /// <param name="pitch">한 행의 바이트 간격이다.</param>
     /// <param name="height">화면 세로 크기다.</param>
@@ -63,8 +66,9 @@ public sealed partial class HostSession
     /// <param name="modes">타일 소유자 표·색표와 특수 모드 값이다.</param>
     /// <param name="sprites">같은 세션의 일반 객체 출력기다. 객체에 도달할 때 반드시 필요하다.</param>
     /// <param name="effects">같은 현재 표면과 클립을 사용하는 공통 효과 출력이다.</param>
-    /// <remarks>2026-11-26 1.072에서 R5-3c2 Submit용으로 추가했다. 근거: cpppj ClientRendererFrame.cpp의 Submit이 같은 원문 5,000칸을 정렬하고 종류 0..4를 실제 현재 출력기에 분배한다. 배경·매 프레임 구동은 R5-3c3에서 잇는다.</remarks>
-    public void SubmitWorldDrawing(byte[] pixels, int pitch, int height, ScreenRect clip, ShapeDatabase database, RawTileDrawModes modes, SpriteWorldRenderer? sprites = null, Action<uint, ScreenRect>? effects = null)
+    /// <param name="ui">수집한 UI 토큰 출력기다. kind 2에 도달할 때 반드시 필요하다.</param>
+    /// <remarks>2026-11-26 1.072에서 R5-3c2 Submit용으로 추가했다. 근거: cpppj ClientRendererFrame.cpp의 Submit이 같은 원문 5,000칸을 정렬하고 종류 0..4를 실제 현재 출력기에 분배한다. 배경·매 프레임 구동은 R5-3c3에서 잇는다. R5-4d3에서 UI 분배를 같은 선택 장치 형태로 이었다.</remarks>
+    public void SubmitWorldDrawing(byte[] pixels, int pitch, int height, ScreenRect clip, ShapeDatabase database, RawTileDrawModes modes, SpriteWorldRenderer? sprites = null, Action<uint, ScreenRect>? effects = null, Action<uint>? ui = null)
     {
         ArgumentNullException.ThrowIfNull(database);
         ArgumentNullException.ThrowIfNull(modes);
@@ -111,7 +115,7 @@ public sealed partial class HostSession
             Group = token => groups.TryGetValue(token, out RawTileGroupView? group)
                 ? group
                 : throw new InvalidOperationException("월드 묶음 조회 실패"),
-            Ui = _ => throw new InvalidOperationException("월드 UI 그리기 미연결(R5-4)"),
+            Ui = token => (ui ?? throw new InvalidOperationException("월드 UI 그리기 미연결(R5-4)"))(token),
             Construction = token => (effects ?? throw new InvalidOperationException("월드 효과 실제 표면 미연결(R5-3)"))(token, clip),
             Preview = _ => throw new InvalidOperationException("월드 미리보기 그리기 미연결(R6)"),
         };
@@ -131,6 +135,7 @@ public sealed partial class HostSession
         RenderProcessSystem? rendering = _worldRendering;
         var hooks = new RawDrawCollectionHooks
         {
+            Ui = WorldUiCollector is null ? null : (rect, limit) => WorldUiCollector(rect, limit),
             Construction = rendering is null ? null : (view, limit) =>
             {
                 var work = new RenderCollectionEntry[limit];

@@ -204,6 +204,36 @@ public sealed partial class HostPriestWorldLiveTests
         }
     }
 
+    /// <summary>수집한 UI 항목을 순서대로 그리고 장치가 없으면 명시 실패한다.</summary>
+    /// <remarks>
+    /// 사용법은 빈 월드에서 UI 수집기만 연결한다. 원문 Collect의 UI→건설→묶음→일반→미리보기 순서와
+    /// Submit의 종류 분배를 그대로 따르며, 실제 게임의 UI는 전용 Gump 그리기로 그리므로 제품 진입 경로에서는
+    /// 수집기를 비워 둔다(라이브 동일). 2026-12-07 R5-4d3용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void SubmitDrawsCollectedUiInOrder()
+    {
+        var (session, _) = Scene();
+        session.BuildPlayerWorldHooks();
+        var (hash, pool, types, shapes) = DrawingStorage();
+        session.BuildWorldDrawingDevices(hash, pool, types, shapes, () => new ScreenRect(0, 0, 1024, 768), 1024, 768);
+        session.WorldUiCollector = (_, _) => new List<RenderCollectionEntry>
+        {
+            new(20, 0, 22, 0, 2, 0),
+            new(10, 0, 11, 0, 2, 0),
+        };
+        var (database, _, _, _) = RealTileAssets();
+        var pixels = new byte[1024 * 768];
+        var modes = new RawTileDrawModes { OwnerMaps = new byte[types.Count] };
+        var drawn = new List<uint>();
+        session.SubmitWorldDrawing(pixels, 1024, 768, new(0, 0, 1024, 768), database, modes, ui: drawn.Add);
+        drawn.Sort();
+        Assert.Equal(new uint[] { 11u, 22u }, drawn);
+        // 같은 kind 2에 출력 장치가 없으면 원문과 같이 명시 실패한다.
+        var missing = Assert.Throws<InvalidOperationException>(() => session.SubmitWorldDrawing(pixels, 1024, 768, new(0, 0, 1024, 768), database, modes));
+        Assert.Contains("월드 UI 그리기 미연결", missing.Message);
+    }
+
     /// <summary>일반 객체를 수집했지만 실제 출력기가 없으면 누락을 숨기지 않는다.</summary>
     [Fact]
     public void SubmitRequiresRendererForCollectedObjects()
