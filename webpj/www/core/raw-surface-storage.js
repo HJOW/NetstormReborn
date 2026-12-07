@@ -102,6 +102,10 @@ import { RawDaisDeletion } from './raw-dais-deletion.js';
 import { RawDaisRegular } from './raw-dais-regular.js';
 import { RawContainedLookup } from './raw-contained-lookup.js';
 import { runSpriteRegular } from './raw-sprite-regular.js';
+import { handleHealBurstRegular, handleGravityBurstRegular } from './raw-bomb-heal.js';
+import { runNativeGeyserRegular } from './raw-asset-regular.js';
+import { RawNuggetRegular } from './raw-nugget-regular.js';
+import { RawBuriedRegular } from './raw-buried-regular.js';
 import { RawPriestForcefield } from './raw-priest-forcefield.js';
 import { RawPriestPreDestroy } from './raw-priest-pre-destroy.js';
 import { RawPriestParticipation } from './raw-priest-participation.js';
@@ -254,6 +258,8 @@ export class RawSurfaceStorage {
     #buriedChoose = null;
     #buriedPostPop = null;
     #buriedRegular = null;
+    // 장기 너겟 Regular 본체이며 PostPop 의 `#resourceNugget` 과 별개로 첫 사건에서 구성한다. (2026-12-08 WB04-E1825)
+    #resourceNuggetRegular = null;
     #iceTowerTypes = null;
     #iceTower = null;
     #regionChanged = null;
@@ -1678,15 +1684,54 @@ export class RawSurfaceStorage {
         return this.#processes;
     }
 
-    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content의 32개 VT가 이번 범위이며 다른 파생은 후속이다. (2026-12-07 WB04-E1824)
+    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 나머지 파생 49개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825)
     #handleDefaultRegular(sid, event, count, payload) {
         const raw = this.pool.slot(sid);
         const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
         if (table === 0x50cc08) return runSpriteRegular(this.pool, this.types, this.frame, sid, payload);
+        // 힐/미티어(41f9d0)와 그라비테이션(41f760)은 같은 장기 Pool·Frame·Host 와 현재 표시/삭제를 사용한다. (2026-12-08 WB04-E1825)
+        if (table === 0x502cf0 || table === 0x502db0) return handleHealBurstRegular(this.pool, this.frames, this.frame, this.processes.host, (object) => this.display.update(this.pool.slot(object), 0), (object, flags) => this.destroyAsset(object, flags), sid, count, payload);
+        if (table === 0x502c38) return handleGravityBurstRegular(this.pool, this.frames, this.frame, this.processes.host, (object) => this.display.update(this.pool.slot(object), 0), (object, flags) => this.destroyAsset(object, flags), sid, count, payload);
+        // 간헐천(485640)·너겟(485230)·오벨리스크(4622f0)는 같은 장기 현재 장치/난수/Damageable 부모를 사용한다. (2026-12-08 WB04-E1825)
+        if (table === 0x50da88) return runNativeGeyserRegular(this.pool, this.types, sid, event, count, payload, (object, flags) => this.display.update(this.pool.slot(object), flags), (object, code, times, value) => this.#resourceDamageableRegular(object, code, times, value));
+        if (table === 0x50dc30) return this.#getResourceNuggetRegular().handle(sid, event, count, payload);
+        if (table === 0x50a748) return this.#getBuriedRegular().handle(sid, event, count, payload);
         if (table === 0x512208) return this.contentForms.damage(sid, count | 0, payload);
         if (DAMAGEABLE_REGULAR_VTABLES.has(table)) return this.#resourceDamageableRegular(sid, event, count, payload);
         if (BASE_REGULAR_VTABLES.has(table)) return payload;
         throw new Error('World없는현재VT의전용Regular몸체미설치');
+    }
+
+    // 너겟 왕복/낙하 본문을 처음 한 번만 구성한다. 같은 현재 게임 난수·프레임·공간과 PostPop 의 확보 메모리를 공유하며 Session 대여를 요구하지 않는다. (2026-12-08 WB04-E1825)
+    #getResourceNuggetRegular() {
+        if (!this.#resourceNuggetRegular) {
+            // 현재 A 구간 프레임 수를 TYPE 번호별로 원문 순서대로 모은다. 프레임 표는 저장소 수명 동안 바뀌지 않는다.
+            const aFrameCounts = new Int32Array(this.frames.length);
+            for (let type = 0; type < aFrameCounts.length; type += 1) aFrameCounts[type] = this.frames[type].run('A').count;
+            this.#resourceNuggetRegular = new RawNuggetRegular(this.pool, aFrameCounts, this.spots, () => this.#authority.boss, {
+                setFrame: (sid, frame, flags) => this.frame.set(sid, frame, flags),
+                refresh: (sid) => this.display.update(this.pool.slot(sid)),
+                allocate: () => this.#allocateResourceRegular(),
+                randomInteger: (low, high) => {
+                    const read = this.#resourceDevices?.random;
+                    if (typeof read !== 'function') throw new Error('장기너겟왕복의실제난수미연결');
+                    return ((low >>> 0) + read().next(((high >>> 0) - (low >>> 0)) >>> 0)) | 0;
+                },
+                construct: (sid, event, payload) => this.#constructResourceRegular(sid, event, payload),
+                destroy: (sid, flags) => this.destroyAsset(sid, flags),
+                unpop: (sid, flags) => this.unpopAsset(sid, flags),
+                pop: (sid, x, y, flags) => { this.popAsset(sid, x, y, flags); },
+                damageable: (sid, event, count, payload) => this.#resourceDamageableRegular(sid, event, count, payload),
+            });
+        }
+        return this.#resourceNuggetRegular;
+    }
+
+    // 오벨리스크 다음 사건 본문이다. 최초 결합한 같은 게임 난수와 현재 TYPE/프레임을 읽고 Session 대여를 요구하지 않는다. (2026-12-08 WB04-E1825)
+    #getBuriedRegular() {
+        if (!this.#buriedRandom) throw new Error('오벨리스크의 실제 장기 난수 owner 미결합');
+        if (!this.#buriedRegular) this.#buriedRegular = new RawBuriedRegular(this.pool, this.frames, this.frame, this.#buriedRandom);
+        return this.#buriedRegular;
     }
 
     // 피해는 현재 Client 효과, 건설 재시도는 실제 contained 조회와 같은 현재 전역을 사용한다. 다른 사건은 원문 공통 payload 반환이다. (2026-12-07 WB04-E1824)
@@ -1894,7 +1939,7 @@ export class RawSurfaceStorage {
     }
 
     // 현재 World가 없어도 같은 실제 Process Host와 공통/다리의 가상10을 결합하는 장기 Form 분배기다. 첫 사용에 한 번 만들며
-    // Native 판본은 Depend/Gump/Content 호스트도 같은 분배기에 등록해야 하나 장기 Form 부모는 EL-9e1c3b3b2b1b3c2c2c에서 연결하므로 그 클래스의 VT는 미등록 오류다. (2026-12-07 WB04-E1820)
+    // Native 판본은 Depend/Gump/Content 호스트도 같은 분배기에 함께 등록한다(장기 Form 부모는 E1821~E1823에서 연결). (2026-12-07 WB04-E1820, 2026-12-08 WB04-E1825: E1820 당시 '미등록 오류' 설명을 현행화)
     get processFormDispatch() {
         if (!this.#processForms) {
             const forms = new SquidFormDispatch(this.pool, this.baseDestroy, this.#defaultProcessAssetHooks(), (sid, flags, hooks) => this.virtualDestroy.destroy(sid, flags, hooks));
