@@ -23,8 +23,8 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>같은 실제 메타 Session의 장치로 클릭 분배 갈고리 묶음을 만든다.</summary>
-    /// <returns>같은 현재 장치에 연결된 분배 갈고리다. 객체·항해 메뉴 열기·편집 갈고리는 R6에서 잇는다.</returns>
-    /// <remarks>사용법은 메타 입력 경로에서 사건마다 호출한다. 원문 `ClientMetaPointerInput::Impl` 생성자의 장치 결선을 같은 DN 장치에 연결한다. 2026-12-07 H-1f3a3c에서 추가했고 1c(다음·사제 선택)·1d1(조각 취득)을 이었다.</remarks>
+    /// <returns>같은 현재 장치에 연결된 분배 갈고리다. 객체·항해 메뉴 열기·소유자·다리 갈고리는 R6에서 잇는다.</returns>
+    /// <remarks>사용법은 메타 입력 경로에서 사건마다 호출한다. 원문 `ClientMetaPointerInput::Impl` 생성자의 장치 결선을 같은 DN 장치에 연결한다. 2026-12-07 H-1f3a3c에서 추가했고 1c(다음·사제 선택)·1d1(조각 취득)·1d2(편집 따라가기)를 이었다.</remarks>
     public MetaEventHooks BuildMetaEventHooks()
     {
         HostSession session = _missionSession ?? throw new InvalidOperationException("메타 사건의 실제 Session 없음");
@@ -100,7 +100,7 @@ public sealed partial class ClientHostGame
             Valid = sid => sid > 0 && sid < (uint)session.Pool.Capacity,
             Select = (sid, force, activate) => session.SelectViaActiveSelection(sid, force, activate),
             Highlight = mode => { if (_nativeUserHighlight is null) throw new InvalidOperationException("메타 강조의 실제 선택 미설치"); _nativeUserHighlight.Highlight(mode); },
-            Follow = _ => throw new InvalidOperationException("메타 편집 owner 따라가기 미연결(R6)"),
+            Follow = sid => session.FollowObjectOwner(sid),
             Open = (_, _) => throw new InvalidOperationException("메타 객체 메뉴 미연결(R6)"),
             Project = (x, y) => { (float worldX, float worldY) = RawCameraView.ScreenToWorld(session.Gameplay.Camera.Snapshot, x, y); return (worldX, worldY); },
             OpenSail = (_, _) => throw new InvalidOperationException("메타 항해 메뉴 미연결(R6)"),
@@ -131,7 +131,7 @@ public sealed partial class ClientHostGame
                 Flags2 = sid => types[session.Pool.Slot(unchecked((int)sid))[10]].Flags2,
                 AssignOwner = (_, _) => throw new InvalidOperationException("메타 소유자 지정 미연결(R6)"),
                 CycleBridge = _ => throw new InvalidOperationException("메타 다리 순환 미연결(R6)"),
-                Follow = _ => throw new InvalidOperationException("메타 편집 owner 따라가기 미연결(R6)"),
+                Follow = sid => session.FollowObjectOwner(sid),
             },
             Tell = menuInput.ShowTell,
         };
