@@ -1,4 +1,5 @@
 // 실제 Game 메뉴 입력의 Guide 제어 사건을 원문 순서로 현재 Guide 수명에 연결한다.
+using System.Buffers.Binary;
 using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
@@ -17,6 +18,9 @@ public sealed partial class ClientHostGame
 
     /// <summary>실제 Game의 Guide가 소유한 지연 Fort/Zone 이미지다. Init이 만들기 전까지는 null이다.</summary>
     private MissionFortLoadRequest? _nativeGuideFortRequest;
+
+    /// <summary>실제 Game이 매 프레임 반복하는 현재 Guide 단계 몸체다. Begin 전에는 null이다.</summary>
+    private RawMissionGuide? _nativeGuideStages;
 
     /// <summary>같은 메뉴 입력의 Guide 제어 사건을 실제 Game 소유 Guide 분배에 연결한다.</summary>
     /// <remarks>
@@ -45,5 +49,38 @@ public sealed partial class ClientHostGame
                 Created = _ => PauseNativeGame(false),
             });
         menuInput.GuideCommand = input => (_nativeGuideOwner ?? throw new InvalidOperationException("Guide 명령의 실제 owner 미연결")).Dispatch(input);
+        // 원문 매 프레임의 Guide 현재 조회·대기 관문·단계 반복을 같은 순서로 잇는다.
+        // 근거: cpppj `UberGump.cpp` 523~547행의 guideHooks(current·pending·dialogsClear·stage·postpone·release·invalidStage)와
+        // `RawMissionGuide.Run`의 진행(현재→Flags&8 반납→대기 관문→Flags&1 전진→단계→6 종료) 순서다.
+        // 월드 접속 중 대기는 월드 설치(H-3)와 토큰 귀속을 함께 잇는다. 비튜토리얼 즉시 개시와 Start 몸체는 H-1f3b3b에서 잇는다.
+        _nativeGuideStages = new RawMissionGuide(OriginalEdition.Patch1078, new MissionGuideHooks
+        {
+            Current = () =>
+            {
+                var runtime = _nativeGuideOwner?.Runtime;
+                return runtime is { Guided: true } ? runtime.State : null;
+            },
+            Pending = () =>
+            {
+                uint next = BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span);
+                return (uint)((_nativeTransitions.Pending || next != 0) ? 1 : 0);
+            },
+            DialogsClear = () => _mainMenu is null || _mainMenu.Tree.LifeState.DialogCount == 0,
+            Stage = (state, sequence) => RunNativeGuideStage(sequence),
+            Postpone = _ =>
+            {
+                var gate = (_nativeGuideOwner?.Runtime ?? throw new InvalidOperationException("Guide 재지연의 실제 미션 없음")).Gate;
+                if (gate.NextStageSeconds != 0.0) gate.NextStageSeconds = (double)gate.DelaySeconds + _clientClock.GameTime.Value;
+            },
+            Release = () => (_nativeGuideOwner ?? throw new InvalidOperationException("Guide 단계 반복의 실제 owner 미연결")).Release(),
+            InvalidStage = () => throw new InvalidOperationException("Guide 현재 미션 순번0..6 위반"),
+        });
     }
+
+    /// <summary>같은 프레임의 실제 Guide 단계 반복을 메뉴 Tick 뒤·Fort/Meta Poll 앞에서 실행한다.</summary>
+    /// <remarks>
+    /// 사용법은 제품 프레임 입력에서 메뉴 Tick 다음에 한 번 부른다. 미션이 없으면 아무 것도 하지 않으며,
+    /// Init 뒤(LoadMissionFort·next7 예약)에는 대기 관문이 다음 단계 전진을 막고 재지연만 수행한다.
+    /// </remarks>
+    public void RunNativeGuideStages() => _nativeGuideStages?.Run();
 }
