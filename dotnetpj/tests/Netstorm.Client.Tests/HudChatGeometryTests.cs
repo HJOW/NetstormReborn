@@ -87,11 +87,12 @@ public sealed class HudChatGeometryTests
         GumpCreateNode? Node(uint token) => token switch { 1 => first, 6 => second, 2 => original, 7 => replacement, _ => null };
         var geometry = new HudChatGeometry(new() { Chat = token => Node(token) as HudChatNode, Node = Node, Current = () => current, Push = token => { trace.Add("push:" + token); current = 6; }, Attach = (token, x, y, parent, mode) => trace.Add("attach:" + Packed(token, Bits(x), Bits(y), parent, mode)) }); geometry.ToggleInputVisible(); Assert.Equal(0u, original.Flags); Assert.Equal(1u, replacement.Flags); Assert.Equal(new[] { "push:2", "attach:" + Packed(7, Bits(4), Bits(5), 0, 0) }, trace); current = 0; Assert.Equal(0u, geometry.InputVisible()); geometry.ToggleInputVisible(); Assert.Equal(2, trace.Count);
     }
-    /// <summary>뗌/다른키/표시중 Enter의 관문과 두장치의 선행 확인을 유지한다.</summary>
+    /// <summary>뗌/다른키(Esc 포함)/표시중 Enter의 관문과 두장치의 선행 확인을 유지한다.</summary>
+    /// <remarks>원문 DispatchChatInputKey는 문자 Enter(13) 눌림만 숨김 입력줄 열기로 소비하므로 Esc(27)은 열기로 쓰지 않는다. 1.168 실제 창 관측(채팅창 유지)과 일치한다. 2026-12-07 R5-4c3c3a용으로 Esc 관문을 고정했다.</remarks>
     [Fact]
     public void EnterKeyGuardsAndEffectOrder()
     {
-        Assert.False(HudChatGeometry.DispatchChatInputKey(new(InputCode.Release | 13, 0, 0), null, null, null)); Assert.False(HudChatGeometry.DispatchChatInputKey(new(12, 0, 0), null, null, null)); Assert.False(HudChatGeometry.DispatchChatInputKey(new(13, 0, 0), () => 1, null, null)); var effects = new List<string>(); Assert.Throws<InvalidOperationException>(() => HudChatGeometry.DispatchChatInputKey(new(13, 0, 0), () => 0, () => effects.Add("show"), null)); Assert.Empty(effects); Assert.True(HudChatGeometry.DispatchChatInputKey(new(InputCode.Shift | 13, 0, 0), () => 0, () => effects.Add("show"), () => effects.Add("open"))); Assert.Equal(new[] { "show", "open" }, effects);
+        Assert.False(HudChatGeometry.DispatchChatInputKey(new(InputCode.Release | 13, 0, 0), null, null, null)); Assert.False(HudChatGeometry.DispatchChatInputKey(new(12, 0, 0), null, null, null)); Assert.False(HudChatGeometry.DispatchChatInputKey(new(13, 0, 0), () => 1, null, null)); var effects = new List<string>(); Assert.Throws<InvalidOperationException>(() => HudChatGeometry.DispatchChatInputKey(new(13, 0, 0), () => 0, () => effects.Add("show"), null)); Assert.Empty(effects); Assert.True(HudChatGeometry.DispatchChatInputKey(new(InputCode.Shift | 13, 0, 0), () => 0, () => effects.Add("show"), () => effects.Add("open"))); Assert.Equal(new[] { "show", "open" }, effects); Assert.False(HudChatGeometry.DispatchChatInputKey(new(27, 0, 0), () => 0, () => effects.Add("show"), () => effects.Add("open"))); Assert.False(HudChatGeometry.DispatchChatInputKey(new(InputCode.Release | 27, 0, 0), () => 0, () => effects.Add("show"), () => effects.Add("open"))); Assert.Equal(new[] { "show", "open" }, effects);
     }
     /// <summary>프레임 요청은 정상 복귀 뒤0이며 예외에서 현재 부분 변경을 보존한다.</summary>
     [Fact]
