@@ -55,10 +55,16 @@ export class RawDudeRegular {
     #state;
     #hooks;
 
-    // 다른 판본/누락된 Run 배열을 첫 실행 전에 거부한다. (2026-11-08 WB04-E122)
+    // 다른 판본/누락된 Run 배열을 첫 실행 전에 거부한다. native=true면 장기 Native 결선으로 같은 현재 게임 난수 owner·공급원/순환/진단 전역을 공유한다. (2026-11-08 WB04-E122, 2026-12-08 WB04-E1829: 장기 Native 분기 추가)
     constructor(pool, frames, random, state, hooks = {}) {
         if (pool?.edition !== 'patch1078' || !frames || frames.length !== TYPE_COUNT || !state?.providers) throw new Error('Dude 정기 판본/프레임 연결 오류');
-        state.providers.items();
+        const native = Boolean(state?.native);
+        if (!native) {
+            state.providers.items();
+            if (!random || typeof random.next !== 'function') throw new Error('Dude 정기 판본/프레임 연결 오류');
+        } else {
+            if (typeof random !== 'function') throw new Error('Dude 정기 판본/프레임 연결 오류');
+        }
         this.#pool = pool;
         this.#frames = frames;
         this.#random = random;
@@ -69,10 +75,62 @@ export class RawDudeRegular {
     // 현재 Session 의 같은 풀 연결을 검증한다. (2026-11-08 WB04-E122)
     get pool() { return this.#pool; }
 
-    // 진단 모드(005e4794)가 비영인지 호출 시점에 읽는다. (2026-11-08 WB04-E122)
+    // 진단 모드(005e4794)가 비영인지 호출 시점에 읽는다. Native는 같은 현재 checking 뷰를 읽는다. (2026-11-08 WB04-E122)
     #checking() {
         const checking = this.#state.checking;
-        return typeof checking === 'function' ? checking() : checking;
+        if (typeof checking === 'function') {
+            const value = checking();
+            return typeof value === 'object' && value !== null && 'value' in value ? value.value : value;
+        }
+        if (checking && typeof checking === 'object' && 'value' in checking) return checking.value;
+        return checking;
+    }
+
+    // Native 분기 여부이다. 장기 저장소의 같은 현재 owner 결선에서만 참이다. (2026-12-08 WB04-E1829)
+    #native() { return Boolean(this.#state?.native); }
+
+    // Native는 같은 현재 게임 난수 owner를 소비 위치에서 조회한다. typed는 생성 때 받은 같은 객체를 쓴다. (2026-12-08 WB04-E1829)
+    #gameRandom() {
+        if (typeof this.#random === 'function') {
+            const current = this.#random();
+            if (!current || typeof current.next !== 'function') throw new Error('Dude의 같은 현재 게임 난수 미연결');
+            return current;
+        }
+        return this.#random;
+    }
+
+    // 원문 4558c0의 seed 저장이 DIV보다 먼저이며 Native 0범위는 한 번 소비 뒤 진단한다. (2026-12-08 WB04-E1829)
+    #randomNext(limit) {
+        const random = this.#gameRandom();
+        if (this.#native() && !limit) {
+            random.next(1);
+            throw new Error('Dude 원문 난수0범위 나눗셈');
+        }
+        return random.next(limit);
+    }
+
+    // Native 장기 주소(sharedPollEvent/sharedPathType)가 있으면 매 호출 현재 값을 읽는다. (2026-12-08 WB04-E1829)
+    #pollEvent() {
+        const state = this.#state;
+        if (state?.native && state?.sharedPollEvent) {
+            const shared = state.sharedPollEvent;
+            if (typeof shared === 'function') return shared() >>> 0;
+            if (shared && typeof shared === 'object' && 'value' in shared) return shared.value >>> 0;
+            return shared >>> 0;
+        }
+        return state.pollEvent >>> 0;
+    }
+
+    // Native 장기 주소가 있으면 매 호출 현재 경로 종류를 읽는다. (2026-12-08 WB04-E1829)
+    #pathType() {
+        const state = this.#state;
+        if (state?.native && state?.sharedPathType) {
+            const shared = state.sharedPathType;
+            if (typeof shared === 'function') return shared() >>> 0;
+            if (shared && typeof shared === 'object' && 'value' in shared) return shared.value >>> 0;
+            return shared >>> 0;
+        }
+        return state.pathType >>> 0;
     }
 
     // 가상 +5c = 450fa0 인 실제 부모만 이 분배에 들어온다. (2026-11-08 WB04-E122)
@@ -81,8 +139,9 @@ export class RawDudeRegular {
         return raw[10] === DUDE_TYPE && read(raw, 0) === DUDE_TABLE;
     }
 
-    // free 는 handle 의 원래 fallback 관문이 읽으므로 여기서 제거하지 않는다. 효과 뒤 현재 raw 를 다시 읽는다. (2026-11-08 WB04-E122)
+    // free 는 handle 의 원래 fallback 관문이 읽으므로 여기서 제거하지 않는다. 효과 뒤 현재 raw 를 다시 읽는다. Native는 원문 위치에서만 현재 필드를 읽어 SID/타입 범위 검사를 생략한다. 웹 Slot은 사본이므로 장기 Native는 물리 live 뷰를 쓴다. (2026-11-08 WB04-E122, 2026-12-08 WB04-E1829)
     #raw(sid) {
+        if (this.#native()) return this.#pool.physical(sid);
         if (sid < 5 || sid >= this.#pool.capacity) throw new RangeError('Dude 정기 SID 범위');
         const raw = this.#pool.slot(sid);
         if (raw[10] >= this.#frames.length) throw new RangeError('Dude 정기 현재 타입 범위');
@@ -95,15 +154,16 @@ export class RawDudeRegular {
         return { x: float(raw, 14), y: float(raw, 18) };
     }
 
-    // 4ad710 의 현재 signed side−A 이다(범위 진단은 기존 원본 프레임 조회를 재사용). (2026-11-08 WB04-E122)
+    // 4ad710 의 현재 signed side−A 이다(범위 진단은 기존 원본 프레임 조회를 재사용). Native는 현재 타입 물리 범위를 먼저 확인한다. (2026-11-08 WB04-E122, 2026-12-08 WB04-E1829)
     #stage(sid) {
         const raw = this.#raw(sid);
+        if (this.#native() && raw[10] >= this.#frames.length) throw new RangeError('Dude 현재 단계 TYPE 물리 범위');
         return pathDirection(this.#frames[raw[10]], read(raw, 36) | 0);
     }
 
-    // WORD task 와 BYTE 35 및 frame DWORD 의 이웃 바이트를 보존하며 원본 폭만 낮은 바이트부터 쓴다. (2026-11-08 WB04-E122)
+    // WORD task 와 BYTE 35 및 frame DWORD 의 이웃 바이트를 보존하며 원본 폭만 낮은 바이트부터 쓴다. Native는 실제 4ac220처럼 현재 슬롯에 직접 쓰고 다리면 표면 통지는 caller가 한다. 웹 Slot 사본이 아니라 물리 live 뷰에 쓴다. (2026-11-08 WB04-E122, 2026-12-08 WB04-E1829)
     #write(sid, offset, value, width) {
-        const raw = this.#pool.allocated(sid);
+        const raw = this.#native() ? this.#pool.physical(sid) : this.#pool.allocated(sid);
         // 원본 폭만 낮은 바이트부터 쓴다.
         for (let index = 0; index < width; index += 1) raw[offset + index] = ((value >>> 0) >>> (8 * index)) & 0xff;
     }
@@ -116,9 +176,30 @@ export class RawDudeRegular {
         return move(sid, need(this.#hooks.entrance)(target), quickly);
     }
 
-    // 451190: 난수 호출 순서를 바꾸지 않고 원본 공급자 active 목록의 현재 항목을 선택한다. 반환은 float 대기 시간이다. (2026-11-08 WB04-E122)
+    // 451190: 난수 호출 순서를 바꾸지 않고 원본 공급자 active 목록의 현재 항목을 선택한다. 반환은 float 대기 시간이다. Native는 실제 Storage/IDIV·SID 물리 범위를 쓴다. (2026-11-08 WB04-E122, 2026-12-08 WB04-E1829)
     wander(sid, count, quickly) {
         const state = this.#state;
+        if (this.#native()) {
+            if (!count || this.#randomNext(100) >= 10) {
+                const providers = state.providers;
+                const total = typeof providers.readCount === 'function' ? providers.readCount() >>> 0 : providers.items().length >>> 0;
+                if (total !== 0) {
+                    const step = this.#randomNext(1) + 1;
+                    const next = ((state.providerIndex >>> 0) + step) | 0;
+                    const divisor = total | 0;
+                    if (!divisor || (next === -2147483648 && divisor === -1)) throw new Error('Dude 원문 공급원 IDIV 범위');
+                    const index = next % divisor;
+                    state.providerIndex = index | 0;
+                    const storage = typeof providers.storage === 'function' ? providers.storage() : providers.items();
+                    if ((index | 0) < 0 || (index | 0) >= storage.length) throw new Error('Dude 현재 공급원 색인 물리 범위');
+                    const value = storage[index | 0] >>> 0;
+                    if (value >= this.#pool.capacity) throw new Error('Dude 현재 공급원 SID 물리 범위');
+                    if (this.moveTo(sid, value, quickly)) return 10;
+                }
+            }
+            need(this.#hooks.task)(sid, 0x5103, 0);
+            return fround(0.1);
+        }
         if (!count || this.#random.next(100) >= 10) {
             const providers = state.providers.items();
             if (providers.length) {
@@ -163,7 +244,7 @@ export class RawDudeRegular {
         return -1;
     }
 
-    // 451340: 원본의 fild→곱/합→float 저장과 unordered y 상한을 같은 순서로 처리한다. (2026-11-08 WB04-E122)
+    // 451340: 원본의 fild→곱/합→float 저장과 unordered y 상한을 같은 순서로 처리한다. Native는 Run 0 검사를 생략한다. (2026-11-08 WB04-E122, 2026-12-08 WB04-E1829)
     fall(sid, count) {
         const hooks = this.#hooks;
         if (this.#raw(sid)[11] & 2) return 0;
@@ -183,27 +264,28 @@ export class RawDudeRegular {
         const direction = this.#stage(sid);
         if (direction < 0 || direction > 15) throw new RangeError('Dude 낙하 단계 범위');
         const run = this.#frames[this.#raw(sid)[10]].run(0x41 + direction);
-        if (run.count <= 0) throw new RangeError('Dude 낙하 현재 Run 0');
-        const frame = (run.first + this.#random.next(run.count)) >>> 0;
+        if (!this.#native() && run.count <= 0) throw new RangeError('Dude 낙하 현재 Run 0');
+        const frame = (run.first + this.#randomNext(run.count >>> 0)) >>> 0;
         this.#write(sid, 36, frame, 4);
         need(hooks.pop)(sid, { x: point.x, y }, 0x40);
         return fround(0.05);
     }
 
-    // 450fa0: poll 우선·free/마스크 fallback·낙하 우선·경로 대기·task 쓰기 순서이다. 반환은 float 대기 시간(또는 payload)이다. (2026-11-08 WB04-E122)
+    // 450fa0: poll 우선·free/마스크 fallback·낙하 우선·경로 대기·task 쓰기 순서이다. 반환은 float 대기 시간(또는 payload)이다. Native는 TYPE70 선검사 없이 원문 위치에서 읽고 실제 WORD 쓰기를 쓴다. (2026-11-08 WB04-E122, 2026-12-08 WB04-E1829)
     handle(sid, event, count, payload) {
         const hooks = this.#hooks;
-        if (!this.handles(sid)) throw new Error('Dude 정기 실제 타입/가상 표 오류');
-        if (event === this.#state.pollEvent) return 0;
-        if ((this.#raw(sid)[11] & 1) || (event & 0xfff0) !== 0x5100) {
+        if (!this.#native() && !this.handles(sid)) throw new Error('Dude 정기 실제 타입/가상 표 오류');
+        if ((event >>> 0) === this.#pollEvent()) return 0;
+        if ((this.#raw(sid)[11] & 1) || ((event >>> 0) & 0xfff0) !== 0x5100) {
             if (this.#checking()) need(hooks.assertion)(399);
             return payload;
         }
         const signedCount = count | 0;
-        if (event !== 0x5105 && need(hooks.checkSpace)(sid)) return this.fall(sid, signedCount);
-        const path = need(hooks.findPath)(sid, this.#state.pathType);
-        if (path && count && event !== 0x5107) return payload;
-        this.#write(sid, 12, event, 2);
+        if ((event >>> 0) !== 0x5105 && need(hooks.checkSpace)(sid)) return this.fall(sid, signedCount);
+        const path = need(hooks.findPath)(sid, this.#pathType());
+        if (path && count && (event >>> 0) !== 0x5107) return payload;
+        if (this.#native()) need(hooks.setWord)(sid, event >>> 0);
+        else this.#write(sid, 12, event, 2);
         switch (event) {
         case 0x5101:
             need(hooks.assertion)(0x179);

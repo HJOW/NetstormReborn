@@ -116,7 +116,6 @@ import { RawCarrierFalling } from './raw-carrier-falling.js';
 import { runPriestRegular } from './raw-priest-regular.js';
 import { ContentPreviewFields, ContentPreviewProcess, RawContentPreviewProcess } from './raw-content-preview-process.js';
 import { RawFrameAdvance } from './raw-frame-advance.js';
-import { typeNumber } from '../assets/type-table.js';
 import { ManaBoltArrivalState, RawManaBoltArrival } from './raw-mana-bolt-arrival.js';
 import { ManaBoltRegularState, RawManaBoltRegular } from './raw-mana-bolt-regular.js';
 import { removeAttachedProcesses } from './raw-process-removal.js';
@@ -130,6 +129,10 @@ import { RawSurfaceLifecycle } from './raw-surface-lifecycle.js';
 import { RawOutpostLifecycle } from './raw-outpost-lifecycle.js';
 import { RawPlayerWorld } from './raw-player-world.js';
 import { RawDudeBehavior } from './raw-dude-behavior.js';
+import { RawDudeRegular } from './raw-dude-regular.js';
+import { RawDudeTask, makeDudeTaskHostHooks } from './raw-dude-task.js';
+import { RawWindFlyer } from './raw-wind-flyer.js';
+import { typeNumber, typeString } from '../assets/type-table.js';
 import { RawSunAviaryProcess, SunAviaryProcess } from './raw-sun-aviary-process.js';
 import { RawRainAviaryProcess, RainAviaryProcess } from './raw-rain-aviary-process.js';
 import { RawWindAviaryProcess, WindAviaryProcess, findAttachedProcess } from './raw-wind-aviary-process.js';
@@ -313,6 +316,17 @@ export class RawSurfaceStorage {
     // Carrier 정기(42a750)·시전 시간 표·내용물 미리보기 타이머의 장기 본문과 미부착 확보 객체다. (2026-12-08 WB04-E1827)
     #carrierRegular = null;
     #bombCastTimes = null;
+    // Dude 장기 정기/부모/작업 본문과 현재 이동 Runtime 대여이다. 순수 지면/task는 장기 저장소를 공유하고 큰 이동만 현재 Runtime을 빌린다. (2026-12-08 WB04-E1829)
+    #dudeRegular = null;
+    #dudeBehavior = null;
+    #dudeTask = null;
+    // 더스트 데빌(Wind) 장기 정기 본문과 현재 음향 장부·큰 공격 후단 대여이다. (2026-12-08 WB04-E1829)
+    #windFlyer = null;
+    #soundTypeFrames = null;
+    #soundFrame = 0;
+    #activeSounds = null;
+    #attackSoundNames = null;
+    #attackSound = null;
     // Bomb 정기(41e6a0)의 장기 본문, 현재 권한/소유자/패킷 헤더 상태, 확보한 400바이트 검색 배열 더미다. (2026-12-08 WB04-E1828)
     #bombRegular = null;
     #bombState = null;
@@ -1723,7 +1737,7 @@ export class RawSurfaceStorage {
         return this.#processes;
     }
 
-    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)와 주문 16개 VT(E1828)를 더했으며 나머지 파생 19개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827·E1828)
+    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)와 주문 16개 VT(E1828)와 Dude·Wind 2VT(E1829)를 더했으며 나머지 파생 17개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827·E1828·E1829)
     #handleDefaultRegular(sid, event, count, payload) {
         const raw = this.pool.slot(sid);
         const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
@@ -1731,6 +1745,8 @@ export class RawSurfaceStorage {
         // 힐/미티어(41f9d0)와 그라비테이션(41f760)은 같은 장기 Pool·Frame·Host 와 현재 표시/삭제를 사용한다. (2026-12-08 WB04-E1825)
         if (table === 0x502cf0 || table === 0x502db0) return handleHealBurstRegular(this.pool, this.frames, this.frame, this.processes.host, (object) => this.display.update(this.pool.slot(object), 0), (object, flags) => this.destroyAsset(object, flags), sid, count, payload);
         if (table === 0x502c38) return handleGravityBurstRegular(this.pool, this.frames, this.frame, this.processes.host, (object) => this.display.update(this.pool.slot(object), 0), (object, flags) => this.destroyAsset(object, flags), sid, count, payload);
+        // Dude(450fa0)는 같은 장기 Dude 상태/현재 이동·음향·난수 장부와 현재 World 대여를 사용한다. (2026-12-08 WB04-E1829)
+        if (table === 0x508cc8) return this.#getDudeRegular().handle(sid, event, count, payload);
         // 간헐천(485640)·너겟(485230)·오벨리스크(4622f0)는 같은 장기 현재 장치/난수/Damageable 부모를 사용한다. (2026-12-08 WB04-E1825)
         if (table === 0x50da88) return runNativeGeyserRegular(this.pool, this.types, sid, event, count, payload, (object, flags) => this.display.update(this.pool.slot(object), flags), (object, code, times, value) => this.#resourceDamageableRegular(object, code, times, value));
         if (table === 0x50dc30) return this.#getResourceNuggetRegular().handle(sid, event, count, payload);
@@ -1746,6 +1762,8 @@ export class RawSurfaceStorage {
         if (CARRIER_REGULAR_VTABLES.has(table)) return this.#getCarrierRegular().handle(sid, event, count, payload);
         if (table === 0x504198) return this.#balloonRegular(sid, event, count, payload);
         if (BOMB_REGULAR_VTABLES.has(table)) return this.#getBombRegular().handle(sid, event, count, payload);
+        // 더스트 데빌(45e8b0)은 같은 장기 풀·시각·권한·음향 장부와 현재 큰 후단을 사용한다. (2026-12-08 WB04-E1829)
+        if (table === 0x50a050) return this.#getWindFlyer().handle(sid, event, count, payload);
         if (table === 0x512208) return this.contentForms.damage(sid, count | 0, payload);
         if (DAMAGEABLE_REGULAR_VTABLES.has(table)) return this.#resourceDamageableRegular(sid, event, count, payload);
         if (BASE_REGULAR_VTABLES.has(table)) return payload;
@@ -1864,6 +1882,213 @@ export class RawSurfaceStorage {
             });
         }
         return this.#carrierRegular;
+    }
+
+    // Dude의 큰 이동(진입점·이동·이동 종류)만 현재 Runtime으로 빌린다. 순수 정기/지면/task는 장기 저장소를 공유한다. (2026-12-08 WB04-E1829)
+    bindDudeRuntime(runtime) {
+        return this.#bindFormRuntime('dude', runtime, 'Dude 실제 현재 이동 Runtime 대여 계약');
+    }
+
+    // 선택된 Dude 큰 이동을 실제 전체 owner pin 동안 함수 사본으로 호출한다. 문구는 원문 DudeCall과 같다. (2026-12-08 WB04-E1829)
+    #dudeCall(name, ...args) {
+        const current = this.#formRuntimes.get('dude')?.deref();
+        if (!current) throw new Error('Dude의 실제 현재 이동 Runtime 미연결');
+        const pin = current.pin;
+        if (typeof pin !== 'function') throw new Error('Dude의 실제 전체 pin 미연결');
+        const hold = pin();
+        if (!hold) throw new Error('Dude의 실제 전체 owner 반납');
+        const call = current[name];
+        if (typeof call !== 'function') throw new Error('Dude의 선택된 실제 이동 본문 미연결');
+        return call(...args);
+    }
+
+    // 원문 DudeAssert와 같은 식/파일/행으로 장기 공통 진단에 보고한다. (2026-12-08 WB04-E1829)
+    #dudeAssert(line) {
+        const expression = line === 0xde ? '!s.isDead() && !s.isFree()' : line === 0x127 ? 'walkSid' : line === 0x9c ? 'task == taskFALL' : '0';
+        this.assertDisplay(expression, '.\\Dude.cpp', line);
+    }
+
+    // Native 4ac220의 실제 WORD 저장 뒤 현재 다리면 표면 통지를 한다. 물리 live 뷰에 직접 쓴다. (2026-12-08 WB04-E1829)
+    #setDudeWord(sid, value) {
+        const raw = this.pool.physical(sid);
+        raw[12] = (value >>> 0) & 0xff;
+        raw[13] = ((value >>> 0) >>> 8) & 0xff;
+        if (this.pool.physical(sid)[10] === this.links.bridgeType) this.building.notifySurface(sid);
+    }
+
+    // 같은 Host의 masked Regular/현재 시각/WORD를 장기로 제공하는 Dude 작업 예약기이다. (2026-12-08 WB04-E1829)
+    #getDudeTask() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('Dude task의 실제 Native 장치 미연결');
+        if (!this.#dudeTask) {
+            const hooks = makeDudeTaskHostHooks(this.pool, this.processes.host, {
+                notifySurface: (sid) => this.building.notifySurface(sid),
+                assertion: () => this.#dudeAssert(0x9c),
+            });
+            this.#dudeTask = new RawDudeTask(this.pool, { clock: this.processes.state, bridgeType: this.links.bridgeType }, hooks);
+        }
+        return this.#dudeTask;
+    }
+
+    // 같은 지도/작업/종속을 기존 실제 부모에 연결하는 Dude 부모이다. (2026-12-08 WB04-E1829)
+    #getDudeBehavior() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('Dude 부모의 실제 Native 장치 미연결');
+        if (!this.#dudeBehavior) {
+            this.#dudeBehavior = new RawDudeBehavior(this.pool, this.spots, { checking: () => this.checking(), population: this.sidLists.dudes }, {
+                task: (sid, event, delay) => this.#getDudeTask().set(sid, event, delay),
+                movementType: (type) => this.#dudeCall('movementType', type),
+                find: (sid, type, index, remove) => new RawContainedLookup(this.pool, (target, flags) => this.destroyAsset(target, flags)).find(sid, type, index, remove),
+                destroy: (sid, flags) => this.destroyAsset(sid, flags),
+                basePostDestroy: (sid, flags) => this.commonDeletion.postDestroy(sid, flags),
+                assertion: (line) => this.#dudeAssert(line),
+            });
+        }
+        return this.#dudeBehavior;
+    }
+
+    // 원문 450fa0과 각 순수 하위가 같은 현재 TYPE/난수/공급원/순환 값을 사용하는 장기 Dude 정기이다. (2026-12-08 WB04-E1829)
+    #getDudeRegular() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('Dude 정기의 실제 Native 장치 미연결');
+        if (!this.#dudeRegular) {
+            const state = {};
+            Object.defineProperty(state, 'checking', { get: () => this.checking() });
+            Object.defineProperty(state, 'providers', { get: () => this.sidLists.providers });
+            Object.defineProperty(state, 'providerIndex', { get: () => this.#gameAux.dudeProviderIndex, set: (value) => { this.#gameAux.dudeProviderIndex = value | 0; } });
+            state.native = true;
+            state.sharedPollEvent = { get value() { return 0; } };
+            // 장기 Native는 같은 GameAux 주소를 매 호출 읽는다. 값 객체가 아니라 getter로 공유한다.
+            Object.defineProperty(state.sharedPollEvent, 'value', { get: () => this.#gameAux.damageRegularEvent });
+            state.sharedPathType = { get value() { return 0; } };
+            Object.defineProperty(state.sharedPathType, 'value', { get: () => this.#gameAux.dudePathType });
+            this.#dudeRegular = new RawDudeRegular(this.pool, this.frames, () => {
+                const read = this.#resourceDevices?.random;
+                if (typeof read !== 'function') throw new Error('Dude의 같은 현재 게임 난수 미연결');
+                return read();
+            }, state, {
+                checkSpace: (sid) => this.#getDudeBehavior().checkSpace(sid),
+                findPath: (sid, type) => new RawContainedLookup(this.pool, (target, flags) => this.destroyAsset(target, flags)).find(sid, type, 0, false),
+                task: (sid, event, delay) => this.#getDudeTask().set(sid, event, delay),
+                nearestResidence: (sid) => {
+                    const raw = this.pool.slot(sid);
+                    const owner = raw[34];
+                    const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+                    const x = view.getFloat32(14, true);
+                    const y = view.getFloat32(18, true);
+                    let best = Math.fround(9999);
+                    let result = 0;
+                    for (const number of this.sidLists.residences.items()) {
+                        if (!number || number >= this.pool.capacity) throw new RangeError('Dude notice 거주 구역 SID 오류');
+                        const candidate = this.pool.slot(number);
+                        if (candidate[34] !== owner) continue;
+                        const cview = new DataView(candidate.buffer, candidate.byteOffset, candidate.byteLength);
+                        const dx = x - cview.getFloat32(14, true);
+                        const dy = y - cview.getFloat32(18, true);
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        if (distance < best) {
+                            best = Math.fround(distance);
+                            result = number;
+                        }
+                    }
+                    return result;
+                },
+                entrance: (target) => this.#dudeCall('entrance', target),
+                move: (sid, point, quickly) => this.#dudeCall('move', sid, point, quickly),
+                setFrame: (sid, frame, flags) => this.frame.set(sid, frame, flags),
+                unpop: (sid, flags) => this.unpopAsset(sid, flags),
+                pop: (sid, point, flags) => this.popAsset(sid, point.x, point.y, flags),
+                destroy: (sid, flags) => this.destroyAsset(sid, flags),
+                assertion: (line) => this.#dudeAssert(line),
+                setWord: (sid, word) => this.#setDudeWord(sid, word),
+            });
+        }
+        return this.#dudeRegular;
+    }
+
+    // 현재 큰 공격 효과만 약하게 빌린다. 순수 장기 상태/본문은 초기화하지 않는다. (2026-12-08 WB04-E1829)
+    bindAttackRuntime(runtime) {
+        return this.#bindFormRuntime('attack', runtime, '아크/애시드 실제 후단 대여 중복/누락');
+    }
+
+    // 선택된 큰 공격 효과를 실제 전체 owner pin 동안 함수 사본으로 호출한다. 문구는 원문 AttackCall과 같다. (2026-12-08 WB04-E1829)
+    #attackCall(name, ...args) {
+        const current = this.#formRuntimes.get('attack')?.deref();
+        if (!current) throw new Error('아크/애시드의 실제 현재 Runtime 미연결');
+        const pin = current.pin;
+        if (typeof pin !== 'function') throw new Error('아크/애시드의 실제 전체 pin 미연결');
+        const hold = pin();
+        if (!hold) throw new Error('아크/애시드의 실제 전체 owner 반납');
+        const call = current[name];
+        if (typeof call !== 'function') throw new Error('아크/애시드의 선택된 큰 본문 미연결');
+        return call(...args);
+    }
+
+    // 첫 Session 전에 같은 실제 이름표 정체성과 위치 소리 장치만 결합한다. 현재 TYPE 토큰은 최초 한 번만 적재한다. (2026-12-08 WB04-E1829)
+    bindAttackSound(names, sound) {
+        if (!this.usesNativeTransmissionDevices() || !this.#source || typeof this.#source.types !== 'function' || typeof sound !== 'function' || !names || typeof names.lookup !== 'function' || (this.#attackSoundNames && this.#attackSoundNames !== names)) throw new TypeError('장기 공격 소리의 실제 이름표/장치 불일치');
+        if (!this.#attackSoundNames) {
+            const tokens = new Uint32Array(this.types.length);
+            for (const asset of this.#source.types()) {
+                const name = typeString(asset.definition, 'activeSound');
+                tokens[asset.block + 70] = name ? names.lookup(name) : 0;
+            }
+            this.#activeSounds = tokens;
+            this.#attackSoundNames = names;
+        }
+        this.#attackSound = sound;
+    }
+
+    // 원문 TYPE+6c의 현재 토큰을 같은 장기 Wind 본문에 즉시 반영한다. (2026-12-08 WB04-E1829)
+    #getActiveSounds() {
+        if (!this.#attackSoundNames || !this.#activeSounds || this.#activeSounds.length !== this.types.length) throw new Error('장기 공격 소리의 실제 TYPE 토큰 미연결');
+        return this.#activeSounds;
+    }
+
+    // 실제 4d4d40은 현재 source TYPE를 선택된 반환 지점에서 다시 읽는다. (2026-12-08 WB04-E1829)
+    #attackDamageRate(source, target) {
+        const sourceType = this.pool.slot(source)[10];
+        const targetType = this.pool.slot(target)[10];
+        const sourceRecord = this.types[sourceType];
+        const targetRecord = this.types[targetType];
+        if (sourceRecord.useAirDamage && (targetRecord.flags2 & 0x120000)) return sourceRecord.airDamagePerSecond;
+        return sourceRecord.damagePerSecond;
+    }
+
+    // 장기 소리 장부의 같은 TYPE+1f0/현재 프레임 주소를 World 대여와 관계없이 유지한다. (2026-12-08 WB04-E1829)
+    #getSoundTypeFrames() {
+        if (!this.#soundTypeFrames || this.#soundTypeFrames.length !== this.types.length) this.#soundTypeFrames = new Uint32Array(this.types.length);
+        return this.#soundTypeFrames;
+    }
+
+    // 같은 풀·시각·권한·음향 장부를 사용하는 장기 더스트 데빌 정기이다. (2026-12-08 WB04-E1829)
+    #getWindFlyer() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('더스트 데빌의 장기 Native 장치 미연결');
+        if (!this.#windFlyer) {
+            const readWord = (raw, at) => (raw[at] | (raw[at + 1] << 8) | (raw[at + 2] << 16) | (raw[at + 3] << 24)) >>> 0;
+            this.#windFlyer = new RawWindFlyer(this.pool, this.hash, this.types, this.#getSoundTypeFrames(), this.#getActiveSounds(), { now: () => this.processes.state.now, boss: () => this.#authority.boss, frame: () => this.#soundFrame }, {
+                runCount: (sid) => {
+                    const raw = this.pool.slot(sid);
+                    const current = readWord(raw, 36) | 0;
+                    const table = this.frames[raw[10]];
+                    if (current < 0 || current >= table.codes.length) throw new RangeError('더스트 데빌 현재 글자 프레임 범위');
+                    return table.run(String.fromCharCode(table.codes[current].side)).count;
+                },
+                assertion: (line) => {
+                    if (line !== 0xa4 && line !== 0x19e) throw new Error(`더스트 데빌 다른 원문 진단 ${line}`);
+                    this.assertDisplay(line === 0xa4 ? 'parent->getHead() != 0' : 'period == WIND_FLYER_ATTACK_TIME', line === 0xa4 ? '\\Ns\\O\\Baseprocess.cpp' : '\\Ns\\O\\Flyer.cpp', line);
+                },
+                damageable: (sid, event, count, payload) => this.#resourceDamageableRegular(sid, event, count, payload),
+                destroy: (sid, flags) => this.destroyAsset(sid, flags),
+                sound: (x, y, token) => {
+                    const play = this.#attackSound;
+                    if (typeof play !== 'function') throw new Error('더스트 데빌 실제 위치 소리 미연결');
+                    play(x, y, token);
+                },
+                mayTarget: (source, target) => this.#attackCall('mayTarget', source, target),
+                damageRate: (source, target) => this.#attackDamageRate(source, target),
+                damage: (target, amount, owner, source) => this.#attackCall('damage', target, amount, owner, source),
+                weaken: (sid) => this.damageablePost.weaken(sid),
+            });
+        }
+        return this.#windFlyer;
     }
 
     // 내용물 미리보기 타이머의 미부착 24바이트를 한 개만 확보한다. 첫 사용에 본문(현재 시각/소리 TYPE/부착/만료 삭제/머리 Form 진단)을 만들며 부착은 같은 확보 객체에 대해서만 허용한다. (2026-12-08 WB04-E1827)
