@@ -199,6 +199,7 @@ public sealed partial class ClientHostGame
         }
         _nativeBattleLoginState = null;
         _nativeBattleClockSynchronization = null;
+        _nativeMissionFortClockSynchronization = null;
         _nativeBattleUsesTextAddress = false;
         ClearNativeUserSelectionOwner();
     }

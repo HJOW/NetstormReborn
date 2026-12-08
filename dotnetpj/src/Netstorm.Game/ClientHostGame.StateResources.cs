@@ -92,6 +92,7 @@ public sealed partial class ClientHostGame
         _missionSession = null;
         _nativeBattleLoginState = null;
         _nativeBattleClockSynchronization = null;
+        _nativeMissionFortClockSynchronization = null;
         _nativeBattleUsesTextAddress = false;
         CloseNativeLoadingUi();
         ClearNativeUserSelectionOwner();

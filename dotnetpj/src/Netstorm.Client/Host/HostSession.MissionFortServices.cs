@@ -35,6 +35,11 @@ public sealed partial class HostSession
     /// <remarks>2026-12-08 1.917에서 추가했다.</remarks>
     private string? _missionFortFileName;
 
+    /// <summary>첫 읽기에서 고른 논리 요새 이름이다. 상태 13의 미설치 Fort 다시 읽기가 같은 선택자로 다시 고른다.</summary>
+    /// <remarks>2026-12-08 1.952에서 R6 SL-9d1 미설치 Fort 읽기 제품 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 93~96행의 <c>Reload</c>는 현재 선택기로 다시 고른다.</remarks>
+    private string? _missionFortLogical;
+
     /// <summary>묶은 미션 Fort 선택·읽기 장치다. 없으면 첫 읽기를 거부한다.</summary>
     /// <remarks>2026-12-08 1.917에서 추가했다.</remarks>
     public HostSessionMissionFortServices? MissionFortServices => _missionFortServices;
@@ -46,6 +51,11 @@ public sealed partial class HostSession
     /// <summary>첫 읽기에서 선택한 실제 파일 경로다. 읽기 전 조회는 거부한다.</summary>
     /// <remarks>2026-12-08 1.917에서 추가했다.</remarks>
     public string MissionFortFileName => _missionFortFileName ?? throw new InvalidOperationException("미션 Fort 첫 읽기 미완료");
+
+    /// <summary>첫 읽기에서 고른 논리 요새 이름이다. 읽기 전 조회는 거부한다.</summary>
+    /// <remarks>2026-12-08 1.952에서 R6 SL-9d1 미설치 Fort 읽기 제품 결선용으로 추가했다.
+    /// 상태 13의 <c>LoadCurrentFort</c>가 같은 선택자로 다시 고를 때 쓴다.</remarks>
+    public string MissionFortLogical => _missionFortLogical ?? throw new InvalidOperationException("미션 Fort 첫 읽기 미완료");
 
     /// <summary>선택한 논리 요새의 실제 Fort 파일 이미지를 읽어 세션에 보관한다.</summary>
     /// <param name="logicalFort">선택할 논리 요새 이름이다.</param>
@@ -70,6 +80,36 @@ public sealed partial class HostSession
         // 성공한 읽기의 원문과 실제 경로를 이후 단계용으로 보관한다
         _missionFortImage = image;
         _missionFortFileName = selection.FileName;
+        _missionFortLogical = logicalFort;
         return new MissionFortSourceImage { Image = image, FileName = selection.FileName };
+    }
+
+    /// <summary>상태 13의 미설치 Fort 다시 읽기가 같은 선택자로 다시 고른 실제 선택이다.</summary>
+    /// <returns>첫 읽기와 같은 논리 요새의 현재 파일 선택이다.</returns>
+    /// <remarks>2026-12-08 1.952에서 R6 SL-9d1 미설치 Fort 읽기 제품 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 93~94행의 <c>Reload</c> 앞부분(다시 선택·빈 이름 거부)이다.
+    /// 읽기는 호출자(<c>ClientHostGame.ReloadNativeMissionFort</c>)가 실제 파일 장치로 수행하며 여기서는 선택만 다시 한다.</remarks>
+    public MissionFortFileSelection MissionFortReloadSelection()
+    {
+        // 묶음·첫 읽기 없이 다시 선택하지 않는다
+        HostSessionMissionFortServices services = _missionFortServices ?? throw new InvalidOperationException("미션 Fort 선택 장치 미연결");
+        string logical = _missionFortLogical ?? throw new InvalidOperationException("미션 Fort 첫 읽기 미완료");
+        MissionFortFileSelection selection = services.FileSelect(logical);
+        if (string.IsNullOrEmpty(selection.FileName))
+        {
+            throw new InvalidDataException("미션 Fort 다시 선택의 실제 파일 이름 누락");
+        }
+
+        return selection;
+    }
+
+    /// <summary>미션 Fort 다시 읽기의 실제 서명 검사가 쓰는 현재 signed TYPE 개수다.</summary>
+    /// <returns>지형 Pop 장치의 현재 TYPE 개수다.</returns>
+    /// <remarks>2026-12-08 1.952에서 R6 SL-9d1 미설치 Fort 읽기 제품 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 89행의 <c>typeCount</c>(<c>s.core.types.size()</c>)다.
+    /// 세션 지형 Pop 장치와 같은 인스턴스의 개수를 그대로 쓴다.</remarks>
+    public int MissionFortTypeCount()
+    {
+        return (_terrainPopTypes ?? throw new InvalidOperationException("미션 Fort 다시 읽기의 실제 TYPE 미연결")).Count;
     }
 }

@@ -438,4 +438,121 @@ public sealed class ClientHostGameMissionFortConnectedTests
         InvalidOperationException attachError = Assert.Throws<InvalidOperationException>(() => hooks.AttachCommander!(99u));
         Assert.Contains("시계 보정 미설치", attachError.Message);
     }
+
+    /// <summary>제품 Fort 읽기를 채우면 같은 선택기 다시 선택으로 다시 읽고 13이 14로 전진한다.</summary>
+    [Fact]
+    public void FillFortHookReloadsWithProductDevices()
+    {
+        var scene = new Scene();
+        using var transport = scene.MakeTransport();
+        scene.Subscribers.MySubscriber.Value = 1u;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        session.PrepareMissionFortImage("TheWarBegins");
+        session.InstallMissionFortLoginZone(ZoneHooks(transport), 6799u, OwnedRequest());
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        session.InstallMissionFortTemplate(table);
+        using HostMissionRuntime runtime = HostMissionRuntime.Create(session, storage);
+        using (scene.Game.PinCurrentRuntime(session))
+        {
+            session.BindCampaignTransport(transport, runtime);
+        }
+
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+        scene.Game.Authority.Server = false;
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        // 채우기 전 미설치 Fort 읽기는 명시 실패로 둔다
+        Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(hooks.LoadCurrentFort!).Message);
+
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+        game.FillNativeMissionFortConnectedUiHooks(hooks);
+        game.FillNativeMissionFortConnectedServerHooks(session, hooks);
+        game.InstallNativeMissionFortLoginClockSync(session);
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        game.FillNativeMissionFortConnectedFortHooks(session, hooks);
+
+        // 같은 논리 요새·TYPE 개수를 제품 장치로 다시 읽는다
+        Assert.Equal("TheWarBegins", session.MissionFortLogical);
+        Assert.True(session.MissionFortTypeCount() > 0);
+        Assert.True(hooks.FortAvailable!(session.MissionPlayer.TemplateOwner));
+        hooks.LoadCurrentFort!();
+        Assert.True(hooks.FortAvailable!(session.MissionPlayer.TemplateOwner));
+
+        uint attached = uint.MaxValue;
+        var productAttach = hooks.AttachCommander!;
+        hooks.AttachCommander = token => { attached = token; productAttach(token); };
+        uint touched = uint.MaxValue;
+        bool timer = false;
+        bool inputMode = false;
+        hooks.TouchFort = owner => touched = owner;
+        hooks.LoginTimer = start => timer = start;
+        hooks.InputMode = value => inputMode = !value;
+        Assert.True(session.RunMissionFortConnectedState(hooks));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.Equal(hooks.ServerConnection!(), attached);
+        Assert.Equal(session.MissionPlayer.TemplateOwner, touched);
+        Assert.True(timer);
+        Assert.True(inputMode);
+        Assert.False(game.NativeMissionLoadingOpen());
+    }
+
+    /// <summary>세션·묶음 없이 Fort 읽기 결선을 잇지 않고 반납 뒤 Commander는 거부된다.</summary>
+    [Fact]
+    public void FillFortRequiresSessionAndReleaseClearsSync()
+    {
+        var scene = new Scene();
+        using var transport = scene.MakeTransport();
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        Assert.Throws<ArgumentNullException>(() => game.FillNativeMissionFortConnectedFortHooks(null!, hooks));
+        Assert.Throws<ArgumentNullException>(() => game.FillNativeMissionFortConnectedFortHooks(session, null!));
+
+        // 첫 읽기 전 다시 선택은 제품 경계로 거부된다
+        Assert.Throws<InvalidOperationException>(session.MissionFortReloadSelection);
+        // 지형 Pop 장치는 NewSession에서 이미 연결돼 TYPE 개수를 읽는다
+        Assert.True(session.MissionFortTypeCount() > 0);
+
+        // Zone 꼬리 설치·반납 뒤 Commander 호출은 시계 보정 경계로 거부된다
+        session.PrepareMissionFortImage("TheWarBegins");
+        session.InstallMissionFortLoginZone(ZoneHooks(transport), 6799u, OwnedRequest());
+        using HostMissionRuntime runtime = HostMissionRuntime.Create(session, storage);
+        using (scene.Game.PinCurrentRuntime(session))
+        {
+            session.BindCampaignTransport(transport, runtime);
+        }
+
+        game.InstallNativeMissionFortLoginClockSync(session);
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        game.FillNativeMissionFortConnectedFortHooks(session, hooks);
+        // 제품 Fort 읽기는 첫 읽기와 같은 선택기로 다시 읽는다
+        Assert.Equal("TheWarBegins", session.MissionFortLogical);
+        Assert.Equal(session.MissionFortFileName, session.MissionFortReloadSelection().FileName);
+        game.ReleaseNativeMissionFortLoginClockSync();
+        Assert.Contains("시계 보정 미설치", Assert.Throws<InvalidOperationException>(() => hooks.AttachCommander!(99u)).Message);
+        // 반납 뒤 다시 설치하면 같은 owner를 보관한다
+        game.InstallNativeMissionFortLoginClockSync(session);
+        object? sync = typeof(ClientHostGame).GetField("_nativeMissionFortClockSynchronization", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.NotNull(sync);
+    }
 }

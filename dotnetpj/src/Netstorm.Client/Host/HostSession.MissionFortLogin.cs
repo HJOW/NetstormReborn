@@ -476,7 +476,7 @@ public sealed partial class HostSession
         _missionFortTemplateInstalled = true;
     }
 
-    /// <summary>상태 13의 세션 실제 장치 묶음을 만든다. 게임 UI·타이머·Commander·미션 갱신은 호출자가 공급한다.</summary>
+    /// <summary>상태 13의 세션 실제 장치 묶음을 만든다. 게임 UI·타이머·Commander·미션 갱신·Fort 읽기는 호출자가 공급한다.</summary>
     /// <param name="gameSeconds">Core에 쓸 실제 게임 시각이다. 제품은 표면 시계를 쓴다.</param>
     /// <param name="battleByte">Core에 쓸 실제 전투 바이트다. 제품은 State 바이트를 쓴다.</param>
     /// <returns>세션 실제 4종(Fort 존재·Core·주소·열림)과 호출자 공급 9종의 묶음이다.</returns>
@@ -486,6 +486,7 @@ public sealed partial class HostSession
     /// 진행창·UI 모드·Fort 갱신 3종은 <c>ClientHostGame.FillNativeMissionFortConnectedUiHooks</c>(1.949)에서 제품 장치로 채운다.
     /// 서버 연결 1종은 <c>ClientHostGame.FillNativeMissionFortConnectedServerHooks</c>(1.950)에서 같은 세션 수송으로 채운다.
     /// Commander 1종은 <c>ClientHostGame.FillNativeMissionFortConnectedCommanderHooks</c>(1.951)에서 같은 Zone 꼬리 시계 보정으로 채운다.
+    /// 미설치 Fort 읽기 1종은 <c>ClientHostGame.FillNativeMissionFortConnectedFortHooks</c>(1.952)에서 같은 선택기 다시 선택과 실제 파일 장치로 채운다.
     /// 미션 중 <c>NotifyPlayerTemplateState</c>는 원문 진단(<c>InMissionSave</c>)으로 거부되므로 미션 갱신은 별도 몸체에서 잇는다.
     /// 근거: 일반 전투의 <c>ClientHostGame.BattleLoginClient.cs</c> 82~86행 묶음이다.</remarks>
     public HostSessionMissionFortConnectedHooks BuildMissionFortConnectedHooks(double gameSeconds, byte battleByte)
@@ -497,7 +498,7 @@ public sealed partial class HostSession
             ServerConnection = () => throw new InvalidOperationException("미션 상태 13의 실제 서버 연결 미연결(R6)"),
             AttachCommander = _ => throw new InvalidOperationException("미션 상태 13의 실제 Commander 미연결(R6)"),
             FortAvailable = owner => owner < 9 && BinaryPrimitives.ReadUInt32LittleEndian(WorldTemplates.AsSpan(checked((int)owner) * 20, 4)) != 0u,
-            LoadCurrentFort = () => throw new InvalidOperationException("미션 상태 13의 미설치 Fort 파일 읽기 미연결(R11)"),
+            LoadCurrentFort = () => throw new InvalidOperationException("미션 상태 13의 미설치 Fort 파일 읽기 미연결(R6)"),
             FortCore = CurrentPlayerTemplateState,
             LocalAddress = () => (_campaignTransport ?? throw new InvalidOperationException("미션 로그인 실제 수송 미연결")).Address(9),
             TouchFort = _ => throw new InvalidOperationException("미션 상태 13의 실제 미션 갱신 미연결(R6)"),
