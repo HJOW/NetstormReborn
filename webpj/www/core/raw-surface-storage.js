@@ -384,6 +384,9 @@ export class RawSurfaceStorage {
     #bombRegular = null;
     #bombState = null;
     #bombSearchMemory = [];
+    #bombSpawns = null;
+    #bombSpawnsLoaded = false;
+    // 현재 TYPE의 spawns를 최초 로드 뒤 같은 저장소에 유지하여 Session별 속성 사본을 만들지 않는다. (2026-12-09 WB04-E1837)
     #contentPreviewLogic = null;
     #pendingContentPreview = null;
     // 현재 동맹 조회와 같은 펜스 공간/표식/차폐막/재생성/수명 실행기다.
@@ -2806,6 +2809,32 @@ export class RawSurfaceStorage {
 
     // 확보한 400바이트 검색 배열의 현재 개수이다. 누락 후단/예외 뒤 해제 여부를 진단한다. (2026-12-08 WB04-E1828)
     get bombSearchReservations() { return this.#bombSearchMemory.length; }
+
+    // 현재 TYPE의 spawns를 최초 로드 뒤 같은 저장소에 유지하여 Session별 속성 사본을 만들지 않는다. (2026-12-09 WB04-E1837)
+    bombSpawns() {
+        if (!this.usesNativeTransmissionDevices() || this.pool.edition !== 'patch1078' || !this.#source || this.types.length !== 188) throw new Error('장기 Bomb의 같은 실제 spawns TYPE owner 미연결');
+        if (!this.#bombSpawns) this.#bombSpawns = new Int32Array(this.types.length);
+        if (!this.#bombSpawnsLoaded) {
+            for (const asset of this.#source.types()) {
+                const count = typeNumber(asset.definition, 'spawns') ?? 0;
+                const type = asset.block + 70;
+                if (type >= this.#bombSpawns.length || !Number.isFinite(count) || count < -2147483648 || count > 2147483647) throw new RangeError('장기 Bomb 현재 spawns TYPE/정수 범위');
+                this.#bombSpawns[type] = Math.trunc(count);
+            }
+            this.#bombSpawnsLoaded = true;
+        }
+        return this.#bombSpawns;
+    }
+
+    // Native Session이 같은 장기 주문 본문을 빌린다. typed Session은 지역 본문을 소유한다. (2026-12-09 WB04-E1837)
+    get bombRegular() { return this.#getBombRegular(); }
+
+    // 같은 호출별 mutable 버퍼를 현재 Native Player/Source 방송 장치에 직접 전달한다. (2026-12-09 WB04-E1837)
+    broadcastAssetPacket(packet) {
+        const send = this.#transmissionDevices?.broadcast;
+        if (typeof send !== 'function') throw new Error('장기 건설의 실제 Native mutable 방송 미연결');
+        send(packet);
+    }
 
     // 사제(494580)의 사건 선택이다. 601 삭제와 그 밖의 Carrier 부모는 같은 장기 본문이고 602~605 고유 후단만 현재 World 의 실제 owner 를 pin 한 채 함수 사본으로 호출한다. (2026-12-08 WB04-E1827)
     #priestRegular(sid, event, count, payload) {

@@ -30,7 +30,9 @@ export class RawCampaignSessionMeltdown {
             find: (x, y, radius, list) => { this.#live(); o.meltdown.find(x, y, radius, list); },
             send: (target, packet) => { this.#live(); if (typeof o.services.carrierRequest !== 'function') throw new Error('Meltdown 실제 로컬 요청 전송 미설치'); o.services.carrierRequest(target, packet); },
             broadcast: (packet) => {
-                this.#live(); if (o.world.storage.usesNativeTransmissionDevices?.()) throw new Error('Native 장기 Meltdown 방송은 4D-8에서 연결');
+                this.#live();
+                // Native는 같은 호출별 mutable 버퍼를 현재 Native 방송 장치에 직접 넘긴다. (2026-12-09 WB04-E1837)
+                if (o.world.storage.usesNativeTransmissionDevices?.() ?? false) { o.world.storage.broadcastAssetPacket(packet); return; }
                 // 실제 연결이 있는 비로컬 참가자가 있을 때만 패킷 길이를 확정한다.
                 for (let owner = 1; owner < 9; owner += 1) {
                     if ((o.players[owner * 180 + 0x50] & 1) && o.services.battlePeers[owner] && owner !== o.playerState.battleOwner) { RawMeltdown.finalizePacket(packet, true); break; }

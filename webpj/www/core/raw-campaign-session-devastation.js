@@ -90,13 +90,17 @@ export class RawCampaignSessionDevastation {
         const o = this.#owner, c = o.core;
         if (this.#disposed || !this.#ready || this.#summonsStarted || !o.windAviary || o.windSpell || o.manoSpell) throw new Error('Session 소환 주문 설치 순서 오류');
         this.#summonsStarted = true;
-        if (o.world.storage.usesNativeTransmissionDevices?.()) throw new Error('Native 장기 주문 spawns는 4D-8에서 연결');
-        o.windSpellCounts = new Int32Array(c.types.length);
-        // 실제 자산 block의 현재 spawns를 같은 TYPE 저장소에 채운다.
-        for (const asset of o.assets.game.types()) {
-            const type = 70 + asset.block, count = typeNumber(asset.definition, 'spawns') ?? 0;
-            if (type < 0 || type >= o.windSpellCounts.length || !Number.isFinite(count) || count < -2147483648 || count > 2147483647) throw new RangeError('소환 주문 spawns TYPE/값 범위');
-            o.windSpellCounts[type] = Math.trunc(count);
+        const native = o.world.storage.usesNativeTransmissionDevices?.() ?? false;
+        // Native는 장기 현재 spawns를 빌리고 typed만 실제 자산 표를 소유한다. (2026-12-09 WB04-E1837)
+        if (native) o.windSpellCounts = o.world.storage.bombSpawns();
+        else {
+            o.windSpellCounts = new Int32Array(c.types.length);
+            // 실제 자산 block의 현재 spawns를 같은 TYPE 저장소에 채운다.
+            for (const asset of o.assets.game.types()) {
+                const type = 70 + asset.block, count = typeNumber(asset.definition, 'spawns') ?? 0;
+                if (type < 0 || type >= o.windSpellCounts.length || !Number.isFinite(count) || count < -2147483648 || count > 2147483647) throw new RangeError('소환 주문 spawns TYPE/값 범위');
+                o.windSpellCounts[type] = Math.trunc(count);
+            }
         }
         o.windSpellState.counts = o.windSpellCounts;
         const summons = {
@@ -252,7 +256,8 @@ export class RawCampaignSessionDevastation {
         const o = this.#owner, c = o.core;
         if (this.#disposed || !this.#activationReady || this.#regularStarted || o.devastationRegular) throw new Error('Session 주문 정기 설치 순서 오류');
         this.#regularStarted = true;
-        if (o.world.storage.usesNativeTransmissionDevices?.()) throw new Error('Native 장기 주문 정기는 4D-8에서 연결');
+        // Native는 장기 주문 본문을 빌리고 typed만 지역 정기와 현재 검색·방송 효과를 소유한다. (2026-12-09 WB04-E1837)
+        if (o.world.storage.usesNativeTransmissionDevices?.() ?? false) { o.devastationRegular = o.world.storage.bombRegular; this.#regularReady = true; return; }
         const hooks = {
             notice: (carrier, count, event) => { this.#live(); o.flare.spawn(carrier, count | 0, event); },
             frame: (sid, frame, flags) => { this.#live(); c.frame.set(sid, frame | 0, flags); },

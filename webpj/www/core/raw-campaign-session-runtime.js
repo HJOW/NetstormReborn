@@ -110,11 +110,13 @@ export class RawCampaignSessionRuntime {
         for (let index = 0; index < o.alliances.length; index += 1) dais.alliances[index] = o.alliances[index] | 0;
     }
 
-    // 독립 typed 주문은 각 실제 효과 앞에서 현재 권한/소유자와 동맹 값 사본을 공급한다.
+    // 독립 typed 주문은 각 실제 효과 앞에서 현재 권한/소유자와 동맹 값 사본을 공급한다. Native 정기는 같은 현재 주소를 직접 읽는다. (2026-12-09 WB04-E1837)
     prepareDevastation() {
         this.#live(); const o = this.#owner; const s = o.state; const boss = s.assetState.readBoss() ? 1 : 0;
-        s.devastationTargetState.boss = s.devastationBlastState.boss = s.devastationEffectState.boss = s.devastationRegularState.boss = boss;
-        s.devastationRegularState.localOwner = o.playerState.battleOwner;
+        if (!(o.world.storage.usesNativeTransmissionDevices?.() ?? false)) {
+            s.devastationTargetState.boss = s.devastationBlastState.boss = s.devastationEffectState.boss = s.devastationRegularState.boss = boss;
+            s.devastationRegularState.localOwner = o.playerState.battleOwner;
+        }
         s.devastationBlastState.alliances.set(o.alliances);
     }
 

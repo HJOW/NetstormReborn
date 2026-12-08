@@ -572,10 +572,11 @@ export class RawCampaignSessionMotionRuntime {
     bindPathTransmission() {
         this.#live(); const o = this.#owner, c = o.core;
         if (!this.aiRuntimeHooks || this.pathTransmission) throw new Error('Session 경로 송신 설치 순서 오류');
-        if (o.world.storage.usesNativeTransmissionDevices?.()) throw new Error('Session Native 경로 송신 장기 헤더 미연결');
+        const native = o.world.storage.usesNativeTransmissionDevices?.() ?? false;
         const send = (length) => {
             this.#live();
             if (!Number.isInteger(length) || length <= 0 || length > this.pathBuffer.length) throw new RangeError('세션 Path 송신 길이 오류');
+            if (native) { o.world.storage.broadcastProcessForm(length); return; }
             if (typeof o.services.pathPacket !== 'function') throw new Error('세션 Path 실제 송신 미연결');
             o.services.pathPacket(this.pathBuffer.subarray(0, length));
         };
