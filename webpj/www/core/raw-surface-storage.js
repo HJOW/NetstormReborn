@@ -139,6 +139,9 @@ import { RawWindAviaryProcess, WindAviaryProcess, findAttachedProcess } from './
 import { RawForcefieldRegular, ForcefieldRegularState } from './raw-forcefield-lifecycle.js';
 import { runRuneRegular, runDaisHandle, runAltarRegular, AltarSacrificeState } from './raw-ritual-regular.js';
 import { runVortexRegular, AssetRegularState } from './raw-asset-regular.js';
+import { runResidenceRegular, runResidenceDudeSpawn } from './raw-residence-regular.js';
+import { runFactoryRegular } from './raw-factory-regular.js';
+import { rawPathSurfaceAt } from './raw-path-surface.js';
 import { RawTempleRitual } from './raw-temple-ritual.js';
 import { RawSquidFinder } from './raw-squid-finder.js';
 import { hasScheduledBridgeFall } from './squid-process.js';
@@ -177,6 +180,12 @@ const CARRIER_REGULAR_VTABLES = new Set([0x503d80, 0x503e50, 0x503f20, 0x503ff0,
 // 보호 PE 의 실제 +5c=41e6a0 인 주문(Bomb) 16VT 이다. 각각의 자격/효과가 연결된 표만 장기 Bomb 정기로 분배한다. (2026-12-08 WB04-E1828)
 const BOMB_REGULAR_VTABLES = new Set([0x503188, 0x5026a0, 0x502778, 0x502840, 0x502908, 0x502b70, 0x5029d0, 0x502aa8, 0x5030c0, 0x502448, 0x502370, 0x502510, 0x5025d8, 0x502e68, 0x502f30, 0x502ff8]);
 // 보호 PE 의 실제 의식 4VT(룬·제단·보호막·다이스)이다. 같은 장기 의식 부모로 분배한다. (2026-12-08 WB04-E1830)
+// 보호 PE 의 실제 거주 구역(Residence) 1VT이다. 같은 장기 거주 부모로 분배한다. (2026-12-08 WB04-E1831)
+const RESIDENCE_REGULAR_VTABLES = new Set([0x50f540]);
+// 보호 PE 의 실제 Factory 2VT(워크샾·아웃포스트)이다. 같은 장기 Factory 부모로 분배한다. (2026-12-08 WB04-E1831)
+const FACTORY_REGULAR_VTABLES = new Set([0x509148, 0x509210]);
+// 보호 PE 의 실제 Player 1VT다. 같은 장기 Player 전역/Host로 분배한다. (2026-12-08 WB04-E1831)
+const PLAYER_REGULAR_VTABLES = new Set([0x50ee08]);
 const RITUAL_REGULAR_VTABLES = new Set([0x5075d8, 0x5076b8, 0x507770, 0x507950]);
 // 보호 PE 의 실제 신전 4VT이다. 공통 4dc220/thunk 를 같은 장기 현재 본문에 분배한다. (2026-12-08 WB04-E1830)
 const VORTEX_REGULAR_VTABLES = new Set([0x5196f0, 0x5197a8, 0x519860, 0x519918]);
@@ -343,6 +352,13 @@ export class RawSurfaceStorage {
     // 신전(Vortex) 장기 정기 상태와 현재 신전 장치/Runtime 대여이다. (2026-12-08 WB04-E1830)
     #vortexState = null;
     #vortexDevices = null;
+    // 거주 구역(Residence) 장기 정기 본문의 현재 지형/테마 장치와 장식 조사 최대 횟수이다. (2026-12-08 WB04-E1831)
+    #residenceTerrain = null;
+    #residenceTheme = null;
+    #residenceMaximumScan = 0;
+    // Player 장기 정기 본문의 현재 전역과 실제 Regular 확보 메모리이다. (2026-12-08 WB04-E1831)
+    #playerRegularState = null;
+    #playerRegularReservation = null;
     // Bomb 정기(41e6a0)의 장기 본문, 현재 권한/소유자/패킷 헤더 상태, 확보한 400바이트 검색 배열 더미다. (2026-12-08 WB04-E1828)
     #bombRegular = null;
     #bombState = null;
@@ -1758,7 +1774,7 @@ export class RawSurfaceStorage {
         return this.#processes;
     }
 
-    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)와 주문 16개 VT(E1828)와 Dude·Wind 2VT(E1829)와 의식·신전 8VT(E1830: 의식 4종·신전 4종)를 더했으며 나머지 파생 9개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827·E1828·E1829·E1830)
+    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)와 주문 16개 VT(E1828)와 Dude·Wind 2VT(E1829)와 의식·신전 8VT(E1830: 의식 4종·신전 4종)와 거주·Factory·Player 4VT(E1831: 거주 1종·Factory 2종·Player 1종)를 더했으며 나머지 파생 5개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827·E1828·E1829·E1830·E1831)
     #handleDefaultRegular(sid, event, count, payload) {
         const raw = this.pool.slot(sid);
         const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
@@ -1777,6 +1793,9 @@ export class RawSurfaceStorage {
         if (table === 0x509810) return this.manaRegular.run(sid, event, count);
         // 의식 4VT(룬·제단·보호막·다이스)는 같은 장기 의식 부모·현재 장치와 현재 World 대여를 사용한다. (2026-12-08 WB04-E1830)
         if (RITUAL_REGULAR_VTABLES.has(table)) return this.#ritualRegular(sid, event, count, payload);
+        // 거주 구역(Residence) 1VT·Factory 2VT는 같은 장기 거주/Factory 부모·현재 장치와 현재 World 대여를 사용한다. (2026-12-08 WB04-E1831)
+        if (RESIDENCE_REGULAR_VTABLES.has(table)) return this.#residenceRegular(sid, event, count, payload);
+        if (FACTORY_REGULAR_VTABLES.has(table)) return this.#factoryRegular(sid, event, count, payload);
         if (table === 0x509758) return this.#impactRegular(sid, event, count, payload);
         if (table === 0x50b570) return this.#discRegular(sid, payload);
         if (table === 0x50a820 || table === 0x50a8e8) return this.#decorationRegular(sid, event, count, payload);
@@ -1784,6 +1803,8 @@ export class RawSurfaceStorage {
         if (VORTEX_REGULAR_VTABLES.has(table)) return this.#vortexRegular(sid, event, count, payload);
         // 사제(494580)와 Carrier 직접 6VT(42a750)·클라우드 플로터(42af60)는 같은 장기 Carrier 부모를 공유한다. 큰 이동/낙하/고유 후단만 현재 World 대여가 필요하다. (2026-12-08 WB04-E1827)
         if (table === 0x50f210) return this.#priestRegular(sid, event, count, payload);
+        // Player 1VT는 같은 장기 Player 전역·Host와 선택된 현재 Template 대여를 사용한다. (2026-12-08 WB04-E1831)
+        if (PLAYER_REGULAR_VTABLES.has(table)) return this.#playerRegular(sid, event, count, payload);
         if (CARRIER_REGULAR_VTABLES.has(table)) return this.#getCarrierRegular().handle(sid, event, count, payload);
         if (table === 0x504198) return this.#balloonRegular(sid, event, count, payload);
         if (BOMB_REGULAR_VTABLES.has(table)) return this.#getBombRegular().handle(sid, event, count, payload);
@@ -2327,6 +2348,187 @@ export class RawSurfaceStorage {
             descend: (x, y) => this.#vortexCall('descend', x, y),
         };
         return runVortexRegular(this.pool, this.frames, state, hooks, devices, (parent, code, times, value) => this.#resourceDamageableRegular(parent, code, times, value), sid, event, count, payload);
+    }
+
+    // 첫 메뉴 전 실제 현재 지형/테마 장치만 결합한다. 게임 상태·난수는 초기화하지 않는다. (2026-12-08 WB04-E1831)
+    bindResidenceDevices(terrain, theme) {
+        if (!this.usesNativeTransmissionDevices() || !terrain || typeof terrain !== 'object' || typeof theme !== 'function' || this.#residenceTerrain || this.#residenceTheme) throw new TypeError('거주 구역의 실제 최초 장치 계약');
+        this.#residenceTerrain = terrain;
+        this.#residenceTheme = theme;
+    }
+
+    // Fort 전용 Dude 생성 효과만 현재 World 수명으로 빌린다. 장기 상태·장식 본문은 초기화하지 않는다. (2026-12-08 WB04-E1831)
+    bindResidenceRuntime(runtime) {
+        return this.#bindFormRuntime('residence', runtime, '거주 구역 현재 Runtime 대여 계약');
+    }
+
+    // 선택된 Dude 생성 효과를 실제 전체 owner pin 동안 함수 사본으로 호출한다. 문구는 원문 ResidenceCall과 같다. (2026-12-08 WB04-E1831)
+    #residenceCall(name, ...args) {
+        const current = this.#formRuntimes.get('residence')?.deref();
+        if (!current) throw new Error('거주 구역 Dude의 실제 현재 Runtime 미연결');
+        const pin = current.pin;
+        if (typeof pin !== 'function') throw new Error('거주 구역 Dude의 실제 전체 pin 미연결');
+        const hold = pin();
+        if (!hold) throw new Error('거주 구역 Dude의 실제 전체 owner 반납');
+        const call = current[name];
+        if (typeof call !== 'function') throw new Error('거주 구역 Dude의 선택된 실제 본문 미연결');
+        return call(...args);
+    }
+
+    // 거주 구역(Residence) 1VT의 같은 장기 본문을 현재 주민/장식/지면 장치와 Fort 전용 Dude 부모에 연결한다. (2026-12-08 WB04-E1831)
+    #residenceRegular(sid, event, count, payload) {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('거주 구역의 실제 Native 장치 미연결');
+        const hooks = {
+            random: () => {
+                const get = this.#resourceDevices?.random;
+                if (typeof get !== 'function') throw new Error('거주 구역 같은 현재 난수 미연결');
+                return get();
+            },
+            notify: (parent) => { this.building.notifySurface(parent); },
+            frame: (parent, value, flags) => this.frame.set(parent, value, flags),
+            surface: (x, y) => rawPathSurfaceAt(this.hash, x, y),
+            owner: (parent, owner) => { this.setAssetOwner(parent, owner); },
+            element: (temple) => this.types[this.pool.slot(temple)[10]].theme,
+            themeMode: () => {
+                const get = this.#residenceTheme;
+                if (typeof get !== 'function') throw new Error('거주 구역 현재 테마 장치 미연결');
+                return get();
+            },
+            decorationType: () => {
+                const terrain = this.#residenceTerrain;
+                if (!terrain) throw new Error('거주 구역 현재 지형 TYPE owner 미연결');
+                return terrain.fringeType;
+            },
+            recordScan: (scanned) => { if (this.#residenceMaximumScan <= scanned) this.#residenceMaximumScan = scanned; },
+            dude: (parent) => {
+                const effects = {
+                    entrance: (source) => this.#residenceCall('entrance', source),
+                    spawn: (x, y, owner) => this.#residenceCall('spawn', x, y, owner),
+                    task: (born, code, delay) => { this.#residenceCall('task', born, code, delay); },
+                    assertion: () => { this.assertDisplay('srcSid', '.\\Dude.cpp', 0x1b5); },
+                };
+                runResidenceDudeSpawn(this.pool, this.ownerMode.fort, this.sidLists.dudes, this.sidLists.providers, parent, effects);
+            },
+        };
+        return runResidenceRegular(this.pool, this.hash, this.types, this.frames, this.sidLists.temples, sid, event, count, payload, hooks);
+    }
+
+    // 현재 World의 큰 Factory 후단(업그레이드 그림 begin·완료 finish·상위 플레어 flare)만 약하게 빌린다. 난수/프레임/권한은 재설정하지 않는다. (2026-12-08 WB04-E1831)
+    bindFactoryRegularRuntime(runtime) {
+        return this.#bindFormRuntime('factory', runtime, 'Factory 현재 큰 후단 대여 중복/누락');
+    }
+
+    // 선택된 큰 Factory 후단을 실제 전체 owner pin 동안 함수 사본으로 호출한다. 문구는 원문 FactoryCall과 같다. (2026-12-08 WB04-E1831)
+    #factoryCall(name, ...args) {
+        const current = this.#formRuntimes.get('factory')?.deref();
+        if (!current) throw new Error('Factory의 실제 현재 큰 Runtime 미연결');
+        const pin = current.pin;
+        if (typeof pin !== 'function') throw new Error('Factory의 실제 전체 pin 미연결');
+        const hold = pin();
+        if (!hold) throw new Error('Factory의 실제 전체 owner 반납');
+        const call = current[name];
+        if (typeof call !== 'function') throw new Error('Factory의 선택된 실제 큰 본문 미연결');
+        return call(...args);
+    }
+
+    // 현재 레벨의 글자 구간(TYPE+130/+170)을 읽는다. 범위를 벗어난 레벨은 원문과 같은 문구로 거부한다. (2026-12-08 WB04-E1831)
+    #factoryLetterRun(parent, level) {
+        if (level < 0 || level >= 16) throw new RangeError('Factory의 현재 상태 프레임 물리 범위');
+        return this.frames[this.pool.slot(parent)[10]].run(String.fromCharCode(65 + level));
+    }
+
+    // Factory 2VT의 같은 장기 본문을 현재 레벨/프레임/난수와 선택된 큰 업그레이드 효과에 연결한다. (2026-12-08 WB04-E1831)
+    #factoryRegular(sid, event, count, payload) {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('Factory의 실제 Native 장치 미연결');
+        const hooks = {
+            level: (parent) => this.fortSaveVirtual.level(parent) | 0,
+            firstFrame: (parent, level) => this.#factoryLetterRun(parent, level).first,
+            frameCount: (parent, level) => this.#factoryLetterRun(parent, level).count,
+            random: (limit) => {
+                const get = this.#resourceDevices?.random;
+                if (typeof get !== 'function') throw new Error('Factory의 실제 같은 게임 난수 미연결');
+                const random = get();
+                if (!limit) { random.next(1); throw new Error('Factory 원문 난수0범위 나눗셈'); }
+                return random.next(limit >>> 0);
+            },
+            frame: (parent, value, flags) => this.frame.set(parent, value, flags),
+            advance: (parent, delta, flags) => { new RawFrameAdvance(this.pool, this.frames, this.frame).advance(parent, delta, flags); },
+            begin: (parent, value) => { this.#factoryCall('begin', parent, value); },
+            finish: (parent) => this.#factoryCall('finish', parent),
+            flare: (parent, number, code) => { this.#factoryCall('flare', parent, number, code); },
+            damageable: (parent, code, times, value) => this.#resourceDamageableRegular(parent, code, times, value),
+        };
+        return runFactoryRegular(this.pool, sid, event, count, payload, hooks);
+    }
+
+    // 첫 메뉴 전 같은 Client의 현재 Player 두 owner 주소만 결합한다. 값·모드는 초기화하지 않는다. (2026-12-08 WB04-E1831)
+    bindPlayerRegularState(state) {
+        if (!this.usesNativeTransmissionDevices() || !state || typeof state !== 'object' || this.#playerRegularState) throw new TypeError('Player 정기의 실제 최초 현재 전역 계약');
+        this.#playerRegularState = state;
+    }
+
+    // 같은 현재 Template 후단 대여만 갱신한다. 장기 정기를 재생성하지 않는다. (2026-12-08 WB04-E1831)
+    bindPlayerRegularRuntime(runtime) {
+        return this.#bindFormRuntime('player', runtime, 'Player 정기의 실제 Template 대여 중복/누락');
+    }
+
+    // 원문 new28 한 개의 실제 확보 실패를 보존한다. 성공 상수를 쓰지 않는다. (2026-12-08 WB04-E1831)
+    #reservePlayerRegular() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('Player 예약의 Native 장치 미연결');
+        if (this.#playerRegularReservation) throw new Error('Player 실제 Regular 확보 중첩');
+        this.#playerRegularReservation = new RegularProcess(0, 0);
+        return true;
+    }
+
+    // 같은 확보 메모리에 Regular를 구성하고 현재 Host에 부착한다. 부착 뒤 현재 시각은 Host가 쓴다. (2026-12-08 WB04-E1831)
+    #constructPlayerRegular(sid, event, payload) {
+        if (!this.#playerRegularReservation) throw new Error('Player 실제 Regular 생성 전 확보 누락');
+        const process = this.#playerRegularReservation;
+        this.#playerRegularReservation = null;
+        process.initializeDetached(event, payload);
+        const attached = this.processes.host.attachRegular(process, sid);
+        if (!attached) throw new Error('Player 실제 Regular 부착 실패');
+    }
+
+    // Player 1VT의 같은 장기 본문을 현재 두 owner·전투 모드와 실제 로그/예약/Template 장치에 연결한다. (2026-12-08 WB04-E1831)
+    #playerRegular(sid, event, count, payload) {
+        if (!this.usesNativeTransmissionDevices() || !this.#playerRegularState) throw new Error('Player 정기의 실제 현재 전역 미연결');
+        const raw = this.pool.slot(sid);
+        const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+        if (table !== 0x50ee08) throw new Error('다른 Player 정기 가상 표');
+        const state = this.#playerRegularState;
+        if (raw[34] !== state.battleOwner || !count) return payload;
+        if (event === 1) {
+            this.traceGraph(29, 'SORE LOSER TEST: ');
+            if (this.ownerMode.battle) {
+                this.traceGraph(29, 'STARTING.\n');
+                if (this.#reservePlayerRegular()) this.#constructPlayerRegular(sid, 2, 60.0);
+                return 0.0;
+            }
+            this.traceGraph(29, 'NOT STARTING YET.\n');
+            return payload;
+        }
+        if (event === 2) {
+            if (this.ownerMode.battle) {
+                const current = this.#formRuntimes.get('player')?.deref();
+                if (!current) throw new Error('Player 정기의 실제 현재 Template Runtime 미연결');
+                const pin = current.pin;
+                if (typeof pin !== 'function') throw new Error('Player Template의 실제 전체 Runtime pin 미연결');
+                const hold = pin();
+                if (!hold) throw new Error('Player Template의 실제 전체 Runtime owner 반납');
+                const read = current.state;
+                if (typeof read !== 'function') throw new Error('Player 정기의 실제 현재 State getter 미연결');
+                const bytes = read(state.templateOwner);
+                if (!bytes || bytes.length === 0) throw new RangeError('Player 실제Template State BYTE 누락');
+                bytes[0] |= 4;
+                const changed = current.changed;
+                if (typeof changed !== 'function') throw new Error('Player 정기의 실제 현재 Template Notify 미연결');
+                changed(state.templateOwner);
+            }
+            return 0.0;
+        }
+        this.assertDisplay('0', '\\Ns\\O\\Player.cpp', 0x41d);
+        return payload;
     }
 
     // 내용물 미리보기 타이머의 미부착 24바이트를 한 개만 확보한다. 첫 사용에 본문(현재 시각/소리 TYPE/부착/만료 삭제/머리 Form 진단)을 만들며 부착은 같은 확보 객체에 대해서만 허용한다. (2026-12-08 WB04-E1827)
