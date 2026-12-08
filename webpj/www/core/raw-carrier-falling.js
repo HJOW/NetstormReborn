@@ -100,17 +100,25 @@ export class RawCarrierFalling {
 
     // 4225b0: 거의 올림의 signed 좌표 범위 뒤 현재 다리 프레임 코드의 flags & 0x20 을 반환한다. (2026-11-08 WB04-E73)
     needsEscape(x, y) {
+        return RawCarrierFalling.needsEscapeIn(this.#pool, this.#types, this.#frames, this.#surface, x, y);
+    }
+
+    // 낙하 기록(Player/훅) 없이 현재 풀·TYPE·프레임·hash0 표면 머리만으로 같은 위험 칸 판정을 한다. 장기 저장소의 Carrier 정기(0x492)가 사용한다. 크기 검사는 구성 때와 같다. (2026-12-08 WB04-E1827)
+    static needsEscapeIn(pool, types, frames, surface, x, y) {
+        if (!Array.isArray(types) || types.length !== TYPE_COUNT || !Array.isArray(frames) || frames.length !== TYPE_COUNT || !(surface instanceof Uint16Array) || surface.length !== SURFACE_COUNT) {
+            throw new TypeError('Carrier 현재 위험 칸 표 범위 오류');
+        }
         const ix = cell(x);
         const iy = cell(y);
         if (ix < 0 || iy < 0 || ix >= WORLD_CELLS || iy >= WORLD_CELLS) return 0;
-        const sid = this.#surface[iy * WORLD_CELLS + ix];
+        const sid = surface[iy * WORLD_CELLS + ix];
         if (!sid) return 0;
-        const raw = this.#pool.slot(sid);
+        const raw = pool.slot(sid);
         const type = raw[TYPE_OFFSET];
-        if (type >= this.#types.length) throw new RangeError('캐리어 다리 TYPE 오류');
-        if (!(this.#types[type].flags2 & BRIDGE_GENUS)) return 0;
+        if (type >= types.length) throw new RangeError('캐리어 다리 TYPE 오류');
+        if (!(types[type].flags2 & BRIDGE_GENUS)) return 0;
         const frame = read(raw, FRAME_OFFSET);
-        const codes = this.#frames[type].codes;
+        const codes = frames[type].codes;
         if (frame >= codes.length) throw new RangeError('캐리어 다리 프레임 코드 범위 오류');
         return codes[frame].flags & ESCAPE_FLAG;
     }

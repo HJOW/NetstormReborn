@@ -110,6 +110,12 @@ import { RawFlare } from './raw-flare.js';
 import { RawGunImpact } from './raw-gun-impact.js';
 import { RawDiscRegular } from './raw-disc-regular.js';
 import { runDecorationRegular } from './raw-decoration-regular.js';
+import { RawCarrierRegular } from './raw-carrier-regular.js';
+import { RawCarrierFalling } from './raw-carrier-falling.js';
+import { runPriestRegular } from './raw-priest-regular.js';
+import { ContentPreviewFields, ContentPreviewProcess, RawContentPreviewProcess } from './raw-content-preview-process.js';
+import { RawFrameAdvance } from './raw-frame-advance.js';
+import { typeNumber } from '../assets/type-table.js';
 import { ManaBoltArrivalState, RawManaBoltArrival } from './raw-mana-bolt-arrival.js';
 import { ManaBoltRegularState, RawManaBoltRegular } from './raw-mana-bolt-regular.js';
 import { removeAttachedProcesses } from './raw-process-removal.js';
@@ -157,6 +163,8 @@ const PRIEST_OWNER_COUNT = 9;
 const BASE_REGULAR_VTABLES = new Set([0x501dd0, 0x503360, 0x506d98, 0x506e50, 0x506f08, 0x5070c0, 0x5092d0, 0x509388, 0x509b98, 0x50c3b0, 0x50c9f0, 0x50db78, 0x50eb98, 0x512098, 0x512110, 0x512188]);
 // 현재 VT의 +5c가 실제 Damageable 44b900인 14개 표다. 파생 전용 본문은 이 부모의 성공 반환으로 가리지 않는다. (2026-12-07 WB04-E1824)
 const DAMAGEABLE_REGULAR_VTABLES = new Set([0x501ea0, 0x509930, 0x5099e8, 0x509aa0, 0x50a1e8, 0x50a388, 0x50b6e8, 0x50b7c0, 0x50b888, 0x50b9b8, 0x50bad0, 0x50e940, 0x50ea08, 0x50ead0]);
+// 보호 PE 의 실제 +5c=42a750 인 Carrier 직접 6VT(골렘·벌룬 등)이다. 클라우드 플로터(0x504198)와 사제(0x50f210)는 각자 전용 정기를 거쳐 같은 Carrier 부모로 들어간다. (2026-12-08 WB04-E1827)
+const CARRIER_REGULAR_VTABLES = new Set([0x503d80, 0x503e50, 0x503f20, 0x503ff0, 0x5040c0, 0x50e568]);
 
 // 증빙 객체를 이 모듈 밖에서 만들지 못하게 하는 비공개 표식이다(C++ 의 private Use 생성자). (2026-11-11 WB04-E298)
 const TOKEN = Symbol('RawSurfaceStorage lease');
@@ -299,6 +307,11 @@ export class RawSurfaceStorage {
     #flyerPre = null;
     #geyserLifetime = null;
     #balloonBody = null;
+    // Carrier 정기(42a750)·시전 시간 표·내용물 미리보기 타이머의 장기 본문과 미부착 확보 객체다. (2026-12-08 WB04-E1827)
+    #carrierRegular = null;
+    #bombCastTimes = null;
+    #contentPreviewLogic = null;
+    #pendingContentPreview = null;
     // 현재 동맹 조회와 같은 펜스 공간/표식/차폐막/재생성/수명 실행기다.
     #fenceAlliances = null;
     #fenceNeighbors = null;
@@ -1703,7 +1716,7 @@ export class RawSurfaceStorage {
         return this.#processes;
     }
 
-    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)를 더했으며 나머지 파생 43개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826)
+    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)를 더했으며 나머지 파생 35개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827)
     #handleDefaultRegular(sid, event, count, payload) {
         const raw = this.pool.slot(sid);
         const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
@@ -1721,6 +1734,10 @@ export class RawSurfaceStorage {
         if (table === 0x509758) return this.#impactRegular(sid, event, count, payload);
         if (table === 0x50b570) return this.#discRegular(sid, payload);
         if (table === 0x50a820 || table === 0x50a8e8) return this.#decorationRegular(sid, event, count, payload);
+        // 사제(494580)와 Carrier 직접 6VT(42a750)·클라우드 플로터(42af60)는 같은 장기 Carrier 부모를 공유한다. 큰 이동/낙하/고유 후단만 현재 World 대여가 필요하다. (2026-12-08 WB04-E1827)
+        if (table === 0x50f210) return this.#priestRegular(sid, event, count, payload);
+        if (CARRIER_REGULAR_VTABLES.has(table)) return this.#getCarrierRegular().handle(sid, event, count, payload);
+        if (table === 0x504198) return this.#balloonRegular(sid, event, count, payload);
         if (table === 0x512208) return this.contentForms.damage(sid, count | 0, payload);
         if (DAMAGEABLE_REGULAR_VTABLES.has(table)) return this.#resourceDamageableRegular(sid, event, count, payload);
         if (BASE_REGULAR_VTABLES.has(table)) return payload;
@@ -1757,6 +1774,134 @@ export class RawSurfaceStorage {
         if (!this.#buriedRandom) throw new Error('오벨리스크의 실제 장기 난수 owner 미결합');
         if (!this.#buriedRegular) this.#buriedRegular = new RawBuriedRegular(this.pool, this.frames, this.frame, this.#buriedRandom);
         return this.#buriedRegular;
+    }
+
+    // 최초 자산 로딩의 TYPE+1b8(casttime) 188칸이다. 번호 70부터 자산 block 순서로 한 번만 채우고 Session/World 교체에서는 같은 현재 값을 공유한다. Bomb 정기도 같은 표를 쓴다. (2026-12-08 WB04-E1827)
+    #getBombCastTimes() {
+        if (!this.usesNativeTransmissionDevices() || !this.#source || typeof this.#source.types !== 'function') throw new Error('장기 Bomb의 같은 실제 TYPE 자산 owner 미연결');
+        if (!this.#bombCastTimes) {
+            const times = new Int32Array(this.types.length);
+            for (const asset of this.#source.types()) {
+                const cast = typeNumber(asset.definition, 'casttime') ?? 0;
+                const type = asset.block + 70;
+                if (type >= times.length || !Number.isFinite(cast) || cast < -2147483648 || cast > 2147483647) throw new RangeError('장기 Bomb 현재 casttime TYPE/정수 범위');
+                times[type] = Math.trunc(cast);
+            }
+            this.#bombCastTimes = times;
+        }
+        return this.#bombCastTimes;
+    }
+
+    // 현재 World의 큰 Carrier 후단(회피/낙하/이동 종류/경로/전용 소유자)을 약하게 빌린다. 두 번째 대여는 앞의 것이 살아 있는 한 거부하며 반환 release 는 자기 대여만 푼다. (2026-12-08 WB04-E1827)
+    bindCarrierRuntime(runtime) {
+        return this.#bindFormRuntime('carrier', runtime, 'Carrier 실제 후단 대여 중복/누락');
+    }
+
+    // 현재 World의 사제 고유 정기(602~605)를 약하게 빌린다. 의미는 bindCarrierRuntime 과 같다. (2026-12-08 WB04-E1827)
+    bindPriestRuntime(runtime) {
+        return this.#bindFormRuntime('priest', runtime, '사제 실제 현재 후단 대여 중복/누락');
+    }
+
+    // 선택된 큰 후단을 살아 있는 대여에서 꺼내 실제 전체 owner pin 을 호출 동안 보유한 채 함수 사본으로 호출한다. 문구는 원문 CarrierCall 과 같다. (2026-12-08 WB04-E1827)
+    #carrierCall(name, ...args) {
+        const current = this.#formRuntimes.get('carrier')?.deref();
+        if (!current) throw new Error('Carrier의 현재 실제 큰 Runtime 미연결');
+        const pin = current.pin;
+        if (typeof pin !== 'function') throw new Error('선택된 큰 후단의 실제 전체 Runtime pin 미연결');
+        const owner = pin();
+        if (!owner) throw new Error('선택된 큰 후단의 실제 전체 Runtime owner 반납');
+        const call = current[name];
+        if (typeof call !== 'function') throw new Error('Carrier의 선택된 실제 큰 본문 미연결');
+        return call(...args);
+    }
+
+    // Carrier 직접 6VT 의 장기 Regular(42a750)를 처음 한 번 구성한다. 현재 TYPE/권한/내용물 조회·공장·공간·표시·Damageable 부모와 같은 Host 의 미리보기 타이머를 그대로 쓰고, 큰 이동/낙하만 현재 World 대여를 요구한다. (2026-12-08 WB04-E1827)
+    #getCarrierRegular() {
+        if (!this.usesNativeTransmissionDevices() || this.pool.edition !== 'patch1078') throw new Error('Carrier 실제 PATCH Client 장치 미연결');
+        if (!this.#carrierRegular) {
+            const table = (raw) => (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+            const owner = this;
+            // 현재 TYPE 의 기본 프레임과 공유 casttime 을 번호별로 살아 있게 읽는 188칸 상세 표이다.
+            const details = Array.from(this.types, (_, number) => ({
+                get defaultFrame() { return owner.types[number].defaultFrame; },
+                get castTime() { return owner.#getBombCastTimes()[number]; },
+            }));
+            this.#carrierRegular = new RawCarrierRegular(this.pool, this.types, details, () => this.#authority.boss, {
+                find: (parent, mask, kind, index) => this.carrierPre.findContained(parent, mask, kind, index),
+                create: (type, flags) => this.factory.create(type, flags),
+                setWord: (sid, value) => {
+                    const raw = this.pool.allocated(sid);
+                    raw[12] = value & 255; raw[13] = (value >>> 8) & 255;
+                    if (raw[10] === this.links.bridgeType) this.building.notifySurface(sid);
+                },
+                setOwner: (sid, ownerNumber) => {
+                    const current = table(this.pool.slot(sid));
+                    // 사제/메타(신전) 네 VT 의 전용 가상74만 현재 전체 분배기로 보낸다.
+                    if (current === 0x50f210 || current === 0x5196f0 || current === 0x5197a8 || current === 0x519860 || current === 0x519918) { this.#carrierCall('setOwner', sid, ownerNumber); return; }
+                    this.setAssetOwner(sid, ownerNumber);
+                },
+                pop: (sid, x, y, flags) => { this.popAsset(sid, x, y, flags); },
+                refresh: (sid) => this.display.update(this.pool.slot(sid)),
+                needsEscape: (x, y) => RawCarrierFalling.needsEscapeIn(this.pool, this.types, this.frames, this.hash.view(0), x, y) !== 0,
+                movementType: (type) => this.#carrierCall('movementType', type),
+                hasPath: (sid, type) => this.#carrierCall('hasPath', sid, type),
+                escape: (sid, delay, event) => { this.#carrierCall('escape', sid, delay, event); },
+                falling: (sid, count) => this.#carrierCall('falling', sid, count),
+                damageable: (sid, event, count, payload) => this.#resourceDamageableRegular(sid, event, count, payload),
+                allocateTimer: () => this.#allocateContentPreview(),
+                constructTimer: (parent, duration) => {
+                    if (!this.#pendingContentPreview || !this.#contentPreviewLogic) throw new Error('장기 내용물 타이머 생성 전 확보 메모리 누락');
+                    this.#contentPreviewLogic.construct(this.#pendingContentPreview.fields, parent, duration);
+                },
+            });
+        }
+        return this.#carrierRegular;
+    }
+
+    // 내용물 미리보기 타이머의 미부착 24바이트를 한 개만 확보한다. 첫 사용에 본문(현재 시각/소리 TYPE/부착/만료 삭제/머리 Form 진단)을 만들며 부착은 같은 확보 객체에 대해서만 허용한다. (2026-12-08 WB04-E1827)
+    #allocateContentPreview() {
+        if (this.#pendingContentPreview) throw new Error('장기 내용물 타이머 확보 메모리 중복');
+        if (!this.#contentPreviewLogic) {
+            this.#contentPreviewLogic = new RawContentPreviewProcess(this.pool, { now: () => this.processes.state.now, processType: () => this.#gameAux.soundProcessType }, {
+                attach: (fields, parent, type, flags) => {
+                    const pending = this.#pendingContentPreview;
+                    if (!pending || pending.fields !== fields) throw new Error('장기 내용물 타이머 실제 확보 메모리 불일치');
+                    this.#pendingContentPreview = null;
+                    this.processes.host.attach(pending, type, parent, flags);
+                },
+                destroy: (parent, flags) => { this.destroyAsset(parent, flags); },
+                assertion: () => { this.assertDisplay('parent->getHead() != 0', '\\Ns\\O\\Baseprocess.cpp', 0xa4); },
+            });
+        }
+        this.#pendingContentPreview = new ContentPreviewProcess(this.#contentPreviewLogic, new ContentPreviewFields());
+        return true;
+    }
+
+    // 사제(494580)의 사건 선택이다. 601 삭제와 그 밖의 Carrier 부모는 같은 장기 본문이고 602~605 고유 후단만 현재 World 의 실제 owner 를 pin 한 채 함수 사본으로 호출한다. (2026-12-08 WB04-E1827)
+    #priestRegular(sid, event, count, payload) {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('사제 정기의 Native 장치 미연결');
+        return runPriestRegular(sid, event, count, payload, {
+            destroy: (parent, flags) => { this.destroyAsset(parent, flags); },
+            carrier: (parent, code, number, value) => this.#getCarrierRegular().handle(parent, code, number, value),
+            unique: (parent, code, number, value) => {
+                const current = this.#formRuntimes.get('priest')?.deref();
+                if (!current) throw new Error('사제 고유 정기의 실제 Runtime 미연결');
+                const pin = current.pin;
+                if (typeof pin !== 'function') throw new Error('사제 고유 정기의 실제 pin 미연결');
+                const hold = pin();
+                if (!hold) throw new Error('사제 고유 정기의 실제 owner 반납');
+                const call = current.unique;
+                if (typeof call !== 'function') throw new Error('사제 고유 정기의 실제 본문 미연결');
+                return call(parent, code, number, value);
+            },
+        });
+    }
+
+    // 클라우드 플로터(42af60)의 정기이다. 사건 3은 현재 프레임만 진행하고 다른 사건은 같은 장기 Carrier 부모로 전달한다. (2026-12-08 WB04-E1827)
+    #balloonRegular(sid, event, count, payload) {
+        return this.balloonBody.cloudRegular(sid, event, count, payload,
+            (parent, delta, flags) => { new RawFrameAdvance(this.pool, this.frames, this.frame).advance(parent, delta, flags); },
+            (parent, code, times, value) => this.#getCarrierRegular().handle(parent, code, times, value));
     }
 
     // 충돌 효과(45a6e0)의 프레임 구간 지정/종료이며 같은 장기 Pool·TYPE 프레임·현재 가상 삭제를 쓴다. 난수/카메라/Session 대여는 만들지 않는다. (2026-12-08 WB04-E1826)
