@@ -91,10 +91,6 @@
       "sha256": "da8a8cd78ca125cf7081c7b7b93e804823a5cabae6d831c1a5a3bf5efa7bd00c"
     },
     {
-      "module": "webpj/www/core/raw-campaign-session.js",
-      "sha256": "40f4ef8cfe7acd24986eb0f7b317792bcf553331e4372daf2c93dd506428f181"
-    },
-    {
       "module": "webpj/www/core/raw-campaign-vortex.js",
       "sha256": "b6af48dbc31d7ab6002532a6a3e4a1cec310d8d4f4cb541011ea483c774cf9b6"
     },
@@ -346,11 +342,6 @@
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
       "line": 355,
       "expression": "new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖')"
-    },
-    {
-      "module": "webpj/www/core/raw-campaign-session.js",
-      "line": 274,
-      "expression": "new Error('비미션 재접속 저장은 웹 범위 밖')"
     },
     {
       "module": "webpj/www/core/raw-campaign-vortex.js",

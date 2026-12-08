@@ -18,7 +18,7 @@
   - 만료 기한: 사용자 `Saves/!state.dat` 976바이트·선두 `0x0a004e`를 쓰고 기한을 wall＋10초로 예약한다.
   - 다음 프레임: 기한·파일 mtime이 그대로라 다시 쓰지 않는다.
 - 연관 회귀: `general-battle-reconnect-write`(E1780 재내보내기 경로)＋`netstorm-general-battle-start` 53/53, `netstorm-network-client`＋`native-join-test-battle` 35/35, `netstorm-editor-state`＋`netstorm-general-battle-start` 43/43. 웹 `raw-campaign-session`·`login-front`·`mission-timer/client-packets`·`skirmish` 47＋76건 통과. (일반 시작 파일은 두 묶음에 각각 포함)
-- elecpj lint·`port-map`(226행)·`boundaries`(57파일·29곳, SHA·행번 갱신) 통과. 게임 창 실행은 없다.
+- elecpj lint·`port-map`(226행)·`boundaries`(56파일·28곳, E1857에서 SHA·행번 갱신) 통과. 게임 창 실행은 없다.
 - 정기 전체 회귀는 다음 차수에 수행한다.
 
 ## 다음 단위
