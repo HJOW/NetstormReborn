@@ -2,6 +2,7 @@
 import { CampaignGameWorld } from '../../../webpj/www/core/campaign-game-world.js';
 import { runCampaignMissionStartingAsync } from '../../../webpj/www/core/campaign-client-services.js';
 import { refreshClientChatRankPrefix, initializeClientChatManager } from '../../../webpj/www/core/client-chat-runtime.js';
+import { makeModLanBattleForRequest } from './mod-lan-battle.js'; // MOD 전투의 고정 구성/seed·입장 정책을 제품 전송에 연결한다. (2026-12-09 WB04-E1848)
 import { makeGeneralBattleWorldInstall } from './general-battle-world-install.js';
 import { makeSavedStateFileWriteHooks } from './saved-state-file-writer.js';
 import { makeSubscriberClientServices } from '../editor/fort-subscriber-client.js';
@@ -51,7 +52,9 @@ export function runNetstormLanBattleStarting(app, context, files, savedState, re
     const current = () => { if (app._clientLocal !== local || (world && app._campaignWorld !== world)) throw new Error('제품 일반 State7 대기 중 Client/World 교체'); if (world) void world.session().loaded; }; // 실제 다섯 블록의 추가 검사는 공통 비동기 부모가 수행한다.
     return runCampaignMissionStartingAsync(app._campaignStateClient(), async () => {
         preparePrefix(request, {}); current(); progress = createProgress(); world = createNetstormGeneralBattleWorld(app, context, files, savedState, request, network, progress, actions); publish(world);
-        const wire = await network.createBattleTransport(request.host ? 'LanHost' : 'LanClient', world); current(); world.session().bindConnectionTransport(wire, world);
+        // MOD 구성이 있으면 고정 seed·입장 정책을 같은 전투 전송에 묶는다. 없으면 기존 no-policy 경로 그대로 둔다. (2026-12-09 WB04-E1848)
+        const modBattle = makeModLanBattleForRequest(request, { randomState: () => app._clientRandom.game.state });
+        const wire = await network.createBattleTransport(request.host ? 'LanHost' : 'LanClient', world, modBattle ? { modAdmission: modBattle.policy() } : {}); current(); world.session().bindConnectionTransport(wire, world);
         let preparing; try { preparing = world.prepareLocalConnectionForState(); }
         finally { if (world.session().hasCursorRuntimeForState()) bindNetstormWorldCursor(app, world, false); } // OS 대기/실패에서도 이미 만든 실제 커서는 같은 Renderer/Gump로 반납할 수 있어야 한다.
         await preparing; current();

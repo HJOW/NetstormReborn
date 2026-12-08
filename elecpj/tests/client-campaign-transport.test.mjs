@@ -4,6 +4,9 @@ import assert from 'node:assert/strict';
 import { multiplayerFortScene, acceptPlayerName } from './netstorm-multiplayer-connect-support.mjs';
 import { makeClientCampaignTransport } from '../src/network/client-campaign-transport.js';
 import { NATIVE_LOGIN_RECEIVERS } from '../src/network/native-login-packet-receivers.js';
+import { ModLanBattle, makeModLanBattleForRequest } from '../src/network/mod-lan-battle.js';
+import { freezeModLanSnapshot } from '../src/network/mod-lan-snapshot.js';
+import { MOD_API_VERSION } from '../../webpj/www/modding/mod-api.js';
 import { bindCompositeCampaignTransport } from '../../webpj/www/core/campaign-transport-services.js';
 import { RawConnectionRegistry } from '../../webpj/www/core/raw-connection-registry.js';
 import { MessageChannel } from 'node:worker_threads';
@@ -150,5 +153,21 @@ test('실제 루프백 TCP에서 Login 0x27 선언 길이는 CPP 관찰기 길�
         assert.equal(full.length, 2 + 5 + 17);
         assert.equal(full[1], 0x27); assert.equal(full[2] | (full[3] << 8), 2 + 5 + 17);
         assert.equal(wire.dispatch.validate(full), true);
+    } finally { await finish(s, wires); }
+});
+
+test('MOD 전투 정책은 실제 제품 전송의 입장 장치로 고정된다', async t => {
+    const s = await scene(t, { nativeClientDevices: true }), wires = []; try {
+        assert.equal(s.app._surfaceStorage.usesNativeTransmissionDevices(), true);
+        const manifest = { id: 'probe', version: '1.0.0', apiVersion: MOD_API_VERSION };
+        const normalized = JSON.stringify({ manifest });
+        const frozen = freezeModLanSnapshot([{ succeeded: true, package: JSON.parse(normalized), normalized }], { api: 'peer', math: 'peer' });
+        const battle = makeModLanBattleForRequest({ mods: frozen, battleId: 77, host: true }, { randomState: () => 1234 });
+        assert.ok(battle instanceof ModLanBattle);
+        assert.equal(battle.seed(), 1234);
+        const policy = battle.policy();
+        assert.equal(typeof policy.offer, 'function');
+        const wire = makeClientCampaignTransport(s.client, 'LanClient', s.world, s.clock, s.channel, { modAdmission: policy }); wires.push(wire);
+        assert.equal(wire.dispatch.snapshotReceiver(0x7a).nativeEntry, 0x00434080);
     } finally { await finish(s, wires); }
 });
