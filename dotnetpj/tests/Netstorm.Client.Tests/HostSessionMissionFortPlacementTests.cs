@@ -76,6 +76,17 @@ public sealed class HostSessionMissionFortPlacementTests
         Assert.Throws<InvalidOperationException>(() => session.MayPlaceMissionFortGameplay(new CanonPlacementQuery(152, 0, 50f, 60f, 0, 1, 0)));
     }
 
+    /// <summary>적재 묶음의 Placement 몸체는 조립한 파이프라인을 확인한다.</summary>
+    [Fact]
+    public void LoadHooksPlacementAssertsAssembledPipeline()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, List<SquidDisplayShape> shapes) = BuildPlacementScene();
+        HostSessionLoadHooks hooks = session.BuildMissionFortLoadHooks();
+        Assert.Throws<InvalidOperationException>(() => hooks.Placement!());
+        session.BuildMissionFortPlacementDevices(types, definitions, shapes);
+        hooks.Placement!();
+    }
+
     /// <summary>지형 Pop 장치와 다른 인스턴스를 넘기면 거부한다.</summary>
     [Fact]
     public void RejectsMismatchedStorage()
