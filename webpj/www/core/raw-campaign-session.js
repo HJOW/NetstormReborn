@@ -193,6 +193,18 @@ export class RawCampaignSession {
         const o = this.#live(); if (!o.loaded || !o.building) throw new Error('미설치 Session의 실제 건설 시작');
         o.assetModules.prepareBuilding(o.core.processState.now); o.building.start(parent, Math.fround(duration));
     }
+    // 실제 직접 Carrier 후처리를 같은 가상 확인 종단으로 실행한다(CheckCarrierPostPop 대응). (2026-12-09 WB04-E1844)
+    checkCarrierPostPop(sid) { const o = this.#live(); if (!o.priests) throw new Error('미설치 Session의 직접 Carrier 확인'); o.priests.checkCarrier(sid | 0); }
+    // 실제 AI 간헐천 목록 본체에 등록/제거를 통지한다(NotifyGeyserAi 대응). AI 월드 미결선에서는 거부한다. (2026-12-09 WB04-E1844)
+    notifyResourceGeyser(token, sid, operation) { const o = this.#live(), world = o.aiWorld; if (!world) throw new Error('자원 간헐천 통지의 실제 AI 월드 미결선'); world.geyser(token | 0, sid | 0, operation | 0); }
+    // 실제 피해 지면/HP 종단에 현재 사건을 전달한다(HandleDamageableResourceRegular 대응). (2026-12-09 WB04-E1844)
+    handleResourceDamageable(sid, event, count, payload) { const o = this.#live(), regular = o.assetBindings?.regular; if (!regular) throw new Error('자원 피해 정기의 실제 자산 정기 미결선'); return regular.damageableHandle(sid | 0, event, count, payload); }
+    // 선택된 가상 삭제의 실제 bool과 부분 효과를 돌려준다(DestroyResourceObject 대응). (2026-12-09 WB04-E1844)
+    destroyResourceObject(sid, flags) { return this.#live().world.destroy(sid | 0, flags | 0); }
+    // 실제 Carrier 본체 정기를 실행한다(HandleCarrierResourceRegular 대응). 미설치에서는 거부한다. (2026-12-09 WB04-E1844)
+    handleCarrierResource(sid, event, count, payload) { const o = this.#live(), regular = o.carrierRegular; if (!regular) throw new Error('실제 Carrier Regular 설치 전 호출'); return regular.handle(sid | 0, event, count, payload); }
+    // 실제 너겟 보충 부모를 실행한다(건설 ReplenishNuggets 대응). (2026-12-09 WB04-E1844)
+    replenishCarrierNuggets() { const o = this.#live(), priests = o.priestModules; if (!priests) throw new Error('운반 보충의 실제 사제 모듈 미설치'); priests.replenishNuggets(); }
     // 같은 실제 경로·Kernel을 사용하는 건설 운반 이동을 시작한다.
     startConstructionMovement(request) {
         const o = this.#live(); if (!o.loaded || !o.motion) throw new Error('미설치 Session의 건설 이동');

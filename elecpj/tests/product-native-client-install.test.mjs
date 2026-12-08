@@ -83,9 +83,10 @@ test('제품 장치의 실제 결선은 같은 버퍼·값을 쓰고 미이식�
         assert.equal(app._clientInputQueue.size, before + 1);
         assert.throws(() => devices.alliances(9, 0), RangeError);
         assert.equal(typeof devices.alliances(0, 0), 'number');
-        for (const call of [devices.resource.carrierCheck, devices.damageable.collapse, devices.daisFinish, devices.carrierReplenishment, devices.buriedResource.choose, devices.residence.theme, devices.vortex.ascend, devices.region.vortexOwner, devices.content.effects.cancelCursor, devices.content.effects.remoteNotice]) {
+        for (const call of [devices.damageable.collapse, devices.daisFinish, devices.buriedResource.choose, devices.residence.theme, devices.vortex.ascend, devices.region.vortexOwner, devices.content.effects.cancelCursor, devices.content.effects.remoteNotice]) {
             assert.throws(call, /미이식/);
         }
+        // postPop 쌍은 E1843, resource 7종·운반보충은 E1844에서 Session에 위임됐다.
         // postPop 쌍은 E1843에서 Session에 위임됐다. brain·선택 없이는 Session을 요구하지 않는다.
         devices.postPop.aiNotice(1, 0, true);
         devices.postPop.recheckSelection();

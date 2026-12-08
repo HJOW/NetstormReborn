@@ -8,6 +8,7 @@ import { makeClientTransmissionDevices } from './raw-client-transmission.js';
 import { installNativeClientDevices } from './native-client-device-install.js';
 import { writeClientDiagnosticLog } from './client-diagnostics.js';
 import { releaseRuntimePin } from './runtime-pin.js'; // 선택된 Runtime pin의 범위 종료를 명시 반납한다. (2026-12-09 WB04-E1843)
+import { RawGeyserAiRegistration } from './raw-geyser-ai-registration.js'; // 호출마다 같은 실제 Player 기록으로 간헐천 AI 등록을 구성한다. (2026-12-09 WB04-E1844)
 
 // 제품 장기 9기록 1칸 크기다. (2026-12-09 WB04-E1839)
 const PRODUCT_PLAYER_STRIDE = 0xb4;
@@ -116,12 +117,44 @@ export function buildProductNativeClientDevices(app, storage) {
         resource: {
             // 같은 현재 게임 난수를 매번 빌린다. (2026-12-09 WB04-E1839)
             random: () => randomGlobals.game,
-            // 아래 다섯 사건은 실제 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-            carrierCheck: () => { throw productNotWired('자원운반확인'); },
-            geyserRegistration: () => { throw productNotWired('간헐천AI등록'); },
-            damageableRegular: () => { throw productNotWired('자원피해정기'); },
-            startConstruction: () => { throw productNotWired('자원건설시작'); },
-            destroy: () => { throw productNotWired('자원가상삭제'); },
+            // 실제 직접 Carrier 후처리를 같은 현재 Runtime을 보유한 채 Session에 전달한다. (2026-12-09 WB04-E1844)
+            carrierCheck: (sid) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.checkCarrierPostPop(sid); } finally { releaseRuntimePin(pin); }
+            },
+            // 호출마다 같은 실제 Player 기록으로 간헐천 AI 등록을 구성하고 실제 하위마다 같은 현재 Runtime을 보유한다. (2026-12-09 WB04-E1844)
+            geyserRegistration: (sid, operation) => {
+                const registration = new RawGeyserAiRegistration(players.records());
+                registration.bindPatch((token, number, value) => {
+                    const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                    try { session.notifyResourceGeyser(token, number, value); } finally { releaseRuntimePin(pin); }
+                });
+                registration.register(sid, operation);
+            },
+            // 실제 피해 지면/HP 종단에 같은 현재 Runtime을 보유한 채 현재 사건을 전달한다. (2026-12-09 WB04-E1844)
+            damageableRegular: (sid, event, count, payload) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { return session.handleResourceDamageable(sid, event, count, payload); } finally { releaseRuntimePin(pin); }
+            },
+            // 실제 건설 표시·진행 프로세스를 같은 현재 Runtime을 보유한 채 재시작한다. (2026-12-09 WB04-E1844)
+            startConstruction: (sid) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.startConstruction(sid, 0); } finally { releaseRuntimePin(pin); }
+            },
+            // 선택된 가상 삭제의 실제 bool과 부분 효과를 같은 현재 Runtime을 보유한 채 돌려준다. (2026-12-09 WB04-E1844)
+            destroy: (sid, flags) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { return session.destroyResourceObject(sid, flags); } finally { releaseRuntimePin(pin); }
+            },
+            // 비3 사건의 실제 Carrier 본체를 같은 현재 Runtime을 보유한 채 실행한다. (2026-12-09 WB04-E1844)
+            carrierRegular: (sid, event, count, payload) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { return session.handleCarrierResource(sid, event, count, payload); } finally { releaseRuntimePin(pin); }
+            },
+        },
+        carrierReplenishment: () => {
+            const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+            try { session.replenishCarrierNuggets(); } finally { releaseRuntimePin(pin); }
         },
         process: {
             selected: selectedNow,
@@ -196,8 +229,6 @@ export function buildProductNativeClientDevices(app, storage) {
         },
         // 같은 실제 입력 큐에 예약한다. (2026-12-09 WB04-E1839)
         contentCommand: (code, x, y) => { inputQueue.pushCommand(code, x, y); },
-        // 실제 너겟 보충은 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-        carrierReplenishment: () => { throw productNotWired('운반보충'); },
         buriedResource: {
             // 같은 게임 난수 owner를 빌린다. (2026-12-09 WB04-E1839)
             random: randomGlobals.game,
