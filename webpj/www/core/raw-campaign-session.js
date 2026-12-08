@@ -205,6 +205,18 @@ export class RawCampaignSession {
     handleCarrierResource(sid, event, count, payload) { const o = this.#live(), regular = o.carrierRegular; if (!regular) throw new Error('실제 Carrier Regular 설치 전 호출'); return regular.handle(sid | 0, event, count, payload); }
     // 실제 너겟 보충 부모를 실행한다(건설 ReplenishNuggets 대응). (2026-12-09 WB04-E1844)
     replenishCarrierNuggets() { const o = this.#live(), priests = o.priestModules; if (!priests) throw new Error('운반 보충의 실제 사제 모듈 미설치'); priests.replenishNuggets(); }
+    // 실제 붕괴 효과를 같은 현재 Runtime을 보유한 채 실행한다(EmitDamageableCollapse 대응). (2026-12-09 WB04-E1845)
+    emitDamageableCollapse(sid) { const o = this.#live(), effect = o.collapseEffect; if (!effect) throw new Error('실제 붕괴 효과 미연결'); effect(sid | 0); }
+    // 실제 폭발 효과를 같은 현재 Runtime을 보유한 채 실행한다(EmitDamageableExplosion 대응). (2026-12-09 WB04-E1845)
+    emitDamageableExplosion(sid) { const o = this.#live(), explosion = o.ritualExplosion; if (!explosion) throw new Error('실제 폭발 효과 미연결'); explosion(sid | 0); }
+    // 해방 사제를 같은 권한/공간/원문 WORD로 생성한다(SpawnReleasedPriest 대응). (2026-12-09 WB04-E1845)
+    spawnReleasedPriest(x, y, type, word) { const o = this.#live(), priests = o.priests; if (!priests) throw new Error('해방 사제의 실제 사제 모듈 미설치'); priests.spawn.spawn(Math.fround(x), Math.fround(y), type | 0, word | 0); }
+    // 같은 실제 생성/작업/통지 목록을 사용해 운반자를 하차시킨다(DropDamageableDude 대응). (2026-12-09 WB04-E1845)
+    dropDamageableDude(sid, index, random) { const o = this.#live(), drop = o.dudeDrop; if (!drop) throw new Error('운반 하차의 실제 Dude 하차 미설치'); drop.drop(sid | 0, index | 0, Boolean(random)); }
+    // 실제 받침 정리 모듈로 섬을 하차시킨다(DropDamageableIsland 대응). (2026-12-09 WB04-E1845)
+    dropDamageableIsland(x, y, flags, owner) { const o = this.#live(), body = o.buildingEffects; if (!body) throw new Error('실제 받침 정리 모듈 미연결'); o.assetModules.prepareBuilding(o.core.processState.now); body.dropIsland(Math.fround(x), Math.fround(y), flags >>> 0, owner | 0); }
+    // 실제 제단24 희생 완료를 같은 의식 준비 뒤에 실행한다(FinishDaisSacrificeForDeletion 대응). (2026-12-09 WB04-E1845)
+    finishDaisSacrifice(sid) { const o = this.#live(), dais = o.daisRegular; if (!dais) throw new Error('다이스 삭제의 실제 희생 완료 설치 전 호출'); o.runtimeModules.prepareRitual(); dais.finishSacrifice(sid | 0); }
     // 같은 실제 경로·Kernel을 사용하는 건설 운반 이동을 시작한다.
     startConstructionMovement(request) {
         const o = this.#live(); if (!o.loaded || !o.motion) throw new Error('미설치 Session의 건설 이동');

@@ -195,9 +195,16 @@ export function buildProductNativeClientDevices(app, storage) {
             // 같은 현재 finder·종족 owner를 빌린다. (2026-12-09 WB04-E1839)
             finder: gameplay.finder,
             allowedGenus: gameplay.fortKeepGenus(),
-            // 아래 큰 효과 다섯은 실제 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-            collapse: () => { throw productNotWired('파괴붕괴'); },
-            explosion: () => { throw productNotWired('파괴폭발'); },
+            // 실제 붕괴 효과를 같은 현재 Runtime을 보유한 채 실행한다. (2026-12-09 WB04-E1845)
+            collapse: (sid) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.emitDamageableCollapse(sid); } finally { releaseRuntimePin(pin); }
+            },
+            // 실제 폭발 효과를 같은 현재 Runtime을 보유한 채 실행한다. (2026-12-09 WB04-E1845)
+            explosion: (sid) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.emitDamageableExplosion(sid); } finally { releaseRuntimePin(pin); }
+            },
             // 같은 현재 위치 음향으로 사제 해방·붕괴·폭발음을 낸다. (2026-12-09 WB04-E1839)
             sound: (event) => {
                 const player = productSoundPlayer(app);
@@ -205,12 +212,27 @@ export function buildProductNativeClientDevices(app, storage) {
                 if (event.sound === 'priestFree') player.playByName('priestFree.wav', 0, 0, 0, 1, 0);
                 else player.playNameAt(event.x, event.y, event.sound === 'collapse' ? 'collapse.wav' : 'explosion.wav', 0);
             },
-            spawnPriest: () => { throw productNotWired('사제해방생성'); },
-            dropDude: () => { throw productNotWired('운반하차'); },
-            dropIsland: () => { throw productNotWired('섬하차'); },
+            // 해방 사제를 같은 권한/공간/원문 WORD로 같은 현재 Runtime을 보유한 채 생성한다. (2026-12-09 WB04-E1845)
+            spawnPriest: (x, y, type, word) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.spawnReleasedPriest(x, y, type, word); } finally { releaseRuntimePin(pin); }
+            },
+            // 운반자를 같은 현재 Runtime을 보유한 채 하차시킨다. (2026-12-09 WB04-E1845)
+            dropDude: (sid, index, random) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.dropDamageableDude(sid, index, random); } finally { releaseRuntimePin(pin); }
+            },
+            // 섬을 같은 현재 Runtime을 보유한 채 하차시킨다. (2026-12-09 WB04-E1845)
+            dropIsland: (x, y, flags, owner) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.dropDamageableIsland(x, y, flags, owner); } finally { releaseRuntimePin(pin); }
+            },
         },
-        // 실제 제단 희생 완료는 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-        daisFinish: () => { throw productNotWired('제단희생완료'); },
+        // 실제 제단24 희생 완료를 같은 현재 Runtime을 보유한 채 실행한다. (2026-12-09 WB04-E1845)
+        daisFinish: (sid) => {
+            const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+            try { session.finishDaisSacrifice(sid); } finally { releaseRuntimePin(pin); }
+        },
         // 같은 현재 저장 게임 owner를 첫 World 전부터 빌린다. (2026-12-09 WB04-E1839)
         savedGame: local.savedGame(),
         content: {
