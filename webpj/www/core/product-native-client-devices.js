@@ -1,0 +1,242 @@
+// 제품 Native Client 장치 팩토리: 첫 Factory/Host/World 앞 설치에 쓰는 실제 앱 장치를 조립한다.
+// cpppj `client/ClientMain.cpp` Patch1078 분기(476~567행)의 `Bind*` 호출이 빌리는 같은 현재 전역/owner를
+// 웹·Electron 공유 앱 객체(`netstorm.js` Netstorm)에서 읽는다. 설치 순서는 `native-client-device-install.js`가 맡고
+// 이 모듈은 장치 값만 만든다. 값 복사가 아니라 호출 시점의 현재 전역/owner를 읽는 closure로 넘긴다.
+// Session·건설 전역(`ClientConstructionGlobals` 미이식)에 닿는 호출은 같은 이름의 명시 오류를 던지고 성공을 합성하지 않는다.
+// 이 모듈은 DOM 을 쓰지 않는다. (2026-12-09 WB04-E1839: EL-9e1c3b3b2b3a 제품 결선 훅)
+import { makeClientTransmissionDevices } from './raw-client-transmission.js';
+import { installNativeClientDevices } from './native-client-device-install.js';
+import { writeClientDiagnosticLog } from './client-diagnostics.js';
+
+// 제품 장기 9기록 1칸 크기다. (2026-12-09 WB04-E1839)
+const PRODUCT_PLAYER_STRIDE = 0xb4;
+
+// 제품 장기 Player 기록 전체 크기다. (2026-12-09 WB04-E1839)
+const PRODUCT_PLAYER_BYTES = 9 * PRODUCT_PLAYER_STRIDE;
+
+// 제품 설치 선택 플래그가 꺼졌을 때의 결과 이름이다. (2026-12-09 WB04-E1839)
+export const PRODUCT_NATIVE_SKIPPED_FLAG_OFF = 'skipped-flag-off';
+
+// 제품 LAN 제공이 없을 때의 결과 이름이다. (2026-12-09 WB04-E1839)
+export const PRODUCT_NATIVE_SKIPPED_LAN_UNAVAILABLE = 'skipped-lan-unavailable';
+
+// 제품 저장소가 이미 Native일 때의 결과 이름이다. (2026-12-09 WB04-E1839)
+export const PRODUCT_NATIVE_ALREADY_INSTALLED = 'already-installed';
+
+// 제품 저장소에 Native 장치를 설치했을 때의 결과 이름이다. (2026-12-09 WB04-E1839)
+export const PRODUCT_NATIVE_INSTALLED = 'installed';
+
+// Session·건설 결선이 아직 없어 호출되면 던지는 미이식 오류를 만든다. (2026-12-09 WB04-E1839)
+function productNotWired(name) {
+    return new Error(`제품 ${name} 장치의 실제 Session·건설 결선 미이식(EL-9e1c3b3b2b3b 후속)`);
+}
+
+// 같은 앱의 현재 효과음 재생기를 호출 시점에 읽는다. 없으면 명시 오류를 던진다. (2026-12-09 WB04-E1839)
+function productSoundPlayer(app) {
+    const player = app._clientSoundPlayer;
+    if (!player) throw new Error('미션 효과음의 실제 재생기 미준비');
+    return player;
+}
+
+// 같은 앱의 현재 전송 기록을 설치 뒤에도 살아 있게 고정 버퍼에 옮긴다. (2026-12-09 WB04-E1839)
+// Player base가 설치 뒤에 잡혀 records() 보기가 바뀌므로, 호출할 때마다 현재 기록을 고정 버퍼에 복사한 뒤 쓴다.
+function wrapLiveTransmissionRecords(players, devices) {
+    // 고정 버퍼는 설치 시점의 빈 기록이 아니라 호출 시점의 현재 기록을 담는다. (2026-12-09 WB04-E1839)
+    const live = new Uint8Array(PRODUCT_PLAYER_BYTES);
+    // 현재 기록을 고정 버퍼에 복사한다. 미초기화가 아니라면 같은 값을 쓴다. (2026-12-09 WB04-E1839)
+    const sync = () => {
+        const current = players.records();
+        if (current instanceof Uint8Array && current.length === PRODUCT_PLAYER_BYTES) live.set(current);
+        else live.fill(0);
+    };
+    return {
+        broadcast: (packet) => { sync(); devices.broadcast(packet); },
+        connected: (target) => { sync(); return devices.connected(target); },
+        send: (target, packet) => { sync(); devices.send(target, packet); },
+    };
+}
+
+// 같은 앱의 현재 전역/owner에서 설치용 24종 장치를 만든다. 부족하면 명시 오류를 던진다. (2026-12-09 WB04-E1839)
+// 사용: const devices = buildProductNativeClientDevices(app, storage). 두 번째 호출도 같은 값을 만든다.
+export function buildProductNativeClientDevices(app, storage) {
+    if (!app || typeof app !== 'object' || !storage || typeof storage !== 'object') throw new TypeError('제품 Native 장치의 실제 앱/저장소 계약 누락');
+    // 같은 Client 수명의 실제 장기 전역만 빌리며 게임 값은 쓰거나 초기화하지 않는다. (2026-12-09 WB04-E1839)
+    const gameplay = app._clientGameplay, local = app._clientLocal, players = app._clientPlayers;
+    const connections = app._clientConnections, clock = app._gameClock, randomGlobals = app._clientRandom;
+    const spGlobals = app._clientSp, inputQueue = app._clientInputQueue;
+    if (!gameplay || !local || !players || !connections || !clock || !randomGlobals || !spGlobals || !inputQueue) throw new Error('제품 Native 장치의 실제 Client 전역 미설치');
+    // 같은 연결표의 실제 Source 경로를 빌리며, 웹처럼 Source 경로가 없으면 호출 위치의 원문 예외를 던지는 대역으로 둔다. (2026-12-09 WB04-E1839)
+    const packetSources = typeof connections.packetSources === 'function' ? connections.packetSources() : { resolve: () => { throw new Error('Squid방송의선택된실제Source수명미공개'); } };
+    // 같은 장기 Player 기록은 설치 뒤 base가 잡히므로 고정 버퍼에 호출마다 복사한다. (2026-12-09 WB04-E1839)
+    const transmissionBase = makeClientTransmissionDevices({
+        records: new Uint8Array(PRODUCT_PLAYER_BYTES),
+        battleOwner: () => gameplay.player.battleOwner >>> 0,
+        registry: connections,
+        packetSources,
+        assertDisplay: (expression, file, line) => storage.assertDisplay(expression, file, line),
+    });
+    // 같은 고정 버퍼·연결표에 현재 기록을 호출마다 덮어쓴다. (2026-12-09 WB04-E1839)
+    const transmission = wrapLiveTransmissionRecords(players, transmissionBase);
+    // 같은 현재 선택 DWORD만 읽는다. (2026-12-09 WB04-E1839)
+    const selectedNow = () => gameplay.selection.selected >>> 0;
+    // 같은 현재 전투 owner만 읽는다. (2026-12-09 WB04-E1839)
+    const battleOwnerNow = () => gameplay.player.battleOwner >>> 0;
+    // 같은 { value } 상자를 호출 위치에서 읽는 읽기 전용 겉상자다. 쓰기는 실제 전역에 직접 하므로 대여하지 않는다. (2026-12-09 WB04-E1839)
+    const cursorBox = { get value() { return gameplay.cursor.preview >>> 0; } };
+    const localOwnerBox = { get value() { return gameplay.player.battleOwner >>> 0; } };
+    const contentTypeBox = { get value() { return gameplay.finder.containedType >>> 0; } };
+    const editorBox = { get value() { return gameplay.world.editor >>> 0; } };
+    return {
+        // 같은 Client 필터/FILE 수명의 현재 trace에 쓴다. (2026-12-09 WB04-E1839)
+        graphTrace: (level, text) => { writeClientDiagnosticLog(app._clientTrace, level | 0, String(text)); },
+        postPop: {
+            // 실제 큰 AI 몸체 선택은 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+            aiNotice: () => { throw productNotWired('공통AI통지'); },
+            localOwner: battleOwnerNow,
+            // 실제 기억 선택 재확인은 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+            recheckSelection: () => { throw productNotWired('기억선택재확인'); },
+        },
+        transmission,
+        // 같은 두 owner 주소만 공유하고 값/Player 배열은 초기화하지 않는다. (2026-12-09 WB04-E1839)
+        playerState: gameplay.player,
+        resource: {
+            // 같은 현재 게임 난수를 매번 빌린다. (2026-12-09 WB04-E1839)
+            random: () => randomGlobals.game,
+            // 아래 다섯 사건은 실제 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+            carrierCheck: () => { throw productNotWired('자원운반확인'); },
+            geyserRegistration: () => { throw productNotWired('간헐천AI등록'); },
+            damageableRegular: () => { throw productNotWired('자원피해정기'); },
+            startConstruction: () => { throw productNotWired('자원건설시작'); },
+            destroy: () => { throw productNotWired('자원가상삭제'); },
+        },
+        process: {
+            selected: selectedNow,
+            // 실제 선택 효과의 Session pin·커서 취소는 결선 뒤에 잇는다. 지금은 선택만 지운다. (2026-12-09 WB04-E1839)
+            clearSelection: () => { gameplay.selection.selected = 0; },
+        },
+        flare: {
+            // 같은 현재 억제 시각 owner를 첫 효과 앞에 빌린다. (2026-12-09 WB04-E1839)
+            suppression: local.loginEnd(),
+            sound: (x, y, name, flags) => { productSoundPlayer(app).playNameAt(x, y, name, flags); },
+        },
+        mana: {
+            // 같은 현재 카메라 snapshot만 첫 미션 전에 빌린다. (2026-12-09 WB04-E1839)
+            camera: gameplay.camera().snapshot(),
+            sound: (x, y, name) => { productSoundPlayer(app).playNameAt(x, y, name, 0); },
+        },
+        reward: {
+            // 같은 실제 SP/editor owner를 빌리며 값은 쓰지 않는다. (2026-12-09 WB04-E1839)
+            sp: spGlobals.store(),
+            editor: editorBox,
+            // 메뉴 SP 표시는 메뉴에 같은 이름의 실제 장치가 생기면 잇는다. (2026-12-09 WB04-E1839)
+            refreshSp: () => {
+                const menu = app._mainMenu;
+                if (!menu) throw new Error('SP 표시의 실제 현재 메뉴 장치 미연결');
+                if (typeof menu.refreshStormPower !== 'function') throw productNotWired('SP표시');
+                menu.refreshStormPower();
+            },
+            // 실제 AI 지갑 신용은 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+            creditWallet: () => { throw productNotWired('AI지갑신용'); },
+        },
+        deletion: {
+            // 실제 기억점 TYPE 관문은 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+            rememberPlacement: () => { throw productNotWired('삭제기억점'); },
+            // 같은 전역 Player로 상실음을 낸다. (2026-12-09 WB04-E1839)
+            unitLost: () => { productSoundPlayer(app).playByName('unitLost.wav', 0, 0, 0, 1, 0); },
+        },
+        damageable: {
+            // 같은 현재 finder·종족 owner를 빌린다. (2026-12-09 WB04-E1839)
+            finder: gameplay.finder,
+            allowedGenus: gameplay.fortKeepGenus(),
+            // 아래 큰 효과 다섯은 실제 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+            collapse: () => { throw productNotWired('파괴붕괴'); },
+            explosion: () => { throw productNotWired('파괴폭발'); },
+            // 같은 현재 위치 음향으로 사제 해방·붕괴·폭발음을 낸다. (2026-12-09 WB04-E1839)
+            sound: (event) => {
+                const player = productSoundPlayer(app);
+                if (!event || typeof event !== 'object') throw new TypeError('장기 Damageable의 실제 효과 사건 누락');
+                if (event.sound === 'priestFree') player.playByName('priestFree.wav', 0, 0, 0, 1, 0);
+                else player.playNameAt(event.x, event.y, event.sound === 'collapse' ? 'collapse.wav' : 'explosion.wav', 0);
+            },
+            spawnPriest: () => { throw productNotWired('사제해방생성'); },
+            dropDude: () => { throw productNotWired('운반하차'); },
+            dropIsland: () => { throw productNotWired('섬하차'); },
+        },
+        // 실제 제단 희생 완료는 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+        daisFinish: () => { throw productNotWired('제단희생완료'); },
+        // 같은 현재 저장 게임 owner를 첫 World 전부터 빌린다. (2026-12-09 WB04-E1839)
+        savedGame: local.savedGame(),
+        content: {
+            cursor: cursorBox,
+            localOwner: localOwnerBox,
+            contentType: contentTypeBox,
+            effects: {
+                // 실제 커서 취소의 Session pin은 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+                cancelCursor: () => { throw productNotWired('내용물커서취소'); },
+                // 같은 실제 입력 큐에 예약한다. (2026-12-09 WB04-E1839)
+                localNotice: (command) => { inputQueue.pushCommand(command, 0, 0); },
+                // 실제 원격 수입 송신은 전송 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+                remoteNotice: () => { throw productNotWired('내용물원격수입'); },
+                sound: (x, y) => { productSoundPlayer(app).playNameAt(x, y, 'guy.wav', 0); },
+            },
+        },
+        // 같은 실제 입력 큐에 예약한다. (2026-12-09 WB04-E1839)
+        contentCommand: (code, x, y) => { inputQueue.pushCommand(code, x, y); },
+        // 실제 너겟 보충은 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+        carrierReplenishment: () => { throw productNotWired('운반보충'); },
+        buriedResource: {
+            // 같은 게임 난수 owner를 빌린다. (2026-12-09 WB04-E1839)
+            random: randomGlobals.game,
+            // 실제 보상 선택은 건설 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+            choose: () => { throw productNotWired('매몰보상선택'); },
+        },
+        // 같은 실제 동맹 BSS를 선택 호출 동안만 읽는다. (2026-12-09 WB04-E1839)
+        alliances: (row, column) => {
+            if (row >= 9 || column >= 9) throw new RangeError('장기 펜스의 현재 동맹 행/열 범위');
+            return players.alliances()[row * 9 + column];
+        },
+        // 같은 실제 Player 기록을 호출 위치에서 읽는다. 동맹 81DWORD 표도 함께 둔다. (2026-12-09 WB04-E1839)
+        records: () => players.records(),
+        alliancesTable: players.alliances(),
+        residence: {
+            // 같은 현재 지형 상태를 첫 메뉴 전에 빌린다. (2026-12-09 WB04-E1839)
+            terrain: gameplay.terrainBitmaps(),
+            // 실제 장기 설정 모드는 건설 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+            theme: () => { throw productNotWired('거주설정모드'); },
+        },
+        vortex: {
+            // 세 본문은 실제 건설 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+            ascend: () => { throw productNotWired('신전상승'); },
+            foreignIslands: () => { throw productNotWired('신전타섬조회'); },
+            islandNumber: () => { throw productNotWired('신전지역조회'); },
+        },
+        region: {
+            // 세 본문은 실제 건설 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
+            vortexOwner: () => { throw productNotWired('신전소유자'); },
+            vortexPre: () => { throw productNotWired('신전삭제'); },
+            regionChanged: () => { throw productNotWired('영역갱신'); },
+        },
+        attackSound: {
+            // 같은 실제 이름표를 첫 메뉴/Session 전에 빌린다. (2026-12-09 WB04-E1839)
+            names: app._clientSoundNames,
+            play: (x, y, token) => { productSoundPlayer(app).playOnceAt(x, y, token, 0, 0); },
+        },
+        allocationDiagnostics: {
+            // 실제 Pool 덤프·Tell 대화상자는 결선 뒤에 잇는다. 지금은 빈 덤프와 원문 같은 거부만 둔다. (2026-12-09 WB04-E1839)
+            dump: () => ({}),
+            tell: (name) => { if (name !== 'BridgesKilled' || !app._mainMenu) throw new Error('CD SID 회수의 현재 Tell UI 미연결'); throw productNotWired('SID소진대화상자'); },
+        },
+    };
+}
+
+// 같은 앱·저장소에 제품 Native 장치를 한 번 설치한다. 선택 플래그·LAN 제공이 없으면 건너뛰고 typed 경로를 유지한다.
+// 사용: tryInstallProductNativeClientDevices(app, storage) → 'installed'·'skipped-flag-off'·'skipped-lan-unavailable'·'already-installed'.
+// 실제 설치 실패(계약 위반)는 그대로 던진다. (2026-12-09 WB04-E1839)
+export function tryInstallProductNativeClientDevices(app, storage) {
+    if (!app || typeof app !== 'object' || !storage || typeof storage !== 'object') throw new TypeError('제품 Native 설치의 실제 앱/저장소 계약 누락');
+    if (app.options?.nativeClientDevices !== true) return PRODUCT_NATIVE_SKIPPED_FLAG_OFF;
+    if (typeof app._canMultiplayer === 'function' && !app._canMultiplayer()) return PRODUCT_NATIVE_SKIPPED_LAN_UNAVAILABLE;
+    if (typeof storage.usesNativeTransmissionDevices === 'function' && storage.usesNativeTransmissionDevices()) return PRODUCT_NATIVE_ALREADY_INSTALLED;
+    installNativeClientDevices(storage, buildProductNativeClientDevices(app, storage));
+    return PRODUCT_NATIVE_INSTALLED;
+}
