@@ -225,4 +225,109 @@ public sealed class HostSessionMissionFortProcessTests
         Assert.Contains("미연결", error.Message);
         Assert.Equal(13u, session.LocalConnectionPhase);
     }
+
+    /// <summary>상태 13의 호출자 공급 장치를 묶는다. 바이트·순서 검증용 고정값이다.</summary>
+    private sealed class ConnectedScene
+    {
+        /// <summary>검증할 실제 CoreData 24바이트다.</summary>
+        public readonly byte[] Core = new byte[24];
+        /// <summary>검증할 실제 20바이트 주소다.</summary>
+        public readonly byte[] Address = new byte[20];
+        /// <summary>호출된 실제 Commander 토큰이다.</summary>
+        public uint Attached;
+        /// <summary>호출된 실제 Fort 갱신 owner다.</summary>
+        public uint Touched = uint.MaxValue;
+        /// <summary>호출된 실제 UI 모드다.</summary>
+        public uint UiMode = uint.MaxValue;
+        /// <summary>진행창 해제·Fort 갱신·타이머·입력 호출 여부다.</summary>
+        public bool Closed, Refreshed, Timer, Input;
+        /// <summary>입력 모드 인자다.</summary>
+        public bool InputValue = true;
+
+        /// <summary>고정 주소·Core 초기값을 둔다. 포트는 바이트 교환 검증용이다.</summary>
+        public ConnectedScene()
+        {
+            // 주소族 2(IPv4)·포트 0x1234(LE)·IP 10.0.0.1을 둔다
+            Address[0] = 2;
+            Address[2] = 0x34; Address[3] = 0x12;
+            Address[4] = 10; Address[7] = 1;
+            Core[0] = 0xff;
+            Core[0x16] = 5;
+        }
+
+        /// <summary>연결 열림에 따라 타이머·입력을 잇는 실제 묶음을 만든다.</summary>
+        /// <param name="open">연결 열림 결과다.</param>
+        public HostSessionMissionFortConnectedHooks Hooks(bool open)
+        {
+            return new HostSessionMissionFortConnectedHooks
+            {
+                CloseProgress = () => Closed = true,
+                ServerConnection = () => 99u,
+                AttachCommander = token => Attached = token,
+                FortAvailable = _ => true,
+                LoadCurrentFort = () => throw new InvalidOperationException("호출 금지"),
+                FortCore = _ => Core,
+                LocalAddress = () => Address,
+                TouchFort = owner => Touched = owner,
+                UiMode = mode => UiMode = mode,
+                RefreshFort = () => Refreshed = true,
+                ConnectionOpen = _ => open,
+                LoginTimer = start => Timer = start,
+                InputMode = value => { Input = true; InputValue = value; },
+                GameSeconds = () => 9.5,
+                BattleByte = () => 0x07,
+            };
+        }
+    }
+
+    /// <summary>상태 13은 Core 바이트를 패치하고 14로 전진한 뒤 타이머·입력을 실행한다.</summary>
+    [Fact]
+    public void RunConnectedPatchesCoreAndAdvancesToFourteen()
+    {
+        var scene = new Scene();
+        scene.Game.Authority.Server = false;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        SetMissionFortPhase(session, 13u);
+        var connected = new ConnectedScene();
+        uint owner = session.MissionPlayer.TemplateOwner;
+        Assert.True(session.RunMissionFortConnectedState(connected.Hooks(true)));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.True(connected.Closed);
+        Assert.Equal(99u, connected.Attached);
+        Assert.Equal(owner, connected.Touched);
+        Assert.Equal(3u, connected.UiMode);
+        Assert.True(connected.Refreshed);
+        Assert.True(connected.Timer);
+        Assert.True(connected.Input);
+        Assert.False(connected.InputValue);
+        Assert.Equal(0xfb, connected.Core[0]);
+        Assert.Equal(new byte[] { 10, 0, 0, 1 }, connected.Core[4..8]);
+        Assert.Equal(new byte[] { 0x12, 0x34 }, connected.Core[8..10]);
+        Assert.Equal(new byte[] { 9, 0, 0, 0 }, connected.Core[12..16]);
+        Assert.Equal(new byte[] { 6, 0 }, connected.Core[0x16..0x18]);
+        Assert.Equal(0x07, connected.Core[0x10]);
+    }
+
+    /// <summary>연결이 닫혔으면 14로만 전진하고 타이머·입력을 건너뛴다.</summary>
+    [Fact]
+    public void RunConnectedStaysAtFourteenWithoutTimerWhenClosed()
+    {
+        var scene = new Scene();
+        scene.Game.Authority.Server = false;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        SetMissionFortPhase(session, 13u);
+        var connected = new ConnectedScene();
+        HostSessionMissionFortConnectedHooks hooks = connected.Hooks(false);
+        hooks.LoginTimer = _ => throw new InvalidOperationException("호출 금지");
+        hooks.InputMode = _ => throw new InvalidOperationException("호출 금지");
+        Assert.False(session.RunMissionFortConnectedState(hooks));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.True(connected.Closed);
+        Assert.True(connected.Refreshed);
+        Assert.Equal(0xfb, connected.Core[0]);
+    }
 }

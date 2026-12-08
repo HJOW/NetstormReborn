@@ -21,6 +21,46 @@ public sealed class HostSessionMissionFortLogin
     public uint Phase { get; internal set; }
 }
 
+/// <summary>미션 Fort 로그인 상태 13(Connected)의 실제 Fort·주소·UI·타이머 장치 묶음이다.</summary>
+/// <remarks>2026-12-08 1.929에서 R6 SL-9 (d) 상태 13용으로 추가했다.
+/// 근거: cpppj <c>src/o/RawLocalMissionState.cpp</c> 70~81행의 <c>Connected</c>와
+/// <c>dotnetpj/src/Netstorm.Core/Original/RawLocalMissionState.cs</c> 89~101행의 같은 몸체다.
+/// 호출자가 실제 Game 장치를 공급하며, 세션은 바이트 패치 순서만 실제 로직으로 실행한다.
+/// 재접속 Fort·메뉴 창·출처(next 3) 갈래는 간소 추적기에 없어 다음 묶음(R11)에서 잇는다.</remarks>
+public sealed class HostSessionMissionFortConnectedHooks
+{
+    /// <summary>현재 진행창 전체를 해제한다.</summary>
+    public Action? CloseProgress { get; set; }
+    /// <summary>현재 서버 연결 핸들을 조회한다.</summary>
+    public Func<uint>? ServerConnection { get; set; }
+    /// <summary>현재 서버 연결을 Commander에 전달한다.</summary>
+    public Action<uint>? AttachCommander { get; set; }
+    /// <summary>현재 Template owner의 실제 Fort 존재를 조회한다.</summary>
+    public Func<uint, bool>? FortAvailable { get; set; }
+    /// <summary>현재 Fort 이름과 파일 읽기의 필수 부모를 실행한다.</summary>
+    public Action? LoadCurrentFort { get; set; }
+    /// <summary>같은 실제 CoreData를 최소 24바이트 빌린다.</summary>
+    public Func<uint, Memory<byte>>? FortCore { get; set; }
+    /// <summary>실제 20바이트 주소를 반환한다.</summary>
+    public Func<ReadOnlyMemory<byte>>? LocalAddress { get; set; }
+    /// <summary>현재 Template owner의 Fort를 갱신한다.</summary>
+    public Action<uint>? TouchFort { get; set; }
+    /// <summary>실제 UI 모드를 설정한다.</summary>
+    public Action<uint>? UiMode { get; set; }
+    /// <summary>실제 Fort 설정을 갱신한다.</summary>
+    public Action? RefreshFort { get; set; }
+    /// <summary>현재 지정 노드의 연결 열림을 조회한다.</summary>
+    public Func<int, bool>? ConnectionOpen { get; set; }
+    /// <summary>실제 로그인 타이머를 시작한다.</summary>
+    public Action<bool>? LoginTimer { get; set; }
+    /// <summary>실제 입력 모드로 전환한다.</summary>
+    public Action<bool>? InputMode { get; set; }
+    /// <summary>현재 게임 시각을 조회한다.</summary>
+    public Func<double>? GameSeconds { get; set; }
+    /// <summary>현재 전투 바이트를 조회한다.</summary>
+    public Func<byte>? BattleByte { get; set; }
+}
+
 /// <summary>미션 Fort 로컬 로그인의 시작·단계·완료 판정을 둔다.</summary>
 public sealed partial class HostSession
 {
@@ -408,5 +448,98 @@ public sealed partial class HostSession
 
         Templates.InstallFile(1u, FortTemplate.Parse(MissionFortImage, types), MissionFortImage, MissionFortFileName, types.Types.Count);
         _missionFortTemplateInstalled = true;
+    }
+
+    /// <summary>원문 _ftol의 정수부와 하위 DWORD다. 유효 signed64 밖과 비유한 값은 0이다.</summary>
+    /// <param name="value">절삭할 실제 게임 시각이다.</param>
+    /// <returns>낮은 32비트다.</returns>
+    private static uint TruncateMissionFortGameSeconds(double value)
+    {
+        // 원문 Truncate와 같이 비유한 값과 signed64 범위를 벗어난 값은 0으로 둔다
+        if (!double.IsFinite(value) || value >= 9223372036854775808.0 || value < -9223372036854775808.0)
+        {
+            return 0u;
+        }
+
+        return unchecked((uint)(long)value);
+    }
+
+    /// <summary>현재 로그인 단계 13의 실제 Connected 효과를 실행하고 14로 전진한다.</summary>
+    /// <param name="hooks">같은 실제 Fort·주소·UI·타이머 장치다. 호출자가 실제 Game 장치를 공급한다.</param>
+    /// <returns>연결이 열려 타이머·입력까지 실행하면 참, 닫혀 14 대기로 남으면 거짓이다.</returns>
+    /// <remarks>2026-12-08 1.929에서 R6 SL-9 (d) 상태 13용으로 추가했다.
+    /// 근거: cpppj <c>src/o/RawLocalMissionState.cpp</c> 70~81행의 <c>Connected</c>와
+    /// <c>dotnetpj/src/Netstorm.Core/Original/RawLocalMissionState.cs</c> 89~101행의 같은 몸체다.
+    /// 진행창 해제·서버 Commander·Fort 존재·Core 바이트 패치·주소/포트/시각/전투 바이트·갱신·UI 모드·타이머·입력 순서를 원문과 같이 실행한다.
+    /// 간소 추적기에는 메뉴 창·다음 3·재접속 SP 갈래가 없으므로 14로만 전진하고, 닫힌 연결은 거짓으로 대기한다(R11에서 잇는다).</remarks>
+    public bool RunMissionFortConnectedState(HostSessionMissionFortConnectedHooks hooks)
+    {
+        // 묶음 장치가 없으면 상태 13을 실행하지 않는다
+        ArgumentNullException.ThrowIfNull(hooks);
+        HostSessionMissionFortLogin? login = _missionFortLogin;
+        if (login is null || login.Phase != 13u)
+        {
+            throw new InvalidOperationException("미션 로그인 상태 13의 실제 시작 계약 오류");
+        }
+
+        // 현재 진행창 전체를 해제한다
+        (hooks.CloseProgress ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke();
+
+        // 서버가 아니면 현재 서버 연결을 Commander에 전달한다
+        if (!Gameplay.Authority.Server)
+        {
+            uint connection = (hooks.ServerConnection ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke();
+            (hooks.AttachCommander ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke(connection);
+        }
+
+        // 현재 Template owner의 Fort가 없으면 파일 읽기의 필수 부모를 실행한다
+        uint owner = MissionPlayer.TemplateOwner;
+        if (!(hooks.FortAvailable ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke(owner))
+        {
+            (hooks.LoadCurrentFort ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke();
+        }
+
+        // 같은 실제 CoreData에 원문 비트·주소·포트·시각·전투 바이트를 쓴다
+        Memory<byte> core = (hooks.FortCore ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke(owner);
+        if (core.Length < 24)
+        {
+            throw new ArgumentOutOfRangeException(nameof(hooks), "미션 로그인 상태 13의 실제 FortCore 24바이트 누락");
+        }
+
+        core.Span[0] = (byte)((core.Span[0] & 0xfb) | 2);
+        ReadOnlyMemory<byte> address = (hooks.LocalAddress ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke();
+        if (address.Length != 20)
+        {
+            throw new ArgumentOutOfRangeException(nameof(hooks), "미션 로그인 상태 13의 실제 주소 20바이트 누락");
+        }
+
+        address.Span.Slice(4, 4).CopyTo(core.Span.Slice(4, 4));
+        ushort family = BinaryPrimitives.ReadUInt16LittleEndian(address.Span);
+        int portOffset = family == 6 ? 12 : 2;
+        ushort port = BinaryPrimitives.ReadUInt16LittleEndian(address.Span.Slice(portOffset, 2));
+        ushort swapped = unchecked((ushort)(((port & 0xff) << 8) | (port >> 8)));
+        BinaryPrimitives.WriteUInt16LittleEndian(core.Span.Slice(8, 2), swapped);
+        double seconds = (hooks.GameSeconds ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke();
+        BinaryPrimitives.WriteUInt32LittleEndian(core.Span.Slice(12, 4), TruncateMissionFortGameSeconds(seconds));
+        byte battle = (hooks.BattleByte ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke();
+        ushort count = BinaryPrimitives.ReadUInt16LittleEndian(core.Span.Slice(0x16, 2));
+        BinaryPrimitives.WriteUInt16LittleEndian(core.Span.Slice(0x16, 2), unchecked((ushort)(count + 1)));
+        core.Span[0x10] = battle;
+        (hooks.TouchFort ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke(owner);
+
+        // 실제 UI 모드와 Fort 설정 갱신 뒤 14로 전진한다
+        (hooks.UiMode ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke(3u);
+        (hooks.RefreshFort ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke();
+        login.Phase = 14u;
+
+        // 연결이 닫혔으면 타이머·입력을 건너뛰고 14 대기로 남는다
+        if (!(hooks.ConnectionOpen ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke(9))
+        {
+            return false;
+        }
+
+        (hooks.LoginTimer ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke(true);
+        (hooks.InputMode ?? throw new InvalidOperationException("미션 로그인 상태 13의 실제 장치 미연결")).Invoke(false);
+        return true;
     }
 }
