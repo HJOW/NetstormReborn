@@ -142,6 +142,11 @@ import { runVortexRegular, AssetRegularState } from './raw-asset-regular.js';
 import { runResidenceRegular, runResidenceDudeSpawn } from './raw-residence-regular.js';
 import { runFactoryRegular } from './raw-factory-regular.js';
 import { rawPathSurfaceAt } from './raw-path-surface.js';
+import { RawBridgeEvents, makeBridgeNeighborHooks } from './raw-bridge-events.js';
+import { RawArcSpire } from './raw-arc-spire.js';
+import { RawAcidFence } from './raw-acid-fence.js';
+import { RawAcidZap } from './raw-acid-zap.js';
+import { RawFenceRegular } from './raw-fence-regular.js';
 import { RawTempleRitual } from './raw-temple-ritual.js';
 import { RawSquidFinder } from './raw-squid-finder.js';
 import { hasScheduledBridgeFall } from './squid-process.js';
@@ -186,6 +191,16 @@ const RESIDENCE_REGULAR_VTABLES = new Set([0x50f540]);
 const FACTORY_REGULAR_VTABLES = new Set([0x509148, 0x509210]);
 // 보호 PE 의 실제 Player 1VT다. 같은 장기 Player 전역/Host로 분배한다. (2026-12-08 WB04-E1831)
 const PLAYER_REGULAR_VTABLES = new Set([0x50ee08]);
+// 보호 PE 의 실제 다리 1VT다. 같은 장기 다리 본문으로 분배한다. (2026-12-08 WB04-E1832)
+const BRIDGE_REGULAR_VTABLES = new Set([0x5034c8]);
+// 보호 PE 의 실제 아크 1VT다. 같은 장기 아크 본문으로 분배한다. (2026-12-08 WB04-E1832)
+const ARC_REGULAR_VTABLES = new Set([0x50e668]);
+// 보호 PE 의 실제 애시드 1VT다. 같은 장기 애시드 본문으로 분배한다. (2026-12-08 WB04-E1832)
+const ACID_REGULAR_VTABLES = new Set([0x50e738]);
+// 보호 PE 의 실제 아이스 1VT다. 같은 장기 아이스 본문으로 분배한다. (2026-12-08 WB04-E1832)
+const ICE_REGULAR_VTABLES = new Set([0x50e888]);
+// 보호 PE 의 실제 펜스 1VT다. 같은 장기 펜스 본문으로 분배한다. (2026-12-08 WB04-E1832)
+const FENCE_REGULAR_VTABLES = new Set([0x509470]);
 const RITUAL_REGULAR_VTABLES = new Set([0x5075d8, 0x5076b8, 0x507770, 0x507950]);
 // 보호 PE 의 실제 신전 4VT이다. 공통 4dc220/thunk 를 같은 장기 현재 본문에 분배한다. (2026-12-08 WB04-E1830)
 const VORTEX_REGULAR_VTABLES = new Set([0x5196f0, 0x5197a8, 0x519860, 0x519918]);
@@ -359,6 +374,12 @@ export class RawSurfaceStorage {
     // Player 장기 정기 본문의 현재 전역과 실제 Regular 확보 메모리이다. (2026-12-08 WB04-E1831)
     #playerRegularState = null;
     #playerRegularReservation = null;
+    // 다리·아크·애시드·펜스 장기 정기 본문과 공격 정기 확보 메모리이다. (2026-12-08 WB04-E1832)
+    #bridgeEvents = null;
+    #arcSpire = null;
+    #acidFence = null;
+    #attackReservation = null;
+    #fenceRegular = null;
     // Bomb 정기(41e6a0)의 장기 본문, 현재 권한/소유자/패킷 헤더 상태, 확보한 400바이트 검색 배열 더미다. (2026-12-08 WB04-E1828)
     #bombRegular = null;
     #bombState = null;
@@ -1774,7 +1795,7 @@ export class RawSurfaceStorage {
         return this.#processes;
     }
 
-    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)와 주문 16개 VT(E1828)와 Dude·Wind 2VT(E1829)와 의식·신전 8VT(E1830: 의식 4종·신전 4종)와 거주·Factory·Player 4VT(E1831: 거주 1종·Factory 2종·Player 1종)를 더했으며 나머지 파생 5개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827·E1828·E1829·E1830·E1831)
+    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)와 주문 16개 VT(E1828)와 Dude·Wind 2VT(E1829)와 의식·신전 8VT(E1830: 의식 4종·신전 4종)와 거주·Factory·Player 4VT(E1831: 거주 1종·Factory 2종·Player 1종)와 다리·방어 5VT(E1832: 다리·아크·애시드·아이스·펜스)를 더해 87VT를 모두 연결했다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827·E1828·E1829·E1830·E1831·E1832)
     #handleDefaultRegular(sid, event, count, payload) {
         const raw = this.pool.slot(sid);
         const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
@@ -1810,6 +1831,14 @@ export class RawSurfaceStorage {
         if (BOMB_REGULAR_VTABLES.has(table)) return this.#getBombRegular().handle(sid, event, count, payload);
         // 더스트 데빌(45e8b0)은 같은 장기 풀·시각·권한·음향 장부와 현재 큰 후단을 사용한다. (2026-12-08 WB04-E1829)
         if (table === 0x50a050) return this.#getWindFlyer().handle(sid, event, count, payload);
+        // 아크(48c6e0)·애시드(48ea30)는 같은 장기 현재 정기/검색과 선택된 현재 큰 후단을 사용한다. (2026-12-08 WB04-E1832)
+        if (ARC_REGULAR_VTABLES.has(table)) return this.#getArcSpire().handle(sid, event, count, payload);
+        if (ACID_REGULAR_VTABLES.has(table)) return this.#getAcidFence().handle(sid, event, count, payload);
+        // 다리(422740)는 같은 장기 다리 본문/현재 전역을 사용한다. (2026-12-08 WB04-E1832)
+        if (BRIDGE_REGULAR_VTABLES.has(table)) return this.#getBridgeEvents().handle(sid, event, count, payload);
+        // 아이스(48ebe0)·펜스(457a50)는 같은 장기 Host/현재 부모를 사용한다. (2026-12-08 WB04-E1832)
+        if (ICE_REGULAR_VTABLES.has(table)) return this.iceTower.handle(sid, event, count, payload);
+        if (FENCE_REGULAR_VTABLES.has(table)) return this.#getFenceRegular().handle(sid, event, count, payload);
         if (table === 0x512208) return this.contentForms.damage(sid, count | 0, payload);
         if (DAMAGEABLE_REGULAR_VTABLES.has(table)) return this.#resourceDamageableRegular(sid, event, count, payload);
         if (BASE_REGULAR_VTABLES.has(table)) return payload;
@@ -2529,6 +2558,152 @@ export class RawSurfaceStorage {
         }
         this.assertDisplay('0', '\\Ns\\O\\Player.cpp', 0x41d);
         return payload;
+    }
+
+    // 끝 칸 변환의 기존 본문과 현재 공통 장치를 사용하며 실제 World 대여를 만들지 않는다. (2026-12-08 WB04-E1832)
+    #getBridgeEvents() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('장기 다리 Regular의 Native 판본 계약');
+        if (!this.#bridgeEvents) {
+            const objects = this.#surfaceObjects();
+            const hooks = makeBridgeNeighborHooks(this.neighbors, {
+                notifySurface: objects.notifySurface,
+                create: (type) => this.createAsset(type, 0),
+                destroy: (sid, flags) => { this.destroyAsset(sid, flags); },
+                setOwner: (sid, owner) => { this.setAssetOwner(sid, owner); },
+                pop: (sid, x, y, flags) => { this.popAsset(sid, x, y, flags); },
+            });
+            const storage = this;
+            const state = {
+                get authority() { return storage.#authority.boss; },
+                get debugKeep() { return storage.#nativeDestroyMode.debugKeep; },
+                get bridgeType() { return storage.links.bridgeType; },
+            };
+            this.#bridgeEvents = new RawBridgeEvents(this.pool, state, hooks);
+        }
+        return this.#bridgeEvents;
+    }
+
+    // 현재 TYPE+44/+48과 같은 고정 81DWORD 동맹/편집/지도·부모를 사용하는 정기다. (2026-12-08 WB04-E1832)
+    #getArcSpire() {
+        if (!this.usesNativeTransmissionDevices() || !this.#rewardDevices?.editor) throw new Error('아크의 실제 현재 편집 장치 미연결');
+        if (!this.#arcSpire) {
+            const alliances = this.#playerAllianceTable;
+            if (!alliances) throw new Error('아크의 실제 고정 동맹 owner 미연결');
+            const hooks = {
+                range: (parent) => this.types[this.pool.slot(parent)[10]].range,
+                damageRate: (parent) => this.types[this.pool.slot(parent)[10]].damagePerSecond,
+                find: (x, y, type) => RawDaisDeletion.findTypeAt(this.pool, this.hash, this.types, x, y, type),
+                iterate: (area, consume) => { const finder = new RawSquidFinder(this.pool, this.hash, this.types); for (let current = finder.begin(area, 1); current; current = finder.next()) consume(current); },
+                beam: (source, target) => { this.#attackCall('beam', source, target); },
+                damage: (target, amount, owner, source) => { this.#attackCall('damage', target, amount, owner, source); },
+                setFrame: (parent, frame, flags) => this.frame.set(parent, frame, flags),
+                damageable: (parent, event, count, payload) => this.#resourceDamageableRegular(parent, event, count, payload),
+            };
+            const storage = this;
+            const state = { get editor() { const editor = storage.#rewardDevices?.editor; return editor ? editor.value : 0; } };
+            this.#arcSpire = new RawArcSpire(this.pool, this.types, this.frames, this.spots, alliances, state, hooks);
+        }
+        return this.#arcSpire;
+    }
+
+    // 원문 new28 한 개의 실제 확보 실패를 보존하며 성공 상수를 쓰지 않는다. (2026-12-08 WB04-E1832)
+    #reserveAttackRegular() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('공격 정기 예약의 Native 장치 미연결');
+        if (this.#attackReservation) throw new Error('공격 정기 실제 확보 중첩');
+        this.#attackReservation = new RegularProcess(0, 0);
+        return true;
+    }
+
+    // 확보했던 같은 주소의 생성/현재 역할/시각은 실제 Host에 한 번 맡긴다. (2026-12-08 WB04-E1832)
+    #constructAttackRegular(sid, event, payload) {
+        if (!this.#attackReservation) throw new Error('공격 정기 생성 전 실제 확보 누락');
+        const process = this.#attackReservation;
+        this.#attackReservation = null;
+        process.initializeDetached(event, payload);
+        const attached = this.processes.host.attachRegular(process, sid);
+        if (!attached) throw new Error('공격 정기 실제 부착 실패');
+    }
+
+    // 같은 현재 친군사격/권한/역할과 실제 검색·예약·송신·수신을 공유한다. (2026-12-08 WB04-E1832)
+    #getAcidFence() {
+        if (!this.usesNativeTransmissionDevices() || !this.#rewardDevices?.editor || !this.#playerRegularState) throw new Error('애시드 실제 현재 편집/로컬 owner 미연결');
+        if (!this.#acidFence) {
+            const alliances = this.#playerAllianceTable;
+            if (!alliances) throw new Error('애시드 실제 고정 동맹 owner 미연결');
+            const aux = this.#gameAux;
+            const special = {
+                get rainFlyer() { return aux.rainFlyerType; },
+                get sunFlyer() { return aux.sunFlyerType; },
+                get windFlyer() { return aux.windFlyerType; },
+                get rainBalloon() { return aux.rainBalloonType; },
+                get windBalloon() { return aux.windBalloonType; },
+                get sunBalloon() { return aux.sunBalloonType; },
+            };
+            const zapState = {
+                get altar() { return aux.altarType; },
+                get growingIceTower() { return aux.growingRainBlockerType; },
+            };
+            const zap = new RawAcidZap(this.pool, this.types, zapState, { message: 0x61, protocol: 1, length: 11 }, {
+                sound: (x, y, name, loop) => {
+                    if (loop) throw new Error('애시드 실제 단발 위치 소리의 loop 불일치');
+                    const play = this.#flareDevices?.sound;
+                    if (typeof play !== 'function') throw new Error('애시드 실제 위치 소리 미연결');
+                    play(x, y, name, 0);
+                },
+                dissolve: (target, first, second, orientation) => { this.#attackCall('dissolve', target, first, second, orientation); },
+                destroy: (target, flags) => { this.destroyAsset(target, flags); },
+            });
+            const hooks = {
+                range: (parent) => this.types[this.pool.slot(parent)[10]].range,
+                find: (x, y, type) => RawDaisDeletion.findTypeAt(this.pool, this.hash, this.types, x, y, type),
+                iterate: (area, consume) => { const finder = new RawSquidFinder(this.pool, this.hash, this.types); for (let current = finder.begin(area, 1); current; current = finder.next()) consume(current); },
+                reserveRegular: () => this.#reserveAttackRegular(),
+                regular: (parent, event, payload) => { this.#constructAttackRegular(parent, event, payload); },
+                damage: (target, amount, owner, source) => { this.#attackCall('damage', target, amount, owner, source); },
+                broadcast: (packet) => {
+                    const send = this.#transmissionDevices?.broadcast;
+                    if (typeof send !== 'function') throw new Error('애시드 현재 실제 방송 장치 미연결');
+                    send(packet);
+                },
+                assertion: (line) => {
+                    const expressions = { 0x2fa: 'zd.victimSid == s.getSid()', 0x2fb: 'zd.aSid == getSid()', 0x2fc: 'zd.bSid == otherPole.getSid()', 0x2fd: 'zd.xOriented == xOriented' };
+                    const expression = expressions[line];
+                    if (!expression) throw new Error('애시드 다른 송신 후 진단');
+                    this.assertDisplay(expression, '\\Ns\\O\\Periodicharmer.cpp', line);
+                },
+                setFrame: (parent, frame, flags) => this.frame.set(parent, frame, flags),
+            };
+            const storage = this;
+            const playerState = this.#playerRegularState;
+            const state = {
+                get boss() { return storage.#authority.boss; },
+                get editor() { const editor = storage.#rewardDevices?.editor; return editor ? editor.value : 0; },
+                get localOwner() { return playerState.battleOwner; },
+            };
+            const friendlyFire = () => this.#gameAux.missionSettings()[3];
+            this.#acidFence = new RawAcidFence(this.pool, this.types, this.frames, this.spots, alliances, state, friendlyFire, special, zap, hooks);
+        }
+        return this.#acidFence;
+    }
+
+    // Host 재진입도 현재 Frame/역할/동맹과 같은 전처리/재생성을 사용한다. (2026-12-08 WB04-E1832)
+    #getFenceRegular() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('썬 바리케이드 장기 정기 장치 미연결');
+        if (!this.#fenceRegular) {
+            const hooks = {
+                neighbor: (sid, direction) => this.fenceNeighbors().neighbor(sid, direction),
+                clearMarkers: (sid, other) => { this.fenceMarkerClear().clear(sid, other); },
+                clearLine: (points) => { this.fenceLine().clear(points); },
+                connections: (sid) => this.fenceNeighbors().connections(sid),
+                reserveRegular: () => this.#allocateResourceRegular(),
+                addRegular: (sid, event, payload) => { this.#constructResourceRegular(sid, event, payload); },
+                refreshNeighbors: (sid) => { this.fenceLifetime.refresh(sid); },
+                rebuild: (sid) => { this.fenceRebuild().rebuild(sid); },
+                damageable: (sid, event, count, payload) => this.#resourceDamageableRegular(sid, event, count, payload),
+            };
+            this.#fenceRegular = new RawFenceRegular(this.pool, this.frames, this.frame, hooks);
+        }
+        return this.#fenceRegular;
     }
 
     // 내용물 미리보기 타이머의 미부착 24바이트를 한 개만 확보한다. 첫 사용에 본문(현재 시각/소리 TYPE/부착/만료 삭제/머리 Form 진단)을 만들며 부착은 같은 확보 객체에 대해서만 허용한다. (2026-12-08 WB04-E1827)
