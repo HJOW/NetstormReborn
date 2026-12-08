@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using Netstorm.Assets;
+using Netstorm.Client.Input;
 using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 
@@ -170,6 +171,22 @@ public sealed partial class HostSession
     /// <returns>같은 월드의 실제 게임 배치 파이프라인이다.</returns>
     /// <remarks>2026-12-08 1.932에서 추가했다. 적재 Placement 몸체가 같은 인스턴스를 실행한다.</remarks>
     public RawCanonPlacementPipeline MissionFortPlacementPipeline => _missionFortPlacementPipeline ?? throw new InvalidOperationException("미션 게임 배치 파이프라인 미연결");
+
+    /// <summary>적재 Cursor 몸체의 커서 장치를 같은 세션에 연결한다. 배치 판정은 미션 파이프라인으로 잇는다.</summary>
+    /// <param name="placement">호출자가 미리 묶은 배치 장치다. 비어 있으면 세션 실제 MayPlace와 R6 명시 거부로 채운다.</param>
+    /// <remarks>2026-12-08 1.934에서 R6 SL-9 (d) 적재 Cursor 본체용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3643행의 <c>cursor</c> 조립 가운데 배치 판정 갈래다.
+    /// 원문 <c>game.placement.mayPlace</c>는 <c>MayPlaceGameplay</c>를 부르므로 같은 세션 파이프라인으로 잇고,
+    /// 지역·입력·음향 갈래는 호출자·R6에서 잇는다.</remarks>
+    public void BuildMissionFortCursorDevices(CursorPlacementHooks? placement = null)
+    {
+        // 배치 파이프라인이 없으면 커서 배치 판정을 연결하지 않는다
+        _ = MissionFortPlacementPipeline;
+        IReadOnlyList<OriginalTypeRecord> types = _terrainPopTypes ?? throw new InvalidOperationException("미션 커서 장치의 실제 TYPE 미연결");
+        CursorPlacementHooks actual = placement?.Copy() ?? new CursorPlacementHooks();
+        actual.MayPlace ??= query => MayPlaceMissionFortGameplay(query) ? 1u : 0u;
+        BuildCursorDevices(types, placement: actual);
+    }
 
     /// <summary>현재 실제 전역·100개 섬을 읽은 뒤 원문 전체 MayPlace를 실행한다.</summary>
     /// <param name="query">판정할 실제 배치 질의다.</param>

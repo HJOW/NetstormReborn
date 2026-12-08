@@ -87,6 +87,29 @@ public sealed class HostSessionMissionFortPlacementTests
         hooks.Placement!();
     }
 
+    /// <summary>적재 묶음의 Cursor 몸체는 세션 커서를 연결하고 배치 판정을 파이프라인으로 잇는다.</summary>
+    [Fact]
+    public void LoadHooksCursorBuildsDevicesWithRealMayPlace()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, List<SquidDisplayShape> shapes) = BuildPlacementScene();
+        session.BuildPlayerWorldHooks();
+        session.BuildMissionFortPlacementDevices(types, definitions, shapes);
+        HostSessionLoadHooks hooks = session.BuildMissionFortLoadHooks();
+        hooks.Cursor!();
+        Assert.NotNull(session.CursorPlacement);
+        Assert.Throws<InvalidOperationException>(() => hooks.Cursor!());
+    }
+
+    /// <summary>파이프라인 없이 Cursor 몸체는 명시 실패로 둔다.</summary>
+    [Fact]
+    public void LoadHooksCursorThrowsWithoutPlacement()
+    {
+        (HostSession session, _, _, _) = BuildPlacementScene();
+        HostSessionLoadHooks hooks = session.BuildMissionFortLoadHooks();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => hooks.Cursor!());
+        Assert.Contains("파이프라인", error.Message);
+    }
+
     /// <summary>지형 Pop 장치와 다른 인스턴스를 넘기면 거부한다.</summary>
     [Fact]
     public void RejectsMismatchedStorage()
