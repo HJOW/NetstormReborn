@@ -136,6 +136,11 @@ import { typeNumber, typeString } from '../assets/type-table.js';
 import { RawSunAviaryProcess, SunAviaryProcess } from './raw-sun-aviary-process.js';
 import { RawRainAviaryProcess, RainAviaryProcess } from './raw-rain-aviary-process.js';
 import { RawWindAviaryProcess, WindAviaryProcess, findAttachedProcess } from './raw-wind-aviary-process.js';
+import { RawForcefieldRegular, ForcefieldRegularState } from './raw-forcefield-lifecycle.js';
+import { runRuneRegular, runDaisHandle, runAltarRegular, AltarSacrificeState } from './raw-ritual-regular.js';
+import { runVortexRegular, AssetRegularState } from './raw-asset-regular.js';
+import { RawTempleRitual } from './raw-temple-ritual.js';
+import { RawSquidFinder } from './raw-squid-finder.js';
 import { hasScheduledBridgeFall } from './squid-process.js';
 import { scheduleBridgeFallChecked } from './raw-bridge-fall-parent.js';
 import { removeStateSidList } from './raw-state-sid-lists.js';
@@ -171,6 +176,10 @@ const DAMAGEABLE_REGULAR_VTABLES = new Set([0x501ea0, 0x509930, 0x5099e8, 0x509a
 const CARRIER_REGULAR_VTABLES = new Set([0x503d80, 0x503e50, 0x503f20, 0x503ff0, 0x5040c0, 0x50e568]);
 // 보호 PE 의 실제 +5c=41e6a0 인 주문(Bomb) 16VT 이다. 각각의 자격/효과가 연결된 표만 장기 Bomb 정기로 분배한다. (2026-12-08 WB04-E1828)
 const BOMB_REGULAR_VTABLES = new Set([0x503188, 0x5026a0, 0x502778, 0x502840, 0x502908, 0x502b70, 0x5029d0, 0x502aa8, 0x5030c0, 0x502448, 0x502370, 0x502510, 0x5025d8, 0x502e68, 0x502f30, 0x502ff8]);
+// 보호 PE 의 실제 의식 4VT(룬·제단·보호막·다이스)이다. 같은 장기 의식 부모로 분배한다. (2026-12-08 WB04-E1830)
+const RITUAL_REGULAR_VTABLES = new Set([0x5075d8, 0x5076b8, 0x507770, 0x507950]);
+// 보호 PE 의 실제 신전 4VT이다. 공통 4dc220/thunk 를 같은 장기 현재 본문에 분배한다. (2026-12-08 WB04-E1830)
+const VORTEX_REGULAR_VTABLES = new Set([0x5196f0, 0x5197a8, 0x519860, 0x519918]);
 
 // 증빙 객체를 이 모듈 밖에서 만들지 못하게 하는 비공개 표식이다(C++ 의 private Use 생성자). (2026-11-11 WB04-E298)
 const TOKEN = Symbol('RawSurfaceStorage lease');
@@ -327,6 +336,13 @@ export class RawSurfaceStorage {
     #activeSounds = null;
     #attackSoundNames = null;
     #attackSound = null;
+    // 의식(룬·다이스·제단·보호막) 장기 정기 본문과 현재 의식 Runtime 대여·공유 예약·제단 상태이다. (2026-12-08 WB04-E1830)
+    #ritualReservation = null;
+    #altarState = null;
+    #forcefieldRegular = null;
+    // 신전(Vortex) 장기 정기 상태와 현재 신전 장치/Runtime 대여이다. (2026-12-08 WB04-E1830)
+    #vortexState = null;
+    #vortexDevices = null;
     // Bomb 정기(41e6a0)의 장기 본문, 현재 권한/소유자/패킷 헤더 상태, 확보한 400바이트 검색 배열 더미다. (2026-12-08 WB04-E1828)
     #bombRegular = null;
     #bombState = null;
@@ -351,9 +367,10 @@ export class RawSurfaceStorage {
     #priestForcefield = null;
     #priestParticipation = null;
     #priestPre = null;
-    // 현재 Player 기록 접근자와 최초 결합 여부다.
+    // 현재 Player 기록 접근자와 최초 결합 여부, 제단 자동 해방이 읽는 장기 동맹 81DWORD 표이다. (2026-12-08 WB04-E1830: 동맹 표 추가)
     #playerRecordsRead = null;
     #playerRecordsBound = false;
+    #playerAllianceTable = null;
     // 현재 표면 효과 Runtime의 약한 대여와 장기 수명 본문이다.
     #surfaceLifetimeRuntime = null;
     #surfaceLifetime = null;
@@ -971,8 +988,8 @@ export class RawSurfaceStorage {
         this.#daisFinish = finish;
     }
 
-    // 실제 Player 9기록(9×0xb4) 소유자/읽기 함수를 첫 소비 전에 결합한다. (2026-12-07 WB04-E1819)
-    bindPlayerRecords(records) {
+    // 실제 Player 9기록(9×0xb4) 소유자/읽기 함수를 첫 소비 전에 결합한다. 동맹 81DWORD 표를 함께 주면 제단 자동 해방의 현재 동맹 조회에 쓴다. (2026-12-07 WB04-E1819, 2026-12-08 WB04-E1830: 동맹 표 확장)
+    bindPlayerRecords(records, alliances = null) {
         if (!this.usesNativeTransmissionDevices() || this.#lease || this.#playerRecordsBound) {
             throw new TypeError('장기 Player 기록의 실제 Native 최초 장치 계약');
         }
@@ -988,6 +1005,10 @@ export class RawSurfaceStorage {
             this.#playerRecordsRead = () => ({ records: records.records() });
         } else {
             throw new TypeError('장기 Player 기록의 실제 Native 최초 장치 계약');
+        }
+        if (alliances !== null) {
+            if (!(alliances instanceof Uint32Array) || alliances.length !== 81) throw new TypeError('장기 Player 동맹 81DWORD 계약');
+            this.#playerAllianceTable = alliances;
         }
         this.#playerRecordsBound = true;
     }
@@ -1737,7 +1758,7 @@ export class RawSurfaceStorage {
         return this.#processes;
     }
 
-    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)와 주문 16개 VT(E1828)와 Dude·Wind 2VT(E1829)를 더했으며 나머지 파생 17개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827·E1828·E1829)
+    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)와 주문 16개 VT(E1828)와 Dude·Wind 2VT(E1829)와 의식·신전 8VT(E1830: 의식 4종·신전 4종)를 더했으며 나머지 파생 9개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827·E1828·E1829·E1830)
     #handleDefaultRegular(sid, event, count, payload) {
         const raw = this.pool.slot(sid);
         const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
@@ -1754,9 +1775,13 @@ export class RawSurfaceStorage {
         // 플레어(45a250)·마나 볼트(45a8e0)·충돌(45a6e0)·썬 디스크(469540)·장식/가장자리 팜(462420)은 같은 장기 현재 장치/Pool/Frame/Host 를 사용한다. (2026-12-08 WB04-E1826)
         if (table === 0x5096a0) return this.flare.handle(sid, event, count, payload);
         if (table === 0x509810) return this.manaRegular.run(sid, event, count);
+        // 의식 4VT(룬·제단·보호막·다이스)는 같은 장기 의식 부모·현재 장치와 현재 World 대여를 사용한다. (2026-12-08 WB04-E1830)
+        if (RITUAL_REGULAR_VTABLES.has(table)) return this.#ritualRegular(sid, event, count, payload);
         if (table === 0x509758) return this.#impactRegular(sid, event, count, payload);
         if (table === 0x50b570) return this.#discRegular(sid, payload);
         if (table === 0x50a820 || table === 0x50a8e8) return this.#decorationRegular(sid, event, count, payload);
+        // 신전 4VT는 같은 장기 신전 상태·현재 장치와 현재 World 대여를 사용한다. (2026-12-08 WB04-E1830)
+        if (VORTEX_REGULAR_VTABLES.has(table)) return this.#vortexRegular(sid, event, count, payload);
         // 사제(494580)와 Carrier 직접 6VT(42a750)·클라우드 플로터(42af60)는 같은 장기 Carrier 부모를 공유한다. 큰 이동/낙하/고유 후단만 현재 World 대여가 필요하다. (2026-12-08 WB04-E1827)
         if (table === 0x50f210) return this.#priestRegular(sid, event, count, payload);
         if (CARRIER_REGULAR_VTABLES.has(table)) return this.#getCarrierRegular().handle(sid, event, count, payload);
@@ -2089,6 +2114,219 @@ export class RawSurfaceStorage {
             });
         }
         return this.#windFlyer;
+    }
+
+    // 선택된 큰 의식을 실제 전체 owner pin 동안 함수 사본으로 호출한다. 문구는 원문 RitualCall과 같다. (2026-12-08 WB04-E1830)
+    #ritualCall(name, ...args) {
+        const current = this.#formRuntimes.get('ritual')?.deref();
+        if (!current) throw new Error('의식의 실제 현재 큰 Runtime 미연결');
+        const pin = current.pin;
+        if (typeof pin !== 'function') throw new Error('의식의 실제 전체 Runtime pin 미연결');
+        const hold = pin();
+        if (!hold) throw new Error('의식의 실제 전체 Runtime owner 반납');
+        const call = current[name];
+        if (typeof call !== 'function') throw new Error('의식의 선택된 실제 큰 본문 미연결');
+        return call(...args);
+    }
+
+    // 현재 큰 의식 후단만 약하게 빌린다. 순수 장기 분기 본문은 초기화하지 않는다. (2026-12-08 WB04-E1830)
+    bindRitualRuntime(runtime) {
+        return this.#bindFormRuntime('ritual', runtime, '의식 현재 큰 후단 대여 중복/누락');
+    }
+
+    // 제단 저항의 다음 주기 덧셈 값과 탈출 확률 정수를 장기 owner에 한 번만 둔다. (2026-12-08 WB04-E1830)
+    #getAltarState() {
+        if (!this.#altarState) this.#altarState = new AltarSacrificeState();
+        return this.#altarState;
+    }
+
+    // 같은 현재 사제 TYPE·진단과 실제 검색/프레임 장치를 쓰는 장기 보호막 정기이다. (2026-12-08 WB04-E1830)
+    #getForcefieldRegular() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('보호막의 실제 Native 장치 미연결');
+        if (!this.#forcefieldRegular) {
+            const state = new ForcefieldRegularState();
+            state.sharedPriestType = () => this.#gameAux.priestType;
+            state.checking = () => this.checking();
+            this.#forcefieldRegular = new RawForcefieldRegular(this.pool, this.hash, this.types, state, {
+                advance: (sid, delta, flags) => { new RawFrameAdvance(this.pool, this.frames, this.frame).advance(sid, delta, flags); },
+                destroy: (sid, flags) => this.destroyAsset(sid, flags),
+                assertion: (expression, file, line) => this.assertDisplay(expression, file, line),
+                findTypeAt: (x, y, type) => RawDaisDeletion.findTypeAtPoint(this.pool, this.hash, this.types, x, y, type),
+            });
+        }
+        return this.#forcefieldRegular;
+    }
+
+    // 반경 1의 일반 finder로 같은 소유자의 첫 Dais를 읽는다. 원문 FindOwnedDaisIn과 같은 순서이다. (2026-12-08 WB04-E1830)
+    #findOwnedDais(rune) {
+        const raw = this.pool.slot(rune);
+        const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+        const px = view.getFloat32(14, true);
+        const py = view.getFloat32(18, true);
+        const bias = Math.fround(0.9999899864196777);
+        const cx = px + bias;
+        const cy = py + bias;
+        if (!Number.isFinite(cx) || !Number.isFinite(cy) || cx < -2147483648 || cx >= 2147483648 || cy < -2147483648 || cy >= 2147483648) throw new RangeError('Rune 후처리 절삭 좌표 범위');
+        const x = Math.trunc(cx);
+        const y = Math.trunc(cy);
+        const finder = new RawSquidFinder(this.pool, this.hash, this.types);
+        const daisType = this.#gameAux.daisType >>> 0;
+        const owner = raw[34];
+        for (let sid = finder.begin({ left: x - 1, top: y - 1, right: x + 1, bottom: y + 1 }); sid !== 0; sid = finder.next()) {
+            const candidate = this.pool.slot(sid);
+            if (candidate[10] === daisType && candidate[34] === owner) return sid;
+        }
+        return 0;
+    }
+
+    // Rune·다이스·제단·보호막 네 가상 표의 서로 다른 원문 정기를 같은 장기 부모로 분배한다. (2026-12-08 WB04-E1830)
+    #ritualRegular(sid, event, count, payload) {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('의식 정기의 실제 Native 장치 미연결');
+        const raw = this.pool.slot(sid);
+        const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
+        if (table === 0x507770) return this.#getForcefieldRegular().handle(sid, event, count, payload);
+        if (table === 0x5075d8) return runRuneRegular(this.pool, sid, event, payload, {
+            findDais: (parent) => this.#findOwnedDais(parent),
+            progress: (parent) => this.#ritualCall('progress', parent),
+            destroy: (parent, flags) => this.destroyAsset(parent, flags),
+        });
+        if (table === 0x507950) return runDaisHandle(this.pool, sid, event, count, payload, {
+            stage: (parent, frame) => RawTempleRitual.stageFromCount(frame, this.fortSaveVirtual.level(parent)),
+            frame: (parent, value, flags) => this.frame.set(parent, value, flags),
+            sacrificeAdvance: (parent) => this.#ritualCall('sacrificeAdvance', parent),
+            ritual: (parent) => this.#ritualCall('ritual', parent),
+            damageable: (parent, code, number, value) => this.#resourceDamageableRegular(parent, code, number, value),
+        });
+        if (table !== 0x5076b8) throw new Error('다른 의식 정기 가상 표');
+        const altarHooks = {
+            dais: (parent) => RawDaisDeletion.findTypeAt(this.pool, this.hash, this.types, parent, this.#gameAux.daisType),
+            priest: (parent) => {
+                const type = this.#gameAux.priestType;
+                if (!type) throw new Error('제단 specialized kind0은 일반 Carrier wildcard와 다르다');
+                return this.carrierPre.findContained(parent, 0, type, 0, false);
+            },
+            boss: () => this.#authority.boss,
+            alliance: (original, owner) => {
+                if (original > 8 || owner > 8) throw new RangeError('제단 자동 해방 동맹 인덱스');
+                const table = this.#playerAllianceTable;
+                if (!table) throw new Error('제단 정기의 현재 Player owner 미연결');
+                return table[(original + owner * 9) | 0] | 0;
+            },
+            release: (parent) => this.#ritualCall('release', parent),
+            removeAnimation: (parent) => this.#ritualCall('removeAnimation', parent),
+            escapeFrame: (parent, number) => this.#ritualCall('escapeFrame', parent, number),
+            advance: (parent, delta, flags) => new RawFrameAdvance(this.pool, this.frames, this.frame).advance(parent, delta, flags),
+            frame: (parent, value, flags) => this.frame.set(parent, value, flags),
+            destroy: (parent, flags) => this.destroyAsset(parent, flags),
+            reserveShared: () => {
+                if (this.#ritualReservation) throw new Error('제단 SharedRegular 실제 확보 중첩');
+                this.#ritualReservation = new RegularProcess(0, 0);
+                return true;
+            },
+            addShared: (parent, code, value) => {
+                if (!this.#ritualReservation) throw new Error('제단 SharedRegular 실제 확보 누락');
+                this.#ritualReservation = null;
+                this.processes.host.addSharedRegular(parent, code, value);
+            },
+            randomInt: (low, high) => {
+                const get = this.#resourceDevices?.random;
+                if (typeof get !== 'function') throw new Error('제단의 같은 현재 게임 난수 미연결');
+                if (high <= low) throw new Error('제단 실제 정수 난수 범위');
+                return ((get().next((high - low) >>> 0) | 0) + low) | 0;
+            },
+            randomFloat: (low, high) => {
+                const get = this.#resourceDevices?.random;
+                if (typeof get !== 'function') throw new Error('제단의 같은 현재 게임 난수 미연결');
+                return Math.fround(get().next(65536) * (Math.abs(high - low) / 65536) + low);
+            },
+            sound: (x, y, name, flags) => {
+                const play = this.#flareDevices?.sound;
+                if (typeof play !== 'function') throw new Error('제단의 현재 위치 음향 미연결');
+                play(x, y, name, flags);
+            },
+            damageable: (parent, code, number, value) => this.#resourceDamageableRegular(parent, code, number, value),
+        };
+        return runAltarRegular(this.pool, this.frames, sid, event, count, payload, this.#getAltarState(), altarHooks);
+    }
+
+    // 신전(Vortex) 장기 정기 상태이다. 현재 Fort 모드·권한·진단의 같은 장기 주소를 빌리며 값 사본을 만들지 않는다. (2026-12-08 WB04-E1830)
+    #getVortexState() {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('신전의 실제 Native 장치 미연결');
+        if (!this.#vortexState) {
+            const state = new AssetRegularState();
+            state.sharedFortMode = () => this.ownerMode.fort;
+            state.sharedAuthority = this.#authority;
+            state.checkingForms = () => this.checking();
+            this.#vortexState = state;
+        }
+        return this.#vortexState;
+    }
+
+    // 실제 현재 Construction 장치(상승·섬 순회·지역 조회)만 결합한다. 게임 상태·난수는 초기화하지 않는다. (2026-12-08 WB04-E1830)
+    bindVortexDevices(devices) {
+        if (!this.usesNativeTransmissionDevices() || !devices || typeof devices.ascend !== 'function' || typeof devices.foreignIslands !== 'function' || typeof devices.islandNumber !== 'function' || this.#vortexDevices) throw new TypeError('장기 신전의 실제 Construction 장치 미연결');
+        this.#vortexDevices = { ascend: devices.ascend, foreignIslands: devices.foreignIslands, islandNumber: devices.islandNumber };
+    }
+
+    // 현재 World의 큰 신전 후단만 약하게 빌린다. 순수 장기 상태·물리는 초기화하지 않는다. (2026-12-08 WB04-E1830)
+    bindVortexRuntime(runtime) {
+        return this.#bindFormRuntime('vortex', runtime, '신전 실제 큰 Runtime 대여 중복/누락');
+    }
+
+    // 선택된 큰 신전 후단을 실제 전체 owner pin 동안 함수 사본으로 호출한다. 문구는 원문 VortexCall과 같다. (2026-12-08 WB04-E1830)
+    #vortexCall(name, ...args) {
+        const current = this.#formRuntimes.get('vortex')?.deref();
+        if (!current) throw new Error('신전의 실제 현재 큰 Runtime 미연결');
+        const pin = current.pin;
+        if (typeof pin !== 'function') throw new Error('신전의 실제 전체 pin 미연결');
+        const hold = pin();
+        if (!hold) throw new Error('신전의 실제 전체 owner 반납');
+        const call = current[name];
+        if (typeof call !== 'function') throw new Error('신전의 선택된 큰 후단 미연결');
+        return call(...args);
+    }
+
+    // 신전 네 VT의 공통 4dc220/thunk 를 같은 장기 현재 본문에 분배한다. (2026-12-08 WB04-E1830)
+    #vortexRegular(sid, event, count, payload) {
+        if (!this.usesNativeTransmissionDevices()) throw new Error('신전의 실제 Native 장치 미연결');
+        const state = this.#getVortexState();
+        const devices = {
+            frame: (parent, frame, flags) => this.frame.set(parent, frame, flags),
+            advance: (parent, delta, flags) => { new RawFrameAdvance(this.pool, this.frames, this.frame).advance(parent, delta, flags); },
+            random: (limit) => {
+                const get = this.#resourceDevices?.random;
+                if (typeof get !== 'function') throw new Error('신전의 같은 실제 게임 난수 미연결');
+                return get().next(limit);
+            },
+        };
+        const hooks = {
+            ascendTick: (parent, times) => {
+                const call = this.#vortexDevices?.ascend;
+                if (typeof call !== 'function') throw new Error('신전의 같은 장기 상승 본문 미연결');
+                return call(parent, times);
+            },
+            countForeignOwnedIslands: (owner) => {
+                const call = this.#vortexDevices?.foreignIslands;
+                if (typeof call !== 'function') throw new Error('신전의 실제 현재 섬 순회 미연결');
+                return call(owner);
+            },
+            playerLeavingNotice: (owner) => this.#vortexCall('leavingNotice', owner),
+            state: (parent, word) => {
+                const raw = this.pool.allocated(parent);
+                raw[12] = word & 255;
+                raw[13] = (word >>> 8) & 255;
+                if (this.pool.slot(parent)[10] === this.#gameAux.stateNotifyType) this.building.notifySurface(parent);
+            },
+            suppressLeaveRequest: () => this.links.mission,
+            islandNumber: (x, y) => {
+                const call = this.#vortexDevices?.islandNumber;
+                if (typeof call !== 'function') throw new Error('신전의 실제 현재 지역 getter 미연결');
+                return call(x, y);
+            },
+            requestLeave: (parent, island) => this.#vortexCall('leave', parent, island),
+            descend: (x, y) => this.#vortexCall('descend', x, y),
+        };
+        return runVortexRegular(this.pool, this.frames, state, hooks, devices, (parent, code, times, value) => this.#resourceDamageableRegular(parent, code, times, value), sid, event, count, payload);
     }
 
     // 내용물 미리보기 타이머의 미부착 24바이트를 한 개만 확보한다. 첫 사용에 본문(현재 시각/소리 TYPE/부착/만료 삭제/머리 Form 진단)을 만들며 부착은 같은 확보 객체에 대해서만 허용한다. (2026-12-08 WB04-E1827)
