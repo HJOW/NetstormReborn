@@ -42,5 +42,18 @@ export function pollSavedStateWrite(battle,deadline,wallSeconds,save){
 // Native 저장 시도 관찰의 예외는 실제 본문의 정상 반환/예외를 바꾸지 않는다. JS에는 CRT/Win32 TLS 오류 상태가 없다.
 export function observeSavedStateWrite(hooks,body){
     const observe=(effect,...args)=>{if(!effect)return;try{const result=effect(...args);if(result&&typeof result.then==='function')void Promise.resolve(result).catch(()=>{});}catch{/* 관찰 실패는 원문 파일/전역 진행을 바꾸지 않는다. */}}; // 잘못된 비동기 관찰의 거절도 Native 오류로 전파하거나 유실하지 않는다.
-    observe(hooks.observationBegin);let returned=false;try{call(body);returned=true;}finally{observe(hooks.observationEnd,returned);}
+    observe(hooks.observationBegin);
+    try { call(body); }
+    catch (error) {
+        if (cancelled(error)) { observe(hooks.observationEnd,false);return; } // guard 취소는 이전 Native 파일과 열기 뒤 복원 전역을 보존하며 성공으로 관측하지 않는다.
+        observe(hooks.observationEnd,false);throw error;
+    }
+    observe(hooks.observationEnd,true);
 }
+
+// 이 파일의 CRT 열기 직전 guard만 만들 수 있는 취소다. 일반 Native 예외와 혼동하지 않는다. (CPP SavedStateGuardCancelled)
+export class SavedStateGuardCancelled extends Error {
+    constructor(message='저장상태 쓰기 전 guard 취소'){super(message);this.name='SavedStateGuardCancelled';this.savedStateGuardCancelled=true;}
+}
+// guard 취소인지 판정한다. 같은 모듈 인스턴스가 아니면 표시로 판정한다.
+function cancelled(error){return error instanceof SavedStateGuardCancelled||(error!==null&&typeof error==='object'&&error.savedStateGuardCancelled===true);}
