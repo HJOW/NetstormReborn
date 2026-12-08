@@ -29,6 +29,10 @@ public sealed partial class HostSession
     /// <remarks>2026-12-08 1.924에서 추가했다.</remarks>
     private bool _missionFortObjectsInstalled;
 
+    /// <summary>Template 이미지 한 번 설치 표식이다. 설치 뒤 다시 설치하지 않는다.</summary>
+    /// <remarks>2026-12-08 1.925에서 추가했다.</remarks>
+    private bool _missionFortTemplateInstalled;
+
     /// <summary>현재 로컬 로그인의 단계다. 미션 Fort 로그인이 없으면 일반 전투 로그인의 단계를 읽으며 둘 다 없으면 0이다.</summary>
     /// <remarks>2026-12-08 1.918에서 추가했다. 근거: cpppj <c>RawCampaignSession.cpp</c> 4308행의 <c>LocalConnectionPhase</c>다.
     /// 일반 전투 로그인의 단계는 <c>LocalState.State.Phase</c>에 있으며 미션 Fort 로그인의 단계는 시작한 로그인 상태에 있다.</remarks>
@@ -230,5 +234,39 @@ public sealed partial class HostSession
         FortTemplate fort = FortTemplate.Parse(MissionFortImage, types);
         LoadFortObjects(fort, owner);
         _missionFortObjectsInstalled = true;
+    }
+
+    /// <summary>첫 읽기 원문과 파일 경로를 1번 칸 Template 저장소에 설치한다. 한 번만 설치한다.</summary>
+    /// <param name="types">같은 실제 TYPE 표다. 패치판 10.78이어야 한다.</param>
+    /// <remarks>2026-12-08 1.925에서 R6 SL-9 (d) Template 이미지 등록용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 1874행의 <c>InstallFile(1, ...)</c>이다.
+    /// 칸 번호는 원문대로 1이며 타입 수는 현재 TYPE 표 크기를 쓴다. 단계는 8에 둔다.</remarks>
+    public void InstallMissionFortTemplate(RiftTypeTable types)
+    {
+        // 묶음·로그인·Zone 설치·한 번 설치 계약이 어긋난 Template 설치를 거부한다
+        ArgumentNullException.ThrowIfNull(types);
+        if (_missionFortServices is null || _missionFortLogin is null)
+        {
+            throw new InvalidOperationException("미션 로그인 실제 묶음/시작 계약 오류");
+        }
+
+        if (!_missionFortZoneInstalled)
+        {
+            throw new InvalidOperationException("미션 로그인 Zone 설치 미완료");
+        }
+
+        if (_missionFortTemplateInstalled)
+        {
+            throw new InvalidOperationException("미션 로그인 Template 설치 중복");
+        }
+
+        // 같은 실제 TYPE 표로 보관한 원문을 1번 칸에 설치한다
+        if (types.Edition != OriginalEdition.Patch1078)
+        {
+            throw new ArgumentException("미션 요새의 10.78 실제 TYPE 표 필요", nameof(types));
+        }
+
+        Templates.InstallFile(1u, FortTemplate.Parse(MissionFortImage, types), MissionFortImage, MissionFortFileName, types.Types.Count);
+        _missionFortTemplateInstalled = true;
     }
 }
