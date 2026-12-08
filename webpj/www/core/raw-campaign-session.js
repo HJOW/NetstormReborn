@@ -217,6 +217,24 @@ export class RawCampaignSession {
     dropDamageableIsland(x, y, flags, owner) { const o = this.#live(), body = o.buildingEffects; if (!body) throw new Error('실제 받침 정리 모듈 미연결'); o.assetModules.prepareBuilding(o.core.processState.now); body.dropIsland(Math.fround(x), Math.fround(y), flags >>> 0, owner | 0); }
     // 실제 제단24 희생 완료를 같은 의식 준비 뒤에 실행한다(FinishDaisSacrificeForDeletion 대응). (2026-12-09 WB04-E1845)
     finishDaisSacrifice(sid) { const o = this.#live(), dais = o.daisRegular; if (!dais) throw new Error('다이스 삭제의 실제 희생 완료 설치 전 호출'); o.runtimeModules.prepareRitual(); dais.finishSacrifice(sid | 0); }
+    // 실제 AI 지갑에 소유자 금액을 가산한다(creditWallet 대응). (2026-12-09 WB04-E1846)
+    creditAiWallet(owner, amount) { const o = this.#live(), wallet = o.aiWallet; if (!wallet) throw new Error('AI 지갑의 실제 본체 미설치'); wallet.credit(owner | 0, amount | 0); }
+    // 실제 묻힌 보상을 현재 TYPE 표에서 추첨한다(매몰 선택 대응). (2026-12-09 WB04-E1846)
+    chooseBuriedReward(value) { const o = this.#live(), reward = o.gemReward; if (!reward) throw new Error('매몰 보상의 실제 Gem 본체 미설치'); return reward.choose(value | 0); }
+    // 현재 ContentForm 커서를 취소한다(내용물 커서 취소 대응). (2026-12-09 WB04-E1846)
+    cancelContentCursor() { const o = this.#live(), cursor = o.cursor; if (!cursor) throw new Error('현재 ContentForm 커서 수명 미설치'); cursor.cancel(); }
+    // 같은 장기 신전을 상승시킨다(신전 상승 대응). (2026-12-09 WB04-E1846)
+    ascendVortexTemple(sid, count) { const o = this.#live(), ascend = o.vortexAscend; if (!ascend) throw new Error('신전 상승의 실제 본체 미설치'); return ascend.tick(sid | 0, count | 0); }
+    // 소유자가 0도 자신도 아닌 섬의 수를 센다(타섬 조회 대응). (2026-12-09 WB04-E1846)
+    countForeignVortexIslands(owner) { const o = this.#live(), islands = o.islands, me = owner | 0; let count = 0; const total = islands.count | 0; for (let island = 0; island < total; island += 1) { if (!islands.exists(island)) continue; const current = islands.owner(island) | 0; if (current !== 0 && current !== me) count += 1; } return count; }
+    // 현재 float 좌표의 지역 번호를 조회한다(신전 지역 조회 대응). (2026-12-09 WB04-E1846)
+    findVortexIsland(x, y) { return this.#live().ownership.islandNumber(Math.fround(x), Math.fround(y)); }
+    // 신전 소유자를 같은 가상 소유권 분배로 바꾼다(신전 소유자 대응). (2026-12-09 WB04-E1846)
+    setVortexOwner(sid, player) { this.#live().ownership.setOwner(sid | 0, player | 0); }
+    // 장기 신전을 삭제 전처리한다(신전 삭제 대응). (2026-12-09 WB04-E1846)
+    preDestroyVortex(sid, flags) { const o = this.#live(), pre = o.vortexPre; if (!pre) throw new Error('신전 삭제의 실제 본체 미설치'); pre.preDestroy(sid | 0, flags | 0); }
+    // 같은 지역 투표를 Native 진입으로 갱신한다(영역 갱신 대응). (2026-12-09 WB04-E1846)
+    updateNativeRegion(x, y) { this.#live().ownership.updateRegionNative(Math.fround(x), Math.fround(y)); }
     // 같은 실제 경로·Kernel을 사용하는 건설 운반 이동을 시작한다.
     startConstructionMovement(request) {
         const o = this.#live(); if (!o.loaded || !o.motion) throw new Error('미설치 Session의 건설 이동');

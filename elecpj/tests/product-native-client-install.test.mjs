@@ -83,11 +83,12 @@ test('제품 장치의 실제 결선은 같은 버퍼·값을 쓰고 미이식�
         assert.equal(app._clientInputQueue.size, before + 1);
         assert.throws(() => devices.alliances(9, 0), RangeError);
         assert.equal(typeof devices.alliances(0, 0), 'number');
-        for (const call of [devices.buriedResource.choose, devices.residence.theme, devices.vortex.ascend, devices.region.vortexOwner, devices.content.effects.cancelCursor, devices.content.effects.remoteNotice]) {
-            assert.throws(call, /미이식/);
-        }
-        // postPop 쌍은 E1843, resource 7종은 E1844, damageable 5종·제단은 E1845에서 Session에 위임됐다.
-        // postPop 쌍은 E1843에서 Session에 위임됐다. brain·선택 없이는 Session을 요구하지 않는다.
+        // E1846에서 남은 12종도 Session·실제 장치에 위임됐다(미이식 없음: dump·tell 제외). 호출 시점 계약만 확인한다.
+        assert.equal(typeof devices.residence.theme(), 'number');
+        devices.deletion.rememberPlacement(10, 20, 70);
+        devices.content.effects.remoteNotice(1);
+        assert.equal(devices.allocationDiagnostics.dump().constructor, Object);
+        // postPop 쌍은 E1843, resource 7종은 E1844, damageable 5종·제단은 E1845에서 Session에 위임됐다. brain·선택 없이는 Session을 요구하지 않는다.
         devices.postPop.aiNotice(1, 0, true);
         devices.postPop.recheckSelection();
     } finally { storage.dispose(); }

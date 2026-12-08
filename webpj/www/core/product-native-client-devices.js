@@ -9,6 +9,8 @@ import { installNativeClientDevices } from './native-client-device-install.js';
 import { writeClientDiagnosticLog } from './client-diagnostics.js';
 import { releaseRuntimePin } from './runtime-pin.js'; // 선택된 Runtime pin의 범위 종료를 명시 반납한다. (2026-12-09 WB04-E1843)
 import { RawGeyserAiRegistration } from './raw-geyser-ai-registration.js'; // 호출마다 같은 실제 Player 기록으로 간헐천 AI 등록을 구성한다. (2026-12-09 WB04-E1844)
+import { RawUserSelection } from './raw-user-selection.js'; // 기억점 TYPE 관문을 같은 현재 선택 상태에 직접 둔다. (2026-12-09 WB04-E1846)
+import { cancelClientCursorForState } from './client-cursor-state-cleanup.js'; // Session 없는 메뉴 커서 취소를 같은 현재 전역에 둔다. (2026-12-09 WB04-E1846)
 
 // 제품 장기 9기록 1칸 크기다. (2026-12-09 WB04-E1839)
 const PRODUCT_PLAYER_STRIDE = 0xb4;
@@ -182,12 +184,15 @@ export function buildProductNativeClientDevices(app, storage) {
                 if (typeof menu.refreshStormPower !== 'function') throw productNotWired('SP표시');
                 menu.refreshStormPower();
             },
-            // 실제 AI 지갑 신용은 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-            creditWallet: () => { throw productNotWired('AI지갑신용'); },
+            // 실제 AI 지갑 신용을 같은 현재 Runtime을 보유한 채 가산한다. (2026-12-09 WB04-E1846)
+            creditWallet: (owner, amount) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.creditAiWallet(owner, amount); } finally { releaseRuntimePin(pin); }
+            },
         },
         deletion: {
-            // 실제 기억점 TYPE 관문은 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-            rememberPlacement: () => { throw productNotWired('삭제기억점'); },
+            // 같은 현재 선택 상태에 실제 기억점 TYPE 관문을 직접 둔다. (2026-12-09 WB04-E1846)
+            rememberPlacement: (x, y, type) => { new RawUserSelection(storage.pool, storage.types, gameplay.selection.selectionState(), {}).remember(x, y, type); },
             // 같은 전역 Player로 상실음을 낸다. (2026-12-09 WB04-E1839)
             unitLost: () => { productSoundPlayer(app).playByName('unitLost.wav', 0, 0, 0, 1, 0); },
         },
@@ -240,12 +245,32 @@ export function buildProductNativeClientDevices(app, storage) {
             localOwner: localOwnerBox,
             contentType: contentTypeBox,
             effects: {
-                // 실제 커서 취소의 Session pin은 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-                cancelCursor: () => { throw productNotWired('내용물커서취소'); },
+                // 빌린 Session이 있으면 같은 현재 Runtime을 보유한 채 취소하고, 없으면 같은 현재 전역에서 취소한다. (2026-12-09 WB04-E1846)
+                cancelCursor: () => {
+                    if (!gameplay.borrowed()) {
+                        const renderer = () => app._clientRenderer;
+                        cancelClientCursorForState({ gameplayGlobals: () => gameplay, getRenderer: renderer }, storage, {}, renderer);
+                        return;
+                    }
+                    const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                    try { session.cancelContentCursor(); } finally { releaseRuntimePin(pin); }
+                },
                 // 같은 실제 입력 큐에 예약한다. (2026-12-09 WB04-E1839)
                 localNotice: (command) => { inputQueue.pushCommand(command, 0, 0); },
-                // 실제 원격 수입 송신은 전송 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-                remoteNotice: () => { throw productNotWired('내용물원격수입'); },
+                // 실제 원격 수입 8바이트를 같은 현재 연결표·기록으로 전송한다. 값 복사가 아니라 호출 시점의 현재 표를 읽는다. (2026-12-09 WB04-E1846)
+                remoteNotice: (player) => {
+                    const target = player | 0, packet = new Uint8Array(8);
+                    packet[0] = 1 & 0x7f; packet[1] = 0x5a; packet[2] = 5; packet[3] = 0;
+                    const cleanup = connections.cleanup();
+                    if (target >= 0 && target < cleanup.transceivers.length) {
+                        const token = cleanup.transceivers[target];
+                        if (token) {
+                            const source = packetSources.resolve(connections.node(token));
+                            if (!source) throw new Error('Content 수입의 실제 Source 수명 미공개');
+                        }
+                    }
+                    connections.sendMutableNative(target, packet, players.records(), (expression, file, line) => storage.assertDisplay(expression, file, line));
+                },
                 sound: (x, y) => { productSoundPlayer(app).playNameAt(x, y, 'guy.wav', 0); },
             },
         },
@@ -254,8 +279,11 @@ export function buildProductNativeClientDevices(app, storage) {
         buriedResource: {
             // 같은 게임 난수 owner를 빌린다. (2026-12-09 WB04-E1839)
             random: randomGlobals.game,
-            // 실제 보상 선택은 건설 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-            choose: () => { throw productNotWired('매몰보상선택'); },
+            // 실제 묻힌 보상을 같은 현재 Runtime을 보유한 채 추첨한다. (2026-12-09 WB04-E1846)
+            choose: (value) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { return session.chooseBuriedReward(value); } finally { releaseRuntimePin(pin); }
+            },
         },
         // 같은 실제 동맹 BSS를 선택 호출 동안만 읽는다. (2026-12-09 WB04-E1839)
         alliances: (row, column) => {
@@ -268,20 +296,38 @@ export function buildProductNativeClientDevices(app, storage) {
         residence: {
             // 같은 현재 지형 상태를 첫 메뉴 전에 빌린다. (2026-12-09 WB04-E1839)
             terrain: gameplay.terrainBitmaps(),
-            // 실제 장기 설정 모드는 건설 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-            theme: () => { throw productNotWired('거주설정모드'); },
+            // 같은 실제 설정의 현재 테마 모드를 읽는다. (2026-12-09 WB04-E1846)
+            theme: () => app._gameData.readInt('theammode', 1).value >>> 0,
         },
         vortex: {
-            // 세 본문은 실제 건설 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-            ascend: () => { throw productNotWired('신전상승'); },
-            foreignIslands: () => { throw productNotWired('신전타섬조회'); },
-            islandNumber: () => { throw productNotWired('신전지역조회'); },
+            // 세 본문은 같은 현재 Runtime을 보유한 채 Session 장기 본체에 전달한다. (2026-12-09 WB04-E1846)
+            ascend: (sid, count) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { return session.ascendVortexTemple(sid, count); } finally { releaseRuntimePin(pin); }
+            },
+            foreignIslands: (owner) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { return session.countForeignVortexIslands(owner); } finally { releaseRuntimePin(pin); }
+            },
+            islandNumber: (x, y) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { return session.findVortexIsland(x, y); } finally { releaseRuntimePin(pin); }
+            },
         },
         region: {
-            // 세 본문은 실제 건설 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-            vortexOwner: () => { throw productNotWired('신전소유자'); },
-            vortexPre: () => { throw productNotWired('신전삭제'); },
-            regionChanged: () => { throw productNotWired('영역갱신'); },
+            // 세 본문은 같은 현재 Runtime을 보유한 채 Session 장기 본체에 전달한다. (2026-12-09 WB04-E1846)
+            vortexOwner: (sid, player) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.setVortexOwner(sid, player); } finally { releaseRuntimePin(pin); }
+            },
+            vortexPre: (sid, flags) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.preDestroyVortex(sid, flags); } finally { releaseRuntimePin(pin); }
+            },
+            regionChanged: (x, y) => {
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.updateNativeRegion(x, y); } finally { releaseRuntimePin(pin); }
+            },
         },
         attackSound: {
             // 같은 실제 이름표를 첫 메뉴/Session 전에 빌린다. (2026-12-09 WB04-E1839)
