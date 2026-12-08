@@ -336,4 +336,106 @@ public sealed class ClientHostGameMissionFortConnectedTests
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => hooks.ServerConnection!());
         Assert.Contains("수송 미연결", error.Message);
     }
+
+    /// <summary>Zone 꼬리 시계 보정 뒤 Commander를 채우면 13에서 실제 부착으로 14까지 전진한다.</summary>
+    [Fact]
+    public void FillCommanderHookAttachesWithZoneTailSync()
+    {
+        var scene = new Scene();
+        using var transport = scene.MakeTransport();
+        scene.Subscribers.MySubscriber.Value = 1u;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        session.PrepareMissionFortImage("TheWarBegins");
+        session.InstallMissionFortLoginZone(ZoneHooks(transport), 6799u, OwnedRequest());
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        session.InstallMissionFortTemplate(table);
+        using HostMissionRuntime runtime = HostMissionRuntime.Create(session, storage);
+        using (scene.Game.PinCurrentRuntime(session))
+        {
+            session.BindCampaignTransport(transport, runtime);
+        }
+
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+        scene.Game.Authority.Server = false;
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        // 채우기 전 Commander는 명시 실패로 둔다
+        Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => hooks.AttachCommander!(99u)).Message);
+
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+        game.FillNativeMissionFortConnectedUiHooks(hooks);
+        game.FillNativeMissionFortConnectedServerHooks(session, hooks);
+        // Zone 꼬리 설치 없이 채운 Commander 호출은 시계 보정 경계로 거부한다
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        Assert.Contains("시계 보정 미설치", Assert.Throws<InvalidOperationException>(() => hooks.AttachCommander!(99u)).Message);
+
+        // 세션 Zone 설치 뒤 Zone 꼬리 시계 보정을 설치하면 같은 owner를 보관한다
+        game.InstallNativeMissionFortLoginClockSync(session);
+        object? sync = typeof(ClientHostGame).GetField("_nativeMissionFortClockSynchronization", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.NotNull(sync);
+
+        uint expected = hooks.ServerConnection!();
+        // 제품 Commander 호출은 Zone 꼬리 시계 보정에 실제 부착한다
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        hooks.AttachCommander!(expected);
+
+        uint attached = uint.MaxValue;
+        uint touched = uint.MaxValue;
+        bool timer = false;
+        bool inputMode = false;
+        var productAttach = hooks.AttachCommander!;
+        hooks.AttachCommander = token => { attached = token; productAttach(token); };
+        hooks.TouchFort = owner => touched = owner;
+        hooks.LoginTimer = start => timer = start;
+        hooks.InputMode = value => inputMode = !value;
+        Assert.True(session.RunMissionFortConnectedState(hooks));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.Equal(expected, attached);
+        Assert.Equal(session.MissionPlayer.TemplateOwner, touched);
+        Assert.True(timer);
+        Assert.True(inputMode);
+        Assert.False(game.NativeMissionLoadingOpen());
+    }
+
+    /// <summary>세션·묶음·수송 없이 Commander 결선을 잇지 않는다.</summary>
+    [Fact]
+    public void FillCommanderRequiresSyncAndBoundTransport()
+    {
+        var scene = new Scene();
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        Assert.Throws<ArgumentNullException>(() => game.InstallNativeMissionFortLoginClockSync(null!));
+        Assert.Throws<ArgumentNullException>(() => game.FillNativeMissionFortConnectedCommanderHooks(null!, hooks));
+        Assert.Throws<ArgumentNullException>(() => game.FillNativeMissionFortConnectedCommanderHooks(session, null!));
+
+        // 수송 미대여 세션의 Zone 꼬리 설치는 제품 수송 경계로 거부한다
+        InvalidOperationException installError = Assert.Throws<InvalidOperationException>(() => game.InstallNativeMissionFortLoginClockSync(session));
+        Assert.Contains("수송 미연결", installError.Message);
+
+        // Zone 꼬리 설치 없이 채운 Commander 호출은 시계 보정 경계로 거부한다
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        InvalidOperationException attachError = Assert.Throws<InvalidOperationException>(() => hooks.AttachCommander!(99u));
+        Assert.Contains("시계 보정 미설치", attachError.Message);
+    }
 }

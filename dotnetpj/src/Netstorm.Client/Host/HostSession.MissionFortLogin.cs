@@ -484,6 +484,8 @@ public sealed partial class HostSession
     /// <c>BuildMissionFortLoadHooks</c>(1.923)와 같은 모양이며, 세션·수송 실제 장치는 closures로 빌리고
     /// 게임 UI·타이머·Commander·미설치 Fort 파일 읽기·미션 갱신은 명시 실패로 둔다(R6 제품 결선·R11에서 잇는다).
     /// 진행창·UI 모드·Fort 갱신 3종은 <c>ClientHostGame.FillNativeMissionFortConnectedUiHooks</c>(1.949)에서 제품 장치로 채운다.
+    /// 서버 연결 1종은 <c>ClientHostGame.FillNativeMissionFortConnectedServerHooks</c>(1.950)에서 같은 세션 수송으로 채운다.
+    /// Commander 1종은 <c>ClientHostGame.FillNativeMissionFortConnectedCommanderHooks</c>(1.951)에서 같은 Zone 꼬리 시계 보정으로 채운다.
     /// 미션 중 <c>NotifyPlayerTemplateState</c>는 원문 진단(<c>InMissionSave</c>)으로 거부되므로 미션 갱신은 별도 몸체에서 잇는다.
     /// 근거: 일반 전투의 <c>ClientHostGame.BattleLoginClient.cs</c> 82~86행 묶음이다.</remarks>
     public HostSessionMissionFortConnectedHooks BuildMissionFortConnectedHooks(double gameSeconds, byte battleByte)

@@ -1,19 +1,25 @@
-// 미션 Fort 로그인 상태 13의 제품 UI·서버 장치를 같은 Game에 연결한다.
+// 미션 Fort 로그인 상태 13의 제품 UI·서버·Commander 장치를 같은 Game에 연결한다.
 using Netstorm.Client.Host;
+using Netstorm.Net;
 
-// 미션 Fort 로그인 상태 13의 제품 UI·서버 결선이다. 2026-12-08 1.949에서 R6 SL-9 (d)용으로 추가했다.
+// 미션 Fort 로그인 상태 13의 제품 UI·서버·Commander 결선이다. 2026-12-08 1.949에서 R6 SL-9 (d)용으로 추가했다.
 namespace Netstorm.Client.Host;
 
-/// <summary>미션 Fort 로그인 상태 13(Connected)의 제품 UI 3종·서버 1종을 같은 Game·세션 장치로 채운다.</summary>
+/// <summary>미션 Fort 로그인 상태 13(Connected)의 제품 UI 3종·서버 1종·Commander 1종을 같은 Game·세션 장치로 채운다.</summary>
 /// <remarks>2026-12-08 1.949에서 R6 SL-9 (d) 상태 13 제품 결선용으로 추가했다.
 /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 173~180행의 <c>StateHooks</c>다.
 /// 세션 묶음(<c>HostSession.BuildMissionFortConnectedHooks</c>)은 세션 실제 4종을 들고 오며,
 /// 이 채움은 그 묶음의 진행창 해제·UI 모드·Fort 갱신 3종을 제품 장치로 바꾼다.
 /// 1.950에서 서버 연결 1종을 같은 세션 수송으로 채운다.
-/// Commander·미설치 Fort 읽기·미션 갱신·타이머·입력은 다음 묶음(R6 후속·R11)에서 잇는다.
-/// 사용법: 상태 13 실행 전에 같은 묶음에 한 번 채우고, 나머지 갈래는 호출자가 대여한다.</remarks>
+/// 1.951에서 Commander 1종을 같은 Zone 꼬리 시계 보정으로 채운다.
+/// 미설치 Fort 읽기·미션 갱신·타이머·입력은 다음 묶음(R6 후속·R11)에서 잇는다.
+/// 사용법: 세션 Zone 설치 뒤 Zone 꼬리 시계 보정을 설치하고 상태 13 실행 전에 같은 묶음에 한 번씩 채우며,
+/// 나머지 갈래는 호출자가 대여한다.</remarks>
 public sealed partial class ClientHostGame
 {
+    /// <summary>미션 Fort 로그인 Zone 꼬리가 설치한 서버 시간 보정이다. 상태 13 Commander 연결과 같은 owner를 쓴다.</summary>
+    private RawClockSynchronization? _nativeMissionFortClockSynchronization;
+
     /// <summary>같은 상태 13 묶음의 진행창·UI 모드·Fort 갱신을 제품 장치로 채운다.</summary>
     /// <param name="hooks">세션 실제 묶음이다. 3종을 제품 장치로 바꾸고 나머지는 그대로 둔다.</param>
     /// <remarks>2026-12-08 1.949에서 추가했다.
@@ -41,5 +47,39 @@ public sealed partial class ClientHostGame
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(hooks);
         hooks.ServerConnection = () => session.CampaignTransport.Registry.Cleanup().Transceivers[9];
+    }
+
+    /// <summary>같은 미션 세션 수송에 서버 시간 응답기를 등록하고 상태 13 Commander 연결과 같은 시계 보정을 보관한다.</summary>
+    /// <param name="session">수송을 대여한 실제 미션 세션이다.</param>
+    /// <remarks>2026-12-08 1.951에서 R6 SL-9 (d) 상태 13 제품 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 166행의 <c>installMapHandlers</c>와 311·343행의 Zone 꼬리다.
+    /// 원문은 Zone 설치/해제 때만 서버 시간 응답기를 등록하므로 세션 Zone 설치 뒤에 한 번 부른다.
+    /// 같은 Game owner를 재사용하며 수송 미대여 세션에서는 호출 때 수송 경계로 거부한다.</remarks>
+    public void InstallNativeMissionFortLoginClockSync(HostSession session)
+    {
+        // 세션 없이 Zone 꼬리 시계 보정을 설치하지 않는다
+        ArgumentNullException.ThrowIfNull(session);
+        // 수송 미대여 세션에는 Zone 꼬리 시계 보정을 설치하지 않는다
+        var transport = session.CampaignTransport;
+        var synchronization = _nativeMissionFortClockSynchronization ??= CreateNativeClockSynchronization();
+        synchronization.InitializeServer(transport.Dispatch);
+        // 상태 13의 실제 Commander 연결과 같은 시계 보정 owner를 보관한다
+        _nativeMissionFortClockSynchronization = synchronization;
+    }
+
+    /// <summary>같은 상태 13 묶음의 Commander 연결을 같은 Zone 꼬리 시계 보정으로 채운다.</summary>
+    /// <param name="session">수송을 대여한 실제 미션 세션이다.</param>
+    /// <param name="hooks">세션 실제 묶음이다. Commander만 제품 장치로 바꾸고 나머지는 그대로 둔다.</param>
+    /// <remarks>2026-12-08 1.951에서 R6 SL-9 (d) 상태 13 제품 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 165행의 <c>attachCommander</c>와
+    /// 일반 전투의 <c>ClientHostGame.BattleLoginClient.cs</c> 80행 묶음이다.
+    /// Zone 꼬리 설치 없이 채운 묶음의 Commander 호출은 시계 보정 경계로 거부한다.</remarks>
+    public void FillNativeMissionFortConnectedCommanderHooks(HostSession session, HostSessionMissionFortConnectedHooks hooks)
+    {
+        // 세션·묶음 없이 제품 Commander 결선을 진행하지 않는다
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(hooks);
+        hooks.AttachCommander = token => (_nativeMissionFortClockSynchronization
+            ?? throw new InvalidOperationException("미션 상태 13의 실제 Commander 시계 보정 미설치")).Attach(session.CampaignTransport.Dispatch, token);
     }
 }
