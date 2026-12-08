@@ -251,6 +251,61 @@ test('두 Native 제품 Client는 전체 Login 뒤 함께 Ready가 되고 HUD·�
     if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;
 });
 
+// 두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 월드 Ready·완료·반납을 공유한다. EL-9e1e·c4a·c4b3 제품 시작 기준이다. (2026-12-09 WB04-E1849)
+test('두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 월드 Ready·완료·반납을 공유한다', { timeout: 180000 }, async t => {
+    const host = await scene(t, false, 12345, { nativeClientDevices: true }), peer = await scene(t, false, 12346, { nativeClientDevices: true }), scenes = [host, peer];
+    let failure, cleanupFailure; const phases = { host: new Set(), peer: new Set() };
+    try {
+        peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
+        // 같은 실제 메뉴 입력으로 대기실 Host/Join을 선택한다.
+        for (const [s, choice] of [[host, 2], [peer, 3]]) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(choice) }); s.app._runCampaignInputFrame(); }
+        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
+        // 입장·명단 합의가 양쪽에 보인다.
+        for (const s of scenes) assert.equal(s.network.lanLobby().current()?.participants().length, 2);
+        host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
+        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.pendingLanBattle()); });
+        const note = (name, app) => { const state = app._clientLocal.state(); phases[name].add(`${state.phase[0]}/${state.current[0]}/${state.next[0]}`); };
+        for (const [name, s] of [['host', host], ['peer', peer]]) note(name, s.app);
+        await host.poll(); await peer.poll();
+        // State7 인계: 양쪽 요청이 소비되고 서로 다른 일반 World가 준비된다.
+        assert.equal(host.network.pendingLanBattle().consumed, true);
+        assert.equal(peer.network.pendingLanBattle().consumed, true);
+        const hostWorld = host.app._campaignWorld, peerWorld = peer.app._campaignWorld;
+        assert.ok(hostWorld && peerWorld); assert.notEqual(hostWorld, peerWorld);
+        assert.equal(hostWorld.connecting, true); assert.equal(peerWorld.connecting, true);
+        for (const [name, s] of [['host', host], ['peer', peer]]) note(name, s.app);
+        // State8~10을 거쳐 양쪽 Ready까지 실제 로그인/타이머로만 진행한다.
+        readyFrames: for (let frame = 0; frame < 600; frame += 1) {
+            for (const [name, s] of [['host', host], ['peer', peer]]) {
+                s.app._gameClock.captureFrame(); note(name, s.app); await s.poll(); note(name, s.app);
+                const session = s.app._campaignWorld.session();
+                session.pollLocalConnectionState(); note(name, s.app); session.pumpLocalConnection(); note(name, s.app); session.runConnectionLoginTimer();
+                note(name, s.app);
+                if (s.app._clientLocal.state().phase[0] === 14 && s.app._clientGameplay.player.playerKnown === 1) { /* 이 쪽 Ready */ }
+            }
+            if (scenes.every(s => s.app._campaignWorld.session().localConnectionReady())) break readyFrames;
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        for (const s of scenes) {
+            assert.equal(s.app._campaignWorld.session().localConnectionReady(), true);
+            assert.equal(s.app._clientLocal.state().phase[0], 14);
+            assert.equal(s.app._clientGameplay.player.playerKnown, 1);
+            assert.equal(s.app._campaignWorld.connecting, true);
+        }
+        assert.ok([...phases.host].some(key => key.startsWith('8/')) && [...phases.peer].some(key => key.startsWith('8/')));
+        assert.ok([...phases.host, ...phases.peer].some(key => key.startsWith('10/')));
+        assert.ok(scenes.every(s => [...(s === host ? phases.host : phases.peer)].some(key => key.startsWith('14/'))));
+        t.diagnostic('TCP Native two-app phases ' + JSON.stringify({ host: [...phases.host], peer: [...phases.peer] }));
+        // 양쪽 완료는 같은 월드를 HUD에 묶고 실제 전체 저장을 남긴다.
+        assert.equal(host.app._clientGameplay.gameAux().resourcePoolBits, peer.app._clientGameplay.gameAux().resourcePoolBits);
+        for (const s of scenes) assert.equal(s.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), s.app), true);
+        for (const [s, world] of [[host, hostWorld], [peer, peerWorld]]) { assert.equal(s.app._campaignWorld, world); assert.equal(world.connecting, false); assert.ok(s.app._campaignUserInput); assert.equal(s.app._campaignProduction.worldBound, true); assert.equal(s.app._campaignProduction.session, world.session()); }
+        for (const s of scenes) { const saved = s.host.savedState.path(); assert.ok(fs.existsSync(saved), '실제 전체 저장'); assert.equal(fs.readFileSync(saved).length, 976); }
+    } catch (error) { t.diagnostic('TCP Native two-app phases ' + JSON.stringify({ host: [...phases.host], peer: [...phases.peer] })); failure = error; }
+    finally { const results = await Promise.allSettled(scenes.map(s => s.finish())); cleanupFailure = results.find(result => result.status === 'rejected')?.reason; }
+    if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;
+});
+
 // 제품 공장의 장기26F는 code entry로 현재 전체 Session을 빌리며 이전 World를 보유하지 않는다.
 test('Native Gameplay26F는 실제 제품의 현재 Runtime과 Fort 복귀 뒤 새 Session을 선택한다', { timeout: 30000 }, async t => {
     const s = await readyScene(t, { nativeClientDevices: true }), { app, world, session } = s, game = app._clientGameplay, dispatch = session.sharedConnectionTransport().dispatch, previous = session.receiveFixedGameplayPacket; let calls = 0;
