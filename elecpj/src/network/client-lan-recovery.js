@@ -1,22 +1,12 @@
 // ClientLanRecovery.cpp의 클라이언트 복구 읽기/판정을 옮긴다. 월드/소켓을 만들지 않는다.
 // 검증한976B/원문을 Native 복구 전에 확정하고 설치 설정에는 쓰지 않는다.
 // 파일 거래는 LanRecoveryStore(E1861), 캡슐은 mod-lan-recovery-capsule(E1860), guard 게시·완료는 LanRecoverySession(E1862)을 재사용한다. (2026-12-09 WB04-E1863)
+// 읽기 분류와 여섯 언어 실패 안내는 렌더러 번들 안전한 lan-recovery-text.js에 두며 여기서 다시 내보낸다. (2026-12-09 WB04-E1872)
 import { LanRecoveryStore, readLanRecoveryCheckpoint } from './lan-recovery-store.js';
 import { decodeLanRecoveryCapsule } from './mod-lan-recovery-capsule.js';
+import { LAN_RECOVERY_READ_KINDS, lanRecoveryFailureBody } from './lan-recovery-text.js';
 
-// 읽기의 실제 분류다. (CPP LanRecoveryReadKind)
-export const LAN_RECOVERY_READ_KINDS = Object.freeze({ Absent: 0, Legacy: 1, Ordinary: 2, LanEmpty: 3, LanMods: 4, Blocked: 5 });
-// 제품 UI에는 기술 상세 대신 여섯 언어 복구 실패 안내를 표시한다. (CPP LanRecoveryFailureBody 그대로)
-export function lanRecoveryFailureBody(language) {
-    switch (language) {
-        case 7: return '저장된 전투 구성으로 복구할 수 없습니다. 로그에서 원인을 확인해 주세요.';
-        case 2: return 'Impossible de reprendre cette bataille avec sa configuration enregistrée. Consultez le journal.';
-        case 3: return 'Diese Schlacht kann mit der gespeicherten Konfiguration nicht fortgesetzt werden. Siehe Protokoll.';
-        case 4: return 'No se puede reanudar esta batalla con la configuración guardada. Consulta el registro.';
-        case 5: return '保存された構成で戦闘を再開できません。ログで原因を確認してください。';
-        default: return 'This battle cannot be resumed with its saved configuration. Check the log for details.';
-    }
-}
+export { LAN_RECOVERY_READ_KINDS, lanRecoveryFailureBody };
 
 export class ClientLanRecovery {
     #store = null; #validatePackage; #trusted; #readLegacy; #readImage; #modsForcedOff; #fixedTimeEnabled;

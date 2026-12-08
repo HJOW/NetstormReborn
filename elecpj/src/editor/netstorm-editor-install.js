@@ -11,6 +11,7 @@ import { SessionEditorFortNames } from './session-editor-fort-names.js';
 import { EditorFortFileDevices } from './editor-fort-file-devices.js';
 import { SoloMapCatalog, SoloMapFileSpec } from './solo-map-catalog.js';
 import { makeClientSavedStateReader } from './client-saved-state-reader.js';
+import { makeRecoveryReadSavedState } from './startup-recovery-read.js'; // 시작 질문의 단독 읽기를 복구 reader로 잇는다. (2026-12-09 WB04-E1872)
 import { decodeEditorManagerName } from './new-fort-manager-devices.js';
 import { prepareSessionFortGameplayPlacement } from './session-fort-gameplay-placement.js'; // 일반 Fort의 초기 MayPlace와 UI가 같은 실제 파이프라인을 사용한다.
 
@@ -68,10 +69,10 @@ export function makeNetstormEditorCheckpoint(app, owner, installState, files, co
         file: { path: () => paths.prepareCurrent(), exists: (name) => paths.exists(name), title: () => app._refreshFortWindowTitle(), assertion: (line) => diagnostic('template', line), outside: (branch) => { throw new Error('앱 편집 파일 외 설치 분기:' + branch); } },
         load: paths.bindLoad({ wrongName: () => diagnostic('load', '파일명 불일치'), tooManyTypes: () => diagnostic('load', 'TYPE 개수'), rejectFile: (name) => files.work.remove(decodeEditorManagerName(name)) }),
         invalid: { log: diagnostic, isDefaultName: () => names.isDefaultName(), erase: (name) => files.work.remove(name) },
-        startup: { ...controls.startup, configInt: (key) => data.readInt(key, 0).value, wallSeconds: () => app._gameClock.wallSeconds(), readSavedState: () => {
+        startup: { ...controls.startup, configInt: (key) => data.readInt(key, 0).value, wallSeconds: () => app._gameClock.wallSeconds(), readSavedState: makeRecoveryReadSavedState({ app, readLegacy: () => {
             if (!reader) throw new Error('앱 편집 checkpoint의 고정 사용자 저장 reader 미연결');
             return reader.read();
-        } },
+        } }) },
     };
     const readOnlyForts = { get value() { return data.readInt('readOnlyForts', 0).value; } }; // 저장 시점의 현재 Config 정책만 빌린다.
     return { checkpoint, effects, names, paths, catalog, reader, readOnlyForts, install: () => checkpoint.install(effects, readOnlyForts, files.work), dispose: () => catalog.dispose() };

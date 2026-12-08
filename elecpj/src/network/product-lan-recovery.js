@@ -53,6 +53,10 @@ export class ProductLanRecoveryOwner {
     existingLanRecovery() {
         return this.#instance;
     }
+    // 실제 복구 Client 공장의 존재를 조회한다. 시작 질문의 읽기 경로 선택에 사용하며 파일을 만들지 않는다.
+    hasFactory() {
+        return this.#create !== null;
+    }
     // Reset All/종료/MOD 종료 사건 뒤에 writer/검증 사본을 반납한다. 이후 생성·게시·쓰기를 함께 차단한다.
     disposeLanRecovery() {
         this.#closed = true;

@@ -4,7 +4,8 @@ import { installNativeIntroState, completeNativeTitleState } from '../../../webp
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
 import { prepareNativeFortState } from './native-fort-state.js';
 import { applyExistingEditorAfterCheckpoint } from './existing-editor-after-checkpoint.js';
-import { checkStartupState } from './startup-state-check.js';
+import { checkRecoveryStartupState } from './startup-recovery-read.js'; // 시작 질문의 복구 읽기와 거절 안내를 부팅 메뉴에 잇는다. (2026-12-09 WB04-E1872)
+import { originalLanguageNumber } from '../../../webpj/www/platform/language-choice.js'; // 거절 안내 6개 언어 선택에 실제 언어 번호를 사용한다. (2026-12-09 WB04-E1872)
 import { makeClientSavedStateReader } from './client-saved-state-reader.js';
 import { deleteClientSavedState } from './client-saved-state-delete.js';
 import { makeNetstormFortMusic } from './netstorm-fort-music.js';
@@ -44,7 +45,7 @@ export function installNetstormEditorMainMenu(app, context, devices, state, save
         leaveBattle: devices.leaveBattle,
         prefix: () => { prepareNativeFortState(false, context, devices); audio.restore(); }, hudPrefix: () => hud(local.hudModeCommand().value),
         title: () => app._refreshFortWindowTitle(), closeGuide: () => app._clientGuide.close(), tell: (section) => app._openTell(section),
-        startup: () => checkStartupState({ ...controls.startup, configInt: (key) => data.readInt(key, 0).value, readSavedState: () => reader.read(), wallSeconds: () => app._gameClock.wallSeconds() }),
+        startup: () => checkRecoveryStartupState({ app, startup: { ...controls.startup, configInt: (key) => data.readInt(key, 0).value, readSavedState: () => reader.read(), wallSeconds: () => app._gameClock.wallSeconds() }, language: originalLanguageNumber(data?.language ?? app?.options?.language) }),
         editorPlayers: () => { if (typeof controls.editorPlayers !== 'function') missing('Tell 뒤 편집 Player 재설치'); controls.editorPlayers(); },
         changedState: () => { if (typeof controls.installPreparedFort !== 'function') missing('같은 준비 Fort 이어 설치'); return controls.installPreparedFort(); },
         tail: () => {

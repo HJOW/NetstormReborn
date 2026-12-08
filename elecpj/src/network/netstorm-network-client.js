@@ -71,6 +71,8 @@ export class NetstormNetworkClient {
     lanRecovery() { return this.#lanRecoveryOwner.lanRecovery(); }
     // MCP 진단은 새 저장소/파일을 만들지 않는다(CPP ExistingLanRecovery 대응). 생성된 사본만 돌려주며 없으면 null이다.
     existingLanRecovery() { return this.#lanRecoveryOwner.existingLanRecovery(); }
+    // 실제 복구 Client 공장의 존재를 조회한다. 시작 질문의 읽기 경로 선택에 사용하며 파일을 만들지 않는다. (2026-12-09 WB04-E1872)
+    hasRealLanRecovery() { return this.#lanRecoveryOwner.hasFactory(); }
     // 종료·Reset All·MOD 종료 사건 뒤에 writer/검증 사본을 반납한다(CPP DisposeLanRecovery 대응). 이후 생성·게시·쓰기를 함께 차단한다.
     disposeLanRecovery() { this.#lanRecoveryOwner.disposeLanRecovery(); }
     // 마지막 복구 검증/저장 실패의 순수 진단 사본이다. 새 파일을 만들지 않는다.
