@@ -555,4 +555,140 @@ public sealed class ClientHostGameMissionFortConnectedTests
         object? sync = typeof(ClientHostGame).GetField("_nativeMissionFortClockSynchronization", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.NotNull(sync);
     }
+
+    /// <summary>제품 미션 갱신을 채우면 같은 세션 미션 전용 저장으로 13이 14로 전진한다.</summary>
+    [Fact]
+    public void FillTouchHookNotifiesTemplateState()
+    {
+        var scene = new Scene();
+        using var transport = scene.MakeTransport();
+        scene.Subscribers.MySubscriber.Value = 1u;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        session.PrepareMissionFortImage("TheWarBegins");
+        session.InstallMissionFortLoginZone(ZoneHooks(transport), 6799u, OwnedRequest());
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        session.InstallMissionFortTemplate(table);
+        using HostMissionRuntime runtime = HostMissionRuntime.Create(session, storage);
+        using (scene.Game.PinCurrentRuntime(session))
+        {
+            session.BindCampaignTransport(transport, runtime);
+        }
+
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+        scene.Game.Authority.Server = false;
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        // 채우기 전 미션 갱신은 명시 실패로 둔다
+        Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => hooks.TouchFort!(1u)).Message);
+
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+        typeof(ClientHostGame).GetMethod("PrepareNativeRenderer", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+        game.FillNativeMissionFortConnectedUiHooks(hooks);
+        game.FillNativeMissionFortConnectedServerHooks(session, hooks);
+        game.InstallNativeMissionFortLoginClockSync(session);
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        game.FillNativeMissionFortConnectedFortHooks(session, hooks);
+        game.FillNativeMissionFortConnectedTouchHooks(session, hooks);
+
+        // 같은 세션의 미션 전용 저장에 위임하며 저장 부모가 없으면 제품 경계로 거부된다
+        InvalidOperationException saveError = Assert.Throws<InvalidOperationException>(() => hooks.TouchFort!(session.MissionPlayer.TemplateOwner));
+        Assert.Contains("저장부모", saveError.Message);
+
+        // 실제 파일 저장 부모를 묶으면 같은 owner를 저장한다
+        uint saved = uint.MaxValue;
+        session.BindTemplateSave(slot => saved = slot);
+        hooks.TouchFort!(session.MissionPlayer.TemplateOwner);
+        Assert.Equal(session.MissionPlayer.TemplateOwner, saved);
+
+        // 제품 갱신·입력과 함께 13 실행이 14로 전진한다
+        game.FillNativeMissionFortConnectedInputHooks(hooks);
+        uint attached = uint.MaxValue;
+        var productAttach = hooks.AttachCommander!;
+        hooks.AttachCommander = token => { attached = token; productAttach(token); };
+        bool timer = false;
+        hooks.LoginTimer = start => timer = start;
+        Assert.True(session.RunMissionFortConnectedState(hooks));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.Equal(hooks.ServerConnection!(), attached);
+        Assert.Equal(session.MissionPlayer.TemplateOwner, saved);
+        Assert.True(timer);
+        Assert.False(game.NativeMissionLoadingOpen());
+    }
+
+    /// <summary>제품 입력을 채우면 실제 HUD 갱신으로 13이 14로 전진한다.</summary>
+    [Fact]
+    public void FillInputHookRefreshesLogin()
+    {
+        var scene = new Scene();
+        using var transport = scene.MakeTransport();
+        scene.Subscribers.MySubscriber.Value = 1u;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        session.PrepareMissionFortImage("TheWarBegins");
+        session.InstallMissionFortLoginZone(ZoneHooks(transport), 6799u, OwnedRequest());
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        session.InstallMissionFortTemplate(table);
+        using HostMissionRuntime runtime = HostMissionRuntime.Create(session, storage);
+        using (scene.Game.PinCurrentRuntime(session))
+        {
+            session.BindCampaignTransport(transport, runtime);
+        }
+
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+        scene.Game.Authority.Server = false;
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        // 채우기 전 입력 모드는 명시 실패로 둔다
+        Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => hooks.InputMode!(false)).Message);
+
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+        typeof(ClientHostGame).GetMethod("PrepareNativeRenderer", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+        game.FillNativeMissionFortConnectedUiHooks(hooks);
+        game.FillNativeMissionFortConnectedServerHooks(session, hooks);
+        game.InstallNativeMissionFortLoginClockSync(session);
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        game.FillNativeMissionFortConnectedFortHooks(session, hooks);
+        uint savedTouch = uint.MaxValue;
+        session.BindTemplateSave(slot => savedTouch = slot);
+        game.FillNativeMissionFortConnectedTouchHooks(session, hooks);
+        game.FillNativeMissionFortConnectedInputHooks(hooks);
+
+        // 묶음 없이 채우지 않는다
+        Assert.Throws<ArgumentNullException>(() => game.FillNativeMissionFortConnectedTouchHooks(null!, hooks));
+        Assert.Throws<ArgumentNullException>(() => game.FillNativeMissionFortConnectedTouchHooks(session, null!));
+        Assert.Throws<ArgumentNullException>(() => game.FillNativeMissionFortConnectedInputHooks(null!));
+
+        // 제품 입력은 원문처럼 인자를 저장하지 않고 같은 HUD 다시 그리기로 돈다
+        hooks.InputMode!(false);
+        hooks.InputMode!(true);
+
+        uint attached = uint.MaxValue;
+        var productAttach = hooks.AttachCommander!;
+        hooks.AttachCommander = token => { attached = token; productAttach(token); };
+        bool timer = false;
+        hooks.LoginTimer = start => timer = start;
+        Assert.True(session.RunMissionFortConnectedState(hooks));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.Equal(hooks.ServerConnection!(), attached);
+        Assert.Equal(session.MissionPlayer.TemplateOwner, savedTouch);
+        Assert.True(timer);
+        Assert.False(game.NativeMissionLoadingOpen());
+    }
 }

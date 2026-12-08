@@ -1,4 +1,5 @@
 // 미션 Fort 파일 선택·읽기 경계를 세션 생성자에 묶는 모듈이다.
+using System.Buffers.Binary;
 using Netstorm.Client.Mission;
 
 // 미션 Fort 파일 선택·읽기 경계를 세션 생성자에 묶는 네임스페이스다. 2026-12-08 1.917에서 R6 SL-9 (a)용으로 추가했다.
@@ -111,5 +112,55 @@ public sealed partial class HostSession
     public int MissionFortTypeCount()
     {
         return (_terrainPopTypes ?? throw new InvalidOperationException("미션 Fort 다시 읽기의 실제 TYPE 미연결")).Count;
+    }
+
+    /// <summary>상태 13의 미션 갱신을 같은 실제 Template 저장에 반영한다. 원문 진단은 표시 후 계속한다.</summary>
+    /// <param name="slot">갱신할 실제 Template 슬롯이다.</param>
+    /// <remarks>2026-12-08 1.953에서 R6 SL-9d1 미션 갱신 제품 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 175행의 <c>touchFort</c>(<c>s.templateState-&gt;Changed(owner)</c>)와
+    /// <c>src/o/RawPlayerTemplateState.cpp</c> 78~93행의 <c>NotifyPlayerTemplateChanged</c>다.
+    /// 같은 실제 헤더·isMine·저장 억제 관문을 수행하되, 원문 <c>InMissionSave</c> 진단은 DN 예외 대신 표시 후 계속한다.
+    /// 미션 세션은 <c>_fortState.Mission=true</c>라 일반 <c>NotifyPlayerTemplateState</c>가 항상 진단 예외를 던지므로 별도 몸체가 필요하다.
+    /// 사용법: 상태 13 묶음의 <c>TouchFort</c>에서만 호출하며, 파일 저장 부모 미연결은 제품 경계로 거부된다.</remarks>
+    public void TouchMissionFortTemplateState(uint slot)
+    {
+        // 실제 9슬롯 범위를 벗어난 갱신을 거부한다
+        if (slot >= 9u)
+        {
+            throw new ArgumentOutOfRangeException(nameof(slot), "미션 갱신의 실제 Template 9슬롯 범위");
+        }
+
+        // 같은 실제 9헤더에서 현재 manager·isMine·저장 억제를 읽는다
+        ReadOnlySpan<byte> headers = Templates.Headers.Span;
+        if (headers.Length < 9 * 20)
+        {
+            throw new InvalidOperationException("미션 갱신의 실제 Template 9헤더 누락");
+        }
+
+        int at = unchecked((int)slot) * 20;
+        uint manager = BinaryPrimitives.ReadUInt32LittleEndian(headers.Slice(at, 4));
+        if (manager == 0u)
+        {
+            throw new InvalidDataException("미션 갱신의 실제 manager0 물리 경계");
+        }
+
+        uint mine = BinaryPrimitives.ReadUInt32LittleEndian(headers.Slice(at + 8, 4));
+        if (mine != 0u)
+        {
+            // 원문은 isMine 자연 반환이며 MineTransientFlag 진단 뒤에도 저장하지 않고 돌아간다
+            return;
+        }
+
+        // 원문 InMissionSave 진단은 표시 후 저장을 계속하므로 DN 예외로 바꾸지 않는다
+        uint suppress = BinaryPrimitives.ReadUInt32LittleEndian(headers.Slice(at + 16, 4));
+        if (suppress != 0u)
+        {
+            return;
+        }
+
+        // 실제 파일 저장 부모가 없으면 제품 경계로 거부된다
+        Action<uint> save = _templateSave ?? throw new InvalidOperationException("미션 갱신의 실제Player Template파일저장부모미연결");
+        save(slot);
+        _playerTemplateMarks.Add(slot);
     }
 }
