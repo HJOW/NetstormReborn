@@ -253,4 +253,87 @@ public sealed class ClientHostGameMissionFortConnectedTests
         Assert.Throws<InvalidOperationException>(() => hooks.ServerConnection!());
         Assert.Throws<InvalidOperationException>(() => hooks.TouchFort!(1u));
     }
+
+    /// <summary>제품 서버 연결을 채우면 13에서 실제 9번 송수신기로 14까지 전진한다.</summary>
+    [Fact]
+    public void FillServerHookRunsThirteenToFourteenWithRealTransceiver()
+    {
+        var scene = new Scene();
+        using var transport = scene.MakeTransport();
+        scene.Subscribers.MySubscriber.Value = 1u;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        session.PrepareMissionFortImage("TheWarBegins");
+        session.InstallMissionFortLoginZone(ZoneHooks(transport), 6799u, OwnedRequest());
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        session.InstallMissionFortTemplate(table);
+        using HostMissionRuntime runtime = HostMissionRuntime.Create(session, storage);
+        using (scene.Game.PinCurrentRuntime(session))
+        {
+            session.BindCampaignTransport(transport, runtime);
+        }
+
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        // 채우기 전 서버 연결은 명시 실패로 둔다
+        Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => hooks.ServerConnection!()).Message);
+
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+        game.FillNativeMissionFortConnectedUiHooks(hooks);
+        game.FillNativeMissionFortConnectedServerHooks(session, hooks);
+
+        // 제품 서버 연결은 같은 수송 Registry 정리의 9번 송수신기를 읽는다
+        uint expected = session.CampaignTransport.Registry.Cleanup().Transceivers[9];
+        Assert.Equal(expected, hooks.ServerConnection!());
+
+        uint touched = uint.MaxValue;
+        bool timer = false;
+        bool inputMode = false;
+        hooks.TouchFort = owner => touched = owner;
+        hooks.LoginTimer = start => timer = start;
+        hooks.InputMode = value => inputMode = !value;
+        Assert.True(session.RunMissionFortConnectedState(hooks));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.Equal(session.MissionPlayer.TemplateOwner, touched);
+        Assert.True(timer);
+        Assert.True(inputMode);
+        Assert.False(game.NativeMissionLoadingOpen());
+    }
+
+    /// <summary>세션·묶음 없이 서버 결선을 채우지 않고 미대여 수송은 제품 경계로 거부한다.</summary>
+    [Fact]
+    public void FillServerRequiresSessionAndBoundTransport()
+    {
+        var scene = new Scene();
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        Assert.Throws<ArgumentNullException>(() => game.FillNativeMissionFortConnectedServerHooks(null!, hooks));
+        Assert.Throws<ArgumentNullException>(() => game.FillNativeMissionFortConnectedServerHooks(session, null!));
+
+        // 같은 묶음에 채운 뒤에도 수송 미대여 세션의 서버 연결은 제품 수송 경계로 거부한다
+        game.FillNativeMissionFortConnectedServerHooks(session, hooks);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => hooks.ServerConnection!());
+        Assert.Contains("수송 미연결", error.Message);
+    }
 }
