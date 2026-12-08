@@ -10,7 +10,9 @@ namespace Netstorm.Client.Tests;
 // 2026-12-08 1.938에서 추가했다.
 // 근거: cpppj src/client/RawCampaignDevastation.inc의 표적·자격 본체다.
 // Dais 정기·주변 반응·다리 사건·충돌·주문 표적·폭발의 순서 연결과 한 번 조립 계약을 고정한다.
-// 상태 주문·활성화·정기·효과·소환·치유·타격·바람 주문과 Meltdown은 전송·음향 장치와 함께 다음 묶음에서 잇는다.
+// 2026-12-08 1.939에서 상태 주문·활성화 본체 연결을 같은 파일에 이었다.
+// 플레어·상태·활성화의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
+// 정기·효과·소환·치유·타격·바람 주문과 Meltdown은 전송·음향 장치와 함께 다음 묶음에서 잇는다.
 public sealed class HostSessionMissionFortDevastationTests
 {
     /// <summary>실제 자산의 원본 표를 빌리는 표면 자산 owner다.</summary>
@@ -152,5 +154,51 @@ public sealed class HostSessionMissionFortDevastationTests
         Assert.NotNull(data);
         IReadOnlyList<RiftTypeDefinition> definitions = MissionFortLoad.LoadTypeDefinitions(new HostStartupScene(data).Files);
         Assert.Throws<System.ArgumentException>(() => session.BuildMissionFortDevastationTargetingDevices(new List<RiftTypeDefinition>(definitions)));
+    }
+
+    /// <summary>펜스 진단·플레어 음향을 검사 대역으로 묶는다. 실제 소리 대신 순서 연결만 확인한다.</summary>
+    private static MissionFortDevastationStatusHooks StatusDoubles()
+    {
+        return new MissionFortDevastationStatusHooks
+        {
+            FenceAssertion = (_, _, _) => { },
+            FlareSound = (_, _, _, _) => { },
+        };
+    }
+
+    /// <summary>같은 장치에서는 표적 사슬 뒤에 플레어·상태·활성화가 순서대로 연결되고 한 번 조립 계약을 지킨다.</summary>
+    [Fact]
+    public void BuildsStatusChainWithRealDevices()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        Assert.NotNull(session.WorldFlare);
+        Assert.NotNull(session.WorldBombStatusState);
+        Assert.NotNull(session.WorldBombTimerType);
+        Assert.NotNull(session.WorldBombActivation);
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStatusDevices(StatusDoubles()));
+    }
+
+    /// <summary>표적 사슬 없이 상태·활성화 본체는 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresTargetingChain()
+    {
+        (HostSession session, _, _) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStatusDevices(StatusDoubles()));
+    }
+
+    /// <summary>묶음 인자 없이 상태·활성화 연결은 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresStatusHooks()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        Assert.Throws<ArgumentNullException>(() => session.BuildMissionFortDevastationStatusDevices(null!));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStatusDevices(new MissionFortDevastationStatusHooks { FlareSound = (_, _, _, _) => { } }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStatusDevices(new MissionFortDevastationStatusHooks { FenceAssertion = (_, _, _) => { } }));
     }
 }
