@@ -1,6 +1,8 @@
 // 미션 Fort 로컬 로그인의 단계 상태와 완료 판정을 두는 모듈이다.
 using System.Buffers.Binary;
+using System.Text;
 using Netstorm.Core.Original;
+using Netstorm.Net;
 
 // 미션 Fort 로컬 로그인의 단계 상태와 완료 판정을 두는 네임스페이스다. 2026-12-08 1.918에서 R6 SL-9 (b)용으로 추가했다.
 namespace Netstorm.Client.Host;
@@ -24,6 +26,10 @@ public sealed partial class HostSession
     /// <summary>시작한 미션 Fort 로컬 로그인이다. 없으면 단계 0·미완료다.</summary>
     /// <remarks>2026-12-08 1.918에서 추가했다.</remarks>
     private HostSessionMissionFortLogin? _missionFortLogin;
+
+    /// <summary>실제 내부 연결을 연 표식이다. 접속 없이 상태 처리를 진행하지 않는다.</summary>
+    /// <remarks>2026-12-08 1.926에서 추가했다.</remarks>
+    private bool _missionFortConnected;
 
     /// <summary>새 Fort 한 번 설치 표식이다. 설치 뒤 다시 설치하지 않는다.</summary>
     /// <remarks>2026-12-08 1.924에서 추가했다.</remarks>
@@ -100,6 +106,7 @@ public sealed partial class HostSession
 
         // 실제 내부 연결을 연다
         _campaignTransport.Connect(address, port);
+        _missionFortConnected = true;
     }
 
     /// <summary>같은 실제 원문 단계와 Player 기록으로만 미션 Fort 로그인의 접속 완료를 공개한다.</summary>
@@ -170,6 +177,107 @@ public sealed partial class HostSession
 
         _campaignTransport.Flush();
         _ = _campaignTransport.Poll();
+    }
+
+    /// <summary>현재 로그인 단계의 실제 처리를 한 번 진행한다. 진행하면 참을 돌려준다.</summary>
+    /// <returns>단계가 전진했으면 참, 대기 중이면 거짓이다.</returns>
+    /// <remarks>2026-12-08 1.926에서 R6 SL-9 (d) 상태 처리용으로 추가했다.
+    /// 근거: cpppj <c>src/o/RawLocalMissionState.cpp</c> 83~108행의 <c>Step</c>이다(8 접속 확인→9, 9 로그인 송신→10).
+    /// 단계 8·9는 묶은 실제 수송으로 진행하고, 10은 대기로 두며, 13·14는 상태 본체와 함께 다음 묶음에서 잇는다.</remarks>
+    public bool ProcessMissionFortLoginState()
+    {
+        // 로그인이 없으면 진행할 단계가 없다
+        HostSessionMissionFortLogin? login = _missionFortLogin;
+        if (login is null)
+        {
+            return false;
+        }
+
+        // 다음 단계가 대기 중이면 진행하지 않는다
+        switch (login.Phase)
+        {
+            case 0u:
+                return false;
+            case 10u:
+                return false;
+            case 8u:
+            case 9u:
+                break;
+            default:
+                throw new InvalidOperationException("로컬 로그인 상태 처리 미연결(R6/R11)");
+        }
+
+        // 묶은 수송이 없으면 다음 단계를 진행하지 않는다
+        CampaignTransportServices? transport = _campaignTransport;
+        if (transport is null)
+        {
+            throw new InvalidOperationException("로컬 로그인 진행 미연결(R6/R11)");
+        }
+
+        if (login.Phase == 8u)
+        {
+            // 실제 내부 연결을 열어야 다음 단계로 간다
+            if (!_missionFortConnected)
+            {
+                throw new InvalidOperationException("실제 접속 전 상태 처리 계약 오류");
+            }
+
+            // 서버 연결이 열려야 다음 단계로 간다
+            if (!transport.IsOpen(9))
+            {
+                return false;
+            }
+
+            login.Phase = 9u;
+            return true;
+        }
+
+        // 서버 연결이 열려야 로그인 패킷을 보낸다
+        if (!transport.IsOpen(9))
+        {
+            return false;
+        }
+
+        SendMissionFortLogin(transport);
+        login.Phase = 10u;
+        return true;
+    }
+
+    /// <summary>같은 구독자·이름과 Template 저장소 로그인 이미지로 실제 로그인 패킷을 보낸다.</summary>
+    /// <param name="transport">송신할 실제 수송이다.</param>
+    /// <remarks>2026-12-08 1.926에서 추가했다. 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 167~172행의 `sendLogin`이다.
+    /// 이미지 읽기는 `Templates.ReadLoginImage`의 실제 본체를 쓰며 파일 경계는 미션 선택 묶음에서 공급한다.</remarks>
+    private void SendMissionFortLogin(CampaignTransportServices transport)
+    {
+        // 같은 구독자·이름·Template 이미지를 묶는다
+        uint subscriber = Gameplay.Subscribers?.MySubscriber.Value ?? throw new InvalidOperationException("로그인 구독자 미연결");
+        int nul = Array.IndexOf(HandleBuffer, (byte)0);
+        string handle = nul < 0 ? string.Empty : Encoding.Latin1.GetString(HandleBuffer, 0, nul);
+        FortImageData image = Templates.ReadLoginImage(MissionFortFileName, MissionFortFileHooks(), LocalState.BattleTerritory.Value);
+        byte[] packet = LocalMissionPackets.MakeLocalMissionLogin(subscriber, handle, image.Bytes()).Bytes().ToArray();
+        if (!transport.Send(9, packet))
+        {
+            throw new InvalidOperationException("미션 로그인 실제 송신 실패");
+        }
+
+        transport.Flush();
+    }
+
+    /// <summary>로그인 이미지 읽기에 쓸 실제 파일 경계 묶음을 만든다.</summary>
+    /// <returns>첫 읽기 원문과 같은 TYPE 수의 읽기·권한 장치다.</returns>
+    /// <remarks>2026-12-08 1.926에서 추가했다. 읽기·타입 수는 실제 파일 장치를 쓰고, 같은 이름 비교·거부는
+    /// 빈 칸 경로에서 도달하지 않으므로 명시 실패로 둔다. 읽기 전용 값은 임시 저장소 헤더에만 기록되고 이미지
+    /// 바이트에 영향을 주지 않으므로, 송신 스냅샷 의미를 둔다(원본 파일 권한을 바꾸지 않는다).</remarks>
+    private TemplateFileLoadHooks MissionFortFileHooks()
+    {
+        return new TemplateFileLoadHooks
+        {
+            Read = _ => MissionFortImage,
+            ReadOnly = _ => true,
+            TypeCount = () => _terrainPopTypes?.Count ?? throw new InvalidOperationException("미션 로그인 실제 TYPE 미연결"),
+            TooManyTypes = () => throw new InvalidOperationException("미션 Fort TYPE 수 초과"),
+            RejectFile = _ => throw new InvalidOperationException("미션 Fort 서명 거부"),
+        };
     }
 
     /// <summary>미션 Fort 로컬 로그인 뒤 실제 게임 모듈 9단계를 원문 순서로 적재한다.</summary>
