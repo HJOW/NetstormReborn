@@ -4,8 +4,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { LAN_RECOVERY_CAPSULE_MAX_BYTES } from './mod-lan-recovery-capsule.js';
+import { LAN_RECOVERY_CAPSULE_MAX_BYTES, encodeLanRecoveryCapsule } from './mod-lan-recovery-capsule.js';
 import { modLanSha256 } from './mod-lan-config.js';
+import { makeSavedStateFileWriteHooks } from './saved-state-file-writer.js';
 
 // 완료 기록이다. NSLCAP01과 Native976B를 구별하는 표식이다.
 const RECORD_MAGIC = [78, 83, 76, 82, 69, 67, 48, 49]; // 'NSLREC01'
@@ -219,7 +220,7 @@ export function checkLanRecoveryContinuity(previous, current) {
 }
 // LanRecoveryStore의 파일 거래·세대·진단 수명이다. Native FILE/World/게임 RNG를 소유하지 않는다.
 export class LanRecoveryStore {
-    #native; #disposed = false; #failure = '';
+    #native; #serial = 0; #disposed = false; #failure = '';
     // 절대 Native 이름만 고정하며 아직 경로를 만들지 않는다.
     constructor(nativeFile) {
         assertNativeFile(nativeFile);
@@ -232,4 +233,127 @@ export class LanRecoveryStore {
     // Reset All/종료 전에 호출하며 이후 파일 생성/게시를 금지한다.
     dispose() { this.#disposed = true; } // 현재 Native I/O의 OS 잠금은 해당 Session 완료/소멸까지 유지한다.
     failed(text) { this.#failure = String(text); }
+    // 새 Session의 게시 권한을 등록한다. 이전 등록의 게시 권한은 반납된다.
+    newSession(capture = null) {
+        if (this.#disposed) throw new Error('반납한 복구 Store의 세션 등록');
+        if (capture !== null && typeof capture !== 'function') throw new TypeError('복구 고정 공급자 계약 위반');
+        this.#serial = (this.#serial + 1) >>> 0; if (this.#serial === 0) throw new Error('복구 Session 세대 소진');
+        return new LanRecoverySession(this, this.#serial, capture);
+    }
+    // 세션 전용 현재 세대 일치 판정이다.
+    ownsSession(serial) { return !this.#disposed && this.#serial === serial; }
+}
+
+// 같은 Session에서 별도 Hooks가 거절돼도 원래 Native 거래를 완료/반납하지 못하게 한다.
+function newBinding() { return { attempt: 0 }; }
+// LanRecoveryStore의 파일 거래에 실제 Native writer를 묶는 Session 수명이다. 같은 Store의 세대만 guard/완료 게시를 수행한다. (CPP LanRecoverySession)
+export class LanRecoverySession {
+    #store; #serial; #capture; #retired = false; #preparing = false;
+    #binding = null; #bindingAttempt = 0; #disk = null;
+    #pending = null; #captured = null; #last = null; #lastCapsule = null;
+    // Store 등록 외의 생성은 허용하지 않는다. 생성만으로 디스크를 읽지 않는다.
+    constructor(store, serial, capture) { this.#store = store; this.#serial = serial; this.#capture = capture ?? null; }
+    get serial() { return this.#serial; }
+    get retired() { return this.#retired; }
+    // 이전 World/반납의 callback은 이후 어떤 파일도 만들거나 게시하지 않는다.
+    retire() { this.#retired = true; }
+    // Native 준비 전에 같은 Session의 고정 context 공급자를 설치한다.
+    setCapture(capture) {
+        const store = this.#store;
+        if (this.#retired || store.disposed || !store.ownsSession(this.#serial) || this.#disk || this.#preparing || this.#last) throw new Error('반납/진행 중/저장 뒤 복구 context 변경');
+        if (capture !== null && typeof capture !== 'function') throw new TypeError('복구 고정 공급자 계약 위반');
+        this.#capture = capture ?? null;
+    }
+    // 실제 C1 파일 장치와 같은 observer/guard에 이 Session 수명을 캡처한다. hooks마다 별도 binding을 소유한다.
+    hooks({ fileNames, device, currentFort } = {}) {
+        if (typeof fileNames?.format !== 'function' || typeof fileNames?.device !== 'function') throw new TypeError('복구 hooks의 실제 이름 장치 누락');
+        if (typeof device?.openWrite !== 'function' || typeof device?.write !== 'function' || typeof device?.error !== 'function' || typeof device?.close !== 'function' || typeof device?.path !== 'function') throw new TypeError('복구 hooks의 실제 파일 장치 누락');
+        if (typeof currentFort !== 'function') throw new TypeError('복구 hooks의 실제 Fort 이름 장치 누락');
+        const binding = newBinding(), self = this;
+        const hooks = makeSavedStateFileWriteHooks(fileNames, device, currentFort, {
+            observer: (report) => self.#observe(report, binding),
+            guard: (spec) => self.#beforeOpen(spec, binding),
+        });
+        return { binding, hooks };
+    }
+    // 같은 factory의 pending 게시 뒤에만 Native 열기를 허용한다.
+    #beforeOpen(spec, binding) {
+        const store = this.#store;
+        if (store.disposed || this.#retired || !store.ownsSession(this.#serial) || this.#disk || this.#preparing) return false;
+        if (!binding.attempt) throw new Error('Native writer의 begin 관측 없음');
+        if (path.normalize(String(spec)) !== path.normalize(store.nativeFile)) throw new Error('복구 Native 실제 경로 불일치');
+        const capture = this.#capture;
+        this.#preparing = true;
+        try {
+            const captured = typeof capture === 'function' ? capture() : null;
+            if (captured) encodeLanRecoveryCapsule(captured); // 잘못된 원문/seed/오류 선언은 디스크를 건드리기 전에 실패한다.
+            this.#preparing = false;
+            if (store.disposed || this.#retired || !store.ownsSession(this.#serial)) return false;
+            if (this.#last) checkLanRecoveryContinuity(this.#lastCapsule, captured);
+            fs.mkdirSync(path.dirname(store.nativeFile), { recursive: true });
+            this.#binding = binding; this.#bindingAttempt = binding.attempt; this.#disk = new DiskLock(store.nativeFile);
+            const pending = { kind: LAN_RECOVERY_KINDS.Pending, nonce: randomLanRecoveryNonce(), nativeBytes: 0, nativeHash: new Uint8Array(32), capsule: new Uint8Array(0) };
+            writeLanRecoveryRecord(store.nativeFile, pending);
+            this.#pending = pending; this.#captured = captured ?? null;
+            return true;
+        } catch (error) {
+            this.#preparing = false; this.#pending = null; this.#captured = null;
+            if (this.#disk) { try { this.#disk.dispose(); } finally { this.#disk = null; } }
+            this.#binding = null;
+            if (store === this.#store && !store.disposed && !this.#retired && store.ownsSession(this.#serial)) store.failed('Native 저장 준비 차단: ' + (error?.message ?? error));
+            return false;
+        }
+    }
+    // 완료는 같은 잠금/nonce와 현재 실제 파일/성공 관측이 일치해야 게시한다.
+    #observe(report, binding) {
+        if (!report.finished) { binding.attempt = report.attempt; return; }
+        const store = this.#store;
+        if (!store.ownsSession(this.#serial)) return; // owner 반납·세대 교체는 자기 거래만 정리한다.
+        if (!this.#disk || this.#binding !== binding || this.#bindingAttempt !== report.attempt) return;
+        const current = !store.disposed && !this.#retired && store.ownsSession(this.#serial);
+        try {
+            if (current && this.#pending && report.success) {
+                if (hasLanRecoveryArtifacts(store.nativeFile)) throw new Error('Native 완료 전 복구 교체 잔여물 존재');
+                const actual = decodeLanRecoveryRecord(readFileBytes(store.nativeFile + '.lan', LAN_RECOVERY_RECORD_MAX_BYTES));
+                if (actual.kind !== LAN_RECOVERY_KINDS.Pending || !actual.nonce.every((byte, index) => byte === this.#pending.nonce[index])) throw new Error('Native 완료의 복구 세대 불일치');
+                const native = readFileBytes(store.nativeFile, 976);
+                checkLanRecoveryNative(native);
+                if (native.length !== report.image.length || !native.every((byte, index) => byte === report.image[index])) throw new Error('Native 완료 이미지/실제 파일 불일치');
+                const completed = { ...this.#pending, nativeBytes: 976, nativeHash: lanRecoveryDigest(native), kind: LAN_RECOVERY_KINDS.Ordinary };
+                let nextCapsule = null;
+                if (this.#captured) { completed.capsule = encodeLanRecoveryCapsule(this.#captured); completed.kind = this.#captured.frozen.packages.length === 0 ? LAN_RECOVERY_KINDS.LanEmpty : LAN_RECOVERY_KINDS.LanMods; nextCapsule = this.#captured; }
+                writeLanRecoveryRecord(store.nativeFile, completed);
+                this.#last = completed; this.#lastCapsule = nextCapsule; store.failed('');
+            } else if (current && this.#pending) store.failed('Native 저장이 전체976B 정상 완료 조건을 만족하지 않아 pending 기록을 유지합니다.');
+        } catch (error) { if (current) store.failed('Native 완료 게시 실패: ' + (error?.message ?? error)); }
+        this.#pending = null; this.#captured = null;
+        if (this.#disk) { try { this.#disk.dispose(); } finally { this.#disk = null; } }
+        this.#binding = null;
+    }
+    // 새 Native 쓰기 없이 마지막 checkpoint의 로컬 오류 중지만 단조 추가한다.
+    refresh() {
+        const store = this.#store;
+        if (store.disposed || this.#retired || !store.ownsSession(this.#serial) || this.#disk || this.#preparing || !this.#last || !this.#lastCapsule) return false;
+        try {
+            const fresh = typeof this.#capture === 'function' ? this.#capture() : null;
+            if (!fresh) throw new Error('일반 저장으로 복구 오류 상태를 덮을 수 없습니다');
+            checkLanRecoveryContinuity(this.#lastCapsule, fresh);
+            if ([...fresh.faultedIds].sort().join('\0') === [...this.#lastCapsule.faultedIds].sort().join('\0')) return true;
+            const disk = new DiskLock(store.nativeFile);
+            try {
+                if (hasLanRecoveryArtifacts(store.nativeFile)) throw new Error('복구 refresh의 미완료 교체 자료가 있습니다');
+                const current = decodeLanRecoveryRecord(readFileBytes(store.nativeFile + '.lan', LAN_RECOVERY_RECORD_MAX_BYTES));
+                if (current.nonce.some((byte, index) => byte !== this.#last.nonce[index]) || !equalBytes(current.capsule, this.#last.capsule) || current.kind !== this.#last.kind) throw new Error('복구 refresh checkpoint 세대 변경');
+                const native = readFileBytes(store.nativeFile, 976);
+                checkLanRecoveryNative(native);
+                if (!lanRecoveryDigest(native).every((byte, index) => byte === current.nativeHash[index])) throw new Error('복구 refresh Native digest 변경');
+                const pending = { kind: LAN_RECOVERY_KINDS.Pending, nonce: randomLanRecoveryNonce(), nativeBytes: 0, nativeHash: new Uint8Array(32), capsule: new Uint8Array(0) };
+                writeLanRecoveryRecord(store.nativeFile, pending);
+                const completed = { ...current, nonce: pending.nonce, capsule: encodeLanRecoveryCapsule(fresh) };
+                writeLanRecoveryRecord(store.nativeFile, completed);
+                this.#last = completed; this.#lastCapsule = fresh; store.failed('');
+                return true;
+            } finally { disk.dispose(); }
+        } catch (error) { store.failed('복구 오류 상태 갱신 실패: ' + (error?.message ?? error)); return false; }
+    }
 }
