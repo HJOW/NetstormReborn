@@ -134,7 +134,7 @@ public sealed partial class HostSession
     /// <param name="hooks">같은 실제 이름표·위치음·정지·소리·벽시계 장치다. 호출자가 실제 Game 장치를 공급한다.</param>
     /// <remarks>2026-12-08 1.944에서 추가했다. 근거: cpppj `src/client/RawCampaignDevastation.inc`의
     /// `ConnectDevastation` 가운데 소환 본체(61~82행)와 `HostWindWorldLiveTests`·`HostSoundStateLiveTests`의 Native 장면 결선이다.
-    /// 비행 기반(1.943) 뒤에 잇고, Devastation 사슬은 여기서 끝나 적재 `Load`의 Devastation 몸체를 다음 단위에서 뒤집는다.</remarks>
+    /// 비행 기반(1.943) 뒤에 잇고, Devastation 사슬은 여기서 끝나 적재 `Load`의 Devastation 몸체를 1.945에서 뒤집는다.</remarks>
     public void BuildMissionFortDevastationSummonDevices(MissionFortDevastationSummonHooks hooks)
     {
         // 묶음 인자가 없으면 비행·후처리·소환 본체를 연결하지 않는다
@@ -152,6 +152,42 @@ public sealed partial class HostSession
         BuildFlyerWorldDevices(names, attackSound, paused);
         BuildFlyerPostPopWorldDevices(names, new SoundProcessSystem(PlayerProcesses, WorldSoundState, soundHooks));
         BuildBombSummonsWorldDevices(wallSeconds);
+    }
+
+    /// <summary>같은 세션에서 조립한 Devastation 본체 여덟 묶음을 확인한다.</summary>
+    /// <remarks>2026-12-08 1.945에서 추가했다. 표적·상태·효과·꼬리·타격·비행·소환 본체는
+    /// 각 <c>BuildMissionFortDevastation*Devices</c>가 조립하므로,
+    /// 여기서는 조립 확인만 하고 본체 적재로 바꾸지 않는다.</remarks>
+    private void AssertMissionFortDevastationAssembled()
+    {
+        // 여덟 묶음 가운데 하나라도 없으면 Devastation 미조립으로 거부한다
+        try
+        {
+            _ = WorldDudeNotice;
+            _ = WorldBridgeEvents;
+            _ = WorldBombTargets;
+            _ = WorldBombBlast;
+            _ = WorldFlare;
+            _ = WorldBombStatusState;
+            _ = WorldBombActivation;
+            _ = WorldBombRegularState;
+            _ = WorldBombEffect;
+            _ = WorldGunTargetState;
+            _ = WorldBombTreason;
+            _ = WorldMeltdown;
+            _ = WorldLightning;
+            _ = WorldBombStrike;
+            _ = WorldGunTarget;
+            _ = WorldShrapnel;
+            _ = WorldFlyerFrame;
+            _ = WorldFlyerPostPop;
+            _ = WorldWindSpell;
+            _ = WorldManoSpell;
+        }
+        catch (InvalidOperationException)
+        {
+            throw new InvalidOperationException("미션 적재 Devastation 미조립(R6)");
+        }
     }
 }
 

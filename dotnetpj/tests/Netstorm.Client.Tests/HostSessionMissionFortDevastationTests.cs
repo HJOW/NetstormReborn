@@ -23,7 +23,8 @@ namespace Netstorm.Client.Tests;
 // 총 표적·파편의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
 // 2026-12-08 1.944에서 비행·소환 본체 연결을 같은 파일에 이었다.
 // 비행·후처리·소환(Wind·맨 오 워)의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
-// 적재 `Load`의 Devastation 몸체는 전체 사슬 연결 뒤에 잇는다.
+// 2026-12-08 1.945에서 적재 `Load`의 Devastation 몸체를 뒤집었다.
+// 묶음 확인이 여덟 묶음 조립을 확인하고 미조립이면 Devastation 문구로 거부한다.
 public sealed class HostSessionMissionFortDevastationTests
 {
     /// <summary>실제 자산의 원본 표를 빌리는 표면 자산 owner다.</summary>
@@ -541,5 +542,24 @@ public sealed class HostSessionMissionFortDevastationTests
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationSummonDevices(new MissionFortDevastationSummonHooks { AttackNames = new AttackNames(), AttackSound = (_, _, _) => { }, SoundHooks = SummonDoubles().SoundHooks, WallSeconds = () => 0 }));
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationSummonDevices(new MissionFortDevastationSummonHooks { AttackNames = new AttackNames(), AttackSound = (_, _, _) => { }, Paused = () => false, WallSeconds = () => 0 }));
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationSummonDevices(new MissionFortDevastationSummonHooks { AttackNames = new AttackNames(), AttackSound = (_, _, _) => { }, Paused = () => false, SoundHooks = SummonDoubles().SoundHooks }));
+    }
+
+    /// <summary>적재 묶음의 Devastation 몸체는 조립한 여덟 묶음을 확인한다.</summary>
+    [Fact]
+    public void LoadHooksDevastationAssertsAssembledChain()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        HostSessionLoadHooks hooks = session.BuildMissionFortLoadHooks();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => hooks.Devastation!());
+        Assert.Contains("Devastation", error.Message);
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks { MeltdownSound = _ => { } });
+        session.BuildMissionFortDevastationStrikeDevices(StrikeDoubles());
+        session.BuildMissionFortDevastationFlightDevices(FlightDoubles(definitions));
+        session.BuildMissionFortDevastationSummonDevices(SummonDoubles());
+        hooks.Devastation!();
     }
 }
