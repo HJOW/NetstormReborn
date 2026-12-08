@@ -16,7 +16,9 @@ namespace Netstorm.Client.Tests;
 // 정기·효과·치유(힐·하드너)의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
 // 2026-12-08 1.941에서 트리즌·Meltdown 본체 연결을 같은 파일에 이었다.
 // 트리즌·Meltdown의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다. 요청 송신은 R11이다.
-// 소환·타격·바람 주문은 비행·번개 장치와 함께 다음 묶음에서 잇는다.
+// 2026-12-08 1.942에서 번개·직접 타격 본체 연결을 같은 파일에 이었다.
+// 번개 표시·직접 타격의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
+// 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.
 public sealed class HostSessionMissionFortDevastationTests
 {
     /// <summary>실제 자산의 원본 표를 빌리는 표면 자산 owner다.</summary>
@@ -307,5 +309,67 @@ public sealed class HostSessionMissionFortDevastationTests
         session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
         Assert.Throws<ArgumentNullException>(() => session.BuildMissionFortDevastationTailDevices(null!));
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks()));
+    }
+
+    /// <summary>번개 프레임·장치와 직접 타격 음향을 검사 대역으로 묶는다. 실제 표시 대신 순서 연결만 확인한다.</summary>
+    private static MissionFortDevastationStrikeHooks StrikeDoubles()
+    {
+        return new MissionFortDevastationStrikeHooks
+        {
+            LightningFrame = new LightningFrameState(),
+            LightningDevices = new LightningSystemHooks
+            {
+                Lifetime = new LightningLifetimeHooks { Reserve = _ => true, CreatePalette = () => 7u, BuildPalette = _ => { } },
+                Frame = new LightningFrameHooks { Invalidate = (_, _, _, _) => { }, Line = (_, _, _, _, _) => { }, Sound = (_, _, _) => { } },
+                Center = _ => (0f, 0f),
+                Release = _ => { },
+            },
+            StrikeSound = (_, _) => { },
+        };
+    }
+
+    /// <summary>같은 장치에서는 꼬리 뒤에 번개·타격이 순서대로 연결되고 한 번 조립 계약을 지킨다.</summary>
+    [Fact]
+    public void BuildsStrikeChainWithRealDevices()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks { MeltdownSound = _ => { } });
+        session.BuildMissionFortDevastationStrikeDevices(StrikeDoubles());
+        Assert.NotNull(session.WorldLightning);
+        Assert.NotNull(session.WorldBombStrike);
+        Assert.NotNull(session.WorldBombStrikeState);
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStrikeDevices(StrikeDoubles()));
+    }
+
+    /// <summary>꼬리 없이 번개·타격 본체는 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresTailChainForStrike()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStrikeDevices(StrikeDoubles()));
+    }
+
+    /// <summary>묶음 인자 없이 번개·타격 연결은 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresStrikeHooks()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks { MeltdownSound = _ => { } });
+        Assert.Throws<ArgumentNullException>(() => session.BuildMissionFortDevastationStrikeDevices(null!));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStrikeDevices(new MissionFortDevastationStrikeHooks { LightningDevices = StrikeDoubles().LightningDevices, StrikeSound = (_, _) => { } }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStrikeDevices(new MissionFortDevastationStrikeHooks { LightningFrame = new LightningFrameState(), StrikeSound = (_, _) => { } }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStrikeDevices(new MissionFortDevastationStrikeHooks { LightningFrame = new LightningFrameState(), LightningDevices = StrikeDoubles().LightningDevices }));
     }
 }
