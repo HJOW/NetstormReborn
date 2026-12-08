@@ -35,6 +35,7 @@ import { runNetstormLanBattleStarting } from '../network/netstorm-general-battle
 import { abortNetstormGeneralBattle, leaveNetstormGeneralBattle } from '../network/netstorm-general-battle-abort.js'; // 같은 Native 중단/이탈·저장 삭제다.
 import { dispatchBattleRetreatConfirmation } from '../../../webpj/www/core/raw-battle-leave.js';
 import { InputCode } from '../../../webpj/www/core/input-queue.js';
+import { dispatchViewMetaInput } from '../../../webpj/www/core/vortex-command-input.js';
 import { finishNetstormLanBattleWorld } from '../network/netstorm-general-battle-finish.js'; // 같은 일반 Ready 뒤의 실제 입력/HUD 공개 부모다.
 import { ClientLoginWindow } from '../network/client-login-window.js'; // 같은 일반 전투의 실제 HTML serial·타이머/단추 수명이다.
 
@@ -148,6 +149,33 @@ export class NetstormEditorState {
             if (dispatchBattleRetreatConfirmation(event, section => app._openTell(section))) return;
             leaveNetstormGeneralBattle(app, this.#context, event.y | 0, () => this.deleteSavedState()); app._displayDirty = true;
         };
+    }
+    // CPP UberGump::CurrentNativeBattleSource의 제품 선택이다. 현재 World 전송이 있으면 그 Source를 그대로 쓴다. 에디터 meta/전송 대체는 EL-9d에 없으므로 실제 TCP가 없으면 명시 오류다. (2026-12-09 WB04-E1856)
+    currentNativeBattleSource() {
+        const app = this.#live(), world = app._campaignWorld;
+        if (world) {
+            const transport = world.session().sharedConnectionTransport?.();
+            if (transport) {
+                const network = typeof transport.sharedNetwork === 'function' ? transport.sharedNetwork() : null;
+                if (network?.tcp) return { network, meta: typeof transport.metaSource === 'function' ? transport.metaSource() ?? null : null, device: transport };
+            }
+        }
+        throw new Error('Native 전투의 실제 TCP/Meta Source 미연결(EL-9d)');
+    }
+    // CPP UberGump::Event의 JoinTestBattle 분기다. Guide/Gump 우선은 caller가 맡고 여기서는 실제 선행 저장·이름 관문·1bh·현재 Source 선택을 연결한다. Run의 실제 State 부모는 EL-9d다. (2026-12-09 WB04-E1856)
+    joinTestBattleInput(event) {
+        const app = this.#live();
+        const network = app.platform.extensions.invoke('network.client', () => { throw new Error('JoinTestBattle 입력의 실제 자연 Client 미연결'); }, app);
+        return network.testBattleInput(event, () => this.currentNativeBattleSource());
+    }
+    // CPP UberGump::Event의 ViewMeta 분기다. 실제 서버 목록 검증·잘못된 서버 안내·지역 Descend를 연결한다. Descend의 실제 메타 부모는 EL-9d다. (2026-12-09 WB04-E1856)
+    viewMetaInput(event) {
+        const app = this.#live(), chat = app._campaignChatClient();
+        return dispatchViewMetaInput(event, app._clientLocal.viewMetaCommand().value, {
+            serverCount: () => chat.nsInfoGlobals().servers.length,
+            invalidServer: () => { chat.writeDiagnosticLog(19, 'An invalid server is selected. Forcing number 0.\n'); chat.configuration().set('curServer', '0'); },
+            descend: () => { throw new Error('ViewMeta Descend의 실제 메타 부모 미연결(EL-9d)'); },
+        });
     }
     // 실제 타이머가 선택하는 중단도 같은 상태/삭제를 사용하며 호출 중 World를 반납하지 않는다.
     abortLanBattle() { const app = this.#live(); if (!this.#lanWorld || app._campaignWorld !== this.#lanWorld || this.#lanStarting) throw new Error('일반 타이머 중단의 같은 실제 World/준비 수명'); abortNetstormGeneralBattle(app, this.#context, () => this.deleteSavedState()); }

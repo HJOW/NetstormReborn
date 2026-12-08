@@ -113,6 +113,10 @@ export function createEditorExtensions(host) {
             const battle = states.get(app)?.state.generalBattleCommand(event); if (battle) return battle; // 실제 일반 이탈/강제 시작은 같은 Guide/Gump 뒤 Native 부모에 맡긴다.
             if(code===MULTIPLAYER_CONNECT)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 일반 Connect와 LAN1~6 모두 Guide/Gump 뒤 같은 실제 큐에서 소비한다.
             if(code===0x020000b9)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 원문 큐 머리의 이름 요청도 Guide/Gump 뒤에서만 연다.
+            // 원본 개발자 JoinTestBattle(0x0200002b, PE542ce0→5427a4)이다. Guide/Gump 뒤 실제 선행 저장·이름 관문·1bh·현재 Source 선택을 잇는다. Run의 실제 State 부모는 EL-9d다. (2026-12-09 WB04-E1856)
+            if(code===0x0200002b)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;return state(app).state.joinTestBattleInput(event);};
+            // 원본 ViewMeta(0x02000013, PE542c20)다. Guide/Gump 뒤 실제 서버 목록 검증·잘못된 서버 안내·지역 Descend를 잇는다. Descend의 실제 메타 부모는 EL-9d다. (2026-12-09 WB04-E1856)
+            if(code===0x02000013)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;return state(app).state.viewMetaInput(event);};
             if(code===READ_FORT&&catalog['editor.readMode']?.()===0&&!states.get(app)?.nameUi.current())return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);};
             if (isEditorScenarioCommand(code)) return () => {
                 if (event.code & InputCode.release || !app._clientGameplay.world.editor || !app._campaignWorld?.session().loaded) return;
