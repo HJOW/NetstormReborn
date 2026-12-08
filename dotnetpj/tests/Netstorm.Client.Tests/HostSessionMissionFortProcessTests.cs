@@ -1,3 +1,4 @@
+using System.Reflection;
 using Netstorm.Assets;
 using Netstorm.Client.Host;
 using Netstorm.Client.Mission;
@@ -10,9 +11,9 @@ using MissionScript = Netstorm.Client.Mission.MissionScript;
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 미션 로그인 상태 처리를 검사하는 클래스다.
-// 2026-12-08 1.926에서 추가했다.
-// 근거: cpppj src/o/RawLocalMissionState.cpp의 Step(8 접속 확인·9 로그인 송신)이다.
-// 묶은 실제 수송으로 8→9→10을 진행하고 13·14는 명시 실패로 둔다.
+// 2026-12-08 1.926에서 추가했다. 1.928에서 단계 14 대기 2건을 이었다.
+// 근거: cpppj src/o/RawLocalMissionState.cpp의 Step(8 접속 확인·9 로그인 송신·14 빈 분기 대기)이다.
+// 묶은 실제 수송으로 8→9→10을 진행하고 14는 대기로 두며 13은 명시 실패로 둔다.
 public sealed class HostSessionMissionFortProcessTests
 {
     /// <summary>같은 장기 Client 장치·실제 수송·세션 결선을 묶는다.</summary>
@@ -184,5 +185,44 @@ public sealed class HostSessionMissionFortProcessTests
         }
 
         Assert.Throws<InvalidOperationException>(() => session.ProcessMissionFortLoginState());
+    }
+
+    /// <summary>같은 세션의 로그인 단계를 지정한 값으로 둔다. 원문 단계 합성 없이 현재 값만 바꾼다.</summary>
+    /// <param name="session">단계를 바꿀 실제 세션이다.</param>
+    /// <param name="phase">지정할 실제 단계다.</param>
+    private static void SetMissionFortPhase(HostSession session, uint phase)
+    {
+        // 내부 로그인 상태는 제품 시작 뒤에만 존재한다
+        var login = (HostSessionMissionFortLogin?)typeof(HostSession).GetField("_missionFortLogin", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session);
+        Assert.NotNull(login);
+        login.Phase = phase;
+    }
+
+    /// <summary>단계 14는 원문 빈 분기처럼 수송 없이 대기한다.</summary>
+    [Fact]
+    public void ProcessPhaseFourteenWaitsWithoutTransport()
+    {
+        var scene = new Scene();
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        SetMissionFortPhase(session, 14u);
+        Assert.False(session.ProcessMissionFortLoginState());
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.False(session.LocalConnectionReady());
+    }
+
+    /// <summary>단계 13은 상태 본체가 이를 때까지 명시 실패로 둔다.</summary>
+    [Fact]
+    public void ProcessPhaseThirteenStaysExplicit()
+    {
+        var scene = new Scene();
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        SetMissionFortPhase(session, 13u);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ProcessMissionFortLoginState());
+        Assert.Contains("미연결", error.Message);
+        Assert.Equal(13u, session.LocalConnectionPhase);
     }
 }
