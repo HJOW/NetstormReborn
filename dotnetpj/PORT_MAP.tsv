@@ -2947,3 +2947,4 @@ cpppj/src/client/RawCampaignPrayer.inc	Netstorm.Client/Host/HostSession.MissionF
 cpppj/src/client/RawCampaignDevastation.inc	Netstorm.Client/Host/HostSession.MissionFortDevastation.cs	44a48b1e935e3e454e682a99a7c5aa7dfd28ab0d	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.MissionFortProduction.cs	d00b85970c0a60a496b5a3c98a01e3ecb139ffe4	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.MissionFortCarrierDrop.cs	d00b85970c0a60a496b5a3c98a01e3ecb139ffe4	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.MissionFortBuilder.cs	d00b85970c0a60a496b5a3c98a01e3ecb139ffe4	port

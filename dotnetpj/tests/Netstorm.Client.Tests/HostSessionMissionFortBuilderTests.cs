@@ -1,0 +1,221 @@
+using Netstorm.Assets;
+using Netstorm.Client;
+using Netstorm.Client.Host;
+using Netstorm.Core.Display;
+using Netstorm.Core.Original;
+
+namespace Netstorm.Client.Tests;
+
+// R6 SL-9 (d) 적재 Builder 본체를 검사하는 클래스다.
+// 2026-12-08 1.948에서 추가했다.
+// 근거: cpppj src/client/RawCampaignSession.cpp의 Load Builder 갈래와
+// ClientHostGame.PrepareNativeBuilderWorld의 세션 연결 순서다.
+// 에너지·취소·배치·건설 운반의 순서 연결과 한 번 조립·호출자 묶음·적재 묶음 확인을 고정한다.
+public sealed class HostSessionMissionFortBuilderTests
+{
+    /// <summary>실제 자산의 원본 표를 빌리는 표면 자산 owner다.</summary>
+    private sealed class SpellAssets(IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions) : IRawSurfaceSpellAssetSource
+    {
+        /// <summary>실제 최초 TYPE 표다.</summary>
+        public IReadOnlyList<OriginalTypeRecord> LoadedTypes { get; } = types;
+        /// <summary>실제 자산 정의 목록이다.</summary>
+        public IReadOnlyList<RiftTypeDefinition> Definitions { get; } = definitions;
+    }
+
+    /// <summary>같은 풀·게임의 표면·세션·장치로 건설 운반 설치 전에 묶는다.</summary>
+    private static (HostSession Session, ClientSurfaceGlobals Surface, IReadOnlyList<OriginalTypeRecord> Types, IReadOnlyList<RiftTypeDefinition> Definitions, ClientConstructionGlobals Owner) BuildBuilderScene()
+    {
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        var random = new GameRandom(1);
+        var game = new ClientGameplayGlobals();
+        game.Authority.Server = true;
+        var local = new ClientLocalStateGlobals(game, new AmbientSoundState());
+        var kernel = new Kernel();
+        var surfaceSp = new ClientSpGlobals(new GameRandom(17), new UIntBox { Value = 1 }, new UIntBox(), () => 1760000000);
+        surfaceSp.Store.Initialize();
+        var serializationGlobals = new FortSerializationGlobals();
+        var templates = new CampaignTemplateStorage(serializationGlobals);
+        var surface = new ClientSurfaceGlobals(game, new ClientClockGlobals(local), kernel, () => 0,
+            new RawSurfaceTransmissionDevices { Broadcast = _ => { }, Connected = _ => false, Send = (_, _) => { } },
+            owner =>
+            {
+                owner.Storage.BindSerializationGlobals(serializationGlobals);
+                owner.Storage.BindGumpType(game.GumpFormTypeBox);
+                owner.Storage.BindProcessDevices(new RawSurfaceProcessDevices { Selected = () => 0, ClearSelection = () => { } });
+                owner.Storage.BindDisplayDevices(new RawSurfaceDisplayBindings { View = () => new SquidDisplayView(), Suppressed = () => false, Invalidate = (_, _) => { } });
+                owner.Storage.BindRewardDevices(new RawSurfaceRewardDevices { Sp = surfaceSp.Store, Editor = game.World.EditorBox, RefreshSp = () => { }, CreditWallet = (_, _) => { } });
+                owner.Storage.BindDeletionDevices(new RawSurfaceDeletionDevices { RememberPlacement = (_, _, _) => { }, UnitLost = _ => { } });
+                owner.Storage.BindPostPopDevices(new SquidPostPopDevices { AiNotice = (_, _, _) => { }, LocalOwner = () => game.Player.BattleOwner, RecheckSelection = () => throw new InvalidOperationException("예상 밖 선택 갱신") });
+                owner.BindPlayerRecords(game.PlayerRecords);
+                owner.Storage.BindContentDevices(new RawSurfaceContentDevices { Cursor = game.Cursor.PreviewBox, LocalOwner = game.Player.BattleOwnerBox, ContentType = game.ContentFormTypeBox,
+                    Effects = new ContentLifetimeHooks { CancelCursor = () => game.Cursor.Preview = 0, LocalNotice = _ => { }, RemoteNotice = _ => { }, Sound = (_, _) => { } } });
+                owner.BindNativeDamageableDevices(_ => { });
+            });
+        var session = new HostSession(kernel, random, new CrtRandom(), sharedGameplay: surface.Gameplay, pool: surface.Storage.Pool, sharedSurface: surface, sharedTemplates: templates);
+        session.MissionPlayer.PlayerKnown = 1;
+        session.MissionPlayer.BattleOwner = 1;
+        surface.Storage.BindResourceDevices(new RawSurfaceResourceDevices
+        {
+            Random = () => session.Game,
+            CarrierCheck = session.CheckCarrierPostPop,
+            DamageableRegular = session.HandleDamageableResourceRegular,
+            StartConstruction = session.StartResourceConstruction,
+            Destroy = session.DestroyResourceObject,
+            CarrierRegular = session.HandleCarrierResourceRegular,
+            GeyserRegistration = (_, _) => throw new InvalidOperationException("예상 밖 간헐천 등록"),
+        });
+        surface.BindNativeGemRewardDevices(session.Game);
+        ClientConstructionGlobals constructionOwner = surface.Construction;
+        constructionOwner.BindPlayerBounds(game);
+        IReadOnlyList<RiftTypeDefinition> definitions = MissionFortLoad.LoadTypeDefinitions(startup.Files);
+        session.FillWorldFrames(definitions);
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        byte[] shpRaw = startup.Files.ReadAllBytes("d/_shapes.shp");
+        var builtShapes = TerrainDisplayShapes.Build(definitions, new ShapeDatabase(shpRaw));
+        surface.Storage.InitializeAssetTables(table.Types, session.WorldFrames, builtShapes, new SpellAssets(table.Types, definitions));
+        IReadOnlyList<OriginalTypeRecord> types = surface.Storage.Types;
+        List<SquidDisplayShape> shapes = surface.Storage.Shapes;
+        session.BuildTerrainPopDevices(types, shapes);
+        session.BuildFortObjectDevices(types, session.WorldFrames);
+        session.BuildIslandPostPopDevices(types, session.WorldFrames);
+        session.BuildPlayerWorldHooks();
+        session.BuildTerrainBinding(types, session.TerrainDiagnostics, new IslandRuntimeHooks
+        {
+            SetResidenceOwner = (_, _) => { },
+            Assertion = _ => { },
+        });
+        session.BindSpReseed(() => 0x12345678u);
+        session.Sp.BindTrackingOffset(new IntBox());
+        return (session, surface, types, definitions, constructionOwner);
+    }
+
+    /// <summary>화면·음향 장치를 검사 대역으로 묶는다. 실제 표시는 그리지 않고 순서 연결만 확인한다.</summary>
+    private static MissionFortBuildingHooks BuildingDoubles()
+    {
+        return new MissionFortBuildingHooks
+        {
+            BurningFrame = new BurningFrameState(),
+            BurningPalette = new BurningDrawPalette(),
+            BurningFrameNumber = () => 100u,
+            BurningHooks = new BurningSystemHooks
+            {
+                Visual = new BurningVisualHooks { Reserve = _ => true, CreatePalette = () => 7u, Gradient = (_, _, _, _) => { }, BuildPalette = _ => { } },
+                Frame = new BurningFrameHooks { Capture = _ => throw new InvalidOperationException("호출 금지"), StopSound = _ => { } },
+                Invalidate = _ => { },
+                Clip = () => new DisplayRect(0, 0, 0, 0),
+                Pixel = (_, _, _) => { },
+                Release = _ => { },
+            },
+            DamageLog = (_, _) => { },
+            WallSeconds = () => 100.0,
+            RemoveWarning = () => { },
+            WarningSound = () => { },
+            WarningText = () => { },
+            ConstructionFrame = new ConstructionFrameState(),
+            ConstructionPalette = new ConstructionFramePalette(),
+            ConstructionVisual = new ConstructionVisualHooks { Reserve = _ => true, Attach = (_, _) => { }, CreatePalette = () => 3u, Gradient = (_, _, _, _) => { }, BuildPalette = _ => { }, Capture = _ => throw new InvalidOperationException("호출 금지"), ReleaseParticles = () => { } },
+            ConstructionHooks = new ConstructionFrameHooks { Invalidate = _ => { }, Draw = _ => { }, Kill = _ => { } },
+            ProgressDevices = new ConstructionProcessHooks
+        {
+            Attach = (_, _, _, _) => null,
+            LoadSound = _ => 0u,
+            ReserveSound = () => true,
+            AttachSound = (_, _, _, _) => { },
+            Refresh = () => { },
+            ReadySound = _ => 0u,
+            Play = _ => { },
+            PlayAt = (_, _, _, _) => { },
+        },
+        };
+    }
+
+    /// <summary>같은 풀·TYPE의 실제 입력 이름 장치다. 언어는 0이며 치환은 그대로 둔다.</summary>
+    private static RawSquidName SquidNames(HostSession session, IReadOnlyList<OriginalTypeRecord> types) =>
+        new(session.Pool, types, new() { Language = () => 0, Substitute = text => text.ToArray() });
+
+    /// <summary>의식·수송·경로를 같은 세션의 실제 운동 부모로 묶는다. 경로 검색 대여도 함께 연결한다.</summary>
+    private static void BuildMotionChain(HostSession session, ClientSurfaceGlobals surface, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions)
+    {
+        session.BuildDaisRegularDevices(types);
+        session.BindSquidPacketDevices(surface.Storage, SquidNames(session, types), new());
+        session.BuildMissionFortMotionDevices(definitions, session.BuildMotionRootEffects(definitions));
+    }
+
+    /// <summary>재정 장치를 검사 대역으로 묶는다. 실제 통지 대신 순서 연결만 확인한다.</summary>
+    private static ConstructionPlaceHooks FinancialDoubles()
+    {
+        return new ConstructionPlaceHooks
+        {
+            SendMoney = (_, _) => { },
+            Format = (key, _) => key,
+            TellOthers = (_, _) => { },
+            TellPlayer = (_, _) => { },
+            Tell = _ => { },
+            SendReject = (_, _) => { },
+        };
+    }
+
+    /// <summary>건설 owner·재정·자산을 검사 대역으로 묶는다. 실제 화면 대신 순서 연결만 확인한다.</summary>
+    private static MissionFortBuilderHooks BuilderDoubles(ClientConstructionGlobals owner, IReadOnlyList<RiftTypeDefinition> definitions)
+    {
+        return new MissionFortBuilderHooks
+        {
+            Owner = owner,
+            Financial = FinancialDoubles(),
+            Definitions = definitions,
+        };
+    }
+
+    /// <summary>같은 장치에서는 운동 뒤에 에너지·취소·배치·건설 운반이 순서대로 연결되고 한 번 조립 계약을 지킨다.</summary>
+    [Fact]
+    public void BuildsBuilderChainWithRealDevices()
+    {
+        (HostSession session, ClientSurfaceGlobals surface, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, ClientConstructionGlobals owner) = BuildBuilderScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        BuildMotionChain(session, surface, types, definitions);
+        session.BuildMissionFortBuilderDevices(BuilderDoubles(owner, definitions));
+        Assert.NotNull(session.WorldGemReward);
+        Assert.NotNull(session.EnergySupply);
+        Assert.NotNull(session.WorldConstructionFailure);
+        Assert.NotNull(session.WorldConstructionPlace);
+        Assert.NotNull(session.WorldConstructionBuilder);
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortBuilderDevices(BuilderDoubles(owner, definitions)));
+    }
+
+    /// <summary>운동 없이 건설 운반 본체는 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresMotionChainForBuilder()
+    {
+        (HostSession session, _, _, IReadOnlyList<RiftTypeDefinition> definitions, ClientConstructionGlobals owner) = BuildBuilderScene();
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortBuilderDevices(BuilderDoubles(owner, definitions)));
+    }
+
+    /// <summary>묶음 인자 없이 건설 운반 연결은 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresBuilderHooks()
+    {
+        (HostSession session, ClientSurfaceGlobals surface, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, ClientConstructionGlobals owner) = BuildBuilderScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        BuildMotionChain(session, surface, types, definitions);
+        Assert.Throws<ArgumentNullException>(() => session.BuildMissionFortBuilderDevices(null!));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortBuilderDevices(new MissionFortBuilderHooks { Financial = FinancialDoubles(), Definitions = definitions }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortBuilderDevices(new MissionFortBuilderHooks { Owner = owner, Definitions = definitions }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortBuilderDevices(new MissionFortBuilderHooks { Owner = owner, Financial = FinancialDoubles() }));
+    }
+
+    /// <summary>적재 묶음의 Builder 몸체는 조립한 건설 운반 본체를 확인한다.</summary>
+    [Fact]
+    public void LoadHooksBuilderAssertsAssembledChain()
+    {
+        (HostSession session, ClientSurfaceGlobals surface, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, ClientConstructionGlobals owner) = BuildBuilderScene();
+        HostSessionLoadHooks hooks = session.BuildMissionFortLoadHooks();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => hooks.Builder!());
+        Assert.Contains("Builder", error.Message);
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        BuildMotionChain(session, surface, types, definitions);
+        session.BuildMissionFortBuilderDevices(BuilderDoubles(owner, definitions));
+        hooks.Builder!();
+    }
+}
