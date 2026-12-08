@@ -450,6 +450,38 @@ public sealed partial class HostSession
         _missionFortTemplateInstalled = true;
     }
 
+    /// <summary>상태 13의 세션 실제 장치 묶음을 만든다. 게임 UI·타이머·Commander·미션 갱신은 호출자가 공급한다.</summary>
+    /// <param name="gameSeconds">Core에 쓸 실제 게임 시각이다. 제품은 표면 시계를 쓴다.</param>
+    /// <param name="battleByte">Core에 쓸 실제 전투 바이트다. 제품은 State 바이트를 쓴다.</param>
+    /// <returns>세션 실제 4종(Fort 존재·Core·주소·열림)과 호출자 공급 9종의 묶음이다.</returns>
+    /// <remarks>2026-12-08 1.930에서 R6 SL-9 (d) 상태 13용으로 추가했다.
+    /// <c>BuildMissionFortLoadHooks</c>(1.923)와 같은 모양이며, 세션·수송 실제 장치는 closures로 빌리고
+    /// 게임 UI·타이머·Commander·미설치 Fort 파일 읽기·미션 갱신은 명시 실패로 둔다(R6 제품 결선·R11에서 잇는다).
+    /// 미션 중 <c>NotifyPlayerTemplateState</c>는 원문 진단(<c>InMissionSave</c>)으로 거부되므로 미션 갱신은 별도 몸체에서 잇는다.
+    /// 근거: 일반 전투의 <c>ClientHostGame.BattleLoginClient.cs</c> 82~86행 묶음이다.</remarks>
+    public HostSessionMissionFortConnectedHooks BuildMissionFortConnectedHooks(double gameSeconds, byte battleByte)
+    {
+        // 세션 실제 장치는 호출 때 같은 세션·수송에서 읽고 게임 장치는 명시 실패로 둔다
+        return new HostSessionMissionFortConnectedHooks
+        {
+            CloseProgress = () => throw new InvalidOperationException("미션 상태 13의 실제 진행창 미연결(R6)"),
+            ServerConnection = () => throw new InvalidOperationException("미션 상태 13의 실제 서버 연결 미연결(R6)"),
+            AttachCommander = _ => throw new InvalidOperationException("미션 상태 13의 실제 Commander 미연결(R6)"),
+            FortAvailable = owner => owner < 9 && BinaryPrimitives.ReadUInt32LittleEndian(WorldTemplates.AsSpan(checked((int)owner) * 20, 4)) != 0u,
+            LoadCurrentFort = () => throw new InvalidOperationException("미션 상태 13의 미설치 Fort 파일 읽기 미연결(R11)"),
+            FortCore = CurrentPlayerTemplateState,
+            LocalAddress = () => (_campaignTransport ?? throw new InvalidOperationException("미션 로그인 실제 수송 미연결")).Address(9),
+            TouchFort = _ => throw new InvalidOperationException("미션 상태 13의 실제 미션 갱신 미연결(R6)"),
+            UiMode = _ => throw new InvalidOperationException("미션 상태 13의 실제 UI 모드 미연결(R6)"),
+            RefreshFort = () => throw new InvalidOperationException("미션 상태 13의 실제 Fort 갱신 미연결(R6)"),
+            ConnectionOpen = id => (_campaignTransport ?? throw new InvalidOperationException("미션 로그인 실제 수송 미연결")).IsOpen(id),
+            LoginTimer = _ => throw new InvalidOperationException("미션 상태 13의 실제 로그인 타이머 미연결(R6)"),
+            InputMode = _ => throw new InvalidOperationException("미션 상태 13의 실제 입력 모드 미연결(R6)"),
+            GameSeconds = () => gameSeconds,
+            BattleByte = () => battleByte,
+        };
+    }
+
     /// <summary>원문 _ftol의 정수부와 하위 DWORD다. 유효 signed64 밖과 비유한 값은 0이다.</summary>
     /// <param name="value">절삭할 실제 게임 시각이다.</param>
     /// <returns>낮은 32비트다.</returns>

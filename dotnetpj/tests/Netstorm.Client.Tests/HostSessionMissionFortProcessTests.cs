@@ -330,4 +330,87 @@ public sealed class HostSessionMissionFortProcessTests
         Assert.True(connected.Refreshed);
         Assert.Equal(0xfb, connected.Core[0]);
     }
+
+    /// <summary>세션 실제 장치 묶음은 Fort 존재·Core·주소·갱신·열림을 실제 세션·수송에서 읽는다.</summary>
+    [Fact]
+    public void FactoryRealDevicesAdvanceToFourteenWithPatchedTemplateCore()
+    {
+        var scene = new Scene();
+        scene.Game.Authority.Server = false;
+        using var transport = scene.MakeTransport();
+        scene.Subscribers.MySubscriber.Value = 1u;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        session.PrepareMissionFortImage("TheWarBegins");
+        session.InstallMissionFortLoginZone(ZoneHooks(transport), 6799u, OwnedRequest());
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(new HostStartupScene(data).Files);
+        session.InstallMissionFortTemplate(table);
+        using HostMissionRuntime runtime = HostMissionRuntime.Create(session, storage);
+        using (scene.Game.PinCurrentRuntime(session))
+        {
+            session.BindCampaignTransport(transport, runtime);
+        }
+
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+        scene.Game.Authority.Server = false;
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        Assert.True(hooks.FortAvailable!(1u));
+        ReadOnlyMemory<byte> address = hooks.LocalAddress!();
+        Assert.Equal(20, address.Length);
+        byte[] before = session.CurrentPlayerTemplateState(1u).ToArray();
+        uint attached = uint.MaxValue;
+        uint touched = uint.MaxValue;
+        uint uiMode = uint.MaxValue;
+        bool closed = false;
+        bool refreshed = false;
+        bool timer = false;
+        bool input = false;
+        hooks.CloseProgress = () => closed = true;
+        hooks.ServerConnection = () => 99u;
+        hooks.AttachCommander = token => attached = token;
+        hooks.TouchFort = owner => touched = owner;
+        hooks.UiMode = mode => uiMode = mode;
+        hooks.RefreshFort = () => refreshed = true;
+        hooks.LoginTimer = start => timer = start;
+        hooks.InputMode = value => input = !value;
+        Assert.True(session.RunMissionFortConnectedState(hooks));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.True(closed);
+        Assert.Equal(99u, attached);
+        Assert.Equal(1u, session.MissionPlayer.TemplateOwner);
+        Assert.Equal(session.MissionPlayer.TemplateOwner, touched);
+        Assert.Equal(3u, uiMode);
+        Assert.True(refreshed);
+        Assert.True(timer);
+        Assert.True(input);
+        byte[] after = session.CurrentPlayerTemplateState(1u).ToArray();
+        Assert.Equal((byte)((before[0] & 0xfb) | 2), after[0]);
+        Assert.Equal(address.ToArray()[4..8], after[4..8]);
+        ushort port = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(address.Span.Slice(address.Span[0] == 6 && address.Span[1] == 0 ? 12 : 2, 2));
+        ushort swapped = unchecked((ushort)(((port & 0xff) << 8) | (port >> 8)));
+        Assert.Equal(System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(after.AsSpan(8, 2)), swapped);
+        Assert.Equal(new byte[] { 9, 0, 0, 0 }, after[12..16]);
+        ushort count = System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(before.AsSpan(0x16, 2));
+        Assert.Equal(unchecked((ushort)(count + 1)), System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(after.AsSpan(0x16, 2)));
+        Assert.Equal(0x07, after[0x10]);
+    }
+
+    /// <summary>묶음의 게임 장치가 없으면 13에서 명시 실패로 둔다.</summary>
+    [Fact]
+    public void FactoryExplicitUiThrowsAtThirteen()
+    {
+        var scene = new Scene();
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.RunMissionFortConnectedState(hooks));
+        Assert.Contains("미연결", error.Message);
+        Assert.Equal(13u, session.LocalConnectionPhase);
+    }
 }
