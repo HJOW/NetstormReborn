@@ -94,7 +94,7 @@ test('잘못된 판본/World Player/시계와 새 TCP MOD 정책은 Source 공�
 });
 
 test('typed 저장소의 제품 전송은 Native 대여 장치를 합성하지 않고 typed 기본표만 둔다', async t => {
-    const s = await scene(t), wires = []; try {
+    const s = await scene(t, { nativeClientDevices: false }), wires = []; try {
         assert.equal(s.app._surfaceStorage.usesNativeTransmissionDevices(), false);
         const wire = makeClientCampaignTransport(s.client, 'LanClient', s.world, s.clock, s.channel); wires.push(wire);
         assert.equal(typeof wire.bindLoginPacketReceiver, 'undefined');

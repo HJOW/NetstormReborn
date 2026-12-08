@@ -35,7 +35,7 @@ function initStorage(app) {
 }
 
 test('선택 플래그가 꺼져 있으면 설치를 건너뛰고 typed 경로를 유지한다', () => {
-    const app = makeApp();
+    const app = makeApp({ nativeClientDevices: false });
     const storage = initStorage(app);
     try {
         assert.equal(tryInstallProductNativeClientDevices(app, storage), PRODUCT_NATIVE_SKIPPED_FLAG_OFF);

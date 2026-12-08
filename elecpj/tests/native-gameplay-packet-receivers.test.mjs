@@ -50,7 +50,7 @@ test('CPP Native Gameplay의 실제 setter 파손과 미지 종류를 같은 대
 });
 
 test('typed 저장소의 NoWorld Client에는 Native gameplay 수신기를 설치하지 않는다', async t => {
-    const s = multiplayerFortScene(t), client = s.network.client(), table = dispatch(); t.after(() => s.finish());
+    const s = multiplayerFortScene(t, { nativeClientDevices: false }), client = s.network.client(), table = dispatch(); t.after(() => s.finish());
     assert.equal(client.surfaceStorage().usesNativeTransmissionDevices(), false);
     assert.throws(() => installNativeGameplayPacketReceivers(client, table), /Native gameplay의 실제 Client 소유자 미연결/u);
 });

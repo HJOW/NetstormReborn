@@ -658,9 +658,9 @@ export class Netstorm {
             reload: options.reload ?? null,
             // 화면 저장 GIF 를 내려받는 함수 (문서, 이름, 바이트, 형식) => boolean 이다. 기본(null)은 platform/external-opener.js 의 downloadBytes 이며 검사가 실제 내려받기 없이 바이트만 받도록 바꿔 끼운다. (2026-11-20 WB04-E1100)
             download: options.download ?? null,
-            // 제품 Native 최초 설치 선택이다. 참이면 첫 Factory/Host/World 앞에 장기 24종 장치를 묶는다(CPP Patch1078 분기 대응).
-            // 거짓(기본)이면 typed 경로를 그대로 유지하므로 메뉴/단독 미션은 그대로다. LAN 제공이 없어도 설치하지 않는다. (2026-12-09 WB04-E1839)
-            nativeClientDevices: options.nativeClientDevices ?? false,
+            // 제품 Native 최초 설치 선택이다. 참(기본)이면 첫 Factory/Host/World 앞에 장기 24종 장치를 묶는다(CPP Patch1078 분기 대응).
+            // LAN 제공이 없으면 설치하지 않고 typed 경로를 그대로 유지하므로 웹 단독 경로는 그대로다. (2026-12-09 WB04-E1839, E1847 기본값 켜짐)
+            nativeClientDevices: options.nativeClientDevices ?? true,
             prepare: options.prepare ?? (async () => {}),
             onStateChange: options.onStateChange ?? null,
             onMenuCommand: options.onMenuCommand ?? null,
@@ -1113,6 +1113,8 @@ export class Netstorm {
         // 제품 Native 최초 설치는 첫 Factory/Host/World 앞에만 둔다(CPP `ClientMain.cpp` 567행의 `Processes.BindDevices` 대응).
         // 선택 플래그가 꺼져 있거나 LAN 제공이 없으면 건너뛰고 typed 경로를 그대로 유지하므로 메뉴/단독 미션은 그대로다. (2026-12-09 WB04-E1839)
         tryInstallProductNativeClientDevices(this, storage);
+        // Native 장치가 묶인 저장소는 첫 대여 전에 같은 Template 저장소의 실제 직렬화 전역을 빌린다. 일반 acquire의 삭제 진단이 같은 로딩 깊이 owner를 읽기 때문이다. typed 경로는 기존 지역 값을 그대로 쓴다. (2026-12-09 WB04-E1847)
+        if (storage.usesNativeTransmissionDevices()) storage.bindSerializationGlobals(this._clientTemplates.serializationGlobals);
         const kernel = new Kernel(); storage.processes.bindDevices(kernel, clock.time());
         storage.bindChecking(() => gameplay.aiDebug().checking().value);
         // 동일 Client가 보유한 현재 상세를 호출 순간에 읽어 기존 표시 진단보다 먼저 기록한다.

@@ -62,7 +62,7 @@ test('실제64h의 NoWorld UI 실패도 선행 활동 두 표 쓰기를 보존�
 });
 
 test('typed 저장소의 NoWorld Client에는 Native Login 수신기를 설치하지 않는다', async t => {
-    const s = multiplayerFortScene(t), client = s.network.client(), table = dispatch(); t.after(() => s.finish());
+    const s = multiplayerFortScene(t, { nativeClientDevices: false }), client = s.network.client(), table = dispatch(); t.after(() => s.finish());
     assert.equal(client.surfaceStorage().usesNativeTransmissionDevices(), false);
     assert.throws(() => installNativeLoginPacketReceivers(client, table), /Native Login의 실제 Client owner 미연결/u);
 });
