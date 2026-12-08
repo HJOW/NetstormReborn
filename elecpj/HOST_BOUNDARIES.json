@@ -84,7 +84,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "sha256": "ed8902d9cbf002441df5a710b8753358d4e8052169d47ae783344a8a9ec7aaff"
+      "sha256": "0b8e638b9f7aac3fb8e50c83b2f04febba9a951056652e87e9df6a4cfcae103d"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-state.js",
@@ -92,7 +92,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session.js",
-      "sha256": "930352b83a8a67126627ffa50752e8f031f569a3aa5a0872ed23531806c0d65c"
+      "sha256": "98d49561992abad2413fd435c8570583bbe878fcd08b777c7e1a231d12affaf5"
     },
     {
       "module": "webpj/www/core/raw-campaign-vortex.js",

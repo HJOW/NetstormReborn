@@ -1003,7 +1003,9 @@ export class RawCampaignSession {
     registerCarrierCommandPrefix(dispatch) {
         const o = this.#live(); if (!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) throw new Error('미설치 Session의 Carrier 수신 등록');
         this.registerAllianceNegotiationCommands(dispatch);
-        const bindGameplay = o.services.localLogin?.transport?.bindGameplayPacketReceiver;
+        // 원문처럼 Native 장기 장치가 없는 저장소의 Session에는 Native 고정 F를 대여하지 않고 typed 수신기를 등록한다. (2026-12-09 WB04-E1840)
+        const nativeCarrier = o.world.storage.usesNativeTransmissionDevices?.() ?? false;
+        const bindGameplay = nativeCarrier ? o.services.localLogin?.transport?.bindGameplayPacketReceiver : undefined;
         if (typeof bindGameplay === 'function') {
             bindGameplay(0x31); registerMissionSettingsPacket(dispatch, o.gameplayGlobals.gameAux().missionSettings());
             // 원래 gameplay caller 순서에서 같은 Native F만 대여한다. typed observer나 단기 closure를 덧씌우지 않는다.

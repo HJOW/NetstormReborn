@@ -21,7 +21,7 @@ for (const [kind, name, error, trace, options, range, squared, refund, costs, ch
 
 test('Client67h는 공통 observer 정체성과 Native 대여를 보존하고 Session 없이 현재 전역에 배송한다', async t => {
     const unused = () => assert.fail('선택하지 않은 dispatch 장치'), hooks = { now: unused, record: unused, terminate: unused, close: unused, release: unused };
-    const s = multiplayerFortScene(t), client = s.network.client(), game = client.gameplayGlobals(), table = new SocketPacketDispatch(hooks), observer = (packet, sending) => observeMissionClientPacket(0x67, packet, sending);
+    const s = multiplayerFortScene(t, { nativeClientDevices: true }), client = s.network.client(), game = client.gameplayGlobals(), table = new SocketPacketDispatch(hooks), observer = (packet, sending) => observeMissionClientPacket(0x67, packet, sending);
     try {
         table.observePacket(0x67, observer); installClientMetaBattleOptionsReceiver(client, table); const fixed = table.snapshotReceiver(0x67);
         installNativeLoginPacketReceivers(client, table); bindNativeLoginPacketReceiver(table, 0x67); assert.equal(table.snapshotReceiver(0x67), fixed); assert.equal(table.registration(0x67).packetObserver, observer); assert.equal(fixed.nativeEntry, 0x004b4900);

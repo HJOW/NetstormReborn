@@ -373,15 +373,17 @@ export class RawCampaignSessionLoginFront {
     registerReceivers() {
         const o = this.#live(); if (!this.server || !this.client || this.#registered) throw new Error('Login 수신기의 서버/클라이언트 전제 또는 중복 등록 오류');
         this.#registered = true; const dispatch = this.transport.dispatch, storage = o.world.storage;
+        // 원문처럼 Native 장기 장치가 없는 저장소의 Session에는 Native 고정 F를 대여하지 않고 typed 수신기를 등록한다. (2026-12-09 WB04-E1840)
+        const native = storage.usesNativeTransmissionDevices?.() ?? false;
         try {
-            if (typeof this.transport.bindGameplayPacketReceiver === 'function') this.transport.bindGameplayPacketReceiver(0x31);
+            if (native && typeof this.transport.bindGameplayPacketReceiver === 'function') this.transport.bindGameplayPacketReceiver(0x31);
             else {
                 registerDeveloperCommandPacket(dispatch, (text) => {
                     this.#live(); if (typeof o.executeDeveloperCommand !== 'function') throw new Error('실제 개발자 명령 해석기 미연결'); o.executeDeveloperCommand(text);
                 }, (expression, file, line) => storage.assertDisplay(expression, file, line));
             }
-            const bind = this.transport.bindLoginPacketReceiver;
-            if (typeof bind === 'function') {
+            const bind = native && typeof this.transport.bindLoginPacketReceiver === 'function' ? this.transport.bindLoginPacketReceiver : null;
+            if (bind) {
                 // 실제 공장의 Native Login/Client/metadata 등록 순서에서 같은 F만 대여한다.
                 for (const type of [0x27, 0x63, 0x29, 0x67, 0x2b, 0x2a, 0x28, 0x81, 0x84, 0x6e, 0x72]) bind(type);
             } else { registerMissionLogin(dispatch, this.server); registerMissionClientPackets(dispatch, this.client); registerMissionMetadata(dispatch, this.metadata); }

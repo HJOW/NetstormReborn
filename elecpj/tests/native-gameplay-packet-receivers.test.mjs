@@ -13,9 +13,9 @@ const file = process.env.NETSTORM_NATIVE_GAMEPLAY_FIXTURE ?? new URL('./fixtures
 const rows = bytes.toString('utf8').replace(/\n$/u, '').split('\n').map(line => line.split('\t')), selected = kind => rows.filter(row => row[0] === kind), text = hex => hex === '-' ? '' : Buffer.from(hex, 'hex').toString('utf8');
 // 등록/직접 호출은 OS dispatch hook을 선택하지 않아야 한다.
 function dispatch() { const unused = () => assert.fail('선택하지 않은 소켓/시각/기록'); return new SocketPacketDispatch({ now: unused, record: unused, terminate: unused, close: unused, release: unused }); }
-// CPP와 같은 독립 기존32h만 설치한다. 이 단위에서는 전역32h의 실제 본문을 대신하지 않는다.
+// CPP와 같은 독립 기존32h만 설치한다. 이 단위에서는 전역32h의 실제 본문을 대신하지 않는다. Native 장기 장치가 있는 장면을 쓰고 typed 저장소에서는 설치를 거부한다. (2026-12-09 WB04-E1840)
 function setup(t) {
-    const s = multiplayerFortScene(t), client = s.network.client(), table = dispatch(); t.after(() => s.finish());
+    const s = multiplayerFortScene(t, { nativeClientDevices: true }), client = s.network.client(), table = dispatch(); t.after(() => s.finish());
     table.observe(0x32, () => {}); table.version(0x32, 1, 0); table.requireLength(0x32, 32); table.registerCanonicalDirect(0x32, 0x0044dc20, () => assert.fail('별도32h 호출')); const previous = table.snapshotReceiver(0x32); installNativeGameplayPacketReceivers(client, table); return { ...s, client, table, previous };
 }
 
@@ -47,4 +47,10 @@ test('CPP Native Gameplay의 실제 setter 파손과 미지 종류를 같은 대
     const s = setup(t), { table, client } = s;
     // 실제 공개 setter만 바꾸고 각 사례 전에 같은 장기 기본표를 설치한다.
     for (const [, name, error] of selected('reject')) { installNativeGameplayPacketReceivers(client, table); if (name === 'version') table.version(0x7a, 2, 0); if (name === 'policy') table.version(0x7a, 1, 8); if (name === 'length') table.requireLength(0x7a, 1); if (name === 'observer') table.observe(0x7a, null); if (name === 'entry') table.registerCanonicalDirect(0x7a, 123, () => assert.fail('파손 F 호출')); if (name === 'missing') table.registerCanonical(0x7a, null); assert.throws(() => bindNativeGameplayPacketReceiver(table, name === 'unknown' ? 1 : 0x7a), { message: text(error) }); }
+});
+
+test('typed 저장소의 NoWorld Client에는 Native gameplay 수신기를 설치하지 않는다', async t => {
+    const s = multiplayerFortScene(t), client = s.network.client(), table = dispatch(); t.after(() => s.finish());
+    assert.equal(client.surfaceStorage().usesNativeTransmissionDevices(), false);
+    assert.throws(() => installNativeGameplayPacketReceivers(client, table), /Native gameplay의 실제 Client 소유자 미연결/u);
 });

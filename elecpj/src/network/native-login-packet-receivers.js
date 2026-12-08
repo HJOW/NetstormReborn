@@ -25,10 +25,10 @@ export function observeNativeLogin(packet, sending, storage) {
     const length = read(packet, 12, 1) + read(packet, 13, 2) + 17; packet[2] = length & 255; packet[3] = length >>> 8 & 255;
 }
 
-// 설치는 현재 Session/Player/모드를 조회하지 않는다. 실제 Client의 장기 전역만 F에 보관한다.
+// 설치는 현재 Session/Player/모드를 조회하지 않는다. 실제 Client의 장기 전역만 F에 보관한다. 원문처럼 Native 장기 장치가 없는 저장소에는 설치하지 않는다. (2026-12-09 WB04-E1840)
 export function installNativeLoginPacketReceivers(client, dispatch) {
     const storage = client.surfaceStorage(), game = client.gameplayGlobals();
-    if (!storage || !game || !(client.connectionGlobals() instanceof RawConnectionRegistry)) throw new TypeError('Native Login의 실제 Client owner 미연결');
+    if (!storage || !game || !(client.connectionGlobals() instanceof RawConnectionRegistry) || !(storage.usesNativeTransmissionDevices?.() ?? false)) throw new TypeError('Native Login의 실제 Client owner 미연결');
     const assertion = (expression, file, line) => storage.assertDisplay(expression, file, line); // 송신 진단은 같은 장기 Client에 전달한다.
     // 원래15행 중 별도 전역67h를 제외한14개 F만 설치한다.
     for (const [type, entry, length, observer] of NATIVE_LOGIN_RECEIVERS) {

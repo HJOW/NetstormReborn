@@ -13,9 +13,9 @@ const file = process.env.NETSTORM_NATIVE_LOGIN_FIXTURE ?? new URL('./fixtures/na
 const rows = bytes.toString('utf8').replace(/\n$/u, '').split('\n').map(line => line.split('\t')), selected = kind => rows.filter(row => row[0] === kind), text = hex => hex === '-' ? '' : Buffer.from(hex, 'hex').toString('utf8');
 // 등록/직접 호출은 OS dispatch hook을 선택하지 않아야 한다.
 function dispatch() { const unused = () => assert.fail('선택하지 않은 소켓/시각/기록'); return new SocketPacketDispatch({ now: unused, record: unused, terminate: unused, close: unused, release: unused }); }
-// CPP와 같은 독립 기존67h만 설치한다. 이 단위에서는 전역67h의 실제 본문을 대신하지 않는다.
+// CPP와 같은 독립 기존67h만 설치한다. 이 단위에서는 전역67h의 실제 본문을 대신하지 않는다. Native 장기 장치가 있는 장면을 쓰고 typed 저장소에서는 설치를 거부한다. (2026-12-09 WB04-E1840)
 function setup(t) {
-    const s = multiplayerFortScene(t), client = s.network.client(), table = dispatch(); t.after(() => s.finish());
+    const s = multiplayerFortScene(t, { nativeClientDevices: true }), client = s.network.client(), table = dispatch(); t.after(() => s.finish());
     table.observePacket(0x67, (packet, sending) => observeMissionClientPacket(0x67, packet, sending)); table.version(0x67, 1, 0); table.requireLength(0x67, 0xffff); table.registerCanonicalDirect(0x67, 0x004b4900, () => assert.fail('별도67h 호출')); const previous = table.snapshotReceiver(0x67); installNativeLoginPacketReceivers(client, table); return { ...s, client, table, previous };
 }
 
@@ -59,4 +59,10 @@ test('실제64h의 NoWorld UI 실패도 선행 활동 두 표 쓰기를 보존�
     const s = setup(t), client = { ...s.client, menu: () => null }, table = dispatch(), app = s.app; installNativeLoginPacketReceivers(client, table); app._gameClock.captureFrame(); const frame = client.frameNumber(), start = Math.trunc(client.wallSeconds()) >>> 0;
     const missionPost = app._clientGameplay.world.missionPost; app._clientGameplay.world.missionPost = false; // 두 모드의 독립 수신 입력이며 World/Ready 성공을 만들지 않는다.
     try { assert.throws(() => table.invokeDirect(0x64, 3, null, new Uint8Array()), /활동 안내/u); const end = Math.trunc(client.wallSeconds()) >>> 0, tables = app._clientConnectionActivity.tables(); assert.equal(tables.frames[3], frame); assert.ok(tables.wallSeconds[3] >= start && tables.wallSeconds[3] <= end); app._clientGameplay.world.missionPost = true; table.invokeDirect(0x64, 4, null, new Uint8Array()); assert.equal(tables.frames[4], frame); } finally { app._clientGameplay.world.missionPost = missionPost; }
+});
+
+test('typed 저장소의 NoWorld Client에는 Native Login 수신기를 설치하지 않는다', async t => {
+    const s = multiplayerFortScene(t), client = s.network.client(), table = dispatch(); t.after(() => s.finish());
+    assert.equal(client.surfaceStorage().usesNativeTransmissionDevices(), false);
+    assert.throws(() => installNativeLoginPacketReceivers(client, table), /Native Login의 실제 Client owner 미연결/u);
 });

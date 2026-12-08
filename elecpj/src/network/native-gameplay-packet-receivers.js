@@ -20,10 +20,10 @@ export const NATIVE_GAMEPLAY_RECEIVERS = Object.freeze([
     [0x7e, 0x00497030, 28, 'empty'], [0x86, 0x00426490, 20, 'empty'],
 ].map(row => Object.freeze(row)));
 
-// 설치는 Session/Player/현재 모드를 읽지 않고 실제 장기 Client/전역만 보유한다.
+// 설치는 Session/Player/현재 모드를 읽지 않고 실제 장기 Client/전역만 보유한다. 원문처럼 Native 장기 장치가 없는 저장소에는 설치하지 않는다. (2026-12-09 WB04-E1840)
 export function installNativeGameplayPacketReceivers(client, dispatch) {
     const game = client.gameplayGlobals(), storage = client.surfaceStorage();
-    if (!game || !storage || !(client.connectionGlobals() instanceof RawConnectionRegistry)) throw new TypeError('Native gameplay의 실제 Client 소유자 미연결');
+    if (!game || !storage || !(client.connectionGlobals() instanceof RawConnectionRegistry) || !(storage.usesNativeTransmissionDevices?.() ?? false)) throw new TypeError('Native gameplay의 실제 Client 소유자 미연결');
     const assertion = (expression, file, line) => storage.assertDisplay(expression, file, line); // 송신 때 같은 현재 Client 진단을 호출한다.
     const observers = { path: observePathData, developer: observeDeveloperCommandPacket, delete: observeRemoteDeletedSquids, tell: observeRemoteTellPacket, compressed: observeCompressedSquid }; // 검토한 다섯 실제 mutable 본문만 선택한다.
     // 같은26행만 설치하며32h·다른 등록/현재 게임 상태를 바꾸지 않는다.
