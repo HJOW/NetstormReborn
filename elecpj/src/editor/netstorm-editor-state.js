@@ -316,8 +316,13 @@ export class NetstormEditorState {
     }
 
     // 입력 부모가 누름을 선택한 뒤 같은 Client 고리와 고정 파일만 사용한다. Session·다음 State는 만들지 않는다.
+    // 자연 Client가 있으면 Native/기록 삭제 거래로 묶고 없으면 원래 직접 삭제를 유지한다. (2026-12-09 WB04-E1870: EL-9e2c3d)
     deleteSavedState() {
-        this.#live(); return deleteClientSavedState(this.#editor.fileNames ??= new RawFileName(), this.#savedState);
+        this.#live(); const fileNames = this.#editor.fileNames ??= new RawFileName();
+        let network = null;
+        try { network = this.#app.platform.extensions.invoke('network.client', () => null, this.#app); } catch { void 0; }
+        if (network) return network.deleteSavedStateCheckpoint(fileNames, this.#savedState);
+        return deleteClientSavedState(fileNames, this.#savedState);
     }
 
     // 같은 실제 편집 Session의 풀/프레임/공유 난수와 NotifySurface/+88만 빌려 전체 품질을 바꾼다. 파일 저장/재설치를 추가하지 않는다.

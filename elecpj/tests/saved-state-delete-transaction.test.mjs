@@ -1,0 +1,157 @@
+// 삭제 거래(e2c3d)를 실제 파일·기록·장치로 검사한다. 창은 실행하지 않는다. (2026-12-09 WB04-E1870)
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { MessageChannel } from 'node:worker_threads';
+import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
+import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
+import { createElectronPlatform } from '../src/platform/game-platform.js';
+import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
+import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
+import { deleteClientSavedState } from '../src/editor/client-saved-state-delete.js';
+import { ClientLanRecovery } from '../src/network/client-lan-recovery.js';
+import { writeLanRecoveryRecord, readLanRecoveryCheckpoint, deleteLanRecoveryCheckpoint, lanRecoveryDigest } from '../src/network/lan-recovery-store.js';
+import { acceptPlayerName } from './netstorm-multiplayer-connect-support.mjs';
+import { chooseLobbyPort, untilLobby } from './lan-battle-lobby-support.mjs';
+import { AppState } from '../../webpj/www/netstorm.js';
+import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
+import { ModManager } from '../../webpj/www/modding/mod-manager.js';
+import { ModStore } from '../../webpj/www/modding/mod-store.js';
+import { readModPackage } from '../../webpj/www/modding/mod-package.js';
+const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { parse } = require('../../webpj/node_modules/acorn');
+// Node MessageChannel 사건의 data만 Electron과 같은 외형으로 전달한다.
+function mainPort(port) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => fn({ data }) : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => { const wrapped = listeners.get(fn); if (wrapped) { port.off(name, wrapped); listeners.delete(fn); } }, start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
+// 빈 구성도 실제 검증 관리자를 거치며 guest 실행은 선택하지 않는다.
+function manager(t, app) { const values = new Map(), store = new ModStore({ storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) }, validatePackage: text => readModPackage(text, { parse }), }), owner = new ModManager({ store, host: new ModGameHost(app), source: app._modTimeSource, createWorker: () => assert.fail('대기 고정 중 guest 실행') }); t.after(() => owner.dispose()); return owner; }
+
+// 이 시험이 만든 절대 임시 경로만 사용한다. 기존 사용자/원본 파일은 사용하지 않는다.
+function tempNative(t) {
+    const root = fs.mkdtempSync(path.join(path.resolve(os.tmpdir()), 'netstorm-saved-state-delete-'));
+    const native = path.join(root, 'Saves', '!state.dat');
+    fs.mkdirSync(path.dirname(native), { recursive: true });
+    t.after(() => { fs.rmSync(root, { recursive: true, force: true }); });
+    return { root, native };
+}
+function fileNames() { return new RawFileName(); }
+// 같은 부모의 미완료 artifact까지 포함한 복구 파일 목록이다.
+function artifacts(native) {
+    return [native, native + '.lan', native + '.lan.next', native + '.lan.prev'].filter((file) => fs.existsSync(file));
+}
+function nativeImage(owner = 1, name = ' fort') {
+    const bytes = new Uint8Array(976), view = new DataView(bytes.buffer);
+    view.setUint32(0, 0x0a004e, true); view.setUint32(260, owner, true);
+    bytes.set(new TextEncoder().encode(name).subarray(0, 200), 4);
+    for (let player = 1; player <= 8; player += 1) view.setUint32(272 + (player - 1) * 86, player, true);
+    return bytes;
+}
+function removeDevice(native) {
+    return {
+        path: () => native,
+        remove: () => { try { fs.unlinkSync(native); return 0; } catch (error) { if (error?.code === 'ENOENT') return -1; throw error; } },
+    };
+}
+
+test('성공 시 Native와 기록을 함께 지우고 retire·clearPrepared를 먼저 호출한다', (t) => {
+    const { native } = tempNative(t);
+    const image = nativeImage(); fs.writeFileSync(native, Buffer.from(image));
+    writeLanRecoveryRecord(native, { kind: 1, nonce: new Uint8Array(16).map((_, index) => index + 1), nativeBytes: 976, nativeHash: lanRecoveryDigest(image), capsule: new Uint8Array(0) });
+    assert.deepEqual(artifacts(native).sort(), [native, native + '.lan'].sort());
+    const calls = [];
+    const result = deleteClientSavedState(fileNames(), removeDevice(native), {
+        deleteCheckpoint: deleteLanRecoveryCheckpoint,
+        retireRecovery: () => calls.push('retire'),
+        clearPrepared: () => calls.push('clear'),
+    });
+    assert.equal(result, 0);
+    assert.deepEqual(calls, ['retire', 'clear']);
+    assert.deepEqual(artifacts(native), []);
+});
+
+test('Native가 남으면 기록도 남긴다', (t) => {
+    const { native } = tempNative(t);
+    const image = nativeImage(); fs.writeFileSync(native, Buffer.from(image));
+    writeLanRecoveryRecord(native, { kind: 1, nonce: new Uint8Array(16).map((_, index) => index + 3), nativeBytes: 976, nativeHash: lanRecoveryDigest(image), capsule: new Uint8Array(0) });
+    const result = deleteClientSavedState(fileNames(), removeDevice(native), {
+        deleteCheckpoint: (file, remove) => deleteLanRecoveryCheckpoint(file, () => -1),
+    });
+    assert.equal(result, -1);
+    assert.deepEqual(artifacts(native).sort(), [native, native + '.lan'].sort());
+    assert.equal(readLanRecoveryCheckpoint(native).kind, 'Ordinary');
+});
+
+test('회복 거래가 없으면 원래 직접 삭제를 유지한다', (t) => {
+    const { native } = tempNative(t);
+    fs.writeFileSync(native, Buffer.from('옛날 단독 저장'));
+    assert.equal(deleteClientSavedState(fileNames(), removeDevice(native)), 0);
+    assert.deepEqual(artifacts(native), []);
+    assert.equal(deleteClientSavedState(fileNames(), removeDevice(native)), -1);
+});
+
+test('회복 계약 위반은 삭제 전에 거부한다', (t) => {
+    const { native } = tempNative(t);
+    fs.writeFileSync(native, Buffer.from('옛날 단독 저장'));
+    assert.throws(() => deleteClientSavedState(fileNames(), removeDevice(native), 'checkpoint'), /계약 위반/);
+    assert.deepEqual(artifacts(native), [native]);
+});
+
+// 실제 복구 거래 장치를 주입한 제품 장면이다. Native 파일 경로는 같은 사용자 저장 장치 경로를 쓴다.
+function scene(t, subscriber = 12345) {
+    const io = editorFileIpcScene(t), savedState = new SavedStateFile(io.metadataRoot);
+    let finish;
+    t.after(() => { try { savedState.dispose(); } catch { void 0; } finish?.(); });
+    const createLanRecovery = () => new ClientLanRecovery({ nativeFile: savedState.path() });
+    const requests = [], results = [], unused = () => { throw new Error('이 일반 Fort 검사에서 선택하지 않은 OS/네트워크'); };
+    const host = { ...io.host, screenMode: undefined, savedState, createLanRecovery, deleteLanRecoveryCheckpoint, editorCatalog: { list: (input) => { requests.push({ ...input }); const value = io.device.list(input); results.push(value); return value; }, needsImport: () => io.device.needsImport(), startImport: (input) => io.device.startImport(input), stepImport: () => io.device.stepImport(), cancelImport: () => io.device.cancelImport() }, storage: { getItem: unused, setItem: unused, removeItem: unused }, resetAll: unused, quit: unused, display: { read: () => ({ width: 1280, height: 720 }), apply: unused }, lan: { open: unused }, rootServers: { load: unused, save: unused }, packetRecord: { open: unused, write: unused, close: unused } };
+    const platform = { ...createElectronPlatform(host), createColorMapFiles: () => new MemoryColorMapFiles() };
+    const native = netstormEditorClientScene(t, { platform }), app = native.app, sessions = [];
+    app._mods = manager(t, app);
+    Object.assign(app._layout, { left: 0, top: 0, cssWidth: 1280, cssHeight: 720 }); app._root.clientWidth = 1280; app._root.ownerDocument.createElement = () => ({ style: {}, setAttribute: () => {}, addEventListener: () => {}, removeEventListener: () => {}, getBoundingClientRect: () => ({ width: 70 }), remove: () => {} }); app._root.appendChild = () => {};
+    const listeners = new Map(), view = { crypto: globalThis.crypto, location: { origin: 'netstorm-app://game' }, addEventListener: (name, listener) => { if (!listeners.has(name)) listeners.set(name, new Set()); listeners.get(name).add(listener); }, removeEventListener: (name, listener) => listeners.get(name)?.delete(listener), requestAnimationFrame: (callback) => setImmediate(() => callback(performance.now())) };
+    app._root.ownerDocument.defaultView = view;
+    host.lan.open = async token => { const { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1))); for (const listener of listeners.get('message') ?? []) listener({ source: view, origin: view.location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); };
+    finish = async () => { await Promise.all(sessions.map(session => session.dispose())); };
+    app._gameData.set('startupStateCheck', 0); app._gameData.set('registeredSubId', subscriber); app._gameData.set('newFort', 'Default'); app._gameData.set('handle', 'StateSix'); app._clientLocal.state().phase[0] = 3;
+    const network = app.platform.extensions.invoke('client.ready', () => assert.fail('실제 Client 준비 미연결'), app);
+    assert.equal(typeof network.deleteSavedStateCheckpoint, 'function');
+    return { ...io, ...native, host, network, savedState, requests, results, listeners, poll: () => app.platform.extensions.invoke('state.poll', () => assert.fail('실제 State Poll 미연결'), app), finish: async () => { await app.platform.extensions.invoke('client.dispose', () => {}, app); await finish(); } };
+}
+// 실제 메뉴 Connect 선택/Host/Start와 OS ACK를 통해 자동 Poll의 Promise를 받는다.
+async function startFromMenu(s) {
+    const app = s.app; app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll(); acceptPlayerName(app, 'GeneralOwner');
+    const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort);
+    app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
+    app._runScriptCommand({ name: 'Connect', argument: '1' }); app._runCampaignInputFrame();
+    app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '2' }); app._runCampaignInputFrame();
+    await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState(); return app._mainMenu.dialog?.buttons?.some(button => button.command.argument === '5'); });
+    app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); app._runCampaignInputFrame();
+    let pending;
+    await untilLobby(() => { app._gameClock.captureFrame(); const value = s.poll(); if (value?.then) pending = value; return Boolean(pending); });
+    assert.equal(typeof pending.then, 'function'); await pending; return app._campaignWorld;
+}
+
+test('제품 전투 저장 뒤 삭제 거래는 Native와 기록을 함께 지운다', { timeout: 180000 }, async t => {
+    const s = await scene(t), app = s.app; let failure, cleanupFailure;
+    try {
+        app._state = AppState.MAIN_MENU;
+        await startFromMenu(s); app._gameData.setInt('minBattlePlayers', 1);
+        app._clientInputQueue.pushCommand(0x020000f5, 0, 0); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 강제 시작'), app);
+        for (let count = 0; count < 400 && !app._campaignWorld.session().localConnectionReady(); count += 1) { app._gameClock.captureFrame(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
+        assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), app), true);
+        const file = s.host.savedState.path();
+        try { fs.rmSync(file); } catch { void 0; }
+        for (const suffix of ['.lan', '.lan.next', '.lan.prev']) try { fs.rmSync(file + suffix); } catch { void 0; }
+        app._clientLocal.reconnectSaveEnd().value = 0;
+        app._runCampaignKernelFrame();
+        assert.equal(fs.existsSync(file), true);
+        assert.equal(readLanRecoveryCheckpoint(file).kind, 'Ordinary');
+        assert.notEqual(s.network.existingLanRecovery(), null);
+        const result = s.network.deleteSavedStateCheckpoint(new RawFileName(), s.host.savedState);
+        assert.equal(result, 0);
+        assert.deepEqual([file, file + '.lan', file + '.lan.next', file + '.lan.prev'].filter((name) => fs.existsSync(name)), []);
+    } catch (error) { failure = error; }
+    finally { try { await s.finish(); } catch (error) { cleanupFailure = error; } }
+    if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;
+});

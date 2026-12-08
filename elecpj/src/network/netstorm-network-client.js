@@ -2,6 +2,7 @@
 import {ClientLanConnectionGlobals} from './client-lan-connection-globals.js';
 import {ClientLanNsInfoGlobals} from './client-lan-ns-info-globals.js';
 import {ProductLanRecoveryOwner} from './product-lan-recovery.js'; // CPP Client의 LanRecovery owner 지연 생성·반납·진단을 제품 Client에 둔다. (2026-12-09 WB04-E1868)
+import {deleteClientSavedState} from '../editor/client-saved-state-delete.js'; // 결과별·Reset All 삭제의 Native/기록 파일 거래를 제품 Client에 둔다. (2026-12-09 WB04-E1870)
 import {ClientPacketRecord} from './client-packet-record.js';
 import {MetaConnectionRuntime} from './meta-connection-runtime.js';
 import {openClientLanPort} from './open-client-lan-port.js';
@@ -44,14 +45,17 @@ export class NetstormNetworkClient {
     #channelOpening=null;#lobbies=new Set();#lanUi=null; // 메타/LAN 공유 채널과 자기 제어 소켓의 반납 장부다.
     #battleTransports=new Set(); // 실제 Client가 만든 coordinator의 최종 OS 반납을 World 정리 뒤까지 보유한다.
     #lanRecoveryOwner; // CPP Client의 lanRecovery_ unique_ptr와 lanRecoveryClosed_ 표시에 대응한다. 생성 자체는 I/O가 없다. (2026-12-09 WB04-E1868)
+    #checkpointDeleter; // Native 삭제와 별도 기록 삭제를 같은 거래 잠금으로 묶는 주입 장치다. 없으면 원래 직접 삭제를 유지한다. (2026-12-09 WB04-E1870)
     // 명시 openChannel은 실제 Node MessageChannel 검사용 장치이며 제품은 보호 window 포트만 사용한다.
     // createLanRecovery는 실제 복구 Client를 만드는 공장이며 없으면 Legacy 경로(원래 파일 factory)로 둔다. 렌더러 번들 안전을 위해 fs 의존 모듈을 직접 import하지 않고 공장으로 주입한다.
-    constructor(app,host,{openChannel=()=>openClientLanPort(host,app._view()),createLanRecovery=null}={}) {
+    constructor(app,host,{openChannel=()=>openClientLanPort(host,app._view()),createLanRecovery=null,deleteLanRecoveryCheckpoint=null}={}) {
         const connections=app._clientConnections,ns=app._clientNsInfo,clock=app._gameClock,random=app._clientRandom,players=app._clientPlayers,gameplay=app._clientGameplay,storage=app._surfaceStorage,data=app._gameData;
         if(!(app._clientChallenge instanceof ClientChallengeGlobals)||!(connections instanceof ClientLanConnectionGlobals)||!(ns instanceof ClientLanNsInfoGlobals)||!clock||!random||!players?.initialized()||!storage||!data||typeof openChannel!=='function')throw new Error('자연 Client 네트워크의 실제 장기 물리/자산 미설치');
         // 실제 Client 자격 확인 뒤에만 같은 장기 CRT 장부를 최초 한 번 연결한다.
         const badges=(app._clientFortBadges??=new RawFortBadgesGlobals());this.#app=app;this.#host=host;this.#open=openChannel;
         this.#lanRecoveryOwner=new ProductLanRecoveryOwner(createLanRecovery); // 복구 owner 생성은 파일/검증기/JS를 실행하지 않는다.
+        if (deleteLanRecoveryCheckpoint !== null && typeof deleteLanRecoveryCheckpoint !== 'function') throw new TypeError('복구 삭제 거래 장치 계약 위반');
+        this.#checkpointDeleter=deleteLanRecoveryCheckpoint;
         this.#context={connections,ns,clock,random,players,gameplay,storage,data,badges,local:app._clientLocal,core:app._clientCoreData,activity:app._clientConnectionActivity,chat:app._clientChatWindows,subscriber:app._clientSubscriber,challenge:app._clientChallenge};this.#record=new ClientPacketRecord(clock.time(),host.packetRecord);const delay=connections.packetDelays();delay.wall=()=>clock.time().wall;delay.random=()=>random.crt.next();
         const context=this.#context,borrow=(value)=>{this.#live();return value;},surface={get ownerMode(){return storage.ownerMode;},get types(){return storage.types;},get chunks(){return storage.chunks;},get links(){return storage.links;},islands:{get records(){return storage.islands;}},gameAux:()=>storage.gameAux,checking:()=>storage.checking(),assertDisplay:(...args)=>storage.assertDisplay(...args),usesNativeTransmissionDevices:()=>storage.usesNativeTransmissionDevices()}; // 실제 자식/TYPE·현재 지도와 CPP islands.records 형태의 같은 섬 BYTE 표를 복사 없이 빌린다. Native guard는 같은 저장소 판정을 그대로 읽는다. (2026-12-09 WB04-E1840)
         // frameNumber는 실제 같은 Client 시계의 현재 DWORD이고 Native 활동 안내도 같은 실제 메뉴/경고 owner에서 제거한다.
@@ -71,6 +75,18 @@ export class NetstormNetworkClient {
     disposeLanRecovery() { this.#lanRecoveryOwner.disposeLanRecovery(); }
     // 마지막 복구 검증/저장 실패의 순수 진단 사본이다. 새 파일을 만들지 않는다.
     lanRecoveryDiagnostics() { return this.#lanRecoveryOwner.diagnostics(); }
+    // 결과별·Reset All 삭제의 Native/기록 파일 삭제·보존을 같은 거래로 묶는다(CPP SavedStateFiles.cpp:26 대응).
+    // 별도 기록 거래 장치가 없으면 원래 직접 삭제를 유지한다. retire/clearPrepared는 복구 세션 제품 배선(EL-9e3)에서 잇는다.
+    deleteSavedStateCheckpoint(fileNames, device) {
+        this.#live();
+        if (typeof this.#checkpointDeleter === 'function') {
+            return deleteClientSavedState(fileNames, device, {
+                deleteCheckpoint: this.#checkpointDeleter,
+                clearPrepared: () => this.existingLanRecovery()?.clearPrepared(),
+            });
+        }
+        return deleteClientSavedState(fileNames, device);
+    }
     // 같은 Client의 현재 Template/지도와 실제 Gump Route를 사용하며 마지막 동기 snapshot은 메뉴 부모가 제공한다.
     prepareFortDescend(territory,snapshot) { this.#live();return prepareNativeFortDescend(this.#client,this.#app._clientTemplates,{refreshProduction:()=>{this.#live();this.#app._clientGump.input().route(0x02000003,0,0,true);}},territory,snapshot); }
     // 같은 Native 입력의 준비와 실제 전체 Fort/파일 저장을 묶는다. 기존 callback형 API와 별도로 현재 저장 장치를 늦게 선택한다.
