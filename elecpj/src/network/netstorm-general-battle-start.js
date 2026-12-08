@@ -28,13 +28,24 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
     const paths = context.editor.paths, conversion = context.editor.fortTypeConversion, names = context.editor.fileNames, base = app._campaignGameplayServices();
     if (!paths || !conversion || !names || !app._clientFortBadges) throw new Error('제품 일반 World의 현재 Fort 파일/변환표/장부/이름 고리 누락');
     const subscriber = makeSubscriberClientServices({ configuration: app._gameData, random: app._clientRandom, surface: app._surfaceStorage, unixSeconds: () => app._gameClock.unixSeconds(), clock: () => app._gameClock.milliseconds(), diagnosticLog: diagnostic });
-    const reconnectFile = { ...makeSavedStateFileWriteHooks(names, savedState, () => app._clientFort.currentBytes()), wallSeconds: () => app._gameClock.wallSeconds(), assertion: (expression, line) => diagnostic(line, expression) };
+    // CPP CampaignClientServices.cpp:337처럼 Login reconnectFile을 LanRecovery().NewSession()의 hooks로 바꾼다. 세션이 없으면(Legacy) 원래 파일 factory를 유지한다. (2026-12-09 WB04-E1869)
+    const baseReconnect = { wallSeconds: () => app._gameClock.wallSeconds(), assertion: (expression, line) => diagnostic(line, expression) };
+    let reconnectFile = null, recoverySession = null;
+    try {
+        const lease = network.lanRecovery?.().newSession() ?? null;
+        if (lease) {
+            recoverySession = lease;
+            const { hooks } = lease.hooks({ fileNames: names, device: savedState, currentFort: () => app._clientFort.currentBytes() });
+            reconnectFile = { ...hooks, ...baseReconnect };
+        }
+    } catch { recoverySession = null; reconnectFile = null; }
+    if (!reconnectFile) reconnectFile = { ...makeSavedStateFileWriteHooks(names, savedState, () => app._clientFort.currentBytes()), ...baseReconnect };
     const login = { ...app._campaignLoginServices(), ...progress.services(), abortBattle: actions.abortBattle, reconnectFile, initializeChat: () => initializeClientChatManager(network.client()), selectReconnectFort: () => network.selectConfiguredNewFort(),
         queueAlliance: packed => app._clientInputQueue.pushCommand(0x02000122, packed | 0, packed | 0) }; // 같은 입력 DWORD를 원문처럼 두 인자에 쓴다.
     const install = makeGeneralBattleWorldInstall(request), configure = install.configureOwner; let owner = null; // 실제 생성자가 준비한 같은 전체 owner만 파일 결선까지 빌린다.
     install.configureOwner = current => { configure(current); owner = current; };
     const services = { ...base, ...app._campaignSharedServices(), install: app._campaignInstallServices(), localLogin: login,
-        adoptPreparedWorld: true, adoptInitializedPlayers: true, worldInstall: install, missionFortRequest: undefined,
+        adoptPreparedWorld: true, adoptInitializedPlayers: true, worldInstall: install, missionFortRequest: undefined, recoverySession,
         fortBadges: app._clientFortBadges, fortTypeConversion: conversion, subscriber: { ...subscriber, clock: () => app._gameClock.milliseconds() | 0 },
         fortTechnologyUi: () => refreshClientChatRankPrefix(app._campaignChatClient(), app._gameAssets, app._surfaceStorage), cameraCommit: camera => app._commitCampaignCamera(camera),
         missionFortFileSelect: () => { const path = paths.prepareCurrent(); return { fileName: rawPath(path), read: () => paths.read(path) }; },
