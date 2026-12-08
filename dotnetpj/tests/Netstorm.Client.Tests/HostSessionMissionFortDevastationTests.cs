@@ -14,7 +14,9 @@ namespace Netstorm.Client.Tests;
 // 플레어·상태·활성화의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
 // 2026-12-08 1.940에서 주문 정기·효과·치유 본체 연결을 같은 파일에 이었다.
 // 정기·효과·치유(힐·하드너)의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
-// 소환·타격·바람 주문과 Meltdown은 전송·음향 장치와 함께 다음 묶음에서 잇는다.
+// 2026-12-08 1.941에서 트리즌·Meltdown 본체 연결을 같은 파일에 이었다.
+// 트리즌·Meltdown의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다. 요청 송신은 R11이다.
+// 소환·타격·바람 주문은 비행·번개 장치와 함께 다음 묶음에서 잇는다.
 public sealed class HostSessionMissionFortDevastationTests
 {
     /// <summary>실제 자산의 원본 표를 빌리는 표면 자산 owner다.</summary>
@@ -265,5 +267,45 @@ public sealed class HostSessionMissionFortDevastationTests
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationEffectDevices(new MissionFortDevastationEffectHooks { LookupSound = _ => 7u, EffectSound = (_, _, _, _, _, _) => { } }));
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationEffectDevices(new MissionFortDevastationEffectHooks { Definitions = definitions, EffectSound = (_, _, _, _, _, _) => { } }));
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationEffectDevices(new MissionFortDevastationEffectHooks { Definitions = definitions, LookupSound = _ => 7u }));
+    }
+
+    /// <summary>같은 장치에서는 효과 뒤에 트리즌·Meltdown이 순서대로 연결되고 한 번 조립 계약을 지킨다.</summary>
+    [Fact]
+    public void BuildsTailChainWithRealDevices()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks { MeltdownSound = _ => { } });
+        Assert.NotNull(session.WorldBombTreason);
+        Assert.NotNull(session.WorldMeltdown);
+        Assert.NotNull(session.WorldMeltdownState);
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks { MeltdownSound = _ => { } }));
+    }
+
+    /// <summary>효과 없이 트리즌·Meltdown 본체는 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresEffectChainForTail()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks { MeltdownSound = _ => { } }));
+    }
+
+    /// <summary>묶음 인자 없이 트리즌·Meltdown 연결은 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresTailHooks()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        Assert.Throws<ArgumentNullException>(() => session.BuildMissionFortDevastationTailDevices(null!));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks()));
     }
 }
