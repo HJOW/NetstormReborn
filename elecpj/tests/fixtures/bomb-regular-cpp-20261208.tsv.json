@@ -1,0 +1,32 @@
+{
+  "kind": "CPP public RawSurfaceStorage default Regular bomb (sixteen spell VTs, 41e6a0) oracle",
+  "host": "HJOW-ATHLON",
+  "node": "v26.13.0",
+  "rows": 216,
+  "sha256": "1a60c8e745387e3bea52852cb025e44a10237b2c5327e38c9511c5a1673f3bbc",
+  "executableSha256": "472c6dfa683ca6a3763326179a567b5183a5902126e6ed272220731d80d2faa0",
+  "decoderSha256": "6884f6bec881a97fa28a84c5b1531964f7b5e71aa76aa2e9231e34ce513d8198",
+  "sources": {
+    "cpppj/src/client/RawSurfaceStorage.cpp": "22f2be330ac4a1ffa799ad9521ec30e4ab31bfaf0722e1cb33640ebc8785395a",
+    "cpppj/src/client/RawSurfaceBomb.cpp": "03dc4e394805248e0d93eb8957afc3faf5c8e7353b5d55c5fae0fbcc63c3fffc",
+    "cpppj/src/o/RawBombRegular.cpp": "30fe2b57bc781669836aec3a3a4508cc39722d501d6375553d28fd3c57cebacc",
+    "cpppj/src/o/RawFrameAdvance.cpp": "995f3c181fd234f8c3ef7def2c0919f71780010db527c7b82ece09684175789a",
+    "cpppj/src/client/RawSurfaceWorld.h": "bcd6afe22c0894fb4409b442d9d2cce004c14a2f655d227830e5618bf7911f29",
+    "cpppj/src/o/SquidProcess.cpp": "bb5da0cd2d325b6b113fc9d79509d9ed5b4e3354dcb579a92ea195d5abc7a855",
+    "cpppj/src/o/RawGameAuxState.h": "bfdd3b7d5d7e97eb430cda0cf351b003df84ff2259d38d86eb049d666cc658f2",
+    "cpppj/src/o/RawContainedLookup.cpp": "3347f0f9d8595b116435c553097291204367d62e5bee522c42eefb1b35c60c66",
+    "originals/netstorm.tarc": "f2cafc1a0242ffe59b9b2fbfd6555907a03585cd6053d4bb4b0599a2445ea2e6",
+    "originals/d/_shapes.shp": "c878353c8054208deef832e34c514b30fe670e175505b129333a5728ba70f68e",
+    "cpppj/build/lib/Release/netstorm.lib": "044c3cbcecfc51ffc2df78d7d94dac28bc6092a7e8cb6338ebc041af9cfa9347",
+    "elecpj/tools/asset-deletion-probe.cpp": "89e1949708f6a814d4018da65e1c72fa9a6f4bdc7aaeffbf1f61f8bd08d8e177",
+    "elecpj/tools/bomb-regular-probe.cpp": "fccd298fdfaa8e3680932208bd987f071208612d6840452057e5cd3a784f5444",
+    "elecpj/tools/bomb-regular-oracle.mjs": "36f5568feb7c2baaba064ae25e9857b9eda11170e340a648f4144f2e6847413a",
+    "elecpj/tools/bomb-regular-oracle/CMakeLists.txt": "2b6f88892ca3ccc783d0ead4b8b772bded23505bcf5f01f25d4f362d8e36e023",
+    "elecpj/tests/bomb-regular.test.mjs": "294ab7cf9fd4f7d3a5bbd2e57f08d1d9c16027628788ec42735611d10b50bb39",
+    "webpj/www/core/raw-surface-storage.js": "e0a1f14df3c99ee9434f2229264f6eca4647d25d274322fda62f66fe3b2e784f",
+    "webpj/www/core/raw-bomb-regular.js": "b67bfd680849b74d5bc536af4431b2f91dd8030e7e945e01ada4b41c06539136",
+    "webpj/www/core/raw-frame-advance.js": "feab7764ff2c7cc8b04a1241d8ac9ee3e0bc53b5681d6ba6130d7b3f9c9abbac",
+    "webpj/www/core/game-aux-state.js": "f1ec3eea8d65a3e445732971dc8546aa88ba9b25a7ce2e441317c37230b72d9a",
+    "webpj/www/core/raw-contained-lookup.js": "cac9412ddcfa880a0cd09a8e499d8661bbcb0b52140c0ac69455a9d2280452c4"
+  }
+}

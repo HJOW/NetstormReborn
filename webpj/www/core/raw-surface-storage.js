@@ -111,6 +111,7 @@ import { RawGunImpact } from './raw-gun-impact.js';
 import { RawDiscRegular } from './raw-disc-regular.js';
 import { runDecorationRegular } from './raw-decoration-regular.js';
 import { RawCarrierRegular } from './raw-carrier-regular.js';
+import { RawBombRegular } from './raw-bomb-regular.js';
 import { RawCarrierFalling } from './raw-carrier-falling.js';
 import { runPriestRegular } from './raw-priest-regular.js';
 import { ContentPreviewFields, ContentPreviewProcess, RawContentPreviewProcess } from './raw-content-preview-process.js';
@@ -165,6 +166,8 @@ const BASE_REGULAR_VTABLES = new Set([0x501dd0, 0x503360, 0x506d98, 0x506e50, 0x
 const DAMAGEABLE_REGULAR_VTABLES = new Set([0x501ea0, 0x509930, 0x5099e8, 0x509aa0, 0x50a1e8, 0x50a388, 0x50b6e8, 0x50b7c0, 0x50b888, 0x50b9b8, 0x50bad0, 0x50e940, 0x50ea08, 0x50ead0]);
 // 보호 PE 의 실제 +5c=42a750 인 Carrier 직접 6VT(골렘·벌룬 등)이다. 클라우드 플로터(0x504198)와 사제(0x50f210)는 각자 전용 정기를 거쳐 같은 Carrier 부모로 들어간다. (2026-12-08 WB04-E1827)
 const CARRIER_REGULAR_VTABLES = new Set([0x503d80, 0x503e50, 0x503f20, 0x503ff0, 0x5040c0, 0x50e568]);
+// 보호 PE 의 실제 +5c=41e6a0 인 주문(Bomb) 16VT 이다. 각각의 자격/효과가 연결된 표만 장기 Bomb 정기로 분배한다. (2026-12-08 WB04-E1828)
+const BOMB_REGULAR_VTABLES = new Set([0x503188, 0x5026a0, 0x502778, 0x502840, 0x502908, 0x502b70, 0x5029d0, 0x502aa8, 0x5030c0, 0x502448, 0x502370, 0x502510, 0x5025d8, 0x502e68, 0x502f30, 0x502ff8]);
 
 // 증빙 객체를 이 모듈 밖에서 만들지 못하게 하는 비공개 표식이다(C++ 의 private Use 생성자). (2026-11-11 WB04-E298)
 const TOKEN = Symbol('RawSurfaceStorage lease');
@@ -310,6 +313,10 @@ export class RawSurfaceStorage {
     // Carrier 정기(42a750)·시전 시간 표·내용물 미리보기 타이머의 장기 본문과 미부착 확보 객체다. (2026-12-08 WB04-E1827)
     #carrierRegular = null;
     #bombCastTimes = null;
+    // Bomb 정기(41e6a0)의 장기 본문, 현재 권한/소유자/패킷 헤더 상태, 확보한 400바이트 검색 배열 더미다. (2026-12-08 WB04-E1828)
+    #bombRegular = null;
+    #bombState = null;
+    #bombSearchMemory = [];
     #contentPreviewLogic = null;
     #pendingContentPreview = null;
     // 현재 동맹 조회와 같은 펜스 공간/표식/차폐막/재생성/수명 실행기다.
@@ -1716,7 +1723,7 @@ export class RawSurfaceStorage {
         return this.#processes;
     }
 
-    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)를 더했으며 나머지 파생 35개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827)
+    // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)와 주문 16개 VT(E1828)를 더했으며 나머지 파생 19개는 후속이다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827·E1828)
     #handleDefaultRegular(sid, event, count, payload) {
         const raw = this.pool.slot(sid);
         const table = (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
@@ -1738,6 +1745,7 @@ export class RawSurfaceStorage {
         if (table === 0x50f210) return this.#priestRegular(sid, event, count, payload);
         if (CARRIER_REGULAR_VTABLES.has(table)) return this.#getCarrierRegular().handle(sid, event, count, payload);
         if (table === 0x504198) return this.#balloonRegular(sid, event, count, payload);
+        if (BOMB_REGULAR_VTABLES.has(table)) return this.#getBombRegular().handle(sid, event, count, payload);
         if (table === 0x512208) return this.contentForms.damage(sid, count | 0, payload);
         if (DAMAGEABLE_REGULAR_VTABLES.has(table)) return this.#resourceDamageableRegular(sid, event, count, payload);
         if (BASE_REGULAR_VTABLES.has(table)) return payload;
@@ -1876,6 +1884,72 @@ export class RawSurfaceStorage {
         this.#pendingContentPreview = new ContentPreviewProcess(this.#contentPreviewLogic, new ContentPreviewFields());
         return true;
     }
+
+    // 현재 World의 큰 주문 후단(시전 플레어 notice·전체 대상 검색 targets·전체 효과 수신 receive)을 약하게 빌린다. 두 번째 대여는 앞의 것이 살아 있는 한 거부하며 반환 release 는 자기 대여만 푼다. (2026-12-08 WB04-E1828)
+    bindBombRuntime(runtime) {
+        return this.#bindFormRuntime('bomb', runtime, '현재 Bomb 후단 대여 중복/누락');
+    }
+
+    // 선택된 큰 주문 후단을 살아 있는 대여에서 꺼내 실제 전체 owner pin 을 호출 동안 보유한 채 함수 사본으로 호출한다. 후단별 미연결 문구는 원문 연결과 같다. (2026-12-08 WB04-E1828)
+    #bombCall(name, missing, ...args) {
+        const current = this.#formRuntimes.get('bomb')?.deref();
+        if (!current) throw new Error(missing.runtime);
+        const pin = current.pin;
+        if (typeof pin !== 'function') throw new Error('선택된 큰 후단의 실제 전체 Runtime pin 미연결');
+        const owner = pin();
+        if (!owner) throw new Error('선택된 큰 후단의 실제 전체 Runtime owner 반납');
+        const call = current[name];
+        if (typeof call !== 'function') throw new Error(missing.body);
+        return call(...args);
+    }
+
+    // 주문 정기(41e6a0) 16VT 의 장기 본문을 처음 한 번 구성한다. 현재 권한은 같은 장기 권한, 로컬 소유자는 실제 PostPop 장치, TYPE 별 첫 프레임/시전 시간은 호출 시점의 현재 값이며,
+    // 검색 배열 400바이트는 확보 더미로 추적하고 시전 플레어/대상 검색/효과 수신만 현재 World 대여를 요구한다. (2026-12-08 WB04-E1828)
+    #getBombRegular() {
+        if (!this.usesNativeTransmissionDevices() || this.pool.edition !== 'patch1078') throw new Error('장기 Bomb의 실제 PATCH Client 장치 미연결');
+        if (!this.#bombRegular) {
+            this.#getBombCastTimes();
+            const owner = this;
+            if (!this.#bombState) {
+                // 보호 PE 의 헤더 5f01 과 00544c6c 의 최초 BSS WORD 0(패킷 작성 때 최소 4 로 올림)을 유지한다.
+                const state = { effect: { message: 0x5f, protocol: 1, length: 0 } };
+                // 권한과 로컬 소유자는 복사하지 않고 읽는 위치마다 현재 값을 가져온다.
+                Object.defineProperty(state, 'boss', { get: () => this.#authority.boss });
+                Object.defineProperty(state, 'localOwner', { get: () => { const read = this.#postPopDevices?.localOwner; if (typeof read !== 'function') throw new Error('장기 Bomb의 실제 현재 Player getter 미연결'); return read(); } });
+                this.#bombState = state;
+            }
+            // 현재 TYPE 의 A 글자 구간 첫 프레임과 공유 시전 시간을 번호별로 살아 있게 읽는 188칸 표이다.
+            const types = Array.from(this.types, (_, number) => ({
+                get firstFrame() { if (number >= owner.frames.length) throw new RangeError('장기 Bomb의 현재 TYPE 물리 범위'); return owner.frames[number].run('A').first; },
+                get castTime() { return owner.#getBombCastTimes()[number]; },
+            }));
+            this.#bombRegular = new RawBombRegular(this.pool, types, this.#bombState, {
+                notice: (parent, count, event) => { this.#bombCall('notice', { runtime: '장기 Bomb의 실제 현재 시전 플레어 Runtime 미연결', body: '장기 Bomb의 실제 시전 플레어 본문 미연결' }, parent, count, event); },
+                frame: (sid, frame, flags) => { this.frame.set(sid, frame | 0, flags); },
+                animate: (sid, delta, flags) => { new RawFrameAdvance(this.pool, this.frames, this.frame).advance(sid, delta | 0, flags); },
+                allocate: (bytes) => {
+                    if (bytes !== 400) throw new Error('장기 Bomb의 원문 검색 할당 크기 불일치');
+                    this.#bombSearchMemory.push(new Uint32Array(100));
+                    return true;
+                },
+                targets: (parent, output) => this.#bombCall('targets', { runtime: '장기 Bomb의 실제 현재 대상 Runtime 미연결', body: '장기 Bomb의 실제 전체 대상 검색 미연결' }, parent, output),
+                broadcast: (packet) => {
+                    const send = this.#transmissionDevices?.broadcast;
+                    if (typeof send !== 'function') throw new Error('장기 건설의 실제 Native mutable 방송 미연결');
+                    send(packet);
+                },
+                receive: (player, connection, packet) => { this.#bombCall('receive', { runtime: '장기 Bomb의 실제 현재 효과 Runtime 미연결', body: '장기 Bomb의 실제 전체 효과 수신 미연결' }, player, connection, packet); },
+                release: (bytes) => {
+                    if (bytes !== 400 || this.#bombSearchMemory.length === 0) throw new Error('장기 Bomb의 실제 검색 메모리 해제 순서 오류');
+                    this.#bombSearchMemory.pop();
+                },
+            });
+        }
+        return this.#bombRegular;
+    }
+
+    // 확보한 400바이트 검색 배열의 현재 개수이다. 누락 후단/예외 뒤 해제 여부를 진단한다. (2026-12-08 WB04-E1828)
+    get bombSearchReservations() { return this.#bombSearchMemory.length; }
 
     // 사제(494580)의 사건 선택이다. 601 삭제와 그 밖의 Carrier 부모는 같은 장기 본문이고 602~605 고유 후단만 현재 World 의 실제 owner 를 pin 한 채 함수 사본으로 호출한다. (2026-12-08 WB04-E1827)
     #priestRegular(sid, event, count, payload) {
