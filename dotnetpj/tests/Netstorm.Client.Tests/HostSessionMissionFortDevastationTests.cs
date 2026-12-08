@@ -12,7 +12,9 @@ namespace Netstorm.Client.Tests;
 // Dais 정기·주변 반응·다리 사건·충돌·주문 표적·폭발의 순서 연결과 한 번 조립 계약을 고정한다.
 // 2026-12-08 1.939에서 상태 주문·활성화 본체 연결을 같은 파일에 이었다.
 // 플레어·상태·활성화의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
-// 정기·효과·소환·치유·타격·바람 주문과 Meltdown은 전송·음향 장치와 함께 다음 묶음에서 잇는다.
+// 2026-12-08 1.940에서 주문 정기·효과·치유 본체 연결을 같은 파일에 이었다.
+// 정기·효과·치유(힐·하드너)의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
+// 소환·타격·바람 주문과 Meltdown은 전송·음향 장치와 함께 다음 묶음에서 잇는다.
 public sealed class HostSessionMissionFortDevastationTests
 {
     /// <summary>실제 자산의 원본 표를 빌리는 표면 자산 owner다.</summary>
@@ -58,6 +60,16 @@ public sealed class HostSessionMissionFortDevastationTests
         var session = new HostSession(kernel, random, new CrtRandom(), sharedGameplay: surface.Gameplay, pool: surface.Storage.Pool, sharedSurface: surface, sharedTemplates: templates);
         session.MissionPlayer.PlayerKnown = 1;
         session.MissionPlayer.BattleOwner = 1;
+        surface.Storage.BindResourceDevices(new RawSurfaceResourceDevices
+        {
+            Random = () => session.Game,
+            CarrierCheck = session.CheckCarrierPostPop,
+            DamageableRegular = session.HandleDamageableResourceRegular,
+            StartConstruction = session.StartResourceConstruction,
+            Destroy = session.DestroyResourceObject,
+            CarrierRegular = session.HandleCarrierResourceRegular,
+            GeyserRegistration = (_, _) => throw new InvalidOperationException("예상 밖 간헐천 등록"),
+        });
         IReadOnlyList<RiftTypeDefinition> definitions = MissionFortLoad.LoadTypeDefinitions(startup.Files);
         session.FillWorldFrames(definitions);
         RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
@@ -200,5 +212,58 @@ public sealed class HostSessionMissionFortDevastationTests
         Assert.Throws<ArgumentNullException>(() => session.BuildMissionFortDevastationStatusDevices(null!));
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStatusDevices(new MissionFortDevastationStatusHooks { FlareSound = (_, _, _, _) => { } }));
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStatusDevices(new MissionFortDevastationStatusHooks { FenceAssertion = (_, _, _) => { } }));
+    }
+
+    /// <summary>자산 정의·효과음 조회·효과음을 검사 대역으로 묶는다. 실제 소리 대신 순서 연결만 확인한다.</summary>
+    private static MissionFortDevastationEffectHooks EffectDoubles(IReadOnlyList<RiftTypeDefinition> definitions)
+    {
+        return new MissionFortDevastationEffectHooks
+        {
+            Definitions = definitions,
+            LookupSound = _ => 7u,
+            EffectSound = (_, _, _, _, _, _) => { },
+        };
+    }
+
+    /// <summary>같은 장치에서는 상태·활성화 뒤에 정기·효과·치유가 순서대로 연결되고 한 번 조립 계약을 지킨다.</summary>
+    [Fact]
+    public void BuildsEffectChainWithRealDevices()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        Assert.NotNull(session.WorldBombRegularState);
+        Assert.NotNull(session.WorldBombEffect);
+        Assert.NotNull(session.WorldBombEffectState);
+        Assert.NotNull(session.WorldBombEffectTypes);
+        Assert.NotNull(session.WorldGunTargetState);
+        Assert.NotNull(session.WorldHealBurstType);
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions)));
+    }
+
+    /// <summary>상태·활성화 없이 정기·효과·치유 본체는 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresStatusChain()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions)));
+    }
+
+    /// <summary>묶음 인자 없이 정기·효과·치유 연결은 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresEffectHooks()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        Assert.Throws<ArgumentNullException>(() => session.BuildMissionFortDevastationEffectDevices(null!));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationEffectDevices(new MissionFortDevastationEffectHooks { LookupSound = _ => 7u, EffectSound = (_, _, _, _, _, _) => { } }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationEffectDevices(new MissionFortDevastationEffectHooks { Definitions = definitions, EffectSound = (_, _, _, _, _, _) => { } }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationEffectDevices(new MissionFortDevastationEffectHooks { Definitions = definitions, LookupSound = _ => 7u }));
     }
 }

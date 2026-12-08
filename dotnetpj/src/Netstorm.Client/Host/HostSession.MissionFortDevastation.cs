@@ -11,7 +11,7 @@ public sealed partial class HostSession
     /// <summary>같은 세션에 원문 순서로 주변 반응·다리 사건·충돌·주문 표적 본체를 연결한다.</summary>
     /// <param name="definitions">같은 순서의 실제 자산 정의다. Dude 속도·주문 자격 표를 만든다.</param>
     /// <remarks>2026-12-08 1.938에서 추가했다. Native 전송을 쓰는 표면 저장소에서 동작하며,
-    /// 정기·효과·소환·치유·타격·바람 주문과 Meltdown은 전송·음향 장치와 함께 다음 묶음에서 잇는다.
+    /// 정기·효과·치유(1.940)·소환·타격·바람 주문과 Meltdown은 전송·음향 장치와 함께 다음 묶음에서 잇는다.
     /// 적재 `Load`의 Devastation 몸체는 전체 사슬 연결 뒤에 잇는다.</remarks>
     public void BuildMissionFortDevastationTargetingDevices(IReadOnlyList<RiftTypeDefinition> definitions)
     {
@@ -29,7 +29,7 @@ public sealed partial class HostSession
     /// <param name="hooks">같은 실제 펜스 진단·플레어 위치 음향 장치다. 호출자가 실제 Game 장치를 공급한다.</param>
     /// <remarks>2026-12-08 1.939에서 추가했다. 근거: cpppj `src/client/RawCampaignDevastation.inc`의
     /// `ConnectDevastation` 가운데 상태·활성화 본체와 `HostBombStatusLiveTests`의 Native 장면 결선이다.
-    /// 표적 사슬(1.938) 뒤에 잇고, 정기·효과·소환·치유·타격·바람 주문과 Meltdown은 전송·음향 장치와 함께 다음 묶음에서 잇는다.</remarks>
+    /// 상태·활성화(1.939)·정기·효과·치유(1.940) 뒤에 잇고, 소환·타격·바람 주문과 Meltdown은 전송·음향 장치와 함께 다음 묶음에서 잇는다.</remarks>
     public void BuildMissionFortDevastationStatusDevices(MissionFortDevastationStatusHooks hooks)
     {
         // 묶음 장치가 없으면 상태·활성화 본체를 연결하지 않는다
@@ -43,8 +43,42 @@ public sealed partial class HostSession
         BuildBombStatusWorldDevices(assertion);
         BuildBombActivationWorldDevices();
     }
+
+    /// <summary>같은 세션에 원문 순서로 주문 정기·효과·치유 본체를 연결한다.</summary>
+    /// <param name="hooks">같은 실제 자산 정의·효과음 조회·효과음 장치다. 호출자가 실제 Game 장치를 공급한다.</param>
+    /// <remarks>2026-12-08 1.940에서 추가했다. 근거: cpppj `src/client/RawCampaignDevastation.inc`의
+    /// `ConnectDevastation` 가운데 정기 본체(130~144행)·효과 본체(145~160행)·치유 본체(93~100행)와
+    /// `HostBombStatusLiveTests`·`HostBombStrikeLiveTests`의 Native 장면 결선이다.
+    /// 상태·활성화(1.939) 뒤에 잇고, 소환·타격·바람 주문과 Meltdown은 전송·음향 장치와 함께 다음 묶음에서 잇는다.</remarks>
+    public void BuildMissionFortDevastationEffectDevices(MissionFortDevastationEffectHooks hooks)
+    {
+        // 묶음 인자가 없으면 정기·효과·치유 본체를 연결하지 않는다
+        ArgumentNullException.ThrowIfNull(hooks);
+        MissionFortDevastationEffectHooks actual = hooks;
+        IReadOnlyList<RiftTypeDefinition> definitions = actual.Definitions ?? throw new InvalidOperationException("미션 주문 효과 실제 자산 정의 미연결(R6)");
+        Func<string, uint> lookupSound = actual.LookupSound ?? throw new InvalidOperationException("미션 주문 효과 실제 효과음 조회 미연결(R6)");
+        Action<uint, uint, uint, uint, uint, uint> sound = actual.EffectSound ?? throw new InvalidOperationException("미션 주문 효과 실제 효과음 미연결(R6)");
+
+        // 주문 정기·효과·치유 순서대로 연결한다
+        BuildBombRegularWorldDevices();
+        BuildBombEffectWorldDevices(definitions, lookupSound, sound);
+        BuildBombHealingWorldDevices();
+    }
 }
 
+/// <summary>미션 로그인 체인 뒤 `Load`의 Devastation 본체 가운데 주문 정기·효과·치유를 잇는 호출자 묶음이다.</summary>
+/// <remarks>2026-12-08 1.940에서 R6 SL-9 (d) 적재 Devastation 효과 본체용으로 추가했다.
+/// 근거: cpppj `src/client/RawCampaignDevastation.inc`의 효과·치유 본체다.
+/// 호출자가 실제 자산 정의·효과음 조회·효과음 장치를 공급하며, 세션은 원문 순서로 실제 본체를 연결한다.</remarks>
+public sealed class MissionFortDevastationEffectHooks
+{
+    /// <summary>실제 자산 정의 목록이다. 효과음 이름과 같은 순서의 정의를 빌린다.</summary>
+    public IReadOnlyList<RiftTypeDefinition>? Definitions { get; set; }
+    /// <summary>실제 효과음 조회다. 자산의 발화음 이름을 소리 토큰으로 바꾼다.</summary>
+    public Func<string, uint>? LookupSound { get; set; }
+    /// <summary>실제 효과음이다. 여섯 값(토큰·반복·음량·균형·우선·제한)으로 효과를 낸다.</summary>
+    public Action<uint, uint, uint, uint, uint, uint>? EffectSound { get; set; }
+}
 /// <summary>미션 로그인 체인 뒤 `Load`의 Devastation 본체 가운데 상태·활성화를 잇는 호출자 묶음이다.</summary>
 /// <remarks>2026-12-08 1.939에서 R6 SL-9 (d) 적재 Devastation 상태 본체용으로 추가했다.
 /// 근거: cpppj `src/client/RawCampaignDevastation.inc` 59~60행의 상태 본체와 120~129행의 활성화 본체다.
