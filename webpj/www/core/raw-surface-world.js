@@ -160,6 +160,9 @@ export class RawSurfaceWorld {
     // 이 World가 설치한 실제 처리기 묶음과 외곽 owner 장치다. 새 World의 현재 묶음과 구별한다.
     #processRuntime = null;
     #runtimePin = null;
+    // Native 장기 대여 15종의 release 증빙과 pin 전파용 실제 묶음이다(CPP 순서 유지). typed 판본에는 만들지 않는다. (2026-12-09 WB04-E1833)
+    #nativeUses = null;
+    #nativeRuntimes = null;
     #legacyHost = null;
     #legacyReclaim = null;
     #host;
@@ -479,6 +482,10 @@ export class RawSurfaceWorld {
         this.#factoryRuntime = null;
         this.#popUse?.release();
         this.#popRuntime = null;
+        // Native 장기 대여 15종도 자기 대여만 반납한다. (2026-12-09 WB04-E1833)
+        if (this.#nativeUses) for (const use of this.#nativeUses) use?.release?.();
+        this.#nativeUses = null;
+        this.#nativeRuntimes = null;
         this.#containedUse?.release();
         this.#sessionContainedUnpop = null;
         this.#displayUse?.release();
@@ -561,6 +568,56 @@ export class RawSurfaceWorld {
         this.#runtime = { ...hooks };
         this.#runtimeBound = true;
         this.#runtime.loadingDepth(this.#loadState.loadingDepth);
+        if (this.#storage.usesNativeTransmissionDevices()) this.#bindNativeRuntimes(hooks);
+    }
+
+    // Native 장기 대여 15종을 CPP `RawSurfaceWorld::BindRuntime` 순서와 같은 pin으로 걸고 자기 대여만 푼다. (2026-12-09 WB04-E1833)
+    #bindNativeRuntimes(hooks) {
+        const pin = this.#runtimePin ?? null;
+        const make = (shape) => ({ ...shape, pin });
+        const runtimes = {
+            lifetime: make({ fallWalker: hooks.walkerFall, bridgeEffect: hooks.bridgeEffect }),
+            depend: make({ notice: hooks.dependencyNotice }),
+            carrier: make({ ...hooks.carrierRegular }),
+            dude: make({ ...hooks.dude }),
+            residence: make({ ...hooks.residence }),
+            factory: make({ ...hooks.factoryRegular }),
+            vortex: make({ ...hooks.vortexRegular }),
+            attacks: make({ ...hooks.attacks }),
+            player: make({ ...hooks.playerRegular }),
+            priest: make({ ...hooks.priestRegular }),
+            ritual: make({ ...hooks.ritualRegular }),
+            damageable: make({ ...hooks.damageable }),
+            bomb: make({ ...hooks.bombRegular }),
+            content: make({ notice: hooks.contentNotice, captured: hooks.capturedContent }),
+            gump: make({ notice: hooks.gumpNotice }),
+        };
+        const storage = this.#storage;
+        let uses = null;
+        try {
+            uses = [
+                storage.bindSurfaceLifetimeRuntime(runtimes.lifetime),
+                storage.bindDependRuntime(runtimes.depend),
+                storage.bindCarrierRuntime(runtimes.carrier),
+                storage.bindDudeRuntime(runtimes.dude),
+                storage.bindResidenceRuntime(runtimes.residence),
+                storage.bindFactoryRegularRuntime(runtimes.factory),
+                storage.bindVortexRuntime(runtimes.vortex),
+                storage.bindAttackRuntime(runtimes.attacks),
+                storage.bindPlayerRegularRuntime(runtimes.player),
+                storage.bindPriestRuntime(runtimes.priest),
+                storage.bindRitualRuntime(runtimes.ritual),
+                storage.bindDamageableRuntime(runtimes.damageable),
+                storage.bindBombRuntime(runtimes.bomb),
+                storage.bindContentRuntime(runtimes.content),
+                storage.bindGumpRuntime(runtimes.gump),
+            ];
+        } catch (error) {
+            if (uses) for (const use of uses) use?.release?.();
+            throw error;
+        }
+        this.#nativeUses = uses;
+        this.#nativeRuntimes = runtimes;
     }
 
     // 원문347..365의 현재 대여들에 같은 전체 Runtime callable을 전달한다. 장기 Native 전용 미설치 모듈은 만들지 않는다.
@@ -572,6 +629,8 @@ export class RawSurfaceWorld {
         this.#runtimePin = pin;
         // 자기 대여만 갱신하며 다른 World의 현재 장기 묶음을 재조회하거나 바꾸지 않는다.
         for (const runtime of [this.#factoryRuntime, this.#displayRuntime, this.#popRuntime, this.#processRuntime]) if (runtime) runtime.pin = pin;
+        // Native 장기 대여도 같은 실제 전체 Runtime 공개/반납을 따른다. (2026-12-09 WB04-E1833)
+        for (const runtime of Object.values(this.#nativeRuntimes ?? {})) runtime.pin = pin;
         this.#legacyHost?.bindRuntimePin(pin); this.#postPop.bindRuntimePin(pin); binding?.bindRuntimePin?.(pin);
     }
 
