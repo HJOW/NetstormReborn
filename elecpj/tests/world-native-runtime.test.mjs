@@ -112,9 +112,49 @@ test('Native 현재 World의 두 번째 결선과 저장소 직접 중복 대여
         try {
             world.bindRuntime(makeHooks([]));
             assert.throws(() => world.bindRuntime(makeHooks([])), /초기 객체 생성 전/);
-            assert.throws(() => storage.bindDependRuntime({}), /현재 Depend 알림 대여의 중복\/누락/);
-            assert.throws(() => storage.bindGumpRuntime({}), /현재 Gump World 통지 대여 중복\/누락/);
+            // 15종 전체가 World 대여로 잡혀 있어 직접 대여가 모두 거부된다. (2026-12-09 WB04-E1834)
+            const dummies = {
+                bindSurfaceLifetimeRuntime: [{ fallWalker: () => true, bridgeEffect: () => {} }],
+            };
+            for (const name of NATIVE_BIND_ORDER) {
+                assert.throws(() => storage[name](...(dummies[name] ?? [{}])), /대여/, name);
+            }
         } finally { world.dispose(); }
+    } finally { storage.dispose(); }
+});
+
+test('Native 현재 World pin 재진입과 반납 뒤 15종 전체가 풀린다', () => {
+    const { storage } = makeStorage(true);
+    try {
+        const world = makeWorldParts(storage);
+        const seen = new Map();
+        const originals = new Map();
+        for (const name of NATIVE_BIND_ORDER) {
+            const original = storage[name].bind(storage);
+            originals.set(name, original);
+            storage[name] = (...args) => { seen.set(name, args[0]); return original(...args); };
+        }
+        try {
+            world.bindRuntime(makeHooks([]));
+            const pinA = () => ({ tag: 'a' }), pinB = () => ({ tag: 'b' });
+            world.bindRuntimePin(pinA);
+            for (const runtime of seen.values()) assert.equal(runtime.pin, pinA);
+            world.bindRuntimePin(null);
+            for (const runtime of seen.values()) assert.equal(runtime.pin, null);
+            world.bindRuntimePin(pinB);
+            for (const runtime of seen.values()) assert.equal(runtime.pin, pinB);
+        } finally {
+            for (const [name, original] of originals) storage[name] = original;
+            world.dispose();
+        }
+        // 반납 뒤 15종 전체를 직접 다시 빌릴 수 있다(자기 대여만 풀렸음). (2026-12-09 WB04-E1834)
+        const releases = [];
+        try {
+            releases.push(storage.bindSurfaceLifetimeRuntime({ fallWalker: () => true, bridgeEffect: () => {} }));
+            for (const name of NATIVE_BIND_ORDER.slice(1)) releases.push(storage[name]({}));
+        } finally {
+            for (const use of releases.reverse()) use?.release?.();
+        }
     } finally { storage.dispose(); }
 });
 
