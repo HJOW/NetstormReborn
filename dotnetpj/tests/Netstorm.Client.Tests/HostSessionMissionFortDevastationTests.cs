@@ -1,0 +1,156 @@
+using Netstorm.Assets;
+using Netstorm.Client;
+using Netstorm.Client.Host;
+using Netstorm.Core.Display;
+using Netstorm.Core.Original;
+
+namespace Netstorm.Client.Tests;
+
+// R6 SL-9 (d) 적재 Devastation 본체 가운데 표적 사슬을 검사하는 클래스다.
+// 2026-12-08 1.938에서 추가했다.
+// 근거: cpppj src/client/RawCampaignDevastation.inc의 표적·자격 본체다.
+// Dais 정기·주변 반응·다리 사건·충돌·주문 표적·폭발의 순서 연결과 한 번 조립 계약을 고정한다.
+// 상태 주문·활성화·정기·효과·소환·치유·타격·바람 주문과 Meltdown은 전송·음향 장치와 함께 다음 묶음에서 잇는다.
+public sealed class HostSessionMissionFortDevastationTests
+{
+    /// <summary>실제 자산의 원본 표를 빌리는 표면 자산 owner다.</summary>
+    private sealed class SpellAssets(IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions) : IRawSurfaceSpellAssetSource
+    {
+        /// <summary>실제 최초 TYPE 표다.</summary>
+        public IReadOnlyList<OriginalTypeRecord> LoadedTypes { get; } = types;
+        /// <summary>실제 자산 정의 목록이다.</summary>
+        public IReadOnlyList<RiftTypeDefinition> Definitions { get; } = definitions;
+    }
+
+    /// <summary>같은 풀·게임의 표면·세션·장치로 표적 사슬 설치 전에 묶는다.</summary>
+    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types, IReadOnlyList<RiftTypeDefinition> Definitions) BuildDevastationScene()
+    {
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        var random = new GameRandom(1);
+        var game = new ClientGameplayGlobals();
+        game.Authority.Server = true;
+        var local = new ClientLocalStateGlobals(game, new AmbientSoundState());
+        var kernel = new Kernel();
+        var surfaceSp = new ClientSpGlobals(new GameRandom(17), new UIntBox { Value = 1 }, new UIntBox(), () => 1760000000);
+        surfaceSp.Store.Initialize();
+        var serializationGlobals = new FortSerializationGlobals();
+        var templates = new CampaignTemplateStorage(serializationGlobals);
+        var surface = new ClientSurfaceGlobals(game, new ClientClockGlobals(local), kernel, () => 0,
+            new RawSurfaceTransmissionDevices { Broadcast = _ => { }, Connected = _ => false, Send = (_, _) => { } },
+            owner =>
+            {
+                owner.Storage.BindSerializationGlobals(serializationGlobals);
+                owner.Storage.BindGumpType(game.GumpFormTypeBox);
+                owner.Storage.BindProcessDevices(new RawSurfaceProcessDevices { Selected = () => 0, ClearSelection = () => { } });
+                owner.Storage.BindDisplayDevices(new RawSurfaceDisplayBindings { View = () => new SquidDisplayView(), Suppressed = () => false, Invalidate = (_, _) => { } });
+                owner.Storage.BindRewardDevices(new RawSurfaceRewardDevices { Sp = surfaceSp.Store, Editor = game.World.EditorBox, RefreshSp = () => { }, CreditWallet = (_, _) => { } });
+                owner.Storage.BindDeletionDevices(new RawSurfaceDeletionDevices { RememberPlacement = (_, _, _) => { }, UnitLost = _ => { } });
+                owner.Storage.BindPostPopDevices(new SquidPostPopDevices { AiNotice = (_, _, _) => { }, LocalOwner = () => game.Player.BattleOwner, RecheckSelection = () => throw new InvalidOperationException("예상 밖 선택 갱신") });
+                owner.BindPlayerRecords(game.PlayerRecords);
+                owner.Storage.BindContentDevices(new RawSurfaceContentDevices { Cursor = game.Cursor.PreviewBox, LocalOwner = game.Player.BattleOwnerBox, ContentType = game.ContentFormTypeBox,
+                    Effects = new ContentLifetimeHooks { CancelCursor = () => game.Cursor.Preview = 0, LocalNotice = _ => { }, RemoteNotice = _ => { }, Sound = (_, _) => { } } });
+                owner.BindNativeDamageableDevices(_ => { });
+            });
+        var session = new HostSession(kernel, random, new CrtRandom(), sharedGameplay: surface.Gameplay, pool: surface.Storage.Pool, sharedSurface: surface, sharedTemplates: templates);
+        session.MissionPlayer.PlayerKnown = 1;
+        session.MissionPlayer.BattleOwner = 1;
+        IReadOnlyList<RiftTypeDefinition> definitions = MissionFortLoad.LoadTypeDefinitions(startup.Files);
+        session.FillWorldFrames(definitions);
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        byte[] shpRaw = startup.Files.ReadAllBytes("d/_shapes.shp");
+        var builtShapes = TerrainDisplayShapes.Build(definitions, new ShapeDatabase(shpRaw));
+        surface.Storage.InitializeAssetTables(table.Types, session.WorldFrames, builtShapes, new SpellAssets(table.Types, definitions));
+        IReadOnlyList<OriginalTypeRecord> types = surface.Storage.Types;
+        List<SquidDisplayShape> shapes = surface.Storage.Shapes;
+        session.BuildTerrainPopDevices(types, shapes);
+        session.BuildFortObjectDevices(types, session.WorldFrames);
+        session.BuildIslandPostPopDevices(types, session.WorldFrames);
+        session.BuildPlayerWorldHooks();
+        session.BuildTerrainBinding(types, session.TerrainDiagnostics, new IslandRuntimeHooks
+        {
+            SetResidenceOwner = (_, _) => { },
+            Assertion = _ => { },
+        });
+        session.BindSpReseed(() => 0x12345678u);
+        session.Sp.BindTrackingOffset(new IntBox());
+        return (session, types, definitions);
+    }
+
+    /// <summary>화면·음향 장치를 검사 대역으로 묶는다. 실제 표시는 그리지 않고 순서 연결만 확인한다.</summary>
+    private static MissionFortBuildingHooks BuildingDoubles()
+    {
+        return new MissionFortBuildingHooks
+        {
+            BurningFrame = new BurningFrameState(),
+            BurningPalette = new BurningDrawPalette(),
+            BurningFrameNumber = () => 100u,
+            BurningHooks = new BurningSystemHooks
+            {
+                Visual = new BurningVisualHooks { Reserve = _ => true, CreatePalette = () => 7u, Gradient = (_, _, _, _) => { }, BuildPalette = _ => { } },
+                Frame = new BurningFrameHooks { Capture = _ => throw new InvalidOperationException("호출 금지"), StopSound = _ => { } },
+                Invalidate = _ => { },
+                Clip = () => new DisplayRect(0, 0, 0, 0),
+                Pixel = (_, _, _) => { },
+                Release = _ => { },
+            },
+            DamageLog = (_, _) => { },
+            WallSeconds = () => 100.0,
+            RemoveWarning = () => { },
+            WarningSound = () => { },
+            WarningText = () => { },
+            ConstructionFrame = new ConstructionFrameState(),
+            ConstructionPalette = new ConstructionFramePalette(),
+            ConstructionVisual = new ConstructionVisualHooks { Reserve = _ => true, Attach = (_, _) => { }, CreatePalette = () => 3u, Gradient = (_, _, _, _) => { }, BuildPalette = _ => { }, Capture = _ => throw new InvalidOperationException("호출 금지"), ReleaseParticles = () => { } },
+            ConstructionHooks = new ConstructionFrameHooks { Invalidate = _ => { }, Draw = _ => { }, Kill = _ => { } },
+            ProgressDevices = new ConstructionProcessHooks
+        {
+            Attach = (_, _, _, _) => null,
+            LoadSound = _ => 0u,
+            ReserveSound = () => true,
+            AttachSound = (_, _, _, _) => { },
+            Refresh = () => { },
+            ReadySound = _ => 0u,
+            Play = _ => { },
+            PlayAt = (_, _, _, _) => { },
+        },
+        };
+    }
+
+    /// <summary>같은 장치에서는 표적 사슬이 순서대로 연결되고 한 번 조립 계약을 지킨다.</summary>
+    [Fact]
+    public void BuildsTargetingChainWithRealDevices()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        Assert.NotNull(session.WorldDudeNotice);
+        Assert.NotNull(session.WorldBridgeEvents);
+        Assert.NotNull(session.WorldBombTargets);
+        Assert.NotNull(session.WorldBombBlast);
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationTargetingDevices(definitions));
+    }
+
+    /// <summary>섬 바인딩 없이 표적 사슬은 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresDevices()
+    {
+        var session = new HostSession(new Kernel(), new GameRandom(1u), new CrtRandom());
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        IReadOnlyList<RiftTypeDefinition> definitions = MissionFortLoad.LoadTypeDefinitions(new HostStartupScene(data).Files);
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationTargetingDevices(definitions));
+    }
+
+    /// <summary>다른 정의 목록으로는 표적 사슬이 같은 실제 자산 정의를 요구한다.</summary>
+    [Fact]
+    public void RejectsMismatchedDefinitions()
+    {
+        (HostSession session, _, _) = BuildDevastationScene();
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        IReadOnlyList<RiftTypeDefinition> definitions = MissionFortLoad.LoadTypeDefinitions(new HostStartupScene(data).Files);
+        Assert.Throws<System.ArgumentException>(() => session.BuildMissionFortDevastationTargetingDevices(new List<RiftTypeDefinition>(definitions)));
+    }
+}
