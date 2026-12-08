@@ -179,6 +179,12 @@ export class NetstormEditorState {
     }
     // 실제 타이머가 선택하는 중단도 같은 상태/삭제를 사용하며 호출 중 World를 반납하지 않는다.
     abortLanBattle() { const app = this.#live(); if (!this.#lanWorld || app._campaignWorld !== this.#lanWorld || this.#lanStarting) throw new Error('일반 타이머 중단의 같은 실제 World/준비 수명'); abortNetstormGeneralBattle(app, this.#context, () => this.deleteSavedState()); }
+    // CPP ClientMain 00439b39의 전투 주기 재접속 저장이다. 전투 World에서만 실제 Session/Login 주기 저장을 예약한다. (2026-12-09 WB04-E1857)
+    pollBattleReconnectSave() {
+        const app = this.#live(), world = app._campaignWorld;
+        if (!world || !app._surfaceStorage.ownerMode.battle) return false;
+        world.session().pollReconnectSave(); return true;
+    }
     // Native State가 반납한 같은 Session의 실제 방도 닫아 다음 시작의 listener를 남기지 않는다.
     #cleanupLanWorld(reason) {
         const app = this.#live(), world = this.#lanWorld, wire = world.session().sharedConnectionTransport(), network = app.platform.extensions.invoke('network.client', () => { throw new Error('일반 World 저장의 현재 Native Client 누락'); }, app);

@@ -410,6 +410,8 @@ export class RawCampaignSession {
     }
     // Client 프레임은 같은 Login 타이머를 실행하며 기한 0은 타이머 본체가 처리한다.
     runConnectionLoginTimer() { this.#live(); if (this.#login) this.#login.timer.run(false); }
+    // CPP RawCampaignSession::PollReconnectSave의 전투 관문이다. 전투에서만 실제 Login을 요구하고 주기 저장은 Front에 맡긴다. (2026-12-09 WB04-E1857)
+    pollReconnectSave() { const o = this.#live(); if (!o.core.ownerMode.battle) return; if (!this.#login) throw new Error('전투 주기 저장의 실제 Login 미설치'); this.#login.pollReconnectSave(); }
     // 설치된 같은 로컬 Login에 원본 패킷을 넣고 후속 Pump에서 수신한다.
     sendLocalPacket(target, packet) {
         const o = this.#live(); if (!o.loaded) throw new Error('실제 설치 전 원본 패킷 송신');

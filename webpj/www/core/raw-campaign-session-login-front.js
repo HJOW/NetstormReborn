@@ -10,6 +10,7 @@ import { RawMissionServerPackets, registerMissionMetadata } from './raw-mission-
 import { RawMissionSettingsPacket, registerMissionSettingsPacket } from './raw-mission-settings-packet.js';
 import { RawClockSynchronization } from './raw-clock-synchronization.js';
 import { LocalMissionProgress, RawLocalMissionState } from './raw-local-mission-state.js';
+import { pollSavedStateWrite } from './raw-saved-state-write.js'; // CPP 004b6730의 전투 주기 재접속 저장 부모다. (2026-12-09 WB04-E1857)
 import { ClientHelpWord } from './client-help-word.js';
 import { RawFortImage } from './raw-fort-image.js';
 import { MissionLoginPlayerCounts, RawMissionLoginTimer } from './raw-mission-login-timer.js';
@@ -219,6 +220,11 @@ export class RawCampaignSessionLoginFront {
     }
     // 일반 파일 저장은 호스트 Front가 같은 Session의 실제 writer를 선택하며 기본 미션의 자연 관문/기존 오류는 유지한다.
     reconnectSaveDevices() { return { saveReconnect: () => this.#saveReconnect() }; }
+    // CPP 004b6730의 전투 주기 재접속 저장이다. 전투에서만 실제 wall로 만료를 검사하고 Login의 실제 재접속 저장을 예약한다. (2026-12-09 WB04-E1857)
+    pollReconnectSave() {
+        const o = this.#live();
+        pollSavedStateWrite(() => o.core.ownerMode.battle, o.localStateGlobals.reconnectSaveEnd(), this.#effects.wallSeconds, () => this.reconnectSaveDevices().saveReconnect());
+    }
     // 현재 Player/연결·사제/시계와 선택된 UI 효과를 실제 타이머에 연결한다.
     #timerHooks() {
         const o = this.#live(), effects = this.#effects, local = o.localStateGlobals;
