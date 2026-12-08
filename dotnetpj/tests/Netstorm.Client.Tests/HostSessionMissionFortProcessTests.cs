@@ -413,4 +413,40 @@ public sealed class HostSessionMissionFortProcessTests
         Assert.Contains("미연결", error.Message);
         Assert.Equal(13u, session.LocalConnectionPhase);
     }
+
+    /// <summary>묶음 있는 처리는 13을 본체로 보내 14로 전진한다.</summary>
+    [Fact]
+    public void ProcessWithHooksAdvancesThirteenToFourteen()
+    {
+        var scene = new Scene();
+        scene.Game.Authority.Server = false;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        SetMissionFortPhase(session, 13u);
+        var connected = new ConnectedScene();
+        Assert.True(session.ProcessMissionFortLoginState(connected.Hooks(true)));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.True(connected.Closed);
+        Assert.True(connected.Refreshed);
+        Assert.True(connected.Timer);
+    }
+
+    /// <summary>묶음 있는 처리도 닫힌 연결이면 14 대기로 거짓을 돌려준다.</summary>
+    [Fact]
+    public void ProcessWithHooksStaysAtFourteenWhenClosed()
+    {
+        var scene = new Scene();
+        scene.Game.Authority.Server = false;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        SetMissionFortPhase(session, 13u);
+        var connected = new ConnectedScene();
+        HostSessionMissionFortConnectedHooks hooks = connected.Hooks(false);
+        hooks.LoginTimer = _ => throw new InvalidOperationException("호출 금지");
+        hooks.InputMode = _ => throw new InvalidOperationException("호출 금지");
+        Assert.False(session.ProcessMissionFortLoginState(hooks));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+    }
 }

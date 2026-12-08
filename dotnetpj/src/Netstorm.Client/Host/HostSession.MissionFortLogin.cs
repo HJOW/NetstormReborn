@@ -224,7 +224,7 @@ public sealed partial class HostSession
     /// <returns>단계가 전진했으면 참, 대기 중이면 거짓이다.</returns>
     /// <remarks>2026-12-08 1.926에서 R6 SL-9 (d) 상태 처리용으로 추가했다. 1.928에서 단계 14 대기를 확정했다.
     /// 근거: cpppj <c>src/o/RawLocalMissionState.cpp</c> 83~108행의 <c>Step</c>이다(8 접속 확인→9, 9 로그인 송신→10, 14 빈 분기 대기).
-    /// 단계 8·9는 묶은 실제 수송으로 진행하고, 0·10·14는 대기로 두며, 13은 상태 본체와 함께 다음 묶음에서 잇는다.</remarks>
+    /// 단계 8·9는 묶은 실제 수송으로 진행하고, 0·10·14는 대기로 두며, 13은 묶음 있는 과부하에서 잇는다.</remarks>
     public bool ProcessMissionFortLoginState()
     {
         // 로그인이 없으면 진행할 단계가 없다
@@ -284,6 +284,32 @@ public sealed partial class HostSession
         SendMissionFortLogin(transport);
         login.Phase = 10u;
         return true;
+    }
+
+    /// <summary>현재 로그인 단계의 실제 처리를 한 번 진행한다. 단계 13은 묶은 장치로 실행한다.</summary>
+    /// <param name="hooks">단계 13의 같은 실제 Fort·주소·UI·타이머 장치다. 다른 단계에서는 쓰지 않는다.</param>
+    /// <returns>단계가 전진했으면 참, 대기 중이면 거짓이다.</returns>
+    /// <remarks>2026-12-08 1.931에서 R6 SL-9 (d) 상태 13 분배용으로 추가했다.
+    /// 단계 13이면 <c>RunMissionFortConnectedState</c>로 보내고, 다른 단계는 묶음 없는 처리와 같이 돈다.
+    /// 제품 호출자(<c>ClientHostGame</c> 미션 로그인 프레임)가 같은 묶음을 들고 이 입구로 13을 소비한다.</remarks>
+    public bool ProcessMissionFortLoginState(HostSessionMissionFortConnectedHooks hooks)
+    {
+        // 묶음 장치가 없으면 상태 처리를 진행하지 않는다
+        ArgumentNullException.ThrowIfNull(hooks);
+        HostSessionMissionFortLogin? login = _missionFortLogin;
+        if (login is null)
+        {
+            return false;
+        }
+
+        // 단계 13은 묶은 장치의 실제 Connected 몸체로 실행한다
+        if (login.Phase == 13u)
+        {
+            return RunMissionFortConnectedState(hooks);
+        }
+
+        // 다른 단계는 묶음 없는 처리와 같이 돈다
+        return ProcessMissionFortLoginState();
     }
 
     /// <summary>같은 구독자·이름과 Template 저장소 로그인 이미지로 실제 로그인 패킷을 보낸다.</summary>
