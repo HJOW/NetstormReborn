@@ -25,9 +25,9 @@ const require = createRequire(import.meta.url), { LanSocketSession } = require('
 function mainPort(port) { const listeners = new Map(); return { on: (name, listener) => { const wrapped = name === 'message' ? data => listener({ data }) : listener; listeners.set(listener, wrapped); port.on(name, wrapped); }, off: (name, listener) => port.off(name, listeners.get(listener)), start: () => port.start(), postMessage: value => port.postMessage(value), close: () => port.close() }; }
 // 빈 구성도 실제 검증 관리자를 거치며 guest 실행은 선택하지 않는다.
 function manager(t, app) { const values = new Map(), store = new ModStore({ storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) }, validatePackage: text => readModPackage(text, { parse }) }), owner = new ModManager({ store, host: new ModGameHost(app), source: app._modTimeSource, createWorker: () => assert.fail('대기실 고정 중 guest 실행') }); t.after(() => owner.dispose()); return owner; }
-// 같은 입력/보호 포트/main을 사용해 실제 next7/소유 Zone을 예약한다. World/known/Ready 성공을 직접 쓰지 않는다.
-async function scene(t, reserve = true, subscriber = 12345) {
-    let finish; t.after(() => finish?.()); const s = multiplayerFortScene(t), app = s.app, sessions = []; app._mods = manager(t, app);
+// 같은 입력/보호 포트/main을 사용해 실제 next7/소유 Zone을 예약한다. World/known/Ready 성공을 직접 쓰지 않는다. options는 장면에 그대로 전달한다(Native 제품 전송 검사용). (2026-12-09 WB04-E1842)
+async function scene(t, reserve = true, subscriber = 12345, options = {}) {
+    let finish; t.after(() => finish?.()); const s = multiplayerFortScene(t, options), app = s.app, sessions = []; app._mods = manager(t, app);
     s.host.lan.open = async token => { const { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1))); for (const listener of s.listeners.get('message') ?? []) listener({ source: app._view(), origin: app._view().location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); }; // 성공/접속 결과는 실제 main 장치만 결정한다.
     finish = async () => { await s.finish(); await Promise.all(sessions.map(session => session.dispose())); };
     app._gameData.set('registeredSubId', subscriber); app._gameData.set('lastMultiplayerFort', 'GeneralStart'); app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll(); acceptPlayerName(app, 'GeneralOwner');
@@ -58,8 +58,8 @@ test('실제 next7 없는 준비 API는 기존 Fort/Player/상태를 변경하�
 });
 
 // 실제 OS/패킷/State/타이머를 반복하며 Ready를 기다린다. Player/phase/ready 값을 직접 성공으로 쓰지 않는다.
-async function readyScene(t) {
-    const s = await scene(t), app = s.app; app._state = AppState.MAIN_MENU; await s.start(); const world = app._campaignWorld, session = world.session();
+async function readyScene(t, options = {}) {
+    const s = await scene(t, true, 12345, options), app = s.app; app._state = AppState.MAIN_MENU; await s.start(); const world = app._campaignWorld, session = world.session();
     assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('일반 완료 API'), app), false); assert.equal(world.connecting, true);
     app._gameData.setInt('minBattlePlayers', 1);
     // 실제 슬롯의 로그인/전송/타이머가 원래 성공 경로로 phase14를 만들 때까지 기다린다.
@@ -160,7 +160,7 @@ test('상대 리스너보다 이른 메뉴 Start의 실제 실패/재시도는 �
 });
 
 test('Native 고정 Login F는 실제 현재 Session/전체 Runtime을 빌리고 Fort 복귀 뒤 이전 Login을 보유하지 않는다', { timeout: 30000 }, async t => {
-    const s = await readyScene(t), { app, world, session } = s, game = app._clientGameplay, dispatch = session.sharedConnectionTransport().dispatch;
+    const s = await readyScene(t, { nativeClientDevices: true }), { app, world, session } = s, game = app._clientGameplay, dispatch = session.sharedConnectionTransport().dispatch;
     // 별도 설치 없이 실제 제품 Front의15개 고정 F/길이/observer가 보존됐는지 확인한다.
     for (const [type, entry, length, observer] of NATIVE_LOGIN_RECEIVERS) { const row = dispatch.registration(type); assert.equal(dispatch.snapshotReceiver(type).nativeEntry, entry); assert.equal(row.length, length); assert.equal(row.version, 1); assert.equal(row.mismatch, 0); assert.equal(Boolean(row.packetObserver), observer !== 'empty'); assert.equal(Boolean(row.observer), observer === 'empty'); }
     assert.equal(dispatch.snapshotReceiver(0x32).nativeEntry, 0x0044dc20); // Login의32h도 실제 현재7DWORD 전역 F를 유지한다.
@@ -174,7 +174,7 @@ test('Native 고정 Login F는 실제 현재 Session/전체 Runtime을 빌리고
 });
 
 test('현재 저장 전투의67h HUD 재생성은 실제 Gump 자식을 교체하고 같은 World를 보존한다', { timeout: 30000 }, async t => {
-    const s = await readyScene(t), { app, world } = s;
+    const s = await readyScene(t, { nativeClientDevices: true }), { app, world } = s;
     try {
         assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 Ready 공개'), app), true);
         const hud = app._campaignProduction.hud, root = app._clientGump, previous = hud.token, children = Object.values(hud.report().children); app._clientGameplay.battleOptionsOwner()[0xf] = 2;
@@ -188,7 +188,7 @@ test('현재 저장 전투의67h HUD 재생성은 실제 Gump 자식을 교체�
 
 // 실제 두 메뉴/OS 소켓과 원래 지연 큐·로그인/타이머에서 서버27h 접두를 확인한다.
 test('두 제품 Client의 실제 TCP27h는 원격 Fort를 사용자 작업 namespace에서 준비한다', { timeout: 45000 }, async t => {
-    const host = await scene(t, false), peer = await scene(t, false, 12346), scenes = [host, peer], deliveries = []; let failure, cleanupFailure;
+    const host = await scene(t, false, 12345, { nativeClientDevices: true }), peer = await scene(t, false, 12346, { nativeClientDevices: true }), scenes = [host, peer], deliveries = []; let failure, cleanupFailure;
     try {
         peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
         // 같은 실제 메뉴 입력으로 대기실 Host/Join을 선택한다.
@@ -216,9 +216,44 @@ test('두 제품 Client의 실제 TCP27h는 원격 Fort를 사용자 작업 name
     if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;
 });
 
+// 실제 두 Native 메뉴/OS 소켓과 원래 지연 큐·로그인/타이머로 같은 두 Client를 함께 Ready까지 진행한다. c3c의 두 Ready 관측이다. (2026-12-09 WB04-E1842)
+test('두 Native 제품 Client는 전체 Login 뒤 함께 Ready가 되고 HUD·반납을 공유한다', { timeout: 180000 }, async t => {
+    const host = await scene(t, false, 12345, { nativeClientDevices: true }), peer = await scene(t, false, 12346, { nativeClientDevices: true }), scenes = [host, peer], deliveries = []; let failure, cleanupFailure;
+    try {
+        peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
+        // 같은 실제 메뉴 입력으로 대기실 Host/Join을 선택한다.
+        for (const [s, choice] of [[host, 2], [peer, 3]]) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(choice) }); s.app._runCampaignInputFrame(); }
+        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
+        host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
+        await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.pendingLanBattle()); });
+        await host.poll(); await peer.poll();
+        // 실제 Native 수신 외곽의 현재 Runtime pin과 고정 진입값만 관측하고 원래 본문을 그대로 호출한다.
+        for (const s of scenes) { const world = s.app._campaignWorld, session = world.session(), login = session.receiveFixedLoginPacket, gameplay = session.receiveFixedGameplayPacket;
+            session.receiveFixedLoginPacket = function (...args) { deliveries.push([s === host ? 'host' : 'peer', 'login', args[0]]); return login.apply(this, args); };
+            session.receiveFixedGameplayPacket = function (...args) { deliveries.push([s === host ? 'host' : 'peer', 'gameplay', args[0]]); return gameplay.apply(this, args); };
+        }
+        // Ready 합성 없이 실제 로그인/타이머가 양쪽 phase14를 만들 때까지 진행한다.
+        readyFrames: for (let frame = 0; frame < 600; frame += 1) {
+            for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); }
+            if (scenes.every(s => s.app._campaignWorld.session().localConnectionReady())) break readyFrames;
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        for (const s of scenes) { const session = s.app._campaignWorld.session(); assert.equal(session.localConnectionReady(), true); assert.equal(s.app._clientLocal.state().phase[0], 14); assert.equal(s.app._clientGameplay.player.playerKnown, 1); }
+        assert.ok(deliveries.some(([side, kind, entry]) => side === 'host' && kind === 'login' && entry === 0x004a7800));
+        assert.ok(deliveries.some(([side, kind]) => side === 'peer' && kind === 'login'));
+        // 양쪽 월드는 같은 전투 seed를 공유한다. 일반 gameplay 패킷의 고정 F 계약은 Native Gameplay26F 검사에서 대조한다.
+        assert.equal(peer.app._clientGameplay.gameAux().resourcePoolBits, host.app._clientGameplay.gameAux().resourcePoolBits);
+        // 호스트 Ready 공개는 HUD/입력/표시를 같은 월드에 묶고 반납은 두 앱을 모두 정리한다.
+        assert.equal(host.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), host.app), true);
+        assert.equal(host.app._campaignProduction.worldBound, true);
+    } catch (error) { t.diagnostic('TCP Native two-ready deliveries ' + JSON.stringify(deliveries.slice(0, 40))); failure = error; }
+    finally { const results = await Promise.allSettled(scenes.map(s => s.finish())); cleanupFailure = results.find(result => result.status === 'rejected')?.reason; }
+    if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;
+});
+
 // 제품 공장의 장기26F는 code entry로 현재 전체 Session을 빌리며 이전 World를 보유하지 않는다.
 test('Native Gameplay26F는 실제 제품의 현재 Runtime과 Fort 복귀 뒤 새 Session을 선택한다', { timeout: 30000 }, async t => {
-    const s = await readyScene(t), { app, world, session } = s, game = app._clientGameplay, dispatch = session.sharedConnectionTransport().dispatch, previous = session.receiveFixedGameplayPacket; let calls = 0;
+    const s = await readyScene(t, { nativeClientDevices: true }), { app, world, session } = s, game = app._clientGameplay, dispatch = session.sharedConnectionTransport().dispatch, previous = session.receiveFixedGameplayPacket; let calls = 0;
     session.receiveFixedGameplayPacket = function (entry, packet) { calls += 1; assert.equal(game.runtimeCallActive(session), true); return previous.call(this, entry, packet); }; // 실제 기존 본문과 첫 실패를 그대로 유지한다.
     try {
         // 현재 표의26개 metadata와 고정 entry를 확인하고 packet.kind가 다른 짧은 실제 입력을 각 F에 전달한다.
