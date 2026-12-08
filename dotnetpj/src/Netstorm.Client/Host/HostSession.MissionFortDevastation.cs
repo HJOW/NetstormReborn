@@ -1,3 +1,4 @@
+using Netstorm.Client.Audio;
 using Netstorm.Core.Original;
 
 // 미션 Fort 로그인 뒤 게임 모듈 적재의 파편 본체를 두는 네임스페이스다. 2026-12-08 1.938에서 R6 SL-9 (d)용으로 추가했다.
@@ -11,8 +12,8 @@ public sealed partial class HostSession
     /// <summary>같은 세션에 원문 순서로 주변 반응·다리 사건·충돌·주문 표적 본체를 연결한다.</summary>
     /// <param name="definitions">같은 순서의 실제 자산 정의다. Dude 속도·주문 자격 표를 만든다.</param>
     /// <remarks>2026-12-08 1.938에서 추가했다. Native 전송을 쓰는 표면 저장소에서 동작하며,
-    /// 표적 사슬을 먼저 잇고 상태·활성화(1.939)·정기·효과·치유(1.940)·트리즌·Meltdown(1.941)·타격(1.942),
-    /// 소환·바람 주문을 순서대로 잇는다.
+    /// 표적 사슬을 먼저 잇고 상태·활성화(1.939)·정기·효과·치유(1.940)·트리즌·Meltdown(1.941)·타격(1.942)·
+    /// 비행 기반(1.943)·소환·바람(1.944) 주문을 순서대로 잇는다.
     /// 적재 `Load`의 Devastation 몸체는 전체 사슬 연결 뒤에 잇는다.</remarks>
     public void BuildMissionFortDevastationTargetingDevices(IReadOnlyList<RiftTypeDefinition> definitions)
     {
@@ -112,7 +113,7 @@ public sealed partial class HostSession
     /// <param name="hooks">같은 실제 자산 정의·파편 프레임·장치다. 호출자가 실제 Game 장치를 공급한다.</param>
     /// <remarks>2026-12-08 1.943에서 추가했다. 근거: cpppj `src/client/RawCampaignSession.cpp`의 총 표적 결선과
     /// `RawCampaignParticles.cpp`의 파편 조립, `HostSoundStateLiveTests`의 Native 장면 결선이다.
-    /// 타격(1.942) 뒤에 잇고, 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.</remarks>
+    /// 타격(1.942)·비행 기반(1.943) 뒤에 잇고, 소환·바람 주문을 여기서 잇는다.</remarks>
     public void BuildMissionFortDevastationFlightDevices(MissionFortDevastationFlightHooks hooks)
     {
         // 묶음 인자가 없으면 총 표적·파편 본체를 연결하지 않는다
@@ -128,8 +129,49 @@ public sealed partial class HostSession
         BuildGunTargetWorldDevices(definitions);
         BuildShrapnelWorldDevices(frame, devices);
     }
+
+    /// <summary>같은 세션에 원문 순서로 비행·후처리·소환 본체를 연결한다.</summary>
+    /// <param name="hooks">같은 실제 이름표·위치음·정지·소리·벽시계 장치다. 호출자가 실제 Game 장치를 공급한다.</param>
+    /// <remarks>2026-12-08 1.944에서 추가했다. 근거: cpppj `src/client/RawCampaignDevastation.inc`의
+    /// `ConnectDevastation` 가운데 소환 본체(61~82행)와 `HostWindWorldLiveTests`·`HostSoundStateLiveTests`의 Native 장면 결선이다.
+    /// 비행 기반(1.943) 뒤에 잇고, Devastation 사슬은 여기서 끝나 적재 `Load`의 Devastation 몸체를 다음 단위에서 뒤집는다.</remarks>
+    public void BuildMissionFortDevastationSummonDevices(MissionFortDevastationSummonHooks hooks)
+    {
+        // 묶음 인자가 없으면 비행·후처리·소환 본체를 연결하지 않는다
+        ArgumentNullException.ThrowIfNull(hooks);
+        MissionFortDevastationSummonHooks actual = hooks;
+        IRawSurfaceAttackSoundNames names = actual.AttackNames ?? throw new InvalidOperationException("미션 소환 실제 이름표 미연결(R6)");
+        Action<float, float, uint> attackSound = actual.AttackSound ?? throw new InvalidOperationException("미션 소환 실제 위치 음향 미연결(R6)");
+        Func<bool> paused = actual.Paused ?? throw new InvalidOperationException("미션 소환 실제 정지 조회 미연결(R6)");
+        SoundProcessHooks soundHooks = actual.SoundHooks ?? throw new InvalidOperationException("미션 소환 실제 소리 효과 미연결(R6)");
+        Func<double> wallSeconds = actual.WallSeconds ?? throw new InvalidOperationException("미션 소환 실제 벽시계 미연결(R6)");
+        // 비행 기반 뒤에만 소환을 잇는다
+        RequireGunTargetWorld();
+
+        // 비행·후처리·소환 순서대로 연결한다
+        BuildFlyerWorldDevices(names, attackSound, paused);
+        BuildFlyerPostPopWorldDevices(names, new SoundProcessSystem(PlayerProcesses, WorldSoundState, soundHooks));
+        BuildBombSummonsWorldDevices(wallSeconds);
+    }
 }
 
+/// <summary>미션 로그인 체인 뒤 `Load`의 Devastation 본체 가운데 비행·소환을 잇는 호출자 묶음이다.</summary>
+/// <remarks>2026-12-08 1.944에서 R6 SL-9 (d) 적재 Devastation 소환 본체용으로 추가했다.
+/// 근거: cpppj `src/client/RawCampaignDevastation.inc`의 소환 본체다.
+/// 호출자가 실제 이름표·위치음·정지·소리·벽시계 장치를 공급하며, 세션은 원문 순서로 실제 본체를 연결한다.</remarks>
+public sealed class MissionFortDevastationSummonHooks
+{
+    /// <summary>실제 공격 이름표다. 발화음·효과음을 토큰으로 바꾼다.</summary>
+    public IRawSurfaceAttackSoundNames? AttackNames { get; set; }
+    /// <summary>실제 공격 위치 음향이다. 비행 이름표 재결합에서 같은 장치를 빌린다.</summary>
+    public Action<float, float, uint>? AttackSound { get; set; }
+    /// <summary>실제 정지 조회다. 썬 훨리베이스 프레임을 같은 값으로 멈춘다.</summary>
+    public Func<bool>? Paused { get; set; }
+    /// <summary>실제 소리 효과다. 비행 후처리의 Sound47 예약을 같은 Host에 붙인다.</summary>
+    public SoundProcessHooks? SoundHooks { get; set; }
+    /// <summary>실제 벽시계다. 맨 오 워 주문 생성을 같은 시각에 둔다.</summary>
+    public Func<double>? WallSeconds { get; set; }
+}
 /// <summary>미션 로그인 체인 뒤 `Load`의 Devastation 본체 가운데 총 표적·파편을 잇는 호출자 묶음이다.</summary>
 /// <remarks>2026-12-08 1.943에서 R6 SL-9 (d) 적재 Devastation 비행 기반용으로 추가했다.
 /// 근거: cpppj의 총 표적·파편 본체다.

@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 using Netstorm.Client;
+using Netstorm.Client.Audio;
 using Netstorm.Client.Host;
 using Netstorm.Core.Display;
 using Netstorm.Core.Original;
@@ -20,7 +21,9 @@ namespace Netstorm.Client.Tests;
 // 번개 표시·직접 타격의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
 // 2026-12-08 1.943에서 총 표적·파편 본체 연결을 같은 파일에 이었다.
 // 총 표적·파편의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
-// 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.
+// 2026-12-08 1.944에서 비행·소환 본체 연결을 같은 파일에 이었다.
+// 비행·후처리·소환(Wind·맨 오 워)의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
+// 적재 `Load`의 Devastation 몸체는 전체 사슬 연결 뒤에 잇는다.
 public sealed class HostSessionMissionFortDevastationTests
 {
     /// <summary>실제 자산의 원본 표를 빌리는 표면 자산 owner다.</summary>
@@ -453,5 +456,90 @@ public sealed class HostSessionMissionFortDevastationTests
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationFlightDevices(new MissionFortDevastationFlightHooks { ShrapnelFrame = new FieryTailFrameState(), ShrapnelDevices = FlightDoubles(definitions).ShrapnelDevices }));
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationFlightDevices(new MissionFortDevastationFlightHooks { Definitions = definitions, ShrapnelDevices = FlightDoubles(definitions).ShrapnelDevices }));
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationFlightDevices(new MissionFortDevastationFlightHooks { Definitions = definitions, ShrapnelFrame = new FieryTailFrameState() }));
+    }
+
+    /// <summary>실제 이름표 대신 토큰 0을 돌려주는 검사 대역이다. 소리 표 조립만 확인한다.</summary>
+    private sealed class AttackNames : IRawSurfaceAttackSoundNames
+    {
+        /// <summary>실제 파일명과 무관하게 0 토큰을 돌려준다.</summary>
+        public uint Lookup(string name) => 0;
+    }
+
+    /// <summary>이름표·위치음·정지·소리·벽시계를 검사 대역으로 묶는다. 실제 소리 대신 순서 연결만 확인한다.</summary>
+    private static MissionFortDevastationSummonHooks SummonDoubles()
+    {
+        return new MissionFortDevastationSummonHooks
+        {
+            AttackNames = new AttackNames(),
+            AttackSound = (_, _, _) => { },
+            Paused = () => false,
+            SoundHooks = new SoundProcessHooks
+            {
+                WallSeconds = () => 0,
+                PlayLoopAt = (_, _, _, _) => 0,
+                PlayOnceAt = (_, _, _, _, _) => 0,
+                Play = (_, _, _, _, _, _) => 0,
+                Stop = _ => { },
+                IsPlaying = _ => 0,
+            },
+            WallSeconds = () => 0,
+        };
+    }
+
+    /// <summary>같은 장치에서는 비행 기반 뒤에 비행·후처리·소환이 순서대로 연결되고 한 번 조립 계약을 지킨다.</summary>
+    [Fact]
+    public void BuildsSummonChainWithRealDevices()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks { MeltdownSound = _ => { } });
+        session.BuildMissionFortDevastationStrikeDevices(StrikeDoubles());
+        session.BuildMissionFortDevastationFlightDevices(FlightDoubles(definitions));
+        session.BuildMissionFortDevastationSummonDevices(SummonDoubles());
+        Assert.NotNull(session.WorldFlyerFrame);
+        Assert.NotNull(session.WorldSunFlyerFrame);
+        Assert.NotNull(session.WorldFlyerTarget);
+        Assert.NotNull(session.WorldFlyerPostPop);
+        Assert.NotNull(session.WorldWindSpell);
+        Assert.NotNull(session.WorldWindSpellState);
+        Assert.NotNull(session.WorldManoSpell);
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationSummonDevices(SummonDoubles()));
+    }
+
+    /// <summary>비행 기반 없이 비행·후처리·소환 본체는 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresFlightChainForSummon()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks { MeltdownSound = _ => { } });
+        session.BuildMissionFortDevastationStrikeDevices(StrikeDoubles());
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationSummonDevices(SummonDoubles()));
+    }
+
+    /// <summary>묶음 인자 없이 비행·후처리·소환 연결은 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresSummonHooks()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks { MeltdownSound = _ => { } });
+        session.BuildMissionFortDevastationStrikeDevices(StrikeDoubles());
+        session.BuildMissionFortDevastationFlightDevices(FlightDoubles(definitions));
+        Assert.Throws<ArgumentNullException>(() => session.BuildMissionFortDevastationSummonDevices(null!));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationSummonDevices(new MissionFortDevastationSummonHooks { AttackSound = (_, _, _) => { }, Paused = () => false, SoundHooks = SummonDoubles().SoundHooks, WallSeconds = () => 0 }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationSummonDevices(new MissionFortDevastationSummonHooks { AttackNames = new AttackNames(), Paused = () => false, SoundHooks = SummonDoubles().SoundHooks, WallSeconds = () => 0 }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationSummonDevices(new MissionFortDevastationSummonHooks { AttackNames = new AttackNames(), AttackSound = (_, _, _) => { }, SoundHooks = SummonDoubles().SoundHooks, WallSeconds = () => 0 }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationSummonDevices(new MissionFortDevastationSummonHooks { AttackNames = new AttackNames(), AttackSound = (_, _, _) => { }, Paused = () => false, WallSeconds = () => 0 }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationSummonDevices(new MissionFortDevastationSummonHooks { AttackNames = new AttackNames(), AttackSound = (_, _, _) => { }, Paused = () => false, SoundHooks = SummonDoubles().SoundHooks }));
     }
 }
