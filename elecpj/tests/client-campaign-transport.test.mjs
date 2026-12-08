@@ -15,6 +15,21 @@ const require = createRequire(import.meta.url), { LanSocketSession } = require('
 function mainPort(port) { const listeners = new Map(); return { on: (name, callback) => { const wrapped = name === 'message' ? data => callback({ data }) : callback; listeners.set(callback, wrapped); port.on(name, wrapped); }, off: (name, callback) => { port.off(name, listeners.get(callback)); listeners.delete(callback); }, start: () => port.start(), postMessage: value => port.postMessage(value), close: () => port.close() }; }
 // 실제 OS/포트 응답만 기다리며 완료나 수신 결과를 대신 만들지 않는다.
 async function until(check) { for (let at = 0; at < 3000; at++) { if (check()) return; await new Promise(resolve => setTimeout(resolve, 1)); } throw new Error('실제 전송 관측 기한 초과'); }
+// 실제 TCP 상대에서 정확히 n바이트를 모아 돌려준다. 부족·오류는 관측 기한 안에 드러난다. (2026-12-09 WB04-E1841)
+async function receiveExactly(peer, n) {
+    const out = new Uint8Array(n); let used = 0;
+    await until(() => { const got = peer.receive(out.subarray(used)); if (got < 0) throw new Error('실제 TCP 수신 오류'); used += got; return used === n; });
+    return out;
+}
+// 실제 TCP 상대에서 집합 프레임 하나를 받아 안쪽 패킷만 돌려준다. 클라이언트 연결은 항상 집합 전송이다. (2026-12-09 WB04-E1841)
+async function receiveBatchInner(peer) {
+    const head = await receiveExactly(peer, 4);
+    assert.equal(head[0], 255); assert.equal(head[1], 4);
+    const total = head[2] | (head[3] << 8);
+    const rest = await receiveExactly(peer, total - 4);
+    const frame = new Uint8Array(total); frame.set(head); frame.set(rest, 4);
+    return frame.subarray(4);
+}
 // 제품 메뉴의 같은 Connect0/State6과 이름 큐로 실제 일반 Fort/World를 준비한다. 게임 성공/Ready 상태는 쓰지 않는다. options는 Native 설치 검사용으로 장면에 그대로 전달한다. (2026-12-09 WB04-E1840)
 async function scene(t, options = {}) {
     const s = multiplayerFortScene(t, options), app = s.app; app._gameData.set('lastMultiplayerFort', 'TransportFactory'); app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력 부모'), app); s.poll(); acceptPlayerName(app, 'TransportOwner');
@@ -86,5 +101,54 @@ test('typed 저장소의 제품 전송은 Native 대여 장치를 합성하지 �
         assert.equal(typeof wire.bindGameplayPacketReceiver, 'undefined');
         assert.equal(wire.dispatch.registration(0x42).canonicalReceive.nativeEntry, 0x004437f0);
         assert.equal(wire.dispatch.registration(0x32).canonicalReceive.nativeEntry, 0x0044dc20);
+    } finally { await finish(s, wires); }
+});
+
+test('실제 루프백 TCP에서 상대 7Ah는 4바이트 fallback이 아닌 CPP 선언 길이를 받는다', async t => {
+    const s = await scene(t, { nativeClientDevices: true }), wires = []; try {
+        assert.equal(s.app._surfaceStorage.usesNativeTransmissionDevices(), true);
+        s.app._clientConnections.closeAll(); s.app._clientConnections.closePending();
+        const wire = makeClientCampaignTransport(s.client, 'LanClient', s.world, s.clock, s.channel); wires.push(wire);
+        // 송신 분배기는 Native 고정 F·가변 길이를 설치했다.
+        assert.equal(wire.dispatch.registration(0x7a).length, 0xffff);
+        assert.equal(wire.dispatch.snapshotReceiver(0x7a).nativeEntry, 0x00434080);
+        const localAddress = s.listener.localAddress(), port = localAddress[2] << 8 | localAddress[3], address = Uint8Array.of(2, 0, port >>> 8, port & 255, 127, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0); assert.equal(await wire.connect(address, port), true);
+        let peer; await until(() => { const accepted = s.listener.accept(); if (accepted.result === 1) { peer = accepted.device; s.peers.push(peer); return true; } return false; }); wire.poll();
+        // 7Ah 선언 WORD는 writer가 남긴 4바이트 fallback 그대로 둔다.
+        const count = 5, payload = Uint8Array.from({ length: count }, (_, index) => (index * 7 + 3) & 255);
+        const fallbackPacket = () => { const packet = new Uint8Array(9 + count); packet[0] = 1; packet[1] = 0x7a; packet[2] = 4; packet[3] = 0; packet[8] = count; packet.set(payload, 9); return packet; };
+        // 읽기 전용 송신은 observer를 실행하지 않아 4바이트만 간다.
+        assert.equal(wire.send(9, fallbackPacket()), true); wire.flush();
+        assert.deepEqual([...await receiveBatchInner(peer)], [1, 0x7a, 4, 0]);
+        // mutable 송신은 관찰기가 CPP 길이(데이터+9)를 확정해 전체가 간다.
+        assert.equal(wire.sendMutable(9, fallbackPacket()), true); wire.flush();
+        const full = await receiveBatchInner(peer);
+        assert.equal(full.length, 9 + count);
+        assert.equal(full[1], 0x7a); assert.equal(full[2] | (full[3] << 8), 9 + count); assert.equal(full[8], count);
+        assert.deepEqual([...full.subarray(9)], [...payload]);
+        assert.equal(wire.dispatch.validate(full), true);
+    } finally { await finish(s, wires); }
+});
+
+test('실제 루프백 TCP에서 Login 0x27 선언 길이는 CPP 관찰기 길이를 따른다', async t => {
+    const s = await scene(t, { nativeClientDevices: true }), wires = []; try {
+        assert.equal(s.app._surfaceStorage.usesNativeTransmissionDevices(), true);
+        s.app._clientConnections.closeAll(); s.app._clientConnections.closePending();
+        const wire = makeClientCampaignTransport(s.client, 'LanClient', s.world, s.clock, s.channel); wires.push(wire);
+        assert.equal(wire.dispatch.registration(0x27).length, 0xffff);
+        assert.equal(wire.dispatch.snapshotReceiver(0x27).nativeEntry, 0x004a7800);
+        const localAddress = s.listener.localAddress(), port = localAddress[2] << 8 | localAddress[3], address = Uint8Array.of(2, 0, port >>> 8, port & 255, 127, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 16, 0, 0, 0); assert.equal(await wire.connect(address, port), true);
+        let peer; await until(() => { const accepted = s.listener.accept(); if (accepted.result === 1) { peer = accepted.device; s.peers.push(peer); return true; } return false; }); wire.poll();
+        // 27h 선언 WORD는 fallback 4 그대로 두며 이름 2·파일 5바이트 관측 입력만 둔다.
+        const loginPacket = () => { const packet = new Uint8Array(32); packet[0] = 1; packet[1] = 0x27; packet[2] = 4; packet[3] = 0; packet[12] = 2; packet[13] = 5; packet[14] = 0; return packet; };
+        // 읽기 전용 송신은 4바이트 fallback만 간다.
+        assert.equal(wire.send(9, loginPacket()), true); wire.flush();
+        assert.deepEqual([...await receiveBatchInner(peer)], [1, 0x27, 4, 0]);
+        // mutable 송신은 관찰기가 이름+파일+17의 CPP 길이를 확정한다.
+        assert.equal(wire.sendMutable(9, loginPacket()), true); wire.flush();
+        const full = await receiveBatchInner(peer);
+        assert.equal(full.length, 2 + 5 + 17);
+        assert.equal(full[1], 0x27); assert.equal(full[2] | (full[3] << 8), 2 + 5 + 17);
+        assert.equal(wire.dispatch.validate(full), true);
     } finally { await finish(s, wires); }
 });
