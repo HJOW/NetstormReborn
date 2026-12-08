@@ -71,7 +71,7 @@ public sealed partial class HostSession
     /// <remarks>2026-12-08 1.941에서 추가했다. 근거: cpppj `src/client/RawCampaignDevastation.inc`의
     /// `ConnectDevastation` 가운데 트리즌 본체(83~92행)와 `ConnectMeltdown`(162행)이다.
     /// 효과(1.940) 뒤에 잇고, 요청 송신은 실제 LAN 연결이 닿는 R11에서 잇는다.
-    /// 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.</remarks>
+    /// 타격(1.942)·비행 기반(1.943) 뒤에 잇고, 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.</remarks>
     public void BuildMissionFortDevastationTailDevices(MissionFortDevastationTailHooks hooks)
     {
         // 묶음 인자가 없으면 트리즌·Meltdown 본체를 연결하지 않는다
@@ -91,7 +91,7 @@ public sealed partial class HostSession
     /// <remarks>2026-12-08 1.942에서 추가했다. 근거: cpppj `src/client/RawCampaignDevastation.inc`의
     /// `ConnectDevastation` 가운데 타격 본체(101~112행)와 `HostBombStrikeLiveTests`의 Native 장면 결선이다.
     /// 꼬리(1.941) 뒤에 잇는다. 원문은 타격을 표적보다 먼저 두지만, DN은 장치 의존(공장·가상98 피해·번개 표시)으로 묶어
-    /// 한 줄기 사슬로 잇는다. 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.</remarks>
+    /// 한 줄기 사슬로 잇는다. 비행 기반(1.943) 뒤에 잇고, 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.</remarks>
     public void BuildMissionFortDevastationStrikeDevices(MissionFortDevastationStrikeHooks hooks)
     {
         // 묶음 인자가 없으면 번개·타격 본체를 연결하지 않는다
@@ -107,8 +107,42 @@ public sealed partial class HostSession
         BuildLightningWorldDevices(frame, devices);
         BuildBombStrikeWorldDevices(sound);
     }
+
+    /// <summary>같은 세션에 원문 순서로 총 표적·파편 본체를 연결한다.</summary>
+    /// <param name="hooks">같은 실제 자산 정의·파편 프레임·장치다. 호출자가 실제 Game 장치를 공급한다.</param>
+    /// <remarks>2026-12-08 1.943에서 추가했다. 근거: cpppj `src/client/RawCampaignSession.cpp`의 총 표적 결선과
+    /// `RawCampaignParticles.cpp`의 파편 조립, `HostSoundStateLiveTests`의 Native 장면 결선이다.
+    /// 타격(1.942) 뒤에 잇고, 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.</remarks>
+    public void BuildMissionFortDevastationFlightDevices(MissionFortDevastationFlightHooks hooks)
+    {
+        // 묶음 인자가 없으면 총 표적·파편 본체를 연결하지 않는다
+        ArgumentNullException.ThrowIfNull(hooks);
+        MissionFortDevastationFlightHooks actual = hooks;
+        IReadOnlyList<RiftTypeDefinition> definitions = actual.Definitions ?? throw new InvalidOperationException("미션 총 표적 실제 자산 정의 미연결(R6)");
+        FieryTailFrameState frame = actual.ShrapnelFrame ?? throw new InvalidOperationException("미션 파편 실제 프레임 상태 미연결(R6)");
+        ShrapnelSystemHooks devices = actual.ShrapnelDevices ?? throw new InvalidOperationException("미션 파편 실제 표시 장치 미연결(R6)");
+        // 꼬리 사슬 뒤에만 비행 기반을 잇는다
+        RequireMeltdownWorld();
+
+        // 총 표적·파편 순서대로 연결한다
+        BuildGunTargetWorldDevices(definitions);
+        BuildShrapnelWorldDevices(frame, devices);
+    }
 }
 
+/// <summary>미션 로그인 체인 뒤 `Load`의 Devastation 본체 가운데 총 표적·파편을 잇는 호출자 묶음이다.</summary>
+/// <remarks>2026-12-08 1.943에서 R6 SL-9 (d) 적재 Devastation 비행 기반용으로 추가했다.
+/// 근거: cpppj의 총 표적·파편 본체다.
+/// 호출자가 실제 자산 정의·파편 프레임·장치를 공급하며, 세션은 원문 순서로 실제 본체를 연결한다.</remarks>
+public sealed class MissionFortDevastationFlightHooks
+{
+    /// <summary>실제 자산 정의 목록이다. 총 표적 보충표와 같은 순서의 정의를 빌린다.</summary>
+    public IReadOnlyList<RiftTypeDefinition>? Definitions { get; set; }
+    /// <summary>실제 파편 프레임 상태다. 표시는 세션 공통 배율로 맞춘다.</summary>
+    public FieryTailFrameState? ShrapnelFrame { get; set; }
+    /// <summary>실제 파편 표시 장치다. 수명·프레임·반납·쌍 삭제를 빌린다.</summary>
+    public ShrapnelSystemHooks? ShrapnelDevices { get; set; }
+}
 /// <summary>미션 로그인 체인 뒤 `Load`의 Devastation 본체 가운데 번개·직접 타격을 잇는 호출자 묶음이다.</summary>
 /// <remarks>2026-12-08 1.942에서 R6 SL-9 (d) 적재 Devastation 타격 본체용으로 추가했다.
 /// 근거: cpppj `src/client/RawCampaignDevastation.inc`의 타격 본체다.

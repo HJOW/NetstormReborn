@@ -18,6 +18,8 @@ namespace Netstorm.Client.Tests;
 // 트리즌·Meltdown의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다. 요청 송신은 R11이다.
 // 2026-12-08 1.942에서 번개·직접 타격 본체 연결을 같은 파일에 이었다.
 // 번개 표시·직접 타격의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
+// 2026-12-08 1.943에서 총 표적·파편 본체 연결을 같은 파일에 이었다.
+// 총 표적·파편의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
 // 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.
 public sealed class HostSessionMissionFortDevastationTests
 {
@@ -371,5 +373,85 @@ public sealed class HostSessionMissionFortDevastationTests
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStrikeDevices(new MissionFortDevastationStrikeHooks { LightningDevices = StrikeDoubles().LightningDevices, StrikeSound = (_, _) => { } }));
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStrikeDevices(new MissionFortDevastationStrikeHooks { LightningFrame = new LightningFrameState(), StrikeSound = (_, _) => { } }));
         Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationStrikeDevices(new MissionFortDevastationStrikeHooks { LightningFrame = new LightningFrameState(), LightningDevices = StrikeDoubles().LightningDevices }));
+    }
+
+    /// <summary>자산 정의·파편 프레임·장치를 검사 대역으로 묶는다. 실제 표시 대신 순서 연결만 확인한다.</summary>
+    private static MissionFortDevastationFlightHooks FlightDoubles(IReadOnlyList<RiftTypeDefinition> definitions)
+    {
+        return new MissionFortDevastationFlightHooks
+        {
+            Definitions = definitions,
+            ShrapnelFrame = new FieryTailFrameState(),
+            ShrapnelDevices = new ShrapnelSystemHooks
+            {
+                Lifetime = new ShrapnelLifetimeHooks
+                {
+                    Reserve = _ => true,
+                    Create = (_, _) => 0,
+                    Pop = (_, _, _, _) => { },
+                    Depend = (_, _) => { },
+                    Capture = _ => new ConstructionVisualImage(),
+                    Prepare = (_, _) => { },
+                },
+                Frame = new ShrapnelFrameHooks
+                {
+                    Reserve = _ => true,
+                    Release = _ => { },
+                    Invalidate = _ => { },
+                    Pixel = _ => { },
+                    RemoveForm = () => { },
+                },
+                Release = _ => { },
+                DestroyUnpaired = _ => { },
+            },
+        };
+    }
+
+    /// <summary>같은 장치에서는 타격 뒤에 총 표적·파편이 순서대로 연결되고 한 번 조립 계약을 지킨다.</summary>
+    [Fact]
+    public void BuildsFlightChainWithRealDevices()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks { MeltdownSound = _ => { } });
+        session.BuildMissionFortDevastationStrikeDevices(StrikeDoubles());
+        session.BuildMissionFortDevastationFlightDevices(FlightDoubles(definitions));
+        Assert.NotNull(session.WorldGunTarget);
+        Assert.NotNull(session.WorldGunTargetTypes);
+        Assert.NotNull(session.WorldGunMode);
+        Assert.NotNull(session.WorldShrapnel);
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationFlightDevices(FlightDoubles(definitions)));
+    }
+
+    /// <summary>꼬리 없이 총 표적·파편 본체는 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresTailChainForFlight()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationFlightDevices(FlightDoubles(definitions)));
+    }
+
+    /// <summary>묶음 인자 없이 총 표적·파편 연결은 명시 실패로 둔다.</summary>
+    [Fact]
+    public void RequiresFlightHooks()
+    {
+        (HostSession session, _, IReadOnlyList<RiftTypeDefinition> definitions) = BuildDevastationScene();
+        session.BuildMissionFortBuildingDevices(BuildingDoubles());
+        session.BuildMissionFortDevastationTargetingDevices(definitions);
+        session.BuildMissionFortDevastationStatusDevices(StatusDoubles());
+        session.BuildMissionFortDevastationEffectDevices(EffectDoubles(definitions));
+        session.BuildMissionFortDevastationTailDevices(new MissionFortDevastationTailHooks { MeltdownSound = _ => { } });
+        session.BuildMissionFortDevastationStrikeDevices(StrikeDoubles());
+        Assert.Throws<ArgumentNullException>(() => session.BuildMissionFortDevastationFlightDevices(null!));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationFlightDevices(new MissionFortDevastationFlightHooks { ShrapnelFrame = new FieryTailFrameState(), ShrapnelDevices = FlightDoubles(definitions).ShrapnelDevices }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationFlightDevices(new MissionFortDevastationFlightHooks { Definitions = definitions, ShrapnelDevices = FlightDoubles(definitions).ShrapnelDevices }));
+        Assert.Throws<InvalidOperationException>(() => session.BuildMissionFortDevastationFlightDevices(new MissionFortDevastationFlightHooks { Definitions = definitions, ShrapnelFrame = new FieryTailFrameState() }));
     }
 }
