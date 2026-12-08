@@ -1781,11 +1781,22 @@ export class RawSurfaceStorage {
         return this.#contentState;
     }
 
-    // 같은 Storage 의 장기 Host/상태와 현재 World 대여를 제공한다(첫 사용에 만들고 이후 같은 객체). (2026-11-11 WB04-E298, 2026-12-07 WB04-E1818: Native 장기 공장·공통 깊이 기본 결선)
+    // 같은 Storage 의 장기 Host/상태와 현재 World 대여를 제공한다(첫 사용에 만들고 이후 같은 객체). (2026-11-11 WB04-E298, 2026-12-07 WB04-E1818: Native 장기 공장·공통 깊이 기본 결선, 2026-12-09 WB04-E1835: Native 기본 writer 결선)
     get processes() {
         if (!this.#processes) {
             const processes = new RawProcessHostStorage(this.pool, this.types, this.#authority, this.#gameAux);
             if (this.usesNativeTransmissionDevices()) {
+                processes.bindFormTransmissionDefaults({
+                    writeData: (process, changed) => this.writeDefaultForm(process, changed, 0),
+                    writeFullData: (process, force) => this.writeDefaultForm(process, false, force),
+                    packet: (length) => {
+                        const buffer = this.#gameAux.squidTransmission.buffer;
+                        const size = length | 0;
+                        if (size < 0 || size > buffer.length) throw new RangeError('장기Form의실제작성크기범위');
+                        return buffer.subarray(0, size);
+                    },
+                    transmit: (length) => this.broadcastProcessForm(length),
+                }, (expression, name, line) => this.assertDisplay(expression, name, line));
                 processes.bindFormFactoryDefaults(() => this.factory, () => this.postPopState.depth);
                 // 현재 World가 없으면 같은 장기 부모의 실제 현재 VT로 Regular를 분배한다. 미이식 파생은 해당 위치의 명시 오류를 유지한다.
                 processes.bindLifecycleDefaults(() => this.baseDestroy, (sid, event, count, payload) => this.#handleDefaultRegular(sid, event, count, payload), () => this.processFormDispatch.hooks());
@@ -1793,6 +1804,11 @@ export class RawSurfaceStorage {
             this.#processes = processes;
         }
         return this.#processes;
+    }
+
+    // World 없는 현재 Host도 같은 2048BYTE와 실제 공통 분배를 쓰는 private 기본 writer다. (2026-12-09 WB04-E1835)
+    writeDefaultForm(process, changed, force) {
+        return this.serializeProcessForm(process, this.#gameAux.squidTransmission.buffer, changed, force);
     }
 
     // World 없는 Host의 현재 VT를 조회해 실제 장기 본문을 고른다. 공통·Damageable·Sprite·Content 32개 VT(E1824)와 힐/미티어·그라비테이션·간헐천·너겟·오벨리스크 6개 VT(E1825)를 연결했고 시각 6개 VT(E1826: 플레어·마나·충돌·썬 디스크·장식/가장자리 팜 2종)와 운반 8개 VT(E1827: Carrier 6종·클라우드 플로터·사제)와 주문 16개 VT(E1828)와 Dude·Wind 2VT(E1829)와 의식·신전 8VT(E1830: 의식 4종·신전 4종)와 거주·Factory·Player 4VT(E1831: 거주 1종·Factory 2종·Player 1종)와 다리·방어 5VT(E1832: 다리·아크·애시드·아이스·펜스)를 더해 87VT를 모두 연결했다. (2026-12-07 WB04-E1824, 2026-12-08 WB04-E1825·E1826·E1827·E1828·E1829·E1830·E1831·E1832)

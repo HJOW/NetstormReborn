@@ -82,12 +82,7 @@ function scene(setup = 'full') {
         startConstruction: sid => { s.trace += `sc:${sid};`; },
         destroy: (sid, flags) => { s.trace += `legacyDestroy:${sid}:${flags};`; return false; },
     });
-    storage.processes.bindFormTransmissionDefaults({
-        writeData: (process, changed) => storage.serializeProcessForm(process, storage.gameAux.squidTransmission.buffer, changed, 0),
-        writeFullData: (process, force) => storage.serializeProcessForm(process, storage.gameAux.squidTransmission.buffer, false, force),
-        packet: () => storage.gameAux.squidTransmission.buffer,
-        transmit: length => storage.broadcastProcessForm(length),
-    }, (expr, name, line) => { s.trace += `assert:${expr}:${name}:${line};`; });
+    // E1835부터 공개 장기 Host 기본 writer는 저장소가 소유한다(WriteDefaultForm).
     Object.assign(storage.links, { bridgeType: 82, islandType: 94, stalagType: 95, connectorType: 155, noIslandType: 157 });
     s.damage = {
         finder, allowedGenus: s.allowed,
