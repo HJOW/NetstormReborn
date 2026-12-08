@@ -93,4 +93,8 @@ export class RawCampaignSessionAiActions {
     remove(owner) { this.#owner.participation.removeBrain(owner); }
     // 같은 AI 본체 메모리 소유자를 빌린다.
     memory() { return this.#owner.aiMemory; }
+    // 실제 AI 객체 생성/삭제 통지를 같은 장기 AI 본체에 전달한다(원문 NotifyAiObject). AI 미설치 owner에서는 거부한다. 설치(loaded) 여부와 무관하며 장기 본체 존재만 요구한다. (2026-12-09 WB04-E1843)
+    notifyAiObject(owner, sid, added) { const objects = this.#owner.aiObjects; if (!objects) throw new Error('실제 AI 객체 통지 미설치'); objects.notice(owner | 0, sid | 0, added); }
+    // 같은 현재 UI 선택의 원문 재확인(da650)을 AI 월드 본체에 위임한다. AI 월드 미결선 owner에서는 거부한다. (2026-12-09 WB04-E1843)
+    recheckSelection() { const world = this.#owner.aiWorldModules; if (!world) throw new Error('실제 AI 월드 재확인 미결선'); world.recheckSelection(); }
 }

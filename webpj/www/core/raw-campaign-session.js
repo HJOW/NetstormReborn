@@ -1471,6 +1471,10 @@ export class RawCampaignSession {
     removeAi(owner) { this.#aiActions().remove(owner); }
     // 현재 Session의 AI 메모리 소유자를 빌린다.
     aiMemory() { return this.#aiActions().memory(); }
+    // 실제 AI 객체 생성/삭제 통지를 같은 장기 AI 본체에 전달한다(원문 NotifyAiObject, 004166e0 선택). AI 미설치 Session에서는 거부한다. (2026-12-09 WB04-E1843)
+    notifyAiObject(owner, sid, added) { return this.#aiActions().notifyAiObject(owner, sid, added); }
+    // 같은 현재 UI 선택의 원문 재확인(da650)이다. 선택된 살아있는 몸체가 없으면 명시 실패한다. (2026-12-09 WB04-E1843)
+    recheckCurrentSelection() { return this.#aiActions().recheckSelection(); }
     // 외곽 callback이 같은 현재 기술 부모/안내 본문을 선택한다.
     learnNewTechnology(type) { learnCampaignNewTechnology(this.#live(), type); }
     // 프레임 끝 Player 결과 알림(원문 NotifyPlayerResults, 00490da0)이다: 알림 본체가 known·battle 관문을 다시 확인한다. (2026-11-22 WB04-E1233)

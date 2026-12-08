@@ -7,6 +7,7 @@
 import { makeClientTransmissionDevices } from './raw-client-transmission.js';
 import { installNativeClientDevices } from './native-client-device-install.js';
 import { writeClientDiagnosticLog } from './client-diagnostics.js';
+import { releaseRuntimePin } from './runtime-pin.js'; // 선택된 Runtime pin의 범위 종료를 명시 반납한다. (2026-12-09 WB04-E1843)
 
 // 제품 장기 9기록 1칸 크기다. (2026-12-09 WB04-E1839)
 const PRODUCT_PLAYER_STRIDE = 0xb4;
@@ -90,11 +91,24 @@ export function buildProductNativeClientDevices(app, storage) {
         // 같은 Client 필터/FILE 수명의 현재 trace에 쓴다. (2026-12-09 WB04-E1839)
         graphTrace: (level, text) => { writeClientDiagnosticLog(app._clientTrace, level | 0, String(text)); },
         postPop: {
-            // 실제 큰 AI 몸체 선택은 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-            aiNotice: () => { throw productNotWired('공통AI통지'); },
+            // 실제 큰 AI 몸체 선택은 호출 시점의 같은 현재 Runtime을 보유한 채 Session 장기 본체에 통지한다. brain 비영일 때만 Session을 요구한다. (2026-12-09 WB04-E1843)
+            aiNotice: (owner, object, added) => {
+                const code = owner | 0;
+                if (storage.ownerMode.challenge || code < 1) return;
+                const rows = players.records(), at = code * PRODUCT_PLAYER_STRIDE + 0xb0;
+                if (at > rows.length || 4 > rows.length - at) throw new RangeError('공통AI통지의현재Player물리범위');
+                let brain = 0; for (let byte = 0; byte < 4; byte += 1) brain |= rows[at + byte] << (byte * 8);
+                if (!brain) return;
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.notifyAiObject(code, object, added); } finally { releaseRuntimePin(pin); }
+            },
             localOwner: battleOwnerNow,
-            // 실제 기억 선택 재확인은 Session 결선 뒤에 잇는다. (2026-12-09 WB04-E1839)
-            recheckSelection: () => { throw productNotWired('기억선택재확인'); },
+            // 실제 기억 선택 재확인은 선택 TYPE이 있을 때만 같은 현재 Runtime을 보유한 채 Session에 위임한다. (2026-12-09 WB04-E1843)
+            recheckSelection: () => {
+                if (!gameplay.selection.mouseType) return;
+                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
+                try { session.recheckCurrentSelection(); } finally { releaseRuntimePin(pin); }
+            },
         },
         transmission,
         // 같은 두 owner 주소만 공유하고 값/Player 배열은 초기화하지 않는다. (2026-12-09 WB04-E1839)
