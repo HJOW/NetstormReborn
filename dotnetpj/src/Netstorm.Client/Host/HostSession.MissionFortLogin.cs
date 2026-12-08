@@ -1,6 +1,7 @@
 // 미션 Fort 로컬 로그인의 단계 상태와 완료 판정을 두는 모듈이다.
 using System.Buffers.Binary;
 using System.Text;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
@@ -301,6 +302,35 @@ public sealed partial class HostSession
         }
 
         Load(hooks);
+    }
+
+    /// <summary>미션 선택·시작·Zone 설치·게임 모듈 적재를 한 번에 실행한다. 수송 연결·상태 처리는 호출자가 잇는다.</summary>
+    /// <param name="mission">고를 미션 이름이다.</param>
+    /// <param name="zoneRequest">같은 Init/State7이 작성한 미션 요청이다. 없으면 독립 세션 Zone을 설치한다.</param>
+    /// <param name="zoneHooks">현재 로그인 설정·시각·이름 정제·실제 Serve 장치다.</param>
+    /// <param name="port">Zone 설치에 쓸 원문 DWORD 포트다.</param>
+    /// <param name="loadHooks">같은 실제 Game의 아홉 모듈이다. 각 본체는 호출자가 실제 장치로 공급한다.</param>
+    /// <remarks>2026-12-08 1.927에서 R6 SL-9 (d) 조립 진입용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 4352~4358행의 적재 순서와
+    /// <c>src/client/RawCampaignSessionLogin.inc</c> 322행의 로그인 시작·339행의 Zone 소비 순서다.
+    /// 파일 읽기에 실패하면 세션·Template을 바꾸지 않고 그대로 전파한다(무상태).
+    /// 전송 연결·송신·수신·상태 처리는 `ConnectMissionFortLogin`·`PumpMissionFortLogin`·`ProcessMissionFortLoginState`로 잇는다.</remarks>
+    public void LoadMissionFortConnection(string mission, MissionFortLoadRequest? zoneRequest, LocalMissionZoneHooks zoneHooks, uint port, HostSessionLoadHooks loadHooks)
+    {
+        // 묶음 계약이 어긋난 조립을 거부한다
+        ArgumentNullException.ThrowIfNull(mission);
+        ArgumentNullException.ThrowIfNull(zoneHooks);
+        ArgumentNullException.ThrowIfNull(loadHooks);
+        if (_missionFortServices is null)
+        {
+            throw new InvalidOperationException("미션 로그인 실제 묶음/시작 계약 오류");
+        }
+
+        // 파일을 먼저 읽고 세션 상태를 바꾸기 전에 실패를 전파한다
+        _ = PrepareMissionFortImage(mission);
+        BeginMissionFortLogin(false);
+        InstallMissionFortLoginZone(zoneHooks, port, zoneRequest);
+        LoadMissionFortWorld(loadHooks);
     }
 
     /// <summary>첫 읽기에서 보관한 실제 Fort 이미지를 파싱해 같은 세션에 설치한다. 한 번만 설치한다.</summary>
