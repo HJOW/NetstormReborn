@@ -3313,6 +3313,7 @@ public sealed partial class HostSession
         BuildAiFactoryDevice(types, player, strategy);
         BuildAiCollectorsDevice(types, strategy);
         BuildAiDrySpotsDevice();
+        BuildAiBuildSearchDevice(types);
         BuildAiCarriersDevice(types, destroy);
         BuildAiPriestDevice(processes);
         BuildAiDropsDevice(types, strategy, destroy);

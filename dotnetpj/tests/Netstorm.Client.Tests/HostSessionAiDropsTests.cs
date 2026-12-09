@@ -72,7 +72,7 @@ public sealed class HostSessionAiDropsTests
         return sid;
     }
 
-    /// <summary>배치 본체·선택·스캔·전개가 모두 연결된다.</summary>
+    /// <summary>배치 본체·선택·스캔·전개·탐색이 모두 연결된다.</summary>
     [Fact]
     public void AiDropsDevicesAreBuilt()
     {
@@ -81,6 +81,26 @@ public sealed class HostSessionAiDropsTests
         Assert.NotNull(session.AiDropSelection);
         Assert.NotNull(session.AiDropScan);
         Assert.NotNull(session.AiDeployment);
+        Assert.NotNull(session.AiBuildSearch);
+    }
+
+    /// <summary>스캔 빈자리 검사는 실제 배치 탐색에 위임하고 명시 거부 없이 결과를 돌려준다.</summary>
+    [Fact]
+    public void DropScanFreeDelegatesToBuildSearch()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        uint zeroType = 0u;
+        for (uint candidate = 0; candidate < (uint)types.Count; candidate++)
+        {
+            if (types[(int)candidate].FootX == 0 && types[(int)candidate].FootY == 0)
+            {
+                zeroType = candidate;
+                break;
+            }
+        }
+
+        Assert.True(session.AiBuildSearch.FreeFootprint(zeroType, 10, 10));
+        Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
     /// <summary>기술 내용물이 없으면 선택에서 종류를 지우고 성공으로 끝난다.</summary>

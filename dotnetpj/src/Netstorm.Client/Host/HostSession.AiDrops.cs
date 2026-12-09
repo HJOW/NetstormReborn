@@ -59,7 +59,8 @@ public sealed partial class HostSession
     /// <param name="destroy">같은 실제 파괴 효과다.</param>
     /// <remarks>2026-12-10 1.963에서 R6-live2 배치 본체 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2985~2998행의 dropScan·dropTargets 제외 선택·스캔·배치 조립이다.
-    /// 송신·로컬 배치는 각각 R11·R6에서 잇고, 가짜 부족은 후속 live 묶음에서 잇는다. 스캔 빈자리·후보 평가는 R6 후속에서 잇는다.</remarks>
+    /// 송신·로컬 배치는 각각 R11·R6에서 잇고, 가짜 부족은 후속 live 묶음에서 잇는다. 스캔 후보 평가는 R6 후속에서 잇는다.
+    /// 2026-12-10 1.967에서 R6-live4c 스캔 빈자리 결선으로 빈자리 검사를 실제 배치 탐색에 연결했다.</remarks>
     private void BuildAiDropsDevice(IReadOnlyList<OriginalTypeRecord> types, RawAiStrategySetup strategy, Action<int, uint> destroy)
     {
         if (_aiDrops is not null)
@@ -91,7 +92,7 @@ public sealed partial class HostSession
             new AiDropScanGlobals { BridgeType = () => BridgeState.BridgeType, Bounds = () => new AiBuildSearchBounds(10, 10, 246, 246) },
             new AiDropScanHooks
             {
-                Free = (_, _, _) => throw new InvalidOperationException("AI 배치 스캔 빈자리 미연결(R6)"),
+                Free = (type, x, y) => AiBuildSearch.FreeFootprint(type, x, y),
                 Consider = (uint token, uint type, RawPathPoint point, int direction, ref RawPathPoint best, ref Sid target) => throw new InvalidOperationException("AI 배치 스캔 후보 평가 미연결(R6)"),
                 Assertion = (text, line) => _aiRuntimeDiagnostics.Add("dropscan:" + line + ":" + text),
             });
