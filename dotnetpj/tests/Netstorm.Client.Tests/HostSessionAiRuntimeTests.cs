@@ -205,17 +205,15 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x5a8, 8)));
     }
 
-    /// <summary>미연결 참여 상태에 닿으면 원문 순서대로 명시 거부하고 그 앞 효과만 둔다.</summary>
+    /// <summary>범위 밖 소유자 조회는 원문 진단 뒤 거짓으로 빠져 비행 선택을 건너뛴다.</summary>
     [Fact]
-    public void CollectorsMissingLeafThrowsExplicitly()
+    public void CollectorsEnemyOutOfRangeRecordsDiagnosticAndSkips()
     {
         (HostSession session, _) = BuildScene();
         uint brain = PrepareBrain(session, 2);
-        int temple = session.Pool.Allocate(Netstorm.Core.Simulation.SidAllocation.Client);
-        session.Pool.AllocatedBytes(temple).Clear();
         int enemy = session.Pool.Allocate(Netstorm.Core.Simulation.SidAllocation.Client);
         session.Pool.AllocatedBytes(enemy).Clear();
-        Put(session.AiBrainMemory.Bytes(brain), 0x294, unchecked((uint)temple));
+        Put(session.AiBrainMemory.Bytes(brain), 0x294, 1u);
         Put(session.AiBrainMemory.Bytes(brain), 0x298, 7u);
         Put(session.AiBrainMemory.Bytes(brain), 0x248, 0x100u);
         Put(session.AiBrainMemory.Bytes(brain), 0x38c, 0u);
@@ -223,12 +221,13 @@ public sealed class HostSessionAiRuntimeTests
         Put(session.AiBrainMemory.Bytes(brain), 0x28c, 1u);
         Put(session.AiBrainMemory.Bytes(brain), 0x2a0, unchecked((uint)enemy));
         Put(session.AiBrainMemory.Bytes(brain), 0x5a8, 0u);
-        Put(session.AiBrainMemory.Bytes(brain), 0x5a4, 0u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x264, 9u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2cc, 1u);
         session.ProcessTime.Value = 10;
         session.Game.SetState(1);
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiCollectors(2));
-        Assert.Contains("미연결(R6)", error.Message);
-        // 생각 기한·난수·깃발·개수·적 SID까지 원문 순서대로 진행하고 난수는 한 번만 소비한다.
+        Assert.True(session.ManageAiCollectors(2));
+        Assert.Equal(["assert:enemyPlayerId != INVALID_PLAYER_ID"], session.AiRuntimeDiagnostics);
+        // 생각 기한·난수는 원문 순서대로 한 번만 소비하고 0x2cc 차단 뒤에 멈춘다.
         Assert.Equal(65542u, session.Game.State());
     }
 

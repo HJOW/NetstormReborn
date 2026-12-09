@@ -11,8 +11,25 @@ public sealed partial class HostSession
     /// <summary>조립된 수집자 본체를 빌려준다. 조립 전에는 명시 오류다.</summary>
     public RawAiCollectors AiCollectors => _aiCollectors ?? throw new InvalidOperationException("AI 수집자 미연결");
 
+    /// <summary>원문 4922e0의 진단 뒤 같은 실제 Player 활성/flags22·사제 owner 상태를 읽는다. 범위 밖은 원문과 같이 거짓으로 빠져 비행 선택을 건너뛴다.</summary>
+    /// <param name="owner">조회할 소유자 번호다.</param>
+    /// <returns>적 사제가 있으면 참이다.</returns>
+    /// <remarks>2026-12-10 1.965에서 R6-live4 b1 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2952행의 AiEnemyAvailable이다.</remarks>
+    private bool AiEnemyAvailable(uint owner)
+    {
+        if (owner < 1 || owner > 8)
+        {
+            _aiRuntimeDiagnostics.Add("assert:enemyPlayerId != INVALID_PLAYER_ID");
+            return false;
+        }
+
+        return (PlayerRecords[(int)owner * PlayerRecordStride + PlayerFlagsOffset] & 0x22) != 0
+            && PriestState.Priests.GetOwnerState()[owner] == 0;
+    }
+
     /// <summary>같은 생산 조회·HP·로그 장치를 수집자 하위 여덟 갈고리에 연결한다.</summary>
-    /// <remarks>2026-11-25 R4-5b 수집자 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp의 수집자 AiCollectorsHooks 조립이다. 지갑·참여·배치·생산·음향의 실제 하위는 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-25 R4-5b 수집자 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp의 수집자 AiCollectorsHooks 조립이다.
+    /// 2026-12-10 1.965에서 R6-live4 b1 결선으로 구매 비교·참여 상태·배치 검사를 실제 장치에 연결했다. 생산 배치는 전개 본체를 거쳐 R11 송신·R6 로컬 갈래에서 명시 거부한다. 효과음은 R6에 둔다.</remarks>
     private void BuildAiCollectorsDevice(IReadOnlyList<OriginalTypeRecord> types, RawAiStrategySetup strategy)
     {
         if (_aiCollectors is not null)
@@ -31,11 +48,11 @@ public sealed partial class HostSession
             new AiCollectorsHooks
             {
                 Product = strategy.FindProduct,
-                CanAfford = (_, _) => throw new InvalidOperationException("AI 수집자 구매 비교 미연결(R6): 지갑·비용"),
+                CanAfford = (token, type) => AiDeployment.CanAfford(token, type),
                 MaxHitPoints = priest => hp.MaxHitPoints(priest),
-                EnemyAvailable = _ => throw new InvalidOperationException("AI 수집자 참여 상태 미연결(R6): flags22"),
-                MayPlace = _ => throw new InvalidOperationException("AI 수집자 배치 검사 미연결(R6): 일반 MayPlace"),
-                Deploy = (_, _, _, _, _, _) => throw new InvalidOperationException("AI 수집자 생산 배치 미연결(R6)"),
+                EnemyAvailable = AiEnemyAvailable,
+                MayPlace = query => MayPlaceMissionFortGameplay(query),
+                Deploy = (token, type, x, y, argument, direction) => AiDeployment.Place(token, type, x, y, argument, direction),
                 Log = (brain, type, x, y) => _aiRuntimeLogs.Add(brain + ":collector:" + type + ":" + x + "," + y),
                 DropSound = () => throw new InvalidOperationException("AI 수집자 효과음 미연결(R6)"),
             });

@@ -97,6 +97,31 @@ public sealed class HostSessionAiDropsTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
+    /// <summary>전개 요청은 생산·파괴·생성·예약을 거쳐 송신·로컬 갈래에서 명시 중단한다.</summary>
+    /// <remarks>생산물이 없어 생성 갈래를 타지 않으므로 기술 부모·내용물 준비가 필요 없다. 권한에 따라 R11 송신 또는 R6 로컬 갈래에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void DeploymentPlaceReachesSendOrLocalGate()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        session.MissionPlayer.PlayerKnown = 1u;
+        session.MissionPlayer.BattleOwner = 1u;
+        uint brain = PrepareBrain(session, 1);
+        Put(session.AiBrainMemory.Bytes(brain), 0x260, 1u);
+        uint safeType = 0u;
+        for (uint candidate = 1; candidate < (uint)types.Count; candidate++)
+        {
+            if ((types[(int)candidate].Flags2 & 0x74A00u) == 0)
+            {
+                safeType = candidate;
+                break;
+            }
+        }
+
+        Assert.NotEqual(0u, safeType);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiDeployment.Place(brain, safeType, 11f, 12f, 0, 2));
+        Assert.True(error.Message.Contains("미연결(R6)") || error.Message.Contains("미연결(R11)"), error.Message);
+    }
+
     /// <summary>공급 부족 후보는 배치하지 않고 압축 뒤 다음 탐색으로 넘어간다.</summary>
     /// <remarks>공급 장부를 비워 두어 최종 재검사가 거부되게 한다. 배치·비용 차감 없이 후보만 소진됨을 고정한다.</remarks>
     [Fact]
