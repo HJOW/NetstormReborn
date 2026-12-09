@@ -72,8 +72,57 @@ public sealed partial class ClientHostGame
         HostMissionRuntime boundRuntime = _missionRuntime ?? throw new InvalidOperationException("미션 수송 바인딩의 실제 Runtime 없음");
         CompositeMissionTransport boundTransport = BindNativeCampaignTransport(session, boundRuntime);
         boundTransport.Dispose();
+        // 원문 `UberGump.cpp:1239`처럼 10.78 미션 월드 적재가 같은 부모에서 미션 Fort 로그인을 시작한다.
+        // `PrepareLocalConnectionForState`(=`Begin(true)`) 상당이며 8 이후는 자연 Tick이 진행한다.
+        // 2026-12-10 1.957에서 R6 SL-9d2b 로그인 시작용으로 추가했다.
+        StartOwnedNativeMissionFortLoginForState();
         // 비튜토리얼 미션은 단계 Start가 없으므로 설치 뒤 바로 공개한다.
         if (!owner.Runtime.Guided) CloseNativeLoadingAtGate();
+    }
+
+    /// <summary>같은 State7 부모에서 제품 미션 세션의 Fort 로그인을 시작해 Zone 설치까지 잇는다.</summary>
+    /// <remarks>
+    /// 사용법은 `LoadOwnedNativeMissionWorld`에서 수송 바인딩 뒤에 한 번 부른다. 원문
+    /// `UberGump::LoadMissionWorld`의 10.78 분기(`PrepareLocalConnectionForState`=`Begin(true)`,
+    /// cpppj `RawCampaignSession.cpp:4183`)를 잇는다. 같은 미션 대본의 선택자로 묶음을 붙인 뒤 첫 읽기로
+    /// 보관하고 `Begin(true)`로 시작한 뒤 같은 Guide 요청을 소비해 Zone을 설치해 단계 8에 둔다.
+    /// 접속(`Connect`)·송수신(`Pump`)·상태 처리(`Process`/`Poll`)와 상태 13 제품 묶음 조립·완료 설치는
+    /// 자연 Tick과 SL-9d2c/d3에서 잇는다. 미션 반납 뒤에는 세션 반납이 같은 대여를 끊는다.
+    /// </remarks>
+    public void StartOwnedNativeMissionFortLoginForState()
+    {
+        HostSession session = _missionSession ?? throw new InvalidOperationException("미션 로그인 시작의 실제 월드 미설치");
+        HostMissionRuntime runtime = _missionRuntime ?? throw new InvalidOperationException("미션 로그인 시작의 실제 Runtime 없음");
+        if (!session.HasCampaignTransport || !ReferenceEquals(runtime.Session, session))
+            throw new InvalidOperationException("미션 로그인 시작의 실제 수송 미바인딩(d2a 선행 필요)");
+        GuideMissionOwner owner = _nativeGuideOwner ?? throw new InvalidOperationException("미션 로그인 시작의 실제 Guide owner 없음");
+        MissionScript script = owner.Mission ?? throw new InvalidOperationException("미션 로그인 시작의 실제 미션 없음");
+        MissionFortLoadRequest request = _nativeGuideFortRequest ?? throw new InvalidOperationException("미션 Fort 요청 선행 필요");
+        HostStartupScene startup = _startup ?? throw new InvalidOperationException("미션 로그인 시작의 실제 시작 자료 없음");
+        if (string.IsNullOrEmpty(request.Fort))
+            throw new InvalidOperationException("미션 로그인 시작의 실제 Fort 선택 누락");
+
+        // 같은 미션 대본의 선택자로 묶음을 붙인다(H-3a 세션에는 생성자 묶음이 없다)
+        session.AttachMissionFortServicesForState(new HostSessionMissionFortServices
+        {
+            FileSelect = script.FortFileSelector(),
+            FileLoad = new TemplateFileLoadHooks(),
+        });
+
+        // 첫 읽기로 보관하고 외부 부모 실행 중으로 시작한다
+        _ = session.PrepareMissionFortImage(request.Fort);
+        session.BeginMissionFortLogin(true);
+
+        // 같은 Guide 요청을 소비해 Zone을 설치해 단계 8에 둔다(전투 경로 Zone과 같은 실제 장치 모양)
+        int ConfigInt(string key, int fallback) { startup.Configuration.ReadInt(key, ref fallback); return fallback; }
+        session.InstallMissionFortLoginZone(new LocalMissionZoneHooks
+        {
+            LoginTimeout = () => ConfigInt("loginTimeout", 30),
+            Seconds = () => _surfaceGlobals.WallSeconds(),
+            StoreName = (_, _) => { },
+            Serve = session.CampaignTransport.Serve,
+            Assertion = expression => _surfaceGlobals.Storage.AssertDisplay(expression, "\\Ns\\O\\Uber.cpp", 0),
+        }, unchecked((uint)ConfigInt("gameServerPort", 6799)), request);
     }
 
     /// <summary>비튜토리얼 미션의 Fort 요청을 Init과 같은 순서로 즉시 작성해 지연 이미지와 함께 보관한다.</summary>

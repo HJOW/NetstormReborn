@@ -16,6 +16,7 @@ using Netstorm.Client.Mission;
 using Netstorm.Client.Player;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
+using Netstorm.Net;
 
 namespace Netstorm.Client.Tests;
 
@@ -637,6 +638,118 @@ public sealed class HostMissionTransitionTests
         session.DetachCampaignTransport();
         Assert.False(session.HasCampaignTransport);
         Assert.Throws<InvalidOperationException>(() => session.CampaignTransport);
+    }
+
+    /// <summary>같은 세션의 로그인 단계를 지정한 값으로 둔다. 원문 단계 합성 없이 현재 값만 바꾼다.</summary>
+    /// <param name="session">단계를 바꿀 실제 세션이다.</param>
+    /// <param name="phase">지정할 실제 단계다.</param>
+    private static void SetMissionFortPhase(HostSession session, uint phase)
+    {
+        // 내부 로그인 상태는 제품 시작 뒤에만 존재한다
+        var login = (HostSessionMissionFortLogin?)typeof(HostSession).GetField("_missionFortLogin", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(session);
+        Assert.NotNull(login);
+        login.Phase = phase;
+    }
+
+    /// <summary>제품 부모의 로그인 시작이 7 확정 뒤 단계 8에 두고 9 이후를 자연 Tick으로 진행한다.</summary>
+    /// <remarks>
+    /// 사용법은 실제 메뉴 Begin 뒤 3프레임 설치와 같은 장치를 쓴다. 원문 `UberGump.cpp:1239`처럼
+    /// 같은 부모에서 `Begin(true)` 상당으로 시작해 7 확정/즉시8 뒤 9 이후를 자연 Tick이 진행한다.
+    /// 2026-12-10 1.957에서 R6 SL-9d2b용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealMissionLoginStartsToPhaseEightAndAdvancesToTenViaNaturalTick()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        var local = (ClientLocalStateGlobals)typeof(ClientHostGame).GetField("_localState", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+
+        // 7 확정 뒤 로그인 시작이 단계 8에 둔다
+        Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Current.Span));
+        Assert.Equal(8u, session.LocalConnectionPhase);
+        Assert.True(session.HasCampaignTransport);
+        Assert.False(session.CampaignTransport.Exists(9));
+
+        // 접속 없이 상태 처리는 진행하지 않는다(실제 접속 계약 오류)
+        Assert.Throws<InvalidOperationException>(() => session.ProcessMissionFortLoginState());
+        Assert.Equal(8u, session.LocalConnectionPhase);
+
+        // 접속 뒤 자연 Tick이 8→9→10으로 진행한다
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+        System.Text.Encoding.Latin1.GetBytes("Player\0").CopyTo(session.HandleBuffer, 0);
+        var diagnostics = new List<(int Level, string Text)>();
+        session.Templates.BindDiagnosticLog((level, text) => diagnostics.Add((level, text)));
+        Assert.True(session.ProcessMissionFortLoginState());
+        Assert.Equal(9u, session.LocalConnectionPhase);
+        var received = new List<byte[]>();
+        session.CampaignTransport.Dispatch.RegisterDirect(0x27, (_, _, packet) => received.Add(packet.ToArray()));
+        Assert.True(session.ProcessMissionFortLoginState());
+        Assert.Equal(10u, session.LocalConnectionPhase);
+        Assert.NotEmpty(diagnostics);
+        Assert.True(session.PollMissionFortLoginState());
+        byte[] sent = Assert.Single(received);
+        LocalMissionTransport.LocalMissionLoginView view = LocalMissionPackets.ReadLocalMissionLogin(sent);
+        Assert.Equal(1u, view.Subscriber);
+        Assert.True(view.FortImage.Length > 0);
+        Assert.False(session.PollMissionFortLoginState());
+        Assert.False(session.LocalConnectionReady());
+    }
+
+    /// <summary>제품 세션의 상태 13에서 Game이 묶음과 Fill 6종을 조립해 14까지 간다.</summary>
+    /// <remarks>
+    /// 사용법은 위 설치와 같은 장치를 쓴다. 10→13 수신 전이는 R11 수송 갈래에서 잇는다.
+    /// 2026-12-10 1.957에서 R6 SL-9d2b용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealMissionStateThirteenAssemblesProductHooksToFourteen()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        Assert.Equal(8u, session.LocalConnectionPhase);
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+
+        // 10→13 수신 전이는 R11에서 잇는다
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => hooks.LoginTimer!(true)).Message);
+
+        // Game이 상태 13 제품 묶음 Fill 6종을 같은 제품 세션에 조립한다(TransitionScene에서 렌더러까지 준비됨)
+        game.FillNativeMissionFortConnectedUiHooks(hooks);
+        game.FillNativeMissionFortConnectedServerHooks(session, hooks);
+        game.InstallNativeMissionFortLoginClockSync(session);
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        game.FillNativeMissionFortConnectedFortHooks(session, hooks);
+        session.BindTemplateSave(_ => { });
+        game.FillNativeMissionFortConnectedTouchHooks(session, hooks);
+        game.FillNativeMissionFortConnectedInputHooks(hooks);
+        game.FillNativeMissionFortConnectedTimerHooks(session, hooks);
+
+        // 제품 묶음의 13 실행이 14까지 간다
+        Assert.True(session.RunMissionFortConnectedState(hooks));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.False(game.NativeMissionLoadingOpen());
+        game.ReleaseNativeMissionFortLoginTimer(session);
+        Assert.False(session.HasMissionFortLoginTimer);
     }
 
 }

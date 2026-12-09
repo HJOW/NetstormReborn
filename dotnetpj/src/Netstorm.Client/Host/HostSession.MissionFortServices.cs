@@ -45,6 +45,26 @@ public sealed partial class HostSession
     /// <remarks>2026-12-08 1.917에서 추가했다.</remarks>
     public HostSessionMissionFortServices? MissionFortServices => _missionFortServices;
 
+    /// <summary>제품 State7 부모가 설치한 미션 세션에 미션 Fort 선택·읽기 묶음을 뒤늦게 붙인다.</summary>
+    /// <param name="services">같은 미션 대본의 실제 선택자와 읽기 경계다.</param>
+    /// <remarks>2026-12-10 1.957에서 R6 SL-9d2b 제품 로그인 시작용으로 추가했다.
+    /// 근거: cpppj <c>src/client/UberGump.cpp:1239</c>의 10.78 미션 월드 적재가 같은 부모에서
+    /// <c>PrepareLocalConnectionForState</c>(=`Begin(true)`)로 미션 Fort 로그인을 시작하는 순서다.
+    /// 메뉴 경로 제품 세션은 H-3a `BuildMissionSession`으로 먼저 월드를 설치하므로 생성자 묶음이 없고,
+    /// 로그인 시작 직전에 같은 미션 대본의 선택자로 붙인다. 이미 묶었거나 로그인을 시작했으면 거부한다.
+    /// 사용법: 제품 미션 로그인 시작(`StartOwnedNativeMissionFortLoginForState`)에서 첫 읽기 전에 한 번 부른다.</remarks>
+    public void AttachMissionFortServicesForState(HostSessionMissionFortServices services)
+    {
+        // 묶음 없이 부착하지 않는다
+        ArgumentNullException.ThrowIfNull(services);
+        if (_missionFortServices is not null || _missionFortLogin is not null)
+        {
+            throw new InvalidOperationException("미션 Fort 묶음 중복 바인딩 또는 로그인 시작 뒤 부착");
+        }
+
+        _missionFortServices = services;
+    }
+
     /// <summary>첫 읽기에서 보관한 실제 Fort 파일 원문이다. 읽기 전 조회는 거부한다.</summary>
     /// <remarks>2026-12-08 1.917에서 추가했다.</remarks>
     public byte[] MissionFortImage => _missionFortImage ?? throw new InvalidOperationException("미션 Fort 첫 읽기 미완료");
