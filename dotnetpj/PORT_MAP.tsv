@@ -2718,6 +2718,7 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostProductionUpdat
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AcidZap.cs	c7cc50ab025acaf574988e8ebceebfaff79435ed	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiCarriers.cs	baf141ebe8d2893459a1b18ea74a6caa88504468	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiCollectors.cs	baf141ebe8d2893459a1b18ea74a6caa88504468	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiDrops.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiDrySpots.cs	baf141ebe8d2893459a1b18ea74a6caa88504468	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiPriests.cs	baf141ebe8d2893459a1b18ea74a6caa88504468	port
 cpppj/src/client/UberGumpCamera.cpp	Netstorm.Client/Host/HostSession.Camera.cs	2e5e1c67fe50aa0c96889f4ba6085a6c2c7531be	port

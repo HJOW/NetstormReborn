@@ -696,19 +696,23 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
-    /// <summary>초기화 완료 brain은 프레임에서 준비·목표·수집자·시설·부족·사제를 지나 배치에서 명시 실패한다.</summary>
-    /// <remarks>2026-11-25 1.031에서 R4-5e1 프레임 부착용으로 추가했다. Drops·Bridges 미연결은 R6에서 잇는다.</remarks>
+    /// <summary>초기화 완료 brain은 프레임에서 준비·목표·수집자·시설·부족·사제·배치를 지나 다리에서 명시 실패한다.</summary>
+    /// <remarks>2026-11-25 1.031에서 R4-5e1 프레임 부착용으로 추가했다. 2026-12-10 1.963에서 R6-live2 배치 본체 결선으로
+    /// Drops 명시 실패 대신 배치 선택 게이트 통과 뒤 다리 명시 실패를 고정한다.
+    /// 근거: cpppj RawCampaignSession.cpp 2943행의 frameHooks와 o/RawAiDropSelection.cpp 268행의 Select다.</remarks>
     [Fact]
-    public void AiFrameWithReadyBrainReachesDropsExplicitly()
+    public void AiFrameWithReadyBrainReachesBridgesExplicitly()
     {
         (HostSession session, _) = BuildScene();
         uint brain = PrepareBrain(session, 2);
         Put(session.PlayerRecords, 2 * 180 + 0xb0, brain);
         Put(session.PlayerRecords, 0 * 180 + 0x78, 127u);
         Put(session.PlayerRecords, 2 * 180 + 0x78, 127u);
+        session.MissionPlayer.PlayerKnown = 1u;
+        session.MissionPlayer.BattleOwner = 1u;
         Put(session.AiBrainMemory.Bytes(brain), 0x258, 1u);
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.RunAiFrame(false));
-        Assert.Contains("AI 배치 행동 미연결(R6)", error.Message);
+        Assert.Contains("AI 다리 행동 미연결(R6)", error.Message);
     }
 
     /// <summary>미션 프레임 실행은 AI 미설치 세션에서도 커널을 실행한다.</summary>

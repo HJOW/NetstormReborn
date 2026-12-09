@@ -1,0 +1,141 @@
+using System.Buffers.Binary;
+using Netstorm.Assets;
+using Netstorm.Client.Display;
+using Netstorm.Client.Gump;
+using Netstorm.Client.Host;
+using Netstorm.Core.Display;
+using Netstorm.Core.Original;
+using Netstorm.Core.Simulation;
+
+namespace Netstorm.Client.Tests;
+
+// R6-live2 배치 본체 결선을 검사하는 클래스다.
+// 2026-12-10 1.963에서 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2985~2998행의 선택·스캔·배치 조립이다.
+public sealed class HostSessionAiDropsTests
+{
+    /// <summary>실제 자료로 장면을 만든다. 배치 판정·에너지 결선까지 조립한다.</summary>
+    /// <returns>세션과 같은 실제 TYPE 표다.</returns>
+    private static (HostSession Session, IReadOnlyList<OriginalTypeRecord> Types) BuildScene()
+    {
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        var session = new HostSession(new Kernel(), new GameRandom(1u), new CrtRandom());
+        IReadOnlyList<RiftTypeDefinition> definitions = MissionFortLoad.LoadTypeDefinitions(startup.Files);
+        session.FillWorldFrames(definitions);
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        byte[] shpRaw = startup.Files.ReadAllBytes("d/_shapes.shp");
+        var shapes = TerrainDisplayShapes.Build(definitions, new Netstorm.Assets.ShapeDatabase(shpRaw));
+        session.BuildTerrainPopDevices(table.Types, shapes);
+        session.BuildFortObjectDevices(table.Types, session.WorldFrames);
+        session.BuildIslandPostPopDevices(table.Types, session.WorldFrames);
+        session.BuildPlayerWorldHooks();
+        session.BuildTerrainBinding(table.Types, session.TerrainDiagnostics, new IslandRuntimeHooks
+        {
+            SetResidenceOwner = (_, _) => { },
+            Assertion = _ => { },
+        });
+        session.BuildRegionOwnershipDevices(table.Types, () => 1u);
+        session.BuildWorldGraphDevices(table.Types);
+        session.BuildMissionFortPlacementDevices(table.Types, definitions, shapes);
+        return (session, table.Types);
+    }
+
+    /// <summary>값을 리틀 엔디언으로 바이트에 쓴다.</summary>
+    /// <param name="bytes">쓸 바이트 범위다.</param>
+    /// <param name="offset">쓸 위치다.</param>
+    /// <param name="value">쓸 값이다.</param>
+    private static void Put(Span<byte> bytes, int offset, uint value) =>
+        BinaryPrimitives.WriteUInt32LittleEndian(bytes.Slice(offset, 4), value);
+
+    /// <summary>AI 본체를 세션 메모리에 확보하고 소유자에 등록한다.</summary>
+    /// <param name="session">검사 대상 세션이다.</param>
+    /// <param name="owner">등록할 소유자 번호다.</param>
+    /// <returns>확보한 본체 토큰이다.</returns>
+    private static uint PrepareBrain(HostSession session, uint owner)
+    {
+        uint brain = session.AiBrainMemory.Allocate(RawAiBrainConstructor.BytesCount);
+        session.AiBrains[owner] = brain;
+        Put(session.AiBrainMemory.Bytes(brain), 0x260, owner);
+        return brain;
+    }
+
+    /// <summary>실제 풀에 빈 슬롯을 만든다.</summary>
+    /// <param name="session">검사 대상 세션이다.</param>
+    /// <param name="type">쓸 TYPE 번호다.</param>
+    /// <returns>만든 슬롯 번호다.</returns>
+    private static int EmptySlot(HostSession session, byte type)
+    {
+        int sid = session.Pool.Allocate(SidAllocation.Client);
+        session.Pool.AllocatedBytes(sid).Clear();
+        session.Pool.AllocatedBytes(sid)[10] = type;
+        return sid;
+    }
+
+    /// <summary>배치 본체·선택·스캔·전개가 모두 연결된다.</summary>
+    [Fact]
+    public void AiDropsDevicesAreBuilt()
+    {
+        (HostSession session, _) = BuildScene();
+        Assert.NotNull(session.AiDrops);
+        Assert.NotNull(session.AiDropSelection);
+        Assert.NotNull(session.AiDropScan);
+        Assert.NotNull(session.AiDeployment);
+    }
+
+    /// <summary>기술 내용물이 없으면 선택에서 종류를 지우고 성공으로 끝난다.</summary>
+    [Fact]
+    public void DropsSelectionGateClearsTypeWithoutContents()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBrain(session, 1);
+        session.MissionPlayer.PlayerKnown = 1u;
+        session.MissionPlayer.BattleOwner = 1u;
+        session.AiDrops.Run(brain);
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x3e0, 4)));
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x3f0, 4)));
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>공급 부족 후보는 배치하지 않고 압축 뒤 다음 탐색으로 넘어간다.</summary>
+    /// <remarks>공급 장부를 비워 두어 최종 재검사가 거부되게 한다. 배치·비용 차감 없이 후보만 소진됨을 고정한다.</remarks>
+    [Fact]
+    public void DropsDeniesPlacementWithoutEnergyAndCompresses()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        session.MissionPlayer.PlayerKnown = 1u;
+        session.MissionPlayer.BattleOwner = 1u;
+        // 배치 판정을 강제 허용으로 고정해 에너지 재검사 갈래만 격리한다(원문 강제 배치 관문과 같다).
+        session.GameAux.MissionSettings[1] = 1u;
+        uint brain = PrepareBrain(session, 1);
+        byte[] body = session.AiBrainMemory.Bytes(brain);
+        // 기술 부모에 배치 후보 TYPE과 같은 내용물을 둔다.
+        int technology = EmptySlot(session, 0);
+        int contained = new RawSquidFactory(session.Pool, types).CreateContained(2u);
+        Span<byte> raw = session.Pool.AllocatedBytes(contained);
+        raw[18] = 128;
+        raw[20] = 8;
+        BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(technology).Slice(6, 2), (ushort)contained);
+        Put(session.PlayerRecords, 1 * 180 + 0x9c, (uint)technology);
+        // 표적 슬롯을 둔다.
+        int target = EmptySlot(session, 150);
+        Put(session.Pool.AllocatedBytes(target), 14, BitConverter.SingleToUInt32Bits(71.8f));
+        Put(session.Pool.AllocatedBytes(target), 18, BitConverter.SingleToUInt32Bits(82.7f));
+        Put(body, 0x3e0, 128u);
+        Put(body, 0x2d8, 1000000u);
+        Put(body, 0x570, 1u);
+        Put(body, 0x3ec, 1u);
+        Put(body, 0xb00, 1u);
+        Put(body, 0x408, BitConverter.SingleToUInt32Bits(11f));
+        Put(body, 0x40c, BitConverter.SingleToUInt32Bits(12f));
+        Put(body, 0x4f8, (uint)target);
+        session.AiDrops.Run(brain);
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x570, 4)));
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x3f4, 4)));
+        Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x3fc, 4)));
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x3f0, 4)));
+        Assert.Empty(session.AiRuntimeDiagnostics);
+        // 승인·표적을 거쳐 최종 재검사에서 거부됐으므로 배치 성공 기록이 없다.
+        Assert.Contains(session.AiRuntimeLogs, text => text.Contains(":drop:Target:150"));
+    }
+}

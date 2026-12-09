@@ -3315,6 +3315,7 @@ public sealed partial class HostSession
         BuildAiDrySpotsDevice();
         BuildAiCarriersDevice(types, destroy);
         BuildAiPriestDevice(processes);
+        BuildAiDropsDevice(types, strategy, destroy);
         var runtime = new RawAiRuntime(AiBrainMemory, PlayerRecords,
             new AiRuntimeGlobals
             {
@@ -3348,7 +3349,7 @@ public sealed partial class HostSession
 
                     AiPriests.Act(brain, new Sid(unchecked((ushort)number)));
                 },
-                Drops = _ => throw new InvalidOperationException("AI 배치 행동 미연결(R6)"),
+                Drops = token => AiDrops.Run(token),
                 Bridges = _ => throw new InvalidOperationException("AI 다리 행동 미연결(R6)"),
                 Carriers = brain => AiCarriers.Act(brain),
                 Economy = brain => AiEconomy.Reconcile(brain),
@@ -3974,6 +3975,9 @@ public sealed partial class HostSession
         ArgumentNullException.ThrowIfNull(definitions);
         if (_borrowedWorldFrames) throw new InvalidOperationException("장기프레임표를빌린Session의재설치");
         WorldFrameTables.Fill(WorldFrames, definitions);
+        // 에너지 요구 문자열 결선과 같은 호출의 정의를 보관한다. 빌린 표는 재설치를 거부하므로 일치한다.
+        // 2026-12-10 1.963에서 R6-live2 배치 본체 결선용으로 추가했다.
+        _worldTypeDefinitions = definitions;
     }
 
     /// <summary>월드 적재의 로딩 깊이 공유 값이다. Territory·Money·Meta가 함께 읽고 쓴다.</summary>
