@@ -2583,6 +2583,12 @@ target_link_libraries(netstorm_send_money_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_send_money_tests)
 target_compile_definitions(netstorm_send_money_tests PRIVATE ${_netstorm_menu_session_definitions})
 
+# 저장 후보의 공급 소실과 기존 에너지/AI 배치 경계를 전체 레거시 재컴파일 없이 검사한다.
+add_executable(netstorm_ai_energy_report_tests FocusedTestMain.cpp AiDropActionsTests.cpp EnergySupplyTests.cpp)
+target_link_libraries(netstorm_ai_energy_report_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_ai_energy_report_tests)
+target_compile_definitions(netstorm_ai_energy_report_tests PRIVATE ${_netstorm_menu_session_definitions})
+
 # 카메라/시차의 출력 요청과 실제 부분 그리기를 같은 제품 라이브러리로 대조한다.
 target_sources(netstorm_tests PRIVATE RendererPresentationTests.cpp)
 set_source_files_properties(RendererPresentationTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_RENDERER_PRESENT_DIRTY_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/renderer-present-dirty-x86.tsv\"")

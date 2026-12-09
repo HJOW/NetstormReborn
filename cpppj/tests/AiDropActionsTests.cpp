@@ -1,5 +1,6 @@
 // 원본 전체 배치 행동의 관문/현재 인자·로그/난수·부분 효과를 검사한다.작성·컴파일만 한다.
 #include "o/RawAiDropActions.h"
+#include "o/RawEnergySupply.h"
 #include "RawSceneSupport.h"
 #include <limits>
 using namespace netstorm::o;
@@ -45,6 +46,20 @@ struct DropActionScene {
 // 초기TYPE0에서는 생산조회를 하지 않으며 선택 뒤TYPE0이면 뒤 스캔/관문도 생략한다.
 TEST_CASE(AiDropActions_SelectionZeroStopsAtNativeBoundary) {
     DropActionScene input;input.Field(0x3e0,0);input.selectedType=0;input.Run();CHECK(input.trace==std::vector<std::string>({"select"}) && input.Field(0x3f4)==77 && input.Field(0x3fc)==88 && !input.Field(0x3f0) && input.random.State()==1);
+}
+
+// 원본4162e0과 같은 저장 후보 실행은 공간만 재검사한다. 공급 소실은 별도 실제 에너지 몸체로 관측한다.
+TEST_CASE(AiDropActions_EnergyReportCachedChoiceDoesNotRecheckSupply) {
+    DropActionScene input;input.Choice(0,20,30);input.Field(0x570,1); // 이전 스캔에서 저장된 한 후보라는 명시 원문 상태 입력이다.
+    input.types[128].footX=1;input.types[128].footY=1;input.types[101].footX=1;input.types[101].footY=1;input.types[101].theme=3;
+    const auto provider=input.pool.Allocate(2);auto raw=input.pool.AllocatedBytes(provider);Put(raw,0,0x501ea0);raw[10]=101;raw[34]=1;Put(raw,14,std::bit_cast<std::uint32_t>(20.0F));Put(raw,18,std::bit_cast<std::uint32_t>(30.0F)); // 명시 공급원 raw 입력이며 결과를 주입하지 않는다.
+    SquidPostPopList sources{std::vector<std::uint32_t>{provider.value},1},selected{std::vector<std::uint32_t>(30),0};EnergySupplyState state;EnergySupplyHooks hooks; // 원본 공급 장부와 선택 목록을 공유한다.
+    hooks.providerEntry=EnergyProviderEntry;hooks.requirement=[](auto type) { CHECK(type==128);return std::string("s"); };
+    RawEnergySupply energy(input.pool,input.types,sources,selected,input.allies,input.limit,state,std::move(hooks));std::string text;
+    CHECK(energy.Evaluate(text,20,30,128,1)!=0);sources.count=0; // 공급원 소실 뒤 장부 입력이며 게임의 삭제 성공을 합성한 검사가 아니다.
+    CHECK(energy.Evaluate(text,20,30,128,1)==0);
+    input.duringDeploy=[&] { CHECK(energy.Evaluate(text,20,30,128,1)==0); }; // 외부 배치 요청 경계에서도 부족함을 확인한다.
+    input.Run();CHECK(input.deployments.size()==1 && input.queries.size()==1 && input.Field(0x3f4)==1);
 }
 // 생산능력 상실 알림 자체는TYPE를 지우거나 재선택을 강제하지 않는다.
 TEST_CASE(AiDropActions_LostAbilityDoesNotForceSelection) {

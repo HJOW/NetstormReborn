@@ -676,6 +676,19 @@ TEST_CASE(CampaignSession_AiDropActionsUseActualSelectionScanAndWallet) {
     for (std::size_t step=0;step<8;++step) { CHECK(session.ManageAiDrops(2));if (Get(raw,0x3e0)) break; }
     CHECK(Get(raw,0x3e0) && (Get(raw,0xaf8)!=10 || Get(raw,0xafc)!=10 || Get(raw,0x3ec)));CHECK(session.ManageAiDrops(2) && Get(raw,0x2d8)==1199 && session.Sp(2)==sp && !Get(raw,0x3f4) && !Get(raw,0x3fc) && !(core.pool.Slot(product)[11]&1U) && !(Get(core.pool.Slot(product),20,2)&0x100U));session.RemoveAi(2);CHECK(!session.ManageAiDrops(2));
 }
+
+// 실제 Session의 생성/Pop/삭제로 에너지 공급 장부가 갱신되는지 관측한다.
+TEST_CASE(CampaignSession_AiEnergyReportProviderLifecycle) {
+    const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;auto services=external.Services(); // 실제 Fort와 명시 외부 장치 입력이다.
+    services.ai.assertion=[](std::string_view text) { throw std::logic_error(std::string(text)); };
+    auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());RawCampaignSession session(assets.game,assets.files,std::move(fort),"thewarbegins",std::move(services));session.Load();auto core=session.Core();
+    const std::uint32_t type=128,generator=75,owner=2;const float x=20,y=20;std::string text; // 범용 에너지 요구 하나와 윈드 제네레이터의 명시 시험 위치다.
+    CHECK(BindAiTypeRequiredEnergy(assets.game,core.types)(type)=="s");CHECK(session.EnergySupply().Evaluate(text,x,y,type,owner)==0);
+    const auto source=session.World().Create(generator,0);core.owner.Set(source,owner);session.World().Pop(source,x+8.0F,y,0); // 건설 가능 위치/AI 성공을 주입하지 않는 실제 공급원 수명 시험이다.
+    const auto powered=session.EnergySupply().Evaluate(text,x,y,type,owner);std::printf("AIPOW owner=%u type=%u point=%g,%g required=s provider=%u/type%u supply=%s powered=%u\n",owner,type,x,y,source.value,generator,text.c_str(),powered);CHECK(powered!=0);
+    CHECK(session.World().Destroy(source,0));const auto lost=session.EnergySupply().Evaluate(text,x,y,type,owner);std::printf("AIPOW after-provider-loss energy=%u\n",lost);CHECK(lost==0);
+    CHECK(!core.destroy.PreDepth() && !core.destroy.PostDepth());
+}
 // 실제 AI의 자기/비교 영역·fake TYPE와 같은 Dry Spot backing 및 소멸을 검사한다. 작성·컴파일만 한다.
 TEST_CASE(CampaignSession_AiDrySeedUsesActualBrainListAndLifetime) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;auto services=external.Services(); // 보호 Fort와 명시 외부 장치 입력이다.
