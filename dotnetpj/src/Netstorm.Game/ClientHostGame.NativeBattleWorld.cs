@@ -193,6 +193,7 @@ public sealed partial class ClientHostGame
             _missionAudio?.UnbindAbortedMission(session);
             session.BindFixedLoginPackets(null);
             session.ReleasePlayerRecordViews();
+            session.ReleaseMissionFortLoginTimer();
             runtime.Dispose();
             _missionRuntime = null;
             _missionSession = null;

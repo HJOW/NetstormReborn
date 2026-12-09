@@ -1,12 +1,13 @@
-// 미션 Fort 로그인 상태 13의 제품 UI·서버·Commander·Fort 읽기·갱신·입력 장치를 같은 Game에 연결한다.
+// 미션 Fort 로그인 상태 13의 제품 UI·서버·Commander·Fort 읽기·갱신·입력·타이머 장치를 같은 Game에 연결한다.
+using System.Runtime.InteropServices;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
-// 미션 Fort 로그인 상태 13의 제품 UI·서버·Commander·Fort 읽기·갱신·입력 결선이다. 2026-12-08 1.949에서 R6 SL-9 (d)용으로 추가했다.
+// 미션 Fort 로그인 상태 13의 제품 UI·서버·Commander·Fort 읽기·갱신·입력·타이머 결선이다. 2026-12-08 1.949에서 R6 SL-9 (d)용으로 추가했다.
 namespace Netstorm.Client.Host;
 
-/// <summary>미션 Fort 로그인 상태 13(Connected)의 제품 UI 3종·서버 1종·Commander 1종·Fort 읽기 1종·갱신 1종·입력 1종을 같은 Game·세션 장치로 채운다.</summary>
+/// <summary>미션 Fort 로그인 상태 13(Connected)의 제품 UI 3종·서버 1종·Commander 1종·Fort 읽기 1종·갱신 1종·입력 1종·타이머 1종을 같은 Game·세션 장치로 채운다.</summary>
 /// <remarks>2026-12-08 1.949에서 R6 SL-9 (d) 상태 13 제품 결선용으로 추가했다.
 /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 173~180행의 <c>StateHooks</c>다.
 /// 세션 묶음(<c>HostSession.BuildMissionFortConnectedHooks</c>)은 세션 실제 4종을 들고 오며,
@@ -15,7 +16,7 @@ namespace Netstorm.Client.Host;
 /// 1.951에서 Commander 1종을 같은 Zone 꼬리 시계 보정으로 채운다.
 /// 1.952에서 미설치 Fort 읽기 1종을 같은 선택기 다시 선택과 실제 파일 장치로 채운다.
 /// 1.953에서 미션 갱신·입력 2종을 같은 세션 Notify·실제 HUD 갱신으로 채운다.
-/// 타이머는 다음 묶음(R6 후속·R11)에서 잇는다.
+/// 1.954에서 로그인 타이머 1종을 같은 세션 타이머 시작으로 채운다.
 /// 사용법: 세션 Zone 설치 뒤 Zone 꼬리 시계 보정을 설치하고 상태 13 실행 전에 같은 묶음에 한 번씩 채우며,
 /// 나머지 갈래는 호출자가 대여한다.</remarks>
 public sealed partial class ClientHostGame
@@ -170,5 +171,76 @@ public sealed partial class ClientHostGame
         // 묶음 없이 제품 입력 결선을 진행하지 않는다
         ArgumentNullException.ThrowIfNull(hooks);
         hooks.InputMode = _ => RefreshNativeGeneralBattleLogin();
+    }
+
+    /// <summary>같은 미션 세션의 실제 설정·시각·사제·저장·진행 창으로 로그인 타이머 효과를 만든다.</summary>
+    /// <param name="session">타이머를 준비할 실제 미션 세션이다.</param>
+    /// <returns>같은 세션 수송·사제·저장과 Game 진행·카메라·저장을 빌리는 제품 효과다.</returns>
+    /// <remarks>2026-12-09 1.954에서 R6 SL-9d1a 로그인 타이머 조립용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 258~264행의 <c>MissionLoginTimerHooks timing</c>과
+    /// 일반 전투의 <c>ClientHostGame.BattleLoginTimer.cs</c> 10행 묶음이다.
+    /// 설정값·벽시각·사제 재조회·재접속 저장·진행 창은 원문과 같은 실제 장치를 쓰며 일반 전투 대응을 따른다.
+    /// 방송은 같은 Game 장기 전송의 실제 Native 방송이며 미션 세션의 같은 Player 기록을 공유한다.</remarks>
+    public MissionLoginTimerHooks CreateNativeMissionFortLoginTimerEffects(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        HostStartupScene startup = _startup ?? throw new InvalidOperationException("미션 로그인 타이머의 실제 시작 설정 없음");
+        return new()
+        {
+            ConfigInt = key => { int value = 30; startup.Configuration.ReadInt(key, ref value); return value; },
+            WallSeconds = () => _surfaceGlobals.WallSeconds(),
+            Clock = WindowsCrtClock.Read,
+            Connection = peer => peer == 9 && session.CampaignTransport.Exists(9),
+            RemoteStatus = (peer, _, _) => session.Connections.Activity.ReceiveNative(peer),
+            Broadcast = packet => _surfaceGlobals.Storage.BroadcastAssetPacket(MemoryMarshal.AsMemory(packet)),
+            PriestRefresh = owner => session.RefreshPriestParticipation(owner),
+            SaveReconnect = () => WriteNativeSavedState(session),
+            CloseProgress = CloseNativeMissionLoading,
+            ResetCamera = () => ResetNativeGeneralBattleCamera(session),
+            AbortBattle = () => AbortNativeGeneralBattle(session),
+            Progress = () => UpdateNativeMissionFortLoginProgress(session),
+            ServerAssertion = () => Console.Error.WriteLine("AI 원본 진단: server"),
+            Log = (_, text) => WriteNativeDiagnosticLog(29, text),
+            InitializeGeneral = () => InitializeNativeGeneralBattleStart(session),
+            CreateInitialGeysers = () => session.GenerateWorldGeysers(),
+        };
+    }
+
+    /// <summary>같은 미션 세션 타이머의 현재 Player·프레임 벽시각으로 일반 진행 UI를 갱신한다.</summary>
+    /// <param name="session">진행 문구를 읽을 실제 미션 세션이다.</param>
+    /// <remarks>2026-12-09 1.954에서 추가했다. 일반 전투의 <c>UpdateNativeGeneralBattleLoginProgress</c>와 같은 묶음이며
+    /// 미션 세션의 같은 타이머(<c>MissionFortLoginTimer.ProgressText</c>)를 읽고 같은 실제 반환 serial을 전역에 쓴다.</remarks>
+    public void UpdateNativeMissionFortLoginProgress(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        string body = session.MissionFortLoginTimer.ProgressText(_clientClock.Frame.Value.Wall, TranslateNativeChatText);
+        _localState.LoginProgressSerial.Value = ShowNativeLoginWaiting(body);
+    }
+
+    /// <summary>같은 상태 13 묶음의 로그인 타이머를 같은 세션 타이머 시작으로 채운다.</summary>
+    /// <param name="session">타이머를 준비할 실제 미션 세션이다.</param>
+    /// <param name="hooks">세션 실제 묶음이다. 로그인 타이머만 제품 장치로 바꾸고 나머지는 그대로 둔다.</param>
+    /// <remarks>2026-12-09 1.954에서 R6 SL-9d1a용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 180행의 <c>loginTimer</c>(<c>timer-&gt;Run(start)</c>)다.
+    /// 같은 세션에 제품 효과로 타이머를 한 번 준비한 뒤 원문처럼 시작 인자를 그대로 넘긴다.
+    /// 사용법: 상태 13의 다른 제품 채움 뒤에 한 번 부르며 미션 세션 반납 뒤에는 다시 준비해야 한다.</remarks>
+    public void FillNativeMissionFortConnectedTimerHooks(HostSession session, HostSessionMissionFortConnectedHooks hooks)
+    {
+        // 세션·묶음 없이 제품 타이머 결선을 진행하지 않는다
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(hooks);
+        MissionLoginTimerHooks effects = CreateNativeMissionFortLoginTimerEffects(session);
+        session.PrepareMissionFortLoginTimer(effects, _stateResources.Music.ResultStateBox);
+        hooks.LoginTimer = start => session.RunMissionFortLoginTimer(start);
+    }
+
+    /// <summary>미션 Fort 로그인 타이머 대여를 미션 세션 수명과 함께 반납한다.</summary>
+    /// <param name="session">반납할 실제 미션 세션이다.</param>
+    /// <remarks>2026-12-09 1.954에서 추가했다. 미션 Runtime 반납·전투 시작 실패 반납에서 호출하며
+    /// 반납 뒤 타이머 호출은 준비 경계로 거부된다.</remarks>
+    public void ReleaseNativeMissionFortLoginTimer(HostSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        session.ReleaseMissionFortLoginTimer();
     }
 }

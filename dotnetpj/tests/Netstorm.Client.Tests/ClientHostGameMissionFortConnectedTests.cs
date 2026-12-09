@@ -691,4 +691,119 @@ public sealed class ClientHostGameMissionFortConnectedTests
         Assert.True(timer);
         Assert.False(game.NativeMissionLoadingOpen());
     }
+
+    /// <summary>제품 로그인 타이머를 채우면 같은 세션 타이머 시작으로 13이 14로 전진한다.</summary>
+    [Fact]
+    public void FillTimerHookStartsProductTimer()
+    {
+        var scene = new Scene();
+        using var transport = scene.MakeTransport();
+        scene.Subscribers.MySubscriber.Value = 1u;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        session.PrepareMissionFortImage("TheWarBegins");
+        session.InstallMissionFortLoginZone(ZoneHooks(transport), 6799u, OwnedRequest());
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        session.InstallMissionFortTemplate(table);
+        using HostMissionRuntime runtime = HostMissionRuntime.Create(session, storage);
+        using (scene.Game.PinCurrentRuntime(session))
+        {
+            session.BindCampaignTransport(transport, runtime);
+        }
+
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+        scene.Game.Authority.Server = false;
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        // 채우기 전 로그인 타이머는 명시 실패로 둔다
+        Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => hooks.LoginTimer!(true)).Message);
+        Assert.False(session.HasMissionFortLoginTimer);
+
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+        typeof(ClientHostGame).GetMethod("PrepareNativeRenderer", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+        game.FillNativeMissionFortConnectedUiHooks(hooks);
+        game.FillNativeMissionFortConnectedServerHooks(session, hooks);
+        game.InstallNativeMissionFortLoginClockSync(session);
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        game.FillNativeMissionFortConnectedFortHooks(session, hooks);
+        uint savedTouch = uint.MaxValue;
+        session.BindTemplateSave(slot => savedTouch = slot);
+        game.FillNativeMissionFortConnectedTouchHooks(session, hooks);
+        game.FillNativeMissionFortConnectedInputHooks(hooks);
+        game.FillNativeMissionFortConnectedTimerHooks(session, hooks);
+
+        // 제품 타이머가 같은 세션에 준비되고 시작 예약으로 끝 시각을 잡는다
+        Assert.True(session.HasMissionFortLoginTimer);
+        Assert.NotNull(session.MissionFortLoginTimer);
+        double before = session.LocalState.LoginEnd.Value;
+        hooks.LoginTimer!(true);
+        Assert.NotEqual(before, session.LocalState.LoginEnd.Value);
+
+        uint attached = uint.MaxValue;
+        var productAttach = hooks.AttachCommander!;
+        hooks.AttachCommander = token => { attached = token; productAttach(token); };
+        Assert.True(session.RunMissionFortConnectedState(hooks));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.Equal(hooks.ServerConnection!(), attached);
+        Assert.Equal(session.MissionPlayer.TemplateOwner, savedTouch);
+        Assert.False(game.NativeMissionLoadingOpen());
+
+        // 미션 세션 반납과 함께 타이머 대여를 끊는다
+        game.ReleaseNativeMissionFortLoginTimer(session);
+        Assert.False(session.HasMissionFortLoginTimer);
+        Assert.Throws<InvalidOperationException>(() => session.RunMissionFortLoginTimer(true));
+    }
+
+    /// <summary>세션·묶음 없이 타이머 결선을 잇지 않고 중복 준비를 거부한다.</summary>
+    [Fact]
+    public void FillTimerRequiresSessionAndRejectsDuplicate()
+    {
+        var scene = new Scene();
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        Assert.Throws<ArgumentNullException>(() => game.FillNativeMissionFortConnectedTimerHooks(null!, hooks));
+        Assert.Throws<ArgumentNullException>(() => game.FillNativeMissionFortConnectedTimerHooks(session, null!));
+        Assert.Throws<ArgumentNullException>(() => game.ReleaseNativeMissionFortLoginTimer(null!));
+
+        // 시작 없는 세션의 제품 타이머 준비는 실제 계약 오류로 거부된다
+        Assert.Throws<InvalidOperationException>(() => game.FillNativeMissionFortConnectedTimerHooks(session, hooks));
+
+        // 묶음·수송을 갖춘 세션에 두 번 채우면 중복 준비로 거부된다
+        using var transport = scene.MakeTransport();
+        var storage2 = new RawSurfaceStorage();
+        HostSession ready = scene.NewSession("TheWarBegins", storage2);
+        ready.BeginMissionFortLogin(false);
+        ready.PrepareMissionFortImage("TheWarBegins");
+        ready.InstallMissionFortLoginZone(ZoneHooks(transport), 6799u, OwnedRequest());
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        ready.InstallMissionFortTemplate(table);
+        using HostMissionRuntime runtime = HostMissionRuntime.Create(ready, storage2);
+        using (scene.Game.PinCurrentRuntime(ready))
+        {
+            ready.BindCampaignTransport(transport, runtime);
+        }
+
+        SetMissionFortPhase(ready, 13u);
+        HostSessionMissionFortConnectedHooks readyHooks = ready.BuildMissionFortConnectedHooks(9.5, 0x07);
+        game.FillNativeMissionFortConnectedTimerHooks(ready, readyHooks);
+        Assert.Throws<InvalidOperationException>(() => game.FillNativeMissionFortConnectedTimerHooks(ready, readyHooks));
+    }
 }

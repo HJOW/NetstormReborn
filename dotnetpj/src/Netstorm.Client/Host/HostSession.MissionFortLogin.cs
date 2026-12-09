@@ -489,7 +489,7 @@ public sealed partial class HostSession
     /// 미설치 Fort 읽기 1종은 <c>ClientHostGame.FillNativeMissionFortConnectedFortHooks</c>(1.952)에서 같은 선택기 다시 선택과 실제 파일 장치로 채운다.
     /// 미션 갱신 1종은 <c>ClientHostGame.FillNativeMissionFortConnectedTouchHooks</c>(1.953)에서 미션 전용 <c>TouchMissionFortTemplateState</c>(원문 표시 후 저장 계속)로 채운다.
     /// 입력 1종은 <c>ClientHostGame.FillNativeMissionFortConnectedInputHooks</c>(1.953)에서 실제 HUD 다시 그리기로 채운다.
-    /// 로그인 타이머 1종은 다음 묶음(R6 후속)에서 잇는다.
+    /// 로그인 타이머 1종은 <c>ClientHostGame.FillNativeMissionFortConnectedTimerHooks</c>(1.954)에서 같은 세션 타이머 시작으로 채운다.
     /// 근거: 일반 전투의 <c>ClientHostGame.BattleLoginClient.cs</c> 82~86행 묶음이다.</remarks>
     public HostSessionMissionFortConnectedHooks BuildMissionFortConnectedHooks(double gameSeconds, byte battleByte)
     {
@@ -526,6 +526,94 @@ public sealed partial class HostSession
         }
 
         return unchecked((uint)(long)value);
+    }
+
+    /// <summary>미션 Fort 로그인 타이머다. 준비 전 조회는 거부한다.</summary>
+    /// <remarks>2026-12-09 1.954에서 R6 SL-9d1a 상태 13 로그인 타이머 조립용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 258~264행의 <c>MissionLoginTimerHooks timing</c>과 180행의 <c>loginTimer</c>다.
+    /// 상태는 Core <c>RawMissionLoginTimer</c>이며 세션 실제 전역(종료·시작·파기·요청·시계)과 같은 Player9 집계를 빌린다.</remarks>
+    private RawMissionLoginTimer? _missionFortLoginTimer;
+
+    /// <summary>미션 Fort 로그인 타이머 설정을 보관하는 지역 값이다. 005c8938 상당이다.</summary>
+    /// <remarks>2026-12-09 1.954에서 추가했다. 일반 전투 로그인(<c>HostGeneralBattleLogin.Timeout</c>)과 같은 1회 생성·재사용이며 세션 수명을 따른다.</remarks>
+    private IntBox? _missionFortLoginTimeout;
+
+    /// <summary>현재 세션이 실제 미션 로그인 타이머를 소유하는지 값 조회로 확인한다. 시작/진행을 실행하지 않는다.</summary>
+    /// <remarks>2026-12-09 1.954에서 추가했다. <c>HasGeneralBattleLogin</c>과 같은 조회 경계다.</remarks>
+    public bool HasMissionFortLoginTimer => _missionFortLoginTimer is not null;
+
+    /// <summary>살아 있는 같은 미션 로그인에서 준비한 타이머를 빌린다.</summary>
+    /// <remarks>2026-12-09 1.954에서 추가했다. 준비 전 조회는 명시 실패한다.</remarks>
+    public RawMissionLoginTimer MissionFortLoginTimer => _missionFortLoginTimer ?? throw new InvalidOperationException("미션 로그인 타이머 미준비");
+
+    /// <summary>같은 실제 전역·집계·현재 모드로 미션 로그인 타이머를 한 번 조립한다.</summary>
+    /// <param name="effects">같은 실제 시간·전송·사제·UI·저장 효과다. 호출자가 실제 Game 장치로 공급한다.</param>
+    /// <param name="requestPhase">장면 음악·State3와 공유하는 실제 결과 주소다. 일반 전투 로그인과 같은 상자를 쓴다.</param>
+    /// <remarks>2026-12-09 1.954에서 R6 SL-9d1a용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 264행의 <c>timer</c> 생성이다.
+    /// 상태는 <c>LocalState.LoginEnd·Begin·ScriptBreak</c>·지역 제한·<c>BattleClockOrigin</c>이며 집계는 같은 Player9 기록이다.
+    /// 읽기는 저장 게임·서버·미션·후처리·초기 간헐천·진단 활성 6종이며 미션은 <c>_fortState.Mission</c>을 그대로 읽는다.
+    /// 로그인 시작 전·미션 Fort 묶음 없는 세션·패치판 외 풀·중복 준비는 거부한다.</remarks>
+    public void PrepareMissionFortLoginTimer(MissionLoginTimerHooks effects, UIntBox requestPhase)
+    {
+        // 묶음 장치 없이 타이머를 준비하지 않는다
+        ArgumentNullException.ThrowIfNull(effects);
+        ArgumentNullException.ThrowIfNull(requestPhase);
+        if (_missionFortServices is null || _missionFortLogin is null)
+        {
+            throw new InvalidOperationException("미션 로그인 타이머의 실제 묶음/시작 계약 오류");
+        }
+
+        if (_missionFortLoginTimer is not null || _missionFortLoginTimeout is not null)
+        {
+            throw new InvalidOperationException("미션 로그인 타이머 중복 준비");
+        }
+
+        if (Pool.Edition != OriginalEdition.Patch1078)
+        {
+            throw new InvalidOperationException("미션 로그인 타이머의 10.78 실제 TYPE 표 필요");
+        }
+
+        if (_fortState is null)
+        {
+            throw new InvalidOperationException("미션 로그인 타이머의 실제 Fort 상태 미연결");
+        }
+
+        var timeout = new IntBox();
+        var timer = new RawMissionLoginTimer(Pool.Edition, new()
+        {
+            End = LocalState.LoginEnd,
+            Timeout = timeout,
+            Begin = LocalState.Begin,
+            ScriptBreak = LocalState.ScriptBreak,
+            RequestPhase = requestPhase,
+            Clock = Gameplay.BattleClockOrigin,
+        }, new(Pool.Edition, PlayerRecords), new()
+        {
+            SavedGame = () => LocalState.SavedGame.Value,
+            Server = () => PlayerProcessClock.Server,
+            Mission = () => _fortState.Mission,
+            MissionPost = () => WorldGlobals.MissionPost,
+            InitialGeysers = () => Gameplay.Authority.Boss,
+            CheckingAssertions = () => AiChecking.Read() != 0,
+        }, effects);
+        _missionFortLoginTimeout = timeout;
+        _missionFortLoginTimer = timer;
+    }
+
+    /// <summary>같은 미션 로그인 타이머를 한 번 실행한다. 시작은 현재 설정·벽시각을 예약하고 그 외는 실제 현재 모드·참여 조건으로 진행한다.</summary>
+    /// <param name="start">참이면 시작 예약이며 거짓이면 진행·완료·진행 창 갱신을 실행한다.</param>
+    /// <remarks>2026-12-09 1.954에서 추가했다. 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 180행의 <c>loginTimer</c>다.
+    /// 제품 프레임의 입력 뒤·주변음 앞(원문439ae3)에서 매 프레임 거짓으로 부르며 상태 13에서는 참으로 시작한다.
+    /// 타이머 자체가 현재 LoginEnd 0 관문과 진행/중단/완료 효과를 결정하므로 여기서 상태를 합성하지 않는다.</remarks>
+    public void RunMissionFortLoginTimer(bool start) => MissionFortLoginTimer.Run(start);
+
+    /// <summary>미션 세션 반납과 함께 로그인 타이머 대여를 끊는다. 반납 뒤 호출은 준비 경계로 거부된다.</summary>
+    /// <remarks>2026-12-09 1.954에서 추가했다. 미션 Runtime 반납·전투 시작 실패 반납에서 호출하며 같은 세션의 다음 준비까지 다시 보관하지 않는다.</remarks>
+    public void ReleaseMissionFortLoginTimer()
+    {
+        _missionFortLoginTimer = null;
+        _missionFortLoginTimeout = null;
     }
 
     /// <summary>현재 로그인 단계 13의 실제 Connected 효과를 실행하고 14로 전진한다.</summary>
