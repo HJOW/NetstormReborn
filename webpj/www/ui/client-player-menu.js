@@ -26,4 +26,10 @@ export class ClientPlayerMenu {
     open(subscriber) { return this.#menu.open(subscriber); }
     // 원본 정적 asksend 토큰은 같은 메뉴의 현재 문자열로 조회한다.
     textParameter(token) { return this.#menu.textParameter(token); }
+    // 명령 인자 token 이 두 정적 asksend 토큰 중 하나이면 현재 문자열을, 아니면 undefined 를 돌려준다. 문자열 고리 토큰과 섞인 명령 인자를 가를 때 쓴다.
+    // 두 토큰은 문자열 고리에 없으므로 이 조회가 없으면 미션의 `모두 보내기` Tell 이 빈 이름이 된다(cpppj `CampaignObjectMenuClient::StaticText`). (2026-12-10 WB04-E1875)
+    staticText(token) {
+        const state = this.#menu.state;
+        return token === state.missionTextToken || token === state.lobbyTextToken ? this.#menu.textParameter(token) : undefined;
+    }
 }

@@ -107,6 +107,8 @@ export class ClientProductionPanel {
     warnings() { return this.#parts.warnings ?? null; }
     // 우클릭 빠른 도움말 팝업 작성기이다(없으면 null). (2026-11-22 WB04-E1236)
     helpMenu() { return this.#parts.helpMenu ?? null; }
+    // Player 메뉴의 정적 asksend 토큰 문자열을 돌려준다. 정적 토큰이 아니거나 World 미연결이면 undefined 다. (2026-12-10 WB04-E1875)
+    playerStaticText(token) { return this.#parts.playerStaticText?.(token); }
     // Players ▸ Send Money ▸ Send X 숫자 입력 창 장치를 돌려준다. 확정 장치가 없으면 null이다. (2026-11-22 WB04-E1168)
     sendMoney() { return this.#parts.sendMoney ?? null; }
     // 채팅 도우미의 Edit Back/Front Format 입력 창 장치를 돌려준다. 확정 장치가 없으면 null이다. (2026-11-22 WB04-E1179)

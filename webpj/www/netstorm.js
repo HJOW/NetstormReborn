@@ -2232,7 +2232,8 @@ export class Netstorm {
         if (code === 0x02000088) { this._clientRenderer.invalidateAll(); this._displayDirty = true; return false; }
         if (code === 0x0200008d) return this._restartCampaignMission();
         if (code === 0x020000c5) return this._leaveCampaignMission();
-        const text = () => { const value = this._clientChatWindows.strings.get(event.y >>> 0); return value === undefined ? '' : String(value); };
+        // 명령 인자의 문자열을 읽는다. Player 메뉴의 정적 asksend 토큰(미션 `모두 보내기`)은 문자열 고리가 아니라 메뉴의 현재 버퍼에서 읽는다(cpppj `StaticText`). (2026-12-10 WB04-E1875)
+        const text = () => { const token = event.y >>> 0, value = this._campaignProduction?.ui?.playerStaticText?.(token) ?? this._clientChatWindows.strings.get(token); return value === undefined ? '' : String(value); };
         if (code === 0x020000cf) { this._dispatchCampaignPause(event); this._displayDirty = true; }
         else if (KNOWLEDGE_COMMANDS.has(code)) this._openCampaignKnowledge(code === 0x02000132 ? KnowledgeMenuKind.Side : code === 0x02000133 ? KnowledgeMenuKind.World : KnowledgeMenuKind.Storm);
         // GetTechnology(0x0200009f): 브리핑·안내 창의 `$Button=이름,GetTechnology,기술번호` 가 올린 명령이다. y 의 전체 DWORD 를 기술 번호로 원본 492a30(Session.learnNewTechnology)에 넘긴다(뗌은 거부). (2026-11-22 WB04-E1227)
