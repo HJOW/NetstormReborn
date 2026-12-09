@@ -92,6 +92,12 @@ public sealed class AiDropActionHooks
     /// <summary>0040f390의 같은 실제 30후보 안정 압축이다. 2026-11-25 R4-5b 배치 행동 이식에서 추가됐다.</summary>
     public Action<uint, int>? Remove { get; set; }
 
+    /// <summary>최종 TYPE·좌표·소유자의 현재 공급을 검사한다. 1460 사용자 승인으로 원본에 없던 배치 직전 재검사를 추가한다.</summary>
+    /// <remarks>2026-12-10 1.962에서 R6-live1 CP1460 DN 코어 이식으로 추가했다.
+    /// 근거: cpppj <c>src/o/RawAiDropActions.h</c> 28행의 <c>hasEnergy</c>다.
+    /// 최종 요청과 같은 현재 인자로 공급을 다시 검사하며, 없으면 배치하지 않고 후보 압축 뒤 다음 후보를 시도한다.</remarks>
+    public Func<uint, RawPathPoint, uint, bool>? HasEnergy { get; set; }
+
     /// <summary>원본 Ai.cpp의 복귀 가능한 진단/줄 번호다. 2026-11-25 R4-5b 배치 행동 이식에서 추가됐다.</summary>
     public Action<string, uint>? Assertion { get; set; }
 
@@ -469,13 +475,18 @@ public sealed class RawAiDropActions
                     uint direction = Field(token, 0x3e4);
                     RawPathPoint currentPoint = Point(token, index);
                     uint currentType = Field(token, 0x3e0);
-                    Need(_hooks.Deploy)(token, currentType, currentPoint, 0, direction);
-                    bool focused = (Field(token, 0x248) & 0x40u) != 0;
-                    Field(token, 0x3f4, 1);
-                    Field(token, 0x3fc, Target(token, index));
-                    if (focused)
+                    // 최종 요청과 같은 현재 인자로 공급을 다시 검사한다. 1460 사용자 승인에 따른 원문과의 의도적 차이다.
+                    // 2026-12-10 1.962에서 R6-live1 CP1460 DN 코어 이식으로 추가했다.
+                    if (Need(_hooks.HasEnergy)(currentType, currentPoint, Field(token, 0x260)))
                     {
-                        Field(token, 0x3f8, Target(token, index));
+                        Need(_hooks.Deploy)(token, currentType, currentPoint, 0, direction);
+                        bool focused = (Field(token, 0x248) & 0x40u) != 0;
+                        Field(token, 0x3f4, 1);
+                        Field(token, 0x3fc, Target(token, index));
+                        if (focused)
+                        {
+                            Field(token, 0x3f8, Target(token, index));
+                        }
                     }
                 }
 

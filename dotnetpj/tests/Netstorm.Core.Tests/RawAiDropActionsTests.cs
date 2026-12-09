@@ -245,6 +245,9 @@ public sealed class RawAiDropActionsTests
                 Scan.Remove(brain, index);
                 DuringRemove?.Invoke((ulong)index);
             };
+            // 최종 재검사가 없는 기존 시나리오는 공급 충분으로 둔다(흔적 없음).
+            // 2026-12-10 1.962에서 R6-live1 CP1460 DN 코어 이식으로 추가했다.
+            Hooks.HasEnergy = (_, _, _) => true;
             Hooks.Assertion = (text, line) =>
             {
                 Assert.Equal("drop.value == 0", text);
@@ -707,6 +710,101 @@ public sealed class RawAiDropActionsTests
         Assert.Equal(6u, removed.Field(0x3fc));
         Assert.Equal(1u, removed.Field(0x570));
         Assert.Equal(0u, removed.Field(0x3f0));
+    }
+
+    /// <summary>실제 공급 부족 후보는 배치하지 않고 압축 뒤 다음 후보를 같은 호출에서 시도한다. 2026-12-10 1.962에서 R6-live1 CP1460 DN 코어 이식으로 추가했다.</summary>
+    [Fact]
+    public void HasEnergyFalseSkipsDeployAndTriesNextCandidate()
+    {
+        var scene = new DropActionScene();
+        scene.Field(0x570, 2);
+        scene.Choice(0, 11, 12);
+        scene.Choice(1, 21, 22);
+        var energies = new List<(uint Type, float X, float Y, uint Owner)>();
+        scene.Hooks.HasEnergy = (type, point, owner) => { energies.Add((type, point.X, point.Y, owner)); return false; };
+        scene.Run();
+        Assert.Empty(scene.Deployments);
+        Assert.Equal(2, energies.Count);
+        Assert.Equal(0u, scene.Field(0x570));
+        Assert.Equal(0u, scene.Field(0x3f4));
+        Assert.Equal(0u, scene.Field(0x3fc));
+        Assert.Equal(1u, scene.Field(0x3f0));
+        Assert.NotEqual(1u, scene.Random.State());
+    }
+
+    /// <summary>첫 부족 뒤 다음 충분 후보는 같은 호출에서 배치한다. 2026-12-10 1.962에서 R6-live1 CP1460 DN 코어 이식으로 추가했다.</summary>
+    [Fact]
+    public void FirstLackingThenNextSufficientDeploysSecond()
+    {
+        var scene = new DropActionScene();
+        scene.Field(0x570, 2);
+        scene.Choice(0, 11, 12);
+        scene.Choice(1, 21, 22);
+        var energies = new List<(uint Type, float X, float Y, uint Owner)>();
+        scene.Hooks.HasEnergy = (type, point, owner) => { energies.Add((type, point.X, point.Y, owner)); return energies.Count > 1; };
+        scene.Run();
+        Assert.Equal(2, energies.Count);
+        Assert.Single(scene.Deployments);
+        Assert.Equal(energies[1].Type, scene.Deployments[0].Type);
+        Assert.Equal(energies[1].X, scene.Deployments[0].Point.X);
+        Assert.Equal(energies[1].Y, scene.Deployments[0].Point.Y);
+        Assert.Equal(1u, scene.Field(0x3f4));
+        Assert.Equal(1u, scene.Field(0x3f0));
+    }
+
+    /// <summary>최종 재검사는 로그 뒤 현재 요청 인자(TYPE·좌표·owner)를 받는다. 2026-12-10 1.962에서 R6-live1 CP1460 DN 코어 이식으로 추가했다.</summary>
+    [Fact]
+    public void HasEnergyReceivesFinalRequestArgumentsAfterLogs()
+    {
+        var scene = new DropActionScene();
+        scene.Field(0x570, 1);
+        scene.Field(0x260, 0x101);
+        scene.Choice(0, 11.8f, 12.8f);
+        scene.DuringPlace = _ =>
+        {
+            scene.Field(0x3e0, 129);
+            scene.Field(0x3e4, 6);
+            scene.Choice(0, 21.9f, 22.9f);
+        };
+        scene.DuringLog = action =>
+        {
+            if (action == AiDropActionLog.Target)
+            {
+                scene.Field(0x3e0, 130);
+                scene.Field(0x3e4, 8);
+                scene.Choice(0, 31.2f, 32.2f, 7);
+            }
+        };
+        (uint Type, float X, float Y, uint Owner)? energy = null;
+        scene.Hooks.HasEnergy = (type, point, owner) => { energy = (type, point.X, point.Y, owner); return true; };
+        scene.Run();
+        var deployed = scene.Deployments[0];
+        Assert.NotNull(energy);
+        Assert.Equal(130u, energy.Value.Type);
+        Assert.Equal(31.2f, energy.Value.X);
+        Assert.Equal(32.2f, energy.Value.Y);
+        Assert.Equal(0x101u, energy.Value.Owner);
+        Assert.Equal(130u, deployed.Type);
+        Assert.Equal(31.2f, deployed.Point.X);
+        Assert.Equal(32.2f, deployed.Point.Y);
+        Assert.Equal(8u, deployed.Direction);
+    }
+
+    /// <summary>재검사 장치 누락은 배치 전에 명시 오류로 중단하며 부분 쓰기를 보존한다. 2026-12-10 1.962에서 R6-live1 CP1460 DN 코어 이식으로 추가했다.</summary>
+    [Fact]
+    public void MissingHasEnergyThrowsBeforeDeploy()
+    {
+        var scene = new DropActionScene();
+        scene.Field(0x570, 1);
+        scene.Choice(0, 11, 12);
+        scene.Hooks.HasEnergy = null;
+        Assert.Contains("AI 배치 행동 실제 하위 미연결", Assert.Throws<InvalidOperationException>(() => scene.Run()).Message);
+        Assert.Empty(scene.Deployments);
+        Assert.Equal(1u, scene.Field(0x570));
+        Assert.Equal(0u, scene.Field(0x3f4));
+        Assert.Equal(0u, scene.Field(0x3fc));
+        Assert.Equal(0u, scene.Field(0x3f0));
+        Assert.NotEqual(1u, scene.Random.State());
     }
 
     /// <summary>로그가 꺼져도 승인 뒤 현재 표적/TYPE 조회는 생략하지 않는다. 2026-11-25 R4-5b 배치 행동 이식에서 추가됐다.</summary>
