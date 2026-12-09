@@ -3316,6 +3316,7 @@ public sealed partial class HostSession
         BuildAiBuildSearchDevice(types);
         BuildAiDropEvaluationDevice(types);
         BuildAiFakeDrySpotsDevice();
+        BuildAiResourceChoiceDevice(types);
         BuildAiCarriersDevice(types, destroy);
         BuildAiBuildChoiceDevice(types);
         BuildAiPriestDevice(processes);

@@ -15,7 +15,8 @@ public sealed partial class HostSession
     /// <param name="processes">같은 실제 장기 프로세스 Host다. 전략 조립과 같은 저장소를 빌린다.</param>
     /// <remarks>2026-11-25 R4-5b 사제 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 3005~3008행의 priest 갈고리 조립과 2939행의 frameHooks다.
     /// 2026-12-10 1.970에서 R6-live4c4 사제 탐색 결선으로 탐색·초기화를 실제 배치 탐색에 연결했다.
-    /// 2026-12-10 1.971에서 R6-live4c5 건설 선택 결선으로 건설 선택·적 자금 조회를 실제 건설 선택에 연결했다. 이동·자원 선택·제단·발자국·회수 명령의 실제 하위는 R6에서 잇는다.</remarks>
+    /// 2026-12-10 1.971에서 R6-live4c5 건설 선택 결선으로 건설 선택·적 자금 조회를 실제 건설 선택에 연결했다.
+    /// 2026-12-10 1.972에서 R6-live4c6 자원 선택 결선으로 수집을 실제 자원 선택에 연결했다. 이동·자원 선택·제단·발자국·회수 명령의 실제 하위는 R6에서 잇는다.</remarks>
     private void BuildAiPriestDevice(SquidProcessHost processes)
     {
         if (_aiPriests is not null)
@@ -45,7 +46,7 @@ public sealed partial class HostSession
                 Distance = (_, _) => throw new InvalidOperationException("AI 사제 거리 조회 미연결(R6): 발자국 조회"),
                 Select = token => AiBuildChoice.Select(token),
                 Home = (_, _) => throw new InvalidOperationException("AI 사제 귀환 미연결(R6): 이동 본체"),
-                Collect = (_, _) => throw new InvalidOperationException("AI 사제 수집 미연결(R6): 자원 선택"),
+                Collect = (token, actor) => AiResourceChoice.CollectOrHome(token, actor),
                 Deploy = (token, type, point) => AiCollectors.DeployWithNotice(token, type, point.X, point.Y, 0, 0),
                 Begin = (token, request) => AiBuildSearch.Initialize(token, request.Type, request.Bounds, request.Avoid, request.Owner),
                 Point = (_, _, _) => throw new InvalidOperationException("AI 사제 좌표 이동 미연결(R6): 이동 본체"),

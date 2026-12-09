@@ -443,6 +443,46 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
+    /// <summary>자원 선택은 빈 포획 목록에서 비행 운반자가 없다고 판정한다.</summary>
+    /// <remarks>2026-12-10 1.972에서 R6-live4c6 자원 선택 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2966~2969행의 자원 선택 조립이다.</remarks>
+    [Fact]
+    public void ResourceChoiceHasFlyingFalseWithEmptyList()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBrain(session, 1);
+        Assert.False(session.AiResourceChoice.HasFlyingCaptureCarrier(brain));
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>자원 선택은 빈 목록의 포획 등록·재분류를 조용히 끝낸다.</summary>
+    /// <remarks>2026-12-10 1.972에서 R6-live4c6 자원 선택 결선용으로 추가했다.
+    /// 용량 0이면 추가 없이 끝나고 빈 간헐천 목록은 그래프 조회 없이 끝난다.</remarks>
+    [Fact]
+    public void ResourceChoiceRememberAndReclassifyEmptyNoop()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBrain(session, 1);
+        session.AiResourceChoice.RememberCaptureCarrier(brain, new Sid(7));
+        session.AiResourceChoice.ReclassifyDisconnected(brain);
+        Assert.Empty(session.AiRuntimeLogs);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>자원 선택은 신전이 없으면 수집·귀환 없이 끝난다.</summary>
+    /// <remarks>2026-12-10 1.972에서 R6-live4c6 자원 선택 결선용으로 추가했다.
+    /// 0x294이 비면 이동·그래프 하위를 호출하지 않고 끝난다.</remarks>
+    [Fact]
+    public void ResourceChoiceCollectOrHomeEarlyReturnWithoutTemple()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBrain(session, 1);
+        Put(session.AiBrainMemory.Bytes(brain), 0x294, 0u);
+        session.AiResourceChoice.CollectOrHome(brain, new Sid(7));
+        Assert.Empty(session.AiRuntimeLogs);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
     /// <summary>brain이 없으면 SP 초기화·난수 소비 없이 돌아가고 범위 밖 소유자는 거부한다.</summary>
     [Fact]
     public void EconomyWithoutBrainPreservesRandomAndRejectsInvalidOwner()

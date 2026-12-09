@@ -17,7 +17,8 @@ public sealed partial class HostSession
     /// <summary>같은 HP/내용물/그래프/파괴 장치를 운반 하위 스무 갈고리에 연결한다.</summary>
     /// <param name="types">같은 실제 PATCH188 TYPE 표다.</param>
     /// <param name="destroy">같은 실제 월드 파괴다. 전략 조립과 같은 대리자를 빌린다.</param>
-    /// <remarks>2026-11-25 R4-5b 운반 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 2964~2968행의 carriers 갈고리 조립과 2939행의 frameHooks다. 이동 본체·자원 선택·carrierDrop의 실제 하위는 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-25 R4-5b 운반 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 2964~2968행의 carriers 갈고리 조립과 2939행의 frameHooks다.
+    /// 2026-12-10 1.972에서 R6-live4c6 자원 선택 결선으로 비행 조회·포획 등록·수집·재분류를 실제 자원 선택에 연결했다. 이동 본체·carrierDrop의 실제 하위는 R6에서 잇는다.</remarks>
     private void BuildAiCarriersDevice(IReadOnlyList<OriginalTypeRecord> types, Action<int, uint> destroy)
     {
         if (_aiCarriers is not null)
@@ -46,17 +47,17 @@ public sealed partial class HostSession
                 Home = (_, _) => throw new InvalidOperationException("AI 운반 귀환 미연결(R6): 이동 본체"),
                 EnemyAvailable = _ => throw new InvalidOperationException("AI 운반 참여 상태 미연결(R6): flags22"),
                 Vulnerable = sid => AiCollectors.Vulnerable(sid.Value),
-                FlyingGetter = _ => throw new InvalidOperationException("AI 운반 비행 조회 미연결(R6): 자원 선택"),
+                FlyingGetter = token => AiResourceChoice.HasFlyingCaptureCarrier(token),
                 Graph = sid => graph.GraphFor(sid.Value),
                 Crystals = actor => RawContainedFinder.CountContained(Pool, contained, actor.Value, 0x20, GameAux.NuggetTypeBox.Value),
                 FirstCrystal = actor => FindFirstCarrierCrystal(contained, actor),
                 DropRequest = _ => throw new InvalidOperationException("AI 운반 하역 요청 미연결(R6): carrierDrop"),
                 Destroy = crystal => destroy(crystal.Value, 0),
                 Target = (_, _, _) => throw new InvalidOperationException("AI 운반 대상 이동 미연결(R6): 이동 본체"),
-                Remember = (_, _) => throw new InvalidOperationException("AI 운반 포획 등록 미연결(R6): 자원 선택"),
-                Collect = (_, _) => throw new InvalidOperationException("AI 운반 수집 미연결(R6): 자원 선택"),
+                Remember = (token, actor) => AiResourceChoice.RememberCaptureCarrier(token, actor),
+                Collect = (token, actor) => AiResourceChoice.CollectOrHome(token, actor),
                 Targets = _ => throw new InvalidOperationException("AI 운반 이동 목표 조회 미연결(R6)"),
-                Reclassify = _ => throw new InvalidOperationException("AI 운반 재분류 미연결(R6): 자원 선택"),
+                Reclassify = token => AiResourceChoice.ReclassifyDisconnected(token),
                 Stop = _ => throw new InvalidOperationException("AI 운반 정지 미연결(R6): 이동 본체"),
                 Assertion = (text, line) => _aiRuntimeDiagnostics.Add("carrier:" + text + ":" + line),
             });
