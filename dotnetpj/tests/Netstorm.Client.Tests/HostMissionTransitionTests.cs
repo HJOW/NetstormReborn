@@ -752,4 +752,88 @@ public sealed class HostMissionTransitionTests
         Assert.False(session.HasMissionFortLoginTimer);
     }
 
+    /// <summary>제품 부모의 완료 설치 게이트가 Ready 전에는 소비자를 붙이지 않는다.</summary>
+    /// <remarks>
+    /// 사용법은 실제 메뉴 Begin 뒤 3프레임 설치와 같은 장치를 쓴다. 원문
+    /// `UberGump::FinishMissionWorldLoad`의 앞부분 관문(`LocalConnectionReady` 뒤에만 완료 설치)을 잇는다.
+    /// 2026-12-10 1.958에서 R6 SL-9d2c용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealMissionFinishWaitsUntilReady()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+
+        // 설치 직후(단계 8·미완료 적재)는 Ready 전이므로 부착 없이 거짓으로 돌아간다
+        Assert.Equal(8u, session.LocalConnectionPhase);
+        Assert.False(session.LocalConnectionReady());
+        Assert.False(game.TryFinishOwnedNativeMissionWorldLoad());
+        Assert.Equal(8u, session.LocalConnectionPhase);
+        Assert.False(session.LocalConnectionReady());
+    }
+
+    /// <summary>제품 부모의 완료 설치 게이트가 Ready 뒤에는 완료 설치를 수행한다.</summary>
+    /// <remarks>
+    /// 사용법은 위 설치와 같은 장치를 쓴다. 단계 점프·알려진 owner·플래그·적재 표시는 검사 전용 합성이며
+    /// 자연 경로(9단계 적재·수신 10→13 전이)는 R6 live Tick·SL-9d3에서 잇는다.
+    /// 2026-12-10 1.958에서 R6 SL-9d2c용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealMissionFinishAttachesAfterReady()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        Assert.False(game.TryFinishOwnedNativeMissionWorldLoad());
+
+        // 검사 전용 합성으로 Ready 조건을 모은다(자연 경로는 R6·SL-9d3)
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+        session.BindTemplateSave(_ => { });
+        game.FillNativeMissionFortConnectedUiHooks(hooks);
+        game.FillNativeMissionFortConnectedServerHooks(session, hooks);
+        game.InstallNativeMissionFortLoginClockSync(session);
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        game.FillNativeMissionFortConnectedFortHooks(session, hooks);
+        game.FillNativeMissionFortConnectedTouchHooks(session, hooks);
+        game.FillNativeMissionFortConnectedInputHooks(hooks);
+        game.FillNativeMissionFortConnectedTimerHooks(session, hooks);
+        Assert.True(session.RunMissionFortConnectedState(hooks));
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        if (session.MissionPlayer.PlayerKnown == 0u)
+            session.MissionPlayer.PlayerKnown = 1u;
+        uint owner = session.MissionPlayer.BattleOwner;
+        Assert.True(owner < 9u);
+        session.PlayerRecords[unchecked((int)owner) * 180 + 0x50] |= 1;
+        typeof(HostSession).GetField("_nativeLoaded", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(session, true);
+        Assert.True(session.LocalConnectionReady());
+
+        // Ready 뒤에는 완료 설치를 수행한다
+        Assert.True(game.TryFinishOwnedNativeMissionWorldLoad());
+        Assert.Equal(14u, session.LocalConnectionPhase);
+        Assert.True(session.LocalConnectionReady());
+        game.ReleaseNativeMissionFortLoginTimer(session);
+        Assert.False(session.HasMissionFortLoginTimer);
+    }
+
 }

@@ -76,6 +76,12 @@ public sealed partial class ClientHostGame
         // `PrepareLocalConnectionForState`(=`Begin(true)`) 상당이며 8 이후는 자연 Tick이 진행한다.
         // 2026-12-10 1.957에서 R6 SL-9d2b 로그인 시작용으로 추가했다.
         StartOwnedNativeMissionFortLoginForState();
+
+        // 원문 `UberGump::FinishMissionWorldLoad`처럼 완료는 Ready 뒤에만 붙인다.
+        // 아직 Ready 전이므로 거짓으로 돌아가고 반납 없이 다음 단계로 넘긴다.
+        // 2026-12-10 1.958에서 R6 SL-9d2c 완료 설치 게이트용으로 추가했다.
+        _ = TryFinishOwnedNativeMissionWorldLoad();
+
         // 비튜토리얼 미션은 단계 Start가 없으므로 설치 뒤 바로 공개한다.
         if (!owner.Runtime.Guided) CloseNativeLoadingAtGate();
     }
@@ -86,8 +92,9 @@ public sealed partial class ClientHostGame
     /// `UberGump::LoadMissionWorld`의 10.78 분기(`PrepareLocalConnectionForState`=`Begin(true)`,
     /// cpppj `RawCampaignSession.cpp:4183`)를 잇는다. 같은 미션 대본의 선택자로 묶음을 붙인 뒤 첫 읽기로
     /// 보관하고 `Begin(true)`로 시작한 뒤 같은 Guide 요청을 소비해 Zone을 설치해 단계 8에 둔다.
-    /// 접속(`Connect`)·송수신(`Pump`)·상태 처리(`Process`/`Poll`)와 상태 13 제품 묶음 조립·완료 설치는
-    /// 자연 Tick과 SL-9d2c/d3에서 잇는다. 미션 반납 뒤에는 세션 반납이 같은 대여를 끊는다.
+    /// 접속(`Connect`)·송수신(`Pump`)·상태 처리(`Process`/`Poll`)와 상태 13 제품 묶음 조립은
+    /// 자연 Tick과 SL-9d2b(조립)·SL-9d3에서 잇는다. 완료 설치 게이트는 SL-9d2c에서 잇는다.
+    /// 미션 반납 뒤에는 세션 반납이 같은 대여를 끊는다.
     /// </remarks>
     public void StartOwnedNativeMissionFortLoginForState()
     {
@@ -123,6 +130,29 @@ public sealed partial class ClientHostGame
             Serve = session.CampaignTransport.Serve,
             Assertion = expression => _surfaceGlobals.Storage.AssertDisplay(expression, "\\Ns\\O\\Uber.cpp", 0),
         }, unchecked((uint)ConfigInt("gameServerPort", 6799)), request);
+    }
+
+    /// <summary>같은 State7 부모에서 제품 미션 월드의 완료 설치 게이트를 확인한다.</summary>
+    /// <returns>완료 설치를 수행했으면 참, Ready 전이면 거짓이다.</returns>
+    /// <remarks>
+    /// 사용법은 `LoadOwnedNativeMissionWorld`에서 로그인 시작 뒤와 자연 Tick(R6)에서 Ready 뒤에 한 번씩 부른다. 원문
+    /// `UberGump::FinishMissionWorldLoad`의 앞부분 관문(`LocalConnectionReady` 뒤에만 완료 설치)을 잇는다.
+    /// 입력·Tutorial·Start 소비자의 부착점은 기존 DN 소유자를 따른다(입력은 Game 구성 시 `_menuInput` 세션 콜백,
+    /// Start는 단계 3 `StartOwnedNativeMission`, Tutorial/브리핑은 R6 단계 4). 자연 Tick이 Ready 뒤에 이 완료 설치를
+    /// 다시 부르면 소비자를 붙인다(R6 live Tick·SL-9d3). 지금은 게이트만 확인하고 Ready 전이면 부착 없이 거짓으로 돌아간다.
+    /// </remarks>
+    public bool TryFinishOwnedNativeMissionWorldLoad()
+    {
+        // 완료 설치 없이 게이트 확인을 진행하지 않는다
+        HostSession session = _missionSession ?? throw new InvalidOperationException("미션 완료 설치의 실제 월드 미설치");
+        if (_missionRuntime is null || !ReferenceEquals(_missionRuntime.Session, session))
+            throw new InvalidOperationException("미션 완료 설치의 실제 Runtime 불일치");
+
+        // Ready 전에는 입력·Tutorial·Start 소비자를 붙이지 않는다
+        if (!session.LocalConnectionReady())
+            return false;
+
+        return true;
     }
 
     /// <summary>비튜토리얼 미션의 Fort 요청을 Init과 같은 순서로 즉시 작성해 지연 이미지와 함께 보관한다.</summary>
