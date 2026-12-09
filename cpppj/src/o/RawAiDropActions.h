@@ -25,6 +25,7 @@ struct AiDropActionHooks {
     std::function<bool(std::uint32_t,std::uint32_t,std::int32_t)> scan; //00412e10의 같은 본체3e8/현재 후보 스캔다.true는 미완료다.
     std::function<bool(std::uint32_t,std::uint32_t)> canAfford; //00410280의 실제 signed 비용/지갑 비교다.
     std::function<bool(const CanonPlacementQuery&)> mayPlace; //00411a10→0049b510 전체이며 argument0/flags0/ownerBYTE/mode1이다.
+    std::function<bool(std::uint32_t,RawPathPoint,std::uint32_t)> hasEnergy; // 최종 TYPE/좌표/소유자의 현재 공급을 검사한다. 1460 사용자 승인으로 원본에 없던 배치 직전 재검사를 추가한다.
     std::function<void(std::uint32_t,std::uint32_t,RawPathPoint,std::uint32_t,std::uint32_t)> deploy; //004108f0의 실제 생산/비용·배치/통지/음향이다.반환 성공값을 만들지 않는다.
     std::function<void(std::uint32_t)> fake; //00415fe0의 같은 실제 전체 가짜 부족좌표 갱신이다.
     std::function<void(std::uint32_t)> seed; //004133e0의 같은 공용 난수/8방향 좌표 선택이다.

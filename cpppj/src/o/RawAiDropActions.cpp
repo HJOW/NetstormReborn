@@ -68,8 +68,12 @@ void RawAiDropActions::Run(std::uint32_t token) const {
             if (!MayPlace(token,selectedType,point)) PointLog(token,AiDropActionLog::BadChoice,index);
             else {
                 PointLog(token,AiDropActionLog::Laying,index);const auto target=pool_.Slot(Object(Target(token,index)));const auto targetType=target[10];const auto y=Ftol(std::bit_cast<float>(Read(target,18))),x=Ftol(std::bit_cast<float>(Read(target,14)));Log(token,{AiDropActionLog::Target,targetType,0,x,y});
-                const auto direction=Field(token,0x3e4);const auto currentPoint=Point(token,index);const auto currentType=Field(token,0x3e0);Need(hooks_.deploy)(token,currentType,currentPoint,0,direction);
-                const bool focused=(Field(token,0x248)&0x40U)!=0;Field(token,0x3f4,1);Field(token,0x3fc,Target(token,index));if (focused) Field(token,0x3f8,Target(token,index));
+                const auto direction=Field(token,0x3e4);const auto currentPoint=Point(token,index);const auto currentType=Field(token,0x3e0);
+                // 최종 요청과 같은 현재 인자로 공급을 다시 검사한다. 1460 사용자 승인에 따른 원본과의 의도적 차이다.
+                if (Need(hooks_.hasEnergy)(currentType,currentPoint,Field(token,0x260))) {
+                    Need(hooks_.deploy)(token,currentType,currentPoint,0,direction);
+                    const bool focused=(Field(token,0x248)&0x40U)!=0;Field(token,0x3f4,1);Field(token,0x3fc,Target(token,index));if (focused) Field(token,0x3f8,Target(token,index));
+                }
             }
             Need(hooks_.remove)(token,index);if (Field(token,0x3f4)) { Field(token,0x3f0,1);return; }
         }

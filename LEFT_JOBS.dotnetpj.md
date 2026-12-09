@@ -253,6 +253,8 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 **2026-12-10 사용자 제보.** webpj에서 확인된 ① 전체 보내기(All) 무동작 ② AI의 에너지 공급원 부족 위치 건설이 cpppj·elecpj에도 의심된다. dotnetpj는 아직 플레이 가능 수준이 아니므로 **다른 모든 R 단계 작업 뒤**에 둔다. 판정 원칙·조사 단서는 [공통 계약](docs/user-reports-sendall-ai-energy-20261210.md)에 있고, 먼저 cpppj([CP-SENDALL·CP-AIPOW](LEFT_JOBS.md#user-reports-20261210))와 webpj([WB-SENDALL·WB-AIPOW](LEFT_JOBS.webpj.md#user-reports-20261210))에서 원인이 판명되기를 기다린다.
 
 - [ ] **DN-SENDALL-1 전체 보내기 이식 확인.** 송금 명령 여섯 개(`0x02000120`·`0x02000108`·`0x020000ec`·`0x02000100`·`0x0200012b`·`0x02000118`)의 DN 이식(PORT_MAP의 `SendMoneyInput` 행)이 CP·WB에서 판명된 원인과 같은 결함을 갖지 않는지 대조하고, DN이 Players 메뉴·`asksend` Tell·송금 실행을 실제로 결선한 뒤(R6) 전체 보내기를 AI/사람 대상으로 확인한다. 완료 기준: 판명된 원인에 대응하는 검사가 DN에 있고 통과, 결선 전이면 "결선 시 확인할 항목"으로 R6 해당 단위에 연결 기록.
+- **CP1458~1460 대조/사용자 결정(2026-12-10).** cpppj All은 영어/한국어 실제 메뉴·원본20관측에서 정상([1458](docs/exe/cpp-sendall-1458-20261210.md)). 원본에도 저장 후보 실행 직전 에너지 재검사가 없는 조건은 CP1459에서 확인했고, 사용자가 해당 재검사 추가를 승인했다([1459](docs/exe/cpp-ai-energy-1459-20261210.md)). `RawAiDropActions.cs`는 현재 MayPlace 뒤 Deploy를 바로 호출하므로 **DN-AIPOW-1 완료 기준에 CP1460의 최종 TYPE/좌표/owner 에너지 재검사, 부족 후보 거부/압축·다음 충분 후보 배치와 공급 소실/유지 회귀를 포함한다.** 아직 반영하지 않았으며 원래 맨 뒤 순서는 유지한다.
+
 - [ ] **DN-AIPOW-1 AI 에너지 조건 이식 확인.** CP·WB에서 판명된 AI 건설 에너지 조건(및 원본 동작 여부)을 DN AI 건설 탐색(R6 live 틱 이식 36곳의 건설 탐색·선택 부분) 이식 때 처음부터 반영하고, AI가 부족한 위치에 건설하지 않음을 집중 검사로 확인한다. 완료 기준: 해당 이식 단위의 검사에 에너지 부족 위치 거부 사례가 있다.
 
 ## 1. 단계별 작업과 완료 기준

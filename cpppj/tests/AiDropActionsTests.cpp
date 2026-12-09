@@ -26,6 +26,7 @@ struct DropActionScene {
         hooks.product=[this](auto brain,auto type) { CHECK(brain==token);const auto call=products.size();products.push_back(type);trace.push_back("product");const auto result=product ? Sid{5} : Sid{};if (duringProduct) duringProduct(call);return result; };
         hooks.select=[this](auto brain) { CHECK(brain==token);trace.push_back("select");Field(0x3e0,selectedType);if (duringSelect) duringSelect(); };hooks.scan=[this](auto brain,auto type,auto direction) { CHECK(brain==token);trace.push_back("scan");scanTypes.push_back(type);scanDirections.push_back(direction);if (duringScan) duringScan();return pending; };
         hooks.canAfford=[this](auto brain,auto type) { CHECK(brain==token && type==Field(0x3e0));trace.push_back("afford");if (duringAfford) duringAfford();return afford; };hooks.mayPlace=[this](const CanonPlacementQuery& query) { const auto call=queries.size();queries.push_back(query);trace.push_back("place");const auto result=legal.empty() ? true : legal.at(std::min(call,legal.size()-1));if (duringPlace) duringPlace(call);return result; };
+        hooks.hasEnergy=[](auto,RawPathPoint,auto) { return true; }; // 기존 원문 계약 사례는 공급이 충분한 명시 외부 입력을 유지한다.
         hooks.deploy=[this](auto brain,auto type,RawPathPoint point,auto argument,auto direction) { CHECK(brain==token);trace.push_back("deploy");deployments.push_back({type,point,argument,direction});if (duringDeploy) duringDeploy(); };hooks.fake=[this](auto brain) { CHECK(brain==token);trace.push_back("fake"); };hooks.seed=[this](auto brain) { CHECK(brain==token);trace.push_back("seed"); };
         hooks.remove=[this](auto brain,auto index) { CHECK(brain==token);trace.push_back("remove");scan->Remove(brain,index);if (duringRemove) duringRemove(static_cast<std::size_t>(index)); };hooks.assertion=[this](std::string_view text,auto line) { CHECK(text=="drop.value == 0" && line==0xf8b);trace.push_back("assert");if (duringAssertion) duringAssertion(); };
         hooks.log=[this](auto brain,const AiDropActionNotice& notice) { CHECK(brain==token);constexpr std::array<const char*,7> names{"lost","complete","partial","cannot","bad","lay","target"}; //원래 알림의 검사 trace 이름이다.
@@ -48,8 +49,8 @@ TEST_CASE(AiDropActions_SelectionZeroStopsAtNativeBoundary) {
     DropActionScene input;input.Field(0x3e0,0);input.selectedType=0;input.Run();CHECK(input.trace==std::vector<std::string>({"select"}) && input.Field(0x3f4)==77 && input.Field(0x3fc)==88 && !input.Field(0x3f0) && input.random.State()==1);
 }
 
-// 원본4162e0과 같은 저장 후보 실행은 공간만 재검사한다. 공급 소실은 별도 실제 에너지 몸체로 관측한다.
-TEST_CASE(AiDropActions_EnergyReportCachedChoiceDoesNotRecheckSupply) {
+// 저장 후보의 공급 소실을 실제 에너지 몸체로 판정해 배치 직전에 거부한다.
+TEST_CASE(AiDropActions_EnergyRecheckRejectsCachedChoiceAfterSourceLoss) {
     DropActionScene input;input.Choice(0,20,30);input.Field(0x570,1); // 이전 스캔에서 저장된 한 후보라는 명시 원문 상태 입력이다.
     input.types[128].footX=1;input.types[128].footY=1;input.types[101].footX=1;input.types[101].footY=1;input.types[101].theme=3;
     const auto provider=input.pool.Allocate(2);auto raw=input.pool.AllocatedBytes(provider);Put(raw,0,0x501ea0);raw[10]=101;raw[34]=1;Put(raw,14,std::bit_cast<std::uint32_t>(20.0F));Put(raw,18,std::bit_cast<std::uint32_t>(30.0F)); // 명시 공급원 raw 입력이며 결과를 주입하지 않는다.
@@ -58,8 +59,31 @@ TEST_CASE(AiDropActions_EnergyReportCachedChoiceDoesNotRecheckSupply) {
     RawEnergySupply energy(input.pool,input.types,sources,selected,input.allies,input.limit,state,std::move(hooks));std::string text;
     CHECK(energy.Evaluate(text,20,30,128,1)!=0);sources.count=0; // 공급원 소실 뒤 장부 입력이며 게임의 삭제 성공을 합성한 검사가 아니다.
     CHECK(energy.Evaluate(text,20,30,128,1)==0);
-    input.duringDeploy=[&] { CHECK(energy.Evaluate(text,20,30,128,1)==0); }; // 외부 배치 요청 경계에서도 부족함을 확인한다.
-    input.Run();CHECK(input.deployments.size()==1 && input.queries.size()==1 && input.Field(0x3f4)==1);
+    std::size_t checks{};input.hooks.hasEnergy=[&](auto type,RawPathPoint point,auto owner) { ++checks;return energy.Evaluate(text,point.x,point.y,type,owner)!=0; }; // 현재 실제 공급 결과를 사용한다.
+    input.Run();CHECK(checks==1 && input.deployments.empty() && input.queries.size()==1 && input.Field(0x3f4)==0 && input.Field(0x570)==0 && input.Field(0x3f0)==1);
+    sources.count=1;input.Choice(0,20,30);input.Field(0x570,1);input.Field(0x3f0,0); // 공급이 돌아온 다음 탐색 주기의 명시 상태다.
+    input.Run();CHECK(checks==2 && input.deployments.size()==1 && input.Field(0x3f4)==1); // 같은 실제 공급 판정이 충분할 때는 정상 배치를 허용한다.
+}
+
+// 에너지가 모자란 후보를 압축한 뒤 남은 충분한 후보를 같은 호출에서 시도한다.
+TEST_CASE(AiDropActions_EnergyRecheckContinuesToPoweredChoice) {
+    DropActionScene input;input.Choice(0,20,30);input.Choice(1,40,50);input.Field(0x570,2);std::size_t checks{}; // 난수 선택 순서와 무관하게 첫 시도만 공급 부족인 명시 입력이다.
+    input.hooks.hasEnergy=[&](auto type,RawPathPoint point,auto owner) { CHECK(type==128 && owner==1 && (point.x==20 || point.x==40));return ++checks==2; };
+    input.Run();CHECK(checks==2 && input.deployments.size()==1 && input.queries.size()==2 && input.Field(0x3f4)==1 && input.Field(0x570)==0);
+}
+
+// 원래 로그/장치가 바꾼 현재 인자도 최종 배치 요청과 같은 값으로 재검사한다.
+TEST_CASE(AiDropActions_EnergyRecheckUsesFinalArguments) {
+    DropActionScene input;input.Choice(0,20,30);input.Field(0x570,1);std::size_t checks{}; // 현재값 변경과 재검사 횟수를 보관한다.
+    input.duringLog=[&](auto action) { if (action==AiDropActionLog::Target) { input.Field(0x260,3);input.Field(0x3e0,129);input.Choice(0,45,55); } };
+    input.hooks.hasEnergy=[&](auto type,RawPathPoint point,auto owner) { ++checks;CHECK(type==129 && point.x==45 && point.y==55 && owner==3);return true; };
+    input.Run();CHECK(checks==1 && input.deployments.size()==1 && input.deployments[0].type==129 && input.deployments[0].point.x==45);
+}
+
+// 미선택 에너지 장치는 요구하지 않고 실제 배치에 도달한 누락만 명시 오류로 처리한다.
+TEST_CASE(AiDropActions_EnergyRecheckRequiresSelectedDevice) {
+    DropActionScene denied;denied.Choice(0,20,30);denied.Field(0x570,1);denied.legal={false};denied.hooks.hasEnergy={};denied.Run();CHECK(denied.deployments.empty());
+    DropActionScene missing;missing.Choice(0,20,30);missing.Field(0x570,1);missing.hooks.hasEnergy={};CHECK(Throws([&] { missing.Run(); }));CHECK(missing.deployments.empty() && missing.Field(0x570)==1);
 }
 // 생산능력 상실 알림 자체는TYPE를 지우거나 재선택을 강제하지 않는다.
 TEST_CASE(AiDropActions_LostAbilityDoesNotForceSelection) {
