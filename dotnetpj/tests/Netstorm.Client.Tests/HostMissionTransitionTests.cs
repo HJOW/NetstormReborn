@@ -574,4 +574,69 @@ public sealed class HostMissionTransitionTests
         Assert.Contains("원문 명령 위반", unknown.Message);
     }
 
+    /// <summary>메뉴 경로 미션 월드 적재가 내부 수송을 묶되 접속을 앞당기지 않는다.</summary>
+    /// <remarks>
+    /// 사용법은 실제 메뉴 Begin 뒤 3프레임 설치와 같은 장치를 쓴다. 원문 `UberGump.cpp:1230`처럼
+    /// `InternalMission` 역할의 실제 내부 수송을 같은 Runtime 수명으로 대여하며 생성/바인딩으로 접속하지 않는다.
+    /// 2026-12-10 1.956에서 R6 SL-9d2a용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealMissionWorldBindsInternalTransportWithoutAdvancingConnection()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        var runtime = Assert.IsType<HostMissionRuntime>(Raw("_missionRuntime"));
+
+        // 원문 1230처럼 내부 수송이 같은 Runtime 수명으로 묶인다
+        Assert.True(session.HasCampaignTransport);
+        Assert.Equal(Netstorm.Net.CompositeTransportRole.InternalMission, session.CampaignTransport.Transport.Role);
+
+        // 생성/바인딩으로 접속을 앞당기지 않는다
+        Assert.False(session.CampaignTransport.Exists(9));
+        Assert.False(session.CampaignTransport.IsOpen(9));
+        Assert.Equal(0, session.CampaignTransport.Poll());
+
+        // 중복 바인딩은 거부된다
+        Assert.Throws<InvalidOperationException>(() => game.BindNativeCampaignTransport(session, runtime));
+    }
+
+    /// <summary>미션 수송 대여가 반납 뒤에 남지 않는다.</summary>
+    /// <remarks>
+    /// 사용법은 위 설치와 같은 장치를 쓴다. 세션 반납(`DetachCampaignTransport`, 제품 반납은
+    /// `ReleasePlayerRecordViewsForState`→`ReleasePlayerRecordViews`에서 같은 대여를 끊는다) 뒤에는
+    /// 대여가 남지 않고 조회가 거부된다. 2026-12-10 1.956에서 R6 SL-9d2a용으로 추가했다.
+    /// </remarks>
+    [Fact]
+    public void RealMissionTransportDetachesWithoutLeavingLease()
+    {
+        if (!OperatingSystem.IsWindows())
+            return;
+        using var scene = new TransitionScene();
+        var game = scene.Game;
+        object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
+        Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        scene.Frame();
+        scene.Frame();
+        var installed = Assert.Throws<TargetInvocationException>(() => scene.Frame());
+        Assert.Contains("R6", installed.InnerException?.Message ?? "");
+        var session = Assert.IsType<HostSession>(Raw("_missionSession"));
+        Assert.True(session.HasCampaignTransport);
+
+        // 반납 뒤에는 대여가 남지 않는다
+        session.DetachCampaignTransport();
+        Assert.False(session.HasCampaignTransport);
+        Assert.Throws<InvalidOperationException>(() => session.CampaignTransport);
+    }
+
 }

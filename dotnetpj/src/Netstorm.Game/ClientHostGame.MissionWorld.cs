@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using Netstorm.Client;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
+using Netstorm.Net;
 
 namespace Netstorm.Client.Host;
 
@@ -64,6 +65,13 @@ public sealed partial class ClientHostGame
         MissionScript script = owner.Mission;
         HostSession session = BuildMissionSession(script, _options.Handle ?? "Player");
         _sessionDump?.BindSession(session);
+        // 원문 `UberGump.cpp:1230`처럼 10.78 미션 월드 적재가 세션 수송을 묶되 접속을 앞당기지 않는다.
+        // `InternalMission` 역할의 실제 내부 수송을 같은 Runtime 수명으로 대여하며 생성/바인딩으로 접속하지 않는다.
+        // 2026-12-10 1.956에서 R6 SL-9d2a 미션 경로 수송 바인딩용으로 추가했다.
+        // 사용법: 메뉴 경로 미션 월드 적재마다 한 번 부른다. 미션 반납 뒤에는 세션 반납이 같은 대여를 끊는다.
+        HostMissionRuntime boundRuntime = _missionRuntime ?? throw new InvalidOperationException("미션 수송 바인딩의 실제 Runtime 없음");
+        CompositeMissionTransport boundTransport = BindNativeCampaignTransport(session, boundRuntime);
+        boundTransport.Dispose();
         // 비튜토리얼 미션은 단계 Start가 없으므로 설치 뒤 바로 공개한다.
         if (!owner.Runtime.Guided) CloseNativeLoadingAtGate();
     }
