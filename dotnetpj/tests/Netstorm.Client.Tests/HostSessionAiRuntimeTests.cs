@@ -328,10 +328,10 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x6d0, 4)));
     }
 
-    /// <summary>정지 운반자에 닿으면 원문 순서대로 참여 상태를 명시 거부하고 그 앞 효과만 둔다.</summary>
-    /// <remarks>2026-12-10 1.975에서 R6-live4c8 이동 결선용으로 갱신했다. 경로 조회는 실제 이동에 위임되어 0을 돌려주고 다음 관문인 참여 상태에서 멈춘다.</remarks>
+    /// <summary>정지 운반자에 닿으면 실제 참여 판정에서 거짓으로 빠져 조용히 끝난다.</summary>
+    /// <remarks>2026-12-10 1.976에서 R6-live4c9 참여 상태 결선용으로 갱신했다. 경로 조회는 실제 이동에 위임되어 0을 돌려주고 참여 상태는 실제 적 사제 판정에서 거짓으로 빠져 수집 없이 끝난다.</remarks>
     [Fact]
-    public void CarriersMissingEnemyAvailableThrowsExplicitly()
+    public void CarriersEnemyAvailableDelegatesAndSkips()
     {
         (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
         uint brain = PrepareBrain(session, 2);
@@ -345,8 +345,8 @@ public sealed class HostSessionAiRuntimeTests
         Put(session.AiBrainMemory.Bytes(brain), 0x248, 0x100u);
         Put(session.AiBrainMemory.Bytes(brain), 0x388, 10u);
         Put(session.AiBrainMemory.Bytes(brain), 0x2a0, unchecked((uint)enemy));
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiCarriers(2));
-        Assert.Contains("참여 상태 미연결", error.Message);
+        Put(session.AiBrainMemory.Bytes(brain), 0x264, 2u);
+        Assert.True(session.ManageAiCarriers(2));
         Assert.Empty(session.AiRuntimeLogs);
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
