@@ -2954,3 +2954,4 @@ cpppj/src/client/RawCampaignSessionLogin.inc	Netstorm.Game/ClientHostGame.Missio
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBuildSearch.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiDropEvaluation.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiFakeDrySpots.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBuildChoice.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port

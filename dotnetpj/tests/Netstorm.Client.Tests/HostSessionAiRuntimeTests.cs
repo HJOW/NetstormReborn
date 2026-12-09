@@ -70,6 +70,8 @@ public sealed class HostSessionAiRuntimeTests
         Assert.NotNull(session.AiDrySpots);
         Assert.NotNull(session.AiCarriers);
         Assert.NotNull(session.AiPriests);
+        Assert.NotNull(session.AiWallet);
+        Assert.NotNull(session.AiBuildChoice);
         Assert.Same(session.Sp, session.AiEconomy.Store);
         Assert.Same(session.Pool, session.AiFactories.Pool);
     }
@@ -393,6 +395,41 @@ public sealed class HostSessionAiRuntimeTests
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiPriest(2, unchecked((ushort)priest)));
         Assert.Contains("미연결(R6)", error.Message);
         Assert.Empty(session.AiRuntimeLogs);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>건설 선택은 실제 지갑과 신전 TYPE으로 다음 건설을 고른다.</summary>
+    /// <remarks>2026-12-10 1.971에서 R6-live4c5 건설 선택 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2908행의 건설 선택 조립이다.
+    /// 신전이 없고 theme 0이면 123번 신전을 지갑과 견주어 고른다.</remarks>
+    [Fact]
+    public void BuildChoiceSelectUsesRealWalletAndTemple()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        Assert.True(types.Count == 188);
+        uint brain = PrepareBrain(session, 1);
+        Put(session.AiBrainMemory.Bytes(brain), 0x248, 0u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x294, 0u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x390, 0u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2d8, 1000000u);
+        Assert.Equal(123u, session.AiBuildChoice.Select(brain));
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>적 자금 조회는 실제 지갑으로 원격 적의 부족을 판정한다.</summary>
+    /// <remarks>2026-12-10 1.971에서 R6-live4c5 건설 선택 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2908행의 건설 선택 조립이다.
+    /// 적이 로컬과 다르면 그 적 brain 지갑이 1000 미만이면 참이다.</remarks>
+    [Fact]
+    public void BuildChoiceEnemyLowFundsUsesRealWallet()
+    {
+        (HostSession session, _) = BuildScene();
+        session.MissionPlayer.BattleOwner = 1u;
+        uint brain = PrepareBrain(session, 1);
+        uint enemy = PrepareBrain(session, 2);
+        Put(session.AiBrainMemory.Bytes(brain), 0x264, 2u);
+        Put(session.AiBrainMemory.Bytes(enemy), 0x2d8, 0u);
+        Assert.True(session.AiBuildChoice.EnemyLowFunds(brain));
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 

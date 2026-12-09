@@ -3317,6 +3317,7 @@ public sealed partial class HostSession
         BuildAiDropEvaluationDevice(types);
         BuildAiFakeDrySpotsDevice();
         BuildAiCarriersDevice(types, destroy);
+        BuildAiBuildChoiceDevice(types);
         BuildAiPriestDevice(processes);
         BuildAiDropsDevice(types, strategy, destroy);
         var runtime = new RawAiRuntime(AiBrainMemory, PlayerRecords,
