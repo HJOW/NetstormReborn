@@ -45,6 +45,34 @@ TEST_CASE(SendMoneyInput_AllReadsCurrentAmountAndXAffordability) { // All은 확
     sp=1000;CHECK(ConfirmSendMoney(2,"700\n999",h)==1 && sp==300 && wallet==1934);CHECK(ConfirmSendMoney(2,"301",h)==1 && sp==300);
 }
 
+// 확인 단추의 실제 이름→큐→실행과 AI/연결 Player의 전액·빈 잔액·소수점 경계를 검사한다.
+TEST_CASE(SendMoneyInput_AllAiAndConnectedBoundaryMatrix) {
+    // 각 잔액은 별도 송금이며 연결 Player는 실제 11바이트 송신 요청까지만 관측한다.
+    for (const auto flags:{0x20U,1U}) {
+        // 0과 1 미만도 원본처럼 금액0의 이전을 요청하며 소수 부분은 남는다.
+        for (const float initial:{0.0F,0.75F,1.0F,775.0F,1234.75F}) {
+            float balance=initial;std::int32_t credited{};std::size_t sends{},wallets{};SendMoneyHooks hooks; // 사례별 현재 경제와 외부 요청 수다.
+            hooks.money=[&] { return balance; };hooks.canAfford=[&](float amount) { return amount<=balance; };hooks.flags=[&](auto owner) { CHECK(owner==2);return flags; };
+            hooks.local=[] { return 1U; };hooks.addLocal=[&](float delta) { balance+=delta; };
+            hooks.addOwner=[&](auto owner,float delta) { CHECK(owner==1);balance+=delta; };
+            hooks.wallet=[&](auto owner,auto amount) { CHECK(owner==2);credited=amount;++wallets; };
+            hooks.send=[&](std::span<const std::uint8_t> bytes) {
+                CHECK(bytes.size()==11 && bytes[0]==1 && bytes[1]==0x6c && bytes[2]==11 && bytes[4]==2 && bytes[5]==1 && bytes[6]==0);
+                std::uint32_t value{}; // 실제 패킷의 signed 금액 DWORD다.
+                // 낮은 바이트부터 네 칸을 읽어 외부 송금 요청 금액을 검증한다.
+                for (std::size_t index=0;index<4;++index) value|=std::uint32_t(bytes[7+index])<<(index*8);
+                credited=std::bit_cast<std::int32_t>(value);++sends;
+            };
+            InputQueue queue;ScriptStringRing strings; // Tell Yes와 같은 이름표/일반 입력 큐다.
+            QueueScriptCommand("SendAllBucks,2",queue,strings,{SendMoneyScriptCode,{}});
+            const auto event=queue.Pop(false);CHECK(event.code==0x02000118U && event.y==2 && queue.Empty());
+            CHECK(DispatchSendMoneyInput(event,hooks));const auto amount=static_cast<std::int32_t>(initial); // 독립적인 정상 유한 금액 기대값이다.
+            CHECK(balance==initial-static_cast<float>(amount) && credited==amount);
+            CHECK(wallets==(flags==0x20U ? 1U:0U) && sends==(flags==1U ? 1U:0U));
+        }
+    }
+}
+
 TEST_CASE(SendMoneyInput_ReleaseAndUnrelatedNeedNoDevices) { // 뗌과 다른 입력은 월드/돈 장치를 요구하지 않는다.
     const std::array<std::pair<std::string_view,std::uint32_t>,6> names{{{"Send300Bucks",0x02000120U},{"Send700Bucks",0x02000108U},{"SendBucks",0x020000ecU},{"sEnDxBuCkS",0x02000100U},{"SendAllBucks2",0x0200012bU},{"SendAllBucks",0x02000118U}}}; // 독립 원본 이름표의 서로 다른 여섯 코드를 검사한다.
     for (const auto& [name,code]:names) { // 같은 parser/큐의 대상 보존과 실제 일반 입력의 뗌 관문을 함께 대조한다.
