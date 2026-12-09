@@ -3350,7 +3350,7 @@ public sealed partial class HostSession
                     AiPriests.Act(brain, new Sid(unchecked((ushort)number)));
                 },
                 Drops = token => AiDrops.Run(token),
-                Bridges = _ => throw new InvalidOperationException("AI 다리 행동 미연결(R6)"),
+                Bridges = token => AiBridgeStrategies.Update(token),
                 Carriers = brain => AiCarriers.Act(brain),
                 Economy = brain => AiEconomy.Reconcile(brain),
                 Money = owner => BitConverter.UInt32BitsToSingle(Sp.Get(owner)),
@@ -3364,6 +3364,7 @@ public sealed partial class HostSession
         _aiObjects = objects;
         _aiWorld = world;
         _aiStrategySetup = strategy;
+        BuildAiBridgesDevice(types, strategy, sid => (_aiGraph ?? throw new InvalidOperationException("AI 다리 그래프 미연결")).GraphFor(sid.Value));
         _aiRuntime = runtime;
         RawPostPop terrainPostPop = _terrainPostPop ?? throw new InvalidOperationException("AI 통지 지형 분배 미연결");
         terrainPostPop.BindPatchAiNotice((owner, sid, added) => objects.Notice(owner, sid, added));

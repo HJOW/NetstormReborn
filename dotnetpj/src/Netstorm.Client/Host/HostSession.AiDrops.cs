@@ -45,18 +45,12 @@ public sealed partial class HostSession
     /// <summary>현재 owner 기술 부모를 같은 Player 기록에서 읽는다. 원문 범위 밖은 거부한다.</summary>
     /// <param name="owner">조회할 소유자 번호다.</param>
     /// <returns>현재 기술 부모 SID 값이다.</returns>
-    /// <remarks>2026-12-10 1.963에서 R6-live2 배치 선택·전개 결선용으로 추가했다.
+    /// <remarks>2026-12-10 1.963에서 R6-live2 배치 선택·전개 결선용으로 추가했다. R6-live3에서 다리 본체와 공유한다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2886·2923·2933행의 technology 조립이다.</remarks>
     private uint AiDropTechnologyParent(uint owner)
     {
         RawPlayerWorld player = _livePlayerWorld ?? throw new InvalidOperationException("AI 배치 현재 기술부모 화신 미연결");
-        uint parent = player.Technology(unchecked((int)owner));
-        if (parent > 65535 || parent >= (uint)Pool.Capacity)
-        {
-            throw new ArgumentOutOfRangeException(nameof(owner), "AI 배치 현재 기술부모 SID 범위");
-        }
-
-        return parent;
+        return SharedAiTechnologyParent(player, Pool, owner);
     }
 
     /// <summary>같은 세션 풀·TYPE·기록·finder·프로세스·난수에 배치 선택·스캔·전개·배치 본체를 연결한다.</summary>
