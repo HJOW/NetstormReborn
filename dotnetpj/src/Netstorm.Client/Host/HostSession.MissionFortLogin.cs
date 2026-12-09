@@ -354,7 +354,10 @@ public sealed partial class HostSession
     /// <remarks>2026-12-08 1.922에서 R6 SL-9 (d) `Load` 하위 본체 진입용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 4352~4358행의 <c>RawCampaignSession::Load</c>다.
     /// 일반 전투의 <c>PrepareGeneralBattleModules</c>·Editor의 <c>WithEditorInstallUi</c>와 같은 호출자 공급 본문이며,
-    /// 미션 로그인 체인(선택→시작→Zone 설치) 뒤에만 실행한다. 단계는 8에 두며 상태 처리는 다음 묶음에서 잇는다.</remarks>
+    /// 미션 로그인 체인(선택→시작→Zone 설치) 뒤에만 실행한다. 단계는 8에 두며 상태 처리는 다음 묶음에서 잇는다.
+    /// 2026-12-10 1.959에서 R6 SL-9d3a용으로 바깥 적재 깊이를 둔다. 안쪽 요새 객체 로더가 성공·실패에 관계없이
+    /// 자신의 깊이를 되돌리므로, 바깥은 성공 때만 내리고 실패 때는 1로 두어 부분 적재를 표시한다
+    /// (cpppj `FortCoreDataLoad`의 바깥 깊이 잔류와 같은 관측이다). `FortObjectSettings.LoadingDepth`로 읽는다.</remarks>
     public void LoadMissionFortWorld(HostSessionLoadHooks hooks)
     {
         // 묶음·로그인·Zone 설치 계약이 어긋난 적재를 거부한다
@@ -369,7 +372,17 @@ public sealed partial class HostSession
             throw new InvalidOperationException("미션 로그인 Zone 설치 미완료");
         }
 
+        // Load와 같은 중복 계약이다. 거부된 재호출에서는 깊이를 바꾸지 않는다
+        if (NativeLoaded)
+        {
+            throw new InvalidOperationException("이미 공개된 세션 적재 중복");
+        }
+
+        // 바깥 적재 깊이를 올리고 성공 때만 내린다(실패의 부분 적재 표시)
+        FortObjectLoadState settings = FortObjectSettings;
+        settings.LoadingDepth++;
         Load(hooks);
+        settings.LoadingDepth--;
     }
 
     /// <summary>미션 선택·시작·Zone 설치·게임 모듈 적재를 한 번에 실행한다. 수송 연결·상태 처리는 호출자가 잇는다.</summary>

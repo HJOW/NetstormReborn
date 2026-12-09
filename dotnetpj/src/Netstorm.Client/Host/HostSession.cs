@@ -1382,6 +1382,14 @@ public sealed partial class HostSession
     /// <remarks>2026-11-12 0.467에서 추가했다. 미션 적재값(Mission=true·ChaffMode=true, Fort=false·Special=false·Version=0)을 둔다(cpppj RawCampaignSession.cpp 1093행 대응).</remarks>
     private FortObjectLoadState? _fortState;
 
+    /// <summary>로드/저장 양쪽의 같은 현재 판본과 범위를 빌린다.</summary>
+    /// <returns>같은 세션 fort 객체 로더가 공유하는 실제 작업 영역이다.</returns>
+    /// <remarks>2026-12-10 1.959에서 R6 SL-9d3a 미션 로그인 객체 stream 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.h</c> 591행의 <c>FortObjectSettings</c>
+    /// (<c>impl_-&gt;objectState</c> 반환)다. <c>LoadingDepth</c>는 미션 로그인 적재의 바깥 중첩(성공 0·실패 1)을 읽는다.
+    /// 사용법: 요새 객체 장치가 연결된 실제 세션에서 로그인 적재 전후의 깊이를 조회한다. 미연결 세션에서는 거부한다.</remarks>
+    public FortObjectLoadState FortObjectSettings => _fortState ?? throw new InvalidOperationException("요새 객체 장치 미연결");
+
     /// <summary>요새 객체 적재의 세션 소유 로더다. BuildFortObjectDevices로 연결하기 전에는 null이다.</summary>
     /// <remarks>2026-11-12 0.467에서 추가했다. Load(fort, 칸) 한 호출이 전체 20개 Terr+Chaff를 적재한다.</remarks>
     private RawFortObjectLoad? _fortLoader;
