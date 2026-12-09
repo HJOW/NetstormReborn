@@ -723,6 +723,9 @@ public sealed partial class ClientHostGame : Game
             List<SquidDisplayShape> popShapes = assets.Shapes;
             // 첫 메뉴 전에 준비한 장기 TYPE/Frame/SHP를 미션 공장과 공간 장치도 그대로 빌린다.
             session.BuildTerrainPopDevices(storage.Types, popShapes, storage.FactoryExecutor(), storage.Hash, storage.Spots);
+            // 공유 프레임을 쓰는 실제 Game 경로는 FillWorldFrames를 부를 수 없으므로 정의만 먼저 빌린다.
+            // 2026-12-10 1.966에서 R6-live4b 회귀 수정용으로 추가했다.
+            session.BindWorldTypeDefinitions(worldDefinitions);
             // 요새 객체 적재 장치. 지형 Pop과 같은 해시·spots·표시를 공유한다(cpppj RawCampaignWorldRuntime, 0.467).
             // 공장·실행기 일원화(0.597·0.599): 두 장치의 생성 공장과 건물 공간을 저장소 실행기로 통일한다. 표는 0.596에서 저장소에 넣었다.
             // 건물 공간의 섬 타입은 세션 지형 값으로 맞춘다(HasIsland 판정에 쓴다).

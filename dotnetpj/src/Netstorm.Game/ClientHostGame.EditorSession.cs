@@ -56,6 +56,9 @@ public sealed partial class ClientHostGame
             if (battle is not null) CopyNativeBattleHandle(battle);
             session.BuildTerrainPopDevices(storage.Types, assets.Shapes, storage.FactoryExecutor(), storage.Hash, storage.Spots);
             storage.BuildingSpaceState.IslandType = session.TerrainGlobals.IslandType;
+            // 공유 프레임을 쓰는 실제 Game 경로는 FillWorldFrames를 부를 수 없으므로 정의만 먼저 빌린다.
+            // 2026-12-10 1.966에서 R6-live4b 회귀 수정용으로 추가했다.
+            session.BindWorldTypeDefinitions(assets.Definitions);
             session.BuildFortObjectDevices(storage.Types, assets.Frames, storage.FactoryExecutor(), storage.BuildingExecutor(),
                 battle is null ? null : new FortObjectLoadState(_stateResources.Templates.SerializationGlobals)
                 {

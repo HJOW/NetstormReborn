@@ -3981,6 +3981,20 @@ public sealed partial class HostSession
         _worldTypeDefinitions = definitions;
     }
 
+    /// <summary>빌린 프레임 표를 쓰는 실제 Game 경로에서 에너지 요구 결선용 자산 정의만 빌린다.</summary>
+    /// <param name="definitions">로딩 순서와 같은 타입 정의 목록이다.</param>
+    /// <remarks>2026-12-10 1.966에서 R6-live4b 회귀 수정용으로 추가했다. 근거: 1.963에서 `BuildAiDropsDevice`가 `_worldTypeDefinitions`를 요구하게 됐으나 실제 Game 세 경로(`EditorSession`·`MetaWorld`·미션 월드)는 공유 프레임이라 `FillWorldFrames`를 부를 수 없어 46건이 실패했다. 프레임 표는 건드리지 않고 정의만 보관한다.</remarks>
+    public void BindWorldTypeDefinitions(IReadOnlyList<RiftTypeDefinition> definitions)
+    {
+        ArgumentNullException.ThrowIfNull(definitions);
+        if (_worldTypeDefinitions is not null && !ReferenceEquals(_worldTypeDefinitions, definitions))
+        {
+            throw new InvalidOperationException("세션 자산 정의 중복 바인딩");
+        }
+
+        _worldTypeDefinitions = definitions;
+    }
+
     /// <summary>월드 적재의 로딩 깊이 공유 값이다. Territory·Money·Meta가 함께 읽고 쓴다.</summary>
     /// <remarks>2026-11-12 0.437에서 월드 적재 드라이런용으로 추가했다. 실제 값 경로는 시작 흐름 단위에서 잇는다.</remarks>
     private uint _worldLoadingDepth { get => _islandLoadingDepth.Value; set => _islandLoadingDepth.Value = value; }

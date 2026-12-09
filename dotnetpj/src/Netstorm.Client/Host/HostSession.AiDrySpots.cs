@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.Text;
 using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Host;
@@ -13,7 +14,8 @@ public sealed partial class HostSession
     public RawAiDrySpots AiDrySpots => _aiDrySpots ?? throw new InvalidOperationException("AI 부족 좌표 미연결");
 
     /// <summary>에너지 승인과 로그 장치를 부족 좌표 하위에 연결한다.</summary>
-    /// <remarks>2026-11-25 R4-5b 부족 좌표 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 2899~2900행의 dry 갈고리 조립과 2937~2938행의 frameHooks다. 에너지 승인(004734d0)은 별도 공급 장치(R6)가 필요해 명시 거부한다.</remarks>
+    /// <remarks>2026-11-25 R4-5b 부족 좌표 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 2899~2900행의 dry 갈고리 조립과 2937~2938행의 frameHooks다.
+    /// 2026-12-10 1.966에서 R6-live4b 에너지 승인(004734d0)을 같은 실제 공급 본체에 연결했다. 원문은 공급 문자열(text)에 수집 결과를 덧붙이고 DWORD로 성공을 돌려준다.</remarks>
     private void BuildAiDrySpotsDevice()
     {
         if (_aiDrySpots is not null)
@@ -23,7 +25,12 @@ public sealed partial class HostSession
 
         _aiDrySpots = new RawAiDrySpots(AiBrainMemory, Pool, new AiDrySpotHooks
         {
-            Energy = (_, _, _, _, _) => throw new InvalidOperationException("AI 부족 좌표 에너지 승인 미연결(R6): 004734d0"),
+            Energy = (text, x, y, type, owner) =>
+            {
+                uint result = EnergySupply.Evaluate(x, y, type, owner, out string output);
+                text.Append(output);
+                return result;
+            },
             Log = (brain, fake) => LogAiDrySpotNote(brain, Gameplay.AiDebug.Word(0x52f3dc), fake),
         });
     }

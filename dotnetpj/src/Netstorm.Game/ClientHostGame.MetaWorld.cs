@@ -46,6 +46,9 @@ public sealed partial class ClientHostGame
                 sharedTemplates: _stateResources.Templates, sharedWorldFrames: assets.Frames, sharedSurface: _surfaceGlobals, sharedConstruction: _surfaceGlobals.Construction);
             // 메타 객체의 실제 공장·지형·가상 삭제와 현재 표면을 같은 Session에 연결한다.
             session.BuildTerrainPopDevices(storage.Types, assets.Shapes, storage.FactoryExecutor(), storage.Hash, storage.Spots);
+            // 공유 프레임을 쓰는 실제 Game 경로는 FillWorldFrames를 부를 수 없으므로 정의만 먼저 빌린다.
+            // 2026-12-10 1.966에서 R6-live4b 회귀 수정용으로 추가했다.
+            session.BindWorldTypeDefinitions(assets.Definitions);
             session.BuildFortObjectDevices(storage.Types, assets.Frames); session.BuildWorldGraphDevices(storage.Types);
             session.BuildIslandPostPopDevices(storage.Types, assets.Frames); session.BuildPriestWorldDevices();
             session.PrepareNativeStatePlayerLinks();

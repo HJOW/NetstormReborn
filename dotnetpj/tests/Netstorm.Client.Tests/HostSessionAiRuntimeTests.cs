@@ -252,9 +252,10 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
-    /// <summary>미연결 에너지 승인에 닿으면 원문 순서대로 명시 거부한다.</summary>
+    /// <summary>부족 좌표 스캔은 실제 공급 본체로 에너지를 승인하고 명시 거부 없이 0을 돌려준다.</summary>
+    /// <remarks>공급원이 비어 요구가 비면 성공해도 TYPE 0이라 0을 돌려주고, 요구가 있으면 실패로 0을 돌려준다. 두 경우 모두 명시 거부와 진단이 없다.</remarks>
     [Fact]
-    public void DrySpotsMissingEnergyThrowsExplicit()
+    public void DrySpotsEnergyUsesRealSupplyWithoutThrow()
     {
         (HostSession session, _) = BuildScene();
         uint brain = PrepareBrain(session, 2);
@@ -263,8 +264,9 @@ public sealed class HostSessionAiRuntimeTests
         Put(session.AiBrainMemory.Bytes(brain), 0xae0, 1u);
         Put(session.AiBrainMemory.Bytes(brain), 0xae8, 0u);
         Put(session.AiBrainMemory.Bytes(brain), 0xaec, 2u);
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.RecheckAiDrySpots(2));
-        Assert.Contains("미연결(R6)", error.Message);
+        Assert.Equal(0u, session.RecheckAiDrySpots(2));
+        Assert.Empty(session.AiRuntimeLogs);
+        Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
     /// <summary>b00이 꺼진 부족 좌표 통지는 로그를 남기지 않고 켜지면 종류·주인·가짜 여부를 남긴다.</summary>
