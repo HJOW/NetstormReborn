@@ -57,7 +57,7 @@ public sealed partial class HostSession
     /// <param name="graph">같은 실제 그래프 조회다.</param>
     /// <remarks>2026-12-10 1.963에서 R6-live3 다리 본체 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2898~2899·2918·2920·2932~2942행의 후보·검색·계획·전략 조립이다.
-    /// 자원 선택·귀환·재분류·경로 전진·연장은 후속 live 묶음에서 잇는다.</remarks>
+    /// 2026-12-10 1.977에서 R6-live4c10 자원 선택 결선으로 귀환·재분류·선택을 실제 자원 선택에 연결했다. 경로 전진·연장은 R6에서 잇는다.</remarks>
     private void BuildAiBridgesDevice(IReadOnlyList<OriginalTypeRecord> types, RawAiStrategySetup strategy, Func<Sid, uint> graph)
     {
         if (_aiBridgeStrategies is not null)
@@ -99,9 +99,9 @@ public sealed partial class HostSession
                 },
                 Connected = (token, sid) => planning.Connected(token, sid),
                 Delay = token => planning.DelayRetry(token),
-                Home = _ => throw new InvalidOperationException("AI 다리 귀환 미연결(R6)"),
-                Reclassify = _ => throw new InvalidOperationException("AI 다리 재분류 미연결(R6)"),
-                Select = (_, _, _, _) => throw new InvalidOperationException("AI 다리 자원 선택 미연결(R6)"),
+                Home = token => AiResourceChoice.HomeCenter(token),
+                Reclassify = token => AiResourceChoice.ReclassifyDisconnected(token),
+                Select = (token, point, excluded, required) => AiResourceChoice.Select(token, 0x348, point, excluded, required),
                 RandomStart = (token, bounds) => planning.RandomStart(token, bounds),
                 Advance = (_, _) => throw new InvalidOperationException("AI 다리 경로 전진 미연결(R6)"),
                 Extend = (_, _, _) => throw new InvalidOperationException("AI 다리 경로 연장 미연결(R6)"),

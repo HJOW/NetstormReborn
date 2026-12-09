@@ -516,6 +516,33 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
+    /// <summary>자원 선택은 신전이 없으면 본체 원문 좌표를 그대로 돌려준다.</summary>
+    /// <remarks>2026-12-10 1.977에서 R6-live4c10 다리 자원 선택 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2935행의 다리 <c>home</c> 갈래다.</remarks>
+    [Fact]
+    public void ResourceChoiceHomeCenterWithoutTempleReturnsRawCoords()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBrain(session, 1);
+        Put(session.AiBrainMemory.Bytes(brain), 0x294, 0u);
+        RawPathPoint center = session.AiResourceChoice.HomeCenter(brain);
+        Assert.Equal(0f, center.X);
+        Assert.Equal(0f, center.Y);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>자원 선택은 빈 간헐천 목록에서 0을 고른다.</summary>
+    /// <remarks>2026-12-10 1.977에서 R6-live4c10 다리 자원 선택 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2935행의 다리 <c>select</c> 갈래다(0x348 목록).</remarks>
+    [Fact]
+    public void ResourceChoiceSelectWithEmptyListReturnsZero()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBrain(session, 1);
+        Assert.Equal(0, session.AiResourceChoice.Select(brain, 0x348, new RawPathPoint(10f, 20f), 0u, 0u).Value);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
     /// <summary>brain이 없으면 SP 초기화·난수 소비 없이 돌아가고 범위 밖 소유자는 거부한다.</summary>
     [Fact]
     public void EconomyWithoutBrainPreservesRandomAndRejectsInvalidOwner()
