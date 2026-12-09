@@ -72,7 +72,7 @@ public sealed class HostSessionAiDropsTests
         return sid;
     }
 
-    /// <summary>배치 본체·선택·스캔·전개·탐색이 모두 연결된다.</summary>
+    /// <summary>배치 본체·선택·스캔·전개·탐색·표적·평가가 모두 연결된다.</summary>
     [Fact]
     public void AiDropsDevicesAreBuilt()
     {
@@ -82,6 +82,8 @@ public sealed class HostSessionAiDropsTests
         Assert.NotNull(session.AiDropScan);
         Assert.NotNull(session.AiDeployment);
         Assert.NotNull(session.AiBuildSearch);
+        Assert.NotNull(session.AiDropTargets);
+        Assert.NotNull(session.AiDropEvaluation);
     }
 
     /// <summary>스캔 빈자리 검사는 실제 배치 탐색에 위임하고 명시 거부 없이 결과를 돌려준다.</summary>
@@ -100,6 +102,36 @@ public sealed class HostSessionAiDropsTests
         }
 
         Assert.True(session.AiBuildSearch.FreeFootprint(zeroType, 10, 10));
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>스캔 후보 평가는 실제 배치 평가에 위임하고 배치 불가 좌표에서 거짓으로 끝난다.</summary>
+    /// <remarks>2026-12-10 1.968에서 R6-live4c2 스캔 후보 평가 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2985행의 스캔 <c>consider</c>가 평가 <c>ConsiderStored</c>를 부른다.
+    /// 화면 밖 좌표는 실제 배치 파이프라인이 거부하므로 평가·공급·부족 좌표를 호출하지 않고 거짓을 돌려준다.</remarks>
+    [Fact]
+    public void DropScanConsiderDelegatesToEvaluation()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        uint brain = PrepareBrain(session, 1);
+        uint supplyType = 0u;
+        for (uint candidate = 0; candidate < (uint)types.Count; candidate++)
+        {
+            if ((types[(int)candidate].Flags2 & 0x800u) != 0)
+            {
+                supplyType = candidate;
+                break;
+            }
+        }
+
+        Assert.NotEqual(0u, supplyType);
+        // 화면 밖 좌표는 실제 배치 파이프라인이 거부하므로 저장 점수 갈래도 거짓으로 끝난다.
+        byte[] body = session.AiBrainMemory.Bytes(brain);
+        Put(body, 0x260, 1u);
+        Put(body, 0x3e8, 0u);
+        var storedBest = new RawPathPoint();
+        var storedTarget = new Sid(0);
+        Assert.False(session.AiDropEvaluation.ConsiderStored(brain, supplyType, new RawPathPoint(-10000f, -10000f), 0, ref storedBest, ref storedTarget));
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
