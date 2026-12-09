@@ -2956,3 +2956,4 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiDropE
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiFakeDrySpots.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBuildChoice.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiResourceChoice.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
+cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiMovement.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port

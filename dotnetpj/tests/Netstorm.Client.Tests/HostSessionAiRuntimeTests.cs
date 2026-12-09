@@ -72,6 +72,8 @@ public sealed class HostSessionAiRuntimeTests
         Assert.NotNull(session.AiPriests);
         Assert.NotNull(session.AiWallet);
         Assert.NotNull(session.AiBuildChoice);
+        Assert.NotNull(session.AiResourceChoice);
+        Assert.NotNull(session.AiMovement);
         Assert.Same(session.Sp, session.AiEconomy.Store);
         Assert.Same(session.Pool, session.AiFactories.Pool);
     }
@@ -326,9 +328,10 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x6d0, 4)));
     }
 
-    /// <summary>정지 운반자에 닿으면 원문 순서대로 경로 조회를 명시 거부하고 그 앞 효과만 둔다.</summary>
+    /// <summary>정지 운반자에 닿으면 원문 순서대로 참여 상태를 명시 거부하고 그 앞 효과만 둔다.</summary>
+    /// <remarks>2026-12-10 1.975에서 R6-live4c8 이동 결선용으로 갱신했다. 경로 조회는 실제 이동에 위임되어 0을 돌려주고 다음 관문인 참여 상태에서 멈춘다.</remarks>
     [Fact]
-    public void CarriersMissingPathThrowsExplicitly()
+    public void CarriersMissingEnemyAvailableThrowsExplicitly()
     {
         (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
         uint brain = PrepareBrain(session, 2);
@@ -337,8 +340,13 @@ public sealed class HostSessionAiRuntimeTests
         session.Pool.AllocatedBytes(carrier)[10] = 1;
         types[1].Flags2 &= ~0x200000u;
         WriteBrainList(session, brain, 0x2dc, [unchecked((uint)carrier)]);
+        int enemy = session.Pool.Allocate(Netstorm.Core.Simulation.SidAllocation.Client);
+        session.Pool.AllocatedBytes(enemy).Clear();
+        Put(session.AiBrainMemory.Bytes(brain), 0x248, 0x100u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x388, 10u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2a0, unchecked((uint)enemy));
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiCarriers(2));
-        Assert.Contains("미연결(R6)", error.Message);
+        Assert.Contains("참여 상태 미연결", error.Message);
         Assert.Empty(session.AiRuntimeLogs);
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
@@ -382,9 +390,10 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
-    /// <summary>살아 있는 사제에 닿으면 실제 HP·예약 판정을 지나 경로 조회를 명시 거부한다.</summary>
+    /// <summary>살아 있는 사제에 닿으면 실제 HP·예약·경로 판정을 지나 신전 없음 귀환 없이 끝난다.</summary>
+    /// <remarks>2026-12-10 1.975에서 R6-live4c8 이동 결선용으로 갱신했다. 경로 조회는 실제 이동에 위임되어 0을 돌려주고 신전 없음·지갑 부족 분기에서 조용히 끝난다.</remarks>
     [Fact]
-    public void PriestsMissingPathThrowsExplicitly()
+    public void PriestsPathDelegatesToMovementAndFinishes()
     {
         (HostSession session, _) = BuildScene();
         PrepareBrain(session, 2);
@@ -392,9 +401,33 @@ public sealed class HostSessionAiRuntimeTests
         session.Pool.AllocatedBytes(priest).Clear();
         session.Pool.AllocatedBytes(priest)[10] = 1;
         Put(session.Pool.AllocatedBytes(priest), 26, 0x7FFFFFFFu);
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiPriest(2, unchecked((ushort)priest)));
-        Assert.Contains("미연결(R6)", error.Message);
+        Assert.True(session.ManageAiPriest(2, unchecked((ushort)priest)));
         Assert.Empty(session.AiRuntimeLogs);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>이동 본체는 움직임 없는 운반자의 경로를 빈 SID로 돌려준다.</summary>
+    /// <remarks>2026-12-10 1.975에서 R6-live4c8 이동 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2960~2965행의 이동 조립이다.
+    /// 종속 조회에 걸리지 않으면 0이며 진단이 없다.</remarks>
+    [Fact]
+    public void MovementFormWithoutMovementReturnsZero()
+    {
+        (HostSession session, _) = BuildScene();
+        int actor = session.Pool.Allocate(Netstorm.Core.Simulation.SidAllocation.Client);
+        session.Pool.AllocatedBytes(actor).Clear();
+        session.Pool.AllocatedBytes(actor)[10] = 1;
+        Assert.Equal(0, session.AiMovement.MovementForm(new Sid(unchecked((ushort)actor))).Value);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>이동 본체는 SID 0 정지를 조용히 끝낸다.</summary>
+    /// <remarks>2026-12-10 1.975에서 R6-live4c8 이동 결선용으로 추가했다.</remarks>
+    [Fact]
+    public void MovementStopWithZeroSidDoesNothing()
+    {
+        (HostSession session, _) = BuildScene();
+        session.AiMovement.Stop(new Sid(0));
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
