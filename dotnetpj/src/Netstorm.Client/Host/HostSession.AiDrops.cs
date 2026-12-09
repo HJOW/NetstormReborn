@@ -59,9 +59,10 @@ public sealed partial class HostSession
     /// <param name="destroy">같은 실제 파괴 효과다.</param>
     /// <remarks>2026-12-10 1.963에서 R6-live2 배치 본체 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2985~2998행의 dropScan·dropTargets 제외 선택·스캔·배치 조립이다.
-    /// 송신·로컬 배치는 각각 R11·R6에서 잇고, 가짜 부족은 후속 live 묶음에서 잇는다.
+    /// 송신·로컬 배치는 각각 R11·R6에서 잇는다.
     /// 2026-12-10 1.967에서 R6-live4c 스캔 빈자리 결선으로 빈자리 검사를 실제 배치 탐색에 연결했다.
-    /// 2026-12-10 1.968에서 R6-live4c2 스캔 후보 평가 결선으로 후보 승인을 실제 배치 평가에 연결했다.</remarks>
+    /// 2026-12-10 1.968에서 R6-live4c2 스캔 후보 평가 결선으로 후보 승인을 실제 배치 평가에 연결했다.
+    /// 2026-12-10 1.969에서 R6-live4c3 가짜 부족 결선으로 가짜 갱신을 실제 가짜 부족 본체에 연결했다.</remarks>
     private void BuildAiDropsDevice(IReadOnlyList<OriginalTypeRecord> types, RawAiStrategySetup strategy, Action<int, uint> destroy)
     {
         if (_aiDrops is not null)
@@ -174,7 +175,7 @@ public sealed partial class HostSession
                 CanAfford = (token, type) => deployment.CanAfford(token, type),
                 MayPlace = query => MayPlaceMissionFortGameplay(query),
                 Deploy = (token, type, point, argument, direction) => deployment.Place(token, type, point.X, point.Y, argument, direction),
-                Fake = _ => throw new InvalidOperationException("AI 배치 가짜 부족 미연결(R6)"),
+                Fake = token => AiFakeDrySpots.Extend(token),
                 Seed = token => AiDrySpots.Seed(token, Game),
                 Remove = (brain, index) => scan.Remove(brain, index),
                 Assertion = (text, line) => _aiRuntimeDiagnostics.Add("drops:" + line + ":" + text),

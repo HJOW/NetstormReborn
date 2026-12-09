@@ -1,0 +1,73 @@
+using Netstorm.Core.Original;
+
+namespace Netstorm.Client.Host;
+
+// AI 가짜 부족 좌표 탐색·갱신을 같은 실제 본체·지도·부족 좌표에 연결한다.
+public sealed partial class HostSession
+{
+    /// <summary>같은 실제 풀·경계·지도에 가짜 좌표 양방향 탐색을 빌리는 본체다.</summary>
+    private RawAiDryGeometry? _aiDryGeometry;
+
+    /// <summary>조립한 가짜 좌표 탐색 본체를 빌려준다. 조립 전에는 명시 오류다.</summary>
+    public RawAiDryGeometry AiDryGeometry => _aiDryGeometry ?? throw new InvalidOperationException("AI 가짜 좌표 탐색 미연결");
+
+    /// <summary>같은 실제 본체·공급 시설·부족 좌표에 가짜 부족 갱신을 빌리는 본체다.</summary>
+    private RawAiFakeDrySpots? _aiFakeDrySpots;
+
+    /// <summary>조립한 가짜 부족 갱신 본체를 빌려준다. 조립 전에는 명시 오류다.</summary>
+    public RawAiFakeDrySpots AiFakeDrySpots => _aiFakeDrySpots ?? throw new InvalidOperationException("AI 가짜 부족 미연결");
+
+    /// <summary>같은 실제 지도·부족 좌표·평가 거리에 가짜 탐색·갱신 본체를 연결한다.</summary>
+    /// <remarks>2026-12-10 1.969에서 R6-live4c3 가짜 부족 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2992~2994행의 탐색·가짜 조립이다.
+    /// 탐색 표식 생성·WORD·Pop·삭제의 실제 월드 수명은 R6 후속에서 잇는다(디버그 29가 꺼진 검사 경로에서는 호출하지 않음).
+    /// 가짜 갱신의 점수· QED 중심·후보·추가·제거·seed·표식·로그는 실제 장치에 잇는다.</remarks>
+    private void BuildAiFakeDrySpotsDevice()
+    {
+        if (_aiDryGeometry is not null || _aiFakeDrySpots is not null)
+        {
+            throw new InvalidOperationException("AI 가짜 부족 장치 중복 연결");
+        }
+
+        RawSquidHash hash = _terrainHash ?? throw new InvalidOperationException("AI 가짜 좌표 지형 해시 미연결");
+        var geometry = new RawAiDryGeometry(Pool,
+            new AiDryGeometryGlobals
+            {
+                Bounds = () => new AiBuildSearchBounds(10, 10, 246, 246),
+                Debug = () => Gameplay.AiDebug.Word(0x52f3dc),
+                MarkerType = () => 104u,
+            },
+            new AiDryGeometryHooks
+            {
+                Surface = (x, y) => hash.Cell(0, x, y),
+                Create = (_, _) => throw new InvalidOperationException("AI 가짜 표식 생성 미연결(R6): 월드 생성"),
+                Word = (_, _) => throw new InvalidOperationException("AI 가짜 표식 WORD 미연결(R6): 월드 통지"),
+                Pop = (_, _, _) => throw new InvalidOperationException("AI 가짜 표식 Pop 미연결(R6): 월드 배치"),
+                Destroy = (_, _) => throw new InvalidOperationException("AI 가짜 표식 삭제 미연결(R6): 월드 삭제"),
+            });
+        var fake = new RawAiFakeDrySpots(AiBrainMemory, Pool,
+            new AiFakeDryGlobals
+            {
+                ManaRadius = () => Gameplay.ManaRadius,
+                MapLimit = () => Gameplay.WorldCells.Value,
+                Debug = () => Gameplay.AiDebug.Word(0x52f3dc),
+            },
+            new AiFakeDryHooks
+            {
+                Score = (token, point, ref dryIndex) => AiDropEvaluation.DryDistance(token, point, ref dryIndex),
+                Center = sid =>
+                {
+                    float[] point = AiFootCenter(unchecked((int)sid.Value));
+                    return new RawPathPoint(point[0], point[1]);
+                },
+                Candidate = (source, target) => geometry.Candidate(source, target),
+                Add = (token, point, type) => AiDrySpots.Add(token, point.X, point.Y, type),
+                Remove = (token, index) => AiDrySpots.Remove(token, index),
+                Seed = token => AiDrySpots.Seed(token, Game),
+                Mark = point => geometry.Mark(point),
+                Log = (token, action, x, y) => _aiRuntimeLogs.Add(token + ":fakedry:" + action + ":" + x + "," + y),
+            });
+        _aiDryGeometry = geometry;
+        _aiFakeDrySpots = fake;
+    }
+}

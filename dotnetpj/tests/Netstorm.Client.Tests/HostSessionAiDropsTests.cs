@@ -72,7 +72,7 @@ public sealed class HostSessionAiDropsTests
         return sid;
     }
 
-    /// <summary>배치 본체·선택·스캔·전개·탐색·표적·평가가 모두 연결된다.</summary>
+    /// <summary>배치 본체·선택·스캔·전개·탐색·표적·평가·가짜가 모두 연결된다.</summary>
     [Fact]
     public void AiDropsDevicesAreBuilt()
     {
@@ -84,6 +84,8 @@ public sealed class HostSessionAiDropsTests
         Assert.NotNull(session.AiBuildSearch);
         Assert.NotNull(session.AiDropTargets);
         Assert.NotNull(session.AiDropEvaluation);
+        Assert.NotNull(session.AiDryGeometry);
+        Assert.NotNull(session.AiFakeDrySpots);
     }
 
     /// <summary>스캔 빈자리 검사는 실제 배치 탐색에 위임하고 명시 거부 없이 결과를 돌려준다.</summary>
@@ -146,6 +148,53 @@ public sealed class HostSessionAiDropsTests
         session.AiDrops.Run(brain);
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x3e0, 4)));
         Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x3f0, 4)));
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>후보 없는 공급 본체는 가짜 부족 갱신을 거쳐 성공으로 끝난다.</summary>
+    /// <remarks>2026-12-10 1.969에서 R6-live4c3 가짜 부족 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2997행의 배치 <c>fake</c>가 가짜 부족 <c>Extend</c>를 부른다.
+    /// 신전이 없어 조기 복귀하므로 표식 월드 수명을 호출하지 않고 명시 거부 없이 0x3f0을 세운다.</remarks>
+    [Fact]
+    public void DropsFakeWithEmptyCandidatesReachesRealExtend()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        session.MissionPlayer.PlayerKnown = 1u;
+        session.MissionPlayer.BattleOwner = 1u;
+        uint supplyType = 0u;
+        for (uint candidate = 0; candidate < (uint)types.Count; candidate++)
+        {
+            if ((types[(int)candidate].Flags2 & 0x800u) != 0)
+            {
+                supplyType = candidate;
+                break;
+            }
+        }
+
+        Assert.NotEqual(0u, supplyType);
+        uint brain = PrepareBrain(session, 1);
+        byte[] body = session.AiBrainMemory.Bytes(brain);
+        int technology = EmptySlot(session, 0);
+        int contained = new RawSquidFactory(session.Pool, types).CreateContained(2u);
+        Span<byte> raw = session.Pool.AllocatedBytes(contained);
+        raw[18] = (byte)supplyType;
+        raw[20] = 8;
+        BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(technology).Slice(6, 2), (ushort)contained);
+        Put(session.PlayerRecords, 1 * 180 + 0x9c, (uint)technology);
+        Put(body, 0x260, 1u);
+        Put(body, 0x3e0, supplyType);
+        Put(body, 0x280, supplyType);
+        Put(body, 0x2d8, 1000000u);
+        Put(body, 0x570, 0u);
+        Put(body, 0x3ec, 1u);
+        Put(body, 0xb00, 1u);
+        Put(body, 0x3f0, 0u);
+        Put(body, 0xadc, 10u);
+        Put(body, 0xae0, 0u);
+        Put(body, 0x2fc, 0u);
+        Put(body, 0x294, 0u);
+        session.AiDrops.Run(brain);
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(0x3f0, 4)));
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
