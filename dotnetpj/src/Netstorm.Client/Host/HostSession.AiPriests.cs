@@ -13,7 +13,8 @@ public sealed partial class HostSession
 
     /// <summary>같은 HP/수집자/예약/의식 장치를 사제 하위 열일곱 갈고리에 연결한다.</summary>
     /// <param name="processes">같은 실제 장기 프로세스 Host다. 전략 조립과 같은 저장소를 빌린다.</param>
-    /// <remarks>2026-11-25 R4-5b 사제 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 3005~3008행의 priest 갈고리 조립과 2939행의 frameHooks다. 탐색·이동·건설 선택·자원 선택·제단·발자국·회수 명령의 실제 하위는 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-25 R4-5b 사제 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 3005~3008행의 priest 갈고리 조립과 2939행의 frameHooks다.
+    /// 2026-12-10 1.970에서 R6-live4c4 사제 탐색 결선으로 탐색·초기화를 실제 배치 탐색에 연결했다. 이동·건설 선택·자원 선택·제단·발자국·회수 명령의 실제 하위는 R6에서 잇는다.</remarks>
     private void BuildAiPriestDevice(SquidProcessHost processes)
     {
         if (_aiPriests is not null)
@@ -32,7 +33,7 @@ public sealed partial class HostSession
             },
             new AiPriestActionHooks
             {
-                Scan = (_, _) => throw new InvalidOperationException("AI 사제 탐색 미연결(R6): 탐색 본체"),
+                Scan = (token, budgeted) => AiBuildSearch.Scan(token, budgeted),
                 Vulnerable = sid => AiCollectors.Vulnerable(sid.Value),
                 Busy = actor => processes.FindEvent(actor.Value, 0x493) is not null,
                 Path = _ => throw new InvalidOperationException("AI 사제 경로 조회 미연결(R6): 이동 본체"),
@@ -45,7 +46,7 @@ public sealed partial class HostSession
                 Home = (_, _) => throw new InvalidOperationException("AI 사제 귀환 미연결(R6): 이동 본체"),
                 Collect = (_, _) => throw new InvalidOperationException("AI 사제 수집 미연결(R6): 자원 선택"),
                 Deploy = (token, type, point) => AiCollectors.DeployWithNotice(token, type, point.X, point.Y, 0, 0),
-                Begin = (_, _) => throw new InvalidOperationException("AI 사제 탐색 초기화 미연결(R6): 탐색 본체"),
+                Begin = (token, request) => AiBuildSearch.Initialize(token, request.Type, request.Bounds, request.Avoid, request.Owner),
                 Point = (_, _, _) => throw new InvalidOperationException("AI 사제 좌표 이동 미연결(R6): 이동 본체"),
                 EnemyLowFunds = _ => throw new InvalidOperationException("AI 사제 적 자금 조회 미연결(R6): 건설 선택"),
                 Salvage = _ => throw new InvalidOperationException("AI 사제 회수 요청 미연결(R6): 회수 명령"),

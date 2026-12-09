@@ -366,16 +366,16 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
-    /// <summary>기한 앞섬에 닿으면 원문 순서대로 탐색을 명시 거부한다.</summary>
+    /// <summary>기한 앞섬에 닿으면 원문 순서대로 실제 탐색에 위임하고 조용히 돌아간다.</summary>
+    /// <remarks>2026-12-10 1.970에서 R6-live4c4 사제 탐색 결선용으로 갱신했다. 탐색 본체 TYPE 0이면 실제 탐색이 조기 복귀하므로 명시 거부 없이 참을 돌려준다.</remarks>
     [Fact]
-    public void PriestsMissingScanThrowsExplicitly()
+    public void PriestsScanDelegatesToBuildSearch()
     {
         (HostSession session, _) = BuildScene();
         uint brain = PrepareBrain(session, 2);
         Put(session.AiBrainMemory.Bytes(brain), 0x5a4, 0u);
         Put(session.AiBrainMemory.Bytes(brain), 0x5a0, 1u);
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiPriest(2, 0));
-        Assert.Contains("미연결(R6)", error.Message);
+        Assert.True(session.ManageAiPriest(2, 0));
         Assert.Empty(session.AiRuntimeLogs);
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
