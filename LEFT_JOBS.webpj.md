@@ -8,6 +8,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.1 현재 값 (2026-12-09 E1873)
 
+**중단 작업 EL-9e3c1 추가 진행(2026-12-09, 미완료):** 작업 트리의 `elecpj/src/network/netstorm-lan-reconnect.js`는 감시와 복구 후보 선택을 조립하지만 아직 제품 프레임/입력에서 호출하지 않는다. 실제 Client의 판본·시각 계약 불일치, 감시 함수의 반환값 오용과 로그인 타이머 중복을 고쳤고, 테스트 장면을 일반 Fort부터 준비하도록 수정했다. 재접속 요청은 callback 중 재진입을 거부한다. 관련 집중·연관 검사 32/32, elecpj lint·port-map·boundaries·빌드 통과. 두 Client 연결 끊김 검사는 실제 TCP 및 저장 파일을 사용하지만 서버 인수는 주입한 관찰 장치까지 확인했을 뿐이다. 실제 인수·재접속 성공으로 판정하지 않는다.
+
+**이어 할 일:** `RawCampaignSession::TakeServerForState`에 해당하는 실제 Session State15 인수와 전송 수명을 구현·검증하고, 원격 요청의 대기실 반납·Zone 보존·`LoadLanBattleWorld` 게시와 중복 방지, 실패 Tell, 저장 삭제 시 세션 반납을 연결한다. 그 뒤 일반 입력의 `StateReconnect`/`ForceServerDeath`(수동 reload 구분 포함)와 입력 뒤 연결 감시 Poll에 연결하고, 한 프로세스 두 Client의 실제 끊김→재접속·상태 복구를 검증한다. 현재 `requestLanBattleReconnect`는 자동(false) 경로만 구현됐으며 인수 callback과 일부 UI 장치를 주입받는다. 이 작업은 EL-9e3c1을 완료한 것이 아니므로 체크를 열어 둔다. 실제 창 검사는 별도 EL-9e3c2다. 미커밋 파일은 위 모듈, `netstorm-network-client.js`, `lan-battle-reconnect.test.mjs`, `product-lan-recovery.test.mjs` 및 이 인계 문서다.
+
 **현재 위치 — E1873 마감:** 마지막 단위 E1873(2026-12-09)은 EL-9e3b3 재접속 요청 인계를 닫았다(Prepared 캡슐/routes의 reconnect·recovery 요청·next31 해석, 6/6, lint·대응표·경계·빌드 통과). 다음은 E1874 EL-9e3c1 제품 배선 → E1875 e3c2 실제 개발/배포 두 창(Yes 복귀 포함), 메타 Source(c1b)·메타 장면(EL-9d), 실제 두 창 Start·전투(EL-9e4)다. 원본/CD·기존 fixture·다른 채팅 변경 보존·push 금지를 유지한다. [E1873](docs/elecpj-battle-reconnect-request-1873-20261209.md) · [E1872](docs/elecpj-startup-recovery-read-1872-20261209.md) · [E1871](docs/elecpj-battle-reconnect-logic-1871-20261209.md) · [E1870](docs/elecpj-saved-state-delete-transaction-1870-20261209.md) · [E1869](docs/elecpj-battle-reconnect-save-hooks-1869-20261209.md) · [E1868](docs/elecpj-lan-recovery-owner-1868-20261209.md). 그 밖의 단위 문서는 2절 표와 [E1863 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1863) 0.1절에 있다.
 
 **2026-12-05~09 사용자 목표 재개(E1760~E1873):** 남은 작업을 단위별 구현·검증·문서·커밋으로 진행했다(E1852~E1854 번호는 쓰지 않음). 묶음별 범위는 2절 E1722 이후 행, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1863 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1863)부터 이어지는 날짜별 보관본에 있다.

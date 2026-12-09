@@ -1,0 +1,112 @@
+// CPP UberGump::PollConnectionHealth + RequestBattleReconnect(false)의 제품 조립을 옮긴다.
+// 끊김 감시→서버 장애 저장→재접속 읽기→후보 선택의 조립을 제공한다.
+// 제품 입력/Poll 연결·실제 서버 인수·대기실 종료·Zone 보존·World 게시·Yes 복귀는 아직 연결되지 않았다.
+// (2026-12-09: EL-9e3c1 진행 중)
+import { pollClientConnectionHealth } from '../../../webpj/www/core/client-connection-health.js';
+import { reconnectBattle } from './raw-battle-reconnect.js';
+import { ReconnectReadRejected, rejectColdReconnectTakeover, queueReconnectBattleWorld } from './raw-reconnect-request.js';
+
+// 선택된 실제 장치만 요구한다. 호출 전 상태를 되돌리지 않는다.
+function need(devices, name) {
+    if (!devices || typeof devices[name] !== 'function') throw new Error(`재접속 제품 장치 미연결:${name}`);
+    return devices[name];
+}
+
+// CPP RequestBattleReconnect(false)의 자동 재접속 상당이다. 끊긴 서버의 takeover 인계와 원격 후보 요청을 만든다.
+// app: 제품 앱(로컬/구독자/Player 전역 읽기). network: 제품 Client(복구 owner·전송·저장). world: 현재 전투 World|null.
+// savedState: { fileNames, device } — 결과별 삭제 거래용이며 fallthrough에서만 사용한다.
+// routes: 대기실 광고 경로(LanBattleRoutes)|null — 준비 캡슐 routes가 있으면 그것을 우선한다.
+// devices: { takeServerRun(world), closeAll(), setHandle(name), gamePort(), localSp(), checking(), assertion(expr, line),
+//   serialAlive(serial), tellNotRestart(), log(line), remoteSelected(owner, subscriber), modBattle }.
+//   takeServerRun/closeAll/setHandle/localSp/assertion/serialAlive/tellNotRestart는 호출된 갈래에서만 요구한다.
+//   checking은 없으면 거짓이며, log는 없으면 버리고, remoteSelected/modBattle은 없어도 된다.
+// 반환: { remote:false, rejected:false } (인계·일반 실패) | { remote:false, rejected:true, failure } (거절·복구) |
+//   { remote:true, rejected:false, request, next } (원격 요청 인계).
+export function requestLanBattleReconnect({ app, network, world, savedState = null, routes = null, devices = {} }) {
+    if (!app || !network) throw new TypeError('재접속 요청의 실제 앱/Client 누락');
+    if (world?.session().connectionCallbackActive()) throw new Error('재접속 요청의 callback 재진입');
+    const recovery = network.lanRecovery();
+    const local = app._clientLocal, subscriber = app._clientSubscriber, players = app._clientPlayers;
+    if (!local || !subscriber || !players) throw new TypeError('재접속 요청의 실제 로컬/구독자/Player 누락');
+    const state = local.state();
+    const beforeCurrent = state.current.slice();
+    const hooks = {
+        battleFinished: () => Boolean(world && world.session().battleFinished()),
+        closeAll: () => need(devices, 'closeAll')(),
+        readSaved: () => {
+            if (!network.hasRealLanRecovery()) { recovery.reject('missingNativeCheckpoint'); throw new ReconnectReadRejected('missingNativeCheckpoint'); }
+            const value = recovery.readSaved();
+            if (recovery.absent()) recovery.reject('missingNativeCheckpoint');
+            if (recovery.rejected()) throw new ReconnectReadRejected('readSaved 거부');
+            return value;
+        },
+        takeServer: () => {
+            const session = world?.session?.() ?? null;
+            const owns = Boolean(world) && Boolean(app._surfaceStorage.ownerMode.battle) && session !== null && session.localConnectionReady();
+            if (!owns) rejectColdReconnectTakeover(recovery);
+            if (!world) throw new Error('현재15 서버 인수의 실제 World 없음');
+            need(devices, 'takeServerRun')(world);
+        },
+        deleteSaved: () => {
+            recovery.clearPrepared();
+            if (!savedState) throw new Error('재접속 제품 장치 미연결:deleteSaved');
+            return network.deleteSavedStateCheckpoint(savedState.fileNames, savedState.device);
+        },
+        setHandle: (name) => need(devices, 'setHandle')(name),
+        gamePort: () => (typeof devices.gamePort === 'function' ? devices.gamePort() : network.client().gameplayGlobals().gameServerPort().value),
+        localSp: () => need(devices, 'localSp')(),
+        checking: () => (typeof devices.checking === 'function' ? devices.checking() : false),
+        assertion: (expression, line) => need(devices, 'assertion')(expression, line),
+        serialAlive: (serial) => need(devices, 'serialAlive')(serial),
+        tellNotRestart: () => need(devices, 'tellNotRestart')(),
+        log: (...args) => { if (typeof devices.log === 'function') devices.log(...args); },
+    };
+    let remoteSubscriber = null;
+    hooks.remoteSelected = (owner, subscriberId) => { remoteSubscriber = subscriberId; if (typeof devices.remoteSelected === 'function') devices.remoteSelected(owner, subscriberId); };
+    const globals = {
+        state: { current: state.current, next: state.next },
+        abortPending: local.abortPending().value,
+        scriptBreak: local.scriptBreak(),
+        sourceType: local.sourceType(),
+        mySubscriber: subscriber.mySubscriber(),
+        restoreOwner: local.restoreOwner().value,
+        restoreSubscriber: local.restoreSubscriber().value,
+        previousHandle: local.previousHandle(),
+        handle: subscriber.handle(),
+        noRestartSerial: local.noRestartSerial(),
+        players: () => players.records(),
+    };
+    let remote;
+    try {
+        remote = reconnectBattle(false, globals, hooks);
+    } catch (error) {
+        if (!(error instanceof ReconnectReadRejected)) throw error;
+        state.current.set(beforeCurrent);
+        state.next[0] = 0;
+        const failure = recovery.takeFailure();
+        return { remote: false, rejected: true, failure };
+    }
+    if (!remote) return { remote: false, rejected: false };
+    const { next, request } = queueReconnectBattleWorld({ prepared: recovery.prepared, routes, remoteSubscriber, next: state.next, handle: subscriber.handle(), modBattle: devices.modBattle ?? null });
+    recovery.clearPrepared();
+    return { remote: true, rejected: false, request, next };
+}
+
+// CPP UberGump::PollConnectionHealth의 제품 감시 상당이다. 끊기면 위 요청 조립까지 한 번에 수행한다.
+// world: 현재 전투 World|null. devices: 위 요청 조립의 장치와 감시 status(kind, player)를 함께 받는다.
+// 반환 { triggered, requested }: triggered가 거짓이면 requested는 null이며, 참이면 위 요청 결과가 든다.
+export function pollLanBattleReconnect({ app, network, world, devices = {}, savedState = null, routes = null }) {
+    if (!app || !network) throw new TypeError('연결 감시의 실제 앱/Client 누락');
+    const client = network.client();
+    // 공유 감시는 판본 함수와 프레임 시계를 요구하므로 제품 Client의 값과 같은 시계를 연결한다.
+    const healthClient = { ...client, edition: () => client.edition, time: () => network.time() };
+    const currentWorld = () => world;
+    let requested = null;
+    let triggered = false;
+    pollClientConnectionHealth(healthClient, currentWorld, {
+        status: devices.status,
+        saveServerFailure: () => { const current = world; if (!current) throw new Error('서버 장애 저장의 실제 World 없음'); current.session().saveServerFailure(); },
+        reconnect: () => { triggered = true; requested = requestLanBattleReconnect({ app, network, world, savedState, routes, devices }); },
+    });
+    return { triggered, requested };
+}

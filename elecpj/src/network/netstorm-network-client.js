@@ -67,6 +67,8 @@ export class NetstormNetworkClient {
     #live() { if(this.#disposed||this.#app._clientConnections!==this.#context.connections||this.#app._clientLocal!==this.#context.local||this.#app._clientChallenge!==this.#context.challenge)throw new Error('반납/교체한 자연 Client 네트워크'); }
     // 실제 현재 장기 조회 묶음이다. UI/전투 부모는 여기서 같은 Player/Core/표만 빌린다.
     client() { this.#live();return this.#client; }
+    // 같은 Client 시계의 현재 { wall, number }를 빌린다. 연결 감시의 프레임 벽시각/번호 조회에 사용한다. (2026-12-09 WB04-E1874)
+    time() { this.#live();return this.#context.clock.time(); }
     // 필요할 때만 복구 owner를 생성하며 생성 자체는 I/O가 없다(CPP Client::LanRecovery 대응). 반납 뒤에도 같은 사본을 돌려준다.
     lanRecovery() { return this.#lanRecoveryOwner.lanRecovery(); }
     // MCP 진단은 새 저장소/파일을 만들지 않는다(CPP ExistingLanRecovery 대응). 생성된 사본만 돌려주며 없으면 null이다.
