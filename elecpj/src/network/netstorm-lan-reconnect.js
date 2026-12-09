@@ -1,6 +1,6 @@
 // CPP UberGump::PollConnectionHealth + RequestBattleReconnect(false)의 제품 조립을 옮긴다.
 // 끊김 감시→서버 장애 저장→재접속 읽기→후보 선택의 조립을 제공한다.
-// 제품 입력/Poll 연결·실제 서버 인수·대기실 종료·Zone 보존·World 게시·Yes 복귀는 아직 연결되지 않았다.
+// 서버 인수는 World의 Session.takeServerForState()로 연결했다(EL-9e3c1a). 제품 입력/Poll 연결·대기실 종료·Zone 보존·World 게시·Yes 복귀는 아직 연결되지 않았다.
 // (2026-12-09: EL-9e3c1 진행 중)
 import { pollClientConnectionHealth } from '../../../webpj/www/core/client-connection-health.js';
 import { reconnectBattle } from './raw-battle-reconnect.js';
@@ -16,9 +16,9 @@ function need(devices, name) {
 // app: 제품 앱(로컬/구독자/Player 전역 읽기). network: 제품 Client(복구 owner·전송·저장). world: 현재 전투 World|null.
 // savedState: { fileNames, device } — 결과별 삭제 거래용이며 fallthrough에서만 사용한다.
 // routes: 대기실 광고 경로(LanBattleRoutes)|null — 준비 캡슐 routes가 있으면 그것을 우선한다.
-// devices: { takeServerRun(world), closeAll(), setHandle(name), gamePort(), localSp(), checking(), assertion(expr, line),
+// devices: { closeAll(), setHandle(name), gamePort(), localSp(), checking(), assertion(expr, line),
 //   serialAlive(serial), tellNotRestart(), log(line), remoteSelected(owner, subscriber), modBattle }.
-//   takeServerRun/closeAll/setHandle/localSp/assertion/serialAlive/tellNotRestart는 호출된 갈래에서만 요구한다.
+//   closeAll/setHandle/localSp/assertion/serialAlive/tellNotRestart는 호출된 갈래에서만 요구한다. 서버 인수는 World의 Session.takeServerForState()를 쓴다(주입 없음).
 //   checking은 없으면 거짓이며, log는 없으면 버리고, remoteSelected/modBattle은 없어도 된다.
 // 반환: { remote:false, rejected:false } (인계·일반 실패) | { remote:false, rejected:true, failure } (거절·복구) |
 //   { remote:true, rejected:false, request, next } (원격 요청 인계).
@@ -45,7 +45,8 @@ export function requestLanBattleReconnect({ app, network, world, savedState = nu
             const owns = Boolean(world) && Boolean(app._surfaceStorage.ownerMode.battle) && session !== null && session.localConnectionReady();
             if (!owns) rejectColdReconnectTakeover(recovery);
             if (!world) throw new Error('현재15 서버 인수의 실제 World 없음');
-            need(devices, 'takeServerRun')(world);
+            // EL-9e3c1a: 주입 장치 대신 실제 Session의 State15 진입을 쓴다. 반납된 Session은 여기서 거부된다.
+            world.session().takeServerForState();
         },
         deleteSaved: () => {
             recovery.clearPrepared();

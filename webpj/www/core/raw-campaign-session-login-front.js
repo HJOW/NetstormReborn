@@ -9,6 +9,7 @@ import { RawMissionLoginPackets } from './raw-mission-login-packets.js';
 import { RawMissionServerPackets, registerMissionMetadata } from './raw-mission-server-packets.js';
 import { RawMissionSettingsPacket, registerMissionSettingsPacket } from './raw-mission-settings-packet.js';
 import { RawClockSynchronization } from './raw-clock-synchronization.js';
+import { resetClockSynchronization } from './raw-clock-sync-reset.js'; // CPP TakeServer 의 시계 3DWORD 초기화 (2026-12-09 WB04-E1874 EL-9e3c1a)
 import { LocalMissionProgress, RawLocalMissionState } from './raw-local-mission-state.js';
 import { pollSavedStateWrite } from './raw-saved-state-write.js'; // CPP 004b6730의 전투 주기 재접속 저장 부모다. (2026-12-09 WB04-E1857)
 import { ClientHelpWord } from './client-help-word.js';
@@ -490,6 +491,52 @@ export class RawCampaignSessionLoginFront {
     sendMutable(target, packet) { this.#send(target, packet, true); }
     // 실제 상태8의 주소·포트를 기존 연결 장치에 그대로 전달한다.
     connectForState(address, port) { return this.#connect(address, port); }
+    // CPP RawCampaignSessionLogin::TakeServer(State15 몸체)의 제품 상당이다. 재접속 부모가 동기 State15로 부른다.
+    // 순서: 수신 callback 중 거부 → 저장 표식 → 레지스트리 전체 닫기 → 서버 역할·Boss·상태 정리 → serve(gameServerPort)
+    // → 내부 client9를 zlocal 주소로 연결 → 현재 지역 63h 송신 → 미로그인 참여자의 단절 표식 → 서버 풀 재구성
+    // → 로그인 타이머 즉시 실행 → 시계 3DWORD 초기화와 Revision 증가 → 즉시 16 요청 → GameTicks 복구.
+    // 상태 기계 Run 안에서만 불리며, 반납된 Login이나 callback 중에는 상태를 쓰지 않는다.
+    // (2026-12-09 WB04-E1874 EL-9e3c1a: 웹에 없던 State15 서버 인수 본문을 제품 Session 경로에 연결)
+    takeServer() {
+        const o = this.#live(), local = o.localStateGlobals;
+        if (this.transport.callbacksActive()) throw new Error('수신 callback 복귀 전 State15 실행 거부'); // 실제 전송 역할 교체는 외부 입력/Poll 위치에서만 실행한다.
+        this.#need('log', '서버 인수 진단')('Server takeover\n');
+        local.savedGame().value = true;
+        this.transport.registry.closeAll();
+        o.core.processState.server = true;
+        o.state.assetState.writeBoss(true);
+        this.#need('clearStatus', '서버 인수 상태 정리')(1, 0, 0);
+        const port = this.#need('configInt', '서버 인수 포트')('gameServerPort', 6799) >>> 0;
+        this.#transport('serve')(port);
+        // 내부 전송 선택이며 주소 해석은 같은 backend가 수행한다. 'zlocal,*' 문자열 뒤 NUL까지 20BYTE다.
+        const address = new Uint8Array(20);
+        address.set([...'zlocal,*'].map((ch) => ch.charCodeAt(0)));
+        this.#transport('connect')(address, port);
+        // 40adc0의 실제 63h/1/8 헤더 뒤 현재 subscriber DWORD를 같은 동기 송신 큐에 넣는다.
+        const packet = new Uint8Array(8);
+        packet.set([1, 0x63, 8, 0]);
+        new DataView(packet.buffer).setUint32(4, o.globals.mySubscriber >>> 0, true);
+        this.send(9, packet);
+        // 각 실제 1..8 기록에서 로그인 기록이 있는 참여자의 미로그인 표식(0x2/0x1)을 0x100으로 바꾸고, 모든 flags는 0x702만 남긴다.
+        const view = new DataView(o.players.buffer, o.players.byteOffset, o.players.byteLength);
+        for (let owner = 1; owner < 9; owner += 1) {
+            const at = owner * 0xb4;
+            if (view.getUint32(at + 0x2c, true)) {
+                const flags = view.getUint32(at + 0x50, true);
+                if ((flags & 2) && !(flags & 1)) view.setUint32(at + 0x50, (flags | 0x102) >>> 0, true);
+            }
+            view.setUint32(at + 0x50, (view.getUint32(at + 0x50, true) & 0x702) >>> 0, true);
+        }
+        // 원문의 "if (!processState.Server) assertion(server)"는 위에서 서버 역할을 이미 켰으므로 실행되지 않는 방어 경로라 생략한다.
+        o.core.pool.rebuildServer();
+        this.timer.run(true);
+        // 원문은 GameTicks 참조를 빌려 시계 3DWORD를 지운 뒤, 즉시 16 요청 사이에서도 같은 GameTicks 값을 되돌린다.
+        const clock = local.clockSynchronization(), savedTicks = clock.gameTicks;
+        resetClockSynchronization(clock);
+        o.revision = (o.revision + 1) >>> 0;
+        this.state.request(16);
+        clock.gameTicks = savedTicks;
+    }
     // 현재 수신의 원문 종류를 기록하고 선택된 관찰 장치에 같은 패킷을 전달한다.
     record(connection, packet) {
         const o = this.#live(); if (packet.length < 4) throw new RangeError('현재 수신 기록의 실제 헤더 부족');
@@ -515,7 +562,7 @@ export class RawCampaignSessionLoginFront {
         return {
             logState: (phase) => this.#need('log', 'State 로그')(`로컬 미션 상태 ${phase >>> 0}\n`), wallSeconds: this.#effects.wallSeconds,
             initializeRenderer: this.#effects.initializeRenderer, progress: this.#effects.progress,
-            connectServer: (address, port) => this.#connect(address, port),
+            connectServer: (address, port) => this.#connect(address, port), takeServer: () => this.takeServer(), // State15 실제 서버 인수 (2026-12-09 WB04-E1874 EL-9e3c1a)
             connectionStatus: (id) => this.#transport('status')(id), connectionOpen: (id) => this.#transport('isOpen')(id),
             closeConnection: (id) => this.#transport('close')(id), renameConnection: (pending, owner) => this.#transport('assign')(pending, owner),
             logConnection: (line, value) => this.#need('log', '연결 진단')(`연결 진단 ${line}:${value}\n`),

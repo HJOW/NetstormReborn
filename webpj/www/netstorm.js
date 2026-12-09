@@ -1621,6 +1621,12 @@ export class Netstorm {
                 if (!messages) throw new Error('전투 상태 통지의 실제 MessageBoard 미연결');
                 messages.battleStatus(kind | 0, owner | 0, value | 0);
             },
+            // 원본 State15 정리(CPP clearStatus)는 같은 종류/Player/parameter의 안내만 제거하며 새 안내를 만들지 않는다. (2026-12-09 WB04-E1874 EL-9e3c1a: 제품 서버 인수 장치)
+            clearStatus: (kind, owner, parameter) => {
+                const messages = this._campaignProduction?.ui?.warnings();
+                if (!messages) throw new Error('서버 인수의 실제 MessageBoard 미연결');
+                messages.remove(kind | 0, owner | 0, parameter | 0);
+            },
             // 원본 연결 진단을 브라우저 콘솔에 기록한다.
             log: (text) => console.info(text),
         };

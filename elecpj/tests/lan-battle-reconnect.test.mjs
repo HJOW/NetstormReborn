@@ -105,7 +105,9 @@ test('살아 있는 전투는 끊김 없이 인계를 요청하지 않는다', a
         await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState(); return s.network.lanLobby().battleRequest(); });
         await s.poll();
         const world = app._campaignWorld;
-        const out = pollLanBattleReconnect({ app, network: s.network, world, devices: { status: () => assert.fail('살아 있는 연결 안내'), takeServerRun: () => assert.fail('살아 있는 인계') } });
+        // 살아 있는 연결에서는 Session의 서버 인수 경로가 호출되면 안 된다(EL-9e3c1a: 주입 대신 실제 Session 메서드 감시).
+        world.session().takeServerForState = () => assert.fail('살아 있는 인계');
+        const out = pollLanBattleReconnect({ app, network: s.network, world, devices: { status: () => assert.fail('살아 있는 연결 안내') } });
         assert.equal(out.triggered, false);
         assert.equal(out.requested, null);
         assert.notEqual(app._campaignWorld, null);
@@ -127,12 +129,14 @@ test('끊긴 서버는 같은 Client의 서버 인수 장치까지 요청한다'
         activity.autoRestart().value = 1;
         activity.heartbeatEnd().value = wall + 1000;
         const calls = [];
+        // 서버 인수는 실제 Session.takeServerForState를 쓴다. 호출 기록만 남기고 원래 State15 진입을 그대로 실행한다.
+        const takeSession = app._campaignWorld.session(), takeOriginal = takeSession.takeServerForState.bind(takeSession);
+        takeSession.takeServerForState = () => { calls.push(['takeServer', true]); takeOriginal(); };
         const out = pollLanBattleReconnect({
             app, network: peer.network, world: app._campaignWorld,
             devices: {
                 status: (kind, player) => calls.push(['status', kind, player]),
                 closeAll: () => calls.push('closeAll'),
-                takeServerRun: (world) => calls.push(['takeServer', world === app._campaignWorld]),
                 log: (line) => calls.push(['log', String(line).slice(0, 40)]),
             },
         });
@@ -143,7 +147,12 @@ test('끊긴 서버는 같은 Client의 서버 인수 장치까지 요청한다'
         assert.deepEqual(calls.filter(([name]) => name === 'takeServer').length, 1);
         assert.deepEqual(calls[0][0], 'status');
         assert.ok(calls.indexOf('closeAll') !== -1 && calls.indexOf('closeAll') < calls.findIndex(([name]) => name === 'takeServer'));
-        assert.equal(app._clientLocal.state().current[0], 15);
+        // 실제 Session 경로는 State15를 같은 Run에서 실행한다. 현재15는 확정되어 old로 밀리고, 즉시16이 phase 16으로 남는다(웹 RunBody·CPP RunBody 대조).
+        assert.equal(app._clientLocal.state().old[0], 15);
+        assert.equal(app._clientLocal.state().phase[0], 16);
+        assert.equal(app._clientLocal.state().current[0], 0);
+        assert.equal(app._clientLocal.savedGame().value, true);
+        assert.equal(takeSession.core().processState.server, true);
         const file = peer.host.savedState.path();
         assert.equal(fs.existsSync(file), true);
         assert.equal(readLanRecoveryCheckpoint(file).kind, 'Ordinary');
@@ -180,7 +189,7 @@ test('World 없이 인계하면 cold 거절로 끝나고 상태를 되돌린다'
         const out = requestLanBattleReconnect({
             app, network: s.network, world: null,
             savedState: { fileNames: new RawFileName(), device: s.host.savedState },
-            devices: { closeAll: () => {}, takeServerRun: () => assert.fail('cold 인수 인계'), deleteSaved: () => assert.fail('cold 인수 삭제') },
+            devices: { closeAll: () => {}, deleteSaved: () => assert.fail('cold 인수 삭제') },
         });
         assert.equal(out.remote, false);
         assert.equal(out.rejected, true);
