@@ -243,4 +243,16 @@ public sealed partial class ClientHostGame
         ArgumentNullException.ThrowIfNull(session);
         session.ReleaseMissionFortLoginTimer();
     }
+
+    /// <summary>원문439ae3의 제품 프레임 위치에서 미션 Fort 로그인 타이머를 한 번 실행한다. 세션·타이머가 없으면 아무 것도 하지 않는다.</summary>
+    /// <remarks>2026-12-10 1.955에서 R6 SL-9d1b 프레임 타이머 호출·반납용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 4286행의 <c>RunConnectionLoginTimer</c>와
+    /// 제품 프레임의 입력 뒤·주변음 앞(원문439ae3)이다.
+    /// 같은 세션의 준비된 타이머에만 <c>Run(false)</c>를 보내 진행 창 갱신·시간 초과 갈래를 실행하며,
+    /// 미준비·반납 뒤에는 예외 없이 건너뛴다.
+    /// 사용법: 제품 프레임이 입력 뒤·주변음 앞에서 매 프레임 한 번 부른다. 미션 세션 반납 뒤에는 세션이 없어 호출해도 아무 것도 하지 않는다.</remarks>
+    public void RunNativeMissionFortLoginFrameTimer()
+    {
+        _missionSession?.RunMissionFortLoginFrameTimer();
+    }
 }

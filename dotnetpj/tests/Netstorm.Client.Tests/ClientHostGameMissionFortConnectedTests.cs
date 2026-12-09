@@ -806,4 +806,130 @@ public sealed class ClientHostGameMissionFortConnectedTests
         game.FillNativeMissionFortConnectedTimerHooks(ready, readyHooks);
         Assert.Throws<InvalidOperationException>(() => game.FillNativeMissionFortConnectedTimerHooks(ready, readyHooks));
     }
+
+    /// <summary>프레임 타이머가 시작 전에는 조용히 건너뛰고 시작 뒤에는 진행 창을 갱신한다.</summary>
+    [Fact]
+    public void FrameTimerSkipsBeforeStartAndUpdatesProgressAfterStart()
+    {
+        var scene = new Scene();
+        using var transport = scene.MakeTransport();
+        scene.Subscribers.MySubscriber.Value = 1u;
+        var storage = new RawSurfaceStorage();
+        HostSession session = scene.NewSession("TheWarBegins", storage);
+        session.BeginMissionFortLogin(false);
+        session.PrepareMissionFortImage("TheWarBegins");
+        session.InstallMissionFortLoginZone(ZoneHooks(transport), 6799u, OwnedRequest());
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        session.InstallMissionFortTemplate(table);
+        using HostMissionRuntime runtime = HostMissionRuntime.Create(session, storage);
+        using (scene.Game.PinCurrentRuntime(session))
+        {
+            session.BindCampaignTransport(transport, runtime);
+        }
+
+        session.ConnectMissionFortLogin(new byte[20], 6799u);
+        scene.Game.Authority.Server = false;
+        SetMissionFortPhase(session, 13u);
+        HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
+
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+        typeof(ClientHostGame).GetMethod("PrepareNativeRenderer", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
+        game.FillNativeMissionFortConnectedUiHooks(hooks);
+        game.FillNativeMissionFortConnectedServerHooks(session, hooks);
+        game.InstallNativeMissionFortLoginClockSync(session);
+        game.FillNativeMissionFortConnectedCommanderHooks(session, hooks);
+        game.FillNativeMissionFortConnectedFortHooks(session, hooks);
+        uint savedTouch = uint.MaxValue;
+        session.BindTemplateSave(slot => savedTouch = slot);
+        game.FillNativeMissionFortConnectedTouchHooks(session, hooks);
+        game.FillNativeMissionFortConnectedInputHooks(hooks);
+        game.FillNativeMissionFortConnectedTimerHooks(session, hooks);
+
+        // 시작 전 프레임 타이머는 LoginEnd 0 관문으로 조용히 건너뛴다
+        Assert.True(session.HasMissionFortLoginTimer);
+        Assert.Equal(0.0, session.LocalState.LoginEnd.Value);
+        var local = (ClientLocalStateGlobals)typeof(ClientHostGame).GetField("_localState", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        uint beforeSerial = local.LoginProgressSerial.Value;
+        session.RunMissionFortLoginFrameTimer();
+        Assert.Equal(beforeSerial, local.LoginProgressSerial.Value);
+        Assert.True(session.HasMissionFortLoginTimer);
+
+        // 시작 예약 뒤 프레임 타이머는 진행 창 갱신 갈래를 실행한다
+        // (격리 세션에는 사제 Native 저장소가 없어 완성 갈래가 아닌 진행 갈래로 고정한다.
+        // 완성·시간 초과 분기는 Core 1984 fixture와 일반 전투 제품 경로에서 이미 대조한다.)
+        hooks.LoginTimer!(true);
+        Assert.NotEqual(0.0, session.LocalState.LoginEnd.Value);
+        session.WorldGlobals.MissionPost = false;
+        session.RunMissionFortLoginFrameTimer();
+        Assert.NotEqual(0u, local.LoginProgressSerial.Value);
+        Assert.True(session.HasMissionFortLoginTimer);
+        Assert.Equal(13u, session.LocalConnectionPhase);
+
+        // 게임 프레임 헬퍼도 같은 세션 타이머를 전진시킨다
+        typeof(ClientHostGame).GetField("_missionSession", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, session);
+        game.RunNativeMissionFortLoginFrameTimer();
+        Assert.NotEqual(0u, local.LoginProgressSerial.Value);
+
+        // 미션 세션 반납 뒤에는 게임 프레임 헬퍼가 아무 것도 하지 않는다
+        typeof(ClientHostGame).GetField("_missionSession", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, null);
+        game.RunNativeMissionFortLoginFrameTimer();
+        game.ReleaseNativeMissionFortLoginTimer(session);
+        Assert.False(session.HasMissionFortLoginTimer);
+    }
+
+    /// <summary>프레임 타이머는 미준비·반납 뒤에도 예외 없이 건너뛴다.</summary>
+    [Fact]
+    public void FrameTimerIsSafeWithoutTimerAndAfterRelease()
+    {
+        var scene = new Scene();
+        var storage = new RawSurfaceStorage();
+        HostSession fresh = scene.NewSession("TheWarBegins", storage);
+
+        // 타이머 미준비 세션의 프레임 호출은 아무 것도 하지 않는다
+        Assert.False(fresh.HasMissionFortLoginTimer);
+        fresh.RunMissionFortLoginFrameTimer();
+        Assert.False(fresh.HasMissionFortLoginTimer);
+
+        // 게임 헬퍼도 세션이 없으면 아무 것도 하지 않는다
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        var screen = new Screen(1024, 768);
+        Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
+        startup.Draw(screen);
+        var input = new InputQueue();
+        using ClientHostGame game = NewGame(startup, screen, input);
+        game.RunNativeMissionFortLoginFrameTimer();
+
+        // 준비 뒤 반납해도 프레임 호출은 예외 없이 건너뛴다
+        using var transport = scene.MakeTransport();
+        var storage2 = new RawSurfaceStorage();
+        HostSession ready = scene.NewSession("TheWarBegins", storage2);
+        ready.BeginMissionFortLogin(false);
+        ready.PrepareMissionFortImage("TheWarBegins");
+        ready.InstallMissionFortLoginZone(ZoneHooks(transport), 6799u, OwnedRequest());
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(startup.Files);
+        ready.InstallMissionFortTemplate(table);
+        using HostMissionRuntime runtime = HostMissionRuntime.Create(ready, storage2);
+        using (scene.Game.PinCurrentRuntime(ready))
+        {
+            ready.BindCampaignTransport(transport, runtime);
+        }
+
+        SetMissionFortPhase(ready, 13u);
+        HostSessionMissionFortConnectedHooks hooks = ready.BuildMissionFortConnectedHooks(9.5, 0x07);
+        game.FillNativeMissionFortConnectedTimerHooks(ready, hooks);
+        Assert.True(ready.HasMissionFortLoginTimer);
+        game.ReleaseNativeMissionFortLoginTimer(ready);
+        Assert.False(ready.HasMissionFortLoginTimer);
+        ready.RunMissionFortLoginFrameTimer();
+        Assert.False(ready.HasMissionFortLoginTimer);
+    }
 }

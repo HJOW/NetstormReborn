@@ -608,6 +608,15 @@ public sealed partial class HostSession
     /// 타이머 자체가 현재 LoginEnd 0 관문과 진행/중단/완료 효과를 결정하므로 여기서 상태를 합성하지 않는다.</remarks>
     public void RunMissionFortLoginTimer(bool start) => MissionFortLoginTimer.Run(start);
 
+    /// <summary>원문439ae3의 제품 프레임 타이머를 한 번 실행한다. 준비 전·반납 뒤에는 아무 것도 하지 않는다.</summary>
+    /// <remarks>2026-12-10 1.955에서 R6 SL-9d1b 프레임 타이머 호출·반납용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 4286행의 <c>RunConnectionLoginTimer</c>(<c>if (impl_-&gt;login) timer-&gt;Run(false)</c>)와
+    /// 일반 전투의 <c>HostSession.GeneralBattleLogin.cs</c> 114행 묶음이다.
+    /// 제품 프레임의 입력 뒤·주변음 앞(원문439ae3)에서 매 프레임 한 번 부르며 Login 없는 세션에서도 안전하게 조회한다.
+    /// 타이머 자체가 현재 LoginEnd 0 관문과 진행/중단/완료 효과를 결정하므로 여기서 상태를 합성하지 않는다.
+    /// 사용법: 제품 프레임이 미션 세션을 들고 있을 때 매 프레임 한 번 부른다. 미션 세션 반납 뒤에는 세션이 없어 호출하지 않는다.</remarks>
+    public void RunMissionFortLoginFrameTimer() => _missionFortLoginTimer?.Run(false);
+
     /// <summary>미션 세션 반납과 함께 로그인 타이머 대여를 끊는다. 반납 뒤 호출은 준비 경계로 거부된다.</summary>
     /// <remarks>2026-12-09 1.954에서 추가했다. 미션 Runtime 반납·전투 시작 실패 반납에서 호출하며 같은 세션의 다음 준비까지 다시 보관하지 않는다.</remarks>
     public void ReleaseMissionFortLoginTimer()

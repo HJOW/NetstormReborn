@@ -1008,8 +1008,12 @@ public sealed partial class ClientHostGame : Game
         bool movieLocked = _localState.IsMovieUpdateLocked;
         if (_startup?.Configuration.Configuration.Changed == true && !movieLocked) _startup.SaveOptions();
         // 원문439ae3: 입력 뒤·주변음 앞에서 현재 World Session의 Login 타이머를 매 프레임 한 번 실행한다.
-        // Login이 없는 메타/편집 Session은 아무 것도 하지 않는다.
-        if (!movieLocked) _missionSession?.RunGeneralBattleLoginTimer();
+        // Login이 없는 메타/편집 Session은 아무 것도 하지 않는다. 일반 전투와 미션 Fort 타이머는 각자 준비된 쪽만 돈다.
+        if (!movieLocked)
+        {
+            _missionSession?.RunGeneralBattleLoginTimer();
+            RunNativeMissionFortLoginFrameTimer();
+        }
         if (_clientClock.Initialized && !movieLocked)
         {
             // 원문439aeb/439af0의주변음→바람은입력/설정저장뒤이며Kernel보다먼저같은난수를소비한다.
