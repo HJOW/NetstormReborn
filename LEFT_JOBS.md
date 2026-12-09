@@ -10,6 +10,8 @@
 
 ### 0.1 현재 위치와 재개 기준
 
+**신규 사용자 제보 2건(2026-12-10) — 바로 다음 작업.** webpj에서 확인한 ① 전체 보내기(All) 무동작 ② AI의 에너지 공급원 부족 위치 건설이 cpppj에도 있는지 점검한다([0.14](#user-reports-20261210)·[공통 계약](docs/user-reports-sendall-ai-energy-20261210.md)). 단위는 CP-SENDALL-1~2·CP-AIPOW-1~2이며 다음 단위 번호1458부터다. 원본과 같은 동작이면 고치기 전에 사용자에게 묻는다.
+
 **별도 제보 수정 CP1444(2026-12-02) — 세 판본 반영 완료.** 캠페인3-3 ‘잔혹’(Vicious) 아크 스파이어가 워크샾 파괴 뒤 생긴 Dude(TYPE70)의 정상0×0 발자국을 이웃 중심 조회(`RawSquidNeighbors::ReadObject`)에서 거부해 예외가 반복되던 복원 오류를 고쳤다(하한1→0, `7f35da31d`, [1절](#done)). WB/EL은 E1611, DN은1.565·1.567·1.576에서 반영했고 실제 Vicious 회귀 [DN-ARC0-3](LEFT_JOBS.dotnetpj.md#arc-spire-zero-footprint)만 DN `RawArcSpire` 본체 이식(R6) 뒤로 남았다. [원인·전후 검사·WB/EL 후속](docs/arc-spire-zero-footprint-20261202.md)
 
 **현재 위치(2026-12-07).** 제품1456/11.01은 6개 언어·출력 기본/향상·해상도별 FSR·QuickJS 모딩(단일 플레이 API·모드 관리·로컬 LAN 구성 일치/기존 ID 복구)·길게 눌러 오른쪽 클릭을 포함하며 최신 배포는 ZIP1431(제품1428·2,136항목)이다. **2026-12-06 새 사용자 요구 [길게 눌러 오른쪽 클릭](#long-press-right-click)은 CP-LPRC-1(판정·계약1450)·CP-LPRC-2(설정·메인 Options1451)·CP-LPRC-3(입력 변환1452)·CP-LPRC-4(실제 입력 검증1453~1456: 월드12·UI/회귀6·편집3·로컬 TCP 메타3)까지 완료했다. 실제 메타 링 우클릭에서 찾은 전투 전용 이름 장치 의존 오류도1456에서 고치고 DN-CP1456-1·WB/EL-CP1456-1을 등록했다([1456](docs/exe/cpp-long-press-meta-1456-20261207.md)). CP-LPRC-5(조각 회전 대체)는 D11 보류다.** 그 앞 완료: CP-MOD-1~5(1396~1429)·후속1430~1431, 사제 훈련 완료 기록1433, 메뉴 타이틀 높이1435, 최초 Edit 로딩창1438~1440([0.11](#edit-first-load)), 타이틀 업스케일1441~1443, 아크 스파이어1444, LAN UDP 공유1446~1447([0.12](#lan-udp-reuse)), Surrounded 영역 읽기 교정1448([1절](#done)). 남은 것은 보류 결정(D1·D8·D11, [0.2](#decisions))·사용자 직접 확인([0.3](#user-checks))·DN/WB/EL 후속(각 인계)이다. 작업/마지막 디컴파일 PC는 **HJOW-Athlon**, 원문 변경·재디컴파일 없음이다.
@@ -21,7 +23,7 @@
 | 구분 | 현재 기준 / 다음 행동 |
 | --- | --- |
 | 제품·배포 | **제품1456/11.01**: CP-LPRC-1~4와 메타 기본 이름 결선을 포함하며 새/기존 집중2/2·Release 빌드가 통과했다([1456](docs/exe/cpp-long-press-meta-1456-20261207.md)). 2026-12-07 정리1457에서 작업 트리 Release 두 EXE의 SHA-256이0.5 값과 같음을 다시 확인했다. 최신 ZIP1431(제품1428)에는1433 이후 수정·길게 누르기가 없다. 다음 ZIP의 두 EXE는0.5를 따른다. |
-| 현재 작업 | **없음 — CP-LPRC-1~4 완료(1450~1456), 다음 단위1458.** 실제 입력24사례(정식9프로세스 정상 종료0)와 메타 기본 이름 교정·DN/WB/EL 후속 등록까지 마쳤다. 그 밖의 cpppj 필수 구현·AI 검증 잔여는 없다. CP-LPRC-5(D11)·D1/D8 보류와0.3 사용자 확인은 유지한다. |
+| 현재 작업 | **신규 제보 2건 점검 대기([0.14](#user-reports-20261210)) — CP-LPRC-1~4는 완료(1450~1456), 다음 단위1458.** 실제 입력24사례(정식9프로세스 정상 종료0)와 메타 기본 이름 교정·DN/WB/EL 후속 등록까지 마쳤다. 이 제보 2건 외의 cpppj 필수 구현·AI 검증 잔여는 없다. CP-LPRC-5(D11)·D1/D8 보류와0.3 사용자 확인은 유지한다. |
 | 사용자 결정(2026-11-29) | ① **출력 프레임 기본/향상:** CP1390·배포1391, WB E1503 완료, DN-FR-1~4 미구현([0.9](#output-frame-quality)). ② **6개 언어:** CP1392~1394, WB E1504 완료, DN-LANG-1~4 미구현([2.2](#language-expansion)). ③ **QuickJS 모딩:** CP-MOD-1~5 완료1396~1429, WB 계약/기준 구현 E1470~E1484 완료, DN은 MOD-1 계약만 완료(WB E1470)·MOD-2~5 미구현(D7). elecpj는 공유 소스로 WB 결과를 쓴다([WB 7절](LEFT_JOBS.webpj.md#elecpj)). |
 | LAN | 상대 봇1364~1370·골렘1373·추가 건설1374·기존 ID 복구1375·최신 제품 재확인1380(공유7,305/로컬51·SP 일치·세 종료0)을 마쳤다. **D9: 원본대로 전투 중 새 ID 참가를 추가하지 않는다.** elecpj의 LAN·내장 로컬 서버는 이 cpppj 구현을 분석 기준으로 삼는다(TCP가 어려우면 외부 서버 없는 대체 통신·elecpj끼리 호환만 허용, AGENTS). [봇 안내](docs/testing/cpp-lan-opponent-guide.md)·[공통 LAN 확장](docs/netstorm-common-mod-lan-v1-20261130.md) |
 | 기존 관문 | 최신 M8 관문1327(제품1326)·일본어 최종 관문1362는 당시 범위의 완료 기록으로 유지한다. 이후 집중/실행 검증을 전수 관문 재실행으로 세지 않는다. [3절](#final-gate)·[검사 기준선](#baselines) |
@@ -253,6 +255,18 @@
 - [x] **CP-LPRC-4 실제 입력 검증·계약(1453~1456 완료).** 물리 우클릭과 왼쪽1.7초 누름의 SID·제목·메뉴 명령/라벨 일치를 월드12종([1453](docs/exe/cpp-long-press-world-1453-20261206.md))·UI/회귀6사례(짧은 클릭·12픽셀 이동 취소·꺼짐, [1454](docs/exe/cpp-long-press-ui-1454-20261206.md))·편집3사례([1455](docs/exe/cpp-long-press-editor-1455-20261206.md))·로컬 TCP 메타3사례([1456](docs/exe/cpp-long-press-meta-1456-20261207.md))에서 확인했다(정식9프로세스 정상 종료0). 메타 링 우클릭의 전투 전용 이름 장치 의존 오류를 고쳤다(집중2/2·Release). DN/WB/EL이 따를 검사 기준은 [2.7절](docs/long-press-right-click-20261206.md)이고, 실물 터치·펜은0.3 사용자 확인이다.
 - [ ] **CP-LPRC-5 조각 회전 대체(D11 보류 — 사용자 결정 통보 뒤).** 완료 기준은 [공통 계약 5절](docs/long-press-right-click-20261206.md#d11)이다: 터치만으로 회전 가능, 오른쪽 클릭·←/→ 원본 회전과 `rotmode` 방향 유지, 회전 뒤 배치 결과 동일.
 - **DN/WB/EL 후속 — CP 선행 완료, 세 판본 미착수(2026-12-07 코드 grep 확인).** [DN-LPRC-1~4](LEFT_JOBS.dotnetpj.md#long-press-right-click)(설정·순수 판정·입력 변환은 착수 가능, 월드 객체 메뉴는 R6, 메타맵 메뉴는 R6/R11 이식 뒤), [WB-LPRC-1~4·EL-LPRC-1~2](LEFT_JOBS.webpj.md#long-press-right-click)(웹 Pointer Events 층·`options.cfg` 교차 호환). CP-LPRC-1~4 계약은1456에서 확정했다. 메타 기본 이름 교정의 후속은 [DN-CP1456-1](LEFT_JOBS.dotnetpj.md#dn-cp1456-meta-name)·[WB/EL-CP1456-1](LEFT_JOBS.webpj.md#cpp-delta)이다. 각 프로젝트의 재개 순서를 따르며 CP 검증을 다른 판본 검증으로 세지 않는다.
+
+<a id="user-reports-20261210"></a>
+
+### 0.14 사용자 제보 2건 점검 — 전체 보내기·AI 에너지 부족 위치 건설 (CP·WB·EL·DN 공통, 2026-12-10 등록, **cpppj 바로 다음 작업**)
+
+**사용자 제보(2026-12-10).** webpj에서 확인한 버그 두 가지가 cpppj·elecpj에도 있을 것으로 의심된다. ① 다른 플레이어에게 스톰파워를 보내는 메뉴 중 **"전체 보내기"(All)가 동작하지 않는다.** ② **적 인공지능이 에너지 공급원(제네레이터·신전 등)이 부족한 위치에도 건설**하는 모습이 관측된다. 조사 단서(코드 경로·의심 후보·재현 틀)·판정 원칙·완료 기준은 [공통 계약](docs/user-reports-sendall-ai-energy-20261210.md)에 있다. 원본과 같은 동작으로 판명되면 임의로 고치지 않고 사용자에게 묻는다(계약 1절). dotnetpj는 아직 플레이 가능 수준이 아니므로 DN 인계의 맨 뒤에 두었다.
+
+- [ ] **CP-SENDALL-1 전체 보내기 점검.** 계약 2.3의 재현 틀(고정 300/700/1000·X 입력·**전체 보내기**를 AI 대상/사람 대상으로 실행, 확인 창 Yes까지)로 cpppj 실제 실행에서 증상이 있는지, 어느 단계(Tell `asksend` 표시·Yes 입력·`SendAllBucks` 명령 번호 `0x02000118`·`canAfford(money())`·`Transfer`)에서 끊기는지 기록하고 원본 10.78과 비교한다. 단서: `cpppj/src/client/SendMoneyInput.cpp`·`UberGump.cpp`(`asksend`·`SendMoneyScriptCode`). 완료 기준: 재현 여부·끊기는 단계·원본 비교 결과를 단위 문서에 남긴다(실제 게임 실행은 AGENTS 확인 규칙).
+- [ ] **CP-SENDALL-2 전체 보내기 수정·검증(SENDALL-1에서 복원 결함으로 판명될 때).** 원문 대조로 고치고 고정 금액 3종·X 입력·All의 전액/0 SP/소수점 SP·AI 대상·사람 대상 회귀를 더한다. 원본과 같은 동작이면 사용자 결정 전 착수하지 않는다. 고치면 [WB-SENDALL](LEFT_JOBS.webpj.md#user-reports-20261210)·[DN-SENDALL-1](LEFT_JOBS.dotnetpj.md#user-reports-20261210) 반영 여부를 등록한다.
+- [ ] **CP-AIPOW-1 AI 에너지 부족 위치 건설 점검.** 계약 3.3의 재현 틀(AI 건물 건설 시점의 위치·주변 공급원 종류/상태/소유자·필요 에너지 기록, 사람 건설 판정과 비교)로 cpppj에서 증상이 있는지, AI 위치 판정이 사람 판정과 갈라지는 조건이 무엇인지 기록하고 원본과 비교한다. 단서: `cpppj/src/o/RawAiBuildSearch.cpp`·`RawAiBuildChoice.cpp`·`AiTypeRequiredEnergy.cpp`·`EnergyProviderVtables.inc`. 완료 기준: 재현 여부·갈라지는 조건·원본 비교 결과를 단위 문서에 남긴다.
+- [ ] **CP-AIPOW-2 AI 에너지 조건 수정·검증(AIPOW-1에서 복원 결함으로 판명될 때).** AI 탐색에 사람 판정과 같은 에너지 조건을 적용하고 부족한 위치 건설 불가·충분한 위치 건설 정상·기존 AI 시험을 확인한다. AI 행동이 바뀌어 결정론 기준선이 달라지면 근거를 기록한다. 원본 AI의 동작이면 사용자 결정 전 착수하지 않는다. 고치면 WB/EL·DN 반영 여부를 등록한다.
+- **다른 판본.** [WB-SENDALL-1~2·WB-AIPOW-1~2·EL-SENDALL-1·EL-AIPOW-1](LEFT_JOBS.webpj.md#user-reports-20261210)(webpj가 증상을 확인한 쪽이라 원인 규명·수정이 먼저, elecpj는 공유 소스 반영 확인과 실제 창 확인)·[DN-SENDALL-1·DN-AIPOW-1](LEFT_JOBS.dotnetpj.md#user-reports-20261210)(DN 맨 뒤). CP 점검을 다른 판본 점검으로 세지 않는다.
 
 <a id="done"></a>
 

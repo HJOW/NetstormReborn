@@ -44,6 +44,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
+**우선 점검(2026-12-10 사용자 제보, 아래 1번보다 먼저).** webpj에서 확인된 ① 전체 보내기(All) 무동작 ② AI의 에너지 공급원 부족 위치 건설을 [0.11](#user-reports-20261210)의 WB-SENDALL-1~2·WB-AIPOW-1~2(원인 규명·수정) → EL-SENDALL-1·EL-AIPOW-1(Electron 반영·실제 창 확인) 순서로 먼저 처리한다. 아래 EL-9e3c1b 재개 순서와 번호는 그대로다.
+
 1. **재개 순서 — EL-9e3c1b 원격 요청 게시부터 이어 하기(E1875부터).** E1864~E1874에서 선행 교정·정기 회귀·checkpoint 거래·재접속 결정/인계와 State15 서버 인수(E1874)를 닫았다. 정기 밀림은 E1868·E1870 차례 실행과 E1874 실행으로 기록을 갱신했다(E1871 Electron 차례는 별도 실행하지 않음, 0.1 표).
    1. **정기 회귀:** E1874 차례 완료(Electron 3,114/3,114·웹 Node26 7,192/7,192). 다음 차례는 0.1 표를 따른다.
    2. `EL-9e3c1` 제품 배선 — **a 완료(E1874)**; 다음 b 원격 요청 게시 → c 거절 Tell → d 세션 반납 → e 출하 복구 장치 → f 복구 캡처 → g 일반 입력(StateReconnect·ForceServerDeath, 시작 질문 Yes 포함) → h 입력 뒤 연결 감시 Poll → i 두 Client 검증·대응표 판정. 체크·완료 기준은7.4절 같은 ID.
@@ -166,6 +168,19 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 - [ ] **EL-LPRC-2 Electron 전용 경로(WB-LPRC-2 뒤).** 완료 기준: 아래 2a·2b(Electron 집중 검사와 실제 창, 별도 창 실행 확인 규칙).
   - [ ] EL-LPRC-2a 편집기·직접 큐 — 편집기 오른쪽 클릭(`campaign-user-input.js:56~58` → `elecpj/src/editor/netstorm-editor-ui.js:30`)에서 계약 2.7절 편집3종(사제·워크샾·다리)의 객체 메뉴·생산 메뉴 도움말을 확인하고, elecpj 직접 큐 사건(`client-login-window-presenter.js:39`·`netstorm-editor-name-ui.js:125`)이 변환되지 않음을 검사한다. 완료 기준: 집중 검사와 실제 창 확인.
   - [ ] EL-LPRC-2b 메타맵(EL-9d3a·WB/EL-CP1456-1 뒤) — 계약 2.7절 메타3종(바다 항해·챌린지 링·참가자 섬). 완료 기준: 실제 로컬 TCP 메타의 메뉴/명령 일치 기록.
+
+<a id="user-reports-20261210"></a>
+
+### 0.11 사용자 제보 2건 — 전체 보내기·AI 에너지 부족 위치 건설 (WB·EL, 2026-12-10 등록, **다음 작업보다 먼저**)
+
+**2026-12-10 사용자 제보(webpj에서 확인).** ① 다른 플레이어에게 스톰파워를 보내는 메뉴 중 **"전체 보내기"(All)가 동작하지 않는다.** ② **적 인공지능이 에너지 공급원(제네레이터·신전 등)이 부족한 위치에도 건설**한다. 두 증상은 webpj에서 확인됐고 cpppj·elecpj도 의심된다. 코드 경로·의심 후보·재현 틀·완료 기준은 [공통 계약](docs/user-reports-sendall-ai-energy-20261210.md)를 따른다. 원본/cpppj와 같은 동작이면 임의로 고치지 않고 사용자에게 묻는다. 공유 소스를 고치므로 webpj·elecpj 검사를 모두 통과해야 하고 웹 번들은 재빌드해 함께 커밋한다. cpppj 쪽 점검은 [CP-SENDALL·CP-AIPOW](LEFT_JOBS.md#user-reports-20261210), dotnetpj는 [DN-SENDALL-1·DN-AIPOW-1](LEFT_JOBS.dotnetpj.md#user-reports-20261210)(DN 맨 뒤)이다.
+
+- [ ] **WB-SENDALL-1 전체 보내기 원인 규명.** 웹에서 `asksend` Tell 열기 → Yes → `SendAllBucks`(`0x02000118`) 입력 큐 → `send-money-input.js` 실행의 어느 단계에서 끊기는지 실제 앱(Playwright)으로 AI 대상·(가능하면) 사람 대상에 대해 기록하고 cpppj `SendMoneyInput.cpp`와 비교한다(계약 2.2의 후보 4개). 완료 기준: 끊기는 단계와 원인을 단위 문서에 남긴다.
+- [ ] **WB-SENDALL-2 전체 보내기 수정·검증.** 완료 기준: 고정 300/700/1000·X 입력·All(전액·0 SP·소수점 SP·AI/사람 대상) 단위 검사와 e2e(확인 창 Yes까지), 입력 루프 허용 목록 점검, 웹·Electron 전체 검사·번들 재생성. 수정 결과(웹 이식 결함인지 cpp와 같은 동작인지)를 CP-SENDALL-1과 대조해 [LEFT_JOBS.md 0.14](LEFT_JOBS.md#user-reports-20261210)에 알린다.
+- [ ] **WB-AIPOW-1 AI 에너지 부족 위치 건설 원인 규명.** 웹 AI 건설 시점의 위치·주변 공급원(종류·상태·소유자·건설 중 포함 여부)·필요 에너지를 기록해 `raw-ai-build-search.js`·`raw-ai-build-choice.js`·`raw-type-required-energy.js`·`energy-provider-vtables.js`가 사람 건설 판정(`raw-construction-place.js`)과 갈라지는 조건을 찾고 cpppj `RawAiBuildSearch.cpp` 등과 대조한다(계약 3.2의 후보 5개, 원본 AI 동작 가능성 포함). 완료 기준: 갈라지는 조건·원인·원본/cpp 대조 결과를 단위 문서에 남긴다.
+- [ ] **WB-AIPOW-2 AI 에너지 조건 수정·검증.** 완료 기준: 부족한 위치 건설 불가·충분한 위치 정상 건설 단위 검사, 기존 AI 시험(`raw-campaign-session-ai*`)·L2/L3 기준선(AI 행동이 바뀌면 기준선 갱신 근거)·웹/Electron 전체 검사·번들 재생성.
+- [ ] **EL-SENDALL-1 Electron 전체 보내기 점검(WB-SENDALL-2 뒤, 수정 전이어도 재현은 먼저 해도 된다).** 공유 소스를 쓰므로 WB 수정이 Electron에도 반영됐는지와 elecpj 실제 창(별도 창 실행 확인 규칙)에서 All이 동작하는지 확인한다. Electron 전용 입력 경로(직접 큐 등)에서만 끊기는 지점이 있는지도 본다. 완료 기준: Electron 집중 검사와 실제 창 기록.
+- [ ] **EL-AIPOW-1 Electron AI 에너지 점검(WB-AIPOW-2 뒤).** 같은 공유 AI 소스 반영 확인과 elecpj 실제 창(또는 Electron 집중 검사)의 AI 건설 위치 확인. 완료 기준: 집중 검사와 실제 창 기록.
 
 ## 1. 범위와 유지되는 결정
 

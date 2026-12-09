@@ -31,6 +31,7 @@
 2. [SL-9d2a~d2c](#sl9-mission-fort-login) 제품 미션 경로 결선 — cpp `UberGump.cpp:1239`(10.78 `nativePlayers`면 `PrepareLocalConnectionForState`=`BeginLocalConnection(true)` 뒤 8 이후를 자연 Tick이 진행, 1240은 10.72 동기 어댑터)처럼 메뉴 경로 미션 월드 적재(H-3a State7 부모)가 미션 Fort 로그인(`BeginMissionFortLogin(true)` 상당)·적재를 부르게 한다(수송 바인딩 `UberGump.cpp:1230`은 d2a, 상태 13 제품 묶음 조립은 d2b).
 3. [SL-9d3](#sl9-mission-fort-login) 13검사 이식·통과 → SL-9 체크. 2·3은 순서를 바꿀 수 있다.
 4. 그 뒤 R6 live 틱(1.914가 확정한 AI 배선 36곳: Drops·Bridges 본체 → b1~b4 하위 30곳 → 전략 파인더·통지 4곳 → `RunMissionFrame`에 `RunAiFrame` 부착)과 R4 일치 대조(R4-2 completeness·R4-4 남음 1·R4-5e2)를 잇고, R5-4c3c1·c4b·c4c3·R5-5b3b는 그 뒤에 판정한다(2026-12-08 2차 정리 제안). 착수 전에 마지막 단위 문서의 "다음"과 사용자 지시를 다시 확인한다.
+5. **(맨 뒤, 2026-12-10 사용자 제보)** [DN-SENDALL-1·DN-AIPOW-1](#user-reports-20261210) — 전체 보내기 무동작·AI의 에너지 부족 위치 건설이 CP·WB에서 판명된 원인과 같은 결함을 갖지 않는지 확인한다. dotnetpj가 플레이 가능 수준이 된 뒤의 마지막 순서이며 위 1~4보다 앞서지 않는다.
 
 - 정기 전체 회귀는 [5절 단일 기준](#regression-next)의 다음 번호 전에 반드시 수행한다(1.823~1.855·1.870·1.890 차례를 건너뛴 적이 있다).
 - R6/R11로 넘긴 것: [H-1f3a3c2](#now) 참가자 이미지 선택(R11)·미션 경로 수송 바인딩·단계 4 튜토리얼 프레임·상단 Game 메뉴 UI(R6, 2026-12-08 사용자 확정)·H-1f3a3b3e3 두 프로세스 역할 교환([DN-MP-05](#now), R11)·SL-9 수송 갈래와 Meltdown·집기 요청 송신(R11).
@@ -244,6 +245,15 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
   - [ ] **DN-LPRC-3b 메타 사실 조회.** 완료 기준: CP `ClientMetaPointerInput::LongPressAt`(실제 Pick/항해 관문만 읽음)을 DN 메타 포인터 입력(1.837~1.854)에 이식하고 선택·메뉴·통신을 실행하지 않음을 집중 검사로 고정한다.
   - [ ] **DN-LPRC-3c 대상별 결과 확인.** 완료 기준: 월드 객체 메뉴(cpp `UserInput.cpp:64~70`) 이식 뒤 위 대상 종류별 길게 누름 결과가 오른쪽 클릭과 같고, 메타맵은 [H-1f3a3c1e](#now)(1.908 완료) 뒤 R11 실제 LAN 범위에서 확인한다.
 - [ ] **DN-LPRC-4 조각 회전 대체(D11 보류 — 사용자 결정 통보·CP-LPRC-5 뒤).** 완료 기준은 [공통 계약 5절](docs/long-press-right-click-20261206.md#d11)과 같다.
+
+<a id="user-reports-20261210"></a>
+
+### 0.9 사용자 제보 2건 — 전체 보내기·AI 에너지 부족 위치 건설 (DN-SENDALL-1·DN-AIPOW-1, 2026-12-10 등록, **작업 목록 맨 뒤**)
+
+**2026-12-10 사용자 제보.** webpj에서 확인된 ① 전체 보내기(All) 무동작 ② AI의 에너지 공급원 부족 위치 건설이 cpppj·elecpj에도 의심된다. dotnetpj는 아직 플레이 가능 수준이 아니므로 **다른 모든 R 단계 작업 뒤**에 둔다. 판정 원칙·조사 단서는 [공통 계약](docs/user-reports-sendall-ai-energy-20261210.md)에 있고, 먼저 cpppj([CP-SENDALL·CP-AIPOW](LEFT_JOBS.md#user-reports-20261210))와 webpj([WB-SENDALL·WB-AIPOW](LEFT_JOBS.webpj.md#user-reports-20261210))에서 원인이 판명되기를 기다린다.
+
+- [ ] **DN-SENDALL-1 전체 보내기 이식 확인.** 송금 명령 여섯 개(`0x02000120`·`0x02000108`·`0x020000ec`·`0x02000100`·`0x0200012b`·`0x02000118`)의 DN 이식(PORT_MAP의 `SendMoneyInput` 행)이 CP·WB에서 판명된 원인과 같은 결함을 갖지 않는지 대조하고, DN이 Players 메뉴·`asksend` Tell·송금 실행을 실제로 결선한 뒤(R6) 전체 보내기를 AI/사람 대상으로 확인한다. 완료 기준: 판명된 원인에 대응하는 검사가 DN에 있고 통과, 결선 전이면 "결선 시 확인할 항목"으로 R6 해당 단위에 연결 기록.
+- [ ] **DN-AIPOW-1 AI 에너지 조건 이식 확인.** CP·WB에서 판명된 AI 건설 에너지 조건(및 원본 동작 여부)을 DN AI 건설 탐색(R6 live 틱 이식 36곳의 건설 탐색·선택 부분) 이식 때 처음부터 반영하고, AI가 부족한 위치에 건설하지 않음을 집중 검사로 확인한다. 완료 기준: 해당 이식 단위의 검사에 에너지 부족 위치 거부 사례가 있다.
 
 ## 1. 단계별 작업과 완료 기준
 
