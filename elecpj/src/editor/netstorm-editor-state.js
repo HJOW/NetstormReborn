@@ -400,6 +400,19 @@ export class NetstormEditorState {
         this.#mainMenuPending=true;return this.poll();
     }
 
+    // 실제 메뉴/Fort 전환이 선택됐을 때만 마지막 MOD 사건을 기다린다. 같은 World/Native 요청을 보존한 뒤 기존 Poll을 재개한다.
+    #endBeforeStatePoll(next) {
+        const app = this.#live(), local = app._clientLocal, state = local.state(), world = app._campaignWorld, mods = app._mods;
+        const names = ['old', 'phase', 'immediate', 'current', 'next'], blocks = names.map(name => state[name]), pending = mods?.end('leave');
+        if (!pending) return null;
+        this.#polling = true;
+        return Promise.resolve(pending).then(() => {
+            if (this.#disposed || app._clientLocal !== local || local !== this.#context.local || app._campaignWorld !== world || app._mods !== mods || mods.disposed || local.state() !== state || state.next[0] !== next || names.some((name, index) => state[name] !== blocks[index])) throw new Error('MOD 이탈 완료 뒤 World/Client/State 소유자 교체');
+            if (world) void world.session().loaded;
+            this.#polling = false; return this.poll(); // 실제 종료 작업이 없어졌으므로 다음 호출은 원래 동기 Native 부모를 실행한다.
+        }).finally(() => { this.#polling = false; });
+    }
+
     // 주 루프의 State Poll 위치에서만 호출한다. 미션 Login/다른 상태와 수신 callback 재진입은 기존 소비자에게 남긴다.
     poll() {
         const app = this.#live(), next = this.#context.local.state().next[0];
@@ -430,6 +443,7 @@ export class NetstormEditorState {
         }
         if (next !== 1 && next !== 2 && next !== 6 && !(next >= 39 && next <= 42) && !(next === 3 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld)) && !(next === 4 && (this.#mainMenuPending || this.#active?.world === app._campaignWorld))) return false;
         if (app._campaignWorld?.session().connectionCallbackActive()) return false;
+        const ending = next === 4 ? null : this.#endBeforeStatePoll(next); if (ending) return ending; // State4는 같은 World의 UI 마무리이므로 현재 VM을 종료하지 않는다.
         this.#polling = true;
         try {
             this.#state.poll();

@@ -15,6 +15,7 @@ import { RawUberRootLookup } from '../../webpj/www/ui/raw-uber-root-lookup.js';
 import { HtmlWindowGumpNode } from '../../webpj/www/ui/html-window-gump.js';
 import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
+import { ModRuntime } from '../../webpj/www/modding/mod-api.js'; // 실제 마지막 사건 오류와 직렬 저장 장벽을 재사용한다.
 import { NATIVE_GAMEPLAY_RECEIVERS } from '../src/network/native-gameplay-packet-receivers.js'; // 같은 제품 장기26F를 대조한다.
 import { NATIVE_LOGIN_RECEIVERS } from '../src/network/native-login-packet-receivers.js'; // 제품 공장이 설치한 같은 실제 기본표를 대조한다.
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
@@ -26,7 +27,7 @@ const require = createRequire(import.meta.url), { LanSocketSession } = require('
 // Node의 event 인자만 Electron MessageEvent 외형으로 바꾼다.
 function mainPort(port) { const listeners = new Map(); return { on: (name, listener) => { const wrapped = name === 'message' ? data => listener({ data }) : listener; listeners.set(listener, wrapped); port.on(name, wrapped); }, off: (name, listener) => port.off(name, listeners.get(listener)), start: () => port.start(), postMessage: value => port.postMessage(value), close: () => port.close() }; }
 // 빈 구성도 실제 검증 관리자를 거치며 guest 실행은 선택하지 않는다.
-function manager(t, app) { const values = new Map(), store = new ModStore({ storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) }, validatePackage: text => readModPackage(text, { parse }) }), owner = new ModManager({ store, host: new ModGameHost(app), source: app._modTimeSource, createWorker: () => assert.fail('대기실 고정 중 guest 실행') }); t.after(() => owner.dispose()); return owner; }
+function manager(t, app, createWorker = () => assert.fail('대기실 고정 중 guest 실행')) { const values = new Map(), store = new ModStore({ storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) }, validatePackage: text => readModPackage(text, { parse }) }), owner = new ModManager({ store, host: new ModGameHost(app), source: app._modTimeSource, createWorker }); t.after(() => owner.dispose()); return owner; }
 // 같은 입력/보호 포트/main을 사용해 실제 next7/소유 Zone을 예약한다. World/known/Ready 성공을 직접 쓰지 않는다. options는 장면에 그대로 전달한다(Native 제품 전송 검사용). (2026-12-09 WB04-E1842)
 async function scene(t, reserve = true, subscriber = 12345, options = {}) {
     let finish; t.after(() => finish?.()); const s = multiplayerFortScene(t, options), app = s.app, sessions = []; app._mods = manager(t, app);
@@ -100,6 +101,37 @@ test('Guide 없는 실제 LAN World의 MOD 호스트는 Ready 뒤 고정 전투/
         settings.fault('test.view', normalized); assert.deepEqual(context.modBattle.faulted(), ['test.view']);
         assert.deepEqual(host.sessionSettings().packages, []); assert.equal(app._campaignWorld, world);
     } finally { host.dispose(); await s.finish(); }
+});
+
+test('실제 LAN 메뉴 복귀는 마지막 MOD 오류/저장 뒤 World·전투 정책을 반납한다', async t => {
+    // 이 집중 장치는 실제 공개 Runtime을 사용한다. 격리 Worker의 제품 실행은 별도 실물 시험으로 확인한다.
+    const pkg = { format: 'netstorm-mod-package', formatVersion: 1, manifest: { id: 'test.leave', name: 'Leave', version: '1.0.0', apiVersion: '0.1.0', entry: 'main.js' }, modules: { 'main.js': 'export default function() {}' } };
+    const normalized = JSON.stringify(readModPackage(JSON.stringify(pkg), { parse })), frozen = freezeModLanSnapshot([{ succeeded: true, package: JSON.parse(normalized), normalized }], { api: 'a', math: 'm' });
+    let releaseGuest, releaseDisk, enteredGuest, enteredDisk;
+    const guest = new Promise(resolve => { releaseGuest = resolve; }), disk = new Promise(resolve => { releaseDisk = resolve; }), entered = new Promise(resolve => { enteredGuest = resolve; }), saving = new Promise(resolve => { enteredDisk = resolve; });
+    const s = await readyScene(t, {}, value => { value.request.mods = frozen; }), { app, world } = s; let pending;
+    try {
+        app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), app);
+        await app._mods.dispose();
+        app._mods = manager(t, app, async () => {
+            let runtime; return { register(value, seed) { runtime = new ModRuntime({ modId: value.manifest.id, sessionSeed: seed }); return runtime.register(api => api.on('sessionEnd', () => { throw new Error('마지막 이탈 오류'); })); }, async dispatch(event, snapshot) { if (event.name === 'sessionEnd') { enteredGuest(); await guest; } return runtime.dispatch(event, snapshot); }, dispose() { runtime?.dispose(); } };
+        });
+        await app._mods.load(); await app._mods.store.install(JSON.stringify(pkg)); await app._mods.store.setEnabled(pkg.manifest.id, true);
+        app._mods.afterFrame(); await app._mods.whenIdle();
+        const save = app._mods.store.setEnabled.bind(app._mods.store);
+        app._mods.store.setEnabled = async (...args) => { enteredDisk(); await disk; return save(...args); };
+        const context = s.network.lanBattleContext();
+        app._clientInputQueue.pushCommand(0x020000c5, 2, 2); app._runCampaignInputFrame(); assert.equal(app._clientLocal.state().next[0], 3);
+        pending = s.poll(); assert.equal(typeof pending.then, 'function'); await entered;
+        assert.equal(app._campaignWorld, world); assert.equal(context.modBattle.diagnostics().disposed, false);
+        assert.throws(() => s.poll(), /재진입/); assert.throws(() => app.platform.extensions.invoke('client.assertCanDispose', () => {}, app), /callback/);
+        releaseGuest(); await saving;
+        assert.deepEqual(context.modBattle.faulted(), ['test.leave']); assert.equal(context.modBattle.diagnostics().disposed, false); assert.equal(app._campaignWorld, world);
+        releaseDisk(); await pending;
+        assert.notEqual(app._campaignWorld, world); assert.equal(generalBattleRecoveryContext(world), null);
+        assert.equal(context.modBattle.diagnostics().disposed, true); assert.equal(context.modBattle.policy().offer(true), null);
+        assert.deepEqual(context.modBattle.faulted(), ['test.leave']); // 다음 복구가 이미 캡처한 최종 오류는 반납 후에도 값으로 유지한다.
+    } finally { releaseGuest(); releaseDisk(); await pending?.catch(() => {}); await s.finish(); }
 });
 
 test('같은 일반 World의 실제 로그인 Ready 뒤 제품 완료 API가 HUD/입력/표시와 정상 저장/종료를 공개한다', { timeout: 30000 }, async t => {

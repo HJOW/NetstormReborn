@@ -1,5 +1,5 @@
 // 실제 LAN 일반 World와 격리 Worker의 고정 실행/오류 refresh를 독립 사용자 홈에서 검사한다.
-// 사용: node elecpj/tools/smoke-mod-lan-view.mjs 새결과폴더. AGENTS 실제 창 실행 규칙을 적용한다.
+// 사용: node elecpj/tools/smoke-mod-lan-view.mjs 새결과폴더 [--leave]. AGENTS 실제 창 실행 규칙을 적용한다.
 /* global window */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +16,8 @@ import { decodeLanRecoveryCapsule } from '../src/network/mod-lan-recovery-capsul
 // 실제 설치된 Electron과 동일한 preload/main을 사용한다. 사용자/원본 자료는 이 새 결과 폴더 밖에서 바꾸지 않는다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(import.meta.url), { chromium } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('../main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'mod-lan-view-' + Date.now())), user = path.join(output, 'UserData'), native = path.join(user, 'Saves', '!state.dat');
-const report = { output, errors: [], consoleErrors: [], warnings: [], logs: [], external: [], ok: false }; // 화면/OS 반납·실제 파일 결과만 기록한다.
+const leave = process.argv.includes('--leave'); // 메뉴 복귀의 실제 sessionEnd 오류 경로와 기존 tick 오류 경로를 구분한다.
+const report = { output, leave, errors: [], consoleErrors: [], warnings: [], logs: [], external: [], ok: false }; // 화면/OS 반납·실제 파일 결과만 기록한다.
 const { RootSocketDevice } = require('../main/root-socket-device.js'); // 시험이 고른 임시 포트만 제품 설정으로 전달한다.
 let child, browser, page; // 실패 시에도 이 시험이 직접 연 실제 프로세스만 반납한다.
 let rejectFrame; const frameFailure = new Promise((resolve, reject) => { rejectFrame = reject; }); void frameFailure.catch(() => {}); // 첫 실제 프레임 오류를 수집하고 같은 실패에서 대기를 중단한다.
@@ -67,13 +68,14 @@ try {
     await enterMainMenu(page);
     report.window = await readNativeTestWindow(child); assert.ok(report.window.running && report.window.handle !== '0');
     const ports = { lobby: await choosePort(), game: await choosePort() }; report.ports = ports;
-    await page.evaluate(async ports => {
+    await page.evaluate(async ({ ports, leave }) => {
         const app = window.netstorm;
-        const pkg = { format: 'netstorm-mod-package', formatVersion: 1, manifest: { id: 'test.lan-view', name: 'LAN view', version: '1.0.0', apiVersion: '0.1.0', entry: 'main.js' }, modules: { 'main.js': "export default function(api){let n=0;api.on('sessionStart',()=>api.log('info','lan-start:'+api.getState().mission));api.on('tick',()=>{api.log('info','lan-tick:'+ ++n);if(n===4)throw new Error('lan-view-fault');});}" } };
+        const source = leave ? "export default function(api){let n=0;api.on('sessionStart',()=>api.log('info','lan-start:'+api.getState().mission));api.on('tick',()=>api.log('info','lan-tick:'+ ++n));api.on('sessionEnd',()=>{throw new Error('lan-view-end-fault');});}" : "export default function(api){let n=0;api.on('sessionStart',()=>api.log('info','lan-start:'+api.getState().mission));api.on('tick',()=>{api.log('info','lan-tick:'+ ++n);if(n===4)throw new Error('lan-view-fault');});}";
+        const pkg = { format: 'netstorm-mod-package', formatVersion: 1, manifest: { id: 'test.lan-view', name: 'LAN view', version: '1.0.0', apiVersion: '0.1.0', entry: 'main.js' }, modules: { 'main.js': source } };
         await app._mods.store.install(JSON.stringify(pkg)); await app._mods.store.setEnabled(pkg.manifest.id, true);
         app._gameData.set('lastMultiplayerFort', 'LanModProbe'); app._gameData.setInt('minBattlePlayers', 1);
         app._gameData.setInt('lanLobbyPort', ports.lobby); app._gameData.setInt('gameServerPort', ports.game); app._clientGameplay.gameServerPort().value = ports.game;
-    }, ports);
+    }, { ports, leave });
     await click('Multiplayer');
     await page.waitForFunction(() => Boolean(window.netstorm._campaignInputDialogOpen()));
     await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('LanModProbe'); await page.keyboard.press('Enter');
@@ -87,6 +89,7 @@ try {
     const capsule = decodeLanRecoveryCapsule(first.capsule, validation); assert.deepEqual(capsule.faultedIds, []);
     report.started = await page.evaluate(async () => {
         const app = window.netstorm, context = app.platform.extensions.invoke('network.client', () => null, app).lanBattleContext();
+        window.__lanModOriginalBattle = context.modBattle; // 관찰용 당시 owner만 보유하며 현재 전투/Ready/오류 값을 변경하지 않는다.
         // 다음 설치본은 현재 고정 VM/구성을 바꾸지 않고, 이전 원문의 오류가 새 설치본을 끄지도 못해야 한다.
         const pkg = { format: 'netstorm-mod-package', formatVersion: 1, manifest: { id: 'test.lan-view', name: 'Next LAN view', version: '2.0.0', apiVersion: '0.1.0', entry: 'main.js' }, modules: { 'main.js': "export default function(api){api.on('sessionStart',()=>api.log('info','wrong-next-package'));}" } };
         await app._mods.store.install(JSON.stringify(pkg), { replace: true }); await app._mods.store.setEnabled(pkg.manifest.id, true);
@@ -94,14 +97,22 @@ try {
     });
     assert.equal(report.started.guide, null); assert.equal(report.started.known, 1); assert.equal(report.started.seed, capsule.seed); assert.equal(report.started.battleId, capsule.battleId);
     assert.equal(report.started.node, 'undefined'); assert.equal(report.started.require, 'undefined');
-    await page.waitForFunction(() => window.netstorm.platform.extensions.invoke('network.client', () => null, window.netstorm).lanBattleContext().modBattle.faulted().includes('test.lan-view'));
+    if (leave) {
+        for (let attempt = 0; attempt < 100 && !report.logs.some(line => line.includes('lan-tick:2')); attempt++) await page.waitForTimeout(50); // 실제 Worker 두 tick 뒤에만 원래 이탈 입력을 예약한다.
+        assert.ok(report.logs.some(line => line.includes('lan-tick:2')));
+        await page.evaluate(() => window.netstorm._clientInputQueue.pushCommand(0x020000c5, 2, 2));
+        await Promise.race([frameFailure, page.waitForFunction(() => window.netstorm.platform.extensions.invoke('network.client', () => null, window.netstorm).lanBattleContext() === null)]);
+        report.retired = await page.evaluate(() => window.__lanModOriginalBattle.diagnostics());
+        assert.equal(report.retired.disposed, true); assert.deepEqual(report.retired.faultedIds, ['test.lan-view']);
+    } else await page.waitForFunction(() => window.netstorm.platform.extensions.invoke('network.client', () => null, window.netstorm).lanBattleContext().modBattle.faulted().includes('test.lan-view'));
     await page.evaluate(() => window.netstorm._mods.whenIdle());
     const after = readLanRecoveryCheckpoint(native), changed = decodeLanRecoveryCapsule(after.capsule, validation);
-    assert.equal(after.kind, 'LanMods'); assert.deepEqual(after.nativeImage, first.nativeImage);
-    assert.equal(fs.statSync(native).mtimeMs, nativeStamp); report.native = { bytes: after.nativeImage.length, mtimeMs: nativeStamp };
+    assert.equal(after.kind, 'LanMods');
+    if (!leave) { assert.deepEqual(after.nativeImage, first.nativeImage); assert.equal(fs.statSync(native).mtimeMs, nativeStamp); }
+    report.native = { bytes: after.nativeImage.length, beforeMtimeMs: nativeStamp, afterMtimeMs: fs.statSync(native).mtimeMs }; // 메뉴 정리의 원래 Native 저장은 허용하고 캡슐과 함께 검증한다.
     assert.deepEqual(changed.faultedIds, ['test.lan-view']); assert.equal(changed.seed, capsule.seed); assert.equal(changed.frozen.config.sha256, capsule.frozen.config.sha256); assert.deepEqual(changed.routes.entries(), capsule.routes.entries());
     report.next = await page.evaluate(() => window.netstorm._mods.store.list()); assert.equal(report.next[0].manifest.version, '2.0.0'); assert.equal(report.next[0].enabled, true);
-    assert.ok(report.logs.some(line => line.includes('lan-start:LAN'))); assert.ok(report.logs.some(line => line.includes('lan-tick:3'))); assert.equal(report.logs.some(line => line.includes('wrong-next-package')), false);
+    assert.ok(report.logs.some(line => line.includes('lan-start:LAN'))); assert.ok(report.logs.some(line => line.includes(leave ? 'lan-tick:2' : 'lan-tick:3'))); assert.equal(report.logs.some(line => line.includes('wrong-next-package')), false);
     report.capsule = { battleId: changed.battleId, seed: changed.seed, faultedIds: changed.faultedIds, configSha256: changed.frozen.config.sha256 };
     await page.screenshot({ path: path.join(output, 'LanModFault.png') });
     const exited = once(child, 'exit'), started = performance.now();

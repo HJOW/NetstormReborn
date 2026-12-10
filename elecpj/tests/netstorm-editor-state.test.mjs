@@ -350,7 +350,9 @@ test('실제 앱의 기존/신규 편집 요청은 다음 Poll1에서 전체 설
             assert.equal(world.session().loaded, true); assert.equal(world.connecting, false); assert.equal(blocks.phase[0], 1); assert.equal(blocks.phase[7], 0x12345678); assert.equal(blocks.current[0], 0); assert.equal(blocks.next[0], 4);
             assert.equal(s.app._clientSceneMusicState.songEnd, 0); // 원문 wide(565e68,0)는 구동기 없이도 같은 Client의 실제 기한을 지운다.
             assert.equal(s.app._campaignProduction.worldBound, true); assert.equal(s.buttons.length, 1); assert.equal(s.app._clientGameplay.requireSession(), world.session());
-            assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 4); assert.equal(blocks.next[0], 0); assert.equal(s.state.poll(), false);
+            const mods = s.app._mods; s.app._mods = { end: () => assert.fail('같은 World의 State4 UI 마무리에서 현재 VM을 종료하면 안 됩니다.') }; // 실제 설치된 World의 UI continuation은 종료 경계가 아니다.
+            try { assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 4); assert.equal(blocks.next[0], 0); assert.equal(s.state.poll(), false); }
+            finally { s.app._mods = mods; }
             assert.equal(s.app._clientGuide.current(), null); s.app._runCampaignInputFrame();
             assert.ok(s.files.work.exists('d/' + name + '.fort')); assert.ok(s.files.source.tryRead('d/' + name + '.english'));
         } finally { s.state.dispose(); }
