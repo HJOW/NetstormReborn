@@ -40,6 +40,9 @@ import { finishNetstormLanBattleWorld } from '../network/netstorm-general-battle
 import { ClientLoginWindow } from '../network/client-login-window.js'; // 같은 일반 전투의 실제 HTML serial·타이머/단추 수명이다.
 import { ClientPhase } from '../../../webpj/www/core/client-state.js'; // 복구 거절도 같은 호스트 단계/큐를 사용한다.
 import { originalLanguageNumber } from '../../../webpj/www/platform/language-choice.js'; // 실제 선택 언어를 복구 안내의 원문 번호로 읽는다.
+import { dispatchBattleReconnectInput, STATE_RECONNECT, FORCE_SERVER_DEATH } from '../network/battle-reconnect-input.js';
+import { requestLanBattleReconnect } from '../network/netstorm-lan-reconnect.js';
+import { makeNetstormReconnectDevices } from '../network/netstorm-reconnect-devices.js';
 import { lanRecoveryFailureBody } from '../network/lan-recovery-text.js'; // 기술 원인을 노출하지 않는 원문 여섯 언어 안내다.
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
@@ -59,6 +62,7 @@ export class NetstormEditorState {
     #selection = { mode: 2 };
     #multiplayer; // 같은 앱의 일반 Fort 입력/옵션 장치이며 World를 소유하지 않는다.
     #lanStarting=null;#lanWorld=null; // 명시 일반 시작 API의 실제 비동기 준비와 자신이 게시한 전체 World다.
+    #reconnectNotice=false; // NotRestart가 게시한 Native Tell의 일반 입력/Idle 수명이다.
     #lanProgress=null; // 앞단 정리 뒤 새 HUD에 조립한 같은 일반 로그인 창 소유자다.
 
     // 앱 초기화 뒤 생성한다. 실제 State1/2·4에 필요한 현재 메타 Poll 필드만 같은 owner에서 조회한다.
@@ -159,17 +163,32 @@ export class NetstormEditorState {
     }
 
     // 준비한 같은 일반 World의 대기 모달과 선택된 일반 명령만 같은 입력 순서로 소비한다.
-    lanWaitingInput() { const app = this.#live(), world = this.#lanWorld; return world && app._campaignWorld === world && world.connecting ? this.#lanProgress.inputFrame(world.inputMode(), event => this.generalBattleCommand(event)) : false; }
+    lanWaitingInput() { const app = this.#live(), world = this.#lanWorld; return (this.#reconnectNotice || (world && app._campaignWorld === world && world.connecting)) ? this.#lanProgress.inputFrame(world?.inputMode() ?? 0, event => this.generalBattleCommand(event)) : false; }
     // 활성 게임 Kernel을 열지 않고 원래 Gump 정리/Idle 단계만 대기 창에 전달한다.
-    lanWaitingIdle() { const app = this.#live(), world = this.#lanWorld; if (!world || app._campaignWorld !== world || !world.connecting) return false; this.#lanProgress.idleFrame(); return true; }
+    lanWaitingIdle() { const app = this.#live(), world = this.#lanWorld; if (!this.#reconnectNotice && (!world || app._campaignWorld !== world || !world.connecting)) return false; this.#lanProgress.idleFrame(); return true; }
 
     // 준비된 같은 일반 World의 명령 부모만 선택한다. 큐 제거/Guide·Gump 위임은 실행 위치까지 지연한다.
     generalBattleCommand(event) {
         const app = this.#live(), world = this.#lanWorld, code = (event.code & 0x03ffffff) >>> 0;
-        if (!world || app._campaignWorld !== world || (code !== 0x020000f5 && code !== 0x020000c5)) return null;
+        const reconnect = code === STATE_RECONNECT || code === FORCE_SERVER_DEATH, noticeLeave = this.#reconnectNotice && code === 0x020000c5; // 복구 실패 안내는 cold/Fort에서도 원문 일반 Leave를 선택할 수 있다.
+        if (this.#reconnectNotice && (code === 0x02000095 || code === 0x02000089)) return () => {
+            if (event.code & InputCode.release) return;
+            const target = code === 0x02000095 ? app._clientChatWindows.strings.get(event.y) : 'Blank';
+            this.#lanProgress.dismissTell(); this.#reconnectNotice = false; if (target && target.trim().toLowerCase() !== 'blank') app._openTell(target);
+        }; // 실제 Native 단추가 먼저 Kill한 창의 문자열 인자를 같은 일반 Tell 부모에 넘긴다.
+        if (!reconnect && !noticeLeave && (!world || app._campaignWorld !== world || (code !== 0x020000f5 && code !== 0x020000c5))) return null;
         return () => {
-            if (app._clientGump.input().route(event.code, event.x, event.y)) return;
+            if (app._clientGuide?.current()?.runtime.tutorial?.event(event) || app._clientGump.input().route(event.code, event.x, event.y)) return;
+            if (reconnect) {
+                dispatchBattleReconnectInput(event, reloadFile => {
+                    const network = app.platform.extensions.invoke('network.client', () => { throw new Error('재접속 입력의 현재 Client 미연결'); }, app);
+                    const devices = makeNetstormReconnectDevices(app, network, () => { this.#lanProgress ??= new ClientLoginWindow(app); const serial = this.#lanProgress.tell('NotRestart'); this.#reconnectNotice = Boolean(serial); return serial; });
+                    requestLanBattleReconnect({ app, network, world: app._campaignWorld, reloadFile, savedState: { fileNames: this.#context.editor.fileNames, device: this.#savedState }, devices });
+                });
+                app._displayDirty = true; return;
+            }
             if (code === 0x020000f5) { if (!(event.code & InputCode.release)) this.#context.local.begin().value = 1; return; } // 원문은 Begin만 쓰고 실제 Ready 송신은 다음 타이머에 남긴다.
+            if (noticeLeave && !(event.code & InputCode.release)) { this.#lanProgress.dismissTell(); this.#reconnectNotice = false; } // 실제 안내 단추의 Kill/일반 이탈 뒤 입력을 다시 공개한다.
             if (dispatchBattleRetreatConfirmation(event, section => app._openTell(section))) return;
             leaveNetstormGeneralBattle(app, this.#context, event.y | 0, () => this.deleteSavedState()); app._displayDirty = true;
         };
@@ -212,7 +231,7 @@ export class NetstormEditorState {
     // Native State가 반납한 같은 Session의 실제 방도 닫아 다음 시작의 listener를 남기지 않는다.
     #cleanupLanWorld(reason) {
         const app = this.#live(), world = this.#lanWorld, wire = world.session().sharedConnectionTransport(), network = app.platform.extensions.invoke('network.client', () => { throw new Error('일반 World 저장의 현재 Native Client 누락'); }, app);
-        this.#lanProgress?.dispose(); this.#lanProgress = null;
+        this.#lanProgress?.dispose(); this.#lanProgress = null; this.#reconnectNotice = false;
         try { return cleanupNetstormStateWorld(app, reason, { saveFort: slot => network.saveFortSnapshot(slot, false), saveBattle: slot => network.saveFortSnapshot(slot, true) }); }
         finally { if (app._campaignWorld !== world) { if (!this.#context.connections.deviceShutdown) wire.closeRoom(); this.#lanWorld = null; } } // 최종 Client Source Shutdown은 앞서 수행된 실제 장치 종료를 그대로 사용한다.
     }
@@ -465,7 +484,7 @@ export class NetstormEditorState {
     dispose() {
         if (this.#disposed) return; this.assertCanDispose(); const app = this.#live();
         netstormNativeTitle(app)?.dispose(); this.#multiplayer.close(); // 같은 World/Root를 반납하기 전에 현재 모달/자기 LAN 창을 먼저 정리한다.
-        this.#lanProgress?.dispose();this.#lanProgress=null; // 실패한 부분 생성도 World/Root보다 먼저 실제 HTML 인스턴스와 자식을 반납한다.
+        this.#lanProgress?.dispose();this.#reconnectNotice=false; this.#lanProgress=null; // 실패한 부분 생성도 World/Root보다 먼저 실제 HTML 인스턴스와 자식을 반납한다.
         this.#active?.islandUi?.close();
         this.#active?.scenarioUi?.dispose();
         if (this.#active?.world === app._campaignWorld) cleanupNetstormStateWorld(app, 0);

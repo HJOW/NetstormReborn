@@ -35,7 +35,8 @@ import { fortSelectionScriptCode } from '../editor/fort-selection.js';
 import { VIEW_SPOT_COMMAND } from '../../../webpj/www/core/camera-home.js';
 import { MOVE_DIALOG_COMMAND } from '../../../webpj/www/core/move-dialog.js';
 import { SET_OBJECT_OWNER_COMMAND } from '../../../webpj/www/core/object-owner-commands.js';
-import { asciiLower } from '../../../webpj/www/assets/config.js';
+import { Config, asciiLower } from '../../../webpj/www/assets/config.js';
+import { parseTellParameters } from '../../../webpj/www/ui/tell-parameters.js';
 import { applyHtmlCondition } from '../../../webpj/www/ui/html-text.js';
 import { queueScriptCommand, SCRIPT_CONFIG, SCRIPT_WARNING } from '../../../webpj/www/ui/script-command.js';
 
@@ -69,6 +70,7 @@ function bufferOf(value, capacity) {
 export class ClientLoginWindow {
     #app; #root; #background; #decoration; #scroll; #stones; #title; #window; #fit; #metadata; #factory; // 같은 실제 UI 장치다.
     #owned = new Set(); #constructed = new Set(); #output = null; #glyphs = new GumpGlyphColorState(); // 부분 할당·생성 여부와 현재 출력 범위다.
+    #visibleSerial = null; // 일반 Tell은 진행 창 transientSerial과 별개의 실제 표시 serial을 보관한다.
     #deletingFlags = 0; #disposed = false; #presenter = null; // 파생 소멸의 기본 scalar 반납 인자·최종 수명 관문과 같은 창의 메뉴 합성 어댑터다.
 
     // 생성 시 Gump/serial/큐를 바꾸지 않으며 같은 현재 HUD의 글자·버퍼·팔레트만 빌린다.
@@ -156,15 +158,29 @@ export class ClientLoginWindow {
     reference(serial) { this.#live(); return new RawUberRootLookup(this.#root).reference(serial); }
     // 이미 표시 부호화한 타이머 본문을 원문 cf570 재사용·두 번 갱신 순서로 표시한다.
     showRaw(value) {
-        this.#live(); const root = this.#root, app = this.#app; app._closeMissionLoading();
+        this.#live(); this.#visibleSerial = null; const root = this.#root, app = this.#app; app._closeMissionLoading();
         const serial = showMissionLoadingMessage(app._clientHtml.window, value, { cancelText: () => narrow(app._resources.translate('Cancel')), findSerial: current => this.reference(current),
             updateDepth: token => { const node = root.node(token); return { get value() { return node.updateDepth; }, set value(depth) { node.updateDepth = depth >>> 0; } }; }, serial: token => root.node(token).serial,
             metadata: (token, box) => { const buffer = bufferOf(box.text, 1024); this.#metadata.process(token, buffer); box.text = String.fromCharCode(...buffer.subarray(0, buffer.indexOf(0))); },
             body: (token, text) => this.#window.setBody(token, text), create: (...args) => this.#factory.show(...args) });
         this.#presenter ??= new ClientLoginWindowPresenter(app, root, this); this.#presenter.present(); app._displayDirty = true; return serial;
     }
+    // 일반 Tell은 같은 지역 param/현재 설정·미션 본문과 Native HTML 공장을 사용하며 진행 Cancel을 덧붙이지 않는다.
+    tell(name) {
+        this.#live(); const app = this.#app, data = app._gameData, parameters = new Config(data.registry, 'param');
+        try {
+            const section = parseTellParameters(name, { substitute: text => data.substitute(text), append: line => parameters.append(line) });
+            const body = data.findTellSection(section, key => app._clientGuide?.current()?.script.section(key) ?? null);
+            if (body === null) { console.info(`TELL cannot find "${section}".`); return 0; }
+            const serial = this.#factory.show(narrow(data.presentTellBody(section, body)), false, 0, 0);
+            if (serial) { this.#visibleSerial = serial; this.#presenter ??= new ClientLoginWindowPresenter(app, this.#root, this); this.#presenter.present(); app._displayDirty = true; }
+            return serial;
+        } finally { parameters.dispose(); }
+    }
+    // 일반 Tell의 실제 창/메뉴 표시만 닫으며 로그인 transient serial은 덮어쓰지 않는다.
+    dismissTell() { this.#live(); if (this.#visibleSerial !== null) this.close(this.#visibleSerial); this.#visibleSerial = null; this.#presenter?.detach(); this.#presenter = null; }
     // 현재 transient의 실제 토큰이며 삭제 예약/반납한 창은0이다.
-    currentToken() { this.#live(); return this.reference(this.#app._clientHtml.window.transientSerial); }
+    currentToken() { this.#live(); return this.reference(this.#visibleSerial ?? this.#app._clientHtml.window.transientSerial); }
     // 실제 보기 변경 때만 같은 HTML의 가상 Attach로 배치한다.
     fitForViewport() { this.#live(); const token = this.currentToken(); if (token) { const node = this.#root.node(token); this.#root.move(token, node.x, node.y, node.parent); } } // 같은 기존 노드는 원문 Move처럼 Push 뒤 가상 Attach한다.
     // 공개한 Native 모달의 원시 입력과 기한을 각각 원래 Client 프레임 위치에 연결한다.

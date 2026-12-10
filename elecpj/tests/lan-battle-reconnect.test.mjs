@@ -22,6 +22,8 @@ import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
+import { checkStartupState } from '../src/editor/startup-state-check.js';
+import { makeNetstormStartupUi } from '../src/editor/netstorm-startup-ui.js';
 import { requestLanBattleReconnect, pollLanBattleReconnect } from '../src/network/netstorm-lan-reconnect.js';
 import { lobbyPeerText } from '../src/network/lan-lobby-wire.js'; // 실제 제어 연결의 typed 주소를 원문 저장 문자열로 표시한다.
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { parse } = require('../../webpj/node_modules/acorn');
@@ -293,3 +295,44 @@ test(`원격 게시: 공통 큐의 다음 Poll이 ${fromBattle ? 'Ready 전투' 
     } finally { await peer.finish(); await host.finish(); }
 });
 }
+
+// 실제 시작 질문과 같은 HTML 명령 부모가 게시한 입력을 실제 World/Gump 뒤에서 실행한다.
+test('제품 일반 입력: StateReconnect는 저장 서버 첫 후보를 실제 큐로 게시하고 뗌은 연결을 닫지 않는다', { timeout: 120000 }, async t => {
+    const { host, peer } = await twoBattle(t);
+    try {
+        const app = peer.app, state = app._clientLocal.state(), world = app._campaignWorld, connections = app._clientConnections.cleanup().transceivers.slice();
+        const release = app.platform.extensions.invoke('input.command', () => assert.fail('실제 일반 입력 미연결'), app, { code: 0x820000ab, x: 0, y: 0 });
+        release(); assert.deepEqual(app._clientConnections.cleanup().transceivers, connections); assert.equal(app._clientGuide.pending().pending(), false);
+        app._runDialogCommand({ name: 'StateReconnect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 대기 입력 미연결'), app);
+        assert.equal(app._campaignWorld, world); assert.equal(app._clientGuide.pending().pendingCommand(), 'LoadLanBattleWorld');
+        assert.equal(state.next[0], 7); assert.equal(state.next[33], 1); assert.ok(state.next[31] > 0);
+        assert.equal(app._gameData.get('fort.mySubHandle'), 'GeneralOwner');
+        assert.equal(peer.network.existingLanRecovery().rejected(), false);
+    } finally { await peer.finish(); await host.finish(); }
+});
+
+test('제품 시작 질문 Yes의 메뉴 입력은 저장 없음 거절을 실제 공통 큐에 게시한다', async t => {
+    const s = await scene(t), app = s.app;
+    try {
+        app._state = AppState.MAIN_MENU;
+        assert.equal(checkStartupState({ ...makeNetstormStartupUi(app), configInt: () => 1, readSavedState: () => 900, wallSeconds: () => 960 }), 1);
+        const question = app._mainMenu.dialog; assert.equal(question.buttons[0].command.name, 'StateReconnect');
+        app._onDialogCommand(question.buttons[0].command);
+        assert.equal(app._clientInputQueue.peek().code, 0x020000ab);
+        app.platform.extensions.invoke('input.frame', () => assert.fail('실제 메뉴 입력 미연결'), app);
+        assert.equal(app._clientGuide.pending().pendingCommand(), 'ModRecoveryFailed'); assert.equal(app._clientLocal.state().next[0], 0);
+        await s.poll(); assert.match(app._mainMenu.dialog.content.styleText, /MOD LAN/);
+    } finally { await s.finish(); }
+});
+
+// 강제 장애도 실제 CloseAll·복구 reader·현재 Session의 State15 경로를 끝까지 사용한다.
+test('제품 ForceServerDeath는 실제 저장 뒤 자기 후보를 인수하고 같은 World의 State15를 실행한다', { timeout: 120000 }, async t => {
+    const { host, peer } = await twoBattle(t);
+    try {
+        const app = peer.app, world = app._campaignWorld;
+        app._runDialogCommand({ name: 'ForceServerDeath', argument: '0' });
+        app.platform.extensions.invoke('input.frame', () => assert.fail('실제 대기 입력 미연결'), app);
+        assert.equal(app._campaignWorld, world); assert.equal(app._clientLocal.state().old[0], 15); assert.equal(app._clientLocal.state().phase[0], 16);
+        assert.equal(world.session().core().processState.server, true); assert.equal(peer.network.existingLanRecovery().rejected(), false);
+    } finally { await peer.finish(); await host.finish(); }
+});

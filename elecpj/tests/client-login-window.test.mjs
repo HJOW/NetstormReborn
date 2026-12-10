@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { ClientLoginWindow, clientHtmlScriptCode } from '../src/network/client-login-window.js';
+import { makeNetstormReconnectDevices } from '../src/network/netstorm-reconnect-devices.js';
 import { HtmlWindowGumpNode } from '../../webpj/www/ui/html-window-gump.js';
 import { displayTextCodec } from '../../webpj/www/assets/display-text.js';
 import { GumpDrawState, GumpPixelTarget, setGumpDrawClip } from '../../webpj/www/render/gump-draw.js';
@@ -54,4 +55,26 @@ test('일반 Login 서비스는 실제 창 serial/프레임 벽시각을 쓰고 
     assert.equal(services.frameWallSeconds(), app._gameClock.time().wall); const raw = Array.from(displayTextCodec.encode('접속 대기'), byte => String.fromCharCode(byte)).join(''); assert.equal(services.translate(raw), raw);
     const serial = services.showTimerProgress(raw), token = owner.reference(serial); app._clientLocal.loginProgressSerial().value = serial; services.closeTimerProgress(); assert.ok(root.node(token).flags & 0x10000); assert.equal(owner.reference(serial), 0); assert.equal(app._clientLocal.loginProgressSerial().value, 0); assert.equal(app._clientHtml.window.transientSerial, serial); root.lifetime().cleanup();
     services.creatingIslands(); assert.equal(app._clientHtml.window.instances, 1); services.closeProgress(); assert.equal(app._clientHtml.window.transientSerial, 0); root.lifetime().cleanup(); assert.equal(app._clientHtml.window.instances, 0);
+});
+
+// NotRestart도 실제 일반 Tell 본문/단추와 원문 serial을 쓰며 진행 창 Cancel/serial을 덮어쓰지 않는다.
+test('일반 Tell은 실제 serial·설정 본문·단추를 만들고 transient 진행 serial을 보존한다', t => {
+    const { app, owner, root } = scene(t), transient = owner.show('Waiting.'), before = app._clientHtml.window.transientSerial;
+    const serial = owner.tell('NotRestart'), token = owner.reference(serial), node = root.node(token);
+    assert.ok(serial > 0); assert.notEqual(serial, transient); assert.equal(owner.currentToken(), token); assert.equal(app._clientHtml.window.transientSerial, before);
+    assert.equal(node.controlCount, 1); assert.equal(node.controls[0].command, clientHtmlScriptCode('LeaveBattle')); assert.equal(node.controls[0].parameter, 1);
+    owner.dismissTell(); assert.equal(owner.reference(serial), 0); assert.equal(app._clientHtml.window.transientSerial, before);
+});
+
+// 실제 장기 SP/설정/등록표를 사용하며 World 없는 playerKnown0에서 SP 저장소를 읽지 않는다.
+test('재접속 제품 장치는 현재 SP float·표시 이름·살아 있는 Native serial과 교체 관문을 사용한다', t => {
+    const s = scene(t), { app, owner } = s, devices = makeNetstormReconnectDevices(app, { client: () => s.context.client }, () => owner.tell('NotRestart'));
+    app._clientGameplay.player.playerKnown = 0; assert.equal(devices.localSp(), 0);
+    app._clientGameplay.player.playerKnown = 1; app._clientGameplay.player.battleOwner = 2;
+    app._clientSp.store().set(2, new Uint32Array(new Float32Array([321.75]).buffer)[0]); assert.equal(devices.localSp(), 321.75);
+    const encoded = displayTextCodec.encode('복구 사용자'); devices.setHandle(String.fromCharCode(...encoded)); assert.equal(app._gameData.get('fort.mySubHandle'), '복구 사용자');
+    const serial = devices.tellNotRestart(); assert.ok(serial > 0); assert.equal(devices.serialAlive(serial), true); owner.dismissTell(); assert.equal(devices.serialAlive(serial), false);
+    const previous = app._clientLocal; app._clientLocal = {};
+    try { assert.throws(() => devices.localSp(), /교체한/); assert.throws(() => devices.closeAll(), /교체한/); }
+    finally { app._clientLocal = previous; }
 });

@@ -15,6 +15,7 @@ import { EditorScenarioCommand, isEditorScenarioCommand } from '../editor/editor
 import { prepareScenarioFonts } from '../editor/scenario-fonts.js';
 import { MULTIPLAYER_CONNECT } from '../editor/netstorm-multiplayer-fort-ui.js'; // 같은 일반 Connect 입력의 선택된0/뗌만 맡는다.
 import { READ_FORT } from '../editor/fort-selection.js'; // 일반 Fort도 기존 원문 ReadFort 번호/문자열 고리를 사용한다.
+import { STATE_RECONNECT, FORCE_SERVER_DEATH } from '../network/battle-reconnect-input.js';
 import { netstormNativeTitle } from '../editor/netstorm-native-title.js';
 
 // 원본 일반 입력의 전체 다리 품질 명령이다. y의 DWORD0/1/2는 Cracked/Normal/Hard다.
@@ -89,6 +90,7 @@ export function createEditorExtensions(host) {
             if(name==='connect'){state(app).state.queueMultiplayerConnect(command.argument);return true;} // 비숫자 인자도 원문 parser의 문자열 토큰으로 보존한다.
             if (name === 'newfort') { state(app).nameUi.queue(command.argument ?? 0); return true; }
             if (name === 'savegomain') { app._clientInputQueue.pushCommand(SAVE_GO_MAIN, 0, Number(command.argument) >>> 0); return true; }
+            if (name === 'statereconnect' || name === 'forceserverdeath') { app._clientInputQueue.pushCommand(name === 'statereconnect' ? STATE_RECONNECT : FORCE_SERVER_DEATH, 0, 0); return true; } // 시작 질문 Yes도 같은 입력 큐/일반 부모에 보낸다.
             if (name === 'delstatefile') { app._clientInputQueue.pushCommand(DELETE_SAVED_STATE, 0, 0); return true; }
             if (name === 'setallbridge') { app._clientInputQueue.pushCommand(SET_ALL_BRIDGE, 0, Number(command.argument) | 0); return true; }
             if (name === 'setowner') { app._clientInputQueue.pushCommand(SET_OBJECT_OWNER_COMMAND, 0, Number(command.argument) | 0); return true; }
@@ -105,8 +107,8 @@ export function createEditorExtensions(host) {
             if (current?.state.scenarioFrame()) return true; // Scenario 확장 명령/ESC는 같은 입력 큐의 일반 모달보다 먼저 분배한다.
             if (!app._modPanel && !app._campaignWorld && !current?.nameUi.current() && queue) {
                 // World 없는 메뉴도 같은 큐 머리의 삭제/owner 명령만 원래 순서로 처리한다. owner의 미선택 관문은 실제 Client에 맡긴다.
-                while (queue.peek() && [DELETE_SAVED_STATE, SET_OBJECT_OWNER_COMMAND].includes((queue.peek().code & 0x03ffffff) >>> 0)) {
-                    const event = queue.pop(false); if (((event.code & 0x03ffffff) >>> 0) === SET_OBJECT_OWNER_COMMAND) objectOwnerCommand(app, event); else deleteCommand(app, event); handled = true;
+                while (queue.peek() && [DELETE_SAVED_STATE, SET_OBJECT_OWNER_COMMAND, STATE_RECONNECT, FORCE_SERVER_DEATH].includes((queue.peek().code & 0x03ffffff) >>> 0)) {
+                    const event = queue.pop(false); if (((event.code & 0x03ffffff) >>> 0) === SET_OBJECT_OWNER_COMMAND) objectOwnerCommand(app, event); else if ([STATE_RECONNECT, FORCE_SERVER_DEATH].includes((event.code & 0x03ffffff) >>> 0)) state(app).state.generalBattleCommand(event)(); else deleteCommand(app, event); handled = true;
                 }
             }
             return (states.get(app)?.nameUi.frame() ?? false) || (states.get(app)?.state.multiplayerFrame() ?? false) || handled;
@@ -114,7 +116,7 @@ export function createEditorExtensions(host) {
         // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
         'input.command': (app, event) => {
             const code = (event.code & 0x03ffffff) >>> 0;
-            const battle = states.get(app)?.state.generalBattleCommand(event); if (battle) return battle; // 실제 일반 이탈/강제 시작은 같은 Guide/Gump 뒤 Native 부모에 맡긴다.
+            const battle = ([STATE_RECONNECT, FORCE_SERVER_DEATH].includes(code) ? state(app) : states.get(app))?.state.generalBattleCommand(event); if (battle) return battle; // 실제 일반 이탈/강제 시작은 같은 Guide/Gump 뒤 Native 부모에 맡긴다.
             if(code===MULTIPLAYER_CONNECT)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 일반 Connect와 LAN1~6 모두 Guide/Gump 뒤 같은 실제 큐에서 소비한다.
             if(code===0x020000b9)return()=>{if(app._clientGuide?.current()?.runtime.tutorial?.event(event)||app._clientGump.input().route(event.code,event.x,event.y))return;state(app).state.multiplayerEvent(event);}; // 원문 큐 머리의 이름 요청도 Guide/Gump 뒤에서만 연다.
             // 원본 개발자 JoinTestBattle(0x0200002b, PE542ce0→5427a4)이다. Guide/Gump 뒤 실제 선행 저장·이름 관문·1bh·현재 Source 선택을 잇는다. Run의 실제 State 부모는 EL-9d다. (2026-12-09 WB04-E1856)
