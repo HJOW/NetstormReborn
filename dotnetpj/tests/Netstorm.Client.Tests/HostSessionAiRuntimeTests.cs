@@ -496,6 +496,108 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
+    /// <summary>프레임 표가 있어 의식 구간 판정이 범위를 벗어나지 않는 TYPE을 고른다.</summary>
+    /// <param name="session">같은 실제 본체 세션이다.</param>
+    /// <returns>첫 프레임 보유 TYPE 번호며 없으면 -1이다.</returns>
+    private static int FindFramedType(HostSession session)
+    {
+        // 의식 판정이 읽는 0번 코드를 가진 첫 TYPE을 고르는 반복문이다.
+        for (int index = 0; index < session.WorldFrames.Length; index++)
+        {
+            if (session.WorldFrames[index].Codes.Count > 0)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>다이스 사제를 움직이는 뇌를 준비한다. 제단·거리 갈래 진입용으로 추가했다.</summary>
+    /// <param name="session">같은 실제 본체 세션이다.</param>
+    /// <param name="owner">사제를 부릴 AI 소유자다.</param>
+    /// <param name="priest">행동할 사제 SID 값이다.</param>
+    /// <param name="dais">다이스 SID 값이다.</param>
+    /// <param name="enemy">비교할 적 owner DWORD다.</param>
+    /// <returns>살아 있는 실제 본체 토큰이다.</returns>
+    private static uint PrepareDaisPriestBrain(HostSession session, uint owner, int priest, int dais, uint enemy)
+    {
+        uint brain = PrepareBrain(session, owner);
+        Put(session.Pool.AllocatedBytes(priest), 26, 0x7FFFFFFFu);
+        Put(session.Pool.AllocatedBytes(priest), 14, BitConverter.SingleToUInt32Bits(500f));
+        Put(session.Pool.AllocatedBytes(priest), 18, BitConverter.SingleToUInt32Bits(500f));
+        Put(session.AiBrainMemory.Bytes(brain), 0x248, 0x400u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2a4, unchecked((uint)dais));
+        Put(session.AiBrainMemory.Bytes(brain), 0x29c, unchecked((uint)priest));
+        Put(session.AiBrainMemory.Bytes(brain), 0x264, enemy);
+        session.ProcessTime.Value = 10;
+        return brain;
+    }
+
+    /// <summary>제단이 적을 품으면 사제 대상 이동은 희생 값을 살려 실제 이동 본체의 의식 갈래로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.980에서 R6-live4c13 사제 이동 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3012~3013행의 priest 조립이다.
+    /// Boss 참에서는 희생 1 대상 이동이 의식 갈래에서 멈춘다.</remarks>
+    [Fact]
+    public void PriestsTargetWithSacrificeDelegatesToSacrifice()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        int healthy = FindHealthyType(types);
+        Assert.True(healthy >= 0 && healthy <= 255);
+        int framed = FindFramedType(session);
+        Assert.True(framed >= 0 && framed <= 255);
+        int priest = EmptySlot(session, unchecked((byte)framed));
+        int dais = EmptySlot(session, unchecked((byte)healthy));
+        PrepareDaisPriestBrain(session, 2, priest, dais, 0u);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiPriest(2, unchecked((ushort)priest)));
+        Assert.Contains("이동 의식 미연결", error.Message);
+    }
+
+    /// <summary>제단이 적을 품지 않으면 사제 대상 이동은 희생 0으로 실제 이동 본체의 접근 갈래로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.980에서 R6-live4c13 사제 이동 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3012~3013행의 priest 조립이다.
+    /// Boss 참에서는 희생 0 대상 이동이 접근 갈래에서 멈춘다.</remarks>
+    [Fact]
+    public void PriestsTargetWithoutSacrificeDelegatesToTarget()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        int healthy = FindHealthyType(types);
+        Assert.True(healthy >= 0 && healthy <= 255);
+        int framed = FindFramedType(session);
+        Assert.True(framed >= 0 && framed <= 255);
+        int priest = EmptySlot(session, unchecked((byte)framed));
+        int dais = EmptySlot(session, unchecked((byte)healthy));
+        PrepareDaisPriestBrain(session, 2, priest, dais, 2u);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiPriest(2, unchecked((ushort)priest)));
+        Assert.Contains("이동 대상 미연결", error.Message);
+    }
+
+    /// <summary>건설 선택이 굳으면 사제 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.980에서 R6-live4c13 사제 이동 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3014행의 priest 조립이다.
+    /// Boss 참에서는 좌표 이동이 시작 갈래에서 멈춘다.</remarks>
+    [Fact]
+    public void PriestsPointDelegatesToStart()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        int healthy = FindHealthyType(types);
+        Assert.True(healthy >= 0 && healthy <= 255);
+        int priest = EmptySlot(session, 1);
+        Put(session.Pool.AllocatedBytes(priest), 26, 0x7FFFFFFFu);
+        Put(session.Pool.AllocatedBytes(priest), 14, BitConverter.SingleToUInt32Bits(100f));
+        Put(session.Pool.AllocatedBytes(priest), 18, BitConverter.SingleToUInt32Bits(100f));
+        uint brain = PrepareBrain(session, 2);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2d8, 1000000u);
+        uint selected = session.AiBuildChoice.Select(brain);
+        Assert.NotEqual(0u, selected);
+        Put(session.AiBrainMemory.Bytes(brain), 0x574, selected);
+        Put(session.AiBrainMemory.Bytes(brain), 0x57c, BitConverter.SingleToUInt32Bits(100f));
+        Put(session.AiBrainMemory.Bytes(brain), 0x580, BitConverter.SingleToUInt32Bits(100f));
+        session.ProcessTime.Value = 10;
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiPriest(2, unchecked((ushort)priest)));
+        Assert.Contains("이동 시작 미연결", error.Message);
+    }
+
     /// <summary>이동 본체는 움직임 없는 운반자의 경로를 빈 SID로 돌려준다.</summary>
     /// <remarks>2026-12-10 1.975에서 R6-live4c8 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2960~2965행의 이동 조립이다.

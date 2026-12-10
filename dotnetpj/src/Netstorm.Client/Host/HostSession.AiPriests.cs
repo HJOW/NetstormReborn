@@ -18,7 +18,8 @@ public sealed partial class HostSession
     /// 2026-12-10 1.971에서 R6-live4c5 건설 선택 결선으로 건설 선택·적 자금 조회를 실제 건설 선택에 연결했다.
     /// 2026-12-10 1.972에서 R6-live4c6 자원 선택 결선으로 수집을 실제 자원 선택에 연결했다.
     /// 2026-12-10 1.974에서 R6-live4c7 거리 결선으로 거리를 실제 이웃 발자국에 연결했다.
-    /// 2026-12-10 1.975에서 R6-live4c8 이동 결선으로 경로 조회·귀환을 실제 이동에 연결했다. 제단·회수 명령의 실제 하위는 R6에서 잇는다.</remarks>
+    /// 2026-12-10 1.975에서 R6-live4c8 이동 결선으로 경로 조회·귀환을 실제 이동에 연결했다. 제단·회수 명령의 실제 하위는 R6에서 잇는다.
+    /// 2026-12-10 1.980에서 R6-live4c13 이동 결선으로 제단 조회·대상 이동·좌표 이동을 실제 제단 찾기와 이동 본체에 연결했다. 회수 명령의 실제 하위는 R6에서 잇는다.</remarks>
     private void BuildAiPriestDevice(SquidProcessHost processes)
     {
         if (_aiPriests is not null)
@@ -43,15 +44,15 @@ public sealed partial class HostSession
                 Path = actor => AiMovement.MovementForm(actor),
                 MaxHitPoints = sid => hp.MaxHitPoints(sid.Value),
                 Ritual = sid => AiPriestPoints.InRitual(Pool, WorldFrames, sid),
-                AltarEnemy = (_, _) => throw new InvalidOperationException("AI 사제 제단 조회 미연결(R6): 제단 조회"),
-                Target = (_, _, _, _) => throw new InvalidOperationException("AI 사제 대상 이동 미연결(R6): 이동 본체"),
+                AltarEnemy = (enemy, dais) => AiPriestPoints.AltarContainsEnemy(Pool, dais, enemy, GameAux.AltarTypeBox.Value, (x, y, type) => new Sid(unchecked((ushort)FindWorldTypeAt(x, y, type)))),
+                Target = (token, actor, target, sacrifice) => AiMovement.ToTarget(token, actor, target, sacrifice),
                 Distance = (point, dais) => RawAiMovement.AiDistanceToFootprint(point, (_islandNeighbors ?? throw new InvalidOperationException("AI 사제 거리 이웃 미연결")).Footprint(dais.Value)),
                 Select = token => AiBuildChoice.Select(token),
                 Home = (token, actor) => AiMovement.Home(token, actor),
                 Collect = (token, actor) => AiResourceChoice.CollectOrHome(token, actor),
                 Deploy = (token, type, point) => AiCollectors.DeployWithNotice(token, type, point.X, point.Y, 0, 0),
                 Begin = (token, request) => AiBuildSearch.Initialize(token, request.Type, request.Bounds, request.Avoid, request.Owner),
-                Point = (_, _, _) => throw new InvalidOperationException("AI 사제 좌표 이동 미연결(R6): 이동 본체"),
+                Point = (token, actor, point) => AiMovement.ToPoint(token, actor, point, 0),
                 EnemyLowFunds = token => AiBuildChoice.EnemyLowFunds(token),
                 Salvage = _ => throw new InvalidOperationException("AI 사제 회수 요청 미연결(R6): 회수 명령"),
             });
