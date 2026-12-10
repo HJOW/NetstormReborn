@@ -90,3 +90,15 @@ test('미션 이탈은 아직 부팅 중인 Worker를 취소하고 오류 활성
     await manager.load(); manager.afterFrame(); await entered.promise; manager.end('leave'); await manager.whenIdle();
     assert.equal(manager.pending, false); assert.equal(f.saves.length, 0); await manager.dispose();
 });
+
+test('End는 실제 마지막 사건·저장 완료만 기다리고 작업 없는 종료는 동기 null이다', async () => {
+    const gate = deferred(), f = fixture({ ids: ['test.a'] });
+    assert.equal(f.manager.end(), null); await f.manager.load(); f.manager.afterFrame(); await f.manager.whenIdle();
+    const worker = f.workers[0], dispatch = worker.dispatch.bind(worker); let finished = false;
+    worker.dispatch = async (event, snapshot) => { if (event.name === 'sessionEnd') await gate.promise; return dispatch(event, snapshot); };
+    const pending = f.manager.end(); assert.equal(typeof pending.then, 'function');
+    pending.then(() => { finished = true; }); await Promise.resolve(); assert.equal(finished, false);
+    assert.equal(f.manager.end(), pending); gate.resolve(); await pending;
+    assert.equal(finished, true); assert.equal(worker.disposed, true); assert.equal(f.manager.end(), null);
+    await f.manager.dispose(); assert.equal(f.manager.disposed, true);
+});

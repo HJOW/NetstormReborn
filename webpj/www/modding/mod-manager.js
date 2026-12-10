@@ -22,6 +22,8 @@ export class ModManager {
     // UI는 자료 오류와 현재 실행 여부를 읽되 Worker/Session을 받지 않는다.
     get error() { return this.#error; }
     get pending() { return !this.#closing && this.#jobs > 0; }
+    // 호스트의 비동기 전환은 같은 객체라도 최종 반납된 실행기를 재사용하지 않는다.
+    get disposed() { return this.#closing; }
     // 검증/설치 UI가 공유할 정상 저장소다. 모드 전역에는 제공하지 않는다.
     get store() { return this.#store; }
     // 명시 저장소 재읽기를 UI에서 요청한다. 이미 시작한 scope의 패키지 사본은 바꾸지 않는다.
@@ -123,14 +125,14 @@ export class ModManager {
             catch (error) { this.#schedule(() => this.#fault(item, error, 'input')); }
         }
     }
-    // 원래 World를 반납하기 전에 호출한다. 비동기 종료에는 마지막 값 사본만 남긴다.
+    // 원래 World를 반납하기 전에 호출한다. 마지막 값 사본으로 끝내며 실제 대기가 있으면 완료 Promise, 없으면 null을 반환한다.
     end(reason = 'leave') {
-        const scope = this.#scope; if (!scope) return;
+        const scope = this.#scope; if (!scope) return this.#jobs ? this.#tail : null;
         this.#scope = null; scope.ending = true; scope.staged = [];
         // 아직 guest를 시작하지 않은 부팅은 이탈 자체를 모드 오류로 저장하지 않고 취소한다.
         for (const item of scope.items) item.opening?.abort();
-        if (!scope.items.length) { this.#scopes.delete(scope); return; }
-        this.#schedule(async () => {
+        if (!scope.items.length) { this.#scopes.delete(scope); return this.#jobs ? this.#tail : null; }
+        return this.#schedule(async () => {
             try {
                 // sessionStart를 받지 못한 VM에는 sessionEnd를 보내지 않고 바로 반납한다.
                 for (const item of scope.items) if (item.sequence > 0 && !item.disabled) await this.#dispatch(scope, item, 'sessionEnd', scope.snapshot, { reason });
