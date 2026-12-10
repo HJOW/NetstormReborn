@@ -27,6 +27,8 @@ export function requestLanBattleReconnect({ app, network, world, savedState = nu
     if (!app || !network) throw new TypeError('재접속 요청의 실제 앱/Client 누락');
     if (world?.session().connectionCallbackActive()) throw new Error('재접속 요청의 callback 재진입');
     const recovery = network.lanRecovery();
+    const battleContext = network.lanBattleContext?.() ?? null; // 현재 World의 합의 사본을 읽기 전에 캡처한다.
+    const modBattle = battleContext?.modBattle ?? devices.modBattle ?? null, battleRoutes = battleContext?.routes ?? routes;
     const local = app._clientLocal, subscriber = app._clientSubscriber, players = app._clientPlayers;
     if (!local || !subscriber || !players) throw new TypeError('재접속 요청의 실제 로컬/구독자/Player 누락');
     const state = local.state();
@@ -36,7 +38,7 @@ export function requestLanBattleReconnect({ app, network, world, savedState = nu
         closeAll: () => need(devices, 'closeAll')(),
         readSaved: () => {
             if (!network.hasRealLanRecovery()) { recovery.reject('missingNativeCheckpoint'); throw new ReconnectReadRejected('missingNativeCheckpoint'); }
-            const value = recovery.readSaved();
+            const value = recovery.readSaved(modBattle?.diagnostics() ?? null, battleContext?.battleId ?? 0, battleRoutes);
             if (recovery.absent()) recovery.reject('missingNativeCheckpoint');
             if (recovery.rejected()) throw new ReconnectReadRejected('readSaved 거부');
             return value;
@@ -88,7 +90,7 @@ export function requestLanBattleReconnect({ app, network, world, savedState = nu
         return { remote: false, rejected: true, failure };
     }
     if (!remote) return { remote: false, rejected: false };
-    const { next, request } = network.postReconnectBattleWorld({ prepared: recovery.prepared, routes, remoteSubscriber, modBattle: devices.modBattle ?? null });
+    const { next, request } = network.postReconnectBattleWorld({ prepared: recovery.prepared, routes: battleRoutes, remoteSubscriber, modBattle });
     return { remote: true, rejected: false, request, next };
 }
 

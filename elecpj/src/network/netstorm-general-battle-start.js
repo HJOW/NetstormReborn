@@ -2,7 +2,7 @@
 import { CampaignGameWorld } from '../../../webpj/www/core/campaign-game-world.js';
 import { runCampaignMissionStartingAsync } from '../../../webpj/www/core/campaign-client-services.js';
 import { refreshClientChatRankPrefix, initializeClientChatManager } from '../../../webpj/www/core/client-chat-runtime.js';
-import { makeModLanBattleForRequest } from './mod-lan-battle.js'; // MOD 전투의 고정 구성/seed·입장 정책을 제품 전송에 연결한다. (2026-12-09 WB04-E1848)
+import { installGeneralBattleRecoveryContext, generalBattleRecoveryContext, freezePreparedGeneralBattleSeed } from './general-battle-recovery-context.js'; // 같은 실제 전투 캡처/seed/오류 수명을 연결한다.
 import { makeGeneralBattleWorldInstall } from './general-battle-world-install.js';
 import { makeSavedStateFileWriteHooks } from './saved-state-file-writer.js';
 import { makeSubscriberClientServices } from '../editor/fort-subscriber-client.js';
@@ -53,6 +53,8 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
         remoteFortFiles: files.work, remoteFortPath: owner => remoteFortWorkPath(files, app._gameData, network.remoteFortPath(owner)),
     };
     const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, {}, app._clientFort.current(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
+    app._campaignWorld = world; // 캡처 설치가 실패해도 실제 부분 World/lease를 기존 정리 경로가 반납한다.
+    installGeneralBattleRecoveryContext(world, request, recoverySession);
     bindSessionFortFileSave(owner, { get value() { return network.client().readOnlyForts(); } }, files.work.writer()); // 실제 Notify가 선택되기 전 파일/이미지를 만들지 않는다.
     app._campaignWorld = world; app._campaignWorldMissionToken = 0; app._campaignProduction.ui.routeHudModeCommands(true); return world;
 }
@@ -64,10 +66,11 @@ export function runNetstormLanBattleStarting(app, context, files, savedState, re
     return runCampaignMissionStartingAsync(app._campaignStateClient(), async () => {
         preparePrefix(request, {}); current(); progress = createProgress(); world = createNetstormGeneralBattleWorld(app, context, files, savedState, request, network, progress, actions); publish(world);
         // MOD 구성이 있으면 고정 seed·입장 정책을 같은 전투 전송에 묶는다. 없으면 기존 no-policy 경로 그대로 둔다. (2026-12-09 WB04-E1848)
-        const modBattle = makeModLanBattleForRequest(request, { randomState: () => app._clientRandom.game.state });
-        const wire = await network.createBattleTransport(request.host ? 'LanHost' : 'LanClient', world, modBattle ? { modAdmission: modBattle.policy() } : {}); current(); world.session().bindConnectionTransport(wire, world);
+        const battleContext = generalBattleRecoveryContext(world), modBattle = battleContext.modBattle, host = request.host ?? Boolean(request.starting.zonePending);
+        const wire = await network.createBattleTransport(host ? 'LanHost' : 'LanClient', world, modBattle ? { modAdmission: modBattle.policy() } : {}); current(); world.session().bindConnectionTransport(wire, world);
         let preparing; try { preparing = world.prepareLocalConnectionForState(); }
         finally { if (world.session().hasCursorRuntimeForState()) bindNetstormWorldCursor(app, world, false); } // OS 대기/실패에서도 이미 만든 실제 커서는 같은 Renderer/Gump로 반납할 수 있어야 한다.
         await preparing; current();
+        freezePreparedGeneralBattleSeed(battleContext, host, () => app._clientRandom.game.state);
     }, (address, port) => { current(); if (!world) throw new Error('제품 State8의 같은 일반 World 누락'); return world.session().connectLocalConnectionForState(address, port); }, current, { progress: (kind, remaining) => { if (!progress) throw new Error('제품 일반 State의 실제 진행 창 미설치'); progress.progress(kind, remaining); } });
 }

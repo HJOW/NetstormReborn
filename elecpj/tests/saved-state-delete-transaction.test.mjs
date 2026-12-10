@@ -134,7 +134,7 @@ function scene(t, subscriber = 12345, remote = false) {
     return { ...io, ...native, host, network, savedState, recoveryLeases, requests, results, listeners, poll: () => app.platform.extensions.invoke('state.poll', () => assert.fail('실제 State Poll 미연결'), app), finish: async () => { await app.platform.extensions.invoke('client.dispose', () => {}, app); await finish(); } };
 }
 
-test('출하 IPC 경로의 제품 World는 실제 Ordinary 저장·Native 읽기·삭제를 수행한다', { timeout: 180000 }, async t => {
+test('출하 IPC 경로의 제품 World는 실제 LanEmpty 저장·Native 읽기·삭제를 수행한다', { timeout: 180000 }, async t => {
     const s = scene(t, 12345, true), app = s.app;
     try {
         app._state = AppState.MAIN_MENU; await startFromMenu(s); app._gameData.setInt('minBattlePlayers', 1);
@@ -143,9 +143,9 @@ test('출하 IPC 경로의 제품 World는 실제 Ordinary 저장·Native 읽기
         assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), app), true);
         app._clientLocal.reconnectSaveEnd().value = 0; app._runCampaignKernelFrame();
         const native = s.savedState.path(), recovery = s.network.lanRecovery();
-        assert.equal(s.network.hasRealLanRecovery(), true); assert.equal(readLanRecoveryCheckpoint(native).kind, 'Ordinary');
+        assert.equal(s.network.hasRealLanRecovery(), true); assert.equal(readLanRecoveryCheckpoint(native).kind, 'LanEmpty');
         const savedOwner = fs.readFileSync(native).readUInt32LE(260); app._clientLocal.restoreOwner().value = 8;
-        recovery.readSaved(); assert.equal(recovery.kind, 'Ordinary'); assert.equal(recovery.rejected(), false);
+        recovery.readSaved(); assert.equal(recovery.kind, 'LanEmpty'); assert.equal(recovery.rejected(), false);
         assert.equal(app._clientLocal.restoreOwner().value, savedOwner);
         assert.equal(s.network.deleteSavedStateCheckpoint(new RawFileName(), s.savedState), 0); assert.deepEqual(artifacts(native), []);
     } finally { await s.finish(); }
@@ -188,7 +188,7 @@ test('제품 전투 저장 뒤 삭제 거래는 Native와 기록을 함께 지�
         app._clientLocal.reconnectSaveEnd().value = 0;
         app._runCampaignKernelFrame();
         assert.equal(fs.existsSync(file), true);
-        assert.equal(readLanRecoveryCheckpoint(file).kind, 'Ordinary');
+        assert.equal(readLanRecoveryCheckpoint(file).kind, 'LanEmpty');
         assert.notEqual(s.network.existingLanRecovery(), null);
         const lease = s.recoveryLeases.at(-1), hooks = lease.hooks({ fileNames: new RawFileName(), device: s.savedState, currentFort: () => app._clientFort.currentBytes() }).hooks;
         assert.equal(lease.retired, false);

@@ -14,6 +14,7 @@ import { decodeLanRecoveryCapsule, encodeLanRecoveryCapsule } from '../src/netwo
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
 import { observeSavedStateWrite } from '../../webpj/www/core/raw-saved-state-write.js';
 import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
+import { installGeneralBattleRecoveryContext, generalBattleRecoveryContext, freezePreparedGeneralBattleSeed } from '../src/network/general-battle-recovery-context.js';
 // Node 의존성은 시험/메인에만 있으며 renderer에는 ProvidePlugin의 정적 분석기만 들어간다.
 const require = createRequire(import.meta.url), { SavedStateFile } = require('../main/saved-state-file.js'), { parse } = createRequire(new URL('../../webpj/package.json', import.meta.url))('acorn');
 // 정적 검증도 실제 웹 패키지 계약을 사용하고 normalized 바이트를 다시 확인한다.
@@ -99,4 +100,43 @@ test('빌드된 메인 신뢰 자료/분석기는 CPP 원문과 같고 guest를 
     assert.equal(options.trusted.math, fs.readFileSync(new URL('../../cpppj/assets/modding/v0/mod-math.js', import.meta.url), 'utf8'));
     const s = scene(t, options, built.LanRecoveryHostService), cap = capsule(frozen(options)), lease = s.recovery.newSession(() => cap); save(hooks(s, lease));
     assert.equal(readLanRecoveryCheckpoint(s.native).kind, 'LanMods'); assert.equal(s.recovery.readSaved(), 976); assert.equal(s.recovery.prepared.frozen.config.sha256, cap.frozen.config.sha256);
+});
+
+test('실제 전투 문맥은 준비 뒤 seed와 고정 원문을 저장하고 MOD 오류를 같은 Native metadata에 반영한다', t => {
+    const s = scene(t), cap = capsule(frozen()), lease = s.recovery.newSession(), world = {};
+    const request = { mods: cap.frozen, routes: cap.routes, battleId: 42, host: true };
+    const context = installGeneralBattleRecoveryContext(world, request, lease), writer = hooks(s, lease);
+    assert.equal(generalBattleRecoveryContext(world), context); assert.equal(context.modBattle, request.modBattle);
+    assert.throws(() => installGeneralBattleRecoveryContext(world, request, lease), /중복/);
+    save(writer); assert.equal(fs.existsSync(s.native), false); // 준비 전 seed로 Native 성공을 만들지 않는다.
+    let reads = 0; freezePreparedGeneralBattleSeed(context, true, () => { reads++; return 9876; });
+    freezePreparedGeneralBattleSeed(context, true, () => assert.fail('최초 seed 재조회'));
+    assert.equal(reads, 1); save(writer);
+    const native = fs.readFileSync(s.native), stamp = fs.statSync(s.native).mtimeMs;
+    request.mods = freezeModLanSnapshot([], {}); request.routes = null; // 다음 설정이 이전 공급자 사본을 바꾸지 않는다.
+    context.modBattle.markFault('test.capture');
+    const back = decodeLanRecoveryCapsule(readLanRecoveryCheckpoint(s.native).capsule, validation);
+    assert.equal(back.seed, 9876); assert.equal(back.battleId, 42); assert.equal(back.frozen.config.sha256, cap.frozen.config.sha256);
+    assert.deepEqual(back.routes.entries(), cap.routes.entries()); assert.deepEqual(back.faultedIds, ['test.capture']);
+    assert.deepEqual(fs.readFileSync(s.native), native); assert.equal(fs.statSync(s.native).mtimeMs, stamp);
+    const metadata = fs.readFileSync(s.native + '.lan'); lease.retire(); context.modBattle.markFault('unknown');
+    save(writer); assert.deepEqual(fs.readFileSync(s.native + '.lan'), metadata); assert.equal(fs.existsSync(s.native + '.lan.lock'), false);
+});
+
+test('복구 전투는 sessionEnd 오류를 합치고 합의 전 저장을 막으며 LanEmpty와 Ordinary를 구분한다', t => {
+    const s = scene(t), cap = capsule(frozen()), sourceRequest = { mods: cap.frozen, battleId: 42, host: true };
+    const source = installGeneralBattleRecoveryContext({}, sourceRequest, null).modBattle;
+    source.markFault('test.capture');
+    const request = { mods: cap.frozen, modBattleId: 42, routes: cap.routes, starting: { zonePending: 0 }, recovery: { seed: 19, faultedIds: [] }, recoverySource: source };
+    const lease = s.recovery.newSession(), context = installGeneralBattleRecoveryContext({}, request, lease), writer = hooks(s, lease);
+    freezePreparedGeneralBattleSeed(context, true, () => assert.fail('복구 seed 재고정'));
+    assert.deepEqual(request.recovery.faultedIds, ['test.capture']); assert.equal(context.modBattle.seed(), 19);
+    save(writer); assert.equal(fs.existsSync(s.native), false);
+    context.modBattle.accept({ config: cap.frozen.config, battleId: 42, seed: 19 }); save(writer);
+    assert.equal(s.recovery.readSaved(context.modBattle, 42, cap.routes), 976);
+    assert.deepEqual(s.recovery.prepared.faultedIds, ['test.capture']);
+    const empty = s.recovery.newSession(); installGeneralBattleRecoveryContext({}, { routes: cap.routes, battleId: 43 }, empty); save(hooks(s, empty));
+    assert.equal(readLanRecoveryCheckpoint(s.native).kind, 'LanEmpty');
+    const ordinary = s.recovery.newSession(); installGeneralBattleRecoveryContext({}, {}, ordinary); save(hooks(s, ordinary));
+    assert.equal(readLanRecoveryCheckpoint(s.native).kind, 'Ordinary');
 });

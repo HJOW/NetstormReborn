@@ -45,7 +45,7 @@ export class ClientLanRecovery {
                     for (const route of expectedRoutes.entries()) if (restored.routes.find(route.subscriber) !== route.port) throw new Error('현재 LAN 경로/복구 불일치');
                 }
                 if (expected) {
-                    if (expected.battleId !== restored.battleId || expected.configSha256 !== restored.frozen.config.sha256 || !expected.seed || expected.seed !== restored.seed) throw new Error('현재 MOD 전투/복구 불일치');
+                    if (expected.battleId !== restored.battleId || expected.configSha256 !== restored.frozen.config.sha256 || expected.seed == null || expected.seed !== restored.seed) throw new Error('현재 MOD 전투/복구 불일치'); // CPP optional seed는 DWORD0도 알려진 값이다.
                     restored.faultedIds = [...new Set([...restored.faultedIds, ...(expected.faultedIds ?? [])])].sort();
                 }
                 this.#prepared = restored;

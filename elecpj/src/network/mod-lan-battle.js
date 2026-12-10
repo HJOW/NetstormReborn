@@ -116,7 +116,16 @@ export class ModLanBattle {
 export function makeModLanBattleForRequest(request, hooks = {}) {
     const mods = request?.mods ?? null;
     if (!mods || !Array.isArray(mods.packages) || !mods.packages.length) return null;
-    const battle = new ModLanBattle(mods, request.battleId >>> 0, Boolean(request.host));
-    if (request.host && battle.seed() == null && typeof hooks.randomState === 'function') battle.freezeHostSeed(hooks.randomState() >>> 0);
+    // 이전 sessionEnd가 추가한 오류까지 복구 사본에 합친 뒤 같은 입장 전투를 재사용한다.
+    const recovery = request.recovery;
+    if (recovery && request.recoverySource) recovery.faultedIds = [...new Set([...recovery.faultedIds, ...request.recoverySource.faulted()])];
+    const host = request.host ?? Boolean(request.starting?.zonePending);
+    const battle = request.modBattle ?? new ModLanBattle(mods, (request.modBattleId ?? request.battleId) >>> 0, Boolean(host), { seed: recovery ? recovery.seed : null, recovery: Boolean(recovery) });
+    if (recovery) for (const entry of mods.packages) { // 전체 선언은 유지하고 같은 오류 VM만 제외한다.
+        const id = entry.id ?? entry.package?.manifest?.id;
+        if (recovery.faultedIds.includes(id)) battle.markFault(id, entry.normalized);
+    }
+    request.modBattle = battle; // 약한 전송 정책보다 오래 사는 실제 요청/World가 전투 owner를 보유한다.
+    if (host && battle.seed() == null && typeof hooks.randomState === 'function') battle.freezeHostSeed(hooks.randomState() >>> 0);
     return battle;
 }

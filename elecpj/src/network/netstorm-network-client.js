@@ -35,6 +35,7 @@ import {NetstormLanLobbyUi} from './netstorm-lan-lobby-ui.js'; // 일반 Fort HT
 import {reconnectBattleRoutes,createReconnectBattleWorldRequest} from './raw-reconnect-request.js'; // 재접속의 경로 캡처와 요청 생성을 CPP 효과 순서에 배치한다.
 import {joinNativeTestBattle,dispatchNativeTestBattleInput,dispatchProductNativeBattleStart} from './native-join-test-battle.js'; // 같은 현재 Client의 직접1bh와 선행 저장 입력이다.
 import {makeClientCampaignTransport} from './client-campaign-transport.js'; // 같은 실제 World/시계/전송을 제품 일반 부모에 제공한다.
+import {generalBattleRecoveryContext} from './general-battle-recovery-context.js'; // 현재 World의 고정 전투 사본만 재접속 소비자에게 빌린다.
 // 사용: 자산 준비 뒤 new NetstormNetworkClient(app,host). 소켓은 ensureMeta(ui)에서만 연다.
 export class NetstormNetworkClient {
     #app;#host;#open;#context;#client;#record;#names=new RawFileName(); // 같은 앱 세대/실제 장기 물리와 원문 파일명 고리다.
@@ -177,6 +178,8 @@ export class NetstormNetworkClient {
     lanLobby(){this.#live();return this.#lanUi??=new NetstormLanLobbyUi(this.#app,this);}
     // 일반 State7 Poll은 이미 예약된 같은 요청만 빌린다. 조회 때문에 LAN UI/소켓을 새로 만들지 않는다.
     pendingLanBattle(){this.#live();return this.#lanUi?.battleRequest()??null;}
+    // 일반 Fort/다른 World에서는 null이며 대기실의 다음 설정을 현재 전투로 오인하지 않는다.
+    lanBattleContext(){this.#live();return generalBattleRecoveryContext(this.#app._campaignWorld);}
     // 미선택 Client에서는 LAN owner를 생성하지 않는다.
     closeLobby(){
         this.#live();

@@ -19,6 +19,8 @@ import { NATIVE_GAMEPLAY_RECEIVERS } from '../src/network/native-gameplay-packet
 import { NATIVE_LOGIN_RECEIVERS } from '../src/network/native-login-packet-receivers.js'; // 제품 공장이 설치한 같은 실제 기본표를 대조한다.
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
+import { generalBattleRecoveryContext } from '../src/network/general-battle-recovery-context.js';
+import { freezeModLanSnapshot } from '../src/network/mod-lan-snapshot.js';
 // 같은 제품 main의 TCP/포트와 실제 패키지 구문 검증기만 제공한다.
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { RootSocketDevice } = require('../main/root-socket-device.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node의 event 인자만 Electron MessageEvent 외형으로 바꾼다.
@@ -43,6 +45,7 @@ test('실제 대기실 요청은 같은 제품 World/전송·현재 파일 장�
     const pending = s.start(); assert.throws(() => s.start(), /재진입/u); assert.throws(() => app.platform.extensions.invoke('client.assertCanDispose', () => {}, app), /callback/u); await pending;
     assert.notEqual(app._campaignWorld, before); assert.equal(state.phase[0], 8); assert.equal(state.old[0], 7); assert.equal(state.next[0], 9); assert.equal(state.current[0], 0); assert.equal(s.request.consumed, true); assert.equal(s.request.zoneToken, 0); assert.equal(local.zonePackets().size, 0);
     const world = app._campaignWorld, session = world.session(), wire = session.sharedConnectionTransport(); assert.equal(world.connecting, true); assert.equal(session.loaded, true); assert.equal(session.localConnectionReady(), false); assert.equal(app._clientGameplay.player.playerKnown, 0); assert.equal(wire.role, 'LanHost'); assert.equal(wire.globalsLifetime.players, app._clientPlayers); assert.equal(wire.globalsLifetime.game, app._clientGameplay); assert.equal(wire.globalsLifetime.clock, app._gameClock); assert.equal(session.hasCursorRuntimeForState(), true); assert.equal(app._campaignUserInput, null); assert.equal(app._campaignProduction.worldBound, false);
+    const battleContext = s.network.lanBattleContext(); assert.equal(battleContext, generalBattleRecoveryContext(world)); assert.equal(battleContext.routes, s.request.routes); assert.equal(battleContext.battleId, s.request.battleId); assert.equal(battleContext.modBattle, null);
     const progress = new RawUberRootLookup(app._clientGump).reference(app._clientHtml.window.transientSerial); assert.ok(app._clientGump.node(progress) instanceof HtmlWindowGumpNode); assert.equal(app._clientHtml.window.instances, 1); assert.equal(app._missionLoadingWindow, null);
     await s.finish(); assert.equal(app._clientHtml.window.instances, 0); assert.equal(app._surfaceStorage.borrowed, false); assert.equal(app._clientGameplay.borrowed(), false);
 });
@@ -51,6 +54,19 @@ test('실제 게임 listener bind 실패는 이전 Fort 정리 뒤의 부분 Wor
     const s = await scene(t), app = s.app, before = app._campaignWorld, known = app._clientGameplay.player.playerKnown, busy = new RootSocketDevice(); assert.equal(await busy.listen(s.gamePort), true);
     try { await assert.rejects(s.start(), /listen|bind|포트/iu); const state = app._clientLocal.state(); assert.notEqual(app._campaignWorld, before); assert.equal(state.phase[0], 6); assert.equal(state.current[0], 7); assert.notEqual(state.next[0], 9); assert.equal(s.request.consumed, false); assert.equal(app._campaignWorld.connecting, true); assert.equal(app._campaignWorld.session().localConnectionReady(), false); assert.equal(app._clientGameplay.player.playerKnown, known); } // 실제 Serve 실패는 BeginGeneral의 known0 쓰기보다 앞이므로 기존 값을 보존한다.
     finally { busy.close(); await busy.waitClosed(); await s.finish(); }
+});
+
+test('제품 State7의 MOD seed는 실제 밀도 초기화 뒤 RNG 상태이며 전송 정책과 같은 owner를 보유한다', async t => {
+    const s = await scene(t), app = s.app;
+    // 준비 API가 받는 검증 완료 고정 패키지 값이다. 이 검사는 guest VM을 실행하지 않는다.
+    const pkg = { manifest: { id: 'test.seed', version: '1.0.0', apiVersion: '0.1.0' } };
+    s.request.mods = freezeModLanSnapshot([{ succeeded: true, package: pkg, normalized: JSON.stringify(pkg) }], { api: 'trusted-api', math: 'trusted-math' });
+    const before = app._clientRandom.game.state; await s.start();
+    const context = s.network.lanBattleContext(), after = app._clientRandom.game.state;
+    assert.notEqual(after, before); assert.equal(context.modBattle.seed(), after);
+    assert.equal(context.modBattle, s.request.modBattle); assert.equal(context.modBattle.battleId(), s.request.battleId);
+    assert.equal(context.modBattle.policy().offer(true).seed, after); assert.equal(context.modBattle.ready(), true);
+    await s.finish();
 });
 
 test('실제 next7 없는 준비 API는 기존 Fort/Player/상태를 변경하지 않는다', async t => {

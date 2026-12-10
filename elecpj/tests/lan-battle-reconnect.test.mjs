@@ -189,7 +189,7 @@ test('끊긴 서버는 같은 Client의 서버 인수 장치까지 요청한다'
         assert.equal(takeSession.core().processState.server, true);
         const file = peer.host.savedState.path();
         assert.equal(fs.existsSync(file), true);
-        assert.equal(readLanRecoveryCheckpoint(file).kind, 'Ordinary');
+        assert.equal(readLanRecoveryCheckpoint(file).kind, 'LanEmpty'); // 실제 LAN 전투는 광고 경로 캡슐을 보관한다.
         assert.equal(peer.network.existingLanRecovery().rejected(), false);
         assert.notEqual(app._campaignWorld, null);
     } catch (error) { failure = error; }
@@ -218,7 +218,7 @@ test('World 없이 인계하면 cold 거절로 끝나고 상태를 되돌린다'
         for (const suffix of ['.lan', '.lan.next', '.lan.prev']) try { fs.rmSync(file + suffix); } catch { void 0; }
         app._clientLocal.reconnectSaveEnd().value = 0;
         app._runCampaignKernelFrame();
-        assert.equal(readLanRecoveryCheckpoint(file).kind, 'Ordinary');
+        assert.equal(readLanRecoveryCheckpoint(file).kind, 'LanEmpty'); // 빈 MOD도 일반 단독 저장과 구별한다.
         const before = app._clientLocal.state().current.slice();
         const out = requestLanBattleReconnect({
             app, network: s.network, world: null,

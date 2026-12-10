@@ -10,6 +10,7 @@ import { createElectronPlatform } from '../src/platform/game-platform.js';
 import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
 import { ClientLanRecovery } from '../src/network/client-lan-recovery.js';
 import { readLanRecoveryCheckpoint, lanRecoveryDigest, decodeLanRecoveryRecord } from '../src/network/lan-recovery-store.js';
+import { decodeLanRecoveryCapsule } from '../src/network/mod-lan-recovery-capsule.js'; // 실제 LAN 광고 경로가 기록된 캡슐도 함께 검증한다.
 import { acceptPlayerName } from './netstorm-multiplayer-connect-support.mjs';
 import { chooseLobbyPort, untilLobby } from './lan-battle-lobby-support.mjs';
 import { AppState } from '../../webpj/www/netstorm.js';
@@ -79,17 +80,19 @@ test('전투 저장 hooks는 Native 976바이트와 완료 기록을 함께 게�
         const bytes = fs.readFileSync(file); assert.equal(bytes.length, 976); assert.equal(bytes.readUInt32LE(0), 0x0a004e);
         assert.ok(local.reconnectSaveEnd().value >= before + 10);
         const checkpoint = readLanRecoveryCheckpoint(file);
-        assert.equal(checkpoint.kind, 'Ordinary');
+        assert.equal(checkpoint.kind, 'LanEmpty');
         assert.equal(checkpoint.nativeImage.length, 976);
         assert.deepEqual(checkpoint.nativeImage, new Uint8Array(bytes));
         const record = decodeLanRecoveryRecord(fs.readFileSync(file + '.lan'));
         assert.deepEqual(record.nativeHash, lanRecoveryDigest(new Uint8Array(bytes)));
-        assert.equal(checkpoint.capsule.length, 0);
+        const capsule = decodeLanRecoveryCapsule(checkpoint.capsule), context = s.network.lanBattleContext();
+        assert.equal(capsule.battleId, context.battleId); assert.equal(capsule.seed, 0);
+        assert.deepEqual(capsule.routes.entries(), context.routes.entries()); assert.equal(capsule.frozen.packages.length, 0);
         const stamp = fs.statSync(file).mtimeMs, deadline = local.reconnectSaveEnd().value;
         app._runCampaignKernelFrame();
         assert.equal(local.reconnectSaveEnd().value, deadline);
         assert.equal(fs.statSync(file).mtimeMs, stamp);
-        assert.equal(readLanRecoveryCheckpoint(file).kind, 'Ordinary');
+        assert.equal(readLanRecoveryCheckpoint(file).kind, 'LanEmpty');
     } catch (error) { failure = error; }
     finally { try { await s.finish(); } catch (error) { cleanupFailure = error; } }
     if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;

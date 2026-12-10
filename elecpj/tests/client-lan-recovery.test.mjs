@@ -93,7 +93,7 @@ test('일반 저장은 Native 사본을 읽는 쪽에 넘긴다', t => {
 });
 
 test('LAN 기록은 캡슐을 검증하고 Native 사본과 묶는다', t => {
-    for (const [names, seed, kind] of [[[], 0, 'LanEmpty'], [['a'], 5, 'LanMods']]) {
+    for (const [names, seed, kind] of [[[], 0, 'LanEmpty'], [['a'], 5, 'LanMods'], [['a'], 0, 'LanMods']]) { // 알려진 DWORD0 seed도 CPP optional 값과 같다.
         const s = scene(t), fixed = frozen(names);
         const capsule = capsuleFor(fixed, [[1, 80]], 42, seed, []);
         fs.writeFileSync(s.native, Buffer.from(nativeImage()));
