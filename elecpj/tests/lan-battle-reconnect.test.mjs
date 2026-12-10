@@ -504,3 +504,20 @@ test('제품 시간 수신: 실제 두 Client의 장기5번과 TCP 표본 응답
         for (const s of [host, peer]) { const table = s.app._campaignWorld.session().sharedConnectionTransport().dispatch; assert.equal(table.snapshotReceiver(5).nativeEntry, 0x004c1f60); }
     } finally { await peer.finish(); await host.finish(); }
 });
+
+// 실제 받침 건설과 고정3fh FIFO 배송 뒤 상대의 SID/TYPE/좌표를 비교한다. 전체 초기 전투/원격 복원은 후속이다.
+test('제품 건설 수신: 실제 받침 확정은 고정3fh로 상대에게 같은9개 SID와 위치를 만든다', { timeout: 120000 }, async t => {
+    const { host, peer } = await twoBattle(t), scenes = [host, peer], type = host.app._campaignWorld.session().core().bridgeState.noIslandType;
+    const received = () => peer.network.client().executionLedger().read().nodes.reduce((sum, row) => sum + row.dispatchedByType[0x3f], 0n); // 실제 소켓/지연 진입 장부만 읽으며 관찰 callback을 주입하지 않는다.
+    const supports = s => [...allocatedWorldSnapshot(s.app._campaignWorld.session()).rows].filter(([,raw]) => raw[10] === type).map(([sid,raw]) => { const view = new DataView(raw.buffer,raw.byteOffset,50); return [sid,raw[10],view.getFloat32(14,true),view.getFloat32(18,true),raw[34]]; }); // 같은 실제 타입/위치/소유자만 투영하고 성공 상태는 쓰지 않는다.
+    try {
+        const before = received(), original = supports(host); assert.equal(host.app._campaignWorld.session().confirmSupport(100,100), true); // 실제 Session 건설 본문이9개 서버 객체를 확정하고 통지를 송신한다.
+        const expected = supports(host); assert.equal(expected.length, original.length + 9);
+        for (let frame = 0; frame < 400; frame++) { // 실제 Native Poll·TCP/내부/지연 큐만 진행하며 로그인 Begin은 별도 후속 검사에 남긴다.
+            for (const s of scenes) { const app = s.app; app._gameClock.captureFrame(); await s.poll(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); }
+            if (received() > before && supports(peer).length === expected.length) break;
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        assert.ok(received() > before); assert.deepEqual(supports(peer),expected); assert.equal(peer.app._campaignWorld.session().sharedConnectionTransport().dispatch.snapshotReceiver(0x3f).nativeEntry,0x004441b0);
+    } finally { await peer.finish(); await host.finish(); }
+});

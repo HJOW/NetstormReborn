@@ -61,6 +61,12 @@ class CampaignPacketTransport {
     // 자기 등록 대여만 한 번 반납한다. Client 장기 wire의 Native close/free는 실행하지 않는다.
     detach() { if (this.#detached) return; this.#lease.detach(); this.#detached = true; }
 
+    // Login 없는 Native Fort도 같은 선택 wire가 설치한 고정 건설 F만 이번 Session에 대여한다.
+    bindConstructionPacketReceiver(type) {
+        this.#live(); if (typeof this.#wire.bindConstructionPacketReceiver !== 'function') throw new Error('Native 건설/연구의 실제 Client 기본 수신기 미설치');
+        return this.#wire.bindConstructionPacketReceiver(type);
+    }
+
     // 선택된 같은 분배기의 정체성을 설치 등록 장치에 제공한다.
     get dispatch() { return this.#wire.dispatch; }
     // 자기 등록 대여를 아직 반납하지 않았는지 확인한다.

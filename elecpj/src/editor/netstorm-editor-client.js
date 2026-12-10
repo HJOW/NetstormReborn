@@ -7,7 +7,7 @@ export function makeNetstormEditorClient(app, editor) {
     if (!editor || typeof editor !== 'object') throw new TypeError('편집 앱의 같은 장기 Editor owner 필요');
     const shared = app._campaignSharedServices(), storage = shared.surfaceStorage, clock = app._gameClock;
     if (!storage || !shared.processKernel || !app._clientGump || !app._clientRenderer || !app._layout) throw new Error('편집 앱의 실제 Client 표면/Kernel/Gump/Renderer 수명 미설치');
-    const surface = { ownerMode: storage.ownerMode, gameAux: () => storage.gameAux, assertDisplay: (...args) => storage.assertDisplay(...args) }; // 공통 Client getter 계약에 같은 표면/진단만 빌린다.
+    const surface = { ownerMode: storage.ownerMode, gameAux: () => storage.gameAux, usesNativeTransmissionDevices: () => storage.usesNativeTransmissionDevices(), assertDisplay: (...args) => storage.assertDisplay(...args) }; // 공통 Client getter 계약에 같은 표면/진단만 빌린다.
     const client = {
         ...app._campaignChatClient(),
         surfaceStorage: () => surface, playerRecords: () => app._clientPlayers, connectionGlobals: () => app._clientConnections, localStateGlobals: () => app._clientLocal, connectionActivityGlobals: () => app._clientConnectionActivity,

@@ -478,7 +478,8 @@ export class RawCampaignSession {
     // 설치된 같은 Session의 연구 본체를 현재 분배기에 등록한다.
     registerFactoryResearchCommands(dispatch) {
         const o = this.#live(); if ((!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) || !o.factoryResearch) throw new Error('미설치 Session의 연구 수신 등록');
-        registerFactoryResearchCommand(dispatch, o.factoryResearch);
+        const bind = this.#constructionPacketBinder(o); // Native 연구는 실제 장기 기본 F를 같은 등록 위치에서 대여한다.
+        if (bind) bind(0x58); else registerFactoryResearchCommand(dispatch, o.factoryResearch);
     }
     // 공통 객체 명령(원본 가상 6c 입력)이다(cpppj RawCampaignSession::CommandObject). 순서: 네 신전 VT 의 4dbac0(WipeOut·Ascend·Descend)을 공통 부모보다 먼저, 제네레이터(VT 501ea0)의
     // Meltdown(0x030000f8) 요청, 비석/주문 객체 전환(0x030000ce), 그 밖은 공통 객체 명령(소유자·피해·삭제·진단)이다. 처리 1/미처리 0 을 돌려준다. 메뉴의 Detonate!·Meltdown!·Ascend 같은 항목이
@@ -641,25 +642,47 @@ export class RawCampaignSession {
         if (packet[4] === o.playerState.battleOwner && !packet[6]) notice(4, packet[5], amount());
         if (o.core.processState.server) o.tables.broadcast.send(packet);
     }
-    // 설치된 건설·회수·승천·취소·SP 수신을 같은 실제 Session 분배 표에 등록한다.
-    registerConstructionCommands(dispatch) {
-        const o = this.#live(); if (!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) throw new Error('미설치 Session의 건설 수신 등록');
-        o.construction.register(dispatch, () => o.assetModules.prepareConstruction());
-        if (!o.buildingData) throw new Error('실제 건설 상태 수신 본체 미설치');
-        dispatch.requireLength(0x37, 0xffff); registerConstructionData(dispatch, o.buildingData);
-        dispatch.observe(0x54, null); dispatch.version(0x54, 1, 0); dispatch.requireLength(0x54, 8);
-        dispatch.register(0x54, (sender, _connection, packet) => { this.#live(); o.salvageCommand.receive(sender, packet); });
-        dispatch.observe(0x51, null); dispatch.version(0x51, 1, 0); dispatch.requireLength(0x51, 8);
-        dispatch.register(0x51, (sender, _connection, packet) => { this.#live(); o.vortexDeparture.receive(sender | 0, packet); });
-        dispatch.observe(0x2f, null); dispatch.version(0x2f, 1, 0); dispatch.requireLength(0x2f, 15);
-        dispatch.register(0x2f, (_sender, _connection, packet) => {
-            this.#live(); o.assetModules.prepareConstruction(); const c = o.core;
-            receiveConstructionReject(packet, { pool: c.pool, hash: c.hash, types: c.types, frames: o.metadata.frames,
+    // 실제 Native 장기 장치가 있는 Session만 고정 건설 F를 요구한다. typed 기존 등록은 그대로 유지한다.
+    #constructionPacketBinder(o) {
+        if (!o.world.storage.usesNativeTransmissionDevices()) return null;
+        const source = o.services.localLogin?.transport ?? o.packetTransport; // 실제 Login 또는 설치가 선택한 같은 독립 Fort 전송만 빌린다.
+        const bind = typeof source?.bindConstructionPacketReceiver === 'function' ? type => source.bindConstructionPacketReceiver(type) : undefined;
+        if (typeof bind !== 'function') throw new Error('Native 건설/연구의 실제 Client 기본 수신기 미설치');
+        return bind;
+    }
+    // 고정 Native 진입값으로 기존 실제 본문을 선택한다. packet[1]이나 현재 등록표로 재분배하지 않는다.
+    receiveFixedConstructionPacket(entry, sender, packet) {
+        const o = this.#live();
+        switch (entry) {
+        case 0x00444af0: o.assetModules.prepareConstruction(); return o.construction.receiveCommandPacket(sender, packet);
+        case 0x004441b0: o.assetModules.prepareConstruction(); return o.construction.receiveNotice(packet);
+        case 0x004427b0: if (!o.buildingData) throw new Error('Native37h의 실제 현재 건설 데이터 본문 미연결'); return o.buildingData.receive(packet);
+        case 0x00453d70: if (!o.factoryResearch) throw new Error('Native58h의 실제 현재 연구 본문 미연결'); return o.factoryResearch.receive(sender, packet);
+        case 0x004436f0: return o.salvageCommand.receive(sender, packet);
+        case 0x004dc050: return o.vortexDeparture.receive(sender | 0, packet);
+        case 0x004332c0: {
+            o.assetModules.prepareConstruction(); const c = o.core; // 같은 실제 지형/TYPE/진단으로 원문 취소 본문을 호출한다.
+            return receiveConstructionReject(packet, { pool: c.pool, hash: c.hash, types: c.types, frames: o.metadata.frames,
                 patternTypes: o.state.constructionState.clear.patternTypes, get noIslandType() { return c.bridgeState.noIslandType; }, diagnostics: o.metadata.geometry.decoderDiagnostics },
             (sid, flags) => o.world.destroy(sid, flags));
-        });
-        dispatch.observe(0x6c, null); dispatch.version(0x6c, 1, 0); dispatch.requireLength(0x6c, 11);
-        dispatch.register(0x6c, (_sender, _connection, packet) => this.#receiveConstructionMoney(packet));
+        }
+        case 0x004d56f0: return this.#receiveConstructionMoney(packet);
+        default: throw new RangeError('건설/연구의 알 수 없는 Native F 코드값');
+        }
+    }
+    // 설치된 건설·회수·승천·취소·SP 수신을 같은 실제 Session 분배 표에 원래 순서로 등록한다.
+    registerConstructionCommands(dispatch) {
+        const o = this.#live(); if (!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) throw new Error('미설치 Session의 건설 수신 등록');
+        const bind = this.#constructionPacketBinder(o); // Native 실제 F가 없으면 일반 closure로 지연 수신을 우회하지 않는다.
+        if (bind) { bind(0x3e); bind(0x3f); } else o.construction.register(dispatch, () => o.assetModules.prepareConstruction());
+        if (!o.buildingData) throw new Error('실제 건설 상태 수신 본체 미설치');
+        if (bind) bind(0x37); else { dispatch.requireLength(0x37, 0xffff); registerConstructionData(dispatch, o.buildingData); }
+        if (bind) { for (const type of [0x54, 0x51, 0x2f, 0x6c]) bind(type); return; } // 각 caller의 기존 한 행 순서를 유지한다.
+        // typed 등록은 같은 기존 본문/NULL observer·길이 정책을 유지한다.
+        for (const [type, entry, length] of [[0x54,0x004436f0,8],[0x51,0x004dc050,8],[0x2f,0x004332c0,15],[0x6c,0x004d56f0,11]]) {
+            dispatch.observe(type, null); dispatch.version(type, 1, 0); dispatch.requireLength(type, length);
+            dispatch.register(type, (sender, _connection, packet) => { this.receiveFixedConstructionPacket(entry, sender, packet); });
+        }
     }
     // 각 수신 시 현재 Session의 무시 목록·Tell·안내·방송과 게임 시계를 빌린다.
     #allianceDevices() {

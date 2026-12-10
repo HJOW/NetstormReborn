@@ -33,6 +33,8 @@ const WEB_SPLIT_UNITS = [
     { cpp: 'cpppj/src/client/NativeLoginPacketReceivers.cpp', class: 'mp' },
     // 웹의 단기 gameplay callback과 분리한26개 장기 Native F를 추적한다.
     { cpp: 'cpppj/src/client/NativeGameplayPacketReceivers.cpp', class: 'mp' },
+    // 웹 typed 건설 본문과 분리한8개 장기 Native F/실제 Client 설치를 추적한다.
+    { cpp: 'cpppj/src/client/NativeConstructionPacketReceivers.cpp', class: 'mp' },
     // 웹 typed 부모와 분리한 Native 장기 송신/ProcessForm·Client 장치를 추적한다.
     { cpp: 'cpppj/src/client/RawSurfaceStorage.cpp', class: 'mp' },
     // 웹의 짧은 현재 대여와 분리한 NoWorld Host의 장기 기본 장치를 추적한다.
