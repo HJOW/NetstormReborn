@@ -7,6 +7,7 @@ test('공통 프레임의 호스트 연결 감시는 입력 뒤·주변음 앞�
     const calls = [], app = { _state: AppState.LOADING, _campaignWorld: null, _campaignDisplayActive: () => false,
         _clientGuide: { run: () => calls.push('guide') }, _mods: { beforeInput: () => calls.push('modsInput'), afterFrame: () => calls.push('modsAfter') },
         platform: { extensions: { invoke: (name, fallback) => { if (name === 'input.frame') { calls.push('input'); return true; } if (name === 'battle.pollConnectionHealth') { calls.push('health'); return false; } return fallback(); } } },
+        _onFrameAfterConnectionHealth: Netstorm.prototype._onFrameAfterConnectionHealth,
         _runAmbientFrame: () => calls.push('ambient'), _syncDialogToMapView: () => {}, _render: () => {}, _startFrameLoop: () => {} };
     Netstorm.prototype._onFrameAfterNetworkPump.call(app, 100, false);
     assert.deepEqual(calls, ['guide', 'modsInput', 'input', 'health', 'ambient', 'modsAfter']);

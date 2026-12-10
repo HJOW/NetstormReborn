@@ -35,6 +35,7 @@ export function requestLanBattleReconnect({ app, network, world, reloadFile = fa
     if (!local || !subscriber || !players) throw new TypeError('재접속 요청의 실제 로컬/구독자/Player 누락');
     const state = local.state();
     const beforeCurrent = state.current.slice();
+    let takeover = null; // 실제 State15 OS 완료를 상위 입력/프레임에 반환한다.
     const hooks = {
         battleFinished: () => Boolean(world && world.session().battleFinished()),
         closeAll: () => need(devices, 'closeAll')(),
@@ -51,7 +52,7 @@ export function requestLanBattleReconnect({ app, network, world, reloadFile = fa
             if (!owns) rejectColdReconnectTakeover(recovery);
             if (!world) throw new Error('현재15 서버 인수의 실제 World 없음');
             // EL-9e3c1a: 주입 장치 대신 실제 Session의 State15 진입을 쓴다. 반납된 Session은 여기서 거부된다.
-            world.session().takeServerForState();
+            takeover = world.session().takeServerForState(() => { if (app._campaignWorld !== world || app._clientLocal !== local) throw new Error('재접속 인수 중 앱/World 교체'); });
         },
         deleteSaved: () => {
             if (!savedState) throw new Error('재접속 제품 장치 미연결:deleteSaved');
@@ -91,7 +92,7 @@ export function requestLanBattleReconnect({ app, network, world, reloadFile = fa
         const failure = network.postRecoveryReadFailure();
         return { remote: false, rejected: true, failure };
     }
-    if (!remote) return { remote: false, rejected: false };
+    if (!remote) return takeover?.then ? takeover.then(() => ({ remote: false, rejected: false })) : { remote: false, rejected: false };
     const { next, request } = network.postReconnectBattleWorld({ prepared: recovery.prepared, routes: battleRoutes, remoteSubscriber, modBattle });
     return { remote: true, rejected: false, request, next };
 }
@@ -107,10 +108,10 @@ export function pollLanBattleReconnect({ app, network, world, devices = {}, save
     const currentWorld = () => world;
     let requested = null;
     let triggered = false;
-    pollClientConnectionHealth(healthClient, currentWorld, {
+    const pending = pollClientConnectionHealth(healthClient, currentWorld, {
         status: devices.status,
         saveServerFailure: () => { const current = world; if (!current) throw new Error('서버 장애 저장의 실제 World 없음'); current.session().saveServerFailure(); },
-        reconnect: () => { triggered = true; requested = requestLanBattleReconnect({ app, network, world, savedState, routes, devices }); },
+        reconnect: () => { triggered = true; const result = requestLanBattleReconnect({ app, network, world, savedState, routes, devices }); return result?.then ? result.then(value => { requested = value; }) : (requested = result); },
     });
-    return { triggered, requested };
+    return pending?.then ? pending.then(() => ({ triggered, requested })) : { triggered, requested };
 }

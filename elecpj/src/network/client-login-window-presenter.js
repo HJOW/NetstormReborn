@@ -59,7 +59,7 @@ export class ClientLoginWindowPresenter {
         this.#live(); const app = this.#app, root = this.#root, queue = app._clientInputQueue; if (app._modPanel) return true;
         if (this.#window.currentToken()) root.notifyPointer(app._prepareClientPointer(originalLanguageNumber(app._gameData.language ?? app.options.language)), mode, false, true);
         // 버튼이 같은 큐에 예약한 Leave/Start도 명시 선택한 실제 부모가 있을 때만 소비한다.
-        for (;;) { const next = queue.peek(); if (!next) break; if (next.code & InputCode.command) { const selected = command?.(next); if (!selected) break; queue.pop(false); selected(); } else { const event = queue.pop(false); root.input().route(event.code, event.x, event.y); } }
+        for (;;) { const next = queue.peek(); if (!next) break; if (next.code & InputCode.command) { const selected = command?.(next); if (!selected) break; queue.pop(false); selected(); if (app.platform.extensions.invoke('input.suspended', () => false, app)) break; } else { const event = queue.pop(false); root.input().route(event.code, event.x, event.y); } }
         app._displayDirty = true; return true;
     }
     // Client의 원래 Gump Cleanup/Idle 위치에서만 실제 기한/소멸을 실행한다.

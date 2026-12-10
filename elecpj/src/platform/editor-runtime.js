@@ -53,6 +53,8 @@ export function createEditorExtensions(host) {
     });
     return { ...catalog,
         'client.assertCanDispose': assertCanDispose,
+        'client.awaitCallbacks': app => states.get(app)?.state.pendingConnectionWork(), // 실제 State15 OS 완료도 Client 반납 전에 기다린다.
+        'input.suspended': app => Boolean(states.get(app)?.state.pendingConnectionWork()), // 새 입력은 미완료 상태를 앞질러 실행하지 않는다.
         'client.dispose': dispose,
         'client.prepareQuit': dispose,
         // 일반 메타 실패의 실제 next3을 기존 메뉴/Fort 준비 부모가 한 번 소비한다. 미선택 때 파일 owner를 만들지 않는다.
@@ -103,13 +105,14 @@ export function createEditorExtensions(host) {
         'input.dialog': (app) => states.get(app)?.state.scenarioDialog() || states.get(app)?.state.multiplayerInputToken() || states.get(app)?.nameUi.current() || 0,
         'input.frame': (app) => {
             const current = states.get(app), queue = app._clientInputQueue; let handled = false;
+            if (current?.state.pendingConnectionWork()) return true; // listener/내부 접속 대기 중 큐를 보존한다.
             if (current?.state.lanWaitingInput()) return true; // 대기 중에는 아직 World 입력기를 공개하지 않는다.
             current?.state.moveIslandPointer(app._input.pointer.x | 0, app._input.pointer.y | 0); // 같은 실제 포인터 폴링으로 열린 섬 창의 미리보기만 갱신한다.
             if (current?.state.testBattleStarting()) return true; // 원문 LoadingMission 구간의 이전 Editor 입력은 새 Tutorial 장치를 요구하지 않는다.
             if (current?.state.scenarioFrame()) return true; // Scenario 확장 명령/ESC는 같은 입력 큐의 일반 모달보다 먼저 분배한다.
             if (!app._modPanel && !app._campaignWorld && !current?.nameUi.current() && queue) {
                 // World 없는 메뉴도 같은 큐 머리의 삭제/owner 명령만 원래 순서로 처리한다. owner의 미선택 관문은 실제 Client에 맡긴다.
-                while (queue.peek() && [DELETE_SAVED_STATE, SET_OBJECT_OWNER_COMMAND, STATE_RECONNECT, FORCE_SERVER_DEATH].includes((queue.peek().code & 0x03ffffff) >>> 0)) {
+                while (!current?.state.pendingConnectionWork() && queue.peek() && [DELETE_SAVED_STATE, SET_OBJECT_OWNER_COMMAND, STATE_RECONNECT, FORCE_SERVER_DEATH].includes((queue.peek().code & 0x03ffffff) >>> 0)) {
                     const event = queue.pop(false); if (((event.code & 0x03ffffff) >>> 0) === SET_OBJECT_OWNER_COMMAND) objectOwnerCommand(app, event); else if ([STATE_RECONNECT, FORCE_SERVER_DEATH].includes((event.code & 0x03ffffff) >>> 0)) state(app).state.generalBattleCommand(event)(); else deleteCommand(app, event); handled = true;
                 }
             }

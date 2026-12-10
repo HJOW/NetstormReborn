@@ -28,6 +28,7 @@ export function pollClientConnectionHealth(client, currentWorld, devices = {}) {
         status: (kind, player) => need(devices.status, '연결 상태 안내')(kind, player),
         saveServerFailure: () => { const world = currentWorld(); if (!world) throw new Error('서버 장애 저장의 실제 World 없음'); world.session().saveServerFailure(); },
     };
-    if (pollConnectionHealth(globals, hooks)) need(devices.reconnect, '재접속 부모')(false);
-    const current = currentWorld(); if (current) current.session().runConnectionLoginTimer();
+    const finish = () => { const current = currentWorld(); if (current) current.session().runConnectionLoginTimer(); }; // OS 인수 뒤 현재 World를 다시 조회해 같은 프레임 타이머를 한 번 실행한다.
+    const pending = pollConnectionHealth(globals, hooks) ? need(devices.reconnect, '재접속 부모')(false) : null;
+    return pending?.then ? Promise.resolve(pending).then(finish) : finish();
 }

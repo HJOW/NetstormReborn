@@ -70,14 +70,17 @@ export function createElectronPlatform(host = electronHost()) {
         if(typeof editor['battle.showRecoveryFailure']!=='function')throw new Error('복구 거절의 실제 메뉴/Tell 부모 미연결');
         return editor['battle.showRecoveryFailure'](app);
     }):pollNative(app);
+    // 두 실제 소비자의 미완료 callback/서버 인수를 모두 반납 전에 기다린다.
+    const awaitCallbacks=app=>{const tasks=[network['client.awaitCallbacks']?.(app),editor['client.awaitCallbacks']?.(app)].filter(value=>value?.then);return tasks.length?Promise.all(tasks):undefined;};
     // 비동기 Native 배송 중 종료는 실제 callback 복귀를 기다린 뒤 동일 세대의 정리를 시작한다.
-    const prepareQuit=(app)=>{const connections=app._clientConnections,local=app._clientLocal,pending=network['client.awaitCallbacks']?.(app);if(!pending)return dispose(app);return pending.then(()=>{if(app._clientConnections!==connections||app._clientLocal!==local)throw new Error('종료 대기 중 자연 Client 교체');return dispose(app);});};
+    const prepareQuit=(app)=>{const connections=app._clientConnections,local=app._clientLocal,pending=awaitCallbacks(app);if(!pending)return dispose(app);return pending.then(()=>{if(app._clientConnections!==connections||app._clientLocal!==local)throw new Error('종료 대기 중 자연 Client 교체');return dispose(app);});};
     // CPP DisposeMods→RetireRecovery→DisposeLanRecovery 뒤에만 사용자 파일을 초기화한다. 비동기 MOD 종료 중 새 앱으로 바뀌면 삭제하지 않는다.
     const beforeReset=app=>{
-        if(!app)return;assertCanDispose(app);const local=app._clientLocal,connections=app._clientConnections,root=app._root,generation=app._loadGeneration,mods=app._mods,world=app._campaignWorld;
+        if(!app)return;const local=app._clientLocal,connections=app._clientConnections,root=app._root,generation=app._loadGeneration,mods=app._mods,world=app._campaignWorld;
         const current=()=>{if(app._clientLocal!==local||app._clientConnections!==connections||app._root!==root||app._loadGeneration!==generation||app._mods!==mods||app._campaignWorld!==world)throw new Error('초기화 대기 중 앱/Client/World 교체');}; // 원래 확인을 받은 앱/전투 세대만 삭제·종료한다.
         const close=()=>{current();world?.session().retireRecovery();network['battle.retireContext']?.(app,world);network['client.retireRecovery']?.(app);const pending=mods?.dispose();return pending?.then?pending.then(current):current();}; // End 오류 보존→lease/전투/Client 반납→실행기 최종 취소 순서다.
-        const pending=mods?.end?.('destroy');return pending?.then?pending.then(close):close();
+        const end=()=>{current();assertCanDispose(app);const pending=mods?.end?.('destroy');return pending?.then?pending.then(close):close();}; // Native OS 완료를 기다린 뒤에만 MOD와 저장 수명을 종료한다.
+        const pending=awaitCallbacks(app);return pending?.then?pending.then(end):end();
     };
-    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'state.poll':poll, 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit }, createColorMapFiles: () => createColorMapFiles(host) };
+    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'state.poll':poll, 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
 }

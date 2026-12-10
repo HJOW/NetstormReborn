@@ -449,9 +449,11 @@ export class RawLocalMissionState {
             case 13:
                 this.#connected();
                 break;
-            case 15:
-                need(hooks.takeServer, 'State15 실제 서버 인수 부모 미연결')();
+            case 15: {
+                const pending = need(hooks.takeServer, 'State15 실제 서버 인수 부모 미연결')(); // 실제 OS 서버 준비를 공통 확정 앞에서 기다린다.
+                if (isPending(pending)) yield Promise.resolve(pending).then(() => false);
                 break;
+            }
             case 4:
             case 12:
             case 14:

@@ -184,3 +184,19 @@ test('고정 프레임 개수는 연속된 slot2·slot4 대기를 모두 마쳐�
     state.resolve(true); await new Promise(setImmediate); assert.equal(s.app._fixedFrameCount, undefined);
     packets.resolve(true); assert.equal(await stepping, 1); assert.equal(s.app._gameClock.time().number, 1);
 });
+
+// 입력에서 선택된 실제 접속 Promise를 기다리는 동안 같은 캡처 프레임을 유지한다.
+test('입력 뒤 연결 대기는 Guide/입력/시계 재실행 없이 같은 주변음 꼬리로 돌아온다', async () => {
+    for (const mode of ['complete', 'replace', 'reject']) { // 완료와 실제 소유자 교체·OS 거절을 같은 경계에서 검사한다.
+        const device = deferred(), s = scene(() => true), error = new Error('실제 listener 실패');
+        s.app.platform.extensions.register('battle.pollConnectionHealth', () => { s.events.push('연결'); return device.promise; });
+        s.app._runAmbientFrame = () => s.events.push('주변음');
+        const pending = s.app._onFrame(250), captured = { ...s.app._gameClock.time() };
+        assert.equal(s.app._onFrame(275), pending); assert.equal(s.events.filter(value => value === '입력').length, 1); assert.equal(s.events.includes('주변음'), false);
+        if (mode === 'replace') s.app._clientLocal = new ClientLocalStateGlobals();
+        if (mode === 'reject') { s.app._reportFrameError = value => { assert.equal(value, error); s.events.push('실패'); }; device.reject(error); } else device.resolve();
+        assert.equal(await pending, mode === 'complete'); assert.deepEqual(s.app._gameClock.time(), captured);
+        assert.equal(s.events.filter(value => value === '연결').length, 1); assert.equal(s.events.filter(value => value === '입력').length, 1);
+        assert.equal(s.events.includes('주변음'), mode === 'complete');
+    }
+});

@@ -32,6 +32,7 @@ const RECONNECT_EDITOR_SP = 194162;
 export class RawCampaignSessionLoginFront {
     // 실제 부모·장치와 내부 전송 수명, 반납 관문이다.
     #owner; #effects; #internal = null; #internalLease = null; #disposed = false; #registered = false; #wall = 0; #localTitle = 0; #timeout = 0; #localRequestPhase = 0; #beginSeed = 0; #battleSeed = 0;
+    #takeoverGuard = null; // OS 서버 인수 동안 같은 Session/Client를 검사하는 현재 호출자의 수명 관문이다.
     // 원문의 독립 초기 지역 입력과 현재 수신 종류 기록이다.
     pendingStamp = 0; overrideFlags = 0; wireTypes = [];
     // 현재 연결표와 패킷 분배기 및 같은 옵션/패킷/시계 처리기를 소유자와 함께 공개한다.
@@ -493,12 +494,20 @@ export class RawCampaignSessionLoginFront {
     connectForState(address, port) { return this.#connect(address, port); }
     // 문자열 주소는 실제 호스트 전송이 제공할 때만 연결한다. 기본 웹의 LAN/저장 복구 미지원 경계는 유지한다.
     connectTextForState(text, port) { this.#live(); throw new Error('일반 또는 저장 재접속 주소 처리는 후속 단계'); }
-    // CPP RawCampaignSessionLogin::TakeServer(State15 몸체)의 제품 상당이다. 재접속 부모가 동기 State15로 부른다.
+    // CPP RawCampaignSessionLogin::TakeServer(State15 몸체)의 제품 상당이다. 재접속 부모가 같은 State15로 부르며 실제 OS 준비만 기다린다.
     // 순서: 수신 callback 중 거부 → 저장 표식 → 레지스트리 전체 닫기 → 서버 역할·Boss·상태 정리 → serve(gameServerPort)
     // → 내부 client9를 zlocal 주소로 연결 → 현재 지역 63h 송신 → 미로그인 참여자의 단절 표식 → 서버 풀 재구성
     // → 로그인 타이머 즉시 실행 → 시계 3DWORD 초기화와 Revision 증가 → 즉시 16 요청 → GameTicks 복구.
     // 상태 기계 Run 안에서만 불리며, 반납된 Login이나 callback 중에는 상태를 쓰지 않는다.
     // (2026-12-09 WB04-E1874 EL-9e3c1a: 웹에 없던 State15 서버 인수 본문을 제품 Session 경로에 연결)
+    // 같은 상태 실행기를 사용하되 실제 OS 준비가 끝난 뒤에만 State15/16을 확정한다.
+    runTakeServer(assertCurrent) {
+        if (this.#takeoverGuard) throw new Error('서버 인수의 중복 상태 실행');
+        this.#takeoverGuard = assertCurrent;
+        let pending; // 실행기 진입의 동기 거절에서도 대여한 검사기를 반납한다.
+        try { pending = this.state.runAsync(assertCurrent); } catch (error) { this.#takeoverGuard = null; throw error; }
+        return pending.finally(() => { this.#takeoverGuard = null; });
+    }
     takeServer() {
         const o = this.#live(), local = o.localStateGlobals;
         if (this.transport.callbacksActive()) throw new Error('수신 callback 복귀 전 State15 실행 거부'); // 실제 전송 역할 교체는 외부 입력/Poll 위치에서만 실행한다.
@@ -509,35 +518,42 @@ export class RawCampaignSessionLoginFront {
         o.state.assetState.writeBoss(true);
         this.#need('clearStatus', '서버 인수 상태 정리')(1, 0, 0);
         const port = this.#need('configInt', '서버 인수 포트')('gameServerPort', 6799) >>> 0;
-        this.#transport('serve')(port);
-        // 내부 전송 선택이며 주소 해석은 같은 backend가 수행한다. 'zlocal,*' 문자열 뒤 NUL까지 20BYTE다.
-        const address = new Uint8Array(20);
-        address.set([...'zlocal,*'].map((ch) => ch.charCodeAt(0)));
-        this.#transport('connect')(address, port);
-        // 40adc0의 실제 63h/1/8 헤더 뒤 현재 subscriber DWORD를 같은 동기 송신 큐에 넣는다.
-        const packet = new Uint8Array(8);
-        packet.set([1, 0x63, 8, 0]);
-        new DataView(packet.buffer).setUint32(4, o.globals.mySubscriber >>> 0, true);
-        this.send(9, packet);
-        // 각 실제 1..8 기록에서 로그인 기록이 있는 참여자의 미로그인 표식(0x2/0x1)을 0x100으로 바꾸고, 모든 flags는 0x702만 남긴다.
-        const view = new DataView(o.players.buffer, o.players.byteOffset, o.players.byteLength);
-        for (let owner = 1; owner < 9; owner += 1) {
-            const at = owner * 0xb4;
-            if (view.getUint32(at + 0x2c, true)) {
-                const flags = view.getUint32(at + 0x50, true);
-                if ((flags & 2) && !(flags & 1)) view.setUint32(at + 0x50, (flags | 0x102) >>> 0, true);
-            }
-            view.setUint32(at + 0x50, (view.getUint32(at + 0x50, true) & 0x702) >>> 0, true);
-        }
-        // 원문의 "if (!processState.Server) assertion(server)"는 위에서 서버 역할을 이미 켰으므로 실행되지 않는 방어 경로라 생략한다.
-        o.core.pool.rebuildServer();
-        this.timer.run(true);
-        // 원문은 GameTicks 참조를 빌려 시계 3DWORD를 지운 뒤, 즉시 16 요청 사이에서도 같은 GameTicks 값을 되돌린다.
-        const clock = local.clockSynchronization(), savedTicks = clock.gameTicks;
-        resetClockSynchronization(clock);
-        o.revision = (o.revision + 1) >>> 0;
-        this.state.request(16);
-        clock.gameTicks = savedTicks;
+        const guard = this.#takeoverGuard ?? (() => { if (this.#live() !== o) throw new Error('서버 인수 Session 교체'); }); // 동기 내부 전송도 같은 실제 수명을 검사한다.
+        // 실제 Promise를 만난 경우에만 양보하여 내부 전송의 기존 동기 효과는 유지한다.
+        const continueAfter = (value, next) => value?.then ? Promise.resolve(value).then(() => { guard(); return next(); }) : next();
+        guard();
+        return continueAfter(this.#transport('serve')(port), () => {
+            guard();
+            const address = new Uint8Array(20); // zlocal 주소는 listener 완료 뒤 같은 backend의 내부 접속으로 해석한다.
+            address.set([...'zlocal,*'].map((ch) => ch.charCodeAt(0)));
+            return continueAfter(this.#transport('connect')(address, port), () => {
+                guard();
+                // 40adc0의 실제 63h/1/8 헤더 뒤 현재 subscriber DWORD를 같은 동기 송신 큐에 넣는다.
+                const packet = new Uint8Array(8);
+                packet.set([1, 0x63, 8, 0]);
+                new DataView(packet.buffer).setUint32(4, o.globals.mySubscriber >>> 0, true);
+                this.send(9, packet);
+                // 각 실제 1..8 기록에서 로그인 기록이 있는 참여자의 미로그인 표식(0x2/0x1)을 0x100으로 바꾸고, 모든 flags는 0x702만 남긴다.
+                const view = new DataView(o.players.buffer, o.players.byteOffset, o.players.byteLength);
+                for (let owner = 1; owner < 9; owner += 1) {
+                    const at = owner * 0xb4;
+                    if (view.getUint32(at + 0x2c, true)) {
+                        const flags = view.getUint32(at + 0x50, true);
+                        if ((flags & 2) && !(flags & 1)) view.setUint32(at + 0x50, (flags | 0x102) >>> 0, true);
+                    }
+                    view.setUint32(at + 0x50, (view.getUint32(at + 0x50, true) & 0x702) >>> 0, true);
+                }
+                // 원문의 "if (!processState.Server) assertion(server)"는 위에서 서버 역할을 이미 켰으므로 실행되지 않는 방어 경로라 생략한다.
+                o.core.pool.rebuildServer();
+                this.timer.run(true);
+                // 원문은 GameTicks 참조를 빌려 시계 3DWORD를 지운 뒤, 즉시 16 요청 사이에서도 같은 GameTicks 값을 되돌린다.
+                const clock = local.clockSynchronization(), savedTicks = clock.gameTicks;
+                resetClockSynchronization(clock);
+                o.revision = (o.revision + 1) >>> 0;
+                this.state.request(16);
+                clock.gameTicks = savedTicks;
+            });
+        });
     }
     // 현재 수신의 원문 종류를 기록하고 선택된 관찰 장치에 같은 패킷을 전달한다.
     record(connection, packet) {

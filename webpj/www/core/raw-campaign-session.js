@@ -379,13 +379,15 @@ export class RawCampaignSession {
         this.#live(); if (!this.#login) throw new Error('실제 로그인 없는 부모 상태8 접속');
         return this.#login.connectForState(address, port);
     }
-    // CPP RawCampaignSession::TakeServerForState 의 상당이다. 재접속 부모의 동기 State15 진입을 같은 실제 Login 상태 기계로 실행한다.
+    // CPP RawCampaignSession::TakeServerForState 의 상당이다. 재접속 부모의 State15 진입을 같은 실제 Login 상태 기계로 실행하고 OS 완료를 반환한다.
     // 설치 전·Login 없음·외부 callback 중이면 거부하며, 반납 뒤에는 #live()가 거부한다. (2026-12-09 WB04-E1874 EL-9e3c1a: 주입 대신 Session 경로)
-    takeServerForState() {
+    takeServerForState(assertCurrent = () => {}) {
         const o = this.#live();
         if (!o.loaded || !this.#login || this.#login.transport.callbacksActive?.()) throw new Error('실제 Login/외부 Poll 없는 서버 인수 요청');
         o.localStateGlobals.state().current[0] = 15; // 원문 blocks[3][0]=15 와 같다. 몸체 실행은 Login 상태 기계의 State15 갈래가 맡는다.
-        this.#login.state.run();
+        const login = this.#login, local = o.localStateGlobals; // 같은 실제 설치본만 OS 완료 뒤 계속 실행한다.
+        const current = () => { assertCurrent(); if (this.#live() !== o || this.#login !== login || o.localStateGlobals !== local) throw new Error('서버 인수 대기 중 Session/Login 교체'); };
+        return login.runTakeServer(current);
     }
     // 장기 전송이 현재 Session을 찾았을 때만 같은 Login의 수신 관찰기를 실행한다.
     recordConnectionPacket(connection, packet) { this.#live(); if (this.#login) this.#login.record(connection, packet); }

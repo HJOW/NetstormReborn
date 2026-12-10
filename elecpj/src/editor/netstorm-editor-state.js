@@ -63,6 +63,7 @@ export class NetstormEditorState {
     #multiplayer; // 같은 앱의 일반 Fort 입력/옵션 장치이며 World를 소유하지 않는다.
     #lanStarting=null;#lanWorld=null; // 명시 일반 시작 API의 실제 비동기 준비와 자신이 게시한 전체 World다.
     #reconnectNotice=false; // NotRestart가 게시한 Native Tell의 일반 입력/Idle 수명이다.
+    #reconnectTask=null; #healthTask=null; // 실제 OS 인수/프레임 타이머가 끝날 때까지 입력과 반납을 보류하는 작업이다.
     #healthFrame=null; // 같은 Client 프레임의 감시/로그인 타이머를 한 번만 실행하는 번호다.
     #lanProgress=null; // 앞단 정리 뒤 새 HUD에 조립한 같은 일반 로그인 창 소유자다.
 
@@ -183,7 +184,8 @@ export class NetstormEditorState {
             if (reconnect) {
                 dispatchBattleReconnectInput(event, reloadFile => {
                     const network = app.platform.extensions.invoke('network.client', () => { throw new Error('재접속 입력의 현재 Client 미연결'); }, app);
-                    requestLanBattleReconnect({ ...this.#reconnectOptions(network), reloadFile });
+                    const pending = requestLanBattleReconnect({ ...this.#reconnectOptions(network), reloadFile }); // 입력 호출도 실제 OS 완료를 다음 프레임 관문으로 인계한다.
+                    if (pending?.then) this.#trackConnectionWork(pending, 'reconnect');
                 });
                 app._displayDirty = true; return;
             }
@@ -200,7 +202,24 @@ export class NetstormEditorState {
         return { app, network, world: app._campaignWorld, savedState: { fileNames: this.#context.editor.fileNames, device: this.#savedState }, devices };
     }
     // CPP ClientMain 입력 뒤의 LAN 감시/로그인 타이머다. 같은 프레임의 재호출은 앞 효과를 반복하지 않는다.
+    // 미완료 작업은 종료/초기화와 공유하며 완료 뒤에만 같은 입력 큐를 재개한다.
+    pendingConnectionWork() { return this.#healthTask ?? this.#reconnectTask; }
+    // 원래 Promise의 성공/실패를 보존하고 추적 참조만 같은 작업일 때 반납한다.
+    #trackConnectionWork(pending, kind) {
+        const key = kind === 'health'; // 프레임 전체와 입력에서 시작한 인수의 수명을 구분한다.
+        const task = Promise.resolve(pending).finally(() => { if (key) { if (this.#healthTask === task) this.#healthTask = null; } else if (this.#reconnectTask === task) this.#reconnectTask = null; });
+        if (key) this.#healthTask = task; else this.#reconnectTask = task;
+        void task.catch(() => {}); // 실제 프레임/종료 caller가 거절을 받으며 추적만 한 호출은 미처리 거절을 만들지 않는다.
+        return task;
+    }
+    // 입력에서 시작한 실제 인수 완료 뒤 같은 프레임의 감시/타이머를 계속한다.
     pollLanConnectionHealth() {
+        if (this.#healthTask) return this.#healthTask;
+        const pending = this.#reconnectTask ? this.#reconnectTask.then(() => this.#pollLanConnectionHealth()) : this.#pollLanConnectionHealth();
+        return pending?.then ? this.#trackConnectionWork(pending, 'health') : pending;
+    }
+    // 원문 프레임 번호를 소비하는 본문이며 모든 OS 인수는 이 호출의 반환값에 포함된다.
+    #pollLanConnectionHealth() {
         const app = this.#live(), world = this.#lanWorld;
         if (!world || app._campaignWorld !== world) return false;
         if (world.session().connectionCallbackActive()) throw new Error('연결 감시의 callback 재진입'); // 잘못된 재진입은 정상 프레임의 감시 기회를 소비하지 않는다.
@@ -496,7 +515,7 @@ export class NetstormEditorState {
     // UI/World를 닫기 전 실제 Poll·World callback·Native 연결표 대여만 검사한다.
     assertCanDispose() {
         if(this.#disposed)return;const app=this.#live();
-        if(this.#polling||this.#lanStarting||app._campaignWorld?.session().connectionCallbackActive())throw new Error('앱 편집 State callback 실행 중 반납');
+        if(this.#polling||this.#lanStarting||this.pendingConnectionWork()||app._campaignWorld?.session().connectionCallbackActive())throw new Error('앱 편집 State callback 실행 중 반납');
         assertClientConnectionIdle(this.#context.connections);
     }
 

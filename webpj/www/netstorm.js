@@ -2379,7 +2379,7 @@ export class Netstorm {
                 const hostCommand = this.platform.extensions.invoke('input.command', () => null, this, next);
                 if (hostCommand !== null) {
                     if (typeof hostCommand !== 'function') throw new TypeError('호스트 명령의 선택된 실행 함수 누락');
-                    queue.pop(false); hostCommand(); this._displayDirty = true; continue;
+                    queue.pop(false); hostCommand(); this._displayDirty = true; if (this.platform.extensions.invoke('input.suspended', () => false, this)) break; continue;
                 }
             }
             const code = (next.code & 0x03ffffff) >>> 0, release = Boolean(next.code & InputCode.release);
@@ -4606,7 +4606,7 @@ export class Netstorm {
         try {
             if (frame.failed) throw frame.error;
             if (typeof frame.handled !== 'boolean') throw new TypeError('비동기 호스트 프레임 경계의 실제 불리언 완료 필요');
-            const continuation = frame.stage === 'network' ? this._onFrameAfterNetworkPump(frame.now, frame.handled) : this._onFrameAfterStatePoll(frame.now, frame.handled);
+            const continuation = frame.stage === 'connection' ? this._onFrameAfterConnectionHealth(frame.now) : frame.stage === 'network' ? this._onFrameAfterNetworkPump(frame.now, frame.handled) : this._onFrameAfterStatePoll(frame.now, frame.handled);
             frame.resolve(continuation?.then ? continuation : true);
         } catch (error) { this._reportFrameError(error, frame.now); frame.resolve(false); }
     }
@@ -4733,7 +4733,14 @@ export class Netstorm {
             this._applyCursor();
         }
         // 원본439ad8의 연결 감시/로그인 타이머는 입력 뒤·Ambient/Wind 앞이다. 기본 플랫폼은 기존 프레임을 유지한다.
-        this.platform.extensions.invoke('battle.pollConnectionHealth', () => false, this);
+        const owner = { root: this._root, generation: this._loadGeneration, clock: this._gameClock, local: this._clientLocal, canvas: this._canvas }; // 호스트의 동기 접두도 원래 앱 세대를 바꿀 수 있으므로 호출 전에 보관한다.
+        const pending = this.platform.extensions.invoke('battle.pollConnectionHealth', () => false, this); // 실제 서버 인수 완료 전 Kernel/RNG/다음 입력을 진행하지 않는다.
+        if (pending?.then) return this._waitForStateFrame(pending.then(() => false), now, owner, 'connection');
+        return this._onFrameAfterConnectionHealth(now);
+    }
+
+    // 입력 뒤 연결 감시의 실제 OS 작업이 끝난 같은 프레임만 주변음·Kernel로 계속한다.
+    _onFrameAfterConnectionHealth(now) {
         this._runAmbientFrame();
         // 원본 주 루프는 주변음·바람 뒤에 RunClientBridgeDecay(00422bc0)와 SceneFrame(469f60: 미션 장면 음악의 곡 기한을 확인해 다음 원소 곡으로 넘김)을 이 순서로 하고, 그 뒤에 미니맵 갱신·Gump 정리·Kernel 이 온다.
         // 장면 음악이 곡을 고를 때 쓰는 Game 난수는 주변음·바람과 같은 줄이라 이 순서가 난수열을 정한다. 이전에는 장면 음악을 입력보다 앞에서 했고 다리 붕괴는 Kernel 준비 안에 있었다. (2026-11-23 WB04-E1266, 장면 음악 연결 2026-11-20 WB04-E1119)

@@ -137,3 +137,27 @@ test('State15 Session 경로: 미설치 Session은 Login 없이 서버 인수를
     } finally { s.dispose(); }
     assert.throws(() => s.takeServerForState(), /반납한 외곽 Session/);
 });
+
+// OS 준비와 내부 접속을 각각 멈춰 원래 패킷/상태 확정이 대기 경계를 앞지르지 않는지 검사한다.
+test('State15는 listener와 내부 접속 완료를 차례로 기다리고 실제 실패/owner 교체를 확정하지 않는다', async () => {
+    for (const mode of ['complete', 'serveFailure', 'connectFailure', 'owner']) { // 두 OS 실패와 대기 중 소유자 반납을 독립 검증한다.
+        const o = serverOwner(), trace = [], front = new RawCampaignSessionLoginFront(o, devices(trace)), failure = new Error(mode);
+        let serveResolve, serveReject, connectResolve, connectReject, alive = true; // 외부 OS 장치의 완료만 제어하며 상태 값은 제품 실행기에 맡긴다.
+        const listening = new Promise((yes, no) => { serveResolve = yes; serveReject = no; }), connecting = new Promise((yes, no) => { connectResolve = yes; connectReject = no; });
+        void connecting.catch(() => {});
+        try {
+            spyTransport(front, trace); front.transport.serve = () => { trace.push(['listen']); return listening; }; front.transport.connect = () => { trace.push(['connect']); return connecting; };
+            const blocks = o.localStateGlobals.state(), previous = blocks.phase.slice(); blocks.current[0] = 15;
+            const pending = front.runTakeServer(() => { if (!alive) throw failure; });
+            assert.deepEqual(blocks.phase, previous); assert.equal(trace.some(item => item[0] === 'connect'), false); assert.equal(subscriberPackets(trace).length, 0);
+            if (mode === 'serveFailure') { serveReject(failure); await assert.rejects(pending, value => value === failure); }
+            else if (mode === 'owner') { alive = false; serveResolve(); await assert.rejects(pending, value => value === failure); assert.equal(trace.some(item => item[0] === 'connect'), false); }
+            else {
+                serveResolve(); await new Promise(setImmediate); assert.equal(trace.filter(item => item[0] === 'connect').length, 1); assert.equal(subscriberPackets(trace).length, 0); assert.deepEqual(blocks.phase, previous);
+                if (mode === 'connectFailure') { connectReject(failure); await assert.rejects(pending, value => value === failure); }
+                else { connectResolve(); await pending; assert.equal(subscriberPackets(trace).length, 1); assert.equal(blocks.phase[0], 16); assert.equal(blocks.old[0], 15); }
+            }
+            if (mode !== 'complete') { assert.deepEqual(blocks.phase, previous); assert.equal(subscriberPackets(trace).length, 0); }
+        } finally { front.dispose(); o.dispose(); }
+    }
+});
