@@ -6,9 +6,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-10 E1876)
+### 0.1 현재 값 (2026-12-10 E1877)
 
-**E1875 WB-SENDALL-1~2 마감(2026-12-10):** 미션의 ‘모두 보내기’가 확인 창을 열지 않던 웹 이식 결함(Player 메뉴의 정적 asksend 토큰 미해석)을 고쳤다. [근거](docs/webpj-sendall-static-token-1875-20261210.md). **E1876 WB-AIPOW-1~2 마감:** AI 저장 후보의 배치 직전 에너지 재검사를 반영했다. [근거](docs/webpj-ai-energy-recheck-1876-20261210.md). 남은 제보 항목은 [0.11](#user-reports-20261210)의 EL-SENDALL-1·EL-AIPOW-1과 사용자 결정 대기 WB-AIPOW-3(D12)다.
+**E1875 WB-SENDALL-1~2 마감(2026-12-10):** 미션의 ‘모두 보내기’가 확인 창을 열지 않던 웹 이식 결함(Player 메뉴의 정적 asksend 토큰 미해석)을 고쳤다. [근거](docs/webpj-sendall-static-token-1875-20261210.md). **E1876 WB-AIPOW-1~2 마감:** AI 저장 후보의 배치 직전 에너지 재검사를 반영했다. [근거](docs/webpj-ai-energy-recheck-1876-20261210.md). **E1877 EL-SENDALL-1·EL-AIPOW-1 마감:** Electron 실제 창에서 확인했다([근거](docs/elecpj-user-reports-1877-20261210.md)). 제보 2건의 남은 것은 사용자 결정 대기 WB-AIPOW-3(D12)이고, 확인 중 발견한 WB-MODSP-1·WB-L3-1은 [0.11](#user-reports-20261210)에 등록했다.
 
 **EL 위치 — E1874 EL-9e3c1a 마감(2026-12-09 작업, 기록 2026-12-10):** 마지막 완료 단위는 E1874이다. EL-9e3c1a로 State15 서버 인수(CPP TakeServer 상당)를 웹 Login front `takeServer`와 Session `takeServerForState`에 연결했고, 재접속 모듈의 `takeServerRun` 주입을 지웠다. 제품 Login 장치 목록에는 `clearStatus`가 없어 MessageBoard `remove`로 연결했다. 중단됐던 EL-9e3c1 코드는 사용자 커밋 `322d1a9c6`(형식 밖)에 있고, 이 단위가 이어 받았다. 다음 단위는 EL-9e3c1b(원격 요청 게시)다. 단위 문서는 [E1874](docs/elecpj-state15-session-takeover-1874-20261209.md), 직전 인계는 [E1873 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1873)에 있다. 원본/CD·기존 fixture·다른 채팅 변경 보존·push 금지를 유지한다. [E1873](docs/elecpj-battle-reconnect-request-1873-20261209.md) · [E1870](docs/elecpj-saved-state-delete-transaction-1870-20261209.md) · [E1868](docs/elecpj-lan-recovery-owner-1868-20261209.md).
 
@@ -46,7 +46,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**우선 점검(2026-12-10 사용자 제보, 아래 1번보다 먼저).** webpj에서 확인된 두 증상 중 ① 전체 보내기(All) 무동작은 E1875에서 고쳤다. ② AI 에너지 부족 위치 건설의 승인 범위는 E1876에서 고쳤다. 남은 [0.11](#user-reports-20261210)의 EL-SENDALL-1·EL-AIPOW-1(Electron 반영·실제 창 확인)을 먼저 처리한다. 수송 유닛 경로(WB-AIPOW-3)는 D12 결정 대기다. 아래 EL-9e3c1b 재개 순서와 번호는 그대로다.
+**우선 점검(2026-12-10 사용자 제보) — E1875~E1877에서 마감.** 전체 보내기와 AI 에너지의 승인 범위를 고쳤고 Electron 실제 창도 확인했다. 남은 것은 [0.11](#user-reports-20261210)의 WB-AIPOW-3(D12 결정 대기)과, 확인 중 발견한 **WB-MODSP-1**(AI SP 음수일 때 매 프레임 오류)·WB-L3-1(기존 L3 실패 9건)이다. 두 발견 항목은 아래 1번보다 먼저 처리할 것을 권한다(순서는 사용자 지시를 따른다).
 
 1. **재개 순서 — EL-9e3c1b 원격 요청 게시부터 이어 하기(위 제보 단위 뒤의 다음 E번호부터).** E1864~E1874에서 선행 교정·정기 회귀·checkpoint 거래·재접속 결정/인계와 State15 서버 인수(E1874)를 닫았다. 정기 밀림은 E1868·E1870 차례 실행과 E1874 실행으로 기록을 갱신했다(E1871 Electron 차례는 별도 실행하지 않음, 0.1 표).
    1. **정기 회귀:** E1874 차례 완료(Electron 3,114/3,114·웹 Node26 7,192/7,192). 다음 차례는 0.1 표를 따른다.
@@ -184,9 +184,10 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 - [x] **WB-AIPOW-2 AI 에너지 조건 수정·검증(E1876, 승인 범위).** 저장 후보의 배치 직전 재검사를 CP1460과 같게 반영했다. 원래 완료 기준: 부족한 위치 건설 불가·충분한 위치 정상 건설 단위 검사, 기존 AI 시험(`raw-campaign-session-ai*`)·L2/L3 기준선(AI 행동이 바뀌면 기준선 갱신 근거)·웹/Electron 전체 검사·번들 재생성.
 - [ ] **WB-AIPOW-3 AI 수송 유닛의 에너지 검사(D12 사용자 결정 대기).** [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions) D12를 승인하면 `raw-ai-collectors.js`의 `placeInHome`에 같은 에너지 판정을 넣는다(Electron 공유). 승인 전에는 착수하지 않는다.
+- [ ] **WB-MODSP-1 AI SP 음수일 때 모드 상태 묶음 오류(2026-12-10 E1877 발견).** `modding/mod-game-host.js`의 `snapshot()`이 `session.sp(owner)`를 그대로 넘기고 `mod-api.js`가 `0..0xffffffff` 정수만 받아, AI SP 가 음수(관측 -600)면 모드를 켜지 않아도 매 프레임 `ModError: 스톰 파워 범위 오류`다. 게임은 계속되지만 모드 사건이 멈춘다. 재현: 스커미시에서 AI 에게 모두 보내기 뒤 약 100초. 완료 기준: 공개 SP 값의 규칙(음수·소수를 0 이상 정수로 자르는 안 권고)을 정해 웹/Electron 에 반영하고 단위 검사와 장시간 관찰에서 오류 0건. cpppj `ClientMods.cpp`의 같은 검사([CP-MODSP-1](LEFT_JOBS.md#user-reports-20261210))와 규칙을 맞춘다. SP 가 음수가 되는 것 자체가 원본 동작인지도 기록한다.
 - [ ] **WB-L3-1 고정 시각 L3 실패 9건의 원인 규명(2026-12-10 E1876 검사에서 발견, 기존 실패).** `l3-campaign1-4-wait`(77픽셀)·`2-2-wait`(120)·`2-4-wait`(96)·`3-4-wait`(1228)·`campaign1-1-ai`(덤프)·`tutorial2`(14351)·`tutorial3`(13359)·`tutorial6-crossbow-build`(34518)·`tutorial6-crossbow-production`(덤프). `5363aa5f4`(E1874 까지의 웹 소스)와 현재에서 수치가 같다. 어느 커밋부터인지는 확인하지 않았다. 완료 기준: 깨진 커밋을 찾아 이식 결함이면 고치고, 의도된 변경(예: 11.01 추가 기능)이면 비교 조건·오라클을 근거와 함께 갱신한다.
-- [ ] **EL-SENDALL-1 Electron 전체 보내기 점검(WB-SENDALL-2 뒤, 수정 전이어도 재현은 먼저 해도 된다).** 공유 소스를 쓰므로 WB 수정이 Electron에도 반영됐는지와 elecpj 실제 창(별도 창 실행 확인 규칙)에서 All이 동작하는지 확인한다. Electron 전용 입력 경로(직접 큐 등)에서만 끊기는 지점이 있는지도 본다. 완료 기준: Electron 집중 검사와 실제 창 기록.
-- [ ] **EL-AIPOW-1 Electron AI 에너지 점검(WB-AIPOW-2 뒤).** 같은 공유 AI 소스 반영 확인과 elecpj 실제 창(또는 Electron 집중 검사)의 AI 건설 위치 확인. 완료 기준: 집중 검사와 실제 창 기록.
+- [x] **EL-SENDALL-1 Electron 전체 보내기 점검(E1877).** 실제 창 스커미시에서 아니오/예 정상([근거](docs/elecpj-user-reports-1877-20261210.md)). 원래 범위: 공유 소스를 쓰므로 WB 수정이 Electron에도 반영됐는지와 elecpj 실제 창(별도 창 실행 확인 규칙)에서 All이 동작하는지 확인한다. Electron 전용 입력 경로(직접 큐 등)에서만 끊기는 지점이 있는지도 본다. 완료 기준: Electron 집중 검사와 실제 창 기록.
+- [x] **EL-AIPOW-1 Electron AI 에너지 점검(E1877).** 실제 창 AI 배치 137건에서 저장 후보 경로의 부족 0건, 수송 유닛 1건은 D12([근거](docs/elecpj-user-reports-1877-20261210.md)). 원래 범위: 같은 공유 AI 소스 반영 확인과 elecpj 실제 창(또는 Electron 집중 검사)의 AI 건설 위치 확인. 완료 기준: 집중 검사와 실제 창 기록.
 
 ## 1. 범위와 유지되는 결정
 
