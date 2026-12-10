@@ -55,7 +55,9 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Throws<InvalidOperationException>(() => session.PathStarter);
     }
 
-    /// <summary>제품 Root 설치의 입력·음향 갈고리는 명시 거부한다.</summary>
+    /// <summary>제품 Root 설치의 입력·음향 갈고리는 명시 거부한다. 재탐색은 실제 대상 재확인 본체에 잇는다.</summary>
+    /// <remarks>2026-12-10 1.999에서 R6-live4c32 경로 재확인 결선용으로 갱신했다.
+    /// 빈 이동 경로는 실제 재확인 본체에서 조용히 끝나므로 미연결 검사를 요구하지 않는다.</remarks>
     [Fact]
     public void MotionRootInputAndSoundHooksFailExplicitly()
     {
@@ -65,7 +67,7 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Throws<InvalidOperationException>(() => effects.Carrier.Pickup!(1));
         Assert.Throws<InvalidOperationException>(() => effects.Priest.NeutralReturn!(1));
         Assert.Throws<InvalidOperationException>(() => effects.Path.StepSound!(0, 0, 0, 0));
-        Assert.Throws<InvalidOperationException>(() => effects.Path.Retarget!(null!, 1));
+        effects.Path.Retarget!(new RawPathRuntime(OriginalEdition.Patch1078), 1);
         Assert.Throws<InvalidOperationException>(() => effects.Carrier.PlayAt!(0, 0, null!, 0));
         session.ReleasePlayerProcesses();
     }

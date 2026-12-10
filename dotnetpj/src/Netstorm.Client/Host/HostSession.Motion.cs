@@ -89,6 +89,7 @@ public sealed partial class HostSession
     /// <remarks>cpppj src/client/RawCampaignSession.cpp의 현재 경로 조립에 대응한다. 건설 도착은 같은 건설 진행·Streak 삭제에 연결하며 포획·시작/도착 막힘 등 미복원 효과는 명시 거부하고 회피는 같은 Session에 연결한다.
     /// 2026-12-10 1.994에서 R6-live4c27 접근 귀환 이동 결선으로 귀환·간헐천 선택·이동을 같은 실제 귀환 선택·운반 대상 본체에 연결했다. 근거: cpppj src/client/RawCampaignSession.cpp 3870~3879행의 effects carrier 조립이다.
     /// 2026-12-10 1.997에서 R6-live4c30 운반 포획 요청 결선으로 포획을 같은 실제 집기 요청에 연결했다. 근거: cpppj src/client/RawCampaignSession.cpp 3870행의 effects carrier 조립이다.
+    /// 2026-12-10 1.999에서 R6-live4c32 경로 재확인 결선으로 재탐색을 같은 실제 대상 재확인 본체에 연결했다. 근거: cpppj src/client/RawCampaignSession.cpp 3889행의 pathRetarget 조립이다.
     /// 시작/도착 막힘 등 미복원 효과는 명시 거부한다.</remarks>
     public HostMotionEffects BuildMotionRootEffects(IReadOnlyList<RiftTypeDefinition> definitions)
     {
@@ -104,6 +105,14 @@ public sealed partial class HostSession
         {
             Start = (sid, duration) => WorldConstructionProgress.Start(sid, duration),
             RemoveContained = (sid, type) => { _ = contained.Find(sid, type, 0, true); }, Destroy = destroy,
+        });
+        var pathRetarget = new RawPathRetarget(Pool, GameAux.NuggetTypeBox, new PathRetargetHooks
+        {
+            Find = (parent, mask, kind, index) => PriestWorld.Carrier.FindContained(parent, mask, kind, index),
+            ChooseReturn = sid => AiCarrierChoice.ChooseReturn(new Sid(unchecked((ushort)sid))).Value,
+            ChooseGeyser = sid => AiCarrierChoice.ChooseGeyser(new Sid(unchecked((ushort)sid))).Value,
+            GoReturn = (parent, target) => { _ = AiCarrierTarget.GoReturn(new Sid(unchecked((ushort)parent)), new Sid(unchecked((ushort)target))); },
+            GoGeyser = (parent, target) => { _ = AiCarrierTarget.GoGeyser(new Sid(unchecked((ushort)parent)), new Sid(unchecked((ushort)target))); },
         });
         return new HostMotionEffects
         {
@@ -148,7 +157,7 @@ public sealed partial class HostSession
                 StepSound = (_, _, _, _) => throw Missing("발소리 재생"),
                 StartBlocked = (_, _, _) => throw Missing("시작 막힘 정리"),
                 ArrivalBlocked = (_, _, _, _) => throw Missing("도착 막힘 정리"),
-                Retarget = (_, _) => throw Missing("재탐색"),
+                Retarget = (runtime, parent) => pathRetarget.Update(runtime, parent),
                 BalloonFlame = (_, _) => throw Missing("벌룬 화염"),
                 BulfRandom = (low, high) =>
                 {

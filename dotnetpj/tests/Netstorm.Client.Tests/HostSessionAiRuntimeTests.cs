@@ -597,6 +597,43 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("집기", error.Message);
     }
 
+    /// <summary>대상이 모두 살아 있으면 경로 재확인은 조용히 끝난다.</summary>
+    /// <remarks>2026-12-10 1.999에서 R6-live4c32 경로 재확인 결선용으로 추가했다.
+    /// 근거: cpppj o/RawPathRetarget.cpp의 Update다.
+    /// 빈 이동 경로에서는 어떤 실제 하위도 호출하지 않음을 고정한다.</remarks>
+    [Fact]
+    public void MotionRetargetSkipsWithoutDeadTargets()
+    {
+        (HostSession session, _) = BuildScene();
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        HostMotionEffects effects = session.BuildMotionRootEffects(MissionFortLoad.LoadTypeDefinitions(startup.Files));
+        var runtime = new RawPathRuntime(OriginalEdition.Patch1078);
+        effects.Path.Retarget!(runtime, 0);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>죽은 귀환 대상은 실제 사제 Carrier 내용물 조회로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.999에서 R6-live4c32 경로 재확인 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 3889행의 pathRetarget 조립이다.
+    /// 검사 장면에는 사제 월드가 없으므로 같은 실제 사제 월드 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void MotionRetargetFindsThroughRealPriestCarrier()
+    {
+        (HostSession session, _) = BuildScene();
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        HostMotionEffects effects = session.BuildMotionRootEffects(MissionFortLoad.LoadTypeDefinitions(startup.Files));
+        int target = EmptySlot(session, 1);
+        session.Pool.AllocatedBytes(target)[11] |= 2;
+        var runtime = new RawPathRuntime(OriginalEdition.Patch1078);
+        runtime.SetTargets(0, unchecked((uint)target));
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => effects.Path.Retarget!(runtime, 0));
+        Assert.Contains("사제 월드", error.Message);
+    }
+
     /// <summary>전략 파인더의 사전 파괴 검증은 실제 사제 Carrier로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.998에서 R6-live4c31 전략 파인더 결선용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignSession.cpp의 전략 조립이 쓰는 priests Carrier 공유다.
