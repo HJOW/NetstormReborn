@@ -5,6 +5,12 @@ import { queueModOutput } from './mod-input.js';
 // Player 참여 flags와 선택 자산의 원본 필드는 이 호스트 안에서만 읽는다.
 const PLAYER_STRIDE = 180, PLAYER_FLAGS = 0x50, ASSET_TYPE = 70, SLOT_TYPE = 10, SLOT_STATE = 11, SLOT_OWNER = 34, SLOT_HP = 26;
 
+// 원본 float 지갑은 보존하고 공개 사본만 uint32 범위의 정수로 만든다(CP1462 공통 계약).
+function publicStormPower(raw) {
+    if (!Number.isFinite(raw)) throw new ModError('invalidArgument', '실제 스톰 파워는 유한한 숫자여야 합니다.');
+    return Math.trunc(Math.min(0xffffffff, Math.max(0, raw)));
+}
+
 // 앱 수명에 붙이고 미션은 WeakRef로만 기억해 종료된 Session을 붙잡지 않는다.
 export class ModGameHost {
     // 현재 앱과 미션 식별자/초기 seed 사본이다. 종료 시 앱 참조도 놓는다.
@@ -41,7 +47,7 @@ export class ModGameHost {
             const allied = [];
             // 방향별 현재 동맹 행을 그대로 읽되 자기 번호는 제외한다.
             for (let other = 1; other <= 8; other += 1) if (other !== owner && allies[owner * 9 + other]) allied.push(other);
-            output.players.push({ owner, stormPower: session.sp(owner), allies: allied });
+            output.players.push({ owner, stormPower: publicStormPower(session.sp(owner)), allies: allied });
         }
         const selected = world.selected(), pool = session.core().pool;
         if (selected >= 5 && selected < pool.capacity) {
