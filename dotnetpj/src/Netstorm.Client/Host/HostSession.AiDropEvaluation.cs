@@ -23,7 +23,7 @@ public sealed partial class HostSession
     /// <remarks>2026-12-10 1.968에서 R6-live4c2 스캔 후보 평가 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2981~2984행의 표적·평가 조립이다.
     /// 공급 경로(Collect·Energy·Dry·MayPlace·Unsupported·DryLog)는 실제 장치에 잇고,
-    /// Gun 총 검색은 실제 총 표적 월드에 잇는다. Ground·Blockers 실제 총 검색은 R6 후속에서 잇는다.</remarks>
+    /// Gun·Ground·Blockers 총 검색은 실제 총 검색 월드에 잇는다.</remarks>
     private void BuildAiDropEvaluationDevice(IReadOnlyList<OriginalTypeRecord> types)
     {
         if (_aiDropTargets is not null || _aiDropEvaluation is not null)
@@ -46,8 +46,8 @@ public sealed partial class HostSession
                 Rate = target => types[Pool.Slot(target.Value)[RawSidPool.TypeOffset]].DamagePerSecond,
                 MaxHitPoints = target => hp.MaxHitPoints(target.Value),
                 Gun = (x, y, type, direction, owner) => new Sid(WorldGunTarget.FindTarget(x, y, type, direction, owner)),
-                Ground = (_, _, _, _) => throw new InvalidOperationException("AI 배치 표적 지상 검색 미연결(R6)"),
-                Blockers = (_, _, _) => throw new InvalidOperationException("AI 배치 표적 장애물 수집 미연결(R6)"),
+                Ground = (x, y, type, owner) => AiGroundTarget.Find(x, y, type, owner),
+                Blockers = (owner, point, capacity) => AiGunBlocker.Collect(owner, point, capacity),
                 Center = target =>
                 {
                     float[] point = AiFootCenter(unchecked((int)target.Value));

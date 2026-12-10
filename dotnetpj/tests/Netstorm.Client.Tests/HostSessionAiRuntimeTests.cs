@@ -566,6 +566,47 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("실제 총 표적 미설치", error.Message);
     }
 
+    /// <summary>지상 group 평가에서는 실제 지상 검색 본체 조회를 호출한다.</summary>
+    /// <remarks>2026-12-10 1.989에서 R6-live4c22 지상 검색 세션 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2979행의 scores ground 조립이다.
+    /// 검사 장면에는 총 표적 월드가 없으므로 실제 장치 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void TargetsGroundDelegatesToRealGroundDevice()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBrain(session, 2);
+        Sid target = new(0);
+        var point = new RawPathPoint(50f, 50f);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiDropTargets.Ground(brain, 40u, point, ref target));
+        Assert.Contains("실제 총 표적 미설치", error.Message);
+    }
+
+    /// <summary>장애물 수집 평가에서는 실제 장애물 수집 본체 조회를 호출한다.</summary>
+    /// <remarks>2026-12-10 1.989에서 R6-live4c22 장애물 검색 세션 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2980행의 scores blockers 조립이다.
+    /// 검사 장면에는 총 표적 월드가 없으므로 실제 장치 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void BlockersCollectDelegatesToRealBlockerDevice()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBrain(session, 2);
+        Sid target = new(0);
+        var point = new RawPathPoint(50f, 50f);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiDropTargets.Blockers(brain, 40u, point, 2, ref target));
+        Assert.Contains("실제 총 표적 미설치", error.Message);
+    }
+
+    /// <summary>총 표적 월드 없이 지상·장애물 본체 조회를 요구하면 미설치에서 멈춘다.</summary>
+    /// <remarks>2026-12-10 1.989에서 R6-live4c22 지상·장애물 검색 세션 결선용으로 추가했다.
+    /// 세션 결선 본체는 총 표적 월드 조립 때 처음 만들므로 그 전에는 같은 요구 게이트를 공유한다.</remarks>
+    [Fact]
+    public void GroundAndBlockerDevicesRequireGunTargetWorld()
+    {
+        (HostSession session, _) = BuildScene();
+        Assert.Throws<InvalidOperationException>(() => session.AiGroundTarget);
+        Assert.Throws<InvalidOperationException>(() => session.AiGunBlocker);
+    }
+
     /// <summary>brain이 없으면 사제 행동은 거짓으로 돌아가고 범위 밖 owner를 거부한다.</summary>
     [Fact]
     public void PriestsWithoutBrainPreserveRandomAndRejectInvalidOwner()
