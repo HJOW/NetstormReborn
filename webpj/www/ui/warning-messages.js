@@ -8,7 +8,7 @@ import { styleTextField } from './style-text-fragments.js';
 
 // 같은 공통 Draw 공급자 2번과 원문 dead 비트다. 생산/미니맵 슬롯과 겹치지 않는다.
 const DRAW_SLOT = 2; const DEAD = 0x10000;
-// cpppj Warning 공장이 실제로 연결한 종류다. MessageGump가 지원해도 이 공장이 아직 연결하지 않은 6/8/10은 명시 오류다.
+// 기준 공장의 연결 종류다. 호스트가 명시 허용한 완료10 외의 6/8/10은 기존 미연결 오류를 유지한다.
 const SUPPORTED = new Set([1, 2, 3, 4, 5, 7, 9, 11, 16, 17, 18]);
 
 // std::ostream defaultfloat/setprecision(17)처럼 IEEE 비트의 정확한 유리수를 17자리 짝수 동률 반올림으로 출력한다.
@@ -64,7 +64,7 @@ export class WarningMessages {
             warningSound: sound, wallSeconds: now, idle: (token, enabled) => c.lifetime.setIdle(token, enabled), fit: (token, x, y) => menus.textBackend().fit(token, x, y) });
         this.#board = new MessageBoard(this.#state, { suppressed, lookup: (serial) => this.lookup(serial), kill: (token) => { c.lifetime.kill(token); c.changed(); },
             createText: (kind, player, parameter, source) => {
-                if (!SUPPORTED.has(kind)) throw new Error('다른 원본 메시지 생성자 미연결');
+                if (!SUPPORTED.has(kind) && !(kind === 10 && pauseContext.allowBattleCompletion === true)) throw new Error('다른 원본 메시지 생성자 미연결'); // Native 이탈의 완료10은 기존 MessageGump 본문에만 위임한다.
                 // 실제 Client Gump 루트처럼 파생 노드를 등록할 때 노드 객체가 필요한 호출자는 common.allocate(node)로 토큰을 받는다. 없으면 원문처럼 토큰만 먼저 받는다. (2026-11-20 WB04-E1089)
                 const node = new WarningNode(); const token = typeof c.allocate === 'function' ? c.allocate(node) : c.token(); this.#messages.set(token, node);
                 try { this.#message.construct(token, kind, player, parameter, source); }

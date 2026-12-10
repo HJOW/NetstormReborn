@@ -1974,7 +1974,7 @@ export class Netstorm {
         const meta = () => { throw new Error('웹 제외 메타맵 참가자 이름 미연결'); };
         return { now: () => this._gameClock.wallSeconds(), suppressed: () => Boolean(game().world.missionPost),
             view: () => ({ width: this._layout.logicalWidth, height: this._layout.logicalHeight, palette: this._clientPaletteScreen.colors(), inset: this._gameMenuButton?.logicalInset(this._layout.logicalWidth) ?? 0 }),
-            context: { challenge: () => this._surfaceStorage.ownerMode.challenge ? 1 : 0, battle: () => this._surfaceStorage.ownerMode.battle ? 1 : 0,
+            context: { allowBattleCompletion: invokeHostExtension(this.platform?.extensions, 'campaign.warning.battleCompletion', () => false), challenge: () => this._surfaceStorage.ownerMode.challenge ? 1 : 0, battle: () => this._surfaceStorage.ownerMode.battle ? 1 : 0,
                 playerName: (owner) => { if (owner > 0 && owner < 9) this._clientPlayers.records().subarray(owner * 180 + 12, owner * 180 + 44); },
                 playerText: (owner) => owner <= 0 || owner >= 9 ? empty : this._clientPlayers.records().subarray(owner * 180 + 12, owner * 180 + 44),
                 challengePlayerName: (owner) => invokeHostExtension(this.platform?.extensions, 'campaign.warning.challengePlayerName', meta, owner),

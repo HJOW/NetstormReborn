@@ -45,3 +45,15 @@ test('제품 요청은 reload=false일 때 기존 서버를 제외하고 후보 
 test('잘못된 reload 값은 Client/파일/연결을 빌리기 전에 거절한다', () => {
     for (const reloadFile of [0, 1, null, 'true']) assert.throws(() => requestLanBattleReconnect({ reloadFile }), /boolean/); // 암묵 변환으로 서로 다른 후보 순서를 선택하지 않는다.
 });
+
+// CPP ownsBattle의 !mission 조건은 전투 모드/Ready가 참이어도 별도로 검사한다.
+test('실제 Guide가 있으면 Ready 전투라도 LAN 서버 인수를 거절하고 current를 되돌린다', () => {
+    const s = reconnectScene(), recovery = s.network.lanRecovery();
+    new DataView(s.app._clientPlayers.records().buffer).setUint32(180 + 0x2c, 10, true);
+    s.app._surfaceStorage = { ownerMode: { battle: true } }; s.app._clientGuide = { current: () => ({}) };
+    recovery.reject = reason => s.calls.push(reason); s.network.postRecoveryReadFailure = () => 'coldRecoveryRequiresLivePeer';
+    const world = { session: () => ({ connectionCallbackActive: () => false, battleFinished: () => false, localConnectionReady: () => true, takeServerForState: () => assert.fail('미션 서버 인수') }) };
+    const result = requestLanBattleReconnect({ ...s, world });
+    assert.equal(result.rejected, true); assert.equal(result.failure, 'coldRecoveryRequiresLivePeer'); assert.equal(s.current[0], 0); assert.equal(s.next[0], 0);
+    assert.deepEqual(s.calls, ['close', 'read', 'coldRecoveryRequiresLivePeer']);
+});

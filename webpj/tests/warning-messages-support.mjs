@@ -25,7 +25,7 @@ export function warningScene(options = {}) {
     s.lifeHooks.release = (token) => { s.released.push(token); if (messages?.node(token)) messages.release(token); else s.nodes.delete(token); };
     const common = { create: s.create, life: s.lifeState, collection: s.collection, tree, lifetime: s.lifetime, token: () => next++, node: lookup, changed: () => { state.changed += 1; }, allocate: options.allocate };
     const menus = { textBackend: () => s.single, styleBackend: () => s.style, setExternalGumps: (slot, provider) => providers.set(slot, provider), setPalette: (palette) => { state.palettes.push(palette); bindStyleTextPalette(s.styleHooks, palette); } };
-    const context = { challenge: options.challenge ?? (() => 0), playerName: (owner) => state.names.push(owner), translate: options.translate ?? ((text) => text), gameTimeSeconds: () => 123,
+    const context = { allowBattleCompletion: options.battleCompletion === true, challenge: options.challenge ?? (() => 0), playerName: (owner) => state.names.push(owner), translate: options.translate ?? ((text) => text), gameTimeSeconds: () => 123,
         battle: () => 1, playerText: (owner) => Uint8Array.from(Buffer.from(`P${owner}\0`)), challengePlayerText: (owner) => Uint8Array.from(Buffer.from(`C${owner}\0`)) };
     messages = new WarningMessages(common, menus, options.clock ?? (() => state.now), () => { state.sounds += 1; options.onSound?.(); }, context, options.suppressed);
     const palette = { basic: Uint32Array.from({ length: 8 }, (_, index) => 10 + index), named: [{ red: 51, green: 255, blue: 102, index: 31 }] };

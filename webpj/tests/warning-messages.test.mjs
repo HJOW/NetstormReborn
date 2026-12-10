@@ -122,3 +122,11 @@ test('setView 의 inset 은 안내를 오른쪽 끝에서 그만큼 안쪽에 �
     // 음수·소수 inset 은 0 이상의 정수로 정리하고 기본값은 원문과 같다.
     const odd = warningScene(); odd.messages.setView(640, 480, odd.palette, -5); odd.messages.add('~E~yInset'); assert.equal(odd.rows()[0].x, baseX);
 });
+
+// 기본 웹 공장의 제외 종류를 유지하면서 Native 이탈의 기존 완료10 본문만 명시 활성화한다.
+test('명시 호스트 완료10은 원문 Style·10초 기한·현재 serial을 쓰고 기본 웹은 제외를 유지한다', () => {
+    const web = warningScene(); assert.throws(() => web.messages.battleStatus(10, 2, 0), /미연결/); assert.equal(web.rows().length, 0);
+    const host = warningScene({ battleCompletion: true, now: 5 }); host.messages.battleStatus(10, 2, 0);
+    const row = host.rows()[0], node = host.messages.node(row.token); assert.equal(node.kind, 10); assert.equal(node.source, '~E~wGame completed!'); assert.equal(node.deadline, 15); assert.equal(host.state.sounds, 0);
+    host.state.now = 15; host.idle(); assert.equal(host.messages.hasMessages(), false); host.cleanup(); assert.equal(host.rows().length, 0);
+});

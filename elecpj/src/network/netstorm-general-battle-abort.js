@@ -1,4 +1,5 @@
 // 실제 일반 Client의 중단/이탈 상태와 고정 사용자 저장 삭제를 원문 부모에 연결한다.
+import { finalizeNetstormBattleLeave } from './netstorm-battle-leave-finalize.js';
 import { prepareBattleAbortState, prepareBattleLeaveState } from '../../../webpj/www/core/raw-battle-leave.js';
 
 // 현재 Client의 같은 상태·결과·모드만 빌리며 저장/상태 성공을 선행하지 않는다.
@@ -13,6 +14,7 @@ export function abortNetstormGeneralBattle(app, context, deleteSaved) { return p
 // 양수 LeaveBattle의 이유2/3/9 및 두 삭제를 같은 상태에 실행한다. 원격 패널티는 선택된 실제 Session만 허용한다.
 export function leaveNetstormGeneralBattle(app, context, reason, deleteSaved) {
     return prepareBattleLeaveState(reason, { abort: globals(app, context), scriptBreak: context.local.scriptBreak(), sourceType: context.local.sourceType(), playerKnown: () => context.gameplay.player.playerKnown }, deleteSaved, () => {
-        const session = app._campaignWorld?.session(); if (typeof session?.finalizeBattleLeave !== 'function') throw new Error('일반 이탈의 실제 Native 패널티/재접속 부모 미연결'); session.finalizeBattleLeave(reason);
+        const network = app.platform.extensions.invoke('network.client', () => { throw new Error('일반 이탈의 실제 Native 저장 Client 미연결'); }, app);
+        finalizeNetstormBattleLeave(app, network, reason);
     });
 }

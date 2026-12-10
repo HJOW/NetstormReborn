@@ -47,7 +47,7 @@ export function requestLanBattleReconnect({ app, network, world, reloadFile = fa
         },
         takeServer: () => {
             const session = world?.session?.() ?? null;
-            const owns = Boolean(world) && Boolean(app._surfaceStorage.ownerMode.battle) && session !== null && session.localConnectionReady();
+            const owns = Boolean(world) && Boolean(app._surfaceStorage.ownerMode.battle) && !app._clientGuide?.current?.() && session !== null && session.localConnectionReady();
             if (!owns) rejectColdReconnectTakeover(recovery);
             if (!world) throw new Error('현재15 서버 인수의 실제 World 없음');
             // EL-9e3c1a: 주입 장치 대신 실제 Session의 State15 진입을 쓴다. 반납된 Session은 여기서 거부된다.

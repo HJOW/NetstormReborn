@@ -22,6 +22,7 @@ import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
+import { RawUberRootLookup } from '../../webpj/www/ui/raw-uber-root-lookup.js';
 import { checkStartupState } from '../src/editor/startup-state-check.js';
 import { makeNetstormStartupUi } from '../src/editor/netstorm-startup-ui.js';
 import { requestLanBattleReconnect, pollLanBattleReconnect } from '../src/network/netstorm-lan-reconnect.js';
@@ -334,5 +335,27 @@ test('제품 ForceServerDeath는 실제 저장 뒤 자기 후보를 인수하고
         app.platform.extensions.invoke('input.frame', () => assert.fail('실제 대기 입력 미연결'), app);
         assert.equal(app._campaignWorld, world); assert.equal(app._clientLocal.state().old[0], 15); assert.equal(app._clientLocal.state().phase[0], 16);
         assert.equal(world.session().core().processState.server, true); assert.equal(peer.network.existingLanRecovery().rejected(), false);
+    } finally { await peer.finish(); await host.finish(); }
+});
+
+// 외부 관찰 성공 장치를 넣지 않고 실제 저장 Player 입력을 후보 없음 경계로 구성한다.
+test('복구 실패 NotRestart의 실제 Return 단추는 Native 이탈 후처리와 다음 Fort 상태까지 진행한다', { timeout: 120000 }, async t => {
+    const { host, peer } = await twoBattle(t);
+    try {
+        const app = peer.app, world = app._campaignWorld, records = app._clientPlayers.records(), data = new DataView(records.buffer, records.byteOffset, records.byteLength);
+        // 이 시험 소유의 실제 Player 입력에서 참가 비트만 지워 기존 서버8과 후보 없음의 기록을 만든다.
+        for (let owner = 1; owner < 9; owner++) data.setUint32(owner * 180 + 0x50, data.getUint32(owner * 180 + 0x50, true) & ~1, true);
+        world.session().saveServerFailure();
+        app._runDialogCommand({ name: 'ForceServerDeath', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 일반 입력'), app);
+        const serial = app._clientLocal.noRestartSerial().value, root = app._clientGump, lookup = new RawUberRootLookup(root), token = lookup.reference(serial), node = root.node(token);
+        assert.ok(serial > 0); assert.ok(token > 0); assert.equal(node.controls[0].command, 0x020000c5); assert.equal(node.controls[0].parameter, 1);
+        const coreBefore = app._clientCoreData.read(app._clientGameplay.player, 0).slice(), early = app._clientLocal.captureEnd().value !== 0, offset = early ? 2 : 0, counter = new DataView(coreBefore.buffer, coreBefore.byteOffset, coreBefore.byteLength).getUint16(offset, true);
+        root.handle(token, 0x0200002c, root.node(node.controls[0].child).serial, 0); // 실제 돌 단추가 Kill 뒤 같은 큐에 LeaveBattle,1을 게시한다.
+        app.platform.extensions.invoke('input.frame', () => assert.fail('실제 안내 입력'), app);
+        assert.equal(lookup.reference(serial), 0); assert.equal(app._mainMenu.dialog, null); assert.equal(app._clientLocal.state().next[0], 6);
+        const coreAfter = app._clientCoreData.read(app._clientGameplay.player, 0); assert.equal(new DataView(coreAfter.buffer, coreAfter.byteOffset, coreAfter.byteLength).getUint16(offset, true), early ? Math.min(counter + 1, 0x7fbc) : Math.max(0, Math.min(counter - 1, 0x7fbc)));
+        if (early) assert.ok(app._campaignProduction.ui.warnings().report().includes(app._resources.translate('~E~wGame completed!')));
+        assert.equal(fs.existsSync(peer.savedState.path()), false); await peer.poll(); assert.notEqual(app._campaignWorld, world);
+        assert.equal(app._clientLocal.state().phase[0], 6); // 일반 Fort는 편집 UI4가 아니라 원문 State6에서 안정된다.
     } finally { await peer.finish(); await host.finish(); }
 });
