@@ -538,6 +538,34 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
+    /// <summary>총기 group 평가에서는 실제 총 표적 월드 조회를 호출한다.</summary>
+    /// <remarks>2026-12-10 1.983에서 R6-live4c16 총 검색 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2980행의 scores gun 조립이다.
+    /// 검사 장면에는 총 표적 월드가 없으므로 실제 장치 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void TargetsGunDelegatesToWorldGunTarget()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        uint brain = PrepareBrain(session, 2);
+        int gun = -1;
+        for (int index = 0; index < types.Count; index++)
+        {
+            if ((types[index].Group == 0 || types[index].Group == 1)
+                && (types[index].Flags2 & 0x800u) == 0
+                && (types[index].Flags2 & 0x4000000u) == 0)
+            {
+                gun = index;
+                break;
+            }
+        }
+
+        Assert.True(gun >= 0 && gun <= 255);
+        Sid target = new(0);
+        var point = new RawPathPoint(50f, 50f);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiDropEvaluation.Evaluate(brain, unchecked((uint)gun), point, 2, ref target));
+        Assert.Contains("실제 총 표적 미설치", error.Message);
+    }
+
     /// <summary>brain이 없으면 사제 행동은 거짓으로 돌아가고 범위 밖 owner를 거부한다.</summary>
     [Fact]
     public void PriestsWithoutBrainPreserveRandomAndRejectInvalidOwner()
