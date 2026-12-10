@@ -580,6 +580,23 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("PathStartState", error.Message);
     }
 
+    /// <summary>이동 효과의 포획 요청은 실제 집기 요청으로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.997에서 R6-live4c30 운반 포획 요청 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3870행의 effects carrier 조립이다.
+    /// 검사 장면에는 집기 월드가 없으므로 같은 운반체 집기 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void MotionPickupDelegatesToRealCarrierPickup()
+    {
+        (HostSession session, _) = BuildScene();
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        HostMotionEffects effects = session.BuildMotionRootEffects(MissionFortLoad.LoadTypeDefinitions(startup.Files));
+        int carrier = EmptySlot(session, 133);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => effects.Carrier.Pickup!(carrier));
+        Assert.Contains("집기", error.Message);
+    }
+
     /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.
