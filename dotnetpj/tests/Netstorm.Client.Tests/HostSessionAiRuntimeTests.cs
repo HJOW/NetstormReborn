@@ -1096,6 +1096,43 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("음악", error.Message);
     }
 
+    /// <summary>희생 음악 요청 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-10 2.002에서 R6-live4c35 의식 음악 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 160행의 request music 조립이다.
+    /// 같은 세션 음악 요청 장치의 연결 계약을 고정한다.</remarks>
+    [Fact]
+    public void SacrificeMusicRequestBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindAiSacrificeMusicRequest(null!));
+        session.BindAiSacrificeMusicRequest(_ => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindAiSacrificeMusicRequest(_ => { }));
+    }
+
+    /// <summary>바인딩된 희생 음악 요청은 실제 의식 뒤 같은 sacrifice.mus 이름으로 넘어간다.</summary>
+    /// <remarks>2026-12-10 2.002에서 R6-live4c35 의식 음악 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 160행의 희생 요청 music 조립이다.
+    /// 로컬 소유 사제는 실제 내용물 제거·의식 명령 뒤 바인딩된 같은 세션 음악 요청에 같은 이름으로 잇는다.</remarks>
+    [Fact]
+    public void SacrificeMusicDelegatesToBoundRequest()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        int healthy = FindHealthyType(types);
+        Assert.True(healthy >= 0 && healthy <= 255);
+        int framed = FindFramedType(session);
+        Assert.True(framed >= 0 && framed <= 255);
+        int priest = EmptySlot(session, unchecked((byte)framed));
+        int dais = EmptySlot(session, unchecked((byte)healthy));
+        session.MissionPlayer.BattleOwner = 2u;
+        session.Pool.AllocatedBytes(priest)[34] = 2;
+        PrepareDaisPriestBrain(session, 2, priest, dais, 0u);
+        var requested = new List<string>();
+        session.BindAiSacrificeMusicRequest(requested.Add);
+        Assert.True(session.ManageAiPriest(2, unchecked((ushort)priest)));
+        Assert.Equal(new[] { "sacrifice.mus" }, requested);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
     /// <summary>제단이 적을 품지 않으면 사제 대상 이동은 희생 0으로 실제 이동 본체의 접근 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.980에서 R6-live4c13 사제 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3012~3013행의 priest 조립이다.

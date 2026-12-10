@@ -17,6 +17,9 @@ public sealed partial class HostSession
     private RawCarrierTarget? _aiCarrierTarget;
     /// <summary>같은 실제 Dais 의식에 희생 요청 본체를 연결한다. 이동 장치 조립 전에는 null이다.</summary>
     private RawPriestSacrificeRequest? _aiSacrificeRequest;
+    /// <summary>같은 실제 Dais 의식의 희생 음악 요청 장치다. 바인딩 전에는 null이며 장면 음악은 Game 계층에서 잇는다.</summary>
+    /// <remarks>2026-12-10 2.002에서 R6-live4c35 의식 음악 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 160행의 request music 조립이다.</remarks>
+    private Action<string>? _aiSacrificeMusic;
     /// <summary>같은 실제 귀환·간헐천 목록과 경로 시각에 귀환 선택 본체를 연결한다. 이동 장치 조립 전에는 null이다.</summary>
     private RawCarrierChoice? _aiCarrierChoice;
     /// <summary>귀환 선택의 현재 탐색 설정/타입/임시 metric을 이동 장치와 공유한다.</summary>
@@ -49,6 +52,20 @@ public sealed partial class HostSession
 
         var path = PlayerProcesses.FromForm(form) as RawPathProcess ?? throw new InvalidOperationException("AI 현재 이동 프로세스 미연결");
         return new uint[] { path.Runtime.TargetA, path.Runtime.TargetB };
+    }
+
+    /// <summary>같은 실제 Dais 의식의 희생 음악 요청기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="music">같은 장면 음악에 같은 이름으로 요청하는 실제 장치다.</param>
+    /// <remarks>2026-12-10 2.002에서 R6-live4c35 의식 음악 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 160행의 request music 조립이다. 장면 음악 본체 연결은 Game 계층 후속에서 잇는다.</remarks>
+    public void BindAiSacrificeMusicRequest(Action<string> music)
+    {
+        ArgumentNullException.ThrowIfNull(music);
+        if (_aiSacrificeMusic is not null)
+        {
+            throw new InvalidOperationException("AI 희생 음악 요청 장치 중복 연결");
+        }
+
+        _aiSacrificeMusic = music;
     }
 
     /// <summary>같은 실제 이동 TYPE·종속 조회·발자국·거리·로그에 이동 본체를 연결한다.</summary>
@@ -132,7 +149,8 @@ public sealed partial class HostSession
     /// <returns>조립한 희생 요청 본체다.</returns>
     /// <remarks>2026-12-10 1.990에서 R6-live4c23 이동 의식 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignRitual.inc</c> 148~160행의 희생 요청 조립이다.
-    /// 자격·의식 명령은 같은 실제 Dais 정기 본체에 잇고 내용물 제거는 같은 실제 종속 체인을 읽는다. 음악은 장면 음악 장치가 R6에서 이어지면 잇는다.</remarks>
+    /// 자격·의식 명령은 같은 실제 Dais 정기 본체에 잇고 내용물 제거는 같은 실제 종속 체인을 읽는다.
+    /// 음악은 같은 세션 음악 요청 장치에 잇는다(2026-12-10 2.002 R6-live4c35 의식 음악 결선, 장면 음악 본체 연결은 Game 후속).</remarks>
     private RawPriestSacrificeRequest BuildAiSacrificeRequestDevice(Action<int, uint> destroy)
     {
         var hooks = new PriestSacrificeRequestHooks
@@ -140,7 +158,7 @@ public sealed partial class HostSession
             Allowed = (dais, priest) => SessionDaisRegular.CanBridge(dais.Value, priest.Value),
             Remove = (parent, type, index, remove) => RemoveAiSacrificeContained(parent, type, index, remove, destroy),
             Command = (dais, priest, current) => SessionDaisRegular.BridgeCommand(dais.Value, priest.Value, current),
-            Music = _ => throw new InvalidOperationException("AI 희생 의식 음악 미연결(R6): 장면 음악"),
+            Music = name => (_aiSacrificeMusic ?? throw new InvalidOperationException("AI 희생 의식 음악 미연결(R6): 장면 음악"))(name),
         };
         return new RawPriestSacrificeRequest(Pool, () => GameAux.NuggetTypeBox.Value, () => MissionPlayer.BattleOwner, hooks);
     }
