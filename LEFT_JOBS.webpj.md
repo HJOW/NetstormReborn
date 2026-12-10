@@ -6,11 +6,11 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-10 E1878)
+### 0.1 현재 값 (2026-12-10 E1879)
 
-**E1875 WB-SENDALL-1~2 마감(2026-12-10):** 미션의 ‘모두 보내기’가 확인 창을 열지 않던 웹 이식 결함(Player 메뉴의 정적 asksend 토큰 미해석)을 고쳤다. [근거](docs/webpj-sendall-static-token-1875-20261210.md). **E1876 WB-AIPOW-1~2 마감:** AI 저장 후보의 배치 직전 에너지 재검사를 반영했다. [근거](docs/webpj-ai-energy-recheck-1876-20261210.md). **E1877 EL-SENDALL-1·EL-AIPOW-1 마감:** Electron 실제 창에서 확인했다([근거](docs/elecpj-user-reports-1877-20261210.md)). D12 수송 유닛 에너지 검사는 WB-AIPOW-3(E1878)에서 구현·검증했다. EL-AIPOW-2는 같은 실제 창 검증의 별도 기록 마감만 남았다. 다음 우선 작업은 WB-MODSP-1·WB-L3-1이다([0.11](#user-reports-20261210)).
+**E1875 WB-SENDALL-1~2 마감(2026-12-10):** 미션의 ‘모두 보내기’가 확인 창을 열지 않던 웹 이식 결함(Player 메뉴의 정적 asksend 토큰 미해석)을 고쳤다. [근거](docs/webpj-sendall-static-token-1875-20261210.md). **E1876 WB-AIPOW-1~2 마감:** AI 저장 후보의 배치 직전 에너지 재검사를 반영했다. [근거](docs/webpj-ai-energy-recheck-1876-20261210.md). **E1877 EL-SENDALL-1·EL-AIPOW-1 마감:** Electron 실제 창에서 확인했다([근거](docs/elecpj-user-reports-1877-20261210.md)). D12 수송 유닛 에너지 검사는 WB-AIPOW-3(E1878)에서 구현·검증했다. EL-AIPOW-2도 E1879에서 같은 실제 창 검증과 전체 회귀 근거로 마감했다([근거](docs/elecpj-ai-collector-energy-1879-20261210.md)). 다음 우선 작업은 WB-MODSP-1·WB-L3-1이다([0.11](#user-reports-20261210)).
 
-**EL 위치 — E1874 EL-9e3c1a 마감(2026-12-09 작업, 기록 2026-12-10):** 마지막 완료 단위는 E1874이다. EL-9e3c1a로 State15 서버 인수(CPP TakeServer 상당)를 웹 Login front `takeServer`와 Session `takeServerForState`에 연결했고, 재접속 모듈의 `takeServerRun` 주입을 지웠다. 제품 Login 장치 목록에는 `clearStatus`가 없어 MessageBoard `remove`로 연결했다. 중단됐던 EL-9e3c1 코드는 사용자 커밋 `322d1a9c6`(형식 밖)에 있고, 이 단위가 이어 받았다. 다음 단위는 EL-9e3c1b(원격 요청 게시)다. 단위 문서는 [E1874](docs/elecpj-state15-session-takeover-1874-20261209.md), 직전 인계는 [E1873 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1873)에 있다. 원본/CD·기존 fixture·다른 채팅 변경 보존·push 금지를 유지한다. [E1873](docs/elecpj-battle-reconnect-request-1873-20261209.md) · [E1870](docs/elecpj-saved-state-delete-transaction-1870-20261209.md) · [E1868](docs/elecpj-lan-recovery-owner-1868-20261209.md).
+**EL 위치 — E1874 EL-9e3c1a 마감(2026-12-09 작업, 기록 2026-12-10):** LAN 제품 배선의 마지막 완료 단위는 E1874이다. EL-9e3c1a로 State15 서버 인수(CPP TakeServer 상당)를 웹 Login front `takeServer`와 Session `takeServerForState`에 연결했고, 재접속 모듈의 `takeServerRun` 주입을 지웠다. 제품 Login 장치 목록에는 `clearStatus`가 없어 MessageBoard `remove`로 연결했다. 중단됐던 EL-9e3c1 코드는 사용자 커밋 `322d1a9c6`(형식 밖)에 있고, 이 단위가 이어 받았다. 다음 단위는 EL-9e3c1b(원격 요청 게시)다. 단위 문서는 [E1874](docs/elecpj-state15-session-takeover-1874-20261209.md), 직전 인계는 [E1873 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1873)에 있다. 원본/CD·기존 fixture·다른 채팅 변경 보존·push 금지를 유지한다. [E1873](docs/elecpj-battle-reconnect-request-1873-20261209.md) · [E1870](docs/elecpj-saved-state-delete-transaction-1870-20261209.md) · [E1868](docs/elecpj-lan-recovery-owner-1868-20261209.md).
 
 **2026-12-05~09 사용자 목표 재개(E1760~E1873):** 남은 작업을 단위별 구현·검증·문서·커밋으로 진행했다(E1852~E1854 번호는 쓰지 않음). 묶음별 범위는 2절 E1722 이후 행, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1873 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1873)부터 이어지는 날짜별 보관본에 있다.
 
@@ -47,7 +47,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**우선 점검(2026-12-10 사용자 제보) — E1875~E1877에서 마감.** 전체 보내기와 AI 에너지의 승인 범위를 고쳤고 Electron 실제 창도 확인했다. WB-AIPOW-3는 E1878에서 마감했고 EL-AIPOW-2는 실제 창 검증까지 끝나 E1879 기록 마감이 다음이다. 이후 [0.11](#user-reports-20261210)의 **WB-MODSP-1**(AI SP 음수일 때 매 프레임 오류)·WB-L3-1(기존 L3 실패 9건)이다. 두 발견 항목은 아래 1번보다 먼저 처리할 것을 권한다(순서는 사용자 지시를 따른다).
+**우선 점검(2026-12-10 사용자 제보) — E1875~E1877에서 마감.** 전체 보내기와 AI 에너지의 승인 범위를 고쳤고 Electron 실제 창도 확인했다. WB-AIPOW-3는 E1878에서 마감했고 EL-AIPOW-2도 E1879에서 마감했다. 다음은 [0.11](#user-reports-20261210)의 **WB-MODSP-1**(AI SP 음수일 때 매 프레임 오류)·WB-L3-1(기존 L3 실패 9건)이다. 두 발견 항목은 아래 1번보다 먼저 처리할 것을 권한다(순서는 사용자 지시를 따른다).
 
 1. **재개 순서 — EL-9e3c1b 원격 요청 게시부터 이어 하기(위 제보 단위 뒤의 다음 E번호부터).** E1864~E1874에서 선행 교정·정기 회귀·checkpoint 거래·재접속 결정/인계와 State15 서버 인수(E1874)를 닫았다. 정기 밀림은 E1868·E1870 차례 실행과 E1874 실행으로 기록을 갱신했다(E1871 Electron 차례는 별도 실행하지 않음, 0.1 표).
    1. **정기 회귀:** E1874 차례 완료(Electron 3,114/3,114·웹 Node26 7,192/7,192). 다음 차례는 0.1 표를 따른다.
@@ -189,7 +189,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 - [ ] **WB-L3-1 고정 시각 L3 실패 9건의 원인 규명(2026-12-10 E1876 검사에서 발견, 기존 실패).** `l3-campaign1-4-wait`(77픽셀)·`2-2-wait`(120)·`2-4-wait`(96)·`3-4-wait`(1228)·`campaign1-1-ai`(덤프)·`tutorial2`(14351)·`tutorial3`(13359)·`tutorial6-crossbow-build`(34518)·`tutorial6-crossbow-production`(덤프). `5363aa5f4`(E1874 까지의 웹 소스)와 현재에서 수치가 같다. 어느 커밋부터인지는 확인하지 않았다. 완료 기준: 깨진 커밋을 찾아 이식 결함이면 고치고, 의도된 변경(예: 11.01 추가 기능)이면 비교 조건·오라클을 근거와 함께 갱신한다.
 - [x] **EL-SENDALL-1 Electron 전체 보내기 점검(E1877).** 실제 창 스커미시에서 아니오/예 정상([근거](docs/elecpj-user-reports-1877-20261210.md)). 원래 범위: 공유 소스를 쓰므로 WB 수정이 Electron에도 반영됐는지와 elecpj 실제 창(별도 창 실행 확인 규칙)에서 All이 동작하는지 확인한다. Electron 전용 입력 경로(직접 큐 등)에서만 끊기는 지점이 있는지도 본다. 완료 기준: Electron 집중 검사와 실제 창 기록.
 - [x] **EL-AIPOW-1 Electron AI 에너지 점검(E1877).** 실제 창 AI 배치 137건에서 저장 후보 경로의 부족 0건, 수송 유닛 1건은 D12([근거](docs/elecpj-user-reports-1877-20261210.md)). 원래 범위: 같은 공유 AI 소스 반영 확인과 elecpj 실제 창(또는 Electron 집중 검사)의 AI 건설 위치 확인. 완료 기준: 집중 검사와 실제 창 기록.
-- [ ] **EL-AIPOW-2 Electron 수송 유닛 에너지 확인(WB-AIPOW-3 뒤, 실제 창 검증 완료·E1879 기록 마감 대기).** 완료 기준: Electron 집중 검사·전체 검사와 실제 창 AI 대전에서 에너지 부족 `windWalker` 배치0건 기록.
+- [x] **EL-AIPOW-2 Electron 수송 유닛 에너지 확인(E1879).** 실제 창206.25게임초·공급 조회445(부족421)·실제 배치12건 중 부족0, 웹 관측 전체 일치·오류0, Electron 전체3,114/3,114. [근거](docs/elecpj-ai-collector-energy-1879-20261210.md). 원래 완료 기준: Electron 집중 검사·전체 검사와 실제 창 AI 대전에서 에너지 부족 `windWalker` 배치0건 기록.
 
 ## 1. 범위와 유지되는 결정
 
@@ -225,6 +225,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | E1864~E1873 | 선행 교정 웹 대응표·번들(E1864), 정기 전체 회귀(Electron E1865 3,065·웹 Node26 E1866/Node22 E1867 각7,188), checkpoint 거래(복구 owner E1868·저장 hooks E1869·삭제 거래 E1870, 출하 렌더러는 Legacy), 재접속 결정/인계(후보 선택 E1871·시작 읽기/실패 안내 E1872·요청 인계 E1873). 이어진 EL-9e3c1 일부는 `322d1a9c6`(형식 밖 커밋)에 있다. [선행 교정](docs/webpj-portmap-bundle-1864-20261209.md) · [삭제 거래](docs/elecpj-saved-state-delete-transaction-1870-20261209.md) · [후보 선택](docs/elecpj-battle-reconnect-logic-1871-20261209.md) · [요청 인계](docs/elecpj-battle-reconnect-request-1873-20261209.md) |
 | E1874 | EL-9e3c1a 재개: 웹 Login `takeServer`(CPP TakeServer 상당)·Session `takeServerForState`·제품 `clearStatus`(MessageBoard remove)로 State15 서버 인수를 Session 경로에 연결하고 재접속 주입 `takeServerRun`을 삭제했다. 정기 회귀 E1874 차례(Electron 3,114·웹 Node26 7,192). [단위 문서](docs/elecpj-state15-session-takeover-1874-20261209.md) |
 | E1878 | WB-AIPOW-3 D12 수송 유닛 본섬 에너지 검사·공급 결선. CP1460/1461 대응표 보완, 집중18·관련58·웹전체7,202·Electron전체3,114 통과. 실제 웹/EL206.25게임초 관측에서 부족 배치0/12, L2 네 검사 통과·AI L3 기존 실패 추적 유지. [근거](docs/webpj-ai-collector-energy-1878-20261210.md) |
+| E1879 | EL-AIPOW-2 실제 Electron 창의 수송 유닛 에너지 검증 마감. 공유 E1878·전체3,114/3,114와 실제 스커미시206.25초 부족 배치0/12·웹 관측 전체 일치. 제품 소스 변경 없음. [근거](docs/elecpj-ai-collector-energy-1879-20261210.md) |
 
 ## 3. webpj 남은 작업과 실행 순서
 

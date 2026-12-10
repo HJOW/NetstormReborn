@@ -76,7 +76,7 @@ AI 배치 529건을 시점 에너지로 기록한 결과 부족 12건은 **전�
 
 ## 6. 승인된 AI 수집자 본섬 배치 에너지 검사 계약(D12, 2026-12-10)
 
-사용자는 `windWalker`가 에너지 없이 놓이는 경로가 원본·cpppj에도 있는 동작임을 설명받은 뒤 **“Wind Walker에도 에너지 검사를 추가”** 를 지시했다. cpppj·webpj·elecpj·dotnetpj 모두에 반영한다. **cpppj는 CP1461에서 구현·검증 완료했다([근거](exe/cpp-ai-collector-energy-1461-20261210.md)). WB는 E1878에서 구현·검증했고 EL은 같은 실제 창 검증의 E1879 기록 마감 단계다. DN은 자체 이식을 따른다.** 원본과 의도적으로 달라지는 변경이다.
+사용자는 `windWalker`가 에너지 없이 놓이는 경로가 원본·cpppj에도 있는 동작임을 설명받은 뒤 **“Wind Walker에도 에너지 검사를 추가”** 를 지시했다. cpppj·webpj·elecpj·dotnetpj 모두에 반영한다. **cpppj는 CP1461에서 구현·검증 완료했다([근거](exe/cpp-ai-collector-energy-1461-20261210.md)). WB는 E1878, EL은 E1879에서 각각 구현/자체 검증을 마감했다. DN은 자체 이식을 따른다.** 원본과 의도적으로 달라지는 변경이다.
 
 1. **대상.** 수집자의 본섬 임의 배치(원본 `00415920`: cpp `RawAiCollectors::PlaceInHome`, web `raw-ai-collectors.js`의 `placeInHome`, DN `RawAiCollectors.PlaceInHome`). `Ensure`의 두 갈래(약해진 적 사제를 노리는 비행 수집자 배치, 일반 수집자 보충)가 모두 이 몸체를 쓴다.
 2. **TYPE 분기를 두지 않는다.** 경로 전체에 적용한다. 에너지 요구가 없는 TYPE은 판정이 항상 통과하므로 `windWalker`처럼 요구(`Ws`)가 있는 대상만 영향을 받는다.
@@ -91,7 +91,7 @@ AI 배치 529건을 시점 에너지로 기록한 결과 부족 12건은 **전�
 | --- | --- | --- |
 | cpppj | [CP-AIPOW-3](../LEFT_JOBS.md#user-reports-20261210) | CP1461 완료·집중38/38·Session27중26/기존 실패1·GUI 종료0 |
 | webpj | [WB-AIPOW-3](../LEFT_JOBS.webpj.md#user-reports-20261210) | E1878 완료·집중18/18·양쪽 전체 회귀·실제 부족 배치0/12 |
-| elecpj | [EL-AIPOW-2](../LEFT_JOBS.webpj.md#user-reports-20261210) | 실제 창 검증 완료·E1879 기록 마감 대기 |
+| elecpj | [EL-AIPOW-2](../LEFT_JOBS.webpj.md#user-reports-20261210) | E1879 완료·Electron전체3,114/3,114·실제 부족 배치0/12·웹 관측 일치 |
 | dotnetpj | [DN-AIPOW-2](../LEFT_JOBS.dotnetpj.md#user-reports-20261210) | 미착수 |
 
 <a id="mod-sp-copy"></a>
