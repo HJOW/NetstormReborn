@@ -1,5 +1,5 @@
 // 현재 자산/입력 환경에서 지정 커밋의 모든 웹 JS를 읽기 전용으로 제공해 AI·허용 대기/튜토리얼 L3의 첫 깨짐을 조사한다.
-// 사용: node webpj/tools/l3-ai-history.mjs <커밋> <출력 폴더> [마지막 프레임=1000] [ai-only|full] [허용 오라클 폴더]. ai-only는 현재 엔진에서 AI5모듈만 역사 버전으로 바꾼 비교다. 실제 실행 확인 규칙을 적용한다.
+// 사용: node webpj/tools/l3-ai-history.mjs <커밋> <출력 폴더> [마지막 프레임=1000] [ai-only|full] [허용 오라클 폴더] [batch|single]. ai-only는 현재 엔진에서 AI5모듈만 역사 버전으로 바꾼 비교다. 실제 실행 확인 규칙을 적용한다.
 /* global window */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,6 +23,9 @@ const aiOnly = process.argv[5] === 'ai-only';
 const TUTORIAL_LIMITS = new Map([['tutorial2-l3', 4900], ['tutorial3-l3', 3000], ['tutorial6-crossbow-build-l3', 6100], ['tutorial6-crossbow-production-l3', 5600]]);
 // 폴더를 지정한 대기/튜토리얼 비교는 아군 AI를 켜지 않고 기존 단계표/표시 시점을 사용한다.
 const oracleName = process.argv[6] ?? null;
+// single은 정식 단일 프레임 호출과 같은 CDP 경계를 사용해 묶음 호출의 영향을 별도로 조사한다.
+const batchIdleFrames = (process.argv[7] ?? 'batch') === 'batch';
+if (process.argv[7] !== undefined && !['batch', 'single'].includes(process.argv[7])) throw new RangeError('역사 재생 호출 방식은 batch 또는 single이다.');
 if (oracleName !== null && !/^campaign[1-3]-[1-6]-wait-l3$/u.test(oracleName) && !TUTORIAL_LIMITS.has(oracleName)) throw new RangeError('역사 비교의 추가 경로는 감사된 대기/튜토리얼 오라클만 허용한다.');
 // 이름 검증 뒤의 최대 범위를 먼저 확정하여 브라우저 생성 전에 금지 구간을 거부한다.
 const safeThrough = oracleName === null ? 12000 : TUTORIAL_LIMITS.get(oracleName) ?? 1200;
@@ -54,7 +57,7 @@ for (const name of files) {
     sources.set('/' + name.slice('webpj/www/'.length), body);
     provenance.push({ name, sha256: createHash('sha256').update(body).digest('hex') });
 }
-const report = { revision, base, aiOnly, oracleName, last, safeThrough, excludedSteps, sourceFiles: sources.size, missing: [], checkpoints: [], errors: [], dataPolicy: aiOnly ? '현재 엔진 JS에서 AI5모듈만 지정 역사 커밋으로 제공하며 data/debug.html은 공통이다.' : '현재 data/와 debug.html을 공통 입력으로 사용하고 모든 JS는 지정 커밋에서 제공한다.' };
+const report = { revision, base, aiOnly, oracleName, last, safeThrough, excludedSteps, batchIdleFrames, sourceFiles: sources.size, missing: [], checkpoints: [], errors: [], dataPolicy: aiOnly ? '현재 엔진 JS에서 AI5모듈만 지정 역사 커밋으로 제공하며 data/debug.html은 공통이다.' : '현재 data/와 debug.html을 공통 입력으로 사용하고 모든 JS는 지정 커밋에서 제공한다.' };
 // 소유한 서버와 브라우저만 닫는다.
 let browser, server;
 try {
@@ -77,7 +80,7 @@ try {
         });
         return context;
     } };
-    const { results, errors } = await runL3({ browser: historical, plan, oracleDir: oracle, compare: false, snapshotPhase: oracleName ? 'presented' : 'frameEnd', sessionDumpOptions: oracleName ? {} : { includeAi: true }, batchIdleFrames: true, prepareMission: oracleName ? null : async page => {
+    const { results, errors } = await runL3({ browser: historical, plan, oracleDir: oracle, compare: false, snapshotPhase: oracleName ? 'presented' : 'frameEnd', sessionDumpOptions: oracleName ? {} : { includeAi: true }, batchIdleFrames, prepareMission: oracleName ? null : async page => {
         await installAllyAi(page, 'thewarbegins');
         // 기존 AI 오라클 검사와 같이 물리 Canvas 복사만 미루고 Renderer/Kernel의 모든 프레임은 실행한다.
         await page.evaluate(() => { window.netstorm._presenter.present = () => {}; });
@@ -92,6 +95,8 @@ try {
             report.checkpoints.push({ name, kind: 'dump', differences: keys.length, first: keys.slice(0, 12) });
         } else if (key.startsWith('snapshot:')) {
             const name = key.slice(9), palette = new Uint8Array(768);
+            // Tutorial6의 옛 입자 허용 조건을 조사할 때 RGB 변환 전 네 실제 색 번호도 보존한다.
+            if (oracleName === 'tutorial6-crossbow-production-l3' && name === 'upgrade4390') report.constructionPixels = [[302, 386], [307, 421], [287, 443], [388, 444]].map(([x, y]) => ({ x, y, index: value.pixels[y * value.width + x] }));
             // Client BGRX 색표를 PNG 비교기의 RGB로 바꾼다.
             for (let index = 0; index < 256; index += 1) { palette[index * 3] = value.palette[index * 4 + 2]; palette[index * 3 + 1] = value.palette[index * 4 + 1]; palette[index * 3 + 2] = value.palette[index * 4]; }
             const actual = indexedToRgb({ width: value.width, height: value.height, pixels: Uint8Array.from(value.pixels) }, palette);

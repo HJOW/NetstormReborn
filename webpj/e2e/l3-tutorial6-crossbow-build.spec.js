@@ -16,8 +16,30 @@ test('L3 Tutorial6: 실제 크로스보우 건설과 E 바리케이드 안내가
   // 파일 부재로 검증 구간이 줄지 않도록 먼저 확인한다.
   for (const file of FILES) expect(fs.existsSync(path.join(ORACLE, file)), file).toBe(true);
   const { results } = await runL3({ browser, plan, oracleDir: ORACLE,
+    // E1487이 실제 가격550을 치환해 D 안내의 줄/높이가 바뀐다. 영역 밖은0픽셀을 유지한다.
+    screenRegions: { d5600: [{ rect: [301, 242, 810, 526], pixels: 34518, reason: 'E1487 실제 크로스보우 가격 변수 치환에 따른 D 안내 줄 배치' }] },
     inspect: async (page, frame) => {
-      if (frame === 6100) expect(await page.evaluate(() => window.netstorm._clientGuide.current().runtime.gate.stage)).toBe(0x45);
+      if (frame === 5600) {
+        // 마스킹한 UI의 실제 본문/TYPE 가격/지갑은 독립적으로 읽어 표시 내용도 검증한다.
+        const shown = await page.evaluate(() => {
+          // 같은 현재 앱의 실제 D 창과 TYPE140/소유자1만 읽는다.
+          const app = window.netstorm;
+          return { body: app._mainMenu.dialog.content.styleText, cost: app._surfaceStorage.types[140].cost, sp: app._campaignWorld.session().sp(1) };
+        });
+        expect(shown.cost).toBe(550); expect(shown.body).toContain('550 Storm Power'); expect(shown.body).not.toMatch(/crossbowcost/iu); expect(shown.sp).toBe(3900);
+      }
+      if (frame === 6100) {
+        expect(await page.evaluate(() => window.netstorm._clientGuide.current().runtime.gate.stage)).toBe(0x45);
+        // 독립 CPP e6100 지갑은 건설550 지출과 에어 쉽의 자연 납품 뒤3550이다.
+        expect(await page.evaluate(() => window.netstorm._campaignWorld.session().sp(1))).toBe(3550);
+        // 적 파괴/승리 단계로 넘어가지 않았는지 실제 진행 저장을 읽는다.
+        const completed = await page.evaluate(() => {
+          // 이 문서의 현재 진행 키/값 사본이다.
+          const values = JSON.parse(localStorage.getItem('netstorm.progress') ?? '{}').values ?? {};
+          return String(values.DoneTutorial6 ?? values.donetutorial6 ?? '') === '1';
+        });
+        expect(completed).toBe(false);
+      }
     },
   });
   // 생산 미리보기와 구별해 실제 소유자1의 크로스보우(TYPE140)가 살아 있어야 한다.
