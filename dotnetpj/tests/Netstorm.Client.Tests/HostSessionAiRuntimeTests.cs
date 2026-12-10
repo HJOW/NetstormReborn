@@ -596,6 +596,53 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("실제 총 표적 미설치", error.Message);
     }
 
+    /// <summary>좌표 이동에서는 같은 종류별 실제 경로 시작을 호출한다.</summary>
+    /// <remarks>2026-12-10 1.990에서 R6-live4c23 이동 시작 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3019~3024행의 StartMotion이다.
+    /// 검사 장면에는 경로 월드가 없으므로 같은 종류별 분기 앞에서 실제 경로 전역 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void MovementStartDispatchesToRealPathStart()
+    {
+        (HostSession session, _) = BuildScene();
+        session.Gameplay.Authority.Boss = true;
+        uint brain = PrepareBrain(session, 2);
+        int actor = EmptySlot(session, 133);
+        var point = new RawPathPoint(50f, 50f);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiMovement.ToPoint(brain, new Sid(unchecked((ushort)actor)), point, 0));
+        Assert.Contains("PathStartState", error.Message);
+    }
+
+    /// <summary>대상 이동에서는 실제 운반 대상 본체의 접근을 호출한다.</summary>
+    /// <remarks>2026-12-10 1.990에서 R6-live4c23 이동 대상 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2963행의 hooks target 조립이다.
+    /// 검사 장면에는 경로 월드가 없으므로 실제 접근·발자국 뒤 같은 종류별 시작 앞에서 실제 경로 전역 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void MovementTargetDelegatesToRealCarrierTarget()
+    {
+        (HostSession session, _) = BuildScene();
+        session.Gameplay.Authority.Boss = true;
+        uint brain = PrepareBrain(session, 2);
+        int actor = EmptySlot(session, 133);
+        int target = EmptySlot(session, 133);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiMovement.ToTarget(brain, new Sid(unchecked((ushort)actor)), new Sid(unchecked((ushort)target)), 0));
+        Assert.Contains("PathStartState", error.Message);
+    }
+
+    /// <summary>희생 이동에서는 실제 희생 요청 본체의 내용물 제거·의식 명령을 호출한다.</summary>
+    /// <remarks>2026-12-10 1.990에서 R6-live4c23 이동 의식 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignRitual.inc</c> 148~160행의 희생 요청 조립이다.
+    /// 검사 장면의 빈 다이스에서는 실제 내용물 제거·의식 명령 뒤 같은 Dais 본체의 방향 프레임 진단에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void MovementSacrificeDelegatesToRealSacrificeRequest()
+    {
+        (HostSession session, _) = BuildScene();
+        session.Gameplay.Authority.Boss = true;
+        uint brain = PrepareBrain(session, 2);
+        int priest = EmptySlot(session, 0);
+        int dais = EmptySlot(session, 0);
+        ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() => session.AiMovement.ToTarget(brain, new Sid(unchecked((ushort)priest)), new Sid(unchecked((ushort)dais)), 1));
+        Assert.Contains("방향 프레임", error.Message);
+    }
     /// <summary>총 표적 월드 없이 지상·장애물 본체 조회를 요구하면 미설치에서 멈춘다.</summary>
     /// <remarks>2026-12-10 1.989에서 R6-live4c22 지상·장애물 검색 세션 결선용으로 추가했다.
     /// 세션 결선 본체는 총 표적 월드 조립 때 처음 만들므로 그 전에는 같은 요구 게이트를 공유한다.</remarks>
