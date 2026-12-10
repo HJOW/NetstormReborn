@@ -133,6 +133,22 @@ test('완료 실패는 pending을 유지하고 Blocked로 보고한다', t => {
     assert.equal(fs.existsSync(s.native + '.lan.next'), false);
 });
 
+// 게시 권한이 사라진 뒤의 완료도 자기 거래의 잠금만 돌려주며 완료 기록으로 승격하지 않는다.
+for (const mode of ['store', 'session']) {
+    test(`진행 중 ${mode} 세대 교체 뒤 완료는 pending을 보존하고 잠금을 반납한다`, t => {
+        const s = scene(t), hooks = s.hooks().hooks;
+        hooks.observationBegin(); hooks.open(2, 1);
+        const bytes = nativeImage();
+        for (let offset = 0; offset < bytes.length; offset += 256) hooks.write(bytes.subarray(offset, offset + 256), -1); // 정상 전체 쓰기와 세대 반납의 효과를 구별한다.
+        hooks.close();
+        assert.equal(fs.existsSync(s.native + '.lan.lock'), true);
+        if (mode === 'store') s.store.dispose(); else s.store.newSession();
+        hooks.observationEnd(true);
+        assert.equal(fs.existsSync(s.native + '.lan.lock'), false);
+        assert.equal(readLanRecoveryCheckpoint(s.native).kind, 'Blocked');
+    });
+}
+
 test('refresh는 같은 전투의 오류만 단조 추가하고 세대를 갱신한다', t => {
     const fixed = frozen(['a']);
     let faults = [];

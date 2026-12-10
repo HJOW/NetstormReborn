@@ -269,12 +269,14 @@ export class LanRecoverySession {
         if (typeof fileNames?.format !== 'function' || typeof fileNames?.device !== 'function') throw new TypeError('복구 hooks의 실제 이름 장치 누락');
         if (typeof device?.openWrite !== 'function' || typeof device?.write !== 'function' || typeof device?.error !== 'function' || typeof device?.close !== 'function' || typeof device?.path !== 'function') throw new TypeError('복구 hooks의 실제 파일 장치 누락');
         if (typeof currentFort !== 'function') throw new TypeError('복구 hooks의 실제 Fort 이름 장치 누락');
-        const binding = newBinding(), self = this;
-        const hooks = makeSavedStateFileWriteHooks(fileNames, device, currentFort, {
-            observer: (report) => self.#observe(report, binding),
-            guard: (spec) => self.#beforeOpen(spec, binding),
-        });
+        const { binding, selection } = this.writerSelection();
+        const hooks = makeSavedStateFileWriteHooks(fileNames, device, currentFort, selection);
         return { binding, hooks };
+    }
+    // 메인 IPC도 같은 guard/관찰자를 사용하되 Native 파일은 기존 보호 장치에 남긴다. 호출마다 독립 writer binding을 만든다.
+    writerSelection() {
+        const binding = newBinding();
+        return { binding, selection: { observer: report => this.#observe(report, binding), guard: spec => this.#beforeOpen(spec, binding) } };
     }
     // 같은 factory의 pending 게시 뒤에만 Native 열기를 허용한다.
     #beforeOpen(spec, binding) {
@@ -308,7 +310,6 @@ export class LanRecoverySession {
     #observe(report, binding) {
         if (!report.finished) { binding.attempt = report.attempt; return; }
         const store = this.#store;
-        if (!store.ownsSession(this.#serial)) return; // owner 반납·세대 교체는 자기 거래만 정리한다.
         if (!this.#disk || this.#binding !== binding || this.#bindingAttempt !== report.attempt) return;
         const current = !store.disposed && !this.#retired && store.ownsSession(this.#serial);
         try {
