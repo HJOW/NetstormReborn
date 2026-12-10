@@ -751,7 +751,7 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Single(sent);
         Assert.Equal(9, sent[0].Target);
         byte[] packet = sent[0].Packet;
-        Assert.Equal(new byte[] { 0x54, 1, 8, 0, (byte)sid, (byte)(sid >> 8), 0x20, 0 }, packet);
+        Assert.Equal(new byte[] { 1, 0x54, 8, 0, (byte)sid, (byte)(sid >> 8), 0x20, 0 }, packet);
         Assert.Empty(session.AiRuntimeLogs);
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
