@@ -459,3 +459,35 @@ test('실제 서버 인수: OS listener 완료 뒤 내부9와 State16을 게시�
         assert.equal(readLanRecoveryCheckpoint(peer.savedState.path()).kind, 'LanEmpty');
     } finally { await peer.finish(); await host.finish(); }
 });
+
+// 상태/전송/Ready/저장 성공을 주입하지 않고 실제 닫힘과 제품 프레임으로 복구 완료까지 진행한다.
+test('현재 World 복원: 실제63h 수신과 타이머로 전투14·Ready 및 객체/SP를 복원한다', { timeout: 120000 }, async t => {
+    const { host, peer } = await twoBattle(t), app = peer.app, world = app._campaignWorld, session = world.session();
+    try {
+        for (const side of [host, peer]) assert.equal(side.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 입력/HUD 완료'), side.app), true); // 실제 Ready 부모가 각 World를 공개한다.
+        const owner = app._clientGameplay.player.battleOwner, funds = 1234.5;
+        session.spStorage().set(owner, new Uint32Array(new Float32Array([funds]).buffer)[0]); // 저장/복원 입력을 기본 자본과 다른 값으로 설정하며 완료 신호는 바꾸지 않는다.
+        const candidates = [...allocatedWorldSnapshot(session).rows].filter(([, raw]) => raw[10] >= 70 && raw[34] === owner && !(raw[11] & 7)); // 현재 소유한 실제 게임 객체만 선택 입력 후보로 읽는다.
+        const selected = candidates[0]?.[0]; assert.ok(selected, JSON.stringify([...allocatedWorldSnapshot(session).rows].filter(([, raw]) => raw[10] >= 70).slice(0, 20).map(([sid, raw]) => [sid, raw[10], raw[34], raw[11]]))); world.select(selected, 0); assert.equal(app._clientGameplay.selection.selected, selected);
+        world.resetCampaignCamera(); const camera = world.cameraGlobals(), homeView = camera.rendererView().bytes.slice(), homeTarget = camera.target().pixels.slice(); // 원문 타이머는 저장 전투라도 마지막에 본섬 카메라를 다시 맞춘다.
+        camera.requestPixels(17, 31); camera.applyPixelsToRendererAndSnapshot(17, 31); assert.notDeepEqual(camera.target().pixels, homeTarget); // 정상 카메라 입력을 본섬과 다른 위치에 둔다.
+        const before = allocatedWorldSnapshot(session), seed = app._clientRandom.game.state, ticks = app._clientLocal.clockSynchronization().gameTicks;
+        assert.ok(before.rows.size > 0); app._clientConnectionActivity.autoRestart().value = 1; await host.finish();
+        const states = []; let restored = false;
+        for (let frame = 0; frame < 400; frame++) { // 실제 State Poll·TCP/내부 수신·프레임 감시만 진행하고 전환 결과를 관찰한다.
+            app._gameClock.captureFrame(); await peer.poll();
+            assert.equal(app._campaignWorld, world, JSON.stringify(states)); session.pollLocalConnectionState(); session.pumpLocalConnection();
+            await app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('실제 복구 프레임'), app);
+            app._clientGump.lifetime().cleanup(); app._clientGump.idle(); // 실제 공통 프레임처럼 이전 HTML/경고를 정리하고 기한을 처리한다.
+            const wire = session.sharedConnectionTransport(), item = { phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], role: wire.role, own9: wire.exists(9), ready: session.localConnectionReady(), end: app._clientLocal.loginEnd().value };
+            if (JSON.stringify(states.at(-1)) !== JSON.stringify(item)) states.push(item);
+            if (wire.role === 'LanHost' && wire.sharedNetwork().tcp.isListening() && wire.exists(9) && item.phase === 14 && item.ready && item.end === 0) { restored = true; break; }
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        assert.equal(restored, true, JSON.stringify(states)); assert.equal(app._clientLocal.savedGame().value, true); assert.equal(session.sp(owner), funds);
+        assert.equal(app._clientRandom.game.state, seed); assert.equal(app._clientLocal.clockSynchronization().gameTicks, ticks);
+        assert.equal(app._clientGameplay.selection.selected, selected); assert.deepEqual(camera.rendererView().bytes, homeView); assert.deepEqual(camera.target().pixels, homeTarget);
+        const after = allocatedWorldSnapshot(session); assert.equal(after.rows.size, before.rows.size); assert.equal(after.digest, before.digest);
+        assert.equal(readLanRecoveryCheckpoint(peer.savedState.path()).kind, 'LanEmpty');
+    } finally { await peer.finish(); await host.finish(); }
+});

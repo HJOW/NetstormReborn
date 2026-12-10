@@ -8,6 +8,7 @@ import {buildGeneralBattleCentralIsland} from './general-battle-central-island.j
 import {loadGeneralBattleSurroundedCentral} from './general-battle-surrounded-central.js';
 import {initializeGeneralBattle} from './general-battle-completion.js';
 import {writeGeneralBattleReconnect} from './general-battle-reconnect-write.js';
+import {cleanupGeneralBattleReconnectClients} from './general-battle-reconnect-cleanup.js';
 
 // Native Fort/완료의 추가 수신 정책과 제품 caller는 각 후속 부모에서 연결한다. 미션 Begin/86BYTE fallback은 선택하지 않는다.
 export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront{
@@ -32,6 +33,8 @@ export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront
     }
     // 실제 Login 타이머가 선택한 완료 위치에서만 같은 Core/Template·metadata 송신과 동맹 입력을 실행한다.
     generalStartDevices(){return{initializeGeneral:()=>initializeGeneralBattle(this.#fortOwner(),this.#completionEffects,()=>this.metadata)};}
+    // 실제63h 수신이 선택한 현재 client 객체의 환불·가상 count·삭제를 같은 World에서 수행한다.
+    cleanupReconnectClients(){return cleanupGeneralBattleReconnectClients(this.#fortOwner());}
     // 실제 로그인 타이머 완료가 선택한 같은 Session/SP 진단·현재 전역과 실제 파일 writer만 실행한다.
     reconnectSaveDevices(){return{saveReconnect:()=>writeGeneralBattleReconnect(this.#fortOwner(),this.#reconnectEffects)};}
     // 등록72h metadata가 선택한 일반/특수 중앙섬을 같은 현재 World와 지역 파일 정책에 연결한다.

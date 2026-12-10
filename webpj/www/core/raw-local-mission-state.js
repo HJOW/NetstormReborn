@@ -454,6 +454,12 @@ export class RawLocalMissionState {
                 if (isPending(pending)) yield Promise.resolve(pending).then(() => false);
                 break;
             }
+            case 17:
+                need(hooks.reconnectResult, '재접속 결과 로그 미연결')(true); this.request(14); // 수락 로그 뒤 같은 공통 확정으로 즉시14를 실행한다.
+                break;
+            case 18:
+                need(hooks.reconnectResult, '재접속 결과 로그 미연결')(false); globals.sourceType = 0; state.next[0] = 3; // 거절은 출처를 지우고 다음 Poll의 메뉴3을 예약한다.
+                break;
             case 4:
             case 12:
             case 14:

@@ -323,8 +323,8 @@ test('로컬 미션 상태: 큰 부모 상태의 확정/early return 과 미복�
             }
         }
     }
-    // 부모 번호 밖(0·5·11·17·18·43·44)은 부모를 부르지 않고 진단한 뒤 일반 확정을 한다.
-    for (const state of [0, 5, 11, 17, 18, 43, 44]) {
+    // 부모 번호 밖(0·5·11·43·44)은 부모를 부르지 않고 진단한 뒤 일반 확정을 한다.
+    for (const state of [0, 5, 11, 43, 44]) {
         const scene = new StateScene('Run', state, 0, 0);
         const invalid = [];
         withHooks(scene, { parentState: () => { throw new Error('부모 호출 금지'); }, invalidState: (selected) => { invalid.push(selected); } }).run();

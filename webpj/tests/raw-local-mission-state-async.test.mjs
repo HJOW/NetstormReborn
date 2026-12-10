@@ -145,3 +145,15 @@ test('비동기 State7의 즉시8은 같은 준비 완료 뒤에만 접속하고
     const s=connectionScene(),prepare=deferred(),connect=deferred();s.state.current[0]=7;s.hooks.connectServer=()=>connect.promise;const before=snapshot(s.state),task=s.body.runStartingAsync(async()=>{await prepare.promise;s.body.request(8);},()=>{});
     assert.deepEqual(s.state.phase,before.phase);prepare.resolve();await new Promise(setImmediate);assert.equal(s.state.phase[0],7);assert.equal(s.state.current[0],8);assert.equal(s.state.next[0],0);assert.equal(s.globals.connectEnd,75.75);connect.resolve();await task;assert.equal(s.state.old[0],7);assert.equal(s.state.phase[0],8);assert.equal(s.state.current[0],0);assert.equal(s.state.next[0],9);
 });
+
+// 실제 재접속 응답은 같은 전체144BYTE 확정기를 사용하며 실패한 진단을 성공으로 바꾸지 않는다.
+test('재접속 결과17은 즉시14, 거절18은 출처0/다음3을 보존하고 로그 실패는 확정을 막는다', () => {
+    for (const accepted of [true, false]) { // 원문의 수락/거절 번호를 각각 실제 상태 입력으로 준다.
+        const selected = accepted ? 17 : 18, s = scene(selected), before = snapshot(s.state), calls = [];
+        s.globals.sourceType = 99; s.hooks.reconnectResult = value => calls.push(value); s.body.run();
+        assert.deepEqual(calls, [accepted]); assert.deepEqual(s.state.phase, numbered(before.current, accepted ? 14 : 18));
+        assert.deepEqual(s.state.old, accepted ? before.current : before.phase); assert.equal(s.state.current[0], 0); assert.equal(s.state.next[0], accepted ? 0 : 3); assert.equal(s.globals.sourceType, accepted ? 99 : 0);
+        const failed = scene(selected), old = snapshot(failed.state), error = new Error('실제 결과 로그 거부'); failed.globals.sourceType = 88; failed.hooks.reconnectResult = () => { throw error; };
+        assert.throws(() => failed.body.run(), value => value === error); assert.deepEqual(failed.state.phase, old.phase); assert.equal(failed.state.current[0], selected); assert.equal(failed.globals.sourceType, 88);
+    }
+});

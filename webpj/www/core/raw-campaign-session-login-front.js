@@ -220,6 +220,8 @@ export class RawCampaignSessionLoginFront {
         const o = this.#live(); if (o.globals.missionPost || !o.playerState.playerKnown) return;
         throw new Error('비미션 재접속 저장은 웹 후속 단계');
     }
+    // 일반 재접속의 실제 객체 정리는 호스트 Front에서 제공한다. 웹의 기존 미지원 경계는 유지한다.
+    cleanupReconnectClients() { throw new Error('비미션 재접속 정리는 후속 단계'); }
     // 일반 파일 저장은 호스트 Front가 같은 Session의 실제 writer를 선택하며 기본 미션의 자연 관문/기존 오류는 유지한다.
     reconnectSaveDevices() { return { saveReconnect: () => this.#saveReconnect() }; }
     // CPP 004b6730의 전투 주기 재접속 저장이다. 전투에서만 실제 wall로 만료를 검사하고 Login의 실제 재접속 저장을 예약한다. (2026-12-09 WB04-E1857)
@@ -317,7 +319,7 @@ export class RawCampaignSessionLoginFront {
             synchronizePeer: (owner) => o.world.synchronizePeer(owner),
             assertion: (expression) => this.#assertion(expression),
             setSp: (owner, amount) => setPlayerSpAmount(owner | 0, amount | 0, o.sp, { clientActive: () => o.playerState.playerKnown, localOwner: () => o.playerState.battleOwner, editor: () => o.globals.editor }, () => this.#need('refresh', '현재 SP 갱신')()),
-            cleanupReconnectClients: () => { throw new Error('비미션 재접속 정리는 후속 단계'); }, checkingAssertions: () => o.state.gunState.checking, log: effects.log,
+            cleanupReconnectClients: () => this.cleanupReconnectClients(), checkingAssertions: () => o.state.gunState.checking, log: effects.log,
         });
         return this.server;
     }
@@ -585,6 +587,7 @@ export class RawCampaignSessionLoginFront {
     #stateHooks() {
         const o = this.#live(), local = o.localStateGlobals;
         return {
+            reconnectResult: accepted => { if (typeof o.services.player.log !== 'function') throw new Error('재접속 결과의 현재 수준1d 로그 미연결'); o.services.player.log(0x1d, accepted ? 'Reconnection accepted\n' : 'Reconnection denied\n'); }, // 같은 장기 로그 장치와 원문 수준/문자열이다.
             logState: (phase) => this.#need('log', 'State 로그')(`로컬 미션 상태 ${phase >>> 0}\n`), wallSeconds: this.#effects.wallSeconds,
             initializeRenderer: this.#effects.initializeRenderer, progress: this.#effects.progress,
             connectServer: (address, port) => this.#connect(address, port), takeServer: () => this.takeServer(), // State15 실제 서버 인수 (2026-12-09 WB04-E1874 EL-9e3c1a)
