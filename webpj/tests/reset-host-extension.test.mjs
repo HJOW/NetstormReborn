@@ -28,3 +28,22 @@ test('호스트 실패는 안내하고 웹 삭제/재로딩/종료로 대체하�
     try { await app._resetAll(); } finally { console.error = error; }
     assert.deepEqual(actions, ['alert']); assert.equal(app._hostResetPending, false);
 });
+
+test('호스트 초기화 대기는 프레임·메뉴·키·포인터의 Native 접근을 막고 실패 뒤 입력을 연다', async t => {
+    let reject; const waiting = new Promise((resolve, fail) => { reject = fail; }), { app, actions } = makeApp(() => waiting), errors = [];
+    t.mock.method(console, 'error', (...args) => errors.push(args));
+    const pending = app._resetAll(); await Promise.resolve();
+    app._canvas = {}; app._startFrameLoop = () => actions.push('frame-scheduled'); app.options.onMenuCommand = () => assert.fail('초기화 중 메뉴 실행');
+    app._onFrame(100); app._onMenuCommand({ name: 'Tell' }, 'Test'); app._onPointerDown({});
+    let prevented = false; app._onKeyDown({ preventDefault: () => { prevented = true; } });
+    assert.equal(prevented, true); assert.deepEqual(errors, []); assert.deepEqual(actions, ['frame-scheduled']);
+    reject(new Error('reset-failed')); await pending; assert.equal(app._hostResetPending, false); assert.equal(errors.length, 1); assert.equal(actions.at(-1), 'alert');
+});
+
+test('이전 앱의 초기화 실패는 새 앱의 대기 플래그나 안내를 변경하지 않는다', async t => {
+    let reject; const waiting = new Promise((resolve, fail) => { reject = fail; }), { app, actions } = makeApp(() => waiting);
+    t.mock.method(console, 'error', () => {});
+    const pending = app._resetAll(); await Promise.resolve(); app._loadGeneration++; app._root = {}; app._hostResetPending = true;
+    reject(new Error('old-reset-failed')); await pending;
+    assert.equal(app._hostResetPending, true); assert.deepEqual(actions, []);
+});

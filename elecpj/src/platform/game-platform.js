@@ -74,10 +74,10 @@ export function createElectronPlatform(host = electronHost()) {
     const prepareQuit=(app)=>{const connections=app._clientConnections,local=app._clientLocal,pending=network['client.awaitCallbacks']?.(app);if(!pending)return dispose(app);return pending.then(()=>{if(app._clientConnections!==connections||app._clientLocal!==local)throw new Error('종료 대기 중 자연 Client 교체');return dispose(app);});};
     // CPP DisposeMods→RetireRecovery→DisposeLanRecovery 뒤에만 사용자 파일을 초기화한다. 비동기 MOD 종료 중 새 앱으로 바뀌면 삭제하지 않는다.
     const beforeReset=app=>{
-        if(!app)return;assertCanDispose(app);const local=app._clientLocal,connections=app._clientConnections,root=app._root,generation=app._loadGeneration,mods=app._mods;
-        const pending=mods?.dispose();app._campaignWorld?.session().retireRecovery();network['client.retireRecovery']?.(app);
-        const current=()=>{if(app._clientLocal!==local||app._clientConnections!==connections||app._root!==root||app._loadGeneration!==generation||app._mods!==mods)throw new Error('초기화 대기 중 앱/Client 교체');}; // 원래 확인을 받은 앱 세대만 삭제/종료한다.
-        return pending?.then?pending.then(current):current();
+        if(!app)return;assertCanDispose(app);const local=app._clientLocal,connections=app._clientConnections,root=app._root,generation=app._loadGeneration,mods=app._mods,world=app._campaignWorld;
+        const current=()=>{if(app._clientLocal!==local||app._clientConnections!==connections||app._root!==root||app._loadGeneration!==generation||app._mods!==mods||app._campaignWorld!==world)throw new Error('초기화 대기 중 앱/Client/World 교체');}; // 원래 확인을 받은 앱/전투 세대만 삭제·종료한다.
+        const close=()=>{current();world?.session().retireRecovery();network['battle.retireContext']?.(app,world);network['client.retireRecovery']?.(app);const pending=mods?.dispose();return pending?.then?pending.then(current):current();}; // End 오류 보존→lease/전투/Client 반납→실행기 최종 취소 순서다.
+        const pending=mods?.end?.('destroy');return pending?.then?pending.then(close):close();
     };
     return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'state.poll':poll, 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit }, createColorMapFiles: () => createColorMapFiles(host) };
 }

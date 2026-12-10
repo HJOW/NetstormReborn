@@ -71,15 +71,24 @@ for (const replace of [false, true]) {
     test(`플랫폼 초기화는 MOD 종료를 기다리며 앱 교체=${replace}의 새 파일을 지우지 않는다`, async () => {
         const calls = []; let release;
         const pending = new Promise(resolve => { release = resolve; }), host = { display: { read: () => ({ width: 1024, height: 768 }), apply: () => {} }, storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, resetAll: () => calls.push('reset'), quit: () => calls.push('quit') };
-        const platform = createElectronPlatform(host), app = { _clientLocal: {}, _clientConnections: {}, _root: {}, _loadGeneration: 1, _mods: { dispose: () => { calls.push('mods'); return pending; } }, _campaignWorld: { session: () => ({ retireRecovery: () => calls.push('retire') }) } };
+        const platform = createElectronPlatform(host), app = { _clientLocal: {}, _clientConnections: {}, _root: {}, _loadGeneration: 1, _mods: { end: () => { calls.push('end'); return pending; }, dispose: () => { calls.push('mods'); } }, _campaignWorld: { session: () => ({ retireRecovery: () => calls.push('retire') }) } };
         const result = platform.extensions['settings.resetAll'](app);
-        assert.deepEqual(calls, ['mods', 'retire']);
+        assert.deepEqual(calls, ['end']);
         if (replace) app._loadGeneration++;
         release();
-        if (replace) { await assert.rejects(result, /앱\/Client 교체/); assert.deepEqual(calls, ['mods', 'retire']); }
-        else { await result; assert.deepEqual(calls, ['mods', 'retire', 'reset', 'quit']); }
+        if (replace) { await assert.rejects(result, /앱\/Client\/World 교체/); assert.deepEqual(calls, ['end']); }
+        else { await result; assert.deepEqual(calls, ['end', 'retire', 'mods', 'reset', 'quit']); }
     });
 }
+
+test('Reset All 마지막 사건 대기 중 World 교체는 새 lease·파일·OS를 반납하지 않는다', async () => {
+    let release; const ending = new Promise(resolve => { release = resolve; }), calls = [];
+    const platform = createElectronPlatform({ display: { read: () => ({ width: 1024, height: 768 }), apply() {} }, storage: { getItem: () => null, setItem() {}, removeItem() {} }, resetAll: () => calls.push('reset'), quit: () => calls.push('quit') });
+    const app = { _root: {}, _loadGeneration: 1, _clientLocal: {}, _clientConnections: {}, _mods: { end: () => ending, dispose: () => calls.push('dispose') }, _campaignWorld: { session: () => ({ retireRecovery: () => calls.push('oldRetire') }) } };
+    const pending = platform.extensions['settings.resetAll'](app);
+    app._campaignWorld = { session: () => ({ retireRecovery: () => calls.push('newRetire') }) }; release();
+    await assert.rejects(pending, /World 교체/); assert.deepEqual(calls, []);
+});
 
 test('6개 언어 확인 창은 모드 삭제/단추를 보존하고 종료를 안내한다', () => {
     // 실제 공유 제품 본문을 같은 Config 섹션 파서로 찾는다.

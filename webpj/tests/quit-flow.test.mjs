@@ -77,3 +77,37 @@ test('웹은 종료를 실행하지 않으며 원문 미션 확인/취소·fort 
     app._dispatchQuitCommand({ code: 0x82000001, x: 0, y: 99 }); assert.deepEqual(calls, ['QuitAbandon']);
     fort = 0; app._campaignWorld = null; app._state = 'mainMenu'; app._dispatchQuitCommand({ code: 0x02000094, x: 0, y: 0 }); assert.equal(calls.at(-1), 'selectTab.wav');
 });
+
+test('최종 Quit은 마지막 사건과 설정 저장 뒤 lease·전투·Client·OS 순서로 반납한다', async () => {
+    const ending = deferred(), saved = deferred(), { app, calls } = fixture(async () => calls.push('host')); let ended = false;
+    app._mods = { whenIdle: () => ended ? ending.promise : Promise.resolve(), store: { whenIdle: () => ended ? saved.promise : Promise.resolve() }, end: () => { ended = true; calls.push('end'); } };
+    const world = { session: () => ({ retireRecovery: () => calls.push('retire') }) }; app._campaignWorld = world;
+    app.platform.extensions.register('battle.retireContext', (value, selected) => { assert.equal(value, app); assert.equal(selected, world); calls.push('battle'); });
+    app.platform.extensions.register('client.prepareQuit', () => calls.push('client'));
+    const pending = app.quit(); await new Promise(setImmediate); assert.ok(calls.includes('end')); assert.equal(calls.includes('retire'), false);
+    ending.resolve(); await new Promise(setImmediate); assert.equal(calls.includes('retire'), false);
+    saved.resolve(); assert.equal(await pending, true);
+    const order = ['end', 'retire', 'battle', 'client', 'host']; assert.deepEqual(calls.filter(value => order.includes(value)), order);
+});
+
+test('Quit의 마지막 사건 대기 중 같은 앱의 World·MOD·Client 교체는 새 반납/종료 없이 실패하고 재시도를 연다', async t => {
+    t.mock.method(console, 'error', () => {});
+    for (const replace of ['_campaignWorld', '_mods', '_clientLocal', '_clientConnections']) { // 독립 종료 요청마다 새 소유자 교체를 대조한다.
+        await t.test(replace, async () => {
+            const ending = deferred(), { app, calls } = fixture(async () => calls.push('host')); let ended = false;
+            app._mods = { whenIdle: () => ended ? ending.promise : Promise.resolve(), store: { whenIdle: async () => {} }, end: () => { ended = true; } };
+            app._campaignWorld = { session: () => ({ retireRecovery: () => assert.fail('바뀐 전투 반납') }) };
+            const pending = app.quit(); await new Promise(setImmediate); app[replace] = {};
+            ending.resolve(); assert.equal(await pending, false); assert.equal(app._hostQuitPending, false); assert.equal(app._quitPromise, null); assert.equal(calls.includes('host'), false);
+        });
+    }
+});
+
+test('Quit은 Native callback 복귀를 기다린 뒤 마지막 MOD 사건과 전투 반납을 시작한다', async () => {
+    const callback = deferred(), { app, calls } = fixture(async () => calls.push('host'));
+    app._mods = { whenIdle: async () => {}, store: { whenIdle: async () => {} }, end: () => calls.push('end') };
+    app._campaignWorld = { session: () => ({ retireRecovery: () => calls.push('retire') }) };
+    app.platform.extensions.register('client.awaitCallbacks', () => { calls.push('callback'); return callback.promise; });
+    const pending = app.quit(); await new Promise(setImmediate); assert.equal(calls.includes('end'), false); assert.equal(calls.includes('retire'), false);
+    callback.resolve(); assert.equal(await pending, true); assert.ok(calls.indexOf('callback') < calls.indexOf('end')); assert.ok(calls.indexOf('end') < calls.indexOf('retire'));
+});

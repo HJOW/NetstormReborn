@@ -743,7 +743,7 @@ export class Netstorm {
         // Shift-F7 화면 저장의 파일 번호다. 저장할 때마다 먼저 증가한 값을 이름에 쓴다(원본 GifOutName 번호). (2026-11-20 WB04-E1100)
         this._screenshotCounter = 0;
         // 호스트 종료 중복 요청을 합치고 저장/모드 정리 동안 같은 게임 프레임을 정지한다.
-        this._quitPromise = null; this._hostQuitPending = false;
+        this._quitPromise = null; this._hostQuitPending = false; this._hostResetPending = false;
         // 12차 스커미시의 현재 월드 계획(시작 섬 fort 바이트·중앙섬 기록·맵 크기)이다. 스커미시가 아닌 미션을 시작하면 비운다. 세션이 미션 Start 때 services.ai.skirmishWorld 로 읽는다. (2026-11-20 WB04-E1105)
         this._skirmishPlan = null;
         // 메인 메뉴 무활동(45초) 감시 상태다. armed 가 false 이면 다음 메인 메뉴 프레임에서 기한을 새로 잡는다. (2026-11-20 WB04-E1092)
@@ -2614,7 +2614,7 @@ export class Netstorm {
         // 호스트의 최종 커서 표시 층도 같은 루트가 사라지기 전에 반납한다. 웹 기본값은 아무 작업도 하지 않는다.
         this.platform.extensions.invoke('presentation.disposeCursor', () => {});
         // 새 앱 세대로 넘어가면 이전 비동기 종료의 완료/실패가 새 인스턴스를 종료하지 못하게 한다.
-        this._quitPromise = null; this._hostQuitPending = false;
+        this._quitPromise = null; this._hostQuitPending = false; this._hostResetPending = false;
         this._settingsPanel?.close(); // 입력 중인 JSON과 DOM 사건이 이전 앱 수명을 붙잡지 않게 한다.
         this._closeModPanel(false);
         // 저장 검증과 늦은 쓰기를 먼저 취소한다. 비동기 종료는 World/Session 사본만 보유한다.
@@ -3006,7 +3006,7 @@ export class Netstorm {
     // (2026-10-23 WB03-M1, 2026-10-28 WB02-D: Tell 섹션 조회 확인 추가)
     // point 는 menu 명령이면 펼침 메뉴의 왼쪽 위 기준점(버튼 가운데 x, 버튼 위쪽 + 칸 정의의 popupDy)이다. (2026-10-29 WB03-F: 펼침 메뉴 연결)
     _onMenuCommand(command, label, point = null) {
-        if (this._hostQuitPending) return;
+        if (this._hostQuitPending || this._hostResetPending) return;
         try {
             this.options.onMenuCommand?.(command, label);
         } catch (error) {
@@ -3121,25 +3121,31 @@ export class Netstorm {
     quit(soundName = null) {
         if (!this._canQuit() || !this._root) return Promise.resolve(false);
         if (this._quitPromise) return this._quitPromise;
-        const root = this._root, generation = this._loadGeneration, mods = this._mods, source = this._modTimeSource; // 종료가 빌린 원래 앱 수명이다.
+        const root = this._root, generation = this._loadGeneration, mods = this._mods, source = this._modTimeSource, world = this._campaignWorld, local = this._clientLocal, connections = this._clientConnections; // 종료가 빌린 원래 앱/World 수명이다.
         const alive = () => this._root === root && this._loadGeneration === generation; // 설정 불러오기/재초기화와의 경쟁을 막는다.
+        const current = () => { if (this._mods !== mods || this._campaignWorld !== world || this._clientLocal !== local || this._clientConnections !== connections) throw new Error('종료 대기 중 MOD/World/Client 교체'); }; // 같은 앱 안의 교체도 새 전투를 반납하지 않고 종료 실패로 돌린다.
         let held = false; // 모드 대기와 중첩해도 시계 장벽은 자신의 진입만 반납한다.
         this._hostQuitPending = true;
         const pending = Promise.resolve().then(async () => {
             source?.enter(); held = Boolean(source);
             await mods?.whenIdle(); await mods?.store.whenIdle();
             if (!alive()) return false;
+            await this.platform.extensions.invoke('client.awaitCallbacks', () => undefined, this); // 실제 수신/State callback이 끝난 뒤에만 VM과 입장 정책을 종료한다.
+            if (!alive()) return false; current();
             if (soundName && this._audio && !this._audio.closed) {
                 try { await this._prepareMissionSound(soundName); this._audio.playSound(soundName); }
                 catch (error) { reportGameError('quit-sound', error, { soundName }); }
             }
             if (!alive()) return false;
+            current();
             // 설정/진행은 같은 동기 파일 저장 경계를 한 번 더 확인한다. 실패 시 모드 scope를 끝내지 않는다.
             if (this._settings && !this._settings.save()) throw new Error('종료 전에 설정을 저장하지 못했습니다.');
             if (this._progress && !this._progress.save()) throw new Error('종료 전에 진행 상황을 저장하지 못했습니다.');
-            mods?.end('destroy'); this._campaignWorld?.session().retireRecovery();
+            mods?.end('destroy');
             await mods?.whenIdle(); await mods?.store.whenIdle();
             if (!alive()) return false;
+            current(); world?.session().retireRecovery();
+            this.platform.extensions.invoke('battle.retireContext', () => undefined, this, world); // 마지막 오류가 기록된 뒤에만 이전 입장/오류 callback도 닫는다.
             // 실제 호스트의 비동기 소켓/기록 정리가 끝나야 최종 OS 종료를 요청한다.
             await this.platform.extensions.invoke('client.prepareQuit', () => undefined, this);
             if (!alive()) return false;
@@ -3223,11 +3229,13 @@ export class Netstorm {
         // 등록한 호스트의 전체 초기화는 파일 처리/종료를 맡는다. 웹의 저장 삭제/재로딩 경로는 기본값이다.
         if (this.platform.extensions.has('settings.resetAll')) {
             if (this._hostResetPending) return;
+            const root = this._root, generation = this._loadGeneration; // 이전 초기화 실패가 새 앱의 대기/입력을 변경하지 못하게 한다.
             // 같은 확인을 여러 번 받거나 늦은 비동기 결과가 중복 종료를 요청하지 않게 한다.
             this._hostResetPending = true;
             return Promise.resolve().then(() => this.platform.extensions.invoke('settings.resetAll', () => { throw new Error('전체 초기화 제공자가 해제됐습니다.'); }, this)).catch((error) => {
-                this._hostResetPending = false;
-                reportGameError('reset-storage', error, { state: this._state }); view.alert(this.texts.resetFailed);
+                reportGameError('reset-storage', error, { state: this._state, requestGeneration: generation, currentGeneration: this._loadGeneration });
+                if (this._root !== root || this._loadGeneration !== generation) return;
+                this._hostResetPending = false; view.alert(this.texts.resetFailed);
             });
         }
         try {
@@ -4294,7 +4302,7 @@ export class Netstorm {
     // 메인 메뉴에서는 왼쪽 버튼 누름만 돌 버튼에 전달한다(원본: 오른쪽·가운데 버튼은 반응 없음). 게임 화면 밖(레터박스) 누름은 무시한다.
     // (2026-10-23 WB01, 2026-10-23 WB03-M1: 메인 메뉴 입력 연결)
     _onPointerDown(event) {
-        if (this._hostQuitPending) return;
+        if (this._hostQuitPending || this._hostResetPending) return;
         this._canvas.focus({ preventScroll: true });
         try {
             this._canvas.setPointerCapture(event.pointerId);
@@ -4369,7 +4377,7 @@ export class Netstorm {
 
     // 키를 눌렀을 때: 눌린 키 집합에 넣고, 게임이 쓰는 스크롤 키의 브라우저 기본 동작을 막고, Enter/Space 는 시작 입력으로 쓴다.
     _onKeyDown(event) {
-        if (this._hostQuitPending) { event.preventDefault(); return; }
+        if (this._hostQuitPending || this._hostResetPending) { event.preventDefault(); return; }
         // Alt+Enter는 채팅/모달보다 먼저 전환하며 자동 반복과 IME 조합은 무시한다. 웹 제공자는 없으므로 기존 입력을 유지한다.
         if (event.altKey && ['Enter', 'NumpadEnter'].includes(event.code) && this._hostScreenMode()) { event.preventDefault(); if (!event.repeat && !event.isComposing && !this._clientComposing) void this._changeHostScreenMode({ op: 'toggle' }); return; }
         // 원문 F12는 모달보다 먼저 현재 전체화면의 소프트웨어 커서 비트64만 바꾼다. 웹/창 모드는 기존 키 처리다.
@@ -4593,7 +4601,7 @@ export class Netstorm {
             if (this._stateFrame === frame) this._stateFrame = null;
             frame.resolve(false); return;
         }
-        if (!frame.ready || this._root?.ownerDocument.hidden || this._hostQuitPending || this._mods?.pending) return;
+        if (!frame.ready || this._root?.ownerDocument.hidden || this._hostQuitPending || this._hostResetPending || this._mods?.pending) return;
         this._stateFrame = null;
         try {
             if (frame.failed) throw frame.error;
@@ -4628,7 +4636,7 @@ export class Netstorm {
         this._frameHandle = 0;
         if (!this._canvas) return;
         // 대기 동안 Native 프레임/입력/Guide/Kernel/RNG는 진행하지 않고 DOM과 실제 시간 감시는 계속한다.
-        if (this._hostQuitPending || this._mods?.pending) { this._startFrameLoop(); return; }
+        if (this._hostQuitPending || this._hostResetPending || this._mods?.pending) { this._startFrameLoop(); return; }
         // 이미 캡처한 프레임의 Poll은 다시 호출하지 않는다. 완료 꼬리는 새 시계 캡처 없이 이어간다.
         if (this._stateFrame) {
             const frame = this._stateFrame;
