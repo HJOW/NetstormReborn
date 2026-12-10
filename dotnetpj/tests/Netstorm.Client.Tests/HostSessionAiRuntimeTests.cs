@@ -487,6 +487,71 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("PathCarrierArrival", error.Message);
     }
 
+    /// <summary>이동 효과의 귀환 선택은 실제 귀환 선택 본체로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.995에서 R6-live4c28 접근 귀환 이동 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3870행의 effects carrier 조립이다.
+    /// 검사 장면에는 경로 월드가 없으므로 빈 목록도 실제 이동 속도 조회 앞에서 같은 경로 메타 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void MotionChooseReturnDelegatesToRealChoice()
+    {
+        (HostSession session, _) = BuildScene();
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        HostMotionEffects effects = session.BuildMotionRootEffects(MissionFortLoad.LoadTypeDefinitions(startup.Files));
+        int parent = EmptySlot(session, 133);
+        session.Pool.AllocatedBytes(parent)[34] = 2;
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => effects.Carrier.ChooseReturn!(parent));
+        Assert.Contains("BuildAiCarrierChoiceDevice", error.Message);
+    }
+
+    /// <summary>이동 효과의 귀환 이동은 실제 운반 대상 본체로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.995에서 R6-live4c28 접근 귀환 이동 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3877행의 effects carrier 조립이다.
+    /// 검사 장면에는 경로 월드가 없으므로 실제 귀환 발자국 뒤 같은 경로 시작 앞에서 실제 경로 전역 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void MotionGoReturnDelegatesToRealTarget()
+    {
+        (HostSession session, _) = BuildScene();
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        HostMotionEffects effects = session.BuildMotionRootEffects(MissionFortLoad.LoadTypeDefinitions(startup.Files));
+        int parent = EmptySlot(session, 133);
+        int place = EmptySlot(session, 133);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => effects.Carrier.GoReturn!(parent, place));
+        Assert.Contains("PathStartState", error.Message);
+    }
+
+    /// <summary>이동 효과의 간헐천 이동은 실제 운반 대상 본체로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.995에서 R6-live4c28 접근 귀환 이동 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3878행의 effects carrier 조립이다.
+    /// 검사 장면에는 경로 월드가 없으므로 실제 간헐천 발자국 뒤 같은 경로 시작 앞에서 실제 경로 전역 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void MotionGoGeyserDelegatesToRealTarget()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        string? data = GameDataLocator.FindDataDirectory();
+        Assert.NotNull(data);
+        var startup = new HostStartupScene(data);
+        HostMotionEffects effects = session.BuildMotionRootEffects(MissionFortLoad.LoadTypeDefinitions(startup.Files));
+        int geyserType = -1;
+        for (int index = 0; index < types.Count; index++)
+        {
+            if ((types[index].Flags2 & 0x10000000u) != 0)
+            {
+                geyserType = index;
+                break;
+            }
+        }
+
+        Assert.True(geyserType >= 0 && geyserType <= 255);
+        int parent = EmptySlot(session, 133);
+        int geyser = EmptySlot(session, unchecked((byte)geyserType));
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => effects.Carrier.GoGeyser!(parent, geyser));
+        Assert.Contains("PathStartState", error.Message);
+    }
+
     /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.
