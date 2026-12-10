@@ -441,6 +441,61 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("이동 시작 미연결", error.Message);
     }
 
+    /// <summary>다리 전략 뇌를 준비한다. 전진·연장 갈래 진입용으로 추가했다.</summary>
+    /// <param name="session">같은 실제 본체 세션이다.</param>
+    /// <param name="owner">다리를 부릴 AI 소유자다.</param>
+    /// <returns>살아 있는 실제 본체 토큰이다.</returns>
+    private static uint PrepareBridgeStrategyBrain(HostSession session, uint owner)
+    {
+        uint brain = PrepareBrain(session, owner);
+        int temple = EmptySlot(session, 1);
+        Put(session.AiBrainMemory.Bytes(brain), 0x294, unchecked((uint)temple));
+        Put(session.AiBrainMemory.Bytes(brain), 0x298, 0u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x248, 0x1000u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2d4, 4u);
+        Put(session.AiBrainMemory.Bytes(brain), 0xaf0, BitConverter.SingleToUInt32Bits(100f));
+        Put(session.AiBrainMemory.Bytes(brain), 0xaf4, BitConverter.SingleToUInt32Bits(100f));
+        session.MissionPlayer.PlayerKnown = 1;
+        session.ProcessTime.Value = 10;
+        return brain;
+    }
+
+    /// <summary>연결점이 없으면 다리 전진은 실제 후보 시작점 탐색을 지나 조용히 끝난다.</summary>
+    /// <remarks>2026-12-10 1.982에서 R6-live4c15 경로 전진·연장 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2911~2936행의 AiBridgePath 팩토리와 bridges advance 조립이다.
+    /// 시작점이 없어 후보 탐색이 무효를 돌려주면 참으로 끝나고 좌표가 그대로 남는다.</remarks>
+    [Fact]
+    public void BridgesAdvanceWithoutStartPointFinishesQuietly()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBridgeStrategyBrain(session, 2);
+        session.AiBridgeStrategies.Update(brain);
+        Assert.Equal(BitConverter.SingleToUInt32Bits(100f), BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0xaf0, 4)));
+        Assert.Equal(BitConverter.SingleToUInt32Bits(100f), BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0xaf4, 4)));
+        Assert.Empty(session.AiRuntimeLogs);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
+    /// <summary>탐색 단계에서는 다리 연장이 실제 후보 탐색을 한 단계 진행한다.</summary>
+    /// <remarks>2026-12-10 1.982에서 R6-live4c15 경로 전진·연장 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2911~2936행의 AiBridgePath 팩토리와 bridges extend 조립이다.
+    /// 탐색 갈래가 열리면 상태가 다음 단계로 넘어가고 진행 기한이 1로 선다.</remarks>
+    [Fact]
+    public void BridgesExtendInSearchStateAdvancesOneStep()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBridgeStrategyBrain(session, 2);
+        Put(session.AiBrainMemory.Bytes(brain), 0x3d0, BitConverter.SingleToUInt32Bits(100f));
+        Put(session.AiBrainMemory.Bytes(brain), 0x3d4, BitConverter.SingleToUInt32Bits(100f));
+        Put(session.AiBrainMemory.Bytes(brain), 0x5f0, 3u);
+        session.AiBridgeStrategies.Update(brain);
+        Assert.Equal(4u, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x5f0, 4)));
+        Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x3d8, 4)));
+        Assert.Equal(BitConverter.SingleToUInt32Bits(100f), BinaryPrimitives.ReadUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0xaf0, 4)));
+        Assert.Empty(session.AiRuntimeLogs);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
     /// <summary>이동 프로세스가 없는 운반자의 목표 조회는 실제 경로 TargetA/B 조회를 거쳐 멈춘다.</summary>
     /// <remarks>2026-12-10 1.981에서 R6-live4c14 목표 조회 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2958행의 AiCarrierTargets와 2973행의 carriers targets 조립이다.

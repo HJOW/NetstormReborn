@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
@@ -51,13 +52,57 @@ public sealed partial class HostSession
         return parent;
     }
 
+    /// <summary>같은 실제 후보·검색·수집·전개·기술부모·파괴·재고·로그에 다리 경로 팩토리를 연결한다.</summary>
+    /// <returns>같은 본체로 전진·연장을 수행하는 다리 경로다.</returns>
+    /// <remarks>2026-12-10 1.982에서 R6-live4c15 경로 전진·연장 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2911~2927행의 AiBridgePath 팩토리다.
+    /// 끝점 스크래치는 출력 전용이라 호출마다 새로 두며(원문 caller 입력은 DN에 없음),
+    /// 시작·끝·목표 표식 TYPE은 원문 고정값(113·119·117)을 쓴다.</remarks>
+    private RawAiBridgePath AiBridgePath()
+    {
+        RawAiBrainMemory memory = AiBrainMemory;
+        RawSidPool pool = Pool;
+        ContainedFinderState finder = _aiFinderState ?? throw new InvalidOperationException("AI 다리 내용물 검색 미연결");
+        RawAiBridgeCandidates candidates = _aiBridgeCandidates ?? throw new InvalidOperationException("AI 다리 후보 미연결");
+        RawAiBridgeSearch search = _aiBridgeSearch ?? throw new InvalidOperationException("AI 다리 검색 미연결");
+        var globals = new AiBridgePathGlobals
+        {
+            Now = () => ProcessTime.Value,
+            MapLimit = () => 256,
+            BridgeType = () => BridgeState.BridgeType,
+            LogKind = () => Gameplay.AiDebug.Word(0x52f3cc),
+            StartMarker = () => 113u,
+            EndMarker = () => 119u,
+            TargetMarker = () => 117u,
+        };
+        AiBridgePathHooks hooks = new()
+        {
+            Initialize = (token, source, target) => new RawAiBridgePath(memory, pool, finder, globals, new AiBridgePathHooks()).Initialize(token, source, target),
+            Prepare = token => candidates.Prepare(token),
+            Search = token => { RawPathPoint scratch = new(); return search.Search(token, ref scratch); },
+            Start = (token, target) => candidates.Start(token, target, new AiBuildSearchBounds(10, 10, 246, 246)),
+            Deploy = (token, type, point, pattern, direction) => AiCollectors.DeployWithNotice(token, type, point.X, point.Y, pattern, direction),
+            Marker = (token, type, point) => AiDeployment.Place(token, type, point.X, point.Y, 0, 0),
+            Technology = owner => new Sid(unchecked((ushort)SharedAiTechnologyParent(_livePlayerWorld ?? throw new InvalidOperationException("AI 다리 화신 미연결"), Pool, owner))),
+            Destroy = (sid, flags) => DestroyWorldObject(sid.Value, flags),
+            Refresh = (token, parent) => (_aiStrategySetup ?? throw new InvalidOperationException("AI 다리 전략 미연결")).RefreshBridges(token, unchecked((int)parent.Value)),
+            Log = (token, kind, text) =>
+            {
+                uint owner = BinaryPrimitives.ReadUInt32LittleEndian(AiBrainMemory.Bytes(token).AsSpan(0x260, 4));
+                _aiRuntimeLogs.Add(kind + ":AI" + unchecked((int)owner) + ": " + text);
+            },
+        };
+        return new RawAiBridgePath(memory, pool, finder, globals, hooks);
+    }
+
     /// <summary>같은 세션 풀·TYPE·프레임·지형·기록·finder·프로세스·난수·그래프에 다리 후보·검색·계획·전략 본체를 연결한다.</summary>
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <param name="strategy">같은 실제 전략 본체다. 다리 갱신을 공유한다.</param>
     /// <param name="graph">같은 실제 그래프 조회다.</param>
     /// <remarks>2026-12-10 1.963에서 R6-live3 다리 본체 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2898~2899·2918·2920·2932~2942행의 후보·검색·계획·전략 조립이다.
-    /// 2026-12-10 1.977에서 R6-live4c10 자원 선택 결선으로 귀환·재분류·선택을 실제 자원 선택에 연결했다. 경로 전진·연장은 R6에서 잇는다.</remarks>
+    /// 2026-12-10 1.977에서 R6-live4c10 자원 선택 결선으로 귀환·재분류·선택을 실제 자원 선택에 연결했다.
+    /// 2026-12-10 1.982에서 R6-live4c15 경로 전진·연장 결선으로 전진·연장을 실제 다리 경로 팩토리에 연결했다.</remarks>
     private void BuildAiBridgesDevice(IReadOnlyList<OriginalTypeRecord> types, RawAiStrategySetup strategy, Func<Sid, uint> graph)
     {
         if (_aiBridgeStrategies is not null)
@@ -103,8 +148,8 @@ public sealed partial class HostSession
                 Reclassify = token => AiResourceChoice.ReclassifyDisconnected(token),
                 Select = (token, point, excluded, required) => AiResourceChoice.Select(token, 0x348, point, excluded, required),
                 RandomStart = (token, bounds) => planning.RandomStart(token, bounds),
-                Advance = (_, _) => throw new InvalidOperationException("AI 다리 경로 전진 미연결(R6)"),
-                Extend = (_, _, _) => throw new InvalidOperationException("AI 다리 경로 연장 미연결(R6)"),
+                Advance = (token, target) => AiBridgePath().Advance(token, target),
+                Extend = (token, source, target) => AiBridgePath().Extend(token, source, target),
                 Rectangle = (left, top, right, bottom) => planning.RectangleFree(left, top, right, bottom),
                 Assertion = (text, line) => _aiRuntimeDiagnostics.Add("bridges:" + line + ":" + text),
                 Log = (token, kind, action, sid) =>
