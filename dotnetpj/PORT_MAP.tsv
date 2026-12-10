@@ -2957,3 +2957,5 @@ cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiFakeD
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiBuildChoice.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiResourceChoice.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
 cpppj/src/client/RawCampaignSession.cpp	Netstorm.Client/Host/HostSession.AiMovement.cs	c079c3601b9c01e02fa8c346e819a1940b8c1624	port
+cpppj/src/o/RawPriestSacrificeRequest.cpp	Netstorm.Core/Original/RawPriestSacrificeRequest.cs	f591fc054a7ec6a6f04cf73ce8fc28e3e601ed8b	port
+cpppj/src/o/RawPriestSacrificeRequest.h	Netstorm.Core/Original/RawPriestSacrificeRequest.cs	f591fc054a7ec6a6f04cf73ce8fc28e3e601ed8b	port
