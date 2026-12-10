@@ -8,6 +8,7 @@ import { writeSceneMusicSongEndBits } from '../audio/scene-music.js';
 export function retireNetstormStateWorld(app) {
     const world = app._campaignWorld;
     if (!world || world.session().connectionCallbackActive()) throw new Error('State Runtime 반납의 실제 World 수명 오류');
+    world.session().retireRecovery(); // Native 저장·자식 정리가 끝난 Runtime 반납 위치에서 같은 저장 세대를 닫는다.
     app._clientGump.releaseFormHost();
     app._campaignWorld = null; app._campaignWorldMissionToken = 0; app._campaignUserInput = null;
     world.dispose();

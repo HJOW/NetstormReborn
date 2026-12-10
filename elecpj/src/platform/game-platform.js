@@ -43,7 +43,7 @@ export function createElectronPlatform(host = electronHost()) {
     const assertCanDispose=(app)=>{network['client.assertCanDispose']?.(app);editor['client.assertCanDispose']?.(app);};
     // CPP Client 소멸자의 DisposeMods→ShutdownDevices→menu.reset 순서다. 같은 Player/시계가 살아 있을 때 Editor도 반납하고 OS 완료는 기다린다.
     const dispose=(app)=>{
-        assertCanDispose(app);app._mods?.end('destroy');network['client.shutdownDevices']?.(app);let failure; // Native Client의 파일/장부 조회는 World 반납이 끝날 때까지 유지한다.
+        assertCanDispose(app);app._mods?.end('destroy');app._campaignWorld?.session().retireRecovery();network['client.shutdownDevices']?.(app);let failure; // MOD 종료 뒤 저장 세대를 닫고 Native 장치를 종료한다. 파일/장부 조회는 World 반납까지 유지한다.
         try{editor['client.dispose']?.(app);}catch(error){failure=error;}
         const pending=network['client.dispose']?.(app);
         if(failure){pending?.catch?.(error=>console.error('World 반납 실패 뒤 네트워크 최종 종료:',error));throw failure;} // 첫 동기 실패를 보존하면서 이미 시작한 OS 종료도 마친다.

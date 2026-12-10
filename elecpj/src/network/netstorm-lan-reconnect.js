@@ -50,7 +50,6 @@ export function requestLanBattleReconnect({ app, network, world, savedState = nu
             world.session().takeServerForState();
         },
         deleteSaved: () => {
-            recovery.clearPrepared();
             if (!savedState) throw new Error('재접속 제품 장치 미연결:deleteSaved');
             return network.deleteSavedStateCheckpoint(savedState.fileNames, savedState.device);
         },

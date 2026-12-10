@@ -82,16 +82,14 @@ export class NetstormNetworkClient {
     // 마지막 복구 검증/저장 실패의 순수 진단 사본이다. 새 파일을 만들지 않는다.
     lanRecoveryDiagnostics() { return this.#lanRecoveryOwner.diagnostics(); }
     // 결과별·Reset All 삭제의 Native/기록 파일 삭제·보존을 같은 거래로 묶는다(CPP SavedStateFiles.cpp:26 대응).
-    // 별도 기록 거래 장치가 없으면 원래 직접 삭제를 유지한다. retire/clearPrepared는 복구 세션 제품 배선(EL-9e3)에서 잇는다.
+    // 기록 거래 유무와 무관하게 현재 Session 반납→검증 사본 해제→파일 삭제 순서를 지킨다.
     deleteSavedStateCheckpoint(fileNames, device) {
         this.#live();
-        if (typeof this.#checkpointDeleter === 'function') {
-            return deleteClientSavedState(fileNames, device, {
-                deleteCheckpoint: this.#checkpointDeleter,
-                clearPrepared: () => this.existingLanRecovery()?.clearPrepared(),
-            });
-        }
-        return deleteClientSavedState(fileNames, device);
+        return deleteClientSavedState(fileNames, device, {
+            retireRecovery: () => this.#app._campaignWorld?.session().retireRecovery(),
+            clearPrepared: () => this.existingLanRecovery()?.clearPrepared(),
+            deleteCheckpoint: this.#checkpointDeleter,
+        });
     }
     // 같은 Client의 현재 Template/지도와 실제 Gump Route를 사용하며 마지막 동기 snapshot은 메뉴 부모가 제공한다.
     prepareFortDescend(territory,snapshot) { this.#live();return prepareNativeFortDescend(this.#client,this.#app._clientTemplates,{refreshProduction:()=>{this.#live();this.#app._clientGump.input().route(0x02000003,0,0,true);}},territory,snapshot); }

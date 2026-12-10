@@ -1564,6 +1564,8 @@ export class RawCampaignSession {
         const o = this.#live(); o.world.bindRuntimePin(pin); o.constructionRuntimePin = pin;
         if (o.constructionRuntime) o.constructionRuntime.pin = o.constructionRuntimePin;
     }
+    // 현재 Native 저장 lease의 게시 권한을 닫는다. 반복 호출은 같은 lease에서 무해하며 파일은 삭제하지 않는다.
+    retireRecovery() { this.#live().services.recoverySession?.retire(); }
     // 아직 Login이 없어도 같은 services가 보관한 현재 전송 등록 대여를 반납한다.
     detachConnectionTransport() {
         const o = this.#live(), transport = o.services.localLogin?.transport;
@@ -1586,6 +1588,7 @@ export class RawCampaignSession {
         if (this.#disposed) return;
         const o = this.#live();
         if (o.gameplayGlobals.runtimeCallActive(this)) throw new Error('실제 Runtime 배송 종료 전 외곽 Session 반납');
+        this.retireRecovery(); // 자식·전송 반납에서 발생하는 늦은 저장도 먼저 차단한다(CPP 소멸자 순서).
         try {
             this.bindRuntimePin(null); this.detachConnectionTransport();
             let stateReturned = false;

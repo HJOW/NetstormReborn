@@ -21,6 +21,8 @@ import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
+import { observeSavedStateWrite } from '../../webpj/www/core/raw-saved-state-write.js';
+import { cleanupNetstormStateWorld } from '../../webpj/www/core/netstorm-state-world.js';
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node MessageChannel 사건의 data만 Electron과 같은 외형으로 전달한다.
 function mainPort(port) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => fn({ data }) : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => { const wrapped = listeners.get(fn); if (wrapped) { port.off(name, wrapped); listeners.delete(fn); } }, start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
@@ -59,14 +61,15 @@ test('성공 시 Native와 기록을 함께 지우고 retire·clearPrepared를 �
     const image = nativeImage(); fs.writeFileSync(native, Buffer.from(image));
     writeLanRecoveryRecord(native, { kind: 1, nonce: new Uint8Array(16).map((_, index) => index + 1), nativeBytes: 976, nativeHash: lanRecoveryDigest(image), capsule: new Uint8Array(0) });
     assert.deepEqual(artifacts(native).sort(), [native, native + '.lan'].sort());
-    const calls = [];
-    const result = deleteClientSavedState(fileNames(), removeDevice(native), {
+    const calls = [], names = fileNames(), format = names.format.bind(names), device = removeDevice(native);
+    names.format = (...args) => { calls.push('format'); return format(...args); };
+    const result = deleteClientSavedState(names, { path: () => { calls.push('path'); return device.path(); }, remove: () => { calls.push('remove'); return device.remove(); } }, {
         deleteCheckpoint: deleteLanRecoveryCheckpoint,
         retireRecovery: () => calls.push('retire'),
         clearPrepared: () => calls.push('clear'),
     });
     assert.equal(result, 0);
-    assert.deepEqual(calls, ['retire', 'clear']);
+    assert.deepEqual(calls, ['retire', 'clear', 'format', 'path', 'remove']);
     assert.deepEqual(artifacts(native), []);
 });
 
@@ -102,7 +105,12 @@ function scene(t, subscriber = 12345) {
     const io = editorFileIpcScene(t), savedState = new SavedStateFile(io.metadataRoot);
     let finish;
     t.after(() => { try { savedState.dispose(); } catch { void 0; } finish?.(); });
-    const createLanRecovery = () => new ClientLanRecovery({ nativeFile: savedState.path() });
+    const recoveryLeases = []; // 제품 일반 시작이 만든 실제 lease를 보관해 늦은 게시 권한을 관찰한다.
+    const createLanRecovery = () => {
+        const recovery = new ClientLanRecovery({ nativeFile: savedState.path() }), newSession = recovery.newSession.bind(recovery);
+        recovery.newSession = (...args) => { const lease = newSession(...args); if (lease) recoveryLeases.push(lease); return lease; };
+        return recovery;
+    };
     const requests = [], results = [], unused = () => { throw new Error('이 일반 Fort 검사에서 선택하지 않은 OS/네트워크'); };
     const host = { ...io.host, screenMode: undefined, savedState, createLanRecovery, deleteLanRecoveryCheckpoint, editorCatalog: { list: (input) => { requests.push({ ...input }); const value = io.device.list(input); results.push(value); return value; }, needsImport: () => io.device.needsImport(), startImport: (input) => io.device.startImport(input), stepImport: () => io.device.stepImport(), cancelImport: () => io.device.cancelImport() }, storage: { getItem: unused, setItem: unused, removeItem: unused }, resetAll: unused, quit: unused, display: { read: () => ({ width: 1280, height: 720 }), apply: unused }, lan: { open: unused }, rootServers: { load: unused, save: unused }, packetRecord: { open: unused, write: unused, close: unused } };
     const platform = { ...createElectronPlatform(host), createColorMapFiles: () => new MemoryColorMapFiles() };
@@ -116,7 +124,7 @@ function scene(t, subscriber = 12345) {
     app._gameData.set('startupStateCheck', 0); app._gameData.set('registeredSubId', subscriber); app._gameData.set('newFort', 'Default'); app._gameData.set('handle', 'StateSix'); app._clientLocal.state().phase[0] = 3;
     const network = app.platform.extensions.invoke('client.ready', () => assert.fail('실제 Client 준비 미연결'), app);
     assert.equal(typeof network.deleteSavedStateCheckpoint, 'function');
-    return { ...io, ...native, host, network, savedState, requests, results, listeners, poll: () => app.platform.extensions.invoke('state.poll', () => assert.fail('실제 State Poll 미연결'), app), finish: async () => { await app.platform.extensions.invoke('client.dispose', () => {}, app); await finish(); } };
+    return { ...io, ...native, host, network, savedState, recoveryLeases, requests, results, listeners, poll: () => app.platform.extensions.invoke('state.poll', () => assert.fail('실제 State Poll 미연결'), app), finish: async () => { await app.platform.extensions.invoke('client.dispose', () => {}, app); await finish(); } };
 }
 // 실제 메뉴 Connect 선택/Host/Start와 OS ACK를 통해 자동 Poll의 Promise를 받는다.
 async function startFromMenu(s) {
@@ -148,10 +156,41 @@ test('제품 전투 저장 뒤 삭제 거래는 Native와 기록을 함께 지�
         assert.equal(fs.existsSync(file), true);
         assert.equal(readLanRecoveryCheckpoint(file).kind, 'Ordinary');
         assert.notEqual(s.network.existingLanRecovery(), null);
+        const lease = s.recoveryLeases.at(-1), hooks = lease.hooks({ fileNames: new RawFileName(), device: s.savedState, currentFort: () => app._clientFort.currentBytes() }).hooks;
+        assert.equal(lease.retired, false);
+        const remove = s.host.savedState.remove.bind(s.host.savedState); // 삭제 장치 진입 시점에도 이미 게시 권한이 닫혔는지 본다.
+        s.host.savedState.remove = () => { assert.equal(lease.retired, true); return remove(); };
         const result = s.network.deleteSavedStateCheckpoint(new RawFileName(), s.host.savedState);
         assert.equal(result, 0);
         assert.deepEqual([file, file + '.lan', file + '.lan.next', file + '.lan.prev'].filter((name) => fs.existsSync(name)), []);
+        observeSavedStateWrite(hooks, () => { hooks.open(2, 1); hooks.write(nativeImage(), -1); hooks.close(); });
+        assert.equal(lease.refresh(), false);
+        assert.deepEqual(artifacts(file), []); // 삭제 전 빌린 callback도 Native·기록 파일을 다시 만들 수 없다.
     } catch (error) { failure = error; }
     finally { try { await s.finish(); } catch (error) { cleanupFailure = error; } }
     if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;
 });
+
+// 실제 일반 World의 State 정리와 앱 종료가 MOD 종료 뒤 lease를 닫는지 각각 관찰한다.
+for (const mode of ['state', 'world', 'client']) {
+    test(`제품 ${mode} 반납은 MOD 종료 뒤 실제 lease의 늦은 게시를 거부한다`, { timeout: 180000 }, async t => {
+        const s = scene(t), app = s.app;
+        try {
+            app._state = AppState.MAIN_MENU;
+            await startFromMenu(s);
+            const lease = s.recoveryLeases.at(-1), calls = [], retire = lease.retire.bind(lease), end = app._mods.end.bind(app._mods);
+            const hooks = lease.hooks({ fileNames: new RawFileName(), device: s.savedState, currentFort: () => app._clientFort.currentBytes() }).hooks;
+            lease.retire = () => { calls.push('retire'); retire(); };
+            app._mods.end = (...args) => { calls.push('end'); return end(...args); };
+            if (mode === 'state') cleanupNetstormStateWorld(app, 0);
+            else if (mode === 'world') app._releaseCampaignWorld();
+            else await s.finish();
+            assert.equal(lease.retired, true);
+            assert.ok(calls.indexOf('end') < calls.indexOf('retire'));
+            const before = artifacts(s.savedState.path());
+            observeSavedStateWrite(hooks, () => { hooks.open(2, 1); hooks.write(nativeImage(), -1); hooks.close(); });
+            assert.deepEqual(artifacts(s.savedState.path()), before);
+            assert.equal(lease.refresh(), false);
+        } finally { await s.finish(); }
+    });
+}

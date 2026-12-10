@@ -24,6 +24,15 @@ function session(extra = {}, fort = { sections: Array.from({ length: 35 }, () =>
     });
 }
 
+// 실제 Session의 명시 반납과 소멸은 같은 저장 lease를 닫고, 소멸 후에는 API 재사용을 거부한다.
+test('복구 lease는 전송 반납 전에 닫히며 반복 소멸은 다시 호출하지 않는다', () => {
+    const calls = [], s = session({ recoverySession: { retire: () => calls.push('retire') }, localLogin: { transport: { detachSession: () => calls.push('detach') } } });
+    s.retireRecovery(); assert.deepEqual(calls, ['retire']);
+    s.dispose(); assert.deepEqual(calls.slice(0, 3), ['retire', 'retire', 'detach']);
+    const count = calls.length; s.dispose(); assert.equal(calls.length, count);
+    assert.throws(() => s.retireRecovery(), /반납한 외곽/);
+});
+
 // 외곽의 공개 보기는 같은 장기 옵션·참여 상태이며 미션 설치를 가장하지 않는다.
 test('CampaignSession 공개 AI: 같은 옵션과 Load 전 관문', () => {
     const options = new Uint8Array(87), s = session({ missionOptions: options });

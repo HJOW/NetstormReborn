@@ -1714,6 +1714,7 @@ export class Netstorm {
     _releaseCampaignWorld() {
         this._closeModPanel(false);
         this._mods?.end('leave');
+        this._campaignWorld?.session().retireRecovery(); // 전체 World 반납도 MOD 종료 사건 뒤 저장 게시 권한을 닫는다.
         this._clearCampaignTutorialObjective();
         // World 가 없어도(State7 도중 실패 등) 이미 시작한 장면 음악은 메뉴 곡으로 되돌린다. (2026-11-20 WB04-E1119)
         this._endSceneMusic();
@@ -2619,6 +2620,7 @@ export class Netstorm {
         // 저장 검증과 늦은 쓰기를 먼저 취소한다. 비동기 종료는 World/Session 사본만 보유한다.
         this._modValidation?.abort(); this._modValidation = null;
         this._mods?.dispose().catch((error) => reportGameError('mod-dispose', error)); this._mods = null;
+        this._campaignWorld?.session().retireRecovery(); // MOD 최종 종료 뒤 실제 Session의 늦은 게시를 차단한다.
         // 진행 중인 로딩 결과가 정리 뒤에 상태를 바꾸지 못하게 세대를 올린다.
         this._loadGeneration += 1;
         this._stopFrameLoop();
@@ -3135,7 +3137,8 @@ export class Netstorm {
             // 설정/진행은 같은 동기 파일 저장 경계를 한 번 더 확인한다. 실패 시 모드 scope를 끝내지 않는다.
             if (this._settings && !this._settings.save()) throw new Error('종료 전에 설정을 저장하지 못했습니다.');
             if (this._progress && !this._progress.save()) throw new Error('종료 전에 진행 상황을 저장하지 못했습니다.');
-            mods?.end('destroy'); await mods?.whenIdle(); await mods?.store.whenIdle();
+            mods?.end('destroy'); this._campaignWorld?.session().retireRecovery();
+            await mods?.whenIdle(); await mods?.store.whenIdle();
             if (!alive()) return false;
             // 실제 호스트의 비동기 소켓/기록 정리가 끝나야 최종 OS 종료를 요청한다.
             await this.platform.extensions.invoke('client.prepareQuit', () => undefined, this);

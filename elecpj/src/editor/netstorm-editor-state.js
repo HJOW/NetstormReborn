@@ -346,7 +346,7 @@ export class NetstormEditorState {
         let network = null;
         try { network = this.#app.platform.extensions.invoke('network.client', () => null, this.#app); } catch { void 0; }
         if (network) return network.deleteSavedStateCheckpoint(fileNames, this.#savedState);
-        return deleteClientSavedState(fileNames, this.#savedState);
+        return deleteClientSavedState(fileNames, this.#savedState, { retireRecovery: () => this.#app._campaignWorld?.session().retireRecovery() });
     }
 
     // 같은 실제 편집 Session의 풀/프레임/공유 난수와 NotifySurface/+88만 빌려 전체 품질을 바꾼다. 파일 저장/재설치를 추가하지 않는다.
