@@ -1,5 +1,5 @@
 // L3 대조(Tutorial3): cpppj 오라클과 같은 입력 단계표(`tests/fixtures/cpppj/candidate-225553df/tutorial3-l3/steps.json`)를 고정 시각 웹에 적용해 체크포인트의 논리 화면과 Session 덤프를 비교한다.
-// 적용·비교 본문은 `e2e/l3-common.js` 이다(Tutorial1·2 와 같은 입력 프레임 규칙). Tutorial3 은 Capture The Priest(골렘·다리로 간헐천·적 섬 잇기·발사기·제너레이터·적 사제 포획)이며, 단계 A~B~C~D~E~F~G~H(미션 완료 'Mission Accomplished!') 전 구간을 대조한다. (2026-11-24 WB04-E1309~E1333 확장)
+// 적용·비교 본문은 `e2e/l3-common.js` 이다(Tutorial1·2 와 같은 입력 프레임 규칙). Tutorial3은 원본 전 구간 자료를 보존하되 실제 재생은 A~E3000의 건설·생산까지만 대조한다. 적 섬 발사기 배치·공격·포획·승리 suffix는 사용자 직접 확인 범위다. (2026-11-24 WB04-E1309~E1333 확장)
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,6 +7,13 @@ const { oracleFolder, loadOracle, runL3 } = require('./l3-common');
 
 // 오라클 폴더이다.
 const ORACLE = oracleFolder('tutorial3-l3');
+
+// E1336의 마나 그림 보충/별칭 교정으로 바뀌는 안내·생산 메뉴만 사각형과 정확한 픽셀 수로 구별한다.
+const SCREEN_REGIONS = {
+  a160: [{ rect: [334, 262, 777, 507], pixels: 13359, reason: 'E1336 자원 안내의 마나 그림 별칭 교정·줄 배치' }],
+  c2224: [{ rect: [678, 302, 902, 406], pixels: 7402, reason: 'E1336 발사기 생산 슬롯 그림 보충·팝업 폭' }],
+  d2384: [{ rect: [678, 302, 885, 406], pixels: 5631, reason: 'E1336 제네레이터 생산 슬롯 그림 보충·팝업 폭' }],
+};
 
 // 덤프와 화면 체크포인트 목록이다(a100~f3460 + f3620 두 번째 발사기·g4160 단계 G 안내 창·g4185 Drop Storm Crystal 메뉴·g5120 골렘 다리 이동·g5140 골렘 선택·h6200 미션 완료). (2026-11-24 WB04-E1333)
 const EXPECTED_FILES = [
@@ -30,37 +37,28 @@ const EXPECTED_SNAPSHOTS = [
   'f3620', 'g4160', 'g4185', 'g5120', 'g5140', 'h6200',
 ];
 
-test('L3 Tutorial3: 단계 A→B→C→D~E→F~H(적 사제 무력화·골렘 Drop Storm Crystal·포획·Mission Accomplished! 및 Tutorial4 해제)의 체크포인트 화면과 덤프가 cpppj 와 같다', async ({ browser }) => {
+// 적 섬 무기 배치3150 이후의 공격/포획·승리는 실행하지 않고 원본 자료는 읽기 전용으로 확인한다.
+test('L3 Tutorial3: 단계 A~E3000 건설·생산 허용 구간의 화면과 덤프가 cpppj와 같다', async ({ browser }) => {
   test.setTimeout(900000);
   const { plan } = loadOracle(ORACLE);
   expect(plan.mission).toBe('Tutorial3');
-  // 단계표의 체크포인트 이름마다 오라클의 덤프·화면 파일이 있어야 한다.
+  // 원래 전체 자료의 누락을 검사하되 후반 입력을 게임으로 보내지 않는다.
   for (const file of EXPECTED_FILES) expect(fs.existsSync(path.join(ORACLE, file)), file).toBe(true);
   expect(plan.steps.filter(([, op]) => op === 'session-dump').map(([, , label]) => label)).toEqual(EXPECTED_DUMPS);
   expect(plan.steps.filter(([, op]) => op === 'snapshot').map(([, , label]) => label)).toEqual(EXPECTED_SNAPSHOTS);
-  // h6200 체크포인트에서 진행 저장(DoneTutorial3=1)과 다음 튜토리얼(Tutorial4) 해제·전환을 함께 확인한다. (2026-11-24 WB04-E1333)
-  let progressedToNext = false;
-  await runL3({
-    browser, plan, oracleDir: ORACLE,
+  // 에너지 연결까지의 입력만 전달한다. 사제 포획/승리나 다음 튜토리얼 해제 판정은 조회하지 않는다.
+  const allowedPlan = { ...plan, steps: plan.steps.filter(([frame]) => frame <= 3000) };
+  await runL3({ browser, plan: allowedPlan, oracleDir: ORACLE, batchIdleFrames: true, screenRegions: SCREEN_REGIONS,
+    // 허용 구간이 포획/승리 진행 저장으로 넘어가지 않았는지만 읽는다.
     inspect: async (page, frame) => {
-      if (frame !== 6200) return;
-      const done = await page.evaluate(() => JSON.parse(localStorage.getItem('netstorm.progress') ?? '{}').values ?? {});
-      expect(String(done.DoneTutorial3 ?? done.donetutorial3 ?? '')).toBe('1');
-      const nextBtn = await page.evaluate(() => {
-        const app = window.netstorm, dlg = app._mainMenu?.dialog, btn = dlg?.buttons?.[1];
-        if (!btn) return null;
-        const point = app._mainMenu.controlPoint(btn.label), rect = app.canvas.getBoundingClientRect();
-        return point ? { label: btn.label, x: rect.left + point.x * rect.width / app._layout.logicalWidth, y: rect.top + point.y * rect.height / app._layout.logicalHeight } : null;
+      if (frame !== 3000) return;
+      // 현재 튜토리얼의 완료 키가 승리 값1인지 나타내는 조회 결과다.
+      const completed = await page.evaluate(() => {
+        // 이 브라우저 문서의 진행 저장에서 현재 키/값 사본만 읽는다.
+        const values = JSON.parse(localStorage.getItem('netstorm.progress') ?? '{}').values ?? {};
+        return String(values.DoneTutorial3 ?? values.donetutorial3 ?? '') === '1';
       });
-      expect(nextBtn?.label).toBe('Next Tutorial');
-      await page.mouse.click(nextBtn.x, nextBtn.y, { delay: 60 });
-      for (let tick = 0; tick < 120; tick += 1) {
-        const ready = await page.evaluate(() => window.netstorm._lastCampaignMission?.name === 'Tutorial4' && Boolean(window.netstorm._campaignWorld) && Boolean(window.netstorm._clientGuide?.current()));
-        if (ready) { progressedToNext = true; break; }
-        await page.evaluate(() => window.netstorm.stepFixedFrames(1));
-      }
-      expect(await page.evaluate(() => window.netstorm._lastCampaignMission?.name)).toBe('Tutorial4');
+      expect(completed).toBe(false);
     },
   });
-  expect(progressedToNext).toBe(true);
 });

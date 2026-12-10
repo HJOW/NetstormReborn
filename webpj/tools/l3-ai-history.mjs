@@ -1,5 +1,5 @@
-// 현재 자산/입력 환경에서 지정 커밋의 모든 웹 JS를 읽기 전용으로 제공해 AI L3의 첫 깨짐을 조사한다.
-// 사용: node webpj/tools/l3-ai-history.mjs <커밋> <출력 폴더> [마지막 프레임=1000] [ai-only|full] [대기 오라클 폴더]. ai-only는 현재 엔진에서 AI5모듈만 역사 버전으로 바꾼 비교다. 실제 실행 확인 규칙을 적용한다.
+// 현재 자산/입력 환경에서 지정 커밋의 모든 웹 JS를 읽기 전용으로 제공해 AI·허용 대기/튜토리얼 L3의 첫 깨짐을 조사한다.
+// 사용: node webpj/tools/l3-ai-history.mjs <커밋> <출력 폴더> [마지막 프레임=1000] [ai-only|full] [허용 오라클 폴더]. ai-only는 현재 엔진에서 AI5모듈만 역사 버전으로 바꾼 비교다. 실제 실행 확인 규칙을 적용한다.
 /* global window */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,19 +19,26 @@ const output = path.resolve(process.argv[3]);
 const last = Number(process.argv[4] ?? 1000);
 // 원인 격리 때만 현재 엔진 위에 다섯 AI 정책 모듈의 원문을 얹는다.
 const aiOnly = process.argv[5] === 'ai-only';
-// 폴더를 지정한 대기 비교는 아군 AI를 켜지 않고 기존 단계표/표시 시점을 사용한다.
+// 튜토리얼은 공격/포획·희생·승리 입력을 시작하기 전의 감사된 최대 프레임까지만 허용한다.
+const TUTORIAL_LIMITS = new Map([['tutorial2-l3', 4900], ['tutorial3-l3', 3000], ['tutorial6-crossbow-build-l3', 6100], ['tutorial6-crossbow-production-l3', 5600]]);
+// 폴더를 지정한 대기/튜토리얼 비교는 아군 AI를 켜지 않고 기존 단계표/표시 시점을 사용한다.
 const oracleName = process.argv[6] ?? null;
-if (oracleName !== null && !/^campaign[1-3]-[1-6]-wait-l3$/u.test(oracleName)) throw new RangeError('역사 비교의 추가 경로는 캠페인 대기 오라클만 허용한다.');
+if (oracleName !== null && !/^campaign[1-3]-[1-6]-wait-l3$/u.test(oracleName) && !TUTORIAL_LIMITS.has(oracleName)) throw new RangeError('역사 비교의 추가 경로는 감사된 대기/튜토리얼 오라클만 허용한다.');
+// 이름 검증 뒤의 최대 범위를 먼저 확정하여 브라우저 생성 전에 금지 구간을 거부한다.
+const safeThrough = oracleName === null ? 12000 : TUTORIAL_LIMITS.get(oracleName) ?? 1200;
 const base = aiOnly ? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim() : revision;
 const aiFiles = ['raw-ai-collectors.js', 'raw-ai-preparation.js', 'raw-campaign-session-ai-production.js', 'raw-campaign-session-ai-world.js', 'raw-ai-drop-actions.js'];
-if (!Number.isInteger(last) || last < 1000 || last > 12000) throw new RangeError('AI 역사 재생은1000~12000프레임이다.');
+if (!Number.isInteger(last) || last < 100 || last > safeThrough) throw new RangeError(`역사 재생은100~${safeThrough}프레임의 허용 구간이다.`);
 const require = createRequire(path.join(root, 'webpj/package.json'));
 const { chromium } = require('playwright');
 const { runL3 } = require('./e2e/l3-common.js');
 const { installAllyAi } = require('./e2e/ally-ai-test-control.js');
 const oracle = oracleName === null ? path.join(root, 'webpj/tests/fixtures/cpppj/product-1370-ai/campaign1-1-ai-l3') : path.join(root, 'webpj/tests/fixtures/cpppj/candidate-225553df', oracleName);
 const plan = JSON.parse(fs.readFileSync(path.join(oracle, 'steps.json'), 'utf8'));
+// 제외한 원본 단계 수를 기록하고 금지 suffix를 실제 runL3에 전달하지 않는다.
+const excludedSteps = plan.steps.filter(([frame]) => frame > last).length;
 plan.steps = plan.steps.filter(([frame]) => frame <= last);
+if (!plan.steps.some(([, op]) => op === 'snapshot' || op === 'session-dump')) throw new RangeError('허용 범위에 실제 비교 체크포인트가 없다.');
 fs.mkdirSync(output, { recursive: true });
 
 // 한 cat-file 프로세스로 원문을 읽어 HTTP 요청마다 Git을 실행하지 않는다.
@@ -47,7 +54,7 @@ for (const name of files) {
     sources.set('/' + name.slice('webpj/www/'.length), body);
     provenance.push({ name, sha256: createHash('sha256').update(body).digest('hex') });
 }
-const report = { revision, base, aiOnly, oracleName, last, sourceFiles: sources.size, missing: [], checkpoints: [], errors: [], dataPolicy: aiOnly ? '현재 엔진 JS에서 AI5모듈만 지정 역사 커밋으로 제공하며 data/debug.html은 공통이다.' : '현재 data/와 debug.html을 공통 입력으로 사용하고 모든 JS는 지정 커밋에서 제공한다.' };
+const report = { revision, base, aiOnly, oracleName, last, safeThrough, excludedSteps, sourceFiles: sources.size, missing: [], checkpoints: [], errors: [], dataPolicy: aiOnly ? '현재 엔진 JS에서 AI5모듈만 지정 역사 커밋으로 제공하며 data/debug.html은 공통이다.' : '현재 data/와 debug.html을 공통 입력으로 사용하고 모든 JS는 지정 커밋에서 제공한다.' };
 // 소유한 서버와 브라우저만 닫는다.
 let browser, server;
 try {
