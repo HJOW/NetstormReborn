@@ -441,6 +441,48 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("이동 시작 미연결", error.Message);
     }
 
+    /// <summary>이동 프로세스가 없는 운반자의 목표 조회는 실제 경로 TargetA/B 조회를 거쳐 멈춘다.</summary>
+    /// <remarks>2026-12-10 1.981에서 R6-live4c14 목표 조회 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2958행의 AiCarrierTargets와 2973행의 carriers targets 조립이다.
+    /// 경로 Form이 있으나 프로세스가 없으면 원문처럼 미연결에서 멈춘다.</remarks>
+    [Fact]
+    public void CarriersTargetsWithoutProcessStopsAtLookup()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        uint brain = PrepareBrain(session, 2);
+        int flying = FindCarrierType(types, 0x20000u, 0x200000u);
+        Assert.True(flying >= 0 && flying <= 255);
+        int carrier = EmptySlot(session, unchecked((byte)flying));
+        int child = EmptySlot(session, 42);
+        BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(carrier).Slice(6, 2), unchecked((ushort)child));
+        WriteBrainList(session, brain, 0x2dc, [unchecked((uint)carrier)]);
+        int temple = EmptySlot(session, 1);
+        Put(session.AiBrainMemory.Bytes(brain), 0x294, unchecked((uint)temple));
+        Put(session.AiBrainMemory.Bytes(brain), 0x298, 0u);
+        session.ProcessTime.Value = 10;
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiCarriers(2));
+        Assert.Contains("이동 프로세스", error.Message);
+    }
+
+    /// <summary>사라진 운반자의 통지는 실제 경로 TargetA/B 조회에서 빈 쌍으로 조용히 끝난다.</summary>
+    /// <remarks>2026-12-10 1.981에서 R6-live4c14 목표 조회 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2841행의 objects carrierTargets 조립이다.
+    /// 경로 Form이 없으면 원문처럼 0/0을 돌려주고 생성 로그 뒤에 진단이 남지 않는다.</remarks>
+    [Fact]
+    public void NoticesRemovalLooksUpRealCarrierTargets()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        uint brain = PrepareBrain(session, 2);
+        int flying = FindCarrierType(types, 0x20000u, 0x200000u);
+        Assert.True(flying >= 0 && flying <= 255);
+        int carrier = EmptySlot(session, unchecked((byte)flying));
+        Put(session.PlayerRecords, 2 * 180 + 0xb0, brain);
+        session.AiObjects.Notice(2, carrier, false);
+        Assert.Single(session.AiRuntimeLogs);
+        Assert.Contains(":Built:", session.AiRuntimeLogs[0]);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
     /// <summary>brain이 없으면 사제 행동은 거짓으로 돌아가고 범위 밖 owner를 거부한다.</summary>
     [Fact]
     public void PriestsWithoutBrainPreserveRandomAndRejectInvalidOwner()

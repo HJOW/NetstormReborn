@@ -9,8 +9,31 @@ public sealed partial class HostSession
     /// <summary>같은 실제 본체·풀·권한·기하·헤더에 이동 본체를 빌린다.</summary>
     private RawAiMovement? _aiMovement;
 
+    /// <summary>같은 실제 이동 TYPE 선택을 통지·운반 목표 조회와 공유한다. 조립 전에는 null이다.</summary>
+    private RawMovementProcessTypes? _aiMovementTypes;
+
     /// <summary>조립한 이동 본체를 빌려준다. 조립 전에는 명시 오류다.</summary>
     public RawAiMovement AiMovement => _aiMovement ?? throw new InvalidOperationException("AI 이동 미연결");
+
+    /// <summary>같은 현재 경로 TargetA/B를 행동과 공유한다. 없으면 0/0이다.</summary>
+    /// <param name="sid">조회할 운반자 SID 값이다.</param>
+    /// <returns>현재 이동 프로세스의 두 대상이며 없으면 0/0이다.</returns>
+    /// <remarks>2026-12-10 1.981에서 R6-live4c14 통지·운반 목표 조회 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2958행의 AiCarrierTargets다.
+    /// 같은 공유 사제 선택·내용물 조회·프로세스 Host를 쓰며 원본처럼 2원소로 돌려준다.</remarks>
+    private uint[] AiCarrierTargets(int sid)
+    {
+        IReadOnlyList<OriginalTypeRecord> types = _terrainPopTypes ?? throw new InvalidOperationException("AI 이동 목표 조회 TYPE 미연결");
+        uint kind = RawMovementProcessTypes.Select(Pool.Edition, types, _aiMovementTypes ?? throw new InvalidOperationException("AI 이동 목표 조회 이동 선택 미연결"), Pool.Slot(sid)[RawSidPool.TypeOffset]);
+        int form = new RawContainedLookup(Pool, DestroyWorldObject).Find(sid, kind);
+        if (form == 0)
+        {
+            return new uint[] { 0u, 0u };
+        }
+
+        var path = PlayerProcesses.FromForm(form) as RawPathProcess ?? throw new InvalidOperationException("AI 현재 이동 프로세스 미연결");
+        return new uint[] { path.Runtime.TargetA, path.Runtime.TargetB };
+    }
 
     /// <summary>같은 실제 이동 TYPE·종속 조회·발자국·거리·로그에 이동 본체를 연결한다.</summary>
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
@@ -30,6 +53,7 @@ public sealed partial class HostSession
         ArgumentNullException.ThrowIfNull(types);
         RawSquidNeighbors neighbors = _islandNeighbors ?? throw new InvalidOperationException("AI 이동 이웃 미연결");
         var movementTypes = new RawMovementProcessTypes(GameAux.PriestTypeBox, GameAux);
+        _aiMovementTypes = movementTypes;
         var board = new RawBoardTarget(new BoardTargetState());
         var packet = new CarrierMoveState();
         _aiMovement = new RawAiMovement(AiBrainMemory, Pool, () => Gameplay.Authority.Boss, board, packet,

@@ -21,7 +21,8 @@ public sealed partial class HostSession
     /// 2026-12-10 1.972에서 R6-live4c6 자원 선택 결선으로 비행 조회·포획 등록·수집·재분류를 실제 자원 선택에 연결했다.
     /// 2026-12-10 1.975에서 R6-live4c8 이동 결선으로 경로 조회·귀환·정지를 실제 이동에 연결했다.
     /// 2026-12-10 1.976에서 R6-live4c9 참여 상태 결선으로 참여 상태를 실제 적 사제 판정에 연결했다. 좌표·대상 이동과 carrierDrop의 실제 하위는 R6에서 잇는다.
-    /// 2026-12-10 1.979에서 R6-live4c12 이동 결선으로 좌표·대상 이동을 실제 이동에 연결했다. carrierDrop의 실제 하위는 R6에서 잇는다.</remarks>
+    /// 2026-12-10 1.979에서 R6-live4c12 이동 결선으로 좌표·대상 이동을 실제 이동에 연결했다.
+    /// 2026-12-10 1.981에서 R6-live4c14 목표 조회 결선으로 이동 목표 조회를 실제 경로 TargetA/B에 연결했다. carrierDrop의 실제 하위는 R6에서 잇는다.</remarks>
     private void BuildAiCarriersDevice(IReadOnlyList<OriginalTypeRecord> types, Action<int, uint> destroy)
     {
         if (_aiCarriers is not null)
@@ -59,7 +60,7 @@ public sealed partial class HostSession
                 Target = (token, actor, target) => AiMovement.ToTarget(token, actor, target, 0),
                 Remember = (token, actor) => AiResourceChoice.RememberCaptureCarrier(token, actor),
                 Collect = (token, actor) => AiResourceChoice.CollectOrHome(token, actor),
-                Targets = _ => throw new InvalidOperationException("AI 운반 이동 목표 조회 미연결(R6)"),
+                Targets = carrier => AiCarrierTargets(carrier.Value),
                 Reclassify = token => AiResourceChoice.ReclassifyDisconnected(token),
                 Stop = actor => AiMovement.Stop(actor),
                 Assertion = (text, line) => _aiRuntimeDiagnostics.Add("carrier:" + text + ":" + line),

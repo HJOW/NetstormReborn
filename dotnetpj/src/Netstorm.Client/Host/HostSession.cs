@@ -3271,7 +3271,7 @@ public sealed partial class HostSession
             () => OwnerMode.Challenge,
             new AiObjectNoticeHooks
             {
-                CarrierTargets = _ => throw new InvalidOperationException("AI 통지 이동 목표 조회 미연결(R6)"),
+                CarrierTargets = sid => AiCarrierTargets(sid),
                 DistanceSquared = (first, second) =>
                 {
                     float[] source = AiFootCenter(first), target = AiFootCenter(unchecked((int)second));
