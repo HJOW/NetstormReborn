@@ -2584,7 +2584,7 @@ netstorm_apply_compiler_options(netstorm_send_money_tests)
 target_compile_definitions(netstorm_send_money_tests PRIVATE ${_netstorm_menu_session_definitions})
 
 # 저장 후보의 공급 소실과 기존 에너지/AI 배치 경계를 전체 레거시 재컴파일 없이 검사한다.
-add_executable(netstorm_ai_energy_report_tests FocusedTestMain.cpp AiDropActionsTests.cpp EnergySupplyTests.cpp)
+add_executable(netstorm_ai_energy_report_tests FocusedTestMain.cpp AiDropActionsTests.cpp EnergySupplyTests.cpp AiCollectorsTests.cpp)
 target_link_libraries(netstorm_ai_energy_report_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_ai_energy_report_tests)
 target_compile_definitions(netstorm_ai_energy_report_tests PRIVATE ${_netstorm_menu_session_definitions})

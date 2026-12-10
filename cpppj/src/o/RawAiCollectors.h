@@ -18,6 +18,7 @@ struct AiCollectorsHooks {
     std::function<std::int32_t(Sid)> maxHitPoints; //004adcb0의 현재 최대HP이며 실제HP는 호출 전에 저장한다.
     std::function<bool(std::uint32_t)> enemyAvailable; //00492280의 현재 Player flags22와 ownerState0이다.
     std::function<bool(const CanonPlacementQuery&)> mayPlace; //0049b510 전체이며 mode1/방향0/현재ownerBYTE를 전달한다.
+    std::function<bool(std::uint32_t,float,float,std::uint32_t)> hasEnergy; // 공간 허용 뒤 같은 TYPE/좌표/현재 owner의 실제 공급을 검사한다(D12 승인).
     std::function<void(std::uint32_t,std::uint32_t,float,float,std::uint32_t,std::uint32_t)> deploy; //004106e0 실제 생산 소비/건설이다.
     std::function<void(std::uint32_t,std::uint32_t,std::int32_t,std::int32_t)> log; //004105b0의 현재 Lay 형식/로그 종류 장치다.
     std::function<void()> dropSound; //로컬 owner일 때만004a9cb0 droppiece.wav를 재생한다.

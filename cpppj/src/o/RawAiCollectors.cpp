@@ -66,11 +66,14 @@ void RawAiCollectors::DeployWithNotice(std::uint32_t token,std::uint32_t type,fl
 }
 // 매 시도에 경계를 snapshot하고 y→x 순서로 두 원본 난수를 소비한다.
 void RawAiCollectors::PlaceInHome(std::uint32_t token,std::uint32_t type) const {
-    // 전체 MayPlace가 허용한 첫 후보만 배치하고 최대20회 뒤에는 아무 조각도 만들지 않는다.
+    // 공간과 실제 공급이 허용한 첫 후보만 배치하고 최대20회 뒤에는 아무 조각도 만들지 않는다.
     for (std::int32_t remaining=kAttempts;remaining!=0;--remaining) {
         const auto left=std::bit_cast<float>(Field(token,0x270)),top=std::bit_cast<float>(Field(token,0x274)),right=std::bit_cast<float>(Field(token,0x278)),bottom=std::bit_cast<float>(Field(token,0x27c));
         const auto y=static_cast<float>(static_cast<double>(Signed(random_.Next(Truncate(static_cast<double>(bottom)-top))))+top);const auto x=static_cast<float>(static_cast<double>(Signed(random_.Next(Truncate(static_cast<double>(right)-left))))+left);const CanonPlacementQuery query{type,0,x,y,0,Field(token,0x260)&255U,1};static_cast<void>(Type(type));
-        if (Need(hooks_.mayPlace,"AI 수집자 전체 MayPlace 미연결")(query)) { DeployWithNotice(token,type,x,y,0,0);return; }
+        if (!Need(hooks_.mayPlace,"AI 수집자 전체 MayPlace 미연결")(query)) continue;
+        // 원본00415920과의 승인된 차이: 공급 부족 후보는 배치/비용/통지 없이 다음 난수 후보로 넘긴다.
+        if (!Need(hooks_.hasEnergy,"AI 수집자 실제 에너지 검사 미연결")(type,x,y,Field(token,0x260))) continue;
+        DeployWithNotice(token,type,x,y,0,0);return;
     }
 }
 // 원본 취약 사제용 비행 수집자 경로는 일반 비용/대기 조각 판정을 추가로 적용하지 않는다.

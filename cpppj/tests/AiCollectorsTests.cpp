@@ -1,5 +1,6 @@
 // 원본 수집자 선택의 단락 평가·난수 소비·후보/현재 입력을 합성으로 검사한다. 작성·컴파일만 한다.
 #include "o/RawAiCollectors.h"
+#include "o/RawEnergySupply.h"
 #include "RawSceneSupport.h"
 #include <limits>
 #include <tuple>
@@ -22,6 +23,7 @@ struct CollectorsInput {
         Field(0x260,2);Field(0x264,3);Field(0x294,100);Field(0x298,7);Field(0x2a0,priest.value);Field(0x388,1);Field(0x284,memory.Allocate(8));Field(0x28c,1);Put(memory.Bytes(Field(0x284)),0,133);Put(memory.Bytes(Field(0x284)),4,134);Field(0x2dc,memory.Allocate(8));Field(0x228,std::bit_cast<std::uint32_t>(2.25F));Bounds(16,32,80,96);
         hooks.product=[this](auto brain,auto type) { CHECK(brain==token);productQueries.push_back(type);const auto found=products.find(type);return found==products.end() ? Sid{} : found->second; };hooks.canAfford=[this](auto brain,auto type) { CHECK(brain==token);affordQueries.push_back(type);return affordable; };hooks.maxHitPoints=[this](Sid sid) { CHECK(sid==priest);++hpQueries;return 100; };hooks.enemyAvailable=[this](auto owner) { CHECK(owner==3);++enemyQueries;return true; };
         hooks.mayPlace=[this](const auto& query) { candidates.push_back(query);return candidates.size()>failures; };hooks.deploy=[this](auto brain,auto type,float x,float y,auto argument,auto direction) { CHECK(brain==token);deployed.emplace_back(type,x,y,argument,direction); };hooks.log=[this](auto brain,auto type,auto x,auto y) { CHECK(brain==token);logs.emplace_back(type,x,y); };hooks.dropSound=[this] { ++sounds; };
+        hooks.hasEnergy=[](auto,float,float,auto) { return true; }; // 기존 원문 대조 사례는 충분한 공급이라는 명시 입력을 유지한다.
     }
     // 실제 할당 슬롯을 명시0 입력으로 준비한다.
     Sid New() { const auto sid=pool.Allocate(2);auto raw=pool.AllocatedBytes(sid);std::fill(raw.begin(),raw.end(),std::uint8_t{});return sid; }
@@ -71,6 +73,43 @@ TEST_CASE(AiCollectors_AttemptLimitAndCurrentBoundsSnapshot) {
 // 배치 하위 뒤 현재 rate/시각, 로그 뒤 현재 로컬 소유자를 다시 읽는다.
 TEST_CASE(AiCollectors_DeploymentNoticeAndLocalSoundUseCurrentValues) {
     CollectorsInput input;input.Field(0xb00,1);input.hooks.deploy=[&](auto brain,auto type,float x,float y,auto argument,auto direction) { CHECK(brain==input.token);input.deployed.emplace_back(type,x,y,argument,direction);input.now+=3;input.Field(0x228,std::bit_cast<std::uint32_t>(4.25F)); };input.hooks.log=[&](auto brain,auto type,auto x,auto y) { CHECK(brain==input.token);input.logs.emplace_back(type,x,y);input.localOwner=2; };input.Make().DeployWithNotice(input.token,133,-4.5F,7.75F,9,11);CHECK((input.logs==std::vector<std::tuple<std::uint32_t,std::int32_t,std::int32_t>>({{133,-4,7}}) && input.Time(0x5a8)==input.now+4.25 && input.Time(0x5b0)==input.now+5.25 && input.sounds==1));
+}
+// 에너지가 부족한 첫 위치를 건너뛰고 같은 TYPE/현재 좌표·owner로 충분한 다음 후보를 배치한다.
+TEST_CASE(AiCollectors_EnergyRejectsThenTriesNextCandidate) {
+    CollectorsInput input;std::size_t checks{};GameRandom expected{100}; // 두 후보의 y→x 난수 네 번만 소비해야 한다.
+    for (int index=0;index<4;++index) static_cast<void>(expected.Next(64)); // 후보 거부는 별도 난수를 추가하지 않는다.
+    input.hooks.mayPlace=[&](const auto& query) { input.candidates.push_back(query);input.Field(0x260,3);return true; }; // 공간 검사 뒤 현재 owner를 다시 읽는지 확인한다.
+    input.hooks.hasEnergy=[&](auto type,float x,float y,auto owner) { CHECK(type==134 && owner==3 && x==input.candidates.back().x && y==input.candidates.back().y);return ++checks==2; }; // 두 번째 후보만 공급이 충분한 입력이다.
+    input.Make().PlaceInHome(input.token,134);
+    CHECK(checks==2 && input.candidates.size()==2 && input.deployed.size()==1 && input.random.State()==expected.State());
+    if (!input.deployed.empty()) CHECK(std::get<1>(input.deployed[0])==input.candidates[1].x && std::get<2>(input.deployed[0])==input.candidates[1].y);
+}
+// 모든 후보에 공급이 없으면20회/난수40회만 소비하며 비용을 유발하는 배치와 통지·음향이 없다.
+TEST_CASE(AiCollectors_AllEnergyDeniedPreservesProductAndNotice) {
+    CollectorsInput input;std::size_t checks{};GameRandom expected{100};input.localOwner=2;input.Field(0xb00,1); // 로그와 로컬 음향도 관찰하는 명시 입력이다.
+    input.hooks.hasEnergy=[&](auto,float,float,auto) { ++checks;return false; }; // 공간은 통과하지만 에너지는 모두 부족하다.
+    for (int index=0;index<40;++index) static_cast<void>(expected.Next(64)); // 최대20후보의 원래 난수 소비를 계산한다.
+    input.Make().PlaceInHome(input.token,134);
+    CHECK(checks==20 && input.candidates.size()==20 && input.deployed.empty() && input.logs.empty() && !input.sounds && input.Time(0x5a8)==0 && input.Time(0x5b0)==0 && input.random.State()==expected.State());
+    CHECK(input.products.at(134)==input.flying && !input.pool.AllocatedBytes(input.flying)[21]);
+}
+// 공간이 거부한 후보에는 에너지 장치를 요구하지 않고, 통과한 후보의 누락은 명시 오류다.
+TEST_CASE(AiCollectors_EnergyDeviceOnlyRequiredAfterSpaceApproval) {
+    CollectorsInput blocked;blocked.failures=20;blocked.hooks.hasEnergy={};blocked.Make().PlaceInHome(blocked.token,134);CHECK(blocked.candidates.size()==20 && blocked.deployed.empty());
+    CollectorsInput missing;missing.hooks.hasEnergy={};CHECK(Throws([&] { missing.Make().PlaceInHome(missing.token,134); }));CHECK(missing.candidates.size()==1 && missing.deployed.empty() && !missing.Time(0x5a8));
+}
+// 같은 실제 에너지 몸체에서 공급 소실/복구와 무요구 TYPE 통과를 확인한다.
+TEST_CASE(AiCollectors_ActualEnergySourceLossAndRecovery) {
+    CollectorsInput input;input.Bounds(20,30,21,31);input.types[134].footX=1;input.types[134].footY=1;input.types[101].footX=1;input.types[101].footY=1;input.types[101].theme=0;
+    const auto source=input.New();auto raw=input.pool.AllocatedBytes(source);Put(raw,0,0x501ea0);raw[10]=101;raw[34]=2;Put(raw,14,std::bit_cast<std::uint32_t>(20.0F));Put(raw,18,std::bit_cast<std::uint32_t>(30.0F)); // 현재 윈드 공급원의 원문 필드 입력이다.
+    const auto second=input.New();auto other=input.pool.AllocatedBytes(second);std::copy(raw.begin(),raw.end(),other.begin()); // ws는 윈드 하나와 범용 하나를 따로 소비하므로 독립 공급원 두 개를 둔다.
+    SquidPostPopList sources{std::vector<std::uint32_t>{source.value,second.value},2},selected{std::vector<std::uint32_t>(30),0};std::array<std::uint32_t,81> allies{};std::int32_t limit{256};EnergySupplyState state;EnergySupplyHooks hooks; // 같은 실제 공급 장부/선택 목록이다.
+    hooks.providerEntry=EnergyProviderEntry;hooks.requirement=[](auto type) { return type==134 ? std::string("ws") : std::string{}; }; // 실제 소문자 요구와 표시용 대문자 소비 결과를 구별한다.
+    RawEnergySupply energy(input.pool,input.types,sources,selected,allies,limit,state,std::move(hooks));std::string text;
+    input.hooks.hasEnergy=[&](auto type,float x,float y,auto owner) { return energy.Evaluate(text,x,y,type,owner)!=0; }; // 실제 판정 결과만 전달한다.
+    CHECK(energy.Evaluate(text,20,30,134,2)!=0);sources.count=0;input.Make().PlaceInHome(input.token,134);CHECK(input.deployed.empty() && input.candidates.size()==20);
+    sources.count=2;input.Make().PlaceInHome(input.token,134);CHECK(input.deployed.size()==1 && selected.count==2);
+    sources.count=0;input.Make().PlaceInHome(input.token,133);CHECK(input.deployed.size()==2 && std::get<0>(input.deployed.back())==133);
 }
 // 정수 절반HP/목록 물리 범위·unordered 기한과 선택된 효과 누락을 확인한다.
 TEST_CASE(AiCollectors_PhysicalAndSelectedMissingContracts) {

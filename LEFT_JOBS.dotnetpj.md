@@ -305,7 +305,7 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 - **CP1458~1460 대조/사용자 결정(2026-12-10).** cpppj All은 영어/한국어 실제 메뉴·원본20관측에서 정상([1458](docs/exe/cpp-sendall-1458-20261210.md)). 원본에도 저장 후보 실행 직전 에너지 재검사가 없는 조건은 CP1459에서 확인했고, 사용자가 해당 재검사 추가를 승인했다([1459](docs/exe/cpp-ai-energy-1459-20261210.md)). `RawAiDropActions.cs`는 현재 MayPlace 뒤 Deploy를 바로 호출하므로 **DN-AIPOW-1 완료 기준에 CP1460의 최종 TYPE/좌표/owner 에너지 재검사, 부족 후보 거부/압축·다음 충분 후보 배치와 공급 소실/유지 회귀를 포함한다.** 아직 반영하지 않았으며 원래 맨 뒤 순서는 유지한다.
 
 - [ ] **DN-AIPOW-1 AI 에너지 조건 이식 확인.** CP·WB에서 판명된 AI 건설 에너지 조건(및 원본 동작 여부)을 DN AI 건설 탐색(R6 live 틱 이식 36곳의 건설 탐색·선택 부분) 이식 때 처음부터 반영하고, AI가 부족한 위치에 건설하지 않음을 집중 검사로 확인한다. 완료 기준: 해당 이식 단위의 검사에 에너지 부족 위치 거부 사례가 있다.
-- [ ] **DN-AIPOW-2 AI 수송 유닛의 에너지 검사(D12 승인 2026-12-10, 미착수).** `Netstorm.Core/Original/RawAiCollectors.cs`의 `PlaceInHome`에 [공통 계약 6절](docs/user-reports-sendall-ai-energy-20261210.md)을 구현하고 `HostSession.AiCollectors.cs`의 장치를 저장 후보 재검사와 같은 실제 에너지 판정에 결선한다. cpppj에는 아직 없으므로 CP-AIPOW-3과 같은 규칙을 쓴다. 완료 기준: 부족하면 다음 시도·20회 모두 부족하면 미생성·충분하면 기존과 같음·장치 누락 검사와 `RawAiCollectorsTests` 통과, PORT_MAP에 원본과의 의도적 차이 기록. 순서는 이 절의 다른 항목과 같다(착수 시점은 사용자 지시).
+- [ ] **DN-AIPOW-2 AI 수송 유닛의 에너지 검사(D12 승인 2026-12-10, 미착수).** `Netstorm.Core/Original/RawAiCollectors.cs`의 `PlaceInHome`에 [공통 계약 6절](docs/user-reports-sendall-ai-energy-20261210.md)을 구현하고 `HostSession.AiCollectors.cs`의 장치를 저장 후보 재검사와 같은 실제 에너지 판정에 결선한다. cpppj CP1461에 구현되었으므로 CP-AIPOW-3과 같은 규칙을 쓴다. 완료 기준: 부족하면 다음 시도·20회 모두 부족하면 미생성·충분하면 기존과 같음·장치 누락 검사와 `RawAiCollectorsTests` 통과, PORT_MAP에 원본과의 의도적 차이 기록. 순서는 이 절의 다른 항목과 같다(착수 시점은 사용자 지시). CPP는 CP1461 완료([근거](docs/exe/cpp-ai-collector-energy-1461-20261210.md)); 이 판본의 미착수 상태와 자체 검증 의무는 유지한다.
 
 ## 1. 단계별 작업과 완료 기준
 
