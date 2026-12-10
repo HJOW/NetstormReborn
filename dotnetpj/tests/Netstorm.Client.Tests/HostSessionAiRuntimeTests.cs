@@ -444,6 +444,34 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("Cast/Drop", error.Message);
     }
 
+    /// <summary>비서버 배치는 실제 커서 로컬 건설로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.996에서 R6-live4c29 로컬 배치 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2889행의 deployment localPlace 조립이다.
+    /// 서버가 아니면 실제 전개 뒤 같은 커서 로컬 건설 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void DeploymentPlaceDelegatesToRealCursorLocal()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        session.Gameplay.Authority.Server = false;
+        session.MissionPlayer.PlayerKnown = 1;
+        uint brain = PrepareBrain(session, 2);
+        int technology = EmptySlot(session, 1);
+        Put(session.PlayerRecords, 2 * 180 + 0x9c, unchecked((uint)technology));
+        int gun = -1;
+        for (int index = 0; index < types.Count; index++)
+        {
+            if ((types[index].Flags2 & 0x70000u) == 0 && (types[index].Flags2 & 0x4200u) == 0 && (types[index].Flags2 & 0x800u) == 0)
+            {
+                gun = index;
+                break;
+            }
+        }
+
+        Assert.True(gun >= 0 && gun <= 255);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiDeployment.Place(brain, unchecked((uint)gun), 50f, 50f, 0u, 2));
+        Assert.Contains("커서 로컬 건설", error.Message);
+    }
+
     /// <summary>범위 밖 소유자의 귀환 선택은 물리 SID 검사에서 멈춘다.</summary>
     /// <remarks>2026-12-10 1.994에서 R6-live4c27 접근 귀환 선택 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3860~3866행의 귀환 선택 조립이다.
