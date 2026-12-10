@@ -16,7 +16,7 @@ public sealed partial class HostSession
     /// <remarks>2026-12-10 1.972에서 R6-live4c6 자원 선택 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2966~2969행의 자원 선택 조립이다.
     /// 중심(실제 발 중심)·그래프(실제 그래프)·크리스털(실제 내용물 개수)·포획/끊김 로그(실제 로그)·진단(실제 진단)은 실제 장치에 잇고,
-    /// 좌표 이동·귀환의 실제 이동 본체는 R6 이동 결선에서 잇는다.</remarks>
+    /// 좌표 이동·귀환은 같은 실제 이동 본체에 잇는다.</remarks>
     private void BuildAiResourceChoiceDevice(IReadOnlyList<OriginalTypeRecord> types)
     {
         if (_aiResourceChoice is not null)
@@ -37,8 +37,8 @@ public sealed partial class HostSession
                 },
                 Graph = sid => graph.GraphFor(sid.Value),
                 Crystals = actor => RawContainedFinder.CountContained(Pool, contained, actor.Value, 0x20, GameAux.NuggetTypeBox.Value),
-                Target = (_, _, _) => throw new InvalidOperationException("AI 자원 목표 이동 미연결(R6): 이동 본체"),
-                Home = (_, _) => throw new InvalidOperationException("AI 자원 귀환 미연결(R6): 이동 본체"),
+                Target = (token, actor, target) => AiMovement.ToTarget(token, actor, target, 0),
+                Home = (token, actor) => AiMovement.Home(token, actor),
                 CaptureLog = (token, actor) =>
                 {
                     uint owner = System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(AiBrainMemory.Bytes(token).AsSpan(0x260, 4));

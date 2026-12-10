@@ -390,7 +390,7 @@ public sealed class HostSessionAiRuntimeTests
     /// <summary>포획 운반자의 대상 이동은 실제 이동 본체의 대상 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2972행의 carriers target 조립이다.
-    /// Boss 참에서는 희생 0 대상 이동이 접근 갈래에서 멈춘다.</remarks>
+    /// Boss 참에서는 희생 0 대상 이동이 접근 갈래 뒤 같은 경로 전역 미설치에서 멈춘다(1.990 이동 대상 결선, 1.991 갱신).</remarks>
     [Fact]
     public void CarriersTargetDelegatesToMovement()
     {
@@ -410,13 +410,13 @@ public sealed class HostSessionAiRuntimeTests
         session.PlayerRecords[2 * 180 + 0x50] |= 0x22;
         session.ProcessTime.Value = 10;
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiCarriers(2));
-        Assert.Contains("이동 대상 미연결", error.Message);
+        Assert.Contains("PathStartState", error.Message);
     }
 
     /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.
-    /// Boss 참에서는 좌표 이동이 시작 갈래에서 멈춘다.</remarks>
+    /// Boss 참에서는 좌표 이동이 같은 종류별 시작 앞에서 실제 경로 전역 미설치에서 멈춘다(1.990 이동 시작 결선, 1.991 갱신).</remarks>
     [Fact]
     public void CarriersPointDelegatesToMovement()
     {
@@ -438,7 +438,7 @@ public sealed class HostSessionAiRuntimeTests
         Put(session.AiBrainMemory.Bytes(brain), 0x2a4, unchecked((uint)dais));
         session.ProcessTime.Value = 10;
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiCarriers(2));
-        Assert.Contains("이동 시작 미연결", error.Message);
+        Assert.Contains("PathStartState", error.Message);
     }
 
     /// <summary>다리 전략 뇌를 준비한다. 전진·연장 갈래 진입용으로 추가했다.</summary>
@@ -643,6 +643,52 @@ public sealed class HostSessionAiRuntimeTests
         ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() => session.AiMovement.ToTarget(brain, new Sid(unchecked((ushort)priest)), new Sid(unchecked((ushort)dais)), 1));
         Assert.Contains("방향 프레임", error.Message);
     }
+
+    /// <summary>자원 귀환에서는 실제 이동 본체의 귀환을 호출한다.</summary>
+    /// <remarks>2026-12-10 1.991에서 R6-live4c24 자원 선택 이동 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2967행의 resources home 조립이다.
+    /// 검사 장면에는 경로 월드가 없으므로 실제 귀환·거리·대상 이동·접근 뒤 같은 경로 시작 앞에서 실제 경로 전역 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void ResourceHomeDelegatesToRealMovement()
+    {
+        (HostSession session, _) = BuildScene();
+        session.Gameplay.Authority.Boss = true;
+        uint brain = PrepareBrain(session, 2);
+        int actor = EmptySlot(session, 0);
+        BinaryPrimitives.WriteSingleLittleEndian(session.Pool.AllocatedBytes(actor).Slice(14, 4), 200f);
+        int temple = EmptySlot(session, 133);
+        Put(session.AiBrainMemory.Bytes(brain), 0x294, (uint)temple);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiResourceChoice.CollectOrHome(brain, new Sid(unchecked((ushort)actor))));
+        Assert.Contains("PathStartState", error.Message);
+    }
+
+    /// <summary>자원 수집에서는 실제 이동 본체의 대상 이동을 호출한다.</summary>
+    /// <remarks>2026-12-10 1.991에서 R6-live4c24 자원 선택 이동 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2967행의 resources target 조립이다.
+    /// 검사 장면에는 경로 월드가 없으므로 실제 수집·선택·대상 이동·접근 뒤 같은 경로 시작 앞에서 실제 경로 전역 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void ResourceTargetDelegatesToRealMovement()
+    {
+        (HostSession session, _) = BuildScene();
+        session.Gameplay.Authority.Boss = true;
+        uint brain = PrepareBrain(session, 2);
+        int actor = EmptySlot(session, 133);
+        int nugget = EmptySlot(session, 0);
+        BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(nugget).Slice(18, 2), unchecked((ushort)session.GameAux.NuggetTypeBox.Value));
+        session.Pool.AllocatedBytes(nugget)[20] |= 0x20;
+        BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(actor).Slice(6, 2), (ushort)nugget);
+        int temple = EmptySlot(session, 133);
+        Put(session.AiBrainMemory.Bytes(brain), 0x248, 0x10u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x294, (uint)temple);
+        int item = EmptySlot(session, 133);
+        uint list = session.AiBrainMemory.Allocate(4);
+        Put(session.AiBrainMemory.Bytes(list), 0, (uint)item);
+        Put(session.AiBrainMemory.Bytes(brain), 0x330, list);
+        Put(session.AiBrainMemory.Bytes(brain), 0x334, 1u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x338, 1u);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiResourceChoice.CollectOrHome(brain, new Sid(unchecked((ushort)actor))));
+        Assert.Contains("PathStartState", error.Message);
+    }
     /// <summary>총 표적 월드 없이 지상·장애물 본체 조회를 요구하면 미설치에서 멈춘다.</summary>
     /// <remarks>2026-12-10 1.989에서 R6-live4c22 지상·장애물 검색 세션 결선용으로 추가했다.
     /// 세션 결선 본체는 총 표적 월드 조립 때 처음 만들므로 그 전에는 같은 요구 게이트를 공유한다.</remarks>
@@ -750,7 +796,7 @@ public sealed class HostSessionAiRuntimeTests
     /// <summary>제단이 적을 품으면 사제 대상 이동은 희생 값을 살려 실제 이동 본체의 의식 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.980에서 R6-live4c13 사제 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3012~3013행의 priest 조립이다.
-    /// Boss 참에서는 희생 1 대상 이동이 의식 갈래에서 멈춘다.</remarks>
+    /// Boss 참에서는 희생 1 대상 이동이 실제 내용물 제거·의식 명령을 조용히 수행한다(1.990 이동 의식 결선, 1.991 갱신).</remarks>
     [Fact]
     public void PriestsTargetWithSacrificeDelegatesToSacrifice()
     {
@@ -762,14 +808,14 @@ public sealed class HostSessionAiRuntimeTests
         int priest = EmptySlot(session, unchecked((byte)framed));
         int dais = EmptySlot(session, unchecked((byte)healthy));
         PrepareDaisPriestBrain(session, 2, priest, dais, 0u);
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiPriest(2, unchecked((ushort)priest)));
-        Assert.Contains("이동 의식 미연결", error.Message);
+        Assert.True(session.ManageAiPriest(2, unchecked((ushort)priest)));
+        Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
     /// <summary>제단이 적을 품지 않으면 사제 대상 이동은 희생 0으로 실제 이동 본체의 접근 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.980에서 R6-live4c13 사제 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3012~3013행의 priest 조립이다.
-    /// Boss 참에서는 희생 0 대상 이동이 접근 갈래에서 멈춘다.</remarks>
+    /// Boss 참에서는 희생 0 대상 이동이 접근 갈래 뒤 같은 경로 전역 미설치에서 멈춘다(1.990 이동 대상 결선, 1.991 갱신).</remarks>
     [Fact]
     public void PriestsTargetWithoutSacrificeDelegatesToTarget()
     {
@@ -782,13 +828,13 @@ public sealed class HostSessionAiRuntimeTests
         int dais = EmptySlot(session, unchecked((byte)healthy));
         PrepareDaisPriestBrain(session, 2, priest, dais, 2u);
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiPriest(2, unchecked((ushort)priest)));
-        Assert.Contains("이동 대상 미연결", error.Message);
+        Assert.Contains("PathStartState", error.Message);
     }
 
     /// <summary>건설 선택이 굳으면 사제 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.980에서 R6-live4c13 사제 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3014행의 priest 조립이다.
-    /// Boss 참에서는 좌표 이동이 시작 갈래에서 멈춘다.</remarks>
+    /// Boss 참에서는 좌표 이동이 같은 종류별 시작 앞에서 실제 경로 전역 미설치에서 멈춘다(1.990 이동 시작 결선, 1.991 갱신).</remarks>
     [Fact]
     public void PriestsPointDelegatesToStart()
     {
@@ -808,7 +854,7 @@ public sealed class HostSessionAiRuntimeTests
         Put(session.AiBrainMemory.Bytes(brain), 0x580, BitConverter.SingleToUInt32Bits(100f));
         session.ProcessTime.Value = 10;
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiPriest(2, unchecked((ushort)priest)));
-        Assert.Contains("이동 시작 미연결", error.Message);
+        Assert.Contains("PathStartState", error.Message);
     }
 
     /// <summary>회수 요청은 실제 회수 명령을 거쳐 전송 패킷을 만든다.</summary>
@@ -872,36 +918,40 @@ public sealed class HostSessionAiRuntimeTests
     /// <summary>이동 본체는 서버 권한에서 좌표 이동을 실제 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.978에서 R6-live4c11 이동 월드 갈래 확인용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2960~2965행의 이동 조립이다.
-    /// Boss 참에서는 시작 갈래에서 멈춘다.</remarks>
+    /// Boss 참에서는 같은 종류별 시작 앞에서 실제 경로 전역 미설치에서 멈춘다(1.990 이동 시작 결선, 1.991 갱신).</remarks>
     [Fact]
     public void MovementToPointDelegatesToStart()
     {
         (HostSession session, _) = BuildScene();
         uint brain = PrepareBrain(session, 1);
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiMovement.ToPoint(brain, new Sid(7), new RawPathPoint(10f, 20f), 0));
-        Assert.Contains("이동 시작 미연결", error.Message);
+        Assert.Contains("PathStartState", error.Message);
     }
 
     /// <summary>이동 본체는 서버 권한에서 대상 이동을 실제 접근 갈래로 넘긴다.</summary>
-    /// <remarks>2026-12-10 1.978에서 R6-live4c11 이동 월드 갈래 확인용으로 추가했다.</remarks>
+    /// <remarks>2026-12-10 1.978에서 R6-live4c11 이동 월드 갈래 확인용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2960~2965행의 이동 조립이다.
+    /// Boss 참에서는 빈 대상 발자국이 실제 이웃 자산 범위에서 멈춘다(1.990 이동 대상 결선, 1.991 갱신).</remarks>
     [Fact]
     public void MovementToTargetWithoutSacrificeDelegatesToTarget()
     {
         (HostSession session, _) = BuildScene();
         uint brain = PrepareBrain(session, 1);
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiMovement.ToTarget(brain, new Sid(7), new Sid(9), 0));
-        Assert.Contains("이동 대상 미연결", error.Message);
+        ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() => session.AiMovement.ToTarget(brain, new Sid(7), new Sid(9), 0));
+        Assert.Contains("이웃 자산 타입", error.Message);
     }
 
     /// <summary>이동 본체는 서버 권한에서 희생 이동을 실제 의식 갈래로 넘긴다.</summary>
-    /// <remarks>2026-12-10 1.978에서 R6-live4c11 이동 월드 갈래 확인용으로 추가했다.</remarks>
+    /// <remarks>2026-12-10 1.978에서 R6-live4c11 이동 월드 갈래 확인용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2960~2965행의 이동 조립이다.
+    /// Boss 참에서는 빈 다이스 의식이 실제 Dais 본체의 방향 프레임 진단에서 멈춘다(1.990 이동 의식 결선, 1.991 갱신).</remarks>
     [Fact]
     public void MovementToTargetWithSacrificeDelegatesToSacrifice()
     {
         (HostSession session, _) = BuildScene();
         uint brain = PrepareBrain(session, 1);
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiMovement.ToTarget(brain, new Sid(7), new Sid(9), 1));
-        Assert.Contains("이동 의식 미연결", error.Message);
+        ArgumentOutOfRangeException error = Assert.Throws<ArgumentOutOfRangeException>(() => session.AiMovement.ToTarget(brain, new Sid(7), new Sid(9), 1));
+        Assert.Contains("방향 프레임", error.Message);
     }
 
     /// <summary>건설 선택은 실제 지갑과 신전 TYPE으로 다음 건설을 고른다.</summary>
