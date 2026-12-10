@@ -444,6 +444,49 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("Cast/Drop", error.Message);
     }
 
+    /// <summary>범위 밖 소유자의 귀환 선택은 물리 SID 검사에서 멈춘다.</summary>
+    /// <remarks>2026-12-10 1.994에서 R6-live4c27 접근 귀환 선택 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3860~3866행의 귀환 선택 조립이다.
+    /// 검사 장면에는 경로 월드가 없어도 소유자 범위 검사는 실제 본체에서 먼저 수행됨을 고정한다.</remarks>
+    [Fact]
+    public void CarrierChoiceRejectsOutOfRangeOwner()
+    {
+        (HostSession session, _) = BuildScene();
+        int parent = EmptySlot(session, 0);
+        session.Pool.AllocatedBytes(parent)[34] = 9;
+        Assert.Throws<ArgumentOutOfRangeException>(() => session.AiCarrierChoice.ChooseReturn(new Sid(unchecked((ushort)parent))));
+    }
+
+    /// <summary>후보가 없어도 이동 속성은 실제 경로 메타에서 읽는다.</summary>
+    /// <remarks>2026-12-10 1.994에서 R6-live4c27 접근 귀환 선택 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3860~3866행의 귀환 선택 조립이다.
+    /// 검사 장면에는 경로 월드가 없으므로 빈 목록도 실제 이동 속도 조회 앞에서 같은 경로 메타 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void CarrierChoiceReadsMovementThroughRealMetadata()
+    {
+        (HostSession session, _) = BuildScene();
+        int parent = EmptySlot(session, 0);
+        session.Pool.AllocatedBytes(parent)[34] = 2;
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiCarrierChoice.ChooseReturn(new Sid(unchecked((ushort)parent))));
+        Assert.Contains("BuildAiCarrierChoiceDevice", error.Message);
+    }
+
+    /// <summary>귀환점이 있으면 유효성 검사는 실제 도착 갈래로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.994에서 R6-live4c27 접근 귀환 선택 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3860~3866행의 귀환 선택 조립이다.
+    /// 검사 장면에는 경로 월드가 없으므로 실제 귀환점 뒤 같은 도착 갈래 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void CarrierChoiceValidatesHomeThroughRealArrival()
+    {
+        (HostSession session, _) = BuildScene();
+        int parent = EmptySlot(session, 0);
+        session.Pool.AllocatedBytes(parent)[34] = 2;
+        int home = EmptySlot(session, 1);
+        BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(2 * 0xb4 + 0x7c, 4), (uint)home);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiCarrierChoice.ChooseReturn(new Sid(unchecked((ushort)parent))));
+        Assert.Contains("PathCarrierArrival", error.Message);
+    }
+
     /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.

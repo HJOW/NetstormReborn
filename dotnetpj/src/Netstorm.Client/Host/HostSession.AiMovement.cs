@@ -17,6 +17,10 @@ public sealed partial class HostSession
     private RawCarrierTarget? _aiCarrierTarget;
     /// <summary>같은 실제 Dais 의식에 희생 요청 본체를 연결한다. 이동 장치 조립 전에는 null이다.</summary>
     private RawPriestSacrificeRequest? _aiSacrificeRequest;
+    /// <summary>같은 실제 귀환·간헐천 목록과 경로 시각에 귀환 선택 본체를 연결한다. 이동 장치 조립 전에는 null이다.</summary>
+    private RawCarrierChoice? _aiCarrierChoice;
+    /// <summary>귀환 선택의 현재 탐색 설정/타입/임시 metric을 이동 장치와 공유한다.</summary>
+    private readonly CarrierChoiceState _aiCarrierChoiceState = new();
 
     /// <summary>조립한 이동 본체를 빌려준다. 조립 전에는 명시 오류다.</summary>
     public RawAiMovement AiMovement => _aiMovement ?? throw new InvalidOperationException("AI 이동 미연결");
@@ -24,6 +28,8 @@ public sealed partial class HostSession
     public RawCarrierTarget AiCarrierTarget => _aiCarrierTarget ?? throw new InvalidOperationException("AI 운반 대상 미연결");
     /// <summary>같은 실제 이동 장치에 조립한 희생 요청 본체를 빌려준다. 이동 장치 조립 전에는 명시 오류다.</summary>
     public RawPriestSacrificeRequest AiSacrificeRequest => _aiSacrificeRequest ?? throw new InvalidOperationException("AI 희생 요청 미연결");
+    /// <summary>같은 실제 이동 장치에 조립한 귀환 선택 본체를 빌려준다. 이동 장치 조립 전에는 명시 오류다.</summary>
+    public RawCarrierChoice AiCarrierChoice => _aiCarrierChoice ?? throw new InvalidOperationException("AI 귀환 선택 미연결");
 
     /// <summary>같은 현재 경로 TargetA/B를 행동과 공유한다. 없으면 0/0이다.</summary>
     /// <param name="sid">조회할 운반자 SID 값이다.</param>
@@ -84,6 +90,7 @@ public sealed partial class HostSession
             });
         _aiCarrierTarget = BuildAiCarrierTargetDevice(types, neighbors, board);
         _aiSacrificeRequest = BuildAiSacrificeRequestDevice(destroy);
+        _aiCarrierChoice = BuildAiCarrierChoiceDevice(types, neighbors, board);
     }
     /// <summary>사용자 이동/대상 접근/AI가 같은 489080 종류별 실제 BFS/Host 시작을 공유한다.</summary>
     /// <param name="request">시작할 경로 요청이다.</param>
@@ -109,14 +116,14 @@ public sealed partial class HostSession
     /// <returns>조립한 운반 대상 본체다.</returns>
     /// <remarks>2026-12-10 1.990에서 R6-live4c23 이동 대상 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3870~3876행의 운반 대상 조립이다.
-    /// 발자국은 같은 실제 이웃에 잇고 시작은 같은 종류별 실제 시작에 잇는다. 귀환 선택은 귀환 선택 장치가 R6에서 이어지면 잇는다.</remarks>
+    /// 발자국은 같은 실제 이웃에 잇고 시작은 같은 종류별 실제 시작에 잇는다. 귀환 선택은 같은 실제 귀환 선택 본체에 잇는다.</remarks>
     private RawCarrierTarget BuildAiCarrierTargetDevice(IReadOnlyList<OriginalTypeRecord> types, RawSquidNeighbors neighbors, RawBoardTarget board)
     {
         var hooks = new CarrierTargetHooks
         {
             Footprint = sid => neighbors.Footprint(sid.Value),
             Start = request => StartAiMotionPath(request),
-            ChooseReturn = _ => throw new InvalidOperationException("AI 운반 귀환 선택 미연결(R6): 귀환 선택"),
+            ChooseReturn = parent => AiCarrierChoice.ChooseReturn(parent),
         };
         return new RawCarrierTarget(Pool, types, PlayerRecords, () => Gameplay.Authority.Boss, board, hooks);
     }
@@ -137,6 +144,34 @@ public sealed partial class HostSession
         };
         return new RawPriestSacrificeRequest(Pool, () => GameAux.NuggetTypeBox.Value, () => MissionPlayer.BattleOwner, hooks);
     }
+    /// <summary>같은 실제 이동 장치에 귀환 선택 본체를 연결한다.</summary>
+    /// <param name="types">같은 실제 TYPE 표다.</param>
+    /// <param name="neighbors">같은 실제 이웃 발자국이다.</param>
+    /// <param name="board">이동 본체와 공유하는 실제 접근점 기하다.</param>
+    /// <returns>조립한 귀환 선택 본체다.</returns>
+    /// <remarks>2026-12-10 1.994에서 R6-live4c27 접근 귀환 선택 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3860~3866행의 귀환 선택 조립이다.
+    /// 목록은 같은 실제 별도 신전·아웃포스트·간헐천 목록에 잇고 시각·진단은 같은 실제 장치를 읽는다.
+    /// 이동 속도·발자국·임시 탐색·유효성·그래프는 같은 실제 경로·이웃·도착·배치 앵커에 잇는다.</remarks>
+    private RawCarrierChoice BuildAiCarrierChoiceDevice(IReadOnlyList<OriginalTypeRecord> types, RawSquidNeighbors neighbors, RawBoardTarget board)
+    {
+        var hooks = new CarrierChoiceHooks
+        {
+            Movement = sid =>
+            {
+                RawPathStartType metadata = FixedPacketNeed(_pathEffects?.Metadata)(sid.Value);
+                return new RawPathPoint(metadata.Speed, metadata.TurningSpeed);
+            },
+            Footprint = sid => neighbors.Footprint(sid.Value),
+            Search = (temporary, mover, start, destination, flags) => { _ = SearchPathCandidate(temporary, mover.Value, start, destination, flags); },
+            ValidReturn = (parent, target) => PathCarrierArrival.ValidReturn(parent.Value, target.Value),
+            ValidGeyser = (parent, target) => PathCarrierArrival.ValidGeyser(parent.Value, target.Value),
+            GraphFor = sid => (_motionAnchor ?? throw new InvalidOperationException("AI 귀환 후보 그래프 미연결")).GraphFor(sid.Value),
+            Assertion = line => _aiRuntimeDiagnostics.Add("carrierchoice:" + line),
+        };
+        return new RawCarrierChoice(Pool, types, PlayerRecords, SidLists.Outposts, SidLists.Geysers, () => ProcessTime.Value, new RawCheckingFlag(() => AiChecking.Read()), board, _aiCarrierChoiceState, hooks);
+    }
+
     /// <summary>같은 세션의 실제 Dais 정기 본체를 빌려준다. Dais 정기 장치 연결 전에는 명시 오류다.</summary>
     private RawDaisRegular SessionDaisRegular => _daisRegular ?? throw new InvalidOperationException("실제 세션 Dais 정기 미연결");
     /// <summary>원문 4b26f0처럼 부모 종속 체인에서 WORD18 종류가 같은 항목을 순서대로 세어 제거한다.</summary>
