@@ -723,6 +723,39 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("이동 시작 미연결", error.Message);
     }
 
+    /// <summary>회수 요청은 실제 회수 명령을 거쳐 전송 패킷을 만든다.</summary>
+    /// <remarks>2026-12-10 1.984에서 R6-live4c17 회수 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3014행의 priest salvage 조립과
+    /// <c>src/client/RawCampaignSession.cpp</c> 5683행의 RequestSalvage다.
+    /// 사제 행동 경로의 회수 도달(대상 이동 본체 뒤)은 R6 후속에서 잇는다.</remarks>
+    [Fact]
+    public void SalvageRequestSendsPacket()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        var sent = new List<(int Target, byte[] Packet)>();
+        session.BuildSalvageCommandWorldDevices(types,
+            new SalvageCommandState
+            {
+                LocalOwner = () => 0u,
+                DenySalvage = () => 0,
+                Checking = null,
+                Mission = () => false,
+                Boss = () => true,
+                AltarType = () => session.GameAux.AltarTypeBox.Value,
+                DaisType = () => session.GameAux.DaisTypeBox.Value,
+                NuggetType = () => session.GameAux.NuggetTypeBox.Value,
+            },
+            new SalvageCommandHooks { Send = (target, packet) => sent.Add((target, packet.ToArray())) });
+        int sid = EmptySlot(session, 1);
+        session.RequestWorldSalvage(unchecked((uint)sid));
+        Assert.Single(sent);
+        Assert.Equal(9, sent[0].Target);
+        byte[] packet = sent[0].Packet;
+        Assert.Equal(new byte[] { 0x54, 1, 8, 0, (byte)sid, (byte)(sid >> 8), 0x20, 0 }, packet);
+        Assert.Empty(session.AiRuntimeLogs);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+    }
+
     /// <summary>이동 본체는 움직임 없는 운반자의 경로를 빈 SID로 돌려준다.</summary>
     /// <remarks>2026-12-10 1.975에서 R6-live4c8 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2960~2965행의 이동 조립이다.

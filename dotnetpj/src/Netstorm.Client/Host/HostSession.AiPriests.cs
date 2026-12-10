@@ -19,7 +19,8 @@ public sealed partial class HostSession
     /// 2026-12-10 1.972에서 R6-live4c6 자원 선택 결선으로 수집을 실제 자원 선택에 연결했다.
     /// 2026-12-10 1.974에서 R6-live4c7 거리 결선으로 거리를 실제 이웃 발자국에 연결했다.
     /// 2026-12-10 1.975에서 R6-live4c8 이동 결선으로 경로 조회·귀환을 실제 이동에 연결했다. 제단·회수 명령의 실제 하위는 R6에서 잇는다.
-    /// 2026-12-10 1.980에서 R6-live4c13 이동 결선으로 제단 조회·대상 이동·좌표 이동을 실제 제단 찾기와 이동 본체에 연결했다. 회수 명령의 실제 하위는 R6에서 잇는다.</remarks>
+    /// 2026-12-10 1.980에서 R6-live4c13 이동 결선으로 제단 조회·대상 이동·좌표 이동을 실제 제단 찾기와 이동 본체에 연결했다. 회수 명령의 실제 하위는 R6에서 잇는다.
+    /// 2026-12-10 1.984에서 R6-live4c17 회수 결선으로 회수 요청을 실제 회수 명령에 연결했다. 사제 행동 경로의 회수 도달은 이동 대상 본체 결선 뒤에 잇는다.</remarks>
     private void BuildAiPriestDevice(SquidProcessHost processes)
     {
         if (_aiPriests is not null)
@@ -54,7 +55,7 @@ public sealed partial class HostSession
                 Begin = (token, request) => AiBuildSearch.Initialize(token, request.Type, request.Bounds, request.Avoid, request.Owner),
                 Point = (token, actor, point) => AiMovement.ToPoint(token, actor, point, 0),
                 EnemyLowFunds = token => AiBuildChoice.EnemyLowFunds(token),
-                Salvage = _ => throw new InvalidOperationException("AI 사제 회수 요청 미연결(R6): 회수 명령"),
+                Salvage = target => RequestWorldSalvage(target.Value),
             });
     }
 
