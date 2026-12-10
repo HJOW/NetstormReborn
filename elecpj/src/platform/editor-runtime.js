@@ -77,6 +77,8 @@ export function createEditorExtensions(host) {
         'battle.finishConnection': app => states.get(app)?.state.finishLanConnection() ?? false,
         // 원본 00439b39: Kernel 뒤/시간 안내 앞의 전투 주기 재접속 저장이다. 전투 World에서만 실제 Session/Login 주기 저장을 예약한다. (2026-12-09 WB04-E1857)
         'battle.pollReconnectSave': app => states.get(app)?.state.pollBattleReconnectSave() ?? false,
+        // 같은 입력 뒤의 실제 LAN World만 감시한다. 조회 때문에 편집/파일 owner를 새로 만들지 않는다.
+        'battle.pollConnectionHealth': app => states.get(app)?.state.pollLanConnectionHealth() ?? false,
         // 실제 일반 대기의 Gump 기한은 공통 프레임의 원래 Idle 위치에서만 처리한다.
         'battle.idleWaiting': app => states.get(app)?.state.lanWaitingIdle() ?? false,
         // 최초 시작 제목은 기존 경로에 남기고 실제 Native42가 보유한 표시/캡처만 계속한다.

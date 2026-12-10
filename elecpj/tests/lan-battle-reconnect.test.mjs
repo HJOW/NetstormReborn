@@ -309,6 +309,9 @@ test('제품 일반 입력: StateReconnect는 저장 서버 첫 후보를 실제
         assert.equal(state.next[0], 7); assert.equal(state.next[33], 1); assert.ok(state.next[31] > 0);
         assert.equal(app._gameData.get('fort.mySubHandle'), 'GeneralOwner');
         assert.equal(peer.network.existingLanRecovery().rejected(), false);
+        app._clientConnectionActivity.autoRestart().value = 1; app._gameClock.captureFrame();
+        app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('수동 재접속 뒤 감시'), app);
+        assert.equal(app._clientGuide.pending().pendingCommand(), 'LoadLanBattleWorld'); assert.equal(state.next[0], 7); // 입력이 게시한 실제 요청을 같은 프레임 감시가 덮어쓰지 않는다.
     } finally { await peer.finish(); await host.finish(); }
 });
 
@@ -355,7 +358,65 @@ test('복구 실패 NotRestart의 실제 Return 단추는 Native 이탈 후처�
         assert.equal(lookup.reference(serial), 0); assert.equal(app._mainMenu.dialog, null); assert.equal(app._clientLocal.state().next[0], 6);
         const coreAfter = app._clientCoreData.read(app._clientGameplay.player, 0); assert.equal(new DataView(coreAfter.buffer, coreAfter.byteOffset, coreAfter.byteLength).getUint16(offset, true), early ? Math.min(counter + 1, 0x7fbc) : Math.max(0, Math.min(counter - 1, 0x7fbc)));
         if (early) assert.ok(app._campaignProduction.ui.warnings().report().includes(app._resources.translate('~E~wGame completed!')));
-        assert.equal(fs.existsSync(peer.savedState.path()), false); await peer.poll(); assert.notEqual(app._campaignWorld, world);
+        assert.equal(fs.existsSync(peer.savedState.path()), false); app._clientConnectionActivity.autoRestart().value = 1; app._gameClock.captureFrame();
+        app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('이탈 프레임 감시'), app); assert.equal(fs.existsSync(peer.savedState.path()), false);
+        await peer.poll(); assert.notEqual(app._campaignWorld, world);
         assert.equal(app._clientLocal.state().phase[0], 6); // 일반 Fort는 편집 UI4가 아니라 원문 State6에서 안정된다.
+    } finally { await peer.finish(); await host.finish(); }
+});
+
+// 실제 단독 호스트를 State14/활성 로그인 타이머까지 준비하고 타이머는 프레임 부모에 남긴다.
+async function waitingHost(t) {
+    const s = await scene(t, 13579, { nativeClientDevices: true }), app = s.app;
+    app._state = AppState.MAIN_MENU; app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); await s.poll(); acceptPlayerName(app, 'HealthOwner');
+    const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort); // 두 실제 소켓에 서로 다른 임시 포트를 선택한다.
+    app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
+    await s.network.lanLobby().start(true, false); await s.network.lanLobby().start(true, true);
+    await untilLobby(() => { app._gameClock.captureFrame(); s.network.pollState(); return s.network.lanLobby().battleRequest(); }); await s.poll();
+    for (let frame = 0; frame < 400 && app._clientLocal.state().phase[0] !== 14; frame++) { // 현재 State/실제 소켓만 진행하며 타이머를 별도로 호출하지 않는다.
+        app._gameClock.captureFrame(); await s.poll(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.equal(app._clientLocal.state().phase[0], 14); assert.notEqual(app._clientLocal.loginEnd().value, 0); return s;
+}
+
+test('제품 프레임: 패킷 Pump는 타이머를 실행하지 않고 입력 뒤 감시는 같은 프레임 한 번만 실행한다', { timeout: 120000 }, async t => {
+    const s = await waitingHost(t), app = s.app, session = app._campaignWorld.session();
+    try {
+        const root = app._clientGump, lookup = new RawUberRootLookup(root);
+        const progress = () => { const serial = app._clientHtml.window.transientSerial, token = lookup.reference(serial); return [app._clientLocal.loginEnd().value, serial, token ? root.node(token).body : 0]; }; // 실제 타이머의 기한/HTML 본문만 관찰한다.
+        const before = progress(); session.pumpLocalConnection(); assert.deepEqual(progress(), before);
+        const original = session.runConnectionLoginTimer.bind(session); let timers = 0; session.runConnectionLoginTimer = () => { timers++; return original(); }; // 실제 부모를 그대로 실행하며 호출 수만 센다.
+        app._gameClock.captureFrame(); const callback = session.connectionCallbackActive; session.connectionCallbackActive = () => true;
+        try { assert.throws(() => app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('감시 재진입'), app), /callback 재진입/); } finally { session.connectionCallbackActive = callback; } // 실패 후 같은 프레임의 정상 실제 부모는 아직 실행할 수 있어야 한다.
+        const result = app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('실제 프레임 감시 미연결'), app);
+        assert.equal(result.triggered, false); assert.equal(timers, 1); assert.notDeepEqual(progress(), before);
+        const after = progress(); assert.equal(app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('중복 감시'), app), false); assert.equal(timers, 1); assert.deepEqual(progress(), after);
+    } finally { await s.finish(); }
+});
+
+test('제품 프레임: 실제 서버 끊김은 장애 저장과 State15 인수를 한 번만 실행한다', { timeout: 120000 }, async t => {
+    const { host, peer } = await twoBattle(t), app = peer.app, session = app._campaignWorld.session();
+    try {
+        app._gameClock.captureFrame(); const alive = app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('생존 감시 미연결'), app); assert.equal(alive.triggered, false);
+        await host.finish(); app._clientConnectionActivity.autoRestart().value = 1;
+        await untilLobby(() => { app._gameClock.captureFrame(); session.pumpLocalConnection(); return !app._clientConnections.cleanup().transceivers[9]; });
+        let saves = 0, timers = 0; const save = session.saveServerFailure.bind(session), timer = session.runConnectionLoginTimer.bind(session);
+        session.saveServerFailure = () => { saves++; return save(); }; session.runConnectionLoginTimer = () => { timers++; return timer(); }; // 실제 저장/타이머 효과를 바꾸지 않는 계수다.
+        app._gameClock.captureFrame(); const result = app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('제품 감시 미연결'), app);
+        assert.equal(result.triggered, true); assert.equal(result.requested.rejected, false); assert.equal(saves, 1); assert.equal(timers, 1); assert.equal(app._clientLocal.state().old[0], 15);
+        assert.equal(app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('중복 감시'), app), false); assert.equal(saves, 1); assert.equal(timers, 1);
+    } finally { await peer.finish(); await host.finish(); }
+});
+
+// 연결이 끊긴 프레임에서도 사용자가 입력한 직접 메뉴 복귀(next3)는 자동 인수보다 먼저 확정한다.
+test('제품 프레임: 끊김 뒤 LeaveBattle2의 메뉴 복귀를 자동 감시가 덮어쓰지 않는다', { timeout: 120000 }, async t => {
+    const { host, peer } = await twoBattle(t), app = peer.app, session = app._campaignWorld.session();
+    try {
+        await host.finish(); app._clientConnectionActivity.autoRestart().value = 1;
+        await untilLobby(() => { app._gameClock.captureFrame(); session.pumpLocalConnection(); return !app._clientConnections.cleanup().transceivers[9]; });
+        app._clientInputQueue.pushCommand(0x020000c5, 2, 2); app.platform.extensions.invoke('input.frame', () => assert.fail('직접 메뉴 복귀 입력'), app);
+        assert.equal(app._clientLocal.state().next[0], 3); assert.equal(app._clientLocal.abortPending().value, 0);
+        app._gameClock.captureFrame(); app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('메뉴 복귀 뒤 감시'), app);
+        assert.equal(app._clientLocal.state().next[0], 3);
     } finally { await peer.finish(); await host.finish(); }
 });

@@ -41,7 +41,8 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
         }
     } catch (error) { recoverySession?.retire(); if (network.hasRealLanRecovery()) throw error; recoverySession = null; reconnectFile = null; } // 출하 IPC 실패를 Legacy 직접 쓰기로 우회하지 않는다.
     if (!reconnectFile) reconnectFile = { ...makeSavedStateFileWriteHooks(names, savedState, () => app._clientFort.currentBytes()), ...baseReconnect };
-    const login = { ...app._campaignLoginServices(), ...progress.services(), abortBattle: actions.abortBattle, reconnectFile, initializeChat: () => initializeClientChatManager(network.client()), selectReconnectFort: () => network.selectConfiguredNewFort(),
+    // LAN 로그인 타이머는 공통 입력 뒤 프레임에서만 실행하고 Pump는 실제 송수신/시계 동기화만 처리한다.
+    const login = { ...app._campaignLoginServices(), ...progress.services(), abortBattle: actions.abortBattle, frameLoginTimer: true, reconnectFile, initializeChat: () => initializeClientChatManager(network.client()), selectReconnectFort: () => network.selectConfiguredNewFort(),
         queueAlliance: packed => app._clientInputQueue.pushCommand(0x02000122, packed | 0, packed | 0) }; // 같은 입력 DWORD를 원문처럼 두 인자에 쓴다.
     const install = makeGeneralBattleWorldInstall(request), configure = install.configureOwner; let owner = null; // 실제 생성자가 준비한 같은 전체 owner만 파일 결선까지 빌린다.
     install.configureOwner = current => { configure(current); owner = current; };

@@ -41,7 +41,7 @@ import { ClientLoginWindow } from '../network/client-login-window.js'; // 같은
 import { ClientPhase } from '../../../webpj/www/core/client-state.js'; // 복구 거절도 같은 호스트 단계/큐를 사용한다.
 import { originalLanguageNumber } from '../../../webpj/www/platform/language-choice.js'; // 실제 선택 언어를 복구 안내의 원문 번호로 읽는다.
 import { dispatchBattleReconnectInput, STATE_RECONNECT, FORCE_SERVER_DEATH } from '../network/battle-reconnect-input.js';
-import { requestLanBattleReconnect } from '../network/netstorm-lan-reconnect.js';
+import { requestLanBattleReconnect, pollLanBattleReconnect } from '../network/netstorm-lan-reconnect.js';
 import { makeNetstormReconnectDevices } from '../network/netstorm-reconnect-devices.js';
 import { lanRecoveryFailureBody } from '../network/lan-recovery-text.js'; // 기술 원인을 노출하지 않는 원문 여섯 언어 안내다.
 
@@ -63,6 +63,7 @@ export class NetstormEditorState {
     #multiplayer; // 같은 앱의 일반 Fort 입력/옵션 장치이며 World를 소유하지 않는다.
     #lanStarting=null;#lanWorld=null; // 명시 일반 시작 API의 실제 비동기 준비와 자신이 게시한 전체 World다.
     #reconnectNotice=false; // NotRestart가 게시한 Native Tell의 일반 입력/Idle 수명이다.
+    #healthFrame=null; // 같은 Client 프레임의 감시/로그인 타이머를 한 번만 실행하는 번호다.
     #lanProgress=null; // 앞단 정리 뒤 새 HUD에 조립한 같은 일반 로그인 창 소유자다.
 
     // 앱 초기화 뒤 생성한다. 실제 State1/2·4에 필요한 현재 메타 Poll 필드만 같은 owner에서 조회한다.
@@ -182,8 +183,7 @@ export class NetstormEditorState {
             if (reconnect) {
                 dispatchBattleReconnectInput(event, reloadFile => {
                     const network = app.platform.extensions.invoke('network.client', () => { throw new Error('재접속 입력의 현재 Client 미연결'); }, app);
-                    const devices = makeNetstormReconnectDevices(app, network, () => { this.#lanProgress ??= new ClientLoginWindow(app); const serial = this.#lanProgress.tell('NotRestart'); this.#reconnectNotice = Boolean(serial); return serial; });
-                    requestLanBattleReconnect({ app, network, world: app._campaignWorld, reloadFile, savedState: { fileNames: this.#context.editor.fileNames, device: this.#savedState }, devices });
+                    requestLanBattleReconnect({ ...this.#reconnectOptions(network), reloadFile });
                 });
                 app._displayDirty = true; return;
             }
@@ -192,6 +192,26 @@ export class NetstormEditorState {
             if (dispatchBattleRetreatConfirmation(event, section => app._openTell(section))) return;
             leaveNetstormGeneralBattle(app, this.#context, event.y | 0, () => this.deleteSavedState()); app._displayDirty = true;
         };
+    }
+    // 일반 입력과 프레임 감시는 같은 실제 파일·Client·현재 World/안내 장치를 빌린다.
+    #reconnectOptions(network) {
+        const app = this.#live(), devices = makeNetstormReconnectDevices(app, network, () => { this.#lanProgress ??= new ClientLoginWindow(app); const serial = this.#lanProgress.tell('NotRestart'); this.#reconnectNotice = Boolean(serial); return serial; });
+        devices.status = (kind, owner) => { app._campaignLoginServices().status(kind, owner, 0); app._displayDirty = true; }; // 감시1/2는 현재 실제 MessageBoard에 표시한다.
+        return { app, network, world: app._campaignWorld, savedState: { fileNames: this.#context.editor.fileNames, device: this.#savedState }, devices };
+    }
+    // CPP ClientMain 입력 뒤의 LAN 감시/로그인 타이머다. 같은 프레임의 재호출은 앞 효과를 반복하지 않는다.
+    pollLanConnectionHealth() {
+        const app = this.#live(), world = this.#lanWorld;
+        if (!world || app._campaignWorld !== world) return false;
+        if (world.session().connectionCallbackActive()) throw new Error('연결 감시의 callback 재진입'); // 잘못된 재진입은 정상 프레임의 감시 기회를 소비하지 않는다.
+        const frame = app._gameClock.time().number >>> 0;
+        if (this.#healthFrame === frame) return false;
+        this.#healthFrame = frame;
+        const command = app._clientGuide.pending().pendingCommand(); // 실제 공통 큐가 이미 소유한 복구/거절 인계만 확인한다.
+        const local = app._clientLocal, state = local.state(); // 실제 전투14가 이미 예약한 다음 Native 상태도 새 소유자에게 인계한다.
+        if (local.abortPending().value || (state.phase[0] === 14 && state.next[0] !== 0) || command === 'LoadLanBattleWorld' || command === 'ModRecoveryFailed') return false; // 이탈·복구 인계 중인 이전 World의 타이머/자동 요청이 다음 상태를 덮어쓰지 않는다.
+        const network = app.platform.extensions.invoke('network.client', () => { throw new Error('연결 감시의 현재 Client 미연결'); }, app);
+        return pollLanBattleReconnect(this.#reconnectOptions(network));
     }
     // CPP UberGump::CurrentNativeBattleSource의 제품 선택이다. 현재 World 전송이 있으면 그 Source를 그대로 쓴다. 에디터 meta/전송 대체는 EL-9d에 없으므로 실제 TCP가 없으면 명시 오류다. (2026-12-09 WB04-E1856)
     currentNativeBattleSource() {
