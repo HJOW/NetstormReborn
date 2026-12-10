@@ -20,7 +20,8 @@ public sealed partial class HostSession
     /// <remarks>2026-11-25 R4-5b 운반 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 2964~2968행의 carriers 갈고리 조립과 2939행의 frameHooks다.
     /// 2026-12-10 1.972에서 R6-live4c6 자원 선택 결선으로 비행 조회·포획 등록·수집·재분류를 실제 자원 선택에 연결했다.
     /// 2026-12-10 1.975에서 R6-live4c8 이동 결선으로 경로 조회·귀환·정지를 실제 이동에 연결했다.
-    /// 2026-12-10 1.976에서 R6-live4c9 참여 상태 결선으로 참여 상태를 실제 적 사제 판정에 연결했다. 좌표·대상 이동과 carrierDrop의 실제 하위는 R6에서 잇는다.</remarks>
+    /// 2026-12-10 1.976에서 R6-live4c9 참여 상태 결선으로 참여 상태를 실제 적 사제 판정에 연결했다. 좌표·대상 이동과 carrierDrop의 실제 하위는 R6에서 잇는다.
+    /// 2026-12-10 1.979에서 R6-live4c12 이동 결선으로 좌표·대상 이동을 실제 이동에 연결했다. carrierDrop의 실제 하위는 R6에서 잇는다.</remarks>
     private void BuildAiCarriersDevice(IReadOnlyList<OriginalTypeRecord> types, Action<int, uint> destroy)
     {
         if (_aiCarriers is not null)
@@ -45,7 +46,7 @@ public sealed partial class HostSession
                 Prisoner = actor => AiContainedGenus.Find(Pool, contained, types, actor, 0x20, 0x200000, 0),
                 Path = actor => AiMovement.MovementForm(actor),
                 DaisPoint = dais => AiContainedGenus.DaisApproachPoint(Pool, types, new RawCheckingFlag(() => AiChecking.Read()), in _aiCarrierInvalidPoint, text => _aiRuntimeDiagnostics.Add("carrier:" + text), dais),
-                Point = (_, _, _) => throw new InvalidOperationException("AI 운반 좌표 이동 미연결(R6): 이동 본체"),
+                Point = (token, actor, point) => AiMovement.ToPoint(token, actor, point, 0),
                 Home = (token, actor) => AiMovement.Home(token, actor),
                 EnemyAvailable = owner => AiEnemyAvailable(owner),
                 Vulnerable = sid => AiCollectors.Vulnerable(sid.Value),
@@ -55,7 +56,7 @@ public sealed partial class HostSession
                 FirstCrystal = actor => FindFirstCarrierCrystal(contained, actor),
                 DropRequest = _ => throw new InvalidOperationException("AI 운반 하역 요청 미연결(R6): carrierDrop"),
                 Destroy = crystal => destroy(crystal.Value, 0),
-                Target = (_, _, _) => throw new InvalidOperationException("AI 운반 대상 이동 미연결(R6): 이동 본체"),
+                Target = (token, actor, target) => AiMovement.ToTarget(token, actor, target, 0),
                 Remember = (token, actor) => AiResourceChoice.RememberCaptureCarrier(token, actor),
                 Collect = (token, actor) => AiResourceChoice.CollectOrHome(token, actor),
                 Targets = _ => throw new InvalidOperationException("AI 운반 이동 목표 조회 미연결(R6)"),

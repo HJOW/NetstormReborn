@@ -351,6 +351,96 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
+    /// <summary>genus 조건에 맞는 TYPE을 고른다. 사제 genus가 없는 비행 TYPE 등을 고를 때 쓴다.</summary>
+    /// <param name="types">같은 실제 PATCH188 TYPE 표다.</param>
+    /// <param name="any">모두 있어야 하는 genus 비트다.</param>
+    /// <param name="none">하나도 없어야 하는 genus 비트다.</param>
+    /// <returns>조건에 맞는 첫 TYPE 번호며 없으면 -1이다.</returns>
+    private static int FindCarrierType(IReadOnlyList<OriginalTypeRecord> types, uint any, uint none)
+    {
+        // genus 포함·제외 조건을 순서대로 검사하는 반복문이다.
+        for (int index = 0; index < types.Count; index++)
+        {
+            if ((types[index].Flags2 & any) == any && (types[index].Flags2 & none) == 0)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>최대 HP가 있어 취약 판정이 참이 되는 TYPE을 고른다.</summary>
+    /// <param name="types">같은 실제 PATCH188 TYPE 표다.</param>
+    /// <returns>HP 보유 첫 TYPE 번호며 없으면 -1이다.</returns>
+    private static int FindHealthyType(IReadOnlyList<OriginalTypeRecord> types)
+    {
+        // HP 0인 빈 TYPE을 건너뛰고 첫 실제 HP 보유 TYPE을 고르는 반복문이다.
+        for (int index = 0; index < types.Count; index++)
+        {
+            if (types[index].MaxHitPoints >= 2)
+            {
+                return index;
+            }
+        }
+
+        return -1;
+    }
+
+    /// <summary>포획 운반자의 대상 이동은 실제 이동 본체의 대상 갈래로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2972행의 carriers target 조립이다.
+    /// Boss 참에서는 희생 0 대상 이동이 접근 갈래에서 멈춘다.</remarks>
+    [Fact]
+    public void CarriersTargetDelegatesToMovement()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        uint brain = PrepareBrain(session, 2);
+        int flying = FindCarrierType(types, 0x20000u, 0x200000u);
+        Assert.True(flying >= 0 && flying <= 255);
+        int carrier = EmptySlot(session, unchecked((byte)flying));
+        WriteBrainList(session, brain, 0x2dc, [unchecked((uint)carrier)]);
+        int healthy = FindHealthyType(types);
+        Assert.True(healthy >= 0 && healthy <= 255);
+        int enemy = EmptySlot(session, unchecked((byte)healthy));
+        Put(session.AiBrainMemory.Bytes(brain), 0x248, 0x100u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x388, 10u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x264, 2u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2a0, unchecked((uint)enemy));
+        session.PlayerRecords[2 * 180 + 0x50] |= 0x22;
+        session.ProcessTime.Value = 10;
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiCarriers(2));
+        Assert.Contains("이동 대상 미연결", error.Message);
+    }
+
+    /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.
+    /// Boss 참에서는 좌표 이동이 시작 갈래에서 멈춘다.</remarks>
+    [Fact]
+    public void CarriersPointDelegatesToMovement()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        uint brain = PrepareBrain(session, 2);
+        int flying = FindCarrierType(types, 0x20000u, 0x200000u);
+        Assert.True(flying >= 0 && flying <= 255);
+        int carrier = EmptySlot(session, unchecked((byte)flying));
+        int priest = FindCarrierType(types, 0x200000u, 0u);
+        Assert.True(priest >= 0 && priest <= 255);
+        int prisoner = EmptySlot(session, 6);
+        BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(carrier).Slice(6, 2), unchecked((ushort)prisoner));
+        BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(prisoner).Slice(18, 2), unchecked((ushort)priest));
+        session.Pool.AllocatedBytes(prisoner)[20] |= 0x20;
+        WriteBrainList(session, brain, 0x384, [unchecked((uint)carrier)]);
+        int healthy = FindHealthyType(types);
+        Assert.True(healthy >= 0 && healthy <= 255);
+        int dais = EmptySlot(session, unchecked((byte)healthy));
+        Put(session.AiBrainMemory.Bytes(brain), 0x2a4, unchecked((uint)dais));
+        session.ProcessTime.Value = 10;
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiCarriers(2));
+        Assert.Contains("이동 시작 미연결", error.Message);
+    }
+
     /// <summary>brain이 없으면 사제 행동은 거짓으로 돌아가고 범위 밖 owner를 거부한다.</summary>
     [Fact]
     public void PriestsWithoutBrainPreserveRandomAndRejectInvalidOwner()
