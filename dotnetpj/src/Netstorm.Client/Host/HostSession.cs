@@ -3108,6 +3108,13 @@ public sealed partial class HostSession
     /// <remarks>2026-11-19 0.650에서 추가했다. 전략 설정과 통지의 finder가 같은 상태를 공유한다.</remarks>
     private ContainedFinderState? _aiFinderState;
 
+    /// <summary>같은 실제 사제 Carrier에 전략 사전 파괴를 잇는 조회 본체다. BuildAiRuntimeDevices로 연결하기 전에는 null이다.</summary>
+    /// <remarks>2026-12-10 1.998에서 R6-live4c31 전략 파인더 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp의 전략 조립이 쓰는 priests Carrier 공유다. 검증·사전 파괴는 같은 실제 사제 Carrier에 잇고 종속 통지는 너겟 보충 장치가 R6에서 이어지면 잇는다.</remarks>
+    private RawCarrierPreDestroy? _aiStrategyFinder;
+
+    /// <summary>조립한 전략 파인더 본체를 빌려준다. 조립 전에는 명시 오류다.</summary>
+    public RawCarrierPreDestroy AiStrategyFinder => _aiStrategyFinder ?? throw new InvalidOperationException("AI 전략 파인더 미연결");
+
     /// <summary>AI 준비·전략이 공유하는 섬 런타임 본체다. BuildAiRuntimeDevices로 연결하기 전에는 null이다.</summary>
     /// <remarks>2026-11-19 0.653에서 추가했다. 지역 경계 조회가 같은 저장소를 공유한다.</remarks>
     private RawIslandRuntime? _aiIslands;
@@ -3214,10 +3221,11 @@ public sealed partial class HostSession
         _aiFinderState = SessionContainedFinder;
         var finder = new RawCarrierPreDestroy(Pool, _aiFinderState, new CarrierPreDestroyHooks
         {
-            ValidateDamageable = (_, _) => throw new InvalidOperationException("AI 전략 사전 파괴 검증 미연결(R6)"),
-            DamageablePre = (_, _) => throw new InvalidOperationException("AI 전략 사전 파괴 후처리 미연결(R6)"),
-            DependentFound = () => throw new InvalidOperationException("AI 전략 종속 통지 미연결(R6)"),
+            ValidateDamageable = (sid, flags) => PriestWorld.Carrier.Validate(sid, flags),
+            DamageablePre = (sid, flags) => PriestWorld.Carrier.PreDestroy(sid, flags),
+            DependentFound = () => throw new InvalidOperationException("AI 전략 종속 통지 미연결(R6): 너겟 보충"),
         });
+        _aiStrategyFinder = finder;
         RawContainedCreate create = _fortContained ?? throw new InvalidOperationException("AI 런타임 내용물 생성 미연결");
 
         // 섬 조회가 같은 세션 기록·모드·목록·해시를 읽는 부모다. 거주 구역 owner는 실제 지정으로 잇는다.

@@ -597,6 +597,32 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("집기", error.Message);
     }
 
+    /// <summary>전략 파인더의 사전 파괴 검증은 실제 사제 Carrier로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.998에서 R6-live4c31 전략 파인더 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp의 전략 조립이 쓰는 priests Carrier 공유다.
+    /// 검사 장면에는 사제 월드가 없으므로 같은 실제 사제 월드 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void StrategyFinderValidatesThroughRealPriestCarrier()
+    {
+        (HostSession session, _) = BuildScene();
+        int target = EmptySlot(session, 133);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiStrategyFinder.Validate(target, 0));
+        Assert.Contains("사제 월드", error.Message);
+    }
+
+    /// <summary>전략 파인더의 사전 파괴는 자산이 아니면 실제 하위 전에 멈춘다.</summary>
+    /// <remarks>2026-12-10 1.998에서 R6-live4c31 전략 파인더 결선용으로 추가했다.
+    /// 근거: cpppj o/RawCarrierPreDestroy.cpp의 Validate 게이트다.
+    /// 자산 TYPE이 아니면 같은 원문 상태·타입 오류에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void StrategyFinderPreDestroyRejectsNonAsset()
+    {
+        (HostSession session, _) = BuildScene();
+        int target = EmptySlot(session, 1);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiStrategyFinder.PreDestroy(target, 0));
+        Assert.Contains("자산 상태", error.Message);
+    }
+
     /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.
