@@ -117,4 +117,49 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Empty(session.AiRuntimeDiagnostics);
         session.ReleasePlayerProcesses();
     }
+
+    /// <summary>대상 이동은 실제 객체 이름으로 이동 로그를 남긴다.</summary>
+    /// <remarks>2026-12-10 2.003에서 R6-live4c36 이름 갈래 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 2963행의 hooks name 조립이다.
+    /// Boss 참에서는 대상 접근 뒤 같은 실제 객체 이름 장치로 로그 이름을 읽는다.</remarks>
+    [Fact]
+    public void MovementNameLogsThroughRealObjectNames()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types, _, IReadOnlyList<RiftTypeDefinition> definitions) = MotionRootScene();
+        session.Gameplay.Authority.Boss = true;
+        HostMotionEffects effects = session.BuildMotionRootEffects(definitions);
+        session.BuildMotionRootDevices(definitions, effects);
+        int actor = PlacePriest(session, types, 0, 9);
+        int target = PlacePriest(session, types, 0, 9);
+        uint brain = session.AiBrainMemory.Allocate(RawAiBrainConstructor.BytesCount);
+        session.AiBrains[2] = brain;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x260, 4), 2u);
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0xb00, 4), 1u);
+        session.AiMovement.ToTarget(brain, new Sid(unchecked((ushort)actor)), new Sid(unchecked((ushort)target)), 0);
+        Assert.Contains(session.AiRuntimeLogs, log => log.Contains(":move:"));
+        Assert.Empty(session.AiRuntimeDiagnostics);
+        session.ReleasePlayerProcesses();
+    }
+
+    /// <summary>로그가 꺼져도 대상 이동은 실제 객체 이름을 조용히 읽는다.</summary>
+    /// <remarks>2026-12-10 2.003에서 R6-live4c36 이름 갈래 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 2963행의 hooks name 조립이다.
+    /// 이름 조회는 로그 여부 앞에서 실행되므로 미연결이면 여기서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void MovementNameResolvesQuietlyWithoutLog()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types, _, IReadOnlyList<RiftTypeDefinition> definitions) = MotionRootScene();
+        session.Gameplay.Authority.Boss = true;
+        HostMotionEffects effects = session.BuildMotionRootEffects(definitions);
+        session.BuildMotionRootDevices(definitions, effects);
+        int actor = PlacePriest(session, types, 0, 9);
+        int target = PlacePriest(session, types, 0, 9);
+        uint brain = session.AiBrainMemory.Allocate(RawAiBrainConstructor.BytesCount);
+        session.AiBrains[2] = brain;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x260, 4), 2u);
+        session.AiMovement.ToTarget(brain, new Sid(unchecked((ushort)actor)), new Sid(unchecked((ushort)target)), 0);
+        Assert.Empty(session.AiRuntimeLogs);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+        session.ReleasePlayerProcesses();
+    }
 }

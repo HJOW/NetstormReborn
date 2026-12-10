@@ -74,7 +74,7 @@ public sealed partial class HostSession
     /// <remarks>2026-12-10 1.975에서 R6-live4c8 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2960~2965행의 이동 조립이다.
     /// 이동 TYPE(실제 사제 월드 선택과 같은 GameAux 공유 상자)·종속 조회(실제 내용물 조회)·발자국(실제 이웃)·거리(실제 발자국 거리)·로그(실제 로그)는 실제 장치에 잇고,
-    /// 대상 접근·희생·경로 시작은 같은 실제 운반 대상·희생 요청·경로 시작 장치에 잇는다. 송신(R11 수송)·이름(AI 이름 장치)은 R6 후속에서 잇는다.
+    /// 대상 접근·희생·경로 시작·이름은 같은 실제 운반 대상·희생 요청·경로 시작·객체 이름 장치에 잇는다. 송신(R11 수송)은 R6 후속에서 잇는다.
     /// 보드·헤더는 호출 경로(ToPoint/ToTarget/Home)에서만 쓰므로 최소값으로 둔다.</remarks>
     private void BuildAiMovementDevice(IReadOnlyList<OriginalTypeRecord> types, Action<int, uint> destroy)
     {
@@ -100,7 +100,7 @@ public sealed partial class HostSession
                 Sacrifice = (actor, target) => AiSacrificeRequest.Begin(actor, target),
                 Target = (actor, target, replace, helper) => AiCarrierTarget.StartTarget(actor, target, replace, helper),
                 Start = request => StartAiMotionPath(request),
-                Name = _ => throw new InvalidOperationException("AI 이동 이름 미연결(R6): 객체 이름"),
+                Name = parent => System.Text.Encoding.Latin1.GetString(FixedPacketNeed(_squidPacketNames).Name(parent.Value)),
                 LogTarget = (token, source, target) => _aiRuntimeLogs.Add(token + ":move:" + source + "->" + target),
                 LogPoint = (token, name, x, y) => _aiRuntimeLogs.Add(token + ":move:" + name + ":" + x + "," + y),
                 Distance = (point, target) => RawAiMovement.AiDistanceToFootprint(point, neighbors.Footprint(target.Value)),
