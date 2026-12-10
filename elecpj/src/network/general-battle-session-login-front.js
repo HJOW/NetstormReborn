@@ -22,6 +22,14 @@ export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront
     }
     // 실제 Login/전체 Session이 반납된 뒤 Fort 수신 콜백이 낡은 World를 쓰지 못하게 한다.
     #fortOwner(){if(this.#disposed)throw new Error('반납한 일반 Login Fort 장치');void this.#session.loaded;return this.#owner;}
+    // CPP Connect의 실제 저장 문자열과 별도 포트를 같은 복합 TCP 장치에 전달하고 OS 완료를 반환한다.
+    connectTextForState(text,port){
+        this.#fortOwner();
+        // 현재 World에 대여된 실제 연결 장치이며 문자열을 typed 주소로 다시 합성하지 않는다.
+        const connect=this.transport.connectPeerText;
+        if(typeof connect!=='function')throw new Error('일반 Login의 실제 문자열 주소 연결 장치 미연결');
+        return connect(text,port);
+    }
     // 실제 Login 타이머가 선택한 완료 위치에서만 같은 Core/Template·metadata 송신과 동맹 입력을 실행한다.
     generalStartDevices(){return{initializeGeneral:()=>initializeGeneralBattle(this.#fortOwner(),this.#completionEffects,()=>this.metadata)};}
     // 실제 로그인 타이머 완료가 선택한 같은 Session/SP 진단·현재 전역과 실제 파일 writer만 실행한다.

@@ -491,6 +491,8 @@ export class RawCampaignSessionLoginFront {
     sendMutable(target, packet) { this.#send(target, packet, true); }
     // 실제 상태8의 주소·포트를 기존 연결 장치에 그대로 전달한다.
     connectForState(address, port) { return this.#connect(address, port); }
+    // 문자열 주소는 실제 호스트 전송이 제공할 때만 연결한다. 기본 웹의 LAN/저장 복구 미지원 경계는 유지한다.
+    connectTextForState(text, port) { this.#live(); throw new Error('일반 또는 저장 재접속 주소 처리는 후속 단계'); }
     // CPP RawCampaignSessionLogin::TakeServer(State15 몸체)의 제품 상당이다. 재접속 부모가 동기 State15로 부른다.
     // 순서: 수신 callback 중 거부 → 저장 표식 → 레지스트리 전체 닫기 → 서버 역할·Boss·상태 정리 → serve(gameServerPort)
     // → 내부 client9를 zlocal 주소로 연결 → 현재 지역 63h 송신 → 미로그인 참여자의 단절 표식 → 서버 풀 재구성
@@ -553,7 +555,14 @@ export class RawCampaignSessionLoginFront {
     #connect(address, port) {
         const o = this.#live(), current = o.localStateGlobals.state().current;
         if (!(address instanceof Uint8Array) || address.length !== 20 || current[0] !== 8) throw new Error('현재 State8/주소20BYTE 접속 계약 오류');
-        if (o.services.generalBattleStart?.textAddress || current[33]) throw new Error('일반 또는 저장 재접속 주소 처리는 후속 단계');
+        if (o.services.generalBattleStart?.textAddress || current[33]) {
+            // 원문 current+54의40BYTE이며 State8의 typed20BYTE 인자와 구별한다.
+            const field = new Uint8Array(current.buffer, current.byteOffset + 0x54, 40), general = Boolean(o.services.generalBattleStart?.textAddress);
+            // 저장 복구만 NUL을 먼저 검사한다. Native 일반 주소는 실제 backend의 기존9 조회가 먼저다.
+            const end = field.indexOf(0);
+            if (!general && end < 0) throw new RangeError('저장 재접속 주소40BYTE의NUL 누락');
+            return this.connectTextForState(String.fromCharCode(...(general ? field : field.subarray(0, end))), port);
+        }
         return this.#transport('connect')(address, port);
     }
     // 원문 StateHooks 중 실제 장기 owner와 연결된 앞단이다. 시작 공통 부모는 후속이다.

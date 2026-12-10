@@ -70,6 +70,11 @@ test('Session Login 앞단: 외부 상태8 연결 인자와 관문', () => {
         front.connectForState(address, 0xffffffff); assert.deepEqual(calls, [[address, 0xffffffff]]);
         o.localStateGlobals.state().current[33] = 1;
         assert.throws(() => front.connectForState(address, 6799), /재접속/); assert.equal(calls.length, 1);
+        // 저장 복구만 실제40BYTE NUL을 먼저 검사하고 일반 주소는 플랫폼 장치의 재사용 관문에 맡긴다.
+        const field = new Uint8Array(o.localStateGlobals.state().current.buffer, o.localStateGlobals.state().current.byteOffset + 0x54, 40);
+        field.fill(0x55); assert.throws(() => front.connectForState(address, 6799), /40BYTE의NUL/);
+        o.services.generalBattleStart = { textAddress: true };
+        assert.throws(() => front.connectForState(address, 6799), /후속 단계/); assert.equal(calls.length, 1);
     } finally { front.dispose(); o.dispose(); }
 });
 

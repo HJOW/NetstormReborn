@@ -40,17 +40,9 @@ function checkPrepared(prepared) {
     if (!Array.isArray(prepared.faultedIds)) throw new TypeError('재접속 요청의 실제 복구 오류 목록 누락');
 }
 
-// 다음 State7 정리 뒤 실제 World 교체 전에 Prepared 캡슐/routes로 reconnect·recovery 요청을 만든다.
-// prepared: ClientLanRecovery.prepared 검증값 { battleId, seed, routes, frozen, faultedIds } | null.
-// routes: 현재 LAN 대기실 광고 경로(LanBattleRoutes) | null. prepared의 routes가 있으면 그것을 우선한다.
-// remoteSubscriber: 원격 후보 subscriber DWORD. next: Uint32Array(36) 다음 상태 블록(제자리 작성).
-// handle: 현재 이름 바이트(Uint8Array, NUL 포함). modBattle: MOD 전투(복구 출처, 그대로 보관) | null.
-// 반환 { next, request }: request = { routes, reconnect: true, handle, recovery?, mods?, modBattleId?, recoverySource? }.
-// 대기실 종료·Zone 보존·이미 인계한 next와의 중복 인계 검사는 제품 부모가 맡는다.
-export function queueReconnectBattleWorld({ prepared = null, routes = null, remoteSubscriber, next, handle, modBattle = null }) {
-    dword(remoteSubscriber, '원격 후보');
-    if (!(next instanceof Uint32Array) || next.length !== BLOCK_DWORDS) throw new TypeError('재접속 요청의 실제 다음 상태 블록 36DWORD 필요');
-    const name = handleText(handle);
+// 검증된 Prepared 캡슐의 경로를 현재 대기실 경로보다 우선해 캡처한다. 실제 포트 해석/전환/게시 효과는 없다.
+// prepared는 ClientLanRecovery의 검증 사본 또는 null, routes는 현재 LanBattleRoutes 또는 null이다.
+export function reconnectBattleRoutes(prepared = null, routes = null) {
     let effectiveRoutes = null;
     if (prepared !== null && prepared !== undefined) {
         checkPrepared(prepared);
@@ -59,7 +51,13 @@ export function queueReconnectBattleWorld({ prepared = null, routes = null, remo
         if (!(routes instanceof LanBattleRoutes)) throw new TypeError('재접속 요청의 실제 대기실 경로 누락');
         effectiveRoutes = routes;
     }
-    if (effectiveRoutes) next[31] = effectiveRoutes.resolve(remoteSubscriber, next[31]); // 경로가 없으면 원문의 포트와 후보/주소를 그대로 유지한다.
+    return effectiveRoutes;
+}
+
+// 제품 부모가 대기실 반납/State 복원/대기 검사/Prepared 반납을 마친 뒤 요청 사본만 만든다. 경로 해석은 실행하지 않는다.
+export function createReconnectBattleWorldRequest({ prepared = null, routes = null, handle, modBattle = null }) {
+    // NUL 검사와 복구 사본은 실제 요청 생성 위치에서만 실행한다.
+    const name = handleText(handle), effectiveRoutes = reconnectBattleRoutes(prepared, routes);
     const request = { routes: effectiveRoutes, reconnect: true, handle: name };
     if (prepared !== null && prepared !== undefined) {
         request.recovery = { battleId: prepared.battleId, seed: prepared.seed, routes: prepared.routes, frozen: prepared.frozen, faultedIds: [...prepared.faultedIds] };
@@ -67,5 +65,16 @@ export function queueReconnectBattleWorld({ prepared = null, routes = null, remo
         request.modBattleId = prepared.battleId;
         request.recoverySource = modBattle;
     }
+    return request;
+}
+
+// 기존 순수 인계 API는 이름/복구 검증 뒤 같은 next31을 한 번만 해석하는 계약을 유지한다.
+// remoteSubscriber는 DWORD, next는36DWORD, handle은 NUL 포함 BYTE 이름이다. 반환은 같은 next와 reconnect/recovery 요청 사본이다.
+export function queueReconnectBattleWorld({ prepared = null, routes = null, remoteSubscriber, next, handle, modBattle = null }) {
+    dword(remoteSubscriber, '원격 후보');
+    if (!(next instanceof Uint32Array) || next.length !== BLOCK_DWORDS) throw new TypeError('재접속 요청의 실제 다음 상태 블록 36DWORD 필요');
+    // 생성 중 실패하면 next를 쓰지 않는 기존 순수 API의 실패 경계다.
+    const request = createReconnectBattleWorldRequest({ prepared, routes, handle, modBattle });
+    if (request.routes) next[31] = request.routes.resolve(remoteSubscriber, next[31]);
     return { next, request };
 }

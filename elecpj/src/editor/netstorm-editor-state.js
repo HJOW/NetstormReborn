@@ -98,17 +98,23 @@ export class NetstormEditorState {
     multiplayerAction(value) { this.#live();return this.#multiplayer.action(value); }
     multiplayerToken() { this.#live();return this.#multiplayer.current(); } // 실제 마지막 창의 비소유 토큰만 빌린다.
 
-    // 준비된 일반 LAN Fort의 같은 현재7 앞단만 실행한다. 후속 Session 설치/공통 State 확정은 전투 부모가 맡는다.
+    // 일반 LAN Fort 또는 같은 Client의 복구 요청에서 현재7 앞단만 실행한다. 후속 Session 설치/공통 State 확정은 전투 부모가 맡는다.
     prepareLanBattlePrefix(request,source={}) {
-        const app=this.#live(),active=this.#active,context=this.#context;
-        if(!active||active.world!==app._campaignWorld||!active.world.session().loaded||!context.storage.ownerMode.fort||context.gameplay.world.editor||request.nativeState||source.meta)throw new Error('LAN State7 앞단의 실제 일반 Fort/비메타 요청 필요');
+        const app=this.#live(),active=this.#active,context=this.#context,previousWorld=app._campaignWorld;
+        if(context.gameplay.world.editor||request.nativeState||source.meta)throw new Error('LAN State7 앞단의 실제 일반 Fort/비메타 요청 필요');
+        if(request.reconnect){
+            // 복구는 현재 자기 전투/일반 Fort 또는 cold의 World 부재를 정리한다. 다른 owner의 World는 빌리지 않는다.
+            if(previousWorld&&previousWorld!==this.#lanWorld&&previousWorld!==active?.world)throw new Error('LAN 복구의 이전 World 소유자 불일치');
+        }else if(!active||active.world!==previousWorld||!active.world.session().loaded||!context.storage.ownerMode.fort)throw new Error('LAN State7 앞단의 실제 일반 Fort/비메타 요청 필요');
         return prepareGeneralBattleStartPrefix(context,request,source,{
             hasMission:()=>Boolean(app._clientGuide?.current()),loading:()=>{app._displayDirty=true;},
             cleanupWorld:(reason)=>{
                 if(app._campaignWorld?.session().connectionCallbackActive())throw new Error('패킷 콜백 실행 중 LAN State7 정리 금지');assertClientConnectionIdle(context.connections);
-                this.#multiplayer.close();active.islandUi?.close();active.scenarioUi?.dispose();active.install.dispose();
+                this.#multiplayer.close();
+                if(previousWorld&&previousWorld===this.#lanWorld)return this.#cleanupLanWorld(reason);
+                if(active&&active.world===previousWorld){active.islandUi?.close();active.scenarioUi?.dispose();active.install.dispose();}
                 const network=app.platform.extensions.invoke('network.client',()=>{throw new Error('LAN 정리의 같은 Native 저장 장치 미연결');},app);
-                try{cleanupNetstormStateWorld(app,reason,{saveFort:(slot)=>network.saveFortSnapshot(slot,false)});}
+                try{cleanupNetstormStateWorld(app,reason,{saveFort:(slot)=>network.saveFortSnapshot(slot,false),saveBattle:(slot)=>network.saveFortSnapshot(slot,true)});}
                 finally{if(this.#active?.world!==app._campaignWorld)this.#active=null;}
             },
             // 광학 드라이브/CD 확인은 Electron 제외 정책이다(PORT_MAP CdPresence). 미제공 기능을 성공으로 표시하지 않는다.

@@ -21,6 +21,7 @@ import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
 import { requestLanBattleReconnect, pollLanBattleReconnect } from '../src/network/netstorm-lan-reconnect.js';
+import { lobbyPeerText } from '../src/network/lan-lobby-wire.js'; // 실제 제어 연결의 typed 주소를 원문 저장 문자열로 표시한다.
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node MessageChannel 사건의 data만 Electron과 같은 외형으로 전달한다.
 function mainPort(port) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => fn({ data }) : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => { const wrapped = listeners.get(fn); if (wrapped) { port.off(name, wrapped); listeners.delete(fn); } }, start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
@@ -47,8 +48,8 @@ function scene(t, subscriber = 12345, options = {}) {
     reader = makeClientSavedStateReader({ local: app._clientLocal, coreData: app._clientCoreData, players: app._clientPlayers, fort: app._clientFort, gameplay: app._clientGameplay, fileNames: new RawFileName(), device: savedState });
     return { ...io, ...native, host, network, savedState, requests, results, listeners, poll: () => app.platform.extensions.invoke('state.poll', () => assert.fail('실제 State Poll 미연결'), app), finish: async () => { await app.platform.extensions.invoke('client.dispose', () => {}, app); await finish(); } };
 }
-// 두 실제 앱을 같은 대기실에 입장시키고 Host Start 뒤 양쪽 World를 준비한다. peerOnlyReady가 참이면 peer Ready까지만 진행한다.
-async function twoBattle(t, peerOnlyReady = false) {
+// 두 실제 앱의 대기실/시작을 준비한다. lobbyOnly는 미소비 요청까지만, peerOnlyReady는 peer Ready까지만 진행한다.
+async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false) {
     const host = await scene(t, 12345), peer = await scene(t, 12346, { nativeClientDevices: true }), scenes = [host, peer];
     // 두 Client가 실제 일반 Fort 상태에 들어간 뒤 같은 대기실을 연다.
     for (const s of scenes) {
@@ -66,6 +67,7 @@ async function twoBattle(t, peerOnlyReady = false) {
     await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
     host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
     await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.pendingLanBattle()); });
+    if (lobbyOnly) return { host, peer };
     await host.poll(); await peer.poll();
     peer.app._gameData.setInt('minBattlePlayers', 1);
     for (let frame = 0; frame < 600; frame += 1) {
@@ -200,3 +202,62 @@ test('World 없이 인계하면 cold 거절로 끝나고 상태를 되돌린다'
     finally { try { await s.finish(); } catch (error) { cleanupFailure = error; } }
     if (failure) throw failure; if (cleanupFailure) throw cleanupFailure;
 });
+
+
+// 실제 대기실 취소가 next/Zone을 지우더라도 원격 요청의 전체 Native 블록을 복원해야 한다.
+test('원격 게시: 실제 대기실 반납 뒤 next와 Zone을 보존하고 다른 호스트 전환은 거부한다', { timeout: 120000 }, async t => {
+    // 두 제품 Client가 실제 ACK로 예약한 미소비 대기실 요청이다.
+    const { host, peer } = await twoBattle(t, false, true);
+    try {
+        // peer 요청은 Zone 할당을 소유하지 않아 실제 취소가 next7/Zone만 반납한다.
+        const app = peer.app, local = app._clientLocal, state = local.state(), queue = app._clientGuide.pending(), routes = peer.network.pendingLanBattle().routes;
+        local.zonePending().value = 71; state.next[33] = 1; state.next[34] = 123;
+        // 같은36DWORD의 원격 포트만 광고 경로로 해석될 수 있다.
+        const expected = state.next.slice(); expected[31] = routes.resolve(12345, expected[31]);
+        queue.post({ command: 'Tell', argument: 'keep' });
+        assert.throws(() => peer.network.postReconnectBattleWorld({ routes, remoteSubscriber: 12345 }), /다른 호스트 전환/);
+        assert.equal(peer.network.lanLobby().current(), null);
+        assert.deepEqual(state.next, expected); assert.equal(local.zonePending().value, 71);
+        assert.equal(queue.pendingCommand(), 'Tell'); assert.deepEqual(queue.take(), { command: 'Tell', argument: 'keep' });
+        // 유효한 실제 복구의 Zone은0이며 이 반납 순서 검사의 불투명 표식은 다음 설치로 보내지 않는다.
+        local.zonePending().value = 0; state.next[0] = 0;
+    } finally { await peer.finish(); await host.finish(); }
+});
+
+// 다음 Tick 소비는 관찰용 성공 callback이 아니라 실제 State7/8·TCP/World 부모를 실행해야 한다.
+// 일반 Fort와 기존 Ready 전투의 서로 다른 정리 경로 모두 실제 새 World로 교체한다.
+for (const fromBattle of [false, true]) {
+test(`원격 게시: 공통 큐의 다음 Poll이 ${fromBattle ? 'Ready 전투' : '일반 Fort'}에서 실제 새 World와 Native 복구 시작을 한 번 설치한다`, { timeout: 120000 }, async t => {
+    // 실제 두 대기실이 제공한 명단/광고 주소를 사용한다.
+    const { host, peer } = await twoBattle(t, false, !fromBattle);
+    try {
+        // host의 원래 전투 준비가 실제 게임 포트를 듣도록 한다.
+        if (!fromBattle) await host.poll();
+        // peer의 같은 Native 요청을 복구 표식으로 인계한다. 주소/Zone/Player 명단은 새로 만들지 않는다.
+        const app = peer.app, state = app._clientLocal.state(), previous = app._campaignWorld, queue = app._clientGuide.pending(), routes = peer.network.pendingLanBattle().routes;
+        state.next[0] = 7; state.next[33] = 1; state.next[34] = Math.trunc(previous.session().sp(1)) >>> 0;
+        // RawBattleReconnect가 복사하는 저장 주소는 typed20이 아니라 실제 상대 주소 문자열이다.
+        const address = lobbyPeerText(peer.network.pendingLanBattle().serverAddress, routes.resolve(12345, state.next[31]));
+        new Uint8Array(state.next.buffer, state.next.byteOffset, state.next.byteLength).set(new TextEncoder().encode(address + '\0'), 0x54);
+        // 실제 Native Poll 도중 새 게시가 생기는 입력을 전달한다. 원래 Poll의 반환값은 그대로 유지한다.
+        const nativePoll = peer.network.pollState.bind(peer.network);
+        let posted = null;
+        peer.network.pollState = () => {
+            // 실제 제어/Native Poll을 먼저 실행하며 관찰용 성공값을 반환하지 않는다.
+            const result = nativePoll();
+            posted = peer.network.postReconnectBattleWorld({ routes, remoteSubscriber: 12345 });
+            assert.equal(app._campaignWorld, previous);
+            return result;
+        };
+        await peer.poll(); peer.network.pollState = nativePoll;
+        // 이번 Poll에서 새로 게시한 요청은 다음 Poll까지 원래 World와 함께 남아 있어야 한다.
+        assert.equal(app._campaignWorld, previous); assert.equal(queue.pendingCommand(), 'LoadLanBattleWorld'); assert.equal(posted.request.consumed, false);
+        await peer.poll();
+        assert.notEqual(app._campaignWorld, previous); assert.equal(posted.request.consumed, true); assert.equal(posted.request.starting.zonePending, 0);
+        assert.equal(app._clientLocal.savedGame().value, true); assert.equal(queue.pending(), false);
+        // 같은 게시를 두 번째로 실행하지 않고 새 World의 원래 연결 상태만 진행한다.
+        const installed = app._campaignWorld;
+        await peer.poll(); assert.equal(app._campaignWorld, installed); assert.equal(queue.pending(), false);
+    } finally { await peer.finish(); await host.finish(); }
+});
+}

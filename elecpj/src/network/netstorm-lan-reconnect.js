@@ -1,10 +1,11 @@
 // CPP UberGump::PollConnectionHealth + RequestBattleReconnect(false)의 제품 조립을 옮긴다.
 // 끊김 감시→서버 장애 저장→재접속 읽기→후보 선택의 조립을 제공한다.
-// 서버 인수는 World의 Session.takeServerForState()로 연결했다(EL-9e3c1a). 제품 입력/Poll 연결·대기실 종료·Zone 보존·World 게시·Yes 복귀는 아직 연결되지 않았다.
+// 서버 인수는 World의 Session.takeServerForState()로 연결했고(EL-9e3c1a), 원격 요청은 대기실 반납·Zone 보존 뒤 공통 호스트 큐에 게시한다(EL-9e3c1b).
+// 제품 입력/연결 감시 Poll caller·출하 복구 장치·시작 질문 Yes 복귀는 후속 단위다.
 // (2026-12-09: EL-9e3c1 진행 중)
 import { pollClientConnectionHealth } from '../../../webpj/www/core/client-connection-health.js';
 import { reconnectBattle } from './raw-battle-reconnect.js';
-import { ReconnectReadRejected, rejectColdReconnectTakeover, queueReconnectBattleWorld } from './raw-reconnect-request.js';
+import { ReconnectReadRejected, rejectColdReconnectTakeover } from './raw-reconnect-request.js';
 
 // 선택된 실제 장치만 요구한다. 호출 전 상태를 되돌리지 않는다.
 function need(devices, name) {
@@ -88,8 +89,7 @@ export function requestLanBattleReconnect({ app, network, world, savedState = nu
         return { remote: false, rejected: true, failure };
     }
     if (!remote) return { remote: false, rejected: false };
-    const { next, request } = queueReconnectBattleWorld({ prepared: recovery.prepared, routes, remoteSubscriber, next: state.next, handle: subscriber.handle(), modBattle: devices.modBattle ?? null });
-    recovery.clearPrepared();
+    const { next, request } = network.postReconnectBattleWorld({ prepared: recovery.prepared, routes, remoteSubscriber, modBattle: devices.modBattle ?? null });
     return { remote: true, rejected: false, request, next };
 }
 

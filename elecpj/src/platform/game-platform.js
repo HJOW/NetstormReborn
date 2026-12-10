@@ -50,7 +50,7 @@ export function createElectronPlatform(host = electronHost()) {
         return pending;
     };
     // 네트워크가 맡지 않은 실제 편집 Poll만 같은 위치에서 실행한다. Promise의 진릿값으로 소비 여부를 추정하지 않는다.
-    const poll=(app)=>{
+    const pollNative=(app)=>{
         const destination=network['network.stateDestination']?.(app)??0; // 실제 현재 메타가 예약한 같은 next만 다른 Native 부모에 넘긴다.
         if(destination===3){if(typeof editor['state.pollMainMenu']!=='function')throw new Error('메타 복귀의 실제 메뉴 부모 미연결');return editor['state.pollMainMenu'](app);}
         if(destination===6){if(typeof editor['state.pollMultiplayerFort']!=='function')throw new Error('메타 복귀의 실제 일반 Fort 부모 미연결');return editor['state.pollMultiplayerFort'](app);}
@@ -62,6 +62,11 @@ export function createElectronPlatform(host = electronHost()) {
         if(destination)throw new Error('메타 인계의 실제 Native 부모 미연결:'+destination);
         const selected=network['state.poll']?.(app)??false;return selected?.then?selected.then((handled)=>handled||editor['state.poll']?.(app)||false):selected||editor['state.poll']?.(app)||false;
     };
+    // 공통 호스트 큐의 복구 명령은 같은 Native Poll 뒤 실제 State7/8 부모에 인계한다.
+    const poll=app=>network['battle.pollReconnectRequest']?network['battle.pollReconnectRequest'](app,()=>pollNative(app),request=>{
+        if(typeof editor['battle.startLan']!=='function')throw new Error('LAN 복구의 실제 State7 설치 부모 미연결');
+        return editor['battle.startLan'](app,request);
+    }):pollNative(app);
     // 비동기 Native 배송 중 종료는 실제 callback 복귀를 기다린 뒤 동일 세대의 정리를 시작한다.
     const prepareQuit=(app)=>{const connections=app._clientConnections,local=app._clientLocal,pending=network['client.awaitCallbacks']?.(app);if(!pending)return dispose(app);return pending.then(()=>{if(app._clientConnections!==connections||app._clientLocal!==local)throw new Error('종료 대기 중 자연 Client 교체');return dispose(app);});};
     return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'state.poll':poll, 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit }, createColorMapFiles: () => createColorMapFiles(host) };

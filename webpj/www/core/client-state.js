@@ -1,4 +1,4 @@
-// 원본 State.cpp(004b88c0)의 다음 루프 상태 전환 자리를 옮긴 모듈이다(cpppj `client/State.cpp/.h`, 10.78 전용). 현재는 단일 플레이 UI 전환만 연결한다.
+// 원본 State.cpp(004b88c0)의 다음 루프 상태 전환 자리를 옮긴 모듈이다(cpppj `client/State.cpp/.h`, 10.78 전용). 단일 플레이 UI와 Electron LAN 복구가 같은 큐를 사용한다.
 // 사용:
 //   const state = new ClientState(); state.post({ command: 'Tell', argument: 'ABORT' }); state.pending(); const action = state.take(); state.phase = ClientPhase.Dialog;
 //   state.takeAfterPoll(poll) 은 Poll 진입 전의 같은 대기 요청만 꺼낸다. 새 요청/취소 뒤 교체 요청은 다음 Tick 까지 보존한다.
@@ -44,13 +44,23 @@ export class ClientState {
         return this.#pending.length !== 0;
     }
 
-    // Native Poll 이 예약한 다음 상태를 같은 Tick 에서 두 번째로 실행하지 않고 취소/부분 실패도 보존한다. Poll 진입 전의 같은 항목(일련번호 동일)일 때만 꺼낸다. (2026-11-15 WB04-E525)
+    // 플랫폼별 소비자가 자기 명령만 선택하도록 맨 앞의 이름을 읽는다. 항목/인자/일련번호는 변경하거나 외부에 빌려주지 않는다.
+    pendingCommand() {
+        return this.#pending[0]?.command ?? null;
+    }
+
+    // Native Poll 이 예약한 다음 상태를 같은 Tick 에서 두 번째로 실행하지 않고 취소/부분 실패도 보존한다. Poll 진입 전의 같은 항목(일련번호 동일)일 때만 꺼낸다. 비동기 Poll이면 반환 Promise도 기다려야 한다. (2026-11-15 WB04-E525)
     takeAfterPoll(poll) {
         if (typeof poll !== 'function') throw new TypeError('호스트 Tick의 실제 Poll 장치 누락');
         const previous = this.#pending.length === 0 ? 0n : this.#pendingSequence;
-        poll();
-        if (previous === 0n || this.#pending.length === 0 || previous !== this.#pendingSequence) return null;
-        return this.take();
+        // 비동기 호스트도 Poll 완료 뒤 같은 항목인지 판정한다. 기존 동기 호출은 Promise를 만들지 않는다.
+        const finish = () => {
+            if (previous === 0n || this.#pending.length === 0 || previous !== this.#pendingSequence) return null;
+            return this.take();
+        };
+        // Native 상태 처리의 실제 반환값이다. 거절/예외면 항목을 꺼내지 않는다.
+        const completion = poll();
+        return completion?.then ? completion.then(finish) : finish();
     }
 
     // 미션이 교체되기 전에 그 미션의 지연 요새 요청을 반납해 새 미션에 오래된 지도를 설치하지 않는다. 대기 큐 맨 앞의 정확한 명령만 취소하며 다른 요청은 보존한다. (2026-11-15 WB04-E525)

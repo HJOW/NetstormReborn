@@ -32,6 +32,7 @@ import {NativeFortSnapshotStreams,makeNativeFortTemplateState} from './native-fo
 import {NativeFortSaveVirtual} from './native-fort-save-virtual.js'; // 동기 저장 호출이 같은 장기 물리만 빌리는 순수 가상 조회다.
 import {LanBattleLobby} from './lan-battle-lobby.js'; // 같은 Client의 별도 실제 제어 TCP다.
 import {NetstormLanLobbyUi} from './netstorm-lan-lobby-ui.js'; // 일반 Fort HTML/Poll·시작 예약의 실제 부모다.
+import {reconnectBattleRoutes,createReconnectBattleWorldRequest} from './raw-reconnect-request.js'; // 재접속의 경로 캡처와 요청 생성을 CPP 효과 순서에 배치한다.
 import {joinNativeTestBattle,dispatchNativeTestBattleInput,dispatchProductNativeBattleStart} from './native-join-test-battle.js'; // 같은 현재 Client의 직접1bh와 선행 저장 입력이다.
 import {makeClientCampaignTransport} from './client-campaign-transport.js'; // 같은 실제 World/시계/전송을 제품 일반 부모에 제공한다.
 // 사용: 자산 준비 뒤 new NetstormNetworkClient(app,host). 소켓은 ensureMeta(ui)에서만 연다.
@@ -44,6 +45,7 @@ export class NetstormNetworkClient {
     #readOnlyForts=0; // 옵션 해석 때만 갱신하고 누락된 설정은 이전 DWORD를 유지하는 같은 Client의 저장 정책이다.
     #channelOpening=null;#lobbies=new Set();#lanUi=null; // 메타/LAN 공유 채널과 자기 제어 소켓의 반납 장부다.
     #battleTransports=new Set(); // 실제 Client가 만든 coordinator의 최종 OS 반납을 World 정리 뒤까지 보유한다.
+    #reconnectRequest=null;#reconnectState=null; // 공통 ClientState에 게시한 현재 LAN 복구 요청과 그 큐다. 별도 전환 큐를 만들지 않는다.
     #lanRecoveryOwner; // CPP Client의 lanRecovery_ unique_ptr와 lanRecoveryClosed_ 표시에 대응한다. 생성 자체는 I/O가 없다. (2026-12-09 WB04-E1868)
     #checkpointDeleter; // Native 삭제와 별도 기록 삭제를 같은 거래 잠금으로 묶는 주입 장치다. 없으면 원래 직접 삭제를 유지한다. (2026-12-09 WB04-E1870)
     // 명시 openChannel은 실제 Node MessageChannel 검사용 장치이며 제품은 보호 window 포트만 사용한다.
@@ -178,7 +180,60 @@ export class NetstormNetworkClient {
     // 일반 State7 Poll은 이미 예약된 같은 요청만 빌린다. 조회 때문에 LAN UI/소켓을 새로 만들지 않는다.
     pendingLanBattle(){this.#live();return this.#lanUi?.battleRequest()??null;}
     // 미선택 Client에서는 LAN owner를 생성하지 않는다.
-    closeLobby(){this.#lanUi?.close();}
+    closeLobby(){
+        this.#live();
+        // CPP CloseLanLobby처럼 실행 전 자기 복구 게시만 취소하며 현재7이나 다른 전환은 보존한다.
+        const request=this.#reconnectRequest,local=this.#context.local,state=local.state();
+        if(request&&!request.consumed&&state.current[0]!==7){
+            this.#reconnectState?.cancel('LoadLanBattleWorld');
+            if(state.next[0]===7){state.next[0]=0;local.zonePending().value=0;}
+            this.#reconnectRequest=null;
+        }
+        this.#lanUi?.close();
+    }
+    // 원문이 쓴 next 전체/Zone을 대기실 반납에서 보존하고 공통 큐에 다음 Tick의 설치를 게시한다.
+    // 반환 요청은 실제 소비자가 같은 객체로 준비하며 조회/게시 중 World나 소켓을 만들지 않는다.
+    postReconnectBattleWorld({prepared=null,routes=null,remoteSubscriber,modBattle=null}={}){
+        this.#live();
+        if(!Number.isInteger(remoteSubscriber)||remoteSubscriber<0||remoteSubscriber>0xffffffff)throw new RangeError('재접속 원격 후보 DWORD 범위');
+        // Prepared/routes와 원문 Native 블록은 반납 효과 전에 캡처한다.
+        const app=this.#app,local=this.#context.local,state=local.state(),hostState=app._clientGuide.pending(),effectiveRoutes=reconnectBattleRoutes(prepared,routes),next=state.next.slice(),zone=local.zonePending().value;
+        this.closeLobby();
+        if(effectiveRoutes)next[31]=effectiveRoutes.resolve(remoteSubscriber,next[31]);
+        state.next.set(next);local.zonePending().value=zone;
+        if(hostState.pending())throw new Error('다른 호스트 전환 대기 중 복구State7 인계');
+        this.lanRecovery().clearPrepared();
+        // C++ GeneralBattleStartRequest의 빈 벡터/미소비 초기값이며 새 명단/Zone 이미지를 합성하지 않는다.
+        const request={...createReconnectBattleWorldRequest({prepared,routes:effectiveRoutes,handle:app._clientSubscriber.handle(),modBattle}),zone:new Uint8Array(0),storedZone:false,zoneToken:0,consumed:false};
+        this.#reconnectRequest=request;this.#reconnectState=hostState;
+        hostState.post({command:'LoadLanBattleWorld',argument:''});
+        return{next:state.next,request};
+    }
+    // 같은 공통 큐의 LAN 항목만 Native Poll 뒤 소비한다. Poll 중 새 게시/교체는 다음 Tick에 남긴다.
+    pollReconnectBattleWorld(poll,load){
+        this.#live();
+        // 자기 항목이 아닌 Guide/메뉴 전환은 기존 소비자에게 그대로 남긴다.
+        const queue=this.#reconnectState;
+        if(!queue||queue.pendingCommand()!=='LoadLanBattleWorld')return poll()??false;
+        if(this.#app._campaignWorld?.session().connectionCallbackActive())return true;
+        // 소비 전의 실제 요청만 빌리며 다른 게시로 바뀐 항목은 ClientState의 일련번호가 구별한다.
+        const request=this.#reconnectRequest;
+        const action=queue.takeAfterPoll(()=>{
+            // CPP Tick과 같이 현재 World의 로컬 Poll이 맡지 않은 상태만 외부 분배기에 보낸다.
+            const world=this.#app._campaignWorld,selected=world?.session().pollLocalConnectionState()??false;
+            const completion=selected?.then?selected.then(handled=>handled||poll()):selected||poll();
+            if(completion?.then)return completion.then(value=>{this.#live();return value;});
+            this.#live();return completion;
+        });
+        // 실제 설치의 Promise는 앱 프레임이 끝까지 기다리며 같은 명령을 두 번 실행하지 않는다.
+        const execute=value=>{
+            if(!value)return true;
+            if(value.command!=='LoadLanBattleWorld'||!request||request.consumed)throw new Error('LAN 복구의 실제 미소비 게시 요청 누락');
+            if(typeof load!=='function')throw new Error('LAN 복구의 실제 State7 설치 부모 미연결');
+            return load(request)??true;
+        };
+        return action?.then?action.then(execute):execute(action);
+    }
     // 현재 UI/87BYTE 옵션과 실제 보호 포트가 준비된 뒤 같은 메타 Source를 한 번만 공개한다.
     ensureMeta(ui) {
         this.#live();if(this.#runtime)return Promise.resolve(this.#runtime);if(this.#opening)return this.#opening;const options=this.#context.gameplay.battleOptionsOwner();if(ui?.options&&ui.options!==options)throw new Error('자연 Client의 같은87BYTE 옵션 필요');this.#ui={...ui,options};
@@ -204,6 +259,8 @@ export class NetstormNetworkClient {
     // 최종 Client 전용이다. callback/등록 대여가 살아 있으면 어떤 종료 store도 앞당기지 않는다.
     dispose() {
         if(this.#closing)return this.#closing;this.assertCanDispose();const runtime=this.#runtime;this.shutdownForWorldRetirement();
+        // CPP 전체 Client 반납은 실행 전 자기 LAN 설치도 취소한다. 새 Client/다른 Guide 명령은 건드리지 않는다.
+        this.#reconnectState?.cancel('LoadLanBattleWorld');this.#reconnectRequest=null;this.#reconnectState=null;
         this.disposeLanRecovery(); // MOD 종료 사건 뒤에 저장 게시/늦은 callback을 닫는다(CPP ClientMain 307/753/1499 대응). 이후 lease도 Native open 전 거절된다.
         const state=this.#state?.dispose(),lan=this.#lanUi?.dispose();this.#multiplayer?.dispose();this.#multiplayer=null; // 동기 앱 destroy가 Root를 반납하기 전에 자기 Gump를 먼저 닫는다.
         this.#disposed=true;const opening=this.#opening,channelOpening=this.#channelOpening;

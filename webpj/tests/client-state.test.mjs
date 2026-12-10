@@ -42,6 +42,43 @@ test('ClientState: Cancel 은 맨 앞의 정확한 명령만 취소하고 다른
     assert.equal(state.cancel('LoadMissionFort'), true);
 });
 
+// 플랫폼 분배기의 조회는 다른 미션 항목이나 같은 항목의 수명을 소비하지 않아야 한다.
+test('ClientState: 맨 앞 명령 조회는 인자와 대기 항목을 보존한다', () => {
+    // 같은 호스트 큐와 원래 미션 요청이다.
+    const state = new ClientState(), action = { command: 'LoadMissionFort', argument: 'TheWarBegins' };
+    assert.equal(state.pendingCommand(), null);
+    state.post(action);
+    assert.equal(state.pendingCommand(), 'LoadMissionFort');
+    state.post({ command: 'LoadLanBattleWorld', argument: '' });
+    assert.equal(state.pendingCommand(), 'LoadMissionFort');
+    assert.equal(state.take(), action);
+    assert.equal(state.pendingCommand(), null);
+});
+
+// OS 준비를 기다리는 호스트도 동기 Poll과 같은 항목/취소/거절 경계를 유지한다.
+test('ClientState: 비동기 Poll 완료 전에는 꺼내지 않고 교체/거절 항목도 보존한다', async () => {
+    // 외부 OS 완료를 시험이 직접 전달하는 같은 큐다.
+    const state = new ClientState();
+    let complete;
+    state.post({ command: 'A', argument: '' });
+    // 완료 대기 중에도 같은 항목을 조회할 수 있어야 한다.
+    const first = state.takeAfterPoll(() => new Promise(resolve => { complete = resolve; }));
+    assert.equal(state.pendingCommand(), 'A');
+    complete();
+    assert.equal((await first).command, 'A');
+    state.post({ command: 'B', argument: '' });
+    // 대기 중 취소 후 게시한 C는 이번 Tick에서 꺼내지 않는다.
+    const replaced = state.takeAfterPoll(() => new Promise(resolve => { complete = resolve; }));
+    state.cancel('B'); state.post({ command: 'C', argument: '' }); complete();
+    assert.equal(await replaced, null); assert.equal(state.pendingCommand(), 'C');
+    await assert.rejects(state.takeAfterPoll(() => Promise.reject(new Error('OS 실패'))), /OS 실패/);
+    assert.equal(state.pendingCommand(), 'C');
+    state.take();
+    // 빈 큐의 비동기 Poll이 만든 새 항목도 다음 Tick까지 보존한다.
+    const newlyPosted = state.takeAfterPoll(async () => { await Promise.resolve(); state.post({ command: 'D', argument: '' }); });
+    assert.equal(await newlyPosted, null); assert.equal(state.pendingCommand(), 'D');
+});
+
 test('ClientState: TakeAfterPoll 은 Poll 진입 전의 같은 요청만 꺼내고 Poll 이 바꾼 요청은 다음 Tick 까지 보존한다', () => {
     const state = new ClientState();
     assert.throws(() => state.takeAfterPoll(null), TypeError);

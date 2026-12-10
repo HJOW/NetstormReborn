@@ -1,7 +1,7 @@
 // 재접속 요청 인계(준비 캡슐/routes의 reconnect·recovery 요청과 next[31] 경로 해석)를 검사한다. 월드/소켓을 만들지 않는다. (2026-12-09 WB04-E1873)
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ReconnectReadRejected, rejectColdReconnectTakeover, queueReconnectBattleWorld } from '../src/network/raw-reconnect-request.js';
+import { ReconnectReadRejected, rejectColdReconnectTakeover, queueReconnectBattleWorld, reconnectBattleRoutes, createReconnectBattleWorldRequest } from '../src/network/raw-reconnect-request.js';
 import { LanBattleRoutes } from '../src/network/lan-battle-routes.js';
 
 // 이 시험이 만드는 값만 사용한다. 실제 전투/소켓/파일은 사용하지 않는다.
@@ -19,6 +19,24 @@ function preparedFixture(overrides = {}) {
         ...overrides,
     };
 }
+
+// 캡처/생성 분리 때문에 실제 포트 해석이 중복 호출되지 않아야 한다.
+test('경로 캡처와 요청 생성은 효과가 없고 순수 인계만 포트를 한 번 해석한다', () => {
+    // 실제 경로 구현을 그대로 호출하면서 횟수만 기록한다.
+    const calls = [];
+    class ObservedRoutes extends LanBattleRoutes {
+        // 선택된 실제 subscriber/포트를 원래 조회에 위임한다.
+        resolve(subscriber, fallback) { calls.push([subscriber, fallback]); return super.resolve(subscriber, fallback); }
+    }
+    // 두 생성 단계에 같은 실제 불변 경로를 전달한다.
+    const routes = new ObservedRoutes([[2, 81]]), handle = handleBytes('Owner'), next = new Uint32Array(36);
+    assert.equal(reconnectBattleRoutes(null, routes), routes);
+    assert.equal(createReconnectBattleWorldRequest({ routes, handle }).routes, routes);
+    assert.deepEqual(calls, []);
+    next[31] = 7001;
+    queueReconnectBattleWorld({ routes, handle, next, remoteSubscriber: 2 });
+    assert.deepEqual(calls, [[2, 7001]]); assert.equal(next[31], 81);
+});
 
 test('cold 인수 takeServer는 복구를 거절하고 읽기를 중단한다', (t) => {
     void t;
