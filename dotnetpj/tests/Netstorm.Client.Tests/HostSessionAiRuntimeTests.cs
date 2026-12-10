@@ -431,6 +431,41 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Empty(session.AiRuntimeDiagnostics);
     }
 
+    /// <summary>이동 본체는 서버 권한에서 좌표 이동을 실제 시작 갈래로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.978에서 R6-live4c11 이동 월드 갈래 확인용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2960~2965행의 이동 조립이다.
+    /// Boss 참에서는 시작 갈래에서 멈춘다.</remarks>
+    [Fact]
+    public void MovementToPointDelegatesToStart()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBrain(session, 1);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiMovement.ToPoint(brain, new Sid(7), new RawPathPoint(10f, 20f), 0));
+        Assert.Contains("이동 시작 미연결", error.Message);
+    }
+
+    /// <summary>이동 본체는 서버 권한에서 대상 이동을 실제 접근 갈래로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.978에서 R6-live4c11 이동 월드 갈래 확인용으로 추가했다.</remarks>
+    [Fact]
+    public void MovementToTargetWithoutSacrificeDelegatesToTarget()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBrain(session, 1);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiMovement.ToTarget(brain, new Sid(7), new Sid(9), 0));
+        Assert.Contains("이동 대상 미연결", error.Message);
+    }
+
+    /// <summary>이동 본체는 서버 권한에서 희생 이동을 실제 의식 갈래로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.978에서 R6-live4c11 이동 월드 갈래 확인용으로 추가했다.</remarks>
+    [Fact]
+    public void MovementToTargetWithSacrificeDelegatesToSacrifice()
+    {
+        (HostSession session, _) = BuildScene();
+        uint brain = PrepareBrain(session, 1);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.AiMovement.ToTarget(brain, new Sid(7), new Sid(9), 1));
+        Assert.Contains("이동 의식 미연결", error.Message);
+    }
+
     /// <summary>건설 선택은 실제 지갑과 신전 TYPE으로 다음 건설을 고른다.</summary>
     /// <remarks>2026-12-10 1.971에서 R6-live4c5 건설 선택 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2908행의 건설 선택 조립이다.
