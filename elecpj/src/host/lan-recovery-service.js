@@ -55,6 +55,7 @@ export class LanRecoveryHostService {
             this.#client = new ClientLanRecovery({ ...this.#options, nativeFile: this.#file.path(), readLegacy: () => null, readImage: image => Uint8Array.from(image) });
             return this.#generation;
         }
+        if (op === 'dispose' && id(value.client) === this.#generation) return this.dispose(); // 초기화가 먼저 닫은 같은 세대의 종료는 반복해도 무해하다.
         const client = this.#current(value.client);
         if (op === 'newSession') {
             if (this.#sessions.size >= 1024) throw new Error('복구 Session 대여 상한');
@@ -86,10 +87,11 @@ export class LanRecoveryHostService {
 }
 
 // 최상위 앱 출처와 단일 인수만 허용하고 예외는 기존 동기 IPC 응답 형식으로 전달한다.
-export function makeLanRecoveryHandler({ service, isTrustedSender, onError = null }) {
+export function makeLanRecoveryHandler({ service, isTrustedSender, canRequest = () => true, onError = null }) {
     return (event, ...args) => {
         try {
             if (!isTrustedSender(event) || args.length !== 1) throw new Error('허용하지 않은 복구 호출자/인수');
+            if (!canRequest(args[0]?.op)) throw new Error('초기화/종료 뒤 복구 요청 차단');
             event.returnValue = { ok: true, value: service.request(args[0]) };
         } catch (error) { try { onError?.(error); } catch { /* 로그 실패로 복구 오류를 덮지 않는다. */ } event.returnValue = { ok: false, error: String(error?.message ?? error).slice(0, 2048) }; }
     };

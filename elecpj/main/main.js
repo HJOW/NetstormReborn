@@ -39,6 +39,8 @@ const { EditorCatalogDevice, editorCatalogRoots, makeEditorCatalogHandler } = re
 const { makeEditorImportStatusHandler, makeEditorImportHandler } = require('./editor-import-ipc.js');
 // 사용자 저장 상태 한 파일의 순차 읽기만 허용한다.
 const { SavedStateFile, makeSavedStateFileHandler } = require('./saved-state-file.js');
+// 파일 거래 구현은 Node 대상 CommonJS 번들에서만 읽고 renderer에는 제한된 값 IPC만 공개한다.
+const { LanRecoveryHostService, makeLanRecoveryHandler } = require('../app/dist/recovery-host.cjs');
 // 실제 편집 파일 접근은 위 목록 장치의 같은 보호 namespace에서 처리한다.
 const { makeEditorFilesHandler } = require('./editor-files-ipc.js');
 // 앱 내부 서버는 같은 사용자 홈/실제 worker와 보호된 고정 연산만 사용한다.
@@ -84,6 +86,8 @@ const IPC_EDITOR_CATALOG = 'netstorm:editor-catalog';
 const IPC_EDITOR_IMPORT = 'netstorm:editor-import';
 // 경로 입력/쓰기 없이 고정 저장 상태 reader만 제공한다.
 const IPC_SAVED_STATE = 'netstorm:saved-state';
+// 복구 세대·관찰·고정 Native/기록 거래만 처리한다.
+const IPC_LAN_RECOVERY = 'netstorm:lan-recovery';
 // 맵/시나리오와 사용자 작업 폴더만 다루는 동기 파일 통로다.
 const IPC_EDITOR_FILES = 'netstorm:editor-files';
 // 임의 경로/외부 주소 없이 로컬 서버의 두 포트와 수명만 받는다.
@@ -118,6 +122,8 @@ let editorCatalog = null;
 let localRootService = null, rootClosing = null, rootCloseApproved = false;
 // 파일명 조회만으로 열지 않으며 창/앱 반납에서 현재 fd를 정리한다.
 const savedStateFile = new SavedStateFile(USER_DATA_ROOT);
+// 생성만으로 I/O하지 않으며 실제 Client 등록 때 복구 owner를 만든다.
+const lanRecoveryService = new LanRecoveryHostService(savedStateFile);
 // 생성은 파일/폴더를 만들지 않고 최초 명시 open까지 기다린다.
 const packetRecordFiles = new ClientPacketRecordFiles(USER_DATA_ROOT);
 // 생성은 채널/OS를 열지 않는다. 유효한 현재 최상위 문서 요청에서만 실제 포트를 만든다.
@@ -191,7 +197,10 @@ function disposeEditorCatalog() {
 }
 
 // 강제 창 반납도 같은 사용자 파일의 현재 읽기 lease를 남기지 않는다.
-function disposeSavedStateFile() { try { savedStateFile.dispose(); } catch (error) { errorLog.record('error', 'saved-state.dispose', '저장 상태 파일 반납 실패', { error }); } }
+function disposeSavedStateFile() {
+    try { lanRecoveryService.dispose(); } catch (error) { errorLog.record('error', 'lan-recovery.dispose', '복구 저장 거래 반납 실패', { error }); }
+    try { savedStateFile.dispose(); } catch (error) { errorLog.record('error', 'saved-state.dispose', '저장 상태 파일 반납 실패', { error }); }
+}
 
 // main만 사용자 홈/불변 템플릿 경로를 정한다. 최초 상태 조회도 파일/worker를 열지 않는다.
 function getLocalRootService() {
@@ -223,6 +232,7 @@ function registerIpcHandlers() {
     const getEditorCatalog = () => editorCatalog ??= new EditorCatalogDevice(editorCatalogRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, repositoryRoot: REPO_ROOT, userRoot: USER_DATA_ROOT }));
     ipcMain.on(IPC_EDITOR_FILES, makeEditorFilesHandler({ getCatalog: getEditorCatalog, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'editor-files.request', '편집 파일 요청 실패', { error }) }));
     ipcMain.on(IPC_SAVED_STATE, makeSavedStateFileHandler({ file: savedStateFile, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'saved-state.request', '저장 상태 파일 요청 실패', { error }) }));
+    ipcMain.on(IPC_LAN_RECOVERY, makeLanRecoveryHandler({ service: lanRecoveryService, isTrustedSender: event => isTrustedSender(event) && event.sender === mainWindow?.webContents, canRequest: op => op === 'dispose' || (!quitting && !rootClosing && !rootCloseApproved && !store.isReset()), onError: error => errorLog.record('error', 'lan-recovery.request', '복구 파일 요청 실패', { error }) }));
     screenMode = createScreenModeController({ store, getWindow: () => mainWindow, changed: (state) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_SCREEN_MODE, state); }, onError: (error) => errorLog.record('error', 'screen-mode.rollback', '화면 모드 자동 복구 실패', { error }) });
     ipcMain.on(IPC_EDITOR_CATALOG, makeEditorCatalogHandler({ getCatalog: getEditorCatalog, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'editor-catalog.request', '편집 맵 목록 요청 실패', { error }) }));
     // 두 통로의 출처/오류 정책을 같게 유지하며 상태 요청에 임의 인수를 받지 않는다.
@@ -236,7 +246,7 @@ function registerIpcHandlers() {
     });
     ipcMain.on(IPC_DISPLAY, makeDisplayHandler({ store, current: currentDisplay, getWindow: () => mainWindow, isTrustedSender, onError: (error) => errorLog.record('error', 'display', '해상도 설정 실패', { error }) }));
     ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'storage', '파일 저장 요청 실패', { error }) }));
-    ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'reset', '전체 초기화 실패', { error }) }));
+    ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store: { resetAll: () => { store.resetAll(); lanRecoveryService.dispose(); } }, isTrustedSender, onError: (error) => errorLog.record('error', 'reset', '전체 초기화 실패', { error }) }));
     ipcMain.on(IPC_COLOR_CACHE, makeColorCacheHandler({ cache: new ColorCacheFile(path.dirname(app.getPath('userData'))), isTrustedSender, onError: (error) => errorLog.record('error', 'color-cache', '색표 파일 요청 실패', { error }) }));
     ipcMain.handle(IPC_LOG, makeLogRequestHandler({ log: errorLog, isTrustedSender }));
     ipcMain.handle(IPC_HOST_INFO, (event) => {

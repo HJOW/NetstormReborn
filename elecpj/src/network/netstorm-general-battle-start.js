@@ -38,7 +38,7 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
             const { hooks } = lease.hooks({ fileNames: names, device: savedState, currentFort: () => app._clientFort.currentBytes() });
             reconnectFile = { ...hooks, ...baseReconnect };
         }
-    } catch { recoverySession = null; reconnectFile = null; }
+    } catch (error) { recoverySession?.retire(); if (network.hasRealLanRecovery()) throw error; recoverySession = null; reconnectFile = null; } // 출하 IPC 실패를 Legacy 직접 쓰기로 우회하지 않는다.
     if (!reconnectFile) reconnectFile = { ...makeSavedStateFileWriteHooks(names, savedState, () => app._clientFort.currentBytes()), ...baseReconnect };
     const login = { ...app._campaignLoginServices(), ...progress.services(), abortBattle: actions.abortBattle, reconnectFile, initializeChat: () => initializeClientChatManager(network.client()), selectReconnectFort: () => network.selectConfiguredNewFort(),
         queueAlliance: packed => app._clientInputQueue.pushCommand(0x02000122, packed | 0, packed | 0) }; // 같은 입력 DWORD를 원문처럼 두 인자에 쓴다.

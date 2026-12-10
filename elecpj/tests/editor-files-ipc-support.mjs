@@ -15,5 +15,7 @@ export function editorFileIpcScene(t) {
     const device = new EditorCatalogDevice({ sourceRoot, workRoot, metadataRoot }), handler = makeEditorFilesHandler({ getCatalog: () => device, isTrustedSender: (event) => event.trusted }); let host;
     const ipcRenderer = { sendSync: (channel, input) => { assert.equal(channel, 'netstorm:editor-files'); const event = { trusted: true }; handler(event, structuredClone(input)); return structuredClone(event.returnValue); } }; // 실제 IPC처럼 realm을 바꾸고 Buffer를 Uint8Array로 복사한다.
     vm.runInNewContext(fs.readFileSync(new URL('../preload/preload.js', import.meta.url), 'utf8'), { require: () => ({ ipcRenderer, contextBridge: { exposeInMainWorld: (name, value) => { assert.equal(name, 'netstormHost'); host = value; } } }), console });
-    const files = createEditorFiles(host); t.after(() => { device.dispose(); assert.equal(path.dirname(base), parent); assert.ok(path.basename(base).startsWith('netstorm-editor-file-ipc-')); fs.rmSync(base, { recursive: true }); }); return { base, sourceRoot, workRoot, metadataRoot, original, device, host, files };
+    // 이 도우미는 editor-files 채널만 연결한다. 공용 preload에 추가된 미설치 복구 채널을 제품 기능으로 광고하지 않는다.
+    const scopedHost = Object.freeze({ ...host, lanRecovery: undefined });
+    const files = createEditorFiles(scopedHost); t.after(() => { device.dispose(); assert.equal(path.dirname(base), parent); assert.ok(path.basename(base).startsWith('netstorm-editor-file-ipc-')); fs.rmSync(base, { recursive: true }); }); return { base, sourceRoot, workRoot, metadataRoot, original, device, host: scopedHost, files };
 }

@@ -23,6 +23,7 @@ import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
 import { observeSavedStateWrite } from '../../webpj/www/core/raw-saved-state-write.js';
 import { cleanupNetstormStateWorld } from '../../webpj/www/core/netstorm-state-world.js';
+import { LanRecoveryHostService, makeLanRecoveryHandler } from '../src/host/lan-recovery-service.js';
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node MessageChannel 사건의 data만 Electron과 같은 외형으로 전달한다.
 function mainPort(port) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => fn({ data }) : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => { const wrapped = listeners.get(fn); if (wrapped) { port.off(name, wrapped); listeners.delete(fn); } }, start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
@@ -101,7 +102,7 @@ test('회복 계약 위반은 삭제 전에 거부한다', (t) => {
 });
 
 // 실제 복구 거래 장치를 주입한 제품 장면이다. Native 파일 경로는 같은 사용자 저장 장치 경로를 쓴다.
-function scene(t, subscriber = 12345) {
+function scene(t, subscriber = 12345, remote = false) {
     const io = editorFileIpcScene(t), savedState = new SavedStateFile(io.metadataRoot);
     let finish;
     t.after(() => { try { savedState.dispose(); } catch { void 0; } finish?.(); });
@@ -113,6 +114,12 @@ function scene(t, subscriber = 12345) {
     };
     const requests = [], results = [], unused = () => { throw new Error('이 일반 Fort 검사에서 선택하지 않은 OS/네트워크'); };
     const host = { ...io.host, screenMode: undefined, savedState, createLanRecovery, deleteLanRecoveryCheckpoint, editorCatalog: { list: (input) => { requests.push({ ...input }); const value = io.device.list(input); results.push(value); return value; }, needsImport: () => io.device.needsImport(), startImport: (input) => io.device.startImport(input), stepImport: () => io.device.stepImport(), cancelImport: () => io.device.cancelImport() }, storage: { getItem: unused, setItem: unused, removeItem: unused }, resetAll: unused, quit: unused, display: { read: () => ({ width: 1280, height: 720 }), apply: unused }, lan: { open: unused }, rootServers: { load: unused, save: unused }, packetRecord: { open: unused, write: unused, close: unused } };
+    if (remote) {
+        const service = new LanRecoveryHostService(savedState), handler = makeLanRecoveryHandler({ service, isTrustedSender: () => true });
+        delete host.createLanRecovery; delete host.deleteLanRecoveryCheckpoint;
+        host.lanRecovery = { request: request => { const event = {}; handler(event, structuredClone(request)); if (!event.returnValue.ok) throw new Error(event.returnValue.error); return structuredClone(event.returnValue.value); } };
+        t.after(() => service.dispose());
+    }
     const platform = { ...createElectronPlatform(host), createColorMapFiles: () => new MemoryColorMapFiles() };
     const native = netstormEditorClientScene(t, { platform }), app = native.app, sessions = [];
     app._mods = manager(t, app);
@@ -126,6 +133,33 @@ function scene(t, subscriber = 12345) {
     assert.equal(typeof network.deleteSavedStateCheckpoint, 'function');
     return { ...io, ...native, host, network, savedState, recoveryLeases, requests, results, listeners, poll: () => app.platform.extensions.invoke('state.poll', () => assert.fail('실제 State Poll 미연결'), app), finish: async () => { await app.platform.extensions.invoke('client.dispose', () => {}, app); await finish(); } };
 }
+
+test('출하 IPC 경로의 제품 World는 실제 Ordinary 저장·Native 읽기·삭제를 수행한다', { timeout: 180000 }, async t => {
+    const s = scene(t, 12345, true), app = s.app;
+    try {
+        app._state = AppState.MAIN_MENU; await startFromMenu(s); app._gameData.setInt('minBattlePlayers', 1);
+        app._clientInputQueue.pushCommand(0x020000f5, 0, 0); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 강제 시작'), app);
+        for (let count = 0; count < 400 && !app._campaignWorld.session().localConnectionReady(); count += 1) { app._gameClock.captureFrame(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); } // 실제 ACK/Ready까지 기다리고 임의 상태를 쓰지 않는다.
+        assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), app), true);
+        app._clientLocal.reconnectSaveEnd().value = 0; app._runCampaignKernelFrame();
+        const native = s.savedState.path(), recovery = s.network.lanRecovery();
+        assert.equal(s.network.hasRealLanRecovery(), true); assert.equal(readLanRecoveryCheckpoint(native).kind, 'Ordinary');
+        const savedOwner = fs.readFileSync(native).readUInt32LE(260); app._clientLocal.restoreOwner().value = 8;
+        recovery.readSaved(); assert.equal(recovery.kind, 'Ordinary'); assert.equal(recovery.rejected(), false);
+        assert.equal(app._clientLocal.restoreOwner().value, savedOwner);
+        assert.equal(s.network.deleteSavedStateCheckpoint(new RawFileName(), s.savedState), 0); assert.deepEqual(artifacts(native), []);
+    } finally { await s.finish(); }
+});
+
+test('출하 복구 IPC의 Session 실패를 Legacy 파일 쓰기로 우회하지 않는다', { timeout: 180000 }, async t => {
+    const s = scene(t, 12345, true), request = s.host.lanRecovery.request;
+    s.host.lanRecovery.request = value => { if (value.op === 'newSession') throw new Error('실제 IPC Session 거절'); return request(value); };
+    try {
+        s.app._state = AppState.MAIN_MENU;
+        await assert.rejects(() => startFromMenu(s), /IPC Session 거절/);
+        assert.equal(s.app._campaignWorld, null); assert.equal(fs.existsSync(s.savedState.path() + '.lan'), false);
+    } finally { await s.finish(); }
+});
 // 실제 메뉴 Connect 선택/Host/Start와 OS ACK를 통해 자동 Poll의 Promise를 받는다.
 async function startFromMenu(s) {
     const app = s.app; app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll(); acceptPlayerName(app, 'GeneralOwner');

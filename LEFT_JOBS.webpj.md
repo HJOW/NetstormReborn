@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-11 사용자 목표 재개, E1888 메인 복구 서비스 완료.** 단위별 구현·검증·문서 갱신·로컬 커밋을 이어 간다. 다음은 `EL-9e3c1e2` main/preload·렌더러 연결이다. 다음 정기 회귀는 Electron E1889·웹 Node26 E1890·Node22 E1891이다.
+**2026-12-11 사용자 목표 재개, E1889 출하 복구 연결 완료.** 단위별 구현·검증·문서 갱신·로컬 커밋을 이어 간다. 다음은 `EL-9e3c1e3` 초기화·빌드 실물 검증이다. 다음 정기 회귀는 Electron E1892·웹 Node26 E1890·Node22 E1891이다.
 
 webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다. 두 프로젝트의 커밋 코드는 WB다. 단위별 구현·검증은 `docs/webpj-*.md`·`docs/elecpj-*.md`와 각 [웹 대응표](webpj/PORT_MAP.tsv)·[Electron 대응표](elecpj/PORT_MAP.tsv)를 따른다. 정리 전 전문은 [E1886 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1886)과 그 앞 날짜별 보관본에 보존했다. 공통·cpppj는 [LEFT_JOBS.md](LEFT_JOBS.md), dotnetpj는 [LEFT_JOBS.dotnetpj.md](LEFT_JOBS.dotnetpj.md)가 기준이다.
 
@@ -8,9 +8,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-11 E1888)
+### 0.1 현재 값 (2026-12-11 E1889)
 
-**현재 위치(2026-12-11 E1888, 목표 재개).** `EL-9e3c1d` 세션 반납(E1887)과 `EL-9e3c1e1` 메인 복구 서비스·저장 관찰 경계(E1888)를 구현·검증·문서화했다. 아직 출하 main/preload 등록은 없으며 다음은 e2 연결이다. [E1887](docs/elecpj-recovery-retire-1887-20261211.md) · [E1888](docs/elecpj-recovery-host-1888-20261211.md). 2026-12-05~11 사용자 목표 재개 기간(E1760~E1886, E1852~E1854 번호는 쓰지 않음)의 묶음별 범위는 2절, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1886 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1886)부터 이어지는 날짜별 보관본에 있다. 지난 정리 뒤 E1874~E1886은 아래 세 주제다.
+**현재 위치(2026-12-11 E1889, 목표 재개).** `EL-9e3c1d` 세션 반납(E1887), `EL-9e3c1e1` 메인 복구 서비스(E1888), `e2` main/preload·renderer 연결(E1889)을 구현·검증·문서화했다. E1889 Electron 정기 전체3,134/3,134 통과, 다음은 e3 초기화·빌드 실물 검증이다. [E1887](docs/elecpj-recovery-retire-1887-20261211.md) · [E1888](docs/elecpj-recovery-host-1888-20261211.md) · [E1889](docs/elecpj-remote-recovery-1889-20261211.md). 2026-12-05~11 사용자 목표 재개 기간(E1760~E1886, E1852~E1854 번호는 쓰지 않음)의 묶음별 범위는 2절, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 단위별 검증 수는 각 단위 문서와 [E1886 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1886)부터 이어지는 날짜별 보관본에 있다. 지난 정리 뒤 E1874~E1886은 아래 세 주제다.
 
 | 주제 | 단위 | 연결·확인한 것 | 남은 것 |
 | --- | --- | --- | --- |
@@ -34,15 +34,16 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | 제품1462 `8d4f81b65`(길게 누르기 CP-LPRC-1~4·메타 기본 이름 결선은 1450~1456, 사용자 제보 대응은 1458~1462); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료, CP1450~1456 판정 필요9행은 WB-LPRC·WB/EL-CP1456-1 후속이고, CP1458~1462는 E1875~E1880에서 반영했다(3.4·3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-11 E1886 뒤 정리에서 `port-map` exit0 재확인). 제외153행은 Electron 범위로 추적한다. 기준선 뒤 CPP 변경의 판정 필요9행·대응표 밖51파일은3.6절에 있다. |
 | Electron 대응표 | 226행: port118·adapt25·partial12·todo58·skip12·-1(E1871 `RawBattleReconnect` todo→port, E1873 `UberReconnect.inc` todo→partial). root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹 커밋 번들6,075,582바이트(E1887 재빌드, Git 추적, 한도 9.9MB 통과). Electron 작업 트리 번들7,023,136바이트(E1887 재빌드, Git 제외 — 실제 창 시험 전 다시 빌드). 공개 자산510파일, 웹 fixture manifest1,346항목(기존1,340+비교 입력6). |
+| 번들·자료 | 웹 커밋 번들6,075,582바이트(E1887 재빌드, Git 추적, 한도 9.9MB 통과). Electron 작업 트리 번들7,029,000바이트(E1889 재빌드, Git 제외 — 실제 창 시험 전 다시 빌드). 공개 자산510파일, 웹 fixture manifest1,346항목(기존1,340+비교 입력6). |
 | 공유 경계 | 56파일·직접 throw28곳/14파일. 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
+| LAN 출하 복구 E1889 | 제품/구조22/22·preload8/8·교정 뒤 연관23/23·Electron 전체3,134/3,134·lint/build·대응표/경계 통과 | e2 완료; 다음 e3 초기화/실물 |
 | LAN 메인 복구 E1888 | 서비스/세션16/16·저장/삭제/구조41/41·host 빌드/lint·대응표/경계 통과 | e1 완료; 다음 e2 출하 연결 |
 | LAN 세션 반납 E1887 | 외곽/경계8/8·연관20/20·종료/State/삭제36/36·양쪽 lint/build·대응표/경계 통과 | EL-9e3c1d 완료; 다음 e 출하 장치 |
 | LAN 거절 Tell E1886 | 실제 안내 집중2/2·Fort 설치1/1·Dialog1/1·owner49/49·연관54/54·대응표/경계·Electron lint/build | EL-9e3c1c 완료(E1887 d도 완료) |
-| Electron 전체 E1886 | 3,120/3,120 | E1886 정기 완료. 다음 정기 차례 E1889(3단위 주기). E1871 차례 미실행 이력은 유지한다. |
+| Electron 전체 E1889 | 3,134/3,134 | E1889 정기 완료. 다음 정기 차례 E1892(3단위 주기). E1871 차례 미실행 이력은 유지한다. |
 | 웹 Node26 E1886 | 7,207/7,207 | E1886 정기 완료. 다음 정기 차례 E1890(4단위 주기). |
 | 웹 Node22 E1883, v22.23.3 | 7,205/7,205 | E1883 정기 완료. 다음 차례 E1891(8단위 주기) |
 | 고정 시각 L3 기존 실패9건 E1881~E1884 | 정식 Chromium AI1/1·대기4/4(화면0픽셀·덤프 허용 밖0키)·Tutorial2·3 2/2(46화면/25덤프, E1336 UI7영역 밖0픽셀)·Tutorial6 2/2(10화면/5덤프) | E1876 고정 시각 Chromium L2/L3(24통과·33건너뜀·9실패, 작업 전 소스와 같은 수치)의 9건을 원인/허용 범위 집중 재생으로 마감(전 구간 재실행 아님) |
@@ -55,8 +56,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 제보·L3 후속 마감(E1875~E1884, [0.11](#user-reports-20261210)).** 0.11 등록 때 ‘다음 작업보다 먼저’로 둔 점검은 모두 끝났다. 목표를 재개해 E1887 세션 반납을 완료했다. 다음은 아래 1번의 e 출하 복구 장치다.
 
-1. **재개 순서 — EL-9e3c1e2 main/preload·렌더러 연결부터 이어 하기(다음 E번호 E1889, Electron 정기 전체 차례).** E1864~E1886에서 선행 교정·checkpoint 거래·재접속 결정/인계와 제품 배선 a~c(State15 인수 E1874·원격 요청 게시 E1885·거절 Tell E1886)를 닫았다.
-   1. **정기 회귀:** E1886 차례 완료(Electron 3,120/3,120·웹 Node26 7,207/7,207), Node22는 E1883(7,205/7,205). 다음 차례는 Electron E1889·Node26 E1890·Node22 E1891이다(0.1 표).
+1. **재개 순서 — EL-9e3c1e3 초기화·빌드 실물 검증부터 이어 하기(다음 E번호 E1890, 웹 Node26 정기 전체 차례).** E1864~E1886에서 선행 교정·checkpoint 거래·재접속 결정/인계와 제품 배선 a~c(State15 인수 E1874·원격 요청 게시 E1885·거절 Tell E1886)를 닫았다.
+   1. **정기 회귀:** Electron E1889(3,134/3,134)·웹 Node26 E1886(7,207/7,207) 완료, Node22는 E1883(7,205/7,205). 다음 차례는 Electron E1892·Node26 E1890·Node22 E1891이다(0.1 표).
    2. `EL-9e3c1` 제품 배선 — **a~d 완료(E1874·E1885~E1887)**; 다음 e 출하 복구 장치 → f 복구 캡처 → g 일반 입력(StateReconnect·ForceServerDeath, 시작 질문 Yes 포함) → h 입력 뒤 연결 감시 Poll → i 두 Client 검증·대응표 판정. 체크·완료 기준은7.4절 같은 ID.
    3. `EL-9e3c2` 실제 개발/배포 두 창(a·b, Yes 복귀 EL-8b3a2b2c와 EL-9e2c3 두 앱 관측 포함)과 `EL-9f2d` 복구 세 쌍 판정 기록(선행 결선 충족).
    4. 메타 Source `EL-9e1c1b`(b1·b2)와 메타 장면 `EL-9d`(d1a→d1b→d1c→d2→d3). 메타 입력의 선행인 메타 기본 이름 [WB/EL-CP1456-1](#cpp-delta)을 함께 닫는다.
@@ -604,9 +605,9 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
           - <a id="el-9e3c1-progress"></a>진행: a~d를 E1874·E1885~E1887에서 닫았다(아래 완료 줄). 2026-12-09 중단 때의 감시 조립(`pollLanBattleReconnect`·`requestLanBattleReconnect`, 커밋 `322d1a9c6`)은 제품 프레임/입력에서 아직 호출하지 않는다(시험 `lan-battle-reconnect.test.mjs`만 호출, 2026-12-11 grep). 남은 세부는 e~i이고, 실제 창 검사는 EL-9e3c2다.
           - 완료: EL-9e3c1a Session State15 인수(E1874; 웹 Login `takeServer`(CPP TakeServer 상당)·Session `takeServerForState`·제품 `clearStatus`(MessageBoard remove)를 연결하고 주입 `takeServerRun`을 삭제, 웹 시험4건·elecpj 재접속 시험4건) · EL-9e3c1b 원격 요청 게시(E1885; 실제 대기실 반납·next/Zone 보존·공통 전환 충돌 거부·LoadLanBattleWorld 게시와 다음 Tick 소비, 원격 집중3/3에서 일반 Fort/Ready 전투의 실제 새 World·State7/8 문자열 TCP 연결 및 재실행 없음) · EL-9e3c1c 거절 Tell(E1886; current 복원·next0 뒤 공통 큐 게시/실패1회 소비와 다음 Tick의 실제 메뉴/World 정리·6개 언어 안내, 부팅/Fort 설치 거절도 같은 경로, 다른 전환 보존·중복 안내 없음). 전체 복원·출하 입력은 e~i다. [a](docs/elecpj-state15-session-takeover-1874-20261209.md) · [b](docs/elecpj-reconnect-post-1885-20261210.md) · [c](docs/elecpj-reconnect-failure-1886-20261210.md)
           - [x] EL-9e3c1d 세션 반납(E1887) — CPP `RetireRecovery`(`RawCampaignSession.cpp:6451`)를 `services.recoverySession`에 잇고 호출처(재접속 `deleteSaved`·편집 `deleteSavedState` `UberEditor.inc:135`·MOD/종료 사건 `UberGump.cpp:571`·`610`·`652`·State 정리 `:4341`)에 실제 Session 반납을 연결했다. 반납 뒤 늦은 게시 거부와 삭제 거래 순서를 실제 파일·제품 World로 확인했다. [근거](docs/elecpj-recovery-retire-1887-20261211.md). 독립 메타 World는 EL-9d 구현 때 같은 계약을 적용한다.
-          - [ ] EL-9e3c1e 출하 복구 장치 — preload/main이 `createLanRecovery`·`deleteLanRecoveryCheckpoint`를 제공하지 않아(2026-12-09·12-11 grep 0건) 출하 렌더러는 Legacy다(E1870 남김). main IPC로 실제 복구 저장소·`.lan` 거래를 노출하고(Node API 직접 노출 금지) Reset All 잠금 차이를 정리한다. 완료 기준: 빌드된 렌더러의 저장·삭제·Reset All 거래 결과가 Node 주입 검사와 같다.
+          - [ ] EL-9e3c1e 출하 복구 장치 — e1 메인 서비스(E1888)·e2 제한 IPC와 출하 renderer 대리/Native reader(E1889)를 연결해 Ordinary 저장/읽기/삭제를 확인했다. Node 직접 노출은 없다. e3 Reset All 잠금과 실제 빌드 창 확인이 남는다. 완료 기준: 빌드된 렌더러의 저장·삭제·Reset All 거래 결과가 Node 주입 검사와 같다.
             - [x] EL-9e3c1e1 메인 서비스·저장 관찰 경계(E1888) — 제한 값 IPC·Client/Session/writer ID와 실제 파일 거래, Store/세대 반납 뒤 자기 잠금 해제. 집중16/16·연관41/41·host 빌드/lint·대응표/경계 통과. [근거](docs/elecpj-recovery-host-1888-20261211.md)
-            - [ ] EL-9e3c1e2 출하 연결 — main/preload에 제한 IPC를 등록하고 Node 비노출 렌더러 대리와 Native reader를 실제 Client에 연결한다. 완료 기준: 제품 저장·읽기·삭제의 E1869~E1873 결과 일치와 양쪽 경계/빌드 검사.
+            - [x] EL-9e3c1e2 출하 연결(E1889) — main/preload에 제한 IPC를 등록하고 Node 비노출 렌더러 대리와 Native reader를 실제 Client에 연결한다. 제품 Ordinary 저장·검증 이미지의 Native 반영·삭제와 Session IPC 거부의 우회 차단, preload/세대 경계·Electron 전체3,134/3,134·lint/build·대응표/경계를 확인했다. [근거](docs/elecpj-remote-recovery-1889-20261211.md).
             - [ ] EL-9e3c1e3 초기화·빌드 실물 검증 — 자기/외부 잠금의 Reset All 정책·종료 뒤 늦은 게시·빌드된 렌더러의 실제 파일 거래를 확인한다. 완료 기준: e 상위의 Node 주입 검사와 같은 저장·삭제·Reset All 거래 결과.
           - [ ] EL-9e3c1f 복구 캡처 — CPP `UberLan.inc:111`처럼 routes 있는 전투 준비에서 lease에 `setCapture`(routes·고정 MOD·battleId·seed)와 MOD 오류 때 `refresh`를 연결한다(E1869는 빈 capsule로 남김). 완료 기준: 기록 캡슐 값과 refresh가 CPP와 같다.
           - [ ] EL-9e3c1g 일반 입력 StateReconnect·ForceServerDeath — CPP `UberGump.cpp:1752`처럼 0x020000ab(reload 1)·0x020000a9(reload 0)를 같은 `RequestBattleReconnect` 부모로 보낸다(지금은 자동 false만). 시작 질문 Yes(`StateReconnect` 단추)도 같은 입력이라 EL-8b3a2b2c의 Node 검사를 함께 한다. 완료 기준: reload 구분·뗌 무시·결과 상태가 CPP와 같다.

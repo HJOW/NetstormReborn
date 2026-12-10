@@ -31,6 +31,8 @@ const IPC_EDITOR_CATALOG = 'netstorm:editor-catalog';
 const IPC_EDITOR_IMPORT = 'netstorm:editor-import';
 // 사용자 고정 저장 상태 파일의 순차 reader/writer만 제어한다.
 const IPC_SAVED_STATE = 'netstorm:saved-state';
+// 경로/Node 권한 대신 복구 대여 ID와 제한된 값만 주고받는 통로다.
+const IPC_LAN_RECOVERY = 'netstorm:lan-recovery';
 // 사용자 CustomMaps의 제한된 파일 연산 통로다.
 const IPC_EDITOR_FILES = 'netstorm:editor-files';
 // 네 고정 수명 연산·인수 없는 존재 조회·두 포트만 주고받으며 임의 IPC 채널을 노출하지 않는다.
@@ -138,6 +140,8 @@ const netstormHost = Object.freeze({
         // 같은 토큰을 반납하고 writer의 실제 close0/EOF도 반환한다.
         close: (token) => savedStateRequest({ op: 'close', token }),
     }),
+    // 임의 IPC 채널·Node 객체·경로 인수는 공개하지 않는다. 메인이 정확한 연산/필드/출처를 검사한다.
+    lanRecovery: Object.freeze({ request: request => { const result = ipcRenderer.sendSync(IPC_LAN_RECOVERY, request); if (!result?.ok) throw new Error(result?.error || '복구 파일 응답 실패'); return result.value; } }),
     info: () => ipcRenderer.invoke(IPC_HOST_INFO),
     // API는 목록 하나뿐이다. 메인에서 caller·필드·크기와 보호 파일 namespace를 검증한다.
     editorCatalog: Object.freeze({
