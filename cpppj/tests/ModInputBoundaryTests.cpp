@@ -1,6 +1,7 @@
 // 모드7명령의 실제 원문 FIFO·전원 검증·누름/뗌 원자성과 세션/모달 거절을 검사한다.
 #include "TestSupport.h"
 #include "client/ModInputBoundary.h"
+#include "client/ModStormPower.h"
 #include <array>
 #include <filesystem>
 #include <fstream>
@@ -44,6 +45,21 @@ void CheckRejected(const ModInputResult& result, const char* code) {
 }
 }
 
+// 실제 유한 지갑의 공개 사본을 정수화해도 원래 값과 엄격한 외부 상태 스키마는 바뀌지 않는다.
+TEST_CASE(ModInput_StormPowerCopyNormalizesFiniteGameValues) {
+    const std::array<std::pair<double,std::uint32_t>,11> cases{{{-600.5,0},{-0.0,0},{0.0,0},{0.75,0},{775.75,775},{5000,5000},{4294967294.75,4294967294U},{4294967295.0,0xffffffffU},{4294967296.0,0xffffffffU},{1e100,0xffffffffU},{-1e100,0}}}; // 독립 기대값으로 부호·절삭·상한을 나눈다.
+    for (const auto& [raw,expected]:cases) { // 원본 입력을 바꾸지 않고 각 공개 값이 기존 스키마에 들어가는지 확인한다.
+        const auto before=raw;auto snapshot=Snapshot();auto players=snapshot["players"];auto player=players.Items().front();player.Set("stormPower",PublicModStormPower(raw));auto replaced=Json::MakeArray();replaced.Push(player);
+        snapshot.Set("players",std::move(replaced));const auto copy=ValidateModSnapshot(snapshot);CHECK(copy["players"].Items().front()["stormPower"].AsDouble()==expected && raw==before);
+    }
+    for (const double raw:{-1.0,0.75,4294967296.0}) { // 모드/외부에서 잘못 전달한 공개 사본은 여전히 거부한다.
+        auto snapshot=Snapshot();auto player=snapshot["players"].Items().front();player.Set("stormPower",raw);auto players=Json::MakeArray();players.Push(player);snapshot.Set("players",std::move(players));CHECK(Invalid([&] { ValidateModSnapshot(snapshot); }));
+    }
+}
+// NaN/무한대는 정상 지갑으로 숨기지 않고 공통 오류를 유지한다.
+TEST_CASE(ModInput_StormPowerCopyRejectsNonFiniteGameValues) {
+    for (const double raw:{std::numeric_limits<double>::quiet_NaN(),std::numeric_limits<double>::infinity(),-std::numeric_limits<double>::infinity()}) CHECK(Invalid([&] { PublicModStormPower(raw); })); // 비유한 입력의 세 부류를 모두 검사한다.
+}
 // UI를 여는 사람 입력과 같은 묶음의 수용/다음 경계 차단을 실제 WB 큐 결과와 대조한다.
 TEST_CASE(ModInput_PrequeuedUiInputUsesCurrentBoundaryState) {
     const auto fixture = ReadJson("cpppj/tests/fixtures/mod-input-order-web-20261129.json"); CHECK(fixture["cases"].Items().size() == 2);

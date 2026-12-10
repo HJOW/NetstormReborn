@@ -1,5 +1,6 @@
 // 실제 Client/Session 조회와 원래 FIFO만 사용하며 별도 게임 상태를 만들지 않는다.
 #include "client/ClientMods.h"
+#include "client/ModStormPower.h"
 #include "client/ModLanBattle.h"
 #include "client/ClientMain.h"
 #include "client/ClientConnectionGlobals.h" // guest 실행기의 반납과 별개인 Client 장부를 빌린다.
@@ -73,9 +74,8 @@ platform::Json ClientMods::Snapshot() {
         auto allies = Json::MakeArray();
         // 방향별 원문 동맹표를 자기 자신 제외 오름차순으로 복사한다.
         for (std::uint32_t other = 1; other <= 8; ++other) if (other != player && alliances[player * 9U + other]) allies.Push(other);
-        const double sp = session.Sp(player);
-        if (!std::isfinite(sp) || sp < 0 || sp > 0xffffffffU || std::floor(sp) != sp) throw ModBoundaryError("실제 Player SP의 공개 정수 범위 오류");
-        players.Push(Json::MakeObject().Set("owner", player).Set("stormPower", static_cast<std::uint32_t>(sp)).Set("allies", std::move(allies)));
+        const auto sp = PublicModStormPower(session.Sp(player)); // 실제 float 지갑은 보존하고 조회 사본만 공개 정수 범위로 바꾼다.
+        players.Push(Json::MakeObject().Set("owner", player).Set("stormPower", sp).Set("allies", std::move(allies)));
     }
     Json selection; const auto selected = world->Selected(); const auto& pool = session.Core().pool;
     if (selected >= 5 && selected < pool.Capacity() && selected <= 65535U) {

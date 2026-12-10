@@ -93,3 +93,11 @@ AI 배치 529건을 시점 에너지로 기록한 결과 부족 12건은 **전�
 | webpj | [WB-AIPOW-3](../LEFT_JOBS.webpj.md#user-reports-20261210) | 미착수 |
 | elecpj | [EL-AIPOW-2](../LEFT_JOBS.webpj.md#user-reports-20261210) | 미착수 |
 | dotnetpj | [DN-AIPOW-2](../LEFT_JOBS.dotnetpj.md#user-reports-20261210) | 미착수 |
+
+<a id="mod-sp-copy"></a>
+
+## 7. MOD 공개 SP 사본 정규화(CP1462, 2026-12-10)
+
+게임의 SP는 원본 float 저장값이며 음수·소수를 허용하는 경로가 있다. `getPlayers().stormPower` 공개 사본은 기존 API의 0..4294967295 정수 형식을 유지하되, 호스트가 유한 raw SP를 읽을 때 `trunc(clamp(raw,0,4294967295))`로 변환한다. 예: -600.5→0, 775.75→775, 4294967296→4294967295. 실제 게임 SP·AI 지갑·비용·송금·난수는 바꾸지 않는다. NaN/무한대는 명시 오류로 남긴다. 외부 공개 상태 입력의 음수·소수 거부는 완화하지 않는다.
+
+CPP는1462에서 구현하고 실제 Client의 MOD1개/미설치 양쪽에서 입력6개씩·지갑/난수/덤프 불변·사건 지속·정상 종료를 확인했다([근거/한계](exe/cpp-mod-sp-snapshot-1462-20261210.md)). 이는 자연 게임에서 SP가 음수가 되는 원인을 수정한 것이 아니다. WB/EL은 WB-MODSP-1에서 같은 호스트 변환과 자체 단위/실행 검사를 적용한다. DN은 MOD 호스트 이식 시 DN-MODSP-1에 반영한다. 다른 판본 완료로 합산하지 않는다.

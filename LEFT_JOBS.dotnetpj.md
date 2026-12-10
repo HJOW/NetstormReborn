@@ -306,6 +306,7 @@ AGENTS.md 지정에 따라0.807에서 공통 [assets/Netstorm.ico](assets/Netsto
 
 - [ ] **DN-AIPOW-1 AI 에너지 조건 이식 확인.** CP·WB에서 판명된 AI 건설 에너지 조건(및 원본 동작 여부)을 DN AI 건설 탐색(R6 live 틱 이식 36곳의 건설 탐색·선택 부분) 이식 때 처음부터 반영하고, AI가 부족한 위치에 건설하지 않음을 집중 검사로 확인한다. 완료 기준: 해당 이식 단위의 검사에 에너지 부족 위치 거부 사례가 있다.
 - [ ] **DN-AIPOW-2 AI 수송 유닛의 에너지 검사(D12 승인 2026-12-10, 미착수).** `Netstorm.Core/Original/RawAiCollectors.cs`의 `PlaceInHome`에 [공통 계약 6절](docs/user-reports-sendall-ai-energy-20261210.md)을 구현하고 `HostSession.AiCollectors.cs`의 장치를 저장 후보 재검사와 같은 실제 에너지 판정에 결선한다. cpppj CP1461에 구현되었으므로 CP-AIPOW-3과 같은 규칙을 쓴다. 완료 기준: 부족하면 다음 시도·20회 모두 부족하면 미생성·충분하면 기존과 같음·장치 누락 검사와 `RawAiCollectorsTests` 통과, PORT_MAP에 원본과의 의도적 차이 기록. 순서는 이 절의 다른 항목과 같다(착수 시점은 사용자 지시). CPP는 CP1461 완료([근거](docs/exe/cpp-ai-collector-energy-1461-20261210.md)); 이 판본의 미착수 상태와 자체 검증 의무는 유지한다.
+- [ ] **DN-MODSP-1 MOD 공개 SP 사본 정규화(CP1462 후속, MOD-4 호스트 이식 때).** 실제 float 지갑은 유지하고 공개 `stormPower`만 [공통7절](docs/user-reports-sendall-ai-energy-20261210.md#mod-sp-copy)의 유한 값 제한/절삭을 적용한다. 완료 기준: 음수→0·소수 절삭·UINT32_MAX 상한·비유한 명시 오류·외부 상태 엄격 검증, 조회 전후 실제 SP/게임 난수 불변, MOD 활성/미설치 사건 지속 검사. CPP는1462 완료([근거](docs/exe/cpp-mod-sp-snapshot-1462-20261210.md))이며 DN 호스트는 아직 미구현이다. 기존 맨 뒤 제보 점검 순서와 DN 중단 상태를 유지한다.
 
 ## 1. 단계별 작업과 완료 기준
 
