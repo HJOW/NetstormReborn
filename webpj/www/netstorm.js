@@ -3225,7 +3225,7 @@ export class Netstorm {
             if (this._hostResetPending) return;
             // 같은 확인을 여러 번 받거나 늦은 비동기 결과가 중복 종료를 요청하지 않게 한다.
             this._hostResetPending = true;
-            return Promise.resolve().then(() => this.platform.extensions.invoke('settings.resetAll', () => { throw new Error('전체 초기화 제공자가 해제됐습니다.'); })).catch((error) => {
+            return Promise.resolve().then(() => this.platform.extensions.invoke('settings.resetAll', () => { throw new Error('전체 초기화 제공자가 해제됐습니다.'); }, this)).catch((error) => {
                 this._hostResetPending = false;
                 reportGameError('reset-storage', error, { state: this._state }); view.alert(this.texts.resetFailed);
             });

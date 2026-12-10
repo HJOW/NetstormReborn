@@ -10,6 +10,7 @@ import { createResetExtensions, presentResetAll } from '../src/platform/reset-al
 import { productCreditsText } from '../../webpj/www/assets/product.js';
 import { Config, ConfigRegistry } from '../../webpj/www/assets/config.js';
 import { EUROPEAN_UI } from '../../webpj/www/assets/european-ui.js';
+import { createElectronPlatform } from '../src/platform/game-platform.js';
 
 // 실제 디스크/IPC 본체를 Electron 없이 불러온다.
 const require = createRequire(import.meta.url);
@@ -64,6 +65,21 @@ test('초기화 IPC는 인수/다른 프레임을 거부하고 성공 뒤에만 
     const failed = createResetExtensions({ resetAll: () => { throw new Error('reset-failed'); }, quit: () => assert.fail('종료하면 안 됨') });
     assert.throws(() => failed['settings.resetAll'](), /reset-failed/);
 });
+
+// 실제 플랫폼 합성이 같은 앱의 MOD/Session을 먼저 닫고 비동기 종료 뒤에만 파일 초기화·종료를 수행한다.
+for (const replace of [false, true]) {
+    test(`플랫폼 초기화는 MOD 종료를 기다리며 앱 교체=${replace}의 새 파일을 지우지 않는다`, async () => {
+        const calls = []; let release;
+        const pending = new Promise(resolve => { release = resolve; }), host = { display: { read: () => ({ width: 1024, height: 768 }), apply: () => {} }, storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, resetAll: () => calls.push('reset'), quit: () => calls.push('quit') };
+        const platform = createElectronPlatform(host), app = { _clientLocal: {}, _clientConnections: {}, _root: {}, _loadGeneration: 1, _mods: { dispose: () => { calls.push('mods'); return pending; } }, _campaignWorld: { session: () => ({ retireRecovery: () => calls.push('retire') }) } };
+        const result = platform.extensions['settings.resetAll'](app);
+        assert.deepEqual(calls, ['mods', 'retire']);
+        if (replace) app._loadGeneration++;
+        release();
+        if (replace) { await assert.rejects(result, /앱\/Client 교체/); assert.deepEqual(calls, ['mods', 'retire']); }
+        else { await result; assert.deepEqual(calls, ['mods', 'retire', 'reset', 'quit']); }
+    });
+}
 
 test('6개 언어 확인 창은 모드 삭제/단추를 보존하고 종료를 안내한다', () => {
     // 실제 공유 제품 본문을 같은 Config 섹션 파서로 찾는다.

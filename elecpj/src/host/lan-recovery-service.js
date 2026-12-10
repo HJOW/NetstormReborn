@@ -2,6 +2,8 @@
 import { ClientLanRecovery } from '../network/client-lan-recovery.js';
 import { deleteLanRecoveryCheckpoint } from '../network/lan-recovery-store.js';
 import { encodeLanRecoveryCapsule } from '../network/mod-lan-recovery-capsule.js';
+// 메인 설정 초기화도 같은 Native/기록 삭제 잠금 거래를 사용한다.
+export { deleteLanRecoveryCheckpoint };
 
 // 공개 연산별 정확 필드다. 임의 경로·파일명·함수·Node 객체는 받지 않는다.
 const FIELDS = Object.freeze({ create: [], newSession: ['client'], newWriter: ['client', 'session'], retire: ['client', 'session'], guard: ['client', 'session', 'writer'], observe: ['client', 'session', 'writer', 'report'], read: ['client'], clear: ['client'], failure: ['client'], reject: ['client', 'reason'], diagnostics: ['client'], dispose: ['client'], delete: ['client'] });
@@ -55,7 +57,9 @@ export class LanRecoveryHostService {
             this.#client = new ClientLanRecovery({ ...this.#options, nativeFile: this.#file.path(), readLegacy: () => null, readImage: image => Uint8Array.from(image) });
             return this.#generation;
         }
-        if (op === 'dispose' && id(value.client) === this.#generation) return this.dispose(); // 초기화가 먼저 닫은 같은 세대의 종료는 반복해도 무해하다.
+        if (op === 'dispose' && id(value.client) === this.#generation) {
+            const current = this.#client; this.dispose(); return current?.diagnostics() ?? null; // 반납 뒤 마지막 진단은 파일 접근 없이 renderer에 보존한다. 반복 종료는 무해하다.
+        }
         const client = this.#current(value.client);
         if (op === 'newSession') {
             if (this.#sessions.size >= 1024) throw new Error('복구 Session 대여 상한');

@@ -1,0 +1,88 @@
+// 빌드된 Electron renderer의 실제 복구 대리/FILE/메인 거래를 독립 사용자 홈에서 검사한다. 게임 World/승리 상태는 만들지 않는다.
+// 사용: node elecpj/tools/smoke-recovery-transaction.mjs 새결과폴더. AGENTS 실제 창 실행 규칙을 적용한다.
+/* global window */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { once } from 'node:events';
+import { spawn } from 'node:child_process'; // 실제 Electron PID를 직접 소유해 Playwright의 cmd 래퍼와 구별한다.
+import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
+import { readNativeTestWindow, closeNativeTestWindow } from './native-test-window.mjs';
+import { readLanRecoveryCheckpoint } from '../src/network/lan-recovery-store.js';
+
+// 실제 설치된 Electron과 동일한 preload/main을 사용한다. 사용자/원본 자료는 이 새 결과 폴더 밖에서 바꾸지 않는다.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(import.meta.url), { chromium } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('../main/options-file-store.js');
+const output = path.resolve(process.argv[2] || path.join(root, 'out', 'recovery-transaction-' + Date.now())), user = path.join(output, 'UserData'), native = path.join(user, 'Saves', '!state.dat');
+const report = { output, errors: [], consoleErrors: [], external: [], ok: false }; // 화면/OS 반납·실제 파일 결과만 기록한다.
+let child, browser, page; // 실패 시에도 이 시험이 직접 연 실제 프로세스만 반납한다.
+if (fs.existsSync(output)) throw new Error('새 복구 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language: 1 } }));
+
+// 실제 CPP 호환 Native 구조의 독립 파일 시험 입력이다. 게임 상태 성공값을 주입하는 자료가 아니다.
+const image = new Uint8Array(976), view = new DataView(image.buffer); view.setUint32(0, 0xa004e, true); view.setUint32(260, 1, true);
+for (let owner = 1; owner <= 8; owner++) view.setUint32(272 + (owner - 1) * 86, owner, true); // 원문 Player8행 순서를 지킨다.
+
+try {
+    const env = { ...process.env, NETSTORM_USER_DATA: user }; delete env.NODE_OPTIONS;
+    let resolveEndpoint, rejectEndpoint; // 실제 자식의 CDP 준비와 조기 종료를 구별한다.
+    const endpoint = new Promise((resolve, reject) => { resolveEndpoint = resolve; rejectEndpoint = reject; });
+    child = spawn(require('electron'), ['--remote-debugging-port=0', root], { env, windowsHide: false, stdio: ['ignore', 'pipe', 'pipe'] });
+    const readyTimer = setTimeout(() => rejectEndpoint(new Error('실제 복구 앱 CDP 준비 기한 초과')), 60000);
+    report.stdout = ''; report.stderr = '';
+    child.stdout.on('data', bytes => { report.stdout = (report.stdout + bytes).slice(-65536); });
+    child.stderr.on('data', bytes => { report.stderr = (report.stderr + bytes).slice(-65536); const match = report.stderr.match(/DevTools listening on (ws:\/\/[^\s]+)\r?\n/u); if (match) { clearTimeout(readyTimer); resolveEndpoint(match[1]); } });
+    child.once('error', error => { clearTimeout(readyTimer); rejectEndpoint(error); });
+    child.once('exit', code => { clearTimeout(readyTimer); rejectEndpoint(new Error('복구 앱 조기 종료:' + code)); });
+    browser = await chromium.connectOverCDP(await endpoint);
+    const context = browser.contexts()[0]; page = context.pages()[0] || await context.waitForEvent('page'); page.setDefaultTimeout(120000);
+    page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
+    page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); });
+    page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
+    await enterMainMenu(page);
+    report.window = await readNativeTestWindow(child); assert.ok(report.window.running && report.window.handle !== '0');
+    report.saved = await page.evaluate(bytes => {
+        const app = window.netstorm, network = app.platform.extensions.invoke('network.client', () => { throw new Error('현재 제품 Client 없음'); }, app), recovery = network.lanRecovery();
+        const lease = recovery.newSession(), hooks = lease.hooks({ fileNames: network.client().files().fileNameOwner(), device: window.netstormHost.savedState, currentFort: () => app._clientFort.currentBytes() }).hooks;
+        window.__recoveryTransactionProbe = { network, recovery, lease, hooks }; // 같은 실제 lease의 늦은 callback만 다음 단계에서 다시 사용한다.
+        hooks.observationBegin();
+        try { hooks.open(2, 1); const image = Uint8Array.from(bytes); for (let offset = 0; offset < image.length; offset += 256) hooks.write(image.subarray(offset, offset + 256), -1); hooks.close(); hooks.observationEnd(true); } // 기존 FILE의 요청 상한을 지킨다.
+        catch (error) { hooks.observationEnd(false); throw error; }
+        recovery.readSaved();
+        return { real: network.hasRealLanRecovery(), kind: recovery.kind, rejected: recovery.rejected(), restoreOwner: app._clientLocal.restoreOwner().value, node: typeof window.process, require: typeof window.require, world: Boolean(app._campaignWorld) };
+    }, [...image]);
+    assert.deepEqual(report.saved, { real: true, kind: 'Ordinary', rejected: false, restoreOwner: 1, node: 'undefined', require: 'undefined', world: false });
+    assert.equal(readLanRecoveryCheckpoint(native).kind, 'Ordinary'); assert.deepEqual(fs.readFileSync(native), Buffer.from(image));
+    report.deleted = await page.evaluate(() => {
+        const app = window.netstorm, { network, recovery, lease, hooks } = window.__recoveryTransactionProbe;
+        lease.retire();
+        const result = network.deleteSavedStateCheckpoint(network.client().files().fileNameOwner(), window.netstormHost.savedState);
+        let refused = false; hooks.observationBegin();
+        try { hooks.open(2, 1); } catch { refused = true; } finally { hooks.observationEnd(false); }
+        return { result, refused, exists: window.netstormHost.savedState.exists(), diagnostics: recovery.diagnostics(), world: Boolean(app._campaignWorld) };
+    });
+    assert.equal(report.deleted.result, 0); assert.equal(report.deleted.refused, true); assert.equal(report.deleted.exists, 0); assert.equal(report.deleted.world, false);
+    assert.equal(readLanRecoveryCheckpoint(native).kind, 'Absent'); assert.equal(fs.existsSync(native + '.lan.lock'), false);
+    await page.screenshot({ path: path.join(output, 'MainMenu.png') });
+    const exited = once(child, 'exit'), started = performance.now();
+    await page.evaluate(() => { delete window.__recoveryTransactionProbe; return window.netstorm.quit(); }).catch(error => { if (!/closed|destroyed/iu.test(error.message)) throw error; });
+    let timer;
+    try { const [code, signal] = await Promise.race([exited, new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error('복구 시험 정상 종료30초 초과')), 30000); })]); report.exit = { code, signal, milliseconds: performance.now() - started }; assert.equal(code, 0); }
+    finally { clearTimeout(timer); }
+    assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.external, []); report.ok = true;
+    console.log(JSON.stringify({ saved: report.saved, deleted: report.deleted.result, exit: report.exit }));
+} catch (error) {
+    report.failure = error.stack ?? String(error); process.exitCode = 1; console.error(report.failure);
+    if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});
+} finally {
+    if (child && child.exitCode === null && child.signalCode === null) {
+        report.cleanup = '실패 뒤 자기 창 정상 닫기';
+        const identity = await readNativeTestWindow(child).catch(() => null);
+        if (identity?.running && identity.handle !== '0') await closeNativeTestWindow(child, identity).catch(() => {});
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        if (child.exitCode === null && child.signalCode === null) { report.cleanup = '실패 뒤 자기 프로세스 강제 반납(성공 아님)'; child.kill(); }
+    }
+    await browser?.close().catch(() => {});
+    fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
+}

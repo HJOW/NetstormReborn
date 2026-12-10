@@ -48,10 +48,11 @@ try {
         const pkg = { format: 'netstorm-mod-package', formatVersion: 1, manifest: { id: 'test.reset-native', name: 'Reset native', version: '1.0.0', apiVersion: '0.1.0', entry: 'main.js' }, modules: { 'main.js': 'export default function(){}' } };
         store.setItem('netstorm.mods.v0', JSON.stringify({ version: 1, mods: [{ package: JSON.stringify(pkg), enabled: false, lastError: null }] }));
         // 초기화 범위의 상태 파일과 범위 밖의 자료를 함께 배치한다.
-        for (const name of ['!state.dat', 'fullscreenStateFile.dat', '!rootservers.dat', '!state.dat.lan', '!state.dat.lan.next', '!state.dat.lan.prev', 'keep.bin']) fs.writeFileSync(path.join(saves, name), name);
+        // 초기화 전용 비정규 시험 파일은 정상 메뉴 진입 뒤 작성해 시작 복구 거절 시험과 섞지 않는다.
         for (const directory of ['CustomMaps', 'Captures', 'logs']) { fs.mkdirSync(path.join(dataRoot, directory), { recursive: true }); fs.writeFileSync(path.join(dataRoot, directory, 'keep.txt'), 'keep'); }
         const options = language === 'korean' ? '옵션' : 'Options', reset = language === 'korean' ? '모두 초기화' : 'Reset All', cancel = language === 'korean' ? '취소' : 'Cancel', confirm = language === 'korean' ? '초기화' : 'Reset All';
         await launch(dataRoot, result); await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
+        for (const name of ['!state.dat', 'fullscreenStateFile.dat', '!rootservers.dat', '!state.dat.lan', '!state.dat.lan.next', '!state.dat.lan.prev', 'keep.bin']) fs.writeFileSync(path.join(saves, name), name);
         await click(options); await click(reset);
         await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.buttons?.length === 2);
         result.confirmText = await page.evaluate(() => window.netstorm._mainMenu.dialog.content.styleText);

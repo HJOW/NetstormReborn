@@ -12,8 +12,11 @@ export function presentResetAll(body, language) {
 }
 
 // 종료는 동기 파일 초기화의 성공 뒤에만 요청한다. main의 쓰기 가드가 늦은 모드 저장을 차단한다.
-export function createResetExtensions(host) {
+export function createResetExtensions(host, beforeReset = null) {
     if (typeof host.resetAll !== 'function' || typeof host.quit !== 'function') throw new TypeError('초기화/종료 호스트 계약이 필요합니다.');
-    return { 'settings.resetAll': () => { host.resetAll(); return host.quit(); }, 'presentation.resetAll': presentResetAll };
+    if (beforeReset !== null && typeof beforeReset !== 'function') throw new TypeError('초기화 전 반납 장치 계약 위반');
+    // 호스트 삭제/종료는 같은 앱의 MOD/복구 반납이 실제로 끝난 뒤에만 수행한다.
+    const finish = () => { host.resetAll(); return host.quit(); };
+    return { 'settings.resetAll': app => { const pending = beforeReset?.(app); return pending?.then ? pending.then(finish) : finish(); }, 'presentation.resetAll': presentResetAll };
 }
 

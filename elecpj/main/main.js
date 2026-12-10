@@ -21,6 +21,8 @@ const { makeDownloadHandler } = require('./download-policy.js');
 const { makeStorageRequestHandler } = require('./storage-ipc.js');
 // 사용자 확인 뒤 고정 저장 항목만 초기화하는 동기 IPC 처리기다.
 const { makeResetRequestHandler } = require('./reset-ipc.js');
+// 자기 복구 lease·FILE 반납과 초기화 뒤 직접 쓰기 차단을 한 경계에서 소유한다.
+const { createRecoveryResetBoundary } = require('./recovery-reset.js');
 // 사용자 Cache의 단일 색표 파일만 제공하는 고정 바이너리 IPC다.
 const { ColorCacheFile, makeColorCacheHandler } = require('./color-cache.js');
 // 최근 활동/상세 예외/메인 종료와 renderer 로그의 공통 경계다.
@@ -220,6 +222,7 @@ function getLocalRootService() {
 // 실행 환경 조회·제한된 문자열 저장·확인된 전체 초기화·게임 종료의 고정 IPC 기능을 등록한다.
 function registerIpcHandlers() {
     const store = new OptionsFileStore(path.dirname(app.getPath('userData')));
+    const recoveryReset = createRecoveryResetBoundary({ store, service: lanRecoveryService, file: savedStateFile }); // 같은 사용자 저장소와 복구 장치만 연결한다.
     // 개발은 원본을 읽기만 하고 배포는 외장 data/d의 같은 원본 BYTE를 읽는다. 쓰기는 항상 사용자 Saves다.
     const rootListData = app.isPackaged ? path.join(contentRoots({ isPackaged: true, resourcesPath: process.resourcesPath, execPath: process.execPath, platform: process.platform, appPath: app.getAppPath() }).data, 'd') : path.join(REPO_ROOT, 'originals', 'd');
     let clientRootList = null; // 첫 유효 요청 전에는 사용자/설치 파일을 열지 않는 같은 앱 owner다.
@@ -231,8 +234,8 @@ function registerIpcHandlers() {
     // 두 IPC가 같은 lazy owner를 빌려 별도 장부/lease를 열지 않는다.
     const getEditorCatalog = () => editorCatalog ??= new EditorCatalogDevice(editorCatalogRoots({ isPackaged: app.isPackaged, resourcesPath: process.resourcesPath, repositoryRoot: REPO_ROOT, userRoot: USER_DATA_ROOT }));
     ipcMain.on(IPC_EDITOR_FILES, makeEditorFilesHandler({ getCatalog: getEditorCatalog, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'editor-files.request', '편집 파일 요청 실패', { error }) }));
-    ipcMain.on(IPC_SAVED_STATE, makeSavedStateFileHandler({ file: savedStateFile, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'saved-state.request', '저장 상태 파일 요청 실패', { error }) }));
-    ipcMain.on(IPC_LAN_RECOVERY, makeLanRecoveryHandler({ service: lanRecoveryService, isTrustedSender: event => isTrustedSender(event) && event.sender === mainWindow?.webContents, canRequest: op => op === 'dispose' || (!quitting && !rootClosing && !rootCloseApproved && !store.isReset()), onError: error => errorLog.record('error', 'lan-recovery.request', '복구 파일 요청 실패', { error }) }));
+    ipcMain.on(IPC_SAVED_STATE, makeSavedStateFileHandler({ file: savedStateFile, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, canRequest: op => recoveryReset.allowsNative(op), onError: (error) => errorLog.record('error', 'saved-state.request', '저장 상태 파일 요청 실패', { error }) }));
+    ipcMain.on(IPC_LAN_RECOVERY, makeLanRecoveryHandler({ service: lanRecoveryService, isTrustedSender: event => isTrustedSender(event) && event.sender === mainWindow?.webContents, canRequest: op => op === 'dispose' || (!quitting && !rootClosing && !rootCloseApproved && recoveryReset.allowsRecovery(op)), onError: error => errorLog.record('error', 'lan-recovery.request', '복구 파일 요청 실패', { error }) }));
     screenMode = createScreenModeController({ store, getWindow: () => mainWindow, changed: (state) => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_SCREEN_MODE, state); }, onError: (error) => errorLog.record('error', 'screen-mode.rollback', '화면 모드 자동 복구 실패', { error }) });
     ipcMain.on(IPC_EDITOR_CATALOG, makeEditorCatalogHandler({ getCatalog: getEditorCatalog, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'editor-catalog.request', '편집 맵 목록 요청 실패', { error }) }));
     // 두 통로의 출처/오류 정책을 같게 유지하며 상태 요청에 임의 인수를 받지 않는다.
@@ -246,7 +249,7 @@ function registerIpcHandlers() {
     });
     ipcMain.on(IPC_DISPLAY, makeDisplayHandler({ store, current: currentDisplay, getWindow: () => mainWindow, isTrustedSender, onError: (error) => errorLog.record('error', 'display', '해상도 설정 실패', { error }) }));
     ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'storage', '파일 저장 요청 실패', { error }) }));
-    ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store: { resetAll: () => { store.resetAll(); lanRecoveryService.dispose(); } }, isTrustedSender, onError: (error) => errorLog.record('error', 'reset', '전체 초기화 실패', { error }) }));
+    ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store: recoveryReset, isTrustedSender, onError: (error) => errorLog.record('error', 'reset', '전체 초기화 실패', { error }) }));
     ipcMain.on(IPC_COLOR_CACHE, makeColorCacheHandler({ cache: new ColorCacheFile(path.dirname(app.getPath('userData'))), isTrustedSender, onError: (error) => errorLog.record('error', 'color-cache', '색표 파일 요청 실패', { error }) }));
     ipcMain.handle(IPC_LOG, makeLogRequestHandler({ log: errorLog, isTrustedSender }));
     ipcMain.handle(IPC_HOST_INFO, (event) => {

@@ -77,11 +77,12 @@ class SavedStateFile {
     dispose() { if (this.#descriptor !== null) this.close(this.#token); }
 }
 // 요청 구조를 장치 접근 전에 검사한다. 현재 최상위 창만 고정 파일 연산을 수행한다.
-function makeSavedStateFileHandler({ file, isTrustedSender, onError = null }) {
+function makeSavedStateFileHandler({ file, isTrustedSender, canRequest = () => true, onError = null }) {
     return (event, ...args) => {
         try {
             if (!isTrustedSender(event) || args.length !== 1) throw new Error('허용하지 않은 저장 상태 호출자/인수입니다.');
             const request = args[0]; if (!request || Object.getPrototypeOf(request) !== Object.prototype || typeof request.op !== 'string') throw new TypeError('저장 상태 요청이 올바르지 않습니다.');
+            if (!canRequest(request.op)) throw new Error('초기화 뒤 저장 상태 파일 요청은 허용하지 않습니다.');
             const fields = request.op === 'read' ? ['op', 'token', 'length'] : request.op === 'write' ? ['op', 'token', 'bytes'] : ['close', 'error'].includes(request.op) ? ['op', 'token'] : ['op']; if (Object.keys(request).length !== fields.length || fields.some((key) => !Object.hasOwn(request, key))) throw new TypeError('허용하지 않은 저장 상태 요청 필드입니다.');
             let value;
             if (request.op === 'path') value = file.path(); else if (request.op === 'exists') value = file.exists(); else if (request.op === 'remove') value = file.remove(); else if (request.op === 'open') value = file.open(); else if (request.op === 'openWrite') value = file.openWrite(); else if (request.op === 'read') value = file.read(request.token, request.length); else if (request.op === 'write') value = file.write(request.token, request.bytes); else if (request.op === 'error') value = file.error(request.token); else if (request.op === 'close') value = file.close(request.token); else throw new Error('허용하지 않은 저장 상태 연산입니다.');

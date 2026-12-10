@@ -20,13 +20,15 @@ function validate(key, value) {
 // 매 연산에 최신 cfg를 읽어 C++가 쓴 미지 옵션과 다른 저장 그룹을 보존한다.
 class OptionsFileStore {
     // 사용자 cfg 고정 경로, 모드/옛 JSON 저장소, 순수 변환기와 실제 파일 장치다.
-    #file; #legacy; #codec; #io;
+    #file; #legacy; #codec; #io; #deleteCheckpoint; // 전체 초기화의 Native/기록 거래만 좁게 대여한다.
     // 전체 초기화 성공 뒤 늦은 모드/설정 저장이 예전 값을 되살리지 못하게 하는 프로세스 수명 가드다.
     #reset = false;
     // 같은 사용자 파일 제공자가 전체 초기화 뒤 늦은 저장을 차단할 때 현재 결과만 조회한다.
     isReset() { return this.#reset; }
     // codec/io 주입은 독립 검사용이다. 제품은 빌드한 공유 Config 변환기와 Node fs를 쓴다.
-    constructor(root, { codec = null, io = fs } = {}) {
+    constructor(root, { codec = null, io = fs, deleteCheckpoint = null } = {}) {
+        if (deleteCheckpoint !== null && typeof deleteCheckpoint !== 'function') throw new TypeError('초기화 복구 거래 계약 위반');
+        this.#deleteCheckpoint = deleteCheckpoint;
         this.#file = path.resolve(root, 'Saves', 'options.cfg');
         this.#legacy = new FileKeyValueStore(root, { io }); this.#io = io;
         this.#codec = codec || require('../app/dist/options-host.cjs');
@@ -118,11 +120,16 @@ class OptionsFileStore {
         // C++가 현재 복구 저장을 소유한 동안에는 그 체크포인트를 지우지 않는다.
         try { this.#io.lstatSync(path.join(directory, '!state.dat.lan.lock')); throw new Error('다른 프로세스가 복구 저장 파일을 사용하고 있습니다.'); }
         catch (error) { if (error.code !== 'ENOENT') throw error; }
+        this.#io.mkdirSync(directory, { recursive: true }); // C++처럼 새 사용자 홈도 먼저 부모를 만든 뒤 거래 잠금을 잡는다.
+        const transaction = this.#deleteCheckpoint ?? require('../app/dist/recovery-host.cjs').deleteLanRecoveryCheckpoint;
         this.#reset = true;
         try {
-            this.#write(Buffer.alloc(0));
-            // 파일 부재는 정상이며 나머지 삭제 실패는 성공으로 숨기지 않는다.
-            for (const file of files.slice(1)) { try { this.#io.unlinkSync(file); } catch (error) { if (error.code !== 'ENOENT') throw error; } }
+            transaction(path.join(directory, '!state.dat'), () => {
+                this.#write(Buffer.alloc(0));
+                // 파일 부재는 정상이며 나머지 삭제 실패는 성공으로 숨기지 않는다. 전체 변경 동안 같은 거래 잠금을 유지한다.
+                for (const file of files.slice(1)) { try { this.#io.unlinkSync(file); } catch (error) { if (error.code !== 'ENOENT') throw error; } }
+                return 0;
+            });
         } catch (error) { this.#reset = false; throw error; }
     }
 }

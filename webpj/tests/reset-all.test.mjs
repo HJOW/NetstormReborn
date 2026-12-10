@@ -133,3 +133,12 @@ test('저장소 접근 실패는 안내하고 앱을 계속 유지한다', () =>
     assert.equal(actions.length, 1);
     assert.match(actions[0], /Could not reset/);
 });
+
+// 호스트는 실제 확인을 받은 앱 세대의 MOD/Session을 정리할 수 있어야 하며 중복 확정은 같은 작업을 다시 만들지 않는다.
+test('호스트 초기화는 현재 앱을 한 번 전달하고 비동기 반납을 기다린다', async () => {
+    let release, calls = 0;
+    const pending = new Promise(resolve => { release = resolve; }), app = new Netstorm({ platform: { extensions: { 'settings.resetAll': current => { calls++; assert.equal(current, app); return pending; } } } });
+    app._root = { ownerDocument: { defaultView: { alert: () => assert.fail('정상 초기화 안내 오류') } } };
+    const first = app._resetAll(); assert.equal(app._resetAll(), undefined);
+    await Promise.resolve(); assert.equal(calls, 1); release(); await first; assert.equal(calls, 1);
+});

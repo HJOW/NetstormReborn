@@ -3,6 +3,7 @@ import { makeSavedStateFileWriteHooks } from './saved-state-file-writer.js';
 import { decodeLanRecoveryCapsule } from './mod-lan-recovery-capsule.js';
 import { makeClientSavedStateReader } from '../editor/client-saved-state-reader.js';
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
+import { LAN_RECOVERY_READ_KINDS } from './lan-recovery-text.js'; // 반납 뒤 진단도 같은 제품 분류 번호를 유지한다.
 
 // 현재 앱의 실제 Native reader를 사용한다. 생성 자체는 파일을 읽거나 새 World를 만들지 않는다.
 export function createRemoteLanRecovery(app, host) {
@@ -13,7 +14,7 @@ export function createRemoteLanRecovery(app, host) {
 // read는 검증한 이미지 사본만 기존 Native reader에 반영한다. IPC 오류를 단독 저장 성공으로 바꾸지 않는다.
 export class RemoteLanRecovery {
     // 현재 메인 Client ID·고정 통로·실제 Native reader와 마지막 읽기/진단 사본이다.
-    #api; #reader; #client; #disposed = false; #kind = 'Absent'; #prepared = null; #rejected = false; #diagnostics = null;
+    #api; #reader; #client; #disposed = false; #kind = 'Absent'; #prepared = null; #rejected = false; #diagnostics = { kind: 0, rejected: false, disposed: false, prepared: false, failure: '', saveFailure: '' };
     // 메인의 실제 생성 결과만 ID로 사용한다. 경로/Node 객체를 받지 않는다.
     constructor(api, reader) {
         if (typeof api?.request !== 'function' || typeof reader?.read !== 'function' || typeof reader.readImage !== 'function') throw new TypeError('출하 복구 IPC/Native reader 계약 위반');
@@ -60,7 +61,12 @@ export class RemoteLanRecovery {
     rejected() { return this.#rejected; }
     absent() { return this.#kind === 'Absent'; }
     // 거절은 메인의 한 번 실패 안내와 같은 진단에 기록한다.
-    reject(reason) { this.#prepared = null; this.#kind = 'Blocked'; this.#rejected = true; if (!this.#disposed) this.#send('reject', { reason: String(reason).slice(0, 2048) }); }
+    reject(reason) {
+        this.#prepared = null; this.#kind = 'Blocked'; this.#rejected = true;
+        const failure = String(reason).slice(0, 2048);
+        if (!this.#disposed) this.#send('reject', { reason: failure });
+        else this.#diagnostics = { ...this.#diagnostics, kind: LAN_RECOVERY_READ_KINDS.Blocked, rejected: true, prepared: false, failure };
+    }
     // 다음 State에 이전 검증 사본을 넘기지 않는다.
     clearPrepared() { this.#prepared = null; if (!this.#disposed) this.#send('clear'); }
     // 삭제 경로/함수를 전달하지 않고 메인의 고정 Native/기록 거래만 실행한다.
@@ -70,5 +76,5 @@ export class RemoteLanRecovery {
     // 반납 후에도 마지막 진단은 값 사본으로 조회할 수 있다.
     diagnostics() { if (!this.#disposed) this.#diagnostics = this.#send('diagnostics'); return { ...this.#diagnostics, disposed: this.#disposed || Boolean(this.#diagnostics?.disposed) }; }
     // 최종 종료는 실제 FILE/잠금 반납을 메인에 요청한 뒤 renderer 게시 권한을 닫는다.
-    dispose() { if (this.#disposed) return; try { this.#send('dispose'); } finally { this.#disposed = true; this.#prepared = null; } }
+    dispose() { if (this.#disposed) return; try { this.#diagnostics = this.#send('dispose') ?? this.#diagnostics; } finally { this.#disposed = true; this.#prepared = null; } }
 }
