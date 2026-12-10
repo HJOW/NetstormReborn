@@ -42,7 +42,7 @@ const { makeEditorImportStatusHandler, makeEditorImportHandler } = require('./ed
 // 사용자 저장 상태 한 파일의 순차 읽기만 허용한다.
 const { SavedStateFile, makeSavedStateFileHandler } = require('./saved-state-file.js');
 // 파일 거래 구현은 Node 대상 CommonJS 번들에서만 읽고 renderer에는 제한된 값 IPC만 공개한다.
-const { LanRecoveryHostService, makeLanRecoveryHandler } = require('../app/dist/recovery-host.cjs');
+const { LanRecoveryHostService, makeLanRecoveryHandler, builtLanRecoveryValidation } = require('../app/dist/recovery-host.cjs');
 // 실제 편집 파일 접근은 위 목록 장치의 같은 보호 namespace에서 처리한다.
 const { makeEditorFilesHandler } = require('./editor-files-ipc.js');
 // 앱 내부 서버는 같은 사용자 홈/실제 worker와 보호된 고정 연산만 사용한다.
@@ -125,7 +125,7 @@ let localRootService = null, rootClosing = null, rootCloseApproved = false;
 // 파일명 조회만으로 열지 않으며 창/앱 반납에서 현재 fd를 정리한다.
 const savedStateFile = new SavedStateFile(USER_DATA_ROOT);
 // 생성만으로 I/O하지 않으며 실제 Client 등록 때 복구 owner를 만든다.
-const lanRecoveryService = new LanRecoveryHostService(savedStateFile);
+const lanRecoveryService = new LanRecoveryHostService(savedStateFile, builtLanRecoveryValidation());
 // 생성은 파일/폴더를 만들지 않고 최초 명시 open까지 기다린다.
 const packetRecordFiles = new ClientPacketRecordFiles(USER_DATA_ROOT);
 // 생성은 채널/OS를 열지 않는다. 유효한 현재 최상위 문서 요청에서만 실제 포트를 만든다.

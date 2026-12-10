@@ -256,7 +256,7 @@ export class LanRecoverySession {
     get serial() { return this.#serial; }
     get retired() { return this.#retired; }
     // 이전 World/반납의 callback은 이후 어떤 파일도 만들거나 게시하지 않는다.
-    retire() { this.#retired = true; }
+    retire() { this.#retired = true; this.#capture = null; this.#last = null; this.#lastCapsule = null; this.#captured = null; } // 닫힌 메인 lease 장부가 큰 MOD 원문 사본을 계속 붙잡지 않는다. 자기 잠금은 완료 관찰이 반납한다.
     // Native 준비 전에 같은 Session의 고정 context 공급자를 설치한다.
     setCapture(capture) {
         const store = this.#store;
@@ -276,13 +276,19 @@ export class LanRecoverySession {
     // 메인 IPC도 같은 guard/관찰자를 사용하되 Native 파일은 기존 보호 장치에 남긴다. 호출마다 독립 writer binding을 만든다.
     writerSelection() {
         const binding = newBinding();
-        return { binding, selection: { observer: report => this.#observe(report, binding), guard: spec => this.#beforeOpen(spec, binding) } };
+        return { binding, selection: { observer: report => this.#observe(report, binding), guard: spec => this.#beforeOpen(spec, binding), guardReady: () => this.#guardReady(binding) } };
+    }
+    // 파일이나 공급자를 읽기 전의 실제 owner/binding 관문이다. IPC 사전 조회와 기존 guard가 같은 판정을 사용한다.
+    #guardReady(binding) {
+        const store = this.#store;
+        if (store.disposed || this.#retired || !store.ownsSession(this.#serial) || this.#disk || this.#preparing) return false;
+        if (!binding.attempt) throw new Error('Native writer의 begin 관측 없음');
+        return true;
     }
     // 같은 factory의 pending 게시 뒤에만 Native 열기를 허용한다.
     #beforeOpen(spec, binding) {
         const store = this.#store;
-        if (store.disposed || this.#retired || !store.ownsSession(this.#serial) || this.#disk || this.#preparing) return false;
-        if (!binding.attempt) throw new Error('Native writer의 begin 관측 없음');
+        if (!this.#guardReady(binding)) return false;
         if (path.normalize(String(spec)) !== path.normalize(store.nativeFile)) throw new Error('복구 Native 실제 경로 불일치');
         const capture = this.#capture;
         this.#preparing = true;
@@ -331,10 +337,15 @@ export class LanRecoverySession {
         if (this.#disk) { try { this.#disk.dispose(); } finally { this.#disk = null; } }
         this.#binding = null;
     }
+    // 실제 owner/거래/마지막 캡슐 관문만 조회한다. 거절된 lease의 공급자를 다시 읽지 않는다.
+    refreshReady() {
+        const store = this.#store;
+        return !store.disposed && !this.#retired && store.ownsSession(this.#serial) && !this.#disk && !this.#preparing && Boolean(this.#last && this.#lastCapsule);
+    }
     // 새 Native 쓰기 없이 마지막 checkpoint의 로컬 오류 중지만 단조 추가한다.
     refresh() {
         const store = this.#store;
-        if (store.disposed || this.#retired || !store.ownsSession(this.#serial) || this.#disk || this.#preparing || !this.#last || !this.#lastCapsule) return false;
+        if (!this.refreshReady()) return false;
         try {
             const fresh = typeof this.#capture === 'function' ? this.#capture() : null;
             if (!fresh) throw new Error('일반 저장으로 복구 오류 상태를 덮을 수 없습니다');

@@ -1,12 +1,14 @@
 // 메인 프로세스에서 고정 !state.dat의 복구 세대·거래를 소유한다. IPC는 값과 숫자 대여 ID만 받는다.
 import { ClientLanRecovery } from '../network/client-lan-recovery.js';
 import { deleteLanRecoveryCheckpoint } from '../network/lan-recovery-store.js';
-import { encodeLanRecoveryCapsule } from '../network/mod-lan-recovery-capsule.js';
+import { encodeLanRecoveryCapsule, decodeLanRecoveryCapsule, LAN_RECOVERY_CAPSULE_MAX_BYTES } from '../network/mod-lan-recovery-capsule.js';
+import { LanBattleRoutes } from '../network/lan-battle-routes.js';
+export { builtLanRecoveryValidation } from '../network/lan-recovery-validation.js'; // main도 renderer와 동일한 빌드 신뢰 자료를 사용한다.
 // 메인 설정 초기화도 같은 Native/기록 삭제 잠금 거래를 사용한다.
 export { deleteLanRecoveryCheckpoint };
 
 // 공개 연산별 정확 필드다. 임의 경로·파일명·함수·Node 객체는 받지 않는다.
-const FIELDS = Object.freeze({ create: [], newSession: ['client'], newWriter: ['client', 'session'], retire: ['client', 'session'], guard: ['client', 'session', 'writer'], observe: ['client', 'session', 'writer', 'report'], read: ['client'], clear: ['client'], failure: ['client'], reject: ['client', 'reason'], diagnostics: ['client'], dispose: ['client'], delete: ['client'] });
+const FIELDS = Object.freeze({ create: [], newSession: ['client'], newWriter: ['client', 'session'], retire: ['client', 'session'], guard: ['client', 'session', 'writer'], guardReady: ['client', 'session', 'writer'], observe: ['client', 'session', 'writer', 'report'], setCapture: ['client', 'session', 'enabled'], capture: ['client', 'session', 'capsule', 'error'], refresh: ['client', 'session'], refreshReady: ['client', 'session'], read: ['client'], readContext: ['client', 'expected', 'battleId', 'routes', 'fixedTimeEnabled'], clear: ['client'], failure: ['client'], reject: ['client', 'reason'], diagnostics: ['client'], dispose: ['client'], delete: ['client'] });
 // SavedStateWriter가 보내는 관찰 값의 고정 필드이며 파일 성공은 실제 디스크와 다시 대조한다.
 const REPORT_FLAGS = Object.freeze(['opened', 'closed', 'allWritesComplete', 'streamError', 'captureHealthy', 'observerHealthy', 'finished', 'normalReturn', 'success']);
 // ID는 숫자 정수 한 종류만 허용한다. 부호 변환으로 오래된 ID를 재사용하지 않는다.
@@ -28,7 +30,7 @@ function reportValue(value) {
 // 메인만 생성한다. file은 사용자 고정 SavedStateFile이며 recoveryOptions는 신뢰 검증 장치의 내부 주입이다.
 export class LanRecoveryHostService {
     // 고정 FILE·신뢰 검증 장치와 현재 Client 세대, 각 Session/writer의 실제 대여 장부다.
-    #file; #options; #client = null; #generation = 0; #sessions = new Map(); #writers = new Map(); #nextSession = 0; #nextWriter = 0;
+    #file; #options; #client = null; #generation = 0; #sessions = new Map(); #writers = new Map(); #captures = new Map(); #nextSession = 0; #nextWriter = 0; #readFixed = false;
     // 생성만으로 사용자 파일을 만들거나 읽지 않는다.
     constructor(file, recoveryOptions = {}) { this.#file = file; this.#options = recoveryOptions; }
     // 현재 세대만 조회하고 새로운 복구 Client를 암묵적으로 만들지 않는다.
@@ -44,7 +46,7 @@ export class LanRecoveryHostService {
         try { this.#file.dispose(); }
         finally {
             for (const writer of this.#writers.values()) writer.selection.observer({ finished: true, attempt: writer.binding.attempt, success: false }); // 각 binding의 자기 잠금만 해제한다.
-            this.#client.dispose(); this.#client = null; this.#sessions.clear(); this.#writers.clear();
+            this.#client.dispose(); this.#client = null; this.#sessions.clear(); this.#writers.clear(); this.#captures.clear();
         }
     }
     // 출처 검사는 호출자가 맡는다. 이 경계는 연산/세대/자료 범위를 검사한 뒤 같은 제품 복구 구현을 호출한다.
@@ -54,7 +56,7 @@ export class LanRecoveryHostService {
         const op = value.op;
         if (op === 'create') {
             this.dispose(); this.#generation = id(this.#generation + 1);
-            this.#client = new ClientLanRecovery({ ...this.#options, nativeFile: this.#file.path(), readLegacy: () => null, readImage: image => Uint8Array.from(image) });
+            this.#client = new ClientLanRecovery({ ...this.#options, fixedTimeEnabled: () => this.#readFixed || Boolean(this.#options.fixedTimeEnabled?.()), nativeFile: this.#file.path(), readLegacy: () => null, readImage: image => Uint8Array.from(image) });
             return this.#generation;
         }
         if (op === 'dispose' && id(value.client) === this.#generation) {
@@ -63,13 +65,32 @@ export class LanRecoveryHostService {
         const client = this.#current(value.client);
         if (op === 'newSession') {
             if (this.#sessions.size >= 1024) throw new Error('복구 Session 대여 상한');
-            const token = id(++this.#nextSession); this.#sessions.set(token, client.newSession()); return token;
+            const token = id(++this.#nextSession), lease = client.newSession(); this.#sessions.set(token, lease); this.#captures.set(lease, { enabled: false, value: null, error: '' }); return token;
         }
         if (op === 'newWriter') {
             if (this.#writers.size >= 4096) throw new Error('복구 writer 대여 상한');
             const lease = this.#session(value), token = id(++this.#nextWriter); this.#writers.set(token, { lease, ...lease.writerSelection() }); return token;
         }
-        if (op === 'retire') return this.#session(value).retire();
+        if (op === 'retire') { const lease = this.#session(value); lease.retire(); const capture = this.#captures.get(lease); capture.value = null; capture.error = ''; capture.enabled = false; return undefined; }
+        if (op === 'setCapture') {
+            if (typeof value.enabled !== 'boolean') throw new TypeError('복구 캡처 등록 형식 오류');
+            const lease = this.#session(value), capture = this.#captures.get(lease);
+            lease.setCapture(value.enabled ? () => { if (capture.error) throw new Error(capture.error); return capture.value; } : null);
+            capture.enabled = value.enabled; capture.value = null; capture.error = ''; return undefined;
+        }
+        if (op === 'capture') {
+            const lease = this.#session(value), capture = this.#captures.get(lease);
+            if (!capture.enabled || lease.retired) throw new Error('미등록/반납된 복구 캡처');
+            if (typeof value.error !== 'string' || value.error.length > 2048 || (value.error && value.capsule !== null)) throw new TypeError('복구 캡처 오류 형식');
+            if (value.capsule !== null && (!(value.capsule instanceof Uint8Array) || value.capsule.length > LAN_RECOVERY_CAPSULE_MAX_BYTES)) throw new TypeError('복구 캡처 BYTE 상한');
+            capture.value = null; capture.error = value.error;
+            if (capture.error) return false;
+            try { capture.value = value.capsule === null ? null : decodeLanRecoveryCapsule(value.capsule, this.#options); return true; }
+            catch (error) { capture.error = String(error?.message ?? error).slice(0, 2048) || '복구 캡슐 검증 실패'; return false; } // 실제 guard/refresh가 같은 저장 실패 진단을 남기고 파일을 보존한다.
+        }
+        if (op === 'refresh') return this.#session(value).refresh();
+        if (op === 'refreshReady') return this.#session(value).refreshReady();
+        if (op === 'guardReady') return this.#writer(value).selection.guardReady();
         if (op === 'guard') return this.#writer(value).selection.guard(this.#file.path());
         if (op === 'observe') {
             const writer = this.#writer(value);
@@ -77,8 +98,20 @@ export class LanRecoveryHostService {
             catch (error) { writer.lease.retire(); writer.selection.observer({ finished: true, attempt: writer.binding.attempt, success: false }); throw error; }
             return undefined;
         }
-        if (op === 'read') {
-            const image = client.readSaved();
+        if (op === 'read' || op === 'readContext') {
+            let expected = null, battleId = 0, routes = null; // 옛 읽기는 현재 전투 제한 없는 시작 질문의 같은 경로다.
+            this.#readFixed = false;
+            if (op === 'readContext') {
+                if (typeof value.fixedTimeEnabled !== 'boolean' || !Number.isInteger(value.battleId) || value.battleId < 0 || value.battleId > 0xffffffff) throw new TypeError('복구 읽기 정책/전투 ID 범위');
+                this.#readFixed = value.fixedTimeEnabled; battleId = value.battleId;
+                if (value.expected !== null) {
+                    fields(value.expected, ['battleId', 'configSha256', 'seed', 'faultedIds']);
+                    if (!Number.isInteger(value.expected.battleId) || value.expected.battleId < 1 || value.expected.battleId > 0xffffffff || !Number.isInteger(value.expected.seed) || value.expected.seed < 0 || value.expected.seed > 0xffffffff || typeof value.expected.configSha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(value.expected.configSha256) || !Array.isArray(value.expected.faultedIds) || value.expected.faultedIds.length > 8 || value.expected.faultedIds.some(item => typeof item !== 'string' || item.length > 64)) throw new TypeError('복구 현재 MOD 사본 범위');
+                    expected = value.expected;
+                }
+                if (value.routes !== null) { if (!Array.isArray(value.routes) || value.routes.length > 8 || value.routes.some(row => !Array.isArray(row) || row.length !== 2)) throw new TypeError('복구 현재 경로 범위'); routes = new LanBattleRoutes(value.routes); }
+            }
+            const image = client.readSaved(expected, battleId, routes);
             return { kind: client.kind, image, capsule: client.prepared ? encodeLanRecoveryCapsule(client.prepared) : null, diagnostics: client.diagnostics() };
         }
         if (op === 'clear') return client.clearPrepared();

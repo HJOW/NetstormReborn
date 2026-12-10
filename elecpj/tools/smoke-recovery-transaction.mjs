@@ -10,7 +10,8 @@ import { once } from 'node:events';
 import { spawn } from 'node:child_process'; // 실제 Electron PID를 직접 소유해 Playwright의 cmd 래퍼와 구별한다.
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
 import { readNativeTestWindow, closeNativeTestWindow } from './native-test-window.mjs';
-import { readLanRecoveryCheckpoint } from '../src/network/lan-recovery-store.js';
+import { readLanRecoveryCheckpoint, writeLanRecoveryRecord, lanRecoveryDigest, LAN_RECOVERY_KINDS } from '../src/network/lan-recovery-store.js';
+import { decodeLanRecoveryCapsule } from '../src/network/mod-lan-recovery-capsule.js'; // 시험 결과도 메인과 같은 정적 codec으로 대조한다.
 
 // 실제 설치된 Electron과 동일한 preload/main을 사용한다. 사용자/원본 자료는 이 새 결과 폴더 밖에서 바꾸지 않는다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(import.meta.url), { chromium } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('../main/options-file-store.js');
@@ -64,6 +65,30 @@ try {
     });
     assert.equal(report.deleted.result, 0); assert.equal(report.deleted.refused, true); assert.equal(report.deleted.exists, 0); assert.equal(report.deleted.world, false);
     assert.equal(readLanRecoveryCheckpoint(native).kind, 'Absent'); assert.equal(fs.existsSync(native + '.lan.lock'), false);
+    // 선택한 캡슐 fixture는 main/renderer의 정적 재검증 뒤 실제 새 lease에서 다시 저장·refresh한다. 관리 목록/World는 만들지 않는다.
+    if (process.argv[3]) {
+        const capsule = new Uint8Array(fs.readFileSync(path.resolve(process.argv[3])));
+        fs.writeFileSync(native, image);
+        writeLanRecoveryRecord(native, { kind: LAN_RECOVERY_KINDS.LanMods, nonce: new Uint8Array(16).fill(1), nativeBytes: image.length, nativeHash: lanRecoveryDigest(image), capsule });
+        report.captured = await page.evaluate(bytes => {
+            const app = window.netstorm, { network, recovery } = window.__recoveryTransactionProbe;
+            recovery.readSaved(); const prepared = recovery.prepared;
+            if (!prepared || recovery.rejected()) throw new Error('실제 빌드의 MOD 복구 정적 검증 실패');
+            let faults = [...prepared.faultedIds];
+            const lease = recovery.newSession(() => ({ routes: prepared.routes, frozen: prepared.frozen, battleId: prepared.battleId, seed: prepared.seed, faultedIds: faults }));
+            const hooks = lease.hooks({ fileNames: network.client().files().fileNameOwner(), device: window.netstormHost.savedState, currentFort: () => app._clientFort.currentBytes() }).hooks;
+            hooks.observationBegin();
+            try { hooks.open(2, 1); const image = Uint8Array.from(bytes); for (let offset = 0; offset < image.length; offset += 256) hooks.write(image.subarray(offset, offset + 256), -1); hooks.close(); hooks.observationEnd(true); } // 기존 Native FILE의 순차 요청 상한을 지킨다.
+            catch (error) { hooks.observationEnd(false); throw error; }
+            const entry = prepared.frozen.packages[0]; faults = [entry.id ?? entry.package.manifest.id];
+            const refreshed = lease.refresh(); lease.retire();
+            return { kind: recovery.kind, battleId: prepared.battleId, seed: prepared.seed, packages: prepared.frozen.packages.length, faultedIds: faults, refreshed, world: Boolean(app._campaignWorld) };
+        }, [...image]);
+        const back = readLanRecoveryCheckpoint(native); assert.equal(back.kind, 'LanMods'); assert.equal(report.captured.refreshed, true); assert.equal(report.captured.world, false);
+        const validation = require('../app/dist/recovery-host.cjs').builtLanRecoveryValidation(), before = decodeLanRecoveryCapsule(capsule, validation), after = decodeLanRecoveryCapsule(back.capsule, validation);
+        assert.equal(after.battleId, before.battleId); assert.equal(after.seed, before.seed); assert.equal(after.frozen.config.sha256, before.frozen.config.sha256); assert.deepEqual(after.routes.entries(), before.routes.entries()); assert.deepEqual(after.faultedIds, report.captured.faultedIds);
+        assert.deepEqual(fs.readFileSync(native), Buffer.from(image)); assert.equal(fs.existsSync(native + '.lan.lock'), false);
+    }
     await page.screenshot({ path: path.join(output, 'MainMenu.png') });
     const exited = once(child, 'exit'), started = performance.now();
     await page.evaluate(() => { delete window.__recoveryTransactionProbe; return window.netstorm.quit(); }).catch(error => { if (!/closed|destroyed/iu.test(error.message)) throw error; });
@@ -71,7 +96,7 @@ try {
     try { const [code, signal] = await Promise.race([exited, new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error('복구 시험 정상 종료30초 초과')), 30000); })]); report.exit = { code, signal, milliseconds: performance.now() - started }; assert.equal(code, 0); }
     finally { clearTimeout(timer); }
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.external, []); report.ok = true;
-    console.log(JSON.stringify({ saved: report.saved, deleted: report.deleted.result, exit: report.exit }));
+    console.log(JSON.stringify({ saved: report.saved, deleted: report.deleted.result, captured: report.captured, exit: report.exit }));
 } catch (error) {
     report.failure = error.stack ?? String(error); process.exitCode = 1; console.error(report.failure);
     if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {});

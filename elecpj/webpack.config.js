@@ -41,6 +41,7 @@ function config(env, argv = {}) {
             new ModWorkerBundlePlugin({ bundle: BUNDLE_NAME }),
             new webpack.DefinePlugin({ 'process.env.BABEL_8_BREAKING': 'false', 'process.env.BABEL_TYPES_8_BREAKING': 'false' }),
             new webpack.DefinePlugin({ NETSTORM_LAN_TRUSTED_SOURCES: JSON.stringify({api:fs.readFileSync(path.join(WEBPJ_ROOT,'../cpppj/assets/modding/v0/mod-api.js'),'utf8'),math:fs.readFileSync(path.join(WEBPJ_ROOT,'../cpppj/assets/modding/v0/mod-math.js'),'utf8')}) }),
+            new webpack.ProvidePlugin({ NETSTORM_RECOVERY_PARSE: [webpjRequire.resolve('acorn'), 'parse'] }), // 복구 원문도 실행 없이 현재 빌드의 같은 분석기로 검증한다.
         ],
         optimization: {
             minimize: production,
