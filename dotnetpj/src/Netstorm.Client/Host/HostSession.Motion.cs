@@ -32,6 +32,9 @@ public sealed record HostMotionEffects
     public PriestArrivalHooks Priest { get; init; } = new();
     /// <summary>실제 TYPE/음향/겹침/재탐색/선택 부모 장치다.</summary>
     public HostPathEffects Path { get; init; } = new();
+    /// <summary>실제 운반 귀가이며 같은 실제 운반 대상에 결합한다.</summary>
+    /// <remarks>2026-12-10 2.001에서 R6-live4c34 접근 귀환 귀가 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3879행의 carrierGoHome 조립이다.</remarks>
+    public Action<int>? CarrierGoHome { get; init; }
     /// <summary>같은 실제 월드의 전체 가상10 분배다. generic Pre/Post를 제공하면 안 된다.</summary>
     public Action<int, uint>? VirtualDestroy { get; init; }
 }
@@ -90,6 +93,7 @@ public sealed partial class HostSession
     /// 2026-12-10 1.994에서 R6-live4c27 접근 귀환 이동 결선으로 귀환·간헐천 선택·이동을 같은 실제 귀환 선택·운반 대상 본체에 연결했다. 근거: cpppj src/client/RawCampaignSession.cpp 3870~3879행의 effects carrier 조립이다.
     /// 2026-12-10 1.997에서 R6-live4c30 운반 포획 요청 결선으로 포획을 같은 실제 집기 요청에 연결했다. 근거: cpppj src/client/RawCampaignSession.cpp 3870행의 effects carrier 조립이다.
     /// 2026-12-10 1.999에서 R6-live4c32 경로 재확인 결선으로 재탐색을 같은 실제 대상 재확인 본체에 연결했다. 근거: cpppj src/client/RawCampaignSession.cpp 3889행의 pathRetarget 조립이다.
+    /// 2026-12-10 2.001에서 R6-live4c34 접근 귀환 귀가 결선으로 귀가를 같은 실제 운반 대상 본체에 연결했다. 근거: cpppj src/client/RawCampaignSession.cpp 3879행의 carrierGoHome 조립이다.
     /// 시작/도착 막힘 등 미복원 효과는 명시 거부한다.</remarks>
     public HostMotionEffects BuildMotionRootEffects(IReadOnlyList<RiftTypeDefinition> definitions)
     {
@@ -181,6 +185,7 @@ public sealed partial class HostSession
                 },
             },
             VirtualDestroy = destroy,
+            CarrierGoHome = sid => { _ = AiCarrierTarget.GoHome(new Sid(unchecked((ushort)sid))); },
         };
     }
 

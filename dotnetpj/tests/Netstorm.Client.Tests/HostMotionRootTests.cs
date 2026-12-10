@@ -84,4 +84,37 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Throws<InvalidOperationException>(() => bare.BuildMotionRootDevices(definitions));
         bare.ReleasePlayerRecordViews();
     }
+
+    /// <summary>권한이 없으면 운반 귀가는 실제 대상 본체에서 조용히 끝난다.</summary>
+    /// <remarks>2026-12-10 2.001에서 R6-live4c34 접근 귀환 귀가 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 3879행의 carrierGoHome 조립이다.
+    /// Boss 거짓에서는 실제 귀환 선택을 타지 않고 조용히 끝남을 고정한다.</remarks>
+    [Fact]
+    public void MotionGoHomeSkipsWithoutBoss()
+    {
+        (HostSession session, _, _, IReadOnlyList<RiftTypeDefinition> definitions) = MotionRootScene();
+        session.Gameplay.Authority.Boss = false;
+        HostMotionEffects effects = session.BuildMotionRootEffects(definitions);
+        Assert.NotNull(effects.CarrierGoHome);
+        effects.CarrierGoHome!(1);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+        session.ReleasePlayerProcesses();
+    }
+
+    /// <summary>권한이 있어도 귀환 후보가 없으면 운반 귀가는 실제 선택을 거쳐 조용히 끝난다.</summary>
+    /// <remarks>2026-12-10 2.001에서 R6-live4c34 접근 귀환 귀가 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 3879행의 carrierGoHome 조립이다.
+    /// Boss 참에서는 실제 운반 대상의 귀환 선택 본체로 넘어가 후보 없음을 조용히 고정한다.</remarks>
+    [Fact]
+    public void MotionGoHomeFindsThroughRealCarrierTarget()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types, _, IReadOnlyList<RiftTypeDefinition> definitions) = MotionRootScene();
+        session.Gameplay.Authority.Boss = true;
+        HostMotionEffects effects = session.BuildMotionRootEffects(definitions);
+        session.BuildMotionRootDevices(definitions, effects);
+        int priest = PlacePriest(session, types, 0, 9);
+        effects.CarrierGoHome!(priest);
+        Assert.Empty(session.AiRuntimeDiagnostics);
+        session.ReleasePlayerProcesses();
+    }
 }
