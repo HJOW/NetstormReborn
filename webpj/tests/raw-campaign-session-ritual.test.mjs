@@ -419,6 +419,8 @@ test('AI 배치 행동: 선행 관문과 현재 생산 비용', () => {
         assert.equal(o.aiDropActions.pool, o.core.pool);
         token = o.aiMemory.allocate(0xb08);
         assert.equal(o.motionRuntimeModules.aiDropActionHooks.canAfford(token, 80), o.aiDeployment.canAfford(token, 80));
+        // 배치 직전 재검사도 커서·평가와 같은 실제 공급 몸체에 결선한다. (2026-12-10 WB04-E1876)
+        for (const type of [80, 128]) assert.equal(o.motionRuntimeModules.aiDropActionHooks.hasEnergy(type, { x: 20, y: 20 }, 1), o.energySupply.evaluate('', 20, 20, type, 1).value !== 0, `TYPE ${type}`);
         assert.throws(() => o.connectAiDropActions(), /순서/); assert.equal(o.loaded, false);
     } finally { if (token) o.aiMemory.free(token); o.dispose(); }
 });

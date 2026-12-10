@@ -6,9 +6,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-10 E1875)
+### 0.1 현재 값 (2026-12-10 E1876)
 
-**E1875 WB-SENDALL-1~2 마감(2026-12-10):** 미션의 ‘모두 보내기’가 확인 창을 열지 않던 웹 이식 결함(Player 메뉴의 정적 asksend 토큰 미해석)을 고쳤다. [근거](docs/webpj-sendall-static-token-1875-20261210.md). 남은 제보 항목은 [0.11](#user-reports-20261210)의 WB-AIPOW-1~2 → EL-SENDALL-1·EL-AIPOW-1이다.
+**E1875 WB-SENDALL-1~2 마감(2026-12-10):** 미션의 ‘모두 보내기’가 확인 창을 열지 않던 웹 이식 결함(Player 메뉴의 정적 asksend 토큰 미해석)을 고쳤다. [근거](docs/webpj-sendall-static-token-1875-20261210.md). **E1876 WB-AIPOW-1~2 마감:** AI 저장 후보의 배치 직전 에너지 재검사를 반영했다. [근거](docs/webpj-ai-energy-recheck-1876-20261210.md). 남은 제보 항목은 [0.11](#user-reports-20261210)의 EL-SENDALL-1·EL-AIPOW-1과 사용자 결정 대기 WB-AIPOW-3(D12)다.
 
 **EL 위치 — E1874 EL-9e3c1a 마감(2026-12-09 작업, 기록 2026-12-10):** 마지막 완료 단위는 E1874이다. EL-9e3c1a로 State15 서버 인수(CPP TakeServer 상당)를 웹 Login front `takeServer`와 Session `takeServerForState`에 연결했고, 재접속 모듈의 `takeServerRun` 주입을 지웠다. 제품 Login 장치 목록에는 `clearStatus`가 없어 MessageBoard `remove`로 연결했다. 중단됐던 EL-9e3c1 코드는 사용자 커밋 `322d1a9c6`(형식 밖)에 있고, 이 단위가 이어 받았다. 다음 단위는 EL-9e3c1b(원격 요청 게시)다. 단위 문서는 [E1874](docs/elecpj-state15-session-takeover-1874-20261209.md), 직전 인계는 [E1873 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1873)에 있다. 원본/CD·기존 fixture·다른 채팅 변경 보존·push 금지를 유지한다. [E1873](docs/elecpj-battle-reconnect-request-1873-20261209.md) · [E1870](docs/elecpj-saved-state-delete-transaction-1870-20261209.md) · [E1868](docs/elecpj-lan-recovery-owner-1868-20261209.md).
 
@@ -30,15 +30,15 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | 제품1456 `d00b85970`(CP-LPRC-1~4 길게 누르기·메타 기본 이름 결선); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료, CP1450~1456 판정 필요9행은 WB-LPRC·WB/EL-CP1456-1 후속이다(3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-09 E1873 뒤 정리에서 `port-map` exit0 재확인). 제외153행은 Electron 범위로 추적한다. 기준선 뒤 CPP 변경의 판정 필요9행·대응표 밖50파일은3.6절에 있다. |
 | Electron 대응표 | 226행: port118·adapt25·partial12·todo58·skip12·-1(E1871 `RawBattleReconnect` todo→port, E1873 `UberReconnect.inc` todo→partial). root57은 port45·adapt12로 완료. 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹 커밋 번들6,074,329바이트(E1875 재빌드, Git 추적, 한도 9.9MB 통과). Electron 작업 트리 번들7,014,326바이트(2026-12-09 22:45 빌드, Git 제외 — 실제 창 시험 전 다시 빌드). 공개 자산510파일, 웹 fixture manifest1,340항목. |
+| 번들·자료 | 웹 커밋 번들6,074,475바이트(E1876 재빌드, Git 추적, 한도 9.9MB 통과). Electron 작업 트리 번들7,014,326바이트(2026-12-09 22:45 빌드, Git 제외 — 실제 창 시험 전 다시 빌드). 공개 자산510파일, 웹 fixture manifest1,340항목. |
 | 공유 경계 | 56파일·직접 throw28곳/14파일. 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E1875 | 3,114/3,114 | 다음 정기 차례 E1877(3단위 주기). E1875 실행은 WB-SENDALL-2 완료 기준의 검사다. E1871 차례는 별도 실행하지 않았다(밀림 이력 유지). |
-| 웹 Node26 E1875 | 7,194/7,194 | 다음 정기 차례 E1878(4단위 주기). E1875 실행은 WB-SENDALL-2 완료 기준의 검사다. |
+| Electron 전체 E1876 | 3,114/3,114 | 다음 정기 차례 E1877(3단위 주기). E1875·E1876 실행은 사용자 제보 단위의 완료 기준 검사다. E1871 차례는 별도 실행하지 않았다(밀림 이력 유지). |
+| 웹 Node26 E1876 | 7,198/7,198 | 다음 정기 차례 E1878(4단위 주기). E1875·E1876 실행은 사용자 제보 단위의 완료 기준 검사다. |
 | 웹 Node22 E1875, v22.23.3 | 7,194/7,194 | 다음 차례 E1883(8단위 주기) |
-| 고정 시각 Chromium E1786 | 4/4(1.9분), 세 화면비0픽셀·90/130프레임 덤프 허용 밖 차이0 | 공유 화면/프레임 변경 때 |
+| 고정 시각 Chromium L2/L3 E1876 | 24 통과·33 건너뜀·**9 실패(오늘 작업 전 소스에서도 같은 수치)** | [WB-L3-1](#user-reports-20261210) |
 
 위 최신 전체 검사는 실패·취소·미실행·todo0이다. 실패한 첫 실행은 정기 완료로 합산하지 않고 전체 회귀 중에는 번들을 빌드하지 않는다(E1825 Electron 첫 실행2,060/2,089 사례). 실패 첫 실행·부하 관측 이력은 [E1863 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1863)과 그 앞 보관본의 0.1절에 있다. 최신 집중 검사와 범위를 혼동하지 않는다.
 
@@ -46,7 +46,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**우선 점검(2026-12-10 사용자 제보, 아래 1번보다 먼저).** webpj에서 확인된 두 증상 중 ① 전체 보내기(All) 무동작은 E1875에서 고쳤다. 남은 ② AI의 에너지 공급원 부족 위치 건설을 [0.11](#user-reports-20261210)의 WB-AIPOW-1~2(원인 규명·수정) → EL-SENDALL-1·EL-AIPOW-1(Electron 반영·실제 창 확인) 순서로 먼저 처리한다. 아래 EL-9e3c1b 재개 순서와 번호는 그대로다.
+**우선 점검(2026-12-10 사용자 제보, 아래 1번보다 먼저).** webpj에서 확인된 두 증상 중 ① 전체 보내기(All) 무동작은 E1875에서 고쳤다. ② AI 에너지 부족 위치 건설의 승인 범위는 E1876에서 고쳤다. 남은 [0.11](#user-reports-20261210)의 EL-SENDALL-1·EL-AIPOW-1(Electron 반영·실제 창 확인)을 먼저 처리한다. 수송 유닛 경로(WB-AIPOW-3)는 D12 결정 대기다. 아래 EL-9e3c1b 재개 순서와 번호는 그대로다.
 
 1. **재개 순서 — EL-9e3c1b 원격 요청 게시부터 이어 하기(위 제보 단위 뒤의 다음 E번호부터).** E1864~E1874에서 선행 교정·정기 회귀·checkpoint 거래·재접속 결정/인계와 State15 서버 인수(E1874)를 닫았다. 정기 밀림은 E1868·E1870 차례 실행과 E1874 실행으로 기록을 갱신했다(E1871 Electron 차례는 별도 실행하지 않음, 0.1 표).
    1. **정기 회귀:** E1874 차례 완료(Electron 3,114/3,114·웹 Node26 7,192/7,192). 다음 차례는 0.1 표를 따른다.
@@ -179,10 +179,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 - [x] **WB-SENDALL-1 전체 보내기 원인 규명(E1875).** 판정: 계약 2.2의 후보 1~4가 아니라, 미션 All 항목의 `Tell` 인자(정적 토큰 `0x005cad98`)를 웹이 해석하지 않아 확인 창이 열리지 않았다([근거](docs/webpj-sendall-static-token-1875-20261210.md)). 원래 범위: 웹에서 `asksend` Tell 열기 → Yes → `SendAllBucks`(`0x02000118`) 입력 큐 → `send-money-input.js` 실행의 어느 단계에서 끊기는지 실제 앱(Playwright)으로 AI 대상·(가능하면) 사람 대상에 대해 기록하고 cpppj `SendMoneyInput.cpp`와 비교한다(계약 2.2의 후보 4개). 완료 기준: 끊기는 단계와 원인을 단위 문서에 남긴다.
 - [x] **WB-SENDALL-2 전체 보내기 수정·검증(E1875).** 결과: **웹 이식 결함**으로 수정, cpppj는 [CP1458](docs/exe/cpp-sendall-1458-20261210.md) 정상. 단위·e2e(영어/한국어 TheWarBegins·스커미시) 통과, 사람 대상은 패킷 단위 검사까지(웹에 LAN 없음). 원래 완료 기준: 고정 300/700/1000·X 입력·All(전액·0 SP·소수점 SP·AI/사람 대상) 단위 검사와 e2e(확인 창 Yes까지), 입력 루프 허용 목록 점검, 웹·Electron 전체 검사·번들 재생성. 수정 결과(웹 이식 결함인지 cpp와 같은 동작인지)를 CP-SENDALL-1과 대조해 [LEFT_JOBS.md 0.14](LEFT_JOBS.md#user-reports-20261210)에 알린다.
-- [ ] **WB-AIPOW-1 AI 에너지 부족 위치 건설 원인 규명.** 웹 AI 건설 시점의 위치·주변 공급원(종류·상태·소유자·건설 중 포함 여부)·필요 에너지를 기록해 `raw-ai-build-search.js`·`raw-ai-build-choice.js`·`raw-type-required-energy.js`·`energy-provider-vtables.js`가 사람 건설 판정(`raw-construction-place.js`)과 갈라지는 조건을 찾고 cpppj `RawAiBuildSearch.cpp` 등과 대조한다(계약 3.2의 후보 5개, 원본 AI 동작 가능성 포함). 완료 기준: 갈라지는 조건·원인·원본/cpp 대조 결과를 단위 문서에 남긴다.
+- [x] **WB-AIPOW-1 AI 에너지 부족 위치 건설 원인 규명(E1876).** 판정: 부족 배치는 ① 저장 후보 실행의 재검사 누락(원본 동작, 수정 승인됨)과 ② 수집자 본섬 임의 배치의 에너지 미검사(원본 동작, `windWalker`, D12)다([근거](docs/webpj-ai-energy-recheck-1876-20261210.md)). 원래 범위: 웹 AI 건설 시점의 위치·주변 공급원(종류·상태·소유자·건설 중 포함 여부)·필요 에너지를 기록해 `raw-ai-build-search.js`·`raw-ai-build-choice.js`·`raw-type-required-energy.js`·`energy-provider-vtables.js`가 사람 건설 판정(`raw-construction-place.js`)과 갈라지는 조건을 찾고 cpppj `RawAiBuildSearch.cpp` 등과 대조한다(계약 3.2의 후보 5개, 원본 AI 동작 가능성 포함). 완료 기준: 갈라지는 조건·원인·원본/cpp 대조 결과를 단위 문서에 남긴다.
 - **CP1458~1460 대조/사용자 결정(2026-12-10).** cpppj 전체 보내기는 영어/한국어 실제 메뉴와 원본20관측에서 정상([1458](docs/exe/cpp-sendall-1458-20261210.md))이므로 웹 증상 해소로 세지 않는다. AI는 원본에도 저장 후보 실행 직전 에너지 재검사가 없음을 CP1459에서 확인했고, 사용자가 “배치 직전 에너지 재검사 추가”를 승인했다([1459](docs/exe/cpp-ai-energy-1459-20261210.md)). **WB-AIPOW-2/EL-AIPOW-1 완료 기준에 CP1460의 최종 TYPE·좌표·owner 재검사, 부족 후보만 압축/건너뛰기·다음 충분 후보 배치, 공급 소실/유지 회귀와 결정론 영향 기록을 포함한다.** 대응 `raw-ai-drop-actions.js`/공유 Session에는 아직 최종 재검사가 없다. 웹 실제 제보 장면 전체가 이 시간차인지는 별도 점검한다.
 
-- [ ] **WB-AIPOW-2 AI 에너지 조건 수정·검증.** 완료 기준: 부족한 위치 건설 불가·충분한 위치 정상 건설 단위 검사, 기존 AI 시험(`raw-campaign-session-ai*`)·L2/L3 기준선(AI 행동이 바뀌면 기준선 갱신 근거)·웹/Electron 전체 검사·번들 재생성.
+- [x] **WB-AIPOW-2 AI 에너지 조건 수정·검증(E1876, 승인 범위).** 저장 후보의 배치 직전 재검사를 CP1460과 같게 반영했다. 원래 완료 기준: 부족한 위치 건설 불가·충분한 위치 정상 건설 단위 검사, 기존 AI 시험(`raw-campaign-session-ai*`)·L2/L3 기준선(AI 행동이 바뀌면 기준선 갱신 근거)·웹/Electron 전체 검사·번들 재생성.
+- [ ] **WB-AIPOW-3 AI 수송 유닛의 에너지 검사(D12 사용자 결정 대기).** [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions) D12를 승인하면 `raw-ai-collectors.js`의 `placeInHome`에 같은 에너지 판정을 넣는다(Electron 공유). 승인 전에는 착수하지 않는다.
+- [ ] **WB-L3-1 고정 시각 L3 실패 9건의 원인 규명(2026-12-10 E1876 검사에서 발견, 기존 실패).** `l3-campaign1-4-wait`(77픽셀)·`2-2-wait`(120)·`2-4-wait`(96)·`3-4-wait`(1228)·`campaign1-1-ai`(덤프)·`tutorial2`(14351)·`tutorial3`(13359)·`tutorial6-crossbow-build`(34518)·`tutorial6-crossbow-production`(덤프). `5363aa5f4`(E1874 까지의 웹 소스)와 현재에서 수치가 같다. 어느 커밋부터인지는 확인하지 않았다. 완료 기준: 깨진 커밋을 찾아 이식 결함이면 고치고, 의도된 변경(예: 11.01 추가 기능)이면 비교 조건·오라클을 근거와 함께 갱신한다.
 - [ ] **EL-SENDALL-1 Electron 전체 보내기 점검(WB-SENDALL-2 뒤, 수정 전이어도 재현은 먼저 해도 된다).** 공유 소스를 쓰므로 WB 수정이 Electron에도 반영됐는지와 elecpj 실제 창(별도 창 실행 확인 규칙)에서 All이 동작하는지 확인한다. Electron 전용 입력 경로(직접 큐 등)에서만 끊기는 지점이 있는지도 본다. 완료 기준: Electron 집중 검사와 실제 창 기록.
 - [ ] **EL-AIPOW-1 Electron AI 에너지 점검(WB-AIPOW-2 뒤).** 같은 공유 AI 소스 반영 확인과 elecpj 실제 창(또는 Electron 집중 검사)의 AI 건설 위치 확인. 완료 기준: 집중 검사와 실제 창 기록.
 

@@ -14,6 +14,8 @@ import { FrameCodeTable } from '../www/assets/terrain-tiles.js';
 import { AI_BRAIN_BYTES, RawAiBrainMemory } from '../www/core/raw-ai-brain.js';
 import { RawAiDropScan } from '../www/core/raw-ai-drop-scan.js';
 import { AI_DROP_ACTION_LOG, RawAiDropActions } from '../www/core/raw-ai-drop-actions.js';
+import { EnergySupplyState, RawEnergySupply, energyProviderEntry } from '../www/core/raw-energy-supply.js';
+import { SquidPostPopList } from '../www/core/squid-postpop-state.js';
 
 // 예외가 나는지 본다. (2026-11-09 WB04-E174)
 function throws(action) {
@@ -113,6 +115,8 @@ class DropActionScene {
                 if (this.duringPlace) this.duringPlace(call);
                 return result;
             },
+            // 기존 원문 계약 사례는 공급이 충분한 명시 외부 입력을 유지한다. (2026-12-10 WB04-E1876)
+            hasEnergy: () => true,
             deploy: (brain, type, point, argument, direction) => { assert.equal(brain, this.token); this.trace.push('deploy'); this.deployments.push({ type, point, argument, direction }); if (this.duringDeploy) this.duringDeploy(); },
             fake: (brain) => { assert.equal(brain, this.token); this.trace.push('fake'); },
             seed: (brain) => { assert.equal(brain, this.token); this.trace.push('seed'); },
@@ -399,4 +403,82 @@ test('AI 배치 행동 생성자: 본체 소유자/PATCH 풀/188 TYPE/난수/현
     for (const name of ['now', 'mapLimit', 'checking']) assert.ok(throws(() => new RawAiDropActions(scene.memory, scene.pool, scene.types, scene.random, { ...globals, [name]: undefined }, scene.hooks)));
     assert.equal(scene.actions().pool, scene.pool);
     assert.ok(throws(() => scene.actions().run(scene.memory.allocate(16))));
+});
+
+// 아래 네 사례는 cpppj 1460(`AiDropActions_EnergyRecheck*`)의 입력과 단언을 옮긴 것이다. 원본에는 없는 배치 직전 재검사이며 사용자가 승인했다. (2026-12-10 WB04-E1876)
+
+test('AI 배치 행동: 저장한 후보의 공급원이 사라지면 실제 에너지 몸체 판정으로 배치 직전에 거부하고, 돌아오면 배치한다', () => {
+    const input = new DropActionScene();
+    // 이전 스캔에서 저장된 한 후보라는 명시 원문 상태 입력이다.
+    input.choice(0, 20, 30);
+    input.field(0x570, 1);
+    for (const [type, theme] of [[128, 0], [101, 3]]) Object.assign(input.types[type], { footX: 1, footY: 1, theme });
+    // 명시 공급원 raw 입력이며 공급 결과를 주입하지 않는다.
+    const provider = input.pool.allocate(2), raw = input.pool.allocated(provider);
+    raw.fill(0);
+    put(raw, 0, 0x501ea0);
+    raw[10] = 101;
+    raw[34] = 1;
+    put(raw, 14, floatToBits(20));
+    put(raw, 18, floatToBits(30));
+    const sources = new SquidPostPopList(), selected = new SquidPostPopList();
+    sources.entries = [provider];
+    sources.count = 1;
+    selected.entries = new Array(30).fill(0);
+    const energy = new RawEnergySupply(input.pool, input.types, sources, selected, input.allies, () => input.limit, new EnergySupplyState(),
+        { providerEntry: energyProviderEntry, requirement: (type) => { assert.equal(type, 128); return 's'; } });
+    assert.notEqual(energy.evaluate('', 20, 30, 128, 1).value, 0);
+    // 공급원 소실 뒤의 장부 입력이다.
+    sources.count = 0;
+    assert.equal(energy.evaluate('', 20, 30, 128, 1).value, 0);
+    let checks = 0;
+    input.hooks.hasEnergy = (type, point, owner) => { checks += 1; return energy.evaluate('', point.x, point.y, type, owner).value !== 0; };
+    input.run();
+    assert.ok(checks === 1 && input.deployments.length === 0 && input.queries.length === 1 && input.field(0x3f4) === 0 && input.field(0x570) === 0 && input.field(0x3f0) === 1);
+    // 공급이 돌아온 다음 탐색 주기의 명시 상태다.
+    sources.count = 1;
+    input.choice(0, 20, 30);
+    input.field(0x570, 1);
+    input.field(0x3f0, 0);
+    input.run();
+    assert.ok(checks === 2 && input.deployments.length === 1 && input.field(0x3f4) === 1);
+});
+
+test('AI 배치 행동: 에너지가 모자란 후보를 압축한 뒤 남은 충분한 후보를 같은 호출에서 배치한다', () => {
+    const input = new DropActionScene();
+    input.choice(0, 20, 30);
+    input.choice(1, 40, 50);
+    input.field(0x570, 2);
+    // 난수 선택 순서와 무관하게 첫 시도만 공급 부족인 명시 입력이다.
+    let checks = 0;
+    input.hooks.hasEnergy = (type, point, owner) => { assert.ok(type === 128 && owner === 1 && (point.x === 20 || point.x === 40)); checks += 1; return checks === 2; };
+    input.run();
+    assert.ok(checks === 2 && input.deployments.length === 1 && input.queries.length === 2 && input.field(0x3f4) === 1 && input.field(0x570) === 0);
+});
+
+test('AI 배치 행동: 로그가 바꾼 현재 TYPE·좌표·소유자로 배치 요청과 같은 값을 재검사한다', () => {
+    const input = new DropActionScene();
+    input.choice(0, 20, 30);
+    input.field(0x570, 1);
+    input.duringLog = (action) => { if (action === AI_DROP_ACTION_LOG.target) { input.field(0x260, 3); input.field(0x3e0, 129); input.choice(0, 45, 55); } };
+    let checks = 0;
+    input.hooks.hasEnergy = (type, point, owner) => { checks += 1; assert.ok(type === 129 && point.x === 45 && point.y === 55 && owner === 3); return true; };
+    input.run();
+    assert.ok(checks === 1 && input.deployments.length === 1 && input.deployments[0].type === 129 && input.deployments[0].point.x === 45);
+});
+
+test('AI 배치 행동: 공간에서 거부된 후보는 에너지 장치를 요구하지 않고, 배치에 도달한 누락만 오류다', () => {
+    const denied = new DropActionScene();
+    denied.choice(0, 20, 30);
+    denied.field(0x570, 1);
+    denied.legal = [false];
+    delete denied.hooks.hasEnergy;
+    denied.run();
+    assert.equal(denied.deployments.length, 0);
+    const missing = new DropActionScene();
+    missing.choice(0, 20, 30);
+    missing.field(0x570, 1);
+    delete missing.hooks.hasEnergy;
+    assert.throws(() => missing.run(), /미연결/u);
+    assert.ok(missing.deployments.length === 0 && missing.field(0x570) === 1);
 });

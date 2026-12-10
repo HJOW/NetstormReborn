@@ -420,6 +420,8 @@ export class RawCampaignSessionMotionRuntime {
             scan: (token, type, direction) => { this.#live(); return o.aiDropScan.scan(token, type, direction); },
             canAfford: (token, type) => { this.#live(); return o.aiDeployment.canAfford(token, type); },
             mayPlace: (query) => { this.#live(); o.assetModules.prepareConstruction(); return o.constructionModules.mayPlace(query); },
+            // 커서와 최초 후보 평가가 쓰는 같은 공급 장부·TYPE·동맹으로 최종 후보를 재검사한다. (2026-12-10 WB04-E1876)
+            hasEnergy: (type, point, owner) => { this.#live(); return o.energySupply.evaluate('', point.x, point.y, type, owner).value !== 0; },
             deploy: (token, type, point, argument, direction) => { this.#live(); o.aiCollectors.deployWithNotice(token, type, point.x, point.y, argument, direction); },
             fake: (token) => { this.#live(); o.aiFakeDrySpots.extend(token); },
             seed: (token) => { this.#live(); o.aiDrySpots.seed(token, o.random); },

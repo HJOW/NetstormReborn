@@ -3,7 +3,7 @@
 //    좌표는 y → x ftol 로 구한 값이고 Partial 외에는 알림을 내기 전에 원래 TYPE getter 의 범위 검사를 먼저 수행한다.
 //  - new RawAiDropActions(memory, pool, types, random, globals, hooks): memory 는 E164 `RawAiBrainMemory`, pool 은 같은 PATCH SidPool(생산 조각/표적 raw 슬롯), types 는 현재 188 TYPE({ flags2 })의 같은 배열, random 은 같은 게임 공용 `GameRandom`(후보 count 로 한 번씩 소비),
 //    globals = { now()(0055b4d0 현재 QWORD 시각, 각 기한 비교에서 재조회), mapLimit()(00531928 현재 strict 좌표 유효성 상한), checking()(005e4794 의 현재 DWORD, 빈 후보/점수 모순 진단 관문) },
-//    hooks = { product(token, type)→SID(004103c0 현재 owner 기술 부모 mask 8 TYPE 조회), select(token)(00413100), scan(token, type, direction)→미완료(00412e10), canAfford(token, type)(00410280), mayPlace(query)(00411a10→0049b510 전체),
+//    hooks = { product(token, type)→SID(004103c0 현재 owner 기술 부모 mask 8 TYPE 조회), select(token)(00413100), scan(token, type, direction)→미완료(00412e10), canAfford(token, type)(00410280), mayPlace(query)(00411a10→0049b510 전체), hasEnergy(type, point, owner)(배치 직전 현재 공급 재검사, 원본에 없는 11.01 추가),
 //    deploy(token, type, point, argument, direction)(004108f0, 성공값을 만들지 않음), fake(token)(00415fe0), seed(token)(004133e0), remove(token, index)(0040f390), assertion(text, line)(Ai.cpp 복귀 가능한 진단), log(token, notice)(+0xb00 이 비영인 위치에서만) } 이다.
 //  - run(token): 004162e0 전체 — 현재 TYPE 의 생산 조회 실패는 알림만(선택을 지우지 않음) → TYPE 가 없거나 재선택 표식이면 선택(여전히 0 이면 끝) → 스캔 미완료면 스캔(완료 시 완료 표식 + 현재 TYPE/방향으로 알림) → 기한(+0x5a8/+0x5e8, unordered 미도달)·지갑(signed 1200)·최초 시도(+0x400)·
 //    생산 조각(pending bit 0x100 만 제외)·사제 탐색 진행(signed)·유효한 목표 좌표(있으면 배치 안 함) 관문 → 스캔 미완료 알림 → 후보가 없으면(checking 진단 뒤 현재 TYPE flags2 0x800 이면 fake + 재선택, 아니면 seed) 있으면 비용 확인 후
@@ -216,11 +216,15 @@ export class RawAiDropActions {
                     const direction = this.#field(token, 0x3e4);
                     const currentPoint = this.#point(token, index);
                     const currentType = this.#field(token, 0x3e0);
-                    need(hooks.deploy)(token, currentType, currentPoint, 0, direction);
-                    const focused = (this.#field(token, 0x248) & 0x40) !== 0;
-                    this.#set(token, 0x3f4, 1);
-                    this.#set(token, 0x3fc, this.#target(token, index));
-                    if (focused) this.#set(token, 0x3f8, this.#target(token, index));
+                    // 최종 요청과 같은 현재 TYPE/좌표/소유자로 공급을 다시 검사한다. 부족하면 배치하지 않고 후보만 압축해 다음 후보로 넘어간다.
+                    // 원본에는 없는 검사이며 사용자 승인에 따른 의도적 차이다(cpppj 1460). (2026-12-10 WB04-E1876)
+                    if (need(hooks.hasEnergy)(currentType, currentPoint, this.#field(token, 0x260))) {
+                        need(hooks.deploy)(token, currentType, currentPoint, 0, direction);
+                        const focused = (this.#field(token, 0x248) & 0x40) !== 0;
+                        this.#set(token, 0x3f4, 1);
+                        this.#set(token, 0x3fc, this.#target(token, index));
+                        if (focused) this.#set(token, 0x3f8, this.#target(token, index));
+                    }
                 }
                 need(hooks.remove)(token, index);
                 if (this.#field(token, 0x3f4)) {
