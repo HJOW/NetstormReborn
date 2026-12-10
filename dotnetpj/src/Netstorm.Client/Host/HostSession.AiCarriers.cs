@@ -22,7 +22,8 @@ public sealed partial class HostSession
     /// 2026-12-10 1.975에서 R6-live4c8 이동 결선으로 경로 조회·귀환·정지를 실제 이동에 연결했다.
     /// 2026-12-10 1.976에서 R6-live4c9 참여 상태 결선으로 참여 상태를 실제 적 사제 판정에 연결했다. 좌표·대상 이동과 carrierDrop의 실제 하위는 R6에서 잇는다.
     /// 2026-12-10 1.979에서 R6-live4c12 이동 결선으로 좌표·대상 이동을 실제 이동에 연결했다.
-    /// 2026-12-10 1.981에서 R6-live4c14 목표 조회 결선으로 이동 목표 조회를 실제 경로 TargetA/B에 연결했다. carrierDrop의 실제 하위는 R6에서 잇는다.</remarks>
+    /// 2026-12-10 1.981에서 R6-live4c14 목표 조회 결선으로 이동 목표 조회를 실제 경로 TargetA/B에 연결했다.
+    /// 2026-12-10 1.992에서 R6-live4c25 하역 요청 결선으로 비서버 포획 하역을 실제 집기 요청에 연결했다.</remarks>
     private void BuildAiCarriersDevice(IReadOnlyList<OriginalTypeRecord> types, Action<int, uint> destroy)
     {
         if (_aiCarriers is not null)
@@ -55,7 +56,7 @@ public sealed partial class HostSession
                 Graph = sid => graph.GraphFor(sid.Value),
                 Crystals = actor => RawContainedFinder.CountContained(Pool, contained, actor.Value, 0x20, GameAux.NuggetTypeBox.Value),
                 FirstCrystal = actor => FindFirstCarrierCrystal(contained, actor),
-                DropRequest = _ => throw new InvalidOperationException("AI 운반 하역 요청 미연결(R6): carrierDrop"),
+                DropRequest = actor => RequestWorldCarrierDrop(unchecked((int)actor.Value)),
                 Destroy = crystal => destroy(crystal.Value, 0),
                 Target = (token, actor, target) => AiMovement.ToTarget(token, actor, target, 0),
                 Remember = (token, actor) => AiResourceChoice.RememberCaptureCarrier(token, actor),

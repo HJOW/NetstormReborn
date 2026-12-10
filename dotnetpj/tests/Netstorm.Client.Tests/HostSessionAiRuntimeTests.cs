@@ -413,6 +413,37 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("PathStartState", error.Message);
     }
 
+    /// <summary>너겟을 든 비서버 운반자의 포획은 실제 집기 요청으로 넘긴다.</summary>
+    /// <remarks>2026-12-10 1.992에서 R6-live4c25 하역 요청 결선용으로 추가했다.
+    /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2972행의 carriers dropRequest 조립이다.
+    /// Boss 거짓에서는 실제 너겟 개수·첫 결정 뒤 같은 집기 월드 미설치에서 멈춤을 고정한다.</remarks>
+    [Fact]
+    public void CarriersDropRequestDelegatesToRealCarrierDrop()
+    {
+        (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
+        session.Gameplay.Authority.Boss = false;
+        uint brain = PrepareBrain(session, 2);
+        int flying = FindCarrierType(types, 0x20000u, 0x200000u);
+        Assert.True(flying >= 0 && flying <= 255);
+        int carrier = EmptySlot(session, unchecked((byte)flying));
+        int nugget = EmptySlot(session, 6);
+        BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(nugget).Slice(18, 2), unchecked((ushort)session.GameAux.NuggetTypeBox.Value));
+        session.Pool.AllocatedBytes(nugget)[20] |= 0x20;
+        BinaryPrimitives.WriteUInt16LittleEndian(session.Pool.AllocatedBytes(carrier).Slice(6, 2), (ushort)nugget);
+        WriteBrainList(session, brain, 0x2dc, [unchecked((uint)carrier)]);
+        int healthy = FindHealthyType(types);
+        Assert.True(healthy >= 0 && healthy <= 255);
+        int enemy = EmptySlot(session, unchecked((byte)healthy));
+        Put(session.AiBrainMemory.Bytes(brain), 0x248, 0x100u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x388, 10u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x264, 2u);
+        Put(session.AiBrainMemory.Bytes(brain), 0x2a0, unchecked((uint)enemy));
+        session.PlayerRecords[2 * 180 + 0x50] |= 0x22;
+        session.ProcessTime.Value = 10;
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.ManageAiCarriers(2));
+        Assert.Contains("Cast/Drop", error.Message);
+    }
+
     /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.
