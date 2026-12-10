@@ -13,8 +13,9 @@ function need(devices, name) {
     return devices[name];
 }
 
-// CPP RequestBattleReconnect(false)의 자동 재접속 상당이다. 끊긴 서버의 takeover 인계와 원격 후보 요청을 만든다.
+// CPP RequestBattleReconnect(reloadFile)의 자동/저장 재접속 상당이다. 끊긴 서버의 takeover 인계와 원격 후보 요청을 만든다.
 // app: 제품 앱(로컬/구독자/Player 전역 읽기). network: 제품 Client(복구 owner·전송·저장). world: 현재 전투 World|null.
+// reloadFile: StateReconnect는 true, ForceServerDeath·자동 연결 감시는 false다.
 // savedState: { fileNames, device } — 결과별 삭제 거래용이며 fallthrough에서만 사용한다.
 // routes: 대기실 광고 경로(LanBattleRoutes)|null — 준비 캡슐 routes가 있으면 그것을 우선한다.
 // devices: { closeAll(), setHandle(name), gamePort(), localSp(), checking(), assertion(expr, line),
@@ -23,7 +24,8 @@ function need(devices, name) {
 //   checking은 없으면 거짓이며, log는 없으면 버리고, remoteSelected/modBattle은 없어도 된다.
 // 반환: { remote:false, rejected:false } (인계·일반 실패) | { remote:false, rejected:true, failure } (거절·복구) |
 //   { remote:true, rejected:false, request, next } (원격 요청 인계).
-export function requestLanBattleReconnect({ app, network, world, savedState = null, routes = null, devices = {} }) {
+export function requestLanBattleReconnect({ app, network, world, reloadFile = false, savedState = null, routes = null, devices = {} }) {
+    if (typeof reloadFile !== 'boolean') throw new TypeError('재접속 reloadFile은 boolean이어야 함');
     if (!app || !network) throw new TypeError('재접속 요청의 실제 앱/Client 누락');
     if (world?.session().connectionCallbackActive()) throw new Error('재접속 요청의 callback 재진입');
     const recovery = network.lanRecovery();
@@ -81,7 +83,7 @@ export function requestLanBattleReconnect({ app, network, world, savedState = nu
     };
     let remote;
     try {
-        remote = reconnectBattle(false, globals, hooks);
+        remote = reconnectBattle(reloadFile, globals, hooks);
     } catch (error) {
         if (!(error instanceof ReconnectReadRejected)) throw error;
         state.current.set(beforeCurrent);
