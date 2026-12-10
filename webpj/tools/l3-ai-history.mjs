@@ -1,0 +1,102 @@
+// 현재 자산/입력 환경에서 지정 커밋의 모든 웹 JS를 읽기 전용으로 제공해 AI L3의 첫 깨짐을 조사한다.
+// 사용: node webpj/tools/l3-ai-history.mjs <커밋> <출력 폴더> [마지막 프레임=1000] [ai-only]. ai-only는 현재 엔진에서 AI5모듈만 역사 버전으로 바꾼 비교다. 실제 실행 확인 규칙을 적용한다.
+/* global window */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { spawn } from 'node:child_process';
+import { compareSessionDumps } from './session-dump-compare.mjs';
+import { readPng, indexedToRgb, encodeIndexedPng } from './image-files.mjs';
+import { compareImages } from './screen-compare.mjs';
+
+// 역사 소스는 Git blob만 읽으며 작업 트리/기존 fixture를 바꾸지 않는다.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const revision = execFileSync('git', ['rev-parse', '--verify', `${process.argv[2]}^{commit}`], { cwd: root, encoding: 'utf8' }).trim();
+const output = path.resolve(process.argv[3]);
+const last = Number(process.argv[4] ?? 1000);
+// 원인 격리 때만 현재 엔진 위에 다섯 AI 정책 모듈의 원문을 얹는다.
+const aiOnly = process.argv[5] === 'ai-only';
+const base = aiOnly ? execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim() : revision;
+const aiFiles = ['raw-ai-collectors.js', 'raw-ai-preparation.js', 'raw-campaign-session-ai-production.js', 'raw-campaign-session-ai-world.js', 'raw-ai-drop-actions.js'];
+if (!Number.isInteger(last) || last < 1000 || last > 12000) throw new RangeError('AI 역사 재생은1000~12000프레임이다.');
+const require = createRequire(path.join(root, 'webpj/package.json'));
+const { chromium } = require('playwright');
+const { runL3 } = require('./e2e/l3-common.js');
+const { installAllyAi } = require('./e2e/ally-ai-test-control.js');
+const oracle = path.join(root, 'webpj/tests/fixtures/cpppj/product-1370-ai/campaign1-1-ai-l3');
+const plan = JSON.parse(fs.readFileSync(path.join(oracle, 'steps.json'), 'utf8'));
+plan.steps = plan.steps.filter(([frame]) => frame <= last);
+fs.mkdirSync(output, { recursive: true });
+
+// 한 cat-file 프로세스로 원문을 읽어 HTTP 요청마다 Git을 실행하지 않는다.
+const files = execFileSync('git', ['ls-tree', '-r', '--name-only', base, '--', 'webpj/www'], { cwd: root, encoding: 'utf8' }).trim().split('\n').filter(name => name.endsWith('.js') && !name.includes('/dist/'));
+const batch = execFileSync('git', ['cat-file', '--batch'], { cwd: root, input: files.map(name => `${aiOnly && aiFiles.some(file => name === 'webpj/www/core/' + file) ? revision : base}:${name}`).join('\n') + '\n', maxBuffer: 64 * 1024 * 1024 });
+const sources = new Map(), provenance = [], served = new Set();
+let at = 0;
+// blob 헤더의 바이트 길이로 읽어 JS 본문의 줄바꿈을 헤더로 오인하지 않는다.
+for (const name of files) {
+    const end = batch.indexOf(10, at), header = batch.subarray(at, end).toString('utf8').split(' '), size = Number(header[2]);
+    if (end < 0 || header[1] !== 'blob' || !Number.isSafeInteger(size)) throw new Error('Git JS blob 머리 오류: ' + name);
+    const body = batch.subarray(end + 1, end + 1 + size); at = end + 1 + size + 1;
+    sources.set('/' + name.slice('webpj/www/'.length), body);
+    provenance.push({ name, sha256: createHash('sha256').update(body).digest('hex') });
+}
+const report = { revision, base, aiOnly, last, sourceFiles: sources.size, missing: [], checkpoints: [], errors: [], dataPolicy: aiOnly ? '현재 엔진 JS에서 AI5모듈만 지정 역사 커밋으로 제공하며 data/debug.html은 공통이다.' : '현재 data/와 debug.html을 공통 입력으로 사용하고 모든 JS는 지정 커밋에서 제공한다.' };
+// 소유한 서버와 브라우저만 닫는다.
+let browser, server;
+try {
+    server = spawn(process.execPath, ['server.js'], { cwd: path.join(root, 'webpj'), windowsHide: true, stdio: 'ignore' });
+    // 기존 다른 작업의 서버가 있으면 그대로 재사용한다.
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+        try { if ((await fetch('http://localhost:9803/')).ok) break; } catch { /* 새 서버가 준비될 동안만 재확인한다. */ }
+        await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    browser = await chromium.launch();
+    const historical = { newContext: async options => {
+        const context = await browser.newContext({ baseURL: 'http://localhost:9803', ...options });
+        await context.route('**/*', async route => {
+            const url = new URL(route.request().url()), name = decodeURIComponent(url.pathname);
+            if (url.origin !== 'http://localhost:9803' || !name.endsWith('.js')) { await route.continue(); return; }
+            const body = sources.get(name);
+            if (!body) { report.missing.push(name); await route.abort('failed'); return; }
+            served.add(name);
+            await route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body });
+        });
+        return context;
+    } };
+    const { results, errors } = await runL3({ browser: historical, plan, oracleDir: oracle, compare: false, snapshotPhase: 'frameEnd', sessionDumpOptions: { includeAi: true }, batchIdleFrames: true, prepareMission: async page => {
+        await installAllyAi(page, 'thewarbegins');
+        // 기존 AI 오라클 검사와 같이 물리 Canvas 복사만 미루고 Renderer/Kernel의 모든 프레임은 실행한다.
+        await page.evaluate(() => { window.netstorm._presenter.present = () => {}; });
+    } });
+    report.errors = errors;
+    // 상태/화면을 각 독립 CPP 체크포인트에 대조하고 현재 산출물을 별도 폴더에 보존한다.
+    for (const [key, value] of Object.entries(results)) {
+        if (key.startsWith('session-dump:')) {
+            const name = key.slice(13), expected = fs.readFileSync(path.join(oracle, `${name}.tsv`), 'utf8');
+            fs.writeFileSync(path.join(output, `${name}.web.tsv`), value);
+            const keys = compareSessionDumps(expected, value, { ignoreSpOwnerZero: true }).differences.filter(item => !item.key.startsWith('player:')).map(item => item.key);
+            report.checkpoints.push({ name, kind: 'dump', differences: keys.length, first: keys.slice(0, 12) });
+        } else if (key.startsWith('snapshot:')) {
+            const name = key.slice(9), palette = new Uint8Array(768);
+            // Client BGRX 색표를 PNG 비교기의 RGB로 바꾼다.
+            for (let index = 0; index < 256; index += 1) { palette[index * 3] = value.palette[index * 4 + 2]; palette[index * 3 + 1] = value.palette[index * 4 + 1]; palette[index * 3 + 2] = value.palette[index * 4]; }
+            const actual = indexedToRgb({ width: value.width, height: value.height, pixels: Uint8Array.from(value.pixels) }, palette);
+            const difference = compareImages(readPng(fs.readFileSync(path.join(oracle, `${name}.png`))), actual, []);
+            fs.writeFileSync(path.join(output, `${name}.web.png`), encodeIndexedPng(actual));
+            report.checkpoints.push({ name, kind: 'screen', pixels: difference.outside, box: difference.outsideBox });
+        }
+    }
+    report.servedModules = served.size;
+    report.ok = report.errors.length === 0 && report.missing.length === 0 && served.has('/netstorm.js');
+    if (!report.ok) process.exitCode = 1;
+} catch (error) { report.ok = false; report.failure = error.stack ?? String(error); process.exitCode = 1; }
+finally {
+    await browser?.close(); server?.kill();
+    fs.writeFileSync(path.join(output, 'sources.json'), JSON.stringify(provenance, null, 2) + '\n');
+    fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+    console.log(JSON.stringify(report, null, 2));
+}

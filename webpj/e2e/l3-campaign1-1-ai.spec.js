@@ -1,12 +1,14 @@
-// 실제 아군/적 AI 결정·게임 상태와 동일 화면을 현행 제품1370 독립 오라클에 대조한다.
+// CPP1370이 지원하는 구 AI5모듈 입력 위에서 현행 월드·게임 상태·Renderer를 독립 오라클에 대조한다.
+// 제품 기본 AI의 E1436/CP1460/D12 정책은 별도 단위·실제 실행으로 검증하며 여기서 원문으로 되돌리지 않는다.
 const {test,expect}=require('@playwright/test');
 const fs=require('node:fs'),path=require('node:path');
 const {runL3}=require('./l3-common'),{installAllyAi}=require('./ally-ai-test-control');
+const {legacyAiComparison}=require('./legacy-ai-comparison');
 // 기존225553df의 일반 미션 오라클과 다른 실제 테스트 AI 실행 자료다.
 const ORACLE=path.join(__dirname,'..','tests','fixtures','cpppj','product-1370-ai','campaign1-1-ai-l3');
 // 모든 실제 수집물을 명시해 누락과 자료 추적 목록의 소비 경계를 함께 확인한다.
 const FILES=['steps.json','oracle.json','report.tsv','ai1000.png','ai1000.tsv','ai6000.png','ai6000.tsv','ai7000.png','ai7000.tsv','ai8000.png','ai8000.tsv','ai9000.png','ai9000.tsv','ai10000.png','ai10000.tsv','ai12000.png','ai12000.tsv'];
-test('AI L3:7시점 전체 게임·AI 덤프와7화면이 CPP1370 x64 메모리 입력에서 일치',async({browser})=>{
+test('구 AI 정책 L3:현행 월드의7시점 덤프와7화면이 CPP1370 x64 입력에서 일치',async({browser})=>{
  test.setTimeout(900000);
  const plan=JSON.parse(fs.readFileSync(path.join(ORACLE,'steps.json'),'utf8')),meta=JSON.parse(fs.readFileSync(path.join(ORACLE,'oracle.json'),'utf8'));
  // 출처 파일의 누락과 외부 입력으로 달라진 Native 카메라 자료를 거부한다.
@@ -14,11 +16,13 @@ test('AI L3:7시점 전체 게임·AI 덤프와7화면이 CPP1370 x64 메모리 
  const cameras=fs.readFileSync(path.join(ORACLE,'report.tsv'),'utf8').split(/\r?\n/).filter(line=>line.startsWith('camera\t')).map(line=>line.split('\t').slice(1));
  expect(cameras).toHaveLength(7);expect(cameras.every(value=>value[0]==='976'&&value[1]==='793')).toBe(true);
  expect(meta.productUnit).toBe(1370);expect(meta.sha256).toBe('c3daa5bfbebfbcb91ab1b95965f9cecb745e17ec1110e9b574080229227249b7');expect(meta.windowsHide).toBe(true);
- const {results,errors}=await runL3({browser,plan,oracleDir:ORACLE,compare:false,snapshotPhase:'frameEnd',sessionDumpOptions:{includeAi:true},batchIdleFrames:true,prepareMission:async(page)=>{
+ const legacy=legacyAiComparison(browser);
+ const {results,errors}=await runL3({browser:legacy.browser,plan,oracleDir:ORACLE,compare:false,snapshotPhase:'frameEnd',sessionDumpOptions:{includeAi:true},batchIdleFrames:true,prepareMission:async(page)=>{
   await installAllyAi(page,'thewarbegins');
   // 물리 Canvas 출력만 미루고 Kernel·Screen·Renderer는 원래 모든 프레임을 실행한다.
   await page.evaluate(()=>{window.netstorm._presenter.present=()=>{};});
  }});
+ legacy.assertLoaded();
  expect(errors).toEqual([]);
  const {compareSessionDumps}=await import('../tools/session-dump-compare.mjs'),{readPng,indexedToRgb}=await import('../tools/image-files.mjs'),{compareImages}=await import('../tools/screen-compare.mjs');
  const diagnostic=[];

@@ -9,7 +9,8 @@
     "screenshot": "원본 게임 화면 캡처(창 테두리 포함, screenShots/)",
     "source": "cpppj/dotnetpj 의 상수·자료를 교차 확인하는 소스(계속 바뀌므로 해시 미기록)",
     "original-binary": "보호 원본 실행 파일의 정적 자료(.data/가상 표 등)를 원본 파일 또는 읽기 전용 추출 자료로 대조한다. 실행하지 않는다",
-    "cpppj-oracle": "cpppj 기준선의 실행 파일 또는 동일 소스를 빌드한 관측 도구에서 수집한 화면·보고서·합성 상태. 검사는 저장된 자료만 읽는다"
+    "cpppj-oracle": "cpppj 기준선의 실행 파일 또는 동일 소스를 빌드한 관측 도구에서 수집한 화면·보고서·합성 상태. 검사는 저장된 자료만 읽는다",
+    "web-policy-snapshot": "독립 CPP 기대값과 대조할 때 입력 조건으로만 쓰는 고정 웹 과거 정책 원문. 원본/CPP 관측값이나 제품 기본 구현이 아니다."
   },
   "entries": [
     {
@@ -41577,11 +41578,11 @@
       "sha256": "1ae6ef38eec62b702f76dda48b40ce43bcb9100c0cd9e7da6c6d830a4d634f10",
       "bytes": 3708,
       "lines": 103,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "46aa61fbd",
+      "webCommit": "7bcdbe295",
       "cpppjBasis": {
         "cpppj/src/client/RawButtonControls.cpp": "1d5b1f437",
-        "cpppj/src/client/UberGump.cpp": "958090233"
+        "cpppj/src/client/UberGump.cpp": "d46d19343"
       }
     },
     {
@@ -41608,11 +41609,11 @@
       "sha256": "864095b6febcc695bf012c27c7c1a0fdbbb35c8e8a9436c83b960e72ced376a3",
       "bytes": 814,
       "lines": 31,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "46aa61fbd",
+      "webCommit": "7bcdbe295",
       "cpppjBasis": {
         "cpppj/src/client/RawButtonControls.cpp": "1d5b1f437",
-        "cpppj/src/client/UberGump.cpp": "958090233"
+        "cpppj/src/client/UberGump.cpp": "d46d19343"
       }
     },
     {
@@ -41639,12 +41640,162 @@
       "sha256": "4508c4ac5a756b45b3f053bc1ff29e356f47610ae48150efb4e3535cf41bc657",
       "bytes": 242332,
       "lines": null,
-      "fixtureCommit": null,
-      "webCommit": "worktree",
+      "fixtureCommit": "46aa61fbd",
+      "webCommit": "7bcdbe295",
       "cpppjBasis": {
         "cpppj/src/client/RawButtonControls.cpp": "1d5b1f437",
-        "cpppj/src/client/UberGump.cpp": "958090233"
+        "cpppj/src/client/UberGump.cpp": "d46d19343"
       }
+    },
+    {
+      "id": "legacy-ai-cpp1370-raw-ai-collectors",
+      "path": "webpj/tests/fixtures/legacy-ai-cpp1370/raw-ai-collectors.js",
+      "kind": "web-policy-snapshot",
+      "edition": "10.78",
+      "required": true,
+      "producer": "Git 67eb097bded6a27fc4d3d00e061835442d15d339의 웹 AI5모듈 원문과 출처 JSON(기대값이 아닌 비교 입력)",
+      "consumers": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "modules": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "unit": "WB04-E1881",
+      "doc": "docs/webpj-l3-ai-legacy-policy-1881-20261210.md",
+      "cpppjSources": [],
+      "scope": "CPP1370이 지원하는 구 AI 입력 위에서 현행 월드/Renderer를 대조한다. 현대 기본 AI 정책 검증과 구분한다.",
+      "text": true,
+      "sha256": "293747b2f3d902862fb26742e1799da0f180c8893a007db319a1ea84d5642935",
+      "bytes": 14818,
+      "lines": 189,
+      "fixtureCommit": null,
+      "webCommit": "worktree",
+      "cpppjBasis": {}
+    },
+    {
+      "id": "legacy-ai-cpp1370-raw-ai-preparation",
+      "path": "webpj/tests/fixtures/legacy-ai-cpp1370/raw-ai-preparation.js",
+      "kind": "web-policy-snapshot",
+      "edition": "10.78",
+      "required": true,
+      "producer": "Git 67eb097bded6a27fc4d3d00e061835442d15d339의 웹 AI5모듈 원문과 출처 JSON(기대값이 아닌 비교 입력)",
+      "consumers": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "modules": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "unit": "WB04-E1881",
+      "doc": "docs/webpj-l3-ai-legacy-policy-1881-20261210.md",
+      "cpppjSources": [],
+      "scope": "CPP1370이 지원하는 구 AI 입력 위에서 현행 월드/Renderer를 대조한다. 현대 기본 AI 정책 검증과 구분한다.",
+      "text": true,
+      "sha256": "1077d010cece4e9cb57f8874cd94805c703afc3f2d37869dac1ceadbf2bc2502",
+      "bytes": 17345,
+      "lines": 226,
+      "fixtureCommit": null,
+      "webCommit": "worktree",
+      "cpppjBasis": {}
+    },
+    {
+      "id": "legacy-ai-cpp1370-raw-campaign-session-ai-production",
+      "path": "webpj/tests/fixtures/legacy-ai-cpp1370/raw-campaign-session-ai-production.js",
+      "kind": "web-policy-snapshot",
+      "edition": "10.78",
+      "required": true,
+      "producer": "Git 67eb097bded6a27fc4d3d00e061835442d15d339의 웹 AI5모듈 원문과 출처 JSON(기대값이 아닌 비교 입력)",
+      "consumers": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "modules": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "unit": "WB04-E1881",
+      "doc": "docs/webpj-l3-ai-legacy-policy-1881-20261210.md",
+      "cpppjSources": [],
+      "scope": "CPP1370이 지원하는 구 AI 입력 위에서 현행 월드/Renderer를 대조한다. 현대 기본 AI 정책 검증과 구분한다.",
+      "text": true,
+      "sha256": "e6bf782403984d6c356c45e3988498a079589d6467b1e6a7e90678772b9887c1",
+      "bytes": 10058,
+      "lines": 93,
+      "fixtureCommit": null,
+      "webCommit": "worktree",
+      "cpppjBasis": {}
+    },
+    {
+      "id": "legacy-ai-cpp1370-raw-campaign-session-ai-world",
+      "path": "webpj/tests/fixtures/legacy-ai-cpp1370/raw-campaign-session-ai-world.js",
+      "kind": "web-policy-snapshot",
+      "edition": "10.78",
+      "required": true,
+      "producer": "Git 67eb097bded6a27fc4d3d00e061835442d15d339의 웹 AI5모듈 원문과 출처 JSON(기대값이 아닌 비교 입력)",
+      "consumers": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "modules": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "unit": "WB04-E1881",
+      "doc": "docs/webpj-l3-ai-legacy-policy-1881-20261210.md",
+      "cpppjSources": [],
+      "scope": "CPP1370이 지원하는 구 AI 입력 위에서 현행 월드/Renderer를 대조한다. 현대 기본 AI 정책 검증과 구분한다.",
+      "text": true,
+      "sha256": "b5dbf43a86be9ad517ee02eff10a193566d095519317c40490f5fda110ee4f30",
+      "bytes": 10084,
+      "lines": 105,
+      "fixtureCommit": null,
+      "webCommit": "worktree",
+      "cpppjBasis": {}
+    },
+    {
+      "id": "legacy-ai-cpp1370-raw-ai-drop-actions",
+      "path": "webpj/tests/fixtures/legacy-ai-cpp1370/raw-ai-drop-actions.js",
+      "kind": "web-policy-snapshot",
+      "edition": "10.78",
+      "required": true,
+      "producer": "Git 67eb097bded6a27fc4d3d00e061835442d15d339의 웹 AI5모듈 원문과 출처 JSON(기대값이 아닌 비교 입력)",
+      "consumers": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "modules": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "unit": "WB04-E1881",
+      "doc": "docs/webpj-l3-ai-legacy-policy-1881-20261210.md",
+      "cpppjSources": [],
+      "scope": "CPP1370이 지원하는 구 AI 입력 위에서 현행 월드/Renderer를 대조한다. 현대 기본 AI 정책 검증과 구분한다.",
+      "text": true,
+      "sha256": "112b9f13da6f7d35211ea619aa12093bae56e69f1de3aaec316ea52488cad1bf",
+      "bytes": 14605,
+      "lines": 210,
+      "fixtureCommit": null,
+      "webCommit": "worktree",
+      "cpppjBasis": {}
+    },
+    {
+      "id": "legacy-ai-cpp1370-provenance",
+      "path": "webpj/tests/fixtures/legacy-ai-cpp1370/provenance.json",
+      "kind": "web-policy-snapshot",
+      "edition": "10.78",
+      "required": true,
+      "producer": "Git 67eb097bded6a27fc4d3d00e061835442d15d339의 웹 AI5모듈 원문과 출처 JSON(기대값이 아닌 비교 입력)",
+      "consumers": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "modules": [
+        "webpj/e2e/legacy-ai-comparison.js"
+      ],
+      "unit": "WB04-E1881",
+      "doc": "docs/webpj-l3-ai-legacy-policy-1881-20261210.md",
+      "cpppjSources": [],
+      "scope": "CPP1370이 지원하는 구 AI 입력 위에서 현행 월드/Renderer를 대조한다. 현대 기본 AI 정책 검증과 구분한다.",
+      "text": true,
+      "sha256": "cd44fd479fb70158bbd1cad016a019886b08900bd13596e0b7bc31e7d7acb020",
+      "bytes": 1336,
+      "lines": 34,
+      "fixtureCommit": null,
+      "webCommit": "worktree",
+      "cpppjBasis": {}
     }
   ]
 }

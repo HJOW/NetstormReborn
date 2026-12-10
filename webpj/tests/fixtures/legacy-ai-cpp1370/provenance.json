@@ -1,0 +1,34 @@
+{
+  "format": "netstorm-cpp1370-legacy-ai-policy",
+  "version": 1,
+  "sourceCommit": "67eb097bded6a27fc4d3d00e061835442d15d339",
+  "cpppjProduct": 1370,
+  "purpose": "CPP1370 오라클과 현행 월드/Renderer를 대조할 때만 쓰는 구 AI5모듈 입력이다. 현행 제품 AI나 독립 기대값이 아니다.",
+  "files": [
+    {
+      "name": "raw-ai-collectors.js",
+      "path": "webpj/www/core/raw-ai-collectors.js",
+      "sha256": "293747b2f3d902862fb26742e1799da0f180c8893a007db319a1ea84d5642935"
+    },
+    {
+      "name": "raw-ai-preparation.js",
+      "path": "webpj/www/core/raw-ai-preparation.js",
+      "sha256": "1077d010cece4e9cb57f8874cd94805c703afc3f2d37869dac1ceadbf2bc2502"
+    },
+    {
+      "name": "raw-campaign-session-ai-production.js",
+      "path": "webpj/www/core/raw-campaign-session-ai-production.js",
+      "sha256": "e6bf782403984d6c356c45e3988498a079589d6467b1e6a7e90678772b9887c1"
+    },
+    {
+      "name": "raw-campaign-session-ai-world.js",
+      "path": "webpj/www/core/raw-campaign-session-ai-world.js",
+      "sha256": "b5dbf43a86be9ad517ee02eff10a193566d095519317c40490f5fda110ee4f30"
+    },
+    {
+      "name": "raw-ai-drop-actions.js",
+      "path": "webpj/www/core/raw-ai-drop-actions.js",
+      "sha256": "112b9f13da6f7d35211ea619aa12093bae56e69f1de3aaec316ea52488cad1bf"
+    }
+  ]
+}
