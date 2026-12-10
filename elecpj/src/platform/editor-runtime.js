@@ -70,6 +70,8 @@ export function createEditorExtensions(host) {
         'battle.prepareLanPrefix':(app,request,source)=>state(app).state.prepareLanBattlePrefix(request,source),
         // 메뉴 Poll과 같은 실제 비동기 State7/8 준비 API다. Ready 뒤 입력/HUD는 별도 완료 위치에서 공개한다.
         'battle.startLan':(app,request)=>state(app).state.startLanBattle(request),
+        // 공통 큐에서 꺼낸 거절만 같은 실제 메뉴/World 정리와 Html 안내로 표시한다.
+        'battle.showRecoveryFailure':app=>state(app).state.showRecoveryFailure(),
         // 완료 때문에 새 Native owner를 만들지 않으며 같은 일반 Ready만 실제 입력/HUD에 공개한다.
         'battle.finishConnection': app => states.get(app)?.state.finishLanConnection() ?? false,
         // 원본 00439b39: Kernel 뒤/시간 안내 앞의 전투 주기 재접속 저장이다. 전투 World에서만 실제 Session/Login 주기 저장을 예약한다. (2026-12-09 WB04-E1857)

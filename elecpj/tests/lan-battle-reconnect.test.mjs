@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path'; // 시험 전용 사용자 저장 경로의 부모만 만든다.
 import { createRequire } from 'node:module';
 import { MessageChannel } from 'node:worker_threads';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
@@ -16,6 +17,7 @@ import { readLanRecoveryCheckpoint } from '../src/network/lan-recovery-store.js'
 import { acceptPlayerName } from './netstorm-multiplayer-connect-support.mjs';
 import { chooseLobbyPort, untilLobby } from './lan-battle-lobby-support.mjs';
 import { AppState } from '../../webpj/www/netstorm.js';
+import { ClientPhase } from '../../webpj/www/core/client-state.js'; // 안내 표시 뒤 실제 공통 호스트 단계를 확인한다.
 import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
@@ -92,7 +94,37 @@ test('저장 없는 시작 질문 읽기는 거절로 끝나고 상태를 되돌
         assert.equal(out.failure, 'missingNativeCheckpoint');
         assert.deepEqual(app._clientLocal.state().current, before);
         assert.equal(app._clientLocal.state().next[0], 0);
+        const queue=app._clientGuide.pending();
+        assert.equal(queue.pendingCommand(),'ModRecoveryFailed');assert.equal(s.network.existingLanRecovery().takeFailure(),undefined);
+        // 실제 다음 Native Poll에서 같은 메뉴/Tell을 만들며 세부 오류 문자열을 본문에 노출하지 않는다.
+        await s.poll();const dialog=app._mainMenu.dialog;
+        assert.ok(dialog);assert.match(dialog.content.styleText,/MOD LAN/);assert.doesNotMatch(dialog.content.styleText,/missingNativeCheckpoint/);assert.equal(queue.pending(),false);
+        assert.equal(queue.phase,ClientPhase.Dialog);assert.equal(dialog.buttons.length,1);assert.equal(dialog.buttons[0].command.name,'Tell');assert.equal(dialog.buttons[0].command.argument,'Blank');
+        await s.poll();assert.equal(app._mainMenu.dialog,dialog);assert.equal(queue.pending(),false);
     } finally { await s.finish(); }
+});
+
+test('거절 안내: 다른 공통 전환 뒤에 실제 저장 실패를 게시하고 다음 Poll에 한 번만 표시한다',async t=>{
+    const s=await scene(t),app=s.app,queue=app._clientGuide.pending();
+    try{
+        const recovery=s.network.lanRecovery();recovery.reject('실제 저장 분류 거절');queue.post({command:'Tell',argument:'keep'});
+        await s.poll();assert.equal(queue.pendingCommand(),'Tell');assert.deepEqual(queue.take(),{command:'Tell',argument:'keep'});
+        const previous=app._mainMenu.dialog;await s.poll();assert.equal(queue.pendingCommand(),'ModRecoveryFailed');assert.equal(app._mainMenu.dialog,previous);
+        await s.poll();const dialog=app._mainMenu.dialog;assert.ok(dialog);assert.notEqual(dialog,previous);assert.equal(queue.pending(),false);assert.equal(recovery.takeFailure(),undefined);
+        await s.poll();assert.equal(app._mainMenu.dialog,dialog);assert.equal(queue.pending(),false);
+    }finally{await s.finish();}
+});
+
+test('거절 안내: 실제 Fort 설치의 차단 저장 읽기도 다음 공통 Tick에서 같은 메뉴 안내로 복귀한다',async t=>{
+    const s=await scene(t),app=s.app,queue=app._clientGuide.pending();
+    try{
+        const file=s.savedState.path();fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file+'.lan',Buffer.of(1,2,3));
+        app._gameData.set('startupStateCheck',1);app._state=AppState.MAIN_MENU;
+        app._runScriptCommand({name:'Connect',argument:'0'});app.platform.extensions.invoke('input.frame',()=>assert.fail('실제 입력'),app);
+        await s.poll();assert.ok(app._campaignWorld);assert.equal(queue.pendingCommand(),'ModRecoveryFailed');
+        await s.poll();const dialog=app._mainMenu.dialog;assert.equal(app._campaignWorld,null);assert.ok(dialog);assert.match(dialog.content.styleText,/MOD LAN/);assert.equal(queue.pending(),false);
+        await s.poll();assert.equal(app._mainMenu.dialog,dialog);assert.equal(queue.pending(),false);
+    }finally{await s.finish();}
 });
 
 test('살아 있는 전투는 끊김 없이 인계를 요청하지 않는다', async t => {

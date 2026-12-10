@@ -38,6 +38,9 @@ import { InputCode } from '../../../webpj/www/core/input-queue.js';
 import { dispatchViewMetaInput } from '../../../webpj/www/core/vortex-command-input.js';
 import { finishNetstormLanBattleWorld } from '../network/netstorm-general-battle-finish.js'; // 같은 일반 Ready 뒤의 실제 입력/HUD 공개 부모다.
 import { ClientLoginWindow } from '../network/client-login-window.js'; // 같은 일반 전투의 실제 HTML serial·타이머/단추 수명이다.
+import { ClientPhase } from '../../../webpj/www/core/client-state.js'; // 복구 거절도 같은 호스트 단계/큐를 사용한다.
+import { originalLanguageNumber } from '../../../webpj/www/platform/language-choice.js'; // 실제 선택 언어를 복구 안내의 원문 번호로 읽는다.
+import { lanRecoveryFailureBody } from '../network/lan-recovery-text.js'; // 기술 원인을 노출하지 않는 원문 여섯 언어 안내다.
 
 // 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
@@ -122,6 +125,21 @@ export class NetstormEditorState {
             startScene:()=>app._beginSceneMusic(),currentWorld:()=>app._campaignWorld,
             ensureFortFiles:()=>{if(!this.#editor.paths)throw new Error('LAN State7의 현재 Fort 파일 장치 누락');return this.#editor.paths;},
         });
+    }
+
+    // CPP Execute(ModRecoveryFailed)의 MainMenu→Html 안내를 실제 정리와 같은 메뉴에 연결한다. Native 상태를 State3으로 합성하지 않는다.
+    showRecoveryFailure(){
+        this.assertCanDispose();
+        const app=this.#live(),active=this.#active; // 같은 제품 owner의 UI/World만 먼저 반납한다.
+        this.#multiplayer.close();active?.islandUi?.close();active?.scenarioUi?.dispose();active?.install.dispose();
+        if(app._campaignWorld)this.#devices.cleanupWorld(0);
+        this.#active=null;this.#mainMenuPending=false;
+        app._closeCampaignPopups();app._clientGuide.close();
+        this.#context.storage.ownerMode.fort=true;this.#context.gameplay.player.fortMode=true;
+        app._mainMenu.setDialog(null);app._mainMenu.closePopup();app._setState('mainMenu');app._ensureSurface();app._refreshFortWindowTitle();
+        // 원문 고정 제목/본문/Back 단추이며 세부 실패는 기존 진단에 남긴다.
+        const body='<h2>MOD LAN</h2><p>'+lanRecoveryFailureBody(originalLanguageNumber(app._gameData.language??app.options.language))+'\n$Button='+app._resources.translate('Back')+',Tell,Blank\n';
+        this.#controls.startup.tell(body,440,0);app._clientGuide.pending().phase=ClientPhase.Dialog;app._displayDirty=true;return true;
     }
 
     // 실제 예약한 일반 next7을 준비한다. 메뉴 Poll과 직접 호출은 같은 비동기 부모와 재진입 관문을 사용한다.

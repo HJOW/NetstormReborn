@@ -209,13 +209,29 @@ export class NetstormNetworkClient {
         hostState.post({command:'LoadLanBattleWorld',argument:''});
         return{next:state.next,request};
     }
-    // 같은 공통 큐의 LAN 항목만 Native Poll 뒤 소비한다. Poll 중 새 게시/교체는 다음 Tick에 남긴다.
-    pollReconnectBattleWorld(poll,load){
+    // 읽기 거절의 Native 상태 복원 뒤 안내를 게시하고 같은 실패를 한 번 소비한다. 기존 다른 전환은 Post가 보존한다.
+    postRecoveryReadFailure(){
+        this.#live();this.#app._clientGuide.pending().post({command:'ModRecoveryFailed',argument:''});
+        return this.lanRecovery().takeFailure();
+    }
+    // 같은 공통 큐의 LAN/복구 거절 항목만 Native Poll 뒤 소비한다. Poll 중 새 게시/교체는 다음 Tick에 남긴다.
+    pollReconnectBattleWorld(poll,load,reject){
         this.#live();
         // 자기 항목이 아닌 Guide/메뉴 전환은 기존 소비자에게 그대로 남긴다.
-        const queue=this.#reconnectState;
-        if(!queue||queue.pendingCommand()!=='LoadLanBattleWorld')return poll()??false;
+        const queue=this.#app._clientGuide.pending(),command=queue.pendingCommand();
         if(this.#app._campaignWorld?.session().connectionCallbackActive())return true;
+        // 부팅/설치에서 거절한 실제 실패도 Native Poll 뒤 빈 큐일 때만 게시한다. 이번 Tick에는 실행하지 않는다.
+        const postFailure=()=>{
+            this.#live();if(queue.pending())return false;
+            const failure=this.existingLanRecovery()?.takeFailure();
+            if(failure===undefined)return false;
+            queue.post({command:'ModRecoveryFailed',argument:failure});return true;
+        };
+        if(command!=='ModRecoveryFailed'&&(queue!==this.#reconnectState||command!=='LoadLanBattleWorld')){
+            // 다른 소비자의 이미 선택된 명령이 있으면 실패를 먼저 소비하지 않는다.
+            const finish=handled=>(command===null&&postFailure())||handled||queue.pendingCommand()==='ModRecoveryFailed';
+            const pending=poll();return pending?.then?pending.then(finish):finish(pending);
+        }
         // 소비 전의 실제 요청만 빌리며 다른 게시로 바뀐 항목은 ClientState의 일련번호가 구별한다.
         const request=this.#reconnectRequest;
         const action=queue.takeAfterPoll(()=>{
@@ -227,7 +243,11 @@ export class NetstormNetworkClient {
         });
         // 실제 설치의 Promise는 앱 프레임이 끝까지 기다리며 같은 명령을 두 번 실행하지 않는다.
         const execute=value=>{
-            if(!value)return true;
+            if(!value){postFailure();return true;}
+            if(value.command==='ModRecoveryFailed'){
+                if(typeof reject!=='function')throw new Error('복구 거절의 실제 메뉴/Tell 부모 미연결');
+                return reject()??true;
+            }
             if(value.command!=='LoadLanBattleWorld'||!request||request.consumed)throw new Error('LAN 복구의 실제 미소비 게시 요청 누락');
             if(typeof load!=='function')throw new Error('LAN 복구의 실제 State7 설치 부모 미연결');
             return load(request)??true;

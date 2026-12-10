@@ -141,7 +141,7 @@ test('오래된 단독 사본은 질문하지 않는다', (t) => {
     assert.deepEqual(tells, []);
 });
 
-test('차단 사본은 질문 없이 6개 언어 거절 안내를 한 번만 표시한다', (t) => {
+test('차단 사본은 시작 질문에서 안내를 앞당기지 않고 실패를 후속 소비자에 남긴다', (t) => {
     const { native } = tempNative(t);
     fs.writeFileSync(native + '.lan', Buffer.of(1, 2, 3));
     const calls = [], client = recoveryClient(native, calls, 0);
@@ -149,6 +149,9 @@ test('차단 사본은 질문 없이 6개 언어 거절 안내를 한 번만 표
     const tells = [];
     assert.equal(checkRecoveryStartupState({ app, startup: { ...questionHooks(tells), readSavedState: () => assert.fail('복구 우선이어야 한다') }, language: 7 }), 0);
     assert.deepEqual(calls, []);
+    assert.deepEqual(tells, []);
+    // 직접 어댑터도 같은 여섯 언어 안내를 쓸 수 있지만 제품은 공통 호스트 큐에서 다음 Tick에 표시한다.
+    postRecoveryFailureTell({network:fakeNetwork(client),language:7,tell:(...args)=>tells.push(args)});
     assert.equal(tells.length, 1);
     assert.deepEqual(tells[0], [lanRecoveryFailureBody(7), 0, 0]);
     assert.equal(client.rejected(), true);

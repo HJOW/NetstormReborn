@@ -66,6 +66,9 @@ export function createElectronPlatform(host = electronHost()) {
     const poll=app=>network['battle.pollReconnectRequest']?network['battle.pollReconnectRequest'](app,()=>pollNative(app),request=>{
         if(typeof editor['battle.startLan']!=='function')throw new Error('LAN 복구의 실제 State7 설치 부모 미연결');
         return editor['battle.startLan'](app,request);
+    },()=>{
+        if(typeof editor['battle.showRecoveryFailure']!=='function')throw new Error('복구 거절의 실제 메뉴/Tell 부모 미연결');
+        return editor['battle.showRecoveryFailure'](app);
     }):pollNative(app);
     // 비동기 Native 배송 중 종료는 실제 callback 복귀를 기다린 뒤 동일 세대의 정리를 시작한다.
     const prepareQuit=(app)=>{const connections=app._clientConnections,local=app._clientLocal,pending=network['client.awaitCallbacks']?.(app);if(!pending)return dispose(app);return pending.then(()=>{if(app._clientConnections!==connections||app._clientLocal!==local)throw new Error('종료 대기 중 자연 Client 교체');return dispose(app);});};

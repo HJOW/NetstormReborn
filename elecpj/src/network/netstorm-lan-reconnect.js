@@ -85,7 +85,7 @@ export function requestLanBattleReconnect({ app, network, world, savedState = nu
         if (!(error instanceof ReconnectReadRejected)) throw error;
         state.current.set(beforeCurrent);
         state.next[0] = 0;
-        const failure = recovery.takeFailure();
+        const failure = network.postRecoveryReadFailure();
         return { remote: false, rejected: true, failure };
     }
     if (!remote) return { remote: false, rejected: false };
