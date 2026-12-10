@@ -2965,3 +2965,7 @@ cpppj/src/o/RawCarrierTarget.cpp	Netstorm.Core/Original/RawCarrierTarget.cs	b793
 cpppj/src/o/RawCarrierTarget.h	Netstorm.Core/Original/RawCarrierTarget.cs	b7932e867cac5136577021d0ee5854c188ee75ce	port
 cpppj/src/o/RawGunBlocker.cpp	Netstorm.Core/Original/RawGunBlocker.cs	815fbd67e3d1ed889d6f39d4ededa373c96a6ff8	port
 cpppj/src/o/RawGunBlocker.h	Netstorm.Core/Original/RawGunBlocker.cs	5ad74ba6c0af6e6f1e4a0865bb5c0dbd31a74481	port
+cpppj/src/o/RawCarrierChoice.cpp	Netstorm.Core/Original/RawCarrierChoice.cs	8b467ca03249dbc963ceaf8efdd35fa6e26986b7	port
+cpppj/src/o/RawCarrierChoice.h	Netstorm.Core/Original/RawCarrierChoice.cs	8b467ca03249dbc963ceaf8efdd35fa6e26986b7	port
+cpppj/src/o/RawCarrierCandidateSort.cpp	Netstorm.Core/Original/RawCarrierCandidateSort.cs	52e714fabd73cdd283b89481dfc45aa672129a8e	port
+cpppj/src/o/RawCarrierCandidateSort.h	Netstorm.Core/Original/RawCarrierCandidateSort.cs	52e714fabd73cdd283b89481dfc45aa672129a8e	port
