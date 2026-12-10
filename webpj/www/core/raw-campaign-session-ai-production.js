@@ -78,6 +78,8 @@ export class RawCampaignSessionAiProduction {
             product: (token, type) => o.aiStrategySetup.findProduct(token, type), canAfford: (token, type) => o.aiDeployment.canAfford(token, type), maxHitPoints: (sid) => o.hp.maxHitPoints(sid),
             enemyAvailable: (owner) => this.enemyAvailable(owner),
             mayPlace: (query) => { this.#live(); o.assetModules.prepareConstruction(); return o.constructionModules.mayPlace(query); },
+            // 저장 후보·사람 커서와 같은 현재 TYPE/owner 공급 장부를 사용한다(D12).
+            hasEnergy: (type, point, owner) => { this.#live(); return o.energySupply.evaluate('', point.x, point.y, type, owner).value !== 0; },
             deploy: (token, type, x, y, argument, direction) => { this.#live(); o.aiDeployment.place(token, type, x, y, argument, direction); },
             log: (token, type, x, y) => { need(o.services.player.log, '콜렉터 Lay 로그'); if (type >= c.types.length) throw new RangeError('AI 콜렉터 Lay TYPE 범위'); this.#log(0x52f3d0, token, `Lay ${c.types[type].name} at (${x},${y})\n`); },
             dropSound: () => { this.#live(); need(o.services.sound.play, '로컬 드롭 음향')(o.soundNames.lookup('droppiece.wav'), 0, 0, 0, 0, 0); },

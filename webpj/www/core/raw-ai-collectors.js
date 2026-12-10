@@ -2,11 +2,11 @@
 //  - new RawAiCollectors(memory, pool, types, random, globals, hooks): memory 는 E164 `RawAiBrainMemory`(본체 0xb08 + 목록 블록), pool 은 같은 PATCH SidPool, types 는 현재 TYPE 의 `{ flags2 }` 표(비어 있지 않아야 함), random 은 같은 게임 공용 난수(`next(limit)`),
 //    globals = { now()(0055b4d0 현재 QWORD 시각), localOwner()(00540c70 현재 로컬 소유자), invalidGraph()(00540410 현재 무효 그래프, 도달할 때만 요구) } 는 각 원본 조회 위치에서 현재 값을 다시 읽고,
 //    hooks = { product(token, type)→SID(00410360/004103c0 같은 본체의 현재 기술 부모 mask 8 조회), canAfford(token, type)→bool(00410280 실제 signed 비용/지갑 비교), maxHitPoints(sid)→정수(004adcb0 현재 최대 HP, 현재 HP 는 호출 전에 저장),
-//    enemyAvailable(owner)→bool(00492280 현재 Player flags22 와 ownerState 0), mayPlace(query)→bool(0049b510 전체 배치 검사, 질의는 `{ type, argument, x, y, flags, owner, mode }`), deploy(token, type, x, y, argument, direction)(004106e0 실제 생산 소비/건설),
+//    enemyAvailable(owner)→bool(00492280 현재 Player flags22 와 ownerState 0), mayPlace(query)→bool(0049b510 전체 배치 검사, 질의는 `{ type, argument, x, y, flags, owner, mode }`), hasEnergy(type, point, owner)→bool(같은 세션의 현재 에너지 검사), deploy(token, type, x, y, argument, direction)(004106e0 실제 생산 소비/건설),
 //    log(token, type, x, y)(004105b0 현재 Lay 형식/로그 종류 장치, 좌표는 y→x 절삭 정수), dropSound()(로컬 owner 일 때만 004a9cb0 droppiece.wav) } 는 도달한 위치에서만 요구한다(없으면 그 위치에서 거부하고 앞선 효과는 취소하지 않음).
 //  - ensure(token): 00415a10 — 신전(+0x294)/graph(+0x298)/후보(+0x28c) 관문을 통과하면 (1) 취약한 적 사제용 비행 수집자 경로(기한 +0x5a8·난수 1000 중 100 미만·+0x248 의 0x100 비트·+0x38c<+0x388·적 사제 SID 1.. 용량 미만·참여·취약·기한 +0x5e0·기존 비행 수집자 없음)에서 첫 생산 보유 비행(flags2 0x20000) 타입을
 //    자기 영역에 배치하고 끝내거나, (2) 이미 충족(+0x2cc)이면 끝내고 아니면 난수로 고른 후보 타입(생산이 없으면 첫 후보)을 생산 재조회·기한·대기 조각 제외·비용 확인 뒤 자기 영역에 배치한다. 비행 경로는 일반 비용/대기 조각 판정을 추가하지 않는다.
-//  - placeInHome(token, type): 00415920 — 매 시도마다 자기 경계(+0x270/+0x274/+0x278/+0x27c)를 다시 읽고 y → x 순서로 두 난수를 소비해 후보를 만들고, 전체 mayPlace 가 허용한 첫 후보만 배치하며 최대 20회 뒤에는 아무 조각도 만들지 않는다.
+//  - placeInHome(token, type): 00415920 — 매 시도마다 자기 경계(+0x270/+0x274/+0x278/+0x27c)를 다시 읽고 y → x 순서로 두 난수를 소비해 후보를 만들고, 전체 mayPlace와 현재 에너지가 허용한 첫 후보만 배치하며 최대 20회 뒤에는 아무 조각도 만들지 않는다(D12 승인 차이).
 //  - deployWithNotice(token, type, x, y, argument, direction): 004108f0 — 실제 배치 → 생각 기한 두 개(현재 rate + 현재 시각, rate + 1 + 현재 시각, +0x5a8/+0x5b0 QWORD)와 +0xb00 이 켜졌을 때의 로그 → 현재 로컬 소유자와 같으면 드롭 음향 순서이다.
 //  - hasFlying(token)·vulnerable(priest): 현재 수집자 목록(+0x2dc/+0x2e4)의 flags2 0x20000 검사와 현재 HP 선저장 → 최대 HP/2(정수 나눗셈) signed 비교이다.
 // 10.72(CD)는 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E179: AI 수집자 이식으로 추가)
@@ -180,6 +180,8 @@ export class RawAiCollectors {
             const query = { type, argument: 0, x, y, flags: 0, owner: this.#field(token, 0x260) & 255, mode: 1 };
             this.#type(type);
             if (need(this.#hooks.mayPlace, 'AI 수집자 전체 MayPlace 미연결')(query)) {
+                // 공간 허용 뒤의 현재 공급만 검사한다. 부족하면 효과 없이 다음 두 난수를 소비한다(D12·CP1461).
+                if (!need(this.#hooks.hasEnergy, 'AI 수집자 현재 에너지 검사 미연결')(type, { x, y }, this.#field(token, 0x260))) continue;
                 this.deployWithNotice(token, type, x, y, 0, 0);
                 return;
             }

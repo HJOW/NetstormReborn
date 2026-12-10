@@ -68,6 +68,8 @@ class CollectorsInput {
             maxHitPoints: (sid) => { assert.equal(sid, this.priest); this.hpQueries += 1; return 100; },
             enemyAvailable: (owner) => { assert.equal(owner, 3); this.enemyQueries += 1; return true; },
             mayPlace: (query) => { this.candidates.push(query); return this.candidates.length > this.failures; },
+            // 기존 충분 공급 경로는 원본의 효과·난수 열을 그대로 검증한다.
+            hasEnergy: () => true,
             deploy: (brain, type, x, y, argument, direction) => { assert.equal(brain, this.token); this.deployed.push([type, x, y, argument, direction]); },
             log: (brain, type, x, y) => { assert.equal(brain, this.token); this.logs.push([type, x, y]); },
             dropSound: () => { this.sounds += 1; }
@@ -256,6 +258,42 @@ test('AI 수집자: 정수 절반 HP/목록 물리 범위/unordered 기한과 �
     unordered.due(0x5a8, Number.NaN);
     unordered.make().ensure(unordered.token);
     assert.ok(unordered.deployed.length === 0 && unordered.productQueries.length === 2);
+});
+
+// D12는 두 Ensure 분기가 공유하는 본섬 후보에서만 공급을 검사한다.
+test('AI 수집자 에너지: 부족 후보 다음 충분 후보·현재 owner·좌표와 효과 순서', () => {
+    const input = new CollectorsInput(), checked = [], expected = new GameRandom(100);
+    input.field(0xb00, 1);
+    input.hooks.mayPlace = (query) => { input.candidates.push(query); input.field(0x260, 0x103); return true; };
+    input.hooks.hasEnergy = (type, point, owner) => { checked.push([type, point, owner]); return checked.length === 2; };
+    input.make().placeInHome(input.token, 134);
+    // 두 좌표 난수를 두 번 소비하고 부족한 첫 후보에는 배치·통지가 없다.
+    for (let attempt = 0; attempt < 2; attempt += 1) { expected.next(64); expected.next(64); }
+    assert.equal(input.random.state, expected.state); assert.equal(checked.length, 2);
+    assert.deepEqual(checked[1], [134, { x: input.candidates[1].x, y: input.candidates[1].y }, 0x103]);
+    assert.equal(input.deployed.length, 1); assert.equal(input.logs.length, 1); assert.equal(input.sounds, 0);
+});
+
+// 전부 부족한 경우는 기존 시도 한도를 유지하고 생산품·지갑 하위에 도달하지 않는다.
+test('AI 수집자 에너지: 20회 부족은 난수40회·생성/통지/음향 없음', () => {
+    const input = new CollectorsInput(), expected = new GameRandom(100);
+    input.field(0xb00, 1); input.localOwner = 2; input.hooks.hasEnergy = () => false;
+    const before = input.memory.bytes(input.token).slice();
+    input.make().placeInHome(input.token, 134);
+    // 원본 y→x 난수 소비를 정확히 대조한다.
+    for (let attempt = 0; attempt < 20; attempt += 1) { expected.next(64); expected.next(64); }
+    assert.equal(input.random.state, expected.state); assert.equal(input.candidates.length, 20);
+    assert.deepEqual(input.deployed, []); assert.deepEqual(input.logs, []); assert.equal(input.sounds, 0);
+    assert.deepEqual(input.memory.bytes(input.token), before);
+});
+
+// 공간 거절은 공급 장치를 요구하지 않으며 공간 허용 뒤 누락은 조용히 통과하지 않는다.
+test('AI 수집자 에너지: 도달한 공급 장치 누락만 명시 오류', () => {
+    const input = new CollectorsInput(); input.hooks.hasEnergy = undefined; input.failures = 20;
+    input.make().placeInHome(input.token, 134); assert.equal(input.candidates.length, 20);
+    input.failures = 0;
+    assert.throws(() => input.make().placeInHome(input.token, 134), /에너지 검사 미연결/);
+    assert.deepEqual(input.deployed, []);
 });
 
 test('AI 수집자 생성자: 본체 소유자/PATCH 풀/TYPE 표/난수/현재 전역 조회기가 없으면 거부한다', () => {

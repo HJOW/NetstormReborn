@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RegularProcess } from '../www/core/squid-process.js';
 import { campaignOwners } from './campaign-session-support.mjs';
-import { get, put } from './raw-support.mjs';
+import { get, put, floatToBits } from './raw-support.mjs';
 
 // 같은 실제 생성자 순서를 사용하며 외부 채널/로그만 기록한다.
 function owner(extra = {}) {
@@ -71,4 +71,24 @@ test('Session AI 에너지/로그: 실제 평가 반환과 현재 장기 진단 
         o.aiProductionModules.collectorHooks.log(token, 85, -3, 7); o.aiProductionModules.dryHooks.log(token, true); o.aiProductionModules.factoryHooks.log(token, 1, 0);
         assert.deepEqual(trace, [['log', 17, `AI2: Lay ${o.core.types[85].name} at (-3,7)\n`], ['log', 18, 'AI2: Killed Fake Dry Spot\n\n'], ['log', 19, 'AI2: Upgrade factory!\n\n']]);
     } finally { o.dispose(); }
+});
+
+// 수집자도 저장 후보와 같은 실제 공급 장부를 읽으며 공급 소실/복구를 즉시 반영한다.
+test('Session AI 수집자 에너지: 실제 공급 몸체·동맹·소실/복구·요구 없음', () => {
+    const { o } = owner(); let hooks;
+    try {
+        o.connectAiProduction(); hooks = o.aiProductionModules.collectorHooks;
+        const provider = o.world.create(76, 2), raw = o.core.pool.allocated(provider), list = o.core.bookkeeping.currentProviders();
+        raw[34] = 1; put(raw, 14, floatToBits(20)); put(raw, 18, floatToBits(20)); list.append(provider);
+        const seed = o.random.state;
+        assert.equal(hooks.hasEnergy(75, { x: 19, y: 19 }, 1), true);
+        assert.equal(hooks.hasEnergy(75, { x: 19, y: 19 }, 2), false);
+        o.alliances[11] = 1; assert.equal(hooks.hasEnergy(75, { x: 19, y: 19 }, 2), true);
+        list.removeAll(provider); assert.equal(hooks.hasEnergy(75, { x: 19, y: 19 }, 1), false);
+        assert.equal(hooks.hasEnergy(137, { x: 19, y: 19 }, 1), false, '실제 Wind Walker의 Ws 요구');
+        list.append(provider); assert.equal(hooks.hasEnergy(75, { x: 19, y: 19 }, 1), true);
+        assert.equal(hooks.hasEnergy(133, { x: 19, y: 19 }, 1), true);
+        assert.equal(o.random.state, seed);
+    } finally { o.dispose(); }
+    assert.throws(() => hooks.hasEnergy(75, { x: 19, y: 19 }, 1), /반납/);
 });
