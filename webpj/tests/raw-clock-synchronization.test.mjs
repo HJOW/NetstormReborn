@@ -242,3 +242,26 @@ test('시간 동기화 Poll: 비유한 보정 결과의 DWORD', () => {
     assert.equal(data.latencyMilliseconds, 0);
     assert.equal(globals.gameTicks, 0);
 });
+
+// 검토된 Client 데이터 owner만 고정 F/baseline으로 남기며 짧은 동기화 객체를 저장하지 않는다.
+test('고정 시간 수신은 등록 metadata를 보존하고 Session 반납 뒤 같은 Client 데이터로 수신한다', () => {
+    const s = scene({ wallSeconds: () => 20, gameSeconds: () => 13.5 }), owner = {}, clock = new RawClockSynchronization(s.globals, s.data, { wallSeconds: () => 20, gameSeconds: () => 13.5, reply: (_connection, bytes) => replies.push(bytes.slice()) }, owner), replies = [];
+    s.dispatch.version(5, 7, 3); s.dispatch.requireLength(5, 32); const lease = s.dispatch.registrations.bindSession({}); // 실제 등록 대여와 다른 장기 데이터 owner다.
+    clock.initializeServer(s.dispatch); const fixed = s.dispatch.snapshotReceiver(5), connection = new PacketConnection({ sender: 9 }), input = packet(4, 0, 0), before = input.slice();
+    assert.equal(fixed.nativeEntry, 0x004c1f60); lease.detach(); assert.equal(s.dispatch.snapshotReceiver(5), fixed);
+    assert.deepEqual([s.dispatch.registration(5).version, s.dispatch.registration(5).mismatch, s.dispatch.registration(5).length], [7,3,32]);
+    fixed.invoke(9, connection, input); assert.deepEqual(input, before); assert.equal(new DataView(replies[0].buffer).getFloat64(16, true), 13.5);
+    s.globals.replyMode = 0; new DataView(s.data.samples[0].buffer).setFloat64(8, 4, true); fixed.invoke(9, connection, input);
+    assert.equal(s.data.received, 1); assert.equal(new DataView(s.data.samples[0].buffer).getFloat64(24, true), 20); assert.deepEqual(input, before);
+});
+
+test('독립 시간 등록은 일반 수신을 유지하고 고정 F 요구에 실제5번을 진단한다', () => {
+    const s = scene(); s.clock.initializeServer(s.dispatch); assert.throws(() => s.dispatch.snapshotReceiver(5), /전환 미완료:0x5/);
+});
+
+test('고정 시간 수신의 NULL/짧은 입력/실제 시계 실패는 원래 오류와 입력을 보존한다', () => {
+    const s = scene(), error = new Error('현재 Client 시계 실패'), clock = new RawClockSynchronization(s.globals, s.data, { gameSeconds: () => { throw error; } }, {});
+    clock.initializeServer(s.dispatch); const fixed = s.dispatch.snapshotReceiver(5), input = packet(3), before = input.slice();
+    assert.throws(() => fixed.invoke(9, null, input), /connection 누락/); assert.throws(() => fixed.invoke(9, new PacketConnection(), input.subarray(0, 31)), /32BYTE 범위/);
+    assert.throws(() => fixed.invoke(9, new PacketConnection(), input), value => value === error); assert.deepEqual(input, before);
+});

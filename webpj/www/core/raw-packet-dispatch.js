@@ -159,7 +159,7 @@ export class RawPacketDispatch {
         this.#check(type);
         const entry = this.#registrations.entry(type);
         if (!entry.receive && !entry.directReceive) return null;
-        if (!entry.canonicalReceive) throw new Error('지연 receiver의 장기 고정본문 전환 미완료');
+        if (!entry.canonicalReceive) throw new Error('지연 receiver의 장기 고정본문 전환 미완료:0x' + type.toString(16)); // 실제 도달한 패킷 종류를 로그에 남겨 미결선 수신을 추적한다.
         return entry.canonicalReceive;
     }
 

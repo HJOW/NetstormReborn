@@ -8,7 +8,7 @@ import { RawMissionClientPackets, registerMissionClientPackets, sanitizeMissionP
 import { RawMissionLoginPackets } from './raw-mission-login-packets.js';
 import { RawMissionServerPackets, registerMissionMetadata } from './raw-mission-server-packets.js';
 import { RawMissionSettingsPacket, registerMissionSettingsPacket } from './raw-mission-settings-packet.js';
-import { RawClockSynchronization } from './raw-clock-synchronization.js';
+import { makeClientClockSynchronization } from './raw-clock-synchronization.js';
 import { resetClockSynchronization } from './raw-clock-sync-reset.js'; // CPP TakeServer 의 시계 3DWORD 초기화 (2026-12-09 WB04-E1874 EL-9e3c1a)
 import { LocalMissionProgress, RawLocalMissionState } from './raw-local-mission-state.js';
 import { pollSavedStateWrite } from './raw-saved-state-write.js'; // CPP 004b6730의 전투 주기 재접속 저장 부모다. (2026-12-09 WB04-E1857)
@@ -94,14 +94,7 @@ export class RawCampaignSessionLoginFront {
             const values = aux.missionSettings();
             this.settings = new RawMissionSettingsPacket({ current: (field) => values[field], setCurrent: (field, value) => { values[field] = value; }, send: (target, packet) => this.#send(target, packet, false) });
             const registry = this.transport.registry;
-            this.clockSynchronization = new RawClockSynchronization(local.clockSynchronization(), local.clockSamples(), {
-                gameSeconds: this.#effects.gameSeconds, wallSeconds: this.#effects.wallSeconds,
-                send: (token, packet) => registry.sendDirect(token, packet),
-                reply: (connection, packet, address) => {
-                    if (address && (address.length !== connection.address.length || address.some((byte, index) => byte !== connection.address[index]))) throw new Error('현재 내부 연결과 다른 시간 응답 주소는 웹 범위 밖');
-                    registry.sendDirect(registry.tokenFor(connection), packet);
-                },
-            });
+            this.clockSynchronization = makeClientClockSynchronization(local, registry, { gameSeconds: this.#effects.gameSeconds, wallSeconds: this.#effects.wallSeconds }, this.#effects.frameLoginTimer); // 검토된 장기 Client 서비스와 Registry만 고정 F에 남긴다.
             this.state = new RawLocalMissionState(local.state(), this.#stateGlobals(), this.#stateHooks());
             this.timer = new RawMissionLoginTimer(this.#timerState(), new MissionLoginPlayerCounts(owner.players), {
                 savedGame: () => local.savedGame().value, server: () => owner.core.processState.server,

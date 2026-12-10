@@ -84,7 +84,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "sha256": "f585f511c5cc4b99deec161a18b021bab972ff919f81dbb16378cf11a4aabb5d"
+      "sha256": "c925f96638a632c8cf62a78f834480936c474804ee3e2163f3aff2cf15861918"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-state.js",
@@ -93,6 +93,10 @@
     {
       "module": "webpj/www/core/raw-campaign-vortex.js",
       "sha256": "b6af48dbc31d7ab6002532a6a3e4a1cec310d8d4f4cb541011ea483c774cf9b6"
+    },
+    {
+      "module": "webpj/www/core/raw-clock-synchronization.js",
+      "sha256": "d6e81c7c0cd5c0bcadcd55b65bc06179890fa14a708642616e761f16454e4537"
     },
     {
       "module": "webpj/www/core/raw-connection-registry.js",
@@ -310,43 +314,43 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 101,
-      "expression": "new Error('현재 내부 연결과 다른 시간 응답 주소는 웹 범위 밖')"
-    },
-    {
-      "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 221,
+      "line": 214,
       "expression": "new Error('비미션 재접속 저장은 웹 후속 단계')"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 256,
+      "line": 249,
       "expression": "new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖')"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 333,
+      "line": 326,
       "expression": "new Error('메타 CS 상태는 웹 범위 밖')"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 357,
+      "line": 350,
       "expression": "new Error('일반 전투 Fort는 웹 후속 스커미시 단계')"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 358,
+      "line": 351,
       "expression": "new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖')"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "line": 359,
+      "line": 352,
       "expression": "new Error('원격 Fort는 웹 일반 멀티플레이 범위 밖')"
     },
     {
       "module": "webpj/www/core/raw-campaign-vortex.js",
       "line": 49,
       "expression": "new Error('웹 제외: 신전 상승 후 Fort 편집 상태 요청')"
+    },
+    {
+      "module": "webpj/www/core/raw-clock-synchronization.js",
+      "line": 213,
+      "expression": "new Error('현재 내부 연결과 다른 시간 응답 주소는 웹 범위 밖')"
     },
     {
       "module": "webpj/www/netstorm.js",

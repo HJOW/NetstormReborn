@@ -3,7 +3,7 @@
 //  - latencyMilliseconds(005c8bf0)·sent(005c8bf8)·received(005c8bfc): 단방향 지연·송신·수신 현재 DWORD. next(005c8c08): 현재 벽시각 기한(double), 0 은 예약 없음.
 //  - samples(005c8c10): 실제 70×32BYTE 이다. 헤더/미작성 4BYTE 도 각 표본 안에 보존한다.
 // 일반 등록·서버 초기화·Commander 연결·수신·Poll은 RawClockSynchronization 이 같은 데이터와 분배기를 빌려 처리한다.
-// 아직 옮기지 않은 것: 장기 고정 Native 수신기 baseline 승격과 실제 Session 연결은 4-D 후속이다.
+// 실제 Client는 같은 장기 데이터 owner가 있는 등록 시점에만5번 고정 수신기/baseline을 보존한다. 독립 주입은 기존 일반 등록을 유지한다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-12 WB04-E335: 데이터 구조 추가, 2026-11-15 WB04-E515~E517: 일반 등록·수신·Poll 이식)
 import { sortClockSamples } from './ucrt-clock-sort.js';
 
@@ -70,17 +70,22 @@ export class RawClockSynchronization {
     #data;
     // 선택된 시각과 실제 응답 송신 장치를 빌린다.
     #hooks;
+    #dataOwner; // 장기 고정 F가 실제 Client LocalState를 보유하며 짧은 동기화/Session 객체와 구별한다.
 
     // 생성은 등록이나 현재 저장소의 초기화를 수행하지 않는다. (2026-11-15 WB04-E515)
-    constructor(globals, data, hooks = {}) {
+    constructor(globals, data, hooks = {}, dataOwner = null) {
         this.#globals = globals;
         this.#data = data;
-        this.#hooks = hooks;
+        this.#hooks = hooks; this.#dataOwner = dataOwner;
     }
 
     // 일반 분배의 5번 빈 관찰기와 수신기를 등록한다. 수신 바이트는 원문 어댑터처럼 32바이트를 복사한다. (2026-11-15 WB04-E515)
     #register(dispatch) {
         dispatch.observe(5, () => {});
+        if (this.#dataOwner) {
+            dispatch.registerCanonicalDirect(5, 0x004c1f60, makeFixedClockReceiver(this.#globals, this.#data, { ...this.#hooks }, this.#dataOwner));
+            dispatch.persistCanonicalBaseline(5); return; // 실제 InitializeServer/Attach 등록 시점에만 같은 장기 F/비NULL 빈 observer를 보존한다.
+        }
         dispatch.register(5, (_sender, connection, packet) => {
             clockView(packet);
             this.receive(connection, Uint8Array.from(packet.subarray(0, CLOCK_PACKET_BYTES)));
@@ -190,4 +195,24 @@ export class RawClockSynchronization {
         this.#data.next = 0;
         if ((this.#data.sent | 0) < 60) this.#data.next = now + 1;
     }
+}
+
+// 고정 F는 실제 Client 데이터/시계/Registry만 보유하며 이전 Front/Session/짧은 this를 저장하지 않는다.
+function makeFixedClockReceiver(globals, data, hooks, owner) {
+    return (_sender, connection, packet) => {
+        void owner; if (!connection) throw new Error('시간 수신의 실제 connection 누락'); clockView(packet);
+        new RawClockSynchronization(globals, data, hooks).receive(connection, packet.slice(0, CLOCK_PACKET_BYTES)); // 생성은 등록/초기화 없이 같은 현재 데이터를 읽으며 writable32BYTE만 복사한다.
+    };
+}
+
+// 실제 Session의 시계 훅을 값으로 고르고 Registry만 캡처한다. persistent는 제품 Client의 frameLoginTimer 계약이다.
+export function makeClientClockSynchronization(local, registry, hooks, persistent = false) {
+    const selected = { gameSeconds: hooks.gameSeconds, wallSeconds: hooks.wallSeconds,
+        send: (token, packet) => registry.sendDirect(token, packet),
+        reply: (connection, packet, address) => {
+            if (address && (address.length !== connection.address.length || address.some((byte, index) => byte !== connection.address[index]))) throw new Error('현재 내부 연결과 다른 시간 응답 주소는 웹 범위 밖');
+            registry.sendDirect(registry.tokenFor(connection), packet);
+        },
+    }; // 실제 고정 TCP/내부 peer 외의 UDP/인터넷 목적지를 합성하지 않는다.
+    return new RawClockSynchronization(local.clockSynchronization(), local.clockSamples(), selected, persistent ? local : null);
 }

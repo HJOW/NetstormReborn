@@ -491,3 +491,16 @@ test('현재 World 복원: 실제63h 수신과 타이머로 전투14·Ready 및 
         assert.equal(readLanRecoveryCheckpoint(peer.savedState.path()).kind, 'LanEmpty');
     } finally { await peer.finish(); await host.finish(); }
 });
+
+// 일반 Begin/초기 간헐천은 다음 소비자에서 검증한다. 여기서는 실제 두 소켓의 Commander5번 표본 왕복만 진행한다.
+test('제품 시간 수신: 실제 두 Client의 장기5번과 TCP 표본 응답은 같은 현재70표본에 반영된다', { timeout: 120000 }, async t => {
+    const { host, peer } = await twoBattle(t), samples = peer.app._clientLocal.clockSamples();
+    try {
+        for (let frame = 0; frame < 400 && samples.received === 0; frame++) { // Ready 뒤 로그인 타이머를 새로 돌리지 않고 실제 Poll·시간 송신/응답만 진행한다.
+            for (const s of [host, peer]) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); }
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        assert.ok(samples.sent > 0); assert.ok(samples.received > 0); assert.ok(samples.samples.some(bytes => new DataView(bytes.buffer).getFloat64(24, true) !== 0));
+        for (const s of [host, peer]) { const table = s.app._campaignWorld.session().sharedConnectionTransport().dispatch; assert.equal(table.snapshotReceiver(5).nativeEntry, 0x004c1f60); }
+    } finally { await peer.finish(); await host.finish(); }
+});
