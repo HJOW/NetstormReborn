@@ -15,6 +15,7 @@ function publicStormPower(raw) {
 export class ModGameHost {
     // 현재 앱과 미션 식별자/초기 seed 사본이다. 종료 시 앱 참조도 놓는다.
     #app; #world = null; #sessionId = null; #counter = 0; #seed = 0;
+    #battle = null; #mission = ''; // 호스트 확장이 제공한 현재 LAN 전투와 공개 미션 이름이다. 웹은 기존 Guide만 쓴다.
     // 같은 앱의 실제 화면·큐·시계가 준비되어 있어야 한다.
     constructor(app) {
         if (!app || typeof app._campaignDisplayActive !== 'function' || !app._clientInputQueue) throw new TypeError('모드 호스트의 실제 Client 장치 누락');
@@ -24,15 +25,24 @@ export class ModGameHost {
     #current() {
         if (!this.#app) throw new ModError('disposed', '모드 게임 호스트 수명이 끝났습니다.');
         const app = this.#app, world = app._campaignWorld;
-        if (!world || !app._clientGuide?.current()?.script?.name || !app._campaignDisplayActive() || world.connecting || !world.session().localConnectionReady() || !world.session().spStorage().initialized) { this.#world = null; this.#sessionId = null; return null; }
+        const battle = world ? app.platform?.extensions?.invoke('mods.lanBattle', () => null, app) ?? null : null;
+        const mission = battle ? 'LAN' : app._clientGuide?.current()?.script?.name;
+        if (!world || !mission || (battle && !battle.ready()) || !app._campaignDisplayActive() || world.connecting || !world.session().localConnectionReady() || !world.session().spStorage().initialized) { this.#world = null; this.#sessionId = null; this.#battle = null; this.#mission = ''; return null; }
         if (this.#world?.deref() !== world) {
             this.#world = new WeakRef(world); this.#sessionId = `session-${++this.#counter}`;
-            this.#seed = app._clientRandom.fortCoreSeed >>> 0;
+            this.#seed = battle ? battle.seed() : app._clientRandom.fortCoreSeed >>> 0;
+            this.#battle = battle; this.#mission = mission;
         }
         return world;
     }
     // 게임 RNG를 전진시키지 않는 원래 미션 초기 seed다.
     sessionSeed() { return this.#current() ? this.#seed : 0; }
+    // LAN의 고정 실행 패키지와 그 세션만의 오류 관찰자를 반환한다. 관리 저장소/guest에는 전투 객체를 노출하지 않는다.
+    sessionSettings() {
+        if (!this.#current() || !this.#battle) return null;
+        const battle = new WeakRef(this.#battle); // 종료 사건이 다음 전투를 잘못 갱신하지 않도록 당시 owner만 빌린다.
+        return { packages: this.#battle.sessionPackages(), fault: (id, normalized) => battle.deref()?.markFault(id, normalized) };
+    }
     // 시계/Player/SP/선택을 부작용 없이 읽는다. 내부 바이트와 typed 객체는 결과에 포함하지 않는다.
     snapshot() {
         const world = this.#current(), app = this.#app, layout = app._layout, output = emptyModSnapshot();
@@ -40,7 +50,7 @@ export class ModGameHost {
         output.state.mapRect = { left: 0, top: 0, right: layout.logicalWidth, bottom: layout.logicalHeight };
         if (!world) return validateModSnapshot(output);
         const session = world.session(), records = session.playerRecords(), players = new DataView(records.buffer, records.byteOffset, records.byteLength), allies = session.alliances();
-        Object.assign(output.state, { sessionId: this.#sessionId, mission: app._clientGuide.current().script.name, gameSeconds: app._gameClock.time().game, localOwner: session.localOwner() || null, paused: app._gameClock.paused(), mapRect: { ...world.mapView() } });
+        Object.assign(output.state, { sessionId: this.#sessionId, mission: this.#mission, gameSeconds: app._gameClock.time().game, localOwner: session.localOwner() || null, paused: app._gameClock.paused(), mapRect: { ...world.mapView() } });
         // 로그인 또는 실제 AI brain이 있는 Player를 읽는다. AI-only의 flags0x20은 로그인bit와 다르며, 반납 뒤 남은0x20만으로 참가자를 만들지 않는다.
         for (let owner = 1; owner <= 8; owner += 1) {
             if (!(players.getUint32(owner * PLAYER_STRIDE + PLAYER_FLAGS, true) & 1) && !session.participation().brain(owner)) continue;
@@ -73,5 +83,5 @@ export class ModGameHost {
         return result.results;
     }
     // 앱 종료 전에 신뢰 호스트도 반납한다. WeakRef가 아닌 앱/큐 참조를 남기지 않는다.
-    dispose() { this.#app = null; this.#world = null; this.#sessionId = null; }
+    dispose() { this.#app = null; this.#world = null; this.#sessionId = null; this.#battle = null; this.#mission = ''; }
 }

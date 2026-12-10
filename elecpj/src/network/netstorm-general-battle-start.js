@@ -54,6 +54,8 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
     };
     const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, {}, app._clientFort.current(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
     app._campaignWorld = world; // 캡처 설치가 실패해도 실제 부분 World/lease를 기존 정리 경로가 반납한다.
+    // 원본 공장의 임시 y400 배치는 비동기 LAN 대기 중에도 그려진다. 호스트 화면 높이의 도킹만 먼저 끝내고 World/입력/생산 대여는 실제 Ready까지 보류한다.
+    app._campaignProduction.hud.dockForWorld(); app._campaignProduction.hud.refresh();
     installGeneralBattleRecoveryContext(world, request, recoverySession);
     bindSessionFortFileSave(owner, { get value() { return network.client().readOnlyForts(); } }, files.work.writer()); // 실제 Notify가 선택되기 전 파일/이미지를 만들지 않는다.
     app._campaignWorld = world; app._campaignWorldMissionToken = 0; app._campaignProduction.ui.routeHudModeCommands(true); return world;

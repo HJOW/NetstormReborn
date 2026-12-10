@@ -14,6 +14,8 @@ import { decodeLanRecoveryCapsule, encodeLanRecoveryCapsule } from '../src/netwo
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
 import { observeSavedStateWrite } from '../../webpj/www/core/raw-saved-state-write.js';
 import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
+import { ModManager } from '../../webpj/www/modding/mod-manager.js';
+import { ModRuntime } from '../../webpj/www/modding/mod-api.js';
 import { installGeneralBattleRecoveryContext, generalBattleRecoveryContext, freezePreparedGeneralBattleSeed } from '../src/network/general-battle-recovery-context.js';
 // Node 의존성은 시험/메인에만 있으며 renderer에는 ProvidePlugin의 정적 분석기만 들어간다.
 const require = createRequire(import.meta.url), { SavedStateFile } = require('../main/saved-state-file.js'), { parse } = createRequire(new URL('../../webpj/package.json', import.meta.url))('acorn');
@@ -114,7 +116,7 @@ test('실제 전투 문맥은 준비 뒤 seed와 고정 원문을 저장하고 M
     assert.equal(reads, 1); save(writer);
     const native = fs.readFileSync(s.native), stamp = fs.statSync(s.native).mtimeMs;
     request.mods = freezeModLanSnapshot([], {}); request.routes = null; // 다음 설정이 이전 공급자 사본을 바꾸지 않는다.
-    context.modBattle.markFault('test.capture');
+    context.modBattle.markFault('test.capture', cap.frozen.packages[0].normalized);
     const back = decodeLanRecoveryCapsule(readLanRecoveryCheckpoint(s.native).capsule, validation);
     assert.equal(back.seed, 9876); assert.equal(back.battleId, 42); assert.equal(back.frozen.config.sha256, cap.frozen.config.sha256);
     assert.deepEqual(back.routes.entries(), cap.routes.entries()); assert.deepEqual(back.faultedIds, ['test.capture']);
@@ -126,7 +128,7 @@ test('실제 전투 문맥은 준비 뒤 seed와 고정 원문을 저장하고 M
 test('복구 전투는 sessionEnd 오류를 합치고 합의 전 저장을 막으며 LanEmpty와 Ordinary를 구분한다', t => {
     const s = scene(t), cap = capsule(frozen()), sourceRequest = { mods: cap.frozen, battleId: 42, host: true };
     const source = installGeneralBattleRecoveryContext({}, sourceRequest, null).modBattle;
-    source.markFault('test.capture');
+    source.markFault('test.capture', cap.frozen.packages[0].normalized);
     const request = { mods: cap.frozen, modBattleId: 42, routes: cap.routes, starting: { zonePending: 0 }, recovery: { seed: 19, faultedIds: [] }, recoverySource: source };
     const lease = s.recovery.newSession(), context = installGeneralBattleRecoveryContext({}, request, lease), writer = hooks(s, lease);
     freezePreparedGeneralBattleSeed(context, true, () => assert.fail('복구 seed 재고정'));
@@ -139,4 +141,32 @@ test('복구 전투는 sessionEnd 오류를 합치고 합의 전 저장을 막�
     assert.equal(readLanRecoveryCheckpoint(s.native).kind, 'LanEmpty');
     const ordinary = s.recovery.newSession(); installGeneralBattleRecoveryContext({}, {}, ordinary); save(hooks(s, ordinary));
     assert.equal(readLanRecoveryCheckpoint(s.native).kind, 'Ordinary');
+});
+
+test('LAN 고정 실행은 관리 적재/저장 실패와 독립이며 실제 Runtime 오류가 Native 재작성 없이 복구 기록을 갱신한다', async t => {
+    const s = scene(t), cap = capsule(frozen()), lease = s.recovery.newSession();
+    const context = installGeneralBattleRecoveryContext({}, { routes: cap.routes, battleId: 42, mods: cap.frozen, host: true }, lease);
+    freezePreparedGeneralBattleSeed(context, true, () => 19); save(hooks(s, lease));
+    const native = fs.readFileSync(s.native), stamp = fs.statSync(s.native).mtimeMs, reports = [], attempts = [];
+    const snapshot = JSON.parse(fs.readFileSync(new URL('../../shared/modding/v0/conformance/core-trace.json', import.meta.url))).cases[0].snapshot;
+    snapshot.state.mission = 'LAN'; let held = 0;
+    const manager = new ModManager({
+        host: { snapshot: () => structuredClone(snapshot), sessionSeed: () => context.modBattle.seed(), sessionSettings: () => ({ packages: context.modBattle.sessionPackages(), fault: (id, text) => context.modBattle.markFault(id, text) }), dispose() {} },
+        source: { enter: () => { held++; }, leave: () => { held--; } },
+        store: { load: async () => { throw new Error('다음 관리 목록 적재 거절'); }, list: () => assert.fail('현재 설치 목록 재조회'), getPackage: () => assert.fail('현재 설치 원문 재조회'), setEnabled: async () => { attempts.push(context.modBattle.faulted()); throw new Error('설정 저장 거절'); }, dispose() {} },
+        createWorker: async () => {
+            let runtime; // 실제 공개 Runtime의 사건 오류 처리를 사용하며 OS/guest VM은 이 집중 검사 밖이다.
+            return { register(pkg, seed) { runtime = new ModRuntime({ modId: pkg.manifest.id, sessionSeed: seed }); return runtime.register(api => api.on('tick', () => { throw new Error('실제 tick 오류'); })); }, dispatch: (event, value) => runtime.dispatch(event, value), dispose: () => runtime?.dispose() };
+        }, report: (kind, value) => reports.push({ kind, value }),
+    });
+    try {
+        await manager.load(); manager.afterFrame(); await manager.whenIdle();
+        assert.deepEqual(context.modBattle.faulted(), []); snapshot.state.gameSeconds += 1;
+        manager.afterFrame(); await manager.whenIdle();
+        assert.deepEqual(attempts, [['test.capture']]); assert.equal(held, 0); assert.equal(manager.pending, false);
+        assert.ok(reports.some(value => value.kind === 'runtimeError')); assert.ok(reports.some(value => value.kind === 'storageError'));
+        assert.deepEqual(fs.readFileSync(s.native), native); assert.equal(fs.statSync(s.native).mtimeMs, stamp);
+        const back = decodeLanRecoveryCapsule(readLanRecoveryCheckpoint(s.native).capsule, validation);
+        assert.deepEqual(back.faultedIds, ['test.capture']); assert.equal(back.seed, 19); assert.equal(back.frozen.config.sha256, cap.frozen.config.sha256);
+    } finally { await manager.dispose(); }
 });

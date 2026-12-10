@@ -46,6 +46,9 @@ test('실제 대기실 요청은 같은 제품 World/전송·현재 파일 장�
     assert.notEqual(app._campaignWorld, before); assert.equal(state.phase[0], 8); assert.equal(state.old[0], 7); assert.equal(state.next[0], 9); assert.equal(state.current[0], 0); assert.equal(s.request.consumed, true); assert.equal(s.request.zoneToken, 0); assert.equal(local.zonePackets().size, 0);
     const world = app._campaignWorld, session = world.session(), wire = session.sharedConnectionTransport(); assert.equal(world.connecting, true); assert.equal(session.loaded, true); assert.equal(session.localConnectionReady(), false); assert.equal(app._clientGameplay.player.playerKnown, 0); assert.equal(wire.role, 'LanHost'); assert.equal(wire.globalsLifetime.players, app._clientPlayers); assert.equal(wire.globalsLifetime.game, app._clientGameplay); assert.equal(wire.globalsLifetime.clock, app._gameClock); assert.equal(session.hasCursorRuntimeForState(), true); assert.equal(app._campaignUserInput, null); assert.equal(app._campaignProduction.worldBound, false);
     const battleContext = s.network.lanBattleContext(); assert.equal(battleContext, generalBattleRecoveryContext(world)); assert.equal(battleContext.routes, s.request.routes); assert.equal(battleContext.battleId, s.request.battleId); assert.equal(battleContext.modBattle, null);
+    const hud = app._campaignProduction.hud, mini = app._clientGump.node(hud.node().minimap);
+    assert.equal(mini.baseHeight, 75); assert.equal(mini.y, app._layout.logicalHeight - 75); // 비동기 준비 중 y400/과대 높이로 bitmap 밖을 읽지 않는다.
+    app._mainMenu.render(new IndexedSurface(app._layout.logicalWidth, app._layout.logicalHeight));
     const progress = new RawUberRootLookup(app._clientGump).reference(app._clientHtml.window.transientSerial); assert.ok(app._clientGump.node(progress) instanceof HtmlWindowGumpNode); assert.equal(app._clientHtml.window.instances, 1); assert.equal(app._missionLoadingWindow, null);
     await s.finish(); assert.equal(app._clientHtml.window.instances, 0); assert.equal(app._surfaceStorage.borrowed, false); assert.equal(app._clientGameplay.borrowed(), false);
 });
@@ -74,14 +77,30 @@ test('실제 next7 없는 준비 API는 기존 Fort/Player/상태를 변경하�
 });
 
 // 실제 OS/패킷/State/타이머를 반복하며 Ready를 기다린다. Player/phase/ready 값을 직접 성공으로 쓰지 않는다.
-async function readyScene(t, options = {}) {
-    const s = await scene(t, true, 12345, options), app = s.app; app._state = AppState.MAIN_MENU; await s.start(); const world = app._campaignWorld, session = world.session();
+async function readyScene(t, options = {}, prepare = () => {}) {
+    const s = await scene(t, true, 12345, options), app = s.app; prepare(s); app._state = AppState.MAIN_MENU; await s.start(); const world = app._campaignWorld, session = world.session();
     assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('일반 완료 API'), app), false); assert.equal(world.connecting, true);
     app._gameData.setInt('minBattlePlayers', 1);
     // 실제 슬롯의 로그인/전송/타이머가 원래 성공 경로로 phase14를 만들 때까지 기다린다.
     for (let count = 0; count < 400 && !session.localConnectionReady(); count += 1) { app._gameClock.captureFrame(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
     assert.equal(session.localConnectionReady(), true); assert.equal(app._clientLocal.state().phase[0], 14); assert.equal(app._clientGameplay.player.playerKnown, 1); assert.equal(world.connecting, true); assert.equal(app._campaignUserInput, null); return { ...s, world, session };
 }
+
+test('Guide 없는 실제 LAN World의 MOD 호스트는 Ready 뒤 고정 전투/seed를 공개하고 원문 오류만 전달한다', async t => {
+    const pkg = { manifest: { id: 'test.view', version: '1.0.0', apiVersion: '0.1.0' } }, normalized = JSON.stringify(pkg);
+    const frozen = freezeModLanSnapshot([{ succeeded: true, package: pkg, normalized }], { api: 'trusted-api', math: 'trusted-math' });
+    const s = await readyScene(t, {}, value => { value.request.mods = frozen; }), { app, world } = s, host = new ModGameHost(app);
+    try {
+        assert.equal(host.snapshot().state.sessionId, null); // 실제 World 완료 전에는 VM을 시작하지 않는다.
+        app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), app);
+        const snapshot = host.snapshot(), context = s.network.lanBattleContext(), settings = host.sessionSettings();
+        assert.equal(app._clientGuide.current(), null); assert.equal(snapshot.state.mission, 'LAN'); assert.ok(snapshot.state.sessionId);
+        assert.equal(host.sessionSeed(), context.modBattle.seed()); assert.deepEqual(settings.packages, frozen.packages);
+        settings.fault('test.view', normalized + ' '); assert.deepEqual(context.modBattle.faulted(), []);
+        settings.fault('test.view', normalized); assert.deepEqual(context.modBattle.faulted(), ['test.view']);
+        assert.deepEqual(host.sessionSettings().packages, []); assert.equal(app._campaignWorld, world);
+    } finally { host.dispose(); await s.finish(); }
+});
 
 test('같은 일반 World의 실제 로그인 Ready 뒤 제품 완료 API가 HUD/입력/표시와 정상 저장/종료를 공개한다', { timeout: 30000 }, async t => {
     const s = await readyScene(t), { app, world, session } = s, forms = app._clientGump.formHost();

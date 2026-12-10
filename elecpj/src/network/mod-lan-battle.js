@@ -67,8 +67,8 @@ export class ModLanBattle {
     markFault(id, normalized = '') {
         if (this.#disposed) return;
         if (typeof id !== 'string' || !id || typeof normalized !== 'string') throw new TypeError('MOD 오류 ID/원문 형식');
-        // JS 고정 사본은 검증 사본 그대로라서 manifest ID로 식별한다. 구성 digest가 내용을 이미 묶는다.
-        if (!this.#frozen.packages.some((entry) => (entry.id ?? entry.package?.manifest?.id) === id)) return;
+        // 같은 ID라도 다음 설치본의 오류는 현재 전투를 중지시키지 않는다(CPP MarkFault의 원문 일치).
+        if (!this.#frozen.packages.some((entry) => (entry.id ?? entry.package?.manifest?.id) === id && entry.normalized === normalized)) return;
         if (this.#faulted.has(id)) return;
         this.#faulted.add(id);
         if (this.#faultChanged) { try { this.#faultChanged(); } catch { /* 원문처럼 오류 통지 실패는 전투를 멈추지 않는다. */ } }
@@ -80,7 +80,7 @@ export class ModLanBattle {
         this.#faultChanged = callback;
     }
     // 최초 입장 구성 해시는 바꾸지 않는다.
-    faulted() { return [...this.#faulted]; }
+    faulted() { return [...this.#faulted].sort(); }
     // 오류 중지한 로컬 VM만 생략하고 다른 참가자의 선언은 바꾸지 않는다.
     sessionPackages() {
         if (this.#disposed) return [];
@@ -93,7 +93,7 @@ export class ModLanBattle {
     }
     // 합의/오류 값만 복사한다. 파일/VM/Native RNG를 실행하지 않는다.
     diagnostics() {
-        return { battleId: this.#battleId, configSha256: this.#frozen.config.sha256, seedKnown: this.#seed != null, seed: this.#seed, faultedIds: [...this.#faulted], ready: this.ready(), disposed: this.#disposed, failure: this.#failure };
+        return { battleId: this.#battleId, configSha256: this.#frozen.config.sha256, seedKnown: this.#seed != null, seed: this.#seed, faultedIds: this.faulted(), ready: this.ready(), disposed: this.#disposed, failure: this.#failure };
     }
     // 종료 뒤 입장/오류 콜백이 상태를 갱신하지 못하게 한다.
     dispose() { this.#disposed = true; this.#faultChanged = null; }

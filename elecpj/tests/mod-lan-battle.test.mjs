@@ -111,12 +111,13 @@ test('오류 중지는 로컬 VM만 제외하고 실패는 한 번만 UI에 넘�
     battle.onFaultChanged(() => calls.push('fault'));
     assert.throws(() => battle.onFaultChanged(null), /장치/);
     battle.markFault('unknown', 'x');
+    battle.markFault('b', '다른 원문'); // 같은 ID의 다른 원문 오류는 현재 전투에 섞지 않는다.
     assert.deepEqual(battle.faulted(), []);
     assert.deepEqual(calls, []);
-    battle.markFault('b', 'anything');
+    battle.markFault('b', fixed.packages[1].normalized);
     assert.deepEqual(battle.faulted(), ['b']);
     assert.deepEqual(calls, ['fault']);
-    battle.markFault('b', 'anything');
+    battle.markFault('b', fixed.packages[1].normalized);
     assert.deepEqual(calls, ['fault']);
     assert.deepEqual(battle.sessionPackages().map((entry) => entry.package.manifest.id), ['a']);
     assert.throws(() => battle.markFault(7, 'x'), /형식/);

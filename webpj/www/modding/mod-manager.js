@@ -42,6 +42,8 @@ export class ModManager {
         item.disabled = true; item.worker?.dispose(); item.worker = null;
         if (this.#closing) return;
         const message = `${phase}: ${error?.code ?? 'scriptError'}: ${String(error?.message ?? error)}`.slice(0, 2048);
+        try { item.fault?.(item.id, JSON.stringify(item.pkg)); } // 다음 설정 저장 실패와 별개로 당시 전투 오류를 먼저 보존한다.
+        catch (failure) { this.#report('hostError', { modId: item.id, message: String(failure?.message ?? failure).slice(0, 2048) }); }
         this.#report('runtimeError', { modId: item.id, message });
         try { await this.#store.setEnabled(item.id, false, { error: message, expectedPackageText: JSON.stringify(item.pkg) }); }
         catch (failure) { if (!this.#closing) { this.#error = String(failure?.message ?? failure).slice(0, 2048); this.#report('storageError', { modId: item.id, message: this.#error }); } }
@@ -63,13 +65,16 @@ export class ModManager {
     }
     // 준비된 실제 Session을 프레임 종료 때 읽는다. 고정 오라클/미설치 경로에는 비동기 대기를 만들지 않는다.
     afterFrame() {
-        if (this.#closing || this.#forcedOff || !this.#loaded || this.pending) return;
+        if (this.#closing || this.#forcedOff || this.pending) return;
+        const settings = this.#host.sessionSettings?.() ?? null; // 복구의 검증된 고정 패키지는 다음 관리 목록의 적재 여부와 독립이다.
+        if (!this.#loaded && !settings) return;
         const snapshot = this.#host.snapshot(), id = snapshot.state.sessionId;
         if (this.#scope?.id !== id) {
             this.end('replace');
             if (!id) return;
-            const enabled = this.#store.list().filter((item) => item.enabled).sort((a, b) => a.manifest.id < b.manifest.id ? -1 : a.manifest.id > b.manifest.id ? 1 : 0);
-            const items = enabled.map(({ manifest }) => ({ id: manifest.id, pkg: this.#store.getPackage(manifest.id), worker: null, disabled: false, sequence: 0, results: [] }));
+            const selected = settings ? settings.packages.map(entry => entry.package) : this.#store.list().filter(item => item.enabled).map(({ manifest }) => this.#store.getPackage(manifest.id));
+            selected.sort((a, b) => a.manifest.id < b.manifest.id ? -1 : a.manifest.id > b.manifest.id ? 1 : 0); // 현재 세션의 실행/사건 순서를 같은 ASCII ID 순서로 고정한다.
+            const items = selected.map(pkg => ({ id: pkg.manifest.id, pkg, fault: settings?.fault, worker: null, disabled: false, sequence: 0, results: [] }));
             const scope = { id, snapshot, seed: this.#host.sessionSeed(), items, staged: [], nextTick: snapshot.state.gameSeconds + MOD_LIMITS.tickGameSeconds, ending: false };
             this.#scope = scope; this.#scopes.add(scope);
             if (!items.length) return;
