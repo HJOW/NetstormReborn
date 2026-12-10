@@ -44,9 +44,7 @@ function productSoundPlayer(app) {
 
 // 같은 앱의 현재 전송 기록을 설치 뒤에도 살아 있게 고정 버퍼에 옮긴다. (2026-12-09 WB04-E1839)
 // Player base가 설치 뒤에 잡혀 records() 보기가 바뀌므로, 호출할 때마다 현재 기록을 고정 버퍼에 복사한 뒤 쓴다.
-function wrapLiveTransmissionRecords(players, devices) {
-    // 고정 버퍼는 설치 시점의 빈 기록이 아니라 호출 시점의 현재 기록을 담는다. (2026-12-09 WB04-E1839)
-    const live = new Uint8Array(PRODUCT_PLAYER_BYTES);
+function wrapLiveTransmissionRecords(players, live, devices) {
     // 현재 기록을 고정 버퍼에 복사한다. 미초기화가 아니라면 같은 값을 쓴다. (2026-12-09 WB04-E1839)
     const sync = () => {
         const current = players.records();
@@ -72,15 +70,16 @@ export function buildProductNativeClientDevices(app, storage) {
     // 같은 연결표의 실제 Source 경로를 빌리며, 웹처럼 Source 경로가 없으면 호출 위치의 원문 예외를 던지는 대역으로 둔다. (2026-12-09 WB04-E1839)
     const packetSources = typeof connections.packetSources === 'function' ? connections.packetSources() : { resolve: () => { throw new Error('Squid방송의선택된실제Source수명미공개'); } };
     // 같은 장기 Player 기록은 설치 뒤 base가 잡히므로 고정 버퍼에 호출마다 복사한다. (2026-12-09 WB04-E1839)
+    const transmissionRecords = new Uint8Array(PRODUCT_PLAYER_BYTES); // 실제 세 전송 장치와 현재 기록 갱신기가 함께 사용하는 한 버퍼다.
     const transmissionBase = makeClientTransmissionDevices({
-        records: new Uint8Array(PRODUCT_PLAYER_BYTES),
+        records: transmissionRecords,
         battleOwner: () => gameplay.player.battleOwner >>> 0,
         registry: connections,
         packetSources,
         assertDisplay: (expression, file, line) => storage.assertDisplay(expression, file, line),
     });
     // 같은 고정 버퍼·연결표에 현재 기록을 호출마다 덮어쓴다. (2026-12-09 WB04-E1839)
-    const transmission = wrapLiveTransmissionRecords(players, transmissionBase);
+    const transmission = wrapLiveTransmissionRecords(players, transmissionRecords, transmissionBase);
     // 같은 현재 선택 DWORD만 읽는다. (2026-12-09 WB04-E1839)
     const selectedNow = () => gameplay.selection.selected >>> 0;
     // 같은 현재 전투 owner만 읽는다. (2026-12-09 WB04-E1839)

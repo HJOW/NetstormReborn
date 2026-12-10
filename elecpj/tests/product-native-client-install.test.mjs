@@ -104,3 +104,21 @@ test('제품 팩토리는 부족한 앱·저장소를 거부한다', () => {
         assert.equal(tryInstallProductNativeClientDevices(app, storage), PRODUCT_NATIVE_ALREADY_INSTALLED);
     } finally { storage.dispose(); }
 });
+
+// 설치 시점의 빈 base와 실제 Player 활성 변경을 세 장치가 같은 버퍼에서 조회해야 한다.
+test('제품 Native 전송은 설치 뒤 현재 Player 활성 비트를 같은 기록 버퍼로 읽는다', () => {
+    const app = makeApp({ nativeClientDevices: true }); app._canMultiplayer = () => true;
+    const storage = initStorage(app);
+    try {
+        const devices = buildProductNativeClientDevices(app, storage);
+        assert.equal(devices.transmission.connected(2), false);
+        const alliances = []; // 초기화가 발행하는 자기 동맹 입력만 관찰하며 전송 결과는 조작하지 않는다.
+        app._clientPlayers.initialize((owner, mask) => alliances.push([owner, mask]));
+        assert.equal(alliances.length, 9);
+        const records = app._clientPlayers.records();
+        records[2 * 180 + 0x50] = 1;
+        assert.equal(devices.transmission.connected(2), true);
+        records[2 * 180 + 0x50] = 0;
+        assert.equal(devices.transmission.connected(2), false);
+    } finally { storage.dispose(); }
+});

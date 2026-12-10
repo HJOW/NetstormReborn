@@ -11,6 +11,7 @@
 import { releaseRuntimePin } from './runtime-pin.js';
 import { ChunkMap } from '../assets/territory.js';
 import { GameAssets } from '../assets/game-assets.js';
+import { PriestPlacementAssets } from './priest-placement-assets.js';
 import { FrameCodeTable } from '../assets/terrain-tiles.js';
 import { BoardTargetState } from './raw-board-target.js';
 import { BridgeConnectState } from './raw-bridge-connect.js';
@@ -284,6 +285,8 @@ export class RawSurfaceStorage {
     #serializationGlobals = null;
     #localLoadingDepth = 1;
     #source;
+    // 같은 Native Source에서 한 번 구성하는 장기 배치 자산이며 World 대여와 무관하게 유지한다.
+    #placementAssets = null;
     #lease = null;
     #generation = 0;
     // 같은 물리에서 지연 생성하는 장기 공장·표시·공간/종속 해제·건물·소유자·프레임·Pop·연결·표면 실행기다. (2026-12-07 WB04-E1818: 전용 Pop/Frame/Owner/연결/표면 및 자원 후처리 소유 추가)
@@ -551,6 +554,17 @@ export class RawSurfaceStorage {
     // Client 자산 정체성이다(독립 raw 검사에서는 null). (2026-11-11 WB04-E298)
     get source() {
         return this.#source;
+    }
+
+    // 실제 Native Source의 프레임·핫스폿·기하를 빌린다. 실패한 구성은 보관하지 않으며 World/대여/난수를 건드리지 않는다.
+    get placementAssets() {
+        if (!this.usesNativeTransmissionDevices() || !(this.#source instanceof GameAssets)) throw new TypeError('Native 배치 자산의 실제 장기 Source 누락');
+        if (!this.#placementAssets) {
+            const assets = new PriestPlacementAssets(this.#source.typeTable, this.#source.shapes, this.#source.loadedTypeRecords);
+            assets.geometry.decoderDiagnostics = { checking: this.checking(), assertion: (expression, file, line) => this.assertDisplay(expression, file, line) };
+            this.#placementAssets = assets;
+        }
+        return this.#placementAssets;
     }
 
     // 첫 대여 전에 같은 실제 Template/Core owner만 결합한다. 재등록은 같은 객체만 허용하며 값/권한을 읽거나 초기화하지 않는다.
@@ -3609,6 +3623,7 @@ export class RawSurfaceStorage {
     // 이미 구성한 장기 실행기들이 바뀐 현재 checking/진단을 다시 읽게 한다. (2026-12-07 WB04-E1818)
     #refreshChecking() {
         this.#rewardState.debugAsserts = () => this.checking();
+        if (this.#placementAssets) this.#placementAssets.geometry.decoderDiagnostics.checking = this.checking();
         const assertion = (expression, file, line) => this.assertDisplay(expression, file, line);
         if (this.#graphRuntime) this.#graphRuntime.bindDiagnostics({ checking: () => this.checking(), assertion });
         if (this.#building) this.#building.bindNotifyDiagnostics(() => this.checking(), assertion);

@@ -13,8 +13,7 @@
 //   gameplay = { setOwner?(sid, owner), request(mayPlace·displace·cancel), confirm(findBuilder·recorderActive·record), notice(moveBuilder·findPriest·containedType·removeContained·immobile·approach·tryMove·start) }.
 // 선택되지 않은 일반 건설 경계는 빈 성공으로 대신하지 않고 `캠페인 일반 건설 미연결: 이름` 오류로 그 호출에서 거부한다. 구성 불일치는 첫 생성 전에 `TypeError` 로, 현재 전역 불일치(validateState)는 `Error` 로 거부한다.
 // 조립 순서(원문 보존): 실행 부모/저장소 정체성 확인 → 월드/모드/목록/서비스 계약 확인 → validateState → Place → Clear → Notice → Confirm(방송 → 진단 사본 → 같은 wire 직접 처리) → Request → Command → PlayerBounds → LocalGeyser(자원 pool 연결).
-// **옮기지 않은 것:** cpppj 의 Native 장기 경로(`UsesNativeTransmissionDevices`: 저장소에서 직접 빌리는 `BindConstructionCore(storage)`/`BindConstructionRuntime(storage)`, 현재 Player base 조회기 `runtime.players`,
-//   Player span/방송 객체 없는 세 번째 생성자, `PlayerBounds.BoundsRecord`)는 웹 `RawSurfaceStorage` 에 대응 개념이 없다. 웹은 항상 독립(typed) 경로이며 Client 장기 소유자가 생길 때 같은 자리에 추가한다(4-D 구획 E).
+// Native 저장소의 Core/Runtime은 같은 장기 물리를 직접 빌린다. 현재 Player base 조회기 `runtime.players`, Player span/방송 객체 없는 세 번째 생성자와 `PlayerBounds.BoundsRecord`는 후속 ClientConstructionGlobals 연결 범위다.
 // 기준선 뒤 cpppj 변경 없음(기준선 `225553df` 와 HEAD 소스 동일, 2026-11-15 확인). 이 모듈은 DOM 을 쓰지 않는다.
 // (2026-11-15 WB04-E562: 4-D C 구획 RawCampaignConstructionBindings 이식)
 import { ISLAND_VTABLE, STALAG_VTABLE } from './raw-bridge-connect.js';
@@ -30,6 +29,7 @@ import { LocalGeyserState, RawLocalGeyser } from './raw-local-geyser.js';
 import { RawPlayerGeyserBounds } from './raw-player-geyser-bounds.js';
 import { NO_ISLAND_VTABLE } from './raw-surface-lifecycle.js';
 import { RawSurfaceWorld } from './raw-surface-world.js';
+import { RawSurfaceStorage } from './raw-surface-storage.js';
 import { SQUID_DESTROY_EFFECT } from './squid-destroy.js';
 
 // HP/운반(flags1)과 다이스 genus(flags2)는 일반 건설의 미복원 분기를 요구하므로 noIsland 타입에 있으면 거부한다. (2026-11-15 WB04-E562)
@@ -102,8 +102,13 @@ export class RawCampaignConstructionState {
     geyser = new LocalGeyserState();
 }
 
-// 독립 World 가 이미 소유한 실제 부품 13개만 고른다. 현재 값/상태를 복사하지 않는다. (2026-11-15 WB04-E562)
+// 독립 Core 또는 실제 Native 저장소가 소유한 같은 13부품을 고른다. 현재 값 복사나 World 생성/대여를 하지 않는다.
 export function bindConstructionCore(core) {
+    if (core instanceof RawSurfaceStorage) {
+        if (!core.usesNativeTransmissionDevices()) throw new TypeError('Native 건설 뷰의 실제 장기 owner 누락');
+        return { pool: core.pool, hash: core.hash, spots: core.spots, types: core.types, frames: core.frames, bookkeeping: core.postPopState, ownerMode: core.ownerMode,
+            factory: core.factory, owner: core.owner, building: core.building, virtualDestroy: core.virtualDestroy, surfaces: core.surfaceLifetime, bridgeState: core.links };
+    }
     return {
         pool: core.pool, hash: core.hash, spots: core.spots, types: core.types, frames: core.frames, bookkeeping: core.bookkeeping, ownerMode: core.ownerMode, factory: core.factory,
         owner: core.owner, building: core.building, virtualDestroy: core.virtualDestroy, surfaces: core.surfaces, bridgeState: core.bridgeState,
@@ -112,6 +117,15 @@ export function bindConstructionCore(core) {
 
 // 건설/간헐천의 실제 물리와 가상 생성·공간·삭제 부모를 본체보다 오래 사는 기존 World 에서 빌린다. World 를 새로 만들거나 대여/reset 하지 않는다. (2026-11-15 WB04-E562)
 export function bindConstructionRuntime(world) {
+    const storage = world instanceof RawSurfaceStorage ? world : world?.storage;
+    if (world instanceof RawSurfaceStorage || storage?.usesNativeTransmissionDevices()) {
+        if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices()) throw new TypeError('장기 건설 Runtime의 실제 Native 저장소 필요');
+        return { core: bindConstructionCore(storage), storage,
+            create: (type, flags) => storage.createAsset(type, flags),
+            pop: (sid, x, y, flags) => { storage.popAsset(sid, x, y, flags); },
+            destroy: (sid, flags) => storage.destroyAsset(sid, flags),
+            broadcast: packet => { storage.broadcastAssetPacket(packet); } };
+    }
     return {
         core: bindConstructionCore(world.core()),
         storage: world.storage,
