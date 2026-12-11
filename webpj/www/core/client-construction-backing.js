@@ -3,15 +3,18 @@
 import { BRIDGE_CRACK_LIFE } from './bridge-decay.js';
 import { ClientBuildReplayGlobals, currentBuildReplayIsLabel, notifyCurrentBuildReplay } from './client-build-replay.js';
 import { ClientGameplayGlobals } from './client-gameplay-globals.js';
+import { ClientKencloudGlobals } from './client-kencloud-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
-import { createFortFinishOwnerState, rawIslandBounds, rawIslandExists, rawIslandOwner } from './raw-island-runtime.js';
+import { createFortFinishOwnerState, RawIslandRuntime, rawIslandBounds, rawIslandExists, rawIslandOwner } from './raw-island-runtime.js';
 import { createCanonPlacementPipelineState, RawCanonPlacementPipeline } from './raw-canon-placement-pipeline.js';
 import { FortRandomPlacementState, RawFortRandomPlacement } from './raw-fort-random-placement.js';
 import { RawFortFinishOwner } from './raw-fort-finish-owner.js';
 import { GemRewardState, RawGemReward } from './raw-gem-reward.js';
 import { PlayerPlacementAnchorState } from './raw-player-placement-anchor.js';
 import { RawSurfaceStorage } from './raw-surface-storage.js';
+import { RegionOwnershipState } from './raw-region-ownership.js';
+import { RegionPaintState } from './raw-region-paint.js';
 import { ClientRandomGlobals } from './random.js';
 import { releaseRuntimePin } from './runtime-pin.js';
 import { placeBattleNuggets } from './raw-battle-nugget-placement.js';
@@ -301,6 +304,8 @@ export class ClientConstructionBodyOwner {
     // 난수·단일 배치·섬 후처리·보상이 빌리는 Client 수명의 실제 전역이다.
     #random = null; #randomPlacement = new FortRandomPlacementState(); #finishOwner = createFortFinishOwnerState();
     #gem = new GemRewardState(); #excludedTypes = new SquidPostPopList(); #gemReward = null;
+    // 같은 Client의 화면 갱신·지역 도장·투표와 실제 섬 실행기다.
+    #kencloud = null; #regionPaint = new RegionPaintState(); #regionVotes = new RegionOwnershipState(); #islands = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
     constructor(storage, gameplay, state, devices, gameplayEffects = {}, replay = null) {
@@ -370,6 +375,31 @@ export class ClientConstructionBodyOwner {
     gemState() { return this.#gem; }
     // 건설과 보상이 공유할 현재 TYPE 제외 목록을 반환한다.
     excludedTypes() { return this.#excludedTypes; }
+
+    // 같은 실제 화면 갱신 owner를 지역 도장과 투표에 연결한다. 재결합 때 상태를 지우지 않는다.
+    bindRegionContext(kencloud) {
+        if (!(kencloud instanceof ClientKencloudGlobals) || (this.#kencloud && this.#kencloud !== kencloud)) throw new TypeError('장기 영역의 같은 실제 redraw owner 필요');
+        this.#kencloud = kencloud;
+        this.#regionPaint.sharedWorldRedraw = this.#regionVotes.sharedWorldRedraw = kencloud.worldRedraw();
+        this.#regionVotes.sharedMapRevision = this.#gameplay.mapRevision();
+    }
+    // 실제 화면 갱신 전역이 결합된 같은 도장 상태를 반환한다.
+    regionPaintState() { if (!this.#kencloud) throw new Error('장기 영역 redraw 미결합'); return this.#regionPaint; }
+    // 같은 영향 목록·화면 및 미니맵 갱신 전역을 반환한다.
+    regionVoteState() { if (!this.#kencloud) throw new Error('장기 영역 redraw 미결합'); return this.#regionVotes; }
+    // 실제 섬 배열과 현재 Player·거주 구역·화면 갱신 owner를 같은 실행기에 연결한다.
+    islands() {
+        if (!this.#kencloud) throw new Error('장기 섬의 실제 redraw owner 미결합');
+        const players = this.#backing.owners().players, s = this.#storage;
+        if (!this.#islands) {
+            const hooks = { setResidenceOwner: (sid, owner) => s.setAssetOwner(sid, owner),
+                assertionAt: (expression, line) => s.assertDisplay(expression, '\\Ns\\O\\Islandlist.cpp', line) };
+            const body = new RawIslandRuntime(s.pool, s.hash, s.islands, this.#finishOwner, s.sidLists.residences,
+                this.#kencloud.worldRedraw(), this.#gameplay.mapRevision(), hooks);
+            body.bindCurrentPlayers(() => players.records()); this.#islands = body;
+        }
+        return this.#islands;
+    }
 
     // 실제 난수·TYPE 제외 목록·현재 장치와 같은 물리의 보상 본체를 한 번 구성한다.
     gemReward() {

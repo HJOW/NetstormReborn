@@ -13,6 +13,7 @@ import { ScrambledSpStore } from '../www/core/sp-store.js';
 import { ClientRandomGlobals, GameRandom } from '../www/core/random.js';
 import { ClientPlayerRecords } from '../www/core/client-player-records.js';
 import { ClientBuildReplayGlobals, ClientBuildReplayContext } from '../www/core/client-build-replay.js';
+import { ClientKencloudGlobals } from '../www/core/client-kencloud-globals.js';
 import { createRuntimePin } from '../www/core/runtime-pin.js';
 import { ClientConstructionBodyOwner, ClientConstructionDevices, ClientConstructionPlacement, ClientConstructionRuntime, bindClientConstructionPatterns, bindClientConstructionGlobals, makeClientConstructionBounds } from '../www/core/client-construction-backing.js';
 import { Netstorm } from '../www/netstorm.js';
@@ -201,6 +202,28 @@ test('Native 장기 보상 공개는 실제 생성·Pop·기존 오벨리스크 
         assert.deepEqual([createdView.getFloat32(14, true), createdView.getFloat32(18, true)], [30, 31]);
         assert.ok(s.pool.slot(buried)[11] & 1); assert.ok(packets.length > 0); assert.equal(s.borrowed, false);
     } finally { s.types[154].flags2 = flags; }
+});
+
+test('Native 장기 영역과 섬은 현재 redraw·미니맵·Player 기록을 공유한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), devices = new ClientConstructionDevices(s), cloud = app._clientKencloud;
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices);
+    assert.throws(() => owner.regionPaintState(), /redraw 미결합/); assert.throws(() => owner.islands(), /redraw owner 미결합/);
+    owner.bindRegionContext(cloud); owner.bindRegionContext(cloud);
+    assert.throws(() => owner.bindRegionContext(new ClientKencloudGlobals()), /같은 실제 redraw/);
+    assert.throws(() => owner.islands(), /backing 미결합/);
+    devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
+    owner.body(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner());
+    const paint = owner.regionPaintState(), votes = owner.regionVoteState(), islands = owner.islands();
+    assert.equal(owner.islands(), islands); assert.equal(islands.bytes, s.islands); assert.equal(islands.pool, s.pool);
+    cloud.worldRedraw().value = 5; gameplay.mapRevision().value = 0;
+    paint.incrementWorldRedraw(); votes.incrementWorldRedraw(); votes.requestMapRefresh();
+    assert.deepEqual([cloud.worldRedraw().value, paint.worldRedraw, votes.worldRedraw, gameplay.mapRevision().value], [7, 7, 7, 1]);
+    gameplay.mapRevision().value = 0; const players = app._clientPlayers.records(), view = new DataView(players.buffer, players.byteOffset, players.byteLength);
+    view.setUint32(2 * 0xb4 + 0x78, 127, true); assert.equal(islands.add(1, 3), 0);
+    islands.setBounds(0, { left: 1, top: 2, right: 8, bottom: 9 }); islands.setOwner(0, 2);
+    assert.deepEqual([islands.owner(0), cloud.worldRedraw().value, gameplay.mapRevision().value, view.getUint32(2 * 0xb4 + 0x78, true)], [2, 8, 1, 0]);
+    assert.equal(owner.regionPaintState(), paint); assert.equal(owner.regionVoteState(), votes); assert.equal(s.borrowed, false);
 });
 
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
