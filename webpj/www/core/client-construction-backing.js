@@ -20,6 +20,7 @@ import { RawVortexOwner } from './raw-vortex-owner.js';
 import { reportVortexOwnerMissingIsland } from './raw-vortex-owner-diagnostic.js';
 import { RawVortexPreDestroy } from './raw-vortex-pre-destroy.js';
 import { RawVortexAscend } from './raw-vortex-ascend.js';
+import { RawNuggetReplenish } from './raw-nugget-replenish.js';
 import { ClientRandomGlobals } from './random.js';
 import { releaseRuntimePin } from './runtime-pin.js';
 import { placeBattleNuggets } from './raw-battle-nugget-placement.js';
@@ -553,6 +554,17 @@ export class ClientConstructionBodyOwner {
             regionZero: () => this.currentBody().playerBounds.regionRecord(0),
             place: (random, area, region, count, type, force) => finish.placeRandom(random, area, region, count, type, force),
         });
+    }
+
+    // 현재 권한·모드 관문 뒤 같은 장기 Bounds와 무작위 배치로 너겟 하나를 보충한다.
+    replenishNuggets() {
+        const s = this.#storage, gameplay = this.#gameplay;
+        const state = { get boss() { return s.authority.boss; }, get single() { return gameplay.world.missionPost; },
+            get fort() { return s.ownerMode.fort; }, get editor() { return gameplay.world.editor; }, get archipelagoSpan() { return s.gameAux.worldGeyserMargin; } };
+        const bounds = () => { const owners = this.#backing.owners(); return this.body(owners.sp, owners.players, owners.options).playerBounds; };
+        const hooks = { assertion: line => s.assertDisplay('boss', '\\Ns\\O\\Nugget.cpp', line),
+            place: (rectangle, quantity) => this.placeBattleNuggets(rectangle, quantity) };
+        new RawNuggetReplenish(bounds, state, hooks).run();
     }
 
     // 실제 현재 Session Runtime을 약하게 대여한다. 반납 핸들은 같은 대여만 닫는다.

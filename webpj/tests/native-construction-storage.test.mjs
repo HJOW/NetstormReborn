@@ -158,6 +158,27 @@ test('Native 전투 너겟 반복은 실제 시계 또는 지역 seed 뒤 같은
     assert.equal(clocks, 1); assert.ok(packets.length > firstPackets); assert.equal(s.borrowed, false);
 });
 
+test('Native 장기 너겟 보충은 모드 관문 뒤 현재 Bounds와 여백을 사용한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), devices = new ClientConstructionDevices(s), reports = [], placements = [];
+    s.bindDisplayDiagnostics({ value: '' }, (...args) => reports.push(args));
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices);
+    owner.bindBacking(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner());
+    owner.placeBattleNuggets = (area, count) => placements.push([area, count]);
+    s.authority.boss = false; owner.replenishNuggets(); assert.deepEqual(reports, [['boss', '\\Ns\\O\\Nugget.cpp', 0x246]]);
+    s.authority.boss = true; gameplay.world.missionPost = true; owner.replenishNuggets();
+    gameplay.world.missionPost = false; s.ownerMode.fort = true; owner.replenishNuggets(); s.ownerMode.fort = false;
+    gameplay.world.editor = 1; owner.replenishNuggets(); gameplay.world.editor = 0;
+    assert.throws(() => owner.currentBody(), /미구성/); assert.deepEqual(placements, []);
+    devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
+    s.gameAux.worldGeyserMargin = 1; owner.replenishNuggets();
+    s.gameAux.worldGeyserMargin = 2; owner.replenishNuggets();
+    assert.equal(placements.length, 2); assert.equal(placements[0][1], 1); assert.equal(placements[1][1], 1);
+    assert.equal(placements[1][0].left, placements[0][0].left - 16); assert.equal(placements[1][0].right, placements[0][0].right + 16);
+    assert.equal(placements[1][0].top, placements[0][0].top - 16); assert.equal(placements[1][0].bottom, placements[0][0].bottom + 16);
+    assert.equal(s.borrowed, false);
+});
+
 test('Native 장기 오벨리스크 보상은 현재 할당·시계·제외 목록과 게임 난수를 선택한다', () => {
     const app = new Netstorm(); app._initializeClientRuntime(false);
     const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), devices = new ClientConstructionDevices(s), reports = [];
