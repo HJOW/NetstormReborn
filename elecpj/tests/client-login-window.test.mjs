@@ -72,8 +72,14 @@ test('선택된 미연결 메타의 부분 창은 성공으로 바꾸지 않고 
 test('일반 Login 서비스는 실제 창 serial/프레임 벽시각을 쓰고 타이머 지정 창만 Kill한다', t => {
     const { app, owner, root } = scene(t), services = owner.services(); app._gameClock.captureFrame();
     assert.equal(services.frameWallSeconds(), app._gameClock.time().wall); const raw = Array.from(displayTextCodec.encode('접속 대기'), byte => String.fromCharCode(byte)).join(''); assert.equal(services.translate(raw), raw);
-    const serial = services.showTimerProgress(raw), token = owner.reference(serial); app._clientLocal.loginProgressSerial().value = serial; services.closeTimerProgress(); assert.ok(root.node(token).flags & 0x10000); assert.equal(owner.reference(serial), 0); assert.equal(app._clientLocal.loginProgressSerial().value, 0); assert.equal(app._clientHtml.window.transientSerial, serial); root.lifetime().cleanup();
-    services.creatingIslands(); assert.equal(app._clientHtml.window.instances, 1); services.closeProgress(); assert.equal(app._clientHtml.window.transientSerial, 0); root.lifetime().cleanup(); assert.equal(app._clientHtml.window.instances, 0);
+    const serial = services.showTimerProgress(raw), token = owner.reference(serial); app._clientLocal.loginProgressSerial().value = serial; services.closeTimerProgress(); assert.ok(root.node(token).flags & 0x10000); assert.equal(owner.reference(serial), 0); assert.equal(app._clientLocal.loginProgressSerial().value, 0); assert.equal(app._clientHtml.window.transientSerial, serial); assert.equal(app._mainMenu.dialog, null); root.lifetime().cleanup();
+    services.creatingIslands(); assert.equal(app._clientHtml.window.instances, 1); services.closeProgress(); assert.equal(app._clientHtml.window.transientSerial, 0); assert.equal(app._mainMenu.dialog, null); root.lifetime().cleanup(); assert.equal(app._clientHtml.window.instances, 0);
+});
+
+test('다른 진행 serial을 닫아도 현재 일반 Tell의 표시기와 입력 슬롯을 보존한다', t => {
+    const { app, owner } = scene(t), transient = owner.show('Waiting.'), tell = owner.tell('NotRestart'), presenter = app._mainMenu.dialog;
+    assert.ok(owner.reference(tell)); owner.close(transient); assert.equal(app._mainMenu.dialog, presenter); assert.equal(owner.currentToken(), owner.reference(tell));
+    owner.dismissTell(); assert.equal(app._mainMenu.dialog, null);
 });
 
 // NotRestart도 실제 일반 Tell 본문/단추와 원문 serial을 쓰며 진행 창 Cancel/serial을 덮어쓰지 않는다.

@@ -1,6 +1,6 @@
 // 실제 개발/배포 두 창에서 LAN 대기실 Start·두 World 준비·Native 저장·종료를 검사한다.
 // 사용: node elecpj/tools/smoke-lan-battle-start.mjs 새결과폴더. 배포본은 NETSTORM_LAN_EXECUTABLE과 선택적 NETSTORM_LAN_PEER_EXECUTABLE에 지정한다.
-/* global window */
+/* global window, document */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +14,7 @@ import {readNativeTestWindow} from './native-test-window.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),{chromium}=createRequire(path.join(root,'../webpj/package.json'))('playwright'),{OptionsFileStore}=require('../main/options-file-store.js'),{RootSocketDevice}=require('../main/root-socket-device.js');
 const output=path.resolve(process.argv[2]||path.join(root,'out','lan-battle-start-'+Date.now())),packaged=process.env.NETSTORM_LAN_EXECUTABLE,executable=packaged?path.resolve(packaged):require('electron'),report={output,packaged:Boolean(packaged),apps:[],stages:[],ok:false}; // 소유한 프로세스/출력만 종료·기록한다.
 const peerExecutable=process.env.NETSTORM_LAN_PEER_EXECUTABLE; // 두 압축 해제본을 비교할 때 피어의 실제 실행 파일을 별도로 선택한다.
+const testMovement=process.env.NETSTORM_LAN_TEST_MOVEMENT==='1'; // 선택한 검사에서만 두 참가자의 실제 이동 입력을 수행한다.
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(fs.existsSync(output))throw new Error('새 대기실 결과 폴더가 필요합니다.');fs.mkdirSync(output,{recursive:true});
 
@@ -34,6 +35,23 @@ async function acceptName(page,name){await page.waitForFunction(()=>Boolean(wind
 async function until(read){const end=performance.now()+20000;while(performance.now()<end){if(await read())return;await new Promise((resolve)=>setTimeout(resolve,25));}throw new Error('제품 대기실 관측 기한 초과');} // 각 순회에 실제 창 프레임이 진행할 기회를 준다.
 // 현재 제품 World와 실제 Native Client 준비만 읽는다. 상태나 준비 신호를 쓰지 않는다.
 async function battleState(page){return page.evaluate(()=>{const app=window.netstorm,world=app._campaignWorld;if(!world)return{phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],world:false};const session=world.session(),gump=app._clientGump;return{phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],world:true,loaded:session.loaded,ready:session.localConnectionReady(),connecting:world.connecting,owner:app._clientGameplay.player.battleOwner,gumps:[...gump.createState().entries].filter(Boolean).map(token=>gump.node(token)?.constructor.name).filter(Boolean)};});}
+// 실제 현재 World에서 지정 소유자의 사제 SID·좌표와 화면 투영만 조회한다.
+async function priestState(page,owner){return page.evaluate((owner)=>{const app=window.netstorm,session=app._campaignWorld.session(),sid=session.findPriestParticipation(owner);if(!sid)return null;const slot=session.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),x=raw.getFloat32(14,true),y=raw.getFloat32(18,true),camera=app._clientGameplay.camera().snapshot(),point=camera.project(x+2,y),priest=camera.project(x,y),rect=app.canvas.getBoundingClientRect(),scaleX=rect.width/app._layout.logicalWidth,scaleY=rect.height/app._layout.logicalHeight,dialog=app._mainMenu?.dialog;return{sid,x,y,selected:app._campaignWorld.selected(),localOwner:session.localOwner(),paused:app._gameClock.paused(),focused:document.hasFocus(),nativeInput:app._clientNativeInputEnabled,dialog:dialog?{kind:dialog.constructor.name,title:dialog.title,buttons:dialog.buttons?.map(button=>({label:button.label,command:button.command})),content:dialog.content?.styleText}:null,inputDialog:app._campaignInputDialogOpen(),queueSize:app._clientInputQueue.size,display:app._campaignDisplayActive(),input:Boolean(app._campaignUserInput),pointer:{...app._input.pointer},point:{x:rect.left+point.x*scaleX,y:rect.top+point.y*scaleY},select:{x:rect.left+(priest.x-16)*scaleX,y:rect.top+(priest.y-11)*scaleY},packets:session.localConnectionPackets()};},owner);}
+// 실제 P 키와 좌클릭으로 사제를 선택·이동하고 상대 World에도 좌표 변경이 배송되는지 확인한다.
+async function movePriest(source,target,owner){
+    await until(async()=>Boolean(await priestState(source.page,owner))&&Boolean(await priestState(target.page,owner)));
+    const before=await priestState(source.page,owner),remoteBefore=await priestState(target.page,owner);assert.ok(before.sid>0&&remoteBefore.sid>0);
+    report.stages.push({name:'movement-before',app:source.name,owner,before,remoteBefore}); // 중간 실패에서도 실제 두 좌표와 SID를 보존한다.
+    if(before.dialog)throw new Error('사제 입력 전 현재 메뉴 대화창이 남았습니다.');
+    await source.page.bringToFront();await source.page.keyboard.press('p');
+    try{await until(async()=>(await priestState(source.page,owner)).selected===before.sid);}catch(error){report.stages.push({name:'movement-selection-failure',app:source.name,owner,current:await priestState(source.page,owner)});throw error;}
+    await source.page.mouse.click(before.point.x,before.point.y,{delay:70});
+    try{await until(async()=>{const current=await priestState(source.page,owner),remote=await priestState(target.page,owner);return(current.x!==before.x||current.y!==before.y)&&(remote.x!==remoteBefore.x||remote.y!==remoteBefore.y)&&current.x===remote.x&&current.y===remote.y;});}
+    catch(error){report.stages.push({name:'movement-delivery-failure',app:source.name,owner,current:await priestState(source.page,owner),remote:await priestState(target.page,owner)});throw error;}
+    const after=await priestState(source.page,owner),remoteAfter=await priestState(target.page,owner),serverPackets=source.name==='Host'?after.packets.slice(before.packets.length):remoteAfter.packets.slice(remoteBefore.packets.length);
+    assert.equal(after.sid,remoteAfter.sid);assert.ok(serverPackets.includes(0x40),'실제 서버의 이동 요청 40h 수신');report.stages.push({name:'priest-movement',app:source.name,owner,before,remoteBefore,after,remoteAfter,serverPackets});
+    await source.page.screenshot({path:path.join(source.directory,'movement-'+owner+'.png')});await target.page.screenshot({path:path.join(target.directory,'remote-movement-'+owner+'.png')});
+}
 // 실제 두 창의 현재 상태와 화면을 같은 결과 폴더에 기록한다.
 async function observeBattle(app,name){const state=await battleState(app.page);report.stages.push({app:app.name,name,...state});console.log(JSON.stringify({app:app.name,stage:name,...state}));await app.page.screenshot({path:path.join(app.directory,name+'.png')});return state;}
 // 같은 Client/World/프레임 결과와 실제 화면을 보존한다.
@@ -77,6 +95,7 @@ try{
     // 시각 동기화가 시작된 뒤에도 실제 프레임을 잠시 진행하고 두 World의 준비를 다시 확인한다.
     await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);
     assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'동기화 뒤 World 유지 실패: '+JSON.stringify(states));
+    if(testMovement){await movePriest(host,peer,states[0].owner);await movePriest(peer,host,states[1].owner);} // 상태 주입 없이 양쪽 실제 사용자 입력을 각각 전송한다.
     for(const app of [host,peer]){const file=path.join(app.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976);app.savedBytes=fs.statSync(file).size;} // 각 사용자 저장 파일의 실제 크기를 확인한다.
     await quit(peer);await quit(host);
     // 두 실행본이 반납한 대기실·게임 TCP 포트에 실제 장치를 다시 바인드한다.

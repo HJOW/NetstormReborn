@@ -141,6 +141,18 @@ test('같은 일반 World의 실제 로그인 Ready 뒤 제품 완료 API가 HUD
     assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('일반 완료 API'), app), false); await s.finish(); assert.equal(app._campaignWorld, null); assert.equal(app._clientHtml.window.instances, 0); assert.equal(app._clientGameplay.borrowed(), false); assert.equal(app._surfaceStorage.borrowed, false); assert.throws(() => s.network.client(), /반납/u);
 });
 
+test('제품 일반 World는 설치 뒤 연결한 실제 Login으로 사제 이동 요청을 송신한다', { timeout: 30000 }, async t => {
+    const s = await readyScene(t), { app, world, session } = s;
+    try {
+        assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('일반 완료 API'), app), true);
+        const sid = session.findPriestParticipation(session.localOwner()); assert.ok(sid > 0);
+        const slot = session.core().pool.slot(sid), raw = new DataView(slot.buffer, slot.byteOffset, slot.byteLength), before = session.localConnectionPackets().length;
+        session.requestCarrierMove(sid, { x: raw.getFloat32(14, true) + 2, y: raw.getFloat32(18, true) });
+        session.pumpLocalConnection(); assert.ok(session.localConnectionPackets().slice(before).includes(0x40));
+        assert.equal(app._campaignWorld, world);
+    } finally { await s.finish(); }
+});
+
 test('공유 프레임은 실제 일반 Ready를 Guide 미션 부모 대신 호스트 완료로 전달한다', { timeout: 30000 }, async t => {
     const s = await readyScene(t), { app, world, session } = s; app._startFrameLoop = () => {}; // rAF 재예약만 생략하고 입력/음향/Kernel/표시는 실제 제품 프레임을 수행한다.
     app._onFrameAfterNetworkPump(performance.now(), true); assert.equal(world.connecting, false); assert.equal(app._campaignProduction.worldBound, true); assert.equal(app._campaignWorld, world); assert.equal(app._clientGuide.current(), null); assert.equal(app._campaignProduction.session, session); await s.finish();

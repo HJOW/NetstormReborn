@@ -44,9 +44,11 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
     // LAN 로그인 타이머는 공통 입력 뒤 프레임에서만 실행하고 Pump는 실제 송수신/시계 동기화만 처리한다.
     const login = { ...app._campaignLoginServices(), ...progress.services(), abortBattle: actions.abortBattle, frameLoginTimer: true, reconnectFile, initializeChat: () => initializeClientChatManager(network.client()), selectReconnectFort: () => network.selectConfiguredNewFort(),
         queueAlliance: packed => app._clientInputQueue.pushCommand(0x02000122, packed | 0, packed | 0) }; // 같은 입력 DWORD를 원문처럼 두 인자에 쓴다.
-    const install = makeGeneralBattleWorldInstall(request), configure = install.configureOwner; let owner = null; // 실제 생성자가 준비한 같은 전체 owner만 파일 결선까지 빌린다.
+    const install = makeGeneralBattleWorldInstall(request), configure = install.configureOwner; let owner = null, world = null; // 실제 생성자가 준비한 같은 전체 owner와 World만 파일·전송 결선까지 빌린다.
     install.configureOwner = current => { configure(current); owner = current; };
     const services = { ...base, ...app._campaignSharedServices(), install: app._campaignInstallServices(), localLogin: login,
+        // 이동·줍기·회수는 설치 때 송신 함수를 보관하므로 Login 준비 전부터 같은 World의 실제 Login으로 지연 전달한다.
+        carrierRequest: (target, packet) => { if (!world || app._campaignWorld !== world) throw new Error('일반 전투 요청의 현재 World 미연결'); world.session().sendLocalPacket(target, packet); },
         adoptPreparedWorld: true, adoptInitializedPlayers: true, worldInstall: install, missionFortRequest: undefined, recoverySession,
         fortBadges: app._clientFortBadges, fortTypeConversion: conversion, subscriber: { ...subscriber, clock: () => app._gameClock.milliseconds() | 0 },
         fortTechnologyUi: () => refreshClientChatRankPrefix(app._campaignChatClient(), app._gameAssets, app._surfaceStorage), cameraCommit: camera => app._commitCampaignCamera(camera),
@@ -54,7 +56,7 @@ export function createNetstormGeneralBattleWorld(app, context, files, savedState
         missionFortLoad: paths.bindLoad({ wrongName: () => diagnostic('load', '파일명 불일치'), tooManyTypes: () => diagnostic('load', 'TYPE 개수'), rejectFile: raw => files.work.remove(decodeEditorManagerName(raw)) }),
         remoteFortFiles: files.work, remoteFortPath: owner => remoteFortWorkPath(files, app._gameData, network.remoteFortPath(owner)),
     };
-    const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, {}, app._clientFort.current(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
+    world = new CampaignGameWorld(app._gameAssets, app._gameData.files, {}, app._clientFort.current(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
     app._campaignWorld = world; // 캡처 설치가 실패해도 실제 부분 World/lease를 기존 정리 경로가 반납한다.
     // 원본 공장의 임시 y400 배치는 비동기 LAN 대기 중에도 그려진다. 호스트 화면 높이의 도킹만 먼저 끝내고 World/입력/생산 대여는 실제 Ready까지 보류한다.
     app._campaignProduction.hud.dockForWorld(); app._campaignProduction.hud.refresh();

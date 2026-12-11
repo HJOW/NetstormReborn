@@ -199,8 +199,13 @@ export class ClientLoginWindow {
             showTimerProgress: value => this.showRaw(value), closeTimerProgress: () => { this.close(app._clientLocal.loginProgressSerial().value); app._clientLocal.loginProgressSerial().value = 0; },
             creatingIslands: () => this.show(app._resources.translate('Creating Islands.')) };
     }
-    // 같은 실제 serial의 Kill만 예약한다. 실제 메모리 반납/OnExit는 Client Cleanup 위치에서 수행한다.
-    close(serial = this.#app._clientHtml.window.transientSerial) { this.#live(); const token = this.reference(serial); if (token) this.#root.lifetime().kill(token); this.#app._displayDirty = true; }
+    // 같은 실제 serial의 Kill을 예약하고 표시 중인 창이 닫혔을 때만 메뉴 입력 슬롯을 반납한다.
+    close(serial = this.#app._clientHtml.window.transientSerial) {
+        this.#live(); const token = this.reference(serial), visible = this.currentToken();
+        if (token) this.#root.lifetime().kill(token); // 실제 메모리 반납/OnExit는 기존 Client Cleanup 위치에서 수행한다.
+        if (!visible || visible === token) { this.#presenter?.detach(); this.#presenter = null; } // 다른 살아 있는 Tell의 표시·입력은 보존한다.
+        this.#app._displayDirty = true;
+    }
     // World/루트 반납 전에 소유한 부분 창·자식을 정리한다. 다른 HTML 창의 serial/상태는 초기화하지 않는다.
     dispose() {
         if (this.#disposed) return; this.#live(); this.#presenter?.detach(); this.#presenter = null; const root = this.#root; root.lifetime().cleanup();
