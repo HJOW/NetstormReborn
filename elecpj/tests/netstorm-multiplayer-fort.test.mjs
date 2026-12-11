@@ -13,6 +13,8 @@ import {InputQueue} from '../../webpj/www/core/input-queue.js';
 import {RawCampaignSessionConstruction} from '../../webpj/www/core/raw-campaign-session-construction.js';
 import {displayTextCodec} from '../../webpj/www/assets/display-text.js'; // 현재 이름 UI 경계의 실제 표시 codec이다.
 import {READ_FORT} from '../src/editor/fort-selection.js';
+import { RawCampaignSessionInstall } from '../../webpj/www/core/raw-campaign-session-install.js';
+import { RawFortPriestPreparation } from '../../webpj/www/core/raw-fort-priest-preparation.js';
 // 현재 고정 사용자 저장 파일은 실제 main 장치만 빌린다.
 const {SavedStateFile}=createRequire(import.meta.url)('../main/saved-state-file.js');
 // 실제 파일/목록 backend와 같은 앱을 조립하며 선택하지 않은 OS/네트워크 장치는 거부한다.
@@ -35,6 +37,36 @@ function replaceInput(app,name){
     key('Home','Home');key('End','End',true);for(const letter of name)key(letter,'Key'+letter.toUpperCase()); // 원문 선택 범위를 덮어쓰며40칸 고리 상한 안에서 입력한다.
     key('Enter','Enter');app._runCampaignInputFrame();assert.equal(app._campaignInputDialogOpen(),0);
 }
+
+// 새 일반 Fort는 실제 공유 사제 목록을 조회해 최초 사제를 중복 생성하지 않는다.
+test('새 일반 Fort는 섬 생성의 사제를 다시 찾아 한 명만 유지한다', async t => {
+    const s = scene(t), app = s.app, trace = [];
+    // 같은 Session 풀의 살아 있는 사제만 좌표와 소유자로 읽는다.
+    const priests = () => {
+        const pool = app._clientGameplay.requireSession().core().pool, bytes = pool.bytes(), result = [];
+        // 보유 슬롯의 TYPE·상태를 확인하며 할당되지 않은 칸은 제외한다.
+        for (let sid = 5; sid < pool.capacity; sid++) {
+            const raw = bytes.subarray(sid * 50, sid * 50 + 50); if ((raw[11] & 1) || raw[10] !== 158) continue;
+            const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); result.push({ sid, owner: raw[34], flags: raw[11], mark: raw[12], x: view.getFloat32(14, true), y: view.getFloat32(18, true) });
+        }
+        return result;
+    };
+    const prepare = RawCampaignSessionInstall.prototype.preparePriests, alternate = RawCampaignSessionInstall.prototype.populateAlternate, initial = RawCampaignSessionInstall.prototype.populateInitial, collect = RawFortPriestPreparation.prototype.collect;
+    RawCampaignSessionInstall.prototype.preparePriests = function (...args) { trace.push({ step: 'prepare-before', priests: priests() }); const result = prepare.apply(this, args); trace.push({ step: 'prepare-after', priests: priests() }); return result; };
+    RawCampaignSessionInstall.prototype.populateAlternate = function (...args) { trace.push({ step: 'alternate-before', priests: priests() }); const result = alternate.apply(this, args); trace.push({ step: 'alternate-after', priests: priests() }); return result; };
+    RawCampaignSessionInstall.prototype.populateInitial = function (...args) { trace.push({ step: 'initial-before', region: args[0], priests: priests() }); const result = initial.apply(this, args); trace.push({ step: 'initial-after', region: args[0], priests: priests() }); return result; };
+    RawFortPriestPreparation.prototype.collect = function (region, entries) { const count = collect.call(this, region, entries); trace.push({ step: 'collect', region, entries: entries.slice(0, count) }); return count; };
+    try {
+        app.platform.extensions.invoke('multiplayer.requestFort', () => assert.fail('실제 일반 Fort 요청 미연결'), app, 'FreshMP'); s.poll();
+        const alternateResult = trace.find(entry => entry.step === 'alternate-after'), collected = trace.find(entry => entry.step === 'collect');
+        assert.equal(alternateResult.priests.length, 1); assert.deepEqual(collected.entries, [alternateResult.priests[0].sid]);
+        assert.equal(trace.some(entry => entry.step === 'initial-before'), false);
+        const after = priests(); assert.equal(after.length, 1); assert.equal(after[0].sid, alternateResult.priests[0].sid); assert.equal(after[0].owner, 1);
+    } finally {
+        RawCampaignSessionInstall.prototype.preparePriests = prepare; RawCampaignSessionInstall.prototype.populateAlternate = alternate; RawCampaignSessionInstall.prototype.populateInitial = initial; RawFortPriestPreparation.prototype.collect = collect;
+        await s.finish();
+    }
+});
 
 test('실제 State6은 다음 Poll에서 같은 일반 Fort를 설치하고 공통 확정/loaded 뒤 원래 옵션 창을 유지한다',async(t)=>{
     const s=scene(t),app=s.app,local=app._clientLocal,state=local.state(),players=app._clientPlayers,registry=app._clientConnections,bind=RawCampaignSessionConstruction.prototype.bindGameplayPlacement,mayPlace=RawCampaignSessionConstruction.prototype.mayPlace;let bindings=0,placements=0;RawCampaignSessionConstruction.prototype.bindGameplayPlacement=function(){bindings++;assert.equal(app._campaignWorld.session().loaded,false);return bind.call(this);};RawCampaignSessionConstruction.prototype.mayPlace=function(query){placements++;return mayPlace.call(this,query);};

@@ -11,12 +11,26 @@ import { readRows, put, floatToBits } from './raw-support.mjs';
 import { SidPool } from '../www/core/sid-pool.js';
 import { PriestPostPopState } from '../www/core/raw-priest-post-pop.js';
 import { RawFortPriestPreparation } from '../www/core/raw-fort-priest-preparation.js';
+import { SquidPostPopList } from '../www/core/squid-postpop-state.js';
 
 // 원본 관측 행이다(단일 판본 파일; 빈 trace 는 빈 문자열). 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E70)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'fort-priest-preparation-x86.tsv'));
 
 // 관측 입력 수이다. (2026-11-08 WB04-E70)
 const ROWS = 13;
+
+// 공유 목록이 교체되면 원본처럼 다음 반복에서 현재 목록과 개수를 다시 읽는다.
+test('FortPriestPreparation은 현재 공유 사제 목록을 매 반복에 조회한다', () => {
+    const pool = new SidPool(30000, { server: true }), state = new PriestPostPopState(), first = new SquidPostPopList(), second = new SquidPostPopList();
+    first.entries = [1, 2]; first.count = 2; second.entries = [2, 3]; second.count = 2; state.sharedPriests = first;
+    // 현재 목록에 들어갈 각 사제의 좌표를 실제 풀에 쓴다.
+    for (const sid of [1, 2, 3]) { const raw = pool.physical(sid); put(raw, 14, floatToBits(sid)); put(raw, 18, floatToBits(1)); }
+    const checked = [], preparation = new RawFortPriestPreparation(pool, state, {}, { region: x => { checked.push(x); if (x === 1) state.sharedPriests = second; return 7; } });
+    const output = new Array(20).fill(0); assert.equal(preparation.collect(7, output), 2);
+    assert.deepEqual(checked, [1, 3]); assert.deepEqual(output.slice(0, 2), [1, 3]);
+    state.sharedPriests = null; state.priests.entries = [2]; state.priests.count = 1;
+    assert.equal(preparation.collect(7, output), 1); assert.equal(output[0], 2);
+});
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E70)
 function throws(action) {

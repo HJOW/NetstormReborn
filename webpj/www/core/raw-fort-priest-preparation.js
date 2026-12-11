@@ -63,9 +63,9 @@ export class RawFortPriestPreparation {
     // 00492120: 지역 번호가 같은 사제를 현재 목록 순서대로 최대 용량까지 entries 에 모으고 모은 수를 반환한다. 콜백이 바꾼 목록 개수와 다음 항목도 원문처럼 매번 다시 읽는다. (2026-11-08 WB04-E70)
     collect(region, entries) {
         let count = 0;
-        const list = this.#priests.priests;
-        // 개수는 signed 로 매번 다시 읽는다.
-        for (let index = 0; (index | 0) < (list.readCount() | 0); index += 1) {
+        // 원본처럼 매 반복에 현재 공유 목록과 signed 개수를 다시 읽는다.
+        for (let index = 0; (index | 0) < (this.#priests.currentPriests().readCount() | 0); index += 1) {
+            const list = this.#priests.currentPriests();
             if (index >= list.capacity()) throw new RangeError('Fort 사제 준비 현재 목록 물리 범위');
             const sid = list.storage()[index] >>> 0;
             const raw = this.#raw(sid);

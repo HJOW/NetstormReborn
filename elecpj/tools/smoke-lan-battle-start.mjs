@@ -26,6 +26,7 @@ const testLocalName=process.env.NETSTORM_LAN_TEST_LOCAL_NAME==='1'; // 두 실�
 const testSpell=process.env.NETSTORM_LAN_TEST_SPELL==='1'; // 시험용 주문 보유 상태 뒤 실제 사제 메뉴에서 시전한다.
 const testHealPatient=process.env.NETSTORM_LAN_TEST_HEAL_PATIENT==='1'; // 피해 상태를 시험 입력으로 준비한 아군 유닛의 치유 효과를 본다.
 const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'; // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
+const testFortPriest=process.env.NETSTORM_LAN_TEST_FORT_PRIEST==='1'; // 새 일반 Fort의 실제 사제 수를 검사한다.
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
 if(testProductionPlacement&&!testProduction)throw new Error('생산물 배치 검사는 생산 검사가 필요합니다.');
@@ -210,6 +211,10 @@ async function launch(name,port){
     await enterMainMenu(page);if(process.platform==='win32'){state.window=await readNativeTestWindow(child);assert.ok(state.window.running&&state.window.handle!=='0','실제 표시한 제품 창');}
     await page.evaluate(({name,port})=>{const app=window.netstorm;app._gameData.setInt('lanLobbyPort',port);app._gameData.set('lanServerAddress','127.0.0.1');app._gameData.set('lastMultiplayerFort','Lobby'+name);},{name,port});await click(page,'Multiplayer');await acceptName(page,name);
     await page.waitForFunction(()=>{const app=window.netstorm;return app._campaignWorld?.session().loaded&&app._clientLocal.state().phase[0]===6;});
+    if(testFortPriest){
+        const priests=await page.evaluate(()=>{const pool=window.netstorm._campaignWorld.session().core().pool,bytes=pool.bytes(),result=[];for(let sid=5;sid<pool.capacity;sid++){const raw=bytes.subarray(sid*50,sid*50+50);if((raw[11]&1)||raw[10]!==158)continue;const view=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);result.push({sid,owner:raw[34],x:view.getFloat32(14,true),y:view.getFloat32(18,true)});}return result;}); // 실제 Pool의 할당된 사제만 읽는다.
+        assert.equal(priests.length,1,'새 일반 Fort의 실제 사제 수');assert.equal(priests[0].owner,1);report.stages.push({app:name,name:'fort-priest',priests});
+    }
     state.authority=await page.evaluate(()=>({process:typeof window.process,require:typeof window.require,lan:Object.keys(window.netstormHost.lan)}));assert.deepEqual(state.authority,{process:'undefined',require:'undefined',lan:['open']});await observe(state,'multiplayer-options');return state;
 }
 // 실제 옵션 Connect부터 동일 LAN 선택을 연다. 원문 Cancel 뒤 Fort를 보존한 재진입은 Connect0 parser를 사용한다.
