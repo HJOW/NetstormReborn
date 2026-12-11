@@ -82,9 +82,10 @@ export class RawCampaignSessionPriests {
         this.#ready = true;
     }
 
-    // 원문2723..2729의 보충 부모다. 실제 지도 미설치는 모드 관문보다 먼저 거부하며 장기 전역은 현재 읽는다.
+    // 원문2723..2729의 보충 부모다. Native는 장기 본체를 사용하고 typed는 지도 미설치를 먼저 거부한다.
     replenishNuggets() {
         const o = this.#owner;
+        if (o.services.constructionGlobals) { o.services.constructionGlobals.replenishNuggets(); return; }
         if (!o.construction) throw new Error('보충 부모의 실제 지도 범위 미설치');
         const body = new RawNuggetReplenish(o.construction.playerBounds, {
             get boss() { return o.state.assetState.readBoss(); }, get single() { return o.globals.missionPost; }, get fort() { return o.core.ownerMode.fort; }, get editor() { return o.globals.editor; }, get archipelagoSpan() { return o.state.farm.currentSpan(); },

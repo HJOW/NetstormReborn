@@ -18,6 +18,7 @@ test('실제 Native Client Session은 같은 건설 owner에 현재 효과와 Ru
         const body = session.construction(); assert.equal(body, owner.currentBody());
         app._clientTrace.buildReplay.playing = true; assert.equal(owner.constructionState().confirm.recorderEnabledNow(), true); app._clientTrace.buildReplay.playing = false;
         const placement = owner.placement(), mayPlace = placement.mayPlace; let placementCalls = 0;
+        // 실제 Session이 장기 판정기에 전달하는 같은 owner를 확인한다.
         placement.mayPlace = function (query, players, state) {
             placementCalls += 1; assert.equal(players, app._clientPlayers); assert.equal(state, owner.constructionState());
             return mayPlace.call(this, query, players, state);
@@ -25,6 +26,13 @@ test('실제 Native Client Session은 같은 건설 owner에 현재 효과와 Ru
         try { assert.equal(session.mayPlaceConstruction({ type: 75, argument: 0, x: -100, y: 21, flags: 0, owner: 1, mode: 0 }), false); }
         finally { placement.mayPlace = mayPlace; }
         assert.equal(placementCalls, 1);
+        const calls = [], replenish = owner.replenishNuggets, place = owner.placeBattleNuggets, rectangle = { left: 10, top: 11, right: 20, bottom: 21 };
+        // 제품 Session이 두 장기 보충 부모를 각각 선택하고 원래 입력을 보존하는지 확인한다.
+        owner.replenishNuggets = () => calls.push(['replenish']);
+        owner.placeBattleNuggets = (area, quantity) => calls.push(['place', area, quantity]);
+        try { session.replenishCarrierNuggets(); session.placeBattleNuggets(rectangle, 3); }
+        finally { owner.replenishNuggets = replenish; owner.placeBattleNuggets = place; }
+        assert.deepEqual(calls, [['replenish'], ['place', rectangle, 3]]);
         assert.throws(() => session.bindNativeConstructionRuntime({}), /같은 실제 장기 Client/);
         assert.throws(() => session.bindNativeConstructionRuntime(owner), /같은 실제 장기 Client/);
         let pins = 0;

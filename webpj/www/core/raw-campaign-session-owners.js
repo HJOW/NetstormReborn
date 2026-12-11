@@ -1223,9 +1223,10 @@ export class RawCampaignSessionOwners {
         generateCampaignWorldGeysers(this);
     }
 
-    // Impl의 placeBattleNuggets callback 슬롯과 구별하는 실제 배치 본문이다. 외곽이 이 메서드를 연결한다.
+    // Native는 장기 전투 배치를 선택하고 typed는 Session 배치를 사용한다. 외곽이 이 메서드를 연결한다.
     placeBattleNuggetsBody(rectangle, quantity) {
         if (this.#disposed) throw new Error('반납한 Session 너겟 보충 배치');
+        if (this.services.constructionGlobals) { this.services.constructionGlobals.placeBattleNuggets(rectangle, quantity); return; }
         placeCampaignBattleNuggets(this, rectangle, quantity);
     }
 

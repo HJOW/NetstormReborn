@@ -255,6 +255,7 @@ export class ClientConstructionPlacement {
         this.#storage = storage; this.#gameplay = gameplay;
         const state = createCanonPlacementPipelineState(), aux = storage.gameAux;
         const geometry = storage.placementAssets.geometry;
+        // 배치 디코더는 메타데이터에서 교체된 현재 진단 장치를 조회한다.
         state.geometry = { ...geometry, get decoderDiagnostics() { return geometry.decoderDiagnostics; } };
         state.placement.sharedForcePlacement = () => aux.missionSettings()[1];
         borrowConstructionRead(state.collision, 'clientMode', () => storage.authority.server ? 1 : 0);
