@@ -98,8 +98,13 @@ test('Native 제품 Session은 같은 장기 건설 상태를 빌리고 다른 o
     const storage = initStorage(app), construction = app._clientConstruction, services = app._campaignSharedServices();
     assert.equal(services.constructionGlobals, construction); assert.equal(services.missionOptions, app._clientGameplay.battleOptionsOwner());
     app._clientConstruction = null; assert.throws(() => app._campaignSharedServices(), /같은 Native 건설 owner/); app._clientConstruction = construction;
+    const unusedSound = () => { throw new Error('선택하지 않은 소리 장치'); };
+    services.sound = { wallSeconds: () => app._gameClock.wallSeconds(), playLoopAt: unusedSound, playOnceAt: unusedSound, play: unusedSound, stop: unusedSound, isPlaying: unusedSound };
     const o = new RawCampaignSessionOwners(game, app._gameData.files, 'NativeSharedConstruction', services);
     try {
+        o.initializePlayersAndSp(); o.connectPlayerTablesAndPackets(); o.connectIslandsAndPriests(); o.connectPlayersAndOwnership();
+        assert.equal(o.islands, construction.islands()); assert.equal(o.ownership.vortex(), construction.vortexOwner());
+        assert.equal(o.ownership.islandNumber(-10000, -10000), construction.islandNumber(-10000, -10000));
         assert.equal(o.finishState, construction.finishOwnerState()); assert.equal(o.randomPlacement, construction.randomPlacementState());
         assert.equal(o.paint, construction.regionPaintState()); assert.equal(o.votes, construction.regionVoteState());
         assert.equal(o.gemRewardState, construction.gemState()); assert.equal(o.constructionExcludedTypes, construction.excludedTypes());

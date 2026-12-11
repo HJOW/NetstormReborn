@@ -455,6 +455,9 @@ export class ClientConstructionBodyOwner {
         return this.#regionOwnership;
     }
 
+    // Native Session 소유권 분배기가 같은 장기 영역 투표를 빌린다.
+    regions() { return this.regionOwnership(); }
+
     // 현재 Player와 같은 실제 섬·영역·생산 장치를 사용하는 신전 소유자 본체를 한 번 구성한다.
     vortexOwner() {
         const players = this.#backing.owners().players, s = this.#storage;

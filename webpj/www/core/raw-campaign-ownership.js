@@ -8,8 +8,7 @@
 // 구성: 지면 getter(RawCanonPlacementTerrain, 지역 조회만 사용) → 도장(RawRegionPaint) → 투표(RawRegionOwnership) → 신전 Owner(RawVortexOwner)를 기존 완료 모듈로 한 번 만들며,
 //   월드 Core 의 풀/해시/TYPE/프레임/공통 Owner 를 그대로 빌려 쓴다(사본 없음). 섬 런타임에는 같은 9 Player 기록을 연결한다.
 // 상위가 공급하는 것: 신전이 아닌 가상 소유자 분배기(otherOwner)·생산 갱신·themeMode 전역·신전 진단(missingIsland). 이 모듈은 이 경계를 빈 성공으로 채우지 않는다.
-// Native 경로: cpppj 는 `ClientConstructionGlobals`가 보유한 장기 섬/투표/신전 본체를 빌린다. 웹은 그 소유자가 아직 없어(4-D 이후 Client 조립) 같은 형태의 덕타입
-//   { vortexOwner(), islandNumber(x, y), regions() { updateNative(x, y) } } 을 받으며 실제 `ClientConstructionGlobals` 이식 때 같은 접근자를 구현한다. 이 모듈은 DOM 을 쓰지 않는다.
+// Native 경로: 같은 ClientConstructionBodyOwner의 장기 섬/투표/신전 본체를 빌린다. 같은 접근자를 제공하는 독립 입력도 기존처럼 사용할 수 있다. 이 모듈은 DOM 을 쓰지 않는다.
 // 기준선 뒤 cpppj 변경 없음(기준선 `225553df` 와 HEAD 의 소스가 같음, 2026-11-15 확인).
 // (2026-11-15 WB04-E518: 4-D C 구획 RawCampaignOwnership 이식)
 import { createCanonPlacementTerrainState, RawCanonPlacementTerrain } from './raw-canon-placement-terrain.js';

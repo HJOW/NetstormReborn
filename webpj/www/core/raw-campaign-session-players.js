@@ -58,7 +58,9 @@ export class RawCampaignSessionPlayers {
                 detail: (text) => storage.recordAssertionDetail(text), assertion: (expression, file, line) => storage.assertDisplay(expression, file, line),
             });
         };
-        o.ownership = new RawCampaignOwnership(o.world, o.islands, o.state.assetState, o.players, o.metadata.frames, o.themes, o.random, o.paint, o.votes, reference(o, 'revision'), o.terrainType, o.gameplayGlobals.gameAux().edgeFarmType, effects);
+        o.ownership = services.constructionGlobals
+            ? RawCampaignOwnership.native(services.constructionGlobals, effects.otherOwner)
+            : new RawCampaignOwnership(o.world, o.islands, o.state.assetState, o.players, o.metadata.frames, o.themes, o.random, o.paint, o.votes, reference(o, 'revision'), o.terrainType, o.gameplayGlobals.gameAux().edgeFarmType, effects);
         this.#ready = true;
     }
 
