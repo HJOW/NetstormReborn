@@ -31,30 +31,77 @@ export class ClientConstructionBacking {
     }
 }
 
+// CPP ClientConstructionGlobals의 장기 Client 장치 집합이다. 현재 선택한 함수는 재결합/반납 중에도 그 호출에서 유지한다.
+export class ClientConstructionDevices {
+    // 동일 Native 물리와 마지막으로 성공한 장치 집합이다.
+    #storage; #devices = null;
+
+    // 실제 Native 저장소가 먼저 결합되어야 한다.
+    constructor(storage) {
+        if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices()) throw new TypeError('장기 건설 장치의 실제 Native 저장소 필요');
+        this.#storage = storage;
+    }
+
+    // 필수 함수가 모두 있을 때만 새 장치 집합을 공개한다. 각 함수는 선택 시점의 사본을 사용한다.
+    bind(devices) {
+        const names = ['configInt', 'wallSeconds', 'refresh', 'negativeQuantity', 'boundsAssertion', 'format', 'tell'];
+        if (!devices || names.some(name => typeof devices[name] !== 'function')) throw new TypeError('장기 건설의 실제 Client 장치 계약 오류');
+        this.#devices = Object.freeze({ ...devices });
+    }
+
+    // 반납 뒤에는 이미 선택된 호출만 계속되고 다음 선택은 실패한다.
+    release() { this.#devices = null; }
+
+    // 같은 물리와 현재 장치의 준비 여부만 확인한다.
+    matches(storage) { return this.#storage === storage; }
+    ready() { return this.#devices !== null; }
+
+    // 각 원문 선택 위치에서 현재 장치와 함수 사본을 보유하고 원래 결과/예외를 전달한다.
+    #call(name, args) {
+        const current = this.#devices;
+        if (!current) throw new Error('장기 건설의 실제 현재 Client 장치 미연결');
+        const call = current[name];
+        if (typeof call !== 'function') throw new Error('장기 건설의 선택된 Client 장치 본문 누락');
+        return call(...args);
+    }
+
+    // 본체는 고정된 전달기만 보유하고 실제 현재 장치는 호출 시 선택한다.
+    effects() {
+        return {
+            configInt: (...args) => this.#call('configInt', args), wallSeconds: (...args) => this.#call('wallSeconds', args),
+            refresh: (...args) => this.#call('refresh', args), negativeQuantity: (...args) => this.#call('negativeQuantity', args),
+            boundsAssertion: (...args) => this.#call('boundsAssertion', args),
+            presentation: { format: (...args) => this.#call('format', args), tell: (...args) => this.#call('tell', args) },
+        };
+    }
+}
+
 // 같은 Native 물리와 backing에 건설 본체 하나를 고정한다. 상태·Bounds·장치의 제품 수명 결선은 호출자가 제공한다.
 export class ClientConstructionBodyOwner {
     // 실제 장기 owner와 호출자가 준비한 동일 물리의 상태·범위·효과다.
-    #storage; #backing; #state; #bounds; #effects; #gameplayEffects; #body = null;
+    #storage; #backing; #state; #bounds; #devices; #gameplayEffects; #body = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
-    constructor(storage, gameplay, state, bounds, effects, gameplayEffects = {}) {
+    constructor(storage, gameplay, state, bounds, devices, gameplayEffects = {}) {
         if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices() || !(gameplay instanceof ClientGameplayGlobals)
             || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux() || !(state instanceof RawCampaignConstructionState)
-            || bounds?.ownerMode !== storage.ownerMode || !effects || typeof effects !== 'object' || !gameplayEffects || typeof gameplayEffects !== 'object') {
+            || bounds?.ownerMode !== storage.ownerMode || !(devices instanceof ClientConstructionDevices) || !devices.matches(storage)
+            || !gameplayEffects || typeof gameplayEffects !== 'object') {
             throw new TypeError('장기 건설 본체의 같은 실제 Client 물리/상태/장치 필요');
         }
         this.#storage = storage; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = bounds;
-        this.#effects = effects; this.#gameplayEffects = gameplayEffects;
+        this.#devices = devices; this.#gameplayEffects = gameplayEffects;
     }
 
     // 같은 backing만 결합하고 최초 구성 성공 후에만 본체를 공개한다. 실패한 구성은 재시도할 수 있다.
     body(sp, players, options) {
+        if (!this.#devices.ready()) throw new Error('장기 건설 본체의 실제 Client 장치 미연결');
         this.#backing.bind(sp, players, options);
         if (this.#body) return this.#body;
         const storage = this.#storage, metadata = storage.placementAssets;
         const runtime = { ...bindConstructionRuntime(storage), players: () => players.records() };
         const body = new RawCampaignConstructionBindings(runtime, storage.reward, sp.store(), storage.rewardState, metadata.frames, storage.chunks,
-            null, null, this.#state, this.#bounds, storage.recentGeysers, storage.sidLists.geysers, this.#effects, this.#gameplayEffects);
+            null, null, this.#state, this.#bounds, storage.recentGeysers, storage.sidLists.geysers, this.#devices.effects(), this.#gameplayEffects);
         this.#body = body;
         return body;
     }
