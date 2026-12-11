@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { gunzipSync } from 'node:zlib';
+import { threeInitialClockInput } from '../tools/three-initial-clock-input.mjs';
 
 // 보존한 서로 다른 두 전투 관측의 실제 부착 순서와 시계를 확인한다.
 test('세 Client 초기 Regular는 각 부착 호출 뒤의 현재 시각을 사용한다', () => {
@@ -28,4 +29,14 @@ test('세 Client 초기 Regular는 각 부착 호출 뒤의 현재 시각을 사
             }
         }
     }
+});
+
+// 동일한 비트 입력을 실제 C++ Host에 부착한 결과와 원래 웹 관측을 비교한다.
+test('세 Client 초기 Regular 부착은 동일 시각 입력의 C++ 결과와 같다', () => {
+    const rows = threeInitialClockInput();
+    const cpp = fs.readFileSync(new URL('./fixtures/three-initial-clock-cpp-e2009.tsv', import.meta.url), 'utf8').trim().split(/\r?\n/);
+    assert.equal(rows.length, 30);
+    assert.equal(cpp.length, rows.length);
+    // 시간 double과 payload float는 반올림 없이 원래 비트로 비교한다.
+    for (const [index, row] of rows.entries()) assert.deepEqual(cpp[index].split('\t'), [row.timeBits, String(row.event), String(row.payloadBits), '0']);
 });
