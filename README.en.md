@@ -53,8 +53,8 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 
 - **cpppj:** No required implementation remains. User confirmation (natural playthroughs, real LAN, physical display/sound, translated text) and known bugs that need reproduction material remain; restoring the CD 10.72 build, Korean text sharpness and a hold-to-click substitute for piece rotation are on hold. The latest distribution ZIP check is 1431.
 - **dotnetpj:** On resuming, the interrupted periodic full regression is settled first, then mission play (AI, gameplay rules, audio) → remaining world-session and screen work → full missions, Edit and distribution → local multiplayer, followed by the lower-priority requirements (six languages, resolution/FSR, output frames, modding, Reset All, the stage-16 DLSS 4.5 review and others).
-- **webpj:** User confirmation of the remaining campaigns (3-2, 3-5), Priest Training "Secret", the later tutorials and the translated text, physical display/sound checks, re-applying new cpppj changes, and holding the left button for right-click.
-- **elecpj:** Full state restoration on LAN reconnection and real two-window battles and the metamap (challenge) scene, FSR upscaling and local MCP, an actual run on Windows ARM64 and the Linux and macOS packaging scripts, holding the left button for right-click, and confirming playthroughs in the Electron window.
+- **webpj:** The next task is holding the left button for right-click (user decision of 2026-12-11). Beyond that, user confirmation of the remaining campaigns (3-2, 3-5), Priest Training "Secret", the later tutorials and the translated text, physical display/sound checks, and re-applying new cpppj changes remain.
+- **elecpj:** The next task, together with webpj, is holding the left button for right-click (user decision of 2026-12-11). Beyond that: full state restoration on LAN reconnection and real two-window battles and the metamap (challenge) scene, FSR upscaling and local MCP, an actual run on Windows ARM64 and the Linux and macOS packaging scripts, and confirming wins and progress saving in the Electron window.
 
 ## Recent shared fixes
 

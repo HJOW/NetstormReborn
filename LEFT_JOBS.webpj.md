@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-11 사용자 요청으로 E1905 완료 후 목표 일시 중지.** Native 건설 저장소 뷰 i3a2b1의 구현·검증·문서 갱신을 마쳤으며 이 상태를 로컬 커밋한다. 다음은 `EL-9e3c1i3a2b2` 현재 Player 조회와 World 없는 Native 건설 본체다. 다음 정기 회귀는 Electron E1907·웹 Node26 E1906·Node22 E1907이다.
+**2026-12-11 사용자 요청으로 E1905 완료 후 목표 일시 중지.** Native 건설 저장소 뷰 i3a2b1의 구현·검증·문서 갱신을 마쳤으며 이 상태를 로컬 커밋한다. **2026-12-11 사용자 결정으로 바로 다음 작업은 길게 눌러 오른쪽 클릭(WB-LPRC-1~3 → EL-LPRC-1·2a, [0.1 다음 작업 1](#next))이다.** 그 뒤 `EL-9e3c1i3a2b2` 현재 Player 조회와 World 없는 Native 건설 본체로 돌아간다. 다음 정기 회귀는 Electron E1907·웹 Node26 E1906·Node22 E1907이다.
 
 webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다. 두 프로젝트의 커밋 코드는 WB다. 단위별 구현·검증은 `docs/webpj-*.md`·`docs/elecpj-*.md`와 각 [웹 대응표](webpj/PORT_MAP.tsv)·[Electron 대응표](elecpj/PORT_MAP.tsv)를 따른다. 정리 전 전문은 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905)과 그 앞 날짜별 보관본에 보존했다. 공통·cpppj는 [LEFT_JOBS.md](LEFT_JOBS.md), dotnetpj는 [LEFT_JOBS.dotnetpj.md](LEFT_JOBS.dotnetpj.md)가 기준이다.
 
@@ -53,17 +53,21 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났고, 다음은 아래 i 전체 상태 복원의 남은 세부다.
+**사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났다. **2026-12-11 사용자 결정으로 길게 눌러 오른쪽 클릭을 바로 다음 작업으로 앞당겼고**(아래 1), i 전체 상태 복원의 남은 세부(아래 2)는 그 뒤에 잇는다.
 
-1. **재개 순서 — `EL-9e3c1i3a2b2` 현재 Player·Native 본체부터 이어 하기(다음 E번호 E1906).** E1864~E1905에서 선행 교정·checkpoint 거래·재접속 결정/인계와 제품 배선 a~h·전체 복원 i1~i3a2b1을 닫았다.
+1. **바로 다음 작업 — 길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1906, 2026-12-11 사용자 결정).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
+   1. **웹 순서:** WB-LPRC-1a 설정 정의·저장 → 1b 메인 Options·라벨(CP-LPRC-2 판정 묶음 A 소비, 한국어 `webpj/translations/xlat.korean` 라벨7키 추가) → 2a 상태기계 → 2b 폴링·대상(묶음 B 소비) → 2c 모바일 기본 동작 → 3a 기존 회귀·기준선 → 3b 대상별 Playwright. 판정 필요9행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
+   2. **Electron 순서:** EL-LPRC-1 `options.cfg` 교차 호환(WB-LPRC-1 뒤) → EL-LPRC-2a 편집기·직접 큐(WB-LPRC-2 뒤). EL-LPRC-2b 메타맵은 선행(EL-9d3a·WB/EL-CP1456-1)이 남아 아래 2-4 메타 장면 때 닫는다. WB-LPRC-4는 D11 보류를 유지한다.
+   3. **정기 회귀:** 차례는 아래 2-1과 같다(Electron E1907·Node26 E1906·Node22 E1907). 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
+2. **재개 순서 — `EL-9e3c1i3a2b2` 현재 Player·Native 본체부터 이어 하기(위 1 뒤).** E1864~E1905에서 선행 교정·checkpoint 거래·재접속 결정/인계와 제품 배선 a~h·전체 복원 i1~i3a2b1을 닫았다.
    1. **정기 회귀:** Electron E1904(3,200/3,200)·웹 Node26 E1902(7,224/7,224) 완료, Node22는 E1899(7,220/7,220). 다음 차례는 Electron E1907·Node26 E1906·Node22 E1907이다(0.1 표).
    2. `EL-9e3c1i` 전체 복원 — i1(E1901)·i2(E1902)·i3a1(E1903)·i3a2a(E1904)·i3a2b1(E1905) 완료. 다음 i3a2b2(현재 Player 선택·Bounds 기록 → World 없는 Native 본체) → i3a2b3(장기 전역/장치 → 제품 선행 guard, EL-9e1c3b3b2b3e 건설 갈래) → i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크·완료 기준은7.4절 같은 ID.
    3. `EL-9e3c2` 실제 개발/배포 두 창(a·b, Yes 복귀 EL-8b3a2b2c와 EL-9e2c3 두 앱 관측 포함)과 `EL-9f2d` 복구 세 쌍 판정 기록(선행 결선 충족).
    4. 메타 Source `EL-9e1c1b`(b1·b2)와 메타 장면 `EL-9d`(d1a→d1b→d1c→d2→d3). 메타 입력의 선행인 메타 기본 이름 [WB/EL-CP1456-1](#cpp-delta)을 함께 닫는다.
    5. 실제 두 창 Start·전투 `EL-9e4`(a 개발·b 배포·c 전투 패킷) — `EL-9c4b3` 두 실행본 기준도 함께 닫는다. 제품 Native 잔여 `EL-9e1c3b3b2b3c~e`는 해당 소비자(Tell UI·메뉴 SP·건설 전역)와 함께 닫는다.
-2. **이후 LAN:** 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)과 접속 인계 마감(EL-9c3c4c·EL-9e1c2c4c)을 닫는다. EL-9f 행별 판정·EL-9g 실물 검증(g1 사용자 확인·g2 CPP 교차·복구 자료 C++ 교차)은 각 소비자와 함께 진행한다.
-3. **후속:** EL-5a1b 종료 지연 감사, EL-8 남은 편집 확인(새 맵 조작 b4d·편집 중 건설 b3b2·결과 Fort 안내 배치 b3a2f; Yes 복귀는 위 EL-9e3c, LAN 기록 정리는 E1870 완료) → EL-6 → EL-7 → EL-10 → EL-11c/d → EL-13. 보안 EL-12는 단계마다 확인한다. 2026-12-06 등록한 길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)는 CP-LPRC-1~4 완료(1450~1456)로 선행이 충족됐지만 미착수이며, 착수 시점은 사용자 지시를 따른다(WB-LPRC-4는 D11 보류).
-4. **대기:** M4 남은 자연 완주·한국어/신규3개 언어 사람 검수, M5 물리 모니터·와이드 육안/청취, DN MOD-2~4 결과 대조, 원본 알려진 버그14건의 재현 자료. 새 근거 없이 완료 처리하지 않는다.
+3. **이후 LAN:** 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)과 접속 인계 마감(EL-9c3c4c·EL-9e1c2c4c)을 닫는다. EL-9f 행별 판정·EL-9g 실물 검증(g1 사용자 확인·g2 CPP 교차·복구 자료 C++ 교차)은 각 소비자와 함께 진행한다.
+4. **후속:** EL-5a1b 종료 지연 감사, EL-8 남은 편집 확인(새 맵 조작 b4d·편집 중 건설 b3b2·결과 Fort 안내 배치 b3a2f; Yes 복귀는 위 EL-9e3c, LAN 기록 정리는 E1870 완료) → EL-6 → EL-7 → EL-10 → EL-11c/d → EL-13. 보안 EL-12는 단계마다 확인한다. 2026-12-11 사용자 결정으로 등록한 Electron 실제 창 싱글플레이 승리·진행 저장 확인 [EL-SPV-1](#el-single-play-check)은 이 후속 묶음 맨 앞에서 한다(LAN 마감을 기다리지 않음).
+5. **대기:** M4 남은 자연 완주·한국어/신규3개 언어 사람 검수, M5 물리 모니터·와이드 육안/청취, DN MOD-2~4 결과 대조, 원본 알려진 버그14건의 재현 자료. 새 근거 없이 완료 처리하지 않는다.
 
 **재개 시 유지할 조건**
 
@@ -156,9 +160,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 <a id="long-press-right-click"></a>
 
-### 0.10 사용자 추가 요구 — 길게 눌러 오른쪽 클릭(WB-LPRC-1~4·EL-LPRC-1~2, 2026-12-06 등록·선행 CP 완료·미착수)
+### 0.10 사용자 추가 요구 — 길게 눌러 오른쪽 클릭(WB-LPRC-1~4·EL-LPRC-1~2, 2026-12-06 등록·선행 CP 완료·2026-12-11 사용자 결정으로 바로 다음 작업)
 
-**2026-12-06 사용자 요청(네 판본 공통).** 오른쪽 버튼을 쓸 수 없는 환경(터치스크린, 제스처 지원 브라우저 등)을 위해 왼쪽 버튼을 오래 누르면 오른쪽 버튼과 똑같이 처리한다. 기본 켜짐, 기준 기본1.5초·0.5초 단위1.0~3.0초이며 설정은 메인 메뉴 Options에만 둔다(게임 중 Options 제외). 대상은 ① 월드(편집 포함, elecpj는 메타맵도) 객체 ② UI 오른쪽 클릭(버튼 도움말·생산 메뉴 아이콘 정보 등)이다. ③ 조각을 든 상태의 회전은 변환하지 않으며, 그 대체 방안은 사용자가 나중에 결정해 알려 줄 때까지 보류한다(D11, [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)). 오른쪽 대상 위 왼쪽 누름은 판정 동안 보류했다가 뗄 때 실행한다(사용자 수용). 확정값(키 `longPressRightClick`·`longPressRightClickMs`·이동 허용치8논리픽셀 등)과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절에 있다. cpppj가 [CP-LPRC-1~4](LEFT_JOBS.md#long-press-right-click)를1450~1456에 완료해 **선행이 충족**됐다(CP-LPRC-5는 D11 보류). 웹/Electron 착수 시점은 사용자 지시를 따른다. 공유 소스를 바꾸므로 webpj·elecpj 양쪽 검사를 통과해야 한다.
+**2026-12-06 사용자 요청(네 판본 공통).** 오른쪽 버튼을 쓸 수 없는 환경(터치스크린, 제스처 지원 브라우저 등)을 위해 왼쪽 버튼을 오래 누르면 오른쪽 버튼과 똑같이 처리한다. 기본 켜짐, 기준 기본1.5초·0.5초 단위1.0~3.0초이며 설정은 메인 메뉴 Options에만 둔다(게임 중 Options 제외). 대상은 ① 월드(편집 포함, elecpj는 메타맵도) 객체 ② UI 오른쪽 클릭(버튼 도움말·생산 메뉴 아이콘 정보 등)이다. ③ 조각을 든 상태의 회전은 변환하지 않으며, 그 대체 방안은 사용자가 나중에 결정해 알려 줄 때까지 보류한다(D11, [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)). 오른쪽 대상 위 왼쪽 누름은 판정 동안 보류했다가 뗄 때 실행한다(사용자 수용). 확정값(키 `longPressRightClick`·`longPressRightClickMs`·이동 허용치8논리픽셀 등)과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절에 있다. cpppj가 [CP-LPRC-1~4](LEFT_JOBS.md#long-press-right-click)를1450~1456에 완료해 **선행이 충족**됐다(CP-LPRC-5는 D11 보류). **2026-12-11 사용자 결정으로 웹/Electron의 바로 다음 작업이다**(순서는 [0.1 다음 작업 1](#next)). 공유 소스를 바꾸므로 webpj·elecpj 양쪽 검사를 통과해야 한다.
 
 - **웹 현황(2026-12-11 재확인).** 길게 누르기·터치 전용 처리는 아직 없다(`git grep -i longpress -- webpj elecpj` 0건). 입력은 Pointer Events만 쓰며 대응 위치는 [공통 계약 3절](docs/long-press-right-click-20261206.md) webpj·elecpj 열(줄 번호는 등록 시점)에 있다. CP1451(`b72689dfc`)이 `webpj/www/data`의 일·독·프·서 `xlat`에 라벨7키를 미리 넣었으나(웹 코드 미사용) 한국어 `webpj/translations/xlat.korean`에는 없다.
 
@@ -517,7 +521,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
           - 완료: EL-8b3a2d 다른 Fort 이어 설치(E1627~E1628; 같은 실제 Client/Session·Player 재설치와 중복 없는 HUD/완료 공개, 자연 UI의 희귀 Tell 재현과는 구분) · EL-8b3a2e Guide 요청·제목42(E1629~E1631; 현재 Guide 소유권/State7·실제 제목42, 영상 자체는 D-EL-2 제외) · EL-8b3a2c 결과 음악/잠금·결과별 저장 파일 삭제(EL-8b3a2c1 E1626: 같은 Client의 cleanup·기한 뒤 복귀·새 전투 인계·사용자 checkpoint 삭제 · EL-8b3a2c2 E1870: LAN 복구 거래·별도 기록 삭제를 `deleteLanRecoveryCheckpoint` 거래로 묶어 Native/기록 함께 삭제·Native가 남으면 기록 보존, 2026-12-09 정리에서 `[x]` 전환; 출하 렌더러의 거래 활성화는 EL-9e3c1e에서 E1888~E1890 완료). [이어 설치](docs/elecpj-editor-continuation-1628-20261203.md) · [Guide](docs/elecpj-guide-product-1630-20261203.md) · [제목42](docs/elecpj-native-title-1631-20261203.md) · [결과 음악](docs/elecpj-native-result-music-1626-20261203.md) · [삭제 거래](docs/elecpj-saved-state-delete-transaction-1870-20261209.md)
           - [ ] EL-8b3a2b 최근 저장 질문/재접속 — 실제 사용자 reader/번역/서식/창과 명령을 연결한다. Yes 재접속은 LAN 복구 부모가 필요하다.
             - [ ] EL-8b3a2b2 질문 UI/Yes 재접속 — 실제 번역/서식/동일 Html 창을 붙이고 LAN 복구 부모를 연결한다.
-              - [ ] EL-8b3a2b2c Yes 재접속 — 같은 실제 LAN 복구 부모와 다음 상태/전송을 연결한다. 완료 기준: 실제 Yes 선택 뒤 복구 상태·전송 진입 검사(EL-9e 선행). 진행: E1898이 시작 질문 HTML Yes를 일반 StateReconnect와 같은 입력 큐 caller에 연결했고 저장 없음 거절 안내까지 확인했다. 저장 있는 Yes 뒤 복구 진입 검사와 실제 창(EL-9e3c2)이 남았다.
+              - [ ] EL-8b3a2b2c Yes 재접속 — 같은 실제 LAN 복구 부모와 다음 상태/전송을 연결한다. 완료 기준: 실제 Yes 선택 뒤 복구 상태·전송 진입 검사(EL-9e 선행). 진행: E1898이 시작 질문 HTML Yes를 일반 StateReconnect와 같은 입력 큐 caller에 연결했고 저장 없음 거절 안내까지 확인했다. 저장 있는 Yes 뒤 복구 진입 검사와 실제 창(EL-9e3c2)이 남았다. **2026-12-11 사용자 결정: 별도 Node 검사 단위를 두지 않고 EL-9e3c2 실제 두 창 검사(a·b)에서 함께 닫는다.**
           - [ ] EL-8b3a2f 결과 Fort 안내 인라인 배치(E1899 발견) — 실제 복구 실패 Return 뒤 새 State6 안내의 `MoveDialog,br` 스크립트가 미연결 진단을 낸다. 기존 실제 대화상자 이동 입력/배치에 연결하고 State6 안내 배치를 확인한다. g2b의 상태/저장/World 정리 성공을 이 시각 배치 완료로 세지 않는다.
       - [ ] EL-8b3b 편집 입력 — 편집 모드·팔레트·입력 큐 연결. 완료 기준: 같은 Session의 편집 입력 처리 검사.
         - 연결됨: 같은 World 입력/커서·팔레트 후처리(E1583)·메뉴막대 명령(E1590)·DelStateFile 같은 큐(E1594)·일반/Ctrl 좌클릭(E1598)·우클릭 객체 메뉴(E1599), 완료 EL-8b3b1 객체 취득·이동·배치(E1608~E1609; 실제 F8 취득/배치와 Save as 재열기 보존, [입력](docs/elecpj-editor-object-input-1609-20261202.md)).
@@ -687,12 +691,17 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - 완료: EL-13b elecpj README 현행화(E1722, 2026-12-05; 실제 `main/`·preload API·`src/*`·tools와 package 명령을 대조해 폴더 구조·빌드 명령·기능 경계 갱신, 현재 단계 줄은 이후 단위·README 최신화 때 갱신). [README](elecpj/README.md)
   - [ ] EL-13a 실행 파일·도구 사용법 — Netstorm.exe 외 실행 파일 유무(로컬 서버는 내장)와 `elecpj/tools` 검사 도구 사용법. 완료 기준: 사용법 문서.
   - [ ] EL-13c 기술 도움말 — host 판정의 TechnicalHelp2를 앱 내부 기술 정보/도움말로 대체. 완료 기준: 기능과 검사.
-- **사용자 추가 요구 EL-LPRC-1~2(2026-12-06 등록, 상위 수에 세지 않음).** 체크와 완료 기준은 [0.10](#long-press-right-click)에 있다. 웹 공유 입력 변환(WB-LPRC-2) 위에서 `options.cfg` 교차 호환과 편집기·메타맵 경로를 확인한다.
+<a id="el-single-play-check"></a>
+- [ ] **EL-SPV-1 Electron 실제 창 싱글플레이 승리·진행 저장 확인(2026-12-11 사용자 결정 등록, 상위 수에 세지 않음).** 게임 코어는 웹 L2·L3 판정을 공유하지만 elecpj 단위 문서는 모두 승리를 재현하지 않았고, 승리 뒤 진행이 Electron 파일 저장소(`Saves/`)에 기록되고 재실행 뒤 유지되는지 확인한 기록이 없다(E1905 뒤 정리에서 발견). 승리 자동 재현은 0.1 ‘재개 시 유지할 조건’의 허용 범위(캠페인1-1~1-5·스커미시, 아군 AI)를 따르고 배포 게임의 기본 자금·규칙은 바꾸지 않는다. 완료 기준: 아래 a·b의 실제 창 관측 기록(별도 창 실행 확인 규칙).
+  - [ ] EL-SPV-1a 개발 실행본 — 웹 아군 AI 지원 경로(E1494~E1499, [지원 조건](docs/webpj-supported-autoplay-pause-20261129.md))를 Electron 실제 창 검사에 연결해 캠페인1-1을 자연 승리시키고, 완료 창 → `Saves/` 진행 기록 파일 → 앱 재실행 뒤 다음 미션 해제를 확인한다. 완료 기준: 실제 창 관측 기록과 진행 파일 내용 대조.
+  - [ ] EL-SPV-1b 배포 x64 압축 해제본 — 새 x64 ZIP 압축 해제본에서 a와 같은 기준(종료 지연은 EL-5a1b 조건). 완료 기준: 실제 창 관측 기록.
+- **사용자 추가 요구 EL-LPRC-1~2(2026-12-06 등록, 상위 수에 세지 않음, 2026-12-11 사용자 결정으로 바로 다음 작업).** 체크와 완료 기준은 [0.10](#long-press-right-click)에 있다. 웹 공유 입력 변환(WB-LPRC-2) 위에서 `options.cfg` 교차 호환과 편집기·메타맵 경로를 확인한다.
 
 <a id="el-decisions"></a>
 
 ### 7.5 사용자 결정과 남은 대기
 
+- **2026-12-11 사용자 결정 3건(E1905 뒤 정리 보고에 대한 답).** ① Electron 실제 창 싱글플레이 승리·진행 저장 확인을 [EL-SPV-1](#el-single-play-check)로 등록한다. ② EL-8b3a2b2c(저장 있는 Yes 복귀)는 별도 Node 검사 단위 없이 EL-9e3c2 실제 두 창 검사와 함께 닫는다. ③ 길게 눌러 오른쪽 클릭 WB-LPRC-1~3·EL-LPRC-1~2를 바로 다음 작업으로 한다([0.1 다음 작업 1](#next), WB-LPRC-4는 D11 보류 유지).
 - **D-EL-6 확정: LAN 서버 UDP는 첫 bind부터 공유한다.** Electron E1721 정책을 유지했고 사용자 결정에 따라 CPP도 CP1446~1447에서 같게 고쳤다. 남은 것은 수정된 양쪽 실행본의 교차 실물 검사(EL-9g2)다. [완료 근거](docs/exe/cpp-lan-udp-reuse-1447-20261205.md)
 - **D-EL-7 확정(2026-12-04 사용자 결정): `UberReconnect.inc`를 elecpj 대응표에 추가했다**(`port-map-seed.mjs`의 `WEB_SPLIT_UNITS`, `[web-split]`, mp todo). LAN 재접속 분기는 EL-9e3에서 함수별로 판정한다.
 - **EL-10b7 완료 기준 확정(2026-12-04 사용자 확인):** 공식 존 서버 대신 로컬 서버로 재현 경로를 정하고, "해당 없음" 판정 기록도 완료로 인정한다.
