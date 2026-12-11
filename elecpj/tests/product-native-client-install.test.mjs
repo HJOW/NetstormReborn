@@ -9,6 +9,7 @@ import { GameData, ARCHIVE_PATH, SETUP_PATH } from '../../webpj/www/assets/game-
 import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs';
 import { readData } from '../../webpj/tests/helpers.mjs';
 import { buildProductConstructionDevices } from '../../webpj/www/core/product-client-construction-devices.js';
+import { RawCampaignSessionOwners } from '../../webpj/www/core/raw-campaign-session-owners.js';
 import {
     buildProductNativeClientDevices,
     tryInstallProductNativeClientDevices,
@@ -42,7 +43,8 @@ test('제품 건설 장치는 현재 설정·시계·화면·생산 및 Tell을 
         assert.equal(devices.configInt('장치없는검사설정', 17), 17);
         app._gameData.set('theammode', 7); assert.equal(devices.themeMode(), 7);
         app._gameData.set('theammode', 3); assert.equal(devices.themeMode(), 3);
-        assert.equal(devices.wallSeconds(), app._gameClock.wallSeconds());
+        const before = app._gameClock.wallSeconds(), observed = devices.wallSeconds(), after = app._gameClock.wallSeconds();
+        assert.ok(before <= observed && observed <= after);
         assert.throws(() => devices.refresh(), /Renderer 미연결/);
         app._clientRenderer = { invalidateAll: () => calls.push('redraw') }; devices.refresh();
         assert.throws(() => devices.refreshProduction(), /Gump 미연결/);
@@ -89,6 +91,28 @@ test('Native 제품은 같은 장기 건설 owner를 준비하고 최종 Client 
     assert.throws(() => owner.currentBody(), /미구성/); assert.equal(owner.vortexAscend().pool, storage.pool);
     app._root = { ownerDocument: { title: '' }, style: {} }; app.destroy();
     assert.equal(devices.ready(), false); assert.equal(app._clientConstruction, null); assert.equal(app._clientConstructionDevices, null);
+});
+
+test('Native 제품 Session은 같은 장기 건설 상태를 빌리고 다른 owner는 거부한다', () => {
+    const app = makeApp({ nativeClientDevices: true }); app._canMultiplayer = () => true;
+    const storage = initStorage(app), construction = app._clientConstruction, services = app._campaignSharedServices();
+    assert.equal(services.constructionGlobals, construction); assert.equal(services.missionOptions, app._clientGameplay.battleOptionsOwner());
+    app._clientConstruction = null; assert.throws(() => app._campaignSharedServices(), /같은 Native 건설 owner/); app._clientConstruction = construction;
+    const o = new RawCampaignSessionOwners(game, app._gameData.files, 'NativeSharedConstruction', services);
+    try {
+        assert.equal(o.finishState, construction.finishOwnerState()); assert.equal(o.randomPlacement, construction.randomPlacementState());
+        assert.equal(o.paint, construction.regionPaintState()); assert.equal(o.votes, construction.regionVoteState());
+        assert.equal(o.gemRewardState, construction.gemState()); assert.equal(o.constructionExcludedTypes, construction.excludedTypes());
+        o.finishState.special = true; o.gemRewardState.buriedType = 111; o.constructionExcludedTypes.entries = [0]; o.constructionExcludedTypes.append(17);
+        assert.equal(construction.finishOwnerState().special, true); assert.equal(construction.gemState().buriedType, 111); assert.deepEqual(construction.excludedTypes().items(), [17]);
+    } finally { o.dispose(); }
+    assert.equal(storage.borrowed, false);
+    const next = new RawCampaignSessionOwners(game, app._gameData.files, 'NativeSharedNext', services);
+    try { assert.equal(next.finishState, construction.finishOwnerState()); assert.equal(next.finishState.special, true); assert.deepEqual(next.constructionExcludedTypes.items(), [17]); }
+    finally { next.dispose(); }
+    assert.throws(() => new RawCampaignSessionOwners(game, app._gameData.files, 'OtherConstruction', { ...services, constructionGlobals: {} }), /같은 Native 건설 전역/);
+    assert.throws(() => new RawCampaignSessionOwners(game, app._gameData.files, 'OtherOptions', { ...services, missionOptions: new Uint8Array(87) }), /같은 Native 건설 전역/);
+    assert.equal(storage.borrowed, false); storage.dispose();
 });
 
 test('LAN 제품에서 선택 플래그가 켜지면 설치하고 두 번째 시도는 이미 설치됨으로 둔다', () => {

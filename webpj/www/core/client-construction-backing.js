@@ -373,6 +373,11 @@ export class ClientConstructionBodyOwner {
 
     // Session의 물리·게임·옵션이 모두 같은 실제 장기 owner인지 확인한다.
     matchesClient(storage, gameplay, options) { return this.#storage === storage && this.#gameplay === gameplay && gameplay.battleOptionsOwner() === options; }
+    // Session이 같은 SP·Player·난수·redraw owner까지 빌리는지 확인한다.
+    matchesBoundClient(storage, gameplay, sp, players, options, random, kencloud) {
+        if (!this.matchesClient(storage, gameplay, options) || this.#random !== random || this.#kencloud !== kencloud) return false;
+        const owners = this.#backing.owners(); return owners.sp === sp && owners.players === players;
+    }
     // 최초 장치 설치 시 같은 장기 물리인지 확인한다.
     matchesStorage(storage) { return this.#storage === storage; }
 

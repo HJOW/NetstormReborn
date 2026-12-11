@@ -10,6 +10,7 @@ import { ClientChatWindowGlobals } from './client-chat-window-globals.js';
 import { ClientConnectionActivityGlobals } from './client-connection-activity-globals.js';
 import { ClientCoreDataGlobals } from './client-core-data-globals.js';
 import { ClientGameplayGlobals } from './client-gameplay-globals.js';
+import { ClientConstructionBodyOwner } from './client-construction-backing.js';
 import { ClientLocalStateGlobals } from './client-local-state-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { FortTypeConversionStorage } from './fort-type-conversion-storage.js';
@@ -391,11 +392,20 @@ export class RawCampaignSessionOwners {
             });
             this.alliances = this.playerRecords.alliances(); this.battleOptions = input.missionOptions ?? new Uint8Array(87);
             if (!(this.battleOptions instanceof Uint8Array) || this.battleOptions.length !== 87) throw new TypeError('Session의 실제 옵션87BYTE 필요');
+            const construction = input.constructionGlobals ?? null;
+            if (construction && (!(construction instanceof ClientConstructionBodyOwner) || !this.world.storage.usesNativeTransmissionDevices()
+                || !construction.matchesBoundClient(this.world.storage, this.gameplayGlobals, input.spGlobals, this.playerRecords, this.battleOptions, this.randomGlobals, input.kencloudGlobals))) {
+                throw new TypeError('Session의 같은 Native 건설 전역 owner 필요');
+            }
+            if (construction) {
+                this.paint = construction.regionPaintState(); this.votes = construction.regionVoteState();
+                this.gemRewardState = construction.gemState(); this.constructionExcludedTypes = construction.excludedTypes();
+            }
             this.hiddenPlayers = this.battleOptions.subarray(0x3e, 0x3e + 9); this.participationState = new PlayerParticipationState();
             this.aiMemory = new RawAiBrainMemory(0x20000000, (bytes) => {
                 if (typeof this.services.ai?.allocationBytes !== 'function') throw new Error('실제 Session AI 할당 입력 바이트 미연결'); this.services.ai.allocationBytes(bytes);
             });
-            this.priestState = new RawPriestWorldState({ priest: aux }); this.finishState = createFortFinishOwnerState();
+            this.priestState = new RawPriestWorldState({ priest: aux }); this.finishState = construction ? construction.finishOwnerState() : createFortFinishOwnerState();
             this.objectState = createFortObjectLoadStateFromGlobals(this.templateStorage.serializationGlobals);
             this.seed = new GameRandomSeed(this.randomGlobals, input.unixSeconds);
             if (!input.soundNames) throw new TypeError('세션의 실제 SoundList 누락'); this.soundNames = input.soundNames;
@@ -407,6 +417,7 @@ export class RawCampaignSessionOwners {
             // Residence 잔여 프레임도 World/Contents/Login과 같은005c85d4 복구 상자를 통지 뒤에 조회한다.
             this.state.assetState.sharedSavedGame = this.localStateGlobals.savedGame();
             Object.assign(this, createCampaignTerrainState());
+            if (construction) this.randomPlacement = construction.randomPlacementState();
             Object.assign(this, createCampaignTutorialRoles());
             Object.assign(this, createCampaignAiState());
             Object.assign(this, createCampaignCursorTables(this));
