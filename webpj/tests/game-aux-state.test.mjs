@@ -40,6 +40,22 @@ test('Session tutorial 역할: 보호 PE의15주소·기본 사제 기술과 인
     assert.notEqual(roles.tutorialTypes, other.tutorialTypes); assert.equal(other.tutorialTypes.get(0x541258), 128); assert.equal(other.tutorialArcherType, 71);
 });
 
+// 건설 패턴의 두 현재 TYPE은 보호 PE와 같고 월드 대여·초기화에도 같은 Client에서 유지된다.
+test('GameAuxState: 건설 패턴 두 TYPE의 원본 값과 장기 수명', () => {
+    const gameplay = new ClientGameplayGlobals(), aux = gameplay.gameAux(), other = new GameAuxState();
+    assert.deepEqual([aux.puzzlePieceType, aux.windBlockerType], [107, 142]);
+    if (fs.existsSync(ORIGINAL_EXE)) {
+        const bytes = fs.readFileSync(ORIGINAL_EXE); assert.equal(sha256(bytes), ORIGINAL_EXE_SHA256);
+        const read = peReader(bytes); assert.equal(read(0x00541204, 4).bytes.readUInt32LE(0), aux.puzzlePieceType);
+        assert.equal(read(0x00541290, 4).bytes.readUInt32LE(0), aux.windBlockerType);
+    }
+    aux.puzzlePieceType = 106; aux.windBlockerType = 141;
+    const general = gameplay.acquire(); general.release(); const prepared = gameplay.acquirePrepared(); prepared.release(); aux.resetForGeneralWorld();
+    assert.equal(gameplay.gameAux(), aux); assert.deepEqual([aux.puzzlePieceType, aux.windBlockerType], [106, 141]);
+    assert.deepEqual([other.puzzlePieceType, other.windBlockerType], [107, 142]);
+    assert.throws(() => { aux.puzzlePieceType = -1; }, RangeError); assert.throws(() => { aux.windBlockerType = 0x100000000; }, RangeError);
+});
+
 // 실제 로컬 건설이 매번 읽는 생성자4BYTE는 PE 초기값과 같고 일반 월드 reset으로 바뀌지 않는다. (WB04-E569)
 test('GameAuxState: 건설 요청의 현재 헤더/WORD는 보호 PE와 같고 장기 물리를 유지한다', () => {
     const aux = new GameAuxState(); const header = aux.constructionRequestHeader; assert.deepEqual([...header], [0x3e, 1]); assert.equal(aux.constructionRequestLength, 25);
@@ -205,7 +221,7 @@ test('GameAuxState: 초기값이 원본10.78 PE 의 .data/BSS 와 같다', (t) =
     }
     assert.deepEqual(mismatches, []);
     // 현재 건설 재시도 사건(005326c4)을 포함한 필드100개와 장식4칸이다. 각 초기값은 위에서 실제 PE와 대조한다. (WB04-E1824)
-    assert.deepEqual([GAME_AUX_FIELDS.length, WORLD_DECORATION_FIELDS.length], [100, 4]);
+    assert.deepEqual([GAME_AUX_FIELDS.length, WORLD_DECORATION_FIELDS.length], [102, 4]);
 });
 
 // 전투 종료 대기 BYTE는 일반 월드 초기화로 지우지 않으며 원본 폭만 허용한다.
@@ -225,7 +241,7 @@ test('GameAuxState: TYPE 번호가 웹 타입 표의 이름과 맞는다', () =>
     const nameOf = (number) => (number >= FIRST_ASSET_TYPE_NUMBER ? TYPE_LOAD_ORDER[number - FIRST_ASSET_TYPE_NUMBER] : number >= 10 ? PROCESS_TYPE_NAMES[number - 10] : builtin[number]);
     const typed = [...GAME_AUX_FIELDS.filter((field) => field.typeName !== null).map((field) => [field.name, field.initial, field.typeName]),
         ...WORLD_DECORATION_FIELDS.map((field) => [`decoration@${field.address.toString(16)}`, field.initial, field.typeName])];
-    assert.equal(typed.length, 59);
+    assert.equal(typed.length, 61);
     for (const [name, number, typeName] of typed) assert.equal(nameOf(number), typeName, `${name}=${number}`);
     assert.equal(new GameAuxState().processTypeEnd, 10 + PROCESS_TYPE_NAMES.length);
 });

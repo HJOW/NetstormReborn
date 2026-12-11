@@ -121,6 +121,9 @@ export const GAME_AUX_FIELDS = Object.freeze([
     ['developerScatterRow', 0x005326d8, 'i32', 3, null, '개발자 객체 분산 생성의 현재 행 번호'],
     ['rainCannonType', 0x0054125c, 'u32', 129, 'rainCannon', '아이스 캐논의 현재 원문 역할 TYPE'],
     ['thunderCannonType', 0x00541264, 'u32', 131, 'thunderCannon', '썬더 캐논의 현재 역할 TYPE'],
+    // 건설 패턴과 간헐천 범위가 Session 없이 공유하는 현재 원본 TYPE이다.
+    ['puzzlePieceType', 0x00541204, 'u32', 107, 'puzzlePiece', '현재 퍼즐 조각 TYPE'],
+    ['windBlockerType', 0x00541290, 'u32', 142, 'windBlocker', '현재 윈드 배리어 TYPE'],
     ['processFormType', 0x00541078, 'u32', 2, 'ProcessForm', '공통 Process 부모 Create/Take TYPE'],
     ['dependFormType', 0x00541074, 'u32', 1, 'DependForm', '감시 쌍 Create 와 검색 TYPE'],
     // 아래 세 칸은 공통 Form 층·contained 해제가 호출마다 읽는 종속 전역이다(squid-forms.js squidFormGlobals). (2026-11-06 WB04-D3 추가)
