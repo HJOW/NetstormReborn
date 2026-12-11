@@ -174,11 +174,13 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
     try {
         await prepareThreeInitial(host, scenes);
         const oldPeerWorld = peer.app._campaignWorld, oldRemoteWorld = remote.app._campaignWorld; // 실제 교체와 유지 여부를 조회한다.
+        const battleSeed = 0x12345678; // 기본 0과 구별되는 실제 전투 seed 입력이며 성공 신호를 쓰지 않는다.
+        peer.app._clientGameplay.gameAux().storeResourcePoolBits(battleSeed);
         const beforeFundsAndClock = survivors.map(threeBattleFundsAndClock); // 실제 사용자별 SP 전체와 게임 시각을 보관한다.
         const terrainCaches = survivors.map(side => side.app._clientGameplay.terrainStamp().variants); // 각 실제 Client의 장기99개 프레임 캐시다.
         for (const cache of terrainCaches) assert.ok(cache instanceof Int32Array && cache.length === 99); // 생성된 실제 캐시만 비교한다.
         const terrainValues = terrainCaches.map(cache => cache.slice()); // 재생성 뒤 동일 내용인지 확인할 사본이다.
-        const sent = [], received = []; let watchedSession = null; // 실제 동기화 writer와 배송의 완료만 기록한다.
+        const sent = [], received = [], beginSeeds = []; let watchedSession = null; // 실제 동기화 writer와 배송의 완료만 기록한다.
         const surface = oldPeerWorld.session().world(), sync = surface.synchronizePeer.bind(surface);
         surface.synchronizePeer = owner => { // 같은 writer가 반환한 압축 객체 SID를 원래 순서대로 보관한다.
             const writer = surface.storage.transmission, write = writer.write.bind(writer), ids = [];
@@ -190,6 +192,8 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
             if (session === watchedSession) return;
             watchedSession = session; const receive = session.receiveFixedGameplayPacket.bind(session);
             session.receiveFixedGameplayPacket = (entry, packet) => { const result = receive(entry, packet); if (entry === 0x00434080) received.push(new DataView(packet.buffer, packet.byteOffset, packet.byteLength).getUint16(4, true)); return result; };
+            const login = session.receiveFixedLoginPacket.bind(session); // 실제 LoginBegin의 패킷과 원본 본문을 그대로 쓴다.
+            session.receiveFixedLoginPacket = (entry, sender, connection, packet) => { const result = login(entry, sender, connection, packet); if (entry === 0x004b3b40) beginSeeds.push(new DataView(packet.buffer, packet.byteOffset, packet.byteLength).getUint32(30, true)); return result; };
         };
         for (const side of survivors) side.app._clientConnectionActivity.autoRestart().value = 1; // 제품 자동 재접속 옵션만 켠다.
         await host.finish(); // 실제 호스트 소켓과 제품 Client를 종료한다.
@@ -211,6 +215,9 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         assert.equal(restored, true, JSON.stringify(states));
         assert.equal(peer.app._campaignWorld, oldPeerWorld); assert.notEqual(remote.app._campaignWorld, oldRemoteWorld);
         assert.throws(() => oldRemoteWorld.session(), /반납/); // 교체된 이전 World의 장치는 더 이상 사용할 수 없다.
+        assert.deepEqual(beginSeeds, [battleSeed]); // 실제 LoginBegin +30에 선출된 호스트의 비영 seed가 들어 있다.
+        assert.equal(peer.app._clientGameplay.gameAux().resourcePoolBits, battleSeed);
+        assert.equal(remote.app._clientGameplay.gameAux().resourcePoolBits, battleSeed);
         assert.deepEqual(survivors.map(threeBattleFundsAndClock), beforeFundsAndClock); // 양쪽 Client의 아홉 소유자 SP의 원본 비트와 게임 시각이 유지된다.
         for (const [index, side] of survivors.entries()) { // World 교체 뒤에도 같은 Client 캐시의 객체와 99개 원소가 유지된다.
             const cache = side.app._clientGameplay.terrainStamp().variants;
