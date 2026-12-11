@@ -348,10 +348,15 @@ export class ClientConstructionBodyOwner {
         };
     }
 
+    // World·Player 기록을 조회하지 않고 같은 장기 SP·Player·옵션 owner만 결합한다.
+    bindBacking(sp, players, options) {
+        this.#backing.bind(sp, players, options);
+    }
+
     // 같은 backing만 결합하고 최초 구성 성공 후에만 본체를 공개한다. 실패한 구성은 재시도할 수 있다.
     body(sp, players, options) {
         if (!this.#devices.ready()) throw new Error('장기 건설 본체의 실제 Client 장치 미연결');
-        this.#backing.bind(sp, players, options);
+        this.bindBacking(sp, players, options);
         if (this.#body) return this.#body;
         const storage = this.#storage, metadata = storage.placementAssets;
         const runtime = { ...bindConstructionRuntime(storage), players: () => players.records() };

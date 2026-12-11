@@ -62,6 +62,7 @@ test('선택 플래그가 꺼져 있으면 설치를 건너뛰고 typed 경로�
     try {
         assert.equal(tryInstallProductNativeClientDevices(app, storage), PRODUCT_NATIVE_SKIPPED_FLAG_OFF);
         assert.equal(storage.usesNativeTransmissionDevices(), false);
+        assert.equal(app._clientConstruction, null); assert.equal(app._clientConstructionDevices, null);
         assert.equal(storage.borrowed, false);
         assert.equal(storage.processes.host.findEvent(9, 9), null);
     } finally { storage.dispose(); }
@@ -74,8 +75,20 @@ test('LAN 제공이 없으면 선택 플래그가 켜져도 설치하지 않는�
     try {
         assert.equal(tryInstallProductNativeClientDevices(app, storage), PRODUCT_NATIVE_SKIPPED_LAN_UNAVAILABLE);
         assert.equal(storage.usesNativeTransmissionDevices(), false);
+        assert.equal(app._clientConstruction, null); assert.equal(app._clientConstructionDevices, null);
         assert.equal(storage.processes.host.findEvent(9, 9), null);
     } finally { storage.dispose(); }
+});
+
+test('Native 제품은 같은 장기 건설 owner를 준비하고 최종 Client 종료에 장치를 반납한다', () => {
+    const app = makeApp({ nativeClientDevices: true }); app._canMultiplayer = () => true;
+    const seed = app._clientRandom.game.state, players = app._clientPlayers.records(), storage = initStorage(app);
+    const owner = app._clientConstruction, devices = app._clientConstructionDevices;
+    assert.ok(owner && devices?.ready()); assert.equal(owner.matchesClient(storage, app._clientGameplay, app._clientGameplay.battleOptionsOwner()), true);
+    assert.equal(owner.random(), app._clientRandom); assert.equal(app._clientRandom.game.state, seed); assert.equal(app._clientPlayers.records(), players);
+    assert.throws(() => owner.currentBody(), /미구성/); assert.equal(owner.vortexAscend().pool, storage.pool);
+    app._root = { ownerDocument: { title: '' }, style: {} }; app.destroy();
+    assert.equal(devices.ready(), false); assert.equal(app._clientConstruction, null); assert.equal(app._clientConstructionDevices, null);
 });
 
 test('LAN 제품에서 선택 플래그가 켜지면 설치하고 두 번째 시도는 이미 설치됨으로 둔다', () => {

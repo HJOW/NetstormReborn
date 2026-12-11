@@ -168,6 +168,9 @@ import { CampaignSessionAssets } from './core/raw-campaign-session-owners.js';
 import { PriestPlacementAssets } from './core/priest-placement-assets.js';
 import { RawSurfaceStorage } from './core/raw-surface-storage.js';
 import { tryInstallProductNativeClientDevices } from './core/product-native-client-devices.js'; // 제품 최초 설치(Native 24종)의 실제 앱 장치 결선이다. 선택 플래그가 꺼져 있거나 LAN 제공이 없으면 typed 경로를 유지한다. (2026-12-09 WB04-E1839)
+import { ClientConstructionBodyOwner, ClientConstructionDevices } from './core/client-construction-backing.js';
+import { RawCampaignConstructionState } from './core/raw-campaign-construction-bindings.js';
+import { buildProductConstructionDevices } from './core/product-client-construction-devices.js';
 import { Kernel } from './core/kernel.js';
 import { bindClientKernelDiagnostics, ClientTraceGlobals, logClientDisplayAssertion, traceClientObject, writeClientDiagnosticLog } from './core/client-diagnostics.js';
 import { ClientTimeSource } from './core/client-time-source.js';
@@ -731,6 +734,8 @@ export class Netstorm {
         this._clientSubscriber = null; this._clientGameplay = null; this._clientCoreData = null; this._clientPlayers = null; this._clientTemplates = null;
         // 자산 적재 뒤 구성해 Session보다 오래 유지하는 월드 물리와 Kernel이다.
         this._gameAssets = null; this._surfaceStorage = null; this._clientKernel = null; this._clientTrace = null; this._clientProductionGlobals = null; this._campaignProduction = null;
+        // Native Client의 장기 건설 owner와 현재 제품 장치는 World보다 오래 산다.
+        this._clientConstruction = null; this._clientConstructionDevices = null;
         // 커널이 소유한 번개 팔레트 프로세스(TYPE 55)의 PID 목록이다. 소멸 콜백에서 제거하며 세션 종료 전 정리한다. (2026-11-24 WB04-E1329)
         this._thunderProcesses = [];
         // 현재 Client 루트에 소유한 추가 튜토리얼 안내다. State 정리와 루트 반납 전에 자기 노드만 지운다.
@@ -1125,6 +1130,13 @@ export class Netstorm {
         storage.enablePatchDestroyDiagnostics();
         storage.bindGraphClock(() => clock.gameSeconds()); bindClientKernelDiagnostics(kernel, storage, (line) => console.info(line));
         this._gameAssets = game; this._surfaceStorage = storage; this._clientKernel = kernel;
+        if (storage.usesNativeTransmissionDevices()) {
+            const devices = new ClientConstructionDevices(storage); devices.bind(buildProductConstructionDevices(this));
+            const construction = new ClientConstructionBodyOwner(storage, gameplay, new RawCampaignConstructionState(), devices, {}, this._clientTrace.buildReplay);
+            construction.bindBacking(this._clientSp, this._clientPlayers, gameplay.battleOptionsOwner());
+            construction.bindRandom(this._clientRandom); construction.bindRegionContext(this._clientKencloud);
+            this._clientConstructionDevices = devices; this._clientConstruction = construction;
+        }
     }
 
     // 실제 fortPal 자산을 적용해 논리 색을 캡처한 뒤 창 모드 DIB와 출력 장치를 준비한다.
@@ -2649,6 +2661,7 @@ export class Netstorm {
         this._clientGump?.dispose(); this._clientGump = null;
         this._clientConnections?.shutdownDevices();
         this._clientKencloud = null; this._clientHtml = null; this._clientConnections = null; this._clientConnectionActivity = null;
+        this._clientConstructionDevices?.release(); this._clientConstructionDevices = null; this._clientConstruction = null;
         this._surfaceStorage?.dispose();
         this._clientSoundDevice?.dispose(); this._clientSoundDevice = null; this._clientSoundPlayer = null; this._clientSoundState = null; this._clientSoundPrepare = null;
         this._gameClock = null; this._modTimeSource = null; this._clientClockPreparing = false; this._clientLocal = null; this._clientNsInfo = null; this._clientHelpPopup = null; this._hiddenGamePause = false; this._clientSoundNames = null;
