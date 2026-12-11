@@ -118,11 +118,11 @@ test('월드 사제·거주 구역: 우클릭과 마우스·터치 길게 누르
   expect(errors).toEqual([]); await cdp.detach();
 });
 
-// 별도 사제 훈련 미션의 실제 유닛·제네레이터·다리도 같은 물리 입력 경로를 쓴다.
-test('월드 유닛·제네레이터·다리: 우클릭과 마우스·터치 길게 누르기의 메뉴가 같다', async ({ page, context }) => {
+// 별도 사제 훈련 미션의 실제 유닛·제네레이터·다리·에지 팜도 같은 물리 입력 경로를 쓴다.
+test('월드 유닛·제네레이터·다리·에지 팜: 세 실제 입력의 메뉴가 같다', async ({ page, context }) => {
   test.setTimeout(300000); const errors = []; page.on('pageerror', error => errors.push(error.message));
   await startMission(page, 'bc5walkers76'); const cdp = await context.newCDPSession(page);
-  for (const name of ['windWalker', 'windBattery', 'bridge']) { // 실제 Fort가 제공하는 세 객체다.
+  for (const name of ['windWalker', 'windBattery', 'bridge', 'edgeFarm']) { // 실제 Fort와 지형이 생성한 객체다.
     const point = await findVisibleTarget(page, name);
     expect(point, name).toBeTruthy(); await compareTarget(page, cdp, point, name);
   }
