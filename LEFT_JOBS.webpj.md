@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-12 E1989 완료.** 실제 CPP와 Electron의 일반·빈 LAN·MOD LAN 기록을 양방향으로 읽고 Native·캡슐 전체와 다섯 차단 사례를 비교했다([근거](docs/elecpj-recovery-record-cross-1989-20261212.md)). Node26·22 각각 전체 교차 통과·Electron lint 통과. Client의 현재 전투/경로 판정 교차는 남는다.
+
 **2026-12-12 E1988 완료.** CPP와 Electron의 복구 캡슐 네 독립 벡터 바이트·17개 변조·모든 잘린 접두를 같은 입력으로 대조했다([근거](docs/elecpj-recovery-capsule-cross-1988-20261212.md)). Node26·22 각 2/2·CPP 8/8·Electron lint, 새 벡터 추가 전 Electron 전체 3,229/3,229 통과. `.lan`·Client 읽기 교차는 남는다.
 
 **2026-12-12 E1987 완료.** 복구 거절·저장 실패의 실제 오류 로그 누락을 수정하고 CPP 복구 세 파일 쌍을 판정했다([근거](docs/elecpj-lan-recovery-audit-1987-20261212.md)). Node26·22 관련 각 57/57·빌드 후 제품 31/31·CPP 37/37·Electron build/lint/경계/대응표·웹 Node22 전체 7,331/7,331 통과. 실제 두 창·전체 복원은 별도 잔여다.
@@ -162,7 +164,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-12 E1988)
+### 0.1 현재 값 (2026-12-12 E1989)
 
 **추가 완료(E1941):** Native 장기 배치 상태·기준점·목록과 전체 판정기의 소유권을 연결했다. 실제 요청 결선은 후속이다([근거](docs/webpj-construction-placement-owner-1941-20261211.md)).
 
@@ -344,7 +346,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났다. **2026-12-11 사용자 결정으로 길게 눌러 오른쪽 클릭을 바로 다음 작업으로 앞당겼고**(아래 1), i 전체 상태 복원의 남은 세부(아래 2)는 그 뒤에 잇는다.
 
-1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1989, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
+1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1990, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
    1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a1 순수 상태기계(E1908 완료) → 2b1 실제 대상 조회(E1909 완료) → 2a2/2b2 물리 허브·문맥 취소·폴링(E1910 완료, 묶음 B 소비) → 2c 모바일 기본 동작(E1911 완료) → 3a 기존 회귀·기준선(E1912 완료) → 3b1 사제·거주 구역(E1913 완료) → 3b2a 예산·생산 항목(E1914 완료) → 3b2b Chat Helper·입력 회귀(E1915 완료) → 3b2c1 유닛·제네레이터·다리(E1917 완료) → 3b2c2a 신전·워크샾·간헐천(E1918 완료) → 3b2c2b1 제단·비석(E1919 완료) → 3b2c2b2a 에지 팜(E1920 완료) → 3b2c2b2b 스톰 크리스탈(E1921 완료). 남은 판정 필요1행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
    2. **Electron 순서:** EL-LPRC-1 `options.cfg` 교차 호환(E1922), EL-LPRC-2a1 직접 큐(E1923)·2a2 실제 편집 창(E1924) 완료. EL-LPRC-2b 메타맵은 선행(EL-9d3a·WB/EL-CP1456-1)이 남아 아래 2-4 메타 장면 때 닫는다. WB-LPRC-4는 D11 보류를 유지한다.
    3. **정기 회귀:** Electron E1991·Node26 E1990·Node22 E1995. 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
@@ -1066,7 +1068,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
       - [ ] EL-9g2b elecpj 내장 서버 ↔ CPP Netstorm.exe — 같은 두 순서. 완료 기준: 순서별 결과 기록.
       - [ ] EL-9g2c 복구 자료 C++ 교차 — E1860~E1863이 남긴 캡슐 NSLCAP01·`.lan` 기록·읽기 판정의 CPP 교차 실행. 완료 기준: 양방향 읽기/거절 결과 일치.
         - [x] EL-9g2c1 캡슐 네 독립 벡터 전체 바이트·동일 변조/접두 거절을 CPP와 Electron에서 대조한다(E1988; [근거](docs/elecpj-recovery-capsule-cross-1988-20261212.md)).
-        - [ ] EL-9g2c2 `.lan` 기록과 Native 이미지 묶음을 동일 입력으로 CPP·Electron 양방향 대조한다.
+        - [x] EL-9g2c2 실제 CPP와 Electron이 만든 `.lan`·Native 묶음의 양방향 읽기와 차단 사례를 대조한다(E1989; [근거](docs/elecpj-recovery-record-cross-1989-20261212.md)).
         - [ ] EL-9g2c3 Client 읽기·현재 전투 불일치/거절 판정을 동일 입력으로 CPP·Electron 대조한다.
   - **아직 세부 단계에 배정하지 않은 mp todo13행(전체 mp todo39행 중, 2026-12-11 E1905 뒤 재집계에서도 같음; E1871·E1873이 재접속 2행을 판정):** `HtmlZsend`·`HudNsInfoMeta`·`HudPlayerButtonDraw`·`NativeBattleInfoInput`·`NativeBattleInfoMenus`·`NativeCameraRig`·`NativeIslandRig`·`NativeNsInfoInput`·`NativePlayerInfoInput`·`NativeSpring3d`·`RawNsInfoContext.h`·`RawBattleOptionMutation`·`RawBattleOptionText`. 착수 시 실제 호출 관계를 확인해 c~e에 배정한다.
 - [ ] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 완료 기준: 건별 판정·수정 기록.
