@@ -8,10 +8,29 @@ import { HtmlWindowGumpNode } from '../../webpj/www/ui/html-window-gump.js';
 import { displayTextCodec } from '../../webpj/www/assets/display-text.js';
 import { GumpDrawState, GumpPixelTarget, setGumpDrawClip } from '../../webpj/www/render/gump-draw.js';
 import { ProductionMaintenancePanel } from '../../webpj/www/core/raw-production-maintenance.js';
+import { InputCode } from '../../webpj/www/core/input-queue.js';
 // 같은 Client의 현재 등록표/장기 전역을 사용한다. 조립 전후 count는 실제 Root가 발급한다.
 function scene(t) { const cleanups = [], s = netstormEditorClientScene({ after: callback => cleanups.push(callback) }); s.app._campaignProduction = { session: null, panel: new ProductionMaintenancePanel(), maintenance: null, ui: null, worldBound: false }; s.app._createCampaignProductionHud(s.app._campaignProduction); const owner = new ClientLoginWindow(s.app); t.after(() => { owner.dispose(); s.app._campaignProduction.ui.close(); s.app._campaignProduction.hud.close(); for (const cleanup of cleanups) cleanup(); }); return { ...s, owner, root: s.app._clientGump }; }
 // 기존 입력 큐의 순서와 DWORD를 그대로 읽는다.
 function events(queue) { const result = []; while (!queue.empty) result.push(queue.pop(false)); return result; }
+
+test('로그인 표시기의 직접 큐 사건은 길게 누르기로 보류하거나 변환하지 않는다', t => {
+    const { app, owner } = scene(t); events(app._clientInputQueue); app._resetLongPressInput();
+    app._clientNativeInputEnabled = false; owner.show('Waiting.'); const presenter = app._mainMenu.dialog;
+    assert.equal(presenter.pointerDown(120, 140), true);
+    assert.deepEqual(events(app._clientInputQueue), [{ code: InputCode.leftButton, x: 120, y: 140 }]);
+    assert.equal(app._longPress.pending(), false); assert.deepEqual(app._longPress.tick(100000), []);
+    assert.equal(presenter.pointerUp(121, 141), true);
+    assert.deepEqual(events(app._clientInputQueue), [{ code: (InputCode.leftButton | InputCode.release) >>> 0, x: 121, y: 141 }]);
+    assert.equal(app._longPress.active(), false);
+    // 실제 Ctrl만 누른 경우에는 다른 수정 키 없이 그 비트만 전달한다.
+    app._input.keys.add('ControlLeft'); presenter.pointerDown(122, 142); presenter.pointerUp(123, 143);
+    assert.deepEqual(events(app._clientInputQueue), [{ code: InputCode.leftButton | InputCode.control, x: 122, y: 142 }, { code: (InputCode.leftButton | InputCode.control | InputCode.release) >>> 0, x: 123, y: 143 }]);
+    app._input.keys.delete('ControlLeft');
+    // Native DOM 입력이 이미 예약된 경우 표시기는 같은 큐 사건을 다시 넣지 않는다.
+    app._clientNativeInputEnabled = true; presenter.pointerDown(120, 140); presenter.pointerUp(121, 141);
+    assert.deepEqual(events(app._clientInputQueue), []); assert.equal(app._longPress.active(), false);
+});
 
 test('실제 HTML 대기 창은 Native serial·돌 버튼·본문·모달을 만들고 같은 serial을 재사용한다', t => {
     const { app, owner, root } = scene(t), before = root.createState().count, state = app._clientHtml.window;

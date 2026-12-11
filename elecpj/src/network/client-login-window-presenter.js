@@ -36,7 +36,9 @@ export class ClientLoginWindowPresenter {
     // 같은 포인터 위치의 raw 사건을 기존40칸 큐에 보낸다. Native DOM 경로가 이미 예약했으면 중복하지 않는다.
     #button(x, y, released) {
         this.#live(); if (!this.#window.currentToken() && !released) return false;
-        const app = this.#app, poll = app._clientInputPoll; if (!app._clientNativeInputEnabled) queueBrowserMouseEvent(app._clientInputQueue, { button: 0, shiftKey: Boolean(poll.poll(16)), ctrlKey: Boolean(poll.poll(17)), altKey: Boolean(poll.poll(18)) }, { x, y }, released);
+        const app = this.#app, poll = app._clientInputPoll; // 같은 Client 폴링 결과의 해제 비트로 실제 수정 키를 판정한다.
+        const down = key => !(poll.poll(key << InputCode.virtualKeyShift).code & InputCode.release);
+        if (!app._clientNativeInputEnabled) queueBrowserMouseEvent(app._clientInputQueue, { button: 0, shiftKey: down(16), ctrlKey: down(17), altKey: down(18) }, { x, y }, released);
         return true;
     }
     // 메뉴 아래 버튼 대신 Native 모달이 같은 누름/뗌을 받는다. 실제 소비는 Client 입력 프레임까지 지연한다.

@@ -36,6 +36,18 @@ function replaceName(app, text) {
     key(app, 'Enter', 'Enter');
 }
 
+test('편집 이름 창의 직접 큐 사건은 길게 누르기 상태와 독립이다', (t) => {
+    const { app, extensions } = scene(t); app._resetLongPressInput();
+    app._runScriptCommand({ name: 'NewFort', argument: 0 }); extensions['input.frame'](app);
+    const modal = app._mainMenu.dialog, point = modal.controlPoint('Cancel'); assert.ok(point);
+    modal.pointerDown(point.x, point.y);
+    assert.deepEqual(app._clientInputQueue.pop(false), { code: InputCode.leftButton, x: point.x, y: point.y });
+    assert.equal(app._longPress.pending(), false); assert.deepEqual(app._longPress.tick(100000), []);
+    modal.pointerUp(point.x, point.y);
+    assert.deepEqual(app._clientInputQueue.pop(false), { code: (InputCode.leftButton | InputCode.release) >>> 0, x: point.x, y: point.y });
+    assert.equal(app._longPress.active(), false); assert.equal(app._clientInputQueue.empty, true);
+});
+
 test('제품 NewFort 이름 입력과 같은 큐 ReadFort는 다음 Poll에서만 신규 World를 설치한다', (t) => {
     const s = scene(t), { app, extensions } = s;
     app._openTell('LOADLOADFORT'); assert.ok(app._mainMenu.dialog); const originalList = app._mainMenu.dialog; assert.equal(app._clientInputQueue.peek().code, 0x02000079);
