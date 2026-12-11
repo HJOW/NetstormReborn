@@ -3,6 +3,8 @@
 import { ClientGameplayGlobals } from './client-gameplay-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
+import { RawSurfaceStorage } from './raw-surface-storage.js';
+import { RawCampaignConstructionBindings, RawCampaignConstructionState, bindConstructionRuntime } from './raw-campaign-construction-bindings.js';
 
 // CPP ClientConstructionGlobals::BindBacking의 결합 부분이다. Player·SP·난수를 초기화하지 않는다.
 export class ClientConstructionBacking {
@@ -26,5 +28,40 @@ export class ClientConstructionBacking {
     owners() {
         if (!this.#sp || !this.#players || !this.#options) throw new Error('장기 건설 backing 미결합');
         return { gameplay: this.#gameplay, sp: this.#sp, players: this.#players, options: this.#options };
+    }
+}
+
+// 같은 Native 물리와 backing에 건설 본체 하나를 고정한다. 상태·Bounds·장치의 제품 수명 결선은 호출자가 제공한다.
+export class ClientConstructionBodyOwner {
+    // 실제 장기 owner와 호출자가 준비한 동일 물리의 상태·범위·효과다.
+    #storage; #backing; #state; #bounds; #effects; #gameplayEffects; #body = null;
+
+    // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
+    constructor(storage, gameplay, state, bounds, effects, gameplayEffects = {}) {
+        if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices() || !(gameplay instanceof ClientGameplayGlobals)
+            || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux() || !(state instanceof RawCampaignConstructionState)
+            || bounds?.ownerMode !== storage.ownerMode || !effects || typeof effects !== 'object' || !gameplayEffects || typeof gameplayEffects !== 'object') {
+            throw new TypeError('장기 건설 본체의 같은 실제 Client 물리/상태/장치 필요');
+        }
+        this.#storage = storage; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = bounds;
+        this.#effects = effects; this.#gameplayEffects = gameplayEffects;
+    }
+
+    // 같은 backing만 결합하고 최초 구성 성공 후에만 본체를 공개한다. 실패한 구성은 재시도할 수 있다.
+    body(sp, players, options) {
+        this.#backing.bind(sp, players, options);
+        if (this.#body) return this.#body;
+        const storage = this.#storage, metadata = storage.placementAssets;
+        const runtime = { ...bindConstructionRuntime(storage), players: () => players.records() };
+        const body = new RawCampaignConstructionBindings(runtime, storage.reward, sp.store(), storage.rewardState, metadata.frames, storage.chunks,
+            null, null, this.#state, this.#bounds, storage.recentGeysers, storage.sidLists.geysers, this.#effects, this.#gameplayEffects);
+        this.#body = body;
+        return body;
+    }
+
+    // 명시 구성 전에는 임시 본체를 성공 대용으로 만들지 않는다.
+    currentBody() {
+        if (!this.#body) throw new Error('Client의 장기 건설 본체 미구성');
+        return this.#body;
     }
 }

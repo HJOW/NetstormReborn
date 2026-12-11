@@ -11,6 +11,7 @@ import { FortSerializationGlobals } from '../www/core/fort-serialization-globals
 import { ScrambledSpStore } from '../www/core/sp-store.js';
 import { GameRandom } from '../www/core/random.js';
 import { ClientPlayerRecords } from '../www/core/client-player-records.js';
+import { ClientConstructionBodyOwner } from '../www/core/client-construction-backing.js';
 import { Netstorm } from '../www/netstorm.js';
 import { buildProductNativeClientDevices } from '../www/core/product-native-client-devices.js';
 import { realCaptureAssets } from './capture-assets-support.mjs';
@@ -22,8 +23,8 @@ function forbidden() { throw new Error('장기 건설 검사에서 선택하지 
 // 같은 자산 자료는 공유하되 실제 물리는 검사마다 새 저장소가 소유한다.
 const assets = new CampaignSessionAssets(game, { read: forbidden });
 // 첫 World 전에 Native 전송 장치만 연결한 실제 저장소다.
-function storage(source = game, broadcast = forbidden, sp = new ScrambledSpStore(new GameRandom(55), () => 123)) {
-    const s = new RawSurfaceStorage(assets.types, assets.frames, data.shapes, { source });
+function storage(source = game, broadcast = forbidden, sp = new ScrambledSpStore(new GameRandom(55), () => 123), gameplay = null) {
+    const s = new RawSurfaceStorage(assets.types, assets.frames, data.shapes, { source, ...(gameplay ? { authority: gameplay.authority(), gameAux: gameplay.gameAux() } : {}) });
     s.bindTransmissionDevices({ broadcast, connected: forbidden, send: forbidden });
     s.bindSerializationGlobals(new FortSerializationGlobals());
     s.bindRewardDevices({ sp, editor: { value: 0 }, refreshSp: forbidden, creditWallet: forbidden });
@@ -88,6 +89,39 @@ test('Native 건설 본체는 World·Player 전에 구성되고 World 반납 뒤
         assert.equal(s.hash.entries(0)[y * 256 + x], sid); assert.ok(s.spots[y * 256 + x] & 2);
     }
     assert.ok(refreshes > 0); assert.equal(players.base(), 0); assert.equal(reads, 0); assert.equal(s.borrowed, false);
+});
+
+test('Native 장기 본체 소유자는 World·Player 전 한번 생성하고 반납 뒤 같은 실제 본체를 쓴다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    app._clientPlayers = new ClientPlayerRecords();
+    const gameplay = app._clientGameplay, players = app._clientPlayers, sp = app._clientSp, options = gameplay.battleOptionsOwner(), packets = [];
+    const s = storage(game, packet => packets.push(Uint8Array.from(packet)), sp.store(), gameplay);
+    s.bindPostPopDevices(buildProductNativeClientDevices(app, s).postPop);
+    s.authority.server = true; s.authority.boss = true; s.ownerMode.battle = true;
+    const state = new RawCampaignConstructionState(), metadata = s.placementAssets;
+    const bounds = makePlayerGeyserBoundsState(s.ownerMode, { mission: false, mapSize: 0, puzzlePieceType: 107, playerDirections: s.geyserPlayerDirections, decoderDiagnostics: metadata.geometry.decoderDiagnostics });
+    let refreshes = 0;
+    const effects = { configInt: (key, fallback) => fallback, wallSeconds: forbidden, refresh: null, negativeQuantity: forbidden, boundsAssertion: forbidden };
+    assert.throws(() => new ClientConstructionBodyOwner(storage(), gameplay, state, bounds, effects), /같은 실제/);
+    const owner = new ClientConstructionBodyOwner(s, gameplay, state, bounds, effects), before = s.pool.bytes();
+    assert.throws(() => owner.currentBody(), /미구성/);
+    assert.throws(() => owner.body(sp, players, options), /서비스 계약/);
+    assert.throws(() => owner.currentBody(), /미구성/);
+    effects.refresh = () => { refreshes += 1; }; // 실패한 구성은 공개하지 않으므로 같은 실제 backing으로 재시도한다.
+    const body = owner.body(sp, players, options);
+    assert.equal(owner.currentBody(), body); assert.equal(owner.body(sp, players, options), body);
+    assert.throws(() => owner.body(sp, new ClientPlayerRecords(), options), /다른 owner/);
+    assert.throws(() => owner.body(sp, players, new Uint8Array(87)), /같은 실제 owner/);
+    assert.equal(players.base(), 0); assert.deepEqual([s.borrowed, s.generation], [false, 0]); assert.deepEqual(s.pool.bytes(), before);
+    state.notice.historyCounter = 17;
+    const random = new GameRandom(123); body.populateGeysers(0, random, {}, {}); assert.equal(random.state, 123);
+    const links = Object.assign(new BridgeConnectState(), { bridgeType: 82, islandType: 94, stalagType: 95, connectorType: 155, noIslandType: 157 });
+    const world = new RawSurfaceWorld(s.types, s.frames, s.shapes, links, 97, { storage: s }); world.dispose();
+    world.create = forbidden; world.pop = forbidden; world.destroy = forbidden;
+    assert.equal(owner.body(sp, players, options), body); assert.equal(state.notice.historyCounter, 17); assert.equal(body.pool, s.pool);
+    assert.equal(body.confirmSupport({ type: 157, x: 100, y: 100, player: 0, argument: 0, direction: 0, flags: 0, timeLow: 0, timeHigh: 0, quality: 0 }), true);
+    assert.deepEqual([body.lastPacket().length, body.lastPacket()[1], body.lastPacket()[26]], [45, 0x3f, 9]);
+    assert.equal(packets.length, 1); assert.ok(refreshes > 0); assert.equal(players.base(), 0); assert.equal(s.borrowed, false);
 });
 
 test('Native 건설 Runtime: 같은13부품과 반납된 World를 참조하지 않는 실제 방송', () => {
