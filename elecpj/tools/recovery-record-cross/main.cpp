@@ -3,10 +3,18 @@
 #include "client/ClientFortGlobals.h"
 #include "client/SavedStateFileWrite.h"
 #include "platform/UserDataRoot.h"
+#include <algorithm>
 #include <array>
 #include <cstring>
 #include "client/LanRecoveryStore.h"
 #include "client/ClientModManager.h"
+#include "client/ClientLanRecovery.h"
+#include "client/ClientLocalStateGlobals.h"
+#include "client/ClientCoreDataGlobals.h"
+#include "client/ClientPlayerRecords.h"
+#include "client/ClientStaticStrings.h"
+#include "client/ClientTimeSource.h"
+#include "client/ModLanBattle.h"
 #include "platform/ModPackage.h"
 #include "platform/ModRuntime.h"
 #include <fstream>
@@ -17,12 +25,12 @@
 
 // 명시된 임시 출력 안에 실제 Client·Native 저장 writer를 조립하며 창은 열지 않는다.
 struct SavedFixture {
-    netstorm::platform::UserDataRoot user;
-    std::unique_ptr<netstorm::client::Client> instance;
-    std::array<std::uint8_t,9*180> players{};
-    std::array<std::uint8_t,64> handle{}, previous{};
-    std::uint32_t restoreOwner=0,restoreSubscriber=0;
-    double loginEnd=0;
+    netstorm::platform::UserDataRoot user; // 이 검사만 사용하는 임시 사용자 경로다.
+    std::unique_ptr<netstorm::client::Client> instance; // 실제 Native 저장 writer가 빌리는 Client다.
+    std::array<std::uint8_t,9*180> players{}; // 원본 writer가 읽는 Player 아홉 행이다.
+    std::array<std::uint8_t,64> handle{}, previous{}; // 현재 이름과 원본 이전 이름 버퍼다.
+    std::uint32_t restoreOwner=0,restoreSubscriber=0; // writer가 기록하는 복원 owner와 구독자다.
+    double loginEnd=0; // 원본 마지막 저장 DWORD를 결정하는 로그인 시각이다.
     explicit SavedFixture(const std::filesystem::path& root):user(root) {
         std::filesystem::create_directories(user.Saves());
         netstorm::client::ClientOptions options; options.gameDirectory=root/L"install"; options.noAudio=true; options.userData=user;
@@ -54,9 +62,17 @@ std::string ReadText(const std::filesystem::path& path) {
     return {std::istreambuf_iterator<char>(input),std::istreambuf_iterator<char>()};
 }
 
+// 같은 저장소의 고정 신뢰 파일로 검증과 실행 자료를 만든다. 사용자 MOD는 실행하지 않는다.
+netstorm::client::modding::ClientModSources TrustedSources() {
+    const std::filesystem::path root=NETSTORM_REPOSITORY_ROOT;
+    netstorm::platform::modding::ModValidationSources validation{ReadText(root/"cpppj/assets/modding/v0/mod-api.js"),ReadText(root/"cpppj/assets/modding/v0/mod-package.js"),ReadText(root/"cpppj/third_party/acorn/acorn.mjs")};
+    netstorm::platform::modding::ModRuntimeSources runtime{validation.api,ReadText(root/"cpppj/assets/modding/v0/mod-math.js")};
+    return {std::move(validation),std::move(runtime)};
+}
+
 // 값 사본을 한 줄의 소문자 hex로 내보내며 빈 값은 구별 가능한 대시다.
 void PrintHex(const std::vector<std::uint8_t>& bytes) {
-    constexpr char digits[]="0123456789abcdef";
+    constexpr char digits[]="0123456789abcdef"; // 각 BYTE를 표현할 소문자 16진수 표다.
     if (bytes.empty()) { std::cout << '-'; return; }
     for (auto value:bytes) std::cout << digits[value >> 4] << digits[value & 15];
 }
@@ -73,30 +89,64 @@ int wmain(int argc, wchar_t** argv) {
             std::cout << static_cast<int>(result.kind) << ' '; PrintHex(result.nativeImage); std::cout << ' '; PrintHex(result.capsule); std::cout << "\n";
             return 0;
         }
-        if (mode==L"write-empty" || mode==L"write-mod" || mode==L"write-ordinary") {
+        if (mode.starts_with(L"client-")) {
+            netstorm::platform::UserDataRoot user(path);
+            netstorm::client::ClientOptions options; options.gameDirectory=path/L"install"; options.noAudio=true; options.userData=user; options.forceModsOff=(mode==L"client-mod-forced");
+            netstorm::client::Client client(std::move(options));
+            client.PlayerRecords()->Initialize([](auto,auto){});
+            client.LocalStateGlobals()->RestoreOwner()=7; client.LocalStateGlobals()->RestoreSubscriber()=0x98765432U;
+            const auto beforeSpan=client.PlayerRecords()->Records(); const std::vector<std::uint8_t> before(beforeSpan.begin(),beforeSpan.end());
+            const auto beforeCoreSpan=client.CoreDataGlobals()->Records(); const std::vector<std::uint8_t> beforeCore(beforeCoreSpan.begin(),beforeCoreSpan.end());
+            const auto beforeIndex=client.StaticStrings()->FileNames().Index();
+            const auto sources=TrustedSources(); unsigned loads=0;
+            netstorm::client::ClientLanRecovery recovery(client,[&] {++loads; return sources;});
+            auto routes=std::make_shared<const netstorm::client::LanBattleRoutes>(std::vector<std::pair<std::uint32_t,std::uint32_t>>{{0x610001,16799},{0x610002,mode==L"client-empty-routes" ? 16802U : 16801U}});
+            const auto battle=mode==L"client-empty-battle" ? 88U : 77U;
+            std::shared_ptr<netstorm::client::modding::ModLanBattle> current;
+            if (mode.starts_with(L"client-mod-") && mode!=L"client-mod-noexpected" && mode!=L"client-mod-forced") {
+                const auto store=std::make_shared<netstorm::client::LanRecoveryStore>(user.SavedStateFile());
+                const auto record=store->Read(); const auto capsule=netstorm::client::DecodeLanRecoveryCapsule(record.capsule,sources.validation,sources.runtime);
+                const auto frozen=mode==L"client-mod-config" ? netstorm::client::modding::FreezeModLanSnapshot({},{}) : capsule.frozen;
+                current=std::make_shared<netstorm::client::modding::ModLanBattle>(frozen,mode==L"client-mod-battle" ? 88U : 77U,false,mode==L"client-mod-seed" ? capsule.seed+1U : capsule.seed);
+            }
+            if (mode==L"client-mod-fixed") netstorm::client::EnableFixedClientTime({16}); // 제품 고정 시각 정책의 실제 거절을 선택한다.
+            const auto value=recovery.ReadSaved(current,battle,routes);
+            if (mode==L"client-mod-fixed") netstorm::client::DisableFixedClientTimeForTests();
+            const auto after=client.PlayerRecords()->Records(), afterCore=client.CoreDataGlobals()->Records(); const bool unchanged=std::equal(before.begin(),before.end(),after.begin(),after.end()) && std::equal(beforeCore.begin(),beforeCore.end(),afterCore.begin(),afterCore.end()) && client.LocalStateGlobals()->RestoreOwner()==7 && client.LocalStateGlobals()->RestoreSubscriber()==0x98765432U && client.StaticStrings()->FileNames().Index()==beforeIndex;
+            const bool rejected=recovery.Rejected(), prepared=recovery.Prepared().has_value(), first=recovery.TakeFailure().has_value(), second=recovery.TakeFailure().has_value();
+            std::cout << value << ' ' << rejected << ' ' << prepared << ' ' << client.LocalStateGlobals()->RestoreOwner() << ' ' << client.LocalStateGlobals()->RestoreSubscriber() << ' ' << unchanged << ' ' << (loads>0) << ' ' << first << ' ' << second << ' ' << client.StaticStrings()->FileNames().Index();
+            if (prepared) { // 검증해 실제로 게시한 전투 사본만 값으로 출력한다.
+                const auto& saved=*recovery.Prepared();
+                std::cout << ' ' << saved.battleId << ' ' << saved.seed << ' ' << saved.frozen->packages.size() << ' ' << saved.faultedIds.size() << ' ' << saved.frozen->config.sha256 << ' ' << saved.routes->Find(0x610001).value_or(0) << ' ' << saved.routes->Find(0x610002).value_or(0) << ' ';
+                if (saved.faultedIds.empty()) std::cout << '-'; else { bool firstId=true; for (const auto& id:saved.faultedIds) { if (!firstId) std::cout << ','; std::cout << id; firstId=false; } } // 정렬된 실제 오류 ID를 비교한다.
+            } else std::cout << " 0 0 0 0 - 0 0 -";
+            std::cout << ' '; PrintHex(std::vector<std::uint8_t>(after.begin(),after.end())); std::cout << ' '; PrintHex(std::vector<std::uint8_t>(afterCore.begin(),afterCore.end()));
+            std::cout << "\n"; return 0;
+        }
+        if (mode==L"write-empty" || mode==L"write-mod" || mode==L"write-mod-zero" || mode==L"write-ordinary") {
             if (!std::filesystem::is_directory(path) || !std::filesystem::is_empty(path)) return 3; // 기존 파일이 있는 경로는 생성 전에 거절한다.
             SavedFixture fixture(path/L"cpp-profile");
             const auto store=std::make_shared<netstorm::client::LanRecoveryStore>(fixture.user.SavedStateFile());
             netstorm::client::LanRecoveryCapture capture;
-            if (mode==L"write-empty" || mode==L"write-mod") {
+            if (mode==L"write-empty" || mode==L"write-mod" || mode==L"write-mod-zero") {
                 netstorm::client::LanRecoveryCapsule value;
                 value.routes=std::make_shared<const netstorm::client::LanBattleRoutes>(std::vector<std::pair<std::uint32_t,std::uint32_t>>{{0x610001,16799},{0x610002,16801}});
                 value.frozen=netstorm::client::modding::FreezeModLanSnapshot({},{}); value.battleId=77;
-                if (mode==L"write-mod") {
+                if (mode==L"write-mod" || mode==L"write-mod-zero") {
                     const std::filesystem::path root=NETSTORM_REPOSITORY_ROOT;
                     const netstorm::platform::modding::ModValidationSources validation{ReadText(root/"cpppj/assets/modding/v0/mod-api.js"),ReadText(root/"cpppj/assets/modding/v0/mod-package.js"),ReadText(root/"cpppj/third_party/acorn/acorn.mjs")};
                     const netstorm::platform::modding::ModRuntimeSources runtime{validation.api,ReadText(root/"cpppj/assets/modding/v0/mod-math.js")};
                     netstorm::platform::modding::ModPackageValidator validator(validation);
                     auto package=validator.Validate(ReadText(root/"shared/modding/lan-v1/examples/tcp-probe.nsmod.json"));
                     if (!package.succeeded) throw std::runtime_error("검사 MOD의 실제 정적 검증 실패");
-                    value.frozen=netstorm::client::modding::FreezeModLanSnapshot({std::move(package)},runtime); value.seed=5; value.faultedIds.insert("lan.tcp-probe");
+                    value.frozen=netstorm::client::modding::FreezeModLanSnapshot({std::move(package)},runtime); value.seed=mode==L"write-mod-zero" ? 0U : 5U; value.faultedIds.insert("lan.tcp-probe");
                 }
                 capture=[value] { return value; };
             }
             const auto session=store->NewSession(capture); auto hooks=session->Hooks(*fixture.instance);
             hooks.diagnose=[]{}; hooks.wallSeconds=[] {return 123456.0;}; hooks.localSp=[] {return 1234.75F;}; fixture.Run(hooks);
             const auto result=store->Read();
-            const auto expected=mode==L"write-empty" ? netstorm::client::LanRecoveryReadKind::LanEmpty : mode==L"write-mod" ? netstorm::client::LanRecoveryReadKind::LanMods : netstorm::client::LanRecoveryReadKind::Ordinary;
+            const auto expected=mode==L"write-empty" ? netstorm::client::LanRecoveryReadKind::LanEmpty : (mode==L"write-mod" || mode==L"write-mod-zero") ? netstorm::client::LanRecoveryReadKind::LanMods : netstorm::client::LanRecoveryReadKind::Ordinary;
             if (result.kind!=expected) return 4;
             std::filesystem::copy_file(fixture.user.SavedStateFile(),path/L"!state.dat");
             std::filesystem::copy_file(netstorm::client::LanRecoveryStore::MetadataPaths(fixture.user.SavedStateFile())[0],path/L"!state.dat.lan");

@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-12 E1990 완료.** 실제 CPP·Electron Client의 복구 정상·불일치·강제 차단 27건에서 Native reader 결과와 Player/Core·전투 사본을 교차했다([근거](docs/elecpj-recovery-client-cross-1990-20261212.md)). Node26·22 각 전체 통과·Electron lint·웹 전체 7,331/7,331 통과. 실제 두 창 LAN과 전체 월드 보존은 별도 잔여다.
+
 **2026-12-12 E1989 완료.** 실제 CPP와 Electron의 일반·빈 LAN·MOD LAN 기록을 양방향으로 읽고 Native·캡슐 전체와 다섯 차단 사례를 비교했다([근거](docs/elecpj-recovery-record-cross-1989-20261212.md)). Node26·22 각각 전체 교차 통과·Electron lint 통과. Client의 현재 전투/경로 판정 교차는 남는다.
 
 **2026-12-12 E1988 완료.** CPP와 Electron의 복구 캡슐 네 독립 벡터 바이트·17개 변조·모든 잘린 접두를 같은 입력으로 대조했다([근거](docs/elecpj-recovery-capsule-cross-1988-20261212.md)). Node26·22 각 2/2·CPP 8/8·Electron lint, 새 벡터 추가 전 Electron 전체 3,229/3,229 통과. `.lan`·Client 읽기 교차는 남는다.
@@ -164,7 +166,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-12 E1989)
+### 0.1 현재 값 (2026-12-12 E1990)
 
 **추가 완료(E1941):** Native 장기 배치 상태·기준점·목록과 전체 판정기의 소유권을 연결했다. 실제 요청 결선은 후속이다([근거](docs/webpj-construction-placement-owner-1941-20261211.md)).
 
@@ -334,7 +336,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | Native 건설 저장소 E1905 | 저장소/typed25/25·Node22 25/25·제품 위임12/12·설치6/6/Node22 6/6·실제 인수/복원/받침3/3·빌드 후 Node22 받침1/1·최종 웹 번들1/1·양쪽 lint/build·대응표/경계 | i3a2b1 완료. 현재 Player/Native 본체·전역은 남음; 선행 길게 누르기 작업을 진행 중 |
 | E1887~E1904 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 단위별 수치는 단위 문서와 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905) 0.1 표 | a~h·i1·i2·i3a1·i3a2a 완료 |
 | Electron 전체 E1988 | 3,229/3,229 | 222,481.5033ms·실패/취소/skip/todo0. 이후 캡슐 교차 검사 2건은 Node26·22 집중 검증. 다음 정기 E1991. |
-| 웹 Node26 E1986, v26.13.0 | 7,331/7,331 | 183,299.1946ms·실패/취소/skip/todo0. 다음 정기 E1990(4단위 주기). |
+| 웹 Node26 E1990, v26.13.0 | 7,331/7,331 | 166,453.14ms·실패/취소/skip/todo0. 다음 정기 E1994(4단위 주기). |
 | 웹 Node22 E1987, v22.23.5 | 7,331/7,331 | 211,467.7371ms·실패/취소/skip/todo0. 다음 정기 E1995(8단위 주기). |
 | 고정 시각 L2/L3 E1876·E1881~E1884 | E1876 고정 시각 Chromium 24통과·33건너뜀·9실패(작업 전 소스와 같은 수치) → 9건을 원인/허용 범위 집중 재생으로 마감(AI1/1·대기4/4·Tutorial2·3 2/2·Tutorial6 2/2) | 전 구간 재실행 아님 |
 
@@ -346,17 +348,17 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났다. **2026-12-11 사용자 결정으로 길게 눌러 오른쪽 클릭을 바로 다음 작업으로 앞당겼고**(아래 1), i 전체 상태 복원의 남은 세부(아래 2)는 그 뒤에 잇는다.
 
-1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1990, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
+1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1991, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
    1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a1 순수 상태기계(E1908 완료) → 2b1 실제 대상 조회(E1909 완료) → 2a2/2b2 물리 허브·문맥 취소·폴링(E1910 완료, 묶음 B 소비) → 2c 모바일 기본 동작(E1911 완료) → 3a 기존 회귀·기준선(E1912 완료) → 3b1 사제·거주 구역(E1913 완료) → 3b2a 예산·생산 항목(E1914 완료) → 3b2b Chat Helper·입력 회귀(E1915 완료) → 3b2c1 유닛·제네레이터·다리(E1917 완료) → 3b2c2a 신전·워크샾·간헐천(E1918 완료) → 3b2c2b1 제단·비석(E1919 완료) → 3b2c2b2a 에지 팜(E1920 완료) → 3b2c2b2b 스톰 크리스탈(E1921 완료). 남은 판정 필요1행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
    2. **Electron 순서:** EL-LPRC-1 `options.cfg` 교차 호환(E1922), EL-LPRC-2a1 직접 큐(E1923)·2a2 실제 편집 창(E1924) 완료. EL-LPRC-2b 메타맵은 선행(EL-9d3a·WB/EL-CP1456-1)이 남아 아래 2-4 메타 장면 때 닫는다. WB-LPRC-4는 D11 보류를 유지한다.
-   3. **정기 회귀:** Electron E1991·Node26 E1990·Node22 E1995. 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
+   3. **정기 회귀:** Electron E1991·Node26 E1994·Node22 E1995. 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
 2. **재개 순서 — `EL-9e3c1i3a2d2` 동일 조건 CPP·예측 지형 비교부터 이어 하기(위 1 뒤).** 선행 제품 배선·Native 건설/Carrier와 두 Client 초기 관측 및 세 Client 선출·부분 보존을 마쳤다.
-   1. **정기 회귀:** Electron E1988(3,229/3,229)·웹 Node26 E1986(7,331/7,331)·Node22 E1987(7,331/7,331) 완료. 다음은 Electron E1991·Node26 E1990·Node22 E1995다(0.1 표).
+   1. **정기 회귀:** Electron E1988(3,229/3,229)·웹 Node26 E1990(7,331/7,331)·Node22 E1987(7,331/7,331) 완료. 다음은 Electron E1991·Node26 E1994·Node22 E1995다(0.1 표).
    2. `EL-9e3c1i` 전체 복원 — i1(E1901)·i2(E1902)·i3a1(E1903)·i3a2a(E1904)·i3a2b1(E1905)·i3a2b2a(E1925~E1926)·b2b1(E1927)·b2b2a(E1928)·b2b2b1(E1929)·b2b2b2(E1930)·b3a1(E1931)·b3a2a(E1932)·b3a2b1(E1933)·b3a2b2a(E1934)·b3a2b2b1(E1935)·b3a2b2b2a(E1936)·b3a2b2b2b(E1937)·b3a3a(E1938)·b3a3b1(E1939)·b3a3b2a(E1940)·b3a4a(E1941)·b3a4b(E1942)·b3a4c1(E1943)·b3a4c2a(E1944)·b3a4c2b(E1945)·b3a4c3a(E1946)·b3a4c3b(E1947)·b3a4c3c1(E1948)·b3a4c3c2a(E1949)·b3a4c3c2b(E1950)·b3a4c3c3a(E1951)·b3a4c3c3b(E1952)·b3a4c3c3c1(E1953)·b3a4c3c3c2(E1954)·b3a4c3c3c3a(E1955)·b3a4c3c3c3b(E1956) 완료. b3a3b2b1(E1957)·b3a3b2b2a(E1958)·b3a3b2b2b1(E1959)·b3a3b2b2b2(E1960)·b3a3b2b2b3a(E1961)·b3a3b2b2b3b1(E1962)·b3a3b2b2b3b2a(E1963)·b3a3b2b2b3b2b1(E1964)·b3a3b2b2b3b2b2(E1965) 완료. b3a3b2b3a 실제 Session 자동 대여(E1966) 완료. b3a3b2b3b1 진단 현재 조회(E1967) 완료. b3a3b2b3b2 실제 세션 재대여(E1968) 완료. b3a3b2b3c·b3b 제품 선행 guard(E1969) 완료. b3a4d1 Session 배치 장기 본체 결선(E1970) 완료. b3a4d2 Session 너겟 보충·무작위 배치(E1971) 완료. i3a2c1 Carrier 15F 장기 수신기(E1972) 완료. i3a2c2 Session 본문(E1973) 완료. i3a2c3a 제품 공장(E1974) 완료. i3a2c3b Session 대여·guard·배송(E1975) 완료. i3a2d1 두 Client 초기 배치(E1976), i3a3a 초기 비교(E1977), i3a3b 선출·입장(E1978) 완료. 다음 i3a2d2 동일 조건 CPP 비교·세 Client 풀 차이 → i3a3c 세 Client 상태 보존 → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크·완료 기준은7.4절 같은 ID.
    3. `EL-9e3c2` 실제 개발/배포 두 창(a·b, Yes 복귀 EL-8b3a2b2c와 EL-9e2c3 두 앱 관측 포함).
    4. 메타 Source `EL-9e1c1b`(b1·b2)와 메타 장면 `EL-9d`(d1a→d1b→d1c→d2→d3). 메타 입력의 선행인 메타 기본 이름 [WB/EL-CP1456-1](#cpp-delta)을 함께 닫는다.
    5. 실제 두 창 Start·전투 `EL-9e4`(a 개발·b 배포·c 전투 패킷) — `EL-9c4b3` 두 실행본 기준도 함께 닫는다. 제품 Native 잔여 `EL-9e1c3b3b2b3c~e`는 해당 소비자(Tell UI·메뉴 SP·건설 전역)와 함께 닫는다.
-3. **이후 LAN:** 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)과 접속 인계 마감(EL-9c3c4c·EL-9e1c2c4c)을 닫는다. EL-9f 행별 판정·EL-9g 실물 검증(g1 사용자 확인·g2 CPP 교차·복구 자료 C++ 교차)은 각 소비자와 함께 진행한다.
+3. **이후 LAN:** 검색34/35 재송신·만료의 실제 두 앱 검증(c3a2/c3a3)과 접속 인계 마감(EL-9c3c4c·EL-9e1c2c4c)을 닫는다. EL-9f 행별 판정·EL-9g 실물 검증(g1 사용자 확인·g2 CPP 교차, 복구 자료 교차는 E1988~E1990 완료)은 각 소비자와 함께 진행한다.
 4. **후속:** EL-5a1b 종료 지연 감사, EL-8 남은 편집 확인(새 맵 조작 b4d·편집 중 건설 b3b2·결과 Fort 안내 배치 b3a2f; Yes 복귀는 위 EL-9e3c, LAN 기록 정리는 E1870 완료) → EL-6 → EL-7 → EL-10 → EL-11c/d → EL-13. 보안 EL-12는 단계마다 확인한다. 2026-12-11 사용자 결정으로 등록한 Electron 실제 창 싱글플레이 승리·진행 저장 확인 [EL-SPV-1](#el-single-play-check)은 이 후속 묶음 맨 앞에서 한다(LAN 마감을 기다리지 않음).
 5. **대기:** M4 남은 자연 완주·한국어/신규3개 언어 사람 검수, M5 물리 모니터·와이드 육안/청취, DN MOD-2~4 결과 대조, 원본 알려진 버그14건의 재현 자료. 새 근거 없이 완료 처리하지 않는다.
 
@@ -1066,10 +1068,10 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
       - 서버의 첫 bind 공유 정책(D-EL-6)과 과거 Windows10013/10048 관측의 전문은 [E1759 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261205-through-wb04-e1759) 7.4절에 있다. CPP 수정은 완료됐으며 교차 실물 검사만 남는다.
       - [ ] EL-9g2a CPP 서버 ↔ elecpj Client — CPP R.exe 선기동/Client 선기동 두 순서의 검색·입장·Start. 완료 기준: 순서별 결과 기록.
       - [ ] EL-9g2b elecpj 내장 서버 ↔ CPP Netstorm.exe — 같은 두 순서. 완료 기준: 순서별 결과 기록.
-      - [ ] EL-9g2c 복구 자료 C++ 교차 — E1860~E1863이 남긴 캡슐 NSLCAP01·`.lan` 기록·읽기 판정의 CPP 교차 실행. 완료 기준: 양방향 읽기/거절 결과 일치.
+      - [x] EL-9g2c 복구 자료 C++ 교차 — 캡슐·실제 기록·Client 판정의 고정 입력 양방향 읽기/거절을 대조했다(E1988~E1990). 실제 두 창 LAN은 g2a/b에 남는다.
         - [x] EL-9g2c1 캡슐 네 독립 벡터 전체 바이트·동일 변조/접두 거절을 CPP와 Electron에서 대조한다(E1988; [근거](docs/elecpj-recovery-capsule-cross-1988-20261212.md)).
         - [x] EL-9g2c2 실제 CPP와 Electron이 만든 `.lan`·Native 묶음의 양방향 읽기와 차단 사례를 대조한다(E1989; [근거](docs/elecpj-recovery-record-cross-1989-20261212.md)).
-        - [ ] EL-9g2c3 Client 읽기·현재 전투 불일치/거절 판정을 동일 입력으로 CPP·Electron 대조한다.
+        - [x] EL-9g2c3 실제 Client Native reader·현재 전투 불일치/거절 27건과 Player/Core·복구 사본을 CPP·Electron 대조한다(E1990; [근거](docs/elecpj-recovery-client-cross-1990-20261212.md)).
   - **아직 세부 단계에 배정하지 않은 mp todo13행(전체 mp todo39행 중, 2026-12-11 E1905 뒤 재집계에서도 같음; E1871·E1873이 재접속 2행을 판정):** `HtmlZsend`·`HudNsInfoMeta`·`HudPlayerButtonDraw`·`NativeBattleInfoInput`·`NativeBattleInfoMenus`·`NativeCameraRig`·`NativeIslandRig`·`NativeNsInfoInput`·`NativePlayerInfoInput`·`NativeSpring3d`·`RawNsInfoContext.h`·`RawBattleOptionMutation`·`RawBattleOptionText`. 착수 시 실제 호출 관계를 확인해 c~e에 배정한다.
 - [ ] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 완료 기준: 건별 판정·수정 기록.
   - [ ] EL-10a Edit·UCM 5건(EL-8 뒤) — NB07 새 맵 이름 중복·NB08 User Made Campaign 목록·NB14 MP fort를 Edit로 여는 필터·NB24 UCM 긴 제목·NB33 아이스 타워 섬 삭제. 완료 기준: 건별 재현/수정 검사.
