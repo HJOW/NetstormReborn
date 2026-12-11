@@ -33,6 +33,10 @@ export const SETTING_DEFINITIONS = Object.freeze({
     edgeScroll: Object.freeze({ kind: 'toggle', fallback: 1 }),
     autoDemo: Object.freeze({ kind: 'toggle', fallback: 1 }),
     tellTips: Object.freeze({ kind: 'toggle', fallback: 1 }),
+    // 물리 왼쪽 누름을 오른쪽 클릭으로 바꾸는 기능이다. 누락·무효 값은 켜짐이며 0만 꺼짐이다.
+    longPressRightClick: Object.freeze({ kind: 'unsignedToggle', fallback: 1 }),
+    // 길게 누르기 기준 시간이다. 공통 계약의 1.0~3.0초를 0.5초 간격으로만 받는다.
+    longPressRightClickMs: Object.freeze({ kind: 'longPressMs', fallback: 1500 }),
     // 섬 소유자 표식 숨김(F7·View 메뉴)이다. 설정에 키가 없으면 원본 Config GetInt 처럼 0(소유자 색 표식을 보임)이다. (2026-11-20 WB04-E1093)
     useBanners: Object.freeze({ kind: 'toggle', fallback: 0 }),
     // 반시계 방향 조각 회전(옵션 메뉴 Counterclockwise Piece Rotation·C 키)이다. 원본 options.cfg 의 rotmode 이며 키가 없으면 0(시계 방향)이다. 저장되지 않아 재시작하면 사라지던 것을 설정 키로 올렸다. (2026-11-21 WB04-E1151)
@@ -69,6 +73,13 @@ export function findSettingKey(name) {
 export function normalizeSetting(key, value) {
     const definition = SETTING_DEFINITIONS[key];
     if (!definition) return null;
+    if (definition.kind === 'unsignedToggle' || definition.kind === 'longPressMs') {
+        // CPP ParseLongPressConfigInt처럼 문자열 전체가 부호 없는 십진수인 경우에만 읽는다.
+        const number = typeof value === 'string' && /^[0-9]+$/u.test(value) ? Number(value) : value;
+        if (!Number.isInteger(number) || number < 0 || number > INTEGER_MAX) return null;
+        if (definition.kind === 'unsignedToggle') return number === 0 ? 0 : 1;
+        return number >= 1000 && number <= 3000 && number % 500 === 0 ? number : null;
+    }
     if (definition.kind === 'basic') return 0; // 저장·불러오기·직접 설정이 향상 잠금을 우회하지 않게 한다.
     if (definition.kind === 'toggle') {
         if (value === true || value === 1 || value === '1') return 1;
