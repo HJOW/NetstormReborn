@@ -3073,6 +3073,8 @@ test('CampaignSession TheWarBegins: 운반 명령 네 종류 등록', () => {
     const { s } = scene(), dispatch = new RawPacketDispatch({ now: () => 1, record: () => {}, terminate: () => {}, close: () => {}, release: () => {} });
     try {
         s.load(); s.registerCarrierCommandPrefix(dispatch);
+        // typed 등록은 Native 공개 입구가 교체돼도 기존 본문을 사용한다.
+        s.receiveFixedCarrierPacket = () => assert.fail('typed 수신에서 Native 공개 입구 선택');
         const c = s.core(); c.processState.server = true; c.processState.boss = true;
         let sid = c.pool.layout.serverFirst;
         // 선택한 슬롯이 네 수신기의 공통 free 관문에 걸리도록 한다.

@@ -706,10 +706,12 @@ export class RawCampaignSession {
     // Carrier 등록의 첫 77h·79h·6fh를 같은 Player와 현재 협상 장치에 연결한다.
     registerAllianceNegotiationCommands(dispatch) {
         const o = this.#live(); if (!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) throw new Error('미설치 Session의 동맹 수신 등록');
+        const bind = this.#carrierPacketBinder(o, dispatch);
+        if (bind) { for (const type of [0x77, 0x79, 0x6f]) bind(type); return; } // Native는 같은 세 고정 F만 순서대로 대여한다.
         // 원문 순서대로 동일한 6BYTE 직접 수신 metadata와 본문을 등록한다.
         for (const [type, entry] of [[0x77, 0x0048f7f0], [0x79, 0x0048f8f0], [0x6f, 0x004900e0]]) {
             dispatch.observe(type, () => {}); dispatch.version(type, 1, 0); dispatch.requireLength(type, 6);
-            dispatch.registerDirect(type, (sender, _connection, packet) => { this.receiveFixedCarrierPacket(entry, sender, packet); });
+            dispatch.registerDirect(type, (sender, _connection, packet) => { this.#receiveFixedCarrierPacket(entry, sender, packet); });
         }
     }
     // 33h의 서버 SID만 현재 World에서 Unpop·원문 frame 저장·Pop한다.
@@ -1072,8 +1074,11 @@ export class RawCampaignSession {
         dispatch.register(0x5b, (_sender, _connection, packet) => this.#live().buildingModules.receiveGeyserMined(packet));
     }
 
-    // 원본의 고정 진입값으로 같은 현재 동맹·운반·주문·의식 본문을 선택한다.
-    receiveFixedCarrierPacket(entry, sender, packet) {
+    // Native 고정 F에서 원본 진입값에 해당하는 같은 실제 본문을 호출한다.
+    receiveFixedCarrierPacket(entry, sender, packet) { return this.#receiveFixedCarrierPacket(entry, sender, packet); }
+
+    // typed 등록도 같은 본문을 사용하되 외부 공개 함수의 교체에 영향받지 않는다.
+    #receiveFixedCarrierPacket(entry, sender, packet) {
         const o = this.#live();
         switch (entry) {
         case 0x0048f7f0:
@@ -1105,6 +1110,7 @@ export class RawCampaignSession {
     registerCarrierCommandPrefix(dispatch) {
         const o = this.#live(); if (!o.loaded && !campaignInstallingPacketRegistrationAllowed(o, dispatch)) throw new Error('미설치 Session의 Carrier 수신 등록');
         this.registerAllianceNegotiationCommands(dispatch);
+        const bindCarrier = this.#carrierPacketBinder(o, dispatch);
         // 원문처럼 Native 장기 장치가 없는 저장소의 Session에는 Native 고정 F를 대여하지 않고 typed 수신기를 등록한다. (2026-12-09 WB04-E1840)
         const nativeCarrier = o.world.storage.usesNativeTransmissionDevices?.() ?? false;
         const bindGameplay = nativeCarrier ? o.services.localLogin?.transport?.bindGameplayPacketReceiver : undefined;
@@ -1113,31 +1119,45 @@ export class RawCampaignSession {
             // 원래 gameplay caller 순서에서 같은 Native F만 대여한다. typed observer나 단기 closure를 덧씌우지 않는다.
             for (const type of [0x33, 0x34, 0x35, 0x30, 0x6a, 0x2c, 0x3a, 0x39, 0x86, 0x3b, 0x3c, 0x38, 0x73, 0x74, 0x53, 0x62, 0x4a, 0x4b, 0x2d, 0x2e, 0x65, 0x7e, 0x7a, 0x70, 0x5b]) bindGameplay(type);
         } else this.#registerTypedGameplayPackets(dispatch);
+        if (bindCarrier) {
+            // 기존 caller 순서대로 나머지 열두 고정 F만 대여하고 typed 등록을 덮지 않는다.
+            for (const type of [0x40, 0x4f, 0x50, 0x60, 0x61, 0x5c, 0x5f, 0x7d, 0x6b, 0x6d, 0x75, 0x76]) bindCarrier(type);
+            return;
+        }
         // 운반 명령 네 종류는 현재 Session의 해당 본체와 원본 패킷 길이를 사용한다. (2026-11-18 WB04-E737)
         for (const [type, length] of [[0x40, 18], [0x4f, 9], [0x50, 9], [0x60, 10]]) {
             dispatch.observe(type, null); dispatch.version(type, 1, 0); dispatch.requireLength(type, length);
         }
-        dispatch.register(0x40, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x00428570, sender, packet));
-        dispatch.register(0x4f, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x00426520, sender, packet));
-        dispatch.register(0x50, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x00444bc0, sender, packet));
-        dispatch.register(0x60, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x004267c0, sender, packet));
+        dispatch.register(0x40, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x00428570, sender, packet));
+        dispatch.register(0x4f, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x00426520, sender, packet));
+        dispatch.register(0x50, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x00444bc0, sender, packet));
+        dispatch.register(0x60, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x004267c0, sender, packet));
         // AcidZap과 주문 수신은 같은 Session의 현재 주문 상태와 Host를 사용한다. (2026-11-18 WB04-E738)
         for (const [type, length] of [[0x61, 11], [0x5c, 6], [0x5f, 0xffff], [0x7d, 0xffff]]) {
             dispatch.observe(type, null); dispatch.version(type, 1, 0); dispatch.requireLength(type, length);
         }
-        dispatch.register(0x61, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x0048bfe0, sender, packet));
-        dispatch.register(0x5c, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x0041e860, sender, packet));
-        dispatch.register(0x5f, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x00420bf0, sender, packet));
-        dispatch.register(0x7d, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x0041e320, sender, packet));
+        dispatch.register(0x61, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x0048bfe0, sender, packet));
+        dispatch.register(0x5c, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x0041e860, sender, packet));
+        dispatch.register(0x5f, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x00420bf0, sender, packet));
+        dispatch.register(0x7d, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x0041e320, sender, packet));
         // 의식 선택·기도·Meltdown 수신은 현재 Session의 동일한 풀과 처리기를 사용한다. (2026-11-18 WB04-E739)
         for (const [type, length] of [[0x6b, 10], [0x6d, 8], [0x75, 0xffff], [0x76, 6]]) {
             dispatch.observe(type, null); dispatch.version(type, 1, 0); dispatch.requireLength(type, length);
         }
-        dispatch.register(0x6b, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x00448e90, sender, packet));
-        dispatch.register(0x6d, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x00493f80, sender, packet));
-        dispatch.register(0x75, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x004205f0, sender, packet));
-        dispatch.register(0x76, (sender, _connection, packet) => this.receiveFixedCarrierPacket(0x004207a0, sender, packet));
+        dispatch.register(0x6b, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x00448e90, sender, packet));
+        dispatch.register(0x6d, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x00493f80, sender, packet));
+        dispatch.register(0x75, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x004205f0, sender, packet));
+        dispatch.register(0x76, (sender, _connection, packet) => this.#receiveFixedCarrierPacket(0x004207a0, sender, packet));
     }
+    // Native Session은 실제 선택된 전송의 Carrier 고정 수신기만 대여한다.
+    #carrierPacketBinder(o, dispatch) {
+        if (!o.world.storage.usesNativeTransmissionDevices()) return null;
+        const source = o.services.localLogin?.transport ?? o.packetTransport;
+        if (typeof source?.bindCarrierPacketReceiver !== 'function') throw new Error('Native Carrier의 실제 Client 기본 수신기 미설치');
+        if (source.dispatch !== dispatch) throw new Error('Native Carrier의 같은 Client 전송/등록표 불일치');
+        return type => source.bindCarrierPacketReceiver(type);
+    }
+
     // 현재 방향별 동맹 DWORD를 복사하지 않고 빌린다.
     alliances() { return this.#live().alliances; }
     // 현재 Player 참여와 AI 소유자 수명을 빌린다.

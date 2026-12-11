@@ -61,6 +61,11 @@ test('실제 Client/World 공장은 세 장기 owner와 같은 기록/현재 시
                 const fixedCarrier = wire.dispatch.snapshotReceiver(type); assert.equal(fixedCarrier.nativeEntry, entry);
                 devices.bindCarrierPacketReceiver(type); assert.equal(wire.dispatch.snapshotReceiver(type), fixedCarrier);
             }
+            const session = s.world.session(), participation = session.participation(), request = participation.receiveAllianceRequest, packet = Uint8Array.of(1, 0x40, 6, 0, 1, 2); let delivered = 0;
+            // LAN 공장의 실제 고정 F가 현재 Session을 pin하고 동일 패킷을 전달한다.
+            participation.receiveAllianceRequest = value => { assert.equal(value, packet); assert.equal(s.app._clientGameplay.runtimeCallActive(session), true); delivered += 1; };
+            try { wire.dispatch.snapshotReceiver(0x77).invoke(7, null, packet); } finally { participation.receiveAllianceRequest = request; }
+            assert.equal(delivered, 1); assert.equal(s.app._clientGameplay.runtimeCallActive(session), false);
         } finally { devices.detachSession(); }
         // 대여를 반납해도 같은 장기 기본 F가 복원된다.
         for (const [type] of NATIVE_LOGIN_RECEIVERS) assert.equal(wire.dispatch.snapshotReceiver(type), fixed.get(type));
