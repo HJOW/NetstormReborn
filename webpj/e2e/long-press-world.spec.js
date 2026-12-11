@@ -1,0 +1,85 @@
+// 실제 월드 객체의 오른쪽 클릭과 물리 마우스·터치 길게 누르기 결과를 비교한다.
+const { test, expect } = require('@playwright/test');
+
+test.use({ hasTouch: true, viewport: { width: 1024, height: 768 }, deviceScaleFactor: 1 });
+
+// 고정 시각 Tutorial1에 진입하고 브리핑만 닫는다. 승리·공격·포획은 수행하지 않는다.
+async function startMission(page) {
+  await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
+  await page.goto('/debug.html?fixed=25&aspect=4:3&title=1');
+  await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
+  await page.locator('canvas').click(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
+  for (let frame = 0; frame < 400 && await page.evaluate(() => window.netstorm.state !== 'mainMenu'); frame++) { // 원래 타이틀만 제한된 프레임으로 진행한다.
+    await page.evaluate(() => window.netstorm.stepFixedFrames(1));
+  }
+  expect(await page.evaluate(() => window.netstorm.state)).toBe('mainMenu');
+  await page.evaluate(() => window.netstorm.stepFixedFrames(1));
+  await page.evaluate(() => window.netstorm._beginCampaignFromDialog('Tutorial1'));
+  await page.evaluate(() => window.netstorm.stepFixedFrames(120));
+  for (let index = 0; index < 4; index++) { // 브리핑 단추를 순서대로 누른다.
+    const point = await page.evaluate(() => {
+      const app = window.netstorm, logical = app._mainMenu.controlPoint('MORE') ?? app._mainMenu.controlPoint('OK');
+      if (!logical) return null; const rect = app.canvas.getBoundingClientRect();
+      return { x: rect.left + logical.x * rect.width / app._layout.logicalWidth, y: rect.top + logical.y * rect.height / app._layout.logicalHeight };
+    });
+    if (!point) break;
+    await page.mouse.click(point.x, point.y); await page.evaluate(() => window.netstorm.stepFixedFrames(5));
+  }
+  expect(await page.evaluate(() => !!window.netstorm._mainMenu.dialog)).toBe(false);
+}
+
+// 실제 Pick이 같은 SID를 돌려주는 지도 좌표를 찾아 CSS 좌표로 바꾼다.
+async function findTarget(page, name) {
+  return page.evaluate((assetName) => {
+    const app = window.netstorm, world = app._campaignWorld, types = app._gameAssets.types(), bounds = world.mapView();
+    const object = world.session().world().objects().find(({ object: item }) => item.owner === 1 && types[item.type - 70]?.assetName === assetName);
+    if (!object) return null;
+    const rect = app.canvas.getBoundingClientRect();
+    for (let y = bounds.top; y < bounds.bottom; y += 4) { // 지도 안의 실제 적중점만 사용한다.
+      for (let x = bounds.left; x < bounds.right; x += 4) {
+        if (world.pick(x, y, 0) === object.sid) return { sid: object.sid, x: rect.left + x * rect.width / app._layout.logicalWidth, y: rect.top + y * rect.height / app._layout.logicalHeight };
+      }
+    }
+    return null;
+  }, name);
+}
+
+// 실제 객체 팝업의 대상 SID와 명령·표시 문구를 읽는다. 할당마다 달라지는 토큰은 비교하지 않는다.
+async function objectMenu(page) {
+  return page.evaluate(() => {
+    const app = window.netstorm, root = app._clientGump, fragments = app._clientChatWindows.uiOwner.text.styleState().fragments;
+    for (let token = root.root().child; token; token = root.node(token).next) { // 실제 최상위 팝업을 찾는다.
+      const node = root.node(token);
+      if (node.command === 26 && !(node.flags & 0x10000)) return { object: node.object, items: node.items.slice(0, node.itemCount).map(item => {
+        let styled = ''; // 현재 표시 문자열 조각을 순서대로 읽는다.
+        for (let head = item.styled; head;) { const fragment = fragments.get(head); styled += String.fromCharCode(...fragment.text).split('\0')[0]; head = fragment.next; }
+        return { command: item.command, flags: item.flags, label: String.fromCharCode(...item.label).split('\0')[0], styled };
+      }) };
+    }
+    return null;
+  });
+}
+
+// 같은 객체의 우클릭과 두 물리 입력 장치가 같은 메뉴를 여는지 확인한다.
+test('월드 사제·거주 구역: 우클릭과 마우스·터치 길게 누르기의 대상과 명령이 같다', async ({ page, context }) => {
+  test.setTimeout(300000); const errors = []; page.on('pageerror', error => errors.push(error.message));
+  await startMission(page); const cdp = await context.newCDPSession(page);
+  for (const name of ['priest', 'residence']) { // 현재 미션에서 직접 적중 가능한 아군 객체다.
+    const point = await findTarget(page, name); expect(point, name).toBeTruthy();
+    await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 });
+    await page.evaluate(() => window.netstorm.stepFixedFrames(2)); const reference = await objectMenu(page);
+    expect(reference?.object, name).toBe(point.sid); expect(reference.items.length).toBeGreaterThan(0);
+    for (const kind of ['mouse', 'touch']) { // 물리 Down을 유지한 실제 벽시계 기한을 사용한다.
+      await page.evaluate(() => window.netstorm._closeCampaignPopups()); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+      if (kind === 'mouse') { await page.mouse.move(point.x, point.y); await page.mouse.down(); }
+      else await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: point.x, y: point.y, id: 1 }] });
+      await page.waitForTimeout(1700); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+      expect(await objectMenu(page), `${name}/${kind}`).toEqual(reference);
+      if (kind === 'mouse') await page.mouse.up();
+      else await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.evaluate(() => window.netstorm.stepFixedFrames(2)); expect(await objectMenu(page), `${name}/${kind} 뗌`).toEqual(reference);
+    }
+    await page.evaluate(() => window.netstorm._closeCampaignPopups()); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+  }
+  expect(errors).toEqual([]); await cdp.detach();
+});
