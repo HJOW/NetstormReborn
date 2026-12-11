@@ -16,6 +16,8 @@ const output=path.resolve(process.argv[2]||path.join(root,'out','lan-battle-star
 const peerExecutable=process.env.NETSTORM_LAN_PEER_EXECUTABLE; // 두 압축 해제본을 비교할 때 피어의 실제 실행 파일을 별도로 선택한다.
 const testMovement=process.env.NETSTORM_LAN_TEST_MOVEMENT==='1'; // 선택한 검사에서만 두 참가자의 실제 이동 입력을 수행한다.
 const testRemoteView=process.env.NETSTORM_LAN_TEST_REMOTE_VIEW==='1'; // 미니맵으로 상대 사제를 화면에 올리는 선택적 실물 검사다.
+const constructionChoice=process.env.NETSTORM_LAN_TEST_CONSTRUCTION; // 선택한 검사에서만 실제 사제 건설 메뉴와 배치를 사용한다.
+const testConstruction=constructionChoice==='1'||constructionChoice==='temple'||constructionChoice==='altar';
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
 if(fs.existsSync(output))throw new Error('새 대기실 결과 폴더가 필요합니다.');fs.mkdirSync(output,{recursive:true});
@@ -34,7 +36,7 @@ async function option(page,key){
 // 실제 키/문자 입력으로 기본 Unnamed의 이름 모달을 확정한다.
 async function acceptName(page,name){await page.waitForFunction(()=>Boolean(window.netstorm._campaignInputDialogOpen()));await page.keyboard.press('Home');await page.keyboard.down('Shift');await page.keyboard.press('End');await page.keyboard.up('Shift');await page.keyboard.type(name,{delay:45});await page.keyboard.press('Enter');await page.waitForFunction(()=>!window.netstorm._campaignInputDialogOpen());}
 // 같은 정상 프레임과 실제 MessagePort/OS 콜백의 완료만 유한 기한 기다린다.
-async function until(read){const end=performance.now()+20000;while(performance.now()<end){if(await read())return;await new Promise((resolve)=>setTimeout(resolve,25));}throw new Error('제품 대기실 관측 기한 초과');} // 각 순회에 실제 창 프레임이 진행할 기회를 준다.
+async function until(read,timeout=20000,interval=25){const end=performance.now()+timeout;while(performance.now()<end){if(await read())return;await new Promise((resolve)=>setTimeout(resolve,interval));}throw new Error('제품 관측 기한 초과');} // 각 순회에 실제 창 프레임이 진행할 기회를 준다.
 // 현재 제품 World와 실제 Native Client 준비만 읽는다. 상태나 준비 신호를 쓰지 않는다.
 async function battleState(page){return page.evaluate(()=>{const app=window.netstorm,world=app._campaignWorld;if(!world)return{phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],world:false};const session=world.session(),gump=app._clientGump;return{phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],world:true,loaded:session.loaded,ready:session.localConnectionReady(),connecting:world.connecting,owner:app._clientGameplay.player.battleOwner,gumps:[...gump.createState().entries].filter(Boolean).map(token=>gump.node(token)?.constructor.name).filter(Boolean)};});}
 // 실제 현재 World에서 지정 소유자의 사제 SID·좌표와 화면 투영만 조회한다.
@@ -72,6 +74,39 @@ async function movePriest(source,target,owner){
         assert.ok(hit,'상대 화면의 실제 사제 적중');report.stages.push({name:'remote-view-after',app:target.name,owner,hit});
     }
     await source.page.screenshot({path:path.join(source.directory,'movement-'+owner+'.png')});await target.page.screenshot({path:path.join(target.directory,'remote-movement-'+owner+'.png')});
+}
+// 현재 실제 World의 해당 소유자·TYPE 객체와 SP를 값 사본으로 조회한다.
+async function buildingState(page,owner,type){return page.evaluate(({owner,type})=>{const session=window.netstorm._campaignWorld.session(),core=session.core();return{sp:session.sp(owner),objects:session.world().objects().filter(({object})=>object.owner===owner&&object.type===type).map(({sid,object})=>{const slot=core.pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength);return{sid,x:object.x,y:object.y,building:Boolean(slot[40]&1),vtable:raw.getUint32(0,true),postPopBound:core.postPop.handlesDerived(sid)};})};},{owner,type});}
+// 실제 사제 우클릭 메뉴의 선택 행을 누르고 Native 하위 메뉴가 펼쳐질 때까지 기다린다.
+async function clickPriestMenuRow(page,token,index){
+    const point=await page.evaluate(({token,index})=>{const app=window.netstorm,root=app._clientGump,node=root.node(token),bounds=root.collection().bounds(token),rect=app.canvas.getBoundingClientRect();if(!node?.items?.[index])throw new Error('사제 건설 메뉴 행 없음');return{child:node.items[index].childId?root.createState().entries[node.items[index].childId]:0,x:rect.left+(bounds.left+8)*rect.width/app._layout.logicalWidth,y:rect.top+(bounds.top+node.offsets[index]+node.heights[index]/2)*rect.height/app._layout.logicalHeight};},{token,index});
+    await page.mouse.move(point.x,point.y);await page.mouse.click(point.x,point.y,{delay:70});
+    if(point.child)await page.waitForFunction(child=>{const node=window.netstorm._clientGump.node(child);return node&&(node.flags&1)&&!node.expanding;},point.child,{timeout:10000});return point.child;
+}
+// 실제 사제 메뉴에서 신전이나 제단을 들고 유효한 땅을 눌러 양쪽 전투 World의 배치를 관찰한다.
+async function buildAltar(source,target,owner){
+    await viewRemotePriest(source,owner);await viewRemotePriest(target,owner);await source.page.bringToFront();
+    const priest=await source.page.evaluate((owner)=>{const app=window.netstorm,world=app._campaignWorld,sid=world.session().findPriestParticipation(owner),hits=[];for(let y=10;y<app._layout.logicalHeight-8;y+=3)for(let x=90;x<app._layout.logicalWidth-8;x+=3)if(world.pick(x,y,0)===sid)hits.push([x,y]);if(!hits.length)throw new Error('건설 사제의 화면 적중 없음');const rect=app.canvas.getBoundingClientRect(),hit=hits[Math.floor(hits.length/2)];return{sid,x:rect.left+hit[0]*rect.width/app._layout.logicalWidth,y:rect.top+hit[1]*rect.height/app._layout.logicalHeight};},owner);
+    await source.page.mouse.click(priest.x,priest.y,{button:'right',delay:70});
+    await source.page.waitForFunction(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return true;return false;},priest.sid,{timeout:10000});
+    let menu=await source.page.evaluate(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return token;return 0;},priest.sid);
+    menu=await clickPriestMenuRow(source.page,menu,0);assert.ok(menu,'실제 Construct 하위 메뉴');
+    if(constructionChoice==='altar')await clickPriestMenuRow(source.page,menu,2);else{menu=await clickPriestMenuRow(source.page,menu,0);assert.ok(menu,'실제 신전 하위 메뉴');await clickPriestMenuRow(source.page,menu,0);}
+    await source.page.waitForFunction(()=>window.netstorm._campaignWorld.session().cursorDropSettings().preview!==0,null,{timeout:10000});
+    const type=await source.page.evaluate(()=>window.netstorm._campaignWorld.session().cursorDropSettings().type),assetName=await source.page.evaluate(type=>window.netstorm._gameAssets.types()[type-70]?.assetName??null,type),before=await buildingState(source.page,owner,type),remoteBefore=await buildingState(target.page,owner,type),rings=[[0,0]];assert.ok(type>0);report.stages.push({name:'construction-choice',app:source.name,owner,type,assetName,before,remoteBefore});
+    // 사제 주변 안쪽부터 실제 마우스를 움직여 게임이 판정한 유효 자리만 선택한다.
+    for(let radius=40;radius<=280;radius+=30)for(let angle=0;angle<360;angle+=30)rings.push([Math.round(radius*Math.cos(angle*Math.PI/180)),Math.round(radius*0.75*Math.sin(angle*Math.PI/180))]);
+    let spot=null;for(const [dx,dy] of rings){const x=priest.x+dx,y=priest.y+dy;if(x<100||x>1000||y<30||y>740)continue;await source.page.mouse.move(x,y);await new Promise(resolve=>setTimeout(resolve,120));if(await source.page.evaluate(()=>Boolean(window.netstorm._campaignWorld.session().cursorDropSettings().legal))){spot={x,y};break;}}
+    assert.ok(spot,'실제 건물 유효 배치 위치');report.stages.push({name:'construction-before',app:source.name,owner,type,spot,before,remoteBefore});await source.page.screenshot({path:path.join(source.directory,'construction-preview.png')});await source.page.mouse.click(spot.x,spot.y,{delay:70});
+    try{await until(async()=>{const local=await buildingState(source.page,owner,type),remote=await buildingState(target.page,owner,type),known=new Set(before.objects.map(object=>object.sid));return local.objects.some(object=>!known.has(object.sid)&&remote.objects.some(other=>other.sid===object.sid&&other.x===object.x&&other.y===object.y));},20000,250);}
+    catch(error){report.stages.push({name:'construction-failure',app:source.name,owner,type,current:await buildingState(source.page,owner,type),remote:await buildingState(target.page,owner,type)});throw error;}
+    const after=await buildingState(source.page,owner,type),remoteAfter=await buildingState(target.page,owner,type);assert.equal(after.sp,remoteAfter.sp,'양쪽 현재 소유자 SP');assert.ok(after.sp<before.sp,'실제 건설 비용 차감');report.stages.push({name:'construction-delivered',app:source.name,owner,type,before,remoteBefore,after,remoteAfter});
+    // 실제 사제가 건설을 끝낸 뒤 양쪽에서 같은 SID의 건설 중 비트가 꺼질 때까지 기다린다.
+    const known=new Set(before.objects.map(object=>object.sid)),built=after.objects.find(object=>!known.has(object.sid)&&remoteAfter.objects.some(other=>other.sid===object.sid&&other.x===object.x&&other.y===object.y));
+    try{await until(async()=>{const local=await buildingState(source.page,owner,type),remote=await buildingState(target.page,owner,type);return local.objects.some(object=>object.sid===built.sid&&!object.building)&&remote.objects.some(object=>object.sid===built.sid&&!object.building);},150000,250);}
+    catch(error){report.stages.push({name:'construction-completion-failure',app:source.name,owner,type,sid:built.sid,current:await buildingState(source.page,owner,type),remote:await buildingState(target.page,owner,type)});throw error;}
+    report.stages.push({name:'construction-complete',app:source.name,owner,type,sid:built.sid,after:await buildingState(source.page,owner,type),remoteAfter:await buildingState(target.page,owner,type)});
+    await source.page.screenshot({path:path.join(source.directory,'construction-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-construction-after.png')});
 }
 // 실제 두 창의 현재 상태와 화면을 같은 결과 폴더에 기록한다.
 async function observeBattle(app,name){const state=await battleState(app.page);report.stages.push({app:app.name,name,...state});console.log(JSON.stringify({app:app.name,stage:name,...state}));await app.page.screenshot({path:path.join(app.directory,name+'.png')});return state;}
@@ -117,6 +152,7 @@ try{
     await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);
     assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'동기화 뒤 World 유지 실패: '+JSON.stringify(states));
     if(testMovement){await movePriest(host,peer,states[0].owner);await movePriest(peer,host,states[1].owner);} // 상태 주입 없이 양쪽 실제 사용자 입력을 각각 전송한다.
+    if(testConstruction)await buildAltar(host,peer,states[0].owner); // 실제 사제 메뉴·배치 입력만 사용한다.
     for(const app of [host,peer]){const file=path.join(app.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976);app.savedBytes=fs.statSync(file).size;} // 각 사용자 저장 파일의 실제 크기를 확인한다.
     await quit(peer);await quit(host);
     // 두 실행본이 반납한 대기실·게임 TCP 포트에 실제 장치를 다시 바인드한다.

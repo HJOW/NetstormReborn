@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-12 E1995 완료.** 실제 개발 두 창에서 신전 건설·상대 복제·완료와 양쪽 SP 일치를 두 차례 확인했다([근거](docs/elecpj-lan-construction-1995-20261212.md)). Native Pop/PostPop 분리·SP 갱신·전투 배치 후 재접속 저장 연결을 수정했다. 최종 Electron 전체 3,235/3,235·웹 Node26/22 각 7,332/7,332 통과. 피어 건설·생산·배포본은 남는다.
+
 **2026-12-12 E1994 완료.** 개발 두 창에서 실제 미니맵으로 상대 섬을 찾아 양방향 사제 이동의 원격 화면·SID 적중을 확인했다([근거](docs/elecpj-lan-remote-view-1994-20261212.md)). 정기 Electron 전체 3,234/3,234 통과. 건설·생산·주문과 수정 후 배포본 검사는 남는다.
 
 **2026-12-12 E1993 완료.** 실제 개발 두 창의 양방향 사제 이동에서 남은 로그인 표시기와 이동 송신 미연결을 수정하고 서버 40h·양쪽 좌표 일치를 확인했다([근거](docs/elecpj-lan-movement-1993-20261212.md)). 원격 화면·건설·생산과 수정 후 배포본 검사는 남는다.
@@ -174,7 +176,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-12 E1994)
+### 0.1 현재 값 (2026-12-12 E1995)
 
 **추가 완료(E1941):** Native 장기 배치 상태·기준점·목록과 전체 판정기의 소유권을 연결했다. 실제 요청 결선은 후속이다([근거](docs/webpj-construction-placement-owner-1941-20261211.md)).
 
@@ -343,9 +345,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | 길게 누르기 설정 E1906 | 새 설정/백업/Reset 집중20/20·Node22 새 설정5/5·Electron 연관7/7·popup 연관19/19·양쪽 lint/build·번들 일치/분리3/3·대응표/경계 | WB-LPRC-1a 완료. Options는 E1907 완료, 실제 입력 변환은 후속 |
 | Native 건설 저장소 E1905 | 저장소/typed25/25·Node22 25/25·제품 위임12/12·설치6/6/Node22 6/6·실제 인수/복원/받침3/3·빌드 후 Node22 받침1/1·최종 웹 번들1/1·양쪽 lint/build·대응표/경계 | i3a2b1 완료. 현재 Player/Native 본체·전역은 남음; 선행 길게 누르기 작업을 진행 중 |
 | E1887~E1904 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 단위별 수치는 단위 문서와 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905) 0.1 표 | a~h·i1·i2·i3a1·i3a2a 완료 |
-| Electron 전체 E1994 | 3,234/3,234 | 203,844.5908ms·실패/취소/skip/todo0. 다음 정기 E1997. |
-| 웹 Node26 E1991, v26.13.0 | 7,332/7,332 | 172,716.1726ms·실패/취소/skip/todo0. 다음 정기 E1995(4단위 주기). |
-| 웹 Node22 E1987, v22.23.5 | 7,331/7,331 | 211,467.7371ms·실패/취소/skip/todo0. 다음 정기 E1995(8단위 주기). |
+| Electron 전체 E1995 | 3,235/3,235 | 205,045.388ms·실패/취소/skip/todo0. 다음 정기 E1998. |
+| 웹 Node26 E1995, v26.13.0 | 7,332/7,332 | 174,525.7459ms·실패/취소/skip/todo0. 다음 정기 E1999(4단위 주기). |
+| 웹 Node22 E1995, v22.23.5 | 7,332/7,332 | 204,505.7832ms·실패/취소/skip/todo0. 다음 정기 E2003(8단위 주기). |
 | 고정 시각 L2/L3 E1876·E1881~E1884 | E1876 고정 시각 Chromium 24통과·33건너뜀·9실패(작업 전 소스와 같은 수치) → 9건을 원인/허용 범위 집중 재생으로 마감(AI1/1·대기4/4·Tutorial2·3 2/2·Tutorial6 2/2) | 전 구간 재실행 아님 |
 
 위 최신 Node 전체 검사는 실패·취소·미실행·todo0이다. 실패한 첫 실행은 정기 완료로 합산하지 않고 전체 회귀 중에는 번들을 빌드하지 않는다(E1825 Electron 첫 실행2,060/2,089·E1889 첫 실행3건 실패·E1895 첫 실행2,791개 시점 중단 사례). 실패 첫 실행·부하 관측 이력은 [E1863 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1863)과 그 앞 보관본의 0.1절에 있다. 최신 집중 검사와 범위를 혼동하지 않는다.
@@ -356,12 +358,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났다. **2026-12-11 사용자 결정으로 길게 눌러 오른쪽 클릭을 바로 다음 작업으로 앞당겼고**(아래 1), i 전체 상태 복원의 남은 세부(아래 2)는 그 뒤에 잇는다.
 
-1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1995, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
+1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1996, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
    1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a1 순수 상태기계(E1908 완료) → 2b1 실제 대상 조회(E1909 완료) → 2a2/2b2 물리 허브·문맥 취소·폴링(E1910 완료, 묶음 B 소비) → 2c 모바일 기본 동작(E1911 완료) → 3a 기존 회귀·기준선(E1912 완료) → 3b1 사제·거주 구역(E1913 완료) → 3b2a 예산·생산 항목(E1914 완료) → 3b2b Chat Helper·입력 회귀(E1915 완료) → 3b2c1 유닛·제네레이터·다리(E1917 완료) → 3b2c2a 신전·워크샾·간헐천(E1918 완료) → 3b2c2b1 제단·비석(E1919 완료) → 3b2c2b2a 에지 팜(E1920 완료) → 3b2c2b2b 스톰 크리스탈(E1921 완료). 남은 판정 필요1행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
    2. **Electron 순서:** EL-LPRC-1 `options.cfg` 교차 호환(E1922), EL-LPRC-2a1 직접 큐(E1923)·2a2 실제 편집 창(E1924) 완료. EL-LPRC-2b 메타맵은 선행(EL-9d3a·WB/EL-CP1456-1)이 남아 아래 2-4 메타 장면 때 닫는다. WB-LPRC-4는 D11 보류를 유지한다.
-   3. **정기 회귀:** Electron E1997·Node26 E1995·Node22 E1995. 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
+   3. **정기 회귀:** Electron E1998·Node26 E1999·Node22 E2003. 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
 2. **재개 순서 — `EL-9e3c1i3a2d2` 동일 조건 CPP·예측 지형 비교부터 이어 하기(위 1 뒤).** 선행 제품 배선·Native 건설/Carrier와 두 Client 초기 관측 및 세 Client 선출·부분 보존을 마쳤다.
-   1. **정기 회귀:** Electron E1994(3,234/3,234)·웹 Node26 E1991(7,332/7,332)·Node22 E1987(7,331/7,331) 완료. 다음은 Electron E1997·Node26 E1995·Node22 E1995다(0.1 표).
+   1. **정기 회귀:** Electron E1995(3,235/3,235)·웹 Node26·Node22 E1995(각 7,332/7,332) 완료. 다음은 Electron E1998·Node26 E1999·Node22 E2003이다(0.1 표).
    2. `EL-9e3c1i` 전체 복원 — i1(E1901)·i2(E1902)·i3a1(E1903)·i3a2a(E1904)·i3a2b1(E1905)·i3a2b2a(E1925~E1926)·b2b1(E1927)·b2b2a(E1928)·b2b2b1(E1929)·b2b2b2(E1930)·b3a1(E1931)·b3a2a(E1932)·b3a2b1(E1933)·b3a2b2a(E1934)·b3a2b2b1(E1935)·b3a2b2b2a(E1936)·b3a2b2b2b(E1937)·b3a3a(E1938)·b3a3b1(E1939)·b3a3b2a(E1940)·b3a4a(E1941)·b3a4b(E1942)·b3a4c1(E1943)·b3a4c2a(E1944)·b3a4c2b(E1945)·b3a4c3a(E1946)·b3a4c3b(E1947)·b3a4c3c1(E1948)·b3a4c3c2a(E1949)·b3a4c3c2b(E1950)·b3a4c3c3a(E1951)·b3a4c3c3b(E1952)·b3a4c3c3c1(E1953)·b3a4c3c3c2(E1954)·b3a4c3c3c3a(E1955)·b3a4c3c3c3b(E1956) 완료. b3a3b2b1(E1957)·b3a3b2b2a(E1958)·b3a3b2b2b1(E1959)·b3a3b2b2b2(E1960)·b3a3b2b2b3a(E1961)·b3a3b2b2b3b1(E1962)·b3a3b2b2b3b2a(E1963)·b3a3b2b2b3b2b1(E1964)·b3a3b2b2b3b2b2(E1965) 완료. b3a3b2b3a 실제 Session 자동 대여(E1966) 완료. b3a3b2b3b1 진단 현재 조회(E1967) 완료. b3a3b2b3b2 실제 세션 재대여(E1968) 완료. b3a3b2b3c·b3b 제품 선행 guard(E1969) 완료. b3a4d1 Session 배치 장기 본체 결선(E1970) 완료. b3a4d2 Session 너겟 보충·무작위 배치(E1971) 완료. i3a2c1 Carrier 15F 장기 수신기(E1972) 완료. i3a2c2 Session 본문(E1973) 완료. i3a2c3a 제품 공장(E1974) 완료. i3a2c3b Session 대여·guard·배송(E1975) 완료. i3a2d1 두 Client 초기 배치(E1976), i3a3a 초기 비교(E1977), i3a3b 선출·입장(E1978) 완료. 다음 i3a2d2 동일 조건 CPP 비교·세 Client 풀 차이 → i3a3c 세 Client 상태 보존 → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크·완료 기준은7.4절 같은 ID.
    3. `EL-9e3c2` 실제 개발/배포 두 창(a·b, Yes 복귀 EL-8b3a2b2c와 EL-9e2c3 두 앱 관측 포함).
    4. 메타 Source `EL-9e1c1b`(b1·b2)와 메타 장면 `EL-9d`(d1a→d1b→d1c→d2→d3). 메타 입력의 선행인 메타 기본 이름 [WB/EL-CP1456-1](#cpp-delta)을 함께 닫는다.
@@ -916,7 +918,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
                     - 완료(E1797~E1847; 단위별 연결·검증은 [E1863](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1863)·[E1828](LEFT_JOBS.webpj.old.md#archive-webpj-20261208-through-wb04-e1828)·[E1824](LEFT_JOBS.webpj.old.md#archive-webpj-20261208-through-wb04-e1824)·[E1819](LEFT_JOBS.webpj.old.md#archive-webpj-20261207-through-wb04-e1819)·[E1816](LEFT_JOBS.webpj.old.md#archive-webpj-20261206-through-wb04-e1816) 보관본 7.4절과 2절 E1797~E1849 행의 단위 문서, 이 줄의 정리 전 상세는 [E1873 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1873)): `EL-9e1c3b3b2b1` 장기 storage API/장치(최초 장치·ProcessForm 머리/writer·Host 기본 owner·83VT 자산 삭제 E1797~E1819, 장기 Form 부모 E1820~E1823, 기본 Regular 87/87VT `EL-9e1c3b3b2b1b3c2c3` E1824~E1832, 현재 World 소비15종 `EL-9e1c3b3b2b1b3c2c4` E1833~E1834, private writer `EL-9e1c3b3b2b1b3c2d` E1835, Client 장기3장치 `EL-9e1c3b3b2b1c` E1836) · `EL-9e1c3b3b2b2` Native Session 결선(a~d, E1837) · `EL-9e1c3b3b2b3a` 제품 최초 설치(`EL-9e1c3b3b2b3a1`·`a2`, E1838·E1839·E1847) · `EL-9e1c3b3b2b3b` guard·실제7Ah(E1840·E1841) · Session·건설 위임(E1843~E1846). Patch1078 `Bind*Devices`는 제품 `tryInstallProductNativeClientDevices`(`netstorm.js`, LAN 제공 때)가, Runtime 대여15종은 `RawSurfaceWorld` `bindRuntime`이 호출한다(2026-12-09 grep).
                     - [ ] EL-9e1c3b3b2b3 제품 활성화/최초 guard — 첫 Factory/Host 앞에 실제 장기 장치를 설치하고 NativeGameplay의 UsesNativeTransmissionDevices 선행 계약을 연결한다. 원래 전체 TCP 초안으로 실제7Ah와 양쪽 Login/두 Ready의 후속 경계를 확인한다. 설치(3a)·guard/7Ah(3b)·두 Ready(c3c)는 위 완료 줄에 있고, 제품 장치의 남은 미이식 오류(`productNotWired`, 메시지는 ‘3b 후속’)와 Session 지역 guard만 남는다.
                       - [ ] EL-9e1c3b3b2b3c 할당 덤프·SID 소진 Tell — 제품 `allocationDiagnostics`는 빈 덤프와 `SID소진대화상자` 미이식 오류만 둔다(E1846 남김, 제품 Tell UI 없음). 완료 기준: CPP Patch1078의 실제 Pool 덤프와 BridgesKilled Tell 대화상자와 같은 출력/창 관측.
-                      - [ ] EL-9e1c3b3b2b3d 메뉴 SP 표시 — 제품 `reward.refreshSp`는 `app._mainMenu.refreshStormPower`를 찾지만 `MainMenuScreen`에 그 장치가 없어 `SP표시` 미이식 오류를 던진다(캠페인 서비스는 `_refreshCampaignStormPower` 경로). 완료 기준: Native LAN 전투의 SP 변경이 CPP와 같은 현재 메뉴/HUD 갱신으로 이어지는 검사.
+                      - [x] EL-9e1c3b3b2b3d 메뉴 SP 표시 — Native 보상을 실제 Client 예산 Gump 갱신에 연결하고 LAN 건설 때 양쪽 소유자 SP와 호스트 HUD를 확인했다(E1995; [근거](docs/elecpj-lan-construction-1995-20261212.md)).
                       - [x] EL-9e1c3b3b2b3e Session 지역 수신기 guard — 건설 소유자 선행 guard(E1969)와 Carrier 고정 F 대여·guard(E1975)를 구현하고 Native 거절/통과와 typed 경로를 확인했다([근거](docs/webpj-native-carrier-session-lease-1975-20261212.md)).
     - [ ] EL-9e2 진행 상태 저장 — `SavedStateFiles`·`SavedStateFileWrite`·`RawSavedStateWrite`(읽기 `SavedStateFileRead`·`RawSavedStateRead`는 port). 완료 기준: 전투 중 저장 파일 바이트와 결과별 삭제/보존이 cpppj와 같다.
       - 완료: EL-9e2a 원문 writer·Session 진단(E1780; `RawSavedStateWrite`의 현재 전역·976BYTE 개별 쓰기/부분 실패·실제 SP 진단을 General Front 타이머에 연결, CPP32사례, OS File 쓰기 없음) · EL-9e2b 고정 사용자 File writer(E1781; 같은 이름 고리·사용자 Saves/!state.dat·엄격한 IPC/preload·현재 File 대여, 실제 디스크 전체/부분 실패/권한 차단, FileWrite 선택 observation/guard·checkpoint 거래는 c/3에 남아 두 대응표 행은 partial). [e2a](docs/elecpj-general-battle-reconnect-write-1780-20261206.md) · [e2b](docs/elecpj-saved-state-file-write-1781-20261206.md)
@@ -1063,7 +1065,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
       - [ ] EL-9e4c 두 창 전투 패킷 왕복 — 건설·생산·주문·이동의 상대 화면 반영과 SP·HUD, 정상 종료. 완료 기준: 두 창 관측 기록(사용자 제한 검사 제외).
         - [x] EL-9e4c1 개발 두 창 양방향 사제 이동 — 서버 40h와 양쪽 SID·좌표 일치, 저장·종료·포트 반납을 확인했다(E1993; [근거](docs/elecpj-lan-movement-1993-20261212.md)). 상대 화면은 E1994 c2에서 확인했다.
         - [x] EL-9e4c2 원격 사제 화면 — 양쪽 미니맵 실제 입력 뒤 이동한 상대 SID의 화면 적중을 확인했다(E1994; [근거](docs/elecpj-lan-remote-view-1994-20261212.md)).
-        - [ ] EL-9e4c3 건설·생산·주문과 원격 화면·SP·HUD, 수정 후 새 배포본 재검증 — 실제 입력과 각 Client 관측을 기록한다.
+        - [x] EL-9e4c3 개발 두 창 호스트 신전 건설 — 실제 입력으로 같은 신전 SID·위치·완료 상태와 SP·상대 화면을 확인했다(E1995; [근거](docs/elecpj-lan-construction-1995-20261212.md)).
+        - [ ] EL-9e4c4 피어 건설·생산·주문과 원격 화면·SP·HUD, 수정 후 새 배포본 재검증 — 실제 입력과 각 Client 관측을 기록한다.
       - [ ] EL-9e4d 실제 두 창 Fort 준비 순서 — 한 프로세스 두 Client에서 단계14/Ready 뒤 Fort 패킷이 도착한 E1916 관측을 배포 기본 구성과 CPP에 대조한다. 완료 기준: 양쪽 Fort 적용과 실제 HUD/게임 시작 순서 및 영향·판정 기록([근거](docs/elecpj-reconnect-fort-settle-1916-20261211.md)).
   - [ ] EL-9f cpppj LAN 변경 반영 — 3.6절 LAN 10행 등의 elecpj 판정과 대응표 밖 LAN 신규 14파일. 완료 기준: 행별 elecpj 판정 기록.
     - [ ] EL-9f1 대응표 LAN 행 — E1511 LAN/TCP/재접속 10행(웹①)의 elecpj 판정을 해당 이식 단위 문서와 elecpj 대응표 note에 남긴다. 완료 기준: 10행 판정 기록.

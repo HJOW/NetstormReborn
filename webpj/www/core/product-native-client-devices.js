@@ -183,12 +183,10 @@ export function buildProductNativeClientDevices(app, storage) {
             // 같은 실제 SP/editor owner를 빌리며 값은 쓰지 않는다. (2026-12-09 WB04-E1839)
             sp: spGlobals.store(),
             editor: editorBox,
-            // 메뉴 SP 표시는 메뉴에 같은 이름의 실제 장치가 생기면 잇는다. (2026-12-09 WB04-E1839)
+            // 원본 SP 갱신은 현재 Client의 예산 Gump serial을 찾아 다시 부착한다.
             refreshSp: () => {
-                const menu = app._mainMenu;
-                if (!menu) throw new Error('SP 표시의 실제 현재 메뉴 장치 미연결');
-                if (typeof menu.refreshStormPower !== 'function') throw productNotWired('SP표시');
-                menu.refreshStormPower();
+                if (typeof app._refreshCampaignStormPower !== 'function') throw new Error('SP 표시의 실제 Client 장치 미연결');
+                app._refreshCampaignStormPower();
             },
             // 실제 AI 지갑 신용을 같은 현재 Runtime을 보유한 채 가산한다. (2026-12-09 WB04-E1846)
             creditWallet: (owner, amount) => {

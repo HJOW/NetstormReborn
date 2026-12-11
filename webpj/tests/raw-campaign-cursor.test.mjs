@@ -107,9 +107,10 @@ test('CampaignCursor 실제 GUI Drop: 같은 Form 재부착·수신과 game 프�
 
 test('CampaignCursor 실제 월드 Drop: 예측 Pop·반환 Form/Regular·25BYTE 송신이 상위 비용 차감보다 먼저다', () => {
     const s = new CampaignCursorScene(); const form = s.form(84, 8, 3); const effects = s.ui(); let predicted = 0;
+    s.drop.battle = 1; s.drop.blocked = 0; // 일반 전투 배치는 원본 재접속 저장을 선택한다.
     effects.send = (destination, packet) => { assert.equal(destination, 9); assert.equal(s.sp.get(1), floatToBits(5000)); assert.ok(s.core.pool.slot(form)[11] & 1); const current = live(s, 84); assert.equal(current.length, 1); predicted = current[0]; assert.equal(s.core.pool.slot(predicted)[40] & 1, 1); s.sent.push(Uint8Array.from(packet)); };
     s.cursor.setEffects(effects); s.cursor.returnSettings.lifetimeIndex = 1; s.cursor.take(form, 0x140); s.point(); s.cursor.drop();
-    assert.equal(s.sent.length, 1); assert.equal(s.sp.get(1), floatToBits(3000)); assert.equal(s.drop.preview, 0); assert.equal(s.drop.lockDepth, 2); assert.equal(s.cursor.lifecycle.previewCount, 0);
+    assert.equal(s.sent.length, 1); assert.equal(s.sp.get(1), floatToBits(3000)); assert.equal(s.drop.preview, 0); assert.equal(s.drop.lockDepth, 2); assert.equal(s.cursor.lifecycle.previewCount, 0); assert.equal(s.events.filter(row => row[0] === 'save-reconnect').length, 1);
     const packet = s.sent[0]; assert.deepEqual([...packet.subarray(0, 5)], [1, 0x3e, 25, 0, 84]); assert.deepEqual([get(packet, 5), get(packet, 9), get(packet, 17), get(packet, 21)], [floatToBits(20), floatToBits(21), 0, 0]);
     const returned = live(s, 6); assert.equal(returned.length, 1); const raw = s.core.pool.slot(returned[0]); assert.equal(get(raw, 18, 2), 84); assert.equal(get(raw, 20, 2) & 0x108, 0x108); assert.equal(raw[30], 2); assert.equal(new SquidForms(s.core.pool).parent(returned[0]), s.parent);
     const timer = s.core.processes.fromForm(live(s, 46)[0]); assert.ok(timer instanceof RegularProcess); assert.equal(timer.parent, returned[0]); assert.equal(timer.event, 0); assert.equal(timer.payload, 10); assert.equal(timer.time, s.core.processState.now);

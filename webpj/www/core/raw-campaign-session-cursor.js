@@ -25,6 +25,8 @@ export class RawCampaignSessionCursor {
         this.#started = true; const game = { lifecycle: {}, placement: {} }, life = game.lifecycle;
         if (o.services.production.effects.configInt) game.productTimers = () => { this.#live(); return o.services.production.effects.configInt('useProductTimers') >>> 0; };
         game.unitRate = () => { this.#live(); return o.battleOptions[2]; };
+        // 전투 배치 직후 같은 현재 Login의 재접속 저장을 실행한다.
+        game.saveReconnect = () => { this.#live(); if (!o.login) throw new Error('커서의 현재 Login 재접속 저장 미연결'); o.login.reconnectSaveDevices().saveReconnect(); };
         game.prepare = () => {
             this.#live(); o.assetModules.prepareConstruction(); o.state.gameplayPlacement.geometry.patternTypes = o.state.constructionState.confirm.patternTypes;
             o.cursorDrop.localPlayer = o.playerState.battleOwner; o.cursorDrop.battle = c.ownerMode.battle ? 1 : 0; o.cursorDrop.blocked = o.globals.missionPost;

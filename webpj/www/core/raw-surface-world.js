@@ -265,16 +265,21 @@ export class RawSurfaceWorld {
         };
         this.#displayUse = storage.bindDisplayRuntime(this.#displayRuntime);
         this.#display = storage.display;
-        this.#postPop = new SquidPostPop(pool, types, book, this.#graph, (sid) => this.#connect.connect(sid));
-        this.#postPop.bindCurrentTypes(types);
-        this.#postPop.bindManaDiagnostics({ checking, assertion });
-        this.#postPop.setIslandPrefix((sid, flags) => this.#connect.islandPostPopPrefix(sid, flags));
-        this.#postPop.setSurfacePrefix((sid, flags) => this.#surface.prefix(sid, flags));
+        // Native Client는 CPP처럼 장기 Storage의 같은 Pop/PostPop을 빌린다. 독립 웹 월드는 기존 지역 몸체를 유지한다.
+        if (storage.usesNativeTransmissionDevices()) {
+            this.#postPop = storage.postPop; this.#pop = storage.pop;
+        } else {
+            this.#postPop = new SquidPostPop(pool, types, book, this.#graph, (sid) => this.#connect.connect(sid));
+            this.#postPop.bindCurrentTypes(types);
+            this.#postPop.bindManaDiagnostics({ checking, assertion });
+            this.#postPop.setIslandPrefix((sid, flags) => this.#connect.islandPostPopPrefix(sid, flags));
+            this.#postPop.setSurfacePrefix((sid, flags) => this.#surface.prefix(sid, flags));
+            this.#pop = new SquidPop(pool, hash, spots, { display: this.#display, postPop: this.#postPop });
+            // 방송 장치가 없는 독립 World도 같은 실제 writer를 실행한 뒤 현재 송신 대여를 선택한다.
+            this.#pop.bindTransmission((sid, flags) => storage.transmitPop(sid, flags));
+            this.#pop.bindDiagnostics({ checking, types, metamap: () => storage.ownerMode.challenge, trace: (level, text) => storage.traceGraph(level, text), assertion });
+        }
         this.#unpop = storage.unpop;
-        this.#pop = new SquidPop(pool, hash, spots, { display: this.#display, postPop: this.#postPop });
-        // 방송 장치가 없는 독립 World도 같은 실제 writer를 실행한 뒤 현재 송신 대여를 선택한다.
-        this.#pop.bindTransmission((sid, flags) => storage.transmitPop(sid, flags));
-        this.#pop.bindDiagnostics({ checking, types, metamap: () => storage.ownerMode.challenge, trace: (level, text) => storage.traceGraph(level, text), assertion });
         this.#containedUnpop = storage.containedUnpop;
         this.#buildingState = storage.buildingSpaceState;
         this.#buildingState.islandType = terrain;

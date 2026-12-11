@@ -71,6 +71,12 @@ test('선택 플래그가 꺼져 있으면 설치를 건너뛰고 typed 경로�
     } finally { storage.dispose(); }
 });
 
+test('Native 보상의 SP 표시는 현재 Client의 실제 예산 갱신 입구에 전달한다', () => {
+    const app = makeApp(), storage = initStorage(app), devices = buildProductNativeClientDevices(app, storage); let calls = 0;
+    try { app._refreshCampaignStormPower = () => { calls += 1; }; devices.reward.refreshSp(); assert.equal(calls, 1); }
+    finally { storage.dispose(); }
+});
+
 test('LAN 제공이 없으면 선택 플래그가 켜져도 설치하지 않는다', () => {
     const app = makeApp({ nativeClientDevices: true });
     assert.equal(app._canMultiplayer(), false);

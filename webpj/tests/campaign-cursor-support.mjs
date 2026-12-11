@@ -54,7 +54,7 @@ export class CampaignCursorScene {
             makePlayerGeyserBoundsState(this.core.ownerMode, { mission: false, mapSize: 0, puzzlePieceType: 107, playerDirections: new Array(9).fill(0) }), recent, all,
             { configInt: () => 1, wallSeconds: () => 1, refresh: () => this.events.push(['construction-refresh']), negativeQuantity: forbidden('간헐천 수량'), boundsAssertion: forbidden('간헐천 범위') });
         this.game = {
-            prepare: () => { this.prepared += 1; this.drop.localPlayer = 1; }, moveBuilder: (...args) => this.events.push(['builder', ...args]), playDrop: () => this.events.push(['drop-sound']), productTimers: () => this.timers, unitRate: () => this.rate,
+            prepare: () => { this.prepared += 1; this.drop.localPlayer = 1; }, moveBuilder: (...args) => this.events.push(['builder', ...args]), playDrop: () => this.events.push(['drop-sound']), productTimers: () => this.timers, unitRate: () => this.rate, saveReconnect: () => this.events.push(['save-reconnect']),
             lifecycle: { source: (sid) => new SquidForms(this.core.pool).parent(sid), sourceNotice: (p, f, r) => this.events.push(['source', p, f, r]), detach: (sid) => this.core.factory.unpopForm(sid), unpop: (sid, flags) => this.core.factory.popForm(sid, flags),
                 destroy: (sid, flags) => this.world.destroy(sid, flags), addLocalSp: (delta) => { this.events.push(['charge', delta]); this.hp.addSp(1, delta); }, sound: (name) => this.events.push(['sound', name]),
                 createMana: forbidden('실제 Session 마나 소비자'), createRange: forbidden('실제 Session 사정거리 소비자'), removeProcess: forbidden('실제 Session 프로세스 제거'), processEvent: (...args) => this.events.push(['process-event', ...args]) },

@@ -92,7 +92,7 @@ export class RawCampaignCursor {
         dropHooks.record = current(() => this.#effects.drop.record, '선택 기록기');
         dropHooks.placeLocal = (request) => { this.#returnState.type = data.drop.type; this.#local.place(request); };
         dropHooks.addLocalSp = g.lifecycle.addLocalSp;
-        dropHooks.showSp = current(() => this.#effects.drop.showSp, '비용 표시'); dropHooks.battleRefresh = current(() => this.#effects.drop.battleRefresh, '전투 표시 갱신');
+        dropHooks.showSp = current(() => this.#effects.drop.showSp, '비용 표시'); dropHooks.battleRefresh = current(() => g.saveReconnect, '복구 상태 저장'); // 원본 004b54e0은 전투 표시가 아니라 현재 재접속 파일을 저장한다.
         dropHooks.invalidGui = () => this.#lifecycle.cancel();
         dropHooks.guiFlags = current(() => this.#effects.drop.guiFlags, 'Gump 허용 DWORD'); dropHooks.guiParent = current(() => this.#effects.drop.guiParent, 'Gump 부착 부모');
         dropHooks.detach = (sid, flags) => need(g.lifecycle.detach, '실제 Form 분리')(sid, flags);

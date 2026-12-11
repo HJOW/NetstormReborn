@@ -240,6 +240,7 @@ test('상대 리스너보다 이른 메뉴 Start의 실제 실패/재시도는 �
 
 test('Native 고정 Login F는 실제 현재 Session/전체 Runtime을 빌리고 Fort 복귀 뒤 이전 Login을 보유하지 않는다', { timeout: 30000 }, async t => {
     const s = await readyScene(t, { nativeClientDevices: true }), { app, world, session } = s, game = app._clientGameplay, dispatch = session.sharedConnectionTransport().dispatch;
+    assert.equal(session.core().postPop, app._surfaceStorage.postPop); assert.equal(session.core().pop, app._surfaceStorage.pop); // 현재 World와 장기 건설·전송이 실제 동일 실행기를 공유한다.
     // 별도 설치 없이 실제 제품 Front의15개 고정 F/길이/observer가 보존됐는지 확인한다.
     for (const [type, entry, length, observer] of NATIVE_LOGIN_RECEIVERS) { const row = dispatch.registration(type); assert.equal(dispatch.snapshotReceiver(type).nativeEntry, entry); assert.equal(row.length, length); assert.equal(row.version, 1); assert.equal(row.mismatch, 0); assert.equal(Boolean(row.packetObserver), observer !== 'empty'); assert.equal(Boolean(row.observer), observer === 'empty'); }
     assert.equal(dispatch.snapshotReceiver(0x32).nativeEntry, 0x0044dc20); // Login의32h도 실제 현재7DWORD 전역 F를 유지한다.
