@@ -14,8 +14,8 @@ import { RawFortFinishOwner } from './raw-fort-finish-owner.js';
 import { GemRewardState, RawGemReward } from './raw-gem-reward.js';
 import { PlayerPlacementAnchorState } from './raw-player-placement-anchor.js';
 import { RawSurfaceStorage } from './raw-surface-storage.js';
-import { makeTerrainRegionOwnershipHooks, RegionOwnershipState } from './raw-region-ownership.js';
-import { RegionPaintState } from './raw-region-paint.js';
+import { makeTerrainRegionOwnershipHooks, RawRegionOwnership, RegionOwnershipState } from './raw-region-ownership.js';
+import { RawRegionPaint, RegionPaintState } from './raw-region-paint.js';
 import { ClientRandomGlobals } from './random.js';
 import { releaseRuntimePin } from './runtime-pin.js';
 import { placeBattleNuggets } from './raw-battle-nugget-placement.js';
@@ -175,6 +175,7 @@ export class ClientConstructionDevices {
             refresh: (...args) => this.#call('refresh', args), negativeQuantity: (...args) => this.#call('negativeQuantity', args),
             boundsAssertion: (...args) => this.#call('boundsAssertion', args),
             allocationBytes: (...args) => this.#call('allocationBytes', args),
+            themeMode: (...args) => this.#call('themeMode', args),
             presentation: { format: (...args) => this.#call('format', args), tell: (...args) => this.#call('tell', args) },
         };
     }
@@ -308,7 +309,7 @@ export class ClientConstructionBodyOwner {
     // 같은 Client의 화면 갱신·지역 도장·투표와 실제 섬 실행기다.
     #kencloud = null; #regionPaint = new RegionPaintState(); #regionVotes = new RegionOwnershipState(); #islands = null;
     // 지역 번호 전용 getter는 배치 순회와 분리된 독립 sentinel 상태를 보관한다.
-    #regionGetterState = createCanonPlacementTerrainState(); #regionTerrain = null;
+    #regionGetterState = createCanonPlacementTerrainState(); #regionTerrain = null; #regionOwnership = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
     constructor(storage, gameplay, state, devices, gameplayEffects = {}, replay = null) {
@@ -413,6 +414,25 @@ export class ClientConstructionBodyOwner {
                 { candidatePermission: forbidden, shapePermission: forbidden, finishRelations: forbidden });
         }
         return makeTerrainRegionOwnershipHooks(s.pool, this.#regionTerrain, {}).regionAt(x, y) | 0;
+    }
+
+    // 현재 지형 TYPE·게임 난수·같은 영역 상태로 실제 소유자 및 프레임 도장을 수행한다.
+    paintRegion(request) {
+        const s = this.#storage, random = this.random(), state = this.regionPaintState(), votes = this.regionVoteState(), aux = s.gameAux;
+        const hooks = { setOwner: (sid, owner) => s.setAssetOwner(sid, owner),
+            boundaryAt: (x, y, type) => s.connections.findTypeAt(x, y, type), regionAt: (x, y) => this.islandNumber(x, y) >>> 0 };
+        new RawRegionPaint(s.pool, s.frames, s.hash.view(0), aux.terrainType, aux.edgeFarmType, random.game, state, votes, hooks).paint(request);
+    }
+
+    // 현재 전초기지·신전 목록과 지역 조회/도장을 쓰는 투표 본체를 한 번 구성한다.
+    regionOwnership() {
+        const s = this.#storage, state = this.regionVoteState();
+        if (!this.#regionOwnership) {
+            const hooks = { regionAt: (x, y) => this.islandNumber(x, y) >>> 0, paint: request => this.paintRegion(request),
+                themeMode: () => this.#devices.effects().themeMode(), typeTheme: type => s.types[type].theme >>> 0 };
+            this.#regionOwnership = new RawRegionOwnership(s.pool, s.sidLists.outposts, s.sidLists.temples, [], state, hooks);
+        }
+        return this.#regionOwnership;
     }
 
     // 실제 난수·TYPE 제외 목록·현재 장치와 같은 물리의 보상 본체를 한 번 구성한다.

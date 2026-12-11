@@ -243,6 +243,30 @@ test('Native 장기 지역 조회는 실제 표면과 원본 snap 경계의 현�
     } finally { s.types[97].flags2 = flags; }
 });
 
+test('Native 장기 영역 투표는 실제 목록·도장과 같은 redraw·미니맵을 사용한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), devices = new ClientConstructionDevices(s);
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices), cloud = app._clientKencloud;
+    assert.throws(() => owner.regionOwnership(), /redraw 미결합/); owner.bindRegionContext(cloud);
+    const votes = owner.regionOwnership(); assert.equal(owner.regionOwnership(), votes); assert.equal(votes.pool, s.pool);
+    assert.throws(() => votes.updateNative(20, 21), /난수 owner 미결합/);
+    owner.bindRandom(app._clientRandom); cloud.worldRedraw().value = 10; gameplay.mapRevision().value = 0;
+    votes.updateNative(20, 21);
+    assert.deepEqual([cloud.worldRedraw().value, gameplay.mapRevision().value], [13, 1]);
+    assert.deepEqual(owner.regionPaintState().bounds, [257, 257, -1, -1]); assert.equal(owner.regionVoteState().affected.length, 0);
+    // 실제 Factory가 할당한 지면 슬롯에 도장해 현재 owner와 프레임 쓰기를 검증한다.
+    const sid = s.factory.create(97, 0), raw = s.pool.physical(sid), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+    view.setFloat32(14, 30, true); view.setFloat32(18, 31, true); s.hash.view(0)[31 * 256 + 30] = sid;
+    owner.paintRegion({ x: 30, y: 31, owner: 2, theme: 0 });
+    assert.equal(s.pool.slot(sid)[34], 2); assert.equal(cloud.worldRedraw().value, 14);
+    view.setUint16(8, 3, true);
+    const outpost = s.factory.create(75, 0), voter = s.pool.physical(outpost), voterView = new DataView(voter.buffer, voter.byteOffset, voter.byteLength);
+    voterView.setFloat32(14, 30, true); voterView.setFloat32(18, 31, true); voter[34] = 3; s.sidLists.outposts.append(outpost);
+    votes.updateNative(30, 31);
+    assert.equal(s.pool.slot(sid)[34], 3); assert.equal(cloud.worldRedraw().value, 17); assert.equal(gameplay.mapRevision().value, 1);
+    assert.equal(s.borrowed, false);
+});
+
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
     const s = storage(), before = s.pool.bytes();
     let checking = 3; const reports = [];
