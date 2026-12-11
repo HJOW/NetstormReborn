@@ -19,6 +19,8 @@ import { createSoftwareCursorExtensions } from './software-cursor.js';
 import { createEditorExtensions } from './editor-runtime.js';
 // 실제 Client의 연결 owner/현재 시계·CRT와 최종 비동기 정리만 제공한다. LAN 메뉴는 후속 UI가 맡는다.
 import { createNetworkClientExtensions } from './network-client.js';
+// Player 메뉴가 원문 주소 구문을 해석할 때 기존 로컬 전용 코덱을 사용한다.
+import { RootAddressCodec } from '../root/address-codec.js';
 
 // 글꼴 요청은 앱 주소의 fonts로만 간다. 메인 프로세스가 개발/배포판의 외장 fonts 폴더에 대응시킨다.
 const JAPANESE_FONT_FILE = 'data/fonts/NotoSansJP-VariableFont_wght.ttf';
@@ -38,7 +40,7 @@ export async function createLocalJapaneseGlyphRasterizer({ document }) {
 // 연결된 해상도·종료·파일 저장·확인된 초기화를 제공한다. 전체화면·Edit·LAN은 각 후속 단계에서 켠다.
 export function createElectronPlatform(host = electronHost()) {
     if (!host) throw new Error('Electron 호스트 연결이 없습니다.');
-    const editor=createEditorExtensions(host),network=createNetworkClientExtensions(host); // 같은 앱의 두 실제 소비자이며 단순 spread로 정리 훅을 덮어쓰지 않는다.
+    const editor=createEditorExtensions(host),network=createNetworkClientExtensions(host),playerAddresses=new RootAddressCodec(); // 같은 앱의 두 실제 소비자와 주소 코덱이며 단순 spread로 정리 훅을 덮어쓰지 않는다.
     // 양쪽 callback 예비 검사를 모두 통과해야 Native 연결표/메뉴의 실제 정리를 시작한다.
     const assertCanDispose=(app)=>{network['client.assertCanDispose']?.(app);editor['client.assertCanDispose']?.(app);};
     // CPP Client 소멸자의 DisposeMods→ShutdownDevices→menu.reset 순서다. 같은 Player/시계가 살아 있을 때 Editor도 반납하고 OS 완료는 기다린다.
@@ -88,5 +90,5 @@ export function createElectronPlatform(host = electronHost()) {
         const end=()=>{current();assertCanDispose(app);const pending=mods?.end?.('destroy');return pending?.then?pending.then(close):close();}; // Native OS 완료를 기다린 뒤에만 MOD와 저장 수명을 종료한다.
         const pending=awaitCallbacks(app);return pending?.then?pending.then(end):end();
     };
-    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'state.poll':poll, 'state.pollLocalConnection':pollLocalConnection, 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
+    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'state.poll':poll, 'state.pollLocalConnection':pollLocalConnection, 'network.parsePlayerAddress': (_app, address, port) => playerAddresses.parse(address, port), 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
 }
