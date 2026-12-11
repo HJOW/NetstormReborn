@@ -40,7 +40,7 @@ export async function createLocalJapaneseGlyphRasterizer({ document }) {
 // 연결된 해상도·종료·파일 저장·확인된 초기화를 제공한다. 전체화면·Edit·LAN은 각 후속 단계에서 켠다.
 export function createElectronPlatform(host = electronHost()) {
     if (!host) throw new Error('Electron 호스트 연결이 없습니다.');
-    const editor=createEditorExtensions(host),network=createNetworkClientExtensions(host),playerAddresses=new RootAddressCodec(); // 같은 앱의 두 실제 소비자와 주소 코덱이며 단순 spread로 정리 훅을 덮어쓰지 않는다.
+    const editor=createEditorExtensions(host),network=createNetworkClientExtensions(host),playerAddresses=new RootAddressCodec({ resolveLocalName: name => typeof host.localName === 'function' ? host.localName(name) : null }); // 이름 실패도 원문처럼 주소 없음이며 외부 DNS를 부르지 않는다.
     // 양쪽 callback 예비 검사를 모두 통과해야 Native 연결표/메뉴의 실제 정리를 시작한다.
     const assertCanDispose=(app)=>{network['client.assertCanDispose']?.(app);editor['client.assertCanDispose']?.(app);};
     // CPP Client 소멸자의 DisposeMods→ShutdownDevices→menu.reset 순서다. 같은 Player/시계가 살아 있을 때 Editor도 반납하고 OS 완료는 기다린다.

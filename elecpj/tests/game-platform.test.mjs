@@ -37,10 +37,11 @@ test('실제 LAN 역할만 비동기 로컬 상태 Poll에 넘기고 현재 Worl
 });
 
 test('Player 메뉴 주소 해석은 로컬 주소 코덱의 실제 20바이트 문법을 사용한다', () => {
-    const platform = createElectronPlatform({ display: { read: () => ({ width: 1024, height: 768 }), apply: () => ({}) }, storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, resetAll: () => {}, quit: () => {} });
+    const names = [], platform = createElectronPlatform({ display: { read: () => ({ width: 1024, height: 768 }), apply: () => ({}) }, storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, resetAll: () => {}, quit: () => {}, localName: name => { names.push(name); return name === 'localhost' ? Uint8Array.of(127, 0, 0, 1) : null; } });
     const address = platform.extensions['network.parsePlayerAddress']({}, 'tcp,127.0.0.1:6800', 0);
     assert.equal(address.length, 20); assert.deepEqual([...address.subarray(0, 8)], [2, 0, 26, 144, 127, 0, 0, 1]);
-    assert.throws(() => platform.extensions['network.parsePlayerAddress']({}, 'external.example.invalid', 0), /resolveLocalName/u); // 외부 이름 조회는 실행하지 않는다.
+    const local = platform.extensions['network.parsePlayerAddress']({}, 'tcp,localhost:6800', 0), missing = platform.extensions['network.parsePlayerAddress']({}, 'tcp,unknown:6800', 0);
+    assert.deepEqual([...local.subarray(0, 8)], [2, 0, 26, 144, 127, 0, 0, 1]); assert.deepEqual([...missing.subarray(4, 8)], [0, 0, 0, 0]); assert.deepEqual(names, ['localhost', 'unknown']);
 });
 
 test('일본어 TTF는 앱의 fonts 주소에서만 읽고 반납/실패에서 같은 글꼴만 제거한다', async () => {

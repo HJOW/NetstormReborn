@@ -56,6 +56,9 @@ const { ClientRootServerListFile, makeClientRootServerListHandler } = require('.
 const { ClientPacketRecordFiles, makeClientPacketRecordHandler } = require('./client-packet-record.js');
 // 최상위 게임 문서 하나의 실제 LAN MessagePort/소켓을 같은 앱 수명으로 보유한다.
 const { LanPortController } = require('./lan-port-controller.js');
+// 이름 해석은 현재 PC와 localhost만 동기로 조회하며 외부 DNS를 호출하지 않는다.
+const { localName } = require('./root-platform-devices.js');
+const { makeLocalNameHandler } = require('./local-name-ipc.js');
 
 // 최초 창의 내용 영역 크기다. 원본 10.78 의 기본 해상도 1024×768 과 같다. (2026-12-01 WB04-E1506)
 const INITIAL_WIDTH = 1024;
@@ -101,6 +104,8 @@ const IPC_PACKET_RECORD = 'netstorm:packet-record';
 // 보호 요청과 실제 transferable 포트 전달은 서로 다른 고정 통로다.
 const IPC_LAN_OPEN = 'netstorm:lan-open';
 const IPC_LAN_PORT = 'netstorm:lan-port';
+// Player 메뉴의 제한된 로컬 이름 조회다.
+const IPC_LOCAL_NAME = 'netstorm:local-name';
 
 // 사용자 루트를 한 번만 확정해 프로필/저장/로그가 같은 위치를 사용한다.
 const USER_DATA_ROOT = userDataRoot();
@@ -249,6 +254,7 @@ function registerIpcHandlers() {
     });
     ipcMain.on(IPC_DISPLAY, makeDisplayHandler({ store, current: currentDisplay, getWindow: () => mainWindow, isTrustedSender, onError: (error) => errorLog.record('error', 'display', '해상도 설정 실패', { error }) }));
     ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'storage', '파일 저장 요청 실패', { error }) }));
+    ipcMain.on(IPC_LOCAL_NAME, makeLocalNameHandler({ resolve: localName, isTrustedSender }));
     ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store: recoveryReset, isTrustedSender, onError: (error) => errorLog.record('error', 'reset', '전체 초기화 실패', { error }) }));
     ipcMain.on(IPC_COLOR_CACHE, makeColorCacheHandler({ cache: new ColorCacheFile(path.dirname(app.getPath('userData'))), isTrustedSender, onError: (error) => errorLog.record('error', 'color-cache', '색표 파일 요청 실패', { error }) }));
     ipcMain.handle(IPC_LOG, makeLogRequestHandler({ log: errorLog, isTrustedSender }));

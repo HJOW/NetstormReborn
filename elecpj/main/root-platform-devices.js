@@ -42,4 +42,4 @@ class RootPlatformDevices {
     // 원문 DWORD 시간과 실제 PID/프로세스 종료·메인 양보/사전 알림이다.
     process() { return{participantClock:()=>Math.floor(performance.now())>>>0,processId:()=>process.pid,exit:(code)=>need(this.#callbacks.exit,'exit')(code),stdout:(text)=>rootWrite(this.#stdout,Buffer.from(text)),moduleDirectory:()=>this.#module,yield:()=>new Promise((resolve)=>setImmediate(resolve)),lanLaunch:()=>need(this.#callbacks.lanLaunch,'lanLaunch')()}; }
 }
-module.exports={RootPlatformDevices,rootTimestamp}; // main/worker 전용 장치이며 game renderer에 전달하지 않는다.
+module.exports={RootPlatformDevices,rootTimestamp,localName}; // main/worker 전용 장치이며 game renderer에 Node 객체를 전달하지 않는다.

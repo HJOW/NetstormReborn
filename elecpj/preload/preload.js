@@ -9,6 +9,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 // main/main.js 의 같은 이름 상수와 짝을 이루는 IPC 통로 이름이다. sandbox preload 는 다른 로컬 파일을 require 할 수 없어 값을 따로 적고 검사로 대조한다. (2026-12-01 WB04-E1506)
 const IPC_HOST_INFO = 'netstorm:host-info';
+// 현재 PC와 localhost 이름만 조회하는 동기 통로다.
+const IPC_LOCAL_NAME = 'netstorm:local-name';
 const IPC_QUIT = 'netstorm:quit';
 // 메인 프로세스가 허용한 세 게임 키에 대한 동기 문자열 저장 통로다.
 const IPC_STORAGE = 'netstorm:storage';
@@ -143,6 +145,8 @@ const netstormHost = Object.freeze({
     // 임의 IPC 채널·Node 객체·경로 인수는 공개하지 않는다. 메인이 정확한 연산/필드/출처를 검사한다.
     lanRecovery: Object.freeze({ request: request => { const result = ipcRenderer.sendSync(IPC_LAN_RECOVERY, request); if (!result?.ok) throw new Error(result?.error || '복구 파일 응답 실패'); return result.value; } }),
     info: () => ipcRenderer.invoke(IPC_HOST_INFO),
+    // Node·DNS 객체 없이 로컬 이름 한 건의 IPv4 바이트 또는 null만 돌려준다.
+    localName: name => { const result = ipcRenderer.sendSync(IPC_LOCAL_NAME, name); if (!result?.ok) throw new Error(result?.error || '로컬 이름 조회 실패'); return result.value; },
     // API는 목록 하나뿐이다. 메인에서 caller·필드·크기와 보호 파일 namespace를 검증한다.
     editorCatalog: Object.freeze({
         list: (input = {}) => { const result = ipcRenderer.sendSync(IPC_EDITOR_CATALOG, input); if (!result?.ok) throw new Error(result?.error || '편집 맵 목록 응답 실패'); return result.value; },

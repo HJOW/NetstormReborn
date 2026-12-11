@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import {spawn} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
@@ -21,6 +22,7 @@ const testConstruction=constructionChoice==='1'||constructionChoice==='temple'||
 const testProduction=process.env.NETSTORM_LAN_TEST_PRODUCTION==='1'; // 신전·작업장과 실제 생산 메뉴의 선택적 검사다.
 const testProductionPlacement=process.env.NETSTORM_LAN_TEST_PRODUCTION_PLACEMENT==='1'; // 생산 패널의 실제 항목을 지형에 배치한다.
 const testProductionPeer=process.env.NETSTORM_LAN_TEST_PRODUCTION_PEER==='1'; // 양쪽 참가자가 각각 건설·생산·배치를 수행한다.
+const testLocalName=process.env.NETSTORM_LAN_TEST_LOCAL_NAME==='1'; // 두 실제 렌더러의 제한된 로컬 이름 IPC를 읽는다.
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
 if(testProductionPlacement&&!testProduction)throw new Error('생산물 배치 검사는 생산 검사가 필요합니다.');
@@ -196,6 +198,10 @@ try{
     // 시각 동기화가 시작된 뒤에도 실제 프레임을 잠시 진행하고 두 World의 준비를 다시 확인한다.
     await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);
     assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'동기화 뒤 World 유지 실패: '+JSON.stringify(states));
+    if(testLocalName){
+        // Player 메뉴가 사용하는 실제 플랫폼 확장에서 localhost·자기 이름·없는 이름을 조회한다.
+        for(const app of [host,peer]){const value=await app.page.evaluate(hostname=>{const app=window.netstorm,parse=(name)=>Array.from(app.platform.extensions.invoke('network.parsePlayerAddress',()=>{throw new Error('로컬 이름 확장 없음');},app,'tcp,'+name+':6800',0).subarray(0,8));return{localhost:parse('localhost'),hostname:parse(hostname),missing:parse('unknown-local-name-invalid')};},os.hostname());assert.deepEqual(value.localhost,[2,0,26,144,127,0,0,1]);assert.deepEqual(value.missing,[2,0,26,144,0,0,0,0]);assert.ok(value.hostname.slice(4).some(Boolean),'현재 PC의 로컬 IPv4');report.stages.push({name:'local-name',app:app.name,...value});}
+    }
     if(testMovement){await movePriest(host,peer,states[0].owner);await movePriest(peer,host,states[1].owner);} // 상태 주입 없이 양쪽 실제 사용자 입력을 각각 전송한다.
     if(testConstruction||testProduction){await buildAltar(host,peer,states[0].owner);if(constructionChoice==='both')await buildAltar(peer,host,states[1].owner);} // 실제 사제 메뉴·배치 입력만 사용한다.
     if(testProduction){const workshop=await buildAltar(host,peer,states[0].owner,'workshop'),type=await produceFromWorkshop(host,workshop,states[0].owner);if(testProductionPlacement)await placeProduction(host,peer,states[0].owner,type);}
