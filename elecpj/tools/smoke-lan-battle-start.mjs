@@ -25,6 +25,7 @@ const testProductionPeer=process.env.NETSTORM_LAN_TEST_PRODUCTION_PEER==='1'; //
 const testLocalName=process.env.NETSTORM_LAN_TEST_LOCAL_NAME==='1'; // 두 실제 렌더러의 제한된 로컬 이름 IPC를 읽는다.
 const testSpell=process.env.NETSTORM_LAN_TEST_SPELL==='1'; // 시험용 주문 보유 상태 뒤 실제 사제 메뉴에서 시전한다.
 const testHealPatient=process.env.NETSTORM_LAN_TEST_HEAL_PATIENT==='1'; // 피해 상태를 시험 입력으로 준비한 아군 유닛의 치유 효과를 본다.
+const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'; // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
 if(testProductionPlacement&&!testProduction)throw new Error('생산물 배치 검사는 생산 검사가 필요합니다.');
@@ -49,6 +50,8 @@ async function acceptName(page,name){await page.waitForFunction(()=>Boolean(wind
 async function until(read,timeout=20000,interval=25){const end=performance.now()+timeout;while(performance.now()<end){if(await read())return;await new Promise((resolve)=>setTimeout(resolve,interval));}throw new Error('제품 관측 기한 초과');} // 각 순회에 실제 창 프레임이 진행할 기회를 준다.
 // 현재 제품 World와 실제 Native Client 준비만 읽는다. 상태나 준비 신호를 쓰지 않는다.
 async function battleState(page){return page.evaluate(()=>{const app=window.netstorm,world=app._campaignWorld;if(!world)return{phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],world:false};const session=world.session(),gump=app._clientGump;return{phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],world:true,loaded:session.loaded,ready:session.localConnectionReady(),connecting:world.connecting,owner:app._clientGameplay.player.battleOwner,gumps:[...gump.createState().entries].filter(Boolean).map(token=>gump.node(token)?.constructor.name).filter(Boolean)};});}
+// 실제 전송 역할·현재 게임 수명과 자금을 읽는다. 상태를 직접 변경하지 않는다.
+async function takeoverState(page){return page.evaluate(()=>{const app=window.netstorm,world=app._campaignWorld;if(!world)return{world:false,phase:app._clientLocal.state().phase[0]};const session=world.session(),wire=session.sharedConnectionTransport(),owner=app._clientGameplay.player.battleOwner,sid=session.findPriestParticipation(owner),raw=sid?session.core().pool.slot(sid):null,view=raw?new DataView(raw.buffer,raw.byteOffset,raw.byteLength):null,priest=raw?{sid,type:raw[10],owner:raw[34],x:view.getFloat32(14,true),y:view.getFloat32(18,true)}:null;return{world:true,sameWorld:world===window.__lanTakeoverWorld,phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],role:wire.role,listener:wire.role==='LanHost'&&wire.sharedNetwork().tcp.isListening(),own9:wire.exists(9),ready:session.localConnectionReady(),owner,sp:session.sp(owner),savedGame:app._clientLocal.savedGame().value,priest};});}
 // 실제 현재 World에서 지정 소유자의 사제 SID·좌표와 화면 투영만 조회한다.
 async function priestState(page,owner){return page.evaluate((owner)=>{const app=window.netstorm,session=app._campaignWorld.session(),sid=session.findPriestParticipation(owner);if(!sid)return null;const slot=session.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),x=raw.getFloat32(14,true),y=raw.getFloat32(18,true),camera=app._clientGameplay.camera().snapshot(),point=camera.project(x+2,y),priest=camera.project(x,y),rect=app.canvas.getBoundingClientRect(),scaleX=rect.width/app._layout.logicalWidth,scaleY=rect.height/app._layout.logicalHeight,dialog=app._mainMenu?.dialog;return{sid,x,y,selected:app._campaignWorld.selected(),localOwner:session.localOwner(),paused:app._gameClock.paused(),focused:document.hasFocus(),nativeInput:app._clientNativeInputEnabled,dialog:dialog?{kind:dialog.constructor.name,title:dialog.title,buttons:dialog.buttons?.map(button=>({label:button.label,command:button.command})),content:dialog.content?.styleText}:null,inputDialog:app._campaignInputDialogOpen(),queueSize:app._clientInputQueue.size,display:app._campaignDisplayActive(),input:Boolean(app._campaignUserInput),pointer:{...app._input.pointer},point:{x:rect.left+point.x*scaleX,y:rect.top+point.y*scaleY},select:{x:rect.left+(priest.x-16)*scaleX,y:rect.top+(priest.y-11)*scaleY},packets:session.localConnectionPackets()};},owner);}
 // 상대 창의 실제 미니맵을 클릭해 원격 사제가 보이는 지도로 카메라를 이동한다.
@@ -246,7 +249,18 @@ try{
     if(testProduction){const workshop=await buildAltar(host,peer,states[0].owner,'workshop'),type=await produceFromWorkshop(host,workshop,states[0].owner);if(testProductionPlacement)await placeProduction(host,peer,states[0].owner,type);}
     if(testProductionPeer){if(constructionChoice!=='both')await buildAltar(peer,host,states[1].owner);const workshop=await buildAltar(peer,host,states[1].owner,'workshop'),type=await produceFromWorkshop(peer,workshop,states[1].owner);await placeProduction(peer,host,states[1].owner,type);}
     for(const app of [host,peer]){const file=path.join(app.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976);app.savedBytes=fs.statSync(file).size;} // 각 사용자 저장 파일의 실제 크기를 확인한다.
-    await quit(peer);await quit(host);
+    if(testTakeover){
+        // 시험이 띄운 호스트만 의도적으로 종료하여 운영체제의 실제 연결 단절을 만든다.
+        await peer.page.evaluate(()=>{window.__lanTakeoverWorld=window.netstorm._campaignWorld;});
+        const before=await takeoverState(peer.page);report.stages.push({name:'takeover-before',...before});
+        assert.equal(host.child.kill(),true,'시험 소유 호스트의 장애 유발');host.exitResult=await host.exit;host.intentionalTermination=true;
+        const history=[];let after=null; // 실제 프레임과 소켓이 진행하는 동안 상태 변화만 보존한다.
+        try{await until(async()=>{const value=await takeoverState(peer.page);if(JSON.stringify(history.at(-1))!==JSON.stringify(value))history.push(value);after=value;return value.sameWorld&&value.phase===14&&value.next===0&&value.role==='LanHost'&&value.listener&&value.own9&&value.ready;},120000,100);}
+        catch(error){report.stages.push({name:'takeover-failure',history});throw error;}
+        assert.ok(before.priest,'인수 전 실제 사제');assert.equal(after.owner,before.owner);assert.equal(after.sp,before.sp);assert.deepEqual(after.priest,before.priest);assert.equal(after.savedGame,true);
+        report.stages.push({name:'takeover-restored',history});await peer.page.screenshot({path:path.join(peer.directory,'takeover-restored.png')});
+        await peer.page.evaluate(()=>{delete window.__lanTakeoverWorld;});await quit(peer);
+    }else{await quit(peer);await quit(host);}
     // 두 실행본이 반납한 대기실·게임 TCP 포트에 실제 장치를 다시 바인드한다.
     for(const released of [port,hostGamePort,peerGamePort]){const socket=new RootSocketDevice();assert.equal(await socket.listen(released),true,'종료 뒤 TCP 포트 반납');socket.close();await socket.waitClosed();}
     report.reboundPorts=[port,hostGamePort,peerGamePort];
