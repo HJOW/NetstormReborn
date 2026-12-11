@@ -251,7 +251,7 @@ export class NetstormNetworkClient {
             }
             if(value.command!=='LoadLanBattleWorld'||!request||request.consumed)throw new Error('LAN 복구의 실제 미소비 게시 요청 누락');
             if(typeof load!=='function')throw new Error('LAN 복구의 실제 State7 설치 부모 미연결');
-            return load(request)??true;
+            const loaded=load(request);return loaded?.then?loaded.then(()=>true):(loaded??true); // 실제 비동기 설치가 끝난 뒤에만 프레임에 소비 완료를 알린다.
         };
         return action?.then?action.then(execute):execute(action);
     }

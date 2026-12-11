@@ -25,7 +25,8 @@ const testProductionPeer=process.env.NETSTORM_LAN_TEST_PRODUCTION_PEER==='1'; //
 const testLocalName=process.env.NETSTORM_LAN_TEST_LOCAL_NAME==='1'; // 두 실제 렌더러의 제한된 로컬 이름 IPC를 읽는다.
 const testSpell=process.env.NETSTORM_LAN_TEST_SPELL==='1'; // 시험용 주문 보유 상태 뒤 실제 사제 메뉴에서 시전한다.
 const testHealPatient=process.env.NETSTORM_LAN_TEST_HEAL_PATIENT==='1'; // 피해 상태를 시험 입력으로 준비한 아군 유닛의 치유 효과를 본다.
-const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'; // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
+const testResume=process.env.NETSTORM_LAN_TEST_RESUME==='1'; // 같은 저장 프로필의 시작 질문과 실제 원격 재입장을 관찰한다.
+const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'||testResume; // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
 const testFortPriest=process.env.NETSTORM_LAN_TEST_FORT_PRIEST==='1'; // 새 일반 Fort의 실제 사제 수를 검사한다.
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
@@ -202,14 +203,23 @@ async function observeBattle(app,name){const state=await battleState(app.page);r
 // 같은 Client/World/프레임 결과와 실제 화면을 보존한다.
 async function observe(app,name){const state=await lobbyState(app.page);report.stages.push({app:app.name,name,...state});console.log(JSON.stringify({app:app.name,stage:name,participants:state.participants.length}));await app.page.screenshot({path:path.join(app.directory,name+'.png')});return state;}
 // 독립 사용자/프로필로 실제 창을 띄워 첫 메인 Multiplayer 버튼을 누른다.
-async function launch(name,port){
-    const directory=path.join(output,name),user=path.join(directory,'사용자 자료');fs.mkdirSync(directory,{recursive:true});new OptionsFileStore(user).setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0,language:1}}));
-    const selectedExecutable=name==='Peer'&&peerExecutable?path.resolve(peerExecutable):executable,state={name,directory,user,executable:selectedExecutable,stderr:'',stdout:'',errors:[],consoleErrors:[],external:[]};report.apps.push(state);const env={...process.env,NETSTORM_USER_DATA:user,NETSTORM_ROOT_PRESENCE_DATA:path.join(output,'RootPresence')};delete env.NODE_OPTIONS;
+async function launch(name,port,restart=false){
+    const directory=path.join(output,name),user=path.join(directory,'사용자 자료');fs.mkdirSync(directory,{recursive:true});if(!restart)new OptionsFileStore(user).setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0,language:1}}));
+    const selectedExecutable=name==='Peer'&&peerExecutable?path.resolve(peerExecutable):executable,state={name:restart?name+'Restart':name,directory,user,executable:selectedExecutable,stderr:'',stdout:'',errors:[],consoleErrors:[],external:[]};report.apps.push(state);const env={...process.env,NETSTORM_USER_DATA:user,NETSTORM_ROOT_PRESENCE_DATA:path.join(output,'RootPresence')};delete env.NODE_OPTIONS;
     let resolveEndpoint,rejectEndpoint;const endpoint=new Promise((resolve,reject)=>{resolveEndpoint=resolve;rejectEndpoint=reject;}),child=spawn(selectedExecutable,['--remote-debugging-port=0','--user-data-dir='+path.join(directory,'ChromiumProfile'),...(packaged?[]:[root])],{env,windowsHide:false,stdio:['ignore','pipe','pipe']});state.child=child;state.pid=child.pid;
     const timer=setTimeout(()=>rejectEndpoint(new Error('대기실 앱 Chromium 준비 기한 초과')),60000);state.exit=new Promise((resolve)=>child.once('exit',(code,signal)=>{clearTimeout(timer);rejectEndpoint(new Error('대기실 앱 조기 종료:'+code));resolve({code,signal});}));child.once('error',rejectEndpoint);child.stdout.on('data',(bytes)=>{state.stdout=(state.stdout+bytes).slice(-65536);});child.stderr.on('data',(bytes)=>{state.stderr=(state.stderr+bytes).slice(-65536);const match=state.stderr.match(/DevTools listening on (ws:\/\/[^\s]+)\r?\n/u);if(match){clearTimeout(timer);resolveEndpoint(match[1]);}});
     state.browser=await chromium.connectOverCDP(await endpoint);const context=state.browser.contexts()[0],page=context.pages()[0]||await context.waitForEvent('page');state.page=page;page.setDefaultTimeout(90000);page.on('pageerror',(error)=>state.errors.push(error.stack??error.message));page.on('console',(message)=>{if(message.type()==='error')state.consoleErrors.push(message.text());});page.on('request',(request)=>{if(/^https?:/iu.test(request.url()))state.external.push(request.url());});
     await enterMainMenu(page);if(process.platform==='win32'){state.window=await readNativeTestWindow(child);assert.ok(state.window.running&&state.window.handle!=='0','실제 표시한 제품 창');}
-    await page.evaluate(({name,port})=>{const app=window.netstorm;app._gameData.setInt('lanLobbyPort',port);app._gameData.set('lanServerAddress','127.0.0.1');app._gameData.set('lastMultiplayerFort','Lobby'+name);},{name,port});await click(page,'Multiplayer');await acceptName(page,name);
+    await page.evaluate(({name,port,restart})=>{const app=window.netstorm;app._gameData.setInt('lanLobbyPort',port);app._gameData.set('lanServerAddress','127.0.0.1');if(!restart)app._gameData.set('lastMultiplayerFort','Lobby'+name);},{name,port,restart});await click(page,'Multiplayer');
+    if(restart){
+        // 기존 프로필의 실제 이름 입력 또는 저장 상태 질문이 나타날 때까지 기다린다.
+        await page.waitForFunction(()=>window.netstorm._campaignInputDialogOpen()||window.netstorm._mainMenu.dialog?.buttons?.some(button=>button.command.name==='StateReconnect'),null,{timeout:30000});
+        if(await page.evaluate(()=>Boolean(window.netstorm._campaignInputDialogOpen())))await acceptName(page,name);
+        await page.waitForFunction(()=>window.netstorm._mainMenu.dialog?.buttons?.some(button=>button.command.name==='StateReconnect'),null,{timeout:30000});
+        const question=await page.evaluate(()=>({text:window.netstorm._mainMenu.dialog.content.styleText,buttons:window.netstorm._mainMenu.dialog.buttons.map(button=>({label:button.label,command:button.command}))}));report.stages.push({app:state.name,name:'resume-question',...question});await page.screenshot({path:path.join(directory,'resume-question.png')});
+        return state;
+    }
+    await acceptName(page,name);
     await page.waitForFunction(()=>{const app=window.netstorm;return app._campaignWorld?.session().loaded&&app._clientLocal.state().phase[0]===6;});
     if(testFortPriest){
         const priests=await page.evaluate(()=>{const pool=window.netstorm._campaignWorld.session().core().pool,bytes=pool.bytes(),result=[];for(let sid=5;sid<pool.capacity;sid++){const raw=bytes.subarray(sid*50,sid*50+50);if((raw[11]&1)||raw[10]!==158)continue;const view=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);result.push({sid,owner:raw[34],x:view.getFloat32(14,true),y:view.getFloat32(18,true)});}return result;}); // 실제 Pool의 할당된 사제만 읽는다.
@@ -264,6 +274,14 @@ try{
         catch(error){report.stages.push({name:'takeover-failure',history});throw error;}
         assert.ok(before.priest,'인수 전 실제 사제');assert.equal(after.owner,before.owner);assert.equal(after.sp,before.sp);assert.deepEqual(after.priest,before.priest);assert.equal(after.savedGame,true);
         report.stages.push({name:'takeover-restored',history});await peer.page.screenshot({path:path.join(peer.directory,'takeover-restored.png')});
+        if(testResume){
+            const resumed=await launch('Host',port,true);await click(resumed.page,'Yes');
+            const reconnectHistory=[];let remote=null; // 실제 Yes 입력 뒤 State/전송 결과만 관찰한다.
+            try{await until(async()=>{const value=await battleState(resumed.page);if(JSON.stringify(reconnectHistory.at(-1))!==JSON.stringify(value))reconnectHistory.push(value);remote=value;return value.phase===14&&value.next===0&&value.loaded&&value.ready&&!value.connecting;},120000,100);}
+            catch(error){report.stages.push({app:resumed.name,name:'resume-failure',history:reconnectHistory});throw error;}
+            assert.equal(remote.owner,states[0].owner);const survivor=await takeoverState(peer.page);assert.equal(survivor.role,'LanHost');assert.equal(survivor.ready,true);
+            report.stages.push({app:resumed.name,name:'resume-ready',history:reconnectHistory,survivor});await resumed.page.screenshot({path:path.join(resumed.directory,'resume-ready.png')});await quit(resumed);
+        }
         await peer.page.evaluate(()=>{delete window.__lanTakeoverWorld;});await quit(peer);
     }else{await quit(peer);await quit(host);}
     // 두 실행본이 반납한 대기실·게임 TCP 포트에 실제 장치를 다시 바인드한다.

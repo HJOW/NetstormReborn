@@ -485,7 +485,7 @@ test(`원격 게시: 공통 큐의 다음 Poll이 ${fromBattle ? 'Ready 전투' 
         await peer.poll(); peer.network.pollState = nativePoll;
         // 이번 Poll에서 새로 게시한 요청은 다음 Poll까지 원래 World와 함께 남아 있어야 한다.
         assert.equal(app._campaignWorld, previous); assert.equal(queue.pendingCommand(), 'LoadLanBattleWorld'); assert.equal(posted.request.consumed, false);
-        await peer.poll();
+        assert.equal(await peer.poll(), true); // 비동기 설치 완료는 같은 프레임의 실제 소비 완료를 반환한다.
         assert.notEqual(app._campaignWorld, previous); assert.equal(posted.request.consumed, true); assert.equal(posted.request.starting.zonePending, 0);
         assert.equal(app._clientLocal.savedGame().value, true); assert.equal(queue.pending(), false);
         // 같은 게시를 두 번째로 실행하지 않고 새 World의 원래 연결 상태만 진행한다.
