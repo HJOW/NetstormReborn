@@ -316,6 +316,29 @@ test('배치: 실제 Player 기록을 연결하면 표시 비트와 이름을 �
     assert.ok(throws(() => place.chargeShortfall(PLAIN, 9, 20, 21, 0, 0)));
 });
 
+test('배치: 현재 Player는 비용 처리 진입마다 선택하고 SP 효과 뒤에도 선택한 기록을 읽는다', () => {
+    const scene = new Scene(); scene.prepare(PLAIN, floatToBits(250), 0, 0, 0, 0, 0, 0, 1, false, true, false, false, false, 5);
+    const before = new Uint8Array(9 * 0xb4), after = new Uint8Array(9 * 0xb4), offset = 2 * 0xb4, names = [];
+    let current = before, reads = 0, charges = 0; // 선택 이전과 SP 효과 뒤의 다른 실제 base다.
+    // 원본32바이트 이름 필드를 현재 내용으로 바꾸고 종료 NUL을 보장한다.
+    const setName = (bytes, name) => { bytes.fill(0, offset + 0xc, offset + 0x2c); bytes.set(Buffer.from(name), offset + 0xc); };
+    setName(before, 'OLD'); setName(after, 'NEXT');
+    const hooks = scene.hooks(); hooks.addPlayerSp = (owner, delta) => { assert.equal(owner, 2); assert.equal(delta, -250); charges += 1; if (charges === 1) { setName(before, 'KEPT'); current = after; } else setName(after, 'AFTER'); };
+    hooks.format = (key, name) => { names.push(name); return TOKEN; };
+    const place = scene.place(hooks); place.bindPlayerRecords(after); place.bindCurrentPlayers(() => { reads += 1; return current; });
+    assert.equal(reads, 0); place.chargeShortfall(PLAIN, 2, 20, 20, 0, 0); place.chargeShortfall(PLAIN, 2, 20, 20, 0, 0);
+    assert.deepEqual(names, ['KEPT', 'AFTER']); assert.equal(reads, 2); assert.equal(charges, 2);
+    assert.equal(hex(before.subarray(offset + 0x54, offset + 0x58)), '00040000'); assert.equal(hex(after.subarray(offset + 0x54, offset + 0x58)), '00040000');
+    assert.throws(() => place.bindCurrentPlayers(() => before), /중복/);
+});
+
+test('배치: 현재 Player 조회기는 결합 때 읽지 않고 선택 시 실제 9기록을 검사한다', () => {
+    const scene = new Scene(); scene.prepare(PLAIN, floatToBits(250), 0, 0, 0, 0, 0, 0, 1, false, true, false, false, false, 5);
+    const place = scene.place(); assert.throws(() => place.bindCurrentPlayers(null), /중복\/누락/);
+    let reads = 0; place.bindCurrentPlayers(() => { reads += 1; return new Uint8Array(9 * 0xb4 - 1); }); assert.equal(reads, 0);
+    assert.throws(() => place.chargeShortfall(PLAIN, 2, 20, 20, 0, 0), /Player9/); assert.equal(reads, 1); assert.deepEqual(scene.events, []);
+});
+
 test('배치: 어댑터는 같은 풀의 수신/소유자/SP 모듈만 잇는다', () => {
     const scene = new Scene();
     scene.prepare(PLAIN, floatToBits(250), 0, 0, 120, 0, 3, 0, 1, false, true, true, false, false, 5);

@@ -10,6 +10,7 @@
 //  - refund(type, player): 너겟이 아니면 비용을 정수로 절삭해 SP 를 돌려주고(전투 표시 중의 로컬 플레이어는 건너뜀) 금액이 양수이면 SP 통지(11바이트)를 보낸다. reject(…): 환불 뒤 취소 통지(15바이트)를 보낸다.
 //  - money(player): 전투 표시 중의 로컬 플레이어는 번호 검사 없이, 그 밖에는 1~8 일 때만 저장소를 읽는다. addMoney(player, delta): 로컬 플레이어이면 로컬 가산, 아니면 플레이어 가산이다.
 //  - bindPlayerRecords(players): 실제 9×0xb4 Player 바이트를 연결한다(표시 비트 +0x54·이름 +0xc 를 매 호출 직접 읽고 쓴다).
+//  - bindCurrentPlayers(getter): 비용 처리 진입 때 현재 Player 기록을 한 번 골라 처리 중 그 선택을 유지한다.
 //  - makeConstructionPlaceHooks(pool, factory, owner, reward, store, state, hooks): 수신(factory.take)·소유자 지정(owner.set)·SP 읽기(store.get)/가산(reward.addSp)을 같은 풀의 실제 모듈로 바꾼다.
 // 10.72(CD) 경로와 10.37 은 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E138: 건설 배치 이식으로 추가)
 import { decodeCanonType } from './raw-canon-type.js';
@@ -149,6 +150,8 @@ export class RawConstructionPlace {
     #reward;
     #hooks;
     #players = null;
+    // 장기 Client가 제공하는 현재 Player 기록 조회기다. 선택한 기록은 한 비용 처리 동안 유지한다.
+    #currentPlayers = null;
 
     // 풀 일치와 필수 경계는 첫 효과 전에 검사한다. (2026-11-09 WB04-E138)
     constructor(pool, types, frames, state, reward, hooks) {
@@ -178,6 +181,12 @@ export class RawConstructionPlace {
     bindPlayerRecords(players) {
         if (!(players instanceof Uint8Array) || players.length !== (PLAYER_COUNT + 1) * PLAYER_STRIDE) throw new RangeError('건설 배치의 실제 Player 기록 크기 오류');
         this.#players = players;
+    }
+
+    // 장기 Client의 현재 Player 조회기를 한 번 연결한다. 연결 자체는 저장소를 읽지 않는다.
+    bindCurrentPlayers(players) {
+        if (typeof players !== 'function' || this.#currentPlayers) throw new TypeError('현재 건설 Player 조회기의 중복/누락');
+        this.#currentPlayers = players;
     }
 
     // 004ac220: +0xc 단어를 쓰고 객체의 타입 바이트가 다리 타입이면 표면 알림을 부른다. (2026-11-09 WB04-E138)
@@ -349,43 +358,45 @@ export class RawConstructionPlace {
     }
 
     // Player 이름을 현재 위치에서 읽는다(연결된 실제 기록이면 +0xc 부터 NUL 까지, 아니면 값형 입력). (2026-11-09 WB04-E138)
-    #playerName(player, offset) {
-        if (this.#players === null) return this.#state.playerNames[player];
+    #playerName(players, player, offset) {
+        if (players === null) return this.#state.playerNames[player];
         const begin = offset + NAME_AT;
         const end = offset + NAME_END;
         let terminator = begin;
-        while (terminator < end && this.#players[terminator] !== 0) terminator += 1;
+        while (terminator < end && players[terminator] !== 0) terminator += 1;
         // 정상 Player 이름의 종료를 인접 필드까지 넘겨 찾지 않는다.
         if (terminator === end) throw new RangeError('건설 비용 안내 Player 이름의 NUL 누락');
-        return String.fromCharCode(...this.#players.subarray(begin, terminator));
+        return String.fromCharCode(...players.subarray(begin, terminator));
     }
 
     // 00442b50: 표시 비트를 먼저 읽어 두고 켠 뒤 권한 여부로 갈린다. 권한 쪽은 SP 를 빼지 않고 환불/취소 통지를 보낸다. (2026-11-09 WB04-E138)
     chargeShortfall(type, player, x, y, argument, direction) {
         const state = this.#state;
+        const players = this.#currentPlayers ? this.#currentPlayers() : this.#players; // 진입 때 고른 현재 base를 SP·안내 효과 뒤에도 보존한다.
+        if (this.#currentPlayers && (!(players instanceof Uint8Array) || players.length !== (PLAYER_COUNT + 1) * PLAYER_STRIDE)) throw new RangeError('현재 건설 Player9 물리 범위');
         const cost = this.#type(type).cost;
         if (player > PLAYER_COUNT) throw new RangeError('건설 비용 처리 플레이어 번호 오류');
         const offset = player * PLAYER_STRIDE;
         let flags = state.playerFlags[player];
-        if (this.#players !== null) {
+        if (players !== null) {
             flags = 0;
             // 현재 비정렬 DWORD 를 리틀엔디언으로 읽는다.
-            for (let index = 0; index < 4; index += 1) flags = (flags + this.#players[offset + 0x54 + index] * 2 ** (8 * index)) >>> 0;
+            for (let index = 0; index < 4; index += 1) flags = (flags + players[offset + 0x54 + index] * 2 ** (8 * index)) >>> 0;
         }
         const reported = (flags & SHORTFALL_FLAG) !== 0;
         flags = (flags | SHORTFALL_FLAG) >>> 0;
-        if (this.#players === null) state.playerFlags[player] = flags;
-        else put(this.#players, offset + 0x54, flags, 4);
+        if (players === null) state.playerFlags[player] = flags;
+        else put(players, offset + 0x54, flags, 4);
         if (state.authorityNow()) {
             // 권한 쪽: 처음이면 다른 플레이어에게 알리고, 당사자에게 알린 뒤 좌표가 유효하면 환불과 취소 통지를 보낸다.
-            if (!reported) this.#hooks.tellOthers(player, this.#hooks.format(CLIENT_CHEATED, this.#playerName(player, offset)));
+            if (!reported) this.#hooks.tellOthers(player, this.#hooks.format(CLIENT_CHEATED, this.#playerName(players, player, offset)));
             this.#hooks.tellPlayer(player, SERVER_THINKS);
             if (validPosition(x, y)) this.reject(type, player, x, y, argument, direction);
             return;
         }
         // 비권한 쪽: 잔액과 무관하게 차감하고 처음이면 로컬 안내를 띄운다.
         this.addMoney(player, -cost);
-        if (!reported) this.#hooks.tell(this.#hooks.format(SERVER_CHEATED, this.#playerName(player, offset)));
+        if (!reported) this.#hooks.tell(this.#hooks.format(SERVER_CHEATED, this.#playerName(players, player, offset)));
     }
 
     // 00442a40: 비용을 정수로 절삭해 돌려주고 양수이면 SP 통지를 보낸다. (2026-11-09 WB04-E138)
