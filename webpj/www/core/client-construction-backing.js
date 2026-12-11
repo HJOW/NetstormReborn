@@ -120,8 +120,10 @@ export function bindClientConstructionGlobals(storage, gameplay, state, replay =
     state.geyser.sharedFort = () => storage.ownerMode.fort; state.geyser.sharedGeyserType = () => aux.geyserType;
     state.geyser.sharedEmptyGeyserType = () => aux.emptyGeyserType; state.geyser.sharedIsleType = () => aux.terrainType;
     state.geyser.sharedFirstQuantity = () => aux.firstLocalGeyserQuantity; state.geyser.sharedLastQuantity = () => aux.lastLocalGeyserQuantity;
-    // 네 decoder가 실제 같은 장기 Canon 진단을 빌린다.
-    for (const target of [state.request, state.confirm, state.place, state.clear]) target.decoderDiagnostics = metadata.geometry.decoderDiagnostics;
+    // 네 decoder가 같은 장기 메타데이터의 현재 Canon 진단을 호출 때마다 빌린다.
+    for (const target of [state.request, state.confirm, state.place, state.clear]) {
+        Object.defineProperty(target, 'decoderDiagnostics', { configurable: true, enumerable: true, get() { return metadata.geometry.decoderDiagnostics; } });
+    }
     CONSTRUCTION_REPLAY_BINDINGS.set(state, replay);
 }
 

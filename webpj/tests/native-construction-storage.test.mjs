@@ -501,7 +501,20 @@ test('Native 건설 전역은 같은 Client의 권한·배치·이력·간헐천
     assert.equal(state.confirm.skipBuilderCheckNow(), true); assert.deepEqual([state.notice.daisTypeNow(), state.notice.priestTypeNow()], [164, 159]);
     assert.equal(state.notice.sharedHistory, gameplay.camera().constructionHistory()); state.notice.setHistoryCounter(23); assert.equal(gameplay.camera().constructionHistory().index, 23);
     assert.deepEqual([state.geyser.readFort(), state.geyser.readGeyserType(), state.geyser.readEmptyGeyserType(), state.geyser.readIsleType(), state.geyser.readFirstQuantity(), state.geyser.readLastQuantity()], [true, 121, 83, 96, 6, 7]);
-    for (const target of [state.request, state.confirm, state.place, state.clear]) assert.equal(target.decoderDiagnostics, s.placementAssets.geometry.decoderDiagnostics);
+    const consumers = [state.request, state.confirm, state.place, state.clear], geometry = s.placementAssets.geometry;
+    // 각 소비자가 결합 시 같은 진단 객체를 조회하는지 확인한다.
+    for (const target of consumers) assert.equal(target.decoderDiagnostics, geometry.decoderDiagnostics);
+    const previous = geometry.decoderDiagnostics, reports = [], replacement = { checking: () => 1, assertion: (...args) => reports.push(args) };
+    geometry.decoderDiagnostics = replacement;
+    // 네 소비자가 교체된 장치로 실제 디코더 진단을 호출하는지 확인한다.
+    for (const target of consumers) {
+        assert.equal(target.decoderDiagnostics, replacement);
+        const decoder = new CanonDecoder([{ side: 65, variant: 80, number: 1, flags: 0x20 }], { first: 1, width: 2, height: 1, sides: 'AA', variations: '11', labels: 'ab' }, 0, 20, 30, null, target.decoderDiagnostics);
+        decoder.advance();
+    }
+    assert.equal(reports.length, 8); geometry.decoderDiagnostics = previous;
+    // 원래 장치로 복귀할 때도 네 소비자의 조회가 갱신되는지 확인한다.
+    for (const target of consumers) assert.equal(target.decoderDiagnostics, previous);
     const other = storage(game, forbidden, app._clientSp.store(), gameplay); assert.throws(() => bindClientConstructionGlobals(other, gameplay, state), /다른 owner/);
     assert.equal(state.place.sharedAuthority(), false); assert.equal(app._clientPlayers.base(), 0); assert.deepEqual([s.borrowed, s.generation], [false, 0]);
 });
