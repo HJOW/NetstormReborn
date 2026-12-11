@@ -63,6 +63,37 @@ test('Native 장기 배치 상태와 실제 판정기는 World 반납에도 같�
     assert.deepEqual([s.borrowed, app._clientPlayers.base()], [false, playerBase]); assert.deepEqual(s.pool.bytes(), before);
 });
 
+test('Native 건설 요청의 장기 MayPlace는 현재 Player·동맹·섬과 TYPE을 매번 읽는다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const gameplay = app._clientGameplay, players = app._clientPlayers, s = storage(game, forbidden, app._clientSp.store(), gameplay);
+    const state = new RawCampaignConstructionState(), devices = new ClientConstructionDevices(s);
+    devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
+    const owner = new ClientConstructionBodyOwner(s, gameplay, state, devices), body = owner.body(app._clientSp, players, gameplay.battleOptionsOwner());
+    const placement = owner.placement(), target = placement.state(), raw = new DataView(s.islands.buffer, s.islands.byteOffset, s.islands.byteLength);
+    gameplay.gameAux().missionSettings()[1] = 1; gameplay.player.battleOwner = 0xffffffff; gameplay.world.editor = 1;
+    gameplay.gameAux().constructionDisplaceGenus = 0x200; s.authority.server = true; s.types[75].flags2 |= 0x200;
+    raw.setUint32(0, 3, true); raw.setUint32(4, 0x80000001, true); raw.setUint32(8, 7, true);
+    placement.anchor().graphReady = 0; placement.anchor().fenceType = 93; players.alliances()[10] = 2;
+    const request = { type: 75, x: 20, y: 21, player: 1, argument: 0, direction: 0, flags: 0, timeLow: 0, timeHigh: 0, quality: 0 };
+    assert.throws(() => body.request(request), /Runtime 효과 미연결/);
+    assert.equal(target.placement.localPlayer, -1); assert.equal(target.permission.editor, 1); assert.equal(target.permission.alliances, players.alliances());
+    assert.deepEqual([target.anchor.graphReady, target.anchor.fenceType, target.collision.clientMode, target.collision.ignoredGenus, target.relations.islandCount], [0, 93, 1, 0x200, 3]);
+    assert.deepEqual(placement.regions()[0], { restricted: 0x80000001, exists: 7 });
+    assert.deepEqual(target.geometry.patternTypes, state.confirm.patternTypesRead());
+    gameplay.player.battleOwner = 2; gameplay.world.editor = 0; s.authority.server = false; raw.setUint32(8, 9, true);
+    assert.equal(target.collision.clientMode, 0); gameplay.gameAux().constructionDisplaceGenus = 0x400; assert.equal(target.collision.ignoredGenus, 0x400);
+    gameplay.gameAux().constructionDisplaceGenus = 0x200;
+    s.gameAux.puzzlePieceType = 108; placement.anchor().graphReady = 1;
+    assert.throws(() => body.request(request), /Runtime 효과 미연결/);
+    assert.deepEqual([target.placement.localPlayer, target.permission.editor, target.anchor.graphReady, target.collision.clientMode, placement.regions()[0].exists, target.geometry.patternTypes[0]], [2, 0, 1, 0, 9, 108]);
+    assert.equal(placement.pipeline().pool, s.pool);
+    gameplay.gameAux().missionSettings()[1] = 0;
+    assert.equal(placement.mayPlace({ type: 75, argument: 0, x: -100, y: 21, flags: 0, owner: 1, mode: 0 }, players, state), false);
+    // 같은 실제 섬 배열의 존재 조회가 간헐천 제외 영역 경로에도 전달된다.
+    players.records()[0xb4 + 0x50] = 1; players.records()[0xb4 + 0x78] = 0; raw.setUint32(8, 0, true);
+    assert.deepEqual(body.localGeysers.playerExclusions(), []);
+});
+
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
     const s = storage(), before = s.pool.bytes();
     let checking = 3; const reports = [];

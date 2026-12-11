@@ -232,6 +232,8 @@ export class ClientConstructionPlacement {
         const state = createCanonPlacementPipelineState(), aux = storage.gameAux;
         state.geometry = { ...storage.placementAssets.geometry };
         state.placement.sharedForcePlacement = () => aux.missionSettings()[1];
+        borrowConstructionRead(state.collision, 'clientMode', () => storage.authority.server ? 1 : 0);
+        borrowConstructionRead(state.collision, 'ignoredGenus', () => aux.constructionDisplaceGenus);
         state.permission.useAlliances = 1;
         const anchor = new PlayerPlacementAnchorState();
         anchor.graphReady = 1; anchor.fenceType = 90; anchor.windArcherType = 140;
@@ -260,12 +262,31 @@ export class ClientConstructionPlacement {
         }
         return this.#pipeline;
     }
+
+    // 호출 시점의 Player·동맹·섬과 건설 TYPE을 같은 장기 판정기에 공급한다.
+    mayPlace(query, players, constructionState) {
+        if (!(players instanceof ClientPlayerRecords) || !(constructionState instanceof RawCampaignConstructionState)) throw new TypeError('장기 배치의 실제 Player/건설 상태 필요');
+        const s = this.#storage, gameplay = this.#gameplay, state = this.#state, anchor = this.#anchor;
+        state.placement.localPlayer = gameplay.player.battleOwner | 0;
+        state.permission.editor = gameplay.world.editor; state.permission.graphReady = anchor.graphReady; state.permission.alliances = players.alliances();
+        Object.assign(state.anchor, anchor);
+        const confirm = constructionState.confirm;
+        state.geometry.patternTypes = confirm.patternTypesRead ? confirm.patternTypesRead() : confirm.patternTypes;
+        const bytes = s.islands, raw = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        state.relations.islandCount = raw.getUint32(0, true);
+        // 100개 섬의 제한과 존재 필드를 매 호출 실제 기록에서 읽는다.
+        for (let index = 0; index < this.#regions.length; index += 1) {
+            this.#regions[index].restricted = raw.getUint32(4 + index * 32, true);
+            this.#regions[index].exists = raw.getUint32(8 + index * 32, true);
+        }
+        return this.pipeline().mayPlace(query);
+    }
 }
 
 // 같은 Native 물리와 backing에 건설 본체 하나를 고정한다. Bounds는 같은 물리에서 구성하고 상태·장치의 제품 수명 결선은 호출자가 제공한다.
 export class ClientConstructionBodyOwner {
     // 실제 장기 owner와 같은 물리의 상태·범위·현재 장치다.
-    #storage; #gameplay; #backing; #state; #bounds; #devices; #runtime; #gameplayEffects; #body = null;
+    #storage; #gameplay; #backing; #state; #bounds; #devices; #runtime; #placement; #gameplayEffects; #body = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
     constructor(storage, gameplay, state, devices, gameplayEffects = {}, replay = null) {
@@ -277,9 +298,9 @@ export class ClientConstructionBodyOwner {
         }
         bindClientConstructionGlobals(storage, gameplay, state, replay);
         this.#storage = storage; this.#gameplay = gameplay; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = makeClientConstructionBounds(storage, gameplay);
-        this.#devices = devices; this.#runtime = new ClientConstructionRuntime(storage);
+        this.#devices = devices; this.#runtime = new ClientConstructionRuntime(storage); this.#placement = new ClientConstructionPlacement(storage, gameplay);
         const forward = select => this.#runtime.forward(select);
-        // 큰 실제 효과는 각 호출에서 현재 Runtime을 고른다. 전체 MayPlace는 후속 장기 배치 파이프라인이 제공한다.
+        // 큰 실제 효과는 각 호출에서 현재 Runtime을 고른다. 배치 판정은 같은 장기 owner가 수행한다.
         const notice = {};
         // 각 통지 효과를 해당 현재 Session 종단에만 연결한다.
         for (const name of ['moveBuilder', 'findPriest', 'containedType', 'removeContained', 'immobile', 'approach', 'tryMove', 'start']) {
@@ -287,7 +308,7 @@ export class ClientConstructionBodyOwner {
         }
         this.#gameplayEffects = {
             setOwner: forward(current => current.gameplay?.setOwner),
-            request: { mayPlace: gameplayEffects.request?.mayPlace,
+            request: { mayPlace: gameplayEffects.request?.mayPlace ?? (query => this.#placement.mayPlace(query, this.#backing.owners().players, this.#state)),
                 displace: forward(current => current.gameplay?.request?.displace), cancel: forward(current => current.gameplay?.request?.cancel) },
             confirm: { findBuilder: forward(current => current.gameplay?.confirm?.findBuilder),
                 recorderActive: () => currentBuildReplayIsLabel(replay), record: sid => { notifyCurrentBuildReplay(replay, sid); } },
@@ -305,7 +326,7 @@ export class ClientConstructionBodyOwner {
         const effects = this.#devices.effects(), forward = select => this.#runtime.forward(select);
         // 안내 송신은 현재 Session, 섬 존재는 같은 장기 물리를 호출 때 선택한다.
         for (const name of ['sendMoney', 'sendReject', 'tellOthers', 'tellPlayer']) effects.presentation[name] = forward(current => current.effects?.presentation?.[name]);
-        effects.islandExists = island => rawIslandExists(storage.islands.records, island) !== 0;
+        effects.islandExists = island => rawIslandExists(storage.islands, island) !== 0;
         const body = new RawCampaignConstructionBindings(runtime, storage.reward, sp.store(), storage.rewardState, metadata.frames, storage.chunks,
             null, null, this.#state, this.#bounds, storage.recentGeysers, storage.sidLists.geysers, effects, this.#gameplayEffects);
         this.#body = body;
@@ -314,6 +335,9 @@ export class ClientConstructionBodyOwner {
 
     // Session의 물리·게임·옵션이 모두 같은 실제 장기 owner인지 확인한다.
     matchesClient(storage, gameplay, options) { return this.#storage === storage && this.#gameplay === gameplay && gameplay.battleOptionsOwner() === options; }
+
+    // 같은 Client의 장기 배치 상태를 반환한다.
+    placement() { return this.#placement; }
 
     // 실제 현재 Session Runtime을 약하게 대여한다. 반납 핸들은 같은 대여만 닫는다.
     bindRuntime(runtime) { return this.#runtime.bind(runtime); }
