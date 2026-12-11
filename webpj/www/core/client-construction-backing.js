@@ -19,6 +19,7 @@ import { RawRegionPaint, RegionPaintState } from './raw-region-paint.js';
 import { RawVortexOwner } from './raw-vortex-owner.js';
 import { reportVortexOwnerMissingIsland } from './raw-vortex-owner-diagnostic.js';
 import { RawVortexPreDestroy } from './raw-vortex-pre-destroy.js';
+import { RawVortexAscend } from './raw-vortex-ascend.js';
 import { ClientRandomGlobals } from './random.js';
 import { releaseRuntimePin } from './runtime-pin.js';
 import { placeBattleNuggets } from './raw-battle-nugget-placement.js';
@@ -314,6 +315,8 @@ export class ClientConstructionBodyOwner {
     #kencloud = null; #regionPaint = new RegionPaintState(); #regionVotes = new RegionOwnershipState(); #islands = null;
     // 지역 번호 전용 getter는 배치 순회와 분리된 독립 sentinel 상태를 보관한다.
     #regionGetterState = createCanonPlacementTerrainState(); #regionTerrain = null; #regionOwnership = null; #vortexOwner = null; #vortexPre = null;
+    // 신전 상승의 현재 표면 역할, 중첩 후보 버퍼와 실제 장기 본체다.
+    #vortexAscendState = null; #vortexCandidateBuffers = []; #vortexAscend = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
     constructor(storage, gameplay, state, devices, gameplayEffects = {}, replay = null) {
@@ -467,6 +470,28 @@ export class ClientConstructionBodyOwner {
             this.#vortexPre = new RawVortexPreDestroy(s.pool, () => players.records(), s.sidLists.temples, s.sidLists.residences, s.sidLists.outposts, () => s.loadingDepth, hooks);
         }
         return this.#vortexPre;
+    }
+
+    // 현재 noIsland TYPE을 장기 물리에서 읽는 상승 상태를 반환한다.
+    vortexAscendState() {
+        if (!this.#vortexAscendState) {
+            const links = this.#storage.links;
+            this.#vortexAscendState = { sharedNoIslandType: { get value() { return links.noIslandType; } } };
+        }
+        return this.#vortexAscendState;
+    }
+
+    // 같은 실제 섬·난수·후보 버퍼와 가상 삭제를 쓰는 신전 상승 본체를 구성한다.
+    vortexAscend() {
+        const random = this.random(), s = this.#storage;
+        if (!this.#vortexAscend) {
+            const hooks = { islandNumber: (x, y) => this.islandNumber(x, y),
+                reserveCandidateBuffer: () => { let memory = null; try { memory = new Uint8Array(0x50); } catch (error) { if (!(error instanceof RangeError)) throw error; } this.#vortexCandidateBuffers.push(memory); return memory !== null; },
+                releaseCandidateBuffer: () => { if (!this.#vortexCandidateBuffers.length) throw new Error('장기 신전 상승 후보 버퍼의 반납 순서 불일치'); this.#vortexCandidateBuffers.pop(); },
+                destroy: (sid, flags) => { s.destroyAsset(sid, flags); } };
+            this.#vortexAscend = new RawVortexAscend(s.pool, s.hash, s.spots, s.types, this.islands(), random.game, this.vortexAscendState(), hooks);
+        }
+        return this.#vortexAscend;
     }
 
     // 실제 난수·TYPE 제외 목록·현재 장치와 같은 물리의 보상 본체를 한 번 구성한다.

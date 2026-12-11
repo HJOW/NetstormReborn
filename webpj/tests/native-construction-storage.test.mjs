@@ -327,6 +327,36 @@ test('Native 장기 신전 삭제 전처리는 실제 Damageable과 현재 Playe
     assert.equal(s.borrowed, false);
 });
 
+test('Native 장기 신전 상승은 현재 섬·표면 TYPE·게임 난수와 실제 가상 삭제를 사용한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const packets = [], gameplay = app._clientGameplay, s = storage(game, packet => packets.push(Uint8Array.from(packet)), app._clientSp.store(), gameplay);
+    const product = buildProductNativeClientDevices(app, s); s.bindPostPopDevices(product.postPop); s.bindResourceDevices(product.resource);
+    s.bindProcessDevices(product.process); s.enablePatchDestroyDiagnostics();
+    const devices = new ClientConstructionDevices(s);
+    devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices);
+    assert.throws(() => owner.vortexAscend(), /난수 owner 미결합/);
+    owner.bindRandom(app._clientRandom); owner.bindRegionContext(app._clientKencloud);
+    owner.body(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner());
+    const ascend = owner.vortexAscend(), islands = owner.islands(), oldFlags = s.types[112].flags2;
+    try {
+        assert.equal(owner.vortexAscend(), ascend); assert.equal(ascend.pool, s.pool);
+        islands.add(1, 0); islands.add(2, 1); islands.setBounds(1, { left: 1, top: 1, right: 30, bottom: 30 });
+        assert.equal(ascend.countForeignOwnedIslands(1), 1); islands.setOwner(1, 1); assert.equal(ascend.countForeignOwnedIslands(1), 0);
+        const temple = s.factory.create(123, 0), templeRaw = s.pool.physical(temple), templeView = new DataView(templeRaw.buffer, templeRaw.byteOffset, templeRaw.byteLength);
+        templeRaw[34] = 1; templeView.setFloat32(14, 20, true); templeView.setFloat32(18, 21, true);
+        const surface = s.factory.create(97, 0), ground = s.pool.physical(surface), groundView = new DataView(ground.buffer, ground.byteOffset, ground.byteLength);
+        groundView.setUint16(8, 0, true); groundView.setFloat32(14, 20, true); groundView.setFloat32(18, 21, true); s.hash.view(0)[21 * 256 + 20] = surface;
+        const target = s.createAsset(112, 0), raw = s.pool.physical(target), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+        raw[34] = 2; view.setFloat32(14, 20, true); view.setFloat32(18, 21, true); s.types[112].flags2 = 0;
+        s.spots[21 * 256 + 20] = 2; view.setUint16(4, s.hash.bucket(1, 20, 21), true); s.hash.setBucket(1, 20, 21, target);
+        s.links.noIslandType = 97; assert.equal(ascend.candidate(target, 0, 1), false);
+        s.links.noIslandType = 157; assert.equal(ascend.candidate(target, 0, 1), true);
+        const seed = app._clientRandom.game.state; assert.equal(ascend.tick(temple, 1), true);
+        assert.notEqual(app._clientRandom.game.state, seed); assert.ok(s.pool.slot(target)[11] & 1); assert.ok(packets.length > 0); assert.equal(s.borrowed, false);
+    } finally { s.types[112].flags2 = oldFlags; }
+});
+
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
     const s = storage(), before = s.pool.bytes();
     let checking = 3; const reports = [];
