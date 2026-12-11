@@ -78,7 +78,8 @@ function allCodes(flags = 0) {
     return codes;
 }
 
-test('PlayerGeyserBounds: 원본 439행의 실제 검색/양쪽 배치/Canon 과 전체 상태/진단 순서가 같다', { skip: !boundsRows && '원본 fixture 없음' }, () => {
+// 독립·현재 base 교체·지연 구성 모두 같은 원본 439행을 재생한다.
+function replayBounds({ currentBase = false, deferred = false } = {}) {
     let count = 0;
     // 사례마다 같은 입력을 독립 저장소에 공급한다.
     for (const row of boundsRows) {
@@ -99,7 +100,7 @@ test('PlayerGeyserBounds: 원본 439행의 실제 검색/양쪽 배치/Canon 과
         }
         const owner = Number(row[1]) | 0;
         const player = owner >= 0 && owner < 9 ? owner : 1;
-        const players = new Uint8Array(9 * 0xb4);
+        let players = new Uint8Array(9 * 0xb4);
         put(players, player * 0xb4 + 0x50, Number(row[6]), 1);
         put(players, player * 0xb4 + 0x78, (Number(row[5]) | 0) >>> 0);
         const directions = [0, 4, 0, 6, 2, 7, 3, 5, 1];
@@ -109,7 +110,7 @@ test('PlayerGeyserBounds: 원본 439행의 실제 검색/양쪽 배치/Canon 과
         const mutation = Number(row[15]);
         const trace = [];
         let mutated = false;
-        const body = new RawPlayerGeyserBounds(pool, chunks, types, frames, players, state, (kind) => {
+        const assertion = (kind) => {
             trace.push(kind);
             if (mutated || !mutation) return;
             mutated = true;
@@ -118,7 +119,12 @@ test('PlayerGeyserBounds: 원본 439행의 실제 검색/양쪽 배치/Canon 과
             else if (mutation === 3) { state.mission = true; types[107].footX = 3; }
             else if (mutation === 4) { types[107].footX = 2; types[107].footY = 3; state.puzzlePieceType = 108; }
             else if (mutation === 5) chunks.at(Math.min(2, width - 1), Math.min(3, height - 1)).record.set(boundsRecord(row, true));
-        });
+        };
+        const body = deferred ? RawPlayerGeyserBounds.deferred(() => players, pool, chunks, types, frames, state, assertion) : new RawPlayerGeyserBounds(pool, chunks, types, frames, players, state, assertion);
+        if (currentBase) {
+            if (!deferred) body.bindCurrentPlayers(() => players);
+            const previous = players; players = new Uint8Array(previous); previous.fill(0xee); // 이전 base를 쓰면 원본 결과와 달라진다.
+        }
         assert.ok(body.pool === pool && body.map === chunks);
         const output = new Uint8Array(16);
         // 부분 record 출력의 뒤 stale BYTE 도 원본과 같은 값으로 보존한다.
@@ -137,6 +143,36 @@ test('PlayerGeyserBounds: 원본 439행의 실제 검색/양쪽 배치/Canon 과
         count += 1;
     }
     assert.equal(count, CASES);
+}
+
+test('PlayerGeyserBounds: 원본 439행의 실제 검색/양쪽 배치/Canon 과 전체 상태/진단 순서가 같다', { skip: !boundsRows && '원본 fixture 없음' }, () => replayBounds());
+test('PlayerGeyserBounds: 현재 base 교체 뒤에도 원본 439행을 재생한다', { skip: !boundsRows && '원본 fixture 없음' }, () => replayBounds({ currentBase: true }));
+test('PlayerGeyserBounds: Player 없는 지연 구성과 현재 base 교체도 원본 439행을 재생한다', { skip: !boundsRows && '원본 fixture 없음' }, () => replayBounds({ currentBase: true, deferred: true }));
+
+test('PlayerGeyserBounds: 진단 중 base가 바뀌어도 선택한 같은 Player this의 현재 내용을 쓴다', () => {
+    const pool = new SidPool(32768), chunks = new ChunkMap(2, 2), types = emptyTypes(), frames = emptyFrames();
+    chunks.at(0, 0).island = 7; chunks.at(0, 0).record.set([0, 0, 0x21, 0, 0, 0]);
+    chunks.at(1, 0).island = 8; chunks.at(1, 0).record.set([0, 0, 0x43, 0, 0, 0]);
+    frames[107] = allCodes(); types[107].footX = 1; types[107].footY = 1;
+    const before = new Uint8Array(9 * 0xb4), after = new Uint8Array(9 * 0xb4), state = { battle: true, mission: true, metamap: false, mapSize: 0, puzzlePieceType: 107, playerDirections: new Array(9).fill(0) };
+    put(before, 0xb4 + 0x78, 7); put(after, 0xb4 + 0x50, 2, 1); put(after, 0xb4 + 0x78, 7);
+    let current = before, reads = 0, assertions = 0; // 진단 콜백이 변경할 현재 base다.
+    const body = new RawPlayerGeyserBounds(pool, chunks, types, frames, before, state, kind => { assert.equal(kind, PLAYER_GEYSER_BOUNDS_ASSERTION.inactivePlayer); assertions += 1; put(before, 0xb4 + 0x78, 8); current = after; });
+    body.bindCurrentPlayers(() => { reads += 1; return current; });
+    const first = body.bounds(1); assert.deepEqual([first.left, first.top, reads, assertions], [60, 76, 1, 1]);
+    const second = body.bounds(1); assert.deepEqual([second.left, second.top, reads], [28, 44, 2]);
+    put(before, 0xb4 + 0x50, 2, 1); current = null;
+    assert.equal(body.boundsRecord(1, before.subarray(0xb4, 2 * 0xb4)).left, 60); assert.equal(reads, 2);
+    assert.throws(() => body.bounds(1), /9기록/); assert.equal(reads, 3);
+    assert.throws(() => body.boundsRecord(1, before.subarray(0xb4, 2 * 0xb4 - 1)), /b4/);
+    assert.throws(() => body.bindCurrentPlayers(() => before), /중복/);
+});
+
+test('PlayerGeyserBounds: 지연 구성은 조회기를 결합할 때 Player를 읽지 않는다', () => {
+    const pool = new SidPool(32768), chunks = new ChunkMap(), types = emptyTypes(), frames = emptyFrames(), state = { battle: true, mission: true, metamap: false, mapSize: 0, puzzlePieceType: 107, playerDirections: new Array(9).fill(0) };
+    let reads = 0; const body = RawPlayerGeyserBounds.deferred(() => { reads += 1; return null; }, pool, chunks, types, frames, state, () => {});
+    assert.equal(reads, 0); assert.throws(() => body.bounds(1), /9기록/); assert.equal(reads, 1);
+    assert.throws(() => RawPlayerGeyserBounds.deferred(null, pool, chunks, types, frames, state, () => {}), /조회기/);
 });
 
 test('PlayerGeyserBounds: 필수 실제 진단이 없으면 손상 모드/프레임을 조용한 성공으로 바꾸지 않는다', () => {

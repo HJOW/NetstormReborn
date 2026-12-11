@@ -1,6 +1,7 @@
 // 로컬 간헐천이 쓰는 Player 의 청크 배치 사각형과 칸 단위 확장(0048f5c0 → 00432430 → 00432050 → 0040d900)을 옮긴 모듈이다(cpppj `o/RawPlayerGeyserBounds.cpp/.h`, 10.78 전용).
 //  - bounds(player): Player flags(+0x50) 에 everLoggedIn/AI(0x22)가 없으면 진단 → 현재 지역 DWORD(+0x78)의 첫 일치 청크 record 6 BYTE 를 값으로 복사 → metamap 이면 진단 →
 //    placement → 청크 좌표 DWORD<<4 를 signed 로 읽어 float 로 바꾼 뒤 양끝에 4.0 을 빼고/더한다.
+//  - boundsRecord(player, record): 앞선 호출자가 선택한 같은 Player 기록을 진단 뒤에도 사용한다.
 //  - regionRecord(region): 청크 지도의 y 행/x 열 순서로 signed 섬 BYTE == region 인 첫 항목의 record 6 BYTE(없으면 0 레코드).
 //  - originPlacement(record): 원점 (6,6)에 현재 패턴의 실제 폭/높이를 더한다(record 위치 nibble 은 쓰지 않음).
 //  - placement(player, record): 전투가 아니면 진단, Player 1~8 밖이면 진단(복귀 뒤 계속) → 미션이면 패턴 폭/높이와 위치 nibble(+1), 아니면 현재 mapSize(0~3 → 간격 3/4/5/6)와
@@ -47,16 +48,19 @@ export class RawPlayerGeyserBounds {
     #frames;
     // 현재 flags 와 지역 DWORD 를 읽는 원문 Player 9기록이다.
     #players;
+    // 장기 Client의 현재 Player base를 선택 시점에만 빌리는 조회기다.
+    #currentPlayers;
     // 현재 모드/옵션/타입/방향표의 단일 저장소이다.
     #state;
     // 원본 진단의 실제 소비자이다(누락 불가).
     #assertion;
 
     // 10.78 풀과 물리 표 크기, 진단 장치를 확인한다.
-    constructor(pool, chunks, types, frames, players, state, assertion) {
+    constructor(pool, chunks, types, frames, players, state, assertion, currentPlayers = null) {
         if (pool?.edition !== 'patch1078') throw new TypeError('Player 간헐천 범위는 10.78 SID 풀만 받습니다.');
         if (!Array.isArray(types) || types.length !== TYPE_COUNT || !Array.isArray(frames) || frames.length !== TYPE_COUNT) throw new RangeError('Player 간헐천 범위의 현재 원본 TYPE/프레임 표 크기 오류');
-        if (!(players instanceof Uint8Array) || players.length !== 9 * PLAYER_BYTES) throw new RangeError('Player 간헐천 범위의 원문 9기록 크기 오류');
+        if (currentPlayers !== null && typeof currentPlayers !== 'function') throw new TypeError('현재 Player 범위 조회기 오류');
+        if (!currentPlayers && (!(players instanceof Uint8Array) || players.length !== 9 * PLAYER_BYTES)) throw new RangeError('Player 간헐천 범위의 원문 9기록 크기 오류');
         if (typeof chunks?.at !== 'function' || !Number.isInteger(chunks.xLength) || !Number.isInteger(chunks.yLength)) throw new TypeError('Player 간헐천 범위에는 실제 청크 지도가 필요합니다.');
         if (typeof state !== 'object' || state === null || typeof assertion !== 'function') throw new TypeError('Player 간헐천 범위의 현재 상태/진단 누락');
         this.#pool = pool;
@@ -64,8 +68,21 @@ export class RawPlayerGeyserBounds {
         this.#types = types;
         this.#frames = frames;
         this.#players = players;
+        this.#currentPlayers = currentPlayers;
         this.#state = state;
         this.#assertion = assertion;
+    }
+
+    // 장기 Client를 Player 할당 없이 구성한다. 실제 물리 조회는 bounds 진입까지 미룬다.
+    static deferred(currentPlayers, pool, chunks, types, frames, state, assertion) {
+        if (typeof currentPlayers !== 'function') throw new TypeError('현재 Player 범위 조회기 누락');
+        return new RawPlayerGeyserBounds(pool, chunks, types, frames, null, state, assertion, currentPlayers);
+    }
+
+    // 기존 독립 입력에 현재 Player 조회기만 추가한다. 결합 시 실제 Player를 읽지 않는다.
+    bindCurrentPlayers(players) {
+        if (typeof players !== 'function' || this.#currentPlayers) throw new TypeError('현재 Player 범위 조회기의 중복/누락');
+        this.#currentPlayers = players;
     }
 
     // 상위 바인딩이 같은 풀/청크 지도를 연결했는지 확인할 때 쓴다(사본이 아니다).
@@ -146,10 +163,18 @@ export class RawPlayerGeyserBounds {
     bounds(player) {
         const index = player >>> 0;
         if (index >= 9) throw new RangeError('Player 간헐천 범위의 원문 9기록 경계');
-        const offset = index * PLAYER_BYTES;
-        if (!(this.#players[offset + FLAGS_OFFSET] & ACTIVE_FLAGS)) this.#assertion(PLAYER_GEYSER_BOUNDS_ASSERTION.inactivePlayer);
+        const players = this.#currentPlayers ? this.#currentPlayers() : this.#players; // 원문 member 진입에서 현재 base를 한 번 고른다.
+        if (!(players instanceof Uint8Array) || players.length !== 9 * PLAYER_BYTES) throw new RangeError('현재 Player 범위의9기록 물리 부족');
+        return this.boundsRecord(index, players.subarray(index * PLAYER_BYTES, (index + 1) * PLAYER_BYTES));
+    }
+
+    // 앞선 호출자가 고른 b4바이트 Player this를 유지하며 진단 후 그 내용은 다시 읽는다.
+    boundsRecord(player, selected) {
+        const index = player >>> 0;
+        if (index >= 9 || !(selected instanceof Uint8Array) || selected.length !== PLAYER_BYTES) throw new RangeError('선택한 Player this의 실제 b4 물리 범위');
+        if (!(selected[FLAGS_OFFSET] & ACTIVE_FLAGS)) this.#assertion(PLAYER_GEYSER_BOUNDS_ASSERTION.inactivePlayer);
         // PlayerId 진단 전에 원본처럼 record 를 값으로 보존한다.
-        const record = this.regionRecord(dword(this.#players, offset + REGION_OFFSET) | 0);
+        const record = this.regionRecord(dword(selected, REGION_OFFSET) | 0);
         if (this.#state.metamap) this.#assertion(PLAYER_GEYSER_BOUNDS_ASSERTION.metamap);
         const rectangle = this.placement(index, record);
         return {
