@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-11 E1936 i3a2b3a2b2b2a 완료.** Native 장기 본체의 PlayerBounds가 실제 모드·미션·옵션·TYPE·방향표를 현재 값으로 읽도록 했다([근거](docs/webpj-construction-bounds-owner-1936-20261211.md)). 기록기·Runtime·제품 결선은 남는다.
+
 **2026-12-11 E1935 i3a2b3a2b2b1 완료.** Native 건설 권한·배치·통지·간헐천 전역을 장기 owner에 결합하고 Canon 진단의 checking 형식 오류를 수정했다([근거](docs/webpj-construction-global-binding-1935-20261211.md)). 기록기·Bounds·Runtime·제품 결선은 남는다.
 
 **2026-12-11 E1934 i3a2b3a2b2a 완료.** 실제 Native 저장소·Client의 패턴 여덟 TYPE과 요청·정리 전역을 장기 건설 상태에 결합했다([근거](docs/webpj-construction-pattern-binding-1934-20261211.md)). 나머지 상태·Runtime·제품 결선은 남는다.
@@ -56,7 +58,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-11 E1935)
+### 0.1 현재 값 (2026-12-11 E1936)
+
+**추가 완료(E1936):** Native 장기 PlayerBounds가 실제 옵션·미션·방향·TYPE을 읽도록 결합했다([근거](docs/webpj-construction-bounds-owner-1936-20261211.md)). 기록기·Runtime·제품 연결은 남는다.
 
 **추가 완료(E1935):** Native 건설의 권한·배치·통지·간헐천 전역과 Canon 현재 진단을 같은 장기 owner에 결합했다([근거](docs/webpj-construction-global-binding-1935-20261211.md)). 기록기·Bounds·Runtime·제품 연결은 남는다.
 
@@ -110,7 +114,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **추가 완료(E1906~E1910):** WB-LPRC-1 설정 저장/백업/Reset·메인 Options/정확 Tell·6개 언어7키, 2a 순수/물리 상태기계·문맥 취소와 2b 실제 UI/월드 대상·폴링을 연결했다. 최종 집중110/110·Node22 집중28/28·Electron 연관7/7·번들/분리3/3·양쪽 lint/build·대응표/경계와 Electron 전체3,201/3,201·웹 Node26 전체7,287/7,287 통과. WebMCP 합성 DOM과 직접 큐는 변환하지 않으며 실제 입력 단계에서 상태/패킷/Guide 뒤 기한을 확인한다. 당시의 미완료 경계는 [E1910 인수인계](docs/webpj-long-press-input-1910-20261211.md)에 있으며 모바일2c는 이후 E1911에서 완료했다.
 
-**LAN 현재 위치(2026-12-11 E1935).** 재접속 제품 배선 `EL-9e3c1` a~h와 전체 복원 i1~i3a2b1(E1901~E1905), i3a2b2a 비용·Bounds 현재 Player 선택(E1925~E1926), b2b1 Runtime 지연 Player 결선(E1927), b2b2a World 없는 실제 본체의 확정/통지(E1928)를 마쳤다. b2b2b1 backing 소유자 정체성(E1929)과 b2b2b2 장기 본체의 생성·재사용(E1930)을 마쳤다. i3a2b3a1 Client 장치 결합·반납(E1931)도 마쳤다. i3a2b3a2a 건설 패턴 TYPE 전역(E1932)을 추가했다. i3a2b3a2b1 요청·정리 현재 전역 선택(E1933)을 마쳤다. i3a2b3a2b2a 패턴·요청 전역 결합(E1934)을 마쳤다. i3a2b3a2b2b1 권한·배치·통지·간헐천 전역(E1935)을 결합했다. 다음은 i3a2b3a2b2b2 기록기·Bounds 등 나머지 결합이다. 이어서 i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정 순이다. 2026-12-05~11 사용자 목표 재개 기간(E1760~E1905, E1852~E1854 번호는 쓰지 않음)의 묶음별 범위는 2절, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 정리 전 단위 문단은 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905)에 있다. [세션 반납 E1887](docs/elecpj-recovery-retire-1887-20261211.md) · [입력 뒤 감시 E1900](docs/elecpj-health-frame-1900-20261211.md) · [63h 복원 E1902](docs/elecpj-reconnect-receive-1902-20261211.md) · [건설 저장소 E1905](docs/elecpj-native-construction-storage-1905-20261211.md). 지난 정리 뒤 E1887~E1905는 아래 네 주제다.
+**LAN 현재 위치(2026-12-11 E1936).** 재접속 제품 배선 `EL-9e3c1` a~h와 전체 복원 i1~i3a2b1(E1901~E1905), i3a2b2a 비용·Bounds 현재 Player 선택(E1925~E1926), b2b1 Runtime 지연 Player 결선(E1927), b2b2a World 없는 실제 본체의 확정/통지(E1928)를 마쳤다. b2b2b1 backing 소유자 정체성(E1929)과 b2b2b2 장기 본체의 생성·재사용(E1930)을 마쳤다. i3a2b3a1 Client 장치 결합·반납(E1931)도 마쳤다. i3a2b3a2a 건설 패턴 TYPE 전역(E1932)을 추가했다. i3a2b3a2b1 요청·정리 현재 전역 선택(E1933)을 마쳤다. i3a2b3a2b2a 패턴·요청 전역 결합(E1934)을 마쳤다. i3a2b3a2b2b1 권한·배치·통지·간헐천 전역(E1935)을 결합했다. i3a2b3a2b2b2a 장기 Bounds(E1936)를 결합했다. 다음은 i3a2b3a2b2b2b 기록기 결합이다. 이어서 i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정 순이다. 2026-12-05~11 사용자 목표 재개 기간(E1760~E1905, E1852~E1854 번호는 쓰지 않음)의 묶음별 범위는 2절, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 정리 전 단위 문단은 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905)에 있다. [세션 반납 E1887](docs/elecpj-recovery-retire-1887-20261211.md) · [입력 뒤 감시 E1900](docs/elecpj-health-frame-1900-20261211.md) · [63h 복원 E1902](docs/elecpj-reconnect-receive-1902-20261211.md) · [건설 저장소 E1905](docs/elecpj-native-construction-storage-1905-20261211.md). 지난 정리 뒤 E1887~E1905는 아래 네 주제다.
 
 | 주제 | 단위 | 연결·확인한 것 | 남은 것 |
 | --- | --- | --- | --- |
@@ -140,6 +144,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
+| Native 장기 Bounds E1936 | C++1/1·Node26/22 각18/18·Electron 34/34, 원본439행·현재 옵션/방향 | b3a2b2b2a 완료, 기록기·Runtime·제품 결선은 남음 |
 | Native 건설 전역 결합 E1935 | C++2/2·Node26/22 각44/44·Electron 42/42, 실제 Canon 진단/받침 | b3a2b2b1 완료, 기록기·Bounds·Runtime·제품 결선은 남음 |
 | Native 패턴 전역 결합 E1934 | C++1/1·Node26/22 각21/21, World/Player 없는 현재 값 | b3a2b2a 완료, 나머지 상태·Runtime·제품 결선은 남음 |
 | 건설 현재 전역 선택 E1933 | C++2/2·Node26/22 각26/26·Electron 8/8, 원본1,236행 | b3a2b1 완료, 실제 장기 전역 결선은 남음 |
@@ -185,13 +190,13 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났다. **2026-12-11 사용자 결정으로 길게 눌러 오른쪽 클릭을 바로 다음 작업으로 앞당겼고**(아래 1), i 전체 상태 복원의 남은 세부(아래 2)는 그 뒤에 잇는다.
 
-1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1936, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
+1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1937, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
    1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a1 순수 상태기계(E1908 완료) → 2b1 실제 대상 조회(E1909 완료) → 2a2/2b2 물리 허브·문맥 취소·폴링(E1910 완료, 묶음 B 소비) → 2c 모바일 기본 동작(E1911 완료) → 3a 기존 회귀·기준선(E1912 완료) → 3b1 사제·거주 구역(E1913 완료) → 3b2a 예산·생산 항목(E1914 완료) → 3b2b Chat Helper·입력 회귀(E1915 완료) → 3b2c1 유닛·제네레이터·다리(E1917 완료) → 3b2c2a 신전·워크샾·간헐천(E1918 완료) → 3b2c2b1 제단·비석(E1919 완료) → 3b2c2b2a 에지 팜(E1920 완료) → 3b2c2b2b 스톰 크리스탈(E1921 완료). 남은 판정 필요1행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
    2. **Electron 순서:** EL-LPRC-1 `options.cfg` 교차 호환(E1922), EL-LPRC-2a1 직접 큐(E1923)·2a2 실제 편집 창(E1924) 완료. EL-LPRC-2b 메타맵은 선행(EL-9d3a·WB/EL-CP1456-1)이 남아 아래 2-4 메타 장면 때 닫는다. WB-LPRC-4는 D11 보류를 유지한다.
    3. **정기 회귀:** Electron E1937·Node26 E1938·Node22 E1939. 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
 2. **재개 순서 — `EL-9e3c1i3a2b2` 현재 Player·Native 본체부터 이어 하기(위 1 뒤).** E1864~E1905에서 선행 교정·checkpoint 거래·재접속 결정/인계와 제품 배선 a~h·전체 복원 i1~i3a2b1을 닫았다.
    1. **정기 회귀:** Electron E1934(3,206/3,206)·웹 Node26 E1934(7,306/7,306)·Node22 E1931(7,302/7,302) 완료. 다음은 Electron E1937·Node26 E1938·Node22 E1939이다(0.1 표).
-   2. `EL-9e3c1i` 전체 복원 — i1(E1901)·i2(E1902)·i3a1(E1903)·i3a2a(E1904)·i3a2b1(E1905)·i3a2b2a(E1925~E1926)·b2b1(E1927)·b2b2a(E1928)·b2b2b1(E1929)·b2b2b2(E1930)·b3a1(E1931)·b3a2a(E1932)·b3a2b1(E1933)·b3a2b2a(E1934)·b3a2b2b1(E1935) 완료. 다음 i3a2b3a2b2b2 기록기·Bounds 등 나머지 전역 결합 및 b3a3 Runtime 대여 → b3a4 배치/무작위/보상/영역/승천 → b3b 제품 선행 guard → i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크·완료 기준은7.4절 같은 ID.
+   2. `EL-9e3c1i` 전체 복원 — i1(E1901)·i2(E1902)·i3a1(E1903)·i3a2a(E1904)·i3a2b1(E1905)·i3a2b2a(E1925~E1926)·b2b1(E1927)·b2b2a(E1928)·b2b2b1(E1929)·b2b2b2(E1930)·b3a1(E1931)·b3a2a(E1932)·b3a2b1(E1933)·b3a2b2a(E1934)·b3a2b2b1(E1935)·b3a2b2b2a(E1936) 완료. 다음 i3a2b3a2b2b2b 기록기 결합 및 b3a3 Runtime 대여 → b3a4 배치/무작위/보상/영역/승천 → b3b 제품 선행 guard → i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크·완료 기준은7.4절 같은 ID.
    3. `EL-9e3c2` 실제 개발/배포 두 창(a·b, Yes 복귀 EL-8b3a2b2c와 EL-9e2c3 두 앱 관측 포함)과 `EL-9f2d` 복구 세 쌍 판정 기록(선행 결선 충족).
    4. 메타 Source `EL-9e1c1b`(b1·b2)와 메타 장면 `EL-9d`(d1a→d1b→d1c→d2→d3). 메타 입력의 선행인 메타 기본 이름 [WB/EL-CP1456-1](#cpp-delta)을 함께 닫는다.
    5. 실제 두 창 Start·전투 `EL-9e4`(a 개발·b 배포·c 전투 패킷) — `EL-9c4b3` 두 실행본 기준도 함께 닫는다. 제품 Native 잔여 `EL-9e1c3b3b2b3c~e`는 해당 소비자(Tell UI·메뉴 SP·건설 전역)와 함께 닫는다.
@@ -791,6 +796,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
                               - [ ] i3a2b3a2b2b 나머지 상태 — 권한·서버·배치/통지·간헐천·진단과 기록기·Bounds 등 같은 장기 전역을 결합한다.
                                 - [x] i3a2b3a2b2b1 공유 전역·Canon 진단(E1935) — 같은 권한/타입/이력/간헐천 및 실제 진단을 연결하고 checking 형식 오류를 수정했다([근거](docs/webpj-construction-global-binding-1935-20261211.md)).
                                 - [ ] i3a2b3a2b2b2 기록기·Bounds — 실제 기록기 owner 및 게임 옵션·물리의 현재 Bounds 전역을 같은 장기 본체에 결합한다.
+                                  - [x] i3a2b3a2b2b2a 장기 Bounds(E1936) — 실제 옵션·모드·미션·TYPE·방향표를 장기 본체에 연결했다([근거](docs/webpj-construction-bounds-owner-1936-20261211.md)).
+                                  - [ ] i3a2b3a2b2b2b 기록기 — 실제 Client 기록기 playing/현재 weak context를 건설 본체에 연결한다.
                         - [ ] i3a2b3a3 Runtime 대여 — 실제 현재 Session 효과의 약한 결합·선택 중 pin·반납/재결합을 연결한다.
                         - [ ] i3a2b3a4 장기 배치/무작위/보상/영역/승천 상태와 실제 장치 소비 경로를 연결한다.
                       - [ ] i3a2b3b 제품 선행 guard 활성화 — Session/ClientServices 건설 bind의 같은 owner 선행 거절/통과(EL-9e1c3b3b2b3e의 건설 갈래)를 실제 owner 준비 뒤 켠다. 완료 기준: e3e 완료 기준(거부/통과 관측이 CPP와 같고 typed 경로 불변)의 건설 갈래 충족.

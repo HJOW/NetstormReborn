@@ -12,7 +12,7 @@ import { FortSerializationGlobals } from '../www/core/fort-serialization-globals
 import { ScrambledSpStore } from '../www/core/sp-store.js';
 import { GameRandom } from '../www/core/random.js';
 import { ClientPlayerRecords } from '../www/core/client-player-records.js';
-import { ClientConstructionBodyOwner, ClientConstructionDevices, bindClientConstructionPatterns, bindClientConstructionGlobals } from '../www/core/client-construction-backing.js';
+import { ClientConstructionBodyOwner, ClientConstructionDevices, bindClientConstructionPatterns, bindClientConstructionGlobals, makeClientConstructionBounds } from '../www/core/client-construction-backing.js';
 import { Netstorm } from '../www/netstorm.js';
 import { buildProductNativeClientDevices } from '../www/core/product-native-client-devices.js';
 import { realCaptureAssets } from './capture-assets-support.mjs';
@@ -143,6 +143,25 @@ test('Native 건설 전역은 같은 Client의 권한·배치·이력·간헐천
     assert.equal(state.place.sharedAuthority(), false); assert.equal(app._clientPlayers.base(), 0); assert.deepEqual([s.borrowed, s.generation], [false, 0]);
 });
 
+test('Native 장기 Bounds는 현재 옵션·방향·미션·TYPE과 실제 저장소를 읽는다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false); app._clientPlayers = new ClientPlayerRecords();
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), options = gameplay.battleOptionsOwner();
+    const bounds = makeClientConstructionBounds(s, gameplay), state = new RawCampaignConstructionState(), devices = new ClientConstructionDevices(s);
+    assert.throws(() => makeClientConstructionBounds(storage(), gameplay), /같은 실제/);
+    devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
+    const owner = new ClientConstructionBodyOwner(s, gameplay, state, devices), body = owner.body(app._clientSp, app._clientPlayers, options);
+    assert.equal(bounds.ownerMode, s.ownerMode); assert.equal(bounds.decoderDiagnostics, s.placementAssets.geometry.decoderDiagnostics);
+    assert.equal(bounds.playerDirections, s.geyserPlayerDirections); assert.equal(app._clientPlayers.base(), 0);
+    s.ownerMode.battle = true; s.links.mission = false; s.geyserPlayerDirections[1] = 2; options[6] = 0;
+    assert.deepEqual(body.playerBounds.placement(1, new Uint8Array(6)), { left: 10, top: 7, right: 12, bottom: 9 });
+    options[6] = 3; assert.deepEqual(body.playerBounds.placement(1, new Uint8Array(6)), { left: 13, top: 7, right: 15, bottom: 9 });
+    s.geyserPlayerDirections[1] = 4; assert.deepEqual(body.playerBounds.placement(1, new Uint8Array(6)), { left: 7, top: 13, right: 9, bottom: 15 });
+    s.links.mission = true; gameplay.gameAux().puzzlePieceType = 188;
+    assert.equal(bounds.mission, true); assert.equal(bounds.puzzlePieceType, 188);
+    assert.throws(() => body.playerBounds.placement(1, new Uint8Array(6)), /타입\/패턴 물리 범위/);
+    assert.equal(owner.currentBody(), body); assert.equal(app._clientPlayers.base(), 0); assert.deepEqual([s.borrowed, s.generation], [false, 0]);
+});
+
 test('Native 장기 본체 소유자는 World·Player 전 한번 생성하고 반납 뒤 같은 실제 본체를 쓴다', () => {
     const app = new Netstorm(); app._initializeClientRuntime(false);
     app._clientPlayers = new ClientPlayerRecords();
@@ -150,13 +169,12 @@ test('Native 장기 본체 소유자는 World·Player 전 한번 생성하고 �
     const s = storage(game, packet => packets.push(Uint8Array.from(packet)), sp.store(), gameplay);
     s.bindPostPopDevices(buildProductNativeClientDevices(app, s).postPop);
     s.authority.server = true; s.authority.boss = true; s.ownerMode.battle = true;
-    const state = new RawCampaignConstructionState(), metadata = s.placementAssets;
-    const bounds = makePlayerGeyserBoundsState(s.ownerMode, { mission: false, mapSize: 0, puzzlePieceType: 107, playerDirections: s.geyserPlayerDirections, decoderDiagnostics: metadata.geometry.decoderDiagnostics });
+    const state = new RawCampaignConstructionState();
     let refreshes = 0;
     const devices = new ClientConstructionDevices(s);
     const effects = { configInt: (key, fallback) => fallback, wallSeconds: forbidden, refresh: () => { refreshes += 1; }, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden };
-    assert.throws(() => new ClientConstructionBodyOwner(storage(), gameplay, state, bounds, devices), /같은 실제/);
-    const owner = new ClientConstructionBodyOwner(s, gameplay, state, bounds, devices), before = s.pool.bytes();
+    assert.throws(() => new ClientConstructionBodyOwner(storage(), gameplay, state, devices), /같은 실제/);
+    const owner = new ClientConstructionBodyOwner(s, gameplay, state, devices), before = s.pool.bytes();
     assert.throws(() => owner.currentBody(), /미구성/);
     assert.throws(() => owner.body(sp, players, options), /장치 미연결/);
     devices.bind(effects);
@@ -183,9 +201,8 @@ test('Native 장기 본체 소유자는 World·Player 전 한번 생성하고 �
 test('장기 Client 장치는 선택 중 교체·실패와 반납 뒤 재선택 거부를 보존한다', () => {
     const app = new Netstorm(); app._initializeClientRuntime(false); app._clientPlayers = new ClientPlayerRecords();
     const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), devices = new ClientConstructionDevices(s);
-    const metadata = s.placementAssets, state = new RawCampaignConstructionState();
-    const bounds = makePlayerGeyserBoundsState(s.ownerMode, { mission: false, mapSize: 0, puzzlePieceType: 107, playerDirections: s.geyserPlayerDirections, decoderDiagnostics: metadata.geometry.decoderDiagnostics });
-    const owner = new ClientConstructionBodyOwner(s, gameplay, state, bounds, devices);
+    const state = new RawCampaignConstructionState();
+    const owner = new ClientConstructionBodyOwner(s, gameplay, state, devices);
     let calls = 0;
     const next = { configInt: () => { calls += 1; throw new Error('다음 Client 설정 실패'); }, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden };
     const first = { ...next, configInt: () => { calls += 1; devices.bind(next); throw new Error('선택 Client 설정 실패'); } };

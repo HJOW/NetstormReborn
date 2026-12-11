@@ -5,7 +5,7 @@ import { ClientGameplayGlobals } from './client-gameplay-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
 import { RawSurfaceStorage } from './raw-surface-storage.js';
-import { RawCampaignConstructionBindings, RawCampaignConstructionState, bindConstructionRuntime } from './raw-campaign-construction-bindings.js';
+import { RawCampaignConstructionBindings, RawCampaignConstructionState, bindConstructionRuntime, makePlayerGeyserBoundsState } from './raw-campaign-construction-bindings.js';
 
 // CPP ClientConstructionGlobals::BindBacking의 결합 부분이다. Player·SP·난수를 초기화하지 않는다.
 export class ClientConstructionBacking {
@@ -94,6 +94,20 @@ export function bindClientConstructionGlobals(storage, gameplay, state) {
     for (const target of [state.request, state.confirm, state.place, state.clear]) target.decoderDiagnostics = metadata.geometry.decoderDiagnostics;
 }
 
+// 같은 Native 저장소와 실제 게임 옵션·현재 TYPE을 Player 범위의 장기 읽기 뷰로 제공한다.
+export function makeClientConstructionBounds(storage, gameplay) {
+    if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices() || !(gameplay instanceof ClientGameplayGlobals)
+        || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux()) throw new TypeError('장기 건설 Bounds의 같은 실제 Client owner 필요');
+    const options = gameplay.battleOptionsOwner(), aux = storage.gameAux, metadata = storage.placementAssets;
+    return makePlayerGeyserBoundsState(storage.ownerMode, {
+        get mission() { return storage.links.mission; },
+        get mapSize() { return options[6]; },
+        get puzzlePieceType() { return aux.puzzlePieceType; },
+        get playerDirections() { return storage.geyserPlayerDirections; },
+        get decoderDiagnostics() { return metadata.geometry.decoderDiagnostics; },
+    });
+}
+
 // CPP ClientConstructionGlobals의 장기 Client 장치 집합이다. 현재 선택한 함수는 재결합/반납 중에도 그 호출에서 유지한다.
 export class ClientConstructionDevices {
     // 동일 Native 물리와 마지막으로 성공한 장치 집합이다.
@@ -139,21 +153,21 @@ export class ClientConstructionDevices {
     }
 }
 
-// 같은 Native 물리와 backing에 건설 본체 하나를 고정한다. 상태·Bounds·장치의 제품 수명 결선은 호출자가 제공한다.
+// 같은 Native 물리와 backing에 건설 본체 하나를 고정한다. Bounds는 같은 물리에서 구성하고 상태·장치의 제품 수명 결선은 호출자가 제공한다.
 export class ClientConstructionBodyOwner {
-    // 실제 장기 owner와 호출자가 준비한 동일 물리의 상태·범위·효과다.
+    // 실제 장기 owner와 같은 물리의 상태·범위·현재 장치다.
     #storage; #backing; #state; #bounds; #devices; #gameplayEffects; #body = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
-    constructor(storage, gameplay, state, bounds, devices, gameplayEffects = {}) {
+    constructor(storage, gameplay, state, devices, gameplayEffects = {}) {
         if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices() || !(gameplay instanceof ClientGameplayGlobals)
             || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux() || !(state instanceof RawCampaignConstructionState)
-            || bounds?.ownerMode !== storage.ownerMode || !(devices instanceof ClientConstructionDevices) || !devices.matches(storage)
+            || !(devices instanceof ClientConstructionDevices) || !devices.matches(storage)
             || !gameplayEffects || typeof gameplayEffects !== 'object') {
             throw new TypeError('장기 건설 본체의 같은 실제 Client 물리/상태/장치 필요');
         }
         bindClientConstructionGlobals(storage, gameplay, state);
-        this.#storage = storage; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = bounds;
+        this.#storage = storage; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = makeClientConstructionBounds(storage, gameplay);
         this.#devices = devices; this.#gameplayEffects = gameplayEffects;
     }
 
