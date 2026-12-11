@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-12 E1968 완료.** 정상 State 정리 뒤 같은 제품 Client의 후속 World가 장기 건설 본체를 다시 대여하고 반납한다([근거](docs/webpj-construction-session-reuse-1968-20261212.md)). Node26·22 최종 집중 각 3/3·제품 관련 18/18·Node22 관련 12/12·Electron lint 통과. 후속 World는 설치 전이며 제품 선행 guard가 남는다.
+
 **2026-12-12 E1967 완료.** Native 장기 건설의 네 Canon 소비자가 교체된 현재 진단 장치를 조회한다([근거](docs/webpj-construction-current-diagnostics-1967-20261212.md)). Electron 전체 3,213/3,213·웹 관련 Node26·22 각 38/38·제품 관련 Node26 13/13·Node22 11/11과 양쪽 lint/build 통과. 실제 후속 Session 교체와 제품 선행 guard는 남는다.
 
 **2026-12-12 E1966 완료.** Native 제품 Session이 같은 장기 건설 상태·본체를 사용하고 Runtime을 자동 대여·반납한다([근거](docs/webpj-construction-session-auto-1966-20261212.md)). 웹 전체 7,330/7,330·관련 53/53·제품 관련 17/17 및 양쪽 lint/build 통과. 세션 교체 실물·진단 현재 조회와 제품 선행 guard는 남는다.
@@ -120,7 +122,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-12 E1967)
+### 0.1 현재 값 (2026-12-12 E1968)
 
 **추가 완료(E1941):** Native 장기 배치 상태·기준점·목록과 전체 판정기의 소유권을 연결했다. 실제 요청 결선은 후속이다([근거](docs/webpj-construction-placement-owner-1941-20261211.md)).
 
@@ -186,7 +188,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **추가 완료(E1906~E1910):** WB-LPRC-1 설정 저장/백업/Reset·메인 Options/정확 Tell·6개 언어7키, 2a 순수/물리 상태기계·문맥 취소와 2b 실제 UI/월드 대상·폴링을 연결했다. 최종 집중110/110·Node22 집중28/28·Electron 연관7/7·번들/분리3/3·양쪽 lint/build·대응표/경계와 Electron 전체3,201/3,201·웹 Node26 전체7,287/7,287 통과. WebMCP 합성 DOM과 직접 큐는 변환하지 않으며 실제 입력 단계에서 상태/패킷/Guide 뒤 기한을 확인한다. 당시의 미완료 경계는 [E1910 인수인계](docs/webpj-long-press-input-1910-20261211.md)에 있으며 모바일2c는 이후 E1911에서 완료했다.
 
-**LAN 현재 위치(2026-12-12 E1967).** 재접속 제품 배선 `EL-9e3c1` a~h와 전체 복원 i1~i3a2b1(E1901~E1905), i3a2b2a 비용·Bounds 현재 Player 선택(E1925~E1926), b2b1 Runtime 지연 Player 결선(E1927), b2b2a World 없는 실제 본체의 확정/통지(E1928)를 마쳤다. b2b2b1 backing 소유자 정체성(E1929)과 b2b2b2 장기 본체의 생성·재사용(E1930)을 마쳤다. i3a2b3a1 Client 장치 결합·반납(E1931)도 마쳤다. i3a2b3a2a 건설 패턴 TYPE 전역(E1932)을 추가했다. i3a2b3a2b1 요청·정리 현재 전역 선택(E1933)을 마쳤다. i3a2b3a2b2a 패턴·요청 전역 결합(E1934)을 마쳤다. i3a2b3a2b2b1 권한·배치·통지·간헐천 전역(E1935)을 결합했다. i3a2b3a2b2b2a 장기 Bounds(E1936)를 결합했다. i3a2b3a2b2b2b 기록기 결합(E1937)도 마쳤다. i3a2b3a3a 독립 Runtime 대여(E1938)를 마쳤다. i3a2b3a3b1 본체 효과 연결(E1939)을 마쳤다. i3a2b3a3b2a 실제 Session의 명시 대여(E1940)를 마쳤다. i3a2b3a4a·b 장기 배치 소유권과 요청 결선(E1941~E1942)을 마쳤다. i3a2b3a4c1 난수 소유권(E1943)과 c2a 단일 배치(E1944)와 c2b 너겟 반복(E1945)을 마쳤다. c3a 보상 본체(E1946)와 c3b 실제 공개·삭제(E1947)를 마쳤다. c3c1 영역 전역·섬 실행기(E1948)를 마쳤다. c3c2a 지역 조회(E1949)와 c3c2b 도장/투표(E1950)를 마쳤다. c3c3a 신전의 현재 Player 조회(E1951)를 마쳤다. c3c3b 신전 owner(E1952)를 마쳤다. c3c3c1 삭제 전처리 현재 Player 조회(E1953)와 c3c3c2 장기 삭제 전처리(E1954)와 c3c3c3a 상승 본체(E1955)와 c3c3c3b 저장소 소비 장치(E1956)를 마쳤다. 제품 장치 팩토리 b3a3b2b1(E1957)과 제품 owner 준비 b3a3b2b2a(E1958)와 보충 Bounds getter b3a3b2b2b1(E1959)과 장기 보충 부모 b3a3b2b2b2(E1960)와 제품 Session 상태 공유 b3a3b2b2b3a(E1961)와 Session 섬·소유권 b3a3b2b2b3b1(E1962)과 제품 신전·영역 콜백 b3a3b2b2b3b2a(E1963)와 Session 보상 본체 b3a3b2b2b3b2b1(E1964)과 제품 보상·보충 콜백 b3a3b2b2b3b2b2(E1965)를 마쳤다. b3a3b2b3a Session 자동 대여와 건설 상태 공유(E1966)를 마쳤다. b3a3b2b3b1 현재 진단 조회(E1967)를 마쳤다. 다음 b3a3b2b3b2 실제 Session 교체와 선행 guard를 연결한다. 이어서 i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정 순이다. 2026-12-05~11 사용자 목표 재개 기간(E1760~E1905, E1852~E1854 번호는 쓰지 않음)의 묶음별 범위는 2절, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 정리 전 단위 문단은 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905)에 있다. [세션 반납 E1887](docs/elecpj-recovery-retire-1887-20261211.md) · [입력 뒤 감시 E1900](docs/elecpj-health-frame-1900-20261211.md) · [63h 복원 E1902](docs/elecpj-reconnect-receive-1902-20261211.md) · [건설 저장소 E1905](docs/elecpj-native-construction-storage-1905-20261211.md). 지난 정리 뒤 E1887~E1905는 아래 네 주제다.
+**LAN 현재 위치(2026-12-12 E1968).** 재접속 제품 배선 `EL-9e3c1` a~h와 전체 복원 i1~i3a2b1(E1901~E1905), i3a2b2a 비용·Bounds 현재 Player 선택(E1925~E1926), b2b1 Runtime 지연 Player 결선(E1927), b2b2a World 없는 실제 본체의 확정/통지(E1928)를 마쳤다. b2b2b1 backing 소유자 정체성(E1929)과 b2b2b2 장기 본체의 생성·재사용(E1930)을 마쳤다. i3a2b3a1 Client 장치 결합·반납(E1931)도 마쳤다. i3a2b3a2a 건설 패턴 TYPE 전역(E1932)을 추가했다. i3a2b3a2b1 요청·정리 현재 전역 선택(E1933)을 마쳤다. i3a2b3a2b2a 패턴·요청 전역 결합(E1934)을 마쳤다. i3a2b3a2b2b1 권한·배치·통지·간헐천 전역(E1935)을 결합했다. i3a2b3a2b2b2a 장기 Bounds(E1936)를 결합했다. i3a2b3a2b2b2b 기록기 결합(E1937)도 마쳤다. i3a2b3a3a 독립 Runtime 대여(E1938)를 마쳤다. i3a2b3a3b1 본체 효과 연결(E1939)을 마쳤다. i3a2b3a3b2a 실제 Session의 명시 대여(E1940)를 마쳤다. i3a2b3a4a·b 장기 배치 소유권과 요청 결선(E1941~E1942)을 마쳤다. i3a2b3a4c1 난수 소유권(E1943)과 c2a 단일 배치(E1944)와 c2b 너겟 반복(E1945)을 마쳤다. c3a 보상 본체(E1946)와 c3b 실제 공개·삭제(E1947)를 마쳤다. c3c1 영역 전역·섬 실행기(E1948)를 마쳤다. c3c2a 지역 조회(E1949)와 c3c2b 도장/투표(E1950)를 마쳤다. c3c3a 신전의 현재 Player 조회(E1951)를 마쳤다. c3c3b 신전 owner(E1952)를 마쳤다. c3c3c1 삭제 전처리 현재 Player 조회(E1953)와 c3c3c2 장기 삭제 전처리(E1954)와 c3c3c3a 상승 본체(E1955)와 c3c3c3b 저장소 소비 장치(E1956)를 마쳤다. 제품 장치 팩토리 b3a3b2b1(E1957)과 제품 owner 준비 b3a3b2b2a(E1958)와 보충 Bounds getter b3a3b2b2b1(E1959)과 장기 보충 부모 b3a3b2b2b2(E1960)와 제품 Session 상태 공유 b3a3b2b2b3a(E1961)와 Session 섬·소유권 b3a3b2b2b3b1(E1962)과 제품 신전·영역 콜백 b3a3b2b2b3b2a(E1963)와 Session 보상 본체 b3a3b2b2b3b2b1(E1964)과 제품 보상·보충 콜백 b3a3b2b2b3b2b2(E1965)를 마쳤다. b3a3b2b3a Session 자동 대여와 건설 상태 공유(E1966)를 마쳤다. b3a3b2b3b1 현재 진단 조회(E1967)를 마쳤다. b3a3b2b3b2 실제 후속 Session 재대여(E1968)를 마쳤다. 다음 제품 선행 guard를 연결한다. 이어서 i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정 순이다. 2026-12-05~11 사용자 목표 재개 기간(E1760~E1905, E1852~E1854 번호는 쓰지 않음)의 묶음별 범위는 2절, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 정리 전 단위 문단은 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905)에 있다. [세션 반납 E1887](docs/elecpj-recovery-retire-1887-20261211.md) · [입력 뒤 감시 E1900](docs/elecpj-health-frame-1900-20261211.md) · [63h 복원 E1902](docs/elecpj-reconnect-receive-1902-20261211.md) · [건설 저장소 E1905](docs/elecpj-native-construction-storage-1905-20261211.md). 지난 정리 뒤 E1887~E1905는 아래 네 주제다.
 
 | 주제 | 단위 | 연결·확인한 것 | 남은 것 |
 | --- | --- | --- | --- |
@@ -216,6 +218,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
+| 건설 Session 재대여 E1968 | 최종 Node26·22 집중 각 3/3·제품 관련 18/18·Node22 관련 12/12·Electron lint | b3a3b2b3b2 완료, 제품 guard는 남음 |
 | 건설 Canon 현재 진단 E1967 | Electron 전체 3,213/3,213·웹 관련 Node26·22 각 38/38·제품 관련 Node26 13/13·Node22 11/11·양쪽 lint/build·대응표/경계 | b3a3b2b3b1 완료, Session 교체·guard는 남음 |
 | Session 건설 자동 대여 E1966 | 웹 전체 7,330/7,330·관련 53/53·제품 관련 17/17·양쪽 lint/build·대응표/경계 | b3a3b2b3a 완료, 진단 현재 조회·세션 교체 및 guard는 남음 |
 | 제품 보상·보충 콜백 E1965 | 웹 연관 37/37·제품 연관 Node26·22 각 10/10·양쪽 lint/build·대응표/경계 | i3a2b3a3b2b2b3b2b2 완료, Session 자동 대여는 남음 |
@@ -299,7 +302,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
    3. **정기 회귀:** Electron E1970·Node26 E1970·Node22 E1971. 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
 2. **재개 순서 — `EL-9e3c1i3a2b2` 현재 Player·Native 본체부터 이어 하기(위 1 뒤).** E1864~E1905에서 선행 교정·checkpoint 거래·재접속 결정/인계와 제품 배선 a~h·전체 복원 i1~i3a2b1을 닫았다.
    1. **정기 회귀:** Electron E1967(3,213/3,213)·웹 Node26 E1966(7,330/7,330)·Node22 E1963(7,330/7,330) 완료. 다음은 Electron E1970·Node26 E1970·Node22 E1971다(0.1 표).
-   2. `EL-9e3c1i` 전체 복원 — i1(E1901)·i2(E1902)·i3a1(E1903)·i3a2a(E1904)·i3a2b1(E1905)·i3a2b2a(E1925~E1926)·b2b1(E1927)·b2b2a(E1928)·b2b2b1(E1929)·b2b2b2(E1930)·b3a1(E1931)·b3a2a(E1932)·b3a2b1(E1933)·b3a2b2a(E1934)·b3a2b2b1(E1935)·b3a2b2b2a(E1936)·b3a2b2b2b(E1937)·b3a3a(E1938)·b3a3b1(E1939)·b3a3b2a(E1940)·b3a4a(E1941)·b3a4b(E1942)·b3a4c1(E1943)·b3a4c2a(E1944)·b3a4c2b(E1945)·b3a4c3a(E1946)·b3a4c3b(E1947)·b3a4c3c1(E1948)·b3a4c3c2a(E1949)·b3a4c3c2b(E1950)·b3a4c3c3a(E1951)·b3a4c3c3b(E1952)·b3a4c3c3c1(E1953)·b3a4c3c3c2(E1954)·b3a4c3c3c3a(E1955)·b3a4c3c3c3b(E1956) 완료. b3a3b2b1(E1957)·b3a3b2b2a(E1958)·b3a3b2b2b1(E1959)·b3a3b2b2b2(E1960)·b3a3b2b2b3a(E1961)·b3a3b2b2b3b1(E1962)·b3a3b2b2b3b2a(E1963)·b3a3b2b2b3b2b1(E1964)·b3a3b2b2b3b2b2(E1965) 완료. b3a3b2b3a 실제 Session 자동 대여(E1966) 완료. b3a3b2b3b1 진단 현재 조회(E1967) 완료. 다음 b3a3b2b3b2 실제 세션 교체 → b3b 제품 선행 guard → i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크·완료 기준은7.4절 같은 ID.
+   2. `EL-9e3c1i` 전체 복원 — i1(E1901)·i2(E1902)·i3a1(E1903)·i3a2a(E1904)·i3a2b1(E1905)·i3a2b2a(E1925~E1926)·b2b1(E1927)·b2b2a(E1928)·b2b2b1(E1929)·b2b2b2(E1930)·b3a1(E1931)·b3a2a(E1932)·b3a2b1(E1933)·b3a2b2a(E1934)·b3a2b2b1(E1935)·b3a2b2b2a(E1936)·b3a2b2b2b(E1937)·b3a3a(E1938)·b3a3b1(E1939)·b3a3b2a(E1940)·b3a4a(E1941)·b3a4b(E1942)·b3a4c1(E1943)·b3a4c2a(E1944)·b3a4c2b(E1945)·b3a4c3a(E1946)·b3a4c3b(E1947)·b3a4c3c1(E1948)·b3a4c3c2a(E1949)·b3a4c3c2b(E1950)·b3a4c3c3a(E1951)·b3a4c3c3b(E1952)·b3a4c3c3c1(E1953)·b3a4c3c3c2(E1954)·b3a4c3c3c3a(E1955)·b3a4c3c3c3b(E1956) 완료. b3a3b2b1(E1957)·b3a3b2b2a(E1958)·b3a3b2b2b1(E1959)·b3a3b2b2b2(E1960)·b3a3b2b2b3a(E1961)·b3a3b2b2b3b1(E1962)·b3a3b2b2b3b2a(E1963)·b3a3b2b2b3b2b1(E1964)·b3a3b2b2b3b2b2(E1965) 완료. b3a3b2b3a 실제 Session 자동 대여(E1966) 완료. b3a3b2b3b1 진단 현재 조회(E1967) 완료. b3a3b2b3b2 실제 세션 재대여(E1968) 완료. 다음 b3a3b2b3c 제품 선행 guard → i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크·완료 기준은7.4절 같은 ID.
    3. `EL-9e3c2` 실제 개발/배포 두 창(a·b, Yes 복귀 EL-8b3a2b2c와 EL-9e2c3 두 앱 관측 포함)과 `EL-9f2d` 복구 세 쌍 판정 기록(선행 결선 충족).
    4. 메타 Source `EL-9e1c1b`(b1·b2)와 메타 장면 `EL-9d`(d1a→d1b→d1c→d2→d3). 메타 입력의 선행인 메타 기본 이름 [WB/EL-CP1456-1](#cpp-delta)을 함께 닫는다.
    5. 실제 두 창 Start·전투 `EL-9e4`(a 개발·b 배포·c 전투 패킷) — `EL-9c4b3` 두 실행본 기준도 함께 닫는다. 제품 Native 잔여 `EL-9e1c3b3b2b3c~e`는 해당 소비자(Tell UI·메뉴 SP·건설 전역)와 함께 닫는다.
@@ -925,9 +928,9 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
                                             - [x] i3a2b3a3b2b2b3b2b2 제품 보상·보충 콜백을 같은 장기 owner로 전환한다(E1965; [근거](docs/webpj-product-reward-replenish-1965-20261212.md)).
                                 - [ ] i3a2b3a3b2b3 실제 Session 자동 대여·교체·반납과 선행 guard를 연결한다.
                                   - [x] i3a2b3a3b2b3a 실제 Session이 장기 상태·본체를 공유하고 Runtime을 자동 대여·반납한다(E1966; [근거](docs/webpj-construction-session-auto-1966-20261212.md)).
-                                  - [ ] i3a2b3a3b2b3b 장기 Canon 진단의 현재 조회 및 실제 후속 Session 교체를 검증한다.
+                                  - [x] i3a2b3a3b2b3b 장기 Canon 진단의 현재 조회 및 실제 후속 Session 교체를 검증한다(E1967~E1968).
                                     - [x] i3a2b3a3b2b3b1 장기 Canon 소비자가 교체된 현재 진단 장치를 읽는다(E1967; [근거](docs/webpj-construction-current-diagnostics-1967-20261212.md)).
-                                    - [ ] i3a2b3a3b2b3b2 실제 후속 Session에서 같은 본체를 다시 대여하고 반납한다.
+                                    - [x] i3a2b3a3b2b3b2 실제 후속 Session에서 같은 본체를 다시 대여하고 반납한다(E1968; [근거](docs/webpj-construction-session-reuse-1968-20261212.md)).
                                   - [ ] i3a2b3a3b2b3c 제품 선행 guard를 연결하고 검증한다.
                         - [x] i3a2b3a4 장기 배치/무작위/보상/영역/승천 상태와 실제 장치 소비 경로를 연결했다(E1941~E1956).
                           - [x] i3a2b3a4a 장기 배치 소유권 — 상태·기준점·목록·전체 판정기 생성과 World 반납 뒤 유지(E1941, [근거](docs/webpj-construction-placement-owner-1941-20261211.md)).

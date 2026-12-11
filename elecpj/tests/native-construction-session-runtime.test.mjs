@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { multiplayerFortScene, acceptPlayerName } from './netstorm-multiplayer-connect-support.mjs';
+import { CampaignGameWorld } from '../../webpj/www/core/campaign-game-world.js';
+import { cleanupNetstormStateWorld } from '../../webpj/www/core/netstorm-state-world.js';
 
 test('실제 Native Client Session은 같은 건설 owner에 현재 효과와 Runtime pin을 대여하고 반납한다', async t => {
     const scene = multiplayerFortScene(t, { nativeClientDevices: true }), app = scene.app;
@@ -41,5 +43,27 @@ test('실제 Session State 반납은 건설 Runtime을 닫고 낡은 Session 재
         assert.throws(() => body.reject(storage.gameAux.nuggetType, 1, 20, 21, 2, 3), /Runtime 효과 미연결/);
         assert.throws(() => session.bindNativeConstructionRuntime(owner), /같은 실제 장기 Client/);
         world.dispose(); app._campaignWorld = null;
+    } finally { await scene.finish(); }
+});
+
+// 같은 제품 Client의 후속 Session이 장기 건설 본체를 다시 대여한다.
+test('실제 Native Client 후속 Session은 같은 건설 본체를 다시 대여한다', async t => {
+    const scene = multiplayerFortScene(t, { nativeClientDevices: true }), app = scene.app;
+    try {
+        app._gameData.set('lastMultiplayerFort', 'ConstructionLeaseAgain');
+        app._runScriptCommand({ name: 'Connect', argument: '0' });
+        app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력 부모'), app); scene.poll(); acceptPlayerName(app, 'LeaseAgain');
+        const firstWorld = app._campaignWorld, firstSession = firstWorld.session(), owner = app._clientConstruction, body = firstSession.construction();
+        cleanupNetstormStateWorld(app, 0); assert.equal(app._campaignWorld, null);
+        assert.throws(() => body.reject(app._surfaceStorage.gameAux.nuggetType, 1, 20, 21, 2, 3), /Runtime 효과 미연결/);
+        const services = { ...app._campaignGameplayServices(), ...app._campaignSharedServices(), localLogin: app._campaignLoginServices() };
+        const secondWorld = new CampaignGameWorld(app._gameAssets, app._gameData.files, { sections: [] }, 'ConstructionLeaseAgain', services, { x: 1280, y: 720 });
+        try {
+            const secondSession = secondWorld.session(), gameplay = app._clientGameplay; gameplay.bindRuntimeOwner(secondSession, secondWorld);
+            assert.notEqual(secondSession, firstSession); assert.equal(secondSession.construction(), body); assert.equal(owner.currentBody(), body);
+            let pins = 0; secondSession.bindRuntimePin(() => { pins += 1; return gameplay.pinCurrentRuntime(secondSession); });
+            assert.throws(() => body.reject(app._surfaceStorage.gameAux.nuggetType, 1, 20, 21, 2, 3), /실제 설치 전 mutable Chat/); assert.equal(pins, 1);
+        } finally { secondWorld.dispose(); }
+        assert.throws(() => body.reject(app._surfaceStorage.gameAux.nuggetType, 1, 20, 21, 2, 3), /Runtime 효과 미연결/);
     } finally { await scene.finish(); }
 });
