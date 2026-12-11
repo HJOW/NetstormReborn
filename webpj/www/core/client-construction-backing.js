@@ -31,6 +31,29 @@ export class ClientConstructionBacking {
     }
 }
 
+// 건설 상태마다 실제 장기 물리·게임 owner의 재결합을 확인한다.
+const CONSTRUCTION_PATTERN_BINDINGS = new WeakMap();
+
+// 같은 Native Client 전역을 건설 패턴·요청·정리 상태에 결합한다. World와 Player는 만들거나 조회하지 않는다.
+export function bindClientConstructionPatterns(storage, gameplay, state) {
+    if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices() || !(gameplay instanceof ClientGameplayGlobals)
+        || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux() || !(state instanceof RawCampaignConstructionState)) {
+        throw new TypeError('장기 건설 패턴의 같은 실제 Client owner 필요');
+    }
+    const previous = CONSTRUCTION_PATTERN_BINDINGS.get(state);
+    if (previous && (previous.storage !== storage || previous.gameplay !== gameplay)) throw new Error('장기 건설 패턴의 다른 owner 재결합 금지');
+    const aux = storage.gameAux;
+    // decoder마다 같은 현재 장기 DWORD 여덟 개를 고른다. 기존 배열 사본이나 Session을 보관하지 않는다.
+    const patterns = () => [aux.puzzlePieceType, storage.links.bridgeType, storage.links.islandType, storage.links.noIslandType,
+        aux.thunderCannonType, aux.rainCannonType, aux.windArcherType, aux.windBlockerType];
+    state.place.patternTypesRead = patterns; state.confirm.patternTypesRead = patterns; state.clear.patternTypesRead = patterns; state.request.patternTypesRead = patterns;
+    state.clear.sharedBridgeType = () => storage.links.bridgeType;
+    state.request.sharedEditor = () => storage.ownerMode.fort; state.request.sharedLocalPlayer = () => gameplay.player.battleOwner;
+    state.request.sharedDisplaceGenus = () => aux.constructionDisplaceGenus;
+    state.request.sharedIslandType = () => storage.links.islandType; state.request.sharedNoIslandType = () => storage.links.noIslandType;
+    CONSTRUCTION_PATTERN_BINDINGS.set(state, { storage, gameplay });
+}
+
 // CPP ClientConstructionGlobals의 장기 Client 장치 집합이다. 현재 선택한 함수는 재결합/반납 중에도 그 호출에서 유지한다.
 export class ClientConstructionDevices {
     // 동일 Native 물리와 마지막으로 성공한 장치 집합이다.
@@ -89,6 +112,7 @@ export class ClientConstructionBodyOwner {
             || !gameplayEffects || typeof gameplayEffects !== 'object') {
             throw new TypeError('장기 건설 본체의 같은 실제 Client 물리/상태/장치 필요');
         }
+        bindClientConstructionPatterns(storage, gameplay, state);
         this.#storage = storage; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = bounds;
         this.#devices = devices; this.#gameplayEffects = gameplayEffects;
     }

@@ -11,7 +11,7 @@ import { FortSerializationGlobals } from '../www/core/fort-serialization-globals
 import { ScrambledSpStore } from '../www/core/sp-store.js';
 import { GameRandom } from '../www/core/random.js';
 import { ClientPlayerRecords } from '../www/core/client-player-records.js';
-import { ClientConstructionBodyOwner, ClientConstructionDevices } from '../www/core/client-construction-backing.js';
+import { ClientConstructionBodyOwner, ClientConstructionDevices, bindClientConstructionPatterns } from '../www/core/client-construction-backing.js';
 import { Netstorm } from '../www/netstorm.js';
 import { buildProductNativeClientDevices } from '../www/core/product-native-client-devices.js';
 import { realCaptureAssets } from './capture-assets-support.mjs';
@@ -89,6 +89,24 @@ test('Native 건설 본체는 World·Player 전에 구성되고 World 반납 뒤
         assert.equal(s.hash.entries(0)[y * 256 + x], sid); assert.ok(s.spots[y * 256 + x] & 2);
     }
     assert.ok(refreshes > 0); assert.equal(players.base(), 0); assert.equal(reads, 0); assert.equal(s.borrowed, false);
+});
+
+test('Native 건설 패턴은 실제 Client 장기 TYPE과 요청 전역을 현재 값으로 공유한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false); app._clientPlayers = new ClientPlayerRecords();
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), state = new RawCampaignConstructionState(), before = s.pool.bytes();
+    assert.throws(() => bindClientConstructionPatterns(storage(), gameplay, state), /같은 실제/);
+    bindClientConstructionPatterns(s, gameplay, state); bindClientConstructionPatterns(s, gameplay, state);
+    const aux = gameplay.gameAux(); aux.puzzlePieceType = 108; aux.thunderCannonType = 130; aux.rainCannonType = 128; aux.windBlockerType = 143;
+    s.links.noIslandType = 100; gameplay.player.battleOwner = 2; s.ownerMode.fort = true; aux.constructionDisplaceGenus = 0x200;
+    const expected = [108, 82, 94, 100, 130, 128, 140, 143];
+    assert.deepEqual(state.place.currentPatternTypes(), expected); assert.deepEqual(state.confirm.patternTypesRead(), expected);
+    assert.deepEqual(state.clear.currentPatternTypes(), expected); assert.deepEqual(state.request.currentPatternTypes(), expected);
+    assert.equal(state.request.editorNow(), true); assert.equal(state.request.localPlayerNow(), 2); assert.equal(state.request.displaceGenusNow(), 0x200);
+    assert.equal(state.request.islandTypeNow(), 94); assert.equal(state.request.noIslandTypeNow(), 100); assert.equal(state.clear.bridgeTypeNow(), 82);
+    aux.resetForGeneralWorld(); assert.deepEqual(state.place.currentPatternTypes(), expected);
+    const other = storage(game, forbidden, app._clientSp.store(), gameplay);
+    assert.throws(() => bindClientConstructionPatterns(other, gameplay, state), /다른 owner/);
+    assert.equal(app._clientPlayers.base(), 0); assert.deepEqual([s.borrowed, s.generation], [false, 0]); assert.deepEqual(s.pool.bytes(), before);
 });
 
 test('Native 장기 본체 소유자는 World·Player 전 한번 생성하고 반납 뒤 같은 실제 본체를 쓴다', () => {
