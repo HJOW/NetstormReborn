@@ -36,7 +36,6 @@ function stubbed(app) {
     const gameplay = app._clientGameplay, calls = [], pins = [], released = [];
     const fakeSession = {
         creditAiWallet: (...args) => calls.push(['wallet', ...args]),
-        chooseBuriedReward: (...args) => { calls.push(['choose', ...args]); return 104; },
         cancelContentCursor: (...args) => calls.push(['cancel', ...args]),
     };
     gameplay.requireSession = () => fakeSession;
@@ -51,11 +50,9 @@ test('나머지 최종 위임은 같은 현재 Runtime을 보유한 채 Session�
         gameplayBorrowed(app, true);
         devices.reward.creditWallet(3, 100);
         assert.deepEqual(calls[0], ['wallet', 3, 100]);
-        assert.equal(devices.buriedResource.choose(7), 104);
-        assert.deepEqual(calls[1], ['choose', 7]);
         devices.content.effects.cancelCursor();
-        assert.deepEqual(calls[2], ['cancel']);
-        assert.equal(pins.length, 3);
+        assert.deepEqual(calls[1], ['cancel']);
+        assert.equal(pins.length, 2);
         assert.deepEqual(released, pins);
         // Session 없는 장치는 실제 설정·선택·전송 계약만으로 동작한다.
         assert.equal(typeof devices.residence.theme(), 'number');
@@ -69,13 +66,35 @@ function gameplayBorrowed(app, value) {
     app._clientGameplay.borrowed = () => value;
 }
 
-test('지갑과 보상 Session 결선은 Session 없이 요구한다', () => {
+test('지갑 Session 결선은 Session 없이 요구한다', () => {
     const app = makeNativeApp();
     try {
         const devices = buildProductNativeClientDevices(app, app._surfaceStorage);
         assert.throws(() => devices.reward.creditWallet(1, 1), /현재 게임 Runtime 미연결/u);
-        assert.throws(() => devices.buriedResource.choose(5), /현재 게임 Runtime 미연결/u);
     } finally { dispose(app); }
+});
+
+test('제품 묻힌 보상은 Session 없이 같은 장기 TYPE·제외 목록과 게임 난수를 사용한다', () => {
+    const app = makeNativeApp(), storage = app._surfaceStorage, devices = buildProductNativeClientDevices(app, storage);
+    const types = storage.types, flags = types.slice(0, 79).map(type => type.flags2), level = types[78].level;
+    try {
+        app._clientConstruction.gemState().typeCount = 79;
+        // 현재 TYPE 후보를 한 개로 한정해 실제 Deck 추첨과 제외 목록을 확인한다.
+        for (let type = 0; type < 79; type += 1) types[type].flags2 &= ~0x100;
+        types[78].flags2 |= 0x100; types[78].level = 0;
+        const seed = app._clientRandom.game.state; assert.equal(devices.buriedResource.choose(5), 78); assert.notEqual(app._clientRandom.game.state, seed);
+        storage.authority.boss = true; storage.loadingDepth = 0;
+        const buried = storage.factory.create(112, 0); storage.buriedPostPop.postPop(buried, 1);
+        const raw = storage.pool.physical(buried); assert.equal(raw[12] | raw[13] << 8, 78);
+        assert.ok(storage.processes.host.findEvent(buried, 0)); assert.ok(storage.processes.host.findEvent(buried, 1));
+        app._clientConstruction.excludedTypes().entries = [78]; app._clientConstruction.excludedTypes().count = 1;
+        assert.equal(devices.buriedResource.choose(5), 0);
+        app._clientConstruction = null; assert.throws(() => devices.buriedResource.choose(5), /장기 건설 owner 미연결/);
+    } finally {
+        // 다른 검사와 공유하는 TYPE 입력을 복원한다.
+        for (let type = 0; type < 79; type += 1) types[type].flags2 = flags[type];
+        types[78].level = level; dispose(app);
+    }
 });
 
 test('제품 신전·영역 장치는 Session 없이 같은 장기 owner와 실제 저장소를 사용한다', () => {

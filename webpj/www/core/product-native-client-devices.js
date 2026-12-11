@@ -46,7 +46,7 @@ function productSoundPlayer(app) {
 // 선택 호출 동안 같은 실제 Client의 장기 건설 owner를 보유한다.
 function productConstruction(app, storage) {
     const owner = app._clientConstruction;
-    if (!(owner instanceof ClientConstructionBodyOwner) || !owner.matchesStorage(storage)) throw new Error('제품 신전/영역의 같은 장기 건설 owner 미연결');
+    if (!(owner instanceof ClientConstructionBodyOwner) || !owner.matchesStorage(storage)) throw new Error('제품의 같은 장기 건설 owner 미연결');
     return owner;
 }
 
@@ -162,8 +162,7 @@ export function buildProductNativeClientDevices(app, storage) {
             },
         },
         carrierReplenishment: () => {
-            const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
-            try { session.replenishCarrierNuggets(); } finally { releaseRuntimePin(pin); }
+            const owner = productConstruction(app, storage); owner.replenishNuggets();
         },
         process: {
             selected: selectedNow,
@@ -286,10 +285,9 @@ export function buildProductNativeClientDevices(app, storage) {
         buriedResource: {
             // 같은 게임 난수 owner를 빌린다. (2026-12-09 WB04-E1839)
             random: randomGlobals.game,
-            // 실제 묻힌 보상을 같은 현재 Runtime을 보유한 채 추첨한다. (2026-12-09 WB04-E1846)
+            // 같은 장기 보상 본체가 현재 게임 난수와 제외 목록으로 추첨한다.
             choose: (value) => {
-                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
-                try { return session.chooseBuriedReward(value); } finally { releaseRuntimePin(pin); }
+                const owner = productConstruction(app, storage); return owner.gemReward().choose(value);
             },
         },
         // 같은 실제 동맹 BSS를 선택 호출 동안만 읽는다. (2026-12-09 WB04-E1839)

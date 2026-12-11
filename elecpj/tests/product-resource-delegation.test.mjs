@@ -1,4 +1,4 @@
-// 제품 resource 6종·운반보충 위임의 CPP 관문·Session 전달을 검사한다. 창은 실행하지 않는다. (2026-12-09 WB04-E1844)
+// 제품 resource의 Session pin과 운반 보충의 장기 owner 경계를 검사한다. 창은 실행하지 않는다.
 import '../../webpj/tests/nan-exact.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,7 +40,6 @@ function stubbed(app, storage) {
         startConstruction: (...args) => calls.push(['construct', ...args]),
         destroyResourceObject: (...args) => { calls.push(['destroy', ...args]); return true; },
         handleCarrierResource: (...args) => { calls.push(['carrierRegular', ...args]); return 3; },
-        replenishCarrierNuggets: (...args) => calls.push(['replenish', ...args]),
     };
     gameplay.requireSession = () => fakeSession;
     gameplay.pinCurrentRuntime = () => { const pin = createRuntimePin({}, () => released.push(pin)); pins.push(pin); return pin; };
@@ -61,9 +60,9 @@ test('resource 위임은 Session 요구·pin 보유·본체 전달과 값을 보
         assert.deepEqual(calls[3], ['destroy', 13, 4]);
         assert.equal(devices.resource.carrierRegular(15, 6, 7, 8.5), 3);
         assert.deepEqual(calls[4], ['carrierRegular', 15, 6, 7, 8.5]);
+        app._surfaceStorage.authority.boss = true; app._clientGameplay.world.missionPost = true;
         devices.carrierReplenishment();
-        assert.deepEqual(calls[5], ['replenish']);
-        assert.equal(pins.length, 6);
+        assert.equal(pins.length, 5);
         assert.deepEqual(released, pins);
     } finally { dispose(app); }
 });
@@ -77,7 +76,11 @@ test('resource 위임은 Session 없이 요구하고 간헐천은 현재 기록�
         assert.throws(() => devices.resource.startConstruction(1), /현재 게임 Runtime 미연결/u);
         assert.throws(() => devices.resource.destroy(1, 0), /현재 게임 Runtime 미연결/u);
         assert.throws(() => devices.resource.carrierRegular(1, 0, 0, 0), /현재 게임 Runtime 미연결/u);
-        assert.throws(() => devices.carrierReplenishment(), /현재 게임 Runtime 미연결/u);
+        app._surfaceStorage.authority.boss = true; app._clientGameplay.world.missionPost = true;
+        assert.doesNotThrow(() => devices.carrierReplenishment());
+        assert.throws(() => app._clientConstruction.currentBody(), /미구성/);
+        const construction = app._clientConstruction; app._clientConstruction = null;
+        assert.throws(() => devices.carrierReplenishment(), /장기 건설 owner 미연결/); app._clientConstruction = construction;
         // AI가 없으면 간헐천 등록은 Session을 요구하지 않고 조용히 끝난다.
         const records = app._clientPlayers.records();
         assert.equal(records.length, 1620);
