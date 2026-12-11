@@ -13,7 +13,8 @@ import { ScrambledSpStore } from '../www/core/sp-store.js';
 import { GameRandom } from '../www/core/random.js';
 import { ClientPlayerRecords } from '../www/core/client-player-records.js';
 import { ClientBuildReplayGlobals, ClientBuildReplayContext } from '../www/core/client-build-replay.js';
-import { ClientConstructionBodyOwner, ClientConstructionDevices, bindClientConstructionPatterns, bindClientConstructionGlobals, makeClientConstructionBounds } from '../www/core/client-construction-backing.js';
+import { createRuntimePin } from '../www/core/runtime-pin.js';
+import { ClientConstructionBodyOwner, ClientConstructionDevices, ClientConstructionRuntime, bindClientConstructionPatterns, bindClientConstructionGlobals, makeClientConstructionBounds } from '../www/core/client-construction-backing.js';
 import { Netstorm } from '../www/netstorm.js';
 import { buildProductNativeClientDevices } from '../www/core/product-native-client-devices.js';
 import { realCaptureAssets } from './capture-assets-support.mjs';
@@ -187,6 +188,27 @@ test('Native 장기 건설 확정은 같은 기록기 playing과 현재 weak con
     assert.deepEqual(labels, [['A', firstSid], ['B', packet[27] | packet[28] << 8]]);
     second.dispose(); assert.throws(() => body.confirmSupport(request(180, 180)), /호스트 수명 종료/);
     assert.equal(packets.length, 4); assert.equal(labels.length, 2); assert.equal(owner.currentBody(), body); assert.equal(app._clientPlayers.base(), 0);
+});
+
+test('장기 건설 Runtime은 선택 중 실제 pin·함수를 유지하고 반납 뒤 새 대여만 고른다', () => {
+    const s = storage(), runtime = new ClientConstructionRuntime(s), trace = [], whole = { id: 7 };
+    let released = 0, handle, selectedPin;
+    const next = { gameplay: { request: { displace: () => { trace.push('next'); throw new Error('다음 실제 효과 실패'); } } } };
+    const first = { pin: () => { trace.push('pin'); selectedPin = createRuntimePin(whole, () => { released += 1; }); return selectedPin; },
+        gameplay: { request: { displace: () => { trace.push('first'); handle.release(); assert.equal(selectedPin.owner, whole);
+            assert.throws(() => runtime.bind(next), /다른 Runtime/); throw new Error('선택 실제 효과 실패'); } } } };
+    const call = runtime.forward(current => current.gameplay.request.displace);
+    assert.throws(() => call(), /Runtime 효과 미연결/); assert.throws(() => runtime.bind(null), /실제 현재 Runtime/);
+    handle = runtime.bind(first); assert.equal(runtime.bind(first), handle); assert.throws(() => runtime.bind(next), /다른 Runtime/);
+    assert.throws(() => call(1, 2, 3, 4), /선택 실제 효과 실패/); assert.equal(released, 1); assert.equal(selectedPin.owner, null);
+    assert.throws(() => call(), /Runtime 효과 미연결/); const nextHandle = runtime.bind(next);
+    assert.throws(() => call(), /다음 실제 효과 실패/); assert.deepEqual(trace, ['pin', 'first', 'next']);
+    const missing = runtime.forward(current => current.gameplay.request.cancel); assert.throws(() => missing(), /효과 본문 누락/);
+    nextHandle.release(); assert.throws(() => call(), /Runtime 효과 미연결/);
+    let badHandle; const bad = { pin: () => createRuntimePin(whole, () => { throw new Error('pin 반납 실패'); }),
+        gameplay: { request: { displace: () => { badHandle.release(); return true; } } } };
+    badHandle = runtime.bind(bad); assert.throws(() => call(), /pin 반납 실패/); // pin 반납 자체가 실패해도 선택 중인 대여 기록은 정리한다.
+    runtime.bind(next).release(); assert.equal(runtime.matches(s), true); assert.equal(s.borrowed, false);
 });
 
 test('Native 장기 본체 소유자는 World·Player 전 한번 생성하고 반납 뒤 같은 실제 본체를 쓴다', () => {

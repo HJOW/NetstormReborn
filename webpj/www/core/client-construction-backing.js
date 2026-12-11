@@ -6,6 +6,7 @@ import { ClientGameplayGlobals } from './client-gameplay-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
 import { RawSurfaceStorage } from './raw-surface-storage.js';
+import { releaseRuntimePin } from './runtime-pin.js';
 import { RawCampaignConstructionBindings, RawCampaignConstructionState, bindConstructionRuntime, makePlayerGeyserBoundsState } from './raw-campaign-construction-bindings.js';
 
 // CPP ClientConstructionGlobals::BindBacking의 결합 부분이다. Player·SP·난수를 초기화하지 않는다.
@@ -156,6 +157,60 @@ export class ClientConstructionDevices {
             refresh: (...args) => this.#call('refresh', args), negativeQuantity: (...args) => this.#call('negativeQuantity', args),
             boundsAssertion: (...args) => this.#call('boundsAssertion', args),
             presentation: { format: (...args) => this.#call('format', args), tell: (...args) => this.#call('tell', args) },
+        };
+    }
+}
+
+// 현재 Session 효과를 약하게 등록하고 선택된 호출만 실제 Runtime을 유지한다.
+export class ClientConstructionRuntime {
+    // 같은 Native 물리와 현재 약한 대여 기록이다.
+    #storage; #record = null;
+
+    // 실제 Native 저장소에 속하는 장기 owner에서만 사용한다.
+    constructor(storage) {
+        if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices()) throw new TypeError('장기 건설 Runtime의 실제 Native 저장소 필요');
+        this.#storage = storage;
+    }
+
+    // 동일한 물리 owner인지 비교하며 새 저장소를 만들지 않는다.
+    matches(storage) { return this.#storage === storage; }
+
+    // 반납이 끝났거나 실제 객체가 사라진 대여는 현재 대상이 아니다.
+    #current() {
+        const record = this.#record;
+        return record && (!record.released || record.active > 0) ? record.reference.deref() : null;
+    }
+
+    // 같은 현재 Runtime만 재결합한다. 다른 대여는 선택 중인 호출이 끝나기 전에도 거부한다.
+    bind(runtime) {
+        if (!runtime || typeof runtime !== 'object') throw new TypeError('장기 건설의 실제 현재 Runtime 필요');
+        const current = this.#current();
+        if (current && current !== runtime) throw new Error('장기 건설의 다른 Runtime 재결합 금지');
+        if (current === runtime) return this.#record.handle;
+        const record = { reference: new WeakRef(runtime), released: false, active: 0, handle: null };
+        record.handle = { release: () => { record.released = true; if (!record.active && this.#record === record) this.#record = null; } };
+        this.#record = record;
+        return record.handle;
+    }
+
+    // 실제 호출 위치에서 현재 객체와 선택한 함수 사본을 보유하고 정상/예외 뒤 발급된 pin만 반납한다.
+    forward(select) {
+        if (typeof select !== 'function') throw new TypeError('장기 건설 Runtime의 실제 효과 선택기 필요');
+        return (...args) => {
+            const current = this.#current(), record = this.#record;
+            if (!current) throw new Error('장기 건설의 선택된 현재 Runtime 효과 미연결');
+            record.active += 1; let hold = null;
+            try {
+                const pin = current.pin; if (typeof pin === 'function') hold = pin();
+                const call = select(current);
+                if (typeof call !== 'function') throw new Error('장기 건설의 선택된 실제 효과 본문 누락');
+                return call(...args);
+            } finally {
+                try { releaseRuntimePin(hold); } finally {
+                    record.active -= 1;
+                    if (record.released && !record.active && this.#record === record) this.#record = null;
+                }
+            }
         };
     }
 }
