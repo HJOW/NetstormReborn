@@ -7,3 +7,5 @@
 수정 뒤 실제 개발 Electron 두 창을 독립 사용자 폴더로 열어 양쪽 새 Fort의 할당 슬롯에 TYPE158 사제가 각각 한 명이고 소유자가 1임을 확인했다. 호스트 화면은 [수정 후 화면](../extracted/e2015-fort-priest-actual/Host/multiplayer-options.png)이다. 두 창은 이어서 실제 LAN 전투 State14·Ready에 도달했고 정상 종료 코드 0과 세 TCP 포트 재바인드를 확인했다. 페이지 오류·콘솔 오류·외부 HTTP 요청은 없었다. 시험 원시 자료는 `extracted/e2015-fort-priest-actual/report.json`이다.
 
 새 Fort 설치의 실제 생성 순서·공유 목록 교체·원본 사제 준비 기계어 관측 13입력을 포함한 집중 검사는 Node26·Node22 각각 11/11 통과했다. 웹 Node26 전체 7,335/7,335, 웹·Electron lint와 운영 빌드, 양쪽 대응표·호스트 경계가 통과했다. 창 실행은 AGENTS.md의 확인 또는 호스트 예외 조건을 따른다.
+
+후속 정기 Electron 전체 회귀 E2016은 3,246/3,246 통과했으며 실패·취소·skip·todo는 0이다.
