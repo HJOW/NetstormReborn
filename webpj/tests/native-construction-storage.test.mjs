@@ -226,6 +226,23 @@ test('Native 장기 영역과 섬은 현재 redraw·미니맵·Player 기록을 
     assert.equal(owner.regionPaintState(), paint); assert.equal(owner.regionVoteState(), votes); assert.equal(s.borrowed, false);
 });
 
+test('Native 장기 지역 조회는 실제 표면과 원본 snap 경계의 현재 값을 읽는다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), devices = new ClientConstructionDevices(s);
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices), surface = s.hash.view(0), flags = s.types[97].flags2;
+    try {
+        assert.equal(owner.islandNumber(10, 10), 127);
+        const first = s.pool.physical(100), second = s.pool.physical(101);
+        first[10] = second[10] = 97; first[8] = 7; first[9] = 0; second[8] = 9; second[9] = 0; s.types[97].flags2 = 2;
+        surface[0] = 100; surface[1] = 101;
+        const bits = new DataView(new ArrayBuffer(4)); bits.setUint32(0, 0x3727ffff, true); const lower = bits.getFloat32(0, true);
+        bits.setUint32(0, 0x37280000, true); const upper = bits.getFloat32(0, true);
+        assert.equal(owner.islandNumber(lower, 0), 7); assert.equal(owner.islandNumber(upper, 0), 9);
+        second[8] = 11; assert.equal(owner.islandNumber(upper, 0), 11); assert.equal(owner.islandNumber(300, 0), 127);
+        assert.throws(() => owner.islandNumber(Number.NaN, 0), /좌표 절삭/); assert.equal(s.borrowed, false);
+    } finally { s.types[97].flags2 = flags; }
+});
+
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
     const s = storage(), before = s.pool.bytes();
     let checking = 3; const reports = [];

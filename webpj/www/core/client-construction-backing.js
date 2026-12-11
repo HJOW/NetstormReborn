@@ -8,12 +8,13 @@ import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
 import { createFortFinishOwnerState, RawIslandRuntime, rawIslandBounds, rawIslandExists, rawIslandOwner } from './raw-island-runtime.js';
 import { createCanonPlacementPipelineState, RawCanonPlacementPipeline } from './raw-canon-placement-pipeline.js';
+import { createCanonPlacementTerrainState, RawCanonPlacementTerrain } from './raw-canon-placement-terrain.js';
 import { FortRandomPlacementState, RawFortRandomPlacement } from './raw-fort-random-placement.js';
 import { RawFortFinishOwner } from './raw-fort-finish-owner.js';
 import { GemRewardState, RawGemReward } from './raw-gem-reward.js';
 import { PlayerPlacementAnchorState } from './raw-player-placement-anchor.js';
 import { RawSurfaceStorage } from './raw-surface-storage.js';
-import { RegionOwnershipState } from './raw-region-ownership.js';
+import { makeTerrainRegionOwnershipHooks, RegionOwnershipState } from './raw-region-ownership.js';
 import { RegionPaintState } from './raw-region-paint.js';
 import { ClientRandomGlobals } from './random.js';
 import { releaseRuntimePin } from './runtime-pin.js';
@@ -306,6 +307,8 @@ export class ClientConstructionBodyOwner {
     #gem = new GemRewardState(); #excludedTypes = new SquidPostPopList(); #gemReward = null;
     // 같은 Client의 화면 갱신·지역 도장·투표와 실제 섬 실행기다.
     #kencloud = null; #regionPaint = new RegionPaintState(); #regionVotes = new RegionOwnershipState(); #islands = null;
+    // 지역 번호 전용 getter는 배치 순회와 분리된 독립 sentinel 상태를 보관한다.
+    #regionGetterState = createCanonPlacementTerrainState(); #regionTerrain = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
     constructor(storage, gameplay, state, devices, gameplayEffects = {}, replay = null) {
@@ -399,6 +402,17 @@ export class ClientConstructionBodyOwner {
             body.bindCurrentPlayers(() => players.records()); this.#islands = body;
         }
         return this.#islands;
+    }
+
+    // 현재 표면과 원본 좌표 편향으로 섬 지역 번호를 구한다. 배치 후보 순회는 실행하지 않는다.
+    islandNumber(x, y) {
+        const s = this.#storage;
+        if (!this.#regionTerrain) {
+            const forbidden = () => { throw new Error('장기 영역 getter의 배치 순회 경계'); };
+            this.#regionTerrain = new RawCanonPlacementTerrain(s.pool, s.types, s.placementAssets.frames, s.hash.view(0), this.#regionGetterState,
+                { candidatePermission: forbidden, shapePermission: forbidden, finishRelations: forbidden });
+        }
+        return makeTerrainRegionOwnershipHooks(s.pool, this.#regionTerrain, {}).regionAt(x, y) | 0;
     }
 
     // 실제 난수·TYPE 제외 목록·현재 장치와 같은 물리의 보상 본체를 한 번 구성한다.
