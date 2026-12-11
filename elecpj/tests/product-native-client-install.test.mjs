@@ -108,10 +108,13 @@ test('Native 제품 Session은 같은 장기 건설 상태를 빌리고 다른 o
         assert.equal(o.finishState, construction.finishOwnerState()); assert.equal(o.randomPlacement, construction.randomPlacementState());
         assert.equal(o.paint, construction.regionPaintState()); assert.equal(o.votes, construction.regionVoteState());
         assert.equal(o.gemRewardState, construction.gemState()); assert.equal(o.constructionExcludedTypes, construction.excludedTypes());
+        o.fenceModules = { ready: true };
+        try { o.connectGemReward(); assert.equal(o.gemReward, construction.gemReward()); assert.equal(o.buriedPostPop, storage.buriedPostPop); }
+        finally { o.fenceModules = null; }
         o.finishState.special = true; o.gemRewardState.buriedType = 111; o.constructionExcludedTypes.entries = [0]; o.constructionExcludedTypes.append(17);
         assert.equal(construction.finishOwnerState().special, true); assert.equal(construction.gemState().buriedType, 111); assert.deepEqual(construction.excludedTypes().items(), [17]);
     } finally { o.dispose(); }
-    assert.equal(storage.borrowed, false);
+    assert.equal(storage.borrowed, false); assert.equal(o.gemReward, construction.gemReward()); assert.equal(o.buriedPostPop, storage.buriedPostPop);
     const next = new RawCampaignSessionOwners(game, app._gameData.files, 'NativeSharedNext', services);
     try { assert.equal(next.finishState, construction.finishOwnerState()); assert.equal(next.finishState.special, true); assert.deepEqual(next.constructionExcludedTypes.items(), [17]); }
     finally { next.dispose(); }

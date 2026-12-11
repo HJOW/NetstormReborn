@@ -8,7 +8,7 @@ const DECK_APPEND_ASSERTIONS = Object.freeze([
     ['entry[i].type != type', 0x64], ['totalEntries < MAX_ENTRIES', 0x66], ['type==_type', 0x2d], ['chance==_chance', 0x2e], ['power==_power', 0x2f], ['numRemaining==_numRemaining', 0x30],
 ].map((row) => Object.freeze(row)));
 
-// 독립 typed의 보상 추첨/공개와 최초 Buried 공통 장부/예약을 같은 현재 World에 연결한다.
+// typed의 보상·Buried 조립 또는 Native 장기 본체를 같은 현재 World에 연결한다.
 export class RawCampaignSessionGems {
     // 부분 실패/반복/반납과 실제 Buried 등록 여부다.
     #owner; #started = false; #ready = false; #disposed = false; #registered = false;
@@ -22,6 +22,11 @@ export class RawCampaignSessionGems {
     bind() {
         const o = this.#owner; const c = o.core;
         if (this.#disposed || !o.fenceModules?.ready || this.#started || o.gemReward || o.buriedPostPop) throw new Error('Session GemReward의 초기화 전/반복 결선'); this.#started = true;
+        if (o.services.constructionGlobals) {
+            // Native는 실제 Client의 장기 보상과 저장소 후처리를 빌리며 Session 종료가 그 본체를 지우지 않는다.
+            o.gemReward = o.services.constructionGlobals.gemReward(); o.buriedPostPop = o.world.storage.buriedPostPop;
+            c.postPop.setBody('buried', o.buriedPostPop); this.#registered = true; this.#ready = true; return;
+        }
         // Source의 두 std::function 대입은 생성 시의 실제 장치를 복사한다.
         const fill = o.services.production.allocationBytes; const wallSeconds = o.services.sound.wallSeconds;
         // 원문(ClientConstructionGlobals::GemReward)처럼 현재 표시 진단 장치로 식·파일·행을 보여 주고 정상 복귀한다. 장치가 없으면 storage 가 명시 오류를 낸다. (2026-11-22 WB04-E1207: 이전에는 오류를 던져 진행이 멈췄다)
