@@ -106,6 +106,20 @@ export class InventoryItemGump {
         need(this.#hooks.background)({ left: add(point.x, 3), top: add(point.y, 3), right: cameraFtolLow(point.x + node.baseWidth), bottom: cameraFtolLow(point.y + node.baseHeight) }, 0x100000, this.#state.backgroundType, this.#state.backgroundFrame);
     }
 
+    // 현재 입력 관문·실제 자식 이미지 적중만 읽는다. 생산 선택·부모 통지·정보 창은 실행하지 않는다.
+    rightTarget(token, screen) {
+        const node = this.#node(token), hooks = this.#hooks; // 같은 현재 항목과 읽기 장치다.
+        if (need(hooks.knowledgeOpen)() || this.#state.inputDisabled) return false;
+        const point = need(hooks.local)(token, 0x20000, screen.x >>> 0, screen.y >>> 0), visited = new Set(); // 원래 오른쪽 입력의 로컬 좌표다.
+        // 같은 자식 목록을 현재 next로 읽고 투명 이미지 적중이 필요한 경우에만 검사한다.
+        for (let child = node.child; child; child = this.#base(child).next) {
+            if (visited.has(child)) throw new Error('생산 항목 자식 순환');
+            visited.add(child);
+            if (!node.requireImageHit || (this.#base(child).command === 3 && need(hooks.imageHit)(child, point[0], point[1]))) return true;
+        }
+        return false;
+    }
+
     // 43d4c0: 사건을 로컬 좌표로 먼저 바꾸고 현재 지식/입력 관문을 읽는다. 반복 입력은 마지막 선택과 같은 종류일 때만 선택을 전달한다. 좌/우클릭 누름만 처리하며 현재 자식 목록에서(그림 hit 요구가 있으면 그림 자식의 hit 가
     // 성공한 첫 자식) 좌클릭은 4c2790(1,0x41) 정책이 허용하면 마지막 선택을 갱신하고 선택을 전달하며 거부면 NoBridgeYet 안내를, 우클릭은 부모 전달이 0 이고 지식이 열리지 않았으면 정보 메뉴를 연다. 자식 순환은 거부한다.
     handle(token, event, first, second) {

@@ -202,3 +202,18 @@ test('경계 보강 2: 통지 비트와 Slider 표시 비트는 다른 플래그
     s.sliderNode.flags = 9; s.node.textFlags = 0; s.widgets.attach(3, 0, 0, 1, 0); assert.equal(s.sliderNode.flags, 8);
     s.sliderNode.flags = 8; s.node.textFlags = 6; s.widgets.attach(3, 0, 0, 1, 0); assert.equal(s.sliderNode.flags, 9);
 });
+
+// 실제 표시 조각 적중은 태그 값0인 글자도 포함하고 빈 영역/꺼진 RIGHT_TAG는 제외한다.
+test('다중 줄 길게 누르기: 실제 오른쪽 조각만 조회하고 레이아웃·통지·캡처 무변경', () => {
+    const s = scene(); // 기존 오른쪽 태그 처리와 같은 버퍼·조각·좌표다.
+    s.widgets.construct(3, 40, 25, 0, 0); s.node.x = 5; s.node.y = 7; s.node.parent = 1;
+    s.text.appendText(3, bytes('ab\n'), words(), -1, 7); s.text.appendText(3, bytes('cd\n'), words(), -1, 0);
+    s.text.ensureLayout(3); s.node.scrollRequest = -1; s.node.textFlags = 16; s.log.length = 0;
+    s.collection.bounds(3); // 원문 위치 조회와 같은 지연 캐시를 먼저 계산한다.
+    const before = JSON.stringify(s.node); // 대기 스크롤과 dirty도 조회에서 보존한다.
+    assert.equal(s.widgets.hasRightTagAt(3, { x: 6, y: 9 }), true);
+    assert.equal(s.widgets.hasRightTagAt(3, { x: 6, y: 19 }), true);
+    assert.equal(s.widgets.hasRightTagAt(3, { x: 30, y: 9 }), false);
+    assert.equal(JSON.stringify(s.node), before); assert.deepEqual(s.log, []);
+    s.node.textFlags = 0; assert.equal(s.widgets.hasRightTagAt(3, { x: 6, y: 9 }), false);
+});

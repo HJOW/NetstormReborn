@@ -179,11 +179,6 @@
       "count": 1
     }
   },
-  "tests/inventory-item-gump.test.mjs": {
-    "no-unused-vars": {
-      "count": 1
-    }
-  },
   "tests/island-generation-parents.test.mjs": {
     "no-unused-vars": {
       "count": 1

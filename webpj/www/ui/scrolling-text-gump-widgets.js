@@ -160,6 +160,9 @@ export class ScrollingTextGumpWidgets {
     // 화면 좌표를 원본 signed DWORD 로 전달한다. hitTest 자체는 layout/대기 스크롤을 적용하지 않는다.
     #hit(token, x, y) { return this.#text.hitTest(token, { x: x | 0, y: y | 0 }); }
 
+    // RIGHT_TAG 플래그와 실제 표시 조각 적중만 읽는다. 태그 통지·캡처·레이아웃은 실행하지 않는다.
+    hasRightTagAt(token, point) { return !!((this.#node(token).textFlags & RIGHT_TAG) && this.#hit(token, point.x, point.y)); }
+
     // Slider 사건을 소비한 뒤에도 원본의 후속 refresh/마우스/커서 분류를 계속 검사한다. 반환 1 은 처리됨이다.
     // 변경 사건은 발신 Slider serial 이 맞아야 하고 현재 Slider 위치로 스크롤을 요청한다. step 사건(1 위·2 아래 ±5, 3/4 페이지 ±기본 높이)은 상대 요청이다.
     // 왼쪽 버튼: 태그 위가 아니면 release 에서 통지 해제·누름에서 y 저장/통지 설정/캡처, 태그 위의 누름이면 왼쪽 태그 사건을 부모에 보낸다. 오른쪽 버튼: 태그 위의 누름만 오른쪽 태그 사건을 보낸다.

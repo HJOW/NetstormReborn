@@ -91,6 +91,7 @@ export class ClientTextEntryControls {
         token = this.#owner.allocateDerived(node, (event, first, second) => console ? this.#entry.handleConsole(token, event, first, second) : this.#entry.handle(token, event, first, second),
             (current, flags) => this.#delete(current, flags, console), (current, ...args) => this.#entry.attach(current, ...args), null,
             (current) => this.#entry.idle(current));
+        this.#owner.bindLongPressTarget(token, { excluded: true }); // 문자/Console 편집은 즉시 입력한다.
         this.#owned.add(token); return token;
     }
     // 원본 파생 소멸 뒤 같은 기본 scalar 반납을 한 번만 실행한다.

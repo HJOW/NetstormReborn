@@ -1,6 +1,7 @@
 // Client가 소유하는 원본 Gump 기본 루트·등록표·수명·입력 전역을 같은 저장소에 연결한다.
 // 사용: new ClientGumpRoot(width, height, checking) → root(), input(), resize(width, height), dispose(). 파생 UI와 실제 사건 연결은 별도다.
-import { GUMP_BASE_SIZE, GumpCreate, GumpCreateNode, GumpCreateState } from './gump-create.js';
+import { GUMP_BASE_SIZE, GUMP_REGISTRY_CAPACITY, GumpCreate, GumpCreateNode, GumpCreateState } from './gump-create.js';
+import { ButtonGumpNode } from './button-gump.js';
 import { GumpLifetime, GumpLifetimeState } from './gump-lifetime.js';
 import { GumpEventState, GumpEvents } from './gump-events.js';
 import { GumpInput, GumpInputState } from './gump-input.js';
@@ -16,6 +17,8 @@ const ROOT_TOKEN = 1;
 
 // 하나의 Client 수명에서 기본 루트와 입력 전역의 실제 소유권을 유지한다.
 export class ClientGumpRoot {
+    // 실제 파생 소유자의 읽기 전용 오른쪽 대상 조회다. 노드 반납과 함께 해제한다.
+    #longPressTargets = new Map();
     // 생성·수명·사건·입력·출력 상태와 같은 노드·처리기를 보유한다.
     #textRelease = null; #create = new GumpCreateState(); #life = new GumpLifetimeState(); #event = new GumpEventState(); #inputState = new GumpInputState();
     #nodes = new Map(); #handlers = new Map(); #destructors = new Map(); #attachers = new Map(); #broadcasters = new Map(); #idlers = new Map(); #drawers = new Map(); #redrawHandlers = new Map(); #objectGoneHandlers = new Map(); #nextToken = 2; #treeState; #factory; #lifetime; #collection; #events; #input; #tree; #frame; #redrawDevice; #formHost = null; #root = 0; #disposed = false;
@@ -61,7 +64,7 @@ export class ClientGumpRoot {
                 return this.#lifetime.deleteScalar(token, flags);
             },
             // 원본 한 release 콜백은 노드 저장소와 소유 문자열(도움말 문구·주제 이름 포인터)을 같이 반납한다. 노드가 아닌 토큰은 문자열 반납 장치(bindTextRelease)가 맡는다. (2026-11-22 WB04-E1236)
-            release: (token) => { if (!this.#nodes.has(token) && this.#textRelease?.(token)) return; if (!this.#nodes.delete(token)) throw new Error('Client Gump 반납 대상 누락'); this.#handlers.delete(token); this.#destructors.delete(token); this.#attachers.delete(token); this.#broadcasters.delete(token); this.#idlers.delete(token); this.#drawers.delete(token); this.#redrawHandlers.delete(token); this.#objectGoneHandlers.delete(token); },
+            release: (token) => { if (!this.#nodes.has(token) && this.#textRelease?.(token)) return; if (!this.#nodes.delete(token)) throw new Error('Client Gump 반납 대상 누락'); this.#handlers.delete(token); this.#destructors.delete(token); this.#attachers.delete(token); this.#broadcasters.delete(token); this.#idlers.delete(token); this.#drawers.delete(token); this.#redrawHandlers.delete(token); this.#objectGoneHandlers.delete(token); this.#longPressTargets.delete(token); },
         });
         this.#root = this.#factory.initializeRoot(); this.resize(width, height);
     }
@@ -121,6 +124,39 @@ export class ClientGumpRoot {
     }
     // 같은 현재 트리의 부모 사건 전달기를 빌린다.
     events() { this.#live(); return this.#events; }
+    // 파생 타입의 제외 여부·현재 이미지/태그 적중만 등록한다. 사건 처리기나 별도 UI 상태를 저장하지 않는다.
+    bindLongPressTarget(token, probe) {
+        this.#live();
+        if (!this.#nodes.has(token) || (probe !== null && (!probe || typeof probe !== 'object' || (probe.excluded !== undefined && typeof probe.excluded !== 'boolean') || ['rightTarget', 'rightTag'].some(key => probe[key] !== undefined && typeof probe[key] !== 'function')))) throw new TypeError('길게 누르기 UI 조회 장치 오류');
+        if (probe === null) this.#longPressTargets.delete(token); else this.#longPressTargets.set(token, Object.freeze({ ...probe }));
+    }
+    // CPP RawButtonControls::LongPressAt처럼 실제 최상위/모달 안 자식을 먼저 보며 명령·캡처·도움말을 실행하지 않는다.
+    longPressAt(point) {
+        this.#live(); point = { x: point.x | 0, y: point.y | 0 };
+        const empty = () => ({ present: false, rightEffect: false, excluded: false, token: 0, serial: 0 }); // 미적중 값이다.
+        const root = this.#life.currentDialog || this.#events.pickTopLevel(point); // 같은 현재 UI 선택 결과다.
+        if (!root) return empty();
+        let visits = 0; // 손상된 트리의 전체 방문 한도다.
+        const visit = (token) => {
+            if (++visits > GUMP_REGISTRY_CAPACITY) throw new Error('길게 누르기 UI 트리 순환/한도 초과');
+            const node = this.node(token); // 조회 시점의 같은 노드다.
+            if (!node || !(node.flags & 1) || (node.flags & 0x10000)) return empty();
+            const bounds = this.#collection.bounds(token), inside = bounds.left <= point.x && point.x < bounds.right && bounds.top <= point.y && point.y < bounds.bottom; // 원래 LTRB 적중이다.
+            if (!inside && !(node.flags & 0x20)) return empty();
+            const probe = this.#longPressTargets.get(token); // 현재 파생 소유자의 읽기 장치다.
+            const target = (rightEffect, excluded = false) => ({ present: true, rightEffect, excluded, token, serial: node.serial }); // 실제 토큰/생성serial을 보존한다.
+            if (inside && probe?.excluded) return target(false, true);
+            // 입력 분배와 같은 현재 자식/next 순서로 첫 오른쪽 대상 또는 차단 버튼을 찾는다.
+            for (let child = node.child; child; child = this.node(child).next) { const result = visit(child); if (result.token) return result; }
+            if (!inside || !(node.flags & 0x200)) return empty();
+            if (probe?.rightTarget?.(point)) return target(true);
+            const button = node instanceof ButtonGumpNode; // 도움말 없는 실제 버튼도 부모 도움말을 차단한다.
+            if (button && (node.buttonFlags & 1)) return target(false);
+            if (node.alternateTextPointer || probe?.rightTag?.(point)) return target(true);
+            return button ? target(false) : empty();
+        };
+        return { ...visit(root), present: true };
+    }
     // 신규 표시 안내만 같은 선택기의 토큰/serial 목록에 등록한다. 기존 플래그나 입력 처리기를 바꾸지 않는다.
     setDisplayOnly(token, serial, enabled) { this.#live(); this.#events.setDisplayOnly(token, serial, enabled); }
     // 같은 노드 주소의 기본 생성기를 빌린다.
@@ -243,7 +279,7 @@ export class ClientGumpRoot {
     discardUnregistered(token) {
         this.#live(); const node = this.#nodes.get(token);
         if (!node || node.constructor === GumpCreateNode || this.#create.entries.includes(token) || node.parent || node.child || node.next || node.previous) throw new Error('Client Gump 미등록 반납 계약');
-        this.#nodes.delete(token); this.#handlers.delete(token); this.#destructors.delete(token); this.#attachers.delete(token); this.#broadcasters.delete(token); this.#idlers.delete(token); this.#drawers.delete(token); this.#redrawHandlers.delete(token); this.#objectGoneHandlers.delete(token);
+        this.#nodes.delete(token); this.#handlers.delete(token); this.#destructors.delete(token); this.#attachers.delete(token); this.#broadcasters.delete(token); this.#idlers.delete(token); this.#drawers.delete(token); this.#redrawHandlers.delete(token); this.#objectGoneHandlers.delete(token); this.#longPressTargets.delete(token);
     }
     // 임시 등록을 반환한 실제 새 루트로 공통 수명과 Client의 현재 별칭을 함께 바꾼다.
     replaceRoot(token) { this.#live(); this.#lifetime.replaceRoot(token); this.#root = token >>> 0; }
@@ -258,6 +294,6 @@ export class ClientGumpRoot {
         if (this.#disposed) return;
         const current = this.#create.entries[0]; // 재생성 실패로 옛 별칭이 삭제됐어도 실제 현재 등록 루트만 반납한다.
         if (current) this.#lifetime.kill(current); // 새 할당 전 실패의 빈 등록은 Kill 대상이 없다.
-        this.#lifetime.cleanup(); this.#root = 0; this.#disposed = true;
+        this.#lifetime.cleanup(); this.#longPressTargets.clear(); this.#root = 0; this.#disposed = true;
     }
 }

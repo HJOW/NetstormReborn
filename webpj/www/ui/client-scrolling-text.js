@@ -31,6 +31,7 @@ export class ClientScrollingText {
         token = root.allocateDerived(node, (event, first, second) => this.#widgets.handle(token, event, first, second),
             (current, flags) => this.#widgets.deleteScalar(current, flags), (current, x, y, parent, mode) => this.#widgets.attach(current, x, y, parent, mode),
             (current, event, first, second) => this.#widgets.broadcast(current, event, first, second));
+        root.bindLongPressTarget(token, { rightTag: point => this.#widgets.hasRightTagAt(token, point) }); // 같은 현재 글자 조각만 조회한다.
         root.bindDraw(token, (current, target, clip) => this.#text.withTarget(target, () => this.#makeBody(clip).draw(current))); return token;
     }
     // 실제 버퍼와 숨긴 Slider를 원본 순서로 생성한다.

@@ -41,6 +41,7 @@ export class ClientInventoryItem {
             (current, flags) => root.lifetime().deleteScalar(current, flags),
             (current, x, y, parent, mode) => item.attach(current, x, y, parent, mode), () => {},
             (current) => { if (typeof this.#devices.idleItem !== 'function') throw new Error('생산 항목 실제 점멸 Idle 미연결'); this.#devices.idleItem(current); });
+        root.bindLongPressTarget(token, { rightTarget: point => item.rightTarget(token, point) }); // 같은 항목/이미지 조회만 빌린다.
         root.bindDraw(token, (current, target, clip) => {
             const previousTarget = this.#target, previousClip = this.#clip; this.#target = target; this.#clip = clip;
             try { item.draw(current); } finally { this.#target = previousTarget; this.#clip = previousClip; }

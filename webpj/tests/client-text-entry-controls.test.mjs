@@ -63,3 +63,17 @@ test('Client TextEntry: 실제 FontSet 측정으로 Slider 페이지 계산', ()
     assert.equal(owner.node(node.verticalSlider).page, 1);
     controls.close(); assert.equal(controls.storage().allocationCount(), 0); owner.dispose();
 });
+
+// 실제 편집기/Console의 문자열과 캡처는 길게 누르기 조회가 바꾸지 않는다.
+test('Client TextEntry 길게 누르기: 편집기·Console 즉시 입력 제외', () => {
+    const { owner, controls } = fixture(); // 같은 실제 버퍼/Slider 소유자다.
+    for (const console of [false, true]) { // 두 실제 파생 종류를 독립 생성/반납한다.
+        const token = controls.allocate(console); // 현재 편집기 주소다.
+        controls.construct(token, 150, 60, 'hello', 1, 0, 3); owner.attach(token, 10, 10);
+        const text = controls.storage().find(owner.node(token).buffer).text(), result = owner.longPressAt({ x: 20, y: 20 }); // 현재 문자열과 조회 결과다.
+        assert.equal(result.token, token); assert.equal(result.excluded, true); assert.equal(result.rightEffect, false);
+        assert.equal(controls.storage().find(owner.node(token).buffer).text(), text); assert.equal(owner.lifetimeState().focus, 0);
+        owner.remove(token);
+    }
+    controls.close(); owner.dispose();
+});

@@ -4301,6 +4301,27 @@ export class Netstorm {
         this._applyCursor();
     }
 
+    // 물리 누름 위치의 실제 UI/월드 오른쪽 대상을 읽는다. 입력 사건·명령·선택 변경은 실행하지 않는다.
+    _longPressFacts(event, { enabled = this._settings?.get('longPressRightClick') !== 0 } = {}) {
+        const game = this._clientGameplay, root = this._clientGump; // 같은 현재 Client 전역과 UI 소유자다.
+        const facts = { enabled, physical: true, otherButtonDown: !!(this._input.pointer.buttons & ~1), pieceHeld: game?.cursor?.lockDepth === 0 && !!game.cursor.preview,
+            paused: !!this._gameClock?.paused(), captured: !!root?.lifetimeState().focus, modal: !!(this._mainMenu?.popup || this._mainMenu?.dialog || root?.lifetimeState().currentDialog || this._modPanel || this._settingsPanel || this._menuLoadingWindow),
+            surface: 'none', uiToken: 0, uiSerial: 0 }; // CPP와 같은 일반 관문·현재 UI 문맥이다.
+        if (!enabled || !this._layout?.visible) return facts;
+        const point = { x: event.x | 0, y: event.y | 0 }, ui = root?.longPressAt(point); // 실제 입력과 같은 논리 좌표다.
+        if (ui?.present) return { ...facts, surface: 'ui', uiRightEffect: ui.rightEffect, uiExcluded: ui.excluded, uiToken: ui.token, uiSerial: ui.serial };
+        if (facts.modal || facts.paused) return facts;
+        const world = this._campaignWorld, bounds = this._campaignDisplayActive() && this._campaignUserInput ? world.mapView() : null; // 실제 월드 입력이 사용하는 지도 영역이다.
+        if (bounds && bounds.left <= point.x && point.x < bounds.right && bounds.top <= point.y && point.y < bounds.bottom) {
+            facts.surface = 'world'; facts.inputMode = world.inputMode();
+            if (!facts.pieceHeld && !facts.inputMode) {
+                const force = (event.code & InputCode.control) && (world.specialSelection() || world.session().editor()) ? 1 : 0; // 원래 오른쪽 입력의 Ctrl 강제 조건이다.
+                facts.pickedObject = !!world.pick(point.x, point.y, force);
+            }
+        }
+        return facts;
+    }
+
     // 버튼을 눌렀을 때: 포커스를 받고, 화면 밖으로 끌어도 이벤트를 받도록 포인터를 붙잡는다.
     // 메인 메뉴에서는 왼쪽 버튼 누름만 돌 버튼에 전달한다(원본: 오른쪽·가운데 버튼은 반응 없음). 게임 화면 밖(레터박스) 누름은 무시한다.
     // (2026-10-23 WB01, 2026-10-23 WB03-M1: 메인 메뉴 입력 연결)

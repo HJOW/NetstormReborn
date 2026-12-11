@@ -239,3 +239,21 @@ test('InventoryItemGump 정밀도: 배율 비율·아이콘 위치·그림 크�
     const money = new ItemScene(); const probe = new InventoryItemGump(money.pool, money.state(), { ...money.hooks, money: () => 799.99999999, costUnits: () => 800 }); assert.equal(probe.affordable(128), 1);
     const poor = new InventoryItemGump(money.pool, money.state(), { ...money.hooks, money: () => 799.9, costUnits: () => 800 }); assert.equal(poor.affordable(128), 0);
 });
+
+// CPP1452의 입력 관문·이미지 적중만 읽으며 실제 항목 바이트와 명령 효과를 보존한다.
+test('InventoryItemGump 길게 누르기: 현재 이미지/지식/입력 관문만 조회', () => {
+    const s = new ItemScene(); // 원본132행과 같은 실제 항목 저장소다.
+    s.item.child = BORN; s.bases.set(BORN, Object.assign(new GumpCreateNode(), { command: 3 })); s.item.requireImageHit = 1;
+    let hit = true, opened = false; // 선택한 두 읽기 장치의 현재 입력이다.
+    s.hooks.local = (_token, event, x, y) => { assert.deepEqual([event, x, y], [0x20000, 10, 20]); return [3, 4]; };
+    s.hooks.imageHit = (_token, x, y) => { assert.deepEqual([x, y], [3, 4]); return hit; };
+    s.hooks.knowledgeOpen = () => opened; s.hooks.forward = s.hooks.about = s.hooks.tell = () => assert.fail('조회가 명령을 실행함');
+    const item = new InventoryItemGump(s.pool, s.state(), s.hooks), before = encodeItem(s.item); // 실제 노드 바이트를 비교한다.
+    assert.equal(item.rightTarget(ITEM, { x: 10, y: 20 }), true);
+    hit = false; assert.equal(item.rightTarget(ITEM, { x: 10, y: 20 }), false);
+    hit = true; opened = true; assert.equal(item.rightTarget(ITEM, { x: 10, y: 20 }), false);
+    opened = false; s.disabled = 1; assert.equal(item.rightTarget(ITEM, { x: 10, y: 20 }), false);
+    s.disabled = 0; s.item.requireImageHit = 0; hit = false; assert.equal(item.rightTarget(ITEM, { x: 10, y: 20 }), true);
+    s.item.requireImageHit = 1; assert.equal(encodeItem(s.item), before);
+    s.item.child = 0; assert.equal(item.rightTarget(ITEM, { x: 10, y: 20 }), false);
+});

@@ -44,3 +44,18 @@ test('Client Slider: 부분 생성 실패 정리', () => {
     assert.throws(() => controls.construct(token, 10, 100, 0, 0), /타입\/SHP/u);
     controls.close(); assert.equal(owner.node(token), null); assert.equal(owner.createState().count, 1); owner.dispose();
 });
+
+// 실제 Slider·화살표·손잡이는 도움말이 있어도 원래 끌기/반복 입력을 우선한다.
+test('Client Slider 길게 누르기: 부모·두 화살표·손잡이 제외와 조회 무변경', () => {
+    const { owner, controls } = fixture(), token = controls.allocate(); // 기존 실제 Slider 장면이다.
+    controls.construct(token, 10, 100, 0, 0); owner.attach(token, 10, 10);
+    const node = owner.node(token), before = node.position; // 값과 캡처를 비교한다.
+    assert.equal(owner.longPressAt({ x: 15, y: 60 }).excluded, true);
+    owner.bindLongPressTarget(token, null); // 부모 제외를 해제해 실제 자식 장치까지 각각 확인한다.
+    for (const child of [node.decrement, node.increment, node.thumb]) { // 세 실제 파생 자식의 중앙 적중이다.
+        const bounds = owner.collection().bounds(child), point = { x: Math.floor((bounds.left + bounds.right) / 2), y: Math.floor((bounds.top + bounds.bottom) / 2) };
+        const result = owner.longPressAt(point); // 현재 자식 조회 결과다.
+        assert.equal(result.excluded, true); assert.equal(result.token, child);
+    }
+    assert.equal(node.position, before); assert.equal(owner.lifetimeState().focus, 0); controls.close(); owner.dispose();
+});

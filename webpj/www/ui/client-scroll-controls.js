@@ -27,6 +27,7 @@ export class ClientScrollControls {
             node, thumb, arrow, base, attach: (...args) => owner.attach(...args), allocate: (size) => {
                 if (size === 0x178) {
                     const child = this.#stones.allocate(new ScrollGumpArrowNode());
+                    owner.bindLongPressTarget(child, { excluded: true }); // 실제 화살표는 누르는 동안 반복 입력을 유지한다.
                     if (this.#output) owner.bindDraw(child, (current, target) => this.#widgets.drawArrow(current, owner.collection(), new GumpTextDraw(this.#output.fonts, makeGumpGlyphPixelHooks(target, this.#colors)), target));
                     return child;
                 }
@@ -35,6 +36,7 @@ export class ClientScrollControls {
                 token = owner.allocateDerived(child, (event, first, second) => this.#slider.thumbHandle(token, event, first, second),
                     (current, flags) => this.#delete(current, flags), null,
                     (current, event, first, second) => this.#slider.thumbBroadcast(current, event, first, second));
+                owner.bindLongPressTarget(token, { excluded: true }); // 손잡이 끌기도 Slider와 같은 제외 대상이다.
                 if (this.#output) owner.bindDraw(token, (current, target, clip) => this.#widgets.drawThumb(current, owner.collection(), {
                     draw: (value) => this.#output.background.draw(value, target, clip), background: (rect, flags, type, frame) => this.#output.background.paint(target, clip, rect, flags, type, frame),
                 }));
@@ -48,6 +50,7 @@ export class ClientScrollControls {
         token = this.#owner.allocateDerived(node, (event, first, second) => this.#slider.handle(token, event, first, second),
             (current, flags) => this.#delete(current, flags), (current, x, y, parent, mode) => this.#slider.attach(current, x, y, parent, mode));
         if (this.#output) this.#owner.bindDraw(token, () => {});
+        this.#owner.bindLongPressTarget(token, { excluded: true }); // 실제 Slider는 끌기 입력을 우선한다.
         this.#owned.add(token); return token;
     }
     // 현재 Slider 또는 손잡이의 실제 공통 scalar 삭제를 실행한다.

@@ -68,3 +68,33 @@ test('생산 Client 문맥: World 없이 실제 격자·항목·선택·패널 �
   put(zero,6,sid,2);assert.throws(()=>selection.shortcut(2),/현재 게임 Runtime 미연결/);put(zero,6,0,2);
  }finally{ui.close();root.dispose();}
 });
+
+// 실제 자산으로 부착한 생산 그림의 투명/불투명 픽셀이 공통 루트 대상 조회에 그대로 반영된다.
+test('생산 Client 길게 누르기: 실제 이미지 픽셀·현재 지식 관문과 선택 무변경', () => {
+    const { context, geometry, measure } = scene(), root = new ClientGumpRoot(200, 160, () => 0, () => {}); // 실제 장기 저장소와 UI다.
+    context.gameplay.cursor.lockDepth = 1;
+    const images = new ClientImageGump(root, game, { localOwner: 1, ownerMaps: new Uint32Array(188), shadowOffset: { x: 5, y: 5 } }, () => 0, () => 0); // 실제 SHP 적중 장치다.
+    const state = { localOwner: 1, editor: 0, stockEnabled: 0, inputDisabled: 0, lastType: 0, bridgeType: 82, pixelsX: 16, pixelsY: 11, backgroundType: 92, backgroundFrame: 0 }; // 현재 항목 전역이다.
+    const item = new ClientInventoryItem(root, context, game, geometry, measure, images, state, {}), token = item.allocate(0xc0); // 실제 소유자에 조회 장치도 등록한다.
+    root.factory().construct(token, 0, 64, 64, 0x201);
+    const sid = context.storage.pool.allocate(2), raw = context.storage.pool.allocated(sid), current = root.node(token); // 실제 내용물과 항목이다.
+    raw[10] = context.gameplay.finder.containedType; put(raw, 18, 133, 2); put(raw, 20, 0, 2);
+    current.content = sid; current.requireImageHit = 1;
+    root.attach(token, 10, 10, 1, 1);
+    const child = current.child, samples = new Map(); // 같은 실제 이미지의 투명/불투명 위치를 각각 찾는다.
+    assert.ok(child);
+    for (let y = 0; y < 64 && samples.size < 2; y++) { // 현재 항목의 각 행을 검사한다.
+        for (let x = 0; x < 64 && samples.size < 2; x++) { // 원래 입력 장치의 직접 이미지 적중을 기준으로 삼는다.
+            const hit = !!images.hit(child, x, y); // 생산 조회와 독립적으로 읽은 실제 SHP 적중이다.
+            if (!samples.has(hit)) samples.set(hit, { x: x + 10, y: y + 10 });
+        }
+    }
+    assert.equal(samples.size, 2);
+    for (const [hit, point] of samples) { // 같은 루트 경계가 실제 이미지 적중과 같은지 확인한다.
+        assert.equal(root.longPressAt(point).rightEffect, hit);
+    }
+    assert.equal(root.lifetimeState().focus, 0); assert.equal(state.lastType, 0);
+    context.gameplay.cursor.lockDepth = 0; assert.equal(root.longPressAt(samples.get(true)).rightEffect, false);
+    context.gameplay.cursor.lockDepth = 1; state.inputDisabled = 1; assert.equal(root.longPressAt(samples.get(true)).rightEffect, false);
+    root.dispose();
+});
