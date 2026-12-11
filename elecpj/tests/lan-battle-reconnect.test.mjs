@@ -175,6 +175,19 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         await prepareThreeInitial(host, scenes);
         const oldPeerWorld = peer.app._campaignWorld, oldRemoteWorld = remote.app._campaignWorld; // 실제 교체와 유지 여부를 조회한다.
         const beforeFundsAndClock = survivors.map(threeBattleFundsAndClock); // 실제 사용자별 SP 전체와 게임 시각을 보관한다.
+        const sent = [], received = []; let watchedSession = null; // 실제 동기화 writer와 배송의 완료만 기록한다.
+        const surface = oldPeerWorld.session().world(), sync = surface.synchronizePeer.bind(surface);
+        surface.synchronizePeer = owner => { // 같은 writer가 반환한 압축 객체 SID를 원래 순서대로 보관한다.
+            const writer = surface.storage.transmission, write = writer.write.bind(writer), ids = [];
+            writer.write = (sid, argument) => { const size = write(sid, argument); if (size > 0 && writer.state.buffer[1] === 0x7a) ids.push(sid); return size; };
+            try { const result = sync(owner); sent.push({ owner, ids }); return result; }
+            finally { delete writer.write; }
+        };
+        const watch = session => { // 새 실제 Session의 압축 객체 본문이 정상 반환된 경우만 기록한다.
+            if (session === watchedSession) return;
+            watchedSession = session; const receive = session.receiveFixedGameplayPacket.bind(session);
+            session.receiveFixedGameplayPacket = (entry, packet) => { const result = receive(entry, packet); if (entry === 0x00434080) received.push(new DataView(packet.buffer, packet.byteOffset, packet.byteLength).getUint16(4, true)); return result; };
+        };
         for (const side of survivors) side.app._clientConnectionActivity.autoRestart().value = 1; // 제품 자동 재접속 옵션만 켠다.
         await host.finish(); // 실제 호스트 소켓과 제품 Client를 종료한다.
         const states = []; let restored = false; // 실제 전환만 기록하며 성공 신호를 쓰지 않는다.
@@ -182,7 +195,7 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
             for (const side of survivors) { // 각 독립 Client의 동일 제품 처리 순서다.
                 const app = side.app; app._gameClock.captureFrame(); await side.poll();
                 const world = app._campaignWorld; if (!world) throw new Error('원격 재접속 중 현재 World 누락:' + JSON.stringify(states));
-                const session = world.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection();
+                const session = world.session(); if (side === remote && world !== oldRemoteWorld) watch(session); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection();
                 await app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('세 Client 실제 감시'), app);
                 if (world.connecting && session.localConnectionReady()) app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('재입장 실제 HUD'), app);
                 app._clientGump.lifetime().cleanup(); app._clientGump.idle();
@@ -196,6 +209,14 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         assert.equal(peer.app._campaignWorld, oldPeerWorld); assert.notEqual(remote.app._campaignWorld, oldRemoteWorld);
         assert.throws(() => oldRemoteWorld.session(), /반납/); // 교체된 이전 World의 장치는 더 이상 사용할 수 없다.
         assert.deepEqual(survivors.map(threeBattleFundsAndClock), beforeFundsAndClock); // 양쪽 Client의 아홉 소유자 SP의 원본 비트와 게임 시각이 유지된다.
+        // 실제 후속 프레임에서 전송된 압축 객체의 수신 완료를 기다린다.
+        for (let frame = 0; frame < 300 && (!sent.length || received.length < sent.reduce((sum, item) => sum + item.ids.length, 0)); frame++) {
+            for (const side of survivors) { const app = side.app; app._gameClock.captureFrame(); await side.poll(); const session = app._campaignWorld.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); }
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        assert.deepEqual(sent.map(item => item.owner), [remote.app._clientGameplay.player.battleOwner]);
+        assert.ok(sent[0].ids.length > 0); assert.deepEqual(received, sent[0].ids); // writer와 실제 정상 배송의 SID 및 순서가 모두 같아야 한다.
+
         const active = []; // 종료 전 실제 listener가 점유한 포트가 있는지 확인한다.
         for (const port of ports) { const result = await probeTcpPort(port); active.push(result); if (!result.open) assert.equal(result.error, 10048); }
         assert.ok(active.some(result => !result.open), JSON.stringify({ ports, active }));
