@@ -18,6 +18,7 @@ import { makeTerrainRegionOwnershipHooks, RawRegionOwnership, RegionOwnershipSta
 import { RawRegionPaint, RegionPaintState } from './raw-region-paint.js';
 import { RawVortexOwner } from './raw-vortex-owner.js';
 import { reportVortexOwnerMissingIsland } from './raw-vortex-owner-diagnostic.js';
+import { RawVortexPreDestroy } from './raw-vortex-pre-destroy.js';
 import { ClientRandomGlobals } from './random.js';
 import { releaseRuntimePin } from './runtime-pin.js';
 import { placeBattleNuggets } from './raw-battle-nugget-placement.js';
@@ -312,7 +313,7 @@ export class ClientConstructionBodyOwner {
     // 같은 Client의 화면 갱신·지역 도장·투표와 실제 섬 실행기다.
     #kencloud = null; #regionPaint = new RegionPaintState(); #regionVotes = new RegionOwnershipState(); #islands = null;
     // 지역 번호 전용 getter는 배치 순회와 분리된 독립 sentinel 상태를 보관한다.
-    #regionGetterState = createCanonPlacementTerrainState(); #regionTerrain = null; #regionOwnership = null; #vortexOwner = null;
+    #regionGetterState = createCanonPlacementTerrainState(); #regionTerrain = null; #regionOwnership = null; #vortexOwner = null; #vortexPre = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
     constructor(storage, gameplay, state, devices, gameplayEffects = {}, replay = null) {
@@ -450,6 +451,22 @@ export class ClientConstructionBodyOwner {
             this.#vortexOwner = new RawVortexOwner(s.pool, s.owner, () => players.records(), s.sidLists.outposts, this.#gameplay.mapRevision(), hooks);
         }
         return this.#vortexOwner;
+    }
+
+    // 같은 장기 목록·섬·영역·Damageable과 현재 Player를 쓰는 신전 삭제 전처리다.
+    vortexPreDestroy() {
+        const players = this.#backing.owners().players, s = this.#storage;
+        if (!this.#vortexPre) {
+            const refresh = () => this.#devices.effects().refreshProduction();
+            const hooks = { islandNumber: (x, y) => this.islandNumber(x, y), islandExists: island => this.islands().exists(island) !== 0,
+                islandTemple: island => this.islands().temple(island),
+                clearIslandTemple: island => { if (!this.islands().exists(island)) s.assertDisplay('islandList.exists( islandId )', '\\Ns\\O\\Vortex.cpp', 0x16f); this.islands().setTemple(island, 0); refresh(); },
+                islandOwner: (island, owner) => this.islands().setOwner(island, owner), regionOwnership: (x, y) => this.regionOwnership().updateNative(x, y),
+                damageablePre: (sid, flags) => s.damageablePre.preDestroy(sid, flags), refreshProduction: refresh,
+                assertion: line => s.assertDisplay(line === 0x2ab ? 'islandList.exists( islandId )' : 'islandList.getVortexSid( islandId ) == getSid()', '\\Ns\\O\\Vortex.cpp', line) };
+            this.#vortexPre = new RawVortexPreDestroy(s.pool, () => players.records(), s.sidLists.temples, s.sidLists.residences, s.sidLists.outposts, () => s.loadingDepth, hooks);
+        }
+        return this.#vortexPre;
     }
 
     // 실제 난수·TYPE 제외 목록·현재 장치와 같은 물리의 보상 본체를 한 번 구성한다.

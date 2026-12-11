@@ -27,11 +27,11 @@ function forbidden() { throw new Error('장기 건설 검사에서 선택하지 
 // 같은 자산 자료는 공유하되 실제 물리는 검사마다 새 저장소가 소유한다.
 const assets = new CampaignSessionAssets(game, { read: forbidden });
 // 첫 World 전에 Native 전송 장치만 연결한 실제 저장소다.
-function storage(source = game, broadcast = forbidden, sp = new ScrambledSpStore(new GameRandom(55), () => 123), gameplay = null) {
+function storage(source = game, broadcast = forbidden, sp = new ScrambledSpStore(new GameRandom(55), () => 123), gameplay = null, rewardHooks = null) {
     const s = new RawSurfaceStorage(assets.types, assets.frames, data.shapes, { source, ...(gameplay ? { authority: gameplay.authority(), gameAux: gameplay.gameAux() } : {}) });
     s.bindTransmissionDevices({ broadcast, connected: forbidden, send: forbidden });
     s.bindSerializationGlobals(new FortSerializationGlobals());
-    s.bindRewardDevices({ sp, editor: { value: 0 }, refreshSp: forbidden, creditWallet: forbidden });
+    s.bindRewardDevices({ sp, editor: { value: 0 }, refreshSp: rewardHooks?.refreshSp ?? forbidden, creditWallet: rewardHooks?.creditWallet ?? forbidden });
     s.bindPostPopDevices({ aiNotice: forbidden, localOwner: forbidden, recheckSelection: forbidden });
     s.bindDeletionDevices({ unitLost: forbidden, rememberPlacement: forbidden });
     s.bindDisplayDevices({ view: () => ({ cameraX: 0, cameraY: 0, zoom: 65536, viewport: { left: 0, top: 0, right: 1024, bottom: 768 } }),
@@ -295,6 +295,36 @@ test('Native 장기 신전 소유자는 현재 Player·실제 섬 진단과 생�
     vortex.set(sid, 2);
     assert.equal(islands.owner(0), 2); assert.equal(raw[34], 2); assert.equal(playerView.getUint32(2 * 0xb4 + 0x7c, true), sid);
     assert.equal(playerView.getUint32(2 * 0xb4 + 0x78, true), 0); assert.equal(refresh, 2); assert.equal(s.borrowed, false);
+});
+
+test('Native 장기 신전 삭제 전처리는 실제 Damageable과 현재 Player 기록을 사용한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const wallet = [], spRefresh = [], rewardHooks = { creditWallet: (owner, amount) => wallet.push([owner, amount]), refreshSp: () => spRefresh.push(true) };
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay, rewardHooks), devices = new ClientConstructionDevices(s);
+    const product = buildProductNativeClientDevices(app, s); s.bindPostPopDevices(product.postPop); s.bindResourceDevices(product.resource);
+    s.bindProcessDevices(product.process); s.bindDamageableDevices(product.damageable); s.enablePatchDestroyDiagnostics();
+    let refresh = 0; devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden, refreshProduction: () => { refresh += 1; } });
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices);
+    owner.bindRegionContext(app._clientKencloud); owner.body(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner());
+    const pre = owner.vortexPreDestroy(), sid = s.factory.create(123, 0), raw = s.pool.physical(sid), players = app._clientPlayers.records();
+    const playerView = new DataView(players.buffer, players.byteOffset, players.byteLength); raw[34] = 1; raw[40] = 9;
+    playerView.setUint32(0xb4 + 0x7c, sid, true); playerView.setUint32(0xb4 + 0x80, sid, true);
+    playerView.setUint32(0xb4 + 0x84, sid, true); playerView.setUint32(0xb4 + 0x88, sid, true);
+    assert.equal(owner.vortexPreDestroy(), pre); pre.preDestroy(sid, 0);
+    assert.deepEqual([0x7c, 0x80, 0x84, 0x88].map(offset => playerView.getUint32(0xb4 + offset, true)), [0, 0, 0, 0]);
+    // 일반 신전은 같은 섬의 신전·소유자와 등록 목록을 지우고 실제 영역 투표 및 생산 갱신을 수행한다.
+    owner.bindRandom(app._clientRandom); s.authority.boss = false; s.loadingDepth = 0;
+    const next = s.factory.create(123, 0), temple = s.pool.physical(next), templeView = new DataView(temple.buffer, temple.byteOffset, temple.byteLength);
+    temple[34] = 1; temple[40] = 0; templeView.setFloat32(14, 20, true); templeView.setFloat32(18, 21, true);
+    const islands = owner.islands(); islands.add(1, 0); islands.setBounds(0, { left: 1, top: 1, right: 30, bottom: 30 }); islands.setTemple(0, next);
+    const groundSid = s.factory.create(97, 0), ground = s.pool.physical(groundSid), groundView = new DataView(ground.buffer, ground.byteOffset, ground.byteLength);
+    groundView.setUint16(8, 0, true); groundView.setFloat32(14, 20, true); groundView.setFloat32(18, 21, true); s.hash.view(0)[21 * 256 + 20] = groundSid;
+    s.sidLists.temples.append(next); s.sidLists.residences.append(next); playerView.setUint32(0xb4 + 0x7c, next, true);
+    pre.preDestroy(next, 0);
+    assert.equal(islands.temple(0), 0); assert.equal(islands.owner(0), 0); assert.equal(s.sidLists.temples.items().includes(next), false);
+    assert.equal(s.sidLists.residences.items().includes(next), false); assert.equal(playerView.getUint32(0xb4 + 0x7c, true), 0); assert.equal(refresh, 2);
+    assert.equal(wallet.length, 1); assert.equal(wallet[0][0], 0); assert.equal(spRefresh.length, 1);
+    assert.equal(s.borrowed, false);
 });
 
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
