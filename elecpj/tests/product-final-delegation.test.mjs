@@ -1,4 +1,4 @@
-// 제품 최종 위임 12종의 CPP 관문·Session 전달을 검사한다. 창은 실행하지 않는다. (2026-12-09 WB04-E1846)
+// 제품 최종 위임의 Session pin과 장기 신전·영역 소비 경계를 검사한다. 창은 실행하지 않는다.
 import '../../webpj/tests/nan-exact.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,6 +10,7 @@ import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs'
 import { readData } from '../../webpj/tests/helpers.mjs';
 import { buildProductNativeClientDevices } from '../../webpj/www/core/product-native-client-devices.js';
 import { createRuntimePin } from '../../webpj/www/core/runtime-pin.js';
+import { RegularProcess } from '../../webpj/www/core/squid-process.js';
 import { multiplayerFortScene } from './netstorm-multiplayer-connect-support.mjs';
 
 // 보호된 실제 TYPE·SHP·팔레트를 읽는다. (2026-12-09 WB04-E1846)
@@ -37,19 +38,13 @@ function stubbed(app) {
         creditAiWallet: (...args) => calls.push(['wallet', ...args]),
         chooseBuriedReward: (...args) => { calls.push(['choose', ...args]); return 104; },
         cancelContentCursor: (...args) => calls.push(['cancel', ...args]),
-        ascendVortexTemple: (...args) => { calls.push(['ascend', ...args]); return true; },
-        countForeignVortexIslands: (...args) => { calls.push(['foreign', ...args]); return 2; },
-        findVortexIsland: (...args) => { calls.push(['island', ...args]); return 5; },
-        setVortexOwner: (...args) => calls.push(['owner', ...args]),
-        preDestroyVortex: (...args) => calls.push(['pre', ...args]),
-        updateNativeRegion: (...args) => calls.push(['region', ...args]),
     };
     gameplay.requireSession = () => fakeSession;
     gameplay.pinCurrentRuntime = () => { const pin = createRuntimePin({}, () => released.push(pin)); pins.push(pin); return pin; };
     return { devices, calls, pins, released };
 }
 
-test('최종 위임 12종은 같은 현재 Runtime을 보유한 채 Session·실제 장치에 전달한다', () => {
+test('나머지 최종 위임은 같은 현재 Runtime을 보유한 채 Session·실제 장치에 전달한다', () => {
     const app = makeNativeApp();
     try {
         const { devices, calls, pins, released } = stubbed(app);
@@ -60,19 +55,7 @@ test('최종 위임 12종은 같은 현재 Runtime을 보유한 채 Session·실
         assert.deepEqual(calls[1], ['choose', 7]);
         devices.content.effects.cancelCursor();
         assert.deepEqual(calls[2], ['cancel']);
-        assert.equal(devices.vortex.ascend(9, 2), true);
-        assert.deepEqual(calls[3], ['ascend', 9, 2]);
-        assert.equal(devices.vortex.foreignIslands(4), 2);
-        assert.deepEqual(calls[4], ['foreign', 4]);
-        assert.equal(devices.vortex.islandNumber(1.5, 2.5), 5);
-        assert.deepEqual(calls[5], ['island', 1.5, 2.5]);
-        devices.region.vortexOwner(11, 2);
-        assert.deepEqual(calls[6], ['owner', 11, 2]);
-        devices.region.vortexPre(12, 3);
-        assert.deepEqual(calls[7], ['pre', 12, 3]);
-        devices.region.regionChanged(4.5, 5.5);
-        assert.deepEqual(calls[8], ['region', 4.5, 5.5]);
-        assert.equal(pins.length, 9);
+        assert.equal(pins.length, 3);
         assert.deepEqual(released, pins);
         // Session 없는 장치는 실제 설정·선택·전송 계약만으로 동작한다.
         assert.equal(typeof devices.residence.theme(), 'number');
@@ -86,18 +69,33 @@ function gameplayBorrowed(app, value) {
     app._clientGameplay.borrowed = () => value;
 }
 
-test('최종 위임 Session 결선은 Session 없이 요구한다', () => {
+test('지갑과 보상 Session 결선은 Session 없이 요구한다', () => {
     const app = makeNativeApp();
     try {
         const devices = buildProductNativeClientDevices(app, app._surfaceStorage);
         assert.throws(() => devices.reward.creditWallet(1, 1), /현재 게임 Runtime 미연결/u);
         assert.throws(() => devices.buriedResource.choose(5), /현재 게임 Runtime 미연결/u);
-        assert.throws(() => devices.vortex.ascend(1, 0), /현재 게임 Runtime 미연결/u);
-        assert.throws(() => devices.vortex.foreignIslands(1), /현재 게임 Runtime 미연결/u);
-        assert.throws(() => devices.vortex.islandNumber(0, 0), /현재 게임 Runtime 미연결/u);
-        assert.throws(() => devices.region.vortexOwner(1, 1), /현재 게임 Runtime 미연결/u);
-        assert.throws(() => devices.region.vortexPre(1, 0), /현재 게임 Runtime 미연결/u);
-        assert.throws(() => devices.region.regionChanged(0, 0), /현재 게임 Runtime 미연결/u);
+    } finally { dispose(app); }
+});
+
+test('제품 신전·영역 장치는 Session 없이 같은 장기 owner와 실제 저장소를 사용한다', () => {
+    const app = makeNativeApp();
+    try {
+        const storage = app._surfaceStorage, devices = buildProductNativeClientDevices(app, storage), calls = [];
+        storage.bindDisplayDevices({ view: () => ({ cameraX: 0, cameraY: 0, zoom: 65536, viewport: { left: 0, top: 0, right: 1024, bottom: 768 } }),
+            suppressed: () => true, invalidate: () => { throw new Error('선택하지 않은 표시 갱신'); }, metaRefresh: () => { throw new Error('선택하지 않은 메타 표시'); } });
+        app._clientGump = { input: () => ({ route: (...args) => calls.push(args) }) };
+        assert.equal(devices.vortex.ascend(0, 0), true); assert.equal(devices.vortex.foreignIslands(1), 0);
+        assert.equal(devices.vortex.islandNumber(-10000, -10000), 127); devices.region.regionChanged(-10000, -10000);
+        const sid = storage.factory.create(123, 0), raw = storage.pool.physical(sid), records = app._clientPlayers.records();
+        const player = new DataView(records.buffer, records.byteOffset, records.byteLength);
+        storage.setAssetOwner(sid, 1); assert.equal(player.getUint32(0xb4 + 0x7c, true), sid);
+        raw[40] = 9; devices.region.vortexPre(sid, 0); assert.equal(player.getUint32(0xb4 + 0x7c, true), 0);
+        const temple = storage.factory.create(123, 0); storage.pool.physical(temple)[11] &= ~4;
+        const host = storage.processes.host, regular = host.attachRegular(new RegularProcess(0, 1), temple);
+        host.runRegular(regular); assert.equal(regular.count, 1);
+        assert.deepEqual(calls, [[0x02000003, 0, 0, true]]); assert.equal(storage.borrowed, false);
+        app._clientConstruction = null; assert.throws(() => devices.vortex.ascend(0, 0), /장기 건설 owner 미연결/);
     } finally { dispose(app); }
 });
 

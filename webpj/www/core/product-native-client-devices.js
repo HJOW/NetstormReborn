@@ -2,7 +2,7 @@
 // cpppj `client/ClientMain.cpp` Patch1078 분기(476~567행)의 `Bind*` 호출이 빌리는 같은 현재 전역/owner를
 // 웹·Electron 공유 앱 객체(`netstorm.js` Netstorm)에서 읽는다. 설치 순서는 `native-client-device-install.js`가 맡고
 // 이 모듈은 장치 값만 만든다. 값 복사가 아니라 호출 시점의 현재 전역/owner를 읽는 closure로 넘긴다.
-// Session·건설 전역(`ClientConstructionGlobals` 미이식)에 닿는 호출은 같은 이름의 명시 오류를 던지고 성공을 합성하지 않는다.
+// 신전·영역은 같은 장기 건설 owner를 선택하며 나머지 큰 효과는 필요한 현재 Session을 선택한다. 미연결은 명시 오류로 남긴다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-12-09 WB04-E1839: EL-9e1c3b3b2b3a 제품 결선 훅)
 import { makeClientTransmissionDevices } from './raw-client-transmission.js';
 import { installNativeClientDevices } from './native-client-device-install.js';
@@ -11,6 +11,7 @@ import { releaseRuntimePin } from './runtime-pin.js'; // 선택된 Runtime pin�
 import { RawGeyserAiRegistration } from './raw-geyser-ai-registration.js'; // 호출마다 같은 실제 Player 기록으로 간헐천 AI 등록을 구성한다. (2026-12-09 WB04-E1844)
 import { RawUserSelection } from './raw-user-selection.js'; // 기억점 TYPE 관문을 같은 현재 선택 상태에 직접 둔다. (2026-12-09 WB04-E1846)
 import { cancelClientCursorForState } from './client-cursor-state-cleanup.js'; // Session 없는 메뉴 커서 취소를 같은 현재 전역에 둔다. (2026-12-09 WB04-E1846)
+import { ClientConstructionBodyOwner } from './client-construction-backing.js';
 
 // 제품 장기 9기록 1칸 크기다. (2026-12-09 WB04-E1839)
 const PRODUCT_PLAYER_STRIDE = 0xb4;
@@ -40,6 +41,13 @@ function productSoundPlayer(app) {
     const player = app._clientSoundPlayer;
     if (!player) throw new Error('미션 효과음의 실제 재생기 미준비');
     return player;
+}
+
+// 선택 호출 동안 같은 실제 Client의 장기 건설 owner를 보유한다.
+function productConstruction(app, storage) {
+    const owner = app._clientConstruction;
+    if (!(owner instanceof ClientConstructionBodyOwner) || !owner.matchesStorage(storage)) throw new Error('제품 신전/영역의 같은 장기 건설 owner 미연결');
+    return owner;
 }
 
 // 같은 앱의 현재 전송 기록을 설치 뒤에도 살아 있게 고정 버퍼에 옮긴다. (2026-12-09 WB04-E1839)
@@ -299,33 +307,27 @@ export function buildProductNativeClientDevices(app, storage) {
             theme: () => app._gameData.readInt('theammode', 1).value >>> 0,
         },
         vortex: {
-            // 세 본문은 같은 현재 Runtime을 보유한 채 Session 장기 본체에 전달한다. (2026-12-09 WB04-E1846)
+            // 세 본문은 Session 없이 같은 실제 장기 건설 owner를 선택한다.
             ascend: (sid, count) => {
-                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
-                try { return session.ascendVortexTemple(sid, count); } finally { releaseRuntimePin(pin); }
+                const owner = productConstruction(app, storage); return owner.vortexAscend().tick(sid, count);
             },
-            foreignIslands: (owner) => {
-                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
-                try { return session.countForeignVortexIslands(owner); } finally { releaseRuntimePin(pin); }
+            foreignIslands: (player) => {
+                const owner = productConstruction(app, storage); return owner.vortexAscend().countForeignOwnedIslands(player);
             },
             islandNumber: (x, y) => {
-                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
-                try { return session.findVortexIsland(x, y); } finally { releaseRuntimePin(pin); }
+                const owner = productConstruction(app, storage); return owner.islandNumber(x, y) >>> 0;
             },
         },
         region: {
-            // 세 본문은 같은 현재 Runtime을 보유한 채 Session 장기 본체에 전달한다. (2026-12-09 WB04-E1846)
+            // 소유자·삭제·지역 갱신도 같은 장기 물리와 현재 Player를 직접 사용한다.
             vortexOwner: (sid, player) => {
-                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
-                try { session.setVortexOwner(sid, player); } finally { releaseRuntimePin(pin); }
+                const owner = productConstruction(app, storage); owner.vortexOwner().set(sid, player);
             },
             vortexPre: (sid, flags) => {
-                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
-                try { session.preDestroyVortex(sid, flags); } finally { releaseRuntimePin(pin); }
+                const owner = productConstruction(app, storage); owner.vortexPreDestroy().preDestroy(sid, flags);
             },
             regionChanged: (x, y) => {
-                const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);
-                try { session.updateNativeRegion(x, y); } finally { releaseRuntimePin(pin); }
+                const owner = productConstruction(app, storage); owner.regionOwnership().updateNative(x, y);
             },
         },
         attackSound: {
