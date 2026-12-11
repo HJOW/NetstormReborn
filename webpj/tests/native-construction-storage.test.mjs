@@ -114,6 +114,32 @@ test('Native 장기 난수 배치는 같은 Client 난수와 현재 TYPE을 Worl
     assert.deepEqual([random.game.state, random.crt.state], [gameBefore, crtBefore]); assert.deepEqual(s.pool.bytes(), poolBefore);
 });
 
+test('Native 단일 난수 배치는 World 없이 같은 저장소의 배치·생성·소유자·Pop을 사용한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const packets = [], gameplay = app._clientGameplay, s = storage(game, packet => packets.push(Uint8Array.from(packet)), app._clientSp.store(), gameplay), devices = new ClientConstructionDevices(s);
+    const product = buildProductNativeClientDevices(app, s);
+    s.bindPostPopDevices(product.postPop); s.bindResourceDevices(product.resource);
+    devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices), local = new GameRandom(123);
+    owner.body(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner());
+    const request = { type: 154, x: 20, y: 21, region: 0, mode: false, force: true };
+    assert.throws(() => owner.placeRandomSingle(local, request), /난수 owner 미결합/);
+    owner.bindRandom(app._clientRandom);
+    assert.equal(owner.placeRandomSingle(local, request), 0); // 빈 spot은 다른 효과와 난수 소비 전에 거절한다.
+    const globalBefore = app._clientRandom.game.state, localBefore = local.state;
+    s.spots[21 * 256 + 20] = 1; gameplay.gameAux().missionSettings()[1] = 1;
+    const sid = owner.placeRandomSingle(local, request);
+    assert.ok(sid >= 5); assert.equal(s.pool.slot(sid)[10], 154); assert.equal(s.pool.slot(sid)[34], 0);
+    assert.equal(local.state, localBefore); assert.notEqual(app._clientRandom.game.state, globalBefore); assert.equal(s.borrowed, false); assert.ok(packets.length > 0);
+    // 강제하지 않는 배치는 청크 지역을 확인하고 같은 섬 기록의 현재 owner를 사용한다.
+    const raw = new DataView(s.islands.buffer, s.islands.byteOffset, s.islands.byteLength);
+    raw.setUint32(0, 1, true); raw.setUint32(8, 1, true); raw.setUint32(12, 4, true);
+    const next = { ...request, x: 30, y: 31, force: false }; s.spots[31 * 256 + 30] = 1;
+    s.chunks.at(1, 1).island = 1; assert.equal(owner.placeRandomSingle(local, next), 0);
+    s.chunks.at(1, 1).island = 0; const second = owner.placeRandomSingle(local, next);
+    assert.ok(second >= 5); assert.equal(s.pool.slot(second)[34], 4);
+});
+
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
     const s = storage(), before = s.pool.bytes();
     let checking = 3; const reports = [];

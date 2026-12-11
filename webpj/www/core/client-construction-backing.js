@@ -5,9 +5,9 @@ import { ClientBuildReplayGlobals, currentBuildReplayIsLabel, notifyCurrentBuild
 import { ClientGameplayGlobals } from './client-gameplay-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
-import { createFortFinishOwnerState, rawIslandExists } from './raw-island-runtime.js';
+import { createFortFinishOwnerState, rawIslandExists, rawIslandOwner } from './raw-island-runtime.js';
 import { createCanonPlacementPipelineState, RawCanonPlacementPipeline } from './raw-canon-placement-pipeline.js';
-import { FortRandomPlacementState } from './raw-fort-random-placement.js';
+import { FortRandomPlacementState, RawFortRandomPlacement } from './raw-fort-random-placement.js';
 import { GemRewardState } from './raw-gem-reward.js';
 import { PlayerPlacementAnchorState } from './raw-player-placement-anchor.js';
 import { RawSurfaceStorage } from './raw-surface-storage.js';
@@ -362,6 +362,22 @@ export class ClientConstructionBodyOwner {
     gemState() { return this.#gem; }
     // 건설과 보상이 공유할 현재 TYPE 제외 목록을 반환한다.
     excludedTypes() { return this.#excludedTypes; }
+
+    // 실제 장기 저장소·게임 난수·배치 판정으로 단일 난수 배치를 수행한다.
+    placeRandomSingle(random, request) {
+        const s = this.#storage, globalRandom = this.random();
+        const hooks = {
+            mayPlace: query => this.#placement.mayPlace(query, this.#backing.owners().players, this.#state),
+            chunkRegion: (x, y) => (s.chunks.at(x, y).island << 24) >> 24,
+            regionOwner: region => rawIslandOwner(s.islands, region, () => s.assertDisplay('exists( islandId )', '\\Ns\\O\\Islandlist.cpp', 0x2fb)),
+            create: (type, flags) => s.factory.create(type, flags), construct: (sid, type) => s.factory.construct(type, sid),
+            hasHitPoints: sid => s.reward.hasHitPoints(sid), typeHitPoints: type => s.reward.typeHitPoints(type),
+            setOwner: (sid, owner) => s.setAssetOwner(sid, owner), unpop: (sid, flags) => s.unpopAsset(sid, flags),
+            repop: (sid, flags) => s.repopAsset(sid, flags), pop: (sid, x, y, flags) => { s.popAsset(sid, x, y, flags); },
+        };
+        const single = new RawFortRandomPlacement(s.pool, s.hash, s.spots, s.types, s.frames, globalRandom.game, this.#randomPlacement, hooks);
+        return single.place(random, request);
+    }
 
     // 실제 현재 Session Runtime을 약하게 대여한다. 반납 핸들은 같은 대여만 닫는다.
     bindRuntime(runtime) { return this.#runtime.bind(runtime); }
