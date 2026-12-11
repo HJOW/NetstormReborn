@@ -141,6 +141,22 @@ test('월드 신전·워크샾·간헐천: 세 실제 입력의 대상과 메뉴
   expect(errors).toEqual([]); await cdp.detach();
 });
 
+// 실제 캠페인 Fort의 비석은 메뉴만 확인하며 전투 목표를 수행하지 않는다.
+test('월드 비석: 세 실제 입력의 대상과 메뉴가 같다', async ({ page, context }) => {
+  test.setTimeout(300000); const errors = []; page.on('pageerror', error => errors.push(error.message));
+  await startMission(page, 'DissolvedAlliance'); const cdp = await context.newCDPSession(page);
+  const point = await findVisibleTarget(page, 'buried'); expect(point, '실제 비석').toBeTruthy(); await compareTarget(page, cdp, point, 'buried');
+  expect(errors).toEqual([]); await cdp.detach();
+});
+
+// 원본 관측과 같은 캠페인의 기존 제단은 의식·희생 없이 메뉴만 비교한다.
+test('월드 제단: 세 실제 입력의 대상과 메뉴가 같다', async ({ page, context }) => {
+  test.setTimeout(300000); const errors = []; page.on('pageerror', error => errors.push(error.message));
+  await startMission(page, 'BreakingThrough'); const cdp = await context.newCDPSession(page);
+  const point = await findVisibleTarget(page, 'altar'); expect(point, '실제 제단').toBeTruthy(); await compareTarget(page, cdp, point, 'altar');
+  expect(errors).toEqual([]); await cdp.detach();
+});
+
 // 짧은 클릭·허용치 초과 이동·기능 꺼짐이 원래 사제 선택을 보존하는지 실제 마우스로 확인한다.
 for (const scenario of ['짧은 클릭', '이동 취소', '기능 꺼짐']) {
   test(`월드 사제: ${scenario}에서 원래 선택을 실행한다`, async ({ page }) => {
