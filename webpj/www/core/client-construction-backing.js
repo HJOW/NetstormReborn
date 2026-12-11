@@ -5,10 +5,13 @@ import { ClientBuildReplayGlobals, currentBuildReplayIsLabel, notifyCurrentBuild
 import { ClientGameplayGlobals } from './client-gameplay-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
-import { rawIslandExists } from './raw-island-runtime.js';
+import { createFortFinishOwnerState, rawIslandExists } from './raw-island-runtime.js';
 import { createCanonPlacementPipelineState, RawCanonPlacementPipeline } from './raw-canon-placement-pipeline.js';
+import { FortRandomPlacementState } from './raw-fort-random-placement.js';
+import { GemRewardState } from './raw-gem-reward.js';
 import { PlayerPlacementAnchorState } from './raw-player-placement-anchor.js';
 import { RawSurfaceStorage } from './raw-surface-storage.js';
+import { ClientRandomGlobals } from './random.js';
 import { releaseRuntimePin } from './runtime-pin.js';
 import { RawCampaignConstructionBindings, RawCampaignConstructionState, bindConstructionRuntime, makePlayerGeyserBoundsState } from './raw-campaign-construction-bindings.js';
 import { SquidPostPopList } from './squid-postpop-state.js';
@@ -287,6 +290,9 @@ export class ClientConstructionPlacement {
 export class ClientConstructionBodyOwner {
     // 실제 장기 owner와 같은 물리의 상태·범위·현재 장치다.
     #storage; #gameplay; #backing; #state; #bounds; #devices; #runtime; #placement; #gameplayEffects; #body = null;
+    // 난수·단일 배치·섬 후처리·보상이 빌리는 Client 수명의 실제 전역이다.
+    #random = null; #randomPlacement = new FortRandomPlacementState(); #finishOwner = createFortFinishOwnerState();
+    #gem = new GemRewardState(); #excludedTypes = new SquidPostPopList();
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
     constructor(storage, gameplay, state, devices, gameplayEffects = {}, replay = null) {
@@ -299,6 +305,8 @@ export class ClientConstructionBodyOwner {
         bindClientConstructionGlobals(storage, gameplay, state, replay);
         this.#storage = storage; this.#gameplay = gameplay; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = makeClientConstructionBounds(storage, gameplay);
         this.#devices = devices; this.#runtime = new ClientConstructionRuntime(storage); this.#placement = new ClientConstructionPlacement(storage, gameplay);
+        this.#randomPlacement.sharedIslandType = () => storage.gameAux.terrainType;
+        this.#randomPlacement.sharedEdgeFarmType = () => storage.gameAux.edgeFarmType;
         const forward = select => this.#runtime.forward(select);
         // 큰 실제 효과는 각 호출에서 현재 Runtime을 고른다. 배치 판정은 같은 장기 owner가 수행한다.
         const notice = {};
@@ -338,6 +346,22 @@ export class ClientConstructionBodyOwner {
 
     // 같은 Client의 장기 배치 상태를 반환한다.
     placement() { return this.#placement; }
+
+    // 같은 실제 Client 난수 소유자만 결합하며 결합 과정에서는 난수를 소비하지 않는다.
+    bindRandom(random) {
+        if (!(random instanceof ClientRandomGlobals) || (this.#random && this.#random !== random)) throw new TypeError('장기 배치의 같은 실제 Client 난수 owner 필요');
+        this.#random = random;
+    }
+    // 현재 결합된 실제 난수 소유자만 반환한다.
+    random() { if (!this.#random) throw new Error('장기 배치의 실제 Client 난수 owner 미결합'); return this.#random; }
+    // 단일 배치가 공유하는 현재 지형 TYPE·소유자 전역을 반환한다.
+    randomPlacementState() { return this.#randomPlacement; }
+    // 섬 후처리가 공유하는 현재 전역을 반환한다.
+    finishOwnerState() { return this.#finishOwner; }
+    // 보상이 공유하는 현재 오벨리스크 TYPE 전역을 반환한다.
+    gemState() { return this.#gem; }
+    // 건설과 보상이 공유할 현재 TYPE 제외 목록을 반환한다.
+    excludedTypes() { return this.#excludedTypes; }
 
     // 실제 현재 Session Runtime을 약하게 대여한다. 반납 핸들은 같은 대여만 닫는다.
     bindRuntime(runtime) { return this.#runtime.bind(runtime); }

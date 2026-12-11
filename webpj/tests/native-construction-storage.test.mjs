@@ -10,7 +10,7 @@ import { RawSurfaceWorld } from '../www/core/raw-surface-world.js';
 import { BridgeConnectState } from '../www/core/raw-bridge-connect.js';
 import { FortSerializationGlobals } from '../www/core/fort-serialization-globals.js';
 import { ScrambledSpStore } from '../www/core/sp-store.js';
-import { GameRandom } from '../www/core/random.js';
+import { ClientRandomGlobals, GameRandom } from '../www/core/random.js';
 import { ClientPlayerRecords } from '../www/core/client-player-records.js';
 import { ClientBuildReplayGlobals, ClientBuildReplayContext } from '../www/core/client-build-replay.js';
 import { createRuntimePin } from '../www/core/runtime-pin.js';
@@ -92,6 +92,26 @@ test('Native 건설 요청의 장기 MayPlace는 현재 Player·동맹·섬과 T
     // 같은 실제 섬 배열의 존재 조회가 간헐천 제외 영역 경로에도 전달된다.
     players.records()[0xb4 + 0x50] = 1; players.records()[0xb4 + 0x78] = 0; raw.setUint32(8, 0, true);
     assert.deepEqual(body.localGeysers.playerExclusions(), []);
+});
+
+test('Native 장기 난수 배치는 같은 Client 난수와 현재 TYPE을 World 반납 뒤에도 유지한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), devices = new ClientConstructionDevices(s);
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices), random = app._clientRandom;
+    const state = owner.randomPlacementState(), finish = owner.finishOwnerState(), gem = owner.gemState(), excluded = owner.excludedTypes();
+    const gameBefore = random.game.state, crtBefore = random.crt.state, poolBefore = s.pool.bytes();
+    assert.throws(() => owner.random(), /미결합/); assert.throws(() => owner.bindRandom({ game: random.game }), /실제 Client 난수/);
+    owner.bindRandom(random); owner.bindRandom(random); assert.equal(owner.random(), random);
+    assert.throws(() => owner.bindRandom(new ClientRandomGlobals()), /같은 실제 Client 난수/);
+    s.gameAux.terrainType = 98; s.gameAux.edgeFarmType = 122;
+    assert.deepEqual([state.currentIslandType(), state.currentEdgeFarmType()], [98, 122]);
+    state.ownerOverride = 3; finish.invalidRegion = 126; gem.buriedType = 113; excluded.entries = [0]; excluded.append(100);
+    const links = Object.assign(new BridgeConnectState(), { bridgeType: 82, islandType: 94, stalagType: 95, connectorType: 155, noIslandType: 157 });
+    const world = new RawSurfaceWorld(s.types, s.frames, s.shapes, links, 97, { storage: s }); world.dispose();
+    assert.equal(owner.random(), random); assert.equal(owner.randomPlacementState(), state); assert.equal(owner.finishOwnerState(), finish);
+    assert.equal(owner.gemState(), gem); assert.equal(owner.excludedTypes(), excluded);
+    assert.deepEqual([state.ownerOverride, finish.invalidRegion, gem.buriedType, excluded.items()], [3, 126, 113, [100]]);
+    assert.deepEqual([random.game.state, random.crt.state], [gameBefore, crtBefore]); assert.deepEqual(s.pool.bytes(), poolBefore);
 });
 
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
