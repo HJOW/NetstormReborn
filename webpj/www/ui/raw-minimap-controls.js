@@ -10,6 +10,8 @@ import { RawMinimapRaster, createMinimapRasterState } from '../core/raw-minimap-
 const MINIMAP_VTABLE = 0x0050d51c;
 const LEFT = 0x10000;
 const RELEASE = 0x80000000;
+// 미니맵 bitmap의 실제 폭과 높이다.
+const BITMAP_SIDE = 128;
 
 // 원본 미니맵의 파생 노드다. 실제 Client Gump 등록표가 기본 노드와 파생 노드를 구별하므로 별도 클래스로 둔다.
 // 사용: RawMinimapControls가 내부에서 하나만 만들며 호출자는 `tree.token(node)`로 같은 주소를 등록한다. (2026-11-20 WB04-E1082: 앱 Gump 루트 등록용으로 추가)
@@ -102,7 +104,13 @@ export class RawMinimapControls {
     draw(token, target) {
         if (!this.node(token)) throw new RangeError('미니맵 표시 대상 없음'); if (!this.#state.bitmap) return;
         this.#syncSize(); const p = planMinimapDraw(this.#geometry, this.#hooks.view(), this.#tree.collection.position(token)); const bounds = this.#tree.collection.bounds(token);
-        target.rawBitmap(this.#state.bitmap, 128, BigInt(p.source.y) * 128n + BigInt(p.source.x), p.size, p.destination, bounds);
+        // HUD의 일시적인 크기 변화로 crop이 bitmap 바깥에 있으면 실제 할당에 들어오는 부분만 같은 화면 위치에 그린다.
+        const leftSource = Math.max(0, p.source.x), topSource = Math.max(0, p.source.y);
+        const rightSource = Math.min(BITMAP_SIDE, p.source.x + p.size.x), bottomSource = Math.min(BITMAP_SIDE, p.source.y + p.size.y);
+        if (rightSource > leftSource && bottomSource > topSource) {
+            const destination = { x: (p.destination.x + leftSource - p.source.x) | 0, y: (p.destination.y + topSource - p.source.y) | 0 };
+            target.rawBitmap(this.#state.bitmap, BITMAP_SIDE, BigInt(topSource) * BigInt(BITMAP_SIDE) + BigInt(leftSource), { x: rightSource - leftSource, y: bottomSource - topSource }, destination, bounds);
+        }
         const { left, top } = p.camera; const right = p.camera.right - 1; const bottom = p.camera.bottom - 1; const color = this.#globals.colors.owners[2];
         target.linesClipped([{ first: { x: left, y: top }, last: { x: right, y: top }, color }, { first: { x: left, y: bottom }, last: { x: right, y: bottom }, color }, { first: { x: left, y: top }, last: { x: left, y: bottom }, color }, { first: { x: right, y: top }, last: { x: right, y: bottom }, color }], bounds);
     }
