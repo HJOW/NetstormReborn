@@ -30,7 +30,7 @@ import { requestLanBattleReconnect, pollLanBattleReconnect } from '../src/networ
 import { lobbyPeerText } from '../src/network/lan-lobby-wire.js'; // 실제 제어 연결의 typed 주소를 원문 저장 문자열로 표시한다.
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { RootSocketDevice } = require('../main/root-socket-device.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node MessageChannel 사건의 data만 Electron과 같은 외형으로 전달한다.
-function mainPort(port) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => fn({ data }) : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => { const wrapped = listeners.get(fn); if (wrapped) { port.off(name, wrapped); listeners.delete(fn); } }, start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
+function mainPort(port, observe = null) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => { observe?.(data); fn({ data }); } : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => { const wrapped = listeners.get(fn); if (wrapped) { port.off(name, wrapped); listeners.delete(fn); } }, start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
 // 빈 구성도 실제 검증 관리자를 거치며 guest 실행은 선택하지 않는다.
 function manager(t, app) { const values = new Map(), store = new ModStore({ storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) }, validatePackage: text => readModPackage(text, { parse }), }), owner = new ModManager({ store, host: new ModGameHost(app), source: app._modTimeSource, createWorker: () => assert.fail('대기 고정 중 guest 실행') }); t.after(() => owner.dispose()); return owner; }
 // 실제 복구 거래 장치를 주입한 제품 장면이다. Native 파일 경로는 같은 사용자 저장 장치 경로를 쓴다. reader는 장면 조립 뒤에 연결한다.
@@ -42,17 +42,17 @@ function scene(t, subscriber = 12345, options = {}) {
     const requests = [], results = [], unused = () => { throw new Error('이 일반 Fort 검사에서 선택하지 않은 OS/네트워크'); };
     const host = { ...io.host, screenMode: undefined, savedState, createLanRecovery, deleteLanRecoveryCheckpoint, editorCatalog: { list: (input) => { requests.push({ ...input }); const value = io.device.list(input); results.push(value); return value; }, needsImport: () => io.device.needsImport(), startImport: (input) => io.device.startImport(input), stepImport: () => io.device.stepImport(), cancelImport: () => io.device.cancelImport() }, storage: { getItem: unused, setItem: unused, removeItem: unused }, resetAll: unused, quit: unused, display: { read: () => ({ width: 1280, height: 720 }), apply: unused }, lan: { open: unused }, rootServers: { load: unused, save: unused }, packetRecord: { open: unused, write: unused, close: unused } };
     const platform = { ...createElectronPlatform(host), createColorMapFiles: () => new MemoryColorMapFiles() };
-    const native = netstormEditorClientScene(t, { platform, ...options }), app = native.app, sessions = [];
+    const native = netstormEditorClientScene(t, { platform, ...options }), app = native.app, sessions = [], lanOperations = []; // 실제 소켓 생성·종료 종류만 읽기 전용으로 보관한다.
     app._mods = manager(t, app);
     Object.assign(app._layout, { left: 0, top: 0, cssWidth: 1280, cssHeight: 720 }); app._root.clientWidth = 1280; app._root.ownerDocument.createElement = () => ({ style: {}, setAttribute: () => {}, addEventListener: () => {}, removeEventListener: () => {}, getBoundingClientRect: () => ({ width: 70 }), remove: () => {} }); app._root.appendChild = () => {};
     const listeners = new Map(), view = { crypto: globalThis.crypto, location: { origin: 'netstorm-app://game' }, addEventListener: (name, listener) => { if (!listeners.has(name)) listeners.set(name, new Set()); listeners.get(name).add(listener); }, removeEventListener: (name, listener) => listeners.get(name)?.delete(listener), requestAnimationFrame: (callback) => setImmediate(() => callback(performance.now())) };
     app._root.ownerDocument.defaultView = view;
-    host.lan.open = async token => { const { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1))); for (const listener of listeners.get('message') ?? []) listener({ source: view, origin: view.location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); };
+    host.lan.open = async token => { const { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1, data => { if (['listen', 'listenClient', 'connect', 'beginConnect', 'udpOpen', 'close'].includes(data?.op)) lanOperations.push(data.op); }))); for (const listener of listeners.get('message') ?? []) listener({ source: view, origin: view.location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); };
     finish = async () => { await Promise.all(sessions.map(session => session.dispose())); };
     app._gameData.set('startupStateCheck', 0); app._gameData.set('registeredSubId', subscriber); app._gameData.set('newFort', 'Default'); app._gameData.set('handle', 'StateSix'); app._clientLocal.state().phase[0] = 3;
     const network = app.platform.extensions.invoke('client.ready', () => assert.fail('실제 Client 준비 미연결'), app);
     reader = makeClientSavedStateReader({ local: app._clientLocal, coreData: app._clientCoreData, players: app._clientPlayers, fort: app._clientFort, gameplay: app._clientGameplay, fileNames: new RawFileName(), device: savedState });
-    return { ...io, ...native, host, network, savedState, requests, results, listeners, poll: () => app.platform.extensions.invoke('state.poll', () => assert.fail('실제 State Poll 미연결'), app), finish: async () => { await app.platform.extensions.invoke('client.dispose', () => {}, app); await finish(); } };
+    return { ...io, ...native, host, network, savedState, requests, results, listeners, lanOperations, poll: () => app.platform.extensions.invoke('state.poll', () => assert.fail('실제 State Poll 미연결'), app), finish: async () => { await app.platform.extensions.invoke('client.dispose', () => {}, app); await finish(); } };
 }
 // 실제 앱들의 대기실/시작을 준비한다. 보존 검사는 두 Fort 수신과 실제 큐·월드의 안정까지 기다린다.
 async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleForts = false, clientCount = 2) {
@@ -237,6 +237,9 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
     } finally { for (const side of scenes.slice().reverse()) await side.finish(); }
     // 모든 실제 Client 반납이 끝난 뒤 같은 OS 포트를 재바인드하여 실제 해제를 확인한다.
     for (const port of ports) assert.deepEqual(await probeTcpPort(port), { open: true, error: 0 }, '반납되지 않은 TCP 포트: ' + port);
+    const operations = scenes.flatMap(side => side.lanOperations); // 모든 실제 Client 문서의 소켓 요청을 합친다.
+    assert.ok(operations.includes('listenClient')); assert.ok(operations.some(op => op === 'connect' || op === 'beginConnect'));
+    assert.ok(operations.includes('close')); assert.equal(operations.includes('udpOpen'), false); // 이 TCP 대기실·재접속 경로에서는 UDP bind가 발생하지 않았다.
 });
 
 test('저장 없는 시작 질문 읽기는 거절로 끝나고 상태를 되돌린다', async t => {
