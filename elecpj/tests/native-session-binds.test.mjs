@@ -16,6 +16,10 @@ import { ClientGameplayGlobals } from '../../webpj/www/core/client-gameplay-glob
 import { ClientRandomGlobals } from '../../webpj/www/core/random.js';
 import { ClientSpGlobals } from '../../webpj/www/core/client-sp-globals.js';
 import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-storage.js';
+import { ClientPlayerRecords } from '../../webpj/www/core/client-player-records.js';
+import { ClientKencloudGlobals } from '../../webpj/www/core/client-kencloud-globals.js';
+import { ClientConstructionBodyOwner, ClientConstructionDevices } from '../../webpj/www/core/client-construction-backing.js';
+import { RawCampaignConstructionState } from '../../webpj/www/core/raw-campaign-construction-bindings.js';
 
 const forbidden = () => { throw new Error('unselected'); };
 const data = realCaptureAssets();
@@ -40,8 +44,13 @@ function scene() {
     storage.bindPostPopDevices({ aiNotice: forbidden, localOwner: forbidden, recheckSelection: forbidden });
     storage.bindDeletionDevices({ unitLost: forbidden, rememberPlacement: forbidden });
     storage.bindDisplayDevices({ view: forbidden, suppressed: forbidden, invalidate: forbidden, metaRefresh: forbidden });
+    // Native Session은 같은 물리·Player·옵션·난수·화면 owner의 장기 건설 본체를 먼저 준비한다.
+    const playerRecords = new ClientPlayerRecords(), kencloudGlobals = new ClientKencloudGlobals(), devices = new ClientConstructionDevices(storage);
+    devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
+    const constructionGlobals = new ClientConstructionBodyOwner(storage, gameplayGlobals, new RawCampaignConstructionState(), devices);
+    constructionGlobals.bindBacking(spGlobals, playerRecords, gameplayGlobals.battleOptionsOwner()); constructionGlobals.bindRandom(randomGlobals); constructionGlobals.bindRegionContext(kencloudGlobals);
     const o = new RawCampaignSessionOwners(game, { read: forbidden }, 'thewarbegins', {
-        gameplayGlobals, randomGlobals, spGlobals, templateStorage,
+        gameplayGlobals, randomGlobals, spGlobals, templateStorage, playerRecords, kencloudGlobals, constructionGlobals, missionOptions: gameplayGlobals.battleOptionsOwner(),
         unixSeconds: () => 1700000000, soundNames: new SoundList(),
         sound: { wallSeconds: () => 0, play: forbidden, playOnceAt: forbidden, playLoopAt: forbidden, stop: forbidden, isPlaying: forbidden },
         carrierRequest: () => {}, deletion: { selected: () => 0 }, surfaceStorage: storage,

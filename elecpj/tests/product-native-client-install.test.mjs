@@ -113,10 +113,13 @@ test('Native 제품 Session은 같은 장기 건설 상태를 빌리고 다른 o
     const unusedSound = () => { throw new Error('선택하지 않은 소리 장치'); };
     services.sound = { wallSeconds: () => app._gameClock.wallSeconds(), playLoopAt: unusedSound, playOnceAt: unusedSound, play: unusedSound, stop: unusedSound, isPlaying: unusedSound };
     const persistentState = construction.constructionState(), patterns = persistentState.place.patternTypesRead, fullDeck = persistentState.confirm.sharedFullDeck;
+    const forcePlacement = construction.placement().state().placement.sharedForcePlacement;
     const o = new RawCampaignSessionOwners(game, app._gameData.files, 'NativeSharedConstruction', services);
     try {
         o.initializePlayersAndSp(); o.connectPlayerTablesAndPackets(); o.connectIslandsAndPriests(); o.connectPlayersAndOwnership();
         assert.equal(o.state.constructionState, persistentState); assert.equal(persistentState.place.patternTypesRead, patterns);
+        assert.equal(o.additional, construction.placement().additional()); assert.equal(o.state.gameplayPlacement, construction.placement().state());
+        assert.equal(o.state.anchorState, construction.placement().anchor()); assert.equal(o.state.gameplayPlacement.placement.sharedForcePlacement, forcePlacement);
         services.buildReplay.playing = true; assert.equal(persistentState.confirm.recorderEnabledNow(), true); services.buildReplay.playing = false;
         assert.equal(persistentState.confirm.sharedFullDeck, fullDeck);
         assert.equal(o.islands, construction.islands()); assert.equal(o.ownership.vortex(), construction.vortexOwner());
@@ -132,7 +135,7 @@ test('Native 제품 Session은 같은 장기 건설 상태를 빌리고 다른 o
     } finally { o.dispose(); }
     assert.equal(storage.borrowed, false); assert.equal(o.gemReward, construction.gemReward()); assert.equal(o.buriedPostPop, storage.buriedPostPop);
     const next = new RawCampaignSessionOwners(game, app._gameData.files, 'NativeSharedNext', services);
-    try { assert.equal(next.state.constructionState, persistentState); assert.equal(persistentState.place.patternTypesRead, patterns); assert.equal(persistentState.confirm.sharedFullDeck, fullDeck); assert.equal(next.finishState, construction.finishOwnerState()); assert.equal(next.finishState.special, true); assert.deepEqual(next.constructionExcludedTypes.items(), [17]); }
+    try { assert.equal(next.state.constructionState, persistentState); assert.equal(next.additional, construction.placement().additional()); assert.equal(next.state.gameplayPlacement, construction.placement().state()); assert.equal(next.state.anchorState, construction.placement().anchor()); assert.equal(next.state.gameplayPlacement.placement.sharedForcePlacement, forcePlacement); assert.equal(persistentState.place.patternTypesRead, patterns); assert.equal(persistentState.confirm.sharedFullDeck, fullDeck); assert.equal(next.finishState, construction.finishOwnerState()); assert.equal(next.finishState.special, true); assert.deepEqual(next.constructionExcludedTypes.items(), [17]); }
     finally { next.dispose(); }
     assert.throws(() => new RawCampaignSessionOwners(game, app._gameData.files, 'OtherConstruction', { ...services, constructionGlobals: {} }), /같은 Native 건설 전역/);
     assert.throws(() => new RawCampaignSessionOwners(game, app._gameData.files, 'OtherOptions', { ...services, missionOptions: new Uint8Array(87) }), /같은 Native 건설 전역/);

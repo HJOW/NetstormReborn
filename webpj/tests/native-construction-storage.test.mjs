@@ -49,6 +49,9 @@ test('Native 장기 배치 상태와 실제 판정기는 World 반납에도 같�
     assert.notEqual(anchor, state.anchor);
     assert.deepEqual([state.permission.useAlliances, anchor.graphReady, anchor.fenceType, anchor.windArcherType], [1, 1, 90, 140]);
     assert.equal(state.geometry.decoderDiagnostics, s.placementAssets.geometry.decoderDiagnostics);
+    const originalDiagnostics = s.placementAssets.geometry.decoderDiagnostics, replacementDiagnostics = { checking: () => 0, assertion: forbidden };
+    s.placementAssets.geometry.decoderDiagnostics = replacementDiagnostics; assert.equal(state.geometry.decoderDiagnostics, replacementDiagnostics);
+    s.placementAssets.geometry.decoderDiagnostics = originalDiagnostics; assert.equal(state.geometry.decoderDiagnostics, originalDiagnostics);
     gameplay.fullDeck().value = 9; assert.equal(anchor.currentIgnoreRestrictions, 9); assert.equal(state.anchor.currentIgnoreRestrictions, 9);
     gameplay.gameAux().missionSettings()[1] = 1;
     const pipeline = placement.pipeline(); assert.equal(placement.pipeline(), pipeline); assert.equal(pipeline.pool, s.pool);

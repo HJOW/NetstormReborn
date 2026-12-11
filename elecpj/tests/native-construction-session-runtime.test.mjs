@@ -17,6 +17,14 @@ test('실제 Native Client Session은 같은 건설 owner에 현재 효과와 Ru
         assert.equal(owner.matchesClient(storage, gameplay, new Uint8Array(87)), false);
         const body = session.construction(); assert.equal(body, owner.currentBody());
         app._clientTrace.buildReplay.playing = true; assert.equal(owner.constructionState().confirm.recorderEnabledNow(), true); app._clientTrace.buildReplay.playing = false;
+        const placement = owner.placement(), mayPlace = placement.mayPlace; let placementCalls = 0;
+        placement.mayPlace = function (query, players, state) {
+            placementCalls += 1; assert.equal(players, app._clientPlayers); assert.equal(state, owner.constructionState());
+            return mayPlace.call(this, query, players, state);
+        };
+        try { assert.equal(session.mayPlaceConstruction({ type: 75, argument: 0, x: -100, y: 21, flags: 0, owner: 1, mode: 0 }), false); }
+        finally { placement.mayPlace = mayPlace; }
+        assert.equal(placementCalls, 1);
         assert.throws(() => session.bindNativeConstructionRuntime({}), /같은 실제 장기 Client/);
         assert.throws(() => session.bindNativeConstructionRuntime(owner), /같은 실제 장기 Client/);
         let pins = 0;

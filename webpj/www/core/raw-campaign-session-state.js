@@ -138,7 +138,11 @@ export class RawCampaignSessionState {
     // 기반 owner의 동일 참조를 사용하며 Player/시계/SP를 초기화하지 않는다.
     constructor(owner) {
         this.#owner = owner;
-        if (owner.services.constructionGlobals) this.constructionState = owner.services.constructionGlobals.constructionState();
+        if (owner.services.constructionGlobals) {
+            const construction = owner.services.constructionGlobals;
+            this.constructionState = construction.constructionState();
+            this.gameplayPlacement = construction.placement().state(); this.anchorState = construction.placement().anchor();
+        }
         this.process = new RawPathProcessState(owner.core.processState); this.generalDamageState = new DamageableHitState(this.priestDamageState);
         this.impactState = new GunImpactState({ sharedSuppressedTime: owner.localStateGlobals.loginEnd() });
         const movement = owner.priestState.movement; const state = this;
@@ -172,7 +176,8 @@ export class RawCampaignSessionState {
         this.priestDamageState.sharedBoss = boss; this.damageablePostState.bindBoss(g.boss()); this.contentLifetimeState.currentBoss = boss;
         this.priestDamageState.sharedInvulnerable = () => aux.missionSettings()[2];
         bindFlag(this.gunTargetState, 'friendlyFire', () => aux.missionSettings()[3]); bindFlag(this.gunState, 'friendlyFire', () => aux.missionSettings()[3]);
-        this.placement.placement.sharedForcePlacement = this.gameplayPlacement.placement.sharedForcePlacement = () => aux.missionSettings()[1];
+        this.placement.placement.sharedForcePlacement = () => aux.missionSettings()[1];
+        if (!nativeConstruction) this.gameplayPlacement.placement.sharedForcePlacement = () => aux.missionSettings()[1];
         if (!nativeConstruction) this.constructionState.place.sharedAuthority = this.constructionState.clear.sharedAuthority = this.constructionState.notice.sharedAuthority = this.constructionState.geyser.sharedBoss = boss;
         this.buildingState.sharedBoss = boss; borrowRead(this.geyserMinedState, 'boss', boss); this.buildingState.currentProcessType = () => aux.constructionProcessType;
         bindFlag(this.buildingState, 'quickBuild', () => aux.quickBuild); bindFlag(this.buildingState, 'quickVortex', () => aux.quickVortex);
@@ -197,7 +202,7 @@ export class RawCampaignSessionState {
                 borrowRead(this.constructionState.request, 'displaceGenus', displace);
             }
             borrowRead(this.buildingState, 'pushGenus', displace); this.process.sharedBlockingGenus = displace;
-            borrowRead(this.placement.collision, 'ignoredGenus', displace); borrowRead(this.gameplayPlacement.collision, 'ignoredGenus', displace);
+            borrowRead(this.placement.collision, 'ignoredGenus', displace); if (!nativeConstruction) borrowRead(this.gameplayPlacement.collision, 'ignoredGenus', displace);
             if (!nativeConstruction) {
                 this.constructionState.geyser.sharedFirstQuantity = auxiliaryReader(aux, 'firstLocalGeyserQuantity');
                 this.constructionState.geyser.sharedLastQuantity = auxiliaryReader(aux, 'lastLocalGeyserQuantity');
@@ -206,7 +211,7 @@ export class RawCampaignSessionState {
         this.terrainArchipelago = reference(aux, 'archipelago'); this.terrainSpan = reference(aux, 'worldGeyserMargin');
         this.farm.sharedArchipelago = Object.assign(() => this.terrainArchipelago.value, { box: this.terrainArchipelago });
         this.farm.sharedArchipelagoSpan = Object.assign(() => this.terrainSpan.value, { box: this.terrainSpan }); this.devastationEffectState.sharedSpentCounter = aux;
-        o.objectState.readFullDeck = () => o.fullDeck; if (!nativeConstruction) this.constructionState.confirm.sharedFullDeck = () => o.fullDeck; this.anchorState.bindFullDeck(() => o.fullDeck);
+        o.objectState.readFullDeck = () => o.fullDeck; if (!nativeConstruction) { this.constructionState.confirm.sharedFullDeck = () => o.fullDeck; this.anchorState.bindFullDeck(() => o.fullDeck); }
         o.objectState.readFortKeepGenus = () => g.fortKeepGenus().value; this.damageableReleaseState.bindAllowedGenus(g.fortKeepGenus());
         this.connectionActivity = new RawConnectionActivity(o.connectionActivityGlobals.tables(), {
             wallSeconds: () => { if (typeof o.services.sound?.wallSeconds !== 'function') throw new Error('실제 연결 활동 벽시각 미연결'); return o.services.sound.wallSeconds(); },
@@ -234,7 +239,7 @@ export class RawCampaignSessionState {
         core.pop.bindDiagnostics({ checking, types: core.types, metamap: () => storage.ownerMode.challenge, trace: (level, text) => storage.traceGraph(level, text), assertion: assertion(o, 'Pop', true), worldCells: () => g.worldCells().value });
         core.factory.bindDiagnostics({ types: core.types, assertion: assertion(o, 'Take/postTake', true), detail: (text) => storage.recordAssertionDetail(text), checking });
         o.hp.bindHitPointDiagnostics(assertion(o, '보상 TYPE HP', true)); core.building.bindNotifyDiagnostics(checking, assertion(o, '지면 통지', true));
-        core.graph.bindDiagnostics({ checking, assertion: assertion(o, 'Graph 참조') }); this.anchorState.graphAssertion = assertion(o, 'Graph SID 조회'); this.placement.anchor.graphAssertion = this.anchorState.graphAssertion;
+        core.graph.bindDiagnostics({ checking, assertion: assertion(o, 'Graph 참조') }); if (!o.services.constructionGlobals) this.anchorState.graphAssertion = assertion(o, 'Graph SID 조회'); this.placement.anchor.graphAssertion = this.anchorState.graphAssertion;
         this.assetState.sharedAuthority = this.gunState.sharedAuthority = this.regularState.sharedAuthority = g.authority(); this.assetState.inBattle = true; this.assetState.localOwner = 1;
         this.#diagnosticsBound = true;
     }

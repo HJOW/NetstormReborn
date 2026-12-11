@@ -254,7 +254,8 @@ export class ClientConstructionPlacement {
             || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux()) throw new TypeError('장기 배치의 같은 실제 Client owner 필요');
         this.#storage = storage; this.#gameplay = gameplay;
         const state = createCanonPlacementPipelineState(), aux = storage.gameAux;
-        state.geometry = { ...storage.placementAssets.geometry };
+        const geometry = storage.placementAssets.geometry;
+        state.geometry = { ...geometry, get decoderDiagnostics() { return geometry.decoderDiagnostics; } };
         state.placement.sharedForcePlacement = () => aux.missionSettings()[1];
         borrowConstructionRead(state.collision, 'clientMode', () => storage.authority.server ? 1 : 0);
         borrowConstructionRead(state.collision, 'ignoredGenus', () => aux.constructionDisplaceGenus);

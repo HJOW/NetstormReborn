@@ -408,6 +408,7 @@ export class RawCampaignSessionOwners {
                 throw new TypeError('Session의 같은 Native 건설 전역 owner 필요');
             }
             if (construction) {
+                this.additional = construction.placement().additional();
                 this.paint = construction.regionPaintState(); this.votes = construction.regionVoteState();
                 this.gemRewardState = construction.gemState(); this.constructionExcludedTypes = construction.excludedTypes();
             }
