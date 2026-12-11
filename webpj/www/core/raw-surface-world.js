@@ -350,8 +350,9 @@ export class RawSurfaceWorld {
             detail: (text) => storage.recordAssertionDetail(text),
             typeWas: () => aux.supportTypeWas,
         });
-        this.#baseDestroy = new RawSquidDestroy(pool, this.#unpop, types);
-        const destroyDiagnostics = storage.destroyDiagnostics(); if (destroyDiagnostics) this.#baseDestroy.bindPatchDiagnostics(destroyDiagnostics);
+        // Native Client는 장기 삭제기와 같은 깊이 카운터를 사용한다. 독립 웹 월드는 기존 지역 삭제기를 유지한다.
+        this.#baseDestroy = storage.usesNativeTransmissionDevices() ? storage.baseDestroy : new RawSquidDestroy(pool, this.#unpop, types);
+        if (!storage.usesNativeTransmissionDevices()) { const destroyDiagnostics = storage.destroyDiagnostics(); if (destroyDiagnostics) this.#baseDestroy.bindPatchDiagnostics(destroyDiagnostics); }
         this.#virtualDestroy = new RawSquidDestroyDispatch(this.#baseDestroy, this.#neighbors, this.#mode, this.#graph);
         this.#virtualDestroy.bindCurrentModes(authority);
         // 이 기본값은 단독 표면 기하 검사용 관찰이다. 실제 세션은 bindDeletion 으로 보상/실제 UI 를 공급한다.
