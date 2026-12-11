@@ -5,6 +5,7 @@ import { ClientBuildReplayGlobals, currentBuildReplayIsLabel, notifyCurrentBuild
 import { ClientGameplayGlobals } from './client-gameplay-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
+import { rawIslandExists } from './raw-island-runtime.js';
 import { RawSurfaceStorage } from './raw-surface-storage.js';
 import { releaseRuntimePin } from './runtime-pin.js';
 import { RawCampaignConstructionBindings, RawCampaignConstructionState, bindConstructionRuntime, makePlayerGeyserBoundsState } from './raw-campaign-construction-bindings.js';
@@ -218,7 +219,7 @@ export class ClientConstructionRuntime {
 // 같은 Native 물리와 backing에 건설 본체 하나를 고정한다. Bounds는 같은 물리에서 구성하고 상태·장치의 제품 수명 결선은 호출자가 제공한다.
 export class ClientConstructionBodyOwner {
     // 실제 장기 owner와 같은 물리의 상태·범위·현재 장치다.
-    #storage; #backing; #state; #bounds; #devices; #gameplayEffects; #body = null;
+    #storage; #backing; #state; #bounds; #devices; #runtime; #gameplayEffects; #body = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
     constructor(storage, gameplay, state, devices, gameplayEffects = {}, replay = null) {
@@ -230,10 +231,22 @@ export class ClientConstructionBodyOwner {
         }
         bindClientConstructionGlobals(storage, gameplay, state, replay);
         this.#storage = storage; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = makeClientConstructionBounds(storage, gameplay);
-        this.#devices = devices;
-        // 기록은 현재 replay weak context를 호출마다 선택한다. 다른 일반 건설 효과는 제공된 같은 경계를 유지한다.
-        this.#gameplayEffects = { ...gameplayEffects, confirm: { ...gameplayEffects.confirm,
-            recorderActive: () => currentBuildReplayIsLabel(replay), record: sid => { notifyCurrentBuildReplay(replay, sid); } } };
+        this.#devices = devices; this.#runtime = new ClientConstructionRuntime(storage);
+        const forward = select => this.#runtime.forward(select);
+        // 큰 실제 효과는 각 호출에서 현재 Runtime을 고른다. 전체 MayPlace는 후속 장기 배치 파이프라인이 제공한다.
+        const notice = {};
+        // 각 통지 효과를 해당 현재 Session 종단에만 연결한다.
+        for (const name of ['moveBuilder', 'findPriest', 'containedType', 'removeContained', 'immobile', 'approach', 'tryMove', 'start']) {
+            notice[name] = forward(current => current.gameplay?.notice?.[name]);
+        }
+        this.#gameplayEffects = {
+            setOwner: forward(current => current.gameplay?.setOwner),
+            request: { mayPlace: gameplayEffects.request?.mayPlace,
+                displace: forward(current => current.gameplay?.request?.displace), cancel: forward(current => current.gameplay?.request?.cancel) },
+            confirm: { findBuilder: forward(current => current.gameplay?.confirm?.findBuilder),
+                recorderActive: () => currentBuildReplayIsLabel(replay), record: sid => { notifyCurrentBuildReplay(replay, sid); } },
+            notice,
+        };
     }
 
     // 같은 backing만 결합하고 최초 구성 성공 후에만 본체를 공개한다. 실패한 구성은 재시도할 수 있다.
@@ -243,11 +256,18 @@ export class ClientConstructionBodyOwner {
         if (this.#body) return this.#body;
         const storage = this.#storage, metadata = storage.placementAssets;
         const runtime = { ...bindConstructionRuntime(storage), players: () => players.records() };
+        const effects = this.#devices.effects(), forward = select => this.#runtime.forward(select);
+        // 안내 송신은 현재 Session, 섬 존재는 같은 장기 물리를 호출 때 선택한다.
+        for (const name of ['sendMoney', 'sendReject', 'tellOthers', 'tellPlayer']) effects.presentation[name] = forward(current => current.effects?.presentation?.[name]);
+        effects.islandExists = island => rawIslandExists(storage.islands.records, island) !== 0;
         const body = new RawCampaignConstructionBindings(runtime, storage.reward, sp.store(), storage.rewardState, metadata.frames, storage.chunks,
-            null, null, this.#state, this.#bounds, storage.recentGeysers, storage.sidLists.geysers, this.#devices.effects(), this.#gameplayEffects);
+            null, null, this.#state, this.#bounds, storage.recentGeysers, storage.sidLists.geysers, effects, this.#gameplayEffects);
         this.#body = body;
         return body;
     }
+
+    // 실제 현재 Session Runtime을 약하게 대여한다. 반납 핸들은 같은 대여만 닫는다.
+    bindRuntime(runtime) { return this.#runtime.bind(runtime); }
 
     // 명시 구성 전에는 임시 본체를 성공 대용으로 만들지 않는다.
     currentBody() {

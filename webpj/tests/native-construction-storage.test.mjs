@@ -173,7 +173,9 @@ test('Native 장기 건설 확정은 같은 기록기 playing과 현재 weak con
     devices.bind({ configInt: (key, fallback) => fallback, wallSeconds: forbidden, refresh: () => {}, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
     assert.throws(() => new ClientConstructionBodyOwner(s, gameplay, state, devices, {}, {}), /같은 실제/);
     assert.throws(() => bindClientConstructionGlobals(s, gameplay, state, {}), /같은 실제/);
-    const owner = new ClientConstructionBodyOwner(s, gameplay, state, devices, {}, replay), body = owner.body(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner());
+    const owner = new ClientConstructionBodyOwner(s, gameplay, state, devices, {}, replay);
+    const currentRuntime = { gameplay: { setOwner: (sid, player) => s.setAssetOwner(sid, player) } }; owner.bindRuntime(currentRuntime);
+    const body = owner.body(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner());
     assert.throws(() => bindClientConstructionGlobals(s, gameplay, state, new ClientBuildReplayGlobals()), /다른 기록기/);
     const request = (x, y) => ({ type: 157, x, y, player: 0, argument: 0, direction: 0, flags: 0, timeLow: 0, timeHigh: 0, quality: 0 });
     assert.equal(state.confirm.recorderEnabledNow(), false); assert.equal(body.confirmSupport(request(60, 60)), true); assert.equal(packets.length, 1);
@@ -211,6 +213,33 @@ test('장기 건설 Runtime은 선택 중 실제 pin·함수를 유지하고 반
     runtime.bind(next).release(); assert.equal(runtime.matches(s), true); assert.equal(s.borrowed, false);
 });
 
+test('Native 건설 본체는 큰 효과를 현재 Runtime에서 선택하고 반납 뒤 다시 고르지 않는다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false); app._clientPlayers = new ClientPlayerRecords();
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), state = new RawCampaignConstructionState();
+    const devices = new ClientConstructionDevices(s), trace = [], whole = { value: 1 }; let released = 0, lease, pin;
+    devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
+    // 배치 파이프라인은 별도 미완료 단계이므로 이 검사는 현재 입력의 MayPlace 경계만 지정한다.
+    const owner = new ClientConstructionBodyOwner(s, gameplay, state, devices, { request: { mayPlace: () => true } });
+    const body = owner.body(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner());
+    s.types[75].flags2 |= 0x200; gameplay.gameAux().constructionDisplaceGenus = 0x200;
+    const request = { type: 75, x: 20, y: 21, player: 1, argument: 0, direction: 0, flags: 0, timeLow: 0, timeHigh: 0, quality: 0 };
+    assert.throws(() => body.request(request), /Runtime 효과 미연결/);
+    const next = { gameplay: { request: { displace: () => { trace.push('next'); throw new Error('다음 실제 밀어내기 실패'); } } } };
+    const first = { pin: () => { pin = createRuntimePin(whole, () => { released += 1; }); return pin; },
+        gameplay: { request: { displace: () => { trace.push('first'); lease.release(); assert.equal(pin.owner, whole);
+            assert.throws(() => owner.bindRuntime(next), /다른 Runtime/); throw new Error('선택 실제 밀어내기 실패'); } } } };
+    lease = owner.bindRuntime(first); assert.throws(() => body.request(request), /선택 실제 밀어내기 실패/);
+    assert.equal(released, 1); assert.equal(pin.owner, null); assert.equal(owner.currentBody(), body);
+    const nextLease = owner.bindRuntime(next); assert.throws(() => body.request(request), /다음 실제 밀어내기 실패/);
+    nextLease.release(); assert.throws(() => body.request(request), /Runtime 효과 미연결/);
+    // 실제 취소 몸체의 송신도 같은 현재 Runtime만 선택한다. 너겟은 환불을 건너뛴다.
+    const sent = [], transport = { effects: { presentation: { sendReject: (player, packet) => sent.push([player, packet]) } } };
+    const transportLease = owner.bindRuntime(transport); body.reject(154, 1, 20, 21, 2, 3);
+    assert.deepEqual(sent, [[1, { x: 20, y: 21, type: 154, argument: 2, direction: 3 }]]);
+    transportLease.release(); assert.throws(() => body.reject(154, 1, 20, 21, 2, 3), /Runtime 효과 미연결/);
+    assert.deepEqual(trace, ['first', 'next']); assert.equal(app._clientPlayers.base(), 0); assert.equal(s.borrowed, false);
+});
+
 test('Native 장기 본체 소유자는 World·Player 전 한번 생성하고 반납 뒤 같은 실제 본체를 쓴다', () => {
     const app = new Netstorm(); app._initializeClientRuntime(false);
     app._clientPlayers = new ClientPlayerRecords();
@@ -231,6 +260,7 @@ test('Native 장기 본체 소유자는 World·Player 전 한번 생성하고 �
     assert.throws(() => owner.body(sp, players, options), /현재 전역 불일치/);
     assert.throws(() => owner.currentBody(), /미구성/);
     bindClientConstructionGlobals(s, gameplay, state); // 같은 실제 전역으로 재결합한 뒤 재시도한다.
+    const currentRuntime = { gameplay: { setOwner: (sid, player) => s.setAssetOwner(sid, player) } }; owner.bindRuntime(currentRuntime);
     const body = owner.body(sp, players, options);
     assert.equal(owner.currentBody(), body); assert.equal(owner.body(sp, players, options), body);
     assert.throws(() => owner.body(sp, new ClientPlayerRecords(), options), /다른 owner/);
