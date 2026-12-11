@@ -185,6 +185,24 @@ test('Native 장기 오벨리스크 보상은 현재 할당·시계·제외 목�
     }
 });
 
+test('Native 장기 보상 공개는 실제 생성·Pop·기존 오벨리스크 삭제를 같은 저장소에 적용한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const packets = [], gameplay = app._clientGameplay, s = storage(game, packet => packets.push(Uint8Array.from(packet)), app._clientSp.store(), gameplay);
+    const product = buildProductNativeClientDevices(app, s); s.bindPostPopDevices(product.postPop); s.bindResourceDevices(product.resource); s.bindProcessDevices(product.process); s.enablePatchDestroyDiagnostics();
+    const devices = new ClientConstructionDevices(s);
+    devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices), flags = s.types[154].flags2;
+    try {
+        owner.bindRandom(app._clientRandom); const reward = owner.gemReward(), buried = s.createAsset(112, 0), raw = s.pool.physical(buried);
+        const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+        s.types[154].flags2 |= 0x100; view.setUint16(12, 154, true); view.setFloat32(14, 30, true); view.setFloat32(18, 31, true);
+        const created = reward.reveal(buried), createdRaw = s.pool.slot(created), createdView = new DataView(createdRaw.buffer, createdRaw.byteOffset, createdRaw.byteLength);
+        assert.notEqual(created, buried); assert.equal(createdRaw[10], 154);
+        assert.deepEqual([createdView.getFloat32(14, true), createdView.getFloat32(18, true)], [30, 31]);
+        assert.ok(s.pool.slot(buried)[11] & 1); assert.ok(packets.length > 0); assert.equal(s.borrowed, false);
+    } finally { s.types[154].flags2 = flags; }
+});
+
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
     const s = storage(), before = s.pool.bytes();
     let checking = 3; const reports = [];
