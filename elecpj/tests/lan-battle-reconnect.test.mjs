@@ -547,3 +547,54 @@ test('제품 건설 수신: 실제 받침 확정은 고정3fh로 상대에게 �
         assert.ok(received() > before); assert.deepEqual(supports(peer),expected); assert.equal(peer.app._campaignWorld.session().sharedConnectionTransport().dispatch.snapshotReceiver(0x3f).nativeEntry,0x004441b0);
     } finally { await peer.finish(); await host.finish(); }
 });
+
+// 실제 Begin 방송/세계 간헐천 생성과 고정3fh의 실제 FIFO 배송을 확인한다. 전체 원격 상태 일치는 i3a3에서 검증한다.
+test('제품 초기 전투: 안정된 두 Client는 고정3fh와 간헐천·공유 객체를 보존한다', { timeout: 120000 }, async t => {
+    const { host, peer } = await twoBattle(t, false, false, true), scenes = [host, peer], type = peer.app._clientGameplay.gameAux().geyserType;
+    // 양쪽이 실제 Native 물리인지 확인해 typed 대체 경로를 성공으로 세지 않는다.
+    for (const side of scenes) assert.equal(side.app._surfaceStorage.usesNativeTransmissionDevices(), true);
+    const received = () => peer.network.client().executionLedger().read().nodes.reduce((sum, row) => sum + row.dispatchedByType[0x3f], 0n); // 실제 소켓/지연 진입 장부를 읽으며 관찰 callback을 주입하지 않는다.
+    const geysers = () => [...allocatedWorldSnapshot(peer.app._campaignWorld.session()).rows.values()].filter(raw => raw[10] === type).length; // 현재 실제 풀의 간헐천만 세며 성공 표식을 쓰지 않는다.
+    try {
+        for (const s of scenes) assert.equal(s.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 HUD 공개'), s.app), true); // 실제 Ready 뒤의 정상 입력/HUD 수명이다.
+        host.app._clientInputQueue.pushCommand(0x020000f5, 0, 0); host.app._runCampaignInputFrame();
+        for (let frame = 0; frame < 600; frame++) { // 같은 실제 입력/Begin 뒤 Native Poll·패킷·로그인 타이머와 Gump 기한을 진행한다.
+            for (const s of scenes) { const app = s.app; app._gameClock.captureFrame(); await s.poll(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); app._clientGump.lifetime().cleanup(); app._clientGump.idle(); }
+            if (scenes.every(s => s.app._clientLocal.loginEnd().value === 0) && received() > 0 && geysers() > 0) break;
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        for (const s of scenes) { assert.equal(s.app._clientLocal.loginEnd().value, 0); assert.equal(s.app._clientLocal.state().phase[0], 14); assert.equal(s.app._campaignWorld.session().localConnectionReady(), true); }
+        assert.ok(received() > 0); assert.ok(geysers() > 0);
+        // 실제 양끝 지연 FIFO가 연속으로 비는 구간까지 정상 프레임을 진행한다.
+        const queueSizes = () => {
+            const peerOwner = peer.app._clientGameplay.player.battleOwner;
+            const peerLink = peer.app._campaignWorld.session().sharedConnectionTransport().connection(9);
+            const hostLink = host.app._campaignWorld.session().sharedConnectionTransport().connection(peerOwner);
+            if (!peerLink?.delayQueue || !hostLink?.delayQueue) return null;
+            return [peerLink.delayQueue.pending(), hostLink.delayQueue.pending()];
+        };
+        let emptyFrames = 0, queues = null;
+        for (let frame = 0; frame < 400; frame += 1) {
+            for (const side of scenes) { const app = side.app; app._gameClock.captureFrame(); await side.poll(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); app._clientGump.lifetime().cleanup(); app._clientGump.idle(); }
+            queues = queueSizes(); emptyFrames = queues?.every(value => value === 0) ? emptyFrames + 1 : 0;
+            if (frame >= 20 && emptyFrames >= 5) break;
+            await new Promise(resolve => setTimeout(resolve, 10));
+        }
+        assert.ok(emptyFrames >= 5, `초기 패킷 FIFO 안정 누락: ${JSON.stringify(queues)}`);
+        // 서버 SID의 TYPE·소유자·좌표를 같은 물리 비트로 비교하며 로컬 표시 객체는 이 비교에 넣지 않는다.
+        const sharedObjects = side => {
+            const session = side.app._campaignWorld.session(), first = session.core().pool.layout.serverFirst, result = new Map();
+            for (const [sid, raw] of allocatedWorldSnapshot(session).rows) {
+                if (sid < first) continue; const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+                result.set(sid, [raw[10], raw[34], view.getUint32(14, true), view.getUint32(18, true)]);
+            }
+            return result;
+        };
+        const expected = sharedObjects(host), actual = sharedObjects(peer), differences = [];
+        assert.equal(actual.size, expected.size); assert.equal(host.app._clientGameplay.gameAux().geyserType, type);
+        // 차이는 앞쪽 일부 SID만 보고해 실패 원인을 추적할 수 있게 한다.
+        for (const [sid, value] of expected) if (JSON.stringify(actual.get(sid)) !== JSON.stringify(value) && differences.length < 8) differences.push([sid, value, actual.get(sid)]);
+        assert.deepEqual(differences, []);
+        assert.equal(peer.app._campaignWorld.session().sharedConnectionTransport().dispatch.snapshotReceiver(0x3f).nativeEntry, 0x004441b0);
+    } finally { await peer.finish(); await host.finish(); }
+});
