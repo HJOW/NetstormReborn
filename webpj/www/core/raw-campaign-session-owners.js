@@ -351,7 +351,17 @@ export class RawCampaignSessionOwners {
 
     // 원문990..1008의 기반 소유 순서다. 예외에는 완성된 World→Player→게임 전역 대여만 역순으로 반납한다.
     constructor(game, files, mission, input = {}) {
-        this.gameplayGlobals = gameplayOwner(input); this.gameplayUse = input.adoptPreparedWorld ? this.gameplayGlobals.acquirePrepared() : this.gameplayGlobals.acquire();
+        this.gameplayGlobals = gameplayOwner(input);
+        const suppliedStorage = input.surfaceStorage, constructionOwner = input.constructionGlobals;
+        // Native 물리와 기록기 결합을 대여·초기화보다 먼저 검사한다.
+        if (suppliedStorage?.usesNativeTransmissionDevices()) {
+            if (suppliedStorage.source !== game) throw new TypeError('Session의 실제 Client 월드 자산 불일치');
+            if (!(constructionOwner instanceof ClientConstructionBodyOwner)
+                || !constructionOwner.matchesClientSources(suppliedStorage, this.gameplayGlobals, input.buildReplay ?? null)) {
+                throw new TypeError('Session 대여 전 같은 Native 건설 전역 owner 필요');
+            }
+        }
+        this.gameplayUse = input.adoptPreparedWorld ? this.gameplayGlobals.acquirePrepared() : this.gameplayGlobals.acquire();
         try {
             this.coreDataGlobals = input.coreDataGlobals ?? new ClientCoreDataGlobals();
             this.playerRecords = input.playerRecords ?? new ClientPlayerRecords(); this.playerUse = this.playerRecords.acquire();

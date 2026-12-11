@@ -10,6 +10,7 @@ import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs'
 import { readData } from '../../webpj/tests/helpers.mjs';
 import { buildProductConstructionDevices } from '../../webpj/www/core/product-client-construction-devices.js';
 import { RawCampaignSessionOwners } from '../../webpj/www/core/raw-campaign-session-owners.js';
+import { ClientBuildReplayGlobals } from '../../webpj/www/core/client-build-replay.js';
 import {
     buildProductNativeClientDevices,
     tryInstallProductNativeClientDevices,
@@ -97,7 +98,18 @@ test('Native 제품 Session은 같은 장기 건설 상태를 빌리고 다른 o
     const app = makeApp({ nativeClientDevices: true }); app._canMultiplayer = () => true;
     const storage = initStorage(app), construction = app._clientConstruction, services = app._campaignSharedServices();
     assert.equal(services.constructionGlobals, construction); assert.equal(services.missionOptions, app._clientGameplay.battleOptionsOwner());
+    assert.equal(services.buildReplay, app._clientTrace.buildReplay);
+    const generation = storage.generation, pool = storage.pool.bytes();
+    assert.throws(() => new RawCampaignSessionOwners({}, app._gameData.files, 'InvalidSource', services), /월드 자산 불일치/);
+    assert.equal(storage.borrowed, false); assert.equal(storage.generation, generation); assert.deepEqual(storage.pool.bytes(), pool);
+    // 건설 owner와 기록기 오류는 World 대여·초기화 전에 거부한다.
+    for (const invalid of [{ constructionGlobals: null }, { constructionGlobals: {} }, { buildReplay: new ClientBuildReplayGlobals() }]) {
+        assert.throws(() => new RawCampaignSessionOwners(game, app._gameData.files, 'InvalidConstruction', { ...services, ...invalid }), /대여 전 같은 Native 건설 전역/);
+        assert.equal(storage.borrowed, false); assert.equal(storage.generation, generation); assert.deepEqual(storage.pool.bytes(), pool);
+    }
     app._clientConstruction = null; assert.throws(() => app._campaignSharedServices(), /같은 Native 건설 owner/); app._clientConstruction = construction;
+    const replay = app._clientTrace.buildReplay; app._clientTrace.buildReplay = new ClientBuildReplayGlobals();
+    assert.throws(() => app._campaignSharedServices(), /같은 Native 건설 owner/); app._clientTrace.buildReplay = replay;
     const unusedSound = () => { throw new Error('선택하지 않은 소리 장치'); };
     services.sound = { wallSeconds: () => app._gameClock.wallSeconds(), playLoopAt: unusedSound, playOnceAt: unusedSound, play: unusedSound, stop: unusedSound, isPlaying: unusedSound };
     const persistentState = construction.constructionState(), patterns = persistentState.place.patternTypesRead, fullDeck = persistentState.confirm.sharedFullDeck;
@@ -105,6 +117,7 @@ test('Native 제품 Session은 같은 장기 건설 상태를 빌리고 다른 o
     try {
         o.initializePlayersAndSp(); o.connectPlayerTablesAndPackets(); o.connectIslandsAndPriests(); o.connectPlayersAndOwnership();
         assert.equal(o.state.constructionState, persistentState); assert.equal(persistentState.place.patternTypesRead, patterns);
+        services.buildReplay.playing = true; assert.equal(persistentState.confirm.recorderEnabledNow(), true); services.buildReplay.playing = false;
         assert.equal(persistentState.confirm.sharedFullDeck, fullDeck);
         assert.equal(o.islands, construction.islands()); assert.equal(o.ownership.vortex(), construction.vortexOwner());
         assert.equal(o.ownership.islandNumber(-10000, -10000), construction.islandNumber(-10000, -10000));
