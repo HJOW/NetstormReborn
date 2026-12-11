@@ -46,6 +46,31 @@ async function findTarget(page, name, owner = 1) {
   }, { assetName: name, owner });
 }
 
+// 현재 보이지 않는 객체는 실제 카메라 중심 이동 장치와 방향키로 적중점을 찾는다.
+async function findVisibleTarget(page, name) {
+  let point = await findTarget(page, name, null);
+  if (!point) {
+    const candidates = await page.evaluate((assetName) => { const app = window.netstorm, types = app._gameAssets.types(); return app._campaignWorld.session().world().objects().filter(({ object }) => types[object.type - 70]?.assetName === assetName).map(({ sid }) => sid).slice(0, 8); }, name); // 실제 현재 객체만 탐색한다.
+    for (const sid of candidates) { // 좌표를 바꾸지 않고 같은 카메라 장치로 화면 중심만 옮긴다.
+      await page.evaluate(target => {
+        const app = window.netstorm, world = app._campaignWorld, session = world.session(), raw = session.core().pool.slot(target), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), camera = app._clientGameplay.camera();
+        camera.requestCenter(view.getFloat32(14, true), view.getFloat32(18, true), app._layout.logicalWidth, app._layout.logicalHeight, app._clientGameplay.mapRevision());
+        session.commitRequestedCamera(app._layout.logicalWidth, app._layout.logicalHeight); world.cameraApplied();
+      }, sid);
+      await page.evaluate(() => window.netstorm.stepFixedFrames(2)); point = await findTarget(page, name, null);
+      if (point) return point;
+    }
+  }
+  for (const direction of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) { // 지도에서 네 방향을 순서대로 확인한다.
+    if (point) break;
+    for (let group = 0; group < 5 && !point; group++) { // 네 프레임씩 이동한 뒤 현재 적중점만 읽는다.
+      await page.keyboard.down(direction); await page.evaluate(() => window.netstorm.stepFixedFrames(4)); await page.keyboard.up(direction);
+      await page.evaluate(() => window.netstorm.stepFixedFrames(1)); point = await findTarget(page, name, null);
+    }
+  }
+  return point;
+}
+
 // 실제 객체 팝업의 대상 SID와 명령·표시 문구를 읽는다. 할당마다 달라지는 토큰은 비교하지 않는다.
 async function objectMenu(page) {
   return page.evaluate(() => {
@@ -98,15 +123,20 @@ test('월드 유닛·제네레이터·다리: 우클릭과 마우스·터치 길
   test.setTimeout(300000); const errors = []; page.on('pageerror', error => errors.push(error.message));
   await startMission(page, 'bc5walkers76'); const cdp = await context.newCDPSession(page);
   for (const name of ['windWalker', 'windBattery', 'bridge']) { // 실제 Fort가 제공하는 세 객체다.
-    let point = await findTarget(page, name, null);
-    for (const direction of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) { // 보이지 않으면 일반 카메라 키로 지도 안에서 찾는다.
-      if (point) break;
-      for (let group = 0; group < 5 && !point; group++) { // 네 프레임씩 이동한 뒤 현재 적중점만 읽는다.
-        await page.keyboard.down(direction); await page.evaluate(() => window.netstorm.stepFixedFrames(4)); await page.keyboard.up(direction);
-        await page.evaluate(() => window.netstorm.stepFixedFrames(1)); point = await findTarget(page, name, null);
-      }
-    }
+    const point = await findVisibleTarget(page, name);
     expect(point, name).toBeTruthy(); await compareTarget(page, cdp, point, name);
+  }
+  expect(errors).toEqual([]); await cdp.detach();
+});
+
+// 다른 실제 훈련 Fort의 신전·워크샾·간헐천도 명령을 실행하지 않고 객체 메뉴를 비교한다.
+test('월드 신전·워크샾·간헐천: 세 실제 입력의 대상과 메뉴가 같다', async ({ page, context }) => {
+  test.setTimeout(300000); const errors = []; page.on('pageerror', error => errors.push(error.message));
+  await startMission(page, 'bc6mows76'); const cdp = await context.newCDPSession(page);
+  const actual = await page.evaluate(() => { const app = window.netstorm, types = app._gameAssets.types(); return app._campaignWorld.session().world().objects().map(({ sid, object }) => ({ sid, owner: object.owner, name: types[object.type - 70]?.assetName })).filter(item => ['thunderVortex', 'windFactory', 'geyser'].includes(item.name)); }); // 현재 미션에 실제 생성된 대상이다.
+  expect(actual.some(item => item.name === 'thunderVortex'), JSON.stringify(actual)).toBe(true);
+  for (const name of ['thunderVortex', 'windFactory', 'geyser']) { // 실제 Fort가 제공하는 세 객체다.
+    const point = await findVisibleTarget(page, name); expect(point, name).toBeTruthy(); await compareTarget(page, cdp, point, name);
   }
   expect(errors).toEqual([]); await cdp.detach();
 });
