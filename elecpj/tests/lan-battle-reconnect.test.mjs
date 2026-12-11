@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import path from 'node:path'; // 시험 전용 사용자 저장 경로의 부모만 만든다.
 import { createRequire } from 'node:module';
 import { MessageChannel } from 'node:worker_threads';
@@ -147,7 +148,17 @@ async function prepareThreeInitial(host, scenes) {
 // 세 실제 Native Client가 같은 서버 SID의 TYPE·소유자·좌표와 양끝 FIFO에서 안정되는지 확인한다.
 test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안정된다', { timeout: 180000 }, async t => {
     const { host, scenes } = await twoBattle(t, false, false, false, 3);
-    try { await prepareThreeInitial(host, scenes); }
+    try {
+        await prepareThreeInitial(host, scenes);
+        // 명시 관측 요청에서만 세 실제 풀과 현재 난수·시각을 읽고 새 압축 파일에 보존한다.
+        if (process.env.NETSTORM_THREE_INITIAL_CAPTURE) {
+            const output = path.resolve(process.env.NETSTORM_THREE_INITIAL_CAPTURE), allowed = path.resolve('extracted') + path.sep;
+            if (!output.toLowerCase().startsWith(allowed.toLowerCase())) throw new Error('초기 관측은 extracted 내부 새 파일만 허용');
+            const clients = scenes.map(side => { const app = side.app, session = app._campaignWorld.session(), snapshot = allocatedWorldSnapshot(session), pool = session.core().pool;
+                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
+            fs.writeFileSync(output, gzipSync(Buffer.from(JSON.stringify({ format: 1, clients }))), { flag: 'wx' });
+        }
+    }
     finally { for (const side of scenes.slice().reverse()) await side.finish(); }
 });
 
