@@ -381,6 +381,9 @@ export class ClientConstructionBodyOwner {
     // 최초 장치 설치 시 같은 장기 물리인지 확인한다.
     matchesStorage(storage) { return this.#storage === storage; }
 
+    // 같은 Client의 장기 건설 상태를 세션에도 공유한다.
+    constructionState() { return this.#state; }
+
     // 같은 Client의 장기 배치 상태를 반환한다.
     placement() { return this.#placement; }
 

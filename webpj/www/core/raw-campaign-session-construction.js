@@ -79,19 +79,32 @@ export class RawCampaignSessionConstruction {
             },
         };
         this.effects = effects; this.gameplay = gameplay;
-        this.boundsState = makePlayerGeyserBoundsState(c.ownerMode, { get mission() { return o.objectState.mission; }, get mapSize() { return o.battleOptions[6]; }, get puzzlePieceType() { return o.piece; }, get playerDirections() { return o.world.storage.geyserPlayerDirections; }, get decoderDiagnostics() { return o.metadata.geometry.decoderDiagnostics; } });
-        o.construction = new RawCampaignConstructionBindings(bindConstructionRuntime(o.world), o.hp, o.sp, o.rewardState, o.metadata.frames, o.chunks, o.players, o.tables.broadcast, o.state.constructionState, this.boundsState, o.world.storage.recentGeysers, o.state.assetState.currentGeysers(), effects, gameplay);
+        if (o.services.constructionGlobals) {
+            const constructionOwner = o.services.constructionGlobals;
+            this.#leaseNativeRuntime(constructionOwner);
+            try { o.construction = constructionOwner.body(o.services.spGlobals, o.playerRecords, o.battleOptions); }
+            catch (error) { this.releaseNativeRuntime(); throw error; }
+        } else {
+            this.boundsState = makePlayerGeyserBoundsState(c.ownerMode, { get mission() { return o.objectState.mission; }, get mapSize() { return o.battleOptions[6]; }, get puzzlePieceType() { return o.piece; }, get playerDirections() { return o.world.storage.geyserPlayerDirections; }, get decoderDiagnostics() { return o.metadata.geometry.decoderDiagnostics; } });
+            o.construction = new RawCampaignConstructionBindings(bindConstructionRuntime(o.world), o.hp, o.sp, o.rewardState, o.metadata.frames, o.chunks, o.players, o.tables.broadcast, o.state.constructionState, this.boundsState, o.world.storage.recentGeysers, o.state.assetState.currentGeysers(), effects, gameplay);
+        }
         this.#ready = true;
     }
 
-    // 이미 준비된 실제 Session의 효과를 같은 장기 Client 본체에 약하게 대여한다. typed 본체는 이 단계에서 교체하지 않는다.
-    bindNativeRuntime(constructionOwner) {
+    // 같은 실제 Session의 효과를 장기 Client에 약하게 대여한다. 호출자가 기존 본체 생성 여부를 검사한다.
+    #leaseNativeRuntime(constructionOwner) {
         this.#live(); const o = this.#owner;
-        if (!this.#ready || !o.construction || this.#nativeLease || o.constructionRuntime || !(constructionOwner instanceof ClientConstructionBodyOwner)
+        if (this.#nativeLease || o.constructionRuntime || !(constructionOwner instanceof ClientConstructionBodyOwner)
             || !constructionOwner.matchesClient(o.world.storage, o.gameplayGlobals, o.battleOptions)) throw new Error('Session 건설 Runtime의 같은 실제 장기 Client owner 필요');
         const runtime = { effects: this.effects, gameplay: this.gameplay, pin: o.constructionRuntimePin };
         const lease = constructionOwner.bindRuntime(runtime);
         this.#nativeRuntime = runtime; this.#nativeLease = lease; o.constructionRuntime = runtime;
+    }
+
+    // 이미 준비된 실제 Session의 효과를 명시 대여한다. 기존 typed 본체는 교체하지 않는다.
+    bindNativeRuntime(constructionOwner) {
+        this.#live(); if (!this.#ready || !this.#owner.construction) throw new Error('Session 건설 Runtime의 같은 실제 장기 Client owner 필요');
+        this.#leaseNativeRuntime(constructionOwner);
     }
 
     // 같은 Session의 짧은 효과 대여만 반납한다. 반복 반납은 다음 대여를 건드리지 않는다.

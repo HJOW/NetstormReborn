@@ -137,7 +137,9 @@ export class RawCampaignSessionState {
 
     // 기반 owner의 동일 참조를 사용하며 Player/시계/SP를 초기화하지 않는다.
     constructor(owner) {
-        this.#owner = owner; this.process = new RawPathProcessState(owner.core.processState); this.generalDamageState = new DamageableHitState(this.priestDamageState);
+        this.#owner = owner;
+        if (owner.services.constructionGlobals) this.constructionState = owner.services.constructionGlobals.constructionState();
+        this.process = new RawPathProcessState(owner.core.processState); this.generalDamageState = new DamageableHitState(this.priestDamageState);
         this.impactState = new GunImpactState({ sharedSuppressedTime: owner.localStateGlobals.loginEnd() });
         const movement = owner.priestState.movement; const state = this;
         this.start = { clock: owner.core.processState,
@@ -150,6 +152,7 @@ export class RawCampaignSessionState {
     // 원문1010..1075의 캠페인/독립 typed 공유 입력 결선이다. Native 전용1051..1062는 적용하지 않는다.
     #bindShared() {
         const o = this.#owner; const g = o.gameplayGlobals; const aux = g.gameAux(); const authority = g.authority(); const core = o.core;
+        const nativeConstruction = Boolean(o.services.constructionGlobals);
         const boss = () => authority.boss; const server = () => authority.server; const nugget = () => aux.nuggetType; const geyser = () => o.geyserType;
         this.manaArrivalState.currentRegularType = () => aux.regularProcessType; this.manaArrivalState.currentSharedRegularType = () => aux.sharedRegularProcessType;
         const camera = g.camera().snapshot(); // contentCamera는 분수 월드 비트를 원래 snapshot 주소에서 읽는 const 참조다.
@@ -159,44 +162,51 @@ export class RawCampaignSessionState {
         this.runeState.sharedAltarType = () => aux.altarType; this.runeState.sharedDaisType = () => aux.daisType;
         this.damageablePostState.bindSilentSurfaceType(reference(aux, 'rainBlockerType'));
         this.contentLifetimeState.currentNuggetType = nugget; this.carrierTransferState.sharedNuggetType = nugget; borrowRead(this.geyserMinedState, 'nuggetType', nugget);
-        this.motionState.carrier.sharedNuggetType = nugget; this.motionState.cleanup.sharedNuggetType = nugget; this.constructionState.place.sharedNuggetType = nugget;
+        this.motionState.carrier.sharedNuggetType = nugget; this.motionState.cleanup.sharedNuggetType = nugget; if (!nativeConstruction) this.constructionState.place.sharedNuggetType = nugget;
         o.hp.bindCurrentTypes(core.types); o.hp.bindLoadedCosts(o.assets.loadedTypes);
         o.priestState.regen.patch.sharedChangedSample = g.patchDiagnostic(); o.priestState.regen.patch.sharedSample = g.patchSample(); this.motionState.search.sharedPolicySelector = g.patchDiagnostic(); o.priestState.regen.sharedPriestType = () => aux.priestType;
         this.missionStart.shared = { denySalvage: g.denySalvage(), denyAscend: g.denyAscend(), allowAnyCapture: reference(aux, 'allowAnyCapture'), ordinaryGeysers: reference(aux, 'ordinaryGeysers') };
-        this.motionState.carrier.sharedAllowAlliedPickup = () => aux.allowAnyCapture; this.motionState.carrier.sharedGeyserType = geyser; this.carrierState.sharedGeyserType = geyser; this.constructionState.geyser.sharedGeyserType = geyser;
+        this.motionState.carrier.sharedAllowAlliedPickup = () => aux.allowAnyCapture; this.motionState.carrier.sharedGeyserType = geyser; this.carrierState.sharedGeyserType = geyser; if (!nativeConstruction) this.constructionState.geyser.sharedGeyserType = geyser;
         this.carrierState.sharedBoss = boss; o.contentFinder.bindBoss(g.boss()); this.carrierState.sharedLoadingDepth = () => o.objectState.loadingDepth;
         o.priestState.carrier.sharedLoadingDepth = () => o.objectState.loadingDepth; o.priestState.carrier.sharedGeyserType = geyser;
         this.priestDamageState.sharedBoss = boss; this.damageablePostState.bindBoss(g.boss()); this.contentLifetimeState.currentBoss = boss;
         this.priestDamageState.sharedInvulnerable = () => aux.missionSettings()[2];
         bindFlag(this.gunTargetState, 'friendlyFire', () => aux.missionSettings()[3]); bindFlag(this.gunState, 'friendlyFire', () => aux.missionSettings()[3]);
         this.placement.placement.sharedForcePlacement = this.gameplayPlacement.placement.sharedForcePlacement = () => aux.missionSettings()[1];
-        this.constructionState.place.sharedAuthority = this.constructionState.clear.sharedAuthority = this.constructionState.notice.sharedAuthority = this.constructionState.geyser.sharedBoss = boss;
+        if (!nativeConstruction) this.constructionState.place.sharedAuthority = this.constructionState.clear.sharedAuthority = this.constructionState.notice.sharedAuthority = this.constructionState.geyser.sharedBoss = boss;
         this.buildingState.sharedBoss = boss; borrowRead(this.geyserMinedState, 'boss', boss); this.buildingState.currentProcessType = () => aux.constructionProcessType;
         bindFlag(this.buildingState, 'quickBuild', () => aux.quickBuild); bindFlag(this.buildingState, 'quickVortex', () => aux.quickVortex);
-        this.constructionState.place.sharedServer = this.buildingEffectsState.sharedServer = server;
+        this.buildingEffectsState.sharedServer = server; if (!nativeConstruction) this.constructionState.place.sharedServer = server;
         this.buildingEffectsState.sharedBlocked = () => aux.islandDropBlocked; this.buildingEffectsState.sharedStumpType = () => aux.islandStumpType;
         this.buildingEffectsState.sharedIslandType = () => core.bridgeState.islandType; this.buildingEffectsState.sharedNoIslandType = () => core.bridgeState.noIslandType; this.buildingEffectsState.sharedStalagType = () => core.bridgeState.stalagType;
-        this.constructionState.notice.sharedHistory = g.camera().constructionHistory();
+        // Native 건설 상태의 콜백은 장기 Client 소유자가 결선하므로 세션을 붙잡지 않는다.
+        if (!nativeConstruction) {
+            this.constructionState.notice.sharedHistory = g.camera().constructionHistory();
         this.constructionState.place.sharedLocalPlayer = this.constructionState.notice.sharedLocalPlayer = () => o.playerState.battleOwner;
         this.constructionState.place.sharedPlayerKnown = () => o.playerState.playerKnown; this.constructionState.place.sharedBridgeType = () => core.bridgeState.bridgeType; this.constructionState.place.sharedNoIslandType = () => core.bridgeState.noIslandType;
         this.constructionState.place.sharedBridgeLife = () => 5;
         this.constructionState.notice.sharedDaisType = () => aux.daisType; this.constructionState.notice.sharedPriestType = () => aux.priestType;
-        this.constructionState.place.patternTypesRead = this.constructionState.confirm.patternTypesRead = () => [o.piece, core.bridgeState.bridgeType, core.bridgeState.islandType, core.bridgeState.noIslandType, this.gunState.readThunderCannonType(), this.gunState.readRainCannonType(), aux.windArcherType, this.constructionState.confirm.patternTypes[7]];
+            this.constructionState.place.patternTypesRead = this.constructionState.confirm.patternTypesRead = () => [o.piece, core.bridgeState.bridgeType, core.bridgeState.islandType, core.bridgeState.noIslandType, this.gunState.readThunderCannonType(), this.gunState.readRainCannonType(), aux.windArcherType, this.constructionState.confirm.patternTypes[7]];
+        }
         // 실제 Client가 장기 Storage를 제공한 세션만 같은 현재 보조 전역을 빌린다. 독립 typed 입력의 기존 대입 계약은 유지한다.
         if (o.services.surfaceStorage) {
             const displace = auxiliaryReader(aux, 'constructionDisplaceGenus');
             shareAuxiliaryField(o, 'dudeProviderIndex', aux, 'dudeProviderIndex');
-            borrowRead(this.constructionState.command, 'blocked', auxiliaryReader(aux, 'constructionBlocked'));
-            borrowRead(this.constructionState.request, 'displaceGenus', displace);
+            if (!nativeConstruction) {
+                borrowRead(this.constructionState.command, 'blocked', auxiliaryReader(aux, 'constructionBlocked'));
+                borrowRead(this.constructionState.request, 'displaceGenus', displace);
+            }
             borrowRead(this.buildingState, 'pushGenus', displace); this.process.sharedBlockingGenus = displace;
             borrowRead(this.placement.collision, 'ignoredGenus', displace); borrowRead(this.gameplayPlacement.collision, 'ignoredGenus', displace);
-            this.constructionState.geyser.sharedFirstQuantity = auxiliaryReader(aux, 'firstLocalGeyserQuantity');
-            this.constructionState.geyser.sharedLastQuantity = auxiliaryReader(aux, 'lastLocalGeyserQuantity');
+            if (!nativeConstruction) {
+                this.constructionState.geyser.sharedFirstQuantity = auxiliaryReader(aux, 'firstLocalGeyserQuantity');
+                this.constructionState.geyser.sharedLastQuantity = auxiliaryReader(aux, 'lastLocalGeyserQuantity');
+            }
         }
         this.terrainArchipelago = reference(aux, 'archipelago'); this.terrainSpan = reference(aux, 'worldGeyserMargin');
         this.farm.sharedArchipelago = Object.assign(() => this.terrainArchipelago.value, { box: this.terrainArchipelago });
         this.farm.sharedArchipelagoSpan = Object.assign(() => this.terrainSpan.value, { box: this.terrainSpan }); this.devastationEffectState.sharedSpentCounter = aux;
-        o.objectState.readFullDeck = this.constructionState.confirm.sharedFullDeck = () => o.fullDeck; this.anchorState.bindFullDeck(() => o.fullDeck);
+        o.objectState.readFullDeck = () => o.fullDeck; if (!nativeConstruction) this.constructionState.confirm.sharedFullDeck = () => o.fullDeck; this.anchorState.bindFullDeck(() => o.fullDeck);
         o.objectState.readFortKeepGenus = () => g.fortKeepGenus().value; this.damageableReleaseState.bindAllowedGenus(g.fortKeepGenus());
         this.connectionActivity = new RawConnectionActivity(o.connectionActivityGlobals.tables(), {
             wallSeconds: () => { if (typeof o.services.sound?.wallSeconds !== 'function') throw new Error('실제 연결 활동 벽시각 미연결'); return o.services.sound.wallSeconds(); },
@@ -218,7 +228,7 @@ export class RawCampaignSessionState {
         // CanonDecoder의 checking() 계약으로 같은 현재 DWORD를 빌린다. 숫자 getter를 함수 자리에 넘기지 않는다.
         const diagnostics = { checking: () => checking() >>> 0, assertion: assertion(o, 'CanonDecoder') }; o.metadata.geometry.decoderDiagnostics = diagnostics;
         // 네 실제 Canon 소비자는 같은 진단 객체를 빌린다.
-        for (const state of [this.constructionState.request, this.constructionState.confirm, this.constructionState.place, this.constructionState.clear]) state.decoderDiagnostics = diagnostics;
+        if (!o.services.constructionGlobals) for (const state of [this.constructionState.request, this.constructionState.confirm, this.constructionState.place, this.constructionState.clear]) state.decoderDiagnostics = diagnostics;
         core.postPop.bindManaDiagnostics({ checking, assertion: assertion(o, '마나 공급원', true) });
         core.unpop.bindDiagnostics({ checking, types: core.types, assertion: assertion(o, 'Unpop', true) });
         core.pop.bindDiagnostics({ checking, types: core.types, metamap: () => storage.ownerMode.challenge, trace: (level, text) => storage.traceGraph(level, text), assertion: assertion(o, 'Pop', true), worldCells: () => g.worldCells().value });
