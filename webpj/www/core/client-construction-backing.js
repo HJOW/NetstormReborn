@@ -367,6 +367,8 @@ export class ClientConstructionBodyOwner {
 
     // Session의 물리·게임·옵션이 모두 같은 실제 장기 owner인지 확인한다.
     matchesClient(storage, gameplay, options) { return this.#storage === storage && this.#gameplay === gameplay && gameplay.battleOptionsOwner() === options; }
+    // 최초 장치 설치 시 같은 장기 물리인지 확인한다.
+    matchesStorage(storage) { return this.#storage === storage; }
 
     // 같은 Client의 장기 배치 상태를 반환한다.
     placement() { return this.#placement; }
@@ -556,4 +558,24 @@ export class ClientConstructionBodyOwner {
         if (!this.#body) throw new Error('Client의 장기 건설 본체 미구성');
         return this.#body;
     }
+}
+
+// 실제 장기 owner를 약하게 빌려 신전 정기 처리와 영역 생명주기의 선택 위치에 연결한다.
+// 사용: bindClientConstructionRegionDevices(storage, owner). 설치 시 World·Player·난수는 읽지 않는다.
+export function bindClientConstructionRegionDevices(storage, owner) {
+    if (!(owner instanceof ClientConstructionBodyOwner) || !(storage instanceof RawSurfaceStorage) || !owner.matchesStorage(storage)) throw new TypeError('장기 신전/영역의 같은 실제 Construction owner 필요');
+    if (storage.borrowed) throw new Error('장기 신전/영역 장치는 World 대여 전에 설치해야 합니다.');
+    const reference = new WeakRef(owner);
+    // 호출 중에는 선택된 같은 owner를 강하게 보유하며 반납 뒤에는 명시 거부한다.
+    const acquire = () => { const current = reference.deref(); if (!current) throw new Error('장기 신전/영역의 실제 Construction owner 반납'); return current; };
+    storage.bindVortexDevices({
+        ascend: (sid, count) => { const hold = acquire(); return hold.vortexAscend().tick(sid, count); },
+        foreignIslands: player => { const hold = acquire(); return hold.vortexAscend().countForeignOwnedIslands(player); },
+        islandNumber: (x, y) => { const hold = acquire(); return hold.islandNumber(x, y) >>> 0; },
+    });
+    storage.bindRegionLifecycle(
+        (sid, player) => { const hold = acquire(); hold.vortexOwner().set(sid, player); },
+        (sid, flags) => { const hold = acquire(); hold.vortexPreDestroy().preDestroy(sid, flags); },
+        (x, y) => { const hold = acquire(); hold.regionOwnership().updateNative(x, y); },
+    );
 }

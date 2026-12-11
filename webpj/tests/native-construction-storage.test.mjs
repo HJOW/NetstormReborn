@@ -15,7 +15,8 @@ import { ClientPlayerRecords } from '../www/core/client-player-records.js';
 import { ClientBuildReplayGlobals, ClientBuildReplayContext } from '../www/core/client-build-replay.js';
 import { ClientKencloudGlobals } from '../www/core/client-kencloud-globals.js';
 import { createRuntimePin } from '../www/core/runtime-pin.js';
-import { ClientConstructionBodyOwner, ClientConstructionDevices, ClientConstructionPlacement, ClientConstructionRuntime, bindClientConstructionPatterns, bindClientConstructionGlobals, makeClientConstructionBounds } from '../www/core/client-construction-backing.js';
+import { ClientConstructionBodyOwner, ClientConstructionDevices, ClientConstructionPlacement, ClientConstructionRuntime, bindClientConstructionPatterns, bindClientConstructionGlobals, bindClientConstructionRegionDevices, makeClientConstructionBounds } from '../www/core/client-construction-backing.js';
+import { RegularProcess } from '../www/core/squid-process.js';
 import { Netstorm } from '../www/netstorm.js';
 import { buildProductNativeClientDevices } from '../www/core/product-native-client-devices.js';
 import { realCaptureAssets } from './capture-assets-support.mjs';
@@ -355,6 +356,26 @@ test('Native 장기 신전 상승은 현재 섬·표면 TYPE·게임 난수와 �
         const seed = app._clientRandom.game.state; assert.equal(ascend.tick(temple, 1), true);
         assert.notEqual(app._clientRandom.game.state, seed); assert.ok(s.pool.slot(target)[11] & 1); assert.ok(packets.length > 0); assert.equal(s.borrowed, false);
     } finally { s.types[112].flags2 = oldFlags; }
+});
+
+test('Native 장기 신전 장치는 실제 저장소의 소유자·삭제·정기 분배에 연결된다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const packets = [], gameplay = app._clientGameplay, s = storage(game, packet => packets.push(Uint8Array.from(packet)), app._clientSp.store(), gameplay), devices = new ClientConstructionDevices(s);
+    const product = buildProductNativeClientDevices(app, s); s.bindPostPopDevices(product.postPop); s.bindResourceDevices(product.resource);
+    s.bindProcessDevices(product.process); s.bindDamageableDevices(product.damageable); s.enablePatchDestroyDiagnostics();
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices), before = s.pool.bytes(), seed = app._clientRandom.game.state;
+    assert.throws(() => bindClientConstructionRegionDevices(storage(), owner), /같은 실제/);
+    const lease = s.acquirePrepared(); assert.throws(() => bindClientConstructionRegionDevices(s, owner), /World 대여 전에/); lease.release();
+    bindClientConstructionRegionDevices(s, owner); assert.deepEqual(s.pool.bytes(), before); assert.equal(app._clientRandom.game.state, seed);
+    assert.throws(() => bindClientConstructionRegionDevices(s, owner), /최초|장치 미연결/);
+    let refreshes = 0; devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden, refreshProduction: () => { refreshes += 1; } });
+    owner.bindRegionContext(app._clientKencloud); owner.bindRandom(app._clientRandom); owner.body(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner());
+    const sid = s.factory.create(123, 0), raw = s.pool.physical(sid), players = app._clientPlayers.records(), view = new DataView(players.buffer, players.byteOffset, players.byteLength);
+    raw[40] = 0; s.setAssetOwner(sid, 1); assert.equal(raw[34], 1); assert.equal(view.getUint32(0xb4 + 0x7c, true), sid); assert.equal(refreshes, 1);
+    raw[40] = 9; s.destroyAsset(sid, 0); assert.equal(view.getUint32(0xb4 + 0x7c, true), 0); assert.ok(s.pool.slot(sid)[11] & 1); assert.ok(packets.length > 0);
+    const next = s.factory.create(123, 0); s.pool.physical(next)[11] &= ~4;
+    const host = s.processes.host, regular = host.attachRegular(new RegularProcess(0, 1), next);
+    host.runRegular(regular); assert.equal(regular.count, 1); assert.equal(s.borrowed, false);
 });
 
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
