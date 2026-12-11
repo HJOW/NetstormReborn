@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RawCampaignSessionAiActions } from '../www/core/raw-campaign-session-ai-actions.js';
+import { SidPool } from '../www/core/sid-pool.js';
 
 // 호출된 인수와 순서를 기록하는 현재 owner 계약이다.
 function scene() {
@@ -96,9 +97,14 @@ test('Session AI 행동: 사제·배치 점수와 현재 출력 상자', () => {
 // 기본 이름과 본체 반납은 미션 설치보다 이름·참여 장치의 현재 수명을 따른다.
 test('Session AI 행동: 이름·본체 소유권 관문', () => {
     const { owner, actions, calls } = scene(); owner.loaded = false;
-    assert.throws(() => actions.objectName(1), /설치/); assert.throws(() => actions.objectBaseName(1), /미설치/);
+    const pool = new SidPool(32768, { server: true }), parent = pool.allocate(2), types = Array.from({ length: 188 }, () => ({ description: '' }));
+    pool.allocated(parent)[10] = 85; types[85].description = 'base'; owner.core = { pool, types };
+    owner.services = { ai: { names: { language: () => 0, substitute: text => `first:${text}` } } };
+    assert.throws(() => actions.objectName(parent), /설치/); assert.equal(actions.objectBaseName(parent), 'first:base');
     owner.objectNames = { name: () => 'name', baseName: (sid) => `base${sid}` };
     owner.participation.removeBrain = (id) => calls.push(['removeBrain', id]); owner.aiMemory = {};
-    assert.equal(actions.objectBaseName(4), 'base4'); actions.remove(2); assert.deepEqual(calls, [['removeBrain', 2]]);
+    owner.services.ai.names = { language: () => 2, translate: text => `translated:${text}`, substitute: text => `current:${text}`, level: () => assert.fail('기본 이름의 레벨 조회') };
+    assert.equal(actions.objectBaseName(parent), 'current:translated:base'); actions.remove(2); assert.deepEqual(calls, [['removeBrain', 2]]);
     assert.equal(actions.memory(), owner.aiMemory); owner.loaded = true; assert.equal(actions.objectName(4), 'name');
+    pool.release(parent);
 });

@@ -44,9 +44,31 @@ test('CampaignSession 공개 AI: 같은 옵션과 Load 전 관문', () => {
         assert.throws(() => s.initializeAi(1), /설치/); assert.throws(() => s.refreshAiBridges(1), /설치/);
         assert.throws(() => s.computeAiDryCandidate({ x: 1, y: 1 }, { x: 2, y: 2 }), /설치/); assert.throws(() => s.aiMovementForm(8), /설치/);
         assert.throws(() => s.startAiBuildSearch(1, 71), /설치/); assert.throws(() => s.scoreAiTarget(1, 8), /설치/);
-        assert.throws(() => s.objectBaseName(8), /미설치/); assert.ok(s.aiMemory()); assert.equal(s.loaded, false);
+        assert.ok(s.aiMemory()); assert.equal(s.loaded, false);
     } finally { s.dispose(); }
     assert.throws(() => s.alliances(), /반납/);
+});
+
+// 실제 Session은 전투 설치 전에 현재 언어·번역·치환 장치로 기본 이름을 조회한다.
+test('CampaignSession 전투 전 기본 이름은 현재 Client 장치를 사용한다', () => {
+    let language = 1, prefix = 'first:';
+    const names = { language: () => language, translate: text => `translated:${text}`, substitute: text => prefix + text, level: () => assert.fail('기본 이름의 Factory 레벨 조회') };
+    const s = session({ ai: { names } });
+    try {
+        const core = s.core(), parent = core.pool.allocate(2), raw = core.pool.allocated(parent);
+        try {
+            raw[10] = 108;
+            assert.throws(() => s.objectName(parent), /설치/);
+            assert.equal(s.objectBaseName(parent), prefix + core.types[108].description);
+            language = 2; prefix = 'current:'; raw[10] = 85;
+            assert.equal(s.objectBaseName(parent), prefix + 'translated:' + core.types[85].description);
+            names.substitute = text => `changed:${text}`;
+            assert.equal(s.objectBaseName(parent), 'changed:translated:' + core.types[85].description);
+            names.substitute = () => 'x'.repeat(79); assert.equal(s.objectBaseName(parent).length, 79);
+            names.substitute = () => 'x'.repeat(80); assert.throws(() => s.objectBaseName(parent), /범위/);
+            names.substitute = () => { throw new Error('현재 장치 오류'); }; assert.throws(() => s.objectBaseName(parent), /현재 장치 오류/);
+        } finally { core.pool.release(parent); }
+    } finally { s.dispose(); }
 });
 
 // cpppj TwoActualSessions의 Load 전 생성/공개·동일 전역 재사용 범위다. Load 뒤 비교는4D-2h·4D-10에 남긴다.

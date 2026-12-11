@@ -1,4 +1,5 @@
 // Session AI 공개 행동의 현재 Player·본체·World 전달이다(225553df, WB04-E674).
+import { RawSquidName } from './raw-squid-name.js';
 
 // 외곽이 매 호출마다 같은 살아 있는 owner를 제공한다.
 export class RawCampaignSessionAiActions {
@@ -87,8 +88,8 @@ export class RawCampaignSessionAiActions {
     manageDrops(owner) { const token = this.#brain(owner); if (!token) return false; this.#owner.aiDropActions.run(token); return true; }
     // 현재 가상표의 실제 객체 이름을 조회한다.
     objectName(parent) { this.#loaded(); return this.#owner.objectNames.name(parent); }
-    // 이름 장치가 이미 있으면 설치 전에도 기본 이름을 조회한다.
-    objectBaseName(parent) { if (!this.#owner.objectNames) throw new Error('현재 기본 객체 이름 장치 미설치'); return this.#owner.objectNames.baseName(parent); }
+    // 전투 설치 전에도 현재 Session의 풀·TYPE·언어 장치로 기본 이름을 조회한다.
+    objectBaseName(parent) { const owner = this.#owner; return new RawSquidName(owner.core.pool, owner.core.types, owner.services.ai.names).baseName(parent); }
     // 명시 AI 해제의 오류를 호출자에 전파한다.
     remove(owner) { this.#owner.participation.removeBrain(owner); }
     // 같은 AI 본체 메모리 소유자를 빌린다.

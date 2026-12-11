@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-12 E2010 완료.** 정기 Electron 전체 회귀 3,243/3,243 통과(실패·취소·skip·todo 0). E2009의 초기 Regular 단위 C++ 비교와 남은 전체 장면·시계 과제는 [근거](docs/elecpj-three-client-clock-cpp-2009-20261212.md)에 기록했다.
+**2026-12-12 E2011 완료.** 전투 전 메타 객체 기본 이름을 실제 Session의 현재 풀·TYPE·언어 장치에 연결했다([근거](docs/webpj-meta-object-base-name-2011-20261212.md)). 웹 전체 Node26·Node22 각 7,334/7,334, Electron 집중 각 13/13 통과. 메타 실제 우클릭은 EL-9d에 남는다.
 
 **2026-12-12 E2006 완료.** 세 Client 초기 관측의 서버 해시 링크 차이 14행에 대해 실제 C++ 버킷 계산과 JS를 대조했다([근거](docs/elecpj-three-client-hash-links-2006-20261212.md)). 전체 체인·생성 순서와 C++ 전체 장면은 남는다.
 
@@ -200,7 +200,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-12 E2010)
+### 0.1 현재 값 (2026-12-12 E2011)
 
 **추가 완료(E1941):** Native 장기 배치 상태·기준점·목록과 전체 판정기의 소유권을 연결했다. 실제 요청 결선은 후속이다([근거](docs/webpj-construction-placement-owner-1941-20261211.md)).
 
@@ -370,8 +370,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | Native 건설 저장소 E1905 | 저장소/typed25/25·Node22 25/25·제품 위임12/12·설치6/6/Node22 6/6·실제 인수/복원/받침3/3·빌드 후 Node22 받침1/1·최종 웹 번들1/1·양쪽 lint/build·대응표/경계 | i3a2b1 완료. 현재 Player/Native 본체·전역은 남음; 선행 길게 누르기 작업을 진행 중 |
 | E1887~E1904 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 단위별 수치는 단위 문서와 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905) 0.1 표 | a~h·i1·i2·i3a1·i3a2a 완료 |
 | Electron 전체 E2010 | 3,243/3,243 | 227,716.3117ms·실패/취소/skip/todo0. 다음 정기 E2013. |
-| 웹 Node26 E2007, v26.13.0 | 7,333/7,333 | 169,549.7946ms·실패/취소/skip/todo0. 다음 정기 E2011(4단위 주기). |
-| 웹 Node22 E2003, v22.23.5 | 7,333/7,333 | 204,949.0867ms·실패/취소/skip/todo0. 다음 정기 E2011(8단위 주기). |
+| 웹 Node26 E2011, v26.13.0 | 7,334/7,334 | 172,461.6889ms·실패/취소/skip/todo0. 다음 정기 E2015(4단위 주기). 첫 실행은 번들 불일치 1건으로 실패했고 별도 빌드 뒤 재검사했다. |
+| 웹 Node22 E2011, v22.23.5 | 7,334/7,334 | 216,801.0615ms·실패/취소/skip/todo0. 다음 정기 E2019(8단위 주기). |
 | 고정 시각 L2/L3 E1876·E1881~E1884 | E1876 고정 시각 Chromium 24통과·33건너뜀·9실패(작업 전 소스와 같은 수치) → 9건을 원인/허용 범위 집중 재생으로 마감(AI1/1·대기4/4·Tutorial2·3 2/2·Tutorial6 2/2) | 전 구간 재실행 아님 |
 
 위 최신 Node 전체 검사는 실패·취소·미실행·todo0이다. 실패한 첫 실행은 정기 완료로 합산하지 않고 전체 회귀 중에는 번들을 빌드하지 않는다(E1825 Electron 첫 실행2,060/2,089·E1889 첫 실행3건 실패·E1895 첫 실행2,791개 시점 중단 사례). 실패 첫 실행·부하 관측 이력은 [E1863 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1863)과 그 앞 보관본의 0.1절에 있다. 최신 집중 검사와 범위를 혼동하지 않는다.
@@ -382,12 +382,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났다. **2026-12-11 사용자 결정으로 길게 눌러 오른쪽 클릭을 바로 다음 작업으로 앞당겼고**(아래 1), i 전체 상태 복원의 남은 세부(아래 2)는 그 뒤에 잇는다.
 
-1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E2008, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
+1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E2012, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
    1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a1 순수 상태기계(E1908 완료) → 2b1 실제 대상 조회(E1909 완료) → 2a2/2b2 물리 허브·문맥 취소·폴링(E1910 완료, 묶음 B 소비) → 2c 모바일 기본 동작(E1911 완료) → 3a 기존 회귀·기준선(E1912 완료) → 3b1 사제·거주 구역(E1913 완료) → 3b2a 예산·생산 항목(E1914 완료) → 3b2b Chat Helper·입력 회귀(E1915 완료) → 3b2c1 유닛·제네레이터·다리(E1917 완료) → 3b2c2a 신전·워크샾·간헐천(E1918 완료) → 3b2c2b1 제단·비석(E1919 완료) → 3b2c2b2a 에지 팜(E1920 완료) → 3b2c2b2b 스톰 크리스탈(E1921 완료). 남은 판정 필요1행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
    2. **Electron 순서:** EL-LPRC-1 `options.cfg` 교차 호환(E1922), EL-LPRC-2a1 직접 큐(E1923)·2a2 실제 편집 창(E1924) 완료. EL-LPRC-2b 메타맵은 선행(EL-9d3a·WB/EL-CP1456-1)이 남아 아래 2-4 메타 장면 때 닫는다. WB-LPRC-4는 D11 보류를 유지한다.
    3. **정기 회귀:** Electron E2010·Node26 E2011·Node22 E2011. 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
 2. **재개 순서 — `EL-9e3c1i3a2d2` 동일 조건 CPP·예측 지형 비교부터 이어 하기(위 1 뒤).** 선행 제품 배선·Native 건설/Carrier와 두 Client 초기 관측 및 세 Client 선출·부분 보존을 마쳤다.
-   1. **정기 회귀:** Electron E2010(3,243/3,243)·웹 Node26 E2007 및 Node22 E2003(각 7,333/7,333) 완료. 다음은 Electron E2013·Node26 E2011·Node22 E2011이다(0.1 표).
+   1. **정기 회귀:** Electron E2010(3,243/3,243)·웹 Node26 및 Node22 E2011(각 7,334/7,334) 완료. 다음은 Electron E2013·Node26 E2015·Node22 E2019다(0.1 표).
    2. `EL-9e3c1i` 전체 복원 — i1(E1901)·i2(E1902)·i3a1(E1903)·i3a2a(E1904)·i3a2b1(E1905)·i3a2b2a(E1925~E1926)·b2b1(E1927)·b2b2a(E1928)·b2b2b1(E1929)·b2b2b2(E1930)·b3a1(E1931)·b3a2a(E1932)·b3a2b1(E1933)·b3a2b2a(E1934)·b3a2b2b1(E1935)·b3a2b2b2a(E1936)·b3a2b2b2b(E1937)·b3a3a(E1938)·b3a3b1(E1939)·b3a3b2a(E1940)·b3a4a(E1941)·b3a4b(E1942)·b3a4c1(E1943)·b3a4c2a(E1944)·b3a4c2b(E1945)·b3a4c3a(E1946)·b3a4c3b(E1947)·b3a4c3c1(E1948)·b3a4c3c2a(E1949)·b3a4c3c2b(E1950)·b3a4c3c3a(E1951)·b3a4c3c3b(E1952)·b3a4c3c3c1(E1953)·b3a4c3c3c2(E1954)·b3a4c3c3c3a(E1955)·b3a4c3c3c3b(E1956) 완료. b3a3b2b1(E1957)·b3a3b2b2a(E1958)·b3a3b2b2b1(E1959)·b3a3b2b2b2(E1960)·b3a3b2b2b3a(E1961)·b3a3b2b2b3b1(E1962)·b3a3b2b2b3b2a(E1963)·b3a3b2b2b3b2b1(E1964)·b3a3b2b2b3b2b2(E1965) 완료. b3a3b2b3a 실제 Session 자동 대여(E1966) 완료. b3a3b2b3b1 진단 현재 조회(E1967) 완료. b3a3b2b3b2 실제 세션 재대여(E1968) 완료. b3a3b2b3c·b3b 제품 선행 guard(E1969) 완료. b3a4d1 Session 배치 장기 본체 결선(E1970) 완료. b3a4d2 Session 너겟 보충·무작위 배치(E1971) 완료. i3a2c1 Carrier 15F 장기 수신기(E1972) 완료. i3a2c2 Session 본문(E1973) 완료. i3a2c3a 제품 공장(E1974) 완료. i3a2c3b Session 대여·guard·배송(E1975) 완료. i3a2d1 두 Client 초기 배치(E1976), i3a3a 초기 비교(E1977), i3a3b 선출·입장(E1978) 완료. 다음 i3a2d2 동일 조건 CPP 비교·세 Client 풀 차이 → i3a3c 세 Client 상태 보존 → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크·완료 기준은7.4절 같은 ID.
    3. `EL-9e3c2` 실제 개발/배포 두 창(a·b, Yes 복귀 EL-8b3a2b2c와 EL-9e2c3 두 앱 관측 포함).
    4. 메타 Source `EL-9e1c1b`(b1·b2)와 메타 장면 `EL-9d`(d1a→d1b→d1c→d2→d3). 메타 입력의 선행인 메타 기본 이름 [WB/EL-CP1456-1](#cpp-delta)을 함께 닫는다.
@@ -671,7 +671,7 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
 - **E1878 에너지 변경 판정 보완:** CP1460(`c079c3601`) 저장 후보는 E1876 이식을 재대조해 `RawAiDropActions` 행 base를 보완했다. CP1461(`bd0661f36`) 수집자 본섬 공급 검사는 이번 공유 구현과 함께 `RawAiCollectors` 행 base를 올렸다(각 웹②·EL②). `RawCampaignSession`의 두 에너지 결선도 ②로 기록했으나 CP1456 메타 기본 이름이 미완료여서 해당 행 base는 유지한다. CP1462 MOD 공개 SP는 WB-MODSP-1(E1880)에서 공유 호스트 사본(`www/modding/mod-game-host.js`)으로 반영·검증했다(CPP `ClientMods.cpp`·새 `ModStormPower.h`는 대응표 밖). CP1458·1459는 `cpppj/src` 변경이 없다.
 
 - [ ] **WB/EL-CP1456-1 메타 객체 기본 이름 결선.** CP1456 실제 TCP 메타맵에서 챌린지 링 우클릭이 전투 AI 전용 이름 장치 미설치로 종료됐다. 웹 공유 `raw-campaign-session-ai-actions.js::objectBaseName`에도 같은 `owner.objectNames` 관문이 있고 장치는 `raw-campaign-session-motion-runtime.js`의 전투 이동 설치 때만 생긴다. 웹에는 메타맵이 없지만 공유 기본 이름 API는 반영 대상이며, Electron `ClientMetaObjectInput.cpp` 대응은 todo라 EL-9d 자연 메타 입력 연결의 선행이다. 완료 기준: 같은 실제 Pool/TYPE·현재 언어/번역/설정 치환으로 전투 AI/Factory 레벨 없이 기본 이름을 조회하고 80BYTE 경계·현재 장치 변경/예외를 집중 검사한다. 기존 웹 이름 동작을 보존하고 웹/EL 판정·대응표를 갱신하며 실제 Electron 메타 우클릭 확인은 EL-9d에 남긴다. [CP 수정·검증](docs/exe/cpp-long-press-meta-1456-20261207.md)
-  - [ ] WB-CP1456-1a 공유 기본 이름 API — `objectBaseName`의 `owner.objectNames` 관문을 CP1456처럼 현재 `RawSquidName(pool, types, names)` 직접 대여로 바꾸고, 웹 `RawCampaignSession.cpp` 행을 ②로 판정해 base를 그때의 마지막 CPP 변경(2026-12-11 현재 CP1461 `bd0661f36`; CP1460·1461 에너지 결선은 E1876·E1878에서 ② 반영)으로 올린다. 완료 기준: 전투 AI/Factory 레벨 없는 조회·80BYTE 경계·장치 변경/예외 집중 검사와 기존 웹 이름 동작 보존.
+  - [x] WB-CP1456-1a 공유 기본 이름 API — 실제 Session 풀·현재 이름 장치를 전투 설치 전 조회하고 80BYTE 경계·장치 변경/예외와 기존 이름 경로를 검사했다. 웹·EL② 및 CP1461 base 반영(E2011; [근거](docs/webpj-meta-object-base-name-2011-20261212.md)).
   - [ ] EL-CP1456-1b 실제 메타 우클릭 — EL-9d3a(`ClientMetaObjectInput`) 이식 뒤 Electron 실제 메타 챌린지 링 우클릭을 확인한다. 완료 기준: 정상 메뉴·Client 종료0 기록.
 
 대응표 검사에서 행 base 이후 변경을 확인한다. ① 웹 영향 없음, ② 웹 재반영, ③ 해당 소비 단계에서 처리로 판정하고, 근거를 대응표와 단위 문서에 기록한다. **elecpj 신설 뒤로는 같은 행에 elecpj 판정을 따로 남긴다**: 웹에서 ①인 LAN·Edit 변경도 elecpj에는 반영 대상일 수 있으므로, elecpj 판정은 해당 EL 단계(LAN은 EL-9f, Edit은 EL-8)의 단위 문서에 적는다.
