@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { REPO_ROOT } from './helpers.mjs';
-import { readRows, put, floatToBits } from './raw-support.mjs';
+import { readRows, put, get, floatToBits } from './raw-support.mjs';
 import { SidPool } from '../www/core/sid-pool.js';
 import { SquidPostPopList } from '../www/core/squid-postpop-state.js';
 import { RawVortexPreDestroy } from '../www/core/raw-vortex-pre-destroy.js';
@@ -161,4 +161,16 @@ test('VortexPreDestroy: 음수로 읽히는 outpost count 는 반복하지 않�
     positive.outposts.entries = [30000, 61];
     positive.outposts.count = 2;
     assert.ok(throws(() => positive.body.preDestroy(50, 0)));
+});
+
+test('VortexPreDestroy: Player 조회기는 지연되며 Damageable 효과 뒤 현재 기록을 정리한다', () => {
+    const scene = new VortexScene(199, 0), old = scene.players, next = new Uint8Array(1620), hooks = scene.hooks();
+    put(next, 180 + 0x7c, 50); put(next, 180 + 0x80, 99); put(next, 180 + 0x84, 50); put(next, 180 + 0x88, 99);
+    let current = old, reads = 0;
+    hooks.damageablePre = () => { current = next; };
+    const body = new RawVortexPreDestroy(scene.pool, () => { reads += 1; return current; }, scene.temples, scene.residences, scene.outposts, () => scene.loading, hooks);
+    assert.equal(reads, 0); body.preDestroy(50, 0);
+    assert.deepEqual([get(next, 180 + 0x7c), get(next, 180 + 0x80), get(next, 180 + 0x84), get(next, 180 + 0x88)], [0, 0, 0, 0]);
+    assert.equal(get(old, 180 + 0x7c), 50); assert.ok(reads >= 8); assert.equal(body.records, next);
+    current = new Uint8Array(0); assert.throws(() => body.records, /현재9 Player 크기/);
 });

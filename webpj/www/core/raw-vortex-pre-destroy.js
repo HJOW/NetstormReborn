@@ -4,7 +4,7 @@
 //   → 공통 Damageable PreDestroy(damageablePre) → 로딩 깊이 0 이고 extra&9 가 없으면 생산 갱신 → 현재 소유자(+34)가 있으면 그 Player 의 신전 DWORD(+0x7c)가 이 SID 일 때 0 으로 쓰고 읽은 값을 복사본(+0x80)에 쓰며,
 //   두 번째 신전 DWORD(+0x84, 복사본 +0x88)도 같게 처리한다. 진입 extra 검사와 Damageable 이후 extra 검사는 서로 다른 현재 읽기이고, 소유자/좌표는 효과 뒤 위치마다 다시 읽는다.
 // 같은 원본 신전/섬/지역/공통 Damageable 의 실제 소비자(훅)는 선택 위치에서만 요구하며 앞선 원문 쓰기는 보존한 채 거부한다. 훅 = { islandNumber(x, y), islandExists(섬), islandTemple(섬), clearIslandTemple(섬),
-// islandOwner(섬, 소유자), regionOwnership(x, y), damageablePre(sid, flags), refreshProduction(), assertion(줄) } 이다. loading 은 현재 로딩 깊이(005c89b8)를 돌려주는 getter 이다. 이 모듈은 DOM 을 쓰지 않는다.
+// islandOwner(섬, 소유자), regionOwnership(x, y), damageablePre(sid, flags), refreshProduction(), assertion(줄) } 이다. Player는 고정 9기록 또는 현재 기록 getter이고 loading 은 현재 로딩 깊이(005c89b8)를 돌려주는 getter 이다. 이 모듈은 DOM 을 쓰지 않는다.
 // (2026-11-08 WB04-E80: 신전 PreDestroy 이식으로 추가)
 
 // 10.78 Player 한 칸 폭과 Player 수, 첫/둘째 신전 DWORD 위치(복사본은 +4)이다. (2026-11-08 WB04-E80)
@@ -54,9 +54,9 @@ export class RawVortexPreDestroy {
     #loading;
     #hooks;
 
-    // 같은 PATCH 풀/Player 9기록/로딩 getter 를 확인한다. (2026-11-08 WB04-E80)
+    // 같은 PATCH 풀/고정 Player 또는 현재 조회기/로딩 getter를 확인하며 조회기는 미리 호출하지 않는다.
     constructor(pool, players, temples, residences, outposts, loading, hooks) {
-        if (pool?.edition !== 'patch1078' || !(players instanceof Uint8Array) || players.length !== PLAYER_SLOTS * PLAYER_STRIDE || typeof loading !== 'function') {
+        if (pool?.edition !== 'patch1078' || (typeof players !== 'function' && (!(players instanceof Uint8Array) || players.length !== PLAYER_SLOTS * PLAYER_STRIDE)) || typeof loading !== 'function') {
             throw new TypeError('신전 삭제의 실제 PATCH/Player 저장소 오류');
         }
         this.#pool = pool;
@@ -66,6 +66,13 @@ export class RawVortexPreDestroy {
         this.#outposts = outposts;
         this.#loading = loading;
         this.#hooks = hooks ?? {};
+    }
+
+    // 각 선택 위치에서 현재 9 Player 기록을 조회하고 물리 크기를 확인한다.
+    get records() {
+        const current = typeof this.#players === 'function' ? this.#players() : this.#players;
+        if (!(current instanceof Uint8Array) || current.length !== PLAYER_SLOTS * PLAYER_STRIDE) throw new TypeError('신전 삭제의 실제 현재9 Player 크기 오류');
+        return current;
     }
 
     // 현재 raw 소유자의 해당 Player DWORD 주소이며 범위 밖은 호스트 오류이다. 소유자는 위치마다 다시 읽는다. (2026-11-08 WB04-E80)
@@ -109,16 +116,15 @@ export class RawVortexPreDestroy {
         need(hooks.damageablePre)(sid, flags >>> 0);
         if (this.#loading() === 0 && !(pool.slot(sid)[EXTRA] & 9)) need(hooks.refreshProduction)();
         if (pool.slot(sid)[OWNER] !== 0) {
-            const players = this.#players;
-            if (read(players, this.#field(sid, TEMPLE_FIRST)) === sid) {
-                put(players, this.#field(sid, TEMPLE_FIRST), 0);
-                const value = read(players, this.#field(sid, TEMPLE_FIRST));
-                put(players, this.#field(sid, TEMPLE_FIRST_COPY), value);
+            if (read(this.records, this.#field(sid, TEMPLE_FIRST)) === sid) {
+                put(this.records, this.#field(sid, TEMPLE_FIRST), 0);
+                const value = read(this.records, this.#field(sid, TEMPLE_FIRST));
+                put(this.records, this.#field(sid, TEMPLE_FIRST_COPY), value);
             }
-            if (read(players, this.#field(sid, TEMPLE_SECOND)) === sid) {
-                put(players, this.#field(sid, TEMPLE_SECOND), 0);
-                const value = read(players, this.#field(sid, TEMPLE_SECOND));
-                put(players, this.#field(sid, TEMPLE_SECOND_COPY), value);
+            if (read(this.records, this.#field(sid, TEMPLE_SECOND)) === sid) {
+                put(this.records, this.#field(sid, TEMPLE_SECOND), 0);
+                const value = read(this.records, this.#field(sid, TEMPLE_SECOND));
+                put(this.records, this.#field(sid, TEMPLE_SECOND_COPY), value);
             }
         }
     }
