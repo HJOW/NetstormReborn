@@ -148,6 +148,17 @@ test('Session Runtime: 주문 준비는 같은 현재 권한/소유자와 별도
     } finally { o.dispose(); }
 });
 
+// Native 정기는 장기 권한을 직접 읽지만 Session 검색·폭발·효과는 매번 현재 권한이 필요하다.
+test('Session Runtime: Native 주문 후단은 현재 서버 권한을 검색·효과에 전달한다', () => {
+    const o = scene(), storage = o.world.storage, original = storage.usesNativeTransmissionDevices;
+    try {
+        storage.usesNativeTransmissionDevices = () => true; const s = o.state; s.devastationRegularState.boss = 77; s.devastationRegularState.localOwner = 88;
+        s.assetState.writeBoss(true); o.runtimeModules.prepareDevastation(); assert.deepEqual([s.devastationTargetState.boss, s.devastationBlastState.boss, s.devastationEffectState.boss], [1, 1, 1]);
+        s.assetState.writeBoss(false); o.runtimeModules.prepareDevastation(); assert.deepEqual([s.devastationTargetState.boss, s.devastationBlastState.boss, s.devastationEffectState.boss], [0, 0, 0]);
+        assert.deepEqual([s.devastationRegularState.boss, s.devastationRegularState.localOwner], [77, 88]);
+    } finally { storage.usesNativeTransmissionDevices = original; o.dispose(); }
+});
+
 test('Session Runtime: 주문 검색은 준비 뒤 같은 출력 예약/용량/count를 실제 검색기 계약에 넘긴다', () => {
     const o = scene(); try { const h = o.worldHooks.bombRegular; const out = new Uint32Array(3); o.state.devastationRegularState.localOwner = 99; o.playerState.battleOwner = 6;
         assert.throws(() => h.targets(15100, out), /검색 몸체/); assert.equal(o.state.devastationRegularState.localOwner, 6);

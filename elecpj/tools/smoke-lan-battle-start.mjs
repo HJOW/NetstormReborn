@@ -24,10 +24,12 @@ const testProductionPlacement=process.env.NETSTORM_LAN_TEST_PRODUCTION_PLACEMENT
 const testProductionPeer=process.env.NETSTORM_LAN_TEST_PRODUCTION_PEER==='1'; // 양쪽 참가자가 각각 건설·생산·배치를 수행한다.
 const testLocalName=process.env.NETSTORM_LAN_TEST_LOCAL_NAME==='1'; // 두 실제 렌더러의 제한된 로컬 이름 IPC를 읽는다.
 const testSpell=process.env.NETSTORM_LAN_TEST_SPELL==='1'; // 시험용 주문 보유 상태 뒤 실제 사제 메뉴에서 시전한다.
+const testHealPatient=process.env.NETSTORM_LAN_TEST_HEAL_PATIENT==='1'; // 피해 상태를 시험 입력으로 준비한 아군 유닛의 치유 효과를 본다.
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
 if(testProductionPlacement&&!testProduction)throw new Error('생산물 배치 검사는 생산 검사가 필요합니다.');
 if(testProductionPeer&&!testProductionPlacement)throw new Error('피어 생산 검사는 생산물 배치 검사가 필요합니다.');
+if(testHealPatient&&!testSpell)throw new Error('치유 대상 검사는 주문 시전 검사가 필요합니다.');
 if(fs.existsSync(output))throw new Error('새 대기실 결과 폴더가 필요합니다.');fs.mkdirSync(output,{recursive:true});
 
 // OS에서 고른 실제 임시 포트를 반납한 뒤 제품 설정 입력으로 사용한다.
@@ -93,10 +95,19 @@ async function clickPriestMenuRow(page,token,index){
 }
 // 두 World의 사제 주문 보유·SP와 현재 치유 주문 객체만 조회한다.
 async function spellState(page,owner){return page.evaluate(owner=>{const app=window.netstorm,s=app._campaignWorld.session(),sid=s.findPriestParticipation(owner),wire=s.sharedConnectionTransport(),first=s.core().pool.layout.serverFirst;return{sid,content:s.priests().carrier.findContained(sid,1,116,0),sp:s.sp(owner),objects:s.world().objects().filter(({sid,object})=>sid>=first&&object.type===116).map(({sid,object})=>({sid,x:object.x,y:object.y,owner:object.owner})),packets:s.localConnectionPackets().slice(-40),runtimeActive:app._clientGameplay.runtimeCallActive(s),registrationActive:wire.connectionCallbackActive()};},owner);}
+// 같은 서버 SID의 현재 생존 객체와 체력을 읽는다.
+async function healPatientState(page,sid){return page.evaluate(sid=>{const s=window.netstorm._campaignWorld.session(),found=s.world().objects().find(entry=>entry.sid===sid);if(!found)return null;const raw=s.core().pool.slot(sid),view=new DataView(raw.buffer,raw.byteOffset,raw.byteLength);return{sid,owner:found.object.owner,x:found.object.x,y:found.object.y,hp:view.getUint32(26,true),maximum:s.hitPoints().maxHitPoints(sid)};},sid);}
 // 서버 사제에 시험용 치유 주문을 부착한 뒤 실제 우클릭 메뉴 입력과 양쪽 배송을 확인한다.
 async function castPreparedSpell(source,target,owner){
     await viewRemotePriest(source,owner);await viewRemotePriest(target,owner);await source.page.bringToFront();
     const before=await spellState(source.page,owner),remoteBefore=await spellState(target.page,owner);assert.equal(before.content,0,'시험 전 사제의 주문 부재');
+    let patient=null;
+    if(testHealPatient){
+        // 아군 골렘의 생성·소유권·피해 체력은 명시적인 시험 준비이며 상대에 대한 공격은 실행하지 않는다.
+        patient=await source.page.evaluate(({owner,priest})=>{const app=window.netstorm,s=app._campaignWorld.session(),w=s.world(),p=w.objects().find(entry=>entry.sid===priest).object,type=app._gameAssets.typeTable.find('sunWalker'),sid=w.create(type,0);w.setAssetOwner(sid,owner);const maximum=s.hitPoints().maxHitPoints(sid),hp=Math.max(1,Math.trunc(maximum/4)),raw=s.core().pool.allocated(sid);new DataView(raw.buffer,raw.byteOffset,raw.byteLength).setUint32(26,hp,true);w.pop(sid,p.x-1,p.y,0);return{sid,type,hp,maximum};},{owner,priest:before.sid});
+        try{await until(async()=>{const local=await healPatientState(source.page,patient.sid),remote=await healPatientState(target.page,patient.sid);return local?.hp===patient.hp&&remote?.hp===patient.hp;},20000,100);}catch(error){report.stages.push({name:'heal-patient-fixture-failure',app:source.name,owner,patient,local:await healPatientState(source.page,patient.sid),remote:await healPatientState(target.page,patient.sid)});throw error;}
+        report.stages.push({name:'heal-patient-fixture',app:source.name,owner,patient,local:await healPatientState(source.page,patient.sid),remote:await healPatientState(target.page,patient.sid)});
+    }
     // 시험 준비만 실제 Session 생성·부착기로 수행한다. 이후 시전 결과와 SP는 주입하지 않는다.
     const setup=await source.page.evaluate(sid=>{const app=window.netstorm,s=app._campaignWorld.session(),content=s.createContained(sid,116,0,1,0,0);return{content,cost:s.hitPoints().typeCostUnits(116)};},before.sid);report.stages.push({name:'spell-fixture',app:source.name,owner,before,remoteBefore,...setup});
     try{await until(async()=>Boolean((await spellState(target.page,owner)).content),20000,100);}catch(error){report.stages.push({name:'spell-fixture-delivery-failure',app:source.name,owner,current:await spellState(source.page,owner),remote:await spellState(target.page,owner)});throw error;}
@@ -108,7 +119,14 @@ async function castPreparedSpell(source,target,owner){
     try{await until(async()=>{const local=await spellState(source.page,owner),remote=await spellState(target.page,owner);if(local.objects.length&&!seen.local.length)seen.local=local.objects;if(remote.objects.length&&!seen.remote.length)seen.remote=remote.objects;return local.sp===before.sp-setup.cost&&remote.sp===before.sp-setup.cost&&seen.local.length&&seen.remote.length;},10000,75);}
     catch(error){report.stages.push({name:'spell-cast-failure',app:source.name,owner,setup,seen,current:await spellState(source.page,owner),remote:await spellState(target.page,owner)});throw error;}
     assert.ok(seen.local.some(local=>seen.remote.some(remote=>remote.sid===local.sid&&remote.x===local.x&&remote.y===local.y)),'양쪽 실제 서버 주문 SID·위치');
-    const after=await spellState(source.page,owner),remoteAfter=await spellState(target.page,owner);assert.equal(after.runtimeActive,false,'호스트 Runtime pin 반납');assert.equal(remoteAfter.runtimeActive,false,'피어 Runtime pin 반납');report.stages.push({name:'spell-cast-delivered',app:source.name,owner,setup,seen,after,remoteAfter});await source.page.screenshot({path:path.join(source.directory,'spell-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-spell-after.png')});
+    const after=await spellState(source.page,owner),remoteAfter=await spellState(target.page,owner);assert.equal(after.runtimeActive,false,'호스트 Runtime pin 반납');assert.equal(remoteAfter.runtimeActive,false,'피어 Runtime pin 반납');report.stages.push({name:'spell-cast-delivered',app:source.name,owner,setup,seen,after,remoteAfter});
+    if(patient){
+        const expected=Math.trunc((patient.hp+patient.maximum)/2);
+        // 실제 주문 정기 효과를 기다리며 두 World의 같은 유닛 체력을 직접 비교한다.
+        try{await until(async()=>{const local=await healPatientState(source.page,patient.sid),remote=await healPatientState(target.page,patient.sid);return local?.hp===expected&&remote?.hp===expected;},60000,100);}catch(error){report.stages.push({name:'heal-effect-failure',app:source.name,owner,patient,expected,local:await healPatientState(source.page,patient.sid),remote:await healPatientState(target.page,patient.sid)});throw error;}
+        report.stages.push({name:'heal-effect-complete',app:source.name,owner,patient,expected,local:await healPatientState(source.page,patient.sid),remote:await healPatientState(target.page,patient.sid)});
+    }
+    await source.page.screenshot({path:path.join(source.directory,'spell-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-spell-after.png')});
 }
 // 현재 생산 패널의 실제 Form 종류·대기 비트를 읽으며 새 재고를 만들지 않는다.
 async function productionStock(page,type){return page.evaluate((type)=>{const app=window.netstorm,root=app._clientGump,panel=root.node(app._campaignProduction.ui.node().teleport),pool=app._campaignWorld.session().core().pool,result=[];
