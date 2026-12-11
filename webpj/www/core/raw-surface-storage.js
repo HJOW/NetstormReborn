@@ -561,7 +561,7 @@ export class RawSurfaceStorage {
         if (!this.usesNativeTransmissionDevices() || !(this.#source instanceof GameAssets)) throw new TypeError('Native 배치 자산의 실제 장기 Source 누락');
         if (!this.#placementAssets) {
             const assets = new PriestPlacementAssets(this.#source.typeTable, this.#source.shapes, this.#source.loadedTypeRecords);
-            assets.geometry.decoderDiagnostics = { checking: this.checking(), assertion: (expression, file, line) => this.assertDisplay(expression, file, line) };
+            assets.geometry.decoderDiagnostics = { checking: () => this.checking(), assertion: (expression, file, line) => this.assertDisplay(expression, file, line) };
             this.#placementAssets = assets;
         }
         return this.#placementAssets;
@@ -3623,7 +3623,6 @@ export class RawSurfaceStorage {
     // 이미 구성한 장기 실행기들이 바뀐 현재 checking/진단을 다시 읽게 한다. (2026-12-07 WB04-E1818)
     #refreshChecking() {
         this.#rewardState.debugAsserts = () => this.checking();
-        if (this.#placementAssets) this.#placementAssets.geometry.decoderDiagnostics.checking = this.checking();
         const assertion = (expression, file, line) => this.assertDisplay(expression, file, line);
         if (this.#graphRuntime) this.#graphRuntime.bindDiagnostics({ checking: () => this.checking(), assertion });
         if (this.#building) this.#building.bindNotifyDiagnostics(() => this.checking(), assertion);

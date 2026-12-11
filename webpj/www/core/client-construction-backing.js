@@ -1,5 +1,6 @@
 // 장기 건설 본체가 빌리는 Client 게임·SP·Player·옵션 owner의 정체성을 보관한다.
 // 사용: const backing = new ClientConstructionBacking(gameplay); backing.bind(sp, players, gameplay.battleOptionsOwner()); backing.owners().
+import { BRIDGE_CRACK_LIFE } from './bridge-decay.js';
 import { ClientGameplayGlobals } from './client-gameplay-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
@@ -52,6 +53,45 @@ export function bindClientConstructionPatterns(storage, gameplay, state) {
     state.request.sharedDisplaceGenus = () => aux.constructionDisplaceGenus;
     state.request.sharedIslandType = () => storage.links.islandType; state.request.sharedNoIslandType = () => storage.links.noIslandType;
     CONSTRUCTION_PATTERN_BINDINGS.set(state, { storage, gameplay });
+}
+
+// 값형 fallback의 쓰기는 보존하되 공유 전역을 결합한 동안에는 원문처럼 현재 owner를 읽는다.
+function borrowConstructionRead(target, key, read) {
+    let local = target[key];
+    Object.defineProperty(target, key, { enumerable: true, configurable: true, get() { return read(); }, set(value) { local = value; } });
+    return () => local;
+}
+
+// 같은 Native 장기 Client의 권한·타입·이력·진단을 건설 상태에 연결한다. 기록기와 Runtime은 별도 결선이다.
+export function bindClientConstructionGlobals(storage, gameplay, state) {
+    if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices() || !(gameplay instanceof ClientGameplayGlobals)
+        || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux() || !(state instanceof RawCampaignConstructionState)) {
+        throw new TypeError('장기 건설 전역의 같은 실제 Client owner 필요');
+    }
+    const previous = CONSTRUCTION_PATTERN_BINDINGS.get(state);
+    if (previous && (previous.storage !== storage || previous.gameplay !== gameplay)) throw new Error('장기 건설 전역의 다른 owner 재결합 금지');
+    const metadata = storage.placementAssets; // 이미 로딩한 같은 Source의 진단만 선택한다.
+    bindClientConstructionPatterns(storage, gameplay, state);
+    const aux = storage.gameAux, authority = storage.authority;
+    const boss = () => authority.boss, server = () => authority.server, localPlayer = () => gameplay.player.battleOwner;
+    const bridge = () => storage.links.bridgeType, noIsland = () => storage.links.noIslandType;
+    state.place.sharedAuthority = state.clear.sharedAuthority = state.notice.sharedAuthority = state.geyser.sharedBoss = boss;
+    state.place.sharedServer = server; state.place.sharedLocalPlayer = state.notice.sharedLocalPlayer = localPlayer;
+    state.place.sharedPlayerKnown = () => gameplay.player.playerKnown;
+    state.place.sharedBridgeType = state.clear.sharedBridgeType = bridge;
+    state.place.sharedNoIslandType = state.geyser.sharedNoIslandType = noIsland;
+    state.place.sharedNuggetType = () => aux.nuggetType; state.place.sharedBridgeLife = () => BRIDGE_CRACK_LIFE;
+    state.place.chargeBlockedRead = state.command.chargeBlockedRead = () => gameplay.world.missionPost;
+    borrowConstructionRead(state.command, 'blocked', () => aux.constructionBlocked);
+    borrowConstructionRead(state.command, 'localPlayer', localPlayer);
+    state.confirm.sharedFullDeck = () => gameplay.fullDeck().value;
+    state.notice.sharedDaisType = () => aux.daisType; state.notice.sharedPriestType = () => aux.priestType;
+    state.notice.sharedHistory = gameplay.camera().constructionHistory();
+    state.geyser.sharedFort = () => storage.ownerMode.fort; state.geyser.sharedGeyserType = () => aux.geyserType;
+    state.geyser.sharedEmptyGeyserType = () => aux.emptyGeyserType; state.geyser.sharedIsleType = () => aux.terrainType;
+    state.geyser.sharedFirstQuantity = () => aux.firstLocalGeyserQuantity; state.geyser.sharedLastQuantity = () => aux.lastLocalGeyserQuantity;
+    // 네 decoder가 실제 같은 장기 Canon 진단을 빌린다.
+    for (const target of [state.request, state.confirm, state.place, state.clear]) target.decoderDiagnostics = metadata.geometry.decoderDiagnostics;
 }
 
 // CPP ClientConstructionGlobals의 장기 Client 장치 집합이다. 현재 선택한 함수는 재결합/반납 중에도 그 호출에서 유지한다.
@@ -112,7 +152,7 @@ export class ClientConstructionBodyOwner {
             || !gameplayEffects || typeof gameplayEffects !== 'object') {
             throw new TypeError('장기 건설 본체의 같은 실제 Client 물리/상태/장치 필요');
         }
-        bindClientConstructionPatterns(storage, gameplay, state);
+        bindClientConstructionGlobals(storage, gameplay, state);
         this.#storage = storage; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = bounds;
         this.#devices = devices; this.#gameplayEffects = gameplayEffects;
     }

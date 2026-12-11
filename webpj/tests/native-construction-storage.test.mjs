@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { GameAssets } from '../www/assets/game-assets.js';
+import { CanonDecoder } from '../www/assets/territory.js';
 import { CampaignSessionAssets } from '../www/core/raw-campaign-session-owners.js';
 import { RawCampaignConstructionBindings, RawCampaignConstructionState, bindConstructionCore, bindConstructionRuntime, makePlayerGeyserBoundsState } from '../www/core/raw-campaign-construction-bindings.js';
 import { RawSurfaceStorage } from '../www/core/raw-surface-storage.js';
@@ -11,7 +12,7 @@ import { FortSerializationGlobals } from '../www/core/fort-serialization-globals
 import { ScrambledSpStore } from '../www/core/sp-store.js';
 import { GameRandom } from '../www/core/random.js';
 import { ClientPlayerRecords } from '../www/core/client-player-records.js';
-import { ClientConstructionBodyOwner, ClientConstructionDevices, bindClientConstructionPatterns } from '../www/core/client-construction-backing.js';
+import { ClientConstructionBodyOwner, ClientConstructionDevices, bindClientConstructionPatterns, bindClientConstructionGlobals } from '../www/core/client-construction-backing.js';
 import { Netstorm } from '../www/netstorm.js';
 import { buildProductNativeClientDevices } from '../www/core/product-native-client-devices.js';
 import { realCaptureAssets } from './capture-assets-support.mjs';
@@ -43,9 +44,9 @@ test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는
     const metadata = s.placementAssets;
     assert.equal(s.placementAssets, metadata);
     assert.deepEqual(metadata.frames[122].frames, game.typeTable.definitions[52].clusters.map(cluster => cluster.code));
-    assert.equal(metadata.geometry.decoderDiagnostics.checking, 3);
+    assert.equal(metadata.geometry.decoderDiagnostics.checking(), 3);
     checking = 7; s.bindChecking(() => checking);
-    assert.equal(metadata.geometry.decoderDiagnostics.checking, 7);
+    assert.equal(metadata.geometry.decoderDiagnostics.checking(), 7);
     metadata.geometry.decoderDiagnostics.assertion('current', 'file', 23);
     assert.deepEqual(reports, [['current', 'file', 23]]);
     assert.deepEqual([s.borrowed, s.generation], [false, 0]);
@@ -57,6 +58,19 @@ test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는
     assert.throws(() => typed.placementAssets, /Source/);
     assert.throws(() => bindConstructionCore(typed), /Native/);
     assert.throws(() => bindConstructionRuntime(typed), /Native/);
+});
+
+test('Native Canon 진단은 같은 현재 checking과 실제 진단 장치를 decoder에서 읽는다', () => {
+    const s = storage(), reports = []; let checking = 0;
+    s.bindChecking(() => checking); s.bindDisplayDiagnostics({ value: '' }, (...args) => reports.push(args));
+    const diagnostics = s.placementAssets.geometry.decoderDiagnostics;
+    const codes = [{ side: 65, variant: 80, number: 1, flags: 0x20 }];
+    const pattern = { first: 1, width: 2, height: 1, sides: 'AA', variations: '11', labels: 'ab' };
+    const decoder = new CanonDecoder(codes, pattern, 0, 20, 30, null, diagnostics);
+    assert.ok(decoder.valid); assert.equal(reports.length, 0);
+    checking = 1; decoder.advance(); assert.ok(decoder.valid); assert.equal(reports.length, 1);
+    assert.deepEqual(reports[0], ['frame == EMPTY_FRAME || !(typeStruct->frameInfo[frame].flags & FF_CRACKED)', '\\Ns\\O\\Canondecoder.cpp', 0x325]);
+    s.bindChecking(() => 0); assert.equal(s.placementAssets.geometry.decoderDiagnostics, diagnostics); assert.equal(diagnostics.checking(), 0);
 });
 
 test('Native 건설 본체는 World·Player 전에 구성되고 World 반납 뒤 같은 실제 받침을 확정한다', () => {
@@ -109,6 +123,26 @@ test('Native 건설 패턴은 실제 Client 장기 TYPE과 요청 전역을 현�
     assert.equal(app._clientPlayers.base(), 0); assert.deepEqual([s.borrowed, s.generation], [false, 0]); assert.deepEqual(s.pool.bytes(), before);
 });
 
+test('Native 건설 전역은 같은 Client의 권한·배치·이력·간헐천·진단을 공유한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false); app._clientPlayers = new ClientPlayerRecords();
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), state = new RawCampaignConstructionState(), aux = gameplay.gameAux();
+    bindClientConstructionGlobals(s, gameplay, state); bindClientConstructionGlobals(s, gameplay, state);
+    s.authority.boss = false; s.authority.server = false; gameplay.player.battleOwner = 3; gameplay.player.playerKnown = 2; gameplay.world.missionPost = true;
+    gameplay.fullDeck().value = 1; aux.constructionBlocked = 7; aux.nuggetType = 153; aux.daisType = 164; aux.priestType = 159;
+    aux.geyserType = 121; aux.emptyGeyserType = 83; aux.terrainType = 96; aux.firstLocalGeyserQuantity = 6; aux.lastLocalGeyserQuantity = 7; s.ownerMode.fort = true;
+    assert.equal(state.place.authorityNow(), false); assert.equal(state.clear.authorityNow(), false); assert.equal(state.notice.authorityNow(), false); assert.equal(state.geyser.readBoss(), false);
+    assert.equal(state.place.serverNow(), false); assert.equal(state.place.localPlayerNow(), 3); assert.equal(state.notice.localPlayerNow(), 3);
+    assert.equal(state.place.battleShownNow(), true); assert.equal(state.place.chargeBlockedRead(), true); assert.equal(state.command.chargeBlockedRead(), true);
+    assert.deepEqual([state.command.blocked, state.command.localPlayer, state.place.nuggetTypeNow(), state.place.bridgeLifeNow()], [7, 3, 153, 5]);
+    state.command.blocked = 99; state.command.localPlayer = 8; assert.deepEqual([aux.constructionBlocked, gameplay.player.battleOwner, state.command.blocked, state.command.localPlayer], [7, 3, 7, 3]);
+    assert.equal(state.confirm.skipBuilderCheckNow(), true); assert.deepEqual([state.notice.daisTypeNow(), state.notice.priestTypeNow()], [164, 159]);
+    assert.equal(state.notice.sharedHistory, gameplay.camera().constructionHistory()); state.notice.setHistoryCounter(23); assert.equal(gameplay.camera().constructionHistory().index, 23);
+    assert.deepEqual([state.geyser.readFort(), state.geyser.readGeyserType(), state.geyser.readEmptyGeyserType(), state.geyser.readIsleType(), state.geyser.readFirstQuantity(), state.geyser.readLastQuantity()], [true, 121, 83, 96, 6, 7]);
+    for (const target of [state.request, state.confirm, state.place, state.clear]) assert.equal(target.decoderDiagnostics, s.placementAssets.geometry.decoderDiagnostics);
+    const other = storage(game, forbidden, app._clientSp.store(), gameplay); assert.throws(() => bindClientConstructionGlobals(other, gameplay, state), /다른 owner/);
+    assert.equal(state.place.sharedAuthority(), false); assert.equal(app._clientPlayers.base(), 0); assert.deepEqual([s.borrowed, s.generation], [false, 0]);
+});
+
 test('Native 장기 본체 소유자는 World·Player 전 한번 생성하고 반납 뒤 같은 실제 본체를 쓴다', () => {
     const app = new Netstorm(); app._initializeClientRuntime(false);
     app._clientPlayers = new ClientPlayerRecords();
@@ -126,21 +160,21 @@ test('Native 장기 본체 소유자는 World·Player 전 한번 생성하고 �
     assert.throws(() => owner.currentBody(), /미구성/);
     assert.throws(() => owner.body(sp, players, options), /장치 미연결/);
     devices.bind(effects);
-    state.place.noIslandType = 156; // 구성 실패 후에도 본체를 공개하지 않으며 같은 backing을 재시도한다.
+    state.confirm.patternTypesRead = () => [107, 82, 94, 156, 131, 129, 140, 142]; // 구성 실패 후에도 본체를 공개하지 않는다.
     assert.throws(() => owner.body(sp, players, options), /현재 전역 불일치/);
     assert.throws(() => owner.currentBody(), /미구성/);
-    state.place.noIslandType = 157;
+    bindClientConstructionGlobals(s, gameplay, state); // 같은 실제 전역으로 재결합한 뒤 재시도한다.
     const body = owner.body(sp, players, options);
     assert.equal(owner.currentBody(), body); assert.equal(owner.body(sp, players, options), body);
     assert.throws(() => owner.body(sp, new ClientPlayerRecords(), options), /다른 owner/);
     assert.throws(() => owner.body(sp, players, new Uint8Array(87)), /같은 실제 owner/);
     assert.equal(players.base(), 0); assert.deepEqual([s.borrowed, s.generation], [false, 0]); assert.deepEqual(s.pool.bytes(), before);
-    state.notice.historyCounter = 17;
+    state.notice.setHistoryCounter(17);
     const random = new GameRandom(123); body.populateGeysers(0, random, {}, {}); assert.equal(random.state, 123);
     const links = Object.assign(new BridgeConnectState(), { bridgeType: 82, islandType: 94, stalagType: 95, connectorType: 155, noIslandType: 157 });
     const world = new RawSurfaceWorld(s.types, s.frames, s.shapes, links, 97, { storage: s }); world.dispose();
     world.create = forbidden; world.pop = forbidden; world.destroy = forbidden;
-    assert.equal(owner.body(sp, players, options), body); assert.equal(state.notice.historyCounter, 17); assert.equal(body.pool, s.pool);
+    assert.equal(owner.body(sp, players, options), body); assert.equal(state.notice.historyCounterNow(), 17); assert.equal(body.pool, s.pool);
     assert.equal(body.confirmSupport({ type: 157, x: 100, y: 100, player: 0, argument: 0, direction: 0, flags: 0, timeLow: 0, timeHigh: 0, quality: 0 }), true);
     assert.deepEqual([body.lastPacket().length, body.lastPacket()[1], body.lastPacket()[26]], [45, 0x3f, 9]);
     assert.equal(packets.length, 1); assert.ok(refreshes > 0); assert.equal(players.base(), 0); assert.equal(s.borrowed, false);
