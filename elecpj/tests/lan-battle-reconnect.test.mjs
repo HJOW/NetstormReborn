@@ -180,7 +180,7 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         const terrainCaches = survivors.map(side => side.app._clientGameplay.terrainStamp().variants); // 각 실제 Client의 장기99개 프레임 캐시다.
         for (const cache of terrainCaches) assert.ok(cache instanceof Int32Array && cache.length === 99); // 생성된 실제 캐시만 비교한다.
         const terrainValues = terrainCaches.map(cache => cache.slice()); // 재생성 뒤 동일 내용인지 확인할 사본이다.
-        const sent = [], received = [], beginSeeds = []; let watchedSession = null; // 실제 동기화 writer와 배송의 완료만 기록한다.
+        const sent = [], received = [], beginSeeds = [], residences = []; let watchedSession = null; // 실제 동기화 writer와 배송의 완료만 기록한다.
         const surface = oldPeerWorld.session().world(), sync = surface.synchronizePeer.bind(surface);
         surface.synchronizePeer = owner => { // 같은 writer가 반환한 압축 객체 SID를 원래 순서대로 보관한다.
             const writer = surface.storage.transmission, write = writer.write.bind(writer), ids = [];
@@ -191,7 +191,15 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         const watch = session => { // 새 실제 Session의 압축 객체 본문이 정상 반환된 경우만 기록한다.
             if (session === watchedSession) return;
             watchedSession = session; const receive = session.receiveFixedGameplayPacket.bind(session);
-            session.receiveFixedGameplayPacket = (entry, packet) => { const result = receive(entry, packet); if (entry === 0x00434080) received.push(new DataView(packet.buffer, packet.byteOffset, packet.byteLength).getUint16(4, true)); return result; };
+            session.receiveFixedGameplayPacket = (entry, packet) => { // 압축 객체의 생성 전후를 읽고 원래 수신 본문을 그대로 실행한다.
+                const compressed = entry === 0x00434080, sid = compressed ? new DataView(packet.buffer, packet.byteOffset, packet.byteLength).getUint16(4, true) : 0;
+                const before = compressed ? session.core().pool.slot(sid)[11] : 0, result = receive(entry, packet);
+                if (compressed) {
+                    received.push(sid); const raw = session.core().pool.slot(sid); // 실제 정상 배송 직후 같은 물리를 읽는다.
+                    if (raw[10] === 89 && (before & 1)) { const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); residences.push({ sid, frame: view.getInt32(36, true), nibble: raw[12] & 15, base: view.getInt32(42, true), saved: remote.app._clientLocal.savedGame().value }); }
+                }
+                return result;
+            };
             const login = session.receiveFixedLoginPacket.bind(session); // 실제 LoginBegin의 패킷과 원본 본문을 그대로 쓴다.
             session.receiveFixedLoginPacket = (entry, sender, connection, packet) => { const result = login(entry, sender, connection, packet); if (entry === 0x004b3b40) beginSeeds.push(new DataView(packet.buffer, packet.byteOffset, packet.byteLength).getUint32(30, true)); return result; };
         };
@@ -230,6 +238,11 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         }
         assert.deepEqual(sent.map(item => item.owner), [remote.app._clientGameplay.player.battleOwner]);
         assert.ok(sent[0].ids.length > 0); assert.deepEqual(received, sent[0].ids); // writer와 실제 정상 배송의 SID 및 순서가 모두 같아야 한다.
+        assert.ok(residences.length > 0); // 실제 새로 생성된 거주 구역이 저장 게임 경로를 거친다.
+        for (const item of residences) { // C++ RawAssetPostPop::Residence의 현재 frame·주민 nibble 계산과 비교한다.
+            assert.equal(item.saved, true); const value = Math.trunc(item.frame / 2) * 2 + item.nibble, group = value < 6 ? 0 : value < 12 ? 1 : value < 18 ? 2 : 3;
+            assert.equal(item.base, value - group * 6, '거주 구역 SID ' + item.sid);
+        }
 
         const active = []; // 종료 전 실제 listener가 점유한 포트가 있는지 확인한다.
         for (const port of ports) { const result = await probeTcpPort(port); active.push(result); if (!result.open) assert.equal(result.error, 10048); }
