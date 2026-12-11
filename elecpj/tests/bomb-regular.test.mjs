@@ -14,6 +14,7 @@ import { ContainedFinderState } from '../../webpj/www/core/raw-contained-finder.
 import { ClientRandomGlobals } from '../../webpj/www/core/random.js';
 import { ClientSpGlobals } from '../../webpj/www/core/client-sp-globals.js';
 import { BRIDGE_LIFECYCLE_EFFECT } from '../../webpj/www/core/bridge-lifecycle.js';
+import { createRuntimePin } from '../../webpj/www/core/runtime-pin.js';
 
 // 새 CPP 관측 파일만 읽고 기존 fixture는 덮어쓰지 않는다. 장면 구성은 asset-deletion.test.mjs와 같은 규약이며 E1820에서 복제했고 E1824~E1828이 같은 장면을 재사용한다.
 const file = new URL('./fixtures/bomb-regular-cpp-20261208.tsv', import.meta.url);
@@ -200,6 +201,23 @@ test('CPP 주문 Regular fixture는 실제 SHA-256과 16개 VT를 보존한다',
     assert.equal(createHash('sha256').update(bytes).digest('hex'), metadata.sha256);
     assert.equal(rows.length, metadata.rows);
     assert.deepEqual([...new Set(rows.map(row => Number(row[1])))].sort((a, b) => a - b), [0x503188, 0x5026a0, 0x502778, 0x502840, 0x502908, 0x502b70, 0x5029d0, 0x502aa8, 0x5030c0, 0x502448, 0x502370, 0x502510, 0x5025d8, 0x502e68, 0x502f30, 0x502ff8].sort((a, b) => a - b));
+});
+
+// 실제 시전 플레어 후단은 성공·예외·본문 누락 모두에서 Runtime 보유를 반납해야 한다.
+test('장기 주문 Regular는 시전 플레어 Runtime pin을 모든 복귀에서 반납한다', () => {
+    const row = rows.find(value => decode(value[8]).includes('notice:')); assert.ok(row);
+    // 각 경로는 같은 CPP 시전 입력과 새 실제 장기 Host를 사용한다.
+    for (const mode of ['success', 'throw', 'missing']) {
+        const s = scene('full'), owner = s.storage; let held = 0;
+        try {
+            const runtime = { pin: () => { held += 1; return createRuntimePin({}, () => { held -= 1; }); } };
+            if (mode !== 'missing') runtime.notice = () => { if (mode === 'throw') throw new Error('notice boom'); };
+            owner.bindBombRuntime(runtime); const parent = owner.pool.allocate(2), raw = owner.pool.allocated(parent), table = Number(row[1]);
+            raw.fill(0); put(raw, 0, table); raw[10] = typeFor(owner, table); put(raw, 14, bits(100)); put(raw, 18, bits(100)); owner.types[raw[10]].flags2 |= 0x404200;
+            const process = owner.processes.host.addRegular(parent, Number(row[3]), valueOf(Number(row[2]))); process.setInitialCount(Number(row[4])); applyPokes(s, parent, row[5]);
+            const error = capture(() => process.runFrame()); assert.equal(Boolean(error), mode !== 'success'); assert.equal(held, 0, `${mode} Runtime pin`); void runtime;
+        } finally { s.use?.release(); owner.dispose(); }
+    }
 });
 
 // CPP 공개 Regular.RunFrame과 같은 입력으로 현재 VT별 장기 본문·장치·Host 재예약·첫 실패를 검증한다.

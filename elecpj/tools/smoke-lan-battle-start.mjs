@@ -23,6 +23,7 @@ const testProduction=process.env.NETSTORM_LAN_TEST_PRODUCTION==='1'; // 신전·
 const testProductionPlacement=process.env.NETSTORM_LAN_TEST_PRODUCTION_PLACEMENT==='1'; // 생산 패널의 실제 항목을 지형에 배치한다.
 const testProductionPeer=process.env.NETSTORM_LAN_TEST_PRODUCTION_PEER==='1'; // 양쪽 참가자가 각각 건설·생산·배치를 수행한다.
 const testLocalName=process.env.NETSTORM_LAN_TEST_LOCAL_NAME==='1'; // 두 실제 렌더러의 제한된 로컬 이름 IPC를 읽는다.
+const testSpell=process.env.NETSTORM_LAN_TEST_SPELL==='1'; // 시험용 주문 보유 상태 뒤 실제 사제 메뉴에서 시전한다.
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
 if(testProductionPlacement&&!testProduction)throw new Error('생산물 배치 검사는 생산 검사가 필요합니다.');
@@ -89,6 +90,25 @@ async function clickPriestMenuRow(page,token,index){
     const point=await page.evaluate(({token,index})=>{const app=window.netstorm,root=app._clientGump,node=root.node(token),bounds=root.collection().bounds(token),rect=app.canvas.getBoundingClientRect();if(!node?.items?.[index])throw new Error('사제 건설 메뉴 행 없음');return{child:node.items[index].childId?root.createState().entries[node.items[index].childId]:0,x:rect.left+(bounds.left+8)*rect.width/app._layout.logicalWidth,y:rect.top+(bounds.top+node.offsets[index]+node.heights[index]/2)*rect.height/app._layout.logicalHeight};},{token,index});
     await page.mouse.move(point.x,point.y);await page.mouse.click(point.x,point.y,{delay:70});
     if(point.child)await page.waitForFunction(child=>{const node=window.netstorm._clientGump.node(child);return node&&(node.flags&1)&&!node.expanding;},point.child,{timeout:10000});return point.child;
+}
+// 두 World의 사제 주문 보유·SP와 현재 치유 주문 객체만 조회한다.
+async function spellState(page,owner){return page.evaluate(owner=>{const app=window.netstorm,s=app._campaignWorld.session(),sid=s.findPriestParticipation(owner),wire=s.sharedConnectionTransport(),first=s.core().pool.layout.serverFirst;return{sid,content:s.priests().carrier.findContained(sid,1,116,0),sp:s.sp(owner),objects:s.world().objects().filter(({sid,object})=>sid>=first&&object.type===116).map(({sid,object})=>({sid,x:object.x,y:object.y,owner:object.owner})),packets:s.localConnectionPackets().slice(-40),runtimeActive:app._clientGameplay.runtimeCallActive(s),registrationActive:wire.connectionCallbackActive()};},owner);}
+// 서버 사제에 시험용 치유 주문을 부착한 뒤 실제 우클릭 메뉴 입력과 양쪽 배송을 확인한다.
+async function castPreparedSpell(source,target,owner){
+    await viewRemotePriest(source,owner);await viewRemotePriest(target,owner);await source.page.bringToFront();
+    const before=await spellState(source.page,owner),remoteBefore=await spellState(target.page,owner);assert.equal(before.content,0,'시험 전 사제의 주문 부재');
+    // 시험 준비만 실제 Session 생성·부착기로 수행한다. 이후 시전 결과와 SP는 주입하지 않는다.
+    const setup=await source.page.evaluate(sid=>{const app=window.netstorm,s=app._campaignWorld.session(),content=s.createContained(sid,116,0,1,0,0);return{content,cost:s.hitPoints().typeCostUnits(116)};},before.sid);report.stages.push({name:'spell-fixture',app:source.name,owner,before,remoteBefore,...setup});
+    try{await until(async()=>Boolean((await spellState(target.page,owner)).content),20000,100);}catch(error){report.stages.push({name:'spell-fixture-delivery-failure',app:source.name,owner,current:await spellState(source.page,owner),remote:await spellState(target.page,owner)});throw error;}
+    const point=await source.page.evaluate(sid=>{const app=window.netstorm,world=app._campaignWorld,slot=world.session().core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),point=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true)),rect=app.canvas.getBoundingClientRect();for(let y=Math.max(0,Math.floor(point.y-48));y<Math.min(app._layout.logicalHeight,Math.ceil(point.y+16));y+=2)for(let x=Math.max(85,Math.floor(point.x-48));x<Math.min(app._layout.logicalWidth,Math.ceil(point.x+16));x+=2)if(world.pick(x,y,0)===sid)return{x:rect.left+x*rect.width/app._layout.logicalWidth,y:rect.top+y*rect.height/app._layout.logicalHeight};throw new Error('주문 사제의 실제 화면 적중 없음');},before.sid);
+    await source.page.mouse.click(point.x,point.y,{button:'right',delay:70});await source.page.waitForFunction(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next)if(root.node(token).command===26&&root.node(token).object===sid)return true;return false;},before.sid,{timeout:10000});
+    const row=await source.page.evaluate(sid=>{const root=window.netstorm._clientGump;for(let token=root.root().child;token;token=root.node(token).next){const node=root.node(token);if(node.command!==26||node.object!==sid)continue;for(let index=0;index<node.itemCount;index+=1)if(node.items[index].command===0x0300011a)return{token,index,flags:node.items[index].flags};}return null;},before.sid);assert.ok(row&&(row.flags&0x10000),'실제 사제 메뉴의 활성 Cast 행');await source.page.screenshot({path:path.join(source.directory,'spell-menu.png')});
+    await clickPriestMenuRow(source.page,row.token,row.index);const seen={local:[],remote:[]};
+    // 원래 프레임이 진행되는 동안 임시 주문 객체와 실제 SP를 별도로 관찰한다.
+    try{await until(async()=>{const local=await spellState(source.page,owner),remote=await spellState(target.page,owner);if(local.objects.length&&!seen.local.length)seen.local=local.objects;if(remote.objects.length&&!seen.remote.length)seen.remote=remote.objects;return local.sp===before.sp-setup.cost&&remote.sp===before.sp-setup.cost&&seen.local.length&&seen.remote.length;},10000,75);}
+    catch(error){report.stages.push({name:'spell-cast-failure',app:source.name,owner,setup,seen,current:await spellState(source.page,owner),remote:await spellState(target.page,owner)});throw error;}
+    assert.ok(seen.local.some(local=>seen.remote.some(remote=>remote.sid===local.sid&&remote.x===local.x&&remote.y===local.y)),'양쪽 실제 서버 주문 SID·위치');
+    const after=await spellState(source.page,owner),remoteAfter=await spellState(target.page,owner);assert.equal(after.runtimeActive,false,'호스트 Runtime pin 반납');assert.equal(remoteAfter.runtimeActive,false,'피어 Runtime pin 반납');report.stages.push({name:'spell-cast-delivered',app:source.name,owner,setup,seen,after,remoteAfter});await source.page.screenshot({path:path.join(source.directory,'spell-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-spell-after.png')});
 }
 // 현재 생산 패널의 실제 Form 종류·대기 비트를 읽으며 새 재고를 만들지 않는다.
 async function productionStock(page,type){return page.evaluate((type)=>{const app=window.netstorm,root=app._clientGump,panel=root.node(app._campaignProduction.ui.node().teleport),pool=app._campaignWorld.session().core().pool,result=[];
@@ -198,6 +218,7 @@ try{
     // 시각 동기화가 시작된 뒤에도 실제 프레임을 잠시 진행하고 두 World의 준비를 다시 확인한다.
     await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);
     assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'동기화 뒤 World 유지 실패: '+JSON.stringify(states));
+    if(testSpell)await castPreparedSpell(host,peer,states[0].owner);
     if(testLocalName){
         // Player 메뉴가 사용하는 실제 플랫폼 확장에서 localhost·자기 이름·없는 이름을 조회한다.
         for(const app of [host,peer]){const value=await app.page.evaluate(hostname=>{const app=window.netstorm,parse=(name)=>Array.from(app.platform.extensions.invoke('network.parsePlayerAddress',()=>{throw new Error('로컬 이름 확장 없음');},app,'tcp,'+name+':6800',0).subarray(0,8));return{localhost:parse('localhost'),hostname:parse(hostname),missing:parse('unknown-local-name-invalid')};},os.hostname());assert.deepEqual(value.localhost,[2,0,26,144,127,0,0,1]);assert.deepEqual(value.missing,[2,0,26,144,0,0,0,0]);assert.ok(value.hostname.slice(4).some(Boolean),'현재 PC의 로컬 IPv4');report.stages.push({name:'local-name',app:app.name,...value});}

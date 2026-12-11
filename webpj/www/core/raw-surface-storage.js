@@ -2771,9 +2771,11 @@ export class RawSurfaceStorage {
         if (typeof pin !== 'function') throw new Error('선택된 큰 후단의 실제 전체 Runtime pin 미연결');
         const owner = pin();
         if (!owner) throw new Error('선택된 큰 후단의 실제 전체 Runtime owner 반납');
-        const call = current[name];
-        if (typeof call !== 'function') throw new Error(missing.body);
-        return call(...args);
+        try {
+            const call = current[name];
+            if (typeof call !== 'function') throw new Error(missing.body);
+            return call(...args);
+        } finally { releaseRuntimePin(owner); } // 선택된 후단의 성공·예외와 본문 누락 모두 같은 대여를 반납한다.
     }
 
     // 주문 정기(41e6a0) 16VT 의 장기 본문을 처음 한 번 구성한다. 현재 권한은 같은 장기 권한, 로컬 소유자는 실제 PostPop 장치, TYPE 별 첫 프레임/시전 시간은 호출 시점의 현재 값이며,
