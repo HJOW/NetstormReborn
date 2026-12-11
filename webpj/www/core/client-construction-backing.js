@@ -5,14 +5,16 @@ import { ClientBuildReplayGlobals, currentBuildReplayIsLabel, notifyCurrentBuild
 import { ClientGameplayGlobals } from './client-gameplay-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
-import { createFortFinishOwnerState, rawIslandExists, rawIslandOwner } from './raw-island-runtime.js';
+import { createFortFinishOwnerState, rawIslandBounds, rawIslandExists, rawIslandOwner } from './raw-island-runtime.js';
 import { createCanonPlacementPipelineState, RawCanonPlacementPipeline } from './raw-canon-placement-pipeline.js';
 import { FortRandomPlacementState, RawFortRandomPlacement } from './raw-fort-random-placement.js';
+import { RawFortFinishOwner } from './raw-fort-finish-owner.js';
 import { GemRewardState } from './raw-gem-reward.js';
 import { PlayerPlacementAnchorState } from './raw-player-placement-anchor.js';
 import { RawSurfaceStorage } from './raw-surface-storage.js';
 import { ClientRandomGlobals } from './random.js';
 import { releaseRuntimePin } from './runtime-pin.js';
+import { placeBattleNuggets } from './raw-battle-nugget-placement.js';
 import { RawCampaignConstructionBindings, RawCampaignConstructionState, bindConstructionRuntime, makePlayerGeyserBoundsState } from './raw-campaign-construction-bindings.js';
 import { SquidPostPopList } from './squid-postpop-state.js';
 
@@ -377,6 +379,21 @@ export class ClientConstructionBodyOwner {
         };
         const single = new RawFortRandomPlacement(s.pool, s.hash, s.spots, s.types, s.frames, globalRandom.game, this.#randomPlacement, hooks);
         return single.place(random, request);
+    }
+
+    // 전투 너겟 보충은 현재 권한·시각·지역 seed와 같은 장기 단일 배치를 사용한다.
+    placeBattleNuggets(rectangle, quantity) {
+        const s = this.#storage, wallSeconds = this.#devices.effects().wallSeconds;
+        const finish = new RawFortFinishOwner(s.pool, s.types, s.sidLists.residences, this.#finishOwner, {
+            regionBounds: region => rawIslandBounds(s.islands, region, () => s.assertDisplay('exists( islandId )', '\\Ns\\O\\Islandlist.cpp', 0x2ba)),
+            wallSeconds, invalidType: () => { console.info('[29] AddRandom: Invalid Type'); },
+            place: (random, request) => this.placeRandomSingle(random, request),
+        });
+        placeBattleNuggets(rectangle, quantity, { single: () => this.#gameplay.world.missionPost, boss: () => s.authority.boss, buriedType: () => this.#gem.buriedType }, {
+            singleAssertion: () => s.assertDisplay('!inSingle', '\\Ns\\O\\Addrandom.cpp', 0xb4), wallSeconds,
+            regionZero: () => this.currentBody().playerBounds.regionRecord(0),
+            place: (random, area, region, count, type, force) => finish.placeRandom(random, area, region, count, type, force),
+        });
     }
 
     // 실제 현재 Session Runtime을 약하게 대여한다. 반납 핸들은 같은 대여만 닫는다.

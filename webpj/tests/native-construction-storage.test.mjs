@@ -140,6 +140,22 @@ test('Native 단일 난수 배치는 World 없이 같은 저장소의 배치·�
     assert.ok(second >= 5); assert.equal(s.pool.slot(second)[34], 4);
 });
 
+test('Native 전투 너겟 반복은 실제 시계 또는 지역 seed 뒤 같은 단일 배치를 호출한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const packets = [], gameplay = app._clientGameplay, s = storage(game, packet => packets.push(Uint8Array.from(packet)), app._clientSp.store(), gameplay);
+    const product = buildProductNativeClientDevices(app, s); s.bindPostPopDevices(product.postPop); s.bindResourceDevices(product.resource);
+    const devices = new ClientConstructionDevices(s); let clocks = 0;
+    devices.bind({ configInt: forbidden, wallSeconds: () => { clocks += 1; return 1234; }, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices);
+    owner.body(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner()); owner.bindRandom(app._clientRandom); owner.gemState().buriedType = 154;
+    gameplay.world.missionPost = false; gameplay.gameAux().missionSettings()[1] = 1; s.authority.boss = true;
+    s.spots[21 * 256 + 20] = 1; owner.placeBattleNuggets({ left: 20, top: 21, right: 20, bottom: 21 }, 1);
+    assert.equal(clocks, 1); const firstPackets = packets.length; assert.ok(firstPackets > 0);
+    s.authority.boss = false; s.spots[31 * 256 + 30] = 1;
+    owner.placeBattleNuggets({ left: 30, top: 31, right: 30, bottom: 31 }, 1);
+    assert.equal(clocks, 1); assert.ok(packets.length > firstPackets); assert.equal(s.borrowed, false);
+});
+
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
     const s = storage(), before = s.pool.bytes();
     let checking = 3; const reports = [];
