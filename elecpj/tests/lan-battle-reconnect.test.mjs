@@ -111,38 +111,73 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
     return { host, peer, remote, scenes };
 }
 
+// 실제 Begin을 진행하고 세 서버 SID와 양끝 FIFO가 안정되는 구간을 확인한다.
+async function prepareThreeInitial(host, scenes) {
+    const survivors = scenes.slice(1); // 호스트와 각 원격 연결의 양끝을 따로 읽는다.
+    for (const s of scenes) assert.equal(s.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 HUD 공개'), s.app), true); // 각 실제 Ready 뒤에만 현재 입력/HUD를 공개한다.
+    host.app._clientInputQueue.pushCommand(0x020000f5, 0, 0); host.app._runCampaignInputFrame(); // 실제 일반 전투의 ForceStart 입력을 통해 초기 로그인 대기를 끝낸다.
+    for (let frame = 0; frame < 600; frame++) { // 실제 Begin 방송·일반 전투 초기화·사제/카메라·저장을 모든 Client에서 끝낸다.
+        for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); s.app._clientGump.lifetime().cleanup(); s.app._clientGump.idle(); }
+        if (scenes.every(s => s.app._clientLocal.loginEnd().value === 0)) break;
+        await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    for (const s of scenes) assert.equal(s.app._clientLocal.loginEnd().value, 0); // State14만으로 초기 전투 완료를 가정하지 않는다.
+    // 공유 서버 SID의 원본 TYPE·소유자·좌표 비트만 순서대로 비교한다. 나머지 BYTE의 일치는 주장하지 않는다.
+    const projection = side => {
+        const session = side.app._campaignWorld.session(), rows = allocatedWorldSnapshot(session).rows, hash = createHash('sha256'), values = new Uint8Array(13), view = new DataView(values.buffer); let count = 0;
+        for (const [sid, raw] of rows) { if (sid < session.core().pool.layout.serverFirst) continue; const data = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); view.setUint16(0, sid, true); values[2] = raw[10]; values[3] = raw[34]; view.setUint32(4, data.getUint32(14, true), true); view.setUint32(8, data.getUint32(18, true), true); values[12] = 0; hash.update(values); count++; }
+        return [count, hash.digest('hex')];
+    };
+    let stableSince = 0, stableKey = '', observed = null;
+    for (let frame = 0; frame < 600; frame += 1) { // 실제 프레임을 진행하며 큐와 공유 상태를 안정될 때까지 관측한다.
+        for (const side of scenes) { const app = side.app; app._gameClock.captureFrame(); await side.poll(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); app._clientGump.lifetime().cleanup(); app._clientGump.idle(); }
+        const projections = scenes.map(projection), links = [];
+        for (const side of survivors) { const owner = side.app._clientGameplay.player.battleOwner; links.push(side.app._campaignWorld.session().sharedConnectionTransport().connection(9), host.app._campaignWorld.session().sharedConnectionTransport().connection(owner)); }
+        const queues = links.map(link => link?.delayQueue?.pending() ?? null), key = JSON.stringify(projections), same = projections.every(value => JSON.stringify(value) === JSON.stringify(projections[0])); observed = { projections, queues };
+        if (!same || queues.some(value => value !== 0) || key !== stableKey) { stableKey = key; stableSince = 0; }
+        else if (!stableSince) stableSince = performance.now(); else if (performance.now() - stableSince >= 250) break;
+        await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    assert.ok(stableSince && performance.now() - stableSince >= 250, '세 Client 초기 공유/큐 안정 실패: ' + JSON.stringify(observed));
+    const counts = scenes.map(side => [...allocatedWorldSnapshot(side.app._campaignWorld.session()).rows].filter(([sid, raw]) => sid >= side.app._campaignWorld.session().core().pool.layout.serverFirst && raw[10] === 122).length); // 실제 현재 간헐천도 각 풀에서 확인한다.
+    assert.ok(counts.every(count => count > 0), JSON.stringify(counts));
+    assert.ok(observed.projections[0][0] > 0);
+}
+
 // 세 실제 Native Client가 같은 서버 SID의 TYPE·소유자·좌표와 양끝 FIFO에서 안정되는지 확인한다.
 test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안정된다', { timeout: 180000 }, async t => {
-    const { host, scenes } = await twoBattle(t, false, false, false, 3), survivors = scenes.slice(1);
+    const { host, scenes } = await twoBattle(t, false, false, false, 3);
+    try { await prepareThreeInitial(host, scenes); }
+    finally { for (const side of scenes.slice().reverse()) await side.finish(); }
+});
+
+// 세 실제 Client에서 호스트 종료 뒤 자동 선출과 다른 Client의 새 World 재입장을 확인한다.
+test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World가 전투14로 복귀한다', { timeout: 180000 }, async t => {
+    const { host, scenes } = await twoBattle(t, false, false, false, 3);
+    const survivors = scenes.slice(1).sort((a, b) => a.app._clientGameplay.player.battleOwner - b.app._clientGameplay.player.battleOwner), [peer, remote] = survivors; // 실제 owner 순서의 선출 후보를 사용한다.
     try {
-        for (const s of scenes) assert.equal(s.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 HUD 공개'), s.app), true); // 각 실제 Ready 뒤에만 현재 입력/HUD를 공개한다.
-        host.app._clientInputQueue.pushCommand(0x020000f5, 0, 0); host.app._runCampaignInputFrame(); // 실제 일반 전투의 ForceStart 입력을 통해 초기 로그인 대기를 끝낸다.
-        for (let frame = 0; frame < 600; frame++) { // 실제 Begin 방송·일반 전투 초기화·사제/카메라·저장을 모든 Client에서 끝낸다.
-            for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); s.app._clientGump.lifetime().cleanup(); s.app._clientGump.idle(); }
-            if (scenes.every(s => s.app._clientLocal.loginEnd().value === 0)) break;
+        await prepareThreeInitial(host, scenes);
+        const oldPeerWorld = peer.app._campaignWorld, oldRemoteWorld = remote.app._campaignWorld; // 실제 교체와 유지 여부를 조회한다.
+        for (const side of survivors) side.app._clientConnectionActivity.autoRestart().value = 1; // 제품 자동 재접속 옵션만 켠다.
+        await host.finish(); // 실제 호스트 소켓과 제품 Client를 종료한다.
+        const states = []; let restored = false; // 실제 전환만 기록하며 성공 신호를 쓰지 않는다.
+        for (let frame = 0; frame < 800; frame++) { // 제품 프레임·TCP와 감시를 수행하여 실제 재입장을 기다린다.
+            for (const side of survivors) { // 각 독립 Client의 동일 제품 처리 순서다.
+                const app = side.app; app._gameClock.captureFrame(); await side.poll();
+                const world = app._campaignWorld; if (!world) throw new Error('원격 재접속 중 현재 World 누락:' + JSON.stringify(states));
+                const session = world.session(); session.pollLocalConnectionState(); session.pumpLocalConnection();
+                await app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('세 Client 실제 감시'), app);
+                if (world.connecting && session.localConnectionReady()) app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('재입장 실제 HUD'), app);
+                app._clientGump.lifetime().cleanup(); app._clientGump.idle();
+            }
+            const item = survivors.map(side => { const app = side.app, session = app._campaignWorld.session(), wire = session.sharedConnectionTransport(); return { phase: app._clientLocal.state().phase[0], next: app._clientLocal.state().next[0], role: wire.role, ready: session.localConnectionReady(), own9: wire.exists(9), changed: app._campaignWorld !== (side === peer ? oldPeerWorld : oldRemoteWorld), command: app._clientGuide.pending().pendingCommand() }; }); // 실제 상태·역할·현재 World만 읽는다.
+            if (JSON.stringify(states.at(-1)) !== JSON.stringify(item)) states.push(item);
+            if (item[0].role === 'LanHost' && item[1].role === 'LanClient' && item.every(value => value.phase === 14 && value.ready && value.own9) && item[1].changed) { restored = true; break; }
             await new Promise(resolve => setTimeout(resolve, 10));
         }
-        for (const s of scenes) assert.equal(s.app._clientLocal.loginEnd().value, 0); // State14만으로 초기 전투 완료를 가정하지 않는다.
-        // 공유 서버 SID의 원본 TYPE·소유자·좌표 비트만 순서대로 비교한다. 나머지 BYTE의 일치는 주장하지 않는다.
-        const projection = side => {
-            const session = side.app._campaignWorld.session(), rows = allocatedWorldSnapshot(session).rows, hash = createHash('sha256'), values = new Uint8Array(13), view = new DataView(values.buffer); let count = 0;
-            for (const [sid, raw] of rows) { if (sid < session.core().pool.layout.serverFirst) continue; const data = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); view.setUint16(0, sid, true); values[2] = raw[10]; values[3] = raw[34]; view.setUint32(4, data.getUint32(14, true), true); view.setUint32(8, data.getUint32(18, true), true); values[12] = 0; hash.update(values); count++; }
-            return [count, hash.digest('hex')];
-        };
-        let stableSince = 0, stableKey = '', observed = null;
-        for (let frame = 0; frame < 600; frame += 1) { // 실제 프레임을 진행하며 큐와 공유 상태를 안정될 때까지 관측한다.
-            for (const side of scenes) { const app = side.app; app._gameClock.captureFrame(); await side.poll(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); app._clientGump.lifetime().cleanup(); app._clientGump.idle(); }
-            const projections = scenes.map(projection), links = [];
-            for (const side of survivors) { const owner = side.app._clientGameplay.player.battleOwner; links.push(side.app._campaignWorld.session().sharedConnectionTransport().connection(9), host.app._campaignWorld.session().sharedConnectionTransport().connection(owner)); }
-            const queues = links.map(link => link?.delayQueue?.pending() ?? null), key = JSON.stringify(projections), same = projections.every(value => JSON.stringify(value) === JSON.stringify(projections[0])); observed = { projections, queues };
-            if (!same || queues.some(value => value !== 0) || key !== stableKey) { stableKey = key; stableSince = 0; }
-            else if (!stableSince) stableSince = performance.now(); else if (performance.now() - stableSince >= 250) break;
-            await new Promise(resolve => setTimeout(resolve, 10));
-        }
-        assert.ok(stableSince && performance.now() - stableSince >= 250, '세 Client 초기 공유/큐 안정 실패: ' + JSON.stringify(observed));
-        const counts = scenes.map(side => [...allocatedWorldSnapshot(side.app._campaignWorld.session()).rows].filter(([sid, raw]) => sid >= side.app._campaignWorld.session().core().pool.layout.serverFirst && raw[10] === 122).length); // 실제 현재 간헐천도 각 풀에서 확인한다.
-        assert.ok(counts.every(count => count > 0), JSON.stringify(counts));
-        assert.ok(observed.projections[0][0] > 0);
+        assert.equal(restored, true, JSON.stringify(states));
+        assert.equal(peer.app._campaignWorld, oldPeerWorld); assert.notEqual(remote.app._campaignWorld, oldRemoteWorld);
+        assert.throws(() => oldRemoteWorld.session(), /반납/); // 교체된 이전 World의 장치는 더 이상 사용할 수 없다.
     } finally { for (const side of scenes.slice().reverse()) await side.finish(); }
 });
 
