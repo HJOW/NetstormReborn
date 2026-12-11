@@ -156,6 +156,35 @@ test('Native 전투 너겟 반복은 실제 시계 또는 지역 seed 뒤 같은
     assert.equal(clocks, 1); assert.ok(packets.length > firstPackets); assert.equal(s.borrowed, false);
 });
 
+test('Native 장기 오벨리스크 보상은 현재 할당·시계·제외 목록과 게임 난수를 선택한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), devices = new ClientConstructionDevices(s), reports = [];
+    s.bindDisplayDiagnostics({ value: '' }, (...args) => reports.push(args));
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices), flags = s.types.slice(0, 79).map(type => type.flags2), level = s.types[78].level;
+    let fills = 0, clocks = 0;
+    const effects = { configInt: forbidden, wallSeconds: () => { clocks += 1; return 123; }, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden,
+        allocationBytes: bytes => { fills += 1; bytes.fill(0); } };
+    try {
+        assert.throws(() => owner.gemReward(), /난수 owner 미결합/); owner.bindRandom(app._clientRandom); devices.bind(effects);
+        const reward = owner.gemReward(), seed = app._clientRandom.game.state;
+        assert.equal(owner.gemReward(), reward); assert.equal(reward.pool, s.pool);
+        owner.gemState().typeCount = 79;
+        // 실제 선택기가 후보 하나만 보도록 원본 TYPE 입력을 한정한다.
+        for (let type = 0; type < 79; type += 1) s.types[type].flags2 &= ~0x100;
+        s.types[78].flags2 |= 0x100; s.types[78].level = 0;
+        assert.equal(reward.choose(), 78); assert.notEqual(app._clientRandom.game.state, seed); assert.deepEqual([fills, clocks], [1, 1]);
+        owner.excludedTypes().entries = [78]; owner.excludedTypes().count = 1;
+        const after = app._clientRandom.game.state; assert.equal(reward.choose(), 0); assert.equal(app._clientRandom.game.state, after);
+        assert.deepEqual(reports, [['type', '\\Ns\\O\\Gem.cpp', 0x104]]);
+        devices.release(); assert.throws(() => reward.choose(), /장치 미연결/);
+        devices.bind(effects); owner.excludedTypes().count = 0; assert.equal(reward.choose(), 78); assert.equal(owner.gemReward(), reward);
+    } finally {
+        // 다른 검사가 공유하는 원래 TYPE 입력을 복원한다.
+        for (let type = 0; type < flags.length; type += 1) s.types[type].flags2 = flags[type];
+        s.types[78].level = level;
+    }
+});
+
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
     const s = storage(), before = s.pool.bytes();
     let checking = 3; const reports = [];

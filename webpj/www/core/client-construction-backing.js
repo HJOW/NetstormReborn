@@ -9,7 +9,7 @@ import { createFortFinishOwnerState, rawIslandBounds, rawIslandExists, rawIsland
 import { createCanonPlacementPipelineState, RawCanonPlacementPipeline } from './raw-canon-placement-pipeline.js';
 import { FortRandomPlacementState, RawFortRandomPlacement } from './raw-fort-random-placement.js';
 import { RawFortFinishOwner } from './raw-fort-finish-owner.js';
-import { GemRewardState } from './raw-gem-reward.js';
+import { GemRewardState, RawGemReward } from './raw-gem-reward.js';
 import { PlayerPlacementAnchorState } from './raw-player-placement-anchor.js';
 import { RawSurfaceStorage } from './raw-surface-storage.js';
 import { ClientRandomGlobals } from './random.js';
@@ -47,6 +47,11 @@ export class ClientConstructionBacking {
 const CONSTRUCTION_PATTERN_BINDINGS = new WeakMap();
 // 같은 건설 상태가 최초에 결합한 실제 기록기 owner 또는 명시 null이다.
 const CONSTRUCTION_REPLAY_BINDINGS = new WeakMap();
+// Deck 항목 추가 진단의 원문 식과 행 번호다.
+const GEM_DECK_ASSERTIONS = Object.freeze([
+    ['entry[i].type != type', 0x64], ['totalEntries < MAX_ENTRIES', 0x66], ['type==_type', 0x2d],
+    ['chance==_chance', 0x2e], ['power==_power', 0x2f], ['numRemaining==_numRemaining', 0x30],
+]);
 
 // 같은 Native Client 전역을 건설 패턴·요청·정리 상태에 결합한다. World와 Player는 만들거나 조회하지 않는다.
 export function bindClientConstructionPatterns(storage, gameplay, state) {
@@ -165,6 +170,7 @@ export class ClientConstructionDevices {
             configInt: (...args) => this.#call('configInt', args), wallSeconds: (...args) => this.#call('wallSeconds', args),
             refresh: (...args) => this.#call('refresh', args), negativeQuantity: (...args) => this.#call('negativeQuantity', args),
             boundsAssertion: (...args) => this.#call('boundsAssertion', args),
+            allocationBytes: (...args) => this.#call('allocationBytes', args),
             presentation: { format: (...args) => this.#call('format', args), tell: (...args) => this.#call('tell', args) },
         };
     }
@@ -294,7 +300,7 @@ export class ClientConstructionBodyOwner {
     #storage; #gameplay; #backing; #state; #bounds; #devices; #runtime; #placement; #gameplayEffects; #body = null;
     // 난수·단일 배치·섬 후처리·보상이 빌리는 Client 수명의 실제 전역이다.
     #random = null; #randomPlacement = new FortRandomPlacementState(); #finishOwner = createFortFinishOwnerState();
-    #gem = new GemRewardState(); #excludedTypes = new SquidPostPopList();
+    #gem = new GemRewardState(); #excludedTypes = new SquidPostPopList(); #gemReward = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
     constructor(storage, gameplay, state, devices, gameplayEffects = {}, replay = null) {
@@ -364,6 +370,29 @@ export class ClientConstructionBodyOwner {
     gemState() { return this.#gem; }
     // 건설과 보상이 공유할 현재 TYPE 제외 목록을 반환한다.
     excludedTypes() { return this.#excludedTypes; }
+
+    // 실제 난수·TYPE 제외 목록·현재 장치와 같은 물리의 보상 본체를 한 번 구성한다.
+    gemReward() {
+        const random = this.random(), s = this.#storage;
+        if (!this.#gemReward) {
+            const devices = this.#devices.effects();
+            const display = (expression, file, line) => s.assertDisplay(expression, file, line);
+            const hooks = {
+                fill: devices.allocationBytes,
+                assertion: line => display(line === 0xf6 ? '0' : line === 0x104 ? 'type' : 'buriedSquid.getType() == buriedType && !buriedSquid.isFree()', '\\Ns\\O\\Gem.cpp', line),
+                deckAssertion: kind => {
+                    if (!Number.isInteger(kind) || kind < 0 || kind >= GEM_DECK_ASSERTIONS.length) throw new RangeError('Deck 목록 추가 진단 종류 범위');
+                    const [expression, line] = GEM_DECK_ASSERTIONS[kind]; display(expression, '\\Ns\\O\\Deck.cpp', line);
+                },
+                deck: { wallSeconds: devices.wallSeconds, assertion: line => display('isOpen()', '\\Ns\\O\\Deck.cpp', line),
+                    mismatch: (stored, current) => { console.info(`[29] Deck chance mismatch. ${stored | 0}!=${current | 0}`); } },
+                create: (type, flags) => s.createAsset(type, flags), pop: (sid, x, y, flags) => { s.popAsset(sid, x, y, flags); },
+                destroy: (sid, flags) => { s.destroyAsset(sid, flags); },
+            };
+            this.#gemReward = new RawGemReward(s.pool, s.types, random.game, this.#excludedTypes, this.#gem, hooks);
+        }
+        return this.#gemReward;
+    }
 
     // 실제 장기 저장소·게임 난수·배치 판정으로 단일 난수 배치를 수행한다.
     placeRandomSingle(random, request) {
