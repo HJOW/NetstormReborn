@@ -154,8 +154,13 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
         if (process.env.NETSTORM_THREE_INITIAL_CAPTURE) {
             const output = path.resolve(process.env.NETSTORM_THREE_INITIAL_CAPTURE), allowed = path.resolve('extracted') + path.sep;
             if (!output.toLowerCase().startsWith(allowed.toLowerCase())) throw new Error('초기 관측은 extracted 내부 새 파일만 허용');
-            const clients = scenes.map(side => { const app = side.app, session = app._campaignWorld.session(), snapshot = allocatedWorldSnapshot(session), pool = session.core().pool;
-                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
+            const clients = scenes.map(side => { const app = side.app, session = app._campaignWorld.session(), snapshot = allocatedWorldSnapshot(session), core = session.core(), pool = core.pool, processes = [];
+                // 각 실제 ProcessForm이 가리키는 현재 Kernel 프로세스의 읽기 전용 필드도 보존한다.
+                for (const [sid, raw] of snapshot.rows) {
+                    const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); if (view.getUint32(0, true) !== 0x512098) continue;
+                    const process = core.processes.fromForm(sid); processes.push({ sid, parent: view.getUint16(16, true), type: raw[10], storedPid: view.getUint32(18, true), process: process ? { kind: process.constructor.name, pid: process.pid, form: process.form, parent: process.parent, event: process.event, payloadBits: process.payloadBits, count: process.count, time: process.time, shared: process.shared } : null });
+                }
+                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
             fs.writeFileSync(output, gzipSync(Buffer.from(JSON.stringify({ format: 1, clients }))), { flag: 'wx' });
         }
     }
