@@ -219,7 +219,7 @@ export class ClientConstructionRuntime {
 // 같은 Native 물리와 backing에 건설 본체 하나를 고정한다. Bounds는 같은 물리에서 구성하고 상태·장치의 제품 수명 결선은 호출자가 제공한다.
 export class ClientConstructionBodyOwner {
     // 실제 장기 owner와 같은 물리의 상태·범위·현재 장치다.
-    #storage; #backing; #state; #bounds; #devices; #runtime; #gameplayEffects; #body = null;
+    #storage; #gameplay; #backing; #state; #bounds; #devices; #runtime; #gameplayEffects; #body = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
     constructor(storage, gameplay, state, devices, gameplayEffects = {}, replay = null) {
@@ -230,7 +230,7 @@ export class ClientConstructionBodyOwner {
             throw new TypeError('장기 건설 본체의 같은 실제 Client 물리/상태/장치 필요');
         }
         bindClientConstructionGlobals(storage, gameplay, state, replay);
-        this.#storage = storage; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = makeClientConstructionBounds(storage, gameplay);
+        this.#storage = storage; this.#gameplay = gameplay; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = makeClientConstructionBounds(storage, gameplay);
         this.#devices = devices; this.#runtime = new ClientConstructionRuntime(storage);
         const forward = select => this.#runtime.forward(select);
         // 큰 실제 효과는 각 호출에서 현재 Runtime을 고른다. 전체 MayPlace는 후속 장기 배치 파이프라인이 제공한다.
@@ -265,6 +265,9 @@ export class ClientConstructionBodyOwner {
         this.#body = body;
         return body;
     }
+
+    // Session의 물리·게임·옵션이 모두 같은 실제 장기 owner인지 확인한다.
+    matchesClient(storage, gameplay, options) { return this.#storage === storage && this.#gameplay === gameplay && gameplay.battleOptionsOwner() === options; }
 
     // 실제 현재 Session Runtime을 약하게 대여한다. 반납 핸들은 같은 대여만 닫는다.
     bindRuntime(runtime) { return this.#runtime.bind(runtime); }

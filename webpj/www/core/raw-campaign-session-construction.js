@@ -2,6 +2,7 @@
 // 사용: connectFlare 뒤 bind. 같은 현재 World/최근5칸/방향표를 빌리고 건물·Graph·이동은 호출 때 실제 후설치 몸체를 선택한다.
 import { RawCampaignConstructionBindings, bindConstructionRuntime, makePlayerGeyserBoundsState } from './raw-campaign-construction-bindings.js';
 import { currentBuildReplayIsLabel, notifyCurrentBuildReplay } from './client-build-replay.js';
+import { ClientConstructionBodyOwner } from './client-construction-backing.js';
 import { writeConstructionMoneyPacket, writeConstructionRejectPacket } from './raw-construction-failure-packets.js';
 import { writeRemoteTellPacket } from './raw-remote-tell-packet.js';
 import { RawContainedLookup } from './raw-contained-lookup.js';
@@ -27,7 +28,7 @@ export function copyCampaignConstructionEffects(value) { return { ...value, pres
 // 같은 실제 건설/간헐천 본체와 현재 외부 효과의 수명 구간이다.
 export class RawCampaignSessionConstruction {
     // 한 번 설치/부분 실패와 반납 뒤 closure의 접근을 구별한다.
-    #owner; #started = false; #ready = false; #disposed = false;
+    #owner; #started = false; #ready = false; #disposed = false; #nativeRuntime = null; #nativeLease = null;
     // 기존 본체가 값으로 받는 외부/내부 효과 표와 현재 PlayerBounds 입력이다.
     effects = null; gameplay = null; boundsState = null;
 
@@ -81,6 +82,24 @@ export class RawCampaignSessionConstruction {
         this.boundsState = makePlayerGeyserBoundsState(c.ownerMode, { get mission() { return o.objectState.mission; }, get mapSize() { return o.battleOptions[6]; }, get puzzlePieceType() { return o.piece; }, get playerDirections() { return o.world.storage.geyserPlayerDirections; }, get decoderDiagnostics() { return o.metadata.geometry.decoderDiagnostics; } });
         o.construction = new RawCampaignConstructionBindings(bindConstructionRuntime(o.world), o.hp, o.sp, o.rewardState, o.metadata.frames, o.chunks, o.players, o.tables.broadcast, o.state.constructionState, this.boundsState, o.world.storage.recentGeysers, o.state.assetState.currentGeysers(), effects, gameplay);
         this.#ready = true;
+    }
+
+    // 이미 준비된 실제 Session의 효과를 같은 장기 Client 본체에 약하게 대여한다. typed 본체는 이 단계에서 교체하지 않는다.
+    bindNativeRuntime(constructionOwner) {
+        this.#live(); const o = this.#owner;
+        if (!this.#ready || !o.construction || this.#nativeLease || o.constructionRuntime || !(constructionOwner instanceof ClientConstructionBodyOwner)
+            || !constructionOwner.matchesClient(o.world.storage, o.gameplayGlobals, o.battleOptions)) throw new Error('Session 건설 Runtime의 같은 실제 장기 Client owner 필요');
+        const runtime = { effects: this.effects, gameplay: this.gameplay, pin: o.constructionRuntimePin };
+        const lease = constructionOwner.bindRuntime(runtime);
+        this.#nativeRuntime = runtime; this.#nativeLease = lease; o.constructionRuntime = runtime;
+    }
+
+    // 같은 Session의 짧은 효과 대여만 반납한다. 반복 반납은 다음 대여를 건드리지 않는다.
+    releaseNativeRuntime() {
+        const runtime = this.#nativeRuntime, lease = this.#nativeLease;
+        if (!lease) return;
+        lease.release(); this.#nativeRuntime = null; this.#nativeLease = null;
+        if (this.#owner.constructionRuntime === runtime) this.#owner.constructionRuntime = null;
     }
 
     // 일반 지형 파이프라인과 분리된 게임 배치 판정기를 같은 현재 월드에 설치한다.
@@ -144,7 +163,7 @@ export class RawCampaignSessionConstruction {
     // 반납한 생성 구간의 closure는 이전 World에 다시 들어갈 수 없다.
     #live() { if (this.#disposed) throw new Error('반납한 Session Construction'); }
     // 실제 프로세스 종료 뒤 외부 대여만 닫고 장기 최근 목록/방향표는 초기화하지 않는다.
-    dispose() { this.#disposed = true; }
+    dispose() { this.releaseNativeRuntime(); this.#disposed = true; }
     // 생성자1652 정상 복귀이며 World 게시/Load 완료는 아니다.
     get ready() { return this.#ready; }
 }

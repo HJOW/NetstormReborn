@@ -188,7 +188,7 @@ export class RawCampaignSession {
     // 현재 Host의 증빙을 소비한 뒤에만 Native 건설 장치 대여를 반납한다.
     returnProcessBindingsForState(pass) {
         const o = this.#live(); o.world.returnProcessBindingsForState(pass);
-        if (o.constructionRuntime) { o.constructionRuntime = null; o.construction = null; }
+        if (o.constructionRuntime) { o.constructionModules.releaseNativeRuntime(); o.constructionRuntime = null; o.construction = null; }
     }
     // 같은 현재 시각과 Player를 준비한 뒤 실제 건설 표시·진행 프로세스를 시작한다.
     startConstruction(parent, duration) {
@@ -1585,6 +1585,9 @@ export class RawCampaignSession {
     buildSkirmishWorld() { new RawCampaignSessionSkirmish(this.#live()).buildSkirmishWorld(); }
     // Impl callback 슬롯과 실제 typed 배치 본문을 구별한다.
     placeBattleNuggets(rectangle, quantity) { this.#live().placeBattleNuggetsBody(rectangle, quantity); }
+
+    // 실제 Session의 건설 효과를 같은 장기 Client owner에 명시적으로 대여한다. 제품 기본 결선은 별도 단계다.
+    bindNativeConstructionRuntime(owner) { this.#live().constructionModules.bindNativeRuntime(owner); }
 
     // 4822: 같은 World/건설 장치의 외곽 pin을 먼저 연결하고 장기 칸에도 보관한다.
     bindRuntimePin(pin = null) {
