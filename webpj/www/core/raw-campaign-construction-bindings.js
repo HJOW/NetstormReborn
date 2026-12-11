@@ -6,7 +6,7 @@
 //   construction.confirm(request) · request(request) · receive(sender, packet) · receiveCommandPacket(sender, packet) · receiveNotice(packet) · refund(type, owner) · reject(…) · chargeShortfall(…) ·
 //   register(dispatch, prepare) · confirmSupport(request) · generateLocalGeysers() · populateGeysers(quantity, random, rectangle, options) · bindLocal(hooks) · lastPacket() · destroyHooks(fallback) · destroy(fallback) ·
 //   localGeysers · playerBounds · pool.
-// 첫 인자는 RawSurfaceWorld 이거나 `bindConstructionRuntime(world)` 로 만든 실행 부모({ core, storage, create, pop, destroy, broadcast? })이다. 실행 부모 형태는 World 생성/대여/모드 변경을 하지 않는다.
+// 첫 인자는 RawSurfaceWorld 이거나 `bindConstructionRuntime(world)` 로 만든 실행 부모({ core, storage, create, pop, destroy, broadcast?, players? })이다. players 조회기가 있으면 Player 선택을 실제 호출까지 미룬다.
 // 입력: hp 는 같은 풀/장부의 SquidReward, sp 는 ScrambledSpStore, reward 는 SquidRewardState(간헐천 자원 pool 을 같은 소유자에서 읽고 쓴다), frames 는 TYPE 별 { frames, defaultFrame } 188칸,
 //   chunks 는 ChunkMap, players 는 실제 9 Player 기록(Uint8Array 9×0xb4), broadcast 는 RawBattleBroadcast(실행 부모에 방송이 없을 때만 빌린다), recent 는 전체 간헐천 목록과 다른 전용 5칸 이상 목록이다.
 //   effects = { configInt(key, fallback), wallSeconds(), refresh(), presentation(비용 문구/안내/SP·취소 송신 훅), negativeQuantity(), boundsAssertion(code), islandExists?(region) },
@@ -180,6 +180,8 @@ export class RawCampaignConstructionBindings {
         if (typeof runtime.broadcast !== 'function') runtime.broadcast = broadcast ? (packet) => { broadcast.sendMutable(packet); } : null;
         const core = runtime.core;
         const storage = runtime.storage;
+        const currentPlayers = runtime.players ?? null; // 장기 Client의 현재 Player 선택 경계이며 아직 호출하지 않는다.
+        if (currentPlayers !== null && typeof currentPlayers !== 'function') throw new TypeError('건설 Runtime의 현재 Player 조회기 오류');
         // 생성/reset 없이 실제 owner 정체성만 확인한다.
         if (!storage || !core || core.pool !== storage.pool || core.hash !== storage.hash || core.types !== storage.types || core.spots !== storage.spots
             || typeof runtime.create !== 'function' || typeof runtime.pop !== 'function' || typeof runtime.destroy !== 'function' || typeof runtime.broadcast !== 'function') {
@@ -187,7 +189,7 @@ export class RawCampaignConstructionBindings {
         }
         const input = effects ?? {};
         if (core.pool.edition !== 'patch1078' || hp?.pool !== core.pool || hp.bookkeeping !== core.bookkeeping || frames?.length !== core.types.length
-            || !(players instanceof Uint8Array) || players.length !== PLAYER_BYTES || recent === allGeysers || !(recent?.entries?.length >= RECENT_MINIMUM)
+            || (!currentPlayers && (!(players instanceof Uint8Array) || players.length !== PLAYER_BYTES)) || recent === allGeysers || !(recent?.entries?.length >= RECENT_MINIMUM)
             || bounds?.ownerMode !== core.ownerMode
             || typeof input.configInt !== 'function' || typeof input.wallSeconds !== 'function' || typeof input.refresh !== 'function'
             || typeof input.negativeQuantity !== 'function' || typeof input.boundsAssertion !== 'function') {
@@ -210,7 +212,7 @@ export class RawCampaignConstructionBindings {
         // 내려놓은 사제의 원래 소유자와 전투 표식을 가상 몸체가 복원한다.
         if (typeof gameplay.setOwner === 'function') placeHooks.setOwner = gameplay.setOwner;
         this.#place = new RawConstructionPlace(core.pool, core.types, frames, state.place, hp, placeHooks);
-        this.#place.bindPlayerRecords(players);
+        if (currentPlayers) this.#place.bindCurrentPlayers(currentPlayers); else this.#place.bindPlayerRecords(players);
         // 삭제는 관찰/목록 제거가 아닌 같은 가상 수명 전체를 실행한다.
         this.#clear = new RawConstructionClear(core.pool, core.hash, core.types, frames, state.clear, { destroy });
         // 같은 실제 Session 의 운반/사제/시작을 선택 시 호출한다. 정리/배치/환불/삭제/갱신은 내부가 연결한다.
@@ -248,20 +250,25 @@ export class RawCampaignConstructionBindings {
             request: (value) => this.#requestBody.request(value),
             reject: (value) => { this.#place.reject(value.type, value.player, value.x, value.y, value.argument, value.direction); },
         });
-        // 독립 span 은 기존 생성 시 9기록 계약을 유지한다.
-        this.#bounds = new RawPlayerGeyserBounds(core.pool, chunks, core.types, core.frames, players, bounds, input.boundsAssertion);
+        // 장기 경로는 Player 할당을 기다리지 않고 독립 입력은 기존 생성 시 9기록 계약을 유지한다.
+        this.#bounds = currentPlayers ? RawPlayerGeyserBounds.deferred(currentPlayers, core.pool, chunks, core.types, core.frames, bounds, input.boundsAssertion)
+            : new RawPlayerGeyserBounds(core.pool, chunks, core.types, core.frames, players, bounds, input.boundsAssertion);
         // factory/Pop/삭제/받침 모두 현재 같은 월드의 실제 몸체다.
-        this.#geysers = new RawLocalGeyser(core.pool, core.hash, core.spots, core.types, core.frames, players, recent, state.geyser, {
+        const geyserHooks = {
             configInt: input.configInt,
             wallSeconds: input.wallSeconds,
             negativeQuantity: input.negativeQuantity,
             regionExists: input.islandExists,
             playerBounds: (player) => this.#bounds.bounds(player),
+            // 앞선 간헐천 반복이 고른 같은 Player this를 범위 계산까지 보존한다.
+            playerBoundsRecord: (player, record) => this.#bounds.boundsRecord(player, record),
             destroy,
             confirm: (request) => { this.#confirmSupport(request); },
             create: (type, flags) => runtime.create(type, flags),
             pop: (sid, x, y, flags) => { runtime.pop(sid, x, y, flags); },
-        });
+        };
+        this.#geysers = currentPlayers ? RawLocalGeyser.deferred(currentPlayers, core.pool, core.hash, core.spots, core.types, core.frames, recent, state.geyser, geyserHooks)
+            : new RawLocalGeyser(core.pool, core.hash, core.spots, core.types, core.frames, players, recent, state.geyser, geyserHooks);
         // 삭제 보상과 로컬 생성이 같은 자원 pool 을 읽고 쓴다(사본 없음).
         this.#geysers.bindResourcePool({
             get value() { return reward.currentGeyserPool(); },

@@ -173,6 +173,45 @@ function cellOf(raw, offset) {
     return Math.trunc(new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getFloat32(offset, true));
 }
 
+test('건설 Runtime의 현재 Player는 지연 선택하고 간헐천은 앞서 고른 레코드를 Bounds에 전달한다', () => {
+    const scene = new ProtectedConstructionScene({ bind: false }), before = new Uint8Array(9 * STRIDE), after = new Uint8Array(9 * STRIDE);
+    scene.source.mission = true; scene.chunks.at(0, 0).island = 7; scene.chunks.at(0, 0).record.set([0, 0, 0x21, 0, 0, 0]);
+    scene.chunks.at(1, 0).island = 8; scene.chunks.at(1, 0).record.set([0, 0, 0x43, 0, 0, 0]);
+    put(before, STRIDE + PLAYER_FLAGS, 3, 1); put(before, STRIDE + PLAYER_REGION, 7);
+    put(after, STRIDE + PLAYER_FLAGS, 2, 1); put(after, STRIDE + PLAYER_REGION, 8);
+    let current = before, reads = 0, islands = 0; // 영역 존재 조회 중 다른 Player base를 공개한다.
+    const runtime = { ...bindConstructionRuntime(scene.world), players: () => { reads += 1; return current; } };
+    scene.effects.islandExists = region => { assert.equal(region, 7); islands += 1; current = after; return true; };
+    const body = scene.make({ source: runtime, players: null }); assert.equal(reads, 0);
+    const selected = body.playerBounds.boundsRecord(1, before.subarray(STRIDE, 2 * STRIDE)), later = body.playerBounds.boundsRecord(1, after.subarray(STRIDE, 2 * STRIDE));
+    assert.notDeepEqual(selected, later); assert.equal(reads, 0);
+    const exclusions = body.localGeysers.playerExclusions();
+    assert.deepEqual(exclusions, [{ left: selected.left - 12, top: selected.top - 12, right: selected.right + 12, bottom: selected.bottom + 12 }]);
+    assert.equal(islands, 1); assert.equal(reads, 8); assert.deepEqual(body.playerBounds.bounds(1), later); assert.equal(reads, 9);
+});
+
+test('건설 Runtime의 현재 Player 조회기는 연결 때 읽지 않으며 잘못된 물리는 선택 때 거부한다', () => {
+    const scene = new ProtectedConstructionScene({ bind: false }); let reads = 0;
+    const runtime = { ...bindConstructionRuntime(scene.world), players: () => { reads += 1; return null; } };
+    const body = scene.make({ source: runtime, players: null }); assert.equal(reads, 0);
+    assert.throws(() => body.playerBounds.bounds(1), /9기록/); assert.equal(reads, 1);
+    assert.throws(() => body.localGeysers.playerExclusions(), /Player9/); assert.equal(reads, 2);
+    assert.throws(() => scene.make({ source: { ...runtime, players: 3 }, players: null }), /조회기/);
+    assert.throws(() => scene.make({ source: { ...runtime, players: null }, players: null }), /계약/);
+});
+
+test('건설 Runtime의 비용 처리도 호출마다 현재 Player의 이름과 표시 비트를 사용한다', () => {
+    const names = [], notices = [], scene = new ProtectedConstructionScene({ bind: false, effects: { presentation: { format: (key, name) => { names.push(name); return key; }, tellOthers: (owner, text) => notices.push([owner, text]), tellPlayer: (owner, text) => notices.push([owner, text]) } } });
+    const first = new Uint8Array(9 * STRIDE), second = new Uint8Array(9 * STRIDE), offset = 2 * STRIDE;
+    first.set(Buffer.from('FIRST\0'), offset + 0xc); second.set(Buffer.from('SECOND\0'), offset + 0xc);
+    let current = first, reads = 0; // 비용 처리 호출 사이 현재 Client 기록이 교체된다.
+    const runtime = { ...bindConstructionRuntime(scene.world), players: () => { reads += 1; return current; } };
+    const body = scene.make({ source: runtime, players: null }); assert.equal(reads, 0);
+    body.chargeShortfall(GEYSER, 2, 0, 20, 0, 0); current = second; body.chargeShortfall(GEYSER, 2, 0, 20, 0, 0);
+    assert.deepEqual(names, ['FIRST', 'SECOND']); assert.equal(reads, 2); assert.equal(notices.length, 4);
+    assert.equal(get(first, offset + 0x54) & 0x400, 0x400); assert.equal(get(second, offset + 0x54) & 0x400, 0x400);
+});
+
 test('PriestPlacementAssets: 프레임 코드·기본 프레임·기준점·SHP 표·패턴 타입을 같은 TYPE 번호로 묶는다', () => {
     const { capture, records, metadata } = inputs();
     assert.equal(metadata.frames.length, 188);
