@@ -2340,8 +2340,8 @@
       "path": "d/xlat.korean",
       "source": "webpj/translations/xlat.korean",
       "bundle": "korean",
-      "size": 35803,
-      "sha256": "b6a090e4d3bfb2f8e265aa344ef34d46e0663ac00f196f51ebb0971c23f4fe29",
+      "size": 36063,
+      "sha256": "885098813c3d3e38f08c84aebca4507a295f583c818613a5e2e87bb23f100a8a",
       "use": "한국어 UI 문자열 번역표(원본 xlat 형식, UTF-8): 메뉴·도움말 라벨과 미션 설치의 플레이어 이름"
     },
     {

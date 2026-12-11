@@ -12,6 +12,10 @@ import { buildTypeRecords } from '../../webpj/www/assets/type-flags.js';
 import { FrameCodeTable } from '../../webpj/www/assets/terrain-tiles.js';
 import { readData } from '../../webpj/tests/helpers.mjs';
 import { typeNumber } from '../../webpj/www/assets/type-table.js';
+import { ClientGameplayGlobals } from '../../webpj/www/core/client-gameplay-globals.js';
+import { ClientRandomGlobals } from '../../webpj/www/core/random.js';
+import { ClientSpGlobals } from '../../webpj/www/core/client-sp-globals.js';
+import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-storage.js';
 
 const forbidden = () => { throw new Error('unselected'); };
 const data = realCaptureAssets();
@@ -20,13 +24,24 @@ const game = new GameAssets(data.table, data.database, GamePalette.parse(readDat
 const BASE = ['PlayerTablesAndPackets', 'IslandsAndPriests', 'PlayersAndOwnership', 'BodiesAndTypeTables', 'GunAndCursorViews', 'HitBodies', 'GunBodies', 'Particles', 'Teleport', 'Combat', 'Vortex', 'Assets', 'WorldRuntimeHooks', 'ContentNotices', 'ContentLifetime', 'Production', 'Factories', 'Flare', 'Construction', 'Damageable', 'IceTower', 'CarrierSteal', 'BombPostPop', 'AcidZap', 'AcidFence', 'CarrierRegular', 'SunAviary', 'WindAviary', 'RainAviary', 'ArcSpire', 'Flyer', 'Fence', 'GemReward', 'WorldDeletion', 'WorldRegular', 'WorldTransmission', 'Terrain'];
 
 function scene() {
+    // 첫 World 전에 실제 Client 전역·난수·SP·직렬화 owner를 준비한다.
+    const gameplayGlobals = new ClientGameplayGlobals(), randomGlobals = new ClientRandomGlobals();
+    const spGlobals = new ClientSpGlobals(randomGlobals, () => 1700000000), templateStorage = new CampaignTemplateStorage();
+    spGlobals.store().initialize();
     const types = buildTypeRecords(game.typeTable.definitions);
     const frames = types.map(() => new FrameCodeTable([]));
     for (const type of game.types()) frames[70 + type.block] = FrameCodeTable.fromDefinition(type.definition);
-    const storage = new RawSurfaceStorage(types, frames, data.shapes, { source: game });
+    const storage = new RawSurfaceStorage(types, frames, data.shapes, { source: game, authority: gameplayGlobals.authority(), gameAux: gameplayGlobals.gameAux() });
     const sent = [];
     storage.bindTransmissionDevices({ broadcast: packet => { sent.push(packet); }, connected: () => false, send: () => {} });
+    // Native 건설 Core가 대여할 같은 현재 장치를 World 획득 전에 결합한다. 보상·삭제·표시 효과는 선택하지 않는다.
+    storage.bindSerializationGlobals(templateStorage.serializationGlobals);
+    storage.bindRewardDevices({ sp: spGlobals.store(), editor: { get value() { return gameplayGlobals.world.editor; } }, refreshSp: forbidden, creditWallet: forbidden });
+    storage.bindPostPopDevices({ aiNotice: forbidden, localOwner: forbidden, recheckSelection: forbidden });
+    storage.bindDeletionDevices({ unitLost: forbidden, rememberPlacement: forbidden });
+    storage.bindDisplayDevices({ view: forbidden, suppressed: forbidden, invalidate: forbidden, metaRefresh: forbidden });
     const o = new RawCampaignSessionOwners(game, { read: forbidden }, 'thewarbegins', {
+        gameplayGlobals, randomGlobals, spGlobals, templateStorage,
         unixSeconds: () => 1700000000, soundNames: new SoundList(),
         sound: { wallSeconds: () => 0, play: forbidden, playOnceAt: forbidden, playLoopAt: forbidden, stop: forbidden, isPlaying: forbidden },
         carrierRequest: () => {}, deletion: { selected: () => 0 }, surfaceStorage: storage,

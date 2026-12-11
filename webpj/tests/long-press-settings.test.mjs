@@ -12,6 +12,7 @@ function storageFor(values = null) {
     return { data, writes: 0, getItem: key => data.get(key) ?? null, removeItem: key => data.delete(key), setItem(key, text) { this.writes++; data.set(key, text); } };
 }
 
+// 첫 방문·옛 저장·손상 값을 실제 생성자에 넣어 기본값과 무쓰기를 확인한다.
 test('길게 누르기: 누락·손상 설정은 켜짐/1500이며 시작만으로 저장하지 않는다', () => {
     for (const values of [null, {}, { longPressRightClick: '0bad', longPressRightClickMs: 1250 }]) { // 부재·옛 저장·손상을 같은 진입 경로로 읽는다.
         const storage = storageFor(values), settings = new Settings({ storage }); // 실제 저장 해석과 기본값 소유자다.
@@ -21,6 +22,7 @@ test('길게 누르기: 누락·손상 설정은 켜짐/1500이며 시작만으�
     }
 });
 
+// Config에서 허용하지 않는 문자열/숫자와 정수 경계를 독립 입력으로 검사한다.
 test('길게 누르기: CPP 부호 없는 정수 문법과 32비트 경계를 보존한다', () => {
     for (const value of ['', ' 0', '0 ', '+0', '-0', '0bad', '1.0', '2147483648', 2147483648, -1, null, true, NaN, Infinity]) { // 앞부분만 숫자인 문자열·부호·넘침을 거부한다.
         assert.equal(normalizeSetting('longPressRightClick', value), null, String(value));
@@ -32,6 +34,7 @@ test('길게 누르기: CPP 부호 없는 정수 문법과 32비트 경계를 �
     assert.equal(normalizeSetting('longPressRightClickMs', '01500'), 1500);
 });
 
+// 모든 시간 선택을 저장 후 재방문하고 무효 입력의 기존 값 보존을 확인한다.
 test('길게 누르기: 다섯 시간 선택과 꺼짐은 재방문에 유지되고 무효 변경은 저장하지 않는다', () => {
     const storage = storageFor(), settings = new Settings({ storage }); // 재방문 전후에 공유하는 저장소다.
     settings.set('longPressRightClick', 0);
@@ -47,6 +50,7 @@ test('길게 누르기: 다섯 시간 선택과 꺼짐은 재방문에 유지되
     assert.equal(settings.get('longPressRightClickMs'), 3000);
 });
 
+// 실제 JSON 복사·불러오기에서 신규 키 왕복과 옛 백업의 기본값 이행을 확인한다.
 test('길게 누르기: JSON 복사/불러오기와 옛 백업 기본값을 지원한다', () => {
     const source = new Settings(), storage = storageFor(); // 내보낼 설정과 가져올 저장소다.
     source.set('longPressRightClick', 0); source.set('longPressRightClickMs', 2500);
@@ -60,6 +64,7 @@ test('길게 누르기: JSON 복사/불러오기와 옛 백업 기본값을 지�
     assert.equal(new Settings({ storage }).get('longPressRightClickMs'), 1500);
 });
 
+// 변경된 값을 초기화한 뒤 저장소 부재와 새 Settings의 기본값을 함께 확인한다.
 test('길게 누르기: Reset All 뒤 새 설정은 켜짐/1500이다', () => {
     const storage = storageFor(), settings = new Settings({ storage }); // 실제 초기화할 변경 설정이다.
     settings.set('longPressRightClick', 0); settings.set('longPressRightClickMs', 3000);

@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-11 사용자 목표 재개: 이 문서의 남은 작업을 단위별로 구현·검증·문서 갱신·로컬 커밋한다.** E1906 WB-LPRC-1a 설정 저장을 완료했다([검증](docs/webpj-long-press-settings-1906-20261211.md), 웹 Node26 전체7,234/7,234). 다음은 E1907 WB-LPRC-1b 메인 Options·라벨이다. **길게 눌러 오른쪽 클릭(WB-LPRC-1~3 → EL-LPRC-1·2a, [0.1 다음 작업 1](#next))** 뒤 `EL-9e3c1i3a2b2` 현재 Player 조회와 World 없는 Native 건설 본체로 돌아간다. Electron 정기 E1907·웹 Node22 E1907은 다음 차례다. 공격/포획·희생·승리 자동 재현은 캠페인1-1~1-5·스커미시에서 아군 AI로만 진행하고 나머지 스테이지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. D11 보류와 물리 환경·사람 검수의 별도 완료 기준도 유지한다.
+**2026-12-11 사용자 목표 재개: 이 문서의 남은 작업을 단위별로 구현·검증·문서 갱신·로컬 커밋한다.** E1906~E1907에서 WB-LPRC-1 설정·메인 Options·6개 언어 라벨을 완료했다([설정](docs/webpj-long-press-settings-1906-20261211.md)·[옵션/정기 회귀](docs/webpj-long-press-options-1907-20261211.md)). Electron 전체3,201/3,201·웹 Node22 전체7,238/7,238 통과. 다음 E1908은 WB-LPRC-2a 상태기계다. **길게 눌러 오른쪽 클릭(WB-LPRC-2~3 → EL-LPRC-1·2a, [0.1 다음 작업 1](#next))** 뒤 `EL-9e3c1i3a2b2` 현재 Player 조회와 World 없는 Native 건설 본체로 돌아간다. 다음 정기는 Electron·웹 Node26 E1910, 웹 Node22 E1915다. 공격/포획·희생·승리 자동 재현은 캠페인1-1~1-5·스커미시에서 아군 AI로만 진행하고 나머지 스테이지는 사용자 직접 확인으로 남긴다. 단순 진입·대기·생산·건설은 진행한다. D11 보류와 물리 환경·사람 검수의 별도 완료 기준도 유지한다.
 
 webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다. 두 프로젝트의 커밋 코드는 WB다. 단위별 구현·검증은 `docs/webpj-*.md`·`docs/elecpj-*.md`와 각 [웹 대응표](webpj/PORT_MAP.tsv)·[Electron 대응표](elecpj/PORT_MAP.tsv)를 따른다. 정리 전 전문은 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905)과 그 앞 날짜별 보관본에 보존했다. 공통·cpppj는 [LEFT_JOBS.md](LEFT_JOBS.md), dotnetpj는 [LEFT_JOBS.dotnetpj.md](LEFT_JOBS.dotnetpj.md)가 기준이다.
 
@@ -8,9 +8,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-11 E1906)
+### 0.1 현재 값 (2026-12-11 E1907)
 
-**추가 완료(E1906):** WB-LPRC-1a 설정 저장·백업·초기화와 엄격한 값 해석을 완료했다. 새 설정5건·설정/초기화 연관20건·Node22 새 설정5건·Electron 연관7건·양쪽 lint/build·번들 일치/분리3건·웹 Node26 전체7,234건이 통과했다. 기본 설정 기대 누락으로 실패한 첫 전체는 단위 문서에 보존했다. 다음은 WB-LPRC-1b다.
+**추가 완료(E1906~E1907):** WB-LPRC-1a 설정 저장·백업·초기화와 엄격한 값 해석, 1b 메인 Options·정확 Tell·6개 언어7키를 완료했다. E1907 집중47/47·최종 옵션4/4·Node22 한국어/옵션23/23·Electron 연관7/7·양쪽 lint/build·대응표/경계와 Electron 전체3,201/3,201·웹 Node22 전체7,238/7,238 통과. 기존 Native 준비 장치4건·Return 자금 조건1건·한국어 메뉴 기대2행을 교정한 실패 이력은 단위 문서에 보존했다. 실제 입력 변환은 다음 WB-LPRC-2다.
 
 **LAN 현재 위치(2026-12-11 E1905까지).** 재접속 제품 배선 `EL-9e3c1` a~h는 끝났다(E1874·E1885~E1900). 마지막 i(실제 두·세 Client의 끊김→인수/원격 재접속→상태 복원과 `UberReconnect.inc` 행 판정)는 i1~i3a2b1(E1901~E1905)까지 왔고, 다음은 미착수인 i3a2b2 현재 Player 조회·World 없는 Native 건설 본체다. 이어서 i3a2b3 건설 장기 전역/guard → i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정 순이다. 2026-12-05~11 사용자 목표 재개 기간(E1760~E1905, E1852~E1854 번호는 쓰지 않음)의 묶음별 범위는 2절, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 정리 전 단위 문단은 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905)에 있다. [세션 반납 E1887](docs/elecpj-recovery-retire-1887-20261211.md) · [입력 뒤 감시 E1900](docs/elecpj-health-frame-1900-20261211.md) · [63h 복원 E1902](docs/elecpj-reconnect-receive-1902-20261211.md) · [건설 저장소 E1905](docs/elecpj-native-construction-storage-1905-20261211.md). 지난 정리 뒤 E1887~E1905는 아래 네 주제다.
 
@@ -35,19 +35,20 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | 기준 값 | 최신 근거 |
 | --- | --- |
 | cpppj | 제품1462 `8d4f81b65`(길게 누르기 CP-LPRC-1~4·메타 기본 이름 결선은 1450~1456, 사용자 제보 대응은 1458~1462); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료, CP1450~1456 판정 필요9행은 WB-LPRC·WB/EL-CP1456-1 후속이고, CP1458~1462는 E1875~E1880에서 반영했다(3.4·3.6절). |
-| 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-11 E1905 뒤 정리에서 `port-map` exit0 재확인). 제외153행은 Electron 범위로 추적한다. 기준선 뒤 CPP 변경의 판정 필요9행·대응표 밖51파일은3.6절에 있다. |
+| 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-11 E1905 뒤 정리에서 `port-map` exit0 재확인). 제외153행은 Electron 범위로 추적한다. 기준선 뒤 CPP 변경의 판정 필요8행(E1907 RawGameMenus 소비)·대응표 밖51파일은3.6절에 있다. |
 | Electron 대응표 | 227행: port119·adapt25·partial12·todo58·skip12·-1(E1871 `RawBattleReconnect` todo→port, E1873 `UberReconnect.inc` todo→partial). root57은 port45·adapt12로 완료. E1904 NativeConstruction 분할1행 port를 추가했다. 원천 일치(2026-12-11 E1905 뒤 정리 재확인). 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹 커밋 번들6,082,742바이트(E1906 재빌드, Git 추적, 한도 9.9MB 통과; E1887~E1905의 웹 소스 변경13커밋 모두 번들 동반). Electron 작업 트리 번들7,540,686바이트(E1906 빌드, Git 제외 — 실제 창 시험 전 다시 빌드). 공개 자산510파일, 웹 fixture manifest1,346항목(기존1,340+비교 입력6). |
+| 번들·자료 | 웹 커밋 번들6,083,492바이트(E1907 재빌드, Git 추적, 한도 9.9MB 통과; E1887~E1905의 웹 소스 변경13커밋 모두 번들 동반). Electron 작업 트리 번들7,541,436바이트(E1907 빌드, Git 제외 — 실제 창 시험 전 다시 빌드). 공개 자산510파일, 웹 fixture manifest1,346항목(기존1,340+비교 입력6). |
 | 공유 경계 | 57파일·직접 throw28곳/15파일(E1903이 시간 응답 주소 오류를 Front에서 시계 공장으로 옮김). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| 길게 누르기 설정 E1906 | 새 설정/백업/Reset 집중20/20·Node22 새 설정5/5·Electron 연관7/7·popup 연관19/19·양쪽 lint/build·번들 일치/분리3/3·대응표/경계 | WB-LPRC-1a 완료. Options와 실제 입력 변환은 후속 |
+| 길게 누르기 옵션 E1907 | 집중47/47·최종 옵션4/4·Node22 한국어/옵션23/23·Electron 연관7/7·Native 준비4/4/Node22 4/4·Return1/1/Node22 1/1·양쪽 lint/build·대응표/경계 | WB-LPRC-1b/1 완료. 실제 입력 변환은 후속 |
+| 길게 누르기 설정 E1906 | 새 설정/백업/Reset 집중20/20·Node22 새 설정5/5·Electron 연관7/7·popup 연관19/19·양쪽 lint/build·번들 일치/분리3/3·대응표/경계 | WB-LPRC-1a 완료. Options는 E1907 완료, 실제 입력 변환은 후속 |
 | Native 건설 저장소 E1905 | 저장소/typed25/25·Node22 25/25·제품 위임12/12·설치6/6/Node22 6/6·실제 인수/복원/받침3/3·빌드 후 Node22 받침1/1·최종 웹 번들1/1·양쪽 lint/build·대응표/경계 | i3a2b1 완료. 현재 Player/Native 본체·전역은 남음; 선행 길게 누르기 작업을 진행 중 |
 | E1887~E1904 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 단위별 수치는 단위 문서와 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905) 0.1 표 | a~h·i1·i2·i3a1·i3a2a 완료 |
-| Electron 전체 E1904 | 3,200/3,200 | 579,295.2241ms·실패/취소/skip/todo0. 다음 정기 차례 E1907(3단위 주기). E1871 차례 미실행 이력은 유지한다. |
+| Electron 전체 E1907 | 3,201/3,201 | 578,253.4825ms·실패/취소/skip/todo0. 기존 준비 코드의 Native owner4건과 Return 자금 조건1건을 교정한 뒤 전체 통과. 실패한 두 전체는 E1907 단위 문서에 보존했다. 다음 정기 E1910(3단위 주기). E1871 차례 미실행 이력은 유지한다. |
 | 웹 Node26 E1906, v26.13.0 | 7,234/7,234 | 674,305.2367ms·실패/취소/skip/todo0. 첫 실행7,233/7,234의 기존 기본값 기대 누락을 수정 후 재실행했다. 다음 정기 차례 E1910(4단위 주기). |
-| 웹 Node22 E1899, v22.23.3 | 7,220/7,220 | 619,042.8759ms·실패/취소/skip/todo0. 다음 차례 E1907(8단위 주기) |
+| 웹 Node22 E1907, v22.23.3 | 7,238/7,238 | 627,090.6019ms·실패/취소/skip/todo0. 첫 전체의 한국어 메뉴 기대 누락1건을 교정 후 전체 통과. 다음 정기 E1915(8단위 주기) |
 | 고정 시각 L2/L3 E1876·E1881~E1884 | E1876 고정 시각 Chromium 24통과·33건너뜀·9실패(작업 전 소스와 같은 수치) → 9건을 원인/허용 범위 집중 재생으로 마감(AI1/1·대기4/4·Tutorial2·3 2/2·Tutorial6 2/2) | 전 구간 재실행 아님 |
 
 위 최신 Node 전체 검사는 실패·취소·미실행·todo0이다. 실패한 첫 실행은 정기 완료로 합산하지 않고 전체 회귀 중에는 번들을 빌드하지 않는다(E1825 Electron 첫 실행2,060/2,089·E1889 첫 실행3건 실패·E1895 첫 실행2,791개 시점 중단 사례). 실패 첫 실행·부하 관측 이력은 [E1863 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261209-through-wb04-e1863)과 그 앞 보관본의 0.1절에 있다. 최신 집중 검사와 범위를 혼동하지 않는다.
@@ -58,12 +59,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났다. **2026-12-11 사용자 결정으로 길게 눌러 오른쪽 클릭을 바로 다음 작업으로 앞당겼고**(아래 1), i 전체 상태 복원의 남은 세부(아래 2)는 그 뒤에 잇는다.
 
-1. **바로 다음 작업 — 길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1907, WB-LPRC-1a는 E1906 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
-   1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(CP-LPRC-2 판정 묶음 A 소비, 한국어 `webpj/translations/xlat.korean` 라벨7키 추가) → 2a 상태기계 → 2b 폴링·대상(묶음 B 소비) → 2c 모바일 기본 동작 → 3a 기존 회귀·기준선 → 3b 대상별 Playwright. 판정 필요9행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
+1. **바로 다음 작업 — 길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1908, WB-LPRC-1a·1b는 E1906·E1907 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
+   1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a 상태기계 → 2b 폴링·대상(묶음 B 소비) → 2c 모바일 기본 동작 → 3a 기존 회귀·기준선 → 3b 대상별 Playwright. 남은 판정 필요8행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
    2. **Electron 순서:** EL-LPRC-1 `options.cfg` 교차 호환(WB-LPRC-1 뒤) → EL-LPRC-2a 편집기·직접 큐(WB-LPRC-2 뒤). EL-LPRC-2b 메타맵은 선행(EL-9d3a·WB/EL-CP1456-1)이 남아 아래 2-4 메타 장면 때 닫는다. WB-LPRC-4는 D11 보류를 유지한다.
-   3. **정기 회귀:** 차례는 아래 2-1과 같다(Electron E1907·Node26 E1910·Node22 E1907). 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
+   3. **정기 회귀:** 차례는 아래 2-1과 같다(Electron E1910·Node26 E1910·Node22 E1915). 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
 2. **재개 순서 — `EL-9e3c1i3a2b2` 현재 Player·Native 본체부터 이어 하기(위 1 뒤).** E1864~E1905에서 선행 교정·checkpoint 거래·재접속 결정/인계와 제품 배선 a~h·전체 복원 i1~i3a2b1을 닫았다.
-   1. **정기 회귀:** Electron E1904(3,200/3,200)·웹 Node26 E1906(7,234/7,234) 완료, Node22는 E1899(7,220/7,220). 다음 차례는 Electron E1907·Node26 E1910·Node22 E1907이다(0.1 표).
+   1. **정기 회귀:** Electron E1907(3,201/3,201)·웹 Node26 E1906(7,234/7,234)·Node22 E1907(7,238/7,238) 완료. 다음 차례는 Electron·Node26 E1910·Node22 E1915다(0.1 표).
    2. `EL-9e3c1i` 전체 복원 — i1(E1901)·i2(E1902)·i3a1(E1903)·i3a2a(E1904)·i3a2b1(E1905) 완료. 다음 i3a2b2(현재 Player 선택·Bounds 기록 → World 없는 Native 본체) → i3a2b3(장기 전역/장치 → 제품 선행 guard, EL-9e1c3b3b2b3e 건설 갈래) → i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크·완료 기준은7.4절 같은 ID.
    3. `EL-9e3c2` 실제 개발/배포 두 창(a·b, Yes 복귀 EL-8b3a2b2c와 EL-9e2c3 두 앱 관측 포함)과 `EL-9f2d` 복구 세 쌍 판정 기록(선행 결선 충족).
    4. 메타 Source `EL-9e1c1b`(b1·b2)와 메타 장면 `EL-9d`(d1a→d1b→d1c→d2→d3). 메타 입력의 선행인 메타 기본 이름 [WB/EL-CP1456-1](#cpp-delta)을 함께 닫는다.
@@ -88,7 +89,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ### 0.2 webpj 단계 진행판
 
-`n/m`은 보관된 완료 항목을 포함한 상위 체크 수다. 2026-12-11 E1905 뒤 정리 재검사에서도 고정 기준선 `225553df` 대상의 partial/todo는 **0단위 / 0줄**이다(대응표 오류0, 3.6절). 기준선 이후 CPP 변경은3.6절에서 따로 판정하며, CP1450~1456의 판정 필요9행은 WB-LPRC·WB/EL-CP1456-1 후속으로 묶어 예비 판정했다(3.6절). 튜토리얼 조건 안내·출력 프레임·모딩과 길게 눌러 오른쪽 클릭([0.10](#long-press-right-click), 선행 CP 완료·미착수)은 이식 대상 밖 추가 기능이다. Electron은 [7.3절](#elecpj-board)을 따른다.
+`n/m`은 보관된 완료 항목을 포함한 상위 체크 수다. 2026-12-11 E1905 뒤 정리 재검사에서도 고정 기준선 `225553df` 대상의 partial/todo는 **0단위 / 0줄**이다(대응표 오류0, 3.6절). 기준선 이후 CPP 변경은3.6절에서 따로 판정하며, CP1450~1456의 판정 필요9행은 WB-LPRC·WB/EL-CP1456-1 후속으로 묶어 예비 판정했다(3.6절). 튜토리얼 조건 안내·출력 프레임·모딩과 길게 눌러 오른쪽 클릭([0.10](#long-press-right-click), 선행 CP 완료·설정/메뉴 완료·입력 후속)은 이식 대상 밖 추가 기능이다. Electron은 [7.3절](#elecpj-board)을 따른다.
 
 | 순서 | 단계 | 체크·상태 | 남은 단위 / 줄 | 남은 상위 체크(3.1) |
 | --- | --- | --- | --- | --- |
@@ -167,11 +168,11 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **2026-12-06 사용자 요청(네 판본 공통).** 오른쪽 버튼을 쓸 수 없는 환경(터치스크린, 제스처 지원 브라우저 등)을 위해 왼쪽 버튼을 오래 누르면 오른쪽 버튼과 똑같이 처리한다. 기본 켜짐, 기준 기본1.5초·0.5초 단위1.0~3.0초이며 설정은 메인 메뉴 Options에만 둔다(게임 중 Options 제외). 대상은 ① 월드(편집 포함, elecpj는 메타맵도) 객체 ② UI 오른쪽 클릭(버튼 도움말·생산 메뉴 아이콘 정보 등)이다. ③ 조각을 든 상태의 회전은 변환하지 않으며, 그 대체 방안은 사용자가 나중에 결정해 알려 줄 때까지 보류한다(D11, [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)). 오른쪽 대상 위 왼쪽 누름은 판정 동안 보류했다가 뗄 때 실행한다(사용자 수용). 확정값(키 `longPressRightClick`·`longPressRightClickMs`·이동 허용치8논리픽셀 등)과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절에 있다. cpppj가 [CP-LPRC-1~4](LEFT_JOBS.md#long-press-right-click)를1450~1456에 완료해 **선행이 충족**됐다(CP-LPRC-5는 D11 보류). **2026-12-11 사용자 결정으로 웹/Electron의 바로 다음 작업이다**(순서는 [0.1 다음 작업 1](#next)). 공유 소스를 바꾸므로 webpj·elecpj 양쪽 검사를 통과해야 한다.
 
-- **웹 현황(2026-12-11 재확인).** 길게 누르기 입력·터치 변환은 아직 없으며 E1906에서 두 설정의 저장·정규화·백업/초기화만 완료했다. 입력은 Pointer Events만 쓰며 대응 위치는 [공통 계약 3절](docs/long-press-right-click-20261206.md) webpj·elecpj 열(줄 번호는 등록 시점)에 있다. CP1451(`b72689dfc`)이 `webpj/www/data`의 일·독·프·서 `xlat`에 라벨7키를 미리 넣었으나(웹 코드 미사용) 한국어 `webpj/translations/xlat.korean`에는 없다.
+- **웹 현황(2026-12-11 E1907).** E1906~E1907에서 두 설정의 저장·정규화·백업/초기화와 메인 Options·6개 언어 라벨을 완료했다. 한국어 원문/공개 사본에도7키가 있다. 길게 누르기 입력·터치 변환은 다음 WB-LPRC-2다. 입력은 Pointer Events만 쓰며 대응 위치는 [공통 계약 3절](docs/long-press-right-click-20261206.md) webpj·elecpj 열(줄 번호는 등록 시점)에 있다.
 
-- [ ] **WB-LPRC-1 설정·메인 Options(선행 CP-LPRC-2 완료1451).** 완료 기준: 아래 1a·1b.
+- [x] **WB-LPRC-1 설정·메인 Options(선행 CP-LPRC-2 완료1451).** 완료 기준: 아래 1a·1b.
   - [x] WB-LPRC-1a 설정 정의·저장(E1906 완료, [검증](docs/webpj-long-press-settings-1906-20261211.md)) — `SETTING_DEFINITIONS`에 두 키(기본1·1500, 계약 2.4·2.6 정규화). 완료 기준: 누락·잘못된 값 → 기본값, localStorage 저장·재방문 유지, 설정 JSON 복사/불러오기 허용(옛 JSON은 기본값), Reset All 뒤 기본값 단위 검사.
-  - [ ] WB-LPRC-1b 메인 Options·라벨 — `buildOptionsItems`에 계약 2.5절의 토글1행·시간 하위 메뉴5행을 넣고 선택했을 때만 저장하며, 게임 중 `ui/raw-game-menus.js`에는 넣지 않는다. 한국어 라벨7키를 `webpj/translations/xlat.korean`에 더한다. 완료 기준: 6개 언어 라벨 표시·ESC Options 미노출 검사와 `check-assets` 통과.
+  - [x] WB-LPRC-1b 메인 Options·라벨(E1907 완료, [검증](docs/webpj-long-press-options-1907-20261211.md)) — `buildOptionsItems`에 계약 2.5절의 토글1행·시간 하위 메뉴5행을 넣고 선택했을 때만 저장하며, 게임 중 `ui/raw-game-menus.js`에는 넣지 않는다. 한국어 라벨7키를 `webpj/translations/xlat.korean`에 더한다. 완료 기준: 6개 언어 라벨 표시·ESC Options 미노출 검사와 `check-assets` 통과.
 - [ ] **WB-LPRC-2 Pointer Events 변환(선행 CP-LPRC-3 완료1452).** 계약 2.2·2.6의 보류·(가)~(다)를 `_onPointerDown/Up/Cancel` 층에 구현한다. 완료 기준: 아래 2a~2c.
   - [ ] WB-LPRC-2a 상태기계 — 보류(최초 좌표·수정 키·기한 고정)와 짧게 뗌/이동 취소(8논리픽셀)/만료, 기한은 프레임 루프에서 확인, 두 번째 손가락(`isPrimary` 아님) 무시·`pointercancel`=(나), 문맥 변경(모달·팝업·정지·창 크기/DPI·포커스) 취소. 완료 기준: CP 순수17사례 대응 단위 검사, 꺼짐일 때 사건열 불변·짧은 클릭 결과 동일·시간 경계.
   - [ ] WB-LPRC-2b 폴링·대상 — `recordMouseDown`·`pointer.buttons` 폴링을 큐 상태와 맞춰 변환 전후 왼쪽 누름을 숨기고, 월드/UI 대상(자식 우선·생산 이미지·오른쪽 태그 글자)과 제외(계약 UI 제외·조각 상태·elecpj 직접 큐 사건)를 판정한다. 완료 기준: CP 실제 UI12사례 대응 단위 검사, 조회가 입력/명령을 실행하지 않음.
@@ -333,7 +334,7 @@ CP1444 아크 스파이어0×0 중심 예외는 E1611에서 공유 코어에 반
 
 대응표 검사에서 행 base 이후 변경을 확인한다. ① 웹 영향 없음, ② 웹 재반영, ③ 해당 소비 단계에서 처리로 판정하고, 근거를 대응표와 단위 문서에 기록한다. **elecpj 신설 뒤로는 같은 행에 elecpj 판정을 따로 남긴다**: 웹에서 ①인 LAN·Edit 변경도 elecpj에는 반영 대상일 수 있으므로, elecpj 판정은 해당 EL 단계(LAN은 EL-9f, Edit은 EL-8)의 단위 문서에 적는다.
 - **2026-12-11 E1905 뒤 정리 재검사(오류0):** 웹1,160행·port275/session732·partial/todo0·오류0(`port-map` exit0)이다. 웹 소스 마지막 변경은 E1905 `31024faa3`(번들 같은 커밋; E1887~E1905의 웹 소스 변경13커밋 모두 번들 동반)이다. base 이후 변경의 판정 필요9행은 모두 CP1450~1456 묶음이며 아래처럼 예비 판정한다(행 판정·base 갱신은 해당 단위에서 한다). 그중 `RawCampaignSession.cpp`는 base 뒤 CP1456·1460·1461 3커밋이 있고, 1460·1461 에너지 결선은 E1876·E1878에서 ②로 반영했으나 CP1456 판정까지 base를 유지한다. CP1460·1461의 `RawAiDropActions`·`RawAiCollectors` 행은 base를 `c079c3601`·`bd0661f36`으로 올려 판정 필요가 없다. 제외 분류 ① 자동5행(`EditorMapCatalogFiles`·`SoloMapCatalog`·`RawPacketDelay`·`RawRootLoginReply`·`ClientMetaPointerInput`), 대응표 밖51파일(CP1462 `ModStormPower.h` 추가)이며 `cpppj/src/app/main.cpp`·`CMakeLists.txt`는 대응표 대상 밖이다. Electron227행(E1904 NativeConstruction 분할 행 추가)은 원천과 일치하고(E1871 `RawBattleReconnect`·E1873 `UberReconnect.inc` 행의 base `97c6d36c6`·`452b8a9d4` 뒤 CPP 변경 없음), E1886 뒤 `cpppj/src` 변경은 없고(CP1460~1462 7파일에 Electron 행이 없음은 E1886 뒤 정리에서 확인), 기준선 뒤 변경 파일 중 Electron 행은 `ClientMetaPointerInput`(mp todo, EL-9d3a·EL-LPRC-2b)뿐이다. Electron 도구는 base 신선도를 검사하지 않으므로 새 CPP 변경은 이렇게 따로 감사한다.
-  - 묶음 A — CP-LPRC-2 설정·메뉴(`b72689dfc`): `RawGameMenus.cpp`·`UberGump.cpp`(B와 공통). 예비③: WB-LPRC-1b에서 소비.
+  - 묶음 A — CP-LPRC-2 설정·메뉴(`b72689dfc`): `RawGameMenus.cpp`·`UberGump.cpp`(B와 공통). E1907②: WB-LPRC-1b에서 설정·메뉴/정확 Tell을 소비했고 RawGameMenus base를 올렸다. UberGump는 B의 입력이 남아 base를 유지한다. 현재 판정 필요는8행이다.
   - 묶음 B — CP-LPRC-3 입력 변환·UI 대상(`8b3b49574`): `ClientMain.cpp`(adapt)·`InventoryItemGump.cpp`·`RawButtonControls.cpp`·`RawMenuControls.cpp`·`RawProductionControls.cpp`·`ScrollingTextGumpWidgets.cpp`·`UberGump.cpp`. 예비③: WB-LPRC-2에서 소비.
   - 묶음 C — CP1456 메타 기본 이름(`d00b85970`): `RawCampaignSession.cpp`. 예비②: WB-CP1456-1a(같은 행의 CP1460·1461 에너지 결선은 E1876·E1878에서 ② 반영).
 - **이전 재검사:** E1819 단위(웹7행·Electron Storage1행 근거 추가)와 2026-12-06 E1816 뒤 정리(CP1448 E1774 반영)의 전문은 [E1819 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261207-through-wb04-e1819) 3.6절에 있다.

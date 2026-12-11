@@ -350,11 +350,16 @@ test('복구 실패 NotRestart의 실제 Return 단추는 Native 이탈 후처�
         const app = peer.app, world = app._campaignWorld, records = app._clientPlayers.records(), data = new DataView(records.buffer, records.byteOffset, records.byteLength);
         // 이 시험 소유의 실제 Player 입력에서 참가 비트만 지워 기존 서버8과 후보 없음의 기록을 만든다.
         for (let owner = 1; owner < 9; owner++) data.setUint32(owner * 180 + 0x50, data.getUint32(owner * 180 + 0x50, true) & ~1, true);
+        // 신전 없는 실제 Fort와 부족한 SP 입력으로 원문의 이탈 불허 분기를 고정한다. 사제 패킷 도착 시점에 기대값이 달라지지 않게 한다.
+        const localOwner = app._clientGameplay.player.battleOwner, templeCost = world.session().core().types[world.session().stateType(0x541244)].cost;
+        assert.equal(data.getUint32(localOwner * 180 + 0x7c, true), 0); assert.ok(templeCost > 0);
+        app._clientSp.store().set(localOwner, 0); assert.equal(world.session().sp(localOwner), 0);
         world.session().saveServerFailure();
         app._runDialogCommand({ name: 'ForceServerDeath', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 일반 입력'), app);
         const serial = app._clientLocal.noRestartSerial().value, root = app._clientGump, lookup = new RawUberRootLookup(root), token = lookup.reference(serial), node = root.node(token);
         assert.ok(serial > 0); assert.ok(token > 0); assert.equal(node.controls[0].command, 0x020000c5); assert.equal(node.controls[0].parameter, 1);
         const coreBefore = app._clientCoreData.read(app._clientGameplay.player, 0).slice(), early = app._clientLocal.captureEnd().value !== 0, offset = early ? 2 : 0, counter = new DataView(coreBefore.buffer, coreBefore.byteOffset, coreBefore.byteLength).getUint16(offset, true);
+        assert.equal(world.session().sp(localOwner), 0); // 실제 저장/읽기 뒤에도 같은 이탈 불허 입력이 유지된다.
         root.handle(token, 0x0200002c, root.node(node.controls[0].child).serial, 0); // 실제 돌 단추가 Kill 뒤 같은 큐에 LeaveBattle,1을 게시한다.
         app.platform.extensions.invoke('input.frame', () => assert.fail('실제 안내 입력'), app);
         assert.equal(lookup.reference(serial), 0); assert.equal(app._mainMenu.dialog, null); assert.equal(app._clientLocal.state().next[0], 6);

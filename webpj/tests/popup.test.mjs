@@ -161,7 +161,7 @@ test('펼침 메뉴 항목: 웹 항목과 원본 전체 항목, 켜짐 표시', 
     const settings = new Settings();
     const labels = (items) => items.map((item) => (item.kind === 'separator' ? '---' : item.label));
     assert.deepEqual(labels(buildOptionsItems(settings)), [
-        'Language', 'Frame Output', 'Difficulty', '---', 'Sound On', 'Play Music', 'Wind Noise', 'Speaker Swap L/R', 'Sound Effect Volume', 'Music Volume', '---', 'Edge Scroll in Fullscreen', 'Auto-Demo', 'Tell Tips at Startup', '---', 'Mods', 'Reset All', 'Load Settings', 'Copy Settings',
+        'Language', 'Frame Output', 'Difficulty', '---', 'Sound On', 'Play Music', 'Wind Noise', 'Speaker Swap L/R', 'Sound Effect Volume', 'Music Volume', '---', 'Edge Scroll in Fullscreen', 'Auto-Demo', 'Tell Tips at Startup', 'Long Press Right Click', 'Long Press Time', '---', 'Mods', 'Reset All', 'Load Settings', 'Copy Settings',
     ]);
     assert.deepEqual(labels(buildOptionsItems(settings, { includeAll: true })), [
         'Direct Draw / Full Screen', 'Resolution', '---', 'Sound On', 'Play Music', 'Wind Noise', 'Speaker Swap L/R', 'Sound Effect Volume', 'Music Volume', '---',
@@ -172,7 +172,7 @@ test('펼침 메뉴 항목: 웹 항목과 원본 전체 항목, 켜짐 표시', 
     assert.equal(buildPopupItems('nothing', settings), null);
     // 켜짐 표시: 기본 설정에서 Speaker Swap 만 꺼져 있다.
     const checks = (items) => items.filter((item) => item.kind === 'check').map((item) => [item.label, item.checked]);
-    assert.deepEqual(checks(buildOptionsItems(settings)), [['Sound On', true], ['Play Music', true], ['Wind Noise', true], ['Speaker Swap L/R', false], ['Edge Scroll in Fullscreen', true], ['Auto-Demo', true], ['Tell Tips at Startup', true]]);
+    assert.deepEqual(checks(buildOptionsItems(settings)), [['Sound On', true], ['Play Music', true], ['Wind Noise', true], ['Speaker Swap L/R', false], ['Edge Scroll in Fullscreen', true], ['Auto-Demo', true], ['Tell Tips at Startup', true], ['Long Press Right Click', true]]);
     // 설정을 바꾸면 표시와 음량 하위 목록의 현재 단계가 따라간다.
     settings.set('sound', 0);
     settings.set('musicVolume', 4);

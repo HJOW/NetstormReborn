@@ -12,6 +12,7 @@
 import { frameQualityChoices } from '../core/frame-rate-option.js';
 import { languageChoices } from '../platform/language-choice.js';
 import { difficultyChoices } from '../core/difficulty-option.js';
+import { LONG_PRESS_MS_CHOICES } from '../platform/settings.js';
 import { MOD_PANEL_TARGET, modPanelTexts } from './mod-panel.js';
 import { SETTINGS_LOAD_TARGET, SETTINGS_COPY_TARGET, settingsTransferTexts } from './settings-transfer-panel.js';
 
@@ -88,6 +89,11 @@ export function buildOptionsItems(settings, { includeAll = false, language = 'en
             toggle(settings, 'edgeScroll', 'Edge Scroll in Fullscreen'),
             toggle(settings, 'autoDemo', 'Auto-Demo'),
             toggle(settings, 'tellTips', 'Tell Tips at Startup'),
+            // 추가 설정은 현대 메인 Options에서만 제공하며 원본 비교/ESC 메뉴에는 넣지 않는다.
+            ...(includeAll ? [] : [
+                check('Long Press Right Click', settings.get('longPressRightClick') !== 0, 'Tell', `Patch1101.SetLongPress(${settings.get('longPressRightClick') === 0 ? 1 : 0})`),
+                { kind: 'submenu', label: 'Long Press Time', items: LONG_PRESS_MS_CHOICES.map(milliseconds => check(`${(milliseconds / 1000).toFixed(1)} sec`, settings.get('longPressRightClickMs') === milliseconds, 'Tell', `Patch1101.SetLongPressMs(${milliseconds})`)) },
+            ]),
             ...(includeAll ? [check('Pause - ~iShift-F9~.', false, 'Pause', '0')] : []),
         ],
         includeAll ? [check('Pass Server Diagnostic ', false, 'Tell', 'ChangeFirewall')] : [],

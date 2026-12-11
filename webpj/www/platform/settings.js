@@ -19,6 +19,9 @@ export const VOLUME_STEP_MAX = 5;
 export const INTEGER_MIN = -2147483648;
 export const INTEGER_MAX = 2147483647;
 
+// 네 판본이 공유하는 길게 누르기 기준 시간 선택지다. 메뉴·명령·저장 검사에서 사용한다.
+export const LONG_PRESS_MS_CHOICES = Object.freeze([1000, 1500, 2000, 2500, 3000]);
+
 // 설정 키 정의이다. kind 는 'toggle'(0/1)·'volume'(1~5)·'integer'(부호 있는 32비트 정수)·'text'(영숫자·밑줄·쉼표만의 짧은 문자열), fallback 은 기본값이다.
 // 기본값은 options.cfg 없는 원본 최초 실행과 cpppj1314의 해석값을 따른다:
 //  - 소리·음악·바람 소리·가장자리 스크롤·자동 데모·시작 팁은 켜짐, 좌우 스피커 교환은 꺼짐, 효과음·음악 음량은 모두 5. 기존 저장값은 load에서 우선한다. (2026-11-16 WB04-E616)
@@ -78,7 +81,7 @@ export function normalizeSetting(key, value) {
         const number = typeof value === 'string' && /^[0-9]+$/u.test(value) ? Number(value) : value;
         if (!Number.isInteger(number) || number < 0 || number > INTEGER_MAX) return null;
         if (definition.kind === 'unsignedToggle') return number === 0 ? 0 : 1;
-        return number >= 1000 && number <= 3000 && number % 500 === 0 ? number : null;
+        return LONG_PRESS_MS_CHOICES.includes(number) ? number : null;
     }
     if (definition.kind === 'basic') return 0; // 저장·불러오기·직접 설정이 향상 잠금을 우회하지 않게 한다.
     if (definition.kind === 'toggle') {
@@ -102,6 +105,15 @@ export function getLocalStorage(view) {
     } catch (error) {
         return null;
     }
+}
+
+// 길게 누르기 Tell의 정확한0/1 또는 시간 선택지만 읽는다. 부호·공백·선행0은 거부한다.
+export function parseLongPressTarget(target) {
+    const match = /^patch1101\.setlongpress(ms)?\((0|1|1000|1500|2000|2500|3000)\)$/iu.exec(String(target ?? '')); // 명령 전체를 검증한다.
+    if (!match) return null;
+    const value = Number(match[2]); // 숫자 문법이 검증된 설정값이다.
+    if (match[1]) return LONG_PRESS_MS_CHOICES.includes(value) ? { key: 'longPressRightClickMs', value } : null;
+    return value <= 1 ? { key: 'longPressRightClick', value } : null;
 }
 
 // 설정 모음이다. 모든 키는 항상 값을 가진다(저장된 값이 없으면 기본값).
