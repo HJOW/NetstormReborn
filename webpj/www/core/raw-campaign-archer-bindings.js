@@ -109,9 +109,9 @@ export class RawCampaignArcherBindings {
         this.#animation = new RawArcherAnimation(core.pool, core.types, animationTypes, animationState, { ...archerHooks, common: { ...archerHooks.common } });
     }
 
-    // 유한 게임 시각/음수가 아닌 경과를 검증한 뒤 다음 Kernel 실행에 같은 시각을 공급한다. (2026-11-16 WB04-E567)
+    // 원본 시각 보정의 음수 차분도 보존하며 유한한 현재 시각을 다음 Kernel에 공급한다.
     prepareFrame(time) {
-        if (!Number.isFinite(time.game) || !Number.isFinite(time.delta) || time.delta < 0) throw new RangeError('Archer 현재 clock/경과 오류');
+        if (!Number.isFinite(time.game) || !Number.isFinite(time.delta)) throw new RangeError('Archer 현재 clock/경과 오류');
         this.#animationState.now = time.game; this.#animationState.delta = time.delta; this.#missileState.now = time.game;
         this.#crossbowRotateState.delta = time.delta;
         // double 입력을 고정/반올림하지 않고 각 실제 파생 상태에 같은 현재 시각을 쓴다.

@@ -826,13 +826,13 @@ export class RawSurfaceWorld {
         this.finishLoad();
     }
 
-    // GUI 의 준비 단계는 시각만 쓰며 Kernel 을 중첩 실행하지 않는다. (2026-11-11 WB04-E299)
+    // GUI 준비는 동기화로 보정된 역행 시각도 보존하며 Kernel을 중첩 실행하지 않는다.
     prepareFrame(time) {
         const state = this.#processState;
         const current = { ...time };
         // 실제 현재 시각으로 독립 스냅샷의 게임 값만 교정한다.
         if (this.#storage.processes.hasDevices()) current.game = state.now;
-        if (!Number.isFinite(current.game) || current.game < this.#time.game) throw new RangeError('raw 월드의 역행/비유한 게임 시각');
+        if (!Number.isFinite(current.game)) throw new RangeError('raw 월드의 비유한 게임 시각');
         // bound Client 시각은 스냅샷으로 역쓰기하지 않는다.
         if (!this.#storage.processes.hasDevices()) state.now = current.game;
         this.#time = current;

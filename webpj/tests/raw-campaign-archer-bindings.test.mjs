@@ -70,10 +70,10 @@ test('CampaignArcher: PrepareFrame의 불량 시각은 앞선 상태를 바꾸�
     const { s, gun, parent } = scene();
     s.combat.prepareFrame({ game: 3.25, delta: 0.125 });
     // 검증 실패는 어떤 공유 시각에도 쓰지 않는다.
-    for (const time of [{ game: NaN, delta: 0 }, { game: 2, delta: Infinity }, { game: 2, delta: -1 }]) assert.throws(() => s.combat.prepareFrame(time), /clock/);
+    for (const time of [{ game: NaN, delta: 0 }, { game: 2, delta: Infinity }]) assert.throws(() => s.combat.prepareFrame(time), /clock/);
     assert.deepEqual([s.archerState.now, s.archerState.delta, s.missileState.now], [3.25, 0.125, 3.25]);
     s.gunHooks.startAnimation(5, gun.form, 0); assert.equal(animation(s, parent).fields.time, 3.25);
-    s.combat.prepareFrame({ game: -5.5, delta: 0 }); s.gunHooks.startAnimation(8, gun.form, 0); assert.equal(animation(s, parent).fields.time, -5.5);
+    s.combat.prepareFrame({ game: -5.5, delta: -1 }); assert.equal(s.archerState.delta, -1); s.gunHooks.startAnimation(8, gun.form, 0); assert.equal(animation(s, parent).fields.time, -5.5);
 });
 
 test('CampaignArcher: 다른 부모/단계 fallback은 값 사본이며 실제 Gun 조회 실패·생성 실패는 명시 오류다', () => {

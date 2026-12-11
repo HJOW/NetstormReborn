@@ -4748,7 +4748,7 @@ export class Netstorm {
         try {
             if (frame.failed) throw frame.error;
             if (typeof frame.handled !== 'boolean') throw new TypeError('비동기 호스트 프레임 경계의 실제 불리언 완료 필요');
-            const continuation = frame.stage === 'connection' ? this._onFrameAfterConnectionHealth(frame.now) : frame.stage === 'network' ? this._onFrameAfterNetworkPump(frame.now, frame.handled) : this._onFrameAfterStatePoll(frame.now, frame.handled);
+            const continuation = frame.stage === 'connection' ? this._onFrameAfterConnectionHealth(frame.now) : frame.stage === 'network' ? this._onFrameAfterNetworkPump(frame.now, frame.handled) : frame.stage === 'localState' ? this._onFrameAfterLocalStatePoll(frame.now) : this._onFrameAfterStatePoll(frame.now, frame.handled);
             frame.resolve(continuation?.then ? continuation : true);
         } catch (error) { this._reportFrameError(error, frame.now); frame.resolve(false); }
     }
@@ -4832,7 +4832,17 @@ export class Netstorm {
         if (!hostStateHandled && this._state === AppState.MAIN_MENU && guide?.pending().pending() && !stateWorld) {
             this._beginCampaignAudioForRequest(guide);
             if (this._clientSoundPlayer) runCampaignRequestFrame(guide, () => {}, () => this._runCampaignState7({}, { x: this._layout.logicalWidth, y: this._layout.logicalHeight }));
-        } else if (!hostStateHandled && stateWorld && !stateWorld.session().connectionCallbackActive()) stateWorld.session().pollLocalConnectionState();
+        } else if (!hostStateHandled && stateWorld && !stateWorld.session().connectionCallbackActive()) {
+            // 호스트가 실제 비동기 장치를 소유하면 같은 Poll 위치에서 완료를 기다린다. 웹은 기존 동기 경로를 유지한다.
+            const owner = { root: this._root, generation: this._loadGeneration, clock: this._gameClock, local: this._clientLocal, canvas: this._canvas };
+            const pending = this.platform.extensions.invoke('state.pollLocalConnection', () => stateWorld.session().pollLocalConnectionState(), this, stateWorld);
+            if (pending?.then) return this._waitForStateFrame(pending, now, owner, 'localState');
+        }
+        return this._onFrameAfterLocalStatePoll(now);
+    }
+
+    // 로컬 Poll의 비동기 완료 뒤에도 앞선 상태 처리와 시계 캡처를 반복하지 않는다.
+    _onFrameAfterLocalStatePoll(now) {
         // 원본 루프 3번: 자연 종료한 버퍼를 포함해 패킷 처리 전에 현재 재생 수를 갱신한다.
         this._clientSoundPlayer?.recount();
         // 원본 루프 4번: Poll 뒤 현재 World를 다시 조회해 같은 내부 전송을 진행한다. 완료 후 화면 설치는 별도 경계다.

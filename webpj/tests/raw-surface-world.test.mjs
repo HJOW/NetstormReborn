@@ -223,8 +223,8 @@ test('월드: 정지 중 Regular 유지와 재개 뒤 끝 칸 교체', () => {
     assert.notEqual(world.find(32, 29, BRIDGE), 0);
     const state = summary(world);
     assert.deepEqual([state.kernel, state.surfaces, state.cost, state.depth, state.pre, state.post, world.takeChanged()], [0, 11, 10, 0, 0, 0, true]);
-    // 역행하거나 비유한 게임 시각은 거부한다.
-    assert.throws(() => world.runFrame(time(0.5, 0, 0, 4), false), RangeError);
+    // Native 시각 동기화의 역행은 보존하고 비유한 게임 시각만 거부한다.
+    world.prepareFrame(time(0.5, 0, 0, 4)); assert.equal(summary(world).game, 0.5);
     assert.throws(() => world.runFrame(time(Number.NaN, 0, 0, 4), false), RangeError);
     assert.throws(() => world.runFrame(time(Number.POSITIVE_INFINITY, 0, 0, 4), false), RangeError);
     world.dispose();
@@ -711,7 +711,7 @@ test('월드: 공유 Host 의 Client 시각과 State 정리 증빙', () => {
     assert.equal(clock.game, 3);
     assert.equal(world.core().processState.now, 3);
     clock.game = 2;
-    assert.throws(() => world.runFrame(time(6, 6, 1, 2), false), RangeError);
+    world.runFrame(time(6, 6, -1, 2), false); assert.equal(world.frameTime.game, 2); assert.equal(clock.game, 2);
     clock.game = 4;
     assert.ok(world.destroy(world.find(30, 30, ISLAND)));
     assert.equal(kernel.size, 1);

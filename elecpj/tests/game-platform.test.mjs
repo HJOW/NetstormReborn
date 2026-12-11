@@ -24,6 +24,18 @@ test('Electron은 연결한 종료/해상도를 광고하고 일본어를 로컬
     assert.equal(platform.createJapaneseGlyphRasterizer, createLocalJapaneseGlyphRasterizer);
 });
 
+test('실제 LAN 역할만 비동기 로컬 상태 Poll에 넘기고 현재 World 교체는 거절한다', async () => {
+    const platform = createElectronPlatform({ display: { read: () => ({ width: 1024, height: 768 }), apply: () => ({}) }, storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }, resetAll: () => {}, quit: () => {} }), calls = [];
+    // 같은 Session 장치의 역할별 경로와 실제 반환 Promise를 확인한다.
+    for (const role of ['LanHost', 'LanClient', 'Editor', 'InternalMission', null]) {
+        const session = { sharedConnectionTransport: () => role ? { role } : null, pollLocalConnectionState: () => { calls.push('동기'); return false; }, pollLocalConnectionStateAsync: () => { calls.push('비동기'); return Promise.resolve(true); } };
+        const world = { session: () => session }, app = { _campaignWorld: world };
+        assert.equal(await platform.extensions['state.pollLocalConnection'](app, world), role === 'LanHost' || role === 'LanClient');
+        assert.throws(() => platform.extensions['state.pollLocalConnection']({ _campaignWorld: {} }, world), /World 교체/u);
+    }
+    assert.deepEqual(calls, ['비동기', '비동기', '동기', '동기', '동기']);
+});
+
 test('일본어 TTF는 앱의 fonts 주소에서만 읽고 반납/실패에서 같은 글꼴만 제거한다', async () => {
     const fixture = fontDocument(), other = {};
     fixture.fonts.add(other);

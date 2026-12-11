@@ -82,6 +82,19 @@ test('비동기 false는 완료 때의 현재 World만 Poll하고 교체한 새 
     assert.deepEqual(s.events.filter((event) => typeof event === 'string' && event !== '예약'), ['Poll', '기존 State', '새 패킷', 'Guide', '입력']);
 });
 
+test('호스트 Poll 뒤 예약된 비동기 로컬 상태는 같은 프레임에서 완료한 뒤 패킷과 입력을 진행한다', async () => {
+    const device = deferred(), s = scene(() => false), state = s.local.state();
+    const world = { session: () => ({ connectionCallbackActive: () => false, pollLocalConnectionState: () => assert.fail('동기 LAN Poll'), pumpLocalConnection: () => s.events.push('패킷') }) };
+    s.app._campaignWorld = world; state.next[0] = 9;
+    s.app.platform.extensions.register('state.pollLocalConnection', (app, current) => { assert.equal(app, s.app); assert.equal(current, world); s.events.push('로컬 Poll'); return device.promise; });
+    const pending = s.app._onFrame(100), captured = { ...s.app._gameClock.time() };
+    assert.equal(s.app._stateFrame.stage, 'localState'); assert.ok(!s.events.includes('패킷'));
+    assert.equal(s.app._onFrame(125), pending); assert.deepEqual(s.app._gameClock.time(), captured);
+    device.resolve(true); assert.equal(await pending, true);
+    assert.deepEqual(s.events.filter((event) => typeof event === 'string' && event !== '예약'), ['Poll', '로컬 Poll', '패킷', 'Guide', '입력']);
+    assert.deepEqual(s.app._gameClock.time(), captured);
+});
+
 test('거절·잘못된 완료·꼬리 오류는 원래 프레임 문맥으로 한 번 보고하고 다음 프레임에서 재시도한다', async () => {
     const original = console.error, reports = [];
     console.error = (...args) => reports.push(args);

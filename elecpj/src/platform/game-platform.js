@@ -70,6 +70,12 @@ export function createElectronPlatform(host = electronHost()) {
         if(typeof editor['battle.showRecoveryFailure']!=='function')throw new Error('복구 거절의 실제 메뉴/Tell 부모 미연결');
         return editor['battle.showRecoveryFailure'](app);
     }):pollNative(app);
+    // 일반 LAN World의 OS 연결 상태만 비동기로 처리한다. 내부 미션과 편집 상태는 기존 동기 경로를 유지한다.
+    const pollLocalConnection=(app,world)=>{
+        if(app._campaignWorld!==world)throw new Error('로컬 Poll의 현재 World 교체');
+        const session=world.session(),role=session.sharedConnectionTransport()?.role;
+        return role==='LanHost'||role==='LanClient'?session.pollLocalConnectionStateAsync():session.pollLocalConnectionState();
+    };
     // 두 실제 소비자의 미완료 callback/서버 인수를 모두 반납 전에 기다린다.
     const awaitCallbacks=app=>{const tasks=[network['client.awaitCallbacks']?.(app),editor['client.awaitCallbacks']?.(app)].filter(value=>value?.then);return tasks.length?Promise.all(tasks):undefined;};
     // 비동기 Native 배송 중 종료는 실제 callback 복귀를 기다린 뒤 동일 세대의 정리를 시작한다.
@@ -82,5 +88,5 @@ export function createElectronPlatform(host = electronHost()) {
         const end=()=>{current();assertCanDispose(app);const pending=mods?.end?.('destroy');return pending?.then?pending.then(close):close();}; // Native OS 완료를 기다린 뒤에만 MOD와 저장 수명을 종료한다.
         const pending=awaitCallbacks(app);return pending?.then?pending.then(end):end();
     };
-    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'state.poll':poll, 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
+    return { kind: 'electron', capabilities: { canQuit: true, hasEditor: typeof host.editorCatalog?.list === 'function', hasLan: typeof editor['multiplayer.connect']==='function'&&typeof network['multiplayer.startLobby']==='function', hasDisplayModes: true, storageKind: 'files' }, storage: createFileStorage(host), createJapaneseGlyphRasterizer: createLocalJapaneseGlyphRasterizer, extensions: { ...createResetExtensions(host,beforeReset), ...createQuitExtensions(host), ...createDisplayExtensions(host), ...createScreenModeExtensions(host), ...createSoftwareCursorExtensions(), ...editor, ...network, 'state.poll':poll, 'state.pollLocalConnection':pollLocalConnection, 'client.assertCanDispose':assertCanDispose, 'client.dispose':dispose, 'client.prepareQuit':prepareQuit, 'client.awaitCallbacks':awaitCallbacks }, createColorMapFiles: () => createColorMapFiles(host) };
 }
