@@ -169,3 +169,16 @@ test('VortexOwner: 미복원 가상 표/잘못된 9기록·다른 풀은 최초 
     assert.ok(throws(() => vortex.set(SOURCE, 1)));
     assert.ok(scene.events.length >= 2);
 });
+
+test('VortexOwner: 현재 Player 조회는 결합 때 지연하고 외부 섬 효과 뒤 새 기록을 선택한다', () => {
+    const scene = new VortexScene(['originals', '1,2,0,0,50,0']), old = scene.players, next = new Uint8Array(9 * STRIDE);
+    let current = old, reads = 0;
+    const hooks = scene.hooks(), setIslandOwner = hooks.setIslandOwner;
+    hooks.setIslandOwner = (island, owner) => { setIslandOwner(island, owner); current = next; };
+    const vortex = new RawVortexOwner(scene.pool, scene.owner, () => { reads += 1; return current; }, scene.outposts, scene.revision, hooks);
+    assert.equal(reads, 0); vortex.set(SOURCE, 2);
+    assert.equal(get(old, scene.temple(1)), 0); assert.equal(get(old, scene.temple(1) + 4), 0);
+    assert.equal(get(next, scene.temple(2)), SOURCE); assert.equal(get(next, scene.temple(2) + 4), SOURCE);
+    assert.ok(reads >= 6); assert.equal(vortex.records, next);
+    current = new Uint8Array(0); assert.throws(() => vortex.records, /현재9 Player 크기/);
+});

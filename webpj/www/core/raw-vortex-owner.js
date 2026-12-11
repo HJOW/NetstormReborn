@@ -6,7 +6,7 @@
 //  3) 공통 Owner(base.set)를 실행하고 변경 후의 소유자(+34)로, extra&9 가 없고 그 Player 의 신전 DWORD 가 0 이면 두 DWORD 에 이 SID 를 쓴다.
 //  4) 생산 갱신(refreshProduction)을 부르고 revision 을 1 증가한다(DWORD 감김).
 // 가상 표는 신전 네 개(0x5196f0·0x519860·0x5197a8·0x519918)만 처리한다(타입 이름으로 다른 몸체를 대체하지 않음). 섬/지역/생산 효과는 명시 외부 경계(훅)이며 효과 뒤 현재 raw 소유자·좌표·목록을 다시 읽는다.
-// 훅 = { islandNumber(x, y), islandExists(섬), setIslandOwner(섬, 소유자), regionOwnership(x, y), refreshProduction(), missingIsland(sid, 섬, 새 소유자) } 이고 revision 은 `{ value }` 보유 객체이다. 이 모듈은 DOM 을 쓰지 않는다.
+// Player는 고정 9기록 또는 각 읽기·쓰기에서 현재 기록을 반환하는 함수다. 훅 = { islandNumber(x, y), islandExists(섬), setIslandOwner(섬, 소유자), regionOwnership(x, y), refreshProduction(), missingIsland(sid, 섬, 새 소유자) } 이고 revision 은 `{ value }` 보유 객체이다. 이 모듈은 DOM 을 쓰지 않는다.
 // (2026-11-08 WB04-E79: 신전 소유자 이식으로 추가)
 
 // 10.78 Player 한 칸 폭, 초기 신전 DWORD(+0x7c)와 그 복사본(+0x80) 위치, Player 번호 상한(0..8)이다. (2026-11-08 WB04-E79)
@@ -47,11 +47,11 @@ export class RawVortexOwner {
     #revision;
     #hooks;
 
-    // 같은 풀/실제 9기록/필수 효과를 최초 쓰기 전에 확인한다. revision 은 `{ value }` 이다. (2026-11-08 WB04-E79)
+    // 같은 풀/고정 9기록 또는 현재 조회기와 필수 효과를 확인한다. 조회기는 실제 선택 전까지 호출하지 않는다.
     constructor(pool, base, players, outposts, revision, hooks) {
         if (pool?.edition !== 'patch1078') throw new TypeError('신전 Owner 는 PATCH 전용입니다');
         const required = ['islandNumber', 'islandExists', 'setIslandOwner', 'regionOwnership', 'refreshProduction', 'missingIsland'];
-        if (base?.pool !== pool || !(players instanceof Uint8Array) || players.length !== (PLAYER_LAST + 1) * PLAYER_STRIDE ||
+        if (base?.pool !== pool || (typeof players !== 'function' && (!(players instanceof Uint8Array) || players.length !== (PLAYER_LAST + 1) * PLAYER_STRIDE)) ||
             typeof revision !== 'object' || revision === null || required.some((name) => typeof hooks?.[name] !== 'function')) {
             throw new TypeError('신전 Owner의 실제 Pool/9기록/필수 효과 누락');
         }
@@ -65,7 +65,11 @@ export class RawVortexOwner {
 
     // 다른 월드의 분배기를 연결하지 않도록 같은 풀과 9기록 저장소를 제공한다. (2026-11-08 WB04-E79)
     get pool() { return this.#pool; }
-    get records() { return this.#players; }
+    get records() {
+        const current = typeof this.#players === 'function' ? this.#players() : this.#players;
+        if (!(current instanceof Uint8Array) || current.length !== (PLAYER_LAST + 1) * PLAYER_STRIDE) throw new TypeError('신전 Owner의 실제 현재9 Player 크기 오류');
+        return current;
+    }
 
     // 현재 원본 가상 표를 직접 조회한다. 타입 이름으로 다른 몸체를 대체하지 않는다. (2026-11-08 WB04-E79)
     handles(sid) {
@@ -82,14 +86,13 @@ export class RawVortexOwner {
     set(sid, owner) {
         if (!this.handles(sid)) throw new Error('미복원 신전 가상 Owner 표');
         const pool = this.#pool;
-        const players = this.#players;
         const hooks = this.#hooks;
         // 외부 호출 전 원본 초기 조건이다.
         const previous = pool.slot(sid)[OWNER];
         const extra = pool.slot(sid)[EXTRA];
-        if (!(extra & 8) && previous && readDword(players, this.#templeField(previous)) === sid) {
-            writeDword(players, this.#templeField(previous), 0);
-            writeDword(players, this.#templeField(previous, true), 0);
+        if (!(extra & 8) && previous && readDword(this.records, this.#templeField(previous)) === sid) {
+            writeDword(this.records, this.#templeField(previous), 0);
+            writeDword(this.records, this.#templeField(previous, true), 0);
         }
         if (!(pool.slot(sid)[STATE] & 4) && !(extra & 9)) {
             // 현재 지면 지역이다.
@@ -108,9 +111,9 @@ export class RawVortexOwner {
         this.#base.set(sid, owner);
         // 공통 몸체 이후의 실제 소유자 BYTE 이다.
         const current = pool.slot(sid)[OWNER];
-        if (!(pool.slot(sid)[EXTRA] & 9) && current && !readDword(players, this.#templeField(current))) {
-            writeDword(players, this.#templeField(current), sid);
-            writeDword(players, this.#templeField(current, true), sid);
+        if (!(pool.slot(sid)[EXTRA] & 9) && current && !readDword(this.records, this.#templeField(current))) {
+            writeDword(this.records, this.#templeField(current), sid);
+            writeDword(this.records, this.#templeField(current, true), sid);
         }
         hooks.refreshProduction();
         this.#revision.value = (this.#revision.value + 1) >>> 0;
