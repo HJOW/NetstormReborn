@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { prepareNativeFortState } from '../src/editor/native-fort-state.js';
+import { NATIVE_CARRIER_RECEIVERS } from '../src/network/native-carrier-packet-receivers.js';
 import { nativeEditorClientScene } from './editor-native-client-support.mjs';
 import { samePointer } from '../../webpj/www/core/raw-player-core-data.js';
 import { editorCheckpointScene } from './editor-session-support.mjs';
@@ -65,4 +66,19 @@ test('Native 준비의 늦은 포트·화면·옵션 실패는 각 원문 위치
         const s = nativeEditorClientScene(t); s.context.local.state().current[0] = 1; change(s);
         assert.throws(() => prepareNativeFortState(true, s.context, s.devices), expression); assert.equal(s.context.editor.transport.clientAlive, opened); assert.equal(s.context.storage.ownerMode.fort, fort); assert.ok(s.events.includes('publish'));
     }
+});
+
+// 실제 Fort 준비는 Native 저장소에서 같은 Carrier 고정 F를 설치하며 typed 저장소는 생략한다.
+test('Fort 전송 공장은 Native일 때만 Carrier 고정 수신기와 대여를 제공한다', t => {
+    const native = nativeEditorClientScene(t, undefined, { nativeClientDevices: true }), context = native.context;
+    context.local.state().current[0] = 1;
+    prepareNativeFortState(true, context, native.devices);
+    const wire = context.editor.transport;
+    // 15행의 실제 고정 주소를 유지하면서 선택한 같은 전송에서 다시 대여한다.
+    for (const [type, entry] of NATIVE_CARRIER_RECEIVERS) {
+        const fixed = wire.dispatch.snapshotReceiver(type); assert.equal(fixed.nativeEntry, entry);
+        wire.bindCarrierPacketReceiver(type); assert.equal(wire.dispatch.snapshotReceiver(type), fixed);
+    }
+    const typed = nativeEditorClientScene(t); typed.context.local.state().current[0] = 1;
+    prepareNativeFortState(true, typed.context, typed.devices); assert.equal(typed.context.editor.transport.bindCarrierPacketReceiver, undefined);
 });

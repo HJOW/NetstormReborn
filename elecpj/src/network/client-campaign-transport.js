@@ -9,6 +9,7 @@ import { installNativeLoginPacketReceivers, bindNativeLoginPacketReceiver } from
 import { installClientMetaBattleOptionsReceiver } from './client-meta-battle-options.js';
 import { installNativeGameplayPacketReceivers, bindNativeGameplayPacketReceiver } from './native-gameplay-packet-receivers.js';
 import { installNativeConstructionPacketReceivers, bindNativeConstructionPacketReceiver } from './native-construction-packet-receivers.js';
+import { installNativeCarrierPacketReceivers, bindNativeCarrierPacketReceiver } from './native-carrier-packet-receivers.js';
 
 // World의 실제 Player base·현재 Client 판본/초기화와 장기 시계를 검사한 뒤 같은 Source를 게시한다.
 export function makeClientCampaignTransport(client, role, world, clock, channel, { network = {}, meta = null, modAdmission = null } = {}) {
@@ -47,6 +48,8 @@ export function makeClientCampaignTransport(client, role, world, clock, channel,
         transport.bindGameplayPacketReceiver = type => bindNativeGameplayPacketReceiver(transport.dispatch, type); // 실제 설치한26F의 같은 대여 장치다.
         installNativeConstructionPacketReceivers(client, transport.dispatch);
         transport.bindConstructionPacketReceiver = type => bindNativeConstructionPacketReceiver(transport.dispatch, type); // 실제 설치한 같은8F만 caller가 대여한다.
+        installNativeCarrierPacketReceivers(client, transport.dispatch);
+        transport.bindCarrierPacketReceiver = type => bindNativeCarrierPacketReceiver(transport.dispatch, type); // 같은 장기 표의 Carrier15F만 대여한다.
     }
     return transport;
 }

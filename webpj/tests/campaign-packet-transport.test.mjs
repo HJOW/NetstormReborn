@@ -67,3 +67,13 @@ test('선택 전송: 콜백 중 반납의 실제 활동·baseline 복원과 낡�
     dispatch.invokeDirect(0x24, 9, null, new Uint8Array(4)); assert.deepEqual(calls, [['baseline']]);
     dispatch.registrations.bindSession({}).detach();
 });
+
+// 로그인 없는 실제 Session 대여는 선택된 wire의 Carrier 등록만 전달하고 반납 뒤에는 거부한다.
+test('선택 전송: Carrier 고정 수신 대여의 누락·전달·반납', () => {
+    const { owner, wire, calls } = scene(); owner.services.packetTransport = () => wire;
+    const channel = bindCampaignPacketTransport(owner, {});
+    assert.throws(() => channel.bindCarrierPacketReceiver(0x40), /실제 Client 기본 수신기 미설치/);
+    wire.bindCarrierPacketReceiver = type => { calls.push(type); return 'same-wire'; };
+    assert.equal(channel.bindCarrierPacketReceiver(0x40), 'same-wire'); assert.deepEqual(calls, [0x40]);
+    channel.detach(); assert.throws(() => channel.bindCarrierPacketReceiver(0x40), /반납한 Session/);
+});

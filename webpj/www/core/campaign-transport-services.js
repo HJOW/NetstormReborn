@@ -78,6 +78,7 @@ export function bindCompositeCampaignTransport(transport, sessionOwner) {
     if (typeof transport.bindLoginPacketReceiver === 'function') services.bindLoginPacketReceiver = type => transport.bindLoginPacketReceiver(type); // 실제 설치된 기본표의 현재 F만 이번 Front에 대여한다.
     if (typeof transport.bindGameplayPacketReceiver === 'function') services.bindGameplayPacketReceiver = type => transport.bindGameplayPacketReceiver(type); // gameplay도 실제 공장이 제공한 같은 고정 F만 빌린다.
     if (typeof transport.bindConstructionPacketReceiver === 'function') services.bindConstructionPacketReceiver = type => transport.bindConstructionPacketReceiver(type); // 같은 실제 Native 건설 기본 F만 Front에 대여한다.
+    if (typeof transport.bindCarrierPacketReceiver === 'function') services.bindCarrierPacketReceiver = type => transport.bindCarrierPacketReceiver(type); // 같은 실제 Native Carrier 기본 F만 Front에 대여한다.
     // 종료 패킷2의 기존 고정 F를 우선 대여하고 독립 일반 수신기는 같은 입구로 재등록한다.
     const ended = transport.dispatch.registration(2);
     if (ended.canonicalReceive) transport.dispatch.registerCanonical(2, ended.canonicalReceive);

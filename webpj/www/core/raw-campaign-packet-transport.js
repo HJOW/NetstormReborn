@@ -67,6 +67,12 @@ class CampaignPacketTransport {
         return this.#wire.bindConstructionPacketReceiver(type);
     }
 
+    // 로그인 없는 Native Fort도 같은 선택 wire의 Carrier 고정 F만 이번 Session에 대여한다.
+    bindCarrierPacketReceiver(type) {
+        this.#live(); if (typeof this.#wire.bindCarrierPacketReceiver !== 'function') throw new Error('Native Carrier의 실제 Client 기본 수신기 미설치');
+        return this.#wire.bindCarrierPacketReceiver(type);
+    }
+
     // 선택된 같은 분배기의 정체성을 설치 등록 장치에 제공한다.
     get dispatch() { return this.#wire.dispatch; }
     // 자기 등록 대여를 아직 반납하지 않았는지 확인한다.

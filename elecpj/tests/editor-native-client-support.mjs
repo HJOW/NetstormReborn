@@ -30,15 +30,20 @@ import { clientPacketSources } from '../src/editor/client-packet-sources.js';
 const capture = realCaptureAssets(), game = new GameAssets(capture.table, capture.database, GamePalette.parse(readData('d/GIFCLOUD.COL')));
 
 // 부모가 사용하는 상태 계산은 모두 실제 모듈이며 UI·소리 효과만 호출 순서를 관측한다.
-export function nativeEditorClientScene(t, sourceGame = game) {
+export function nativeEditorClientScene(t, sourceGame = game, options = {}) {
     const subscribers = new ClientSubscriberGlobals(), gameplay = new ClientGameplayGlobals(subscribers), local = new ClientLocalStateGlobals(), activity = new ClientConnectionActivityGlobals(), connections = new ClientConnectionGlobals(local);
     const players = new ClientPlayerRecords(), coreData = new ClientCoreDataGlobals(), random = new ClientRandomGlobals(), spGlobals = new ClientSpGlobals(random, () => 1700000000), kernel = new Kernel();
     players.bindCoreData(coreData); players.initialize(() => {}); spGlobals.store().initialize();
     const assets = new CampaignSessionAssets(sourceGame, {}), metadata = new PriestPlacementAssets(sourceGame.typeTable, sourceGame.shapes, assets.loadedTypes), storage = new RawSurfaceStorage(assets.types, assets.frames, metadata.shapes, { source: sourceGame, authority: gameplay.authority(), gameAux: gameplay.gameAux() });
     const clock = { game: 12 }, events = [], chatGlobals = new ClientChatWindowGlobals(), command = { current: null };
+    // Native 검사는 ProcessHost 생성 전에 실제 전송 관문을 결합한다.
+    if (options.nativeClientDevices) {
+        const unused = () => { throw new Error('선택하지 않은 Native 전송'); };
+        storage.bindTransmissionDevices({ broadcast: unused, connected: unused, send: unused });
+    }
     storage.processes.bindDevices(kernel, clock);
     // 공용 getter의 메서드 계약에 실제 표면의 같은 전역/진단을 빌린다. 물리 사본은 만들지 않는다.
-    const surfaceView = { ownerMode: storage.ownerMode, gameAux: () => storage.gameAux, assertDisplay: (...args) => storage.assertDisplay(...args) };
+    const surfaceView = { ownerMode: storage.ownerMode, gameAux: () => storage.gameAux, assertDisplay: (...args) => storage.assertDisplay(...args), usesNativeTransmissionDevices: () => storage.usesNativeTransmissionDevices() };
     const client = {
         paused: () => false, popGamePause: () => { events.push('resume'); }, resetGameClock: () => { clock.game = 0; events.push('clock'); }, wallSeconds: () => 42, interpretStateOptions: () => { events.push('options'); },
         gameplayGlobals: () => gameplay, surfaceStorage: () => surfaceView, playerRecords: () => players, connectionGlobals: () => connections, localStateGlobals: () => local, connectionActivityGlobals: () => activity,

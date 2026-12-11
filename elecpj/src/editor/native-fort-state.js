@@ -6,6 +6,7 @@ import { resetMissionBattleOptions } from '../../../webpj/www/core/raw-mission-b
 import { EditorLocalTransport } from './editor-local-transport.js';
 import { clientPacketSources } from './client-packet-sources.js';
 import { installNativeConstructionPacketReceivers, bindNativeConstructionPacketReceiver } from '../network/native-construction-packet-receivers.js';
+import { installNativeCarrierPacketReceivers, bindNativeCarrierPacketReceiver } from '../network/native-carrier-packet-receivers.js';
 
 // 선택된 외부 UI/packet-source 장치는 실제 도달 위치에서만 요구한다. 앞선 정리나 파일 효과를 되돌리지 않는다.
 function need(device) { if (typeof device !== 'function') throw new Error('Native Fort 준비의 선택된 실제 장치 누락'); return device; }
@@ -29,6 +30,8 @@ export function prepareNativeFortState(editing, context, devices = {}) {
     if (storage.usesNativeTransmissionDevices()) {
         installNativeConstructionPacketReceivers(client, editor.transport.dispatch); const transport = editor.transport; // Login 없는 Native Fort도 Session 대여 전 실제 같은 Client8F를 설치한다.
         transport.bindConstructionPacketReceiver = type => bindNativeConstructionPacketReceiver(transport.dispatch, type); // 생성 시 선택한 같은 wire/표의 F만 대여한다.
+        installNativeCarrierPacketReceivers(client, transport.dispatch);
+        transport.bindCarrierPacketReceiver = type => bindNativeCarrierPacketReceiver(transport.dispatch, type); // 같은 Fort 전송의 Carrier15F를 대여한다.
     }
     editor.transport.open(gameplay.gameServerPort().value);
     storage.ownerMode.fort = true; gameplay.player.fortMode = true;

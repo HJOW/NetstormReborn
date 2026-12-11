@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { multiplayerFortScene, acceptPlayerName } from './netstorm-multiplayer-connect-support.mjs';
 import { makeClientCampaignTransport } from '../src/network/client-campaign-transport.js';
 import { NATIVE_LOGIN_RECEIVERS } from '../src/network/native-login-packet-receivers.js';
+import { NATIVE_CARRIER_RECEIVERS } from '../src/network/native-carrier-packet-receivers.js';
 import { ModLanBattle, makeModLanBattleForRequest } from '../src/network/mod-lan-battle.js';
 import { freezeModLanSnapshot } from '../src/network/mod-lan-snapshot.js';
 import { MOD_API_VERSION } from '../../webpj/www/modding/mod-api.js';
@@ -55,6 +56,11 @@ test('실제 Client/World 공장은 세 장기 owner와 같은 기록/현재 시
             // 실제 공장 기본표의 동일 F를 이번 Session에 대여하고 미연결 metadata는 즉시 거부한다.
             for (const [type, entry, length] of NATIVE_LOGIN_RECEIVERS) { assert.equal(fixed.get(type).nativeEntry, entry); assert.equal(wire.dispatch.registration(type).length, length); devices.bindLoginPacketReceiver(type); assert.equal(wire.dispatch.snapshotReceiver(type), fixed.get(type)); }
             wire.dispatch.requireLength(0x67, 3); assert.throws(() => devices.bindLoginPacketReceiver(0x67), /고정F\/metadata 불일치/u); wire.dispatch.requireLength(0x67, 0xffff); devices.bindLoginPacketReceiver(0x67);
+            // 같은 LAN 공장과 Front 서비스가 Native Carrier 고정 F를 실제로 대여한다.
+            for (const [type, entry] of NATIVE_CARRIER_RECEIVERS) {
+                const fixedCarrier = wire.dispatch.snapshotReceiver(type); assert.equal(fixedCarrier.nativeEntry, entry);
+                devices.bindCarrierPacketReceiver(type); assert.equal(wire.dispatch.snapshotReceiver(type), fixedCarrier);
+            }
         } finally { devices.detachSession(); }
         // 대여를 반납해도 같은 장기 기본 F가 복원된다.
         for (const [type] of NATIVE_LOGIN_RECEIVERS) assert.equal(wire.dispatch.snapshotReceiver(type), fixed.get(type));
