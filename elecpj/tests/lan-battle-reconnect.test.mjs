@@ -54,8 +54,8 @@ function scene(t, subscriber = 12345, options = {}) {
     reader = makeClientSavedStateReader({ local: app._clientLocal, coreData: app._clientCoreData, players: app._clientPlayers, fort: app._clientFort, gameplay: app._clientGameplay, fileNames: new RawFileName(), device: savedState });
     return { ...io, ...native, host, network, savedState, requests, results, listeners, poll: () => app.platform.extensions.invoke('state.poll', () => assert.fail('실제 State Poll 미연결'), app), finish: async () => { await app.platform.extensions.invoke('client.dispose', () => {}, app); await finish(); } };
 }
-// 두 실제 앱의 대기실/시작을 준비한다. lobbyOnly는 미소비 요청까지만, peerOnlyReady는 peer Ready까지만 진행한다.
-async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false) {
+// 두 실제 앱의 대기실/시작을 준비한다. 보존 검사는 두 Fort 수신과 실제 큐·월드의 안정까지 기다린다.
+async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleForts = false) {
     const host = await scene(t, 12345), peer = await scene(t, 12346, { nativeClientDevices: true }), scenes = [host, peer];
     // 두 Client가 실제 일반 Fort 상태에 들어간 뒤 같은 대기실을 연다.
     for (const s of scenes) {
@@ -75,12 +75,33 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false) {
     await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.pendingLanBattle()); });
     if (lobbyOnly) return { host, peer };
     await host.poll(); await peer.poll();
+    const fortOwners = new Set(); // 실제 수신기가 정상 처리한 참가자 Fort만 기록한다.
+    if (settleForts) {
+        const session = peer.app._campaignWorld.session(), receive = session.receiveFixedLoginPacket.bind(session); // 같은 실제 Session 수신기다.
+        session.receiveFixedLoginPacket = (entry, sender, connection, packet) => {
+            const result = receive(entry, sender, connection, packet);
+            if (entry === 0x004b3d30) fortOwners.add(new DataView(packet.buffer, packet.byteOffset, packet.byteLength).getUint32(4, true));
+            return result;
+        };
+    }
     peer.app._gameData.setInt('minBattlePlayers', 1);
+    let stableSince = 0, signature = ''; // 실제 큐가 비고 상태가 일정한 시간을 관찰한다.
     for (let frame = 0; frame < 600; frame += 1) {
         for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); }
-        if (peer.app._campaignWorld.session().localConnectionReady() && (peerOnlyReady || host.app._campaignWorld.session().localConnectionReady())) break;
+        const ready = peer.app._campaignWorld.session().localConnectionReady() && (peerOnlyReady || host.app._campaignWorld.session().localConnectionReady());
+        if (!settleForts && ready) break;
+        const owners = scenes.map(side => side.app._clientGameplay.player.battleOwner); // 각 실제 참가자의 현재 배틀 소유자다.
+        if (ready && owners[0] > 0 && owners[1] > 0 && owners[0] !== owners[1] && owners.every(owner => fortOwners.has(owner))) {
+            const session = peer.app._campaignWorld.session(), peerLink = session.sharedConnectionTransport().connection(9), hostLink = host.app._campaignWorld.session().sharedConnectionTransport().connection(owners[1]);
+            const pending = !peerLink?.delayQueue || !hostLink?.delayQueue || peerLink.delayQueue.pending() || hostLink.delayQueue.pending(); // 두 실제 지연 FIFO를 읽는다.
+            const current = [allocatedWorldSnapshot(session).digest, peer.app._clientRandom.game.state, peer.app._clientLocal.clockSynchronization().gameTicks].join(':');
+            if (pending || current !== signature) { signature = current; stableSince = 0; }
+            else if (!stableSince) stableSince = performance.now();
+            else if (performance.now() - stableSince >= 250) break; // 기본 지연 상한 99ms를 넘겨 늦은 실제 수신도 확인한다.
+        }
         await new Promise(resolve => setTimeout(resolve, 10));
     }
+    if (settleForts) assert.ok(stableSince && performance.now() - stableSince >= 250, `Fort 수신/안정 누락: ${[...fortOwners]}`);
     assert.equal(peer.app._campaignWorld.session().localConnectionReady(), true);
     assert.equal(peer.app._clientLocal.state().phase[0], 14);
     return { host, peer };
@@ -440,7 +461,7 @@ function allocatedWorldSnapshot(session) {
 
 // 상태/전송/Ready/저장 성공을 주입하지 않고 실제 닫힘과 제품 프레임으로 복구 완료까지 진행한다.
 test('실제 서버 인수: OS listener 완료 뒤 내부9와 State16을 게시하고 현재 World/SP를 보존한다', { timeout: 120000 }, async t => {
-    const { host, peer } = await twoBattle(t), app = peer.app, world = app._campaignWorld, session = world.session();
+    const { host, peer } = await twoBattle(t, false, false, true), app = peer.app, world = app._campaignWorld, session = world.session();
     try {
         for (const side of [host, peer]) assert.equal(side.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 입력/HUD 완료'), side.app), true); // 실제 Ready 부모가 각 World를 공개한다.
         const owner = app._clientGameplay.player.battleOwner, funds = 1234.5;
@@ -467,7 +488,7 @@ test('실제 서버 인수: OS listener 완료 뒤 내부9와 State16을 게시�
 
 // 상태/전송/Ready/저장 성공을 주입하지 않고 실제 닫힘과 제품 프레임으로 복구 완료까지 진행한다.
 test('현재 World 복원: 실제63h 수신과 타이머로 전투14·Ready 및 객체/SP를 복원한다', { timeout: 120000 }, async t => {
-    const { host, peer } = await twoBattle(t), app = peer.app, world = app._campaignWorld, session = world.session();
+    const { host, peer } = await twoBattle(t, false, false, true), app = peer.app, world = app._campaignWorld, session = world.session();
     try {
         for (const side of [host, peer]) assert.equal(side.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 입력/HUD 완료'), side.app), true); // 실제 Ready 부모가 각 World를 공개한다.
         const owner = app._clientGameplay.player.battleOwner, funds = 1234.5;
