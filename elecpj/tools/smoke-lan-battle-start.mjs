@@ -15,7 +15,9 @@ const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),requi
 const output=path.resolve(process.argv[2]||path.join(root,'out','lan-battle-start-'+Date.now())),packaged=process.env.NETSTORM_LAN_EXECUTABLE,executable=packaged?path.resolve(packaged):require('electron'),report={output,packaged:Boolean(packaged),apps:[],stages:[],ok:false}; // 소유한 프로세스/출력만 종료·기록한다.
 const peerExecutable=process.env.NETSTORM_LAN_PEER_EXECUTABLE; // 두 압축 해제본을 비교할 때 피어의 실제 실행 파일을 별도로 선택한다.
 const testMovement=process.env.NETSTORM_LAN_TEST_MOVEMENT==='1'; // 선택한 검사에서만 두 참가자의 실제 이동 입력을 수행한다.
+const testRemoteView=process.env.NETSTORM_LAN_TEST_REMOTE_VIEW==='1'; // 미니맵으로 상대 사제를 화면에 올리는 선택적 실물 검사다.
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
+if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
 if(fs.existsSync(output))throw new Error('새 대기실 결과 폴더가 필요합니다.');fs.mkdirSync(output,{recursive:true});
 
 // OS에서 고른 실제 임시 포트를 반납한 뒤 제품 설정 입력으로 사용한다.
@@ -37,10 +39,24 @@ async function until(read){const end=performance.now()+20000;while(performance.n
 async function battleState(page){return page.evaluate(()=>{const app=window.netstorm,world=app._campaignWorld;if(!world)return{phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],world:false};const session=world.session(),gump=app._clientGump;return{phase:app._clientLocal.state().phase[0],next:app._clientLocal.state().next[0],world:true,loaded:session.loaded,ready:session.localConnectionReady(),connecting:world.connecting,owner:app._clientGameplay.player.battleOwner,gumps:[...gump.createState().entries].filter(Boolean).map(token=>gump.node(token)?.constructor.name).filter(Boolean)};});}
 // 실제 현재 World에서 지정 소유자의 사제 SID·좌표와 화면 투영만 조회한다.
 async function priestState(page,owner){return page.evaluate((owner)=>{const app=window.netstorm,session=app._campaignWorld.session(),sid=session.findPriestParticipation(owner);if(!sid)return null;const slot=session.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),x=raw.getFloat32(14,true),y=raw.getFloat32(18,true),camera=app._clientGameplay.camera().snapshot(),point=camera.project(x+2,y),priest=camera.project(x,y),rect=app.canvas.getBoundingClientRect(),scaleX=rect.width/app._layout.logicalWidth,scaleY=rect.height/app._layout.logicalHeight,dialog=app._mainMenu?.dialog;return{sid,x,y,selected:app._campaignWorld.selected(),localOwner:session.localOwner(),paused:app._gameClock.paused(),focused:document.hasFocus(),nativeInput:app._clientNativeInputEnabled,dialog:dialog?{kind:dialog.constructor.name,title:dialog.title,buttons:dialog.buttons?.map(button=>({label:button.label,command:button.command})),content:dialog.content?.styleText}:null,inputDialog:app._campaignInputDialogOpen(),queueSize:app._clientInputQueue.size,display:app._campaignDisplayActive(),input:Boolean(app._campaignUserInput),pointer:{...app._input.pointer},point:{x:rect.left+point.x*scaleX,y:rect.top+point.y*scaleY},select:{x:rect.left+(priest.x-16)*scaleX,y:rect.top+(priest.y-11)*scaleY},packets:session.localConnectionPackets()};},owner);}
+// 상대 창의 실제 미니맵을 클릭해 원격 사제가 보이는 지도로 카메라를 이동한다.
+async function viewRemotePriest(app,owner){
+    await app.page.bringToFront();
+    // 화면 밖 방향의 미니맵 가장자리를 차례로 눌러 실제 카메라 프레임을 진행한다.
+    for(let attempt=0;attempt<10;attempt+=1){
+        const view=await app.page.evaluate((owner)=>{const app=window.netstorm,session=app._campaignWorld.session(),sid=session.findPriestParticipation(owner),slot=session.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),point=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true)),gump=app._clientGump,token=[...gump.createState().entries].find(value=>value&&gump.node(value)?.constructor.name==='MinimapNode'),bounds=gump.collection().bounds(token),rect=app.canvas.getBoundingClientRect();return{point,bounds,rect:{left:rect.left,top:rect.top,width:rect.width,height:rect.height},width:app._layout.logicalWidth,height:app._layout.logicalHeight};},owner);
+        if(view.point.x>120&&view.point.x<view.width-40&&view.point.y>40&&view.point.y<view.height-40)return view;
+        const x=view.point.x<120?view.bounds.left+3:view.point.x>view.width-40?view.bounds.right-3:(view.bounds.left+view.bounds.right)/2,y=view.point.y<40?view.bounds.top+3:view.point.y>view.height-40?view.bounds.bottom-3:(view.bounds.top+view.bounds.bottom)/2;
+        await app.page.mouse.click(view.rect.left+x*view.rect.width/view.width,view.rect.top+y*view.rect.height/view.height,{delay:80});await new Promise(resolve=>setTimeout(resolve,700));
+    }
+    throw new Error('상대 사제가 미니맵 이동 뒤에도 화면 밖입니다.');
+}
 // 실제 P 키와 좌클릭으로 사제를 선택·이동하고 상대 World에도 좌표 변경이 배송되는지 확인한다.
 async function movePriest(source,target,owner){
     await until(async()=>Boolean(await priestState(source.page,owner))&&Boolean(await priestState(target.page,owner)));
+    if(testRemoteView)await viewRemotePriest(source,owner); // 앞선 원격 관측으로 자기 섬을 벗어났으면 실제 미니맵으로 돌아온다.
     const before=await priestState(source.page,owner),remoteBefore=await priestState(target.page,owner);assert.ok(before.sid>0&&remoteBefore.sid>0);
+    if(testRemoteView){const view=await viewRemotePriest(target,owner);report.stages.push({name:'remote-view-before',app:target.name,owner,view});await target.page.screenshot({path:path.join(target.directory,'remote-before-'+owner+'.png')});}
     report.stages.push({name:'movement-before',app:source.name,owner,before,remoteBefore}); // 중간 실패에서도 실제 두 좌표와 SID를 보존한다.
     if(before.dialog)throw new Error('사제 입력 전 현재 메뉴 대화창이 남았습니다.');
     await source.page.bringToFront();await source.page.keyboard.press('p');
@@ -50,6 +66,11 @@ async function movePriest(source,target,owner){
     catch(error){report.stages.push({name:'movement-delivery-failure',app:source.name,owner,current:await priestState(source.page,owner),remote:await priestState(target.page,owner)});throw error;}
     const after=await priestState(source.page,owner),remoteAfter=await priestState(target.page,owner),serverPackets=source.name==='Host'?after.packets.slice(before.packets.length):remoteAfter.packets.slice(remoteBefore.packets.length);
     assert.equal(after.sid,remoteAfter.sid);assert.ok(serverPackets.includes(0x40),'실제 서버의 이동 요청 40h 수신');report.stages.push({name:'priest-movement',app:source.name,owner,before,remoteBefore,after,remoteAfter,serverPackets});
+    if(testRemoteView){
+        // 상대 화면의 실제 화면 좌표에서 같은 SID를 고를 수 있는지 확인하고 그 화면을 남긴다.
+        const hit=await target.page.evaluate((owner)=>{const app=window.netstorm,world=app._campaignWorld,session=world.session(),sid=session.findPriestParticipation(owner),slot=session.core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),point=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true));for(let y=Math.max(0,Math.floor(point.y-48));y<Math.min(app._layout.logicalHeight,Math.ceil(point.y+16));y+=2)for(let x=Math.max(85,Math.floor(point.x-48));x<Math.min(app._layout.logicalWidth,Math.ceil(point.x+16));x+=2)if(world.pick(x,y,0)===sid)return{sid,x,y,point};return null;},owner);
+        assert.ok(hit,'상대 화면의 실제 사제 적중');report.stages.push({name:'remote-view-after',app:target.name,owner,hit});
+    }
     await source.page.screenshot({path:path.join(source.directory,'movement-'+owner+'.png')});await target.page.screenshot({path:path.join(target.directory,'remote-movement-'+owner+'.png')});
 }
 // 실제 두 창의 현재 상태와 화면을 같은 결과 폴더에 기록한다.
