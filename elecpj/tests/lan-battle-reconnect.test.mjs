@@ -91,7 +91,7 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
     for (const side of scenes.slice(1)) side.app._gameData.setInt('minBattlePlayers', 1);
     let stableSince = 0, signature = ''; // 실제 큐가 비고 상태가 일정한 시간을 관찰한다.
     for (let frame = 0; frame < 600; frame += 1) {
-        for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); }
+        for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); }
         const ready = peer.app._campaignWorld.session().localConnectionReady() && (peerOnlyReady || scenes.every(side => side.app._campaignWorld.session().localConnectionReady()));
         if (!settleForts && ready) break;
         const owners = scenes.map(side => side.app._clientGameplay.player.battleOwner); // 각 실제 참가자의 현재 배틀 소유자다.
@@ -117,7 +117,7 @@ async function prepareThreeInitial(host, scenes) {
     for (const s of scenes) assert.equal(s.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 HUD 공개'), s.app), true); // 각 실제 Ready 뒤에만 현재 입력/HUD를 공개한다.
     host.app._clientInputQueue.pushCommand(0x020000f5, 0, 0); host.app._runCampaignInputFrame(); // 실제 일반 전투의 ForceStart 입력을 통해 초기 로그인 대기를 끝낸다.
     for (let frame = 0; frame < 600; frame++) { // 실제 Begin 방송·일반 전투 초기화·사제/카메라·저장을 모든 Client에서 끝낸다.
-        for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); s.app._clientGump.lifetime().cleanup(); s.app._clientGump.idle(); }
+        for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); s.app._clientGump.lifetime().cleanup(); s.app._clientGump.idle(); }
         if (scenes.every(s => s.app._clientLocal.loginEnd().value === 0)) break;
         await new Promise(resolve => setTimeout(resolve, 10));
     }
@@ -130,7 +130,7 @@ async function prepareThreeInitial(host, scenes) {
     };
     let stableSince = 0, stableKey = '', observed = null;
     for (let frame = 0; frame < 600; frame += 1) { // 실제 프레임을 진행하며 큐와 공유 상태를 안정될 때까지 관측한다.
-        for (const side of scenes) { const app = side.app; app._gameClock.captureFrame(); await side.poll(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); app._clientGump.lifetime().cleanup(); app._clientGump.idle(); }
+        for (const side of scenes) { const app = side.app; app._gameClock.captureFrame(); await side.poll(); const session = app._campaignWorld.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); app._clientGump.lifetime().cleanup(); app._clientGump.idle(); }
         const projections = scenes.map(projection), links = [];
         for (const side of survivors) { const owner = side.app._clientGameplay.player.battleOwner; links.push(side.app._campaignWorld.session().sharedConnectionTransport().connection(9), host.app._campaignWorld.session().sharedConnectionTransport().connection(owner)); }
         const queues = links.map(link => link?.delayQueue?.pending() ?? null), key = JSON.stringify(projections), same = projections.every(value => JSON.stringify(value) === JSON.stringify(projections[0])); observed = { projections, queues };
@@ -151,6 +151,13 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
     finally { for (const side of scenes.slice().reverse()) await side.finish(); }
 });
 
+// 초기화된 실제 SP 저장소와 동기화 시각을 읽으며 관찰 과정에서 게임 난수를 소비하지 않는다.
+function threeBattleFundsAndClock(side) {
+    const app = side.app, session = app._campaignWorld.session(); // 현재 World의 같은 저장소를 읽는다.
+    assert.equal(session.spStorage().initialized, true);
+    return { owner: app._clientGameplay.player.battleOwner, funds: Array.from({ length: 9 }, (_, owner) => session.spStorage().get(owner)), ticks: app._clientLocal.clockSynchronization().gameTicks };
+}
+
 // 세 실제 Client에서 호스트 종료 뒤 자동 선출과 다른 Client의 새 World 재입장을 확인한다.
 test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World가 전투14로 복귀한다', { timeout: 180000 }, async t => {
     const { host, scenes } = await twoBattle(t, false, false, false, 3);
@@ -158,6 +165,7 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
     try {
         await prepareThreeInitial(host, scenes);
         const oldPeerWorld = peer.app._campaignWorld, oldRemoteWorld = remote.app._campaignWorld; // 실제 교체와 유지 여부를 조회한다.
+        const beforeFundsAndClock = survivors.map(threeBattleFundsAndClock); // 실제 사용자별 SP 전체와 게임 시각을 보관한다.
         for (const side of survivors) side.app._clientConnectionActivity.autoRestart().value = 1; // 제품 자동 재접속 옵션만 켠다.
         await host.finish(); // 실제 호스트 소켓과 제품 Client를 종료한다.
         const states = []; let restored = false; // 실제 전환만 기록하며 성공 신호를 쓰지 않는다.
@@ -165,7 +173,7 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
             for (const side of survivors) { // 각 독립 Client의 동일 제품 처리 순서다.
                 const app = side.app; app._gameClock.captureFrame(); await side.poll();
                 const world = app._campaignWorld; if (!world) throw new Error('원격 재접속 중 현재 World 누락:' + JSON.stringify(states));
-                const session = world.session(); session.pollLocalConnectionState(); session.pumpLocalConnection();
+                const session = world.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection();
                 await app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('세 Client 실제 감시'), app);
                 if (world.connecting && session.localConnectionReady()) app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('재입장 실제 HUD'), app);
                 app._clientGump.lifetime().cleanup(); app._clientGump.idle();
@@ -178,6 +186,7 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         assert.equal(restored, true, JSON.stringify(states));
         assert.equal(peer.app._campaignWorld, oldPeerWorld); assert.notEqual(remote.app._campaignWorld, oldRemoteWorld);
         assert.throws(() => oldRemoteWorld.session(), /반납/); // 교체된 이전 World의 장치는 더 이상 사용할 수 없다.
+        assert.deepEqual(survivors.map(threeBattleFundsAndClock), beforeFundsAndClock); // 양쪽 Client의 아홉 소유자 SP의 원본 비트와 게임 시각이 유지된다.
     } finally { for (const side of scenes.slice().reverse()) await side.finish(); }
 });
 
