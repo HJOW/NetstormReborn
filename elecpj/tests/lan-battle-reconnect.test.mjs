@@ -566,6 +566,16 @@ test('복구 실패 NotRestart의 실제 Return 단추는 Native 이탈 후처�
         app.platform.extensions.invoke('battle.pollConnectionHealth', () => assert.fail('이탈 프레임 감시'), app); assert.equal(fs.existsSync(peer.savedState.path()), false);
         await peer.poll(); assert.notEqual(app._campaignWorld, world);
         assert.equal(app._clientLocal.state().phase[0], 6); // 일반 Fort는 편집 UI4가 아니라 원문 State6에서 안정된다.
+        const notice = app._mainMenu.dialog; assert.ok(notice);
+        assert.equal(notice.x, Math.fround(app._mainMenu.width - notice.width));
+        assert.equal(notice.y, Math.fround(app._mainMenu.height - notice.height));
+        assert.equal(notice.body.x, Math.fround(notice.x + notice.bodyLocal.x));
+        assert.equal(notice.body.y, Math.fround(notice.y + notice.bodyLocal.y));
+        // 실제 창의 각 버튼도 같은 이동된 부모의 지역 좌표를 사용한다.
+        for (const [index, button] of notice.buttons.entries()) {
+            assert.equal(button.x, Math.fround(notice.x + notice.buttonLocals[index].x));
+            assert.equal(button.y, Math.fround(notice.y + notice.buttonLocals[index].y));
+        }
     } finally { await peer.finish(); await host.finish(); }
 });
 

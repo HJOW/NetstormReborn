@@ -7,16 +7,21 @@
 // 보호 PE 542aa8 의 일반 입력 명령 번호이다. (2026-11-08 WB04-E33)
 export const MOVE_DIALOG_COMMAND = 0x020000ed;
 
-// current = { x, y, width, height }(float), where 는 위치 문자열, hooks = { push(), attach(x, y, parent, mode) } 이다. (2026-11-08 WB04-E33)
-export function moveDialog(current, where, screenWidth, screenHeight, hooks) {
-    if (!current) return;
-    if (typeof hooks?.push !== 'function' || typeof hooks.attach !== 'function') throw new TypeError('MoveDialog 의 실제 Push/Attach 미연결');
-    hooks.push();
+// 현재 창의 좌표를 위치 문자열과 실행 시점의 화면 크기로 계산한다.
+export function positionDialog(current, where, screenWidth, screenHeight) {
     const nul = where.indexOf('\0');
     const text = nul < 0 ? where : where.slice(0, nul);
     if (text.includes('b')) current.y = Math.fround(screenHeight() - current.height);
     if (text.includes('t')) current.y = 0;
     if (text.includes('r')) current.x = Math.fround(screenWidth() - current.width);
     if (text.includes('l')) current.x = 0;
+}
+
+// 실제 Gump는 기존 Push/Attach 순서를 유지하며 공통 좌표 계산을 사용한다.
+export function moveDialog(current, where, screenWidth, screenHeight, hooks) {
+    if (!current) return;
+    if (typeof hooks?.push !== 'function' || typeof hooks.attach !== 'function') throw new TypeError('MoveDialog 의 실제 Push/Attach 미연결');
+    hooks.push();
+    positionDialog(current, where, screenWidth, screenHeight);
     hooks.attach(current.x, current.y, 0, 0);
 }

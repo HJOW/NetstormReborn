@@ -100,6 +100,7 @@ import { bindCampaignAiClientServices, bindCampaignClientInputServices, bindCamp
 import { bindCampaignUserInputServices } from './core/campaign-user-input-services.js';
 import { applyThemeTechnology, dispatchGetTechnologyInput, CHEAT_ALL_TECHNOLOGY_COMMAND } from './core/get-technology-input.js';
 import { parseViewSpot } from './core/camera-home.js';
+import { moveDialog, positionDialog } from './core/move-dialog.js';
 import { ARROW_CAMERA_STEPS, CampaignUserInput } from './core/campaign-user-input.js';
 import { makeCampaignCursorClientEffects } from './core/campaign-cursor-client-effects.js';
 import { RawContainedFinder } from './core/raw-contained-finder.js';
@@ -3493,6 +3494,22 @@ export class Netstorm {
         }
         // `<$ViewSpot,(가로x세로)>`: 미션 시작 카메라를 그 칸으로 옮긴다(RunForIt 의 [Init]). Init 은 월드가 생기기 전에 열리므로 좌표를 맡겨 두었다가 월드가 도는 첫 입력 프레임에 적용한다(원본은 명령 큐에 넣어 이어지는 입력에서 처리). (2026-11-22 WB04-E1190)
         if (name === 'viewspot') { this._pendingViewSpot = parseViewSpot(String(command.argument ?? '')); this._applyPendingViewSpot(); return true; }
+        // 열린 Tell 또는 실제 모달 Gump를 화면 가장자리로 옮긴다.
+        if (name === 'movedialog') {
+            const where = String(command.argument ?? ''), menu = this._mainMenu, dialog = menu?.dialog;
+            if (dialog) {
+                positionDialog(dialog, where, () => menu.width, () => menu.height);
+                dialog.moveTo(dialog.x, dialog.y); dialog.followsMapView = false; menu.dirty = true; this._displayDirty = true;
+            } else {
+                const root = this._clientGump, token = root?.lifetimeState().currentDialog ?? 0;
+                if (token) {
+                    const node = root.node(token); if (!node) throw new Error('MoveDialog의 현재 모달 노드 미연결');
+                    moveDialog(node, where, () => root.createState().screenWidth, () => root.createState().screenHeight, { push: () => root.tree().push(token), attach: (x, y, parent, mode) => root.attach(token, x, y, parent, mode) });
+                    this._displayDirty = true;
+                }
+            }
+            return true;
+        }
         // `<$CheatAllTechnology,원소>`: 선택한 원소(0 바람·1 비·2 천둥·3 태양)의 기술을 모두 지급한다. Fury War(bc8fury76)의 원소 선택 단추와 AI 사제 희생 안내가 쓴다. (2026-11-22 WB04-E1189)
         if (name === 'cheatalltechnology') return this._applyThemeTechnology(Number.parseInt(String(command.argument ?? '').trim(), 10) | 0);
         console.info(`Netstorm: 스크립트 명령 '${command.name}' 은(는) 아직 구현되지 않았습니다.`, command);

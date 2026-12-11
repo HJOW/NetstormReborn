@@ -299,8 +299,13 @@ export class TellWindow {
     // (`screen.left`·`screen.top` 이 영역의 왼쪽 위 모서리이고 `screen.width`·`height` 가 크기)이다. 원본 스크린샷에서 미션 안내 창이 HUD 오른쪽 영역의 가운데에 놓인다. (2026-11-21 WB04-E1130)
     // 자식 화면 위치는 부모 위치 + 지역 위치를 float32 로 더한 값이다. 화면 크기가 바뀌면 다시 부른다.
     place() {
-        this.x = f32((this.screen.left ?? 0) + (this.screen.width - this.baseWidth) * 0.5);
-        this.y = f32((this.screen.top ?? 0) + (this.screen.height - this.baseHeight) * 0.5);
+        this.moveTo((this.screen.left ?? 0) + (this.screen.width - this.baseWidth) * 0.5, (this.screen.top ?? 0) + (this.screen.height - this.baseHeight) * 0.5);
+    }
+
+    // 현재 창을 지정한 화면 좌표에 옮기고 본문·목록·버튼도 같은 지역 좌표로 다시 배치한다.
+    moveTo(x, y) {
+        this.x = f32(x);
+        this.y = f32(y);
         this.body.x = f32(this.x + this.bodyLocal.x);
         this.body.y = f32(this.y + this.bodyLocal.y);
         // 스크롤바가 있으면 본문 오른쪽 가장자리에 붙이고 높이를 본문 높이에 맞춘다(원본 본문 Attach). (2026-10-31 WB03-K)
