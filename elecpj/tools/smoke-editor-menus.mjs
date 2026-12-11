@@ -154,6 +154,62 @@ async function currentObjectPoint(point) {
     }, point);
 }
 
+// 현재 편집 월드의 실제 종류와 Pick을 읽어 화면 가장자리에서 먼 적중점을 고른다.
+async function longPressObjectPoint(name) {
+    const candidates = await page.evaluate((assetName) => { const app = window.netstorm, types = app._gameAssets.types(); return app._campaignWorld.session().world().objects().filter(({ object }) => types[object.type - 70]?.assetName === assetName).map(({ sid }) => sid); }, name);
+    // 화면 밖인 각 실제 객체는 같은 카메라 이동 장치로 중앙에 가져온다.
+    for (const sid of candidates) {
+        await page.evaluate(target => { const app = window.netstorm, world = app._campaignWorld, session = world.session(), raw = session.core().pool.slot(target), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); app._clientGameplay.camera().requestCenter(view.getFloat32(14, true), view.getFloat32(18, true), app._layout.logicalWidth, app._layout.logicalHeight, app._clientGameplay.mapRevision()); session.commitRequestedCamera(app._layout.logicalWidth, app._layout.logicalHeight); world.cameraApplied(); }, sid);
+        await page.waitForTimeout(200);
+        const point = await page.evaluate(target => {
+            const app = window.netstorm, world = app._campaignWorld, bounds = world.mapView(), rect = app.canvas.getBoundingClientRect(); let best = null, margin = -1;
+            // 현재 지도 안에서 Pick이 실제 대상 SID를 반환하는 위치만 고른다.
+            for (let y = bounds.top; y < bounds.bottom; y += 4) for (let x = bounds.left; x < bounds.right; x += 4) {
+                const current = Math.min(x - bounds.left, bounds.right - x, y - bounds.top, bounds.bottom - y);
+                if (current > margin && world.pick(x, y, 0) === target) { margin = current; best = { sid: target, logicalX: x, logicalY: y, x: rect.left + x * rect.width / app._layout.logicalWidth, y: rect.top + y * rect.height / app._layout.logicalHeight }; }
+            }
+            return best;
+        }, sid);
+        if (point) return point;
+    }
+    return null;
+}
+
+// 현재 실제 객체·생산 팝업의 대상과 명령/문구를 토큰 할당과 무관하게 읽는다.
+async function longPressMenu() {
+    return page.evaluate(() => {
+        const app = window.netstorm, root = app._clientGump, fragments = app._clientChatWindows.uiOwner.text.styleState().fragments;
+        // 원래 Root의 살아 있는 최상위 메뉴만 검사한다.
+        for (let token = root.root().child; token; token = root.node(token).next) {
+            const node = root.node(token);
+            if (node.command === 26 && !(node.flags & 0x10000)) return { object: node.object, title: Boolean(node.title), form: Boolean(node.form), items: node.items.slice(0, node.itemCount).map(item => {
+                let styled = ''; // 현재 표시 조각을 원래 순서로 잇는다.
+                for (let head = item.styled; head;) { const fragment = fragments.get(head); styled += String.fromCharCode(...fragment.text).split('\0')[0]; head = fragment.next; }
+                return { command: item.command, flags: item.flags, label: String.fromCharCode(...item.label).split('\0')[0], styled };
+            }) };
+        }
+        return null;
+    });
+}
+
+// 실제 우클릭과 마우스/신뢰된 터치 길게 누르기의 같은 메뉴를 비교한다.
+async function compareLongPress(point, name, cdp, object = true) {
+    await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 });
+    await page.waitForFunction(() => { const root = window.netstorm._clientGump; return Array.from(root.createState().entries).some(token => token && root.node(token)?.command === 26 && !(root.node(token).flags & 0x10000)); });
+    const reference = await longPressMenu(); assert.ok(reference?.items.length, name); if (object) assert.equal(reference.object, point.sid);
+    for (const kind of ['mouse', 'touch']) { // 실제 벽시계 기한까지 같은 화면점을 누른다.
+        await page.evaluate(() => window.netstorm._closeCampaignPopups()); await page.waitForTimeout(150);
+        if (object) assert.equal(await page.evaluate(p => window.netstorm._campaignWorld.pick(p.logicalX, p.logicalY, 0), point), point.sid, `${name}/${kind} 실제 대상`);
+        if (kind === 'mouse') { await page.mouse.move(point.x, point.y); await page.mouse.down(); }
+        else await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: point.x, y: point.y, id: 1 }] });
+        await page.waitForTimeout(1800); assert.deepEqual(await longPressMenu(), reference, `${name}/${kind} 누름`);
+        if (kind === 'mouse') await page.mouse.up(); else await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await page.waitForTimeout(100); assert.deepEqual(await longPressMenu(), reference, `${name}/${kind} 뗌`);
+    }
+    report.stages.push({ stage: 'LongPress', name, point, menu: reference });
+    await page.evaluate(() => window.netstorm._closeCampaignPopups()); await page.waitForTimeout(150);
+}
+
 // 같은 다리의 원본 객체 메뉴에서 Tell SetOwner 항목을 마우스로 선택한다. Html을 직접 열거나 선택을 주입하지 않는다.
 async function openBridgeOwner(point) {
     await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 });
@@ -244,7 +300,22 @@ try {
     await page.evaluate(() => window.netstorm.platform.storage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
     await page.goto('netstorm-app://game/index.html?lang=english&aspect=4:3');
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
-    if (process.argv[3] === '--native-title') {
+    if (process.argv[3] === '--long-press') {
+        await openMap('TEST01'); const cdp = await page.context().newCDPSession(page);
+        await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 });
+        const before = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))); // 사용자 사본의 원래 파일 바이트다.
+        await page.evaluate(() => { window.__editorLongPressTouches = []; window.netstorm.canvas.addEventListener('pointerdown', event => { if (event.pointerType === 'touch') window.__editorLongPressTouches.push(event.isTrusted); }); });
+        const inventory = await page.evaluate(() => { const app = window.netstorm, types = app._gameAssets.types(); return app._campaignWorld.session().world().objects().map(({ sid, object }) => ({ sid, owner: object.owner, name: types[object.type - 70]?.assetName })).filter(item => ['priest', 'windFactory', 'bridge'].includes(item.name)).slice(0, 20); });
+        report.stages.push({ stage: 'ObjectInventory', inventory });
+        for (const name of ['priest', 'windFactory', 'bridge']) { // 실제 편집 Fort가 만든 세 대상이다.
+            const point = await longPressObjectPoint(name); assert.ok(point, `${name}: 실제 Pick 대상`); await compareLongPress(point, name, cdp);
+        }
+        const production = await page.evaluate(() => { const app = window.netstorm, root = app._clientGump, token = root.node(app._campaignProduction.ui.node().bridge).child; if (!token) return null; const bounds = root.collection().bounds(token), rect = app.canvas.getBoundingClientRect(); return { x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + bounds.bottom) / 2 * rect.height / app._layout.logicalHeight }; });
+        assert.ok(production, '생산 HUD의 실제 항목'); await compareLongPress(production, 'production', cdp, false);
+        assert.deepEqual(await page.evaluate(() => window.__editorLongPressTouches), [true, true, true, true]);
+        assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/TEST01.fort'))), before);
+        await cdp.detach(); await page.screenshot({ path: path.join(output, 'LongPress.png') });
+    } else if (process.argv[3] === '--native-title') {
         await openMap('TEST01'); await leaveEditor('No'); // 실제 제품 State owner를 만든 뒤 정상 메뉴로 돌아온다.
         await page.evaluate(() => {
             const app = window.netstorm, load = app._clientPaletteScreen.loadPalette.bind(app._clientPaletteScreen); // 희귀 Native42 선택만 외곽 시험 입력으로 제공한다.
