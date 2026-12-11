@@ -83,3 +83,28 @@ test('월드 사제·거주 구역: 우클릭과 마우스·터치 길게 누르
   }
   expect(errors).toEqual([]); await cdp.detach();
 });
+
+// 짧은 클릭·허용치 초과 이동·기능 꺼짐이 원래 사제 선택을 보존하는지 실제 마우스로 확인한다.
+for (const scenario of ['짧은 클릭', '이동 취소', '기능 꺼짐']) {
+  test(`월드 사제: ${scenario}에서 원래 선택을 실행한다`, async ({ page }) => {
+    test.setTimeout(180000); const errors = []; page.on('pageerror', error => errors.push(error.message)); await startMission(page);
+    const point = await findTarget(page, 'priest'); expect(point).toBeTruthy();
+    if (scenario === '기능 꺼짐') await page.evaluate(() => window.netstorm._settings.set('longPressRightClick', 0));
+    const selected = () => page.evaluate(() => window.netstorm._clientGameplay.selection.selected); // 실제 현재 선택 SID다.
+    expect(await selected()).not.toBe(point.sid);
+    await page.mouse.move(point.x, point.y); await page.mouse.down(); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+    if (scenario === '기능 꺼짐') expect(await selected()).toBe(point.sid);
+    else expect(await selected()).not.toBe(point.sid);
+    if (scenario === '이동 취소') { // 허용치 8을 넘는 가로 12논리픽셀 이동으로 최초 Down을 복원한다.
+      await page.mouse.move(point.x + 12, point.y); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+      expect(await selected()).toBe(point.sid);
+    }
+    if (scenario === '짧은 클릭') {
+      await page.mouse.up(); await page.evaluate(() => window.netstorm.stepFixedFrames(2)); expect(await selected()).toBe(point.sid);
+    } else {
+      await page.waitForTimeout(1700); await page.evaluate(() => window.netstorm.stepFixedFrames(2)); expect(await selected()).toBe(point.sid);
+      await page.mouse.up(); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+    }
+    expect(await objectMenu(page)).toBeNull(); expect(errors).toEqual([]);
+  });
+}

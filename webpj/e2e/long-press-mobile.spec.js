@@ -131,3 +131,29 @@ test('생산 항목: 우클릭과 마우스·터치 길게 누르기의 정보 �
   }
   expect(errors).toEqual([]); await cdp.detach();
 });
+
+// 채팅 입력줄의 실제 도우미 단추도 세 입력에서 같은 도움말을 열어야 한다.
+test('채팅 도우미: 우클릭과 마우스·터치 길게 누르기의 도움말이 같다', async ({ page, context }) => {
+  test.setTimeout(180000); const errors = []; page.on('pageerror', error => errors.push(error.message)); await ready(page);
+  await page.locator('canvas').focus(); await page.keyboard.press('F3'); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+  await page.keyboard.press('Enter'); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+  const point = await page.evaluate(() => {
+    const app = window.netstorm, helper = app._campaignProduction.ui.chat().report().helper, bounds = helper.bounds, rect = app.canvas.getBoundingClientRect();
+    const node = app._clientGump.node(helper.token);
+    return { title: app._helpString(node.textPointer), word: app._helpString(node.alternateTextPointer), height: bounds.bottom - bounds.top,
+      x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + bounds.bottom) / 2 * rect.height / app._layout.logicalHeight };
+  });
+  expect({ title: point.title, word: point.word }).toEqual({ title: 'Chat Helper', word: 'chathelper' }); expect(point.height).toBeGreaterThan(4);
+  await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 }); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+  const reference = await help(page); expect(reference?.topic).toBe('chathelperHelp');
+  const cdp = await context.newCDPSession(page);
+  for (const kind of ['mouse', 'touch']) { // 실제 단추의 두 물리 입력을 같은 우클릭 결과와 비교한다.
+    await page.evaluate(() => window.netstorm._closeCampaignPopups()); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+    if (kind === 'mouse') { await page.mouse.move(point.x, point.y); await page.mouse.down(); }
+    else await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: point.x, y: point.y, id: 1 }] });
+    await page.waitForTimeout(1700); await page.evaluate(() => window.netstorm.stepFixedFrames(2)); expect(await help(page), kind).toEqual(reference);
+    if (kind === 'mouse') await page.mouse.up(); else await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.evaluate(() => window.netstorm.stepFixedFrames(2)); expect(await help(page), `${kind} 뗌`).toEqual(reference);
+  }
+  expect(errors).toEqual([]); await cdp.detach();
+});
