@@ -267,6 +267,36 @@ test('Native 장기 영역 투표는 실제 목록·도장과 같은 redraw·미
     assert.equal(s.borrowed, false);
 });
 
+test('Native 장기 신전 소유자는 현재 Player·실제 섬 진단과 생산 장치를 사용한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), devices = new ClientConstructionDevices(s), events = [], detail = { value: '' };
+    s.bindDisplayDiagnostics(detail, (...args) => { events.push(args); throw new Error('신전 진단 중단'); });
+    let refresh = 0; devices.bind({ configInt: forbidden, wallSeconds: forbidden, refresh: forbidden, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden, refreshProduction: () => { refresh += 1; } });
+    const owner = new ClientConstructionBodyOwner(s, gameplay, new RawCampaignConstructionState(), devices);
+    assert.throws(() => owner.vortexOwner(), /backing 미결합/);
+    owner.bindRegionContext(app._clientKencloud); owner.body(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner());
+    const vortex = owner.vortexOwner(), players = app._clientPlayers.records(), playerView = new DataView(players.buffer, players.byteOffset, players.byteLength);
+    assert.equal(owner.vortexOwner(), vortex); assert.equal(vortex.pool, s.pool); assert.equal(vortex.records, players);
+    const sid = s.factory.create(123, 0), raw = s.pool.physical(sid); s.ownerMode.battle = true;
+    assert.ok(raw[11] & 4); vortex.set(sid, 1);
+    assert.equal(raw[34], 1); assert.equal(playerView.getUint32(0xb4 + 0x7c, true), sid); assert.equal(playerView.getUint32(0xb4 + 0x80, true), sid);
+    assert.equal(refresh, 1); assert.equal(gameplay.mapRevision().value, 1);
+    raw[11] &= ~4; const position = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+    position.setFloat32(14, 10.75, true); position.setFloat32(18, 20.9, true);
+    assert.throws(() => vortex.set(sid, 2), /신전 진단 중단/);
+    assert.match(detail.value, /islandList.totalIslandIds=0\n/); assert.match(detail.value, /oldPlayerId=1\nnewPlayerId=2\n/);
+    assert.deepEqual(events, [['0', '\\Ns\\O\\Vortex.cpp', 0x235]]);
+    assert.equal(playerView.getUint32(0xb4 + 0x7c, true), 0); assert.equal(raw[34], 1); assert.equal(refresh, 1);
+    // 실제 표면과 섬을 연결한 뒤 같은 신전의 섬 소유·영역 투표·생산 경로를 수행한다.
+    owner.bindRandom(app._clientRandom); const islands = owner.islands(); islands.add(1, 0);
+    islands.setBounds(0, { left: 1, top: 1, right: 30, bottom: 30 }); playerView.setUint32(2 * 0xb4 + 0x78, 127, true);
+    const surface = s.factory.create(97, 0), ground = s.pool.physical(surface), groundView = new DataView(ground.buffer, ground.byteOffset, ground.byteLength);
+    groundView.setUint16(8, 0, true); groundView.setFloat32(14, 10, true); groundView.setFloat32(18, 20, true); s.hash.view(0)[21 * 256 + 11] = surface;
+    vortex.set(sid, 2);
+    assert.equal(islands.owner(0), 2); assert.equal(raw[34], 2); assert.equal(playerView.getUint32(2 * 0xb4 + 0x7c, true), sid);
+    assert.equal(playerView.getUint32(2 * 0xb4 + 0x78, true), 0); assert.equal(refresh, 2); assert.equal(s.borrowed, false);
+});
+
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
     const s = storage(), before = s.pool.bytes();
     let checking = 3; const reports = [];
