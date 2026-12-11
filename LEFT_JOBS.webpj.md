@@ -1,6 +1,8 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-11 E1920 WB-LPRC-3b2c2b2a 완료.** 실제 지형 에지 팜의 세 입력 결과가 같다([E1920](docs/webpj-long-press-edge-farm-1920-20261211.md)). 스톰 크리스탈 1종이 남았다.
+**2026-12-11 E1921 WB-LPRC-3 완료.** 실제 월드 생성 경로로 배치한 스톰 크리스탈까지 웹 대상별 입력 비교를 닫았다([E1921](docs/webpj-long-press-crystal-1921-20261211.md)). 자연 생성·실물 터치 확인은 별도다. 다음은 EL-LPRC-1이다.
+
+**이전 완료(E1920).** 실제 지형 에지 팜의 세 입력 결과가 같다([E1920](docs/webpj-long-press-edge-farm-1920-20261211.md)). 스톰 크리스탈 1종이 남았다.
 
 **이전 완료(E1919).** 실제 캠페인 제단·비석의 세 입력 비교와 Electron 전체3,201/3,201을 마쳤다([E1919](docs/webpj-long-press-altar-obelisk-1919-20261211.md)). 에지 팜·스톰 크리스탈이 남았다.
 
@@ -26,7 +28,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-11 E1920)
+### 0.1 현재 값 (2026-12-11 E1921)
+
+**추가 완료(E1921):** 크리스탈 실제 월드 객체의 세 입력 Chromium 1/1, 월드12종·UI3종·회귀3종과 기존 L2/L3 허용 범위를 확인해 WB-LPRC-3을 완료했다([근거](docs/webpj-long-press-crystal-1921-20261211.md)). 크리스탈은 테스트가 배치했으며 자연 생성/실물 터치 확인이 아니다. 다음은 EL-LPRC-1이다.
 
 **추가 완료(E1920):** WB-LPRC-3b2c2b2a 에지 팜 세 입력·기존 유닛/제네레이터/다리 Chromium 1/1 통과([근거](docs/webpj-long-press-edge-farm-1920-20261211.md)). 월드12종 중11종 완료, 크리스탈이 남았다.
 
@@ -80,6 +84,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
+| 크리스탈 E1921 | 실제 월드에 테스트 배치한 객체 세 입력 Chromium 1/1 | WB-LPRC-3b·3 완료, 자연 생성/실물 터치 별도 |
 | 에지 팜 E1920 | 실제 지형의 세 입력과 기존 월드 사례 Chromium 1/1 | WB-LPRC-3b2c2b2a 완료, 크리스탈 남음 |
 | 제단·비석 E1919 | 두 캠페인 실제 세 입력 비교 Chromium 2/2 | WB-LPRC-3b2c2b1 완료, 에지 팜·크리스탈 남음 |
 | 신전·워크샾·간헐천 E1918 | 세 대상과 기존 월드/회귀 Chromium 6/6 | WB-LPRC-3b2c2a 완료, 나머지4종 |
@@ -110,8 +115,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났다. **2026-12-11 사용자 결정으로 길게 눌러 오른쪽 클릭을 바로 다음 작업으로 앞당겼고**(아래 1), i 전체 상태 복원의 남은 세부(아래 2)는 그 뒤에 잇는다.
 
-1. **바로 다음 작업 — 길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1921, WB-LPRC-1·2·3a·3b1·3b2a·3b2b·3b2c1·3b2c2a·3b2c2b1·3b2c2b2a는 E1906~E1920 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
-   1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a1 순수 상태기계(E1908 완료) → 2b1 실제 대상 조회(E1909 완료) → 2a2/2b2 물리 허브·문맥 취소·폴링(E1910 완료, 묶음 B 소비) → 2c 모바일 기본 동작(E1911 완료) → 3a 기존 회귀·기준선(E1912 완료) → 3b1 사제·거주 구역(E1913 완료) → 3b2a 예산·생산 항목(E1914 완료) → 3b2b Chat Helper·입력 회귀(E1915 완료) → 3b2c1 유닛·제네레이터·다리(E1917 완료) → 3b2c2a 신전·워크샾·간헐천(E1918 완료) → 3b2c2b1 제단·비석(E1919 완료) → 3b2c2b2a 에지 팜(E1920 완료) → **3b2c2b2b 스톰 크리스탈(다음)**. 남은 판정 필요1행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
+1. **바로 다음 작업 — 길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1922, WB-LPRC-1~3은 E1906~E1921 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
+   1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a1 순수 상태기계(E1908 완료) → 2b1 실제 대상 조회(E1909 완료) → 2a2/2b2 물리 허브·문맥 취소·폴링(E1910 완료, 묶음 B 소비) → 2c 모바일 기본 동작(E1911 완료) → 3a 기존 회귀·기준선(E1912 완료) → 3b1 사제·거주 구역(E1913 완료) → 3b2a 예산·생산 항목(E1914 완료) → 3b2b Chat Helper·입력 회귀(E1915 완료) → 3b2c1 유닛·제네레이터·다리(E1917 완료) → 3b2c2a 신전·워크샾·간헐천(E1918 완료) → 3b2c2b1 제단·비석(E1919 완료) → 3b2c2b2a 에지 팜(E1920 완료) → 3b2c2b2b 스톰 크리스탈(E1921 완료). 남은 판정 필요1행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
    2. **Electron 순서:** EL-LPRC-1 `options.cfg` 교차 호환(WB-LPRC-1 뒤) → EL-LPRC-2a 편집기·직접 큐(WB-LPRC-2 뒤). EL-LPRC-2b 메타맵은 선행(EL-9d3a·WB/EL-CP1456-1)이 남아 아래 2-4 메타 장면 때 닫는다. WB-LPRC-4는 D11 보류를 유지한다.
    3. **정기 회귀:** 차례는 아래 2-1과 같다(Electron E1922·Node26 E1922·Node22 E1923). 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
 2. **재개 순서 — `EL-9e3c1i3a2b2` 현재 Player·Native 본체부터 이어 하기(위 1 뒤).** E1864~E1905에서 선행 교정·checkpoint 거래·재접속 결정/인계와 제품 배선 a~h·전체 복원 i1~i3a2b1을 닫았다.
@@ -219,7 +224,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **2026-12-06 사용자 요청(네 판본 공통).** 오른쪽 버튼을 쓸 수 없는 환경(터치스크린, 제스처 지원 브라우저 등)을 위해 왼쪽 버튼을 오래 누르면 오른쪽 버튼과 똑같이 처리한다. 기본 켜짐, 기준 기본1.5초·0.5초 단위1.0~3.0초이며 설정은 메인 메뉴 Options에만 둔다(게임 중 Options 제외). 대상은 ① 월드(편집 포함, elecpj는 메타맵도) 객체 ② UI 오른쪽 클릭(버튼 도움말·생산 메뉴 아이콘 정보 등)이다. ③ 조각을 든 상태의 회전은 변환하지 않으며, 그 대체 방안은 사용자가 나중에 결정해 알려 줄 때까지 보류한다(D11, [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)). 오른쪽 대상 위 왼쪽 누름은 판정 동안 보류했다가 뗄 때 실행한다(사용자 수용). 확정값(키 `longPressRightClick`·`longPressRightClickMs`·이동 허용치8논리픽셀 등)과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절에 있다. cpppj가 [CP-LPRC-1~4](LEFT_JOBS.md#long-press-right-click)를1450~1456에 완료해 **선행이 충족**됐다(CP-LPRC-5는 D11 보류). **2026-12-11 사용자 결정으로 웹/Electron의 바로 다음 작업이다**(순서는 [0.1 다음 작업 1](#next)). 공유 소스를 바꾸므로 webpj·elecpj 양쪽 검사를 통과해야 한다.
 
-- **웹 현황(2026-12-11 E1912).** 설정/메인 Options·6개 언어는 E1906~E1907, 순수 상태기계·실제 UI/월드 조회와 물리 Pointer Events/폴링·문맥 취소는 E1908~E1910에서 구현·단위 검증했다. 물리 누름만 변환하며 WebMCP 합성 DOM/직접 큐는 보존한다. 모바일 기본 동작2c는 Chromium 터치 에뮬레이션에서 검증했다(E1911). 기존 L2/L3의 사용자 허용 범위는 E1912에서 재검증했으며 대상별 Playwright3b와 실물 터치는 남았다.
+- **웹 현황(2026-12-11 E1921).** 설정/메인 Options·6개 언어는 E1906~E1907, 순수 상태기계·실제 UI/월드 조회와 물리 Pointer Events/폴링·문맥 취소는 E1908~E1910에서 구현·단위 검증했다. 물리 누름만 변환하며 WebMCP 합성 DOM/직접 큐는 보존한다. 모바일 기본 동작2c는 Chromium 터치 에뮬레이션에서 검증했다(E1911). 기존 L2/L3의 사용자 허용 범위는 E1912, 대상별 Playwright3b는 E1913~E1921에 검증했다. 크리스탈은 테스트가 배치했으며 자연 생성과 실물 터치는 남았다.
 
 - [x] **WB-LPRC-1 설정·메인 Options(선행 CP-LPRC-2 완료1451).** 완료 기준: 아래 1a·1b.
   - [x] WB-LPRC-1a 설정 정의·저장(E1906 완료, [검증](docs/webpj-long-press-settings-1906-20261211.md)) — `SETTING_DEFINITIONS`에 두 키(기본1·1500, 계약 2.4·2.6 정규화). 완료 기준: 누락·잘못된 값 → 기본값, localStorage 저장·재방문 유지, 설정 JSON 복사/불러오기 허용(옛 JSON은 기본값), Reset All 뒤 기본값 단위 검사.
@@ -232,22 +237,22 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
     - [x] WB-LPRC-2b1 실제 대상 조회(E1909 완료, [검증](docs/webpj-long-press-targets-1909-20261211.md)) — 같은 Client Gump 노드/생산 이미지/오른쪽 태그·현재 월드 Pick을 입력 실행 없이 읽고 CPP 실제 UI12사례에 대응한다. 순수2a1 뒤 물리2a2 전에 진행한다.
     - [x] WB-LPRC-2b2 실제 폴링(E1910 완료, [검증](docs/webpj-long-press-input-1910-20261211.md)) — 보류/변환 동안 왼쪽 Down·pressedSince를 소비하고 숨긴다. 직접 큐 사건은 변환하지 않으며 실제 물리2a2와 함께 연결·검증한다.
   - [x] WB-LPRC-2c 모바일 기본 동작(E1911, [검증](docs/webpj-long-press-mobile-1911-20261211.md)) — 문맥 메뉴·선택·확대경·iOS 콜아웃을 측정하고 필요하면 Canvas에 `-webkit-touch-callout: none`·`user-select: none`을 적용한다(계약 2.3). 완료 기준: Playwright `hasTouch` 길게 누르기에서 기본 동작 없음.
-- [ ] **WB-LPRC-3 검증.** 완료 기준: 아래 3a·3b. 실물 모바일·터치는 M5 사용자 확인이다.
+- [x] **WB-LPRC-3 검증(E1921, [기록](docs/webpj-long-press-crystal-1921-20261211.md)).** 완료 기준: 아래 3a·3b. 실물 모바일·터치는 M5 사용자 확인이다.
   - [x] WB-LPRC-3a 기존 회귀·기준선(E1912, [검증](docs/webpj-long-press-regression-1912-20261211.md)) — 단위(`browser-mouse-events`·`browser-input-poll`·`gump-pointer-boundary`·`campaign-user-input-*`·`button-gump`·`client-object-menu-open`·`settings-transfer`·`reset-all`)·e2e(`mission-unit-menu`·`budget-help`·`mission-rotation-key`·`object-menu-variants`) 통과, 고정 시각 L2/L3 기준선 불변·lint·번들 재생성. 완료 기준: 통과 기록.
-  - [ ] WB-LPRC-3b 대상별 Playwright — 마우스 누르고 기다리기와 `hasTouch` 터치 길게 누르기로 계약 2.7절 대상 중 웹에서 도달하는 월드 종류(에지 팜 포함)·UI3종(생산 메뉴 도움말 포함)·회귀3종을 물리 우클릭 결과와 비교한다. 완료 기준: 대상별 메뉴/도움말 일치 기록.
+  - [x] WB-LPRC-3b 대상별 Playwright — 마우스 누르고 기다리기와 `hasTouch` 터치 길게 누르기로 계약 2.7절 대상 중 웹에서 도달하는 월드 종류(에지 팜 포함)·UI3종(생산 메뉴 도움말 포함)·회귀3종을 물리 우클릭 결과와 비교한다. 완료 기준: 대상별 메뉴/도움말 일치 기록.
     - [x] WB-LPRC-3b1 사제·거주 구역(E1913, [검증](docs/webpj-long-press-world-1913-20261211.md)) — 실제 Pick SID와 메뉴 명령·문구를 오른쪽/마우스 길게/터치 길게 비교했다.
-    - [ ] WB-LPRC-3b2 나머지 월드·UI·회귀 — 실제 입력으로 남은 대상과 짧은 클릭·이동 취소·꺼짐을 대조한다.
+    - [x] WB-LPRC-3b2 나머지 월드·UI·회귀 — 실제 입력으로 남은 대상과 짧은 클릭·이동 취소·꺼짐을 대조한다.
       - [x] WB-LPRC-3b2a 예산·생산 항목(E1914, [검증](docs/webpj-long-press-ui-1914-20261211.md)) — 우클릭과 마우스·터치 길게 누르기 정보 메뉴를 비교했다.
       - [x] WB-LPRC-3b2b Chat Helper·입력 회귀(E1915, [검증](docs/webpj-long-press-chat-regression-1915-20261211.md)) — 도움말과 짧은 클릭·이동 취소·꺼짐을 실제 입력으로 비교했다.
-      - [ ] WB-LPRC-3b2c 나머지 월드 객체 — 웹 도달 대상과 에지 팜의 우클릭/마우스·터치 길게 누르기를 비교한다.
+      - [x] WB-LPRC-3b2c 나머지 월드 객체 — 웹 도달 대상과 에지 팜의 우클릭/마우스·터치 길게 누르기를 비교한다.
         - [x] WB-LPRC-3b2c1 유닛·제네레이터·다리(E1917, [검증](docs/webpj-long-press-world-1917-20261211.md)) — 현재 Pick SID·메뉴 명령/문구를 세 입력에서 비교했다.
-        - [ ] WB-LPRC-3b2c2 나머지 일곱 월드 대상 — 실제 미션/허용 스커미시에서 세 입력을 대조한다.
+        - [x] WB-LPRC-3b2c2 나머지 일곱 월드 대상 — 실제 미션/허용 스커미시에서 세 입력을 대조한다.
           - [x] WB-LPRC-3b2c2a 신전·워크샾·간헐천(E1918, [검증](docs/webpj-long-press-world-1918-20261211.md)).
-          - [ ] WB-LPRC-3b2c2b 에지 팜·제단·비석·크리스탈 — 실제 접근 경로를 마련해 세 입력을 대조한다.
+          - [x] WB-LPRC-3b2c2b 에지 팜·제단·비석·크리스탈 — 실제 접근 경로를 마련해 세 입력을 대조한다.
             - [x] WB-LPRC-3b2c2b1 제단·비석(E1919, [검증](docs/webpj-long-press-altar-obelisk-1919-20261211.md)) — 의식·희생 없이 실제 객체 메뉴를 대조했다.
-            - [ ] WB-LPRC-3b2c2b2 에지 팜·스톰 크리스탈 — 실제 접근 경로를 마련해 세 입력을 대조한다.
+            - [x] WB-LPRC-3b2c2b2 에지 팜·스톰 크리스탈 — 실제 접근 경로를 마련해 세 입력을 대조한다.
               - [x] WB-LPRC-3b2c2b2a 에지 팜(E1920, [검증](docs/webpj-long-press-edge-farm-1920-20261211.md)).
-              - [ ] WB-LPRC-3b2c2b2b 스톰 크리스탈 — 실제 접근 경로를 마련해 세 입력을 대조한다.
+              - [x] WB-LPRC-3b2c2b2b 스톰 크리스탈(E1921, [검증](docs/webpj-long-press-crystal-1921-20261211.md)) — 실제 월드 생성 경로로 테스트 배치해 세 입력을 대조했다. 자연 생성은 별도 확인이다.
 - [ ] **WB-LPRC-4 조각 회전 대체(D11 보류 — 사용자 결정 통보·CP-LPRC-5 뒤).** 완료 기준은 [공통 계약 5절](docs/long-press-right-click-20261206.md#d11)과 같다(elecpj는 공유 소스로 포함).
 - [ ] **EL-LPRC-1 `options.cfg` 교차 호환(WB-LPRC-1 뒤).** 완료 기준: cpppj가 쓴 두 키를 elecpj가 같은 값으로 읽고 elecpj가 쓴 값을 cpppj가 읽으며, 모르는 키 보존(`elecpj/tests/options-file-store.test.mjs`)과 Reset All 뒤 종료·재실행 기본값을 확인한다.
 - [ ] **EL-LPRC-2 Electron 전용 경로(WB-LPRC-2 뒤).** 완료 기준: 아래 2a·2b(Electron 집중 검사와 실제 창, 별도 창 실행 확인 규칙).

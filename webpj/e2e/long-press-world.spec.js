@@ -157,6 +157,15 @@ test('월드 제단: 세 실제 입력의 대상과 메뉴가 같다', async ({ 
   expect(errors).toEqual([]); await cdp.detach();
 });
 
+// 기존 픽업 검사와 같은 실제 월드 생성 경로로 크리스탈을 배치하고 세 입력을 비교한다.
+test('월드 스톰 크리스탈: 실제 생성 객체의 세 입력 대상과 메뉴가 같다', async ({ page, context }) => {
+  test.setTimeout(300000); const errors = []; page.on('pageerror', error => errors.push(error.message));
+  await startMission(page, 'bc5walkers76'); const cdp = await context.newCDPSession(page);
+  const sid = await page.evaluate(() => { const world = window.netstorm._campaignWorld.session().world(), token = world.create(154, 0); world.setAssetOwner(token, 0); world.pop(token, 136, 184, 0); return token; }); // 실제 공개 시험의 같은 지상 위치다.
+  const point = await findVisibleTarget(page, 'nugget'); expect(point?.sid, '실제 월드에 놓인 크리스탈 SID').toBe(sid); await compareTarget(page, cdp, point, 'nugget');
+  expect(errors).toEqual([]); await cdp.detach();
+});
+
 // 짧은 클릭·허용치 초과 이동·기능 꺼짐이 원래 사제 선택을 보존하는지 실제 마우스로 확인한다.
 for (const scenario of ['짧은 클릭', '이동 취소', '기능 꺼짐']) {
   test(`월드 사제: ${scenario}에서 원래 선택을 실행한다`, async ({ page }) => {
