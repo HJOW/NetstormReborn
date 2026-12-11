@@ -175,6 +175,9 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         await prepareThreeInitial(host, scenes);
         const oldPeerWorld = peer.app._campaignWorld, oldRemoteWorld = remote.app._campaignWorld; // 실제 교체와 유지 여부를 조회한다.
         const beforeFundsAndClock = survivors.map(threeBattleFundsAndClock); // 실제 사용자별 SP 전체와 게임 시각을 보관한다.
+        const terrainCaches = survivors.map(side => side.app._clientGameplay.terrainStamp().variants); // 각 실제 Client의 장기99개 프레임 캐시다.
+        for (const cache of terrainCaches) assert.ok(cache instanceof Int32Array && cache.length === 99); // 생성된 실제 캐시만 비교한다.
+        const terrainValues = terrainCaches.map(cache => cache.slice()); // 재생성 뒤 동일 내용인지 확인할 사본이다.
         const sent = [], received = []; let watchedSession = null; // 실제 동기화 writer와 배송의 완료만 기록한다.
         const surface = oldPeerWorld.session().world(), sync = surface.synchronizePeer.bind(surface);
         surface.synchronizePeer = owner => { // 같은 writer가 반환한 압축 객체 SID를 원래 순서대로 보관한다.
@@ -209,6 +212,10 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         assert.equal(peer.app._campaignWorld, oldPeerWorld); assert.notEqual(remote.app._campaignWorld, oldRemoteWorld);
         assert.throws(() => oldRemoteWorld.session(), /반납/); // 교체된 이전 World의 장치는 더 이상 사용할 수 없다.
         assert.deepEqual(survivors.map(threeBattleFundsAndClock), beforeFundsAndClock); // 양쪽 Client의 아홉 소유자 SP의 원본 비트와 게임 시각이 유지된다.
+        for (const [index, side] of survivors.entries()) { // World 교체 뒤에도 같은 Client 캐시의 객체와 99개 원소가 유지된다.
+            const cache = side.app._clientGameplay.terrainStamp().variants;
+            assert.equal(cache, terrainCaches[index]); assert.deepEqual(cache, terrainValues[index]);
+        }
         // 실제 후속 프레임에서 전송된 압축 객체의 수신 완료를 기다린다.
         for (let frame = 0; frame < 300 && (!sent.length || received.length < sent.reduce((sum, item) => sum + item.ids.length, 0)); frame++) {
             for (const side of survivors) { const app = side.app; app._gameClock.captureFrame(); await side.poll(); const session = app._campaignWorld.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); }
