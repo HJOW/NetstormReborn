@@ -220,11 +220,12 @@ export function checkLanRecoveryContinuity(previous, current) {
 }
 // LanRecoveryStore의 파일 거래·세대·진단 수명이다. Native FILE/World/게임 RNG를 소유하지 않는다.
 export class LanRecoveryStore {
-    #native; #serial = 0; #disposed = false; #failure = '';
+    #native; #serial = 0; #disposed = false; #failure = ''; #onFailure; // 실패 진단과 별도로 실제 호스트의 선택적 로그 장치를 보유한다.
     // 절대 Native 이름만 고정하며 아직 경로를 만들지 않는다.
-    constructor(nativeFile) {
+    constructor(nativeFile, onFailure = null) {
         assertNativeFile(nativeFile);
-        this.#native = nativeFile;
+        if (onFailure !== null && typeof onFailure !== 'function') throw new TypeError('복구 Store 로그 장치는 함수여야 합니다.');
+        this.#native = nativeFile; this.#onFailure = onFailure;
     }
     get nativeFile() { return this.#native; }
     get disposed() { return this.#disposed; }
@@ -232,7 +233,8 @@ export class LanRecoveryStore {
     lastFailure() { return this.#failure; }
     // Reset All/종료 전에 호출하며 이후 파일 생성/게시를 금지한다.
     dispose() { this.#disposed = true; } // 현재 Native I/O의 OS 잠금은 해당 Session 완료/소멸까지 유지한다.
-    failed(text) { this.#failure = String(text); }
+    // 실제 실패만 기록하고 성공 시 빈 문자열로 진단을 지운다. 로그 실패가 복구 거래를 가리지 않게 한다.
+    failed(text) { this.#failure = String(text); if (this.#failure) { try { this.#onFailure?.(this.#failure); } catch { /* 기록 장치 실패도 원래 거래의 결과를 유지한다. */ } } }
     // 새 Session의 게시 권한을 등록한다. 이전 등록의 게시 권한은 반납된다.
     newSession(capture = null) {
         if (this.#disposed) throw new Error('반납한 복구 Store의 세션 등록');

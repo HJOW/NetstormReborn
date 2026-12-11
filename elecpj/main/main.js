@@ -125,7 +125,7 @@ let localRootService = null, rootClosing = null, rootCloseApproved = false;
 // 파일명 조회만으로 열지 않으며 창/앱 반납에서 현재 fd를 정리한다.
 const savedStateFile = new SavedStateFile(USER_DATA_ROOT);
 // 생성만으로 I/O하지 않으며 실제 Client 등록 때 복구 owner를 만든다.
-const lanRecoveryService = new LanRecoveryHostService(savedStateFile, builtLanRecoveryValidation());
+const lanRecoveryService = new LanRecoveryHostService(savedStateFile, { ...builtLanRecoveryValidation(), onFailure: (scope, message) => errorLog.record('error', scope, message) });
 // 생성은 파일/폴더를 만들지 않고 최초 명시 open까지 기다린다.
 const packetRecordFiles = new ClientPacketRecordFiles(USER_DATA_ROOT);
 // 생성은 채널/OS를 열지 않는다. 유효한 현재 최상위 문서 요청에서만 실제 포트를 만든다.
