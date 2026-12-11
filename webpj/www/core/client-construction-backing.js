@@ -1,6 +1,7 @@
 // 장기 건설 본체가 빌리는 Client 게임·SP·Player·옵션 owner의 정체성을 보관한다.
 // 사용: const backing = new ClientConstructionBacking(gameplay); backing.bind(sp, players, gameplay.battleOptionsOwner()); backing.owners().
 import { BRIDGE_CRACK_LIFE } from './bridge-decay.js';
+import { ClientBuildReplayGlobals, currentBuildReplayIsLabel, notifyCurrentBuildReplay } from './client-build-replay.js';
 import { ClientGameplayGlobals } from './client-gameplay-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
@@ -34,6 +35,8 @@ export class ClientConstructionBacking {
 
 // 건설 상태마다 실제 장기 물리·게임 owner의 재결합을 확인한다.
 const CONSTRUCTION_PATTERN_BINDINGS = new WeakMap();
+// 같은 건설 상태가 최초에 결합한 실제 기록기 owner 또는 명시 null이다.
+const CONSTRUCTION_REPLAY_BINDINGS = new WeakMap();
 
 // 같은 Native Client 전역을 건설 패턴·요청·정리 상태에 결합한다. World와 Player는 만들거나 조회하지 않는다.
 export function bindClientConstructionPatterns(storage, gameplay, state) {
@@ -62,14 +65,16 @@ function borrowConstructionRead(target, key, read) {
     return () => local;
 }
 
-// 같은 Native 장기 Client의 권한·타입·이력·진단을 건설 상태에 연결한다. 기록기와 Runtime은 별도 결선이다.
-export function bindClientConstructionGlobals(storage, gameplay, state) {
+// 같은 Native 장기 Client의 권한·타입·이력·진단·기록기 전역을 건설 상태에 연결한다. Runtime은 별도 결선이다.
+export function bindClientConstructionGlobals(storage, gameplay, state, replay = null) {
     if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices() || !(gameplay instanceof ClientGameplayGlobals)
-        || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux() || !(state instanceof RawCampaignConstructionState)) {
+        || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux() || !(state instanceof RawCampaignConstructionState)
+        || (replay !== null && !(replay instanceof ClientBuildReplayGlobals))) {
         throw new TypeError('장기 건설 전역의 같은 실제 Client owner 필요');
     }
     const previous = CONSTRUCTION_PATTERN_BINDINGS.get(state);
     if (previous && (previous.storage !== storage || previous.gameplay !== gameplay)) throw new Error('장기 건설 전역의 다른 owner 재결합 금지');
+    if (CONSTRUCTION_REPLAY_BINDINGS.has(state) && CONSTRUCTION_REPLAY_BINDINGS.get(state) !== replay) throw new Error('장기 건설 전역의 다른 기록기 owner 재결합 금지');
     const metadata = storage.placementAssets; // 이미 로딩한 같은 Source의 진단만 선택한다.
     bindClientConstructionPatterns(storage, gameplay, state);
     const aux = storage.gameAux, authority = storage.authority;
@@ -85,6 +90,7 @@ export function bindClientConstructionGlobals(storage, gameplay, state) {
     borrowConstructionRead(state.command, 'blocked', () => aux.constructionBlocked);
     borrowConstructionRead(state.command, 'localPlayer', localPlayer);
     state.confirm.sharedFullDeck = () => gameplay.fullDeck().value;
+    state.confirm.sharedRecorderEnabled = replay ? () => replay.playing : null;
     state.notice.sharedDaisType = () => aux.daisType; state.notice.sharedPriestType = () => aux.priestType;
     state.notice.sharedHistory = gameplay.camera().constructionHistory();
     state.geyser.sharedFort = () => storage.ownerMode.fort; state.geyser.sharedGeyserType = () => aux.geyserType;
@@ -92,6 +98,7 @@ export function bindClientConstructionGlobals(storage, gameplay, state) {
     state.geyser.sharedFirstQuantity = () => aux.firstLocalGeyserQuantity; state.geyser.sharedLastQuantity = () => aux.lastLocalGeyserQuantity;
     // 네 decoder가 실제 같은 장기 Canon 진단을 빌린다.
     for (const target of [state.request, state.confirm, state.place, state.clear]) target.decoderDiagnostics = metadata.geometry.decoderDiagnostics;
+    CONSTRUCTION_REPLAY_BINDINGS.set(state, replay);
 }
 
 // 같은 Native 저장소와 실제 게임 옵션·현재 TYPE을 Player 범위의 장기 읽기 뷰로 제공한다.
@@ -159,16 +166,19 @@ export class ClientConstructionBodyOwner {
     #storage; #backing; #state; #bounds; #devices; #gameplayEffects; #body = null;
 
     // 다른 Client의 물리나 가짜 상태·범위는 받아들이지 않는다. World·Player를 조회하지 않는다.
-    constructor(storage, gameplay, state, devices, gameplayEffects = {}) {
+    constructor(storage, gameplay, state, devices, gameplayEffects = {}, replay = null) {
         if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices() || !(gameplay instanceof ClientGameplayGlobals)
             || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux() || !(state instanceof RawCampaignConstructionState)
             || !(devices instanceof ClientConstructionDevices) || !devices.matches(storage)
-            || !gameplayEffects || typeof gameplayEffects !== 'object') {
+            || !gameplayEffects || typeof gameplayEffects !== 'object' || (replay !== null && !(replay instanceof ClientBuildReplayGlobals))) {
             throw new TypeError('장기 건설 본체의 같은 실제 Client 물리/상태/장치 필요');
         }
-        bindClientConstructionGlobals(storage, gameplay, state);
+        bindClientConstructionGlobals(storage, gameplay, state, replay);
         this.#storage = storage; this.#backing = new ClientConstructionBacking(gameplay); this.#state = state; this.#bounds = makeClientConstructionBounds(storage, gameplay);
-        this.#devices = devices; this.#gameplayEffects = gameplayEffects;
+        this.#devices = devices;
+        // 기록은 현재 replay weak context를 호출마다 선택한다. 다른 일반 건설 효과는 제공된 같은 경계를 유지한다.
+        this.#gameplayEffects = { ...gameplayEffects, confirm: { ...gameplayEffects.confirm,
+            recorderActive: () => currentBuildReplayIsLabel(replay), record: sid => { notifyCurrentBuildReplay(replay, sid); } } };
     }
 
     // 같은 backing만 결합하고 최초 구성 성공 후에만 본체를 공개한다. 실패한 구성은 재시도할 수 있다.

@@ -12,6 +12,7 @@ import { FortSerializationGlobals } from '../www/core/fort-serialization-globals
 import { ScrambledSpStore } from '../www/core/sp-store.js';
 import { GameRandom } from '../www/core/random.js';
 import { ClientPlayerRecords } from '../www/core/client-player-records.js';
+import { ClientBuildReplayGlobals, ClientBuildReplayContext } from '../www/core/client-build-replay.js';
 import { ClientConstructionBodyOwner, ClientConstructionDevices, bindClientConstructionPatterns, bindClientConstructionGlobals, makeClientConstructionBounds } from '../www/core/client-construction-backing.js';
 import { Netstorm } from '../www/netstorm.js';
 import { buildProductNativeClientDevices } from '../www/core/product-native-client-devices.js';
@@ -160,6 +161,32 @@ test('Native 장기 Bounds는 현재 옵션·방향·미션·TYPE과 실제 저�
     assert.equal(bounds.mission, true); assert.equal(bounds.puzzlePieceType, 188);
     assert.throws(() => body.playerBounds.placement(1, new Uint8Array(6)), /타입\/패턴 물리 범위/);
     assert.equal(owner.currentBody(), body); assert.equal(app._clientPlayers.base(), 0); assert.deepEqual([s.borrowed, s.generation], [false, 0]);
+});
+
+test('Native 장기 건설 확정은 같은 기록기 playing과 현재 weak context를 선택한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false); app._clientPlayers = new ClientPlayerRecords();
+    const gameplay = app._clientGameplay, packets = [], replay = new ClientBuildReplayGlobals(), state = new RawCampaignConstructionState();
+    const s = storage(game, packet => packets.push(Uint8Array.from(packet)), app._clientSp.store(), gameplay);
+    s.bindPostPopDevices(buildProductNativeClientDevices(app, s).postPop); s.authority.boss = true; s.authority.server = true; s.ownerMode.battle = true;
+    const devices = new ClientConstructionDevices(s);
+    devices.bind({ configInt: (key, fallback) => fallback, wallSeconds: forbidden, refresh: () => {}, negativeQuantity: forbidden, boundsAssertion: forbidden, format: forbidden, tell: forbidden });
+    assert.throws(() => new ClientConstructionBodyOwner(s, gameplay, state, devices, {}, {}), /같은 실제/);
+    assert.throws(() => bindClientConstructionGlobals(s, gameplay, state, {}), /같은 실제/);
+    const owner = new ClientConstructionBodyOwner(s, gameplay, state, devices, {}, replay), body = owner.body(app._clientSp, app._clientPlayers, gameplay.battleOptionsOwner());
+    assert.throws(() => bindClientConstructionGlobals(s, gameplay, state, new ClientBuildReplayGlobals()), /다른 기록기/);
+    const request = (x, y) => ({ type: 157, x, y, player: 0, argument: 0, direction: 0, flags: 0, timeLow: 0, timeHigh: 0, quality: 0 });
+    assert.equal(state.confirm.recorderEnabledNow(), false); assert.equal(body.confirmSupport(request(60, 60)), true); assert.equal(packets.length, 1);
+    const first = new ClientBuildReplayContext(), second = new ClientBuildReplayContext(), labels = [];
+    first.state.events[0].name.set([76, 58, 65, 0]); second.state.events[0].name.set([76, 58, 66, 0]);
+    first.hooks = { validPoint: () => false, label: (name, sid) => labels.push([name, sid]) };
+    second.hooks = { validPoint: () => false, label: (name, sid) => labels.push([name, sid]) };
+    replay.current = new WeakRef(first); replay.playing = 0x80000000; assert.equal(state.confirm.recorderEnabledNow(), true);
+    assert.equal(body.confirmSupport(request(100, 100)), true); let packet = body.lastPacket();
+    const firstSid = packet[27] | packet[28] << 8; assert.deepEqual(labels, [['A', firstSid]]);
+    replay.current = new WeakRef(second); assert.equal(body.confirmSupport(request(140, 140)), true); packet = body.lastPacket();
+    assert.deepEqual(labels, [['A', firstSid], ['B', packet[27] | packet[28] << 8]]);
+    second.dispose(); assert.throws(() => body.confirmSupport(request(180, 180)), /호스트 수명 종료/);
+    assert.equal(packets.length, 4); assert.equal(labels.length, 2); assert.equal(owner.currentBody(), body); assert.equal(app._clientPlayers.base(), 0);
 });
 
 test('Native 장기 본체 소유자는 World·Player 전 한번 생성하고 반납 뒤 같은 실제 본체를 쓴다', () => {
