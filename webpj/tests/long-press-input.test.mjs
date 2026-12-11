@@ -113,6 +113,18 @@ test('물리 LongPress: 보조 포인터의 모든 사건 무시', () => {
     assert.deepEqual([app._input.pointer.x, app._input.pointer.y, app._input.pointer.buttons], [20, 20, 1]);
     s.time(1.5); app._updateLongPress(); assert.deepEqual(drain(app), [event(C.rightButton), event(C.rightButton | C.release)]); s.close();
 });
+// Chromium의 click은 주 터치에서도 isPrimary가 false이므로 누름의 포인터 ID로 구분한다.
+test('물리 LongPress: 주 터치 클릭은 시작하고 보조 터치 클릭은 무시', () => {
+    const s = scene(), app = s.app; let activations = 0; // 시작 처리 횟수만 관측한다.
+    app._activate = () => { activations += 1; };
+    app._onPointerDown(pointer({ pointerType: 'touch', pointerId: 11 }));
+    app._onClick(pointer({ pointerType: 'touch', pointerId: 12, isPrimary: false }));
+    assert.equal(activations, 0);
+    app._onClick(pointer({ pointerType: 'touch', pointerId: 11, isPrimary: false }));
+    assert.equal(activations, 1);
+    app._onClick(pointer({ pointerId: -1, isPrimary: false })); // 포인터를 수반하지 않는 클릭도 허용한다.
+    assert.equal(activations, 2); s.close();
+});
 // 포인터 취소·포커스 초기화·조합 입력은 최초 Down을 한 번 복원한다.
 test('물리 LongPress: pointercancel·clearInput·IME 취소', () => {
     for (const cancel of [s => s.app._onPointerCancel(pointer({ buttons: 0 })), s => s.app._clearInput(), s => s.app._onCompositionStart()]) { // 실제 취소 진입점을 각각 호출한다.

@@ -4076,6 +4076,9 @@ export class Netstorm {
         style.border = '0';
         style.outline = 'none';
         style.touchAction = 'none';
+        style.userSelect = 'none';
+        style.webkitUserSelect = 'none';
+        style.webkitTouchCallout = 'none'; // iOS의 길게 누르기 콜아웃이 게임 입력을 가리지 않게 한다.
         style.imageRendering = 'pixelated';
         style.visibility = 'hidden';
         canvas.tabIndex = 0;
@@ -4311,6 +4314,7 @@ export class Netstorm {
     // 새 Client 수명은 이전 물리 누름과 문맥 참조를 이어받지 않는다.
     _resetLongPressInput() {
         this._longPress = new LongPressTracker(); // 현재 물리 왼쪽 누름의 순수 상태기계다.
+        this._primaryClickPointerId = null; // click의 isPrimary가 신뢰할 수 없는 브라우저에서 주 포인터를 식별한다.
         this._longPressOrigin = null; // 최초 좌표와 수정 키를 가진 원래 사건이다.
         this._longPressContext = null; // 최초 실제 월드/UI/표시 문맥의 값/주소 배열이다.
         this._longPressPolledRelease = false; // 프레임이 먼저 보정한 뗌의 늦은 DOM 중복을 막는다.
@@ -4414,6 +4418,7 @@ export class Netstorm {
     // (2026-10-23 WB01, 2026-10-23 WB03-M1: 메인 메뉴 입력 연결)
     _onPointerDown(event) {
         if (event.isPrimary === false || this._hostQuitPending || this._hostResetPending) return;
+        this._primaryClickPointerId = event.pointerId; // 뒤따르는 click은 브라우저에 따라 isPrimary가 false다.
         this._canvas.focus({ preventScroll: true });
         try { this._canvas.setPointerCapture(event.pointerId); } catch { /* 캡처 실패여도 원래 입력 경로를 유지한다. */ }
         this._updatePointer(event); this._clientInputPoll.recordMouseDown(event.button); this._retryAudioOnGesture();
@@ -4477,7 +4482,7 @@ export class Netstorm {
 
     // 왼쪽 클릭을 시작·재시도 입력으로 처리한다.
     _onClick(event) {
-        if (event.isPrimary === false) return;
+        if (event.isPrimary === false && event.pointerId >= 0 && event.pointerId !== this._primaryClickPointerId) return;
         if (event.button === 0) this._activate();
     }
 

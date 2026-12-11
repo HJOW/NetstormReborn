@@ -1,6 +1,8 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-11 사용자 요청으로 E1910까지 마무리하고 목표 일시 중지.** WB-LPRC-1 설정/메뉴(E1906~E1907), 2a 상태기계/물리 허브·2b 실제 대상/폴링(E1908~E1910)을 구현·단위 검증했다([E1910 검증·인수인계](docs/webpj-long-press-input-1910-20261211.md)). Electron 전체3,201/3,201·웹 Node26 전체7,287/7,287·최종 집중110/110·Node22 집중28/28 통과. 실제 게임/별도 창은 이번 작업에서 실행하지 않았다. **재개 시 다음은 E1911 WB-LPRC-2c 모바일 기본 동작**이며 이어3a 기존/L2/L3 허용 범위·3b 실제 대상별 비교 →EL-LPRC-1·2a를 진행한 뒤 `EL-9e3c1i3a2b2` 현재 Player/Native 건설 본체로 돌아간다. 다음 정기는 Electron E1913·웹 Node26 E1914·웹 Node22 E1915다. 공격/포획·희생·승리 자동 재현은 캠페인1-1~1-5·스커미시에서 아군 AI로만 진행하고 그 외 해당 목표는 사용자 확인으로 남긴다. 단순 진입·대기·생산·건설은 허용한다. D11 보류와 실물/사람 검수의 별도 기준을 유지한다.
+**2026-12-11 목표 재개: E1911 WB-LPRC-2c 완료.** 모바일 시작 클릭 교정과 Chromium 터치 길게 누르기 검증을 마쳤다([E1911](docs/webpj-long-press-mobile-1911-20261211.md)). 다음은 WB-LPRC-3a 기존 회귀·고정 시각 L2/L3다. 아래 E1910은 이전 중지 시점의 기록이다.
+
+**이전 중지 기록(E1910).** WB-LPRC-1 설정/메뉴(E1906~E1907), 2a 상태기계/물리 허브·2b 실제 대상/폴링(E1908~E1910)을 구현·단위 검증했다([E1910 검증·인수인계](docs/webpj-long-press-input-1910-20261211.md)). Electron 전체3,201/3,201·웹 Node26 전체7,287/7,287·최종 집중110/110·Node22 집중28/28 통과. 실제 게임/별도 창은 이번 작업에서 실행하지 않았다. **재개 시 다음은 E1911 WB-LPRC-2c 모바일 기본 동작**이며 이어3a 기존/L2/L3 허용 범위·3b 실제 대상별 비교 →EL-LPRC-1·2a를 진행한 뒤 `EL-9e3c1i3a2b2` 현재 Player/Native 건설 본체로 돌아간다. 다음 정기는 Electron E1913·웹 Node26 E1914·웹 Node22 E1915다. 공격/포획·희생·승리 자동 재현은 캠페인1-1~1-5·스커미시에서 아군 AI로만 진행하고 그 외 해당 목표는 사용자 확인으로 남긴다. 단순 진입·대기·생산·건설은 허용한다. D11 보류와 실물/사람 검수의 별도 기준을 유지한다.
 
 webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다. 두 프로젝트의 커밋 코드는 WB다. 단위별 구현·검증은 `docs/webpj-*.md`·`docs/elecpj-*.md`와 각 [웹 대응표](webpj/PORT_MAP.tsv)·[Electron 대응표](elecpj/PORT_MAP.tsv)를 따른다. 정리 전 전문은 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905)과 그 앞 날짜별 보관본에 보존했다. 공통·cpppj는 [LEFT_JOBS.md](LEFT_JOBS.md), dotnetpj는 [LEFT_JOBS.dotnetpj.md](LEFT_JOBS.dotnetpj.md)가 기준이다.
 
@@ -8,9 +10,11 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-11 E1910, 사용자 요청으로 일시 중지)
+### 0.1 현재 값 (2026-12-11 E1911)
 
-**추가 완료(E1906~E1910):** WB-LPRC-1 설정 저장/백업/Reset·메인 Options/정확 Tell·6개 언어7키, 2a 순수/물리 상태기계·문맥 취소와 2b 실제 UI/월드 대상·폴링을 연결했다. 최종 집중110/110·Node22 집중28/28·Electron 연관7/7·번들/분리3/3·양쪽 lint/build·대응표/경계와 Electron 전체3,201/3,201·웹 Node26 전체7,287/7,287 통과. WebMCP 합성 DOM과 직접 큐는 변환하지 않으며 실제 입력 단계에서 상태/패킷/Guide 뒤 기한을 확인한다. 실제 GUI·모바일·L2/L3 후속은 아직 실행하지 않았다. 다음2c부터 재개하며 단위별 이력과 미완료 경계는 [E1910 인수인계](docs/webpj-long-press-input-1910-20261211.md)에 있다.
+**추가 완료(E1911):** WB-LPRC-2c와 부모2를 완료했다. Chromium 터치 시작의 click `isPrimary=false` 결함을 주 포인터 ID로 교정하고 Canvas 선택·iOS 콜아웃 억제를 명시했다. 터치 Playwright 1/1·웹 집중57/57·Electron9/9·양쪽 lint/build 및 대응표/경계 통과. iOS 실기기 확인은 M5에 남는다([근거](docs/webpj-long-press-mobile-1911-20261211.md)). 다음은 WB-LPRC-3a다.
+
+**추가 완료(E1906~E1910):** WB-LPRC-1 설정 저장/백업/Reset·메인 Options/정확 Tell·6개 언어7키, 2a 순수/물리 상태기계·문맥 취소와 2b 실제 UI/월드 대상·폴링을 연결했다. 최종 집중110/110·Node22 집중28/28·Electron 연관7/7·번들/분리3/3·양쪽 lint/build·대응표/경계와 Electron 전체3,201/3,201·웹 Node26 전체7,287/7,287 통과. WebMCP 합성 DOM과 직접 큐는 변환하지 않으며 실제 입력 단계에서 상태/패킷/Guide 뒤 기한을 확인한다. 당시의 미완료 경계는 [E1910 인수인계](docs/webpj-long-press-input-1910-20261211.md)에 있으며 모바일2c는 이후 E1911에서 완료했다.
 
 **LAN 현재 위치(2026-12-11 E1905까지).** 재접속 제품 배선 `EL-9e3c1` a~h는 끝났다(E1874·E1885~E1900). 마지막 i(실제 두·세 Client의 끊김→인수/원격 재접속→상태 복원과 `UberReconnect.inc` 행 판정)는 i1~i3a2b1(E1901~E1905)까지 왔고, 다음은 미착수인 i3a2b2 현재 Player 조회·World 없는 Native 건설 본체다. 이어서 i3a2b3 건설 장기 전역/guard → i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정 순이다. 2026-12-05~11 사용자 목표 재개 기간(E1760~E1905, E1852~E1854 번호는 쓰지 않음)의 묶음별 범위는 2절, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 정리 전 단위 문단은 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905)에 있다. [세션 반납 E1887](docs/elecpj-recovery-retire-1887-20261211.md) · [입력 뒤 감시 E1900](docs/elecpj-health-frame-1900-20261211.md) · [63h 복원 E1902](docs/elecpj-reconnect-receive-1902-20261211.md) · [건설 저장소 E1905](docs/elecpj-native-construction-storage-1905-20261211.md). 지난 정리 뒤 E1887~E1905는 아래 네 주제다.
 
@@ -37,11 +41,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | 제품1462 `8d4f81b65`(길게 누르기 CP-LPRC-1~4·메타 기본 이름 결선은 1450~1456, 사용자 제보 대응은 1458~1462); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료, CP1450~1456의 남은 판정 필요1행(당초9행)은 WB-LPRC·WB/EL-CP1456-1 후속이고, CP1458~1462는 E1875~E1880에서 반영했다(3.4·3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-11 E1905 뒤 정리에서 `port-map` exit0 재확인). 제외153행은 Electron 범위로 추적한다. 기준선 뒤 CPP 변경의 판정 필요1행(E1907 메뉴1행·E1909 조회5행·E1910 입력2행 소비)·대응표 밖51파일은3.6절에 있다. |
 | Electron 대응표 | 227행: port119·adapt25·partial12·todo58·skip12·-1(E1871 `RawBattleReconnect` todo→port, E1873 `UberReconnect.inc` todo→partial). root57은 port45·adapt12로 완료. E1904 NativeConstruction 분할1행 port를 추가했다. 원천 일치(2026-12-11 E1905 뒤 정리 재확인). 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹 커밋 번들6,092,673바이트(E1910 최종 재빌드, Git 추적, 한도 9.9MB 통과; E1887~E1905의 웹 소스 변경13커밋 모두 번들 동반). Electron 작업 트리 번들7,550,821바이트(E1910 최종 빌드, Git 제외 — 실제 창 시험 전 다시 빌드). 공개 자산510파일, 웹 fixture manifest1,346항목(기존1,340+비교 입력6). |
+| 번들·자료 | 웹 커밋 번들6,092,879바이트(E1911 최종 재빌드, Git 추적, 한도 9.9MB 통과; E1887~E1905의 웹 소스 변경13커밋 모두 번들 동반). Electron 작업 트리 번들7,551,027바이트(E1911 최종 빌드, Git 제외 — 실제 창 시험 전 다시 빌드). 공개 자산510파일, 웹 fixture manifest1,346항목(기존1,340+비교 입력6). |
 | 공유 경계 | 57파일·직접 throw28곳/15파일(E1903이 시간 응답 주소 오류를 Front에서 시계 공장으로 옮김). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
+| 모바일 터치 E1911 | Chromium 터치 1/1·웹 집중57/57·Electron9/9·양쪽 lint/build·대응표/경계 통과 | WB-LPRC-2c·부모2 완료, 3a부터 진행 |
 | 길게 누르기 물리/폴링 E1910 | 최종 집중110/110·Node22 집중28/28·Electron 연관7/7·번들/분리3/3·양쪽 lint/build·대응표/경계·아래 정기 전체 | WB-LPRC-2a2/2b2와 부모2a/2b 완료. 다음2c·실제 GUI 후속 |
 | 길게 누르기 실제 대상 조회 E1909 | 집중39/39·Node22 39/39·UI/생산/메뉴 연관70/70·Electron7/7·대응표7/7·번들/분리3/3·양쪽 lint/build·경계 | WB-LPRC-2b1 완료. 물리/폴링은E1910 완료, 실제 GUI는 후속 |
 | 길게 누르기 순수 상태기계 E1908 | 웹 집중32/32·Node22 새12/12·Electron 연관7/7·분리2/2·양쪽 lint/build·대응표/경계 | WB-LPRC-2a1 완료. 실제 조회E1909·물리/폴링E1910 완료 |
@@ -62,8 +67,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났다. **2026-12-11 사용자 결정으로 길게 눌러 오른쪽 클릭을 바로 다음 작업으로 앞당겼고**(아래 1), i 전체 상태 복원의 남은 세부(아래 2)는 그 뒤에 잇는다.
 
-1. **바로 다음 작업 — 길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(재개 시 다음 E번호 E1911, WB-LPRC-1·2a·2b는 E1906~E1910 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
-   1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a1 순수 상태기계(E1908 완료) → 2b1 실제 대상 조회(E1909 완료) → 2a2/2b2 물리 허브·문맥 취소·폴링(E1910 완료, 묶음 B 소비) → **2c 모바일 기본 동작(재개 시 다음)** → 3a 기존 회귀·기준선 → 3b 대상별 Playwright. 남은 판정 필요1행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
+1. **바로 다음 작업 — 길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1912, WB-LPRC-1·2는 E1906~E1911 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
+   1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a1 순수 상태기계(E1908 완료) → 2b1 실제 대상 조회(E1909 완료) → 2a2/2b2 물리 허브·문맥 취소·폴링(E1910 완료, 묶음 B 소비) → 2c 모바일 기본 동작(E1911 완료) → **3a 기존 회귀·기준선(다음)** → 3b 대상별 Playwright. 남은 판정 필요1행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
    2. **Electron 순서:** EL-LPRC-1 `options.cfg` 교차 호환(WB-LPRC-1 뒤) → EL-LPRC-2a 편집기·직접 큐(WB-LPRC-2 뒤). EL-LPRC-2b 메타맵은 선행(EL-9d3a·WB/EL-CP1456-1)이 남아 아래 2-4 메타 장면 때 닫는다. WB-LPRC-4는 D11 보류를 유지한다.
    3. **정기 회귀:** 차례는 아래 2-1과 같다(Electron E1913·Node26 E1914·Node22 E1915). 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
 2. **재개 순서 — `EL-9e3c1i3a2b2` 현재 Player·Native 본체부터 이어 하기(위 1 뒤).** E1864~E1905에서 선행 교정·checkpoint 거래·재접속 결정/인계와 제품 배선 a~h·전체 복원 i1~i3a2b1을 닫았다.
@@ -171,19 +176,19 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **2026-12-06 사용자 요청(네 판본 공통).** 오른쪽 버튼을 쓸 수 없는 환경(터치스크린, 제스처 지원 브라우저 등)을 위해 왼쪽 버튼을 오래 누르면 오른쪽 버튼과 똑같이 처리한다. 기본 켜짐, 기준 기본1.5초·0.5초 단위1.0~3.0초이며 설정은 메인 메뉴 Options에만 둔다(게임 중 Options 제외). 대상은 ① 월드(편집 포함, elecpj는 메타맵도) 객체 ② UI 오른쪽 클릭(버튼 도움말·생산 메뉴 아이콘 정보 등)이다. ③ 조각을 든 상태의 회전은 변환하지 않으며, 그 대체 방안은 사용자가 나중에 결정해 알려 줄 때까지 보류한다(D11, [LEFT_JOBS.md 0.2](LEFT_JOBS.md#decisions)). 오른쪽 대상 위 왼쪽 누름은 판정 동안 보류했다가 뗄 때 실행한다(사용자 수용). 확정값(키 `longPressRightClick`·`longPressRightClickMs`·이동 허용치8논리픽셀 등)과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절에 있다. cpppj가 [CP-LPRC-1~4](LEFT_JOBS.md#long-press-right-click)를1450~1456에 완료해 **선행이 충족**됐다(CP-LPRC-5는 D11 보류). **2026-12-11 사용자 결정으로 웹/Electron의 바로 다음 작업이다**(순서는 [0.1 다음 작업 1](#next)). 공유 소스를 바꾸므로 webpj·elecpj 양쪽 검사를 통과해야 한다.
 
-- **웹 현황(2026-12-11 E1910).** 설정/메인 Options·6개 언어는 E1906~E1907, 순수 상태기계·실제 UI/월드 조회와 물리 Pointer Events/폴링·문맥 취소는 E1908~E1910에서 구현·단위 검증했다. 물리 누름만 변환하며 WebMCP 합성 DOM/직접 큐는 보존한다. 모바일 기본 동작2c·기존 L2/L3와 실제 대상별 Playwright3a/3b는 재개 후다. 실제 GUI 통과로 세지 않는다.
+- **웹 현황(2026-12-11 E1911).** 설정/메인 Options·6개 언어는 E1906~E1907, 순수 상태기계·실제 UI/월드 조회와 물리 Pointer Events/폴링·문맥 취소는 E1908~E1910에서 구현·단위 검증했다. 물리 누름만 변환하며 WebMCP 합성 DOM/직접 큐는 보존한다. 모바일 기본 동작2c는 Chromium 터치 에뮬레이션에서 검증했다(E1911). 기존 L2/L3와 실제 대상별 Playwright3a/3b 및 실물 터치는 남았다.
 
 - [x] **WB-LPRC-1 설정·메인 Options(선행 CP-LPRC-2 완료1451).** 완료 기준: 아래 1a·1b.
   - [x] WB-LPRC-1a 설정 정의·저장(E1906 완료, [검증](docs/webpj-long-press-settings-1906-20261211.md)) — `SETTING_DEFINITIONS`에 두 키(기본1·1500, 계약 2.4·2.6 정규화). 완료 기준: 누락·잘못된 값 → 기본값, localStorage 저장·재방문 유지, 설정 JSON 복사/불러오기 허용(옛 JSON은 기본값), Reset All 뒤 기본값 단위 검사.
   - [x] WB-LPRC-1b 메인 Options·라벨(E1907 완료, [검증](docs/webpj-long-press-options-1907-20261211.md)) — `buildOptionsItems`에 계약 2.5절의 토글1행·시간 하위 메뉴5행을 넣고 선택했을 때만 저장하며, 게임 중 `ui/raw-game-menus.js`에는 넣지 않는다. 한국어 라벨7키를 `webpj/translations/xlat.korean`에 더한다. 완료 기준: 6개 언어 라벨 표시·ESC Options 미노출 검사와 `check-assets` 통과.
-- [ ] **WB-LPRC-2 Pointer Events 변환(선행 CP-LPRC-3 완료1452).** 계약 2.2·2.6의 보류·(가)~(다)를 `_onPointerDown/Up/Cancel` 층에 구현한다. 완료 기준: 아래 2a~2c.
+- [x] **WB-LPRC-2 Pointer Events 변환(선행 CP-LPRC-3 완료1452).** 계약 2.2·2.6의 보류·(가)~(다)를 `_onPointerDown/Up/Cancel` 층에 구현한다. 완료 기준: 아래 2a~2c.
   - [x] WB-LPRC-2a 상태기계 — 보류(최초 좌표·수정 키·기한 고정)와 짧게 뗌/이동 취소(8논리픽셀)/만료, 기한은 프레임 루프에서 확인, 두 번째 손가락(`isPrimary` 아님) 무시·`pointercancel`=(나), 문맥 변경(모달·팝업·정지·창 크기/DPI·포커스) 취소. 완료 기준: CP 순수17사례 대응 단위 검사, 꺼짐일 때 사건열 불변·짧은 클릭 결과 동일·시간 경계.
     - [x] WB-LPRC-2a1 순수 공개 API — CPP1452의 사실 판정·보류/취소/만료·폴링 값 변환과 순수17사례 대응을 옮긴다. DOM·시계·게임 장치는 호출자가 제공한다(E1908 완료, [검증](docs/webpj-long-press-tracker-1908-20261211.md)).
     - [x] WB-LPRC-2a2 물리 허브(E1910 완료, [검증](docs/webpj-long-press-input-1910-20261211.md)) — 실제 Pointer Events·단조 벽시계·프레임/뗌 경계·문맥 취소와 두 번째 손가락 무시를 연결한다. 실제 대상 조회2b1을 선행하고 실제 폴링2b2를 같은 단위에서 연결해 큐/폴링을 일치시킨다.
   - [x] WB-LPRC-2b 폴링·대상 — `recordMouseDown`·`pointer.buttons` 폴링을 큐 상태와 맞춰 변환 전후 왼쪽 누름을 숨기고, 월드/UI 대상(자식 우선·생산 이미지·오른쪽 태그 글자)과 제외(계약 UI 제외·조각 상태·elecpj 직접 큐 사건)를 판정한다. 완료 기준: CP 실제 UI12사례 대응 단위 검사, 조회가 입력/명령을 실행하지 않음.
     - [x] WB-LPRC-2b1 실제 대상 조회(E1909 완료, [검증](docs/webpj-long-press-targets-1909-20261211.md)) — 같은 Client Gump 노드/생산 이미지/오른쪽 태그·현재 월드 Pick을 입력 실행 없이 읽고 CPP 실제 UI12사례에 대응한다. 순수2a1 뒤 물리2a2 전에 진행한다.
     - [x] WB-LPRC-2b2 실제 폴링(E1910 완료, [검증](docs/webpj-long-press-input-1910-20261211.md)) — 보류/변환 동안 왼쪽 Down·pressedSince를 소비하고 숨긴다. 직접 큐 사건은 변환하지 않으며 실제 물리2a2와 함께 연결·검증한다.
-  - [ ] WB-LPRC-2c 모바일 기본 동작 — 문맥 메뉴·선택·확대경·iOS 콜아웃을 측정하고 필요하면 Canvas에 `-webkit-touch-callout: none`·`user-select: none`을 적용한다(계약 2.3). 완료 기준: Playwright `hasTouch` 길게 누르기에서 기본 동작 없음.
+  - [x] WB-LPRC-2c 모바일 기본 동작(E1911, [검증](docs/webpj-long-press-mobile-1911-20261211.md)) — 문맥 메뉴·선택·확대경·iOS 콜아웃을 측정하고 필요하면 Canvas에 `-webkit-touch-callout: none`·`user-select: none`을 적용한다(계약 2.3). 완료 기준: Playwright `hasTouch` 길게 누르기에서 기본 동작 없음.
 - [ ] **WB-LPRC-3 검증.** 완료 기준: 아래 3a·3b. 실물 모바일·터치는 M5 사용자 확인이다.
   - [ ] WB-LPRC-3a 기존 회귀·기준선 — 단위(`browser-mouse-events`·`browser-input-poll`·`gump-pointer-boundary`·`campaign-user-input-*`·`button-gump`·`client-object-menu-open`·`settings-transfer`·`reset-all`)·e2e(`mission-unit-menu`·`budget-help`·`mission-rotation-key`·`object-menu-variants`) 통과, 고정 시각 L2/L3 기준선 불변·lint·번들 재생성. 완료 기준: 통과 기록.
   - [ ] WB-LPRC-3b 대상별 Playwright — 마우스 누르고 기다리기와 `hasTouch` 터치 길게 누르기로 계약 2.7절 대상 중 웹에서 도달하는 월드 종류(에지 팜 포함)·UI3종(생산 메뉴 도움말 포함)·회귀3종을 물리 우클릭 결과와 비교한다. 완료 기준: 대상별 메뉴/도움말 일치 기록.
