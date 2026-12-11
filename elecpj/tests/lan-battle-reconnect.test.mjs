@@ -28,7 +28,7 @@ import { checkStartupState } from '../src/editor/startup-state-check.js';
 import { makeNetstormStartupUi } from '../src/editor/netstorm-startup-ui.js';
 import { requestLanBattleReconnect, pollLanBattleReconnect } from '../src/network/netstorm-lan-reconnect.js';
 import { lobbyPeerText } from '../src/network/lan-lobby-wire.js'; // 실제 제어 연결의 typed 주소를 원문 저장 문자열로 표시한다.
-const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { parse } = require('../../webpj/node_modules/acorn');
+const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { RootSocketDevice } = require('../main/root-socket-device.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node MessageChannel 사건의 data만 Electron과 같은 외형으로 전달한다.
 function mainPort(port) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => fn({ data }) : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => { const wrapped = listeners.get(fn); if (wrapped) { port.off(name, wrapped); listeners.delete(fn); } }, start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
 // 빈 구성도 실제 검증 관리자를 거치며 guest 실행은 선택하지 않는다.
@@ -158,10 +158,19 @@ function threeBattleFundsAndClock(side) {
     return { owner: app._clientGameplay.player.battleOwner, funds: Array.from({ length: 9 }, (_, owner) => session.spStorage().get(owner)), ticks: app._clientLocal.clockSynchronization().gameTicks };
 }
 
+// 실제 OS TCP 포트의 사용 여부를 별도 임시 장치로 확인하고 그 장치를 반드시 반납한다.
+async function probeTcpPort(port) {
+    const device = new RootSocketDevice(); // 제품 listener와 독립된 실제 OS 장치다.
+    try { const open = await device.listen(port); return { open, error: device.lastError() }; }
+    finally { device.close(); await device.waitClosed(); }
+}
+
 // 세 실제 Client에서 호스트 종료 뒤 자동 선출과 다른 Client의 새 World 재입장을 확인한다.
 test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World가 전투14로 복귀한다', { timeout: 180000 }, async t => {
     const { host, scenes } = await twoBattle(t, false, false, false, 3);
     const survivors = scenes.slice(1).sort((a, b) => a.app._clientGameplay.player.battleOwner - b.app._clientGameplay.player.battleOwner), [peer, remote] = survivors; // 실제 owner 순서의 선출 후보를 사용한다.
+    const ports = [...new Set([host.app._gameData.readInt('lanLobbyPort', 0).value, ...scenes.map(side => side.app._clientGameplay.gameServerPort().value)])]; // 각 실제 Client에 설정한 대기실·게임 포트다.
+    assert.ok(ports.every(port => port > 0));
     try {
         await prepareThreeInitial(host, scenes);
         const oldPeerWorld = peer.app._campaignWorld, oldRemoteWorld = remote.app._campaignWorld; // 실제 교체와 유지 여부를 조회한다.
@@ -187,7 +196,12 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         assert.equal(peer.app._campaignWorld, oldPeerWorld); assert.notEqual(remote.app._campaignWorld, oldRemoteWorld);
         assert.throws(() => oldRemoteWorld.session(), /반납/); // 교체된 이전 World의 장치는 더 이상 사용할 수 없다.
         assert.deepEqual(survivors.map(threeBattleFundsAndClock), beforeFundsAndClock); // 양쪽 Client의 아홉 소유자 SP의 원본 비트와 게임 시각이 유지된다.
+        const active = []; // 종료 전 실제 listener가 점유한 포트가 있는지 확인한다.
+        for (const port of ports) { const result = await probeTcpPort(port); active.push(result); if (!result.open) assert.equal(result.error, 10048); }
+        assert.ok(active.some(result => !result.open), JSON.stringify({ ports, active }));
     } finally { for (const side of scenes.slice().reverse()) await side.finish(); }
+    // 모든 실제 Client 반납이 끝난 뒤 같은 OS 포트를 재바인드하여 실제 해제를 확인한다.
+    for (const port of ports) assert.deepEqual(await probeTcpPort(port), { open: true, error: 0 }, '반납되지 않은 TCP 포트: ' + port);
 });
 
 test('저장 없는 시작 질문 읽기는 거절로 끝나고 상태를 되돌린다', async t => {
