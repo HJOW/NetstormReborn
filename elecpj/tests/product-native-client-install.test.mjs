@@ -8,6 +8,7 @@ import { GamePalette } from '../../webpj/www/assets/palette.js';
 import { GameData, ARCHIVE_PATH, SETUP_PATH } from '../../webpj/www/assets/game-data.js';
 import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs';
 import { readData } from '../../webpj/tests/helpers.mjs';
+import { buildProductConstructionDevices } from '../../webpj/www/core/product-client-construction-devices.js';
 import {
     buildProductNativeClientDevices,
     tryInstallProductNativeClientDevices,
@@ -33,6 +34,27 @@ function initStorage(app) {
     app._initializeClientWorldStorage(game, app._gameData.files);
     return app._surfaceStorage;
 }
+
+test('제품 건설 장치는 현재 설정·시계·화면·생산 및 Tell을 선택 시점에 읽는다', () => {
+    const app = makeApp(), devices = buildProductConstructionDevices(app), calls = [], oldError = console.error;
+    try {
+        assert.throws(() => buildProductConstructionDevices(null), /실제 앱/);
+        assert.equal(devices.configInt('장치없는검사설정', 17), 17);
+        app._gameData.set('theammode', 7); assert.equal(devices.themeMode(), 7);
+        app._gameData.set('theammode', 3); assert.equal(devices.themeMode(), 3);
+        assert.equal(devices.wallSeconds(), app._gameClock.wallSeconds());
+        assert.throws(() => devices.refresh(), /Renderer 미연결/);
+        app._clientRenderer = { invalidateAll: () => calls.push('redraw') }; devices.refresh();
+        assert.throws(() => devices.refreshProduction(), /Gump 미연결/);
+        app._clientGump = { input: () => ({ route: (...args) => calls.push(args) }) }; devices.refreshProduction();
+        assert.throws(() => devices.tell('문구'), /Tell UI 미연결/);
+        app._mainMenu = {}; app._openTell = text => calls.push(text); devices.tell('Warning');
+        assert.equal(devices.format('%s!', 'name'), 'name!');
+        console.error = message => calls.push(message); devices.negativeQuantity(); devices.boundsAssertion(3);
+        assert.throws(() => devices.boundsAssertion(5), /진단 번호/);
+        assert.deepEqual(calls, ['redraw', [0x02000003, 0, 0, true], 'Warning', '로컬 간헐천 원본 진단: reps >= 0', 'Player 간헐천 범위 원본 진단: Player1..8 범위']);
+    } finally { console.error = oldError; }
+});
 
 test('선택 플래그가 꺼져 있으면 설치를 건너뛰고 typed 경로를 유지한다', () => {
     const app = makeApp({ nativeClientDevices: false });
