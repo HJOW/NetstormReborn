@@ -37,6 +37,18 @@ export class ConstructionRequestState {
     displaceGenus = 0;
     patternTypes = [107, 82, 94, 157, 131, 129, 140, 142];
     decoderDiagnostics = null;
+    // 장기 Client의 현재 값을 소비 위치에서 선택하는 공유 조회기다.
+    sharedEditor = null; sharedLocalPlayer = null; sharedDisplaceGenus = null; sharedIslandType = null; sharedNoIslandType = null; patternTypesRead = null;
+
+    // 편집 관문과 통과 시 현재 로컬 Player를 읽는다.
+    editorNow() { return this.sharedEditor ? Boolean(this.sharedEditor()) : this.editor; }
+    localPlayerNow() { return this.sharedLocalPlayer ? this.sharedLocalPlayer() >>> 0 : this.localPlayer; }
+    // 순회 효과 뒤 현재 충돌 마스크와 실제 받침 TYPE를 선택한다.
+    displaceGenusNow() { return this.sharedDisplaceGenus ? this.sharedDisplaceGenus() >>> 0 : this.displaceGenus; }
+    islandTypeNow() { return this.sharedIslandType ? this.sharedIslandType() >>> 0 : this.patternTypes[ISLAND]; }
+    noIslandTypeNow() { return this.sharedNoIslandType ? this.sharedNoIslandType() >>> 0 : this.patternTypes[NO_ISLAND]; }
+    // decoder 생성 한 번에 선택할 현재 여덟 TYPE이다.
+    currentPatternTypes() { return this.patternTypesRead ? this.patternTypesRead() : this.patternTypes; }
 }
 
 // 원본 __ftol 의 하위 signed DWORD 이다. 비유한 값과 64비트 범위 밖은 0 이다. (2026-11-09 WB04-E140)
@@ -133,9 +145,9 @@ export class RawConstructionRequest {
             || !Number.isFinite(request.x) || !Number.isFinite(request.y)) throw new RangeError('건설 요청 타입/좌표 오류');
         const record = this.#types[request.type];
         const meta = this.#frames[request.type];
-        if (state.editor) request.player = state.localPlayer;
+        if (state.editorNow()) request.player = state.localPlayerNow();
         if (!hooks.mayPlace({ type: request.type, argument: request.argument, x: request.x, y: request.y, flags: request.direction, owner: request.player, mode: 0 })) return false;
-        const decoder = decodeCanonType(meta.frames, meta.defaultFrame | 0, state.patternTypes,
+        const decoder = decodeCanonType(meta.frames, meta.defaultFrame | 0, state.currentPatternTypes(),
             { type: request.type, argument: request.argument | 0, direction: request.direction | 0, x: request.x, y: request.y, explicitFrame: false }, state.decoderDiagnostics);
         // decoder 의 모든 유효 칸에서 abstract 예측이 같은 플레이어·타입·정확한 좌표인지 검사한다.
         for (; decoder.valid; decoder.advance()) {
@@ -145,12 +157,14 @@ export class RawConstructionRequest {
             // 일반 finder 의 순서를 유지하고 첫 충돌에서 효과 없이 종료한다.
             for (let current = finder.begin(area); current !== 0; current = finder.next()) {
                 const raw = this.#pool.slot(current);
-                if ((raw[EXTRA] & 1) === 0 || raw[TYPE] === state.patternTypes[NO_ISLAND]) continue;
+                if ((raw[EXTRA] & 1) === 0 || raw[TYPE] === state.noIslandTypeNow()) continue;
                 if (raw[OWNER] !== request.player || raw[TYPE] !== request.type || coordinate(raw, X_AT) !== decoder.x || coordinate(raw, Y_AT) !== decoder.y) return false;
             }
         }
-        if ((record.flags2 & state.displaceGenus) !== 0 && !hooks.displace(request.x, request.y, request.type, request.player)) return false;
-        const island = this.#types[state.patternTypes[ISLAND]];
+        if ((record.flags2 & state.displaceGenusNow()) !== 0 && !hooks.displace(request.x, request.y, request.type, request.player)) return false;
+        const islandType = state.islandTypeNow();
+        if (islandType >= this.#types.length) throw new RangeError('건설 요청의 현재 island TYPE 범위');
+        const island = this.#types[islandType];
         const baseX = Math.fround(request.x + offset(island.footX));
         const baseY = Math.fround(request.y + offset(island.footY));
         const rectangle = footprint(request.x, request.y, record.footX, record.footY);
@@ -158,7 +172,7 @@ export class RawConstructionRequest {
             // 원본은 먼저 표면을 조회한다. spot 에 bit 2 가 없거나 표면이 abstract 이면 받침을 선행 확정한다.
             const surface = this.#pool.slot(this.#surface(request.x, request.y));
             if (this.#noSurface(rectangle) || (surface[EXTRA] & 1) !== 0) {
-                hooks.confirm({ type: state.patternTypes[NO_ISLAND], x: baseX, y: baseY, player: request.player, argument: 0, direction: 0, flags: 0, timeLow: 0, timeHigh: 0, quality: 0 });
+                hooks.confirm({ type: state.noIslandTypeNow(), x: baseX, y: baseY, player: request.player, argument: 0, direction: 0, flags: 0, timeLow: 0, timeHigh: 0, quality: 0 });
             }
         }
         if (hooks.confirm(request)) return true;

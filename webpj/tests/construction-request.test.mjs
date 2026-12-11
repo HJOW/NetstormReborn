@@ -225,3 +225,26 @@ test('요청: 어댑터는 같은 풀의 배치 가능 판정과 서버 확정�
     assert.equal(scene.requester(connected).request({ type: PLAIN, x: 20, y: 21, player: 3, argument: 0, direction: 0, flags: 0, timeLow: 0, timeHigh: 0, quality: 0 }), true);
     assert.deepEqual(log, [['may', PLAIN], ['confirm', PLAIN]]);
 });
+
+// 원본처럼 편집 Player는 진입에서 고정하고 이후 효과가 바꾼 패턴·마스크·받침 TYPE은 각 선택 위치에서 읽는다.
+test('건설 요청: 실제 현재 전역을 배치·탐색·밀어내기 효과 뒤 선택한다', () => {
+    const scene = new Scene(), state = scene.state, trace = []; let editor = true, owner = 1, island = 94, noIsland = 157, genus = 0, scans = 0, reads = 0;
+    const patterns = state.patternTypes.slice();
+    state.sharedEditor = () => editor; state.sharedLocalPlayer = () => owner; state.sharedIslandType = () => island;
+    state.sharedNoIslandType = () => noIsland; state.sharedDisplaceGenus = () => genus;
+    state.patternTypesRead = () => { reads += 1; trace.push('Pattern'); return patterns.slice(); };
+    Object.assign(scene.types[100], { footX: 1, footY: 1, flags1: 0x400, flags2: 0x200 });
+    Object.assign(scene.types[94], { footX: 1, footY: 1 }); Object.assign(scene.types[95], { footX: 3, footY: 4 });
+    scene.frames[100] = { frames: inputFrames(0), defaultFrame: 0 };
+    const hooks = {
+        mayPlace: query => { assert.equal(query.owner, 1); assert.equal(reads, 0); trace.push('May'); owner = 2; editor = false; patterns[0] = 100; return true; },
+        scan: () => { if (!scans++) trace.push('Scan'); genus = 0x200; },
+        displace: (x, y, type, player) => { assert.equal(player, 1); assert.ok(scans > 1); trace.push('Displace'); island = 95; noIsland = 156; return true; },
+        confirm: query => { assert.equal(query.player, 1); if (query.type === 156) { assert.deepEqual([query.x, query.y], [18, 18]); trace.push('Base'); return true; }
+            assert.equal(query.type, 100); trace.push('Confirm'); scene.types[100].flags1 = 0; return false; },
+        cancel: () => { throw new Error('취소는 선택되지 않아야 한다'); },
+    };
+    const body = new RawConstructionRequest(scene.pool, scene.hash, scene.types, scene.frames, scene.spots, state, hooks);
+    assert.equal(body.request({ type: 100, x: 20, y: 21, player: 7, argument: 3, direction: 0, flags: 0, timeLow: 0, timeHigh: 0, quality: 0 }), false);
+    assert.deepEqual(trace, ['May', 'Pattern', 'Scan', 'Displace', 'Base', 'Confirm']); assert.equal(reads, 1); assert.ok(scans > 1);
+});

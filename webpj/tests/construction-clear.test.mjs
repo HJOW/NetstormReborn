@@ -253,3 +253,17 @@ test('예측 정리: 배치 통지 어댑터를 거쳐 실제 정리가 배치�
     handler.handle({ type: PLAIN_TYPE, x: 20, y: 21, argument: 0, direction: 0, player: 2, flags: 0, quality: 0, timeLow: 0, timeHigh: 0, sids: [SERVER_FIRST + 1] });
     assert.deepEqual(log, [`K:60:${SAME_PIECE_FLAG}`, `P:${PLAIN_TYPE}:${SERVER_FIRST + 1}`, 'W']);
 });
+
+// decoder는 현재 패턴을 고정하고 후보 탐색 효과가 바꾼 현재 다리 TYPE으로 같은 방향을 판정한다.
+test('건설 정리: 현재 패턴을 먼저 고르고 탐색 뒤 현재 다리 TYPE을 읽는다', () => {
+    const scene = new Scene(), trace = []; scene.prepare(100, 1, 1, 1, 1, 0, 0, true); scene.state.patternTypes[0] = 100;
+    let bridge = 101; scene.state.sharedBridgeType = () => bridge;
+    scene.state.patternTypesRead = () => { trace.push('Pattern'); return [107, 82, 94, 157, 131, 129, 140, 142]; };
+    scene.node(50, 100, 1, 20, 21, 3, 1, 0);
+    const body = new RawConstructionClear(scene.pool, scene.hash, scene.types, scene.frames, scene.state, {
+        scan: () => { trace.push('Scan'); bridge = 100; },
+        destroy: (sid, flags) => { assert.deepEqual([sid, flags], [50, SAME_PIECE_FLAG]); trace.push('Delete'); },
+    });
+    body.clear({ type: 100, x: 20, y: 21, argument: 0, direction: 0, player: 3 });
+    assert.deepEqual(trace, ['Pattern', 'Scan', 'Delete']);
+});

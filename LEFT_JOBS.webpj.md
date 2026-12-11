@@ -1,5 +1,7 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-11 E1933 i3a2b3a2b1 완료.** 건설 요청·정리가 원본 효과 뒤 현재 전역과 decoder 패턴을 선택하도록 했다([근거](docs/webpj-construction-current-globals-1933-20261211.md)). 실제 장기 Client 전역 결선은 남는다.
+
 **2026-12-11 E1932 i3a2b3a2a 완료.** 건설 패턴의 퍼즐 조각·윈드 배리어 TYPE을 장기 GameAux에 추가해 보호 PE·대여/reset을 확인했다([근거](docs/webpj-construction-type-globals-1932-20261211.md)). 장기 건설 상태로의 참조 연결은 남는다.
 
 **2026-12-11 E1931 i3a2b3a1 완료.** Native 장기 건설 Client 장치의 결합·교체·반납을 구현하고 실제 본체에서 선택 및 반납을 검증했다([근거](docs/webpj-construction-devices-1931-20261211.md)). 약한 Runtime·장기 전역·제품 결선은 남는다.
@@ -50,7 +52,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-11 E1932)
+### 0.1 현재 값 (2026-12-11 E1933)
+
+**추가 완료(E1933):** 건설 요청·정리의 현재 패턴·TYPE/마스크 선택 시점을 CPP와 맞췄다([근거](docs/webpj-construction-current-globals-1933-20261211.md)). 실제 장기 전역 결선은 남는다.
 
 **추가 완료(E1932):** 건설 패턴의 두 원본 TYPE을 장기 GameAux에 추가하고 보호 PE·대여/reset을 확인했다([근거](docs/webpj-construction-type-globals-1932-20261211.md)). 건설 상태 결선은 남는다.
 
@@ -98,7 +102,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **추가 완료(E1906~E1910):** WB-LPRC-1 설정 저장/백업/Reset·메인 Options/정확 Tell·6개 언어7키, 2a 순수/물리 상태기계·문맥 취소와 2b 실제 UI/월드 대상·폴링을 연결했다. 최종 집중110/110·Node22 집중28/28·Electron 연관7/7·번들/분리3/3·양쪽 lint/build·대응표/경계와 Electron 전체3,201/3,201·웹 Node26 전체7,287/7,287 통과. WebMCP 합성 DOM과 직접 큐는 변환하지 않으며 실제 입력 단계에서 상태/패킷/Guide 뒤 기한을 확인한다. 당시의 미완료 경계는 [E1910 인수인계](docs/webpj-long-press-input-1910-20261211.md)에 있으며 모바일2c는 이후 E1911에서 완료했다.
 
-**LAN 현재 위치(2026-12-11 E1932).** 재접속 제품 배선 `EL-9e3c1` a~h와 전체 복원 i1~i3a2b1(E1901~E1905), i3a2b2a 비용·Bounds 현재 Player 선택(E1925~E1926), b2b1 Runtime 지연 Player 결선(E1927), b2b2a World 없는 실제 본체의 확정/통지(E1928)를 마쳤다. b2b2b1 backing 소유자 정체성(E1929)과 b2b2b2 장기 본체의 생성·재사용(E1930)을 마쳤다. i3a2b3a1 Client 장치 결합·반납(E1931)도 마쳤다. i3a2b3a2a 건설 패턴 TYPE 전역(E1932)을 추가했다. 다음은 i3a2b3a2b 장기 건설 상태의 실제 전역 결합이다. 이어서 i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정 순이다. 2026-12-05~11 사용자 목표 재개 기간(E1760~E1905, E1852~E1854 번호는 쓰지 않음)의 묶음별 범위는 2절, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 정리 전 단위 문단은 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905)에 있다. [세션 반납 E1887](docs/elecpj-recovery-retire-1887-20261211.md) · [입력 뒤 감시 E1900](docs/elecpj-health-frame-1900-20261211.md) · [63h 복원 E1902](docs/elecpj-reconnect-receive-1902-20261211.md) · [건설 저장소 E1905](docs/elecpj-native-construction-storage-1905-20261211.md). 지난 정리 뒤 E1887~E1905는 아래 네 주제다.
+**LAN 현재 위치(2026-12-11 E1933).** 재접속 제품 배선 `EL-9e3c1` a~h와 전체 복원 i1~i3a2b1(E1901~E1905), i3a2b2a 비용·Bounds 현재 Player 선택(E1925~E1926), b2b1 Runtime 지연 Player 결선(E1927), b2b2a World 없는 실제 본체의 확정/통지(E1928)를 마쳤다. b2b2b1 backing 소유자 정체성(E1929)과 b2b2b2 장기 본체의 생성·재사용(E1930)을 마쳤다. i3a2b3a1 Client 장치 결합·반납(E1931)도 마쳤다. i3a2b3a2a 건설 패턴 TYPE 전역(E1932)을 추가했다. i3a2b3a2b1 요청·정리 현재 전역 선택(E1933)을 마쳤다. 다음은 i3a2b3a2b2 장기 건설 상태의 실제 전역 결합이다. 이어서 i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정 순이다. 2026-12-05~11 사용자 목표 재개 기간(E1760~E1905, E1852~E1854 번호는 쓰지 않음)의 묶음별 범위는 2절, 완료/남음은 아래 ‘현재 LAN 경계’와 7.4절 EL-9, 정리 전 단위 문단은 [E1905 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261211-through-wb04-e1905)에 있다. [세션 반납 E1887](docs/elecpj-recovery-retire-1887-20261211.md) · [입력 뒤 감시 E1900](docs/elecpj-health-frame-1900-20261211.md) · [63h 복원 E1902](docs/elecpj-reconnect-receive-1902-20261211.md) · [건설 저장소 E1905](docs/elecpj-native-construction-storage-1905-20261211.md). 지난 정리 뒤 E1887~E1905는 아래 네 주제다.
 
 | 주제 | 단위 | 연결·확인한 것 | 남은 것 |
 | --- | --- | --- | --- |
@@ -123,11 +127,12 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 | cpppj | 제품1462 `8d4f81b65`(길게 누르기 CP-LPRC-1~4·메타 기본 이름 결선은 1450~1456, 사용자 제보 대응은 1458~1462); 최신 ZIP1431은 제품1428이라 이후 수정 미포함. 웹 고정 기준선은 제품1313 `225553df`다. CP1447 변경3행은 E1731, CP1448 영역 reader/Session2행은 E1774에서 판정 완료, CP1450~1456의 남은 판정 필요1행(당초9행)은 WB-LPRC·WB/EL-CP1456-1 후속이고, CP1458~1462는 E1875~E1880에서 반영했다(3.4·3.6절). |
 | 웹 대응표 | 1,160행, 대상1,007단위(port275·session732), partial/todo0·오류0(2026-12-11 E1905 뒤 정리에서 `port-map` exit0 재확인). 제외153행은 Electron 범위로 추적한다. 기준선 뒤 CPP 변경의 판정 필요1행(E1907 메뉴1행·E1909 조회5행·E1910 입력2행 소비)·대응표 밖51파일은3.6절에 있다. |
 | Electron 대응표 | 227행: port119·adapt25·partial12·todo58·skip12·-1(E1871 `RawBattleReconnect` todo→port, E1873 `UberReconnect.inc` todo→partial). root57은 port45·adapt12로 완료. E1904 NativeConstruction 분할1행 port를 추가했다. 원천 일치(2026-12-11 E1905 뒤 정리 재확인). 단계 상위 체크는5/14다. |
-| 번들·자료 | 웹 커밋 번들6,095,014바이트(E1932 최종 재빌드, Git 추적, 한도 9.9MB 통과). Electron 작업 트리 번들7,553,214바이트(E1932 최종 빌드, Git 제외 — 실제 창 시험 전 다시 빌드). 공개 자산510파일, 웹 fixture manifest1,346항목(기존1,340+비교 입력6). |
+| 번들·자료 | 웹 커밋 번들6,096,075바이트(E1933 최종 재빌드, Git 추적, 한도 9.9MB 통과). Electron 작업 트리 번들7,554,275바이트(E1933 최종 빌드, Git 제외 — 실제 창 시험 전 다시 빌드). 공개 자산510파일, 웹 fixture manifest1,346항목(기존1,340+비교 입력6). |
 | 공유 경계 | 57파일·직접 throw28곳/15파일(E1903이 시간 응답 주소 오류를 Front에서 시계 공장으로 옮김). 웹은 Electron 전용 모듈을 import하지 않는다. |
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
+| 건설 현재 전역 선택 E1933 | C++2/2·Node26/22 각26/26·Electron 8/8, 원본1,236행 | b3a2b1 완료, 실제 장기 전역 결선은 남음 |
 | 건설 TYPE 전역 E1932 | C++1/1·Node26 30/30·Node22 30/30·Electron 42/42, 보호 PE·대여/reset | b3a2a 완료, 건설 상태 결선은 남음 |
 | 장기 Client 장치 E1931 | C++1/1·Node26 7/7·Node22 7/7, 현재 장치 교체·반납 | b3a1 완료, Runtime/전역·제품 결선은 남음 |
 | 장기 본체 E1930 | C++1/1·Node26 6/6·Node22 6/6, World 반납 뒤 실제 확정 | b2b2b2 완료, 장기 상태/장치·제품 결선은 남음 |
@@ -170,13 +175,13 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 **사용자 제보·L3 후속(E1875~E1884, [0.11](#user-reports-20261210))은 끝났다**(제보 장면은 2026-12-11 사용자가 웹에서 직접 확인하기로 함). 재접속 제품 배선 a~h도 E1874·E1885~E1900에서 끝났다. **2026-12-11 사용자 결정으로 길게 눌러 오른쪽 클릭을 바로 다음 작업으로 앞당겼고**(아래 1), i 전체 상태 복원의 남은 세부(아래 2)는 그 뒤에 잇는다.
 
-1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1933, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
+1. **길게 눌러 오른쪽 클릭 [WB-LPRC-1~3·EL-LPRC-1~2](#long-press-right-click)(다음 E번호 E1934, WB-LPRC-1~3·EL-LPRC-1·2a 완료).** 선행 CP-LPRC-1~4는 1450~1456에서 끝났고 확정값과 대응 위치는 [공통 계약](docs/long-press-right-click-20261206.md) 2.4~2.7·3절이다. 공유 웹 소스를 바꾸므로 단위마다 webpj·elecpj 양쪽 검사와 번들 재생성(0.5절)을 지킨다.
    1. **웹 순서:** WB-LPRC-1a 설정 정의·저장(E1906 완료) → 1b 메인 Options·라벨(E1907 완료, 묶음 A 소비·한국어7키) → 2a1 순수 상태기계(E1908 완료) → 2b1 실제 대상 조회(E1909 완료) → 2a2/2b2 물리 허브·문맥 취소·폴링(E1910 완료, 묶음 B 소비) → 2c 모바일 기본 동작(E1911 완료) → 3a 기존 회귀·기준선(E1912 완료) → 3b1 사제·거주 구역(E1913 완료) → 3b2a 예산·생산 항목(E1914 완료) → 3b2b Chat Helper·입력 회귀(E1915 완료) → 3b2c1 유닛·제네레이터·다리(E1917 완료) → 3b2c2a 신전·워크샾·간헐천(E1918 완료) → 3b2c2b1 제단·비석(E1919 완료) → 3b2c2b2a 에지 팜(E1920 완료) → 3b2c2b2b 스톰 크리스탈(E1921 완료). 남은 판정 필요1행(CP1450~1456)은 해당 단위에서 판정해 대응표 base를 올린다.
    2. **Electron 순서:** EL-LPRC-1 `options.cfg` 교차 호환(E1922), EL-LPRC-2a1 직접 큐(E1923)·2a2 실제 편집 창(E1924) 완료. EL-LPRC-2b 메타맵은 선행(EL-9d3a·WB/EL-CP1456-1)이 남아 아래 2-4 메타 장면 때 닫는다. WB-LPRC-4는 D11 보류를 유지한다.
    3. **정기 회귀:** Electron E1934·Node26 E1934·Node22 E1939. 공유 소스 변경이라 Electron·웹 두 쪽 정기를 건너뛰지 않는다.
 2. **재개 순서 — `EL-9e3c1i3a2b2` 현재 Player·Native 본체부터 이어 하기(위 1 뒤).** E1864~E1905에서 선행 교정·checkpoint 거래·재접속 결정/인계와 제품 배선 a~h·전체 복원 i1~i3a2b1을 닫았다.
    1. **정기 회귀:** Electron E1931(3,206/3,206)·웹 Node26 E1930(7,301/7,301)·Node22 E1931(7,302/7,302) 완료. 다음은 Electron E1934·Node26 E1934·Node22 E1939이다(0.1 표).
-   2. `EL-9e3c1i` 전체 복원 — i1(E1901)·i2(E1902)·i3a1(E1903)·i3a2a(E1904)·i3a2b1(E1905)·i3a2b2a(E1925~E1926)·b2b1(E1927)·b2b2a(E1928)·b2b2b1(E1929)·b2b2b2(E1930)·b3a1(E1931)·b3a2a(E1932) 완료. 다음 i3a2b3a2b 장기 전역 결합 및 b3a3 Runtime 대여 → b3a4 배치/무작위/보상/영역/승천 → b3b 제품 선행 guard → i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크·완료 기준은7.4절 같은 ID.
+   2. `EL-9e3c1i` 전체 복원 — i1(E1901)·i2(E1902)·i3a1(E1903)·i3a2a(E1904)·i3a2b1(E1905)·i3a2b2a(E1925~E1926)·b2b1(E1927)·b2b2a(E1928)·b2b2b1(E1929)·b2b2b2(E1930)·b3a1(E1931)·b3a2a(E1932)·b3a2b1(E1933) 완료. 다음 i3a2b3a2b2 장기 전역 결합 및 b3a3 Runtime 대여 → b3a4 배치/무작위/보상/영역/승천 → b3b 제품 선행 guard → i3a2c Carrier15F → i3a2d 초기 배치 실물 → i3a3 세 Client 원격 복원 → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크·완료 기준은7.4절 같은 ID.
    3. `EL-9e3c2` 실제 개발/배포 두 창(a·b, Yes 복귀 EL-8b3a2b2c와 EL-9e2c3 두 앱 관측 포함)과 `EL-9f2d` 복구 세 쌍 판정 기록(선행 결선 충족).
    4. 메타 Source `EL-9e1c1b`(b1·b2)와 메타 장면 `EL-9d`(d1a→d1b→d1c→d2→d3). 메타 입력의 선행인 메타 기본 이름 [WB/EL-CP1456-1](#cpp-delta)을 함께 닫는다.
    5. 실제 두 창 Start·전투 `EL-9e4`(a 개발·b 배포·c 전투 패킷) — `EL-9c4b3` 두 실행본 기준도 함께 닫는다. 제품 Native 잔여 `EL-9e1c3b3b2b3c~e`는 해당 소비자(Tell UI·메뉴 SP·건설 전역)와 함께 닫는다.
@@ -770,6 +775,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
                         - [ ] i3a2b3a2 장기 전역 — `Bind`의 실제 저장소·게임 공유 상태와 현재 참조를 결합한다.
                           - [x] i3a2b3a2a 건설 TYPE 전역(E1932) — GameAux의 원본 두 TYPE과 보호 PE·수명을 확인했다([근거](docs/webpj-construction-type-globals-1932-20261211.md)).
                           - [ ] i3a2b3a2b 장기 건설 상태 — 저장소·게임 전역의 현재 참조와 패턴 TYPE 소비자를 연결한다.
+                            - [x] i3a2b3a2b1 요청·정리 현재 전역(E1933) — 원본 효과 뒤 현재 패턴/마스크/TYPE 선택을 검증했다([근거](docs/webpj-construction-current-globals-1933-20261211.md)).
+                            - [ ] i3a2b3a2b2 실제 owner 결선 — 같은 Native 저장소·게임의 장기 전역을 요청·정리·확정·배치·간헐천 상태에 연결한다.
                         - [ ] i3a2b3a3 Runtime 대여 — 실제 현재 Session 효과의 약한 결합·선택 중 pin·반납/재결합을 연결한다.
                         - [ ] i3a2b3a4 장기 배치/무작위/보상/영역/승천 상태와 실제 장치 소비 경로를 연결한다.
                       - [ ] i3a2b3b 제품 선행 guard 활성화 — Session/ClientServices 건설 bind의 같은 owner 선행 거절/통과(EL-9e1c3b3b2b3e의 건설 갈래)를 실제 owner 준비 뒤 켠다. 완료 기준: e3e 완료 기준(거부/통과 관측이 CPP와 같고 typed 경로 불변)의 건설 갈래 충족.

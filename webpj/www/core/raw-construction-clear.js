@@ -35,10 +35,16 @@ export class ConstructionClearState {
     bridgeType = 82;
     patternTypes = [107, 82, 94, 157, 131, 129, 140, 142];
     sharedAuthority = null;
+    // 장기 Client의 현재 다리와 decoder 패턴을 소비 위치에서 고른다.
+    sharedBridgeType = null; patternTypesRead = null;
     decoderDiagnostics = null;
 
     // 앞선 가상 삭제 뒤의 다음 후보도 현재 권한을 읽는다. (2026-11-09 WB04-E137)
     authorityNow() { return this.sharedAuthority ? Boolean(this.sharedAuthority()) : this.authority; }
+    // 앞선 탐색 효과 뒤 같은 현재 다리 TYPE를 읽는다.
+    bridgeTypeNow() { return this.sharedBridgeType ? this.sharedBridgeType() >>> 0 : this.bridgeType; }
+    // decoder 생성에서 현재 여덟 TYPE을 한 번 선택한다.
+    currentPatternTypes() { return this.patternTypesRead ? this.patternTypesRead() : this.patternTypes; }
 }
 
 // 원본 __ftol 의 하위 signed DWORD 이다. 비유한 값과 64비트 범위 밖은 하위 DWORD 가 0 이다. (2026-11-09 WB04-E137)
@@ -118,7 +124,7 @@ export class RawConstructionClear {
         const hooks = this.#hooks;
         const record = this.#types[request.type];
         const meta = this.#frames[request.type];
-        const decoder = decodeCanonType(meta.frames, meta.defaultFrame | 0, state.patternTypes,
+        const decoder = decodeCanonType(meta.frames, meta.defaultFrame | 0, state.currentPatternTypes(),
             { type: request.type, argument: request.argument | 0, direction: request.direction | 0, x: request.x, y: request.y, explicitFrame: false }, state.decoderDiagnostics);
         const codes = meta.frames;
         // 유효 칸마다 그 칸 범위에서 지울 후보를 하나 찾는다.
@@ -136,7 +142,7 @@ export class RawConstructionClear {
                     // 프레임이 같거나, 다리 타입이면서 방향 글자가 같으면 통지와 같은 조각이다(패치는 DWORD 프레임을 비교한다).
                     const frame = readUnsigned(raw, FRAME);
                     let same = frame === (decoder.frame >>> 0);
-                    if (!same && type === state.bridgeType) {
+                    if (!same && type === state.bridgeTypeNow()) {
                         if (frame >= codes.length) throw new RangeError('건설 예측 정리 후보의 프레임 범위 오류');
                         same = ((codes[frame].side << 24) >> 24) === ((decoder.side << 24) >> 24);
                     }
