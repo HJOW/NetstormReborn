@@ -1,0 +1,13 @@
+# 기존 cpppj Release 라이브러리와 실제 길게 누르기 구현으로 창 없는 교차 검사기를 빌드한다.
+cmake_minimum_required(VERSION 3.22)
+project(NetstormLongPressOracle LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+get_filename_component(REPOSITORY_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+set(NETSTORM_CPP_BUILD "${REPOSITORY_ROOT}/cpppj/build" CACHE PATH "cpppj 빌드 경로")
+add_executable(long_press_oracle "${CMAKE_CURRENT_LIST_DIR}/../long-press-cpp-oracle.cpp" "${REPOSITORY_ROOT}/cpppj/src/client/LongPressRightClick.cpp")
+target_include_directories(long_press_oracle PRIVATE "${REPOSITORY_ROOT}/cpppj/src")
+target_link_libraries(long_press_oracle PRIVATE "${NETSTORM_CPP_BUILD}/lib/Release/netstorm.lib")
+if(MSVC)
+    target_compile_options(long_press_oracle PRIVATE /utf-8)
+endif()

@@ -3388,7 +3388,7 @@ export class Netstorm {
         if (frameQuality !== null) { this._settings?.set('frameQuality', normalizeFrameQuality(frameQuality)); this._displayDirty = true; return true; }
         // CPP와 같은 정확한 Tell만 저장한다. 현재 누름의 기한은 입력 변환기가 고정하고 다음 누름부터 새 설정을 읽는다.
         const longPress = parseLongPressTarget(name); // 검증된 설정 키와 선택값이다.
-        if (longPress !== null) { this._settings?.set(longPress.key, longPress.value); this._displayDirty = true; return true; }
+        if (longPress !== null) { this._settings?.setExplicit(longPress.key, longPress.value); this._displayDirty = true; return true; }
         // 언어 선택(`Patch1101.SetLanguage(n)`)은 설정에 저장하고 페이지를 다시 불러 적용한다. 이미 그 언어이면 아무것도 하지 않는다. (2026-11-20 WB04-E1095)
         const languageChoice = parseLanguageTarget(name);
         if (languageChoice !== null) return this._chooseLanguage(languageChoice);

@@ -4,6 +4,8 @@ export function createFileStorage(host) {
     const storage = host?.storage;
     if (!storage || !['getItem', 'setItem', 'removeItem'].every((name) => typeof storage[name] === 'function')) throw new Error('파일 저장 호스트 API가 없습니다.');
     return Object.freeze({
+        // 선택하지 않은 길게 누르기 키의 부재와 기존 원문을 파일에 보존한다.
+        selectiveLongPressWrites: true,
         // 없는 항목의 null과 호스트 읽기 예외를 그대로 전달한다.
         getItem: (key) => storage.getItem(key),
         // 호스트의 게시가 완료된 뒤에만 정상 복귀한다.

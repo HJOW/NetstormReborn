@@ -83,7 +83,8 @@ export function readOptions(bytes, key) {
         const values = {};
         // 알려진 옵션만 공개한다. 디스플레이/경로 등 다른 native 키는 렌더러에 전달하지 않는다.
         for (const name of Object.keys(SETTING_DEFINITIONS)) {
-            const raw = name === 'language' ? LANGUAGE_NAMES.indexOf(config.getRaw('currentLanguage')?.trim()) : config.getRaw(name)?.trim();
+            // 두 길게 누르기 키는 C++ ReadString처럼 치환한 전체 문자열을 공백 제거 없이 검사한다.
+            const raw = name === 'language' ? LANGUAGE_NAMES.indexOf(config.getRaw('currentLanguage')?.trim()) : (name === 'longPressRightClick' || name === 'longPressRightClickMs') ? config.get(name) ?? undefined : config.getRaw(name)?.trim();
             if (raw === undefined || (name === 'language' && raw < 0)) continue;
             const value = normalizeSetting(name, raw);
             if (value !== null) values[name] = value;

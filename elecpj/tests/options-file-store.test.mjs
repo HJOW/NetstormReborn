@@ -8,6 +8,9 @@ import { createRequire } from 'node:module';
 import * as codec from '../src/host/options-codec.js';
 import { Config, ConfigRegistry } from '../../webpj/www/assets/config.js';
 import { decodeOriginalText } from '../../webpj/www/assets/text-encoding.js';
+import { Settings } from '../../webpj/www/platform/settings.js';
+import { Netstorm } from '../../webpj/www/netstorm.js';
+import { createFileStorage } from '../src/platform/file-storage.js';
 
 // 순수 변환기를 주입하므로 검사 때 배포 번들을 만들거나 Electron을 실행하지 않는다.
 const require = createRequire(import.meta.url);
@@ -70,4 +73,39 @@ test('UTF-8 BOM 폴백과 CP1252를 구분하고 잘못된 JSON/쓰기 실패는
     const failing = new OptionsFileStore(root, { codec, io: { ...fs, renameSync: () => { throw new Error('replace-denied'); } } });
     assert.throws(() => failing.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { sound: 0 } })), /replace-denied/);
     assert.deepEqual(fs.readFileSync(file), before); assert.deepEqual(fs.readdirSync(path.dirname(file)), ['options.cfg']);
+});
+
+test('길게 누르기 설정은 C++ 치환과 전체 문자열 문법을 따르고 선택 전 원문을 보존한다', (t) => {
+    const root = fixture(t), file = path.join(root, 'Saves', 'options.cfg'); fs.mkdirSync(path.dirname(file));
+    fs.writeFileSync(file, nativeBytes('mQdsT\r\nlongPressRightClick=" 0"\r\nlongPressRightClickMs="{duration}"\r\nduration="1000"\r\nUnknownNative="keep"\r\n'));
+    const store = new OptionsFileStore(root, { codec }), storage = createFileStorage({ storage: store }), settings = new Settings({ storage });
+    assert.equal(settings.get('longPressRightClick'), 1); assert.equal(settings.get('longPressRightClickMs'), 1000);
+    settings.set('sound', 0);
+    const config = new Config(new ConfigRegistry()); config.loadBytes(fs.readFileSync(file), decodeOriginalText);
+    assert.equal(config.getRaw('longPressRightClick'), ' 0'); assert.equal(config.getRaw('longPressRightClickMs'), '{duration}');
+    assert.equal(config.getRaw('UnknownNative'), 'keep'); config.dispose();
+});
+
+test('길게 누르기 기본값 선택은 직접 저장하며 다른 설정은 없는 키를 만들지 않는다', (t) => {
+    const root = fixture(t), store = new OptionsFileStore(root, { codec }), storage = createFileStorage({ storage: store });
+    const settings = new Settings({ storage }), app = new Netstorm(); // 실제 메뉴 Tell 분배와 파일 저장소를 연결한다.
+    Object.assign(app, { _settings: settings, _mainMenu: {}, _gameData: {}, _resources: {} });
+    settings.set('sound', 0);
+    assert.equal(Object.hasOwn(JSON.parse(store.getItem('netstorm.settings')).values, 'longPressRightClick'), false);
+    assert.equal(Object.hasOwn(JSON.parse(store.getItem('netstorm.settings')).values, 'longPressRightClickMs'), false);
+    assert.equal(app._openTell('Patch1101.SetLongPress(1)'), true);
+    assert.equal(app._openTell('Patch1101.SetLongPressMs(1500)'), true);
+    const reopened = new Settings({ storage: createFileStorage({ storage: new OptionsFileStore(root, { codec }) }) });
+    assert.equal(reopened.get('longPressRightClick'), 1); assert.equal(reopened.get('longPressRightClickMs'), 1500);
+    const saved = JSON.parse(store.getItem('netstorm.settings')).values;
+    assert.equal(saved.longPressRightClick, 1); assert.equal(saved.longPressRightClickMs, 1500);
+});
+
+test('파일 저장이 실패한 선택은 다음 저장 성공 때에도 잃지 않는다', (t) => {
+    const root = fixture(t), store = new OptionsFileStore(root, { codec });
+    let fail = true; // 첫 게시만 실패시켜 같은 설정 소유자의 재시도를 확인한다.
+    const storage = createFileStorage({ storage: { getItem: key => store.getItem(key), removeItem: key => store.removeItem(key), setItem: (key, value) => { if (fail) { fail = false; throw new Error('쓰기 실패'); } store.setItem(key, value); } } });
+    const settings = new Settings({ storage }); settings.setExplicit('longPressRightClickMs', 1500);
+    assert.equal(settings.persisted, false); settings.set('sound', 0); assert.equal(settings.persisted, true);
+    assert.equal(JSON.parse(store.getItem('netstorm.settings')).values.longPressRightClickMs, 1500);
 });

@@ -43,7 +43,7 @@ try {
         const result = { language, errors: [], dialogs: [] }, dataRoot = path.join(output, language, 'UserData'), saves = path.join(dataRoot, 'Saves');
         report.cases.push(result);
         const store = new OptionsFileStore(dataRoot);
-        store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: language === 'korean' ? 2 : 1, soundVolume: 2, welcomeGiven: 1, tellTips: 0, autoDemo: 0 } }));
+        store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: language === 'korean' ? 2 : 1, soundVolume: 2, welcomeGiven: 1, tellTips: 0, autoDemo: 0, longPressRightClick: 0, longPressRightClickMs: 3000 } }));
         store.setItem('netstorm.progress', JSON.stringify({ version: 1, values: { DoneResetProbe: '1' } }));
         const pkg = { format: 'netstorm-mod-package', formatVersion: 1, manifest: { id: 'test.reset-native', name: 'Reset native', version: '1.0.0', apiVersion: '0.1.0', entry: 'main.js' }, modules: { 'main.js': 'export default function(){}' } };
         store.setItem('netstorm.mods.v0', JSON.stringify({ version: 1, mods: [{ package: JSON.stringify(pkg), enabled: false, lastError: null }] }));
@@ -59,8 +59,8 @@ try {
         assert.ok(result.confirmText.includes(language === 'korean' ? '초기화 후 게임을 종료합니다.' : 'The game will close after resetting.'));
         await page.screenshot({ path: path.join(output, language + '-confirm.png') });
         await click(cancel); await page.waitForFunction(() => !window.netstorm._mainMenu.dialog);
-        result.cancelled = await page.evaluate(() => ({ volume: window.netstorm._settings.get('soundVolume'), progress: window.netstorm._progress.get('DoneResetProbe'), mods: window.netstorm._mods.store.list().length }));
-        assert.deepEqual(result.cancelled, { volume: 2, progress: '1', mods: 1 });
+        result.cancelled = await page.evaluate(() => ({ volume: window.netstorm._settings.get('soundVolume'), progress: window.netstorm._progress.get('DoneResetProbe'), mods: window.netstorm._mods.store.list().length, longPress: window.netstorm._settings.get('longPressRightClick'), longPressMs: window.netstorm._settings.get('longPressRightClickMs') }));
+        assert.deepEqual(result.cancelled, { volume: 2, progress: '1', mods: 1, longPress: 0, longPressMs: 3000 });
         assert.ok(fs.existsSync(path.join(saves, '!state.dat')));
         await click(options); await click(reset); await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.buttons?.length === 2);
         const closed = application.waitForEvent('close', { timeout: 30000 }); await click(confirm); await closed; application = null;
@@ -69,8 +69,8 @@ try {
         for (const directory of ['CustomMaps', 'Captures', 'logs']) assert.equal(fs.readFileSync(path.join(dataRoot, directory, 'keep.txt'), 'utf8'), 'keep');
         result.exited = true;
         await launch(dataRoot, result);
-        result.restarted = await page.evaluate(() => ({ volume: window.netstorm._settings.get('soundVolume'), welcome: window.netstorm._settings.get('welcomeGiven'), progress: window.netstorm._progress.snapshot(), mods: window.netstorm._mods.store.list().length }));
-        assert.deepEqual(result.restarted, { volume: 5, welcome: 0, progress: {}, mods: 0 });
+        result.restarted = await page.evaluate(() => ({ volume: window.netstorm._settings.get('soundVolume'), welcome: window.netstorm._settings.get('welcomeGiven'), progress: window.netstorm._progress.snapshot(), mods: window.netstorm._mods.store.list().length, longPress: window.netstorm._settings.get('longPressRightClick'), longPressMs: window.netstorm._settings.get('longPressRightClickMs') }));
+        assert.deepEqual(result.restarted, { volume: 5, welcome: 0, progress: {}, mods: 0, longPress: 1, longPressMs: 1500 });
         await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
         assert.equal(await page.evaluate(() => window.netstorm._gameData.currentTell), 'Welcome');
         await page.screenshot({ path: path.join(output, language + '-welcome.png') });

@@ -134,6 +134,8 @@ export class Settings {
         this.persisted = false;
         // 불러오면서 버린 내용이 있는지(손상·다른 버전·잘못된 값) 알리는 사유이다. 없으면 null.
         this.loadProblem = null;
+        // 파일 저장소에서는 선택한 길게 누르기 값만 기존 설정에 반영한다.
+        this._longPressWrites = new Set();
         this._reset();
         this.load();
     }
@@ -184,7 +186,13 @@ export class Settings {
             return false;
         }
         try {
-            this.storage.setItem(this.key, JSON.stringify({ version: SETTINGS_VERSION, values: this.values }));
+            const values = { ...this.values }; // 저장소에 전달할 현재 값의 독립 사본이다.
+            if (this.storage.selectiveLongPressWrites) {
+                // 명시 선택하지 않은 키는 파일 저장소가 기존 원문이나 키 부재를 유지한다.
+                for (const key of ['longPressRightClick', 'longPressRightClickMs']) if (!this._longPressWrites.has(key)) delete values[key];
+            }
+            this.storage.setItem(this.key, JSON.stringify({ version: SETTINGS_VERSION, values }));
+            this._longPressWrites.clear();
             this.persisted = true;
         } catch (error) {
             this.persisted = false;
@@ -205,6 +213,7 @@ export class Settings {
         const previous = this.values[key];
         if (next === previous) return false;
         this.values[key] = next;
+        if (persist && (key === 'longPressRightClick' || key === 'longPressRightClickMs')) this._longPressWrites.add(key);
         if (persist) this.save();
         try {
             this.onChange?.(key, next, previous);
@@ -212,6 +221,16 @@ export class Settings {
             console.error('Netstorm: 설정 변경 통지에서 예외가 발생했습니다.', error);
         }
         return true;
+    }
+
+    // 메뉴에서 현재 기본값을 직접 선택해도 파일에 선택 사실을 기록한다.
+    setExplicit(key, value) {
+        const next = normalizeSetting(key, value); // 저장할 수 있는 선택지인지 먼저 확인한다.
+        if (next === null) return false;
+        if (this.storage?.selectiveLongPressWrites && (key === 'longPressRightClick' || key === 'longPressRightClickMs') && this.values[key] === next) {
+            this._longPressWrites.add(key); this.save(); return false;
+        }
+        return this.set(key, next);
     }
 
     // toggle 키를 뒤집는다. 바뀐 새 값(0/1)을 돌려주며, toggle 이 아니면 null 이다. (2026-10-29 WB03-F)
