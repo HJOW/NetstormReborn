@@ -15,7 +15,7 @@ const signed = (value) => value | 0;
 // 0040d900 의 정수 `<< 4` 후 float 저장이다. (2026-11-08 WB04-E71)
 const cell = (value) => Math.fround(signed(value << CELL_SHIFT));
 
-// bounds 는 같은 월드의 RawPlayerGeyserBounds(regionRecord/originPlacement), state 는 현재 전역을 속성으로 읽는 객체 { boss, single, fort, editor, archipelagoSpan }(getter 가능),
+// bounds 는 같은 월드의 RawPlayerGeyserBounds 또는 모드 관문 뒤 같은 현재 본체를 반환하는 getter다. state 는 현재 전역을 속성으로 읽는 객체 { boss, single, fort, editor, archipelagoSpan }(getter 가능),
 //   hooks = { assertion(줄 번호), place(사각형 { left, top, right, bottom }, 수량) } 이며 도달한 것만 필요하다. (2026-11-08 WB04-E71)
 export class RawNuggetReplenish {
     // 기존 간헐천과 같은 실제 지도·패턴을 쓰는 범위 계산기, 호출 중에도 바뀔 수 있는 현재 전역, 선택된 큰 하위이다.
@@ -39,9 +39,11 @@ export class RawNuggetReplenish {
             if (!state.boss) return;
         }
         if (state.single || state.fort || state.editor) return;
-        // 현재 지역 0 의 첫 record 를 값으로 보존한다.
-        const record = this.#bounds.regionRecord(0);
-        const area = this.#bounds.originPlacement(record);
+        // 모드 관문 뒤 현재 범위를 한 번 선택하고 지역 0의 첫 record를 값으로 보존한다.
+        const bounds = typeof this.#bounds === 'function' ? this.#bounds() : this.#bounds;
+        if (!bounds || typeof bounds.regionRecord !== 'function' || typeof bounds.originPlacement !== 'function') throw new Error('너겟 보충의 실제 현재 Bounds 미연결');
+        const record = bounds.regionRecord(0);
+        const area = bounds.originPlacement(record);
         // 두 signed 정수 모두 float 로 먼저 축약하지 않는다.
         const scaled = (state.archipelagoSpan << CELL_SHIFT) >>> 0;
         const trim = signed((scaled - SPAN_TRIM) >>> 0);

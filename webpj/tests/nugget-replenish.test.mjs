@@ -143,3 +143,19 @@ test('NuggetReplenish: 모드 관문에서는 미선택 하위를 요구하지 �
     boss = true;
     assert.ok(throws(() => body.run()));
 });
+
+test('NuggetReplenish: 현재 Bounds getter는 모드 관문 뒤 한 번 선택해 같은 본체를 유지한다', () => {
+    let boss = false, single = false, current = null; const events = [];
+    const later = { regionRecord: () => { throw new Error('선택 뒤 다른 범위 사용'); }, originPlacement: () => { throw new Error('선택 뒤 다른 범위 사용'); } };
+    const selected = { regionRecord: region => { events.push(['region', region]); current = later; return Uint8Array.of(7); },
+        originPlacement: record => { events.push(['origin', record[0]]); return { left: 6, top: 6, right: 8, bottom: 9 }; } };
+    const state = { get boss() { return boss; }, get single() { return single; }, fort: false, editor: 0, archipelagoSpan: 1 };
+    const body = new RawNuggetReplenish(() => { events.push('bounds'); return current; }, state, {
+        assertion: line => { events.push(['assertion', line]); boss = true; current = selected; },
+        place: (area, count) => events.push(['place', area, count]),
+    });
+    single = true; boss = true; body.run(); assert.deepEqual(events, []);
+    single = false; boss = false; body.run();
+    assert.deepEqual(events, [['assertion', 0x246], 'bounds', ['region', 0], ['origin', 7], ['place', { left: 96, top: 96, right: 144, bottom: 160 }, 1]]);
+    assert.throws(() => new RawNuggetReplenish(null, state).run(), /현재 Bounds 미연결/);
+});
