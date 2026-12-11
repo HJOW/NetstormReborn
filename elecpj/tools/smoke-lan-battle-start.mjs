@@ -20,9 +20,11 @@ const constructionChoice=process.env.NETSTORM_LAN_TEST_CONSTRUCTION; // 선택�
 const testConstruction=constructionChoice==='1'||constructionChoice==='temple'||constructionChoice==='altar'||constructionChoice==='both';
 const testProduction=process.env.NETSTORM_LAN_TEST_PRODUCTION==='1'; // 신전·작업장과 실제 생산 메뉴의 선택적 검사다.
 const testProductionPlacement=process.env.NETSTORM_LAN_TEST_PRODUCTION_PLACEMENT==='1'; // 생산 패널의 실제 항목을 지형에 배치한다.
+const testProductionPeer=process.env.NETSTORM_LAN_TEST_PRODUCTION_PEER==='1'; // 양쪽 참가자가 각각 건설·생산·배치를 수행한다.
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
 if(testProductionPlacement&&!testProduction)throw new Error('생산물 배치 검사는 생산 검사가 필요합니다.');
+if(testProductionPeer&&!testProductionPlacement)throw new Error('피어 생산 검사는 생산물 배치 검사가 필요합니다.');
 if(fs.existsSync(output))throw new Error('새 대기실 결과 폴더가 필요합니다.');fs.mkdirSync(output,{recursive:true});
 
 // OS에서 고른 실제 임시 포트를 반납한 뒤 제품 설정 입력으로 사용한다.
@@ -142,9 +144,14 @@ async function placeProduction(source,target,owner,type){
     assert.ok(spot,'생산물의 실제 유효 배치 위치');report.stages.push({name:'production-placement-before',app:source.name,owner,type,item,selected,spot,before,remoteBefore});await source.page.screenshot({path:path.join(source.directory,'production-placement-preview.png')});await source.page.mouse.click(spot.x,spot.y,{delay:70});
     try{await until(async()=>{const local=await buildingState(source.page,owner,type),remote=await buildingState(target.page,owner,type),known=new Set(before.objects.map(object=>object.sid));return local.objects.some(object=>!known.has(object.sid)&&remote.objects.some(other=>other.sid===object.sid&&other.x===object.x&&other.y===object.y));},30000,250);}
     catch(error){report.stages.push({name:'production-placement-failure',app:source.name,owner,type,current:await buildingState(source.page,owner,type),remote:await buildingState(target.page,owner,type)});throw error;}
-    const after=await buildingState(source.page,owner,type),remoteAfter=await buildingState(target.page,owner,type),known=new Set(before.objects.map(object=>object.sid)),placed=after.objects.find(object=>!known.has(object.sid)&&remoteAfter.objects.some(other=>other.sid===object.sid&&other.x===object.x&&other.y===object.y));assert.equal(after.sp,remoteAfter.sp,'생산 배치 뒤 양쪽 SP');
+    const after=await buildingState(source.page,owner,type),remoteAfter=await buildingState(target.page,owner,type),known=new Set(before.objects.map(object=>object.sid)),placed=after.objects.find(object=>!known.has(object.sid)&&remoteAfter.objects.some(other=>other.sid===object.sid&&other.x===object.x&&other.y===object.y));assert.equal(after.sp,remoteAfter.sp,'생산 배치 뒤 양쪽 SP');assert.ok(after.sp<before.sp,'생산물 배치 비용 차감');
     // 원격 화면에서 같은 객체 SID가 실제 적중하는 화면점을 읽는다.
-    const hit=await target.page.evaluate(sid=>{const app=window.netstorm,world=app._campaignWorld,slot=world.session().core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),point=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true));for(let y=Math.max(0,Math.floor(point.y-100));y<Math.min(app._layout.logicalHeight,Math.ceil(point.y+30));y+=2)for(let x=Math.max(85,Math.floor(point.x-100));x<Math.min(app._layout.logicalWidth,Math.ceil(point.x+30));x+=2)if(world.pick(x,y,0)===sid)return{x,y};return null;},placed.sid);assert.ok(hit,'상대 화면의 생산물 적중');report.stages.push({name:'production-placement-delivered',app:source.name,owner,type,sid:placed.sid,before,remoteBefore,after,remoteAfter,hit});await source.page.screenshot({path:path.join(source.directory,'production-placement-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-production-placement-after.png')});
+    const hit=await target.page.evaluate(sid=>{const app=window.netstorm,world=app._campaignWorld,slot=world.session().core().pool.slot(sid),raw=new DataView(slot.buffer,slot.byteOffset,slot.byteLength),point=app._clientGameplay.camera().snapshot().project(raw.getFloat32(14,true),raw.getFloat32(18,true));for(let y=Math.max(0,Math.floor(point.y-100));y<Math.min(app._layout.logicalHeight,Math.ceil(point.y+30));y+=2)for(let x=Math.max(85,Math.floor(point.x-100));x<Math.min(app._layout.logicalWidth,Math.ceil(point.x+30));x+=2)if(world.pick(x,y,0)===sid)return{x,y};return null;},placed.sid);assert.ok(hit,'상대 화면의 생산물 적중');report.stages.push({name:'production-placement-delivered',app:source.name,owner,type,sid:placed.sid,before,remoteBefore,after,remoteAfter,hit});
+    // 양쪽 World에서 같은 객체의 건설 중 비트가 해제될 때까지 실제 게임 프레임을 진행한다.
+    try{await until(async()=>{const local=await buildingState(source.page,owner,type),remote=await buildingState(target.page,owner,type);return local.objects.some(object=>object.sid===placed.sid&&!object.building)&&remote.objects.some(object=>object.sid===placed.sid&&!object.building);},150000,250);}
+    catch(error){report.stages.push({name:'production-placement-completion-failure',app:source.name,owner,type,sid:placed.sid,current:await buildingState(source.page,owner,type),remote:await buildingState(target.page,owner,type)});throw error;}
+    report.stages.push({name:'production-placement-complete',app:source.name,owner,type,sid:placed.sid,after:await buildingState(source.page,owner,type),remoteAfter:await buildingState(target.page,owner,type)});await new Promise(resolve=>setTimeout(resolve,2000)); // 비용 표시의 원본 숫자 이동을 진행한 뒤 화면을 보존한다.
+    await source.page.screenshot({path:path.join(source.directory,'production-placement-'+owner+'-after.png')});await target.page.screenshot({path:path.join(target.directory,'remote-production-placement-'+owner+'-after.png')});
 }
 // 실제 두 창의 현재 상태와 화면을 같은 결과 폴더에 기록한다.
 async function observeBattle(app,name){const state=await battleState(app.page);report.stages.push({app:app.name,name,...state});console.log(JSON.stringify({app:app.name,stage:name,...state}));await app.page.screenshot({path:path.join(app.directory,name+'.png')});return state;}
@@ -192,6 +199,7 @@ try{
     if(testMovement){await movePriest(host,peer,states[0].owner);await movePriest(peer,host,states[1].owner);} // 상태 주입 없이 양쪽 실제 사용자 입력을 각각 전송한다.
     if(testConstruction||testProduction){await buildAltar(host,peer,states[0].owner);if(constructionChoice==='both')await buildAltar(peer,host,states[1].owner);} // 실제 사제 메뉴·배치 입력만 사용한다.
     if(testProduction){const workshop=await buildAltar(host,peer,states[0].owner,'workshop'),type=await produceFromWorkshop(host,workshop,states[0].owner);if(testProductionPlacement)await placeProduction(host,peer,states[0].owner,type);}
+    if(testProductionPeer){if(constructionChoice!=='both')await buildAltar(peer,host,states[1].owner);const workshop=await buildAltar(peer,host,states[1].owner,'workshop'),type=await produceFromWorkshop(peer,workshop,states[1].owner);await placeProduction(peer,host,states[1].owner,type);}
     for(const app of [host,peer]){const file=path.join(app.user,'Saves','!state.dat');await until(()=>fs.existsSync(file)&&fs.statSync(file).size===976);app.savedBytes=fs.statSync(file).size;} // 각 사용자 저장 파일의 실제 크기를 확인한다.
     await quit(peer);await quit(host);
     // 두 실행본이 반납한 대기실·게임 TCP 포트에 실제 장치를 다시 바인드한다.
