@@ -6,9 +6,12 @@ import { ClientGameplayGlobals } from './client-gameplay-globals.js';
 import { ClientPlayerRecords } from './client-player-records.js';
 import { ClientSpGlobals } from './client-sp-globals.js';
 import { rawIslandExists } from './raw-island-runtime.js';
+import { createCanonPlacementPipelineState, RawCanonPlacementPipeline } from './raw-canon-placement-pipeline.js';
+import { PlayerPlacementAnchorState } from './raw-player-placement-anchor.js';
 import { RawSurfaceStorage } from './raw-surface-storage.js';
 import { releaseRuntimePin } from './runtime-pin.js';
 import { RawCampaignConstructionBindings, RawCampaignConstructionState, bindConstructionRuntime, makePlayerGeyserBoundsState } from './raw-campaign-construction-bindings.js';
+import { SquidPostPopList } from './squid-postpop-state.js';
 
 // CPP ClientConstructionGlobals::BindBacking의 결합 부분이다. Player·SP·난수를 초기화하지 않는다.
 export class ClientConstructionBacking {
@@ -213,6 +216,49 @@ export class ClientConstructionRuntime {
                 }
             }
         };
+    }
+}
+
+// 실제 Client의 장기 배치 상태와 전체 판정기를 보관한다. World와 Player를 생성하거나 조회하지 않는다.
+export class ClientConstructionPlacement {
+    // 저장소와 게임 전역의 수명을 상태·판정기보다 길게 유지한다.
+    #storage; #gameplay; #state; #anchor; #additional = new SquidPostPopList(); #regions; #pipeline = null;
+
+    // 같은 Native Client의 실제 물리만 결합하고 원문의 최초 배치 전역을 한 번 설정한다.
+    constructor(storage, gameplay) {
+        if (!(storage instanceof RawSurfaceStorage) || !storage.usesNativeTransmissionDevices() || !(gameplay instanceof ClientGameplayGlobals)
+            || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux()) throw new TypeError('장기 배치의 같은 실제 Client owner 필요');
+        this.#storage = storage; this.#gameplay = gameplay;
+        const state = createCanonPlacementPipelineState(), aux = storage.gameAux;
+        state.geometry = { ...storage.placementAssets.geometry };
+        state.placement.sharedForcePlacement = () => aux.missionSettings()[1];
+        state.permission.useAlliances = 1;
+        const anchor = new PlayerPlacementAnchorState();
+        anchor.graphReady = 1; anchor.fenceType = 90; anchor.windArcherType = 140;
+        anchor.bindFullDeck(() => gameplay.fullDeck().value);
+        anchor.graphAssertion = (expression, file, line) => storage.assertDisplay(expression, file, line);
+        state.anchor.bindFullDeck(() => gameplay.fullDeck().value);
+        this.#state = state; this.#anchor = anchor;
+        this.#regions = Array.from({ length: 100 }, () => ({ restricted: 0, exists: 0 }));
+    }
+
+    // 커서와 요청이 공유할 같은 장기 상태를 반환한다.
+    state() { return this.#state; }
+    // 전체 판정의 현재 그래프·기준점 입력을 독립 장기 상태로 반환한다.
+    anchor() { return this.#anchor; }
+    // 기존 작업장과 구분되는 같은 추가 기준점 목록을 반환한다.
+    additional() { return this.#additional; }
+    // 섬 기록에서 채울 같은 지역 뷰를 반환한다.
+    regions() { return this.#regions; }
+    // 실제 Pool·해시·자산·장부와 현재 finder를 빌려 전체 판정기를 한 번 만든다.
+    pipeline() {
+        if (!this.#pipeline) {
+            const s = this.#storage, metadata = s.placementAssets;
+            this.#pipeline = new RawCanonPlacementPipeline(s.pool, s.hash, { types: s.types, frames: metadata.frames, shapes: s.shapes,
+                hotspots: metadata.hotspots, spots: s.spots, islands: s.hash.view(0), regions: this.#regions },
+            s.postPopState, this.#additional, this.#gameplay.finder, this.#state);
+        }
+        return this.#pipeline;
     }
 }
 

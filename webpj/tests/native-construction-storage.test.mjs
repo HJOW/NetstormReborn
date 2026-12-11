@@ -14,7 +14,7 @@ import { GameRandom } from '../www/core/random.js';
 import { ClientPlayerRecords } from '../www/core/client-player-records.js';
 import { ClientBuildReplayGlobals, ClientBuildReplayContext } from '../www/core/client-build-replay.js';
 import { createRuntimePin } from '../www/core/runtime-pin.js';
-import { ClientConstructionBodyOwner, ClientConstructionDevices, ClientConstructionRuntime, bindClientConstructionPatterns, bindClientConstructionGlobals, makeClientConstructionBounds } from '../www/core/client-construction-backing.js';
+import { ClientConstructionBodyOwner, ClientConstructionDevices, ClientConstructionPlacement, ClientConstructionRuntime, bindClientConstructionPatterns, bindClientConstructionGlobals, makeClientConstructionBounds } from '../www/core/client-construction-backing.js';
 import { Netstorm } from '../www/netstorm.js';
 import { buildProductNativeClientDevices } from '../www/core/product-native-client-devices.js';
 import { realCaptureAssets } from './capture-assets-support.mjs';
@@ -37,6 +37,31 @@ function storage(source = game, broadcast = forbidden, sp = new ScrambledSpStore
         suppressed: () => true, invalidate: forbidden, metaRefresh: forbidden });
     return s;
 }
+
+test('Native 장기 배치 상태와 실제 판정기는 World 반납에도 같은 물리와 현재 전역을 유지한다', () => {
+    const app = new Netstorm(); app._initializeClientRuntime(false);
+    const gameplay = app._clientGameplay, s = storage(game, forbidden, app._clientSp.store(), gameplay), reports = [];
+    s.bindDisplayDiagnostics({ value: '' }, (...args) => reports.push(args));
+    assert.throws(() => new ClientConstructionPlacement(storage(), gameplay), /같은 실제 Client/);
+    const before = s.pool.bytes(), playerBase = app._clientPlayers.base(), placement = new ClientConstructionPlacement(s, gameplay), state = placement.state(), anchor = placement.anchor();
+    assert.notEqual(anchor, state.anchor);
+    assert.deepEqual([state.permission.useAlliances, anchor.graphReady, anchor.fenceType, anchor.windArcherType], [1, 1, 90, 140]);
+    assert.equal(state.geometry.decoderDiagnostics, s.placementAssets.geometry.decoderDiagnostics);
+    gameplay.fullDeck().value = 9; assert.equal(anchor.currentIgnoreRestrictions, 9); assert.equal(state.anchor.currentIgnoreRestrictions, 9);
+    gameplay.gameAux().missionSettings()[1] = 1;
+    const pipeline = placement.pipeline(); assert.equal(placement.pipeline(), pipeline); assert.equal(pipeline.pool, s.pool);
+    const query = { type: 75, argument: 0, x: 20, y: 21, flags: 0, owner: 1, mode: 0 };
+    assert.equal(pipeline.mayPlace(query), true);
+    gameplay.gameAux().missionSettings()[1] = 0;
+    anchor.graphAssertion('현재 그래프', 'Graph.cpp', 7);
+    assert.deepEqual(reports, [['현재 그래프', 'Graph.cpp', 7]]);
+    placement.additional().entries = [0]; placement.additional().append(123); placement.regions()[0].exists = 4;
+    const links = Object.assign(new BridgeConnectState(), { bridgeType: 82, islandType: 94, stalagType: 95, connectorType: 155, noIslandType: 157 });
+    const world = new RawSurfaceWorld(s.types, s.frames, s.shapes, links, 97, { storage: s }); world.dispose();
+    assert.equal(placement.pipeline(), pipeline); assert.equal(placement.state(), state); assert.equal(placement.anchor(), anchor); assert.equal(anchor.graphReady, 1);
+    assert.deepEqual(placement.additional().items(), [123]); assert.equal(placement.regions()[0].exists, 4);
+    assert.deepEqual([s.borrowed, app._clientPlayers.base()], [false, playerBase]); assert.deepEqual(s.pool.bytes(), before);
+});
 
 test('Native 건설 자산: Source 단일 소유·진단 갱신과 대여 없는 조회', () => {
     const s = storage(), before = s.pool.bytes();
