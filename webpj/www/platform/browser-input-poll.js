@@ -1,5 +1,5 @@
 // 브라우저가 보유한 포인터·보조 키 상태를 원본 Client 폴링 사건으로 변환한다.
-// 사용: new BrowserInputPoll(inputGetter, layoutGetter, activeGetter).poll(code); 실제 눌림 사건은 recordMouseDown/recordKeyDown으로 기록한다.
+// 사용: new BrowserInputPoll(inputGetter, layoutGetter, activeGetter, filter?).poll(code); 실제 눌림 사건은 recordMouseDown/recordKeyDown으로 기록하고 선택적 필터는 기록 소비 뒤 논리 코드에 적용한다.
 import { InputCode } from '../core/input-queue.js';
 
 // DOM 버튼 번호와 원본 Win32 가상 키 번호의 대응이다.
@@ -11,13 +11,18 @@ const MODIFIERS = new Map([['ShiftLeft', 16], ['ShiftRight', 16], ['ControlLeft'
 export class BrowserInputPoll {
     // 앱의 현재 입력·화면·활성 상태를 사본 없이 빌린다.
     #input; #layout; #active; #pressed = new Set();
+    // 물리 키별 지난 누름을 소비한 뒤 적용하는 논리 폴링 필터다.
+    #filter;
     // 포인터 소유자를 재시작해도 현재 getter를 사용한다.
-    constructor(input, layout, active) {
+    constructor(input, layout, active, filter = code => code) {
         if ([input, layout, active].some((value) => typeof value !== 'function')) throw new TypeError('브라우저 입력 폴링 소유자 필요');
-        this.#input = input; this.#layout = layout; this.#active = active;
+        if (typeof filter !== 'function') throw new TypeError('브라우저 논리 폴링 필터 필요');
+        this.#input = input; this.#layout = layout; this.#active = active; this.#filter = filter;
     }
     // DOM의 실제 버튼 누름을 원본의 해당 키별 눌린 적 있음으로 기록한다.
     recordMouseDown(button) { const key = MOUSE_KEYS[button]; if (key) this.#pressed.add(key); }
+    // 변환해 소비한 물리 뗌과 놓친 뗌의 지난 누름만 지운다. 다른 버튼·키 기록은 유지한다.
+    clearMousePressed(button) { const key = MOUSE_KEYS[button]; if (key) this.#pressed.delete(key); }
     // 최초 keydown만 기록하여 브라우저 자동 반복이 새 눌림으로 바뀌지 않게 한다.
     recordKeyDown(code, repeated) { const key = MODIFIERS.get(code); if (key && !repeated) this.#pressed.add(key); }
     // 원본 kept 마스크·release·pressedSince·outside와 화면에 제한된 좌표를 반환한다.
@@ -41,6 +46,6 @@ export class BrowserInputPoll {
         if (!pointer.inside || !this.#active()) result |= InputCode.outside;
         const x = Math.max(0, Math.min(layout.logicalWidth, pointer.x | 0));
         const y = Math.max(0, Math.min(layout.logicalHeight, pointer.y | 0));
-        return { code: result >>> 0, x, y };
+        return { code: this.#filter(result >>> 0), x, y };
     }
 }

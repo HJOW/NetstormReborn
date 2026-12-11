@@ -134,7 +134,7 @@ export const RULES = Object.freeze([
 // cpppj 단위에 대응하지 않는 웹 전용 모듈(webpj 기준 경로)과 사유이다. www 의 모든 .js 모듈은 대응표의 web 칸이나 이 목록 중 한 곳에 있어야 한다. (2026-11-06 WB02-G)
 export const WEB_ONLY = Object.freeze({
     // 기준선1313 뒤 CP1452의 순수 상태기계이며 원본 이식량에 가산하지 않는다.
-    'www/platform/long-press-right-click.js': '사용자 추가 요구의 CP1452 길게 누르기 순수 판정·사건열/폴링 변환(WB-LPRC-2a1/E1908). 물리 허브 연결은2a2 후속.',
+    'www/platform/long-press-right-click.js': '사용자 추가 요구의 CP1452 길게 누르기 순수 판정·사건열/폴링 변환(WB-LPRC-2a1/E1908). E1910에서 실제 물리 허브/폴링에도 연결했다.',
     // 공통 모드 계약의 WB 구현은 원본 이식1,007단위에 가산하지 않는 추가 기능이다(E1470~E1474).
     'www/modding/mod-api.js': '기준선에 없는 공통 모드 공개 API/값 경계·독립 난수의 웹 기준 구현(E1471)',
     'www/modding/mod-game-host.js': '기준선에 없는 모드용 현재 Client 사본 조회·미션 수명/입력 어댑터(E1472)',
