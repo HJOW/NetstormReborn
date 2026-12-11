@@ -79,6 +79,18 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
     host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
     await untilLobby(() => { for (const s of scenes) { s.app._gameClock.captureFrame(); s.network.pollState(); } return scenes.every(s => s.network.pendingLanBattle()); });
     if (lobbyOnly) return { host, peer, remote, scenes };
+    if (process.env.NETSTORM_THREE_INITIAL_TRACE === '1') {
+        // 일반 전투 전환 전에 같은 장기 Host의 Regular 생성 호출만 읽기 전용으로 감싼다.
+        for (const side of scenes) {
+            const storage = side.app._surfaceStorage, host = storage.processes.host, original = host.attachRegular; side.regularTrace = [];
+            host.attachRegular = function (process, parent, ...rest) {
+                const before = storage.processes.state.now, result = original.call(this, process, parent, ...rest), after = storage.processes.state.now;
+                if (parent >= 15000 && [0, 1, 3, 602].includes(process.event)) side.regularTrace.push({ parent, event: process.event, before, after, form: result?.form ?? 0, pid: result?.pid ?? 0, time: result?.time ?? null, payloadBits: result?.payloadBits ?? null });
+                return result;
+            };
+            side.restoreRegularTrace = () => { delete host.attachRegular; }; // 현재 장면이 소유한 관측만 반납한다.
+        }
+    }
     for (const side of scenes) await side.poll();
     const fortOwners = new Set(); // 실제 수신기가 정상 처리한 참가자 Fort만 기록한다.
     if (settleForts) {
@@ -160,11 +172,11 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
                     const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); if (view.getUint32(0, true) !== 0x512098) continue;
                     const process = core.processes.fromForm(sid); processes.push({ sid, parent: view.getUint16(16, true), type: raw[10], storedPid: view.getUint32(18, true), process: process ? { kind: process.constructor.name, pid: process.pid, form: process.form, parent: process.parent, event: process.event, payloadBits: process.payloadBits, count: process.count, time: process.time, shared: process.shared } : null });
                 }
-                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
+                return { owner: app._clientGameplay.player.battleOwner, seed: app._clientRandom.game.state, ticks: app._clientLocal.clockSynchronization().gameTicks, serverFirst: pool.layout.serverFirst, predictableFirst: pool.layout.predictableFirst, digest: snapshot.digest, processes, regularTrace: side.regularTrace ?? [], rows: [...snapshot.rows].map(([sid, raw]) => [sid, Buffer.from(raw).toString('hex')]) }; });
             fs.writeFileSync(output, gzipSync(Buffer.from(JSON.stringify({ format: 1, clients }))), { flag: 'wx' });
         }
     }
-    finally { for (const side of scenes.slice().reverse()) await side.finish(); }
+    finally { for (const side of scenes.slice().reverse()) { side.restoreRegularTrace?.(); await side.finish(); } }
 });
 
 // 초기화된 실제 SP 저장소와 동기화 시각을 읽으며 관찰 과정에서 게임 난수를 소비하지 않는다.

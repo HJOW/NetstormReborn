@@ -1,6 +1,6 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**2026-12-12 E2007 완료.** 세 Client 서버 종속 머리 차이의 실제 ProcessForm·Kernel 이벤트와 시각을 두 독립 관측에서 확인했다([근거](docs/elecpj-three-client-process-2007-20261212.md)). Electron 전체 3,240/3,240·웹 Node26 전체 7,333/7,333 통과. 시각·생성 순서의 동일 조건 CPP 대조는 남는다.
+**2026-12-12 E2008 완료.** 세 Client 사제·거주 구역 Regular의 시각 차이가 실제 초기 부착 시점부터 존재함을 Node26·Node22 독립 관측으로 확인했다([근거](docs/elecpj-three-client-clock-2008-20261212.md)). 각 관측 및 집중 검사 통과. 같은 조건의 CPP 전체 장면과 시계 차이 원인 확인은 남는다.
 
 **2026-12-12 E2006 완료.** 세 Client 초기 관측의 서버 해시 링크 차이 14행에 대해 실제 C++ 버킷 계산과 JS를 대조했다([근거](docs/elecpj-three-client-hash-links-2006-20261212.md)). 전체 체인·생성 순서와 C++ 전체 장면은 남는다.
 
@@ -200,7 +200,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-12 E2007)
+### 0.1 현재 값 (2026-12-12 E2008)
 
 **추가 완료(E1941):** Native 장기 배치 상태·기준점·목록과 전체 판정기의 소유권을 연결했다. 실제 요청 결선은 후속이다([근거](docs/webpj-construction-placement-owner-1941-20261211.md)).
 
@@ -1061,7 +1061,8 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
                         - [x] i3a2d2b1 서버 +4 링크 대상의 C++ 버킷 계산 — 두 관측의 14행을 실제 C++ 본문·JS와 비교했다(E2006; [근거](docs/elecpj-three-client-hash-links-2006-20261212.md)).
                         - [ ] i3a2d2b2 전체 해시 체인·종속 목록과 예측 지형 생성 순서를 같은 조건의 CPP 전체 장면에 대조한다.
                           - [x] i3a2d2b2a 서버 종속 머리 차이의 실제 ProcessForm·Kernel 내용 관측(E2007; [근거](docs/elecpj-three-client-process-2007-20261212.md)).
-                          - [ ] i3a2d2b2b 종속 프로세스 생성 시각·전체 체인과 예측 지형 생성 순서를 같은 조건의 CPP 전체 장면에 대조한다.
+                          - [x] i3a2d2b2b1 종속 Regular의 실제 부착 시각과 당시 게임 시계를 두 세 Client 관측에서 확인한다(E2008; [근거](docs/elecpj-three-client-clock-2008-20261212.md)).
+                          - [ ] i3a2d2b2b2 종속 프로세스 생성 시각·전체 체인과 예측 지형 생성 순서를 같은 조건의 CPP 전체 장면에 대조하고 Client별 시계 차이의 원인과 영향을 확인한다.
                 - [ ] i3a3 실제 선출·원격 복원 — i3a1/2 뒤 세 Client의 전투 초기화 완료부터 복구/반납까지 확인한다. 초안은 extracted/lan-battle-reconnect-three-draft-1903.mjs이며 i3a1의 새 시간 소켓 검사를 보존해 합쳐야 한다. 아래 a~c로 나눴다(2026-12-11 정리).
                   - [x] i3a3a 초기 전투 완료 비교 — 세 loginEnd, 실제 공유 서버 SID의 TYPE/소유자/좌표와 양끝 FIFO 안정, 전체 50BYTE 차이를 별도로 기록했다(E1977; [근거](docs/elecpj-three-client-initial-1977-20261212.md)). 선택 필드 비교로 전체 일치를 주장하지 않는다.
                   - [x] i3a3b 선출 인수·원격 입장 — 실제 호스트 종료 뒤 선출·다른 Client의 새 World 입장과 이전 World 반납을 확인했다(E1978; [근거](docs/elecpj-three-client-election-1978-20261212.md)).
