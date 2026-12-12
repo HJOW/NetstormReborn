@@ -19,13 +19,15 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 ## 0. 한눈에 보기
 
-### 0.1 현재 값 (2026-12-13 E2193, 작업 재개)
+### 0.1 현재 값 (2026-12-13 E2194, 작업 재개)
+
+**E2194 C++ 실제 Native 입력 수집 완료.** 기존 기록기의 검사 전용 파일 열기로 실제 세 창 패킷505건을 확보했다. owner1/2/3의 LoginBegin 전체34바이트는 호스트 송신과 자기/두 피어 수신이 같았고 이번 일반 시작의 두 seed는 모두0이었다. 비영 seed 해독 위치는 독립 x86 관측으로 확인했으며 관련 Node26/22 각33/33·lint 통과. 세 종료0·포트 반납, 전체 비교는 아직 미판정이다. [도구·자료](docs/elecpj-cpp-native-wire-2194-20261213.md)
 
 **E2193 C++ 전체 장면 수집 경로 완료.** 제품 소스·라이브러리를 바꾸지 않은 검사 실행본에서 읽기 전용 Session 덤프를 추가하고 실제 C++ 세 창의 로비/Start·두 시점 전체 슬롯·자연 Fort/checkpoint·종료0·포트 반납을 수집했다. 후속 세 풀은 각7,240 할당 슬롯(기존 Node와 같은 선택), 서버378개 SID/TYPE/owner/좌표 일치다. 같은 입력·시각의 JS 대조는 아직 아니다. 관련 Node26/22 각8/8·웹 정기7,344/7,344 통과. [도구·자료·한계](docs/elecpj-cpp-three-scene-capture-2193-20261213.md)
 
 **E2191~E2192 완료.** SID 소진 dump/Tell은 CD 10.72 전용으로 판정했고, FSR의 CPU 단정도 상수와 RCAS 화면 밖0 표본을 복원해 같은 AMD 메뉴 1080p/1440p/4K RGB 오차0을 확인했다. SwiftShader 잔여·다른 실제 장면은 EL-6a1b8b로 유지한다. 집중 Node26/22 각13/13·Electron 전체3,332/3,332 통과. [FSR 근거](docs/elecpj-fsr-cpu-border-2192-20261213.md)
 
-**현재 위치(2026-12-13 E2193, 작업 재개).** 지난 정리(E2051) 뒤 E2052~E2189 138개 번호(커밋137, E2186은 실패한 Electron 전체 회귀 실행이라 E2187 기록에 포함)를 진행했고 묶음은 2절 표 끝의 아홉 행이다: 생산 덱 최소2열 WB/EL-DECKCOL-1(E2052~E2062), 세 Client C++ 부분 대조 i3a2d2b 계속(E2065~E2075), 편집기 확인 EL-8b4d·EL-8b3b2(E2076·E2079·E2136~E2144), Electron 확대 출력·옵션·고해상도12개(E2080~E2108), FSR 1.0 제품 연결과 C++ 픽셀 대조(E2110~E2151), Electron 실제 창 1-1 승리·진행 저장 EL-SPV-1(E2131~E2134), 10차 버그 EL-10a·NB31(E2152~E2173), 보안 EL-12a~c·문서 EL-13·Linux 배포 EL-11c1(E2175~E2187)과 정기 회귀 단위. 단위별 완료 문단과 검증 수치 원문은 [E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189)에 있다. 정리 직후 E2190에서 FSR 대응표 두 행을 판정했다(EL-6a4, [근거](docs/elecpj-fsr-port-map-2190-20261213.md)). 재개 순서는 [다음 작업](#next)이다.
+**현재 위치(2026-12-13 E2194, 작업 재개).** 지난 정리(E2051) 뒤 E2052~E2189 138개 번호(커밋137, E2186은 실패한 Electron 전체 회귀 실행이라 E2187 기록에 포함)를 진행했고 묶음은 2절 표 끝의 아홉 행이다: 생산 덱 최소2열 WB/EL-DECKCOL-1(E2052~E2062), 세 Client C++ 부분 대조 i3a2d2b 계속(E2065~E2075), 편집기 확인 EL-8b4d·EL-8b3b2(E2076·E2079·E2136~E2144), Electron 확대 출력·옵션·고해상도12개(E2080~E2108), FSR 1.0 제품 연결과 C++ 픽셀 대조(E2110~E2151), Electron 실제 창 1-1 승리·진행 저장 EL-SPV-1(E2131~E2134), 10차 버그 EL-10a·NB31(E2152~E2173), 보안 EL-12a~c·문서 EL-13·Linux 배포 EL-11c1(E2175~E2187)과 정기 회귀 단위. 단위별 완료 문단과 검증 수치 원문은 [E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189)에 있다. 정리 직후 E2190에서 FSR 대응표 두 행을 판정했다(EL-6a4, [근거](docs/elecpj-fsr-port-map-2190-20261213.md)). 재개 순서는 [다음 작업](#next)이다.
 
 | 프로젝트 | 실행·플레이 | 원본과의 동일성·남은 확인 |
 | --- | --- | --- |
@@ -48,9 +50,9 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 | 최신 검증 | 결과 | 다음 정기 차수 |
 | --- | --- | --- |
-| Electron 전체 E2192 | 3,332/3,332 | 220,890.8607ms·실패/취소/skip/todo0. 비회귀 작업 1/3(E2193). |
-| 웹 Node26 E2193, v26.13.0 | 7,344/7,344 | 170,995.3087ms·실패/취소/skip/todo0. E2190~E2193 네 비회귀 단위 뒤 정기 성공. 비회귀 작업 0/4. |
-| 웹 Node22 E2184, v22.23.5 | 7,344/7,344 | 204,438.6522ms·실패/취소/skip/todo0. 비회귀 작업 6/8(E2185·E2187·E2190·E2191·E2192·E2193). |
+| Electron 전체 E2192 | 3,332/3,332 | 220,890.8607ms·실패/취소/skip/todo0. 비회귀 작업 2/3(E2193·E2194). |
+| 웹 Node26 E2193, v26.13.0 | 7,344/7,344 | 170,995.3087ms·실패/취소/skip/todo0. E2190~E2193 네 비회귀 단위 뒤 정기 성공. 비회귀 작업 1/4(E2194). |
+| 웹 Node22 E2184, v22.23.5 | 7,344/7,344 | 204,438.6522ms·실패/취소/skip/todo0. 비회귀 작업 7/8(E2185·E2187·E2190·E2191·E2192·E2193·E2194). |
 | 고정 시각 L2/L3 E1912 | 기존 메뉴·L2 9/9·허용 AI·튜토리얼 L3 5/5·캠페인16개 시작·대기16/16(WB-LPRC-3a). E1876의 기존 실패9건은 E1881~E1884에서 원인/허용 범위 집중 재생으로 마감 | 전 구간 재실행 아님 |
 | E2052~E2189 단위별 집중 검사 | 단위마다 집중/연관·Node22 집중·양쪽 lint/build·웹 번들 일치·대응표/경계 통과. 수치는 단위 문서와 [E2189 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261213-through-wb04-e2189) 머리·0절 단위 문단 | — |
 
@@ -60,7 +62,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 #### 다음 작업
 
-**2026-12-13 E2193 재개 현재.** 생산 덱 최소2열(E2053~E2062), Electron 확대 출력·FSR 1.0 제품 연결(E2080~E2128), 실제 창 싱글 승리·진행 저장 [EL-SPV-1](#el-single-play-check)(E2132·E2134), EL-10a Edit·UCM 5건·NB31(E2152~E2173), 보안 EL-12a~c(E2175~E2179), 문서 EL-13(E2182~E2183)과 Linux x64 배포 EL-11c1(E2185)은 끝났다. 이번 /goal로 재개했으며 다음 순서로 진행한다. 정기 회귀 차수는 위 표를 따른다(Electron 1/3·Node26 0/4·Node22 6/8).
+**2026-12-13 E2194 재개 현재.** 생산 덱 최소2열(E2053~E2062), Electron 확대 출력·FSR 1.0 제품 연결(E2080~E2128), 실제 창 싱글 승리·진행 저장 [EL-SPV-1](#el-single-play-check)(E2132·E2134), EL-10a Edit·UCM 5건·NB31(E2152~E2173), 보안 EL-12a~c(E2175~E2179), 문서 EL-13(E2182~E2183)과 Linux x64 배포 EL-11c1(E2185)은 끝났다. 이번 /goal로 재개했으며 다음 순서로 진행한다. 정기 회귀 차수는 위 표를 따른다(Electron 2/3·Node26 1/4·Node22 7/8).
 
 1. **완료(E2190): Electron FSR 대응표 판정 `EL-6a4`.** `FsrConstants.cpp`는 adapt로, `GpuPresenter.cpp`는 안티앨리어싱(EL-6b)이 남아 partial을 유지하고 elec·base·메모를 갱신했다([근거](docs/elecpj-fsr-port-map-2190-20261213.md)). 재개는 2번부터 한다.
 2. **재접속 전체 복원 `EL-9e3c1i`** — i3a2d2b(동일 조건 C++ 전체 LAN 전투 장면; 현재 위치 `i3a2d2b2b3c3b2b3b2b2b`는 단일·두 항목·TypeNames·빈/실제 Factory·비항등·긴 난수 구간 부분 대조 E2065~E2075 뒤 전체 장면·자연 저장·다른 조합이 남음) → i3a3c(예측 지형/난수·서버 내부값 c2, 메타 UDP 상속 수명 c3b2) → i3b 고정 MOD/거절 → i3c 대응표 판정. 체크와 완료 기준은7.4절 같은 ID.
@@ -607,6 +609,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
                       - 완료(E2005~E2048, 같은 조건 C++ 부분 대조): i3a2d2a 세 Client 초기 풀 50BYTE 슬롯·영역별 차이(E2005) · b1 서버 +4 링크 C++ 버킷14행(E2006) · b2a 종속 머리 ProcessForm·Kernel(E2007) · b2b1·b2b2 종속 Regular 부착 시각30건과 CPP Host(E2008~E2009) · b2b3a·b2b3b 여섯 풀 49머리·61자식·55프로세스 원자료와 C++ 순회294머리(E2030~E2031) · b2b3c1·c2 부착306개 프레임·최초 지형99캐시(E2032~E2033) · c3a CRT 99캐시 C++(E2034) · c3b1·c3b2a Fort 재시드·두 게임 난수 C++(E2035~E2036) · c3b2b1·b2 최초/전투 생성기 호출·난수 상태(E2038~E2039, 한 영역 첫 난수 상태 한 LCG 단계 차이) · c3b2b3a·b3b1 자기 Fort 덱 열기 난수와 C++ Deck Open(E2041~E2042, 섬 프레임 차이) · b3b2a·b3b2b1·b3b2b2a 세 Client 실제 Deck 입력(항목0)·빈 Deck C++ 로드·TEST01 32사례 범위(E2044~E2048; fullDeck=1 48항목 일치·일반 모드 최종0). 합성 지도·Deck·외부 장치를 쓴 대조는 전체 장면 일치로 세지 않는다. [초기 풀](docs/elecpj-three-client-initial-pools-2005-20261212.md) · [C++ 순회](docs/elecpj-three-client-chains-cpp-2031-20261212.md) · [전투 난수](docs/elecpj-three-client-battle-terrain-2039-20261212.md) · [빈 Deck](docs/elecpj-three-deck-load-cpp-2045-20261212.md) · [TEST01 범위](docs/elecpj-populated-deck-cpp-audit-2048-20261212.md)
                       - [ ] i3a2d2b 같은 조건의 CPP 전체 장면·생성 순서와 위 차이의 원인을 비교한다. 남은 범위(2026-12-12 정리에서 열린 하위가 하나씩 이어진 중간12단계 i3a2d2b2~i3a2d2b2b3c3b2b3b2b2를 합침): 전체 해시 체인·종속 목록의 후속 삭제 효과, Client별 시계 차이의 원인·영향, 같은 캐시에서도 남는 예측 지형 프레임 차이(C++ `RawTerrainStamp` 이후 영역 사이 난수 호출·재설정)의 생성 입력·순서. 완료 기준: 같은 조건 C++ 전체 LAN 전투 장면과의 대조 기록에서 위 차이가 원인별로 판정된다.
                         - [ ] i3a2d2b2b3c3b2b3b2b2b 항목 있는 저장 Deck의 일반 로드·전체 C++ LAN 전투 순서를 같은 조건으로 대조한다(현재 위치). 남은 것: 같은 조건 C++ 전체 LAN 전투 장면과 자연 저장 Deck·다른 공장/상태 조합.
+                          - 완료(E2194, 실제 Native 입력 자료): 기존 C++ 기록기의 검사 전용 열기로 실제 세 창505패킷·프레임/벽시각 비트를 수집했다. LoginBegin 송수신 전체 일치·시작/전투 seed0과 독립 x86의 비영 seed 해독을 확인했다. 같은 입력 JS 재생/전체 장면 판정은 남는다. [근거](docs/elecpj-cpp-native-wire-2194-20261213.md)
                           - 완료(E2193, 전체 대조의 자료 준비): 실제 C++ 세 Client의 전체 장면을 기존 Session 덤프의 검사 전용 MCP 연결로 수집했다. 후속7,240슬롯/Client·서버378개 지정 필드 일치·전체50바이트 차이/난수/시각과 자연 저장 Fort·976BYTE checkpoint를 보존했다. 자연 Deck 세 본문은00이며 같은 입력의 JS 전체 장면/항목 있는 자연 Deck을 대신하지 않는다. [근거](docs/elecpj-cpp-three-scene-capture-2193-20261213.md)
                           - 완료(E2065~E2075, 부분 대조): i3a2d2b2b3c3b2b3b2b2b1 단일 저장 항목352BYTE·난수·접근 순서(E2065) · i3a2d2b2b3c3b2b3b2b2b2 항등 변환표·두 저장 항목(E2066) · i3a2d2b2b3c3b2b3b2b2b3 실제 입력 TypeNames 여섯 변환표(E2068) · i3a2d2b2b3c3b2b3b2b2b4 빈 Factory 생산 재계산(E2069) · i3a2d2b2b3c3b2b3b2b2b5 실제 두 창 신전·작업장 Factory 재계산(E2071) · i3a2d2b2b3c3b2b3b2b2b6 비항등150↔153 TypeNames·Deck(E2073) · i3a2d2b2b3c3b2b3b2b2b7 지형 생성 사이 긴 난수 구간3,941·1,280건 무누락 관측(E2075). [단일](docs/elecpj-populated-deck-cpp-2065-20261212.md) · [변환표](docs/elecpj-converted-deck-cpp-2066-20261212.md) · [실제 Factory](docs/elecpj-factory-production-cpp-2071-20261212.md) · [비항등](docs/elecpj-swapped-deck-cpp-2073-20261212.md) · [난수 구간](docs/elecpj-terrain-complete-interval-2075-20261212.md)
                 - [ ] i3a3 실제 선출·원격 복원 — i3a1/2 뒤 세 Client의 전투 초기화 완료부터 복구/반납까지 확인한다. 초안은 extracted/lan-battle-reconnect-three-draft-1903.mjs이며 i3a1의 새 시간 소켓 검사를 보존해 합쳐야 한다. 아래 a~c로 나눴다(2026-12-11 정리).

@@ -1,0 +1,334 @@
+{
+  "kind": "Actual CPP three-window Native LAN packets; original ClientPacketRecord with diagnostic constructor Open only",
+  "host": "HJOW-Athlon",
+  "files": {
+    "host.dat": "8b3b400f7f37be00c619918764693adcd1c1430863ab8c72a536d8b3174ee08f",
+    "peer.dat": "d60b22e2e030c128aa062bc16be479a1bccdb53da7ba291e1adee4cc77f92eeb",
+    "remote.dat": "1b70365af5c264948b5dfc4c2d9c4b85e8f353a64c29d23472008b3b94a62c71"
+  },
+  "summaries": {
+    "host": {
+      "sha256": "8b3b400f7f37be00c619918764693adcd1c1430863ab8c72a536d8b3174ee08f",
+      "bytes": 25743,
+      "records": 275,
+      "counts": {
+        "send:27": 1,
+        "receive:27": 3,
+        "send:29": 3,
+        "send:67": 3,
+        "send:2b": 24,
+        "send:28": 3,
+        "send:81": 3,
+        "send:84": 6,
+        "send:2a": 9,
+        "send:32": 3,
+        "send:6e": 9,
+        "receive:29": 1,
+        "receive:67": 1,
+        "receive:2b": 9,
+        "receive:28": 1,
+        "receive:81": 1,
+        "receive:84": 3,
+        "receive:2a": 3,
+        "receive:32": 1,
+        "receive:6e": 3,
+        "send:72": 2,
+        "send:7a": 95,
+        "receive:05": 8,
+        "send:05": 8,
+        "send:64": 4,
+        "send:3f": 66,
+        "receive:64": 2
+      },
+      "begin": [
+        {
+          "offset": 1104,
+          "outgoing": true,
+          "frame": 1675,
+          "wallBits": "4686460113412417389",
+          "sender": 1,
+          "owner": 1,
+          "zoneAddress": "000100b80000",
+          "beginSeed": 0,
+          "battleSeed": 0,
+          "packet": "0129220001000000000100b800000000000000000000000000000000000000000000"
+        },
+        {
+          "offset": 3315,
+          "outgoing": false,
+          "frame": 1675,
+          "wallBits": "4686460113412417389",
+          "sender": 9,
+          "owner": 1,
+          "zoneAddress": "000100b80000",
+          "beginSeed": 0,
+          "battleSeed": 0,
+          "packet": "0129220001000000000100b800000000000000000000000000000000000000000000"
+        },
+        {
+          "offset": 6634,
+          "outgoing": true,
+          "frame": 1688,
+          "wallBits": "4686460132344633229",
+          "sender": 2,
+          "owner": 2,
+          "zoneAddress": "000100b80000",
+          "beginSeed": 0,
+          "battleSeed": 0,
+          "packet": "0129220002000000000100b800000000000000000000000000000000000000000000"
+        },
+        {
+          "offset": 11018,
+          "outgoing": true,
+          "frame": 1690,
+          "wallBits": "4686460134234418840",
+          "sender": 3,
+          "owner": 3,
+          "zoneAddress": "000100b80000",
+          "beginSeed": 0,
+          "battleSeed": 0,
+          "packet": "0129220003000000000100b800000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    "peer": {
+      "sha256": "d60b22e2e030c128aa062bc16be479a1bccdb53da7ba291e1adee4cc77f92eeb",
+      "bytes": 8583,
+      "records": 116,
+      "counts": {
+        "send:27": 1,
+        "receive:29": 1,
+        "receive:67": 1,
+        "receive:2b": 7,
+        "receive:72": 1,
+        "receive:28": 1,
+        "receive:81": 1,
+        "receive:84": 2,
+        "receive:2a": 3,
+        "receive:7a": 48,
+        "receive:32": 1,
+        "receive:6e": 4,
+        "send:05": 4,
+        "send:6e": 1,
+        "receive:05": 4,
+        "receive:64": 2,
+        "receive:3f": 33,
+        "send:64": 1
+      },
+      "begin": [
+        {
+          "offset": 552,
+          "outgoing": false,
+          "frame": 931,
+          "wallBits": "4686460132825669566",
+          "sender": 9,
+          "owner": 2,
+          "zoneAddress": "000100b80000",
+          "beginSeed": 0,
+          "battleSeed": 0,
+          "packet": "0129220002000000000100b800000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    "remote": {
+      "sha256": "1b70365af5c264948b5dfc4c2d9c4b85e8f353a64c29d23472008b3b94a62c71",
+      "bytes": 8526,
+      "records": 114,
+      "counts": {
+        "send:27": 1,
+        "receive:29": 1,
+        "receive:67": 1,
+        "receive:2b": 7,
+        "receive:72": 1,
+        "receive:28": 1,
+        "receive:81": 1,
+        "receive:84": 1,
+        "receive:2a": 3,
+        "receive:7a": 47,
+        "receive:32": 1,
+        "receive:6e": 4,
+        "send:6e": 1,
+        "send:05": 4,
+        "receive:64": 2,
+        "receive:3f": 33,
+        "receive:05": 4,
+        "send:64": 1
+      },
+      "begin": [
+        {
+          "offset": 556,
+          "outgoing": false,
+          "frame": 149,
+          "wallBits": "4686460134784174653",
+          "sender": 9,
+          "owner": 3,
+          "zoneAddress": "000100b80000",
+          "beginSeed": 0,
+          "battleSeed": 0,
+          "packet": "0129220003000000000100b800000000000000000000000000000000000000000000"
+        }
+      ]
+    }
+  },
+  "captureResult": {
+    "passed": true,
+    "exeSha256": "67830266208844f153c86932efce8543210f0bed27afa8162f7d6b7cc9af984b",
+    "ports": [
+      62216,
+      62217,
+      62218,
+      62219
+    ],
+    "clients": [
+      {
+        "role": "host",
+        "begin": {
+          "sha256": "746ccfcc0190874633a02e52a3fdc11e18cdf6e7bdde73b42a06bad208a4f3e1",
+          "bytes": 972725,
+          "slots": 6037,
+          "pool": [
+            "32768",
+            "50",
+            "26731",
+            "15002",
+            "17",
+            "6019",
+            "87d7b5422c921767"
+          ],
+          "frame": [
+            "1687",
+            "4686460130935883956"
+          ],
+          "random": [
+            "3777589484",
+            "642402460"
+          ]
+        },
+        "settled": {
+          "sha256": "904140eb25a02e23c967f761b30309e389c342ef032822ba0a6ba74d3a45b74a",
+          "bytes": 1309393,
+          "slots": 8141,
+          "pool": [
+            "32768",
+            "50",
+            "24627",
+            "15342",
+            "130",
+            "7670",
+            "ca07477490901cd4"
+          ],
+          "frame": [
+            "1805",
+            "4686460212815140487"
+          ],
+          "random": [
+            "2791369968",
+            "3528908509"
+          ]
+        }
+      },
+      {
+        "role": "peer",
+        "begin": {
+          "sha256": "aae57b307655d3b06f33c0bb846fcd6904fd06dad6c00efa778b7194272d0338",
+          "bytes": 1238883,
+          "slots": 7700,
+          "pool": [
+            "32768",
+            "50",
+            "25074",
+            "15000",
+            "25",
+            "7670",
+            "2a85e08de5d2a8d1"
+          ],
+          "frame": [
+            "948",
+            "4686460154609743692"
+          ],
+          "random": [
+            "3117196271",
+            "2312789895"
+          ]
+        },
+        "settled": {
+          "sha256": "b54ecb48e791d66406c91c02bc936afd32b44942d41b817b9bfd54b1ddba6216",
+          "bytes": 1309357,
+          "slots": 8141,
+          "pool": [
+            "32768",
+            "50",
+            "24969",
+            "15000",
+            "130",
+            "7670",
+            "8c70f8a81ea8e416"
+          ],
+          "frame": [
+            "1075",
+            "4686460239065980600"
+          ],
+          "random": [
+            "4100350496",
+            "2264195607"
+          ]
+        }
+      },
+      {
+        "role": "remote",
+        "begin": {
+          "sha256": "0d89f85865e9ed746ae366e82921619ef83bb888379cf76c3d56bc88690ed006",
+          "bytes": 1309315,
+          "slots": 8141,
+          "pool": [
+            "32768",
+            "50",
+            "24969",
+            "15000",
+            "130",
+            "7670",
+            "aeff6ceb82802cc5"
+          ],
+          "frame": [
+            "190",
+            "4686460168972114330"
+          ],
+          "random": [
+            "1713848067",
+            "2969502290"
+          ]
+        },
+        "settled": {
+          "sha256": "c23bd9e8801420bb3612cc7aff76efe825600b5874c0ecffdcd080ca1636578e",
+          "bytes": 1309357,
+          "slots": 8141,
+          "pool": [
+            "32768",
+            "50",
+            "24969",
+            "15000",
+            "130",
+            "7670",
+            "36a9afbd21aecb00"
+          ],
+          "frame": [
+            "342",
+            "4686460266381972603"
+          ],
+          "random": [
+            "1001451931",
+            "2370532954"
+          ]
+        }
+      }
+    ],
+    "exitCodes": {
+      "host": 0,
+      "peer": 0,
+      "remote": 0
+    }
+  },
+  "generatedRecordSha256": "d436f1540c873a9d855ea9c75fc71ded299ee479588248f747226a8b73dde133",
+  "cppRecordSourceSha256": "b801ccdd8ea31992cac4a38a27f9e47dd253366b106add316a073b8d5237ffcc",
+  "librarySha256": "32c4353227cb9c612dd9be2194825d71bf3bce37dbf05070c22a8e14739c318d"
+}
