@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { CrtRandom, GameRandom } from '../../webpj/www/core/random.js';
+import { threeTerrainReseedInput } from '../tools/three-terrain-reseed-input.mjs';
 
 test('여섯 실제 Client의 Fort 재시드와 두 난수 호출이 첫 지형 캐시에 이어진다', () => {
     // 두 실제 실행은 서로 다른 맵과 시간으로 따로 확인한다.
@@ -38,4 +39,10 @@ test('여섯 실제 Client의 Fort 재시드와 두 난수 호출이 첫 지형 
             assert.equal(random.state, after.crtRandom); assert.deepEqual(variants, after.variants); assert.deepEqual(variants, client.finalTerrain.variants);
         }
     }
+});
+
+test('실제 C++ 재시드·두 난수 호출·99캐시는 여섯 실제 관측과 같다', () => {
+    const expected = threeTerrainReseedInput().map(row => [row.sample, row.owner, row.seed, row.gameSeed, row.before.crtRandom, row.calls[0].result, row.calls[0].after, row.calls[1].result, row.calls[1].after, row.after.crtRandom, ...row.after.variants].join('\t'));
+    const cpp = fs.readFileSync(new URL('./fixtures/three-terrain-reseed-cpp-e2036.tsv', import.meta.url), 'utf8').trim().split(/\r?\n/u);
+    assert.equal(expected.length, 6); assert.deepEqual(cpp, expected);
 });
