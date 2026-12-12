@@ -8,7 +8,7 @@ for (const [index, filename] of process.argv.slice(2).entries()) {
     // 각 Client의 실제 전투 단계 Deck 선택만 출력한다.
     for (const [client, value] of sample.clients.entries()) {
         const deck = value.deckSelections.find((entry) => entry.phase === 14);
-        if (!deck || deck.bytes !== '01990101ff' || deck.conversion || !deck.beforeRefresh || !deck.afterRefresh) throw new Error('항목 있는 실제 Deck 관측 누락');
-        console.log([`sample${index + 1}`, client + 1, deck.slot, deck.gameRandom, deck.bytes].join('\t'));
+        if (!deck || !['01990101ff', '02990101ff850201ff'].includes(deck.bytes) || !deck.beforeRefresh || !deck.afterRefresh || (deck.conversion && deck.conversion.length !== 510)) throw new Error('항목 있는 실제 Deck 관측 누락');
+        console.log([`sample${index + 1}`, client + 1, deck.slot, deck.gameRandom, deck.bytes, deck.conversion ?? '-'].join('\t'));
     }
 }

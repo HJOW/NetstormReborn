@@ -13,6 +13,7 @@ import { createElectronPlatform } from '../src/platform/game-platform.js';
 import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
 import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
 import { RawTerrainStamp } from '../../webpj/www/core/raw-terrain-stamp.js'; // 실제 첫 프레임의 장기 캐시 생성 전후만 관측한다.
+import { nameHash } from '../../webpj/www/assets/type-flags.js'; // 시험 Fort의 TypeNames는 현재 실제 TYPE 이름 해시로 작성한다.
 import { RawNormalTerrainWorldBinding } from '../../webpj/www/core/raw-normal-terrain-world-binding.js'; // 실제 지형 상위 호출의 수명만 관측한다.
 import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-storage.js'; // 실제 선택된 Fort Deck 입력을 관찰한다.
 import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conversion-storage.js'; // 저장 Deck이 실제로 사용한 변환표만 관측한다.
@@ -38,6 +39,22 @@ import { lobbyPeerText } from '../src/network/lan-lobby-wire.js'; // 실제 제�
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { RootSocketDevice } = require('../main/root-socket-device.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node MessageChannel 사건의 data만 Electron과 같은 외형으로 전달한다.
 function mainPort(port, observe = null) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => { observe?.(data); fn({ data }); } : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => { const wrapped = listeners.get(fn); if (wrapped) { port.off(name, wrapped); listeners.delete(fn); } }, start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
+// 격리된 시험 Fort의 TypeNames와 Deck 두 섹션만 교체하고 나머지 바이트를 보존한다.
+function makeConvertedDeckFort(original, types) {
+    if (original[0] !== 0x46 || types.length < 154 || types.length > 255) throw new Error('시험 Fort 또는 TYPE 입력 오류');
+    const names = Buffer.alloc(1 + 4 * types.length); names[0] = types.length;
+    // 각 저장 인덱스에 실제 현재 TYPE 이름 해시를 쓴다.
+    for (let index = 0; index < types.length; index++) names.writeUInt32LE(nameHash(types[index]), 1 + index * 4);
+    const deck = Buffer.from([2, 153, 1, 1, 255, 133, 2, 1, 255]), parts = [original.subarray(0, 2)]; let at = 2;
+    // 원본 35섹션의 길이를 검증하고 선택된 두 본문만 바꾼다.
+    for (let index = 0; index < 35; index++) {
+        if (at + 2 > original.length) throw new Error('시험 Fort 섹션 길이 부족');
+        const length = original.readUInt16LE(at); if (length < 2 || at + length > original.length) throw new Error('시험 Fort 섹션 범위 오류');
+        const body = index === 7 ? names : index === 11 ? deck : original.subarray(at + 2, at + length), prefix = Buffer.alloc(2);
+        prefix.writeUInt16LE(body.length + 2); parts.push(prefix, body); at += length;
+    }
+    parts.push(original.subarray(at)); return Buffer.concat(parts);
+}
 // 빈 구성도 실제 검증 관리자를 거치며 guest 실행은 선택하지 않는다.
 function manager(t, app) { const values = new Map(), store = new ModStore({ storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) }, validatePackage: text => readModPackage(text, { parse }), }), owner = new ModManager({ store, host: new ModGameHost(app), source: app._modTimeSource, createWorker: () => assert.fail('대기 고정 중 guest 실행') }); t.after(() => owner.dispose()); return owner; }
 // 실제 복구 거래 장치를 주입한 제품 장면이다. Native 파일 경로는 같은 사용자 저장 장치 경로를 쓴다. reader는 장면 조립 뒤에 연결한다.
@@ -207,6 +224,25 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
         t.after(() => { RawTerrainStamp.prototype.frameAt = original; if (traceBattle) RawNormalTerrainWorldBinding.prototype.generateOriginal = originalGenerate; });
     }
     const [host, peer, remote] = scenes;
+    if (process.env.NETSTORM_THREE_CONVERTED_DECK === '1') {
+        // 각 격리 사용자 파일의 실제 로그인 Fort 재적재 직전에만 시험 TypeNames/Deck을 기록한다.
+        for (const side of scenes) {
+            const original = side.device.file.bind(side.device); let installed = false;
+            side.device.file = (request) => {
+                let loginReload = false;
+                if (!installed && ['read', 'tryRead'].includes(request.op) && /default\.fort$/iu.test(request.path)) {
+                    const limit = Error.stackTraceLimit; try { Error.stackTraceLimit = 40; loginReload = String(new Error().stack).includes('loadCurrentFort'); } finally { Error.stackTraceLimit = limit; }
+                }
+                if (loginReload) {
+                    const bytes = original(request), types = side.app._surfaceStorage.types;
+                    if (!(bytes instanceof Uint8Array)) throw new Error('실제 LocalFort 시험 사본 누락');
+                    original({ op: 'writeAtomic', path: request.path, bytes: makeConvertedDeckFort(Buffer.from(bytes), types.map(type => type.name)) }); installed = true;
+                }
+                return original(request);
+            };
+            t.after(() => { delete side.device.file; });
+        }
+    }
     // 두 Client가 실제 일반 Fort 상태에 들어간 뒤 같은 대기실을 연다.
     for (const s of scenes) {
         s.app._state = AppState.MAIN_MENU;
@@ -218,6 +254,11 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
             // 시험 사용자 Fort에 제품 설정의 무료 기술을 부여하고 실제 전체 저장 경로로 Deck을 기록한다.
             s.app._gameData.setInt('getTeleportTechFree', 1);
             s.network.saveCurrentFort(false);
+            if (process.env.NETSTORM_THREE_DECK_INSPECT === '1') {
+                // 같은 격리 작업 루트의 실제 저장 파일과 현재 섹션 크기만 관측한다.
+                const slot = s.app._clientGameplay.player.templateOwner, template = s.app._clientTemplates.template(slot);
+                console.info('저장 덱 검사 입력', JSON.stringify({ current: s.app._clientFort.current(), slot, name: template?.name, sections: template?.sections?.map(value => value.length), files: fs.readdirSync(s.workRoot, { recursive: true }) }));
+            }
         }
         let lobbyPort, gamePort; // 실제 listener끼리 포트가 겹치지 않도록 선택한다.
         do { lobbyPort = await chooseLobbyPort(); } while (usedPorts.has(lobbyPort));
@@ -318,10 +359,15 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
             // 세 실제 전투가 각자 저장한 한 항목을 읽고 같은 내용물을 재계산 뒤 유지했는지 확인한다.
             for (const [index, side] of scenes.entries()) {
                 const deck = side.deckSelections?.find(value => value.phase === 14);
-                assert.ok(deck, '실제 전투 Deck 관측 누락'); assert.equal(deck.slot, index + 1); assert.equal(deck.bytes, '01990101ff'); assert.equal(deck.conversion, undefined);
-                assert.deepEqual(deck.accesses.map(value => [value.before, value.after]), [[0, 0], [0, 1], [1, 5]]);
-                assert.equal(deck.beforeRefresh, deck.afterRefresh); assert.equal(deck.beforeRefreshRandom, deck.afterRefreshRandom);
-                const bytes = Buffer.from(deck.beforeRefresh, 'hex'); assert.equal(bytes.length, 352); assert.equal(bytes.readUInt32LE(332), 1); assert.deepEqual([...bytes.subarray(0, 4)], [153, 1, 1, 255]);
+                assert.ok(deck, '실제 전투 Deck 관측 누락'); assert.equal(deck.slot, index + 1);
+                if (process.env.NETSTORM_THREE_CONVERTED_DECK === '1') {
+                    assert.equal(deck.bytes, '02990101ff850201ff'); assert.ok(deck.conversion); assert.deepEqual(deck.accesses.map(value => [value.before, value.after]), [[0, 0], [0, 1], [1, 5], [5, 9]]);
+                    const bytes = Buffer.from(deck.beforeRefresh, 'hex'); assert.equal(bytes.readUInt32LE(332), 2); assert.deepEqual([...bytes.subarray(0, 10)], [153, 1, 1, 255, 0, 133, 2, 1, 255, 0]);
+                } else {
+                    assert.equal(deck.bytes, '01990101ff'); assert.equal(deck.conversion, undefined); assert.deepEqual(deck.accesses.map(value => [value.before, value.after]), [[0, 0], [0, 1], [1, 5]]);
+                    assert.equal(deck.beforeRefresh, deck.afterRefresh); const bytes = Buffer.from(deck.beforeRefresh, 'hex'); assert.equal(bytes.length, 352); assert.equal(bytes.readUInt32LE(332), 1); assert.deepEqual([...bytes.subarray(0, 4)], [153, 1, 1, 255]);
+                }
+                assert.equal(deck.beforeRefreshRandom, deck.afterRefreshRandom);
             }
         }
         // 명시 관측 요청에서만 세 실제 풀과 현재 난수·시각을 읽고 새 압축 파일에 보존한다.

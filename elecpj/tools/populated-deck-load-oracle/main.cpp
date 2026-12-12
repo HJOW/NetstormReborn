@@ -32,16 +32,20 @@ unsigned digit(char value) {
 // 실제 관측 입력마다 독립 Deck·난수·스트림을 구성한다.
 int main() {
     try {
-        std::string sample, encoded; unsigned client{}, slot{}; std::uint32_t state{};
+        std::string sample, encoded, encodedConversion; unsigned client{}, slot{}; std::uint32_t state{};
         // 입력된 각 Client의 저장 바이트와 직전 난수만 사용한다.
-        while (std::cin >> sample >> client >> slot >> state >> encoded) {
-            if (slot < 1 || slot > 8 || encoded.size() != 10) throw std::runtime_error("관측 Deck 입력 크기 오류");
-            std::array<std::uint8_t, 5> buffer{};
-            // 관측된 다섯 저장 바이트를 그대로 복원한다.
+        while (std::cin >> sample >> client >> slot >> state >> encoded >> encodedConversion) {
+            if (slot < 1 || slot > 8 || encoded.size() < 2 || encoded.size() % 2 != 0) throw std::runtime_error("관측 Deck 입력 크기 오류");
+            std::vector<std::uint8_t> buffer(encoded.size() / 2);
+            // 관측된 저장 바이트를 그대로 복원한다.
             for (std::size_t index = 0; index < buffer.size(); ++index) buffer[index] = static_cast<std::uint8_t>(digit(encoded[index * 2]) * 16 + digit(encoded[index * 2 + 1]));
-            if (buffer[0] != 1) throw std::runtime_error("관측 Deck 항목 수 오류");
+            if (buffer.size() != 1 + std::size_t(buffer[0]) * 4) throw std::runtime_error("관측 Deck 항목 수 오류");
+            std::array<std::uint8_t, 255> table{}; const bool hasConversion = encodedConversion != "-";
+            if (hasConversion && encodedConversion.size() != table.size() * 2) throw std::runtime_error("관측 변환표 입력 크기 오류");
+            // 관측된 실제 변환표만 독립 변환 장치의 입력으로 복사한다.
+            if (hasConversion) for (std::size_t index = 0; index < table.size(); ++index) table[index] = static_cast<std::uint8_t>(digit(encodedConversion[index * 2]) * 16 + digit(encodedConversion[index * 2 + 1]));
             std::array<std::uint8_t, 16> fields{}; std::array<std::uint8_t, o::kProductionDeckBytes> deck{};
-            put(fields, 0, 1); put(fields, 8, 5); put(fields, 12, 5);
+            put(fields, 0, 1); put(fields, 8, static_cast<std::uint32_t>(buffer.size())); put(fields, 12, static_cast<std::uint32_t>(buffer.size()));
             std::uint32_t depth{}, conversion{}, full{}; o::GameRandom random(state); std::vector<std::uint32_t> accesses;
             o::FortDeckLoadHooks hooks;
             hooks.manager = [slot](auto value) { if (value != static_cast<int>(slot)) throw std::runtime_error("slot"); return 1U; };
@@ -54,7 +58,9 @@ int main() {
                 memory.buffer = [&](auto address) -> std::span<std::uint8_t> { if (address != 1) throw std::runtime_error("buffer"); return buffer; };
                 const auto before = read(fields, 4); operation(fields, memory); accesses.push_back(before); accesses.push_back(read(fields, 4));
             };
-            hooks.prepareTypeNames = [](auto) {}; // 이 실제 관측의 Deck 읽기에는 변환표가 선택되지 않았다.
+            hooks.prepareTypeNames = [&](auto selected) { if (selected != static_cast<int>(slot)) throw std::runtime_error("TypeNames slot"); if (hasConversion) conversion = 1; };
+            hooks.conversionBuffer = [&](auto token) -> std::span<const std::uint8_t> { if (token != 1 || !hasConversion) throw std::runtime_error("변환표 token"); return table; };
+            hooks.releaseConversion = [&](auto token) { if (token != 1 || !hasConversion) throw std::runtime_error("변환표 해제"); };
             hooks.append = [&](auto token, auto type, auto chance, auto power, auto remaining) {
                 if (token != 1) throw std::runtime_error("append"); o::AppendRestoredDeckEntry(deck, type, chance, power, remaining, {});
             };

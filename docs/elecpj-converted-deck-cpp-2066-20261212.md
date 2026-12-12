@@ -1,0 +1,10 @@
+# 실제 세 Client의 변환표·두 항목 Deck 부분 대조 (E2066)
+
+EL-9e3c1i3a2d2b의 선행 단위다. E2065의 한 항목 외에 변환표와 두 저장 항목이 있는 경우를 확인했다. 제품의 무료 기술 설정과 실제 저장으로 만든 격리 시험 Fort에서, 로그인 `loadCurrentFort`의 실제 파일 읽기 직전에 시험 코드가 `TypeNames`와 `Deck` 섹션만 바꿨다. 나머지 섹션과 원본 게임 파일은 변경하지 않았다. 한 프로세스의 Native Client 세 개가 실제 로컬 TCP 대기실과 전투에 들어갔으며, 별도 게임 창을 띄우지 않았다. 이 Fort는 시험이 구성한 입력이지 자연 플레이에서 얻은 저장본이 아니다.
+
+Node 26과 22 각각 세 Client의 관측은 저장 Deck `02 99 01 01 ff 85 02 01 ff`, 실제 255바이트 TypeNames 변환표, 슬롯 1/2/3, 스트림 위치 `0→0`, `0→1`, `1→5`, `5→9`다. 이 입력에서 사용된 TYPE153과 TYPE133의 변환은 같은 번호로 돌아가는 항등 변환이다. 같은 바이트·실제로 관측한 변환표·Open 직전 난수를 독립 C++ `LoadFortDeck`·`OpenRestoredDeck`·`AppendRestoredDeckEntry`에 전달하자 여섯 입력의 생산 재계산 전 Deck 352바이트, 난수, 스트림 접근 및 종료 깊이가 일치했다. C++ 관측기는 변환표를 관측값으로 주입하며 TypeNames 생성과 생산 재계산은 실행하지 않는다. 실제 Electron의 첫 재계산에서는 바이트 7이 1→255, 항목 수가 2→1, 합계가 3→1로 바뀌었고 게임 난수는 유지됐다. 이 관측을 C++ 재계산의 일치로 해석하지 않는다.
+
+- 세 Client 실소켓 시험 Node26·22 각 1/1, 최종 시험 코드 Node26 변환 입력 1/1·기본 입력 1/1 통과. 두 고정 관측 비교는 Node26·22 각 2/2 통과. Electron lint·대응표·경계 통과. 확장된 C++ 관측기로 기존 E2065 여섯 결과도 재생하여 그대로 일치했다.
+- [Electron 관측](../elecpj/tests/fixtures/converted-deck-load-e2066.json) · [C++ 결과](../elecpj/tests/fixtures/converted-deck-load-cpp-e2066.tsv) · [비교 검사](../elecpj/tests/converted-deck-load-cpp.test.mjs). 원시 관측은 `extracted/e2066-converted26f.json.gz`, `extracted/e2066-converted22.json.gz`다.
+- 초기 두 항목만으로 TypeNames를 작성한 시도는 기존 Objects에도 같은 변환표가 쓰여 원본 스트림 진단 744로 실패했다. 전체 현재 TYPE 이름 해시를 보존한 입력은 통과했다. 이후 두 TYPE 해시를 교환한 실험은 다른 Fort 객체의 뜻도 함께 바꾸어 전투 HUD 생성에서 실패했으므로 결과로 채택하지 않았다. 실제 사용되는 비항등 변환과 C++ TypeNames 생성·생산 재계산, C++ 전체 LAN 장면 및 Client 간 차이 원인은 후속이다.
+- 재생: `cmake --build extracted/populated-deck-load-oracle --config Release`, `node elecpj/tools/populated-deck-load-input.mjs extracted/e2066-converted26f.json.gz extracted/e2066-converted22.json.gz | extracted/populated-deck-load-oracle/Release/populated-deck-load-oracle.exe`. 실소켓 관측은 `NETSTORM_THREE_POPULATED_DECK=1`, `NETSTORM_THREE_CONVERTED_DECK=1`, `NETSTORM_THREE_DECK_TRACE=1`, `NETSTORM_THREE_INITIAL_CAPTURE=<경로>`를 지정하고 `lan-battle-reconnect.test.mjs`의 세 Client 초기 전투를 실행한다.
