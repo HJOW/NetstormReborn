@@ -74,12 +74,17 @@ function threeTerrainCallers() { return String(new Error().stack).split('\n').sl
 // 원래 난수 함수를 그대로 실행하면서 각 객체의 최근 재시드와 이후 호출만 관찰한다.
 function traceThreeTerrainRandom(t, scenes, scope) {
     const crtRecords = new WeakMap(), gameRecords = new WeakMap(), crtSet = CrtRandom.prototype.setState, gameSet = GameRandom.prototype.setState, gameNext = GameRandom.prototype.next;
+    const traceIntervals = process.env.NETSTORM_THREE_BATTLE_TERRAIN_TRACE === '1', intervals = new WeakMap();
+    // 지형 생성 사이의 실제 호출을 객체별로 제한된 순서에 보존한다.
+    const recordInterval = (random, event) => { const interval = intervals.get(random); if (!interval) return; interval.count++; if (interval.events.length < 128) interval.events.push(event); else interval.dropped++; };
+    scope.finishGeneration = random => { if (traceIntervals) intervals.set(random, { count: 0, dropped: 0, events: [] }); };
     CrtRandom.prototype.setState = function (value) {
         const beforeWall = Date.now(), callers = threeTerrainCallers(), result = crtSet.call(this, value);
         crtRecords.set(this, { value, beforeWall, afterWall: Date.now(), initialize: callers.some(name => name.includes('GameRandomSeed.initialize')), reseed: callers.some(name => name.includes('GameRandomSeed.reseed')), callers }); return result;
     };
     GameRandom.prototype.setState = function (value) {
-        const callers = threeTerrainCallers(), result = gameSet.call(this, value);
+        const before = this.state, callers = threeTerrainCallers(), result = gameSet.call(this, value);
+        if (traceIntervals && !scope.current) recordInterval(this, { type: 'set', before, value, after: this.state, callers });
         gameRecords.set(this, { value: this.state, initialize: callers.some(name => name.includes('GameRandomSeed.initialize')), callers, calls: [], count: 0 }); return result;
     };
     GameRandom.prototype.next = function (limit) {
@@ -87,10 +92,11 @@ function traceThreeTerrainRandom(t, scenes, scope) {
         if (generation) {
             const side = scenes.find(item => item.app._clientRandom.game === this);
             if (side && generation.side && generation.side !== side) throw new Error('한 지형 생성에서 다른 Client 난수 사용');
-            if (side && !generation.side) { generation.side = side; generation.appState = side.app.state; generation.phase = side.app._clientLocal.state().phase[0]; generation.initial = observeThreeTerrain(side); }
+            if (side && !generation.side) { generation.side = side; generation.appState = side.app.state; generation.phase = side.app._clientLocal.state().phase[0]; generation.initial = observeThreeTerrain(side); const interval = intervals.get(this); if (interval) generation.interval = { count: interval.count, dropped: interval.dropped, events: interval.events.map(event => ({ ...event })) }; }
             if (side) generation.randomCalls++;
         }
         const result = gameNext.call(this, limit), record = gameRecords.get(this);
+        if (traceIntervals && !generation && intervals.has(this)) recordInterval(this, { type: 'next', before, limit, result, after: this.state, callers: threeTerrainCallers() });
         if (record) { record.count++; if (record.calls.length < 64) record.calls.push({ before, limit, result, after: this.state, callers: threeTerrainCallers() }); }
         return result;
     };
@@ -148,7 +154,7 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
                 finally {
                     generationScope.current = previous;
                     const side = generation.side, { side: unused, ...record } = generation; void unused;
-                    if (side) (side.terrainGenerations ??= []).push({ ...record, final: observeThreeTerrain(side) });
+                    if (side) { (side.terrainGenerations ??= []).push({ ...record, final: observeThreeTerrain(side) }); generationScope.finishGeneration?.(side.app._clientRandom.game); }
                     else generationScope.unassigned.push(record);
                 }
             };
