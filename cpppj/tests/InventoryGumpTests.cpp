@@ -74,11 +74,11 @@ struct InventoryScene {
         }
     }
 };
-// 전체 원본170행을 재생해 모든 바이트와 외부 호출·순서·반환을 비교한다.
-TEST_CASE(InventoryGump_Native170) {
+// 지정한 독립 원본 자료의 전체 바이트와 외부 호출·순서·반환을 비교한다.
+void VerifyInventoryRows(const char* fixture,std::size_t expectedCount) {
     std::size_t count{};
     // 각 행은 독립 입력이며 같은 행 안의 생성/부착은 하나의 실제 등록표를 공유한다.
-    for (const auto& row:LoadFixture(NETSTORM_INVENTORY_GRID_FIXTURE).rows) {
+    for (const auto& row:LoadFixture(fixture).rows) {
         CHECK(row.size()==6);InventoryScene s;InventoryGump inventory(s.create,s.factory,s.pool,s.finder,{s.point,s.cursor},s.hooks);std::string result="-",node;
         if (row[0]=="Grid") { const auto args=Inputs(row[1]);result=std::to_string(inventory.ConstructGrid(kNode,std::bit_cast<std::int32_t>(args[0]),std::bit_cast<std::int32_t>(args[1]),args[2])); }
         else if (row[0]=="Item") {
@@ -110,8 +110,13 @@ TEST_CASE(InventoryGump_Native170) {
         }
         CHECK(result==row[2]);CHECK(node==row[3]);CHECK(itemText==row[4]);CHECK(actualTrace==nativeTrace);++count;
     }
-    CHECK(count==170);
+    CHECK(count==expectedCount);
 }
+
+// 기존 원본170행의 생성·부착·사건 경계를 유지한다.
+TEST_CASE(InventoryGump_Native170) { VerifyInventoryRows(NETSTORM_INVENTORY_GRID_FIXTURE,170); }
+// 화면7종·다리4설정·유닛6종 개수와 고정 다리 격자를 원본196행 전체와 비교한다.
+TEST_CASE(InventoryGump_DeckColumnsNative196) { VerifyInventoryRows(NETSTORM_INVENTORY_DECK_COLUMNS_FIXTURE,196); }
 
 // 같은 실제 등록표/트리에 격자와 항목을 두 번 부착하고 이전 자식의 지연 삭제까지 검사한다.
 TEST_CASE(InventoryGump_SharedTreeRebuildAndLifetime) {

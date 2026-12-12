@@ -1,0 +1,2960 @@
+{
+  "host": "HJOW-Athlon",
+  "date": "2026-12-12",
+  "unit": 1464,
+  "rows": 196,
+  "cases": [
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 2,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        56.33333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 2,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        56.33333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 2,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        56.33333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 2,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        28.16666603088379
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 2,
+      "count": 24,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        28.16666603088379
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 2,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        14.083333015441895
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 2,
+      "count": 2,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 4,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        50.33333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 4,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        50.33333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 4,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        50.33333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 4,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        25.16666603088379
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 4,
+      "count": 24,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        25.16666603088379
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 4,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        12.583333015441895
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 4,
+      "count": 4,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 6,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        44.33333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 6,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        44.33333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        44.33333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 6,
+      "count": 12,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        44.33333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 6,
+      "count": 24,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        22.16666603088379
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 6,
+      "count": 48,
+      "kind": "unit",
+      "columns": 3,
+      "cell": [
+        26.66666603088379,
+        16.625
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 8,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        38.33333206176758
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 8,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        38.33333206176758
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 8,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        38.33333206176758
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 8,
+      "count": 12,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        38.33333206176758
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 8,
+      "count": 24,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        19.16666603088379
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 8,
+      "count": 48,
+      "kind": "unit",
+      "columns": 3,
+      "cell": [
+        26.66666603088379,
+        14.375
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        640,
+        480
+      ],
+      "slots": 8,
+      "count": 8,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 2,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        76.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 2,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        76.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 2,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        76.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 2,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        38.16666793823242
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 2,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        19.08333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 2,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        19.08333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 2,
+      "count": 2,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 4,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        70.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 4,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        70.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 4,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        70.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 4,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        35.16666793823242
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 4,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        17.58333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 4,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        17.58333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 4,
+      "count": 4,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 6,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        64.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 6,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        64.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        64.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 6,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        32.16666793823242
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 6,
+      "count": 24,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        32.16666793823242
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 6,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        16.08333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 8,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        58.33333206176758
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 8,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        58.33333206176758
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 8,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        58.33333206176758
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 8,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        29.16666603088379
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 8,
+      "count": 24,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        29.16666603088379
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 8,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        14.583333015441895
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "slots": 8,
+      "count": 8,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 2,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        96.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 2,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        96.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 2,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        96.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 2,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        48.16666793823242
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 2,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        24.08333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 2,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        12.041666984558105
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 2,
+      "count": 2,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 4,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        90.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 4,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        90.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 4,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        90.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 4,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        45.16666793823242
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 4,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        22.58333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 4,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        22.58333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 4,
+      "count": 4,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 6,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        84.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 6,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        84.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        84.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 6,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        42.16666793823242
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 6,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        21.08333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 6,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        21.08333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 8,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        78.33333587646484
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 8,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        78.33333587646484
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 8,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        78.33333587646484
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 8,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        39.16666793823242
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 8,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        19.58333396911621
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 8,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        19.58333396911621
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        720
+      ],
+      "slots": 8,
+      "count": 8,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 2,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        104.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 2,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        104.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 2,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        104.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 2,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        52.16666793823242
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 2,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        26.08333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 2,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        13.041666984558105
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 2,
+      "count": 2,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 4,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        98.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 4,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        98.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 4,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        98.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 4,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        49.16666793823242
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 4,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        24.58333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 4,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        12.291666984558105
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 4,
+      "count": 4,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 6,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        92.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 6,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        92.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        92.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 6,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        46.16666793823242
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 6,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        23.08333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 6,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        23.08333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 8,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        86.33333587646484
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 8,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        86.33333587646484
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 8,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        86.33333587646484
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 8,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        43.16666793823242
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 8,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        21.58333396911621
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 8,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        21.58333396911621
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "slots": 8,
+      "count": 8,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 2,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        109.66666412353516
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 2,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        109.66666412353516
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 2,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        109.66666412353516
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 2,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        54.83333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 2,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        27.41666603088379
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 2,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        13.708333015441895
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 2,
+      "count": 2,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 4,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        103.66666412353516
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 4,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        103.66666412353516
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 4,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        103.66666412353516
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 4,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        51.83333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 4,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        25.91666603088379
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 4,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        12.958333015441895
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 4,
+      "count": 4,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 6,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        97.66666412353516
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 6,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        97.66666412353516
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        97.66666412353516
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 6,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        48.83333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 6,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        24.41666603088379
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 6,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        12.208333015441895
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 8,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        91.66666412353516
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 8,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        91.66666412353516
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 8,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        91.66666412353516
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 8,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        45.83333206176758
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 8,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        22.91666603088379
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 8,
+      "count": 48,
+      "kind": "unit",
+      "columns": 2,
+      "cell": [
+        40.0,
+        22.91666603088379
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        800
+      ],
+      "slots": 8,
+      "count": 8,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 2,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        136.3333282470703
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 2,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        136.3333282470703
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 2,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        136.3333282470703
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 2,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        68.16666412353516
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 2,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        34.08333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 2,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        17.04166603088379
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 2,
+      "count": 2,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 4,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        130.3333282470703
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 4,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        130.3333282470703
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 4,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        130.3333282470703
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 4,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        65.16666412353516
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 4,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        32.58333206176758
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 4,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        16.29166603088379
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 4,
+      "count": 4,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 6,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        124.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 6,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        124.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        124.33333587646484
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 6,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        62.16666793823242
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 6,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        31.08333396911621
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 6,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        15.541666984558105
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 8,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        118.33333587646484
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 8,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        118.33333587646484
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 8,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        118.33333587646484
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 8,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        59.16666793823242
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 8,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        29.58333396911621
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 8,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        14.791666984558105
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        960
+      ],
+      "slots": 8,
+      "count": 8,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 2,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        147.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 2,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        147.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 2,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        147.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 2,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        73.5
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 2,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        36.75
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 2,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        18.375
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 2,
+      "count": 2,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 4,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        141.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 4,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        141.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 4,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        141.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 4,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        70.5
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 4,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        35.25
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 4,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        17.625
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 4,
+      "count": 4,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 6,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        135.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 6,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        135.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        135.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 6,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        67.5
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 6,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        33.75
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 6,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        16.875
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 6,
+      "count": 6,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": true
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 8,
+      "count": 0,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        129.0
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 8,
+      "count": 1,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        129.0
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 8,
+      "count": 6,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        129.0
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 8,
+      "count": 12,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        64.5
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 8,
+      "count": 24,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        32.25
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 8,
+      "count": 48,
+      "kind": "unit",
+      "columns": 1,
+      "cell": [
+        80.0,
+        16.125
+      ],
+      "uiSelectable": false
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "slots": 8,
+      "count": 8,
+      "kind": "bridge",
+      "columns": 2,
+      "cell": [
+        40.0,
+        36.0
+      ],
+      "uiSelectable": false
+    }
+  ],
+  "sha256": {
+    "tools/decomp_deck_columns.py": "757b6fcffd93866b2ed642884092e3363e7d2e89c0e131e9c7246de808dbfdf8",
+    "tools/decomp_inventory_grid.py": "2ed6d9f5463e698a545c2e38032aa9fb144070753092a1a95064fb10f4a0ad40",
+    "originals/Netstorm.exe": "a305414cfe0b94494bb32fef2b359e920e9daba225e0821b76aea1f9f8e7d236",
+    "extracted/refined/originals/functions.tsv": "3ea34d7cd978aaa5c141a629264fea5e8b2f78c4e6b0b4e4633f982a2583f658",
+    "cpppj/tests/fixtures/inventory-deck-columns-1464-x86.tsv": "4dcdcf6f1dad42eb6cdf7fc08c29fac9309377294b81e8bf13e206bdc8b548b1"
+  },
+  "limits": [
+    "실제 격자 계산·항목 생성 명령 관측이다. 목록 조회·기본 부착·최종 자식 부착은 기존 명시 경계다.",
+    "게임 창/자연 플레이/원본 GUI 재실행 근거가 아니며 원본·기존 fixture·디컴파일 파일은 변경하지 않는다.",
+    "다리8칸은 UI 선택지가 아닌 raw 옵션 BYTE3의 추가 계산 경계이며 제품 지원 설정으로 세지 않는다."
+  ]
+}

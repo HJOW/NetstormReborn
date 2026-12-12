@@ -1,5 +1,11 @@
 # LEFT_JOBS.dotnetpj — 현행 상태와 남은 작업
 
+**2026-12-12 공통 사용자 결정 — 생산 덱 최소2열.** 유닛 항목 **24개 초과 시 최소2열**을 보장하며 cpppj·dotnetpj·webpj·elecpj 모두 적용한다. 원본도 높은 화면/작은 다리 영역에서 48개를 1열로 배치하는 것으로 확인했지만, 사용자가 원본과 다른 개선을 승인했다. [공통 규칙·원본 근거·완료 기준](docs/production-deck-columns-20261212.md). DN의 중단 상태와 기존 재개 순서는 유지한다.
+
+<a id="dn-deck-columns"></a>
+
+- [ ] **DN-DECKCOL-1 최소2열 개선(CP-DECKCOL-1b 후속).** `InventoryGump.cs`·`ProductionInventoryBindings.cs`·`HostProductionWindows.Children.cs`와 실제 호스트의 유닛 격자에 공통 규칙을 적용한다. 0~24개·고정 다리2/4/6·기존3열 이상은 보존하고, 25/48개·화면 높이/화면비·추가/삭제·재부착/화면 크기 변경·실제 클릭/취득/반납/재고를 확인한다. PORT_MAP의 `InventoryGump.cpp/.h`·`RawProductionControls.cpp` 대응 행을 재대조하며 CPP 검증을 DN 완료로 세지 않는다. 제품 이식은 미착수다.
+
 **작업 중단 상태(2026-12-10 사용자 요청, 2026-12-11 정리에서 사실 교정).** 2.003 단위(R6-live4c36 AI 이름 갈래 결선 — `dotnetpj/src/Netstorm.Client/Host/HostSession.AiMovement.cs` Name 실연결·`dotnetpj/tests/Netstorm.Client.Tests/HostMotionRootTests.cs` 집중 2건·[2.003 단위 문서](docs/dotnet-canon-2003-20261210.md)·본 문서 갱신)는 사용자가 `4f95cea7d`(`20261210-57 DN 중단 요청 건`, 트레일러 없음, 요약이 단위 이름이 아님)로 커밋했다. 집중 검사는 신규 2/2 통과·실패0이다.
 **2.003 정기 전체 회귀(`dotnet-2003-full`)는 미확정이다.** 중단 때 남은 TRX는 Assets(`dotnetpj/tests/Netstorm.Assets.Tests/TestResults/dotnet-2003-full_net10.0_20261210164937.trx`, 383실행·383통과·실패0)와 Core(`dotnetpj/tests/Netstorm.Core.Tests/TestResults/dotnet-2003-full_net10.0_20261210165421.trx`, 4,730실행·4,730통과·실패0) 두 건뿐이고, Client TRX와 `extracted/dotnet-2003-full.log`는 없으며 `extracted/dotnet-2003-full-artifacts`에는 bin/obj만 있다. 단위 문서의 회귀 표는 TBD다.
 **재개 순서.** ① 2.003 정기 전체 회귀를 Client 포함으로 다시 실행한다([5절](#regression-next) 명령, 새 산출물 경로 권장) → ② Assets·Core·Client 세 결과를 확정해 실패0이면 [2.003 단위 문서](docs/dotnet-canon-2003-20261210.md)의 TBD와 5절 단일 기준을 채워 별도 DN 커밋을 한다(실패나 깨진 TRX면 원인부터 보고 재실행, 1.987·1.991·1.999 전례) → ③ [0.1 재개 순서](#now)의 R6-live4c37(송신 R11·b1 효과음·전략 파인더 종속 통지·통지 나머지·tick 부착) → R4/R5 잔여 → R11. 다음 정기는 ② 뒤 2.007 단위 커밋 전이다.

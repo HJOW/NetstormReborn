@@ -1,0 +1,206 @@
+{
+  "unit": 1464,
+  "host": "HJOW-Athlon",
+  "product": 1462,
+  "originalInputs": 196,
+  "focusedTests": 17,
+  "failedChecks": 0,
+  "editor": [
+    {
+      "screen": [
+        1024,
+        768
+      ],
+      "units": 48,
+      "bridges": 6,
+      "columns": 2,
+      "exit": 0,
+      "unitCursor": [
+        "0",
+        "1",
+        "128",
+        "214",
+        "101",
+        "125",
+        "8",
+        "65",
+        "1",
+        "0",
+        "1"
+      ],
+      "bridgeCursor": [
+        "0",
+        "1",
+        "82",
+        "245",
+        "97",
+        "97",
+        "64",
+        "513",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "screen": [
+        800,
+        600
+      ],
+      "units": 48,
+      "bridges": 6,
+      "columns": 2,
+      "exit": 0,
+      "unitCursor": [
+        "0",
+        "1",
+        "128",
+        "214",
+        "108",
+        "128",
+        "8",
+        "65",
+        "1",
+        "0",
+        "1"
+      ],
+      "bridgeCursor": [
+        "0",
+        "1",
+        "82",
+        "245",
+        "104",
+        "104",
+        "64",
+        "513",
+        "1",
+        "0",
+        "1"
+      ]
+    },
+    {
+      "screen": [
+        1280,
+        1024
+      ],
+      "units": 48,
+      "bridges": 6,
+      "columns": 1,
+      "exit": 0,
+      "unitCursor": [
+        "0",
+        "1",
+        "128",
+        "214",
+        "91",
+        "123",
+        "8",
+        "65",
+        "1",
+        "0",
+        "1"
+      ],
+      "bridgeCursor": [
+        "0",
+        "1",
+        "82",
+        "245",
+        "89",
+        "85",
+        "64",
+        "513",
+        "1",
+        "0",
+        "1"
+      ]
+    }
+  ],
+  "protectedUnchanged": true,
+  "normal": {
+    "exit": 0,
+    "protectedUnchanged": true,
+    "exeSha256": "9a5ce3dad09989486a437287fbde88f1ecc1ab8c62466f915b8f65489d6301be",
+    "returnedSid": 178,
+    "dropped": {
+      "frame": 3150,
+      "label": "dropped",
+      "contents": [
+        [
+          178,
+          128,
+          264,
+          2,
+          1
+        ]
+      ],
+      "time": [
+        162856.138,
+        162856.742
+      ],
+      "options": [
+        "2",
+        "3",
+        "900"
+      ]
+    },
+    "lastBusy": {
+      "frame": 3200,
+      "label": "wait1200",
+      "contents": [
+        [
+          178,
+          128,
+          264,
+          2,
+          1
+        ]
+      ],
+      "time": [
+        162857.107,
+        162857.711
+      ],
+      "options": [
+        "2",
+        "3",
+        "900"
+      ]
+    },
+    "firstReady": {
+      "frame": 3210,
+      "label": "wait1210",
+      "contents": [
+        [
+          178,
+          128,
+          8,
+          2,
+          1
+        ]
+      ],
+      "time": [
+        162857.296,
+        162857.9
+      ],
+      "options": [
+        "2",
+        "3",
+        "900"
+      ]
+    },
+    "observedSecondsInterval": [
+      0.9689999999827705,
+      1.157999999995809
+    ],
+    "expectedSeconds": 1.0,
+    "limits": "앱 내 명시 UI 입력·한 종류의 반환 시각이다. 물리 입력·공격·포획·희생·승리·전체34 검사는 아니다."
+  },
+  "decision": "유닛 실제 표시 항목 24개 초과 시 최소2열, 네 프로젝트 모두 적용",
+  "next": "CP-DECKCOL-1b / 1465",
+  "sha256": {
+    "cpppj/inventory-deck-columns-1464.json": "dfc930edaf3bbbef924ab8da6e54448bcb684e15e160b7a9366d41610e11269b",
+    "extracted/cpp-deck-columns-1464-live5/summary.json": "3d285cad6dc308c929f419853cb32964e56f7148c8c6a2ca1100bc5a54541ac1",
+    "extracted/cpp-deck-columns-1464-normal3/summary.json": "031e1c4ebf5b3064ce311e68b945f85fb6fd6487d23acae8a29d3b3909c25a3d",
+    "extracted/cpp-deck-columns-1464-tests.log": "784779c541e8eb61b26cb96f8148322c89ab3d356979592a246d6a1057b7da49",
+    "extracted/cpp-deck-columns-1464-rea.json": "0229a151213f754e1c60b78b250380f2fa952c4eb06d9e3ebab5e901d633f3a8"
+  }
+}

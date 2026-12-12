@@ -44,7 +44,11 @@ def main():
     parser.add_argument('--exe', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--expected-seconds', type=float, required=True)
+    # 느린 실제 빌드/기본 출력 환경에서는 건설 완료 대기만 늘리고 UI 명령 순서는 유지한다.
+    parser.add_argument('--construction-wait-frames', type=int, default=0)
     args = parser.parse_args()
+    if args.construction_wait_frames < 0 or args.construction_wait_frames > 10000:
+        parser.error('추가 건설 대기는 0~10000 프레임이어야 한다')
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     steps = [(7, 'right', 'world:priest'), (35, 'click', 'Construct'),
@@ -58,6 +62,14 @@ def main():
     for frame in range(1160, 1861, 10):
         steps.append((frame, 'report', f'wait{frame}'))
     steps.append((1861, 'snapshot', str(out/'after.bmp')))
+    # 추가 대기는 연구 이후 모든 관측에 같은 양을 더하며 생산/반환 간격은 바꾸지 않는다.
+    steps = [(frame + (args.construction_wait_frames if frame >= 1060 else 0), op, value)
+             for frame, op, value in steps]
+    # 처음 배치와 건설 대기 끝의 실제 월드를 보존해 미완공 상태의 메뉴 선택을 구별한다.
+    steps.extend([(120, 'report', 'placedWorkshop'),
+                  (1050 + args.construction_wait_frames, 'report', 'completedWorkshop'),
+                  (1050 + args.construction_wait_frames, 'snapshot', str(out/'workshop.bmp'))])
+    steps.sort(key=lambda step: step[0])
     steps = [(frame+200, operation, value) for frame, operation, value in steps]
     # 비동기 Guide/로그인이 실제 브리핑을 연 뒤에만 현재 표시 버튼을 누른다.
     for frame in range(12, 197, 8):
@@ -70,7 +82,7 @@ def main():
     before = protection()
     (out/'protection-before.json').write_text(json.dumps(before, ensure_ascii=False), encoding='utf-8')
     command = [str(args.exe.resolve()), '--run', str(ROOT/'originals'), '--mission', 'thewarbegins',
-               '--window', '--no-audio', '--frames', '2063', '--set',
+               '--window', '--no-audio', '--frames', str(2063 + args.construction_wait_frames), '--set',
                'SCREENW=1024;SCREENH=768;maxFPS=60;autoDemo=0;tellTips=0;sleepPerLoop=8;useProductTimers=0',
                '--ui-script', str(plan), '--ui-report', str(report)]
     with preserve_game_settings(ROOT/'originals', 'd', out/'settings-backup'):

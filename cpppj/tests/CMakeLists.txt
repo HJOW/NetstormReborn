@@ -1826,7 +1826,7 @@ set_source_files_properties(ProductionSyncTests.cpp PROPERTIES COMPILE_DEFINITIO
 # 독립 원본170행의 격자/항목 전체 바이트와 실제 공통 트리 수명을 대조한다.
 target_sources(netstorm_tests PRIVATE InventoryGumpTests.cpp)
 set_source_files_properties(InventoryGumpTests.cpp PROPERTIES COMPILE_DEFINITIONS
-    "NETSTORM_INVENTORY_GRID_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/inventory-grid-x86.tsv\"")
+    "NETSTORM_INVENTORY_GRID_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/inventory-grid-x86.tsv\";NETSTORM_INVENTORY_DECK_COLUMNS_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/inventory-deck-columns-1464-x86.tsv\"")
 
 # 이미지 Gump의 독립 원본221행과 실제 자산 픽셀/적중을 대조한다.
 target_sources(netstorm_tests PRIVATE ImageGumpTests.cpp)
@@ -4154,3 +4154,8 @@ netstorm_apply_compiler_options(netstorm_long_press_tests)
 add_executable(netstorm_long_press_ui_tests FocusedTestMain.cpp LongPressUiTests.cpp InventoryItemGumpTests.cpp RawButtonControlsTests.cpp)
 target_link_libraries(netstorm_long_press_ui_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_long_press_ui_tests)
+
+# 생산 격자 원본 대조·다열 경계·클릭·점멸·재고를 실제 제품 라이브러리로 집중 검사한다.
+add_executable(netstorm_inventory_deck_tests FocusedTestMain.cpp InventoryGumpTests.cpp InventoryItemGumpTests.cpp InventoryBlinkTests.cpp ProductionDeckTests.cpp)
+target_link_libraries(netstorm_inventory_deck_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_inventory_deck_tests)

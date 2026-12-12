@@ -1,5 +1,12 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
+**2026-12-12 공통 사용자 결정 — 생산 덱 최소2열.** 유닛 항목 **24개 초과 시 최소2열**을 보장하며 cpppj·dotnetpj·webpj·elecpj 모두 적용한다. E2050의 원본 자동 배치 복원 뒤 추가된 의도적 차이이며, 높은 화면/작은 다리 영역의 원본 1열을 개선한다. [공통 규칙·원본 근거·완료 기준](docs/production-deck-columns-20261212.md). webpj·elecpj의 목표 중단 상태와 기존 재개 순서는 유지한다.
+
+<a id="wb-el-deck-columns"></a>
+
+- [ ] **WB-DECKCOL-1 공유 유닛 덱 최소2열(CP-DECKCOL-1b 후속).** 공유 `inventory-gump.js`·`client-inventory-grid.js`·`client-production-panel.js`·`client-production-assembly.js`에 24개 초과 최소2열을 적용하고 PORT_MAP의 `InventoryGump.cpp/.h`·`RawProductionControls.cpp` 대응을 재대조한다. 완료 기준: 24/25/48개·다리2/4/6·화면 높이/화면비·추가/삭제/재부착/크기 변경·실제 클릭/취득/반납/재고 정상, 0~24개·고정 다리·기존3열 이상 유지. 공유 소스 변경 시 웹·Electron 양쪽 집중/연관 검사·빌드가 필요하다. E2050 완료를 새 규칙 완료로 세지 않는다.
+- [ ] **EL-DECKCOL-1 편집·일반 게임 실제 확인.** WB-DECKCOL-1의 공유 구현 뒤 Electron의 편집 전체48개와 일반 게임 덱에서 같은 규칙 및 실제 클릭/재고·다리2/4/6·재부착/크기 변경을 확인한다. cpppj 또는 웹의 통과를 Electron 완료로 세지 않는다. 별도 창 실행 확인 규칙을 적용한다.
+
 **2026-12-12 사용자 요청으로 목표 일시 중지.** E2050의 덱 다열·편집 다리 슬롯 수정과 원본/cpppj/웹/Electron 비교를 완료했다([근거](docs/webpj-production-grid-columns-2050-20261212.md)). 재개 시 정기 전체 검사는 웹 Node26·22 E2051, Electron E2052부터 순차 실행하고, 아래 LAN 전체 C++ 장면·EL-8b4d 삭제 재열기 등 남은 작업을 이어 간다. cpppj 자체 후속은 [CP-DECKCOL-1](LEFT_JOBS.md#now)에 등록했다. cpppj 첫 비교에서 실제 사용자 CustomMaps에 434개가 이관됐으며 기존 자료와 구분할 수 없어 삭제하지 않았다.
 
 **2026-12-12 E2020 완료.** 새 Windows x64 배포 ZIP을 두 곳에 풀어 실제 사제 한 명, 호스트 인수·시작 질문 Yes·원격 복구와 서버 객체 230개를 확인했다([근거](docs/elecpj-packaged-resume-2020-20261212.md)). 두 생존 창 정상 종료와 포트 반납도 통과했다.
