@@ -718,6 +718,38 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Equal(1, noticed);
     }
 
+    /// <summary>이동 송신 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.007에서 R6-live4c40 이동 송신 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 2963행의 hooks send 조립이다.
+    /// 같은 세션 수송 송신 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void MoveSendRequestBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindAiMoveSendRequest(null!));
+        session.BindAiMoveSendRequest((_, _) => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindAiMoveSendRequest((_, _) => { }));
+    }
+
+    /// <summary>이동 송신은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 대상·패킷으로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.007에서 R6-live4c40 이동 송신 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignSession.cpp 2963행의 hooks send 조립이다.
+    /// 이동 송신 갈고리와 같은 세션 진입점을 공유하므로 이동 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void MoveSendRequestUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.SendAiMoveRequest(9, new byte[] { 1, 2, 3 }));
+        Assert.Contains("송신", error.Message);
+        int actualTarget = -1;
+        byte[] actualPacket = Array.Empty<byte>();
+        session.BindAiMoveSendRequest((target, packet) => { actualTarget = target; actualPacket = packet; });
+        byte[] packet = new byte[] { 1, 2, 3 };
+        session.SendAiMoveRequest(9, packet);
+        Assert.Equal(9, actualTarget);
+        Assert.Equal(packet, actualPacket);
+    }
+
     /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.
