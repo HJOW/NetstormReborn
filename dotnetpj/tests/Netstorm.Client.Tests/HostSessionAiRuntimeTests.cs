@@ -660,6 +660,35 @@ public sealed class HostSessionAiRuntimeTests
         Assert.Contains("자산 상태", error.Message);
     }
 
+    /// <summary>전략 종속 통지 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.005에서 R6-live4c38 전략 파인더 종속 통지 결선용으로 추가했다.
+    /// 근거: 원본 00485e40의 인자 없는 전역 보충 부모다.
+    /// 같은 세션 종속 통지 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void StrategyDependentNoticeBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindAiStrategyDependentNotice(null!));
+        session.BindAiStrategyDependentNotice(() => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindAiStrategyDependentNotice(() => { }));
+    }
+
+    /// <summary>전략 종속 통지는 바인딩 전에는 멈추고 바인딩 뒤에는 같은 장치에 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.005에서 R6-live4c38 전략 파인더 종속 통지 결선용으로 추가했다.
+    /// 근거: 원본 00485e40의 인자 없는 전역 보충 부모다.
+    /// 전략 파인더 갈고리와 같은 세션 진입점을 공유하므로 파인더 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void StrategyDependentNoticeUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.NotifyAiStrategyDependent());
+        Assert.Contains("종속 통지", error.Message);
+        int noticed = 0;
+        session.BindAiStrategyDependentNotice(() => noticed++);
+        session.NotifyAiStrategyDependent();
+        Assert.Equal(1, noticed);
+    }
+
     /// <summary>붙잡힌 사제를 든 운반자의 좌표 이동은 실제 이동 본체의 시작 갈래로 넘긴다.</summary>
     /// <remarks>2026-12-10 1.979에서 R6-live4c12 운반 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2971행의 carriers point 조립이다.

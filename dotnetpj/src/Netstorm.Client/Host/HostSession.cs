@@ -3109,11 +3109,36 @@ public sealed partial class HostSession
     private ContainedFinderState? _aiFinderState;
 
     /// <summary>같은 실제 사제 Carrier에 전략 사전 파괴를 잇는 조회 본체다. BuildAiRuntimeDevices로 연결하기 전에는 null이다.</summary>
-    /// <remarks>2026-12-10 1.998에서 R6-live4c31 전략 파인더 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp의 전략 조립이 쓰는 priests Carrier 공유다. 검증·사전 파괴는 같은 실제 사제 Carrier에 잇고 종속 통지는 너겟 보충 장치가 R6에서 이어지면 잇는다.</remarks>
+    /// <remarks>2026-12-10 1.998에서 R6-live4c31 전략 파인더 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp의 전략 조립이 쓰는 priests Carrier 공유다. 검증·사전 파괴는 같은 실제 사제 Carrier에 잇고 종속 통지는 2026-12-13 2.005에서 같은 세션 통지 바인딩에 이었으며 실제 너겟 보충 본체는 후속에서 잇는다.</remarks>
     private RawCarrierPreDestroy? _aiStrategyFinder;
 
     /// <summary>조립한 전략 파인더 본체를 빌려준다. 조립 전에는 명시 오류다.</summary>
     public RawCarrierPreDestroy AiStrategyFinder => _aiStrategyFinder ?? throw new InvalidOperationException("AI 전략 파인더 미연결");
+
+    /// <summary>같은 세션의 전략 종속 통지 장치다. 바인딩 전에는 null이며 실제 너겟 보충 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.005에서 R6-live4c38 전략 파인더 종속 통지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다.</remarks>
+    private Action? _aiStrategyDependentNotice;
+
+    /// <summary>같은 세션의 전략 종속 통지 장치를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="notice">종속을 찾은 뒤에 실행하는 실제 전역 후처리 장치다.</param>
+    /// <remarks>2026-12-13 2.005에서 R6-live4c38 전략 파인더 종속 통지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다. 실제 너겟 보충 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindAiStrategyDependentNotice(Action notice)
+    {
+        ArgumentNullException.ThrowIfNull(notice);
+        if (_aiStrategyDependentNotice is not null)
+        {
+            throw new InvalidOperationException("AI 전략 종속 통지 장치 중복 연결");
+        }
+
+        _aiStrategyDependentNotice = notice;
+    }
+
+    /// <summary>같은 세션의 전략 종속 통지를 실행한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <remarks>2026-12-13 2.005에서 R6-live4c38 전략 파인더 종속 통지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다. 전략 파인더 갈고리와 검사가 같은 진입점을 공유하며 실제 너겟 보충 본체 연결은 후속에서 잇는다.</remarks>
+    public void NotifyAiStrategyDependent()
+    {
+        (_aiStrategyDependentNotice ?? throw new InvalidOperationException("AI 전략 종속 통지 미연결(R6): 너겟 보충"))();
+    }
 
     /// <summary>AI 준비·전략이 공유하는 섬 런타임 본체다. BuildAiRuntimeDevices로 연결하기 전에는 null이다.</summary>
     /// <remarks>2026-11-19 0.653에서 추가했다. 지역 경계 조회가 같은 저장소를 공유한다.</remarks>
@@ -3223,7 +3248,7 @@ public sealed partial class HostSession
         {
             ValidateDamageable = (sid, flags) => PriestWorld.Carrier.Validate(sid, flags),
             DamageablePre = (sid, flags) => PriestWorld.Carrier.PreDestroy(sid, flags),
-            DependentFound = () => throw new InvalidOperationException("AI 전략 종속 통지 미연결(R6): 너겟 보충"),
+            DependentFound = () => NotifyAiStrategyDependent(),
         });
         _aiStrategyFinder = finder;
         RawContainedCreate create = _fortContained ?? throw new InvalidOperationException("AI 런타임 내용물 생성 미연결");
