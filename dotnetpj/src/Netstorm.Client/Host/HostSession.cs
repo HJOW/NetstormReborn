@@ -3602,7 +3602,7 @@ public sealed partial class HostSession
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <exception cref="InvalidOperationException">Dais 정기 분배의 프로세스·프레임·해시·장소·공통 후처리 장치가 미연결이다.</exception>
     /// <exception cref="ArgumentException">Dais 정기 TYPE이 지형 Pop 장치와 다르다.</exception>
-    /// <remarks>2026-11-23 0.895에서 R4-4 Dais 정기용으로 추가했다. 근거: cpppj client/RawCampaignSession.cpp 2654행의 typed 경로 Dais 조립이다. 사제/룬 조회는 실제 본체를 쓰고 의식·건설 예약은 실제 Host에 부착한다. 2026-11-25 0.996에서 로컬 SP 가산과 0x307 공유 부착을 실제 장치로 연결했다. 근거: cpppj o/RawDaisRegular.cpp 243~245행의 MakeDaisRegularHooks(Frame/Host/로컬 SP)와 신전 0x307 AddSharedRegular. Damageable 전체 몸체는 RawAssetRegular 이식(R6)에서 잇는다.</remarks>
+    /// <remarks>2026-11-23 0.895에서 R4-4 Dais 정기용으로 추가했다. 근거: cpppj client/RawCampaignSession.cpp 2654행의 typed 경로 Dais 조립이다. 사제/룬 조회는 실제 본체를 쓰고 의식·건설 예약은 실제 Host에 부착한다. 2026-11-25 0.996에서 로컬 SP 가산과 0x307 공유 부착을 실제 장치로 연결했다. 근거: cpppj o/RawDaisRegular.cpp 243~245행의 MakeDaisRegularHooks(Frame/Host/로컬 SP)와 신전 0x307 AddSharedRegular. 2026-12-13 2.025에서 Damageable을 세션 자산 정기 본체에 이었다. 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다.</remarks>
     public void BuildDaisRegularDevices(IReadOnlyList<OriginalTypeRecord> types)
     {
         ArgumentNullException.ThrowIfNull(types);
@@ -3673,13 +3673,55 @@ public sealed partial class HostSession
             ClearBlocked = (point, type, owner) => ClearDaisBlocked(point, type, owner),
         });
         var state = new DaisRegularState(templeState, runeState, new SquidProcessState(), new SquidRewardState(), unchecked((uint)MissionPlayer.BattleOwner));
-        _daisRegular = new RawDaisRegular(Pool, hash, types, WorldFrames, ritual, rune, carrier, processes, lookup, path, state, DaisRegularHooks(fallback, reward, unchecked((uint)MissionPlayer.BattleOwner)));
+        int[] elements = new int[types.Count];
+        // 모든 타입 번호의 원소를 같은 실제 TYPE 표에서 읽는 반복문이다.
+        for (int index = 0; index < elements.Length; index++)
+        {
+            elements[index] = types[index].Theme;
+        }
+
+        var assetState = new AssetRegularState
+        {
+            SharedAuthority = _generalBattleRequest is not null ? Gameplay.Authority : null,
+        };
+        AssetPostPopState assets = _vortexAssetState ?? new AssetPostPopState();
+        var assetHooks = new AssetRegularHooks
+        {
+            ThemeMode = () => _themeModeReader?.Invoke() ?? 1u,
+            NotifySurface = sid => (_fortBuilding ?? throw new InvalidOperationException("Dais 자산 표면 통지 미연결(R6)")).NotifySurface(sid),
+            Surface = (x, y) => RawPathSurface.SurfaceAt(_terrainHash ?? throw new InvalidOperationException("Dais 자산 지면 찾기 미연결(R6)"), new RawPathPoint { X = x, Y = y }),
+            SetOwner = SetFortObjectOwner,
+            ResidenceEvent2 = _ => throw new InvalidOperationException("Dais 자산 주민 생성 미연결(R6)"),
+            DisplayUpdate = (parent, flags) => (_terrainDisplay ?? throw new InvalidOperationException("Dais 자산 표시 갱신 미연결(R6)")).Update(Pool.Slot(parent), flags),
+            AscendTick = (_, _) => throw new InvalidOperationException("Dais 자산 Ascend 정리 미연결(R6)"),
+            PlayerLeavingNotice = _ => throw new InvalidOperationException("Dais 자산 이탈 알림 미연결(R6)"),
+            CountForeignOwnedIslands = _ => throw new InvalidOperationException("Dais 자산 섬 개수 조회 미연결(R6)"),
+            IslandNumber = (_, _) => throw new InvalidOperationException("Dais 자산 섬 번호 조회 미연결(R6)"),
+            RequestLeave = (_, _) => throw new InvalidOperationException("Dais 자산 이탈 요청 미연결(R6)"),
+            RegionNumber = (_, _) => throw new InvalidOperationException("Dais 자산 지역 조회 미연결(R6)"),
+            RemoveAnimation = (_, _) => throw new InvalidOperationException("Dais 자산 애니메이션 제거 미연결(R6)"),
+            DamageGround = (_, _) => throw new InvalidOperationException("Dais 자산 지면 피해 미연결(R6)"),
+            HitPoints = (_, _, _, _) => throw new InvalidOperationException("Dais 자산 HP 처리 미연결(R6)"),
+            FindAttached = (_, _) => throw new InvalidOperationException("Dais 자산 부착 조회 미연결(R6)"),
+            StartConstruction = (_, _) => throw new InvalidOperationException("Dais 자산 건설 시작 미연결(R6)"),
+            BeginFactoryUpgrade = (_, _) => throw new InvalidOperationException("Dais 자산 공장 착공 미연결(R6)"),
+            FinishFactoryUpgrade = _ => throw new InvalidOperationException("Dais 자산 공장 완료 미연결(R6)"),
+            FactoryFlare = (_, _, _) => throw new InvalidOperationException("Dais 자산 공장 플레어 미연결(R6)"),
+            State = (sid, value) => BinaryPrimitives.WriteUInt16LittleEndian(Pool.RawSlot(sid)[12..], value),
+            VirtualCount = sid => unchecked((int)ritual!.Count(sid)),
+        };
+        _daisAssetRegular = new RawAssetRegular(Pool, hash, types, WorldFrames, elements, frames, new RawFrameAdvance(Pool, WorldFrames, frames), Game, assets, assetState, assetHooks);
+        _daisRegular = new RawDaisRegular(Pool, hash, types, WorldFrames, ritual, rune, carrier, processes, lookup, path, state, DaisRegularHooks(reward, unchecked((uint)MissionPlayer.BattleOwner)));
         _beforeDaisRegular = fallback;
         processes.SetRegularHandler(RegularHandlerWithDais(_beforeDaisRegular));
     }
 
     /// <summary>Dais 정기 본체다. 의식 공통 후처리·예약 장치를 세션 수명과 같이 유지한다.</summary>
     private RawDaisRegular? _daisRegular;
+
+    /// <summary>같은 세션의 Dais 자산 정기 본체다. Dais Damageable 갈고리와 같은 수명을 공유한다.</summary>
+    /// <remarks>2026-12-13 2.025에서 R4-4 잔여 연결 Dais Damageable 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다.</remarks>
+    private RawAssetRegular? _daisAssetRegular;
 
     /// <summary>같은 세션의 실제 신전 의식 본체다. Dais 정기 장치와 같은 수명을 공유한다.</summary>
     private RawTempleRitual? _templeRitual;
@@ -4205,13 +4247,12 @@ public sealed partial class HostSession
         return (_daisWallSeconds ?? throw new InvalidOperationException("Dais 벽시계 미연결(R6)"))();
     }
 
-    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내·로컬 후처리·비로컬 획득 바인딩·진단 분배는 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
-    /// <param name="fallback">Dais가 맡지 않는 사건의 기존 처리기다. 없으면 payload를 돌려준다.</param>
+    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내·로컬 후처리·비로컬 획득 바인딩·진단 분배·자산 Damageable은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
     /// <param name="reward">같은 세션 SP 저장소를 쓰는 실제 보상 본체다. 로컬 SP 획득이 같은 owner에 가산한다.</param>
     /// <param name="localOwner">로컬 SP를 받는 현재 전투 소유자다.</param>
-    /// <returns>프레임 지정·삭제·공통 예약·손상·로컬 SP는 실제 장치, 나머지는 명시 거부다.</returns>
-    /// <remarks>2026-11-25 0.996에서 AddLocalSp를 실제 보상 가산으로 연결했다. 근거: cpppj o/RawDaisRegular.cpp 245행의 MakeDaisRegularHooks 패치 경로. Damageable 전체 몸체는 RawAssetRegular 이식(R6)에서 잇는다.</remarks>
-    private DaisRegularHooks DaisRegularHooks(RegularHandler? fallback, RawSquidReward reward, uint localOwner) => new()
+    /// <returns>프레임 지정·삭제·공통 예약·손상·로컬 SP·자산 Damageable은 실제 장치, 나머지는 명시 거부다.</returns>
+    /// <remarks>2026-11-25 0.996에서 AddLocalSp를 실제 보상 가산으로 연결했다. 근거: cpppj o/RawDaisRegular.cpp 243~245행의 MakeDaisRegularHooks 패치 경로. 2026-12-13 2.025에서 Damageable을 세션 자산 정기 본체에 이었다. 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다.</remarks>
+    private DaisRegularHooks DaisRegularHooks(RawSquidReward reward, uint localOwner) => new()
     {
         Assertion = (expression, file, line) => _aiRuntimeDiagnostics.Add("dais:" + line + ":" + expression),
         SetFrame = (sid, frame, flags) => (_terrainFrames ?? throw new InvalidOperationException("Dais 정기 프레임 미연결")).Set(sid, frame, flags),
@@ -4227,7 +4268,7 @@ public sealed partial class HostSession
         StopVoice = (cue, first, second) => StopDaisVoice(cue, first, second),
         ProcessType = type => FindDaisProcessType(type),
         PathMetadata = sid => FindDaisPathMetadata(sid),
-        Damageable = (sid, ev, count, payload) => fallback?.Invoke(sid, ev, count, payload) ?? payload,
+        Damageable = (sid, ev, count, payload) => (_daisAssetRegular ?? throw new InvalidOperationException("Dais 자산 Damageable 본체 미연결(R6)")).DamageableHandle(sid, ev, count, payload),
         AddLocalSp = delta => reward.AddSp(localOwner, delta),
         NormalizeForeignSp = owner => NormalizeDaisForeignSp(owner),
         GrantForeignType = (owner, type) => GrantDaisForeignType(owner, type),

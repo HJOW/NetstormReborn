@@ -709,4 +709,47 @@ public sealed class HostSessionDaisTests
         InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.TempleRitual.Ritual(temple, priest, 0));
         Assert.Contains("Unpop의 현재 파생 표시 갱신 미복원", error.Message);
     }
+
+    /// <summary>Dais Damageable 일반 사건은 자산 본체를 거쳐 payload를 돌려준다.</summary>
+    /// <remarks>2026-12-13 2.025에서 R4-4 잔여 연결 Dais Damageable 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다.
+    /// 세션 자산 정기 본체의 Damageable 분배로 이어짐을 고정한다.</remarks>
+    [Fact]
+    public void DaisDamageableOrdinaryEventReturnsPayload()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int sid = PrepareDaisSid(session);
+        RegularHandler? handler = session.PlayerProcesses.Regular();
+        Assert.NotNull(handler);
+        Assert.Equal(0.3f, handler(sid, 42, 0, 0.3f));
+    }
+
+    /// <summary>Dais Damageable 피해 사건은 지면 피해 본체에서 멈춘다.</summary>
+    /// <remarks>2026-12-13 2.025에서 R4-4 잔여 연결 Dais Damageable 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다.
+    /// 피해 연쇄가 같은 세션 자산 본체로 이어짐을 고정한다. 지면 피해 본체는 후속에서 잇는다.</remarks>
+    [Fact]
+    public void DaisDamageableDamageEventNeedsGroundBody()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int sid = PrepareDaisSid(session);
+        RegularHandler? handler = session.PlayerProcesses.Regular();
+        Assert.NotNull(handler);
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => handler(sid, 6699, 0, 0.7f));
+        Assert.Contains("지면", error.Message);
+    }
+
+    /// <summary>Dais Damageable 건설 사건은 abstract 표시가 없으면 0을 돌려준다.</summary>
+    /// <remarks>2026-12-13 2.025에서 R4-4 잔여 연결 Dais Damageable 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다.
+    /// 건설 재시도 분기가 같은 세션 자산 본체로 이어짐을 고정한다.</remarks>
+    [Fact]
+    public void DaisDamageableConstructionEventWithoutAbstractReturnsZero()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        int sid = PrepareDaisSid(session);
+        RegularHandler? handler = session.PlayerProcesses.Regular();
+        Assert.NotNull(handler);
+        Assert.Equal(0.0f, handler(sid, 6700, 0, 0.7f));
+    }
 }
