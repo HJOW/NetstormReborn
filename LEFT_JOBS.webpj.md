@@ -853,7 +853,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] EL-6b 안티앨리어싱(후순위) — 완료 기준: 옵션(기본 꺼짐)과 화면 확인.
 - [ ] **EL-7 4차 MCP(WebMCP 우선, 미지원 시 electron-mcp-server).** 수정 AGENTS.md 29286ba26와 2026-12-01 사용자 지시(E1515)를 따른다. [대안 확정 근거](docs/elecpj-webmcp-fallback-20261201.md)
   - [x] EL-7a 지원 판정(E2021) — Electron 45.5.0 실제 앱에서 기본·기능 플래그를 시험했다. 기존 앱 주소는 출처 격리 부족으로 등록이 거부되고 격리 헤더를 추가한 시험 복사본도 정상 시작되지 않아 현재 구성은 미지원으로 판정했다. 범위와 별도 Electron 결함 보고는 [실험 기록](docs/elecpj-webmcp-capability-2021-20261212.md)을 따른다.
-  - [ ] EL-7b 연결 — 지원하면 웹 방식을 재사용하고, 미지원이면 [ohah/electron-mcp-server](https://github.com/ohah/electron-mcp-server)를 고정 버전의 로컬 설치/동봉으로 연결한다. Netstorm 전용 대상·로컬 통신·Node 격리·실행 중 자동 다운로드 금지를 지킨다. 대안 선택을 다시 묻지 않는다.
+  - [x] EL-7b 연결(E2025) — [ohah/electron-mcp-server](https://github.com/ohah/electron-mcp-server) 고정 로컬 설치와 Netstorm 전용 포트·페이지 제한을 연결했다. 실제 Electron 창의 MCP 목록·상태·PNG 및 Node 격리·종료를 확인했다. 웹 계약과 녹화는 EL-7c에 남는다([사용법·검증](docs/elecpj-mcp-local-2025-20261212.md)).
     - 완료(E2022): 고정 포트의 Netstorm 게임 문서·같은 로컬 CDP WebSocket만 발견하도록 하는 독립 조회 경계와 Node26/22 집중 검사를 마련했다. 고정 서버 설치와 실제 연결은 남는다([근거](docs/elecpj-mcp-target-2022-20261212.md)).
   - [ ] EL-7c 실제 검증/문서 — 선택한 경로로 게임 조작·화면 캡처·소리 포함 녹화와 웹 도구 계약 대응을 확인하고 실행/종료/설정 사용법을 기록한다.
 - [ ] **EL-8 Edit(5차 맵 목록·9차).** 완료 기준: cpppj와 같은 fort/english 파일 왕복, Test Battle 진입·복귀.

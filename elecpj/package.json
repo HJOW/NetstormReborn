@@ -25,7 +25,13 @@
   },
   "devDependencies": {
     "@electron/packager": "20.3.1",
+    "@ohah/electron-mcp-server": "0.1.0-rc.6",
     "electron": "45.5.0",
     "resedit": "2.0.3"
+  },
+  "overrides": {
+    "@ohah/electron-mcp-server": {
+      "zod": "4.6.7"
+    }
   }
 }

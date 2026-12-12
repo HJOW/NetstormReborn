@@ -11,6 +11,7 @@ const game = { id: 'AB12-CD34', type: 'page', url: 'netstorm-app://game/index.ht
 
 test('명시한 서버 지원 포트만 수락한다', () => {
     assert.equal(parsePort('9222'), 9222);
+    // 빈 값·잘못된 표기·허용하지 않은 포트를 각각 거부한다.
     for (const value of ['', '0', '09222', '9222x', '65535', 9222]) assert.throws(() => parsePort(value));
 });
 
@@ -23,6 +24,7 @@ test('게임 출처와 같은 로컬 포트의 정확한 페이지 소켓만 수
         { webSocketDebuggerUrl: 'ws://127.0.0.1:9222/devtools/page/OTHER' },
         { webSocketDebuggerUrl: 'ws://127.0.0.1:9222/devtools/page/AB12-CD34?x=1' },
     ];
+    // 다른 프로세스·출처·소켓이 한 건이라도 통과하면 실패한다.
     for (const change of changes) assert.equal(isGameTarget({ ...game, ...change }, 9222), false);
 });
 
