@@ -27,5 +27,18 @@ test('preload는 큰 출력의 고정 연산과 두 숫자만 전송한다', () 
     const calls = []; let host; const ipcRenderer = { sendSync: (...args) => { calls.push(args); return { ok: true, value: { width: 1920, height: 1080 } }; } };
     vm.runInNewContext(fs.readFileSync(new URL('../preload/preload.js', import.meta.url), 'utf8'), { require: () => ({ ipcRenderer, contextBridge: { exposeInMainWorld: (_name, value) => { host = value; } } }), console });
     assert.deepEqual(JSON.parse(JSON.stringify(host.display.applyUpscale(1920, 1080))), { width: 1920, height: 1080 });
-    assert.deepEqual(JSON.parse(JSON.stringify(calls)), [['netstorm:display', { op: 'applyUpscale', width: 1920, height: 1080 }]]); assert.equal(host.display.sendSync, undefined);
+    host.display.setUpscaleModes([{ width: 1920, height: 1080 }]);
+    assert.deepEqual(JSON.parse(JSON.stringify(calls)), [['netstorm:display', { op: 'applyUpscale', width: 1920, height: 1080 }], ['netstorm:display', { op: 'setUpscaleModes', modes: [{ width: 1920, height: 1080 }] }]]); assert.equal(host.display.sendSync, undefined);
+});
+
+test('문서별 승인 목록은 전체 검증 후 교체하고 문서 교체 시 폐기한다', () => {
+    const calls = [], current = { width: 1280, height: 720 }, store = { supportsDisplay: (w, h, upscale = false) => upscale && [[1920, 1080], [2560, 1440]].some(([x, y]) => x === w && y === h), setDisplay: (...args) => calls.push(args) };
+    const window = { isDestroyed: () => false, isMaximized: () => false, isFullScreen: () => false, getNormalBounds: () => ({}), setContentSize() {}, setBounds() {} };
+    const handler = makeDisplayHandler({ store, current, getWindow: () => window, isTrustedSender: event => event.trusted }), event = { trusted: true }, first = { width: 1920, height: 1080 }, second = { width: 2560, height: 1440 };
+    handler(event, { op: 'setUpscaleModes', modes: [first] }); assert.deepEqual(event.returnValue, { ok: true, value: true });
+    // 잘못된 목록이나 미신뢰 발신자는 기존 정상 승인 목록을 바꾸지 않는다.
+    for (const [trusted, modes] of [[false, []], [true, [first, first]], [true, [{ ...second, path: 'x' }]], [true, [{ width: 1280, height: 720 }]], [true, Array(13).fill(first)]]) { const denied = { trusted }; handler(denied, { op: 'setUpscaleModes', modes }); assert.equal(denied.returnValue.ok, false); }
+    handler(event, { op: 'applyUpscale', ...first }); assert.equal(event.returnValue.ok, true); assert.deepEqual(calls, [[1920, 1080, true]]);
+    handler(event, { op: 'setUpscaleModes', modes: [second] }); handler(event, { op: 'applyUpscale', ...first }); assert.equal(event.returnValue.ok, false);
+    handler.clearUpscaleModes(); handler(event, { op: 'applyUpscale', ...second }); assert.equal(event.returnValue.ok, false); assert.deepEqual(calls, [[1920, 1080, true]]);
 });

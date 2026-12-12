@@ -121,6 +121,8 @@ let quitting = false;
 let mainWindow = null;
 // 현재 선택한 표시 크기다. 창 크기와 고정 논리 크기를 같은 IPC 응답으로 바꾼다.
 let currentDisplay = { width: INITIAL_WIDTH, height: INITIAL_HEIGHT };
+// 현재 게임 문서의 고해상도 판정을 보유하는 IPC 수명이다.
+let displayHandler = null;
 // 단일 창이 소유하는 전체화면 전환 장치다. 창 반납 때 타이머도 반납한다.
 let screenMode = null;
 // 첫 유효한 Edit 목록 요청에서만 만들고 앱 수명에 이관 장부/lease를 공유한다.
@@ -252,7 +254,8 @@ function registerIpcHandlers() {
         try { if (!isTrustedSender(event) || args.length !== 1) throw new Error('허용하지 않은 화면 모드 호출입니다.'); return { ok: true, value: await screenMode.request(args[0]) }; }
         catch (error) { errorLog.record('error', 'screen-mode', '화면 모드 변경 실패', { error }); return { ok: false, error: error.message }; }
     });
-    ipcMain.on(IPC_DISPLAY, makeDisplayHandler({ store, current: currentDisplay, getWindow: () => mainWindow, isTrustedSender, onError: (error) => errorLog.record('error', 'display', '해상도 설정 실패', { error }) }));
+    displayHandler = makeDisplayHandler({ store, current: currentDisplay, getWindow: () => mainWindow, isTrustedSender: (event) => isTrustedSender(event) && event.sender === mainWindow?.webContents, onError: (error) => errorLog.record('error', 'display', '해상도 설정 실패', { error }) });
+    ipcMain.on(IPC_DISPLAY, displayHandler);
     ipcMain.on(IPC_STORAGE, makeStorageRequestHandler({ store, isTrustedSender, onError: (error) => errorLog.record('error', 'storage', '파일 저장 요청 실패', { error }) }));
     ipcMain.on(IPC_LOCAL_NAME, makeLocalNameHandler({ resolve: localName, isTrustedSender }));
     ipcMain.on(IPC_RESET_ALL, makeResetRequestHandler({ store: recoveryReset, isTrustedSender, onError: (error) => errorLog.record('error', 'reset', '전체 초기화 실패', { error }) }));
@@ -292,7 +295,7 @@ async function createMainWindow() {
     mainWindow = window;
     // cpppj WM_CLOSE처럼 별도 게임 확인 없이 정리한다. 부팅 전에는 일반 창 닫기 경로를 허용한다.
     window.on('close', (event) => { if (quitGate.request(window.webContents)) event.preventDefault(); });
-    window.on('closed', () => { releaseLanDocument(); screenMode.dispose(); disposeEditorCatalog(); disposeSavedStateFile(); if (mainWindow === window) mainWindow = null; });
+    window.on('closed', () => { displayHandler?.clearUpscaleModes(); releaseLanDocument(); screenMode.dispose(); disposeEditorCatalog(); disposeSavedStateFile(); if (mainWindow === window) mainWindow = null; });
     // 부팅 전 콘솔·렌더러 프로세스 종료도 JS 전역 핸들러에 의존하지 않고 기록한다.
     window.webContents.on('console-message', makeConsoleLogHandler(errorLog));
     window.webContents.on('render-process-gone', (event, details) => {
@@ -300,7 +303,7 @@ async function createMainWindow() {
         errorLog.record(fatal ? 'fatal' : 'info', 'renderer.gone', 'renderer 프로세스 종료', { context: details });
         if (fatal) { quitting = true; void prepareNetworkQuit().catch((error) => errorLog.record('error', 'lan-port.crash', '충돌 뒤 실제 네트워크 반납 실패', { error })).finally(() => app.exit(1)); } // 실제 네트워크를 반납하고 복구할 수 없는 빈 창을 종료한다.
     });
-    window.webContents.on('did-start-navigation', (event, url, isInPlace, isMainFrame) => { if (isMainFrame && !isInPlace) releaseLanDocument(); });
+    window.webContents.on('did-start-navigation', (event, url, isInPlace, isMainFrame) => { if (isMainFrame && !isInPlace) { displayHandler?.clearUpscaleModes(); releaseLanDocument(); } });
     window.webContents.on('did-finish-load', () => errorLog.note('navigation', '앱 문서 준비', { url: window.webContents.getURL() }));
     window.once('ready-to-show', () => window.show());
     window.webContents.setWindowOpenHandler(({ url }) => { openExternalIfAllowed(url); return { action: 'deny' }; });
