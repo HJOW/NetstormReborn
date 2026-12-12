@@ -3272,3 +3272,6 @@ elecpj/tests/fixtures/bomb-regular-cpp-20261208.tsv.json text eol=lf
 
 # 생산 덱 원본 관측/제품 검증 메타데이터의 SHA-256을 Windows 체크아웃에서도 유지한다.
 cpppj/*deck-columns*.json text eol=lf
+
+# 실제 LAN 시험에서 생성한 fort 기준의 바이너리 바이트를 보존한다.
+elecpj/tests/fixtures/nb14-generated-multiplayer.fort -text
