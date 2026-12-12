@@ -29,6 +29,7 @@ const testHealPatient=process.env.NETSTORM_LAN_TEST_HEAL_PATIENT==='1'; // 피�
 const testResume=process.env.NETSTORM_LAN_TEST_RESUME==='1'; // 같은 저장 프로필의 시작 질문과 실제 원격 재입장을 관찰한다.
 const testTakeover=process.env.NETSTORM_LAN_TEST_TAKEOVER==='1'||testResume; // 시험 소유 호스트의 의도된 중단 뒤 남은 실제 창의 서버 인수를 관찰한다.
 const testFortPriest=process.env.NETSTORM_LAN_TEST_FORT_PRIEST==='1'; // 새 일반 Fort의 실제 사제 수를 검사한다.
+const testResolution=process.env.NETSTORM_LAN_TEST_RESOLUTION==='1'; // 실제 LAN 전투 중 메뉴 해상도 변경과 연결 유지를 관찰한다.
 if(peerExecutable&&!packaged)throw new Error('피어 배포본은 호스트 배포본과 함께 지정해야 합니다.');
 if(testRemoteView&&!testMovement)throw new Error('상대 화면 검사는 실제 이동 검사가 필요합니다.');
 if(testProductionPlacement&&!testProduction)throw new Error('생산물 배치 검사는 생산 검사가 필요합니다.');
@@ -221,6 +222,22 @@ async function placeProduction(source,target,owner,type){
 async function observeBattle(app,name){const state=await battleState(app.page);report.stages.push({app:app.name,name,...state});console.log(JSON.stringify({app:app.name,stage:name,...state}));await app.page.screenshot({path:path.join(app.directory,name+'.png')});return state;}
 // 같은 Client/World/프레임 결과와 실제 화면을 보존한다.
 async function observe(app,name){const state=await lobbyState(app.page);report.stages.push({app:app.name,name,...state});console.log(JSON.stringify({app:app.name,stage:name,participants:state.participants.length}));await app.page.screenshot({path:path.join(app.directory,name+'.png')});return state;}
+// 현재 게임 메뉴의 행을 실제 포인터로 누르고 하위 메뉴가 열릴 때까지 기다린다.
+async function clickGameMenuRow(page,token,row){
+    const point=await page.evaluate(({token,row})=>{const app=window.netstorm,root=app._clientGump,node=root.node(token),bounds=root.collection().bounds(token),rect=app.canvas.getBoundingClientRect(),horizontal=Boolean(node.menuFlags&0x40000),x=bounds.left+(horizontal?node.itemWidth*(row+.5):20),y=bounds.top+(horizontal?(bounds.bottom-bounds.top)/2:node.offsets[row]+node.heights[row]/2);return{child:node.items[row].childId?root.createState().entries[node.items[row].childId]:0,x:rect.left+x*rect.width/app._layout.logicalWidth,y:rect.top+y*rect.height/app._layout.logicalHeight};},{token,row});
+    await page.mouse.move(point.x,point.y);await page.mouse.click(point.x,point.y,{delay:60});if(point.child)await page.waitForFunction(token=>{const node=window.netstorm._clientGump.node(token);return node&&(node.flags&1)&&!node.expanding;},point.child);return point.child;
+}
+// 전투 중 실제 Options에서 해상도를 선택하며 World와 연결 객체의 동일성을 읽는다.
+async function changeBattleResolution(app,width,height){
+    await app.page.bringToFront();await app.page.evaluate(()=>{window.__lanResolutionWorld=window.netstorm._campaignWorld;window.__lanResolutionWire=window.netstorm._campaignWorld.session().sharedConnectionTransport();});
+    if(!(await app.page.evaluate(()=>window.netstorm._campaignProduction.ui.gameMenu().isOpen())))await app.page.locator('[data-netstorm="game-menu-button"]').click();
+    const bar=await app.page.evaluate(()=>{const menu=window.netstorm._campaignProduction.ui.gameMenu();return{token:menu.token(),rows:menu.labels(menu.token())};});const index=bar.rows.indexOf('Options');assert.ok(index>=0,'전투 Options 메뉴');const options=await clickGameMenuRow(app.page,bar.token,index);
+    const resolutionIndex=await app.page.evaluate(token=>window.netstorm._campaignProduction.ui.gameMenu().labels(token).indexOf('Resolution'),options);assert.ok(resolutionIndex>=0,'전투 Resolution 메뉴');const resolutions=await clickGameMenuRow(app.page,options,resolutionIndex);
+    const sizeIndex=await app.page.evaluate(({token,label})=>window.netstorm._campaignProduction.ui.gameMenu().labels(token).indexOf(label),{token:resolutions,label:`${width} by ${height}`});assert.ok(sizeIndex>=0,'전투 해상도 항목');await clickGameMenuRow(app.page,resolutions,sizeIndex);
+    await app.page.waitForFunction(({width,height})=>window.netstorm._layout.logicalWidth===width&&window.netstorm._layout.logicalHeight===height,{width,height});
+    const result=await app.page.evaluate(()=>({sameWorld:window.__lanResolutionWorld===window.netstorm._campaignWorld,sameWire:window.__lanResolutionWire===window.netstorm._campaignWorld.session().sharedConnectionTransport(),display:window.netstormHost.display.read()}));assert.equal(result.sameWorld,true);assert.equal(result.sameWire,true);assert.deepEqual(result.display,{width,height});report.stages.push({app:app.name,name:'battle-resolution',...result});await app.page.screenshot({path:path.join(app.directory,'resolution-'+width+'x'+height+'.png')});
+    await app.page.evaluate(()=>{delete window.__lanResolutionWorld;delete window.__lanResolutionWire;});
+}
 // 독립 사용자/프로필로 실제 창을 띄워 첫 메인 Multiplayer 버튼을 누른다.
 async function launch(name,port,restart=false){
     const directory=path.join(output,name),user=path.join(directory,'사용자 자료');fs.mkdirSync(directory,{recursive:true});if(!restart)new OptionsFileStore(user).setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0,language:1}}));
@@ -273,6 +290,7 @@ try{
     // 시각 동기화가 시작된 뒤에도 실제 프레임을 잠시 진행하고 두 World의 준비를 다시 확인한다.
     await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);
     assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'동기화 뒤 World 유지 실패: '+JSON.stringify(states));
+    if(testResolution){await changeBattleResolution(peer,800,600);await changeBattleResolution(host,1280,720);await new Promise(resolve=>setTimeout(resolve,5000));states=await Promise.all([battleState(host.page),battleState(peer.page)]);assert.ok(states.every(state=>state.phase===14&&state.next===0&&state.loaded&&state.ready&&!state.connecting),'해상도 변경 뒤 LAN 연결 유지');await movePriest(peer,host,states[1].owner);} // 변경 후 실제 이동을 상대에게 배송한다.
     if(testSpell)await castPreparedSpell(host,peer,states[0].owner);
     if(testLocalName){
         // Player 메뉴가 사용하는 실제 플랫폼 확장에서 localhost·자기 이름·없는 이름을 조회한다.
