@@ -172,6 +172,65 @@ public sealed class HostSessionDaisTests
         Assert.Equal(1, refreshed);
     }
 
+    /// <summary>Dais 비로컬 SP 변환 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 136행의 dais normalizeForeignSp 조립이다.
+    /// 같은 세션 Dais 비로컬 획득 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisNormalizeForeignSpBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisNormalizeForeignSp(null!));
+        session.BindDaisNormalizeForeignSp(_ => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisNormalizeForeignSp(_ => { }));
+    }
+
+    /// <summary>Dais 비로컬 SP 변환은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 소유자로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 136행의 dais normalizeForeignSp 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisNormalizeForeignSpUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.NormalizeDaisForeignSp(2u));
+        Assert.Contains("다른 SP 변환", error.Message);
+        uint actualOwner = 0;
+        session.BindDaisNormalizeForeignSp(owner => { actualOwner = owner; });
+        session.NormalizeDaisForeignSp(2u);
+        Assert.Equal(2u, actualOwner);
+    }
+
+    /// <summary>Dais 비로컬 타입 획득 바인딩은 빈 값과 중복을 거부한다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 141행의 dais grantForeignType 조립이다.
+    /// 같은 세션 Dais 비로컬 획득 바인딩 계약을 고정한다.</remarks>
+    [Fact]
+    public void DaisGrantForeignTypeBindRejectsNullAndDuplicate()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        Assert.Throws<ArgumentNullException>(() => session.BindDaisGrantForeignType(null!));
+        session.BindDaisGrantForeignType((_, _) => { });
+        Assert.Throws<InvalidOperationException>(() => session.BindDaisGrantForeignType((_, _) => { }));
+    }
+
+    /// <summary>Dais 비로컬 타입 획득은 바인딩 전에는 멈추고 바인딩 뒤에는 같은 값으로 넘어간다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다.
+    /// 근거: cpppj src/client/RawCampaignRitual.inc 141행의 dais grantForeignType 조립이다.
+    /// Dais 정기 갈고리와 같은 세션 진입점을 공유하므로 정기 본체 없이 직접 고정한다.</remarks>
+    [Fact]
+    public void DaisGrantForeignTypeUsesBoundDevice()
+    {
+        (HostSession session, _) = BuildDaisScene();
+        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.GrantDaisForeignType(2u, 100u));
+        Assert.Contains("다른 타입 획득", error.Message);
+        uint actualOwner = 0, actualType = 0;
+        session.BindDaisGrantForeignType((owner, type) => { actualOwner = owner; actualType = type; });
+        session.GrantDaisForeignType(2u, 100u);
+        Assert.Equal(2u, actualOwner);
+        Assert.Equal(100u, actualType);
+    }
+
     /// <summary>Dais 위치 음향 바인딩은 빈 값과 중복을 거부한다.</summary>
     /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다.

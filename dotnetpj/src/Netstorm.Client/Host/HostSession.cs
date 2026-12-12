@@ -3735,6 +3735,14 @@ public sealed partial class HostSession
     /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 135행의 dais refreshLocal 조립이다.</remarks>
     private Action? _daisRefreshLocal;
 
+    /// <summary>같은 세션 Dais 비로컬 SP 변환 장치다. 바인딩 전에는 null이며 실제 저장소 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 136행의 dais normalizeForeignSp 조립이다.</remarks>
+    private Action<uint>? _daisNormalizeForeignSp;
+
+    /// <summary>같은 세션 Dais 비로컬 타입 획득 장치다. 바인딩 전에는 null이며 실제 장부 본체는 후속에서 잇는다.</summary>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 141행의 dais grantForeignType 조립이다.</remarks>
+    private Action<uint, uint>? _daisGrantForeignType;
+
     /// <summary>같은 세션 Dais 희생 안내기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="notice">같은 Tell 래퍼에 실제 안내를 보내는 장치다.</param>
     /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다. 실제 Tell 본체 연결은 후속에서 잇는다.</remarks>
@@ -3799,6 +3807,51 @@ public sealed partial class HostSession
     public void RefreshDaisLocal()
     {
         (_daisRefreshLocal ?? throw new InvalidOperationException("Dais 의식 뒤 갱신 미연결(R6)"))();
+    }
+
+    /// <summary>같은 세션 Dais 비로컬 SP 변환기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="normalize">현재 SP를 절삭해 실제 정책 setter로 넘기는 장치다.</param>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 136행의 dais normalizeForeignSp 조립이다. 실제 저장소 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisNormalizeForeignSp(Action<uint> normalize)
+    {
+        ArgumentNullException.ThrowIfNull(normalize);
+        if (_daisNormalizeForeignSp is not null)
+        {
+            throw new InvalidOperationException("Dais 비로컬 SP 변환 장치 중복 연결");
+        }
+
+        _daisNormalizeForeignSp = normalize;
+    }
+
+    /// <summary>같은 세션 Dais 비로컬 SP를 변환한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="owner">변환할 소유자 번호다.</param>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 136행의 dais normalizeForeignSp 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 저장소 본체 연결은 후속에서 잇는다.</remarks>
+    public void NormalizeDaisForeignSp(uint owner)
+    {
+        (_daisNormalizeForeignSp ?? throw new InvalidOperationException("Dais 다른 SP 변환 미연결(R6)"))(owner);
+    }
+
+    /// <summary>같은 세션 Dais 비로컬 타입 획득기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
+    /// <param name="grant">장부에 실제 기술 비트를 켜는 장치다.</param>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 141행의 dais grantForeignType 조립이다. 실제 장부 본체 연결은 후속에서 잇는다.</remarks>
+    public void BindDaisGrantForeignType(Action<uint, uint> grant)
+    {
+        ArgumentNullException.ThrowIfNull(grant);
+        if (_daisGrantForeignType is not null)
+        {
+            throw new InvalidOperationException("Dais 비로컬 타입 획득 장치 중복 연결");
+        }
+
+        _daisGrantForeignType = grant;
+    }
+
+    /// <summary>같은 세션 Dais 비로컬 타입을 획득한다. 바인딩 전에는 명시 오류다.</summary>
+    /// <param name="owner">획득할 소유자 번호다.</param>
+    /// <param name="type">획득할 타입 번호다.</param>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 141행의 dais grantForeignType 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 장부 본체 연결은 후속에서 잇는다.</remarks>
+    public void GrantDaisForeignType(uint owner, uint type)
+    {
+        (_daisGrantForeignType ?? throw new InvalidOperationException("Dais 다른 타입 획득 미연결(R6)"))(owner, type);
     }
 
     /// <summary>같은 세션 Dais 희생 종료 음성기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
@@ -3964,7 +4017,7 @@ public sealed partial class HostSession
         return (_daisWallSeconds ?? throw new InvalidOperationException("Dais 벽시계 미연결(R6)"))();
     }
 
-    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내·로컬 후처리 바인딩은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
+    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내·로컬 후처리·비로컬 획득 바인딩은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
     /// <param name="fallback">Dais가 맡지 않는 사건의 기존 처리기다. 없으면 payload를 돌려준다.</param>
     /// <param name="reward">같은 세션 SP 저장소를 쓰는 실제 보상 본체다. 로컬 SP 획득이 같은 owner에 가산한다.</param>
     /// <param name="localOwner">로컬 SP를 받는 현재 전투 소유자다.</param>
@@ -3987,8 +4040,8 @@ public sealed partial class HostSession
         PathMetadata = _ => throw new InvalidOperationException("Dais Path 메타 미연결(R6)"),
         Damageable = (sid, ev, count, payload) => fallback?.Invoke(sid, ev, count, payload) ?? payload,
         AddLocalSp = delta => reward.AddSp(localOwner, delta),
-        NormalizeForeignSp = _ => throw new InvalidOperationException("Dais 다른 SP 변환 미연결(R6)"),
-        GrantForeignType = (_, _) => throw new InvalidOperationException("Dais 다른 타입 획득 미연결(R6)"),
+        NormalizeForeignSp = owner => NormalizeDaisForeignSp(owner),
+        GrantForeignType = (owner, type) => GrantDaisForeignType(owner, type),
         LocalSpecial = _ => throw new InvalidOperationException("Dais 로컬 특수 획득 미연결(R6)"),
         LocalType = type => LearnDaisLocalType(type),
         RefreshOwner = _ => throw new InvalidOperationException("Dais 소유자 갱신 미연결(R6)"),
