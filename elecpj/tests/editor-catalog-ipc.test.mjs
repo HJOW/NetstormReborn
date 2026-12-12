@@ -31,7 +31,7 @@ test('제품 이관 장치:4파일/잔여·동시 요청 거부·마지막 분�
     device = new EditorCatalogDevice(roots); assert.equal(device.needsImport(), true);
     assert.deepEqual(device.startImport({}), { done: false, completed: 4, total: 5 });
     assert.throws(() => device.startImport({}), /이관 중/u); assert.throws(() => device.needsImport(), /이관 중/u);
-    assert.throws(() => device.list({}), /이관 진행 중/u); assert.throws(() => device.file({ op: 'root' }), /이관 진행 중/u);
+    assert.throws(() => device.list({}), /이관 진행 중/u); assert.throws(() => device.file({ op: 'root' }), /이관 진행 중/u); assert.throws(() => device.userCampaigns('english'), /이관 중/u);
     assert.deepEqual(device.stepImport(), { done: false, completed: 5, total: 5 }); assert.deepEqual(device.stepImport(), { done: true, total: 5 });
     const rows = device.list({ refresh: false }).rows; assert.equal(rows.length, 5); assert.equal(device.needsImport(), false); assert.throws(() => device.stepImport(), /진행 중/u);
     assert.equal(device.startImport({}).done, true); assert.deepEqual(device.list({ refresh: false }).rows, rows);

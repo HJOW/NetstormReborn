@@ -7,6 +7,8 @@ const { EditorCatalogWorkspace } = require('./editor-catalog-workspace.js');
 const { normalizeEditorFileRequest } = require('./editor-files-ipc.js');
 // 요청 가능한 필드는 목록 갱신·필터·선택/번역뿐이다. 파일 I/O 경로는 고정한다.
 const REQUEST_FIELDS = Object.freeze(['refresh', 'includeMissions', 'userName', 'current', 'fallback', 'corruptFormat', 'listMode']);
+// 사용자 캠페인 열거는 제품이 지원하는 언어 확장자와 고정 guide 접두만 허용한다.
+const CAMPAIGN_LANGUAGES = new Set(['english', 'korean', 'japanese', 'german', 'french', 'spanish']);
 
 // 개발은 보호 원본 loose 입력, 배포는 별도 editor-maps를 읽고 생성 파일은 사용자 루트에만 둔다.
 function editorCatalogRoots({ isPackaged, resourcesPath, repositoryRoot, userRoot }) {
@@ -63,6 +65,19 @@ class EditorCatalogDevice {
         const rows = [];
         for (let index = 0; index < this.#model.cached.count; index++) rows.push({ ...this.#model.row(index, this.#values.current, this.#values.fallback), flags: this.#model.cached.flags[index] >>> 0 }); // 전체 수를50개로 자르지 않고 UI가 표시 창을 선택하게 한다.
         return { total: rows.length, rows };
+    }
+    // 사용자 캠페인 안내 파일을 같은 보호 workspace에서 읽는다. 요청은 언어만 받으며 파일 경로를 선택하지 못한다.
+    userCampaigns(language) {
+        if (this.#closed || this.#importJob) throw new Error('반납했거나 이관 중인 편집 목록 장치입니다.');
+        if (typeof language !== 'string' || !CAMPAIGN_LANGUAGES.has(language)) throw new TypeError('지원하지 않는 사용자 캠페인 언어입니다.');
+        const paths = this.#workspace.enumerate('d/guide*.' + language), records = [];
+        // 실제 OS 목록 순서를 보존하고 파일별 바이트를 별도 사본으로 돌려준다.
+        for (const file of paths) {
+            const bytes = this.#workspace.read(file);
+            if (bytes === null) throw new Error('열거한 사용자 캠페인 파일이 사라졌습니다: ' + file);
+            records.push({ path: file.replaceAll('\\', '/'), bytes: Uint8Array.from(bytes) });
+        }
+        return records;
     }
     // 기존 목록과 같은 고정 패턴만 조사한다. 렌더러는 파일/폴더를 지정하지 못한다.
     needsImport() {
