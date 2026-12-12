@@ -160,7 +160,7 @@ public sealed partial class RawPostPop
     public void ReleaseRuntimeBindings()
     {
         _runtimePin = null; _aiNotice = null; _selectionRecheck = null; _localOwner = null; _teleportPrefix = null;
-        _priestPostPop = null; _forcefieldPostPop = null; _carrierPostPop = null; _assetPostPop = null; _factoryPostPop = null; _fencePostPop = null; _dudePostPop = null; _playerPostPop = null; _flyerPostPop = null;
+        _priestPostPop = null; _forcefieldPostPop = null; _carrierPostPop = null; _assetPostPop = null; _factoryPostPop = null; _fencePostPop = null; _dudePostPop = null; _playerPostPop = null; _flyerPostPop = null; _runePostPop = null;
         _bombPostPop = null; _buriedPostPop = null;
     }
     /// <summary>선택한 실제 가상 몸체 전체를 현재 Runtime pin 안에서 실행한다. 미구현 몸체는 도달 위치에서 실패한다.</summary>
@@ -189,6 +189,7 @@ public sealed partial class RawPostPop
             // 1.038에서 WP-4b Dude 전용 PostPop용으로 추가했다. 근거: cpppj o/SquidPostPop.cpp 333~338행이다.
             if (HandlesDude(sid)) { RawDudePostPop selected = _dudePostPop!; selected.PostPop(sid, flags); return; }
             if (HandlesPriest(sid)) { RawPriestPostPopTail selected = _priestPostPop!; selected.PostPop(sid, flags); return; }
+        if (HandlesRune(sid)) { RawRunePostPop selected = _runePostPop!; selected.PostPop(unchecked((ushort)sid), flags); return; }
             if (HandlesCarrier(sid) || HandlesDamageable(sid))
             {
                 bool carrier = HandlesCarrier(sid); RawCarrierPostPop selected = _carrierPostPop!;

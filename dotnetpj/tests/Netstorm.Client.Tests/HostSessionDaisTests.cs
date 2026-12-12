@@ -672,19 +672,18 @@ public sealed class HostSessionDaisTests
         Assert.NotNull(session.PlayerProcesses.FindEvent(sid, 0x305));
     }
 
-    /// <summary>신전 룬 생성은 실제 공장·HP·소유자·단계를 거쳐 룬 Pop 관문까지 도달한다.</summary>
-    /// <remarks>2026-12-13 2.022에서 R4-4남음2 Dais 제단 합성용으로 추가했다.
+    /// <summary>신전 룬 생성은 실제 공장·HP·소유자·배치·후처리를 이어 추상 룬을 남긴다.</summary>
+    /// <remarks>2026-12-13 2.022에서 R4-4남음2 Dais 제단 합성용으로 추가하고 2.026에서 룬 가상 후처리 몸체 복원으로 종단을 이었다.
     /// 근거: cpppj src/client/RawCampaignRitual.inc 20~30행의 temple 생성·HP·owner·Pop 조립이다.
-    /// 세션 신전 본체의 생성·HP·소유자·단계 갈고리가 같은 실제 장치로 이어짐을 고정한다.
-    /// Pop은 룬 가상 후처리 몸체 미복원(R4-4 남음1·룬 잔여)에서 멈추므로 후속에서 잇는다.</remarks>
+    /// 세션 신전 본체의 생성·HP·소유자·배치 갈고리와 룬 후처리 등록이 같은 실제 장치로 이어짐을 고정한다.</remarks>
     [Fact]
-    public void TempleSpawnRuneReachesRunePopGate()
+    public void TempleSpawnRuneLeavesAbstractRune()
     {
         (HostSession session, _) = BuildDaisScene();
         int temple = PrepareTempleSid(session);
         Assert.False(session.TempleRitual.HasAbstractRune(temple));
-        InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => session.TempleRitual.SpawnRune(temple));
-        Assert.Contains("가상 후처리 몸체 미복원", error.Message);
+        session.TempleRitual.SpawnRune(temple);
+        Assert.True(session.TempleRitual.HasAbstractRune(temple));
     }
 
     /// <summary>신전 0단계 의식은 실제 프레임 경로까지 도달하고 Unpop 관문에서 멈춘다.</summary>

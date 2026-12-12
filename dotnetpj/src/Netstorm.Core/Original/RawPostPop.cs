@@ -215,6 +215,10 @@ public sealed partial class RawPostPop : IRawPopPostPop
     /// <summary>명시 연결한 같은 풀의 실제 사제 접두·Carrier·후반 조합이다.</summary>
     private RawPriestPostPopTail? _priestPostPop;
 
+    /// <summary>같은 풀에 명시 등록한 실제 룬 후처리 몸체다. 없으면 룬 가상표도 공통 경로로 간다.</summary>
+    /// <remarks>2026-12-13 2.026에서 R4-4 잔여 연결 룬 가상 후처리 몸체 복원용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 15행의 runePostPop 조립과 o/SquidPostPop.cpp의 SetRunePostPop 상당 분배다.</remarks>
+    private RawRunePostPop? _runePostPop;
+
     /// <summary>현재 보호막 최초 예약 접두이며 공통 깊이는 이 부모가 이어서 한 번 처리한다.</summary>
     private RawForcefieldPostPop? _forcefieldPostPop;
 
@@ -302,7 +306,7 @@ public sealed partial class RawPostPop : IRawPopPostPop
     /// <param name="sid">오브젝트 슬롯 번호.</param>
     public bool HandlesDerived(int sid) => HandlesBomb(sid) || HandlesBridge(sid) || HandlesIsland(sid) || HandlesSurface(sid)
         || HandlesPlayer(sid) || HandlesPriest(sid) || HandlesForcefield(sid)
-        || HandlesCarrier(sid) || HandlesDamageable(sid) || HandlesAsset(sid) || HandlesFactory(sid) || HandlesFence(sid) || HandlesFlyer(sid) || HandlesDude(sid) || HandlesBuried(sid);
+        || HandlesCarrier(sid) || HandlesDamageable(sid) || HandlesAsset(sid) || HandlesFactory(sid) || HandlesFence(sid) || HandlesFlyer(sid) || HandlesDude(sid) || HandlesBuried(sid) || HandlesRune(sid);
 
     /// <summary>
     /// 실제 Player 최초 기록·예약 몸체를 같은 풀에만 명시 등록한다. null이면 등록을 해제한다.
@@ -354,6 +358,23 @@ public sealed partial class RawPostPop : IRawPopPostPop
         return _forcefieldPostPop is not null && (_pool.Edition == OriginalEdition.Patch1078 || raw[10] == ForcefieldLifecycle.Type)
             && Read(raw, 0, 4) == (_pool.Edition == OriginalEdition.Patch1078 ? ForcefieldLifecycle.PatchVtable : ForcefieldLifecycle.CdVtable);
     }
+
+    /// <summary>같은 풀의 실제 룬 후처리 몸체를 등록한다. null이면 등록을 해제한다.</summary>
+    /// <param name="rune">등록할 룬 후처리 몸체다. null이면 해제한다.</param>
+    /// <exception cref="ArgumentException">룬 Pop/후처리 풀 불일치다.</exception>
+    /// <remarks>2026-12-13 2.026에서 R4-4 잔여 연결 룬 가상 후처리 몸체 복원용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 15행의 runePostPop 조립과 o/SquidPostPop.cpp의 SetRunePostPop 상당 분배다.</remarks>
+    public void SetRunePostPop(RawRunePostPop? rune)
+    {
+        if (rune is not null && !ReferenceEquals(rune.Pool, _pool))
+            throw new ArgumentException("룬 Pop/후처리 풀 불일치", nameof(rune));
+        _runePostPop = rune;
+    }
+
+    /// <summary>룬 몸체가 지원하는 실제 가상표인지 조회한다.</summary>
+    /// <param name="sid">오브젝트 슬롯 번호.</param>
+    /// <returns>룬 부류이면 참이다.</returns>
+    /// <remarks>2026-12-13 2.026에서 R4-4 잔여 연결 룬 가상 후처리 몸체 복원용으로 추가했다.</remarks>
+    public bool HandlesRune(int sid) => _runePostPop is not null && _runePostPop.Handles(unchecked((ushort)sid));
 
     /// <summary>Pop 과 같은 해시·점유 지도를 보는지 확인한다. Graph 가 없으면 검사할 것이 없어 그대로 둔다.</summary>
     /// <param name="hash">Pop 이 쓰는 공간 해시.</param>

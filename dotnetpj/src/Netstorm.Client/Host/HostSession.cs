@@ -3620,7 +3620,7 @@ public sealed partial class HostSession
         SquidFrame frames = _terrainFrames ?? throw new InvalidOperationException("Dais 정기 프레임 미연결");
         RawSquidHash hash = _terrainHash ?? throw new InvalidOperationException("Dais 정기 해시 미연결");
         byte[] spots = _terrainSpots ?? throw new InvalidOperationException("Dais 정기 장소 미연결");
-        RawPostPop @base = _livePostPop ?? throw new InvalidOperationException("Dais 정기 공통 후처리 미연결");
+        RawPostPop terrainPostPop = _terrainPostPop ?? throw new InvalidOperationException("Dais 정기 지형 후처리 미연결");
         IReadOnlyList<SquidDisplayShape> shapes = _terrainPopShapes ?? throw new InvalidOperationException("Dais 정기 표시 미연결");
         if (shapes.Count != types.Count)
         {
@@ -3652,12 +3652,14 @@ public sealed partial class HostSession
         ritual = new RawTempleRitual(Pool, hash, types, WorldFrames, shapes, spots, footprint, reward, actions, templeState, templeHooks);
         _templeRitual = ritual;
         var runeState = new RunePostPopState();
-        var rune = new RawRunePostPop(Pool, hash, types, runeState, @base, new()
+        var rune = new RawRunePostPop(Pool, hash, types, runeState, terrainPostPop, new()
         {
             ReserveRegular = () => true,
             AddRegular = (sid, @event, payload) => { processes.AddRegular(sid, @event, payload); },
             StartConstruction = (_, _) => throw new InvalidOperationException("Dais Rune 건설 미연결(R6)"),
         });
+        terrainPostPop.SetRunePostPop(rune);
+        _livePostPop?.SetRunePostPop(rune);
         var carrier = new RawCarrierPreDestroy(Pool, new ContainedFinderState(), new()
         {
             ValidateDamageable = (_, _) => throw new InvalidOperationException("Dais 선택조회는 Carrier 삭제검사를 실행하지 않는다"),
